@@ -57,6 +57,9 @@ public sealed record TableSnapshot(string Key, string Name, IReadOnlyList<Column
         return (this with { Key = Key + ".left", Rows = Rows.Take(cut).ToList() }, this with { Key = Key + ".right", Rows = Rows.Skip(cut).ToList() });
     }
 
+    /// <summary>2 段組に割った表の鍵（末尾の ".left"・".right"）を外した元の表の鍵。</summary>
+    public static string BaseKey(string key) => key.EndsWith(".left", StringComparison.Ordinal) ? key[..^5] : key.EndsWith(".right", StringComparison.Ordinal) ? key[..^6] : key;
+
     /// <summary>2 つ目以降の文字の列の最大の幅（これを超える長い文字は末尾を省略記号にする。最後の列で「身分制免税 …」のように切れすぎない幅）。</summary>
     public const double LaterTextMaxWidth = 180;
 
