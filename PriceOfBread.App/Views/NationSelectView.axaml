@@ -31,7 +31,7 @@
         <!-- ★2026-09-23：VerticalContentAlignment を Top から Stretch へ。中身を Grid(Auto,*) にしたので、
              Top のままだと ContentPresenter が中身に desired 高さしか渡さず `*` の行が潰れる（本文の高さ制約が効かない）。 -->
         <Style Selector="Button.card">
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>   <!-- 2026-11-23：中身の幅を札の幅に固定（本文の行をこちらで組むので、中身の幅が行に合わせて縮むと組み直しが続く） -->
             <Setter Property="VerticalContentAlignment" Value="Stretch"/>
             <Setter Property="Padding" Value="10,6"/>
         </Style>
@@ -98,7 +98,7 @@
                                     <TextBlock Grid.Column="2" Classes="cardTitle" Text="{Binding Difficulty}"
                                                Foreground="{Binding DifficultyBrush}" Margin="4,0,0,0" VerticalAlignment="Top"/>
                                 </Grid>
-                                <TextBlock Grid.Row="1" Classes="cardBody" Text="{Binding Description}"/>   <!-- 2026-11-23：LatinText（英数字を別の Run に割る）をやめた＝Run に割ると行の途中で早く折れる（作者指摘「変なところで改行」） -->
+                                <TextBlock Grid.Row="1" Classes="cardBody" ctl:JaWrap.Text="{Binding Description}"/>   <!-- 2026-11-23：行はこちらで組む（JaWrap・作者指摘「変なところで改行」＝Avalonia の折り返しは早く折れたり数字や「。」の前で折れたりする） -->
                             </Grid>
                         </Button>
                     </DataTemplate>
