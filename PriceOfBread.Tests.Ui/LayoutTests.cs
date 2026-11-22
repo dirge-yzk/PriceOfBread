@@ -31,13 +31,13 @@ public class LayoutTests
     }
 
     [Fact]
-    public void キーは生産がTab_残りは並びの順_Q財価格_W貿易_E財政と貨幣_R金融_A_POP_S政治と法_D権利と議会_F外交と戦争_Z発見_地図にキーは無い_XCVは空き()
+    public void キーは生産がTab_残りは並びの順_Q財価格_W貿易_E収支_R金融_A_POP_S法律_D政権_F外交と戦争_Z発見_地図にキーは無い_XCVは空き()
     {
         Assert.Equal("QWERASDFZXCV", PageKeys.Priority);
         var expected = new (Slot Slot, char Key, string Name)[]
         {
-            (Slot.Market, 'Q', "財価格"), (Slot.Trade, 'W', "貿易"), (Slot.FiscalMoney, 'E', "財政と貨幣"), (Slot.Finance, 'R', "金融"),
-            (Slot.Population, 'A', "POP"), (Slot.PoliticsLaw, 'S', "政治と法"), (Slot.Rights, 'D', "権利と議会"), (Slot.DiplomacyWar, 'F', "外交と戦争"), (Slot.Discovery, 'Z', "発見"),
+            (Slot.Market, 'Q', "財価格"), (Slot.Trade, 'W', "貿易"), (Slot.FiscalMoney, 'E', "収支"), (Slot.Finance, 'R', "金融"),
+            (Slot.Population, 'A', "POP"), (Slot.PoliticsLaw, 'S', "法律"), (Slot.Rights, 'D', "政権"), (Slot.DiplomacyWar, 'F', "外交と戦争"), (Slot.Discovery, 'Z', "発見"),
         };
         Assert.Equal(12, SlotInfo.All.Count);
         Assert.Equal(10, SlotInfo.Pages.Count);   // 押し釦に並ぶのは 10 ページ（地図は釦もキーも持たない）

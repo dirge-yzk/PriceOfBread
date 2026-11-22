@@ -431,6 +431,7 @@ public sealed class TableView : UserControl
         /// <summary>名前の欄の左に置く絵＝財の表は財のアイコン・階級と法の賛否の表は階級の絵・国の一覧は国旗（高さは行に収め、幅は絵の縦横比に従う）。</summary>
         private static IImage? RowIcon(string tableKey, string columnKey, int index, string rowKey)
         {
+            tableKey = TableSnapshot.BaseKey(tableKey);   // 2 段組に割った表（".left"・".right"）も元の表の鍵で引く
             if (GoodIcons.IsGoodTable(tableKey)) return index == 0 ? GoodIcons.OfKey(rowKey) : null;
             if (columnKey != "name") return null;
             return tableKey switch

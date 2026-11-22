@@ -23,6 +23,9 @@ public partial class GameViewModel
     [ObservableProperty] private TableSnapshot _cultureTable = TableSnapshot.Empty;
     // ---- 年齢の層・児童の就業率・出生と死の線 ----
     [ObservableProperty] private AgePyramid _agePyramid = AgePyramid.Empty;
+    [ObservableProperty] private string _cropValue = "−";   // 年齢の層の欄の数の行（作柄）
+    [ObservableProperty] private string _childLaborValue = "−";   // 年齢の層の欄の数の行（児童の就業率）
+    [ObservableProperty] private bool _hasChildLabor;
     [ObservableProperty] private string _cropLine = "";   // 国の作柄（州の表の列ではなく国の 1 行）
     [ObservableProperty] private string _childLaborLine = "";   // 児童の就業率（創発量＝家計困窮×合法度×就学。法の 2 値でなく実態が数年かけて落ちる様子）
     [ObservableProperty] private string _birthRateText = "−";   // 粗出生率の最新の年の値（年に 1 回の標本の差分）
@@ -119,7 +122,10 @@ public partial class GameViewModel
         ReligionTable = TableSnapshot.From(PopTables.Religion.Read(_sim, _player));
         CultureTable = TableSnapshot.From(PopTables.Culture.Read(_sim, _player));
         AgePyramid = PopTables.Pyramid(_player);
-        CropLine = $"作柄 {Fmt.Share(PopTables.NationCropFill(_player))}";
+        CropValue = Fmt.Share(PopTables.NationCropFill(_player));
+        CropLine = $"作柄 {CropValue}";
+        HasChildLabor = PopTables.ChildLaborRate(_player) is not null;
+        ChildLaborValue = PopTables.ChildLaborRate(_player) is double cl ? Fmt.Share(cl) : "−";
         ChildLaborLine = PopTables.ChildLaborRate(_player) is double r ? $"児童の就業率 {Fmt.Share(r)}" : "";
         RebuildDemographyLines();
     }

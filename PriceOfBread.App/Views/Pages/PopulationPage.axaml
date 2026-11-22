@@ -15,17 +15,18 @@
         </ctl:Section>
         <ctl:Section Key="age" Title="年齢の層">
             <StackPanel Spacing="4">
-                <!-- 児童の就業率は図の上（図の下に浮かせない）・字は本文の小（B36） -->
-                <TextBlock Text="{Binding CropLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" IsVisible="{Binding CropLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                <TextBlock Text="{Binding ChildLaborLine}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" IsVisible="{Binding ChildLaborLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <ctl:AgeBars Data="{Binding AgePyramid}"/>
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">   <!-- 数の行は図の下の 1 か所に揃える -->
                     <TextBlock Grid.Row="0" Text="粗出生率" Classes="range"/>
                     <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding BirthRateText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
                     <TextBlock Grid.Row="1" Text="粗死亡率" Classes="range"/>
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DeathRateText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
                     <TextBlock Grid.Row="2" Text="合計出生率" Classes="range"/>
                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding FertilityText}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
+                    <TextBlock Grid.Row="3" Text="作柄" Classes="range"/>
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding CropValue}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
+                    <TextBlock Grid.Row="4" Text="児童の就業率" Classes="range" IsVisible="{Binding HasChildLabor}"/>
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ChildLaborValue}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}" IsVisible="{Binding HasChildLabor}"/>
                 </Grid>
             </StackPanel>
         </ctl:Section>

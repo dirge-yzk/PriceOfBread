@@ -92,7 +92,7 @@ public partial class MainWindow
             lay.Reset(); UiShotWindows.OpenFull(gameView, lay, Slot.Market);   // 財の値段の表の行が欄の中で流れる
             await Task.Delay(1200);
             var page = UiShotWindows.PageOf(gameView, Slot.Market);
-            var tv = page?.GetVisualDescendants().OfType<TableView>().FirstOrDefault(t => t.Snapshot?.Key == "market.prices");
+            var tv = page?.GetVisualDescendants().OfType<TableView>().FirstOrDefault(t => t.Snapshot?.Key == "market.prices.left");
             var sv = tv?.GetVisualDescendants().OfType<ScrollViewer>().OrderByDescending(v => v.Extent.Height).FirstOrDefault();   // 行の流れ（最も長い流れ）
             if (sv is not null)
             {
