@@ -104,6 +104,8 @@ public partial class GameViewModel
     private static readonly IBrush PBgInter    = new SolidColorBrush(Color.Parse("#EDE4D2"));
     private static readonly IBrush PBgProducer = new SolidColorBrush(Color.Parse("#DEE9F6"));
     private static readonly IBrush PNodeBgSel  = UiRes.Brush("AccentSoftBrush", Brushes.Orange);
+    private static readonly IBrush PNodeBgIn   = new SolidColorBrush(Color.Parse("#D6E3F3"));   // 選んだ財の材料（枠と辺の青 #1F5FA8 の淡色）
+    private static readonly IBrush PNodeBgOut  = new SolidColorBrush(Color.Parse("#F3DCD4"));   // 選んだ財の加工先（枠と辺の赤 #A0432D の淡色）
     // 供給が十分な財の地色（作者要望2026-09-07 (2)）＝tier色より濃い緑。主食の淡緑 PBgStaple(#E2EFE0) と紛れない濃さにする。
     private static readonly IBrush PBorderSel  = UiRes.Brush("AccentBrush", Brushes.Orange);
     private static readonly IBrush PBorderIn   = new SolidColorBrush(Color.Parse("#1F5FA8"));
@@ -237,9 +239,10 @@ public partial class GameViewModel
             bool blocked = _sBlocked is { } bl && gi < bl.Length && bl[gi];
             bool inactive = _sInactive is { } ia && gi < ia.Length && ia[gi];
             bool isSel = gi == sel, isIn = selIn.Contains(gi), isOut = selOut.Contains(gi);
+            // 選んだ時に無関係の札を沈めるのはやめた（作者指示 2026-11-23「財選択時に、他の材が取り扱い不可なのか、単に薄くなってるのかが判断しづらい」）
+            // ＝薄い灰の札は「触れない材」（技術不足）だけ。関係は沈めでなく、材料＝青・加工先＝赤の地と枠で示す。
             double op = inactive ? 0.5 : 1.0;
-            if (sel >= 0 && !isSel && !isIn && !isOut) op = Math.Min(op, 0.6);   // 選択時のみ無関係を沈める（非選択の初期状態は全て明るい）
-            nd.Background = isSel ? PNodeBgSel : blocked ? PBgTechShort : TierBg(Catalog.Goods[gi].Tier);
+            nd.Background = isSel ? PNodeBgSel : isIn ? PNodeBgIn : isOut ? PNodeBgOut : blocked ? PBgTechShort : TierBg(Catalog.Goods[gi].Tier);
             nd.BorderBrush = isSel ? PBorderSel : isIn ? PBorderIn : isOut ? PBorderOut : blocked ? PAccTechShort : TierAccent(Catalog.Goods[gi].Tier);
             nd.BorderThickness = isSel ? 3.0 : (isIn || isOut) ? 2.4 : 1.5;
             nd.Opacity = op;
@@ -1198,8 +1201,11 @@ public sealed partial class ProdNode : ObservableObject
     public ProdNode() { }
     public ProdNode(Action<int> onStep) { _onStepFactory = onStep; }
     // ClickMode=Press と同じ理由でコマンドは軽い（押下で確定）。州別カウンター（ProdRegionRow）と同じ作法。
-    [RelayCommand] private void UpFactory() => _onStepFactory?.Invoke(+10);
-    [RelayCommand] private void DownFactory() => _onStepFactory?.Invoke(-10);
+    // ▲▼＝1 棟・二重の▲▼＝10 棟（作者指示 2026-11-23「生産タブの矢印が10単位でしか動かない」）
+    [RelayCommand] private void UpFactory() => _onStepFactory?.Invoke(+1);
+    [RelayCommand] private void DownFactory() => _onStepFactory?.Invoke(-1);
+    [RelayCommand] private void Up10Factory() => _onStepFactory?.Invoke(+10);
+    [RelayCommand] private void Down10Factory() => _onStepFactory?.Invoke(-10);
     [ObservableProperty] private IBrush? _background;
     [ObservableProperty] private IBrush? _borderBrush;
     [ObservableProperty] private double _borderThickness = 1.0;

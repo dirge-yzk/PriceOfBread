@@ -45,6 +45,8 @@ public sealed class LayoutModel
     /// <summary>背景＝地図か生産（この 2 つだけ）。初めは地図。</summary>
     public Slot Background { get; private set; } = Slot.Map;
     public bool LeftOpen { get; private set; } = true;
+    /// <summary>年表の帯を出すか（作者指示 2026-11-23「年表は閉じるボタンを実装」）。閉じると盤の左下に開く釦だけが残る。</summary>
+    public bool ChronicleOpen { get; private set; } = true;
 
     private readonly List<Slot> _open = new();                       // 開いている窓。後ろほど前（重なりの順）
     private readonly Dictionary<Slot, WindowRect> _rects = new();    // 覚えている位置と大きさ（利用者が動かした物・開閉に依らず残る・保存する）
@@ -120,6 +122,13 @@ public sealed class LayoutModel
         Raise();
     }
 
+    public void SetChronicleOpen(bool open)
+    {
+        if (open == ChronicleOpen) return;
+        ChronicleOpen = open;
+        Raise();
+    }
+
     // ---- 窓の位置と大きさ ----
 
     /// <summary>覚えている位置と大きさ（無ければ null）。</summary>
@@ -191,7 +200,7 @@ public sealed class LayoutModel
     /// <summary>初めの配置へ戻す（撮影が毎回同じ所から始める）。</summary>
     public void Reset()
     {
-        Background = Slot.Map; LeftOpen = true;
+        Background = Slot.Map; LeftOpen = true; ChronicleOpen = true;
         _open.Clear(); _rects.Clear(); _auto.Clear();
         Raise();
     }
@@ -202,11 +211,12 @@ public sealed class LayoutModel
     {
         public int Version { get; set; }      // 形の版。旧の版の窓の大きさと位置は読み捨てる
         public bool LeftOpen { get; set; } = true;
+        public bool ChronicleOpen { get; set; } = true;
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Dictionary<string, double[]>? Windows { get; set; }   // 窓の名前 → [X, Y, W, H]
     }
 
-    private const int FormatVersion = 2;   // 2＝窓の初めの大きさを小さくした版（旧の大きな窓の大きさを持ち越さない）
+    private const int FormatVersion = 3;   // 2＝窓の初めの大きさを小さくした版（旧の大きな窓の大きさを持ち越さない）・3＝初めの大きさで全部が見える版（作者指示 2026-11-23。左右に並べる頁を狭い旧の幅で開くと 1 列に落ちる＝収支が支出と収入を縦に積んでいた）
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, IncludeFields = false };
 
@@ -214,6 +224,7 @@ public sealed class LayoutModel
     {
         Version = FormatVersion,
         LeftOpen = LeftOpen,
+        ChronicleOpen = ChronicleOpen,
         Windows = _rects.Count == 0 ? null : _rects.OrderBy(kv => (int)kv.Key).ToDictionary(kv => kv.Key.ToString(), kv => new[] { kv.Value.X, kv.Value.Y, kv.Value.W, kv.Value.H }),
     }, JsonOptions);
 
@@ -228,6 +239,7 @@ public sealed class LayoutModel
             var d = JsonSerializer.Deserialize<Dto>(json, JsonOptions);
             if (d is null) return m;
             m.LeftOpen = d.LeftOpen;
+            m.ChronicleOpen = d.ChronicleOpen;
             if (d.Windows is not null && d.Version >= FormatVersion)
                 foreach (var (name, v) in d.Windows)
                 {

@@ -275,11 +275,13 @@ public class LayoutTests
     public void 配置の保存は往復する_窓の位置と左の列は覚える_背景と開いた窓は覚えない_壊れた保存は初めの配置へ_廃止した分割の保存も読める()
     {
         var m = new LayoutModel();
-        m.Open(Slot.Production); m.Open(Slot.Market); m.SetLeftOpen(false);
+        m.Open(Slot.Production); m.Open(Slot.Market); m.SetLeftOpen(false); m.SetChronicleOpen(false);
         m.SetRect(Slot.Market, new WindowRect(120, 60, 700, 500));
         var back = LayoutModel.FromJson(m.ToJson());
         Assert.Equal(m.ToJson(), back.ToJson());
         Assert.False(back.LeftOpen);
+        Assert.False(back.ChronicleOpen);   // 年表の開閉も覚える（作者指示 2026-11-23 閉じる釦）
+        Assert.True(new LayoutModel().ChronicleOpen);
         Assert.Equal(new WindowRect(120, 60, 700, 500), back.RectOf(Slot.Market));
         Assert.Equal(Slot.Map, back.Background);   // 起動は地図から
         Assert.Empty(back.OpenWindows);            // 窓は開かない
@@ -287,7 +289,7 @@ public class LayoutTests
         Assert.Equal(new LayoutModel().ToJson(), LayoutModel.FromJson("{壊れた").ToJson());
         Assert.Equal(new LayoutModel().ToJson(), LayoutModel.FromJson("null").ToJson());
         // 壊れた窓の記録は捨てる（知らない窓・背景の窓・要素の数が違う・非有限）
-        var junk = LayoutModel.FromJson("{\"Version\":2,\"Windows\":{\"Nope\":[1,2,3,4],\"Map\":[1,2,500,400],\"Production\":[1,2,500,400],\"Market\":[1,2,3],\"Population\":[1,2,500,400]}}");
+        var junk = LayoutModel.FromJson("{\"Version\":3,\"Windows\":{\"Nope\":[1,2,3,4],\"Map\":[1,2,500,400],\"Production\":[1,2,500,400],\"Market\":[1,2,3],\"Population\":[1,2,500,400]}}");
         Assert.Equal(new WindowRect(1, 2, 500, 400), junk.RectOf(Slot.Population));
         Assert.Null(junk.RectOf(Slot.Market));
         Assert.Null(junk.RectOf(Slot.Map));
@@ -296,6 +298,8 @@ public class LayoutTests
         var old = LayoutModel.FromJson("{\"Shape\":\"Four\",\"Seats\":[\"Production\",\"Market\",\"FiscalMoney\",\"Population\"],\"Selected\":2,\"MainRatio\":0.4,\"SubRatio\":0.5,\"LeftOpen\":false,\"RightOpen\":false,\"Sections\":{\"Market\":{\"Opened\":[\"a\"],\"Closed\":[]}}}");
         Assert.False(old.LeftOpen);
         Assert.Equal(Slot.Map, old.Background);
+        // 版 2（初めの大きさで全部が見える前の版）の窓の大きさも読み捨てる＝狭い旧の幅で左右に並べる頁が 1 列に落ちない（作者指示 2026-11-23 収支）
+        Assert.Null(LayoutModel.FromJson("{\"Version\":2,\"Windows\":{\"FiscalMoney\":[671,0,840,1034]}}").RectOf(Slot.FiscalMoney));
         // 旧の版（版の項目が無い）の窓の大きさと位置は読み捨てる・窓以外の設定は残す
         var v1 = LayoutModel.FromJson("{\"LeftOpen\":false,\"Windows\":{\"Market\":[1,2,900,760]}}");
         Assert.Null(v1.RectOf(Slot.Market));

@@ -139,13 +139,23 @@
                                         <Border DockPanel.Dock="Left" Width="56" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0"
 >
                                             <StackPanel VerticalAlignment="Center">
-                                                <Button Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                        HorizontalAlignment="Stretch"
-                                                        Command="{Binding UpFactoryCommand}" IsEnabled="{Binding CanUpFactory}">
-                                                    <Path Data="M 0,6 L 5,0 L 10,6 Z" Stretch="Uniform" Width="10" Height="6"
-                                                          Fill="{Binding $self.(TextElement.Foreground)}"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Button>
+                                                <!-- 左＝1 棟・右の二重＝10 棟（作者指示 2026-11-23） -->
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <Button Grid.Column="0" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
+                                                            HorizontalAlignment="Stretch"
+                                                            Command="{Binding UpFactoryCommand}" IsEnabled="{Binding CanUpFactory}">
+                                                        <Path Data="M 0,6 L 5,0 L 10,6 Z" Stretch="Uniform" Width="10" Height="6"
+                                                              Fill="{Binding $self.(TextElement.Foreground)}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Button>
+                                                    <Button Grid.Column="1" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
+                                                            HorizontalAlignment="Stretch"
+                                                            Command="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
+                                                        <Path Data="M 0,6 L 5,0 L 10,6 Z M 9,6 L 14,0 L 19,6 Z" Stretch="Uniform" Width="18" Height="6"
+                                                              Fill="{Binding $self.(TextElement.Foreground)}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Button>
+                                                </Grid>
                                                 <TextBlock Text="{Binding TotalCount}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"
                                                            Foreground="{StaticResource OnFillBrush}" TextAlignment="Center" Height="13" TextTrimming="CharacterEllipsis"/>
                                                 <!-- 実質稼働数は色が意味を持つ＝縦線の地色（tier のアクセント）の上でも読める白い縁取りの面を敷く -->
@@ -153,13 +163,22 @@
                                                     <TextBlock Text="{Binding RunningCount}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"
                                                                Foreground="{Binding RunningBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                 </Border>
-                                                <Button Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                        HorizontalAlignment="Stretch"
-                                                        Command="{Binding DownFactoryCommand}" IsEnabled="{Binding CanDownFactory}">
-                                                    <Path Data="M 0,0 L 10,0 L 5,6 Z" Stretch="Uniform" Width="10" Height="6"
-                                                          Fill="{Binding $self.(TextElement.Foreground)}"
-                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Button>
+                                                <Grid ColumnDefinitions="*,*">
+                                                    <Button Grid.Column="0" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
+                                                            HorizontalAlignment="Stretch"
+                                                            Command="{Binding DownFactoryCommand}" IsEnabled="{Binding CanDownFactory}">
+                                                        <Path Data="M 0,0 L 10,0 L 5,6 Z" Stretch="Uniform" Width="10" Height="6"
+                                                              Fill="{Binding $self.(TextElement.Foreground)}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Button>
+                                                    <Button Grid.Column="1" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
+                                                            HorizontalAlignment="Stretch"
+                                                            Command="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
+                                                        <Path Data="M 0,0 L 10,0 L 5,6 Z M 9,0 L 19,0 L 14,6 Z" Stretch="Uniform" Width="18" Height="6"
+                                                              Fill="{Binding $self.(TextElement.Foreground)}"
+                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Button>
+                                                </Grid>
                                             </StackPanel>
                                         </Border>
                                         <StackPanel VerticalAlignment="Center" Spacing="0">
@@ -356,11 +375,15 @@
                                名前はその財のカテゴリ（食料／日用品／奢侈品…）、ホバーで**実際に誰が買ったか**（階級別シェア）。
                                クリックできない行（飛び先が無い）なのでボタンは無効＝ツールチップは透明Borderに載せる（画面の作法）。 -->
                         <TextBlock Text="用途" Classes="section" Margin="0,8,0,0" IsVisible="{Binding ProdDetail.HasUses}"/>
+                        <!-- 2 列に並べる（作者指示 2026-11-23「用途が多いものはスクロールが出る」）＝行の数が半分 -->
                         <ItemsControl ItemsSource="{Binding ProdDetail.Uses}" IsVisible="{Binding ProdDetail.HasUses}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ProdUseRow">
                                     <!-- 役務の消費先（教育・行政等）＝グラフに無い＝クリック不可（IsEnabled=false・レビュー2026-07-19） -->
-                                    <Border Background="Transparent">
+                                    <Border Background="Transparent" Margin="0,0,12,0">
                                         <Button Classes="row" Command="{Binding SelectCmd}" CommandParameter="{Binding GoodId}" IsEnabled="{Binding CanSelect}">
                                             <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">

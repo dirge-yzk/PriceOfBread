@@ -23,7 +23,7 @@ public partial class DiplomacyWarPage : UserControl
     [
         ["nations"],
         ["war", "army", "faction", "mediation", "past"],
-    ], ColumnMinWidth: 470, ColumnWeights: [1.4, 1]);   // 左右 2 列（作者指示 2026-11-23）：左＝国の一覧・右＝戦争・軍事力の必要量・反乱勢力・他国の戦争・終わった戦争。最小の幅＝右の列の自然な幅（窓の初めの幅の見積り PageSizes と揃える）
+    ], ColumnMinWidth: 470, ColumnWeights: [1.22, 1]);   // 左右 2 列（作者指示 2026-11-23）：左＝国の一覧・右＝戦争・軍事力の必要量・反乱勢力・他国の戦争・終わった戦争。最小の幅＝右の列の自然な幅（窓の初めの幅の見積り PageSizes と揃える）
     // 国の一覧は列が多い（順位・国名・関係・緊張・宣戦布告とその理由＝約 650）＝左の列だけを広げ、理由の列が欄の外へ出ないようにする。列の数は幅で決まる（2026-11-12 点検2回目 2-2）
 
     public DiplomacyWarPage()
