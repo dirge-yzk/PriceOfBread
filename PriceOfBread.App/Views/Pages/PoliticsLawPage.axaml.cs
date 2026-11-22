@@ -35,7 +35,14 @@ public partial class PoliticsLawPage : UserControl
         string? key = (DataContext as GameViewModel)?.LawSelectedKey;
         bool shown = key is not null;
         foreach (var c in StakeHost.Children) c.IsVisible = shown;
-        StakeHost.RowTop = key is null ? null : LawTableView.RowTop(key, StakeHost);
+        double? top = key is null ? null : LawTableView.RowTop(key, StakeHost);
+        // 法の表の下端より下へ出さない＝欄の下端を法の表の下端に止める（下の方の法を選んでも窓の外へはみ出さない）
+        if (top is { } t && StakeHost.Children.Count > 0 && LawTableView.TranslatePoint(new Point(0, LawTableView.Bounds.Height), StakeHost) is { } bottom)
+        {
+            double limit = bottom.Y - StakeHost.Children[0].DesiredSize.Height;
+            if (t > limit) top = limit > 0 ? limit : 0;
+        }
+        StakeHost.RowTop = top;
     }
 
     /// <summary>枠に載って見えた瞬間（DataContext が付いた時）に、法の表を読み直す。見えている間は毎回の更新が追従する。</summary>

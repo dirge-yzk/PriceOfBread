@@ -19,7 +19,8 @@ public static class FollowLayout
     }
 }
 
-/// <summary>1 つの子を持ち、その縦の位置だけを <see cref="RowTop"/> に従わせる欄の中身（法の表の選んだ行に付いて動く賛否の欄）。位置は描画の移動だけで動かす＝並べ直しを起こさない。</summary>
+/// <summary>1 つの子を持ち、その縦の位置だけを <see cref="RowTop"/> に従わせる欄の中身（法の表の選んだ行に付いて動く賛否の欄）。
+/// 高さが決まっていない時（窓の中＝中身の高さで測る）は、選んだ行の位置まで自分の高さを伸ばす＝動ける余地を作る（伸ばさないと余地が 0 で常に先頭に止まる）。</summary>
 public sealed class FollowPanel : Panel
 {
     private double? _rowTop;
@@ -30,30 +31,26 @@ public sealed class FollowPanel : Panel
     public double? RowTop
     {
         get => _rowTop;
-        set { if (_rowTop == value) return; _rowTop = value; ApplyOffset(); }
+        set { double? v = value is { } x && !double.IsNaN(x) ? Math.Round(x) : null; if (_rowTop == v) return; _rowTop = v; InvalidateMeasure(); }   // 整数へ丸める＝並べ直しの度に小数の揺れで測り直しが続かない
     }
+
+    private double Offset => _rowTop is { } t && t > 0 ? t : 0;   // 否定形＝NaN と負は先頭
 
     protected override Size MeasureOverride(Size availableSize)
     {
         double h = 0;
         foreach (var c in Children) { c.Measure(new Size(availableSize.Width, double.PositiveInfinity)); h = Math.Max(h, c.DesiredSize.Height); }
-        return new Size(double.IsInfinity(availableSize.Width) ? 0 : availableSize.Width, double.IsInfinity(availableSize.Height) ? h : availableSize.Height);
+        double w = double.IsInfinity(availableSize.Width) ? 0 : availableSize.Width;
+        return new Size(w, double.IsInfinity(availableSize.Height) ? Offset + h : availableSize.Height);
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        foreach (var c in Children) c.Arrange(new Rect(0, 0, finalSize.Width, c.DesiredSize.Height));
-        ApplyOffset(finalSize.Height);
-        return finalSize;
-    }
-
-    private void ApplyOffset(double? hostHeight = null)
-    {
-        double host = hostHeight ?? Bounds.Height;
         foreach (var c in Children)
         {
-            double y = FollowLayout.Top(_rowTop, c.Bounds.Height > 0 ? c.Bounds.Height : c.DesiredSize.Height, host);
-            c.RenderTransform = new TranslateTransform(0, y);
+            double y = FollowLayout.Top(_rowTop, c.DesiredSize.Height, finalSize.Height);
+            c.Arrange(new Rect(0, y, finalSize.Width, c.DesiredSize.Height));
         }
+        return finalSize;
     }
 }
