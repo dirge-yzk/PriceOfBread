@@ -30,12 +30,13 @@ public class NewsKindsTests
     [InlineData("英が清を侵略し、3州を植民地にした")]
     [InlineData("清が英に屈服し、属国になった")]
     [InlineData("露の議会が王冠を廃した")]
+    [InlineData("英と仏が防衛同盟を結んだ")]
+    [InlineData("ドイツ帝国がベルリンへ都を移した")]
     public void 戦争と国境と体制の行は世界へ流す(string body)
         => Assert.Equal(NewsKinds.Scope.World, NewsKinds.Classify(body).Scope);
 
     [Theory]
     [InlineData("英がプロイセンに陸戦と海戦で快勝（戦勝点+0.116）")]
-    [InlineData("英と仏が防衛同盟を締結")]
     [InlineData("英が通貨改革（新平価1.00・焼却0）")]
     [InlineData("ナーグプル：建造物の鋳鉄の骨組みが旧製法を上回った（旧設備の座礁）")]
     [InlineData("清で労働党が旗を掲げた")]
@@ -51,6 +52,10 @@ public class NewsKindsTests
     public void 内閣の不信任は自国だけの行()
         => Assert.Equal(NewsKinds.Scope.Mine, NewsKinds.Classify("英で内閣が不信任され、繰り上げ総選挙になった").Scope);
 
+    [Fact]
+    public void 疫病は自国だけの行()
+        => Assert.Equal(("疫病", NewsKinds.Scope.Mine), NewsKinds.Classify("英のロンドンで疫病が流行し、78.4k人が亡くなった"));
+
     [Theory]
     [InlineData("英が仏に勝利し、賠償£50を得た", "戦争の終わり")]
     [InlineData("英が印を保護国にした", "併合と従属")]
@@ -60,7 +65,7 @@ public class NewsKindsTests
         => Assert.Equal(kind, NewsKinds.Classify(body).Kind);
 
     [Theory]
-    [InlineData("英と仏が防衛同盟を締結")]
+    [InlineData("英と仏の同盟が破棄（緊張80）")]
     [InlineData("英が通貨改革（新平価1.00・焼却0）")]
     public void 細かな動きの行は年表へ流さない(string body)
         => Assert.Equal(NewsKinds.Scope.Drop, NewsKinds.Classify(body).Scope);

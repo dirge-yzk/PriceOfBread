@@ -48,6 +48,19 @@ public class FmtTests
     }
 
     [Fact]
+    public void 年表の疫病の死者は人数の書式になる()
+    {
+        var t = Tidy(new List<string>
+        {
+            "1800 英のロンドンで疫病が流行し、78412人が亡くなった",
+            "1800 英のバースで疫病が流行し、300人が亡くなった",
+        });
+        Assert.Equal(2, t.Count);
+        Assert.Equal("英のロンドンで疫病が流行し、78.4k人が亡くなった", t[0]);
+        Assert.Equal("英のバースで疫病が流行し、300人が亡くなった", t[1]);
+    }
+
+    [Fact]
     public void 旧の金額の書式は1文字も変わらない_Moneyは小さな負の額に符号を残す旧の挙動のまま()
     {
         Assert.Equal("£0", Fmt.Money(0));

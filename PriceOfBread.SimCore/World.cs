@@ -1060,7 +1060,9 @@ public sealed class World
         }
         // 記帳（人口の台帳・粗死亡の計器）は死の記帳の1本（KillPops）が州ごとに済ませた
         EpidemicActiveYears = c.EpidemicContagiousYears;   // 感染窓を立てる＝以後この国は感染源（伝播）
-        LogAdd($"{Year} {wr.Name}で疫病が流行（死者{dead:F0}・{SelfPower?.Name}）");
+        // 年表の文（2026-11-23 作者「同盟の締結・遷都・疫病は残しましょう」）：死者は人の数（内部の単位は千人）。画面は Fmt.TidyDiploLog が人数の書式（k・M）へ直す。
+        double deadPersons = System.Math.Round(dead * 1000.0);
+        LogAdd($"{Year} {(SelfPower is { } sp ? sp.Name + "の" : "")}{wr.Name}で疫病が流行し、{deadPersons:F0}人が亡くなった");
         return true;
     }
 

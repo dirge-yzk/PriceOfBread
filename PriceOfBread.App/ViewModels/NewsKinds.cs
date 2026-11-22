@@ -22,10 +22,8 @@ public static class NewsKinds
         ("参戦要請を拒否", "参戦要請の拒否", Scope.Drop),
         ("調停を拒んだ", "調停の拒否", Scope.Drop),
         ("同盟が破棄", "同盟の破棄", Scope.Drop),
-        ("防衛同盟を締結", "同盟の締結", Scope.Drop),
         ("外国区分）", "条約港の持分", Scope.Drop),
         ("住民は州へ", "植民地の州への吸収", Scope.Drop),
-        ("へ遷都", "遷都", Scope.Drop),
         ("が開通", "要衝の開通", Scope.Drop),
         ("は立ち行かず", "反乱国の自壊", Scope.Drop),
         ("政府は", "内戦の細部", Scope.Drop),
@@ -45,7 +43,6 @@ public static class NewsKinds
         ("の職人が没落", "州の技術の採用", Scope.Drop),
         ("が凶作に見舞われた", "凶作", Scope.Drop),
         ("病虫害", "病虫害", Scope.Drop),
-        ("で疫病が流行", "疫病", Scope.Drop),
         ("大鉱脈", "資源の発見", Scope.Drop),
         ("植林が始まった", "資源の発見", Scope.Drop),
         ("landmass", "内部の注意", Scope.Drop),
@@ -77,6 +74,8 @@ public static class NewsKinds
         ("再統一", "再統合", Scope.World),
         ("平和的に復帰", "再統合", Scope.World),
         ("への統一を掲げ", "統一", Scope.World),
+        ("防衛同盟を結んだ", "同盟の締結", Scope.World),
+        ("へ都を移した", "遷都", Scope.World),
         // ---- 残す物：体制が変わる事 ----
         ("内戦", "内戦の始まりと終わり", Scope.World),
         ("蜂起", "内戦の始まりと終わり", Scope.World),
@@ -86,6 +85,7 @@ public static class NewsKinds
         ("統治が変わった", "政体の変更", Scope.World),
         // ---- 残す物：自国だけ ----
         ("を発見", "発見", Scope.Mine),
+        ("で疫病が流行し、", "疫病", Scope.Mine),
         ("繰り上げ総選挙", "政権の交代", Scope.Mine),
     ];
 

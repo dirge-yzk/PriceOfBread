@@ -293,7 +293,7 @@ public static class Formations
                 if (newCap is not null && newCap.Id != 0)
                 {
                     w.SetCapital(newCap);
-                    d.Log.Add($"{w.Year} {power.Name}が{capName}へ遷都");
+                    d.Log.Add($"{w.Year} {power.Name}が{capName}へ都を移した");
                 }
             }
         }

@@ -1771,7 +1771,7 @@ public sealed class Diplomacy
                     {
                         _alliance.Add(Key(p, q));
                         allyCounts[p]++; allyCounts[q]++;
-                        Log.Add($"{_year} {p.Name}と{q.Name}が防衛同盟を締結");   // AI同盟もログへ（プレイヤー手動と同じ・UIの事件ログに出す）
+                        Log.Add($"{_year} {p.Name}と{q.Name}が防衛同盟を結んだ");   // AI同盟もログへ（プレイヤー手動と同じ・UIの事件ログに出す）
                     }
                 }
             }
