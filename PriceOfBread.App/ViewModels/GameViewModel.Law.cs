@@ -60,6 +60,8 @@ public partial class GameViewModel
     // === 選んだ法の欄（賛成と反対の層）。法の表の行を押して選ぶ。値は本体（SimCore/Display/LawStakes）の読み口だけ＝盤面は読むだけ。
     [ObservableProperty] private string? _lawSelectedKey;
     [ObservableProperty] private IReadOnlyList<StakeBlockVM> _stakeBlocks = [];
+    [ObservableProperty] private StakeBlockVM? _stakeNextBlock;   // 次の段への階級の賛否（右の欄の縦 1 列：次の段の半円→この組→前の段の半円→その組）
+    [ObservableProperty] private StakeBlockVM? _stakePrevBlock;
     [ObservableProperty] private string _stakePrereqText = "";
     [ObservableProperty] private bool _hasStakePrereq;
     [ObservableProperty] private string _stakeLawName = "";
@@ -106,6 +108,8 @@ public partial class GameViewModel
         if (def is null) { if (LawSelectedKey is not null) LawSelectedKey = null; return; }   // 選んでいない・見えなくなった法＝閉じる（先頭の行を勝手に開かない）
         StakeLawName = def.Name;
         StakeBlocks = new[] { LawStakes.Sides(w, def, true), LawStakes.Sides(w, def, false) }.OfType<StakeSides>().Select(StakeBlockVM.From).ToList();
+        StakeNextBlock = LawStakes.Sides(w, def, true) is { } sn ? StakeBlockVM.From(sn) : null;
+        StakePrevBlock = LawStakes.Sides(w, def, false) is { } sp ? StakeBlockVM.From(sp) : null;
         StakePrereqText = StageGate.PrereqNote(w, def) ?? "";
         HasStakePrereq = StakePrereqText.Length > 0;
         var next = LawStakes.Split(w, def, true);
