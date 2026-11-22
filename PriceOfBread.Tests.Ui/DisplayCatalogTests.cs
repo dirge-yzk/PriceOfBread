@@ -51,7 +51,7 @@ public class DisplayCatalogTests
         // 押し釦の並び（1 か所）：貿易は財の価格のすぐ右・全てのページが 1 度ずつ
         Assert.Equal(Page.Trade, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Market) + 1]);
         Assert.Equal(Page.Finance, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.FiscalMoney) + 1]);   // 金融は財政と貨幣のすぐ右
-        Assert.Equal("D：権利と議会", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から D
+        Assert.Equal("D：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から D
         Assert.Equal(Page.Rights, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.PoliticsLaw) + 1]);   // 政治と法のすぐ右
         Assert.Equal(Enum.GetValues<Page>().OrderBy(p => p).ToList(), PageKeys.HeaderOrder.OrderBy(p => p).ToList());
         Assert.True(DisplayNames.IsValid(PageKeys.MapName));

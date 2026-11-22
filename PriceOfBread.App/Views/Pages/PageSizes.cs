@@ -38,8 +38,8 @@ public static class PageSizes
         Slot.Finance => 513,        // 金融の表（段の押し釦 約 236 を持つ＝最も広い列）。国債と外資信用の表は右の列で約 316（比は ColumnWeights）
         Slot.Population => 610,     // 階級の表（列が多い）
         Slot.Discovery => 580,      // 技術（名前と棒だけの表が 2 つ並び＝各 約 270・間 8・欄の枠 16）が最も広い列・政府と思想と産地は右の列（比は ColumnWeights）
-        Slot.DiplomacyWar => 666,   // 国の一覧が最も広い列（ColumnWeights の真ん中）
-        _ => 530,                   // 法の表と選んだ法・権利と議会
+        Slot.DiplomacyWar => 666,   // 国の一覧が最も広い列（ColumnWeights の左）
+        _ => 530,                   // 法の表と選んだ法・政権
     };
 
     /// <summary><paramref name="columns"/> 列に割ったときの窓の幅。重みの宣言（列の数が合うとき）があれば最も広い列に比を合わせ、無ければ均等。</summary>
@@ -56,8 +56,8 @@ public static class PageSizes
     /// <summary>頁が割れる列の数（欄の置き場の列の数。最大 3）。</summary>
     public static int MaxColumns(Slot slot) => PlanOf(slot) is { } t ? Math.Clamp(t.Columns3.Count, 1, 3) : 1;
 
-    /// <summary>最低でもこの列の数で開く頁（支出と収入・輸出と輸入・法の表と賛否・金融と国債は左右に並べる）。</summary>
-    public static int MinColumns(Slot slot) => slot is Slot.Trade or Slot.FiscalMoney or Slot.PoliticsLaw or Slot.Finance ? Math.Min(2, MaxColumns(slot)) : 1;
+    /// <summary>最低でもこの列の数で開く頁（支出と収入・輸出と輸入・法の表と賛否・金融と国債・外交と戦争・政権は左右に並べる）。</summary>
+    public static int MinColumns(Slot slot) => slot is Slot.Trade or Slot.FiscalMoney or Slot.PoliticsLaw or Slot.Finance or Slot.DiplomacyWar or Slot.Rights ? Math.Min(2, MaxColumns(slot)) : 1;
 
     /// <summary>最小の列の数から順の窓の幅の候補（狭い順）。各候補の幅で頁が実際にその列の数に割れること（<see cref="PagePlan.ColumnCount(double, PageTable)"/>）は番人が確かめる。</summary>
     public static IReadOnlyList<double> Candidates(Slot slot) => PlanOf(slot) is null ? [540] : Enumerable.Range(MinColumns(slot), MaxColumns(slot) - MinColumns(slot) + 1).Select(n => Width(slot, n)).ToList();

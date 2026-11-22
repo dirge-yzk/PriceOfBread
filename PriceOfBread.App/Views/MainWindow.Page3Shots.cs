@@ -27,7 +27,7 @@ public partial class MainWindow
                 lay.Reset(); UiShotWindows.OpenFull(gameView, lay, slot);
                 await Task.Delay(1100);
                 string tag = SlotInfo.Name(slot);
-                Capture(dir, $"p3_{(slot == Slot.PoliticsLaw ? "政治と法" : slot == Slot.Rights ? "権利と議会" : "外交と戦争")}.png");
+                Capture(dir, $"p3_{(slot == Slot.PoliticsLaw ? "法律" : slot == Slot.Rights ? "政権" : "外交と戦争")}.png");
                 LogOuterFlow(gameView, tag);
                 LogPage3(gameView, slot, tag);
             }
@@ -38,7 +38,7 @@ public partial class MainWindow
             string? picked = gvm.SelectLawWithPrereqForShot();
             await Task.Delay(700);
             BootLog.Write($"uishot: 選んだ法 前提法あり「{picked ?? "該当なし"}」前提法の欄「{gvm.StakePrereqText}」・賛否の組 {gvm.StakeBlocks.Count}");
-            Capture(dir, "p3_政治と法_前提法.png");
+            Capture(dir, "p3_法律_前提法.png");
 
             // ---- 仕組みの確かめ ----
             // 段の押し釦：法の表の段を 1 つ押すと目標が置かれる（置く先は AI・議会と同じ口）。押した後の表が読み直されて目標の印が付く。確かめたら元の目標に戻す。
