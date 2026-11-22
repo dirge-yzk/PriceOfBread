@@ -48,7 +48,7 @@ public static class ProductionDiag
     public readonly record struct CostItem(int GoodId, double Qty, double UnitPrice, double Amount, bool IsLabor, double Fill);
 
     public readonly record struct CostParts(
-        CostItem[] Items, double MaterialCost, double LaborCost, double OwnCost, double Mc, bool HasProducer, string Recipe)
+        CostItem[] Items, double MaterialCost, double LaborCost, double OwnCost, double Mc, bool HasProducer, string Recipe, bool Open = true)
     {
         public double Rebuilt => MaterialCost + LaborCost + OwnCost;
     }
@@ -144,7 +144,8 @@ public static class ProductionDiag
         }
         double own = EconomyStep.MineralSelfCost(s, region, coef, w);
         double mc = own + (inRange ? EconomyStep.InputCostPerUnit(s, home, region, coef) : material + labor);
-        return new CostParts(items, material, labor, own, mc, true, s.RecipeName);
+        return new CostParts(items, material, labor, own, mc, true, s.RecipeName,
+            Discovery.Gate(home, s) > TechGateClosed);   // 解禁か＝作れるかの式はエンジンの発見の門 1 本（生産の表と同じ）
     }
 
 
