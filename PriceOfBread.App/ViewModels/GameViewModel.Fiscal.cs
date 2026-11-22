@@ -106,8 +106,8 @@ public partial class GameViewModel
         var budget = FiscalTables.Budget(_player, flows);
         SpendTable = SnapFiscal(FiscalTables.Spend(budget));
         IncomeTable = SnapFiscal(FiscalTables.Income(budget));
-        SpendTitle = $"支出　予測 {Fmt.MoneyPerMonthFine(budget.SpendForecast)}　{FiscalTables.SpendActualName} {Fmt.MoneyPerMonthFine(budget.SpendActual)}";
-        IncomeTitle = $"収入　予測 {Fmt.MoneyPerMonthFine(budget.IncomeForecast)}　{FiscalTables.IncomeActualName} {Fmt.MoneyPerMonthFine(budget.IncomeActual)}";
+        SpendTitle = "支出";    // 合計は表の一番下の行（作者指示 2026-11-23）
+        IncomeTitle = "収入";
         BalanceForecastSpendText = Fmt.MoneyPerMonthFine(budget.SpendForecast);
         BalanceForecastIncomeText = Fmt.MoneyPerMonthFine(budget.IncomeForecast);
         BalanceActualSpendText = Fmt.MoneyPerMonthFine(budget.SpendActual);
