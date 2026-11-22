@@ -141,7 +141,7 @@ public partial class GameViewModel
                 detail += $"\n列強スコア：{score} " + string.Join(" ", linesByPower[pow.Id].Select(l => $"{l.Label}：{l.Points:F1}"));
                 if (unity.Length > 0) detail += "\n" + unity;
                 // 主流の文化/宗教（州ラベルの人口加重多数派）＝下の「民族の隔たり/宗教の隔たり」の素（#62）
-                if (pow.Culture.Length > 0 || pow.Religion.Length > 0) detail += $"\n文化：{pow.Culture}　宗教：{pow.Religion}";
+                if (pow.Culture.Length > 0 || pow.Religion.Length > 0) detail += $"\n文化：{pow.Culture}　宗教：{ReligionNames.Display(pow.Religion)}";
                 if (!isMe && me.Nation is not null)
                 {
                     // 緊張要因＝UIで再導出せず、エンジンの理由別台帳（TensionBreakdown）をそのまま出す（二重真理の解消）。

@@ -744,7 +744,7 @@ public partial class GameViewModel
         if (!string.IsNullOrEmpty(rg.Culture))
             info.Lines.Add(new MapHoverLine { Text = $"文化：{rg.Culture}", Brush = HoverDim });
         if (!string.IsNullOrEmpty(rg.Religion))
-            info.Lines.Add(new MapHoverLine { Text = $"宗教：{rg.Religion}", Icon = ReligionIcons.Of(rg.Religion), Brush = HoverDim });
+            info.Lines.Add(new MapHoverLine { Text = $"宗教：{PriceOfBread.SimCore.Display.ReligionNames.Display(rg.Religion)}", Icon = ReligionIcons.Of(rg.Religion), Brush = HoverDim });
         // 状態：過密（収穫逓減）・疫病・主食不足（該当時のみ）
         if (rg.ArableLand < 1e8)
         {

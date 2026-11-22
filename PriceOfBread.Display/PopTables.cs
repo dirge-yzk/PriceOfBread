@@ -312,7 +312,7 @@ public static class PopTables
     private static Table<CompositionLine> CompositionTable(string key, string name, bool religion)
         => new(key, name, Page.Population, (_, w) => Composition(w, religion), l => l.Name, l => l.Name,
         [
-            Col.Text<CompositionLine>("name", "名前", l => l.Name),
+            Col.Text<CompositionLine>("name", "名前", l => religion ? ReligionNames.Display(l.Name) : l.Name),
             Col.Number<CompositionLine>("population", "人口", Unit.People, l => l.Population),
             Col.Number<CompositionLine>("share", "割合", Unit.Share, l => l.Share),
         ]);
@@ -374,4 +374,18 @@ public static class PopTables
                 if (!p.IsSoldier && p.AgeShare(10, 15) > 1e-9) { sum += p.ChildLaborRate.Value * p.Size; size += p.Size; }
         return size > 1e-9 ? sum / size : null;
     }
+}
+
+/// <summary>宗教の表示名（作者指摘 2026-11-23「イスラムはイスラム（スンニ）とイスラム（シーア）表記に」）。
+/// シムの中の名（州の宗教・成立の条件・画像の名）はそのまま＝画面に出す時だけ読み替える。ザイド派もシーアの一派なので同じ形に揃える。</summary>
+public static class ReligionNames
+{
+    public static string Display(string? religion) => religion switch
+    {
+        null => "",
+        "イスラム" => "イスラム（スンニ）",
+        "シーア派" => "イスラム（シーア）",
+        "ザイド派" => "イスラム（ザイド）",
+        _ => religion,
+    };
 }
