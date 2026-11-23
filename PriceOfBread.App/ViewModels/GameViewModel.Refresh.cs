@@ -253,7 +253,7 @@ public partial class GameViewModel
             var (newsKind, newsScope) = NewsKinds.Classify(body);   // 年表へ流す種類の表（NewsKinds）＝消す物は作らない（数だけ数える）
             if (!NewsKinds.Passes(newsScope, body.Contains(Me.Name, StringComparison.Ordinal))) { CountNews(newsKind, false); continue; }
             CountNews(newsKind, true);
-            string icon = warLine ? "⚔" : body.Contains("同盟") ? "🤝" : body.Contains("講和") ? "🕊" : body.Contains("侵略") || body.Contains("属国") || body.Contains("保護国") || body.Contains("割譲") ? "🏴" : body.Contains("成立を宣言") || body.Contains("から独立") ? "👑" : body.Contains("座礁") ? "🏭" : body.Contains("職人が没落") ? "🔨" : "🌐";   // 座礁/職人の没落（通知・2026-09-05）
+            Page page = body.Contains("座礁") ? Page.Production : body.Contains("職人が没落") ? Page.Population : Page.DiplomacyWar;   // 行の頭＝その報せを見るページのアイコン（外交の記録は外交と戦争・2026-11-23 作者）   // 座礁/職人の没落（通知・2026-09-05）
             // 発生地＝本文で最初に名前が出る国。**自国が当事者（本文に自国名）なら距離ラグなしで即時**＝宣戦布告される・属国化される等の重大事を見逃さない。
             bool mentionsMe = body.Contains(Me.Name, StringComparison.Ordinal);
             Power? src = null; int best = int.MaxValue;
@@ -271,7 +271,7 @@ public partial class GameViewModel
                 else if (src.ColonyList.Count > 0) { sLat = src.ColonyList[0].Latitude; sLon = src.ColonyList[0].Longitude; }
             }
             var lineBrush = warLine && mentionsMe ? NewsRed : NewsBlue;   // 自国が絡む開戦＝赤で強調
-            QueueNewsText(icon, body, lineBrush, sLat, sLon, isMine);   // 日付は配達時に付与（届いた日＋遅延か月）
+            QueueNewsText(page, body, lineBrush, sLat, sLon, isMine);   // 日付は配達時に付与（届いた日＋遅延か月）
         }
         _diploLogSeen = dlog.Count;
 

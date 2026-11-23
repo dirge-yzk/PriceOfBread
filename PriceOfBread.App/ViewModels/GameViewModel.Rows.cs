@@ -159,20 +159,23 @@ public sealed partial class ArmyNeedRow : ObservableObject
 // 出来事の1行：アイコン＋本文＋深刻度の色。Mine＝自国が当事者（年表の絞り「自国」の判定）・Great＝列強が関わる（絞り「列強」の判定）。
 public sealed class AlertRow
 {
-    public string Icon { get; }
+    /// <summary>行の頭のアイコン＝その報せを見るページのタブのアイコン（2026-11-23 作者「タブ用アイコンで十分」・絵文字をやめた）。ページの無い行は null。</summary>
+    public Avalonia.Media.IImage? Icon { get; }
+    /// <summary>その報せを見るページ（距離のラグで遅れて届く報せの写しに引き継ぐ）。</summary>
+    public PriceOfBread.SimCore.Display.Page? Page { get; }
     public string Text { get; }
     public IBrush Color { get; }
     public bool Mine { get; }
     public bool Great { get; }
     /// <summary>本文の先頭に出る国の国旗（国が出ない行は null）。</summary>
     public Avalonia.Media.IImage? Flag { get; init; }
-    public AlertRow(string icon, string text, string colorHex, bool mine = false, bool great = false)
+    public AlertRow(PriceOfBread.SimCore.Display.Page? page, string text, string colorHex, bool mine = false, bool great = false)
     {
         // alerts.csv の color 列が不正（綴り誤り・桁数不足・空）でも落ちない契約を守る＝TryParse で失敗時は中立グレーへ（Make の string.Format 保護と対称）。
-        Icon = icon; Text = text;
+        Page = page; Icon = Controls.TabIcons.Of(page); Text = text;
         Color = new SolidColorBrush(Avalonia.Media.Color.TryParse(colorHex, out var _col) ? _col : Avalonia.Media.Color.Parse("#808080")); Mine = mine; Great = great;
     }
-    public AlertRow(string icon, string text, IBrush color, bool mine = false, bool great = false) { Icon = icon; Text = text; Color = color; Mine = mine; Great = great; }
+    public AlertRow(PriceOfBread.SimCore.Display.Page? page, string text, IBrush color, bool mine = false, bool great = false) { Page = page; Icon = Controls.TabIcons.Of(page); Text = text; Color = color; Mine = mine; Great = great; }
 }
 
 // ヘッダー2行目の国家指標1項目。HasGraph の項目はホバーで年次推移の折れ線を出す（データのみ・説明文なし）。
@@ -238,7 +241,10 @@ public sealed class EndingRow
 }
 
 // 終局年代記の1行（#129・2026-07-25）：そのプレイの政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国）。
-public sealed record AnnalRow(string Date, string Icon, string Text);
+public sealed record AnnalRow(string Date, PriceOfBread.SimCore.Display.Page? Page, string Text)
+{
+    public Avalonia.Media.IImage? Icon => Controls.TabIcons.Of(Page);
+}
 
 // 州○ホバーの詳細（地図左上パネルに表示）。行ごとに色/太さ＝生産量上位のハイライト等。
 public sealed class MapHoverLine

@@ -78,12 +78,12 @@ public partial class GameViewModel
             bw.Write(PastWarRows.Count);
             foreach (var pw in PastWarRows) { bw.Write(pw.Key); bw.Write(pw.EndDay); bw.Write(pw.Title); bw.Write(pw.Detail); }
             bw.Flush();
-            DeliverNews("💾", slot == 0 ? "セーブした" : $"スロット{slot}にセーブした", NewsBlue, _simDays);
+            DeliverNews(null, slot == 0 ? "セーブした" : $"スロット{slot}にセーブした", NewsBlue, _simDays);
             NotifySlots();   // 初セーブでEscメニューの「ロード」が活性化
         }
         catch (Exception ex)
         {
-            DeliverNews("⚠", $"セーブに失敗（{ex.Message}）", NewsRed, _simDays);
+            DeliverNews(null, $"セーブに失敗（{ex.Message}）", NewsRed, _simDays);
         }
     }
 

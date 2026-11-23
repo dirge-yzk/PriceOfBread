@@ -134,3 +134,24 @@ public static class ClassIcons
         return int.TryParse(dot < 0 ? rest : rest[..dot], NumberStyles.None, CultureInfo.InvariantCulture, out int id) ? Of(id) : null;
     }
 }
+
+/// <summary>ページのアイコン（Assets/Tabs/＜名＞.png・10 ページに 1 枚ずつ）。ヘッダーのページの釦と、年表の行の頭（その報せを見るページ）が使う。</summary>
+public static class TabIcons
+{
+    public static string File(PriceOfBread.SimCore.Display.Page page) => page switch
+    {
+        PriceOfBread.SimCore.Display.Page.Production => "production",
+        PriceOfBread.SimCore.Display.Page.Market => "goods-prices",
+        PriceOfBread.SimCore.Display.Page.Trade => "trade",
+        PriceOfBread.SimCore.Display.Page.Finance => "finance",
+        PriceOfBread.SimCore.Display.Page.Rights => "government",
+        PriceOfBread.SimCore.Display.Page.FiscalMoney => "budget",
+        PriceOfBread.SimCore.Display.Page.Population => "population",
+        PriceOfBread.SimCore.Display.Page.PoliticsLaw => "laws",
+        PriceOfBread.SimCore.Display.Page.DiplomacyWar => "diplomacy-war",
+        PriceOfBread.SimCore.Display.Page.Discovery => "discovery",
+        _ => "",
+    };
+
+    public static IImage? Of(PriceOfBread.SimCore.Display.Page? page) => page is { } p && File(p).Length > 0 ? Pictures.Load(Pictures.Of("Tabs", File(p))) : null;
+}

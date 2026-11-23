@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.App.ViewModels;
 
@@ -13,7 +14,7 @@ namespace PriceOfBread.App.ViewModels;
 /// </summary>
 public static class AlertCatalog
 {
-    private sealed record Entry(string Icon, string Color, string Text);
+    private sealed record Entry(Page? Page, string Color, string Text);
     private static Dictionary<string, Entry>? _entries;
     private const int AlertCsvFields = 4;   // alerts.csv の列数（id,icon,color,text＝text は最終列）
 
@@ -33,7 +34,7 @@ public static class AlertCatalog
                     if (string.IsNullOrWhiteSpace(line) || line.StartsWith("id,")) continue;
                     var parts = line.Split(',', AlertCsvFields);   // text は最終列＝読点OK
                     if (parts.Length < AlertCsvFields) continue;
-                    map[parts[0].Trim()] = new Entry(parts[1].Trim(), parts[2].Trim(), parts[3]);
+                    map[parts[0].Trim()] = new Entry(Enum.TryParse<Page>(parts[1].Trim(), out var pg) ? pg : null, parts[2].Trim(), parts[3]);   // icon 列＝行の頭に出すページ（Page の名・空なら出さない）
                 }
         }
         catch { /* 読めない場合は代替表示に落ちる */ }
@@ -55,8 +56,8 @@ public static class AlertCatalog
             string text;
             try { text = string.Format(CultureInfo.InvariantCulture, e.Text, args); }
             catch (FormatException) { text = e.Text; }
-            return new AlertRow(e.Icon, text, e.Color);
+            return new AlertRow(e.Page, text, e.Color);
         }
-        return new AlertRow("⚠", id, "#808080");
+        return new AlertRow(null, id, "#808080");
     }
 }

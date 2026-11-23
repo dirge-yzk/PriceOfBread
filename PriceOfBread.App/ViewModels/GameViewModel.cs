@@ -48,7 +48,7 @@ public partial class GameViewModel : ViewModelBase
     // 終局年代記（#129・2026-07-25）：政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国・遅延なし）。終局画面で年表表示
     private readonly System.Collections.Generic.List<AnnalRow> _annals = new();
     private System.Collections.Generic.Dictionary<(long, long), string>? _prevWars;   // 戦争の開戦/終戦エッジ（Id対→表示名）
-    private void Annal(string icon, string text) => _annals.Add(new AnnalRow(EventDate(), icon, text));
+    private void Annal(Page? page, string text) => _annals.Add(new AnnalRow(EventDate(), page, text));
     // 自国の転機通知の前回値（法律・税解禁・与党・金本位・ランク・疫病・制度・デフォルト）
     private IReadOnlyList<PriceOfBread.SimCore.Display.LawGateState> _lawGatePrev = [];   // 前の四半期の法の門の写し（新たに設定できる法の差分）
     private readonly System.Collections.Generic.HashSet<(string Key, int Level)> _lawSeen = new();   // そのゲームで一度でも開いた（法×段）＝画面の記憶・セーブには載せない
@@ -67,7 +67,7 @@ public partial class GameViewModel : ViewModelBase
     private static readonly IBrush SelfRowHighlight = UiRes.Brush("AccentFaintBrush", Brushes.Orange);   // 自国行のハイライト（終局ランキング）
     // 報せの伝播：遠い国の事件は距離分だけ遅れて届く（配達待ちキュー）。電信の普及（年代）でラグは縮み、1870年に実質リアルタイム。
     private readonly List<PendingNews> _pending = new();
-    private sealed record PendingNews(double DeliveryDay, double EventDay, string Icon, string Body, IBrush Color, bool Mine);   // 表示日付＝届いた日・遅延分は「（nヶ月前）」を付す
+    private sealed record PendingNews(double DeliveryDay, double EventDay, Page? Page, string Body, IBrush Color, bool Mine);   // 表示日付＝届いた日・遅延分は「（nヶ月前）」を付す
     private const double NewsDelayPerKm = 0.007;       // 1789年の伝播の遅さ＝1kmあたり日数（米≒5600km→約39日・東京≒9600km→約67日・パリ≒340km→約2日）
     // ★2026-09-03（AUD-05）：NewsRealtimeYear（暦年1870）は撤去＝報せの速さは前線技術のランプから導く（GameViewModel.News.cs）。
     // 経済イベント検出の閾値（基準化と検出で同値＝ズレると誤発火。UI通知のみ・エンジンとは独立）
