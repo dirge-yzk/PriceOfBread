@@ -98,7 +98,8 @@ public static class FiscalTables
         double ind = Calendar.PerQuarterToPerMonth(w.ModernizationBudget());
 
         // 実績＝国庫の台帳の月の差分（実際に払った額・入った額）。税の 4 行だけは種類ごとの実際の税収（台帳では税収の 1 区分）
-        double aEstate = w.LastEstateDutyPerMonth, estRateNow = Government.InheritanceRate(w.Inheritance), estRateTgt = Government.InheritanceRate(w.Policy.Inheritance);
+        // 相続税の実績は台帳の「その他の収入」の中にある＝台帳が立っている間はその月の差分を超えない（月のずれで負の行を作らない）
+        double aEstate = f.LedgerDiff.Any(x => x != 0) ? Math.Min(w.LastEstateDutyPerMonth, Math.Max(0, LedgerOf(f, TreasuryCat.OtherIn))) : w.LastEstateDutyPerMonth, estRateNow = Government.InheritanceRate(w.Inheritance), estRateTgt = Government.InheritanceRate(w.Policy.Inheritance);
         double aIncome = w.LastTaxIncomePerMonth.Value, aProg = w.LastTaxProgressivePerMonth.Value, aPoll = w.LastTaxPollPerMonth.Value, aLand = w.LastTaxLandPerMonth.Value;
         double Paid(TreasuryCat cat) => -LedgerOf(f, cat);   // 支出側の払った額（出る＝負なので反転）
         double In(TreasuryCat cat) => LedgerOf(f, cat);      // 収入側の入った額

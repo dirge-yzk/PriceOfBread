@@ -599,8 +599,7 @@ public sealed class TableView : UserControl
                 bool can = st.CanSelect(level);
                 string? why = can ? null : st.Why?.Invoke(level) is { Length: > 0 } w ? w : null;
                 btn.IsEnabled = can;   // 選べない段は押せない＝灰で出す
-                ToolTip.SetTip(btn, why);   // 理由は指を乗せた時だけ（押せない釦にも出す）
-                ToolTip.SetShowOnDisabled(btn, why is not null);
+                ToolTip.SetTip((Border)wp.Children[i], why);   // 理由は指を乗せた時だけ。押せない釦はヒントを出せないので外枠（透明の地＝指を受ける）に載せる（画面の作法）
                 btn.Classes.Set("blocked", !can);
                 btn.Classes.Set("current", st.Current == level);
                 btn.Classes.Set("target", st.Target == level && st.Target != st.Current);

@@ -357,4 +357,22 @@ public class FiscalPopDiscoveryTablesTests
         foreach (var t in new ITable[] { DiscoveryTables.Discoveries, DiscoveryTables.SocialDiscoveries, DiscoveryTables.Sites })
             Assert.Equal(["name", "bar"], t.ColumnInfos.Select(c => c.Key).ToArray());
     }
+    [Fact]
+    public void 相続税の行は台帳のその他の収入から同じ額を引き_負の行を作らず_実績の差引は台帳の収支に一致する()
+    {
+        var (_, w) = Board(2);
+        w.Inheritance = InheritanceLaw.Mid; w.Policy.Inheritance = InheritanceLaw.High;
+        foreach (var (estate, otherIn) in new[] { (500.0, 800.0), (500.0, 300.0), (500.0, 0.0) })   // 台帳の月の差分が相続の額より小さい（月のずれ）場合も見る
+        {
+            w.LastEstateDutyPerMonth = estate;
+            var ledger = new double[(int)TreasuryCat.Count];
+            ledger[(int)TreasuryCat.OtherIn] = otherIn; ledger[(int)TreasuryCat.Tax] = 4000; ledger[(int)TreasuryCat.Admin] = -1500;
+            var b = FiscalTables.Budget(w, new FiscalFlows(0, 0, 0, 0, ledger));
+            var est = Assert.Single(b.Income, l => l.Key == "estateDuty");
+            Assert.Equal(Math.Min(estate, otherIn), est.Actual, 6);
+            Assert.True(est.Forecast > est.Actual || est.Actual == 0);   // 目標の率（高率）＞今の率（中率）
+            Assert.All(b.Income.Concat(b.Spend), l => Assert.False(l.Actual < -1e-9, $"{l.Key} の実績が負"));
+            Assert.Equal(FiscalTables.LedgerBalance(new FiscalFlows(0, 0, 0, 0, ledger)), b.IncomeActual - b.SpendActual, 6);
+        }
+    }
 }
