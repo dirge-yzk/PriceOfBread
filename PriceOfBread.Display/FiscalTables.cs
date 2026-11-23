@@ -98,6 +98,7 @@ public static class FiscalTables
         double ind = Calendar.PerQuarterToPerMonth(w.ModernizationBudget());
 
         // 実績＝国庫の台帳の月の差分（実際に払った額・入った額）。税の 4 行だけは種類ごとの実際の税収（台帳では税収の 1 区分）
+        double aEstate = w.LastEstateDutyPerMonth, estRateNow = Government.InheritanceRate(w.Inheritance), estRateTgt = Government.InheritanceRate(w.Policy.Inheritance);
         double aIncome = w.LastTaxIncomePerMonth.Value, aProg = w.LastTaxProgressivePerMonth.Value, aPoll = w.LastTaxPollPerMonth.Value, aLand = w.LastTaxLandPerMonth.Value;
         double Paid(TreasuryCat cat) => -LedgerOf(f, cat);   // 支出側の払った額（出る＝負なので反転）
         double In(TreasuryCat cat) => LedgerOf(f, cat);      // 収入側の入った額
@@ -146,6 +147,9 @@ public static class FiscalTables
             Line("progressiveTax", "累進課税", gProg, aProg, FiscalStageOf(w, nameof(NationPolicy.ProgressiveTaxTarget)), Pair(w.Policy.ProgressiveTaxTarget, w.ProgressiveTax)),
             Line("pollTax", "人頭税", gPoll, aPoll, FiscalStageOf(w, nameof(NationPolicy.PollTaxTarget)), Pair(w.Policy.PollTaxTarget, w.PollTax)),
             Line("landTax", "土地税", gLand, aLand, FiscalStageOf(w, nameof(NationPolicy.LandTaxTarget)), Pair(w.Policy.LandTaxTarget, w.LandTax)),
+            // 相続税：実績＝エンジンが書く今月の相続の移転（台帳では「その他の収入」の区分＝下の台帳の行から同じ額を引く）。
+            //   予測＝実績×（目標の率÷今の率）。今の率が 0 の間は額の素（亡くなった人の貯蓄）を読む口が無い＝予測の列は空ける
+            Line("estateDuty", "相続税", estRateNow > 0 ? aEstate * estRateTgt / estRateNow : 0, aEstate, StageGate.Of(w, LawCatalog.In(LawSlot.Estate).First()), noFc: !(estRateNow > 0) && estRateTgt > 0),
             // 専売に率のレバーは無い（材を選ぶのみ＝生産ページの財ごと）。ここは対象の広さ・実効率・実績
             Line("monopoly", "専売", f.StateMonopolyMonthly, In(TreasuryCat.StateMonopoly), tip: $"負担 {DisplayFormat.Share(w.StateMonopolyBreadth)}　実効 {DisplayFormat.Share(w.StateMonopolyBreadth * c.StateMonopolyMargin)}"),
             Line("tariff", "関税", tariffGross, In(TreasuryCat.Tariff),
@@ -162,6 +166,7 @@ public static class FiscalTables
         {
             if (covered.Contains(item.Cat)) continue;
             double d = LedgerOf(f, item.Cat);
+            if (item.Cat == TreasuryCat.OtherIn && f.LedgerDiff.Any(x => x != 0)) d -= aEstate;   // 相続税は上の行が出す（同じ額を 2 度数えない・台帳がまだ立っていない間は引かない）
             if (!(Math.Abs(d) >= 50.0)) continue;   // 表示の解像度（£0.1k 刻み）で 0 になる額は行にしない（下の「その他」へ畳む）
             if (item.Cat == TreasuryCat.WarCost && d > 0) income.Add(Line("reparationsIn", "賠償の受け取り", 0, d, noFc: true));   // 賠償を受け取った月は戦費の区分が正＝収入の側の行にする（戦費の行は払った額だけ）
             else if (item.Side == FiscalSide.Outlay) spend.Add(Line("cat." + item.Cat, item.Name, 0, -d, noFc: true));

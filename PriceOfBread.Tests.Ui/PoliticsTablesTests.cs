@@ -30,7 +30,7 @@ public class PoliticsTablesTests
         Assert.All(t.Rows, r => Assert.False(string.IsNullOrEmpty(r.Group)));   // 群に載らない法は「その他」に入る
         Assert.Contains(t.Rows, r => r.Group == PoliticsTables.OtherGroup);
         // 財政と貨幣に置く法と報告だけの法は出さない
-        Assert.DoesNotContain(t.Rows, r => LawCatalog.In(LawSlot.Econ).Concat(LawCatalog.In(LawSlot.Welfare)).Concat(LawCatalog.In(LawSlot.NoRow)).Any(d => d.Key == r.Key));
+        Assert.DoesNotContain(t.Rows, r => LawCatalog.In(LawSlot.Econ).Concat(LawCatalog.In(LawSlot.Welfare)).Concat(LawCatalog.In(LawSlot.Estate)).Concat(LawCatalog.In(LawSlot.NoRow)).Any(d => d.Key == r.Key));
         Assert.All(t.Rows, r => Assert.Single(Stages(r)));
     }
 
