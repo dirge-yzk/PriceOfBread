@@ -129,8 +129,7 @@
                                     <!-- ★2026-11-04（作者）：カードは材名＋価格％を大きく出すだけ（稼働率・生産・過不足は財の表にある）。
                                          縦線は工場カウンター＝▲／合計の棟数／稼働率（稼働率で赤→黄→緑）／▼。国営と民営は分けない（内訳はツールチップ）。
                                          縦の余白は 0＝縦線の中に4段（▲/合計/稼働/▼）を積む。内寸＝56 −枠1.5×2 ＝53（選択中は枠3.0で50）＝12+13+13+12＝50 が収まる。
-                                         ⚠▲▼ は字でなく図形（Path）＝書体に依らず指定した寸法で出る。Fill は継承した前景を自分で引く（:disabled が落とすのは前景だけ＝
-                                         ここを書かないと押せない▼が濃いまま出る）。
+                                         釦は「+10」「+1」「−10」「−1」の字（2026-11-23 作者指示で三角の図形から変更）。
                                          ▲が動かすのは全国工場目標（StepFactoryTargetAll）＝合計の「+n」だけが動く。▲を押すとエンジンが最も効率の良い州へ国営工場を建てる。
                                          ★Button は押下を Handled にする＝親 Border の OnProdNodePressed（財の選択）と衝突しない。
                                          ★無効なボタンはツールチップを出せないので枠側に載せる（画面の作法）。▼は削る余地が無い時も押せない状態で出す（0の時も隠さない）。 -->
@@ -139,21 +138,17 @@
                                         <Border DockPanel.Dock="Left" Width="56" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0"
 >
                                             <StackPanel VerticalAlignment="Center">
-                                                <!-- 左＝1 棟・右の二重＝10 棟（作者指示 2026-11-23） -->
+                                                <!-- 左＝10 棟・右＝1 棟を字で（作者指示 2026-11-23「+10 ・ +1 という形に」） -->
                                                 <Grid ColumnDefinitions="*,*">
                                                     <Button Grid.Column="0" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch"
-                                                            Command="{Binding UpFactoryCommand}" IsEnabled="{Binding CanUpFactory}">
-                                                        <Path Data="M 0,6 L 5,0 L 10,6 Z" Stretch="Uniform" Width="10" Height="6"
-                                                              Fill="{Binding $self.(TextElement.Foreground)}"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                            Command="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
+                                                        <TextBlock Text="+10" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                     </Button>
                                                     <Button Grid.Column="1" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch"
-                                                            Command="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
-                                                        <Path Data="M 0,6 L 5,0 L 10,6 Z M 9,6 L 14,0 L 19,6 Z" Stretch="Uniform" Width="18" Height="6"
-                                                              Fill="{Binding $self.(TextElement.Foreground)}"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                            Command="{Binding UpFactoryCommand}" IsEnabled="{Binding CanUpFactory}">
+                                                        <TextBlock Text="+1" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                     </Button>
                                                 </Grid>
                                                 <TextBlock Text="{Binding TotalCount}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"
@@ -165,18 +160,14 @@
                                                 </Border>
                                                 <Grid ColumnDefinitions="*,*">
                                                     <Button Grid.Column="0" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch"
-                                                            Command="{Binding DownFactoryCommand}" IsEnabled="{Binding CanDownFactory}">
-                                                        <Path Data="M 0,0 L 10,0 L 5,6 Z" Stretch="Uniform" Width="10" Height="6"
-                                                              Fill="{Binding $self.(TextElement.Foreground)}"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                            Command="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
+                                                        <TextBlock Text="−10" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                     </Button>
                                                     <Button Grid.Column="1" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch"
-                                                            Command="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
-                                                        <Path Data="M 0,0 L 10,0 L 5,6 Z M 9,0 L 19,0 L 14,6 Z" Stretch="Uniform" Width="18" Height="6"
-                                                              Fill="{Binding $self.(TextElement.Foreground)}"
-                                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                            Command="{Binding DownFactoryCommand}" IsEnabled="{Binding CanDownFactory}">
+                                                        <TextBlock Text="−1" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                     </Button>
                                                 </Grid>
                                             </StackPanel>

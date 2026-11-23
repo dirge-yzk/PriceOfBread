@@ -568,17 +568,10 @@ public sealed class TableView : UserControl
                 DispatchVerb(vb, (btn.FindAncestorOfType<TableView>()?.ConfirmVerb) ?? DefaultConfirm);
         }
 
-        // 選べる段は目標を置く。選べない段は押すと確かめの窓を開き、不可の理由だけを見せる（実行は無効・作者の指示 2026-11-23）。
+        // 選べる段は目標を置く。選べない段は押せない（理由は指を乗せた時に出す・作者の指示 2026-11-23「ポップアップではなくホバーで」）。
         private static void OnStageClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         {
-            if (sender is not Button { Tag: (StageCell cell, int level) } btn) return;
-            if (cell.CanSelect(level)) { cell.Select(level); return; }
-            if (cell.Why?.Invoke(level) is not { Length: > 0 } why) return;
-            int i = level - cell.LevelBase;
-            string label = i >= 0 && i < cell.Labels.Count ? cell.Labels[i] : "";
-            string name = cell.Hover(level)?.Split('\n')[0].Replace(':', '：') is { Length: > 0 } head ? head : label;
-            var vb = new VerbCell(name, false, () => { }, why);
-            (btn.FindAncestorOfType<TableView>()?.ConfirmVerb ?? DefaultConfirm)?.Invoke(vb);
+            if (sender is Button { Tag: (StageCell cell, int level) } && cell.CanSelect(level)) cell.Select(level);
         }
 
         private static void FillStages(BalancedWrapPanel wp, StageCell st)
@@ -604,13 +597,15 @@ public sealed class TableView : UserControl
                 btn.Content = st.Labels[i];
                 btn.Tag = (st, level);   // 最新の段の中身を持たせる
                 bool can = st.CanSelect(level);
-                bool explain = !can && st.Why?.Invoke(level) is { Length: > 0 };
-                btn.IsEnabled = can || explain;   // 選べない段も押せる＝確かめの窓が理由を見せる
+                string? why = can ? null : st.Why?.Invoke(level) is { Length: > 0 } w ? w : null;
+                btn.IsEnabled = can;   // 選べない段は押せない＝灰で出す
+                ToolTip.SetTip(btn, why);   // 理由は指を乗せた時だけ（押せない釦にも出す）
+                ToolTip.SetShowOnDisabled(btn, why is not null);
                 btn.Classes.Set("blocked", !can);
                 btn.Classes.Set("current", st.Current == level);
                 btn.Classes.Set("target", st.Target == level && st.Target != st.Current);
             }
-            ((TextBlock)wp.Children[^1]).IsVisible = false;   // 理由の文字は表の行には出さない（確かめの窓へ移した）
+            ((TextBlock)wp.Children[^1]).IsVisible = false;   // 理由の文字は表の行には出さない（指を乗せた時のヒントへ移した）
         }
     }
 }
