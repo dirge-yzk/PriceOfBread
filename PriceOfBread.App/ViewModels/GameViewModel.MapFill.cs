@@ -16,6 +16,8 @@ namespace PriceOfBread.App.ViewModels;
 public partial class GameViewModel
 {
     [ObservableProperty] private WriteableBitmap? _politicalFill;
+    /// <summary>地図の地形の模様の帯（2026-11-27 作者採択：案 A）。塗りと同じ当たりの格子から、塗りを焼き直す時に一緒に作る。</summary>
+    [ObservableProperty] private Views.TerrainRuns? _mapTerrain;
     // ★支配度（2026-11-03 作者「支配度切り替えは廃止し、100%でない場合その分だけ塗りを黒くする」）：切替の釦と地図モードは廃止＝政治の塗りは常に支配度で暗くする（色だけ・アイコンなし）。
     // 支配度の暗さの刻み＝1/DominanceQ。**値も指紋も同じ量子化入力から作る**（量子化キャッシュの不変条件）。
     //   16 の根拠：DominanceSpeed=0.025（Coefficients.cs:2646）＞1/64 なので 64 刻みだとほぼ毎四半期 MapFill.Build（120ms級）が走る。1/16=0.0625 なら2〜3四半期に1回。
@@ -123,16 +125,21 @@ public partial class GameViewModel
         if (_fillBusy) return;               // 前の1枚を焼いている最中＝指紋は更新せず次の更新で拾い直す
         _fillSignature = sig;
         _fillBusy = true;
+        // 種ごとの地形（州は Region.Terrain・植民地は地名の地形＝places.json）。並びは seeds と同じ
+        var seedTerrain = new Terrain[targets.Count];
+        for (int i = 0; i < targets.Count; i++) seedTerrain[i] = targets[i].Rg is { } trg ? trg.Terrain : targets[i].Col is { } tcol ? Places.TerrainOf(tcol.Name) : Terrain.Plain;
         Task.Run(() =>
         {
             WriteableBitmap? bmp = null;
             short[]? hit = null;
+            Views.TerrainRuns? terr = null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             try { bmp = MapFill.Build(seeds, painted, out hit); } catch { /* 塗りが出なくてもゲームは動く */ }
+            try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
             if (sw.ElapsedMilliseconds >= 120) BootLog.Write($"⏱ 政治の塗り分け {sw.ElapsedMilliseconds}ms（種{seeds.Count}）");
             Dispatcher.UIThread.Post(() =>
             {
-                if (bmp is not null) { PoliticalFill = bmp; _fillHit = hit; _fillTargets = targets; }
+                if (bmp is not null) { PoliticalFill = bmp; _fillHit = hit; _fillTargets = targets; MapTerrain = terr; }
                 _fillBusy = false;
             });
         });

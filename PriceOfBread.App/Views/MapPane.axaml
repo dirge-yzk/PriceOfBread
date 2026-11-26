@@ -20,6 +20,11 @@
                         <Image Source="{Binding PoliticalFillView}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"
                                Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality"/>
                     </Canvas>
+                    <!-- 地形の模様（2026-11-27 作者採択：案 A）：政治の塗りの上に、州の地形ごとのタイルを薄く重ねる。東西ループ用に塗りと同じ2枚。 -->
+                    <Canvas Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
+                        <v:MapTerrainLayer Runs="{Binding MapTerrain}" Canvas.Left="0" Canvas.Top="0" Width="2000" Height="780"/>
+                        <v:MapTerrainLayer Runs="{Binding MapTerrain}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"/>
+                    </Canvas>
                     <!-- 03地理 手順1（§6）：陸グラフの辺＝陸路の骨格（最背面・ヒットテスト無効＝クリック不干渉） -->
                     <!-- 地図の線（陸グラフ・海グラフ）＝**1コントロールで一括描画**（2026-08-01）。
                          旧は辺1本ごとに <Line/> を生成しており、3,000〜4,000個の視覚要素がズーム/パンのたびに再レイアウトされて重かった。
