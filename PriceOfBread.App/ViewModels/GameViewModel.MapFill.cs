@@ -72,6 +72,7 @@ public partial class GameViewModel
         // 種＝active な本国州＋植民地（色は MapData.NationColor）＝UIに第二の所有データを置かない。
         var seeds = new List<MapFill.Seed>(384);
         var targets = new List<(Region? Rg, Colony? Col, bool Aim)>(384);   // seeds と同じ並び＝種の番号→州/植民地
+        var seedNation = new List<int>(384);   // 塗る種ごとの国の番号（国境の太い線・2026-11-28）
         ulong sig = 1469598103934665603UL;   // FNV-1a 64の初期値（指紋＝この実行の中だけで比べる）
         for (int ni = 0; ni < _sim.Nations.Count; ni++)
         {
@@ -100,6 +101,7 @@ public partial class GameViewModel
                 Avalonia.Media.Color mixed = qCover <= 0 ? default : Avalonia.Media.Color.FromRgb(ToByte(cr / cover), ToByte(cg / cover), ToByte(cb / cover));
                 seeds.Add(new MapFill.Seed(co.Lat, co.Lon, mixed, cover));
                 targets.Add((rg, null, false));
+                seedNation.Add(ni);
             }
             if (w.SelfPower is { } sp)
                 foreach (var colony in sp.ColonyList)
@@ -107,6 +109,7 @@ public partial class GameViewModel
                     if (Math.Abs(colony.Latitude) < 1e-9 && Math.Abs(colony.Longitude) < 1e-9) continue;   // 座標未登録(0,0)＝ギニア湾の海上
                     seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, col));
                     targets.Add((null, colony, sp != _player.SelfPower));
+                    seedNation.Add(ni);
                     sig = Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), (ulong)ni);
                 }
         }
@@ -139,7 +142,7 @@ public partial class GameViewModel
             var sw = System.Diagnostics.Stopwatch.StartNew();
             try { bmp = MapFill.Build(seeds, painted, out hit); } catch { /* 塗りが出なくてもゲームは動く */ }
             try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
-            try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted); } catch { /* 線が出なくてもゲームは動く */ }
+            try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted, seedNation); } catch { /* 線が出なくてもゲームは動く */ }
             if (sw.ElapsedMilliseconds >= 120) BootLog.Write($"⏱ 政治の塗り分け {sw.ElapsedMilliseconds}ms（種{seeds.Count}）");
             Dispatcher.UIThread.Post(() =>
             {

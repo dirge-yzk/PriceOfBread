@@ -71,6 +71,9 @@ public static class MapFill
     /// <summary>格子の中心が絵の上で海・湖か（型紙が無い時は false）。境目の線を海岸まで伸ばすかの判定（Views/MapBorderLayer）。</summary>
     public static bool IsDrawnSea(int cell) => _drawn is { } d && (uint)cell < (uint)d.Length && d[cell] == 0;
 
+    /// <summary>格子が陸マスク（海岸を 1 格子縮めた陸）の上か。国境の線を未領有の陸との間に引くかの判定（海岸の細い帯・入り江を国境にしない）。</summary>
+    public static bool IsMaskLand(int cell) { var l = Land(); return (uint)cell < (uint)l.Length && l[cell] != 0; }
+
     private static byte[] Land()
     {
         if (_land is not null) return _land;

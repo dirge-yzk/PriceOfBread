@@ -14,9 +14,10 @@ namespace PriceOfBread.App.Views;
 /// </summary>
 public sealed class MapBorderLayer : Control
 {
-    /// <summary>線の太さ（地図の単位＝幅 2000 が経度 360°）。旧の焼き込みの線は 1 格子＝約 0.56。</summary>
-    private const double LineWidth = 0.35;
-    private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.FromArgb(150, 0, 0, 0)), LineWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
+    /// <summary>線の太さ（地図の単位＝幅 2000 が経度 360°）。旧の焼き込みの線は 1 格子＝約 0.56。州の境目は細く薄く、国境は太く濃く（支配度で塗りが混ざっても国の形が読める）。</summary>
+    private const double LineWidth = 0.3, NationWidth = 0.9;
+    private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.FromArgb(110, 0, 0, 0)), LineWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
+    private static readonly IPen NationPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 20, 14, 8)), NationWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
 
     public static readonly StyledProperty<BorderLines?> LinesProperty =
         AvaloniaProperty.Register<MapBorderLayer, BorderLines?>(nameof(Lines));
@@ -32,31 +33,37 @@ public sealed class MapBorderLayer : Control
     public MapBorderLayer() => IsHitTestVisible = false;
 
     private BorderLines? _builtFor;
-    private Geometry? _geo;
+    private Geometry? _geo, _nationGeo;
     private static int _slowLogs;
 
     private void Rebuild(BorderLines lines)
     {
         _builtFor = lines;
+        _geo = Geo(lines.Paths);
+        _nationGeo = Geo(lines.NationPaths);
+    }
+
+    private static Geometry Geo(List<(float[] Pts, bool Closed)> paths)
+    {
         double sx = MapData.MapWidth / MapFill.Nx, sy = MapData.MapHeight / MapFill.Ny;
         var g = new StreamGeometry();
         using (var c = g.Open())
-            foreach (var (pts, closed) in lines.Paths)
+            foreach (var (pts, closed) in paths)
             {
                 c.BeginFigure(new Point(pts[0] * sx, pts[1] * sy), false);
                 for (int i = 2; i < pts.Length; i += 2) c.LineTo(new Point(pts[i] * sx, pts[i + 1] * sy));
                 c.EndFigure(closed);
             }
-        _geo = g;
+        return g;
     }
 
     public override void Render(DrawingContext ctx)
     {
         if (Lines is not { } lines) return;
         if (!ReferenceEquals(lines, _builtFor)) Rebuild(lines);
-        if (_geo is null) return;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        ctx.DrawGeometry(null, LinePen, _geo);
+        if (_geo is not null) ctx.DrawGeometry(null, LinePen, _geo);
+        if (_nationGeo is not null) ctx.DrawGeometry(null, NationPen, _nationGeo);
         if (sw.ElapsedMilliseconds >= 8 && _slowLogs++ < 5) BootLog.Write($"⏱ 境目の線の描画 {sw.ElapsedMilliseconds}ms（点 {lines.Points}）");
     }
 }
@@ -64,30 +71,71 @@ public sealed class MapBorderLayer : Control
 /// <summary>境目の折れ線（格子の座標・x, y を交互に並べた配列）。<see cref="MapFill"/> の当たりの格子から作る。</summary>
 public sealed class BorderLines
 {
+    /// <summary>州の境目（同じ国の州どうし）。</summary>
     public List<(float[] Pts, bool Closed)> Paths { get; } = new();
+    /// <summary>国境（別の国どうし・国と未領有の陸）。</summary>
+    public List<(float[] Pts, bool Closed)> NationPaths { get; } = new();
     public int Points { get; private set; }
 
-    /// <summary>painted 未満の種（塗る種）どうしの境目だけ（当たりだけの種＝未領有の標的は塗りが無いので線も無い）。東西の端はつながない（地図は 2 枚並べて描く）。</summary>
-    public static BorderLines Build(short[] hit, int painted)
+    /// <summary>境目の線を 2 種類作る。州の境目＝同じ国の州どうし（細い線）、国境＝別の国の州どうしと、国と未領有の陸の間（太い線・2026-11-28 作者「国単位で太い線で囲う」）。
+    /// 塗る種は painted 未満（当たりだけの種＝未領有の標的は塗りが無い）。seedNation＝塗る種ごとの国の番号。海岸（海から 2 格子以内）は国境にしない＝海岸線は海の絵が描く。
+    /// 東西の端はつながない（地図は 2 枚並べて描く）。</summary>
+    public static BorderLines Build(short[] hit, int painted, IReadOnlyList<int> seedNation)
     {
         var r = new BorderLines();
-        int nx = MapFill.Nx, ny = MapFill.Ny, vx = nx + 1;
-        if (hit.Length != nx * ny) return r;
+        int nx = MapFill.Nx, ny = MapFill.Ny, n = nx * ny;
+        if (hit.Length != n || seedNation.Count < painted) return r;
         bool Painted(int s) => s >= 0 && s < painted;
-        // 縦の辺 V(X, y)＝格子点 (X, y)→(X, y+1)・X は 1..nx-1（格子 (X-1, y) と (X, y) の間）。横の辺 H(x, Y)＝(x, Y)→(x+1, Y)・Y は 1..ny-1。
-        var v = new bool[vx * ny];
-        var h = new bool[nx * (ny + 1)];
+        // 海の近く（海から 2 格子以内）＝未領有の陸と分ける（海岸の細い帯・海の格子は当たりが無い）
+        var sea = new bool[n];
+        for (int c = 0; c < n; c++) sea[c] = MapFill.IsDrawnSea(c);
+        var near = new bool[n];
+        for (int y = 0; y < ny; y++)
+            for (int x = 0; x < nx; x++)
+            {
+                bool any = false;
+                for (int dx = -2; dx <= 2 && !any; dx++) { int xx = x + dx; if (xx >= 0 && xx < nx && sea[y * nx + xx]) any = true; }
+                near[y * nx + x] = any;
+            }
+        var nearSea = new bool[n];
+        for (int y = 0; y < ny; y++)
+            for (int x = 0; x < nx; x++)
+            {
+                bool any = false;
+                for (int dy = -2; dy <= 2 && !any; dy++) { int yy = y + dy; if (yy >= 0 && yy < ny && near[yy * nx + x]) any = true; }
+                nearSea[y * nx + x] = any;
+            }
+        // 2 つの格子の間の線の種類（0＝無し・1＝州の境目・2＝国境）
+        int Kind(int a, int b)
+        {
+            int sa = hit[a], sb = hit[b];
+            bool pa = Painted(sa), pb = Painted(sb);
+            if (pa && pb) return sa == sb ? 0 : seedNation[sa] == seedNation[sb] ? 1 : 2;
+            if (pa != pb) { int o = pa ? b : a; return nearSea[o] || !MapFill.IsMaskLand(o) ? 0 : 2; }   // 塗られた国と、海から離れた未領有の陸（陸マスクの上だけ＝海岸の帯・細い入り江は除く）
+            return 0;
+        }
+        int vx = nx + 1;
+        var v1 = new bool[vx * ny]; var h1 = new bool[nx * (ny + 1)];
+        var v2 = new bool[vx * ny]; var h2 = new bool[nx * (ny + 1)];
         for (int y = 0; y < ny; y++)
         {
             int row = y * nx;
             for (int x = 0; x < nx; x++)
             {
-                int a = hit[row + x];
-                if (!Painted(a)) continue;
-                if (x + 1 < nx && hit[row + x + 1] != a && Painted(hit[row + x + 1])) v[y * vx + x + 1] = true;
-                if (y + 1 < ny && hit[row + nx + x] != a && Painted(hit[row + nx + x])) h[(y + 1) * nx + x] = true;
+                int c = row + x;
+                if (x + 1 < nx) switch (Kind(c, c + 1)) { case 1: v1[y * vx + x + 1] = true; break; case 2: v2[y * vx + x + 1] = true; break; }
+                if (y + 1 < ny) switch (Kind(c, c + nx)) { case 1: h1[(y + 1) * nx + x] = true; break; case 2: h2[(y + 1) * nx + x] = true; break; }
             }
         }
+        r.Trace(v2, h2, r.NationPaths);   // 国境を先に（州の境目の端の判定は州の線だけで見る）
+        r.Trace(v1, h1, r.Paths);
+        return r;
+    }
+
+    /// <summary>辺の集まり（縦 v・横 h）を折れ線へ辿って list へ足す。</summary>
+    private void Trace(bool[] v, bool[] h, List<(float[] Pts, bool Closed)> list)
+    {
+        int nx = MapFill.Nx, ny = MapFill.Ny, vx = nx + 1;
         // 格子点の次数（つながる辺の数）
         int Degree(int X, int Y)
         {
@@ -125,7 +173,7 @@ public sealed class BorderLines
             for (int X = 0; X <= nx; X++)
                 if (CoastEnd(X, Y)) coastEnds.Add((X, Y));
         var walk = new List<(int X, int Y)>();
-        void Trace(int X0, int Y0)
+        void From(int X0, int Y0)
         {
             while (true)
             {
@@ -137,7 +185,7 @@ public sealed class BorderLines
                 walk.Add((X, Y));
                 while (!(X == X0 && Y == Y0) && Degree(X, Y) == 1 && Take(ref X, ref Y)) walk.Add((X, Y));   // 次数 2 の点（残り 1 本）だけを通り抜ける
                 bool endCoast = Degree(X, Y) == 0 && coastEnds.Contains((X, Y));
-                r.Add(walk, startCoast, endCoast);
+                Add(list, walk, startCoast, endCoast);
             }
         }
         // 端と分かれ目（次数が 2 でない点）から先に、残りは輪
@@ -145,17 +193,16 @@ public sealed class BorderLines
             for (int X = 0; X <= nx; X++)
             {
                 int d = Degree(X, Y);
-                if (d != 0 && d != 2) Trace(X, Y);
+                if (d != 0 && d != 2) From(X, Y);
             }
         for (int Y = 0; Y <= ny; Y++)
             for (int X = 0; X <= nx; X++)
-                if (Degree(X, Y) != 0) Trace(X, Y);
-        return r;
+                if (Degree(X, Y) != 0) From(X, Y);
     }
 
     /// <summary>格子点の列 → 辺の中点を結んだ折れ線（両端の格子点は残す＝分かれ目で線がつながる）→ 間引き → 角を 1 回削る（Chaikin）。
     /// 海岸の端は向きのまま <see cref="CoastReach"/> 格子だけ伸ばす。</summary>
-    private void Add(List<(int X, int Y)> w, bool startCoast, bool endCoast)
+    private void Add(List<(float[] Pts, bool Closed)> list, List<(int X, int Y)> w, bool startCoast, bool endCoast)
     {
         bool closed = w.Count > 2 && w[0] == w[^1];
         var pts = new List<(float X, float Y)>(w.Count + 1);
@@ -169,7 +216,7 @@ public sealed class BorderLines
         if (!closed && endCoast) keep[^1] = Reach(keep[^1], keep[^2]);
         var arr = new float[keep.Count * 2];
         for (int i = 0; i < keep.Count; i++) { arr[2 * i] = keep[i].X; arr[2 * i + 1] = keep[i].Y; }
-        Paths.Add((arr, closed));
+        list.Add((arr, closed));
         Points += keep.Count;
     }
 
