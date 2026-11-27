@@ -12,11 +12,9 @@ namespace PriceOfBread.App.ViewModels;
 /// <summary>ヘッダーのページの押し釦 1 つ。見えているか（Active）・動かせる法がある（Alert）・交戦中（War）の色だけを持つ。</summary>
 public sealed partial class PageButtonVM : ObservableObject
 {
-    public PageButtonVM(Slot slot) { Slot = slot; Text = SlotInfo.ButtonText(slot); Icon = Controls.TabIcons.Of((PriceOfBread.SimCore.Display.Page)(int)slot); }   // ページの釦は Slot＝Page の番号（SlotInfo.Pages）
+    public PageButtonVM(Slot slot) { Slot = slot; Text = SlotInfo.ButtonText(slot); }
     public Slot Slot { get; }
     public string Text { get; }
-    /// <summary>ページのアイコン（Assets/Tabs・2026-11-23 作者）。名前の左に出す。</summary>
-    public Avalonia.Media.IImage? Icon { get; }
     [ObservableProperty] private bool _active;
     [ObservableProperty] private bool _alert;
     [ObservableProperty] private bool _war;

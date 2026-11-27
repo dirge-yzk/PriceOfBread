@@ -87,13 +87,9 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:PageButtonVM">
                                 <Button Classes="tab page" Classes.active="{Binding Active}" Classes.alert="{Binding Alert}" Classes.war="{Binding War}"
-                                        Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).OpenSlotCommand}" CommandParameter="{Binding Slot}">
-                                    <!-- ページのアイコン＋名前（2026-11-23 作者：タブ用アイコンをヘッダーへ） -->
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <Image Source="{Binding Icon}" Height="18" Width="18" Stretch="Uniform" VerticalAlignment="Center" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                        <TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
+                                        Content="{Binding Text}"
+                                        Command="{Binding $parent[ItemsControl].((vm:GameViewModel)DataContext).OpenSlotCommand}" CommandParameter="{Binding Slot}"/>
+                                <!-- 押し釦は名前だけ（2026-11-28 作者：アイコンでヘッダーが 2 行になった＝ページのアイコンは年表の行の頭だけに使う） -->
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

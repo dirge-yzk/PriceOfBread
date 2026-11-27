@@ -45,7 +45,7 @@ public class DisplayCatalogTests
         Assert.Null(PageKeys.PageOfKey('C'));
         Assert.Equal("生産", PageKeys.Name(Page.Production));
         Assert.Equal("Tab：生産", PageKeys.ButtonText(Page.Production));
-        Assert.Equal("Q：財価格", PageKeys.ButtonText(Page.Market));
+        Assert.Equal("Q：価格", PageKeys.ButtonText(Page.Market));
         Assert.Equal("W：貿易", PageKeys.ButtonText(Page.Trade));
         Assert.Equal("R：金融", PageKeys.ButtonText(Page.Finance));   // 並びの 5 番目（生産を除き 4 番目）＝優先度の列から R
         // 押し釦の並び（1 か所）：貿易は財の価格のすぐ右・全てのページが 1 度ずつ

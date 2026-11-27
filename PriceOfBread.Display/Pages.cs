@@ -13,18 +13,18 @@ public static class PageKeys
     /// <summary>キーの優先度の列（作者の指示）。</summary>
     public const string Priority = "QWERASDFZXCV";
 
-    /// <summary>ページの名前（ヘッダーの押し釦）。漢字 1 字の名前・かっこの補足は置かない。</summary>
+    /// <summary>ページの名前（ヘッダーの押し釦）。漢字 1 字の名前・かっこの補足は置かない。2026-11-28 作者：財価格→価格・外交と戦争→外交（ヘッダーを 1 行に収める）。</summary>
     public static string Name(Page page) => page switch
     {
         Page.Production => "生産",
-        Page.Market => "財価格",
+        Page.Market => "価格",
         Page.Trade => "貿易",
         Page.Finance => "金融",
         Page.Rights => "政権",
         Page.FiscalMoney => "収支",
         Page.Population => "POP",
         Page.PoliticsLaw => "法律",
-        Page.DiplomacyWar => "外交と戦争",
+        Page.DiplomacyWar => "外交",
         Page.Discovery => "発見",
         _ => "",
     };

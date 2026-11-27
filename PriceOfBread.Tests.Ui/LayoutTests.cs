@@ -36,8 +36,8 @@ public class LayoutTests
         Assert.Equal("QWERASDFZXCV", PageKeys.Priority);
         var expected = new (Slot Slot, char Key, string Name)[]
         {
-            (Slot.Market, 'Q', "財価格"), (Slot.Trade, 'W', "貿易"), (Slot.FiscalMoney, 'E', "収支"), (Slot.Finance, 'R', "金融"),
-            (Slot.Population, 'A', "POP"), (Slot.PoliticsLaw, 'S', "法律"), (Slot.Rights, 'D', "政権"), (Slot.DiplomacyWar, 'F', "外交と戦争"), (Slot.Discovery, 'Z', "発見"),
+            (Slot.Market, 'Q', "価格"), (Slot.Trade, 'W', "貿易"), (Slot.FiscalMoney, 'E', "収支"), (Slot.Finance, 'R', "金融"),
+            (Slot.Population, 'A', "POP"), (Slot.PoliticsLaw, 'S', "法律"), (Slot.Rights, 'D', "政権"), (Slot.DiplomacyWar, 'F', "外交"), (Slot.Discovery, 'Z', "発見"),
         };
         Assert.Equal(12, SlotInfo.All.Count);
         Assert.Equal(10, SlotInfo.Pages.Count);   // 押し釦に並ぶのは 10 ページ（地図は釦もキーも持たない）
