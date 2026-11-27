@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="640"
         x:Class="PriceOfBread.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/AppIcon.ico"
         Title="Price of Bread"
         Width="980" Height="660">
 

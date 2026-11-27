@@ -112,9 +112,36 @@ public static class FlagIcons
     public static IImage? Of(string? nation)
     {
         if (!string.IsNullOrEmpty(nation))
+        {
             foreach (var c in Candidates(nation))
                 if (Pictures.Load(UriOf(c)) is { } img) return img;
+            if (RebelFile(nation) is { } rebel && Pictures.Load(UriOf(rebel)) is { } r) return r;
+        }
         return Pictures.Load(Pictures.Of("Flags", UnknownFile));
+    }
+
+    /// <summary>内戦の反乱勢力の旗の名（<see cref="PriceOfBread.SimCore.SecessionNames.CivilWarName"/> の頭書き）。
+    /// 頭が政体の語（王政・共和制など）→ _rebel_＜その語＞、運動の名＋「・」→ _rebel_運動。頭書きの無い名は null。同名の旗が先に見つかる国はここへ来ない。</summary>
+    public static string? RebelFile(string name)
+    {
+        int i = 0;
+        if (name.StartsWith('第'))   // 同名の 2 つ目以降（第2…）
+        {
+            i = 1;
+            while (i < name.Length && char.IsAsciiDigit(name[i])) i++;
+            if (i == 1) i = 0;
+        }
+        var rest = name.AsSpan(i);
+        string? best = null;
+        foreach (var p in Enum.GetValues<PriceOfBread.SimCore.Polity>())
+            if (PriceOfBread.SimCore.SecessionNames.PolityPrefix(p) is { Length: > 0 } head && rest.Length > head.Length
+                && rest.StartsWith(head, StringComparison.Ordinal) && (best is null || head.Length > best.Length))
+                best = head;   // 長い方（立憲王政＞王政）
+        if (best is not null) return "_rebel_" + best;
+        // 運動の名＝「＜州＞の＜…＞」（Factions.DisplayName）＋「・」＋元の国名。「ヌエバ・グラナダ」のような「・」入りの国名と分けるため、「の」より後ろの「・」だけを見る
+        int no = rest.IndexOf('の');
+        int dot = no > 0 ? rest[no..].IndexOf('・') : -1;
+        return dot > 0 && no + dot < rest.Length - 1 ? "_rebel_運動" : null;
     }
 }
 

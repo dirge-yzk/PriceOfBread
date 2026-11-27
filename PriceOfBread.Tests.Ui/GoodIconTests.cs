@@ -83,6 +83,26 @@ public class GoodIconTests
     }
 
     [Fact]
+    public void 内戦の反乱勢力は頭書きの旗を引く()
+    {
+        string root = Path.GetDirectoryName(Path.GetDirectoryName(Here()))!;
+        var heads = Enum.GetValues<Polity>().Select(SecessionNames.PolityPrefix).Where(h => h.Length > 0).ToList();
+        Assert.Equal(8, heads.Count);
+        foreach (var h in heads)
+        {
+            Assert.Equal("_rebel_" + h, FlagIcons.RebelFile(h + "フランス"));
+            Assert.Equal("_rebel_" + h, FlagIcons.RebelFile("第2" + h + "フランス"));
+            Assert.True(File.Exists(Path.Combine(root, "PriceOfBread.App", "Assets", "Flags", "_rebel_" + h + ".png")), h);
+        }
+        Assert.Equal("_rebel_立憲王政", FlagIcons.RebelFile("立憲王政イギリス"));   // 長い方の語（王政ではない）
+        Assert.Equal("_rebel_運動", FlagIcons.RebelFile("パリの急進派労働者・フランス"));
+        Assert.Equal("_rebel_運動", FlagIcons.RebelFile("ラス・パルマスの急進派労働者・ラ・プラタ"));
+        Assert.True(File.Exists(Path.Combine(root, "PriceOfBread.App", "Assets", "Flags", "_rebel_運動.png")));
+        foreach (var plain in new[] { "フランス", "ヌエバ・グラナダ", "ラ・プラタ", "第2フランス", "王政" })
+            Assert.Null(FlagIcons.RebelFile(plain));
+    }
+
+    [Fact]
     public void 階級の番号の全てに絵がある()
     {
         string root = Path.GetDirectoryName(Path.GetDirectoryName(Here()))!;

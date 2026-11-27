@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>   <!-- exe のアイコン（パン・2026-11-27 画像担当 codex/ui-review 9b38079df の 1024px を 16〜256px の .ico へ） -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- 配布版のバージョン（作者指示2026-08-25＝ver1.4「election」）。exeのプロパティ・タイトル画面・配布ファイル名が**この1本**を読む。
          ★InformationalVersion がタイトル画面の表示そのもの（TitleViewModel が "ver " を前置し、SourceLink の +commit は切り落とす）。 -->
