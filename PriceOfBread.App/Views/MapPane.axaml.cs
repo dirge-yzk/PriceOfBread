@@ -146,7 +146,7 @@ public partial class MapPane : UserControl
 
     // 背景の世界地図：SVG（Assets/worldmap.svg）の全 <path> を Avalonia の Geometry に解析し、viewBox(2752.766×1537.631)→仮想(2000×780)へ
     // スケールして1枚のビットマップに焼く。それを東西ループ用に3枚（-2000/0/+2000）MapBackground に敷く。外部SVGライブラリに依存しない（描画安定）。
-    private RenderTargetBitmap? _landHi, _landMid, _landLo;   // LOD（2026-09-06）：5倍／2.5倍／1倍
+    private Bitmap? _landHi, _landMid, _landLo;   // LOD（2026-09-06）：5倍／2.5倍／1倍。2026-11-27 から陸を透かした海の絵（MapSea）
     private readonly Image?[] _landImgs = new Image?[2];
     private int _landLod = -1;   // 0=lo 1=mid 2=hi（-1＝未設定）
 
@@ -164,7 +164,7 @@ public partial class MapPane : UserControl
     }
 
     /// <summary>焼いた絵の縮小写し（起動時に1回）。地図単位あたり ss px。</summary>
-    private static RenderTargetBitmap Downscale(RenderTargetBitmap src, double ss)
+    private static RenderTargetBitmap Downscale(Bitmap src, double ss)
     {
         int pw = (int)(MapData.MapWidth * ss), ph = (int)(MapData.MapHeight * ss);
         var rtb = new RenderTargetBitmap(new PixelSize(pw, ph), new Vector(96, 96));
@@ -181,7 +181,7 @@ public partial class MapPane : UserControl
             var swBake = System.Diagnostics.Stopwatch.StartNew();
             var bmp = BuildLandBitmap();
             BootLog.Write($"⏱ 背景の焼き {swBake.ElapsedMilliseconds}ms");   // A1（2026-09-05）：起動の最大コスト＝A2のキャッシュ判断の物差し
-            if (bmp is null) return;
+            if (bmp is null) { MapGround.Fill = new SolidColorBrush(SeaColor); return; }   // 海の絵が無い＝下地を海の色へ戻す（陸の形は出ない）
             // ★LOD（作者指示2026-09-06「マップスクロールがかなり重い」・実測＝全景のパンが 5倍焼き 174ms/フレーム・2倍 54ms＝縮小描画が支配的）：
             //   5倍の焼き（10000×3900）は寄った時だけ使い、引いた帯では同じ絵を 1倍／2.5倍へ縮小した写しを表示する（画面の画素密度を超える解像度は描かない）。
             //   写しは起動時に1回だけ作る（拡縮1回ずつ）。切替は ClampAndWrap（拡縮の全経路が通る）で倍率を見て行う。
@@ -194,16 +194,27 @@ public partial class MapPane : UserControl
                 RenderOptions.SetBitmapInterpolationMode(img, Program.LandInterp == "LowQuality" ? BitmapInterpolationMode.LowQuality : Program.LandInterp == "MediumQuality" ? BitmapInterpolationMode.MediumQuality : BitmapInterpolationMode.HighQuality);
                 Canvas.SetLeft(img, k * MapData.MapWidth);
                 Canvas.SetTop(img, 0);
-                MapBackground.Children.Add(img);
+                MapSea.Children.Add(img);
                 _landImgs[k] = img;
             }
             _landLod = 0;
             ApplyLandLod();
         }
-        catch { /* 背景が出なくても地図の他の層とゲームは動く（致命的にしない） */ }
+        catch { MapGround.Fill = new SolidColorBrush(SeaColor); /* 背景が出なくても地図の他の層とゲームは動く（致命的にしない） */ }
     }
 
-    private static RenderTargetBitmap? BuildLandBitmap()
+    /// <summary>陸の色（下地の MapGround と同じ）と海の色（湖も同じ）。</summary>
+    private static readonly Color LandColor = Color.FromRgb(0xAE, 0xA0, 0x76);
+    private static readonly Color SeaColor = Color.FromRgb(0x16, 0x31, 0x4E);
+    /// <summary>海岸沿いの線（2026-11-27・古い地図の描き方）：海岸からの距離（地図の単位＝幅 2000 が経度 360°）と色。外ほど海の色に近い。</summary>
+    private static readonly (double Dist, Color Color)[] CoastRings =
+        [(1.0, Color.FromRgb(0x2A, 0x50, 0x73)), (2.2, Color.FromRgb(0x22, 0x44, 0x66)), (3.6, Color.FromRgb(0x1C, 0x3B, 0x5B))];
+    /// <summary>海岸沿いの線の太さ（地図の単位）。</summary>
+    private const double CoastRingWidth = 0.22;
+
+    /// <summary>背景の絵＝**陸を透かした海**（2026-11-27）。海の色・海岸沿いの線・湖を不透明に、陸を透明に焼く。陸の色は下地（MapGround）が出し、
+    /// 政治の塗りと地形の模様はこの絵の下に入る＝塗りの格子の段々を SVG の滑らかな海岸線が切り落とす。</summary>
+    private static Bitmap? BuildLandBitmap()
     {
         const double vbW = 2752.766, vbH = 1537.631;   // worldmap.svg の viewBox
         using var stream = AssetLoader.Open(new Uri("avares://PriceOfBread.App/Assets/worldmap.svg"));
@@ -214,8 +225,8 @@ public partial class MapPane : UserControl
         // ★2026-08-31作者指示：**国境線を消す**＝SVGは国ごとのパスなので、旧「海岸線の薄い暗線」は実際には現代の国境として
         //   見えていた（1783年の世界に現代国境は不適）。線は**陸と同色の縫い目埋め**へ＝隣接国パス間の1px隙間（AAシーム）を塞ぎつつ
         //   国境は不可視。海岸線は陸/海の色境界として自然に残る。
-        var land = new SolidColorBrush(Color.FromRgb(0xAE, 0xA0, 0x76));
-        var water = new SolidColorBrush(Color.FromRgb(0x16, 0x31, 0x4E));   // 湖は海と同色
+        var land = new SolidColorBrush(LandColor);
+        var water = new SolidColorBrush(SeaColor);   // 湖は海と同色
         var coast = new Pen(land, 1.2);   // 同色ペン＝縫い目埋め（国境・海岸線の線は描かない）
 
         // 背景SVG自体の四隅の緯度（実測較正）。表示は MapData.LatTop..LatBottom にクロップするので、その緯度帯の viewBox y スライスだけ焼く（上下の空白除去）。
@@ -227,20 +238,144 @@ public partial class MapPane : UserControl
         double ss = Program.LandSS;   // スーパーサンプル：既定5＝表示の5倍解像度で焼く（計測腕 --perf-ss で切替・2026-09-06）（約10000×3900・RAM≈156MB）。★3→5（2026-08-31作者指示＝ズーム上限12倍化でジャギー）
                                  //   ベクター源泉なので焼き解像度は定数1つ＝毎フレームコストは不変（GPUの1枚絵拡縮）・増えるのはロード時の焼きとRAMのみ
         int pw = (int)(MapData.MapWidth * ss), ph = (int)(MapData.MapHeight * ss);
-        var rtb = new RenderTargetBitmap(new PixelSize(pw, ph), new Vector(96, 96));
         double scaleX = pw / vbW, scaleY = ph / sliceH;
-        int drawn;
+        var paths = LandPaths(doc);
+        if (paths.Count == 0) return null;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        using var rtb = new RenderTargetBitmap(new PixelSize(pw, ph), new Vector(96, 96));
         using (var ctx = rtb.CreateDrawingContext())
-        using (ctx.PushTransform(Matrix.CreateScale(scaleX, scaleY) * Matrix.CreateTranslation(0, -sliceTop * scaleY)))
-            drawn = DrawLandPaths(ctx, doc, land, water, coast);
-        if (drawn > 0) CaptureDrawnLandMask(rtb, pw, ph);   // 政治の塗り分けの型紙＝いま焼いた絵から陸を読む（2026-09-02）
-        return drawn > 0 ? rtb : null;
+        {
+            ctx.FillRectangle(water, new Rect(0, 0, pw, ph));
+            using (ctx.PushTransform(Matrix.CreateScale(scaleX, scaleY) * Matrix.CreateTranslation(0, -sliceTop * scaleY)))
+                DrawLandPaths(ctx, paths, land, water, coast);
+        }
+        long msDraw = sw.ElapsedMilliseconds;
+        CaptureDrawnLandMask(rtb, pw, ph);   // 政治の塗り分けの型紙＝いま焼いた絵から陸を読む（2026-09-02）。⚠陸を透かす前に読む（透かした後は陸が色を持たない）
+        var sea = SeaOnly(rtb, pw, ph, ss);
+        BootLog.Write($"⏱ 海の絵：描く {msDraw}ms・陸を透かして海岸沿いの線 {sw.ElapsedMilliseconds - msDraw}ms");
+        return sea;
     }
 
-    /// <summary>SVG の陸/湖パスを1本ずつ描く（背景の焼きと陸マスクの焼き直しで**同じ**描画器を使う＝見えている陸と判定の陸が一致する）。戻り＝描いた本数。</summary>
-    private static int DrawLandPaths(DrawingContext ctx, XDocument doc, IBrush land, IBrush water, Pen? coast)
+    /// <summary>不透明に焼いた絵から陸を透かし、海岸沿いの線を描き足す。
+    /// 陸の被覆 a を赤から読み（海・湖は赤が 0x16）、画素＝a×陸の色＋(1−a)×海の色 なので、プリマルチプライの (1−a)×海の色 ＝ 画素 − a×陸の色・不透明度 ＝ 1−a。
+    /// 海岸沿いの線＝陸からの距離（半分の解像度の距離場を双線形で読む）が <see cref="CoastRings"/> の距離に近い海の画素を線の色へ寄せる。
+    /// ⚠線を SVG の輪郭の太いペンで描くと焼きが約 1 秒延びた（2026-11-27 実測）＝距離場で描く。</summary>
+    private static WriteableBitmap SeaOnly(RenderTargetBitmap rtb, int pw, int ph, double ss)
     {
-        int drawn = 0;
+        var wb = new WriteableBitmap(new PixelSize(pw, ph), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+        using (var fb = wb.Lock())
+        {
+            rtb.CopyPixels(new PixelRect(0, 0, pw, ph), fb.Address, fb.RowBytes * ph, fb.RowBytes);
+            nint addr = fb.Address; int rowBytes = fb.RowBytes;
+            int sr = SeaColor.R; double span = LandColor.R - sr;
+            int mid = (sr + LandColor.R) / 2;
+            // 距離場（半分の解像度・単位は画素）。陸＝赤が中間より上。
+            const int H = 2;
+            int gw = pw / H, gh = ph / H;
+            var dist = new float[gw * gh];
+            System.Threading.Tasks.Parallel.For(0, gh, () => new byte[pw * 4], (gy, _, row) =>
+            {
+                System.Runtime.InteropServices.Marshal.Copy(addr + (nint)(gy * H) * rowBytes, row, 0, pw * 4);
+                for (int gx = 0; gx < gw; gx++) dist[gy * gw + gx] = row[gx * H * 4 + 2] > mid ? 0f : 1e20f;
+                return row;
+            }, _ => { });
+            DistanceField(dist, gw, gh);
+            double maxD = 0;
+            foreach (var (d, _) in CoastRings) maxD = Math.Max(maxD, d);
+            float far = (float)((maxD + CoastRingWidth) * ss / H + 2);   // これより遠い所に線は無い（半分の解像度の画素）
+            var rings = CoastRings.Select(r => (D: r.Dist * ss, C: r.Color)).ToArray();   // 距離は焼きの画素
+            double half = CoastRingWidth * ss / 2;
+            System.Threading.Tasks.Parallel.For(0, ph, () => new byte[pw * 4], (y, _, row) =>
+            {
+                System.Runtime.InteropServices.Marshal.Copy(addr + (nint)y * rowBytes, row, 0, pw * 4);
+                double fy = Math.Clamp((y + 0.5) / H - 0.5, 0, gh - 1.001);
+                int y0 = (int)fy; double ty = fy - y0;
+                int r0 = y0 * gw, r1 = Math.Min(y0 + 1, gh - 1) * gw;
+                for (int x = 0, o = 0; x < pw; x++, o += 4)
+                {
+                    int r = row[o + 2];
+                    if (r <= sr)
+                    {
+                        double fx = Math.Clamp((x + 0.5) / H - 0.5, 0, gw - 1.001);
+                        int x0 = (int)fx, x1 = Math.Min(x0 + 1, gw - 1); double tx = fx - x0;
+                        float d00 = dist[r0 + x0], d01 = dist[r0 + x1], d10 = dist[r1 + x0], d11 = dist[r1 + x1];
+                        if (d00 > far && d01 > far && d10 > far && d11 > far) continue;
+                        double d = ((d00 * (1 - tx) + d01 * tx) * (1 - ty) + (d10 * (1 - tx) + d11 * tx) * ty) * H;   // 焼きの画素
+                        foreach (var (rd, rc) in rings)
+                        {
+                            double cov = Math.Clamp(half + 0.5 - Math.Abs(d - rd), 0, 1);
+                            if (cov <= 0) continue;
+                            row[o] = (byte)Math.Round(row[o] + (rc.B - row[o]) * cov);
+                            row[o + 1] = (byte)Math.Round(row[o + 1] + (rc.G - row[o + 1]) * cov);
+                            row[o + 2] = (byte)Math.Round(row[o + 2] + (rc.R - row[o + 2]) * cov);
+                            break;
+                        }
+                        continue;
+                    }
+                    double a = Math.Min(1.0, (r - sr) / span);
+                    int alpha = (int)Math.Round(255 * (1 - a));
+                    row[o] = (byte)Math.Clamp((int)Math.Round(row[o] - a * LandColor.B), 0, alpha);
+                    row[o + 1] = (byte)Math.Clamp((int)Math.Round(row[o + 1] - a * LandColor.G), 0, alpha);
+                    row[o + 2] = (byte)Math.Clamp((int)Math.Round(r - a * LandColor.R), 0, alpha);
+                    row[o + 3] = (byte)alpha;
+                }
+                System.Runtime.InteropServices.Marshal.Copy(row, 0, addr + (nint)y * rowBytes, pw * 4);
+                return row;
+            }, _ => { });
+        }
+        return wb;
+    }
+
+    /// <summary>距離場（Felzenszwalb の 2 乗ユークリッド距離を列→行の 1 次元で 2 回）。入力＝陸 0・海 1e20、出力＝最も近い陸までの距離（画素）。</summary>
+    private static void DistanceField(float[] g, int w, int h)
+    {
+        System.Threading.Tasks.Parallel.For(0, w, () => new float[h * 4 + 2], (x, _, buf) =>
+        {
+            for (int y = 0; y < h; y++) buf[y] = g[y * w + x];
+            Edt1D(buf, h);
+            for (int y = 0; y < h; y++) g[y * w + x] = buf[h + y];
+            return buf;
+        }, _ => { });
+        System.Threading.Tasks.Parallel.For(0, h, () => new float[w * 4 + 2], (y, _, buf) =>
+        {
+            Array.Copy(g, y * w, buf, 0, w);
+            Edt1D(buf, w);
+            for (int x = 0; x < w; x++) g[y * w + x] = MathF.Sqrt(buf[w + x]);
+            return buf;
+        }, _ => { });
+    }
+
+    /// <summary>1 次元の 2 乗距離の下側包絡（buf[0..n)＝入力 f、buf[n..2n)＝出力、残りは作業域＝頂点 v と境 z）。</summary>
+    private static void Edt1D(float[] buf, int n)
+    {
+        int fo = 0, d = n, v = 2 * n, z = 3 * n;   // z は n+1 個（buf の長さ 4n+2）
+        int k = 0;
+        buf[v] = 0; buf[z] = float.NegativeInfinity; buf[z + 1] = float.PositiveInfinity;
+        for (int q = 1; q < n; q++)
+        {
+            float s;
+            while (true)
+            {
+                int vk = (int)buf[v + k];
+                s = ((buf[fo + q] + (float)q * q) - (buf[fo + vk] + (float)vk * vk)) / (2f * (q - vk));
+                if (s > buf[z + k]) break;
+                k--;   // z[0]＝−∞ なので k は 0 より下へ行かない
+            }
+            k++; buf[v + k] = q; buf[z + k] = s; buf[z + k + 1] = float.PositiveInfinity;
+        }
+        k = 0;
+        for (int q = 0; q < n; q++)
+        {
+            while (buf[z + k + 1] < q) k++;
+            int vk = (int)buf[v + k];
+            buf[d + q] = (float)(q - vk) * (q - vk) + buf[fo + vk];
+        }
+    }
+
+    /// <summary>SVG の陸/湖パスを読む（背景の焼きと陸マスクの焼き直しで**同じ**物を使う＝見えている陸と判定の陸が一致する）。</summary>
+    private static System.Collections.Generic.List<(Geometry G, Matrix Tm, bool Lake)> LandPaths(XDocument doc)
+    {
+        var list = new System.Collections.Generic.List<(Geometry, Matrix, bool)>();
             foreach (var e in doc.Descendants().Where(e => e.Name.LocalName == "path"))
             {
                 var d = (string?)e.Attribute("d");
@@ -259,16 +394,26 @@ public partial class MapPane : UserControl
                 if (cls.Length > 0 && !isLake && !cls.Contains("land")) continue;
                 Geometry g;
                 try { g = Geometry.Parse(d); } catch { continue; }
-                var brush = isLake ? water : land;
-                var pen = isLake ? null : coast;
                 // 一部の国（例：スーダン）は path/祖先に transform="matrix(...)" を持つ＝独自座標系。DrawGeometry は Geometry.Transform を見ないので、
                 // その場で PushTransform して描く（地図全体スケールに合成）。適用しないと位置がずれて消える。
-                var tm = CumulativeTransform(e);
-                if (tm.IsIdentity) ctx.DrawGeometry(brush, pen, g);
-                else using (ctx.PushTransform(tm)) ctx.DrawGeometry(brush, pen, g);
-                drawn++;
+                list.Add((g, CumulativeTransform(e), isLake));
             }
-                return drawn;
+        return list;
+    }
+
+    /// <summary>SVG の陸/湖パスを1本ずつ描く。戻り＝描いた本数。</summary>
+    private static int DrawLandPaths(DrawingContext ctx, XDocument doc, IBrush land, IBrush water, Pen? coast) => DrawLandPaths(ctx, LandPaths(doc), land, water, coast);
+
+    private static int DrawLandPaths(DrawingContext ctx, System.Collections.Generic.List<(Geometry G, Matrix Tm, bool Lake)> paths, IBrush land, IBrush water, Pen? coast)
+    {
+        foreach (var (g, tm, isLake) in paths)
+        {
+            var brush = isLake ? water : land;
+            var pen = isLake ? null : coast;
+            if (tm.IsIdentity) ctx.DrawGeometry(brush, pen, g);
+            else using (ctx.PushTransform(tm)) ctx.DrawGeometry(brush, pen, g);
+        }
+        return paths.Count;
     }
 
     /// <summary>★陸マスクの焼き直し（2026-09-05）：`--bakemask <out.bin>`。0.1°格子（3600×1800）へ SVG を等距円筒で描き、

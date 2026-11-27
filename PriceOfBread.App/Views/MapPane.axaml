@@ -8,8 +8,9 @@
         <Grid>
             <Border x:Name="MapHost" Background="#0B1422" ClipToBounds="True">
                 <Grid x:Name="MapRoot" Width="2000" Height="780" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="False">
+                    <!-- 陸の地色（2026-11-27：海を塗りより上の層へ移した＝この層は陸の色の下地。海の絵が焼けなかった時だけ海の色へ戻す）。 -->
                     <Canvas x:Name="MapBackground" Width="2000" Height="780" ClipToBounds="False">
-                        <Rectangle Canvas.Left="-2000" Canvas.Top="0" Width="6000" Height="780" Fill="#16314E"/>
+                        <Rectangle x:Name="MapGround" Canvas.Left="-2000" Canvas.Top="0" Width="6000" Height="780" Fill="#AEA076"/>
                     </Canvas>
                     <!-- 政治の塗り分け（2026-09-02作者指示）：所持州から陸を広げ、他国とぶつかるまで＋上限＝州配置の最長間隔。
                          背景（陸/海）の上・経路グラフの下。東西ループ用に背景と同じ2枚。ヒットテスト無効＝押下は MapHost が受け、
@@ -25,6 +26,14 @@
                         <v:MapTerrainLayer Runs="{Binding MapTerrain}" Canvas.Left="0" Canvas.Top="0" Width="2000" Height="780"/>
                         <v:MapTerrainLayer Runs="{Binding MapTerrain}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"/>
                     </Canvas>
+                    <!-- 境目の線（2026-11-27）：州と国の境目を、塗りの格子の辺の中点を結んだ滑らかな線で重ねる（旧は塗りに 1 格子幅で焼いていた）。海の下＝海岸で切れる。 -->
+                    <Canvas Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
+                        <v:MapBorderLayer Lines="{Binding MapBorders}" Canvas.Left="0" Canvas.Top="0" Width="2000" Height="780"/>
+                        <v:MapBorderLayer Lines="{Binding MapBorders}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"/>
+                    </Canvas>
+                    <!-- 海（2026-11-27）：陸を透かした海の絵（海岸沿いの線を焼き込み）を塗りと地形の模様の上に重ねる＝塗りの格子の段々を、SVG の滑らかな海岸線で切り落とす。
+                         絵は MapPane.axaml.cs の TryLoadWorldMap が東西ループ用に2枚置く。 -->
+                    <Canvas x:Name="MapSea" Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False"/>
                     <!-- 03地理 手順1（§6）：陸グラフの辺＝陸路の骨格（最背面・ヒットテスト無効＝クリック不干渉） -->
                     <!-- 地図の線（陸グラフ・海グラフ）＝**1コントロールで一括描画**（2026-08-01）。
                          旧は辺1本ごとに <Line/> を生成しており、3,000〜4,000個の視覚要素がズーム/パンのたびに再レイアウトされて重かった。

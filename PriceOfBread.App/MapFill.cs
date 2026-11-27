@@ -41,8 +41,9 @@ public static class MapFill
     public const int Nx = 3600;                    // 表示は経度360°ぶん＝東西で巻く
     public static readonly int Ny = (int)Math.Round((MapData.LatTop - MapData.LatBottom) / CellDeg);
     private const double KmPerDeg = 111.32;        // 緯度1°の距離（子午線）
-    private const byte FillAlpha = 150;            // 背景の陸色が透けて見える濃さ（2026-11-22 鮮やかに：105→150）
-    private const byte BorderAlpha = 200;          // 国境線の濃さ（B1'・2026-09-05）
+    /// <summary>塗りを海へにじませる格子の数（海の絵が上で切り落とす・2026-11-27）。</summary>
+    private const int SeaBleed = 3;
+    private const byte FillAlpha = 150;           // 背景の陸色が透けて見える濃さ（2026-11-22 鮮やかに：105→150）
     /// <summary>段2の1回の渡海の上限（km・実際の水の上だけを数える）。
     /// ⚠渡海の長さは**合計の最短経路に沿って**測る（海峡の最も狭い所を選ぶとは限らない）＝実際の海峡の幅より長めに出る。
     /// 根拠＝1783年に同じ国の中で人が住んでいた島のうち、最も遠いものまで届く値（2026-10-23 に試作で上限100/150/200を比べた）。
@@ -66,6 +67,9 @@ public static class MapFill
     {
         if (mask.Length == Nx * Ny) _drawn = mask;
     }
+
+    /// <summary>格子の中心が絵の上で海・湖か（型紙が無い時は false）。境目の線を海岸まで伸ばすかの判定（Views/MapBorderLayer）。</summary>
+    public static bool IsDrawnSea(int cell) => _drawn is { } d && (uint)cell < (uint)d.Length && d[cell] == 0;
 
     private static byte[] Land()
     {
@@ -339,22 +343,29 @@ public static class MapFill
             px[o + 2] = (byte)(col.R * a / 255);
             px[o + 3] = (byte)a;
         }
-        // 国境線＝東または南の隣が別の国（両方とも塗られている所だけ）。線の色＝自国色を暗く・不透明寄り（1格子＝約0.5画面px＝細線）。
-        for (int c = 0; c < n; c++)
+        // ★海へのにじませ（2026-11-27）：海の絵を塗りより上の層に置いた（MapPane の MapSea）＝塗りは海へはみ出してよく、海の絵の滑らかな海岸線が切り落とす。
+        //   格子の中心が海の格子（型紙の海）と陸マスクの外の縁へ、4 近傍の塗られた格子の色を写す（SeaBleed 回）＝海岸線の内側の陸の画素を残さず塗る。
+        //   当たり（ownFinal）と国境線は変えない。型紙が無い初回は何もしない。
+        if (drawn is not null)
         {
-            short own = ownFinal[c];
-            if (own < 0) continue;
-            int iy = c / Nx, ix = c - iy * Nx;
-            int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1;
-            bool border = (ownFinal[e] >= 0 && ownFinal[e] != own) || (iy < Ny - 1 && ownFinal[c + Nx] >= 0 && ownFinal[c + Nx] != own);
-            if (!border) continue;
-            var col = seeds[own].Color;
-            int o = c * 4;
-            px[o] = (byte)(col.B * BorderAlpha * 45 / 100 / 255);   // 暗い自国色（プリマルチプライ）
-            px[o + 1] = (byte)(col.G * BorderAlpha * 45 / 100 / 255);
-            px[o + 2] = (byte)(col.R * BorderAlpha * 45 / 100 / 255);
-            px[o + 3] = BorderAlpha;
+            var add = new List<(int C, int From)>();
+            for (int pass = 0; pass < SeaBleed; pass++)
+            {
+                add.Clear();
+                for (int c = 0; c < n; c++)
+                {
+                    if ((drawn[c] != 0 && land[c] != 0) || px[c * 4 + 3] != 0) continue;   // 海の格子と、絵では陸でも陸マスクの外の縁（海岸の細い帯）だけ。陸マスクの内の未領有の陸へは広げない
+                    int iy = c / Nx, ix = c - iy * Nx;
+                    int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1, w = ix == 0 ? c + (Nx - 1) : c - 1;
+                    int from = px[e * 4 + 3] != 0 ? e : px[w * 4 + 3] != 0 ? w
+                             : iy > 0 && px[(c - Nx) * 4 + 3] != 0 ? c - Nx
+                             : iy < Ny - 1 && px[(c + Nx) * 4 + 3] != 0 ? c + Nx : -1;
+                    if (from >= 0) add.Add((c, from));
+                }
+                foreach (var (c, from) in add) Buffer.BlockCopy(px, from * 4, px, c * 4, 4);
+            }
         }
+        // 国境線は塗りに焼かない（2026-11-27）：Views/MapBorderLayer が当たりの格子から滑らかな線を重ねる。
         // 当たりだけの種（未領有の標的）＝塗りと国境線を焼いた後に広げる＝絵は変わらない。どの国も届かない陸（背景の絵の上の陸）だけを当たりに足す。
         Spread(painted, seeds.Count);
         for (int c = 0; c < n; c++)

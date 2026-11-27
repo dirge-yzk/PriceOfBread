@@ -18,6 +18,8 @@ public partial class GameViewModel
     [ObservableProperty] private WriteableBitmap? _politicalFill;
     /// <summary>地図の地形の模様の帯（2026-11-27 作者採択：案 A）。塗りと同じ当たりの格子から、塗りを焼き直す時に一緒に作る。</summary>
     [ObservableProperty] private Views.TerrainRuns? _mapTerrain;
+    /// <summary>境目の線（2026-11-27・塗りに焼いていた格子の線の置き換え）。塗りと同時に差し替える。</summary>
+    [ObservableProperty] private Views.BorderLines? _mapBorders;
     // ★支配度（2026-11-03 作者「支配度切り替えは廃止し、100%でない場合その分だけ塗りを黒くする」）：切替の釦と地図モードは廃止＝政治の塗りは常に支配度で暗くする（色だけ・アイコンなし）。
     // 支配度の暗さの刻み＝1/DominanceQ。**値も指紋も同じ量子化入力から作る**（量子化キャッシュの不変条件）。
     //   16 の根拠：DominanceSpeed=0.025（Coefficients.cs:2646）＞1/64 なので 64 刻みだとほぼ毎四半期 MapFill.Build（120ms級）が走る。1/16=0.0625 なら2〜3四半期に1回。
@@ -133,13 +135,15 @@ public partial class GameViewModel
             WriteableBitmap? bmp = null;
             short[]? hit = null;
             Views.TerrainRuns? terr = null;
+            Views.BorderLines? borders = null;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             try { bmp = MapFill.Build(seeds, painted, out hit); } catch { /* 塗りが出なくてもゲームは動く */ }
             try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
+            try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted); } catch { /* 線が出なくてもゲームは動く */ }
             if (sw.ElapsedMilliseconds >= 120) BootLog.Write($"⏱ 政治の塗り分け {sw.ElapsedMilliseconds}ms（種{seeds.Count}）");
             Dispatcher.UIThread.Post(() =>
             {
-                if (bmp is not null) { PoliticalFill = bmp; _fillHit = hit; _fillTargets = targets; MapTerrain = terr; }
+                if (bmp is not null) { PoliticalFill = bmp; _fillHit = hit; _fillTargets = targets; MapTerrain = terr; MapBorders = borders; }
                 _fillBusy = false;
             });
         });
