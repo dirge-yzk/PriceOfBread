@@ -364,7 +364,7 @@ public partial class MainWindow : Window
                 foreach (var (m, hv) in provHits)
                 {
                     if (m != mine || hv.Lines.Count == 0 || !seenHover.Add(hv.Title)) continue;
-                    BootLog.Write($"uishot: 州ホバー {hv.Title}\n  " + string.Join("\n  ", hv.Lines.Select(l => l.Text)));
+                    BootLog.Write($"uishot: 州ホバー {hv.Title}\n  " + string.Join("\n  ", hv.Lines.Select(l => l.Label + l.Text)));
                     if (seenHover.Count >= 12) break;
                 }
             if (!tableMode)   // 従来の撮影（年が 1 つ・通常）はここで撮る。観戦・多時点では世界が進むので時点の最後（PointEnd の後）で撮る

@@ -249,6 +249,8 @@ public sealed record AnnalRow(string Date, PriceOfBread.SimCore.Display.Page? Pa
 // 州○ホバーの詳細（地図左上パネルに表示）。行ごとに色/太さ＝生産量上位のハイライト等。
 public sealed class MapHoverLine
 {
+    /// <summary>行の頭の語（「宗教：」など）。あれば 語→絵→本文 の順に並べる（無ければ 絵→本文）。</summary>
+    public string Label { get; init; } = "";
     public IImage? Icon { get; init; }
     public string Text { get; init; } = "";
     public IBrush Brush { get; init; } = Brushes.Black;

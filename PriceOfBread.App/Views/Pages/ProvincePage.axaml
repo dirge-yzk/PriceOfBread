@@ -27,13 +27,19 @@
                             </ItemsControl>
                             <Path Data="{Binding ShownHover.RuleBand, Converter={x:Static vm:Conv.PathData}}" Stroke="{StaticResource InkBrush}" StrokeThickness="2" Fill="{x:Null}"/>
                         </Canvas>
-                        <!-- 凡例＝1 本の一覧（持ち主の国・外国の各国・在地勢力・無統治を割合の大きい順・半円と同じ順）＋帯の注記 -->
+                        <!-- 凡例＝1 本の一覧（持ち主の国→外国の各国→在地勢力→無統治の決まった順・半円と同じ順）＋帯の注記 -->
                         <Grid Grid.Column="2" RowDefinitions="Auto,Auto" VerticalAlignment="Center">
                             <TextBlock Grid.Row="1" Text="{Binding ShownHover.RuleBandText}" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkMutedBrush}"/>
-                            <ItemsControl Grid.Row="0" ItemsSource="{Binding ShownHover.ForeignRows}">
+                            <!-- 割合は名前のすぐ右（2026-11-28 作者「離れていて見づらい」）：名前の列と割合の列の幅を行どうしで揃える（最も長い名前の右に割合が縦に揃う） -->
+                            <ItemsControl Grid.Row="0" ItemsSource="{Binding ShownHover.ForeignRows}" Grid.IsSharedSizeScope="True" HorizontalAlignment="Left">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid ColumnDefinitions="12,4,*,Auto"><Rectangle Width="10" Height="10" Fill="{Binding Brush}" Stroke="{Binding Edge}" StrokeThickness="1" VerticalAlignment="Center"/><TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}"/><TextBlock Grid.Column="3" Text="{Binding Share}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/></Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="12"/><ColumnDefinition Width="4"/><ColumnDefinition Width="Auto" SharedSizeGroup="RuleName"/><ColumnDefinition Width="10"/><ColumnDefinition Width="Auto" SharedSizeGroup="RuleShare"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Rectangle Width="10" Height="10" Fill="{Binding Brush}" Stroke="{Binding Edge}" StrokeThickness="1" VerticalAlignment="Center"/><TextBlock Grid.Column="2" Text="{Binding Name}" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}"/><TextBlock Grid.Column="4" Text="{Binding Share}" HorizontalAlignment="Right" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}"/>
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -52,10 +58,12 @@
                     <ItemsControl ItemsSource="{Binding ShownHover.Lines}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Top"
+                                <Grid ColumnDefinitions="Auto,Auto,*">
+                                    <TextBlock Text="{Binding Label}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}" FontSize="{StaticResource FontEmph}"
+                                               IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Top"
                                            IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}"
+                                    <TextBlock Grid.Column="2" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}"
                                                FontSize="{StaticResource FontEmph}" TextWrapping="{Binding Wrap}"/>
                                 </Grid>
                             </DataTemplate>

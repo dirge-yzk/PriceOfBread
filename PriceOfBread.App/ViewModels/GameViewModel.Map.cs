@@ -685,7 +685,7 @@ public partial class GameViewModel
         var rp = PriceOfBread.SimCore.Display.PopTables.RuleParts(rg);   // 4 区分の定義は表と同じ 1 本（国家・在地勢力・外国勢力・無統治）
         double dom = rp[0].Share, fLocal = rp[1].Share, fForeign = rp[2].Share, fUngov = rp[3].Share;
         double f1 = dom, f2 = f1 + fLocal, f3 = f2 + fForeign;
-        // 作者指示 2026-11-23：凡例は「国家」でなく持ち主の国の名。持ち主・外国勢力の各国・在地勢力・無統治を 1 本の一覧にして割合（支配度）の大きい順に並べ、半円の切れも同じ順。
+        // 作者指示 2026-11-23：凡例は「国家」でなく持ち主の国の名。持ち主・外国勢力の各国・在地勢力・無統治を 1 本の一覧にして、半円の切れも同じ順（並びは下の sorted）。
         //   色＝持ち主の国の色・外国は各国の色・在地勢力は黒・無統治は白（今のまま）。一覧は常に 5 行＝窓の高さを変えない（0% の項は出さない・多いときは末尾を畳む）。
         var ents = new List<(string Name, double Share, IBrush Brush, IBrush Edge, bool Foreign)>();
         if (dom > 0) ents.Add((nation, dom, new SolidColorBrush(NationColorByName(ownerWorld.SelfPower?.Name ?? ownerWorld.Region.Name)), Brushes.Transparent, false));
@@ -699,7 +699,10 @@ public partial class GameViewModel
                     if (rg.ForeignShares[k] > 0 && !string.IsNullOrEmpty(rg.ForeignRulers[k]))
                         ents.Add((rg.ForeignRulers[k], rg.ForeignShares[k] / tot * fForeign, new SolidColorBrush(NationColorByName(rg.ForeignRulers[k])), Brushes.Transparent, true));   // 外国勢力の分へ按分（地図の塗りと同じ）
         }
-        var sorted = ents.OrderByDescending(e => e.Share).ThenBy(e => e.Name, System.StringComparer.Ordinal).ToList();   // 同率は名前順＝決定論
+        // 作者指示 2026-11-28：半円と凡例は大きい順でなく、常に 国家→外国勢力→在地勢力→無統治 の順（外国勢力の中は割合の大きい順・同率は名前順＝決定論）。
+        static int Group(string name, bool foreign) => !foreign && name == PriceOfBread.SimCore.Display.PopTables.RuleLocalName ? 2
+                                                     : !foreign && name == PriceOfBread.SimCore.Display.PopTables.RuleUngovernedName ? 3 : foreign ? 1 : 0;
+        var sorted = ents.OrderBy(e => Group(e.Name, e.Foreign)).ThenByDescending(e => e.Share).ThenBy(e => e.Name, System.StringComparer.Ordinal).ToList();
         var fSlices = new List<RuleSlice>();
         var fRows = new List<RuleForeignRow>();
         {
@@ -744,7 +747,7 @@ public partial class GameViewModel
         if (!string.IsNullOrEmpty(rg.Culture))
             info.Lines.Add(new MapHoverLine { Text = $"文化：{rg.Culture}", Brush = HoverDim });
         if (!string.IsNullOrEmpty(rg.Religion))
-            info.Lines.Add(new MapHoverLine { Text = $"宗教：{PriceOfBread.SimCore.Display.ReligionNames.Display(rg.Religion)}", Icon = ReligionIcons.Of(rg.Religion), Brush = HoverDim });
+            info.Lines.Add(new MapHoverLine { Label = "宗教：", Text = PriceOfBread.SimCore.Display.ReligionNames.Display(rg.Religion), Icon = ReligionIcons.Of(rg.Religion), Brush = HoverDim });   // 「宗教：（絵）名前」（2026-11-28 作者）
         // 状態：過密（収穫逓減）・疫病・主食不足（該当時のみ）
         if (rg.ArableLand < 1e8)
         {
