@@ -1,0 +1,8 @@
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 4115088) [7 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1231) [< 1 ms]
+失敗!   -失敗:     2、合格:   914、スキップ:     1、合計:   917、期間: 1 h 13 m - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・668四半期・保存則違反なし）
+世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+trx: D:/PoB_work/c155ha2_work/nar/trx/nar1.trx
+直した後 WriterRatchetTests（1b59f1c84）: 成功!   -失敗:     0、合格:    58、スキップ:     0、合計:    58、期間: 2 m 21 s - PriceOfBread.Tests.dll (net10.0)
