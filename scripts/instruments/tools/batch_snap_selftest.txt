@@ -1,0 +1,7 @@
+通る：⑧既定は 注入前の batch.sh（0f019b959） と同じ命令の環境と引数（差 0 行・measure SNAP_DIR=<W>/snap_a_2 SNAP_REUSE= SEEDS=2 ARGS=selfplay-batc）
+通る：⑧既定は始めに snap を消す（印が無い＝旧と同じ・旧 無・新 無）
+通る：⑧既定では SNAP_REUSE を立てない
+通る：⑦注入の違う 2 本は別の snap（SNAP_DIR=snapr_a_2_e4babd83eac7 と SNAP_DIR=snapr_a_2_ab984c463b91）
+通る：⑦同じ注入は同じ snap（SNAP_DIR=snapr_a_2_e4babd83eac7）
+通る：⑦口では SNAP_REUSE=1 を渡し・終わりに snap を消さない（snapr_a_2_e4babd83eac7 が残り・始めの印も残る）
+batch_snap_selftest：全部通った
