@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """runreads.py の確かめ（偽の小さい読み手で）。使い方: python -X utf8 -I runreads_selftest.py"""
 import os, subprocess, sys, tempfile, shutil
-H = os.path.dirname(os.path.abspath(__file__)); RR = os.path.join(H, 'runreads.py')
+H = os.path.dirname(os.path.abspath(__file__)); RR = os.environ.get('RUNREADS_PY') or os.path.join(H, 'runreads.py')
 def run(tab, *args, env=None):
     p = subprocess.run([sys.executable, '-X', 'utf8', '-I', RR, tab, *args], capture_output=True, text=True, encoding='utf-8', env=env)
     return p.returncode, p.stdout, p.stderr
@@ -34,5 +34,14 @@ try:
     rc, out, _ = run(t, '--cache', c); chk('3b 置き直した後は再び使い回す', '置いた結果を使った' in out)
     table(t, [[o + '/q.txt', fake(8), 'base=' + base]])
     rc, out, _ = run(t, '--cache', c); chk('3c 台本（命令）が変われば計算し直す', '計算し直した' in out)
+    table(t, [[o + '/n.txt', 'echo $NO_SUCH_NAME_XYZ']])
+    rc, _, err = run(t); chk('① 環境に無い名を走る前に拒む', rc == 2 and 'NO_SUCH_NAME_XYZ' in err and not os.path.exists(o + '/n.txt'))
+    table(t, [[o + '/pf.txt', 'false | cat']]); rc, _, _ = run(t); chk('② pipefail の行が落ちる', rc != 0)
+    bf = base + '/same.bin'; open(bf, 'w').write('AAAA'); st0 = os.stat(bf); c2 = T + '/cache2'
+    table(t, [[o + '/s.txt', 'cat ' + base + '/*.bin', 'base=' + base]]); run(t, '--cache', c2)
+    open(bf, 'w').write('BBBB'); os.utime(bf, ns=(st0.st_atime_ns, st0.st_mtime_ns))
+    rc, out, _ = run(t, '--cache', c2); chk('③ 同じ大きさで書き換え時刻を戻しても計算し直す', rc == 0 and '計算し直した' in out and open(o + '/s.txt').read().strip() == 'BBBB')
+    table(t, [[o + '/m1.txt', 'echo 1 > ' + o + '/side.txt'], [o + '/m2.txt', 'echo 2 > ' + o + '/Side.txt']])
+    rc, _, err = run(t); chk('④ 脇の出力の重なりを拒む', rc == 2 and '脇の出力' in err)
 finally: shutil.rmtree(T, ignore_errors=True)
 print('ALL OK' if ok else 'FAILED'); sys.exit(0 if ok else 1)

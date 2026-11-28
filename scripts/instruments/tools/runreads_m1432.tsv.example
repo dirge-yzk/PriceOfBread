@@ -1,5 +1,5 @@
 # read_m1432.sh の独立な行の写し（例）。使い方（環境変数を渡して回す）:
-#   S=scripts/instruments INS=... BASE=... SB=1 SB9=10 SBR=1-10 K=D:/PoB_work/keep_1425 OUT=... TAG=... NGB=ng1425_20261128:m1425 \
+#   R=<木の道> S=$R/scripts/instruments INS=... BASE=... SB=1 SB9=10 SBR=1-10 K=D:/PoB_work/keep_1425 OUT=... TAG=... NGB=ng1425_20261128:m1425 \
 #   python -X utf8 -I scripts/instruments/tools/runreads.py scripts/instruments/tools/runreads_m1432.tsv.example -j 4 --cache $OUT/.cache --log $OUT/reads.tsv
 # 成績表の行（nullgate・cost・card_difflines）と STOPALL の行は台本ごとに足す。K は keep の道を必ず明示する（既定を持たない）。
 $OUT/popjump.txt	python -X utf8 -I $S/m1017/popjump1017.py B=$INS base=$BASE N1=$K/n1 N2=$K/n2
