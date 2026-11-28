@@ -1,0 +1,141 @@
+  復元対象のプロジェクトを決定しています...
+  D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj を復元しました (310 ミリ秒)。
+  D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj を復元しました (1.7 秒)。
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\BilateralMarket.cs(1024,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\EconomyStep.cs(1451,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\Instruments\Instruments.cs(2684,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\c155lk2_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c155lk2_art_mut\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(361,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(361,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(362,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(362,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\StartWarmupTests.cs(174,16): warning CS8321: ローカル関数 'R' は宣言されていますが、一度も使用されていません [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PopulationInstrumentTests.cs(253,79): warning CS0219: 変数 'vNeg' は割り当てられていますが、その値は使用されていません [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\ConservationTests.cs(268,48): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\ClearingScopeTests.cs(361,22): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\ClearingScopeTests.cs(366,25): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\ConservationTests.cs(965,113): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\DependencyCycleTests.cs(99,23): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c155lk2_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c155lk2_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)
+[xUnit.net 00:00:01.99]   Discovering: PriceOfBread.Tests
+[xUnit.net 00:00:04.32]   Discovered:  PriceOfBread.Tests
+[xUnit.net 00:00:04.55]   Starting:    PriceOfBread.Tests
+  成功 PriceOfBread.Tests.WarThemeTests.内戦の国名は一意で埋まっていれば序数を頭に付ける [352 ms]
+  成功 PriceOfBread.Tests.CoefficientRelationTests.戦勝点の月の動きの係数の既定_WarPushSpeedは0_10 [406 ms]
+  成功 PriceOfBread.Tests.CoefficientRelationTests.戦勝点の月の最大の動きは白紙の線を跨がない_WarPushSpeedはWhitePeaceScore未満 [< 1 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.戦争は独自の戦費を払わず押しは支払い率で割り引かず財政の厭戦は支払い率そのもの [28 s]
+  成功 PriceOfBread.Tests.WarThemeTests.戦争の形の穏健な革命は国債を継承する [453 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.テーマE_既定係数が方針どおり [< 1 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.内戦の白紙講和の後は運動の錠が外れる [295 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.見通しとAIの脅威は戦線と同じ押しの式で測る [459 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.兵士の居ない国の厭戦の基礎は0で抽象の相手は旧の値 [6 s]
+  成功 PriceOfBread.Tests.WarThemeTests.テーマE_海軍に厚い維持費でも保存則が保たれる [1 m 8 s]
+  成功 PriceOfBread.Tests.WarThemeTests.戦死は損耗の強さを総力戦の上限を1として陸と空に分けて記帳する [1 s]
+  成功 PriceOfBread.Tests.WarThemeTests.プレイヤーが参戦を受けるとその同盟国も連鎖参戦する [141 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.押しは戦線ごとに1回だけ計算され接触と戦勝点が同じ値を読む [2 s]
+  成功 PriceOfBread.Tests.WarThemeTests.厭戦の基礎は兵士の数を人口で割った割合に比例し総動員の上限で旧の値になる [2 s]
+  成功 PriceOfBread.Tests.WarThemeTests.上からの改革は侵食の最中だけ_生まれの低い正統性が回復している四半期は下賜しない [25 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.上からの改革は首都の蜂起にならない [111 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.敵の同盟国も参戦した国に対して連鎖参戦する [333 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.戦死は兵の頭数と接触した割合に比例し月次上限で頭打ちになる [2 s]
+  成功 PriceOfBread.Tests.WarThemeTests.首都の蜂起の反乱が勝てば親の政体が変わり首都を返す [99 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.死の記帳は規模を超えず実際に減った人数を死因の台帳へ書く [1 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.厭戦の経済悪化は1人あたりの落ち込みで測り領土を失った総額の落ち込みを数えない [9 s]
+  成功 PriceOfBread.Tests.WarThemeTests.首都の蜂起は反乱国が首都州を握り政府は遷都して戦う [454 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.民間人の戦争死が戦争別台帳に入る [3 s]
+  成功 PriceOfBread.Tests.WarThemeTests.内戦の間は両陣営が政体の頭書きと国名で呼ばれ終戦の再併合で通常の国号へ戻り首都も返る [47 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.戦死の率は兵の頭数の単位で全面の接触の月の兵1人の死は率そのもの [1 s]
+  成功 PriceOfBread.Tests.WarThemeTests.終戦の記録の判定は政体の内戦の小さな戦勝点を勝者と書く [248 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.戦争の形の要求戦で反乱が勝つと要求がのまれる [73 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.民間人の死は兵士の戦死の台帳へ足し込まない [3 s]
+[xUnit.net 00:02:20.17]     PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない [FAIL]
+[xUnit.net 00:02:20.17]       戦勝点の動き 0.12163377139340698 が WarPushSpeed×(押しA−押しB)÷(押しA＋押しB)＝0.05899377139340696 でない
+[xUnit.net 00:02:20.17]       Stack Trace:
+[xUnit.net 00:02:20.26]         D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarThemeTests.cs(502,0): at PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない()
+[xUnit.net 00:02:20.26]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:02:20.26]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:02:20.26]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない [2 s]
+  エラー メッセージ:
+   戦勝点の動き 0.12163377139340698 が WarPushSpeed×(押しA−押しB)÷(押しA＋押しB)＝0.05899377139340696 でない
+  スタック トレース:
+     at PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない() in D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarThemeTests.cs:line 502
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  成功 PriceOfBread.Tests.WarThemeTests.同じ政体の要求戦は反乱側に運動の名を頭に付け分離独立戦争は史実の国名のまま [105 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.拿捕は敵の商人が払い拿捕した兵士が受け取る [4 s]
+  成功 PriceOfBread.Tests.WarThemeTests.分離戦の調停は独立で終わり政体の内戦は調停されない [105 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.艦隊摩耗は沈んだ割合を摩耗の上限を1として海に記帳する [2 s]
+  成功 PriceOfBread.Tests.WarThemeTests.州が1つの国と単国の世界の首都の蜂起は即時の政変 [4 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.海軍の増強は勢力への譲歩と要求の目標で海軍維持費を動かす [1 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.海軍シェアは艦の乗員と兵士の比から決まる [31 s]
+  成功 PriceOfBread.Tests.WarThemeTests.民間人の死を数えても保存則は保たれる [22 s]
+  成功 PriceOfBread.Tests.WarThemeTests.政体の内戦は小さな戦勝点でも勝者で終わり_押し合えない膠着と分離独立の白紙だけが分断と独立 [806 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.分離戦に決定的に負けた親は敗戦の衝撃と失地を負う [290 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.戦争の形の急進革命が勝つと国債の否認と失脚と土地改革が走る [202 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.宗主の参戦でも同盟国が連鎖参戦する [407 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.除かれた国の第三国との戦争は終戦の記録に残る [309 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.首都の蜂起が分断で終われば首都は反乱国に残り反乱国は頭書きの名のまま [112 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.首都が反乱国の手にある間は政府の政体は変わらない [484 ms]
+  成功 PriceOfBread.Tests.WarThemeTests.民間人の死は戦線数で按分される [4 s]
+[xUnit.net 00:03:29.04]     PriceOfBread.Tests.WarLuckZeroTests.T1_押しが等しい月は戦勝点が動かない [FAIL]
+[xUnit.net 00:03:29.04]       押しが等しい月に戦勝点が 0.062639999999999987 動いた＝押しの他の項（運）が残っている
+[xUnit.net 00:03:29.04]       Stack Trace:
+[xUnit.net 00:03:29.04]         D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarLuckZeroTests.cs(49,0): at PriceOfBread.Tests.WarLuckZeroTests.T1_押しが等しい月は戦勝点が動かない()
+[xUnit.net 00:03:29.04]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:03:29.04]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:03:29.04]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:03:29.09]     PriceOfBread.Tests.WarLuckZeroTests.T2_片側だけが押す戦争は毎月0_10ずつ進む [FAIL]
+[xUnit.net 00:03:29.09]       9 か月の後の戦勝点 0.83879999999999988 が 0.10×9＝0.90000000000000002 でない
+[xUnit.net 00:03:29.09]       Stack Trace:
+[xUnit.net 00:03:29.09]         D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarLuckZeroTests.cs(76,0): at PriceOfBread.Tests.WarLuckZeroTests.T2_片側だけが押す戦争は毎月0_10ずつ進む()
+[xUnit.net 00:03:29.09]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:03:29.09]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:03:29.09]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:03:29.09]     PriceOfBread.Tests.WarLuckZeroTests.T1b_毎月の戦勝点の動きは押しの割合の式だけ [FAIL]
+[xUnit.net 00:03:29.09]       月 0：戦勝点の動き 0.016519654181967137 が 0.10×(押しA−押しB)÷(押しA＋押しB)＝-0.046120345818032857 でない（差 0.06264）
+[xUnit.net 00:03:29.09]       Stack Trace:
+[xUnit.net 00:03:29.09]         D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarLuckZeroTests.cs(61,0): at PriceOfBread.Tests.WarLuckZeroTests.T1b_毎月の戦勝点の動きは押しの割合の式だけ()
+[xUnit.net 00:03:29.09]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:03:29.09]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:03:29.09]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:03:29.11]   Finished:    PriceOfBread.Tests
+  失敗 PriceOfBread.Tests.WarLuckZeroTests.T1_押しが等しい月は戦勝点が動かない [162 ms]
+  エラー メッセージ:
+   押しが等しい月に戦勝点が 0.062639999999999987 動いた＝押しの他の項（運）が残っている
+  スタック トレース:
+     at PriceOfBread.Tests.WarLuckZeroTests.T1_押しが等しい月は戦勝点が動かない() in D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarLuckZeroTests.cs:line 49
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.WarLuckZeroTests.T2_片側だけが押す戦争は毎月0_10ずつ進む [42 ms]
+  エラー メッセージ:
+   9 か月の後の戦勝点 0.83879999999999988 が 0.10×9＝0.90000000000000002 でない
+  スタック トレース:
+     at PriceOfBread.Tests.WarLuckZeroTests.T2_片側だけが押す戦争は毎月0_10ずつ進む() in D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarLuckZeroTests.cs:line 76
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.WarLuckZeroTests.T1b_毎月の戦勝点の動きは押しの割合の式だけ [7 ms]
+  エラー メッセージ:
+   月 0：戦勝点の動き 0.016519654181967137 が 0.10×(押しA−押しB)÷(押しA＋押しB)＝-0.046120345818032857 でない（差 0.06264）
+  スタック トレース:
+     at PriceOfBread.Tests.WarLuckZeroTests.T1b_毎月の戦勝点の動きは押しの割合の式だけ() in D:\PoB_work\c155lk2_work\mut\PriceOfBread.Tests\WarLuckZeroTests.cs:line 61
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+テストの実行に失敗しました。
+テストの合計数: 48
+     成功: 44
+     失敗: 4
+合計時間: 3.5497 分
