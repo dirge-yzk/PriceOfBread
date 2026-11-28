@@ -167,93 +167,152 @@ public static class MapData
     /// <summary>州（都市）名の英語表記。未登録は日本語名を返す。</summary>
     public static string En(string name) => CityEn.TryGetValue(name, out var en) ? en : name;
 
-    // 国名の英語表記（2026-09-02作者指示＝州名が消えるまでズームを引いたら国名を出す）。
-    // world.json の61カ国＋建国できる国名（Formations.cs のルール名）。⚠分離独立で生まれた国など未登録は日本語名のまま（En と同じ作法）。
-    private static readonly Dictionary<string, string> NationEnMap = new()
+    // 国の表（2026-11-28 作り直し・本線の依頼・作者「名乗った時は国の色も変わるように＝すべての国に色を」「色は彩度高めの方が良い」）：
+    //   名前 → (英語の名前, 色)。world.json の 61 か国＋名乗りの国（Formations・CultureRealms）＋これから足すかもしれない名乗り。
+    //   英語：州名が消える縮尺で国名を出す（2026-09-02 作者指示）。表に無い名（分離独立の国など）は日本語の名前のまま。
+    //   色：旗や昔の地図の慣習から選んだ色相の近くで、隣り合う国の見た目の差（塗りを陸の色に重ねた CIELAB ΔE）の最小が大きくなるよう
+    //   彩度と明度を決めた（彩度 0.70〜0.88・明度 0.72〜0.88 で、狙い 0.80・0.80 から外れるほど罰＝蛍光やくすみに張り付かない。広い面の国は少し控えめ。
+    //   茶の系統は少し暗く。彩度の中央 0.80＝前の色の 0.75 より上）。金・黄の国が混むのでスペイン・オーストリア・ジェノヴァは手で決め、教皇領は旗の赤へ。
+    //   1783・1800 年の隣の組 153 で最小 ΔE 1.1→9.9（暗い段＝国の色を黒へ半分寄せた時も含めた小さい方）。
+    //   計算の台本は D:/PoB_work/uifix3_notes/nation_colors/（table.py＝色相と由来・optimize.py）。名乗りの国は元の国の色相の近く。
+    //   ⚠本線が SimCore の国の表へ移す時は、この 1 つの辞書をそのまま移せる形にしてある。
+    private static readonly Dictionary<string, (string En, uint Color)> Nations = new()
     {
-        ["フランス"] = "France", ["日本"] = "Japan", ["イギリス"] = "Britain", ["アメリカ"] = "United States",
-        ["ロシア"] = "Russia", ["プロイセン"] = "Prussia", ["オスマン"] = "Ottoman Empire", ["オーストリア"] = "Austria",
-        ["ネーデルラント"] = "Netherlands", ["スペイン"] = "Spain", ["サルデーニャ＝ピエモンテ"] = "Sardinia-Piedmont",
-        ["清"] = "Qing", ["朝鮮"] = "Joseon", ["マラータ同盟"] = "Maratha Confederacy", ["マイソール"] = "Mysore",
-        ["ハイデラバード"] = "Hyderabad", ["シク連邦"] = "Sikh Confederacy", ["ビルマ"] = "Burma", ["ネパール"] = "Nepal",
-        ["シャム"] = "Siam", ["西山朝"] = "Tay Son", ["カンボジア"] = "Cambodia", ["ラオス"] = "Laos",
-        ["ペルシャ"] = "Persia", ["アラビア"] = "Arabia", ["イエメン"] = "Yemen", ["オマーン"] = "Oman",
-        ["アフガニスタン"] = "Afghanistan", ["ブハラ"] = "Bukhara", ["ヒヴァ"] = "Khiva", ["コーカンド"] = "Kokand",
-        ["モロッコ"] = "Morocco", ["エチオピア"] = "Ethiopia", ["マダガスカル"] = "Madagascar", ["スウェーデン"] = "Sweden",
-        ["デンマーク"] = "Denmark", ["スイス"] = "Switzerland", ["ポーランド"] = "Poland", ["ポルトガル"] = "Portugal",
-        ["ジェノヴァ"] = "Genoa", ["ライン諸邦"] = "Rhine States", ["両シチリア"] = "Two Sicilies", ["教皇領"] = "Papal States",
-        ["トスカーナ"] = "Tuscany", ["ヴェネツィア"] = "Venice", ["バイエルン"] = "Bavaria", ["ザクセン"] = "Saxony",
-        ["ハノーファー"] = "Hanover", ["ヴュルテンベルク"] = "Wurttemberg", ["阮氏"] = "Nguyen", ["ラヘジ"] = "Lahej",
-        ["デリー"] = "Delhi", ["アワド"] = "Awadh", ["ダホメ王国"] = "Dahomey", ["アシャンティ王国"] = "Ashanti",
-        ["ソコト"] = "Sokoto", ["コンゴ王国"] = "Kongo", ["アルジェ摂政国"] = "Algiers", ["オヨ帝国"] = "Oyo",
-        ["ボルヌ帝国"] = "Bornu", ["ハワイ王国"] = "Hawaii",
-        ["ローマ"] = "Rome", ["神聖ローマ"] = "Holy Roman Empire", ["ビザンツ"] = "Byzantium", ["ドイツ"] = "Germany",
-        ["イタリア"] = "Italy", ["北ドイツ連邦"] = "North German Confederation", ["フランス帝国"] = "French Empire",
-        ["大英帝国"] = "British Empire", ["ポーランド＝リトアニア"] = "Poland-Lithuania", ["スカンジナビア"] = "Scandinavia",
-        ["イベリア"] = "Iberia", ["大ネーデルラント"] = "Greater Netherlands", ["ユーゴスラビア"] = "Yugoslavia",
-        ["大ブルガリア"] = "Greater Bulgaria", ["ギリシャ"] = "Greece", ["ハンガリー"] = "Hungary",
-        ["大ルーマニア"] = "Greater Romania", ["チェコスロバキア"] = "Czechoslovakia", ["カリフ国"] = "Caliphate",
-        ["トゥーラーン"] = "Turan", ["マシュリク"] = "Mashriq", ["ペルシア帝国"] = "Persian Empire",
-        ["トルキスタン"] = "Turkestan", ["ドゥッラーニー帝国"] = "Durrani Empire", ["サウード"] = "Saud",
-        ["ルーム"] = "Rum", ["ムワッヒド"] = "Almohad", ["大モンゴル"] = "Great Mongolia", ["バーラト"] = "Bharat",
-        ["ムガル帝国"] = "Mughal Empire", ["インドシナ"] = "Indochina", ["大日本"] = "Greater Japan", ["中華"] = "China",
-        ["大チベット"] = "Greater Tibet", ["マラーター帝国"] = "Maratha Empire", ["越南"] = "Vietnam",
-        ["シャム帝国"] = "Siamese Empire", ["ビルマ帝国"] = "Burmese Empire", ["統一朝鮮"] = "Unified Korea",
-        ["満洲国"] = "Manchuria",
-        // 文化の統一国（CultureRealms.Table の名前と大統一の名前）＝地図の国名が 1 つだけ日本語にならないよう揃える（V20）
-        ["イタリア王国"] = "Italy", ["ローマ帝国"] = "Roman Empire", ["ドイツ帝国"] = "German Empire", ["神聖ローマ帝国"] = "Holy Roman Empire",
-        ["アラブ王国"] = "Arab Kingdom", ["マラーター王国"] = "Maratha Kingdom", ["中華帝国"] = "Chinese Empire",
+        ["フランス"] = ("France", 0x2965CC),   // 王家の青
+        ["イギリス"] = ("Britain", 0xE01B1B),   // 英国の赤
+        ["ロシア"] = ("Russia", 0x34C765),   // 昔の地図の緑
+        ["プロイセン"] = ("Prussia", 0x2929CC),   // プロイセンの紺
+        ["オーストリア"] = ("Austria", 0xEDD664),   // ハプスブルクの黒と金の金
+        ["オスマン"] = ("Ottoman Empire", 0x84C733),   // オスマンの緑
+        ["ネーデルラント"] = ("Netherlands", 0xB86237),   // オラニエの橙
+        ["スペイン"] = ("Spain", 0xCC8925),   // スペインの赤と金の金
+        ["サルデーニャ＝ピエモンテ"] = ("Sardinia-Piedmont", 0xCC2990),   // 作者指定の藤色（2026-06-30）
+        ["清"] = ("Qing", 0xC9BB36),   // 皇帝の黄
+        ["朝鮮"] = ("Joseon", 0x2975CC),   // 青
+        ["マラータ同盟"] = ("Maratha Confederacy", 0xCC297A),   // 既存の色（紅）
+        ["マイソール"] = ("Mysore", 0x29CC6D),   // 既存の色（緑）
+        ["ハイデラバード"] = ("Hyderabad", 0xCC9629),   // 既存の色（黄土）
+        ["シク連邦"] = ("Sikh Confederacy", 0xCC7529),   // サフラン
+        ["ビルマ"] = ("Burma", 0x29CCB6),   // 既存の色（青緑）
+        ["ネパール"] = ("Nepal", 0xCC3657),   // 旗の紅
+        ["シャム"] = ("Siam", 0x2952CC),   // 既存の色（青）
+        ["西山朝"] = ("Tay Son", 0xBB8738),   // 作者指定の茶
+        ["カンボジア"] = ("Cambodia", 0x2996CC),   // 旗の青
+        ["ラオス"] = ("Laos", 0xA329CC),
+        ["ペルシャ"] = ("Persia", 0x8233C7),   // 既存の色（紫）
+        ["アラビア"] = ("Arabia", 0x2FCC29),   // イスラムの緑
+        ["イエメン"] = ("Yemen", 0xCC5229),
+        ["オマーン"] = ("Oman", 0xCC2952),   // 旗の赤
+        ["アフガニスタン"] = ("Afghanistan", 0xC6E01D),
+        ["ブハラ"] = ("Bukhara", 0x29CCCC),   // 青緑のタイル
+        ["ヒヴァ"] = ("Khiva", 0xCC29CC),
+        ["コーカンド"] = ("Kokand", 0xCB7F29),
+        ["モロッコ"] = ("Morocco", 0xCC2929),   // 旗の赤
+        ["エチオピア"] = ("Ethiopia", 0x29B1CC),   // 既存の色（水色）
+        ["マダガスカル"] = ("Madagascar", 0x29CC5F),   // 作者指定の濃い緑
+        ["スウェーデン"] = ("Sweden", 0x2988CC),   // 旗の青
+        ["デンマーク"] = ("Denmark", 0xCC2944),   // 旗の赤
+        ["スイス"] = ("Switzerland", 0xAD7134),   // 作者指定の茶
+        ["ポーランド"] = ("Poland", 0xCC2965),   // 旗の紅
+        ["ポルトガル"] = ("Portugal", 0x29CCA3),   // 既存の色（緑）
+        ["ジェノヴァ"] = ("Genoa", 0xD6D01A),   // 作者指定の濃い黄
+        ["ライン諸邦"] = ("Rhine States", 0x5229CC),
+        ["両シチリア"] = ("Two Sicilies", 0xCC6529),   // 既存の色（橙）
+        ["教皇領"] = ("Papal States", 0xCC2949),   // 教皇の旗（ゴンファローネ）の赤＝黄はオーストリア・ジェノヴァ・スペインと重なる
+        ["トスカーナ"] = ("Tuscany", 0x6529CC),   // 作者指定の紫（2026-06-30）
+        ["ヴェネツィア"] = ("Venice", 0x29BECC),
+        ["バイエルン"] = ("Bavaria", 0x2988CC),   // バイエルンの青
+        ["ザクセン"] = ("Saxony", 0x29CC36),   // ザクセンの緑
+        ["ハノーファー"] = ("Hanover", 0xE0441B),
+        ["ヴュルテンベルク"] = ("Wurttemberg", 0xCC293F),   // 作者指定の赤（2026-06-30）
+        ["阮氏"] = ("Nguyen", 0x994C2E),   // 作者指定の茶
+        ["ラヘジ"] = ("Lahej", 0x2996CC),
+        ["デリー"] = ("Delhi", 0xCC29CC),   // 既存の色（紫）
+        ["アワド"] = ("Awadh", 0x29B1CC),
+        ["ダホメ王国"] = ("Dahomey", 0xCC5529),
+        ["アシャンティ王国"] = ("Ashanti", 0xCCA329),   // 金
+        ["ソコト"] = ("Sokoto", 0x29CC29),
+        ["コンゴ王国"] = ("Kongo", 0x297ACC),
+        ["アルジェ摂政国"] = ("Algiers", 0xA3CC29),
+        ["オヨ帝国"] = ("Oyo", 0xCC297A),
+        ["ボルヌ帝国"] = ("Bornu", 0x7A29CC),
+        ["ハワイ王国"] = ("Hawaii", 0x29B1CC),
+        ["アメリカ"] = ("United States", 0x3471C7),   // 既存の色（青）
+        ["日本"] = ("Japan", 0xCC2944),   // 既存の色（深紅）
+        ["ローマ"] = ("Roman Empire", 0xD035BB),   // 帝政ローマの紫
+        ["神聖ローマ"] = ("Holy Roman Empire", 0xCCB129),   // 帝国の金
+        ["ビザンツ"] = ("Byzantium", 0xB129CC),   // ビザンツの紫
+        ["ドイツ"] = ("Germany", 0x293FCC),   // プロイセンから
+        ["イタリア"] = ("Italy", 0x29CC5F),   // イタリアの緑
+        ["北ドイツ連邦"] = ("North German Confederation", 0x2949CC),   // プロイセンから
+        ["フランス帝国"] = ("French Empire", 0x2965CC),   // フランスから
+        ["大英帝国"] = ("British Empire", 0xCC2929),   // イギリスから
+        ["ポーランド＝リトアニア"] = ("Poland-Lithuania", 0xCC2965),   // ポーランドから
+        ["スカンジナビア"] = ("Scandinavia", 0x2988CC),   // スウェーデンから
+        ["イベリア"] = ("Iberia", 0xCC9629),   // スペインから
+        ["大ネーデルラント"] = ("Greater Netherlands", 0xCC7529),   // ネーデルラントから
+        ["ユーゴスラビア"] = ("Yugoslavia", 0x297ACC),
+        ["大ブルガリア"] = ("Greater Bulgaria", 0x29CC29),
+        ["ギリシャ"] = ("Greece", 0x2988CC),   // ギリシャの青
+        ["ハンガリー"] = ("Hungary", 0xCC4429),
+        ["大ルーマニア"] = ("Greater Romania", 0xCCB129),
+        ["チェコスロバキア"] = ("Czechoslovakia", 0x295FCC),
+        ["カリフ国"] = ("Caliphate", 0x5FCC29),   // オスマンから
+        ["トゥーラーン"] = ("Turan", 0x29CCCC),
+        ["マシュリク"] = ("Mashriq", 0x44CC29),
+        ["ペルシア帝国"] = ("Persian Empire", 0x9629CC),   // ペルシャから
+        ["トルキスタン"] = ("Turkestan", 0x29B1CC),
+        ["ドゥッラーニー帝国"] = ("Durrani Empire", 0xCCCC29),   // アフガニスタンから
+        ["サウード"] = ("Saud", 0x36CC29),   // アラビアから
+        ["ルーム"] = ("Rum", 0x6DCC29),   // オスマンから
+        ["ムワッヒド"] = ("Almohad", 0xCC3629),   // モロッコから
+        ["大モンゴル"] = ("Great Mongolia", 0x2996CC),
+        ["バーラト"] = ("Bharat", 0xCC7529),   // サフラン
+        ["ムガル帝国"] = ("Mughal Empire", 0x29CC6D),
+        ["インドシナ"] = ("Indochina", 0xAD6D34),
+        ["大日本"] = ("Greater Japan", 0xCC2944),   // 日本から
+        ["中華"] = ("China", 0xCCB629),   // 清から
+        ["大チベット"] = ("Greater Tibet", 0xCC8829),
+        ["マラーター帝国"] = ("Maratha Empire", 0xCC297A),   // マラータから
+        ["越南"] = ("Vietnam", 0xAD6734),   // 阮氏から
+        ["シャム帝国"] = ("Siamese Empire", 0x2952CC),   // シャムから
+        ["ビルマ帝国"] = ("Burmese Empire", 0x29CCB6),   // ビルマから
+        ["統一朝鮮"] = ("Unified Korea", 0x2975CC),   // 朝鮮から
+        ["満洲国"] = ("Manchuria", 0xCCA329),   // 清の近く
+        ["イタリア王国"] = ("Italy", 0x29CC5F),   // イタリアと同じ
+        ["ローマ帝国"] = ("Roman Empire", 0xCC29CC),   // ローマと同じ
+        ["ドイツ帝国"] = ("German Empire", 0x293FCC),   // ドイツと同じ
+        ["神聖ローマ帝国"] = ("Holy Roman Empire", 0xCCB129),   // 神聖ローマと同じ
+        ["アラブ王国"] = ("Arab Kingdom", 0x44CC29),   // アラビアから
+        ["マラーター王国"] = ("Maratha Kingdom", 0xCC297A),   // マラータから
+        ["中華帝国"] = ("Chinese Empire", 0xCCB629),   // 清から
+        ["ソ連"] = ("Soviet Union", 0xCC2936),   // 赤
+        ["トルコ共和国"] = ("Turkey", 0x7ACC29),   // オスマンから
+        ["中華民国"] = ("Republic of China", 0xCCA329),   // 清から
+        ["オーストリア＝ハンガリー"] = ("Austria-Hungary", 0xCCB129),   // オーストリアから
+        ["エジプト"] = ("Egypt", 0xA3CC29),
+        ["ベルギー"] = ("Belgium", 0xCC9B29),
     };
 
     /// <summary>国名の英語表記。未登録は日本語名を返す（分離独立で生まれた国など）。</summary>
-    public static string EnNation(string name) => NationEnMap.TryGetValue(name, out var en) ? en : name;
+    public static string EnNation(string name) => Nations.TryGetValue(name, out var n) ? n.En : name;
 
-    // 主要国の固有色（Paradox/史実風）：仏=青・英=赤・露=深緑・墺=ハプスブルク白・オスマン=緑・西=金・清=帝国黄・日=深紅・蘭=オレンジ 等。
-    private static readonly Dictionary<string, uint> NationHex = new()
-    {
-        ["フランス"] = 0x2E50A0, ["イギリス"] = 0xC13A35, ["ロシア"] = 0x3C6E3A, ["プロイセン"] = 0x41506E,
-        ["オーストリア"] = 0xD7D2BC, ["オスマン"] = 0x5E8C3C, ["スペイン"] = 0xD2A22C, ["清"] = 0xE2C84B,
-        ["日本"] = 0x7A2230, ["アメリカ"] = 0x2563EB, ["ネーデルラント"] = 0xE0801C, ["スウェーデン"] = 0x4A82C4,
-        ["デンマーク"] = 0xC0453F, ["ポルトガル"] = 0x1F8A6B, ["ポーランド"] = 0xB23A52,
-        ["サルデーニャ=ピエモンテ"] = 0xA06B8A, ["朝鮮"] = 0x1F4E8C, ["ペルシャ"] = 0x8E44AD,
-        ["教皇領"] = 0xD9C97A, ["スイス"] = 0x8A6D3B, ["マラータ同盟"] = 0xC0457A, ["シク連邦"] = 0xE0883C,
-        ["モロッコ"] = 0xB03A3A, ["エチオピア"] = 0x6EC6E0, ["ビルマ"] = 0x4E8A82, ["シャム"] = 0x5B7AC0,
-        ["バイエルン"] = 0x6E9AC8, ["両シチリア"] = 0xC07A3C, ["デリー"] = 0x8C5B8A, ["マイソール"] = 0x4F8C6A,
-        ["ハイデラバード"] = 0x9C7A3C, ["オマーン"] = 0xB03A52, ["ライン諸邦"] = 0x7A8CA0,
-        // ユーザー指定（2026-06-30）：トスカーナ↔サルデーニャ／ヴュルテンベルク↔スイスを入替・ジェノヴァ濃黄・マダガスカル濃緑・ベトナム(西山朝/阮氏)茶
-        ["トスカーナ"] = 0x6A57B0, ["ヴュルテンベルク"] = 0xD04545, ["ジェノヴァ"] = 0xC8A800,
-        ["マダガスカル"] = 0x1C4D2A, ["西山朝"] = 0x8B5A2B, ["阮氏"] = 0x6F4520,
-    };
-
-    // その他の国（小邦・各侯国）の識別パレット（落ち着いた中間色＝Paradox風）。国インデックスで割り当てる。
-    private static readonly uint[] Palette =
-    {
-        0x8A6D3B, 0x6B8E4E, 0x4E7A8A, 0x9A5B6B, 0x7A6BA0, 0x5B8A6B, 0xA0794E, 0x6B6BA0,
-        0x8A8A4E, 0xA05B5B, 0x4E8A7A, 0x8A5BA0, 0x6BA08A, 0xA08A4E, 0x5B6B8A, 0x8A4E6B,
-        0x6B8AA0, 0x9A8A5B, 0x7AA05B, 0xA06B8A, 0x4E6B5B, 0x8A7A6B, 0x5BA0A0, 0xA05B7A,
-    };
-
-    /// <summary>国名→色（主要国は固有色・その他はパレットをインデックス割当）。所有国ごとに州○を塗り分ける。</summary>
+    /// <summary>国名→色。表の国は表の色、表に無い名（分離独立の国など）は名前から決まる色（国の番号に依らない＝世界が進んでも色がぶれない）。
+    /// fallbackIndex は使わない（呼び出しの形を保つためだけに残す）。</summary>
     public static Color NationColor(string name, int fallbackIndex)
     {
-        uint v = NationHex.TryGetValue(name, out var h) ? h : Palette[((fallbackIndex % Palette.Length) + Palette.Length) % Palette.Length];
-        return Vivid(Color.FromRgb((byte)(v >> 16), (byte)(v >> 8), (byte)v));
+        if (Nations.TryGetValue(name, out var n)) return Color.FromRgb((byte)(n.Color >> 16), (byte)(n.Color >> 8), (byte)n.Color);
+        return HashColor(name);
     }
 
-    /// <summary>表の色を鮮やかにする（2026-11-22 作者指示）＝色相は保ち、彩度を引き上げ、明るさは中程度へ寄せる（国どうしの見分けと地名の文字の読みを保つ）。
-    /// 灰色に近い色（オーストリアの白など）は色相が無いので彩度を足さず、そのまま。</summary>
-    private static Color Vivid(Color c)
+    /// <summary>名前から決まる色（FNV-1a で色相を選ぶ・彩度 0.78・明度 0.80＝表の色と同じ帯）。string.GetHashCode は実行ごとに変わるので使わない。</summary>
+    private static Color HashColor(string name)
     {
-        double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
-        double mx = System.Math.Max(r, System.Math.Max(g, b)), mn = System.Math.Min(r, System.Math.Min(g, b)), d = mx - mn;
-        double l = (mx + mn) / 2;
-        if (d < 0.08) return c;   // 無彩色に近い
-        double s = d / (1 - System.Math.Abs(2 * l - 1));
-        double h = mx == r ? ((g - b) / d % 6 + 6) % 6 : mx == g ? (b - r) / d + 2 : (r - g) / d + 4;
-        s = System.Math.Min(1.0, s * 1.45 + 0.1);
-        l = System.Math.Clamp(l, 0.36, 0.56);
-        double ch = (1 - System.Math.Abs(2 * l - 1)) * s, x = ch * (1 - System.Math.Abs(h % 2 - 1)), m = l - ch / 2;
-        (double R, double G, double B) = (int)h switch { 0 => (ch, x, 0.0), 1 => (x, ch, 0.0), 2 => (0.0, ch, x), 3 => (0.0, x, ch), 4 => (x, 0.0, ch), _ => (ch, 0.0, x) };
+        uint h = 2166136261;
+        foreach (char ch in name) { h ^= ch; h *= 16777619; }
+        double hue = h % 360, sat = 0.78, val = 0.80;
+        double c = val * sat, x = c * (1 - System.Math.Abs(hue / 60 % 2 - 1)), m = val - c;
+        (double R, double G, double B) = (int)(hue / 60) switch { 0 => (c, x, 0.0), 1 => (x, c, 0.0), 2 => (0.0, c, x), 3 => (0.0, x, c), 4 => (x, 0.0, c), _ => (c, 0.0, x) };
         return Color.FromRgb((byte)System.Math.Round((R + m) * 255), (byte)System.Math.Round((G + m) * 255), (byte)System.Math.Round((B + m) * 255));
     }
 }

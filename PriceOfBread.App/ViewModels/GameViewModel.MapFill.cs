@@ -4,6 +4,7 @@
 // ⚠塗り自体の規約（陸を広げる・上限＝州配置の最長間隔・種の無い島へは海を渡る）は MapFill 側の説明を正とする。ここは「いつ焼き直すか」だけ。
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
@@ -133,6 +134,8 @@ public partial class GameViewModel
         // 種ごとの地形（州は Region.Terrain・植民地は地名の地形＝places.json）。並びは seeds と同じ
         var seedTerrain = new Terrain[targets.Count];
         for (int i = 0; i < targets.Count; i++) seedTerrain[i] = targets[i].Rg is { } trg ? trg.Terrain : targets[i].Col is { } tcol ? Places.TerrainOf(tcol.Name) : Terrain.Plain;
+        var nationNames = _sim.Nations.Select(nn => nn.World.SelfPower?.Name ?? nn.World.Region.Name).ToArray();
+        int year = _sim.Nations.Count > 0 ? _sim.Nations[0].World.Year : 0;
         Task.Run(() =>
         {
             WriteableBitmap? bmp = null;
@@ -144,12 +147,48 @@ public partial class GameViewModel
             try { if (hit is not null) terr = Views.TerrainRuns.Build(hit, seedTerrain); } catch { /* 模様が出なくてもゲームは動く */ }
             try { if (hit is not null) borders = Views.BorderLines.Build(hit, painted, seedNation); } catch { /* 線が出なくてもゲームは動く */ }
             if (sw.ElapsedMilliseconds >= 120) BootLog.Write($"⏱ 政治の塗り分け {sw.ElapsedMilliseconds}ms（種{seeds.Count}）");
+            if (Program.UiShotDir is { } shotDir && hit is not null) DumpNationPairs(shotDir, hit, painted, seedNation, nationNames, year);
             Dispatcher.UIThread.Post(() =>
             {
                 if (bmp is not null) { PoliticalFill = bmp; _fillHit = hit; _fillTargets = targets; MapTerrain = terr; MapBorders = borders; }
                 _fillBusy = false;
             });
         });
+    }
+
+    /// <summary>隣り合う国の組と境の長さ（格子の辺の数）を --uishot の場所へ書く（2026-11-28 国の色の作り直しの計器：隣どうしの色の差を外で数える）。
+    /// 年ごとに 1 回だけ（nation_pairs_＜年＞.tsv）。</summary>
+    private static readonly HashSet<int> _pairsDumped = new();
+    private static void DumpNationPairs(string dir, short[] hit, int painted, List<int> seedNation, string[] names, int year)
+    {
+        lock (_pairsDumped) if (!_pairsDumped.Add(year)) return;
+        try
+        {
+            int nx = MapFill.Nx, ny = MapFill.Ny;
+            var count = new Dictionary<(int, int), int>();
+            void Add(int a, int b)
+            {
+                int sa = hit[a], sb = hit[b];
+                if (sa < 0 || sb < 0 || sa >= painted || sb >= painted) return;
+                int na = seedNation[sa], nb = seedNation[sb];
+                if (na == nb) return;
+                var k = na < nb ? (na, nb) : (nb, na);
+                count[k] = count.GetValueOrDefault(k) + 1;
+            }
+            for (int y = 0; y < ny; y++)
+                for (int x = 0; x < nx; x++)
+                {
+                    int c = y * nx + x;
+                    Add(c, x == nx - 1 ? c - (nx - 1) : c + 1);
+                    if (y + 1 < ny) Add(c, c + nx);
+                }
+            var lines = new List<string> { "a	b	edge" };
+            foreach (var ((a, b), n) in count.OrderByDescending(kv => kv.Value)) lines.Add($"{names[a]}	{names[b]}	{n}");
+            lines.Add("#nations	" + string.Join("	", names));
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.WriteAllLines(System.IO.Path.Combine(dir, $"nation_pairs_{year}.tsv"), lines);
+        }
+        catch (Exception ex) { BootLog.Write("nation_pairs 失敗: " + ex.Message); }
     }
 
     /// <summary>★F7：地図のキャンバス座標（2000×780・東西の複製ぶんは折り返す）→そこに塗られている州／植民地。
