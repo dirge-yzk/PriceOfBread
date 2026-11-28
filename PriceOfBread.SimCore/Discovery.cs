@@ -229,14 +229,17 @@ public static class Discovery
         return PoliticalQuantities.Clamp01(best);
     }
 
-    public static void GoodGates(Region r, double[] into, int n, bool[]? known)
+    /// <summary><paramref name="gateOf"/>＝生産者の並びの順の <c>Gate(r, 生産者, known)</c> の値（呼び手が同じ <paramref name="known"/> で計算したもの）。null は中で計算する。</summary>
+    public static void GoodGates(Region r, double[] into, int n, bool[]? known, double[]? gateOf = null)
     {
         for (int g = 0; g < n; g++) into[g] = -1;
-        foreach (var pr in r.Producers)
+        var prs = r.Producers;
+        for (int pi = 0; pi < prs.Count; pi++)
         {
+            var pr = prs[pi];
             int g = pr.GoodId;
             if (g < 0 || g >= n || Unfound(pr)) continue;
-            double x = Gate(r, pr, known);
+            double x = gateOf is null ? Gate(r, pr, known) : gateOf[pi];
             if (x > into[g]) into[g] = x;
         }
         for (int g = 0; g < n; g++)

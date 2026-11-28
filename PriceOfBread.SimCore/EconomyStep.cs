@@ -26,6 +26,7 @@ public static class EconomyStep
         public double[] InputCost = [], ProdW = [], ElecNeed = [], SteamNeed = [], EffNeed = [];
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
+        public double[] GateOf = [];   // 生産者ごとの発見の門（Run の頭で全要素を書き、その Run の中だけで読む＝月をまたいで持たない・発見の段の後に古い値を残さない）
         public byte[] Sleep = [];   // Sleep〔履歴 EconomyStep.cs#3〕
         public double[] LaborTotalW = [];
         public double[] TrickleOwner = [];  // 同上の作業配列（持ち主POPごとの発注額の和→充足率）
@@ -226,6 +227,7 @@ public static class EconomyStep
             s.InputCost = new double[np]; s.ProdW = new double[np]; s.ElecNeed = new double[np];
             s.SteamNeed = new double[np]; s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
+            s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
         }
         else
         {
@@ -706,10 +708,12 @@ public static class EconomyStep
         var scratch = RentScratch(ng, np, region.Pops.Count);
         // 目覚めた月は眠りの間に止めた平滑の量を極限へ追いつかせる。〔履歴 EconomyStep.cs#81〕
         var sleep = scratch.Sleep;
+        var gateOf = scratch.GateOf;
         int nRun = 0;
         for (int pi = 0; pi < np; pi++)
         {
             var s = region.Producers[pi];
+            gateOf[pi] = Discovery.Gate(region, s);   // 発見の門を Run の中で 1 回だけ計算（純関数・入力＝生産者の行の番号と産地の発見と国の発見の表は Run の中で書かれない）＝財の解禁と供給の輪が同じ値を読む
             byte z = SleepState(region, s, coef);
             sleep[pi] = z;
             if (z == 1) { s.LastRevenue = 0; s.LastCost = 0; s.HeadsLastMonth = 0; continue; }   // ★(519→524) 頭数の控えも 0（能力の式を通らない月）〔履歴 EconomyStep.cs#82〕
@@ -718,7 +722,7 @@ public static class EconomyStep
         }
         if (costL is not null) { costL[CostLedger.ProducerMonths] += nRun; costL[CostLedger.MonthlyPops] += region.Pops.Count; costL[CostLedger.AgeBandExtraPops] += (long)region.Pops.Count * (Pop.Layout.Bands - 8); }   // AgeBandExtraPops〔履歴 EconomyStep.cs#83〕
         var goodGate = scratch.GoodGate;
-        Discovery.GoodGates(region, goodGate, ng, region.Discovered);   // ★財の解禁（段2A＝レシピの解禁の最大・生産者の居ない財は既定のレシピの行）＝電化・効率化材（作るか・使うかの国の判断）
+        Discovery.GoodGates(region, goodGate, ng, region.Discovered, gateOf);   // ★財の解禁（段2A＝レシピの解禁の最大・生産者の居ない財は既定のレシピの行）＝電化・効率化材（作るか・使うかの国の判断）
         var demandGate = scratch.DemandGate;
         Discovery.GoodGates(region, demandGate, ng, world?.WorldDiscovered ?? region.Discovered);   // ★需要の門＝世界の解禁の和（どこかの国が作れる財は輸入で手に入る）・単独の世界は国の解禁
         var produced = scratch.Produced;
@@ -898,7 +902,7 @@ public static class EconomyStep
             bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）＝工業化(indMult)でのみ伸びる
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
-            double gate = Discovery.Gate(region, s);   // 発見の門（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
+            double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
             double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0)   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? indMult * gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
                 : productivityMultiplier * region.ProductivityBonus * indMult * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
