@@ -456,7 +456,7 @@ public class WarThemeTests
         Assert.True(sim.Diplomacy.Wars.Count == 0 && sim.Nations.Count == 3 && !sim.Nations.Exists(n => n.World.InCivilWar), "前提が崩れた：内戦か戦争が終わらない");
         foreach (var n in sim.Nations) n.World.SelfPower!.WarExhaustion = 0;   // 前の戦争・内戦の厭戦が残ると開いた月に講和する（OneFront と同じ作法＝測る押しの外の量を0から）
         c.SeaInvasionControlMin = 0; // 上陸ゲートを恒等へ（測るのは押しの通り道で、上陸の可否ではない）
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0;
+        c.TrenchDefenseWeight = 0;
         var fr = sim.Nations[0].World.SelfPower!; var br = sim.Nations[1].World.SelfPower!; var am = sim.Nations[2].World.SelfPower!;
         var w1 = new War { A = fr, B = br }; var w2 = new War { A = fr, B = am };
         sim.Diplomacy.Wars.Add(w1); sim.Diplomacy.Wars.Add(w2);
@@ -489,7 +489,7 @@ public class WarThemeTests
         {
             var (s, w, _, _) = OneFront(new Coefficients().WarCivilianToll);
             w.Score = 0;
-            s.Coef.WarLuck = 0; s.Coef.TrenchDefenseWeight = trench; s.Coef.SeaInvasionControlMin = seaMin;
+            s.Coef.TrenchDefenseWeight = trench; s.Coef.SeaInvasionControlMin = seaMin;
             return (s, w);
         }
         // ① 割合の式・大きさ
@@ -510,9 +510,8 @@ public class WarThemeTests
         Assert.True(a2 < a1 * (1 - 1e-6), $"前提が崩れた：塹壕が仏の押しを削っていない（{a1:G6}→{a2:G6}）");
         double want2 = s2.Coef.WarPushSpeed.Value * (a2 - b2) / (a2 + b2);
         Assert.True(Math.Abs(w2.Score - want2) <= 1e-12 + 1e-9 * Math.Abs(want2), $"塹壕の後の割合で動いていない（実 {w2.Score:G17}・期待 {want2:G17}）");
-        // ③ 両者とも上陸できない（制海権の閾値を超えた値＝どちらも渡れない）＝押し0・運0（接触を要する）＝戦勝点は動かず NaN も出ない
+        // ③ 両者とも上陸できない（制海権の閾値を超えた値＝どちらも渡れない）＝押し0・点0（接触を要する）＝戦勝点は動かず NaN も出ない
         var (s3, w3) = Board(0, 1.01);
-        s3.Coef.WarLuck = 0.12;
         s3.Diplomacy.Step(s3.Coef, s3.Rng, month: 61);
         Assert.Single(s3.Diplomacy.Wars);
         Assert.Equal(0.0, w3.PushA); Assert.Equal(0.0, w3.PushB);
@@ -1099,7 +1098,6 @@ public class WarThemeTests
         (War war, double led, double exh) Arm(double r)
         {
             var (s, w, fr, _) = OneFront(new Coefficients().WarCivilianToll);
-            s.Coef.WarLuck = 0;
             fr.FiscalFundingRatio = new Share(r);
             double led0 = fr.TreasuryLedger[(int)TreasuryCat.WarCost], ex0 = w.A.WarExhaustion;
             s.Diplomacy.Step(s.Coef, s.Rng, month: 61);   // 四半期の AI・調停が走らない月

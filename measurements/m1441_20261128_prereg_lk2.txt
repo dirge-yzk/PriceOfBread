@@ -1,0 +1,18 @@
+(1441) c155lk2 事前登録（恒等の線・lk の段 2・予言 0）  2026-11-28  基点 b7795acdb1（m1439）
+[1] 恒等の線。挙動は変えない。予言＝成績表（素 5 種・計器つき 10 種）は m1439 と名乗り行を除き全行一致。表は全てバイト一致（宣言 0）。.cost は 0〜負。.Value の数は増えない。
+    数値の許し：2e-9（計器の印字の桁 5.5e-10 より広い）。ただし予言はバイト一致で、許しは一致しなかった時の読みにだけ使う。結果の前に書く。
+    式の読み：旧は luck = WarLuck*(Hash01(..)*2-1)＝0.0*(有限の数)＝±0.0（Hash01 は [0,1) の有限値）。押しの和が 0 以下なら luck*=0.0 で ±0.0 のまま。
+    Score + Close(sh) + luck の luck は ±0.0。x+(±0.0)=x（x が −0.0 で luck が +0.0 の時だけ符号が変わるが、Score は 0 から始まり Close は ≥0 側の +0 か非零＝−0.0 は作られない）。
+    delta=Close+luck は表示用で Math.Abs と符号の比べだけに使う＝±0.0 の差は結果に出ない。WexNextScore の lk も同じ。足す項を消すだけで、残りの式の順は変えない（(Score+Close) の左結合のまま）。
+    浮動小数の順序が変わる箇所＝なし（足す項 ±0.0 を消すだけ）。同じ盤面の旧と新の比べの食い違いの数＝0 と読む（紙の台本：式を読んだ・WarLuckZeroTests T1b が旧の式と新の式を同じ盤面で 1e-12 で比べる）。
+[2] 消す名前（★(773)）：Coefficients.WarLuck（p04_trade.cs:119）・Diplomacy.Hash01（:2172〜:2181）・WexNextScore の lk と lk*=0.0・StepWars の luck と luck*=0.0 と delta/Score の + luck・MultiNationSim.cs:32 の注の名。
+    読み手の grep（b7795acdb1）：SimCore＝Diplomacy.cs:2331・:2376 だけ（Hash01 の読み手も同じ 2 か所）。Runner・App・Display＝0。POB_COEF・SaveGame の名前の表＝係数の欄は SaveGame の反射（欄ごと消えれば自動）。
+    Tests＝CoefficientRelationTests・WarLuckZeroTests（注）・WarThemeTests:459・:492・:515・:1102・CollapsePeaceTests:20・CpeaceColumnsTests:25・ForcedPeaceBlankTests:20・:87・ImposeAndCrownSourceTests:29・ImposeCrownFromLoserTests:18・WarExitFromCapacityTests:19・DormantIdentityTests:272。
+    scripts＝c151lk・m1418・m1425・r1424・m172 の過去の道具と ident.cfg の注（過去の記録＝触らない）。measurements は過去の記録。docs/history は履歴＝触らない。
+    他の線との重なり：Diplomacy.cs は ms2 が :779 を触る（行が違う）・nx の段 2（:2441〜）は入れない。DormantIdentityTests.RetiredFields と ValueCountRatchetTests は ms2 と同じ所＝合流で合わせて数え直す。
+[3] 試験：CoefficientRelationTests＝WarPushSpeed＜WhitePeaceScore の関係へ・既定の Fact は WarPushSpeed だけ。WarThemeTests:515＝運の設定を消し〈押し 0・点 0〉の Assert を残す。
+    WarLuckZeroTests＝〈戦勝点の月の動きが押しの割合だけ〉の機構の試験（T1・T1b・T2 の Assert は変えない・注だけ直す）。DormantIdentityTests＝:272 の WarLuck を外し RetiredFields へ。
+    書き換え（★(743)）＝代入の削除 9 行は ① 区分（欄の削除に伴う）。ソースを走査する番人（㉘）の点検＝ValueCountRatchetTests は .Value の数が増えない＝書き換え 0 の予言・WriterRatchetTests は消す欄に宣言なし＝0。
+    突然変異（使い捨ての木）：μ1 Score に 0.12×(ハッシュ×2−1) を戻す→WarLuckZeroTests が赤。μ2 接触なしでも押しを足す→WarThemeTests 接触なしの Assert が赤。μ3 WhitePeaceScore を WarPushSpeed 未満にする→関係の試験が赤。
+[4] 素の 5 種・計器つき 10 種が m1439（b5_20261128_m1439・b10_20261128_m1439_ins）と名乗り行を除いて全行一致。計器の表の差は宣言だけ。ident は段 1・表が違えば段 2。
+[5]〈判定: 恒等〉（測った種で一致）なら採る。一致しなければ外して報告。

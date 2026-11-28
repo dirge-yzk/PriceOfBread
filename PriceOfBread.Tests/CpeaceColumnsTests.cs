@@ -22,7 +22,7 @@ public class CpeaceColumnsTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.CollapsePeaceOneShare = 1;
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.TreatyPortWinnerDistanceKm = 100;        // 条約港の倍率（遠い勝者）を立てる
         c.ConcertReparationRestraint = 0;          // 会議の削りは外す（repCut＝0）
         c.ColonyCaptureBudget = 0;

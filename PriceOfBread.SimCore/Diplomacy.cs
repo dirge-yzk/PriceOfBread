@@ -2170,16 +2170,6 @@ public sealed class Diplomacy
         }
     }
 
-    // 盤面非依存の決定論ハッシュ（A-3#8）：Wars リスト構造に依存する rng 消費を避け、戦争の運を「ペア×年×経過月」から導く＝A/B比較（係数sweep）が乱数シフトに汚されない。
-    private static double Hash01(long key, int salt)
-    {
-        ulong x = (ulong)key + (ulong)(uint)salt * 0x9E3779B97F4A7C15UL;
-        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9UL;
-        x = (x ^ (x >> 27)) * 0x94D049BB133111EBUL;
-        x ^= x >> 31;
-        return (x >> 11) * (1.0 / 9007199254740992.0);
-    }
-
     /// <summary>
     /// 歩の本体（StepWars の戦争ごとの歩）と崩壊の前走査（同値の厭戦の敗者決め）が同じ関数を呼ぶ＝ 敗者の判定が塹壕の前後で割れない。〔履歴 Diplomacy.cs#231〕
     /// </summary>
@@ -2328,11 +2318,9 @@ public sealed class Diplomacy
         {
             double a = pushA[wi], b = pushB[wi];
             TrenchAdjust(c, w, ref a, ref b);
-            double lk = c.WarLuck * (Hash01(Key(w.A, w.B) ^ ((long)_year << 20), w.Months + 1) * 2 - 1);
-            if (!(a + b > 0)) lk *= 0.0;
             double sh = a + b > 0 ? (a - b) / (a + b) : 0;
             if (!(sh >= -1 && sh <= 1)) sh = 0;
-            return Math.Clamp(w.Score + c.WarPushSpeed.Close(sh) + lk, -CollapseScore, CollapseScore);
+            return Math.Clamp(w.Score + c.WarPushSpeed.Close(sh), -CollapseScore, CollapseScore);
         }
         Power? WexLoser(War w, int wi)
         {
@@ -2372,18 +2360,15 @@ public sealed class Diplomacy
         {
             var war = Wars[i];
             war.Months++;
-            // 戦況の運（決定的会戦・補給・士気の揺らぎ）：盤面非依存の決定論ハッシュ（A-3#8）。ペア×年×経過月で変動。
-            double luck = c.WarLuck * (Hash01(Key(war.A, war.B) ^ ((long)_year << 20), war.Months) * 2 - 1);
             // 押し合い＝上の接触の走査で戦線ごとに1回だけ計算した値（mil-11・式は1か所）。
             double aPush = pushA[i], bPush = pushB[i];
             TrenchAdjust(c, war, ref aPush, ref bPush);   // TrenchAdjust〔履歴 Diplomacy.cs#252〕
             // delta は**表示専用**に別途計算する＝状態更新の式には一切触れない。〔履歴 Diplomacy.cs#253〕
-            if (!(aPush + bPush > 0)) luck *= 0.0;
             // ゲージは装備の充足・質・兵数で時代と規模により約1000倍動くので、     前近代と小国の戦争は押しがほぼ0で運（±WarLuck）だけで決まり、後期の大国は1か月で決着した（1914年以降の戦争は平均約4か月）。〔履歴 Diplomacy.cs#254〕
             double pushShare = aPush + bPush > 0 ? (aPush - bPush) / (aPush + bPush) : 0;
             if (!(pushShare >= -1 && pushShare <= 1)) pushShare = 0;
-            war.Score = Math.Clamp(war.Score + c.WarPushSpeed.Close(pushShare) + luck, -CollapseScore, CollapseScore);
-            double delta = c.WarPushSpeed.Close(pushShare) + luck;   // 記帳用（この値は war.Score の計算に使わない）
+            war.Score = Math.Clamp(war.Score + c.WarPushSpeed.Close(pushShare), -CollapseScore, CollapseScore);
+            double delta = c.WarPushSpeed.Close(pushShare);   // 記帳用（この値は war.Score の計算に使わない）
             war.PushA += aPush; war.PushB += bPush;   // 崩壊講和の取り分の材料（純記帳・war.Score の式には一切入れない）
 
             // 1ヵ月1ラウンド」）。〔履歴 Diplomacy.cs#255〕
