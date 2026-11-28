@@ -1,0 +1,56 @@
+(1453) c156zt 確かめの出力（2026-11-29・木 f68172ffc・事前登録 m1453_20261129_prereg_zt.txt の [3]）
+書いたモデル：Claude Fable 5.2
+
+a. srchash_selftest.sh rc=0・期待の .txt との diff 0 行
+通る：①.cs を変える＝変わった
+通る：②埋め込みの .bin を 1 バイト変える（新式）＝変わった
+通る：②旧式の find は .bin を見ない（旧式が不変＝穴の証拠）＝変わらない
+通る：③docs と README の .md を変える＝変わらない
+通る：戻すと元の指紋＝変わらない
+通る：④csproj に足した別の拡張子の埋め込みも数える＝変わった
+srchash_selftest：全部通った
+
+b. treehash_selftest.sh rc=0・diff 0 行
+通る：腕の名乗りが取れた（新 5b0f76967441dbce・旧 6cfdc4197b409410）かつ新旧で違う（.bin を数えるかの差）
+通る：木=new・ROOT の measure=new：tree_hash 5b0f76967441dbce ＝ 腕 5b0f76967441dbce
+通る：木=new・ROOT の measure=old：tree_hash 5b0f76967441dbce ＝ 腕 5b0f76967441dbce
+通る：木=old・ROOT の measure=new：tree_hash 6cfdc4197b409410 ＝ 腕 6cfdc4197b409410
+通る：木=old・ROOT の measure=old：tree_hash 6cfdc4197b409410 ＝ 腕 6cfdc4197b409410
+通る：参考：直す前の式は 古い木×新しい ROOT で腕と食い違う（式 5b0f76967441dbce・腕 6cfdc4197b409410）
+treehash_selftest：全部通った
+
+c. snaplock_selftest.sh rc=0・diff 0 行
+通る：④違う木の 2 本目が拒まれる（rc=1）
+通る：④1 本目は完走し（rc=0）ビルドは 1 回（1）・錠は終わりに消える
+通る：⑤同じ木の 2 本目が待って使い回す（rc=0・0・ビルド 1 回）
+通る：⑤2 本とも走った（run 2 回）
+通る：⑥死んだ PID の古い錠を片づけて進む（rc=0・ビルド 1 回）
+通る：⑥b 片づけの窓：2 本とも完走（rc=0・0）・ビルドは 1 回（1）
+通る：⑦ 登録の窓：待ち手が作り終わった写しを使い回す（rc=0・0・ビルド 1 回＝1 のはず）
+通る：⑧ ready 直後に作り直さない（rc=0・0・ビルド 1 回＝1 のはず）
+通る：⑨ 他人の門を消さない（A が門を出た後の門＝残った・A の rc=0）
+通る：⑩ 門の待ちに上限（rc=1・報告の行＝1 行）
+通る：⑪ 空の pid の門を死んだと見ない（rc=0・古い門を片づけた行＝0 行＝0 のはず）
+snaplock_selftest：全部通った
+
+d. runreads_selftest.py rc=0
+OK  1 rc=1 の行で全体が非 0
+OK  2 大文字小文字・道の書き方だけ違う出力を走る前に拒む
+OK  2b 出力のフォルダ無しを拒む
+OK  4 -j 1 と -j 4 で出力がバイト一致
+OK  ① 環境に無い名を走る前に拒む
+OK  ② pipefail の行が落ちる
+OK  使い回しの列 base= を走る前に拒む
+OK  ④ 脇の出力の重なりを拒む
+ALL OK
+
+e. git diff --stat origin/main..c156zt -- SimCore Tests App SimCore/Display Runner：0 行
+   先端の batch.sh・saveleak.sh は main と差 0 行。先端の 12 ファイルは spd1128-tools・spd1128-read の先端と差 0 行。運んだ 10 本の patch-id は元と同じ。
+
+f. 今の木の SOURCE-HASH
+   新しい式：2ca47b8cedb525b4（774 行）
+   旧式：28f3d50382847030（771 行・measurements/b5_20261129_m1446.manifest の字と同じ）
+   増えた 3 行：PriceOfBread.App/Data/alerts.csv・PriceOfBread.SimCore/landmask.bin・landmask_land.bin
+   この木は main と数える対象のファイルが同じ＝main の値も同じ。
+
+予言との照らし：a〜e は予言どおり。f は旧式と合わない（予言どおり）。
