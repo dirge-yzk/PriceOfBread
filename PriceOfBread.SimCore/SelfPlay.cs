@@ -503,15 +503,31 @@ public sealed class UtilityAgent : INationAgent
             p.NationalizeRailways = p.NationalizeElectricity = true;
 
         {
-            double inflowRate = w.TotalPopulation > 1e-9 ? System.Math.Max(0, w.LastImmigration) / w.TotalPopulation : 0;
-            double unemployment = PolicyPreferences.AvgUnemployment(w);
-            double pressure = w.Coef.ImmigrationRestrictionPrefScale * inflowRate * (1.0 + unemployment);
-            if (!(pressure >= 0)) pressure = 0;
             int immWant = (int)p.ImmigrationRestriction;
-            if (w.ImmigrationRestriction != ImmigrationLaw.Closed
-                && pressure > w.Coef.ImmigrationRestrictionPrefScale * w.Coef.ImmigrationReceiveCapPerQuarter.Value
-                              * (w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value))
-                immWant = System.Math.Max(immWant, (int)w.ImmigrationRestriction + 1);
+            if (w.Coef.ImmigrationPrefReadsRoomCap > 0)
+            {
+                // (1449) 旗 1：この四半期の越境の流入が今の法の越境の上限の州の和（MigrateBetweenNations と同じ Territory.CrossBorderRecvCap）を超えたら 1 段締める。
+                //   (1＋失業) は掛けない＝上限の職の空き（JobRoom）が同じ労働の市場の過不足を読む（思想⑨）。両辺とも千人/四半期。
+                double inflow = w.LastImmigration;
+                if (w.ImmigrationRestriction != ImmigrationLaw.Closed && inflow > 0 && double.IsFinite(inflow))
+                {
+                    double lawCap = w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value;
+                    double capSum = 0;
+                    foreach (var r in w.Regions) { capSum += Territory.CrossBorderRecvCap(r, w.Coef, lawCap); if (capSum >= inflow) break; }   // 届いたら打ち切る（比べだけ）
+                    if (capSum < inflow) immWant = System.Math.Max(immWant, (int)w.ImmigrationRestriction + 1);
+                }
+            }
+            else
+            {
+                double inflowRate = w.TotalPopulation > 1e-9 ? System.Math.Max(0, w.LastImmigration) / w.TotalPopulation : 0;
+                double unemployment = PolicyPreferences.AvgUnemployment(w);
+                double pressure = w.Coef.ImmigrationRestrictionPrefScale * inflowRate * (1.0 + unemployment);
+                if (!(pressure >= 0)) pressure = 0;
+                if (w.ImmigrationRestriction != ImmigrationLaw.Closed
+                    && pressure > w.Coef.ImmigrationRestrictionPrefScale * w.Coef.ImmigrationReceiveCapPerQuarter.Value
+                                  * (w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value))
+                    immWant = System.Math.Max(immWant, (int)w.ImmigrationRestriction + 1);
+            }
             if (w.UnequalTreatyInForce) immWant = (int)ImmigrationLaw.Open;
             StepLawToward(w, p, PolicyAxis.ImmigrationRestriction, (int)p.ImmigrationRestriction, immWant, (int)ImmigrationLaw.Closed,
                 v => p.ImmigrationRestriction = (ImmigrationLaw)v);

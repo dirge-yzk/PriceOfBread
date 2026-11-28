@@ -1410,7 +1410,6 @@ public sealed class MultiNationSim
                 ? (1.0 + _coef.EthnicDraw * (1.0 - w.EthnicUnity)) * PoliticalQuantities.Clamp01(PoliticalQuantities.AvgLiteracy(w) / _coef.DiscriminationLiteracy)
                 : 1.0;
             // 受入の物理上限＝率（ImmigrationReceiveCapPerQuarter/四半期）×移民制限法×（旗 CrossBorderCapByRoom 1＝国内と同じ行き先の空き×(食×住居)^指数・(1443)／0＝行き先の人口×AbsorbCap）。〔履歴 MultiNationSim.cs#152〕
-            double capRate = _coef.ImmigrationReceiveCapPerQuarter.Value;
             double lawCap = w.ImmigrationRestriction switch
             {
                 ImmigrationLaw.Selective => _coef.ImmigrationSelectiveFrac.Value,
@@ -1425,9 +1424,7 @@ public sealed class MultiNationSim
                 int classes = 0;
                 foreach (var p in r.Pops) if (!p.IsSoldier) classes |= 1 << p.ClassId;   // MoveMigrants が移せる相手（PopOf と同じ述語）
                 double ov = _coef.DestFoodSymmetric > 0 ? Territory.MoveValue(r, o) : o;   // (1349) 旗 DestFoodSymmetric 1＝行き先の値打ちに送出の StayValue と同じ食の充足（Territory.MoveValue）・上限の式は触らない
-                double recvCap = _coef.CrossBorderCapByRoom > 0
-                    ? capRate * Territory.ReceiveRoom(r, _coef) * lawCap * Territory.AbsorbFoodHousing(r, _coef)
-                    : capRate * r.SumPopulation() * lawCap * Territory.AbsorbCap(r, _coef);
+                double recvCap = Territory.CrossBorderRecvCap(r, _coef, lawCap);   // (1449) SelfPlay の移民制限法の締める条件（旗 ImmigrationPrefReadsRoomCap 1）と同じ 1 本
                 dst.Add((d, r, ov, la, lo, recvCap, classes));
             }
         }
