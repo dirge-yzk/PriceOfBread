@@ -1,0 +1,5 @@
+start 2026-11-28 23:08:44 Dfree=88.6 heavy=2 armsfree=4
+start2 2026-11-28 23:13:26 Dfree=83.8 heavy=2 armsfree=3
+c155riB start 2026-11-29 00:44:00 tree=ab67cb478 Dfree=51.15GB heavy=1 armsfree=5
+c155riB end 2026-11-29 01:21:27 rc=0
+suite start 2026-11-29 01:24:41 heavy=1 armsfree=6

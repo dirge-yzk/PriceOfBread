@@ -1007,7 +1007,7 @@ public static class EconomyStep
             // 経4：建設1単位に付随する鉄道・機関車（下段の鉄道インフラ需要で construction 比例に消費）も本来は予算の律速に入る。〔履歴 EconomyStep.cs#144〕
             if (coef.RailLocoNeedsDiscovery > 0 && !Discovery.RailTransport(coef.RailLocoGateWorld > 0 ? world?.WorldDiscovered ?? region.Discovered : region.Discovered)) locoGate = 0.0;   // (1130) 需要・予算の単価・決済の機関車の 6 か所が読む・(1152) 旗 RailLocoGateWorld＞0 は世界の発見の和（locoGate の 1 本を需要・予算の単価・決済が共有する）
             double buildCostPerUnit = costPerUnit;
-            if (coef.RailGoodId < ng && coef.LocoGoodId < ng)
+            if (coef.RailGoodId < ng && coef.LocoGoodId < ng && !(coef.RailInfraViaTransport > 0))   // (1442) 旗 RailInfraViaTransport＞0 は線路と機関車を建設の単価に入れない
                 buildCostPerUnit += coef.ConsRail * Math.Max(region.Markets[coef.RailGoodId].Price, Eps)
                               + coef.ConsLoco * locoGate * Math.Max(region.Markets[coef.LocoGoodId].Price, Eps);
             // ── 実測（powertrace・1800年）───────────────────────────────────────   投資家の**所得**はGDPの約20%＝妥当（英17,198 / GDP86,742）。〔履歴 EconomyStep.cs#145〕
@@ -1052,15 +1052,15 @@ public static class EconomyStep
             AccumulateFactoryBuild(region, coef, bundle, investDemand, ref factoryBuildUnits, world);
             bool railLoco = coef.RailGoodId < ng && coef.LocoGoodId < ng;
             // 鉄道インフラ：工業化に伴い敷設（線路・機関車を消費）。死蔵解消＋資本財段へ波及（機関車←蒸気機関←機械部品）
-            if (railLoco)
+            if (railLoco && !(coef.RailInfraViaTransport > 0))   // (1442) 旗＞0 は建設の線路と機関車の需要を立てない（Transport の敷きの 1 本）
             {
                 investDemand[coef.RailGoodId] += coef.ConsRail * construction;
                 investDemand[coef.LocoGoodId] += coef.ConsLoco * locoGate * construction;
             }
             // インフラ保守：敷設済みインフラは工業化水準に比例して毎期保守材を食う（成長が止まっても消費先が持続＝死蔵解消）。
             // 建設で使った残りの投資予算で賄える分だけに制限＝投資家の資金繰りを超えない（貯蓄が負にならない）。
-            double railP = railLoco ? Math.Max(region.Markets[coef.RailGoodId].Price, Eps) : 0;
-            double locoP = railLoco ? Math.Max(region.Markets[coef.LocoGoodId].Price, Eps) : 0;
+            double railP = railLoco && !(coef.RailInfraViaTransport > 0) ? Math.Max(region.Markets[coef.RailGoodId].Price, Eps) : 0;   // (1442) 旗＞0 は保守の単価に線路と機関車を入れない
+            double locoP = railLoco && !(coef.RailInfraViaTransport > 0) ? Math.Max(region.Markets[coef.LocoGoodId].Price, Eps) : 0;
             double maintCostPerUnit = cP + railP + coef.MaintLocoRate * locoGate * locoP;   // 経18：機関車の更新頻度（耐久財＝低頻度。既定0.5＝旧直書きと同値・中立）
             // AdvLaborId〔履歴 EconomyStep.cs#158〕
             if (Catalog.AdvLaborId < ng)
@@ -1078,8 +1078,11 @@ public static class EconomyStep
             investDemand[coef.CementGoodId] += maintenance;                          // 構造物（建屋・橋梁）の保守
             if (railLoco)
             {
-                investDemand[coef.RailGoodId] += maintenance;                        // 軌道の保守（摩耗が大きい）
-                investDemand[coef.LocoGoodId] += maintenance * coef.MaintLocoRate * locoGate;   // 車両の更新（耐久財＝低頻度。経18：既定0.5＝旧直書きと同値・中立）
+                if (!(coef.RailInfraViaTransport > 0))   // (1442) 旗＞0 は保守の線路と機関車の需要を立てない（保守は Transport の TransportDecay）・石炭は残す
+                {
+                    investDemand[coef.RailGoodId] += maintenance;                        // 軌道の保守（摩耗が大きい）
+                    investDemand[coef.LocoGoodId] += maintenance * coef.MaintLocoRate * locoGate;   // 車両の更新（耐久財＝低頻度。経18：既定0.5＝旧直書きと同値・中立）
+                }
                 if (railCoalGate > 0) investDemand[Catalog.CoalId] += maintenance * coef.RailCoalRate * railCoalGate;   // railCoalGate〔履歴 EconomyStep.cs#161〕
             }
             // 鉄道・船舶の運行要員：機関士・保線技師（高度労働力）＋火夫・荷役（労働力）。
@@ -2028,7 +2031,7 @@ public static class EconomyStep
                 }
             }
             // 鉄道インフラの決済：投資家が線路・機関車を買って敷設（消費＝死蔵解消・投資家→生産者で保存）
-            if (coef.RailGoodId < ng && coef.LocoGoodId < ng)
+            if (coef.RailGoodId < ng && coef.LocoGoodId < ng && !(coef.RailInfraViaTransport > 0))   // (1442) 旗＞0 は決済しない（需要を立てていない）
             {
                 double railGot = coef.ConsRail * construction * ration[coef.RailGoodId];
                 double locoGot = coef.ConsLoco * locoGate * construction * ration[coef.LocoGoodId];
@@ -2067,7 +2070,7 @@ public static class EconomyStep
             double cemQ = maintenance * ration[coef.CementGoodId];
             double cost = cemQ * clearPrice[coef.CementGoodId];
             revenue[coef.CementGoodId] += cemQ * clearPrice[coef.CementGoodId];
-            if (coef.RailGoodId < ng && coef.LocoGoodId < ng)
+            if (coef.RailGoodId < ng && coef.LocoGoodId < ng && !(coef.RailInfraViaTransport > 0))   // (1442) 旗＞0 は保守の線路と機関車を決済しない
             {
                 double railQ = maintenance                    * ration[coef.RailGoodId];
                 double locoQ = maintenance * coef.MaintLocoRate * locoGate * ration[coef.LocoGoodId];   // 経18：既定0.5＝旧直書きと同値・中立
