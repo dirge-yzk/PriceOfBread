@@ -114,7 +114,7 @@ public sealed class TerrainRuns
         Terrain.Barren => "barren",
         Terrain.WaterMajor => "water_major",
         Terrain.WaterMinor => "water_minor",
-        _ => "",   // 平地は模様なし
+        _ => "plain",   // 平地（2026-11-28 作者「平地だけが浮いている」＝軽い模様を敷く）
     };
 
     public static TerrainRuns Build(short[] hit, IReadOnlyList<Terrain> seedTerrain)
@@ -132,16 +132,16 @@ public sealed class TerrainRuns
             while (x < nx)
             {
                 int s = hit[row + x];
-                int t = s >= 0 && s < seedTerrain.Count ? (int)seedTerrain[s] : 0;
+                int t = s >= 0 && s < seedTerrain.Count ? (int)seedTerrain[s] : -1;   // −1＝種の無い格子（海・湖）＝模様なし（平地の 0 と分ける）
                 int x0 = x;
                 while (x < nx)
                 {
                     int s2 = hit[row + x];
-                    int t2 = s2 >= 0 && s2 < seedTerrain.Count ? (int)seedTerrain[s2] : 0;
+                    int t2 = s2 >= 0 && s2 < seedTerrain.Count ? (int)seedTerrain[s2] : -1;
                     if (t2 != t) break;
                     x++;
                 }
-                if (t == 0 || File((Terrain)t).Length == 0) continue;
+                if (t < 0) continue;
                 var key = (x0, x - x0, t);
                 var list = r.Rects[t] ??= new();
                 if (open.TryGetValue(key, out int idx)) { var e = list[idx]; list[idx] = (e.X, e.Y, e.W, e.H + 1); next[key] = idx; }
