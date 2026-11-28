@@ -1,0 +1,71 @@
+(1448) 線 c156sp 事前登録：高速化の枝 spd1128-sim（先端 aaad67ac8・コミット 4 本）を今の main へ載せ直す
+日付 2026-11-29・基点 ab2bca2d4（m1446）・担当のモデル Fable 5.2・書いたのは cherry-pick と ident の前。
+
+[1] 種類
+- 恒等の線・予言 0（挙動を変えない）。出発は ORDER 上書き 4 の①。
+- 載せる 4 本（元の基点 0f019b959・順に cherry-pick・中身は変えない・署名を保ち本文に元の sha）：
+  - 77269510f A1 清算：下界の距離の表を行の頭で写して直に読む
+  - 953795d3f B5 人口：年齢の割合の重みを層の割り付けごとの定数の表に
+  - cc7cdc8ee B1 月次：生産者ごとの発見の門を Run の中で 1 回だけ計算
+  - aaad67ac8 B5 の直し：読み口の名を AgeShareSpan へ・下限 0 の呼びの横取りを直す
+- 材料（読んだ）：D:/PoB_work/spd_1128/branches_refute.md（A1・B1 支持・B5 反証）・fixes_refute.md §1（aaad67ac8 で横取りは消えた＝支持）。
+
+[2] 足す物・変える物・残す物（ab2bca2d4 で grep した）
+足す名前
+- AgeLayout.cs：enum AgeSpan（Work15To65・Old65Up・Child10To15・School5To15）・AgeLayout.SpanWeight・SpanCount・SpanBounds
+- Model.cs：Pop.AgeShareSpan(AgeSpan, int sex = -1)・Pop.AgeShareOfSpan(double[], AgeSpan, int)
+- EconomyStep.cs：Scratch.GateOf（double[]・Run の頭で全要素を書き Run の中だけで読む・セーブに載らない下書き＝既存の Scratch の欄と同じ扱い）
+- Discovery.GoodGates に省ける引数 gateOf（null なら中で計算＝今と同じ）
+- 新しい名（AgeShareSpan・AgeSpan・SpanWeight・GateOf）の今の木の当たり：*.cs・*.py・*.sh・*.axaml で 0。
+変える呼び
+- EconomyStep.cs：AgeShare(15,65,性)・AgeShare(65,∞,性)・AgeShare(10,15)・AgeShare(5,15) の 11 の呼び → AgeShareSpan（:925〜:935・:1557・:2775〜:2786）
+- EconomyStep.cs：:901 の Discovery.Gate(region, s) → gateOf[pi]・:721 の GoodGates(region, goodGate, ng, region.Discovered) へ gateOf を渡す（:723 の世界の発見の呼びには渡さない＝known が別）
+- BilateralMarket.cs：:1005 の LbKmOf(t, sNat) → lbTabL[lbRow + sNat]（0 以上で当たり・外れは LbKmOf）
+読み手の grep
+- GoodGates(：SimCore は EconomyStep.cs:721・:723 だけ。Tests は DiscoveryScoreTests.cs:286・:287（引数 4 つ＝そのまま通る）。Runner・App・Display は 0。
+- LbKmOf(：BilateralMarket.cs:575（定義）と :1005 だけ。
+- AgeShare( の定義：Model.cs:337 の 1 つだけ（double lo, double hi, int sex）。AgeShareOf は :339 の 1 つだけ。この線は多重定義を足さない（名は AgeShareSpan）。
+- Runner Program.cs:2338・:4669 が AgeShare(0, 15) を呼ぶ＝書き換えない。App・Display・Runner は 0 行。
+- SaveGame：足す欄は AgeLayout の readonly の表（AgeLayout は長さから作る定数の物＝セーブの対象でない）と Scratch の下書きだけ＝新しい型の分岐は要らない。savetest で確かめる。
+- POB_COEF の名前・scripts・measurements の台本：係数も計器の列も足さない＝0。
+残す物
+- Pop.AgeShare・AgeShareOf・Discovery.Gate・LbKmOf は消さない（他の呼び手が残る）。
+他の線との重なり
+- c156rb：EconomyStep.cs の :995〜:1085・:2030〜:2082 を消す。この線は :26・:226〜:230・:706〜:725・:898〜:935・:1557〜:1565・:2775〜:2786 だけ＝行は重ならない。Discovery.cs は rb が読むだけ。ValueCountRatchetTests の数の行は、㉘ で赤になった時だけ触る（見込みは 0 行）。
+- c156mp・c156fx：重なり 0。
+- 元の基点から main で変わった触るファイルは EconomyStep.cs だけ（ri の 19 行）＝衝突が出たら ri の行は main のまま置く。
+
+浮動小数の順序が変わる所＝0（下の 3 つは値と足す順を変えない）
+- B5：SpanWeight[k][b] は Overlap(b, lo, hi) を同じ引数で 1 度呼んだ値の写し。AgeShareOfSpan は AgeShareOf と同じ b の順・同じ条件（ov > 0）・同じ式 s += ov * (…)。紙の台本の代わりに AgeLayoutTests の〈定数の組の重みの表は重なりの関数とビットで同じ〉（層 8・11・ビットの比べ）で食い違い 0 を数える。
+- B1：Discovery.Gate は純関数（Run の中で入力を書かない）。同じ値を 1 回だけ計算して 2 か所で読む。
+- A1：lbTabL[lbRow + sNat] は LbKmOf の頭と同じ表・同じ添字（t×nnLb＋nat）・同じ判定（0 以上）。外れは LbKmOf をそのまま呼ぶ。
+
+[3] 足す試験と突然変異・走査の番人
+足す試験（枝のまま・PriceOfBread.Tests/AgeLayoutTests.cs ＋63 行）
+- 定数の組の重みの表は重なりの関数とビットで同じ_読み口も元の読み口とビットで同じ（層 8・11）
+- 下限が定数の0の読み口は元の下限と上限の版を通る_組の版は同じ名の多重定義を持たない（層 8・11）
+- --tests-delta ＋4（Theory 2 本×InlineData 2 つ）。FullLength は ±0。
+突然変異（使い捨ての木・どの門で赤になるかの予言）
+- μ1：SpanBounds の端を 1 つずらす（例 Child10To15 の下限 10→11）→ AgeLayoutTests〈…ビットで同じ〉が赤になるか。予言＝試験は期待値を SpanBounds から作らず Overlap(b, 10, 15) の定数で比べていれば赤。SpanBounds から作る同語反復なら緑＝その時は同じ線で定数の版の試験を足して赤を確かめる。
+- μ2：:721 の GoodGates へ、世界の発見（:723 の known）で計算した gateOf を渡す → 予言＝DiscoveryScoreTests か発見の機構の試験が赤。試験が緑なら ident の種 1 の成績表か計器の表の差で数える（どれで赤かを報告に書く）。
+- μ3：下界の表を lbTabL[lbRow − nnLb + sNat]（前の行）で読む（t＝0 は今の行）→ 予言＝TradeClearingTests・ClearingScopeTests のどれかが赤。
+走査の番人（㉘）の点検
+- 工業化度の読み手の許可表：この線は読み手を足さない。new MoneyStock( の件数：±0。route_anchors.tsv：EconomyStep の行は 0（grep 0 件）＝鍵は動かない。WriterRatchetTests の宣言の表：AgeShare・GoodGates・LbKmOf・GateOf の名は無い（grep 0 件）。
+- 書き換える件数の予言（㉑）：0 件。ValueCountRatchetTests（.Value の数）は ±0 の見込み（枝は ChildLaborRate.Value の読みを足さず減らさない）。赤が出たら数と理由を報告に書く。
+
+[4] 判定
+- ident 段 2（全表・PRUNE=1・--work D:/PoB_work/ident_c156sp・--tests-delta 4・宣言 0）：素の 5 種・計器つき 10 種の成績表と全ての計器の表が m1446 と名乗り行を除いて全行バイト一致。
+- .cost：件数の行（ClearingSkipsLB・ClearingFills・ClearingKmCompose・ClearingKmRaw・ProducerMonths ほか）が m1446 と同じ＝推定秒も同じ（件数の台帳は呼びの数を数え、この線は数える所に触れない）。--cost-allow は渡さない。
+- 計器つきの腕 b の pop_s・class_s の子供の列（InstrumentsPop.cs:195・:197 の w0014・Kids・W0014・W60）が同じ（段 2 の全表の一致に含まれる）。
+- Runner：Program.cs:2338・:4669 の AgeShare(0, 15) が元の版へ解決すること＝Runner のビルドと、その 2 つの命令の出力が旧（ab2bca2d4）と新の木で同じ。
+- フルスイート 1 回（split_suite・trx）・savetest（最終行が〈savetest OK〉で値の違い 0）・leakhunt。
+
+得の予言（減る向き・壁と CPU の和で読む・.cost の推定秒は件数の台帳なので動かない）
+- A1 清算：:1005 の内側の輪の局所関数の呼びが表の読み 1 回になる＝清算の段の CPU が減る向き（小さい）。
+- B5 年齢：月ごと×POP ごとの Overlap の呼び（層の数×呼び 5〜6 回）が表の読みになる＝生産と需要の段の CPU が減る向き（3 つの中で一番大きい見込み）。
+- B1 発見の門：生産者ごとの Gate の呼びが Run あたり 2 回→1 回＝減る向き（小さい）。
+- 大きさは門にしない（1 本の腕の壁の時間は同時に回る仕事で揺れる）＝m1446 の ident の腕と並べて記録し、同時に回っていた仕事を名乗る。
+
+[5] 採否
+- 〈判定: 恒等〉・宣言 0・.cost の件数が一致・savetest OK・フルスイートに機構の赤が無い・突然変異が予言のとおり赤（緑なら試験を足して赤）なら採る。
+- 一致しなければ、その変更（コミット単位）を外して報告に回す。
