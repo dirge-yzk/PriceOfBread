@@ -1,0 +1,5 @@
+M0 rc=0
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ 
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる 
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす 
+     成功: 3

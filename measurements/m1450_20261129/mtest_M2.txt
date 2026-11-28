@@ -1,0 +1,44 @@
+D:\PoB_work\c156fx_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)
+[xUnit.net 00:00:01.28]   Discovering: PriceOfBread.Tests
+[xUnit.net 00:00:01.77]   Discovered:  PriceOfBread.Tests
+[xUnit.net 00:00:01.80]   Starting:    PriceOfBread.Tests
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ [1 s]
+[xUnit.net 00:00:03.53]     PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる [FAIL]
+[xUnit.net 00:00:03.53]       黒字で通貨が上がらない（黒字 1・流れ 0 1）
+[xUnit.net 00:00:03.53]       Stack Trace:
+[xUnit.net 00:00:03.53]         D:\PoB_work\wt_c156fx_mut\PriceOfBread.Tests\FxPolicyRateTests.cs(63,0): at PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる()
+[xUnit.net 00:00:03.53]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:03.53]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.53]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.53]     PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす [FAIL]
+[xUnit.net 00:00:03.53]       資本の流入で通貨が上がらない（流入 0.9999997699971178・流れ 0 1）
+[xUnit.net 00:00:03.53]       Stack Trace:
+[xUnit.net 00:00:03.53]         D:\PoB_work\wt_c156fx_mut\PriceOfBread.Tests\FxPolicyRateTests.cs(84,0): at PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす()
+[xUnit.net 00:00:03.53]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+[xUnit.net 00:00:03.53]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:03.53]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:03.54]   Finished:    PriceOfBread.Tests
+  失敗 PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる [7 ms]
+  エラー メッセージ:
+   黒字で通貨が上がらない（黒字 1・流れ 0 1）
+  スタック トレース:
+     at PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる() in D:\PoB_work\wt_c156fx_mut\PriceOfBread.Tests\FxPolicyRateTests.cs:line 63
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす [7 ms]
+  エラー メッセージ:
+   資本の流入で通貨が上がらない（流入 0.9999997699971178・流れ 0 1）
+  スタック トレース:
+     at PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす() in D:\PoB_work\wt_c156fx_mut\PriceOfBread.Tests\FxPolicyRateTests.cs:line 84
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+テストの実行に失敗しました。
+テストの合計数: 3
+     成功: 1
+     失敗: 2
+合計時間: 5.6311 秒

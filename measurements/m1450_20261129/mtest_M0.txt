@@ -1,0 +1,15 @@
+D:\PoB_work\c156fx_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)
+[xUnit.net 00:00:01.27]   Discovering: PriceOfBread.Tests
+[xUnit.net 00:00:02.21]   Discovered:  PriceOfBread.Tests
+[xUnit.net 00:00:02.41]   Starting:    PriceOfBread.Tests
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ [3 s]
+[xUnit.net 00:00:06.16]   Finished:    PriceOfBread.Tests
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる [5 ms]
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす [6 ms]
+
+テストの実行に成功しました。
+テストの合計数: 3
+     成功: 3
+合計時間: 10.9984 秒
