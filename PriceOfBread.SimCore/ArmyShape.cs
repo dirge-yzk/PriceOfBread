@@ -75,8 +75,8 @@ public static class ArmyShape
         {
             var p = ps[i]; var w = p.Nation!;
             double garrisonMen = c.InternalGarrisonPerPop * w.TotalPopulation * unrest[i];
-            var (qTech, qCohesion, qMilitarism) = Quality(w, c);
-            double q = qTech * qCohesion * qMilitarism;
+            var (qTech, qCohesion) = Quality(w, c);
+            double q = qTech * qCohesion;
             p.NeedInternal = garrisonMen / System.Math.Max(1e-9, c.SoldiersPerMilitary) * q;
             p.NeedMen = c.SoldiersPerMilitary * ((p.NeedLand + p.NeedInternal) + c.NavalCrewPerGauge * p.NeedSea) / System.Math.Max(0.05, q);
             p.AttentionColSumMax = maxColSum;
@@ -162,8 +162,8 @@ public static class ArmyShape
     {
         if (p.Nation is not { } w) return p.Military;
         var c = w.Coef;
-        var (t, co, mi) = Quality(w, c);
-        return w.SoldierSizeK() / System.Math.Max(1e-9, c.SoldiersPerMilitary) * (t * co * mi);
+        var (t, co) = Quality(w, c);
+        return w.SoldierSizeK() / System.Math.Max(1e-9, c.SoldiersPerMilitary) * (t * co);
     }
 
     internal static double LandPotential(Power p) => ForcePotential(p) * (1 - p.NavalShare.Value);
@@ -172,11 +172,10 @@ public static class ArmyShape
     internal static double Unrest(Power p)
         => p.Nation is { } w ? PoliticalQuantities.Clamp01(Politics.AvgMassMilitancy(w) * (1.0 - w.Legitimacy)) : 0;
 
-    internal static (double Tech, double Cohesion, double Militarism) Quality(World w, Coefficients c)
+    internal static (double Tech, double Cohesion) Quality(World w, Coefficients c)
     {
         double techQuality = 1.0;
         double cohesion = w.EthnicEnabled ? 1 + c.UnityMilitaryQuality * (w.EthnicUnity - 0.5) : 1.0;
-        double militarism = 1.0 + (c.MilitarismStrengthBonus - 1.0) * PoliticalQuantities.ArmyProfessionalism(w);
-        return (techQuality, cohesion, militarism);
+        return (techQuality, cohesion);   // (1440) 軍国の要素（練度の倍率）は消した＝練度は戦力に掛からない
     }
 }

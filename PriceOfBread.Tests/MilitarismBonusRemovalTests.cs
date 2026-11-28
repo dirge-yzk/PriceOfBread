@@ -36,12 +36,18 @@ public class MilitarismBonusRemovalTests
     }
 
     [Fact]
-    public void T1_練度1の国でも軍国の因子は1()
+    public void T1_軍の質の要素に軍国の因子が無い()
     {
+        // (1440) 段 2：Quality の返り値は Tech と Cohesion の 2 つだけ（Militarism の要素の復活を試験で読む）
+        var m = typeof(ArmyShape).GetMethod("Quality", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+        Assert.Equal(2, m.ReturnType.GetGenericArguments().Length);
+        var names = ((System.Runtime.CompilerServices.TupleElementNamesAttribute)m.ReturnParameter.GetCustomAttributes(typeof(System.Runtime.CompilerServices.TupleElementNamesAttribute), false)[0]).TransformNames;
+        Assert.Equal(["Tech", "Cohesion"], names);
         var w = Sim().Nations[0].World; var c = w.Coef;
-        SetProfessional(w);
+        SetAmateur(w); var q0 = ArmyShape.Quality(w, c);
+        SetProfessional(w); var q1 = ArmyShape.Quality(w, c);
         Assert.True(PoliticalQuantities.ArmyProfessionalism(w) > 0.99, $"盤面の前提：練度 {PoliticalQuantities.ArmyProfessionalism(w)} が 1 でない");
-        Assert.Equal(1.0, ArmyShape.Quality(w, c).Militarism);
+        Assert.Equal(q0, q1);   // 練度 0 と 1 で軍の質の組が同じ
     }
 
     [Fact]
