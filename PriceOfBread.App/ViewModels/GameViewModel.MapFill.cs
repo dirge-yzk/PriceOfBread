@@ -99,7 +99,7 @@ public partial class GameViewModel
                 int qCover = DominanceQ - qUngov;
                 double cover = qCover * inv;
                 Avalonia.Media.Color mixed = qCover <= 0 ? default : Avalonia.Media.Color.FromRgb(ToByte(cr / cover), ToByte(cg / cover), ToByte(cb / cover));
-                seeds.Add(new MapFill.Seed(co.Lat, co.Lon, mixed, cover));
+                seeds.Add(new MapFill.Seed(co.Lat, co.Lon, mixed, cover, ni, col));
                 targets.Add((rg, null, false));
                 seedNation.Add(ni);
             }
@@ -107,7 +107,7 @@ public partial class GameViewModel
                 foreach (var colony in sp.ColonyList)
                 {
                     if (Math.Abs(colony.Latitude) < 1e-9 && Math.Abs(colony.Longitude) < 1e-9) continue;   // 座標未登録(0,0)＝ギニア湾の海上
-                    seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, col));
+                    seeds.Add(new MapFill.Seed(colony.Latitude, colony.Longitude, col, 1.0, ni, col));
                     targets.Add((null, colony, sp != _player.SelfPower));
                     seedNation.Add(ni);
                     sig = Mix(Mix(sig, (ulong)(long)(colony.Latitude * 64 + colony.Longitude * 4096)), (ulong)ni);
