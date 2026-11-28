@@ -171,8 +171,7 @@ public partial class MapPane : UserControl
     }
 
     /// <summary>陸の下地＝羊皮紙の紙の地（2026-11-28・画像担当 Codex の依頼 01・1024px の継ぎ目なしのタイル）。
-    /// 地図の単位 GroundTile ごとに 1 枚を敷く（2000 の約数＝東西の継ぎ目で絵がずれない）。補間は双線形（低）＝縮める比が 1.6 を超えないよう
-    /// 256／512／1024 の写しを倍率で選ぶ（海の絵と同じ考え）。絵が無い時は単色のまま。</summary>
+    /// 地図の単位 GroundTile ごとに 1 枚を敷く（2000 の約数＝東西の継ぎ目で絵がずれない）。補間は双線形（低）。絵が無い時は単色のまま。</summary>
     private const double GroundTile = 250;
     private (int Px, IBrush Brush)[]? _groundLods;
     private int _groundLod = -1;
@@ -180,17 +179,8 @@ public partial class MapPane : UserControl
     private void LoadGround()
     {
         if (Controls.Pictures.Load(Controls.Pictures.Of("Map", "parchment")) is not Bitmap src) return;
-        var list = new List<(int, IBrush)>();
-        foreach (int px in new[] { 256, 512 })
-        {
-            var rtb = new RenderTargetBitmap(new PixelSize(px, px), new Vector(96, 96));
-            using (var ctx = rtb.CreateDrawingContext())
-            using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
-                ctx.DrawImage(src, new Rect(0, 0, src.PixelSize.Width, src.PixelSize.Height), new Rect(0, 0, px, px));
-            list.Add((px, GroundBrush(rtb)));
-        }
-        list.Add((src.PixelSize.Width, GroundBrush(src)));
-        _groundLods = list.ToArray();
+        // ⚠縮めた写し（256／512）は試したが、元の 1024 より描くのが重かった（2026-11-28 地形の模様で計測：写し 49ms／元 36ms）＝元の 1 枚だけ
+        _groundLods = [(src.PixelSize.Width, GroundBrush(src))];
         RenderOptions.SetBitmapInterpolationMode(MapGround, BitmapInterpolationMode.LowQuality);
     }
 
@@ -310,8 +300,33 @@ public partial class MapPane : UserControl
     /// 陸の被覆 a を赤から読み（海・湖は赤が 0x16）、画素＝a×陸の色＋(1−a)×海の色 なので、プリマルチプライの (1−a)×海の色 ＝ 画素 − a×陸の色・不透明度 ＝ 1−a。
     /// 海岸沿いの線＝陸からの距離（半分の解像度の距離場を双線形で読む）が <see cref="CoastRings"/> の距離に近い海の画素を線の色へ寄せる。
     /// ⚠線を SVG の輪郭の太いペンで描くと焼きが約 1 秒延びた（2026-11-27 実測）＝距離場で描く。</summary>
+    /// <summary>海の細い横線のタイル（地図の単位・2000 の約数＝東西の継ぎ目で線がずれない）と濃さ・色。</summary>
+    private const double SeaLineTile = 125;
+    private const double SeaLineInk = 0.32;
+    private static readonly Color SeaLineColor = Color.FromRgb(0x0A, 0x1A, 0x2C);
+
+    /// <summary>海の線のタイルを焼きの画素の大きさへ縮めて、不透明度だけの配列にする（無ければ null＝線なし）。</summary>
+    private static byte[]? SeaLineTileAlpha(double ss, out int n)
+    {
+        n = Math.Max(1, (int)Math.Round(SeaLineTile * ss));
+        if (Controls.Pictures.Load(Controls.Pictures.Of("Map", "sea_lines")) is not Bitmap src) return null;
+        using var rtb = new RenderTargetBitmap(new PixelSize(n, n), new Vector(96, 96));
+        using (var ctx = rtb.CreateDrawingContext())
+        using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
+            ctx.DrawImage(src, new Rect(0, 0, src.PixelSize.Width, src.PixelSize.Height), new Rect(0, 0, n, n));
+        var buf = new byte[n * n * 4];
+        var h = System.Runtime.InteropServices.GCHandle.Alloc(buf, System.Runtime.InteropServices.GCHandleType.Pinned);
+        try { rtb.CopyPixels(new PixelRect(0, 0, n, n), h.AddrOfPinnedObject(), buf.Length, n * 4); }
+        finally { h.Free(); }
+        var a = new byte[n * n];
+        for (int i = 0; i < a.Length; i++) a[i] = buf[i * 4 + 3];
+        return a;
+    }
+
     private static WriteableBitmap SeaOnly(RenderTargetBitmap rtb, int pw, int ph, double ss)
     {
+        byte[]? lines = null; int lineN = 1;
+        try { lines = SeaLineTileAlpha(ss, out lineN); } catch (Exception ex) { BootLog.Write("海の線の読み込みに失敗: " + ex.Message); }
         var wb = new WriteableBitmap(new PixelSize(pw, ph), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
         using (var fb = wb.Lock())
         {
@@ -345,6 +360,18 @@ public partial class MapPane : UserControl
                     int r = row[o + 2];
                     if (r <= sr)
                     {
+                        if (lines is not null)
+                        {
+                            // 海の細い横線（2026-11-28・画像担当 Codex の依頼 02）：タイルの不透明度ぶん線の色へ寄せる（海岸沿いの線はこの後で上に描く）
+                            int la = lines[(y % lineN) * lineN + (x % lineN)];
+                            if (la > 0)
+                            {
+                                double k = la / 255.0 * SeaLineInk;
+                                row[o] = (byte)Math.Round(row[o] + (SeaLineColor.B - row[o]) * k);
+                                row[o + 1] = (byte)Math.Round(row[o + 1] + (SeaLineColor.G - row[o + 1]) * k);
+                                row[o + 2] = (byte)Math.Round(row[o + 2] + (SeaLineColor.R - row[o + 2]) * k);
+                            }
+                        }
                         double fx = Math.Clamp((x + 0.5) / H - 0.5, 0, gw - 1.001);
                         int x0 = (int)fx, x1 = Math.Min(x0 + 1, gw - 1); double tx = fx - x0;
                         float d00 = dist[r0 + x0], d01 = dist[r0 + x1], d10 = dist[r1 + x0], d11 = dist[r1 + x1];
