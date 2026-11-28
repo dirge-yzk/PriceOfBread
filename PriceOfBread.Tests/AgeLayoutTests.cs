@@ -161,6 +161,38 @@ public class AgeLayoutTests
         return w;
     }
 
+    [Theory]
+    [InlineData(8)]
+    [InlineData(11)]
+    public void 定数の組の重みの表は重なりの関数とビットで同じ_読み口も元の読み口とビットで同じ(int bands)
+    {
+        var l = AgeLayout.OfLength(2 * bands);
+        Assert.Equal(AgeLayout.SpanCount, Enum.GetValues<AgeSpan>().Length);
+        Assert.Equal(AgeLayout.SpanCount, l.SpanWeight.Length);
+        var rng = new Random(1128);
+        foreach (var span in Enum.GetValues<AgeSpan>())
+        {
+            var (lo, hi) = AgeLayout.SpanBounds(span);
+            var w = l.SpanWeight[(int)span];
+            Assert.Equal(bands, w.Length);
+            double sum = 0;
+            for (int b = 0; b < bands; b++)
+            {
+                Assert.Equal(BitConverter.DoubleToInt64Bits(l.Overlap(b, lo, hi)), BitConverter.DoubleToInt64Bits(w[b]));
+                sum += w[b];
+            }
+            Assert.True(sum > 0, $"{span} の重みが全ての層で 0");
+            for (int trial = 0; trial < 40; trial++)
+            {
+                var a = new double[2 * bands]; double t = 0;
+                for (int k = 0; k < a.Length; k++) { a[k] = trial % 5 == 4 && k % 3 == 0 ? 0.0 : rng.NextDouble() + 0.01; t += a[k]; }
+                for (int k = 0; k < a.Length; k++) a[k] /= t;
+                for (int sex = -1; sex <= 1; sex++)
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(Pop.AgeShareOf(a, lo, hi, sex)), BitConverter.DoubleToInt64Bits(Pop.AgeShareOf(a, span, sex)));
+            }
+        }
+    }
+
     [Fact]
     public void 八層の読み口と加齢と死の重みは旧の実装とビットで同じ()
     {

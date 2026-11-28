@@ -925,14 +925,14 @@ public static class EconomyStep
                 double adults = 0.0;
                 if (!lwW)
                 {
-                    adults = lpop.AgeShare(15, 65, 0) + lpop.AgeShare(15, 65, 1) * part
-                           + coef.OldLaborFactor * (lpop.AgeShare(65, double.PositiveInfinity, 0) + lpop.AgeShare(65, double.PositiveInfinity, 1) * part);
+                    adults = lpop.AgeShare(AgeSpan.Work15To65, 0) + lpop.AgeShare(AgeSpan.Work15To65, 1) * part
+                           + coef.OldLaborFactor * (lpop.AgeShare(AgeSpan.Old65Up, 0) + lpop.AgeShare(AgeSpan.Old65Up, 1) * part);
                     adults *= Habit.LaborFactor(coef, region);   // LaborFactor〔履歴 EconomyStep.cs#127〕
                 }
                 // 倍率排除④：女性参加・児童労働を時間配分から創発（家計困窮×賃金保持×就学）。較正harness（学校なし・retention=0）では旧式に恒等一致。
                 lpop.ChildLaborRate = new Share(LaborSupply.ChildLaborRate(lpop, region, coef, lastSupply[lp]));   // 子供の労働時間割合（識字側＝TechEducationも同式を参照）
                 double work = lwW ? WeightedWork(lpop, region, coef, part, (lwRole[lp] & 1) != 0 ? mPow : 0.0)
-                    : adults + lpop.AgeShare(10, 15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
+                    : adults + lpop.AgeShare(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
                 // 倍率排除②：旧 work/0.64（標準構成を等倍化する正規化定数）を「各popの初期労働供給 work0」基準へ一般化。
                 // 初回（t=0）の work を基準に捕捉＝各popが自分の出発点に対する相対変化（女性財産権法・児童労働禁止・戦死）で効く。標準構成は work0=0.64 で旧挙動と一致＝較正中立。
                 if (lpop.InitialWork < 0) lpop.InitialWork = work;
@@ -1560,7 +1560,7 @@ public static class EconomyStep
                 if (skipZeroPop && p.Size == 0.0) { p.GoodNeed = 0; p.GoodDemand = 0; skippedZero++; continue; }   // skipZeroPop〔履歴 EconomyStep.cs#214〕
                 p.GoodNeed = effBaseNeed * p.Size;
                 if (housingGood && !p.IsUrban) p.GoodNeed = 0;   // housingGood〔履歴 EconomyStep.cs#215〕
-                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShare(5, 15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
+                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShare(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
                 // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
                 if (gi == Catalog.HigherEducationId) p.GoodNeed = coef.HigherEduNeedPerEducated * Math.Max(p.LastEducationFill, p.Literacy) * p.Literacy * p.Size;
                 if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
@@ -2778,10 +2778,10 @@ public static class EconomyStep
     {
         double wF = coef.FemaleHandLaborWeight + (1.0 - coef.FemaleHandLaborWeight) * m;
         double wC = coef.ChildHandLaborWeight + (1.0 - coef.ChildHandLaborWeight) * m;
-        double adults = lpop.AgeShare(15, 65, 0) + lpop.AgeShare(15, 65, 1) * part * wF
-                      + coef.OldLaborFactor * (lpop.AgeShare(65, double.PositiveInfinity, 0) + lpop.AgeShare(65, double.PositiveInfinity, 1) * part * wF);
+        double adults = lpop.AgeShare(AgeSpan.Work15To65, 0) + lpop.AgeShare(AgeSpan.Work15To65, 1) * part * wF
+                      + coef.OldLaborFactor * (lpop.AgeShare(AgeSpan.Old65Up, 0) + lpop.AgeShare(AgeSpan.Old65Up, 1) * part * wF);
         adults *= Habit.LaborFactor(coef, region);
-        return adults + lpop.AgeShare(10, 15) * wC * lpop.ChildLaborRate.Value;
+        return adults + lpop.AgeShare(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
     }
 
     /// <summary>投入の有効係数：電化した工場は労働力の投入が減る（機械化＝電力が人手を節約する）。他の投入は不変。
