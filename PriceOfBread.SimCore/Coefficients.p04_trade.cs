@@ -69,6 +69,7 @@ public sealed partial class Coefficients
     public double ConsRail = 0.25;
     public double ConsLoco = 0.12;
     public double InfraMaintRate = 0.4;   // 敷設済みインフラの保守需要＝工業化度×これ
+    public double RailInfraViaTransport = 0.0;   // (1442) c155ri 旗：1＝EconomyStep は線路と機関車を建設の単価・需要・保守・決済に入れない（線路と機関車の需要は Transport の敷きと TransportDecay の 1 本）・0＝旧（ConsRail・ConsLoco・保守の線路と機関車）。セメント・労働・技師・石炭の保守は両方で同じ
 
     // --- 輸送・物流（§5.1拡張：港・鉄道・船。世界市場は港州のみ、内陸は鉄道で港経由。容量不足→購入量限界縮小→価格上昇）---
     public double TransportDecay = 0.02;            // 鉄道/船容量の月次減耗（維持に投資が要る＝持続需要）
