@@ -458,7 +458,7 @@ public class ConservationTests
             Assert.True(o > 0, $"前提が崩れた：{r.Name} の機会が0");
             r.ProductivityBonus *= target / o;
             Assert.True(r.FoodFill >= 0.5, $"前提が崩れた：{r.Name} の食料充足 {r.FoodFill}（米の州が出ない条件）");
-            before[r] = (Mass(r), c.ImmigrationReceiveCapPerQuarter.Value * r.SumPopulation() * Territory.AbsorbCap(r, c));   // 開放＝法の率1
+            before[r] = (Mass(r), c.ImmigrationReceiveCapPerQuarter.Value * Territory.ReceiveRoom(r, c) * Territory.AbsorbFoodHousing(r, c));   // 開放＝法の率1・(1443) 旗 CrossBorderCapByRoom 1＝州の上限は率×行き先の空き×(食×住居)^指数（旧＝率×人口×AbsorbCap）
         }
         Assert.Equal(ImmigrationLaw.Open, us.ImmigrationRestriction);
         sim.MigrateBetweenNations();

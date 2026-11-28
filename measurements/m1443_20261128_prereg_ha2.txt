@@ -109,3 +109,10 @@
 - 形の変え直しは 1 回だけ（旗 1 の出力を見た後のエンジンの変更は全て数える）。落ちたら採らないで止める（同じ腕で物差しを替えない）。
 - 重なり（波155 の持ち主の一覧を grep）：Territory.cs・InstrumentsMigcap.cs は他の線の一覧に無い。MultiNationSim.cs は c155lk2 が :32 の注だけ（1412〜1427 と重ならない）。
   Coefficients.p08_audit_soldiers.cs は c155ms2 が :18 だけ（:82〜:83 と重ならない）。共有の DormantIdentityTests.cs・WriterRatchetTests.cs は自分の行だけ。
+
+11. 追記（2026-11-28・旗 1 の木 919f05347・絞った試験の前・SimCore には触れない）
+- 旗 1 で移民の試験 36 本（ReceiveCapRoomTests・ConservationTests.国家間移民*・DestFoodSymmetryTests・HungerFlightTests・TerritoryTests）：赤 2＝6 の一覧どおり（measurements/m1443_20261128/flag1_pre_rewrite.txt）。
+  - ReceiveCapRoomTests.T3b（受け取り 0.012447・旧の式の上限 0.013069＝100÷105）→ JobBoard の期待の換算を新しい式 頭数×不足÷(産出＋不足) へ。
+  - ConservationTests.国家間移民は受入国の全ての州へ着き州ごとの上限を超えない（西部の流入 2.393＞旧の州の上限 0.00566）→ :461 の上限の写しを 率×ReceiveRoom×AbsorbFoodHousing へ。
+  - 残す性質：上限を超えない・上限に届く（capHit＞0.99）・3 州以上・空き 0 の B は 0。書き換えを外すと旗 1 で赤（上の赤そのもの）。
+- 6 の〈赤になり得る〉の 3 本（受入は上限以下_閉鎖は開放の2割以下・流出は上限を1回だけ・DestFoodSymmetryTests.CrossGain）は緑＝書き換えない。

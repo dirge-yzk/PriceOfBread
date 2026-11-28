@@ -1,0 +1,22 @@
+D:\PoB_work\c155ha2_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:05.55]     PriceOfBread.Tests.ReceiveCapRoomTests.T3b_職の空きだけの行き先は職の空きの上限に等しい [FAIL]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T3b_職の空きだけの行き先は職の空きの上限に等しい [100 ms]
+  エラー メッセージ:
+   受け取り A=0.012446934055105885（職の空き 5.105187796114095・上限 0.013069280758052084）
+  スタック トレース:
+     at PriceOfBread.Tests.ReceiveCapRoomTests.T3b_職の空きだけの行き先は職の空きの上限に等しい() in D:\PoB_work\wt_c155ha2\PriceOfBread.Tests\ReceiveCapRoomTests.cs:line 134
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:17.00]     PriceOfBread.Tests.ConservationTests.国家間移民は受入国の全ての州へ着き州ごとの上限を超えない [FAIL]
+  失敗 PriceOfBread.Tests.ConservationTests.国家間移民は受入国の全ての州へ着き州ごとの上限を超えない [1 s]
+  エラー メッセージ:
+   西部 の流入 2.3931 が州の上限 0.00566484 を超えた
+  スタック トレース:
+     at PriceOfBread.Tests.ConservationTests.国家間移民は受入国の全ての州へ着き州ごとの上限を超えない() in D:\PoB_work\wt_c155ha2\PriceOfBread.Tests\ConservationTests.cs:line 471
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+失敗!   -失敗:     2、合格:    34、スキップ:     0、合計:    36、期間: 18 s - PriceOfBread.Tests.dll (net10.0)

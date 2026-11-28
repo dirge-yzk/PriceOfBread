@@ -102,11 +102,11 @@ public class ReceiveCapRoomTests
         Assert.True(Math.Abs(ga / capA - 1.0) < 1e-6 && Math.Abs(gb / capB - 1.0) < 1e-6, $"受け取り A={ga}（上限 {capA}）B={gb}（上限 {capB}）＝上限が律速の盤面で上限と同じはず");
     }
 
-    /// <summary>職の空きだけの行き先（農村＞耕地＝LandFactor＜1）：一般の労働の足りない量 5 単位を、人力の売り手の頭数÷人力の産出で頭数へ換えた空き。</summary>
+    /// <summary>職の空きだけの行き先（農村＞耕地＝LandFactor＜1）：一般の労働の足りない量 5 単位を、人力の売り手の頭数×不足÷(人力の産出＋不足) で頭数へ換えた空き（(1443) 旗 JobRoomSaturating 1）。</summary>
     private static (World W, Region A, Region B, double JobA) JobBoard(double flag, double shortage)
     {
         var (w, a, b, heads, output) = JobBoard2(flag, shortage, 100.0, 800.0);
-        return (w, a, b, heads * shortage / output);
+        return (w, a, b, heads * shortage / (output + shortage));   // (1443) 旗 JobRoomSaturating 1 の換算（旧＝頭数×不足÷産出）
     }
 
     /// <summary>(1443) JobBoard の広げた形：人力の売り手 1 つあたりの産出 perOutput と行き先 A・B の人口 pop を置く。頭数と人力の産出の和を返す（期待の式は試験の側で組む）。</summary>
