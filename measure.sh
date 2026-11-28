@@ -25,6 +25,23 @@ set -u
 export PYTHONUTF8=1                 # このハーネスから呼ぶ補助スクリプト（将来含む）が黙って化けないように
 export DOTNET_CLI_UI_LANGUAGE=ja    # dotnet の診断メッセージを固定（環境差でログの語が変わらない）
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+# ★2026-11-28（指紋の穴ふさぎ）：SOURCE-HASH の元＝ソースの種類（.cs・.json・.axaml・.csproj・.slnx）＋**csproj の EmbeddedResource が指す実体**
+#   （landmask.bin・landmask_land.bin など＝今まで指紋の外にあり、1 バイト変えても SOURCE-HASH が動かなかった）。埋め込みの道は csproj から読む＝将来増やしても漏れない。
+#   引数＝木の根（既定＝この台本のある木）。--src-manifest <木> で単独に呼べる（ident.sh の測る木の指紋・tools/srchash_selftest.sh が使う）。
+src_manifest() {
+  local d="${1:-$SRC_DIR}"
+  ( cd "$d" || exit 1
+    PR=( \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune )
+    { find . "${PR[@]}" -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print
+      find . "${PR[@]}" -o -type f -name '*.csproj' -print | while IFS= read -r cp; do
+        cdir="$(dirname "$cp")"
+        grep -E '<EmbeddedResource[[:space:]]' "$cp" | grep -oE 'Include="[^"]+"' | cut -d'"' -f2 | tr '\134' '/' | while IFS= read -r inc; do
+          compgen -G "$cdir/$inc" 2>/dev/null || true
+        done
+      done | grep -v -E '/(bin|obj)/'
+    } | while IFS= read -r f; do [ -f "$f" ] && echo "$f"; done | sort -u | xargs sha256sum )
+}
+if [ "${1:-}" = "--src-manifest" ]; then src_manifest "${2:-$SRC_DIR}"; exit $?; fi
 OUT="${1:?出力パスを指定してください}"; shift
 # ★2026-09-30（高速化の段 S4）：探索の腕は5種・採否を決める1本は10種。selfplay-batch の種の数は Runner の引数か SEEDS（既定10）で渡す
 #   （旧＝種の数を書かないと Runner の既定の30種）。⚠ 引数と SEEDS が食い違えば止める＝10種と5種の帯を取り違えない。
@@ -54,10 +71,6 @@ fi
 #   使わない＝RUN_TESTS=1（テストは回す）・POB_TIME（時間を印字＝揺れる）・selfplay-batch 以外。⚠置き場は自分で片付ける（計器つきの1本は 4GB 前後・作業フォルダとハードリンクで共有）。
 CACHE_KEY=""
 CACHE_DIR="${MEASURE_CACHE_DIR:-/d/PoB_work/measure_cache}"
-src_manifest() {   # 作業ツリーから SOURCE-HASH の元を作る（写した後と同じ値＝除く名前を prune する・SNAP_REUSE と共用）
-  ( cd "$SRC_DIR" && find . \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune \
-      -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print | sort | xargs sha256sum )
-}
 if [ "${MEASURE_CACHE:-0}" = "1" ] && [ "${1:-}" = "selfplay-batch" ] && [ "${RUN_TESTS:-0}" != "1" ] && [ -z "${POB_TIME:-}" ]; then
   CHASH=$(src_manifest | sha256sum | cut -c1-16)
   CINPUTS=$( cd "$SRC_DIR" && find PriceOfBread.SimCore PriceOfBread.Runner \( -name bin -o -name obj \) -prune -o -type f -print | sort | xargs sha256sum | sha256sum | cut -c1-16 )
@@ -125,8 +138,7 @@ tar -cf - -C "$SRC_DIR" --exclude=bin --exclude=obj --exclude=docs --exclude=dis
   | tar -xf - -C "$SNAP" || exit 1
 
 echo "[2/4] ソースのマニフェストを作成"
-( cd "$SNAP" && find . -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) \
-    -not -path './obj/*' -not -path './bin/*' | sort | xargs sha256sum ) > "$OUT.manifest.tmp" || exit 1
+src_manifest "$SNAP" > "$OUT.manifest.tmp" || exit 1
 HASH=$(sha256sum < "$OUT.manifest.tmp" | cut -c1-16)
 { echo "SOURCE-HASH: $HASH"; echo "FILES: $(wc -l < "$OUT.manifest.tmp")"; echo "RUN: $*$RUN_NOTE"; echo "---"; cat "$OUT.manifest.tmp"; } > "$OUT.manifest"
 rm -f "$OUT.manifest.tmp"
