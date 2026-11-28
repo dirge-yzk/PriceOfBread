@@ -113,6 +113,13 @@ public sealed class WindowLayer : Canvas
     private WindowRect Open(Slot slot, FloatingWindow w)
     {
         if (slot == Slot.Province) return LayoutModel.ProvinceRect(Bounds.Width, Bounds.Height);
+        // 発見は開いた時から盤いっぱい（作者の指示 2026-11-29「発見は開いたタイミングでフルサイズに」）
+        if (slot == Slot.Discovery)
+        {
+            var full = new WindowRect(0, 0, Bounds.Width, Bounds.Height);
+            _layout!.SetAuto(slot, full);
+            return full;
+        }
         // 中身が全部見える窓の大きさ（作者指示 2026-11-23）：列の数の候補（狭い順）ごとに自然な高さを測り、盤の高さに全部入る最小の列の数を選ぶ。
         // どれも入らなければ高さが最も低い候補（盤の高さまでで切る＝それ以上は窓の中で流れる）。
         double width = LayoutModel.DefaultWidth(slot), height = 0;
@@ -127,6 +134,14 @@ public sealed class WindowLayer : Canvas
             first = false;
             if (height <= maxH) break;
         }
+        // 候補のどれでも盤の高さに入らない時は、盤いっぱいの幅で測り直す（作者の指示 2026-11-29「メニューは必ずスクロールが出ないように」＝窓の中で流さない）
+        if (height > maxH && width < Bounds.Width)
+        {
+            w.Page?.Measure(new Size(Bounds.Width - 2, double.PositiveInfinity));
+            double hf = FloatingWindow.TitleHeight + 2 + (w.Page?.DesiredSize.Height ?? 0);
+            if (hf < height) { width = Bounds.Width; height = hf; }
+        }
+        if (height > maxH) BootLog.Write($"窓の中身が盤に入らない：{slot} 自然な高さ {height:F0}／盤 {maxH:F0}（幅 {width:F0}）");
         height = Math.Clamp(height, LayoutModel.MinWindowHeight, Bounds.Height);
         var occupied = _layout!.OpenWindows.Where(s => s != slot && s != Slot.Province).Select(s => _layout.RectOf(s) ?? _layout.AutoRectOf(s)).OfType<WindowRect>().ToList();
         // 3 枚目からの高さの 6 割の上限は外した＝どの窓も開いた時に中身を全部見せる（作者の指示 2026-11-23「全てのタブは、初期サイズで全情報が出るように」）
