@@ -188,9 +188,40 @@ public class AgeLayoutTests
                 for (int k = 0; k < a.Length; k++) { a[k] = trial % 5 == 4 && k % 3 == 0 ? 0.0 : rng.NextDouble() + 0.01; t += a[k]; }
                 for (int k = 0; k < a.Length; k++) a[k] /= t;
                 for (int sex = -1; sex <= 1; sex++)
-                    Assert.Equal(BitConverter.DoubleToInt64Bits(Pop.AgeShareOf(a, lo, hi, sex)), BitConverter.DoubleToInt64Bits(Pop.AgeShareOf(a, span, sex)));
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(Pop.AgeShareOf(a, lo, hi, sex)), BitConverter.DoubleToInt64Bits(Pop.AgeShareOfSpan(a, span, sex)));
             }
         }
+    }
+
+    [Theory]
+    [InlineData(8)]
+    [InlineData(11)]
+    public void 下限が定数の0の読み口は元の下限と上限の版を通る_組の版は同じ名の多重定義を持たない(int bands)
+    {
+        var l = AgeLayout.OfLength(2 * bands);
+        var p = new Pop { Size = 1000, Ages = Pop.StdAges(l) };
+        for (int k = 0; k < p.Ages.Length; k++) p.Ages[k] *= 1.0 + 0.01 * k;   // 性と層で違う値にする（和は 1 でなくてよい＝読み口は重みつきの和）
+        // 元の式（重なりの関数を層の順に足す）を番人の側で書く＝読み口の実装を呼ばない
+        double Hand(double lo, double hi, int sex)
+        {
+            double s = 0;
+            for (int b = 0; b < l.Bands; b++) { double ov = l.Overlap(b, lo, hi); if (ov > 0) s += ov * (sex < 0 ? p.Ages[2 * b] + p.Ages[2 * b + 1] : p.Ages[2 * b + sex]); }
+            return s;
+        }
+        static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);
+        // 整数の定数で書いた呼び（下限 0 を含む）＝どれも（下限・上限）の版へ行く
+        Assert.Equal(Bits(Hand(0, 15, -1)), Bits(p.AgeShare(0, 15)));
+        Assert.Equal(Bits(Hand(0, 20, -1)), Bits(p.AgeShare(0, 20)));
+        Assert.Equal(Bits(Hand(0, 10, -1)), Bits(p.AgeShare(0, 10)));
+        Assert.Equal(Bits(Hand(0, 1, -1)), Bits(p.AgeShare(0, 1)));
+        Assert.Equal(Bits(Hand(0, 0, -1)), Bits(p.AgeShare(0, 0)));
+        Assert.Equal(Bits(Hand(0, double.PositiveInfinity, 1)), Bits(p.AgeShare(0, double.PositiveInfinity, 1)));
+        Assert.Equal(Bits(Hand(0, 15, 0)), Bits(Pop.AgeShareOf(p.Ages, 0, 15, 0)));
+        // 型の番人：元の読み口の名（AgeShare・AgeShareOf）に、年齢の組の列挙型を引数に取る版が無い
+        const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        foreach (var m in typeof(Pop).GetMethods(all))
+            if (m.Name is nameof(Pop.AgeShare) or nameof(Pop.AgeShareOf))
+                Assert.DoesNotContain(m.GetParameters(), q => q.ParameterType.IsEnum);
     }
 
     [Fact]
