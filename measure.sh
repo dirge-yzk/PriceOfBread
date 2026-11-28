@@ -124,43 +124,65 @@ SNAP="${SNAP_DIR:-${TMPDIR:-/c/Users/$USERNAME/AppData/Local/Temp}/claude/pob-me
 SNAP_LOCK=""; SNAP_ROLE=""
 snap_pause() { powershell.exe -NoProfile -Command "Start-Sleep -Milliseconds $(( ${1:-2} * 1000 ))" > /dev/null 2>&1 || true; }
 snap_lock_live_users() { local f n=0; for f in "$SNAP_LOCK"/users/*; do [ -e "$f" ] || continue; if kill -0 "$(basename "$f")" 2>/dev/null; then n=$((n+1)); fi; done; echo "$n"; }
+# ★2026-11-28（錠の窓を閉じる）：錠の状態を変える所（作る・古い錠の片づけ・待ち手の登録と指紋の読み・終わりの解放）は、短く持つ門 "$SNAP.gate"（mkdir）の中で行う＝
+#   〈使い手 0 を見た〉と〈片づけ〉の間・〈登録〉と〈解放〉の間に他の走りが入れない。待ち（ready を待つ・ビルドの間）は門の外。門の持ち主が死んだ（約 10 回待っても動かない）ときだけ
+#   mv で別の名へ動かして外す（動かした物の持ち主の PID が見た死んだ PID と違えば＝生きた門を動かした＝戻す）。snap_hook は確かめ用（POB_SNAP_HOOK=<名> で POB_SNAP_HOOK_S 秒止まる）。
+snap_hook() { if [ "${POB_SNAP_HOOK:-}" = "$1" ]; then snap_pause "${POB_SNAP_HOOK_S:-3}"; fi; }
+SNAP_GATE_HELD=0
+snap_gate_enter() {
+  local g="$SNAP.gate" n=0 p
+  while :; do
+    if mkdir "$g" 2>/dev/null; then echo "$$" > "$g/pid"; SNAP_GATE_HELD=1; return 0; fi
+    p=$(cat "$g/pid" 2>/dev/null); n=$((n+1))
+    if [ "$n" -ge 10 ] && { [ -z "$p" ] || ! kill -0 "$p" 2>/dev/null; }; then
+      if mv "$g" "$g.dead.$$" 2>/dev/null; then
+        if [ "$(cat "$g.dead.$$/pid" 2>/dev/null)" = "$p" ]; then rm -rf "$g.dead.$$"; echo "[snap 錠] 古い門を片づけた（持ち主 PID ${p:-なし}＝死んでいる）"
+        elif [ ! -e "$g" ]; then mv "$g.dead.$$" "$g" 2>/dev/null; else rm -rf "$g.dead.$$"; fi
+      fi
+      n=0
+    fi
+    snap_pause 1
+  done
+}
+snap_gate_leave() { [ "$SNAP_GATE_HELD" = "1" ] && { SNAP_GATE_HELD=0; rm -rf "$SNAP.gate"; }; return 0; }
 snap_lock_release() {
-  [ -n "$SNAP_LOCK" ] || return 0
+  [ -n "$SNAP_LOCK" ] || { snap_gate_leave; return 0; }
+  [ "$SNAP_GATE_HELD" = "1" ] || snap_gate_enter
   rm -f "$SNAP_LOCK/users/$$" 2>/dev/null
+  snap_hook release
   if [ "$(snap_lock_live_users)" = "0" ]; then rm -rf "$SNAP_LOCK" 2>/dev/null; fi
+  snap_gate_leave
 }
 snap_lock_acquire() {
-  local lock="$SNAP.lock" lh h waited=0 cap="${SNAP_LOCK_WAIT_S:-3600}" poll="${SNAP_LOCK_POLL_S:-2}" nh
+  local lock="$SNAP.lock" lh h waited=0 cap="${SNAP_LOCK_WAIT_S:-3600}" poll="${SNAP_LOCK_POLL_S:-2}"
   lh=$(src_manifest | sha256sum | cut -c1-16)
   mkdir -p "$(dirname "$SNAP")" || exit 1
   while :; do
-    if mkdir "$lock" 2>/dev/null; then
-      mkdir "$lock/users"; echo "$lh" > "$lock/hash.tmp"; echo "$$" > "$lock/owner"; echo "$$" > "$lock/users/$$"; mv "$lock/hash.tmp" "$lock/hash"
-      SNAP_LOCK="$lock"; SNAP_ROLE=creator; SNAP_LOCK_HASH="$lh"; return 0
-    fi
-    # 取れない＝作った走りの hash の書き込みを少し待つ（mkdir から hash の mv までの短い隙）
-    nh=0; while [ ! -f "$lock/hash" ] && [ "$nh" -lt 5 ] && [ -d "$lock" ]; do snap_pause 1; nh=$((nh+1)); done
-    [ -d "$lock" ] || continue
+    snap_gate_enter
     SNAP_LOCK="$lock"
-    if [ ! -f "$lock/hash" ] || [ "$(snap_lock_live_users)" = "0" ]; then   # 古い錠（使い手が全員死んでいる／hash を書く前に死んだ）
+    if [ -d "$lock" ] && { [ ! -f "$lock/hash" ] || [ "$(snap_lock_live_users)" = "0" ]; }; then   # 古い錠（使い手が全員死んでいる／hash を書く前に死んだ）＝門の中で片づける
+      snap_hook cleanup
       echo "[snap 錠] 古い錠を片づけた（$lock・持ち主 PID $(cat "$lock/owner" 2>/dev/null)・指紋 $(cat "$lock/hash" 2>/dev/null)＝生きた使い手なし）"
-      SNAP_LOCK=""; mv "$lock" "$lock.dead.$$" 2>/dev/null && rm -rf "$lock.dead.$$"; continue
+      mv "$lock" "$lock.dead.$$" 2>/dev/null; rm -rf "$lock.dead.$$"
     fi
-    h=$(cat "$lock/hash")
+    if mkdir "$lock" 2>/dev/null; then
+      mkdir "$lock/users"; echo "$lh" > "$lock/hash"; echo "$$" > "$lock/owner"; echo "$$" > "$lock/users/$$"
+      SNAP_ROLE=creator; snap_gate_leave; return 0
+    fi
+    h=$(cat "$lock/hash" 2>/dev/null)
     if [ "$h" != "$lh" ]; then
-      SNAP_LOCK=""
+      SNAP_LOCK=""; snap_gate_leave
       echo "!! snap が別の木で使用中＝拒む（$SNAP・使用中の指紋 $h・この走りの指紋 $lh・持ち主 PID $(cat "$lock/owner" 2>/dev/null)）。別の SNAP_DIR を渡すか、使い手の終了を待つ"; exit 1
     fi
-    if [ "${RUN_TESTS:-0}" = "1" ]; then SNAP_LOCK=""; echo "!! RUN_TESTS=1 は生きた別の走りが使っている snap を共有できない＝拒む（$SNAP）"; exit 1; fi
-    # 同じ指紋＝使い手に加わり、ready（作り終わり）を待って使い回す
-    mkdir -p "$lock/users" 2>/dev/null; echo "$$" > "$lock/users/$$" 2>/dev/null
-    [ -d "$lock" ] && [ -f "$lock/users/$$" ] || { SNAP_LOCK=""; continue; }   # 登録の最中に錠が消えた＝取り直す
+    if [ "${RUN_TESTS:-0}" = "1" ]; then SNAP_LOCK=""; snap_gate_leave; echo "!! RUN_TESTS=1 は生きた別の走りが使っている snap を共有できない＝拒む（$SNAP）"; exit 1; fi
+    # 同じ指紋＝門の中で使い手に加わる（指紋は登録の後に読み直さない＝門の中で読んだ物が今の錠）。ready は門の外で待つ
+    snap_hook register
+    mkdir -p "$lock/users"; echo "$$" > "$lock/users/$$"; snap_gate_leave
     echo "[snap 錠] 同じ木（$lh）の走りが作っている＝作り終わりを待って使い回す（$SNAP）"
     while :; do
       if [ -f "$lock/ready" ] && [ "$(cat "$SNAP/.built_hash" 2>/dev/null)" = "$lh" ]; then SNAP_REUSE=1; SNAP_ROLE=waiter; return 0; fi
-      if [ -f "$lock/ready" ] && [ "$(cat "$SNAP/.built_hash" 2>/dev/null)" != "$lh" ]; then echo "!! 作り終わった snap に同じ指紋の印が無い（テスト込みの全体ビルド）＝使い回せない・拒む（$SNAP）"; exit 1; fi
-      if [ ! -d "$lock" ]; then SNAP_LOCK=""; continue 2; fi
-      if ! kill -0 "$(cat "$lock/owner" 2>/dev/null)" 2>/dev/null && [ ! -f "$lock/ready" ]; then   # 作った走りが ready 前に死んだ＝1 本だけが作り直す
+      if [ -f "$lock/ready" ]; then echo "!! 作り終わった snap に同じ指紋の印が無い（テスト込みの全体ビルド）＝使い回せない・拒む（$SNAP）"; exit 1; fi
+      if ! kill -0 "$(cat "$lock/owner" 2>/dev/null)" 2>/dev/null; then   # 作った走りが ready 前に死んだ＝1 本だけが作り直す
         if mkdir "$lock/rebuild" 2>/dev/null; then echo "[snap 錠] 作った走りが作り終わる前に死んだ＝この走りが作り直す"; SNAP_ROLE=creator; echo "$$" > "$lock/owner"; return 0; fi
       fi
       if [ "$waited" -ge "$cap" ]; then echo "!! snap の作り終わりを ${cap} 秒待ったが来ない＝止める（$SNAP）"; exit 1; fi
