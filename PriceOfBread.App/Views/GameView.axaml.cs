@@ -29,6 +29,7 @@ public partial class GameView : UserControl
     {
         InitializeComponent();
         Focusable = true;   // 地図が枠に無いとき、スペースなどのキーの受け皿
+        Telegraph.Ordered += order => (DataContext as ViewModels.GameViewModel)?.OrderSpeed(order);
         Loaded += OnViewLoaded;
         Unloaded += OnViewUnloaded;
     }

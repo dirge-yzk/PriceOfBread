@@ -303,37 +303,6 @@
             <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
         </Style>
-        <!-- 速度の箱 [1][2][3]：塗り＝速度・停止中は塗りの箱を灰色に -->
-        <Style Selector="Button.speedbox">
-            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
-            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Width" Value="26"/>
-            <Setter Property="Height" Value="26"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="CornerRadius" Value="{StaticResource RadiusM}"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Focusable" Value="False"/>
-        </Style>
-        <Style Selector="Button.speedbox:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource TraceBrush}"/>
-        </Style>
-        <Style Selector="Button.speedbox.filled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-        </Style>
-        <Style Selector="Button.speedbox.filled">
-            <Setter Property="Foreground" Value="{StaticResource OnAccentBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-        </Style>
-        <Style Selector="Button.speedbox.filled.paused /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{StaticResource Gray30Brush}"/>
-        </Style>
-        <Style Selector="Button.speedbox.filled.paused">
-            <Setter Property="BorderBrush" Value="{StaticResource Gray70Brush}"/>
-        </Style>
         <Style Selector="Button.tab">
             <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>

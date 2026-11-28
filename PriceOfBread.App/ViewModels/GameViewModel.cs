@@ -107,13 +107,9 @@ public partial class GameViewModel : ViewModelBase
     public bool IsSpeed2 => Speed == 2;
     public bool IsSpeed3 => Speed == 3;
     public bool IsSpeed4 => Speed == 4;
-    // 速度の箱 [1][2][3]（作者の指示 2026-11-03）：速度 n なら 1〜n の箱を塗る。停止中は塗りを保ったまま灰色（Paused）。
-    public bool SpeedFill2 => Speed >= 2;
-    public bool SpeedFill3 => Speed >= 3;
     public bool Paused => !Playing;
     partial void OnSpeedChanged(int value) { if (value > 3) { Speed = 3; return; }   // ★最高速廃止＝旧状態(4)も3へ丸める
-        OnPropertyChanged(nameof(IsSpeed1)); OnPropertyChanged(nameof(IsSpeed2)); OnPropertyChanged(nameof(IsSpeed3)); OnPropertyChanged(nameof(IsSpeed4));
-        OnPropertyChanged(nameof(SpeedFill2)); OnPropertyChanged(nameof(SpeedFill3)); }
+        OnPropertyChanged(nameof(IsSpeed1)); OnPropertyChanged(nameof(IsSpeed2)); OnPropertyChanged(nameof(IsSpeed3)); OnPropertyChanged(nameof(IsSpeed4)); }
     partial void OnPlayingChanged(bool value) => OnPropertyChanged(nameof(Paused));
 
 
@@ -284,12 +280,13 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void SetSpeed(string s) { if (int.TryParse(s, out var v)) Speed = System.Math.Clamp(v, 1, 3); }   // ★2026-08-31：最高速(4=45日/秒)は廃止＝かくつくため（作者指示）
 
-    // 速度の箱を押す：いまの速度の箱＝再生/停止（停止/再開のボタンを外したので、マウスでの入り切りはここ）・別の箱＝速度を選ぶだけ（キーの 1〜3 と同じ）。
-    [RelayCommand]
-    private void ClickSpeed(string s)
+    /// <summary>速さの計器の扇を押した（2026-11-28）：0＝Stopp（止める）・1〜3＝その速さで進める（止まっていれば動かす）。
+    /// 旧の速度の箱（いまの速さの箱＝入り切り・別の箱＝選ぶだけ）は外した。キーの 1〜3（選ぶだけ）とスペース（入り切り）は今までどおり。</summary>
+    public void OrderSpeed(int order)
     {
-        if (!int.TryParse(s, out var v)) return;
-        if (v == Speed) TogglePause(); else SetSpeed(s);
+        if (order <= 0) { if (Playing) TogglePause(); return; }
+        Speed = System.Math.Clamp(order, 1, 3);
+        if (!Playing) TogglePause();
     }
 
     [RelayCommand]
