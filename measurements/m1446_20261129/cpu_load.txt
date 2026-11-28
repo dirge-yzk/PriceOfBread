@@ -1,0 +1,23 @@
+# (1446) not sampled during arm Z (03:33-04:13) = merge deviation (repeat of (1439)). M, S11 from here.
+start 2026-11-29 04:26:57 marks=D:/PoB_work/m1446_work/M.mark,D:/PoB_work/m1446_work/S11.mark
+04:28:02 load=100% cpu60=87.1% left=2 dotnet=5 [VBCSCompiler.exex1 dotnet.exe:MSBuild.dllx2 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:29:13 load=100% cpu60=93.5% left=2 dotnet=5 [VBCSCompiler.exex1 dotnet.exe:MSBuild.dllx2 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:30:23 load=98% cpu60=88.5% left=2 dotnet=5 [VBCSCompiler.exex1 dotnet.exe:MSBuild.dllx2 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:31:33 load=52.4% cpu60=93.3% left=2 dotnet=5 [VBCSCompiler.exex1 dotnet.exe:MSBuild.dllx2 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:32:41 load=100% cpu60=89.2% left=2 dotnet=3 [dotnet.exe:MSBuild.dllx1 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:33:51 load=100% cpu60=94.2% left=2 dotnet=3 [dotnet.exe:MSBuild.dllx1 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:35:00 load=100% cpu60=93% left=2 dotnet=3 [dotnet.exe:MSBuild.dllx1 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:36:09 load=100% cpu60=87.5% left=2 dotnet=3 [dotnet.exe:MSBuild.dllx1 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:37:18 load=81.6% cpu60=91% left=2 dotnet=3 [dotnet.exe:MSBuild.dllx1 dotnet.exe:PriceOfBread.Runner.dllx2]
+04:38:30 load=100% cpu60=91.8% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:39:39 load=99.8% cpu60=94.1% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:40:49 load=100% cpu60=95.5% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:41:58 load=100% cpu60=92.6% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:43:10 load=98.6% cpu60=93.5% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:44:16 load=99.8% cpu60=95.2% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:45:24 load=99.2% cpu60=91% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:46:30 load=85.8% cpu60=61.8% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:47:35 load=81% cpu60=53.8% left=2 dotnet=2 [dotnet.exe:PriceOfBread.Runner.dllx2]
+04:48:41 load=29.4% cpu60=27.3% left=2 dotnet=1 [dotnet.exe:PriceOfBread.Runner.dllx1]
+04:49:46 load=61% cpu60=20.8% left=1 dotnet=2 [dotnet.exe:Files\dotnet\dotnet.exe"x1 VBCSCompiler.exex1]
+end 2026-11-29 04:49:52
