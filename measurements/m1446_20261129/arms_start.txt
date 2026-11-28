@@ -6,3 +6,7 @@ S11 start 2026-11-29 04:14:41 tree=4b8789b53 Dfree=76.16GB armsfree=5 coef=
 p5 end 2026-11-29 04:26:44 rc=0
 S11 end 2026-11-29 04:48:29 rc=0
 M end 2026-11-29 04:49:12 rc=0
+N1 start 2026-11-29 05:42:00 tree=4b8789b53 Dfree=65.56GB armsfree=6 coef=SupplySlope=0.50000001
+N2 start 2026-11-29 05:42:01 tree=4b8789b53 Dfree=65.56GB armsfree=6 coef=SupplySlope=0.49999999
+N1 end 2026-11-29 06:09:48 rc=0
+N2 end 2026-11-29 06:10:04 rc=0

@@ -1,3 +1,5 @@
 2026-11-29 03:33:24 D:/PoB_work/ident_c155ms2（線 c155ms2 の ident の生・〈判定: 恒等〉・刈った後の 120 本・keepsum measurements/m1446_20261129/keepsum_ident_c155ms2_ins.tsv の後）・D:/PoB_work/ident_c155lk2（線 c155lk2 の ident の生・〈判定: 恒等（段 1）〉・309 本・keepsum_ident_c155lk2_ins.tsv の後）＝指示〈片付け：ident の生…帰属を読み終えたら消す〉・腕 Z の D: の空きのため
 2026-11-29 04:14:25 D:/PoB_work/ident_m1446z（合流の腕 Z の ident の生・〈判定: 恒等〉・刈った後の 130 本を keepsum measurements/m1446_20261129/keepsum_ident_m1446z_ins.tsv の後）
 2026-11-29 05:09:53 採った線の腕 B の生 c155ri_work/out_c155riB_10/ins（4.3GB）・c155ha2_work/out_c155ha2B_10/ins（3.1GB）と読む線 c155kp の腕の生 r1444_work/out_r1444sd0_10/ins（2.2GB）（帰属を読み終えた後＝合わせた木の M・S11 で ri・ha2 の門が全て通った＝アブレーション不要・読む線の表と報告は measurements/m1444_20261128/ へ写した・keepsum measurements/m1446_20261129/keepsum_c155riB_ins.tsv・_c155ha2B_ins.tsv・_r1444sd0_ins.tsv・フォルダの残りは線の物＝触っていない）
+2026-11-29 05:41:52 D:/PoB_work/keep_1439/base_ins（旧の INSRAW・新しい ident.cfg c79b0982d を push した後・INSRAW でも KEEPNULL でもない・keepsum は measurements/m1439_20261128/keepsum_insraw1439.tsv）
+2026-11-29 05:42:31 D:/PoB_work/wt_m1446z（腕 Z の使い捨ての worktree・枝 m1446z＝push していない）
