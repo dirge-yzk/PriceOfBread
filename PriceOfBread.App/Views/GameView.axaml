@@ -104,8 +104,19 @@
              旧は中央が地図・右にタブのドック・年表が地図の左下に浮いていた。地図は中央に出せる 1 つのページ（Views/MapPane）。
              背景の箱は Views/PageHost・窓の層は Views/WindowLayer（配置は ViewModels/GameViewModel.Layout.cs の Layout）。 -->
         <Grid ColumnDefinitions="Auto,*" RowDefinitions="*,Auto">
-            <!-- 左の列（畳める）。畳むと細い取っ手だけが残り、押すと開く。 -->
-            <StackPanel Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" Orientation="Horizontal">
+            <!-- 左の列（畳める）。畳むと細い取っ手だけが残り、押すと開く。
+                 上に時間の計器（2026-11-28 作者「時間圧縮を計器に」「日付も計器に」・地図の右上に重ねたら生産などの表に被った＝作者「時間が表示にかぶって見えない」＝ページに重ならない左の列の頭へ）。
+                 計器は畳んでも残る（速さと日付は常に見える）。 -->
+            <DockPanel Grid.Column="0" Grid.Row="0" Grid.RowSpan="2">
+            <Border DockPanel.Dock="Top" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,1" Padding="6,6,6,4">
+                <StackPanel HorizontalAlignment="Center" Spacing="2">
+                    <!-- 速力通信器：扇を押す＝その速さで進める・Stopp＝止める（キーの 1〜3・スペースと同じ） -->
+                    <v:SpeedTelegraph x:Name="Telegraph" Width="210" Height="123" Speed="{Binding Speed}" Playing="{Binding Playing}"/>
+                    <!-- 日付の数取り器 -->
+                    <v:DateCounter Width="210" Height="53" Date="{Binding DateText}"/>
+                </StackPanel>
+            </Border>
+            <StackPanel Orientation="Horizontal">
                 <Border Width="260" IsVisible="{Binding LeftOpen}" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
                         <DockPanel>
                             <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,6,4,4">
@@ -136,17 +147,12 @@
                 </Border>
                 <Button Classes="edge" IsVisible="{Binding LeftClosed}" Content="▶" Command="{Binding ToggleLeftColumnCommand}" VerticalAlignment="Top" Margin="2,6,0,0"/>
             </StackPanel>
+            </DockPanel>
 
             <!-- 中央＝背景（地図か生産・Tab で切り替え）＋その上に浮かぶ窓（それ以外のページ）。分割とピン留めは廃止（2026-11-04） -->
             <v:PageHost x:Name="Center" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"/>
             <!-- 浮かぶ窓の層（作者の指示 2026-11-11）：背景の上に重ねる。窓の無い所の押下は下の背景へ通る -->
             <v:WindowLayer x:Name="Windows" Grid.Column="1" Grid.Row="0" Grid.RowSpan="2" ZIndex="3"/>
-            <!-- 時間の速さの計器（2026-11-28 作者「船の速力レバーのような計器に」）：機関の速力通信器の文字盤。扇を押す＝その速さで進める・Stopp＝止める。窓より奥（窓を重ねれば隠れる） -->
-            <StackPanel Grid.Column="1" Grid.Row="0" ZIndex="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,14,0" Spacing="2">
-                <v:SpeedTelegraph x:Name="Telegraph" Width="210" Height="123" Speed="{Binding Speed}" Playing="{Binding Playing}"/>
-                <!-- 日付の数取り器（2026-11-28 作者「日付も計器に」）：ヘッダーの日付の文字を移した -->
-                <v:DateCounter Width="210" Height="53" Date="{Binding DateText}"/>
-            </StackPanel>
             <!-- 年表の帯（作者の指示 2026-11-22）：地図と窓の領域の下。左右と下に余白を取り（作者の指示 2026-11-23）画面の端へ貼り付かない・最大幅つき。1 行＝1 件（日付・国旗・本文）を折り返さず、5〜6 行の高さの中で流れる。切替は見出しに置く。窓の層は盤いっぱい（帯の上にも重なってよい・帯より手前・作者の指示 2026-11-23） -->
             <Border Grid.Column="1" Grid.Row="1" Height="152" Margin="16,0,16,12" IsVisible="{Binding ChronicleOpen}" MaxWidth="1500" HorizontalAlignment="Stretch" ClipToBounds="True" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6">
                 <DockPanel>
