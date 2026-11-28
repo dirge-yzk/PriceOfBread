@@ -389,4 +389,33 @@ public class AgeLayoutTests
         // 値は必ず x と xIn の間
         double m = p.GenerationalMix(0.1, 0.9, 12); Assert.InRange(m, 0.1, 0.9);
     }
+
+    /// <summary>(1448) 組の境の番人：期待の側は境の年齢を試験の中の定数で書く（<see cref="AgeLayout.SpanBounds"/> を読まない）＝境を 1 つずらす突然変異で赤になる。</summary>
+    [Theory]
+    [InlineData(8)]
+    [InlineData(11)]
+    public void 定数の組の読み口は試験に書いた境の年齢の元の読み口とビットで同じ(int bands)
+    {
+        var l = AgeLayout.OfLength(2 * bands);
+        var p = new Pop { Size = 1000, Ages = Pop.StdAges(l) };
+        for (int k = 0; k < p.Ages.Length; k++) p.Ages[k] *= 1.0 + 0.01 * k;   // 性と層で違う値にする
+        static long Bits(double x) => BitConverter.DoubleToInt64Bits(x);
+        (AgeSpan Span, double Lo, double Hi)[] rows =
+        [
+            (AgeSpan.Work15To65, 15, 65),
+            (AgeSpan.Old65Up, 65, double.PositiveInfinity),
+            (AgeSpan.Child10To15, 10, 15),
+            (AgeSpan.School5To15, 5, 15),
+        ];
+        Assert.Equal(Enum.GetValues<AgeSpan>().Length, rows.Length);   // 組を足したらこの表にも足す
+        foreach (var (span, lo, hi) in rows)
+            for (int sex = -1; sex <= 1; sex++)
+            {
+                Assert.Equal(Bits(p.AgeShare(lo, hi, sex)), Bits(p.AgeShareSpan(span, sex)));
+                Assert.True(p.AgeShareSpan(span, sex) > 0, $"{span} 性 {sex} の割合が 0");
+            }
+        // 境が違えば値も違う盤面であること（番人が空振りしない）：隣の組どうしは別の値
+        Assert.NotEqual(Bits(p.AgeShareSpan(AgeSpan.Child10To15)), Bits(p.AgeShareSpan(AgeSpan.School5To15)));
+        Assert.NotEqual(Bits(p.AgeShare(11, 15)), Bits(p.AgeShareSpan(AgeSpan.Child10To15)));
+    }
 }

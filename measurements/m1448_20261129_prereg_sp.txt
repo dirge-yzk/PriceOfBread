@@ -69,3 +69,10 @@
 [5] 採否
 - 〈判定: 恒等〉・宣言 0・.cost の件数が一致・savetest OK・フルスイートに機構の赤が無い・突然変異が予言のとおり赤（緑なら試験を足して赤）なら採る。
 - 一致しなければ、その変更（コミット単位）を外して報告に回す。
+
+★追記 2026-11-29（cherry-pick と ㉘ の後・ident と突然変異の前）
+- cherry-pick は 4 本とも衝突 0。触った 5 ファイル（AgeLayout.cs・Model.cs・BilateralMarket.cs・Discovery.cs・AgeLayoutTests.cs）は枝の先端 aaad67ac8 とバイトで同じ。EconomyStep.cs は ri の行を main のまま残して枝の 22 行が載った（差分の行数は枝と同じ 123＋・13−）。
+- ㉘ の束＋AgeLayoutTests・ValueCountRatchetTests・DiscoveryScoreTests・TradeClearingTests・ClearingScopeTests・AgeStructureTests・MobilityTests＝269 本・赤 0（trx）。番人の書き換えは 0 件（㉑ の予言どおり）。
+- [3] の μ1 の読み：枝の試験〈定数の組の重みの表は…〉は境を AgeLayout.SpanBounds から取る（同語反復）＝境をずらす突然変異では緑のままと読めた。腕の前に、境の年齢を試験の中の定数で書く番人を 1 本足す（試験だけの別のコミット・SimCore は 0 行）：
+  - AgeLayoutTests〈定数の組の読み口は試験に書いた境の年齢の元の読み口とビットで同じ〉（層 8・11）。
+  - --tests-delta は ＋4 → ＋6 に改める（結果を見る前の変更）。
