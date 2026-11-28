@@ -1,0 +1,19 @@
+(1440) c155ms2 突然変異の結果（使い捨ての木 wt_c155ms2_mut・木 babd50b0f・試験は MilitarismBonusRemovalTests と InstrumentsArmsTests の 5 本・台本 scripts/instruments/c155ms2/mut.sh）
+突然変異なし：失敗 0・合格 5
+== μ1
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T2_兵数が同じで練度だけ違うと戦力が等しい [FAIL]
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T3_戦力は練度を読まない式 [FAIL]
+PriceOfBread.Tests.InstrumentsArmsTests.A2_戦力の指数は各項の積と合う [FAIL]
+失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+== μ2
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T2_兵数が同じで練度だけ違うと戦力が等しい [FAIL]
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T3_戦力は練度を読まない式 [FAIL]
+PriceOfBread.Tests.InstrumentsArmsTests.A2_戦力の指数は各項の積と合う [FAIL]
+失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+== μ3
+PriceOfBread.Tests.InstrumentsArmsTests.A2_戦力の指数は各項の積と合う [FAIL]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+== μ4
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T2_兵数が同じで練度だけ違うと戦力が等しい [FAIL]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 21 s - PriceOfBread.Tests.dll (net10.0)
+予言との一致：μ1→T2（と T3）赤・μ2→T3（と T2）赤・μ3→A2 赤・μ4→T2 赤＝全て事前登録 [3] のとおり。μ1・μ2 では A2（計器の積の番人）も赤＝計器の列を消した後も、戦力に余分な因子が掛かると積の番人が拾う。
