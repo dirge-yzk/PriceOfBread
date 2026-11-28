@@ -79,6 +79,7 @@ public partial class GameView : UserControl
             _keyTop = top;
             top.AddHandler(KeyDownEvent, OnGlobalKeyDown, RoutingStrategies.Tunnel);   // Tunnelのみ（Bubble併記は未処理キーでハンドラが2回走る二重登録だった）
             top.AddHandler(KeyUpEvent, OnGlobalKeyUp, RoutingStrategies.Tunnel);       // 離した側も横取り（理由は OnGlobalKeyUp のコメント＝KeyDown を握ってもスペースがボタンを押す）
+            if (top is Window wd) wd.Deactivated += OnWindowDeactivated;   // 他の窓へ移ると KeyUp が来ない＝WASD のカメラを全部離す（流れっぱなし防止）
             if (top is Window win && (Program.UiShotDir is null || Program.UiShotVisible)) win.WindowState = WindowState.FullScreen;   // ゲーム開始（地図を開いた時）＝フルスクリーン
         }
         if (_vmHooked is null && DataContext is ViewModels.GameViewModel vm)
@@ -95,6 +96,8 @@ public partial class GameView : UserControl
         _vmHooked?.Shutdown();   // 旧VMのタイマー停止（DataContext は差し替え済みで null/新VMになり得るため保持参照で確実に止める）
         _keyTop?.RemoveHandler(KeyDownEvent, OnGlobalKeyDown);
         _keyTop?.RemoveHandler(KeyUpEvent, OnGlobalKeyUp);   // 登録と対（付けた分だけ外す）
+        if (_keyTop is Window wd) wd.Deactivated -= OnWindowDeactivated;
+        MapView.ReleasePan();
         _keyTop = null;
         _heldKey = Key.None;
         Controls.TableView.DefaultConfirm = null;
@@ -126,13 +129,20 @@ public partial class GameView : UserControl
         if (DataContext is not ViewModels.GameViewModel vm) return;
         // モーダル（確認/Escメニュー/#106外交・戦争・国内危機ポップアップ）表示中はタブ・速度・停止系ショートカットを無視（Esc/F5/F9/F11は従来どおり）
         bool modal = vm.AnyPopupOpen;   // ★2026-08-24：VM側の1本と同じ集合（旧＝ここに列挙していて**選挙モーダルが漏れ**、公示中にスペースで時間が動いた）
-        // ページのキー（PageKeys.Priority の QWERASDFZXCV＝空きのキーも含む）と Tab。モーダル中は何もしない
+        // ページのキー（PageKeys.Priority の QERFZXCVG）と Tab。モーダル中は何もしない
         char? letter = e.Key >= Key.A && e.Key <= Key.Z && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0 ? (char)('A' + (e.Key - Key.A)) : null;
         bool isPriorityKey = letter is { } lc && PageKeys.Priority.Contains(lc);
         if (modal && (e.Key is Key.Space or Key.Tab or (>= Key.D1 and <= Key.D3) or (>= Key.NumPad1 and <= Key.NumPad3) || isPriorityKey)) return;
         // 押しっぱなしのリピート（毎秒30回）を捨てる。Avalonia 12 の KeyEventArgs にリピートの印は無いので、握ったキーを1つ覚えて同じキーの再入を捨てる
         //（Windowsのリピートは最後に押した1キーだけ＝覚えるのは1つで足りる）。これが無いと切り替え系（スペース＝停止/再開・ページと地図のキー・F11・Esc）は
         // 離した時の状態が押した長さ任せになり、F5/F9 は押している間ずっと保存/読込が走る。
+        // W・A・S・D＝地図のカメラを動かす（2026-11-28 作者「メニューを見ながら地図を動かしたい」）。押している間だけ流れる（リピートも KeyUp も地図へ渡す）
+        if (PanDir(e.Key) is { } pan && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0)
+        {
+            if (!modal) MapView.SetPan(pan, true);
+            e.Handled = true;
+            return;
+        }
         if (_heldKey != Key.None && e.Key == _heldKey) { e.Handled = true; return; }
         if (e.Key == Key.Tab) { vm.ToggleProductionMap(); e.Handled = true; }   // Tab＝生産と地図（背景）の切替（2026-11-04 作者）。既定のフォーカス移動も握って抑止
         else if (e.Key == Key.Space)
@@ -162,7 +172,7 @@ public partial class GameView : UserControl
             e.Handled = true;
         }
         // ページのキー（作者の指示 2026-10-23「QWERASDFZXCV の優先度で、順に埋める」・2026-11-04「生産は Tab・財価格が Q・地図のキーは無い」・2026-11-11「窓の開閉」）：
-        // 割り当ては本体の PageKeys が持つ（Q 財価格・W 貿易・E 財政と貨幣・R 金融・A POP・S 政治と法・D 権利と議会・F 外交と戦争・Z 発見・XCV 空き）。
+        // 割り当ては本体の PageKeys が持つ（2026-11-28：Q 価格・E 貿易・R 収支・F 金融・Z POP・X 法律・C 政権・V 外交・G 発見。W・A・S・D は地図のカメラ）。
         // 浮かぶ窓の開閉の切り替え（開いていれば閉じ・閉じていれば開いて前へ）。空きのキーは何もしない。Tab（背景の生産と地図の切り替え）は上で処理する。
         else if (letter is { } ch && SlotInfo.OfKey(ch) is { } slot) { vm.OpenSlotCommand.Execute(slot); e.Handled = true; }
         else if (isPriorityKey) e.Handled = true;   // 空きのキー＝何も開かない（押下だけ握る）
@@ -179,8 +189,17 @@ public partial class GameView : UserControl
     // 「スペースでボタンを押す」キーボード操作は元々使えず、ここで握っても実害は無い。**将来 Focusable なボタンを足すとこの1本が邪魔になる**。
     // ボタン以外で唯一フォーカスを取るのは開戦ポップアップの CheckBox「総動員」だが、モーダル中のスペースは上で横取りせず返している＝
     // _heldKey が立たないのでここも素通り＝スペースでの開閉は従来どおり効く。
+    private void OnWindowDeactivated(object? sender, EventArgs e) => MapView.ReleasePan();
+
+    /// <summary>W・A・S・D → 地図のカメラの向き（それ以外は null）。</summary>
+    private static MapPane.PanKey? PanDir(Key k) => k switch
+    {
+        Key.W => MapPane.PanKey.Up, Key.A => MapPane.PanKey.Left, Key.S => MapPane.PanKey.Down, Key.D => MapPane.PanKey.Right, _ => null,
+    };
+
     private void OnGlobalKeyUp(object? sender, KeyEventArgs e)
     {
+        if (PanDir(e.Key) is { } pan) { MapView.SetPan(pan, false); e.Handled = true; return; }
         if (_heldKey == Key.None || e.Key != _heldKey) return;   // KeyDown を握っていないキー（モーダル中のスペース等）はそのまま通す
         _heldKey = Key.None;
         if (e.Key == Key.Space) e.Handled = true;   // 押下を握った時だけ対で握る

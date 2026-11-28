@@ -699,6 +699,42 @@ public partial class MapPane : UserControl
         ClampAndWrap();
     }
 
+    // ── キーでのカメラ（2026-11-28 作者「WASD をカメラ移動に」）：押している向きへ一定の速さで流す。離したら止まる。窓が非アクティブになったら全部離す。
+    public enum PanKey { Up, Down, Left, Right }
+    private readonly bool[] _panHeld = new bool[4];
+    private DispatcherTimer? _panTimer;
+    private readonly System.Diagnostics.Stopwatch _panClock = new();
+    /// <summary>キーで流す速さ（画面の px／秒）。</summary>
+    private const double PanSpeed = 900;
+
+    public void SetPan(PanKey k, bool down)
+    {
+        _panHeld[(int)k] = down;
+        bool any = _panHeld[0] || _panHeld[1] || _panHeld[2] || _panHeld[3];
+        if (any && _panTimer is not { IsEnabled: true })
+        {
+            _panTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => PanStep());
+            _panClock.Restart();
+            _panTimer.Start();
+        }
+        else if (!any) _panTimer?.Stop();
+    }
+
+    public void ReleasePan() { for (int i = 0; i < 4; i++) _panHeld[i] = false; _panTimer?.Stop(); }
+
+    private void PanStep()
+    {
+        double dt = Math.Min(0.1, _panClock.Elapsed.TotalSeconds);   // 引っかかった時に一度に飛ばない
+        _panClock.Restart();
+        double dx = (_panHeld[(int)PanKey.Left] ? 1 : 0) - (_panHeld[(int)PanKey.Right] ? 1 : 0);   // 左を押す＝地図が右へ動く（カメラが左へ）
+        double dy = (_panHeld[(int)PanKey.Up] ? 1 : 0) - (_panHeld[(int)PanKey.Down] ? 1 : 0);
+        if (dx == 0 && dy == 0) return;
+        double len = Math.Sqrt(dx * dx + dy * dy);
+        _translate.X += dx / len * PanSpeed * dt;
+        _translate.Y += dy / len * PanSpeed * dt;
+        ClampAndWrap();
+    }
+
     // ホイール＝カーソル位置を固定点にしたズーム。
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
