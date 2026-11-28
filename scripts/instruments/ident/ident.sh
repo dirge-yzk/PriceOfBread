@@ -91,8 +91,6 @@ case "$CMD" in
     ARMS="a"; [ $NOINS = 0 ] && ARMS="$ARMS b"; [ $NOTESTS = 0 ] && ARMS="$ARMS t"; [ $SAVELEAK = 1 ] && ARMS="$ARMS s"
     echo "ident start：ラベル=$LABEL 木=$TREE 作業=$W 腕=[$ARMS] 開始=$(date '+%F %T')"
     echo "$ARMS" > "$W/marks/arms.txt"
-    # ★2026-11-28：IDENT_SNAP_REUSE=1（既定は未設定＝今までどおり）＝腕の写しとビルドを使い回す口（batch.sh の BATCH_SNAP_REUSE・saveleak.sh の SAVELEAK_SNAP_REUSE）
-    if [ "${IDENT_SNAP_REUSE:-0}" = "1" ]; then export BATCH_SNAP_REUSE=1 SAVELEAK_SNAP_REUSE=1; fi
     cp "$SP/ident.sh" "$W/ident_run.sh"; export IDENT_SP="$SP"   # 走っている最中に元の台本が書き換えられても、この走りは写しを読む
     printf '%s\n' $ARMS | xargs -P 4 -I{} bash "$W/ident_run.sh" _arm {} "$LABEL" "$TREE" "$W" "" > "$W/marks/start.log" 2>&1
     echo "rc=0 end=$(date '+%F %T')" > "$W/marks/all.done"
