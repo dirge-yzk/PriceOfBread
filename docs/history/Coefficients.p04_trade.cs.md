@@ -1063,3 +1063,7 @@
 
 ## (1282) c132g2 で削除
 - OpulenceTaxRelief（旧 1.0）。旗の焼き込み＝RelieveOpulence は無条件。倍率は 1.0−(1.0−mul)（式の順は変えない）。
+
+## (1447) c156rb で削除
+- ConsRail（旧 0.25）・ConsLoco（旧 0.12）：建設 1 単位に付く線路と機関車。(1442) c155ri の旗 RailInfraViaTransport 1 で読まれなくなった枝ごと消した（恒等の線）。
+- RailInfraViaTransport（旧 1.0）：(1442) c155ri の旗。旗の焼き込み＝EconomyStep は線路と機関車を建設の単価・需要・保守・決済に入れない（線路と機関車は Transport の敷きと TransportDecay の 1 本）。

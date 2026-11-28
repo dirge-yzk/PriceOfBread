@@ -863,3 +863,6 @@
 
 ## (1282) c132g2 で削除
 - MinimumWageAiFromFloor（旧 1.0）・ModernizationBudgetSoftCap（旧 1.0）。旗の焼き込み（MinimumWageTargetFromBoard・MinimumWageTargetChosen も消した）。
+
+## (1447) c156rb で削除
+- RailLocoNeedsDiscovery（旧 1.0・(1130) c110lo）・RailLocoGateWorld（旧 1.0・(1152) c113lc）：EconomyStep の機関車の門 locoGate の旗。(1442) c155ri で門の掛かる枝が読まれなくなり、枝と locoGate ごと消した（恒等の線）。鉄道の石炭の門 railCoalGate と Transport の railGate は残る。

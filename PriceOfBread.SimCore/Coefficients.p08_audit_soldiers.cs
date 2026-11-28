@@ -47,7 +47,6 @@ public sealed partial class Coefficients
     public double LuxuryIncomeElasticity = 0.5;   // 0＝旧の挙動（分岐に入らず配りも走らない）
     public double DomesticServiceIncomeFactorExponent = 2;   // 値は変えていない（恒等）
     public double DomesticServiceMarketRation = 1;   // 根＝役務の優先配分は BaseNeed>0 の役務を全て巻き込む（EconomyStep の `isService[gi] && BaseNeed>0`）
-    public double MaintLocoRate = 0.5;   // 経18（係数化・中立）：インフラ保守1単位あたりの機関車(車両更新)消費率
     public double MaintAdvLaborRate = 0.4;   // 経18（係数化・中立）：インフラ保守1単位あたりの高度労働力(機関士・保線技師)消費率
     public double MaintLaborRate = 0.3;   // 経18（係数化・中立）：インフラ保守1単位あたりの労働力(火夫・荷役)消費率
     public double GridReplaceRate = 0.002;   // 経18（係数化・中立）：送電網の置換需要率（＝月の劣化率。EconomyStep の劣化は 1−これ）
