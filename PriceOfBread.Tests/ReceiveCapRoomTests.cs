@@ -182,7 +182,24 @@ public class ReceiveCapRoomTests
     private static double Mass(Region r) { double m = 0; foreach (var p in r.Pops) if (!p.IsSoldier && (p.ClassId == PopClass.Peasant || p.ClassId == PopClass.Worker)) m += p.Size; return m; }
 
     /// <summary>越境：英仏米普露西を 1 四半期回した盤面・率 1e-4・距離の尺度 0。米の居る階級の同じ 2 州 A・B の人口を popA・popB に、農村の空きを 1.0 ずつ・職の空き 0・住居 0.8・食 1 に置き、機会を世界の最大の 3 倍＋1 に上げる。</summary>
-    private static (MultiNationSim Sim, Region A, Region B) CrossBoard(double flagB, double popA, double popB)
+    /// <summary>(1446) 合流の足し（ha2 の反証役 v・v2 の中〈M4 が緑＝越境で土地を二重に読まないことを守る試験が無い〉）：CrossBoard の A を職の空きだけの行き先にした盤面
+    /// （耕地＝農村×0.5＝LandFactor＜1・農村の空き 0・人力の売り手 1 つあたりの産出 1・一般の労働の不足 5）。JobA は試験の側で組んだ職の空き（頭数×不足÷(人力の産出＋不足)＝旗 JobRoomSaturating 1 の換算）。</summary>
+    private static (MultiNationSim Sim, Region A, Region B, double JobA) CrossJobBoard(double flagB)
+    {
+        var (sim, a, b) = CrossBoard(flagB, 10.0, 10.0, jobOnlyA: true);
+        double heads = 0, output = 0; int n = 0;
+        foreach (var s in a.Producers)
+        {
+            if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.Inputs.Count != 0 || s.RecipeName.Length != 0 || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
+            heads += a.Pops[s.LaborPopIndex].Size; output += s.Output; n++;
+        }
+        Assert.True(n >= 1 && heads > 0, $"前提が崩れた：A に人力の労働の売り手が無い（{n}）");
+        Assert.True(a.ArableLand < a.SumRuralPopulation(), "前提が崩れた：A に農村の空きがある");
+        Assert.True(Territory.LandFactor(a, a.SumRuralPopulation(), sim.Coef) < 0.95, "前提が崩れた：A の土地の項が 1 に近い");
+        return (sim, a, b, heads * 5.0 / (output + 5.0));
+    }
+
+    private static (MultiNationSim Sim, Region A, Region B) CrossBoard(double flagB, double popA, double popB, bool jobOnlyA = false)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("アメリカ"),
                                       WorldData.ByName("プロイセン"), WorldData.ByName("ロシア"), WorldData.ByName("スペイン")], seed: 1789,
@@ -208,6 +225,13 @@ public class ReceiveCapRoomTests
             r.HousingFill = Housing;
             r.FoodFill = 1.0;
             if (Catalog.LaborId < r.Markets.Length) r.Markets[Catalog.LaborId].LastShortage = 0;
+            if (jobOnlyA && ReferenceEquals(r, A))
+            {
+                r.ArableLand = Rural(r) * 0.5;
+                foreach (var s in r.Producers)
+                    if (s.GoodId == Catalog.LaborId && !s.Bankrupt && s.Inputs.Count == 0 && s.RecipeName.Length == 0 && s.LaborPopIndex >= 0 && s.LaborPopIndex < r.Pops.Count) s.Output = 1.0;
+                r.Markets[Catalog.LaborId].LastShortage = 5.0;
+            }
         }
         double oMax = 0;
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { double o = Territory.Opportunity(r, c); if (double.IsFinite(o)) oMax = Math.Max(oMax, o); }
@@ -243,5 +267,18 @@ public class ReceiveCapRoomTests
         var (ga, gb) = CrossGains(sim, a, b);
         Assert.True(ga > 0 && gb > 0, $"前提が崩れた：受け取りが無い A={ga} B={gb}");
         Assert.True(gb / ga > 10.0, $"旗 0 の越境の受け取りの比 B÷A={gb / ga}（旧の形＝人口に比例）");
+    }
+
+    /// <summary>(1446) 合流の足し：職の空きだけの行き先（LandFactor＜1）でも、旗 CrossBorderCapByRoom 1 の越境の上限は 率×職の空き×住居²（土地の項を掛けない＝思想⑨・土地は空きの側で読み済み）。
+    /// ⚠突然変異 M4（越境で AbsorbFoodHousing を AbsorbCap へ戻す＝土地の項を二重に読む）でこの試験が赤（measurements/m1446_20261129/mut_t8.txt）。旗 B 0 の旧の形（率×人口×AbsorbCap）でも赤。</summary>
+    [Fact]
+    public void T8_職の空きだけの行き先でも越境の上限に土地の項を掛けない()
+    {
+        var (sim, a, _, jobA) = CrossJobBoard(1.0);
+        double cap = sim.Coef.ImmigrationReceiveCapPerQuarter.Value * jobA * Math.Pow(Housing, 2.0);
+        Assert.True(cap > 0, $"前提が崩れた：上限 {cap}");
+        var (ga, _) = CrossGains(sim, a, a);
+        Assert.True(ga > 0, $"前提が崩れた：受け取りが無い A={ga}");
+        Assert.True(ga <= cap * (1 + 1e-9) && ga > 0.99 * cap, $"越境の受け取り A={ga}（上限 {cap}＝率×職の空き {jobA}×住居²・土地の項を掛けると下がる）");
     }
 }
