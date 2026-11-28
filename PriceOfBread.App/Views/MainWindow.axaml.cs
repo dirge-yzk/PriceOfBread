@@ -406,6 +406,17 @@ public partial class MainWindow : Window
                 Capture(dir, "03d_地図_全景.png");
                 gv.BenchLayers("全景");
                 gv.SetZoomFactor(2.0); gvm.CenterOnLatLon(48.0, 10.0); await Task.Delay(500); gv.BenchLayers("欧州×2");
+                // 交易の経路（2026-11-28）：州を出していない時は線 0 本・港の州／内陸の州／借りた港の州／交易の無い州で本数を記録し、2 つを撮る
+                BootLog.Write($"uishot: 経路 州なし 線{gvm.MapEdges?.Count ?? -1}");
+                foreach (var nm in new[] { "ロンドン", "パリ", "ウィーン", "ベルン", "マドリード", "カイロ" })
+                {
+                    var rgx = gvm.FindRegion(nm);
+                    var sw2 = System.Diagnostics.Stopwatch.StartNew();
+                    gvm.SetRouteRegion(rgx);
+                    BootLog.Write($"uishot: 経路 {nm}（{(rgx is null ? "無し" : rgx.IsPort ? "港" : "内陸")}） 線{gvm.MapEdges?.Count ?? -1} {sw2.ElapsedMilliseconds}ms");
+                    if (nm is "ロンドン" or "ウィーン") { await Task.Delay(400); Capture(dir, $"03h_経路_{nm}.png"); }
+                }
+                gvm.SetRouteRegion(null);
                 // ★島の塗り（2026-10-23・作者指摘「四国やルソン島が塗りから漏れている」）：州の無い島へ海を渡る割当（MapFill の段2）を拡大して撮る。
                 gv.SetZoomFactor(6.0);
                 foreach (var (nm, la, lo) in new[] { ("日本", 35.0, 135.0), ("フィリピン", 11.5, 122.5), ("地中海", 38.5, 17.0), ("北欧", 57.0, 14.0), ("カリブ", 18.5, -72.0), ("東インド", -5.0, 120.0) })

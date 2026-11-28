@@ -272,12 +272,31 @@ public partial class GameViewModel
     // ★積算するので、要素数は**グラフの辺数が上限**（増えない）。そして大西洋→地中海の航路は全部
     //   ジブラルタルで重なるので、そこが**自然に太くなる**＝作為ではなく実データの重なりが海図の形を作る。
     // ★使われない辺は1本も描かれない＝誤りが残っていても実害の無い辺は目に入らない（探す価値が低いものを見せない）。
-    private const int RouteRefreshYears = 5;   // 交易の重みはゆっくり動く＝この年数ごとに積算し直す（毎四半期は重い）
     private Dictionary<(int A, int B), double>? _landUse;
     private Dictionary<(int A, int B), double>? _seaUse;
     private Dictionary<(string Port, int Node), double>? _stitchUse;   // 港→最寄り海ノードの接ぎ木（航路の出入口）
-    private int _routeUseYear = int.MinValue;
-    private int _routeRebuilds;   // 積算し直した回数。★最初の2回だけ1年周期（助走中は植民地の直送が未生成で線が全部足切りされ、5年周期だと開始から5年間ずっと植民地線が出ない）
+    // ★★2026-11-28（作者指示「州を接続している線を消し、州を選んだ時に貿易先との経路のみ表示」）：世界の経路網は描かない。
+    //   選んだ州（_routeRegion）の分だけを積む＝その州の陸脚（港まで）・陸の直行の相手・州の港から相手国の海への口までの海路。
+    //   ⚠海の相手は国×国の取引額（InternationalMarket.LastPairFlow・売り手×買い手・四半期の額）＝**州ごとの相手ではない**
+    //     （同じ国の州は海の相手が同じ・変わるのは出発の港と陸の脚だけ）。太さはその国との取引額（往復の和）。
+    //   足切りは従来と同じ FlowShown（貿易一覧の丸め）＝第二の閾値は作らない。選択なし＝線 0 本。
+    private Region? _routeRegion, _builtRouteRegion;
+    private int _routeQuarter = int.MinValue;
+
+    /// <summary>名前で州を探す（--uishot の経路の確かめ用）。</summary>
+    public Region? FindRegion(string name)
+    {
+        foreach (var nn in _sim.Nations) foreach (var r in nn.World.Regions) if (r.Name == name) return r;
+        return null;
+    }
+
+    /// <summary>経路を出す州（null＝出さない）。窓「州」が出している州（ホバー）に合わせて MapPane が呼ぶ。</summary>
+    public void SetRouteRegion(Region? r)
+    {
+        if (ReferenceEquals(r, _routeRegion)) return;
+        _routeRegion = r;
+        BuildPathGraphLayer();
+    }
 
     // ★★2026-08-16の足切り：**3種類の線（陸路・海路・接ぎ木）すべてに同一の規則**を掛ける。通路（琥珀）も例外にしない
     //   ——通路は別レイヤではなく _seaUse の部分集合（passages.json 由来かで色を変えているだけ）なので、
@@ -298,13 +317,36 @@ public partial class GameViewModel
     ///   （数値の 50 を書き写すと書式変更でずれる）。符号は問わない＝絶対値で判定（"-£0.0k" も 0 扱い）。</summary>
     private static bool FlowShown(double monthlyValue) => Fmt.Money(System.Math.Abs(monthlyValue)) != Fmt.Money(0);
 
-    /// <summary>実際に使われた経路を辿り、グラフの辺ごとに使用量を積む。ズームでは呼ばない（重いのはここだけ）。</summary>
-    private void BuildRouteUsage((bool Suez, bool Panama) chokes)
+    /// <summary>国が海へ出る口＝①自国の港州 ②無ければ借りている港（トランジット）③どちらも無ければ null（航路を持たない）。
+    /// ★端点は**その国が実際に海へ出る点**（作者指摘 2026-08-11「ベルンから海へつながっている」＝内陸国の首都から航路を生やさない）。</summary>
+    private static (string Name, double Lat, double Lon)? SeaGate(World w)
+    {
+        (string, double, double)? gate = null;
+        foreach (var rr in w.Regions)
+        {
+            if (rr.IsPort) { var pc0 = SimCore.Climate.CityCoord(rr.Name); if (pc0.Lat != 0 || pc0.Lon != 0) return (rr.Name, pc0.Lat, pc0.Lon); }
+            if (gate is null && rr.LastTransitPortName.Length > 0)
+            {
+                var pc1 = SimCore.Climate.CityCoord(rr.LastTransitPortName);
+                if (pc1.Lat != 0 || pc1.Lon != 0) gate = (rr.LastTransitPortName, pc1.Lat, pc1.Lon);
+            }
+        }
+        return gate;
+    }
+
+    private static bool NoCoord((double Lat, double Lon) c) => System.Math.Abs(c.Lat) < 1e-9 && System.Math.Abs(c.Lon) < 1e-9;
+
+    /// <summary>選んだ州の経路を辿り、グラフの辺ごとに取引額を積む（rg＝null なら空）。ズームでは呼ばない。</summary>
+    private void BuildRouteUsage((bool Suez, bool Panama) chokes, Region? rg)
     {
         var land = new Dictionary<(int, int), double>();
         var sea = new Dictionary<(int, int), double>();
         var stitch = new Dictionary<(string, int), double>();
-        _routeUseYear = _sim.Year;
+        _landUse = land; _seaUse = sea; _stitchUse = stitch;
+        if (rg is null) return;
+        int me = -1;
+        for (int i = 0; i < _sim.Nations.Count && me < 0; i++) if (_sim.Nations[i].World.Regions.Contains(rg)) me = i;
+        if (me < 0) return;
 
         var landIx = new Dictionary<string, int>(SimCore.PathGraph.Nodes.Length);
         for (int i = 0; i < SimCore.PathGraph.Nodes.Length; i++) landIx[SimCore.PathGraph.Nodes[i].Name] = i;
@@ -315,138 +357,45 @@ public partial class GameViewModel
             var key = a < b ? (a, b) : (b, a);
             d[key] = d.TryGetValue(key, out double v) ? v + w : w;
         }
-
-        // ── 陸：内陸州 → 最寄り港（穀物動線）。太さは州の数＝どれだけの後背地がその道を使うか
-        foreach (var sim in _sim.Nations)
-            foreach (var rr in sim.World.Regions)
-            {
-                if (rr.IsPort) continue;
-                // ★★2026-08-16：**その州が実際に何も動かしていないなら陸脚を描かない**（作者指示＝貿易一覧と同じ規則）。
-                // ⚠陸脚の流通量＝州の決済額 <c>Region.LastPortThroughput</c>（名前に反して内陸州にも立つ＝
-                //   その州が海路で取引した額＝港まで運んだ荷・陸路の直行は積まない〔2026-09-27 回4-1〕・四半期ごとに BilateralMarket が 0 から積み直す）。
-                //   月額へ直して貿易一覧と同じ丸め（£0.0k）で切る＝一覧に1行も出ない州の道は地図にも出さない。
-                if (!FlowShown(Calendar.PerQuarterToPerMonth(rr.LastPortThroughput))) continue;
-                // ★トランジット州の陸路も描く（作者指摘2026-08-11「内陸国が直接、海に接続している」）。
-                //   旧＝NearestPortName が空なら飛ばしていた＝**それはまさにトランジット利用州の条件**で、
-                //   借りた港までの陸脚が1本も描かれず、海の区間だけが残って「内陸から直接海へ」に見えていた。
-                //   エンジン側は正しく3脚を通っている（通行料も流れている）＝これは地図の取りこぼしだった。
-                string portName = rr.NearestPortName.Length > 0 ? rr.NearestPortName : rr.LastTransitPortName;
-                if (portName.Length == 0) continue;   // 借りる港も無い＝海に出る経路が無い（描く線も無い）
-                var cc = SimCore.Climate.CityCoord(rr.Name);
-                var pc = SimCore.Climate.CityCoord(portName);
-                if ((System.Math.Abs(cc.Lat) < 1e-9 && System.Math.Abs(cc.Lon) < 1e-9)
-                 || (System.Math.Abs(pc.Lat) < 1e-9 && System.Math.Abs(pc.Lon) < 1e-9)) continue;
-                var path = SimCore.PathGraph.RoutePath(cc.Lat, cc.Lon, pc.Lat, pc.Lon);
-                for (int k = 1; k < path.Count; k++)
-                    if (landIx.TryGetValue(path[k - 1], out int a) && landIx.TryGetValue(path[k], out int b)) Bump(land, a, b, 1.0);
-            }
-
-        // ── 陸直行：州↔州の陸路交易（LandRouteEnabled・2026-08-31＝作者報告「陸上交易の経路が非表示」の修正）。
-        //   エンジンの純記帳（Region.LastLandPartnerName/Flow＝viaLand<viaSea だった最大の相手）を PathGraph の実経路で描く。
-        //   足切りは陸脚・海路と同一規則（FlowShown＝貿易一覧と同じ丸め）。重複（両端が互いを指す）は Bump が同キーに畳む。
-        foreach (var sim in _sim.Nations)
-            foreach (var rr in sim.World.Regions)
-            {
-                if (rr.LastLandPartnerName.Length == 0) continue;
-                if (!FlowShown(Calendar.PerQuarterToPerMonth(rr.LastLandPartnerFlow))) continue;
-                var ccL = SimCore.Climate.CityCoord(rr.Name);
-                var pcL = SimCore.Climate.CityCoord(rr.LastLandPartnerName);
-                if ((System.Math.Abs(ccL.Lat) < 1e-9 && System.Math.Abs(ccL.Lon) < 1e-9)
-                 || (System.Math.Abs(pcL.Lat) < 1e-9 && System.Math.Abs(pcL.Lon) < 1e-9)) continue;
-                var pathL = SimCore.PathGraph.RoutePath(ccL.Lat, ccL.Lon, pcL.Lat, pcL.Lon);
-                for (int k = 1; k < pathL.Count; k++)
-                    if (landIx.TryGetValue(pathL[k - 1], out int a) && landIx.TryGetValue(pathL[k], out int b)) Bump(land, a, b, 1.0);
-            }
-
-        // ── 海：国どうしの交易（重力カーネル）。⚠自国だけでなく全対＝世界の航路網が出る
-        double half = _sim.TradeGravityHalfKm;
-        var act = new List<(double Lat, double Lon, double Tw, string Name)>();
-        var gateOf = new Dictionary<World, (string Name, double Lat, double Lon)>();   // 国→海へ出る口。★下の植民地ループも**同じ口**を使う（端点の規約を1本にする）
-        foreach (var sim in _sim.Nations)
+        void LandPath(string from, string to, double w)
         {
-            var w = sim.World;
-            // ★海の線の端点は**その国が実際に海へ出る点**にする（作者指摘2026-08-11「ベルンから海へつながっている」）。
-            //   旧＝首都の座標を無条件に端点にしていたので、内陸国（スイス＝ベルン）の首都から航路が生えていた。
-            //   正しい端点＝①自国の港州 ②無ければ借りている港（トランジット） ③どちらも無ければ**線を描かない**
-            //   （海に出る手段が無い国は航路を持たない＝エンジンでも交易が立たない）。
-            string gate = ""; double glat = 0, glon = 0;
-            foreach (var rr in w.Regions)
-            {
-                if (rr.IsPort) { var pc0 = SimCore.Climate.CityCoord(rr.Name); if (pc0.Lat != 0 || pc0.Lon != 0) { gate = rr.Name; glat = pc0.Lat; glon = pc0.Lon; break; } }
-                if (gate.Length == 0 && rr.LastTransitPortName.Length > 0)
-                {
-                    var pc1 = SimCore.Climate.CityCoord(rr.LastTransitPortName);
-                    if (pc1.Lat != 0 || pc1.Lon != 0) { gate = rr.LastTransitPortName; glat = pc1.Lat; glon = pc1.Lon; }
-                }
-            }
-            if (gate.Length == 0) continue;   // 海へ出る口が無い＝航路を描かない
-            gateOf[w] = (gate, glat, glon);
-            // ★★2026-08-16：**実際に決済された輸出入が無い国の交易線は描かない**（作者指示＝貿易一覧と同じ規則）。
-            // ⚠交易線の流通量＝国の輸出入額 <c>World.ExportsByGood/ImportsByGood</c>（**清算単位**の決済台帳＝
-            //   BilateralMarket が毎清算 Array.Clear する。四半期清算=3ヶ月分／月次清算=1ヶ月分）。月割は貿易タブと
-            //   同じ単位ヘルパー <c>Coef.MonthsPerClearing</c> を使う。州別・相手別の量は月初に消えるので、
-            //   清算を通して残るこの台帳が唯一の実測（州ホバーの輸出材が同じ台帳を読むのと同じ理由）。
-            // ⚠gateOf には残す＝**植民地線は別の流れ**（EconomyStep の植民地供給＝世界市場を通らない）で、
-            //   交易ゼロの国でも植民地からの直送はありうる。端点の規約だけを共有する。
-            double tradeQ = 0;
-            if (w.ExportsByGood is { } egT) foreach (double v in egT) tradeQ += v;
-            if (w.ImportsByGood is { } igT) foreach (double v in igT) tradeQ += v;
-            if (!FlowShown(tradeQ / w.Coef.MonthsPerClearing)) continue;   // 清算単位→月割（月次清算ONで1/3過小評価になり小規模交易国の線が消えるのを防ぐ・2026-08-23）
-            act.Add((glat, glon, w.SelfPower?.TradeWeight ?? 1.0, gate));
+            var c1 = SimCore.Climate.CityCoord(from); var c2 = SimCore.Climate.CityCoord(to);
+            if (NoCoord(c1) || NoCoord(c2)) return;
+            var path = SimCore.PathGraph.RoutePath(c1.Lat, c1.Lon, c2.Lat, c2.Lon);
+            for (int k = 1; k < path.Count; k++)
+                if (landIx.TryGetValue(path[k - 1], out int a) && landIx.TryGetValue(path[k], out int b)) Bump(land, a, b, w);
         }
-        for (int i = 0; i < act.Count; i++)
-            for (int j = i + 1; j < act.Count; j++)
-            {
-                double km = SimCore.SeaGraph.SeaDistanceKm(act[i].Lat, act[i].Lon, act[j].Lat, act[j].Lon, chokes.Suez, chokes.Panama);
-                if (!(km > 0)) continue;   // ⚠否定形＝NaN は描かない
-                double wij = act[i].Tw * act[j].Tw * half / (half + km);
-                if (!(wij > 1e-6)) continue;
-                var path = SimCore.SeaGraph.RoutePath(act[i].Lat, act[i].Lon, act[j].Lat, act[j].Lon, chokes.Suez, chokes.Panama);
-                for (int k = 1; k < path.Count; k++)
-                    if (seaIx.TryGetValue(path[k - 1], out int a) && seaIx.TryGetValue(path[k], out int b)) Bump(sea, a, b, wij);
-                // ★経路の**端点の接ぎ木**もここで記録する（2026-08-02・作者報告「マダガスカルに途切れた線がある」）。
-                // ⚠接ぎ木を港州だけに描いていたため、首都が内陸の国（マダガスカル＝アンタナナリヴは coastal=false）では
-                //   航路が沖の海ノードで終わり、そこから国へ繋がる線が出ずに**大洋の真ん中で途切れて見えた**。
-                //   経路が実際にその地点から出ている以上、港かどうかに関わらず描くのが正しい。
-                if (path.Count > 0)
-                {
-                    void Stitch(int idx, string nodeName)
-                    {
-                        if (!seaIx.TryGetValue(nodeName, out int sn)) return;
-                        var key = (act[idx].Name, sn);
-                        stitch[key] = stitch.TryGetValue(key, out double v) ? v + wij : wij;
-                    }
-                    Stitch(i, path[0]);
-                    Stitch(j, path[^1]);
-                }
-            }
 
-        // ── 植民地：宗主国⇄植民地の資源/補給線（2026-08-02）＝★(410) 物理削除。この節の足切り（植民地線の流通量＝Region.ColonialSupply〔首都州に毎月着く供給駆動の産出〕が貿易タブの一覧に出る財）は
-        //   ColonialSupply に書き手が無く常に null だった＝shownRes が空で国ごとに continue し、線も接ぎ木も 1 本も描かれなかった。ColonialSupply ごと消した。
-        //   植民地は州（RegionTier.Colonial）として w.Regions に入り、実交易は上の陸脚/海路ループが LastPortThroughput／ExportsByGood 経由で描く。
-        // ── 接ぎ木：港州がどこから海へ出るか。
-        // ⚠**航路が通っている海ノードに繋がる港だけ**を描く（2026-08-02・作者報告「描画に失敗している個所がある」
-        //   「スエズも未開通なのに直前まで線が来ている」）。港ごとに無条件で描いていたため、
-        //   ①チャールストンや大阪の線が**大洋の真ん中で途切れ**（その海ノードを通る航路が1本も無い）
-        //   ②未開通のスエズ湾へも線が届いていた（紅海側の港が接いでいるだけで、そこを通る交易は無い）。
-        //   使われた経路だけを描くという原則を、接ぎ木にも通す＝行き止まりの線が原理的に出なくなる。
-        var usedSeaNodes = new HashSet<int>();
-        foreach (var k in sea.Keys) { usedSeaNodes.Add(k.Item1); usedSeaNodes.Add(k.Item2); }
-        foreach (var sim in _sim.Nations)
-            foreach (var rr in sim.World.Regions)
+        // ── 陸脚：内陸州 → 港（自分の最寄りの港・無ければ借りている港）。州の決済額（LastPortThroughput＝海路で取引した額）が £0.0k なら描かない。
+        string portName = rg.IsPort ? rg.Name : rg.NearestPortName.Length > 0 ? rg.NearestPortName : rg.LastTransitPortName;
+        double portQ = Calendar.PerQuarterToPerMonth(rg.LastPortThroughput);
+        if (!rg.IsPort && portName.Length > 0 && FlowShown(portQ)) LandPath(rg.Name, portName, 1.0);
+        // ── 陸の直行：州↔州の陸路交易（エンジンの記帳＝陸の方が近かった最大の相手）
+        if (rg.LastLandPartnerName.Length > 0 && FlowShown(Calendar.PerQuarterToPerMonth(rg.LastLandPartnerFlow))) LandPath(rg.Name, rg.LastLandPartnerName, 1.0);
+
+        // ── 海：州の港 → 取引のある国の海への口（国×国の取引額・往復の和）
+        if (portName.Length == 0 || !FlowShown(portQ)) return;
+        var oc = SimCore.Climate.CityCoord(portName);
+        if (NoCoord(oc)) return;
+        var pf = _sim.Market.LastPairFlow;
+        int n = _sim.Nations.Count;
+        if (pf is null || pf.Length != n || me >= n) return;   // 分離・併合で国の数が変わった直後＝表と並びがずれる＝描かない
+        for (int b = 0; b < n; b++)
+        {
+            if (b == me || pf[me] is not { } row || row.Length != n || pf[b] is not { } col || col.Length != n) continue;
+            double q = row[b] + col[me];
+            if (!FlowShown(Calendar.PerQuarterToPerMonth(q))) continue;
+            if (SeaGate(_sim.Nations[b].World) is not { } g) continue;   // 相手に海への口が無い（陸だけの相手は陸の直行で出る）
+            var path = SimCore.SeaGraph.RoutePath(oc.Lat, oc.Lon, g.Lat, g.Lon, chokes.Suez, chokes.Panama);
+            for (int k = 1; k < path.Count; k++)
+                if (seaIx.TryGetValue(path[k - 1], out int a) && seaIx.TryGetValue(path[k], out int bb)) Bump(sea, a, bb, q);
+            if (path.Count > 0)
             {
-                if (!rr.IsPort) continue;
-                // ★★2026-08-16：**取扱高が £0.0k に丸まる港の接ぎ木は描かない**（作者指示＝貿易一覧と同じ規則）。
-                //   接ぎ木は「この港はここから海へ出る」を示す線＝出入りする荷が無ければ示すものが無い。
-                if (!FlowShown(Calendar.PerQuarterToPerMonth(rr.LastPortThroughput))) continue;
-                var pc = SimCore.Climate.CityCoord(rr.Name);
-                if (System.Math.Abs(pc.Lat) < 1e-9 && System.Math.Abs(pc.Lon) < 1e-9) continue;
-                int sn = SimCore.SeaGraph.NearestSeaNode(pc.Lat, pc.Lon);
-                if (!usedSeaNodes.Contains(sn)) continue;
-                var key = (rr.Name, sn);
-                stitch[key] = stitch.TryGetValue(key, out double v) ? v + 1.0 : 1.0;
+                // 端点の接ぎ木（港→最寄りの海の点）＝線が沖で途切れて見えない（2026-08-02 作者報告「マダガスカルに途切れた線」）
+                if (seaIx.TryGetValue(path[0], out int s0)) stitch[(portName, s0)] = stitch.GetValueOrDefault((portName, s0)) + q;
+                if (seaIx.TryGetValue(path[^1], out int s1)) stitch[(g.Name, s1)] = stitch.GetValueOrDefault((g.Name, s1)) + q;
             }
-        _landUse = land; _seaUse = sea; _stitchUse = stitch;
+        }
     }
 
     // passages.json 由来の海の辺（手置きの通路）＝琥珀で描く対象。⚠**辺の集合は静的**（プロセス中不変）なので1回だけ組む。
@@ -479,20 +428,18 @@ public partial class GameViewModel
         //   リストごと差し替えていた＝「カク付き」の正体。ズームが動いていなければ何もしない。
         // ⚠★ズームだけで判定してはいけない——運河（スエズ1869・パナマ1914）は開通すると線が増える。
         //   開通状態も鍵に含める（これを忘れると運河が永久に地図へ現れない＝自分で踏んだ罠・2026-08-02）。
-        // ★世界全体の航路網なので x=null（＝cp.IsOpen だけ・封鎖はどの国と誰の戦争かで変わる）を渡す。
+        // ★x=null（＝cp.IsOpen だけ・封鎖はどの国と誰の戦争かで変わる）を渡す（選んだ州の国が当事者でない航路も同じ規則）。
         //   自国（Me）基準にすると、自国が運河の持ち主と交戦中なだけで**他国どうしの航路まで**閉じて描かれていた。
         var chokes = (Suez: _sim.Diplomacy.ChokeOpenFor(SimCore.Diplomacy.SuezIdPublic, null),
                       Panama: _sim.Diplomacy.ChokeOpenFor(SimCore.Diplomacy.PanamaIdPublic, null));
-        // ⚠積算し直す年（RouteRefreshYears おき）にだけ線を組み直す。**_routeUseYear で早期returnを判定してはいけない**
-        //   ——積算を飛ばした年は _routeUseYear が古いままなので、毎四半期に線を組み直すことになる（カク付きの再発）。
-        // ★2026-08-16：助走（StartWarmupQuarters）中は外交・植民地が凍結され交易の流れが未生成＝線の月額が £0.0k で
-        //   全部足切りされる（★(410) 旧文の植民地線の供給 ColonialSupply は削除した）。RouteRefreshYears おきの再構築だと開始から5年間ずっと線が出ないので、
-        //   **助走明けの最初の年だけ1年で組み直す**（線が出てからは通常の周期へ戻る＝毎四半期の再構築にはならない）。
-        int refreshYears = _routeRebuilds < 2 ? 1 : RouteRefreshYears;
-        bool rebuildRoutes = chokes != _edgeChokes || _landUse is null || _sim.Year - _routeUseYear >= refreshYears;
+        // ⚠助走（StartWarmupQuarters）中は交易の流れが未生成＝取引額が £0.0k で全部足切りされる＝線は出ない。
+        // 2026-11-28：選んだ州の経路だけ＝州が変わった時・四半期が進んだ時（取引額が変わる）にも積み直す。州が消えたら（併合など）選択を外す。
+        if (_routeRegion is { } sel && !_sim.Nations.Any(nn => nn.World.Regions.Contains(sel))) _routeRegion = null;
+        int qkey = _sim.Year * 4 + (_sim.Nations.Count > 0 ? _sim.Nations[0].World.Quarter : 0);
+        bool rebuildRoutes = chokes != _edgeChokes || _landUse is null || !ReferenceEquals(_routeRegion, _builtRouteRegion) || (_routeRegion is not null && qkey != _routeQuarter);
         if (System.Math.Abs(_zd - _edgeZd) < 1e-9 && chokes == _edgeChokes && !rebuildRoutes) return;
         _edgeZd = _zd; _edgeChokes = chokes;
-        if (rebuildRoutes) { _routeRebuilds++; TimeIt("経路の積算(BuildRouteUsage)", () => BuildRouteUsage(chokes)); }
+        if (rebuildRoutes) { _builtRouteRegion = _routeRegion; _routeQuarter = qkey; TimeIt("経路の積算(BuildRouteUsage)", () => BuildRouteUsage(chokes, _routeRegion)); }
         var edges = new List<MapEdgeLine>(512);
         // 使用量→太さ：最大を1として平方根で圧縮する（重みは重力カーネルで裾が長く、線形だと1本だけ太く残りが消える）
         static double Scale(double w, double max, double base_) => base_ * (0.6 + 1.9 * System.Math.Sqrt(max > 1e-12 ? w / max : 0));

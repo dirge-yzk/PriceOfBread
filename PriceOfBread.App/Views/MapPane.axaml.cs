@@ -118,8 +118,9 @@ public partial class MapPane : UserControl
         var host = e.GetPosition(MapHost);
         if (!_hoverGate.Moved(host.X, host.Y)) return;   // 開始・読み込みの直後はポインタが実際に動くまで窓「州」の首都を上書きしない
         var p = e.GetPosition(MapRoot);   // キャンバス座標（拡縮・移動を織り込む）
-        var hover = vm.MapHitAt(p.X, p.Y).Hover;
+        var (hover, region, _) = vm.MapHitAt(p.X, p.Y);
         if (!ReferenceEquals(vm.MapHover, hover)) vm.MapHover = hover;
+        vm.SetRouteRegion(region);   // 2026-11-28：その州の貿易の経路だけを出す（窓「州」と同じ州）
     }
 
     // クリック（動かさずに離した）：他国の植民地＝狙いのトグル（02断線走査2026-07-28＝講和の優先割譲 Colony.PlayerInterest の書き手）。
