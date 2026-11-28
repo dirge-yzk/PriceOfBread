@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # 2026-11-28：measure.sh の snap の錠の自己試験。小さい偽の木と偽の dotnet（ビルドに数秒かかる）で、本物のシミュは回さない（全体で 1 分ほど）。
 #   bash snaplock_selftest.sh [measure.sh のパス]   全部通れば 0
-#   HOOKPATCH=1＝M に確かめ用の止め所（snap_hook）を差し込んだ写しで回す（止め所を持たない古い版 9df8f62de で窓が開くことを見せる用）
+#   HOOKPATCH=1＝M（4f60b815f の版）に確かめ用の止め所 gate・afterready を差し込んだ写しで回す（直す前の版で赤になることを見せる用）
 #   ④違う木の 2 本を同じ SNAP_DIR で同時に起こす→2 本目が拒む（黙って消さない・1 本目のビルドは 1 回）
 #   ⑤同じ木の 2 本→2 本目が待って使い回す（ビルドは 1 回）　⑥死んだ PID の古い錠→片づけて進む（片づけた旨の行が出る）
 M="${1:-$(cd "$(dirname "$0")/../../.." && pwd)/measure.sh}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-if [ "${HOOKPATCH:-0}" = "1" ]; then
+if [ "${HOOKPATCH:-0}" = "1" ]; then   # 4f60b815f（止め所 afterready・gate を持たない版）に、その 2 つの止め所だけを差し込んだ写し
   python -I -X utf8 - "$M" "$T/m_patched.sh" <<'EOP'
 import sys
 s=open(sys.argv[1],encoding='utf-8',newline='').read()
-s=s.replace('snap_lock_live_users() {','snap_hook() { if [ "${POB_SNAP_HOOK:-}" = "$1" ]; then snap_pause "${POB_SNAP_HOOK_S:-3}"; fi; }\nsnap_lock_live_users() {',1)
-s=s.replace('      echo "[snap 錠] 古い錠を片づけた','      snap_hook cleanup\n      echo "[snap 錠] 古い錠を片づけた',1)
-s=s.replace('    mkdir -p "$lock/users" 2>/dev/null; echo "$$"','    snap_hook register\n    mkdir -p "$lock/users" 2>/dev/null; echo "$$"',1)
-assert s.count('snap_hook')==3
+s=s.replace('SNAP_GATE_HELD=1; return 0; fi','SNAP_GATE_HELD=1; snap_hook gate; return 0; fi',1)
+k='      if ! kill -0 "$(cat "$lock/owner" 2>/dev/null)" 2>/dev/null; then'
+assert k in s
+s=s.replace(k,'      snap_hook afterready\n'+k,1)
+assert s.count('snap_hook gate')==1 and s.count('snap_hook afterready')==1
 open(sys.argv[2],'w',encoding='utf-8',newline='').write(s)
 EOP
   M="$T/m_patched.sh"
@@ -65,5 +66,31 @@ reset   # ⑦ 登録と解放の窓：W は〈同じ指紋の生きた錠を見�
 printf '%s
 ' "A d1 none" "A d2 register" | xargs -P 2 -L 1 bash -c 'if [ "$1" = d2 ]; then powershell.exe -NoProfile -Command "Start-Sleep -Seconds 2" > /dev/null 2>&1; fi; export POB_SNAP_HOOK_S=5; run "$0" "$1" "$2"'
 ok "⑦ 登録の窓：待ち手が作り終わった写しを使い回す（rc=$(cat "$T/rc_d1.txt")・$(cat "$T/rc_d2.txt")・ビルド $(nb) 回＝1 のはず）" $([ "$(cat "$T/rc_d1.txt")$(cat "$T/rc_d2.txt")" = 00 ] && [ "$(nb)" = 1 ] && echo 1 || echo 0)
+
+reset   # ⑧ ready の直後の作り直し：待ち手 W は〈ready 無し〉を見た後に止まり、その間に作り手 C が ready を置いて終わる。W は役を取っても写しを消さず使い回す
+printf '%s
+' "A e1 none" "A e2 afterready" | xargs -P 2 -L 1 bash -c 'if [ "$1" = e2 ]; then powershell.exe -NoProfile -Command "Start-Sleep -Seconds 1" > /dev/null 2>&1; fi; export POB_SNAP_HOOK_S=8; run "$0" "$1" "$2"'
+ok "⑧ ready 直後に作り直さない（rc=$(cat "$T/rc_e1.txt")・$(cat "$T/rc_e2.txt")・ビルド $(nb) 回＝1 のはず）" $([ "$(cat "$T/rc_e1.txt")$(cat "$T/rc_e2.txt")" = 00 ] && [ "$(nb)" = 1 ] && echo 1 || echo 0)
+
+reset   # ⑨ 他人の門を消さない：A は門の中で 3 秒止まる（止め所 gate）。その間に門の持ち主が別の生きた走り（この台本）に替わった体にし、A が門を出た後も門が残る
+export TESTPID=$$
+watch9() { powershell.exe -NoProfile -Command "Start-Sleep -Seconds 1" > /dev/null 2>&1; echo "$TESTPID" > "$T/snap.gate/pid"
+  powershell.exe -NoProfile -Command "Start-Sleep -Milliseconds 4500" > /dev/null 2>&1
+  if [ -d "$T/snap.gate" ]; then echo 残った > "$T/gate_after.txt"; else echo 消えた > "$T/gate_after.txt"; fi; rm -rf "$T/snap.gate"; }
+export -f watch9
+printf '%s
+' "A f1 gate" "W w none" | xargs -P 2 -L 1 bash -c 'if [ "$0" = W ]; then watch9; else run "$0" "$1" "$2"; fi'
+ok "⑨ 他人の門を消さない（A が門を出た後の門＝$(cat "$T/gate_after.txt" 2>/dev/null)・A の rc=$(cat "$T/rc_f1.txt" 2>/dev/null)）" $([ "$(cat "$T/gate_after.txt" 2>/dev/null)" = 残った ] && echo 1 || echo 0)
+
+reset   # ⑩ 門の待ちの上限：生きた持ち主が門を持ち続ける＝上限（3 秒）で持ち主と PID を出して rc≠0 で止まる
+mkdir -p "$T/snap.gate"; echo "$$" > "$T/snap.gate/pid"
+SNAP_GATE_WAIT_S=3 timeout 40 bash -c 'run A g1' || echo $? > "$T/rc_g1.txt"; rm -rf "$T/snap.gate"
+ok "⑩ 門の待ちに上限（rc=$(cat "$T/rc_g1.txt")・報告の行＝$(grep -c '門が 3 秒開かない' "$T/log_g1.txt") 行）" $([ "$(cat "$T/rc_g1.txt")" != 0 ] && grep -q "持ち主 PID $$" "$T/log_g1.txt" && echo 1 || echo 0)
+
+reset   # ⑪ 空の pid は死んだと見ない：書きかけの門（pid がまだ無い）を 2 秒後に生きた PID が書く。それまでに片づけない
+mkdir -p "$T/snap.gate"
+printf '%s
+' "A h1" "W w" | xargs -P 2 -L 1 bash -c 'if [ "$0" = W ]; then powershell.exe -NoProfile -Command "Start-Sleep -Seconds 2" > /dev/null 2>&1; echo "$TESTPID" > "$T/snap.gate/pid"; powershell.exe -NoProfile -Command "Start-Sleep -Seconds 3" > /dev/null 2>&1; rm -rf "$T/snap.gate"; else run "$0" "$1"; fi'
+ok "⑪ 空の pid の門を死んだと見ない（rc=$(cat "$T/rc_h1.txt")・古い門を片づけた行＝$(grep -c '古い門を片づけた' "$T/log_h1.txt") 行＝0 のはず）" $([ "$(cat "$T/rc_h1.txt")" = 0 ] && ! grep -q '古い門を片づけた' "$T/log_h1.txt" && echo 1 || echo 0)
 [ $rc = 0 ] && echo "snaplock_selftest：全部通った" || echo "snaplock_selftest：赤あり"
 exit $rc

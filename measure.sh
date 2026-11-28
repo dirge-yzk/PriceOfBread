@@ -130,21 +130,23 @@ snap_lock_live_users() { local f n=0; for f in "$SNAP_LOCK"/users/*; do [ -e "$f
 snap_hook() { if [ "${POB_SNAP_HOOK:-}" = "$1" ]; then snap_pause "${POB_SNAP_HOOK_S:-3}"; fi; }
 SNAP_GATE_HELD=0
 snap_gate_enter() {
-  local g="$SNAP.gate" n=0 p
+  local g="$SNAP.gate" n=0 ne=0 gw=0 p gcap="${SNAP_GATE_WAIT_S:-600}"
   while :; do
-    if mkdir "$g" 2>/dev/null; then echo "$$" > "$g/pid"; SNAP_GATE_HELD=1; return 0; fi
-    p=$(cat "$g/pid" 2>/dev/null); n=$((n+1))
-    if [ "$n" -ge 10 ] && { [ -z "$p" ] || ! kill -0 "$p" 2>/dev/null; }; then
+    if mkdir "$g" 2>/dev/null; then echo "$$" > "$g/pid"; SNAP_GATE_HELD=1; snap_hook gate; return 0; fi
+    p=$(cat "$g/pid" 2>/dev/null); n=$((n+1)); gw=$((gw+1))
+    if [ -z "$p" ]; then ne=$((ne+1)); else ne=0; fi   # 空の pid＝書きかけの門かもしれない＝死んだとは見ず、続けて 3 回空のときだけ古いと見る
+    if { [ -n "$p" ] && [ "$n" -ge 10 ] && ! kill -0 "$p" 2>/dev/null; } || [ "$ne" -ge 3 ]; then
       if mv "$g" "$g.dead.$$" 2>/dev/null; then
         if [ "$(cat "$g.dead.$$/pid" 2>/dev/null)" = "$p" ]; then rm -rf "$g.dead.$$"; echo "[snap 錠] 古い門を片づけた（持ち主 PID ${p:-なし}＝死んでいる）"
         elif [ ! -e "$g" ]; then mv "$g.dead.$$" "$g" 2>/dev/null; else rm -rf "$g.dead.$$"; fi
       fi
-      n=0
+      n=0; ne=0
     fi
+    if [ "$gw" -ge "$gcap" ]; then echo "!! snap の門が ${gcap} 秒開かない＝止める（$g・持ち主 PID ${p:-なし}）"; exit 1; fi
     snap_pause 1
   done
 }
-snap_gate_leave() { [ "$SNAP_GATE_HELD" = "1" ] && { SNAP_GATE_HELD=0; rm -rf "$SNAP.gate"; }; return 0; }
+snap_gate_leave() { if [ "$SNAP_GATE_HELD" = "1" ]; then SNAP_GATE_HELD=0; [ "$(cat "$SNAP.gate/pid" 2>/dev/null)" = "$$" ] && rm -rf "$SNAP.gate"; fi; return 0; }
 snap_lock_release() {
   [ -n "$SNAP_LOCK" ] || { snap_gate_leave; return 0; }
   [ "$SNAP_GATE_HELD" = "1" ] || snap_gate_enter
@@ -183,7 +185,10 @@ snap_lock_acquire() {
       if [ -f "$lock/ready" ] && [ "$(cat "$SNAP/.built_hash" 2>/dev/null)" = "$lh" ]; then SNAP_REUSE=1; SNAP_ROLE=waiter; return 0; fi
       if [ -f "$lock/ready" ]; then echo "!! 作り終わった snap に同じ指紋の印が無い（テスト込みの全体ビルド）＝使い回せない・拒む（$SNAP）"; exit 1; fi
       if ! kill -0 "$(cat "$lock/owner" 2>/dev/null)" 2>/dev/null; then   # 作った走りが ready 前に死んだ＝1 本だけが作り直す
-        if mkdir "$lock/rebuild" 2>/dev/null; then echo "[snap 錠] 作った走りが作り終わる前に死んだ＝この走りが作り直す"; SNAP_ROLE=creator; echo "$$" > "$lock/owner"; return 0; fi
+        snap_hook afterready
+        if mkdir "$lock/rebuild" 2>/dev/null; then
+          if [ -f "$lock/ready" ]; then rmdir "$lock/rebuild" 2>/dev/null; continue; fi   # 役を取った後・消す前に ready を読み直す（作り手が置いて終わった直後なら使い回す）
+          echo "[snap 錠] 作った走りが作り終わる前に死んだ＝この走りが作り直す"; SNAP_ROLE=creator; echo "$$" > "$lock/owner"; return 0; fi
       fi
       if [ "$waited" -ge "$cap" ]; then echo "!! snap の作り終わりを ${cap} 秒待ったが来ない＝止める（$SNAP）"; exit 1; fi
       snap_pause "$poll"; waited=$((waited+poll))
