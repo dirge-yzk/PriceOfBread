@@ -83,7 +83,7 @@ public static class GoodIcons
     /// <summary>行の鍵が財の Id である表（先頭の列の名前の左にアイコンを置く）。</summary>
     public static bool IsGoodTable(string tableKey) => GoodTableKeys.Contains(tableKey);
 
-    private static readonly HashSet<string> GoodTableKeys = ["market.prices", "production.goods", "production.equipment", "production.labor", "trade.imports", "trade.exports"];
+    private static readonly HashSet<string> GoodTableKeys = ["market.prices", "production.goods", "production.labor", "trade.imports", "trade.exports"];
 }
 
 /// <summary>財の Id（整数）から画像へ（axaml の束縛用）。</summary>

@@ -29,15 +29,12 @@ public partial class GameViewModel
     public ObservableCollection<ProdTierLine> ProdTierLines { get; } = new();
     private Dictionary<int, ProdNode>? _nodeByGood;   // 節点の器（財id→インスタンス）。非nullなら器は構築済み
     [ObservableProperty] private ProdDetail? _prodDetail;
-    /// <summary>生産ページの 3 つの表（財の表・設備の表・労働の表）。行と列は本体の目録（SimCore/Display/ProductionTables）が名乗り、共通の表（Controls/TableView）が描く。
+    /// <summary>生産ページの 2 つの表（財の表・労働の表。設備の表は作者の指示 2026-11-29 で廃止）。行と列は本体の目録（SimCore/Display/ProductionTables）が名乗り、共通の表（Controls/TableView）が描く。
     /// 値は盤の節点（財カード）と同じ 1 周（RefreshProduction）の集計から作る＝UI に第二の式を置かない。</summary>
     [ObservableProperty] private TableSnapshot _prodGoodTable = TableSnapshot.Empty;
-    [ObservableProperty] private TableSnapshot _prodEquipTable = TableSnapshot.Empty;
     [ObservableProperty] private TableSnapshot _prodLaborTable = TableSnapshot.Empty;
     /// <summary>財の表で選んでいる行の鍵（財の番号。選んでいなければ null）。</summary>
     public string? ProdSelectedKey => _prodSelGood >= 0 ? _prodSelGood.ToString() : null;
-    /// <summary>設備の欄を出すか（旗 <see cref="Coefficients.RecipeEquipment"/> が 0 の世界では欄ごと出さない）。</summary>
-    [ObservableProperty] private bool _prodEquipmentOn = true;
     [ObservableProperty] private double _prodCanvasW = 2200;
     [ObservableProperty] private double _prodCanvasH = 1200;
     private int _prodSelGood = -1;
@@ -590,12 +587,10 @@ public partial class GameViewModel
             nd.FactoryTip = $"国営 {stU}棟　民営 {pvU}棟　建設予定 {pendU}棟　全国目標 {planU}棟　稼働率 {Fmt.Share(utilV)}";
         }
         _sBlocked = blockedOf; _sInactive = inactiveOf;
-        // 財の表・設備の表・労働の表（本体の目録が行と列を名乗る）。財の表は盤の節点と同じ集計から（二度走査しない）。
+        // 財の表・労働の表（本体の目録が行と列を名乗る）。財の表は盤の節点と同じ集計から（二度走査しない）。
         var shown = ProductionTables.ShownLines(all);
         ProdGoodTable = TableSnapshot.From((ProductionTables.Goods with { Rows = (_, _) => shown }).Read(_sim, _player));
-        ProdEquipTable = TableSnapshot.From(ProductionTables.Equipment.Read(_sim, _player));
         ProdLaborTable = TableSnapshot.From(ProductionTables.Labor.Read(_sim, _player));
-        ProdEquipmentOn = _player.Coef.RecipeEquipment > 0;
         ApplyProdSelection();   // 選択に依存する見た目（節点の枠/地色/沈み・辺の強調）＝選択だけの塗り直しと同じ経路を通す
 
         // 統計配列を保持＝詳細パネル（価格は日次）だけを軽く再構築できるようにする（グラフ本体は四半期）
@@ -803,7 +798,7 @@ public partial class GameViewModel
                 CanDown = pr is not null && target > 0,
                 CounterNote = counterNote,
                 PrivFac = pr is null ? "—" : privUnits.ToString(),
-                StateFac = pr is null ? "—" : target == stateUnits ? stateUnits.ToString() : $"{stateUnits}→{target}",   // 民営と同じ棟数の形・目標が違う時だけ目標を添える（B15）
+                StateFac = pr is null ? "—" : $"{stateUnits}/{target}",   // 常に「現在/目標」＝幅が変わらない（作者の指示 2026-11-29・旧は目標が違う時だけ「n→m」で改行が入った）
                 // 従業員・失業者（項目6・2026-08-10）＝産地の無い州は「—」（0で埋めない＝行は残る＝レイアウトが上下しない）
                 Emp = pr is null ? "—" : Fmt.People(empR),
                 Prod = unavail ? "—" : Fmt.Qty(m.LastProduced),   // まだ存在しない財は量も出さない（作者裁定2026-08-10）
@@ -1319,7 +1314,9 @@ public sealed partial class ProdDetail : ObservableObject
     //   ⚠無引数コンストラクタ（設計時のみ）では null＝MonopolyOn は常に false・押しても何も起きない。
     private readonly World? _w;
     public bool IsOpium { get; init; }   // この財がアヘン（かつ依存機構ON）＝詳細パネルにアヘン禁令チェックを出す
-    [ObservableProperty] private string _title = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SurplusHead))] private string _title = "";
+    /// <summary>州別の工場の「過不足」の見出し＝「＜選んだ財＞の過不足」（何の過不足か分かるように・作者の指示 2026-11-29）。</summary>
+    public string SurplusHead => Title + "の過不足";
     [ObservableProperty] private string _tier = "";
     // 数値ブロック＝**2行**（作者指示2026-08-10）：
     //   1行目 RGO生産量　工場生産量　輸入量／2行目 国内消費　輸出量　廃棄率
@@ -1473,7 +1470,9 @@ public sealed partial class ProdRegionRow : ObservableObject
     [ObservableProperty] private bool _hasCounter;       // 産地のある州だけ ＋/− を出す（★出す/出さないは州で決まり、月ごとに入れ替わらない＝行の高さは動かない）
     [ObservableProperty] private bool _canUp;
     [ObservableProperty] private bool _canDown;
-    [ObservableProperty] private string _counterNote = "";   // 目標と現在が食い違う月の「なぜ進まないか」（建材の採算／国庫不足／技術不足／赤字で買い手がつかない／資本家の資金不足／国有化法の対象／資本家が政府に不満・払い下げの理由）。行の下に常に見せる
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CounterNoteTip))] private string _counterNote = "";
+    /// <summary>状況の列のホバー（全文）。理由が無い行は null＝出さない。</summary>
+    public string? CounterNoteTip => string.IsNullOrEmpty(CounterNote) ? null : CounterNote;   // 目標と現在が食い違う月の「なぜ進まないか」（建材の採算／国庫不足／技術不足／赤字で買い手がつかない／資本家の資金不足／国有化法の対象／資本家が政府に不満・払い下げの理由）。行の右端の「状況」の列に 1 行で出す（作者の指示 2026-11-29・旧は行の下へ差し込んで下の行を押し下げた）
     [ObservableProperty] private string _privFac = "";   // 民営工場（棟数＝(Scale−BuiltScale)/FactoryBuildScale）
     // 国営工場＝「現在/目標」（棟数。現在＝World.StateUnits・目標＝Producer.StateTarget＝−/＋で動かす当の数）。産地の無い州は「—」
     [ObservableProperty] private string _stateFac = "";

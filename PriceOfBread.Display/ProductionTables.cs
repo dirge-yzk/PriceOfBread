@@ -137,13 +137,10 @@ public sealed record GoodLine(int Good, string Name, bool IsFactory, bool None, 
                               double Prod, double Sold, double Exp, double Imp, double Util, double InpFill, double SurplusRate,
                               int State, int Private, int Pending, int Planned);
 
-/// <summary>設備の表の 1 行（財ごと）。<paramref name="Share"/>＝自国の設備の合計に占める割合／<paramref name="StateShare"/>＝その財の設備のうち国営の持分／<paramref name="IdleShare"/>＝休止中（倒産）の設備の割合。</summary>
-public sealed record EquipLine(int Good, string Name, double Share, double StateShare, double IdleShare, int Regions);
-
 /// <summary>労働の表の 1 行（労働の財ごと）。<paramref name="Floor"/>＝最低賃金法の床（法が無い・効かない財は NaN）／<paramref name="BoundShare"/>＝能力のうち値段が床の近く以下の割合（床が立たなければ NaN）。</summary>
 public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare);
 
-/// <summary>生産ページの表（財の表・設備の表・労働の表）。盤面を読むだけ（書かない・貯めない）。</summary>
+/// <summary>生産ページの表（財の表・労働の表）。盤面を読むだけ（書かない・貯めない）。</summary>
 public static class ProductionTables
 {
     /// <summary>財の層の名前（凡例と財の表の群の見出し・色の文法と同じ語）。素材は中間財（Intermediate）。</summary>
@@ -226,49 +223,6 @@ public static class ProductionTables
         Col.Number<GoodLine>("private", "民営", Unit.Count, l => l.Private),
     ], l => l.IsFactory ? "工場生産" : "採取");
 
-    // ================= 設備の表 =================
-
-    /// <summary>設備の行（旗 <see cref="Coefficients.RecipeEquipment"/> が正の世界だけ）。設備を持つ生産者＝<see cref="FactoryEquipment.Eligible"/>。設備の大きさ（<see cref="Producer.Scale"/>）は州の資本の中の取り分（相対）なので、
-    /// 絶対の量は出さず、自国の設備の合計に占める割合で出す。</summary>
-    public static IReadOnlyList<EquipLine> EquipLines(MultiNationSim sim, World w)
-    {
-        if (!(w.Coef.RecipeEquipment > 0)) return [];
-        int n = Catalog.Goods.Length;
-        var scale = new double[n]; var built = new double[n]; var idle = new double[n]; var regions = new int[n];
-        double total = 0;
-        foreach (var r in w.Regions)
-        {
-            var seen = new HashSet<int>();
-            foreach (var p in r.Producers)
-            {
-                if (!FactoryEquipment.Eligible(p) || !(p.Scale > 0)) continue;
-                int gi = p.GoodId;
-                scale[gi] += p.Scale; built[gi] += Math.Min(p.Scale, Math.Max(0, p.BuiltScale)); total += p.Scale;
-                if (p.Bankrupt) idle[gi] += p.Scale;
-                if (seen.Add(gi)) regions[gi]++;
-            }
-        }
-        var result = new List<EquipLine>();
-        if (!(total > 0)) return result;
-        foreach (var d in Catalog.Goods)
-        {
-            int gi = d.Id;
-            if (!(scale[gi] > 0)) continue;
-            result.Add(new EquipLine(gi, d.Name, scale[gi] / total, built[gi] / scale[gi], idle[gi] / scale[gi], regions[gi]));
-        }
-        return result.OrderByDescending(l => l.Share).ThenBy(l => l.Good).ToList();
-    }
-
-    /// <summary>設備の表（設備の割合・国営の持分・休止中の割合・州の数）。</summary>
-    public static Table<EquipLine> Equipment { get; } = new("production.equipment", "設備の表", Page.Production, EquipLines, l => l.Good.ToString(), l => l.Name,
-    [
-        Col.Text<EquipLine>("name", "財名", l => l.Name),
-        Col.Number<EquipLine>("share", "設備の割合", Unit.Share, l => l.Share),
-        Col.Number<EquipLine>("state", "国営の持分", Unit.Share, l => l.StateShare),
-        Col.Number<EquipLine>("idle", "休止中の割合", Unit.Share, l => l.IdleShare),
-        Col.Number<EquipLine>("regions", "州の数", Unit.Count, l => l.Regions),
-    ]);
-
     // ================= 労働の表 =================
 
     /// <summary>労働の 3 財（工場労働・高度労働＝技師・農業労働）の行。値は自国の活きている州の和（賃金は産出で重みを付けた平均）。床は最低賃金法の段が効く財（工場労働と農業労働）だけ。</summary>
@@ -303,19 +257,19 @@ public static class ProductionTables
             double wage = supply > 1e-9 ? priceW / supply : nr > 0 ? priceSimple / nr : double.NaN;
             double floor = floorOn && capForFloor > 1e-9 ? floorW / capForFloor : double.NaN;
             double boundShare = floorOn && capForFloor > 1e-9 && floorW > 0 ? bound / capForFloor : double.NaN;
-            result.Add(new LaborLine(id, Catalog.Goods[id].Name, wage, demand, id == Catalog.AdvLaborId ? supply : humanSupply, id == Catalog.AdvLaborId ? double.NaN : cap,   // 供給の上限は人力の生産者の能力の和（MinimumWageFloor.LaborSupply・同じ POP を共有するレシピを重ねない）＝高度労働力（技師）には人力の上限の概念が無い＝「—」（供給 965・上限 0 と読めた・V7）
+            result.Add(new LaborLine(id, LaborName(id), wage, demand, id == Catalog.AdvLaborId ? supply : humanSupply, id == Catalog.AdvLaborId ? double.NaN : cap,   // 供給の上限は人力の生産者の能力の和（MinimumWageFloor.LaborSupply・同じ POP を共有するレシピを重ねない）＝高度労働力（技師）には人力の上限の概念が無い＝「—」（供給 965・上限 0 と読めた・V7）
                  floor, boundShare));
         }
         return result;
     }
 
-    /// <summary>労働の表（賃金・需要・供給・供給の上限）。最低賃金の床と床の近くの割合は閾値なので列に出さない（原則 3・B13）。</summary>
+    /// <summary>労働の表での呼び名（財名は変えない・この表だけ・作者の指示 2026-11-29）。</summary>
+    private static string LaborName(int id) => id == Catalog.FarmLaborId ? "農家" : id == Catalog.AdvLaborId ? "高度人材" : "労働者";
+
+    /// <summary>労働の表（名前と需要−供給の 2 列だけ・作者の指示 2026-11-29）。最低賃金の床と床の近くの割合は閾値なので列に出さない（原則 3・B13）。</summary>
     public static Table<LaborLine> Labor { get; } = new("production.labor", "労働の表", Page.Production, LaborLines, l => l.Good.ToString(), l => l.Name,
     [
-        Col.Text<LaborLine>("name", "労働名", l => l.Name),
-        Col.Number<LaborLine>("wage", "賃金", Unit.PricePerUnit, l => l.Wage),
-        Col.Number<LaborLine>("demand", "需要", Unit.Quantity, l => l.Demand),
-        Col.Number<LaborLine>("supply", "供給", Unit.Quantity, l => l.Supply),
-        Col.Number<LaborLine>("capacity", "供給の上限", Unit.Quantity, l => l.Capacity),
+        Col.Text<LaborLine>("name", "名前", l => l.Name),
+        Col.Number<LaborLine>("gap", "需要−供給", Unit.Quantity, l => l.Demand - l.Supply),
     ]);
 }

@@ -12,7 +12,7 @@ public class ProductionMarketTablesTests
     private static readonly Lazy<MultiNationSim> Shared = new(() =>
     {
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France()], seed: 1789);
-        for (int i = 0; i < 8; i++) sim.StepQuarter();   // 市場・清算・設備を一巡させる
+        for (int i = 0; i < 8; i++) sim.StepQuarter();   // 市場・清算・させる
         return sim;
     });
 
@@ -22,7 +22,7 @@ public class ProductionMarketTablesTests
     [Fact]
     public void 新しい表は行の鍵が重ならず_列の名前は規則に合い_数の列は単位を持つ()
     {
-        foreach (var t in new ITable[] { MarketTables.Prices, ProductionTables.Goods, ProductionTables.Equipment, ProductionTables.Labor })
+        foreach (var t in new ITable[] { MarketTables.Prices, ProductionTables.Goods, ProductionTables.Labor })
         {
             var d = t.Read(Sim, W);
             Assert.Equal(d.Rows.Count, d.Rows.Select(r => r.Key).Distinct().Count());
@@ -64,25 +64,6 @@ public class ProductionMarketTablesTests
         // 技術不足の財は、休止でない財の表には出ない
         var all = ProductionTables.AllLines(Sim, W, st, ProductionDiag.UnavailableGoods(Sim, W.Coef));
         Assert.All(all.Where(l => l.Blocked), l => Assert.True(l.Inactive));
-    }
-
-    [Fact]
-    public void 設備の表は旗が正のとき行を持ち_割合の和が1_旗が0なら空()
-    {
-        var w = W;
-        double saved = w.Coef.RecipeEquipment;
-        try
-        {
-            w.Coef.RecipeEquipment = 1;
-            var rows = ProductionTables.EquipLines(Sim, w);
-            Assert.NotEmpty(rows);
-            Assert.Equal(1.0, rows.Sum(r => r.Share), 9);
-            Assert.All(rows, r => { Assert.InRange(r.StateShare, 0, 1.0000001); Assert.InRange(r.IdleShare, 0, 1.0000001); Assert.True(r.Regions > 0); });
-            Assert.Equal(rows.OrderByDescending(r => r.Share).Select(r => r.Good).ToList(), rows.Select(r => r.Good).ToList());   // 割合の降順
-            w.Coef.RecipeEquipment = 0;
-            Assert.Empty(ProductionTables.EquipLines(Sim, w));
-        }
-        finally { w.Coef.RecipeEquipment = saved; }
     }
 
     [Fact]
@@ -141,15 +122,13 @@ public class ProductionMarketTablesTests
     {
         // 生産ページ：狭い（1 つの PageGrid）／広い（盤の列と他の欄の列の 2 つ）× 設備の欄の有無。欄は全て 1 度ずつどこかの表に載る
         foreach (bool wide in new[] { false, true })
-            foreach (bool equip in new[] { false, true })
             foreach (bool full in wide ? new[] { false, true } : new[] { false })   // 全面（Q）は広いときだけ・盤の列は供給の網だけ
             {
-                var plans = ProductionPage.BuildPlans(wide, equip, full);
+                var plans = ProductionPage.BuildPlans(wide, full);
                 if (full) Assert.Equal(["supply"], plans[0].Sections.Select(s => s.Key).ToArray());
                 Assert.Equal(wide ? 2 : 1, plans.Length);
                 var keys = plans.SelectMany(p => p.Sections).Select(s => s.Key).OrderBy(k => k).ToList();
                 var expected = new List<string> { "supply", "goods", "detail", "regions", "labor" };
-                if (equip) expected.Add("equipment");
                 Assert.Equal(expected.OrderBy(k => k).ToList(), keys);
                 foreach (var t in plans)
                     foreach (int cols in Enumerable.Range(1, 3))   // 列の数（財の番号ではない）
@@ -166,7 +145,7 @@ public class ProductionMarketTablesTests
                 Assert.Equal(plan2.Sections.Select(s => s.Key).OrderBy(k => k).ToList(), arranged.SelectMany(c => c).Select(s => s.Key).OrderBy(k => k).ToList());
             }
         // 欄は常に開いている：低い高さでも全ての欄が割り当てを持つ（生産＝供給の網・市場＝財の値段ほか）
-        foreach (var t in new[] { ProductionPage.BuildPlans(false, true)[0], ProductionPage.BuildPlans(true, true)[0], MarketPage.Plan, TradePage.Plan })
+        foreach (var t in new[] { ProductionPage.BuildPlans(false)[0], ProductionPage.BuildPlans(true)[0], MarketPage.Plan, TradePage.Plan })
         {
             var plan = PagePlan.Plan(t, 700, 400);
             Assert.Equal(t.Sections.Select(s => s.Key).OrderBy(k => k).ToList(), plan.SelectMany(c => c).Select(p => p.Key).OrderBy(k => k).ToList());
