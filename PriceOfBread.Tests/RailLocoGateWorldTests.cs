@@ -17,7 +17,7 @@ public class RailLocoGateWorldTests
     static World Board(double needs, double gateWorld, bool own, bool? world)
     {
         var sc = NationConfig.Britain().ToScenario(41, sharedWorld: true);
-        var co = new Coefficients { RailLocoNeedsDiscovery = needs, RailLocoGateWorld = gateWorld };
+        var co = new Coefficients { RailInfraViaTransport = 0, RailLocoNeedsDiscovery = needs, RailLocoGateWorld = gateWorld };   // (1442) ㉜：旗 RailInfraViaTransport 0 の経路の番人
         typeof(Scenario).GetProperty(nameof(Scenario.Coef))!.SetValue(sc, co);
         var w = new Simulation(sc, new NullAgent()).World;
         w.Discovered[LocoRow] = own;
@@ -129,7 +129,7 @@ public class RailLocoGateWorldTests
         Instruments.Configure(dir, "*");
         Instruments.SelectTables("railspend_s");
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], Seed, _ => new UtilityAgent(), null);
-        foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; n.World.Coef.RailLocoGateWorld = 1.0; }
+        foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; n.World.Coef.RailLocoGateWorld = 1.0; n.World.Coef.RailInfraViaTransport = 0; }
         sim.DiplomacyFrozen = true;
         string knower = "", injected = "";
         var expectAdd = new Dictionary<int, double>();

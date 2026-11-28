@@ -13,7 +13,7 @@ public class RailLocoDiscoveryTests
     static World Board(double flag, bool locoKnown)
     {
         var sc = NationConfig.Britain().ToScenario(41, sharedWorld: true);
-        var co = new Coefficients { RailLocoNeedsDiscovery = flag };
+        var co = new Coefficients { RailInfraViaTransport = 0, RailLocoNeedsDiscovery = flag };   // (1442) ㉜：機関車の門は旗 RailInfraViaTransport 0 の経路にだけ残る＝旗 0 の経路の番人（旗 1 の性質は RailInfraTransportTests）
         typeof(Scenario).GetProperty(nameof(Scenario.Coef))!.SetValue(sc, co);
         var w = new Simulation(sc, new NullAgent()).World;
         w.Discovered[Catalog.DiscoveryRowOf(Catalog.LocomotiveId, "")] = locoKnown;
@@ -71,7 +71,7 @@ public class RailLocoDiscoveryTests
         Instruments.Configure(dir, "*");
         Instruments.SelectTables("railspend_s");
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], Seed, _ => new UtilityAgent(), null);
-        foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; n.World.Coef.RailLocoNeedsDiscovery = flag; }
+        foreach (var n in sim.Nations) { n.World.Coef.CivilWarLandslideRatio = 0; n.World.Coef.RailLocoNeedsDiscovery = flag; n.World.Coef.RailInfraViaTransport = 0; }
         sim.DiplomacyFrozen = true;
         try
         {

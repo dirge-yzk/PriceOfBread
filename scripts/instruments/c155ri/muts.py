@@ -25,7 +25,7 @@ elif m == 'M5':   # 旗 1 で建設の単価に線路と機関車を残す
     sub(E, [(' && ' + FLAG + ')   // (1442) 旗 RailInfraViaTransport＞0 は線路と機関車を建設の単価に入れない', ')   // M5')])
 elif m == 'M6':   # ㉜ の書き換えを外す（旧の番人の盤面の旗 0 の明示を消す）
     for f in ('RailLocoDiscoveryTests.cs', 'RailLocoGateWorldTests.cs'):
-        sub(root + '/PriceOfBread.Tests/' + f, [('RailInfraViaTransport = 0, ', ''), ('RailInfraViaTransport = 0; ', '')])
+        sub(root + '/PriceOfBread.Tests/' + f, [('RailInfraViaTransport = 0, ', ''), (' n.World.Coef.RailInfraViaTransport = 0;', '')])
 elif m != 'M0':
     sys.exit('知らない突然変異 ' + m)
 print('ok', m)

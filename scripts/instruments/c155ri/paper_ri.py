@@ -37,8 +37,8 @@ for d in range(1780, 1951, 10):
 early = U1[1780] + U1[1790]
 L.append(f"1780〜1799 の使い道 1 の量（10 種の和）＝{early:.4g}（旗 0 で ＞0＝T2 は旗 0 で赤）・使い道 2＝{U2[1780] + U2[1790]:.4g}")
 # P2
-GOODS = ('線路', '機関車')
-P = {g: collections.defaultdict(lambda: [0.0, 0.0, 0.0, []]) for g in GOODS}
+rail_names = ('線路', '機関車')
+P = {g: collections.defaultdict(lambda: [0.0, 0.0, 0.0, []]) for g in rail_names}
 for s in SEEDS:
     with open(f"{raw}/sellr_s{s}.tsv", newline='', encoding='utf-8') as f:
         rd = csv.reader(f, delimiter='\t'); h = next(rd); ix = {k: i for i, k in enumerate(h)}
@@ -52,7 +52,7 @@ for s in SEEDS:
 L.append("")
 L.append("P2 線路と機関車の市場（sellr_s・州×標本の和・10 種）")
 L.append("財\t帯\tlastDemand\tlastProduced\tstock\t値段の中央")
-for g in GOODS:
+for g in rail_names:
     for d in range(1780, 1951, 20):
         e = P[g][d]
         if e[0] + e[1] + e[2] > 0: L.append(f"{g}\t{d}\t{e[0]:.4g}\t{e[1]:.4g}\t{e[2]:.4g}\t{statistics.median(e[3]) if e[3] else float('nan'):.4g}")
