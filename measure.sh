@@ -113,6 +113,63 @@ SNAP_OWNED=0
 if [ -z "${SNAP_DIR:-}" ]; then SNAP_OWNED=1; fi
 SNAP="${SNAP_DIR:-${TMPDIR:-/c/Users/$USERNAME/AppData/Local/Temp}/claude/pob-measure-snap-$$}"
 
+# ★2026-11-28（snap の錠）：SNAP_DIR を渡された走り（呼び手のもの）は、snap ごとの錠 "$SNAP.lock"（mkdir の成否で取る＝原子的）で守る。
+#   旧＝2本が同時に .built_hash の無い snap を見ると両方が rm -rf して写す／走っている腕の写しを別の木の 1 本が rm -rf していた。
+#   錠の中身＝hash（取った木の指紋）・owner（作った走りの PID）・users/<PID>（今この snap を使っている走り＝生きている物だけ数える）・ready（複製とビルドが終わった印）。
+#   錠が取れないとき：①使っている走りが全て死んでいる＝古い錠＝片づけて取り直す（片づけた旨を 1 行出す）②指紋が違い使い手が生きている＝**黙って消さず拒む**（終了コード 1）
+#   ③指紋が同じ＝ready を待って写しとビルドを使い回す（SNAP_REUSE の印は要らない＝待った走りは必ず使い回す）。作った走りが ready 前に死んだら、先に mkdir rebuild に勝った 1 本が作り直す。
+#   終わるとき（正常も異常も EXIT）：自分の users を消し、生きた使い手が残らなければ錠を消す。写し本体は消さない（呼び手のもの）。
+#   RUN_TESTS=1 は .built_hash を書かない（スライスの全体ビルド）＝同じ snap を生きた別の走りが使っている間は共有せず拒む。
+#   待ちは SNAP_LOCK_WAIT_S（既定 3600 秒）まで・間隔は SNAP_LOCK_POLL_S（既定 2 秒）。
+SNAP_LOCK=""; SNAP_ROLE=""
+snap_pause() { powershell.exe -NoProfile -Command "Start-Sleep -Milliseconds $(( ${1:-2} * 1000 ))" > /dev/null 2>&1 || true; }
+snap_lock_live_users() { local f n=0; for f in "$SNAP_LOCK"/users/*; do [ -e "$f" ] || continue; if kill -0 "$(basename "$f")" 2>/dev/null; then n=$((n+1)); fi; done; echo "$n"; }
+snap_lock_release() {
+  [ -n "$SNAP_LOCK" ] || return 0
+  rm -f "$SNAP_LOCK/users/$$" 2>/dev/null
+  if [ "$(snap_lock_live_users)" = "0" ]; then rm -rf "$SNAP_LOCK" 2>/dev/null; fi
+}
+snap_lock_acquire() {
+  local lock="$SNAP.lock" lh h waited=0 cap="${SNAP_LOCK_WAIT_S:-3600}" poll="${SNAP_LOCK_POLL_S:-2}" nh
+  lh=$(src_manifest | sha256sum | cut -c1-16)
+  mkdir -p "$(dirname "$SNAP")" || exit 1
+  while :; do
+    if mkdir "$lock" 2>/dev/null; then
+      mkdir "$lock/users"; echo "$lh" > "$lock/hash.tmp"; echo "$$" > "$lock/owner"; echo "$$" > "$lock/users/$$"; mv "$lock/hash.tmp" "$lock/hash"
+      SNAP_LOCK="$lock"; SNAP_ROLE=creator; SNAP_LOCK_HASH="$lh"; return 0
+    fi
+    # 取れない＝作った走りの hash の書き込みを少し待つ（mkdir から hash の mv までの短い隙）
+    nh=0; while [ ! -f "$lock/hash" ] && [ "$nh" -lt 5 ] && [ -d "$lock" ]; do snap_pause 1; nh=$((nh+1)); done
+    [ -d "$lock" ] || continue
+    SNAP_LOCK="$lock"
+    if [ ! -f "$lock/hash" ] || [ "$(snap_lock_live_users)" = "0" ]; then   # 古い錠（使い手が全員死んでいる／hash を書く前に死んだ）
+      echo "[snap 錠] 古い錠を片づけた（$lock・持ち主 PID $(cat "$lock/owner" 2>/dev/null)・指紋 $(cat "$lock/hash" 2>/dev/null)＝生きた使い手なし）"
+      SNAP_LOCK=""; mv "$lock" "$lock.dead.$$" 2>/dev/null && rm -rf "$lock.dead.$$"; continue
+    fi
+    h=$(cat "$lock/hash")
+    if [ "$h" != "$lh" ]; then
+      SNAP_LOCK=""
+      echo "!! snap が別の木で使用中＝拒む（$SNAP・使用中の指紋 $h・この走りの指紋 $lh・持ち主 PID $(cat "$lock/owner" 2>/dev/null)）。別の SNAP_DIR を渡すか、使い手の終了を待つ"; exit 1
+    fi
+    if [ "${RUN_TESTS:-0}" = "1" ]; then SNAP_LOCK=""; echo "!! RUN_TESTS=1 は生きた別の走りが使っている snap を共有できない＝拒む（$SNAP）"; exit 1; fi
+    # 同じ指紋＝使い手に加わり、ready（作り終わり）を待って使い回す
+    mkdir -p "$lock/users" 2>/dev/null; echo "$$" > "$lock/users/$$" 2>/dev/null
+    [ -d "$lock" ] && [ -f "$lock/users/$$" ] || { SNAP_LOCK=""; continue; }   # 登録の最中に錠が消えた＝取り直す
+    echo "[snap 錠] 同じ木（$lh）の走りが作っている＝作り終わりを待って使い回す（$SNAP）"
+    while :; do
+      if [ -f "$lock/ready" ] && [ "$(cat "$SNAP/.built_hash" 2>/dev/null)" = "$lh" ]; then SNAP_REUSE=1; SNAP_ROLE=waiter; return 0; fi
+      if [ -f "$lock/ready" ] && [ "$(cat "$SNAP/.built_hash" 2>/dev/null)" != "$lh" ]; then echo "!! 作り終わった snap に同じ指紋の印が無い（テスト込みの全体ビルド）＝使い回せない・拒む（$SNAP）"; exit 1; fi
+      if [ ! -d "$lock" ]; then SNAP_LOCK=""; continue 2; fi
+      if ! kill -0 "$(cat "$lock/owner" 2>/dev/null)" 2>/dev/null && [ ! -f "$lock/ready" ]; then   # 作った走りが ready 前に死んだ＝1 本だけが作り直す
+        if mkdir "$lock/rebuild" 2>/dev/null; then echo "[snap 錠] 作った走りが作り終わる前に死んだ＝この走りが作り直す"; SNAP_ROLE=creator; echo "$$" > "$lock/owner"; return 0; fi
+      fi
+      if [ "$waited" -ge "$cap" ]; then echo "!! snap の作り終わりを ${cap} 秒待ったが来ない＝止める（$SNAP）"; exit 1; fi
+      snap_pause "$poll"; waited=$((waited+poll))
+    done
+  done
+}
+if [ "$SNAP_OWNED" = "0" ]; then trap snap_lock_release EXIT; snap_lock_acquire; fi
+
 # ★2026-10-17（開発の高速化）：SNAP_REUSE=1 と SNAP_DIR＝同じ木の写しとビルドを使い回す。作業ツリーから直接求めた SOURCE-HASH（写した後と同じ値になる
 #   ＝除く名前を prune する）が、その写しのビルドの印 .built_hash と同じで、Runner の dll があれば、複製とビルドを飛ばす（隔離は保つ＝測るのは写しの dll）。
 #   MEASURE_BUILD_ONLY=1＝複製とビルドだけして終わる（同じ木で成績表を2本同時に回すとき：先にこれで1回ビルドし、2本を SNAP_REUSE=1 で起こす）。
@@ -152,6 +209,7 @@ BUILD_TARGET="$SNAP/PriceOfBread.slnx"
 [ "${PIPESTATUS[0]}" = "0" ] || { echo "!! ビルド失敗＝測定を中止"; exit 1; }
 [ "${RUN_TESTS:-0}" = "1" ] || echo "$HASH" > "$SNAP/.built_hash"   # SNAP_REUSE の印（Runner だけのビルドのとき）
 fi
+[ "$SNAP_ROLE" = "creator" ] && [ -n "$SNAP_LOCK" ] && touch "$SNAP_LOCK/ready"   # 複製とビルドが終わった印（待っている同じ木の走りが使い回しに入る）
 if [ "${MEASURE_BUILD_ONLY:-0}" = "1" ]; then echo "      MEASURE_BUILD_ONLY：複製とビルドだけで終える（$SNAP・SOURCE-HASH=$HASH）"; exit 0; fi
 
 # テストも隔離側で回す（--test を付けたとき）。作業ツリーで dotnet test を叩くと testhost が
