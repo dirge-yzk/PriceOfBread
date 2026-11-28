@@ -45,7 +45,7 @@ public class DormantIdentityTests
         // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T5z）。
         // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T7z）。
         // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T1z）。
-        "ImmigrationPrefReadsRoomCap",   // (1449) c156mp AI の移民制限法の締める条件を越境の上限の州の和へ（0＝旧の形・番人 ImmigrationPrefRoomCapTests）
+        // ★ImmigrationPrefReadsRoomCap（(1449) c156mp AI の移民制限法の締める条件を越境の上限の州の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ImmigrationPrefRoomCapTests の突然変異 F0・M3＝measurements/m1449_20261129_mutants.txt）。
         "SilverParityDemandWeighted",   // (807) c12sv 銀の平価の注入の対数平均を州の金鉱の需要で重みづける旗（0＝州ごとに等しい 1 票＝今の形・番人 SilverParityDemandWeightedTests）
         // ★CapitalClaimCancelFromLedger（(828) c66dw 消えた請求権の額を外資の負債の台帳の差で書く）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は CapitalCouponWriteDownTests の Theory（旗を明示）。
         "CapitalDividendFromHostRent",   // (801) c11fl 外資の利札を受け皿の投資家の工業レントの持ち分に結ぶ旗（0＝今の形・1 ビットも変わらない・番人 CapitalDividendHostRentTests）。点火時にこの表から外す
