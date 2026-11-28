@@ -26,21 +26,11 @@ try:
         assert run(t, '-j', j)[0] == 0
         got[j] = [open(o + f'/p{i}.txt', 'rb').read() for i in range(3)]
     chk('4 -j 1 と -j 4 で出力がバイト一致', got['1'] == got['4'] and all(got['1']))
-    c = T + '/cache'; rb = [[o + '/q.txt', fake(7), 'base=' + base]]; table(t, rb)
-    rc, out, _ = run(t, '--cache', c); chk('3a 初回は計算（置き無し）', rc == 0 and '計算し直した' in out)
-    rc, out, _ = run(t, '--cache', c); chk('5 鍵が合えば使い回す', rc == 0 and '置いた結果を使った' in out)
-    open(base + '/b.txt', 'w').write('yy')
-    rc, out, _ = run(t, '--cache', c); chk('3 基準が変われば使わず計算し直す', rc == 0 and '計算し直した' in out and '使った' not in out)
-    rc, out, _ = run(t, '--cache', c); chk('3b 置き直した後は再び使い回す', '置いた結果を使った' in out)
-    table(t, [[o + '/q.txt', fake(8), 'base=' + base]])
-    rc, out, _ = run(t, '--cache', c); chk('3c 台本（命令）が変われば計算し直す', '計算し直した' in out)
     table(t, [[o + '/n.txt', 'echo $NO_SUCH_NAME_XYZ']])
     rc, _, err = run(t); chk('① 環境に無い名を走る前に拒む', rc == 2 and 'NO_SUCH_NAME_XYZ' in err and not os.path.exists(o + '/n.txt'))
     table(t, [[o + '/pf.txt', 'false | cat']]); rc, _, _ = run(t); chk('② pipefail の行が落ちる', rc != 0)
-    bf = base + '/same.bin'; open(bf, 'w').write('AAAA'); st0 = os.stat(bf); c2 = T + '/cache2'
-    table(t, [[o + '/s.txt', 'cat ' + base + '/*.bin', 'base=' + base]]); run(t, '--cache', c2)
-    open(bf, 'w').write('BBBB'); os.utime(bf, ns=(st0.st_atime_ns, st0.st_mtime_ns))
-    rc, out, _ = run(t, '--cache', c2); chk('③ 同じ大きさで書き換え時刻を戻しても計算し直す', rc == 0 and '計算し直した' in out and open(o + '/s.txt').read().strip() == 'BBBB')
+    table(t, [[o + '/bb.txt', fake(1), 'base=' + base]]); rc, _, err = run(t)
+    chk('使い回しの列 base= を走る前に拒む', rc == 2 and '使い回しは外した' in err and not os.path.exists(o + '/bb.txt'))
     table(t, [[o + '/m1.txt', 'echo 1 > ' + o + '/side.txt'], [o + '/m2.txt', 'echo 2 > ' + o + '/Side.txt']])
     rc, _, err = run(t); chk('④ 脇の出力の重なりを拒む', rc == 2 and '脇の出力' in err)
 finally: shutil.rmtree(T, ignore_errors=True)

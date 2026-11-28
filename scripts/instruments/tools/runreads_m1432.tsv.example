@@ -1,13 +1,13 @@
 # read_m1432.sh の独立な行の写し（例）。使い方（環境変数を渡して回す）:
 #   R=<木の道> S=$R/scripts/instruments INS=... BASE=... SB=1 SB9=10 SBR=1-10 K=D:/PoB_work/keep_1425 OUT=... TAG=... NGB=ng1425_20261128:m1425 \
-#   python -X utf8 -I scripts/instruments/tools/runreads.py scripts/instruments/tools/runreads_m1432.tsv.example -j 4 --cache $OUT/.cache --log $OUT/reads.tsv
+#   python -X utf8 -I scripts/instruments/tools/runreads.py scripts/instruments/tools/runreads_m1432.tsv.example -j 4 --log $OUT/reads.tsv
 # 成績表の行（nullgate・cost・card_difflines）と STOPALL の行は台本ごとに足す。K は keep の道を必ず明示する（既定を持たない）。
 $OUT/popjump.txt	python -X utf8 -I $S/m1017/popjump1017.py B=$INS base=$BASE N1=$K/n1 N2=$K/n2
 $OUT/stop906.txt	bash $S/c78gz/stoplines906.sh $INS $OUT/stop906.out $SB
 $OUT/stop1330.txt	bash $S/c139sl/stoplines1330.sh $INS $OUT/stop1330.out $SB
 $OUT/pxjump.txt	python -X utf8 -I $S/c11fl/pxjump.py arm=$INS base=$BASE n1=$K/n1 n2=$K/n2
 $OUT/hol_v4.txt	python -X utf8 $S/hol/an_h2.py $INS -v4
-$OUT/hol_v4_base.txt	python -X utf8 $S/hol/an_h2.py $BASE -v4	base=$BASE
+$OUT/hol_v4_base.txt	python -X utf8 $S/hol/an_h2.py $BASE -v4
 $OUT/gdp_zero10.txt	python -X utf8 -I $S/m808/gdp_zero10.py arm=$INS base=$BASE
 $OUT/plvl.txt	python -X utf8 -I $S/brk693/plvl_seeds.py $INS
 $OUT/ukdef.txt	python -X utf8 -I $S/m975/ukdef975.py $INS $SB
@@ -16,5 +16,5 @@ $OUT/ng.txt	bash $S/ng.sh $INS $TAG $OUT/ng rd:$R/measurements/$NGB
 $OUT/gate_rg.txt	SB=$SB python -X utf8 -I $S/m1432/rg_gate_r.py arm=$INS base=$BASE n1=$K/n1 n2=$K/n2
 $OUT/gate_nx.txt	SB=$SB python -X utf8 -I $S/m1432/nx_gate_r.py $INS 10
 $OUT/wars.txt	SB=$SB python -X utf8 -I $S/m1425/lk_gate_r.py $INS 10 --wars-only
-$OUT/wars_base.txt	SB=$SB python -X utf8 -I $S/m1425/lk_gate_r.py $BASE 10 --wars-only	base=$BASE
+$OUT/wars_base.txt	SB=$SB python -X utf8 -I $S/m1425/lk_gate_r.py $BASE 10 --wars-only
 $OUT/rematch.txt	python -X utf8 -I $S/r1424/q2_rematch_fix.py $INS $SBR
