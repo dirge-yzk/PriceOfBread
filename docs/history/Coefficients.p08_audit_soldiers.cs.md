@@ -216,6 +216,7 @@
 ````
 
 ## MilitarismStrengthBonus
+- (1440) c155ms2（2026-11-28）：段 2＝欄を消した（(1423) で既定 1.0・恒等の線）。ArmyShape.Quality の Militarism の要素と armsfill_s の militarismMul 列も消した。
 - コード行 18・元の行 124・派生 いいえ
 - 行の写し：`    public double MilitarismStrengthBonus = 1.3;`
 - 行末の注（CR -）：
