@@ -147,12 +147,12 @@ public partial class GameView : UserControl
         }
         else if (e.Key is >= Key.D1 and <= Key.D3)
         {
-            vm.SetSpeedCommand.Execute(((int)e.Key - (int)Key.D0).ToString());
+            vm.OrderSpeed((int)e.Key - (int)Key.D0);   // 2026-11-28 作者：止まっている時も 1〜3 でその速さで動き出す（計器の扇を押すのと同じ）
             e.Handled = true;
         }
         else if (e.Key is >= Key.NumPad1 and <= Key.NumPad3)
         {
-            vm.SetSpeedCommand.Execute(((int)e.Key - (int)Key.NumPad0).ToString());
+            vm.OrderSpeed((int)e.Key - (int)Key.NumPad0);   // 2026-11-28 作者：止まっている時も 1〜3 でその速さで動き出す（計器の扇を押すのと同じ）
             e.Handled = true;
         }
         // F11＝フルスクリーンの切替（開始時は全画面。ウィンドウへ戻す安全弁）
