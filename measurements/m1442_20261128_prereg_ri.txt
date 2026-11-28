@@ -1,0 +1,86 @@
+(1442) c155ri 事前登録（腕の前・最初のコミット）：EconomyStep の鉄道インフラ（建設の ConsRail・ConsLoco・保守の線路と機関車）を消し、線路と機関車の需要を Transport の敷きと保守（TransportDecay）の 1 本にする
+旗 RailInfraViaTransport（Coefficients.p04_trade.cs・InfraMaintRate の隣の 1 行・器は既定 0 → 腕 B の木で 1）。点火・3 回の規則の 1 回目。
+出発：00一覧〈次の波（波155〜）〉1 の①・§0-2 ★(1439) Q1 の推奨〈消す〉（AI の案・確証なし）＝作者「全て推奨で」で推奨を採った。思想⑨（二重計上）・小さい機能は削る。
+材料：measurements/m1437_20261128/report.txt の〈横断の所見〉と根 3・v_corrections.txt の低（使い道 1 は 1780〜1800 年にも消費・ConsRail に発見の門が無い）。
+基準：main b7795acdb1・基線 m1439・生 D:/PoB_work/keep_1439/base_ins（旗 0 の世界）・ヌル腕 keep_1439/n1・n2・NG の基準 ng1439_20261128。
+形は〈入口〉（線路と機関車の需要の入口を 1 本にする）。
+
+■ 形（旗 1）
+- EconomyStep は線路と機関車を、建設の単価（buildCostPerUnit）・建設の需要・保守の単価（maintCostPerUnit の railP・locoP）・保守の需要・決済（建設と保守）に入れない。
+- セメント・労働・技師・石炭の保守は今のまま（InfraMaintRate×TotalIndustrialization の量・maintBudget の縛りも同じ式）。
+- 状態 0・係数 0（旗だけ）。ConsRail・ConsLoco・MaintLocoRate の線路と機関車の項・locoGate（RailLocoNeedsDiscovery・RailLocoGateWorld）は旗 1 で働かない＝消すのは後の焼き込みの恒等の線（この線では消さない）。
+- 旗 0 は全ての式と順序が今のまま（ident で〈判定: 恒等〉を測る）。NaN の旗は旧の側（!(flag>0)）。
+- 置き換える旧の規則＝〈建設 1 単位に線路 0.25・機関車 0.12×locoGate が付く／保守 1 単位に線路 1・機関車 MaintLocoRate×locoGate が付く〉。
+
+■ 周辺の点検（b7795acdb で grep）
+- Transport.Step（Transport.cs:10 RailTrack×(1−TransportDecay)＝保守はここ・:16 BuyToward）：線路と機関車を州の在庫から投資家の貯蓄で買い RailTrack を増やす（:205 Procure・:207 RailProcureNational＞0 なら ProcureNational）。Transport.cs が買う石炭は船の燃料（BuyShipFuel・:120〜:129）だけ・労働は買わない＝EconomyStep に残す鉄道の石炭（RailCoalRate）・運行要員（MaintAdvLaborRate・MaintLaborRate）と二重にならない。
+- 月の順：EconomyStep.Run（Simulation.cs:1975）→ Transport.Step（:2001）。旗 1 で、使い道 1 が先に取っていた州の在庫と投資家の貯蓄が Transport の敷きに残る。
+- 投資家の貯蓄：budget＝IndInvestmentFrac×投資家の貯蓄（EconomyStep.cs:1014）。AccumulateFactoryBuild（:1050）は国庫の払い（StateSpent FactoryBuild・FiscalFundingRatio）で、投資家の budget を読まない＝空いた予算が直に工場の建設へ回る量は 0。回る先は私的な建設 construction（予算で縛られた州だけ）と、Transport の敷き（貯蓄が残る）。
+- TotalIndustrialization の読み手：この線は読み手を足さない・減らさない（maintenance の量の行 :1076 はそのまま）＝IndustrializationReaderTests の許可表は変わらない（予言 0 件の変化）。
+- 計器：railspend_s（InstrumentsRailSpend.cs・RailSpendAdd は決済の 2 か所から）＝旗 1 で全ての量と金が 0 の行になる（列は変えない）。trrail_s は Transport の側＝そのまま。spend_s の extra の〈建設に付く線路と機関車〉は旗 1 で 0・〈インフラ保守〉は線路と機関車の分だけ減る。
+- DeadProdBankrupt・CostLedger：エンジンの走査の数は変えない（読み手を足さない）。軌道が変われば件数は動く＝WriterRatchetTests の件数の番人に当たれば★(749) の型（軌道の件数を写しただけ）として取り直し、verdict に列挙する。
+- RailProcureNational と ProcureNational・投資家の払い手の規則・型 C の容量の取り分・セメント／石炭／運行要員の保守・App・Display・Runner：触らない。
+
+■ ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+- IndustrializationReaderTests の工業化度の読み手の許可表：変化 0（読み手を足さない）。
+- `new MoneyStock(` の件数：EconomyStep.cs 0 のまま（足さない）。
+- route_anchors.tsv（scripts/instruments/flow262/）の EconomyStep の行：0 行＝鍵に触れない。
+- WriterRatchetTests の宣言の表（文字列の数え）：足すのは `coef.RailInfraViaTransport` の読みだけ＝書き手の数え（`.SettleMonth(`・`PaidPerMonth +=` ほか）の変化 0 と予言。CostLedger の件数の行は旗 1 の軌道で動きうる（★(749)）。
+- DormantIdentityTests：器のコミットで DormantZeroFields に 1 行足す（既定 0 の旗）・点火のコミットで外す（注の 1 行）。
+- 器のコミットの直後に ㉘ の束（IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests）を回す。
+
+■ 旧の規則を固定する試験（㉜ の grep・旗 1 の木で赤になりうる物）
+- grep の語：ConsRail・ConsLoco・InfraMaintRate・MaintLocoRate・RailSpendAdd・railspend・RailLocoNeedsDiscovery・RailLocoGateWorld・ConstructionRail・RailId・LocomotiveId・RailGoodId・LocoGoodId・インフラ保守・建設に付く線路。
+- 当たったクラス：RailLocoDiscoveryTests（T1〜T3＝EconomyStep の機関車の門と railspend_s）・RailLocoGateWorldTests（機関車の門の世界の和と railspend_s）・InstrumentHookClosureTests（railspend_s のフック＝名だけ）・DormantIdentityTests・WriterRatchetTests・DiscoveryContactMechanismTests・DiscoveryScoreTests・EquipDiscoveryTests・FuelOperatingCostTests・GoodIdGuardTests・RailByRegionTests・RailProcureNationalTests。
+- 予言：RailLocoDiscoveryTests と RailLocoGateWorldTests は旗 1 で赤（守っている機関車の門は旗 1 で働かない＝旧の規則そのものの番人）。書き換え＝盤面で RailInfraViaTransport＝0 を明示して〈旗 0 の経路の番人〉にする（その門は旗 0 の経路にだけ残り、焼き込みの線で門ごと消す）。旗 1 で守る性質〈機関車の発見の前に EconomyStep は機関車を買わない〉は新しい T2 が持つ（発見の前後を問わず 0）。書き換えを外す突然変異（旗の明示を消す）で赤を確かめる。
+- 他の当たったクラスは旗 1 の絞った試験で読み、赤なら区分（旧の規則の番人／試験のバグ／周りの壊れ）を名乗って同じ線で直す。
+
+■ 段0 の予言（ソースと keep_1439/base_ins の紙の台本・measurements/m1442_20261128_paper_ri.txt・_paper_bind.txt）
+- P1 使い道 1÷(1＋2)（10 種の和）：1780〜1800 年 1.000（使い道 2 は 0）・1850 年代 0.959・1900 年代 0.920・1940 年代 0.888。1780〜1799 の使い道 1 の量 5.975e6（旗 0 で ＞0）。
+1. 線路と機関車の需要：旗 1 の最初の月に EconomyStep からの線路と機関車の需要は 0 になり、州の lastDemand の和は基線の 0.05〜0.15 倍へ下がる（1 桁）。続いて値段が下がり（線路の値段の中央 1.7〜3.0 → 下がる〈推〉）、在庫が先に積もり（:1054 の注の〈死蔵の解消〉の逆）、線路と機関車の工場の産出は 1 桁近く下がり、止まりと倒産（DeadProdBankrupt）が増える〈推〉。機関車←蒸気機関（0.6）←機械部品の段の需要も機関車の分だけ下がる。
+2. 投資家の予算：建設の単価の線路と機関車の取り分は P3 で 0.11〜0.16（材料＋付く線路の比）。予算で縛られた州×月（P5：1780〜1840 年 0.12〜0.16・1880 年以後 0.67〜0.89）で construction は最大 +12〜+19%〈推〉。保守の単価も下がり、maintBudget で縛られた州のセメント・運行要員・石炭の量は増えうる。AccumulateFactoryBuild へ直に回る量は 0（国庫の払い）。
+3. 二重にならない：上の周辺の点検のとおり（Transport.cs は石炭を船の燃料にだけ・労働を買わない）。
+4. 型 K（投資家の貯蓄 0 以下が 0.97〜0.99）は、同じ貯蓄を先に取っていた使い道 1 が消えるので届きが上がる〈推〉。型 C（在庫 0・容量）は変わらない〈推〉。
+5. 1913 年の RailTrack（10 種の和 9.607e6）：旗 1 は 1.0〜1.5 倍〈推〉（在庫と貯蓄が敷きに残る・値段が下がる）。
+6. 英と清の工業化度：わずかに上〈推〉（+0〜+10%）。
+- 予言は〈悪くする〉ではない＝腕を回す（回す理由：作者の裁定の型〈二重計上の削除〉で、狙いの量〈EconomyStep の線路と機関車の消費 0〉は試験で示せるが、世界の帰結〈止める線・線路の長さの下限〉は腕でしか読めない）。
+
+■ 門（作者 2026-11-16 ①）
+止める線（この回の形をそのまま写す）
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）。
+- 1 四半期に 100 倍以上の〈それ以外〉（建国の直後の型＝系列の最初の行から 4 四半期以内と、政府の人口が 1 四半期で 1/10 未満か 10 倍以上になった四半期はヌル腕の件数と並べる）・1e10 倍以上・非有限。読み手＝c78gz/stoplines906.sh・c139sl/stoplines1330.sh・c11fl/pxjump.py（基準とヌル腕も同じ台本で数え直す）。
+- 空洞化：an_h2.py <腕>/ins -v4 でピークの 1/10 未満（規則 A2＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満の 7 州は例外・主要国の州と本国格の州は例外にしない）。止めるのはこの線が原因と読めた件だけ＝基線 keep_1439/base_ins の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない（記録の先頭）。
+- 推定の計算量 ＞248.5 秒。
+- 機構のテストの赤（ソースを走査する番人を含む・旧の規則の番人は上の ㉜ の一覧のとおり書き換える）。
+史実の桁の線（10 倍）
+- 英（イギリス）・米（アメリカ）・普（プロイセン）・露（ロシア）・仏（フランス）の 1913 年の線路の長さ（trrail_s の railTrackEnd の国の和・10 種の平均×k）が史実の 1/10〜10 倍。
+- km の換算 k＝1.14498 km／単位（基線の世界の和 960,718 単位〔10 種の平均〕を世界 1913 年の 1.1e6 km〔推・桁〕に当てた・腕の前に固定・腕 B でも同じ k）。
+- 史実の値（km・推・Mitchell の桁）：英 38,000（大ブリテン 32,600＋アイルランド 5,500）・米 400,000・普 40,000（独 63,700 の約 6 割）・露 70,000・仏 40,800。
+- 基線の比：英 4.80・米 0.054・普 0.366・露 1.61・仏 1.32＝米は基線ですでに 1/10 未満（㉗：紙の台本が門の破れを予言）＝米は〈元からの弱さ〉＝記録（この線の門は、基線で帯の中にある 4 国が帯の外へ出ないこと）。それでも回す理由：米の破れは基線の世界の物で旗に依らない。
+作る物の大きさの下限（★(1425)）
+- 10 種の 1913 年の RailTrack の和が基線の 1/10（960,718）を下回らない。
+単体の機構の試験（新しい PriceOfBread.Tests/RailInfraTransportTests.cs・盤面は試験の中で置く・本番の EconomyStep.Run と Transport.Step を通る・英の盤面 seed 41）
+- T1a：既定の盤面で、旗 1 は全ての州で EconomyStep の後の線路と機関車の LastDemand が 0（旗 0 は線路の需要のある州が 3 以上＝赤）。
+- T1b：InfraMaintRate＝0（保守 0＝建設だけ）の盤面で同じ（旗 0 は建設の線路の需要のある州が 1 以上）。
+- T1c：IndInvestmentSpeed＝0（建設 0＝保守だけ）の盤面で同じ（旗 0 は保守の線路の需要のある州が 1 以上）。
+- T2：開幕の盤面（機関車の発見の前・Discovery.RailTransport が偽）で EconomyStep と Transport.Step の後、旗 1 は線路と機関車の LastDemand の和が 0（旗 0 は ＞0＝赤＝v の低）。
+- T3：旗 1 で、機関車を発見済み・全ての州の RailTrack 0・線路と機関車の在庫あり・投資家の貯蓄ありの盤面で、EconomyStep の後の Transport.Step が RailTrack の和を増やす（旗 0 の増え方は記録）。
+- T4：InfraMaintRate＝0・IndInvestmentSpeed を大きくした（予算で縛る）盤面で、旗 1 の線路と機関車を除く全ての財の LastDemand の和が旗 0 以上の州が全て、旗 0 より大きい州が 3 以上（建設の単価が下がり、同じ予算が材料と工賃へ回る）。
+突然変異（使い捨ての木・紙の表）
+| 突然変異 | T1a | T1b | T1c | T2 | T3 | T4 |
+| M1 旗 1 で建設の線路と機関車の需要を残す | 赤 | 赤 | 緑 | 赤 | 緑 | 緑 |
+| M2 旗 1 で保守の線路と機関車の需要を残す | 赤 | 緑 | 赤 | 赤（開幕の保守＞0） | 緑 | 緑 |
+| M3 旗を読まない（常に旧） | 赤 | 赤 | 赤 | 赤 | 緑 | 赤 |
+| M4 Transport の BuyToward（線路）を飛ばす | 緑 | 緑 | 緑 | 緑 | 赤 | 緑 |
+| M5 旗 1 で建設の単価に線路と機関車を残す | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+- 旗 0 で門が落ちること（紙）：P1 の旗 0 の世界で使い道 1 は全ての帯で ＞0・1780〜1799 も 5.975e6＝T1 と T2 は旗 0 で赤。
+記録（門にしない）
+- 使い道 1÷(1＋2)（r1437 の q4_sinks と paper_ri の P1 を腕 B の生で）。線路と機関車の値段・在庫・産出（P2）・工場の数・DeadProdBankrupt。consf の縛られた割合（P5）。型 K と型 C の届き（q2b・q6 の形・材料があれば）。英と清の工業化度。旗 1 の成績表が旗 0 と違う行の数。nullgate・ng.sh（基準 ng1439_20261128）・開幕の 1000 倍以上・名目 GDP 0 の続き（gdp_zero10）・英の国債の不履行の種の数。
+
+■ 計算量の割り当て
+- 予言 −0.2〜+0.5 秒〈推〉（式を減らす・軌道の変化で工場の数が動く）。割り当て 1.0 秒（余りは S11 で約 21.0 秒）。
+
+■ 腕
+- ident（旗 0 の器）：PRUNE=1 bash scripts/instruments/ident/ident.sh run c155riz --tree <器の木> --tests-delta <足した試験の数> --work D:/PoB_work/ident_c155ri。
+- 腕 B：INS=1・10 種・種 1〜10・作業 D:/PoB_work/c155ri_work・表 trrail,railspend,stproc,trnation,sellr,region,nation,scalars,pxmonth,fiscal に、読み手が開く wars,wexit,migration,stock,casualty,spend,consf,factory,cons を足す（約 4.7GB〈推〉）。起こす直前に D: の空き 41GB 以上。
+- 種 11〜20 は回さない（合流）。形の変え直しは 1 回だけ。
