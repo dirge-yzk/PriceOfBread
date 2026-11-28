@@ -49,7 +49,7 @@ public static partial class Instruments
         return slack > 0 ? System.Math.Pow(slack, c.ImmigrationAbsorbExponent) : 0.0;
     }
 
-    static double McRoom(Region r)   // (1436) 旗 1 の写し：農村の空き（耕地 ≥1e8 は耕地のまま）＋職の空き（一般の労働の足りない量×人力の売り手の頭数÷人力の産出）
+    static double McRoom(Region r, Coefficients c)   // (1436) 旗 1 の写し：農村の空き（耕地 ≥1e8 は耕地のまま）＋職の空き（一般の労働の足りない量×人力の売り手の頭数÷人力の産出・(1443) 旗 JobRoomSaturating 1＝÷(人力の産出＋足りない量)）
     {
         double rural = 0; foreach (var p in r.Pops) if (!p.IsUrban) rural += p.Size;
         double room = r.ArableLand >= 1e8 ? r.ArableLand : (r.ArableLand > rural ? r.ArableLand - rural : 0.0);
@@ -57,7 +57,9 @@ public static partial class Instruments
         double heads = 0, output = 0;
         foreach (var s in r.Producers)
             if (s.GoodId == Catalog.LaborId && !s.Bankrupt && s.Inputs.Count == 0 && s.RecipeName.Length == 0 && (uint)s.LaborPopIndex < (uint)r.Pops.Count) { heads += r.Pops[s.LaborPopIndex].Size; output += s.Output; }
-        return output > 0 ? room + heads * r.Markets[Catalog.LaborId].LastShortage / output : room;
+        double sh = r.Markets[Catalog.LaborId].LastShortage;
+        if (c.JobRoomSaturating > 0) return room + heads * sh / (output + sh);
+        return output > 0 ? room + heads * sh / output : room;
     }
 
     static double McEra(World w, Coefficients c) => c.EraFactor(w.WorldTechLevel, c.EraMigrationScale);   // 距離の尺度の時代の係数（エンジンの移民と同じ入力＝その国の世界の技術先端）
@@ -131,7 +133,7 @@ public static partial class Instruments
                 var r = all[d].R;
                 double rate = Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter).Value;
                 domCap[d] = c.ReceiveCapByRoom > 0   // (1436) 旗 ReceiveCapByRoom 1 の写し＝行き先の空き（計器が州の POP と売り手から自分で数える）×率×(食×住居)^指数
-                    ? rate * McRoom(r) * McAbsorbFh(r, c)
+                    ? rate * McRoom(r, c) * McAbsorbFh(r, c)
                     : rate * r.SumPopulation() * McAbsorb(r, c);
             }
             start = end;
@@ -188,10 +190,13 @@ public static partial class Instruments
                 }
             }
         }
+        double xbRate = sc.ImmigrationReceiveCapPerQuarter.Value;
         for (int x = 0; x < m; x++)
         {
             var r = all[x].R;
-            xbCap[x] = sc.ImmigrationReceiveCapPerQuarter.Value * r.SumPopulation() * lawCap[all[x].N] * McAbsorb(r, sc);
+            xbCap[x] = sc.CrossBorderCapByRoom > 0   // (1443) 旗 CrossBorderCapByRoom 1 の写し＝率×行き先の空き（計器が自分で数える）×法の率×(食×住居)^指数
+                ? xbRate * McRoom(r, sc) * lawCap[all[x].N] * McAbsorbFh(r, sc)
+                : xbRate * r.SumPopulation() * lawCap[all[x].N] * McAbsorb(r, sc);
             rows.Add(new MigcapRow(all[x].W, r, r.FoodFill, all[x].Opp, domOld[x], domNew[x], domCap[x], xbOld[x], xbNew[x], xbCap[x]));
         }
         return rows;

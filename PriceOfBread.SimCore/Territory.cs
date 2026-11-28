@@ -84,7 +84,7 @@ public static class Territory
     private static double ReceiveScale(Region dst, double planned, Coefficients c)
     {
         double cap = c.ReceiveCapByRoom > 0
-            ? (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst) * AbsorbFoodHousing(dst, c)).Value   // (1436) 旗 1＝行き先の空き×率×(食×住居)^指数
+            ? (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst, c) * AbsorbFoodHousing(dst, c)).Value   // (1436) 旗 1＝行き先の空き×率×(食×住居)^指数
             : (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * dst.SumPopulation() * AbsorbCap(dst, c)).Value;
         return planned <= cap ? 1.0 : cap > 0 ? cap / planned : 0.0;
     }
@@ -140,12 +140,14 @@ public static class Territory
         return Math.Pow(slack, c.ImmigrationAbsorbExponent);
     }
 
-    /// <summary>(1436) c154ha：国内の受け入れの上限の〈量〉＝行き先の空き（千人）＝農村の空き max(0, 耕地−農村)＋職の空き。耕地 ≥1e8 は土地の制約なし（LandFactor と同じ切り）。</summary>
-    internal static double ReceiveRoom(Region r)
-        => (r.ArableLand >= 1e8 ? r.ArableLand : Math.Max(0.0, r.ArableLand - r.SumRuralPopulation())) + JobRoom(r);
+    /// <summary>(1436) c154ha：受け入れの上限の〈量〉＝行き先の空き（千人）＝農村の空き max(0, 耕地−農村)＋職の空き。耕地 ≥1e8 は土地の制約なし（LandFactor と同じ切り）。
+    /// 国内（ReceiveScale）と越境（MultiNationSim.MigrateBetweenNations・旗 CrossBorderCapByRoom 1）が呼ぶ 1 本。</summary>
+    internal static double ReceiveRoom(Region r, Coefficients c)
+        => (r.ArableLand >= 1e8 ? r.ArableLand : Math.Max(0.0, r.ArableLand - r.SumRuralPopulation())) + JobRoom(r, c);
 
-    /// <summary>(1436) 職の空き（千人）＝一般の労働の市場の前の清算の足りない量（LastShortage・労働の単位）を、人力の売り手の頭数÷人力の産出で頭数へ換えた物。人力の産出 0 は 0。</summary>
-    internal static double JobRoom(Region r)
+    /// <summary>(1436) 職の空き（千人）＝一般の労働の市場の前の清算の足りない量（LastShortage・労働の単位）を頭数へ換えた物。
+    /// 旗 JobRoomSaturating 1（(1443)）＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数）。0＝頭数×不足÷人力の産出（人力の産出 0 は 0）。</summary>
+    internal static double JobRoom(Region r, Coefficients c)
     {
         if (Catalog.LaborId >= r.Markets.Length) return 0.0;
         double shortage = r.Markets[Catalog.LaborId].LastShortage;
@@ -156,6 +158,7 @@ public static class Territory
             if (s.GoodId != Catalog.LaborId || s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count) continue;
             heads += r.Pops[s.LaborPopIndex].Size; output += s.Output;
         }
+        if (c.JobRoomSaturating > 0) return heads * shortage / (output + shortage);   // (1443) 不足＞0＝分母は正
         return output > 0 ? heads * shortage / output : 0.0;
     }
 
