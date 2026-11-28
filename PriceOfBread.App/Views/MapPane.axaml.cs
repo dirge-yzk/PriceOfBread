@@ -167,7 +167,49 @@ public partial class MapPane : UserControl
         _landLod = want;
         var src = lods[want].Bmp;
         foreach (var img in _landImgs) if (img is not null) img.Source = src;
-        (DataContext as ViewModels.GameViewModel)?.SetMapLod(lods[want].Ss <= 1.0);   // 政治塗りも同じ帯で1倍の写しへ
+        (DataContext as ViewModels.GameViewModel)?.SetMapLod(lods[want].Ss <= 1.0);   // 政治塗りも同じ帯で1倍の写しへ        ApplyGroundLod(s);
+    }
+
+    /// <summary>陸の下地＝羊皮紙の紙の地（2026-11-28・画像担当 Codex の依頼 01・1024px の継ぎ目なしのタイル）。
+    /// 地図の単位 GroundTile ごとに 1 枚を敷く（2000 の約数＝東西の継ぎ目で絵がずれない）。補間は双線形（低）＝縮める比が 1.6 を超えないよう
+    /// 256／512／1024 の写しを倍率で選ぶ（海の絵と同じ考え）。絵が無い時は単色のまま。</summary>
+    private const double GroundTile = 250;
+    private (int Px, IBrush Brush)[]? _groundLods;
+    private int _groundLod = -1;
+
+    private void LoadGround()
+    {
+        if (Controls.Pictures.Load(Controls.Pictures.Of("Map", "parchment")) is not Bitmap src) return;
+        var list = new List<(int, IBrush)>();
+        foreach (int px in new[] { 256, 512 })
+        {
+            var rtb = new RenderTargetBitmap(new PixelSize(px, px), new Vector(96, 96));
+            using (var ctx = rtb.CreateDrawingContext())
+            using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
+                ctx.DrawImage(src, new Rect(0, 0, src.PixelSize.Width, src.PixelSize.Height), new Rect(0, 0, px, px));
+            list.Add((px, GroundBrush(rtb)));
+        }
+        list.Add((src.PixelSize.Width, GroundBrush(src)));
+        _groundLods = list.ToArray();
+        RenderOptions.SetBitmapInterpolationMode(MapGround, BitmapInterpolationMode.LowQuality);
+    }
+
+    private static IBrush GroundBrush(Bitmap bmp) => new ImageBrush(bmp)
+    {
+        TileMode = TileMode.Tile,
+        Stretch = Stretch.Fill,
+        DestinationRect = new RelativeRect(0, 0, GroundTile, GroundTile, RelativeUnit.Absolute),
+    };
+
+    private void ApplyGroundLod(double scale)
+    {
+        if (_groundLods is not { } g) return;
+        double need = GroundTile * scale / 1.6;   // 画面での 1 枚の大きさ÷1.6 以上の画素を持つ最も小さい写し
+        int want = g.Length - 1;
+        for (int k = 0; k < g.Length; k++) if (g[k].Px >= need) { want = k; break; }
+        if (want == _groundLod) return;
+        _groundLod = want;
+        MapGround.Fill = g[want].Brush;
     }
 
     /// <summary>焼いた絵の縮小写し（起動時に1回）。地図単位あたり ss px。</summary>
@@ -205,6 +247,7 @@ public partial class MapPane : UserControl
                 _landImgs[k] = img;
             }
             _landLod = 0;
+            try { LoadGround(); ApplyGroundLod(_scale.ScaleX); } catch (Exception ex) { BootLog.Write("陸の下地の読み込みに失敗: " + ex.Message); }
             ApplyLandLod();
         }
         catch { MapGround.Fill = new SolidColorBrush(SeaColor); /* 背景が出なくても地図の他の層とゲームは動く（致命的にしない） */ }
@@ -555,7 +598,7 @@ public partial class MapPane : UserControl
         }
         var layers = new (string Name, Control C)[]
         {
-            ("塗り", MapPolitical), ("地形", MapTerrainCanvas), ("境目", MapBorderCanvas), ("海", MapSea), ("線", MapEdges), ("文字", MapLabelItems),
+            ("下地", MapBackground), ("塗り", MapPolitical), ("地形", MapTerrainCanvas), ("境目", MapBorderCanvas), ("海", MapSea), ("線", MapEdges), ("文字", MapLabelItems),
         };
         var parts = new List<string> { $"全部 {Ms():F1}" };
         foreach (var (name, c) in layers)
