@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
@@ -146,21 +147,26 @@ public partial class MapPane : UserControl
 
     // 背景の世界地図：SVG（Assets/worldmap.svg）の全 <path> を Avalonia の Geometry に解析し、viewBox(2752.766×1537.631)→仮想(2000×780)へ
     // スケールして1枚のビットマップに焼く。それを東西ループ用に3枚（-2000/0/+2000）MapBackground に敷く。外部SVGライブラリに依存しない（描画安定）。
-    private Bitmap? _landHi, _landMid, _landLo;   // LOD（2026-09-06）：5倍／2.5倍／1倍。2026-11-27 から陸を透かした海の絵（MapSea）
+    /// <summary>海の絵の LOD（2026-09-06・2026-11-28 に段を 3→5）：地図の単位あたりの画素 Ss と絵。最後が焼いた元（5 倍）。
+    /// 2026-11-28 計測：高品質（3 次）の補間で大きい絵を毎回縮めるのが地図の描画の半分以上だった＝補間を双線形（低）にし、
+    /// 縮める比が 1.6 を超えないよう段を細かくした（双線形は 2 倍以上縮めると細い線が欠ける）。メモリ＝1.6 倍 約 16MB・3.5 倍 約 76MB が増えた分。</summary>
+    private (double Ss, Bitmap Bmp)[]? _landLods;
+    private static readonly double[] LandLodSs = [1.0, 1.6, 2.5, 3.5];
     private readonly Image?[] _landImgs = new Image?[2];
-    private int _landLod = -1;   // 0=lo 1=mid 2=hi（-1＝未設定）
+    private int _landLod = -1;   // _landLods の番号（-1＝未設定）
 
     /// <summary>倍率に応じて背景の解像度を選ぶ。画面1pxあたりの地図単位＝1/scale。焼きの倍率 ss は「地図1単位あたり ss px」なので、scale ≤ ss なら十分。</summary>
     private void ApplyLandLod()
     {
-        if (_landLo is null || _landMid is null || _landHi is null) return;
+        if (_landLods is not { } lods) return;
         double s = _scale.ScaleX;
-        int want = s <= 1.15 ? 0 : s <= 2.6 ? 1 : 2;   // 1倍で足りる帯／2.5倍／5倍（少し余裕を持たせて切替の縁でにじまない）
+        int want = lods.Length - 1;   // 画面の画素密度（s）以上で最も小さい段（少しの拡大は許す）
+        for (int k = 0; k < lods.Length; k++) if (lods[k].Ss >= s * 0.95) { want = k; break; }
         if (want == _landLod) return;
         _landLod = want;
-        var src = want == 0 ? _landLo : want == 1 ? _landMid : _landHi;
+        var src = lods[want].Bmp;
         foreach (var img in _landImgs) if (img is not null) img.Source = src;
-        (DataContext as ViewModels.GameViewModel)?.SetMapLod(want == 0);   // 政治塗りも同じ帯で1倍の写しへ
+        (DataContext as ViewModels.GameViewModel)?.SetMapLod(lods[want].Ss <= 1.0);   // 政治塗りも同じ帯で1倍の写しへ
     }
 
     /// <summary>焼いた絵の縮小写し（起動時に1回）。地図単位あたり ss px。</summary>
@@ -185,12 +191,12 @@ public partial class MapPane : UserControl
             // ★LOD（作者指示2026-09-06「マップスクロールがかなり重い」・実測＝全景のパンが 5倍焼き 174ms/フレーム・2倍 54ms＝縮小描画が支配的）：
             //   5倍の焼き（10000×3900）は寄った時だけ使い、引いた帯では同じ絵を 1倍／2.5倍へ縮小した写しを表示する（画面の画素密度を超える解像度は描かない）。
             //   写しは起動時に1回だけ作る（拡縮1回ずつ）。切替は ClampAndWrap（拡縮の全経路が通る）で倍率を見て行う。
-            _landHi = bmp;
-            _landMid = Downscale(bmp, 2.5);
-            _landLo = Downscale(bmp, 1.0);
+            var swLod = System.Diagnostics.Stopwatch.StartNew();
+            _landLods = LandLodSs.Select(ss => (ss, (Bitmap)Downscale(bmp, ss))).Append((Program.LandSS, bmp)).ToArray();
+            BootLog.Write($"⏱ 海の絵の縮めた写し {_landLods.Length - 1} 枚 {swLod.ElapsedMilliseconds}ms");
             for (int k = 0; k <= 1; k++)   // ★2026-08-02：世界の複製は**2枚で足りる**。ClampAndWrap が translate.X を (−period, 0] に折り返し、period = 2000×scale ≥ viewport
             {
-                var img = new Image { Source = _landLo, Width = MapData.MapWidth, Height = MapData.MapHeight, Stretch = Stretch.Fill };
+                var img = new Image { Source = _landLods[0].Bmp, Width = MapData.MapWidth, Height = MapData.MapHeight, Stretch = Stretch.Fill };
                 RenderOptions.SetBitmapInterpolationMode(img, Program.LandInterp == "LowQuality" ? BitmapInterpolationMode.LowQuality : Program.LandInterp == "MediumQuality" ? BitmapInterpolationMode.MediumQuality : BitmapInterpolationMode.HighQuality);
                 Canvas.SetLeft(img, k * MapData.MapWidth);
                 Canvas.SetTop(img, 0);
@@ -531,6 +537,49 @@ public partial class MapPane : UserControl
     // 最小倍率：マップが縦に画面を満たし、かつ横方向もループ用に viewport 幅を超える倍率（max(幅フィット, 高さフィット)）。
     /// <summary>全景（世界全体が入る倍率）へ引く。無人撮影が「州名が消えて国名が出る帯」を必ず撮れるようにするための入口
     /// （2026-09-02＝初期倍率は窓の大きさで決まり、実行ごとに閾値の上下どちらにも転ぶため）。ホイールのズームと同じ経路を使う。</summary>
+    /// <summary>層ごとの描画の重さ（--uishot の計器・2026-11-28 作者「地図のスクロール・拡縮が滑らかでない」）：地図の欄を画面外の絵へ
+    /// reps 回描き、全部・層を 1 つずつ隠した時の平均 ms を 1 行に書く（差＝その層の重さ）。画面外の描画（ソフトウェア）の値＝窓の GPU とは絶対値が違う。
+    /// 他の処理で CPU が混む時があるので、同じ行の中の比で読む。</summary>
+    public void BenchLayers(string label, int reps = 4)
+    {
+        var ps = new PixelSize(Math.Max(1, (int)MapHost.Bounds.Width), Math.Max(1, (int)MapHost.Bounds.Height));
+        if (ps.Width < 2 || ps.Height < 2) return;
+        using var rtb = new RenderTargetBitmap(ps, new Vector(96, 96));
+        double Ms()
+        {
+            rtb.Render(MapHost);   // 1 回目は温め
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < reps; i++) rtb.Render(MapHost);
+            return sw.Elapsed.TotalMilliseconds / reps;
+        }
+        var layers = new (string Name, Control C)[]
+        {
+            ("塗り", MapPolitical), ("地形", MapTerrainCanvas), ("境目", MapBorderCanvas), ("海", MapSea), ("線", MapEdges), ("文字", MapLabelItems),
+        };
+        var parts = new List<string> { $"全部 {Ms():F1}" };
+        foreach (var (name, c) in layers)
+        {
+            bool was = c.IsVisible;
+            c.IsVisible = false;
+            parts.Add($"{name}なし {Ms():F1}");
+            c.IsVisible = was;
+        }
+        // 補間の比べ（海の絵・政治の塗り）：高品質（3 次）→中（双線形＋縮小の段の写し）→低
+        Image[] fills = MapPolitical.Children.OfType<Image>().ToArray();
+        foreach (var (tag, mode) in new[] { ("中", BitmapInterpolationMode.MediumQuality), ("低", BitmapInterpolationMode.LowQuality) })
+        {
+            var keepSea = _landImgs.Select(i => i is null ? BitmapInterpolationMode.Unspecified : RenderOptions.GetBitmapInterpolationMode(i)).ToArray();
+            foreach (var i in _landImgs) if (i is not null) RenderOptions.SetBitmapInterpolationMode(i, mode);
+            parts.Add($"海を{tag} {Ms():F1}");
+            for (int k = 0; k < _landImgs.Length; k++) if (_landImgs[k] is { } i) RenderOptions.SetBitmapInterpolationMode(i, keepSea[k]);
+            var keepFill = fills.Select(RenderOptions.GetBitmapInterpolationMode).ToArray();
+            foreach (var i in fills) RenderOptions.SetBitmapInterpolationMode(i, mode);
+            parts.Add($"塗りを{tag} {Ms():F1}");
+            for (int k = 0; k < fills.Length; k++) RenderOptions.SetBitmapInterpolationMode(fills[k], keepFill[k]);
+        }
+        BootLog.Write($"⏱ 層の重さ[{label}]（倍率 {_scale.ScaleX:F2}・{ps.Width}×{ps.Height}・{reps}回の平均 ms） {string.Join(" ／ ", parts)}");
+    }
+
     public void ZoomToWorld()
     {
         double s = MinScale();

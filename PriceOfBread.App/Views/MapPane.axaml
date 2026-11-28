@@ -15,19 +15,20 @@
                     <!-- 政治の塗り分け（2026-09-02作者指示）：所持州から陸を広げ、他国とぶつかるまで＋上限＝州配置の最長間隔。
                          背景（陸/海）の上・経路グラフの下。東西ループ用に背景と同じ2枚。ヒットテスト無効＝押下は MapHost が受け、
                          州の当たりはこの塗りの割り当て（GameViewModel.MapHitAt）で取る（★F7・2026-09-28：州○の廃止）。 -->
+                    <!-- 補間は低（双線形・2026-11-28）：高品質の 3 次補間は描画の重さの約 3 割だった。塗りはぼかした色なので見た目はほぼ同じ。 -->
                     <Canvas x:Name="MapPolitical" Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
                         <Image Source="{Binding PoliticalFillView}" Canvas.Left="0" Canvas.Top="0" Width="2000" Height="780"
-                               Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                               Stretch="Fill" RenderOptions.BitmapInterpolationMode="LowQuality"/>
                         <Image Source="{Binding PoliticalFillView}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"
-                               Stretch="Fill" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                               Stretch="Fill" RenderOptions.BitmapInterpolationMode="LowQuality"/>
                     </Canvas>
                     <!-- 地形の模様（2026-11-27 作者採択：案 A）：政治の塗りの上に、州の地形ごとのタイルを薄く重ねる。東西ループ用に塗りと同じ2枚。 -->
-                    <Canvas Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
+                    <Canvas x:Name="MapTerrainCanvas" Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
                         <v:MapTerrainLayer Runs="{Binding MapTerrain}" Canvas.Left="0" Canvas.Top="0" Width="2000" Height="780"/>
                         <v:MapTerrainLayer Runs="{Binding MapTerrain}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"/>
                     </Canvas>
                     <!-- 境目の線（2026-11-27）：州と国の境目を、塗りの格子の辺の中点を結んだ滑らかな線で重ねる（旧は塗りに 1 格子幅で焼いていた）。海の下＝海岸で切れる。 -->
-                    <Canvas Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
+                    <Canvas x:Name="MapBorderCanvas" Width="2000" Height="780" ClipToBounds="False" IsHitTestVisible="False">
                         <v:MapBorderLayer Lines="{Binding MapBorders}" Canvas.Left="0" Canvas.Top="0" Width="2000" Height="780"/>
                         <v:MapBorderLayer Lines="{Binding MapBorders}" Canvas.Left="2000" Canvas.Top="0" Width="2000" Height="780"/>
                     </Canvas>
@@ -38,12 +39,12 @@
                     <!-- 地図の線（陸グラフ・海グラフ）＝**1コントロールで一括描画**（2026-08-01）。
                          旧は辺1本ごとに <Line/> を生成しており、3,000〜4,000個の視覚要素がズーム/パンのたびに再レイアウトされて重かった。
                          見た目は変えず、要素数だけ 4,000→1 にする（v:MapEdgeLayer の Render が同じ点・色・太さで描く）。 -->
-                    <v:MapEdgeLayer Edges="{Binding MapEdges}" Width="2000" Height="780" ClipToBounds="False"/>
+                    <v:MapEdgeLayer x:Name="MapEdges" Edges="{Binding MapEdges}" Width="2000" Height="780" ClipToBounds="False"/>
                     <!-- 文字（州名・国名・海盆名）＝最前面。★F7（2026-09-28）：州○の廃止で文字は州の座標を中心に置く（GameViewModel.Map.cs）。
                          ⚠TextBlock は背景が無くても文字の箱で当たる＝押下とホバーを MapHost へ通すため、**ツールチップを持つラベルだけ**当たりを残す
                            （IsHitTestVisible を Tooltip の有無に結ぶ）。州名/国名（Tooltip=null）＝当たり無し＝その下の州に当たる。
                            海盆名（BuildMapLabels で Tooltip あり）＝海の上＝州の当たりを邪魔しない。 -->
-                    <ItemsControl ItemsSource="{Binding MapLabels}" ClipToBounds="False">
+                    <ItemsControl x:Name="MapLabelItems" ItemsSource="{Binding MapLabels}" ClipToBounds="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <Canvas Width="2000" Height="780" ClipToBounds="False"/>
