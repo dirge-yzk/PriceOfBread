@@ -113,3 +113,13 @@
 15. 入れない物：Clamp ±0.2 と ExchangeTradeAdjust・欄と写しの削除（焼き込み）・上書き 6 の②以後（K02・K15 ほか）・pm・App・Display・Runner。
 16. 他の線との重なり：c156rb（Coefficients.p04・p08・p10・EconomyStep・Instruments・DormantIdentityTests の :43・:161・:162 と RetiredFields）・c156sp・c156mp（p08・SelfPlay・Territory・MultiNationSim）
     は Coefficients.p03_debt_money.cs を持たない＝重なり無し。DormantIdentityTests は ZeroDefaultLedger の末尾の 2 行（注と名）だけを触る（rb の行・mp の旗の行と別）。
+
+★2026-11-29 追記（前半の結果の記録・門と規則は変えない）
+- 腕 Z（試験だけの木 37785bd71・D:/PoB_work/wt_c156fx_z）：ident.sh run c156fxz --tests-delta 3 ＝〈判定: 恒等（段 1）〉（測った種で一致）。
+  素の 5 種 b5_20261129_m1446・計器つき 10 種 b10_20261129_m1446_ins と全行バイト一致（183 行）・.cost の件数 45 本・計器の小さい表 290 本バイト一致・注視の表一致・
+  Category!=FullLength 3383（3380＋3）・FullLength 4。出力 measurements/m1450_20261129/identz_check.txt・b5_20261129_m1450z.txt・b10_20261129_m1450z_ins.txt（.cost・.manifest つき）。
+- 突然変異（7 の表）：M0〜M3 とも予言どおり（mut_M*.txt・mtest_M*.txt）。
+- 絞った試験（係数 0 の木 70be4421b）：471 件のうち 3 件赤＝WriterRatchetTests の計算量の宣言の表（9 で〈軌道の件数を写した行は変わりうる〉と予言した型）。
+  ★(749) で 3 行を取り直した（ClaimProducers 2129→1885・DeadProdBankrupt 1455→1530・DiploHegemonScans 4068020→7416572）＝取り直しの後 66 件緑。
+  savetest OK（最大相対差 0）・leakhunt 説明できない増減 0。ほかの 468 件は緑。measurements/m1450_20261129/narrow.txt。
+- 腕 B とフルスイートは後半の担当（14 のまま）。DiploHegemonScans の +82% は 1 種 40 四半期の軌道の写し＝推定の計算量は腕 B の .cost で読む（記録）。
