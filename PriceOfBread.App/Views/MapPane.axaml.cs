@@ -207,10 +207,10 @@ public partial class MapPane : UserControl
     private static readonly Color LandColor = Color.FromRgb(0xAE, 0xA0, 0x76);
     private static readonly Color SeaColor = Color.FromRgb(0x16, 0x31, 0x4E);
     /// <summary>海岸沿いの線（2026-11-27・古い地図の描き方）：海岸からの距離（地図の単位＝幅 2000 が経度 360°）と色。外ほど海の色に近い。</summary>
-    private static readonly (double Dist, Color Color)[] CoastRings =
-        [(1.0, Color.FromRgb(0x2A, 0x50, 0x73)), (2.2, Color.FromRgb(0x22, 0x44, 0x66)), (3.6, Color.FromRgb(0x1C, 0x3B, 0x5B))];
-    /// <summary>海岸沿いの線の太さ（地図の単位）。</summary>
-    private const double CoastRingWidth = 0.22;
+    /// 最初の 1 本＝海岸線そのもの（2026-11-28 作者「国境線を海側にも＝領土を囲う」：暗い線で陸を縁取る。国の色の帯は MapFill が陸の側に塗る）。太さも地図の単位。
+    private static readonly (double Dist, double Width, Color Color)[] CoastRings =
+        [(0.16, 0.32, Color.FromRgb(0x14, 0x0E, 0x08)),
+         (1.0, 0.22, Color.FromRgb(0x2A, 0x50, 0x73)), (2.2, 0.22, Color.FromRgb(0x22, 0x44, 0x66)), (3.6, 0.22, Color.FromRgb(0x1C, 0x3B, 0x5B))];
 
     /// <summary>背景の絵＝**陸を透かした海**（2026-11-27）。海の色・海岸沿いの線・湖を不透明に、陸を透明に焼く。陸の色は下地（MapGround）が出し、
     /// 政治の塗りと地形の模様はこの絵の下に入る＝塗りの格子の段々を SVG の滑らかな海岸線が切り落とす。</summary>
@@ -281,10 +281,9 @@ public partial class MapPane : UserControl
             }, _ => { });
             DistanceField(dist, gw, gh);
             double maxD = 0;
-            foreach (var (d, _) in CoastRings) maxD = Math.Max(maxD, d);
-            float far = (float)((maxD + CoastRingWidth) * ss / H + 2);   // これより遠い所に線は無い（半分の解像度の画素）
-            var rings = CoastRings.Select(r => (D: r.Dist * ss, C: r.Color)).ToArray();   // 距離は焼きの画素
-            double half = CoastRingWidth * ss / 2;
+            foreach (var (d, wd, _) in CoastRings) maxD = Math.Max(maxD, d + wd);
+            float far = (float)(maxD * ss / H + 2);   // これより遠い所に線は無い（半分の解像度の画素）
+            var rings = CoastRings.Select(r => (D: r.Dist * ss, Half: r.Width * ss / 2, C: r.Color)).ToArray();   // 距離と太さは焼きの画素
             System.Threading.Tasks.Parallel.For(0, ph, () => new byte[pw * 4], (y, _, row) =>
             {
                 System.Runtime.InteropServices.Marshal.Copy(addr + (nint)y * rowBytes, row, 0, pw * 4);
@@ -301,7 +300,7 @@ public partial class MapPane : UserControl
                         float d00 = dist[r0 + x0], d01 = dist[r0 + x1], d10 = dist[r1 + x0], d11 = dist[r1 + x1];
                         if (d00 > far && d01 > far && d10 > far && d11 > far) continue;
                         double d = ((d00 * (1 - tx) + d01 * tx) * (1 - ty) + (d10 * (1 - tx) + d11 * tx) * ty) * H;   // 焼きの画素
-                        foreach (var (rd, rc) in rings)
+                        foreach (var (rd, half, rc) in rings)
                         {
                             double cov = Math.Clamp(half + 0.5 - Math.Abs(d - rd), 0, 1);
                             if (cov <= 0) continue;

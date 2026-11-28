@@ -17,7 +17,10 @@ public sealed class MapBorderLayer : Control
     /// <summary>線の太さ（地図の単位＝幅 2000 が経度 360°）。旧の焼き込みの線は 1 格子＝約 0.56。州の境目は細く薄く、国境は太く濃く（支配度で塗りが混ざっても国の形が読める）。</summary>
     private const double LineWidth = 0.3, NationWidth = 0.9;
     private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.FromArgb(110, 0, 0, 0)), LineWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
-    private static readonly IPen NationPen = new Pen(new SolidColorBrush(Color.FromArgb(200, 20, 14, 8)), NationWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
+    private static readonly IPen NationPen = new Pen(new SolidColorBrush(Color.FromArgb(220, 20, 14, 8)), NationWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
+    /// <summary>国境の芯（2026-11-28 作者「国境は 2 本の線で区切る」）：太い暗い線の中に明るい芯を通す＝暗い線が 2 本に見え、その外側に両国の色の帯（MapFill）が来る。</summary>
+    private const double CoreWidth = 0.36;
+    private static readonly IPen CorePen = new Pen(new SolidColorBrush(Color.FromArgb(235, 0xE6, 0xDA, 0xB4)), CoreWidth, lineJoin: PenLineJoin.Round, lineCap: PenLineCap.Round);
 
     public static readonly StyledProperty<BorderLines?> LinesProperty =
         AvaloniaProperty.Register<MapBorderLayer, BorderLines?>(nameof(Lines));
@@ -63,7 +66,7 @@ public sealed class MapBorderLayer : Control
         if (!ReferenceEquals(lines, _builtFor)) Rebuild(lines);
         var sw = System.Diagnostics.Stopwatch.StartNew();
         if (_geo is not null) ctx.DrawGeometry(null, LinePen, _geo);
-        if (_nationGeo is not null) ctx.DrawGeometry(null, NationPen, _nationGeo);
+        if (_nationGeo is not null) { ctx.DrawGeometry(null, NationPen, _nationGeo); ctx.DrawGeometry(null, CorePen, _nationGeo); }
         if (sw.ElapsedMilliseconds >= 8 && _slowLogs++ < 5) BootLog.Write($"⏱ 境目の線の描画 {sw.ElapsedMilliseconds}ms（点 {lines.Points}）");
     }
 }
