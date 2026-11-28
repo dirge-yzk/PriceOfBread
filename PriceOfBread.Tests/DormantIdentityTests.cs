@@ -42,6 +42,8 @@ public class DormantIdentityTests
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。
         // ★NoContactCollapseBlank（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
+        // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T5z）。
+        // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T7z）。
         // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T1z）。
         "SilverParityDemandWeighted",   // (807) c12sv 銀の平価の注入の対数平均を州の金鉱の需要で重みづける旗（0＝州ごとに等しい 1 票＝今の形・番人 SilverParityDemandWeightedTests）
         // ★CapitalClaimCancelFromLedger（(828) c66dw 消えた請求権の額を外資の負債の台帳の差で書く）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は CapitalCouponWriteDownTests の Theory（旗を明示）。

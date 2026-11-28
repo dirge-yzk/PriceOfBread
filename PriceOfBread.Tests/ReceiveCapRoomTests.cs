@@ -102,20 +102,27 @@ public class ReceiveCapRoomTests
         Assert.True(Math.Abs(ga / capA - 1.0) < 1e-6 && Math.Abs(gb / capB - 1.0) < 1e-6, $"受け取り A={ga}（上限 {capA}）B={gb}（上限 {capB}）＝上限が律速の盤面で上限と同じはず");
     }
 
-    /// <summary>職の空きだけの行き先（農村＞耕地＝LandFactor＜1）：一般の労働の足りない量 5 単位を、人力の売り手の頭数÷人力の産出で頭数へ換えた空き。</summary>
+    /// <summary>職の空きだけの行き先（農村＞耕地＝LandFactor＜1）：一般の労働の足りない量 5 単位を、人力の売り手の頭数×不足÷(人力の産出＋不足) で頭数へ換えた空き（(1443) 旗 JobRoomSaturating 1）。</summary>
     private static (World W, Region A, Region B, double JobA) JobBoard(double flag, double shortage)
     {
-        var (w, _, a, b) = Board(flag, 800.0, 800.0, -0.5, -0.5);
+        var (w, a, b, heads, output) = JobBoard2(flag, shortage, 100.0, 800.0);
+        return (w, a, b, heads * shortage / (output + shortage));   // (1443) 旗 JobRoomSaturating 1 の換算（旧＝頭数×不足÷産出）
+    }
+
+    /// <summary>(1443) JobBoard の広げた形：人力の売り手 1 つあたりの産出 perOutput と行き先 A・B の人口 pop を置く。頭数と人力の産出の和を返す（期待の式は試験の側で組む）。</summary>
+    private static (World W, Region A, Region B, double Heads, double Output) JobBoard2(double flag, double shortage, double perOutput, double pop)
+    {
+        var (w, _, a, b) = Board(flag, pop, pop, -0.5, -0.5);
         double heads = 0, output = 0; int n = 0;
         foreach (var s in a.Producers)
         {
             if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.Inputs.Count != 0 || s.RecipeName.Length != 0 || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
-            s.Output = 100.0; heads += a.Pops[s.LaborPopIndex].Size; output += 100.0; n++;
+            s.Output = perOutput; heads += a.Pops[s.LaborPopIndex].Size; output += perOutput; n++;
         }
         Assert.True(n >= 1 && heads > 0, $"前提が崩れた：A に人力の労働の売り手が無い（{n}）");
         Assert.True(Territory.LandFactor(a, Rural(a), w.Coef) < 1.0, "前提が崩れた：A の土地の項が 1");
         a.Markets[Catalog.LaborId].LastShortage = shortage;
-        return (w, a, b, heads * shortage / output);
+        return (w, a, b, heads, output);
     }
 
     [Fact]
@@ -135,5 +142,106 @@ public class ReceiveCapRoomTests
         double a0 = Total(a);
         Territory.Step(w, w.Coef);
         Assert.True(Total(a) - a0 > 0, "職の空きのある行き先の受け取りが 0");
+    }
+
+    // ===== (1443) c155ha2：旗 JobRoomSaturating（職の空き＝頭数×不足÷(産出＋不足)）と旗 CrossBorderCapByRoom（越境の上限の量＝行き先の空き）。
+    // 事前登録 measurements/m1443_20261128_prereg_ha2.txt。⚠突然変異（measurements/m1443_20261128/mutants.txt）：
+    // M1 分母の＋不足を外す＝T5 赤／M2 越境の空きを人口へ戻す＝T7 赤／M3 旗 A を読まない＝T5 赤。
+
+    [Fact]
+    public void T5_人力の産出が0の近くでも職の空きは頭数を超えない()
+    {
+        var (w, a, b, heads, output) = JobBoard2(1.0, 5.0, 1e-9, 20.0);
+        w.Coef.JobRoomSaturating = 1.0;
+        double jr = Territory.JobRoom(a, w.Coef);
+        Assert.True(jr > 0 && jr <= heads * (1 + 1e-9), $"職の空き {jr}（頭数 {heads}・人力の産出 {output}）＝頭数を超えた");
+        var (ga, gb) = Gains(w, a, b);
+        double capA = CapByRoom(w.Coef, heads * 5.0 / (output + 5.0));
+        Assert.True(Math.Abs(ga / capA - 1.0) < 1e-6, $"受け取り A={ga}（上限 {capA}・頭数 {heads}）＝上限が律速の盤面で上限と同じはず");
+        Assert.True(gb == 0.0, $"空き 0 の B へ受け取り {gb}");
+    }
+
+    [Fact]
+    public void T5z_旗0は人力の産出が0の近くで職の空きが膨らむ旧の形のまま()
+    {
+        var (w, a, _, heads, _) = JobBoard2(1.0, 5.0, 1e-9, 20.0);
+        w.Coef.JobRoomSaturating = 0.0;
+        double jr = Territory.JobRoom(a, w.Coef);
+        Assert.True(jr > heads * 1e6, $"旗 0 の職の空き {jr}（頭数 {heads}）＝旧の形（頭数×不足÷産出）は膨らむはず");
+    }
+
+    [Fact]
+    public void T6_人力の産出が不足より十分大きければ旧の換算と1パーセント以内()
+    {
+        var (w, a, _, heads, output) = JobBoard2(1.0, 5.0, 1e4, 800.0);
+        w.Coef.JobRoomSaturating = 1.0;
+        double ratio = Territory.JobRoom(a, w.Coef) / (heads * 5.0 / output);
+        Assert.True(ratio >= 0.99 && ratio <= 1.0, $"新÷旧の換算 {ratio}（人力の産出 {output}・不足 5）");
+    }
+
+    private static double Mass(Region r) { double m = 0; foreach (var p in r.Pops) if (!p.IsSoldier && (p.ClassId == PopClass.Peasant || p.ClassId == PopClass.Worker)) m += p.Size; return m; }
+
+    /// <summary>越境：英仏米普露西を 1 四半期回した盤面・率 1e-4・距離の尺度 0。米の居る階級の同じ 2 州 A・B の人口を popA・popB に、農村の空きを 1.0 ずつ・職の空き 0・住居 0.8・食 1 に置き、機会を世界の最大の 3 倍＋1 に上げる。</summary>
+    private static (MultiNationSim Sim, Region A, Region B) CrossBoard(double flagB, double popA, double popB)
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("アメリカ"),
+                                      WorldData.ByName("プロイセン"), WorldData.ByName("ロシア"), WorldData.ByName("スペイン")], seed: 1789,
+                                     coef: new Coefficients { ImmigrationReceiveCapPerQuarter = new RatePerQuarter(1e-4) }) { DiplomacyFrozen = true };
+        foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+        sim.Diplomacy.Log.Enabled = false;
+        sim.StepQuarter();
+        var c = sim.Coef;
+        c.CrossBorderCapByRoom = flagB;
+        c.MigrationDistanceScale = 0;
+        var us = sim.Nations.First(n => n.World.SelfPower?.BaseName == "アメリカ").World;
+        var cand = us.Regions.Where(r => r.SumPopulation() >= 1.0 && Rural(r) > 0 && Mass(r) > 0).ToList();
+        Region? A = null, B = null;
+        for (int i = 0; i < cand.Count && A is null; i++)
+            for (int j = i + 1; j < cand.Count; j++)
+                if (Mask(cand[i]) == Mask(cand[j])) { A = cand[i]; B = cand[j]; break; }
+        Assert.True(A is not null && B is not null, "前提が崩れた：米に居る階級の同じ 2 州が無い");
+        foreach (var (r, pop) in new[] { (A!, popA), (B!, popB) })
+        {
+            double k = pop / Total(r);
+            foreach (var p in r.Pops) p.Size *= k;
+            r.ArableLand = Rural(r) + 1.0;
+            r.HousingFill = Housing;
+            r.FoodFill = 1.0;
+            if (Catalog.LaborId < r.Markets.Length) r.Markets[Catalog.LaborId].LastShortage = 0;
+        }
+        double oMax = 0;
+        foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { double o = Territory.Opportunity(r, c); if (double.IsFinite(o)) oMax = Math.Max(oMax, o); }
+        double target = 3 * oMax + 1;
+        foreach (var r in new[] { A!, B! }) r.ProductivityBonus *= target / Territory.Opportunity(r, c);
+        Assert.Equal(ImmigrationLaw.Open, us.ImmigrationRestriction);
+        return (sim, A!, B!);
+    }
+
+    private static (double A, double B) CrossGains(MultiNationSim sim, Region a, Region b)
+    {
+        double a0 = Mass(a), b0 = Mass(b);
+        sim.MigrateBetweenNations();
+        return (Mass(a) - a0, Mass(b) - b0);
+    }
+
+    [Fact]
+    public void T7_越境の上限は同じ空きなら行き先の人口に依らない()
+    {
+        var (sim, a, b) = CrossBoard(1.0, 10.0, 1000.0);
+        double cap = sim.Coef.ImmigrationReceiveCapPerQuarter.Value * 1.0 * Math.Pow(Housing, 2.0);
+        var (ga, gb) = CrossGains(sim, a, b);
+        Assert.True(ga > 0 && gb > 0, $"前提が崩れた：受け取りが無い A={ga} B={gb}");
+        Assert.True(Math.Abs(gb / ga - 1.0) < 1e-6, $"越境の受け取りの比 B÷A={gb / ga}（空きが同じ＝1 のはず・旧の形は人口の比 100）");
+        // 上限に届く（1e-9 千人未満の流れは MigrateBetweenNations が落とす＝上限のわずかに下）・上限を超えない
+        Assert.True(ga <= cap * (1 + 1e-9) && gb <= cap * (1 + 1e-9) && ga > 0.99 * cap && gb > 0.99 * cap, $"越境の受け取り A={ga} B={gb}（上限 {cap}＝率×空き×住居²）");
+    }
+
+    [Fact]
+    public void T7z_旗0の越境の上限は行き先の人口に比例した旧の形のまま()
+    {
+        var (sim, a, b) = CrossBoard(0.0, 10.0, 1000.0);
+        var (ga, gb) = CrossGains(sim, a, b);
+        Assert.True(ga > 0 && gb > 0, $"前提が崩れた：受け取りが無い A={ga} B={gb}");
+        Assert.True(gb / ga > 10.0, $"旗 0 の越境の受け取りの比 B÷A={gb / ga}（旧の形＝人口に比例）");
     }
 }
