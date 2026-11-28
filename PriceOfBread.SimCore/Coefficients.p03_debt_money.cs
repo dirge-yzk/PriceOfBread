@@ -57,7 +57,7 @@ public sealed partial class Coefficients
     public double InterestRateEffect = 1.5;   // 金利が貸出意欲を抑える強さ＝貸出 ×clamp(1−これ×金利)
     public double PolicyRateBondWeight = 0.02;   // 政策金利→国債金利の上乗せ（高金利＝政府の借入も高くつく）
     public double PolicyRateCapitalDraw = 1.0;   // 政策金利→外資の引き付け（高金利が資本を呼ぶ＝carry/正貨還流。uniform分は ret−worldRate で相殺＝相対金利差が効く）
-    public double PolicyRateFxWeight = 0.2;      // 政策金利→自国通貨高（高金利でペッグ防衛・減価を抑える）
+    public double PolicyRateFxWeight = 0.0;      // 政策金利→為替の目標の偏り＝(1450) c156fx で 0（近道の一掃 N11・長い道＝金利→収益→資本の流れ→CumulativeTradeFlow→貿易の項が残る）
     public double ConfidenceSpeed = 0.02;     // 信頼が育つ速さ（月次・遅い＝過信は平穏の年月が育てる。ミンスキー）
     public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（速い＝取り付けは一夜。非対称が恐慌の形を作る）
     public double PanicSensitivity = 2.5;   // 平穏線を割った充足の不足幅→信頼目標の下げ感応度
