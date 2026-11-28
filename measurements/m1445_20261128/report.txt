@@ -1,0 +1,80 @@
+(1445) c155iv 読む線：貯蓄 0 以下の州の投資家が既存の貸しから借りられない理由と、貯蓄が負になる道（コードを書かない・コミット 0・worktree なし・腕 0）
+木：main b7795acdb1（読むだけ）。基準の生：D:/PoB_work/keep_1439/base_ins（M・計器つき 10 種）。
+台本：D:/PoB_work/r1445_work/scripts/instruments/r1445/（q0_tier・q1_cls・q2_trrail・q3_collapse・q3b_alive・q4_cpop・q5_ri・q6_ktable・q7_loss・どれも <raw> <out> <種の始め> <種の終わり>）。
+名簿の取り直しは r1437 の scripts/instruments/r1437/q1c_roster.py をそのまま keep_1439 で回した（tier1900 は q0_tier.py）。出力：D:/PoB_work/r1445_work/out/。
+
+■ 名簿を m1439 で取り直した（out/q1c_roster.txt・q1c_rows.tsv）
+- 止まった州×種 63（本国格 36・植民地格 27）。m1437（keep_1432）の 78 から変わった。
+- 型 K（本国格で、調達が貯蓄で削られた財×月が半分以上）＝20 州×種：ペルシャ（種 4・5・7）・オヨ（3・4・8）・ボルヌ（1）・朝鮮 開城（3）・マイソール（4）・ネパール（7）・モロッコ フェズ（8）。
+- 新しく、清の内陸の本国の州（アイグン・ハミ・奉天・ハルビン・ウルガ）が〈在庫 0〉の型で入った（国の中の買いの届き÷want 0.84〜1.0）。この線の題の外＝記録。
+
+■ 問い1 投資家の POP が借りる道（ソースは b7795acdb で grep した）
+投資家＝州の region.InvestorPopIndex（資本家・Simulation.cs:515 ほか）。EconomyStep の建設の予算（EconomyStep.cs:1014）と Transport の線路の買い手（Transport.cs:173・:247）はこの 1 つの POP の貯蓄だけを読む。
+| 道 | 場所 | 借り手 | 門 |
+| 1 銀行の与信 Credit.Step | Credit.cs:7〜:124（日ごと） | 首都の州（World.Region＝Regions[0]・World.cs:28）の投資家だけ（:77〜:83・:79）。首都がない場合は全ての POP | 上限＝min(準備×(CreditMultiplier 3−1), 返せる額)・返せる額＝max(0, 首都の投資家の前月の所得)×12×CreditRepayableYears 5（:51〜:58）・取り付け・信頼 Confidence・金利 appetite（:59〜:63）・目標へ月 0.05 で寄る（:72〜:74）。縮める時は投資家の max(0, 貯蓄) まで（:80）。利息は min(利潤, 貯蓄) まで（:104）・未払いの利息の繰り入れ 0 |
+| 2 家計の掛け | EconomyStep.cs:1586〜:1598 | 主食を買う POP | 旗 PopDebtDriven＝0（休眠・DormantIdentityTests:129）＝今は流れない。主食だけ（投資には使えない）・枠＝HouseholdCreditMonths×max(0, 前月の所得)−債務 |
+| 3 手形 | BilateralMarket.cs:699〜:703・:1238〜:1242 | 州の商人の POP（MerchantPop）だけ | 債務 0 なら輸入の予算は無限・払いの不足を Bank.Lend。投資家の買い（Procure）には使えない |
+| 4 国際金融 CapitalMarket.Step | CapitalMarket.cs:14〜:197（四半期） | 国の全ての IsInvestor（兵士でない近代エリート＝資本家・技師・教師・官僚・医者・商人・:200〜:201） | 流入の量は国の収益（Headroom×信用）と世界の平均の差×名目 GDP（:133〜:141）＝投資家の不足を読まない。配る重みは max(0, 貯蓄)（GiveGold :217〜:224）・全員 0 なら人数・残りは国庫 |
+| 5 損失の穴埋め BackstopNegativeSavings | Simulation.cs:2042・:2480〜:2499（月末） | 貯蓄が負の全ての POP | 門なし。外からの与信（World.Outside.Credit）で負の分を 0 まで埋め、LossFinanced に積む。債務は PopDebtDriven 0 で記さない |
+- 投資家（InvestorPopIndex）の定義は 2 つある：EconomyStep と Transport は資本家の 1 POP、CapitalMarket は近代エリートの 6 階級。道 4 の金は資本家に届かなくても国の〈投資家〉に入る。
+
+■ 問い2 型 K の州で、どの門で借りられないか（out/q6_ktable.tsv・q1_cls.tsv・q2_trrail.tsv）
+表のありか（keep_1439/base_ins）：
+- 州×POP の貯蓄・債務・信用の入りの表 cpop_s・cgrp_s は植民地格の州だけ（InstrumentsCearn.cs:741 の CgRows）＝型 K（本国格）には無い。cons_s は計器の 9 国だけ。
+- 使えた表：class_s（国×階級×四半期の人数・貯蓄・負の貯蓄・所得・支払い）・nation_s（creditJudgedDays・creditRepayableBoundDays・creditReserveCapMean・creditRepayableCapMean・foreignCapitalIn）・capcol_s（首都）・trrail_s（呼びの時点の投資家の貯蓄の和 natInvestorSavingsSumPhiLow・0 以下の呼び）。
+20 州×種の数（1870〜1950）：
+- 資本家の人数（国の和・1900 年）：ネパールの 14.6 千人を除き 0.00000027〜0.10 千人＝1 人未満〜100 人。
+- 資本家の所得が負の標本年（9 年のうち）：5〜9（中央 7）。
+- 与信の返せる額の上限が 0 の年：0〜6（中央 4）。残りの年も上限は返せる額の側（creditRepayableBoundDays＝creditJudgedDays・1790 年から全ての年）。
+- 呼びの時点の貯蓄の和が負の年÷呼びのある年：15/16〜55/55（20 州×種のうち 18 が全ての年で負）。0 以下の呼び 0.973〜1.000。
+- 首都の州：テヘラン・オヨ=イレ・ンガザルガム・シュリーランガパトナ・ラサ・フェズの 9 州×種。残りの 11 州×種（イスファハン・シーラーズ・タブリーズ・メシェッド・開城・バンガロール・カトマンズ）は首都ではない＝道 1 の借り手ではない。
+門ごとの読み：
+- 道 1：首都の州では、前月の所得が負で返せる額が 0＝目標の与信 0（Credit.cs:53・:63）。所得が正の年も返せる額は準備の上限の 1〜3%（ペルシャ 種 1 1790 年：準備 7.3e6・返せる額 1.1e5）。首都でない州は借りられない（:77）。
+- 道 2：休眠。道 3：借り手が商人。どちらも型 K の投資家には無い。
+- 道 4：ペルシャ 種 4 の foreignCapitalIn は 1880 年 4.9e6・1910 年 4.4e6（名目 GDP は年 4.0e5）＝流入はある。配る重みは max(0, 貯蓄)＝四半期の時点で資本家の貯蓄は 0 か 1e-4＝取り分≒0。1910 年の近代エリートの貯蓄（技師 2270・官僚 1269・教師 303・医者 234・商人 65）。同じ年の貴族の貯蓄は 3.03e6（国の貯蓄のほぼ全て）＝IsInvestor ではない。
+- 数えられない物（要る列）：州×月の投資家の月初の貯蓄・精算の後の貯蓄・穴埋めの額・Credit.Step が渡した額・CapitalMarket の GiveGold が階級ごとに渡した額（下の計器の素案）。
+
+■ 問い3 貯蓄が負になる道（−4156 の出どころ）
+- ソース：POP の貯蓄を減らす道は、Pop.Take（Model.cs:204・:215＝max(0, 貯蓄) まで）・Procure（InternationalMarket.cs:102＝max(0, 貯蓄) まで）・Transport の買い（Transport.cs:247＝同じ）・運搬 Carry（Model.cs:164＝割合で動かす・符号は変わらない）と、月末の精算 SettleMonth（Model.cs:225＝貯蓄 += 所得−支払い・床なし）。新たに負を作れるのは SettleMonth だけ。
+- 所得が負になる道：工場や産地の付加価値が負のとき、持ち主の取り分 rent＝民間の赤字（EconomyStep.cs:2352〜:2361）を PayOwnerRent が所得に足す（:657）。倒産の門は SmoothedMargin＜FactoryBankruptcyMargin かつ BuiltScale≦Eps かつ サービスでない（:2416〜:2420）。
+- 順：EconomyStep.Run（Simulation.cs:1975・中で SettleMonth＝EconomyStep.cs:2436）→ Transport.Step（:2001）→ … → BackstopNegativeSavings（:2042）。＝呼びの時点（Transport）で負の貯蓄は、精算で作られて、同じ月の末に外からの与信で 0 へ戻る。class_s の四半期の末の負の貯蓄が 0 なのはこのため。
+- 生：ペルシャ 種 4 の資本家の所得は 1910 年 −939／月（人数 1.1e-5 千人）。タブリーズ 種 4 の呼びの時点の貯蓄は 1944 年 −96 から 1948 年 −1018 まで深まる。
+- v の訂正（q7 は自分の州の調達の後）への答え：自分の州の調達は貯蓄を 0 より下げない（InternationalMarket.cs:102）。呼びの時点で和が負なのは、Transport より前に負だった＝精算の所得の負から来た。〈0 以下 99%〉の大半は 0 ではなく負〈推・呼びごとには分けられない〉。
+- 横断（out/q7_loss.tsv）：国×種×標本年（1880〜1949）4,892 のうち資本家の所得が負 1,926（0.39）。そのうち資本家が 1 人未満 1,471（0.76）。負の所得×12÷名目 GDP の中央 0.017・90% 0.045・最大 0.16＝穴埋めの額の目安〈推〉。
+- 上流（out/q3b_alive.tsv）：生きている国×種 603 のうち、1900 年の資本家の人数が 1850 年の 1/100 未満 320・1/10 未満 385。崩れた側の 1900 年の所得が負 171/320、崩れない側 26/283。ペルシャ 9/10 種・オヨ 8・ボルヌ 7。英も種 2 で 0.025・他の 6 種は 0.2〜0.26。清は全種で 1.8〜3.4 倍。崩れる年はペルシャ 種 1 で 1850〜1870 年（388→4.5 千人）。なぜ崩れるかは読んでいない（次の読む線）。
+- 植民地格の州の投資家（out/q4_cpop_s*.tsv・1870〜1950 の四半期の行）：月初の貯蓄 0 以下は 1 人未満の段だけ（14,350/50,250＝0.29）・1 人以上の段は 11/285,500。所得の精算が負は 0.03〜0.07。
+
+■ 問い4 線 ri が先に取る量を差し引くと（out/q5_ri.tsv・紙の読み〈推〉）
+- 型 K の州の資本家の月初の貯蓄は 0（穴埋めで 0 へ戻った後）か 1e-4 程度＝予算 IndInvestmentFrac 0.05×max(0, 貯蓄)≒0。使い道 1 の予算も同じ予算から出る（EconomyStep.cs:1031・:1075）＝型 K の州で ri が空ける量≒0。
+- 上限で読んでも：同じ国×種の使い道 1（国の全ての州の和・1870〜1950）の金は、型 K の州の不足（want−got）×使い道 1 の単価の 0.010〜0.465（11 国×種の中央 0.08）。
+- ＝ri を採っても型 K の不足は残る〈推〉。不足を決めているのは使い道 1 ではなく、資本家の POP が空で所得が負であること。
+
+■ 根ごとの形（〈推〉を含む）
+- 根 A（型 K の直接の根）：資本家の POP が 1 人未満に空いても、州の産地と工場の持ち主のまま残り、赤字の取り分を所得に受ける。精算で貯蓄が負→月末に外からの与信で 0 へ→次の月の予算 0。全ての貸しの門（返せる額・貯蓄の重み）がこの POP を〈所得が負・貯蓄 0〉と読んで閉じる＝門そのものは正しく働いている。
+- 根 B（上流）：資本家の階級が 1850〜1900 年に多くの国で 1/100 未満へ崩れる（生きている国×種の 53%）。
+- 根 C（定義の食い違い）：〈投資家〉が 2 つある（InvestorPopIndex の 1 POP と CapitalMarket.IsInvestor の 6 階級）。国際金融の流入は資本家に届かない。
+- 根 D（帳簿）：穴埋めは外からの与信で、債務を記さない（PopDebtDriven 0）。負の所得の中央は名目 GDP の 1.7%／年。思想⑨・世界プールの湧き口と同じ型の疑い〈推〉。
+
+■ 推奨（AI の案・確証なし）
+- 既存の貸しの門を直しても型 K には届かない〈推〉：どの門も借り手の所得（負）と貯蓄（0）を読む。門を緩めるのは〈返せない相手に貸す〉形＝推奨しない。
+- 案 1（既存の門の直し）：BackstopNegativeSavings の穴埋めを Bank.Lend の 1 本に寄せて債務として記す（休眠の PopDebtDriven の入口 A を点す形）。予算は増えないが、外からの与信の湧き口を銀行の帳簿へ戻し、Credit の門が債務を読めるようにする。挙動は変わる。
+- 案 2（既存の門の直し）：CapitalMarket の配る先と Credit.Step の借り手を、州の InvestorPopIndex と同じ 1 本の定義にそろえる（一元化）。型 K には届かない（その POP の貯蓄が 0）が、根 C の食い違いを閉じる。
+- 先に読む物：根 A と B（資本家の POP が空く道〔PopDecision・移民・相続〕と、空の POP が赤字の産地と工場を持ち続ける道〔倒産の門 BuiltScale≦Eps・サービスの除外〕）。線路の払い手の新しい規則より上流。
+
+■ 次の波の事前登録の素案
+素案 A（恒等・計器 invfin_s）：持ち主 Instruments の新しい 1 ファイル＋InstrumentColumnTests の名簿。州×年（全ての国・本国格を含む）：
+- invK（資本家の POP の人数の最小・平均）・savMonthStartMin／Mean・savAfterSettleMin（精算の直後）・backstopIn（穴埋めの額・州ごと）・ownerRentPos・ownerRentNeg（産地と工場に分けて）・lossProducers（付加価値が負で倒産しない生産者の数を、BuiltScale＞Eps・サービス・利幅の 3 つの理由に分けて）・creditLentIn（Credit.Step が渡した額）・cmGiveCapitalist・cmGiveOtherElite（GiveGold の階級ごとの額）・budgetMean（EconomyStep の予算）。
+- 計器は自分で州と POP を選ぶ（エンジンの局所を受け取らない＝教訓 ①）。門＝ident で〈判定: 恒等〉（10 種・5 種・計器つき 10 種）。突然変異：列を 0 に書く・穴埋めの額の符号を逆にする→計器の試験が赤。旗 0 で落ちる確かめは不要（旗なし）。
+素案 B（読む線）：資本家の階級が崩れる道（根 B）と、空の POP が赤字の持ち主で残る道（根 A）。生は素案 A の表と pop_s・popclose_s。腕 0。
+素案 C（挙動・案 1）：旗 BackstopAsBankLoan。門（両側）：止める線（破綻・発散・空洞化 1/10・計算量 ≦248.5 秒・史実の桁 10 倍）＋単体の機構の試験（盤面：所得が負の POP を 1 つ置く・旗 0 で債務 0〔赤〕・旗 1 で債務＝穴埋めの額・銀行の与信＝債務の和〔保存〕）。突然変異：債務を記さない→赤・額を半分→保存の番人が赤・旗を読まない→赤。上側：穴埋めの額は負の貯蓄を超えない。要る計器は素案 A。
+（素案 C は根 A と B の読みの後。型 K の線路の不足は案 1・2 では閉じない〈推〉。）
+
+■ 作者の問いへの材料（決めない）
+- §0-2 ★(1439) Q2〈線路の払い手を州の投資家の POP だけにするか〉：型 K では、その POP は空で所得が負＝払い手を足さずに既存の貸しで借りる道は無い〈推〉。払い手を広げるか（貴族・近代エリートの貯蓄）、持ち主の空洞を先に直すかは作者の問い。
+- 損失の穴埋めは外からの与信で、債務を記さない（PopDebtDriven 0・作者の裁定の記録は未確かめ）。
+
+■ 記録
+- 作ったフォルダ：D:/PoB_work/r1445_work（plan.txt・report.txt・scripts・out〔1.3MB〕）。合流が measurements/m1445_*/ と scripts/instruments/r1445/ へ写すまで消さない。
+- 読んだ生：keep_1439/base_ins の class_s・nation_s・capcol_s・trrail_s・trstat_s・region_s・railspend_s・cpop_s（10 種）。prodcap_s・factory_s・mintcap_s・cearn_s は見出しと数行だけ。
+- 腕 0。待ち：waitmark 1 回（q4_cpop の背景の仕事）。作りかけの出力の覗き 1 回（q4_cpop.log）。残ったプロセス 0。
+- コミット 0・push 0・worktree 0・.cs の変更 0。

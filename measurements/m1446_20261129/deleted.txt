@@ -1,0 +1,1 @@
+2026-11-29 03:33:24 D:/PoB_work/ident_c155ms2（線 c155ms2 の ident の生・〈判定: 恒等〉・刈った後の 120 本・keepsum measurements/m1446_20261129/keepsum_ident_c155ms2_ins.tsv の後）・D:/PoB_work/ident_c155lk2（線 c155lk2 の ident の生・〈判定: 恒等（段 1）〉・309 本・keepsum_ident_c155lk2_ins.tsv の後）＝指示〈片付け：ident の生…帰属を読み終えたら消す〉・腕 Z の D: の空きのため

@@ -1,0 +1,2 @@
+r1444sd0 start 2026-11-28 22:36:09 tree=b7795acdb15b663a2330664dd0aa917e39bbf599 Dfree=96.07GB heavy=0 armsfree=6
+r1444sd0 end 2026-11-28 22:52:24 rc=0

@@ -1,0 +1,23 @@
+# (1444) c155kp 読む：労使の交渉の弱まり（kappaSum M 3862＝m1432 の 0.29 倍）の分解と帰属
+作業の場所: D:/PoB_work/r1444_work/（台本 r1444/・出力 out/・腕 out_r1444sd0_10/）
+worktree・枝: 作らない（読むだけ・コミットも push もしない）。台本は合流が scripts/instruments/r1444/ へ写す。
+読む木: main b7795acdb1（git archive で腕の木を作る）
+
+読む生（読むだけ）:
+- M  : D:/PoB_work/keep_1439/base_ins/{sbu,dcont,facfloor2,region,pop,nation}_s{1..10}.tsv
+- S11: D:/PoB_work/keep_1439/a11/ 同（種 11〜20）
+- N1 : D:/PoB_work/keep_1439/n1/ 同
+- N2 : D:/PoB_work/keep_1439/n2/ 同
+- m1432 の側（生は消えた）: measurements/m1439_20261128/readM・readN1・readN2・readS11/sbu.txt（kappaSum・wageGain の和だけ）
+  measurements/m1435_20261128_prereg_sd.txt・m1436_*・m1437_20261128/
+
+腕（1 本だけ・指示の問い 2）: r1444sd0＝main の木・POB_COEF FactionFloorByRegion=0;FactionStrengthByMilitancy=0;SatReadersToDiscontent=0
+  計器つき 10 種（種 1〜10）・表 sbu_s,dcont_s,facfloor2_s,region_s,pop_s,nation_s・起こす直前に D: 38GB 以上・heavy_r1444.run
+
+問いと読む列:
+1 分解: sbu_s kappaSum・regionMonths・massN（分母 Σ Bloc2 人口）。分子の Size は参加 π の和＝facfloor2 partK（旗の規則の Σ N π）と dcont partNewK（Σ N max(D,M)＝旧の参加）を同じ盤面で比べる。
+  州ごとの Kappa＞0 の数・分子 Σ Size×Coh は表に無い＝〈数えられない〉（要る列を書く）。
+2 帰属: 腕 r1444sd0 と M の差＝sd の 3 旗、m1432（13210）と腕 r1444sd0 の差＝ha（と rx・tl＝恒等）。
+3 史実の向き: sbu_s の wageGain を年代（1870〜1913）と国（イギリス・プロイセン・アメリカ）で。
+4 Kappa の意味: UnionBargaining.cs:21〜:33・FactionSnapshot.cs:21〜:91・Factions.cs:27〜:60 を読む。
+5 ヌル腕（N1・N2）の幅と並べる（記録だけ）。

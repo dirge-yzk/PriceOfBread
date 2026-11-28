@@ -1,0 +1,1 @@
+FactionFloorByRegion=0;FactionStrengthByMilitancy=0;SatReadersToDiscontent=0

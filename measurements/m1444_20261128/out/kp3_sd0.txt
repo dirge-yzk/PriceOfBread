@@ -1,0 +1,2 @@
+arm	partMilK/partNewK	partK_ff/partNewK	fightHeadsK/partK_ff	milSumDK/partK_ff	fightHeadsK/facSeenTargetK	rowsMatched
+SD0	0.7856	1.0004	0.3240	0.1489	2.7853	147020
