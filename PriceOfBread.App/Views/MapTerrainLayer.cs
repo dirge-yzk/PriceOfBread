@@ -20,10 +20,10 @@ public sealed class MapTerrainLayer : Control
     /// <summary>模様の濃さ（線は黒・下の国の色が読めるように薄く）。</summary>
     private const double InkOpacity = 0.35;
     /// <summary>描く座標の倍率。タイルの筆は層の座標の大きさで一度描かれてから地図の拡大で引き伸ばされる＝倍率 1 だと拡大でぎざぎざになる。
-    /// 形もタイルも K 倍の座標で作り、描く時に 1/K へ戻す（地図の最大の拡大と同じ 5）。</summary>
+    /// 形もタイルも K 倍の座標で作り、描く時に 1/K へ戻す（タイル 1024 px ÷ 64＝16）。</summary>
     private const double K = TilePixels / TileSize;
     /// <summary>タイルの画像の大きさ（px）。筆の大きさを画像と同じにする＝縮めの中間の絵を作らずに画像をそのまま敷く。</summary>
-    private const double TilePixels = 512;
+    private const double TilePixels = 1024;
 
     public static readonly StyledProperty<TerrainRuns?> RunsProperty =
         AvaloniaProperty.Register<MapTerrainLayer, TerrainRuns?>(nameof(Runs));
