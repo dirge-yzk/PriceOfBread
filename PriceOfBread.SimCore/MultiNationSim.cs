@@ -29,7 +29,7 @@ public sealed class MultiNationSim
     private const double DefaultTradeWeightBase = 0.15;              // 交易比重の基準値（初期国の基数・分離独立国の既定）
     private const double EpidemicTransmitSeverityFloor = 0.5;        // 国家間伝播で発症した疫病の重症度の下限（上限は+NextDouble()で1.5まで）
 
-    // splitmix64（Diplomacy.Hash01と同系の混合）：国別乱数種の生成（他16）。
+    // splitmix64（混合関数）：国別乱数種の生成（他16）。
     /// <summary>
     /// 旗 0＝州の数で割る（今の形）／旗が正＝票の和で割る（和が正でなければ 0＝比が不正の扱い）。〔履歴 MultiNationSim.cs#3〕
     /// </summary>
