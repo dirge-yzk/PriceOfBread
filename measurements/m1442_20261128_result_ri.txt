@@ -39,4 +39,4 @@
 ■ 試験
 - 旗 0 の器の ㉘ の束（144 本）：143 緑＋T1b の前提の行（試験のバグ＝保守 0 の盤面でセメントの需要を前提にした）を消して 6/6 緑。
 - 旗 1 の絞った試験（987 本・1 h 7 m）：赤 9＝予言の旧の規則の番人 6（RailLocoDiscoveryTests T1〜T3・RailLocoGateWorldTests T1・T3・T5）・★(749) 軌道の件数 2（WriterRatchetTests DeadProdBankrupt 1231→1365・DiploHegemonScans 4115088→5177480）・台本の名 1（GoodIdGuardTests＝paper_ri.py の変数 GOODS）。直した後の 115 本は全て緑（ab67cb478）。
-- フルスイート（split_suite・木 ab67cb478）：別に記す（報告）。
+- フルスイート（split_suite・木 ab67cb478・2026-11-29 01:24〜02:51・同時に走った重い仕事は他の線の 1〜2 本）：㊴ 計器の束 807/808（スキップ 1）・H 135/136・R 3005/3006（スキップ各 1）・Ui 232/232・FullLength 4/4・赤 0・--list-tests 3374 と和が一致（欠け 0）・savetest OK（最大相対差 0）・leakhunt 保存則違反なし。赤を直した SimCore の差分は 0 行＝腕 B は回し直さない（measurements/m1442_20261128/suite.txt）。
