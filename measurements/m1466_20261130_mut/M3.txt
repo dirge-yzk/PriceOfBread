@@ -1,0 +1,7 @@
+ PriceOfBread.SimCore/EconomyStep.cs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される [988 ms]
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0(flag: 1) [162 ms]
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0(flag: 1) [189 ms]
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍(flag: 1) [200 ms]
+失敗!   -失敗:     4、合格:     0、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

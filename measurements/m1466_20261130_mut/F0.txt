@@ -1,0 +1,6 @@
+ PriceOfBread.Tests/RailOpsFromTrackTests.cs | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0(flag: 0) [166 ms]
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍(flag: 0) [359 ms]
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0(flag: 0) [172 ms]
+失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 3 s - PriceOfBread.Tests.dll (net10.0)

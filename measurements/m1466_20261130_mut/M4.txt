@@ -1,0 +1,4 @@
+ PriceOfBread.SimCore/EconomyStep.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される [1 s]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

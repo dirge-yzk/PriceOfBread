@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="2a82c034-e805-419d-859a-339a8688ccd1" name="dirge@DIRGE 2026-11-30 05:59:03" runUser="DIRGE\dirge" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-30T05:59:03.6888692+09:00" queuing="2026-11-30T05:59:03.6888699+09:00" start="2026-11-30T05:58:58.7923638+09:00" finish="2026-11-30T05:59:04.1655418+09:00" />
+  <TestSettings name="default" id="98b36226-f4af-47d1-8976-cdedaa7c7dc9">
+    <Deployment runDeploymentRoot="dirge_DIRGE_2026-11-30_05_59_03" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="6a4d5af7-1a22-4a27-8fa9-572b28b4be41" testId="3e73038a-7471-c2f8-a77f-ed1b85937ca0" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0(flag: 1)" computerName="DIRGE" duration="00:00:00.1383944" startTime="2026-11-30T05:59:03.7048274+09:00" endTime="2026-11-30T05:59:03.8392417+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6a4d5af7-1a22-4a27-8fa9-572b28b4be41" />
+    <UnitTestResult executionId="f5a44c0c-f738-414e-b61c-3d7ce563dca3" testId="7bf64932-4637-22cb-dbea-0c26215da2f2" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される" computerName="DIRGE" duration="00:00:01.5316549" startTime="2026-11-30T05:59:02.0412981+09:00" endTime="2026-11-30T05:59:03.5705801+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f5a44c0c-f738-414e-b61c-3d7ce563dca3">
+      <Output>
+        <ErrorInfo>
+          <Message>EconomyStep の前後で貨幣が動いた（16726614.770950448→16726613.234000918）</Message>
+          <StackTrace>   at PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される() in D:\PoB_work\wt_c158ro_mut\PriceOfBread.Tests\RailOpsFromTrackTests.cs:line 104&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b4fe1893-093a-4f4b-aeb2-9a10e9bf6182" testId="f4e7ceb9-2ec8-b87e-63cc-45e929720289" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍(flag: 1)" computerName="DIRGE" duration="00:00:00.1396067" startTime="2026-11-30T05:59:03.8399486+09:00" endTime="2026-11-30T05:59:03.9789769+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b4fe1893-093a-4f4b-aeb2-9a10e9bf6182" />
+    <UnitTestResult executionId="9b54ebe1-8f32-480d-b9e1-74acd094f65e" testId="b15e1123-ecb8-9c53-6c5c-756395d15c06" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0(flag: 1)" computerName="DIRGE" duration="00:00:00.1267284" startTime="2026-11-30T05:59:03.6463165+09:00" endTime="2026-11-30T05:59:03.7011536+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9b54ebe1-8f32-480d-b9e1-74acd094f65e" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0(flag: 1)" storage="d:\pob_work\c158ro_work\art_mut\bin\priceofbread.tests\release\priceofbread.tests.dll" id="b15e1123-ecb8-9c53-6c5c-756395d15c06">
+      <Execution id="9b54ebe1-8f32-480d-b9e1-74acd094f65e" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0(flag: 1)" storage="d:\pob_work\c158ro_work\art_mut\bin\priceofbread.tests\release\priceofbread.tests.dll" id="3e73038a-7471-c2f8-a77f-ed1b85937ca0">
+      <Execution id="6a4d5af7-1a22-4a27-8fa9-572b28b4be41" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される" storage="d:\pob_work\c158ro_work\art_mut\bin\priceofbread.tests\release\priceofbread.tests.dll" id="7bf64932-4637-22cb-dbea-0c26215da2f2">
+      <Execution id="f5a44c0c-f738-414e-b61c-3d7ce563dca3" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T4_運行の払いは売上へ移り貨幣は保存される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍(flag: 1)" storage="d:\pob_work\c158ro_work\art_mut\bin\priceofbread.tests\release\priceofbread.tests.dll" id="f4e7ceb9-2ec8-b87e-63cc-45e929720289">
+      <Execution id="b4fe1893-093a-4f4b-aeb2-9a10e9bf6182" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3e73038a-7471-c2f8-a77f-ed1b85937ca0" executionId="6a4d5af7-1a22-4a27-8fa9-572b28b4be41" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7bf64932-4637-22cb-dbea-0c26215da2f2" executionId="f5a44c0c-f738-414e-b61c-3d7ce563dca3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f4e7ceb9-2ec8-b87e-63cc-45e929720289" executionId="b4fe1893-093a-4f4b-aeb2-9a10e9bf6182" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b15e1123-ecb8-9c53-6c5c-756395d15c06" executionId="9b54ebe1-8f32-480d-b9e1-74acd094f65e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="一覧に存在しない結果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="読み込まれたすべての結果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="4" executed="4" passed="3" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)&#xD;
+[xUnit.net 00:00:01.76]   Discovering: PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:02.26]   Discovered:  PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:02.29]   Starting:    PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:03.88]       EconomyStep の前後で貨幣が動いた（16726614.770950448→16726613.234000918）&#xD;
+[xUnit.net 00:00:03.89]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.89]         D:\PoB_work\wt_c158ro_mut\PriceOfBread.Tests\RailOpsFromTrackTests.cs(104,0): at PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される()&#xD;
+[xUnit.net 00:00:03.89]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:03.89]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:04.30]   Finished:    PriceOfBread.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-11-30T05:59:03.5786105+09:00">
+        <Text>[xUnit.net 00:00:03.88]     PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
