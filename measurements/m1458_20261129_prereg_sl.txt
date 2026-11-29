@@ -1,0 +1,98 @@
+(1458) c157sl 事前登録（腕の前のコミット・波157・挙動・3 回の規則の 1 回目）
+基点 7db965c3a655324c637c27065b0a6b22178a6a63（main＝origin/main・基線 m1454）。worktree D:/PoB_work/wt_c157sl・枝 c157sl。書いたモデル Claude Opus 5.5。
+形の種類：入口（AI の移民制限法の締める段の目標の決め方を替える）。
+
+■ 先頭（指示から外れる所）：指示の案 A の〈緩め〉の枝は入れない＝案 A′（法の段ごとの目標・緩めない）にする。
+  理由：作者裁定 F5（2026-09-28・(80)・docs/202609/00_未着手_部分実装_差し戻し_一覧_20260906.md:3097 の (b)＋(d) を採った）＝移民制限法の AI は〈流入の圧力が無い間は現状維持・開くのは資本の要求か外圧＝条約港だけ〉。
+  これを固定する番人が AiFirstWaveTests.cs:261〜 の行 1（Closed・流入 0 → Closed）。案 A の緩めはこの裁定の前の不具合〈AI が 1〜2 四半期で開放へ戻す〉をそのまま戻す。
+  紙（下の 2）でも案 A は 10/10 種で日本・朝鮮・清を開幕に開き（F5 が直した形）、1 国の切り替えが最大 37 回（振れ）。作者 2026-11-16 ⑤ の〈より良い方法なら上書き〉に当たらない＝F5 を既定のまま守る。
+  そのため指示の T2（緩める）と M3（緩めを消す）は、T2′（緩めない＝F5）と M3′（目標を下げられる形にする）に替える。
+
+■ 置き換える旧の規則（7db965c3a の SelfPlay.cs:507〜:524・旗 ImmigrationPrefReadsRoomCap 1 の枝）
+  今の法が Closed でなく、計画の流入 D（World.LastImmigrationDemand・上限で縮める前）が今の法の率（Open 1・Selective 0.5）の越境の上限の州の和を超えたら、目標を〈今の法＋1〉。
+  上限は法の率に比例（Territory.CrossBorderRecvCap は lawCap を掛けるだけ）・D は法に依らない＝Open→Selective が立った D は、Selective の上限（半分）も必ず超える＝次の四半期に Selective→Closed も立つ（連なり）。
+  (1449) の腕の中で 13/14 の国が 1〜2 四半期で Closed へ進んだ（実装ログ (1454)・measurements/m1449_20261129/readB）。
+
+■ 形（旗 ImmigrationLawTarget・Coefficients.p08_audit_soldiers.cs:87 の直後の 1 行・既定 0 の器→1）
+  旗 1：旧の枝の比べ（今の法が Closed でない・D＞0・D が有限）は同じ。その中で
+    R＝Σ_州 max(0, Territory.CrossBorderRecvCap(r, w.Coef, 1.0))（法の率 1＝今の法に依らない・NaN は 0 の側・R≧D に届いたら打ち切る）。
+    段の目標 t＝ R≧D なら Open（0）／ D×ImmigrationSelectiveFrac≦R なら Selective（1）／それより上は Closed（2）。
+    immWant＝max(immWant, t)（緩めない＝F5）。後は今のまま（不平等条約は Open・StepLawToward で 1 段ずつ）。
+  旗 0：今の枝のまま（掛ける順も値も変えない）。
+  状態 0・係数 0（旗 1 本だけ）。比べの右辺は既にある率（ImmigrationSelectiveFrac）だけ。例外を足さない。
+  旧の規則との違いは〈今の法が Selective の時〉だけ：旧は D＞0.5R で Closed・新は D＞2R で Closed（Open の時の答えは同じ・Closed は比べない＝同じ）。
+  POP の移民の好み（PolicyPreferences.cs:281〜:284）はそろえない（触らない）：
+    POP の好みは POP が受けた実際の流入（LastImmigration）を読む＝政治の要求の入口・D は計画の量で POP が見る量ではない。AI の目標と POP の好みは別の行為者が同じ現象を読む物で、同じ原因を同じ帳に 2 回足す物ではない（思想⑨に当たらない）。
+    POP の好みはプレイヤーの国にも AI の国にも同じに効く＝対称は崩れない。＝T4（POP の好みと AI の段が同じ比を読む）は置かない。
+
+■ (iii) 式の端と単位
+  両辺〈千人/四半期〉。比でなく量の比べ（D×率≦R）＝分母は無い＝分母 0 の穴は無い。
+  D＝0 か負：今の枝が比べない（旧と同じ・締めない）。D が非有限：比べない（旧と同じ）。
+  R＝0（空き 0・食か住居 0・全ての州が NaN）：D＞0 なら t＝Closed（今の法の上限が 0＝満ちた）→ 1 段ずつ。
+  ImmigrationSelectiveFrac＝0 → D×0≦R＝常に Selective（Closed へ進まない）・1 → Selective の幅が空（R＜D なら Closed）・NaN → 比べが偽で Closed の側（係数の検査が範囲を守る）。
+  耕地≧1e8 の州 → R は巨大＝Open。
+
+■ 前提（紙・今の盤面 keep_1454/base_ins と N1・N2 の生で取った物＝measurements/m1458_20261129/paper_base_ins.txt・paper_n1.txt・paper_n2.txt・台本 scripts/instruments/c157sl/paper_sl.py）
+  読み：monlaw（今の法）・migcap（州の越境の計画の流入 xbPlanNew と上限 xbCap＝計器が自分で組む写し・法の率を含む＝÷法の率で法の率 1 の R）。
+  近似：D と R は基線の盤面のまま（法が変わった後の戻りを入れない）・議会の門・条約港・資本の要求を入れない・四半期 q の判断は q−1 の末の migcap を読む。
+  紙の旧の規則の再現：Closed へ進んだ国の数が実際（基線の monlaw）と 10/10 種で一致（基線 計 15 国＝紙 15・N1 10＝10・N2 は種 7 だけ紙 1・実際 0）。
+  1. Closed へ進む国（のべ・10 種）：旧 15（基線）・10（N1）・10（N2）→ 新 A′ 7・5・6〈予言〉。Selective へ進む国は変わらない（19・10・11）。緩めた国 0（F5 のまま）。
+     切り替え（国×四半期の段の変化の数・10 種）：旧 34 → A′ 26。1 国の切り替えの最大 2（振れない）。
+     記録の案 A：緩めた国 のべ 49（10/10 種で日本・朝鮮・清を含む）・切り替え 243・1 国の最大 37。
+  2. 米（1850〜1913）：D÷R の中央 0・最大 3.2e-4 以下＝10/10 種で Open のまま〈予言〉（上限ではなく需要 0 で止まる＝(1449) の v2 と同じ）。
+     英 D÷R の最大 0.54・仏 0.0096 以下＝Open のまま。アルゼンチン・オーストラリアは国の名簿に無い（植民地の州＝この法の持ち主でない）。
+  3. 振れ：A′ は緩めない＝1 国の段の変化は 2 回まで（Open→Selective→Closed）。
+  ＝段0 の予言：旗 1 の出力は旗 0 と違う（Closed へ進む国が約半分になる種がある）。種 7・9 は紙で旧と A′ が同じ（違う行の数 0 の見込み）。
+    主な観測量〈Selective から 2 四半期以内に Closed〉の件数は 0 へ（D＞2R の国だけが Closed へ進む＝その国は Selective に 1 四半期以上留まらない場合がある＝0 に限らない）。〈悪くする〉の予言ではない。
+
+■ (i) 予言した赤・見た赤のまま腕 B を起こさない（c105mc・c117k1・c137k49・c134k49 の型）。絞った試験の赤・番人の赤が残る間は腕 B を起こさない。
+■ (ii) 1 回目＝前の形は無い（(1449) mp は別のテーマ〈比べの相手を上限の量へ〉の 1 回目）。
+■ (iv) 基線の生で狙いの量が届く上界：Closed へ進む国のうち、旧と新で答えが分かれるのは〈Selective の時に 0.5R＜D≦2R〉の国だけ＝紙で 10 種のべ 8 国（基線）・5（N1）・4（N2）が上界。
+  効きが無くても門が赤になる率：止める線は m1454 の 4 つの腕（M・S11・N1・N2）とも 0。米の史実の桁の線は基線で 10/10 種が外（米 1850〜1913 の越境の流入 0.0〜7.5 千人・xmig）＝効きが無くても赤。
+  N1・N2 の生（keep_1454/n1・n2）に xmig が無い＝米の桁はヌル腕どうしで当てられない（記録）。
+■ (v) ㉗ それでも回す理由：米の史実の桁の線は基線の時点で 10/10 種が外れ（米の計画の流入 xbPlanNew が 0＝行き先の値打ちか送り出しの側で止まる）。この線は締める段の目標だけを替える＝米の法は紙で Open のまま＝米の流入の量を動かせない。
+  帰属の規則（結果の前に固定）：米の桁の外れを〈線が原因〉と数えるのは、腕 B の同じ種で米の移民の法の段が基線と違う（Selective・Closed へ進んだ）時だけ。そうでなければ〈元からの外れ〉で線を止めない。米の受け入れの数は記録に並べる。
+
+■ 門（作者 2026-11-16 ①）
+  止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初から 4 四半期以内と、政府の人口が 1 四半期で 1/10 未満か 10 倍以上の四半期はヌル腕の件数と並べる＝〈それ以外〉が止める線）・1e10 倍以上・
+    空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+  史実の桁の線（10 倍）：米の受け入れ 1850〜1913 年が史実 約 30,000 千人の 1/10〜10 倍（3,000〜300,000 千人）。0 の種の数を並べる。帰属は上の (v)。
+  機構の試験 PriceOfBread.Tests/ImmigrationLawTargetTests.cs（新しい・盤面は試験の中で置く＝仏 1783・各州の耕地＝農村＋人口の 10 倍・食と住居 1・職の足りない量 0・在庫ハンマーで門は両向きとも開ける・本番の UtilityAgent.DecideQuarter→SelfPlay の法の段を通る・R は試験が自分で数える 率×Σ(耕地−農村)）：
+    T1 R＜D≦R÷率（D＝1.5R）：Open から 1 段で Selective・法を Selective にした次の四半期も Selective のまま（旗 0 は Closed へ進む＝赤）。
+    T2′ 緩めない（F5）：今の法 Selective・D＝0.75R（R の内＝案 A なら Open）で Selective のまま（旗 0 は 0.5R を超えるので Closed＝赤）。前提＝緩める 1 段が門で止まらない（GateInfo）。
+    T3 境：今の法 Selective で D＝1.99R → Selective・D＝2.01R と 2.5R → Closed（旗 0 は 1.99R も Closed＝赤）。
+    T5 NaN の州：州 0 の耕地 NaN（上限 NaN）・他の州の空き 0・D＞0 → 0 として数える＝Open から Selective・Selective から Closed。
+  旗 1 の出力が旗 0 と違う行の数は記録（予言は上の 1）。ヌル腕の幅との比べは記録だけ。
+
+■ 突然変異ごとにどの門で赤か（㉚・使い捨ての木で確かめ、出力を measurements/m1458_20261129_mutants.txt へ・台本 scripts/instruments/c157sl/mutants.sh）
+  F0 試験の旗を 0（何もしない実装＝旧の規則）→ T1・T2′・T3(1.99) 赤（T5 は緑の見込み＝旧も同じ向き）
+  M1 目標を〈今の法＋1〉へ戻す（旗 1 の枝の中で・R＜D なら今の法＋1）→ T1・T3(1.99) 赤（T2′ は D≦R で緑の見込み）
+  M2 R を今の法の率で数える（lawCap＝今の法）→ T1 赤（Selective の時 R′＝0.5R・D×0.5＝0.75R＞R′ → Closed）・T3(1.99) 赤（T2′ は 0.375R≦0.5R で緑の見込み）
+  M3′ 緩めを許す（immWant＝t）→ T2′ 赤（Open へ 1 段）
+  M4 Selective の幅に ImmigrationClosedFrac（0.2）を使う → T3(2.01) 赤（5R まで Selective）
+  M5 Closed を目標にしない（t の上限を Selective）→ T3(2.01・2.5) 赤
+  M6 NaN を 0 の側へ倒すガードを外す（capSum += rc）→ T5 赤（NaN の和＝比べが偽）
+  旗 0 の盤面で門が落ちることは F0 の行（紙の台本＝試験そのもの）。
+
+■ 旧の規則を固定する試験（㉜ の grep・ImmigrationRestriction／LastImmigrationDemand／ImmigrationPrefReadsRoomCap／ImmigrationSelectiveFrac を Tests/ で）
+  ImmigrationPrefRoomCapTests.cs:69〜:70 の T3 の行 2（Selective・D＝0.75R → Closed）＝旧の規則〈今の法の率で上限が縮む〉そのもの＝旗 1 で赤〈予言〉→ 新しい規則の式で書き換え（Selective のまま・:95〜:105 の外）。
+  AiFirstWaveTests.cs:264 の行 4（Selective・流入 0.6%・失業 0.2 → Closed）＝この盤面の R≒人口の 0.56%（(1449) の追記）＝D は R〜2R の内＝旗 1 で Selective〈予言・赤〉→ 期待を Selective に書き換え、流入 1.2%（＞2R≒1.12%）で Closed の行を足す（守っていた性質〈選別の上限まで満ちれば閉鎖へ届く〉を新しい式の境で残す）。
+    同じ試験の行 1〜3・5（Closed の行と Open の行）は旗 1 で答えが変わらない〈予言〉。:236 の 移民制限法と国教法に目標が立つ_1段ずつ（Open・流入 5%＞2R → 1 段で Selective）も変わらない〈予言〉。
+  ImmigrationPrefRoomCapTests の T1・T2・T4〜T6（Open から 1 段・境 0.95／1.05）は旗 1 で答えが変わらない〈予言〉。
+  NationModelTests.cs:64〜:68（開幕の法のデータ）・ConservationTests.cs:410〜:476・ReceiveCapRoomTests（上限の量）＝旧の規則を固定しない（触らない）。
+  FullLength の試験に移民の法の段を読む物は無い（grep 0）。
+
+■ ソースを走査する番人（㉘）の点検と変わる件数の予言（㉑）
+  IndustrializationReaderTests の許可表 SelfPlay.cs 3＝工業化度を読まない＝変わらない。new MoneyStock( の件数（SimCore 64）＝変わらない。route_anchors.tsv（flow262）に SelfPlay と移民の行は無い（grep 0）。
+  WriterRatchetTests の宣言の表＝器では変わらない〈予言〉。旗 1 では軌道が変わる＝軌道の件数を写す宣言の行（★(749)）が赤になり得る（(1449) は 2 行を取り直した）＝取り直したら行を列挙する。
+  DormantIdentityTests の休眠の旗の名簿＝器で 1 行足す（ImmigrationLawTarget）・旗 1 のコミットで外す（★の注）。UnitTypeTests・InstrumentsTests＝計器も係数の型も足さない（double の旗 1 本）＝変わらない〈予言〉。
+  束：IndustrializationReaderTests|UnitTypeTests|InstrumentsTests|WriterRatchetTests|DormantIdentityTests を器のコミットの直後に回す。
+■ 旗 1 の木の絞った試験（㉜）：ImmigrationLawTargetTests・ImmigrationPrefRoomCapTests・AiFirstWaveTests・NationModelTests・ConservationTests・ReceiveCapRoomTests・DormantIdentityTests・㉘ の束・savetest・leakhunt（赤は trx で見る）。
+
+■ 計器：足さない（この線の持ち主に Instruments は無い）。旧と新の目標を同じ盤面で並べるのは紙の台本 paper_sl.py が、計器 migcap（エンジンの関数を呼ばずに D と上限を自分で組む写し）と monlaw から組む。腕 B の後も同じ台本で旧の紙と新の紙を腕の生に掛けて並べる（記録）。
+
+■ 計算量の割り当て：0 秒（Σ は今と同じ回り方・比べる相手が法の率 1 の和になる分だけ早く打ち切る＝増えない〈推〉）。.cost の推定の差は記録（2 秒以下は 1 本の腕で門にしない）。
+
+■ 記録（門にしない）：lawstep の移民の法の上げと下げの数・国ごとに Selective と Closed へ初めて進んだ年・Selective から 2 四半期以内に Closed の件数・越境の移民の和・米の 1850〜1913 年の受け入れ・旗 1 と旗 0 の違う行の数・ヌル腕の幅との比べ・開幕の 1000 倍以上・名目 GDP 0 の続き・ng.sh（基準 ng1454_20261129）。
+■ 入れない物：mp の旧の枝（SelfPlay.cs:525〜:536）の焼き込み・Territory と MultiNationSim（hb の持ち物）・率 0.012 と ImmigrationSelectiveFrac の値・PolicyPreferences の POP の好み・SelfPlay.cs の他の行・App・Display・Runner。
+■ 重なり：hb は Coefficients.p08_audit_soldiers.cs:80〜:83・ImmigrationPrefRoomCapTests.cs:95〜:105＝この線は :87 の直後の 1 行と :69〜:70＝重ならない。m3・lg・zf の持ち主に SelfPlay.cs・AiFirstWaveTests は無い。DormantIdentityTests は各線が自分の行だけ。
