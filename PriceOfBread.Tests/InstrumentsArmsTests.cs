@@ -94,7 +94,7 @@ public class InstrumentsArmsTests
                 var s = stock[("q" + r[af.I("quarter")].TrimStart('q'), r[af.I("nation")])];
                 double lp = double.Parse(s[st.I("landPowerIndex")], System.Globalization.CultureInfo.InvariantCulture);
                 double prod = af.D(r, "soldierK") / new Coefficients().SoldiersPerMilitary * af.D(r, "readinessShare") * af.D(r, "qualityMul") * af.D(r, "cohesionMul")
-                              * af.D(r, "techQualityMul") * (1.0 - af.D(r, "navalShare")) * af.D(r, "armySkillMul");
+                              * (1.0 - af.D(r, "navalShare")) * af.D(r, "armySkillMul");
                 Assert.True(Math.Abs(prod - lp) <= 1e-8 *Math.Max(1.0, Math.Abs(lp)), $"{r[af.I("nation")]}/{r[af.I("quarter")]}：積 {prod}・landPowerIndex {lp}");
                 Assert.True(Math.Abs(af.D(r, "landPowerIndex") - lp) <= 1e-8 *Math.Max(1.0, Math.Abs(lp)), "計器自身の landPowerIndex 列が stock_s と食い違う");
                 checkedRows++;

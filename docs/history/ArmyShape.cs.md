@@ -301,6 +301,7 @@
 ````
 
 ## L297 T `double techQuality = 1.0;`
+- (1456) c157m3（2026-11-29）：この行と Quality の Tech の要素を消した（Quality は結束の因子だけを double で返す Cohesion へ改めた・×1.0 を抜くだけ＝恒等の線）。
 ````
 // ★(613) 段3（旗 TechMultipliersOff は (843) で焼き込み）：技術水準を掛けない（兵器の発見と装備の在庫が質を持つ）
 ````

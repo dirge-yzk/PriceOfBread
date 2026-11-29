@@ -105,16 +105,19 @@ public class TechLevelRemovalTests
     // ---- 段3 倍率の削除（旗 TechMultipliersOff）の番人 ------------------------------------------------------------------
     private static Simulation Britain(ulong seed = 41) => new(NationConfig.Britain().ToScenario(seed), new NullAgent());
 
-    /// <summary>軍の質の技術の因子は技術水準に依らず 1（旗 TechMultipliersOff は (843) で焼き込み。旗 0 の陽性対照は旗とともに消した）。
+    /// <summary>軍の質に技術の因子が無い＝(1456) で Tech の要素（常に 1.0）を消し、軍の質は結束の因子 1 つ（double）。技術水準を動かしても値がビットで同じ。
     /// 突然変異＝技術水準の因子を戻す→赤。</summary>
     [Fact]
     public void 段3_軍の質の技術の因子は旗が正なら技術水準に依らず1()
     {
         var w = Britain().World; var c = w.Coef;
+        Assert.Equal(typeof(double), typeof(ArmyShape).GetMethod("Cohesion", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.ReturnType);   // 組（Tech, Cohesion）でない
+        w.TechLevel = 1.0; double q0 = ArmyShape.Cohesion(w, c);
+        Assert.True(q0 > 0, $"盤面の前提：軍の質 {q0} が正でない");
         foreach (double t in new[] { 0.0, 0.25, 1.0, 5.0, double.NaN })
         {
             w.TechLevel = t;
-            Assert.Equal(1.0, ArmyShape.Quality(w, c).Tech);
+            Assert.Equal(System.BitConverter.DoubleToInt64Bits(q0), System.BitConverter.DoubleToInt64Bits(ArmyShape.Cohesion(w, c)));
         }
     }
 

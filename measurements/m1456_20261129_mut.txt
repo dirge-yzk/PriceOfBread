@@ -1,0 +1,24 @@
+(1456) c157m3 突然変異の結果（使い捨ての木 wt_c157m3_mut・木 8898b6472・試験は MilitarismBonusRemovalTests・TechLevelRemovalTests・InstrumentsArmsTests の 17 本・台本 scripts/instruments/c157m3/mut.sh）
+== 無
+成功!   -失敗:     0、合格:    17、スキップ:     0、合計:    17、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+== μ1
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T2_兵数が同じで練度だけ違うと戦力が等しい [FAIL]
+失敗!   -失敗:     1、合格:    16、スキップ:     0、合計:    17、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+== μ2
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T2_兵数が同じで練度だけ違うと戦力が等しい [FAIL]
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T3_戦力は練度を読まない式 [FAIL]
+PriceOfBread.Tests.InstrumentsArmsTests.A2_戦力の指数は各項の積と合う [FAIL]
+失敗!   -失敗:     3、合格:    14、スキップ:     0、合計:    17、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+== μ3
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T2_兵数が同じで練度だけ違うと戦力が等しい [FAIL]
+失敗!   -失敗:     1、合格:    16、スキップ:     0、合計:    17、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+== μ5
+PriceOfBread.Tests.MilitarismBonusRemovalTests.T3_戦力は練度を読まない式 [FAIL]
+PriceOfBread.Tests.TechLevelRemovalTests.段3_軍の質の技術の因子は旗が正なら技術水準に依らず1 [FAIL]
+PriceOfBread.Tests.TechLevelRemovalTests.技術水準を読む行の数はファイル別の許可表のとおり [FAIL]
+PriceOfBread.Tests.InstrumentsArmsTests.A2_戦力の指数は各項の積と合う [FAIL]
+失敗!   -失敗:     4、合格:    13、スキップ:     0、合計:    17、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+μ1 の赤の行：MilitarismBonusRemovalTests.cs:79（NeedInternal 0.25233508499450752 → 0.32803561049285979＝1.3 倍）
+μ3 の赤の行：MilitarismBonusRemovalTests.cs:80（NeedMen 28.682154213212144 → 22.063195548624723＝1/1.3）・:79（NeedInternal）は通った
+予言との一致：μ1→T2 の足した主張が赤（(1440) で緑だった所）・μ2→T3 赤（T2・A2 も赤）・μ3→T2 の NeedMen の行が赤・μ5→TechLevelRemovalTests の段 3 が赤＝事前登録 [3] のとおり。
+予言に無かった赤：μ5 で T3（戦力の式）・A2（計器の積）・TechLevelRemovalTests の〈技術水準を読む行の数〉（読み手の許可表）も赤＝技術水準の因子の復活は 4 本が拾う。
