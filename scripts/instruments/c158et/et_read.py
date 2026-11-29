@@ -85,3 +85,18 @@ for s in seeds:
     for k, v in w.items(): acc[k].append(statistics.median(v))
 for n in FN:
     for y in FY: print(f'教育費÷国庫（月）{n} {y}: {mr(acc[(n, y)])}')
+# 低の記録：G の植民地格の寄与の代理＝州の人口の格ごとの割合（region_s の tier・1880 と 1913 の年の最後の四半期・ed_s は国の集計だけで州の教育の欄が無い＝G そのものの内訳は出せない）
+for n in ['イギリス', 'フランス']:
+    for y in ('1880', '1913'):
+        sh = collections.defaultdict(list)
+        for s in seeds:
+            lastq = -1; acc2 = collections.defaultdict(float)
+            for ix, r in rd('region', s):
+                if r[ix['nation']] != n or r[ix['year']] != y: continue
+                q = int(r[ix['quarter']])
+                if q > lastq: lastq = q; acc2 = collections.defaultdict(float)
+                if q == lastq: acc2[r[ix['tier']]] += fl(r[ix['populationK']])
+            tot = sum(acc2.values())
+            if tot > 0:
+                for k in set(acc2) | {'Core', 'Colonial', 'Integrated'}: sh[k].append(acc2.get(k, 0.0) / tot)
+        print(f'州の人口の格の割合 {n} {y}: ' + '・'.join(f'{k} {mr(v)}' for k, v in sorted(sh.items())))

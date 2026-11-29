@@ -1,0 +1,43 @@
+書き手の別 writerCode：1 AI の目標・2 蜂起の要求・3 派閥の危機・4 派閥の譲歩・5 政体の戻し・6 その他
+■ 腕：上げ 17（書き手 {'1': 17}）・下げ 18（書き手 {'1': 18}）・Selective へ のべ 10 国・Closed へ のべ 7 国・Selective から 2 四半期以内に Closed 2・Closed から開いた 7（道 {'1': 7}）・米の法が Open 以外の種 0・米の受け入れ 0 の種 0/10・米の受け入れの最大 12.9 千人・越境の和の中央 1747.7 千人
+  腕 s1：上げ 0・下げ 2・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：
+  腕 s2：上げ 0・下げ 2・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 2.8
+     Closed へ初めて：
+  腕 s3：上げ 1・下げ 0・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：
+  腕 s4：上げ 1・下げ 3・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：
+  腕 s5：上げ 2・下げ 0・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：マダガスカル 1923
+  腕 s6：上げ 3・下げ 3・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：オマーン 1928
+  腕 s7：上げ 2・下げ 0・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.4
+     Closed へ初めて：デンマーク 1936
+  腕 s8：上げ 4・下げ 3・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 12.9
+     Closed へ初めて：オマーン 1882, スイス 1924
+  腕 s9：上げ 0・下げ 0・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：
+  腕 s10：上げ 4・下げ 5・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.5
+     Closed へ初めて：オマーン 1940, スイス 1944
+■ 基線：上げ 26（書き手 {'1': 26}）・下げ 24（書き手 {'1': 24}）・Selective へ のべ 17 国・Closed へ のべ 9 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 9（道 {'1': 9}）・米の法が Open 以外の種 0・米の受け入れ 0 の種 0/10・米の受け入れの最大 7.4 千人・越境の和の中央 1813.6 千人
+  基線 s1：上げ 5・下げ 0・Selective へ 3 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.4
+     Closed へ初めて：オマーン 1939, ポルトガル 1949
+  基線 s2：上げ 3・下げ 2・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：デンマーク 1911
+  基線 s3：上げ 1・下げ 5・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：
+  基線 s4：上げ 1・下げ 2・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.3
+     Closed へ初めて：
+  基線 s5：上げ 2・下げ 3・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：デンマーク 1904
+  基線 s6：上げ 5・下げ 1・Selective へ 3 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 3.2
+     Closed へ初めて：オマーン 1940, スイス 1943
+  基線 s7：上げ 2・下げ 1・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.5
+     Closed へ初めて：オマーン 1933
+  基線 s8：上げ 3・下げ 5・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：オマーン 1946
+  基線 s9：上げ 2・下げ 2・Selective へ 2 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 7.4
+     Closed へ初めて：
+  基線 s10：上げ 2・下げ 3・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.1
+     Closed へ初めて：ポルトガル 1927
