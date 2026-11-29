@@ -1,0 +1,4 @@
+2026-11-29 11:02:04 D:/PoB_work/ident_c156rb・ident_c156sp（線 c156rb・c156sp の ident の生・〈判定: 恒等〉・刈った後の 110 本／120 本・keepsum measurements/m1454_20261129/keepsum_ident_c156rb_ins.tsv・keepsum_ident_c156sp_ins.tsv の後・反証役の読みの後）
+2026-11-29 11:38:51 E:/PoB_work/ident_m1454z（合流の腕 Z の ident の生・〈判定: 恒等〉・刈り込みは E: の外の道として拒まれた＝全 1822 本を keepsum measurements/m1454_20261129/keepsum_ident_m1454z_ins.tsv の後に消した）と E:/PoB_work/m1454z_tmp
+2026-11-29 11:39:57 D:/PoB_work/wt_m1454z（腕 Z の使い捨ての worktree・枝 m1454z＝push していない）
+2026-11-29 12:22:49 採った線の腕 B の生 c156mp_work/out_c156mpB_10/ins（3.3GB）・c156fx_work/out_c156fxB_10/ins（2.8GB）と読む線 c156lo の腕の生 r1451_work/out_F0_10/ins（1.5GB）＝帰属を読み終えた後（合わせた木の M・S11 で門が全て通った）・keepsum measurements/m1454_20261129/keepsum_c156mpB_ins.tsv・keepsum_c156fxB_ins.tsv・keepsum_r1451F0_ins.tsv の後・フォルダの残りは線の物＝触っていない

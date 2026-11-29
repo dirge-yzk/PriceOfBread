@@ -1,0 +1,5 @@
+arm	seeds	kappaSum	wageGain
+arm	10	4219.3	651691.0
+base	10	3786.2	514197.5
+n1	0	0.0	0.0
+n2	0	0.0	0.0

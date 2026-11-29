@@ -1,0 +1,3 @@
+D:/PoB_work/m1454_work/out_S11_10_s11/ins ALL 7770 776 1772 0.100 0.228
+D:/PoB_work/m1454_work/out_S11_10_s11/ins blank 832 22 128 0.026 0.154
+D:/PoB_work/m1454_work/out_S11_10_s11/ins won 6938 754 1644 0.109 0.237

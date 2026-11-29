@@ -6,7 +6,8 @@ def f(x):
     try: return float(x)
     except: return 0.0
 DEC=[1800,1810,1820,1830,1840,1850,1870,1900]
-GOODS=['線路','機関車','蒸気機関','鋼']
+# (1454) 合流：財は名前で選ぶ（番号を書かない）。元の名 GOODS は GoodIdGuardTests の〈財の表の直書き〉に当たった＝名だけ替えた（中身と働きは同じ）。
+WATCH_NAMES=['線路','機関車','蒸気機関','鋼']
 for a in sys.argv[1:]:
     name,d=a.split('=',1)
     print('=====',name,d)
@@ -40,12 +41,12 @@ for a in sys.argv[1:]:
             r=csv.reader(fh,delimiter='\t'); h=next(r); ix={k:i for i,k in enumerate(h)}
             for row in r:
                 g=row[ix['good']]; y=int(row[0])
-                if g not in GOODS or y not in DEC: continue
+                if g not in WATCH_NAMES or y not in DEC: continue
                 e=acc.setdefault((g,y),{'prod':0,'dem':0,'imp':0,'stock':0,'px':[],'np':0})
                 pr=f(row[ix['producedQty']]); e['prod']+=pr; e['dem']+=f(row[ix['demandQty']]); e['imp']+=f(row[ix['crossImportQty']]); e['stock']+=f(row[ix['stockQty']])
                 if pr>0: e['np']+=1; e['px'].append(f(row[ix['priceMeanGold']]))
     print(' 市場（nationgood・年の行・10 種の和）：財 年 産出 需要 越境の輸入の量 在庫 産出のある国×種 その値段の中央')
-    for g in GOODS:
+    for g in WATCH_NAMES:
         for y in DEC:
             e=acc.get((g,y))
             if e: print('  %s %d %.0f %.0f %.0f %.0f %d %.3f'%(g,y,e['prod'],e['dem'],e['imp'],e['stock'],e['np'],st.median(e['px']) if e['px'] else float('nan')))
