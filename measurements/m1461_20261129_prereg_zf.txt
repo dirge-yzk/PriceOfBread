@@ -1,0 +1,59 @@
+(1461) 道具の線 c157zf 事前登録（2026-11-29・波157・z の線）
+基点 7db965c3a655324c637c27065b0a6b22178a6a63（main＝origin/main）・worktree D:/PoB_work/wt_c157zf・作業フォルダ D:/PoB_work/c157zf_work
+書いたモデル：Claude Fable 5.2
+
+[1] 種類
+- 道具の線（z の線）。シミュの結果を変えない。予言 0。
+- 触るのは scripts/instruments/suite/filters.sh・scripts/instruments/tools/prune.py・prune_selftest.py と、新しい tools/filters_selftest.sh・filters_selftest.txt・この事前登録と出力の写し（measurements/m1461_*）だけ。
+- SimCore・Tests・App・Display・Runner は 0 行。ident.cfg・ident.sh・split_suite.sh・線の台本は 0 行。
+
+[2] 中身
+ A. filters.sh に関数 pob_filter を足す（名はこれで決める）
+ - 呼び方：. filters.sh の後に  pob_filter <束>...  （束＝fixed28・scan・ins・1 つ以上）。標準出力に 1 行の字  Category!=FullLength&(…)  を返す。知らない束・束なしは 2 で終わり何も出さない。
+ - 束の中身（どれも今の手書きの字のまま＝FullyQualifiedName~<名> を | でつなぐ）
+   - fixed28＝DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests ValueCountRatchetTests DerivedValueRatchetTests（この回の指示の 6 クラス。手書きの出どころ：c156fx/narrow.sh:9 の尾・m1432/narrow.sh:8 の頭）
+   - scan＝IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests TechLevelRemovalTests OnDoubleReadScanTests NextCapitalHomeFirstTests TerritoryTests RevoltIgnitionTests（split_suite.sh:20 の〈㉘ 走査の番人＋T1・T2〉の 10 個）
+   - ins＝Instrument Famine Fiscal Military Revolt WriterRatchet SecessionTreasuryShare（split_suite.sh:24 の〈㊴ 計器の束〉の 7 個・クラスの名でなく名の一部）
+ - 2 つ以上の束を渡すと、渡した順に 1 つの括弧の中へ並べる（重なった名はそのまま＝| なので集合は同じ）。
+ - 呼び手が自分のクラスを足す形： "$(pob_filter fixed28)|FullyQualifiedName~<自分のクラス>"。dotnet の --filter は & が | より先に結ぶので、Category!=FullLength は固定の束だけに掛かり、足したクラスは FullLength を含むまま（SLIM の当たったクラスとぶつけない）。指示文の〈& で足す〉はこの | の形として作る（& でつなぐと束と足したクラスの共通部分になり、空になる）。
+ - 手書きとの違い（宣言）：今の手書きの scan と ins は Category!=FullLength を持たない。関数の返す字は持つ。差は InstrumentsTests の FullLength 1 本（InstrumentsTests.cs の〈接触の内訳は…〉）の見込み。数は selftest が並べて出す。
+ - FILTER_H・FILTER_R・HEAVY_CLASSES は 1 字も変えない（足す行は末尾だけ）。
+ B. prune.py の guard が E:/PoB_work/<--allow の名>/…/ins も許す
+ - ROOT（/d/pob_work の 1 つ）を ROOTS（/d/pob_work・/e/pob_work）へ。guard は実体のパスがどちらかの根の下にある時だけ先へ進む。根そのものは拒む。
+ - 拒み続ける物：E:/PoB_archive（根の外）・E: のゲームのフォルダ（根の外）・E:/PoB_work の下の keep_*・wt_*・branch_backup・pob_play・base_ins・--allow に無い名（reads_1128 ほか）・ins/ の外（need_ins の時）・リンクとジャンクション・基準の生と重なる所。規則は D: と同じ 1 本の式（E: だけの分かれ道は作らない）。
+ - guard を通る他の口（pack・unpack・guard の動詞）も同じ式なので、E:/PoB_work/<--allow の名> の下で通るようになる（宣言）。
+ - 突然変異の差し替え点を 2 つ足す：PROTECT_NAMES_ON_E（偽＝E: の根では keep_* などの名の拒みを飛ばす＝μ1）・ROOTS（/e/pob_archive を足す＝μ2）。
+ C. 消す物：無い。線の台本の書き換え：しない。
+
+ 読み手の grep（基点の木）
+ - filters.sh を読む：suite/split_suite.sh:9・ident/ident.sh:65（腕 t・FILTER_H と FILTER_R）・c153tp/gate_tp.sh・ident/ident_check.py:643（字だけ）。pob_filter・FIXED28・SCAN_CLASSES・INS_PATTERNS の名の読み手は 0。
+ - prune.py を読む：ident/ident.sh:118（prune・W は D:/PoB_work/ident_<名>）・tools/pack.sh・unpack.sh・prune_selftest.py・prune_repro.py・ident/stage_selftest.py・m1053/docs1053.py（字）。prune.ROOT を外から読む物は 0（prune.py の中だけ）。
+ - SimCore・Runner・App・Display・Tests・POB_COEF の名・SaveGame の名の表：どれにも当たらない（scripts だけ）。
+ 他の線との重なり：無い（hb・m3・lg・sl は scripts/instruments/c157<key>/ と measurements/m145x_* だけ・ft・ed はコミットしない）。
+
+[3] 足す試験と突然変異
+ - tools/filters_selftest.sh（新しい）
+   - 段 1（字）：pob_filter fixed28・scan・ins・〈fixed28 scan〉・FILTER_H・FILTER_R の字と、知らない束の終了コードを、手で書いた期待 tools/filters_selftest.txt と比べる（期待の字は関数から作らない）。
+   - 段 2（数・ART=<既にビルドした artifacts> を渡した時だけ）：dotnet test --no-build --list-tests で、関数の束の数＝〈Category!=FullLength&(手書きの字)〉の数。手書きの字そのまま（Category なし）の数も並べて出す（記録）。足し方の確かめ：〈fixed28 の字|FullyQualifiedName~ConservationTests〉の数＝fixed28 の数＋ConservationTests 全部（FullLength を含む）の数。
+   - 突然変異（台本の中・filters.sh の写しを直して同じ段を回す）：μ3＝fixed28 から DerivedValueRatchetTests を落とす→段 1 が赤（ART があれば段 2 も赤）。μ4＝Category!=FullLength& を返す字から外す→段 1 が赤。μ5＝HEAVY_CLASSES から 1 つ落とす→段 1 が赤（FILTER_H・FILTER_R が変わらないことの番）。
+ - tools/prune_selftest.py（足す）
+   - guard の字の組：E:/PoB_work/<許した名>/…/ins を 3 つの書き方で許す。E:/PoB_work/keep_1454/n1/ins・E:/PoB_work/wt_x/…/ins・E:/PoB_work/reads_1128/…/ins・E:/PoB_work/<許した名>/…（ins の外）・E:/PoB_work そのもの・E:/PoB_archive/<許した名>/…/ins・E:/<他のフォルダ>/…/ins を拒む。
+   - 実物の組（E:/PoB_work がある時）：E:/PoB_work/c101sel_work/selftest_e に小さい表を置き、〈判定: 恒等〉で生が一致した表だけ消える・同じ場所の keep_dummy は拒まれて無傷。終わりに自分で作った E:/PoB_work/c101sel_work を消す。
+   - 突然変異：μ1（M8）＝E: の keep_* を許す→赤。μ2（M9）＝E:/PoB_archive を根に足す→赤。元の M1〜M7 は変えない（全て赤のまま）。
+ - ソースを走査する番人（㉘）・書き換える件数（㉑）：Tests と SimCore に触れないので当たらない。件数の書き換えは 0。scripts/ の .sh と .py を数える番人は GoodIdGuardTests（財の番号の字）＝足す台本に財の番号の字は無い見込み（合流が GoodIdGuardTests を回す＝申し送り）。
+
+[4]〜[5] の置き換え（z の線の形）
+ - 回さない：ident・フルスイート・savetest・leakhunt・素の 5 種・計器つき 10 種。重い仕事の席は使わない。
+ - 回す命令（出力を measurements/m1461_20261129_selftest_zf.txt へ写す）
+   1. ART=D:/PoB_work/c157zf_work/art bash scripts/instruments/tools/filters_selftest.sh
+      （art は基点の木の PriceOfBread.Tests を隔離ビルドした物。この線は Tests に 0 行なので基点のままの束の数になる）
+   2. python -X utf8 -I scripts/instruments/tools/prune_selftest.py
+   3. bash scripts/instruments/tools/srchash_selftest.sh・treehash_selftest.sh・snaplock_selftest.sh を回し、出力を同じ名の .txt と比べる（変わらないことの確かめ）
+   4. git diff --stat origin/main..c157zf -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.App PriceOfBread.Runner が空
+   5. bash measure.sh --src-manifest . の sha256 が基点と同じ（SOURCE-HASH は scripts を数えない）
+ - 予言：1〜3 は全て期待どおり（正しい実装は緑・突然変異は全て赤・既にある 3 本は .txt と一致）。4 は 0 行。5 は同じ。
+ - 外れたら：その変更を外して報告に回す。
+
+[6] 合流への申し送り（先に書く）
+ - 刈り込みを E: で使うのは、合流が selftest の出力を確かめた後。ident.sh の W を E: へ置く口はこの線では作らない。
+ - 呼び手の台本を pob_filter へ移すのは次の回。1 回は古い形と並べて数の一致を見る。
