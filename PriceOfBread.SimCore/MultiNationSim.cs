@@ -1477,6 +1477,11 @@ public sealed class MultiNationSim
             }
         }
         Cost[CostLedger.MigrationPairs] += seenPairs;
+        if (_coef.ImmigrationPrefReadsRoomCap > 0)   // (1449) 越境の計画の流入（上限で縮める前）を国ごとに書く＝SelfPlay の移民制限法の締める条件の左辺
+        {
+            foreach (var sim0 in Nations) sim0.World.LastImmigrationDemand = 0;
+            for (int x = 0; x < m; x++) Nations[dst[x].D].World.LastImmigrationDemand += toX[x];
+        }
         // 4〜5. 受入の上限で縮めてから移す（縮んだ分は送出州に残る）
         foreach (var (src, srcR, cls, x, f) in plan)
         {

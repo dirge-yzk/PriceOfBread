@@ -506,14 +506,20 @@ public sealed class UtilityAgent : INationAgent
             int immWant = (int)p.ImmigrationRestriction;
             if (w.Coef.ImmigrationPrefReadsRoomCap > 0)
             {
-                // (1449) 旗 1：この四半期の越境の流入が今の法の越境の上限の州の和（MigrateBetweenNations と同じ Territory.CrossBorderRecvCap）を超えたら 1 段締める。
+                // (1449) 旗 1：この四半期の越境の計画の流入（上限で縮める前・LastImmigrationDemand）が今の法の越境の上限の州の和（MigrateBetweenNations と同じ Territory.CrossBorderRecvCap）を超えたら 1 段締める。
+                //   左辺は縮める前の量＝実際に移った量は作りの上で上限の和を超えない・技師の招聘は上限を通らないので入れない。
                 //   (1＋失業) は掛けない＝上限の職の空き（JobRoom）が同じ労働の市場の過不足を読む（思想⑨）。両辺とも千人/四半期。
-                double inflow = w.LastImmigration;
+                double inflow = w.LastImmigrationDemand;
                 if (w.ImmigrationRestriction != ImmigrationLaw.Closed && inflow > 0 && double.IsFinite(inflow))
                 {
                     double lawCap = w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value;
                     double capSum = 0;
-                    foreach (var r in w.Regions) { capSum += Territory.CrossBorderRecvCap(r, w.Coef, lawCap); if (capSum >= inflow) break; }   // 届いたら打ち切る（比べだけ）
+                    foreach (var r in w.Regions)
+                    {
+                        double rc = Territory.CrossBorderRecvCap(r, w.Coef, lawCap);
+                        if (rc > 0) capSum += rc;   // NaN の上限は 0 の側へ（移民の段の fail-closed と同じ向き）
+                        if (capSum >= inflow) break;   // 届いたら打ち切る（比べだけ）
+                    }
                     if (capSum < inflow) immWant = System.Math.Max(immWant, (int)w.ImmigrationRestriction + 1);
                 }
             }
