@@ -123,3 +123,13 @@
   ★(749) で 3 行を取り直した（ClaimProducers 2129→1885・DeadProdBankrupt 1455→1530・DiploHegemonScans 4068020→7416572）＝取り直しの後 66 件緑。
   savetest OK（最大相対差 0）・leakhunt 説明できない増減 0。ほかの 468 件は緑。measurements/m1450_20261129/narrow.txt。
 - 腕 B とフルスイートは後半の担当（14 のまま）。DiploHegemonScans の +82% は 1 種 40 四半期の軌道の写し＝推定の計算量は腕 B の .cost で読む（記録）。
+
+★2026-11-29 追記 2（後半の担当・腕 B の前・腕の前の反証役の点検〔高 0・中 0・低 3〕の反映・門と規則は変えない＝形の変え直しに数えない）
+- 低 1：0 の〈作者「全て推奨で」で推奨を採った〉の「」は、この線で引ける作者の原文と一致しない＝取り消す。
+  正しくは〈作者 2026-11-16 ④（設計が通らない時は方法を変えるか根の側を直してよい・作者の確認は要らない）と、推奨で進める決まりで進める〉。作者がこの線を認めた、とは書かない。
+- 低 2：World.cs:1351 の注〈為替バイアス＝…＋政策金利（…バンクレートでペッグ防衛）〉は係数 0 の後も残る＝焼き込みの線の名簿に足す（Explain の :1371・InstrumentsBuyShadow.cs:47 と並べて）。挙動には関係しない。
+- 低 3：DiploHegemonScans の +82%（1 種 40 四半期）は腕 B の .cost で読む。戦争と参戦の件数の新÷旧を記録に 1 行入れる（門にしない）。
+- 腕 B の表（D: の空き 49GB・全表は約 33GB＝〈35GB＋量〉に届かない＝★(1198) のとおり門の読み手が開く表だけに絞る）：
+  POB_INSTRUMENTS_TABLES＝money_s,scalars_s,nation_s,fiscal_s,pxmonth_s,capinv_s,divhost_s,silverst_s,s4cost_s,region_s,migration_s,wars_s,stock_s,casualty_s,flow_s,class_s（基線の同じ表で約 3.0GB）。
+  止める線の読み手（pxmonth・nation＝100 倍と 1e10 倍・名目 GDP 0・region と migration＝空洞化・nation・stock・wars・casualty＝NG）は全て開く。注視の一覧（an_mon）は表が欠ける分だけ欠ける＝記録。
+  .cost の GDP の走査の件数は計器の表の選びでわずかに動きうる（README の注）＝推定の秒で読む（記録）。
