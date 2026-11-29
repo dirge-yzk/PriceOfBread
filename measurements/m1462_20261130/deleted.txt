@@ -2,3 +2,6 @@
 2026-11-30 02:20:31 E:/PoB_work/ident_m1462z（合流の腕 Z の ident の生・〈判定: 恒等〉・zf の prune.py で E: の 1690 本 24.39GB を刈った後の 130 本を keepsum measurements/m1462_20261130/keepsum_ident_m1462z_ins.tsv の後に消した）と E:/PoB_work/m1462z_tmp
 2026-11-30 02:20:46 D:/PoB_work/wt_m1462z（腕 Z の使い捨ての worktree・枝 m1462z＝push していない・成績表と判定は measurements/m1462_20261130/ へ写した）
 2026-11-30 03:15:26 D:/PoB_work/c157lg_work/out_c157lgB_10（採った線 c157lg の腕 B の生 33GB・反証役 v・v2 が φ と計器の読みを終えた後・合わせた木の M と S11 で止める線が全て通った後・keepsum measurements/m1462_20261130/keepsum_c157lgB_ins.tsv の後）
+2026-11-30 04:11:59 D:/PoB_work/keep_1454 は消していない（push fd73c4e44 の後に rm を起こしたが、実行の前の許可の判定で止められた＝回り道はしていない・keep_1454 は残る＝INSRAW でも KEEPNULL でもない古い keep・消すのは作者のセッション）。
+2026-11-30 04:11:59 E:/PoB_work/m1462_work（M・N2 の作業フォルダ・M の生は E:/PoB_work/keep_1462/base_ins へ mv・N2 の生は D:/PoB_work/keep_1462/n2 へ写し keepsum で 930 本の一致を確かめた後・成績表と .cost は measurements へ写した）
+2026-11-30 04:11:59 E:/PoB_work/c157sl_work/out_c157slB2_10（採った線 c157sl の腕 B の生 3.3GB・帰属を読み終えた後・合わせた木の M と S11 で止める線が通った後・keepsum measurements/m1462_20261130/keepsum_c157slB2_ins.tsv の後）
