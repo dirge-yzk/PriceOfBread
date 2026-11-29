@@ -1,0 +1,37 @@
+(1463) c158fe 記録：名乗りの国の情報を 1 つの表へ（恒等の線・2026-11-30・書いたモデル Fable 5.2）
+基点 018ae8931（m1462）・木 D:/PoB_work/wt_c158fe・枝 c158fe・事前登録 measurements/m1463_20261130_prereg_fe.txt（最初のコミット 8ffe8c7cd）
+
+■ 入れた物（項ごとに 1 コミット）
+- 項 1（6e3157ace）：CultureRealms.cs。record CultureRealm に Cities（string[]）と InitialHeld（(string Nation, int Held)[]）を足し、Table の 5 行へ名簿 65 州と始めの持ち数 22 行を焼いた。
+  消した物：BuildByCulture（WorldData を回す版）・BuildInitialHeld・辞書 InitialHeld（国の名＋U+0001＋文化の鍵）。ByCulture は Table から作る Dictionary<string, CultureRealm> に変えた。
+- 項 2（8e5bc1d9c）：PriceOfBread.Tests/CultureRealmTableTests.cs T1〜T4（:27・:41・:68・:84）。
+- 項 3（b338e4707）：Formations.cs:96 の AnyOfSet から ハーグ・ユトレヒト を外した（AnyOfMin 2 のまま）＋T5（:100）。
+- 項 4（e6188009e）：InstrumentsUnif.cs:88〜:89 を `if (!Formations.IdentityEligible(p, rule)) continue;` へ。
+- 台本（3811053ed）：scripts/instruments/c158fe/（gen.py は作業フォルダの使い捨て＝焼いた値は T1・T2 が world.json と突き合わせる）。
+- 行の数：CultureRealms.cs +29 −36・Formations.cs +1 −1・InstrumentsUnif.cs +1 −2・CultureRealmTableTests.cs +113。App・Display・Runner は 0 行。
+- 足した計器の列：0。書き換えた番人の表・数の行：0（予言 0 のとおり）。
+
+■ 判定
+- statediff（種 1789・四半期 0〜12）：一致・13 点・49361 群（statediff.txt）。
+- ㉘ 走査の番人の束（14 クラス）：合格 279・失敗 0・スキップ 1。
+- ident（段 2・PRUNE=1・--saveleak・--tests-delta 5・測った木 3811053ed）：〈判定: 恒等〉（測った種で一致）。宣言は tests_delta=5 だけ。
+  素の 5 種 181 行・計器つき 10 種 184 行が m1462 と名乗り行を除いて全行バイト一致。計器の表 1822 本＝バイト一致 1802＋既知の揺れ 20（burscan_s の seconds・clock_s の列）・宣言の無い違い 0。注視の表 4261 行が一致。
+  .cost：件数の行 45 本が一致・推定 226.4 秒（素の 5 種）・223.5 秒（計器つき 10 種）＝m1462 と同じ。
+  savetest：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉・値の違い 0（順だけ 2）。leakhunt：完走・保存則違反なし。
+- NG（ident.sh check --ng・刈り込みの後の生・ident_check_ng.txt）：NG 84 件・新しい 0・外れた 0（基準 rd:measurements/ng1462_20261130:m1462）。
+- フルスイート（split_suite.sh・1 回・木 3811053ed）：合計 3400・合格 3398・失敗 0・スキップ 2（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun・TechInstitutionTests の 1 本＝この線が触れていない）。--list-tests 3400 と一致。FullLength 4 は合格 4。
+- 突然変異：measurements/m1463_20261130_mut.txt（μ1＝T1・T3 赤／μ2＝T2・T4 赤／μ4＝T5 赤／μ3＝formation2_s が 5 種とも不一致・腕にだけ在る行はオーストリア×ドイツ）。
+
+■ 読み（事前登録との差）
+- 事前登録の〈unif の表〉は formation2_s のこと。μ3 の予言〈ドイツ・イタリアの行に出る〉はドイツだけだった（予言の文の誤り・門は〈不一致〉で通る）。
+- HasGained は表に無い文化では偽を返す形になった（旧は 72 文化を数えた）。届く入力は表の 5 文化だけ（CultureOrigin を書くのは Build だけ）。
+- マラータ同盟（マラーター 6/6）と清（漢 17/17）は始めに全てを持つ＝HasGained は偽のまま（ft の記録のとおり・この線は変えていない）。
+
+■ 申し送り
+- world.json の州の並び・文化の札・国の名を変える線（波159 の清の都ほか）は、CultureRealms.Table を焼き直す。T1〜T3 が赤で知らせる。都の州を足すだけなら漢の名簿は変わらない（文化の札が漢の州を足す・並びを変える時だけ）。
+- App の MapData.cs:203 付近に文化の統一国の名の手写しが在る・:62 に〈ハーグ〉〈ユトレヒト〉の地名の行が在る（〈次の波〉5-8 の束へ・この線は触れていない）。
+- scripts/instruments/r1459/common.py・stats.py は Table の行を 4 つの字の正規表現で読む＝この線の後の木のソースには当たらない（自分の写しを読む過去の台本・直していない）。
+
+■ 残した物と消した物
+- 残した：D:/PoB_work/ident_c158fe（刈り込みの後 110 表・成績表・marks）・D:/PoB_work/c158fe_work/out_c158femu3_5/ins（μ3 の生）・mut_result.txt・mu3_result.txt・trx。
+- 消した：使い捨ての木 wt_c158fe_mut・wt_c158fe_base・D:/PoB_work/statediff_3858・c158fe_work の art・src_c158femu3・suite の art。

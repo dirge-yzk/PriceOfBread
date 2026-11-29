@@ -560,3 +560,10 @@
 // 領有＝直接（自国の活きた州）∪従属国の領有（属国化による統一＝本シムの正史経路。単州国家は併合不能のため必須）。
 ````
 
+
+## (1463) c158fe 2026-11-30 大ネーデルラントの AnyOfSet
+````
+// AnyOfSet から〈ハーグ〉〈ユトレヒト〉を外した（world.json に州として無い名＝Owns が常に偽）。AnyOfMin 2 はそのまま（ロッテルダム・ケルン）。
+// 規則の州の名が world.json の州であることは Tests/CultureRealmTableTests.cs の T5 が読む。
+// InstrumentsUnif（formation2_s）の資格は IdentityEligible を呼ぶ（自前の写しを消した）。
+````
