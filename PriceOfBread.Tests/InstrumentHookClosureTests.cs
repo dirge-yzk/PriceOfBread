@@ -210,7 +210,6 @@ public class InstrumentHookClosureTests
         [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
         [InlineData("Prds", "prds_s")]
         [InlineData("Pxstep", "csc_s,cscx_s,pxstep_s")]
-        [InlineData("RailSpend", "railspend_s")]
         [InlineData("Rk", "nation_s,reach_s,rponset_s,rulepeace_s,rulepower_s,rulepoweralloc_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
         [InlineData("Sb", "sbr_s,sbrreg_s,sbu_s")]

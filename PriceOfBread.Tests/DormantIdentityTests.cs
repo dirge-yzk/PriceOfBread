@@ -40,7 +40,7 @@ public class DormantIdentityTests
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
         "ForcedPeaceBlankOverCollapse",   // (821) c65md 列強の調停の戦争は崩壊の上書きを通らず白紙で終える旗（0＝今の形・1 ビットも変わらない・番人 ForcedPeaceBlankTests）。点火時にこの表から外す
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
-        // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。
+        // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★NoContactCollapseBlank（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
         // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T5z）。
         // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T7z）。
@@ -158,8 +158,8 @@ public class DormantIdentityTests
         // ★OpeningColonyDominanceFull（(952) c84kp 開幕の一括昇格の植民地の支配度を 1.0 から）は 2026-11-08 に 1 で**点火**＝この表から外した（番人 OpeningColonyDominanceTests）。
         "LandTaxPhiMove",               // (990) c90px 土地税の基数の定額の度合い φ* を動かす器（0＝world.json のまま・番人 LandTaxPhiTests）。点火は A-2b-1d（答え待ち）
         // ★ResourceRowsFix（(1025) c96rd 段0″a 資源のデータ＝world.json に足した史実の産地の 10 行を州の構築で使う旗）は 2026-11-10 に 1 で**点火**＝この表から外した（番人 ResourceRowsTests）
-        // ★RailLocoNeedsDiscovery（(1130) c110lo 機関車の需要と払いに鉄道の発見の門）は 2026-11-14 に 1 で**点火**＝この表から外した（旗 0 と 1 の番人は RailLocoDiscoveryTests＝旗を明示）。
-        // ★RailLocoGateWorld（(1152) c113lc 機関車の門を世界の発見の和で読む）は 2026-11-15 に 1 で**点火**（腕 B の木）＝この表から外した（旗 0 と 1 の番人は RailLocoGateWorldTests＝旗を明示）。
+        // ★RailLocoNeedsDiscovery（(1130) c110lo 機関車の需要と払いに鉄道の発見の門）は 2026-11-14 に 1 で**点火**＝この表から外した（旗 0 と 1 の番人は RailLocoDiscoveryTests＝旗を明示）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
+        // ★RailLocoGateWorld（(1152) c113lc 機関車の門を世界の発見の和で読む）は 2026-11-15 に 1 で**点火**（腕 B の木）＝この表から外した（旗 0 と 1 の番人は RailLocoGateWorldTests＝旗を明示）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★ArrearsBeyondOpenedRoom（(1250) c127bd 金本位でない月の不履行の累計を開いた余地で払えなかった分だけにする旗）は 2026-11-20 に 1 で**点火**（腕 B の木）＝この表から外した（旗 0 と 1 の番人は ArrearsOpenedRoomTests）
         // ★DomesticStayFoodFill（(1335) c140hf 国内の移民の残る値打ちに食の充足＝越境と同じ Territory.StayValue）は 2026-11-24 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は HungerFlightTests の T1・T2＝旗を明示）。
         // ★DestFoodSymmetric（(1349) c142ds 国内と越境の移民の行き先の値打ちに食の充足＝Territory.MoveValue）は 2026-11-25 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は DestFoodSymmetryTests＝旗を明示）。
@@ -281,6 +281,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "ConsRail", "ConsLoco", "MaintLocoRate", "RailLocoNeedsDiscovery", "RailLocoGateWorld", "RailInfraViaTransport",   // (1447) c156rb：ri (1442) の焼き込み＝EconomyStep の線路と機関車の旧の枝・locoGate・計器 railspend_s を削除
         "MilitarismStrengthBonus",   // (1440) c155ms2：軍国主義の軍の倍率（(1423) で既定 1.0）の欄・Quality の Militarism の要素・armsfill_s の militarismMul 列を削除
         "ReligionTensionPerMonth", "ReligionAffinityRelief",   // (1433) c154rx：外交の緊張の宗教の枝（(1428) で係数 0）・欄・TensionReason.Religion を削除（合流 (1439) が反証役 v の低で足した）
         "WarLuck",   // (1441) c155lk2：戦争の運の欄（(1415) で既定 0）と Diplomacy の運の 2 か所・Hash01 を消した（±0.0 の項＝恒等・番人は WarLuckZeroTests）

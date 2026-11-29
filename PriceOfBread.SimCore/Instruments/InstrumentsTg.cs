@@ -42,7 +42,6 @@ internal static class Tg
     internal static bool Facfloor2 = true;   // (1435)
     internal static bool Prds = true;
     internal static bool Pxstep = true;
-    internal static bool RailSpend = true;
     internal static bool Rk = true;
     internal static bool SatNeeds = true;
     internal static bool Sb = true;
@@ -101,7 +100,6 @@ internal static class Tg
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)
         Prds = Instruments.Wants("prds_s");
         Pxstep = Instruments.Wants("csc_s") || Instruments.Wants("cscx_s") || Instruments.Wants("pxstep_s");
-        RailSpend = Instruments.Wants("railspend_s");
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("reach_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("rulepoweralloc_s") || Instruments.Wants("score_s");
         SatNeeds = Instruments.Wants("satneeds_s");
         Sb = Instruments.Wants("sbr_s") || Instruments.Wants("sbrreg_s") || Instruments.Wants("sbu_s");

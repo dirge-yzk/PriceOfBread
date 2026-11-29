@@ -1,0 +1,77 @@
+(1447) c156rb 事前登録：ri (1442) の焼き込み＝EconomyStep の線路と機関車の旧の枝・locoGate・欄 6 本・計器 railspend_s・旗 0 の番人 2 本を消す（恒等の線）
+日付 2026-11-29・基点 ab2bca2d4（m1446）・木 D:/PoB_work/wt_c156rb・枝 c156rb・書いたモデル Fable 5.2
+出どころ：00一覧〈次の波（波156〜）〉0 の①。ri は m1446 で採った（旗 RailInfraViaTransport の既定 1）。材料 measurements/m1442_20261128_result_ri.txt・_prereg_ri.txt・_paper_ri.txt。
+
+[1] 種類
+- 恒等の線・予言 0。挙動を変えない。旗 RailInfraViaTransport＞0（既定 1.0）で読まれない枝だけを消す。
+
+[2] 消す物と残す物（ab2bca2d4 で grep した）
+消す名前（★(773)）
+- 欄 6 本：ConsRail・ConsLoco・RailInfraViaTransport（Coefficients.p04_trade.cs:69・:70・:72）／MaintLocoRate（p08_audit_soldiers.cs:50）／RailLocoNeedsDiscovery・RailLocoGateWorld（p10_ai_silver_overrides.cs:74・:75）
+- EconomyStep.cs の局所の変数：locoGate（:995・:1008）・railP・locoP（:1062・:1063）・railGot・locoGot（:2036・:2037）・railQ・locoQ（:2075・:2076）
+- EconomyStep.cs の枝：建設の単価（:1010〜:1012）・建設の需要（:1055〜:1059）・保守の単価の 2 項（:1062〜:1064）・保守の需要（:1081〜:1085）・建設の決済（:2033〜:2043）・保守の決済（:2073〜:2081）
+- 計器：Instruments/InstrumentsRailSpend.cs（表 railspend_s・RailSpendAdd・RailSpendMonth・RailSpendTable・RailSpendClose）・Instruments.cs:1551・:1970・:2030 の呼び出し・InstrumentsTg.cs:45・:104 の RailSpend
+- 計器 spend_s の extra の種類〈建設に付く線路と機関車〉（Instruments.cs:277 SpendExtra.ConstructionRail＝1・:278 の名）：書き手は EconomyStep.cs:2039 の 1 か所だけ。
+  行は 4 つの値が全て 0 なら書かない（Instruments.cs:581）＝基線 keep_1446/base_ins の spend_s にこの名の行は 0（grep で確かめた）。
+  消し方：enum の ConstructionRail を消し、残りの値（0・2・3・4・5）と SpendExtraNames の添字は動かさない（1 は欠番の空の名）＝他の extra の行の番号（ng＋e）が変わらない＝spend_s は宣言なしで全行一致の予言。
+- 試験：RailLocoDiscoveryTests.cs（3 本）・RailLocoGateWorldTests.cs（5 本）＝旗 0 と 1 を比べる番人（旧の枝そのものを固定）。InstrumentHookClosureTests.cs:213 の InlineData("RailSpend", "railspend_s")（1 本）。
+残す物
+- railLoco（:1053）・railCoalGate（:994・:1070〜:1074・:1086）と RailCoalRate・運行要員（MaintAdvLaborRate・MaintLaborRate）・InfraMaintRate とセメント・Discovery.RailTransport（読み手 BilateralMarket.cs:449・EconomyStep.cs:1072・Transport.cs:15・World.cs:191）。
+- RailGoodId・LocoGoodId（Transport と Discovery が読む）。
+読み手の grep（6 つの欄の名・locoGate・RailSpend・railspend）
+- SimCore：上の行だけ（EconomyStep 20 行・Coefficients 6 行・Instruments 5 行＋InstrumentsRailSpend.cs）。Display 0。
+- App 0・Runner 0・XAML 0。SaveGame の名前の表 0（Coefficients はリフレクションで欄を書く＝欄が消えると保存の中身からも消える・同じ版の往復は savetest で読む・旧版の互換は要らない）。
+- Tests：RailLocoDiscoveryTests・RailLocoGateWorldTests・RailInfraTransportTests・DormantIdentityTests（:43・:161・:162 の注）・InstrumentHookClosureTests:213・WriterRatchetTests の注 4 行（:427・:544 ほか＝合流の実測の注・書き換えない）。
+- POB_COEF の名前と scripts：過去の線の台本だけ（c110lo・c113lc・c132kx・c155ri・m1136〜m1334 の suite／arms・m1446/identz.sh・narrow.sh・disc_loco.py・r1127・r1149・r1437・r1445・lc/an_lc0.py）。直さない＝名指すだけ。この線の後の木では、これらのうち POB_COEF に消した欄の名を渡す台本と railspend_s を読む台本は動かない。
+- ident.cfg：注の 7 行（:7・:10・:59〜:62 ほか）だけ＝KNOWN・PRUNE_KEEP に railspend は無い。書き換えない（合流が基線を取り直す時に直す）。
+- measure.sh・batch.sh・ident.sh・tools：0。
+- docs/history：Coefficients.p08_audit_soldiers.cs.md の MaintLocoRate の節（:457）だけ。欄ごとに 1 行足す（節がある物だけ）。
+他の線との重なり
+- c156sp：EconomyStep.cs の :26・:226〜:230・:706〜:725・:898〜:935・:1557〜:1565・:2775〜:2786。この線は :994〜:1086 と :2033〜:2081 だけ＝行は重ならない（この線が約 40 行消すので sp の後ろ側の行番号はずれる）。Discovery.cs・BilateralMarket.cs・Transport.cs はこの線は触らない。
+- c156mp：Coefficients.p08_audit_soldiers.cs:87 の隣（この線は :50 の 1 行を消す）・DormantIdentityTests（旗の行）・WriterRatchetTests。c156fx：WriterRatchetTests。この線の DormantIdentityTests は :43・:161・:162 の注と RetiredFields、WriterRatchetTests は PaidPerMonth の行（下の ㉑）だけ。
+- ValueCountRatchetTests は触らない予言（下）。
+
+浮動小数の順序が変わる箇所（1 か所）
+- EconomyStep.cs:1064 maintCostPerUnit＝cP＋railP＋MaintLocoRate×locoGate×locoP → cP。
+  旗 1 では railP＝locoP＝＋0.0。cP＝max(セメントの値段, Eps)＝正（または NaN がそのまま通る）。cP＋(＋0.0)＝cP。第 3 項は 0.5×(0.0 か 1.0)×(＋0.0)＝＋0.0（率が負なら −0.0）で、正の数に ±0.0 を足しても同じビット。−0.0 になるのは cP 自身が −0.0 の時だけ＝max(…, Eps) で起きない。
+  紙の台本 scripts/instruments/c156rb/fp_paper.py：比べた組 4,000,070・旧≠新 0。
+- 建設の単価 buildCostPerUnit：旗 1 では旧も足し算を実行していない（if の中）＝式の差なし。
+- 決済：旗 1 では PaidPerMonth・revenue・cost への足し込みを実行していない＝消しても演算の列は同じ。
+- locoGate の計算（Discovery.RailTransport の読み）は副作用が無い（配列の読みだけ）。
+
+周辺の点検（書くだけ・直さない）
+- Discovery.cs:539〜:540・RailCostIndex（:740）・ReplacedStrength（:667）：機関車の行（Replaces＝LandFreight）の強さは v＝陸の運賃の値段・cost＝RailCostIndex（線路の値段 book.Of(RailGoodId)・機関車の費用 book.Cost(loco)・RailCostFraction）で、市場の需要の量 dem は読まない（dem を読むのは LandFreight 以外の行の門 dem[g]＞1e-9 だけ）。線路の市場の需要は値段を通してだけ届く＝ri で EconomyStep の線路の需要が消えた分は線路の値段を通して機関車の行の強さに届きうる（読む線 c156lo の範囲）。
+- 鉄道の石炭（RailCoalRate×railCoalGate×maintenance・EconomyStep.cs:1070〜:1074・:1086）と運行要員（MaintAdvLaborRate・MaintLaborRate×maintenance）は、maintenance＝InfraMaintRate×TotalIndustrialization（:1076）に結び付いたまま＝線路の量（RailTrack）を読まない。ri の v の低と同じ物。別の線の候補（名：鉄道の石炭と運行要員を RailTrack から・挙動の線）。
+
+[3] 試験
+書き直す：RailInfraTransportTests.cs（6 本 → 5 本）。旗を比べない機構の試験へ。盤面は試験の中で置く（英 seed 41）。期待は試験が置いた量と、生きている係数（InfraMaintRate）の対照から作る。
+- T1a：既定の盤面で EconomyStep の後、全ての州の線路と機関車の LastDemand が 0。前提＝建設が起きた州（CumPrivateIndustrialization が増えた州）1 以上。
+- T1b：InfraMaintRate 0 の盤面（建設だけ）で同じ。前提＝建設が起きた州 1 以上。
+- T1c：IndInvestmentSpeed 0 の盤面（保守だけ）で同じ。前提＝保守が起きた州 1 以上（同じ盤面で InfraMaintRate 0 の対照よりセメントの LastDemand が大きい州）。
+- T2：機関車が未発見の盤面で、EconomyStep の後の線路と機関車の LastDemand の和が 0、Transport.Step の前後で線路と機関車の在庫と RailTrack が動かない。前提＝保守が起きた州 1 以上（T1c と同じ対照）。
+- T3：今の T3 のまま（need が在庫を超える州で Transport が線路を買い RailTrack が増える）。
+- 消す：T4（予算が他の財へ回る＝旗 0 と 1 の比べ。旧の枝が無いと比べる相手が無い）。黙って消える性質＝〈線路と機関車の分の予算が他の財の需要へ回る〉の向き。m1442 の結果の表に測った値が残る。
+突然変異（使い捨ての木 D:/PoB_work/wt_c156rb_mut・RailInfraTransportTests だけ回す）と赤になる試験（㉚）
+- μ1：建設の需要に線路を戻す（investDemand[RailGoodId] += 0.25×construction）→ T1a・T1b が赤（T1c は建設 0 で緑・T2 は建設があれば赤）。
+- μ2：Transport.Step の線路の BuyToward を飛ばす → T3 が赤。
+- μ3：保守の機関車の需要を門なしで戻す（investDemand[LocoGoodId] += maintenance×0.5）→ T2 が赤（T1a・T1c も赤）。
+㉘ 走査の番人（項 1〜4 の後・ident の前）：DormantIdentityTests・WriterRatchetTests・UnitTypeTests・IndustrializationReaderTests・ValueCountRatchetTests・DerivedValueRatchetTests・InstrumentsTests・InstrumentHookClosureTests・RailInfraTransportTests。
+- 点検：工業化度の読み手の許可表（IndustrializationReaderTests :23 EconomyStep.cs 7）＝消す行に TotalIndustrialization の読みは無い（:1076 は残す）＝7 のまま。`new MoneyStock(` 0 件の増減。route_anchors.tsv の鍵の行＝消す行に鍵は無い（線路は Transport.cs の Procure の 1 行）。
+㉑ 書き換える件数の予言
+- WriterRatchetTests.cs:151 PaidPerMonth 9 → 8（EconomyStep.cs:2038 の書き手 1 行が消える・静的な件数の番人＝★(764)）。番人が上限の形で 9 のまま緑なら書き換えない。
+- ValueCountRatchetTests 0（消す行に .Value は 0）。DerivedValueRatchetTests 0。
+- DormantIdentityTests.RetiredFields に 6 つの名を足す。:43・:161・:162 の注に〈(1447) で旗ごと削除〉を足す。
+- InstrumentHookClosureTests.cs:213 の行を消す（消した計器の名簿の行）。
+- 試験の数：−8（番人 2 本）−1（T4）−1（InlineData）＝--tests-delta -10。FullLength は 4 のまま。
+
+[4] 予言
+- 素の 5 種・計器つき 10 種の成績表が m1446 と名乗り行を除いて全行一致。
+- 計器の表の差は railspend_s が無いことだけ（--removed-tables railspend）。spend_s は全行一致（宣言しない）。
+- .cost：件数の行の差 0。推定の秒は恒等（命令は locoGate の 1 行ぶん減るだけ＝0〜負・測れない大きさ）。項ごと：項 1＝0〜負・項 2〜4＝0。
+- .Value の数は増えない（差 0）。
+- savetest OK（値の違い 0）。leakhunt 違反なし。statediff 一致。
+- ident は段 2（PRUNE=1・--work D:/PoB_work/ident_c156rb・約 30GB）。起こす直前に D: の空きを測り、35GB＋30GB に足りなければ待つ。
+
+[5] 採否
+- 〈判定: 恒等〉で、宣言が railspend_s だけなら採る。一致しなければ、その項を外して報告に回す。
+- 突然変異が予言のとおりに赤でなければ、試験を直してからやり直す（SimCore は触らない）。

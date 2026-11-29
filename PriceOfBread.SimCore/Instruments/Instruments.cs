@@ -274,8 +274,8 @@ public static partial class Instruments
     /// </summary>
     const int SpendStride = 4;
     /// <summary>財でない支払い（POP の <c>PaidPerMonth</c> に入る物）の種類。財の番号の後ろに並べる。</summary>
-    internal enum SpendExtra { Construction = 0, ConstructionRail = 1, InfraMaintenance = 2, Grid = 3, ReignitionOrder = 4, RebelArms = 5 }
-    static readonly string[] SpendExtraNames = ["建設の材料と工賃", "建設に付く線路と機関車", "インフラ保守", "送電網", "止まった工場の再開の発注", "反乱勢力の武器"];
+    internal enum SpendExtra { Construction = 0, InfraMaintenance = 2, Grid = 3, ReignitionOrder = 4, RebelArms = 5 }
+    static readonly string[] SpendExtraNames = ["建設の材料と工賃", "", "インフラ保守", "送電網", "止まった工場の再開の発注", "反乱勢力の武器"];   // 添字 1 は欠番（(1447) で〈建設に付く線路と機関車〉を消した・残りの番号は動かさない＝spend_s の行が変わらない）
     /// <summary>外交の記録（戦争の始まりと戦死の月ごとの和）。外交は MultiNationSim に1つ＝世界ごとの状態（<see cref="WState"/>）とは別に持つ。</summary>
     sealed class DipState
     {
@@ -1548,7 +1548,6 @@ public static partial class Instruments
         LandshareMonth(w);   // LandshareMonth〔履歴 Instruments.cs#213〕
         LandbaseMonth(w);   // LandbaseMonth〔履歴 Instruments.cs#214〕
         BasisxMonth(w);   // BasisxMonth〔履歴 Instruments.cs#215〕
-        RailSpendMonth(w);   // RailSpendMonth（(1130) railspend_s）
         var st = S(w);
         if (st.Armed && IsPicked(w, st)) PxMonth(w, st);   // IsPicked〔履歴 Instruments.cs#216〕
         if (!st.Active || !st.Armed) { st.Armed = false; return; }
@@ -1967,7 +1966,6 @@ public static partial class Instruments
         BuyShadowTable(sim, seed, q);      // BuyShadowTable（T0a・s4cost_s・s7staple_s）
         TbTable(sim, seed, q);             // TbTable（T0b・tb_s）
         T1Table(sim, seed, q);             // T1Table（(1144) T1・t1buy_s）
-        RailSpendTable(sim, seed, q);      // RailSpendTable（(1130) railspend_s）
         TportTable(sim, seed, q);          // TportTable（(1138) 条約港の読み手・tport_s）
         DipcoolTable(sim, seed, q);        // DipcoolTable（(1145) 高い帯の冷めの枝・dipcool_s）
         MintregTable(sim, seed, q);        // MintregTable（(1168) 造幣の床の効き・mintreg_s）
@@ -2027,7 +2025,6 @@ public static partial class Instruments
         BuyShadowClose(sim);   // BuyShadowClose（T0a）
         TbClose(sim);          // TbClose（T0b）
         T1Close(sim);          // T1Close（(1144) T1）
-        RailSpendClose(sim);   // RailSpendClose（(1130)）
         TportClose(sim);       // TportClose（(1138)）
         DipcoolClose(sim);     // DipcoolClose（(1145)）
         MintregClose(sim);     // MintregClose（(1168)）
