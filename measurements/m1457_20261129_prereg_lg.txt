@@ -105,3 +105,11 @@
   measurements/m1457_20261129_paper/paper_M.txt・paper_n1.txt・paper_n2.txt（scripts/instruments/c157lg/paper_lg.py）
   measurements/m1457_20261129_paper/stock_M.txt（scripts/instruments/c157lg/stock_lg.py）
   旗 0 で門が落ちることの確かめ（紙）：今の盤面で未発見の国の州×年で boughtCapPerYear＞0 は 93 行（paper_M.txt・領土の移りの道）＝Transport の買いの門は旗 0 で閉じている。機関車の運び手の接触は 1810 年代 14.58・1820 年代 29.35・以後ほぼ 0＝旗 0 で T1 の〈接触＞0〉は立たない側。
+
+■ 追記（2026-11-29・旗 1 の木 cf9d1f388 の絞った試験の後・試験の直しの前・㊴）
+  見た赤：RailProcureNationalTests.T1(flag: 1)〈旗 1：パリ の線路 0（ルアーヴル に在庫 1e7）〉（D:/PoB_work/c157lg_work/nar1.trx・384 件のうち失敗 1・スキップ 1＝InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun は既定でスキップ）。
+  区分：試験のバグ（盤面の前提の取り違え＝四半期の持ち越し）。盤面は StepQuarter の後に自国の Discovered[機関車] だけを true に置く。世界の和 WorldDiscovered は四半期の終わり（MultiNationSim.cs:519）に配られた古い値のまま＝〈自国は知るが世界の和は知らない〉。
+    本番では和は自国を含む（発見は Discovery.Step の直後に ShareWorldDiscovered・建国は親の発見を写して同じ配列・開幕の既知は助走の後の最初の配りの前＝和は null で自国へ倒れる）＝この盤面は本番に無い形。
+  旧の盤面に番人を固定する形に当たらない理由：直しは盤面の前提を本番の不変条件（和⊇自国）へ揃えるだけ（世界の和の配列にも機関車の行を置く）。T1〜T4 の Assert の文と閾値は変えない。対照の Assert（盤面の全ての国で世界の和に機関車の行がある数＝国の数）を足す。
+  直しは試験だけの別のコミット・SimCore に触れない。旗 0 と旗 1 の両方で緑を確かめる。直しを外す突然変異＝cf9d1f388 の木そのもの（nar1.trx の赤）。
+  エンジンの式（railGate＝和 ?? 自国）は変えない＝形の変え直しに数えない。
