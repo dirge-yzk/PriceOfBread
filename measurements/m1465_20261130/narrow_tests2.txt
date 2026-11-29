@@ -1,0 +1,12 @@
+(1465) c158et 反証の高と中の反映の後（木 1d5361ab9・旗 1）の絞った試験・savetest・leakhunt（2026-11-30）
+filter: 1 回目（narrow_tests.txt の 2 行目）と同じクラス。除外の模様だけを PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手 へ（クラス名を前に付けた＝DiscoveryContactMechanismTests を外さない）
+成功!   -失敗:     0、合格:   768、スキップ:     1、合計:   769、期間: 8 m 46 s - PriceOfBread.Tests.dll (net10.0)
+trx: <Counters total="769" executed="768" passed="768" failed="0" ...>（1 回目 767 本＋T6＋DiscoveryContactMechanismTests 1 本）
+外した FullLength の数（trx）: InstrumentsTests.接触の内訳は売り手… の行 0（外したのは 1 本）・DiscoveryContactMechanismTests は同じ trx に在る（緑）
+--- savetest（値の違いの行と最終行）
+savetest 状態 0日の点 値の違い 0・順だけ 1・比べた対象 6350953（読込 610ms）
+savetest 状態 45日の点 値の違い 0・順だけ 1・比べた対象 6350953（読込 381ms）
+savetest 状態 75日の点 値の違い 0・順だけ 1・比べた対象 6350953（読込 441ms）
+savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+--- leakhunt（最終行）
+世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
