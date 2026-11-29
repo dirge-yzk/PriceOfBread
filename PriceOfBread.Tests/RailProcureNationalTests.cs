@@ -19,7 +19,9 @@ public class RailProcureNationalTests
             var c = n.World.Coef;
             c.RailByRegion = 1; c.RailNeedByOutput = 1;
             n.World.Discovered[Discovery.LocomotiveRow] = true;
+            if (n.World.WorldDiscovered is { } wd) wd[Discovery.LocomotiveRow] = true;   // (1457) 世界の和（四半期の終わりに配られた配列）にも置く＝本番の不変条件（和は自国の発見を含む）へ盤面を揃える
         }
+        Assert.Equal(sim.Nations.Count, sim.Nations.Count(n => Discovery.RailTransport(n.World.WorldDiscovered ?? n.World.Discovered)));   // 対照：全ての国で世界の和（無ければ自国）に機関車の行
         return sim.Nations[0].World;
     }
 

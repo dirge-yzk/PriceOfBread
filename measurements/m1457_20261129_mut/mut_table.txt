@@ -1,0 +1,12 @@
+(1457) c157lg 突然変異の表（使い捨ての木 D:/PoB_work/c157lg_work/mut＝d2c3a93c3・台本 scripts/instruments/c157lg/mut.sh・各 M?.trx と M?.log）
+突然変異                                   T1(旗1)  T1(旗0)  T2   T3   事前登録の予言
+M1 railGate を自国の発見へ戻す              赤       緑       赤   緑   一致
+M2 railGate を常に 1                        緑       赤       赤   緑   一致
+M3 接触の述語の !Known(kb) を外す           緑       緑       緑   赤   一致
+突然変異なし（d2c3a93c3）                   緑       緑       緑   緑
+
+追記 2（2026-11-29・後半・台本 scripts/instruments/c157lg/mut2.sh・使い捨ての木 D:/PoB_work/c157lg_work/mut＝7577905e4・N0.trx・M4.trx・M4o.trx）
+突然変異                                         T1(旗1)  T1(旗0)  T2   T3   事前登録の予言
+N0 突然変異なし（直した T1）                      緑       緑       緑   緑
+M4 買った機関車を線路に足さない（直した T1）       赤       緑       緑   緑   一致（赤は〈線路が敷かれない〉）
+M4o M4＋直す前の T1（c93132435 の試験）            緑       緑       緑   緑   一致（直す前の T1 は国内の線路の財で緑＝穴が在った）
