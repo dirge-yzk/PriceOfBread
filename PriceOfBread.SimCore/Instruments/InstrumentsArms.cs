@@ -15,7 +15,7 @@ public static partial class Instruments
     ];
     static readonly string[] ArmsNationCols =
     [
-        "budgetQty", "budgetCeilingQty", "soldierWelfareShare", "navalShare", "armySkillMul", "armySkill", "qualityMul", "cohesionMul", "techQualityMul", "militaryIndex", "landPowerIndex",
+        "budgetQty", "budgetCeilingQty", "soldierWelfareShare", "navalShare", "armySkillMul", "armySkill", "qualityMul", "cohesionMul", "militaryIndex", "landPowerIndex",
         "otherWantQty", "otherFillContribQty", "engineEquipFillShare", "soldierK", "readinessShare", "wantQtyTotal", "fillContribQtyTotal",
     ];
 
@@ -102,7 +102,7 @@ public static partial class Instruments
         double cohesion = w.EthnicEnabled ? 1 + c.UnityMilitaryQuality * (w.EthnicUnity - 0.5) : 1.0;
         double qualityMul = 1 + c.MilitaryQualityBonus * w.Region.MilitaryQualityFill + c.MilitaryTier3Bonus * w.Region.MilitaryTier3Fill;
         row.AddRange([F(cap.MilitaryBudget), F(cap.MilitaryBudgetCeiling), F(PowerShares.SoldierWelfare(w)), F(sp.NavalShare.Value), F(sp.ArmySkillMul), F(w.ArmySkill),
-            F(qualityMul), F(cohesion), F(1.0), F(sp.Military), F(sp.LandPower),
+            F(qualityMul), F(cohesion), F(sp.Military), F(sp.LandPower),
             F(otherWant), F(otherFill), F(cap.MilitaryEquipFill), F(w.SoldierSizeK()), F(w.MilitaryReadiness), F(wantTot), F(fillTot)]);
         sk.W.WriteLine(string.Join('\t', row));
     }
