@@ -6,6 +6,7 @@ import sys, os, shutil, hashlib, subprocess, importlib.util
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = 'D:/PoB_work/c101sel_work/selftest'
 ALLOW = 'c101sel_work'
+EWORK = 'E:/PoB_work/c101sel_work/selftest_e'   # (1461) E: の側の使い捨て（E:/PoB_work がある時だけ実物を置く）
 
 
 def load(path, name):
@@ -32,6 +33,9 @@ def rm_junction(p):
 def cleanup():
     rm_junction(os.path.join(WORK, 'jt', 'ins'))
     shutil.rmtree(WORK, ignore_errors=True)
+    shutil.rmtree(EWORK, ignore_errors=True)
+    try: os.rmdir(os.path.dirname(EWORK))       # 空の時だけ消える（他の物があれば残す）
+    except OSError: pass
 
 
 def build():
@@ -74,8 +78,9 @@ def mkjunction(link, target):
 def forms(p):
     """同じ場所の 3 つの書き方：/d/…・D:/…・D:\\…"""
     q = p.replace('\\', '/')
-    d = 'D:/' + q.split(':/', 1)[1] if ':/' in q else 'D:' + q[2:]
-    return ['/d/' + d[3:], d, d.replace('/', '\\')]
+    L = q[0].upper() if ':/' in q else q[1].upper()     # (1461) ドライブの字は渡されたパスのまま（E: も同じ 3 つの形）
+    d = L + ':/' + q.split(':/', 1)[1] if ':/' in q else L + ':' + q[2:]
+    return ['/' + L.lower() + '/' + d[3:], d, d.replace('/', '\\')]
 
 
 def scenario(m, ck):
@@ -158,6 +163,33 @@ def scenario(m, ck):
         if m.guard(p, allow=[ALLOW]) is None: bad.append(f'G3：guard が {p} を通した')
     for f in forms(WORK + '/out_ib_10/ins'):
         if m.guard(f, allow=[ALLOW]) is not None: bad.append(f'guard が許す場所を {f} の形で拒んだ')
+    # (1461) E:/PoB_work：許すのは <--allow の名>/…/ins だけ。keep_*・wt_*・基準の生・ins の外・根そのもの・E:/PoB_archive・E: の他のフォルダは拒む
+    for f in forms(EWORK + '/out_ib_10/ins'):
+        if m.guard(f, allow=[ALLOW]) is not None: bad.append(f'E：guard が許す場所を {f} の形で拒んだ')
+    for p in ('/e/PoB_work/keep_1454/n1/ins', 'E:/PoB_work/keep_1454/n1/ins', 'E:\\PoB_work\\keep_1454\\n1\\ins',
+              '/e/PoB_work/c101sel_work/keep_x/out/ins', '/e/PoB_work/c101sel_work/wt_x/ins', '/e/PoB_work/c101sel_work/x/base_ins',
+              '/e/PoB_work/wt_x/out/ins', '/e/PoB_work/reads_1128/out/ins', '/e/PoB_work/ident_other/out_ib_10/ins',
+              '/e/PoB_work/c101sel_work/selftest_e/out_ib_10', '/e/PoB_work', 'E:/PoB_work/',
+              '/e/PoB_archive/c101sel_work/out/ins', 'E:/PoB_archive/c101sel_work/out/ins', 'E:\\PoB_archive\\c101sel_work\\out\\ins',
+              '/e/PoB_work2/c101sel_work/out/ins', '/e/c101sel_work/out/ins', '/e/Games/c101sel_work/out/ins', '/f/PoB_work/c101sel_work/out/ins'):
+        if m.guard(p, allow=[ALLOW]) is None: bad.append(f'E：guard が {p} を通した')
+    for p in ('/e/PoB_work/keep_1454/n1/ins', '/d/PoB_work/keep_1454/n1/ins'):   # --allow に keep_* の名を渡されても拒む
+        if m.guard(p, allow=['keep_1454']) is None: bad.append(f'E：--allow keep_1454 で guard が {p} を通した')
+    if m.guard('/e/PoB_archive/out/ins', allow=['PoB_archive', 'out']) is None: bad.append('E：--allow に PoB_archive を渡すと guard が E:/PoB_archive を通した')
+    if os.path.isdir('E:/PoB_work'):     # 実物：生が一致した表だけ消える・同じ場所の keep_dummy は拒まれて無傷
+        eb = EWORK + '/base'; ei = EWORK + '/out_ib_10/ins'; ek = EWORK + '/keep_dummy/ins'
+        shutil.rmtree(EWORK, ignore_errors=True)
+        for d_ in (eb, ei, ek): os.makedirs(d_, exist_ok=True)
+        for d_, n, b in ((eb, 'same_s1.tsv', crlf(ROWS)), (ei, 'same_s1.tsv', crlf(ROWS)), (eb, 'diff_s1.tsv', crlf(ROWS)),
+                         (ei, 'diff_s1.tsv', crlf(ROWS[:2] + [b'3\tz\t12\t23'])), (ek, 't_s1.tsv', crlf(ROWS))):
+            open(d_ + '/' + n, 'wb').write(b)
+        evf = EWORK + '/check_out.txt'; open(evf, 'w', encoding='utf-8').write('判定: 恒等' + chr(10))
+        rc = m.cmd_prune({'pos': [ei, eb], 'verdict-file': evf, 'manifest': EWORK + '/man.tsv', 'allow': ALLOW})
+        if rc != 0 or names(ei) != ['diff_s1.tsv']: bad.append(f'E：実物の刈り込みが期待と違う（rc={rc}・残り {names(ei)}）')
+        for f in forms(ek):
+            rc = m.cmd_prune({'pos': [f, eb], 'verdict-file': evf, 'manifest': EWORK + '/m2.tsv', 'allow': ALLOW})
+            if rc == 0 or not os.path.exists(ek + '/t_s1.tsv'): bad.append(f'E：keep_* が {f} の形で拒まれず消えた')
+    else: bad.append('試験の準備：E:/PoB_work が無い（E: の実物の組を回せない）')
     # 包む／解く
     d = os.path.join(WORK, 'packme'); os.makedirs(d, exist_ok=True); open(d + '/a.tsv', 'wb').write(crlf(ROWS))
     if m.cmd_pack({'pos': [d], 'rm': True, 'allow': ALLOW}) != 0 or os.path.exists(d): bad.append('pack が失敗した')
@@ -175,6 +207,8 @@ def mutate(name):
     elif name == 'M5': m.CAN_REALPATH = False; m.GUARD_NATIVE = lambda p: p   # /d/ の形・リンクの拒みを外す（元の c99dv の形）
     elif name == 'M6': m.COPY_TO = False                  # --copy-to を落とす
     elif name == 'M7': m.REQUIRE_ALLOW = False; m.DEFAULT_ALLOW = (ALLOW,)   # --allow を省いても旧の既定で通す
+    elif name == 'M8': m.PROTECT_NAMES_ON_E = False       # (1461) μ1：E: の keep_*・wt_* を許す
+    elif name == 'M9': m.ROOTS = m.ROOTS + ['/e/pob_archive']   # (1461) μ2：E:/PoB_archive を根に足す
     return m
 
 
@@ -184,7 +218,8 @@ if __name__ == '__main__':
     g = scenario(load_prune(), ck)
     print('正しい実装：' + ('緑' if not g else '赤 ' + '; '.join(g))); ok &= not g
     for n, desc in (('M1', '判定の前に刈る'), ('M2', '不一致でも刈る'), ('M3', 'LF にそろえた sha1 で消す'), ('M4', '揺れの表を消す'),
-                    ('M5', '/d/ の形・リンクの拒みを外す'), ('M6', '--copy-to を落とす'), ('M7', '--allow を省いて通す')):
+                    ('M5', '/d/ の形・リンクの拒みを外す'), ('M6', '--copy-to を落とす'), ('M7', '--allow を省いて通す'),
+                    ('M8', 'E: の keep_*・wt_* を許す（μ1）'), ('M9', 'E:/PoB_archive を根に足す（μ2）')):
         r = scenario(mutate(n), ck)
         print(f'{n} {desc}：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + r[0] if r else '緑のまま（穴）')); ok &= bool(r)
     cleanup()
