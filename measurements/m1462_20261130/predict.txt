@@ -1,0 +1,40 @@
+(1462) 合流（波157）の予言＝merge の前にコミットする（書き手 Opus 5.5・2026-11-30）
+基点：origin/main 7db965c3a（(1454) の合流の頭・作者のコミットは無い）。作ったフォルダ：D:/PoB_work/m1462_work・D:/PoB_work/wt_m1462（枝 m1462）。この後に作る予定：D:/PoB_work/wt_m1462z（腕 Z の使い捨て・push しない）・E:/PoB_work/ident_m1462z・E:/PoB_work/m1462_work・D:/PoB_work/keep_1462。
+入れる順：恒等 c157hb（b3b8edc56・〈判定: 恒等〉・tests −2）→ 恒等 c157m3（52c65bc1f・〈判定: 恒等〉・宣言 removed_cols=armsfill_s:techQualityMul・tests 0）→ 道具 c157zf（d8a2a8f68・SimCore・Tests・App・Display・Runner 0 行）→ 挙動 c157lg（0a999f9d5・旗 RailBuyGateWorld 1・1 回目）→ 挙動 c157sl（9c50b572c・旗 ImmigrationLawTarget 1・1 回目・形の変え直し 1 回）。
+読む線 c157ft（D:/PoB_work/r1459_work）・c157ed（D:/PoB_work/r1460_work と main の作業木の未追跡 scripts/instruments/r1460/）は写すだけ。反証役の訂正は各 v_corrections.txt に足す。
+
+反証役の高：c157ed の v の高 1 件（〈残りは自然増〈推〉〉は影の出生で実の出生でない）＝読む線の記録の訂正として v_corrections.txt に写す（読む線は外す対象でない）。挙動・恒等・道具の線に高は 0＝外す線の予言は 0。
+
+重なるファイル（予言・git merge-tree で 2 本ずつ確かめた＝10 組とも衝突 0）：
+- Coefficients.p08_audit_soldiers.cs：hb :77〜:83・sl :88 の 1 行足し＝自動で合う。
+- ImmigrationPrefRoomCapTests.cs：hb :98・:102 を消す・sl :70〜:71＝自動で合う。
+- DormantIdentityTests.cs：hb :46 と RetiredFields・lg :43・sl の旗の行＝自動で合う。
+- ValueCountRatchetTests.cs：hb だけ（SimCore 751→750・上限の形）。sl は形の変え直しで .Value を増やさない形にした・lg は .Value を足していない＝合わせた木で 750 以下＝緑の予言。
+- WriterRatchetTests.cs：どの線も 0 行。合わせた木で赤 0 の予言（lg・sl とも旗 1 の木で取り直し 0）。赤なら ★(749) で 1 回だけ取り直す（軌道の件数を写しただけの番人）。
+消す名前（★(773)・grep 済み）：hb の ReceiveCapByRoom・JobRoomSaturating・CrossBorderCapByRoom・AbsorbCap・McAbsorb・McLand と m3 の ArmyShape.Quality・techQuality・techQualityMul は、m3・zf・lg・sl（hb の名）と hb・zf・lg・sl（m3 の名）の足した行に読み手 0。App・Runner・Tests.Ui・ident と suite の台本にも 0（ident.cfg の注の文字だけ）。合流の読み手の台本で armsfill_s を位置で読む物は 0（m3 の事前登録の数え）。
+
+[1] 腕 Z（合わせた木から挙動の 2 本を戻した使い捨ての木＝RailBuyGateWorld 0・ImmigrationLawTarget 0・ident 段 2・全表・PRUNE=1・作業は E:/PoB_work/ident_m1462z＝zf の prune.py の E: の許しを使う〔selftest の段 2 は measurements/m1461_20261129_selftest_zf.txt で通っている＝確かめた〕）
+- 予言：〈判定: 恒等〉。素の 5 種 b5_20261129_m1454 と計器つき 10 種 b10_20261129_m1454_ins が名乗り行を除いて全行バイト一致。.cost の件数の行 45 本と推定 223.5／221.3 秒が一致。
+- 宣言：--removed-cols armsfill_s:techQualityMul（m3）・--tests-delta 9（hb −2〔ReceiveCapRoomTests 12→10〕・m3 0・lg +4〔RailBuyGateWorldTests〕・sl +7〔ImmigrationLawTargetTests 6・AiFirstWaveTests 1〕・zf 0）＝Category!=FullLength 3395・FullLength 4。数が違えば --list-tests で数え直して直す（宣言の誤りで判定を変えない）。
+- 既知の揺れ：cfg の KNOWN の範囲（burscan_s:seconds・clock_s・cearn_s・cpop_s・flow_s の経路の行番号）。宣言の無い違い 0。NG（--ng）新 0・外 0。
+
+[2] 合わせた木の絞った試験（scripts/instruments/m1462/narrow.sh＝lg・sl の絞った試験の当たったクラスの和・hb・m3 の試験・㉘ の束・㊴ の計器の束・GoodIdGuardTests・savetest・leakhunt）
+- 予言：失敗 0。赤が出たら持ち主の線を決めてから M を起こす。WriterRatchetTests 赤 0。ValueCountRatchetTests 緑（750）。
+
+[3] 合わせた木の腕（旗 1 の 2 本・M＝計器つき 10 種の全表・S11＝種 11〜20 の 94 表〔m1454 の 92 表＋xmig_s・lawstep_s〕・N1・N2＝SupplySlope 0.50000001・0.49999999・94 表・p5＝素の 5 種）
+止める線の段（採否）：
+- 破綻 0・1 四半期に 100 倍の〈それ以外〉0・1e10 倍 0・非有限 0・pxmonth の 3 か月比の最大 約 1.11（M・S11）。
+- 空洞化 1/10 未満で名簿の外かつ線が原因：0 件（lg の腕 B 0・sl の腕 B 0）。
+- 推定の計算量：M 約 223.7 秒（m1454 221.3＋lg +2.5＋sl −0.1）・S11 約 226 秒・p5 約 226 秒〈推〉＝上限 248.5 秒の内。
+- 機構の試験の赤 0（RailBuyGateWorldTests・ImmigrationLawTargetTests・ReceiveCapRoomTests・MilitarismBonusRemovalTests ほか・フルスイート）。
+- 史実の桁の線（sl の米の 1850〜1913 年の受け入れ 3,000〜300,000 千人）：M・S11 とも 10/10 種で外れ＝基線も 10/10 で外れ＝〈元からの外れ〉（sl の事前登録の帰属の規則）＝止めない。lg は史実の桁の線を置いていない。
+記録の段（採否に使わない）：
+- 成績表の差：M と m1454 の違う行 300〜450〈推〉（lg 244・sl 164 の和より少し小さい）。nullgate は記録。
+- lg の記録：1850 年までの接触の道の発見（q1）M 110〜140（m1454 49）・機関車の運び手の接触 1810 年代 1e5〜1e6・1913 年の RailTrack の和 1.2e7〜1.6e7・普の 1913 年の線路 0 の種 0〜2/10・未発見の国の φ＞0 の州×年は基線の 100 倍以上（v・v2 の中の読み・副作用の記録）。
+- sl の記録：Selective から 2 四半期以内に Closed 0〜4（m1454 11）・Closed へのべ 5〜9（15）・米・英・仏は Open のまま。
+- 空洞化 1/4 未満：3〜6 件（lg 5・sl 3・基線 2）。
+- 英の国債の不履行：M 1〜3/10。㊳：M 5〜10 行。名目 GDP 0 の続き 0。開幕の 1000 倍以上 0。
+- NG（基準 ng1454）：M で新 10〜25・外 10〜25（lg の腕 B・sl の腕 B の和に近い）。
+採否の予言：lg・sl とも採る。門が全て通る＝アブレーションの腕は回さない。
+
+[4] フルスイート（合わせた木・SKIPINS=1＝㊴ は [2] で回した）：Category!=FullLength 3395 と FullLength 4 が --list-tests と一致・失敗 0・savetest OK・leakhunt 違反 0。
