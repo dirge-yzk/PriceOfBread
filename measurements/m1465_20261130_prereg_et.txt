@@ -91,3 +91,10 @@
 
 ■ 順
 前半＝この事前登録 → 旗 0 の器（係数・SelfPlay の数行・DormantIdentity の行・新しい試験）→ ㉘ の束 → ident（PRUNE=1・--work D:/PoB_work/ident_c158et）→ 突然変異 → 旗の既定を 1 にするコミット（旧の規則の番人の書き換えを含む）→ 絞った試験。腕 B とフルスイートは後半の担当。
+
+■ 追記（2026-11-30・器のコミットの前・腕の前）: 実装の書き方を変えた（式と門は同じ）
+- ㉘ の束で UnitTypeTests〈在庫のお金を double から作る所の数は宣言のとおり〉（宣言 66）が赤＝`new MoneyStock(` を 1 か所足したため。この試験は持ち主の外＝足さない書き方へ直した。
+- 新しい書き方: 局所の関数 RoomOf(w, 倍数)＝国庫−倍数×FiscalBufferOf(w)（double）。旗 1 は RoomOf(w, 1.0) ＞ FiscalStressBufferMonths×G（G は double の月額）。
+  旧の Modernize の行（:935）も RoomOf(w, CompulsoryEduBufferMult) ＞ 0 へ書き換え（a−m＞0 と a＞m は有限・無限・NaN の全てで同じ判定＝旗 0 の挙動は同じ・`.Value` の数は 750 のまま）。
+- 予言の直し: `new MoneyStock(` は 64 → 64（UnitTypeTests の数え方で 66 → 66）。単位: R・G とも double（型の演算子の道は使わない）。
+- T5 の盤面: 開幕の盤面は月の請求が 0 でバッファが床の 1 に張り付き、〈バッファを引かない〉の突然変異（M6）を判別できなかった＝試験の中で LastAdminClaimPerMonth＝G を置く（試験の前提の直し・Assert の文は同じ）。
