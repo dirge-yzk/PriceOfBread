@@ -9,7 +9,7 @@ mkdir -p $TEMP
 A=${1:?腕}; T=${2:?木}
 S=D:/PoB_work/wt_c157sl/scripts/instruments
 FREE=$(python -c "import shutil;print(round(shutil.disk_usage('D:/').free/1e9,2))")
-HV=$(ls D:/PoB_work/heavy_*.run 2>/dev/null | wc -l)
+HV=$(ls D:/PoB_work/heavy_*.run 2>/dev/null | grep -v -E "${HEAVY_IGNORE:-^$}" | wc -l)   # HEAVY_IGNORE＝止まった起動が残した古い印（中身の時刻と動いているプロセス 0 で確かめた物だけ・他の線の印は消さない）
 echo "$A start $(date '+%F %T') tree=$T Dfree=${FREE}GB heavy=$HV armsfree=$(bash $S/tools/arms.sh free)" >> $POB_WORK/arms_start.txt
 python -c "import sys;sys.exit(0 if $FREE>=38 else 1)" || { echo "DFREE_SHORT ${FREE}GB" >> $POB_WORK/arms_start.txt; exit 6; }
 [ "$HV" -ge 2 ] && { echo "HEAVY_BUSY $HV" >> $POB_WORK/arms_start.txt; exit 7; }
