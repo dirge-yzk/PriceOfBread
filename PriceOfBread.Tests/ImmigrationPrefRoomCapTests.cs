@@ -68,7 +68,7 @@ public class ImmigrationPrefRoomCapTests
 
     [Theory]
     [InlineData(ImmigrationLaw.Open, ImmigrationLaw.Open)]          // 上限の和（法の率 1）の 0.75 倍＝満ちない
-    [InlineData(ImmigrationLaw.Selective, ImmigrationLaw.Closed)]   // 同じ流入でも選別の法の率 0.5 で上限が縮む＝満ちる
+    [InlineData(ImmigrationLaw.Selective, ImmigrationLaw.Selective)]   // (1458) 旗 ImmigrationLawTarget 1：比べる相手は法の率 1 の上限の和（今の法に依らない）＝0.75 倍は R の内＝締めない・緩めない（作者裁定 F5）。旧＝選別の法の率 0.5 で上限が縮む＝Closed
     public void T3_同じ流入でも今の法の率で上限が縮む(ImmigrationLaw law, ImmigrationLaw expect)
     {
         var w = Board(10.0, law, 0.0);
