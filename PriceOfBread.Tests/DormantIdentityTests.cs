@@ -40,7 +40,7 @@ public class DormantIdentityTests
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
         "ForcedPeaceBlankOverCollapse",   // (821) c65md 列強の調停の戦争は崩壊の上書きを通らず白紙で終える旗（0＝今の形・1 ビットも変わらない・番人 ForcedPeaceBlankTests）。点火時にこの表から外す
         // ★ImmigrationLawTarget（(1458) c157sl 移民制限法の締める段を法の段ごとの目標へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ImmigrationLawTargetTests の突然変異 F0＝measurements/m1458_20261129_mutants.txt）。
-        "RailOpsFromTrack",             // (1466) c158ro 鉄道の石炭と運行要員の需要を線路の摩耗（RailTrack×TransportDecay）から読む旗（0＝今の規則・番人 RailOpsFromTrackTests）。点火時にこの表から外す
+        // ★RailOpsFromTrack（(1466) c158ro 鉄道の石炭と運行要員の需要を線路の摩耗から読む）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RailOpsFromTrackTests の突然変異 F0＝measurements/m1466_20261130_mut）。
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
         // ★RailBuyGateWorld（(1457) c157lg Transport の線路と機関車を買う門を世界の発見の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RailBuyGateWorldTests の T1 の旗 0）。
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
