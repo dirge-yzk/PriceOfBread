@@ -1,0 +1,43 @@
+書き手の別 writerCode：1 AI の目標・2 蜂起の要求・3 派閥の危機・4 派閥の譲歩・5 政体の戻し・6 その他
+■ 腕：上げ 23（書き手 {'1': 23}）・下げ 24（書き手 {'1': 24}）・Selective へ のべ 16 国・Closed へ のべ 7 国・Selective から 2 四半期以内に Closed 2・Closed から開いた 10（道 {'1': 10}）・米の法が Open 以外の種 0・米の受け入れ 0 の種 1/10・米の受け入れの最大 7.5 千人・越境の和の中央 1767.0 千人
+  腕 s1：上げ 3・下げ 2・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.3
+     Closed へ初めて：アラビア 1930
+  腕 s2：上げ 4・下げ 3・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.4
+     Closed へ初めて：デンマーク 1900, ポルトガル 1926
+  腕 s3：上げ 1・下げ 4・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：
+  腕 s4：上げ 4・下げ 4・Selective へ 3 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.1
+     Closed へ初めて：ポルトガル 1940
+  腕 s5：上げ 3・下げ 2・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：スイス 1923
+  腕 s6：上げ 3・下げ 1・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.1
+     Closed へ初めて：デンマーク 1928
+  腕 s7：上げ 0・下げ 1・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.5
+     Closed へ初めて：
+  腕 s8：上げ 1・下げ 0・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：
+  腕 s9：上げ 1・下げ 2・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 7.5
+     Closed へ初めて：
+  腕 s10：上げ 3・下げ 5・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：ソコト 1940
+■ 基線：上げ 34（書き手 {'1': 34}）・下げ 24（書き手 {'1': 24}）・Selective へ のべ 19 国・Closed へ のべ 15 国・Selective から 2 四半期以内に Closed 11・Closed から開いた 10（道 {'1': 10}）・米の法が Open 以外の種 0・米の受け入れ 0 の種 1/10・米の受け入れの最大 7.5 千人・越境の和の中央 1793.1 千人
+  基線 s1：上げ 4・下げ 2・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.3
+     Closed へ初めて：アラビア 1930, デンマーク 1939
+  基線 s2：上げ 6・下げ 3・Selective へ 4 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 2・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.4
+     Closed へ初めて：デンマーク 1898, ポルトガル 1929
+  基線 s3：上げ 2・下げ 4・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：ソコト 1947
+  基線 s4：上げ 4・下げ 4・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.1
+     Closed へ初めて：デンマーク 1890, サルデーニャ＝ピエモンテ 1923
+  基線 s5：上げ 7・下げ 2・Selective へ 4 国・Closed へ 3 国・Selective から 2 四半期以内に Closed 3・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：デンマーク 1898, スイス 1918, ポルトガル 1936
+  基線 s6：上げ 4・下げ 1・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 2・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.1
+     Closed へ初めて：デンマーク 1928, アラビア 1941
+  基線 s7：上げ 0・下げ 1・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.5
+     Closed へ初めて：
+  基線 s8：上げ 2・下げ 0・Selective へ 1 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：ボルヌ帝国 1931
+  基線 s9：上げ 1・下げ 2・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 7.5
+     Closed へ初めて：
+  基線 s10：上げ 4・下げ 5・Selective へ 2 国・Closed へ 2 国・Selective から 2 四半期以内に Closed 2・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：デンマーク 1912, ソコト 1932

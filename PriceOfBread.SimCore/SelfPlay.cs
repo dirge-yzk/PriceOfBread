@@ -522,7 +522,7 @@ public sealed class UtilityAgent : INationAgent
                         if (capOpen >= inflow) break;   // Open が決まったら打ち切る（比べだけ）
                     }
                     int lawTarget = capOpen >= inflow ? (int)ImmigrationLaw.Open
-                                  : inflow * w.Coef.ImmigrationSelectiveFrac.Value <= capOpen ? (int)ImmigrationLaw.Selective
+                                  : new Share(capOpen / inflow) >= w.Coef.ImmigrationSelectiveFrac ? (int)ImmigrationLaw.Selective   // R÷D（上限で入れられる割合）を型のまま比べる
                                   : (int)ImmigrationLaw.Closed;
                     immWant = System.Math.Max(immWant, lawTarget);
                 }

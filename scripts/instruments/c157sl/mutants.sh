@@ -7,6 +7,7 @@ mkdir -p "$W"
 : > "$OUT"
 run_one() {
   local name="$1" file="$2" old="$3" new="$4"
+  if [ -n "${ONLY:-}" ] && ! echo " $ONLY " | grep -q " $name "; then return; fi   # ONLY="M0 M4"＝名指した物だけ回す（形の変え直しの後の取り直し）
   git -C "$T" checkout -q -- PriceOfBread.SimCore PriceOfBread.Tests
   if [ "$name" != M0 ]; then
     python -X utf8 - "$T/$file" "$old" "$new" <<'EOF' || { echo "$name 置き換え失敗" >> "$OUT"; return; }
@@ -33,7 +34,7 @@ run_one F0 $TT "private const double Flag = 1.0;" "private const double Flag = 0
 run_one M1 $SP "$MAX" "if (lawTarget > 0) immWant = System.Math.Max(immWant, (int)w.ImmigrationRestriction + 1);"
 run_one M2 $SP "double rc = Territory.CrossBorderRecvCap(r, w.Coef, 1.0);" "double rc = Territory.CrossBorderRecvCap(r, w.Coef, w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value);"
 run_one M3 $SP "$MAX" "immWant = lawTarget;"
-run_one M4 $SP ": inflow * w.Coef.ImmigrationSelectiveFrac.Value <= capOpen" ": inflow * w.Coef.ImmigrationClosedFrac.Value <= capOpen"
+run_one M4 $SP ">= w.Coef.ImmigrationSelectiveFrac ? (int)ImmigrationLaw.Selective" ">= w.Coef.ImmigrationClosedFrac ? (int)ImmigrationLaw.Selective"   # 形の変え直し（2026-11-29）の後の文字列
 run_one M5 $SP ": (int)ImmigrationLaw.Closed;
                     immWant" ": (int)ImmigrationLaw.Selective;
                     immWant"
