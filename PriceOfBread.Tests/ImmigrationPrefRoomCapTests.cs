@@ -95,11 +95,9 @@ public class ImmigrationPrefRoomCapTests
         c.MigrationDistanceScale = 0;
         var us = sim.Nations.First(n => n.World.SelfPower?.BaseName == "アメリカ").World;
         us.Coef.ImmigrationReceiveCapPerQuarter = c.ImmigrationReceiveCapPerQuarter;
-        us.Coef.CrossBorderCapByRoom = c.CrossBorderCapByRoom;
         us.Coef.ImmigrationAbsorbExponent = c.ImmigrationAbsorbExponent;
         us.Coef.ImmigrationPrefReadsRoomCap = Flag;
         c.ImmigrationPrefReadsRoomCap = Flag;   // 越境の段（共有の係数）が計画の流入を書く
-        Assert.True(c.CrossBorderCapByRoom > 0, "前提が崩れた：越境の上限が空きの形でない");
         var A = us.Regions.FirstOrDefault(r => r.SumPopulation() >= 1.0 && Rural(r) > 0);
         Assert.True(A is not null, "前提が崩れた：米に農村のある州が無い");
         double k = 100.0 / Total(A!);

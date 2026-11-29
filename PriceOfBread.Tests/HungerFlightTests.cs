@@ -39,7 +39,7 @@ public class HungerFlightTests
         double km = Geo.DistanceKm(cs.Lat, cs.Lon, cd.Lat, cd.Lon);
         double fric = double.IsFinite(km) ? Territory.EntryFrictionTerm(km, sim1.World.WorldTechLevel, c) : 0.0;
         Assert.True(1.0 - 1.0 * h * 0.3 - c.TransportFriction - fric > 0.1, "前提が崩れた：食の充足 0.3 でも差が正にならない");
-        Assert.True(Territory.AbsorbCap(d1, c) > 0, "前提が崩れた：入る側の受け入れが 0");
+        Assert.True(Territory.AbsorbFoodHousing(d1, c) > 0 && Territory.ReceiveRoom(d1, c) > 0, "前提が崩れた：入る側の受け入れが 0");   // (1455) AbsorbCap を消した＝上限が読む 2 つの項
         double s0 = s1.SumPopulation(), dd0 = d1.SumPopulation();
         Territory.Step(sim1.World, c);
         double outflow = s0 - s1.SumPopulation();
