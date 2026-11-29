@@ -1,0 +1,40 @@
+(1454) 合流（波156）の予言＝merge の前にコミットする（書き手 Opus 5.5・2026-11-29）
+基点：origin/main ab2bca2d4（(1446) の合流の頭・作者のコミットは無い）。
+入れる順：恒等 c156rb（729902849・〈判定: 恒等〉・宣言 removed=railspend・tests_delta −10）→ 恒等 c156sp（8cced9277・〈判定: 恒等〉・tests_delta +6）→ 道具 c156zt（4c1107d3b・SimCore・Tests・App・Display・Runner 0 行）→ 挙動 c156mp（203280cb5・旗 ImmigrationPrefReadsRoomCap 1・1 回目）→ 挙動 c156fx（402f054d1・係数 PolicyRateFxWeight 0.2→0・1 回目）。
+読む線 c156lo（D:/PoB_work/r1451_work）・c156po（D:/PoB_work/r1452_work）は写すだけ。
+
+重なるファイル（予言）：
+- EconomyStep.cs：rb（:995〜:2081 の 39 行減）と sp（:27〜:939・:1564・:2782〜:2788）＝塊は重ならない＝自動で合う。
+- Coefficients.p08_audit_soldiers.cs：rb :50（1 行消す）・mp :88（1 行足す）＝自動で合う。
+- DormantIdentityTests.cs：rb（:43・:161・:162・RetiredFields）・mp :48（★の注）・fx（ZeroDefaultLedger の末尾 1 行）＝rb :43 と mp :48 が近い＝衝突の見込みは低〜中（衝突なら両方の行を残す）。
+- WriterRatchetTests.cs：fx が :414・:427・:544 を取り直し・mp は基点の版へ戻した（差 0）・rb は差 0＝fx の値が入る。合わせた木の絞った試験で 0〜3 行が赤〈推〉＝★(749) で合わせた木の実測へ 1 回だけ取り直す（軌道の件数を写しただけの番人）。
+- measurements・scripts は線ごとに別の名＝衝突しない。
+消す名前（★(773)）：rb の ConsRail・ConsLoco・RailInfraViaTransport・MaintLocoRate・RailLocoNeedsDiscovery・RailLocoGateWorld・RailSpend・RailSpendAdd・railspend_s・ConstructionRail・locoGate は sp・zt・mp・fx の足した行に読み手 0（grep 済み・fx の WriterRatchetTests の注の文字だけ）。sp が書き換えた GoodGates の呼びと AgeShare(…) は rb・zt・mp・fx の足した行に 0。mp が消した局所 capRate は他の枝に 0。
+
+[1] 腕 Z（合わせた木から挙動の 2 本を戻した使い捨ての木＝ImmigrationPrefReadsRoomCap 0・PolicyRateFxWeight 0.2・ident 段 2・全表・PRUNE=1・作業は E:/PoB_work/ident_m1454z）
+- 予言：〈判定: 恒等〉。素の 5 種 b5_20261129_m1446 と計器つき 10 種 b10_20261129_m1446_ins が名乗り行を除いて全行バイト一致。.cost の件数の行 45 本と推定 225.0／222.5 秒が一致。
+- 宣言：--removed-tables railspend（rb）・--tests-delta 6（rb −10・sp +6・mp +7〔3387−3380〕・fx +3〔3383−3380〕・zt 0）＝Category!=FullLength 3386・FullLength 4。
+- 既知の揺れ：cfg の KNOWN の範囲（burscan_s:seconds・clock_s・sp の BilateralMarket.cs の +2 と rb の EconomyStep.cs の −39 で動く cearn_s・cpop_s・flow_s の経路の行番号）。宣言の無い違いは 0。
+- mp の新しい欄 World.LastImmigrationDemand は旗 0 で書かれない＝0 のまま＝成績表と表に出ない。
+- 外れたら：外れた表の書き手から線を 1 本ずつ外した木で帰属を決める。
+
+[2] 合わせた木の絞った試験（M の前）：mp の当たったクラス（ImmigrationPrefRoomCap・AiFirstWave・Conservation・DestFoodSymmetry・DormantIdentity・HungerFlight・NationModel・ReceiveCapRoom・Territory ほか）と fx の当たったクラス（FxPolicyRate・CapitalMarket 系・MultiNation・StartWarmup ほか）と ㉘ の束と rb・sp の試験（RailInfraTransport・AgeLayout・DiscoveryScore・ClearingLowerBound）。予言：赤は WriterRatchetTests の 0〜3 行だけ。savetest OK・leakhunt 違反 0。
+
+[3] 合わせた木 M（旗 1・計器つき 10 種・全表・種 1〜10・D:）・S11（種 11〜20・93 表から railspend_s を抜いた 92 表）・ヌル腕 N1・N2（SupplySlope 0.50000001／0.49999999・同じ 92 表・push の後）
+止める線の段（採否）：
+- 破綻 0・1 四半期 100 倍の〈それ以外〉0（基準とヌル腕は measurements/m1446_20261129/readM・readS11・readN1・readN2 の stop906・stop1330 を写す＝同じ keep_1446）・1e10 倍 0・非有限 0。
+- 空洞化 1/10 未満で〈線が原因〉0 件（件ごとに keep_1446/base_ins・a11 の同じ種の同じ州が 1/4 未満かを表に書く）。名目 GDP 0 の続き 0。
+- 推定の計算量：M 221〜224 秒（mp 0・fx −0.3〈線の腕 B の実測〉）≦248.5。
+- 機構の試験の赤 0（ImmigrationPrefRoomCapTests T1〜T6・FxPolicyRateTests T1〜T3・RailInfraTransportTests・AgeLayoutTests ほか・フルスイート）。
+- 線の門（事前登録の数をそのまま・M と S11 で同じ門・S11 の基準は keep_1446/a11 の同じ種）：
+  mp（m1449_20261129_prereg_mp.txt）：種ごとに越境の移民の和 ≧ 基線の同じ種の 1/10（予言 0.8〜1.2）。米の 1850〜1913 年の受け入れの史実の桁（3,000〜300,000 千人）は基線で 10/10 種が外＝記録（帰属は線の外）。
+  fx（m1450_20261129_prereg_fx.txt）：止める線と機構の試験だけ（為替の史実の値は物差しに無い）。
+- 門が 1 つでも落ちたら ㉞ のアブレーション（mp だけ＝PolicyRateFxWeight 0.2 の木・fx だけ＝ImmigrationPrefReadsRoomCap 0 の木）。全て通ればアブレーションは回さない。
+記録の段（採否に使わない）：
+- 成績表：M は m1446 と 250〜350 行違う〈推〉（mp の腕 B 91 行・fx の腕 B 240 行）・nullgate〈雑音の内〉・NG 新 10〜25・外 10〜20。
+- mp：lawstep の移民の法の up 15〜40（mp の腕 B 27・基線 0）・Selective から Closed へ続けて進む型が大半（mp の v・v2 の中）。
+- fx：クランプ ±0.2 に掛かる四半期の割合 0.53〜0.55（基線 0.5245・fx の腕 B 0.5403）。
+- 戦争 7500〜9500・英の国債の不履行 0〜3/10・空洞化 1/4 未満 0〜3・開幕の 1000 倍 0・㊳ の型 3〜8 行。
+- 機関車の発見済み（1850 年）M 90〜130/610（rb は恒等＝ri の後の遅れはそのまま）・普の 1913 年の線路 0 の種 4〜8/10。
+
+[4] zt：SOURCE-HASH の式が変わる＝合わせた木の成績表の名乗り行は新しい式（ident は名乗り行を除いて比べる＝判定に響かない）。ident.cfg には指紋の欄が無い（zt の v の低）＝基線の名と KNOWN と試験の数だけ書き換える。
