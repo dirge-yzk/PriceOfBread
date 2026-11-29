@@ -1,0 +1,33 @@
+書き手の別 writerCode：1 AI の目標・2 蜂起の要求・3 派閥の危機・4 派閥の譲歩・5 政体の戻し・6 その他
+■ 腕：上げ 20（書き手 {'1': 20}）・下げ 22（書き手 {'1': 22}）・Selective へ のべ 15 国・Closed へ のべ 5 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 8（道 {'1': 8}）・米の法が Open 以外の種 0・米の受け入れ 0 の種 0/10・米の受け入れの最大 4.7 千人・越境の和の中央 1695.1 千人
+  腕 s1：上げ 3・下げ 0・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：ライン諸邦 1913
+  腕 s2：上げ 0・下げ 0・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.1
+     Closed へ初めて：
+  腕 s3：上げ 1・下げ 3・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 1.0
+     Closed へ初めて：
+  腕 s4：上げ 0・下げ 2・Selective へ 0 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 4.7
+     Closed へ初めて：
+  腕 s5：上げ 4・下げ 3・Selective へ 3 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 1・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：ジェノヴァ 1947
+  腕 s6：上げ 3・下げ 1・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：スイス 1947
+  腕 s7：上げ 2・下げ 4・Selective へ 2 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 2（道 {'1': 2}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：
+  腕 s8：上げ 1・下げ 3・Selective へ 1 国・Closed へ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.3
+     Closed へ初めて：
+  腕 s9：上げ 3・下げ 3・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.2
+     Closed へ初めて：オマーン 1873
+  腕 s10：上げ 3・下げ 3・Selective へ 2 国・Closed へ 1 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 1（道 {'1': 1}）・米の法が Open 以外(1850〜1913) 無・米の受け入れ(1850〜1913・千人) 0.0
+     Closed へ初めて：ポルトガル 1943
+■ 基線：上げ 0（書き手 {}）・下げ 0（書き手 {}）・Selective へ のべ 0 国・Closed へ のべ 0 国・Selective から 2 四半期以内に Closed 0・Closed から開いた 0（道 {}）・米の法が Open 以外の種 0・米の受け入れ 0 の種 0/0・米の受け入れの最大 None 千人・越境の和の中央 None 千人
+  基線 s1 表が無い
+  基線 s2 表が無い
+  基線 s3 表が無い
+  基線 s4 表が無い
+  基線 s5 表が無い
+  基線 s6 表が無い
+  基線 s7 表が無い
+  基線 s8 表が無い
+  基線 s9 表が無い
+  基線 s10 表が無い

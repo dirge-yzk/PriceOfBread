@@ -1,3 +1,4 @@
 2026-11-30 01:39:15 D:/PoB_work/ident_c157hb/out_ib_10・ident_c157m3/out_ib_10（線 c157hb・c157m3 の ident の生・〈判定: 恒等〉・刈った後の 120 本ずつ・keepsum measurements/m1462_20261130/keepsum_ident_c157hb_ins.tsv・keepsum_ident_c157m3_ins.tsv の後・反証役の読みの後・線の報告が〈合流の判断の後に消してよい〉）
 2026-11-30 02:20:31 E:/PoB_work/ident_m1462z（合流の腕 Z の ident の生・〈判定: 恒等〉・zf の prune.py で E: の 1690 本 24.39GB を刈った後の 130 本を keepsum measurements/m1462_20261130/keepsum_ident_m1462z_ins.tsv の後に消した）と E:/PoB_work/m1462z_tmp
 2026-11-30 02:20:46 D:/PoB_work/wt_m1462z（腕 Z の使い捨ての worktree・枝 m1462z＝push していない・成績表と判定は measurements/m1462_20261130/ へ写した）
+2026-11-30 03:15:26 D:/PoB_work/c157lg_work/out_c157lgB_10（採った線 c157lg の腕 B の生 33GB・反証役 v・v2 が φ と計器の読みを終えた後・合わせた木の M と S11 で止める線が全て通った後・keepsum measurements/m1462_20261130/keepsum_c157lgB_ins.tsv の後）
