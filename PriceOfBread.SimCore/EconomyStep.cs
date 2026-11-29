@@ -1071,7 +1071,7 @@ public static class EconomyStep
                     opsCostPerUnit += coef.MaintAdvLaborRate * Math.Max(region.Markets[Catalog.AdvLaborId].Price, Eps)
                                     + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);
                 if (railCoalGate > 0) opsCostPerUnit += coef.RailCoalRate * railCoalGate * Math.Max(region.Markets[Catalog.CoalId].Price, Eps);
-                railOps = opsGate * region.RailTrack * coef.TransportDecay;
+                railOps = coef.RailByRegion > 0 ? opsGate * region.RailTrack * coef.TransportDecay : 0.0;   // 州の RailTrack が状態なのは RailByRegion 1 の枝だけ（0 の枝の線路は国の RailCapacity）
                 if (opsCostPerUnit > Eps) railOps = Math.Min(railOps, Math.Max(0, maintBudget - maintenance * cP) / opsCostPerUnit);
                 railOpsSpent = railOps * opsCostPerUnit;
                 if (railCoalGate > 0) investDemand[Catalog.CoalId] += railOps * coef.RailCoalRate * railCoalGate;

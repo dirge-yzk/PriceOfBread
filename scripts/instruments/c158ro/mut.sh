@@ -17,7 +17,7 @@ PY
   grep -E "^\s+(成功|失敗) |^\s+(Passed|Failed) |合計:|Total" "$O/$1.log" >> "$O/$1.txt"
 }
 run F0 PriceOfBread.Tests/RailOpsFromTrackTests.cs '    [InlineData(1.0)]' '    [InlineData(0.0)]' 3
-run M1 PriceOfBread.SimCore/EconomyStep.cs 'railOps = opsGate * region.RailTrack * coef.TransportDecay;' 'railOps = opsGate * maintWant;'
+run M1 PriceOfBread.SimCore/EconomyStep.cs 'opsGate * region.RailTrack * coef.TransportDecay' 'opsGate * maintWant'
 run M2 PriceOfBread.SimCore/EconomyStep.cs 'double opsGate = railLoco && Discovery.RailTransport(region.Discovered) ? 1.0 : 0.0;' 'double opsGate = railLoco ? 1.0 : 0.0;'
 run M3 PriceOfBread.SimCore/EconomyStep.cs '                    investDemand[Catalog.AdvLaborId] += railOps * coef.MaintAdvLaborRate;
                     investDemand[Catalog.LaborId] += railOps * coef.MaintLaborRate;' '                    investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;
