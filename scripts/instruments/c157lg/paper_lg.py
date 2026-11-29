@@ -25,9 +25,9 @@ for a in args:
         with open(p, encoding='utf-8') as fh:
             r = csv.DictReader(fh, delimiter='\t')
             for row in r:
-                y = int(row['year']); g = f(row['railGateFlag'])
-                gate[(s, y, row['nation'])] = g
-                (kn if g > 0 else und)[dec(y)] += 1
+                y = int(row['year']); gf = f(row['railGateFlag'])
+                gate[(s, y, row['nation'])] = gf
+                (kn if gf > 0 else und)[dec(y)] += 1
     bought = collections.defaultdict(float)   # (decade,gate)->boughtCapPerYear の和
     track = collections.defaultdict(float)    # (decade,gate)->railTrackEnd の和（その年の終わり）
     t1913 = 0.0; pr1913 = collections.defaultdict(float); undBuyRows = 0; undTrackRows = 0
@@ -37,11 +37,11 @@ for a in args:
         with open(p, encoding='utf-8') as fh:
             r = csv.DictReader(fh, delimiter='\t')
             for row in r:
-                y = int(row['year']); n = row['nation']; g = gate.get((s, y, n), -1)
+                y = int(row['year']); n = row['nation']; gf = gate.get((s, y, n), -1)
                 b = f(row['boughtCapPerYear']); t = f(row['railTrackEnd'])
-                bought[(dec(y), g)] += b; track[(dec(y), g)] += t
-                if g == 0 and b > 0: undBuyRows += 1
-                if g == 0 and t > 0: undTrackRows += 1
+                bought[(dec(y), gf)] += b; track[(dec(y), gf)] += t
+                if gf == 0 and b > 0: undBuyRows += 1
+                if gf == 0 and t > 0: undTrackRows += 1
                 if y == 1913:
                     t1913 += t
                     if n == 'プロイセン': pr1913[s] += t

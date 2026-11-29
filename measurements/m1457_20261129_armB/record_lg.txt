@@ -30,3 +30,12 @@
   NG（ng.sh・基準 ng1454_20261129）：ng.txt。成績表の基準との違いの行は 244（名乗り行を除く）。nullgate：雑音の内。
   英の国債の不履行：2/10 種（基準 2・N1 0・N2 3）。
   副作用：railCoalGate（EconomyStep.cs:1062）と World.Railways は自国の発見のまま＝未発見の国の線路（上の 104,048 州×年）は保守の石炭を買わない（件数は railTrackEnd>0 の州×年で読む・石炭の量は別に読んでいない）。
+■ フルスイート（腕 B の後・木 f895c9c26＝SimCore と試験は腕 B の木と同じ・23:40:35〜00:56:53）
+  同時に走っていた重い仕事：c157sl のフルスイート（22:26:45 から）＝自分を入れて 2 本。
+  list-tests 3390（Tests 3158＝H 135＋R 3023・Tests.Ui 232）・FullLength 4。trx の和 3390・欠け 0・一致。
+  合格 3387・失敗 1・スキップ 2（EveryTableAloneIsByteIdenticalToFullRun・公教育の自由国は世界の技術水準へ到達する＝既定のスキップ）。FullLength 4/4 合格。
+  savetest OK（最大相対差 0.0E+000）。leakhunt 完走・保存則違反なし。
+  赤 1 件：GoodIdGuardTests.道具のPythonは財の番号を数字で書かない＝scripts/instruments/c157lg/paper_lg.py:43,44 の `g == 0`。
+    g は railGateFlag（発見の旗）で財の番号ではない＝番人の誤検出の型。直し：変数の名を g→gf（7 行・読みの出力は readB/paper.txt とバイト一致＝fix_check.sh）。
+    直した後に GoodIdGuardTests を回し直して 43/43 合格（suite_fix_goodid.txt）。
+    SimCore の差分（腕 B の木から）0 行＝腕 B は回し直さない。直したのは道具の Python 1 本だけ＝フルスイートは回し直していない（Python を走査する番人の組だけを回し直した）。
