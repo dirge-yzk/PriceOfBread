@@ -3,6 +3,9 @@
   起こした時刻 22:09:29・終わり 22:26:09・D: の空き 75.6GB（38GB 以上）・heavy の印は 15:28 と 15:46 の古い物 2 本（動いているプロセス 0）＝数えない指定 HEAVY_IGNORE で起こした
   成績表 measurements/b10_20261129_c157slB_ins（.cost・.manifest）・生 D:/PoB_work/c157sl_work/out_c157slB_10/ins（19 表×10 種・3.3GB）
   読み手の出力 measurements/m1458_20261129/readB/（台本 scripts/instruments/c157sl/read_sl.sh）
+  形の変え直し（1 回・フルスイートの .Value の番人の赤）の後の腕 B の 2 回目 c157slB2（木 f592531f7・E:/PoB_work/c157sl_work）：
+    成績表 measurements/b10_20261129_c157slB2_ins・1 回目と全行バイト一致（成績表 180 行・計器の表 190 本＝cmp_B1_B2.txt）＝下の読みは 2 回目にもそのまま当たる
+    生（合流の判断まで残す）：E:/PoB_work/c157sl_work/out_c157slB2_10/ins（1 回目の生は同じ物なので消した）
 
 ■ 止める線（全て 0）
   破綻：非有限 0・成績表は最後の判定の行まで書けた
@@ -39,3 +42,11 @@
   ng.sh（基準 ng1454_20261129）：新しい NG 2（law：オスマン 1924・1944 選抜）・外れた NG 1（sold：米 1904-13）・前からの NG 83（記録）
 
 ■ 突然変異の腕の生：D:/PoB_work/c157sl_work/mut/（前半）
+
+■ フルスイート（腕 B の 2 回目の木・HEAD e74dc7a6b〔f592531f7 から measurements と台本だけ〕・split_suite.sh）
+  起動 2026-11-30 00:07:15・終わり 01:15:30・同時に走っていた重い仕事 1 本（c157lg の suite）
+  Category!=FullLength：H 135（合格 134・スキップ 1）・R 3026（合格 3025・スキップ 1）・Tests.Ui 232（合格 232）＝和 3393・合格 3391・失敗 0・スキップ 2・--list-tests 3393 と一致
+  FullLength 4 合格（接触の内訳の FullLength は外していない）・㊴ 計器の束 807（合格 806・スキップ 1）
+  savetest：最終行〈savetest OK〉・最大相対差 0＝OK・leakhunt：保存則違反なし
+  1 回目のフルスイート（木 62daaea3e）は ValueCountRatchetTests(SimCore 751) が赤＝この線の .Value 1 か所 → 形の変え直し（1 回）→ 腕 B を回し直した（全行一致）→ この 2 回目で緑
+  赤を直した後の SimCore の差（腕 B の 1 回目の木から）：1 行足し 1 行消し（SelfPlay.cs:525）
