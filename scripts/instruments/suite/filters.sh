@@ -7,3 +7,23 @@ _h=""; _r=""
 for c in $HEAVY_CLASSES; do _h="${_h:+$_h|}FullyQualifiedName~PriceOfBread.Tests.$c."; _r="$_r&FullyQualifiedName!~PriceOfBread.Tests.$c."; done
 FILTER_H="Category!=FullLength&($_h)"
 FILTER_R="Category!=FullLength$_r"
+# (1461) c157zf：固定の束（㉘ の走査の番人・走査の束・㊴ の計器の束）の絞り方もここ 1 か所に置く（中身と出どころは measurements/m1461_*_prereg_zf.txt）。
+#   pob_filter <束>...   束＝fixed28・scan・ins（1 つ以上・渡した順に 1 つの括弧へ）。返す字＝Category!=FullLength&(FullyQualifiedName~名|…)。知らない束・束なしは 2 で何も出さない。
+#   呼び手が自分のクラスを足す形： F="$(pob_filter fixed28)|FullyQualifiedName~自分のクラス"  ＝& が | より先に結ぶので、FullLength を外すのは固定の束だけ（足したクラスは FullLength を含むまま）。
+FIXED28_CLASSES="DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests ValueCountRatchetTests DerivedValueRatchetTests"
+SCAN_CLASSES="IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests TechLevelRemovalTests OnDoubleReadScanTests NextCapitalHomeFirstTests TerritoryTests RevoltIgnitionTests"
+INS_PATTERNS="Instrument Famine Fiscal Military Revolt WriterRatchet SecessionTreasuryShare"   # クラスの名でなく名の一部（split_suite.sh の ㊴ の字のまま）
+pob_filter() {
+  local k c list out=""
+  [ $# -ge 1 ] || { echo "pob_filter: 束を 1 つ以上渡す（fixed28・scan・ins）" >&2; return 2; }
+  for k in "$@"; do
+    case "$k" in
+      fixed28) list=$FIXED28_CLASSES ;;
+      scan)    list=$SCAN_CLASSES ;;
+      ins)     list=$INS_PATTERNS ;;
+      *) echo "pob_filter: 知らない束 $k" >&2; return 2 ;;
+    esac
+    for c in $list; do out="${out:+$out|}FullyQualifiedName~$c"; done
+  done
+  printf '%s\n' "Category!=FullLength&($out)"
+}
