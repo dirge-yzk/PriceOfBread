@@ -1,0 +1,4 @@
+ PriceOfBread.SimCore/BilateralMarket.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない [4 s]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 5 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="f44e6cbc-1268-40d6-b4c9-5e21911aa599" name="dirge@DIRGE 2026-11-29 14:03:17" runUser="DIRGE\dirge" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-29T14:03:17.3558117+09:00" queuing="2026-11-29T14:03:17.3558122+09:00" start="2026-11-29T14:03:09.0638580+09:00" finish="2026-11-29T14:03:18.4042061+09:00" />
+  <TestSettings name="default" id="d2eef606-0669-4d51-bcc3-038d21dd4dcf">
+    <Deployment runDeploymentRoot="dirge_DIRGE_2026-11-29_14_03_17" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="3249f7dc-f5c7-4db6-a217-8aecc92dcd63" testId="08efb201-31d6-f5ca-c64f-3e7e4c0ba9d2" testName="PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う" computerName="DIRGE" duration="00:00:00.1409959" startTime="2026-11-29T14:03:17.3346255+09:00" endTime="2026-11-29T14:03:17.4712708+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3249f7dc-f5c7-4db6-a217-8aecc92dcd63">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: 0&#xD;
+Actual:   373.68722775672342</Message>
+          <StackTrace>   at PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う() in D:\PoB_work\c157lg_work\mut\PriceOfBread.Tests\RailBuyGateWorldTests.cs:line 115&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="b35c63f0-f925-456b-b479-48264399770b" testId="45665d53-f163-19eb-d52c-35f3de45172f" testName="PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(flag: 0)" computerName="DIRGE" duration="00:00:00.3239310" startTime="2026-11-29T14:03:17.8519644+09:00" endTime="2026-11-29T14:03:18.1759003+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b35c63f0-f925-456b-b479-48264399770b">
+      <Output>
+        <ErrorInfo>
+          <Message>旗 0：需要 17.335247213391664・越境の額 0.4747154903331379・接触 0.4747154903331379・輸入 0.8335765754192936・線路 1254.4600759843572</Message>
+          <StackTrace>   at PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(Int32 flag) in D:\PoB_work\c157lg_work\mut\PriceOfBread.Tests\RailBuyGateWorldTests.cs:line 79&#xD;
+   at InvokeStub_RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="44622a89-8464-4aa5-928b-a393361589b6" testId="f593549b-ba55-b4e4-1b2f-2ac947527983" testName="PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(flag: 1)" computerName="DIRGE" duration="00:00:00.3806058" startTime="2026-11-29T14:03:17.4802390+09:00" endTime="2026-11-29T14:03:17.8512407+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="44622a89-8464-4aa5-928b-a393361589b6" />
+    <UnitTestResult executionId="470d6d17-9886-425f-9880-fe19582ac9f0" testId="4637df57-3330-344b-266e-d634433bfa37" testName="PriceOfBread.Tests.RailBuyGateWorldTests.T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない" computerName="DIRGE" duration="00:00:04.3109477" startTime="2026-11-29T14:03:13.0225436+09:00" endTime="2026-11-29T14:03:17.3078654+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="470d6d17-9886-425f-9880-fe19582ac9f0" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PriceOfBread.Tests.RailBuyGateWorldTests.T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない" storage="d:\pob_work\c157lg_work\mut_art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="4637df57-3330-344b-266e-d634433bfa37">
+      <Execution id="470d6d17-9886-425f-9880-fe19582ac9f0" />
+      <TestMethod codeBase="D:\PoB_work\c157lg_work\mut_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailBuyGateWorldTests" name="T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う" storage="d:\pob_work\c157lg_work\mut_art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="08efb201-31d6-f5ca-c64f-3e7e4c0ba9d2">
+      <Execution id="3249f7dc-f5c7-4db6-a217-8aecc92dcd63" />
+      <TestMethod codeBase="D:\PoB_work\c157lg_work\mut_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailBuyGateWorldTests" name="T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(flag: 1)" storage="d:\pob_work\c157lg_work\mut_art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="f593549b-ba55-b4e4-1b2f-2ac947527983">
+      <Execution id="44622a89-8464-4aa5-928b-a393361589b6" />
+      <TestMethod codeBase="D:\PoB_work\c157lg_work\mut_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailBuyGateWorldTests" name="T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(flag: 0)" storage="d:\pob_work\c157lg_work\mut_art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="45665d53-f163-19eb-d52c-35f3de45172f">
+      <Execution id="b35c63f0-f925-456b-b479-48264399770b" />
+      <TestMethod codeBase="D:\PoB_work\c157lg_work\mut_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailBuyGateWorldTests" name="T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="08efb201-31d6-f5ca-c64f-3e7e4c0ba9d2" executionId="3249f7dc-f5c7-4db6-a217-8aecc92dcd63" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="45665d53-f163-19eb-d52c-35f3de45172f" executionId="b35c63f0-f925-456b-b479-48264399770b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f593549b-ba55-b4e4-1b2f-2ac947527983" executionId="44622a89-8464-4aa5-928b-a393361589b6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4637df57-3330-344b-266e-d634433bfa37" executionId="470d6d17-9886-425f-9880-fe19582ac9f0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="一覧に存在しない結果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="読み込まれたすべての結果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="4" executed="4" passed="2" failed="2" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)&#xD;
+[xUnit.net 00:00:01.58]   Discovering: PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:02.40]   Discovered:  PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:02.50]   Starting:    PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:07.01]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:07.01]       Expected: 0&#xD;
+[xUnit.net 00:00:07.01]       Actual:   373.68722775672342&#xD;
+[xUnit.net 00:00:07.01]       Stack Trace:&#xD;
+[xUnit.net 00:00:07.01]         D:\PoB_work\c157lg_work\mut\PriceOfBread.Tests\RailBuyGateWorldTests.cs(115,0): at PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う()&#xD;
+[xUnit.net 00:00:07.01]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)&#xD;
+[xUnit.net 00:00:07.01]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:07.01]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:07.71]       旗 0：需要 17.335247213391664・越境の額 0.4747154903331379・接触 0.4747154903331379・輸入 0.8335765754192936・線路 1254.4600759843572&#xD;
+[xUnit.net 00:00:07.71]       Stack Trace:&#xD;
+[xUnit.net 00:00:07.71]         D:\PoB_work\c157lg_work\mut\PriceOfBread.Tests\RailBuyGateWorldTests.cs(79,0): at PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(Int32 flag)&#xD;
+[xUnit.net 00:00:07.71]            at InvokeStub_RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(Object, Span`1)&#xD;
+[xUnit.net 00:00:07.71]            at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:07.72]   Finished:    PriceOfBread.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-11-29T14:03:17.4749827+09:00">
+        <Text>[xUnit.net 00:00:07.01]     PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-11-29T14:03:18.1771287+09:00">
+        <Text>[xUnit.net 00:00:07.71]     PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(flag: 0) [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
