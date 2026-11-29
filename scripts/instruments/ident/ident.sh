@@ -32,10 +32,17 @@ export PATH="/usr/bin:/c/Program Files/Git/usr/bin:/c/Program Files/Git/cmd:/c/P
 SP="${IDENT_SP:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"      # scripts/instruments/ident（実行中に台本を書き換えられても壊れないよう、start／run は台本を作業フォルダへ写してそれを走らせる＝写しからは IDENT_SP で元の場所を渡す）
 IS="$(cd "$SP/.." && pwd)"                               # scripts/instruments
 ROOT="$(cd "$SP/../../.." && pwd)"                       # この台本のある木
+# 測る木の SOURCE-HASH＝その木の measure.sh の式（--src-manifest）。無い木（埋め込みを数える前の古い木）はその木の旧式＝.cs・.json・.axaml・.csproj・.slnx の find をここで再現する
+tree_hash() {
+  local t="$1"
+  if grep -q -- '--src-manifest' "$t/measure.sh" 2>/dev/null; then bash "$t/measure.sh" --src-manifest "$t"
+  else ( cd "$t" && find . \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune            -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print | sort | xargs sha256sum ); fi | sha256sum | cut -c1-16
+}
 CMD="${1:-}"; LABEL="${2:-}"
 [ -n "$CMD" ] || { sed -n 2,30p "${BASH_SOURCE[0]}"; exit 2; }
 shift 2 2>/dev/null
 case "$CMD" in
+  treehash) tree_hash "$(cd "$LABEL" && pwd)"; exit $? ;;   # 確かめ用：ident.sh treehash <木>（tools/treehash_selftest.sh）
   _arm)   # 内部：腕 1 本（xargs -P から呼ぶ）  _arm <腕> <ラベル> <木> <作業フォルダ> <フラグ>
     ARM="$LABEL"; L="$1"; TREE="$2"; W="$3"; FLAGS="$4"
     M="$W/marks"; rm -f "$M/$ARM.done"
@@ -78,8 +85,8 @@ case "$CMD" in
     rm -rf "$W"/b5_ia_5.txt* "$W"/b10_ib_10.txt* "$W/mon_ib_10.txt" "$W/out_ia_5" "$W/out_ib_10" "$W"/tests_list_*.txt "$W/tests_build.txt" \
            "$W/savetest.txt" "$W/leakhunt.txt" "$W/saveleak.log" "$W/ng" "$W/marks/tree_hash.txt" "$W/prune_manifest.tsv" "$W/prune_deleted.txt" "$W/check_out.txt"
     # 測る木の SOURCE-HASH（measure.sh の src_manifest と同じ数え方＝写した後と同じ値）。check が腕 a・b のマニフェストと突き合わせる
-    ( cd "$TREE" && find . \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune \
-        -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print | sort | xargs sha256sum ) | sha256sum | cut -c1-16 > "$W/marks/tree_hash.txt"
+    #   ★2026-11-28：腕を回すのは測る木の measure.sh＝tree_hash も必ず**その木の式**で数える（ROOT の式は使わない）
+    tree_hash "$TREE" > "$W/marks/tree_hash.txt"
     # (1061) 判定の段：stage.py が基準のコミットとの差から決める（段 1 → 2 へ上げる --stage2 だけがある＝段 2 から 1 へ手で下げる口は無い）。段 1 の腕 b は SMALL の表だけを出す。
     CF0="${CFG:-$ROOT/scripts/instruments/ident/ident.cfg}"; SBASE=$(grep '^STAGE_BASE=' "$CF0" | head -1 | cut -d= -f2- | tr -d '\r')
     if [ -n "$SBASE" ]; then python -X utf8 -I "$SP/stage.py" "$TREE" "$SBASE" > "$W/marks/stage.txt" 2>&1; else printf '段=2\nSTAGE_BASE が cfg に無い\n' > "$W/marks/stage.txt"; fi
