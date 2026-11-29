@@ -6,8 +6,11 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1423) 線 c152ms（段 1＝既定 1.3→1.0）・(1440) 線 c155ms2（段 2＝欄 MilitarismStrengthBonus・Quality の Militarism の要素・armsfill_s の militarismMul 列を削除）の単体の機構の試験。
 /// 事前登録 measurements/m1423_20261127_prereg_ms.txt・measurements/m1440_20261128_prereg_ms2.txt。盤面は試験の中で置く（練度の入力＝識字・官僚制・機関車の行・徴兵の法）。
-/// 期待値はエンジンの係数の倍率を読まずに書く：T1＝軍の質の要素は Tech と Cohesion だけ。T2＝練度が違っても戦力が等しい。T3＝練度 0 と 1 の両方の盤面で、戦力の式（練度を読まない）を試験の中で組み直す。
-/// 突然変異（(1440)）：μ1＝Diplomacy の積に ×(1+0.3×練度) を戻す（T2・T3 が赤）・μ2＝積に ×練度 を掛ける（T3 が赤）・μ4＝ForcePotential の積に ×(1+0.3×練度) を戻す（T2 が赤）。
+/// (1456) 線 c157m3（段 3＝Quality の Tech の要素〔常に 1.0〕と armsfill_s の techQualityMul 列を削除・Quality は結束だけの Cohesion へ）。事前登録 measurements/m1456_20261129_prereg_m3.txt。
+/// 期待値はエンジンの係数の倍率を読まずに書く：T1＝軍の質は結束の因子 1 つ（double）で練度に依らない。T2＝練度が違っても戦力・戦力の見込み・内的秩序の必要量・理想の兵員数が等しい。T3＝練度 0 と 1 の両方の盤面で、戦力の式（練度を読まない）を試験の中で組み直す。
+/// 突然変異（(1440)・木 babd50b0f の実測）：Diplomacy の積に ×(1+0.3×練度) を戻す（T2・T3 が赤）・積に ×練度 を掛ける（T2・T3 が赤）・ForcePotential の積に ×(1+0.3×練度) を戻す（T2 が赤）。
+/// 突然変異（(1456)・木 8898b6472 の実測＝measurements/m1456_20261129_mut.txt）：μ1＝ArmyShape の q に ×(1+0.3×練度) を戻す（T2 の NeedInternal の行が赤）・μ2＝Diplomacy の積に ×練度（T2・T3 が赤）・
+/// μ3＝NeedMen の分母だけに ×(1+0.3×練度)（T2 の NeedMen の行が赤）・μ5＝Cohesion に技術水準の因子を戻す（T3 と TechLevelRemovalTests の段 3 が赤）。
 /// </summary>
 public class MilitarismBonusRemovalTests
 {
