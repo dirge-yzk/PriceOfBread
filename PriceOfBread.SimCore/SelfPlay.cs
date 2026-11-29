@@ -932,7 +932,7 @@ public sealed class UtilityAgent : INationAgent
         {
             case Stance.Modernize:
                 p.EducationLaw = EducationLaw.Public;
-                if (w.EducationLaw >= EducationLaw.Public && w.Treasury.Value > CompulsoryEduBufferMult * FiscalBufferOf(w))
+                if (w.EducationLaw >= EducationLaw.Public && RoomOf(w, CompulsoryEduBufferMult) > 0)
                     p.EducationLaw = EducationLaw.Compulsory;
                 p.EducationSpendingTarget = Government.EducationSpendingTop;
                 p.AdminSpendingTarget = 0.6;
@@ -984,6 +984,22 @@ public sealed class UtilityAgent : INationAgent
                 if (PolicyPreferences.HasLegislature(w.Polity) && DoctrineFrom(w) == Doctrine.Militarist)
                     p.Suffrage = Suffrage.Census;
                 break;
+        }
+        if (w.Coef.EducationTargetByRoom > 0)   // (1465) c158et：構えに依らない 1 か所。余裕 R＝国庫−FiscalBufferOf（ストック）・不足 G＝就学の不足を国が買う月額（フロー）。R＞月数×G なら義務教育・他は公教育（上げも下げも同じ式）
+            p.EducationLaw = RoomOf(w, 1.0) > w.Coef.FiscalStressBufferMonths * EducationGapPerMonth(w) ? EducationLaw.Compulsory : EducationLaw.Public;
+        static double RoomOf(World w, double bufferMult) => w.Treasury.Value - bufferMult * FiscalBufferOf(w);   // 国庫−倍数×バッファ（a−m＞0 は a＞m と同じ判定）
+        static double EducationGapPerMonth(World w)
+        {   // セーブに載る量だけ（Size・Ages・EducationFill・州の値段）＝EconomyStep の教育の need（:1548）×未就学（:1700 の国庫の買いの式）×値段
+            double gap = 0;
+            foreach (var r in w.Regions)
+            {
+                if (Catalog.EducationId >= r.Markets.Length) continue;
+                double price = r.Markets[Catalog.EducationId].Price;
+                foreach (var pp in r.Pops)
+                    if (!pp.IsSoldier && pp.Size > 0)
+                        gap += w.Coef.EduPerChild * pp.AgeShareSpan(AgeSpan.School5To15) * pp.Size * Math.Max(0, 1.0 - pp.EducationFill) * price;
+            }
+            return gap;
         }
         if (w.Polity == Polity.ProletarianDictatorship)
         {
