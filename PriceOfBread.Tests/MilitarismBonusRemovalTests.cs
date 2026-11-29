@@ -52,23 +52,32 @@ public class MilitarismBonusRemovalTests
     [Fact]
     public void T2_兵数が同じで練度だけ違うと戦力が等しい()
     {
-        var sim = Sim(); var w = sim.Nations[0].World; var p = w.SelfPower!;
-        SetAmateur(w); Sync(sim);
+        var sim = Sim(); var w = sim.Nations[0].World; var p = w.SelfPower!; var c = w.Coef;
+        // (1456) 内的秩序の必要量が 0 にならない盤面（不穏度＝大衆の闘争度×(1−正統性)＝0.25）＝NeedInternal が軍の質を読む所を試験が見られる
+        foreach (var pop in w.AllPops()) pop.Militancy = 0.5;
+        w.Legitimacy = 0.5;
+        SetAmateur(w); Sync(sim); ArmyShape.Compute(sim.Diplomacy, c);
         Assert.Equal(0.0, PoliticalQuantities.ArmyProfessionalism(w));
-        double m0 = p.Military, land0 = p.LandPower, f0 = ArmyShape.ForcePotential(p);
+        double m0 = p.Military, land0 = p.LandPower, f0 = ArmyShape.ForcePotential(p), men0 = p.NeedMen, int0 = p.NeedInternal;
         Assert.True(m0 > 1e-6, $"盤面の前提：兵が居ない（戦力 {m0}）");
+        Assert.True(int0 > 1e-9, $"盤面の前提：内的秩序の必要量が 0（{int0}）");
+        Assert.True(men0 > 1e-9, $"盤面の前提：理想の兵員数が 0（{men0}）");
 
-        SetProfessional(w); Sync(sim);
+        SetProfessional(w); Sync(sim); ArmyShape.Compute(sim.Diplomacy, c);
         Assert.True(PoliticalQuantities.ArmyProfessionalism(w) > 0.99);
-        double m1 = p.Military, land1 = p.LandPower, f1 = ArmyShape.ForcePotential(p);
+        double m1 = p.Military, land1 = p.LandPower, f1 = ArmyShape.ForcePotential(p), men1 = p.NeedMen, int1 = p.NeedInternal;
         Assert.True(f0 > 1e-6, $"盤面の前提：戦力の見込みが 0（{f0}）");
 
-        SetAmateur(w); Sync(sim);
+        SetAmateur(w); Sync(sim); ArmyShape.Compute(sim.Diplomacy, c);
         Assert.Equal(m0, p.Military);   // 対照：同期は同じ盤面で同じ値（練度の他に動いた入力が無い）
+        Assert.Equal(men0, p.NeedMen);   // 対照：軍の形の計算も同じ盤面で同じ値
+        Assert.Equal(int0, p.NeedInternal);
 
         Assert.Equal(m0, m1);
         Assert.Equal(land0, land1);
         Assert.Equal(f0, f1);   // (1440) 戦力の見込み（ArmyShape.ForcePotential）も練度で変わらない
+        Assert.Equal(int0, int1);   // (1456) 内的秩序の必要量（守備の人数÷SoldiersPerMilitary×軍の質）は練度で変わらない
+        Assert.Equal(men0, men1);   // (1456) 理想の兵員数（必要量÷軍の質）は練度で変わらない
     }
 
     [Fact]
