@@ -1,0 +1,14 @@
+# (1449) c156mp 突然変異 2（左辺を計画の流入へ替えた後・木 5992013af の使い捨て D:/PoB_work/wt_c156mp_mut2）。台本 scripts/instruments/c156mp/mutants2.sh・生 D:/PoB_work/c156mp_work/mut2/*.trx
+# 予言（事前登録の追記その 2）と全て一致。AFW236＝AiFirstWaveTests 移民制限法と国教法に目標が立つ・AFW261[今の法,流入,条約港,資本の危機]＝:261 の行
+M0 件数 13 赤：なし
+F0 件数 13 赤：T1 T2 T3(Open) T4 T5 T6
+M1 件数 13 赤：T1 T2 T3(Open) T4 T6
+M2 件数 13 赤：T3(Selective)
+M3 件数 13 赤：T1 T2 T3(Open) T4 T5 T6
+M4 件数 13 赤：T1 T2 T3(Open) T4 T6
+M5 件数 13 赤：T4 T5
+M6 件数 13 赤：T4
+M7 件数 13 赤：T6
+M8 件数 13 赤：T4
+A0 件数 13 赤：AFW261[Selective,0.006,0,False]
+A1 件数 13 赤：AFW236

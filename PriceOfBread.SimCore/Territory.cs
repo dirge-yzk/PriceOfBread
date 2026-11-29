@@ -145,6 +145,16 @@ public static class Territory
     internal static double ReceiveRoom(Region r, Coefficients c)
         => (r.ArableLand >= 1e8 ? r.ArableLand : Math.Max(0.0, r.ArableLand - r.SumRuralPopulation())) + JobRoom(r, c);
 
+    /// <summary>(1449) 越境の 1 州の受け入れの上限（千人/四半期）＝率×（旗 CrossBorderCapByRoom 1＝行き先の空き×法の率×(食×住居)^指数／0＝行き先の人口×法の率×AbsorbCap）。
+    /// 読み手＝MultiNationSim.MigrateBetweenNations（州の上限）と SelfPlay の移民制限法の締める条件（旗 ImmigrationPrefReadsRoomCap 1＝今の法の上限の州の和）。</summary>
+    internal static double CrossBorderRecvCap(Region r, Coefficients c, double lawCap)
+    {
+        double capRate = c.ImmigrationReceiveCapPerQuarter.Value;
+        return c.CrossBorderCapByRoom > 0
+            ? capRate * ReceiveRoom(r, c) * lawCap * AbsorbFoodHousing(r, c)
+            : capRate * r.SumPopulation() * lawCap * AbsorbCap(r, c);
+    }
+
     /// <summary>(1436) 職の空き（千人）＝一般の労働の市場の前の清算の足りない量（LastShortage・労働の単位）を頭数へ換えた物。
     /// 旗 JobRoomSaturating 1（(1443)）＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数）。0＝頭数×不足÷人力の産出（人力の産出 0 は 0）。</summary>
     internal static double JobRoom(Region r, Coefficients c)
