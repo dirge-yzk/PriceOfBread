@@ -1,0 +1,160 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="a381ca8a-65fa-40ee-8a2d-1a75d7abfda0" name="dirge@DIRGE 2026-11-30 06:43:05" runUser="DIRGE\dirge" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-30T06:43:05.7462105+09:00" queuing="2026-11-30T06:43:05.7462108+09:00" start="2026-11-30T06:43:03.9204253+09:00" finish="2026-11-30T06:43:07.3254722+09:00" />
+  <TestSettings name="default" id="b7919bbb-f7d4-43c4-a61e-526c30c1c9e1">
+    <Deployment runDeploymentRoot="dirge_DIRGE_2026-11-30_06_43_05" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="b4e36818-7ae5-46b8-8cb0-40b852f4dbeb" testId="998e9d1c-89bb-5a32-477b-daeba95643ab" testName="PriceOfBread.Tests.FuelOperatingCostTests.海軍燃料ON_艦隊が石炭を焚き国庫Navyに記帳される" computerName="DIRGE" duration="00:00:00.0168739" startTime="2026-11-30T06:43:05.9954295+09:00" endTime="2026-11-30T06:43:06.0122151+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b4e36818-7ae5-46b8-8cb0-40b852f4dbeb" />
+    <UnitTestResult executionId="810bc718-80e3-476a-8cf8-25734064def3" testId="5f70aadc-488d-6d6b-3fa2-8ff4b508d5b5" testName="PriceOfBread.Tests.FuelOperatingCostTests.汽船燃料ON_汽船の割合が0の国は燃料を買わない" computerName="DIRGE" duration="00:00:00.0234996" startTime="2026-11-30T06:43:05.5639584+09:00" endTime="2026-11-30T06:43:05.5766261+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="810bc718-80e3-476a-8cf8-25734064def3" />
+    <UnitTestResult executionId="275360ae-a9b3-4c3e-bb8c-8cd6c4104f0f" testId="ea049c98-3622-2ac2-c377-0a6aca9231c1" testName="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 10, steamPrice: 1, sailWins: False)" computerName="DIRGE" duration="00:00:00.0158421" startTime="2026-11-30T06:43:05.9627620+09:00" endTime="2026-11-30T06:43:05.9784675+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="275360ae-a9b3-4c3e-bb8c-8cd6c4104f0f" />
+    <UnitTestResult executionId="ff97398b-50a9-4d76-ac89-d67c26f497d5" testId="8b4d253b-a00e-e621-ee94-408696f3f93f" testName="PriceOfBread.Tests.FuelOperatingCostTests.海軍燃料_係数0では直接呼んでも何も変わらない" computerName="DIRGE" duration="00:00:00.0210862" startTime="2026-11-30T06:43:05.7169817+09:00" endTime="2026-11-30T06:43:05.7170383+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff97398b-50a9-4d76-ac89-d67c26f497d5" />
+    <UnitTestResult executionId="3af90bc0-27a8-4cf1-afe0-26536583d877" testId="25991f30-4e78-25c9-72a5-ca7077cabdc6" testName="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_買い手が生産者の持ち主でも金は保存される" computerName="DIRGE" duration="00:00:00.0238484" startTime="2026-11-30T06:43:07.2326762+09:00" endTime="2026-11-30T06:43:07.2563965+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3af90bc0-27a8-4cf1-afe0-26536583d877" />
+    <UnitTestResult executionId="000f1b3c-d50d-4a2c-b583-e834ce987a0f" testId="9338c973-bb83-5f5e-b872-df3864962a7f" testName="PriceOfBread.Tests.FuelOperatingCostTests.空軍燃料ON_原油需要が立ち国家が支払う" computerName="DIRGE" duration="00:00:00.0379605" startTime="2026-11-30T06:43:07.1560697+09:00" endTime="2026-11-30T06:43:07.1931870+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="000f1b3c-d50d-4a2c-b583-e834ce987a0f" />
+    <UnitTestResult executionId="f4b12a94-8257-4712-94fa-c8c35bc09370" testId="3e73038a-7471-c2f8-a77f-ed1b85937ca0" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0(flag: 1)" computerName="DIRGE" duration="00:00:00.0590999" startTime="2026-11-30T06:43:05.6683722+09:00" endTime="2026-11-30T06:43:05.7273616+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f4b12a94-8257-4712-94fa-c8c35bc09370" />
+    <UnitTestResult executionId="0fc0513c-e80a-438b-98ac-28fd4b67f02a" testId="f9d64a6d-d134-5e99-0f57-01ce6c4a8752" testName="PriceOfBread.Tests.FuelOperatingCostTests.生産者のいない在庫を買うと在庫の持ち主の商人へ払う" computerName="DIRGE" duration="00:00:00.0199643" startTime="2026-11-30T06:43:05.6047651+09:00" endTime="2026-11-30T06:43:05.6246480+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0fc0513c-e80a-438b-98ac-28fd4b67f02a" />
+    <UnitTestResult executionId="78ea15d0-ddac-48aa-882d-40e9dae7b948" testId="f446d0d8-0ef0-3c2f-945c-9d082d481f59" testName="PriceOfBread.Tests.FuelOperatingCostTests.輜重燃料ON_原油需要が立つ" computerName="DIRGE" duration="00:00:00.0388840" startTime="2026-11-30T06:43:05.6506115+09:00" endTime="2026-11-30T06:43:05.6894829+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="78ea15d0-ddac-48aa-882d-40e9dae7b948" />
+    <UnitTestResult executionId="a0a9e52b-fdbe-42e9-a0bf-9580c1ab3a9a" testId="c55c052b-c19e-532b-1f57-572c4d6444d3" testName="PriceOfBread.Tests.FuelOperatingCostTests.海軍の燃料は休眠_鉄道空輜重と汽船は点火済み" computerName="DIRGE" duration="00:00:00.2172758" startTime="2026-11-30T06:43:05.7452764+09:00" endTime="2026-11-30T06:43:05.9625393+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a0a9e52b-fdbe-42e9-a0bf-9580c1ab3a9a" />
+    <UnitTestResult executionId="6f5afcf1-2a0a-4cba-9c99-9c2dcbd42c8d" testId="9f55e0fc-3849-a237-dc6e-337dbd2b74d3" testName="PriceOfBread.Tests.FuelOperatingCostTests.鉄道石炭ON_線路の運行が石炭需要を立てる" computerName="DIRGE" duration="00:00:00.0390834" startTime="2026-11-30T06:43:07.1934163+09:00" endTime="2026-11-30T06:43:07.2323923+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f5afcf1-2a0a-4cba-9c99-9c2dcbd42c8d" />
+    <UnitTestResult executionId="1794c431-5f48-465a-abb3-9a23b02abfb8" testId="7b6895c3-1a97-3cf5-6336-d357d2f79163" testName="PriceOfBread.Tests.FuelOperatingCostTests.汽船の割合は減耗と購入をどう重ねても容量の在庫の割合と一致する" computerName="DIRGE" duration="00:00:00.0278278" startTime="2026-11-30T06:43:05.5875787+09:00" endTime="2026-11-30T06:43:05.6045589+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1794c431-5f48-465a-abb3-9a23b02abfb8" />
+    <UnitTestResult executionId="1c8d951c-cb18-42cc-a343-cdbfe320ed07" testId="cf46d8ee-aff3-b88c-1f5d-16c6caa97a93" testName="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船の供給が無い州では汽船の需要が立たない" computerName="DIRGE" duration="00:00:00.0171357" startTime="2026-11-30T06:43:05.7173613+09:00" endTime="2026-11-30T06:43:05.7278312+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1c8d951c-cb18-42cc-a343-cdbfe320ed07" />
+    <UnitTestResult executionId="7eeafd29-5812-4899-a8d0-cfef030251c7" testId="42955366-31d9-206e-56e7-81a8099562a1" testName="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 1, steamPrice: 100, sailWins: True)" computerName="DIRGE" duration="00:00:00.0166446" startTime="2026-11-30T06:43:05.9786309+09:00" endTime="2026-11-30T06:43:05.9952213+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7eeafd29-5812-4899-a8d0-cfef030251c7" />
+    <UnitTestResult executionId="84ee6b4f-0d10-4727-bb81-9aa74e652fd1" testId="f4e7ceb9-2ec8-b87e-63cc-45e929720289" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍(flag: 1)" computerName="DIRGE" duration="00:00:00.0694890" startTime="2026-11-30T06:43:05.7275549+09:00" endTime="2026-11-30T06:43:05.7969853+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="84ee6b4f-0d10-4727-bb81-9aa74e652fd1" />
+    <UnitTestResult executionId="a8f0dd9c-2629-4342-ae2b-47cd317b4078" testId="7bf64932-4637-22cb-dbea-0c26215da2f2" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される" computerName="DIRGE" duration="00:00:00.4583877" startTime="2026-11-30T06:43:05.1445363+09:00" endTime="2026-11-30T06:43:05.6063624+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a8f0dd9c-2629-4342-ae2b-47cd317b4078" />
+    <UnitTestResult executionId="d8df9dc3-036b-485a-8a49-3559f6d6ad8a" testId="51a69821-1e5a-6ca7-b9ff-2c5ca471881c" testName="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船が未発見の州では在庫があっても汽船の需要が立たない" computerName="DIRGE" duration="00:00:00.0256687" startTime="2026-11-30T06:43:05.6248431+09:00" endTime="2026-11-30T06:43:05.6504278+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d8df9dc3-036b-485a-8a49-3559f6d6ad8a" />
+    <UnitTestResult executionId="ac6f476f-1ccb-4868-82f3-c51f119c2bc6" testId="b15e1123-ecb8-9c53-6c5c-756395d15c06" testName="PriceOfBread.Tests.RailOpsFromTrackTests.T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0(flag: 1)" computerName="DIRGE" duration="00:00:00.0616143" startTime="2026-11-30T06:43:05.6064904+09:00" endTime="2026-11-30T06:43:05.6681514+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ac6f476f-1ccb-4868-82f3-c51f119c2bc6" />
+    <UnitTestResult executionId="96847b5d-b807-4e18-a279-018fa609525f" testId="2b0a1e0c-9a53-89ac-39c6-34c3058f4d4c" testName="PriceOfBread.Tests.FuelOperatingCostTests.植民地の補給線_帆走の時代は石炭を買わず汽船の割合で焚く" computerName="DIRGE" duration="00:00:01.1423225" startTime="2026-11-30T06:43:06.0148881+09:00" endTime="2026-11-30T06:43:07.1550834+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="96847b5d-b807-4e18-a279-018fa609525f" />
+    <UnitTestResult executionId="07a92575-7f87-4fbe-8b16-a867755d1498" testId="3df20cd7-bb77-75c5-4f23-18f27dabaf5e" testName="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_積んだ容量は単位の容量どおりで代金は生産者の持ち主へ保存される" computerName="DIRGE" duration="00:00:00.0171323" startTime="2026-11-30T06:43:05.7279523+09:00" endTime="2026-11-30T06:43:05.7450969+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="07a92575-7f87-4fbe-8b16-a867755d1498" />
+    <UnitTestResult executionId="32a27abe-c218-4dad-aea4-7bbbd7a50c24" testId="d9cbb289-3d6f-be2b-bc90-7fca1b6028bd" testName="PriceOfBread.Tests.FuelOperatingCostTests.汽船燃料ON_商人が石炭を買い地域の金は保存される" computerName="DIRGE" duration="00:00:00.4017581" startTime="2026-11-30T06:43:05.1430592+09:00" endTime="2026-11-30T06:43:05.5526259+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="32a27abe-c218-4dad-aea4-7bbbd7a50c24" />
+    <UnitTestResult executionId="ba35b43d-072f-483d-a967-c95dbcb6ce7a" testId="2b2a5d94-fe31-1120-2618-1a44814d8442" testName="PriceOfBread.Tests.FuelOperatingCostTests.海軍燃料_出撃能力は艦隊項に緩く噛む" computerName="DIRGE" duration="00:00:00.0002642" startTime="2026-11-30T06:43:06.0146599+09:00" endTime="2026-11-30T06:43:06.0147300+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ba35b43d-072f-483d-a967-c95dbcb6ce7a" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.生産者のいない在庫を買うと在庫の持ち主の商人へ払う" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="f9d64a6d-d134-5e99-0f57-01ce6c4a8752">
+      <Execution id="0fc0513c-e80a-438b-98ac-28fd4b67f02a" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="生産者のいない在庫を買うと在庫の持ち主の商人へ払う" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 10, steamPrice: 1, sailWins: False)" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="ea049c98-3622-2ac2-c377-0a6aca9231c1">
+      <Execution id="275360ae-a9b3-4c3e-bb8c-8cd6c4104f0f" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="船の選択_容量あたりの総費用が安い方にだけ需要が立つ" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.輜重燃料ON_原油需要が立つ" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="f446d0d8-0ef0-3c2f-945c-9d082d481f59">
+      <Execution id="78ea15d0-ddac-48aa-882d-40e9dae7b948" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="輜重燃料ON_原油需要が立つ" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.海軍燃料_係数0では直接呼んでも何も変わらない" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="8b4d253b-a00e-e621-ee94-408696f3f93f">
+      <Execution id="ff97398b-50a9-4d76-ac89-d67c26f497d5" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="海軍燃料_係数0では直接呼んでも何も変わらない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.空軍燃料ON_原油需要が立ち国家が支払う" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="9338c973-bb83-5f5e-b872-df3864962a7f">
+      <Execution id="000f1b3c-d50d-4a2c-b583-e834ce987a0f" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="空軍燃料ON_原油需要が立ち国家が支払う" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.汽船燃料ON_汽船の割合が0の国は燃料を買わない" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="5f70aadc-488d-6d6b-3fa2-8ff4b508d5b5">
+      <Execution id="810bc718-80e3-476a-8cf8-25734064def3" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="汽船燃料ON_汽船の割合が0の国は燃料を買わない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船が未発見の州では在庫があっても汽船の需要が立たない" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="51a69821-1e5a-6ca7-b9ff-2c5ca471881c">
+      <Execution id="d8df9dc3-036b-485a-8a49-3559f6d6ad8a" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="船の選択_汽船が未発見の州では在庫があっても汽船の需要が立たない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_積んだ容量は単位の容量どおりで代金は生産者の持ち主へ保存される" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="3df20cd7-bb77-75c5-4f23-18f27dabaf5e">
+      <Execution id="07a92575-7f87-4fbe-8b16-a867755d1498" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="船の選択_積んだ容量は単位の容量どおりで代金は生産者の持ち主へ保存される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船の供給が無い州では汽船の需要が立たない" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="cf46d8ee-aff3-b88c-1f5d-16c6caa97a93">
+      <Execution id="1c8d951c-cb18-42cc-a343-cdbfe320ed07" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="船の選択_汽船の供給が無い州では汽船の需要が立たない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.汽船の割合は減耗と購入をどう重ねても容量の在庫の割合と一致する" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="7b6895c3-1a97-3cf5-6336-d357d2f79163">
+      <Execution id="1794c431-5f48-465a-abb3-9a23b02abfb8" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="汽船の割合は減耗と購入をどう重ねても容量の在庫の割合と一致する" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T4_運行の払いは売上へ移り貨幣は保存される" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="7bf64932-4637-22cb-dbea-0c26215da2f2">
+      <Execution id="a8f0dd9c-2629-4342-ae2b-47cd317b4078" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T4_運行の払いは売上へ移り貨幣は保存される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_買い手が生産者の持ち主でも金は保存される" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="25991f30-4e78-25c9-72a5-ca7077cabdc6">
+      <Execution id="3af90bc0-27a8-4cf1-afe0-26536583d877" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="船の選択_買い手が生産者の持ち主でも金は保存される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0(flag: 1)" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="b15e1123-ecb8-9c53-6c5c-756395d15c06">
+      <Execution id="ac6f476f-1ccb-4868-82f3-c51f119c2bc6" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T2_線路0の州では工業化度が正でも鉄道の石炭と運行要員が0" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.海軍燃料_出撃能力は艦隊項に緩く噛む" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="2b2a5d94-fe31-1120-2618-1a44814d8442">
+      <Execution id="ba35b43d-072f-483d-a967-c95dbcb6ce7a" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="海軍燃料_出撃能力は艦隊項に緩く噛む" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.汽船燃料ON_商人が石炭を買い地域の金は保存される" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="d9cbb289-3d6f-be2b-bc90-7fca1b6028bd">
+      <Execution id="32a27abe-c218-4dad-aea4-7bbbd7a50c24" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="汽船燃料ON_商人が石炭を買い地域の金は保存される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.海軍の燃料は休眠_鉄道空輜重と汽船は点火済み" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="c55c052b-c19e-532b-1f57-572c4d6444d3">
+      <Execution id="a0a9e52b-fdbe-42e9-a0bf-9580c1ab3a9a" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="海軍の燃料は休眠_鉄道空輜重と汽船は点火済み" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0(flag: 1)" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="3e73038a-7471-c2f8-a77f-ed1b85937ca0">
+      <Execution id="f4b12a94-8257-4712-94fa-c8c35bc09370" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T3_機関車が未発見なら線路があっても鉄道の石炭と運行要員が0" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.RailOpsFromTrackTests.T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍(flag: 1)" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="f4e7ceb9-2ec8-b87e-63cc-45e929720289">
+      <Execution id="84ee6b4f-0d10-4727-bb81-9aa74e652fd1" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.RailOpsFromTrackTests" name="T1_工業化の量が同じで線路が2倍なら鉄道の石炭と運行要員が2倍" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.鉄道石炭ON_線路の運行が石炭需要を立てる" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="9f55e0fc-3849-a237-dc6e-337dbd2b74d3">
+      <Execution id="6f5afcf1-2a0a-4cba-9c99-9c2dcbd42c8d" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="鉄道石炭ON_線路の運行が石炭需要を立てる" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.海軍燃料ON_艦隊が石炭を焚き国庫Navyに記帳される" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="998e9d1c-89bb-5a32-477b-daeba95643ab">
+      <Execution id="b4e36818-7ae5-46b8-8cb0-40b852f4dbeb" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="海軍燃料ON_艦隊が石炭を焚き国庫Navyに記帳される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 1, steamPrice: 100, sailWins: True)" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="42955366-31d9-206e-56e7-81a8099562a1">
+      <Execution id="7eeafd29-5812-4899-a8d0-cfef030251c7" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="船の選択_容量あたりの総費用が安い方にだけ需要が立つ" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.FuelOperatingCostTests.植民地の補給線_帆走の時代は石炭を買わず汽船の割合で焚く" storage="d:\pob_work\c158ro_work\art\bin\priceofbread.tests\release\priceofbread.tests.dll" id="2b0a1e0c-9a53-89ac-39c6-34c3058f4d4c">
+      <Execution id="96847b5d-b807-4e18-a279-018fa609525f" />
+      <TestMethod codeBase="D:\PoB_work\c158ro_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.FuelOperatingCostTests" name="植民地の補給線_帆走の時代は石炭を買わず汽船の割合で焚く" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="998e9d1c-89bb-5a32-477b-daeba95643ab" executionId="b4e36818-7ae5-46b8-8cb0-40b852f4dbeb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5f70aadc-488d-6d6b-3fa2-8ff4b508d5b5" executionId="810bc718-80e3-476a-8cf8-25734064def3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ea049c98-3622-2ac2-c377-0a6aca9231c1" executionId="275360ae-a9b3-4c3e-bb8c-8cd6c4104f0f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8b4d253b-a00e-e621-ee94-408696f3f93f" executionId="ff97398b-50a9-4d76-ac89-d67c26f497d5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="25991f30-4e78-25c9-72a5-ca7077cabdc6" executionId="3af90bc0-27a8-4cf1-afe0-26536583d877" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9338c973-bb83-5f5e-b872-df3864962a7f" executionId="000f1b3c-d50d-4a2c-b583-e834ce987a0f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3e73038a-7471-c2f8-a77f-ed1b85937ca0" executionId="f4b12a94-8257-4712-94fa-c8c35bc09370" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f9d64a6d-d134-5e99-0f57-01ce6c4a8752" executionId="0fc0513c-e80a-438b-98ac-28fd4b67f02a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f446d0d8-0ef0-3c2f-945c-9d082d481f59" executionId="78ea15d0-ddac-48aa-882d-40e9dae7b948" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c55c052b-c19e-532b-1f57-572c4d6444d3" executionId="a0a9e52b-fdbe-42e9-a0bf-9580c1ab3a9a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9f55e0fc-3849-a237-dc6e-337dbd2b74d3" executionId="6f5afcf1-2a0a-4cba-9c99-9c2dcbd42c8d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7b6895c3-1a97-3cf5-6336-d357d2f79163" executionId="1794c431-5f48-465a-abb3-9a23b02abfb8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cf46d8ee-aff3-b88c-1f5d-16c6caa97a93" executionId="1c8d951c-cb18-42cc-a343-cdbfe320ed07" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="42955366-31d9-206e-56e7-81a8099562a1" executionId="7eeafd29-5812-4899-a8d0-cfef030251c7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f4e7ceb9-2ec8-b87e-63cc-45e929720289" executionId="84ee6b4f-0d10-4727-bb81-9aa74e652fd1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7bf64932-4637-22cb-dbea-0c26215da2f2" executionId="a8f0dd9c-2629-4342-ae2b-47cd317b4078" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="51a69821-1e5a-6ca7-b9ff-2c5ca471881c" executionId="d8df9dc3-036b-485a-8a49-3559f6d6ad8a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b15e1123-ecb8-9c53-6c5c-756395d15c06" executionId="ac6f476f-1ccb-4868-82f3-c51f119c2bc6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2b0a1e0c-9a53-89ac-39c6-34c3058f4d4c" executionId="96847b5d-b807-4e18-a279-018fa609525f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3df20cd7-bb77-75c5-4f23-18f27dabaf5e" executionId="07a92575-7f87-4fbe-8b16-a867755d1498" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d9cbb289-3d6f-be2b-bc90-7fca1b6028bd" executionId="32a27abe-c218-4dad-aea4-7bbbd7a50c24" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2b2a5d94-fe31-1120-2618-1a44814d8442" executionId="ba35b43d-072f-483d-a967-c95dbcb6ce7a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="一覧に存在しない結果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="読み込まれたすべての結果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="22" executed="22" passed="22" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)&#xD;
+[xUnit.net 00:00:00.36]   Discovering: PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:00.71]   Discovered:  PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:00.75]   Starting:    PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:02.89]   Finished:    PriceOfBread.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

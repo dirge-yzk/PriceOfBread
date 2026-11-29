@@ -100,7 +100,7 @@ public class FuelOperatingCostTests
     }
 
     [Fact]
-    public void 鉄道石炭ON_保守が石炭需要を立てる()
+    public void 鉄道石炭ON_線路の運行が石炭需要を立てる()
     {
         Simulation Grow(ulong seed) { var s = new Simulation(new Scenario { Seed = seed, Kind = ScenarioKind.France }, new NullAgent()); s.Run(8); return s; }
         var off = Grow(21);
@@ -111,6 +111,7 @@ public class FuelOperatingCostTests
             r.CapitalEnabled = true;
             r.Industrialization = 5.0;                             // 保守対象のインフラ
             r.Pops[r.InvestorPopIndex].SetSavings(10_000_000);       // 投資予算を潤沢に
+            r.RailTrack = 1000.0;                                    // (1466) 旗 RailOpsFromTrack 1：運行の量＝線路の摩耗（RailTrack×TransportDecay）
         }
         foreach (var s in new[] { off, on }) s.World.Discovered[Discovery.LocomotiveRow] = true;   // ★(150)：運行石炭の門＝機関車の発見（旧＝蒸気の時計を負の onset で全開）
         var coefOff = new Coefficients();
