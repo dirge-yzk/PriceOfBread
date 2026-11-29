@@ -1,0 +1,9 @@
+(1466) c158ro 旗 1 の木の絞った試験（㉜・narrow.sh）と savetest・leakhunt
+
+1 回目（木 6829487bb）：399 本・失敗 6（narrow1.trx）＝RailByRegionTests.旗0の清算は州の線路を読まない 1・WriterRatchetTests.計算量の見た件数は宣言した表を超えない 5（item 2・6・11・34・40）→ 事前登録の追記 1 で区分し、形の変え直し 1 回目（4e428a9ea）と★(749) の取り直し（7a6cd7cfb）。
+  savetest OK（最大相対差 0）・leakhunt 保存則違反なし（1 回目の木・D:/PoB_work/c158ro_work/narrow）。
+2 回目（木 7a6cd7cfb）：399 本・失敗 0（narrow2.trx・07:03:55〜07:16:43）・savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）・leakhunt 完走（保存則違反なし・説明できない増減 0）（〜07:21:42）。
+当たったクラス：RailOpsFromTrackTests FuelOperatingCostTests RailInfraTransportTests DiscoveryScoreTests RailByRegionTests BillBlockedColumnsTests CearnTradeColumnsTests ClearingFillInstrumentTests ClearingScopeTests ConservationTests ImportPayerLiveTests RailBuyGateWorldTests RailNeedByOutputTests RailProcureNationalTests RkInstrumentTests TakeDustFloorTests TradeClearingTests TransitTests TransportInstrumentTests ＋ ㉘ の束 IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests ValueCountRatchetTests GoodIdGuardTests ＋ DiscoveryContactMechanismTests。
+外した物：InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される〔FullLength〕1 本（DiscoveryContactMechanismTests を同じ絞った試験に入れた・trx の中の件数 0）。
+旗 0 の器の木（8e49a1af6）の ㉘ の束＋RailOpsFromTrackTests：189 本・失敗 0（D:/PoB_work/c158ro_work/scan1・FullLength の接触の 1 本を含む・41 分 58 秒）。
+同時に走っていた重い仕事：1 回目・2 回目とも heavy_c158fe.run（ident）1 本。
