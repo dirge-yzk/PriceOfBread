@@ -95,4 +95,19 @@ public class CultureRealmTableTests
         Assert.True(CultureRealms.HasGained(sim.Diplomacy, sard, "イタリア"));    // 始めの数＋1
         Assert.False(CultureRealms.HasGained(sim.Diplomacy, tusc, "イタリア"));   // 減った国は偽
     }
+
+    [Fact]
+    public void T5_Formationsの規則の州の名は全てworld_jsonの州()
+    {
+        var provinces = new HashSet<string>();
+        foreach (var n in WorldData.Nations()) foreach (var p in n.Provinces) provinces.Add(p.City);
+        int names = 0;
+        foreach (var rule in Formations.Rules)
+        {
+            foreach (var name in rule.RequiredAll) { Assert.True(provinces.Contains(name), $"{rule.NewName}：RequiredAll の {name} が州に無い"); names++; }
+            if (rule.AnyOfSet is null) continue;
+            foreach (var name in rule.AnyOfSet) { Assert.True(provinces.Contains(name), $"{rule.NewName}：AnyOfSet の {name} が州に無い"); names++; }
+        }
+        Assert.True(names >= 200, $"対照：調べた名が少ない（{names}）");
+    }
 }
