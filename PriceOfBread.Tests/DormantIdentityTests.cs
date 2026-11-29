@@ -274,8 +274,6 @@ public class DormantIdentityTests
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
         "SoeSaleMilitancyCeil", "SpecialistExitBanPrefScale",
-        // (1450) c156fx：為替の目標の偏りから政策金利の項を外した（近道の一掃 N11・長い道は資本の流れ→CumulativeTradeFlow）＝0 が正しい値。項と欄は焼き込みの線で消し、その時にここからも外す
-        "PolicyRateFxWeight",
     ];
 
     /// <summary>★休眠の棚卸し（2026-10-11 (253)・measurements/dormant_20261011.tsv の行き先「消す」）で削除した係数の名簿＝**再び入れたら赤**。
@@ -286,6 +284,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "PolicyRateFxWeight",   // (1464) c158fb：fx (1450) の焼き込み＝為替の目標の偏りの政策金利の項（(1450) で既定 0.0）と欄を削除（±0.0 の項＝恒等・番人は FxPolicyRateTests の T1・長い道の番人は CapitalReturnPolicyRateTests）
         "ReceiveCapByRoom", "JobRoomSaturating", "CrossBorderCapByRoom",   // (1455) c157hb：ha (1436)・ha2 (1443) の焼き込み＝受け入れの上限の旧の枝（行き先の人口×AbsorbCap・頭数×不足÷産出）と旗 3 本を消した
         "ConsRail", "ConsLoco", "MaintLocoRate", "RailLocoNeedsDiscovery", "RailLocoGateWorld", "RailInfraViaTransport",   // (1447) c156rb：ri (1442) の焼き込み＝EconomyStep の線路と機関車の旧の枝・locoGate・計器 railspend_s を削除
         "MilitarismStrengthBonus",   // (1440) c155ms2：軍国主義の軍の倍率（(1423) で既定 1.0）の欄・Quality の Militarism の要素・armsfill_s の militarismMul 列を削除
