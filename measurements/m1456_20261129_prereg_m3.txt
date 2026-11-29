@@ -1,0 +1,64 @@
+(1456) 線 c157m3 事前登録：ms の段 3＝ArmyShape.Quality の Tech の要素（常に 1.0）と armsfill_s の techQualityMul 列を消し、MilitarismBonusRemovalTests の T2 に NeedMen・NeedInternal の等しさを足す
+日付 2026-11-29・基点 7db965c3a（m1454）・担当のモデル Fable 5.2・書いたのは ident とコードの変更の前。
+
+[1] 種類
+- 恒等の線・予言 0（挙動を変えない）。出発は 00一覧〈次の波（波157〜）〉0 の②。段 1 は (1423) c152ms・段 2 は (1440) c155ms2。
+- 材料：(1440) の反証役 v の低（ArmyShape.cs:79 の q に練度の倍率を戻す突然変異が緑＝NeedMen・NeedInternal を読む主張が無い）・measurements/m1440_*。
+
+[2] 消す物と残す物（7db965c3a で grep した）
+名の決め：ArmyShape.Quality（2 つ組）を ArmyShape.Cohesion（double を返す）へ改める。理由＝返る物が結束の因子だけになるので、名を中身に合わせる。式と値は変えない。
+消す名前（★(773)）
+- ArmyShape.Quality（ArmyShape.cs:175〜:180・返り値の Tech の要素と局所変数 techQuality＝1.0）
+- 計器 armsfill_s の列 techQualityMul（Instruments/InstrumentsArms.cs:18 の見出し・:105 の F(1.0)）
+呼び手の表（SimCore）
+- ArmyShape.cs:78〜:79    var (qTech, qCohesion) = Quality(w, c); q = qTech * qCohesion → q = Cohesion(w, c)
+- ArmyShape.cs:165〜:166  (t * co) → co
+- Diplomacy.cs:779・:782  … * cohesion * techQuality → … * cohesion（行の数は変えない）
+- Instruments/InstrumentsFm.cs:104  QualityQ = qt * qc → Cohesion(w, c)（列 qualityIndex の名は変えない）
+読み手の grep（ArmyShape.Quality(・Quality(w, c)・techQualityMul・techQuality）
+- SimCore：上の 5 か所と InstrumentsArms.cs:18・:105 だけ。
+- Runner・App・Display・XAML：0。
+- Tests：MilitarismBonusRemovalTests.cs:42〜:48（T1 がリフレクションで Quality の組の名を読む）・TechLevelRemovalTests.cs:117（Quality(w, c).Tech）・InstrumentsArmsTests.cs:97（積が列 techQualityMul を読む）。InstrumentColumnTests.cs に armsfill の名簿は無い。InstrumentHookClosureTests.cs:182 は表の名だけ（列を読まない＝触らない見込み）。
+- POB_COEF の名前：係数の欄は足さず消さない＝0。SaveGame の名前の表：欄は足さず消さない＝0。DormantIdentityTests.RetiredFields：欄を消さない＝書き足し 0。
+- scripts：c155ms2/mut.py:7〜:9 は鍵の文字列〈 * cohesion * techQuality;〉を探す＝この線の後の木では当たらない（過去の線の台本・直さない）。r1074/build_tsv.py:101 は注の文字列だけ。armsfill_s を読む台本は列を名前で引く（(1440) の事前登録で数えた・位置で読む物は 0）→ 列は消す。
+- measurements：m1092_20261113/report.txt が列の名を書くだけ（記録・直さない）。
+- docs：docs/history/ArmyShape.cs.md に 1 行足す。他の docs の言及（20261023_古い設計と悪い設計の一覧.md:115 の H38 ほか）は持ち主の外＝合流へ申し送る。
+持ち主の外で触る 1 行（名乗る）
+- PriceOfBread.Tests/InstrumentsArmsTests.cs:97 の積から * af.D(r, "techQualityMul") を抜く（消した列を読む所だけ・Assert の文と閾値は変えない・★(743) の〈消したメンバーの読み手〉＝(1440) の militarismMul と同じ扱い）。抜く因子は全行 1.0＝積の値は変わらない。
+残す物（入れない物）
+- UnityMilitaryQuality と結束の式・MilitaryQualityBonus・MilitaryTier3Bonus・Diplomacy.cs の他の行・lk の残り・InstrumentsArms.cs:103 の結束の式の写し（計器はエンジンの関数を呼ばない）・fm_s の列 qualityIndex・Power.NeedMen。
+- App・Display・Runner は 0 行。
+他の線との重なり
+- Diplomacy.cs に触れるのはこの線だけ（:779・:782）。ArmyShape.cs・InstrumentsFm.cs・InstrumentsArms.cs・MilitarismBonusRemovalTests.cs・TechLevelRemovalTests.cs・InstrumentsArmsTests.cs は他の線の持ち主の一覧に無い。
+- ValueCountRatchetTests.cs（hb も数の行を持つ）：この線は .Value を足さず消さない＝触らない見込み。WriterRatchetTests.cs・DormantIdentityTests.cs：触らない。
+
+浮動小数の順序が変わる所（掛ける順は変えない＝因子 1.0 を 1 つ抜くだけ）
+- 形 A（ArmyShape:79・InstrumentsFm:104）1.0*co → co。形 A'（ArmyShape:166）x*(1.0*co) → x*co。形 B（Diplomacy:782）(x*co)*1.0 → x*co。左結合の順は同じ。
+- IEEE 754 で x×1.0＝x は正確（0・−0・非正規化数・無限大を含む。NaN は NaN のまま）。
+- 紙の台本 scripts/instruments/c157m3/fp_paper.py：形 A の食い違い 0・形 A' の食い違い 0・形 B の食い違い 0（比べた組 2400720・結束 60 通り・NaN の中身のビットの違い 0）。
+
+[3] 足す試験と突然変異・走査の番人（試験の数は変えない＝--tests-delta 0）
+- MilitarismBonusRemovalTests
+  - T1：ArmyShape に Quality が無く、Cohesion が double を返す（組の要素の復活をリフレクションで読む）。練度 0 と 1 の盤面で値が同じ。
+  - T2 に足す：練度だけ違う 2 つの盤面（同じ sim・ArmyShape.Compute を呼び直す）で p.NeedMen と p.NeedInternal が等しい。盤面の前提＝NeedInternal＞0・NeedMen＞0（不穏度が 0 なら試験の中で闘争度と正統性を置く）・対照＝練度 0 へ戻すと同じ値。
+  - T3：変えない。
+  - 頭の注の要約の表を実測（下の突然変異の結果）へ直す。
+- TechLevelRemovalTests:117：〈Tech の要素が無い〉主張へ＝Cohesion の返り値の型が double（組でない）で、技術水準 0・0.25・1・5・NaN で値がビットで同じ。
+- 突然変異（使い捨ての木 D:/PoB_work/wt_c157m3_mut・MilitarismBonusRemovalTests・TechLevelRemovalTests・InstrumentsArmsTests だけ回す）と、赤になる試験（㉚）
+  - μ1：ArmyShape の q に ×(1＋0.3×練度) を戻す → T2 の足した主張（NeedInternal・NeedMen）が赤。(1440) で緑だった所。
+  - μ2：Diplomacy の積に ×練度 → T3 が赤（T2 は兵が居ない前提で赤・A2 も赤の見込み）。
+  - μ3：NeedMen の分母だけに ×(1＋0.3×練度) → T2 の NeedMen の主張が赤（NeedInternal は緑のまま）。
+  - μ5（足す）：Cohesion に技術水準の因子 ×(0.4＋0.6×Clamp01(技術水準)) を戻す → TechLevelRemovalTests の段 3 が赤。
+- ㉘ 走査の番人（項 3 のコミットの直後・ident の前）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests・InstrumentHookClosureTests・InstrumentColumnTests。
+  - 工業化度の読み手の許可表：触る行に読み手は無い。new MoneyStock( の件数：変わらない。route_anchors.tsv の鍵の行：触らない（ArmyShape.cs を指す錨は tsv と Tests に 0）。WriterRatchetTests の宣言の表：書き換え 0。
+- ㉑ 書き換える件数の予言：ValueCountRatchetTests 0（SimCore 751・Instruments 418 のまま）。DormantIdentityTests 0。
+
+[4] 予言
+- 素の 5 種・計器つき 10 種の成績表は m1454 と名乗り行を除いて全行一致。
+- 計器の表の差は armsfill_s の techQualityMul 列が消えるだけ（基準の列は全行 1）＝宣言 --removed-cols armsfill_s:techQualityMul。fm_s の qualityIndex は全行一致。
+- .cost の差 0。試験の数の差 0（--tests-delta 0）。savetest OK（最終行が〈savetest OK〉で始まり値の違い 0）。leakhunt 違反なし。
+- ident は段 2（PRUNE=1・--work D:/PoB_work/ident_c157m3・約 30GB）。起こす直前に D: の空き〈35GB＋30GB〉を測る。
+
+[5] 採否
+- 〈判定: 恒等〉で、宣言が techQualityMul の列だけで、savetest OK で、突然変異が上の表のとおりに赤なら採る。一致しなければ、その変更を外して報告に回す。
+- 項ごとに 1 コミット：項 1＝Quality を Cohesion（double）へ・呼び手 4 か所・T1 と TechLevelRemovalTests:117（コンパイルが要るので同じコミット）／項 2＝techQualityMul 列／項 3＝T2 の足しと要約の表・突然変異の台本。
