@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // (1349) c142ds 計器 migcap_s：州ごと・四半期の末に、移民の計画の流入（受け入れの上限を掛ける前）と受け入れの上限を、
 // 行き先の値打ちの旧の規則（機会のまま）と新の規則（機会×食の充足＝旗 DestFoodSymmetric 1）の両方で同じ盤面に並べる。国内（1 か月分）と越境（1 四半期分）を分ける。
 // 式は事前登録 measurements/m1349_20261125_prereg_ds.txt の〈計器〉の文から計器が自分で組む（エンジンの Territory.Step・MigrateBetweenNations・
-// StayValue・Holding・LandFactor・AbsorbCap・EntryFrictionTerm・MigrationDecay を呼ばない）。入力として読むのは機会（Territory.Opportunity＝region_s と同じ）・
+// StayValue・Holding・LandFactor・ReceiveRoom・JobRoom・AbsorbFoodHousing・EntryFrictionTerm・MigrationDecay を呼ばない）。入力として読むのは機会（Territory.Opportunity＝region_s と同じ）・
 // 座標（Places.Coord）・距離（Geo.DistanceKm）・時代の係数（Coefficients.EraFactor）・平均識字（PoliticalQuantities.AvgLiteracy）だけ。
 // 四半期の末の盤面での計画＝国内の Step は月ごと＝3 か月目の後の盤面の 1 か月分〈近似〉。力学の値を 1 つも書かない・乱数を引かない・新しい状態を足さない。
 public static partial class Instruments
@@ -18,14 +18,6 @@ public static partial class Instruments
     sealed class McSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, McSink> McSinks = new();
 
-    static double McLand(Region r, double exponent)
-    {
-        if (r.ArableLand >= 1e8) return 1.0;
-        double rural = 0; foreach (var p in r.Pops) if (!p.IsUrban) rural += p.Size;
-        double x = System.Math.Pow(r.ArableLand / System.Math.Max(1.0, rural), exponent);
-        return x < 1.0 ? x : 1.0;
-    }
-
     static double McHold(Region r, double exponent)
     {
         if (r.ArableLand >= 1e8) return 1.0;
@@ -35,31 +27,24 @@ public static partial class Instruments
 
     static double McUnit(double v) => v > 1.0 ? 1.0 : v > 0.0 ? v : 0.0;   // NaN は 0
 
-    static double McAbsorb(Region r, Coefficients c)
-    {
-        if (!(c.ImmigrationAbsorbExponent > 0)) return 1.0;
-        double slack = McUnit(r.FoodFill) * McUnit(r.HousingFill) * McLand(r, c.LandDiminishExponent);
-        return slack > 0 ? System.Math.Pow(slack, c.ImmigrationAbsorbExponent) : 0.0;
-    }
-
-    static double McAbsorbFh(Region r, Coefficients c)   // (1436) 旗 1 の写し：食×住居だけ
+    static double McAbsorbFh(Region r, Coefficients c)   // (1436) の写し：食×住居だけ（(1455) で旧の形の写し McAbsorb・McLand を消した）
     {
         if (!(c.ImmigrationAbsorbExponent > 0)) return 1.0;
         double slack = McUnit(r.FoodFill) * McUnit(r.HousingFill);
         return slack > 0 ? System.Math.Pow(slack, c.ImmigrationAbsorbExponent) : 0.0;
     }
 
-    static double McRoom(Region r, Coefficients c)   // (1436) 旗 1 の写し：農村の空き（耕地 ≥1e8 は耕地のまま）＋職の空き（一般の労働の足りない量×人力の売り手の頭数÷人力の産出・(1443) 旗 JobRoomSaturating 1＝÷(人力の産出＋足りない量)）
+    static double McRoom(Region r, Coefficients c)   // (1436) の写し：農村の空き（耕地 ≥1e8 は耕地のまま）＋職の空き（一般の労働の足りない量×人力の売り手の頭数÷(人力の産出＋足りない量)・(1443)）
     {
         double rural = 0; foreach (var p in r.Pops) if (!p.IsUrban) rural += p.Size;
         double room = r.ArableLand >= 1e8 ? r.ArableLand : (r.ArableLand > rural ? r.ArableLand - rural : 0.0);
-        if (Catalog.LaborId >= r.Markets.Length || !(r.Markets[Catalog.LaborId].LastShortage > 0)) return room;
+        if (Catalog.LaborId >= r.Markets.Length) return room;
+        double sh = r.Markets[Catalog.LaborId].LastShortage;
+        if (!(sh > 0)) return room;   // (1455) 不足＞0 のガード（NaN も 0 も職の空き 0）＝下の割り算の分母は正
         double heads = 0, output = 0;
         foreach (var s in r.Producers)
             if (s.GoodId == Catalog.LaborId && !s.Bankrupt && s.Inputs.Count == 0 && s.RecipeName.Length == 0 && (uint)s.LaborPopIndex < (uint)r.Pops.Count) { heads += r.Pops[s.LaborPopIndex].Size; output += s.Output; }
-        double sh = r.Markets[Catalog.LaborId].LastShortage;
-        if (c.JobRoomSaturating > 0) return room + heads * sh / (output + sh);
-        return output > 0 ? room + heads * sh / output : room;
+        return room + heads * sh / (output + sh);
     }
 
     static double McEra(World w, Coefficients c) => c.EraFactor(w.WorldTechLevel, c.EraMigrationScale);   // 距離の尺度の時代の係数（エンジンの移民と同じ入力＝その国の世界の技術先端）
@@ -132,9 +117,7 @@ public static partial class Instruments
             {
                 var r = all[d].R;
                 double rate = Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter).Value;
-                domCap[d] = c.ReceiveCapByRoom > 0   // (1436) 旗 ReceiveCapByRoom 1 の写し＝行き先の空き（計器が州の POP と売り手から自分で数える）×率×(食×住居)^指数
-                    ? rate * McRoom(r, c) * McAbsorbFh(r, c)
-                    : rate * r.SumPopulation() * McAbsorb(r, c);
+                domCap[d] = rate * McRoom(r, c) * McAbsorbFh(r, c);   // (1436) の写し＝行き先の空き（計器が州の POP と売り手から自分で数える）×率×(食×住居)^指数
             }
             start = end;
         }
@@ -194,9 +177,7 @@ public static partial class Instruments
         for (int x = 0; x < m; x++)
         {
             var r = all[x].R;
-            xbCap[x] = sc.CrossBorderCapByRoom > 0   // (1443) 旗 CrossBorderCapByRoom 1 の写し＝率×行き先の空き（計器が自分で数える）×法の率×(食×住居)^指数
-                ? xbRate * McRoom(r, sc) * lawCap[all[x].N] * McAbsorbFh(r, sc)
-                : xbRate * r.SumPopulation() * lawCap[all[x].N] * McAbsorb(r, sc);
+            xbCap[x] = xbRate * McRoom(r, sc) * lawCap[all[x].N] * McAbsorbFh(r, sc);   // (1443) の写し＝率×行き先の空き（計器が自分で数える）×法の率×(食×住居)^指数
             rows.Add(new MigcapRow(all[x].W, r, r.FoodFill, all[x].Opp, domOld[x], domNew[x], domCap[x], xbOld[x], xbNew[x], xbCap[x]));
         }
         return rows;
