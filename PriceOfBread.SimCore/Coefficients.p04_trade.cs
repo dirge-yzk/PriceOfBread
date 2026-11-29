@@ -78,6 +78,7 @@ public sealed partial class Coefficients
     public double RailLayTerrain = 1.0;   // RailByRegion＝0 では読まない
     public double RailNeedByOutput = 1.0;   // 鉄道の need の取り分を州の産出の比へ（0＝潜在量の比）。RailByRegion＝0 では読まない。(1137) 2026-11-14 点火
     public double RailProcureNational = 1.0;   // (1407) c150rp 線路と機関車の調達で州の在庫が足りない分を、同じ国の他の州のうち陸の運賃つきの値段が一番安い州の在庫から買う（0＝州の在庫だけ）。RailByRegion＝0 では読まない。2026-11-27 に 1（腕 B の木）
+    public double RailOpsFromTrack = 0.0;   // (1466) c158ro 旗：鉄道の石炭と運行要員の需要を工業化の資本の保守（InfraMaintRate×工業化度）から外し、州の線路の摩耗（RailTrack×TransportDecay・機関車の発見の門）から読む（0＝今の形・1 ビットも変わらない・番人 RailOpsFromTrackTests）。RailCoalRate・MaintAdvLaborRate・MaintLaborRate は旗 1 で〈線路の摩耗 1 単位あたり〉
     public int[] ShipGoodIds = [Catalog.SailingShipId, Catalog.SteamshipId];            // 帆船(tier1)・汽船(tier2)
     public int ShipTier2GoodId = Catalog.SteamshipId;                // 汽船＝tier2輸送船（蒸気船）
     public double ShipTier2CapMult = 2.5;           // tier2輸送船は1単位あたり容量が大（蒸気船は帆船より高速・大容量＝海運の革命）

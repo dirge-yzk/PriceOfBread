@@ -996,6 +996,7 @@ public static class EconomyStep
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
         double railCoalGate = 0;         // railCoalGate〔履歴 EconomyStep.cs#140〕
+        double railOps = 0;              // (1466) c158ro 旗 RailOpsFromTrack 1：鉄道の運行の量（線路の摩耗 RailTrack×TransportDecay・機関車の発見の門・予算で縮めた後）。旗 0 では 0
         double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
         // 経17：資本家建設束のうち先月から繰越した資材（律速で使い残した非律速成分）を今月適用した量（good.Id添字）。〔履歴 EconomyStep.cs#142〕
         double[]? conCarryApplied = null;
@@ -1052,37 +1053,67 @@ public static class EconomyStep
             // インフラ保守：敷設済みインフラは工業化水準に比例して毎期保守材を食う（成長が止まっても消費先が持続＝死蔵解消）。
             // 建設で使った残りの投資予算で賄える分だけに制限＝投資家の資金繰りを超えない（貯蓄が負にならない）。
             double maintCostPerUnit = cP;   // (1447) 線路と機関車の保守の単価は消した（線路と機関車は Transport の敷きと TransportDecay の 1 本）
-            // AdvLaborId〔履歴 EconomyStep.cs#158〕
-            if (Catalog.AdvLaborId < ng)
-                maintCostPerUnit += coef.MaintAdvLaborRate * Math.Max(region.Markets[Catalog.AdvLaborId].Price, Eps)
-                                   + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);   // 経18：運行要員の係数化（既定0.4/0.3＝旧直書きと同値・中立）
-            // 投資予算の律速にも同項＝上の運行要員費と同じ作法。〔履歴 EconomyStep.cs#159〕
-            if (coef.RailCoalRate > 0 && railLoco && Catalog.CoalId < ng)
-            {
-                railCoalGate = Discovery.RailTransport(region.Discovered) ? 1.0 : 0.0;   // 機関車の発見（2値）
-                maintCostPerUnit += coef.RailCoalRate * railCoalGate * Math.Max(region.Markets[Catalog.CoalId].Price, Eps);
-            }
+            double maintWant = coef.InfraMaintRate * region.TotalIndustrialization;   // 保守は立っている資本の総量に比例（座礁設備も維持費を食う＝先行国の足枷。〔履歴 EconomyStep.cs#160〕
             double maintBudget = Math.Max(0, budget - construction * buildCostPerUnit);
-            maintenance = coef.InfraMaintRate * region.TotalIndustrialization;   // 保守は立っている資本の総量に比例（座礁設備も維持費を食う＝先行国の足枷。〔履歴 EconomyStep.cs#160〕
-            if (maintCostPerUnit > Eps) maintenance = Math.Min(maintenance, maintBudget / maintCostPerUnit);
-            investDemand[coef.CementGoodId] += maintenance;                          // 構造物（建屋・橋梁）の保守
-            if (railLoco)
+            double railOpsSpent = 0;   // (1466) 運行の費用（旗 0 では 0＝下の送電網の予算から 0.0 を引く）
+            if (coef.RailOpsFromTrack > 0)
             {
-                if (railCoalGate > 0) investDemand[Catalog.CoalId] += maintenance * coef.RailCoalRate * railCoalGate;   // railCoalGate〔履歴 EconomyStep.cs#161〕
+                // (1466) c158ro：構造物の保守（セメント）は工業化の資本に比例・鉄道の石炭と運行要員（機関士・保線技師＝高度労働力・火夫・荷役＝労働力）は
+                // 州の線路の摩耗（RailTrack×TransportDecay＝Transport が朽ちさせる量）に比例。払う順＝セメントが先・運行はその残りの予算から（送電網はその後）。
+                // 門＝自国の機関車の発見（2 値）＝石炭も運行要員も（機関車の無い線路は運行しない）。船の運行要員はここに置かない（汽船の運行は Transport の燃料）。
+                maintenance = maintWant;
+                if (cP > Eps) maintenance = Math.Min(maintenance, maintBudget / cP);
+                investDemand[coef.CementGoodId] += maintenance;                          // 構造物（建屋・橋梁）の保守
+                double opsGate = railLoco && Discovery.RailTransport(region.Discovered) ? 1.0 : 0.0;   // 機関車の発見（2値）
+                if (coef.RailCoalRate > 0 && railLoco && Catalog.CoalId < ng) railCoalGate = opsGate;
+                double opsCostPerUnit = 0;
+                if (Catalog.AdvLaborId < ng)
+                    opsCostPerUnit += coef.MaintAdvLaborRate * Math.Max(region.Markets[Catalog.AdvLaborId].Price, Eps)
+                                    + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);
+                if (railCoalGate > 0) opsCostPerUnit += coef.RailCoalRate * railCoalGate * Math.Max(region.Markets[Catalog.CoalId].Price, Eps);
+                railOps = opsGate * region.RailTrack * coef.TransportDecay;
+                if (opsCostPerUnit > Eps) railOps = Math.Min(railOps, Math.Max(0, maintBudget - maintenance * cP) / opsCostPerUnit);
+                railOpsSpent = railOps * opsCostPerUnit;
+                if (railCoalGate > 0) investDemand[Catalog.CoalId] += railOps * coef.RailCoalRate * railCoalGate;
+                if (Catalog.AdvLaborId < ng)
+                {
+                    investDemand[Catalog.AdvLaborId] += railOps * coef.MaintAdvLaborRate;
+                    investDemand[Catalog.LaborId] += railOps * coef.MaintLaborRate;
+                }
             }
-            // 鉄道・船舶の運行要員：機関士・保線技師（高度労働力）＋火夫・荷役（労働力）。
-            // インフラが本格稼働するほど技師の需要が立ち、その価値が上がる（教育→技師の供給と噛み合う）。
-            if (Catalog.AdvLaborId < ng)
+            else
             {
-                investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;   // 経18：既定0.4＝旧直書きと同値・中立
-                investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;         // 経18：既定0.3＝旧直書きと同値・中立
+                // AdvLaborId〔履歴 EconomyStep.cs#158〕
+                if (Catalog.AdvLaborId < ng)
+                    maintCostPerUnit += coef.MaintAdvLaborRate * Math.Max(region.Markets[Catalog.AdvLaborId].Price, Eps)
+                                       + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);   // 経18：運行要員の係数化（既定0.4/0.3＝旧直書きと同値・中立）
+                // 投資予算の律速にも同項＝上の運行要員費と同じ作法。〔履歴 EconomyStep.cs#159〕
+                if (coef.RailCoalRate > 0 && railLoco && Catalog.CoalId < ng)
+                {
+                    railCoalGate = Discovery.RailTransport(region.Discovered) ? 1.0 : 0.0;   // 機関車の発見（2値）
+                    maintCostPerUnit += coef.RailCoalRate * railCoalGate * Math.Max(region.Markets[Catalog.CoalId].Price, Eps);
+                }
+                maintenance = maintWant;
+                if (maintCostPerUnit > Eps) maintenance = Math.Min(maintenance, maintBudget / maintCostPerUnit);
+                investDemand[coef.CementGoodId] += maintenance;                          // 構造物（建屋・橋梁）の保守
+                if (railLoco)
+                {
+                    if (railCoalGate > 0) investDemand[Catalog.CoalId] += maintenance * coef.RailCoalRate * railCoalGate;   // railCoalGate〔履歴 EconomyStep.cs#161〕
+                }
+                // 鉄道・船舶の運行要員：機関士・保線技師（高度労働力）＋火夫・荷役（労働力）。
+                // インフラが本格稼働するほど技師の需要が立ち、その価値が上がる（教育→技師の供給と噛み合う）。
+                if (Catalog.AdvLaborId < ng)
+                {
+                    investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;   // 経18：既定0.4＝旧直書きと同値・中立
+                    investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;         // 経18：既定0.3＝旧直書きと同値・中立
+                }
             }
             // 送電網の敷設：前期の電力需要が送電容量を超えていれば投資家が増設（電化のインフラ投資）。残予算の範囲で。
             // 既設の送電網は経年で朽ちる＝置換の定常需要を持つ（電化した国では送電網の需要が消えない）。
             if (Catalog.GridId < ng)
             {
                 double gridP = Math.Max(region.Markets[Catalog.GridId].Price, Eps);
-                double gridBudget = Math.Max(0, budget - construction * buildCostPerUnit - maintenance * maintCostPerUnit);
+                double gridBudget = Math.Max(0, budget - construction * buildCostPerUnit - maintenance * maintCostPerUnit - railOpsSpent);
                 double gridWant = coef.GridBuildRate * Math.Max(0, region.LastElecWant - region.GridCapacity) + coef.GridReplaceRate * region.GridCapacity;   // 経18：送電網の置換需要（既定0.002＝旧直書きと同値・中立。劣化は 1−GridReplaceRate＝同じ率の 1 本。(1255)）
                 gridBuild = Math.Min(gridWant, gridBudget / gridP);
                 investDemand[Catalog.GridId] += gridBuild;
@@ -2039,22 +2070,23 @@ public static class EconomyStep
 
         // インフラ保守の決済：投資家が保守材（セメント）＋運行要員（高度労働力・労働力）を買う
         // （敷設後の維持費。建設の有無に関わらず＝定常でも消費先が持続）。
-        if (maintenance > 0)
+        if (maintenance > 0 || railOps > 0)
         {
+            double opsQ = coef.RailOpsFromTrack > 0 ? railOps : maintenance;   // (1466) 鉄道の石炭と運行要員の量（旗 1＝線路の運行・旗 0＝保守）
             double cemQ = maintenance * ration[coef.CementGoodId];
             double cost = cemQ * clearPrice[coef.CementGoodId];
             revenue[coef.CementGoodId] += cemQ * clearPrice[coef.CementGoodId];
             if (Catalog.AdvLaborId < ng)
             {
-                double advQ = maintenance * coef.MaintAdvLaborRate * ration[Catalog.AdvLaborId];   // 経18：既定0.4＝旧直書きと同値・中立
-                double labQ = maintenance * coef.MaintLaborRate    * ration[Catalog.LaborId];      // 経18：既定0.3＝旧直書きと同値・中立
+                double advQ = opsQ * coef.MaintAdvLaborRate * ration[Catalog.AdvLaborId];   // 経18：既定0.4＝旧直書きと同値・中立
+                double labQ = opsQ * coef.MaintLaborRate    * ration[Catalog.LaborId];      // 経18：既定0.3＝旧直書きと同値・中立
                 cost += advQ * clearPrice[Catalog.AdvLaborId] + labQ * clearPrice[Catalog.LaborId];
                 revenue[Catalog.AdvLaborId] += advQ * clearPrice[Catalog.AdvLaborId];   // 機関士・保線技師（技師の収入）
                 revenue[Catalog.LaborId] += labQ * clearPrice[Catalog.LaborId];         // 火夫・荷役（労働者の収入）
             }
             if (railCoalGate > 0 && Catalog.CoalId < ng)
             {
-                double coalQ = maintenance * coef.RailCoalRate * railCoalGate * ration[Catalog.CoalId];   // 投資家が支払い石炭生産者の売上へ（保存）。〔履歴 EconomyStep.cs#300〕
+                double coalQ = opsQ * coef.RailCoalRate * railCoalGate * ration[Catalog.CoalId];   // 投資家が支払い石炭生産者の売上へ（保存）。〔履歴 EconomyStep.cs#300〕
                 cost += coalQ * clearPrice[Catalog.CoalId];
                 revenue[Catalog.CoalId] += coalQ * clearPrice[Catalog.CoalId];
             }
