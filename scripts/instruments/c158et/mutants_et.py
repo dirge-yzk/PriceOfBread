@@ -14,6 +14,7 @@ MUT = [
  ('M5', '月数を消す', SP, NEWLINE, NEWLINE.replace('w.Coef.FiscalStressBufferMonths * EducationGapPerMonth(w)', 'EducationGapPerMonth(w)')),
  ('M6', 'バッファを消す', SP, NEWLINE, NEWLINE.replace('RoomOf(w, 1.0)', 'RoomOf(w, 0.0)')),
  ('M7', '未就学の項を消す（不足＝need 全て）', SP, 'Math.Max(0, 1.0 - pp.EducationFill)', '1.0'),
+ ('M8', '国の買いを戻さない（国の買いの後の EducationFill だけを読む＝反証の高の旧の式）', SP, 'gap += r.StateSpent[(int)TreasuryCat.Education];', 'gap += 0;'),
 ]
 only = sys.argv[4].split(',') if len(sys.argv) > 4 else None
 summary = open(os.path.join(outd, 'mut_summary.txt'), 'a', encoding='utf-8', newline='\n')

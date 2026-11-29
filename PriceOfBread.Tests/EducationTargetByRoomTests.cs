@@ -37,8 +37,25 @@ public class EducationTargetByRoomTests
                 double need = w.Coef.EduPerChild * pp.AgeShareSpan(AgeSpan.School5To15) * pp.Size;
                 g += need * (1.0 - pp.EducationFill) * price;
             }
+            g += r.StateSpent[(int)TreasuryCat.Education];   // EducationFill は国の買いの後＝国が買った額を戻すと家計の不足（法の段に依らない）
         }
         return g;
+    }
+
+    /// <summary>国が先月に不足の全てを買い与えた盤面：未就学 0・各州の国の教育の買い＝need×値段×share。</summary>
+    private static void SetStateBought(World w, double share)
+    {
+        foreach (var r in w.Regions)
+        {
+            double price = r.Markets[Catalog.EducationId].Price, need = 0;
+            foreach (var pp in r.Pops)
+            {
+                if (pp.IsSoldier || pp.Size <= 0) continue;
+                need += w.Coef.EduPerChild * pp.AgeShareSpan(AgeSpan.School5To15) * pp.Size;
+                pp.EducationFill = 1.0;
+            }
+            r.StateSpent[(int)TreasuryCat.Education] = need * share * price;
+        }
     }
 
     private static void SetFill(World w, double fill) { foreach (var pp in w.AllPops()) pp.EducationFill = fill; }
@@ -115,5 +132,25 @@ public class EducationTargetByRoomTests
         Assert.Equal(EducationLaw.Public, Target(w, Industrialize, buffer + months * g * 0.99));
         Assert.Equal(EducationLaw.Public, Target(w, Industrialize, months * g * 1.01));   // バッファを引かないと義務教育になる額
         Assert.Equal(EducationLaw.Public, Target(w, Industrialize, buffer + g * 1.01));     // 月数を掛けないと義務教育になる額
+    }
+
+    // T6 続ける側の境目：義務教育の国・国が不足の全てを買って未就学 0（買いの後の値）・国庫はバッファとバッファ＋月数×不足の間。
+    // 国の買いの後の EducationFill だけを読むと不足 0 に見えて義務教育のまま残る（入る時と続ける時で段差＝片方向の錠）。
+    [Fact]
+    public void T6_義務教育を続ける判定も国が買っている分を不足に数える()
+    {
+        var w = Board(EducationLaw.Compulsory);
+        SetStateBought(w, 0.75);
+        double g = GapOf(w);
+        double bought = 0;
+        foreach (var r in w.Regions) bought += r.StateSpent[(int)TreasuryCat.Education];
+        Assert.True(g > 0 && bought == g, $"テスト前提が崩れた：未就学が残るか国の買いが 0（G {g}・国の買い {bought}）");
+        w.LastAdminClaimPerMonth = new MoneyPerMonth(g);
+        double buffer = UtilityAgent.FiscalBufferOf(w);
+        double months = w.Coef.FiscalStressBufferMonths;
+        Assert.True(buffer > 1.0 && months * g > 0.05 * buffer, $"テスト前提が崩れた：境目がバッファに埋もれる（バッファ {buffer}・月数×G {months * g}）");
+        Assert.Equal(EducationLaw.Public, Target(w, Industrialize, buffer + months * g * 0.5));
+        Assert.Equal(EducationLaw.Public, Target(w, Industrialize, buffer + months * g * 0.99));
+        Assert.Equal(EducationLaw.Compulsory, Target(w, Industrialize, buffer + months * g * 1.01));
     }
 }

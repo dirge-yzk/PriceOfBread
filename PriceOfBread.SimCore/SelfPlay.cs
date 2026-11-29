@@ -989,7 +989,7 @@ public sealed class UtilityAgent : INationAgent
             p.EducationLaw = RoomOf(w, 1.0) > w.Coef.FiscalStressBufferMonths * EducationGapPerMonth(w) ? EducationLaw.Compulsory : EducationLaw.Public;
         static double RoomOf(World w, double bufferMult) => w.Treasury.Value - bufferMult * FiscalBufferOf(w);   // 国庫−倍数×バッファ（a−m＞0 は a＞m と同じ判定）
         static double EducationGapPerMonth(World w)
-        {   // セーブに載る量だけ（Size・Ages・EducationFill・州の値段）＝EconomyStep の教育の need（:1548）×未就学（:1700 の国庫の買いの式）×値段
+        {   // セーブに載る量だけ（Size・Ages・EducationFill・州の値段・StateSpent）。家計が国の買いの前に買えなかった就学の月額＝国の買いの後の未就学×値段（EducationFill は国の買いを足し込んだ後・EconomyStep の義務教育の買い）＋先月の国の教育の買い（StateSpent の教育）＝法の段に依らない
             double gap = 0;
             foreach (var r in w.Regions)
             {
@@ -998,6 +998,7 @@ public sealed class UtilityAgent : INationAgent
                 foreach (var pp in r.Pops)
                     if (!pp.IsSoldier && pp.Size > 0)
                         gap += w.Coef.EduPerChild * pp.AgeShareSpan(AgeSpan.School5To15) * pp.Size * Math.Max(0, 1.0 - pp.EducationFill) * price;
+                gap += r.StateSpent[(int)TreasuryCat.Education];   // 国の買いの分を戻す（:1725 の pay＝qty×値段の和）
             }
             return gap;
         }
