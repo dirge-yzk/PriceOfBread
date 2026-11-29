@@ -1,0 +1,68 @@
+(1463) c158fe 事前登録：名乗りの国の情報を 1 つの表へ＝CultureRealms の文化ごとの州の名簿と始めの持ち数を焼き、Formations.cs:96 のハーグ・ユトレヒトを外し、InstrumentsUnif.cs の自前の資格を IdentityEligible へ（恒等の線）
+日付 2026-11-30・基点 018ae8931（m1462）・木 D:/PoB_work/wt_c158fe・枝 c158fe・書いたモデル Fable 5.2
+出どころ：00一覧〈次の波（波158〜）〉0 の①・(1447) の上書き 3 の (e)。材料 measurements/m1459_20261130/record_1459.txt〈問い 6 (e) 恒等〉・v_corrections.txt（(e) への訂正は無い）。
+
+[1] 種類
+- 恒等の線・予言 0。挙動を変えない。浮動小数の式には触れない（整数の比べと字の比べだけ）。
+
+[2] 消す物と残す物（018ae8931 で grep した）
+項 1：表の型（名と型）
+- CultureRealm の record に 2 欄を足す：`string[] Cities`（文化の州の名簿・world.json の並びの順）と `(string Nation, int Held)[] InitialHeld`（始めにその文化の州を持つ国と数・world.json の並びの順）。
+  Table の 5 行が 文化・名・大名・都・名簿・始めの持ち数 を 1 行で持つ。
+- 消す名前（★(773)）：CultureRealms.BuildByCulture（:22〜:33）・BuildInitialHeld（:35〜:47）・欄 InitialHeld（:20・Dictionary<string,int>）。
+  欄 ByCulture（:18）は型を Dictionary<string, CultureRealm>（Table から作る・WorldData を回さない）へ変えて残す。
+- InitialHeld の鍵（国の名＋区切りの字 U+0001＋文化）は消える（国の名で行の中を探す形になる＝区切りの字は要らない）。字の比べは今と同じ序数の比べ（Dictionary の既定と ==）。
+- 焼く値（D:/PoB_work/c158fe_work/gen.py が world.json から今の式で数えた）：
+  イタリア 12（オーストリア 2・サルデーニャ＝ピエモンテ 2・ジェノヴァ 1・教皇領 3・トスカーナ 2・ヴェネツィア 2）
+  ドイツ 12（プロイセン 4・オーストリア 2・ライン諸邦 1・バイエルン 1・ザクセン 1・ハノーファー 2・ヴュルテンベルク 1）
+  アラブ 18（オスマン 6・アラビア 2・イエメン 2・オマーン 2・モロッコ 3・ラヘジ 1・アルジェ摂政国 2）
+  マラーター 6（マラータ同盟 6）・漢 17（清 17）。和 65。half＝7・7・10・4・9（式 n/2+1 は Build に残す）。
+- 旧と新で形が違う所（届かない入力だけ）：旧の ByCulture は 72 文化の全てを持ち、HasGained は表に無い文化でも数えた。新は表の 5 文化だけ。
+  HasGained の呼び手は Formations.cs:305 の 1 か所で、渡すのは rule.CultureOrigin。CultureOrigin を書くのは CultureRealms.Build（:58・:62）だけ＝表の 5 文化しか届かない（grep：CultureOrigin は SimCore に 4 行・App 0・Runner 0）。
+- Build の `cities.Count < 2` のガードは `realm.Cities.Length < 2` で残す。州の並びの順（RequiredAll・AnyOfSet の順）は world.json の順のまま。
+項 3：Formations.cs:96 の AnyOfSet から〈ハーグ〉〈ユトレヒト〉を外す（AnyOfMin 2 はそのまま）。
+- world.json の州 227・抽象の標的の植民地 29 のどちらにも 2 名は無い（names.py：Formations.Rules の RequiredAll と AnyOfSet の名 305 個のうち州に無いのはこの 2 個だけ）。
+- 読み手は Formations.cs:307〜:311（Qualifies＝持つ数を数える）と :381〜:386（UnificationTargets＝持たない名の持ち主を探す）。州に無い名は Owns が偽・AddHolder が何も足さない＝数も持ち主の列も変わらない見込み。
+  州の名が後から〈ハーグ〉になる道が在れば変わる（ft：keep の 10 種の rule_s に 1 度も出ない）＝ident で読む。
+項 4：InstrumentsUnif.cs:88〜:89 の自前の資格を `if (!Formations.IdentityEligible(p, rule)) continue;` へ。
+- :87 が UnificationV1 の 3 本（ドイツ :46・イタリア :52・北ドイツ連邦 :58）へ絞る。3 本とも ReligionAnyOf と ReligionIs が null・BaseNames が在る＝IdentityEligible の〈全て null なら資格あり〉と宗教の枝は届かない。
+  ExcludeBaseNames は旧も新も〈当たれば資格なし〉（旧は後ろ・新は先頭で読む＝真偽は同じ）。
+残す物
+- Table の 5 行の 文化・名・大名・都 の字。TierA・TierB。Rules。HasGained の名と引数。Formations.IdentityEligible・Enumerate・OwnsRegion。world.json。
+読み手の grep（CultureRealms・HasGained・Table・Rules）
+- SimCore：Formations.cs:305・:330（:363 は注）。Display 0。App：MapData.cs:203 の注だけ（名の手写しが MapData に在る＝〈次の波〉5-8 へ報告・触らない）。MapData.cs:62 に〈ハーグ〉の英語の名の行が在る（地名の表・触らない）。Runner 0・XAML 0。
+- Tests：CultureRealmTests.cs 4 か所（Table の Culture・Capital・Name と Rules の CultureOrigin を読む＝欄を足しても通る・触らない）。FormationLabelTests.cs:8 は注。PlaceAdditionTests.cs:50 の〈ハーグ〉は地名の重なりの表（規則を読まない）。
+- scripts：過去の線の台本だけ（c103cr/paper1082.py・c129sb/count_rule_names.py・r1155・r1161・r1196/q1_form.py・r1459/common.py・stats.py）。r1459 は自分の写し src_CultureRealms.cs を正規表現 `new\("…", "…", "…", "…"\)` で読む＝この線の後の木の字では当たらなくなる。直さない＝名指すだけ。
+- POB_COEF の名前 0・SaveGame の名前の表 0（静的な表＝保存しない）・measure.sh・batch.sh・ident.sh・ident.cfg 0。
+- docs/history：CultureRealms.cs.md・Formations.cs.md に 1 行ずつ足す。
+他の線との重なり
+- c158fb・c158et・c158ro・c158zp の持ち主のファイルに CultureRealms.cs・Formations.cs・InstrumentsUnif.cs・CultureRealmTests.cs は無い＝重なり 0。
+- ValueCountRatchetTests・WriterRatchetTests・DormantIdentityTests：この線は触らない見込み（下の ㉑）。
+
+浮動小数の順序が変わる箇所：0（式に double が無い）。紙の台本の比べの組は無い。
+
+[3] 試験
+足す：PriceOfBread.Tests/CultureRealmTableTests.cs（5 本）。期待は world.json（WorldData.Nations()）から試験が自分で数える＝焼いた表と出どころが別。
+- T1〈焼いた名簿＝world.json の文化の州の並び〉：5 文化とも列が順まで一致。対照＝和が 20 以上。
+- T2〈焼いた始めの持ち数＝world.json の国×文化の州の数〉：国の集合と数が一致（余りも不足も赤）。
+- T3〈規則の形〉：大名の規則の RequiredAll と名の規則の AnyOfSet が world.json の名簿と順まで一致・AnyOfMin＝n/2+1。
+- T4〈HasGained は今の数＞始めの数〉：伊の 3 国の盤面を試験の中で置く。サルデーニャ＝ピエモンテは始め偽・トスカーナのリヴォルノを Territory.TransferRegion で移すと真。
+- T5〈Formations.Rules の RequiredAll と AnyOfSet の名は全て world.json の州〉：対照＝調べた名が 200 以上。
+突然変異（使い捨ての木 D:/PoB_work/wt_c158fe_mut・CultureRealmTableTests と CultureRealmTests だけ回す）と赤になる試験（㉚）
+- μ1：焼いたイタリアの名簿から 1 州（パドヴァ）を落とす → T1・T3 が赤。
+- μ2：サルデーニャ＝ピエモンテの始めの持ち数 2 → 3 → T2・T4 が赤。
+- μ3：InstrumentsUnif の資格で ExcludeBaseNames を飛ばす（IdentityEligible の代わりに旧の elig だけ）→ ident の段 1 で unif の表が不一致（オーストリアが ドイツ・イタリア の行に出る）。
+- μ4：Formations.cs:96 に〈ハーグ〉を戻す → T5 が赤。
+㉘ 走査の番人（項 1〜4 の後・ident の前）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・InstrumentColumnTests・InstrumentHookClosureTests・CultureRealmTests・CultureRealmTableTests・FormationLabelTests・NationIdentityTests・UnificationSkipFormedTests・NationalismUnificationTests。
+- 点検：工業化度の読み手 0 行・`new MoneyStock(` 0 件・route_anchors.tsv の鍵の行に触れない・WriterRatchetTests の表に 3 ファイルの行は無い（grep 0）・ValueCountRatchetTests は `.Value` の数（消す行にも足す行にも `.Value` は無い）。
+㉑ 書き換える件数の予言：0（番人の表・数の行は書き換えない）。
+--tests-delta：+5（Category!=FullLength 3395 → 3400・FullLength 4 のまま）。
+
+[4] 門
+- 素の 5 種・計器つき 10 種の成績表と全表が m1462 と名乗り行を除いて全行バイト一致。宣言 0（unif の表も一致）。
+- .cost：0〜負（起動の一度の WorldData の 2 巡が消える＝測れない大きさ）。
+- ident は段 2（計器に触れる・PRUNE=1・約 30GB）。起こす直前に〈35GB＋30GB〉を測り、D: か E:/PoB_work の空いた方で回す。
+- savetest は最終行が〈savetest OK〉で始まり値の違いが 0。フルスイートは split_suite.sh で 1 回・合計を --list-tests と突き合わせる。
+
+[5] 採否
+-〈判定: 恒等〉なら採る。一致しなければ、その項を外して報告に回す（項 3・項 4 は別のコミット＝1 本ずつ外せる）。
