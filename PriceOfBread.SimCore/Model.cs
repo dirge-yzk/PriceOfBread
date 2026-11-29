@@ -348,6 +348,22 @@ public sealed class Pop
         return s;
     }
 
+    /// <summary>定数の（下限・上限）の組の読み口＝<see cref="AgeShareOf(double[], double, double, int)"/> と同じ重み（表の写し）を同じ順で足し、0 の層を同じ条件で飛ばす＝同じビット。</summary>
+    /// <remarks>名前を <c>AgeShare</c> の多重定義にしない＝定数の 0 はどの列挙型へも暗黙に変わるので、<c>AgeShare(0, 15)</c> が（組・性）の版に横取りされる。</remarks>
+    internal double AgeShareSpan(AgeSpan span, int sex = -1) => AgeShareOfSpan(Ages, span, sex);
+
+    internal static double AgeShareOfSpan(double[] a, AgeSpan span, int sex)
+    {
+        var w = AgeLayout.OfLength(a.Length).SpanWeight[(int)span];
+        double s = 0;
+        for (int b = 0; b < w.Length; b++)
+        {
+            double ov = w[b];
+            if (ov > 0) s += ov * (sex < 0 ? a[2 * b] + a[2 * b + 1] : a[2 * b + sex]);
+        }
+        return s;
+    }
+
     internal static double[] MortalityWeights(double crudeBirthRate) => MortalityWeights(crudeBirthRate, Layout);
     internal static double[] MortalityWeights(double crudeBirthRate, AgeLayout l)
     {

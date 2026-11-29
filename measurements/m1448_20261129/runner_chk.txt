@@ -1,0 +1,10 @@
+# (1448) Runner の 2 命令（AgeShare(0, 15) を呼ぶ eduprobe・wages）の出力：旧＝ab2bca2d4・新＝76e0af6ca の木（Runner は 0 行・ビルドは両方通った）
+# 命令：eduprobe 1789 1800（旧 38 秒・新 34 秒）・wages 60（2 秒）
+88917bc8790ff1716d354b8a27e45b163b0acc0bb48f2c85d128436d46cd31ab *edu_old.txt
+88917bc8790ff1716d354b8a27e45b163b0acc0bb48f2c85d128436d46cd31ab *edu_new.txt
+f5c425712891f872f5ff0fb54c214c68b9bb5b49874027edd16fcee798cd915e *wages_old.txt
+f5c425712891f872f5ff0fb54c214c68b9bb5b49874027edd16fcee798cd915e *wages_new.txt
+  141 edu_old.txt
+    6 wages_old.txt
+# wages の 1 行目
+Q 20 労働者所得/人   2.252　技師: 規模    99 所得/人  1.109 貯蓄/人   731.0　教師: 規模    30 所得/人  0.061 貯蓄/人   750.5　官僚: 規模    19 所得/人  0.000 貯蓄/人   706.5　医者: 規模    19 所得/人  1.568 貯蓄/人   752.7

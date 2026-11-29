@@ -26,6 +26,7 @@ public static class EconomyStep
         public double[] InputCost = [], ProdW = [], ElecNeed = [], SteamNeed = [], EffNeed = [];
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
+        public double[] GateOf = [];   // 生産者ごとの発見の門（Run の頭で全要素を書き、その Run の中だけで読む＝月をまたいで持たない・発見の段の後に古い値を残さない）
         public byte[] Sleep = [];   // Sleep〔履歴 EconomyStep.cs#3〕
         public double[] LaborTotalW = [];
         public double[] TrickleOwner = [];  // 同上の作業配列（持ち主POPごとの発注額の和→充足率）
@@ -226,6 +227,7 @@ public static class EconomyStep
             s.InputCost = new double[np]; s.ProdW = new double[np]; s.ElecNeed = new double[np];
             s.SteamNeed = new double[np]; s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
+            s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
         }
         else
         {
@@ -706,10 +708,12 @@ public static class EconomyStep
         var scratch = RentScratch(ng, np, region.Pops.Count);
         // 目覚めた月は眠りの間に止めた平滑の量を極限へ追いつかせる。〔履歴 EconomyStep.cs#81〕
         var sleep = scratch.Sleep;
+        var gateOf = scratch.GateOf;
         int nRun = 0;
         for (int pi = 0; pi < np; pi++)
         {
             var s = region.Producers[pi];
+            gateOf[pi] = Discovery.Gate(region, s);   // 発見の門を Run の中で 1 回だけ計算（純関数・入力＝生産者の行の番号と産地の発見と国の発見の表は Run の中で書かれない）＝財の解禁と供給の輪が同じ値を読む
             byte z = SleepState(region, s, coef);
             sleep[pi] = z;
             if (z == 1) { s.LastRevenue = 0; s.LastCost = 0; s.HeadsLastMonth = 0; continue; }   // ★(519→524) 頭数の控えも 0（能力の式を通らない月）〔履歴 EconomyStep.cs#82〕
@@ -718,7 +722,7 @@ public static class EconomyStep
         }
         if (costL is not null) { costL[CostLedger.ProducerMonths] += nRun; costL[CostLedger.MonthlyPops] += region.Pops.Count; costL[CostLedger.AgeBandExtraPops] += (long)region.Pops.Count * (Pop.Layout.Bands - 8); }   // AgeBandExtraPops〔履歴 EconomyStep.cs#83〕
         var goodGate = scratch.GoodGate;
-        Discovery.GoodGates(region, goodGate, ng, region.Discovered);   // ★財の解禁（段2A＝レシピの解禁の最大・生産者の居ない財は既定のレシピの行）＝電化・効率化材（作るか・使うかの国の判断）
+        Discovery.GoodGates(region, goodGate, ng, region.Discovered, gateOf);   // ★財の解禁（段2A＝レシピの解禁の最大・生産者の居ない財は既定のレシピの行）＝電化・効率化材（作るか・使うかの国の判断）
         var demandGate = scratch.DemandGate;
         Discovery.GoodGates(region, demandGate, ng, world?.WorldDiscovered ?? region.Discovered);   // ★需要の門＝世界の解禁の和（どこかの国が作れる財は輸入で手に入る）・単独の世界は国の解禁
         var produced = scratch.Produced;
@@ -898,7 +902,7 @@ public static class EconomyStep
             bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）＝工業化(indMult)でのみ伸びる
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
-            double gate = Discovery.Gate(region, s);   // 発見の門（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
+            double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
             double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0)   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? indMult * gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
                 : productivityMultiplier * region.ProductivityBonus * indMult * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
@@ -925,14 +929,14 @@ public static class EconomyStep
                 double adults = 0.0;
                 if (!lwW)
                 {
-                    adults = lpop.AgeShare(15, 65, 0) + lpop.AgeShare(15, 65, 1) * part
-                           + coef.OldLaborFactor * (lpop.AgeShare(65, double.PositiveInfinity, 0) + lpop.AgeShare(65, double.PositiveInfinity, 1) * part);
+                    adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part
+                           + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part);
                     adults *= Habit.LaborFactor(coef, region);   // LaborFactor〔履歴 EconomyStep.cs#127〕
                 }
                 // 倍率排除④：女性参加・児童労働を時間配分から創発（家計困窮×賃金保持×就学）。較正harness（学校なし・retention=0）では旧式に恒等一致。
                 lpop.ChildLaborRate = new Share(LaborSupply.ChildLaborRate(lpop, region, coef, lastSupply[lp]));   // 子供の労働時間割合（識字側＝TechEducationも同式を参照）
                 double work = lwW ? WeightedWork(lpop, region, coef, part, (lwRole[lp] & 1) != 0 ? mPow : 0.0)
-                    : adults + lpop.AgeShare(10, 15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
+                    : adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
                 // 倍率排除②：旧 work/0.64（標準構成を等倍化する正規化定数）を「各popの初期労働供給 work0」基準へ一般化。
                 // 初回（t=0）の work を基準に捕捉＝各popが自分の出発点に対する相対変化（女性財産権法・児童労働禁止・戦死）で効く。標準構成は work0=0.64 で旧挙動と一致＝較正中立。
                 if (lpop.InitialWork < 0) lpop.InitialWork = work;
@@ -1541,7 +1545,7 @@ public static class EconomyStep
                 if (skipZeroPop && p.Size == 0.0) { p.GoodNeed = 0; p.GoodDemand = 0; skippedZero++; continue; }   // skipZeroPop〔履歴 EconomyStep.cs#214〕
                 p.GoodNeed = effBaseNeed * p.Size;
                 if (housingGood && !p.IsUrban) p.GoodNeed = 0;   // housingGood〔履歴 EconomyStep.cs#215〕
-                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShare(5, 15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
+                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
                 // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
                 if (gi == Catalog.HigherEducationId) p.GoodNeed = coef.HigherEduNeedPerEducated * Math.Max(p.LastEducationFill, p.Literacy) * p.Literacy * p.Size;
                 if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
@@ -2739,10 +2743,10 @@ public static class EconomyStep
     {
         double wF = coef.FemaleHandLaborWeight + (1.0 - coef.FemaleHandLaborWeight) * m;
         double wC = coef.ChildHandLaborWeight + (1.0 - coef.ChildHandLaborWeight) * m;
-        double adults = lpop.AgeShare(15, 65, 0) + lpop.AgeShare(15, 65, 1) * part * wF
-                      + coef.OldLaborFactor * (lpop.AgeShare(65, double.PositiveInfinity, 0) + lpop.AgeShare(65, double.PositiveInfinity, 1) * part * wF);
+        double adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part * wF
+                      + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part * wF);
         adults *= Habit.LaborFactor(coef, region);
-        return adults + lpop.AgeShare(10, 15) * wC * lpop.ChildLaborRate.Value;
+        return adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
     }
 
     /// <summary>投入の有効係数：電化した工場は労働力の投入が減る（機械化＝電力が人手を節約する）。他の投入は不変。

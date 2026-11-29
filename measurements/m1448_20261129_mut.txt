@@ -1,0 +1,28 @@
+# (1448) 突然変異（使い捨ての木 D:/PoB_work/wt_c156sp_mut・cd9b37227・台本 scripts/instruments/c156sp/mut.sh）
+## m0
+rc=0
+成功!   -失敗:     0、合格:   167、スキップ:     0、合計:   167、期間: 1 m 8 s - PriceOfBread.Tests.dll (net10.0)
+## m1
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+失敗!   -失敗:     2、合格:    28、スキップ:     0、合計:    30、期間: 569 ms - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:02.71]     PriceOfBread.Tests.AgeLayoutTests.定数の組の読み口は試験に書いた境の年齢の元の読み口とビットで同じ(bands: 11) [FAIL]
+[xUnit.net 00:00:02.72]     PriceOfBread.Tests.AgeLayoutTests.定数の組の読み口は試験に書いた境の年齢の元の読み口とビットで同じ(bands: 8) [FAIL]
+## m2
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+失敗!   -失敗:     1、合格:    73、スキップ:     0、合計:    74、期間: 1 m 25 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:45.14]     PriceOfBread.Tests.DiscoveryScoreTests.需要の門は世界の解禁の和で開く_自国が未発見でも輸入の需要が立つ [FAIL]
+## m3
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+失敗!   -失敗:     4、合格:    59、スキップ:     0、合計:    63、期間: 22 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:12.19]     PriceOfBread.Tests.ClearingLowerBoundTests.T3_下界が自州価格以上の対は真の着値も自州価格以上でその対が現れる [FAIL]
+[xUnit.net 00:00:13.08]     PriceOfBread.Tests.ClearingLowerBoundTests.T1_下界の着値は真の着値以下 [FAIL]
+[xUnit.net 00:00:13.64]     PriceOfBread.Tests.ClearingLowerBoundTests.T2_州の入力を途中で動かしても下界は真の着値以下 [FAIL]
+[xUnit.net 00:00:15.97]     PriceOfBread.Tests.ClearingLowerBoundTests.T4_下界を使う道は旧と軌道が同じで件数が合い飛ばした件数は再現する [FAIL]
+## 読み（予言との突き合わせ）
+- m0（変異なし）：167 本・赤 0。
+- m1（Child10To15 の下限 10→11）：赤 2＝この線で足した番人〈定数の組の読み口は試験に書いた境の年齢の元の読み口とビットで同じ〉（層 8・11）。枝の試験 4 本は緑のまま（境を SpanBounds から取る＝予言どおり）。
+- m2（需要の門の GoodGates へ、産地の発見で計算した gateOf を渡す）：赤 1＝DiscoveryScoreTests〈需要の門は世界の解禁の和で開く_自国が未発見でも輸入の需要が立つ〉。
+- m3（下界の距離の表を前の行で読む）：赤 4＝ClearingLowerBoundTests の T1〜T4。事前登録の予言（TradeClearingTests・ClearingScopeTests のどれか）とは別のクラスで赤（清算の試験の束 63 本の中）。

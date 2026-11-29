@@ -954,6 +954,7 @@ public sealed partial class InternationalMarket
                         int s2 = resS, prevS = resPrev;
                         var sellSpan = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(sellers);
                         var trL = tr; var kmTabL = kmTab; var kmGenL = kmGen; int kmGL = kmG; var riskTabL = riskTab;
+                        var lbTabL = lbTab; int lbRow = t * nnLb;   // 下界の距離の表を行の頭で写す（表は清算の頭で 1 度だけ取り替わる＝ここでは同じ参照）・添字は LbKmOf と同じ t×国の数＋国
                         while (s2 < sellSpan.Length)
                         {
                             if (left[s2] <= 1e-12)
@@ -1002,7 +1003,8 @@ public sealed partial class InternationalMarket
                             double lbAud = double.NaN;
                             if (lbOn && selP >= 0)
                             {   nEvalLB++;
-                                double kmL = LbKmOf(t, sNat);
+                                double kmL = lbTabL[lbRow + sNat];   // 当たり＝LbKmOf の頭と同じ表・同じ添字・同じ判定（0 以上）
+                                if (!(kmL >= 0)) kmL = LbKmOf(t, sNat);   // 外れ（−1・非数）＝元の関数が同じ値を計算して表へ書く
                                 double marL = tMargin * (1.0 + kmL / Diplomacy.DistanceNormKm)
                                             + weightAdd * (kmL / Diplomacy.DistanceNormKm) + 0.0;
                                 double facL = 1 + marL + wS2 + 0.0;
