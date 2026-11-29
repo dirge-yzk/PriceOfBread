@@ -1,0 +1,153 @@
+(1450) c156fx 事前登録：為替の目標の偏りから政策金利の項 PolicyRateFxWeight×InterestRate を消す（既定 0.2→0）
+  近道の一掃 N11（ORDER の上書き 6 の①を波157 から前へ出した）・3 回の規則の 1 回目・腕の前にコミットする（この行のコミット＝最初のコミット）
+  木の基点 ab2bca2d47bf6aa551abe0821cbe468ab1498d6e（main・(1446) の合流）・基線の成績表 m1446・基線の生 D:/PoB_work/keep_1446/base_ins
+  担当 Claude Opus 5.5（前半＝形の①〜④と⑤の〈係数 0 のコミット→絞った試験〉まで・腕 B とフルスイートは後半の担当）
+
+0. 形の型：入口（為替の目標の式の 1 項を外す）。尾ではない。
+   設計思想⑪（近道の禁止）・⑨（二重計上）。長い道は既にある（D:/PoB_work/spd_1128/shortcut_refute.md §0-6・表 N11・§4 の 1）：
+     金利 → 収益 ret（CapitalMarket.cs:64 の PolicyRateCapitalDraw×InterestRate×cr）→ 資本の流れ TakeGold／GiveGold（:221・:223）
+     → World.Transfer の外の側（既定 Outside.Border）→ Book の既定の枝 w.CumulativeTradeFlow += d（World.cs:629）→ tradeBal（:1349）→ bias（:1352）。
+   推奨は〈作者に聞かない〉（作者「全て推奨で」で推奨を採った）。
+
+1. 今の形（ab2bca2d4 で grep）
+   - Coefficients.p03_debt_money.cs:60 PolicyRateFxWeight = 0.2（読み手：World.cs:1352・計器の写し InstrumentsBuyShadow.cs:47＝係数を読むので値 0 にそのまま従う）。
+   - World.cs:1352 bias = Clamp(tradeBal÷max(1, gdp×P)×ExchangeTradeAdjust ＋ w×InterestRate, −0.2, 0.2)・:1353 floatTarget = Clamp(ppp×(1＋bias), Floor 0.3, Ceil 3.0)
+     ・:1364 rateTarget = floatTarget＋(parity−floatTarget)×Convertibility・:1365 ExchangeRate を ExchangeRateSpeed 0.2/四半期で寄せる。
+   - World.cs:415 InterestRate（0..1）。:419 LoanRatePerYear は PolicyRateLoanWeight を読む＝触らない。Fiscal.cs:245 の PolicyRateBondWeight も触らない。
+   - Tests/ の PolicyRateFxWeight の読み手 0（grep）。
+
+2. 形
+   - 係数のリテラルを 0.2→0.0（1 行）。新しい旗は作らない（c155lk・c155ms・c151lk と同じ型）。状態 0・係数の追加 0。
+   - 欄・項・計器の写し・Explain の文言（World.cs:1371〈貿易収支と政策金利のバイアス〉）を消すのは後の焼き込みの線（この線は SimCore の 1 行だけ）。
+   - 既定ゼロの係数の台帳（DormantIdentityTests.ZeroDefaultLedger）へ 1 行（係数 0 のコミットで）。
+   - 旗 0 の器＝試験だけ（FxPolicyRateTests）・SimCore は 0 行。腕 Z＝試験だけの木で ident（段 1）＝成績表が m1446 と全行一致か。
+
+3. 式の端と単位（(iii)）
+   - 項の単位：InterestRate は 0..1 の割合（年率の政策金利の水準の抽象）・w は無次元＝偏り（為替の目標の倍率 1＋bias の比）へ足す無次元。
+   - 0：項が恒等的に 0（0×有限＝+0.0）。InterestRate が NaN なら旧は NaN を偏りへ入れた（Clamp は NaN を消さない）→新も 0×NaN＝NaN で同じ（この線で NaN の扱いは変えない・記録）。
+   - 1：w×1＝0（新）。負：InterestRate は Toward の目標が 0 以上＝負にならない（Government.cs:178）。分母 0：この項に分母は無い（貿易の項の分母は max(1,…) のまま）。
+   - 符号：旧の項は常に ≧0＝消すと偏りは全ての非金本位の四半期で下がるか同じ（−0.2 の端に張り付いた四半期は同じ・+0.2 の端は外れうる）。
+
+4. 前提（紙・今の盤面 keep_1446/base_ins で取った物＝measurements/m1450_20261129/paper_base.txt・ヌル腕 paper_n1.txt・paper_n2.txt・台本 scripts/instruments/c156fx/paper_fx.py）
+   (1) InterestRate の桁：表に直接は無い＝国債の政策金利の項 bondPolicyRateTermPerYear÷(0.02×割引の平均) で逆に解いた近似。
+       国×四半期 407,824（10 種）：IR p10 0.000・p50 0.200・p90 0.278・max 0.450。偏りへの旧の寄与 0.2×IR は p50 0.040・max 0.090。
+       Clamp ±0.2 に掛かる四半期の割合（s4cost の fxBiasPinnedShare＝エンジンの式の写し・全ての国）＝0.5245（213,869/407,746）。
+       年平均の偏りの生：p01 −10.84・p10 −1.39・p50 −0.084・p90 0.450・p99 20.09＝貿易の項が大きく、半分の四半期は端に張り付く（張り付いた四半期では金利の項は効かない）。
+   (2) 長い道の順：国ごとの QuarterEnd（Simulation.cs:1608 の UpdatePriceLevel・MultiNationSim の StepDayClose の中）が先、
+       CapitalMarket.Step（MultiNationSim.cs:704・四半期の末の世界の段）が後＝その四半期の資本の流れは次の四半期の tradeBal に入る＝**1 四半期遅れる**と名乗る。
+   (3) 金本位の国は平価に縛られる（Conv=1 で rateTarget＝parity）。効くのは不換と部分兌換の国だけ：
+       兌換（近似・割引の平均から逆に解く）：金に縛られる 0.814・部分 0.182・不換 0.004。
+       為替の目標への実効の寄与 0.2×IR×(1−Conv)：p50 0.00000・p90 0.00059・max 0.0628・0.01 以上 1.5%・0.02 以上 0.2%（国×四半期）。
+   (4) 金利で為替を守る力の残り（長い道の強さ）＝腕 B の生で、政策金利（近似）と為替÷購買力平価の偏りの関係として記録する（後半・門にしない）。
+   見込み（段0 の予言）：主な観測量＝不換・部分兌換の国の為替。符号＝下がる（自国通貨安）か同じ。大きさ＝目標で p90 0.06% 程度・最大 6%（張り付いていない四半期だけ）。
+     効く国×四半期は 1〜2% に限られるが、為替は輸出入の判定（局所価格×為替）と CapitalMarket.cs:51 の信用の項・通貨改革の新平価（SelfPlay.cs:649）へ渡る＝
+     最初に違う四半期から先は軌道が全ての行で分かれる（カオス性・記録）。〈悪くする〉の見込みは無い（止める線に当たる道は読めない）＝腕を回す。
+
+5. 周辺の点検（読むだけ・この線は触らない）
+   - CapitalMarket.cs:64 収益の金利の項（PolicyRateCapitalDraw 1.0×IR×cr・世界の平均 ret との差が流れを決める）・:51 fxCredit＝Clamp(ExchangeRate, Floor, 1.0)＝為替が下がると信用が下がる帰り道。
+   - CapitalMarket.cs:221 TakeGold＝World.Transfer((w, 投資家), (null,null,null), …)＝外の側は既定 Border＝Book の default で CumulativeTradeFlow。:223 GiveGold も同じ（国庫への落ちは OtherIn）。
+   - World.cs:629 Book の default の枝。:1349〜:1360 偏り・floatTarget・銀本位の平価（WorldSilverPrice÷参照価格・Floor と Ceil で Clamp・NaN は平価）。
+   - ExchangeRateFloor 0.3・ExchangeRateCeil 3.0（p03:130〜:131）＝この線は触らない。Clamp ±0.2 と ExchangeTradeAdjust 3.0 も触らない。
+   - 通貨改革の門（SelfPlay.cs:646〜:649）：不換・累積切下げ・24 か月の切下げ 0 で RequestCurrencyReform(今の為替)＝新平価は [Floor, 1.0]（World.cs:865）。為替が下がれば新平価も下がる（記録）。
+
+6. 門（作者 2026-11-16 ①）
+   止める線（この回の文をそのまま写す）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内と、
+     政府の人口が 1 四半期で 1/10 未満か 10 倍以上になった四半期はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・
+     その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+   史実の桁の線：為替の史実の値は物差しに無い＝置かない（名乗る）。
+   機構の試験（新しい PriceOfBread.Tests/FxPolicyRateTests.cs・盤面は試験の中で置く＝イギリスの単国を不換に置き直す・本番の World.UpdatePriceLevel を通す）：
+     T1 不換の国で金利だけが違う 2 つの盤面（0.05 と 0.45・この四半期の貿易の流れ 0）の為替が同じ。係数 0.2 では違う＝赤。
+     T2 外の側からの流入（World.Transfer の既定の外＝CumulativeTradeFlow）で自国通貨が上がり、流出で下がる（長い道の終わりが残る）。
+     T3 CapitalMarket.GiveGold（流入）と TakeGold（流出・反射で呼ぶ）が CumulativeTradeFlow に書かれ、次の物価と為替の段で為替が上と下へ動く。盤面で組めた（理由の書き置きは要らない）。
+   期待値は盤面どうしの比べ（同じ・上・下）＝係数の値を試験から読まない（同語反復にしない）。
+   旗 0（係数 0.2・試験だけの木）で門が落ちることの確かめ＝紙ではなく実際に回した：D:/PoB_work/c156fx_work/t0_fx02.txt
+     T1 失敗（金利 0.05→1.002・0.45→1.018）・T2 成功・T3 成功（写しは measurements/m1450_20261129/t0_fx02.txt）。
+
+7. 突然変異と門の赤の表（㉚・係数 0 のコミットの写しの使い捨ての木で回す・台本 scripts/instruments/c156fx/mut.sh・出力 measurements/m1450_20261129/mut_M*.txt）
+   | 変異 | 中身 | T1 | T2 | T3 |
+   | M0 | 何もしない（対照） | 緑 | 緑 | 緑 |
+   | M1 | 係数を 0.2 に戻す | 赤 | 緑 | 緑 |
+   | M2 | World.cs:1352 の偏りから tradeBal の項を外す | 緑 | 赤 | 赤 |
+   | M3 | TakeGold の外の側を Outside.Mint にする（CumulativeTradeFlow に書かない） | 緑 | 緑 | 赤 |
+   予言した赤・見た赤のまま腕 B を起こさない（(i)・c105mc・c117k1・c137k49・c134k49 の型）＝表と違う結果が出たら、腕 B の前に止めて報告する。
+
+8. ヌル腕どうしで門が当たる率（(iv)）と狙いの量の上界
+   - 機構の試験 T1〜T3 は軌道を読まない（盤面を試験の中で置く）＝ヌル腕どうしで当たる数 0（決定的）。止める線は m1446 の 4 つの腕とも 0（N1・N2 を含む）。
+   - 狙いの量の上界（効きが最大の時）：為替の目標の実効の寄与の最大 0.0628（基線）・ヌル腕 0.0572・0.0639＝印字の桁の外の差は出うるが門にしない（記録）。
+   - 2 回目より後ではない（1 回目）＝(ii) は該当なし。
+   - 作る物の大きさの下限：量を作る線ではない＝該当なし。
+
+9. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+   - 工業化度の読み手の許可表（IndustrializationReaderTests）：触れない＝変化 0。
+   - new MoneyStock( の件数：SimCore 64（ab2bca2d4）→64（変化 0・試験のファイルも使わない）。
+   - route_anchors.tsv の鍵の行：触れない（変化 0）。
+   - WriterRatchetTests の宣言の表：静的な行は変化 0。軌道の件数を写した行（1 種 40 四半期の実測）は係数 0 で変わりうる＝赤なら ★(749) の取り直し（行と前後の値を verdict に列挙）。
+   - DormantIdentityTests〈既定ゼロの係数は休眠表か台帳のどちらかに載っている〉：係数 0 で 1 件赤になる予言＝同じコミットで ZeroDefaultLedger に 1 行足す（予言どおりの 1 件）。
+     〈係数は全て本体のどこかで読まれる〉：World.cs:1352 が読み続ける＝緑。
+   - 走査の束は試験のコミットの直後と係数 0 のコミットの直後に回す（scripts/instruments/c156fx/scan28.sh）。
+
+10. 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep（㉜）
+   - 置き換える旧の規則：〈政策金利が高いほど為替の目標が上がる（偏り＋0.2×IR）〉。それを固定する試験＝Tests/ の grep で 0 件（PolicyRateFxWeight・ExchangeRateTarget・〈政策金利のバイアス〉・fxBias）。
+   - 為替と政策金利を読む試験のクラス（ExchangeRate・FxRate・InterestRate・〈金利〉と〈為替〉の grep）：CapitalCouponWriteDownTests・CapitalDividendHostRentTests・ConservationTests・
+     DevaluationCapReliefTests・DissolveNationTests・FiscalTests・InstrumentsTests・LuxuryIncomeTests・MultiNationTests・PriceLevelPressureTests・FsxTests・RefactorBundle1Tests・
+     SmallFixes471Tests・TradeClearingTests・WarThemeTests・InitialDefaultsTests・PriceLevelCeilFreeTests・StartWarmupTests。
+   - 絞った試験（scripts/instruments/c156fx/narrow.sh）＝上のクラス＋FxPolicyRateTests・DormantIdentityTests・CoefficientRelationTests・㉘ の束・ValueCountRatchetTests・
+     DerivedValueRatchetTests・DiscoveryContactMechanismTests（入れたので InstrumentsTests の〈接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される〉〔FullLength〕を外す）＋savetest＋leakhunt。
+     赤かどうかは trx で見る。旧の規則の番人の赤は ㉜ の改めのとおり書き換える・原因が読めない赤だけ止める。
+
+11. 記録（門にしない）
+   - 為替の偏り（floatTarget÷ppp・計器の s4cost の fxBiasMeanRaw）の分布と Clamp に掛かる割合・同じ盤面の新÷旧。
+   - 不換の国の為替と物価・銀の国（silverst_s）・英の国債の不履行（m1446 M 2/10 の続き・fiscal_s の defaultCount）・nullgate.py（記録）・NG（基準 ng1446_20261129）・開幕の 1000 倍以上。
+   - 旗 1 の出力が旗 0 と違う行の数。ヌル腕の幅との比べ（作者 2026-11-16＝記録だけ）。
+
+12. 空洞化の判定の基準（この回の止める線の形をそのまま写す）：ピークの 1/10 未満・規則 A2（an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・
+    world.json の開幕の人口 20 千人未満＝7 州）以外・主要国の州は例外にしない・その線が原因と読めた件だけ止める＝基線 keep_1446/base_ins の同じ種で同じ州がすでに
+    ピークの 1/4 未満なら〈元からの弱さ〉。1/4 未満の件数は記録（m1446 M 2・N1 1）。
+
+13. 計算量の割り当て：.cost 0（掛け算 1 つと足し算 1 つが 0 との掛け算になるだけ＝変わらない）。m1446 の推定 222.5 秒・上限 248.5 秒。この線の割り当て 0 秒。
+
+14. 腕 B（後半の担当・この担当は回さない）：INS=1 bash scripts/instruments/batch.sh run c156fxB 10 --work D:/PoB_work/c156fx_work（計器の国の名簿 POB_INSTRUMENTS_NATIONS を渡す）。
+    表は money,scalars,nation,fiscal,pxmonth,capinv,divhost,silverst,s4cost で約 2〜3GB〈推〉。起こす直前に D: の空き 38GB 以上を測る。
+    形の変え直しは 1 回だけ（⑭）。結果を見た後に採否の規則を変えない。
+
+15. 入れない物：Clamp ±0.2 と ExchangeTradeAdjust・欄と写しの削除（焼き込み）・上書き 6 の②以後（K02・K15 ほか）・pm・App・Display・Runner。
+16. 他の線との重なり：c156rb（Coefficients.p04・p08・p10・EconomyStep・Instruments・DormantIdentityTests の :43・:161・:162 と RetiredFields）・c156sp・c156mp（p08・SelfPlay・Territory・MultiNationSim）
+    は Coefficients.p03_debt_money.cs を持たない＝重なり無し。DormantIdentityTests は ZeroDefaultLedger の末尾の 2 行（注と名）だけを触る（rb の行・mp の旗の行と別）。
+
+★2026-11-29 追記（前半の結果の記録・門と規則は変えない）
+- 腕 Z（試験だけの木 37785bd71・D:/PoB_work/wt_c156fx_z）：ident.sh run c156fxz --tests-delta 3 ＝〈判定: 恒等（段 1）〉（測った種で一致）。
+  素の 5 種 b5_20261129_m1446・計器つき 10 種 b10_20261129_m1446_ins と全行バイト一致（183 行）・.cost の件数 45 本・計器の小さい表 290 本バイト一致・注視の表一致・
+  Category!=FullLength 3383（3380＋3）・FullLength 4。出力 measurements/m1450_20261129/identz_check.txt・b5_20261129_m1450z.txt・b10_20261129_m1450z_ins.txt（.cost・.manifest つき）。
+- 突然変異（7 の表）：M0〜M3 とも予言どおり（mut_M*.txt・mtest_M*.txt）。
+- 絞った試験（係数 0 の木 70be4421b）：471 件のうち 3 件赤＝WriterRatchetTests の計算量の宣言の表（9 で〈軌道の件数を写した行は変わりうる〉と予言した型）。
+  ★(749) で 3 行を取り直した（ClaimProducers 2129→1885・DeadProdBankrupt 1455→1530・DiploHegemonScans 4068020→7416572）＝取り直しの後 66 件緑。
+  savetest OK（最大相対差 0）・leakhunt 説明できない増減 0。ほかの 468 件は緑。measurements/m1450_20261129/narrow.txt。
+- 腕 B とフルスイートは後半の担当（14 のまま）。DiploHegemonScans の +82% は 1 種 40 四半期の軌道の写し＝推定の計算量は腕 B の .cost で読む（記録）。
+
+★2026-11-29 追記 2（後半の担当・腕 B の前・腕の前の反証役の点検〔高 0・中 0・低 3〕の反映・門と規則は変えない＝形の変え直しに数えない）
+- 低 1：0 の〈作者「全て推奨で」で推奨を採った〉の「」は、この線で引ける作者の原文と一致しない＝取り消す。
+  正しくは〈作者 2026-11-16 ④（設計が通らない時は方法を変えるか根の側を直してよい・作者の確認は要らない）と、推奨で進める決まりで進める〉。作者がこの線を認めた、とは書かない。
+- 低 2：World.cs:1351 の注〈為替バイアス＝…＋政策金利（…バンクレートでペッグ防衛）〉は係数 0 の後も残る＝焼き込みの線の名簿に足す（Explain の :1371・InstrumentsBuyShadow.cs:47 と並べて）。挙動には関係しない。
+- 低 3：DiploHegemonScans の +82%（1 種 40 四半期）は腕 B の .cost で読む。戦争と参戦の件数の新÷旧を記録に 1 行入れる（門にしない）。
+- 腕 B の表（D: の空き 49GB・全表は約 33GB＝〈35GB＋量〉に届かない＝★(1198) のとおり門の読み手が開く表だけに絞る）：
+  POB_INSTRUMENTS_TABLES＝money_s,scalars_s,nation_s,fiscal_s,pxmonth_s,capinv_s,divhost_s,silverst_s,s4cost_s,region_s,migration_s,wars_s,stock_s,casualty_s,flow_s,class_s（基線の同じ表で約 3.0GB）。
+  止める線の読み手（pxmonth・nation＝100 倍と 1e10 倍・名目 GDP 0・region と migration＝空洞化・nation・stock・wars・casualty＝NG）は全て開く。注視の一覧（an_mon）は表が欠ける分だけ欠ける＝記録。
+  .cost の GDP の走査の件数は計器の表の選びでわずかに動きうる（README の注）＝推定の秒で読む（記録）。
+
+★2026-11-29 追記 3（後半の結果の記録・門と規則は変えない・結果の後の変更は無い）
+- 腕 B：INS=1 batch.sh run c156fxB 10（木 c8cf4aea1＝SimCore は 52d5a8012 と同じ・計器 9 国・表は追記 2 の 16 表・2.8GB）。09:01〜09:18。
+  成績表 measurements/m1450_20261129/b10_20261129_m1450B_ins.txt（.cost・.manifest つき）。基準 m1446_ins と違う行 240（名乗りの行を除く）。判定の行は基準と同じ〈硬性ゲートに赤〉（ハーネス不合格 8/10・要注意 2 件＝基準も同じ）。
+- 止める線：
+  - 破綻 0（試合は 10 種とも完走・非有限 0）。savetest OK（最大相対差 0）・leakhunt 説明できない増減＝人口 0・基礎貨幣 0。
+  - 1 四半期に 100 倍以上 0（建国の直後 0・分母の痩せ 0・それ以外 0）・1e10 倍以上 0（stop906・stop1330・pxjump）。基準とヌル腕 N1・N2 を同じ台本 pxjump で数え直して全て 0。
+  - 空洞化 1/10 未満 0（an_h2 -v4）。1/4 未満 1（s5 セントポール・米・core・記録）＝基準 M 2。
+  - 推定の計算量 222.2 秒（基準 222.5・上限 248.5）。覇権の判定の国×国 93,102,961→94,390,723（+1.4%・0.44 秒のまま）＝絞った試験の +82% は 1 種 40 四半期の軌道の写しだった。
+  - 機構のテストの赤 0（フルスイート：Category!=FullLength H 136＋R 3015・Tests.Ui 232＝和 3383・--list-tests 3383 と一致・失敗 0・スキップ 2〔基準と同じ 2 件〕・FullLength 4／4 緑）。
+- 機構が狙いどおり働いたか：T1（金利だけが違う盤面の為替が同じ）・T2（黒字で自国通貨高）・T3（TakeGold の資本の流れで為替が動く）は係数 0 の木のフルスイートで緑。突然変異 M1〜M3 は前半で表どおり赤。
+- 記録（門にしない）：
+  - クランプ ±0.2 に掛かる四半期 0.5245→0.5403（新÷旧 1.030）。偏りの生の年平均 p50 −0.0843→−0.1188・p10 −1.387→−1.624・p90 0.450→0.427。
+  - 金に縛られない国×四半期 75,797→75,220。政策金利（近似）と log(為替×物価) の相関 −0.461→−0.495・1 四半期遅れの Δlog 為替との相関 −0.068→−0.079（長い道は残る・readB/fx_rec.txt）。
+  - 戦争 8383→8433（新÷旧 1.006）。英の国債の不履行 2/10（種 1・2）＝基準 2/10（種 4・7）。
+  - NG 88→85（新しい 13・外れた 16・基準 ng1446_20261129）。nullgate〈雑音の内〉。名目 GDP 0 の続き 0（基準 0）。開幕の 1000 倍以上 0。
+  - home_break の①〈立憲王政プロイセン B=12・ヌル最大 0〉は読み手の数え方の物：種 5 の 1 本で 1830〜1840 年に生まれては消える 12 個の国（readB/prussia_instances.txt）＝①の〈8/10 以上の種〉に当たらない。本体のプロイセンは腕 6／基準 6（E開）。同じ種で反乱の国が 12 回立つことは注視の候補（記録）。
+- 採否：止める線 0・機構の試験は緑＝採る（線の判断。合流が決める）。形の変え直し 0 回。

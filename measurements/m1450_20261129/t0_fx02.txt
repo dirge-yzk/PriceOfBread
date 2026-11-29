@@ -1,0 +1,29 @@
+D:\PoB_work\c156fx_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:00.08] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)
+[xUnit.net 00:00:01.77]   Discovering: PriceOfBread.Tests
+[xUnit.net 00:00:02.49]   Discovered:  PriceOfBread.Tests
+[xUnit.net 00:00:02.58]   Starting:    PriceOfBread.Tests
+[xUnit.net 00:00:05.23]     PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ [FAIL]
+[xUnit.net 00:00:05.24]       金利だけが違う盤面で為替が違う（金利 0.05→1.002・0.45→1.018）＝政策金利の近道が為替の目標に残っている
+[xUnit.net 00:00:05.24]       Stack Trace:
+[xUnit.net 00:00:05.26]         D:\PoB_work\wt_c156fx\PriceOfBread.Tests\FxPolicyRateTests.cs(48,0): at PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ()
+[xUnit.net 00:00:05.26]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+[xUnit.net 00:00:05.26]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ [2 s]
+  エラー メッセージ:
+   金利だけが違う盤面で為替が違う（金利 0.05→1.002・0.45→1.018）＝政策金利の近道が為替の目標に残っている
+  スタック トレース:
+     at PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ() in D:\PoB_work\wt_c156fx\PriceOfBread.Tests\FxPolicyRateTests.cs:line 48
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.29]   Finished:    PriceOfBread.Tests
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる [7 ms]
+  成功 PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす [8 ms]
+結果ファイル: D:\PoB_work\c156fx_work\trx\t0_fx02.trx
+
+テストの実行に失敗しました。
+テストの合計数: 3
+     成功: 2
+     失敗: 1
+合計時間: 8.9269 秒

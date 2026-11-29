@@ -1,0 +1,18 @@
+(1450) c156fx 絞った試験（㉜）・係数 0 の木 70be4421b・台本 scripts/instruments/c156fx/narrow.sh
+narrow1（trx D:/PoB_work/c156fx_work/trx/narrow1.trx）：
+total="471" executed="471" passed="468" failed="3"
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 4068020) 
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1455) 
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 2129) 
+   計算量「中身の無い物：能力0・産出0の生産者×月（倒産）」が 1530 件（宣言 1455・許し
+   計算量「外交：覇権の判定の国×国」が 7416572 件（宣言 4068020・許し +2 %）＝**増えてい�
+   計算量「請求：見た生産者（月）」が 1885 件（宣言 2129）＝10 % を超えて**下がった**＝�
+クラスごとの件数：
+CapitalCouponWriteDownTests:11 CapitalDividendHostRentTests:8 CoefficientRelationTests:2 ConservationTests:33 DerivedValueRatchetTests:18 DevaluationCapReliefTests:8 DiscoveryContactMechanismTests:1 DissolveNationTests:2 DormantIdentityTests:5 FiscalTests:71 FsxTests:13 FxPolicyRateTests:3 IndustrializationReaderTests:11 InitialDefaultsTests:8 InstrumentsTests:37 LuxuryIncomeTests:9 MultiNationTests:5 MultiNationTests2:4 MultiNationTests3:3 MultiNationTests4:5 PriceLevelCeilFreeTests:7 PriceLevelPressureTests:8 RefactorBundle1Tests:12 SmallFixes471Tests:22 StartWarmupTests:4 StartWarmupTests2:3 StartWarmupTests3:4 StartWarmupTests4:5 TradeClearingTests:18 UnitTypeTests:26 ValueCountRatchetTests:4 WarThemeTests:43 WriterRatchetTests:58 
+外した数：InstrumentsTests の〈接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される〉1 件（InstrumentsTests は走査の束 scan_t.trx で 38・narrow1 で 37）・代わりの DiscoveryContactMechanismTests 1 件は同じ回で緑
+savetest rc=0 savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt rc=0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+narrow2（★(749) の取り直し 3 行の後・trx D:/PoB_work/c156fx_work/trx/narrow2.trx）：
+total="66" executed="66" passed="66" failed="0"
+走査の束（試験だけの木 37785bd71・trx scan_t.trx）：
+total="138" executed="138" passed="138" failed="0"
