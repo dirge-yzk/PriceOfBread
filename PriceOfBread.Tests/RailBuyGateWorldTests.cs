@@ -11,7 +11,7 @@ namespace PriceOfBread.Tests;
 /// T1：旗 1 では未発見の仏が機関車を輸入し、機関車の行の接触（DiscoveryImportQ）が機関車の越境の額以上に立ち、線路が敷かれる／旗 0 では機関車の需要も輸入も接触も線路も 0（今の形の錠）。
 /// T2：世界に発見済みの国が無い盤面（単独の国・世界の和に機関車の行なし）では、在庫と貯蓄があっても買わない（対照＝同じ盤面で世界の和に機関車の行を立てると買う）。
 /// T3：買い手が発見済みなら、機関車を輸入しても接触は貯まらない（BilateralMarket.AccumulateDiscovery の述語）。
-/// 突然変異（使い捨て・measurements/m1457_20261129_mut/）：M1 railGate を自国の発見へ戻す→T1 赤／M2 railGate を常に 1→T2 赤／M3 接触の述語の !Known(kb) を外す→T3 赤。
+/// 突然変異（使い捨て・measurements/m1457_20261129_mut/）：M1 railGate を自国の発見へ戻す→T1 赤／M2 railGate を常に 1→T2 赤／M3 接触の述語の !Known(kb) を外す→T3 赤／M4 買った機関車を線路に足さない→T1(旗1) 赤（2 回目の Step の前に線路の財の在庫を 0 に置く＝発見の行の無い線路の財の道を塞ぐ・事前登録の追記 2）。
 /// </summary>
 public class RailBuyGateWorldTests
 {
@@ -56,8 +56,16 @@ public class RailBuyGateWorldTests
         double flow = sim.Market.DiscoveryGoodFlowQ is { } gf ? gf[c.LocoGoodId] : 0.0;
         double contact = fr.DiscoveryImportQ is { } dq ? dq[LocoRow] : 0.0;
         double imp = Sum(fr, m => m.LastImport);
+        // (1457) 腕の前の反証の指摘 1：線路の財（Catalog.RailId）には発見の行が無い＝国内の線路の財だけでも線路が立つ。
+        // 2 回目の Transport.Step の前に仏の線路の財の在庫を 0 に置き、線路を〈輸入した機関車の在庫を買った分〉だけにする（1 回目の線路も 0 へ戻す）。
+        foreach (var r in fr.Regions) { r.Markets[c.RailGoodId].Stock = 0; r.RailTrack = 0; }
+        double loco0 = Sum(fr, m => m.Stock);
         Transport.Step(fr, c);
-        return (demand, flow, contact, imp, RailSum(fr));
+        double railGoodLeft = 0; foreach (var r in fr.Regions) railGoodLeft += r.Markets[c.RailGoodId].Stock;
+        Assert.True(railGoodLeft == 0, $"前提：仏の線路の財の在庫が 0 のまま（{railGoodLeft:R}）");
+        double rail = RailSum(fr);
+        if (rail > 0) Assert.True(loco0 - Sum(fr, m => m.Stock) > 0, $"線路 {rail:R} が機関車の在庫を使わずに立った（前 {loco0:R}）");
+        return (demand, flow, contact, imp, rail);
     }
 
     [Theory]
