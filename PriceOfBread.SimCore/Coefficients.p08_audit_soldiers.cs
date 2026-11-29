@@ -85,7 +85,7 @@ public sealed partial class Coefficients
     public double MonetaryPrefScale = 20.0;
     public double ImmigrationRestrictionPrefScale = 40.0;
     public double ImmigrationPrefReadsRoomCap = 1.0;   // (1449) 旗：AI の移民制限法の締める条件＝この四半期の越境の計画の流入（上限で縮める前・World.LastImmigrationDemand）＞今の法の越境の上限の州の和（Territory.CrossBorderRecvCap）（0＝旧の形・流入×(1＋失業)＞率×法の率×総人口）
-    public double ImmigrationLawTarget = 0.0;   // (1458) 旗：旗 ImmigrationPrefReadsRoomCap 1 の締める段の目標を法の段ごとに（法の率 1 の越境の上限の州の和 R と計画の流入 D：D≦R は Open・D×選別の率≦R は Selective・他は Closed・緩めない）（0＝今の形・今の法＋1）
+    public double ImmigrationLawTarget = 1.0;   // (1458) 旗：旗 ImmigrationPrefReadsRoomCap 1 の締める段の目標を法の段ごとに（法の率 1 の越境の上限の州の和 R と計画の流入 D：D≦R は Open・D×選別の率≦R は Selective・他は Closed・緩めない）（0＝今の形・今の法＋1）
     public double SpecialistExitBanPrefScale = 0.0;   // 技術者流出禁止法の選好の物差し
     public Share ImmigrationSelectiveFrac = new(0.5);   // 選別：受入上限を半分に
     public Share ImmigrationClosedFrac = new(0.2);      // 閉鎖：受入上限を2割に（完全ゼロにしない＝密航・家族呼び寄せ・特例は史実にも残った）

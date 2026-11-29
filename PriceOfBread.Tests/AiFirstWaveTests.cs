@@ -259,7 +259,8 @@ public class AiFirstWaveTests
     [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 0, false, ImmigrationLaw.Closed)]      // 圧力も資本の要求も外圧も無い＝現状維持（旧＝圧力0.15未満で開放へ戻した）
     [InlineData(ImmigrationLaw.Closed,    0.05,  0.0, 0, true,  ImmigrationLaw.Selective)]   // 資本の要求（危機の要求に「移民の受け入れ」）＝1段開く
     [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 1, false, ImmigrationLaw.Selective)]   // 外圧（不平等条約の港）＝1段開く
-    [InlineData(ImmigrationLaw.Selective, 0.006, 0.2, 0, false, ImmigrationLaw.Closed)]      // 選別の上限まで満ち職が足りない＝閉鎖へ届く（旧＝閉鎖の線1.0に届かなかった）
+    [InlineData(ImmigrationLaw.Selective, 0.006, 0.2, 0, false, ImmigrationLaw.Selective)]   // (1458) 旗 ImmigrationLawTarget 1：開放の上限の和 R（人口の約0.56%）の内から 2R までは選別のまま（旧＝今の法の率 0.5 の上限を超え Closed）
+    [InlineData(ImmigrationLaw.Selective, 0.012, 0.2, 0, false, ImmigrationLaw.Closed)]      // (1458) 2R（人口の約1.12%）を超える＝閉鎖へ届く（旧の行 4 が守っていた〈満ちれば閉鎖へ届く〉を新しい境で残す）
     [InlineData(ImmigrationLaw.Open,      0.005, 0.0, 0, false, ImmigrationLaw.Open)]        // 開放の上限（この盤面の越境の上限の州の和＝人口の約0.56%）に届かない＝締めない（(1449) 前＝0.011＝人口比の旧の線 1.2% の下）
     public void 移民制限法のAIは流入の圧力で締め_開くのは資本の要求か外圧だけ(ImmigrationLaw law, double inflow, double unemployment, int treatyPorts, bool capitalCrisis, ImmigrationLaw expect)
     {
