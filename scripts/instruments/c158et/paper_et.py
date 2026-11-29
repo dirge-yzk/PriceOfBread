@@ -7,6 +7,7 @@
 # R の近似 2（fiscal）: 四半期の最後の月の treasuryAtClaimStock − 5×(利払い＋行政＋陸軍＋海軍の月の請求)
 import sys, os, collections
 root, s0, s1, outp = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+STATE_BACK = len(sys.argv) > 5 and sys.argv[5] == 'state-back'   # 反証の高の直し：国の買いを引かない（G＝家計の不足）
 seeds = range(s0, s1 + 1)
 out = open(outp, 'w', encoding='utf-8', newline='\n')
 def P(*a): out.write(' '.join(str(x) for x in a) + '\n')
@@ -28,7 +29,7 @@ for s in seeds:
         need = fl(r[ix['needPerMonth']]); pv = fl(r[ix['privateDemandPerMonth']]); av = fl(r[ix['availablePerMonth']])
         st = fl(r[ix['stateTakePerMonth']]); pr = fl(r[ix['priceMean']])
         if not (need == need and pr == pr): continue
-        g = max(0.0, need - min(pv, av) - st) * pr
+        g = max(0.0, need - min(pv, av) - (0.0 if STATE_BACK else st)) * pr
         gap[(s, r[ix['nation']], int(r[ix['quarter']]))] = (g, int(r[ix['year']]))
 P('# (1465) c158et 紙の台本の出力（今の盤面', root, '種', s0, '〜', s1, '）')
 P('ed の国×四半期:', len(gap))
