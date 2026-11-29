@@ -1,0 +1,9 @@
+(1452) c156po の結果（下書き・合流が measurements/m1452_*/ へ写す）。木 ab2bca2d4・生 D:/PoB_work/keep_1446/base_ins（M・種 1〜10）。腕 0 本。
+台本 po.py（引数：repo keep out 種の下 種の上）。出力 out/q1_pair.tsv・q1_null_marginal.tsv・q2_sections_summary.tsv・q2_sections_by_nation.tsv・q2_suzerain_check.tsv・q3_by_nation.tsv・q3_flicker.tsv・table_parsed.tsv
+時点：center の 1 行の中の polityCode・nameCode・derivedPolityCode だけで数えた（InstrumentsCenter.cs:142＝同じ世界・同じ四半期の終わり）。表をつないでいない。
+確かめ：節ごとの exact（画面の式）は成績表 b10_20261129_m1446_ins :110〜:113・:150〜:152 と一致（57・47・23・37/76%・28.6・28.0・51.2）。宗主は dep の出来事から組み、終局のリンクの数が 10 種とも一致。
+問い 1：不一致 142,466/407,858＝34.9%。専制と幕府の行を外すと 86,415/351,807＝24.6%。専制 55,983 行・幕府 68 行は画面の式で 1 行も同じ名にならない（画面の式は専制・幕府・軍事独裁・無政府を 0 行）。
+  最大の塊は w.Polity 立憲君主→画面の式 絶対王政 85,958 行（全体の 21.1%）。w.Polity と PowerCenter.NameOf は 0 行の不一致。
+  ヌル腕 n1・n2 に center は無い＝組の表は M だけ。w.Polity の周辺だけ並べた（q1_null_marginal.tsv）。
+問い 2（今→w.Polity へ替えた時・種×国の数）：1820 exact 68→66/120・1870 57→59/120・1920 28→39/120・主(1914) exact 286→280/610 near 512→532/610・1950 exact 228→158/610 near 464→471/610。
+問い 3：q3_by_nation.tsv（露 5,538 四半期＝専制→絶対王政 5,228）。1 年以下の行って戻る区間：w.Polity 963 区間 2,443 国×四半期（立憲→絶対→戻る 795）・画面の式 293 区間 642 国×四半期。

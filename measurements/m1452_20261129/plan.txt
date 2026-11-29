@@ -1,0 +1,14 @@
+(1452) c156po 読む線：政体の計器（記録だけ・コードを書かない・腕 0 本）
+作業の場所: D:/PoB_work/r1452_work/（この回に作ったフォルダはここだけ）
+台本: C:/Users/dirge/Documents/PriceOfBread/scripts/instruments/r1452/po.py（コミットしない）
+木: main ab2bca2d47bf6aa551abe0821cbe468ab1498d6e（読むだけ）
+読む生（読むだけ）:
+ - D:/PoB_work/keep_1446/base_ins/center_s1..10.tsv（polityCode＝w.Polity・nameCode＝PowerCenter.NameOf・derivedPolityCode＝PolityFromShares。同じ行＝同じ世界・同じ四半期の終わり＝InstrumentsCenter.cs:142）
+ - D:/PoB_work/keep_1446/base_ins/dep_s1..10.tsv（宗主の出来事 kindCode 1＝結ぶ・3＝外す・2＝終局）
+ - D:/PoB_work/keep_1446/base_ins/parlseat_s*.tsv と n1・n2 の parlseat_s*.tsv（polityCode だけ）
+ - n1・n2・a11 には center が無い（93 表の名簿で確かめた）＝組の表は M だけ。ヌル腕は w.Polity の周辺の分布だけ。
+ - measurements/b10_20261129_m1446_ins :110〜:113・:150・:151（突き合わせ）
+時点のつなぎ方: つながない。center の 1 行の中の 3 列だけで組を数える。
+ 節の四半期: SelfPlay.cs:1396〜:1401 が q+1==FidelityQuarters* で写す＝center の quarter 列 151(1820)・351(1870)・551(1920)・523(主＝1914)・667(1950)。
+確かめ: 自分の数えた節ごとの exact（DerivedPolity）を成績表の国ごとの % と突き合わせる。合わなければ〈数えられない〉と書く。
+問い: 1 組の表 / 2 節ごとの exact・near の差 / 3 差の大きい国と 1 年だけの揺れ / 4 次の段に要る数と読み手の名簿

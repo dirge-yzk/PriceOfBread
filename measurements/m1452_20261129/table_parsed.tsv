@@ -1,0 +1,62 @@
+nation	exact	near	subjOk	suzOk	ex1820	ex1870	ex1920	ex1950	near1950	suzOk1950
+フランス	[4]	[5, 3]	False	None	[3]	[4]	[4]	[4]	[5]	None
+日本	[3]	[1]	False	None	[2]	[0]	[3]	[3]	[4]	['アメリカ']
+イギリス	[3]	[4]	False	None	[3]	[3]	[3]	[3]	[4]	None
+アメリカ	[4]	[5]	False	None	[4]	[4]	[4]	[4]	[5]	None
+ロシア	[1]	[0, 3]	False	None	[0]	[0]	[6]	[6]	None	None
+プロイセン	[3]	[1, 7]	False	None	[0]	[3]	[4]	[4, 6]	None	['アメリカ', 'イギリス', 'フランス', 'ロシア']
+オスマン	[3, 7]	[0, 1]	False	None	[0]	[0]	[0, 7]	[4, 5]	[7]	None
+オーストリア	[3]	[0, 1]	False	None	[0]	[3]	[4]	[4]	None	['アメリカ', 'イギリス', 'フランス', 'ロシア']
+ネーデルラント	[3]	[4]	False	None	[3]	[3]	[3]	[3]	[4]	None
+スペイン	[3]	[7, 0]	False	None	[3, 0]	[3]	[3]	[7]	[5]	None
+サルデーニャ＝ピエモンテ	[3]	[4]	False	None	[0]	[3]	[3]	[4]	[3]	None
+清	[4]	[1, 7]	False	None	[1]	[1]	[7, 4]	[6]	[7, 5]	None
+朝鮮	[0, 1]	[]	True	['日本']	None	None	None	[4]	[6, 5]	None
+マラータ同盟	[1, 0]	[]	True	['イギリス']	None	None	None	[3, 4]	None	[]
+マイソール	[1, 0]	[]	True	['イギリス']	None	None	None	[3, 4]	None	[]
+ハイデラバード	[1, 0]	[]	True	['イギリス']	None	None	None	[3, 4]	None	[]
+シク連邦	[1, 0]	[4]	True	['イギリス']	None	None	None	[3]	[4]	None
+ビルマ	[1, 0]	[]	True	['イギリス']	None	None	None	[4]	[7]	None
+ネパール	[1, 7]	[0]	False	None	None	None	None	[1, 7]	[0, 3]	None
+シャム	[1]	[0, 3]	False	None	None	None	None	[3, 7]	None	None
+西山朝	[1]	[0]	True	['阮氏', 'フランス']	None	None	None	[6]	[1]	['フランス']
+カンボジア	[0]	[1]	True	['フランス', 'シャム']	None	None	None	[3, 0]	None	['フランス']
+ラオス	[0]	[1]	True	['フランス', 'シャム']	None	None	None	[3, 0]	None	['フランス']
+ペルシャ	[1, 3]	[0]	False	None	None	None	None	[3]	[0, 1]	None
+アラビア	[0, 1]	[]	True	['オスマン']	None	None	None	[0]	[1]	None
+イエメン	[0]	[1]	True	['オスマン']	None	None	None	[0]	[1]	None
+オマーン	[0]	[1]	True	['イギリス']	None	None	None	[0]	[1]	[]
+アフガニスタン	[1]	[0]	True	['イギリス']	None	None	None	[0]	[1, 3]	None
+ブハラ	[0, 1]	[]	True	['ロシア']	None	None	None	[6]	None	['ロシア']
+ヒヴァ	[0, 1]	[]	True	['ロシア']	None	None	None	[6]	None	['ロシア']
+コーカンド	[0, 1]	[]	True	['ロシア']	None	None	None	[6]	None	['ロシア']
+モロッコ	[0]	[1]	True	['フランス', 'スペイン']	None	None	None	[0]	[1]	['フランス', 'スペイン']
+エチオピア	[1]	[0]	False	None	None	None	None	[0, 1]	[3]	None
+マダガスカル	[0, 1]	[]	True	['フランス']	None	None	None	[0, 1]	None	['フランス']
+アシャンティ王国	[0]	[1]	True	['イギリス']	None	None	None	[0]	[1]	['イギリス']
+ソコト	[0]	[1]	True	['イギリス']	None	None	None	[0]	[1]	['イギリス']
+コンゴ王国	[0]	[1]	True	['ポルトガル', 'ベルギー']	None	None	None	[0]	[1]	['ポルトガル', 'ベルギー']
+アルジェ摂政国	[0]	[1]	True	['フランス', 'オスマン']	None	None	None	[0]	[1]	['フランス']
+オヨ帝国	[0]	[1]	True	['イギリス']	None	None	None	[0]	[1]	['イギリス']
+ボルヌ帝国	[0]	[1]	True	['イギリス', 'フランス']	None	None	None	[0]	[1]	['イギリス', 'フランス']
+ハワイ王国	[0, 3]	[1]	True	['アメリカ', 'イギリス']	None	None	None	[0, 3]	[4]	['アメリカ']
+ダホメ王国	[0]	[1]	True	['フランス']	None	None	None	[0]	[1]	['フランス']
+スウェーデン	[3]	[4]	False	None	None	None	None	[3]	[4]	None
+デンマーク	[3]	[4]	False	None	None	None	None	[3]	[4]	None
+スイス	[4]	[5]	False	None	None	None	None	[4]	[5]	None
+ポーランド	[3, 4]	[0]	True	['ロシア', 'プロイセン', 'オーストリア']	None	None	None	[6]	None	['ロシア']
+ポルトガル	[4]	[3, 7]	False	None	None	None	None	[5]	[7]	None
+ジェノヴァ	[3]	[4]	True	['サルデーニャ＝ピエモンテ']	None	None	None	[4]	[3]	['サルデーニャ＝ピエモンテ']
+ライン諸邦	[3]	[0]	True	['プロイセン', 'フランス']	None	None	None	[4]	None	['プロイセン']
+両シチリア	[3]	[0]	True	['サルデーニャ＝ピエモンテ']	None	None	None	[4]	[3]	['サルデーニャ＝ピエモンテ']
+教皇領	[0]	[3]	True	['サルデーニャ＝ピエモンテ']	None	None	None	[0]	[4]	['サルデーニャ＝ピエモンテ']
+トスカーナ	[3]	[0]	True	['サルデーニャ＝ピエモンテ']	None	None	None	[4]	[3]	['サルデーニャ＝ピエモンテ']
+ヴェネツィア	[3]	[4]	True	['サルデーニャ＝ピエモンテ', 'オーストリア']	None	None	None	[4]	[3]	['サルデーニャ＝ピエモンテ']
+バイエルン	[3]	[0]	True	['プロイセン']	None	None	None	[4]	None	['プロイセン']
+ザクセン	[3]	[0]	True	['プロイセン']	None	None	None	[6]	None	['プロイセン', 'ロシア']
+ハノーファー	[3]	[0]	True	['プロイセン']	None	None	None	[4]	None	['プロイセン']
+ヴュルテンベルク	[3]	[0]	True	['プロイセン']	None	None	None	[4]	None	['プロイセン']
+阮氏	[1]	[0]	True	['フランス']	None	None	None	[1, 0]	[4]	['フランス']
+ラヘジ	[0]	[1]	True	['イギリス']	None	None	None	[0]	[1]	['イギリス']
+デリー	[1, 0]	[]	True	['イギリス']	None	None	None	[3, 4]	None	[]
+アワド	[1, 0]	[]	True	['イギリス']	None	None	None	[3, 4]	None	[]

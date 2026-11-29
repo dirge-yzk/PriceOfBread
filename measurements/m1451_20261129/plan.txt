@@ -1,0 +1,11 @@
+(1451) 読む線 lo の計画（2026-11-29・Fable 5.2・コミットしない）
+作業の場所：D:/PoB_work/r1451_work/（台本は r1451/・合流が scripts/instruments/r1451/ と measurements/m1451_*/ へ写す）
+worktree と枝は作らない（腕は git archive ab2bca2d4 で src を取る＝main の作業ツリーは読むだけ）
+読む生（読むだけ）：
+  旗 1（M）   D:/PoB_work/keep_1446/base_ins/{disc,disccontact,discflow,engineer,clock,trrail,railspend,trnation,nation,nationgood,goods,stock}_s<1..10>.tsv
+  ヌル腕      D:/PoB_work/keep_1446/n1・n2 の同じ表（discflow は無い）
+  旗 0 の出力 measurements/m1439_20261128/・m1446_20261129/readM（disc_loco_base.txt・gate_ri.txt）・m1442_20261128_result_ri.txt
+腕（1 本だけ）：F0＝ab2bca2d4・POB_COEF RailInfraViaTransport=0・INS=1・10 種（1〜10）
+  表：disc,disccontact,discflow,trrail,railspend,trnation,nation,pxmonth,stock（指示）＋engineer,clock,nationgood,goods（技師の項と線路の市場を読むため・小さい）
+  出力 D:/PoB_work/r1451_work/out_F0_10/ins・印 D:/PoB_work/r1451_work/F0.mark・heavy_lo.run
+問い：1 need/push/tech の分解 2 旗 0/1 の同じ盤面 3 線路の市場→need 4 普 1913 の線路 0 5 史実とヌル腕

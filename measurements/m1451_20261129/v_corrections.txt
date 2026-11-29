@@ -1,0 +1,6 @@
+(1451) 読む線 c156lo の反証役 v の訂正（合流 (1454) が写した・反証役の本文の要点・高 0・中 1・低 3）
+- 中：案 1（Transport.cs:15 の railGate を世界の発見の和へ）の作者への問い〈運賃の割引（BilateralMarket.cs:449・World.Railways）を発見の前から効かせるか〉は前提がずれている。:449 の rg0 は RailByRegion＝0 の枝だけで読まれる。既定 RailByRegion＝1（Coefficients.p04_trade.cs:79）では運賃は BilateralMarket.cs:431〜:446 の φ＝Transport.RailPhi(rr.RailTrack, …) で決まり、発見の門が無い＝線路があれば発見の前でも割引は今すでに効く（M の 1913 年に未発見の国×種 331 にも RailTrack 1.9e4・例 種 8 の普のビルバオ 1885 年 1804）。
+  ＝問いを〈RailByRegion＝1 の枝（:440）では割引がもう発見の門を通らない。案 1 でこれを受け入れるか〉に直す。案 1 の副作用の一覧に、鉄道の保守の石炭の門 railCoalGate（EconomyStep.cs:1072・自国の発見）と World.Railways（World.cs:191・軍の組織・自国の発見）が残ることを並べる。
+- 低：pending の〈M の種 8 の普は 1913 年に未発見だが boughtCapPerYear の和が 437.2・道は読んでいない〉は keep_1446/base_ins/trrail_s8.tsv で読める＝トゥクマン（1881 年・25.3）とビルバオ（1885 年・411.9）＝普が手に入れた州のその年の買い・その後は railGate＝0 のまま減って 0。線路 0 の種は普の州の数が 1 の種に偏る（M の種 4・6・9・F0 の種 6・8）。
+- 低：〈need は原因でない〉の中央は cost＞0 の行だけ（F0 154/488・M 210/536）＝母集団が腕ごとに違う。engineer_s の全国の need（1840 年 F0 58.7・M 60.3）とも向きは同じ。
+- 低：素案 T1 の DiscoveryImportQ は四半期ごとに null に戻る（MultiNationSim.cs:521）＝実際の側はリセットの前の値か接触の累計を試験の中で足し上げて読む。
