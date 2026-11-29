@@ -123,3 +123,10 @@
   腕 Z はやり直さない：旗 0 の道の計算は変わらない（越境の段の書き込みは旗 1 のときだけ・SelfPlay の旗 0 の枝は触らない）。新しい欄はセーブに載るが旗 0 では 0 のまま。
     成績表と計器の表は欄を読まない（計器のリフレクションは NationPolicy だけ）。savetest は旗 1 の木で取り直す。
   計算量：越境の段に国の数＋行き先の州の数の足し算が 1 回＝0.3 秒の割り当ての内〈推〉。
+  追記その 2 の補い（旗 1 の出力を見る前・腕 B の前）：
+    T6 の盤面は住居ではなく耕地を NaN にした（AbsorbFoodHousing は食と住居を Clamp01 で弾き NaN の上限にならない＝前提の Assert が先に止めた）。判定と Assert は変えない。
+    突然変異 2 は予言と全て一致（measurements/m1449_20261129_mutants2.txt）。
+    WriterRatchetTests の :427 と :544 は、形を直した木の試験の世界で基点 ab2bca2d4 と同じ件数に戻った（:544 は 4068020 を実測・宣言 7571224 から 10% を超えて下がり赤）
+      ＝2 行とも基点の版へ戻した（★(749)・軌道の件数の写し）。戻した後 WriterRatchetTests 58 件が合格。
+    腕 B の台本 scripts/instruments/c156mp/arm.sh（表 nation・wars・wexit・region・popclose・migration・migcap・pop・xmig・stock・scalars・fiscal・pxmonth・lawstep・lawdir・monlaw）、
+      読み手 read_mp.sh（c155ha2 の写し・基線 m1446・NG の基準 ng1446_20261129）、門と記録の集計 mp_gate.py。
