@@ -136,6 +136,13 @@ public sealed class TableView : UserControl
     private string _columnSig = "";
     private int _sortColumn = -1;
     private bool _sortDescending;
+    private (int Column, bool Descending)? _heldSort;   // 段組みの入れ物（FlowTable）が預かる並べ替え（段どうしで同じ並び）
+
+    /// <summary>見出しを押した時の受け口（段組みの入れ物が表全体を並べ替える）。null なら自分の中だけで並べ替える。</summary>
+    internal Action<int>? SortClicked;
+
+    /// <summary>段組みの入れ物が預かる並べ替え（見出しの印と段の中の並び）。次に中身が替わった時から効く。</summary>
+    internal void HoldSort(int column, bool descending) => _heldSort = column >= 0 ? (column, descending) : null;
     private TextBlock[] _headerCells = [];
     private ColumnKind[] _kinds = [];
 
@@ -250,6 +257,7 @@ public sealed class TableView : UserControl
             BuildHeader(snap);
             _rows.Clear(); _groups.Clear(); _body.Children.Clear();
         }
+        if (SortClicked is not null) (_sortColumn, _sortDescending) = _heldSort ?? (-1, false);
         var wanted = new List<Control>();
         var live = new HashSet<string>();
         string? lastGroup = null;
@@ -341,6 +349,7 @@ public sealed class TableView : UserControl
             tb.PointerPressed += (_, e) =>
             {
                 if (!e.GetCurrentPoint(tb).Properties.IsLeftButtonPressed) return;
+                if (SortClicked is { } held) { held(ci); return; }
                 if (_sortColumn == ci) _sortDescending = !_sortDescending; else { _sortColumn = ci; _sortDescending = c.Kind == ColumnKind.Number; }
                 Rebuild();
             };

@@ -10,7 +10,7 @@ namespace PriceOfBread.App.Controls;
 /// 長い表を横に何段も並べる入れ物（新聞の段組み）。幅に入る段の数（<see cref="BlockMinWidth"/> から決まる）だけ、
 /// 表を群を割らずに高さがなるべく等しくなる所で分け（<see cref="TableSnapshot.SplitInto"/>）、同じ列の表を左から順に置く。
 /// 幅が広いほど低くなる＝窓の層が「盤の高さに入る最小の幅」を選ぶと、表は流れない（作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」）。
-/// 段は 1 つずつ並べ替えられる（見出しを押すとその段の中だけで並ぶ）。
+/// 並べ替えは表全体で 1 つ（どの段の見出しを押しても、表全体を並べ替えてから段に割り直す＝左の段の上から右の段の下へ順に続く）。
 /// </summary>
 public sealed class FlowTable : Panel
 {
@@ -28,6 +28,18 @@ public sealed class FlowTable : Panel
 
     private int _blocks;               // いま割っている段の数（幅から決まる）
     private TableSnapshot? _split;     // 割った元の表（同じ表・同じ段の数なら割り直さない）
+    private int _sortColumn = -1;      // 表全体の並べ替え（−1＝本体の並び）
+    private bool _sortDescending;
+
+    private void OnSortClicked(int column)
+    {
+        var cols = (Snapshot ?? TableSnapshot.Empty).Columns;
+        if (column < 0 || column >= cols.Count) return;
+        if (_sortColumn == column) _sortDescending = !_sortDescending;
+        else { _sortColumn = column; _sortDescending = cols[column].Kind == PriceOfBread.SimCore.Display.ColumnKind.Number; }   // 数の列は大きい順から（TableView と同じ）
+        _split = null;   // 割り直す
+        InvalidateMeasure();
+    }
 
     static FlowTable() => AffectsMeasure<FlowTable>(SnapshotProperty, BlockMinWidthProperty, MaxBlocksProperty);
 
@@ -44,11 +56,18 @@ public sealed class FlowTable : Panel
         var snap = Snapshot ?? TableSnapshot.Empty;
         if (blocks == _blocks && ReferenceEquals(snap, _split)) return;
         _blocks = blocks; _split = snap;
-        var parts = snap.SplitInto(blocks);
-        // 段の部品は使い回す（並べ替えの状態と行の部品を毎月作り直さない）
-        while (Children.Count < parts.Count) Children.Add(new TableView { InnerScroll = true });
+        if (_sortColumn >= snap.Columns.Count) _sortColumn = -1;
+        var sorted = _sortColumn >= 0 ? snap with { Rows = snap.View(_sortColumn, _sortDescending) } : snap;   // 表全体を並べ替えてから割る（群の中だけで並ぶ）
+        var parts = sorted.SplitInto(blocks);
+        // 段の部品は使い回す（行の部品を毎月作り直さない）
+        while (Children.Count < parts.Count) Children.Add(new TableView { InnerScroll = true, SortClicked = OnSortClicked });
         while (Children.Count > parts.Count) Children.RemoveAt(Children.Count - 1);
-        for (int i = 0; i < parts.Count; i++) ((TableView)Children[i]).Snapshot = parts[i];
+        for (int i = 0; i < parts.Count; i++)
+        {
+            var tv = (TableView)Children[i];
+            tv.HoldSort(_sortColumn, _sortDescending);   // 見出しの印（段の中の並びは割る前の並びと同じ）
+            tv.Snapshot = parts[i];
+        }
     }
 
     private double BlockWidth(double width) => Math.Max(0, (width - Gap * (_blocks - 1)) / Math.Max(1, _blocks));
