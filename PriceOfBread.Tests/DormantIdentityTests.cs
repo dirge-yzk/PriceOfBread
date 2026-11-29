@@ -42,9 +42,9 @@ public class DormantIdentityTests
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★NoContactCollapseBlank（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
-        // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T5z）。
-        // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T7z）。
-        // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ReceiveCapRoomTests の T1z）。
+        // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T5z は消し、番人は ReceiveCapRoomTests。
+        // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T7z は消し、番人は ReceiveCapRoomTests。
+        // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T1z は消し、番人は ReceiveCapRoomTests。
         // ★ImmigrationPrefReadsRoomCap（(1449) c156mp AI の移民制限法の締める条件を越境の上限の州の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ImmigrationPrefRoomCapTests の突然変異 F0・M3＝measurements/m1449_20261129_mutants.txt）。
         "SilverParityDemandWeighted",   // (807) c12sv 銀の平価の注入の対数平均を州の金鉱の需要で重みづける旗（0＝州ごとに等しい 1 票＝今の形・番人 SilverParityDemandWeightedTests）
         // ★CapitalClaimCancelFromLedger（(828) c66dw 消えた請求権の額を外資の負債の台帳の差で書く）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は CapitalCouponWriteDownTests の Theory（旗を明示）。
@@ -284,6 +284,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "ReceiveCapByRoom", "JobRoomSaturating", "CrossBorderCapByRoom",   // (1455) c157hb：ha (1436)・ha2 (1443) の焼き込み＝受け入れの上限の旧の枝（行き先の人口×AbsorbCap・頭数×不足÷産出）と旗 3 本を消した
         "ConsRail", "ConsLoco", "MaintLocoRate", "RailLocoNeedsDiscovery", "RailLocoGateWorld", "RailInfraViaTransport",   // (1447) c156rb：ri (1442) の焼き込み＝EconomyStep の線路と機関車の旧の枝・locoGate・計器 railspend_s を削除
         "MilitarismStrengthBonus",   // (1440) c155ms2：軍国主義の軍の倍率（(1423) で既定 1.0）の欄・Quality の Militarism の要素・armsfill_s の militarismMul 列を削除
         "ReligionTensionPerMonth", "ReligionAffinityRelief",   // (1433) c154rx：外交の緊張の宗教の枝（(1428) で係数 0）・欄・TensionReason.Religion を削除（合流 (1439) が反証役 v の低で足した）
