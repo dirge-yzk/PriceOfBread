@@ -1,0 +1,9 @@
+M0 T1=Passed T2=Passed 99, expect: (scale: 1.99, expect: Selective)=Passed 009999999999(scale: 2.0099999999999998, expect: Closed)=Passed 5, expect: C(scale: 2.5, expect: Closed)=Passed T5=Passed
+F0 T1=Failed T2=Failed 99, expect: (scale: 1.99, expect: Selective)=Failed 009999999999(scale: 2.0099999999999998, expect: Closed)=Passed 5, expect: C(scale: 2.5, expect: Closed)=Passed T5=Passed
+M1 T1=Failed T2=Passed 99, expect: (scale: 1.99, expect: Selective)=Failed 009999999999(scale: 2.0099999999999998, expect: Closed)=Passed 5, expect: C(scale: 2.5, expect: Closed)=Passed T5=Passed
+M2 T1=Failed T2=Passed 99, expect: (scale: 1.99, expect: Selective)=Failed 009999999999(scale: 2.0099999999999998, expect: Closed)=Passed 5, expect: C(scale: 2.5, expect: Closed)=Passed T5=Passed
+M3 T1=Passed T2=Failed 99, expect: (scale: 1.99, expect: Selective)=Passed 009999999999(scale: 2.0099999999999998, expect: Closed)=Passed 5, expect: C(scale: 2.5, expect: Closed)=Passed T5=Passed
+M4 T1=Passed T2=Passed 99, expect: (scale: 1.99, expect: Selective)=Passed 009999999999(scale: 2.0099999999999998, expect: Closed)=Failed 5, expect: C(scale: 2.5, expect: Closed)=Failed T5=Passed
+M5 T1=Passed T2=Passed 99, expect: (scale: 1.99, expect: Selective)=Passed 009999999999(scale: 2.0099999999999998, expect: Closed)=Failed 5, expect: C(scale: 2.5, expect: Closed)=Failed T5=Passed
+M6 T1=Passed T2=Passed 99, expect: (scale: 1.99, expect: Selective)=Passed 009999999999(scale: 2.0099999999999998, expect: Closed)=Passed 5, expect: C(scale: 2.5, expect: Closed)=Passed T5=Failed
+done
