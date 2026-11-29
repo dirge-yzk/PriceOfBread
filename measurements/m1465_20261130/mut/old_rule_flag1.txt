@@ -1,0 +1,5 @@
+[xUnit.net 00:00:06.70]     PriceOfBread.Tests.DormantIdentityTests.休眠フラグは既定でゼロである [FAIL]
+[xUnit.net 00:00:07.97]     PriceOfBread.Tests.StanceEduHoldsLawTests.義務教育の国は撤回の願いを書かれない(stance: 4) [FAIL]
+[xUnit.net 00:00:07.99]     PriceOfBread.Tests.StanceEduHoldsLawTests.義務教育の国は撤回の願いを書かれない(stance: 1) [FAIL]
+[xUnit.net 00:00:08.07]     PriceOfBread.Tests.StanceEduHoldsLawTests.既定のままでも義務教育の国へ撤回の願いを書かない [FAIL]
+失敗!   -失敗:     4、合格:    54、スキップ:     0、合計:    58、期間: 11 s - PriceOfBread.Tests.dll (net10.0)

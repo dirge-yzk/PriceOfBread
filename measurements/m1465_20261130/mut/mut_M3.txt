@@ -1,0 +1,12 @@
+M3 構えの条件を戻す（Modernize の時だけ）
+ファイル PriceOfBread.SimCore/SelfPlay.cs
+元: if (w.Coef.EducationTargetByRoom > 0)
+後: if (w.Coef.EducationTargetByRoom > 0 && s == Stance.Modernize)
+rc=1
+Failed	T1_構えに依らず余裕があれば義務教育を目標にする(stance: 1)
+Failed	T1_構えに依らず余裕があれば義務教育を目標にする(stance: 4)
+Passed	T2_余裕が不足の額に届かなければ公教育(stance: 0)
+Passed	T2_余裕が不足の額に届かなければ公教育(stance: 1)
+Failed	T3_法の門が閉じれば段は公教育のまま
+Failed	T4_余裕が消えると目標は公教育へ戻る
+Failed	T5_境目は国庫がバッファと月数分の不足の額の和を超えるか

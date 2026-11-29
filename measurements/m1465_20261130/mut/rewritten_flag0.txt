@@ -1,0 +1,5 @@
+[xUnit.net 00:00:08.02]     PriceOfBread.Tests.StanceEduHoldsLawTests.福祉と財政の姿勢も同じ式で教育法を書く(stance: 2) [FAIL]
+[xUnit.net 00:00:08.12]     PriceOfBread.Tests.StanceEduHoldsLawTests.福祉と財政の姿勢も同じ式で教育法を書く(stance: 3) [FAIL]
+[xUnit.net 00:00:08.20]     PriceOfBread.Tests.StanceEduHoldsLawTests.義務教育の国は払える間は撤回の願いを書かれない(stance: 4) [FAIL]
+[xUnit.net 00:00:08.23]     PriceOfBread.Tests.StanceEduHoldsLawTests.義務教育の国は払える間は撤回の願いを書かれない(stance: 1) [FAIL]
+失敗!   -失敗:     4、合格:    10、スキップ:     0、合計:    14、期間: 5 s - PriceOfBread.Tests.dll (net10.0)

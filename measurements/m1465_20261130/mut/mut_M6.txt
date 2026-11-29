@@ -1,0 +1,12 @@
+M6 バッファを消す
+ファイル PriceOfBread.SimCore/SelfPlay.cs
+元: p.EducationLaw = RoomOf(w, 1.0) > w.Coef.FiscalStressBufferMonths * EducationGapPerMonth(w) ? EducationLaw.Compulsory : EducationLaw.Public;
+後: p.EducationLaw = RoomOf(w, 0.0) > w.Coef.FiscalStressBufferMonths * EducationGapPerMonth(w) ? EducationLaw.Compulsory : EducationLaw.Public;
+rc=1
+Passed	T1_構えに依らず余裕があれば義務教育を目標にする(stance: 1)
+Passed	T1_構えに依らず余裕があれば義務教育を目標にする(stance: 4)
+Passed	T2_余裕が不足の額に届かなければ公教育(stance: 0)
+Passed	T2_余裕が不足の額に届かなければ公教育(stance: 1)
+Passed	T3_法の門が閉じれば段は公教育のまま
+Passed	T4_余裕が消えると目標は公教育へ戻る
+Failed	T5_境目は国庫がバッファと月数分の不足の額の和を超えるか
