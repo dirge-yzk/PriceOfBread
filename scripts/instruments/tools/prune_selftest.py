@@ -1,12 +1,16 @@
 # (1054) prune.py の自己試験：使い捨ての写しの表（D:/PoB_work/c100dv_work/selftest）で、門 G1〜G4 と突然変異 M1〜M6 を回す。
 #   python -X utf8 -I prune_selftest.py        ＝正しい実装で全て緑・各突然変異で赤（赤になれば 〈赤を確認〉）。終了コード 0＝全部期待どおり。
 # 期待値は試験の中のリテラルのバイト列から hashlib で独立に作る（prune.py の関数で作らない）。
+# (1469)：E:/PoB_work が無い機械では E: の実物の組を〈飛ばした〉と書いて赤にしない（字の形の確かめは回す）。
+#   POB_SELFTEST_EROOT=<無いフォルダ> を渡すと、E: がある機械でも同じ道を回せる（実物の置き場 EWORK は変えない）。
 import sys, os, shutil, hashlib, subprocess, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = 'D:/PoB_work/c101sel_work/selftest'
 ALLOW = 'c101sel_work'
 EWORK = 'E:/PoB_work/c101sel_work/selftest_e'   # (1461) E: の側の使い捨て（E:/PoB_work がある時だけ実物を置く）
+EROOT = os.environ.get('POB_SELFTEST_EROOT') or 'E:/PoB_work'   # (1469) あるかどうかを見るフォルダ
+NOTES = []                                      # (1469) 飛ばした組（最後に 1 回だけ書く）
 
 
 def load(path, name):
@@ -33,6 +37,7 @@ def rm_junction(p):
 def cleanup():
     rm_junction(os.path.join(WORK, 'jt', 'ins'))
     shutil.rmtree(WORK, ignore_errors=True)
+    if not os.path.isdir(EROOT): return
     shutil.rmtree(EWORK, ignore_errors=True)
     try: os.rmdir(os.path.dirname(EWORK))       # 空の時だけ消える（他の物があれば残す）
     except OSError: pass
@@ -176,7 +181,12 @@ def scenario(m, ck):
     for p in ('/e/PoB_work/keep_1454/n1/ins', '/d/PoB_work/keep_1454/n1/ins'):   # --allow に keep_* の名を渡されても拒む
         if m.guard(p, allow=['keep_1454']) is None: bad.append(f'E：--allow keep_1454 で guard が {p} を通した')
     if m.guard('/e/PoB_archive/out/ins', allow=['PoB_archive', 'out']) is None: bad.append('E：--allow に PoB_archive を渡すと guard が E:/PoB_archive を通した')
-    if os.path.isdir('E:/PoB_work'):     # 実物：生が一致した表だけ消える・同じ場所の keep_dummy は拒まれて無傷
+    # (1469) 保護の名の表：読むだけの置き場は、--allow にその名を渡されても、D: でも E: でも、許した作業フォルダの下の段でも拒む
+    for nm in ('reads_1128', 'spd_1128', 'spare_1126'):
+        for p in ('/d/PoB_work/' + nm + '/out/ins', 'E:/PoB_work/' + nm + '/out/ins', 'D:\\PoB_work\\' + nm.upper() + '\\out\\ins',
+                  '/d/PoB_work/c101sel_work/' + nm + '/ins', '/e/PoB_work/c101sel_work/x/' + nm + '/ins'):
+            if m.guard(p, allow=[nm, ALLOW]) is None: bad.append(f'保護の名：--allow {nm} で guard が {p} を通した')
+    if os.path.isdir(EROOT):     # 実物：生が一致した表だけ消える・同じ場所の keep_dummy は拒まれて無傷
         eb = EWORK + '/base'; ei = EWORK + '/out_ib_10/ins'; ek = EWORK + '/keep_dummy/ins'
         shutil.rmtree(EWORK, ignore_errors=True)
         for d_ in (eb, ei, ek): os.makedirs(d_, exist_ok=True)
@@ -189,7 +199,9 @@ def scenario(m, ck):
         for f in forms(ek):
             rc = m.cmd_prune({'pos': [f, eb], 'verdict-file': evf, 'manifest': EWORK + '/m2.tsv', 'allow': ALLOW})
             if rc == 0 or not os.path.exists(ek + '/t_s1.tsv'): bad.append(f'E：keep_* が {f} の形で拒まれず消えた')
-    else: bad.append('試験の準備：E:/PoB_work が無い（E: の実物の組を回せない）')
+    else:
+        t = f'飛ばした：E: の実物の組（{EROOT} が無い＝刈り込みと keep_* の拒みを実物では回していない・字の形の確かめは回した）'
+        if t not in NOTES: NOTES.append(t)
     # 包む／解く
     d = os.path.join(WORK, 'packme'); os.makedirs(d, exist_ok=True); open(d + '/a.tsv', 'wb').write(crlf(ROWS))
     if m.cmd_pack({'pos': [d], 'rm': True, 'allow': ALLOW}) != 0 or os.path.exists(d): bad.append('pack が失敗した')
@@ -207,8 +219,11 @@ def mutate(name):
     elif name == 'M5': m.CAN_REALPATH = False; m.GUARD_NATIVE = lambda p: p   # /d/ の形・リンクの拒みを外す（元の c99dv の形）
     elif name == 'M6': m.COPY_TO = False                  # --copy-to を落とす
     elif name == 'M7': m.REQUIRE_ALLOW = False; m.DEFAULT_ALLOW = (ALLOW,)   # --allow を省いても旧の既定で通す
-    elif name == 'M8': m.PROTECT_NAMES_ON_E = False       # (1461) μ1：E: の keep_*・wt_* を許す
+    elif name == 'M8':                                    # (1461) μ1・(1469)：E: の根では保護の名を見ない（本体に E: だけの枝は無い＝ここで関数を差し替える）
+        orig = m.protected_part; m.protected_part = lambda root, x: (not root.startswith('/e/')) and orig(root, x)
     elif name == 'M9': m.ROOTS = m.ROOTS + ['/e/pob_archive']   # (1461) μ2：E:/PoB_archive を根に足す
+    elif name == 'M10': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x != 'spare_1126')   # (1469) 保護の名から spare_1126 を外す
+    elif name == 'M11': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x not in ('reads_1128', 'spd_1128'))   # (1469) reads_1128・spd_1128 を外す
     return m
 
 
@@ -219,8 +234,10 @@ if __name__ == '__main__':
     print('正しい実装：' + ('緑' if not g else '赤 ' + '; '.join(g))); ok &= not g
     for n, desc in (('M1', '判定の前に刈る'), ('M2', '不一致でも刈る'), ('M3', 'LF にそろえた sha1 で消す'), ('M4', '揺れの表を消す'),
                     ('M5', '/d/ の形・リンクの拒みを外す'), ('M6', '--copy-to を落とす'), ('M7', '--allow を省いて通す'),
-                    ('M8', 'E: の keep_*・wt_* を許す（μ1）'), ('M9', 'E:/PoB_archive を根に足す（μ2）')):
+                    ('M8', 'E: の keep_*・wt_* を許す（protected_part を差し替える）'), ('M9', 'E:/PoB_archive を根に足す'),
+                    ('M10', '保護の名から spare_1126 を外す'), ('M11', '保護の名から reads_1128・spd_1128 を外す')):
         r = scenario(mutate(n), ck)
         print(f'{n} {desc}：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + r[0] if r else '緑のまま（穴）')); ok &= bool(r)
     cleanup()
+    for t in NOTES: print(t)
     sys.exit(0 if ok else 1)
