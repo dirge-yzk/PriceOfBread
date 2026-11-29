@@ -1,0 +1,15 @@
+D:\PoB_work\c157sl_work\suite\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:39.51]     PriceOfBread.Tests.ValueCountRatchetTests.Valueの取り出しは型の外で増やさない(place: "SimCore", baseline: 751) [FAIL]
+  失敗 PriceOfBread.Tests.ValueCountRatchetTests.Valueの取り出しは型の外で増やさない(place: "SimCore", baseline: 751) [106 ms]
+  エラー メッセージ:
+   SimCore の .Value が 752 か所（表 751）＝増えている。単位つきの型の中（Units.cs・Calendar.cs）へ取り出しを寄せるか、型のまま渡すこと。減らしたら表を下げる。
+  スタック トレース:
+     at PriceOfBread.Tests.ValueCountRatchetTests.Valueの取り出しは型の外で増やさない(String place, Int32 baseline) in D:\PoB_work\wt_c157sl\PriceOfBread.Tests\ValueCountRatchetTests.cs:line 59
+   at InvokeStub_ValueCountRatchetTests.Valueの取り出しは型の外で増やさない(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:01:25.85]     PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する [SKIP]
+  スキップ PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する [1 ms]
+結果ファイル: D:\PoB_work\c157sl_work\suite\trx\tests_R.trx
+
+失敗!   -失敗:     1、合格:  3024、スキップ:     1、合計:  3026、期間: 18 m 52 s - PriceOfBread.Tests.dll (net10.0)
