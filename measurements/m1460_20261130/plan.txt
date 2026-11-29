@@ -1,0 +1,10 @@
+(1460) c157ed 読む線の計画（腕 0 本・コミットしない・.cs に触れない）
+作業の場所: D:/PoB_work/r1460_work/（表と台本の出力）・台本: C:/Users/dirge/Documents/PriceOfBread/scripts/instruments/r1460/（コミットしない）
+読む生（読むだけ）: D:/PoB_work/keep_1454/base_ins の種 1〜10
+  教育: monlaw（EducationLaw・EducationLawTarget）・modsig（stance）・aib（bufferEntryMean・treasuryEntryStock）・fiscal（国庫と請求）
+        lawgate（literacyHome・urbanHome）・lawgate2・lawdir（EducationLaw の行）・lawstep（EducationLaw の行）・reform（blocked・wallPass）
+  資本家: merch（昇格と転落の流れ）・pop（階級の行）・class（階級の人数と貯蓄と稼ぎ）・labor（失業）
+ヌル腕 n1・n2 は 92 表にある物（monlaw・lawgate・lawdir・aib・pop・class・fiscal・labor）だけ・問い 1 の数の幅の並べにだけ使う
+材料: E:/PoB_work/reads_1128/literacy_urban.md・literacy_urban_refute.md
+ソース（7db965c3a）: SelfPlay.cs・TechEducation.cs・Meritocracy.cs・Government.cs・Instruments/*.cs
+順: 問い 1・2（q1_edu.py）→ 問い 3・4（q3_cap.py）→ 根ごとの形 → 次の波の素案
