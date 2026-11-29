@@ -101,7 +101,7 @@ public static partial class Instruments
             a.NeedSea = p.NeedSea; a.NeedSeaFleet = fl; a.NeedSeaCross = cr;
             a.NeedInternal = p.NeedInternal; a.UnrestShare = unrest[i]; a.PopK = w.TotalPopulation;
             a.GarrisonMen = c.InternalGarrisonPerPop * a.PopK * unrest[i];
-            var (qt, qc) = ArmyShape.Quality(w, c); a.QualityQ = qt * qc;
+            a.QualityQ = ArmyShape.Cohesion(w, c);
             a.ForcePot = ArmyShape.ForcePotential(p); a.LandPot = ArmyShape.LandPotential(p);
             a.NavalShareOfIdeal = ArmyShape.NavalSpendShareOf(p);
             double needSide = p.NeedLand + p.NeedInternal;
