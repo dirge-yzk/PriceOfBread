@@ -487,24 +487,35 @@ public class LayoutTests
     }
 
     [Fact]
-    public void 表の2段組の分け方は群を割らず_高さがなるべく等しく_行の順と全行を保つ()
+    public void 表の段組みの分け方は群を割らず_最も高い段がなるべく低く_行の順と全行を保つ()
     {
-        TableSnapshot Make(params (string Group, int Rows)[] groups)
+        TableSnapshot Make(params (string? Group, int Rows)[] groups)
         {
             var rows = new List<RowView>(); int n = 0;
             foreach (var (g, c) in groups) for (int i = 0; i < c; i++) rows.Add(new RowView("r" + n, "n" + n++, g, []));
             return new TableSnapshot("t", "t", [], rows);
         }
         var snap = Make(("a", 10), ("b", 4), ("c", 6), ("d", 10));
-        var (l, r) = snap.SplitByGroup();
-        Assert.Equal(snap.Rows.Select(x => x.Key), l.Rows.Concat(r.Rows).Select(x => x.Key));
-        Assert.NotEmpty(l.Rows); Assert.NotEmpty(r.Rows);
-        Assert.Empty(l.Rows.Select(x => x.Group).Intersect(r.Rows.Select(x => x.Group)));   // 群は左右に割れない
-        Assert.NotEqual(l.Key, r.Key);
-        // 群が 1 つなら全部左・空の表は空
-        var (one, none) = Make(("a", 5)).SplitByGroup();
-        Assert.Equal(5, one.Rows.Count); Assert.Empty(none.Rows);
-        var (e1, e2) = Make().SplitByGroup();
-        Assert.Empty(e1.Rows); Assert.Empty(e2.Rows);
+        foreach (int k in new[] { 2, 3, 4 })
+        {
+            var parts = snap.SplitInto(k);
+            Assert.InRange(parts.Count, 1, k);
+            Assert.Equal(snap.Rows.Select(x => x.Key), parts.SelectMany(p => p.Rows).Select(x => x.Key));   // 行の順と全行
+            for (int i = 0; i < parts.Count; i++)
+                for (int j = i + 1; j < parts.Count; j++)
+                    Assert.Empty(parts[i].Rows.Select(x => x.Group).Intersect(parts[j].Rows.Select(x => x.Group)));   // 群は段をまたがない
+            Assert.Equal(parts.Count, parts.Select(p => p.Key).Distinct().Count());
+            Assert.All(parts, p => Assert.Equal("t", TableSnapshot.BaseKey(p.Key)));
+        }
+        var two = snap.SplitInto(2);   // 10+4 | 6+10（見出しを足して 2 段の高い方が最も低い）
+        Assert.Equal(2, two.Count); Assert.Equal(14, two[0].Rows.Count);
+        // 群の無い行は 1 行ずつ割れる
+        var flat = Make((null, 9)).SplitInto(3);
+        Assert.Equal(new[] { 3, 3, 3 }, flat.Select(p => p.Rows.Count));
+        // 群が 1 つなら 1 段・空の表は 1 段の空・1 段は割らない
+        Assert.Single(Make(("a", 5)).SplitInto(3));
+        Assert.Empty(Assert.Single(Make().SplitInto(3)).Rows);
+        Assert.Equal(30, Assert.Single(snap.SplitInto(1)).Rows.Count);
+        Assert.Equal("discovery", TableSnapshot.BaseKey("discovery.left"));
     }
 }

@@ -4,16 +4,14 @@
              xmlns:ctl="using:PriceOfBread.App.Controls"
              x:Class="PriceOfBread.App.Views.Pages.MarketPage"
              x:DataType="vm:GameViewModel">
-    <!-- Views/Pages/MarketPage.axaml ＝ 財の価格のページ（設計 §3-3）。財の値段の表だけ（輸出と輸入は貿易のページ・作者指示 2026-11-22）。2 段組（群を割らず行がほぼ半分で左右へ・作者指示 2026-11-23）。
+    <!-- Views/Pages/MarketPage.axaml ＝ 財の価格のページ（設計 §3-3）。財の値段の表だけ（輸出と輸入は貿易のページ・作者指示 2026-11-22）。段組み（群を割らず高さがほぼ等しく・幅に入るだけ段を並べる・作者指示 2026-11-23・2026-11-29）。
          欄の並べは PageGrid が決める（並べの表は MarketPage.axaml.cs）。表の行と列は本体の目録（SimCore/Display の MarketTables）が名乗る。 -->
     <Grid Margin="4">
         <ctl:PageGrid x:Name="MarketGrid">
-        <ctl:Section x:Name="PricesSection" Key="prices" Title="財の値段">
+        <ctl:Section x:Name="PricesSection" Key="prices" Title="財の値段" Scrolls="False">
             <ctl:Section.Body>
-                <Grid ColumnDefinitions="*,8,*">
-                    <ctl:TableView x:Name="PricesLeft" Snapshot="{Binding PriceTableLeft}" InnerScroll="True"/>
-                    <ctl:TableView Grid.Column="2" x:Name="PricesRight" Snapshot="{Binding PriceTableRight}" InnerScroll="True"/>
-                </Grid>
+                <!-- 段組み：幅に入るだけ段を並べる（表 1 段 約 364・作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」） -->
+                <ctl:FlowTable Snapshot="{Binding PriceTable}" BlockMinWidth="364"/>
             </ctl:Section.Body>
         </ctl:Section>
 

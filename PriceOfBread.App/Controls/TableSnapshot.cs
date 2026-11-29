@@ -31,34 +31,50 @@ public sealed record TableSnapshot(string Key, string Name, IReadOnlyList<Column
         return this with { Rows = rows };
     }
 
-    /// <summary>行の順のまま、群（<see cref="RowView.Group"/>）を割らずに、見た目の高さ（行 1・群の見出し 約 1.7 行）が左右でなるべく等しくなる所で 2 つの表に分ける（左右は同じ列）。
-    /// 群が 1 つだけなら右は空。キーは左に ".left"・右に ".right" を付ける。</summary>
-    public (TableSnapshot Left, TableSnapshot Right) SplitByGroup()
+    /// <summary>行の順のまま、群（<see cref="RowView.Group"/>）を割らずに、見た目の高さ（行 1・群の見出し 約 1.7 行）の最も高い段がなるべく低くなる所で
+    /// <paramref name="parts"/> 個（以下）の表に分ける（段どうしは同じ列）。群の無い行は 1 行ずつ割れる。段の鍵は元の鍵に "#番号" を付ける（<see cref="BaseKey"/>）。
+    /// 表を横に何段も並べて窓の高さに収める（<see cref="FlowTable"/>・作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」）。</summary>
+    public IReadOnlyList<TableSnapshot> SplitInto(int parts)
     {
+        if (parts <= 1 || Rows.Count == 0) return [this with { Key = Key + "#0" }];
         const double headerRows = 1.7;
-        // 同じ群が続く行をひと塊にする
+        // 割れない塊：同じ群が続く行（群の無い行は 1 行ずつ）
         var runs = new List<(int Start, int Count, double Height)>();
         for (int i = 0; i < Rows.Count;)
         {
             int j = i + 1;
-            while (j < Rows.Count && Rows[j].Group == Rows[i].Group) j++;
+            if (Rows[i].Group is { Length: > 0 } g) while (j < Rows.Count && Rows[j].Group == g) j++;
             runs.Add((i, j - i, (j - i) + (Rows[i].Group is { Length: > 0 } ? headerRows : 0)));
             i = j;
         }
-        double total = runs.Sum(r => r.Height), acc = 0, best = double.MaxValue;
-        int cut = Rows.Count;   // 左へ入れる行の数
-        for (int k = 0; k < runs.Count; k++)
+        // 段の高さの上限を二分で探し、上限の中で前から詰める（段の数が parts 以下になる最小の上限）
+        List<int> Cuts(double cap)
         {
-            acc += runs[k].Height;
-            double worst = Math.Max(acc, total - acc);
-            if (k < runs.Count - 1 && worst < best) { best = worst; cut = runs[k].Start + runs[k].Count; }
+            var cuts = new List<int>(); double acc = 0;
+            foreach (var r in runs)
+            {
+                if (acc > 0 && acc + r.Height > cap + 1e-9) { cuts.Add(r.Start); acc = 0; }
+                acc += r.Height;
+            }
+            return cuts;
         }
-        if (runs.Count <= 1) cut = Rows.Count;
-        return (this with { Key = Key + ".left", Rows = Rows.Take(cut).ToList() }, this with { Key = Key + ".right", Rows = Rows.Skip(cut).ToList() });
+        double lo = runs.Max(r => r.Height), hi = runs.Sum(r => r.Height);
+        for (int it = 0; it < 50 && hi - lo > 1e-6; it++) { double mid = (lo + hi) / 2; if (Cuts(mid).Count + 1 <= parts) hi = mid; else lo = mid; }
+        var at = Cuts(hi); at.Add(Rows.Count);
+        var result = new List<TableSnapshot>(at.Count);
+        int from = 0;
+        for (int b = 0; b < at.Count; b++) { result.Add(this with { Key = Key + "#" + b, Rows = Rows.Skip(from).Take(at[b] - from).ToList() }); from = at[b]; }
+        return result;
     }
 
-    /// <summary>2 段組に割った表の鍵（末尾の ".left"・".right"）を外した元の表の鍵。</summary>
-    public static string BaseKey(string key) => key.EndsWith(".left", StringComparison.Ordinal) ? key[..^5] : key.EndsWith(".right", StringComparison.Ordinal) ? key[..^6] : key;
+    /// <summary>段に割った表の鍵（末尾の "#番号"・発見の表の ".left"・".right"）を外した元の表の鍵。</summary>
+    public static string BaseKey(string key)
+    {
+        if (key.EndsWith(".left", StringComparison.Ordinal)) return key[..^5];
+        if (key.EndsWith(".right", StringComparison.Ordinal)) return key[..^6];
+        int i = key.LastIndexOf('#');
+        return i >= 0 && i + 1 < key.Length && key[(i + 1)..].All(char.IsAsciiDigit) ? key[..i] : key;
+    }
 
     /// <summary>2 つ目以降の文字の列の最大の幅（これを超える長い文字は末尾を省略記号にする。最後の列で「身分制免税 …」のように切れすぎない幅）。</summary>
     public const double LaterTextMaxWidth = 180;

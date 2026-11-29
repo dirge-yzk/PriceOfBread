@@ -33,7 +33,7 @@ public static class PageSizes
     public static double ColumnWidth(Slot slot) => slot switch
     {
         Slot.Market => 752,         // 財の値段を左右に 2 つ並べる（表 1 つが約 364＝名前 110・数の列 5 つ 188・列の間 40・縦の帯 14・間 8・欄の枠 16・作者指示 2026-11-23 列の外の余白を削る）
-        Slot.Trade => 513,          // 輸出と輸入（段の押し釦を持たない表）
+        Slot.Trade => 590,          // 輸出（比 1.35 の広い列）と輸入。窓の初めの幅は今までどおり約 1040（590×2.35/1.35＋隙間と枠）
         Slot.FiscalMoney => 513,    // 支出と収入（段の押し釦 約 236 を持つ表）
         Slot.Finance => 513,        // 金融の表（段の押し釦 約 236 を持つ＝最も広い列）。国債と外資信用の表は右の列で約 316（比は ColumnWeights）
         Slot.Population => 610,     // 階級の表（列が多い）
@@ -48,7 +48,7 @@ public static class PageSizes
         var t = PlanOf(slot) ?? throw new ArgumentOutOfRangeException(nameof(slot), slot, "窓の頁ではない");
         double col = ColumnWidth(slot);
         double body;
-        if (t.ColumnWeights is { } w && w.Count == columns && w.All(x => x > 0)) body = col * w.Sum() / w.Max();
+        if (t.ColumnWeights is { } w && w.Count >= columns && w.Take(columns).All(x => x > 0)) body = col * w.Take(columns).Sum() / w.Take(columns).Max();
         else body = col * columns;
         return Math.Ceiling(body + PagePlan.ColumnGap * (columns - 1) + Frame);
     }

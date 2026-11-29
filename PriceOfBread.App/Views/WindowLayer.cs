@@ -113,6 +113,20 @@ public sealed class WindowLayer : Canvas
     /// <summary>盤に入らない窓を広げて測り直す時の幅の刻み。</summary>
     private const double WidenStep = 120;
 
+    /// <summary>窓の幅 <paramref name="width"/> で中身を上限なしで測った時の、窓の高さと、盤の高さ <paramref name="maxH"/> からはみ出す量
+    /// （欄の並べの列ごとに超えた高さの合計＝入らない窓で欄の中で流れる量）。欄の並べを持たないページは窓の高さの超えた分。</summary>
+    private static (double Height, double Over) MeasureAt(FloatingWindow w, double width, double maxH)
+    {
+        w.Page?.Measure(new Size(width - 2, double.PositiveInfinity));
+        double pageH = w.Page?.DesiredSize.Height ?? 0;
+        double h = FloatingWindow.TitleHeight + 2 + pageH;
+        var grid = w.Page is null ? null : Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(w.Page).OfType<PriceOfBread.App.Controls.PageGrid>().FirstOrDefault();
+        if (grid?.LastPlan is not { } plan) return (h, Math.Max(0, h - maxH));
+        double room = maxH - (h - grid.DesiredSize.Height);   // 欄の並べに使える高さ（題の帯・枠・ページの余白を除く）
+        double over = plan.Sum(col => Math.Max(0, col.Sum(p => p.Height) + PriceOfBread.App.Controls.PagePlan.SectionGap * Math.Max(0, col.Count - 1) - room));
+        return (h, over);
+    }
+
     private WindowRect Open(Slot slot, FloatingWindow w)
     {
         if (slot == Slot.Province) return LayoutModel.ProvinceRect(Bounds.Width, Bounds.Height);
@@ -123,31 +137,18 @@ public sealed class WindowLayer : Canvas
             _layout!.SetAuto(slot, full);
             return full;
         }
-        // 中身が全部見える窓の大きさ（作者指示 2026-11-23）：列の数の候補（狭い順）ごとに自然な高さを測り、盤の高さに全部入る最小の列の数を選ぶ。
-        // どれも入らなければ高さが最も低い候補（盤の高さまでで切る＝それ以上は窓の中で流れる）。
-        double width = LayoutModel.DefaultWidth(slot), height = 0;
-        bool first = true;
+        // 中身が全部見える窓の大きさ（作者指示 2026-11-23）：列の数の候補（狭い順）と、その先は盤いっぱいまで少しずつ広げた幅（表を横に何段も並べる欄
+        // ＝FlowTable は幅が広いほど低くなる）を順に測り、盤の高さに全部入る最小の幅を選ぶ（作者の指示 2026-11-29「メニューは必ずスクロールが出ないように」）。
+        // どの幅でも入らなければ、盤からはみ出す量（列ごとの超えた高さの合計＝欄の中で流れる量）が最も少ない幅（同じなら狭い方）。
         double maxH = Bounds.Height;
-        foreach (double cand in PriceOfBread.App.Views.Pages.PageSizes.Candidates(slot))
+        var widths = PriceOfBread.App.Views.Pages.PageSizes.Candidates(slot).Where((c, i) => i == 0 || c <= Bounds.Width).ToList();
+        for (double c = widths.Max() + WidenStep; widths.Max() < Bounds.Width; c += WidenStep) widths.Add(Math.Min(Bounds.Width, c));
+        double width = widths[0], height = double.PositiveInfinity, over = double.PositiveInfinity;
+        foreach (double cand in widths)
         {
-            if (!first && cand > Bounds.Width) break;   // 盤より広い候補は採らない
-            w.Page?.Measure(new Size(cand - 2, double.PositiveInfinity));   // 自然な高さ（ページの欄は上限なしで測ると自然な高さになる）
-            double h = FloatingWindow.TitleHeight + 2 + (w.Page?.DesiredSize.Height ?? 0);
-            if (first || h <= maxH || h < height) { width = cand; height = h; }
-            first = false;
-            if (height <= maxH) break;
-        }
-        // 候補のどれでも盤の高さに入らない時は、幅を盤いっぱいまで少しずつ広げて測り直す（作者の指示 2026-11-29「メニューは必ずスクロールが出ないように」）：
-        // 表を横に何段も並べる欄（FlowTable）は幅が広いほど低くなる＝入る最小の幅を選ぶ。どの幅でも入らなければ最も低い幅（長い一覧は欄の中で流れる）
-        if (height > maxH && width < Bounds.Width)
-        {
-            for (double cand = Math.Min(Bounds.Width, width + WidenStep); ; cand = Math.Min(Bounds.Width, cand + WidenStep))
-            {
-                w.Page?.Measure(new Size(cand - 2, double.PositiveInfinity));
-                double hf = FloatingWindow.TitleHeight + 2 + (w.Page?.DesiredSize.Height ?? 0);
-                if (hf < height - 0.5) { width = cand; height = hf; }
-                if (height <= maxH || cand >= Bounds.Width) break;
-            }
+            var (h, o) = MeasureAt(w, cand, maxH);
+            if (o < over - 0.5 || (o < over + 0.5 && h < height - 0.5)) { width = cand; height = h; over = o; }
+            if (over <= 0.5) break;
         }
         if (height > maxH)
         {

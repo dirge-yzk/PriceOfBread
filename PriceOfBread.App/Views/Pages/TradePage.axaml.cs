@@ -15,7 +15,7 @@ public partial class TradePage : UserControl
     ],
     [["exports"], ["imports"]],
     ColumnMinWidth: 430,
-    ColumnWeights: [1, 1]);
+    ColumnWeights: [1.35, 1]);   // 輸出は行が多い（約 57）＝盤いっぱいの幅で 2 段に割れるよう広く・輸入は 1 段（2026-11-29）
 
     public TradePage()
     {

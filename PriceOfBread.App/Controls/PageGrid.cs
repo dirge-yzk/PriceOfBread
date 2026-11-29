@@ -17,8 +17,9 @@ public sealed record SectionSpec(string Key, string Title, int MinRows = 6, doub
 /// 2 列・1 列のときは 3 列の並びを左の列から順に下へ積んだ列を、最小の高さの合計が半分になる所で割る（表に書かない）。</summary>
 /// <param name="ColumnMinWidth">1 列の最小の幅。null（既定）なら幅で決める（1200 以上＝3 列・700 以上＝2 列）。幅の広い表を持つページは、列を増やしすぎない最小の幅を宣言する
 /// （列の数＝幅 ÷ 最小の幅・1〜3 の間・置き場の列の数を超えない）。</param>
-/// <param name="ColumnWeights">3 列のときの列の幅の比。null（既定）なら均等。幅の広い表を持つ欄がある列だけを広げる（列の数は変えずに、広い表を欄の外へ押し出さない）。</param>
-public sealed record PageTable(IReadOnlyList<SectionSpec> Sections, IReadOnlyList<IReadOnlyList<string>> Columns3, double? ColumnMinWidth = null, IReadOnlyList<double>? ColumnWeights = null);
+/// <param name="ColumnWeights">列の幅の比（列の数が比の数より少ない時は先頭から使う）。null（既定）なら均等。幅の広い表を持つ欄がある列だけを広げる（列の数は変えずに、広い表を欄の外へ押し出さない）。</param>
+/// <param name="Columns2">2 列のときの置き場（任意）。null なら 3 列の並びを左から積んで高さの半分で割る。3 列の置き場を変えても、2 列の見た目を今までどおりに保つ時に書く。</param>
+public sealed record PageTable(IReadOnlyList<SectionSpec> Sections, IReadOnlyList<IReadOnlyList<string>> Columns3, double? ColumnMinWidth = null, IReadOnlyList<double>? ColumnWeights = null, IReadOnlyList<IReadOnlyList<string>>? Columns2 = null);
 
 /// <summary>欄 1 つの割り当て＝高さ（見出しを含む）。</summary>
 public readonly record struct SectionPlace(string Key, double Height);
@@ -71,6 +72,13 @@ public static class PagePlan
         if (columns >= 3 || columns >= three.Count || three.Count <= 1) return columns == 1 ? [three.SelectMany(c => c).ToList()] : three;
         var flat = three.SelectMany(c => c).ToList();
         if (columns <= 1) return [flat];
+        if (columns == 2 && t.Columns2 is { Count: 2 } two)
+        {
+            var placed = two.Select(c => (IReadOnlyList<SectionSpec>)c.Select(k => byKey.TryGetValue(k, out var s) ? s : throw new ArgumentException($"表に無い欄: {k}")).ToList()).ToList();
+            if (!placed.SelectMany(c => c).Select(s => s.Key).OrderBy(k => k, StringComparer.Ordinal).SequenceEqual(flat.Select(s => s.Key).OrderBy(k => k, StringComparer.Ordinal)))
+                throw new ArgumentException("2 列の置き場と 3 列の置き場の欄が揃っていない");
+            return placed;
+        }
         // 2 列：左から順に積み、最小の高さの合計が半分に届いた所で次の列へ（各列に最低 1 つ）
         double total = flat.Sum(MinHeight), acc = 0;
         var left = new List<SectionSpec>(); var right = new List<SectionSpec>();
@@ -162,7 +170,7 @@ public static class PagePlan
         var result = new double[columns];
         if (columns == 0) return result;
         double avail = Math.Max(0, width - ColumnGap * (columns - 1));
-        if (weights is { } w && w.Count == columns && w.All(x => x > 0)) { double sum = w.Sum(); for (int i = 0; i < columns; i++) result[i] = avail * w[i] / sum; }
+        if (weights is { } w && w.Count >= columns && w.Take(columns).All(x => x > 0)) { double sum = w.Take(columns).Sum(); for (int i = 0; i < columns; i++) result[i] = avail * w[i] / sum; }   // 列が比の数より少ない時は先頭から使う（3 列の比 [国の一覧, 右, 右] の 2 列＝[国の一覧, 右]）
         else Array.Fill(result, avail / columns);
         return result;
     }
@@ -310,7 +318,12 @@ public sealed class PageGrid : Panel
         double h = available.Height;
         var hidden = Children.OfType<Section>().Where(c => !c.IsVisible).Select(c => c.Key).ToHashSet();   // 見えない欄は置かない（空の欄の分の隙間を作らない）
         if (hidden.Count > 0)
-            t = new PageTable(t.Sections.Where(sp => !hidden.Contains(sp.Key)).ToList(), t.Columns3.Select(c => (IReadOnlyList<string>)c.Where(k => !hidden.Contains(k)).ToList()).ToList(), t.ColumnMinWidth, t.ColumnWeights);
+            t = t with
+            {
+                Sections = t.Sections.Where(sp => !hidden.Contains(sp.Key)).ToList(),
+                Columns3 = t.Columns3.Select(c => (IReadOnlyList<string>)c.Where(k => !hidden.Contains(k)).ToList()).ToList(),
+                Columns2 = t.Columns2?.Select(c => (IReadOnlyList<string>)c.Where(k => !hidden.Contains(k)).ToList()).ToList(),
+            };
         var sections = Children.OfType<Section>().ToDictionary(s => s.Key);
         if (double.IsPositiveInfinity(h) || GetValue(NaturalFitProperty))
         {
