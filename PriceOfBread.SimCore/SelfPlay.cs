@@ -510,7 +510,23 @@ public sealed class UtilityAgent : INationAgent
                 //   左辺は縮める前の量＝実際に移った量は作りの上で上限の和を超えない・技師の招聘は上限を通らないので入れない。
                 //   (1＋失業) は掛けない＝上限の職の空き（JobRoom）が同じ労働の市場の過不足を読む（思想⑨）。両辺とも千人/四半期。
                 double inflow = w.LastImmigrationDemand;
-                if (w.ImmigrationRestriction != ImmigrationLaw.Closed && inflow > 0 && double.IsFinite(inflow))
+                if (w.ImmigrationRestriction != ImmigrationLaw.Closed && inflow > 0 && double.IsFinite(inflow) && w.Coef.ImmigrationLawTarget > 0)
+                {
+                    // (1458) 旗 1：段の目標＝法の率 1 の上限の州の和 R（今の法に依らない＝Selective が立った次の四半期に同じ D で Closed へ連ならない）と D を比べる。
+                    //   D≦R は Open・D×選別の率≦R は Selective・他は Closed。目標は下げない（作者裁定 F5 2026-09-28：開くのは資本の要求か外圧だけ）。
+                    double capOpen = 0;
+                    foreach (var r in w.Regions)
+                    {
+                        double rc = Territory.CrossBorderRecvCap(r, w.Coef, 1.0);
+                        if (rc > 0) capOpen += rc;   // NaN の上限は 0 の側へ（下の枝と同じ）
+                        if (capOpen >= inflow) break;   // Open が決まったら打ち切る（比べだけ）
+                    }
+                    int lawTarget = capOpen >= inflow ? (int)ImmigrationLaw.Open
+                                  : inflow * w.Coef.ImmigrationSelectiveFrac.Value <= capOpen ? (int)ImmigrationLaw.Selective
+                                  : (int)ImmigrationLaw.Closed;
+                    immWant = System.Math.Max(immWant, lawTarget);
+                }
+                else if (w.ImmigrationRestriction != ImmigrationLaw.Closed && inflow > 0 && double.IsFinite(inflow))
                 {
                     double lawCap = w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value;
                     double capSum = 0;

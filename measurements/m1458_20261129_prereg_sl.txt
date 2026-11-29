@@ -61,11 +61,11 @@
     T1 R＜D≦R÷率（D＝1.5R）：Open から 1 段で Selective・法を Selective にした次の四半期も Selective のまま（旗 0 は Closed へ進む＝赤）。
     T2′ 緩めない（F5）：今の法 Selective・D＝0.75R（R の内＝案 A なら Open）で Selective のまま（旗 0 は 0.5R を超えるので Closed＝赤）。前提＝緩める 1 段が門で止まらない（GateInfo）。
     T3 境：今の法 Selective で D＝1.99R → Selective・D＝2.01R と 2.5R → Closed（旗 0 は 1.99R も Closed＝赤）。
-    T5 NaN の州：州 0 の耕地 NaN（上限 NaN）・他の州の空き 0・D＞0 → 0 として数える＝Open から Selective・Selective から Closed。
+    T5 NaN の州：州 0（和が最初に読む州）の耕地 NaN（上限 NaN）・他の州は空きあり・D＝他の州の R の 0.5 倍 → NaN を 0 と数えて Open のまま（ガードを外すと和が NaN＝Closed の目標で 1 段締める）。
   旗 1 の出力が旗 0 と違う行の数は記録（予言は上の 1）。ヌル腕の幅との比べは記録だけ。
 
 ■ 突然変異ごとにどの門で赤か（㉚・使い捨ての木で確かめ、出力を measurements/m1458_20261129_mutants.txt へ・台本 scripts/instruments/c157sl/mutants.sh）
-  F0 試験の旗を 0（何もしない実装＝旧の規則）→ T1・T2′・T3(1.99) 赤（T5 は緑の見込み＝旧も同じ向き）
+  F0 試験の旗を 0（何もしない実装＝旧の規則）→ T1・T2′・T3(1.99) 赤（T5 は緑の見込み＝旧の枝も同じガード）
   M1 目標を〈今の法＋1〉へ戻す（旗 1 の枝の中で・R＜D なら今の法＋1）→ T1・T3(1.99) 赤（T2′ は D≦R で緑の見込み）
   M2 R を今の法の率で数える（lawCap＝今の法）→ T1 赤（Selective の時 R′＝0.5R・D×0.5＝0.75R＞R′ → Closed）・T3(1.99) 赤（T2′ は 0.375R≦0.5R で緑の見込み）
   M3′ 緩めを許す（immWant＝t）→ T2′ 赤（Open へ 1 段）
@@ -96,3 +96,5 @@
 ■ 記録（門にしない）：lawstep の移民の法の上げと下げの数・国ごとに Selective と Closed へ初めて進んだ年・Selective から 2 四半期以内に Closed の件数・越境の移民の和・米の 1850〜1913 年の受け入れ・旗 1 と旗 0 の違う行の数・ヌル腕の幅との比べ・開幕の 1000 倍以上・名目 GDP 0 の続き・ng.sh（基準 ng1454_20261129）。
 ■ 入れない物：mp の旧の枝（SelfPlay.cs:525〜:536）の焼き込み・Territory と MultiNationSim（hb の持ち物）・率 0.012 と ImmigrationSelectiveFrac の値・PolicyPreferences の POP の好み・SelfPlay.cs の他の行・App・Display・Runner。
 ■ 重なり：hb は Coefficients.p08_audit_soldiers.cs:80〜:83・ImmigrationPrefRoomCapTests.cs:95〜:105＝この線は :87 の直後の 1 行と :69〜:70＝重ならない。m3・lg・zf の持ち主に SelfPlay.cs・AiFirstWaveTests は無い。DormantIdentityTests は各線が自分の行だけ。
+
+■ 追記 2026-11-29（器のコミットの前・腕の前）：T5 の盤面を直した。前の文〈他の州の空き 0・Open から Selective・Selective から Closed〉は、NaN のガードを外す突然変異 M6 でも同じ答え（緑）になる形だった＝上の T5 の文へ替えた。（コミット 063e0aca2 の後・腕の前）。F0 の行の注も〈旧の枝も同じガード〉へ。
