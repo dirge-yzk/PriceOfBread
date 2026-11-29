@@ -290,7 +290,9 @@ public class LayoutTests
         Assert.Equal(new LayoutModel().ToJson(), LayoutModel.FromJson("{壊れた").ToJson());
         Assert.Equal(new LayoutModel().ToJson(), LayoutModel.FromJson("null").ToJson());
         // 壊れた窓の記録は捨てる（知らない窓・背景の窓・要素の数が違う・非有限）
-        var junk = LayoutModel.FromJson("{\"Version\":3,\"Windows\":{\"Nope\":[1,2,3,4],\"Map\":[1,2,500,400],\"Production\":[1,2,500,400],\"Market\":[1,2,3],\"Population\":[1,2,500,400]}}");
+        var junk = LayoutModel.FromJson("{\"Version\":4,\"Windows\":{\"Nope\":[1,2,3,4],\"Map\":[1,2,500,400],\"Production\":[1,2,500,400],\"Market\":[1,2,3],\"Population\":[1,2,500,400]}}");
+        // 窓そのものを流していた版（3）の窓の大きさは読み捨てる（小さく覚えた窓が中身を欄の中で流さないように・2026-11-29）
+        Assert.Null(LayoutModel.FromJson("{\"Version\":3,\"Windows\":{\"Population\":[1,2,500,400]}}").RectOf(Slot.Population));
         Assert.Equal(new WindowRect(1, 2, 500, 400), junk.RectOf(Slot.Population));
         Assert.Null(junk.RectOf(Slot.Market));
         Assert.Null(junk.RectOf(Slot.Map));
@@ -382,6 +384,29 @@ public class LayoutTests
         // 無限の高さ＝最小の高さのまま
         var inf = PagePlan.PlanColumn(col, double.PositiveInfinity);
         Assert.All(inf, x => Assert.Equal(min, x.Height, 6));
+    }
+
+    [Fact]
+    public void 窓の中の列は自然な高さのまま_入らない時は長い欄だけを削る()
+    {
+        double g = PagePlan.SectionGap;
+        var floors = new double[] { 90, 90, 90 };
+        // 入る＝そのまま（引き伸ばさない）。1 px 以内の不足も削らない（矩形の丸めで流しを出さない）
+        var nat = new double[] { 100, 800, 200 };
+        Assert.Equal(nat, PagePlan.FitNatural(nat, [true, true, true], floors, 1100 + 2 * g + 500));
+        Assert.Equal(nat, PagePlan.FitNatural(nat, [true, true, true], floors, 1100 + 2 * g - 0.8));
+        // 300 足りない＝いちばん長い欄だけが 300 縮む（短い欄は流れない）
+        var f = PagePlan.FitNatural(nat, [true, true, true], floors, 800 + 2 * g);
+        Assert.Equal(100, f[0], 6); Assert.Equal(500, f[1], 6); Assert.Equal(200, f[2], 6);
+        // 長い欄が 2 つ＝同じ高さへ揃えて削る
+        f = PagePlan.FitNatural([100, 800, 700], [true, true, true], floors, 1100 + 2 * g);
+        Assert.Equal(100, f[0], 6); Assert.Equal(500, f[1], 6); Assert.Equal(500, f[2], 6);
+        // 縮められない欄は削らない（中身が切れる）＝他の欄が譲る
+        f = PagePlan.FitNatural([100, 800, 700], [true, false, true], floors, 1100 + 2 * g);
+        Assert.Equal(800, f[1], 6); Assert.Equal(1100 - 800, f[0] + f[2], 6);
+        // 床より下へは削らない（床より低い欄はその高さのまま）
+        f = PagePlan.FitNatural([60, 800, 700], [true, true, true], floors, 10);
+        Assert.Equal(60, f[0], 6); Assert.Equal(90, f[1], 6); Assert.Equal(90, f[2], 6);
     }
 
     [Fact]

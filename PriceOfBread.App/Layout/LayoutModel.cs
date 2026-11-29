@@ -216,7 +216,7 @@ public sealed class LayoutModel
         public Dictionary<string, double[]>? Windows { get; set; }   // 窓の名前 → [X, Y, W, H]
     }
 
-    private const int FormatVersion = 3;   // 2＝窓の初めの大きさを小さくした版（旧の大きな窓の大きさを持ち越さない）・3＝初めの大きさで全部が見える版（作者指示 2026-11-23。左右に並べる頁を狭い旧の幅で開くと 1 列に落ちる＝収支が支出と収入を縦に積んでいた）
+    private const int FormatVersion = 4;   // 4＝窓そのものを流さない版（作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」＝旧の版で覚えた小さな窓は中身を欄の中で流してしまう）・2＝窓の初めの大きさを小さくした版（旧の大きな窓の大きさを持ち越さない）・3＝初めの大きさで全部が見える版（作者指示 2026-11-23。左右に並べる頁を狭い旧の幅で開くと 1 列に落ちる＝収支が支出と収入を縦に積んでいた）
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, IncludeFields = false };
 

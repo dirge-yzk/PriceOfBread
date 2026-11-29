@@ -110,6 +110,9 @@ public sealed class WindowLayer : Canvas
     }
 
     /// <summary>開いた窓の置き場を決める：中身の自然な幅と高さ（盤の高さまで）で、既に開いている窓と重ならない次の空き場所へ。州の窓は左上の決まった所（他の窓の邪魔にしない）。</summary>
+    /// <summary>盤に入らない窓を広げて測り直す時の幅の刻み。</summary>
+    private const double WidenStep = 120;
+
     private WindowRect Open(Slot slot, FloatingWindow w)
     {
         if (slot == Slot.Province) return LayoutModel.ProvinceRect(Bounds.Width, Bounds.Height);
@@ -134,14 +137,26 @@ public sealed class WindowLayer : Canvas
             first = false;
             if (height <= maxH) break;
         }
-        // 候補のどれでも盤の高さに入らない時は、盤いっぱいの幅で測り直す（作者の指示 2026-11-29「メニューは必ずスクロールが出ないように」＝窓の中で流さない）
+        // 候補のどれでも盤の高さに入らない時は、幅を盤いっぱいまで少しずつ広げて測り直す（作者の指示 2026-11-29「メニューは必ずスクロールが出ないように」）：
+        // 表を横に何段も並べる欄（FlowTable）は幅が広いほど低くなる＝入る最小の幅を選ぶ。どの幅でも入らなければ最も低い幅（長い一覧は欄の中で流れる）
         if (height > maxH && width < Bounds.Width)
         {
-            w.Page?.Measure(new Size(Bounds.Width - 2, double.PositiveInfinity));
-            double hf = FloatingWindow.TitleHeight + 2 + (w.Page?.DesiredSize.Height ?? 0);
-            if (hf < height) { width = Bounds.Width; height = hf; }
+            for (double cand = Math.Min(Bounds.Width, width + WidenStep); ; cand = Math.Min(Bounds.Width, cand + WidenStep))
+            {
+                w.Page?.Measure(new Size(cand - 2, double.PositiveInfinity));
+                double hf = FloatingWindow.TitleHeight + 2 + (w.Page?.DesiredSize.Height ?? 0);
+                if (hf < height - 0.5) { width = cand; height = hf; }
+                if (height <= maxH || cand >= Bounds.Width) break;
+            }
         }
-        if (height > maxH) BootLog.Write($"窓の中身が盤に入らない：{slot} 自然な高さ {height:F0}／盤 {maxH:F0}（幅 {width:F0}）");
+        if (height > maxH)
+        {
+            // 窓は盤の高さで切り、長い一覧の欄だけを中で流す。どの欄が流れるかを記録に残す（作者への報告の物差し）
+            w.Page?.Measure(new Size(width - 2, maxH - FloatingWindow.TitleHeight - 2));
+            var grid = w.Page is null ? null : Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(w.Page).OfType<PriceOfBread.App.Controls.PageGrid>().FirstOrDefault();
+            string flows = grid is null ? "（欄の並べなし）" : string.Join("・", grid.Squeezed.Select(q => $"{q.Key} {q.Natural:F0}→{q.Given:F0}"));
+            BootLog.Write($"窓の中身が盤に入らない：{slot} 自然な高さ {height:F0}／盤 {maxH:F0}（幅 {width:F0}）・欄の中で流れる欄：{flows}");
+        }
         height = Math.Clamp(height, LayoutModel.MinWindowHeight, Bounds.Height);
         var occupied = _layout!.OpenWindows.Where(s => s != slot && s != Slot.Province).Select(s => _layout.RectOf(s) ?? _layout.AutoRectOf(s)).OfType<WindowRect>().ToList();
         // 3 枚目からの高さの 6 割の上限は外した＝どの窓も開いた時に中身を全部見せる（作者の指示 2026-11-23「全てのタブは、初期サイズで全情報が出るように」）
@@ -162,7 +177,6 @@ public sealed class FloatingWindow : Border
     private readonly Slot _slot;
     private readonly LayoutModel _layout;
     private readonly Border _body = new();
-    private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };   // 窓全体を 1 本で流す（欄ごとの短い流しにしない）
     private readonly Border _titleBar;
     private enum Mode { None, Move, Resize }
     private Mode _mode;
@@ -234,11 +248,13 @@ public sealed class FloatingWindow : Border
 
     public void SetPage(Control? page)
     {
-        if (Page is { } old) { old.DataContext = null; _scroll.Content = null; _body.Child = null; }
+        if (Page is { } old) { old.DataContext = null; _body.Child = null; }
         Page = page;
         if (page is null) return;
-        if (_slot == Slot.Province) _body.Child = page;   // 州の窓は中身の高さに合わせる（流さない）
-        else { _scroll.Content = page; _body.Child = _scroll; }
+        // 窓そのものは流さない（作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」）：ページの欄は自然な高さで並び、
+        // 窓に入らない列だけ長い一覧の欄を削って欄の中で流す（PageGrid.NaturalFit）。州の窓は中身の高さに合わせる
+        if (_slot != Slot.Province) PriceOfBread.App.Controls.PageGrid.SetNaturalFit(_body, true);
+        _body.Child = page;
     }
 
     public void SetFront(bool front)

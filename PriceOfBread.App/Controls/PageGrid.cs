@@ -135,6 +135,27 @@ public static class PagePlan
         return result;
     }
 
+    /// <summary>窓の中の 1 つの列の高さ（作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」「非常に長いもの（外交リストなど）は仕方がない」）：
+    /// 欄は自然な高さのまま（引き伸ばさない）。列が <paramref name="height"/> に入らない時だけ、縮められる欄（<paramref name="shrinkable"/>＝中身が欄の中で流れる）を
+    /// 高い物から順に同じ高さへ揃えて削る（水位を下げる）＝短い欄は流れず、いちばん長い一覧だけが欄の中で流れる。床（<paramref name="floors"/>）より下へは削らない。
+    /// 差が 1 px 以内なら削らない（窓の矩形の丸めで、収まる表に流しが出ないように）。</summary>
+    public static double[] FitNatural(IReadOnlyList<double> naturals, IReadOnlyList<bool> shrinkable, IReadOnlyList<double> floors, double height)
+    {
+        int n = naturals.Count;
+        var result = naturals.ToArray();
+        double avail = height - Math.Max(0, n - 1) * SectionGap;
+        if (result.Sum() <= avail + 1) return result;
+        double fixedSum = 0;
+        for (int i = 0; i < n; i++) if (!shrinkable[i]) fixedSum += naturals[i];
+        double budget = avail - fixedSum;
+        double Floor(int i) => Math.Min(floors[i], naturals[i]);
+        double Used(double level) { double s = 0; for (int i = 0; i < n; i++) if (shrinkable[i]) s += Math.Max(Floor(i), Math.Min(naturals[i], level)); return s; }
+        double lo = 0, hi = n == 0 ? 0 : naturals.Max();
+        for (int it = 0; it < 60; it++) { double mid = (lo + hi) / 2; if (Used(mid) > budget) hi = mid; else lo = mid; }
+        for (int i = 0; i < n; i++) if (shrinkable[i]) result[i] = Math.Max(Floor(i), Math.Min(naturals[i], lo));
+        return result;
+    }
+
     /// <summary>列ごとの幅。重みの宣言があればその比・無ければ均等割り。</summary>
     public static double[] ColumnWidths(int columns, double width, IReadOnlyList<double>? weights = null)
     {
@@ -213,6 +234,15 @@ public sealed class Section : Border
     public double? ContentHeightCap()
         => Body is TableView tv ? PagePlan.HeaderHeight + 1 + PagePlan.BodyPadV + tv.EstimatedHeight() : null;
 
+    /// <summary>欄を自然な高さより低くしても中身が欄の中で流れるか（窓の中で列が入らない時に削ってよい欄・<see cref="PagePlan.FitNatural"/>）。
+    /// 欄そのものが流れる（<see cref="Scrolls"/>）か、中身に自分で流れる表（<see cref="TableView.InnerScroll"/>）を持つ。それ以外を削ると中身が黙って切れる。</summary>
+    public bool CanShrink
+        => Scrolls || (Body is { } b && (b is TableView { InnerScroll: true } || Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(b).OfType<TableView>().Any(t => t.InnerScroll)));
+
+    /// <summary>表の見出しの高さ（中身が表のとき）。削る時の床の見積りに使う。</summary>
+    public double TableChrome
+        => Body is TableView tv ? tv.ChromeHeight() : Body is { } b ? Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(b).OfType<TableView>().Select(t => t.ChromeHeight()).DefaultIfEmpty(0).Max() : 0;
+
     /// <summary>中身の自然な高さで止める欄か（高さを外から決めない中身＝文字と絵の積み重ね。盤のように大きさを自分で決める中身には付けない）。</summary>
     public bool FitContent { get; set; }
 
@@ -237,9 +267,18 @@ public sealed class PageGrid : Panel
     /// <summary>直近の割り当て（撮影の検査用）。</summary>
     public IReadOnlyList<IReadOnlyList<SectionPlace>>? LastPlan => _lastPlan;
 
+    /// <summary>窓の中のページか（浮かぶ窓が中身の入れ物に付ける・子へ受け継ぐ）。真なら高さが決まっていても欄は自然な高さのまま並べ、
+    /// 列が入らない時だけ縮められる欄の高い物から削る（<see cref="PagePlan.FitNatural"/>＝窓そのものは流さない）。偽（背景の生産の枠など）は従来の割り振り（最小の行数と重み）。</summary>
+    public static readonly AttachedProperty<bool> NaturalFitProperty = AvaloniaProperty.RegisterAttached<PageGrid, Control, bool>("NaturalFit", false, inherits: true);
+    public static void SetNaturalFit(Control c, bool v) => c.SetValue(NaturalFitProperty, v);
+    public static bool GetNaturalFit(Control c) => c.GetValue(NaturalFitProperty);
+
+    /// <summary>直近の並べで、自然な高さより低くした欄（鍵・自然な高さ・割り当てた高さ）＝中身が欄の中で流れている欄。窓の層が記録に書く（作者への報告の物差し）。</summary>
+    public IReadOnlyList<(string Key, double Natural, double Given)> Squeezed { get; private set; } = [];
+
     static PageGrid()
     {
-        AffectsMeasure<PageGrid>(TableProperty);
+        AffectsMeasure<PageGrid>(TableProperty, NaturalFitProperty);
     }
 
     /// <summary>画面に付いた直後にもう一度測る（欄の中の表がまだ中身を持たないうちに最初の測りが済み、高さの上限を見落とすことがある・A10）。</summary>
@@ -273,25 +312,44 @@ public sealed class PageGrid : Panel
         if (hidden.Count > 0)
             t = new PageTable(t.Sections.Where(sp => !hidden.Contains(sp.Key)).ToList(), t.Columns3.Select(c => (IReadOnlyList<string>)c.Where(k => !hidden.Contains(k)).ToList()).ToList(), t.ColumnMinWidth, t.ColumnWeights);
         var sections = Children.OfType<Section>().ToDictionary(s => s.Key);
-        if (double.IsPositiveInfinity(h))
+        if (double.IsPositiveInfinity(h) || GetValue(NaturalFitProperty))
         {
-            // 高さに上限が無い（窓の中＝外側を 1 本で流す）：欄は自然な高さ。列ごとに積んだ高さの最大がページの高さ
+            // 高さに上限が無い（窓の高さを決める測り）・窓の中：欄は自然な高さ。列ごとに積んだ高さの最大がページの高さ。
+            // 窓の中で高さが決まっている時は、入らない列だけ縮められる欄を高い物から削る（PagePlan.FitNatural＝窓そのものは流さない）
+            bool finite = !double.IsPositiveInfinity(h);
             var cols = PagePlan.Arrange(t, PagePlan.ColumnCount(w, t));
             var widths = PagePlan.ColumnWidths(cols.Count, w, t.ColumnWeights);
             var natural = new List<IReadOnlyList<SectionPlace>>();
+            var squeezed = new List<(string, double, double)>();
             double tallest = 0;
             for (int i = 0; i < cols.Count; i++)
             {
-                var col = new List<SectionPlace>(); double y = 0;
-                foreach (var sp in cols[i])
+                var col = new List<SectionPlace>();
+                var hs = new double[cols[i].Count]; var shrink = new bool[hs.Length]; var floors = new double[hs.Length];
+                for (int j = 0; j < hs.Length; j++)
                 {
-                    double hh = 0;
-                    if (sections.TryGetValue(sp.Key, out var sec)) { sec.Measure(new Size(widths[i], double.PositiveInfinity)); hh = sec.DesiredSize.Height; }
-                    col.Add(new SectionPlace(sp.Key, hh)); y += hh + PagePlan.SectionGap;
+                    if (!sections.TryGetValue(cols[i][j].Key, out var sec)) continue;
+                    sec.Measure(new Size(widths[i], double.PositiveInfinity)); hs[j] = sec.DesiredSize.Height;
+                    shrink[j] = sec.CanShrink;
+                    floors[j] = PagePlan.HeaderHeight + PagePlan.BodyPadV + sec.TableChrome + 3 * PagePlan.RowHeight;   // 削っても見出しと 3 行は見せる
+                }
+                var fit = finite ? PagePlan.FitNatural(hs, shrink, floors, h) : hs;
+                double y = 0;
+                for (int j = 0; j < hs.Length; j++)
+                {
+                    var key = cols[i][j].Key;
+                    if (fit[j] < hs[j] - 0.5)
+                    {
+                        squeezed.Add((key, hs[j], fit[j]));
+                        if (sections.TryGetValue(key, out var sec)) sec.Measure(new Size(widths[i], fit[j]));
+                    }
+                    col.Add(new SectionPlace(key, fit[j])); y += fit[j] + PagePlan.SectionGap;
                 }
                 natural.Add(col); tallest = Math.Max(tallest, y - PagePlan.SectionGap);
             }
             _lastPlan = natural;
+            Squeezed = squeezed;
+            if (finite) tallest = Math.Min(tallest, h);
             foreach (var c in Children) if (c is not Section) c.Measure(default);
             return new Size(w, Math.Max(0, tallest));
         }
