@@ -10,7 +10,8 @@ FILTER_R="Category!=FullLength$_r"
 # (1461) c157zf：固定の束（㉘ の走査の番人・走査の束・㊴ の計器の束）の絞り方もここ 1 か所に置く（中身と出どころは measurements/m1461_*_prereg_zf.txt）。
 #   pob_filter <束>...   束＝fixed28・scan・ins（1 つ以上・渡した順に 1 つの括弧へ）。返す字＝Category!=FullLength&(FullyQualifiedName~名|…)。知らない束・束なしは 2 で何も出さない。
 #   呼び手が自分のクラスを足す形： F="$(pob_filter fixed28)|FullyQualifiedName~自分のクラス"  ＝& が | より先に結ぶので、FullLength を外すのは固定の束だけ（足したクラスは FullLength を含むまま）。
-FIXED28_CLASSES="DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests ValueCountRatchetTests DerivedValueRatchetTests"
+# (1469) c158zp：fixed28 に InstrumentsTests を足した（README ★(818) の走査の番人＋★(1418) の 2 つ＝㉘ の定義のとおり・理由は measurements/m1469_*_prereg_zp.txt）。split_suite.sh の走査の束は pob_filter scan を読む。
+FIXED28_CLASSES="DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests"
 SCAN_CLASSES="IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests TechLevelRemovalTests OnDoubleReadScanTests NextCapitalHomeFirstTests TerritoryTests RevoltIgnitionTests"
 INS_PATTERNS="Instrument Famine Fiscal Military Revolt WriterRatchet SecessionTreasuryShare"   # クラスの名でなく名の一部（split_suite.sh の ㊴ の字のまま）
 pob_filter() {
