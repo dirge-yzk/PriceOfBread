@@ -1409,7 +1409,7 @@ public sealed class MultiNationSim
             dstA[d] = w.EthnicEnabled
                 ? (1.0 + _coef.EthnicDraw * (1.0 - w.EthnicUnity)) * PoliticalQuantities.Clamp01(PoliticalQuantities.AvgLiteracy(w) / _coef.DiscriminationLiteracy)
                 : 1.0;
-            // 受入の物理上限＝率（ImmigrationReceiveCapPerQuarter/四半期）×移民制限法×（旗 CrossBorderCapByRoom 1＝国内と同じ行き先の空き×(食×住居)^指数・(1443)／0＝行き先の人口×AbsorbCap）。〔履歴 MultiNationSim.cs#152〕
+            // 受入の物理上限＝率（ImmigrationReceiveCapPerQuarter/四半期）×移民制限法×国内と同じ行き先の空き×(食×住居)^指数（(1443)・Territory.CrossBorderRecvCap）。〔履歴 MultiNationSim.cs#152〕
             double lawCap = w.ImmigrationRestriction switch
             {
                 ImmigrationLaw.Selective => _coef.ImmigrationSelectiveFrac.Value,

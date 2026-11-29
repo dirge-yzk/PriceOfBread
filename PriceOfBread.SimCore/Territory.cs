@@ -83,9 +83,7 @@ public static class Territory
 
     private static double ReceiveScale(Region dst, double planned, Coefficients c)
     {
-        double cap = c.ReceiveCapByRoom > 0
-            ? (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst, c) * AbsorbFoodHousing(dst, c)).Value   // (1436) 旗 1＝行き先の空き×率×(食×住居)^指数
-            : (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * dst.SumPopulation() * AbsorbCap(dst, c)).Value;
+        double cap = (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst, c) * AbsorbFoodHousing(dst, c)).Value;   // (1436) 行き先の空き×率×(食×住居)^指数（(1455) で旧の形〔行き先の人口×AbsorbCap〕を消した）
         return planned <= cap ? 1.0 : cap > 0 ? cap / planned : 0.0;
     }
 
@@ -132,31 +130,21 @@ public static class Territory
     /// <summary>(1349) c142ds：行き先の値打ち＝機会×食の充足（残る値打ち StayValue と同じ食の項・持ち分は掛けない）。国内の Step と越境の MultiNationSim.MigrateBetweenNations が旗 DestFoodSymmetric 1 で呼ぶ 1 本。</summary>
     internal static double MoveValue(Region r, double opportunity) => opportunity * r.FoodFill;
 
-    internal static double AbsorbCap(Region? r, Coefficients c)
-    {
-        if (r is null || !(c.ImmigrationAbsorbExponent > 0)) return 1.0;
-        double slack = PoliticalQuantities.Clamp01(r.FoodFill) * PoliticalQuantities.Clamp01(r.HousingFill) * LandFactor(r, r.SumRuralPopulation(), c);
-        if (!(slack > 0)) return 0;
-        return Math.Pow(slack, c.ImmigrationAbsorbExponent);
-    }
-
     /// <summary>(1436) c154ha：受け入れの上限の〈量〉＝行き先の空き（千人）＝農村の空き max(0, 耕地−農村)＋職の空き。耕地 ≥1e8 は土地の制約なし（LandFactor と同じ切り）。
-    /// 国内（ReceiveScale）と越境（MultiNationSim.MigrateBetweenNations・旗 CrossBorderCapByRoom 1）が呼ぶ 1 本。</summary>
+    /// 国内（ReceiveScale）と越境（CrossBorderRecvCap）が呼ぶ 1 本。</summary>
     internal static double ReceiveRoom(Region r, Coefficients c)
         => (r.ArableLand >= 1e8 ? r.ArableLand : Math.Max(0.0, r.ArableLand - r.SumRuralPopulation())) + JobRoom(r, c);
 
-    /// <summary>(1449) 越境の 1 州の受け入れの上限（千人/四半期）＝率×（旗 CrossBorderCapByRoom 1＝行き先の空き×法の率×(食×住居)^指数／0＝行き先の人口×法の率×AbsorbCap）。
+    /// <summary>(1449) 越境の 1 州の受け入れの上限（千人/四半期）＝率×行き先の空き×法の率×(食×住居)^指数（国内の ReceiveScale と同じ空きと同じ (食×住居)^指数・(1443)）。
     /// 読み手＝MultiNationSim.MigrateBetweenNations（州の上限）と SelfPlay の移民制限法の締める条件（旗 ImmigrationPrefReadsRoomCap 1＝今の法の上限の州の和）。</summary>
     internal static double CrossBorderRecvCap(Region r, Coefficients c, double lawCap)
     {
         double capRate = c.ImmigrationReceiveCapPerQuarter.Value;
-        return c.CrossBorderCapByRoom > 0
-            ? capRate * ReceiveRoom(r, c) * lawCap * AbsorbFoodHousing(r, c)
-            : capRate * r.SumPopulation() * lawCap * AbsorbCap(r, c);
+        return capRate * ReceiveRoom(r, c) * lawCap * AbsorbFoodHousing(r, c);
     }
 
     /// <summary>(1436) 職の空き（千人）＝一般の労働の市場の前の清算の足りない量（LastShortage・労働の単位）を頭数へ換えた物。
-    /// 旗 JobRoomSaturating 1（(1443)）＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数）。0＝頭数×不足÷人力の産出（人力の産出 0 は 0）。</summary>
+    /// ＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数・(1443)）。</summary>
     internal static double JobRoom(Region r, Coefficients c)
     {
         if (Catalog.LaborId >= r.Markets.Length) return 0.0;
@@ -168,11 +156,10 @@ public static class Territory
             if (s.GoodId != Catalog.LaborId || s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count) continue;
             heads += r.Pops[s.LaborPopIndex].Size; output += s.Output;
         }
-        if (c.JobRoomSaturating > 0) return heads * shortage / (output + shortage);   // (1443) 不足＞0＝分母は正
-        return output > 0 ? heads * shortage / output : 0.0;
+        return heads * shortage / (output + shortage);   // (1443) 不足＞0＝分母は正
     }
 
-    /// <summary>(1436) 旗 ReceiveCapByRoom 1 の受け入れの能力＝(食×住居)^指数（AbsorbCap の土地の項は空きの量が読む＝同じ原因を 2 回読まない）。</summary>
+    /// <summary>(1436) 受け入れの能力＝(食×住居)^指数（土地は空きの量 ReceiveRoom が読む＝同じ原因を 2 回読まない）。</summary>
     internal static double AbsorbFoodHousing(Region r, Coefficients c)
     {
         if (!(c.ImmigrationAbsorbExponent > 0)) return 1.0;
