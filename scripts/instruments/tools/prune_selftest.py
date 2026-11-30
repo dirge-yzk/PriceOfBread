@@ -3,6 +3,8 @@
 # 期待値は試験の中のリテラルのバイト列から hashlib で独立に作る（prune.py の関数で作らない）。
 # (1469)：E:/PoB_work が無い機械では E: の実物の組を〈飛ばした〉と書いて赤にしない（字の形の確かめは回す）。
 #   POB_SELFTEST_EROOT=<無いフォルダ> を渡すと、E: がある機械でも同じ道を回せる（実物の置き場 EWORK は変えない）。
+# (1475)：実物の組を回すのは〈EROOT がある かつ EWORK の根 E:/PoB_work がある〉時だけ。どちらかが無ければ EWORK に触れない（作らない・消さない）。
+#   飛ばす道の回では突然変異 ME（飛ばす条件でも実物の組を作る）も回し、番人〈飛ばす条件なのに EWORK がある〉の赤を確かめる。
 import sys, os, shutil, hashlib, subprocess, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +12,17 @@ WORK = 'D:/PoB_work/c101sel_work/selftest'
 ALLOW = 'c101sel_work'
 EWORK = 'E:/PoB_work/c101sel_work/selftest_e'   # (1461) E: の側の使い捨て（E:/PoB_work がある時だけ実物を置く）
 EROOT = os.environ.get('POB_SELFTEST_EROOT') or 'E:/PoB_work'   # (1469) あるかどうかを見るフォルダ
+EBASE = 'E:/PoB_work'                           # (1475) EWORK の根（無ければ作らない）
+FORCE_E = False                                 # (1475) 突然変異 ME の差し替え点（飛ばす条件でも実物の組を作る）
 NOTES = []                                      # (1469) 飛ばした組（最後に 1 回だけ書く）
+
+
+def e_skip():
+    """E: の実物の組を飛ばす条件（EROOT か EWORK の根が無い）。"""
+    return not (os.path.isdir(EROOT) and os.path.isdir(EBASE))
+
+
+def e_real(): return FORCE_E or not e_skip()
 
 
 def load(path, name):
@@ -37,7 +49,9 @@ def rm_junction(p):
 def cleanup():
     rm_junction(os.path.join(WORK, 'jt', 'ins'))
     shutil.rmtree(WORK, ignore_errors=True)
-    if not os.path.isdir(EROOT): return
+    try: os.rmdir(os.path.dirname(WORK))        # (1475) 空の時だけ消える（D: の側も空の親を残さない）
+    except OSError: pass
+    if not e_real(): return
     shutil.rmtree(EWORK, ignore_errors=True)
     try: os.rmdir(os.path.dirname(EWORK))       # 空の時だけ消える（他の物があれば残す）
     except OSError: pass
@@ -187,7 +201,7 @@ def scenario(m, ck):
         for p in ('/d/PoB_work/' + nm + '/out/ins', 'E:/PoB_work/' + nm + '/out/ins', 'D:\\PoB_work\\' + nm.upper() + '\\out\\ins',
                   '/d/PoB_work/c101sel_work/' + nm + '/ins', '/e/PoB_work/c101sel_work/x/' + nm + '/ins'):
             if m.guard(p, allow=[nm, ALLOW]) is None: bad.append(f'保護の名：--allow {nm} で guard が {p} を通した')
-    if os.path.isdir(EROOT):     # 実物：生が一致した表だけ消える・同じ場所の keep_dummy は拒まれて無傷
+    if e_real():     # 実物：生が一致した表だけ消える・同じ場所の keep_dummy は拒まれて無傷
         eb = EWORK + '/base'; ei = EWORK + '/out_ib_10/ins'; ek = EWORK + '/keep_dummy/ins'
         shutil.rmtree(EWORK, ignore_errors=True)
         for d_ in (eb, ei, ek): os.makedirs(d_, exist_ok=True)
@@ -201,13 +215,14 @@ def scenario(m, ck):
             rc = m.cmd_prune({'pos': [f, eb], 'verdict-file': evf, 'manifest': EWORK + '/m2.tsv', 'allow': ALLOW})
             if rc == 0 or not os.path.exists(ek + '/t_s1.tsv'): bad.append(f'E：keep_* が {f} の形で拒まれず消えた')
     else:
-        t = f'飛ばした：E: の実物の組（{EROOT} が無い＝刈り込みと keep_* の拒みを実物では回していない・字の形の確かめは回した）'
+        t = f'飛ばした：E: の実物の組（{EROOT if not os.path.isdir(EROOT) else EBASE} が無い＝刈り込みと keep_* の拒みを実物では回していない・字の形の確かめは回した・EWORK は作っていない）'
         if t not in NOTES: NOTES.append(t)
     # 包む／解く
     d = os.path.join(WORK, 'packme'); os.makedirs(d, exist_ok=True); open(d + '/a.tsv', 'wb').write(crlf(ROWS))
     if m.cmd_pack({'pos': [d], 'rm': True, 'allow': ALLOW}) != 0 or os.path.exists(d): bad.append('pack が失敗した')
     if m.cmd_unpack({'pos': [d + '.tar.gz', os.path.join(WORK, 'unp')], 'allow': ALLOW}) != 0 or open(os.path.join(WORK, 'unp', 'packme', 'a.tsv'), 'rb').read() != crlf(ROWS):
         bad.append('unpack の往復が合わない')
+    if e_skip() and os.path.exists(EWORK): bad.append(f'飛ばす条件なのに EWORK がある（{EWORK}）')   # (1475)
     return bad
 
 
@@ -244,5 +259,19 @@ if __name__ == '__main__':
         r = scenario(mutate(n), ck)
         print(f'{n} {desc}：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + r[0] if r else '緑のまま（穴）')); ok &= bool(r)
     cleanup()
+    if e_skip():     # (1475) ME：飛ばす道の回でだけ回す。EWORK が前から無い時だけ作らせ、作った物だけを消す
+        if os.path.exists(EWORK): print('ME：回さない（EWORK が前からある＝触らない）'); ok = False
+        else:
+            had_base = os.path.isdir(EBASE); FORCE_E = True
+            try: r = scenario(load_prune(), ck)
+            except OSError as e: r = None; print(f'ME：飛ばした（E: に作れない＝{type(e).__name__}）')
+            if r is not None:
+                hit = [x for x in r if 'EWORK がある' in x]
+                print('ME 飛ばす条件でも E: の実物の組を作る：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + hit[0] if hit else '緑のまま（穴）')); ok &= bool(hit)
+            cleanup(); FORCE_E = False
+            if not had_base:
+                try: os.rmdir(EBASE)                # ME が作った空の根だけ
+                except OSError: pass
+            if os.path.exists(EWORK): print('ME：片付けの後も EWORK が残った'); ok = False
     for t in NOTES: print(t)
     sys.exit(0 if ok else 1)
