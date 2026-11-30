@@ -364,8 +364,9 @@ public static partial class Instruments
         public long NatNoSellerStock, NatSavZeroLow; public double NatSavSumLow;
         public double ProcWant, ProcGot; public long ProcStockZero, ProcSavBind;   // (1386) 敷きの調達の want・買えた量・在庫 0 で 0 の財×月・貯蓄で削った財×月（Clear で 0）
         public double NeedUsedShare = double.NaN;   // (1137) その年の最後の敷きの月にエンジンが使った need÷計器の目標（Clear で nan）
+        public double GotRail, GotLoco, Paired, UnpRail, UnpLoco;   // (1473) c159pr 州×月の買いの頭と終わりの間に国の全ての州で減った線路の財と機関車の在庫（計器が自分で数える）・その小さい方（対）と残り（Clear で 0）
         public long GnOutViol, G1FormulaOutViol;    // (1137) 計器が自分で組んだ〈産出の比〉の need・φ の混ぜの式と、エンジンの need・倍率が合わない月・側の数
-        public void Clear() { Bought = LaidTerr = DecayLoss = WarLoss = InsRail = PaidRail = PaidRailForeign = 0; Months = G2Rows = G2Viol = G7Excess = G7Fell = G7Lock = G7Hold12 = G1ZeroSides = G1ZeroViol = G1Jump = G1PosSides = G1FormulaViol = G3NoShare = G4Moves = G4Viol = 0; NeedUsedShare = double.NaN; GnOutViol = G1FormulaOutViol = 0; ProcWant = ProcGot = 0; ProcStockZero = ProcSavBind = 0; System.Array.Clear(NatCalls); System.Array.Clear(NatWant); System.Array.Clear(NatGot); NatNoSellerStock = NatSavZeroLow = 0; NatSavSumLow = 0; NatBucket = -1; }
+        public void Clear() { Bought = LaidTerr = DecayLoss = WarLoss = InsRail = PaidRail = PaidRailForeign = 0; Months = G2Rows = G2Viol = G7Excess = G7Fell = G7Lock = G7Hold12 = G1ZeroSides = G1ZeroViol = G1Jump = G1PosSides = G1FormulaViol = G3NoShare = G4Moves = G4Viol = 0; NeedUsedShare = double.NaN; GnOutViol = G1FormulaOutViol = 0; ProcWant = ProcGot = 0; ProcStockZero = ProcSavBind = 0; System.Array.Clear(NatCalls); System.Array.Clear(NatWant); System.Array.Clear(NatGot); NatNoSellerStock = NatSavZeroLow = 0; NatSavSumLow = 0; NatBucket = -1; GotRail = GotLoco = Paired = UnpRail = UnpLoco = 0; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, RailAcc> RailAccs = new();
     internal static RailAcc RailOf(Region r) => RailAccs.GetValue(r, _ => new RailAcc());
@@ -439,6 +440,7 @@ public static partial class Instruments
     internal sealed class RailMonth
     {
         readonly World W; readonly Coefficients C; readonly double Target;
+        readonly double[] SnapRail, SnapLoco;   // (1473) Pre で読んだ国の全ての州の線路の財と機関車の在庫（Post で差を取る）
         readonly Dictionary<Region, double> OutShare;   // (1137) 月の頭（生産の後・敷きの前）に計器が自分で組んだ産出の比
         internal RailMonth(World w, Coefficients c)
         {
@@ -446,7 +448,10 @@ public static partial class Instruments
             bool gate = Discovery.LocomotiveRow < w.Discovered.Length && w.Discovered[Discovery.LocomotiveRow];
             Target = gate ? RailInsTarget(w, c, true) : 0.0;
             OutShare = RailInsOutShares(w);
+            SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
         }
+        /// <summary>(1473) 州 b の財 g の在庫（市場の無い州は 0）。</summary>
+        static double StockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
         /// <summary>敷きの前（減耗の後・買う前）：州の線路と、エンジンが使った need を読む（G7 の〈実際の側〉＝エンジンの need・(1137)。旗 0 では旧の計器の need とビットで同じ）。
         /// gnOutViol：エンジンの need が〈計器の目標×計器の産出の比〉と相対 1e-9 で合わない月（計器は旗を見ない）。</summary>
         internal void Pre(Region r, double need)
@@ -457,6 +462,7 @@ public static partial class Instruments
             double want = Target * (OutShare.TryGetValue(r, out double so) ? so : double.NaN);
             if (!(Math.Abs(need - want) <= 1e-9 * Math.Abs(want))) a.GnOutViol++;
             a.DecayLoss += a.PreDecay - a.TPre; a.Months++;
+            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; SnapRail[i] = StockOf(b, C.RailGoodId); SnapLoco[i] = StockOf(b, C.LocoGoodId); }   // (1473)
         }
         /// <summary>(1386) 敷きの調達 1 回（州×財）：want・買えた量・呼ぶ前の在庫と値段と買い手の貯蓄を、BuyToward が持つ値のまま受け取る（計器は Procure を呼び直さない）。
         /// 在庫 0（または値段 0）で Procure が 0 を返す財×月・買えた量が min(在庫,want) に届かない（＝貯蓄で削った）財×月を、計器の定義で数える。</summary>
@@ -496,6 +502,10 @@ public static partial class Instruments
         internal void Post(Region r, double boughtUnits)
         {
             var a = RailOf(r);
+            double gR = 0, gL = 0;   // (1473) Pre からの在庫の減り（州ごとの差の和）＝この州の買いが国の中で買えた量
+            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; gR += SnapRail[i] - StockOf(b, C.RailGoodId); gL += SnapLoco[i] - StockOf(b, C.LocoGoodId); }
+            double pq = Math.Min(gR, gL);
+            a.GotRail += gR; a.GotLoco += gL; a.Paired += pq; a.UnpRail += gR - pq; a.UnpLoco += gL - pq;
             double tPost = r.RailTrack, dT = tPost - a.TPre;
             double terr = 1.0;
             if (C.RailLayTerrain > 0) { int ti = (int)r.Terrain; terr = ti < C.TerrainRailCost.Length ? C.TerrainRailCost[ti] : 1.0; if (!(terr > 0)) terr = 1.0; }
@@ -599,7 +609,7 @@ public static partial class Instruments
     }
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
-        + "g7ExcessRows\tg7FellRows\tg7LockRows\tg7Hold12Rows\tg1ZeroSides\tg1ZeroViol\tg1JumpRows\tg1PosSides\tg1FormulaViol\trailFreightInsGoldPerYear\trailFreightPaidGoldPerYear\tg3NoShareRows\tg4Moves\tg4Viol\tneedOutShareEnd\tneedUsedShareEnd\tgnOutViol\tg1FormulaOutViol\trailFreightForeignPaidGoldPerYear\tprocureWantUnitsPerYear\tprocureStockZeroGoodMonths\tprocureSavingsBindGoodMonths\tprocureGotUnitsPerYear\ttPreEnd\tnatCallsPhiLow\tnatCallsPhiMid\tnatCallsPhiHigh\tnatWantPhiLow\tnatWantPhiMid\tnatWantPhiHigh\tnatGotPhiLow\tnatGotPhiMid\tnatGotPhiHigh\tnatNoSellerStockGoodMonths\tnatInvestorSavingsSumPhiLow\tnatInvestorSavingsZeroCallsPhiLow";
+        + "g7ExcessRows\tg7FellRows\tg7LockRows\tg7Hold12Rows\tg1ZeroSides\tg1ZeroViol\tg1JumpRows\tg1PosSides\tg1FormulaViol\trailFreightInsGoldPerYear\trailFreightPaidGoldPerYear\tg3NoShareRows\tg4Moves\tg4Viol\tneedOutShareEnd\tneedUsedShareEnd\tgnOutViol\tg1FormulaOutViol\trailFreightForeignPaidGoldPerYear\tprocureWantUnitsPerYear\tprocureStockZeroGoodMonths\tprocureSavingsBindGoodMonths\tprocureGotUnitsPerYear\ttPreEnd\tnatCallsPhiLow\tnatCallsPhiMid\tnatCallsPhiHigh\tnatWantPhiLow\tnatWantPhiMid\tnatWantPhiHigh\tnatGotPhiLow\tnatGotPhiMid\tnatGotPhiHigh\tnatNoSellerStockGoodMonths\tnatInvestorSavingsSumPhiLow\tnatInvestorSavingsZeroCallsPhiLow\tprocureGotRailUnitsPerYear\tprocureGotLocoUnitsPerYear\tpairedUnitsPerYear\tunpairedRailUnitsPerYear\tunpairedLocoUnitsPerYear";
 
     /// <summary>年の終わり：全ての国の全ての州の行（州の線路・計器の need と φ・門の数）。旗 0 の世界でも書く（線路は 0・G1 の T＝0 の側の数）。</summary>
     static void TrRailRows(Sink sk, MultiNationSim sim, int year)
@@ -621,7 +631,7 @@ public static partial class Instruments
                     L(a.Months), F(a.Bought), F(a.LaidTerr), L(a.G2Rows), L(a.G2Viol), F(a.DecayLoss), F(a.WarLoss),
                     L(a.G7Excess), L(a.G7Fell), L(a.G7Lock), L(a.G7Hold12), L(a.G1ZeroSides), L(a.G1ZeroViol), L(a.G1Jump), L(a.G1PosSides), L(a.G1FormulaViol), F(a.InsRail), F(a.PaidRail), L(a.G3NoShare), L(a.G4Moves), L(a.G4Viol),
                     F(outSh[r]), F(a.NeedUsedShare), L(a.GnOutViol), L(a.G1FormulaOutViol), F(a.PaidRailForeign), F(a.ProcWant), L(a.ProcStockZero), L(a.ProcSavBind), F(a.ProcGot), F(a.TPre),
-                    L(a.NatCalls[0]), L(a.NatCalls[1]), L(a.NatCalls[2]), F(a.NatWant[0]), F(a.NatWant[1]), F(a.NatWant[2]), F(a.NatGot[0]), F(a.NatGot[1]), F(a.NatGot[2]), L(a.NatNoSellerStock), F(a.NatSavSumLow), L(a.NatSavZeroLow)));
+                    L(a.NatCalls[0]), L(a.NatCalls[1]), L(a.NatCalls[2]), F(a.NatWant[0]), F(a.NatWant[1]), F(a.NatWant[2]), F(a.NatGot[0]), F(a.NatGot[1]), F(a.NatGot[2]), L(a.NatNoSellerStock), F(a.NatSavSumLow), L(a.NatSavZeroLow), F(a.GotRail), F(a.GotLoco), F(a.Paired), F(a.UnpRail), F(a.UnpLoco)));
                 a.PhiPrev = RailInsPhi(r.RailTrack, tg * share);   // 年の終わりの φ＝次の年の国の中の買いの束を決める
                 a.Clear();
             }

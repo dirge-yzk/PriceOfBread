@@ -172,6 +172,13 @@ public static class Transport
             }
             int buyerIdx = rail ? r.InvestorPopIndex : (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex);
             var investor = r.Pops[buyerIdx];
+            if (byReg && c.RailPairedBuy > 0)
+            {
+                var (pairedUnits, pairedAdd) = BuyPaired(w, c, r, goods, perGood, investor, target, basis, terrLay, rm);
+                addTotal += pairedAdd;
+                rm?.Post(r, pairedUnits);
+                continue;
+            }
             double steamGate = rail ? 0.0 : Discovery.GoodGate(r, c.ShipTier2GoodId);
             double steamMult = c.ShipTier2CapMult * steamGate / era;
             int pick = -1;
@@ -217,6 +224,85 @@ public static class Transport
         return (addTotal, addSteam);
     }
 
+    /// <summary>(1473) c159pr 旗 RailPairedBuy：州 r の線路の財と機関車（goods）を対で買う。先に財ごとの買える量（州の在庫・国の中の候補の在庫）と貯蓄で買える量を見て、
+    /// 全ての財に同じ量 x＝min(want, 財ごとの買える量, 貯蓄で買える量) を買う（片方だけで線路を足さない・余りは市場の在庫に残す）。
+    /// 貯蓄で買える量：費用 C(x)＝Σ[州の値段×min(x, 州の在庫)＋運賃つきの値段×max(0, x−州の在庫)]（折れ目は州の在庫）が貯蓄に等しくなる x を区分の中で解く。
+    /// 州の市場の需要は財ごとに want のまま記帳する（足りない側の需要を消さない）。後の財は前の財の買えた量を超えて買わない（丸めの分）。線路は全ての財を買い終えてから財の順に足す。
+    /// 戻り値＝(買えた単位の和, 足した容量の和)。</summary>
+    private static (double Units, double Add) BuyPaired(World w, Coefficients c, Region r, int[] goods, double want, Pop investor, double target, (double Even, double TotalPot) basis, double terrLay, Instruments.RailMonth? rm)
+    {
+        int n = goods.Length;
+        var loc = new double[n]; var nat = new NationalSrc[n]; var natQ = new double[n]; var got = new double[n];
+        bool nationalOn = c.RailProcureNational > 0;
+        double x = want;
+        for (int k = 0; k < n; k++)
+        {
+            int gi = goods[k];
+            if (gi < 0 || gi >= r.Markets.Length) { x = 0; continue; }
+            var m = r.Markets[gi];
+            loc[k] = m.Stock > 1e-9 && m.Price > 1e-9 ? m.Stock : 0.0;
+            if (nationalOn && want - loc[k] > 1e-9)
+            {
+                nat[k] = NationalSource(w, c, r, gi, target, basis);
+                if (nat[k].Src is { } s) natQ[k] = s.Markets[gi].Stock;
+            }
+            x = System.Math.Min(x, loc[k] + natQ[k]);
+        }
+        double Cost(double q)
+        {
+            double t = 0;
+            for (int k = 0; k < n; k++)
+            {
+                int gi = goods[k];
+                if (gi < 0 || gi >= r.Markets.Length) continue;
+                double ql = System.Math.Min(q, loc[k]);
+                t += r.Markets[gi].Price * ql + nat[k].Unit * System.Math.Max(0, q - ql);
+            }
+            return t;
+        }
+        double sav = Budget(investor);
+        if (x > 1e-9 && Cost(x) > sav)
+        {
+            var bps = new List<double>(n + 1);
+            for (int k = 0; k < n; k++) if (loc[k] > 0 && loc[k] < x) bps.Add(loc[k]);
+            bps.Sort(); bps.Add(x);
+            double lo = 0, cLo = 0, xb = 0;
+            foreach (double bp in bps)
+            {
+                double cb = Cost(bp);
+                if (cb > sav) { xb = cb > cLo ? lo + (bp - lo) * ((sav - cLo) / (cb - cLo)) : lo; break; }
+                lo = bp; cLo = cb;
+            }
+            x = xb;
+        }
+        double cap = x;
+        for (int k = 0; k < n; k++)
+        {
+            int gi = goods[k];
+            if (gi < 0 || gi >= r.Markets.Length) continue;
+            var m = r.Markets[gi];
+            double q = cap;
+            double req = System.Math.Min(q, loc[k]);
+            double stk0 = 0, pr0 = 0;
+            if (rm is not null) { stk0 = m.Stock; pr0 = m.Price; }
+            double buy = 0;
+            if (req > 1e-9) { m.LastDemand += want - req; buy = InternationalMarket.Procure(w, r, gi, req, investor); }
+            else m.LastDemand += want;
+            rm?.Procured(r, want, buy, stk0, pr0);
+            if (nationalOn && q - buy > 1e-9) { rm?.NatPre(w, r, gi, q - buy, investor); double natGot = ProcureNationalFrom(w, gi, q - buy, investor, nat[k]); buy += natGot; rm?.NatPost(r, natGot); }
+            got[k] = buy;
+            cap = System.Math.Min(cap, buy);
+        }
+        double units = 0, add = 0;
+        for (int k = 0; k < n; k++)
+        {
+            if (!(got[k] > 1e-9)) continue;
+            double a = got[k] * c.TransportCapPerUnit;
+            r.RailTrack += a / terrLay; units += got[k]; add += a;
+        }
+        return (units, add);
+    }
+
     /// <summary>(1407) c150rp 旗 RailProcureNational：州 r の在庫で足りない線路・機関車（deficit 単位）を、同じ国（w）の他の州のうち陸の運賃つきの値段が一番安い 1 州の在庫から、r の投資家が買う。
     /// 売り買いは Procure を売り手の州で呼ぶ（売り手の州の在庫・売り上げ・需要の記帳と、売り手の生産者への払いは州の調達と同じ道）。
     /// 運賃＝荷価×FreightRatePer10Mm×陸の等価距離÷DistanceNormKm。陸の等価距離は清算の陸の道（BilateralMarket.PairKmCore の viaLand）と同じ形＝道の距離×½×(両端の陸の倍率の和)・陸の倍率＝((1−φ)×馬の地形の費用＋φ×鉄道の地形の費用×RailCostFraction)×LandSeaCostRatio（清算の旗 RailByRegion の枝と同じ）。
@@ -225,8 +311,18 @@ public static class Transport
     internal static double ProcureNational(World w, Coefficients c, Region r, int gi, double deficit, Pop investor, double target, (double Even, double TotalPot) basis)
     {
         if (!(deficit > 1e-9) || !(c.LandRouteEnabled > 0)) return 0;
+        return ProcureNationalFrom(w, gi, deficit, investor, NationalSource(w, c, r, gi, target, basis));
+    }
+
+    /// <summary>(1473) ProcureNational の候補の選び（買わない・読むだけ）：同じ国の他の州のうち、在庫と値段が立ち陸の道でつながる州で、運賃つきの値段が一番安い 1 州。
+    /// 候補なし（陸の道の旗 0・座標なし・在庫のある州なし）は Src＝null。Unit＝値段×(1＋運賃の率)・Fr＝運賃の率・K と RailK は売り手の州の陸の倍率・KA と RailKA は買い手の州の陸の倍率。</summary>
+    internal readonly record struct NationalSrc(Region? Src, double Unit, double Fr, double K, double RailK, double KA, double RailKA);
+
+    internal static NationalSrc NationalSource(World w, Coefficients c, Region r, int gi, double target, (double Even, double TotalPot) basis)
+    {
+        if (!(c.LandRouteEnabled > 0)) return default;
         var ca = Climate.CityCoord(r.Name);
-        if (ca.Lat == 0 && ca.Lon == 0) return 0;
+        if (ca.Lat == 0 && ca.Lon == 0) return default;
         var (kA, railKA) = LandMul(w, c, r, target, basis);
         Region? src = null; double bestUnit = 0, bestFr = 0, bestK = 0, bestRailK = 0;
         foreach (var b in w.Regions)
@@ -243,8 +339,18 @@ public static class Transport
             double unit = mb.Price * (1.0 + fr);
             if (src is null || unit < bestUnit) { src = b; bestUnit = unit; bestFr = fr; bestK = kB; bestRailK = railKB; }
         }
-        if (src is null) return 0;
-        double take = System.Math.Min(deficit, System.Math.Max(0, investor.Savings.Value) / bestUnit);
+        return new NationalSrc(src, bestUnit, bestFr, bestK, bestRailK, kA, railKA);
+    }
+
+    /// <summary>(1473) 投資家の使える貯蓄（負は 0）。</summary>
+    private static double Budget(Pop p) => System.Math.Max(0, p.Savings.Value);
+
+    /// <summary>(1473) ProcureNational の買いの側：選んだ候補 ns から deficit 単位まで（貯蓄÷運賃つきの値段で縛る）買い、運賃を払う。戻り値＝買えた単位。</summary>
+    private static double ProcureNationalFrom(World w, int gi, double deficit, Pop investor, NationalSrc ns)
+    {
+        if (ns.Src is not { } src) return 0;
+        double bestUnit = ns.Unit, bestFr = ns.Fr, bestK = ns.K, bestRailK = ns.RailK, kA = ns.KA, railKA = ns.RailKA;
+        double take = System.Math.Min(deficit, Budget(investor) / bestUnit);
         if (!(take > 1e-9)) return 0;
         double px = src.Markets[gi].Price;
         double got = InternationalMarket.Procure(w, src, gi, take, investor);
