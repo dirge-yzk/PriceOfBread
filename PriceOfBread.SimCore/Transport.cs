@@ -12,7 +12,7 @@ public static class Transport
         else w.RailCapacity = System.Math.Max(0, w.RailCapacity * (1 - c.TransportDecay));
         w.ShipCapacity = System.Math.Max(0, w.ShipCapacity * (1 - c.TransportDecay));
         double target = Target(w, c);
-        double railGate = Discovery.RailTransport(c.RailBuyGateWorld > 0 ? w.WorldDiscovered ?? w.Discovered : w.Discovered) ? 1.0 : 0.0;   // (1457) RailBuyGateWorld：未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
+        double railGate = RailBuyGate(w, c) ? 1.0 : 0.0;   // (1457) RailBuyGateWorld：未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
         BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], target * railGate, rail: true, 1.0, rm);
         const double era = 1.0;   // 時代係数は恒等 1（Coefficients.EraFactor は 1.0 を返す＝係数 EraColonyCoal は (1154) で削除）
         double shipBefore = w.ShipCapacity;
@@ -389,4 +389,7 @@ public static class Transport
         double m1 = (1.0 - phi) * bh + phi * br;
         return (m1 * c.LandSeaCostRatio, phi * br * c.LandSeaCostRatio);
     }
+
+    /// <summary>(1477) 線路と機関車を買う門（Step の railGate と計器 trrail_s・trnation_s が同じ式を読む）。旗 RailBuyGateWorld＝1 は世界の発見の和（単独の世界は自国）・0 は自国の発見。</summary>
+    internal static bool RailBuyGate(World w, Coefficients c) => Discovery.RailTransport(c.RailBuyGateWorld > 0 ? w.WorldDiscovered ?? w.Discovered : w.Discovered);
 }

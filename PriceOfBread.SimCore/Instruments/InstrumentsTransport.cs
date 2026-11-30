@@ -445,7 +445,7 @@ public static partial class Instruments
         internal RailMonth(World w, Coefficients c)
         {
             W = w; C = c;
-            bool gate = Discovery.LocomotiveRow < w.Discovered.Length && w.Discovered[Discovery.LocomotiveRow];
+            bool gate = Transport.RailBuyGate(w, c);   // (1477) 門の bool だけはエンジンの関数を読む（写しは旗 RailBuyGateWorld の点火で古くなった）
             Target = gate ? RailInsTarget(w, c, true) : 0.0;
             OutShare = RailInsOutShares(w);
             SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
@@ -619,7 +619,7 @@ public static partial class Instruments
         {
             var w = n.World; var c = w.Coef; string nation = NameOf(w);
             if (w.Regions.Count == 0) continue;
-            bool gate = Discovery.LocomotiveRow < w.Discovered.Length && w.Discovered[Discovery.LocomotiveRow];
+            bool gate = Transport.RailBuyGate(w, c);   // (1477)
             double tg = RailInsTarget(w, c, true);
             var outSh = RailInsOutShares(w);   // (1137) 年の終わりの計器の産出の比
             foreach (var r in w.Regions)
