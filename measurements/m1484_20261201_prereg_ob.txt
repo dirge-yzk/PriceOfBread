@@ -93,3 +93,14 @@
   T2＝同じ形で再配分の速さ（Mobility＝エンジンの読み手は PopDecision.cs だけ）を 0 に。μ4 で赤の見込み。
   期待は係数の値から作らない（食い違いの有無だけ・置いた直後は同じ、を対照に置く）。
 - 試験の数の予言の直し：−9＋2＋2＝−5。3436 → 3431。[4] の宣言は --tests-delta -5 に改める（結果の後の変更ではなく、[3] に先に書いた分かれ道）。
+
+〈追記 2・突然変異の 2 回目・statediff・フルスイートの後〉（2026-12-01）
+- 突然変異（木 1ca6c82d5・measurements/m1484_20261201/mutation.txt）：4 本とも赤。
+  μ1＝ImmigrationDemandSaveObTests の T1・T2。μ2＝StartWarmupTests2〈助走は資本を一切育てない〉。
+  μ3＝WarmupCallSiteObTests の T1 だけ（T2 は緑＝向きが分かれている）。μ4＝WarmupCallSiteObTests の T2 と UrxInstrumentTests〈往復の積みの純は都市の規模の差に合い_州の生産の列は工場の表と合う〉。
+- statediff（基点 4c1bfd9a4 の木とこの線の木・種 1789・12 四半期・深さ 6）：一致（13 点・49206 群）。係数の欄は道具の決まりで比べの外。
+- フルスイート（木 4016026fd＝SimCore は 1ca6c82d5 と同じ・split_suite.sh・5 本の同時の流し・SKIPINS=1・measurements/m1484_20261201/suite.txt）：
+  合計 3431・合格 3429・失敗 0・スキップ 2（元からの Skip の 2 本）・--list-tests と一致・FullLength 4/4。壁＝H1 611・H2 659・I1 663・I2 776・R 814 秒。
+  savetest OK（最大相対差 0.0E+000）・leakhunt 完走（保存則違反なし）。
+- Runner の隔離ビルド：0 エラー（項 3・項 2 の後の木）。
+- [4] の宣言の確定：--tests-delta -5 だけ。
