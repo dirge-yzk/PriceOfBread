@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 /// 盤面は試験の中で置く（英と仏の 2 国・seed 1789・外交は凍結・1 四半期回した後）。英＝機関車を発見済みの売り手・仏＝買い手（未発見か発見済み）。
 /// 鎖：仏の Transport.Step が機関車を買いに行く（在庫 0 の州＝需要だけが立つ）→ 清算 Market.Step で英から輸入 → AccumulateDiscovery の接触 → 次の Transport.Step で輸入した在庫を買って線路。
 /// 清算の行の眠り（ClearingIdleSearchQuarters＝4 の順番）は盤面で 0 に置く（1 回の清算で行を必ず読む）。売り手の州には在庫と産出の流れ（LastProduced）を置く（清算の売りの上界は流れで決まる）。
-/// T1：旗 1 では未発見の仏が機関車を輸入し、機関車の行の接触（DiscoveryImportQ）が機関車の越境の額以上に立ち、線路が敷かれる／旗 0 では機関車の需要も輸入も接触も線路も 0（今の形の錠）。
+/// T1：未発見の仏が機関車を輸入し、機関車の行の接触（DiscoveryImportQ）が機関車の越境の額以上に立ち、線路が敷かれる（(1485) c161tb で旗を焼き込み、旗 0 の行〔需要も輸入も接触も線路も 0〕を消した）。
 /// T2：世界に発見済みの国が無い盤面（単独の国・世界の和に機関車の行なし）では、在庫と貯蓄があっても買わない（対照＝同じ盤面で世界の和に機関車の行を立てると買う）。
 /// T3：買い手が発見済みなら、機関車を輸入しても接触は貯まらない（BilateralMarket.AccumulateDiscovery の述語）。
 /// 突然変異（使い捨て・measurements/m1457_20261129_mut/）：M1 railGate を自国の発見へ戻す→T1 赤／M2 railGate を常に 1→T2 赤／M3 接触の述語の !Known(kb) を外す→T3 赤／M4 買った機関車を線路に足さない→T1(旗1) 赤（(1473) の後の盤面＝2 回目の Step の前に線路の財を各州に 1e4 置き線路を 0 へ戻す・線路は線路の財と機関車を対で買った分だけ立つ＝(1457) の〈線路の財の在庫を 0 に置く〉盤面は旧の規則）。
@@ -23,11 +23,11 @@ public class RailBuyGateWorldTests
     private static double Sum(World w, System.Func<Market, double> f) { double s = 0; foreach (var r in w.Regions) s += f(r.Markets[w.Coef.LocoGoodId]); return s; }
 
     /// <summary>戻り値：仏の機関車の需要（1 回目の Transport.Step の後）・機関車の越境の額（DiscoveryGoodFlowQ）・仏の機関車の行の接触（DiscoveryImportQ）・仏の機関車の輸入の量・仏の線路の和（2 回目の Transport.Step の後）。</summary>
-    private static (double Demand, double Flow, double Contact, double Import, double Rail) Chain(double flag, bool buyerKnows)
+    private static (double Demand, double Flow, double Contact, double Import, double Rail) Chain(bool buyerKnows)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();   // 産出と値段が載った盤面（世界の和もここで配られる）
-        foreach (var n in sim.Nations) { n.World.Coef.RailBuyGateWorld = flag; n.World.Coef.ClearingIdleSearchQuarters = 0; }
+        foreach (var n in sim.Nations) n.World.Coef.ClearingIdleSearchQuarters = 0;
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World; var c = fr.Coef;
         uk.Discovered[LocoRow] = true; fr.Discovered[LocoRow] = buyerKnows;
         Assert.NotNull(fr.WorldDiscovered);
@@ -77,25 +77,16 @@ public class RailBuyGateWorldTests
         return (demand, flow, contact, imp, rail);
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(0)]
-    public void T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(int flag)
+    /// <summary>(1485) c161tb：旗 RailBuyGateWorld を焼き込んだ＝旗 0 の行（自国が未発見なら需要も接触も線路も 0）は消した。〈世界が未発見なら買わない〉の対照は T2。</summary>
+    [Fact]
+    public void T1_未発見の国は機関車を輸入して接触が立ち線路が敷かれる()
     {
-        var (demand, flow, contact, imp, rail) = Chain(flag, buyerKnows: false);
+        var (demand, flow, contact, imp, rail) = Chain(buyerKnows: false);
         string s = $"需要 {demand:R}・越境の額 {flow:R}・接触 {contact:R}・輸入 {imp:R}・線路 {rail:R}";
-        if (flag == 1)
-        {
-            Assert.True(demand > 0, "旗 1：機関車の需要が立たない " + s);
-            Assert.True(imp > 0 && flow > 0, "旗 1：機関車を輸入していない " + s);
-            Assert.True(contact >= flow * (1 - 1e-12), "旗 1：接触が機関車の越境の額に届かない " + s);
-            Assert.True(rail > 0, "旗 1：線路が敷かれない " + s);
-        }
-        else
-        {
-            Assert.True(demand == 0 && imp == 0 && flow == 0 && rail == 0, "旗 0：" + s);
-            Assert.True(contact == 0, "旗 0：" + s);
-        }
+        Assert.True(demand > 0, "機関車の需要が立たない " + s);
+        Assert.True(imp > 0 && flow > 0, "機関車を輸入していない " + s);
+        Assert.True(contact >= flow * (1 - 1e-12), "接触が機関車の越境の額に届かない " + s);
+        Assert.True(rail > 0, "線路が敷かれない " + s);
     }
 
     [Fact]
@@ -106,7 +97,6 @@ public class RailBuyGateWorldTests
             var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
-            c.RailBuyGateWorld = 1;
             w.Discovered[LocoRow] = false;
             Assert.NotNull(w.WorldDiscovered);
             w.WorldDiscovered![LocoRow] = worldKnows;
@@ -138,7 +128,7 @@ public class RailBuyGateWorldTests
     [Fact]
     public void T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない()
     {
-        var (demand, flow, contact, imp, rail) = Chain(1, buyerKnows: true);
+        var (demand, flow, contact, imp, rail) = Chain(buyerKnows: true);
         string s = $"需要 {demand:R}・越境の額 {flow:R}・接触 {contact:R}・輸入 {imp:R}・線路 {rail:R}";
         Assert.True(imp > 0 && flow > 0, "前提：発見済みの仏が機関車を輸入していない " + s);
         Assert.True(contact == 0, "発見済みの買い手に接触が貯まった " + s);

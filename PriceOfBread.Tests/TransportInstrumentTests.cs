@@ -529,19 +529,17 @@ public class TransportInstrumentTests
     /// <summary>
     /// (1477) c160tw：trrail_s の門の写し（needEnd・needUsedShareEnd・gnOutViol）はエンジンの買う門（Transport.RailBuyGate＝旗 RailBuyGateWorld）を読む。
     /// 盤面：最初の四半期の後から、仏の機関車の行を未発見・英を発見済みに置く（世界の和は発見済み）。旗 1＝仏の行に needEnd＞0・敷きの月のある行の gnOutViol の和 0。
-    /// 旗 0＝仏の needEnd は全て 0。trnation_s の railGateFlag（自国）と railGateWorldFlag（エンジンの門）・年の終わりの在庫の列は、試験が盤面から自分で数える。
+    /// trnation_s の railGateFlag（自国）と railGateWorldFlag（エンジンの門）・年の終わりの在庫の列は、試験が盤面から自分で数える。
+    /// (1485) c161tb：旗 RailBuyGateWorld を焼き込んだ＝旗 0 の行（仏の needEnd は全て 0）は消した。
     /// </summary>
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void 線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る(double flag)
+    [Fact]
+    public void 線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る()
     {
         int loco = Discovery.LocomotiveRow;
         void Force(MultiNationSim s, int q)
         {
             foreach (var n in s.Nations)
             {
-                n.World.Coef.RailBuyGateWorld = flag;
                 n.World.Discovered[loco] = Instruments.NameOf(n.World) == "イギリス";
                 if (n.World.WorldDiscovered is { } wd) wd[loco] = true;
             }
@@ -551,7 +549,7 @@ public class TransportInstrumentTests
         {
             string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
             // 突然変異 μ3 の材料（scripts/instruments/c160tw/mut.py）：口 POB_TW_KEEP があれば、旗 1 の盤面の 2 表を判定の前に写す（無ければ何もしない）
-            if (flag > 0 && Environment.GetEnvironmentVariable("POB_TW_KEEP") is { Length: > 0 } keep)
+            if (Environment.GetEnvironmentVariable("POB_TW_KEEP") is { Length: > 0 } keep)
             {
                 System.IO.Directory.CreateDirectory(keep);
                 foreach (string f in new[] { "trrail", "trnation" }) System.IO.File.Copy(P(f), System.IO.Path.Combine(keep, f + "_s1789.tsv"), true);
@@ -568,21 +566,12 @@ public class TransportInstrumentTests
             var urow = nr.Single(r => Str(nh, r, "nation") == "イギリス" && (int)Col(nh, r, "year") == lastYear);
             Assert.Equal("0", Str(nh, nrow, "railGateFlag"));
             Assert.Equal("1", Str(nh, urow, "railGateFlag"));
-            if (flag > 0)
-            {
-                Assert.True(needSum > 0, "旗 1：自国が未発見・世界が発見済みの仏の needEnd が全て 0（門の写しが自国の発見を読んでいる）");
-                var laid = fr.Where(r => Col(rh, r, "monthsCount") > 0).ToList();
-                Assert.True(laid.Count > 0, "対照：仏に敷きの月のある州が無い（エンジンの門が開いていない）");
-                Assert.Equal(0.0, laid.Sum(r => Col(rh, r, "gnOutViol")));
-                Assert.Contains(laid, r => double.IsFinite(Col(rh, r, "needUsedShareEnd")) && Col(rh, r, "needUsedShareEnd") > 0);
-                Assert.Equal("1", Str(nh, nrow, "railGateWorldFlag"));
-            }
-            else
-            {
-                Assert.Equal(0.0, needSum);
-                Assert.All(fr, r => Assert.Equal(0.0, Col(rh, r, "monthsCount")));
-                Assert.Equal("0", Str(nh, nrow, "railGateWorldFlag"));
-            }
+            Assert.True(needSum > 0, "自国が未発見・世界が発見済みの仏の needEnd が全て 0（門の写しが自国の発見を読んでいる）");
+            var laid = fr.Where(r => Col(rh, r, "monthsCount") > 0).ToList();
+            Assert.True(laid.Count > 0, "対照：仏に敷きの月のある州が無い（エンジンの門が開いていない）");
+            Assert.Equal(0.0, laid.Sum(r => Col(rh, r, "gnOutViol")));
+            Assert.Contains(laid, r => double.IsFinite(Col(rh, r, "needUsedShareEnd")) && Col(rh, r, "needUsedShareEnd") > 0);
+            Assert.Equal("1", Str(nh, nrow, "railGateWorldFlag"));
             Assert.Equal("1", Str(nh, urow, "railGateWorldFlag"));
             // 年の終わりの在庫の列＝走らせた後の盤面の州の在庫の和（試験が自分で足す）
             var c = frW.Coef; double sr = 0, sl = 0;
