@@ -1,0 +1,2 @@
+# (1478) c160lw statediff（scripts/instruments/statediff/statediff.sh 基点 479b5c4ac・線 61426163e・種 1789・12 四半期）
+一致：13 点（四半期 0～12）・49206 群
