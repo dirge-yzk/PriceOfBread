@@ -36,6 +36,7 @@ public static partial class Instruments
     [System.ThreadStatic] static object? _invfinKey;
     [System.ThreadStatic] static int _invfinCall;
     [System.ThreadStatic] static InvfinStep? _invfinStep;
+    [System.ThreadStatic] static int _invfinEntries;   // 受け口に入った回数（On が切れている時に 0 のままであることを試験が見る）
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, InvfinSink> InvfinSinks = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, InvfinNat> InvfinNats = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, InvfinReg> InvfinRegs = new();
@@ -53,7 +54,9 @@ public static partial class Instruments
     /// <summary>試験用：溜めた invfin_s の行（quarter の列を付ける前）。</summary>
     internal static string InvfinPeek() => _invfinBuf?.ToString() ?? "";
     /// <summary>試験用：溜めた行と呼びの数えを捨てる。</summary>
-    internal static void InvfinReset() { _invfinBuf = null; _invfinKey = null; _invfinCall = 0; _invfinStep = null; }
+    internal static void InvfinReset() { _invfinBuf = null; _invfinKey = null; _invfinCall = 0; _invfinStep = null; _invfinEntries = 0; }
+    /// <summary>試験用：受け口に入った回数。</summary>
+    internal static int InvfinEntries => _invfinEntries;
 
     /// <summary>国の投資家（CapitalMarket.IsInvestor）の貯蓄の和：資本家・他の階級（符号つき）と max(0, 貯蓄) の和。</summary>
     static void InvfinScan(World w, out double cap, out double oth, out double pos)
@@ -99,6 +102,7 @@ public static partial class Instruments
     /// <summary>CapitalMarket.Step の distrust の行の直後：エンジンの局所の不信を受ける（国内の逃避の前＝自分の番の前の値もここで読む）。</summary>
     internal static void InvfinDistrust(IReadOnlyList<Simulation> nations, int i, double distrust)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (InvfinOpen(nations, i) is { } st) st.Distrust[i] = distrust;
     }
@@ -106,6 +110,7 @@ public static partial class Instruments
     /// <summary>CapitalMarket.Step の want の行の直後（TakeGold の前）：エンジンの局所の請求を受ける。</summary>
     internal static void InvfinWant(IReadOnlyList<Simulation> nations, int i, double want)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (InvfinOpen(nations, i) is { } st) st.Want[i] = want;
     }
@@ -113,6 +118,7 @@ public static partial class Instruments
     /// <summary>国 <paramref name="i"/> の番の中の印：slot 1＝国内の逃避の後・2＝外資の逃避の後・3＝配当と落としの後。前の印からの貯蓄の減りを取られた額として読む。</summary>
     internal static void InvfinMark(IReadOnlyList<Simulation> nations, int i, int slot)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (InvfinOpen(nations, i) is not { } st) return;
         var w = nations[i].World;
@@ -129,6 +135,7 @@ public static partial class Instruments
     /// <summary>国のループの外の段：phase 0＝ループの後（他国の逃避の受け）・1＝還流の後・2＝新規の流れの後・3＝Step の末（外債の利子の後・行を溜める）。</summary>
     internal static void InvfinStage(IReadOnlyList<Simulation> nations, int phase)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         var st = _invfinStep;
         if (st is null || !st.Live || st.N != nations.Count) return;
@@ -173,6 +180,7 @@ public static partial class Instruments
     /// <summary>Credit.Step の貸しの段の前（slot 0）と後（1）：与信残高の増えを貸し・減りを縮めに積む。助走の日は数えない。</summary>
     internal static void InvfinCredit(World w, int slot)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (w.WarmupFrozen) return;
         var a = InvfinNats.GetValue(w, _ => new InvfinNat());
@@ -185,6 +193,7 @@ public static partial class Instruments
     /// <summary>Credit.Step の利息の段：エンジンの局所の払いと繰り入れを積む。</summary>
     internal static void InvfinInterest(World w, double paid, double capitalized)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (w.WarmupFrozen) return;
         var a = InvfinNats.GetValue(w, _ => new InvfinNat());
@@ -194,6 +203,7 @@ public static partial class Instruments
     /// <summary>BackstopNegativeSavings の移しの前：負の貯蓄の大きさを資本家とそれ以外に積む。</summary>
     internal static void InvfinBackstop(World w, Pop p)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (w.WarmupFrozen) return;
         var a = InvfinNats.GetValue(w, _ => new InvfinNat());
@@ -204,6 +214,7 @@ public static partial class Instruments
     /// <summary>EconomyStep の投資の予算の行の直後：<paramref name="budgetPreChill"/>＝エンジンの局所（接収の冷えを掛ける前）。貯蓄は州の投資家の POP を自分で読む。</summary>
     internal static void InvfinBudget(World w, Region r, double budgetPreChill)
     {
+        _invfinEntries++;
         if (!InvfinWanted()) return;
         if (w.WarmupFrozen) return;
         if (r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) return;

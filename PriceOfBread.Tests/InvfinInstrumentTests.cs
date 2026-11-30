@@ -141,8 +141,8 @@ public class InvfinInstrumentTests
         {
             foreach (var n in sim.Nations) { Credit.Step(n.World, coef); n.BackstopNegativeSavings(); }
             CapitalMarket.Step(sim.Nations, coef);
-            if (on) Assert.True(Instruments.InvfinPeek().Length > 0, "対照：On の時に行が溜まっていない");
-            else Assert.True(Instruments.InvfinPeek().Length == 0, "On が切れているのに計器の行が溜まった（呼びが Instruments.On の外にある）");
+            if (on) Assert.True(Instruments.InvfinPeek().Length > 0 && Instruments.InvfinEntries > 0, "対照：On の時に行が溜まっていない");
+            else Assert.True(Instruments.InvfinPeek().Length == 0 && Instruments.InvfinEntries == 0, $"On が切れているのに計器の受け口に {Instruments.InvfinEntries} 回入った（呼びが Instruments.On の外にある）");
             return Bits(all);
         }
         finally { Instruments.InvfinReset(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
