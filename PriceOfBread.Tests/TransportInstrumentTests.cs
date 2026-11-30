@@ -525,4 +525,106 @@ public class TransportInstrumentTests
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         Assert.False(Instruments.TrAccExists(sim), "計器を切っているのに蓄えが作られた＝hook が On の外で走っている");
     }
+
+    /// <summary>
+    /// (1477) c160tw：trrail_s の門の写し（needEnd・needUsedShareEnd・gnOutViol）はエンジンの買う門（Transport.RailBuyGate＝旗 RailBuyGateWorld）を読む。
+    /// 盤面：最初の四半期の後から、仏の機関車の行を未発見・英を発見済みに置く（世界の和は発見済み）。旗 1＝仏の行に needEnd＞0・敷きの月のある行の gnOutViol の和 0。
+    /// 旗 0＝仏の needEnd は全て 0。trnation_s の railGateFlag（自国）と railGateWorldFlag（エンジンの門）・年の終わりの在庫の列は、試験が盤面から自分で数える。
+    /// </summary>
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(0.0)]
+    public void 線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る(double flag)
+    {
+        int loco = Discovery.LocomotiveRow;
+        void Force(MultiNationSim s, int q)
+        {
+            foreach (var n in s.Nations)
+            {
+                n.World.Coef.RailBuyGateWorld = flag;
+                n.World.Discovered[loco] = Instruments.NameOf(n.World) == "イギリス";
+                if (n.World.WorldDiscovered is { } wd) wd[loco] = true;
+            }
+        }
+        var (dir, sim, restore) = Run(quarters: 4, afterStep: Force);
+        try
+        {
+            string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
+            // 突然変異 μ3 の材料（scripts/instruments/c160tw/mut.py）：口 POB_TW_KEEP があれば、旗 1 の盤面の 2 表を判定の前に写す（無ければ何もしない）
+            if (flag > 0 && Environment.GetEnvironmentVariable("POB_TW_KEEP") is { Length: > 0 } keep)
+            {
+                System.IO.Directory.CreateDirectory(keep);
+                foreach (string f in new[] { "trrail", "trnation" }) System.IO.File.Copy(P(f), System.IO.Path.Combine(keep, f + "_s1789.tsv"), true);
+            }
+            var (rh, rr) = Table(P("trrail"));
+            var (nh, nr) = Table(P("trnation"));
+            int lastYear = rr.Max(r => (int)Col(rh, r, "year"));
+            var fr = rr.Where(r => Str(rh, r, "nation") == "フランス" && (int)Col(rh, r, "year") == lastYear).ToList();
+            Assert.True(fr.Count > 3, $"対照：仏の行が少ない（{fr.Count}）");
+            var frW = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
+            Assert.False(frW.Discovered[loco]);
+            double needSum = fr.Sum(r => Col(rh, r, "needEnd"));
+            var nrow = nr.Single(r => Str(nh, r, "nation") == "フランス" && (int)Col(nh, r, "year") == lastYear);
+            var urow = nr.Single(r => Str(nh, r, "nation") == "イギリス" && (int)Col(nh, r, "year") == lastYear);
+            Assert.Equal("0", Str(nh, nrow, "railGateFlag"));
+            Assert.Equal("1", Str(nh, urow, "railGateFlag"));
+            if (flag > 0)
+            {
+                Assert.True(needSum > 0, "旗 1：自国が未発見・世界が発見済みの仏の needEnd が全て 0（門の写しが自国の発見を読んでいる）");
+                var laid = fr.Where(r => Col(rh, r, "monthsCount") > 0).ToList();
+                Assert.True(laid.Count > 0, "対照：仏に敷きの月のある州が無い（エンジンの門が開いていない）");
+                Assert.Equal(0.0, laid.Sum(r => Col(rh, r, "gnOutViol")));
+                Assert.Contains(laid, r => double.IsFinite(Col(rh, r, "needUsedShareEnd")) && Col(rh, r, "needUsedShareEnd") > 0);
+                Assert.Equal("1", Str(nh, nrow, "railGateWorldFlag"));
+            }
+            else
+            {
+                Assert.Equal(0.0, needSum);
+                Assert.All(fr, r => Assert.Equal(0.0, Col(rh, r, "monthsCount")));
+                Assert.Equal("0", Str(nh, nrow, "railGateWorldFlag"));
+            }
+            Assert.Equal("1", Str(nh, urow, "railGateWorldFlag"));
+            // 年の終わりの在庫の列＝走らせた後の盤面の州の在庫の和（試験が自分で足す）
+            var c = frW.Coef; double sr = 0, sl = 0;
+            foreach (var r in frW.Regions) { sr += r.Markets[c.RailGoodId].Stock; sl += r.Markets[c.LocoGoodId].Stock; }
+            Near(sr, Col(nh, nrow, "railGoodStockEnd")); Near(sl, Col(nh, nrow, "locoStockEnd"));
+            Assert.True(sr + sl > 0, "対照：仏の線路の財と機関車の在庫が 0");
+            Assert.All(nr, r => { Assert.True(Col(nh, r, "railGoodProducedQtyPerYear") >= 0); Assert.True(Col(nh, r, "locoImportQtyPerYear") >= 0); });
+            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd" }, nh[^5..]);
+        }
+        finally { restore(); }
+    }
+
+    /// <summary>(1477) railGoodProducedQtyPerYear の蓄え＝月の輸送の段の頭で読んだ、国の全ての州の線路の財の LastProduced の和（手で置いた値・2 か月ぶん）。</summary>
+    [Fact]
+    public void 線路の財の産出の蓄えは月の頭の州の欄の和を月ごとに足す()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var w = sim.Nations[0].World; var c = w.Coef;
+        Assert.True(w.Regions.Count >= 2);
+        foreach (var r in w.Regions) r.Markets[c.RailGoodId].LastProduced = 0;
+        w.Regions[0].Markets[c.RailGoodId].LastProduced = 3; w.Regions[1].Markets[c.RailGoodId].LastProduced = 4;
+        w.Regions[0].Markets[c.LocoGoodId].LastProduced = 100;   // 別の財は数えない
+        Assert.Equal(0.0, Instruments.RailGoodProducedAcc(w));
+        Instruments.RailMonthBegin(w, c);
+        w.Regions[1].Markets[c.RailGoodId].LastProduced = 10;
+        Instruments.RailMonthBegin(w, c);
+        Assert.Equal(3.0 + 4.0 + 3.0 + 10.0, Instruments.RailGoodProducedAcc(w), 12);
+    }
+
+    /// <summary>(1477) locoImportQtyPerYear の蓄え＝越境の機関車の成約の量だけ（国内の機関車・越境の別の財は数えない）。成約の受け口を手で 3 回呼ぶ。</summary>
+    [Fact]
+    public void 機関車の輸入の蓄えは越境の機関車の成約の量だけを足す()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var uk = sim.Nations[0].World; var fr = sim.Nations[1].World; var c = fr.Coef;
+        var rt = default(Instruments.TrRoute);
+        string name = Instruments.NameOf(fr);
+        Assert.Equal(0.0, Instruments.LocoImportAcc(sim.Market, name));
+        Instruments.TradeDeal(sim.Market, fr, uk, uk.Regions[0], fr.Regions[0], 1.0, 5.0, 10.0, 0.0, rt, true, 0.0, 0.0, c.LocoGoodId);    // 越境の機関車
+        Instruments.TradeDeal(sim.Market, fr, fr, fr.Regions[1], fr.Regions[0], 1.0, 7.0, 10.0, 0.0, rt, false, 0.0, 0.0, c.LocoGoodId);   // 国内の機関車
+        Instruments.TradeDeal(sim.Market, fr, uk, uk.Regions[0], fr.Regions[0], 1.0, 9.0, 10.0, 0.0, rt, true, 0.0, 0.0, c.RailGoodId);    // 越境の線路の財
+        Assert.Equal(5.0, Instruments.LocoImportAcc(sim.Market, name), 12);
+        Assert.Equal(0.0, Instruments.LocoImportAcc(sim.Market, Instruments.NameOf(uk)), 12);
+    }
 }
