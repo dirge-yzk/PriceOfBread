@@ -196,4 +196,64 @@ public class RailPairedBuyTests
         Assert.True(Math.Abs(dR - X) <= 1e-9 * X && Math.Abs(dL - X) <= 1e-9 * X, $"在庫の減り：線路の財 {dR:R}・機関車 {dL:R}（x＝{X}）");
         Assert.True(Math.Abs(inv.Savings.Value) <= 1e-9 * X, $"貯蓄の残り {inv.Savings.Value:R}");
     }
+
+    /// <summary>(1477) 買い手の州と売り手の州の陸の倍率（線路 0＝φ 0 の盤面・馬の地形の費用×LandSeaCostRatio・水運の州は水の費用）。試験が係数の表から自分で組む（エンジンの LandMul を呼ばない）。</summary>
+    private static double HorseK(Coefficients c, Region x)
+    {
+        int ti = (int)x.Terrain;
+        double bh = ti < c.TerrainHorseCost.Length ? c.TerrainHorseCost[ti] : 1.0;
+        if (x.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) bh = c.TerrainWaterMajorCost;
+        else if (x.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) bh = c.TerrainWaterMinorCost;
+        return bh * c.LandSeaCostRatio;
+    }
+
+    /// <summary>(1477) G4n′：貯蓄が〈州の在庫の区分〉と〈国の中の在庫の区分〉にまたがる。A に線路の財 0.5x（値段 1.5）・B に両方 100x（値段 1.0・運賃つきの値段 U）。
+    /// 貯蓄＝0.8x を両方に買う額＝1.5×0.5x＋U×0.3x＋U×0.8x（折れ目 0.5x の先の区分で尽きる）。期待は手の式（運賃の率は道の距離と地形の表から試験が組む）。</summary>
+    [Fact]
+    public void G4n2_貯蓄が州と国の中の2区分にまたがれば_xは貯蓄で縮み_払いは量と運賃つきの値段の積()
+    {
+        const double Q = 0.8 * X;
+        Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
+        var bd = Board(1, false); var c = bd.C; var a = bd.A; var b = bd.B;
+        Assert.True(c.RailProcureNational > 0 && c.LandRouteEnabled > 0, "前提：国の中の買いの旗");
+        Put(a, c.RailGoodId, 0.5 * X, 1.5); Put(b, c.RailGoodId, 100 * X, 1.0); Put(b, c.LocoGoodId, 100 * X, 1.0);
+        double fr = c.FreightRatePer10Mm * (Km(a, b) * 0.5 * (HorseK(c, a) + HorseK(c, b))) / Diplomacy.DistanceNormKm;
+        Assert.True(fr > 0 && double.IsFinite(fr), $"前提：運賃の率 {fr:R}");
+        double u = 1.0 * (1.0 + fr);
+        double s0 = 1.5 * 0.5 * X + u * (Q - 0.5 * X) + u * Q;
+        var inv = a.Pops[a.InvestorPopIndex];
+        inv.SetSavings(s0);
+        Assert.Equal(s0, inv.Savings.Value);
+        Transport.Step(bd.W, c);
+        double dAr = 0.5 * X - a.Markets[c.RailGoodId].Stock, dBr = 100 * X - b.Markets[c.RailGoodId].Stock, dBl = 100 * X - b.Markets[c.LocoGoodId].Stock;
+        Assert.True(Math.Abs(dAr - 0.5 * X) <= 1e-9 * X, $"A の線路の財の減り {dAr:R}（州の在庫 0.5x の全部）");
+        // B の在庫は、A の後の州（代金を受けた B の投資家ほか）も対で買う＝B の減りは A の分（0.3x・0.8x）以上で、機関車の減り−線路の財の減り＝A が州で買った 0.5x。
+        Assert.True(dBr >= (Q - 0.5 * X) * (1 - 1e-9) && dBl >= Q * (1 - 1e-9), $"B の減り：線路の財 {dBr:R}（0.3x 以上）・機関車 {dBl:R}（0.8x 以上）");
+        Assert.True(Math.Abs(dBl - dBr - 0.5 * X) <= 1e-9 * X, $"B の機関車の減り−線路の財の減り {dBl - dBr:R}（0.5x）");
+        // A が買った量は A の線路から読む（線路＝両方の財の量×TransportCapPerUnit÷地形）
+        double qA = a.RailTrack * Terr(c, a) / c.TransportCapPerUnit / 2;
+        Assert.True(Math.Abs(qA - Q) <= 1e-9 * Q, $"A が両方に買った量 {qA:R}・貯蓄で解いた量 0.8x＝{Q:R}");
+        Assert.True(qA < WantA.Value, "x が want より小さくない（貯蓄で縮んでいない）");
+        double paid = s0 - inv.Savings.Value, cost = 1.5 * dAr + u * (2 * qA - dAr);
+        Assert.True(Math.Abs(paid - cost) <= 1e-9 * cost, $"払った額 {paid:R}・買った量×値段（運賃つき） {cost:R}");
+        Assert.True(Math.Abs(inv.Savings.Value) <= 1e-9 * s0, $"貯蓄の残り {inv.Savings.Value:R}（貯蓄 {s0:R} の全部を使う）");
+    }
+
+    /// <summary>(1477) .cost の数え：Transport.Step の 1 回で、買いに進んだ州×財の数だけ増える。買いに進んだ州は、機関車の需要が立った州を試験が自分で数える（船の枝は容量 1e18 で入らない）。</summary>
+    [Fact]
+    public void 計算量の台帳の輸送の買いの巡回は買いに進んだ州と財の数だけ増える()
+    {
+        var bd = Board(1, false); var w = bd.W; var c = bd.C;
+        Put(bd.A, c.RailGoodId, 1e7, 1.0); Put(bd.A, c.LocoGoodId, 1e7, 1.0);
+        var d0 = new double[w.Regions.Count];
+        for (int i = 0; i < d0.Length; i++) d0[i] = w.Regions[i].Markets[c.LocoGoodId].LastDemand;
+        long n0 = w.Cost[CostLedger.TransportBuyScans];
+        Transport.Step(w, c);
+        int visited = 0;
+        for (int i = 0; i < d0.Length; i++) if (w.Regions[i].Markets[c.LocoGoodId].LastDemand > d0[i]) visited++;
+        Assert.True(visited >= 1, "対照：機関車の需要が立った州が無い");
+        Assert.Equal(2L * visited, w.Cost[CostLedger.TransportBuyScans] - n0);
+        Assert.Equal(CostLedger.Count, CostLedger.Names.Length);
+        Assert.Equal(0.0, CostLedger.UnitMicros[CostLedger.TransportBuyScans]);
+    }
 }
