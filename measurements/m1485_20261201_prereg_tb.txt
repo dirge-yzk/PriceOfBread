@@ -89,3 +89,17 @@
 - 合流の腕 Z が上の宣言で〈判定: 恒等〉なら採る。㉘ の固定の束・足した試験・フルスイート（split_suite.sh・SKIPINS=1）が緑・savetest OK・突然変異が表のとおり赤。
 - 項 3 か項 4 が合わなければ、その項だけ revert して次へ回し、報告に書く。
 - 自前の ident は回さない（合流の腕 Z が判定する）。
+
+追記 1（2026-12-01・実装と試験の後・腕 Z の前）
+- 項 1〜項 4 は全て入れた（revert した項は無い）。木 5868fe6b8（SimCore の最後の変更）・記録のコミットは後ろ。
+- 宣言（変えない）：--cost-allow 輸送： --rewritten-tables portch_s@scripts/instruments/c161tb/portch_check.py --tests-delta 1
+- 試験の数：3436 → 3437（--list-tests と trx の和が一致）。内訳は [3] の予言のとおり（−1 −1 ＋1 ＋1 ＋1）。
+- WriterRatchetTests の TransportBuyScans の実測は 109,922（予言と一致）。
+- 予言に無かった直し 1 つ（試験だけ）：RailPairedBuyTests.G2 の新しい式の許しを相対 1e-12 → 1e-8 にした（1e7 の在庫からの引き算で量 1 前後の減りを読む＝丸めが 1e-9 の桁・1 回目の赤は差 4e-11）。主張（増し＝買った量の和×容量÷地形）は同じ。
+- 突然変異：μ1（T1・T2・線路の門の写し）・μ2（G1・G3 ほか 7 本）・μ3（計算量の台帳…）・μ4（portch_s の陸の倍率…）は全て的の試験が赤。記録 measurements/m1485_20261201_mut/mut_summary.txt。
+- 検算の台本：基準（μ4 の木の表）対 腕（線の木の表）＝0（変わった行 12／22）。腕を壊した 3 つの型（(b) 他の列・(c) 片方の列だけ 2 倍・(d) 線路 0 の州の 2 列を半分）＝1。
+  基準の生どうし（keep_1482/base_ins の portch_s1.tsv・旧の式のまま）＝1（(d)：自国が発見済みで線路 0 の州の倍率 3.0 が馬の倍率 12.0 と違う）＝旧の式を通さない。
+  限り：試験の盤面の表は 1 年だけ＝(d) の〈線路あり〉の枝は実の 10 種の表でしか当たらない（腕 Z が最初の実測になる）。
+- statediff：基点 4c1bfd9a4 対 5868fe6b8＝一致（13 点・49206 群）。
+- フルスイート（split_suite.sh・SKIPINS=1・5 本の同時の流し・木 344bb1d5f）：合計 3437・合格 3435・失敗 0・スキップ 2・FullLength 4/4・savetest OK（最大相対差 0）・leakhunt 完走（保存則違反なし）。記録 measurements/m1485_20261201_suite.txt。
+- 次へ回す物：Transport.BuyToward の財ごとの道の中の byReg の枝（rm?.Procured・ProcureNational の呼び・r.RailTrack の足し・rm?.Post）は届かない行になった＝別の恒等の線で消す（route_anchors.tsv の :13 の鍵の注〈船と線路の買い付け〉も〈船と RailByRegion 0 の線路〉へ）。
