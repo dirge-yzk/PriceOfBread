@@ -5,6 +5,9 @@
 #         （その国×財が一生で帯〔参照の 100 倍〕の 1/5 に届かない＝帯から遠い）の (種,国,年,財) を、比べる側の priceMeanGold÷基線の priceMeanGold で並べ、中央≧1.2。
 #   門 4：補給崩壊（nation_s・人口 100 千人以上で supplyFillShare＜0.3 の国×四半期）と飢え（satneeds・popK≧100 で foodFillLastMonth＜0.5 の国×四半期）の 10 種の和がそれぞれ 1000 未満。
 #   門 5：nationgood の〈越境の輸入＞需要の 5% かつ 不足＞需要の 2%〉の行（役務を除く・需要 1 以上）の 10 種の和が 基線の 0.95 倍以下。
+#   門 5′（記録・反証の中 1）：門 5 の行÷輸入 5% 超の行（割合）を両側で出す。門 1′（反証の中 2・門 1 赤かつ門 5 緑の時だけ読む）：門 1 と同じ行で
+#         比べる側÷基線の crossImportQty の比の中央≧1.2 かつ 不足の割合（Σ不足÷Σ需要）の比≦0.95。
+#   r は国へまとめた越境だけの近似（州の中の輸入と国の中の州と州の輸入は入らない）。
 #   記録：r の分布・財ごとの帯に触れる年（mongood の pxHiYears_ge20・pxHiB1Years_ge50 の和）・開幕 1790 年の茶・コーヒー・米の値（主要国・10 種の中央）。
 import sys, os, csv, glob, statistics as st
 
@@ -78,6 +81,9 @@ def main():
     seeds = range(1, 11)
     ratios = []
     g5b = g5a = 0
+    i5b = i5a = 0
+    impr = []
+    shb = [0.0, 0.0]; sha = [0.0, 0.0]
     hb = ha = cb = ca = 0
     rstat = dict(rows=0, imp5=0, r105=0, r12=0)
     rmain = {g: [] for g in MAIN}
@@ -89,6 +95,7 @@ def main():
         gb, ga = ng(base, s), ng(arm, s)
         mb, ma = mon(base, s), mon(arm, s)
         g5b += gate5_count(gb); g5a += gate5_count(ga)
+        i5b += sum(1 for v in gb.values() if v['I'] > 0.05 * v['D']); i5a += sum(1 for v in ga.values() if v['I'] > 0.05 * v['D'])
         hb += hunger(base, s); ha += hunger(arm, s)
         cb += supcol(base, s); ca += supcol(arm, s)
         for k, v in gb.items():
@@ -108,6 +115,9 @@ def main():
                     ratios.append(a['pg'] / v['pg'])
                     rmain[good].append(a['pg'] / v['pg'])
                     ub.append(v['r'])
+                    if v['I'] > 0:
+                        impr.append(a['I'] / v['I'])
+                    shb[0] += v['Sh']; shb[1] += v['D']; sha[0] += a['Sh']; sha[1] += a['D']
             if yr == '1790' and good in ('茶', 'コーヒー', '米') and nat in NAT9:
                 open90.setdefault((nat, good), [[], []])[0].append(v['pg'])
         for k, v in ga.items():
@@ -130,6 +140,12 @@ def main():
         print(f'  記録 {g}：行 {len(v)}・中央 {st.median(v) if v else float("nan"):.4f}')
     print(f'門 4：補給崩壊 基線 {cb}・{name} {ca}（門＝{name}＜1000）→ {"緑" if ca < 1000 else "赤"}／飢え 基線 {hb}・{name} {ha}（門＝{name}＜1000）→ {"緑" if ha < 1000 else "赤"}')
     print(f'門 5：輸入 5% 超かつ不足 2% 超の行 基線 {g5b}・{name} {g5a}・比 {g5a / g5b:.4f}（門＝0.95 以下）→ {"緑" if g5a <= 0.95 * g5b else "赤"}')
+    fb, fa = g5b / i5b, g5a / i5a
+    print(f'門 5′（記録）：輸入 5% 超の行 基線 {i5b}・{name} {i5a}／割合（門 5 の行÷輸入 5% 超の行）基線 {fb:.4f}・{name} {fa:.4f}・比 {fa / fb:.4f}')
+    im = st.median(impr) if impr else float('nan')
+    sr = (sha[0] / sha[1]) / (shb[0] / shb[1]) if shb[0] > 0 and sha[1] > 0 else float('nan')
+    ok1p = im >= 1.2 and sr <= 0.95
+    print(f'門 1′（門 1 赤かつ門 5 緑の時だけ読む）：門 1 の行で crossImportQty の比の中央 {im:.4f}（行 {len(impr)}・1.2 以上）・不足の割合 基線 {shb[0] / shb[1] if shb[1] else float("nan"):.4f}・{name} {sha[0] / sha[1] if sha[1] else float("nan"):.4f}・比 {sr:.4f}（0.95 以下）→ {"緑" if ok1p else "赤"}')
     print('記録：帯に触れる年（mongood・10 種の和）pxHiYears_ge20／pxHiB1Years_ge50 基線 → ' + name)
     for g in BAND:
         print(f'  {g}：{bandb[g][0]}／{bandb[g][1]} → {banda[g][0]}／{banda[g][1]}')
