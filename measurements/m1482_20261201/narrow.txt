@@ -1,0 +1,6 @@
+(1482) 合わせた木の絞った試験（scripts/instruments/m1482/narrow.sh・木 8a601c302＝SimCore は f63196b69 と同じ・sx の旗 1）
+list-tests 1121
+成功!   -失敗:     0、合格:  1120、スキップ:     1、合計:  1121、期間: 29 m 3 s - PriceOfBread.Tests.dll (net10.0)
+savetest rc=0 savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt rc=0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+束：pob_filter fixed28 scan ins＋32 クラス（差分の名で Tests/ を grep して当たった物＋tw の申し送りの台帳の番人 2 本）

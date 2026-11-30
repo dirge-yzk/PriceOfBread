@@ -1,0 +1,41 @@
+=== 恒等の判定（測った種で一致） m1482z（2026-12-01 01:36:45）===
+測った木：D:/PoB_work/wt_m1482z（HEAD a7e23f5d3・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m1482z/scripts/instruments/ident/ident.cfg
+宣言：grown=['trnation_s'] rewritten=['trrail_s@scripts/instruments/c160tw/trrail_check.py'] tests_delta=15
+腕 a：rc=0 end=2026-12-01 01:24:23
+腕 b：rc=0 end=2026-12-01 01:36:44
+腕 t：rc=0 end=2026-12-01 01:13:31
+腕 s：rc=0 end=2026-12-01 01:23:58
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：a09399422578ce9c
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: a09399422578ce9c
+[素の 5 種] b5_ia_5.txt 対 b5_20261130_m1476
+  ○ 全行バイト一致（179 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261130_m1476.cost
+  ○ 件数の行 45 本・推定 221.6 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: a09399422578ce9c
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261130_m1476_ins
+  ○ 全行バイト一致（181 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261130_m1476_ins.cost
+  ○ 件数の行 45 本・推定 223.4 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m1482z/out_ib_10/ins  対  基準 D:/PoB_work/keep_1476/base_ins
+  基準 1840 本・腕 1840 本・バイト一致 1780 本
+  列が増えた表（--grown-ok の宣言）10 本：trnation_s1.tsv+5列・trnation_s10.tsv+5列・trnation_s2.tsv+5列・trnation_s3.tsv+5列・trnation_s4.tsv+5列・trnation_s5.tsv+5列
+  表の中身が宣言どおり変わった表（--rewritten-tables・検算の台本が 0）10 本：trrail_s1.tsv［OK 門の 3 列だけが変わった：行 12281／55549・国 61・腕の gnOutViol の和 0・前の年に自国が発見済みの国×年の行 19（記録）］・trrail_s10.tsv［OK 門の 3 列だけが変わった：行 10646／55688・国 62・腕の gnOutViol の和 0・前の年に自国が発見済みの国×年の行 10（記録）］・trrail_s2.tsv［OK 門の 3 列だけが変わった：行 11251／55561・国 60・腕の gnOutViol の和 0・前の年に自国が発見済みの国×年の行 8（記録）］
+  既知の揺れの列だけが違う表 40 本：burscan_s:seconds×10・cearn_s:経路の行番号だけ（写して一致 20527 欄）×1・cearn_s:経路の行番号だけ（写して一致 22676 欄）×1・cearn_s:経路の行番号だけ（写して一致 23048 欄）×1・cearn_s:経路の行番号だけ（写して一致 24392 欄）×1・cearn_s:経路の行番号だけ（写して一致 30858 欄）×1・cearn_s:経路の行番号だけ（写して一致 32129 欄）×1・cearn_s:経路の行番号だけ（写して一致 34868 欄）×1・cearn_s:経路の行番号だけ（写して一致 34963 欄）×1・cearn_s:経路の行番号だけ（写して一致 40788 欄）×1・cearn_s:経路の行番号だけ（写して一致 47994 欄）×1・clock_s:worldTotalPerMonth@kind=C×10・flow_s:呼び出し位置だけ×10
+  ○ 計器の表は恒等（バイト一致 1780・既知の揺れ 40・宣言された増減 10）・検算の台本で通った表 10
+  内訳：共通の表 1840 本＝バイト一致 1780＋既知の揺れ 40＋列が増えた 10＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 10＋宣言の無い違い 0＋その他 0（和 1840）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261130_m1476.txt（タグの行を除く）
+  ○ タグの行以外が一致（4176 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 87 件・新しい 0・外れた 0（基準 rd:D:/PoB_work/wt_m1482z/measurements/ng1476_20261130:m1476）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3436（基準 3421+15 を宣言）・FullLength 4（基準 4）
+  ○ 分けた形：H 138＋R 3066＝3204（Tests の Category!=FullLength 3204・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等
