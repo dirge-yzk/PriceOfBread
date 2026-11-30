@@ -42,11 +42,9 @@ public static partial class Instruments
         public double LandSellerSideIn, LandBuyerSideIn, LandInToOwnCarriers;   // LandInToOwnCarriers〔履歴 InstrumentsTransport.cs#5〕
         public double LocoImport;   // (1477) 越境の機関車の成約の量（買い手の国・年の和）
     }
-    /// <summary>(1477) 国ごとの線路の財の産出の年の和（月の輸送の段の頭で Market.LastProduced を写す）。年の書き出しと助走の後に 0 へ戻す。</summary>
-    sealed class RailNatAcc { public double RailProduced; }
-    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RailNatAcc> RailNatAccs = new();
-    /// <summary>(1477) 番人用：国の線路の財の産出の蓄え。</summary>
-    internal static double RailGoodProducedAcc(World w) => RailNatAccs.TryGetValue(w, out var x) ? x.RailProduced : 0.0;
+    /// <summary>(1477) 国の線路の財の産出の蓄え＝今その国にある州の RailAcc.RailProducedYr の和（月の輸送の段の頭で Market.LastProduced を写した年の和・新しい置き場は作らない）。
+    /// 年の途中で持ち主が替わった州の分は、年の終わりの持ち主の国に数える。年の書き出しと助走の後に 0 へ戻す。</summary>
+    internal static double RailGoodProducedAcc(World w) { double s = 0; foreach (var r in w.Regions) if (RailAccs.TryGetValue(r, out var x)) s += x.RailProducedYr; return s; }
     /// <summary>(1477) 番人用：国の越境の機関車の成約の量の蓄え（行が無ければ 0）。</summary>
     internal static double LocoImportAcc(InternationalMarket m, string nation) => TrAccs.TryGetValue(m, out var a) && a.Nats.TryGetValue(nation, out var n) ? n.LocoImport : 0.0;
     /// <summary>距離の帯×重さの帯×（陸／海）×（国内／越境）の組の数＝帯の表の長さ（鍵は <see cref="TradeDeal"/> の key）。</summary>
@@ -117,7 +115,7 @@ public static partial class Instruments
 
     /// <summary>助走の直後：助走の月の成約を数えない。</summary>
     internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); RailNatClear(sim); }
-    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) if (RailNatAccs.TryGetValue(n.World, out var x)) x.RailProduced = 0; }
+    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) foreach (var r in n.World.Regions) if (RailAccs.TryGetValue(r, out var x)) x.RailProducedYr = 0; }
 
     // ---------------------------------------------------------------- 書き出し（Quarter の末尾から） ----------------------------------------------------------------
 
@@ -368,6 +366,7 @@ public static partial class Instruments
         public double Bought, LaidTerr, DecayLoss, WarLoss, InsRail, PaidRail, PaidRailForeign;
         public long Months, G2Rows, G2Viol, G7Excess, G7Fell, G7Lock, G7Hold12, G1ZeroSides, G1ZeroViol, G1Jump, G1PosSides, G1FormulaViol, G3NoShare, G4Moves, G4Viol;
         public double PrevPost = double.NaN, RunStartE, PreDecay, TPre, NeedPre;   // 年をまたいで持つ（Clear で消さない）
+        public double RailProducedYr;   // (1477) その州の線路の財の LastProduced の月の和（Clear で消さない＝trnation_s の年の書き出しと助走の後に 0）
         public double MoveBefore = double.NaN;   // (1125) 割譲・分離・返還の時点の州の線路＝受け手の次の月の輸送の頭で読み直す（G4）。年をまたいで持つ
         public int RunLen;
         // (1414) c151wr 項 8：国の中の買い（ProcureNational の呼び）を受け手の州の前の年の φ（年の終わりに計器が読んだ値・年をまたいで持つ）で 3 つに分けて数える。Clear で 0（PhiPrev だけ年をまたぐ）
@@ -434,7 +433,7 @@ public static partial class Instruments
     /// <summary>月の輸送の段の頭（Transport.Step・減耗の前）。旗 0 の国は null（敷きの門は旗 1 の道だけ）。</summary>
     internal static RailMonth? RailMonthBegin(World w, Coefficients c)
     {
-        { double pr = 0; int g = c.RailGoodId; foreach (var r in w.Regions) if (g >= 0 && g < r.Markets.Length) pr += r.Markets[g].LastProduced; RailNatAccs.GetValue(w, _ => new RailNatAcc()).RailProduced += pr; }   // (1477) trnation_s の railGoodProducedQtyPerYear
+        { int g = c.RailGoodId; foreach (var r in w.Regions) if (g >= 0 && g < r.Markets.Length) RailOf(r).RailProducedYr += r.Markets[g].LastProduced; }   // (1477) trnation_s の railGoodProducedQtyPerYear
         if (!(c.RailByRegion > 0)) return null;
         var m = new RailMonth(w, c);
         foreach (var r in w.Regions)
