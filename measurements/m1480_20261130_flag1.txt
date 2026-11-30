@@ -1,0 +1,13 @@
+# (1480) c160sx 旗 1 の木（0c3e0f0ee）の ㉘ の束＋㉜ の一覧＋足した試験・savetest・leakhunt（2026-11-30）
+## 試験（trx E:/PoB_work/c160sx_work/t28b.trx・22:32:53〜22:44:53・同時に走っていた重い仕事＝他の線 1 本〔heavy_c160im〕）
+FILTER=Category!=FullLength&(FullyQualifiedName~DormantIdentityTests|FullyQualifiedName~WriterRatchetTests|FullyQualifiedName~UnitTypeTests|FullyQualifiedName~IndustrializationReaderTests|FullyQualifiedName~InstrumentsTests|FullyQualifiedName~ValueCountRatchetTests|FullyQualifiedName~DerivedValueRatchetTests)|FullyQualifiedName~ForcedExitEmptyPopSxTests|FullyQualifiedName~CaInstruments1206Tests|FullyQualifiedName~ClearingFillInstrumentTests|FullyQualifiedName~ColonyPettyEntryTests|FullyQualifiedName~CriminalVesselTests|FullyQualifiedName~FiscalTests|FullyQualifiedName~JobPoolTemperatureGuardTests|FullyQualifiedName~JobSearchLiteracyOffTests|FullyQualifiedName~MerchInstrumentTests|FullyQualifiedName~MilitaryTests|FullyQualifiedName~MobilityTests|FullyQualifiedName~SoldierVacancyFromZeroTests|FullyQualifiedName~UrxInstrumentTests|FullyQualifiedName~ConservationTests
+<Counters total="413" executed="413" passed="413" failed="0"
+## savetest（E:/PoB_work/c160sx_work/sl/savetest.txt）
+savetest 状態 0日の点 値の違い 0・順だけ 0・比べた対象 6351413（読込 560ms）
+savetest 状態 45日の点 値の違い 0・順だけ 0・比べた対象 6351413（読込 374ms）
+savetest 状態 75日の点 値の違い 0・順だけ 0・比べた対象 6351413（読込 501ms）
+savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+## leakhunt（E:/PoB_work/c160sx_work/sl/leakhunt.txt）
+leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+## 器の木（4d6fa5a42 と同じ中身・コミット前）の ㉘ の束＋ForcedExitEmptyPopSxTests＋SoldierVacancyFromZeroTests：172 件緑（E:/PoB_work/c160sx_work/t28a.trx）
