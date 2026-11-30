@@ -1963,3 +1963,6 @@
 // ★(347) 作業領域が参照を握り続けない
 ````
 
+
+## (1485) c161tb
+- StepBilateral の rg0（Discovery.RailTransport(W0.Discovered)）は旗 RailByRegion 0 の枝だけの門（陸の運び賃に線路の率を掛ける・自国の発見）。Transport.RailBuyGate（線路の財と機関車を買う門・世界の発見の和）とは別の門＝式は変えず注だけ足した。既定（RailByRegion 1）の枝は発見の門を読まない（州の線路の実物の率 φ）。

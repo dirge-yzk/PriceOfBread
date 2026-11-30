@@ -584,6 +584,86 @@ public class TransportInstrumentTests
         finally { restore(); }
     }
 
+    /// <summary>
+    /// (1485) c161tb：portch_s の陸の倍率（fareLandNewIndex÷landKmNew）は、既定（旗 RailByRegion＞0）では清算と同じ州の線路の率 φ を読む（自国の発見の門は読まない）。
+    /// 盤面：年の終わりの四半期の書き出しの前に、仏の機関車の行を未発見・英を発見済みに置き、仏の内陸の 1 州（水の地形でない）に線路を need より十分多く置き、他の全ての州の線路を 0 に置く。
+    /// 期待は試験が係数から自分で数える：線路 0 の州＝馬の地形の費用（水は水の費用）×LandSeaCostRatio（英の州も＝発見済みでも線路が無ければ馬）・
+    /// 線路を置いた州＝線路の地形の費用×RailCostFraction×LandSeaCostRatio（自国が未発見でも線路があれば線路の率）。2 列（旧の港・使う港）は同じ倍率。
+    /// 突然変異 μ4（scripts/instruments/c161tb/mut.py）：写しを旧の式（自国の発見）へ戻す → 赤。口 POB_TB_KEEP があれば表を判定の前に写す（検算の台本の材料）。
+    /// </summary>
+    [Fact]
+    public void portch_sの陸の倍率は州の線路の率を読み_自国の発見では下がらない()
+    {
+        int loco = Discovery.LocomotiveRow;
+        string? railed = null;
+        void Force(MultiNationSim s, int q)
+        {
+            if (q != 3) return;
+            foreach (var n in s.Nations)
+            {
+                var w = n.World; string nat = Instruments.NameOf(w);
+                w.Discovered[loco] = nat == "イギリス";
+                foreach (var r in w.Regions) r.RailTrack = 0;
+                if (nat != "フランス") continue;
+                foreach (var r in w.Regions)
+                {
+                    if (r.IsPort || r.Terrain == Terrain.WaterMajor || r.Terrain == Terrain.WaterMinor) continue;
+                    var cc = Climate.CityCoord(r.Name);
+                    if (cc.Lat == 0 && cc.Lon == 0) continue;
+                    railed = r.Name; r.RailTrack = 1e15; break;
+                }
+            }
+        }
+        static double Horse(Coefficients c, Region r)
+        {
+            int ti = (int)r.Terrain;
+            if (r.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) return c.TerrainWaterMajorCost;
+            if (r.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) return c.TerrainWaterMinorCost;
+            return c.TerrainHorseCost[ti];
+        }
+        var (dir, sim, restore) = Run(quarters: 4, afterStep: Force);
+        try
+        {
+            string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
+            if (Environment.GetEnvironmentVariable("POB_TB_KEEP") is { Length: > 0 } keep)
+            {
+                System.IO.Directory.CreateDirectory(keep);
+                foreach (string f in new[] { "portch", "trrail", "trnation" }) System.IO.File.Copy(P(f), System.IO.Path.Combine(keep, f + "_s1789.tsv"), true);
+            }
+            Assert.NotNull(railed);
+            var (h, rows) = Table(P("portch"));
+            int lastYear = rows.Max(r => (int)Col(h, r, "year"));
+            int zeroFr = 0, zeroUk = 0, railedRows = 0;
+            foreach (var row in rows.Where(r => (int)Col(h, r, "year") == lastYear))
+            {
+                string nat = Str(h, row, "nation");
+                if (nat != "フランス" && nat != "イギリス") continue;
+                var w = sim.Nations.First(n => Instruments.NameOf(n.World) == nat).World; var c = w.Coef;
+                var reg = w.Regions.First(x => x.Name == Str(h, row, "region"));
+                double km = Col(h, row, "landKmNew");
+                if (!(km > 0) || !double.IsFinite(km)) continue;
+                double k = Col(h, row, "fareLandNewIndex") / km;
+                if (nat == "フランス" && reg.Name == railed)
+                {
+                    Assert.False(w.Discovered[loco]);
+                    Near(c.TerrainRailCost[(int)reg.Terrain] * c.RailCostFraction * c.LandSeaCostRatio, k);
+                    railedRows++;
+                }
+                else
+                {
+                    Assert.Equal(0.0, reg.RailTrack);
+                    Near(Horse(c, reg) * c.LandSeaCostRatio, k);
+                    if (nat == "イギリス") { Assert.True(w.Discovered[loco]); zeroUk++; } else zeroFr++;
+                }
+                double kmOld = Col(h, row, "landKmOld");
+                if (kmOld > 0 && double.IsFinite(kmOld)) Near(k, Col(h, row, "fareLandOldIndex") / kmOld);
+            }
+            Assert.Equal(1, railedRows);
+            Assert.True(zeroFr >= 2 && zeroUk >= 2, $"対照：線路 0 の州の行が少ない（仏 {zeroFr}・英 {zeroUk}）");
+        }
+        finally { restore(); }
+    }
+
     /// <summary>(1477) railGoodProducedQtyPerYear の蓄え＝月の輸送の段の頭で読んだ、国の全ての州の線路の財の LastProduced の和（手で置いた値・2 か月ぶん）。</summary>
     [Fact]
     public void 線路の財の産出の蓄えは月の頭の州の欄の和を月ごとに足す()

@@ -446,7 +446,7 @@ public sealed partial class InternationalMarket
             }
             railFrac[t0] = 0.0;
             var W0 = nations[nt0].World;
-            double rg0 = Discovery.RailTransport(W0.Discovered) ? 1.0 : 0.0;
+            double rg0 = Discovery.RailTransport(W0.Discovered) ? 1.0 : 0.0;   // (1485) 旗 RailByRegion 0 の枝だけの門（陸の運び賃に線路の率を掛ける・自国の発見）＝Transport.RailBuyGate（線路の財を買う門・世界の発見の和）とは別の門
             landRatio[t0] = c.LandSeaCostRatio * (1.0 - rg0 * (1.0 - PoliticalQuantities.Clamp01(c.RailCostFraction)));
             double rg = rg0;
             int ti = (int)tr[t0].r.Terrain;

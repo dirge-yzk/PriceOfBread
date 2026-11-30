@@ -377,7 +377,7 @@ public static class Transport
     }
 
     /// <summary>(1407) 州の陸の倍率（清算の旗 RailByRegion の枝の terrCost×landRatio）と、その鉄道の分（railFrac×倍率＝φ×鉄道の地形の費用×RailCostFraction×LandSeaCostRatio）。</summary>
-    private static (double K, double RailK) LandMul(World w, Coefficients c, Region x, double target, (double Even, double TotalPot) basis)
+    internal static (double K, double RailK) LandMul(World w, Coefficients c, Region x, double target, (double Even, double TotalPot) basis)   // (1485) internal：計器 portch_s が同じ関数を読む
     {
         int ti = (int)x.Terrain;
         double rcf01 = PoliticalQuantities.Clamp01(c.RailCostFraction);

@@ -1067,3 +1067,7 @@
 ## (1447) c156rb で削除
 - ConsRail（旧 0.25）・ConsLoco（旧 0.12）：建設 1 単位に付く線路と機関車。(1442) c155ri の旗 RailInfraViaTransport 1 で読まれなくなった枝ごと消した（恒等の線）。
 - RailInfraViaTransport（旧 1.0）：(1442) c155ri の旗。旗の焼き込み＝EconomyStep は線路と機関車を建設の単価・需要・保守・決済に入れない（線路と機関車は Transport の敷きと TransportDecay の 1 本）。
+
+## (1485) c161tb で削除
+- RailBuyGateWorld（旧 1.0）：(1457) c157lg の旗。旗の焼き込み＝Transport.RailBuyGate は世界の発見の和（World.WorldDiscovered・単独の世界は自国）だけを読む。2026-11-29 に 1（腕 B の木）だった。番人 RailBuyGateWorldTests。
+- RailPairedBuy（旧 1.0）：(1473) c159pr の旗。旗の焼き込み＝州の線路は線路の財と機関車を必ず対で買う（Transport.BuyPaired）。財ごとの道は船と RailByRegion 0 の線路だけ。2026-11-30 に 1（腕 B の木）だった。番人 RailPairedBuyTests。

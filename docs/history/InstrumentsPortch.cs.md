@@ -20,3 +20,6 @@
 //   railDecayOldIndex・landKmOld・fareLandOldIndex は旧の規則を今の盤面に当てた反実仮想（旗 1 の軌道では旧の規則の世界は走らない）／
 //   terrCost・landRatio の式は BilateralMarket.cs の 308-316 行の写し（そこが替われば追いつかない・新÷旧は km の比なので写しの誤りには強い）。
 `````
+
+## (1485) c161tb
+- fareLandOldIndex・fareLandNewIndex の陸の倍率：旧の写し（清算の旗 RailByRegion 0 の枝＝自国の発見で線路の率へ段で下がる式）は、既定（RailByRegion 1・2026-11-13 点火）の清算の式（州の線路の率 φ で馬と線路を混ぜる・発見の門を読まない）と食い違っていた。既定では清算と同じ純関数 Transport.LandMul を読む形へ寄せた（旗 0 の時は旧の写しのまま）。検算 scripts/instruments/c161tb/portch_check.py。

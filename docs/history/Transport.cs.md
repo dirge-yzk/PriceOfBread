@@ -308,3 +308,7 @@
 // 汽船の割合（容量加重）の分子
 ````
 
+
+## (1485) c161tb
+- RailBuyGate の引数 c を外した（旗 RailBuyGateWorld の焼き込み）。BuyToward の州の線路の枝は旗 RailPairedBuy を読まない（焼き込み）。財ごとの道の中の byReg の枝は届かない（次の波で消す候補）。
+- 計算量の台帳の数え CostLedger.TransportBuyScans（件数だけ・単価 0）を BuyToward の州の輪に足した。LandMul を internal にした（計器 portch_s が読む）。
