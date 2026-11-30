@@ -86,3 +86,17 @@
 [11] 作者に聞く物（推奨で進める）
 - 問い：並べ方（2 州の入れ替え／新しい都を先頭へ）。推奨：入れ替え（どの国も 0 番目と 1 番目＝どちらでも動く Id は 2 州で同じ・塊の入れ替えの台本は前例と同じ）。
 - 問い：西山朝の都（クイニョンは world.json の州に無い）。推奨：国の座標の都フエ（〈推〉）。理由：州を足すと places.json と経路の網が動く＝1 線 1 テーマ。
+[追記 1]（データのコミットの後の結果を見た後の追記＝〈結果の後の追記〉と名乗る・門と止める線は変えない）
+- データのコミット f5b0ad1e4：world.json 32 行（3 国の 2 州の塊）・HistoricalReference.cs 3 行・番人 Theory T2（3 行）・GeographyCoverageTests の注 3 行。
+- ㉘ の束＋足した試験と ㉜ のクラス（32 クラス＋FIXED28・508 本・隔離ビルド・trx＝measurements/m1486_20261201/trx/bundle_f5b0ad1e4.trx・bundle_f5b0ad1e4.txt）：赤 4。
+  - OpeningBakeTests の inputHash の 2 本＝[6] の予言どおり（ob が消す・ob を入れない時は合流が焼き直す）。
+  - WriterRatchetTests.計算量の見た件数は宣言した表を超えない の 2 本（item 2・11）＝区分 ★(749)〈軌道の件数を写しただけの番人〉・[6] の予言〈0〜5 本〉の内。試験だけのコミット c281b7fb1（改行は 015328245 で元の混在へ戻した）で表を取り直した：
+    ConstructionSeen 2517→2259（−10.3%）・DiploHegemonScans 4229396→5372476（+27.0%）。計数の処理は変えていない。推定の計算量は腕 B の .cost で読む。
+  - それ以外の赤 0（HistoricalReferenceTests・GeographyCoverageTests・FormationLabelTests・番人 T1・T2・㉜ の 27 クラス＝緑）。
+- savetest：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉＝値の違い 0（順だけの HashSet・Dictionary の 3 行は既存の型）。leakhunt：〈leakhunt 完走（seed=1789・200四半期・保存則違反なし）〉（saveleak_f5b0ad1e4.txt）。
+- 突然変異（使い捨ての木 D:/PoB_work/wt_c161cp_mut・4 クラス 28 本・measurements/m1486_20261201/mut_M0〜M3.txt と trx/mut_M*.trx）：[5] の表の予言と全て一致。
+  M0 赤 3（T2 の 3 行）／M1 赤 5（T1・T2 の 3 行・HistoricalReferenceTests 一対一・OpeningBakeTests は緑）／M2 赤 4（T1・一対一・OpeningBakeTests 2 本・T2 は緑）／M3 赤 5（T1・T2 のビルマの行だけ・一対一・OpeningBakeTests 2 本）。GeographyCoverageTests は全てで緑。
+- 表の取り直しの後（015328245・試験だけ）に赤だったクラスと ㉘ の束（FIXED28_CLASSES＋CapitalMatchesReferenceTests＋OpeningBakeTests・173 本・bundle_015328245.txt と trx）：赤 2＝OpeningBakeTests の inputHash の 2 本だけ（予言どおり）。WriterRatchetTests は緑。
+- 記録（nearest1474.py）：国の座標に一番近い州が 1 番目と違う国 3→0。
+- 雛形の ③ 腕 Z（ident）は回さない＝データの線で旗の器が無い（[0]・前例 c159qc）。合流の腕 Z はこの線の枝を入れない木で回す。--tests-delta +3。
+- 腕 B の盤面：OpeningBakeEnabled の既定は 0（Coefficients.p06_rank_discovery.cs:106）・MultiNationSim.cs:443 は旗が正のときだけ OpeningBake.Apply を呼ぶ＝腕 B は焼いた表を読まない＝inputHash の赤 2 本は盤面に効かない（後半の担当が回す前に同じ grep で確かめる）。
