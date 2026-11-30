@@ -1,0 +1,81 @@
+(1484) c161ob 事前登録：開幕の焼き込みの機構（OpeningBake・旗 OpeningBakeEnabled＝0 で走らない道）と Runner の bakeopen の口を消す＋World.LastImmigrationDemand のセーブの往復の番人
+書き手 Claude Fable 5.2・基 4c1bfd9a4dfa01bbb8585e3052c0cce4c2940a27・基準 m1482
+このファイルが枝の最初のコミット。結果を見た後に直す所は〈追記〉として末尾に足す。
+
+[1] 線の種類
+- 恒等の線・予言 0。成績表と全表が m1482 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 根拠（論理）：World.BakeRun を非 null にするのは OpeningBake.cs:61（Bake の試走＝Runner の bakeopen と試験だけが呼ぶ）と OpeningBakeTests.cs:214 だけ。
+  遊ぶ側・測る側（batch.sh・selfplay・App）では常に null。OpeningBake.Apply は旗 OpeningBakeEnabled＞0 の時だけ（既定 0・POB_COEF で立てる台本は過去の c134bi・hz4_490 だけ）。
+- 浮動小数の順序が変わる箇所：0（bool の条件を畳むだけ・式と係数のリテラルは変えない）。
+- 線の指示から外れる所（先に名乗る）：
+  (a) 項 1 のコミットで OpeningBakeTests の 1 本〈焼く試走の腕は能力の凍結を外し階級の構成を動かさない_普段の助走は逆〉を先に消す（BakeRun の読み手を畳むと、この試験は BakeRun を立てても何も変わらず赤＝消すメンバーの試験）。残り 8 本は項 2 で消す。
+  (b) 突然変異に μ4（Simulation.cs:2027 の PopDecision を呼ばない）を足す（線の指示は μ1〜μ3）。
+  (c) Model.cs:93 の Pop.ApplyBakedSavings は、SimCore の呼び手が OpeningBake.cs:185 だけ＝機構を消すと SimCore の呼び手 0 になる。Model.cs はこの線の持ち主でなく、試験 9 クラスが盤面を置く道具として使っている＝この線では残し、報告で次の波へ上げる。
+
+[2] 消す物と残す物（4c1bfd9a4 で grep）
+消す名（★(773)＝合流は他の枝でこの名を grep してから merge する）：OpeningBake・RunOptions・BakeRun・OpeningBakeEnabled・BakeOpenRun・bakeopen（Runner の動詞）・opening_bake.json。
+項 1（読み手を BakeRun＝null の式へ畳む）
+- EconomyStep.cs:705  `world?.WarmupFrozen == true && world.BakeRun?.ThawCapacity != true` → `world?.WarmupFrozen == true`（null?.X != true は常に真）。
+- Simulation.cs:1600  `if (!(warm && World.BakeRun?.StopSocialMobility == true))` → 条件を外して中身をいつも通す（null?.X == true は常に偽）。
+- Simulation.cs:2027  `if (!(World.WarmupFrozen && World.BakeRun?.StopPopDecision == true))` → 同じ。
+- OpeningBakeTests の 1 本（[1] の (a)）。
+項 2（機構を消す）
+- PriceOfBread.SimCore/OpeningBake.cs（261 行・全体）・PriceOfBread.SimCore/opening_bake.json・PriceOfBread.SimCore.csproj:14〜:15（注と EmbeddedResource）。
+- World.cs:86〜:89（BakeRun と注）・MultiNationSim.cs:443（Apply の呼び）・Coefficients.p06_rank_discovery.cs:106（OpeningBakeEnabled）。
+- PriceOfBread.Tests/OpeningBakeTests.cs（残り 8 本・全体）・IndustrializationReaderTests.cs:25 の ("OpeningBake.cs", 3)・DormantIdentityTests.cs:147（DormantZeroFields から外し RetiredFields へ＝前例 (1455)）。
+- docs：docs/history に消した記録（OpeningBake.cs.md の頭・World.cs.md）・docs/README.md ★(764) の焼き直しの文に打消し線と〈2026-12-01 に機構ごと消した〉。
+項 3（Runner）
+- PriceOfBread.Runner/Program.cs:4618 の 1 行・PriceOfBread.Runner/BakeOpenRun.cs（93 行・全体）。
+読み手の grep の結果（OpeningBake・RunOptions・BakeRun・OpeningBakeEnabled・opening_bake・bakeopen・BakeOpenRun）
+- SimCore：上の行だけ（OpeningBake.cs 自身・World.cs:89・MultiNationSim.cs:443・EconomyStep.cs:705・Simulation.cs:1600 と :2027・Coefficients.p06:106・csproj:14〜:15）。
+- Runner：Program.cs:4618 と BakeOpenRun.cs だけ。App・Display：0。XAML：0。
+- Tests：OpeningBakeTests.cs・IndustrializationReaderTests.cs:25・DormantIdentityTests.cs:147・UnitTypeTests.cs:926（注の中の経緯の字だけ＝触らない）。
+- scripts：生きている台本（batch.sh・measure.sh・ident/・suite/filters.sh・suite/split_suite.sh・tools/）は 0（ident.cfg:272〜:273 は経緯の注だけ＝触らない）。
+  過去の台本（hz4_490/bake.sh・mut_490.py・c134bi/run_bake.sh・run_probe.sh・c159qc/・m9xx〜m13xx の suite*.sh ほか）は名を持つが、残す（線の指示）＝bakeopen と POB_COEF=OpeningBakeEnabled は今後は通らない。
+- POB_COEF の名前：OpeningBakeEnabled を立てるのは上の過去の台本だけ。SaveGame の名前の表：Coefficients の欄が 1 つ減る（セーブ互換は不要・同じ版の往復は savetest）。BakeRun は NonSerialized＝セーブに無い。
+- docs の手順：README ★(764)（焼き直しの手順）＝直す。00一覧・実装ログ・CURRENT の過去の行は経緯＝触らない（合流が書く）。
+残す物と理由
+- Pop.ApplyBakedSavings（Model.cs:93）：[1] の (c)。
+- 過去の台本と measurements の表：記録。
+- DormantIdentityTests の RetiredFields に名を置く＝復活を禁じる番人。
+他の線との重なり
+- pc0：Instruments 系・BilateralMarket.cs:926〜:1040＝重なり 0。tb：Transport.cs・MultiNationSim.cs:1695〜（この線は :443）・DormantIdentityTests.cs:31・:44（この線は :147 と RetiredFields の末尾に 1 行）＝同じファイルの別の行。cp：world.json・HistoricalReference.cs＝重なり 0（cp の枝で赤になる OpeningBakeTests の inputHash 2 本は、この線が入れば消える）。
+- 共有：DormantIdentityTests.cs（:147 の行を消す・RetiredFields に 1 行足す）・IndustrializationReaderTests.cs:25。ValueCountRatchetTests.cs の "SimCore" の数の行（下の予言）。
+
+[3] 足す試験と突然変異・走査の番人
+足す試験（新しい PriceOfBread.Tests/ImmigrationDemandSaveObTests.cs・2 本）
+- T1〈書き手の後の値がセーブの往復でビットで同じ〉：61 国の MultiNationSim を助走の後に四半期で進め、MigrateBetweenNations（MultiNationSim.cs:1481〜:1482）が正の値を書いた国が 1 つ以上ある四半期の終わり（次の四半期の SelfPlay の読みの前）で保存→読み戻し。
+  全ての国で BitConverter.DoubleToInt64Bits が同じ。対照＝正の国の数≧1（前提）。続けて元と読み戻した側を 1 四半期進め、全ての国の移民制限法が同じ。
+- T2〈締める判断が同じ〉：盤面を試験の中で置く（1 国・全ての州の空き 0・法 Open・計画の流入＝総人口×1e-4＝ImmigrationPrefRoomCapTests.T1 と同じ置き方）。保存→読み戻し→読み戻した側で UtilityAgent.DecideQuarter。
+  期待は盤面から：空き 0 で流入が正＝Selective へ 1 段締める。対照＝読み戻した側の値を 0 にした写しは Open のまま（値が判断を決めていることの対照）。
+- 残らなければ SaveGame に載せる（その時は追記に書く）。見込み：自動プロパティの裏の欄は SaveGame.FieldsOf（:138〜:150・Instance の Public と NonPublic の欄）が拾う＝今も載っている。
+突然変異（使い捨ての木 D:/PoB_work/wt_c161ob_mut・触れた試験のクラスだけ・出力は measurements/m1484_20261201/mutation.txt）
+- μ1：World.LastImmigrationDemand に [field: System.NonSerialized] → ImmigrationDemandSaveObTests の T1 と T2 が赤。
+- μ2：EconomyStep.cs:705 を `bool warmFrozen = false;` → StartWarmupTests〈助走は資本を一切育てない〉が赤。
+- μ3：Simulation.cs:1600 の Meritocracy.Step の塊を通さない → 社会移動を Simulation の歩で見る既にある試験が赤。候補のクラス＝MobilityTests・MobilityPushTests・UrxInstrumentTests・MerchInstrumentTests・ForcedExitEmptyPopSxTests・SoldierVacancyFromZeroTests・ScalarDeletionTests・ConservationTests。赤になった試験の名は追記に書く。
+- μ4：Simulation.cs:2027 の PopDecision.Run の塊を通さない → 候補のクラス＝UrbanFlowRealTests・RdhInstrumentTests・UrxInstrumentTests・FamineGateReturnsRuralTests・HousingGateSharedTests・EmptyUrbanValueTests・MigrationPairTests。
+- μ2〜μ4 で候補が全て緑なら、穴として名乗るだけにせず、同じ線で試験を足してその突然変異で赤を確かめる（消す OpeningBakeTests の〈普段の助走は逆〉の対照＝助走で能力は据え置き・階級の構成は動く、が失う番人の役）。足した時は --tests-delta を追記で直す。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+- IndustrializationReaderTests の許可表：("OpeningBake.cs", 3) の 1 項を消す（ファイルが消える）。他の項は変えない。
+- DormantIdentityTests：DormantZeroFields −1（OpeningBakeEnabled）・RetiredFields ＋1。
+- ValueCountRatchetTests："SimCore" 747 → OpeningBake.cs の .Value の取り出しの分だけ減る見込み（grep では 8 行に字があるが JsonElement.ValueKind を含む＝番人の数え方での実測を追記に書く・減る向きだけ）。"Instruments" 423・"Display" 48 は変えない。
+- UnitTypeTests の `new MoneyStock(` 66：OpeningBake.cs の中は 0 件＝変えない。`new MoneyPerYear(` も変えない。
+- WriterRatchetTests：★(749) の計算量の宣言の表は変えない（エンジンの巡回を変えない）。〈片側の記帳の内部の関数〉の表に ApplyBakedSavings の行は無い＝変えない。
+- DerivedValueRatchetTests：変えない見込み。route_anchors.tsv：触らない。工業化度の読み手：減るだけ。
+- 予言の外の走査の番人が赤なら、追記に〈ファイル:行・前と後〉を書いてから直す（減る向きの写しだけ）。
+試験の数の予言：−9（OpeningBakeTests）＋2（足す番人）＝−7。3436 → 3429。FullLength 4 のまま。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- --tests-delta -7
+- --grown-ok なし・--added-tables なし・--rewritten-tables なし・--cost-allow なし（.cost の差 0）。--saveleak なし。
+- 素の 5 種・計器つき 10 種が m1482 と名乗り行を除いて全行一致。計器と表示の台帳には触らない。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。この線は自前の ident を回さない。
+- 門：Runner が隔離ビルドで通る・突然変異が上のとおり赤・㉘ の固定の束と足した試験とフルスイート（split_suite.sh・SKIPINS=1）が緑・savetest OK（最終行が savetest OK で値の違い 0）。
+
+[6] 〈導けない理由〉（World.LastImmigrationDemand）
+- 見込みの文：この量は MigrateBetweenNations が全ての国の州の対（送り出しの州×行き先の州×階級）を巡って足した計画の量で、受け入れの上限で縮める前の値は移した後の盤面（人口・LastImmigration）に残らない。判断の段（次の四半期の SelfPlay）で作り直すには対の巡回をもう 1 回要る＝既存の状態から導けない。実装の後に docs/history/World.cs.md へ 1 行書く。
+
+[7] 入れない物
+- lg と pr の焼き込み（tb）・sx の焼き込み・Runner の他の行・都のデータ（cp）・過去の台本・App・Display・Model.cs の ApplyBakedSavings・実装ログと 00一覧（合流が書く）。
