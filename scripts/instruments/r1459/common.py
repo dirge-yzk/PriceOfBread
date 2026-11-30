@@ -1,4 +1,5 @@
 # (1459) 名乗りの型の数え：共通（読むだけ）。ソースの写しは git show 7db965c3a の物。
+# (1478) 注：過去の台本。下の正規表現（FormationRule・CultureRealms の表）は今の CultureRealms.cs の形に当たらない＝7db965c3a の写しでだけ動く。
 import json, re, collections, os
 W = os.environ.get('R1459_WORK', 'D:/PoB_work/r1459_work/')
 KEEP = os.environ.get('R1459_KEEP', 'D:/PoB_work/keep_1454/base_ins/')

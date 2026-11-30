@@ -1,3 +1,4 @@
+# (1478) 注：過去の台本。CultureRealms の表を読む正規表現は今の CultureRealms.cs の形に当たらない＝7db965c3a の写しでだけ動く。
 # (1459) 補助：python stats.py <種の始め> <種の終わり>　→ out/q6_numbers.txt（支配度の分布・文化の表の州の数・始めの持ち数）
 import sys, collections, statistics
 sys.path.insert(0, sys.path[0])
