@@ -26,12 +26,12 @@ public class RailPairedBuyTests
         return PathGraph.LandDistanceKm(ca.Lat, ca.Lon, cb.Lat, cb.Lon);
     }
 
-    private static Bd Board(double flag, bool ownKnows)
+    private static Bd Board(bool ownKnows)
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
-        c.RailByRegion = 1; c.RailPairedBuy = flag; c.ShipFuelRate = 0;
+        c.RailByRegion = 1; c.ShipFuelRate = 0;
         w.ShipCapacity = 1e18;
         Assert.NotNull(w.WorldDiscovered);
         Assert.False(ReferenceEquals(w.WorldDiscovered, w.Discovered), "前提：世界の和が自国の発見と同じ配列");
@@ -75,7 +75,7 @@ public class RailPairedBuyTests
     /// <summary>対照：A に両方の財を 1e7 置いた盤面（自国の発見は試験と同じ）で A が買う線路の財の量（＝want・貯蓄は 1e9 で縛らない）。</summary>
     private static double WantOf(bool ownKnows)
     {
-        var bd = Board(1, ownKnows);
+        var bd = Board(ownKnows);
         Put(bd.A, bd.C.RailGoodId, 1e7, 1.0); Put(bd.A, bd.C.LocoGoodId, 1e7, 1.0);
         Transport.Step(bd.W, bd.C);
         return 1e7 - bd.A.Markets[bd.C.RailGoodId].Stock;
@@ -86,7 +86,7 @@ public class RailPairedBuyTests
     [Fact]
     public void G1_線路の財の在庫だけでは線路を足さず_在庫は減らず_需要は両方の財に同じ量で立つ()
     {
-        var bd = Board(1, false); var c = bd.C; var a = bd.A;
+        var bd = Board(false); var c = bd.C; var a = bd.A;
         Put(a, c.RailGoodId, 1e7, 1.0);
         double dR0 = a.Markets[c.RailGoodId].LastDemand, dL0 = a.Markets[c.LocoGoodId].LastDemand;
         Transport.Step(bd.W, c);
@@ -98,26 +98,23 @@ public class RailPairedBuyTests
     }
 
     [Fact]
-    public void G2_両方が同じ量なら増しは旗0と同じで_在庫の減りは両方の財で同じ()
+    public void G2_両方が同じ量なら増しは買った量の和と容量の積で_在庫の減りは両方の財で同じ()
     {
-        double Run(double flag, out double dropR, out double dropL)
-        {
-            var bd = Board(flag, false); var c = bd.C; var a = bd.A;
-            Put(a, c.RailGoodId, 1e7, 1.0); Put(a, c.LocoGoodId, 1e7, 1.0);
-            Transport.Step(bd.W, c);
-            dropR = 1e7 - a.Markets[c.RailGoodId].Stock; dropL = 1e7 - a.Markets[c.LocoGoodId].Stock;
-            return a.RailTrack;
-        }
-        double t1 = Run(1, out double r1, out double l1), t0 = Run(0, out _, out _);
-        Assert.True(t1 > 0, $"旗 1 の増しが 0（{t1:R}）");
-        Assert.True(Math.Abs(t1 - t0) <= 1e-12 * t0, $"旗 1 {t1:R}・旗 0 {t0:R}");
+        // (1485) c161tb：旗 RailPairedBuy を焼き込んだ＝〈旗 0（財ごとの道）と同じ増し〉の比べは、試験が自分で数える式〈増し＝(線路の財の減り＋機関車の減り)×TransportCapPerUnit÷地形の倍率〉へ移した。
+        var bd = Board(false); var c = bd.C; var a = bd.A;
+        Put(a, c.RailGoodId, 1e7, 1.0); Put(a, c.LocoGoodId, 1e7, 1.0);
+        Transport.Step(bd.W, c);
+        double r1 = 1e7 - a.Markets[c.RailGoodId].Stock, l1 = 1e7 - a.Markets[c.LocoGoodId].Stock, t1 = a.RailTrack;
+        double expect = (r1 + l1) * c.TransportCapPerUnit / Terr(c, a);
+        Assert.True(t1 > 0, $"増しが 0（{t1:R}）");
+        Assert.True(Math.Abs(t1 - expect) <= 1e-8 * expect, $"増し {t1:R}・買った量の和×容量÷地形 {expect:R}");   // 許しは 1e7 の在庫からの引き算の丸め（量 1 前後に対し 1e-9 の桁）
         Assert.True(r1 > 0 && Math.Abs(r1 - l1) <= 1e-12 * r1, $"在庫の減り：線路の財 {r1:R}・機関車 {l1:R}");
     }
 
     [Fact]
     public void G3_機関車の在庫だけでは線路を足さず_在庫は減らない()
     {
-        var bd = Board(1, false); var c = bd.C; var a = bd.A;
+        var bd = Board(false); var c = bd.C; var a = bd.A;
         Put(a, c.LocoGoodId, 1e7, 1.0);
         Transport.Step(bd.W, c);
         Assert.Equal(0.0, a.RailTrack);
@@ -128,7 +125,7 @@ public class RailPairedBuyTests
     {
         double wantA = ownKnows ? WantAKnown.Value : WantA.Value;   // (1473) 前提の対照は試験と同じ自国の発見の盤面で（M5 で G5 が前提だけで赤になった）
         Assert.True(wantA > 10 * X, $"前提：A の want {wantA:R} が 10x を超えない");
-        var bd = Board(1, ownKnows); var c = bd.C; var a = bd.A;
+        var bd = Board(ownKnows); var c = bd.C; var a = bd.A;
         Put(a, c.RailGoodId, 2 * X, 1.5); Put(a, c.LocoGoodId, X, 2.5);
         var inv = a.Pops[a.InvestorPopIndex];
         inv.SetSavings(1.0);   // 払いの読みを丸めの小さい桁で（1e9 の貯蓄では 1 ulp が払いの 1e-5）・x×4＝0.004 は縛らない
@@ -149,7 +146,7 @@ public class RailPairedBuyTests
     public void G4n_州に在庫が無く同じ国の他の州にあれば国の中から両方xを買う()
     {
         Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
-        var bd = Board(1, false); var c = bd.C; var a = bd.A; var b = bd.B;
+        var bd = Board(false); var c = bd.C; var a = bd.A; var b = bd.B;
         Assert.True(c.RailProcureNational > 0 && c.LandRouteEnabled > 0, "前提：国の中の買いの旗");
         Put(b, c.RailGoodId, 2 * X, 1.0); Put(b, c.LocoGoodId, X, 1.0);
         Transport.Step(bd.W, c);
@@ -166,7 +163,7 @@ public class RailPairedBuyTests
     [Fact]
     public void G6_計器は国の全ての州の在庫の減りから財ごとの量と対と残りを数える()
     {
-        var bd = Board(1, false); var w = bd.W; var c = bd.C; var a = bd.A; var b = bd.B;
+        var bd = Board(false); var w = bd.W; var c = bd.C; var a = bd.A; var b = bd.B;
         Put(a, c.RailGoodId, 10, 1.0); Put(b, c.LocoGoodId, 5, 1.0);
         var rm = new Instruments.RailMonth(w, c);
         var acc = Instruments.RailOf(a); acc.Clear();
@@ -184,7 +181,7 @@ public class RailPairedBuyTests
     public void G7_貯蓄で縛られたら両方の値段の和で割った量を両方に買う()
     {
         Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
-        var bd = Board(1, false); var c = bd.C; var a = bd.A;
+        var bd = Board(false); var c = bd.C; var a = bd.A;
         Assert.True(WantA.Value < 100.0, $"前提：A の want {WantA.Value:R} が在庫 100 を超える");
         Put(a, c.RailGoodId, 100.0, 1.5); Put(a, c.LocoGoodId, 100.0, 2.5);
         var inv = a.Pops[a.InvestorPopIndex];
@@ -214,7 +211,7 @@ public class RailPairedBuyTests
     {
         const double Q = 0.8 * X;
         Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
-        var bd = Board(1, false); var c = bd.C; var a = bd.A; var b = bd.B;
+        var bd = Board(false); var c = bd.C; var a = bd.A; var b = bd.B;
         Assert.True(c.RailProcureNational > 0 && c.LandRouteEnabled > 0, "前提：国の中の買いの旗");
         Put(a, c.RailGoodId, 0.5 * X, 1.5); Put(b, c.RailGoodId, 100 * X, 1.0); Put(b, c.LocoGoodId, 100 * X, 1.0);
         double fr = c.FreightRatePer10Mm * (Km(a, b) * 0.5 * (HorseK(c, a) + HorseK(c, b))) / Diplomacy.DistanceNormKm;

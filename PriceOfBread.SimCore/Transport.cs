@@ -172,7 +172,7 @@ public static class Transport
             }
             int buyerIdx = rail ? r.InvestorPopIndex : (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex);
             var investor = r.Pops[buyerIdx];
-            if (byReg && c.RailPairedBuy > 0)
+            if (byReg)   // (1485) 旗 RailPairedBuy を焼き込んだ＝州の線路は必ず対で買う（下の財ごとの道は船と RailByRegion 0 の線路だけ）
             {
                 var (pairedUnits, pairedAdd) = BuyPaired(w, c, r, goods, perGood, investor, target, basis, terrLay, rm);
                 addTotal += pairedAdd;
@@ -224,7 +224,7 @@ public static class Transport
         return (addTotal, addSteam);
     }
 
-    /// <summary>(1473) c159pr 旗 RailPairedBuy：州 r の線路の財と機関車（goods）を対で買う。先に財ごとの買える量（州の在庫・国の中の候補の在庫）と貯蓄で買える量を見て、
+    /// <summary>(1473) c159pr（旗 RailPairedBuy は (1485) で焼き込み）：州 r の線路の財と機関車（goods）を対で買う。先に財ごとの買える量（州の在庫・国の中の候補の在庫）と貯蓄で買える量を見て、
     /// 全ての財に同じ量 x＝min(want, 財ごとの買える量, 貯蓄で買える量) を買う（片方だけで線路を足さない・余りは市場の在庫に残す）。
     /// 貯蓄で買える量：費用 C(x)＝Σ[州の値段×min(x, 州の在庫)＋運賃つきの値段×max(0, x−州の在庫)]（折れ目は州の在庫）が貯蓄に等しくなる x を区分の中で解く。
     /// 州の市場の需要は財ごとに want のまま記帳する（足りない側の需要を消さない）。後の財は前の財の買えた量を超えて買わない（丸めの分）。線路は全ての財を買い終えてから財の順に足す。
