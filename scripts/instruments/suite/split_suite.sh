@@ -17,11 +17,11 @@ LF=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --
 LU=$(dotnet test PriceOfBread.Tests.Ui -c Release --artifacts-path $A --no-build --list-tests 2>/dev/null | grep -c "^    ")
 echo "list-tests Tests(Category!=FullLength)=$LT H=$LH R=$LR H+R=$((LH+LR)) Tests.Ui=$LU 和=$((LT+LU)) FullLength=$LF" >> $O
 if [ $((LH+LR)) != $LT ] || [ $LH = 0 ]; then echo "STOP H+R が list-tests と合わない（または H が空）" >> $O; exit 1; fi
-if [ "${SKIPSCAN:-1}" != 1 ]; then FS="$(pob_filter scan 2>/dev/null)"; [ -n "$FS" ] || { echo "STOP 走査の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; echo "走査の束 list-tests=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FS" 2>/dev/null | grep -c "^    ")（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）" >> $O; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FS" > $WK/t_scan.txt 2>&1; RS=$?
+if [ "${SKIPSCAN:-1}" != 1 ]; then FS="$(pob_filter scan 2>/dev/null)"; [ -n "$FS" ] || { echo "STOP 走査の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; LS=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FS" 2>/dev/null | grep -c "^    "); echo "走査の束 list-tests=$LS（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）" >> $O; [ "$LS" != 0 ] || { echo "STOP 走査の束の list-tests が 0（束の字がどの試験にも当たらない）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FS" > $WK/t_scan.txt 2>&1; RS=$?
 echo "㉘ 走査の番人＋T1・T2 rc=$RS $(grep -E '合計' $WK/t_scan.txt | tail -1)" >> $O
 if [ $RS != 0 ]; then grep -E "^\s+失敗 " $WK/t_scan.txt >> $O; echo "STOP 走査の番人が赤" >> $O; exit 1; fi
 fi
-if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1）" > $WK/t_ins.txt; RC=0; else dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "FullyQualifiedName~Instrument|FullyQualifiedName~Famine|FullyQualifiedName~Fiscal|FullyQualifiedName~Military|FullyQualifiedName~Revolt|FullyQualifiedName~WriterRatchet|FullyQualifiedName~SecessionTreasuryShare" > $WK/t_ins.txt 2>&1; RC=$?; fi
+if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1）" > $WK/t_ins.txt; RC=0; else FI="$(pob_filter ins 2>/dev/null)"; [ -n "$FI" ] || { echo "STOP ㊴ の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FI" > $WK/t_ins.txt 2>&1; RC=$?; fi
 echo "㊴ 計器の束 rc=$RC $(grep -E '合計' $WK/t_ins.txt | tail -1)" >> $O
 if [ $RC != 0 ]; then grep -E "^\s+失敗 " $WK/t_ins.txt >> $O; echo "STOP 計器の束が赤" >> $O; exit 1; fi
 # H と R を同時に（プロセスを 2 本・TEMP を分ける）
