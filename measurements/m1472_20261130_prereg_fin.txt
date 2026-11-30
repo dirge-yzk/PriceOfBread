@@ -1,0 +1,116 @@
+(1472) c159fin 事前登録：計器 invfin_s・invfinr_s（投資家の貯蓄の吸い口と投資の予算）
+書き手 Claude Fable 5.2・基 e0ce3b1593c5f1a0f9e54ca6b28b912f224493a2・材料 measurements/m1467_20261130/report.txt（素案 A）と v_corrections.txt（中 1〜3）
+このファイルが枝の最初のコミット。結果を見た後に直す所は〈追記〉として末尾に足す。
+
+[1] 線の種類
+- 恒等の線・予言 0（エンジンの値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない）。
+- 素案 B（不信に兌換を読ませる）・素案 C・旗 CapitalDividendFromHostRent の点火・Credit と CapitalMarket の式・flow_s の列は入れない。
+- 浮動小数の順序が変わる箇所：0（エンジンの式の行は 1 字も変えない。足すのは Instruments.On の中の呼びだけ）。
+
+[2] 重なりの表（既にある列と素案 A の列・思想⑨＝既にある列は足さない）
+素案 A の列 → 既にある置き場（全ての国か）→ この線の扱い
+- invSavPreStep → 無い（divhost_s の invSav は配当の時点・クリップした和）→ 足す（符号つきの和を資本家と他・クリップした和を 1 列）
+- distrust（:82）→ 無い → 足す（エンジンの局所を呼びの引数で受ける・式は写さない）
+- domFlightWant（:88）→ 無い → 足す（同じ・引数で受ける）
+- domFlightGot（:89）→ flow_s の CapitalMarket.cs の take の行（計器の 9 国だけ・月の平均）→ 足す（全ての国・貯蓄の減りを計器が自分で読む）＋対外資産の増え（台帳の側）
+- flightReq（:103〜:105）→ cpwdft_s の flightLedgerIndex（全ての国）→ 足さない
+- flightGot（:105 の TakeGold の返り）→ flow_s（9 国だけ）→ 足す（貯蓄の減り）
+- divReq（:108）→ divhost_s の divReqIndex（全ての国）→ 足さない
+- divPaid（:109）→ divhost_s の paidIndex（全ての国・階級の分けは無い）→ 階級の分け（資本家・他）だけ足す。和は paidIndex と同じ量＝試験 T3 で突き合わせる
+- writeDown（:110）→ cpwd_s の woActualIndex・cpwdft_s の woLedgerIndex（全ての国）→ 足さない
+- inflowFromFlight（:96〜:97）→ flow_s（9 国だけ）→ 足す（貯蓄の側と外資の残高の側を別の列）
+- inflowFromReturn（:168）→ flow_s（9 国だけ）→ 足す（:157 の送り出しと同じ段＝符号つきの 1 列・残高の側は別の列）
+- backFromAbroad（:124・:129）→ flow_s（9 国だけ）→ 足す
+- bondInterestIn（:195）→ flow_s（9 国だけ）→ 足す
+- invSavEndStep → 無い（class_s は四半期の締め・階級ごと・クリップ無し＝同じ Step の後だが月の動きを含まない時点は同じ〈v 中 1〉・ただし IsInvestor で絞っていない）→ 足す
+- creditLent・creditTaken（Credit.cs:81・:82）→ flow_s（9 国だけ）・fiscal_s に無い → 足す（銀行の与信残高の増減を計器が自分で読む）
+- interestPaid（:121）・繰り入れ → flow_s（9 国だけ）→ 足す（エンジンの局所を引数で受ける・既定の率 0 では 0 のまま）
+- loanRate → 無い → 足す（World.LoanRatePerYear を呼びの時点で読む）
+- backstopIn（Simulation.cs:2491）→ flow_s（9 国だけ）・LossFinanced は累積で階級の分け無し → 足す（資本家とそれ以外）
+- 首都の資本家の月初の貯蓄の最小 → 無い → 足す（投資の予算を決める時点の値の最小）
+- 州×四半期の 3 列 → 無い（ivf_s は国×四半期の月の数だけ）→ invfinr_s に足す
+- creditJudgedDays・creditRepayableBoundDays・creditRepayableCapMean → fiscal_s に既にある → 足さない
+
+新しい表
+(a) invfin_s＝国×CapitalMarket.Step の呼び（四半期に 1 回）・全ての国・自国通貨。列 40：
+  quarter・call・year・nation・fxRate
+  capSavPreStock・othSavPreStock・invSavPosPreStock（Step の頭・最初の国の逃避の前。cap＝資本家・oth＝IsInvestor の他の階級・Pos＝max(0, 貯蓄) の和）
+  distrust・domFlightWant（エンジンの局所。門〔率＞0 かつ GDP＞0／受け皿あり〕に入らなかった国は na）
+  capDomFlightGotInCall・othDomFlightGotInCall・abroadDomFlightStockDelta（自国の国内の逃避の前後の貯蓄の減りと対外資産の増え）
+  capFlightGotInCall・othFlightGotInCall（外資の逃避で取られた額）
+  capDivPaidInCall・othDivPaidInCall（配当で取られた額）
+  capInFlightInCall・othInFlightInCall・fciInFlightStockDelta（他国の国内の逃避から受けた額＝国のループの前後の貯蓄の差に自国の 3 つの取りを足し戻した額・外資の残高の増え＝ループの前後の差に自国の逃避と落としの減りを足し戻した額）
+  capBackInCall・othBackInCall（対外資産の取り分での戻り）
+  capNewFlowNetInCall・othNewFlowNetInCall・fciNewFlowStockDelta・abroadNewFlowStockDelta（新規の流れの段の前後の差・受けが正）
+  capBondIntInCall・othBondIntInCall（外債の利子の受け）
+  capSavEndStock・othSavEndStock・invSavPosEndStock（Step の末）
+  creditLentSincePrevCall・creditRepaidSincePrevCall（Credit.Step の貸しの段の前後の与信残高の増え・減りの和・前の呼びから今の呼びまで・助走の日は数えない）
+  creditInterestPaidSincePrevCall・creditInterestCapitalizedSincePrevCall（エンジンの局所の和）
+  loanRatePerYearAtCall
+  capBackstopSincePrevCall・nonCapBackstopSincePrevCall（穴埋めの直前の負の貯蓄の和・資本家とそれ以外の全ての階級）
+  homeCapSavMinAtBudget・homeBudgetCallsSincePrevCall（首都の州の投資家の POP の、予算を決める時点の貯蓄の最小と回数・無ければ na と 0）
+  ストック（…Stock・…StockDelta・…AtCall・…AtBudget）とフロー（…InCall＝この呼びの中・…SincePrevCall＝前の呼びから）を名で分ける。
+  call は divhost_s・cpwd_s と同じ数え（試合ごとに 1 から）＝(quarter, call, nation) で突き合わせられる。
+(b) invfinr_s＝州×四半期（資本区画と投資家の POP がある州・全ての国・助走の月は数えない）。列 9：
+  quarter・year・nation・region・budgetCalls・capSavNonPositiveCalls・budgetZeroCalls・budgetPreChillSum・capSavAtBudgetMin
+  budgetPreChill＝EconomyStep.cs:1012 の直後の値（接収の冷えを掛ける前）をエンジンの局所で受ける。貯蓄は計器が州の投資家の POP を自分で読む。
+量の見積もり（1 種）：invfin_s 61 国×668 呼び≒4.1 万行×40 列≒16MB・invfinr_s 約 330 州×668 四半期≒22 万行×9 列≒13MB＝合計 約 0.03GB/種・10 種で約 0.3GB。重くない＝州×四半期のまま（州×年へ下げない）。
+
+受け口（足す呼びは全て Instruments.On の中。エンジンの式の行は変えない）
+- CapitalMarket.cs の Step：
+  新しい行 3 本＝distrust の行の直後（InvfinDistrust）・want の行の直後（InvfinWant）・Step の末（InvfinStage 3）。
+  既にある Instruments.On の行 6 本（CpwdMark×2・CpwdRow・CpwdOwner×2・CpwdEnd）は波括弧で束ねて同じ読みの中に呼びを 1 つ足す（読みの数を増やさない）。DivhostRecord の行は経路の鍵の行（route_anchors.tsv）＝触らない。
+- Credit.cs の Step：CreditCap の行を束ねる（貸しの前）・新しい行 2 本（貸しの段の後・利息の段の中）。
+- EconomyStep.cs：:1012 の直後に新しい 1 行。
+- Simulation.cs の BackstopNegativeSavings：Transfer の行の前に新しい 1 行。
+- Instruments.cs：四半期（:1951 の近く）と閉じ（:2053 の近く）に 1 行ずつ。月の登録（:1545）は足さない（月の積算は予算の呼びで足りる）。
+- 表の選び（POB_INSTRUMENTS_TABLES）で 2 表とも選ばれなければ、呼びの入口で積算ごと飛ぶ（Instruments.Wants を直接読む。InstrumentsTg.cs は持ち主の外＝触らない）。
+- 計器のための新しいエンジンの欄：0（積算は ConditionalWeakTable と ThreadStatic の計器の欄）。
+
+消す物：0。読み手の grep（invfin・Invfin）：SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF・SaveGame のどれも 0 件（新しい名）。
+他の線との重なり：
+- ファイル 0（ml＝SelfPlay・MultiNationSim・p08／pr＝Transport・InstrumentsTransport・p04／qc＝world.json ほか／zs＝scripts）。
+- ValueCountRatchetTests の "Instruments" の行は pr も動かしうる＝合流が合わせた木で数え直す（2 本の差の和）。
+- 持ち主の表の外に触る所（報告の先頭に名乗る）：PriceOfBread.Tests/OnDoubleReadScanTests.cs の Allowed の表（下の [3] ㉑）。Instruments.On の読みを足す線はこの表を写すしかない。
+
+[3] 試験・突然変異・走査の番人
+足す試験 PriceOfBread.Tests/InvfinInstrumentTests.cs（盤面は試験の中で置く・期待値は盤面に置いた数と試験が World から自分で読んだ前後の差から作る）
+- T1 保存：3 国の盤面（不信の国 1・外資の残高つき・外債の利子つき）で CapitalMarket.Step を 1 回。
+  (a) 国ごとに 試験が読んだ Step の前後の投資家の貯蓄（符号つき・資本家と他）＝表の Pre と End。
+  (b) End−Pre＝−国内の逃避−外資の逃避−配当＋逃避の受け＋戻り＋新規の流れ＋外債の利子（表の列・相対 1e-9）。
+  (c) 不信の国：distrust＝1（盤面で累積の切り下げを月の GDP の 10 倍に置く）・domFlightWant＝率×試験が読んだ max(0, 貯蓄) の和・取られた額＝試験が読んだ対外資産の増え。
+  (d) 国をまたぐ保存（金建て）：国内の逃避の和＝逃避の受けの和・（外資の逃避＋配当）の和＝戻りの和。
+- T2 切れている時：Instruments.On が偽で同じ盤面を回すと計器の緩衝が空・全ての POP の貯蓄と外資の残高と対外資産と与信残高のビットが On の時と同じ。
+- T3 配当：CapitalDividendFromHostRent 0 と 1 の両方で、表の配当の払い（資本家＋他）＝divhost_s の paidIndex（同じ呼びの DivhostRecord の行）。divReq は足さない列＝突き合わせは払いで行う（指示の T3 の読み替え・[2] の重なりの結果）。
+- T4 Credit と穴埋め：Credit.Step を貸す向き・縮める向きに 1 回ずつ（試験が与信残高の前後を読む）＝creditLent・creditRepaid。負の貯蓄を置いた POP の穴埋め＝置いた額。
+- T5 通し：3 国で StepQuarter を回し Instruments.Quarter で 2 表がファイルに出る・見出しが定数と同じ・invfinr_s の budgetCalls が 3（月の数）・貯蓄を大きな負に置いた州で capSavNonPositiveCalls≧1 かつ budgetZeroCalls＝capSavNonPositiveCalls・貯蓄が正の対照の州で budgetPreChillSum＞0。
+- T6 走査：4 つのエンジンのファイルで Instruments.Invfin を含む行は全て Instruments.On の if の中。
+突然変異ごとの赤（腕の前の紙・使い捨ての写しで確かめて measurements/m1472_20261130/ に記録）
+- μ1 配当の払いの列を 0 で書く → T1(b)・T3 が赤。
+- μ2 逃避の受けの符号を逆に書く → T1(b)・T1(d) が赤。
+- μ3 計器の呼びを Instruments.On の外へ出す（CapitalMarket.cs の Step の末の呼び）→ T2（緩衝が空でない）と T6 が赤。
+- μ4 予算の呼びに 0 を渡す → T5（対照の州の和＞0）が赤。
+- μ5 貸しの増えと減りを取り違える → T4 が赤。
+何もしない実装（呼びが空）→ T1(a) で行が無く赤・T5 で表が無く赤。
+
+走査の番人の点検（㉘）と件数の予言（㉑）
+- OnDoubleReadScanTests の Allowed：CapitalMarket.cs::Step#0 8→11（新しい読み 3）・Credit.cs::Step#0 新しい行＝3（今は 1 で表に無い）・EconomyStep.cs::Run#0 11→12・Simulation.cs の BackstopNegativeSavings は 1（表に載らない）。
+- ValueCountRatchetTests の "Instruments"：418→423（＋5＝貯蓄・外資の残高・対外資産・与信残高・貸出の率の取り出しを 1 か所ずつ）。"SimCore"・"Display" は 0。
+- WriterRatchetTests の宣言の表：0（書き手を足さない・Instruments は母集合の外）。
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：0（読まない）。
+- `new MoneyStock(` の件数（UnitTypeTests）：0（計器は型を作らない）。
+- route_anchors.tsv の鍵の行：触らない（新しい呼びは別の行・束ねる 7 本はどれも鍵の行でない＝grep で確かめた：鍵は TakeGold・GiveGold・World.Transfer の行）。flow_s・cearn_s・cpop_s の行番号は動く（CapitalMarket.cs・Credit.cs・Simulation.cs・EconomyStep.cs に行を足す）＝ident_check.py の行の写しと flow_s の多重集合の比べで読む物。
+- InstrumentsTests の CapitalMarket.cs の走査（TakeGold・GiveGold の定義の行）：定義の行は探して読む＝行を足しても同じ。
+- DormantIdentityTests：0（旗・係数・World の欄を足さない）。
+- テストの数：Category!=FullLength が増える（InvfinInstrumentTests の本数＝実装の後に追記で確定・予定 7）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+  --added-tables invfin,invfinr
+  --tests-delta <InvfinInstrumentTests の本数・追記で確定>
+- 予言：素の 5 種と計器つき 10 種の成績表が m1462 と名乗り行を除いて全行一致。既にある全ての表が m1462 と一致（flow_s は呼び出し位置を除いた多重集合・cearn_s と cpop_s は行番号の写しで一致＝宣言の外の違い 0）。.cost の件数の行は 0（--cost-allow は要らない）。
+- 計器に触る線＝腕 Z は全ての表で回す。
+- S11 とヌル腕の表の名簿（measurements/m1470_20261130/s11_tables.txt）は触らない（次に新しい基線を作る合流の仕事）。
+- 自前の ident は回さない（T5b′）。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉・宣言の外の違い 0・突然変異が上の表のとおり赤・savetest OK（最終行が〈savetest OK〉で値の違い 0）なら採る。
