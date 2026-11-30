@@ -9,7 +9,9 @@ namespace PriceOfBread.Tests;
 /// 盤面は試験の中で置く：同じ設定の 2 国（イギリスの双子・同じ種）を並べ、政策金利だけを変える。本番の CapitalMarket.Step を通す。
 /// C1＝金利の高い国の収益が高く、外資が高い国へ入り低い国から出る。C2＝対照（金利が同じなら収益が同じで新しい流れは 0）。
 /// C3＝道の終わりまで（不換の双子で、Step の後の物価と為替の段を通すと金利の高い国の通貨が高い）。
-/// 期待値は 2 国の比べ（上・下・同じ）で書く＝係数の値をこの試験から読まない。収益は説明台帳の CapitalReturn の項の和で読む（項の名は読まない）。
+//// 期待値は 2 国の比べ（上・下・同じ）で書く＝係数の値をこの試験から読まない。収益は説明台帳の CapitalReturn の項の和で読む（項の名は読まない）。
+/// (1478) c160lw 注：C1・C2 の収益の Assert が固定するのは説明台帳の写し（CapitalMarket.cs の exCap.Add の 2 行）＝本体の ret[i] そのものではない。
+/// 本体の ret を読むのは流れの Assert（外資の流入・対外の資産・貯蓄・CumulativeTradeFlow）と C3 の為替＝μ1・μ2 はこちらでも赤になる。写しだけが本体とずれた時は収益の Assert では見えない。
 /// 事前登録 measurements/m1464_20261130_prereg_fb.txt。突然変異（scripts/instruments/c158fb/mut.py）：μ1 金利の項を消す・μ2 符号を逆に。</summary>
 public class CapitalReturnPolicyRateTests
 {
