@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_m1476\scripts\instruments\c159qc\qwars1474.py", line 6, in <module>
+    nm, d = a.split("=", 1); cnt = []; mon = []
+    ^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)

@@ -1,0 +1,18 @@
+# N1：E:/PoB_work/m1476_work/out_N1_10/ins（種 10）・1 種あたり（10 種の平均）
+year	f	trackSum	railShare	locoShare	pairFactor(推)	trackPred(推)	unpairedShare(推)
+1810	0	0	nan	nan	nan	nan	nan
+1810	1	0	nan	nan	nan	nan	nan
+1820	0	3.799e+05	nan	nan	nan	nan	nan
+1820	1	5.907e+05	nan	nan	nan	nan	nan
+1830	0	2.343e+05	nan	nan	nan	nan	nan
+1830	1	5.978e+05	nan	nan	nan	nan	nan
+1850	0	4.7e+05	nan	nan	nan	nan	nan
+1850	1	9.284e+05	nan	nan	nan	nan	nan
+1880	0	4.313e+05	nan	nan	nan	nan	nan
+1880	1	1.121e+06	nan	nan	nan	nan	nan
+1913	0	2.818e+05	nan	nan	nan	nan	nan
+1913	1	1.138e+06	nan	nan	nan	nan	nan
+1950	0	1.634e+05	nan	nan	nan	nan	nan
+1950	1	1.089e+06	nan	nan	nan	nan	nan
+普の 1913 年の線路（種・和・自国の発見の旗）：s1:1.683e+04(1) s2:3.107e+04(1) s3:1.138e+04(1) s4:2.546e+04(1) s5:2.04e+04(1) s6:1.215e+04(0) s7:2.449e+04(1) s8:2.146e+04(1) s9:1.366e+04(1) s10:2.947e+04(1)
+普の 1913 年に線路 0 の種：0/10

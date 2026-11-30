@@ -1,0 +1,5 @@
+keep_1476 の置き場（(1476)・2026-11-30）
+base_ins＝D:/PoB_work/keep_1476/base_ins（M・計器つき 10 種・全表・木 893333c86・keepsum_insraw1476.tsv）
+a11＝D:/PoB_work/keep_1476/a11（種 11〜20・95 表＝s11_tables.txt・腕 S11b・keepsum_a11_1476.tsv・成績表は b10s11_20261130_m1476_ins〔94 表の S11〕と全行一致）
+n1＝E:/PoB_work/keep_1476/n1（N1・SupplySlope 0.50000001・95 表・keepsum_n1_1476.tsv・成績表 b10_20261130_m1476_n1_ins）
+古い keep（D:/PoB_work/keep_1462・D:/PoB_work/keep_1470_rej・E:/PoB_work/keep_1462）は残した（消すのは作者のセッション）。
