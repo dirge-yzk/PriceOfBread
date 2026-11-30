@@ -1,0 +1,104 @@
+(1474) c159qc 事前登録：清の 1783 年の都（経済中心地＝1 番目の州）を上海から北京へ（挙動の線・データの線・旗の器なし・3 回の規則の 1 回目）
+書いた担当＝Claude Opus 5.5（挙動の線の前半）。木＝main e0ce3b1593c5 から枝 c159qc（worktree D:/PoB_work/wt_c159qc）。作業フォルダ E:/PoB_work/c159qc_work（この回に作った）。
+盤面＝基線 m1462（成績表 M b10_20261130_m1462_ins・S11 b10s11_20261130_m1462_ins・N1 b10_20261130_m1462_n1_ins・素 b5_20261130_m1462・計器の生 E:/PoB_work/keep_1462/base_ins・ヌル腕 D:/PoB_work/keep_1462/n1）。NG の基準 rd:measurements/ng1462_20261130:m1462。
+出発＝00一覧〈次の波（波159〜）〉2 の⑥・ft (1459) の問い 5（measurements/m1459_20261130/record_1459.txt:58〜:62）・fe (1463) の申し送り〈CultureRealmTableTests の T1〜T3 が赤で知らせる＝焼き直す行を事前登録に書く〉。
+
+[0] 線の頭の宣言
+- 形＝入口（開幕のデータ）。係数・状態・旗・タイマーは 0。SimCore のコードの行は CultureRealms.cs の名簿の 1 行と HistoricalReference.cs の都の 1 欄だけ（どちらもデータの焼き）。
+- 〈旗 0／旗 1〉＝〈データ無し（基線 m1462）／データあり（腕 B の木）〉。旗の器・腕 A・ident は無い（データだけの線＝(1082) c103cr・(930) c81la の前例）。雛形の ②（旗 0 の器）③（ident の腕 Z）⑤（既定 1 のコミット）は当てはまらない＝代わりに〈データのコミットの直後に ㉘ の束と足した試験と ㉜ の一覧と savetest と leakhunt〉。
+- 合流の腕 Z への申し送り：この線には器が無い＝腕 Z は、この線の枝を入れない木で回す（★(1087)・前例 c103cr）。宣言（ident.sh の旗の字）＝無し（--grown-ok・--added-tables・--cost-allow は使わない）。--tests-delta は +2（下の [5] の番人 2 本・この線の枝を入れた木だけ）。
+- 2 回目より後ではない（1 回目）＝前の形との違いは無し。
+- 触るファイル：PriceOfBread.SimCore/world.json（清の上海と北京の州の塊を入れ替える・LF・CR 0 を保つ）・PriceOfBread.SimCore/CultureRealms.cs（:24 の漢の名簿の順だけ）・PriceOfBread.SimCore/HistoricalReference.cs（:293 の都の欄だけ）・PriceOfBread.Tests/CapitalMatchesReferenceTests.cs（新）・scripts/instruments/c159qc/・measurements/m1474_*。
+- 入れない物：他の国の都・州の座標・places.json・Simulation.cs:119 の選び方・Formations.cs の規則・opening_bake.json（★(764)＝合流が合わせた木で焼き直す）・App（MapData.cs:66 の地名の英語＝都の意味を持たない）・Display・Runner（Program.cs:54 は参照表の都の名を表に出すだけ＝読み手を〈次の波〉5 の束へ報告）・計器の新しい列。
+- 他の線との重なり（持ち主の表を grep した）：world.json・CultureRealms.cs・HistoricalReference.cs は qc だけ。ml（SelfPlay.cs・MultiNationSim.cs ほか）・fin（Instruments・CapitalMarket ほか）・pr（Transport.cs ほか）・zs（scripts/instruments/suite）とファイルは重ならない。WriterRatchetTests.cs・ValueCountRatchetTests.cs は全ての線が自分の行だけ（この線は [6] の予言のとおり触らない見込み）。
+
+[1] 形
+- world.json の清の provinces で、0 番目（上海）と 5 番目（北京）の州の塊を入れ替える。他の州の順と値は変えない＝Id が動くのは 2 州だけ（北京 5→0・上海 0→5）。台本 scripts/instruments/c159qc/apply1474.py（バイトで読み書き・塊ごとの入れ替え・CR の数を保つ）。北京を先頭へ移す形（6 州の Id が動く・World.SetCapital の遷都と同じ並べ方）と比べ、入れ替えを推奨する〈AI の案〉（動く Id が少ない）。
+- CultureRealms.cs:24 の漢の名簿を新しい順で焼き直す（"北京", "南京", "済南", "成都", "開封", "上海", "天津", …）。名簿の中身と始めの持ち数（清 17）は同じ。:23 の都（北京）は元から北京。
+- HistoricalReference.cs:293 の都を "北京" へ。
+- 番人 CapitalMatchesReferenceTests（新・2 本）：
+  T1 全ての国（world.json の 61 国）を 1 つの MultiNationSim で構築し、各国の World.Regions[0] の名＝HistoricalReference の都・Id＝0（対照：見た国の数＝参照表の行の数・61 以上）。期待の出所＝参照表（手で書いた史実の都）・実際＝構築したエンジンの世界（world.json の並び→Simulation.cs:119 の SetCapital）＝別の出所。
+  T2 清の World.Regions[0] が北京・国の緯度と経度が北京の座標（期待は試験に書いた史実の値 39.9N・116.4E・許し 0.05 度＝places.json を読まない）・上海は Id 0 でない。
+- 露（ペテルブルク）・ビルマ（アマラプラ）・西山朝（フエ）の〈国の座標に一番近い州が 1 番目と違う〉件は変えない＝記録・〈次の波〉へ申し送る（[9]）。
+
+[2] 前提（紙・ソースと基線の生）
+- 前提 1：上海は都でなくなる＝〈分離しない州〉でなくなる（Politics.cs:879 CheckSecession の `if (r.Id == 0) continue;`・Politics.cs:862 の注）。北京は分離しない州になる。
+  - 離脱の圧力：上海と江南の州（南京・杭州）の圧力は Politics.cs:872 の cap＝Regions[0] からの距離で読まれる＝都からの距離が上海 0→1,067km・南京 269→約 900km・杭州 165→約 1,100km へ伸びる（見込み・紙の台本の rule_s q0 で取り直すのは後半）。
+  - 条約港：講和の付与（Diplomacy.cs:2758〜:2761）は港の能力が一番大きい港を選ぶ＝都を除かない＝都の入れ替えで選ばれる港は変わらない見込み。SelfPlay.cs:553 の UnequalTreatyInForce は港の外国の持分（Politics.cs:1064）から＝都を読まない。
+  - 外国の支配度の届き：rule_s の reachShare＝都からの距離で減る。基線の q0：北京 0.904・上海 1.000（10 種とも）→ 腕 B で北京 1.000・上海 ≈0.904 の見込み。
+  - 境界の改定（Diplomacy.cs:2917・:2945）は都を取らない＝上海が取れる州になり、北京が取れない州になる。基線でも上海は 2/10 種（5・N1 の 1・10）で朝鮮が持つ（takePrize の経路）＝記録。
+  - 都の州だけが担う物（読み手 64 行・SimCore の Instruments を除くと 37 行＋World.Region の 43 行）：軍需の調達（Simulation.cs:1754〜:1771＝都の州だけ）・艦の在庫の種（Diplomacy.cs:911〜:913 が Regions[0] に積む・北京は港でない＝NavalPortSplit〔EconomyStep.cs:432〕は港の通過量で割り、0 なら都 1 本）・都の蜂起（Politics.cs:369）・地代の最小（PolicyPreferences.cs:157）・都の市場の値段（FleetGaugeDenominator・FleetUnitPower）。内陸の都は既にある形（マドリード・ウィーン・ベルリンなど）＝新しい分岐は無い。
+- 前提 2：国の座標（World.cs:1131〜:1132 の SetCapital の上書き）が北京の値（Places.Coord＝places.json:228 の 39.9・116.4）になる＝今の上海（31.23・121.47）から約 1,067km 北西へ。国どうしの距離（Diplomacy.cs:2751 の条約港の遠さ 6000km・Geo.DistanceKm(w.Latitude…) の読み手＝Colonial・Diplomacy・Discovery・Fiscal・MultiNationSim・Politics・Simulation）が動く。ロンドン〜清 約 9,200→8,150km（どちらも 6000km 超＝条約港の分岐は同じ）・江戸〜清 約 1,760→2,100km。
+  - 清の輸入・輸出・貿易÷GDP の向き：ヨーロッパへは近く・日本と東南アジアへは遠くなる＝符号は読めない。基線の貿易÷GDP（(輸出＋輸入)÷名目 GDP の年・指数）は 0.000〜0.003＝大きさは小さい見込み（記録）。
+- 前提 3：合流への申し送り＝この線には器が無い＝腕 Z は、この線の枝を入れない木で回す。
+
+[3] 式の端と単位（iii）
+- 式は無い（データの並び）。端：清の州の数 26 は同じ・share の和は同じ（塊ごとの入れ替え）。Places.Coord が (0,0) を返すと SetCapital は座標を上書きしない（World.cs:1131）＝北京は places.json にある＝(0,0) にならない（番人 T2 が座標を見る）。
+- 分母 0・負・NaN を生む新しい項は無い。
+
+[4] 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（iv）
+- 紙の台本 scripts/instruments/c159qc/paper1474.py（rule_s・nation_s を自分で読む・エンジンを呼ばない）。出力 measurements/m1474_20261130/paper_base1462.txt（基線）・paper_n1_1462.txt（N1）。
+- 働いた G-W（観測量＝構築の直後のデータの効き）：10 種全てで q0 の清の capitalDistanceKm が北京 0.0・上海 1000〜1100km。上界＝10/10。旗 0（基線）＝0/10 で赤・N1＝0/10 で赤（〈基線と N1〉の組で当てた＝1 組・1 点・記録）。効きが無ければ（データが入らなければ）必ず赤＝何もしない実装で通らない。
+- 史実の桁の線（10 倍・結果の前に名乗る）：HistoricalReference の清の行から
+  - L-P：清の人口の伸び（1913 年の最初の行÷q0）が PopGrowthOk (1.1, 1.9) の 10 倍の外＝0.11 未満か 19 超で赤。基線 1.404〜1.547（10/10 緑）・N1 1.367〜1.620（10/10 緑）。
+  - L-H：1914 年の清の本国格（植民地格でない）の州が HomeProvinces1914＝19 の 1/10＝1.9 未満（1 州以下）で赤。基線 24〜28・N1 24〜29（10/10 緑）。
+  - GdpRank（順位）は桁の線にならない＝置かない。
+- 旗 0 で門が落ちることの確かめ：G-W は基線と N1 で赤（上の出力）。L-P・L-H は〈壊さない〉門＝旗 0 で緑が正しい。
+
+[5] 機構の試験と突然変異（㉚＝突然変異ごとにどの門で赤か）
+  | 突然変異 | 番人 T1 全ての国 | 番人 T2 清＝北京 | HistoricalReferenceTests.参照表はworldjsonの全国家と一対一 | CultureRealmTableTests T1・T3 | OpeningBakeTests（inputHash 2 本） | G-W |
+  | M0 データ無し（旗 0＝基線の木に番人だけ） | 緑（61/61・参照表も上海） | 赤 | 緑 | 緑 | 緑 | 赤（paper_base1462） |
+  | M1 2 州を元へ戻す（名簿と参照表は新） | 赤（清） | 赤 | 赤 | 赤 | 緑（world.json が元＝inputHash が同梱と同じ） | 赤（M0 と同じデータ＝paper_base1462 で代える・腕は回さない） |
+  | M2 HistoricalReference だけを戻す | 赤（清） | 緑 | 赤 | 緑 | 赤 | 緑の見込み（エンジンは参照表の都を読まない＝腕は回さない） |
+  | M3 名簿だけを戻す | 緑 | 緑 | 緑 | 赤 | 赤 | 緑の見込み（腕は回さない） |
+- 回し方：使い捨ての木（D:/PoB_work/wt_c159qc_mut・データのコミットから）で番人・HistoricalReferenceTests・CultureRealmTableTests・OpeningBakeTests の 4 クラスだけを回す（scripts/instruments/c159qc/mut1474.sh）。出力は measurements/m1474_20261130/mut_*.txt。
+- 突然変異で番人が緑のままなら、同じ線で番人を足して赤を確かめる（★(790)）。
+
+[6] 赤になる試験の予言（種類で・㉑・㉜）と〈予言した赤・見た赤のまま腕 B を起こさない〉
+- データのコミットの直後（opening_bake.json を焼き直さない木）で赤の見込み：
+  - OpeningBakeTests の inputHash の 2 本（同梱の表は今の世界と鍵が全て一致し_旗1で助走へ入れて貯蓄が旗0と違う・表の入力のハッシュが今の世界と違えば検証が赤_鍵が同じでも値が古い表を読まない）＝★(764) の焼き直しで緑になる物。線では焼き直さない＝合流が合わせた木で焼き直す（鍵は州の名＝鍵の一致の試験は緑の見込み）。
+  - WriterRatchetTests の計算量の見た件数（軌道の件数を写しただけの番人＝★(749)）：清の軌道が変わる＝0〜1 本の赤の見込み。赤なら区分 ★(749) で表を取り直す（行を verdict に列挙）。
+  - それ以外の機構の試験：赤 0 の予言。CultureRealmTableTests の T1・T3（名簿と world.json の順）・HistoricalReferenceTests の一対一は、データと名簿と参照表を同じコミットで直す＝緑の見込み（直さなければ赤＝M1〜M3 が示す）。
+- 〈予言した赤・見た赤のまま腕 B を起こさない〉：OpeningBakeTests の inputHash の赤は合流の焼き直しまで残る＝腕 B を回す木（後半）では opening_bake.json を焼き直すか、OpeningBakeEnabled 0（既定）で盤面が同梱の表を読まないことを確かめてから回す（後半の担当が決める・どちらを選んだかを報告に書く）。他の赤は直してから腕 B。
+- ㉜（旧の都を固定する試験の grep・e0ce3b159）：Tests で "上海"・"北京" を書く行＝LandmassTests.cs:23（陸塊の判定・都でない）・RecipeCostTests.cs:118（注）だけ。"清" を書く 13 ファイル（DiscoveryEngineerTests・DiscoveryTierTests・InitialDefaultsTests・LandTaxFixedBasisTests〔Rgo(Sim("清"), 0) の 0 は国の番号〕・MilitaryTests・NationBriefTests・NationModelTests・PoliticsUnificationC148poTests・ResourceRowsTests・RuleSharesFormTests〔D3 は港の能力の最大＝都を読まない〕・ScalarDeletionTests・SerfInitialDataTests・StartWarmupTests）。どれも清の Regions[0] の名・国の座標を固定していない（grep）＝旧の都を固定する番人は HistoricalReferenceTests:22（一対一の都の欄）と CultureRealmTableTests の T1・T3 だけ＝この線で直す（Assert は書き換えない・データ側を直す）。13 ファイルのクラスはデータのコミットの後の束に足す（軌道に依る赤を早く拾う）。
+
+[7] ソースを走査する番人（㉘）
+- SimCore のコードの行は名簿と参照表の文字列だけ＝工業化度の読み手の許可表・`new MoneyStock(` の件数（64・grep）・route_anchors.tsv（scripts/instruments/flow262/・75 行）・WriterRatchetTests の宣言の表・ValueCountRatchetTests の数（.Value を足さない）は変わらない（変わる件数の予言 0）。
+- データのコミットの直後に束を隔離ビルド（--artifacts-path E:/PoB_work/c159qc_work/art）で回す：filters.sh の FIXED28_CLASSES（DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests）＋足した試験と当たったクラス（CapitalMatchesReferenceTests・HistoricalReferenceTests・CultureRealmTableTests・CultureRealmTests・FormationLabelTests・OpeningBakeTests と [6] の 13 クラス）・--logger trx。
+
+[8] 止める線（指示の文をそのまま写す・結果を見る前）
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる・〈政府の人口が 1 四半期で 1/10 未満か 10 倍以上になった四半期〉もヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・**その線が原因と読めた件だけ**＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- 100 倍の比較は基準（keep_1462/base_ins）とヌル腕（keep_1462/n1）を同じ台本で数え直して並べる（⑰）。
+- 記録（採否に使わない）：NG（ng.sh・基準 rd:measurements/ng1462_20261130:m1462・読み手の出力フォルダは D:/… で渡す）・exact・near・国力・史実度・開幕の 1000 倍以上（同じ国が半分以上の種なら NG）・名目 GDP 0 の続き（gdp_zero10.py・記録の段の先頭）・英の国債の不履行の種の数・清の新しい国が持つ州と年・上海と広州の外国の持分・清の貿易÷GDP・清の 1913 年と 1950 年の人口（paper1474.py を腕 B の生で回し、ヌル腕 N1 の幅と並べる）。
+- 〈確証なし×バランスを壊す〉の NG の読み：都を北京にするのは史実の初期値の直し（1783 年の清の都は北京）＝確証あり。入れ替えの並べ方は AI の案（確証なし・挙動の差は Id の 2 州だけ）。
+
+[9] 記録の行（変えない国）
+- 計画の担当の台本の数え（線で確かめ直す＝後半の報告で）：61 国で 1 番目の州と参照表の都が違う国は 0（HistoricalReferenceTests:22 が今の木で緑の見込み＝M0 の木で確かめる）。国の座標に一番近い州が 1 番目と違う国は 4（露＝ペテルブルク・清＝北京・ビルマ＝アマラプラ・西山朝＝フエ）。清だけをこの線で直す。露・ビルマ・西山朝は〈次の波〉へ。
+
+[10] 腕と表・計算量
+- 腕 B（後半）＝`INS=1 bash scripts/instruments/batch.sh run c159qcB 10`（--work E:/PoB_work/c159qc_work・計器の国は README の名簿＝POB_INSTRUMENTS_NATIONS を渡す・表は rule,rulepower,nation,region,pop と secession・formation2 と貿易の表〔名は後半の担当が tables.sh で確かめる〕・約 3GB〈推〉・起こす直前に各ドライブで 38GB 以上を測る）。
+- 計算量の割り当て：0.0 秒（データだけ・新しい計算は無い）。.cost は 0 の見込み（推定の差はヌル腕の揺れの内）。
+- 形の変え直しの枠は 1 回（⑭）。種 11〜20 は回さない（合流）。
+
+[11] 作者に聞く物（推奨で進める）
+- 問い：並べ方（2 州の入れ替え／北京を先頭へ）。推奨：入れ替え（動く Id が 2 州）。理由：挙動の差を都の入れ替えに絞る。
+- 問い：露・ビルマ・西山朝の都の直し。推奨：別の線（〈次の波〉）。理由：1 線 1 テーマ。
+
+[追記 1]（データのコミットの後の結果を見た後の追記＝〈結果の後の追記〉と名乗る・門と止める線は変えない）
+- データのコミット f489e340f：world.json は 26 行（13 行ずつ・2 州の塊）・CultureRealms.cs 1 行・HistoricalReference.cs 1 行・番人 1 ファイル（新）。
+- ㉘ の束＋足した試験と ㉜ のクラス（367 本・隔離ビルド・trx＝measurements/m1474_20261130/trx/bundle_f489e340f.trx・bundle_f489e340f.txt）：赤 7。
+  - OpeningBakeTests の inputHash の 2 本＝[6] の予言どおり（合流が焼き直す）。
+  - WriterRatchetTests.計算量の見た件数は宣言した表を超えない の 5 本（item 2・6・11・34・40）＝区分 ★(749)〈軌道の件数を写しただけの番人〉。[6] の予言〈0〜1 本〉を外した（4 本の数え違い＝清の軌道の変わりが 1 種 40 四半期の数えに広く届いた）。試験だけのコミットで表を取り直す：
+    ConstructionSeen 2413→2517（+4.3%）・ClaimProducers 1885→1949（+3.4%）・DeadProdBankrupt 1530→1825（+19.3%）・DeadMarketMonth 754773→770049（+2.0%）・DiploHegemonScans 7416572→4229396（−43.0%）。計数の処理は変えていない。推定の計算量は腕 B の .cost で読む（後半）。
+  - それ以外の赤 0（HistoricalReferenceTests・CultureRealmTableTests・CultureRealmTests・FormationLabelTests・番人 2 本・㉜ の 13 クラス＝緑）。
+- savetest：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉＝値の違い 0（順だけの HashSet の行は既存の型）。leakhunt：〈leakhunt 完走（seed=1789・200四半期・保存則違反なし）〉（saveleak_f489e340f.txt）。
+- 突然変異（使い捨ての木 D:/PoB_work/wt_c159qc_mut・4 クラス 25 本・measurements/m1474_20261130/mut_M0〜M3.txt と trx）：[5] の表の予言と全て一致。
+  M0 赤 1（番人 T2）／M1 赤 5（番人 T1・T2・HistoricalReferenceTests 一対一・CultureRealmTableTests T1・T3・OpeningBakeTests は緑）／M2 赤 4（番人 T1・一対一・OpeningBakeTests 2 本）／M3 赤 4（CultureRealmTableTests T1・T3・OpeningBakeTests 2 本）。
+- 記録（nearest_capital.txt）：国の座標に一番近い州が 1 番目と違う国 4→3（清が消えた・露＝1 番目モスクワ／近いペテルブルク・ビルマ＝ラングーン／アマラプラ・西山朝＝ハノイ／フエ）。
+- 表の取り直しの後（07553e972・試験だけ）に赤だったクラスと ㉘ の束（FIXED28_CLASSES＋CapitalMatchesReferenceTests＋OpeningBakeTests・171 本・bundle_07553e972.txt と trx）：赤 2＝OpeningBakeTests の inputHash の 2 本だけ（予言どおり・合流が合わせた木で焼き直す）。WriterRatchetTests は緑。
+- 雛形の ③ 腕 Z（ident）は回さない＝データの線で旗の器が無い（[0]・★(1087)・前例 c103cr）。合流の腕 Z はこの線の枝を入れない木で回す。
+[追記 2]（腕の前の反証役の点検〈低 4 件・高と中は 0〉の反映・腕 B の前・形と門と止める線は変えない・〈形の変え直し〉に数えない）
+- 低 1（番人 T1 は既存の HistoricalReferenceTests の一対一とほぼ重なる）：腕 B の前には直さない。合流か次の波で T1 を外し、T2 か一対一の試験に Regions[0].Id==0 を足して 1 本にまとめる案を申し送る。
+- 低 2（門 G-W は効きでなくデータが入ったかの確かめ）：報告では G-W を〈データが入った確かめ〉と書く。都を読む機構（軍需の調達・都の蜂起・分離の除外・艦の在庫の種）が動いたかは門にせず、記録の列（分離・上海の持ち主・外国の持分）で読む。門の値と向きは変えない。
+- 低 3（[6] の盤面の選び）：閉じる。OpeningBakeEnabled の既定は 0（Coefficients.p06_rank_discovery.cs:106）で、MultiNationSim は旗が正のときだけ OpeningBake.Apply を呼ぶ＝腕 B は焼いた表を読まない＝OpeningBakeTests の inputHash の赤 2 本は盤面に効かない。腕 B は既定（旗 0）の木で回す。この 2 本は〈予言した赤〉で、焼き直しは合流（★(764)）。
+- 低 4（WriterRatchet の DiploHegemonScans −43%）：記録だけ。腕 B の .cost と外交の表で、清の参戦・覇権の顔ぶれを N1 の幅と並べて記録に書く。門にも止める理由にもしない。
