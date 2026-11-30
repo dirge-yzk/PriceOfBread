@@ -97,3 +97,8 @@
 - 記録（nearest_capital.txt）：国の座標に一番近い州が 1 番目と違う国 4→3（清が消えた・露＝1 番目モスクワ／近いペテルブルク・ビルマ＝ラングーン／アマラプラ・西山朝＝ハノイ／フエ）。
 - 表の取り直しの後（07553e972・試験だけ）に赤だったクラスと ㉘ の束（FIXED28_CLASSES＋CapitalMatchesReferenceTests＋OpeningBakeTests・171 本・bundle_07553e972.txt と trx）：赤 2＝OpeningBakeTests の inputHash の 2 本だけ（予言どおり・合流が合わせた木で焼き直す）。WriterRatchetTests は緑。
 - 雛形の ③ 腕 Z（ident）は回さない＝データの線で旗の器が無い（[0]・★(1087)・前例 c103cr）。合流の腕 Z はこの線の枝を入れない木で回す。
+[追記 2]（腕の前の反証役の点検〈低 4 件・高と中は 0〉の反映・腕 B の前・形と門と止める線は変えない・〈形の変え直し〉に数えない）
+- 低 1（番人 T1 は既存の HistoricalReferenceTests の一対一とほぼ重なる）：腕 B の前には直さない。合流か次の波で T1 を外し、T2 か一対一の試験に Regions[0].Id==0 を足して 1 本にまとめる案を申し送る。
+- 低 2（門 G-W は効きでなくデータが入ったかの確かめ）：報告では G-W を〈データが入った確かめ〉と書く。都を読む機構（軍需の調達・都の蜂起・分離の除外・艦の在庫の種）が動いたかは門にせず、記録の列（分離・上海の持ち主・外国の持分）で読む。門の値と向きは変えない。
+- 低 3（[6] の盤面の選び）：閉じる。OpeningBakeEnabled の既定は 0（Coefficients.p06_rank_discovery.cs:106）で、MultiNationSim は旗が正のときだけ OpeningBake.Apply を呼ぶ＝腕 B は焼いた表を読まない＝OpeningBakeTests の inputHash の赤 2 本は盤面に効かない。腕 B は既定（旗 0）の木で回す。この 2 本は〈予言した赤〉で、焼き直しは合流（★(764)）。
+- 低 4（WriterRatchet の DiploHegemonScans −43%）：記録だけ。腕 B の .cost と外交の表で、清の参戦・覇権の顔ぶれを N1 の幅と並べて記録に書く。門にも止める理由にもしない。
