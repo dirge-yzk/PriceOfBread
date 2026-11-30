@@ -1,0 +1,311 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="df65906e-4fa0-4daa-871d-9c8b95f82ed1" name="dirge@DIRGE 2026-12-01 04:56:40" runUser="DIRGE\dirge" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-01T04:56:40.5017135+09:00" queuing="2026-12-01T04:56:40.5017142+09:00" start="2026-12-01T04:56:38.1150102+09:00" finish="2026-12-01T04:57:17.6729048+09:00" />
+  <TestSettings name="default" id="e81eed99-c4a1-4595-bcbc-25ab7ffc8761">
+    <Deployment runDeploymentRoot="dirge_DIRGE_2026-12-01_04_56_40" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="6198a486-cbab-4154-82f6-c3b0a0528e9c" testId="ceac7c7e-be73-83af-3b7e-867ddaf74348" testName="PriceOfBread.Tests.OpeningBakeTests.表の入力のハッシュが今の世界と違えば検証が赤_鍵が同じでも値が古い表を読まない" computerName="DIRGE" duration="00:00:00.5788153" startTime="2026-12-01T04:57:16.2763865+09:00" endTime="2026-12-01T04:57:16.8551176+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6198a486-cbab-4154-82f6-c3b0a0528e9c" />
+    <UnitTestResult executionId="046b96a3-f66d-4e25-881f-58d8b76012ed" testId="4719f497-3ebb-5736-15de-f9a4fc5c4b90" testName="PriceOfBread.Tests.HistoricalReferenceTests.断面1950の表は全国家ぶん揃い1914表と同じ形" computerName="DIRGE" duration="00:00:00.0093905" startTime="2026-12-01T04:56:42.3091128+09:00" endTime="2026-12-01T04:56:42.3092099+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="046b96a3-f66d-4e25-881f-58d8b76012ed" />
+    <UnitTestResult executionId="3afa6701-c015-4a6f-b1dc-fccb1e0e0080" testId="aff28226-5d5d-3052-4fd4-1f351828e2ab" testName="PriceOfBread.Tests.OpeningBakeTests.旗は既定0で表を開かずに助走へ入り_世界の頭書きと同じ形の空の表では旗1が例外で止まる" computerName="DIRGE" duration="00:00:00.6763343" startTime="2026-12-01T04:56:56.1148238+09:00" endTime="2026-12-01T04:56:56.7908313+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3afa6701-c015-4a6f-b1dc-fccb1e0e0080" />
+    <UnitTestResult executionId="5b6296ec-4b34-4901-8deb-99f6a1e55752" testId="74dacdbd-afcb-d390-14d9-b1ef10eb0df5" testName="PriceOfBread.Tests.GeographyCoverageTests.全州と全首都が陸塊テーブルに登録されている" computerName="DIRGE" duration="00:00:00.0011611" startTime="2026-12-01T04:56:45.5349437+09:00" endTime="2026-12-01T04:56:45.5360236+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5b6296ec-4b34-4901-8deb-99f6a1e55752" />
+    <UnitTestResult executionId="86951ef9-a528-4ef9-8426-aec295fb38e7" testId="aeb4e5df-59fe-9e50-88f9-6e4124926e94" testName="PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標" computerName="DIRGE" duration="00:00:00.0009609" startTime="2026-12-01T04:56:42.7426556+09:00" endTime="2026-12-01T04:56:42.7427273+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="86951ef9-a528-4ef9-8426-aec295fb38e7">
+      <Output>
+        <ErrorInfo>
+          <Message>「ロシア」の都が不一致：参照表=サンクトペテルブルク 構築した世界=モスクワ</Message>
+          <StackTrace>   at PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標() in D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs:line 28&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="86cec0a4-16e0-4413-9a56-1913bd6f1be5" testId="1b5c1890-fbe6-50bd-0f06-158b939e6ef3" testName="PriceOfBread.Tests.HistoricalReferenceTests.軍国の法軸は軍の政治的優位の閾値で採点される" computerName="DIRGE" duration="00:00:00.0221674" startTime="2026-12-01T04:56:42.3066268+09:00" endTime="2026-12-01T04:56:42.3068924+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="86cec0a4-16e0-4413-9a56-1913bd6f1be5" />
+    <UnitTestResult executionId="b4cb144d-e7e5-4dd6-87b1-a9484b39520c" testId="9e1e0af9-937b-81c6-7a7e-d8ec7799cacc" testName="PriceOfBread.Tests.OpeningBakeTests.読み込んで焼き直すと同じ本文_書く前は違う" computerName="DIRGE" duration="00:00:00.4341452" startTime="2026-12-01T04:57:15.8423704+09:00" endTime="2026-12-01T04:57:16.2761571+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b4cb144d-e7e5-4dd6-87b1-a9484b39520c" />
+    <UnitTestResult executionId="6b5a3944-86bb-4a2a-92ce-9ad0a497a121" testId="337a1bfa-1298-f8ea-3ba8-0cb33cc06e50" testName="PriceOfBread.Tests.GeographyCoverageTests.ボスポラス海峡の扼者はオスマンの州イスタンブールが持つ" computerName="DIRGE" duration="00:00:05.1046184" startTime="2026-12-01T04:56:40.4647705+09:00" endTime="2026-12-01T04:56:45.5339636+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6b5a3944-86bb-4a2a-92ce-9ad0a497a121" />
+    <UnitTestResult executionId="ca5be510-fc01-4a41-a05b-c26f1c0fae62" testId="b6673467-158c-0446-1595-ec4f79ba5132" testName="PriceOfBread.Tests.GeographyCoverageTests.首都座標がworldjsonとplacesで一致する" computerName="DIRGE" duration="00:00:00.0216467" startTime="2026-12-01T04:56:40.4634081+09:00" endTime="2026-12-01T04:56:40.4635449+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ca5be510-fc01-4a41-a05b-c26f1c0fae62" />
+    <UnitTestResult executionId="bd1ebd6e-f6e6-4896-bc06-3c910aec5d1a" testId="55eb6c1f-4e0e-896e-b5ff-f4d327f0779d" testName="PriceOfBread.Tests.HistoricalReferenceTests.参照表のexactは非空でAnarchyを含まない" computerName="DIRGE" duration="00:00:00.0245943" startTime="2026-12-01T04:56:42.2073608+09:00" endTime="2026-12-01T04:56:42.2308773+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bd1ebd6e-f6e6-4896-bc06-3c910aec5d1a" />
+    <UnitTestResult executionId="6af22415-0666-4c8f-acc5-b34afc22d1eb" testId="4fb71bb8-4004-8b13-1cbf-75c9db63e7ed" testName="PriceOfBread.Tests.HistoricalReferenceTests.断面1950の採点は従属の許容を主指標と同じ規則で数える" computerName="DIRGE" duration="00:00:00.0148182" startTime="2026-12-01T04:56:42.2312528+09:00" endTime="2026-12-01T04:56:42.2458562+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6af22415-0666-4c8f-acc5-b34afc22d1eb" />
+    <UnitTestResult executionId="f8b4c224-00b7-4122-9100-ccb52463782e" testId="d6567de3-00cc-f4ce-2f5f-6fe5c5d42a0e" testName="PriceOfBread.Tests.OpeningBakeTests.同梱の表は今の世界と鍵が全て一致し_旗1で助走へ入れて貯蓄が旗0と違う" computerName="DIRGE" duration="00:00:03.7973157" startTime="2026-12-01T04:57:10.4433532+09:00" endTime="2026-12-01T04:57:14.2398850+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f8b4c224-00b7-4122-9100-ccb52463782e" />
+    <UnitTestResult executionId="568761aa-3fbb-429d-840d-1c7554ca6e8f" testId="73d09a55-0826-3c11-d0d0-5f78e33a174e" testName="PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一" computerName="DIRGE" duration="00:00:00.0067864" startTime="2026-12-01T04:56:42.2464472+09:00" endTime="2026-12-01T04:56:42.2858494+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="568761aa-3fbb-429d-840d-1c7554ca6e8f">
+      <Output>
+        <ErrorInfo>
+          <Message>「ロシア」の首都名が不一致：参照表=サンクトペテルブルク world.json=モスクワ</Message>
+          <StackTrace>   at PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一() in D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\HistoricalReferenceTests.cs:line 22&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="82920274-bb63-4512-a736-138470f45e7e" testId="d6685c6b-2bb5-fee5-41ba-59f3af5092d2" testName="PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: &quot;ロシア&quot;, capital: &quot;サンクトペテルブルク&quot;, oldCapital: &quot;モスクワ&quot;)" computerName="DIRGE" duration="00:00:00.0004397" startTime="2026-12-01T04:56:42.7407554+09:00" endTime="2026-12-01T04:56:42.7408514+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="82920274-bb63-4512-a736-138470f45e7e">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Strings differ&#xD;
+           ↓ (pos 0)&#xD;
+Expected: "サンクトペテルブルク"&#xD;
+Actual:   "モスクワ"&#xD;
+           ↑ (pos 0)</Message>
+          <StackTrace>   at PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(String nation, String capital, String oldCapital) in D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs:line 59&#xD;
+   at InvokeStub_CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="236908a4-823e-43ac-8632-bfbb25845972" testId="226bc7d5-f7ad-074c-2362-24f5502acd56" testName="PriceOfBread.Tests.HistoricalReferenceTests.判定帯の境界が仕様どおり" computerName="DIRGE" duration="00:00:00.0010178" startTime="2026-12-01T04:56:42.3078980+09:00" endTime="2026-12-01T04:56:42.3079909+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="236908a4-823e-43ac-8632-bfbb25845972" />
+    <UnitTestResult executionId="8a2dfe93-93f1-4193-827c-681be397ce37" testId="fb12883c-8174-dcfa-cce4-c565af400320" testName="PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: &quot;ビルマ&quot;, capital: &quot;アマラプラ&quot;, oldCapital: &quot;ラングーン&quot;)" computerName="DIRGE" duration="00:00:02.6110373" startTime="2026-12-01T04:56:40.1198323+09:00" endTime="2026-12-01T04:56:42.7371064+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8a2dfe93-93f1-4193-827c-681be397ce37">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Strings differ&#xD;
+           ↓ (pos 0)&#xD;
+Expected: "アマラプラ"&#xD;
+Actual:   "ラングーン"&#xD;
+           ↑ (pos 0)</Message>
+          <StackTrace>   at PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(String nation, String capital, String oldCapital) in D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs:line 59&#xD;
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bbf93966-8e23-47d4-abcb-5e678b1cc797" testId="f1a02954-b363-c628-bc70-d4dfcea52435" testName="PriceOfBread.Tests.OpeningBakeTests.鍵が1つでも違えば何も書かずに例外_国_州_財_生産者の財_階級" computerName="DIRGE" duration="00:00:08.6565476" startTime="2026-12-01T04:57:01.7860346+09:00" endTime="2026-12-01T04:57:10.4423652+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bbf93966-8e23-47d4-abcb-5e678b1cc797" />
+    <UnitTestResult executionId="5d1e9ca3-7ff8-483c-8aea-4416dc5d7ca6" testId="24df3843-3462-5696-1367-0280c518bffd" testName="PriceOfBread.Tests.OpeningBakeTests.焼く試走の腕は能力の凍結を外し階級の構成を動かさない_普段の助走は逆" computerName="DIRGE" duration="00:00:15.9885879" startTime="2026-12-01T04:56:40.1172523+09:00" endTime="2026-12-01T04:56:56.1140645+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5d1e9ca3-7ff8-483c-8aea-4416dc5d7ca6" />
+    <UnitTestResult executionId="1ca8cbd9-8d11-4457-a3ea-133eb31ce660" testId="51d65264-c5be-4add-c550-b3850fd97d99" testName="PriceOfBread.Tests.OpeningBakeTests.読み込んだ後も助走が通り貯蓄の保存則の基準線を取り直している" computerName="DIRGE" duration="00:00:01.6017930" startTime="2026-12-01T04:57:14.2403581+09:00" endTime="2026-12-01T04:57:15.8418315+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1ca8cbd9-8d11-4457-a3ea-133eb31ce660" />
+    <UnitTestResult executionId="a494f18c-0bdb-497a-94fb-8a51ae93faf3" testId="c973b0f7-3ebb-6e98-619a-790b891d0f87" testName="PriceOfBread.Tests.HistoricalReferenceTests.軍国主義の4実体はそれぞれ別の量から出る" computerName="DIRGE" duration="00:00:02.0802543" startTime="2026-12-01T04:56:40.1199547+09:00" endTime="2026-12-01T04:56:42.2059758+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a494f18c-0bdb-497a-94fb-8a51ae93faf3" />
+    <UnitTestResult executionId="c67d6d0b-a872-4387-9c4b-6482ae6cc59d" testId="a0ddcfb3-2e41-4824-b1bb-8d9a4baa2d41" testName="PriceOfBread.Tests.GeographyCoverageTests.陸塊テーブルの座標がworldjsonと矛盾しない" computerName="DIRGE" duration="00:00:00.0025636" startTime="2026-12-01T04:56:45.5362315+09:00" endTime="2026-12-01T04:56:45.5387271+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c67d6d0b-a872-4387-9c4b-6482ae6cc59d" />
+    <UnitTestResult executionId="d7c91b8e-8e8d-453d-b99c-6f0dc73db6d1" testId="c967277c-aa8a-2f07-e72d-4b1b00456073" testName="PriceOfBread.Tests.OpeningBakeTests.表の鍵は今の世界の名前と双方向に一致する_期待は世界のオブジェクトから自分で作る" computerName="DIRGE" duration="00:00:00.4574508" startTime="2026-12-01T04:57:16.8553447+09:00" endTime="2026-12-01T04:57:17.3127342+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d7c91b8e-8e8d-453d-b99c-6f0dc73db6d1" />
+    <UnitTestResult executionId="06eef6b1-662e-420c-b24d-d84cd26593cd" testId="7d5c1a67-2151-117c-5d7c-342292abe0e4" testName="PriceOfBread.Tests.GeographyCoverageTests.全州の座標がClimateに登録されている" computerName="DIRGE" duration="00:00:00.0007343" startTime="2026-12-01T04:56:45.5342872+09:00" endTime="2026-12-01T04:56:45.5347200+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="06eef6b1-662e-420c-b24d-d84cd26593cd" />
+    <UnitTestResult executionId="adf79167-1030-4b9d-9c6a-96717d61997e" testId="0f77a1cf-3c3e-958f-b3d2-ab2f2a017982" testName="PriceOfBread.Tests.GeographyCoverageTests.陸塊テーブルに完全に重なる州や植民地が無い" computerName="DIRGE" duration="00:00:00.2762798" startTime="2026-12-01T04:56:40.1199099+09:00" endTime="2026-12-01T04:56:40.4065413+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="adf79167-1030-4b9d-9c6a-96717d61997e" />
+    <UnitTestResult executionId="a646ac57-34f6-438e-b37f-9dc5a2549aca" testId="8d7a70fc-d58d-1d23-1e1a-313d4a8c994e" testName="PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: &quot;西山朝&quot;, capital: &quot;フエ&quot;, oldCapital: &quot;ハノイ&quot;)" computerName="DIRGE" duration="00:00:00.0000619" startTime="2026-12-01T04:56:42.7417289+09:00" endTime="2026-12-01T04:56:42.7418422+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a646ac57-34f6-438e-b37f-9dc5a2549aca">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Strings differ&#xD;
+           ↓ (pos 0)&#xD;
+Expected: "フエ"&#xD;
+Actual:   "ハノイ"&#xD;
+           ↑ (pos 0)</Message>
+          <StackTrace>   at PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(String nation, String capital, String oldCapital) in D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs:line 59&#xD;
+   at InvokeStub_CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(Object, Span`1)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0fb19cee-eee6-4bec-8a3e-14a855ae7c09" testId="7ad3a0e2-7c32-843e-87e5-c6633ea441a4" testName="PriceOfBread.Tests.HistoricalReferenceTests.法一致の採点は許容集合どおり" computerName="DIRGE" duration="00:00:00.0043657" startTime="2026-12-01T04:56:42.3073220+09:00" endTime="2026-12-01T04:56:42.3074208+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0fb19cee-eee6-4bec-8a3e-14a855ae7c09" />
+    <UnitTestResult executionId="6b532e30-fb5e-49a8-8495-84955a210f1e" testId="dbc2aaed-d19f-a0fd-351f-fe469f2f3e3b" testName="PriceOfBread.Tests.OpeningBakeTests.同じ入力で2回焼くと本文がバイトで同じ" computerName="DIRGE" duration="00:00:04.9947960" startTime="2026-12-01T04:56:56.7912000+09:00" endTime="2026-12-01T04:57:01.7854814+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6b532e30-fb5e-49a8-8495-84955a210f1e" />
+    <UnitTestResult executionId="9cd338b2-f737-440f-8f08-ffac906c2a6c" testId="0ca933f3-6534-c0e8-3d18-cc8c6875e019" testName="PriceOfBread.Tests.HistoricalReferenceTests.断面の四半期は暦順で1950断面は全長の内側" computerName="DIRGE" duration="00:00:00.0002767" startTime="2026-12-01T04:56:42.3082483+09:00" endTime="2026-12-01T04:56:42.3083373+09:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9cd338b2-f737-440f-8f08-ffac906c2a6c" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="PriceOfBread.Tests.GeographyCoverageTests.ボスポラス海峡の扼者はオスマンの州イスタンブールが持つ" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="337a1bfa-1298-f8ea-3ba8-0cb33cc06e50">
+      <Execution id="6b5a3944-86bb-4a2a-92ce-9ad0a497a121" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.GeographyCoverageTests" name="ボスポラス海峡の扼者はオスマンの州イスタンブールが持つ" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.GeographyCoverageTests.全州の座標がClimateに登録されている" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="7d5c1a67-2151-117c-5d7c-342292abe0e4">
+      <Execution id="06eef6b1-662e-420c-b24d-d84cd26593cd" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.GeographyCoverageTests" name="全州の座標がClimateに登録されている" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: &quot;ビルマ&quot;, capital: &quot;アマラプラ&quot;, oldCapital: &quot;ラングーン&quot;)" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="fb12883c-8174-dcfa-cce4-c565af400320">
+      <Execution id="8a2dfe93-93f1-4193-827c-681be397ce37" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.CapitalMatchesReferenceTests" name="T2_都は国の座標の都でIdは0_国の座標はその都の座標" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.GeographyCoverageTests.全州と全首都が陸塊テーブルに登録されている" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="74dacdbd-afcb-d390-14d9-b1ef10eb0df5">
+      <Execution id="5b6296ec-4b34-4901-8deb-99f6a1e55752" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.GeographyCoverageTests" name="全州と全首都が陸塊テーブルに登録されている" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.焼く試走の腕は能力の凍結を外し階級の構成を動かさない_普段の助走は逆" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="24df3843-3462-5696-1367-0280c518bffd">
+      <Execution id="5d1e9ca3-7ff8-483c-8aea-4416dc5d7ca6" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="焼く試走の腕は能力の凍結を外し階級の構成を動かさない_普段の助走は逆" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.鍵が1つでも違えば何も書かずに例外_国_州_財_生産者の財_階級" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="f1a02954-b363-c628-bc70-d4dfcea52435">
+      <Execution id="bbf93966-8e23-47d4-abcb-5e678b1cc797" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="鍵が1つでも違えば何も書かずに例外_国_州_財_生産者の財_階級" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.表の入力のハッシュが今の世界と違えば検証が赤_鍵が同じでも値が古い表を読まない" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="ceac7c7e-be73-83af-3b7e-867ddaf74348">
+      <Execution id="6198a486-cbab-4154-82f6-c3b0a0528e9c" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="表の入力のハッシュが今の世界と違えば検証が赤_鍵が同じでも値が古い表を読まない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.GeographyCoverageTests.陸塊テーブルに完全に重なる州や植民地が無い" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="0f77a1cf-3c3e-958f-b3d2-ab2f2a017982">
+      <Execution id="adf79167-1030-4b9d-9c6a-96717d61997e" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.GeographyCoverageTests" name="陸塊テーブルに完全に重なる州や植民地が無い" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.読み込んで焼き直すと同じ本文_書く前は違う" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="9e1e0af9-937b-81c6-7a7e-d8ec7799cacc">
+      <Execution id="b4cb144d-e7e5-4dd6-87b1-a9484b39520c" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="読み込んで焼き直すと同じ本文_書く前は違う" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.軍国の法軸は軍の政治的優位の閾値で採点される" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="1b5c1890-fbe6-50bd-0f06-158b939e6ef3">
+      <Execution id="86cec0a4-16e0-4413-9a56-1913bd6f1be5" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="軍国の法軸は軍の政治的優位の閾値で採点される" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.判定帯の境界が仕様どおり" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="226bc7d5-f7ad-074c-2362-24f5502acd56">
+      <Execution id="236908a4-823e-43ac-8632-bfbb25845972" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="判定帯の境界が仕様どおり" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.旗は既定0で表を開かずに助走へ入り_世界の頭書きと同じ形の空の表では旗1が例外で止まる" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="aff28226-5d5d-3052-4fd4-1f351828e2ab">
+      <Execution id="3afa6701-c015-4a6f-b1dc-fccb1e0e0080" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="旗は既定0で表を開かずに助走へ入り_世界の頭書きと同じ形の空の表では旗1が例外で止まる" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="73d09a55-0826-3c11-d0d0-5f78e33a174e">
+      <Execution id="568761aa-3fbb-429d-840d-1c7554ca6e8f" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="参照表はworldjsonの全国家と一対一" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.表の鍵は今の世界の名前と双方向に一致する_期待は世界のオブジェクトから自分で作る" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="c967277c-aa8a-2f07-e72d-4b1b00456073">
+      <Execution id="d7c91b8e-8e8d-453d-b99c-6f0dc73db6d1" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="表の鍵は今の世界の名前と双方向に一致する_期待は世界のオブジェクトから自分で作る" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.同じ入力で2回焼くと本文がバイトで同じ" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="dbc2aaed-d19f-a0fd-351f-fe469f2f3e3b">
+      <Execution id="6b532e30-fb5e-49a8-8495-84955a210f1e" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="同じ入力で2回焼くと本文がバイトで同じ" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.断面1950の採点は従属の許容を主指標と同じ規則で数える" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="4fb71bb8-4004-8b13-1cbf-75c9db63e7ed">
+      <Execution id="6af22415-0666-4c8f-acc5-b34afc22d1eb" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="断面1950の採点は従属の許容を主指標と同じ規則で数える" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.軍国主義の4実体はそれぞれ別の量から出る" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="c973b0f7-3ebb-6e98-619a-790b891d0f87">
+      <Execution id="a494f18c-0bdb-497a-94fb-8a51ae93faf3" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="軍国主義の4実体はそれぞれ別の量から出る" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.GeographyCoverageTests.陸塊テーブルの座標がworldjsonと矛盾しない" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="a0ddcfb3-2e41-4824-b1bb-8d9a4baa2d41">
+      <Execution id="c67d6d0b-a872-4387-9c4b-6482ae6cc59d" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.GeographyCoverageTests" name="陸塊テーブルの座標がworldjsonと矛盾しない" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.GeographyCoverageTests.首都座標がworldjsonとplacesで一致する" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="b6673467-158c-0446-1595-ec4f79ba5132">
+      <Execution id="ca5be510-fc01-4a41-a05b-c26f1c0fae62" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.GeographyCoverageTests" name="首都座標がworldjsonとplacesで一致する" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.読み込んだ後も助走が通り貯蓄の保存則の基準線を取り直している" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="51d65264-c5be-4add-c550-b3850fd97d99">
+      <Execution id="1ca8cbd9-8d11-4457-a3ea-133eb31ce660" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="読み込んだ後も助走が通り貯蓄の保存則の基準線を取り直している" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.断面の四半期は暦順で1950断面は全長の内側" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="0ca933f3-6534-c0e8-3d18-cc8c6875e019">
+      <Execution id="9cd338b2-f737-440f-8f08-ffac906c2a6c" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="断面の四半期は暦順で1950断面は全長の内側" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.OpeningBakeTests.同梱の表は今の世界と鍵が全て一致し_旗1で助走へ入れて貯蓄が旗0と違う" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="d6567de3-00cc-f4ce-2f5f-6fe5c5d42a0e">
+      <Execution id="f8b4c224-00b7-4122-9100-ccb52463782e" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.OpeningBakeTests" name="同梱の表は今の世界と鍵が全て一致し_旗1で助走へ入れて貯蓄が旗0と違う" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: &quot;西山朝&quot;, capital: &quot;フエ&quot;, oldCapital: &quot;ハノイ&quot;)" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="8d7a70fc-d58d-1d23-1e1a-313d4a8c994e">
+      <Execution id="a646ac57-34f6-438e-b37f-9dc5a2549aca" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.CapitalMatchesReferenceTests" name="T2_都は国の座標の都でIdは0_国の座標はその都の座標" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="aeb4e5df-59fe-9e50-88f9-6e4124926e94">
+      <Execution id="86951ef9-a528-4ef9-8426-aec295fb38e7" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.CapitalMatchesReferenceTests" name="T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.断面1950の表は全国家ぶん揃い1914表と同じ形" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="4719f497-3ebb-5736-15de-f9a4fc5c4b90">
+      <Execution id="046b96a3-f66d-4e25-881f-58d8b76012ed" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="断面1950の表は全国家ぶん揃い1914表と同じ形" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.法一致の採点は許容集合どおり" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="7ad3a0e2-7c32-843e-87e5-c6633ea441a4">
+      <Execution id="0fb19cee-eee6-4bec-8a3e-14a855ae7c09" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="法一致の採点は許容集合どおり" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: &quot;ロシア&quot;, capital: &quot;サンクトペテルブルク&quot;, oldCapital: &quot;モスクワ&quot;)" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="d6685c6b-2bb5-fee5-41ba-59f3af5092d2">
+      <Execution id="82920274-bb63-4512-a736-138470f45e7e" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.CapitalMatchesReferenceTests" name="T2_都は国の座標の都でIdは0_国の座標はその都の座標" />
+    </UnitTest>
+    <UnitTest name="PriceOfBread.Tests.HistoricalReferenceTests.参照表のexactは非空でAnarchyを含まない" storage="e:\pob_work\c161cp_work\mart\bin\priceofbread.tests\release\priceofbread.tests.dll" id="55eb6c1f-4e0e-896e-b5ff-f4d327f0779d">
+      <Execution id="bd1ebd6e-f6e6-4896-bc06-3c910aec5d1a" />
+      <TestMethod codeBase="E:\PoB_work\c161cp_work\mart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="PriceOfBread.Tests.HistoricalReferenceTests" name="参照表のexactは非空でAnarchyを含まない" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ceac7c7e-be73-83af-3b7e-867ddaf74348" executionId="6198a486-cbab-4154-82f6-c3b0a0528e9c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4719f497-3ebb-5736-15de-f9a4fc5c4b90" executionId="046b96a3-f66d-4e25-881f-58d8b76012ed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aff28226-5d5d-3052-4fd4-1f351828e2ab" executionId="3afa6701-c015-4a6f-b1dc-fccb1e0e0080" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="74dacdbd-afcb-d390-14d9-b1ef10eb0df5" executionId="5b6296ec-4b34-4901-8deb-99f6a1e55752" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aeb4e5df-59fe-9e50-88f9-6e4124926e94" executionId="86951ef9-a528-4ef9-8426-aec295fb38e7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1b5c1890-fbe6-50bd-0f06-158b939e6ef3" executionId="86cec0a4-16e0-4413-9a56-1913bd6f1be5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9e1e0af9-937b-81c6-7a7e-d8ec7799cacc" executionId="b4cb144d-e7e5-4dd6-87b1-a9484b39520c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="337a1bfa-1298-f8ea-3ba8-0cb33cc06e50" executionId="6b5a3944-86bb-4a2a-92ce-9ad0a497a121" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b6673467-158c-0446-1595-ec4f79ba5132" executionId="ca5be510-fc01-4a41-a05b-c26f1c0fae62" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="55eb6c1f-4e0e-896e-b5ff-f4d327f0779d" executionId="bd1ebd6e-f6e6-4896-bc06-3c910aec5d1a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4fb71bb8-4004-8b13-1cbf-75c9db63e7ed" executionId="6af22415-0666-4c8f-acc5-b34afc22d1eb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d6567de3-00cc-f4ce-2f5f-6fe5c5d42a0e" executionId="f8b4c224-00b7-4122-9100-ccb52463782e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="73d09a55-0826-3c11-d0d0-5f78e33a174e" executionId="568761aa-3fbb-429d-840d-1c7554ca6e8f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d6685c6b-2bb5-fee5-41ba-59f3af5092d2" executionId="82920274-bb63-4512-a736-138470f45e7e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="226bc7d5-f7ad-074c-2362-24f5502acd56" executionId="236908a4-823e-43ac-8632-bfbb25845972" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fb12883c-8174-dcfa-cce4-c565af400320" executionId="8a2dfe93-93f1-4193-827c-681be397ce37" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f1a02954-b363-c628-bc70-d4dfcea52435" executionId="bbf93966-8e23-47d4-abcb-5e678b1cc797" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="24df3843-3462-5696-1367-0280c518bffd" executionId="5d1e9ca3-7ff8-483c-8aea-4416dc5d7ca6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="51d65264-c5be-4add-c550-b3850fd97d99" executionId="1ca8cbd9-8d11-4457-a3ea-133eb31ce660" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c973b0f7-3ebb-6e98-619a-790b891d0f87" executionId="a494f18c-0bdb-497a-94fb-8a51ae93faf3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a0ddcfb3-2e41-4824-b1bb-8d9a4baa2d41" executionId="c67d6d0b-a872-4387-9c4b-6482ae6cc59d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c967277c-aa8a-2f07-e72d-4b1b00456073" executionId="d7c91b8e-8e8d-453d-b99c-6f0dc73db6d1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7d5c1a67-2151-117c-5d7c-342292abe0e4" executionId="06eef6b1-662e-420c-b24d-d84cd26593cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0f77a1cf-3c3e-958f-b3d2-ab2f2a017982" executionId="adf79167-1030-4b9d-9c6a-96717d61997e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8d7a70fc-d58d-1d23-1e1a-313d4a8c994e" executionId="a646ac57-34f6-438e-b37f-9dc5a2549aca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7ad3a0e2-7c32-843e-87e5-c6633ea441a4" executionId="0fb19cee-eee6-4bec-8a3e-14a855ae7c09" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dbc2aaed-d19f-a0fd-351f-fe469f2f3e3b" executionId="6b532e30-fb5e-49a8-8495-84955a210f1e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0ca933f3-6534-c0e8-3d18-cc8c6875e019" executionId="9cd338b2-f737-440f-8f08-ffac906c2a6c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="一覧に存在しない結果" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="読み込まれたすべての結果" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="28" executed="28" passed="23" failed="5" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)&#xD;
+[xUnit.net 00:00:00.45]   Discovering: PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:01.00]   Discovered:  PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:01.05]   Starting:    PriceOfBread.Tests&#xD;
+[xUnit.net 00:00:03.27]       「ロシア」の首都名が不一致：参照表=サンクトペテルブルク world.json=モスクワ&#xD;
+[xUnit.net 00:00:03.27]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.28]         D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\HistoricalReferenceTests.cs(22,0): at PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一()&#xD;
+[xUnit.net 00:00:03.28]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)&#xD;
+[xUnit.net 00:00:03.28]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:03.28]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:03.71]       Assert.Equal() Failure: Strings differ&#xD;
+[xUnit.net 00:00:03.71]                  ↓ (pos 0)&#xD;
+[xUnit.net 00:00:03.71]       Expected: "アマラプラ"&#xD;
+[xUnit.net 00:00:03.71]       Actual:   "ラングーン"&#xD;
+[xUnit.net 00:00:03.71]                  ↑ (pos 0)&#xD;
+[xUnit.net 00:00:03.71]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.71]         D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs(59,0): at PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(String nation, String capital, String oldCapital)&#xD;
+[xUnit.net 00:00:03.71]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:03.71]            at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:03.72]       Assert.Equal() Failure: Strings differ&#xD;
+[xUnit.net 00:00:03.72]                  ↓ (pos 0)&#xD;
+[xUnit.net 00:00:03.72]       Expected: "サンクトペテルブルク"&#xD;
+[xUnit.net 00:00:03.72]       Actual:   "モスクワ"&#xD;
+[xUnit.net 00:00:03.72]                  ↑ (pos 0)&#xD;
+[xUnit.net 00:00:03.72]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.72]         D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs(59,0): at PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(String nation, String capital, String oldCapital)&#xD;
+[xUnit.net 00:00:03.72]            at InvokeStub_CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(Object, Span`1)&#xD;
+[xUnit.net 00:00:03.72]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:03.72]       Assert.Equal() Failure: Strings differ&#xD;
+[xUnit.net 00:00:03.72]                  ↓ (pos 0)&#xD;
+[xUnit.net 00:00:03.72]       Expected: "フエ"&#xD;
+[xUnit.net 00:00:03.72]       Actual:   "ハノイ"&#xD;
+[xUnit.net 00:00:03.72]                  ↑ (pos 0)&#xD;
+[xUnit.net 00:00:03.72]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.72]         D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs(59,0): at PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(String nation, String capital, String oldCapital)&#xD;
+[xUnit.net 00:00:03.72]            at InvokeStub_CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(Object, Span`1)&#xD;
+[xUnit.net 00:00:03.72]            at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:03.72]       「ロシア」の都が不一致：参照表=サンクトペテルブルク 構築した世界=モスクワ&#xD;
+[xUnit.net 00:00:03.72]       Stack Trace:&#xD;
+[xUnit.net 00:00:03.72]         D:\PoB_work\wt_c161cp_mut\PriceOfBread.Tests\CapitalMatchesReferenceTests.cs(28,0): at PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標()&#xD;
+[xUnit.net 00:00:03.72]            at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)&#xD;
+[xUnit.net 00:00:03.72]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)&#xD;
+[xUnit.net 00:00:03.72]            at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)&#xD;
+[xUnit.net 00:00:38.30]   Finished:    PriceOfBread.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-12-01T04:56:42.2901882+09:00">
+        <Text>[xUnit.net 00:00:03.26]     PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一 [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-12-01T04:56:42.7380621+09:00">
+        <Text>[xUnit.net 00:00:03.71]     PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: "ビルマ", capital: "アマラプラ", oldCapital: "ラングーン") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-12-01T04:56:42.7485432+09:00">
+        <Text>[xUnit.net 00:00:03.72]     PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: "ロシア", capital: "サンクトペテルブルク", oldCapital: "モスクワ") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-12-01T04:56:42.7486359+09:00">
+        <Text>[xUnit.net 00:00:03.72]     PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: "西山朝", capital: "フエ", oldCapital: "ハノイ") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="DIRGE" outcome="Error" timestamp="2026-12-01T04:56:42.7487187+09:00">
+        <Text>[xUnit.net 00:00:03.72]     PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標 [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

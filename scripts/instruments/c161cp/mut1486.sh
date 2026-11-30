@@ -14,7 +14,7 @@ for M in M0 M1 M2 M3; do
   dotnet build PriceOfBread.Tests -c Release --artifacts-path $WK/mart -v q -nologo > $WK/mbuild_$M.txt 2>&1 || { echo BUILDFAIL >> $O; continue; }
   dotnet test PriceOfBread.Tests -c Release --artifacts-path $WK/mart --no-build --filter "$F" --logger "trx;LogFileName=mut_$M.trx" --results-directory $WK/mtrx > $WK/mt_$M.txt 2>&1
   echo "rc=$? $(grep -E '合計|Total' $WK/mt_$M.txt | tail -1)" >> $O
-  python "$SD/../c159qc/trx_list.py" $WK/mtrx/mut_$M.trx >> $O
+  python -I -X utf8 "$SD/../c159qc/trx_list.py" $WK/mtrx/mut_$M.trx >> $O
 done
 git checkout -q $HEADC -- $W $H
 echo "MUTDONE $(date '+%F %T')" >> $OUT/mut_M3.txt
