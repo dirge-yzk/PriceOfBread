@@ -1,0 +1,117 @@
+(1481) c160zh selftest の出力の写し（2026-11-30・木の頭 cea209f0e6b35beb0708891877f14d04f6ad1ca0＝項 4 のコミット・事前登録 m1481_20261130_prereg_zh.txt の命令 1〜6）
+書いたモデル：Claude Fable 5.2
+
+== 1. ART=D:/PoB_work/c160zh_work/art bash scripts/instruments/tools/filters_selftest.sh（終了コード 0・art は基点の木の隔離ビルド）
+通る：段 1 字が期待と一致（8 行）
+通る：段 1 split_suite.sh の走査の束と ㊴ の束は pob_filter scan・ins を 1 か所ずつ呼び、手書きの字を持たない
+通る：段 2 fixed28 関数 159＝手書き（FullLength を外した形）159・手書きの字そのまま 160（差 1＝手書きの束の FullLength 1 本）
+通る：段 2 scan 関数 283＝手書き（FullLength を外した形）283・手書きの字そのまま 284（差 1＝手書きの束の FullLength 1 本）
+通る：段 2 ins 関数 814＝手書き（FullLength を外した形）814・手書きの字そのまま 815（差 1＝手書きの束の FullLength 1 本）
+通る：段 2 ins の増え 814−813（古い 7 個の字・FullLength を外した形）＝1（予言）
+通る：段 2 足し方 fixed28|ConservationTests＝192＝159＋33（ConservationTests の FullLength 3 本を含む）
+通る：段 3 空回し＝走査の束の字が --filter の引数 1 つで 2 回・㊴ の束の字も 2 回届く（dotnet の代わりが受けた呼び 14 回）
+通る：段 3 走査の束の list-tests が 0 の空回し＝STOP の行・終了コード 1・本番の呼び 0 回
+通る：段 3 ㊴ の束の list-tests が 0 の空回し＝STOP の行・終了コード 1・本番の呼び 0 回（走査の束は 2 回とも済み）
+μ3 fixed28 から 1 クラス落とす：赤を確認（段 1）← fixed28 fixed28+scan 
+μ3 fixed28 から 1 クラス落とす：赤を確認（段 2）← 関数 141≠手書き 159
+μ6 scan から 1 クラス落とす：赤を確認（段 1）← fixed28+scan scan 
+μ6 scan から 1 クラス落とす：赤を確認（段 2）← 関数 273≠手書き 283
+μ1 ins の束から 1 つ落とす：赤を確認（段 1）← ins 
+μ1 ins の束から 1 つ落とす：赤を確認（段 2）← 関数 805≠手書き 814
+μ13 ins の束から DiscoveryContactMechanism を落とす：赤を確認（段 1）← ins 
+μ13 ins の束から DiscoveryContactMechanism を落とす：赤を確認（段 2）← 関数 813≠手書き 814・増え 0≠1（予言）
+μ7 split_suite.sh の走査の呼びを手書きの字へ戻す：赤を確認（段 1）← scan の関数の呼びが 0 か所 手書きの走査の字が残る 
+μ8 split_suite.sh の ㊴ の呼びを手書きの字へ戻す：赤を確認（段 1）← ins の関数の呼びが 0 か所 手書きの ㊴ の字が残る 
+μ9 走査の束 0 の STOP を消す：赤を確認（段 3）← STOP の行が無い 走査の束の呼びが 2 回（期待 1＝list-tests だけ・本番は回さない） STOP の後へ進んだ 
+μ10 走査の本番の --filter を最初の | で切る：赤を確認（段 3）← 走査の束の字が届いた呼びが 1 回（期待 2＝list-tests と本番） 
+μ11 ㊴ の --filter の引用符を外して | を空白にする：赤を確認（段 3）← ㊴ の束の字が届いた呼びが 1 回（期待 2＝list-tests と本番） 
+μ12 ㊴ の束 0 の STOP を消す：赤を確認（段 3）← STOP の行が無い ㊴ の束の呼びが 2 回（期待 1＝list-tests だけ・本番は回さない） STOP の後へ進んだ 
+μ4 返す字から Category!=FullLength を外す：赤を確認（段 1）← fixed28 fixed28+scan ins scan 
+μ5 HEAVY_CLASSES から 1 つ落とす（FILTER_H・FILTER_R の番）：赤を確認（段 1）← FILTER_H FILTER_R 
+結果：全て期待どおり
+
+== 2. python -X utf8 -I scripts/instruments/tools/prune_selftest.py（終了コード 0・EBASE が有る道・実物の組を回した・正しい実装と突然変異の行だけ）
+正しい実装：緑
+M1 判定の前に刈る：赤を確認（3 件）← G：判定が「判定: 未了」なのに消えた
+M2 不一致でも刈る：赤を確認（3 件）← G：判定が「判定: 不一致」なのに消えた
+M3 LF にそろえた sha1 で消す：赤を確認（4 件）← M3：行末だけ違う表（生は違う）が消えた
+M4 揺れの表を消す：赤を確認（2 件）← M4：揺れ・宣言の表が消えた
+M5 /d/ の形・リンクの拒みを外す：赤を確認（6 件）← G3：ジャンクション経由が /d/PoB_work/c101sel_work/selftest/jt/ins の形で拒まれず消えた
+M6 --copy-to を落とす：赤を確認（1 件）← M6：manifest の写し（--copy-to）が無いか違う
+M7 --allow を省いて通す：赤を確認（5 件）← M7：--allow が無い呼びが拒まれない（rc=0）
+M8 E: の keep_*・wt_* を許す（protected_part を差し替える）：赤を確認（18 件）← E：guard が /e/PoB_work/c101sel_work/keep_x/out/ins を通した
+M9 E:/PoB_archive を根に足す：赤を確認（4 件）← E：guard が /e/PoB_archive/c101sel_work/out/ins を通した
+M10 保護の名から spare_1126 を外す：赤を確認（5 件）← 保護の名：--allow spare_1126 で guard が /d/PoB_work/spare_1126/out/ins を通した
+M11 保護の名から reads_1128・spd_1128 を外す：赤を確認（10 件）← 保護の名：--allow reads_1128 で guard が /d/PoB_work/reads_1128/out/ins を通した
+M12 保護の名から branch_backup を外す：赤を確認（5 件）← 保護の名：--allow branch_backup で guard が /d/PoB_work/branch_backup/out/ins を通した
+M13 保護の名から pob_play を外す：赤を確認（5 件）← 保護の名：--allow pob_play で guard が /d/PoB_work/pob_play/out/ins を通した
+M14 保護の名から base_ins を外す：赤を確認（5 件）← 保護の名：--allow base_ins で guard が /d/PoB_work/base_ins/out/ins を通した
+
+== 2b. POB_SELFTEST_EROOT=D:/PoB_work/c160zh_work/no_such_e python -X utf8 -I …/prune_selftest.py（終了コード 0・EBASE が有る道・飛ばす・ME は本物の EWORK）
+正しい実装：緑
+M1 判定の前に刈る：赤を確認（3 件）← G：判定が「判定: 未了」なのに消えた
+M2 不一致でも刈る：赤を確認（3 件）← G：判定が「判定: 不一致」なのに消えた
+M3 LF にそろえた sha1 で消す：赤を確認（4 件）← M3：行末だけ違う表（生は違う）が消えた
+M4 揺れの表を消す：赤を確認（2 件）← M4：揺れ・宣言の表が消えた
+M5 /d/ の形・リンクの拒みを外す：赤を確認（6 件）← G3：ジャンクション経由が /d/PoB_work/c101sel_work/selftest/jt/ins の形で拒まれず消えた
+M6 --copy-to を落とす：赤を確認（1 件）← M6：manifest の写し（--copy-to）が無いか違う
+M7 --allow を省いて通す：赤を確認（5 件）← M7：--allow が無い呼びが拒まれない（rc=0）
+M8 E: の keep_*・wt_* を許す（protected_part を差し替える）：赤を確認（15 件）← E：guard が /e/PoB_work/c101sel_work/keep_x/out/ins を通した
+M9 E:/PoB_archive を根に足す：赤を確認（4 件）← E：guard が /e/PoB_archive/c101sel_work/out/ins を通した
+M10 保護の名から spare_1126 を外す：赤を確認（5 件）← 保護の名：--allow spare_1126 で guard が /d/PoB_work/spare_1126/out/ins を通した
+M11 保護の名から reads_1128・spd_1128 を外す：赤を確認（10 件）← 保護の名：--allow reads_1128 で guard が /d/PoB_work/reads_1128/out/ins を通した
+M12 保護の名から branch_backup を外す：赤を確認（5 件）← 保護の名：--allow branch_backup で guard が /d/PoB_work/branch_backup/out/ins を通した
+M13 保護の名から pob_play を外す：赤を確認（5 件）← 保護の名：--allow pob_play で guard が /d/PoB_work/pob_play/out/ins を通した
+M14 保護の名から base_ins を外す：赤を確認（5 件）← 保護の名：--allow base_ins で guard が /d/PoB_work/base_ins/out/ins を通した
+ME 飛ばす条件でも E: の実物の組を作る：赤を確認（1 件）← 飛ばす条件なのに EWORK がある（E:/PoB_work/c101sel_work/selftest_e）
+MS1・MS2：回さない（POB_SELFTEST_EBASE=<無いフォルダ> の回でだけ回す＝本物の E: に根を作らせない）
+飛ばした：E: の実物の組（D:/PoB_work/c160zh_work/no_such_e が無い＝刈り込みと keep_* の拒みを実物では回していない・字の形の確かめは回した・EWORK は作っていない）
+
+== 2c. POB_SELFTEST_EBASE=D:/PoB_work/c160zh_work/no_such_base python -X utf8 -I …/prune_selftest.py（終了コード 0・EBASE が無い道・ME は一時の根・MS1・MS2）
+正しい実装：緑
+M1 判定の前に刈る：赤を確認（3 件）← G：判定が「判定: 未了」なのに消えた
+M2 不一致でも刈る：赤を確認（3 件）← G：判定が「判定: 不一致」なのに消えた
+M3 LF にそろえた sha1 で消す：赤を確認（4 件）← M3：行末だけ違う表（生は違う）が消えた
+M4 揺れの表を消す：赤を確認（2 件）← M4：揺れ・宣言の表が消えた
+M5 /d/ の形・リンクの拒みを外す：赤を確認（6 件）← G3：ジャンクション経由が /d/PoB_work/c101sel_work/selftest/jt/ins の形で拒まれず消えた
+M6 --copy-to を落とす：赤を確認（1 件）← M6：manifest の写し（--copy-to）が無いか違う
+M7 --allow を省いて通す：赤を確認（5 件）← M7：--allow が無い呼びが拒まれない（rc=0）
+M8 E: の keep_*・wt_* を許す（protected_part を差し替える）：赤を確認（15 件）← E：guard が /e/PoB_work/c101sel_work/keep_x/out/ins を通した
+M9 E:/PoB_archive を根に足す：赤を確認（4 件）← E：guard が /e/PoB_archive/c101sel_work/out/ins を通した
+M10 保護の名から spare_1126 を外す：赤を確認（5 件）← 保護の名：--allow spare_1126 で guard が /d/PoB_work/spare_1126/out/ins を通した
+M11 保護の名から reads_1128・spd_1128 を外す：赤を確認（10 件）← 保護の名：--allow reads_1128 で guard が /d/PoB_work/reads_1128/out/ins を通した
+M12 保護の名から branch_backup を外す：赤を確認（5 件）← 保護の名：--allow branch_backup で guard が /d/PoB_work/branch_backup/out/ins を通した
+M13 保護の名から pob_play を外す：赤を確認（5 件）← 保護の名：--allow pob_play で guard が /d/PoB_work/pob_play/out/ins を通した
+M14 保護の名から base_ins を外す：赤を確認（5 件）← 保護の名：--allow base_ins で guard が /d/PoB_work/base_ins/out/ins を通した
+ME 飛ばす条件でも E: の実物の組を作る：赤を確認（1 件）← 飛ばす条件なのに EWORK がある（D:/PoB_work/c101sel_work/me_ebase/c101sel_work/selftest_e）
+MS1 EBASE が無い道で差し替えを外す：赤を確認 ← EWORK の根ができた（D:/PoB_work/c160zh_work/no_such_base）
+MS2 差し替えを外し、飛ばす条件を毎回見直す形へ戻す：赤を確認 ← 偽の赤が戻った（番人〈EWORK がある〉が黙る＝ME が緑のまま）
+飛ばした：E: の実物の組（D:/PoB_work/c160zh_work/no_such_base が無い＝刈り込みと keep_* の拒みを実物では回していない・字の形の確かめは回した・EWORK は作っていない）
+
+== 2〜2c の後：E:/PoB_work/c101sel_work・D:/PoB_work/c101sel_work・D:/PoB_work/c160zh_work/no_such_base・no_such_e は無い（ls で確かめた）
+== 口の拒み：POB_SELFTEST_EBASE に既にあるフォルダを渡す → 終了コード 2
+POB_SELFTEST_EBASE は無いフォルダだけを受ける（D:/PoB_work/c160zh_work/exists_base がある）
+
+== 3. srchash_selftest.sh・treehash_selftest.sh・snaplock_selftest.sh（どれも終了コード 0・出力は同じ名の .txt と LF にそろえて同じ＝472・685・1013 バイト＝基点と同じ）
+
+== 4. git diff --stat origin/main..c160zh -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.App PriceOfBread.Runner PriceOfBread.Tests.Ui
+（空＝0 行。origin/main＝479b5c4ac を fetch で確かめた。Display は SimCore の下＝0 行）
+
+== 5. bash measure.sh --src-manifest . | sha256sum（最初のコミットの前と、項 4 のコミットの後）
+前 5287eec200b6e0b164b38efe408355eb62733c78cb1b80079e7408cc34abe842
+後 5287eec200b6e0b164b38efe408355eb62733c78cb1b80079e7408cc34abe842
+
+== 6. bash -n split_suite.sh・filters.sh・filters_selftest.sh
+どれも終了コード 0
+
+== 事前登録に無い確かめ（1 本・基点のビルドでこの木を走査）：GoodIdGuardTests
+成功!   -失敗:     0、合格:    43、スキップ:     0、合計:    43
+
+== 基点（479b5c4ac・変える前）の数：filters_selftest の段 2＝fixed28 159（160）・scan 283（284）・ins 813（814）。〈FullyQualifiedName~DiscoveryContactMechanism〉1 本・FullLength 0 本。
+
+== 予言との突き合わせ
+段 2：ins 814（そのまま 815）・scan 283（284）・fixed28 159（160）・古い 7 個の字からの増え 1＝予言と同じ。
+突然変異：filters_selftest の μ1・μ3〜μ13 は全て赤。prune_selftest の M1〜M14 は 3 つの道で全て赤・ME は 2b と 2c で赤・MS1・MS2 は 2c で赤。緑のままの物は 0。
+指示の突然変異との対応：μ1（㊴ の束の結果を空に → STOP）＝段 3 の ㊴ の束 0 の空回しと μ12／μ2（差し替えを外す）＝MS1・MS2／μ3（DiscoveryContactMechanism を外す）＝μ13。
+指示の文から外れる所：差し替えだけを外した MS1 では偽の赤〈緑のまま（穴）〉は戻らず、新しい番人〈EWORK の根ができた〉が赤になる。偽の赤が戻るのは、飛ばす条件を毎回見直す形へも戻した MS2。
+回していない突然変異（穴として名乗る）：飛ばす条件を毎回見直す形だけへ戻す（差し替えは残す）。ME の結果を変えない見込み。
