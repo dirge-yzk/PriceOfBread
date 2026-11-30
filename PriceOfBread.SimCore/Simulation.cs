@@ -1597,12 +1597,9 @@ public sealed class Simulation
         else if (warm && World.StepsDiplomacy) World.DiscoveryLossQ = null;   // StepsDiplomacy〔履歴 Simulation.cs#179〕
         // Step〔履歴 Simulation.cs#180〕
         Politics.Step(World, World.Coef);                   // §9-E
-        if (!(warm && World.BakeRun?.StopSocialMobility == true))
-        {
-            if (Instruments.On && !warm) { Instruments.UrxEnter(World); Instruments.MerchEnter(World); }   // Instruments〔履歴 Simulation.cs#181〕
-            Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕
-            if (Instruments.On && !warm) Instruments.UrxExit(World, "社会移動");   // Instruments〔履歴 Simulation.cs#183〕
-        }
+        if (Instruments.On && !warm) { Instruments.UrxEnter(World); Instruments.MerchEnter(World); }   // Instruments〔履歴 Simulation.cs#181〕
+        Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕
+        if (Instruments.On && !warm) Instruments.UrxExit(World, "社会移動");   // Instruments〔履歴 Simulation.cs#183〕
         if (!warm) World.TickExpansionWill();                // 膨張意欲の累積（案Y・段B）。助走で10年ぶん貯めて開幕に侵略が噴くのを防ぐ＝時間の経過そのもの
         World.UpdateGdpCycle();   // 景気循環トラッカー更新（次四半期のAIの反景気循環的金融政策の入力）
         World.UpdatePriceLevel(World.Coef);   // 物価水準（数量説）＝広義マネー/実質産出の伸び差でインフレ/デフレ
@@ -2024,12 +2021,11 @@ public sealed class Simulation
         // rank3：農奴解放の梯子（Colonial.cs入植と同じ物差し）＝SerfMobilityGate>0のとき農村→都市流を縛る（ループ不変＝外で1回）
         double serfFree = 1.0 - Privileges.SeigneurialDegree(World);
         foreach (var r in World.Regions)
-            if (!(World.WarmupFrozen && World.BakeRun?.StopPopDecision == true))   // StopPopDecision〔履歴 Simulation.cs#263〕
-            {
-                if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
-                if (Instruments.On) Instruments.RdhPd(World, r, serfFree);   // Instruments〔履歴 Simulation.cs#265〕
-                PopDecision.Run(r, World.Coef, serfFree);           // §9-D（地域内の階級遷移）
-            }
+        {
+            if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
+            if (Instruments.On) Instruments.RdhPd(World, r, serfFree);   // Instruments〔履歴 Simulation.cs#265〕
+            PopDecision.Run(r, World.Coef, serfFree);           // §9-D（地域内の階級遷移）
+        }
         ProbeCheck("月次政治");
         if (!World.WarmupFrozen) Territory.Step(World, World.Coef);      // §5.2/§A-8（解錠＋地域間移民）。助走中は止める＝州の解錠も国内移住も「時間が経って起きる」こと
         ProbeCheck("月次領土移民");

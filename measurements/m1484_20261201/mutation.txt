@@ -1,0 +1,24 @@
+## 1 回目（木 dcc41d945・WarmupCallSiteObTests を足す前・μ2 は絞りの誤りで StartWarmupTests2 に当たっていない）
+# (1484) c161ob 突然変異の表　木の HEAD dcc41d945　2026-12-01 05:04:41
+mu1 rc=1 失敗! -失敗: 2、合格: 0、スキップ: 0、合計: 2、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+   赤 PriceOfBread.Tests.ImmigrationDemandSaveObTests.T1_書き手の後の計画の流入はセーブの往復でビットが同じで次の四半期の移民制限法も同じ
+   赤 PriceOfBread.Tests.ImmigrationDemandSaveObTests.T2_読み戻した側でもAIは同じく1段締め_値を0にした写しは締めない
+mu2 rc=0 成功! -失敗: 0、合格: 4、スキップ: 0、合計: 4、期間: 1 m 6 s - PriceOfBread.Tests.dll (net10.0)
+mu3 rc=0 成功! -失敗: 0、合格: 88、スキップ: 0、合計: 88、期間: 1 m 12 s - PriceOfBread.Tests.dll (net10.0)
+mu4 rc=1 失敗! -失敗: 1、合格: 37、スキップ: 0、合計: 38、期間: 16 s - PriceOfBread.Tests.dll (net10.0)
+   赤 PriceOfBread.Tests.UrxInstrumentTests.往復の積みの純は都市の規模の差に合い_州の生産の列は工場の表と合う
+END
+
+## 2 回目（木 1ca6c82d5・この線の最終の SimCore と同じ）
+# (1484) c161ob 突然変異の表　木の HEAD 1ca6c82d5　2026-12-01 05:11:00
+mu1 rc=1 失敗! -失敗: 2、合格: 0、スキップ: 0、合計: 2、期間: 17 s - PriceOfBread.Tests.dll (net10.0)
+   赤 PriceOfBread.Tests.ImmigrationDemandSaveObTests.T1_書き手の後の計画の流入はセーブの往復でビットが同じで次の四半期の移民制限法も同じ
+   赤 PriceOfBread.Tests.ImmigrationDemandSaveObTests.T2_読み戻した側でもAIは同じく1段締め_値を0にした写しは締めない
+mu2 rc=1 失敗! -失敗: 1、合格: 15、スキップ: 0、合計: 16、期間: 1 m 21 s - PriceOfBread.Tests.dll (net10.0)
+   赤 PriceOfBread.Tests.StartWarmupTests2.助走は資本を一切育てない
+mu3 rc=1 失敗! -失敗: 1、合格: 89、スキップ: 0、合計: 90、期間: 1 m 4 s - PriceOfBread.Tests.dll (net10.0)
+   赤 PriceOfBread.Tests.WarmupCallSiteObTests.T1_助走の中で社会移動は呼ばれている_職探しの率を0にした盤面と階級の人数が食い違う
+mu4 rc=1 失敗! -失敗: 2、合格: 38、スキップ: 0、合計: 40、期間: 16 s - PriceOfBread.Tests.dll (net10.0)
+   赤 PriceOfBread.Tests.WarmupCallSiteObTests.T2_助走の中で州の中の階級遷移は呼ばれている_再配分の速さを0にした盤面と階級の人数が食い違う
+   赤 PriceOfBread.Tests.UrxInstrumentTests.往復の積みの純は都市の規模の差に合い_州の生産の列は工場の表と合う
+END

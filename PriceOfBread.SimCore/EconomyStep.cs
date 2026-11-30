@@ -702,7 +702,7 @@ public static class EconomyStep
         long[]? costL = world?.Cost;
         bool cap = region.CapitalEnabled && coef.MachineGoodId < ng && coef.CementGoodId < ng;
         // 問題は開始時の振動なので」）。〔履歴 EconomyStep.cs#77〕
-        bool warmFrozen = world?.WarmupFrozen == true && world.BakeRun?.ThawCapacity != true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
+        bool warmFrozen = world?.WarmupFrozen == true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
         bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 助走は旧の規則）〔履歴 EconomyStep.cs#79〕
         bool indOff = coef.IndustrializationOff > 0;           // indOff〔履歴 EconomyStep.cs#80〕
         var scratch = RentScratch(ng, np, region.Pops.Count);

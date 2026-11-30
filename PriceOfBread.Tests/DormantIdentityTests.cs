@@ -144,7 +144,7 @@ public class DormantIdentityTests
         // ★AiModernizeFromReturn（(416) AI の近代化投資の信号を設備の収益へ）は 2026-10-19 に 3 で**点火**（止める線に当たらず）＝この表から外した。(591) で旗ごと削除（RetiredFields）。
         // ★AiLawGateFromBoard（(423) 工業化度を読む AI の法の門を盤面の実物へ）は 2026-10-19 に 3 で**点火**（止める線に当たらず）＝この表から外した。(599) で旗ごと削除（RetiredFields）。
         // ★ScoreFromWorldShare（国力の物差しを世界の総量に対する割合へ）は 2026-10-20 (449) に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
-        "OpeningBakeEnabled",           // ★(490) 開幕の焼き込みの読み込み（<see cref="OpeningBake"/>）＝0 で表（opening_bake.json）を開きもしない。倒さない（焼くのは工業化度の削除の後・(464) の順）。鍵の一致と読み込みの往復は OpeningBakeTests
+        // ★OpeningBakeEnabled（(490) 開幕の焼き込みの読み込み）は 2026-12-01 (1484) c161ob で機構ごと削除（RetiredFields）＝OpeningBake.cs・opening_bake.json・Runner の bakeopen・OpeningBakeTests も消した。
         // ★DevaluationCapReliefExp（(587) 切り下げの月の上限の緩め）は 2026-10-27 に 1 で**点火**（線 hyp の腕 B・止める線に当たらず）＝この表から外した。旗は (1281) c132kx で消えた（旧の切りの道は無い）。
         // ★StapleLedgerSum・HarvestShortfallToMarket（(504) 食料の台帳を主食の和へ①③）は 2026-10-23 に 1 で**点火**（腕 C・止める線に当たらず）＝この表から外した。②は表に残る。
         // ★MoTrendInitNeedsGdp（(972) c87mt (D) 実質 GDP が正になってから M/Y の趨勢の基準を置く）は 2026-11-08 に 1 で**点火**＝この表から外した。
@@ -287,6 +287,7 @@ public class DormantIdentityTests
         "ImmigrationPrefReadsRoomCap", "ImmigrationLawTarget",   // (1471) c159ml：mp (1449)・sl (1458) の焼き込み＝SelfPlay の移民制限法の旧の枝（流入×(1＋失業)・今の法＋1）と旗を削除。計画の流入は常に書く。番人は ImmigrationPrefRoomCapTests・ImmigrationLawTargetTests
         "PolicyRateFxWeight",   // (1464) c158fb：fx (1450) の焼き込み＝為替の目標の偏りの政策金利の項（(1450) で既定 0.0）と欄を削除（±0.0 の項＝恒等・番人は FxPolicyRateTests の T1・長い道の番人は CapitalReturnPolicyRateTests）
         "ReceiveCapByRoom", "JobRoomSaturating", "CrossBorderCapByRoom",   // (1455) c157hb：ha (1436)・ha2 (1443) の焼き込み＝受け入れの上限の旧の枝（行き先の人口×AbsorbCap・頭数×不足÷産出）と旗 3 本を消した
+        "OpeningBakeEnabled",   // (1484) c161ob：開幕の焼き込みの機構（(490) hz4・旗 0 で走らない道）を消した＝OpeningBake・World.BakeRun・Runner の bakeopen。記録は docs/history/OpeningBake.cs.md
         "ConsRail", "ConsLoco", "MaintLocoRate", "RailLocoNeedsDiscovery", "RailLocoGateWorld", "RailInfraViaTransport",   // (1447) c156rb：ri (1442) の焼き込み＝EconomyStep の線路と機関車の旧の枝・locoGate・計器 railspend_s を削除
         "MilitarismStrengthBonus",   // (1440) c155ms2：軍国主義の軍の倍率（(1423) で既定 1.0）の欄・Quality の Militarism の要素・armsfill_s の militarismMul 列を削除
         "ReligionTensionPerMonth", "ReligionAffinityRelief",   // (1433) c154rx：外交の緊張の宗教の枝（(1428) で係数 0）・欄・TensionReason.Religion を削除（合流 (1439) が反証役 v の低で足した）

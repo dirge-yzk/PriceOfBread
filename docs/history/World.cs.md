@@ -2137,3 +2137,9 @@
 
 ## (1282) c132g2 で削除
 - 旗 ModernizationBudgetSoftCap の読み手（旧の min(demand, half) の枝）。
+
+## (1484) c161ob で削除
+- `World.BakeRun`（`OpeningBake.RunOptions?`・NonSerialized・§14 の注）。開幕の焼き込みの機構ごと消した（記録は docs/history/OpeningBake.cs.md の頭）。読み手 3 か所（EconomyStep.cs の warmFrozen・Simulation.cs の社会移動と州の中の階級遷移）は BakeRun が null の時の式へ畳んだ。
+
+## (1484) c161ob：LastImmigrationDemand を既存の状態から導けない理由
+- `World.LastImmigrationDemand`（(1449)・越境の計画の流入・千人/四半期）は、四半期の終わりに `MultiNationSim.MigrateBetweenNations` が全ての国の州の対（送り出しの州×行き先の州×階級）を巡って足した量で、受け入れの上限で縮める前の値は、移した後の盤面（人口・`LastImmigration`＝縮めた後の実際の流入＋技師の招聘）に残らない。読み手（次の四半期の SelfPlay の移民制限法の締める条件）が作り直すには、人が移る前の盤面で対の巡回をもう 1 回要る＝導けない。セーブに載っている（自動プロパティの裏の欄を `SaveGame.FieldsOf` が拾う）ことは `ImmigrationDemandSaveObTests` が番をする。

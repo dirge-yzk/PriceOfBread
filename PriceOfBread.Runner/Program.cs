@@ -4615,7 +4615,6 @@ if (args.Length > 0 && args[0] == "earlyprobe220")
     return;
 }
 
-if (args.Length > 0 && args[0] == "bakeopen") { BakeOpenRun.Run(args); return; }   // ★(490) 開幕の焼き込みの道具（凍結を解いた試走→opening_bake.json）
 
 // === 都市失業の追跡（全7か国・UIと同じ構成）： dotnet run -- unemp ===
 if (args.Length > 0 && args[0] == "unemp")

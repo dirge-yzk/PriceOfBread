@@ -440,7 +440,6 @@ public sealed class MultiNationSim
         _startWarmupDone = true;
         int quarters = quartersOverride ?? _coef.StartWarmupQuarters;
         if (quarters <= 0) return;   // 助走なし＝構築直後の盤面そのままで開始（厳密恒等の底）
-        if (_coef.OpeningBakeEnabled > 0) OpeningBake.Apply(this);   // OpeningBakeEnabled〔履歴 MultiNationSim.cs#48〕
         // 助走のある通常の開始だけが取り直す。〔履歴 MultiNationSim.cs#49〕
         WarmupEconomy(quarters, onQuarter);
         WarmupTech(_coef.StartWarmupTechIterations);
