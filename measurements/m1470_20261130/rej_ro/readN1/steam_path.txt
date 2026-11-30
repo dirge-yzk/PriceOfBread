@@ -1,0 +1,33 @@
+== arm  nations discovered by 1830 (per seed): [16, 12, 21, 45, 14, 14, 12, 14, 12, 17]  median 14.0
+  first 清: median 1887.0  <=1829: 1/10
+  first ロシア: median 1857.5  <=1829: 4/10
+  first オスマン: median 1883.0  <=1829: 1/10
+  first フランス: median 1901.0  <=1829: 1/10
+  first イギリス: median 9999.0  <=1829: 0/10
+  first プロイセン: median 1921.5  <=1829: 2/10
+  first オーストリア: median 1902.5  <=1829: 1/10
+  first 日本: median 1877.5  <=1829: 2/10
+  first アメリカ: median 1886.0  <=1829: 3/10
+  first スペイン: median 1881.5  <=1829: 1/10
+  first ポルトガル: median 1897.5  <=1829: 1/10
+  9 国の E 行 72: needTerm>transmitTerm 3・needTerm 中央 0.00・transmit 中央 40.33
+    early E アメリカ s3 1829 need=0.0 tr=31.7 tech=70.0
+    early E アメリカ s4 1827 need=0.0 tr=38.8 tech=69.9
+    early E アメリカ s5 1823 need=0.0 tr=66.7 tech=69.6
+    early E オスマン s4 1817 need=30.6 tr=0.0 tech=70.0
+    early E オーストリア s4 1822 need=0.0 tr=36.7 tech=70.0
+    early E フランス s4 1811 need=0.0 tr=66.7 tech=49.4
+    early E プロイセン s4 1827 need=0.0 tr=31.4 tech=70.0
+    early E プロイセン s6 1812 need=31.8 tr=0.0 tech=70.0
+    early E ロシア s2 1823 need=0.0 tr=66.7 tech=70.0
+    early E ロシア s4 1822 need=0.0 tr=42.5 tech=70.0
+    early E ロシア s6 1814 need=0.0 tr=66.6 tech=47.7
+    early E ロシア s7 1811 need=0.0 tr=66.6 tech=70.0
+    early E 日本 s4 1834 need=0.0 tr=33.3 tech=70.0
+    early E 日本 s6 1828 need=0.0 tr=61.2 tech=68.4
+    early E 日本 s7 1824 need=0.0 tr=66.7 tech=70.0
+    early E 清 s4 1820 need=0.0 tr=39.2 tech=70.0
+  T need/transmit 日本: 1790:0.0/0.0 1800:0.0/0.0 1810:0.0/0.1 1820:0.0/1.5 1830:0.0/1.0 1840:0.0/0.1
+  T need/transmit オーストリア: 1790:0.0/0.1 1800:0.0/0.2 1810:0.0/0.4 1820:0.0/0.5 1830:0.0/1.0 1840:0.0/0.9
+  T need/transmit フランス: 1790:0.0/1.6 1800:0.0/1.7 1810:0.0/2.4 1820:0.0/2.5 1830:0.0/2.9 1840:0.0/2.5
+  T need/transmit ロシア: 1790:0.0/0.0 1800:0.0/0.0 1810:0.0/0.5 1820:0.0/0.6 1830:0.0/0.3 1840:0.0/0.4

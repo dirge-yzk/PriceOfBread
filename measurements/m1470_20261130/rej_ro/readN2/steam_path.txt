@@ -1,0 +1,47 @@
+== arm  nations discovered by 1830 (per seed): [34, 14, 36, 42, 41, 47, 9, 17, 11, 46]  median 35.0
+  first 清: median 1860.0  <=1829: 4/10
+  first ロシア: median 1835.5  <=1829: 5/10
+  first オスマン: median 1849.0  <=1829: 4/10
+  first フランス: median 1833.0  <=1829: 4/10
+  first イギリス: median 9999.0  <=1829: 0/10
+  first プロイセン: median 1833.0  <=1829: 3/10
+  first オーストリア: median 1829.0  <=1829: 5/10
+  first 日本: median 1892.0  <=1829: 3/10
+  first アメリカ: median 1833.5  <=1829: 3/10
+  first スペイン: median 1833.0  <=1829: 4/10
+  first ポルトガル: median 1844.5  <=1829: 4/10
+  9 国の E 行 71: needTerm>transmitTerm 2・needTerm 中央 0.00・transmit 中央 39.31
+    early E アメリカ s3 1830 need=0.0 tr=31.8 tech=70.0
+    early E アメリカ s4 1831 need=0.0 tr=36.6 tech=70.0
+    early E アメリカ s5 1827 need=0.0 tr=31.2 tech=70.0
+    early E アメリカ s6 1827 need=0.0 tr=31.8 tech=69.6
+    early E アメリカ s10 1825 need=0.0 tr=30.0 tech=70.0
+    early E オスマン s4 1822 need=0.0 tr=39.9 tech=68.6
+    early E オスマン s5 1822 need=0.0 tr=44.5 tech=70.0
+    early E オスマン s6 1815 need=0.0 tr=44.3 tech=70.0
+    early E オスマン s10 1814 need=0.0 tr=46.0 tech=70.0
+    early E オーストリア s1 1826 need=0.0 tr=36.1 tech=70.0
+    early E オーストリア s3 1832 need=0.0 tr=35.5 tech=70.0
+    early E オーストリア s4 1822 need=0.0 tr=41.0 tech=70.0
+    early E オーストリア s5 1822 need=0.0 tr=32.9 tech=70.0
+    early E オーストリア s6 1815 need=0.0 tr=30.0 tech=70.0
+    early E オーストリア s10 1812 need=0.0 tr=66.7 tech=70.0
+    early E フランス s1 1835 need=0.0 tr=36.4 tech=64.3
+    early E フランス s3 1818 need=0.0 tr=51.4 tech=59.6
+    early E フランス s4 1811 need=0.0 tr=66.6 tech=70.0
+    early E フランス s5 1821 need=0.0 tr=65.9 tech=69.9
+    early E フランス s6 1831 need=0.0 tr=33.5 tech=70.0
+    early E フランス s10 1819 need=0.0 tr=43.3 tech=69.2
+    early E プロイセン s1 1832 need=0.0 tr=36.2 tech=70.0
+    early E プロイセン s3 1834 need=0.0 tr=31.0 tech=70.0
+    early E プロイセン s4 1830 need=0.0 tr=35.3 tech=69.0
+    early E プロイセン s5 1828 need=0.0 tr=32.2 tech=70.0
+    early E プロイセン s6 1827 need=0.0 tr=32.1 tech=70.0
+    early E プロイセン s10 1819 need=0.0 tr=33.0 tech=70.0
+    early E ロシア s1 1822 need=0.0 tr=40.6 tech=68.5
+    early E ロシア s4 1810 need=0.0 tr=66.7 tech=55.3
+    early E ロシア s5 1814 need=0.0 tr=65.9 tech=70.0
+  T need/transmit 日本: 1790:0.0/0.0 1800:0.0/0.0 1810:0.0/0.9 1820:0.0/3.7 1830:0.0/2.2 1840:0.0/2.5
+  T need/transmit オーストリア: 1790:0.0/0.0 1800:0.0/0.1 1810:0.0/2.0 1820:0.0/3.5 1830:0.0/1.7 1840:0.0/0.8
+  T need/transmit フランス: 1790:0.0/1.7 1800:0.0/1.1 1810:0.0/4.2 1820:0.0/6.0 1830:0.0/3.6 1840:0.0/2.7
+  T need/transmit ロシア: 1790:0.1/0.0 1800:0.0/0.1 1810:0.0/1.5 1820:0.0/0.6 1830:0.0/0.6 1840:0.0/1.0
