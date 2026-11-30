@@ -1,0 +1,6 @@
+(1482) 新しい基線 m1482 の生の置き場（2026-12-01・合わせた木 8a601c302）
+INSRAW  D:/PoB_work/keep_1482/base_ins   M（計器つき 10 種・全表 1840 本・keepsum_insraw1482.tsv）
+KEEPNULL E:/PoB_work/keep_1482            n1（N1・SupplySlope 0.50000001・95 表・種 1〜10・keepsum_n1_1482.tsv）・a11（S11・95 表・種 11〜20・keepsum_a11_1482.tsv）
+表の名簿（S11・N1）  measurements/m1482_20261201/s11_tables.txt（95 表＝m1476 と同じ）
+採らなかった腕の生   E:/PoB_work/keep_1482_rej/out_c160imB_10（c160im の腕 B・270 本・keepsum_c160imB_ins.tsv）
+古い keep             D:/PoB_work/keep_1476（base_ins・a11・n1）は残す＝消すのは作者のセッション
