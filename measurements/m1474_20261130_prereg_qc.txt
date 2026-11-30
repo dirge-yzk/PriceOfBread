@@ -83,3 +83,15 @@
 [11] 作者に聞く物（推奨で進める）
 - 問い：並べ方（2 州の入れ替え／北京を先頭へ）。推奨：入れ替え（動く Id が 2 州）。理由：挙動の差を都の入れ替えに絞る。
 - 問い：露・ビルマ・西山朝の都の直し。推奨：別の線（〈次の波〉）。理由：1 線 1 テーマ。
+
+[追記 1]（データのコミットの後の結果を見た後の追記＝〈結果の後の追記〉と名乗る・門と止める線は変えない）
+- データのコミット f489e340f：world.json は 26 行（13 行ずつ・2 州の塊）・CultureRealms.cs 1 行・HistoricalReference.cs 1 行・番人 1 ファイル（新）。
+- ㉘ の束＋足した試験と ㉜ のクラス（367 本・隔離ビルド・trx＝measurements/m1474_20261130/trx/bundle_f489e340f.trx・bundle_f489e340f.txt）：赤 7。
+  - OpeningBakeTests の inputHash の 2 本＝[6] の予言どおり（合流が焼き直す）。
+  - WriterRatchetTests.計算量の見た件数は宣言した表を超えない の 5 本（item 2・6・11・34・40）＝区分 ★(749)〈軌道の件数を写しただけの番人〉。[6] の予言〈0〜1 本〉を外した（4 本の数え違い＝清の軌道の変わりが 1 種 40 四半期の数えに広く届いた）。試験だけのコミットで表を取り直す：
+    ConstructionSeen 2413→2517（+4.3%）・ClaimProducers 1885→1949（+3.4%）・DeadProdBankrupt 1530→1825（+19.3%）・DeadMarketMonth 754773→770049（+2.0%）・DiploHegemonScans 7416572→4229396（−43.0%）。計数の処理は変えていない。推定の計算量は腕 B の .cost で読む（後半）。
+  - それ以外の赤 0（HistoricalReferenceTests・CultureRealmTableTests・CultureRealmTests・FormationLabelTests・番人 2 本・㉜ の 13 クラス＝緑）。
+- savetest：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉＝値の違い 0（順だけの HashSet の行は既存の型）。leakhunt：〈leakhunt 完走（seed=1789・200四半期・保存則違反なし）〉（saveleak_f489e340f.txt）。
+- 突然変異（使い捨ての木 D:/PoB_work/wt_c159qc_mut・4 クラス 25 本・measurements/m1474_20261130/mut_M0〜M3.txt と trx）：[5] の表の予言と全て一致。
+  M0 赤 1（番人 T2）／M1 赤 5（番人 T1・T2・HistoricalReferenceTests 一対一・CultureRealmTableTests T1・T3・OpeningBakeTests は緑）／M2 赤 4（番人 T1・一対一・OpeningBakeTests 2 本）／M3 赤 4（CultureRealmTableTests T1・T3・OpeningBakeTests 2 本）。
+- 記録（nearest_capital.txt）：国の座標に一番近い州が 1 番目と違う国 4→3（清が消えた・露＝1 番目モスクワ／近いペテルブルク・ビルマ＝ラングーン／アマラプラ・西山朝＝ハノイ／フエ）。

@@ -1,0 +1,4 @@
+# M0 基へ戻した=PriceOfBread.SimCore/world.json PriceOfBread.SimCore/CultureRealms.cs PriceOfBread.SimCore/HistoricalReference.cs 木=f489e340f7231e2e0d28524a31490931d3a74c88 2026-11-30 14:26:26
+rc=1 失敗!   -失敗:     1、合格:    24、スキップ:     0、合計:    25、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
+Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_清の都は北京で国の座標は北京の座標
+件数 {'Failed': 1, 'Passed': 24}
