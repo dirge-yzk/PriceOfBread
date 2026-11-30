@@ -1548,6 +1548,7 @@ public static partial class Instruments
         LandshareMonth(w);   // LandshareMonth〔履歴 Instruments.cs#213〕
         LandbaseMonth(w);   // LandbaseMonth〔履歴 Instruments.cs#214〕
         BasisxMonth(w);   // BasisxMonth〔履歴 Instruments.cs#215〕
+        PcMonth(w);   // (1483) pband_s の月の溜め（助走の月は中で戻る）
         var st = S(w);
         if (st.Armed && IsPicked(w, st)) PxMonth(w, st);   // IsPicked〔履歴 Instruments.cs#216〕
         if (!st.Active || !st.Armed) { st.Armed = false; return; }
@@ -1952,6 +1953,7 @@ public static partial class Instruments
         PrdsTable(sim, seed);              // PrdsTable〔履歴 Instruments.cs#312〕
         CpwdTable(sim, seed, q);           // CpwdTable〔履歴 Instruments.cs#313〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
+        PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
         CearnTable(sim, seed, q);          // CearnTable〔履歴 Instruments.cs#314〕
         CedeTable(sim, q);                 // CedeTable〔履歴 Instruments.cs#315〕
         RulePowerTable(sim, seed, q);      // RulePowerTable〔履歴 Instruments.cs#316〕
@@ -2055,6 +2057,7 @@ public static partial class Instruments
         PortlmClose(sim);    // PortlmClose〔履歴 Instruments.cs#359〕
         CpwdClose(sim);      // CpwdClose〔履歴 Instruments.cs#360〕
         InvfinClose(sim);    // (1472)
+        PricecostClose(sim);    // (1483)
         CearnClose(sim);     // CearnClose〔履歴 Instruments.cs#361〕
         InheritIntentClose(sim);   // InheritIntentClose〔履歴 Instruments.cs#362〕
         PrdfClose(sim);  // PrdfClose〔履歴 Instruments.cs#363〕
