@@ -39,7 +39,7 @@ if [ -z "$d" ]; then echo "通る：段 1 字が期待と一致（$(grep -vc '^#
 ss_bad() {   # $1＝split_suite.sh。食い違いを字で返す（空＝よい）
   local n b
   for b in scan ins; do n=$(grep -cF -- "\$(pob_filter $b" "$1"); [ "$n" = 1 ] || printf '%s の関数の呼びが %s か所 ' "$b" "$n"; done
-  if grep -qF -- "$(hand hand_scan)" "$1"; then printf '手書きの走査の字が残る '; fi
+  if grep -qF -- "$(hand hand_scan)" "$1" || grep -qF -- "$(hand hand_scan_old)" "$1"; then printf '手書きの走査の字が残る '; fi   # (1475) 12 クラスの字と、古い 10 クラスの字のどちらも
   if grep -qF -- "$(hand hand_ins)" "$1"; then printf '手書きの ㊴ の字が残る '; fi   # (1475)
 }
 d="$(ss_bad "$SS")"
@@ -120,7 +120,7 @@ if [ -n "${ART:-}" ] && [ -n "${H_fixed28:-}" ] && [ -f "$T/mu_μ3.sh" ]; then
   n=$(cnt "$( . "$T/mu_μ3.sh"; pob_filter fixed28)")
   if [ "$n" != "$H_fixed28" ]; then echo "μ3 fixed28 から 1 クラス落とす：赤を確認（段 2）← 関数 $n≠手書き $H_fixed28"; else echo "μ3：段 2 は緑のまま（穴）"; rc=1; fi
 fi
-mut μ6 "scan から 1 クラス落とす" ' TerritoryTests RevoltIgnitionTests"' ' RevoltIgnitionTests"'
+mut μ6 "scan から 1 クラス落とす" ' TerritoryTests RevoltIgnitionTests ' ' RevoltIgnitionTests '
 if [ -n "${ART:-}" ] && [ -n "${H_scan:-}" ] && [ -f "$T/mu_μ6.sh" ]; then
   n=$(cnt "$( . "$T/mu_μ6.sh"; pob_filter scan)")
   if [ "$n" != "$H_scan" ]; then echo "μ6 scan から 1 クラス落とす：赤を確認（段 2）← 関数 $n≠手書き $H_scan"; else echo "μ6：段 2 は緑のまま（穴）"; rc=1; fi
