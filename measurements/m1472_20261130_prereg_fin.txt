@@ -114,3 +114,16 @@
 
 [5] 採否
 - 合流の腕 Z が〈判定: 恒等〉・宣言の外の違い 0・突然変異が上の表のとおり赤・savetest OK（最終行が〈savetest OK〉で値の違い 0）なら採る。
+
+〈追記 1・2026-11-30・実装の後・合流の腕の前〉
+- 試験の本数：InvfinInstrumentTests 7 本（T1×2〔旗 0・1〕・T2・T4・T3T5×2〔旗 0・1〕・T6）＝宣言は --tests-delta 7。
+- 件数の番人は予言どおり：OnDoubleReadScanTests（CapitalMarket.cs::Step 11・Credit.cs::Step 3・EconomyStep.cs::Run 12）・ValueCountRatchetTests の Instruments 423（μ6＝表を 422 にすると赤＝ちょうど 423）。
+- 試験の誤りを 2 つ直した（どちらも最初の走りで赤・計器の値は変えていない）：
+  (1) T1(c) の〈取られた額＝試験が読んだ対外資産の増え〉は試験の誤り＝Step の全体の前後で読むと、還流の段の対外資産の減り（CapitalMarket.cs の flightTotal の取り分）が混ざる。期待を盤面の数（率×Step の前の max(0, 貯蓄) の和＝請求の全額）へ替えた。
+  (2) T4 は構築の直後の盤面で返せる額の上限が 0（投資家の先月の所得 0）＝貸しが立たない。試験が先月の所得を置く。通しの走り（T3T5）は貨幣保存の番人に合わせて、負の貯蓄を同じ州の農民との入れ替えで置き、払い手の無い外債の利子は置かない。
+- T2 を強めた（紙で読んだ穴・突然変異の走りの前）：呼びを 1 本だけ On の外へ出しても、行を書く Step の末の呼びが On の中なら緩衝は空のまま＝T2 は緑になる。受け口の入口で計器の欄 _invfinEntries を数え、On が切れている走りで 0 を見る形にした。
+- 突然変異（scripts/instruments/c159fin/mutate.py・使い捨ての木 wt_c159fin_mut・結果 measurements/m1472_20261130/mutation.txt）：μ0〜μ7 の 9 本とも予言の試験が赤・予言の外の赤は無い。
+- statediff（基の main の木 対 この枝・種 1789・12 四半期）：一致 13 点・49361 群（measurements/m1472_20261130/statediff.txt）。
+- 月の登録（Instruments.cs:1545）は足していない。Instruments.cs に足したのは四半期と閉じの 2 行。
+- ㉘ の固定の束（FIXED28_CLASSES）＋InvfinInstrumentTests＋OnDoubleReadScanTests＋InstrumentHookClosureTests：合格 266・失敗 0・スキップ 1（コミット 3f4a0392a の木）。
+- フルスイート（split_suite.sh・コミット ea46d2be8 の木・measurements/m1472_20261130/suite.txt）：Tests 3178（H 135＋R 3043）＋Ui 232＝3410・失敗 0・スキップ 2・--list-tests と一致・重複 0。FullLength 4/4。savetest の最終行〈savetest OK〉・最大相対差 0.0E+000。leakhunt 保存則違反なし。
