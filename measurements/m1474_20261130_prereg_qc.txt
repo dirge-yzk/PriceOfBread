@@ -95,3 +95,5 @@
 - 突然変異（使い捨ての木 D:/PoB_work/wt_c159qc_mut・4 クラス 25 本・measurements/m1474_20261130/mut_M0〜M3.txt と trx）：[5] の表の予言と全て一致。
   M0 赤 1（番人 T2）／M1 赤 5（番人 T1・T2・HistoricalReferenceTests 一対一・CultureRealmTableTests T1・T3・OpeningBakeTests は緑）／M2 赤 4（番人 T1・一対一・OpeningBakeTests 2 本）／M3 赤 4（CultureRealmTableTests T1・T3・OpeningBakeTests 2 本）。
 - 記録（nearest_capital.txt）：国の座標に一番近い州が 1 番目と違う国 4→3（清が消えた・露＝1 番目モスクワ／近いペテルブルク・ビルマ＝ラングーン／アマラプラ・西山朝＝ハノイ／フエ）。
+- 表の取り直しの後（07553e972・試験だけ）に赤だったクラスと ㉘ の束（FIXED28_CLASSES＋CapitalMatchesReferenceTests＋OpeningBakeTests・171 本・bundle_07553e972.txt と trx）：赤 2＝OpeningBakeTests の inputHash の 2 本だけ（予言どおり・合流が合わせた木で焼き直す）。WriterRatchetTests は緑。
+- 雛形の ③ 腕 Z（ident）は回さない＝データの線で旗の器が無い（[0]・★(1087)・前例 c103cr）。合流の腕 Z はこの線の枝を入れない木で回す。
