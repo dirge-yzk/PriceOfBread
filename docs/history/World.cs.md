@@ -2137,3 +2137,6 @@
 
 ## (1282) c132g2 で削除
 - 旗 ModernizationBudgetSoftCap の読み手（旧の min(demand, half) の枝）。
+
+## (1484) c161ob で削除
+- `World.BakeRun`（`OpeningBake.RunOptions?`・NonSerialized・§14 の注）。開幕の焼き込みの機構ごと消した（記録は docs/history/OpeningBake.cs.md の頭）。読み手 3 か所（EconomyStep.cs の warmFrozen・Simulation.cs の社会移動と州の中の階級遷移）は BakeRun が null の時の式へ畳んだ。

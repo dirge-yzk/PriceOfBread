@@ -83,11 +83,6 @@ public sealed class World
     /// 1＝基数は凍結した地代×持ち分（EconomyStep.PayOwnerRent の差分の係数）・0＝収穫比例。〔履歴 World.cs#13〕
     /// </summary>
     public double LandTaxBasisPhi { get; internal set; }
-    /// <summary>
-    /// 作業用の選択でシミュの状態ではない（セーブに載らない）。〔履歴 World.cs#14〕
-    /// </summary>
-    [System.NonSerialized] public OpeningBake.RunOptions? BakeRun;
-
     // --- 国レベル（§A-1／§9-H・段2）。法整備の「現在値」は利益集団の力のゲートで目標へ漸進（§9-E）---
     public EducationLaw EducationLaw { get; internal set; }
     public Suffrage Suffrage { get; internal set; }   // 参政権（現在値）。バゲートで漸進＝ブルジョワが梯子を外す
