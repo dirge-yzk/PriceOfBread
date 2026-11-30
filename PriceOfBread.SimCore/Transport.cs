@@ -171,7 +171,7 @@ public static class Transport
                 if (!(perGood > 1e-9)) { rm?.Post(r, 0.0); continue; }
             }
             int buyerIdx = rail ? r.InvestorPopIndex : (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex);
-            var investor = r.Pops[buyerIdx];
+            var investor = r.Pops[buyerIdx]; w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1477) 計算量の台帳（診断）：買いに進んだ州で見た財の数
             if (byReg && c.RailPairedBuy > 0)
             {
                 var (pairedUnits, pairedAdd) = BuyPaired(w, c, r, goods, perGood, investor, target, basis, terrLay, rm);
