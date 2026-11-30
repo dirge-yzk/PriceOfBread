@@ -1,0 +1,91 @@
+(1485) c161tb 事前登録（腕の前・最初のコミット）　2026-12-01　基点 4c1bfd9a4・基準 m1482
+担当のモデル：Fable 5.2
+
+[1] 線の種類
+- 恒等の線。予言 0：素の 5 種・計器つき 10 種の成績表と、宣言の外の全ての計器の表が m1482 と全行バイト一致（名乗り行を除く）。
+- 形は〈尾〉でも〈入口〉でもない（挙動を変えない）。浮動小数の順序が変わるエンジンの箇所は 0（旗の枝を消すだけ・数えは整数の足し算・計器 portch_s の 2 列は宣言して書き換える）。
+- 項ごとに 1 コミット：項 1 lg の焼き込み・項 2 pr の焼き込み・項 3 .cost の数え・項 4 門の読み。
+
+[2] 消す物と残す物
+項 1（lg）
+- 消す名：Coefficients.RailBuyGateWorld（Coefficients.p04_trade.cs:77・既定 1.0）。
+- 変える形：Transport.RailBuyGate(World w, Coefficients c) → Transport.RailBuyGate(World w)＝Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered)（旗 1 の道だけ・名は保つ・引数 c を外す）。
+  呼び手 4 か所を同じコミットで直す：Transport.cs:15・InstrumentsTransport.cs:460・:630・:645。
+- 読み手の grep（4c1bfd9a4）：SimCore＝Transport.cs:15・:393〜:394・Coefficients.p04_trade.cs:77・InstrumentsTransport.cs:460・:623・:630・:645。Runner 0・App 0・Display 0・XAML 0。
+  Tests＝RailBuyGateWorldTests.cs:30・:109・TransportInstrumentTests.cs:544・DormantIdentityTests.cs:44 の注。
+  scripts＝c157lg/mut.sh・mut2.sh・c159pr/mut.sh・mut2.sh・c160tw/mut.py（閉じた線の突然変異の台本＝当時の木の字を当てる物・直さない）・ident.cfg の注・m1462/identz.sh の注。
+  POB_COEF の名前の文字列・SaveGame の名前の表＝0（係数は Coefficients の欄＝セーブはリフレクションで全欄＝欄が消えれば往復から消える・旧版との互換は要らない）。world.json・*.json 0。
+- 残す物：計器 trnation_s の列の名 railGateWorldFlag（表の見出し＝変えると恒等でない）。
+項 2（pr）
+- 消す名：Coefficients.RailPairedBuy（Coefficients.p04_trade.cs:81・既定 1.0）。
+- 変える形：Transport.cs:175 `if (byReg && c.RailPairedBuy > 0)` → `if (byReg)`。財ごとの道は !byReg（船・RailByRegion 0）のために残す。
+  財ごとの道の中の byReg の枝（:205〜:213 の rm?.Procured・ProcureNational・r.RailTrack・rm?.Post）は届かなくなるが、この線では消さない（報告で次へ回す）。
+- 読み手の grep：SimCore＝Transport.cs:175・:227 の注・Coefficients.p04_trade.cs:81。Runner 0・App 0・Display 0。
+  Tests＝RailPairedBuyTests.cs:34・RailBuyGateWorldTests.cs:61 の注・DormantIdentityTests.cs:31 の注。scripts＝c159pr/mut.sh・paper_pr.py・m1476/identz.sh の注（直さない）。POB_COEF・SaveGame 0。
+- 2 本の旗は DormantIdentityTests.RetiredFields に名を足す（前例 (1455) c157hb）。:31・:44 の注を〈旗ごと削除〉へ直す。
+項 3（.cost の数え）
+- 足す：CostLedger.TransportBuyScans＝45・Count 45→46・Names〈輸送：船と線路の買いの巡回（州×財×月・買い手の POP が居て買いに進んだ州で見た財の数・(1485)）〉・UnitMicros 0.0。
+  数える所：Transport.BuyToward の州の輪の `var investor = r.Pops[buyerIdx];` の後ろに `w.Cost[CostLedger.TransportBuyScans] += goods.Length;`（計算に触れない・(1477) bae32acbe と同じ形）。
+- 型は (b) を選ぶ＝件数だけの行（単価 0）。理由：単価を測って＞0 にすると .cost の推定の字が動く（予言〈0 秒〉と基準の 223.4 秒の比べが崩れる）。(a) は採らない。
+- 読み手の grep：CostLedger.Count／Names／UnitMicros＝Runner/Program.cs:6051〜:6057（名前の配列を回すだけ・0 行）・SelfPlay.cs:1681・World.cs:23・BilateralMarket.cs:12・Diplomacy.cs:280（長さだけ）。
+  Tests＝AgeLedgerTests:15〜・DiscontentReaderTests:124〜・DiscoveryClockTests:363〜（長さの一致＝緑のまま）・
+  ZeroPopSkipTests.cs:21 と SecessionLaborLawInstrumentTests.cs:281（最後の行＝ClearingA1Invalidate を固定）・SecessionLaborLawInstrumentTests.cs:283〜:287（件数だけの行の集合 10 本を名で固定）＝(1477) の赤の 2 本。
+- 名の頭〈輸送：〉で始まる行は今の Names に 0 本（grep）。
+項 4（門の読み）
+- 読んだ結果（4c1bfd9a4）：
+  - Transport.RailBuyGate＝線路の財と機関車を〈買う〉門（世界の発見の和）。
+  - BilateralMarket.cs:449 の rg0＝清算の陸の運び賃の〈自国の発見で線路の率を掛ける〉門。ただし旗 RailByRegion 0 の枝（:446〜）＝既定 1 では :431〜:444 の枝が continue で先に抜け、:449 へは届かない。
+    既定の道の陸の倍率は terrCost＝(1−φ)×馬＋φ×線路×RailCostFraction（φ＝州の線路÷need）・landRatio＝LandSeaCostRatio＝発見の門を読まない（線路の実物を読む）。
+  - ＝2 か所は Transport の買う門と別の門（見込みのとおり）。エンジンの式（:449）は変えない。:447〜:450 に注を 1 行。
+  - InstrumentsPortch.cs:46〜:47・:59〜:64 の写しは旗 RailByRegion 0 の枝の式の写し＝既定 1 のエンジンの式と食い違う（基準の portch_s1 でパリの倍率は 4.8 か 1.2 の 2 値＝自国の発見で段になる・エンジンは φ で連続）。
+- 直す：RailByRegion＞0 の時、写しを Transport.LandMul（清算の旗 RailByRegion の枝の terrCost×landRatio の純関数・(1407)・private → internal）へ寄せる。
+  target＝Transport.Target(w, c)・基底＝Instruments.RailBasisNoScan（GdpPerMonth を読まない＝世界を書かない・前例 reach_s）。RailByRegion 0 の時は今の写しのまま（:449 と同じ自国の発見）。
+  変わる列は portch_s の fareLandOldIndex・fareLandNewIndex の 2 列だけ（他の 13 列・行の数・並びは同じ）。計器は世界を書かない＝成績表は変わらない。
+- docs/history の InstrumentsPortch.cs.md・Transport.cs.md・Coefficients.p04_trade.cs.md・BilateralMarket.cs.md に 1 行ずつ。
+
+他の線との重なり
+- BilateralMarket.cs：tb は :447〜:450 の注だけ・pc0 は :926〜:1040＝別の行。MultiNationSim.cs：tb は CostLedger（:1695〜）・ob は :443＝別の行。
+- DormantIdentityTests.cs（tb は :31・:44・RetiredFields の行）・WriterRatchetTests.cs（tb は CostLedger.TransportBuyScans の 1 行を足す）・ValueCountRatchetTests.cs（tb は触れない見込み）・ident.cfg の数＝合流が解く。
+- Runner・App・Display 0 行。
+
+[3] 足す試験と突然変異・走査の番人
+試験（書き換えと足し）
+- RailBuyGateWorldTests.T1：Theory（旗 1・旗 0 の 2 行）→ Fact（今の盤面の主張＝未発見の国が輸入して接触と線路が立つ）。旗 0 の行は消す（−1）。〈世界が未発見なら買わない〉の対照は T2 が持つ。Chain の引数 flag を外す。
+- TransportInstrumentTests〈線路の門の写しはエンジンの買う門を読み…〉：Theory 2 行 → Fact（旗 1 の側の主張のまま）。旗 0 の行は消す（−1）。
+- RailPairedBuyTests：Board の引数 flag を外す。G2 の〈旗 0 と同じ増し〉は、試験が自分で数える式〈増し＝(線路の財の減り＋機関車の減り)×TransportCapPerUnit÷地形の倍率〉へ移す（本数は同じ）。
+- 足す：RailPairedBuyTests〈計算量の台帳の輸送の買いの巡回は買いに進んだ州と財の数だけ増える〉（+1・(1477) の T5 の形＝機関車の需要が立った州を試験が自分で数える）。
+- 足す：WriterRatchetTests の宣言の表に [InlineData(CostLedger.TransportBuyScans, <実測>)]（+1・★(749)・1 種 40 四半期の実測を写す・予言 109,922＝(1477) の木の実測）。
+- 足す：TransportInstrumentTests〈portch_s の陸の倍率は州の線路の率 φ を読み…〉（+1）：盤面を試験の中で置く（仏の機関車の行を未発見・1 州に線路を置く）。
+  線路 0 の州＝倍率が馬の地形の費用×LandSeaCostRatio（試験が係数から数える）・線路を need 以上に置いた州＝線路の地形の費用×RailCostFraction×LandSeaCostRatio・自国が発見済みで線路 0 の州＝馬のまま。
+- 書き換え（件数と値の番人・★(764)・予言）：ZeroPopSkipTests.cs:21 と SecessionLaborLawInstrumentTests.cs:281 の最後の行 ClearingA1Invalidate → TransportBuyScans。
+  SecessionLaborLawInstrumentTests.cs:283〜:287 の件数だけの行の集合に CostLedger.TransportBuyScans を名で足し 10→11（:284 と :287 の 10 → 11）。Assert の形は変えない。
+- --tests-delta の予言：−1 −1 +1 +1 +1 ＝ +1（3436 → 3437）。
+
+突然変異（使い捨ての木・出力は measurements/m1485_20261201_mut/）と赤になる試験
+- μ1：RailBuyGate を自国の発見（w.Discovered）へ → RailBuyGateWorldTests.T1・T2、TransportInstrumentTests〈線路の門の写し…〉が赤。
+- μ2：Transport.cs:175 を財ごとの道へ（`if (byReg && false)` の形）→ RailPairedBuyTests の G1・G3（片方の在庫だけで線路が立つ）が赤。
+- μ3：数えを州の輪の外（輪の前）へ置く → RailPairedBuyTests〈計算量の台帳…〉が赤。
+- μ4：portch の写しを旧の式（自国の発見）へ → TransportInstrumentTests〈portch_s の陸の倍率…〉が赤。μ4 の木の表を〈基準〉、線の木の表を〈腕〉にして検算の台本が 0 を返すこと・腕の 1 行を壊した表で 1 を返すことも記録する。
+
+走査の番人の点検（㉘）と件数の予言（㉑）
+- 工業化度の読み手の許可表：触れない（0）。`new MoneyStock(` の件数：足さない（0）。
+- route_anchors.tsv の鍵の行（Transport.cs の 6 本＝:12・:13・:15〜:18 の字）：鍵の行の字は変えない（数えは `var investor = …` の行＝鍵でない・:175 も鍵でない）。
+- WriterRatchetTests の宣言の表：TransportBuyScans の 1 行を足す（上）。他の行の件数は変わらない予言。
+- ValueCountRatchetTests（.Value の取り出しの数）：0 の予言。DormantIdentityTests：RetiredFields に 2 名・DormantZeroFields は触れない。UnitTypeTests・DerivedValueRatchetTests：0。
+
+[4] 宣言（ident.sh の旗の字のまま・合流の腕 Z に渡す）
+  --cost-allow 輸送： --rewritten-tables portch_s@scripts/instruments/c161tb/portch_check.py --tests-delta 1
+- .cost：件数の行が 1 本増える（〈輸送：〉で始まる行）・推定の字は同じ（単価 0）。
+- portch_s の検算（scripts/instruments/c161tb/portch_check.py・基準の表と腕の表を受ける・0＝宣言どおり）：
+  (a) 見出し・行の数・鍵（year・nation・region）の並びが同じ。
+  (b) fareLandOldIndex・fareLandNewIndex 以外の全ての列がバイトで同じ。
+  (c) 腕の行で landKmOld・landKmNew が正で有限なら、fareLandOldIndex÷landKmOld と fareLandNewIndex÷landKmNew が相対 1e-9 で同じ（2 列は同じ倍率）。
+  (d) 同じフォルダの trrail_s に同じ年×国×州の行があるとき：railTrackEnd が 0 なら、腕の倍率は〈馬の倍率〉＝基準の同じ州の倍率の最大（基準に自国が未発見の年〔同じフォルダの基準の trnation_s の railGateFlag 0〕がある州だけ）と相対 1e-9 で同じ。
+      railTrackEnd＞0 なら、腕の倍率は基準の同じ州の倍率の最小×(1−1e-9) 以上・最大×(1＋1e-9) 以下（基準に 2 値がそろう州だけ）。
+  記録（判定に使わない）：変わった行の数・(d) で突き合わせた行の数。
+- 計器の台帳には portch_s の 2 列の中身だけ触る（見出しは同じ）＝腕 Z は全ての表で回す。
+
+[5] 採否
+- 合流の腕 Z が上の宣言で〈判定: 恒等〉なら採る。㉘ の固定の束・足した試験・フルスイート（split_suite.sh・SKIPINS=1）が緑・savetest OK・突然変異が表のとおり赤。
+- 項 3 か項 4 が合わなければ、その項だけ revert して次へ回し、報告に書く。
+- 自前の ident は回さない（合流の腕 Z が判定する）。
