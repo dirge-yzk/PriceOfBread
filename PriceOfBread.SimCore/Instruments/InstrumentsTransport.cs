@@ -40,7 +40,15 @@ public static partial class Instruments
     {
         public double Paid, PaidLand, PaidDomestic, PaidLandDomestic, Received, WKmReal;
         public double LandSellerSideIn, LandBuyerSideIn, LandInToOwnCarriers;   // LandInToOwnCarriers〔履歴 InstrumentsTransport.cs#5〕
+        public double LocoImport;   // (1477) 越境の機関車の成約の量（買い手の国・年の和）
     }
+    /// <summary>(1477) 国ごとの線路の財の産出の年の和（月の輸送の段の頭で Market.LastProduced を写す）。年の書き出しと助走の後に 0 へ戻す。</summary>
+    sealed class RailNatAcc { public double RailProduced; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RailNatAcc> RailNatAccs = new();
+    /// <summary>(1477) 番人用：国の線路の財の産出の蓄え。</summary>
+    internal static double RailGoodProducedAcc(World w) => RailNatAccs.TryGetValue(w, out var x) ? x.RailProduced : 0.0;
+    /// <summary>(1477) 番人用：国の越境の機関車の成約の量の蓄え（行が無ければ 0）。</summary>
+    internal static double LocoImportAcc(InternationalMarket m, string nation) => TrAccs.TryGetValue(m, out var a) && a.Nats.TryGetValue(nation, out var n) ? n.LocoImport : 0.0;
     /// <summary>距離の帯×重さの帯×（陸／海）×（国内／越境）の組の数＝帯の表の長さ（鍵は <see cref="TradeDeal"/> の key）。</summary>
     const int TrBinCount = 2 * 2 * 8 * 5;
     sealed class TrAcc
@@ -87,6 +95,7 @@ public static partial class Instruments
         var nb = ReferenceEquals(bName, a.LastBName) && a.LastB is not null ? a.LastB : (a.LastB = TrNatOf(a, a.LastBName = bName));
         nb.Paid += freight; nb.PaidLand += frLand; nb.WKmReal += w * realKm;
         if (!cross) { nb.PaidDomestic += freight; nb.PaidLandDomestic += frLand; }
+        else if (good == buyer.Coef.LocoGoodId) nb.LocoImport += qty;   // (1477)
         string sName = NameOf(seller);
         var ns = ReferenceEquals(sName, a.LastSName) && a.LastS is not null ? a.LastS : (a.LastS = TrNatOf(a, a.LastSName = sName));   // 戻る額＝その国の船腹の比（清算の運賃の配りと同じ値）〔履歴 InstrumentsTransport.cs#12〕
         ns.LandSellerSideIn += frLandS; ns.LandInToOwnCarriers += frLandS * shipShareSeller;
@@ -107,7 +116,8 @@ public static partial class Instruments
     internal static bool TrAccExists(MultiNationSim sim) => TrAccs.TryGetValue(sim.Market, out _);
 
     /// <summary>助走の直後：助走の月の成約を数えない。</summary>
-    internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); }
+    internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); RailNatClear(sim); }
+    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) if (RailNatAccs.TryGetValue(n.World, out var x)) x.RailProduced = 0; }
 
     // ---------------------------------------------------------------- 書き出し（Quarter の末尾から） ----------------------------------------------------------------
 
@@ -121,7 +131,8 @@ public static partial class Instruments
         + "landSeaRatioSeller\tlandSeaRatioBuyer\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tvalueSeaRouteGoldPerYear\tvalueTimesEqBookKmGoldPerYear\tvalueTimesEqSeaKmGoldPerYear\tvalueTimesEqLandKmGoldPerYear\t"
         + "realLandSellerSideKm\trealLandBuyerSideKm\teqLandSellerSideKm\teqLandBuyerSideKm\tfreightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tvalueTimesEqLandSellerSideKmGoldPerYear\tvalueTimesEqLandBuyerSideKmGoldPerYear";
     const string TrNatHeader = "year\tnation\trailGateFlag\tfreightPaidGoldPerYear\tfreightPaidLandPartGoldPerYear\tfreightPaidDomesticGoldPerYear\tfreightPaidLandPartDomesticGoldPerYear\tfreightReceivedGoldPerYear\tweightKmRealPerYear\t"
-        + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare\trailTargetNoThreatIndex";
+        + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare\trailTargetNoThreatIndex"
+        + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd";   // (1477)
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -158,8 +169,9 @@ public static partial class Instruments
             var n = kv.Value; World? w = null;
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
-                F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w)));
+                F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n)));
         }
+        RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
         {
             var top = a.Pairs.OrderByDescending(k => k.Value.Value).ThenBy(k => k.Key.S.Name, StringComparer.Ordinal).ThenBy(k => k.Key.B.Name, StringComparer.Ordinal).ThenBy(k => k.Key.SN, StringComparer.Ordinal).ThenBy(k => k.Key.BN, StringComparer.Ordinal).ToList();
@@ -422,6 +434,7 @@ public static partial class Instruments
     /// <summary>月の輸送の段の頭（Transport.Step・減耗の前）。旗 0 の国は null（敷きの門は旗 1 の道だけ）。</summary>
     internal static RailMonth? RailMonthBegin(World w, Coefficients c)
     {
+        { double pr = 0; int g = c.RailGoodId; foreach (var r in w.Regions) if (g >= 0 && g < r.Markets.Length) pr += r.Markets[g].LastProduced; RailNatAccs.GetValue(w, _ => new RailNatAcc()).RailProduced += pr; }   // (1477) trnation_s の railGoodProducedQtyPerYear
         if (!(c.RailByRegion > 0)) return null;
         var m = new RailMonth(w, c);
         foreach (var r in w.Regions)
@@ -607,6 +620,17 @@ public static partial class Instruments
         double tg = RailInsTarget(w, w.Coef, true), tn = RailInsTarget(w, w.Coef, false);
         return F(tg) + "\t" + F(tg > 0 ? w.RailCapacity / tg : double.NaN) + "\t" + F(tn);
     }
+
+    /// <summary>(1477) trnation_s の末尾 5 列：railGateWorldFlag（エンジンの買う門＝Transport.RailBuyGate）・railGoodProducedQtyPerYear（月の頭の LastProduced の和の年の和）・
+    /// locoImportQtyPerYear（越境の機関車の成約の量）・railGoodStockEnd・locoStockEnd（年の終わりの国の全ての州の在庫の和）。国が見つからない行は nan。</summary>
+    static string RailNatGoodCols(World? w, TrNat n)
+    {
+        if (w is null) return "nan\tnan\t" + F(n.LocoImport) + "\tnan\tnan";
+        var c = w.Coef; double sr = 0, sl = 0;
+        foreach (var r in w.Regions) { sr += RailStockOf(r, c.RailGoodId); sl += RailStockOf(r, c.LocoGoodId); }
+        return (Transport.RailBuyGate(w, c) ? "1" : "0") + "\t" + F(RailGoodProducedAcc(w)) + "\t" + F(n.LocoImport) + "\t" + F(sr) + "\t" + F(sl);
+    }
+    static double RailStockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
         + "g7ExcessRows\tg7FellRows\tg7LockRows\tg7Hold12Rows\tg1ZeroSides\tg1ZeroViol\tg1JumpRows\tg1PosSides\tg1FormulaViol\trailFreightInsGoldPerYear\trailFreightPaidGoldPerYear\tg3NoShareRows\tg4Moves\tg4Viol\tneedOutShareEnd\tneedUsedShareEnd\tgnOutViol\tg1FormulaOutViol\trailFreightForeignPaidGoldPerYear\tprocureWantUnitsPerYear\tprocureStockZeroGoodMonths\tprocureSavingsBindGoodMonths\tprocureGotUnitsPerYear\ttPreEnd\tnatCallsPhiLow\tnatCallsPhiMid\tnatCallsPhiHigh\tnatWantPhiLow\tnatWantPhiMid\tnatWantPhiHigh\tnatGotPhiLow\tnatGotPhiMid\tnatGotPhiHigh\tnatNoSellerStockGoodMonths\tnatInvestorSavingsSumPhiLow\tnatInvestorSavingsZeroCallsPhiLow\tprocureGotRailUnitsPerYear\tprocureGotLocoUnitsPerYear\tpairedUnitsPerYear\tunpairedRailUnitsPerYear\tunpairedLocoUnitsPerYear";
