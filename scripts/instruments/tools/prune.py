@@ -11,12 +11,14 @@
 #   ・揺れ・宣言・足した表・列が増えた表・食い違いの表は残す。重い 4 表は --heavy のときだけ対象（--heavy-keep の名指しは残す）。
 #   ・消せる場所は /d/PoB_work/<--allow の名>/…/ins と /e/PoB_work/<--allow の名>/…/ins だけ（(1461)：E: は PoB_work の下だけ＝E:/PoB_archive・E: の他のフォルダは根の外で拒む）。
 #     実体のパスを解いてから判定し、keep_*・wt_*・基準の生・リンク・ジャンクションは拒む（D: と E: で同じ 1 本の式）。
+#     (1469)：保護の名は表 PROTECT_PREFIX・PROTECT_EXACT（読むだけの置き場 reads_1128・spd_1128・spare_1126 を足した＝--allow に渡されても拒む）。
 import sys, os, re, hashlib, shutil, tarfile
 from concurrent.futures import ThreadPoolExecutor
 
 HEAVY = ('cpop_s', 'cearn_s', 'subst_s', 'prodcap_s')
 ROOTS = ['/d/pob_work', '/e/pob_work']   # 消してよい根（判定は小文字にそろえて行う＝Windows は大文字小文字を区別しない）。(1461) 突然変異 M9 の差し替え点（根を足す）
-PROTECT_NAMES_ON_E = True     # (1461) 突然変異 M8 の差し替え点（偽＝E: の根では keep_*・wt_* などの名の拒みを飛ばす）
+PROTECT_PREFIX = ('keep_', 'wt_')     # 保護の名（頭が一致）。パスは小文字にそろえて比べる
+PROTECT_EXACT = ('branch_backup', 'pob_play', 'base_ins', 'reads_1128', 'spd_1128', 'spare_1126')   # 保護の名（全体が一致）。(1469) 突然変異 M10・M11 の差し替え点
 DEFAULT_ALLOW = ('c100dv_work',)     # 旧の既定（--allow が必須になった後は、REQUIRE_ALLOW を外した突然変異の再現のためだけに残る）
 REQUIRE_ALLOW = True          # (1061) 突然変異 M7 の差し替え点（--allow を渡さない呼びを拒む＝旧の既定の作業フォルダで通さない）
 LF_NORMALIZE = True           # 突然変異 M3 の差し替え点（記録の LF 列だけに効く）
@@ -60,6 +62,11 @@ def allow_of(a):
 NEED_ALLOW_MSG = '拒む：--allow が必須（消してよい作業フォルダの名を渡す）'
 
 
+def protected_part(root, x):
+    """パスの 1 段 x が保護の名か（D: と E: で同じ式。root は使わない＝(1469) 突然変異 M8 が selftest の側でこの関数を差し替えるための引数）。"""
+    return x.startswith(PROTECT_PREFIX) or x in PROTECT_EXACT
+
+
 def guard(p, protect=(), allow=DEFAULT_ALLOW, need_ins=True):
     """消してよい場所なら None・拒むなら理由の文字列。"""
     q0 = norm_path(p); q = resolved(p)
@@ -68,7 +75,7 @@ def guard(p, protect=(), allow=DEFAULT_ALLOW, need_ins=True):
     if root is None:
         return f'/d/PoB_work・/e/PoB_work の外：{q}'
     parts = q[len(root) + 1:].split('/')
-    if (PROTECT_NAMES_ON_E or not root.startswith('/e/')) and             any(x.startswith('keep_') or x.startswith('wt_') or x in ('branch_backup', 'pob_play', 'base_ins') for x in parts):
+    if any(protected_part(root, x) for x in parts):
         return f'保護された場所：{q}'
     if parts[0] not in [a.lower() for a in allow]:
         return f'許した作業フォルダの外：{parts[0]}'

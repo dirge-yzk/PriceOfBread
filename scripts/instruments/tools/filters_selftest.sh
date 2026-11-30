@@ -5,8 +5,10 @@
 #   段 1：pob_filter の返す字・終了コード・FILTER_H・FILTER_R を、手で書いた期待 filters_selftest.txt と比べる。
 #   段 2：関数の束の数＝〈Category!=FullLength&(手書きの字)〉の数。足し方（束|自分のクラス）で FullLength が束の側だけ外れることも数で見る。
 #   突然変異：filters.sh の写しを直して同じ段を回し、赤になることを見る。全部期待どおりなら 0。
+#   (1469)：split_suite.sh（SPLIT_SUITE=<パス> で差し替え）の走査の束が pob_filter scan を呼ぶこと・μ6（scan から 1 クラス落とす）・μ7（呼びを手書きへ戻す）を足した。
 HERE="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$HERE/../../.." && pwd)"
 F="${1:-$R/scripts/instruments/suite/filters.sh}"; X="$HERE/filters_selftest.txt"
+SS="${SPLIT_SUITE:-$R/scripts/instruments/suite/split_suite.sh}"   # (1469) 走査の束の呼び手（関数を 1 か所だけ呼び、手書きの字を持たない）
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 rc=0
 hand() { grep -P "^$1\t" "$X" | cut -f2-; }
@@ -32,9 +34,13 @@ cnt() { ( cd "$R" && dotnet test PriceOfBread.Tests -c Release --artifacts-path 
 # 段 1
 d="$(stage1 "$F")"
 if [ -z "$d" ]; then echo "通る：段 1 字が期待と一致（$(grep -vc '^#\|^hand_' "$X") 行）"; else echo "赤：段 1 食い違い＝$d"; rc=1; fi
-for k in hand_scan hand_ins; do
-  if grep -qF -- "$(hand $k)" "$R/scripts/instruments/suite/split_suite.sh"; then echo "記録：$k の字は split_suite.sh に今もある"; else echo "記録：$k の字は split_suite.sh に無い（呼び手が移った後なら当たり前）"; fi
-done
+ss_bad() {   # $1＝split_suite.sh。食い違いを字で返す（空＝よい）
+  local n; n=$(grep -cF -- '$(pob_filter scan' "$1"); [ "$n" = 1 ] || printf '関数の呼びが %s か所 ' "$n"
+  if grep -qF -- "$(hand hand_scan)" "$1"; then printf '手書きの走査の字が残る '; fi
+}
+d="$(ss_bad "$SS")"
+if [ -z "$d" ]; then echo "通る：段 1 split_suite.sh の走査の束は pob_filter scan を 1 か所だけ呼び、手書きの字を持たない"; else echo "赤：段 1 split_suite.sh ← $d"; rc=1; fi
+if grep -qF -- "$(hand hand_ins)" "$SS"; then echo "記録：hand_ins の字は split_suite.sh に今もある（㊴ の行は移していない）"; else echo "記録：hand_ins の字は split_suite.sh に無い"; fi
 
 # 段 2
 if [ -n "${ART:-}" ]; then
@@ -69,6 +75,20 @@ if [ -n "${ART:-}" ] && [ -n "${H_fixed28:-}" ] && [ -f "$T/mu_μ3.sh" ]; then
   n=$(cnt "$( . "$T/mu_μ3.sh"; pob_filter fixed28)")
   if [ "$n" != "$H_fixed28" ]; then echo "μ3 fixed28 から 1 クラス落とす：赤を確認（段 2）← 関数 $n≠手書き $H_fixed28"; else echo "μ3：段 2 は緑のまま（穴）"; rc=1; fi
 fi
+mut μ6 "scan から 1 クラス落とす" ' TerritoryTests RevoltIgnitionTests"' ' RevoltIgnitionTests"'
+if [ -n "${ART:-}" ] && [ -n "${H_scan:-}" ] && [ -f "$T/mu_μ6.sh" ]; then
+  n=$(cnt "$( . "$T/mu_μ6.sh"; pob_filter scan)")
+  if [ "$n" != "$H_scan" ]; then echo "μ6 scan から 1 クラス落とす：赤を確認（段 2）← 関数 $n≠手書き $H_scan"; else echo "μ6：段 2 は緑のまま（穴）"; rc=1; fi
+fi
+# μ7：split_suite.sh の写しで、関数の呼びを手書きの字へ戻す
+if python -I -X utf8 - "$SS" "$T/mu_ss.sh" "$(hand hand_scan)" <<'EOP'
+import sys
+s = open(sys.argv[1], 'rb').read(); a = b'$(pob_filter scan 2>/dev/null)'
+if s.count(a) != 1: sys.exit(1)
+open(sys.argv[2], 'wb').write(s.replace(a, sys.argv[3].encode('utf-8')))
+EOP
+then d="$(ss_bad "$T/mu_ss.sh")"; if [ -n "$d" ]; then echo "μ7 split_suite.sh の呼びを手書きの字へ戻す：赤を確認（段 1）← $d"; else echo "μ7：緑のまま（穴）"; rc=1; fi
+else echo "赤：μ7 の差し替え先が 1 か所でない"; rc=1; fi
 mut μ4 "返す字から Category!=FullLength を外す" '"Category!=FullLength&($out)"' '"($out)"'
 mut μ5 "HEAVY_CLASSES から 1 つ落とす（FILTER_H・FILTER_R の番）" 'HEAVY_CLASSES="InstrumentsTests InstrumentHookClosureTests"' 'HEAVY_CLASSES="InstrumentsTests"'
 if [ $rc = 0 ]; then echo "結果：全て期待どおり"; else echo "結果：期待と違う行がある"; fi

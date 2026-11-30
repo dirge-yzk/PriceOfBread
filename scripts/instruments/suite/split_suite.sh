@@ -17,7 +17,7 @@ LF=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --
 LU=$(dotnet test PriceOfBread.Tests.Ui -c Release --artifacts-path $A --no-build --list-tests 2>/dev/null | grep -c "^    ")
 echo "list-tests Tests(Category!=FullLength)=$LT H=$LH R=$LR H+R=$((LH+LR)) Tests.Ui=$LU 和=$((LT+LU)) FullLength=$LF" >> $O
 if [ $((LH+LR)) != $LT ] || [ $LH = 0 ]; then echo "STOP H+R が list-tests と合わない（または H が空）" >> $O; exit 1; fi
-if [ "${SKIPSCAN:-1}" != 1 ]; then dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "FullyQualifiedName~IndustrializationReaderTests|FullyQualifiedName~UnitTypeTests|FullyQualifiedName~InstrumentsTests|FullyQualifiedName~WriterRatchetTests|FullyQualifiedName~DormantIdentityTests|FullyQualifiedName~TechLevelRemovalTests|FullyQualifiedName~OnDoubleReadScanTests|FullyQualifiedName~NextCapitalHomeFirstTests|FullyQualifiedName~TerritoryTests|FullyQualifiedName~RevoltIgnitionTests" > $WK/t_scan.txt 2>&1; RS=$?
+if [ "${SKIPSCAN:-1}" != 1 ]; then FS="$(pob_filter scan 2>/dev/null)"; [ -n "$FS" ] || { echo "STOP 走査の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; echo "走査の束 list-tests=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FS" 2>/dev/null | grep -c "^    ")（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）" >> $O; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FS" > $WK/t_scan.txt 2>&1; RS=$?
 echo "㉘ 走査の番人＋T1・T2 rc=$RS $(grep -E '合計' $WK/t_scan.txt | tail -1)" >> $O
 if [ $RS != 0 ]; then grep -E "^\s+失敗 " $WK/t_scan.txt >> $O; echo "STOP 走査の番人が赤" >> $O; exit 1; fi
 fi
