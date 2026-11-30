@@ -58,13 +58,22 @@ public class RailBuyGateWorldTests
         double imp = Sum(fr, m => m.LastImport);
         // (1457) 腕の前の反証の指摘 1：線路の財（Catalog.RailId）には発見の行が無い＝国内の線路の財だけでも線路が立つ。
         // 2 回目の Transport.Step の前に仏の線路の財の在庫を 0 に置き、線路を〈輸入した機関車の在庫を買った分〉だけにする（1 回目の線路も 0 へ戻す）。
-        foreach (var r in fr.Regions) { r.Markets[c.RailGoodId].Stock = 0; r.RailTrack = 0; }
+        // (1473) c159pr 旗 RailPairedBuy＝1（線路は線路の財と機関車を対で買った分だけ立つ）：上の旧の盤面（線路の財の在庫 0＝輸入した機関車だけで線路）は旧の規則そのもの＝書き換えた。
+        // 2 回目の Step の前に線路の財の在庫を各州に 1e4 置き（値段は 1 以上）、線路を 0 に戻す。線路＞0 なら機関車の在庫が減り、線路の財の減りと機関車の減り（州ごとの差の和）が同じ。
+        var railGood0 = new double[fr.Regions.Count]; var loco0r = new double[fr.Regions.Count];
+        for (int i = 0; i < fr.Regions.Count; i++)
+        {
+            var r = fr.Regions[i];
+            r.Markets[c.RailGoodId].Stock = 1e4; r.Markets[c.RailGoodId].Price = Math.Max(r.Markets[c.RailGoodId].Price, 1.0); r.RailTrack = 0;
+            railGood0[i] = r.Markets[c.RailGoodId].Stock; loco0r[i] = r.Markets[c.LocoGoodId].Stock;
+        }
         double loco0 = Sum(fr, m => m.Stock);
         Transport.Step(fr, c);
-        double railGoodLeft = 0; foreach (var r in fr.Regions) railGoodLeft += r.Markets[c.RailGoodId].Stock;
-        Assert.True(railGoodLeft == 0, $"前提：仏の線路の財の在庫が 0 のまま（{railGoodLeft:R}）");
+        double railUsed = 0, locoUsed = 0;
+        for (int i = 0; i < fr.Regions.Count; i++) { var r = fr.Regions[i]; railUsed += railGood0[i] - r.Markets[c.RailGoodId].Stock; locoUsed += loco0r[i] - r.Markets[c.LocoGoodId].Stock; }
         double rail = RailSum(fr);
         if (rail > 0) Assert.True(loco0 - Sum(fr, m => m.Stock) > 0, $"線路 {rail:R} が機関車の在庫を使わずに立った（前 {loco0:R}）");
+        Assert.True(Math.Abs(railUsed - locoUsed) <= 1e-9 * Math.Max(railUsed, locoUsed) + 1e-9, $"線路の財の減り {railUsed:R}・機関車の減り {locoUsed:R}（対で買っていない）");
         return (demand, flow, contact, imp, rail);
     }
 
