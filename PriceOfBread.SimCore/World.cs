@@ -1351,8 +1351,8 @@ public sealed class World
         // 為替レート（第3a段・兌換連続化）：完全兌換は平価1.0／不換は PPP(1/P)＋貿易収支でオーバーシュート。兌換可能性で目標を補間（部分兌換＝平価に半ば縛られる）。
         double tradeBal = (CumulativeTradeFlow - _prevTradeFlow).Value; _prevTradeFlow = CumulativeTradeFlow;   // 当期の対外金収支（黒字>0＝流入）
         double ppp = 1.0 / Math.Max(0.1, PriceLevel);   // 購買力平価：インフレ分だけ対外減価
-        // 為替バイアス＝貿易収支（赤字→減価/黒字→増価）＋政策金利（高金利→資本流入→自国通貨高＝バンクレートでペッグ防衛）。
-        double bias = Math.Clamp(tradeBal / Math.Max(1.0, gdp * PriceLevel) * c.ExchangeTradeAdjust + c.PolicyRateFxWeight * InterestRate, -0.2, 0.2);   // gdp×PriceLevel＝NominalGdpPerMonth（MonetaryEnabled は冒頭で保証）
+        // 為替バイアス＝貿易収支（赤字→減価/黒字→増価）だけ。政策金利は直接は読まない＝高金利は CapitalMarket の収益→資本の流入→CumulativeTradeFlow を通ってここへ届く（(1450) で近道を 0・(1464) で項と欄を削除）。
+        double bias = Math.Clamp(tradeBal / Math.Max(1.0, gdp * PriceLevel) * c.ExchangeTradeAdjust, -0.2, 0.2);   // gdp×PriceLevel＝NominalGdpPerMonth（MonetaryEnabled は冒頭で保証）
         double floatTarget = Math.Clamp(ppp * (1.0 + bias), c.ExchangeRateFloor, c.ExchangeRateCeil);
         // 銀本位国の平価は銀の世界価格に比例する＝★銀が暴落すれば通貨も落ちる（1870-90年代のルピー・両）。〔履歴 World.cs#222〕
         double parity = GoldParity;
@@ -1371,7 +1371,7 @@ public sealed class World
         {
             exFx.Reset("ExchangeRateTarget");
             exFx.Add("ExchangeRateTarget", "購買力平価(物価の逆数)", ppp);
-            exFx.Add("ExchangeRateTarget", "貿易収支と政策金利のバイアス", floatTarget - ppp);
+            exFx.Add("ExchangeRateTarget", "貿易収支のバイアス", floatTarget - ppp);
             exFx.Add("ExchangeRateTarget", "兌換(平価への拘束)", rateTarget - floatTarget);
             exFx.Reset("ExpectedInflation");
             exFx.Add("ExpectedInflation", "直近の物価騰落(年率)", infl);

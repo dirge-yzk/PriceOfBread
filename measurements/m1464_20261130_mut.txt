@@ -1,0 +1,16 @@
+(1464) c158fb 突然変異の結果（使い捨ての木 D:/PoB_work/wt_c158fb_mut・基 bee8a63a3・scripts/instruments/c158fb/mut.sh・回した試験＝FxPolicyRateTests 3 本＋CapitalReturnPolicyRateTests 3 本）
+基点の木 018ae8931 に足す試験の下書きを重ねた回（突然変異なし・項 1〜2 の前）：合計 6・失敗 0
+== μ1
+  失敗 PriceOfBread.Tests.CapitalReturnPolicyRateTests.C1_金利の高い国の収益が高く外資は高い国へ入り低い国から出る [1 s]
+  失敗 PriceOfBread.Tests.CapitalReturnPolicyRateTests.C3_不換の双子で金利の高い国の通貨が資本の流れを通って高くなる [11 ms]
+失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μ2
+  失敗 PriceOfBread.Tests.CapitalReturnPolicyRateTests.C1_金利の高い国の収益が高く外資は高い国へ入り低い国から出る [1 s]
+  失敗 PriceOfBread.Tests.CapitalReturnPolicyRateTests.C3_不換の双子で金利の高い国の通貨が資本の流れを通って高くなる [11 ms]
+失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μ3
+  失敗 PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ [1 s]
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+予言（事前登録 [3]）：μ1＝C1・C3 赤／μ2＝C1・C3 赤／μ3＝T1 赤（C3・T2・T3 は緑の見込み）＝3 本とも予言のとおり。
+statediff（基点 018ae8931 と bee8a63a3）：一致：13 点（四半期 0～12）・49361 群
+㉘ 走査の番人＋触れた試験（bee8a63a3・隔離ビルド D:/PoB_work/wt_c158fb_art）：成功!   -失敗:     0、合格:   314、スキップ:     1、合計:   315、期間: 25 m 51 s - PriceOfBread.Tests.dll (net10.0)

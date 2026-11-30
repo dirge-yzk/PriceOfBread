@@ -35,7 +35,7 @@ public static partial class Instruments
     }
 
     /// <summary>為替の偏り（World.UpdatePriceLevel の bias の中身）を四半期ごとに再計算する（PriceStep の呼びから＝偏りの前の同じ盤面）。
-    /// 偏りはエンジンの局所変数で読めない＝再構成（貿易収支＝累積の差・政策金利・物価水準・実質 GDP の公式を、ここで書き直す）。</summary>
+    /// 偏りはエンジンの局所変数で読めない＝再構成（貿易収支＝累積の差・物価水準・実質 GDP の公式を、ここで書き直す・(1464) で政策金利の項を式と一緒に外した）。</summary>
     internal static void BsBiasRead(World w, double gdp)
     {
         if (!Tg.BuyShadow) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
@@ -44,7 +44,7 @@ public static partial class Instruments
         double flow = w.CumulativeTradeFlow.Value, bal = flow - a.PrevFlow; a.PrevFlow = flow;
         if (w.WarmupFrozen) return;   // 助走の呼びは年の行に混ぜない（起点だけ進める）
         var c = w.Coef;
-        double raw = bal / System.Math.Max(1.0, gdp * w.PriceLevel) * c.ExchangeTradeAdjust + c.PolicyRateFxWeight * w.InterestRate;
+        double raw = bal / System.Math.Max(1.0, gdp * w.PriceLevel) * c.ExchangeTradeAdjust;
         a.Obs++; a.RawSum += raw; a.FlowSum += bal;
         if (System.Math.Abs(raw) >= 0.2) a.Pinned++;
     }

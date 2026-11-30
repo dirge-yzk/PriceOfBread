@@ -4,12 +4,13 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1450) c156fx：為替の目標の偏りから政策金利の近道（PolicyRateFxWeight×InterestRate・既定 0.2→0）を消す線の機構の試験。
+/// <summary>為替の目標の偏りは政策金利を直接は読まない＝機構の試験（(1450) c156fx が近道の重みを 0 にし、(1464) c158fb が項と欄を消した・旗も係数も無い）。
 /// 盤面は試験の中で置く（イギリスの単国・不換に置き直す）。本番の World.UpdatePriceLevel（物価と為替の段）を通す。
-/// T1＝金利だけが違う 2 つの盤面（貿易の流れ 0）の為替が同じ（係数 0.2 では違う＝赤）。
+/// T1＝金利だけが違う 2 つの盤面（貿易の流れ 0）の為替が同じ（偏りに金利の項を戻すと赤＝scripts/instruments/c158fb/mut.py の μ3）。
 /// T2＝外の側からの流入（World.Transfer の既定の外＝CumulativeTradeFlow）で自国通貨が上がる＝長い道の終わりが残る。
 /// T3＝CapitalMarket の資本の流れ（GiveGold の流入・TakeGold の流出）が CumulativeTradeFlow を通って為替を動かす＝金利→収益→資本の流れの道の終わり。
-/// 期待値は盤面どうしの比べ（同じ・上・下）で書く＝係数の値をこの試験から読まない。事前登録 measurements/m1450_20261129_prereg_fx.txt。</summary>
+/// 道の始まり（金利→資本の収益→資本の流れ）は CapitalReturnPolicyRateTests。
+/// 期待値は盤面どうしの比べ（同じ・上・下）で書く＝係数の値をこの試験から読まない。事前登録 measurements/m1450_20261129_prereg_fx.txt・m1464_20261130_prereg_fb.txt。</summary>
 public class FxPolicyRateTests
 {
     /// <summary>不換のイギリス：初回の呼びで趨勢の基準を取り、2 回目で貿易の流れの起点をそろえる（以後の四半期の tradeBal は試験が置いた流れだけ）。</summary>
