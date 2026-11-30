@@ -63,3 +63,11 @@
 
 [7] 入れない物
 - Transport・InstrumentsTransport・route_anchors・RailBuyGateWorldTests（tw）・zs の低（zh）・Meritocracy.cs・MarketFlow.cs・ImmigrationSelectiveFrac の式・Credit と CapitalMarket の式・clsflow_s・rb と lk の残り・hb と m3 の小物・App・Display・Runner。
+
+〈追記 1・実装の後・突然変異とフルスイートの前〉
+- T4′ の試験の名：InvfinInstrumentTests.T4b_貸出の率が正なら利息の払いは盤面に置いた儲けの1日分で貯蓄の和の増えは与信の増えと閉じる（名に ′ を使えない＝T4b）。
+- 盤面：貸出のスプレッド（LoanSpreadPerYear 0.06）を英の係数の写し（World.Coef＝国ごと）に置く。最初に新しい Coefficients の初期化子に置いた形は、国の写しに届かず前提の Assert（貸出の率が正）で赤＝盤面の置き方を直した（Assert の式と閾値は変えていない）。
+- 借り手の月の儲けを 0.3 に置く＝払いの期待値は Calendar.PerMonthToPerDay(0.3)（利息の請求がその 2 倍を超えることを前提の Assert で見る）。
+- 保存の式：全ての POP の貯蓄の和の増え（試験が Credit.Step の前後で読む）＝行の 貸し−縮め＋繰り入れ＝与信残高の増え（試験が読む）。加えて、借り手の他の POP の貯蓄の増えが (0, 払い] に入ること（利息が実際に移った量）。
+- 4 国・種 1789 の走りで invfin_s・invfinr_s は出た＝NoOutputInThisRun には足さない。
+- CapitalMatchesReferenceTests のまとめた試験の名：T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標。座標は Assert.Equal（World.Latitude・Longitude は Places.Coord(都の名) の写し＝World.cs:1131）。
