@@ -131,3 +131,12 @@
     出力：measurements/m1479_20261130/ident_c160imz.txt・b5_20261130_m1479z・b10_20261130_m1479z_ins（.manifest・.cost つき）。
   突然変異（使い捨ての木 D:/PoB_work/wt_c160im_mut＝18ec0f569・台本 scripts/instruments/c160im/mut.sh・出力 measurements/m1479_20261130_mut/mu1〜mu5.txt・生 D:/PoB_work/c160im_work/mut/）：
     μ1 T1 T2 T5 赤／μ2 T7 T9 赤／μ3 T1 T2 T3 T5 T6 赤／μ4 T2 T4 T7 T9 赤／μ5 T1 T2 T5 T6 赤（他は緑）＝表の 45 マスが予言と一致（〈赤?〉の 2 マス＝μ2・μ4 の T7 は赤）。
+
+■ 追記 2（2026-11-30・旗 1 のコミット 1c60ea7d4 の後・腕 B の前）
+  ㉘ の束＋㊴ の計器の束（pob_filter fixed28 ins）＋㉜ の一覧（PriceSupplyImportOnceImTests・ClearingFillInstrumentTests・EconomyTests・LaborClosedTests・PriceStepDaysTests・ServiceClosedTests・StateEduDemandTests・StateProcureLedgerTests・TradeClearingTests・MilitaryTests）を旗 1 の木で 1 回（scripts/instruments/c160im/bundle_im.sh・21 分 3 秒）：
+    979 件のうち 成功 974・失敗 4・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝属性で飛ばす既存の 1 件）。trx D:/PoB_work/c160im_work/b1/trx/bundle_1c60ea7d4.trx・要約 measurements/m1479_20261130/bundle_flag1_1c60ea7d4.txt。
+    失敗 4 件は全て WriterRatchetTests〈計算量の見た件数は宣言した表を超えない〉＝★(749) の軌道の件数の写し（㉑ で予言した型）：
+      PriceDailyRuns 19924776→21380702（+7.3%）・ConstructionSeen 2517→2112・DeadProdBankrupt 1825→1625・DiploHegemonScans 4229396→3725096。
+      区分＝★(749)〈軌道の件数を写しただけの番人〉（機構の向きと大きさを主張しない）＝表を実測へ取り直した（試験だけ・SimCore 0 行）。旧の盤面に番人を固定する形には当たらない（表の値を旗 1 の軌道の数へ写すだけ）。
+    ㉜ の一覧のクラスは全て緑（予言どおり・旧の規則を固定する試験は 0 件）。
+  savetest（旗 1 の木）：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉。leakhunt：〈完走（seed=1789・200四半期・保存則違反なし）〉・世界の台帳の説明できない増減 0。

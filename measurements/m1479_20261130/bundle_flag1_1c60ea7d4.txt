@@ -1,0 +1,10 @@
+# (1479) bundle 木=/d/PoB_work/wt_c160im HEAD=1c60ea7d4 2026-11-30 22:13:44
+filter=Category!=FullLength&(FullyQualifiedName~DormantIdentityTests|FullyQualifiedName~WriterRatchetTests|FullyQualifiedName~UnitTypeTests|FullyQualifiedName~IndustrializationReaderTests|FullyQualifiedName~InstrumentsTests|FullyQualifiedName~ValueCountRatchetTests|FullyQualifiedName~DerivedValueRatchetTests|FullyQualifiedName~Instrument|FullyQualifiedName~Famine|FullyQualifiedName~Fiscal|FullyQualifiedName~Military|FullyQualifiedName~Revolt|FullyQualifiedName~WriterRatchet|FullyQualifiedName~SecessionTreasuryShare)|FullyQualifiedName~PriceSupplyImportOnceImTests|FullyQualifiedName~ClearingFillInstrumentTests|FullyQualifiedName~EconomyTests|FullyQualifiedName~LaborClosedTests|FullyQualifiedName~PriceStepDaysTests|FullyQualifiedName~ServiceClosedTests|FullyQualifiedName~StateEduDemandTests|FullyQualifiedName~StateProcureLedgerTests|FullyQualifiedName~TradeClearingTests|FullyQualifiedName~MilitaryTests
+bundle rc=1 失敗!   -失敗:     4、合格:   974、スキップ:     1、合計:   979、期間: 21 m 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2517) [15 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1825) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 19924776) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 4229396) [< 1 ms]
+savetest:     sim.MultiNationSim.<Nations>k__BackingField[0].Simulation.<World>k__BackingField.World.<Diplomacy>k__BackingField.Diplomacy._alliance：順だけ（HashSet`1） savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000） 
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+BUNDLEDONE 2026-11-30 22:41:41
