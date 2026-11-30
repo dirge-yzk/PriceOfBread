@@ -79,3 +79,17 @@
 
 [7] 入れない物
 - lg と pr の焼き込み（tb）・sx の焼き込み・Runner の他の行・都のデータ（cp）・過去の台本・App・Display・Model.cs の ApplyBakedSavings・実装ログと 00一覧（合流が書く）。
+
+〈追記 1・実装と 1 回目の突然変異の後・フルスイートの前〉（2026-12-01）
+- コミットの順：項 1 → 項 3 → 項 2 → 項 4。項 3（Runner）を項 2（機構）の前に置いた＝どのコミットでも Runner がビルドできる順。中身は [2] のとおり。
+- ㉑ の実測：ValueCountRatchetTests "SimCore" 747 → 744（OpeningBake.cs の .Value 3 か所＝貯蓄の書き出し 1・埋め込みの表の Lazy の取り出し 2）。番人は〈表以下〉の形＝下げずとも緑だが、〈減らしたら表を下げる〉のとおり下げた。
+  他の走査の番人（UnitTypeTests・WriterRatchetTests・DerivedValueRatchetTests・InstrumentsTests）は書き換え 0 で緑（㉘ の固定の束 175 本＋StartWarmupTests）。
+- SaveGame は変えていない：LastImmigrationDemand は今も載っている（T1・T2 が旗なしで緑・μ1 で 2 本とも赤）。
+- 1 回目の突然変異（木 dcc41d945）：μ1＝T1・T2 が赤（予言どおり）。μ4＝UrxInstrumentTests〈往復の積みの純は都市の規模の差に合い_州の生産の列は工場の表と合う〉が赤。
+  μ2＝緑。原因は台本の絞りの誤り：〈助走は資本を一切育てない〉は同じファイルの別のクラス StartWarmupTests2 にあり、末尾に . を付けた絞り StartWarmupTests. に当たらなかった（回ったのは 4 本）。絞りに StartWarmupTests2〜4 を足して回し直す（予言は変えない）。
+  μ3＝候補の 8 クラス 88 本が全て緑＝穴。既にある試験は Meritocracy.Step を直に呼び、Simulation の呼び手を見る物が無い。消した OpeningBakeTests の対照〈普段の助走で階級の構成が動く〉が持っていた役。
+- [3] の決まり（緑なら同じ線で試験を足す）のとおり、新しい PriceOfBread.Tests/WarmupCallSiteObTests.cs を足す（2 本・SimCore 0 行）。
+  T1＝同じ種の 2 つの盤面の片方だけ職探しの率（JobSearchRatePerQuarter＝読み手は Meritocracy.cs だけ）を 0 にして 2 四半期の助走→階級の人数が食い違う。μ3 で赤の見込み。
+  T2＝同じ形で再配分の速さ（Mobility＝エンジンの読み手は PopDecision.cs だけ）を 0 に。μ4 で赤の見込み。
+  期待は係数の値から作らない（食い違いの有無だけ・置いた直後は同じ、を対照に置く）。
+- 試験の数の予言の直し：−9＋2＋2＝−5。3436 → 3431。[4] の宣言は --tests-delta -5 に改める（結果の後の変更ではなく、[3] に先に書いた分かれ道）。
