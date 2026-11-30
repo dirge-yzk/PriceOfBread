@@ -355,7 +355,13 @@ public class InstrumentsPricecostTests
         Instruments.Configure(dir, "*"); Instruments.PcReset(); Instruments.PcEveryYears = 1;
         try
         {
-            // 計器を入れてから世界を作る＝開幕の助走の月も月の受け口を通る（数えてはいけない月）
+            // 助走の月は数えない（手組みの世界で月の受け口を直に：助走の印が立つ月は溜めが出来ず、印を外した月だけ 1 と数える）
+            var hr = Reg("pc0-warm"); var hw = Wd(new Coefficients(), hr);
+            hw.WarmupFrozen = true; Instruments.PcMonth(hw); Instruments.PcMonth(hw);
+            Assert.Equal(0, Instruments.PcMonthPeek(hr, Catalog.BreadId)?.Months ?? 0);
+            hw.WarmupFrozen = false; Instruments.PcMonth(hw);
+            Assert.Equal(1, Instruments.PcMonthPeek(hr, Catalog.BreadId)!.Value.Months);
+            // 通しの走り（計器を入れてから世界を作る）
             var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France(), NationConfig.Prussia(), NationConfig.Russia()], 1789, _ => new NullAgent()) { DiplomacyFrozen = true };
             var active = new Dictionary<string, int>();
             try

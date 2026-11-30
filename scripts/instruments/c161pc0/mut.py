@@ -51,7 +51,7 @@ M = [
  ('M21a', '1913 を落とす', I, [('=> year % PcEveryYears == 0 || year == 1913;', '=> year % PcEveryYears == 0;')], 'T21_'),
  ('M21b', '書かない年に溜めを戻さない', I, [('        }\n        PcYearReset(worlds);\n    }', '            PcYearReset(worlds);\n        }\n    }')], 'T21_'),
  ('MC1', '閉じ：PcMonth の頭の if (!Tg.Pc) return; を外す', I, [('        _pcEntries++;\n        if (!Tg.Pc) return;\n        if (w.WarmupFrozen) return;', '        _pcEntries++;\n        if (w.WarmupFrozen) return;')], 'UnselectedTablesAccumulateNothing'),
- ('MC2', '閉じ：Refresh の Pc を偽に固定する', TG, [('        Pc = Instruments.Wants("pband_s") ||', '        Pc = false && Instruments.Wants("pband_s") ||')], 'SelectedGroupIsByteIdenticalToFullRun'),
+ ('MC2', '閉じ：Refresh の Pc を偽に固定する', TG, [('        Pc = Instruments.Wants("pband_s") ||', '        Pc = false; _ = Instruments.Wants("pband_s") ||')], 'SelectedGroupIsByteIdenticalToFullRun'),
 ]
 
 def copy_all():
@@ -79,7 +79,8 @@ for name, what, f, reps, flt in M:
     failed = sorted(set(re.findall(r'(?:失敗|Failed) PriceOfBread\.Tests\.(\S+)', out)))
     summ = re.findall(r'(?:失敗|Failed):\s*(\d+).*?(?:合格|Passed):\s*(\d+)', out)
     builderr = 'error CS' in out
-    verdict = 'ビルドの誤り' if builderr else ('赤' if failed else '緑')
+    nfail = int(summ[-1][0]) if summ else -1   # -v q では試験の名が出ない＝赤か緑かは集計の行の失敗の数で決める
+    verdict = 'ビルドの誤り' if builderr else ('集計の行なし' if nfail < 0 else '赤' if nfail > 0 else '緑')
     res.append(f'{name}\t{what}\t{flt}\t{verdict}\t失敗 {summ[-1][0] if summ else "?"}・合格 {summ[-1][1] if summ else "?"}\t{",".join(x.split("(")[0][:60] for x in failed)}')
     open(OUT, 'w', encoding='utf-8', newline='\n').write('\n'.join(res) + '\n')
 copy_all()
