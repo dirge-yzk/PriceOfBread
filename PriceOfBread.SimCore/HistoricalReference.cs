@@ -290,7 +290,7 @@ public static class HistoricalReference
             CornLawsOk: [ReformLevel.Limited, ReformLevel.Full], LandReformOk: [ReformLevel.None],
             Note: "統一イタリア＝サヴォイア立憲王政（アルベルト憲章）。1912準男子普選。カザーティ/コッピーノ法＝公教育。近い＝マッツィーニ/ガリバルディの共和主義",
             GreatPowerOk: true, Exact1920: [Polity.ConstitutionalMonarchy], Exact1820: [Polity.Absolutist], Exact1870: [Polity.ConstitutionalMonarchy], GdpRank1870: 7, GdpRank1913: 9, HomeProvinces1914: 3, ColonyProvinces1914: 2),
-        new("清", "上海", [Polity.Republic], [Polity.Despotic, Polity.MilitaryDictatorship],
+        new("清", "北京", [Polity.Republic], [Polity.Despotic, Polity.MilitaryDictatorship],
             Exact1950: [Polity.ProletarianDictatorship], Near1950: [Polity.MilitaryDictatorship, Polity.BourgeoisDictatorship],
             LandReformOk: [ReformLevel.None],
             Exact1920: [Polity.MilitaryDictatorship, Polity.Republic], Exact1820: [Polity.Despotic], Exact1870: [Polity.Despotic], GdpRank1820: 1, GdpRank1870: 1, Note: "辛亥革命1911→1912中華民国＝共和がexact。近い＝清朝専制の存続（Despotic）・袁世凱の軍権支配（MD＝1914年の実態）。法は転換期＝軸なし",

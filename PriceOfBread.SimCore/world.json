@@ -1915,17 +1915,16 @@
    "initialImmigration": "Selective",
    "provinces": [
     {
-     "city": "上海",
-     "rule": [0.65, 0.33, 0.0, 0.02],
-     "share": 0.0972,
+     "city": "北京",
+     "rule": [0.8, 0.2, 0.0, 0.0],
+     "share": 0.05832,
      "resources": [
-      14,
-      63,
-      66
+      15,
+      19
      ],
      "culture": "漢",
      "religion": "儒仏",
-     "coastal": true
+     "coastal": false
     },
     {
      "city": "南京",
@@ -1973,16 +1972,17 @@
      "coastal": false
     },
     {
-     "city": "北京",
-     "rule": [0.8, 0.2, 0.0, 0.0],
-     "share": 0.05832,
+     "city": "上海",
+     "rule": [0.65, 0.33, 0.0, 0.02],
+     "share": 0.0972,
      "resources": [
-      15,
-      19
+      14,
+      63,
+      66
      ],
      "culture": "漢",
      "religion": "儒仏",
-     "coastal": false
+     "coastal": true
     },
     {
      "city": "天津",
