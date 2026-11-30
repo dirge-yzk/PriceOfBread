@@ -3,21 +3,17 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1458) c157sl 旗 <see cref="Coefficients.ImmigrationLawTarget"/>：AI の移民制限法の締める段の目標を、〈今の法＋1〉から法の段ごとの目標へ。
+/// <summary>(1458) c157sl：AI の移民制限法の締める段の目標は法の段ごと（旗と旧の形〈今の法＋1〉は (1471) で消した）。
 /// R＝法の率 1 の越境の上限の州の和（今の法に依らない）・D＝計画の流入（World.LastImmigrationDemand）。D≦R は Open・D×選別の率≦R は Selective・他は Closed・目標は下げない（作者裁定 F5 2026-09-28）。
 /// 事前登録 measurements/m1458_20261129_prereg_sl.txt。盤面は試験の中で置き、本番の UtilityAgent.DecideQuarter（SelfPlay の法の段）を通す。
 /// R は試験が自分で数える（率×Σ(耕地−農村)・食と住居は 1・職の足りない量 0）。突然変異の表は measurements/m1458_20261129_mutants.txt。</summary>
 public class ImmigrationLawTargetTests
 {
-    private const double Flag = 1.0;
-
     /// <summary>仏 1783 の 1 か国。全ての州の耕地＝農村＋人口の 10 倍・食と住居の充足 1・職の足りない量 0。今の法と目標 law。門は在庫ハンマーで両向きとも開ける。</summary>
     private static World Board(ImmigrationLaw law)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(7), new NullAgent());
         var w = sim.World;
-        w.Coef.ImmigrationPrefReadsRoomCap = 1.0;
-        w.Coef.ImmigrationLawTarget = Flag;
         w.PoliticsEnabled = true;
         w.Legitimacy = 1.0;
         w.Coef.MandateWeight = 50.0;
@@ -104,5 +100,23 @@ public class ImmigrationLawTargetTests
         rest *= w.Coef.ImmigrationReceiveCapPerQuarter.Value;
         Assert.True(rest > 0, "前提が崩れた：他の州の上限の和 0");
         Assert.Equal(ImmigrationLaw.Open, Decide(w, 0.5 * rest));   // NaN の州を 0 と数えれば上限の内＝締めない
+    }
+
+    /// <summary>(1471) 境の等号：D＝R は Open（D≦R）・R を 1 ulp 超えれば Selective。空きを 1 州だけに置く＝試験の R（率×その州の空き）は和の項が 1 つで、足す順に依らない。</summary>
+    [Fact]
+    public void T6_流入が上限の和にちょうど等しければ開放のまま_1ulp超えれば選別()
+    {
+        var w = Board(ImmigrationLaw.Open);
+        var a = w.Regions[^1];
+        foreach (var r in w.Regions)
+            if (r != a) r.ArableLand = r.SumRuralPopulation();   // 他の州の空き 0
+        double room = a.ArableLand - a.SumRuralPopulation();
+        Assert.True(room > 0, "前提が崩れた：空きを置いた州の空き 0");
+        foreach (var r in w.Regions)
+            if (r != a) Assert.True(r.ArableLand - r.SumRuralPopulation() == 0.0, $"前提が崩れた：{r.Name} に空きが残る");
+        double R = w.Coef.ImmigrationReceiveCapPerQuarter.Value * room;   // 試験が自分で書く上限の和
+        Assert.True(R > 0 && double.IsFinite(R), "前提が崩れた：上限の和");
+        Assert.Equal(ImmigrationLaw.Open, Decide(w, R));
+        Assert.Equal(ImmigrationLaw.Selective, Decide(w, System.Math.BitIncrement(R)));
     }
 }
