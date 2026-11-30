@@ -457,7 +457,7 @@ public static partial class Instruments
         internal RailMonth(World w, Coefficients c)
         {
             W = w; C = c;
-            bool gate = Transport.RailBuyGate(w, c);   // (1477) 門の bool だけはエンジンの関数を読む（写しは旗 RailBuyGateWorld の点火で古くなった）
+            bool gate = Transport.RailBuyGate(w);   // (1477) 門の bool だけはエンジンの関数を読む
             Target = gate ? RailInsTarget(w, c, true) : 0.0;
             OutShare = RailInsOutShares(w);
             SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
@@ -627,7 +627,7 @@ public static partial class Instruments
         if (w is null) return "nan\tnan\t" + F(n.LocoImport) + "\tnan\tnan";
         var c = w.Coef; double sr = 0, sl = 0;
         foreach (var r in w.Regions) { sr += RailStockOf(r, c.RailGoodId); sl += RailStockOf(r, c.LocoGoodId); }
-        return (Transport.RailBuyGate(w, c) ? "1" : "0") + "\t" + F(RailGoodProducedAcc(w)) + "\t" + F(n.LocoImport) + "\t" + F(sr) + "\t" + F(sl);
+        return (Transport.RailBuyGate(w) ? "1" : "0") + "\t" + F(RailGoodProducedAcc(w)) + "\t" + F(n.LocoImport) + "\t" + F(sr) + "\t" + F(sl);
     }
     static double RailStockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
 
@@ -642,7 +642,7 @@ public static partial class Instruments
         {
             var w = n.World; var c = w.Coef; string nation = NameOf(w);
             if (w.Regions.Count == 0) continue;
-            bool gate = Transport.RailBuyGate(w, c);   // (1477)
+            bool gate = Transport.RailBuyGate(w);   // (1477)
             double tg = RailInsTarget(w, c, true);
             var outSh = RailInsOutShares(w);   // (1137) 年の終わりの計器の産出の比
             foreach (var r in w.Regions)

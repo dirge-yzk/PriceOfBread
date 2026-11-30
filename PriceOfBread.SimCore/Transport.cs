@@ -12,7 +12,7 @@ public static class Transport
         else w.RailCapacity = System.Math.Max(0, w.RailCapacity * (1 - c.TransportDecay));
         w.ShipCapacity = System.Math.Max(0, w.ShipCapacity * (1 - c.TransportDecay));
         double target = Target(w, c);
-        double railGate = RailBuyGate(w, c) ? 1.0 : 0.0;   // (1457) RailBuyGateWorld：未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
+        double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
         BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], target * railGate, rail: true, 1.0, rm);
         const double era = 1.0;   // 時代係数は恒等 1（Coefficients.EraFactor は 1.0 を返す＝係数 EraColonyCoal は (1154) で削除）
         double shipBefore = w.ShipCapacity;
@@ -171,8 +171,8 @@ public static class Transport
                 if (!(perGood > 1e-9)) { rm?.Post(r, 0.0); continue; }
             }
             int buyerIdx = rail ? r.InvestorPopIndex : (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex);
-            var investor = r.Pops[buyerIdx];
-            if (byReg && c.RailPairedBuy > 0)
+            var investor = r.Pops[buyerIdx]; w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1485) 計算量の台帳（診断）：買いに進んだ州で見た財の数（計算に触れない）
+            if (byReg)   // (1485) 旗 RailPairedBuy を焼き込んだ＝州の線路は必ず対で買う（下の財ごとの道は船と RailByRegion 0 の線路だけ）
             {
                 var (pairedUnits, pairedAdd) = BuyPaired(w, c, r, goods, perGood, investor, target, basis, terrLay, rm);
                 addTotal += pairedAdd;
@@ -224,7 +224,7 @@ public static class Transport
         return (addTotal, addSteam);
     }
 
-    /// <summary>(1473) c159pr 旗 RailPairedBuy：州 r の線路の財と機関車（goods）を対で買う。先に財ごとの買える量（州の在庫・国の中の候補の在庫）と貯蓄で買える量を見て、
+    /// <summary>(1473) c159pr（旗 RailPairedBuy は (1485) で焼き込み）：州 r の線路の財と機関車（goods）を対で買う。先に財ごとの買える量（州の在庫・国の中の候補の在庫）と貯蓄で買える量を見て、
     /// 全ての財に同じ量 x＝min(want, 財ごとの買える量, 貯蓄で買える量) を買う（片方だけで線路を足さない・余りは市場の在庫に残す）。
     /// 貯蓄で買える量：費用 C(x)＝Σ[州の値段×min(x, 州の在庫)＋運賃つきの値段×max(0, x−州の在庫)]（折れ目は州の在庫）が貯蓄に等しくなる x を区分の中で解く。
     /// 州の市場の需要は財ごとに want のまま記帳する（足りない側の需要を消さない）。後の財は前の財の買えた量を超えて買わない（丸めの分）。線路は全ての財を買い終えてから財の順に足す。
@@ -377,7 +377,7 @@ public static class Transport
     }
 
     /// <summary>(1407) 州の陸の倍率（清算の旗 RailByRegion の枝の terrCost×landRatio）と、その鉄道の分（railFrac×倍率＝φ×鉄道の地形の費用×RailCostFraction×LandSeaCostRatio）。</summary>
-    private static (double K, double RailK) LandMul(World w, Coefficients c, Region x, double target, (double Even, double TotalPot) basis)
+    internal static (double K, double RailK) LandMul(World w, Coefficients c, Region x, double target, (double Even, double TotalPot) basis)   // (1485) internal：計器 portch_s が同じ関数を読む
     {
         int ti = (int)x.Terrain;
         double rcf01 = PoliticalQuantities.Clamp01(c.RailCostFraction);
@@ -390,6 +390,7 @@ public static class Transport
         return (m1 * c.LandSeaCostRatio, phi * br * c.LandSeaCostRatio);
     }
 
-    /// <summary>(1477) 線路と機関車を買う門（Step の railGate と計器 trrail_s・trnation_s が同じ式を読む）。旗 RailBuyGateWorld＝1 は世界の発見の和（単独の世界は自国）・0 は自国の発見。</summary>
-    internal static bool RailBuyGate(World w, Coefficients c) => Discovery.RailTransport(c.RailBuyGateWorld > 0 ? w.WorldDiscovered ?? w.Discovered : w.Discovered);
+    /// <summary>(1477) 線路と機関車を買う門（Step の railGate と計器 trrail_s・trnation_s が同じ式を読む）＝世界の発見の和（単独の世界は自国）。(1485) で旗 RailBuyGateWorld を焼き込んだ（自国の発見で読む枝を消した）。
+    /// 清算の陸の運び賃の門（BilateralMarket の旗 RailByRegion 0 の枝の rg0＝自国の発見）とは別の門。</summary>
+    internal static bool RailBuyGate(World w) => Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered);
 }

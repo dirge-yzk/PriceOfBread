@@ -28,7 +28,7 @@ public class DormantIdentityTests
         // ★LaborClosedForm（(spb) 案 B 労働の閉じた式）は 2026-10-24 に 1 で**点火**＝この表から外した。
         // ★UrbanCapOff（(687) 線 urb2）は 2026-10-30 に 1 で**点火**＝この表から外した。(812) で旗ごと焼き込んだ（RetiredFields）。
         // ★DependencyCycleBreak（(1064) c101vs 宗主と属国の輪を切る）は 2026-11-12 に 1 で**点火**＝この表から外した。旗 0 の経路の番人は DependencyCycleTests（旗を明示）。
-        // ★RailPairedBuy（(1473) c159pr 線路の財と機関車を対で買う）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RailPairedBuyTests の G2 の旗 0 の対照と突然変異 M0）。
+        // ★RailPairedBuy（(1473) c159pr 線路の財と機関車を対で買う）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝G2 の旗 0 の対照は試験が自分で数える式へ移し、番人は RailPairedBuyTests。
         "CessionUnified",              // ★(723) 線 ces2：講和の割譲の 4 経路を 1 本の判定（陸の隣接か港の州で上陸の門）と講和 1 回に 1 本の予算へ（設計 20261031_割譲の候補と費用_設計.md 段2）＝0 で今の 4 経路・1 ビットも変わらない。旗 1 の腕は波51 以後（番人 CessionUnifiedTests）
         // ★RailByRegion（(1097) c105rr 支配の力の段 R・州の線路）は 2026-11-13 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は RailByRegionTests の旗 0 の 2 本）。
         // ★RailNeedByOutput（(1137) c111rb 段 R の need の基底・鉄道の need の取り分を州の産出の比へ）は 2026-11-14 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は RailByRegionTests の G3 と RailNeedByOutputTests の旗 0 の側）。
@@ -41,7 +41,7 @@ public class DormantIdentityTests
         // ★CollapsePeaceOneShare（(791) c10cp 崩壊の講和の取り分を 1 回分に）は 1 で**点火**＝この表から外した。旗 0 の経路の番人は CollapsePeaceTests（旗を明示）。
         "ForcedPeaceBlankOverCollapse",   // (821) c65md 列強の調停の戦争は崩壊の上書きを通らず白紙で終える旗（0＝今の形・1 ビットも変わらない・番人 ForcedPeaceBlankTests）。点火時にこの表から外す
         "WarExitFromCapacity",          // (1399) c149wx 戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく持ちこたえる力と国難＝内戦だけで読む旗（0＝今の規則・番人 WarExitFromCapacityTests）。点火は次の波
-        // ★RailBuyGateWorld（(1457) c157lg Transport の線路と機関車を買う門を世界の発見の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RailBuyGateWorldTests の T1 の旗 0）。
+        // ★RailBuyGateWorld（(1457) c157lg Transport の線路と機関車を買う門を世界の発見の和へ）は 2026-11-29 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝旗 0 の番人（T1 の旗 0 の行）は消し、番人は RailBuyGateWorldTests の T1・T2。
         // ★RailInfraViaTransport（(1442) c155ri EconomyStep の鉄道インフラを消す）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は RailInfraTransportTests・旗 0 の経路の番人は RailLocoDiscoveryTests・RailLocoGateWorldTests〔旗 0 を明示〕）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★NoContactCollapseBlank（(1429) c153nx 接触の無い崩壊の戦争をその月に白紙で講和）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は NoContactWarExitTests の T1z）。
         // ★JobRoomSaturating（(1443) c155ha2 職の空き＝頭数×不足÷(産出＋不足)）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T5z は消し、番人は ReceiveCapRoomTests。
@@ -284,6 +284,8 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "RailPairedBuy",   // (1485) c161tb：pr (1473) の焼き込み＝Transport.BuyToward の州の線路の枝は必ず対で買う（財ごとの道は船と RailByRegion 0 の線路だけ・番人 RailPairedBuyTests）
+        "RailBuyGateWorld",   // (1485) c161tb：lg (1457) の焼き込み＝Transport.RailBuyGate の自国の発見で読む枝と旗を消した（門は世界の発見の和・番人 RailBuyGateWorldTests）
         "ImmigrationPrefReadsRoomCap", "ImmigrationLawTarget",   // (1471) c159ml：mp (1449)・sl (1458) の焼き込み＝SelfPlay の移民制限法の旧の枝（流入×(1＋失業)・今の法＋1）と旗を削除。計画の流入は常に書く。番人は ImmigrationPrefRoomCapTests・ImmigrationLawTargetTests
         "PolicyRateFxWeight",   // (1464) c158fb：fx (1450) の焼き込み＝為替の目標の偏りの政策金利の項（(1450) で既定 0.0）と欄を削除（±0.0 の項＝恒等・番人は FxPolicyRateTests の T1・長い道の番人は CapitalReturnPolicyRateTests）
         "ReceiveCapByRoom", "JobRoomSaturating", "CrossBorderCapByRoom",   // (1455) c157hb：ha (1436)・ha2 (1443) の焼き込み＝受け入れの上限の旧の枝（行き先の人口×AbsorbCap・頭数×不足÷産出）と旗 3 本を消した
