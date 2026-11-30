@@ -31,3 +31,8 @@
 - NG（基準 rd:measurements/ng1482_20261201:m1482）：M は cp の腕 B と同じ 92（新 29・外 24）。
 - 英の国債の不履行（M・S11・N1）を m1482（M 1/10・S11 0/10・N1 4/10）と並べる。〈壊す〉①（home_break）は鳴る国なし。名目 GDP 0 の続き 0。開幕の 1000 倍以上 0 国。
 - 作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md 16 本は measurements/m1476_reads/ とバイトで同じ＝写さない。
+
+■ 追記 1（2026-12-01 07:40・合わせた木のフルスイートの 1 回目の後＝結果の後の変更と名乗る）
+- 1 回目（木 63a597145＝pc0・ob・tb・cp）：list-tests は予言どおり 3226＋232＝3458。赤 2 本＝ScalarDeletionTests〈稼働中の州の判定_RegionStateを読む行は許可表の外に無い〉（InstrumentsPricecost.cs 1 行・InstrumentsPricecostTests.cs 2 行）・GoodIdGuardTests〈数値の財idは書かない〉（InstrumentsPricecostTests.cs:498 ほか 2 件）。どちらも pc0 の差分が持ち主の走査の番人＝止める線（機構のテストの赤）。合流はエンジンの .cs と線の試験を直さない＝**pc0 を外す**（線の中でフルスイートを回していなかった＝v の中の指摘どおり）。FullLength・savetest・leakhunt の前に打ち切った。記録は suite_with_pc0_63a597145.txt。
+- 木を作り直した：予言 c38788da5 → ob → tb（de3414064＝腕 Z の木）→ cp（07594db9f）。pc0 が無いので ValueCountRatchetTests の衝突も無い。
+- 予言の直し：フルスイートは 3226−23＋232＝3435（Tests 3203）・FullLength 4。腕 Z の宣言は --cost-allow 輸送： --rewritten-tables portch_s@scripts/instruments/c161tb/portch_check.py --saveleak --tests-delta -4（ob −5＋tb 1）。腕 Z の予言は 5 表の追加が無い他は上のまま。S11 と N1 の表の名簿は m1482 の 95 表のまま（measurements/m1482_20261201/s11_tables.txt）。pc0 の予言の表は読まない。
