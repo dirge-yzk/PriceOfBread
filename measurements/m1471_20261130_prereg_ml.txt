@@ -1,0 +1,72 @@
+(1471) c159ml 事前登録：mp (1449) と sl (1458) の焼き込み＝旗 ImmigrationPrefReadsRoomCap・ImmigrationLawTarget と SelfPlay の旧の枝 2 つを消し、越境の計画の流入を常に書く（恒等の線）
+日付 2026-11-30・基点 e0ce3b159（m1462）・木 D:/PoB_work/wt_c159ml・枝 c159ml・書いたモデル Fable 5.2
+出どころ：00一覧〈次の波（波159〜）〉0 の②。mp は m1454、sl は m1462 で採った（2 本とも既定 1.0）。材料 measurements/m1449_20261129/・m1449_20261129_prereg_mp.txt・m1458_20261129_prereg_sl.txt・m1458_20261129/v_corrections.txt（5・6）。
+
+[1] 種類
+- 恒等の線・予言 0。挙動を変えない。旗 2 本＞0（既定 1.0）で読まれない枝だけを消す。
+
+[2] 消す物と残す物（e0ce3b159 で grep した）
+消す名前（★(773)）
+- 欄 2 本：ImmigrationPrefReadsRoomCap・ImmigrationLawTarget（Coefficients.p08_audit_soldiers.cs:84・:85）。
+- SelfPlay.cs の旧の枝 2 つ：
+  - :529〜:540 の else if（sl 0＝今の法＋1）。局所の名 lawCap・capSum。
+  - :542〜:552 の else（mp 0＝流入×(1＋失業)×ImmigrationRestrictionPrefScale）。局所の名 inflowRate・unemployment・pressure。
+  - :507 の if（旗 mp）と、:513 の条件の `&& w.Coef.ImmigrationLawTarget > 0`。
+- MultiNationSim.cs:1480 の if（旗 mp）。中の 2 行（:1482〜:1483）は字のまま残し、常に書く。
+残す物
+- SelfPlay.cs の旗 1 の枝（:512〜:528）：条件の並び（Closed でない・inflow＞0・IsFinite）・capOpen の和・break の位置・lawTarget の三項・Math.Max は字のまま。字下げだけ 1 段浅くなる。
+- :553 の条約港の枝・StepLawToward の呼び。
+- ImmigrationRestrictionPrefScale（読み手 PolicyPreferences.cs:283 が残る）・PolicyPreferences.AvgUnemployment（読み手 :284 が残る）・ImmigrationSelectiveFrac（二つの役は台帳へ＝この線は触らない）・ImmigrationReceiveCapPerQuarter。
+- World.LastImmigrationDemand（欄は残す・:656〜:657 の注だけ直す）・Territory.CrossBorderRecvCap（:139 の注だけ直す）・MultiNationSim.cs:1427 の注。
+読み手の grep（旗 2 本）
+- SimCore：Coefficients 2 行・SelfPlay 2 行・MultiNationSim 2 行（:1427 は注）・World 1 行（注）・Territory 1 行（注）。Display 0。
+- App 0・Runner 0・XAML 0。SaveGame の名前の表 0（Coefficients はリフレクションで欄を書く＝欄が消えると保存の中身からも消える・同じ版の往復は savetest で読む）。
+- Tests：ImmigrationPrefRoomCapTests 5 行・ImmigrationLawTargetTests 4 行・AiFirstWaveTests 3 行（どれも注）・DormantIdentityTests 2 行（:42・:50 の注）。
+- POB_COEF の名前と scripts：過去の線の台本だけ（c156mp/mutants.sh・mutants2.sh・c157sl/mutants.sh・m1454/identz.sh・m1462/identz.sh・narrow.sh）。書き換えない＝名指すだけ。この線の後は、その台本は置き換えの字が見つからずに止まる（過去の記録）。
+- ident.cfg：注の 3 行（:11・:12・:234）だけ。KNOWN・PRUNE_KEEP に名は無い。書き換えない。
+- measure.sh・batch.sh・ident.sh・tools：0。係数の表（.json）0。
+- docs/history：旗 2 本の行は無い（grep 0）＝書き足さない。docs/CURRENT.md:17・00一覧・実装ログは合流が書く。
+他の線との重なり
+- c159fin・c159pr：ValueCountRatchetTests の数の行（SimCore・Instruments）を動かしうる＝合流が合わせた木で数え直す。この線は SimCore の行だけを下げる。
+- DormantIdentityTests：この線は :42・:50 の注の 2 行と RetiredFields の 1 行。c159pr は自分の旗の行＝行は重ならない。
+- c159qc・c159zs：重なり 0。SelfPlay.cs・MultiNationSim.cs・Coefficients.p08 に触る他の線は無い。
+
+浮動小数の順序が変わる箇所：0
+- 旗 1 の枝の式は字のまま（capOpen の和の順・capOpen / inflow・Share の比べ）。旗 1 では消す 2 つの枝は評価されていない＝演算の列は同じ。
+- MultiNationSim の 2 行は字のまま（0 に戻してから toX を足す順）。旗は共有の係数も国の係数も既定 1.0＝今も毎回書いている。
+- 式を並べ替えないので、旧と新を数える紙の台本は書かない（比べる組が無い）。statediff と合流の腕 Z で読む。
+
+[3] 試験
+直す（Assert は変えない）
+- ImmigrationPrefRoomCapTests.cs：const Flag を消す（Housing は残す）・:22・:99・:100 の旗の代入を消す・要約と注を今の形へ。
+  T3 の名を〈今の法に依らず法の率 1 の上限の和と比べる〉の意味へ直す（v_corrections 5・Assert と InlineData の値は変えない）。
+- ImmigrationLawTargetTests.cs：const Flag と :19・:20 の旗の代入を消す・要約を今の形へ。
+- AiFirstWaveTests.cs:247・:255・:262・:274 の注から旗の名と〈旗 0 は…〉を外す（コードは変えない）。
+- DormantIdentityTests.cs：:42・:50 の注の行を消し、RetiredFields に 2 つの名を足す。
+旗 0 を固定していた行：0（e0ce3b159 の試験は Flag＝1.0 の const だけ＝旗 0 の経路の番人は c156mp・c157sl の台本の突然変異 M3・F0 で、試験の行ではない）。Theory へ移す行は無い。消える旗 0 の番人：0 本。
+足す（1 本）
+- ImmigrationLawTargetTests の T6〈流入が上限の和にちょうど等しければ開放のまま・1 ulp 超えれば選別〉。
+  盤面は試験の中で置く：空きを 1 州だけに置き、他の州は耕地＝農村（空き 0）。試験が自分で数える R＝率×その州の空き（和の項が 1 つ＝足す順に依らない）。
+  D＝R で Open、D＝BitIncrement(R) で Selective。出どころ＝m1458 の事前登録の〈D≦R は Open〉（今の試験は境の等号を読んでいない＝μ1 が緑のまま通る穴）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c159ml_mut・ImmigrationLawTargetTests と ImmigrationPrefRoomCapTests だけ回す）と赤になる試験（㉚）
+- μ0：何も変えない → 全て緑。
+- μ1：lawTarget の `capOpen >= inflow ? (int)ImmigrationLaw.Open` を `>` へ → ImmigrationLawTargetTests の T6 が赤（他は緑）。
+- μ2：MultiNationSim の `World.LastImmigrationDemand += toX[x];` の行を消す → ImmigrationPrefRoomCapTests の T4 が赤（他は緑）。
+- μ3：`immWant = System.Math.Max(immWant, lawTarget);` を〈上限の和を超えたら今の法＋1〉へ戻す → ImmigrationLawTargetTests の T1 が赤（T3 の 1.99 も赤の見込み＝選別から 1 段で閉鎖）。
+㉘ 走査の番人（項 1〜4 の後）：FIXED28_CLASSES（filters.sh）＋ImmigrationLawTargetTests・ImmigrationPrefRoomCapTests・AiFirstWaveTests。
+- 点検：工業化度の読み手の許可表（IndustrializationReaderTests :26 SelfPlay.cs 3）＝消す行に TotalIndustrialization の読みは無い＝3 のまま。`new MoneyStock(` 0 件の増減。route_anchors.tsv（scripts/instruments/flow262/）に消す行の鍵は無い（grep 0）。WriterRatchetTests の表に LastImmigrationDemand・SelfPlay.cs の行は無い（MultiNationSim.cs の Pop.Carry( 1 は触らない）。
+㉑ 書き換える件数の予言
+- ValueCountRatchetTests：SimCore 750 → 747（SelfPlay.cs の旧の枝の `.Value` 3 か所＝:531・:549・:550）。Instruments 418 のまま。
+- WriterRatchetTests 0・DerivedValueRatchetTests 0。
+- DormantIdentityTests.RetiredFields に 2 つの名を足す。
+- 試験の数：＋1（T6）＝--tests-delta 1（3403 → 3404）。FullLength は 4 のまま。
+
+[4] 予言（宣言は ident.sh の旗の字のまま）
+- 素の 5 種・計器つき 10 種の成績表が m1462 と名乗り行を除いて全行バイト一致。
+- 計器の表は全表が全行一致。宣言：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta 1。計器と表示の台帳には触らない。
+- .cost：件数の行の差 0（旧の枝は今も通らない・MigrationPairs ほかの数えに触らない）。
+- savetest OK（最終行が〈savetest OK〉で値の違い 0）。statediff 一致。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉で、突然変異が上の表のとおりに赤、㉘ の束・足した試験・フルスイートが緑、savetest OK なら採る。自前の ident は回さない（T5b′）。
+- 一致しなければ、その項を外して報告に回す。
