@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # (1426) c153tp：フルスイートの Category!=FullLength を重い組 H と残り R の 2 本の dotnet test に分けて同時に流す（suite_m1425.sh と同じ順・同じ口）。
-#   bash scripts/instruments/suite/split_suite.sh <作業フォルダ（D:/…）>        結果は <作業フォルダ>/suite.txt・trx は <作業フォルダ>/trx（tests_H.trx・tests_R.trx・ui.trx）
+#   bash scripts/instruments/suite/split_suite.sh <作業フォルダ（D:/…）>        結果は <作業フォルダ>/suite.txt・trx は <作業フォルダ>/trx（tests_<名>.trx・ui.trx＝名は filters.sh の SPLIT_NAMES）
 #   口：SKIPINS=1（㊴ の束を飛ばす）・SKIPSCAN=0（走査の束を先に回す）・SKIPFULL=1（FullLength と savetest・leakhunt を飛ばす）・FILTERS_SH=<filters.sh の代わり>・ART=<既にビルドした artifacts>（無ければ <作業フォルダ>/art）
 # H と R は --no-build で artifacts を共有し、TEMP・TMP と --results-directory を分ける（Instruments の静的な状態はプロセスごと）。
 # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 R＝記録用の試験の組を 4 本に割り、残りを R）。POB_SPLIT=2 で旧の H と R の 2 本。各名の絞り方は split_filter。
@@ -47,19 +47,13 @@ grep -E "^\s+失敗 " $WK/t_ui.txt >> $O
 if [ "${SKIPFULL:-0}" = 1 ]; then echo "SKIPFULL=1：同じ SimCore の木で先に回した" > $WK/t_full.txt; R3=0; else dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "Category=FullLength" > $WK/t_full.txt 2>&1; R3=$?; fi
 echo "FullLength rc=$R3 $(grep -E '合計' $WK/t_full.txt | tail -1)" >> $O
 grep -E "^\s+失敗 " $WK/t_full.txt >> $O
-[ "${SKIPFULL:-0}" = 1 ] || POB_WORK=$WK SAVELEAK_SRC=$R bash $R/scripts/instruments/saveleak.sh > /dev/null 2>&1
+[ "${SKIPFULL:-0}" = 1 ] || { rm -f $WK/savetest.txt $WK/leakhunt.txt; POB_WORK=$WK SAVELEAK_SRC=$R bash $R/scripts/instruments/saveleak.sh > /dev/null 2>&1; }   # (spd1201) 前の回の出力を先に消す＝出力の前で止まった回が古い OK で通らない
 echo "savetest: $(grep -h 'savetest' $WK/savetest.txt 2>/dev/null | tail -1)" >> $O
 echo "leakhunt: $(tail -3 $WK/leakhunt.txt 2>/dev/null | tr '\n' ' ')" >> $O
 # (spd1201) savetest と leakhunt の結果で止める（前は表示だけで終了の値に入らず、(1362) は savetest の値の違い 303 を出したまま記録に OK と写して push した）。
-#   判定は ident_check.py の cmp_saveleak と同じ：savetest＝空でない最後の行が「savetest OK」で始まり、「値の違い」の行が全て「値の違い 0・」。leakhunt＝「保存則違反なし」「人口 0四半期」「基礎貨幣 0四半期」が全てある。
+#   判定は saveleak_ok.sh の 1 か所（ident_check.py の cmp_saveleak と同じ規則・split_selftest.sh が見本で確かめる）。SKIPFULL=1 の時は回していないので判定しない。
 SL=0
-if [ "${SKIPFULL:-0}" != 1 ]; then
-  SLAST=$(grep -v '^[[:space:]]*$' $WK/savetest.txt 2>/dev/null | tail -1)
-  case "$SLAST" in "savetest OK"*) SOK=1 ;; *) SOK=0 ;; esac
-  if grep '値の違い' $WK/savetest.txt 2>/dev/null | grep -vq '値の違い 0・'; then SOK=0; fi
-  [ $SOK = 1 ] || { echo "STOP savetest が OK でない（最後の行が savetest OK で始まらないか、値の違いが 0 でない）" >> $O; SL=1; }
-  if grep -q '保存則違反なし' $WK/leakhunt.txt 2>/dev/null && grep -q '人口 0四半期' $WK/leakhunt.txt && grep -q '基礎貨幣 0四半期' $WK/leakhunt.txt; then :; else echo "STOP leakhunt が保存則違反なしで終わっていない" >> $O; SL=1; fi
-fi
+if [ "${SKIPFULL:-0}" != 1 ]; then bash "$R/scripts/instruments/suite/saveleak_ok.sh" $WK/savetest.txt $WK/leakhunt.txt >> $O || SL=1; fi
 PYTHONUTF8=1 python "$R/scripts/instruments/suite/trx_sum.py" --trx $TRXS --ui $WK/trx/ui.trx --list-total $((LT+LU)) --out $WK/trx_sum.txt >> $O 2>&1; RS2=$?
 echo "SUITEDONE $(date '+%F %T')" >> $O
 [ $R1 = 0 ] && [ $R2 = 0 ] && [ $R3 = 0 ] && [ $RS2 = 0 ] && [ $SL = 0 ]

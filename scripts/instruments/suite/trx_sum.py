@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # (1426) c153tp：フルスイートを 2 本に分けた時の trx の和を出し、--list-tests の数と突き合わせる。
 #   python scripts/instruments/suite/trx_sum.py --trx <H.trx> <R.trx> [--ui <ui.trx>] --list-total <Category!=FullLength の Tests＋Ui の --list-tests の数> [--list-names <名の行の写し>] [--out <表>]
-# 出す物：trx ごとの合格・失敗・スキップ・合計、和、赤の名、スキップの名、H と R の重複・和の欠け。
+# 出す物：trx ごとの合格・失敗・スキップ・合計、和、赤の名、スキップの名、分けた trx（(spd1201) から H1 H2 I1 I2 R の 5 本・POB_SPLIT=2 で H と R）の重複・和の欠け。
 # 終了コード：0＝重複 0・欠け 0・数が一致（失敗の数は別の行に出す＝失敗があれば 3）・1＝重複か欠けか数の不一致・2＝読めない。
 import sys, argparse, collections
 import xml.etree.ElementTree as ET

@@ -5,6 +5,7 @@
 #   段 1：既定は H1 H2 I1 I2 R・POB_SPLIT=2 は H R で split_filter H／R が旧の FILTER_H／FILTER_R と同じ字・組どうしと重い組でクラスが重ならない・R が全ての組のクラスを外す。
 #   段 2：名ごとの --list-tests の和＝Category!=FullLength の数・名が 2 つ以上の部分に出ない・空の部分が無い（既定と POB_SPLIT=2 の両方）。
 #   突然変異：μ1＝I1 のクラスを I2 にも足す・μ2＝R の外す字から 1 クラス落とす・μ3＝I2 を空にする。どれも段 2 で赤になること。全部期待どおりなら 0。
+#   段 S：suite/saveleak_ok.sh（savetest と leakhunt で止める判定）が正常な出力の見本 2 つ（saveleak_fixtures/・c160lw と c160im の写し）で止まらず、値の違い 303・最後の行が OK でない・出力が無い・leakhunt の違反で止まること。
 HERE="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$HERE/../../.." && pwd)"
 F="${1:-$R/scripts/instruments/suite/filters.sh}"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
@@ -48,6 +49,21 @@ stage2() {   # $1＝filters.sh・$2＝POB_SPLIT の値（空なら既定）。�
 
 d="$(stage1 "$F")"
 if [ -z "$d" ]; then echo "通る：段 1 字"; else echo "赤：段 1 ＝$d"; rc=1; fi
+
+# 段 S：savetest と leakhunt で止める判定（suite/saveleak_ok.sh）を見本で確かめる（見本は c160lw・c160im の正常な出力の写し）
+OKS="$R/scripts/instruments/suite/saveleak_ok.sh"; FX="$HERE/saveleak_fixtures"
+for k in lw im; do
+  if bash "$OKS" "$FX/savetest_$k.txt" "$FX/leakhunt_$k.txt" > /dev/null; then echo "通る：段 S 正常な出力（$k）で止まらない"; else echo "赤：段 S 正常な出力（$k）で止まった"; rc=1; fi
+done
+sed 's/値の違い 0・/値の違い 303・/' "$FX/savetest_lw.txt" > "$T/st_303.txt"
+grep -v '^[[:space:]]*$' "$FX/savetest_lw.txt" | sed '$d' > "$T/st_cut.txt"
+sed 's/保存則違反なし/保存則違反あり/' "$FX/leakhunt_lw.txt" > "$T/lh_bad.txt"
+for c in "st_303.txt:leakhunt_lw.txt:値の違い 303" "st_cut.txt:leakhunt_lw.txt:最後の行が OK でない" "nosuch.txt:leakhunt_lw.txt:savetest の出力が無い" "savetest_lw.txt:lh_bad.txt:leakhunt の違反" "savetest_lw.txt:nosuch.txt:leakhunt の出力が無い"; do
+  s=${c%%:*}; rest=${c#*:}; l=${rest%%:*}; why=${rest#*:}
+  sp="$T/$s"; [ -f "$sp" ] || sp="$FX/$s"; [ "$s" = nosuch.txt ] && sp="$T/nosuch.txt"
+  lp="$T/$l"; [ -f "$lp" ] || lp="$FX/$l"; [ "$l" = nosuch.txt ] && lp="$T/nosuch.txt"
+  if bash "$OKS" "$sp" "$lp" > /dev/null; then echo "赤：段 S（$why）で止まらない"; rc=1; else echo "通る：段 S（$why）で止まる"; fi
+done
 
 if [ -n "$ART" ]; then
   for m in "" 2; do
