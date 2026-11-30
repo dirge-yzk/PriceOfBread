@@ -73,7 +73,7 @@ public class ForcedExitEmptyPopSxTests
     {
         var b = Make(1, 100, 1, war: true);
         b.B.Size = 50;                                          // 大きさ＞0 の候補（所得 0・失業 0）
-        b.A.EarnedPerMonth = new MoneyPerMonth(1.0);            // 大きさ 0 の A に残った所得（大きさ 0 を輪で競わせる形なら所得÷0＝∞で選ばれる）
+        b.A.EarnedPerMonth = new MoneyPerMonth(1.0);            // 効かない仕掛け（反証の低 1）：源が兵なので JobIncome は perWorker 枝＝大きさ 0 の A は inc 0。大きさ 0 を輪で競わせる形（μ10）が赤になるのは、inc がどれも 0 の時に添字の順で A が先に選ばれるため
         var x = Step(b);
         Assert.True(Math.Abs(x.Lost - Flow) <= 1e-9, $"兵の減り {x.Lost:R} が手の流れ {Flow} と違う");
         Assert.True(b.A.Size <= 1e-12, $"候補がある州で大きさ 0 の A へ流れた（{b.A.Size:R}）");
