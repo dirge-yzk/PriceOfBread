@@ -14,7 +14,7 @@ FILTER_R="Category!=FullLength$_r"
 # (1469) c158zp：fixed28 に InstrumentsTests を足した（README ★(818) の走査の番人＋★(1418) の 2 つ＝㉘ の定義のとおり・理由は measurements/m1469_*_prereg_zp.txt）。split_suite.sh の走査の束は pob_filter scan を読む。
 FIXED28_CLASSES="DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests"
 SCAN_CLASSES="IndustrializationReaderTests UnitTypeTests InstrumentsTests WriterRatchetTests DormantIdentityTests TechLevelRemovalTests OnDoubleReadScanTests NextCapitalHomeFirstTests TerritoryTests RevoltIgnitionTests GoodIdGuardTests ScalarDeletionTests"
-INS_PATTERNS="Instrument Famine Fiscal Military Revolt WriterRatchet SecessionTreasuryShare"   # クラスの名でなく名の一部（(1475) c159zs：split_suite.sh の ㊴ の束はこの束を pob_filter ins で読む＝古い手書きの字と違い FullLength を外す）
+INS_PATTERNS="Instrument Famine Fiscal Military Revolt WriterRatchet SecessionTreasuryShare DiscoveryContactMechanism"   # クラスの名でなく名の一部（(1481) c160zh：DiscoveryContactMechanism を足した＝FullLength へ移った〈接触の内訳…〉の代わりの機構の試験・(1475) c159zs：split_suite.sh の ㊴ の束はこの束を pob_filter ins で読む＝古い手書きの字と違い FullLength を外す）
 pob_filter() {
   local k c list out=""
   [ $# -ge 1 ] || { echo "pob_filter: 束を 1 つ以上渡す（fixed28・scan・ins）" >&2; return 2; }
