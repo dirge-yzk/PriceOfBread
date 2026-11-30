@@ -653,7 +653,7 @@ public sealed class World
     public double SecessionHold { get; internal set; }                // 診断：中央の保持力（正統性/人口＋軍事項）
     public double LastImmigration { get; internal set; }              // 診断：今四半期の移民流入（越境の流入・人口千人。〔履歴 World.cs#102〕
     public double LastEmigration { get; internal set; }               // 診断：今四半期の移民流出（越境）
-    // (1449) 今四半期の越境の計画の流入（千人/四半期・受け入れの上限で縮める前・大衆だけ＝技師の招聘を含まない）。書き手＝MultiNationSim.MigrateBetweenNations（旗 ImmigrationPrefReadsRoomCap 1 のときだけ）。
+    // (1449) 今四半期の越境の計画の流入（千人/四半期・受け入れの上限で縮める前・大衆だけ＝技師の招聘を含まない）。書き手＝MultiNationSim.MigrateBetweenNations（毎四半期）。
     //   読み手＝SelfPlay の移民制限法の締める条件。新しい状態の理由＝全ての国の州の対から決まる計画の量で、判断の段で既存の状態から導けない（セーブに載る）。
     public double LastImmigrationDemand { get; internal set; }
     public List<FactionState> Factions { get; } = [];        // F3a：持続する国内勢力（クラスタの永続化）。ParliamentEnabled世界のみFactions.Stepが更新

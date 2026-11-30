@@ -1424,7 +1424,7 @@ public sealed class MultiNationSim
                 int classes = 0;
                 foreach (var p in r.Pops) if (!p.IsSoldier) classes |= 1 << p.ClassId;   // MoveMigrants が移せる相手（PopOf と同じ述語）
                 double ov = _coef.DestFoodSymmetric > 0 ? Territory.MoveValue(r, o) : o;   // (1349) 旗 DestFoodSymmetric 1＝行き先の値打ちに送出の StayValue と同じ食の充足（Territory.MoveValue）・上限の式は触らない
-                double recvCap = Territory.CrossBorderRecvCap(r, _coef, lawCap);   // (1449) SelfPlay の移民制限法の締める条件（旗 ImmigrationPrefReadsRoomCap 1）と同じ 1 本
+                double recvCap = Territory.CrossBorderRecvCap(r, _coef, lawCap);   // (1449) SelfPlay の移民制限法の締める条件と同じ 1 本
                 dst.Add((d, r, ov, la, lo, recvCap, classes));
             }
         }
@@ -1477,11 +1477,9 @@ public sealed class MultiNationSim
             }
         }
         Cost[CostLedger.MigrationPairs] += seenPairs;
-        if (_coef.ImmigrationPrefReadsRoomCap > 0)   // (1449) 越境の計画の流入（上限で縮める前）を国ごとに書く＝SelfPlay の移民制限法の締める条件の左辺
-        {
-            foreach (var sim0 in Nations) sim0.World.LastImmigrationDemand = 0;
-            for (int x = 0; x < m; x++) Nations[dst[x].D].World.LastImmigrationDemand += toX[x];
-        }
+        // (1449) 越境の計画の流入（上限で縮める前）を国ごとに毎四半期書く＝SelfPlay の移民制限法の締める条件の左辺
+        foreach (var sim0 in Nations) sim0.World.LastImmigrationDemand = 0;
+        for (int x = 0; x < m; x++) Nations[dst[x].D].World.LastImmigrationDemand += toX[x];
         // 4〜5. 受入の上限で縮めてから移す（縮んだ分は送出州に残る）
         foreach (var (src, srcR, cls, x, f) in plan)
         {

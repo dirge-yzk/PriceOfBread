@@ -136,7 +136,7 @@ public static class Territory
         => (r.ArableLand >= 1e8 ? r.ArableLand : Math.Max(0.0, r.ArableLand - r.SumRuralPopulation())) + JobRoom(r, c);
 
     /// <summary>(1449) 越境の 1 州の受け入れの上限（千人/四半期）＝率×行き先の空き×法の率×(食×住居)^指数（国内の ReceiveScale と同じ空きと同じ (食×住居)^指数・(1443)）。
-    /// 読み手＝MultiNationSim.MigrateBetweenNations（州の上限）と SelfPlay の移民制限法の締める条件（旗 ImmigrationPrefReadsRoomCap 1＝今の法の上限の州の和）。</summary>
+    /// 読み手＝MultiNationSim.MigrateBetweenNations（州の上限）と SelfPlay の移民制限法の締める段の目標（法の率 1 の上限の州の和・(1458)）。</summary>
     internal static double CrossBorderRecvCap(Region r, Coefficients c, double lawCap)
     {
         double capRate = c.ImmigrationReceiveCapPerQuarter.Value;
