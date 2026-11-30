@@ -21,7 +21,7 @@ if [ "${SKIPSCAN:-1}" != 1 ]; then FS="$(pob_filter scan 2>/dev/null)"; [ -n "$F
 echo "㉘ 走査の番人＋T1・T2 rc=$RS $(grep -E '合計' $WK/t_scan.txt | tail -1)" >> $O
 if [ $RS != 0 ]; then grep -E "^\s+失敗 " $WK/t_scan.txt >> $O; echo "STOP 走査の番人が赤" >> $O; exit 1; fi
 fi
-if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1）" > $WK/t_ins.txt; RC=0; else FI="$(pob_filter ins 2>/dev/null)"; [ -n "$FI" ] || { echo "STOP ㊴ の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FI" > $WK/t_ins.txt 2>&1; RC=$?; fi
+if [ "${SKIPINS:-0}" = 1 ]; then echo "㊴ は先に別に回した（SKIPINS=1）" > $WK/t_ins.txt; RC=0; else FI="$(pob_filter ins 2>/dev/null)"; [ -n "$FI" ] || { echo "STOP ㊴ の束の字が空（filters.sh に束の関数が無い）" >> $O; exit 1; }; LI=$(dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --list-tests --filter "$FI" 2>/dev/null | grep -c "^    "); echo "㊴ の束 list-tests=$LI（filters.sh の関数の束）" >> $O; [ "$LI" != 0 ] || { echo "STOP ㊴ の束の list-tests が 0（束の字がどの試験にも当たらない）" >> $O; exit 1; }; dotnet test PriceOfBread.Tests -c Release --artifacts-path $A --no-build --filter "$FI" > $WK/t_ins.txt 2>&1; RC=$?; fi
 echo "㊴ 計器の束 rc=$RC $(grep -E '合計' $WK/t_ins.txt | tail -1)" >> $O
 if [ $RC != 0 ]; then grep -E "^\s+失敗 " $WK/t_ins.txt >> $O; echo "STOP 計器の束が赤" >> $O; exit 1; fi
 # H と R を同時に（プロセスを 2 本・TEMP を分ける）

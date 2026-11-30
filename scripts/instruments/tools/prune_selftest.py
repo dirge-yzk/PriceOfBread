@@ -5,21 +5,32 @@
 #   POB_SELFTEST_EROOT=<無いフォルダ> を渡すと、E: がある機械でも同じ道を回せる（実物の置き場 EWORK は変えない）。
 # (1475)：実物の組を回すのは〈EROOT がある かつ EWORK の根 E:/PoB_work がある〉時だけ。どちらかが無ければ EWORK に触れない（作らない・消さない）。
 #   飛ばす道の回では突然変異 ME（飛ばす条件でも実物の組を作る）も回し、番人〈飛ばす条件なのに EWORK がある〉の赤を確かめる。
+# (1481)：飛ばす条件は頭で 1 回だけ決める（E_SKIP）。EWORK の根 EBASE が無い道の ME は、EBASE と EWORK を一時の根 ME_SUB へ差し替えて回す（本物の E: に根を作らない）。
+#   POB_SELFTEST_EBASE=<無いフォルダ> を渡すと、EBASE が無い機械の道を E: がある機械で回せる（EWORK はその下・EROOT も渡さなければ同じ）。この回でだけ MS1・MS2 も回す。
 import sys, os, shutil, hashlib, subprocess, importlib.util
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = 'D:/PoB_work/c101sel_work/selftest'
 ALLOW = 'c101sel_work'
-EWORK = 'E:/PoB_work/c101sel_work/selftest_e'   # (1461) E: の側の使い捨て（E:/PoB_work がある時だけ実物を置く）
-EROOT = os.environ.get('POB_SELFTEST_EROOT') or 'E:/PoB_work'   # (1469) あるかどうかを見るフォルダ
-EBASE = 'E:/PoB_work'                           # (1475) EWORK の根（無ければ作らない）
+EBASE_REAL = 'E:/PoB_work'
+EBASE = os.environ.get('POB_SELFTEST_EBASE') or EBASE_REAL   # (1475) EWORK の根（無ければ作らない）・(1481) 口は〈無いフォルダ〉だけを受ける
+EWORK = EBASE + '/c101sel_work/selftest_e'      # (1461) E: の側の使い捨て（E:/PoB_work がある時だけ実物を置く）
+EROOT = os.environ.get('POB_SELFTEST_EROOT') or EBASE   # (1469) あるかどうかを見るフォルダ
+ME_SUB = os.path.dirname(WORK) + '/me_ebase'    # (1481) EBASE が無い道の ME が使う一時の根（selftest の使い捨ての置き場の下）
 FORCE_E = False                                 # (1475) 突然変異 ME の差し替え点（飛ばす条件でも実物の組を作る）
 NOTES = []                                      # (1469) 飛ばした組（最後に 1 回だけ書く）
 
 
+def e_probe(): return not (os.path.isdir(EROOT) and os.path.isdir(EBASE))
+
+
+E_SKIP = e_probe()                              # (1481) 頭で 1 回だけ決める（途中で根ができても変えない）
+DYN_SKIP = False                                # (1481) 突然変異 MS2 の差し替え点（毎回見直す＝(1475) の形）
+
+
 def e_skip():
     """E: の実物の組を飛ばす条件（EROOT か EWORK の根が無い）。"""
-    return not (os.path.isdir(EROOT) and os.path.isdir(EBASE))
+    return e_probe() if DYN_SKIP else E_SKIP
 
 
 def e_real(): return FORCE_E or not e_skip()
@@ -183,7 +194,7 @@ def scenario(m, ck):
     for f in forms(WORK + '/out_ib_10/ins'):
         if m.guard(f, allow=[ALLOW]) is not None: bad.append(f'guard が許す場所を {f} の形で拒んだ')
     # (1461) E:/PoB_work：許すのは <--allow の名>/…/ins だけ。keep_*・wt_*・基準の生・ins の外・根そのもの・E:/PoB_archive・E: の他のフォルダは拒む
-    for f in forms(EWORK + '/out_ib_10/ins'):
+    for f in forms(EBASE_REAL + '/c101sel_work/selftest_e/out_ib_10/ins'):     # (1481) 字の形の確かめは本物の E: の字で（口や ME の差し替えに依らない）
         if m.guard(f, allow=[ALLOW]) is not None: bad.append(f'E：guard が許す場所を {f} の形で拒んだ')
     for p in ('/e/PoB_work/keep_1454/n1/ins', 'E:/PoB_work/keep_1454/n1/ins', 'E:\\PoB_work\\keep_1454\\n1\\ins',
               '/e/PoB_work/c101sel_work/keep_x/out/ins', '/e/PoB_work/c101sel_work/wt_x/ins', '/e/PoB_work/c101sel_work/x/base_ins',
@@ -246,8 +257,30 @@ def mutate(name):
     return m
 
 
+def run_me(ck, sub=True):
+    """(1481) ME を 1 回回す。EBASE が無ければ（sub の時）一時の根へ差し替える。戻り＝(失敗の一覧か OSError, 本物の EBASE ができたか)。"""
+    global EBASE, EWORK, FORCE_E
+    real = (EBASE, EWORK); had_base = os.path.isdir(EBASE); use_sub = sub and not had_base
+    if use_sub: EBASE = ME_SUB; EWORK = ME_SUB + '/c101sel_work/selftest_e'
+    FORCE_E = True
+    try: r = scenario(load_prune(), ck)
+    except OSError as e: r = e
+    cleanup(); FORCE_E = False
+    if use_sub:
+        shutil.rmtree(ME_SUB, ignore_errors=True)
+        try: os.rmdir(os.path.dirname(WORK))
+        except OSError: pass
+    EBASE, EWORK = real
+    made = (not had_base) and os.path.isdir(EBASE)
+    if made:
+        try: os.rmdir(EBASE)                    # ME が作った空の根だけ
+        except OSError: pass
+    return r, made
+
+
 if __name__ == '__main__':
     ok = True
+    if EBASE != EBASE_REAL and os.path.exists(EBASE): print(f'POB_SELFTEST_EBASE は無いフォルダだけを受ける（{EBASE} がある）'); sys.exit(2)
     ck = load(os.path.join(HERE, '..', 'ident', 'ident_check.py'), 'ident_check')
     g = scenario(load_prune(), ck)
     print('正しい実装：' + ('緑' if not g else '赤 ' + '; '.join(g))); ok &= not g
@@ -259,19 +292,23 @@ if __name__ == '__main__':
         r = scenario(mutate(n), ck)
         print(f'{n} {desc}：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + r[0] if r else '緑のまま（穴）')); ok &= bool(r)
     cleanup()
-    if e_skip():     # (1475) ME：飛ばす道の回でだけ回す。EWORK が前から無い時だけ作らせ、作った物だけを消す
-        if os.path.exists(EWORK): print('ME：回さない（EWORK が前からある＝触らない）'); ok = False
+    if e_skip():     # (1475) ME：飛ばす道の回でだけ回す。EWORK（と一時の根）が前から無い時だけ作らせ、作った物だけを消す
+        if os.path.exists(EWORK) or os.path.exists(ME_SUB): print('ME：回さない（EWORK か一時の根が前からある＝触らない）'); ok = False
         else:
-            had_base = os.path.isdir(EBASE); FORCE_E = True
-            try: r = scenario(load_prune(), ck)
-            except OSError as e: r = None; print(f'ME：飛ばした（E: に作れない＝{type(e).__name__}）')
-            if r is not None:
+            r, made = run_me(ck)
+            if isinstance(r, OSError): print(f'ME：飛ばした（E: に作れない＝{type(r).__name__}）')
+            else:
                 hit = [x for x in r if 'EWORK がある' in x]
                 print('ME 飛ばす条件でも E: の実物の組を作る：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + hit[0] if hit else '緑のまま（穴）')); ok &= bool(hit)
-            cleanup(); FORCE_E = False
-            if not had_base:
-                try: os.rmdir(EBASE)                # ME が作った空の根だけ
-                except OSError: pass
+            if made: print(f'ME：EWORK の根ができた（{EBASE}＝差し替えが外れている）'); ok = False
             if os.path.exists(EWORK): print('ME：片付けの後も EWORK が残った'); ok = False
+            if EBASE != EBASE_REAL and EROOT == EBASE:     # (1481) MS1・MS2：本物の E: に根を作らせない回でだけ
+                r, made = run_me(ck, sub=False)
+                print('MS1 EBASE が無い道で差し替えを外す：' + (f'赤を確認 ← EWORK の根ができた（{EBASE}）' if made else '緑のまま（穴）')); ok &= made
+                DYN_SKIP = True; r, made = run_me(ck, sub=False); DYN_SKIP = False
+                fake = not isinstance(r, OSError) and not [x for x in r if 'EWORK がある' in x]
+                print('MS2 差し替えを外し、飛ばす条件を毎回見直す形へ戻す：' + ('赤を確認 ← 偽の赤が戻った（番人〈EWORK がある〉が黙る＝ME が緑のまま）' if fake else '緑のまま（穴）')); ok &= fake
+            else: print('MS1・MS2：回さない（POB_SELFTEST_EBASE=<無いフォルダ> の回でだけ回す＝本物の E: に根を作らせない）')
+            if os.path.exists(EBASE if EBASE != EBASE_REAL else EWORK): print('ME：片付けの後も残った物がある'); ok = False
     for t in NOTES: print(t)
     sys.exit(0 if ok else 1)
