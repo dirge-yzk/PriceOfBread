@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1478) 注：(1464) c158fb で係数 PolicyRateFxWeight を消した後は、この台本の M は今の木に当たらない＝同じ狙いの突然変異は scripts/instruments/c158fb/mut.py の μ3。
 # (1450) c156fx：突然変異 M1〜M3 を使い捨ての木で回し、機構の試験 FxPolicyRateTests の赤と緑を数える（事前登録の表㉚）。
 #   bash mut.sh <使い捨ての木（D:/…・係数 0 のコミットの写し）> <作業フォルダ（D:/…）> <出力フォルダ（リポジトリの measurements/…）>
 T=${1:?木}; WK=${2:?作業}; O=${3:?出力}; mkdir -p $WK/tmp "$O"

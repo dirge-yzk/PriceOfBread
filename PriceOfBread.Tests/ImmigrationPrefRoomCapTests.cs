@@ -72,7 +72,7 @@ public class ImmigrationPrefRoomCapTests
     {
         var w = Board(10.0, law, 0.0);
         w.LastImmigration = w.LastImmigrationDemand = 0.75 * OwnCapSum(w, 1.0);
-        Assert.True(w.LastImmigration > w.Coef.ImmigrationReceiveCapPerQuarter.Value * w.TotalPopulation, "前提が崩れた：流入が旧の線に届かない（旗 0 との判別が無い）");
+        Assert.True(w.LastImmigration > w.Coef.ImmigrationReceiveCapPerQuarter.Value * w.TotalPopulation, "前提が崩れた：流入が率×総人口（人口に比例する量）を超えていない＝比べる相手が州の上限の和であることを、人口に比例する線と見分けられない盤面");
         new UtilityAgent().DecideQuarter(w);
         Assert.Equal(expect, w.Policy.ImmigrationRestriction);
     }

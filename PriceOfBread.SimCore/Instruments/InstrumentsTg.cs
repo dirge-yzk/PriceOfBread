@@ -29,6 +29,7 @@ internal static class Tg
     internal static bool Habitlg = true;
     internal static bool House = true;
     internal static bool Idn = true;
+    internal static bool Invfin = true;   // (1478) invfin_s・invfinr_s
     internal static bool Ivf = true;
     internal static bool LawGate = true;
     internal static bool Lw = true;
@@ -87,6 +88,7 @@ internal static class Tg
         Habitlg = Instruments.Wants("habitlg_s");
         House = Instruments.Wants("house_s");
         Idn = Instruments.Wants("idn_s");
+        Invfin = Instruments.Wants("invfin_s") || Instruments.Wants("invfinr_s");   // (1478)
         Ivf = Instruments.Wants("ivf_s");
         LawGate = Instruments.Wants("lawgate_s");
         Lw = Instruments.Wants("labor_s");

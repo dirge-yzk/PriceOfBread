@@ -1,0 +1,11 @@
+# (1478) c160lw 突然変異 木=61426163e 2026-11-30 21:33:27
+base [InstrumentHookClosureTests|FullyQualifiedName~InvfinInstrumentTests|FullyQualifiedName~CapitalMatchesReferenceTests] rc=0 合計 1 個のテスト ファイルが指定されたパターンと一致しました。 成功! -失敗: 0、合格: 109、スキップ: 1、合計: 110、期間: 4 m 34 s - PriceOfBread.Tests.dll (net10.0) 
+μ1 [InstrumentHookClosureTests] rc=1 合計 1 個のテスト ファイルが指定されたパターンと一致しました。 失敗! -失敗: 1、合格: 99、スキップ: 1、合計: 101、期間: 7 m 37 s - PriceOfBread.Tests.dll (net10.0) 
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.UnselectedTablesAccumulateNothing 
+μ1b [InstrumentHookClosureTests] rc=1 合計 1 個のテスト ファイルが指定されたパターンと一致しました。 失敗! -失敗: 1、合格: 99、スキップ: 1、合計: 101、期間: 19 m 2 s - PriceOfBread.Tests.dll (net10.0) 
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Invfin/Invfinr", csv: "invfinr_s") 
+μ2 [InvfinInstrumentTests] rc=1 合計 1 個のテスト ファイルが指定されたパターンと一致しました。 失敗! -失敗: 1、合格: 7、スキップ: 0、合計: 8、期間: 17 s - PriceOfBread.Tests.dll (net10.0) 
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.T4b_貸出の率が正なら利息の払いは盤面に置いた儲けの1日分で貯蓄の和の増えは与信の増えと閉じる 
+μ3 [CapitalMatchesReferenceTests] rc=1 合計 1 個のテスト ファイルが指定されたパターンと一致しました。 失敗! -失敗: 1、合格: 0、スキップ: 0、合計: 1、期間: 4 s - PriceOfBread.Tests.dll (net10.0) 
+  失敗 PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標 
+# 終わり 2026-11-30 22:08:01

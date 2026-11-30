@@ -41,7 +41,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, InvfinNat> InvfinNats = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, InvfinReg> InvfinRegs = new();
 
-    static bool InvfinWanted() => Wants("invfin_s") || Wants("invfinr_s");   // 2 表とも選ばれなければ入口で積算ごと飛ぶ
+    static bool InvfinWanted() => Tg.Invfin;   // 2 表とも選ばれなければ入口で積算ごと飛ぶ（(1478) 選びの真偽は Tg の 1 か所＝他の群と同じ）
     static string InvfinR(double v) => double.IsNaN(v) ? "na" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
     static string InvfinI(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
     // 型の外への取り出しはこの 5 か所だけ（ValueCountRatchetTests の "Instruments" の数）。
@@ -146,6 +146,8 @@ public static partial class Instruments
             if (phase == 0)
             {
                 st.EC[i] = c; st.EO[i] = o; st.FciE[i] = InvfinFci(w);
+                // InFlight の 2 列（cap・oth）は残りで取った列＝国のループの前後の投資家の貯蓄の差に、自国の 3 つの取り（国内の逃避・外資の逃避・配当）を足し戻した額。
+                // 投資家の居ない国では受けが国庫へ入る（CapitalMarket.GiveGold）＝この 2 列は 0 のままで、外資の残高の側（fciInFlightStockDelta）だけが増える。
                 st.InC[i] = c - st.Pre0C[i] + st.DomC[i] + st.FlC[i] + st.DvC[i];
                 st.InO[i] = o - st.Pre0O[i] + st.DomO[i] + st.FlO[i] + st.DvO[i];
                 st.FciIn[i] = st.FciE[i] - st.Fci0[i] + st.FciDrop[i];

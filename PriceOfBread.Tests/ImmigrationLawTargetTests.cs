@@ -70,7 +70,7 @@ public class ImmigrationLawTargetTests
     {
         var w = Board(ImmigrationLaw.Selective);
         double R = OwnR(w);
-        Assert.True(0.75 * R > w.Coef.ImmigrationSelectiveFrac.Value * R, "前提が崩れた：流入が選別の上限に届かない（旗 0 との判別が無い）");
+        Assert.True(0.75 * R > w.Coef.ImmigrationSelectiveFrac.Value * R, "前提が崩れた：0.75R が選別の法の率×R を超えていない＝比べる相手が法の率 1 の上限の和 R であることを、選別の率で縮めた上限と見分けられない盤面");
         Assert.Equal(ImmigrationLaw.Selective, Decide(w, 0.75 * R));
     }
 
