@@ -30,8 +30,6 @@ MUTS = [
     ('mu5', [(INS, 'else if (good == buyer.Coef.LocoGoodId) nb.LocoImport += qty;',
               'if (good == buyer.Coef.LocoGoodId) nb.LocoImport += qty;')],
      'FullyQualifiedName~TransportInstrumentTests.機関車の輸入の蓄え', '機関車の輸入の蓄え'),
-    ('mu6', [(TRN, ' w.Cost[CostLedger.TransportBuyScans] += goods.Length;', '')],
-     'FullyQualifiedName~RailPairedBuyTests.計算量の台帳', '計算量の台帳'),
 ]
 
 

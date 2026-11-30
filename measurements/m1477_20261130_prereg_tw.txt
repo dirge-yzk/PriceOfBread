@@ -94,3 +94,16 @@
 - WriterRatchetTests の表：TransportBuyScans 109,922（1 種 40 四半期の実測・★(749)）。
 - μ3 の材料：T1 の旗 1 の盤面の 2 表を、口 POB_TW_KEEP がある時だけ写す（試験の判定は変えない）。
 - docs/history：〔履歴〕の印を足していない＝触れない。docs の〈処理の刻みの表〉（docs/ゲーム概要と実装機能.md）は持ち主の外＝合流へ申し送る。
+
+[追記 2]（2026-11-30・1 回目のフルスイートの後・腕 Z の前）
+- 項 3（.cost の数え）を外した＝次の波へ回す。1 回目のフルスイート（木 1a0b167b6・SKIPINS=1）で赤 2：
+  ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい…（:21）・SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は…（:281・:283〜:289）。
+  どちらも〈最後の行は ClearingA1Invalidate〉を固定し、後者は〈単価 0 の行は名で挙げた 10 本だけ・他の全ての行は単価＞0〉を固定する。
+  単価 0 の行を足すには持ち主の外の番人の件数（10→11）と字を書き換える＝この事前登録の [2] の grep が見落とした読み手で、予言に無い（★(764) の条件に合わない）。
+  指示の〈合わなければこの項は次へ回し、報告に書く〉のとおり、SimCore の 2 ファイルを git revert で戻し、T5 と WriterRatchetTests の行と μ6 を消した。
+- 宣言の改め：--cost-allow を消す。--tests-delta 5（RailPairedBuyTests +1〔G4n2〕・TransportInstrumentTests +4）。
+  腕 Z の宣言：--rewritten-tables trrail_s@scripts/instruments/c160tw/trrail_check.py --grown-ok trnation_s --tests-delta 5
+- .cost の予言：件数の行も推定も基準と同じ（数えを足さない）。
+- フルスイートは SimCore を戻した木で回し直す（回し直しの条件＝フルスイートの後に SimCore が変わった）。
+- 次の波への形（材料）：単価を小さな計り台で測って単価＞0 の行にするか、件数だけの行の集合（SecessionLaborLawInstrumentTests の countOnlyRows）に名で足して 10→11 を予言に書く。
+  どちらも ZeroPopSkipTests:21 と SecessionLaborLawInstrumentTests:281 の〈最後の行〉の字を直す。数えの 1 行は Transport.cs:172 の行の後ろ（w.Cost[…] += goods.Length・行を足さない）。1 種 40 四半期の実測は 109,922 件。

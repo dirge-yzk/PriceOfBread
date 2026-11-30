@@ -238,22 +238,4 @@ public class RailPairedBuyTests
         Assert.True(Math.Abs(paid - cost) <= 1e-9 * cost, $"払った額 {paid:R}・買った量×値段（運賃つき） {cost:R}");
         Assert.True(Math.Abs(inv.Savings.Value) <= 1e-9 * s0, $"貯蓄の残り {inv.Savings.Value:R}（貯蓄 {s0:R} の全部を使う）");
     }
-
-    /// <summary>(1477) .cost の数え：Transport.Step の 1 回で、買いに進んだ州×財の数だけ増える。買いに進んだ州は、機関車の需要が立った州を試験が自分で数える（船の枝は容量 1e18 で入らない）。</summary>
-    [Fact]
-    public void 計算量の台帳の輸送の買いの巡回は買いに進んだ州と財の数だけ増える()
-    {
-        var bd = Board(1, false); var w = bd.W; var c = bd.C;
-        Put(bd.A, c.RailGoodId, 1e7, 1.0); Put(bd.A, c.LocoGoodId, 1e7, 1.0);
-        var d0 = new double[w.Regions.Count];
-        for (int i = 0; i < d0.Length; i++) d0[i] = w.Regions[i].Markets[c.LocoGoodId].LastDemand;
-        long n0 = w.Cost[CostLedger.TransportBuyScans];
-        Transport.Step(w, c);
-        int visited = 0;
-        for (int i = 0; i < d0.Length; i++) if (w.Regions[i].Markets[c.LocoGoodId].LastDemand > d0[i]) visited++;
-        Assert.True(visited >= 1, "対照：機関車の需要が立った州が無い");
-        Assert.Equal(2L * visited, w.Cost[CostLedger.TransportBuyScans] - n0);
-        Assert.Equal(CostLedger.Count, CostLedger.Names.Length);
-        Assert.Equal(0.0, CostLedger.UnitMicros[CostLedger.TransportBuyScans]);
-    }
 }
