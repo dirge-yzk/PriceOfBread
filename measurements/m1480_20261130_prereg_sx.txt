@@ -1,0 +1,116 @@
+(1480) c160sx 事前登録（挙動・不具合の直し・旗 0 の器→1・3 回の規則の 1 回目）2026-11-30
+形は〈入口〉（社会移動の forced の段の行き先の候補を、候補が 0 の時だけ広げる）。尾ではない。
+木の出発＝479b5c4ac59d9da1be750aac96531c729121a5da（m1476）。枝 c160sx・worktree D:/PoB_work/wt_c160sx。
+
+== 0. 先頭 ==
+- 上書き 5 の②（作者 2026-11-30「先にもとからある3件を直してもよい」→ 設計 → 作者「全て推奨で」で推奨を採った）。直し 3 だけを入れる。直し 1（兵を出身地で分ける）は入れない。直し 2（純増と死の母数）は設計 9-2 へ畳む。
+- 作者 2026-11-30「開発中に見つけた不具合の修正のみ対応範囲」＝機能の追加に数えない。
+- 確証：錠を外すこと自体は作者の止める線〈州から人が抜けきるというのは現実的ではないです。これは不具合とみなしてください。〉（作者 2026-09-30）の側。行き先の選び方（徴募の階級 A、無ければ B・閉じた POP ほかを外す）は AI の推奨〈確証なし〉。
+- (ii) 1 回目＝前の形は無い。
+- (i) 予言した赤・見た赤のまま腕 B を起こさない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+== 1. 形 ==
+- 旗 ForcedExitToEmptyRecruitPop（Coefficients.p08_audit_soldiers.cs の SoldierVacancyFromZero の次の 1 行・既定 0 の器 → 1）。
+- Meritocracy.RouteViaPool の forced の輪（:310〜:323）の後に分岐を 1 つ足す：forced かつ remaining > Eps（輪が全ての階級で候補 0＝輪は候補があれば remaining を 0 にする）かつ旗 > 0 の時だけ、
+  州の ClassId＝SoldierRecruitClassA の POP（無ければ SoldierRecruitClassB）の最初の添字を、大きさ 0 でも行き先にして Move（remaining を全部）。
+  src・Closed・IsSoldier・InvestorPopIndex・MerchantPopIndex・CriminalPopIndex は外す（兵の出どころ Military.cs:140〜141 の鏡写し＋forced の輪と同じ除外）。
+- 候補がある州は今と同じ。FillJobs（自分から職へ移る道・:339）は変えない（設計 §1-3＝大きさ 0 の職は所得の手がかりが無い）。
+- forced の源の全てに同じ式（兵だけの特例にしない）：:67 平時の超過の解隊（:61〜:68・!atWar）・:122 職人・:139 職探し（forced: p.IsSoldier）・:219・:241・:256・:272（上と中の層の落ち）。
+- 新しい状態 0・新しい係数 0（旗の他）・新しい計器 0。
+  教訓①（同じ盤面で旧と新を両方数える恒等の計器）は入れない：持ち主の表に Instruments が無い。発火は四半期の末の region_s の〈兵＞1 人かつ住民＜1 人〉でエンジンを呼ばずに数える（scripts/instruments/c160sx/count_fire.py）＋計器の国は cpop_s の州×POP で候補の大衆の和を数える（count_cpop.py）。
+- (iii) 式の端と単位：remaining の単位は千人（Pop.Size）。0 と Eps（1e-9）以下は分岐に入らない。負は入らない（remaining＝min(flow, src.Size)−置いた量 ≧ 0）。
+  分母は無い（Move は flow を src.Size で切る・Pop.Blend は行き先の大きさ 0 を扱う＝Model.cs:237〜251 の t1＝t0＋n）。旗が NaN なら〈> 0〉が偽＝旧の形。A も B も無い州は今と同じ（残る）。
+
+== 2. 紙の台本（今の盤面 D:/PoB_work/keep_1476）==
+2-1 発火の条件に近い数（count_fire.py・region_s・単位は千人＝列名 populationK・soldierK〔34 列目〕で確かめた）
+  ## D:/PoB_work/keep_1476/base_ins: 種 10・兵＞0.001K かつ住民＜0.001K の州×四半期 0・兵＞0 かつ住民≦0 0
+  ## D:/PoB_work/keep_1476/a11: 種 10・兵＞0.001K かつ住民＜0.001K の州×四半期 0・兵＞0 かつ住民≦0 0
+  ## D:/PoB_work/keep_1476/n1: 種 10・兵＞0.001K かつ住民＜0.001K の州×四半期 0・兵＞0 かつ住民≦0 0
+  （設計の〈0〉は m1462 の生の物＝今の基線で取り直して 0。class_s は国×階級で州が無い＝州の階級は cpop_s で読んだ）
+2-2 より近い数（count_cpop.py・cpop_s＝計器の国 33・州×POP・兵＞1e-6K かつ forced の輪の階級 0 の候補になり得る大衆〔農民 1・工場労働者 2・使用人 12〕の和 ≦1e-6K）
+  ## D:/PoB_work/keep_1476/base_ins: 種 10・国 33・… の州×四半期 0・同 ≦0.001K 0
+  （a11・n1 は cpop_s を持たない＝95 表の外）
+2-3 予言：腕 B は基線 m1476 と全行一致（成績表 M と計器の表）。理由＝2-1・2-2 が全て 0。
+  見えない所：Meritocracy.Step は四半期に 1 回（Simulation.cs:1603）で、表は四半期の末。四半期の中で住民が 0 になり末に戻る形と、住民が閉じた POP・商人・職人だけの州は 2-1 で見えない＝外れたら発火した州と四半期を名指す。
+2-4 an_h2.py -res（読み手だけ・SimCore 0 行）の新旧の差（keep_1476/base_ins・旧＝479b5c4ac の an_h2.py の写し）
+  h_old_def.txt h_new_def.txt bytes 916 916 same
+  h_old_v4.txt h_new_v4.txt bytes 2031 2031 same
+  ＝既定の出力と -v4 の出力はバイトで同じ（差 0）。
+2-5 基線の -res の列（住民＝populationK−soldierK のピーク比・規則 A2 の例外は外）
+  base_ins: 1/10 未満 0 件・1/4 未満 4 件（例外の州は外 1/10 0・1/4 1）
+  a11:      1/10 未満 0 件・1/4 未満 1 件（例外の州は外 1/10 0・1/4 0）
+  n1:       1/10 未満 0 件・1/4 未満 0 件（例外の州は外 1/10 0・1/4 1）
+  （今の列 populationK の base_ins は 1/10 未満 0 件・1/4 未満 4 件）
+2-6 (iv) 上界と門の当て：狙いの量（住民 0 の州で兵が出る量）の上界は基線で 0（2-1）。
+  門を〈基線と N1〉の組に当てた結果（1 組・1 点・記録）：an_h2 -res の 1/10 未満は 0・0＝効きが無くても赤にならない。門の数をこれで決めない。
+
+== 3. 門 ==
+3-1 止める線（作者 2026-11-16 ①）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・全ての国の価格水準が 1 四半期に 100 倍以上（建国の直後＝系列の最初の行から 4 四半期以内と、
+    政府の人口が 1 四半期で 1/10 未満か 10 倍以上の四半期〔㊳〕は、基準とヌル腕を同じ台本で数え直して並べる）・非有限・開幕の 1e10 倍以上・推定の計算量 ＞248.5 秒・
+    機構のテストの赤（ソースを走査する番人を含む）。
+3-2 空洞化（止める線の形をそのまま写す）：ピークの 1/10 未満・例外は規則 A2（an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州）だけ・
+    主要国の州は例外にしない・**その線が原因と読めた件だけ**（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉＝止めず記録の先頭）。
+    **裁く列＝an_h2 -res の住民（populationK−soldierK）のピーク比の 1/10 未満**（設計の反証の指摘 4＝今の列は兵を含み、兵が出て行くだけで当たる）。今の列（populationK）は記録。
+    1/10 未満が出たら、基線の同じ種・同じ州を D:/PoB_work/keep_1476/base_ins で読んで振り分ける。
+3-3 主の判定：腕 B（INS=1・10 種）が基線 m1476（b10_20261130_m1476_ins）と全行一致か。
+    一致＝発火 0＝空洞化の門は働きの証拠にならないと書き、働きは盤面の試験 T6〜T11 で示す。
+    一致しない＝count_fire.py の住民 0 の州×四半期と突き合わせ、発火した州と四半期を名指す（発火の無い州で違えば止めて読む）。
+3-4 量の期待は書かない（州は戻らない見込み〈推〉＝出るのは大人の男で出生はほぼ 0・設計 §1-3・反証の指摘 10）。
+3-5 機構の試験（PriceOfBread.Tests/ForcedExitEmptyPopSxTests.cs・入口は SoldierVacancyFromZeroTests の作り方）
+    盤面＝英仏（種 1789）の英の首都・1 四半期の後。兵以外の POP を全て大きさ 0（所得 0・失業 0）に置く。兵の所得 0・失業の比（瞬間と EMA）u。SerfGateCoversPool 0。Meritocracy.Step を 1 回。
+    手で書いた流れ 2.5 千人＝職探しの率 0.025／四半期（前提として Assert）×u 1×兵 100。
+    T6 住民 0 の州（戦時＝:64 の解隊を足さない・指摘 3）・旗 1：兵の減り＝2.5・徴募の階級 A の POP の増え＝兵の減り・B は 0・州の人口と貯蓄は保存（1e-9）。
+    T7 候補がある州：B の大きさ 50（所得 0）・A は大きさ 0 で所得 1.0 が残る・旗 1：兵の減り＝2.5・A は 0 のまま（今と同じ＝B へ）・保存。
+    T8 旗 0：T6 の盤面で兵の減り 0・A と B は 0。
+    T9 平時の解隊（:67）の源（Theory 旗 1／旗 0）：平時・u 0・兵 1000（州の席を超えることを Military.EstablishmentOf と RegionManpower で前提として Assert）。
+       旗 1：兵の減り＞1e-6・席を超えた分以下・A の増え＝兵の減り・B は 0・保存。旗 0：兵の減り 0・A は 0。
+    T10 A が無く B だけの州（SoldierRecruitClassA＝999）：B の増え＝兵の減り＝2.5・A は 0・保存。
+    T11 A が閉じた（Closed）州：B へ・A は 0・保存（μ12 の盤面）。
+    件数＝7（6 Fact＋Theory 2 件）。
+3-6 記録（採否に使わない）：旗 1 の出力が旗 0 と違う行の数（腕 B の成績表と計器の表）・NG（基準 rd:measurements/ng1476_20261130:m1476・87 件）・開幕の 1000 倍以上・
+    英の国債の不履行の種の数・名目 GDP 0 の続き（gdp_zero10.py）・an_h2 -v4 の今の列・.cost。
+
+== 4. 突然変異（㉚・使い捨ての木 D:/PoB_work/wt_c160sx_mut で ForcedExitEmptyPopSxTests を回す・出力は measurements/m1480_20261130_mut_sx.txt）==
+  μ8  今の式（分岐が動かない）                         → T6・T9(旗 1)・T10・T11 赤
+  μ9  A を探さず、A でない最初の資格のある POP へ      → T6 赤（他は記録）
+  μ10 大きさ 0 も forced の輪で同じ順で競わせる（:317 の Size≦Eps の除外を消す） → T7 赤（大きさ 0 の A の所得÷0＝∞ で選ばれる）
+  μ10b 旗 1 の時は輪を飛ばして分岐へ（候補の有無を見ない） → T7 赤
+  μ11 旗を読まない                                      → T8・T9(旗 0) 赤
+  μ12 Closed を外さない                                 → T11 赤（盤面＝A を Closed に置いた首都）
+  μ13 B を見ない（A だけ）                              → T10 赤
+  an_h2：-res の列を populationK のままにする           → scripts/instruments/c160sx/an_h2_res_check.py が 1（兵の抜けだけの盤面甲で住民の 1/10 の事象が出る）
+  旗 0（何もしない実装）で門が落ちることの確かめ：T6・T9(旗 1)・T10・T11 は盤面に旗 1 を置く＝何もしない実装は μ8 と同じ形で赤。an_h2 は紙で確かめ済み（新 0・突然変異 1＝下の出力）。
+  an_h2_res_check.py の出力（紙・2026-11-30）：新の an_h2.py＝判定: 期待どおり（rc 0）・突然変異＝住民の 1/10 の事象が盤面甲（rc 1）。
+
+== 5. ㉘ 走査の番人の点検と ㉑ 変わる件数の予言 ==
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：Meritocracy の行は (1207) の注だけ＝変わる件数 0。
+- `new MoneyStock(` の件数（SimCore）：64 → 64（0）。
+- route_anchors.tsv の鍵の行：Meritocracy.cs の鍵は Move の中の Pop.Blend の 1 行（字は変えない）＝新しい呼び出し位置 0（分岐は Move を呼ぶ）。鍵の行に書き足さない。
+- WriterRatchetTests の宣言の表：CostLedger を足さない＝変わる件数 0。ValueCountRatchetTests：`.Value` を足さない＝0。DerivedValueRatchetTests：0。
+- DormantIdentityTests：器のコミットで DormantZeroFields へ 1 行（ForcedExitToEmptyRecruitPop）→ 旗 1 のコミットで表から外し注の行へ（★の型）。
+- 器の木（コミット前の同じ中身）で ㉘ の束＋ForcedExitEmptyPopSxTests＋SoldierVacancyFromZeroTests：172 件緑（E:/PoB_work/c160sx_work/t28a.trx）。
+
+== 6. ㉜ 旗 1 の木の grep（旧の規則を固定する番人）==
+- 置き換える旧の規則：forced の残りに候補が無ければ src に残る（住民 0 の州で兵が出られない）。
+- grep（RouteViaPool・Meritocracy.Step・forced:・SoldierRecruitClassA・ForcedExit）で当たったクラス：
+  CaInstruments1206Tests・ClearingFillInstrumentTests・ColonyPettyEntryTests・CriminalVesselTests・FiscalTests・JobPoolTemperatureGuardTests・JobSearchLiteracyOffTests・
+  MerchInstrumentTests・MilitaryTests・MobilityTests・SoldierVacancyFromZeroTests・UrxInstrumentTests（＋ConservationTests を足す）。
+  〈候補 0 で残る〉を Assert する物は見つからない（CriminalVesselTests:225〜245 は forced で犯罪者の添字を外すことを見る＝新しい分岐も犯罪者を外す）。
+  旗 1 のコミットの後に、この一覧＋㉘ の束＋ForcedExitEmptyPopSxTests を回し、savetest と leakhunt を回す（赤は trx で見る）。
+
+== 7. 計算量 ==
+- 候補 0 の時だけ州の POP の数の 1 周（2 回まで）を足す＝基線では発火 0＝0 秒の予言。.cost の件数の行は変わらない（CostLedger を足さない）。割り当て 0 秒。
+
+== 8. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま・旗 0 の木）==
+  --tests-delta 7
+  （--added-tables・--grown-ok・--cost-allow・--rewritten-tables は無し。an_h2.py と scripts/instruments/c160sx/ は読み手だけ＝SimCore 0 行）
+
+== 9. 腕 B（後半の担当）==
+- `POB_WORK=E:/PoB_work/c160sx_work INS=1 bash scripts/instruments/batch.sh run c160sxB 10`（作業フォルダは batch.sh の POB_WORK・POB_INSTRUMENTS_NATIONS を渡す・run_in_background）。起こす直前に〈35GB＋量〉を D: と E: で測る。
+- 読む：成績表と計器の表の基線との全行の比べ・an_h2 -res -v4 と今の列・1 四半期に 100 倍以上と 1e10 倍以上（基準とヌル腕も同じ台本で数え直す）・gdp_zero10.py・.cost・ng.sh・開幕の 1000 倍以上。
+- 印 E:/PoB_work/c160sx_work/sx.mark。
+
+== 10. 重なり ==
+- 持ち主：Meritocracy.cs（:310〜:324 の後の分岐だけ）・Coefficients.p08（:20 の次の 1 行）・scripts/instruments/hol/an_h2.py（-res だけ）・ForcedExitEmptyPopSxTests.cs（新しい）・
+  DormantIdentityTests.cs（自分の旗の行だけ）・scripts/instruments/c160sx/・measurements/m1480_*。他の 4 線（tw・lw・im・zh）の持ち主の表にこれらは無い（波160 の持ち主の表で確かめた）。
+- 共有の行は DormantIdentityTests の 1 行だけ（合流が解く）。
