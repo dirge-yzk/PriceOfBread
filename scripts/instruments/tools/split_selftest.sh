@@ -65,6 +65,38 @@ for c in "st_303.txt:leakhunt_lw.txt:値の違い 303" "st_cut.txt:leakhunt_lw.t
   if bash "$OKS" "$sp" "$lp" > /dev/null; then echo "赤：段 S（$why）で止まらない"; rc=1; else echo "通る：段 S（$why）で止まる"; fi
 done
 
+# 段 D：split_suite.sh の空回し（SKIPFULL=0）で、saveleak.sh の代わりが書く物と前の回の出力に対して STOP が正しく出るか。
+#   dotnet の代わり（--list-tests は全体＝名の数・各名 1 本を返す）と saveleak.sh の代わり（SL_MODE＝ok なら正常な見本を写す・none なら何も書かない）を置く。
+#   D1：正常 → STOP の行が無い。D2：前の回の OK を先に置き、代わりは何も書かない → STOP が出る。D3（突然変異）：前の回の出力を消す行を外した写しで D2 → STOP が出ない（＝消す行が効いている）。
+dryS() {   # $1＝split_suite.sh $2＝名 $3＝SL_MODE $4＝前の回の OK を置くか（1/0）。出力＝$T/s_$2/wk/suite.txt
+  local D="$T/s_$2"; mkdir -p "$D/r/scripts/instruments/suite" "$D/bin" "$D/wk"
+  cp "$1" "$D/r/scripts/instruments/suite/split_suite.sh"
+  cp "$R/scripts/instruments/suite/split_one.sh" "$R/scripts/instruments/suite/saveleak_ok.sh" "$R/scripts/instruments/suite/trx_sum.py" "$D/r/scripts/instruments/suite/"
+  cat > "$D/r/scripts/instruments/saveleak.sh" <<'EOS'
+#!/usr/bin/env bash
+[ "$SL_MODE" = ok ] && { cp "$SL_FX/savetest_lw.txt" "$POB_WORK/savetest.txt"; cp "$SL_FX/leakhunt_lw.txt" "$POB_WORK/leakhunt.txt"; }
+exit 0
+EOS
+  cat > "$D/bin/dotnet" <<'EOS'
+#!/usr/bin/env bash
+f=""; lt=0; prev=""
+for a in "$@"; do [ "$prev" = --filter ] && f="$a"; [ "$a" = --list-tests ] && lt=1; prev="$a"; done
+if [ $lt = 1 ]; then case "$f" in "Category!=FullLength") n=$STUB_T_N ;; *) n=1 ;; esac; i=0; while [ $i -lt $n ]; do echo "    t$i"; i=$((i+1)); done; fi
+exit 0
+EOS
+  chmod +x "$D/bin/dotnet"
+  [ "$4" = 1 ] && { cp "$FX/savetest_lw.txt" "$D/wk/savetest.txt"; cp "$FX/leakhunt_lw.txt" "$D/wk/leakhunt.txt"; }
+  ( cd "$D/r" && git init -q . 2>/dev/null )
+  PATH="$D/bin:$PATH" STUB_T_N="$( . "$F"; echo $SPLIT_NAMES | wc -w )" SL_MODE="$3" SL_FX="$FX" SKIPSCAN=1 SKIPINS=1 SKIPFULL=0 FILTERS_SH="$F" ART="$D/art" \
+    bash "$D/r/scripts/instruments/suite/split_suite.sh" "$D/wk" > /dev/null 2>&1
+}
+SS="$R/scripts/instruments/suite/split_suite.sh"
+dryS "$SS" d1 ok 0; if grep -q '^STOP savetest\|^STOP leakhunt' "$T/s_d1/wk/suite.txt"; then echo "赤：段 D1 正常な出力で STOP が出た"; rc=1; else echo "通る：段 D1 正常な出力で STOP が出ない"; fi
+dryS "$SS" d2 none 1; if grep -q '^STOP savetest' "$T/s_d2/wk/suite.txt" && grep -q '^STOP leakhunt' "$T/s_d2/wk/suite.txt"; then echo "通る：段 D2 前の回の OK だけが残る時に STOP が出る"; else echo "赤：段 D2 前の回の OK で通ってしまった"; rc=1; fi
+grep -q 'rm -f $WK/savetest.txt $WK/leakhunt.txt;' "$SS" || { echo "赤：段 D3 消す行が見つからない（突然変異を作れない）"; rc=1; }
+sed 's/rm -f $WK\/savetest.txt $WK\/leakhunt.txt; //' "$SS" > "$T/ss_mut.sh"
+dryS "$T/ss_mut.sh" d3 none 1; if grep -q '^STOP savetest' "$T/s_d3/wk/suite.txt"; then echo "赤：段 D3 消す行を外しても STOP が出た（D2 が消す行を見ていない）"; rc=1; else echo "通る：段 D3 消す行を外すと D2 の型が通ってしまう＝消す行が効いている"; fi
+
 if [ -n "$ART" ]; then
   for m in "" 2; do
     d="$(stage2 "$F" "$m")"
