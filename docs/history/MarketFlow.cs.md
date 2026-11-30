@@ -158,7 +158,7 @@
 ````
 // ★価格振動の根①（2026-09-07・旧の器 PriceLawSupplyIncludesStock〔焼き込み済み〕／2026-09-08 作者裁定「備蓄がある限り、それは生産できているものとみなす」）：
 //   旧式（今月の流入だけ）＝輸入の無い月は倉庫が満杯でも供給0と読まれ、需給差が+1へ飽和して価格が上がり続けた（硫黄の鋸歯の根）。
-//   新＝**需要までは備蓄が生産の代わりをする**＝supply = max(流入, min(流入+在庫, 需要))。上限が需要なので
+//   新＝**需要までは備蓄が生産の代わりをする**＝supply = max(流入, min(産出+在庫, 需要))（(1479) c160im 2026-11-30 に字を改めた：着いた輸入は在庫に入っている＝旧の字〈流入+在庫〉は輸入を 2 度数えていた）。上限が需要なので
 //     ・流入が需要を超える月は従来どおり流入がそのまま供給（豊作で価格が落ちる挙動は不変）
 //     ・流入が細っても在庫が需要を覆う月は供給=需要＝需給差0＝**上がりも下がりもしない**（欠乏でないので煽らない）
 //     ・在庫も足りない月だけ不足の分だけ上がる
@@ -169,6 +169,7 @@
 ## L139 T `double supply = System.Math.Max(flowIn, System.Math.Min(flowIn + m.Stock, totalDemand));`
 ````
 // 旗 PriceLawSupplyIncludesStock（2026-09-08 点火）は 2026-09-26 に焼き込み
+// (1479) c160im 2026-11-30：旗 PriceSupplyImportOnce＝1 で min の側を〈産出＋在庫〉へ＝supply = max(産出+輸入, min(産出+在庫, 需要))。着荷は BilateralMarket の `m.Stock += qA; m.LastImport += qA;` で在庫と輸入の両方に入る＝旧の〈流入＋在庫〉は着いた輸入を 2 度数え、足りない月だけ不足を隠していた（measurements/m1476_reads/read_importdouble_1130.md・事前登録 measurements/m1479_20261130_prereg_im.txt）。輸出の側の同じ形（:165 の demandRaw）は直していない。
 ````
 
 ## L141-141 W 直後 `double pl = region.PriceLevel;`

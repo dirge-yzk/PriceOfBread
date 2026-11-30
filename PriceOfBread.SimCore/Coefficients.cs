@@ -22,7 +22,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double PriceCeilFactor = 100.0;    // 暴騰の天井（安全網）
     public double SoftBandSharpness = 8.0;    // 価格安全網(SoftBand)の対数空間飽和の鋭さ（→∞でハードクランプ。旧 MarketFlow関数内 const 8.0 を係数化＝sweep対象）
     public double TargetStockBuffer = 1.0;   // 在庫目標 ＝ 総需要 × これ（≒保有したい在庫＝数期分の需要）
-    public double PriceSupplyImportOnce = 0.0;   // (1479) c160im 値の式の供給（MarketFlow.StepDay）で着いた輸入を 1 度だけ数える：1＝max(産出＋輸入, min(産出＋備蓄, 需要))・0＝max(産出＋輸入, min(産出＋輸入＋備蓄, 需要))（備蓄は着荷を含む＝輸入を 2 度）。番人 PriceSupplyImportOnceImTests
+    public double PriceSupplyImportOnce = 1.0;   // (1479) c160im 2026-11-30 に 1（腕 B の木）。値の式の供給（MarketFlow.StepDay）で着いた輸入を 1 度だけ数える：1＝max(産出＋輸入, min(産出＋備蓄, 需要))・0＝max(産出＋輸入, min(産出＋輸入＋備蓄, 需要))（備蓄は着荷を含む＝輸入を 2 度）。番人 PriceSupplyImportOnceImTests
     // === テーマH（産業組織・固定資本・住宅）===
     public double InventoryAdjustGain = 0.1;     // メッツラー在庫循環＝在庫についての期待
     public double DesiredInventoryCover = 1.0;   // 望ましい在庫＝これ×LastDemand（TargetStockBufferと一致＝定常でギャップ0）
