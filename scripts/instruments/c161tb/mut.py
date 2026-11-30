@@ -104,7 +104,7 @@ if not ONLY or 'chk' in ONLY:
         return r.returncode, (r.stdout.strip().split('\n') or [''])[0]
     rc, msg = check(A, B)
     say(f'chk-0 基準（μ4 の木）対 腕（元の木）：rc={rc}（期待 0）{msg}')
-    rows = open(B, 'rb').read().split(b'\n'); h = rows[0].split(b'\t')
+    rows = [x.rstrip(b'\r') for x in open(B, 'rb').read().split(b'\n')]; h = rows[0].split(b'\t')
 
     def variant(tag, pick, edit, want_rc=1):
         """腕の表の、pick に当たる最初の行を edit で壊した表（trrail_s・trnation_s は腕の物を写す）で検算する。"""
@@ -129,7 +129,7 @@ if not ONLY or 'chk' in ONLY:
     variant('b', lambda f: True, lambda f: f.__setitem__(I['gcKm'], f[I['gcKm']] + b'1'))
     variant('c', lambda f: float(f[I['landKmNew']]) > 0 and float(f[I['landKmOld']]) > 0, lambda f: scale(f, ['fareLandNewIndex'], 2.0))
     # (d) の型：基準と腕で 2 列が同じ仏の行（＝線路 0 の州・馬の倍率）の 2 列を半分にする
-    baseRows = {tuple(x.split(b'\t')[:3]): x.split(b'\t') for x in open(A, 'rb').read().split(b'\n')[1:] if x}
+    baseRows = {tuple(x.split(b'\t')[:3]): x.rstrip(b'\r').split(b'\t') for x in open(A, 'rb').read().split(b'\n')[1:] if x.strip()}
     variant('d', lambda f: f[I['nation']] == fr and float(f[I['landKmNew']]) > 0 and baseRows.get(tuple(f[:3]), [None] * len(h))[I['fareLandNewIndex']] == f[I['fareLandNewIndex']],
             lambda f: scale(f, ['fareLandNewIndex', 'fareLandOldIndex'], 0.5))
     for p in REAL:
