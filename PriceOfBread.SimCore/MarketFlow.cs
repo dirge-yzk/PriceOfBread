@@ -67,7 +67,9 @@ public static class MarketFlow
             m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand);
             double gap = (m.TargetStock - m.Stock) / (m.TargetStock + m.Stock + Eps);
             double flowIn = m.LastProduced + m.LastImport;
-            double supply = System.Math.Max(flowIn, System.Math.Min(flowIn + m.Stock, totalDemand));
+            double supply = coef.PriceSupplyImportOnce > 0
+                ? System.Math.Max(flowIn, System.Math.Min(m.LastProduced + m.Stock, totalDemand))   // (1479) c160im 着いた輸入は Stock に入っている＝min の側は産出＋備蓄（輸入を 1 度だけ）
+                : System.Math.Max(flowIn, System.Math.Min(flowIn + m.Stock, totalDemand));
 
             double pl = region.PriceLevel;
             if (good.Tier == GoodTier.Service)
