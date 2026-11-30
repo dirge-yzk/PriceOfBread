@@ -8,3 +8,6 @@ M3	本数 14	赤 2	LT.T1 LT.T3(scale: 1.99, expect: Selective)
 done
 statediff（基点 e0ce3b159 と 9b13496e0・種 1789・12 四半期・深さ 6）：一致：13 点（四半期 0〜12）・49361 群
 ㉘ の固定の束＋移民の試験（ImmigrationLawTargetTests・ImmigrationPrefRoomCapTests・AiFirstWaveTests）：200 本・失敗 0（項 1〜4 を入れた木）
+フルスイート（split_suite.sh・木 9e430002b・SimCore は 9b13496e0 と同じ）：Tests 3172（H 135＋R 3037）＋Ui 232＝3404・失敗 0・スキップ 2・--list-tests 3404 と一致。FullLength 4 本・失敗 0。写しは measurements/m1471_20261130/suite.txt。
+savetest：savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）。leakhunt：完走・保存則違反なし（seed 1789・200 四半期）。
+試験の数：3403 → 3404（T6 の 1 本）＝--tests-delta 1。ValueCountRatchetTests の SimCore 750 → 747。
