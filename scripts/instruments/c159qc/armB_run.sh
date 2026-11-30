@@ -4,6 +4,7 @@ cd /d/PoB_work/wt_c159qc || exit 9
 echo "c159qc armB $(date '+%F %T')" > /d/PoB_work/heavy_c159qc.run
 export POB_WORK=E:/PoB_work/c159qc_work
 export POB_INSTRUMENTS_NATIONS="清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ"
+bash scripts/instruments/batch.sh prep c159qcB commit:$(git rev-parse HEAD) plain || { rm -f /d/PoB_work/heavy_c159qc.run; exit 8; }
 INS=1 bash scripts/instruments/batch.sh run c159qcB 10
 RC=$?
 rm -f /d/PoB_work/heavy_c159qc.run
