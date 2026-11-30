@@ -171,7 +171,7 @@ public static class Transport
                 if (!(perGood > 1e-9)) { rm?.Post(r, 0.0); continue; }
             }
             int buyerIdx = rail ? r.InvestorPopIndex : (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex);
-            var investor = r.Pops[buyerIdx];
+            var investor = r.Pops[buyerIdx]; w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1485) 計算量の台帳（診断）：買いに進んだ州で見た財の数（計算に触れない）
             if (byReg)   // (1485) 旗 RailPairedBuy を焼き込んだ＝州の線路は必ず対で買う（下の財ごとの道は船と RailByRegion 0 の線路だけ）
             {
                 var (pairedUnits, pairedAdd) = BuyPaired(w, c, r, goods, perGood, investor, target, basis, terrLay, rm);

@@ -160,6 +160,24 @@ public class RailPairedBuyTests
     [Fact]
     public void G5_自国が発見済みでもG4と同じ() => AssertG4(true);
 
+    /// <summary>(1485) .cost の数え：Transport.Step の 1 回で、買いに進んだ州×財の数だけ増える。買いに進んだ州は、機関車の需要が立った州を試験が自分で数える（船の枝は容量 1e18 で入らない）。</summary>
+    [Fact]
+    public void 計算量の台帳の輸送の買いの巡回は買いに進んだ州と財の数だけ増える()
+    {
+        var bd = Board(false); var w = bd.W; var c = bd.C;
+        Put(bd.A, c.RailGoodId, 1e7, 1.0); Put(bd.A, c.LocoGoodId, 1e7, 1.0);
+        var d0 = new double[w.Regions.Count];
+        for (int i = 0; i < d0.Length; i++) d0[i] = w.Regions[i].Markets[c.LocoGoodId].LastDemand;
+        long n0 = w.Cost[CostLedger.TransportBuyScans];
+        Transport.Step(w, c);
+        int visited = 0;
+        for (int i = 0; i < d0.Length; i++) if (w.Regions[i].Markets[c.LocoGoodId].LastDemand > d0[i]) visited++;
+        Assert.True(visited >= 2, $"対照：機関車の需要が立った州が 2 つに届かない（{visited}）");
+        Assert.Equal(2L * visited, w.Cost[CostLedger.TransportBuyScans] - n0);
+        Assert.Equal(CostLedger.Count, CostLedger.Names.Length);
+        Assert.Equal(0.0, CostLedger.UnitMicros[CostLedger.TransportBuyScans]);
+    }
+
     [Fact]
     public void G6_計器は国の全ての州の在庫の減りから財ごとの量と対と残りを数える()
     {
