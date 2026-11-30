@@ -1,0 +1,40 @@
+(1470) 合流（波158）の予言＝merge の前にコミットする（書き手 Opus 5.5・2026-11-30）
+基点：origin/main 018ae8931（(1462) の合流の頭・作者のコミットは無い）。作ったフォルダ：D:/PoB_work/m1470_work・D:/PoB_work/wt_m1470（枝 m1470）。この後に作る予定：D:/PoB_work/wt_m1470z（腕 Z の使い捨て・push しない）・E:/PoB_work/ident_m1470z・E:/PoB_work/m1470_work（M）・D:/PoB_work/keep_1470（a11・n1・n2）・E:/PoB_work/keep_1470（base_ins）・keep_1470_rej（採らなかった et の腕 B の生）。
+入れる順：恒等 c158fe（a524a4923・〈判定: 恒等〉・tests +5）→ 恒等 c158fb（420cd8c45・〈判定: 恒等〉・tests +3）→ 道具 c158zp（1c795535e・SimCore・Tests・App・Display・Runner 0 行）→ 挙動 c158ro（3a2f9c5df・旗 RailOpsFromTrack 1・1 回目・形の変え直し 1 回）。
+外す線：挙動 c158et（63716f143・旗 EducationTargetByRoom）＝反証役 v と v2 の高が晴れない（腕 B の生で、就学の不足の額 G が目標を分けたのは国×四半期の 0.53〜0.67%＝目標は国庫−バッファの符号でほぼ決まる＝事前登録の〈比で決める〉機構が世界の中で働いていない＝㉚・〈機構が設計した働きをしていない形は採らない〉）。合流は読み替えて〈バッファ 1 倍・構えを外した形〉として採らない（採否の規則が結果を書いていない＝作者に聞く物へ）。3 回の規則の 1 回目。
+読む線 c158is（D:/PoB_work/r1467_work）・c158tg（D:/PoB_work/r1468_work）は写すだけ。反証役の訂正は各 v_corrections.txt に足す（読む線は外す対象でない）。
+
+反証役の高：et の v 1・v2 1（上）＝外す。fe・fb・zp・ro・is・tg は高 0。
+ro の中（記録へ写す・採否に使わない）：v の中〈プロイセンは線路の無い国ではない〉・v2 の中 1〈蒸気の前倒し〉・中 2〈÷30 は桁の線を割る見込み〉・中 3〈朝鮮・露の技師の値段は年ごとにヌル腕の外が続く〉・pv の中 2（追記 2 で反映済み）。
+v2 の中 1 の経路は merge の前に今ある生で読んだ（measurements/m1470_20261130/steam/steam_path.txt・scripts/instruments/m1470/steam_path.py）：蒸気機関の発見の E 行は B・M・N1・N2 とも needTerm 0（9 国の E 行 74〜75 件の全て transmitTerm＞needTerm）＝前倒しは〈必要性〉の道ではなく〈伝わり〉の道（transmitTerm の 1820 年代の平均 B 日 3.3・墺 2.0・仏 6.7・露 3.5／M 0.9・1.1・4.9・1.3）。1830 年までに発見した国の数（種の中央）B 29・M 16.5・N1 15.5・N2 17〈推：運行の石炭と技師の需要が交易の接触を増やした・経路の先は読んでいない〉＝〈狙いの副作用〉と名乗る（壊れではない＝止める線に当たらない・記録）。
+
+重なるファイル（予言・git merge-tree で 2 本ずつ確かめた＝6 組とも衝突 0）：
+- DormantIdentityTests.cs：fb :277〜:278 と RetiredFields・ro :43 の注＝自動で合う。
+- WriterRatchetTests.cs：ro だけ（★(749) の 5 行・旗 1 の木の実測）。fe・fb・zp は 0 行。恒等の線は軌道を変えない＝合わせた木でも ro の値のまま緑の予言。赤なら ★(749) で 1 回だけ取り直す。et は外すので et の 2 行（ClaimProducers 1959・DiploHegemonScans 4128536）との衝突は起きない。
+- ValueCountRatchetTests.cs：どの線も 0 行＝緑の予言。
+消す名前（★(773)・grep 済み）：fe の CultureRealms.BuildByCulture・BuildInitialHeld・辞書 InitialHeld（private）と fb の PolicyRateFxWeight は、他の枝の足した行に読み手 0（ro の WriterRatchetTests:414 の注の文字だけ）。zp の PROTECT_NAMES_ON_E は scripts だけ（prune.py・prune_selftest.py）。App・Runner・Tests.Ui に 0。
+
+[1] 腕 Z（合わせた木から ro の旗を戻した使い捨ての木＝RailOpsFromTrack 0・ident 段 2・全表・PRUNE=1・作業は E:/PoB_work/ident_m1470z）
+- 予言：〈判定: 恒等〉。素の 5 種 b5_20261130_m1462 と計器つき 10 種 b10_20261130_m1462_ins が名乗り行を除いて全行バイト一致。.cost の件数の行 45 本と推定 226.4／223.5 秒が一致。
+- 宣言：--tests-delta 12（fe +5〔CultureRealmTableTests〕・fb +3〔CapitalReturnPolicyRateTests〕・ro +4〔RailOpsFromTrackTests〕・zp 0）＝Category!=FullLength 3407・FullLength 4。removed-cols なし。数が違えば --list-tests で数え直して直す（宣言の誤りで判定を変えない）。
+- 既知の揺れ：cfg の KNOWN の範囲。宣言の無い違い 0。NG（--ng）新 0・外 0。
+
+[2] 合わせた木の絞った試験（scripts/instruments/m1470/narrow.sh＝`pob_filter fixed28 scan ins`＋ro の絞った試験の当たったクラス＋fe・fb の試験＋GoodIdGuardTests・SaveRoundTripTests・savetest・leakhunt）
+- 予言：失敗 0。赤が出たら持ち主の線を決めてから M を起こす。WriterRatchetTests 赤 0。ValueCountRatchetTests 緑。GoodIdGuardTests は写した読む線の台本（r1467・r1468）を含めて緑。
+
+[3] 合わせた木の腕（旗 1 は ro の 1 本・M＝計器つき 10 種の全表・S11＝種 11〜20 の 94 表〔m1462 と同じ名簿〕・N1・N2＝SupplySlope 0.50000001・0.49999999・94 表・p5＝素の 5 種）
+止める線の段（採否）：
+- 破綻 0・1 四半期に 100 倍の〈それ以外〉0・1e10 倍 0・非有限 0・pxmonth の 3 か月比の最大 約 1.11（M・S11）。
+- 空洞化 1/10 未満で名簿の外かつ線が原因：0 件（ro の腕 B 0）。
+- 推定の計算量：M 225.6 秒（ro の腕 B と同じ）・S11 約 226 秒・p5 約 228 秒〈推〉＝上限 248.5 秒の内。
+- 機構の試験（RailOpsFromTrackTests T1〜T4・CultureRealmTableTests T1〜T5・CapitalReturnPolicyRateTests C1〜C3）赤 0。
+- 最終の採否は S11 で 1 回（同じ門）。挙動の線は 1 本＝アブレーションの腕は回さない。
+記録の段（採否に使わない）：
+- **M は ro の腕 B の成績表 measurements/m1466_20261130_armB/b10_20261130_c158roB_ins と名乗り行を除いて全行バイト一致**（恒等の線は軌道を変えない）・.cost の推定 225.6 秒が一致・生の表も既知の揺れを除いてバイト一致（keepsum で比べる）。M と m1462 の差 265 行（ro の腕 B と同じ）。
+- S11・N1・N2・p5 は新しい（比べる相手は m1462 の S11・N1・N2・素＝差は ro の分）。nullgate は〈雑音の内〉。
+- 英の国債の不履行 M 3/10（ro の腕 B と同じ）・S11 1〜3/10〈推〉。㊳ M 2 件（ro の腕 B と同じ）。NG M 82（新 19・外 21＝ro の腕 B と同じ）。
+- 開幕の 1000 倍以上 0。名目 GDP 0 の続き 0。
+- 1830 年までに蒸気機関を発見した国の数（上の経路の読み）：M は B と同じ 29（種の中央）・S11 は a11 より多い〈推〉。
+
+[4] フルスイート（合わせた木・split_suite.sh・zp の新しい走査の束）
+- 予言：Category!=FullLength 3407（Tests 3175＋Ui 232）が --list-tests と一致・失敗 0・FullLength 4 合格・savetest OK・leakhunt 違反 0。走査の束の list-tests は 225（zp の申し送り・SKIPSCAN=0 で 1 回見る）。
