@@ -1,0 +1,30 @@
+SOURCE-HASH=999909f7226d896a
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\BilateralMarket.cs(1026,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\EconomyStep.cs(1440,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\Instruments.cs(2683,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+
+ビルドに成功しました。
+
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\BilateralMarket.cs(1026,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\EconomyStep.cs(1440,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\Instruments.cs(2683,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1476\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\wt_m1476\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+    8 個の警告
+    0 エラー
+
+経過時間 00:00:21.55
+q20 elapsed 14.5s
+q40 elapsed 24.3s
+q60 elapsed 31.7s
+q80 elapsed 39.9s
+q100 elapsed 46.8s
+bakeopen seed=1 quarters=118 converged=True cap=200 wall=54.9s bytes=3639082 -> D:/PoB_work/m1476_work/bake/opening_bake.json
