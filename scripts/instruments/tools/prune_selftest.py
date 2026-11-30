@@ -182,7 +182,8 @@ def scenario(m, ck):
         if m.guard(p, allow=['keep_1454']) is None: bad.append(f'E：--allow keep_1454 で guard が {p} を通した')
     if m.guard('/e/PoB_archive/out/ins', allow=['PoB_archive', 'out']) is None: bad.append('E：--allow に PoB_archive を渡すと guard が E:/PoB_archive を通した')
     # (1469) 保護の名の表：読むだけの置き場は、--allow にその名を渡されても、D: でも E: でも、許した作業フォルダの下の段でも拒む
-    for nm in ('reads_1128', 'spd_1128', 'spare_1126'):
+    # (1475) 残りの 3 つ（branch_backup・pob_play・base_ins）も同じ形で見る（名はここのリテラル＝prune.py の表から作らない）
+    for nm in ('reads_1128', 'spd_1128', 'spare_1126', 'branch_backup', 'pob_play', 'base_ins'):
         for p in ('/d/PoB_work/' + nm + '/out/ins', 'E:/PoB_work/' + nm + '/out/ins', 'D:\\PoB_work\\' + nm.upper() + '\\out\\ins',
                   '/d/PoB_work/c101sel_work/' + nm + '/ins', '/e/PoB_work/c101sel_work/x/' + nm + '/ins'):
             if m.guard(p, allow=[nm, ALLOW]) is None: bad.append(f'保護の名：--allow {nm} で guard が {p} を通した')
@@ -224,6 +225,9 @@ def mutate(name):
     elif name == 'M9': m.ROOTS = m.ROOTS + ['/e/pob_archive']   # (1461) μ2：E:/PoB_archive を根に足す
     elif name == 'M10': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x != 'spare_1126')   # (1469) 保護の名から spare_1126 を外す
     elif name == 'M11': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x not in ('reads_1128', 'spd_1128'))   # (1469) reads_1128・spd_1128 を外す
+    elif name == 'M12': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x != 'branch_backup')   # (1475) 残りの 3 つを 1 つずつ外す
+    elif name == 'M13': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x != 'pob_play')
+    elif name == 'M14': m.PROTECT_EXACT = tuple(x for x in m.PROTECT_EXACT if x != 'base_ins')
     return m
 
 
@@ -235,7 +239,8 @@ if __name__ == '__main__':
     for n, desc in (('M1', '判定の前に刈る'), ('M2', '不一致でも刈る'), ('M3', 'LF にそろえた sha1 で消す'), ('M4', '揺れの表を消す'),
                     ('M5', '/d/ の形・リンクの拒みを外す'), ('M6', '--copy-to を落とす'), ('M7', '--allow を省いて通す'),
                     ('M8', 'E: の keep_*・wt_* を許す（protected_part を差し替える）'), ('M9', 'E:/PoB_archive を根に足す'),
-                    ('M10', '保護の名から spare_1126 を外す'), ('M11', '保護の名から reads_1128・spd_1128 を外す')):
+                    ('M10', '保護の名から spare_1126 を外す'), ('M11', '保護の名から reads_1128・spd_1128 を外す'),
+                    ('M12', '保護の名から branch_backup を外す'), ('M13', '保護の名から pob_play を外す'), ('M14', '保護の名から base_ins を外す')):
         r = scenario(mutate(n), ck)
         print(f'{n} {desc}：' + ('赤を確認（' + str(len(r)) + ' 件）← ' + r[0] if r else '緑のまま（穴）')); ok &= bool(r)
     cleanup()
