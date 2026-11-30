@@ -3,15 +3,15 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1449) c156mp 旗 <see cref="Coefficients.ImmigrationPrefReadsRoomCap"/>：AI の移民制限法の締める条件を、人口に比例する旧の線
-/// （流入×(1＋失業)＞率×法の率×総人口）から〈この四半期の越境の流入＞今の法の越境の上限の州の和〉（<see cref="Territory.CrossBorderRecvCap"/>）へ替える。
+/// <summary>(1449) c156mp：AI の移民制限法の締める条件＝この四半期の越境の計画の流入（上限で縮める前・World.LastImmigrationDemand）と
+/// 越境の上限の州の和（<see cref="Territory.CrossBorderRecvCap"/>）の比べ。人口に比例する旧の線（流入×(1＋失業)＞率×法の率×総人口）と旗は (1471) で消した（旗 0 の枝は無い）。
 /// 事前登録 measurements/m1449_20261129_prereg_mp.txt。盤面は試験の中で置き、本番の UtilityAgent.DecideQuarter（SelfPlay の法の段）を通す。
 /// 期待の値は試験が自分で書いた式（率×Σ空き×(食×住居)^指数）か、本番の越境の段が実際に移した量（T4）。
-/// 突然変異の表は measurements/m1449_20261129_mutants.txt（M1 和を人口へ＝T1・T2 赤／M2 法の率を 1＝T3 赤／M3 旗を読まない＝T1 赤／M4 SelfPlay が別の式＝T4 赤）。
+/// 突然変異の表は measurements/m1449_20261129_mutants.txt（M1 和を人口へ＝T1・T2 赤／M2 法の率を 1＝T3 赤／M3 旗を読まない＝T1 赤〔旗があった時の表〕／M4 SelfPlay が別の式＝T4 赤）。
 /// 腕の前の反証を受けて左辺を上限で縮める前の計画の流入（World.LastImmigrationDemand）へ替えた後の表は measurements/m1449_20261129_mutants2.txt（M5〜M8・T5・T6）。</summary>
 public class ImmigrationPrefRoomCapTests
 {
-    private const double Flag = 1.0, Housing = 0.8;
+    private const double Housing = 0.8;
 
     /// <summary>仏 1783 の 1 か国。全ての州の耕地を 農村＋roomPerPop×州の人口（0＝農村の空き 0）・職の足りない量 0・食と住居の充足 1。今の法 law・流入＝総人口×inflowShare。
     /// 門（法律タブと同じ GateInfo）は在庫ハンマーで両向きとも開ける（AiFirstWaveTests と同じ置き方）＝動かない理由は AI の意図だけ。</summary>
@@ -19,7 +19,6 @@ public class ImmigrationPrefRoomCapTests
     {
         var sim = new Simulation(NationConfig.France().ToScenario(7), new NullAgent());
         var w = sim.World;
-        w.Coef.ImmigrationPrefReadsRoomCap = Flag;
         w.PoliticsEnabled = true;
         w.Legitimacy = 1.0;
         w.Coef.MandateWeight = 50.0;
@@ -32,7 +31,7 @@ public class ImmigrationPrefRoomCapTests
             r.FoodFill = 1.0; r.HousingFill = 1.0;
             if (Catalog.LaborId < r.Markets.Length) r.Markets[Catalog.LaborId].LastShortage = 0;
         }
-        w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * inflowShare;   // 上限が満ちない盤面＝計画の流入と実際の流入は同じ（旗 0 は実際の流入を読む＝判別を残す）
+        w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * inflowShare;   // 上限が満ちない盤面＝計画の流入と実際の流入は同じ（締める条件は計画の流入だけを読む＝T5）
         Assert.False(w.UnequalTreatyInForce, "前提が崩れた：条約港");
         if (law != ImmigrationLaw.Closed)
             Assert.True(Government.GateInfo(w, PolicyAxis.ImmigrationRestriction, true, (int)law + 1).Ok, "前提が崩れた：締める1段が門で止まる");
@@ -68,8 +67,8 @@ public class ImmigrationPrefRoomCapTests
 
     [Theory]
     [InlineData(ImmigrationLaw.Open, ImmigrationLaw.Open)]          // 上限の和（法の率 1）の 0.75 倍＝満ちない
-    [InlineData(ImmigrationLaw.Selective, ImmigrationLaw.Selective)]   // (1458) 旗 ImmigrationLawTarget 1：比べる相手は法の率 1 の上限の和（今の法に依らない）＝0.75 倍は R の内＝締めない・緩めない（作者裁定 F5）。旧＝選別の法の率 0.5 で上限が縮む＝Closed
-    public void T3_同じ流入でも今の法の率で上限が縮む(ImmigrationLaw law, ImmigrationLaw expect)
+    [InlineData(ImmigrationLaw.Selective, ImmigrationLaw.Selective)]   // (1458) 比べる相手は法の率 1 の上限の和（今の法に依らない）＝0.75 倍は R の内＝締めない・緩めない（作者裁定 F5）。(1458) の前＝選別の法の率 0.5 で上限が縮む＝Closed
+    public void T3_今の法に依らず法の率1の上限の和と比べる(ImmigrationLaw law, ImmigrationLaw expect)
     {
         var w = Board(10.0, law, 0.0);
         w.LastImmigration = w.LastImmigrationDemand = 0.75 * OwnCapSum(w, 1.0);
@@ -96,8 +95,6 @@ public class ImmigrationPrefRoomCapTests
         var us = sim.Nations.First(n => n.World.SelfPower?.BaseName == "アメリカ").World;
         us.Coef.ImmigrationReceiveCapPerQuarter = c.ImmigrationReceiveCapPerQuarter;
         us.Coef.ImmigrationAbsorbExponent = c.ImmigrationAbsorbExponent;
-        us.Coef.ImmigrationPrefReadsRoomCap = Flag;
-        c.ImmigrationPrefReadsRoomCap = Flag;   // 越境の段（共有の係数）が計画の流入を書く
         var A = us.Regions.FirstOrDefault(r => r.SumPopulation() >= 1.0 && Rural(r) > 0);
         Assert.True(A is not null, "前提が崩れた：米に農村のある州が無い");
         double k = 100.0 / Total(A!);

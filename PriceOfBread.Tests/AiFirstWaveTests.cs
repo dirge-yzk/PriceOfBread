@@ -244,7 +244,7 @@ public class AiFirstWaveTests
         // ★書き直し（2026-09-21 ㉖）：旧＝「余白ハンマー」（θ=50×0.5 が即座に効いた）。θ は退役し門は在庫だけ＝b は Government.Step の頭で四半期に1回しか導出されない
         //   （この盤面は1四半期も回していない＝b=0 のまま）。同じ式で b を今の係数から導出して満タンにする＝b≈30 の「在庫ハンマー」（主張は不変）。
         w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w); w.MandateSpent = 0;
-        w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * 0.05;   // (1449) 旗 1 は計画の流入（上限で縮める前）を読む・旗 0 は実際の流入／大量流入（四半期5%）＞開放の越境の上限の州の和（(1449) 旗 ImmigrationPrefReadsRoomCap 1・この盤面で人口の約0.56%）（F5）
+        w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * 0.05;   // (1449) 締める条件は計画の流入（上限で縮める前）を読む／大量流入（四半期5%）＞開放の越境の上限の州の和（(1449)・この盤面で人口の約0.56%）（F5）
         foreach (var pp in w.AllPops()) if (pp.IsModernElite) { pp.SetSavings(1e9); break; }   // 近代エリート支配＝教義 Industrialist＝国教は内心の自由へ
         new UtilityAgent().DecideQuarter(w);
         Assert.Equal(ImmigrationLaw.Selective, w.Policy.ImmigrationRestriction);   // 今の法（開放）から1段（選別）
@@ -252,14 +252,14 @@ public class AiFirstWaveTests
     }
 
     /// <summary>★作者裁定 2026-09-28 F5：移民制限法の AI は流入の圧力で締めるだけ＝開くのは資本の要求（危機の要求）か外圧（条約港）だけ。
-    /// 締める線＝(1449) 今の法の越境の上限の州の和（Territory.CrossBorderRecvCap・旗 ImmigrationPrefReadsRoomCap 1）＝この盤面で開放は人口の約0.56%・選別は約0.28%（前＝人口比の線 開放1.2%・選別0.6%）。
+    /// 締める線＝(1449) 今の法の越境の上限の州の和（Territory.CrossBorderRecvCap）＝この盤面で開放は人口の約0.56%・選別は約0.28%（前＝人口比の線 開放1.2%・選別0.6%）。
     /// 門（Government.GateInfo＝法律タブと同じ）は在庫ハンマーで両向きとも開けてある＝動かない理由は AI の意図だけ。</summary>
     [Theory]
     //          今の法                    流入（人口比/四半期） 失業  条約港 資本の危機  目標
     [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 0, false, ImmigrationLaw.Closed)]      // 圧力も資本の要求も外圧も無い＝現状維持（旧＝圧力0.15未満で開放へ戻した）
     [InlineData(ImmigrationLaw.Closed,    0.05,  0.0, 0, true,  ImmigrationLaw.Selective)]   // 資本の要求（危機の要求に「移民の受け入れ」）＝1段開く
     [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 1, false, ImmigrationLaw.Selective)]   // 外圧（不平等条約の港）＝1段開く
-    [InlineData(ImmigrationLaw.Selective, 0.006, 0.2, 0, false, ImmigrationLaw.Selective)]   // (1458) 旗 ImmigrationLawTarget 1：開放の上限の和 R（人口の約0.56%）の内から 2R までは選別のまま（旧＝今の法の率 0.5 の上限を超え Closed）
+    [InlineData(ImmigrationLaw.Selective, 0.006, 0.2, 0, false, ImmigrationLaw.Selective)]   // (1458) 開放の上限の和 R（人口の約0.56%）の内から 2R までは選別のまま（旧＝今の法の率 0.5 の上限を超え Closed）
     [InlineData(ImmigrationLaw.Selective, 0.012, 0.2, 0, false, ImmigrationLaw.Closed)]      // (1458) 2R（人口の約1.12%）を超える＝閉鎖へ届く（旧の行 4 が守っていた〈満ちれば閉鎖へ届く〉を新しい境で残す）
     [InlineData(ImmigrationLaw.Open,      0.005, 0.0, 0, false, ImmigrationLaw.Open)]        // 開放の上限（この盤面の越境の上限の州の和＝人口の約0.56%）に届かない＝締めない（(1449) 前＝0.011＝人口比の旧の線 1.2% の下）
     public void 移民制限法のAIは流入の圧力で締め_開くのは資本の要求か外圧だけ(ImmigrationLaw law, double inflow, double unemployment, int treatyPorts, bool capitalCrisis, ImmigrationLaw expect)
@@ -271,7 +271,7 @@ public class AiFirstWaveTests
         w.Coef.MandateWeight = 50.0;        // 在庫ハンマー（上のテストと同じ）
         w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w); w.MandateSpent = 0;
         w.ImmigrationRestriction = law; w.Policy.ImmigrationRestriction = law;
-        w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * inflow;   // (1449) 旗 1 は計画の流入（上限で縮める前）を読む・旗 0 は実際の流入
+        w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * inflow;   // (1449) 締める条件は計画の流入（上限で縮める前）を読む
         foreach (var pp in w.AllPops()) pp.UnemploymentRate = new Share(unemployment);
         if (treatyPorts > 0)   // 外圧＝不平等条約（条約港）が効いている＝港州に外国持分が付与の大きさだけ積まれている
             Politics.AddForeignShare(w.Regions.First(r => r.IsPort), "テスト国", w.Coef.ForeignRuleFromTreaty);
