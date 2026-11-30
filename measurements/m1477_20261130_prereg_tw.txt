@@ -82,3 +82,15 @@
 [5] 採否
 - 合流の腕 Z が〈判定: 恒等〉（宣言の外の違い 0）・突然変異が表のとおり赤・㉘ の固定の束と足した試験とフルスイート（SKIPINS=1）が緑・savetest OK なら入れる。
 - 自前の ident は回さない（合流の腕 Z が判定する）。
+
+[追記 1]（2026-11-30・試験を書いた後・フルスイートと突然変異の前）
+- --tests-delta 7（RailPairedBuyTests +2〔G4n2・計算量の台帳〕・TransportInstrumentTests +4〔門の写しの Theory 2 行・産出の蓄え・輸入の蓄え〕・WriterRatchetTests の表 +1 行）。
+  腕 Z の宣言：--rewritten-tables trrail_s@scripts/instruments/c160tw/trrail_check.py --grown-ok trnation_s --cost-allow 輸送： --tests-delta 7
+- 項 2 の形の直し（㉘ の束の InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes が赤＝新しい置き場 RailNatAccs が名簿に無い）：
+  線路の財の産出の蓄えを新しい置き場でなく既存の RailAcc（州ごと・RailAccs）の欄 RailProducedYr に置いた（名簿の試験は持ち主の外＝触れない）。
+  年の途中で持ち主が替わった州の分は年の終わりの持ち主の国に数える（診断の列・記録）。
+- T4（G4n2）の B の側の読みの直し：A の後に回る州（代金を受けた B の投資家ほか）も B の在庫を対で買う＝B の減りは〈A の分以上・機関車の減り−線路の財の減り＝0.5x〉で読み、
+  A が買った量は A の線路から読む（事前登録の〈B の線路の財 0.3x・B の機関車 0.8x〉の等号は盤面の読み違い）。A の側の Assert（線路＝2×0.8x・払い＝量×運賃つきの値段・貯蓄の全部）は事前登録のまま。
+- WriterRatchetTests の表：TransportBuyScans 109,922（1 種 40 四半期の実測・★(749)）。
+- μ3 の材料：T1 の旗 1 の盤面の 2 表を、口 POB_TW_KEEP がある時だけ写す（試験の判定は変えない）。
+- docs/history：〔履歴〕の印を足していない＝触れない。docs の〈処理の刻みの表〉（docs/ゲーム概要と実装機能.md）は持ち主の外＝合流へ申し送る。
