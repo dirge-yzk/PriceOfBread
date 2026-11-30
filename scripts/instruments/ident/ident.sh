@@ -64,8 +64,10 @@ case "$CMD" in
            # (1426) 試験を 2 本の dotnet test（重い組 H と残り R）に分けて流す形の数：H と R の --list-tests の和が Tests の Category!=FullLength と一致するかを ident_check.py が読む
            . "$IS/suite/filters.sh"
            P=PriceOfBread.Tests
-           for f in "Category!=FullLength:T" "$FILTER_H:H" "$FILTER_R:R"; do
-             dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "${f%:*}" > "$W/tests_list_split_${f##*:}.txt" 2>&1
+           # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 R・POB_SPLIT=2 で H と R）＝T と名ごとの --list-tests を書く（ident_check.py が和と重なりを読む）
+           dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "Category!=FullLength" > "$W/tests_list_split_T.txt" 2>&1
+           for n in $SPLIT_NAMES; do
+             dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "$(split_filter $n)" > "$W/tests_list_split_$n.txt" 2>&1
            done
          } ;;
       s) POB_WORK="$W" SAVELEAK_SRC="$TREE" bash "$IS/saveleak.sh" ;;

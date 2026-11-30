@@ -79,13 +79,13 @@ l="CALL"; f=""; lt=0; prev=""
 for a in "$@"; do l="$l	[$a]"; [ "$prev" = --filter ] && f="$a"; [ "$a" = --list-tests ] && lt=1; prev="$a"; done
 printf '%s\t\n' "$l" >> "$STUB_LOG"
 if [ $lt = 1 ]; then
-  case "$f" in "Category!=FullLength") n=2 ;; "$STUB_SCAN") n=$STUB_SCAN_N ;; "$STUB_INS") n=$STUB_INS_N ;; *) n=1 ;; esac
+  case "$f" in "Category!=FullLength") n=${STUB_T_N:-2} ;; "$STUB_SCAN") n=$STUB_SCAN_N ;; "$STUB_INS") n=$STUB_INS_N ;; *) n=1 ;; esac   # (spd1201) 全体＝分ける名の数（各名に 1 本ずつ返すので和が合う）
   i=0; while [ $i -lt $n ]; do echo "    t$i"; i=$((i+1)); done
 fi
 exit 0
 EOS
   chmod +x "$D/bin/dotnet"
-  PATH="$D/bin:$PATH" STUB_LOG="$D/log.txt" STUB_SCAN="$(hand scan)" STUB_SCAN_N="$3" STUB_INS="$(hand ins)" STUB_INS_N="${4:-1}" SKIPSCAN=0 SKIPINS=0 SKIPFULL=1 FILTERS_SH="$F" ART="$D/art" \
+  PATH="$D/bin:$PATH" STUB_LOG="$D/log.txt" STUB_SCAN="$(hand scan)" STUB_SCAN_N="$3" STUB_INS="$(hand ins)" STUB_INS_N="${4:-1}" STUB_T_N="$( . "$F"; echo $SPLIT_NAMES | wc -w )" SKIPSCAN=0 SKIPINS=0 SKIPFULL=1 FILTERS_SH="$F" ART="$D/art" \
     bash "$D/r/scripts/instruments/suite/split_suite.sh" "$D/wk" > /dev/null 2>&1
   echo $? > "$D/rc.txt"
 }

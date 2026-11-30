@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# (spd1201) suite/filters.sh の SPLIT_NAMES と split_filter（記録用の試験の組をプロセスに分ける形）の自己試験。
+#   bash split_selftest.sh [filters.sh のパス]              段 1（字だけ・数秒）
+#   ART=<既にビルドした artifacts> bash split_selftest.sh   段 2（--list-tests の数・名の重なり）と突然変異 μ1〜μ3 も回す（ビルドはしない）
+#   段 1：既定は H1 H2 I1 I2 R・POB_SPLIT=2 は H R で split_filter H／R が旧の FILTER_H／FILTER_R と同じ字・組どうしと重い組でクラスが重ならない・R が全ての組のクラスを外す。
+#   段 2：名ごとの --list-tests の和＝Category!=FullLength の数・名が 2 つ以上の部分に出ない・空の部分が無い（既定と POB_SPLIT=2 の両方）。
+#   突然変異：μ1＝I1 のクラスを I2 にも足す・μ2＝R の外す字から 1 クラス落とす・μ3＝I2 を空にする。どれも段 2 で赤になること。全部期待どおりなら 0。
+HERE="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$HERE/../../.." && pwd)"
+F="${1:-$R/scripts/instruments/suite/filters.sh}"
+T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+rc=0
+
+stage1() {   # $1＝filters.sh。食い違いを字で返す（空＝よい）
+  ( . "$1"
+    bad=""
+    [ "$SPLIT_NAMES" = "H1 H2 I1 I2 R" ] || bad="$bad 既定の名[$SPLIT_NAMES]"
+    dup=$(printf '%s\n' $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2 | sort | uniq -d | tr '\n' ' ')
+    [ -z "$dup" ] || bad="$bad 組の重なり[$dup]"
+    rf="$(split_filter R)"
+    for c in $HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2; do
+      case "$rf" in *"FullyQualifiedName!~PriceOfBread.Tests.$c."*) ;; *) bad="$bad R が外さない[$c]" ;; esac
+    done
+    split_filter nosuch > /dev/null 2>&1 && bad="$bad 知らない名で 0"
+    POB_SPLIT=2; . "$1"
+    [ "$SPLIT_NAMES" = "H R" ] || bad="$bad POB_SPLIT=2 の名[$SPLIT_NAMES]"
+    [ "$(split_filter H)" = "$FILTER_H" ] || bad="$bad 旧H"
+    [ "$(split_filter R)" = "$FILTER_R" ] || bad="$bad 旧R"
+    printf '%s' "$bad" )
+}
+cnt_names() { ( cd "$R" && dotnet test PriceOfBread.Tests -c Release --artifacts-path "$ART" --no-build --list-tests --filter "$1" 2>/dev/null | grep "^    " ); }
+stage2() {   # $1＝filters.sh・$2＝POB_SPLIT の値（空なら既定）。食い違いを字で返す（空＝よい）
+  ( [ -n "$2" ] && POB_SPLIT=$2; . "$1"
+    cnt_names "Category!=FullLength" | sort > "$T/all.txt"
+    : > "$T/parts.txt"; empty=""; desc=""
+    for n in $SPLIT_NAMES; do
+      cnt_names "$(split_filter $n)" | sort -u > "$T/p_$n.txt"
+      k=$(wc -l < "$T/p_$n.txt"); desc="$desc $n=$k"; [ "$k" = 0 ] && empty="$empty $n"
+      cat "$T/p_$n.txt" >> "$T/parts.txt"
+    done
+    a=$(sort -u "$T/all.txt" | wc -l); s=$(wc -l < "$T/parts.txt"); u=$(sort -u "$T/parts.txt" | wc -l)
+    bad=""
+    [ -z "$empty" ] || bad="$bad 空[$empty]"
+    [ "$s" = "$u" ] || bad="$bad 重なり $((s-u))"
+    [ "$u" = "$a" ] || bad="$bad 和 $u≠全体 $a"
+    echo "  ($2${2:+ }数$desc・和 $s・全体 $a)" >&2
+    printf '%s' "$bad" )
+}
+
+d="$(stage1 "$F")"
+if [ -z "$d" ]; then echo "通る：段 1 字"; else echo "赤：段 1 ＝$d"; rc=1; fi
+
+if [ -n "$ART" ]; then
+  for m in "" 2; do
+    d="$(stage2 "$F" "$m")"
+    if [ -z "$d" ]; then echo "通る：段 2（POB_SPLIT=${m:-既定}）"; else echo "赤：段 2（POB_SPLIT=${m:-既定}）＝$d"; rc=1; fi
+  done
+  # 突然変異（filters.sh の写しを直して段 2 が赤になることを見る）
+  first=$( . "$F"; echo ${SPLIT_I1%% *} )
+  python -I -X utf8 - "$F" "$T/m1.sh" "$T/m2.sh" "$T/m3.sh" "$first" <<'EOF'
+import sys
+src, m1, m2, m3, first = sys.argv[1:6]
+s = open(src, encoding='utf-8', newline='').read()
+a = 'SPLIT_I2="'
+assert s.count(a) == 1
+open(m1, 'w', encoding='utf-8', newline='').write(s.replace(a, a + first + ' '))
+b = '_split_not "$HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2"'
+assert s.count(b) == 1
+open(m2, 'w', encoding='utf-8', newline='').write(s.replace(b, '_split_not "$HEAVY_CLASSES ${SPLIT_I1#* } $SPLIT_I2"'))
+import re
+open(m3, 'w', encoding='utf-8', newline='').write(re.sub(r'SPLIT_I2="[^"]*"', 'SPLIT_I2="NoSuchClassForSelftest"', s, count=1))
+EOF
+  for m in 1 2 3; do
+    d="$(stage2 "$T/m$m.sh" "")"
+    if [ -n "$d" ]; then echo "通る：μ$m は赤（$d）"; else echo "赤：μ$m が通ってしまった"; rc=1; fi
+  done
+else
+  echo "（段 2 と突然変異は ART を渡した時だけ）"
+fi
+exit $rc
