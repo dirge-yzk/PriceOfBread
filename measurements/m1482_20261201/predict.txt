@@ -1,0 +1,24 @@
+(1482) 合流（波160）：merge の前の予言（2026-12-01・書き手 Opus 5.5・基点 479b5c4ac）
+
+■ 入れる線と外す線（予定）
+- 入れる：恒等 c160tw (1477・36bdbf69f)・c160lw (1478・d1d5b6a0c)／道具 c160zh (1481・6fb3f9885)／挙動 c160sx (1480・c5f632cfd・旗 ForcedExitToEmptyRecruitPop 1・1 回目)。
+- 外す（保留＝merge しない）：挙動 c160im (1479・65bfddf6f)。理由＝線の事前登録の門 5（輸入 5% 超かつ不足 2% 超の行の数≦基線の 0.95 倍）が腕 B で赤（138,416→137,442・比 0.9930）＝線の担当の判定〈採らない〉。held_im.txt に書く。
+- merge の順：tw → lw → zh → sx。git merge-tree の 6 組で衝突 0。消す名前（★(773)）：lw の InvfinWanted の本体の式・CapitalMatchesReferenceTests の T1・T2（まとめた）＝他の 3 本の枝の + 行で使い 0。
+
+■ 腕 Z（使い捨ての木 wt_m1482z＝tw・lw・zh・sx を合わせ、ForcedExitToEmptyRecruitPop を 0 へ戻した木・段 2〔tw・lw が計器に触る〕）
+- 渡す宣言：--rewritten-tables trrail_s@scripts/instruments/c160tw/trrail_check.py --grown-ok trnation_s --tests-delta 15（tw 5＋lw 3＋sx 7＋zh 0）。.cost の宣言は無し。
+- 予言：〈判定: 恒等〉。素の 5 種が b5_20261130_m1476 と、計器つき 10 種が b10_20261130_m1476_ins と全行バイト一致（名乗り行を除く）。.cost の推定 221.6 秒・223.4 秒と件数の行が一致。計器の表は trrail_s（needEnd・needUsedShareEnd・gnOutViol の 3 列だけ・検算の台本 0）と trnation_s（末尾 5 列が増える）の他はバイト一致（既知の揺れの列を除く）。Category!=FullLength 3436（3421＋15）・FullLength 4。
+
+■ 合わせた木（sx の旗 1）
+- 絞った試験（fixed28・scan・ins＋差分の名で当たったクラス）・savetest・leakhunt：赤 0・savetest の値の違い 0・保存則違反 0。
+- M（計器つき 10 種・全表・種 1〜10）：成績表が b10_20261130_m1476_ins と全行バイト一致（名乗り行を除く）。根拠＝sx の腕 B（旗 1）が m1476 と全行一致・tw・lw は計器だけ。生は keep_1476/base_ins と、trrail_s・trnation_s の上の差と既知の揺れの列（burscan・clock・flow の呼び位置・cearn の行番号〔Meritocracy.cs の +16 行〕）の他はバイト一致。.cost の推定 223.4 秒。
+- S11（種 11〜20・95 表＝measurements/m1476_20261130/s11_tables.txt）：成績表が b10s11_20261130_m1476_ins と全行バイト一致の見込みが高い（sx の発火の盤面が a11 で 0〔線の紙の数え〕）。違えば sx が種 11〜20 で発火した＝止める線と線の門を読む。
+- N1（SupplySlope 0.50000001・95 表）：b10_20261130_m1476_n1_ins と全行一致の見込み。
+
+■ 止める線の段（採否に使う）
+- 破綻（クラッシュ・NaN・保存則・savetest）0・1 四半期に 100 倍の〈それ以外〉0・1e10 倍 0・非有限 0・空洞化 1/10 未満（名簿の外・線が原因）0・推定の計算量 ≦248.5 秒（予言 223.4〔M〕・224.2〔S11〕）・機構の試験の赤 0。
+- sx の線の門：機構の試験 ForcedExitEmptyPopSxTests（T6〜T11）緑。腕の門は発火 0 なら働きの証拠にならない（線の事前登録 3-3 のまま）。
+
+■ 記録の段（採否に使わない）
+- 英の国債の不履行：M 1/10・S11 0/10・N1 4/10（m1476 と同じ）。名目 GDP 0 の続き 0。開幕の 1000 倍以上 0 国。NG 87 件（基準 ng1476 と同じ集合）。㊳ M 5 行 3 組。
+- 予言が外れたら記録の段の先頭に書く。
