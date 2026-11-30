@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(root, 'scripts', 'instruments', 'ident'))
 import ident_check as ic
 cfg = ic.load_cfg(os.path.join(root, 'scripts', 'instruments', 'ident', 'ident.cfg'))
 J = ic.J
+ic.CEARN.update(root=root, base=cfg.get('BASE_COMMIT') or None, tree=root)   # cearn_s・cpop_s の経路の列の〈:行〉を基準のコミットから測る木へ写す（ident_check.py:727 と同じ）
 ic.cmp_report('計器つき 10 種の成績表', J(W, f'b10_{tag}.txt'), J(root, cfg['B10INS']))
 ic.cmp_cost('計器つき 10 種の .cost', J(W, f'b10_{tag}.txt.cost'), J(root, cfg['B10INS'] + '.cost'), [])
 ic.cmp_mon(J(W, f'mon_{tag}.txt'), J(root, cfg['MON']))
