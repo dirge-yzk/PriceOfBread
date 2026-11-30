@@ -141,3 +141,12 @@
     M5×G5：予言 緑・見た 赤（〈前提：A の want 0〉）。区分＝試験のバグ（前提の対照の盤面の取り違え：G5〔自国が発見済み〕の前提の want を未発見の盤面で取っていた＝M5 では未発見の盤面の目標が 0）。
       直し（試験だけ・SimCore 0 行）：前提の want を試験と同じ自国の発見の盤面で取る（WantOf(ownKnows)）。Assert の文と閾値は変えない。旧の盤面に番人を固定する形には当たらない（前提の対照を試験の盤面へ揃えるだけ）。
       直した後に M5 を旗 1 の木で当て直す（予言 G5 緑）。
+
+■ 追記 2（2026-11-30・旗 1 のコミット 077b9af29 の後・腕 B の前＝前半の終わり）
+  ㉘ の束＋計器の試験（FullyQualifiedName~Instrument）＋㉜ の一覧（RailPairedBuy・RailByRegion・RailProcureNational・RailBuyGateWorld・TrRailNationalPhi・RailNeedByOutput・RailInfraTransport・DiscoveryScore・FuelOperatingCost・DiscoveryContactMechanism）を旗 1 の木で 1 回：
+    733 件のうち 成功 732・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝属性で飛ばす既存の 1 件）。27 分 35 秒。trx は D:/PoB_work/c159pr_work/t1a.trx（要約 measurements/m1473_20261130_mut2/t1a_outcomes.txt）。
+    予言どおり：旧の規則を固定する RailBuyGateWorldTests.T1(flag:1) は同じコミットで書き換え済み＝緑。WriterRatchetTests の ★(749) の軌道の件数の写しは赤にならなかった（取り直し 0）。
+  書き換えを外す突然変異 MT（旗 1 の木・T1 を 568f0e19a の形へ戻す）：T1(flag:1) 赤〈旗 1：線路が敷かれない 需要 17.33・輸入 0.926・線路 0〉・T1(flag:0)・T2・T3 緑（measurements/m1473_20261130_mut2/MT.txt）。
+  M5 の当て直し（G5 の前提の直しの後・旗 1 の木）：G1・G2・G4・G4n・G7 赤／G3・G5・G6 緑＝予言の行と一致（M5b.txt）。
+  savetest（旗 1 の木）：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉。leakhunt：〈完走（seed=1789・200四半期・保存則違反なし）〉・世界の台帳の説明できない増減 0（measurements/m1473_20261130_mut2/savetest.txt・leakhunt.txt）。
+  前半はここまで。フルスイートと腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
