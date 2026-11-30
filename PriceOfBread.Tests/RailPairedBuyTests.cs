@@ -72,14 +72,16 @@ public class RailPairedBuyTests
         return t > 0 ? t : 1.0;
     }
 
-    /// <summary>対照：A に両方の財を 1e7 置いた盤面で A が買う線路の財の量（＝want・貯蓄は 1e9 で縛らない）。</summary>
-    private static readonly System.Lazy<double> WantA = new(() =>
+    /// <summary>対照：A に両方の財を 1e7 置いた盤面（自国の発見は試験と同じ）で A が買う線路の財の量（＝want・貯蓄は 1e9 で縛らない）。</summary>
+    private static double WantOf(bool ownKnows)
     {
-        var bd = Board(1, false);
+        var bd = Board(1, ownKnows);
         Put(bd.A, bd.C.RailGoodId, 1e7, 1.0); Put(bd.A, bd.C.LocoGoodId, 1e7, 1.0);
         Transport.Step(bd.W, bd.C);
         return 1e7 - bd.A.Markets[bd.C.RailGoodId].Stock;
-    });
+    }
+    private static readonly System.Lazy<double> WantA = new(() => WantOf(false));
+    private static readonly System.Lazy<double> WantAKnown = new(() => WantOf(true));
 
     [Fact]
     public void G1_線路の財の在庫だけでは線路を足さず_在庫は減らず_需要は両方の財に同じ量で立つ()
@@ -124,7 +126,8 @@ public class RailPairedBuyTests
 
     private static void AssertG4(bool ownKnows)
     {
-        Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
+        double wantA = ownKnows ? WantAKnown.Value : WantA.Value;   // (1473) 前提の対照は試験と同じ自国の発見の盤面で（M5 で G5 が前提だけで赤になった）
+        Assert.True(wantA > 10 * X, $"前提：A の want {wantA:R} が 10x を超えない");
         var bd = Board(1, ownKnows); var c = bd.C; var a = bd.A;
         Put(a, c.RailGoodId, 2 * X, 1.5); Put(a, c.LocoGoodId, X, 2.5);
         var inv = a.Pops[a.InvestorPopIndex];

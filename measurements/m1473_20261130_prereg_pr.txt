@@ -131,3 +131,13 @@
   旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。
   この担当は前半（事前登録→旗 0 の器→㉘→腕 Z の判定→突然変異→旗 1→㉘ の束と ㉜ の一覧と savetest と leakhunt）まで。フルスイートと腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
   腕 B（後半）：INS=1 bash scripts/instruments/batch.sh run c159prB 10・--work D:/PoB_work/c159pr_work・POB_INSTRUMENTS_NATIONS は README の 9 国・表は trrail,trnation,goods,pxgoods,nationgood,prodcap,nation,region,disc で約 3GB〈推〉＋止める線の読みに要る表（pxmonth・pop など）・起こす直前に 38GB 以上を測る。
+
+■ 追記（2026-11-30・旗 0 の器 085a7f925 の後・旗 1 の前＝旗 1 の出力は見ていない）
+  腕 Z（ident.sh run c159prz --tree wt_c159pr --grown-ok trrail --tests-delta 8・HEAD 085a7f925）：判定: 恒等（測った種で一致）。素の 5 種 181 行・計器つき 10 種 184 行が全行バイト一致・.cost 推定 226.4 秒／223.5 秒で一致・計器の表 1822 本＝バイト一致 1762＋既知の揺れ 50＋列が増えた trrail 10・注視の表一致・試験 3411（3403＋8）＋FullLength 4。出力 measurements/m1473_20261130_paper/identz_check_out.txt。
+  (iv) 旗 0 の生（腕 Z の trrail_s の新しい 5 列）で門を当てた（gate_pr.py・measurements/m1473_20261130_paper/gate_z_flag0.txt）：unpaired の和 5.35e6÷got の和 2.10e7＝0.254＞1e-6＝門は赤（効きが無ければ赤）。
+    f0 の unpaired の割合 0.38〜0.69（1820 年代 0.685）・f1 0.03〜0.30。対にできた割合（paired×2÷got）は f0 で 0.31〜0.62＝紙の見込み（写しの月の比で 0.28〜0.49）と同じ桁（州ごとの偏りの分だけ低い年がある）。これは記録（門の数を変えない）。
+  突然変異（使い捨ての木 wt_c159pr_mut＝085a7f925・measurements/m1473_20261130_mut/M0〜M10.txt）：表の 88 マスのうち予言と違ったのは 2 マス。
+    M1×G3：予言 赤・見た 緑。理由＝後の財は前の財の買えた量で縛る段（cap）が、線路の財が 0 の盤面で M1 の誤りを覆う（機関車は線路の財の買えた量 0 を超えて買わない）。M1 は G1・G4・G4n・G5 で赤＝門は落ちる。予言の誤り（門は変えない）。
+    M5×G5：予言 緑・見た 赤（〈前提：A の want 0〉）。区分＝試験のバグ（前提の対照の盤面の取り違え：G5〔自国が発見済み〕の前提の want を未発見の盤面で取っていた＝M5 では未発見の盤面の目標が 0）。
+      直し（試験だけ・SimCore 0 行）：前提の want を試験と同じ自国の発見の盤面で取る（WantOf(ownKnows)）。Assert の文と閾値は変えない。旧の盤面に番人を固定する形には当たらない（前提の対照を試験の盤面へ揃えるだけ）。
+      直した後に M5 を旗 1 の木で当て直す（予言 G5 緑）。
