@@ -123,3 +123,11 @@
   この担当は前半（事前登録→旗 0 の器→㉘→腕 Z の判定→突然変異→旗 1→㉘ の束と ㉜ の一覧と savetest と leakhunt）まで。フルスイートと腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
   腕 B（後半）：POB_INSTRUMENTS_NATIONS は README の 9 国・INS=1 bash scripts/instruments/batch.sh run c160imB 10・--work D:/PoB_work/c160im_work・表は nationgood,mongood,satneeds,s7staple,pxgoods,goods,nation,region,migration,subst,sellr と stoplines906.sh・an_h2.py が読む表（台本で名を確かめる）。量は約 4GB〈推〉・起こす直前に〈35GB＋量〉を測る。
   印 D:/PoB_work/c160im_work/im.mark → origin/c160im。
+
+■ 追記（2026-11-30・旗 0 の器 18ec0f569 の後・旗 1 の前＝旗 1 の腕の出力は見ていない）
+  ㉘ の束＋PriceSupplyImportOnceImTests（旗 0 の木・隔離ビルド D:/PoB_work/c160im_art）：168 件 成功 168・失敗 0（5 分 6 秒・trx D:/PoB_work/c160im_work/f28a.trx）。
+  腕 Z（bash scripts/instruments/ident/ident.sh run c160imz --tree D:/PoB_work/wt_c160im --tests-delta 9・HEAD 18ec0f569・未コミットの 3 本は台本と突然変異の出力だけ＝ビルドに入らない）：
+    判定: 恒等（段 1・測った種で一致）。素の 5 種 179 行・計器つき 10 種 181 行が全行バイト一致・.cost 推定 221.6 秒／223.4 秒で一致・計器の表 290 本がバイト一致・Category!=FullLength 3430（3421＋9）・FullLength 4。
+    出力：measurements/m1479_20261130/ident_c160imz.txt・b5_20261130_m1479z・b10_20261130_m1479z_ins（.manifest・.cost つき）。
+  突然変異（使い捨ての木 D:/PoB_work/wt_c160im_mut＝18ec0f569・台本 scripts/instruments/c160im/mut.sh・出力 measurements/m1479_20261130_mut/mu1〜mu5.txt・生 D:/PoB_work/c160im_work/mut/）：
+    μ1 T1 T2 T5 赤／μ2 T7 T9 赤／μ3 T1 T2 T3 T5 T6 赤／μ4 T2 T4 T7 T9 赤／μ5 T1 T2 T5 T6 赤（他は緑）＝表の 45 マスが予言と一致（〈赤?〉の 2 マス＝μ2・μ4 の T7 は赤）。

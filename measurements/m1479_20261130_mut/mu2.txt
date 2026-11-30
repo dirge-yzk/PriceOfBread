@@ -1,0 +1,11 @@
+ PriceOfBread.SimCore/MarketFlow.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+T1 Passed
+T2 Passed
+T3 Passed
+T4 Passed
+T5 Passed
+T6 Passed
+T7 Failed
+T8 Passed
+T9 Failed
