@@ -1,0 +1,110 @@
+(1486) c161cp 事前登録：露・ビルマ・西山朝の 1783 年の都（1 番目の州）を国の座標の都へ（ロシア モスクワ→サンクトペテルブルク・ビルマ ラングーン→アマラプラ・西山朝 ハノイ→フエ）（挙動の線・データの線・旗の器なし・3 回の規則の 1 回目）
+書いた担当＝Claude Opus 5.5（挙動の線の前半）。木＝main 4c1bfd9a4dfa から枝 c161cp（worktree D:/PoB_work/wt_c161cp）。作業フォルダ E:/PoB_work/c161cp_work（この回に作った）。
+盤面＝基線 m1482（成績表 M b10_20261201_m1482_ins・S11 b10s11_20261201_m1482_ins・N1 b10_20261201_m1482_n1_ins・素 b5_20261201_m1482・計器の生 D:/PoB_work/keep_1482/base_ins・ヌル腕 E:/PoB_work/keep_1482/n1）。NG の基準 rd:measurements/ng1482_20261201:m1482。
+出発＝00一覧〈次の波（波161〜）〉2 の⑦・材料 measurements/m1474_20261130/nearest_capital.txt（HEAD で 3 国が違う＝1 番目まで 露 632km・ビルマ 563km・西山朝 539km）・前例 (1474) c159qc（measurements/m1474_20261130_prereg_qc.txt の [0]〜[10]・台本 scripts/instruments/c159qc/）と同じ形の 1 回目。
+
+[0] 線の頭の宣言
+- 形＝入口（開幕のデータ）。係数・状態・旗・タイマーは 0。SimCore のコードの行は HistoricalReference.cs の都の 3 欄だけ（データの焼き）。CultureRealms.cs にこの 3 国の名簿は無い（grep 0）＝直さない。
+- 〈旗 0／旗 1〉＝〈データ無し（基線 m1482）／データあり（腕 B の木）〉。旗の器・腕 A・ident は無い（データだけの線＝前例 c159qc・c103cr）。雛形の ②（旗 0 の器）③（ident の腕 Z）⑤（既定 1 のコミット）は当てはまらない＝代わりに〈データのコミットの直後に ㉘ の束と足した試験と ㉜ の一覧と savetest と leakhunt〉。
+- 合流の腕 Z への申し送り：この線には器が無い＝腕 Z は、この線の枝を入れない木で回す（★(1087)・前例 c159qc）。宣言（ident.sh の旗の字）＝無し（--grown-ok・--added-tables・--cost-allow は使わない）。--tests-delta は +3（下の [5] の番人の Theory の 3 行・この線の枝を入れた木だけ）。
+- (ii) 2 回目より後ではない（1 回目）＝前の形との違いは無し。
+- 触るファイル：PriceOfBread.SimCore/world.json（3 国の 0 番目と 1 番目の州の塊を入れ替える・LF・CR 0 を保つ）・PriceOfBread.SimCore/HistoricalReference.cs（:249・:313・:324 の都の欄だけ）・PriceOfBread.Tests/CapitalMatchesReferenceTests.cs・PriceOfBread.Tests/GeographyCoverageTests.cs（:55〜:60 の注だけ）・WriterRatchetTests.cs（★(749) の行だけ・赤のときだけ）・scripts/instruments/c161cp/・measurements/m1486_*。
+- 入れない物：他の国の都・places.json・Simulation.cs:119 の選び方・Formations.cs の NewCapital（:219 ハノイ・:248 フエ・:260 アマラプラ＝建国の都の規則・この線は開幕のデータだけ）・opening_bake.json の焼き直し・App（MapData.cs の地名）・Runner・Display・c160im と MarketFlow.cs。
+- 他の線との重なり（指示の持ち主の表を読んだ）：world.json・HistoricalReference.cs・CapitalMatchesReferenceTests.cs・GeographyCoverageTests.cs は cp だけ。pc0（Instruments・BilateralMarket ほか）・ob（OpeningBake.cs を消す・World.cs ほか）・tb（Transport.cs ほか）とファイルは重ならない。WriterRatchetTests.cs は全ての線が自分の行だけ。OpeningBakeTests.cs は ob が消す（cp は触らない）。
+
+[1] 形
+- world.json の 3 国の provinces で、0 番目と 1 番目の州の塊を入れ替える。他の州の順と値は変えない＝Id が動くのは国ごとに 2 州（計 6 州）。台本 scripts/instruments/c161cp/apply1486.py（qc の apply1474.py を写した・バイトで読み書き・長さと CR の数を保つ・2 州の国は閉じの読点が 1 つ動く・対称＝もう一度当てると元へ戻る）。使い捨ての写しで当てた結果：差の行 32（numstat）・JSON として読める・nearest1474.py で〈違う国 0〉・2 回当てるとバイトで元と一致。
+- 州の塊は州の値（rule・share・resources・culture・religion・coastal）を連れて動く＝州の中身は変えず、都だけが替わる。
+- HistoricalReference.cs の 3 行の都を新しい名へ（:249 "サンクトペテルブルク"・:313 "アマラプラ"・:324 "フエ"）。
+- 番人 CapitalMatchesReferenceTests に Theory T2 を足す（3 行＝露・ビルマ・西山朝）：構築したエンジンの世界の Regions[0] の名＝試験に書いた新しい都・Id 0・旧の都の Id は 0 でない・World の緯度経度＝Places.Coord(新しい都)・world.json の国の座標（NationConfig.Latitude・Longitude＝都の座標の別の出所）が Places.Coord(新しい都) から 50km 以内（今の木で露 4km・ビルマ 5km・西山朝 2km）。期待の出所＝試験に書いた名と places.json と world.json の国の座標・実際＝world.json の並びから構築した世界（Simulation.cs:119 の SetCapital）。T1（全ての国で 1 番目の州＝参照表の都）は変えない。
+- GeographyCoverageTests:55〜:60 の注（〈露の 2 つの都〉）を今の形（(1486) で 1 番目＝ペテルブルク＝国の座標の都）へ。Assert は変えない。
+
+[2] 前提（紙・ソースと基線の生）
+- 前提 1：旧の都は都でなくなる＝〈分離しない州〉でなくなる（Politics.cs:879 CheckSecession の `if (r.Id == 0) continue;`）。新しい都は分離しない州になる。
+  - 離脱の圧力（Politics.cs:872 の cap＝Regions[0] からの距離）：露の州の都からの距離が全てペテルブルク起点になる（基線 q0：モスクワ起点でペテルブルク 633km・リガ 842km・キエフ 756km・ウラジオストク 6,416km）。ビルマ・西山朝は 2 州の間の距離だけ（563km・539km の見込み）。
+  - 都の州だけが担う物（grep・4c1bfd9a4）：軍需の調達（Simulation.cs:1754〜:1771＝都の州だけ）・艦の在庫の種（Diplomacy.cs:911〜:913 が Regions[0] に積む）・NavalPortSplit（EconomyStep.cs:428〜）・都の蜂起（Politics.cs:369）・艦の物差し（Diplomacy.cs:785・:906 FleetGaugeDenominator）・境界の改定の都の座標（Diplomacy.cs:2892・:2940）・EconomyStep.cs:304。
+  - 港：露は内陸の都（モスクワ coastal false）→港の都（ペテルブルク coastal true）。ビルマは港の都（ラングーン）→内陸の都（アマラプラ）。西山朝は港→港。内陸の都も港の都も既にある形＝新しい分岐は無い。
+- 前提 2：国の座標（World.cs:1130〜:1131 の SetCapital の上書き）が新しい都の Places.Coord になる＝露は約 633km 北西へ（国どうしの距離の読み手＝Colonial・Diplomacy・Discovery・Fiscal・MultiNationSim・Politics・Simulation）。ビルマは約 563km 北へ・西山朝は約 539km 南へ。
+- 前提 3：Formations.cs の建国の規則（ビルマ・ベトナムの NewCapital）は州の名で読む＝並びに依らない（変えない）。
+
+[2′] 史実と確証の度合い（腕の前に名乗る）
+- 露 1783＝サンクトペテルブルク（1712〜1918 の帝都・1728〜32 を除く）＝確証。
+- ビルマ＝ボードーパヤーが 1783 年にアヴァからアマラプラへ遷都（月は 1783 年 5 月＝記録）＝確証。ラングーンは都でない。
+- 西山朝＝1783 年の本拠はクイニョン（阮岳）。フエ（フースアン）は 1786 年に取り、1788 年から光中の都。world.json の 2 州（ハノイ・フエ）のうち、国の座標（16.47N・107.58E＝フエ）に近い方＝〈推〉（AI の当てはめ・確証なし）。ハノイ（昇龍）は黎朝の都で、西山朝の 1783 年の本拠ではない。
+
+[3] 式の端と単位（iii）
+- 式は無い（データの並び）。端：3 国の州の数（露 24＋植民地 4・ビルマ 2・西山朝 2）は同じ・share の和は同じ（塊ごとの入れ替え）。Places.Coord が (0,0) を返すと SetCapital は座標を上書きしない（World.cs:1131）＝3 つの新しい都は places.json にある（nearest1474.py が座標を引けた）＝(0,0) にならない（番人 T2 が座標を見る）。
+- 分母 0・負・NaN を生む新しい項は無い。
+
+[4] 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（iv）
+- 紙の台本 scripts/instruments/c161cp/paper1486.py（region_s・rule_s・nation_s を自分で読む・エンジンを呼ばない）。出力 measurements/m1486_20261201/paper_base1482.txt（基線 D:/PoB_work/keep_1482/base_ins）・paper_n1_1482.txt（N1 E:/PoB_work/keep_1482/n1）。
+- rule_s は計器の 9 国だけ（ビルマ・西山朝の行が無い）＝指示の〈q0 の rule_s で 3 国の capitalDistanceKm〉はビルマ・西山朝で読めない。代わりに region_s（61 国・州は Regions の順に並ぶ＝m1474 の清で北京が先頭を確かめた）の q0 の各国の最初の行を読む。露は rule_s の capitalDistanceKm も読む。
+- 働いた G-W（観測量＝構築の直後のデータの効き・〈データが入った確かめ〉）：q0 の region_s で 3 国の最初の州が新しい都、かつ rule_s の露のペテルブルクの capitalDistanceKm が 0.0。上界＝10/10。旗 0（基線）＝0/10 で赤・N1＝0/10 で赤（基線はモスクワ・ラングーン・ハノイが先頭・ペテルブルク 633.1km）＝〈基線と N1〉の組で当てた（1 組・1 点・記録）。効きが無ければ（データが入らなければ）必ず赤＝何もしない実装で通らない。
+- 史実の桁の線（10 倍・結果の前に名乗る）：HistoricalReference の 3 国の行から
+  - L-H：1914 年の露の本国格（植民地格でない・activeFlag≠0）の州が HomeProvinces1914＝13 の 1/10＝1.3 未満（1 州以下）で赤。基線 16〜35（10/10 緑）・N1 14〜31（10/10 緑）。
+  - 人口の伸び：3 国とも PopGrowthOk が無い＝〈置かない〉。
+  - ビルマ・西山朝：HomeProvinces1914 も無い＝〈置かない〉。
+  - GdpRank1913（露 4）は順位＝桁の線にならない＝置かない（記録）。
+- 旗 0 で門が落ちることの確かめ：G-W は基線と N1 で赤（上の出力）。L-H は〈壊さない〉門＝旗 0 で緑が正しい。
+
+[5] 機構の試験と突然変異（㉚＝突然変異ごとにどの門で赤か）
+  | 突然変異 | 番人 T1 全ての国 | 番人 T2 露 | T2 ビルマ | T2 西山朝 | HistoricalReferenceTests 一対一 | OpeningBakeTests（inputHash 2 本） | G-W |
+  | M0 データ無し（旗 0＝基線の木に番人だけ） | 緑（参照表も旧） | 赤 | 赤 | 赤 | 緑 | 緑 | 赤（paper_base1482） |
+  | M1 データを元へ（参照表は新） | 赤 | 赤 | 赤 | 赤 | 赤 | 緑（world.json が元＝inputHash が同梱と同じ） | 赤（M0 と同じデータ＝paper_base1482 で代える・腕は回さない） |
+  | M2 参照表だけを元へ | 赤 | 緑 | 緑 | 緑 | 赤 | 赤 | 緑の見込み（エンジンは参照表の都を読まない＝腕は回さない） |
+  | M3 ビルマのデータだけを元へ（apply1486.py をビルマだけ当てる） | 赤（ビルマ） | 緑 | 赤 | 緑 | 赤 | 赤 | 赤の見込み（ビルマ・腕は回さない） |
+- 回し方：使い捨ての木（D:/PoB_work/wt_c161cp_mut・データのコミットから）で番人・HistoricalReferenceTests・GeographyCoverageTests・OpeningBakeTests の 4 クラスだけを回す（scripts/instruments/c161cp/mut1486.sh）。出力は measurements/m1486_20261201/mut_*.txt。GeographyCoverageTests は全ての突然変異で緑の見込み（world.json の国の座標と places.json は変えない）。
+- 突然変異で番人が緑のままなら、同じ線で番人を足して赤を確かめる（★(790)）。
+
+[6] 赤になる試験の予言（種類で・㉑・㉜）と（i）〈予言した赤・見た赤のまま腕 B を起こさない〉
+- データのコミットの直後（opening_bake.json を焼き直さない木）で赤の見込み：
+  - OpeningBakeTests の inputHash の 2 本（world.json が変わる）＝線では焼き直さない（ob がこの機構を消す・ob を入れない時は合流が ★(764) で焼き直す）。
+  - WriterRatchetTests の計算量の見た件数（軌道の件数を写しただけの番人＝★(749)）：露が入る盤面の軌道が変わる＝0〜5 本の赤の見込み（qc は 5 本）。赤なら区分 ★(749) で試験だけのコミットで表を取り直す（行を verdict に列挙）。
+  - それ以外の機構の試験：赤 0 の予言。軌道に依る赤が出たら ㊴ の区分で調べる。
+- (i)〈予言した赤・見た赤のまま腕 B を起こさない〉：OpeningBakeTests の inputHash の赤は ob か合流の焼き直しまで残る＝腕 B を回す木（後半）では OpeningBakeEnabled 0（既定・Coefficients.p06_rank_discovery.cs:106）で MultiNationSim:443 が表を開かないことを確かめてから回す。他の赤は直してから腕 B。
+- ㉜（旧の都を固定する試験の grep・4c1bfd9a4）：Tests で旧と新の都の名を書く行＝GeographyCoverageTests.cs:55〜:60（注だけ）・LandGraphFixTests.cs:87〜:93（陸路の距離・都でない）・LandmassTests.cs:23（陸塊・都でない）・SeaStitchBudgetTests.cs:18（注）＝都を固定する Assert は無い。旧の都を固定する番人は HistoricalReferenceTests:22（一対一の都の欄）と CapitalMatchesReferenceTests T1 だけ＝この線で参照表を直す（Assert は書き換えない）。"ロシア"・"ビルマ"・"西山朝" を書く試験 27 クラス（CaInstruments1206Tests・CessionInstrumentTests・ClearingLowerBoundTests・ColonyPromotionTests・ConservationTests・DependencyCycleTests・DestFoodSymmetryTests・ForcedPeaceBlankTests・HungerFlightTests・ImmigrationPrefRoomCapTests・InitialDefaultsTests・LandOwnershipDataTests・LiteracyTests・MilitaryTests・NationBriefTests・PoliticsUnificationC148poTests・ProtectorTests・ReceiveCapRoomTests・RecruitVacancyTests・RegionLabelInvariantTests・RouteTensionTests・ScalarDeletionTests・SerfInitialDataTests・StartWarmupTests・WarExitFromCapacityTests・WarsVerdictColumnTests・WarThemeTests）＝露の Regions[0] の名を固定する Assert は無い（grep）が、露を盤面に置く試験は軌道に依る＝データのコミットの後の束に足す。
+
+[7] ソースを走査する番人（㉘）
+- SimCore のコードの行は参照表の文字列だけ＝工業化度の読み手の許可表・`new MoneyStock(` の件数（64・grep）・route_anchors.tsv（scripts/instruments/flow262/・80 行）・WriterRatchetTests の宣言の表・ValueCountRatchetTests の数（.Value を足さない）は変わらない（変わる件数の予言 0）。
+- データのコミットの直後に束を隔離ビルド（--artifacts-path E:/PoB_work/c161cp_work/art）で回す：filters.sh の FIXED28_CLASSES（DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests）＋足した試験と当たったクラス（CapitalMatchesReferenceTests・HistoricalReferenceTests・GeographyCoverageTests・OpeningBakeTests・FormationLabelTests と [6] の 27 クラス）・--logger trx。続けて savetest と leakhunt（saveleak.sh）。
+
+[8] 止める線（指示の文をそのまま写す・結果を見る前）
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる・〈政府の人口が 1 四半期で 1/10 未満か 10 倍以上になった四半期〉もヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・**その線が原因と読めた件だけ**＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- 空洞化：1/10 未満の件数は〈基線と N1 の大きい方以下〉を記録の目安にし、超えた件は合流の件ごとの振り分けで裁く。旧の都（モスクワ・ラングーン・ハノイ）の分離と空洞化は名指して記録する。
+- 100 倍の比較は基準（keep_1482/base_ins）とヌル腕（keep_1482/n1）を同じ台本で数え直して並べる（⑰）。
+- 記録（採否に使わない）：NG（ng.sh・基準 rd:measurements/ng1482_20261201:m1482・読み手の出力フォルダは D:/… で渡す）・exact・near・国力・史実度・開幕の 1000 倍以上（同じ国が半分以上の種なら NG）・名目 GDP 0 の続き（gdp_zero10.py・記録の段の先頭）・3 国の州の持ち数（1850/1900/1950）・旧の都と新の都の持ち主・露の 1913 年の地位（実質 GDP の順位）と人口（paper1486.py を腕 B の生で回し、基線と N1 と並べる）。
+- 〈確証なし×バランスを壊す〉の NG の読み：露とビルマは史実の初期値の直し＝確証あり。西山朝のフエは〈推〉＝確証なし（バランスを壊したときだけ NG の候補）。入れ替えの並べ方は AI の案（確証なし・挙動の差は Id の 6 州だけ）。
+
+[9] 記録の行（変えない国）
+- データのあとで nearest1474.py の〈国の座標に一番近い州が 1 番目と違う国〉は 3→0 の見込み（使い捨ての写しで 0 を確かめた）。
+
+[10] 腕と表・計算量
+- 腕 B（後半）＝`INS=1 bash scripts/instruments/batch.sh run c161cpB 10`（--work E:/PoB_work/c161cp_work・計器の国は既定の 9 国・表は rule,rulepower,nation,region,pop,secession,formation2 と stoplines906.sh・an_h2 が読む表〔名は後半の担当が tables.sh で確かめる〕・約 12GB〈計器つき 1 腕の決まった値〉・起こす直前に各ドライブで〈35GB＋量〉を測る）。
+- 計算量の割り当て：0.0 秒（データだけ・新しい計算は無い）。.cost は 0 の見込み（推定の差はヌル腕の揺れの内）。
+- 形の変え直しの枠は 1 回（⑭）。種 11〜20 は回さない（合流）。
+
+[11] 作者に聞く物（推奨で進める）
+- 問い：並べ方（2 州の入れ替え／新しい都を先頭へ）。推奨：入れ替え（どの国も 0 番目と 1 番目＝どちらでも動く Id は 2 州で同じ・塊の入れ替えの台本は前例と同じ）。
+- 問い：西山朝の都（クイニョンは world.json の州に無い）。推奨：国の座標の都フエ（〈推〉）。理由：州を足すと places.json と経路の網が動く＝1 線 1 テーマ。
+[追記 1]（データのコミットの後の結果を見た後の追記＝〈結果の後の追記〉と名乗る・門と止める線は変えない）
+- データのコミット f5b0ad1e4：world.json 32 行（3 国の 2 州の塊）・HistoricalReference.cs 3 行・番人 Theory T2（3 行）・GeographyCoverageTests の注 3 行。
+- ㉘ の束＋足した試験と ㉜ のクラス（32 クラス＋FIXED28・508 本・隔離ビルド・trx＝measurements/m1486_20261201/trx/bundle_f5b0ad1e4.trx・bundle_f5b0ad1e4.txt）：赤 4。
+  - OpeningBakeTests の inputHash の 2 本＝[6] の予言どおり（ob が消す・ob を入れない時は合流が焼き直す）。
+  - WriterRatchetTests.計算量の見た件数は宣言した表を超えない の 2 本（item 2・11）＝区分 ★(749)〈軌道の件数を写しただけの番人〉・[6] の予言〈0〜5 本〉の内。試験だけのコミット c281b7fb1（改行は 015328245 で元の混在へ戻した）で表を取り直した：
+    ConstructionSeen 2517→2259（−10.3%）・DiploHegemonScans 4229396→5372476（+27.0%）。計数の処理は変えていない。推定の計算量は腕 B の .cost で読む。
+  - それ以外の赤 0（HistoricalReferenceTests・GeographyCoverageTests・FormationLabelTests・番人 T1・T2・㉜ の 27 クラス＝緑）。
+- savetest：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉＝値の違い 0（順だけの HashSet・Dictionary の 3 行は既存の型）。leakhunt：〈leakhunt 完走（seed=1789・200四半期・保存則違反なし）〉（saveleak_f5b0ad1e4.txt）。
+- 突然変異（使い捨ての木 D:/PoB_work/wt_c161cp_mut・4 クラス 28 本・measurements/m1486_20261201/mut_M0〜M3.txt と trx/mut_M*.trx）：[5] の表の予言と全て一致。
+  M0 赤 3（T2 の 3 行）／M1 赤 5（T1・T2 の 3 行・HistoricalReferenceTests 一対一・OpeningBakeTests は緑）／M2 赤 4（T1・一対一・OpeningBakeTests 2 本・T2 は緑）／M3 赤 5（T1・T2 のビルマの行だけ・一対一・OpeningBakeTests 2 本）。GeographyCoverageTests は全てで緑。
+- 表の取り直しの後（015328245・試験だけ）に赤だったクラスと ㉘ の束（FIXED28_CLASSES＋CapitalMatchesReferenceTests＋OpeningBakeTests・173 本・bundle_015328245.txt と trx）：赤 2＝OpeningBakeTests の inputHash の 2 本だけ（予言どおり）。WriterRatchetTests は緑。
+- 記録（nearest1474.py）：国の座標に一番近い州が 1 番目と違う国 3→0。
+- 雛形の ③ 腕 Z（ident）は回さない＝データの線で旗の器が無い（[0]・前例 c159qc）。合流の腕 Z はこの線の枝を入れない木で回す。--tests-delta +3。
+- 腕 B の盤面：OpeningBakeEnabled の既定は 0（Coefficients.p06_rank_discovery.cs:106）・MultiNationSim.cs:443 は旗が正のときだけ OpeningBake.Apply を呼ぶ＝腕 B は焼いた表を読まない＝inputHash の赤 2 本は盤面に効かない（後半の担当が回す前に同じ grep で確かめる）。
+
+[追記 2]（腕の前の反証役の点検〔低 3 件〕の反映・腕 B の前・門と止める線は変えない・〈形の変え直し〉に数えない）
+- 低 1（[2′] の出典）：
+  - 露：サンクトペテルブルクは 1712〜1918 年の帝都（1728〜32 年はモスクワ）。出典の名＝Encyclopaedia Britannica の項〈Saint Petersburg〉。この回の中で原文を開いて読み直してはいない（担当の知識と名の挙げ）。
+  - ビルマ：ボードーパヤーが 1783 年 5 月にアヴァからアマラプラへ遷都。出典の名＝Encyclopaedia Britannica の項〈Amarapura〉と G. E. Harvey〈History of Burma〉（1925）。同じく原文は読み直していない。
+  - 西山朝：書き直す。フエ（フースアン）は 1775〜1786 年は鄭氏の手にあり、1783 年の西山朝の領ではない。フエを選んだのは史実の推定ではなく、world.json の国の座標（フエ）とデータ（1 番目の州）を揃えるための選択＝〈史実の都ではない〉。[2′] の〈推〉はこの意味に読み替える。[8] の〈確証なし×バランスを壊す〉の読みは変えない（西山朝は確証なしの側）。
+- 低 2（T2 の 50km）：T2 の注に〈データどうしの一致を見るだけ・史実は確かめない〉の 1 行を足した（試験だけ・Assert は変えない）。
+- 低 3（inputHash の赤 2 本のまま腕 B）：腕 B の直前に grep で確かめた。Coefficients.p06_rank_discovery.cs:106 `OpeningBakeEnabled = 0`・MultiNationSim.cs:443 は `if (_coef.OpeningBakeEnabled > 0) OpeningBake.Apply(this)` だけ。batch.sh・measure.sh・Runner に OpeningBakeEnabled を立てる所は無い（scripts/ の当たりは c134bi・hz4_490 の旧い台本だけで腕 B は使わない）。＝腕 B は焼いた表を読まない。
