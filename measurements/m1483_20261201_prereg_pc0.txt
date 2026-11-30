@@ -149,3 +149,31 @@
   2. 合流が、合わせた木で腕 Z を回す（上の宣言）。
   3. 〈判定: 恒等〉なら採る。腕 Z の生から、予言 2・3・5・7〜12・15 と物差し 3 を表にして報告に書く。記録の行（4・6・13・14・16）と、物差し 4 が後で読む 3 つの和も並べる。
 - 他の線との重なり：S1 の線は MarketFlow.cs:70 だけを触り、この線は MarketFlow.cs に触れない。BilateralMarket.cs は `insOnC` の中に行を足すだけ。S1 が同じ波で入る時は、S1 の後の基線で表を取り直し、予言と物差しはその表で読む。
+
+### 追記 1（2026-12-01・実装と突然変異の後・合流の腕 Z の前）
+
+**反証役**：この担当には反証役を起こす道具が無く、事前登録の直後の Opus の読みは回っていない。下は実装の中で担当が自分で見つけた食い違いだけ。合流か作者のセッションが反証役に読ませる時は、この追記ごと渡す。
+
+**確定した数**
+- 試験の数：23（InstrumentsPricecostTests の Fact 20＋Theory の行 2、閉じの番人の束の行 1）。Category!=FullLength は 3436→3459。
+- pclear_s：capskip_s の見出し（quarter・year・nation・good・skips・skipsPricedOut・offerWeight・shadowAllWeight・shadowWeight・addedWeight・dedupWeight・dedupBaseWeight）に rows・capOutRows・budgetBoundRows に当たる列は無い → 表は 5 本のまま。
+- 宣言：`--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak`（--saveleak は ident.sh:82 の字のまま）。--grown-ok・--cost-allow・--removed-tables は無し。
+- 件数の番人：ValueCountRatchetTests の "Instruments" 423→424（子の労働の割合の取り出し 1 か所）。OnDoubleReadScanTests 0。WriterRatchetTests・DormantIdentityTests 0。ClosedAccs に PcMonthAccs・PcClearAccs・PrcSinks。
+- ㉘ の点検：工業化度の読み手の許可表＝触れない（計器は Region.Mechanization を省人の式で 1 か所読む・IndustrializationReaderTests は緑）。`new MoneyStock(` は 0 件。route_anchors.tsv は鍵の行が清算の送金の行だけで、足した 2 行は当たらない。WriterRatchetTests の宣言の表は触れない。
+- 主要 8 国（読む行の名簿）：イギリス・フランス・プロイセン・オーストリア・ロシア・アメリカ・日本・清（world.json の名・batch.sh の計器の 9 国からオスマンを除いた 8 つ）。表は全ての国を書く。
+- 突然変異：36 本とも赤（measurements/m1483_20261201/mutation.txt）。
+
+**付録 A から外れた所・実装で決めた所**
+1. 置き場の名：PcSinks は prodcap_s が既に使っている → この線の書き手は `PrcSinks`。
+2. 清算の受け口の引数：`PcLanded(買い手の World, 財, guard, scopeFell, bestA, bestDelA, lp, restrict, 入り直すか)`。行の最初を知るために、エンジンの局所 guard（行の環の回数）と scopeFell（入り直した後か）を読む（書かない）。数えるのは〈1 回目で入り直さない〉か〈1 回目が入り直しだった後の 2 回目〉だけ。lp は ln(買い手の値÷最良の着値) のため。
+3. 行の出口：`if (insOnC) Instruments.PcRowExit(...)` を、行の環の後（`ts.Exit(tsWhy)` の次の行・基点の BM:1187 の後）に 1 行足した。**持ち主の行の範囲（:926〜:1040）の外**。枠切れ（TsExit.CapMid）と予算（TsExit.Budget）は環を抜けた後でしか分からないため。tb の行（:447〜:450）とは離れている。Instruments.On の新しい読みは 0。
+4. 年の印：nationgood_s と同じく、年末の四半期の計器の呼びの時点の World.Year。暦は StepQuarter の中で先に進むので、**印 Y の行は Y−1 年の 12 か月の和と Y 年の頭の盤面**。18 回（1790〜1950 と 1913）は付録 A のまま。予言の〈1850 年〉〈1913 年〉は印で読む。
+5. 計器が呼ぶエンジンの関数（〈借りる 4 つ〉の外・どれも盤面の読み口で世界を書かない）：Discovery.Gate（発見の門）・LaborSupply.FemaleParticipation・Habit.LaborFactor・Pop.AgeShareSpan・Climate.CityCoord・Geo.DistanceKm・InternationalMarket.TariffRate。単位費用・有効な量・採算・f(u)・支点・州の着値・腹・働きの重みは計器が自分で書いた。
+6. ppower_s の財は 9 つ：電力・石炭・肥料・飼料・帆船・鉄・火薬・ダイナマイト・馬。付録 A の〈漁船・工具〉は今のカタログに無く、効率化材の実際の買い先（Catalog.RgoBoosterGoods）は 帆船・鉄・ダイナマイト・肥料・馬・飼料。boostEstQty は見込み：電力＝電化の充足が正の生産者の 産出×ElecPerOutput、石炭＝蒸気の充足が正の生産者の 産出×EnergyPerOutput×(1−電化の充足)、効率化材＝EffFill が正の生産者の 産出×EffPerOutput を、候補のうち年末の値が最安の財に付ける（エンジンが選んだ財は盤面に残らない）。
+7. pband_s：regionMonths は〈State が Active の州×助走でない月〉で、財によらない。帯の位置は財の式（ln(値÷(参照×物価))÷帯の幅）を全ての財に当てた（労働と役務の財は別の式で動くので、その行は記録としてだけ読む）。lnPriceOverRefPl の分位は州×月の重みなし。
+8. pcost_s：州をまたぐ分位は需要の重み（重みの和が 0 なら nan）。bestDel の分位は行の重みなしで、値は float で溜める。腐りは Market.SpoiledLastYear÷12。landedRegion の自国の売り手の距離は〈州の座標→自国の座標〉（Places に無い州は国の座標）。regionsNoLanded は〈生産者の居ない州〉のうち売り手が世界に 1 国も居ない物。
+9. pstaple_s：腹の必要の和＝Σ BaseNeed×Nutrition（主食 5 財）。市場の必要 M＝Σ 前の月の需要×Nutrition。R＝腹あたりの パン÷米。候補 3 は野菜の Nutrition を 0 と置く。
+10. ppower_s の影：人力 v＝生産性×値。機械は蒸気と電動だけ（畜力と水車は動力 0 で消える前提で影に入れない）。使われた割合＝f×LastInputFill×採算。
+11. 書かない行：pband_s は〈年の需要 0 かつ 今の需要 0 かつ 生産者 0 かつ 清算の行 0〉、pclear_s は清算の行 0 の国×財を書かない。
+12. 試験の形の差：試験 9 は EconomyStep を回さず、頭数の控えを盤面に置く。試験 13 の往復は実の 2 国の世界（1 四半期）。試験 14 は受け口を直に呼ぶ。試験 16 の助走は手組みの世界で直に。試験 21 は年末の口を直に 2 年分呼ぶ。
+13. 計器つきの量：年末の口は、書く年に 州×国の距離と 国×財の行を作る。計器つきの秒は記録だけ（腕 Z の .cost で読む）。
