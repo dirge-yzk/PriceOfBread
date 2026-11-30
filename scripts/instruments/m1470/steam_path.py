@@ -1,5 +1,5 @@
 # (1470) 合流：c158ro の v2 の中 1〈蒸気の前倒しの経路〉を、今ある生の disc_s（蒸気機関の E・T 行）で読む（読むだけ・腕は回さない）。
-# 使い方: python steam_path.py 名=<ins> ... （種 1〜10）
+# 使い方: python steam_path.py 名=<ins> ... （種は disc_s<種>.tsv のある物を全て読む＝種 11〜20 の生も読める）
 import sys, os, statistics as st
 from collections import defaultdict
 ROW = '蒸気機関'
@@ -11,9 +11,8 @@ for name, d in arms:
     tneed = defaultdict(list)       # (nation, decade) -> needTerm（T 行）
     ttr = defaultdict(list)
     n1830 = []
-    for s in range(1, 11):
+    for s in sorted(int(f[6:-4]) for f in os.listdir(d) if f.startswith('disc_s') and f.endswith('.tsv')):
         p = os.path.join(d, f'disc_s{s}.tsv')
-        if not os.path.exists(p): continue
         seen = {}
         with open(p, encoding='utf-8') as f:
             h = f.readline().rstrip('\n').split('\t'); ix = {k:i for i,k in enumerate(h)}

@@ -1,0 +1,21 @@
+1870〜1950・全ての国×四半期 195853：請求の和（金建て）旧 1.741e+10・影（家賃の形）2.148e+09・比 0.1234
+  貯蓄＞0 の 193177 のうち、請求が配当の時点の貯蓄以上：旧 126366（0.6541）・影 10895（0.0564）
+  外資の残高＞0 で投資家の工業の家賃が 0 以下（影の配当が 0）：0／195853
+清 の兌換（fiscal_s・10 年ごと・行の平均）
+  1780	n=830	convertibility=0.807	onGold=1.000	devaluedMonths=0.000
+  1790	n=1200	convertibility=0.963	onGold=1.000	devaluedMonths=0.000
+  1800	n=1200	convertibility=0.995	onGold=1.000	devaluedMonths=0.000
+  1810	n=1200	convertibility=0.999	onGold=1.000	devaluedMonths=0.000
+  1820	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.001
+  1830	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.006
+  1840	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.005
+  1850	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.013
+  1860	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.007
+  1870	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.011
+  1880	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.011
+  1890	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.002
+  1900	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.024
+  1910	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.068
+  1920	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.138
+  1930	n=1200	convertibility=1.000	onGold=1.000	devaluedMonths=0.089
+  1940	n=1200	convertibility=0.954	onGold=0.976	devaluedMonths=0.212

@@ -1,0 +1,14 @@
+(1467) c158is 読む線：投資家の貯蓄の吸い口（配当・逃避・Credit の縮めと利息）
+作業の場所：D:/PoB_work/r1467_work/（plan.txt・report.txt・out/・scripts/instruments/r1467/）。コミット 0・worktree 0・腕 0。
+木：main 018ae8931（読むだけ）。
+読む生（読むだけ）：E:/PoB_work/keep_1462/base_ins（M・計器つき 10 種）
+- divhost_s（全ての国×四半期：fci・invSav・invSavAfter・divReqIndex・paidIndex・investorCount・rentMonth3）
+- cpwdft_s（全ての国：credit・fciBeforeFlight・fciAtCoupon・fciAfterWriteDown＝逃避の請求と未払いの落とし）
+- nation_s（nominalGdpPerYear・foreignCapitalIn・capitalAbroad・creditRepayableCapMeanStock・creditJudgedDaysCount・creditRepayableBoundDaysCount・populationK）
+- mintcap_s（loans・loansHousehold）・capcol_s（regions）・class_s（階級ごとの人数・貯蓄・所得）
+- flow_s（計器の 9 国だけ：CapitalMarket.cs:89・:96・:105・:109・:124・:157・:168・:195、Credit.cs:81・:82、Simulation.cs:2491 の額）
+- cpworld_s（世界の和）
+ヌル腕（D:/PoB_work/keep_1462/n1・n2）：divhost_s は無い＝問い 1・2・4 はヌル腕で数えられない。mintcap・nation は在るが、この線は採否をしないので読まない。
+型 K の国×種：m1439 の名簿（measurements/m1445_20261128/report.txt）の 11 国×種をそのまま使う（m1462 では取り直さない＝名乗る）。
+台本：q1_join.py（種ごとに国×四半期の 1 表へ結ぶ）→ q2_tables.py（問い 1〜4 の表）。引数 <raw> <out> <種の始め> <種の終わり>。
+問い：1 配当と逃避で 0 になる四半期の割合と額 2 率と行き先 3 Credit の縮め 4 吸い口÷所得と予算 0 5 金利生活者のポンプと同じ根か 6 直す形の案。
