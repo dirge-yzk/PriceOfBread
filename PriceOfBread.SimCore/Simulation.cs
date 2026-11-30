@@ -2487,6 +2487,7 @@ public sealed class Simulation
                 {
                     double need = -p.Savings.Value;
                     // 受け手は重み1（頭数0の POP でも受ける＝旧と同じ）。〔履歴 Simulation.cs#337〕
+                    if (Instruments.On) Instruments.InvfinBackstop(World, p);   // (1472) invfin_s
                     (one ??= new List<Pop>(1)).Clear(); one.Add(p);
                     World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);
                     World.LossFinanced += need; // 可視化：損失の負債化を累積記録

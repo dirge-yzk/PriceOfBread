@@ -16,10 +16,11 @@ public class OnDoubleReadScanTests
     static readonly Dictionary<string, int> Allowed = new()
     {
         ["BilateralMarket.cs::StepBilateral#0"] = 12,
-        ["CapitalMarket.cs::Step#0"] = 8,
+        ["CapitalMarket.cs::Step#0"] = 11,   // (1472) c159fin：invfin_s の受け口 3（不信・請求・Step の末）
+        ["Credit.cs::Step#0"] = 3,   // (1472) c159fin：invfin_s の受け口 2（貸しの段の後・利息）＋既にある CreditCap の 1
         ["Diplomacy.cs::ConcludeWar#0"] = 2,
         ["Diplomacy.cs::ResolvePeace#0"] = 5,
-        ["EconomyStep.cs::Run#0"] = 11,
+        ["EconomyStep.cs::Run#0"] = 12,   // (1472) c159fin：invfinr_s の予算の受け口 1
         ["EmptyPopEstate.cs::Core#0"] = 3,
         ["Fiscal.cs::Step#0"] = 4,
         ["Fiscal.cs::Borrow#0"] = 2,

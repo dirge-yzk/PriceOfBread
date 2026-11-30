@@ -51,7 +51,7 @@ public static class Credit
         double repayable = double.PositiveInfinity;
         if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count)
             repayable = Calendar.PerMonthToPerYear(Math.Max(0, home.Pops[home.InvestorPopIndex].LastEarnedPerMonth.Value)) * c.CreditRepayableYears;
-        if (Instruments.On) Instruments.CreditCap(w, maxLoans, repayable, days);
+        if (Instruments.On) { Instruments.CreditCap(w, maxLoans, repayable, days); Instruments.InvfinCredit(w, 0); }
         if (repayable < maxLoans) maxLoans = repayable;
         double run = PoliticalQuantities.ClampOr(c.BankRunSensitivity * unrest, 0, c.BankRunMax.Value, 0);
         bool crisis = bank.Heat > c.LolrHeatTrigger || w.GdpDrawdown.Value > c.LolrDrawdownTrigger.Value;
@@ -91,6 +91,7 @@ public static class Credit
             else if (lent < 0) World.Transfer((w, pops), (null, null, null), -lent, outside: World.Outside.Credit);
         }
 
+        if (Instruments.On) Instruments.InvfinCredit(w, 1);
         double loanRate = w.LoanRatePerYear.Value;
         if (loanRate > 1e-12 && bank.Loans.Value > 1e-9)
         {
@@ -112,6 +113,7 @@ public static class Credit
             }
             double unpaidInterest = interestDue - paid;
             double capitalized = c.InterestCapitalization.Value > 0 && unpaidInterest > 1e-12 ? c.InterestCapitalization.Value * unpaidInterest : 0;
+            if (Instruments.On) Instruments.InvfinInterest(w, paid, capitalized);
             if (paid > 0 || capitalized > 0)
             {
                 var pops = Pops();
