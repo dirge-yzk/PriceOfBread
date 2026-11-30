@@ -55,6 +55,8 @@ OKS="$R/scripts/instruments/suite/saveleak_ok.sh"; FX="$HERE/saveleak_fixtures"
 for k in lw im; do
   if bash "$OKS" "$FX/savetest_$k.txt" "$FX/leakhunt_$k.txt" > /dev/null; then echo "通る：段 S 正常な出力（$k）で止まらない"; else echo "赤：段 S 正常な出力（$k）で止まった"; rc=1; fi
 done
+sed 's/$//' "$FX/savetest_lw.txt" > "$T/st_crlf.txt"   # 本物の measure.sh の出力は CRLF（見本は LF で置く決まり）
+if bash "$OKS" "$T/st_crlf.txt" "$FX/leakhunt_lw.txt" > /dev/null; then echo "通る：段 S 正常な出力（CRLF）で止まらない"; else echo "赤：段 S 正常な出力（CRLF）で止まった"; rc=1; fi
 sed 's/値の違い 0・/値の違い 303・/' "$FX/savetest_lw.txt" > "$T/st_303.txt"
 grep -v '^[[:space:]]*$' "$FX/savetest_lw.txt" | sed '$d' > "$T/st_cut.txt"
 sed 's/保存則違反なし/保存則違反あり/' "$FX/leakhunt_lw.txt" > "$T/lh_bad.txt"
