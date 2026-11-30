@@ -1,7 +1,7 @@
 # (728) 恒等の判定（測った種で一致）の突き合わせ（読むだけ）。ident.sh check から呼ぶ。使い方は ident.sh の先頭。
 #   python -I ident_check.py <ラベル> --root <木> [--work <作業フォルダ>] [--cfg <設定>] [--tree <測った木>] [--save <日付>] [宣言...] [--saveleak] [--ng]
 # 判定の規則：宣言の無い違いは全て〈不一致〉。基準の生が無い・出力が無いなど突き合わせられない所は〈未了〉（恒等とは言わない）。
-import sys, os, re, csv, hashlib, shutil, subprocess, datetime, difflib
+import sys, os, re, csv, hashlib, shutil, subprocess, datetime, difflib, glob
 from collections import Counter
 from itertools import zip_longest
 from concurrent.futures import ThreadPoolExecutor
@@ -629,18 +629,24 @@ def cmp_tests(W, cfg, delta):
     else:
         fail(f'テストの数：Category!=FullLength {nf}（基準 {bn}・宣言 {delta:+d}）・FullLength {fu}（基準 {bf}）')
     # (1426) 2 本に分けた形（重い組 H と残り R）の --list-tests：H と R の名は重ならず、和が Tests の Category!=FullLength と一致する（出力が無い木＝分けない形の古い run は読み飛ばす）
+    # (spd1201) 名は H と R の 2 つに限らない（filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 R）＝T 以外の tests_list_split_*.txt を全て部分として読む
+    #   重なり＝2 つ以上の部分に出る名（1 つの部分の中の同じ名は数えない＝旧の set の交わりと同じ考え）。和＝部分の行の数の和が T の行の数と一致。
     names = {}
-    for k in ('T', 'H', 'R'):
-        pth = J(W, f'tests_list_split_{k}.txt')
-        if os.path.exists(pth):
-            names[k] = [l.strip() for l in open(pth, encoding='utf-8', errors='replace') if re.match(r'^ {4}\S', l)]
-    if len(names) == 3:
-        h, r_, t_ = names['H'], names['R'], names['T']
-        both = len(set(h) & set(r_))
-        if len(h) > 0 and both == 0 and len(h) + len(r_) == len(t_):
-            ok(f'分けた形：H {len(h)}＋R {len(r_)}＝{len(h) + len(r_)}（Tests の Category!=FullLength {len(t_)}・重なり 0）')
+    for pth in sorted(glob.glob(J(W, 'tests_list_split_*.txt'))):
+        k = os.path.basename(pth)[len('tests_list_split_'):-len('.txt')]
+        names[k] = [l.strip() for l in open(pth, encoding='utf-8', errors='replace') if re.match(r'^ {4}\S', l)]
+    parts = {k: v for k, v in names.items() if k != 'T'}
+    if 'T' in names and len(parts) >= 2:
+        t_ = names['T']
+        where = Counter(n for v in parts.values() for n in set(v))
+        both = sum(1 for c in where.values() if c > 1)
+        total = sum(len(v) for v in parts.values())
+        empty = sorted(k for k, v in parts.items() if not v)
+        desc = '＋'.join(f'{k} {len(v)}' for k, v in sorted(parts.items()))
+        if not empty and both == 0 and total == len(t_):
+            ok(f'分けた形：{desc}＝{total}（Tests の Category!=FullLength {len(t_)}・重なり 0）')
         else:
-            fail(f'分けた形：H {len(h)}＋R {len(r_)}≠{len(t_)} か H が空か重なり {both}＝filters.sh の H と R の filter を確かめる（scripts/instruments/suite/filters.sh）')
+            fail(f'分けた形：{desc}＝{total}≠{len(t_)} か空の組 {empty} か重なり {both}＝filters.sh の split_filter を確かめる（scripts/instruments/suite/filters.sh）')
 
 
 # ---------- 6 savetest と leakhunt ----------

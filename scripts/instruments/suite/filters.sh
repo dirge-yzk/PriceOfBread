@@ -29,3 +29,26 @@ pob_filter() {
   done
   printf '%s\n' "Category!=FullLength&($out)"
 }
+# (spd1201) 記録用の試験の組（Collection("Instruments")・DisableParallelization＝プロセスの中で 1 本ずつ）を、時間でプロセスに分けて同時に流す（split_suite.sh と ident.sh の腕 t が読む 1 か所）。
+#   名の並び SPLIT_NAMES と、名ごとの絞り方 split_filter <名>。POB_SPLIT=2 で旧の 2 本（H と R＝上の FILTER_H・FILTER_R）へ戻す口。
+#   H1・H2＝HEAVY_CLASSES の 2 クラスを 1 本ずつ。I1・I2＝残りの記録用の試験のクラスを、試験の時間で 2 組に分けた物（c160lw・c160im の tests_H/R.trx の平均で約 365 秒ずつ・貪欲法）。
+#   R＝それ以外の全て（並べて回る試験と、どの組にも書いていない記録用の試験のクラス）。組に無いクラス（新しく足したクラス・名を変えたクラス）は R に入る＝落ちない（R が遅くなるだけ）。
+#   静的な状態はプロセスごと（split_one.sh が TEMP と結果のフォルダを分ける）＝組の中は今までどおり 1 本ずつ。数の確かめは split_suite.sh（名ごとの --list-tests の和＝Category!=FullLength の数）と trx_sum.py。
+SPLIT_I1="ArrearsOnePredicateTests ArrearsUnderLimitPrevMonthTests BasisxInstrumentTests CapinvInstrumentTests CedeRuleInstrumentTests ClearingFillInstrumentTests ClearingThrottleScanTests CollapsePeaceTests ColonyPettyEntryTests ConsDepartTests CorncfInstrumentTests CornintInstrumentTests CoupGateNanMarkTests CpeaceColumnsTests CwendInstrumentTests DevaluationCapReliefTests DiscontentReaderTests DiscoveryClockInstrumentTests DiscoveryContactMechanismTests EmptyPopEstateTests FempInstrumentTests FlowMInstrumentTests HabitLogisticTests HyenaBranchTests InheritIntentTests InpFillTests InstrumentsMonTests InstrumentsTablesSelectTests InvadeInstrumentTests LandShareCrownTests LandfixInstrumentTests LandsaleInstrumentTests LrlockInstrumentTests MilitaryWarMultContactTests MintregInstrumentTests MoTrendInitTests NationalismUnificationInstrumentTests NextCapitalHomeFirstTests PopPreferenceTests PriceLevelPressureTests ProdcapInstrumentTests RailByRegionTests RkInstrumentTests RouteKmTests RuleInstrumentTests RuleOnsetInstrumentTests RulePowerAllocTests RulePowerTests SatReadersToDiscontentTests SecessionTreasuryShareTests SilverParityInstrumentTests SoldierToVacantSeatHookTests SubstInstrumentTests TradeInstrumentTests TradeSkipC4Tests TradeSkipC4dTests TradeT1Tests TsregInstrumentTests U4InstrumentTests UrbanFlowRealTests WarExitFromCapacityTests WarInstrumentTests WarWearyPoliticsCutTests WarsVerdictColumnTests"
+SPLIT_I2="BillBlockedColumnsTests BuyShadowInstrumentTests CaInstruments1206Tests CapSkipSellerPotentialTests CapacityAnchorTests CearnInstrumentTests CearnTradeColumnsTests CessionInstrumentTests CessionUnifiedTests CivilWarArmsDemandTests ClearingLowerBoundTests ClearingScopePriceTests ConsumptionEntryTests CrownPcInstrumentTests DependencyCycleTests DiscontentSplitTests DiscoveryClockTests EmptyPopDebtFirstTests FactionFloorRegionTests FactoryIdeologyInstrumentTests FoodLedgerTests ForcedPeaceBlankTests FsxTests HabitTests ImposeAndCrownSourceTests InstrumentsArmsTests InvfinInstrumentTests KmComponentTests LandSaleTests LandShareTests LandbaseInstrumentTests LawPreferenceDirectionTests LawstepInstrumentTests LordstatD1aTests LordstatInstrumentTests MerchInstrumentTests MineCapInstrumentTests NationgoodOutputEventTests NoContactWarExitTests PaySalesMerchantTests PopCloseInstrumentTests PopulationInstrumentTests PortlmInstrumentTests PowerCenterTests PrdsShadowTests PriceLevelCeilFreeTests RailNeedByOutputTests RecipeoutInstrumentTests ScalarDeletionTests SecessionLaborLawInstrumentTests SinkgoodInstrumentTests SmallFixes471Tests SoldierVacancyFromZeroTests StateProcureLedgerTests TrRailNationalPhiTests TradeBilateralInstrumentTests TradePhase0Tests TransportInstrumentTests TreasLedgerInstrumentTests UrxInstrumentTests WarLuckZeroTests WriterRatchetTests ZeroPopSkipTests"
+if [ "${POB_SPLIT:-5}" = 2 ]; then SPLIT_NAMES="H R"; else SPLIT_NAMES="H1 H2 I1 I2 R"; fi
+_split_or() { local c o=""; for c in $1; do o="${o:+$o|}FullyQualifiedName~PriceOfBread.Tests.$c."; done; printf '%s' "$o"; }
+_split_not() { local c o=""; for c in $1; do o="$o&FullyQualifiedName!~PriceOfBread.Tests.$c."; done; printf '%s' "$o"; }
+split_filter() {
+  local h1 h2
+  h1=${HEAVY_CLASSES%% *}; h2=${HEAVY_CLASSES#* }
+  case "$1" in
+    H)  printf '%s\n' "$FILTER_H" ;;
+    H1) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$h1")" ;;
+    H2) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$h2")" ;;
+    I1) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$SPLIT_I1")" ;;
+    I2) printf 'Category!=FullLength&(%s)\n' "$(_split_or "$SPLIT_I2")" ;;
+    R)  if [ "$SPLIT_NAMES" = "H R" ]; then printf '%s\n' "$FILTER_R"; else printf 'Category!=FullLength%s\n' "$(_split_not "$HEAVY_CLASSES $SPLIT_I1 $SPLIT_I2")"; fi ;;
+    *) echo "split_filter: 知らない名 $1" >&2; return 2 ;;
+  esac
+}

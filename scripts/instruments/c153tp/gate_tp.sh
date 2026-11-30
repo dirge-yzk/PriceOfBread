@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # (1426) c153tp 突然変異（台本だけ・使い捨て）：bash gate_tp.sh <after の作業フォルダ> <出力フォルダ>
+# (spd1201) この台本は旧の 2 本（H と R）の形の突然変異＝filters.sh の既定が 5 本になったので POB_SPLIT=2 で回す（下で export）。
+export POB_SPLIT=2
 # μ1（重複）・μ2（欠け）・μ3（Ui を和に入れない）は trx_sum.py の赤、μ1'・μ2'・μ4 は split_suite.sh の list-tests の確かめ（STOP）の赤。
 export PYTHONUTF8=1
 AW=${1:?after の作業フォルダ}; OUT=${2:?出力}; mkdir -p $OUT
