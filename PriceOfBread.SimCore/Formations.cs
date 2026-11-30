@@ -93,7 +93,7 @@ public static class Formations
         new FormationRule("大ネーデルラント", Tier: 2,
             BaseNames: ["ネーデルラント"], CultureIs: null, ReligionIs: null, ExcludeBaseNames: null,
             RequiredAll: ["アムステルダム", "ブリュッセル", "リール"],
-            AnyOfSet: ["ロッテルダム", "ハーグ", "ユトレヒト", "ケルン"], AnyOfMin: 2,
+            AnyOfSet: ["ロッテルダム", "ケルン"], AnyOfMin: 2,
             NewCapital: "アムステルダム"),
 
         new FormationRule("ユーゴスラビア", Tier: 2,

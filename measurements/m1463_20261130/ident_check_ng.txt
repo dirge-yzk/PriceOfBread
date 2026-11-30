@@ -1,0 +1,40 @@
+=== 恒等の判定（測った種で一致） c158fe（2026-11-30 07:45:23）===
+測った木：D:/PoB_work/wt_c158fe（HEAD 3811053ed・未コミット 5 本）
+基準の設定：D:/PoB_work/wt_c158fe/scripts/instruments/ident/ident.cfg
+宣言： tests_delta=5
+腕 a：rc=0 end=2026-11-30 05:36:02
+腕 b：rc=0 end=2026-11-30 06:08:20
+腕 t：rc=0 end=2026-11-30 05:14:26
+腕 s：rc=0 end=2026-11-30 05:31:40
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：420c90ef5228d3e3
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: 420c90ef5228d3e3
+[素の 5 種] b5_ia_5.txt 対 b5_20261130_m1462
+  ○ 全行バイト一致（181 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261130_m1462.cost
+  ○ 件数の行 45 本・推定 226.4 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: 420c90ef5228d3e3
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261130_m1462_ins
+  ○ 全行バイト一致（184 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261130_m1462_ins.cost
+  ○ 件数の行 45 本・推定 223.5 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_c158fe/out_ib_10/ins  対  基準 E:/PoB_work/keep_1462/base_ins
+  刈り済みの表 1712 本は manifest の生の sha1 と基準が一致（バイト一致に数える）
+  基準 1822 本・腕 1822 本・バイト一致 1802 本
+  既知の揺れの列だけが違う表 20 本：burscan_s:seconds×10・clock_s:worldTotalPerMonth@kind=C×10
+  ○ 計器の表は恒等（バイト一致 1802・既知の揺れ 20・宣言された増減 0）
+  内訳：共通の表 1822 本＝バイト一致 1802＋既知の揺れ 20＋列が増えた 0＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 0＋宣言の無い違い 0＋その他 0（和 1822）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261130_m1462.txt（タグの行を除く）
+  ○ タグの行以外が一致（4261 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 84 件・新しい 0・外れた 0（基準 rd:D:/PoB_work/wt_c158fe/measurements/ng1462_20261130:m1462）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3400（基準 3395+5 を宣言）・FullLength 4（基準 4）
+  ○ 分けた形：H 135＋R 3033＝3168（Tests の Category!=FullLength 3168・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等

@@ -85,8 +85,7 @@ public static partial class Instruments
             foreach (var rule in Formations.Rules)
             {
                 if (System.Array.IndexOf(Formations.UnificationV1, rule.NewName) < 0 || rule.Tier <= p.FormationTier) continue;
-                bool elig = (rule.BaseNames is not null && System.Array.IndexOf(rule.BaseNames, p.BaseName) >= 0) || (rule.CultureIs is not null && rule.CultureIs == p.Culture);
-                if (!elig || (rule.ExcludeBaseNames is not null && System.Array.IndexOf(rule.ExcludeBaseNames, p.BaseName) >= 0)) continue;
+                if (!Formations.IdentityEligible(p, rule)) continue;
                 int direct = 0, dep = 0;
                 foreach (var name in rule.RequiredAll)
                 {
