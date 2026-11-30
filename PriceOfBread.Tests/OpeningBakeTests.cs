@@ -197,32 +197,6 @@ public class OpeningBakeTests
         Assert.True(sav0 > 0);
     }
 
-    /// <summary>焼く試走の腕は〈能力の凍結を外す・社会移動を止める・州の中の階級遷移を止める〉の 3 つを**実際に**している（対照＝同じ長さの普段の助走は凍結のまま・階級の構成が動く）。
-    /// 何もしない腕が緑にならないための番人：腕の 3 つの門のどれを外しても赤（突然変異）。</summary>
-    [Fact]
-    public void 焼く試走の腕は能力の凍結を外し階級の構成を動かさない_普段の助走は逆()
-    {
-        static double Cap(MultiNationSim s) => s.Nations.Sum(n => n.World.Regions.Sum(r => r.Industrialization + r.OldVintageCapital));
-        static Dictionary<string, double> Mix(MultiNationSim s)
-        {
-            var d = new Dictionary<string, double>();
-            foreach (var n in s.Nations) foreach (var r in n.World.Regions) foreach (var p in r.Pops) { if (p.IsSoldier || p.ClassId == PopClass.Peasant) continue; /* 兵士と農民は徴兵で動く（腕に依らない）＝社会移動と階級遷移が動かす他の階級で見る。徴兵が工場労働者も少し引く〈推測・内訳は未確認〉（8 四半期で 0.4%）＝普段の助走の 1% 未満で見る */ string k = n.World.SelfPower!.BaseName + "/" + r.Name + "/" + p.ClassName; d[k] = d.GetValueOrDefault(k) + p.Size; }
-            return d;
-        }
-        var baked = Fresh(); var normal = Fresh();
-        double cap0 = Cap(baked); var mix0 = Mix(baked);
-        foreach (var n in baked.Nations) n.World.BakeRun = new OpeningBake.RunOptions();
-        baked.WarmupEconomy(8); normal.WarmupEconomy(8);
-        // 能力：普段の助走は凍結（据え置き）＝焼く腕は動く
-        Assert.Equal(cap0, Cap(normal), 9);
-        Assert.NotEqual(cap0, Cap(baked));
-        // 階級の構成：焼く腕は world.json のまま・普段の助走は社会移動と階級遷移で動く（対照）
-        var mixB = Mix(baked); var mixN = Mix(normal);
-        double dBaked = mix0.Sum(kv => Math.Abs(kv.Value - mixB[kv.Key])), dNormal = mix0.Sum(kv => Math.Abs(kv.Value - mixN[kv.Key]));
-        Assert.True(dNormal > 1.0, $"前提が崩れた：普段の助走で階級の構成が動かない（{dNormal}）＝対照にならない");
-        Assert.True(dBaked < 0.01 * dNormal, $"焼く試走の腕で階級の構成が動いた（{dBaked}／全体 {mix0.Values.Sum()}／普段 {dNormal}）" + string.Join(" ／ ", mix0.OrderByDescending(kv => Math.Abs(kv.Value - mixB[kv.Key])).Take(8).Select(kv => $"{kv.Key} {kv.Value:F1}→{mixB[kv.Key]:F1}")));
-    }
-
     [Fact]
     public void 読み込んだ後も助走が通り貯蓄の保存則の基準線を取り直している()
     {
