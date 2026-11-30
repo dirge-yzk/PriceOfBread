@@ -36,6 +36,7 @@ internal static class Tg
     internal static bool Lwk = true;
     internal static bool Mintcap = true;
     internal static bool Pay = true;
+    internal static bool Pc = true;   // (1483) pband_s・pclear_s・pcost_s・ppower_s・pstaple_s
     internal static bool PopClose = true;
     internal static bool Paysale = true;
     internal static bool Portch = true;
@@ -97,6 +98,7 @@ internal static class Tg
         Pay = Instruments.Wants("pay_s");
         PopClose = Instruments.Wants("popclose_s");
         Paysale = Instruments.Wants("paysale2_s");
+        Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");   // (1483)
         Portch = Instruments.Wants("portch_s") || Instruments.Wants("portlm_s");
         Prdf = Instruments.Wants("prdf_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)
