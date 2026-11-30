@@ -43,4 +43,28 @@ public class CapitalMatchesReferenceTests
         var sh = qing.Regions.Single(r => r.Name == "上海");
         Assert.NotEqual(0, sh.Id);
     }
+
+    /// <summary>(1486) c161cp：露・ビルマ・西山朝の 1783 年の都は国の座標の都（露＝サンクトペテルブルク・ビルマ＝アマラプラ〔1783 年の遷都〕・西山朝＝フエ〈推〉）。
+    /// 期待の出所＝試験に書いた名・places.json（Places.Coord）・world.json の国の座標（NationConfig.Latitude/Longitude）。実際＝world.json の並びから構築した世界の Regions[0]。</summary>
+    [Theory]
+    [InlineData("ロシア", "サンクトペテルブルク", "モスクワ")]
+    [InlineData("ビルマ", "アマラプラ", "ラングーン")]
+    [InlineData("西山朝", "フエ", "ハノイ")]
+    public void T2_都は国の座標の都でIdは0_国の座標はその都の座標(string nation, string capital, string oldCapital)
+    {
+        var cfgs = WorldData.Nations();
+        int i = Array.FindIndex(cfgs, c => c.Name == nation);
+        Assert.True(i >= 0, $"試験の前提：world.json に「{nation}」がある");
+        var w = All.Value.Nations[i].World;
+        Assert.Equal(capital, w.Regions[0].Name);
+        Assert.Equal(0, w.Regions[0].Id);
+        var old = w.Regions.Single(r => r.Name == oldCapital);
+        Assert.NotEqual(0, old.Id);
+        var cc = Places.Coord(capital); var oc = Places.Coord(oldCapital);
+        Assert.True(Geo.DistanceKm(cc.Lat, cc.Lon, oc.Lat, oc.Lon) > 300.0, $"試験の前提：{capital} と {oldCapital} の座標が見分けられない（{cc}・{oc}）");
+        Assert.Equal(cc.Lat, w.Latitude);
+        Assert.Equal(cc.Lon, w.Longitude);
+        double dCfg = Geo.DistanceKm(cfgs[i].Latitude, cfgs[i].Longitude, cc.Lat, cc.Lon);
+        Assert.True(dCfg < 50.0, $"「{nation}」の world.json の国の座標が都 {capital} から {dCfg:F0}km");
+    }
 }

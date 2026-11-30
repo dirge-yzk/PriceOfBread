@@ -699,18 +699,6 @@
    "initialSerfEmancipation": "None",
    "provinces": [
     {
-     "city": "モスクワ",
-     "rule": [0.65, 0.33, 0.0, 0.02],
-     "share": 0.16898757,
-     "resources": [
-      36,
-      11
-     ],
-     "culture": "ロシア",
-     "religion": "正教",
-     "coastal": false
-    },
-    {
      "city": "サンクトペテルブルク",
      "rule": [0.8, 0.18, 0.0, 0.02],
      "share": 0.10602715,
@@ -721,6 +709,18 @@
      "culture": "ロシア",
      "religion": "正教",
      "coastal": true
+    },
+    {
+     "city": "モスクワ",
+     "rule": [0.65, 0.33, 0.0, 0.02],
+     "share": 0.16898757,
+     "resources": [
+      36,
+      11
+     ],
+     "culture": "ロシア",
+     "religion": "正教",
+     "coastal": false
     },
     {
      "city": "リガ",
@@ -2545,18 +2545,6 @@
    "initialSerfEmancipation": "Limited",
    "provinces": [
     {
-     "city": "ラングーン",
-     "rule": [0.42, 0.43, 0.0, 0.15],
-     "share": 0.45,
-     "resources": [
-      93,
-      11
-     ],
-     "culture": "ビルマ",
-     "religion": "上座部仏教",
-     "coastal": true
-    },
-    {
      "city": "アマラプラ",
      "rule": [0.48, 0.49, 0.0, 0.03],
      "share": 0.55,
@@ -2567,6 +2555,18 @@
      "culture": "ビルマ",
      "religion": "上座部仏教",
      "coastal": false
+    },
+    {
+     "city": "ラングーン",
+     "rule": [0.42, 0.43, 0.0, 0.15],
+     "share": 0.45,
+     "resources": [
+      93,
+      11
+     ],
+     "culture": "ビルマ",
+     "religion": "上座部仏教",
+     "coastal": true
     }
    ],
    "latitude": 21.9,
@@ -2657,24 +2657,24 @@
    "treasuryMonths": 2.5,
    "provinces": [
     {
-     "city": "ハノイ",
-     "rule": [0.2, 0.55, 0.0, 0.25],
-     "share": 0.73,
-     "resources": [
-      93,
-      14
-     ],
-     "culture": "ベトナム",
-     "religion": "儒仏",
-     "coastal": true
-    },
-    {
      "city": "フエ",
      "rule": [0.35, 0.45, 0.0, 0.2],
      "share": 0.27,
      "resources": [
       93,
       26
+     ],
+     "culture": "ベトナム",
+     "religion": "儒仏",
+     "coastal": true
+    },
+    {
+     "city": "ハノイ",
+     "rule": [0.2, 0.55, 0.0, 0.25],
+     "share": 0.73,
+     "resources": [
+      93,
+      14
      ],
      "culture": "ベトナム",
      "religion": "儒仏",

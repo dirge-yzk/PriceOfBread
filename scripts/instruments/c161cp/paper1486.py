@@ -3,6 +3,7 @@
 # 使い方: python paper1486.py <生のフォルダ> [種の数=10]
 import csv, sys, os, math
 csv.field_size_limit(10**9)
+sys.stdout.reconfigure(newline="\n")   # 出力を LF に（Windows の文字モードの CRLF を避ける）
 D = sys.argv[1]; NS = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 NEW = {"ロシア": "サンクトペテルブルク", "ビルマ": "アマラプラ", "西山朝": "フエ"}
 OLD = {"ロシア": "モスクワ", "ビルマ": "ラングーン", "西山朝": "ハノイ"}
