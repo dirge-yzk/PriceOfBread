@@ -64,6 +64,7 @@ public class CapitalMatchesReferenceTests
         Assert.True(Geo.DistanceKm(cc.Lat, cc.Lon, oc.Lat, oc.Lon) > 300.0, $"試験の前提：{capital} と {oldCapital} の座標が見分けられない（{cc}・{oc}）");
         Assert.Equal(cc.Lat, w.Latitude);
         Assert.Equal(cc.Lon, w.Longitude);
+        // 50km の照合はデータどうし（world.json の国の座標と都の州）の一致を見るだけで、史実は確かめない（西山朝は国の座標そのものがフエを選んだ根拠）。
         double dCfg = Geo.DistanceKm(cfgs[i].Latitude, cfgs[i].Longitude, cc.Lat, cc.Lon);
         Assert.True(dCfg < 50.0, $"「{nation}」の world.json の国の座標が都 {capital} から {dCfg:F0}km");
     }

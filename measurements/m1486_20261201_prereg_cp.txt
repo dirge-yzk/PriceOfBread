@@ -100,3 +100,11 @@
 - 記録（nearest1474.py）：国の座標に一番近い州が 1 番目と違う国 3→0。
 - 雛形の ③ 腕 Z（ident）は回さない＝データの線で旗の器が無い（[0]・前例 c159qc）。合流の腕 Z はこの線の枝を入れない木で回す。--tests-delta +3。
 - 腕 B の盤面：OpeningBakeEnabled の既定は 0（Coefficients.p06_rank_discovery.cs:106）・MultiNationSim.cs:443 は旗が正のときだけ OpeningBake.Apply を呼ぶ＝腕 B は焼いた表を読まない＝inputHash の赤 2 本は盤面に効かない（後半の担当が回す前に同じ grep で確かめる）。
+
+[追記 2]（腕の前の反証役の点検〔低 3 件〕の反映・腕 B の前・門と止める線は変えない・〈形の変え直し〉に数えない）
+- 低 1（[2′] の出典）：
+  - 露：サンクトペテルブルクは 1712〜1918 年の帝都（1728〜32 年はモスクワ）。出典の名＝Encyclopaedia Britannica の項〈Saint Petersburg〉。この回の中で原文を開いて読み直してはいない（担当の知識と名の挙げ）。
+  - ビルマ：ボードーパヤーが 1783 年 5 月にアヴァからアマラプラへ遷都。出典の名＝Encyclopaedia Britannica の項〈Amarapura〉と G. E. Harvey〈History of Burma〉（1925）。同じく原文は読み直していない。
+  - 西山朝：書き直す。フエ（フースアン）は 1775〜1786 年は鄭氏の手にあり、1783 年の西山朝の領ではない。フエを選んだのは史実の推定ではなく、world.json の国の座標（フエ）とデータ（1 番目の州）を揃えるための選択＝〈史実の都ではない〉。[2′] の〈推〉はこの意味に読み替える。[8] の〈確証なし×バランスを壊す〉の読みは変えない（西山朝は確証なしの側）。
+- 低 2（T2 の 50km）：T2 の注に〈データどうしの一致を見るだけ・史実は確かめない〉の 1 行を足した（試験だけ・Assert は変えない）。
+- 低 3（inputHash の赤 2 本のまま腕 B）：腕 B の直前に grep で確かめた。Coefficients.p06_rank_discovery.cs:106 `OpeningBakeEnabled = 0`・MultiNationSim.cs:443 は `if (_coef.OpeningBakeEnabled > 0) OpeningBake.Apply(this)` だけ。batch.sh・measure.sh・Runner に OpeningBakeEnabled を立てる所は無い（scripts/ の当たりは c134bi・hz4_490 の旧い台本だけで腕 B は使わない）。＝腕 B は焼いた表を読まない。
