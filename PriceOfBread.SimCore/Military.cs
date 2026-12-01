@@ -207,7 +207,9 @@ public static class Military
                     continue;
                 }
                 double amt = Math.Min(give, need), s0 = src.Size;
+                if (insOn) Instruments.ClsMilBegin(src, pops[j]);   // (1502) clsflow_s の soldierRedistK
                 MoveCohort(src, pops[j], amt, c);
+                if (insOn) Instruments.ClsMilEnd(w, src, pops[j]);
                 if (insOn) Instruments.PopMove(Instruments.PopMoveKind.Garrison, w.Regions[i], w.Regions[j], s0 - src.Size);   // (1271) popclose_s の garrisonInK／OutK
                 give -= amt; need -= amt;
             }
@@ -240,9 +242,12 @@ public static class Military
         if (pool < 1e-9) return;
         amount = Math.Min(amount, pool * 0.5);
         double da = Math.Min(amount * (sa / pool), sa), db = Math.Min(amount * (sb / pool), sb);
-        MoveCohort(a, soldier, da, c, draftHi);
-        MoveCohort(b, soldier, db, c, draftHi);
         bool insOn = Instruments.On;
+        if (insOn) Instruments.ClsMilBegin(a, soldier);   // (1502) clsflow_s の draftInK／OutK
+        MoveCohort(a, soldier, da, c, draftHi);
+        if (insOn) { Instruments.ClsMilEnd(w, a, soldier); Instruments.ClsMilBegin(b, soldier); }
+        MoveCohort(b, soldier, db, c, draftHi);
+        if (insOn) Instruments.ClsMilEnd(w, b, soldier);
         double insMa0 = insOn ? (a?.Militancy ?? 0) : 0, insMb0 = insOn ? (b?.Militancy ?? 0) : 0;   // (1206) 計器 soldiervac_s の強制の徴募の列（On の時だけ）
         if (conscription && c.ConscriptGrievanceRate > 0)
         {
