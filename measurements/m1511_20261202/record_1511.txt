@@ -2,9 +2,9 @@
 枝 c167cb（main d71f08e97 から）。SimCore・App・Display・Runner は 0 行。
 作ったフォルダ：D:/PoB_work/wt_c167cb・D:/PoB_work/wt_c167cb_mut（使い捨て・片付けた）・D:/PoB_work/c167cb_work（片付けた）。
 足した Assert（PriceOfBread.Tests/ClsflowInstrumentTests.cs・+8 行・−0 行・[Fact] は足さない＝試験の数の差 0）：
-  T14 :497〜:500 国×四半期の Σ ruralUrbanInK＝Σ ruralUrbanOutK（相対 1e-6・徴募の対と同じ形）・:502 対照（出の和＞1e-3）・:493 和の変数
+  T14 :498〜:500 国×四半期の Σ ruralUrbanInK＝Σ ruralUrbanOutK（相対 1e-6・徴募の対と同じ形）・:503 対照（出の和＞1e-3）・:493 和の変数
   T15 :569 |農村の行の ruralUrbanOutK−都市の行の ruralUrbanInK|≦Tol
-  T16 :585 |都市の行の ruralUrbanOutK−農村の行の ruralUrbanInK|≦Tol
+  T16 :584 |都市の行の ruralUrbanOutK−農村の行の ruralUrbanInK|≦Tol
 消した物：0。書き換えた既存の Assert：0。
 突然変異（mutation.txt）：μ0 緑・μ1 μ2 μ3 で T14・T15・T16 赤（T14 は足した Assert の文）・μ4（追記 1）で T15・T16 が前の形は緑・新しい形は赤。
   外れた予言 2 つ：〈μ3 は前の形で緑のまま〉（前の形でも赤）・〈μ4 は前の形で 16 本とも緑〉（不変条件の人口保存が先に赤）。A14 だけが拾う突然変異は 5 本の中に無い。
