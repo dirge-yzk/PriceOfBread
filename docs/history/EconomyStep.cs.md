@@ -2449,3 +2449,6 @@
 `````text
 // 電化＋工業化由来の機械化で労働投入↓。LaborSaveRate=0で第2因子=1.0＝恒等。機械化度は所属州の量（旧 Producer.Mechanization の写しは2026-09-11に削除＝home は生産者の所属州を渡す）
 `````
+
+## (1507) c166fb（旗 DomesticServiceMarketRation の焼き込み）
+- 旗 DomesticServiceMarketRation（旧 1・(433) で点火・Coefficients.p08_audit_soldiers.cs）を焼き込んで消した：役務の優先配分の条件は `&& !(gi == Catalog.DomesticServiceId)`、満足度の重みは `foodTier || gi == Catalog.DomesticServiceId ? 0.0 : …`（どちらも旧の式の旗 1 の側・bool の項だけ）。§237 の注の〈旗が立つと〉は当時の字。番人 DomesticServiceRationTests。
