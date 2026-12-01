@@ -1037,6 +1037,7 @@ public sealed partial class InternationalMarket
                         bestKmA = bestPos >= 0 ? candK![bestPos] : 0;
                     }
                     keepBest = false;
+                    if (insOnC) Instruments.PcLanded(nations[ni].World, g, guard, scopeFell, bestA, bestDelA, lp, restrict, (bestA < 0 || !(lp > bestDelA)) && restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12);   // (1483) 最良の着値の記録（読むだけ）
                     if (bestA < 0 || !(lp > bestDelA))
                     {
                         if (restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; resS = headS; resPrev = -1; if (MultiNationSim.TimeOn) CntScopeFallbacks++; continue; }
@@ -1185,6 +1186,7 @@ public sealed partial class InternationalMarket
                     else { candN--; candS[bestPos] = candS[candN]; candD![bestPos] = candD[candN]; candK![bestPos] = candK[candN]; candF![bestPos] = candF[candN]; }
                 }
                 if (ts is not null) ts.Exit(tsWhy);
+                if (insOnC) Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage);   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
                 if (!thin && dealtN > 0) { var keep = new Region[dealtN]; Array.Copy(dealtTmp, keep, dealtN); m.ClearPartners = keep; }
                 if (Instruments.On) { Instruments.ScopeRow(this, nations[ni].World, scopeCls, dealtRow, scopeFell, scopeThr, nFill - scopeFill0); Instruments.ScopeRowX(this, nations[ni].World, tr[t].r, nFill - scopeFill0, nInv - scopeInv0, nBest - scopeBest0, nSkipLB - scopeSkip0); }
                 if (!dealtRow) m.ClearFailLp = lp;

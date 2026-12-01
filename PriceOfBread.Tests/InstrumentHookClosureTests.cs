@@ -225,6 +225,7 @@ public class InstrumentHookClosureTests
         [InlineData("War", "invade_s,warband_s,warentry_s,warpair_s,warpolity_s,wars_s")]   // (1268) 束
         [InlineData("Habitlg", "habitlg_s")]   // (1268) 束
         [InlineData("Capskip", "capskip_s")]   // (1337) 束（(1329) c139sm で足した Tg.Capskip の群）
+        [InlineData("Pc", "pband_s,pclear_s,pcost_s,ppower_s,pstaple_s")]   // (1483) 束（Tg.Pc の群＝月と清算の置き場を分け合う 5 表）
         [InlineData("Invfin", "invfin_s,invfinr_s")]   // (1478) 束（Tg.Invfin の群）
         [InlineData("Invfin/Invfin", "invfin_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
         [InlineData("Invfin/Invfinr", "invfinr_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
@@ -250,7 +251,7 @@ public class InstrumentHookClosureTests
     }
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
-    private static readonly string[] ClosedAccs = ["AibAccs", "EqAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "CscAccs", "PopCloseAccs", "SoldierVacAccs", "IvfAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "EdDiags", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CmStates", "BxNats", "BxRegs", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
+    private static readonly string[] ClosedAccs = ["PcMonthAccs", "PcClearAccs", "PrcSinks", "AibAccs", "EqAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "CscAccs", "PopCloseAccs", "SoldierVacAccs", "IvfAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "EdDiags", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CmStates", "BxNats", "BxRegs", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
 
     /// <summary>(1322) 四半期の末に表を書いて置き場を空にする物（全表の走りの末でも 0＝〈全表で溜まる〉の対照は取れない）。選ばない走りで溜まっていないことだけを見る。外すと入口の閉じ（HabitLgStep）を外したとき赤になる。</summary>
     private static readonly string[] ClearedAtQuarterEnd = ["HabitlgAccs"];

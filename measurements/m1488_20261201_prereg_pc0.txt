@@ -1,0 +1,49 @@
+事前登録 (1488) c162pc0＝値段と費用の手術の段 S0 の計器 5 表の出し直し（恒等の線・予言 0）
+＝線の事前登録 measurements/m1483_20261201_prereg_pc0.txt（枝 origin/c161pc0＝643cd5ced・付録 A の写しと追記 1）の〈追記 2〉（2026-12-01・書き手 Fable 5.2）。
+基点 1edbb40d4・枝 c162pc0・worktree D:/PoB_work/wt_c162pc0。腕は回さない（自前の ident は回さない＝合流の腕 Z が判定する）。
+
+[1] 線の種類
+- 恒等の線・予言 0。SimCore の計算の行は 0 行の変化（足すのは計器の部分クラス 1 本・Instruments.cs の呼び 3 行・Tg.Pc の 2 行・BilateralMarket.cs の insOnC の中の呼び 2 行＝(1483) のまま）。
+- 浮動小数の順序が変わる箇所：0。旗・係数・World の欄・セーブの欄：0。
+- 追記 1 から直す字：試験の数 3436→3435（Category!=FullLength の今の基準）・基点 4c1bfd9a4→1edbb40d4・ident.cfg:245→:249（TESTS_NONFULL）・名簿 measurements/m1482_20261201/s11_tables.txt→measurements/m1487_20261201/s11_tables.txt（この回は名簿に足さない＝合流の仕事）・基線 m1482→m1487（b5_20261201_m1487・b10_20261201_m1487_ins・b10s11_20261201_m1487_ins）。
+- 試験の数の予言：3435＋23＝3458（Tests.Ui を含む Category!=FullLength）。新しい木で --list-tests で数え直し、追記 3 に書く。
+
+[2] この回に変える物（(1483) の 10 コミットの上に足す直し 2 つ）と読み手
+- 載せ方：origin/c161pc0 の 10 コミット（4c1bfd9a4..643cd5ced）を古い順に cherry-pick する。衝突の予言＝PriceOfBread.Tests/ValueCountRatchetTests.cs だけ（main は ob の "SimCore" 744、pc0 は "Instruments" 423→424）＝両方を残す。
+- 直し A（held_pc0 の推奨①）：Region.State の読みを外す。
+  - PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs:88 `if (r.State != RegionState.Active) continue;` を消す。
+  - PriceOfBread.Tests/InstrumentsPricecostTests.cs:372 の `Count(r => r.State == RegionState.Active)` を `Count` へ、:505 の `First(x => x.State == RegionState.Active)` を `First()` へ。
+  - 恒真の根拠（基点 1edbb40d4 で grep）：SimCore で RegionState を書く行は Model.cs:624 の初期値 `= RegionState.Active` だけ。ほかは読み（Discovery.cs 9・InstrumentsClock.cs 1・MultiNationSim.cs 1＝許可表の数のとおり）。InstrumentsPricecostTests.cs に State を書く行は無い。＝外しても表の値は変わらない見込み。外して値が変わる盤面が出た時だけ ScalarDeletionTests の許可表へ理由つきで 1 行足し、追記 3 に書く。
+- 直し B（推奨②）：InstrumentsPricecostTests.cs:498・:499 の年の配列（`new[] { 1790, 1850, 1880, 1913, 1950 }`・`new[] { 1789, 1791, 1914 }`）を、クラスの `private static readonly int[] PcYearsOn = [...]`・`PcYearsOff = [...]` の宣言へ移す。Assert の式とリテラルの値は変えない。
+  - 当たっていた規則：GoodIdGuardTests の Rules の〈無名の整数の配列〉（`\bnew\s*(?:int)?\s*\[\s*\]\s*\{…\}`）。2 件＝:498 と :499 の見込み（線のフルスイートで確かめる）。
+  - 宣言の形 `int[] 名 = [n, …];` は、同じ番人の別の検出（自己検査の行 `int[] fuels = [81, 82];`）に当たる恐れがある。当たった時は、番人に当たらない形（要素を 1 つずつ足す・InlineData の Theory にはしない＝試験の数を変えない）へ直し、選んだ形を追記 3 に書く。番人の許可表（Allowed）には足さない。
+- 消す物・改名する物：無し（読み手の grep は要らない）。App・Display・Runner：0 行。POB_COEF の名・SaveGame の名の表：触れない。
+- 他の線との重なり：c162tr（Transport.cs・Model.cs:93・TransportInstrumentTests ほか）・c162sx（Meritocracy.cs・Coefficients.p08_audit_soldiers.cs・DormantIdentityTests ほか）とファイルの重なりは無い。ValueCountRatchetTests.cs の "Instruments" の行はこの線だけ。WriterRatchetTests.cs は触れない見込み。
+
+[3] 試験・突然変異・走査の番人
+- 足す試験：InstrumentsPricecostTests（付録 A [3] の試験 1〜21＝22 本）＋閉じの番人の束の行 1＝23。この回に新しく足す試験は 0。
+- 突然変異：scripts/instruments/c161pc0/mut.py の 36 本を新しい木で回し直す（閉じの 2 本＝`if (!Tg.Pc) return;` を外す・`Pc = false` を含む）。結果は measurements/m1488_20261201/mutation.txt。予言＝36 本とも赤。:88 の continue を消したことで的の字が無くなる突然変異・同値になる突然変異があれば名指す（緑が出たら同じ線で試験を足して赤を確かめる）。
+- 走査の番人（㉘）の点検：工業化度の読み手の許可表＝触れない。`new MoneyStock(`＝0 件。route_anchors.tsv の鍵の行＝触れない。WriterRatchetTests の宣言の表＝触れない。
+- 書き換える件数の予言（㉑）：ValueCountRatchetTests の "Instruments" 423→424（追記 1 のまま・衝突の解消で "SimCore" 744 は main のまま）。ScalarDeletionTests の許可表 0 行。GoodIdGuardTests の許可表 0 行。OnDoubleReadScanTests 0。DormantIdentityTests 0。
+- 回す物：㉘ の固定の束（filters.sh の FIXED28_CLASSES）＋ScalarDeletionTests・GoodIdGuardTests・InstrumentsPricecostTests・InstrumentHookClosureTests・OnDoubleReadScanTests → split_suite.sh のフルスイート 1 回（SKIPINS=1・中の savetest と leakhunt）。
+
+[4] 宣言（ident.sh の旗の字のまま・合流がそのまま腕 Z に渡す）
+- `--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak`（--tests-delta は数え直した数で追記 3 に確定する）。
+- 合流の腕 Z（段 2・全表）で素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器の表の差は足した 5 表だけ。BilateralMarket.cs に 2 行足すので、flow_s の呼び出し位置と行番号つきの経路の名は ident の行の写しで読む（宣言は要らない＝(1472) の前例）。
+- .cost：計器なしは全ての項で 0 秒。計器つきの秒は記録だけ。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉（宣言の外の違い 0）・突然変異が予言のとおり赤・㉘ の束と足した試験とフルスイートが緑（ScalarDeletionTests と GoodIdGuardTests を含む・savetest は最終行が〈savetest OK〉で値の違い 0）なら採る。
+- 入れない物：S1・S2a・動力・S3〜S6・MarketFlow.cs・EconomyStep の式・BilateralMarket.cs の insOnC の外・名簿 s11_tables.txt・Transport.cs・Meritocracy.cs・App・Display・Runner。
+
+### 追記 3（2026-12-01・実装と試験の後・合流の腕 Z の前・書き手 Fable 5.2）
+- 載せ方：cherry-pick（origin/c161pc0 の 10 コミットを古い順）。衝突は予言のとおり ValueCountRatchetTests.cs だけ＝"Instruments" 424（pc0 の行）と "SimCore" 744（main の行）の両方を残した。
+- 直し A：予言のとおり 3 行（計器 1・試験 2）。ScalarDeletionTests の許可表には足していない（0 行）。値が変わる盤面は出なかった（試験 22 本と閉じの番人は緑のまま）。
+- 直し B：`private static readonly int[] PcYearsOn = [1790, 1850, 1880, 1913, 1950];`・`PcYearsOff = [1789, 1791, 1914];`（クラスの頭）。GoodIdGuardTests は緑（許可表 0 行・別の検出にも当たらなかった）。当たっていた 2 件は :498 と :499 の〈無名の整数の配列〉（配列を移した後に緑＝ほかの当たりは無い）。
+- 試験の数（--list-tests）：InstrumentsPricecostTests 22＋閉じの番人の束の行 1＝23。Category!=FullLength は Tests 3226＋Tests.Ui 232＝3458（3435＋23・予言のとおり）。FullLength 4。
+- 宣言（確定）：`--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak`。
+- ㉘ の束＋走査の束＋足した試験＋閉じの番人（scripts/instruments/c162pc0/t28.sh・木 eff85ba25）：合計 430・失敗 0・合格 429・スキップ 1。
+- フルスイート（split_suite.sh・SKIPINS=1・5 本の同時の流し・木 eff85ba25）：measurements/m1488_20261201/suite_eff85ba25.txt。和 3458・合格 3456・失敗 0・スキップ 2・赤の名なし・list との欠け 0。savetest の行は〈savetest OK〉（最大相対差 0.0E+000）。leakhunt は保存則違反なし。POB_SPLIT=2 は使っていない。
+- 突然変異：36 本とも赤（measurements/m1488_20261201/mutation.txt）。消した :88 の行を戻す突然変異は同値（回していない）。
+- 件数の番人の書き換え：ValueCountRatchetTests.cs の "Instruments" 423→424（(1483) のまま・★(764)）。ほかは 0。
+- 腕：回していない（生は無い）。
