@@ -112,7 +112,7 @@ public class DormantIdentityTests
         // ★HealthcareLiteracyGateOff（(1222) c123k3 K03 医療の min から識字の項を外す）は 2026-11-19 に 1 で腕 B の木へ＝この表から外した（(1227) で旗ごと焼いた＝RetiredFields・番人は HealthcareLiteracyGateTests）。
         // ★JobSearchLiteracyOff（(1269) c130k15 K15 職探しの率から識字の倍率を外す）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（(1276) で旗ごと焼いた＝RetiredFields・番人は JobSearchLiteracyOffTests）。
         "EndowmentCostFollowsScarcity",    // ★器（2026-09-08）＝賦存倍率<1（非産地0.4）の州の自己費用を上げる（同上）。0＝上げない＝厳密恒等
-        "TargetStockByDemand",          // ★器（(1510) c167tf）＝在庫の目標と望ましい在庫を需要に比例（床を外す）。0＝旧の max(床, …)＝厳密恒等
+        // ★TargetStockByDemand（(1510) c167tf 在庫の目標と望ましい在庫を需要に比例）は 2026-12-02 に 1 で腕 M の木へ＝この表から外した（旗 0 の経路の番人は TargetStockByDemandTests の突然変異 μ3 と合流の腕 Z）。
         // ★RecipeCostFollowsProductivity（(328) 流れG ①＝動力の別レシピの自己費用を生産性の比で割る）は 2026-10-14 (331) の合流で**点火**＝この表から外した。
         // ★FacilityBuildOutlayIncludesMaterial（裁定②の安全弁）は 2026-09-27 線2 で**点火**（旗ごと削除）＝この表から外した。
         // ★PriceLawSupplyIncludesStock と TradeBuyerSolvesAtUnitPrice は 2026-09-08 に 1.0 で**対で点火**（腕 price2b）＝この表から外した。
