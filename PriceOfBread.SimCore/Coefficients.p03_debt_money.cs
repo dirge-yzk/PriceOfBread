@@ -131,8 +131,6 @@ public sealed partial class Coefficients
     public Share CapitalExportFrac = new(0.10);          // 資本余剰国が対外投資に回す投資家貯蓄の割合
     public RatePerQuarter CapitalDividendRatePerQuarter = new(0.02);        // 外資への四半期配当率（ForeignCapitalIn に対し・本国へ送金＝外資のコスト）
     public double CapitalDividendFromHostRent = 0;   // 確証なし（形 B は AI の推奨・金利生活者のポンプの同族の読み手 (794)）
-    public double CapitalCouponUnpaidWriteDown = 1;   // 確証なし（AI の推奨）・事前登録 measurements/m815_20261104_prereg_fl.txt
-    public double CapitalClaimCancelFromLedger = 1;   // 正で両側が同じ数（double の引き算の丸め・1e-9 級の吸収で持ち主の側だけが落ちる片側の書き込みを閉じる）・新しい係数なし・新しい状態なし
     public RatePerQuarter CapitalFlightRatePerQuarter = new(0.15);          // 資本逃避：毎四半期 ForeignCapitalIn×これ×(1−信用) が本国送還（信用崩壊で急増）
     public double CapitalContagion = 0.6;            // 伝染：危機国の割合×これだけ世界の資本意欲が縮む（サドンストップ）
     public double CapitalCreditFloor = 0.5;          // 信用の床：収益率＝伸びしろ×(これ+(1−これ)×信用)

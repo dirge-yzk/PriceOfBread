@@ -31,23 +31,13 @@ public class HabitTests
         Assert.True(z.Forms); Assert.False(z.Active);
     }
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 中毒度の更新は成長_減衰_0から上限の手の算術(double logistic)
+    [Fact]
+    public void 中毒度の更新は成長_減衰_0から上限の手の算術()
     {
-        // (820) 旗 OpiumAddictionLogistic を引数にした（旗 0 の行は今の算術と判定のまま・旗 1 の行は形 H の手の算術）
-        var h = Habit.Of(new Coefficients { OpiumAddictionLogistic = logistic }, Catalog.OpiumId);
-        if (logistic == 0)
-        {
-            Assert.Equal(0.079, h.Forms ? Habit.NextStock(h, 0.05, 0.3) : double.NaN, 12);   // 0.05＋0.1×0.3−0.02×0.05
-            Assert.Equal(Math.Min(0.2862, h.Cap), Habit.NextStock(h, 0.19, 1.0), 12);                           // 0.19＋0.1−0.0038＝0.2862 → 上限 0.2
-        }
-        else
-        {
-            Assert.Equal(0.0715, h.Forms ? Habit.NextStock(h, 0.05, 0.3) : double.NaN, 12);  // 0.05＋0.1×0.3×(1−0.05/0.2)−0.02×0.05
-            Assert.Equal(0.1912, Habit.NextStock(h, 0.19, 1.0), 12);                          // 0.19＋0.1×1.0×(1−0.95)−0.0038
-        }
+        // (1517) 旗 OpiumAddictionLogistic の焼き込み：形 H の手の算術だけ（旧の線形の値 0.079 と違うことは HabitLogisticTests が名乗る）
+        var h = Habit.Of(new Coefficients(), Catalog.OpiumId);
+        Assert.Equal(0.0715, h.Forms ? Habit.NextStock(h, 0.05, 0.3) : double.NaN, 12);  // 0.05＋0.1×0.3×(1−0.05/0.2)−0.02×0.05
+        Assert.Equal(0.1912, Habit.NextStock(h, 0.19, 1.0), 12);                          // 0.19＋0.1×1.0×(1−0.95)−0.0038
         Assert.Equal(0.0098, Habit.NextStock(h, 0.01, 0.0), 12);                         // 消費が無ければ 2% ずつ減る
         Assert.Equal(0.0, Habit.NextStock(h, 0.0, 0.0), 12);
         // 習慣性の無い財の行（全て 0）：在庫は 0 に潰れる（行を持たない財では呼ばれない＝呼び手の Forms で守る）
@@ -181,12 +171,11 @@ public class HabitTests
     private static MultiNationSim MakeMatch() => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], 1789UL, _ => new UtilityAgent());
 
     /// <summary>英の最初の活きた州に中毒度 0.05 を置いて <paramref name="quarters"/> 四半期。計器を出すなら opium_s の読み先を返す。最後の英の州の中毒度と国庫のビット列も返す。</summary>
-    internal static (long Digest, string? Dir) RunMatch(int quarters, bool instr, double? logistic = null)
+    internal static (long Digest, string? Dir) RunMatch(int quarters, bool instr)
     {
         string? dir = instr ? System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_opium_" + Guid.NewGuid().ToString("N")) : null;
         if (instr) Instruments.Configure(dir, null);
         var sim = MakeMatch();
-        if (logistic is not null) foreach (var nat in sim.Nations) nat.World.Coef.OpiumAddictionLogistic = logistic.Value;   // (820) 形 H の旗を明示して回す
         var uk = sim.Nations[2].World;
         var seeded = uk.Regions.First();
         seeded.OpiumAddiction = 0.05;

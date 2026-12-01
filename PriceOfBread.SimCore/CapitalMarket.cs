@@ -105,11 +105,11 @@ public static class CapitalMarket
             double flight = System.Math.Min(w[i].ForeignCapitalIn.Value, (w[i].ForeignCapitalIn * c.CapitalFlightRatePerQuarter.Value * (1.0 - cred[i])).Value);
             double fciPreFlight = w[i].ForeignCapitalIn.Value, ftPreFlight = flightTotal;
             if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); flightTotal += flight * e[i]; }
-            if (c.CapitalClaimCancelFromLedger > 0 && flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];
+            if (flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];
             if (Instruments.On) { Instruments.CpwdMark(nations, i, 1, flightTotal); Instruments.InvfinMark(nations, i, 2); }
             double divFci0 = w[i].ForeignCapitalIn.Value, divSav0 = Instruments.On ? InvestorSavings(w[i]) : 0; double div = c.CapitalDividendFromHostRent > 0 ? HostRentDividend(w[i]) : (w[i].ForeignCapitalIn * c.CapitalDividendRatePerQuarter.Value).Value;
             double divPaid0 = 0; if (div > 1e-9) { divPaid0 = TakeGold(w[i], div); taken[i] += divPaid0; } if (Instruments.On) Instruments.DivhostRecord(nations, i, e[i], divFci0, divSav0, div, divPaid0);
-            if (c.CapitalCouponUnpaidWriteDown > 0) { double divWo = System.Math.Min(div - divPaid0, w[i].ForeignCapitalIn.Value); if (divWo > 1e-9) { double fciPreWo = w[i].ForeignCapitalIn.Value; w[i].ForeignCapitalIn -= new MoneyStock(divWo); flightTotal += (c.CapitalClaimCancelFromLedger > 0 ? fciPreWo - w[i].ForeignCapitalIn.Value : divWo) * e[i]; } }
+            { double divWo = System.Math.Min(div - divPaid0, w[i].ForeignCapitalIn.Value); if (divWo > 1e-9) { double fciPreWo = w[i].ForeignCapitalIn.Value; w[i].ForeignCapitalIn -= new MoneyStock(divWo); flightTotal += (fciPreWo - w[i].ForeignCapitalIn.Value) * e[i]; } }
             if (Instruments.On) { Instruments.CpwdRow(nations, i, divPaid0, flightTotal); Instruments.InvfinMark(nations, i, 3); }
         }
         ProbeDiff("逃避配当");
