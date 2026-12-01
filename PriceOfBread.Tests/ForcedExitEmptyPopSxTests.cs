@@ -138,4 +138,18 @@ public class ForcedExitEmptyPopSxTests
         Assert.Equal(0.0, b.A.Size);
         AssertConserved(b, x);
     }
+
+    /// <summary>(1490) c162sx 項 1b：B の側（T10・T11 の盤面）の旗 0 の対照。焼き込みの前に両側を確かめるための行＝旗の焼き込みのコミットで消す。</summary>
+    [Theory]
+    [InlineData(false)]   // T10 の盤面（A が無い）
+    [InlineData(true)]    // T11 の盤面（A が閉じた）
+    public void T12_旗0ではT10とT11の盤面で兵は動かない(bool closedA)
+    {
+        var b = Make(0, 100, 1, war: true);
+        if (closedA) b.A.Closed = true; else b.C.SoldierRecruitClassA = 999;
+        var x = Step(b);
+        Assert.Equal(0.0, x.Lost);
+        Assert.Equal(0.0, b.A.Size);
+        Assert.Equal(0.0, b.B.Size);
+    }
 }
