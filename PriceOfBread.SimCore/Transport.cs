@@ -154,7 +154,7 @@ public static class Transport
         foreach (var r in w.Regions)
         {
             if (r.InvestorPopIndex < 0) continue;
-            double terrLay = 1.0, boughtUnits = 0;
+            double terrLay = 1.0;
             if (byReg)
             {
                 double need = target * RailNeedShare(w, basis, r);
@@ -204,22 +204,15 @@ public static class Transport
             {
                 if (gi < 0 || gi >= r.Markets.Length) continue;
                 if (!rail && gi != pick) continue;
-                var m = r.Markets[gi];
                 double mult = (!rail && gi == c.ShipTier2GoodId) ? steamMult : 1.0;
                 double want = perGood / mult;
-                double stk0 = 0, pr0 = 0;
-                if (rm is not null) { stk0 = m.Stock; pr0 = m.Price; }   // (1386) 計器の受け口（呼ぶ前の値を読むだけ）
                 double buy = InternationalMarket.Procure(w, r, gi, want, investor);
-                if (byReg) rm?.Procured(r, want, buy, stk0, pr0);
-                if (byReg && c.RailProcureNational > 0 && want - buy > 1e-9) { rm?.NatPre(w, r, gi, want - buy, investor); double natGot = ProcureNational(w, c, r, gi, want - buy, investor, target, basis); buy += natGot; rm?.NatPost(r, natGot); }   // (1414) 計器の呼び 2 行（読むだけ）   // (1407) 州の在庫で足りない分を同じ国の他の州から
                 if (buy <= 1e-9) continue;
                 double add = buy * c.TransportCapPerUnit * mult;
-                if (byReg) { r.RailTrack += add / terrLay; boughtUnits += buy; }
-                else if (rail) w.RailCapacity += add; else w.ShipCapacity += add;
+                if (rail) w.RailCapacity += add; else w.ShipCapacity += add;   // (1489) ここへ届くのは船と RailByRegion 0 の線路だけ（州の線路は上の BuyPaired）
                 addTotal += add;
                 if (!rail && gi == c.ShipTier2GoodId) addSteam += add;
             }
-            if (byReg) rm?.Post(r, boughtUnits);
         }
         return (addTotal, addSteam);
     }
@@ -307,7 +300,8 @@ public static class Transport
     /// 売り買いは Procure を売り手の州で呼ぶ（売り手の州の在庫・売り上げ・需要の記帳と、売り手の生産者への払いは州の調達と同じ道）。
     /// 運賃＝荷価×FreightRatePer10Mm×陸の等価距離÷DistanceNormKm。陸の等価距離は清算の陸の道（BilateralMarket.PairKmCore の viaLand）と同じ形＝道の距離×½×(両端の陸の倍率の和)・陸の倍率＝((1−φ)×馬の地形の費用＋φ×鉄道の地形の費用×RailCostFraction)×LandSeaCostRatio（清算の旗 RailByRegion の枝と同じ）。
     /// 運賃の払い先は清算の陸の運びの記帳（railRecv と freightPool）の形を国の中に写す：両端の鉄道の分（φ×鉄道の費用×LandSeaCostRatio÷両端の倍率の和）は端の州の投資家へ（買い手の州の分は払い手自身＝動かさない）・残りは国の商人へ。
-    /// 陸の道が無い州（座標が無い・道の距離が無限）からは買わない。戻り値＝買えた単位。</summary>
+    /// 陸の道が無い州（座標が無い・道の距離が無限）からは買わない。戻り値＝買えた単位。
+    /// (1489) 試験の口：エンジンの呼び手は無い（BuyToward の財ごとの道の呼びは届かない枝だった＝消した。エンジンは BuyPaired から NationalSource と ProcureNationalFrom を直に呼ぶ）。呼び手は RailProcureNationalTests だけ。</summary>
     internal static double ProcureNational(World w, Coefficients c, Region r, int gi, double deficit, Pop investor, double target, (double Even, double TotalPot) basis)
     {
         if (!(deficit > 1e-9) || !(c.LandRouteEnabled > 0)) return 0;

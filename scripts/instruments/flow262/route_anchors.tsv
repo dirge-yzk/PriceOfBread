@@ -10,7 +10,7 @@ MultiNationSim.cs	double paidCap = InternationalMarket.PaySales((w, [ip]), r, Ca
 MultiNationSim.cs	double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);	港の建設の工賃・国家ルート(国庫→労働の持分・PaySales)	
 Simulation.cs	double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);	造幣の床の金属の買い入れ(造幣局→生産者の持分・PaySales)	
 Transport.cs	InternationalMarket.Procure(w, r, fuelG, want, buyer);	汽船の燃料の買い付け(商人→生産者の持分・Procure)	
-Transport.cs	double buy = InternationalMarket.Procure(w, r, gi, want, investor);	船と線路の買い付け(投資家→生産者の持分・Procure)	
+Transport.cs	double buy = InternationalMarket.Procure(w, r, gi, want, investor);	船と線路の買い付け(投資家→生産者の持分・Procure)	(1489) ここへ届くのは船と RailByRegion 0 の線路だけ（州の線路は下の〈線路の対の買い付け〉の行）
 # ★(1477) c160tw：(1407) の国の中の買いと (1473) の対の買いの呼び（鍵が無かった＝flow_s の経路が名前なしで出ていた）
 Transport.cs	if (req > 1e-9) { m.LastDemand += want - req; buy = InternationalMarket.Procure(w, r, gi, req, investor); }	線路の対の買い付け・州の在庫(投資家→生産者の持分・Procure)	(1473) BuyPaired
 Transport.cs	double got = InternationalMarket.Procure(w, src, gi, take, investor);	線路の国の中の買い付け・他の州の在庫(投資家→売り手の州の生産者の持分・Procure)	(1407) ProcureNationalFrom
