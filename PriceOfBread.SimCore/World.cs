@@ -653,7 +653,6 @@ public sealed class World
     public double LastImmigrationDemand { get; internal set; }
     public List<FactionState> Factions { get; } = [];        // F3a：持続する国内勢力（クラスタの永続化）。ParliamentEnabled世界のみFactions.Stepが更新
     public FactionState? RevoltingFaction { get; internal set; }   // F3b：進行中の内乱の主体（経済決着の要求源・SecedingRegionと同じ参照作法）
-    public DeterministicRng? FactionRng { get; internal set; }     // F3：変異の独立RNG系列（主系列・豊凶・疫病と分離＝較正/決定論に非干渉。〔履歴 World.cs#103〕
     public int FactionMutations { get; internal set; }             // 診断カウンタ（leanバッチでも数える＝GoldSuspensions同型）
     public double RebelArmsSpent { get; internal set; }            // 休眠（RebelArmsMarketEnabled=0）では書き手が走らず0のまま〔履歴 World.cs#104〕
     public int FactionRevolts { get; internal set; }               // 診断カウンタ：F3b内乱の発火数

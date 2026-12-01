@@ -27,7 +27,7 @@ public class FactionFloorRegionTests
         Assert.Equal(0.05, c.FactionCohesionGrowth);  // T3・T-A の手計算の前提
         Assert.Equal(0.0, c.RebelArmsMarketEnabled);
         Assert.Equal(0.0, c.RevoltVoiceFloor);
-        Assert.True(w.ParliamentEnabled && w.FactionRng is not null, "前提：Factions.Step が走る世界");
+        Assert.True(w.ParliamentEnabled, "前提：Factions.Step が走る世界");
         Assert.True(w.Regions.Count >= 2, "前提：州が 2 つ以上");
         w.Suffrage = Suffrage.None;
         foreach (var r in w.Regions)

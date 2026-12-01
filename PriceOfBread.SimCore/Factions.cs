@@ -23,7 +23,7 @@ public static class Factions
 
     public static void Step(World w, Coefficients c)
     {
-        if (!w.ParliamentEnabled || w.FactionRng is null) return;
+        if (!w.ParliamentEnabled) return;
         double totalPop = w.TotalPopulation;
         if (totalPop <= 1e-9) return;
 
