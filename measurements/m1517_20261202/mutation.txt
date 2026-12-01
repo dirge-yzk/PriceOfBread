@@ -1,0 +1,17 @@
+# (1517) c168g6 突然変異の結果（台本 scripts/instruments/c168g6/mut.py・木 D:/PoB_work/wt_c168g6_mut）
+# 突然変異	回した数	赤の数	赤の名（; 区切り）
+mu0（突然変異なし（対照））	150	0	なし
+mu1（CapitalMarket の利札の書き落としを外す（外資の負債を落とさない））	150	5	CapitalCouponWriteDownTests.利札の落としの端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ; CapitalCouponWriteDownTests.払えない時は未払いと同じ額だけ外資の負債と持ち主の対外資産が減る; CapitalCouponWriteDownTests.旗1でも受け皿の側の外資の負債の減りは旧の規則の額から刻みの半分以内_利札も逃避も; CapitalCouponWriteDownTests.未払いが外資の負債より大きい時は外資の負債が0で止まり対外資産も同じ額だけ減る; FiscalTests.外資の配当と逃避は投資家までしか払わない_払えない逃避は債権ごと消える(writeDown: 1)
+mu2（CapitalMarket の逃避の額の取り直し（台帳の差）を外す）	150	1	CapitalCouponWriteDownTests.逃避の端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ
+mu2b（CapitalMarket の利札の足す額を台帳の差から落とした額へ戻す）	150	2	CapitalCouponWriteDownTests.利札の落としが外資の負債に吸収された時_旗1は持ち主の対外資産も動かない; CapitalCouponWriteDownTests.利札の落としの端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ
+mu3（Habit.NextStock を旧の線形の式へ戻す）	150	4	HabitLogisticTests.ロジスティックの表は旗0で実際が旧_旗1で実際が新_釣り合いの破り0_在庫はd以下; HabitLogisticTests.形Hの在庫はdの内に留まり_釣り合いを越えない_一定の消費では釣り合いへ収束する; HabitLogisticTests.形Hの更新は手の算術_挟みは0からd_dが無限大では線形とビットで一致; HabitTests.中毒度の更新は成長_減衰_0から上限の手の算術
+mu4（Pop.Take の額の床を 1e-12 へ戻す）	150	7	LandsaleInstrumentTests.T10_床の旗; TakeDustFloorTests.旗1の微小な取り立ては保有の比で配り_負の貯蓄を作らない; TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 1.0000000000000001E-15); TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 1.0000000000000001E-18); TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 1E-13); TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 9.9999999999999998E-17); TakeDustFloorTests.清算の決済で塵の債務が返り手形の門が開く
+mu4b（計器の写し InstrumentsLandsale だけ床を 1e-12 へ戻す）	150	1	LandsaleInstrumentTests.T10_床の旗
+mu5（EmptyPopEstate.Core を頭で return させる）	150	10	BillBlockedColumnsTests.相続の段の直後の人の居ない債務者を数え_返し以外で減った債務を別に出す; EmptyPopDebtFirstTests.人の居るPOPが無い州でも返し_残りは動かさない; EmptyPopDebtFirstTests.旗0では債務に触れず今の相続のまま; EmptyPopDebtFirstTests.計器の列は返した額と商人の債務を読む; EmptyPopDebtFirstTests.貯蓄が債務に足りなければ貯蓄の全額を返し_残りの債務は持ち越して相続しない; EmptyPopDebtFirstTests.貯蓄が債務に足りれば相続の前に全額返し_残りだけが相続人へ; EmptyPopDebtFirstTests.返した後も家計の与信は国のPOPの債務の和に等しい; EmptyPopEstateTests.人の居ないPOPの在庫は同じ州の人の居るPOPへ人数の比で移り和は保たれる; EmptyPopEstateTests.末尾の受け手の人数がごく小さくても1人あたりの受け取りは1本; EmptyPopEstateTests.計器の列は移った額を読み_出と入りが州の中で閉じる
+mu6（計器の写し InstrumentsCpwd の旧の落としの額を 0 に固定する）	150	0	なし
+mu7（計器の列 logisticFlag の字を 0 にする）	150	1	HabitLogisticTests.ロジスティックの表は旗0で実際が旧_旗1で実際が新_釣り合いの破り0_在庫はd以下
+# ---- 試験を 1 本足した後（51f42197a・CpwdftInstrumentTests を束に足した）の回し直し＝対照と μ6 だけ
+mu0（突然変異なし（対照））	151	0	なし
+mu6（計器の写し InstrumentsCpwd の旧の落としの額を 0 に固定する）	151	1	CpwdftInstrumentTests.利札の落としの行は旧の規則の額と台帳の差を書く
+# 注：μ6 は 7c4c31ac2 で緑（上の行）→ CpwdftInstrumentTests を足して赤。間の 86f44fd05 の回（D:/PoB_work/c168g6_work/mutation_add.txt）は足した試験の盤面の誤り（国の係数に逃避 0 を置き忘れ）で対照も赤＝51f42197a で直した。
+# 予言との突き合わせ：μ1・μ2・μ2b・μ3・μ4・μ4b・μ5 は事前登録 [3] の名のとおり赤（μ1 は端数の 1 本と〈受け皿の側〉の 1 本・μ3 は〈形Hの在庫は…〉・μ5 は BillBlockedColumnsTests の 1 本が予言より多く赤）。μ7 は足した突然変異（列の字）＝赤。

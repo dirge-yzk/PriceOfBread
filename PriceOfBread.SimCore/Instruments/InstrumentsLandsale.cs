@@ -284,7 +284,7 @@ public static partial class Instruments
         double price = net > 0 && rate > 0 ? 12.0 * net / rate : 0.0;   // 計器の写し：月の純の地代×12÷年の金利
         double phi = price > 0 ? System.Math.Min(System.Math.Min(v / price, 1.0), sumS / price) : 0.0;
         // ΣS・φ・値段は塵込みのまま（SellOne と同じ）。〔履歴 InstrumentsLandsale.cs#10〕
-        double floor = c.TakeFloorPositive > 0 ? 0 : 1e-12;
+        double floor = 0;
         double copy = 0;
         if (phi > 0)
             foreach (var j in buyers)

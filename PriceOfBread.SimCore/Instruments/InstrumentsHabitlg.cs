@@ -93,7 +93,7 @@ public static partial class Instruments
                 if (!HabitlgAccs.TryGetValue(r, out var a)) continue;
                 if (a.HasPrev && a.PrevCoef is not null) HabitLgTrans(a, a.PrevCoef, a.PrevS, a.PrevPc, r.OpiumAddiction);
                 if (a.Seen)
-                    sb.Append(string.Join('	', q.ToString(inv), w.Year.ToString(inv), i.ToString(inv), NameOf(w), r.Name, a.Months.ToString(inv), HabitcapR(w.Coef.OpiumAddictionLogistic),
+                    sb.Append(string.Join('	', q.ToString(inv), w.Year.ToString(inv), i.ToString(inv), NameOf(w), r.Name, a.Months.ToString(inv), "1",
                         HabitcapR(a.Months > 0 ? a.PcSum / a.Months : 0), HabitcapR(a.Months > 0 ? a.PcMin : 0), HabitcapR(a.PcMax), HabitcapR(r.OpiumAddiction), HabitcapR(a.StockMax),
                         HabitcapR(a.OldLast), HabitcapR(a.LogLast), a.Trans.ToString(inv), a.OldMis.ToString(inv), a.LogMis.ToString(inv), a.Viol.ToString(inv), HabitcapR(a.ViolMax),
                         a.Pin.ToString(inv), a.Floor.ToString(inv), a.OverD.ToString(inv))).Append('\n');

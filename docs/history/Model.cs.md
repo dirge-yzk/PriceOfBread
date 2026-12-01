@@ -726,6 +726,7 @@
 ````
 
 ## L360 T `if (!(take > (coef is not null && coef.TakeFloorPositive > 0 ? 0 : 1e-12)) || !(held > 1e-`
+- (1517) c168g6：焼き込み＝今の行は `if (!(take > 0) || !(held > 1e-9)) return 0;`（旗 TakeFloorPositive は消した・係数なしの呼びも同じ規則＝引数 coef の読み手は 0）。下の注は消す前の字。
 ````
 // ★(984) 旗 TakeFloorPositive＞0：動かす額が正なら動かす（0＜額≦1e-12 の塵の債務も返る）・旗 0／coef null＝今の床 1e-12・保有の床は両方で同じ
 ````

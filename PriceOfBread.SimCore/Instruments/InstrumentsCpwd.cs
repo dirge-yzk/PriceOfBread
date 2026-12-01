@@ -80,7 +80,7 @@ public static partial class Instruments
         double cr = _cpwdCr[i], ft0 = _cpwdFt0[i], ft1 = _cpwdFt1[i];
         double flOld = System.Math.Min(f0, f0 * c.CapitalFlightRatePerQuarter.Value * (1.0 - cr)); if (!(flOld > 1e-9)) flOld = 0;
         double woOld = 0;
-        if (c.CapitalCouponUnpaidWriteDown > 0) { woOld = System.Math.Min(f1 * c.CapitalDividendRatePerQuarter.Value - paid, f1); if (!(woOld > 1e-9)) woOld = 0; }
+        { woOld = System.Math.Min(f1 * c.CapitalDividendRatePerQuarter.Value - paid, f1); if (!(woOld > 1e-9)) woOld = 0; }
         double flLed = f0 - f1, woLed = f1 - f2;
         double ledF = ft0 + flLed * e, ledC = ft1 + woLed * e;
         bool osF = ledF != ft1, osC = ledC != ftAfterCoupon;

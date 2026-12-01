@@ -3,6 +3,7 @@
 見出しの数字は 1cd66aae5 の行番号。W＝行ぜんたいの注・T＝コードの後ろの注。
 
 ## L4-8 W 直後 `internal static class EmptyPopEstate`
+- (1517) c168g6：焼き込み＝旗 EmptyPopEstate は消した（Core の頭の return の行は注へ置き換えた＝行の数は同じ）。下の注の〈旗 … ＞ 0 のとき〉は消す前の字。
 ````
 /// <summary>★(848) 線 c69eh：人の居ない POP の口座のお金の相続 R1（★(839) ② の (a)・作者 2026-11-05〈作者「全て推奨で」で推奨を採った〉・確証なし・事前登録 measurements/m848_20261105_prereg_eh.txt）。
 /// 旗 <see cref="Coefficients.EmptyPopEstate"/> ＞ 0 のとき、国の全ての州で、人数 ≦1e-12（<see cref="Pop.Blend"/> の門と同じ）で在庫が正の POP の在庫の全額を、

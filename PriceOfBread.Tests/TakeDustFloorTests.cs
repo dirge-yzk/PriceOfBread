@@ -6,14 +6,13 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(984) c89dd ⑬ 塵の債務：Pop.Take（重み null の枝）の額の床（旗 <see cref="Coefficients.TakeFloorPositive"/>）の番人。事前登録 measurements/m984_20261109_prereg_dd.txt [1]。
-/// 旗 1＝動かす額が正なら動かす（0＜額≦1e-12 の返しも動く）・旗 0＝今の床 1e-12。保有の床（held ＞1e-9）は両方の旗で残す。読むのは払い手の国の係数。
+/// <summary>(984) c89dd ⑬ 塵の債務：Pop.Take（重み null の枝）の額の床（旗 TakeFloorPositive は (1517) で焼き込み）の番人。事前登録 measurements/m984_20261109_prereg_dd.txt [1]。
+/// 動かす額が正なら動かす（0＜額≦1e-12 の返しも動く）・旧の床 1e-12 は消した。保有の床（held ＞1e-9）は残る。
 /// 期待は試験が置いた債務と貯蓄から手で決める（エンジンの式を写さない）。返しの経路は清算の決済 ①（BilateralMarket・Bank.Lend の負の額）と同じ Bank.Lend。</summary>
 [Collection("Instruments")]
 public class TakeDustFloorTests
 {
     private static MultiNationSim Gt() => new([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
-    private static void Flag(MultiNationSim sim, double v) { sim.Coef.TakeFloorPositive = v; foreach (var n in sim.Nations) n.World.Coef.TakeFloorPositive = v; }   // World.Coef は国ごと別インスタンス
     private static Pop Payer(World w) => w.Regions.SelectMany(r => r.Pops).First(p => p.Size > 1e-6);
 
     /// <summary>決済 ① と同じ返し（返す額＝min(債務, max(0, 貯蓄))）を Bank.Lend の負の額で 1 回。</summary>
@@ -26,7 +25,7 @@ public class TakeDustFloorTests
     [InlineData(1e-18)]
     public void 旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(double dust)
     {
-        var sim = Gt(); Flag(sim, 1); var w = sim.Nations[0].World; var p = Payer(w);
+        var sim = Gt(); var w = sim.Nations[0].World; var p = Payer(w);
         p.SetSavings(2e-9); p.Debt = new MoneyStock(dust);
         double loans0 = w.Bank!.HouseholdLoans.Value, sav0 = p.Savings.Value;
         Settle(w, p);
@@ -35,26 +34,10 @@ public class TakeDustFloorTests
         Assert.True(Math.Abs((loans0 - w.Bank!.HouseholdLoans.Value) - dust) <= 1e-12 * Math.Max(1, Math.Abs(loans0)), $"家計の与信の減り {loans0 - w.Bank!.HouseholdLoans.Value} が返した額 {dust} と違う");
     }
 
-    [Theory]
-    [InlineData(1e-13)]
-    [InlineData(1e-15)]
-    public void 旗0は今の床のまま_塵の債務は動かない(double dust)
+    [Fact]
+    public void 保有の床は両方の旗で残る()
     {
-        var sim = Gt(); Flag(sim, 0); var w = sim.Nations[0].World; var p = Payer(w);
-        p.SetSavings(2e-9); p.Debt = new MoneyStock(dust);
-        double loans0 = w.Bank!.HouseholdLoans.Value, sav0 = p.Savings.Value;
-        Settle(w, p);
-        Assert.Equal(dust, p.Debt.Value);
-        Assert.Equal(sav0, p.Savings.Value);
-        Assert.Equal(loans0, w.Bank!.HouseholdLoans.Value);
-    }
-
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 保有の床は両方の旗で残る(double flag)
-    {
-        var sim = Gt(); Flag(sim, flag); var w = sim.Nations[0].World; var p = Payer(w);
+        var sim = Gt(); var w = sim.Nations[0].World; var p = Payer(w);
         p.SetSavings(5e-10); p.Debt = new MoneyStock(1e-13);   // 保有 ≦1e-9＝取り立ては 0
         Settle(w, p);
         Assert.Equal(1e-13, p.Debt.Value);
@@ -64,7 +47,7 @@ public class TakeDustFloorTests
     [Fact]
     public void 旗1でも額がNaN_0_負なら動かない()
     {
-        var c = new Coefficients { TakeFloorPositive = 1 };
+        var c = new Coefficients();
         var a = new Pop { Size = 1, Savings = new MoneyStock(3e-9) };
         foreach (double x in new[] { double.NaN, 0.0, -1e-15, double.NegativeInfinity })
         {
@@ -78,7 +61,7 @@ public class TakeDustFloorTests
     [Fact]
     public void 旗1の微小な取り立ては保有の比で配り_負の貯蓄を作らない()
     {
-        var c = new Coefficients { TakeFloorPositive = 1 };
+        var c = new Coefficients();
         var a = new Pop { Size = 1, Savings = new MoneyStock(3e-9) }; var b = new Pop { Size = 1, Savings = new MoneyStock(1e-9) };
         var taken = new List<double>();
         double moved = Pop.Take([a, b], 4e-13, taken: taken, coef: c);
@@ -86,35 +69,22 @@ public class TakeDustFloorTests
         Assert.True(Math.Abs(taken[0] - 3e-13) <= 1e-12 * 3e-13 && Math.Abs(taken[1] - 1e-13) <= 1e-12 * 1e-13, $"保有の比で配っていない（{taken[0]}・{taken[1]}）");
         Assert.True(Math.Abs((3e-9 - a.Savings.Value) + (1e-9 - b.Savings.Value) - moved) <= 1e-12 * 4e-9, "貯蓄の減りの和が動いた額と違う");
         Assert.True(a.Savings.Value > 0 && b.Savings.Value > 0);
-        // 対照：旗 0 と係数なし（試験の直接の呼び）は今の床＝動かない
+        // (1517) 係数なしの直の呼びも同じ規則で動く（旧は床 1e-12 で動かなかった＝4e-13 ＜ 1e-12）
         var a0 = new Pop { Size = 1, Savings = new MoneyStock(3e-9) };
-        Assert.Equal(0.0, Pop.Take([a0], 4e-13, coef: new Coefficients { TakeFloorPositive = 0 }));
-        Assert.Equal(0.0, Pop.Take([a0], 4e-13));
-        Assert.Equal(3e-9, a0.Savings.Value);
+        Assert.True(4e-13 < 1e-12);
+        Assert.Equal(4e-13, Pop.Take([a0], 4e-13));
+        Assert.Equal(3e-9 - 4e-13, a0.Savings.Value);
     }
 
+    /// <summary>清算（Market.Step）を通す：商人の債務が塵（1e-15）で貯蓄が十分なら、決済 ① で返し切り、清算の頭で手形を振り出せる（計器 billBlockedDustClearings＝0）。
+    /// 旧の床（1e-12）では同じ盤面で塵が残り、手形を振り出せない清算に数えた（その陽性の対照は旗と一緒に消した＝床を戻す突然変異で赤）。盤面の作りは BillBlockedColumnsTests.RunClearing と同じ（旗を構築の後に全ての国へ置く）。</summary>
     [Fact]
-    public void 床は払い手の国の係数を読む()
-    {
-        var sim = Gt(); Flag(sim, 0); sim.Nations[0].World.Coef.TakeFloorPositive = 1;   // 国 0 だけ旗 1
-        var w0 = sim.Nations[0].World; var w1 = sim.Nations[1].World; var p0 = Payer(w0); var p1 = Payer(w1);
-        p0.SetSavings(2e-9); p0.Debt = new MoneyStock(1e-15); p1.SetSavings(2e-9); p1.Debt = new MoneyStock(1e-15);
-        Settle(w0, p0); Settle(w1, p1);
-        Assert.Equal(0.0, p0.Debt.Value);
-        Assert.Equal(1e-15, p1.Debt.Value);
-    }
-
-    /// <summary>清算（Market.Step）を通す：商人の債務が塵（1e-15）で貯蓄が十分なら、旗 1 は決済 ① で返し切り、清算の頭で手形を振り出せる（計器 billBlockedDustClearings＝0）。
-    /// 旗 0 は同じ盤面で塵が残り、手形を振り出せない清算に数える（陽性の対照）。盤面の作りは BillBlockedColumnsTests.RunClearing と同じ（旗を構築の後に全ての国へ置く）。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 清算の決済で塵の債務が返り手形の門が開く(double flag)
+    public void 清算の決済で塵の債務が返り手形の門が開く()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_c89dd_" + Guid.NewGuid().ToString("N")); Instruments.Configure(dir, "*");
         try
         {
-            var sim = Gt(); Flag(sim, flag);
+            var sim = Gt();
             sim.Coef.ClearingIdleSearchQuarters = 1;
             var gd = sim.Nations[0].World.Region.Goods
                 .First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain && Array.IndexOf(sim.Coef.MilitaryExportGoods, g.Id) < 0);
@@ -136,18 +106,10 @@ public class TakeDustFloorTests
             mer.Debt = new MoneyStock(1e-15); mer.SetSavings(1e4);
             var a = Instruments.CearnAccOf(buyer)!; a.Clear();
             sim.Market.Step(sim.Nations, sim.Coef);
-            if (flag > 0)
-            {
-                Assert.Equal(0, a.BillBlockedDust);
-                Assert.Equal(0, a.BillBlocked);
-                Assert.False(mer.Debt.Value > 0 && !(mer.Debt.Value > 1e-12), $"商人に塵の債務が残った（{mer.Debt.Value}）");
-            }
-            else
-            {
-                Assert.True(a.BillBlockedDust > 0, "陽性の対照が崩れた：旗 0 で塵の債務が手形を止めていない");
-                Assert.Equal(a.BillBlocked, a.BillBlockedDust);
-                Assert.Equal(1e-15, mer.Debt.Value);
-            }
+            Assert.True(1e-15 < 1e-12);   // 置いた塵は旧の床 1e-12 より小さい＝旧の規則では返せず手形が止まった
+            Assert.Equal(0, a.BillBlockedDust);
+            Assert.Equal(0, a.BillBlocked);
+            Assert.False(mer.Debt.Value > 0 && !(mer.Debt.Value > 1e-12), $"商人に塵の債務が残った（{mer.Debt.Value}）");
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
