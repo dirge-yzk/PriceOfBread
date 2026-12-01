@@ -767,6 +767,7 @@ public sealed partial class InternationalMarket
         double[]? sellCheap = cheapOn ? new double[nn] : null;
         double[]? subPay = cheapOn ? new double[tc] : null;
         bool a1On = c.TradeBuyBySupplyCurve > 0;   // (1144) T1 A-1
+        bool gapOn = c.TradeBuyFillsStockGap > 0;   // (1501) c165lk：値段の量 xPrice に在庫の目標の項（旗 0＝旧の式）
         long nA1 = 0, a1Tot = 0;
         if (a1On) { a1Tot = A1Index(tr, tc, gc, sc); nA1 += a1Tot; }
         var a1St = sc.A1St; var a1Pr = sc.A1Pr;
@@ -977,7 +978,7 @@ public sealed partial class InternationalMarket
                                     if (capSkipOn && priced)
                                     {
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
-                                        double xpS = m.LastDemand * Math.Pow(ratioS, twoEps) - (m.LastProduced + m.LastImport);
+                                        double xpS = gapOn ? m.TargetStock + m.LastDemand * Math.Pow(ratioS, twoEps) - m.LastProduced - m.Stock : m.LastDemand * Math.Pow(ratioS, twoEps) - (m.LastProduced + m.LastImport);   // (1501) X_lp は買い手の X と同じ式（旗 1＝在庫の目標の項）
                                         double xnS = a1On ? m.TargetStock + m.LastDemand * Math.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                                         double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
                                         if (g == c.OpiumGoodId && oban[ni]) xS *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
@@ -1082,12 +1083,12 @@ public sealed partial class InternationalMarket
                     double xPrice, xNeed;
                     if (a1On)
                     {
-                        xPrice = xPriceOn ? m.LastDemand * powVal - (a1Q + m.LastImport) : 0.0;
+                        xPrice = xPriceOn ? (gapOn ? m.TargetStock + m.LastDemand * powVal - a1Q - m.Stock : m.LastDemand * powVal - (a1Q + m.LastImport)) : 0.0;   // (1501) 旗 1：目標−在庫（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない）
                         xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
                     }
                     else
                     {
-                        xPrice = xPriceOn ? m.LastDemand * powVal - (m.LastProduced + m.LastImport) : 0.0;
+                        xPrice = xPriceOn ? (gapOn ? m.TargetStock + m.LastDemand * powVal - m.LastProduced - m.Stock : m.LastDemand * powVal - (m.LastProduced + m.LastImport)) : 0.0;
                         xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                     }
                     double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
