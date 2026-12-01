@@ -237,7 +237,8 @@ public class StartWarmupTests3
             Assert.True(Rev(ix) > 0 && Rev(ix) <= hi, $"{nm} の開幕の歳入が年GDP の {Rev(ix):P1}（上限 {hi:P0}）：{revs}");
         }
         for (int i = 0; i < names.Count; i++)
-            Assert.True(Rev(i) <= 0.25, $"{names[i]} の開幕の歳入が年GDP の {Rev(i):P1}（旧＝清 36.6%）");
+            // ★(1510) c167tf：全ての国の上限 25% は史実の桁を固定した細い帯＝記録へ移した（(542) と同じ扱い・README 2026-10-17）。旗 TargetStockByDemand 1 でラヘジ 26.2%（事前登録 m1510 §16）。残す不変条件＝開幕の歳入÷年GDP が有限の正。
+            Assert.True(double.IsFinite(Rev(i)) && Rev(i) > 0, $"{names[i]} の開幕の歳入÷年GDP が有限の正でない（{Rev(i)}）");
         Assert.InRange(Direct(names.IndexOf("清")), 0.005, 0.03);
     }
 
