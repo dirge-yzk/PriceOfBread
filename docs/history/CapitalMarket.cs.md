@@ -226,6 +226,7 @@
 ````
 
 ## L174 T `if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new Mone`
+- (1520) c169gr：行の最後の `flightTotal += flight * e[i];` を消した＝次の行が同じ条件で flightTotal を台帳の差から代入し直すので、書いて読まない足し算だった。行は残した。
 ````
 // 払えない分も債権ごと消える（C）＝下の還流で owner も同額減る＝Σ流入＝Σ対外保有の台帳整合（消えた請求権は金建てで数える）
 ````
