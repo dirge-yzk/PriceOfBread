@@ -168,6 +168,7 @@
 ## LandShareTaxSale
 - コード行 16・元の行 100・派生 いいえ
 - 行の写し：`    public double LandShareTaxSale = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝公売を立てない）を消した。土地税の払えない分は常に LandSale.Resolve へ回る。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(997) c91sl で 1 に点火（2 回目の腕・事前登録 measurements/m997_20261109_prereg_sl.txt・(991) の腕は門 G-L3 の写しの誤りで採らなかった・旗 0 の器は ident c90slz〈判定: 恒等〉）。土地の持ち分 B-1 段 1〜2（AI の案・確証なし・事前登録 measurements/m991_20261109_prereg_sl.txt）：> 0 のとき、土地税を払えない地代の受け手の持ち分を公売する（LandSale.Resolve・値段＝純の地代×12÷国債金利・買い手は同じ RGO の他の枠の受け手の貯蓄の割合・代金は国庫 OtherIn・法の門は農奴解放≠なし）。0＝今の形（1 ビットも変わらない）
@@ -176,6 +177,7 @@
 ## ColonyPettyEntryEmptyTarget
 - コード行 17・元の行 101・派生 いいえ
 - 行の写し：`    public double ColonyPettyEntryEmptyTarget = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝空の行き先を全て飛ばす）を消した。小営業の入口は空の商人の行き先を飛ばさない。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(1014) c94pe で 1 に点火（旗 0 の器は ident c94pez〈判定: 恒等〉・腕 B は事前登録の門で読む）。（AI の案・確証なし・事前登録 measurements/m1014_20261110_prereg_pe.txt）：> 0 のとき Meritocracy の小営業の入口 ①* で、人数 ≦1e-9 の商人の行き先を飛ばさない（空の行き先の魅力は流通の取り分÷1e-9＝率の上限 1 で頭打ち）。職人の行き先と他の段の同じ形は触らない。格で分けない。0＝今の形（空の行き先は飛ばす）
@@ -184,6 +186,7 @@
 ## UbiquitousMineralExempt
 - コード行 18・元の行 102・派生 いいえ
 - 行の写し：`    public double UbiquitousMineralExempt = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝遍在の財も非産地の 0.4）を消した。石灰石・珪砂・粘土は常に非産地の 0.4 の外。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(1020) c95ub で 1 に点火（旗 0 の器は ident c95ubz〈判定: 恒等〉・腕 B は事前登録の門で読む）。段0″b（AI の案・確証なし・事前登録 measurements/m1020_20261110_prereg_ub.txt）：> 0 のとき遍在の財（石灰石・珪砂・粘土＝Catalog.IsUbiquitousMineral）の RGO は非産地でも 0.4（Simulation.ResourceScarcity）を受けない（主食の StapleSelfSufficient と同じ扱い）。0＝今の形。
@@ -192,6 +195,7 @@
 ## ResourceRowsFix
 - コード行 19・元の行 103・派生 いいえ
 - 行の写し：`    public double ResourceRowsFix = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝足した 10 行を州の配列から外す）を消した。world.json の配列を常にそのまま使う。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(1025) c96rd で 1 に点火（旗 0 の器は ident c96rdz〈判定: 恒等〉・腕 B は事前登録の門で読む）。段0″a 資源のデータ（AI の案・確証なし・事前登録 measurements/m1025_20261110_prereg_rd.txt）：> 0 のとき world.json の州の resources に足した史実の産地の 10 行（Simulation.ResourceRowsAdded）を州の構築で使う。0＝その行を外す＝足す前の world.json と同じ配列（番人 ResourceRowsTests）

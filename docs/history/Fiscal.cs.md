@@ -198,6 +198,7 @@
 ````
 
 ## L104 T `if (rp < 1.0 && kLand > 0 && c.LandShareTaxSale > 0) (landSales ??= []).Add((pi, kLand * r`
+- (1521) c169g7：焼き込み＝今の行は `if (rp < 1.0 && kLand > 0) (landSales ??= []).Add(…)`（旗 LandShareTaxSale は消した＝土地税の払えない分は常に公売へ）。下の注は消す前の字。
 ````
 // ★(991) V＝国庫に届くはずだった土地税の不足（届き×払えない割合）
 ````

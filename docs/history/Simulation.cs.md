@@ -379,12 +379,14 @@
 `````
 
 ## §54　形=doc3　元の行=807-808　次のメンバー=ResourceRowsAdded
+- (1521) c169g7：焼き込み＝表 ResourceRowsAdded は旧の枝（旗 ResourceRowsFix 0）と一緒に消した（world.json の 10 行は残る・試験は手の表を読む）。下の注は消す前の字。
 `````text
     /// <summary>★(1025) c96rd 段0″a 資源のデータ：world.json の州の resources に足した史実の産地の行（確度〈中〉かつ州の対応を確かめた 10 行・事前登録 measurements/m1025_20261110_prereg_rd.txt §1）。
     /// 足した行は各州の配列の末尾＝旗 0 で外すと足す前の並びに戻る。</summary>
 `````
 
 ## §55　形=doc3　元の行=816-817　次のメンバー=ProvinceResources
+- (1521) c169g7：焼き込み＝関数 ProvinceResources は消した（旗 1 では受けた配列をそのまま返していた）。BuildProvince は world.json の配列を直に使う。下の注は消す前の字。
 `````text
     /// <summary>★(1025) 州の賦存の配列を決める 1 か所（BuildProvince だけが呼ぶ）。旗 <see cref="Coefficients.ResourceRowsFix"/> が正なら world.json の配列のまま、
     /// 0（NaN も）なら <see cref="ResourceRowsAdded"/> の行を外した配列（並びは元のまま・外す行の無い州は元の配列）。州の Region.Resources はこの配列＝全ての読み手が同じ配列を見る。</summary>
@@ -396,6 +398,7 @@
 `````
 
 ## §57　形=trail　元の行=830-830　次のメンバー=resources
+- (1521) c169g7：焼き込み＝呼び口の行 `resources = ProvinceResources(city, resources, coef);` は消した。下の注は消す前の字。
 `````text
 // ★(1025) 足した史実の産地の行を旗で入れる・外す 1 か所
 `````

@@ -217,6 +217,7 @@
 ````
 
 ## L165 T `if (t.Size <= Eps && !(c.ColonyPettyEntryEmptyTarget > 0 && idx == r.MerchantPopIndex)) co`
+- (1521) c169g7：焼き込み＝今の行は `if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;`（旗 ColonyPettyEntryEmptyTarget は消した＝空の商人の行き先は常に飛ばさない）。下の注は消す前の字。
 ````
 // ★(1014) 旗 > 0 で空の商人の行き先だけ飛ばさない（0・NaN＝旧の条件そのもの）
 ````
