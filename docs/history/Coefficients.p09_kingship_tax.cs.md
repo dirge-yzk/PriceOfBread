@@ -827,3 +827,6 @@
 
 ## (1282) c132g2 で削除
 - MandateReligiousCircuit（旧 1.0）。旗の焼き込み（式 1.0−(1.0−開度×容量) は残す）。
+
+## (1492) c163rb2 で削除
+- LoyalistHeresyBoost（旧 1.0・行の写し `    public double LoyalistHeresyBoost = 1.0;       // 異端（変異）反乱への郷勇の増し（曽国藩の檄）`・消したコミット 7b86b5a13）。勢力の変異の欄 FactionState.Mutated・MutantName と一緒に消した（変異のさいころは (1413) で消えて true の書き手が 0＝郷勇の増しは常に ×1.0）。今の郷勇の式は Politics.LoyalistMilitia の `size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor)`（思想の距離だけ）。

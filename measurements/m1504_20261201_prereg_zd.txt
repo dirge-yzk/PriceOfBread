@@ -1,0 +1,52 @@
+# (1504) c165zd 事前登録：rb2・dm・zr の残りの字・台帳の引けない錨の取り直し・an2_stop と s16_stats の〈列なし〉
+# 基点 eadf860bc（main・基線 m1487）・木 D:/PoB_work/wt_c165zd・枝 c165zd・作業 D:/PoB_work/c165zd_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：00一覧〈次の波（波165〜）〉0 の③・実装ログ (1500) の dm と zr の v の低。
+
+[1] 線の種類
+- 道具の線（注と docs と台本だけ）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- .cs の差は 0 行（SimCore・App・Display・Runner・Tests のどれも）。式・試験の主張・試験の数は変えない。
+- 浮動小数の順序が変わる箇所：無い（式に触れない）。
+- 推奨で決めた事（(1500) の zr の提案・作者 2026-11-16 の⑦・作者「全て推奨でよい。」で推奨を採った）：フルスイートは回さず、ビルドと走査の番人（pob_filter scan）と ledger_check だけ。合流のフルスイートが覆う。自前の ident と腕は回さない。
+
+[2] 直す物と残す物（eadf860bc で grep した）
+1. docs/ゲーム概要と実装機能.md :2977〜:2980（体制側の義勇軍の節だけ）：:2978 の〈異端の大反乱ほど〉を今の式（Politics.cs:663 `militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor)`＝思想の距離だけ）の文へ。:2979 の座標 `Politics.cs:1186` を今の行へ。見出しの字は変えない。
+2. docs/history/Coefficients.p09_kingship_tax.cs.md：末尾に〈(1492) c163rb2 で削除〉の節と LoyalistHeresyBoost（旧 1.0）の 1 行（前例＝同じファイルの (1282) の節・事実は docs/history/Factions.cs.md:61 と同じ・消したコミット 7b86b5a13）。
+3. InstrumentsDiscontent.cs の頭の注：**直す字が無い＝触らない**。eadf860bc の PriceOfBread.SimCore の全域で `MutationCohesionGate` と〈変異〉は InstrumentsDiscontent.cs に 0 件（(1498) c164dm が列と一緒に消した後）。字が残るのは docs/history/InstrumentsDiscontent.cs.md:22（履歴の逐語の写し＝直さない）と :32（(1500) の合流が今の形を書いた行）だけ＝こちらも触らない。計画の〈:13 に字が残る〉は古い読み。
+4. docs/機能の台帳.md の 4 行（行は消さない・12 列のまま）：
+   - S16-20（:90）：期待の文の〈×(変異なら 2)〉を外す（今の式＝Factions.cs:44 `c.FactionCohesionGrowth * (0.5 + consc)`）。
+   - S16-23（:93）：変異の引き金は (1413)・(1492) で消えた。今の形＝拒否の累計 Rejections の書き手は Politics.cs:527・:568〔受け入れで 0〕・:576・Factions.cs:77、読み手は Politics.cs:501 の怨嗟の項だけ（RevoltGrievanceWeight 既定 0.0＝休眠の器・DormantIdentityTests.cs:123）。錨を今の行へ、判定を〈働く〉から〈働かない〉へ（既定で読み手の重みが 0）。12 列目は〈残す〉と理由。
+   - S16-24（:94）：期待の文の〈同じ変異の状態〉を外す（今の条件＝Factions.cs:71 の束・思想・別の州）。錨の行を今の行へ。
+   - S16-36（:106）：期待の文の〈異端（変異）なら倍〉を外す。錨を Politics.cs:663 へ、根拠の InstrumentsDiscontent.cs:106 を :85 へ。
+5. 台帳の錨の取り直し：scripts/instruments/c165zd/reanchor165.py（m1116/reanchor1116.py を写して直す）。
+   - 今の数（r900/ledger_check.py . HEAD）：錨 2927・引けない錨 2325（(1499) の 2309 から (1500) の合流で +16）。内訳（自前の数え）＝行に名が無い 2299・形が違う 25・ファイルが木に無い 1。
+   - 形：引けない錨ごとに、台帳を触ったコミットの木を新しい順にたどり、その錨が引ける（その行に名がある）一番新しい木を旧の木にする。旧の行から今の木へ ①git diff -U0 の塊の外の行はずれを足して写す ②塊の中の行は、注を除いたコードの字が同じ行が今のファイル（Coefficients は部品の全体）に 1 本だけならそこへ ③どちらも無ければ、推した位置の ±80 行で名を含む一番近い行へ（m1116 と同じ）。
+   - 動かさない物：どの木でも引けない錨（名が行に無い錨）・形が違う錨・写した先に名が無い錨。名は変えない。行の他の欄は変えない（上の 4 行は項 4 が先に直す）。
+   - 予言：取り直した後の〈引けない錨〉は 2325 より減る。数は門にしない（記録）。写し方ごとの本数を measurements/m1504_20261201/ に置く。
+   - 確かめ：取り直した後に、動かした錨の全てが今の木のその行に名を含むことを別の数え（r900/ledger_check.py）で確かめる。行の数 1606・12 列は変わらない。錨の列の外の差は 0 字（台本が自分で数える）。
+6. scripts/instruments/dc/an2_stop.py :78・:83 と scripts/instruments/r886/s16_stats.py :25：列が無い生では数の所に〈列なし〉と出す（0 と区別する）。列がある生では今と同じ値。
+   - 確かめ：旧の生（E:/PoB_work/keep_1487/n1＝旧の列つき）で直す前と後の出力が全行一致。新しい生（D:/PoB_work/keep_1500/base_ins＝列なし）で差が〈列なし〉の字の行だけ。読むだけ（生は消さず、移さない）。
+7. 記録 measurements/m1504_20261201.txt。
+
+読み手の grep（eadf860bc）
+- LoyalistHeresyBoost：SimCore 0・Runner 0・App 0・Display 0・Tests は DormantIdentityTests.cs:424（RetiredFields）と FactionResidualTests.cs:8 の注・scripts 0・SaveGame の名の表 0。残りは docs。
+- MutationCohesionGate：SimCore 0。docs/history/Factions.cs.md・InstrumentsDiscontent.cs.md と閉じた台本 scripts/instruments/r1409/probe_engine.diff だけ。
+- an2_stop.py・s16_stats.py・reanchor*.py を呼ぶ道具：今の手順の台本からは 0（引くのは過去の回の台本 m1164/ledger1164.sh ほかと measurements の記録）。
+- 見つけた残り（持ち主の外＝申し送るだけ）：docs/ゲーム概要と実装機能.md :2917〜:2930（〈国内勢力の永続化と変異〉〈拒否が変異の引き金〉の節の文）・Coefficients.p09_kingship_tax.cs:41 の注〈変異ロールと同じ飽和の書き方〉・係数の名 FactionRejectionMutation（変異が消えた後の名）。
+
+他の線との重なり（㉞・この回の持ち主の表から）
+- c165lk＝BilateralMarket.cs・Coefficients.p04_trade.cs・InstrumentsTradeskip.cs・InstrumentsBuyShadow.cs・試験 3 本・docs/history の 2 本／c165cg＝InstrumentsClsflow.cs・InstrumentsPop.cs・Military.cs・ClsflowInstrumentTests.cs・docs/history の 2 本／c165sf＝World.cs・FactoryTierTests.cs・試験 1 本・docs/history/World.cs.md。
+- この線のファイル（上の 1〜7）と同じファイルは 0 本。台帳の錨は他の線が動かす行（BilateralMarket.cs・Military.cs・World.cs ほか）を指す物がある＝合流の後にずれうる（合流が同じ台本を回し直せる形で置く）。
+
+[3] 足す試験と突然変異・走査の番人（㉘・㉑）
+- 足す試験：0 本。突然変異：無い。
+- 走査の番人の点検：工業化度の読み手の許可表・`new MoneyStock(` の件数・WriterRatchetTests の宣言の表は SimCore を読む＝差 0 行で動かない。route_anchors.tsv にこの線のファイルの鍵は 0 行。GoodIdGuardTests〈道具の Python は財の番号を数字で書かない〉は触る .py 2 本と足す .py を走査する＝pob_filter scan の束で確かめる。
+- 書き換える件数の予言（㉑）：0 件。試験の数の差 0。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- --tests-delta 0
+- --grown-ok・--added-tables・--removed-cols・--cost-allow は無し。計器と表示の台帳には触れない。
+- 素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。
+
+[5] 採否
+- ビルドが通り、走査の番人の束（pob_filter scan）が失敗 0 で、合流の腕 Z が〈判定: 恒等〉なら採る。
+- 台帳の確かめ（r900/ledger_check.py）は基点で既に落ちる（門 1 ほか）＝門にしない。〈引けない錨〉の前と後の本数を記録する。
