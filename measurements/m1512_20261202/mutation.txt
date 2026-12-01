@@ -1,0 +1,8 @@
+# (1512) c167sm 突然変異の結果（台本 scripts/instruments/c167sm/mut.py・木 D:/PoB_work/wt_c167sm_mut）
+# 突然変異	回した数	赤の数	赤の名（; 区切り）
+mu0（突然変異なし（対照））	31	0	なし
+mu1（PopDecision の農奴の門の掛け算を外す）	31	2	UrbanFlowRealTests.旗1でも農奴の門と飢えの門は残る; UrxInstrumentTests.駆動の写しは本物のPopDecisionの前後の差と一致する
+mu2（計器の写し UrxPdDrive だけ門を外す（旧の G＝0））	31	2	UrxInstrumentTests.駆動の写しは天井と門の印を正しく立てる; UrxInstrumentTests.駆動の写しは本物のPopDecisionの前後の差と一致する
+mu3（計器の写し UrxMkt の FlowOf だけ門を外す）	31	1	EmptyUrbanValueTests.計器U0_農奴の門が閉じた月は案の流れを読まない
+mu4（Meritocracy のプールの門の掛け算を外す）	31	1	SerfGatePoolTests.P1_プールの門を点けると農村発の流れは農奴解放の梯子の分だけ絞られる
+mu5（プールの門から SerfGateCoversPool の項を外す（常に掛ける））	31	1	SerfGatePoolTests.P2_既定ではプールの門は閉じていて農奴解放なしでも流れは絞られない
