@@ -1,0 +1,100 @@
+# (1501) c165lk 旗 1 の木 96537f8c1 のフルスイート（1 回目）の赤＝追記 C の直しを外した形（突然変異の証）
+# (1426) split suite 木=/d/PoB_work/wt_c165lk HEAD=96537f8c1 2026-12-01 19:23:22
+list-tests Tests(Category!=FullLength)=3239 分け: H1=37 H2=102 I1=440 I2=519 R=2141 分けの和=3239 Tests.Ui=232 和=3471 FullLength=4
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    37、スキップ:     0、合計:    37、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 330 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:   101、スキップ:     1、合計:   102、期間: 5 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 337 秒
+Tests I1 rc=1 失敗!   -失敗:     2、合格:   438、スキップ:     0、合計:   440、期間: 5 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 361 秒
+Tests I2 rc=1 失敗!   -失敗:    12、合格:   507、スキップ:     0、合計:   519、期間: 6 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 376 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2139、スキップ:     1、合計:  2141、期間: 7 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 430 秒
+  失敗 PriceOfBread.Tests.TradeT1Tests.M5_旗0ではW2aの母集合は成約しない [3 s]
+  失敗 PriceOfBread.Tests.TradeT1Tests.M7_旗1の母集合Cと退きの量と下界 [3 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 32, declared: 4567100) [32 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1825) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 191513) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 19924776) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 36613591) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 63990) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 27304042) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 39, declared: 103273) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1949) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 770049) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 38, declared: 120067) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 31, declared: 4567100) [< 1 ms]
+  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [42 s]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   231、スキップ:     0、合計:   232、期間: 1 m 14 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.LaborInstrumentTests.労働の値段の表は賃金の支払いを世界の市場から数え直した値と合わせ_既定の法は0 [5 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 9 m 37 s - PriceOfBread.Tests.dll (net10.0)
+trx_sum rc=3
+## trx の文（WriterRatchet 以外）
+== tests_I1.trx PriceOfBread.Tests.TradeT1Tests.M7_旗1の母集合Cと退きの量と下界
+Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1267
+at PriceOfBread.Tests.TradeT1Tests.M7_旗1の母集合Cと退きの量と下界() in D:\PoB_work\wt_c165lk\PriceOfBread.Tests\TradeT1Tests.cs:line 249
+== tests_I1.trx PriceOfBread.Tests.TradeT1Tests.M5_旗0ではW2aの母集合は成約しない
+Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   10457.706468272028
+at PriceOfBread.Tests.TradeT1Tests.M5_旗0ではW2aの母集合は成約しない() in D:\PoB_work\wt_c165lk\PriceOfBread.Tests\TradeT1Tests.cs:line 224
+== tests_R.trx PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁
+ラヘジ の開幕の歳入が年GDP の 55.3 %（旧＝清 36.6%）
+at PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁() in D:\PoB_work\wt_c165lk\PriceOfBread.Tests\StartWarmupTests.cs:line 240
+== ui.trx PriceOfBread.Tests.LaborInstrumentTests.労働の値段の表は賃金の支払いを世界の市場から数え直した値と合わせ_既定の法は0
+Assert.True() Failure
+Expected: True
+Actual:   False
+riceOfBread.Tests.LaborInstrumentTests.労働の値段の表は賃金の支払いを世界の市場から数え直した値と合わせ_既定の法は0() in D:\PoB_work\wt_c165lk\PriceOfBread.Tests.Ui\LaborMarketFormTests.cs:line 494
+## 旗 0 の同じビルド（POB_COEF=TradeBuyFillsStockGap=0）
+成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 14 s - PriceOfBread.Tests.dll (
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 7 s - PriceOfBread.Tests.Ui.dll
+## 使い捨ての読み（ラヘジの歳入・労働の持ち上げ）旗1/旗0
+## revenue
+warm	ラヘジ	rev/gdp=0.5528	rev=165.08	gdp=298.603	tar=176.558	mon=27.0036	direct=-38.4812	impV=1467.92	regions=1
+q0	ラヘジ	rev/gdp=0.2024	rev=62.3285	gdp=307.94	tar=13.6764	mon=3.51721	direct=45.1348	impV=38.1609	regions=1
+q2	ダホメ王国	rev/gdp=0.4974	rev=457.759	gdp=920.238	tar=16.2918	mon=56.1918	direct=385.275	impV=53.0512	regions=2
+q3	ラヘジ	rev/gdp=0.3331	rev=90.2482	gdp=270.919	tar=1.33331	mon=11.8549	direct=77.06	impV=11.6598	regions=1
+q5	ラヘジ	rev/gdp=0.2190	rev=57.2563	gdp=261.461	tar=72.0864	mon=22.2944	direct=-37.1245	impV=496.366	regions=1
+q6	ラヘジ	rev/gdp=0.2098	rev=51.969	gdp=247.74	tar=173.079	mon=37.6395	direct=-158.75	impV=1018.78	regions=1
+q7	ラヘジ	rev/gdp=0.2367	rev=67.2813	gdp=284.191	tar=11.3611	mon=28.4425	direct=27.4777	impV=108.873	regions=1
+## labor
+1299
+q4	k0	イギリス	VIOL	f0=82488.6	f1=79971.4	cap=28197.9	sold=16279.9
+q5	k0	イギリス	VIOL	f0=96458.4	f1=93757.6	cap=27697.4	sold=16124.5
+q7	k0	イギリス	VIOL	f0=114467	f1=109775	cap=26590.4	sold=15664
+q8	k0	フランス	VIOL	f0=273682	f1=271314	cap=61285.6	sold=31996.8
+q8	k0	イギリス	VIOL	f0=107486	f1=89138.9	cap=25873.3	sold=15225.6
+q9	k0	フランス	VIOL	f0=314357	f1=268482	cap=58584.7	sold=32138.9
+q9	k0	イギリス	VIOL	f0=119222	f1=101251	cap=25880.5	sold=15292.6
+q9	k1	フランス	VIOL	f0=1.06593E+06	f1=995889	cap=58584.7	sold=32138.9
+q9	k2	フランス	VIOL	f0=1.38622E+06	f1=1.26427E+06	cap=58584.7	sold=32138.9
+q10	k0	フランス	VIOL	f0=706952	f1=264709	cap=57141.1	sold=32545.8
+q10	k0	イギリス	VIOL	f0=133873	f1=116004	cap=26701.5	sold=16127.8
+q10	k1	フランス	VIOL	f0=2.26688E+06	f1=924056	cap=57141.1	sold=32545.8
+q10	k2	フランス	VIOL	f0=2.99335E+06	f1=1.18752E+06	cap=57141.1	sold=32545.8
+q11	k0	フランス	VIOL	f0=1.49718E+06	f1=300796	cap=56116.2	sold=31487.7
+q11	k0	イギリス	VIOL	f0=144222	f1=130756	cap=27715.3	sold=16674.8
+## revenue
+q4	ラヘジ	rev/gdp=0.2328	rev=60.8839	gdp=261.562	tar=39.1557	mon=17.5867	direct=4.14149	impV=591.516	regions=1
+q6	ラヘジ	rev/gdp=0.2287	rev=57.4424	gdp=251.184	tar=32.1758	mon=2.79414	direct=22.4725	impV=505.202	regions=1
+## labor
+1188
+
+## (1501) 直しの後：旗 1 の木 35926b701 のフルスイート（2 回目）
+# (1426) split suite 木=/d/PoB_work/wt_c165lk HEAD=35926b701 2026-12-01 19:52:59
+list-tests Tests(Category!=FullLength)=3239 分け: H1=37 H2=102 I1=440 I2=519 R=2141 分けの和=3239 Tests.Ui=232 和=3471 FullLength=4
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    37、スキップ:     0、合計:    37、期間: 5 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 305 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:   101、スキップ:     1、合計:   102、期間: 5 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 305 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   440、スキップ:     0、合計:   440、期間: 5 m 32 s - PriceOfBread.Tests.dll (net10.0) 壁 336 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   519、スキップ:     0、合計:   519、期間: 5 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 353 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2140、スキップ:     1、合計:  2141、期間: 6 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 400 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   232、スキップ:     0、合計:   232、期間: 1 m 10 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 9 m 34 s - PriceOfBread.Tests.dll (net10.0)
+和：合計 3471・合格 3469・失敗 0・スキップ 2
+赤の名 なし
+--list-tests の数 3471・欠け（list−和）0・一致
+trx_sum rc=0
+## 旗 0（POB_COEF=TradeBuyFillsStockGap=0・同じビルド）で直した試験のクラス
+成功!   -失敗:     0、合格:    11、スキップ:     0、合計:    11、期間: 21 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 9 s - PriceOfBread.Tests.Ui.dll (net10.0)
