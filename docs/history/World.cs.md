@@ -733,6 +733,8 @@
 // F3：変異の独立RNG系列（主系列・豊凶・疫病と分離＝較正/決定論に非干渉。null=較正/最小世界＝不発） ／★(337) AiRng＝AI の専売の段の確率の押し上げの専用乱数（同型・実在国のみ・Coef.MonopolyBurdenPushMode＞0 のときだけ引く＝0 では消費しない）
 `````
 
+(1492) 追記：World.FactionRng は (1492) c163rb2 で消した（null かどうかだけが読まれていた＝述語は ParliamentEnabled）。
+
 ## §104　形=trail　元の行=816-816　次のメンバー=RebelArmsSpent
 `````text
 // ★診断カウンタ（武器の市場購入・2026-09-11）：反乱勢力が武器に払った累計（FactionMutations と同型＝leanバッチでも数える）。休眠（RebelArmsMarketEnabled=0）では書き手が走らず0のまま
