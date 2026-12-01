@@ -413,16 +413,16 @@ public class TradeClearingTests
         double wg = Catalog.TransportWeight(g);
         // (1181) 買い手の量 X の上界（作者裁定 2026-09-29 の 2）＝入手率×min(価格の量, 不足)を、買い手の自分の値段 lp（＝最後に残る売り手を数える単価 u′）で読む。
         //   旧の上界 acc×不足(5050)×wg は X（価格の量 2500）より緩く、同じ不足を売り手ごとに重ねる誤り（M1＝BilateralMarket の `- unmetQ` を外す＝合計 2600）を通した（旗 1 の盤面・★(1178)）。
-        //   価格の量＝D×(rpT÷lp)^(2ε)−(Q＋輸入)・不足＝旗 1（A-1）は TS＋D×(rpT÷lp)^ε−Q−S／旗 0 は TS＋D−P−S。Q＝min(P, P̂)＝P＝0（買い手は産出 0）。式はエンジンの関数を呼ばずここで組む。
-        //   緩めた量＝旧の上界 5050−X(2500)＝2550（A-1 の不足 3585 でも 1085 緩い＝価格の量の項が効く盤面）。
+        //   価格の量＝旗 0 は D×(rpT÷lp)^(2ε)−(Q＋輸入)・(1516) 旗 TradeBuyFillsStockGap 1 は TS＋D×(rpT÷lp)^(2ε)−Q−S・不足＝旗 1（A-1）は TS＋D×(rpT÷lp)^ε−Q−S／旗 0 は TS＋D−P−S。Q＝min(P, P̂)＝P＝0（買い手は産出 0）。式はエンジンの関数を呼ばずここで組む。
+        //   緩めた量＝旧の上界 5050−X(2500)＝2550（A-1 の不足 3585 でも 1085 緩い＝価格の量の項が効く盤面）。数は旗 TradeBuyFillsStockGap 0 の時の字（旗 1 では X＝2500＋TS 50＝2550）。
         var need = new Dictionary<Region, double>();
-        double eps = sim.Coef.PriceElasticity; bool a1 = sim.Coef.TradeBuyBySupplyCurve > 0;
+        double eps = sim.Coef.PriceElasticity; bool a1 = sim.Coef.TradeBuyBySupplyCurve > 0; bool gapOn = sim.Coef.TradeBuyFillsStockGap > 0;   // (1516) 価格の量は旗 TradeBuyFillsStockGap 1 で TS＋D×(rpT÷lp)^(2ε)−Q−S（エンジンの xPrice の写し）
         foreach (var r in w.Regions)
             if (!r.IsPort && !ReferenceEquals(r, seller) && !ReferenceEquals(r, seller2))
             {
                 var m = r.Markets[g]; double q = m.LastProduced;   // 買い手の産出 P＝0＝Q＝min(P, P̂)
                 double rpT = w.Region.GoodOf(g)!.RefPrice * r.PriceLevel * w.FxRate, lp = m.Price;
-                double xPrice = m.LastDemand * Math.Pow(rpT / lp, 2 * eps) - (q + m.LastImport);
+                double xPrice = gapOn ? m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, 2 * eps) - q - m.Stock : m.LastDemand * Math.Pow(rpT / lp, 2 * eps) - (q + m.LastImport);
                 double xNeed = a1 ? m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, eps) - q - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                 need[r] = Math.Max(0, Math.Min(xPrice, xNeed));
             }
