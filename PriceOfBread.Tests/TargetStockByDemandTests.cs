@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// 旧：在庫の目標＝max(床 1, TargetStockBuffer×需要)（MarketFlow）・望ましい在庫＝max(床 1, DesiredInventoryCover×需要)（EconomyStep.InventoryAdjust）＝需要 0.0001 の財でも目標は 1。
 /// 新：目標＝TargetStockBuffer×需要・望ましい在庫＝DesiredInventoryCover×需要（床を外す・新しい係数も状態も 0）。
 /// 盤面＝ClearingScopeTests.Board（英仏の世界・売り手 1 州・買い手 1 州）。期待値は試験の中で係数と、試験が置いた需要から組む（エンジンの関数を呼ばない）。
-/// ⚠突然変異（事前登録 §3 の表）：μ1 MarketFlow の max を戻す → T1・T2・T4 赤／μ2 InventoryAdjust だけ旧 → T3 赤／μ3 旗 0 → T1〜T4 赤。
+/// ⚠突然変異（事前登録 §3 の表）：μ1 MarketFlow の max を戻す → T1〜T5 赤／μ2 InventoryAdjust だけ旧 → T3 赤／μ3 旗 0 → T1〜T5 赤（T5 は腕の前の反証の低の直しで足した）。
 public class TargetStockByDemandTests
 {
     private sealed record Bd(MultiNationSim Sim, int G, Region Seller, Region Buyer, World Bw);
@@ -114,7 +114,7 @@ public class TargetStockByDemandTests
         Assert.True(got < 1.0, $"在庫が望ましい在庫の 2 倍なのに産出目標の乗数 {got} が 1 以上");
     }
 
-    /// <summary>T4：需要 0・産出が正・在庫が正の行で、目標は 0・値は上へ押されない（在庫の項は負＝在庫が過剰）。旗 0 は目標 1・在庫の項が正で赤。</summary>
+    /// <summary>T4：需要 0・産出が正・在庫が正の行で、目標は 0・値は上へ押されない（在庫の項は負＝在庫が過剰）。旗 0 は目標 1 で赤（値の判定は需給の項が勝つので旗 0 でも緑＝向きは T5 で見る）。</summary>
     [Fact]
     public void T4_需要0で産出正の行は値が上へ押されない()
     {
@@ -126,5 +126,20 @@ public class TargetStockByDemandTests
         Assert.True(m.TargetStock == 0, $"需要 0 の行の目標 {m.TargetStock} が 0 でない");
         Assert.True(m.Price <= p0, $"需要 0・産出正の行で値が上がった {p0} → {m.Price}");
         Assert.True(double.IsFinite(m.Price) && m.Price > 0, $"値 {m.Price} が有限の正でない");
+    }
+
+    /// <summary>T5（腕の前の反証の低の直し）：需要＝産出＝0.01（需給の項＝0）・在庫 0.2（需要の 20 倍・旧の床 1 より下）の行で、値が下がる＝在庫の項が向きを決める盤面。
+    /// 新：目標 0.01＜在庫＝在庫の項は負＝値は下がる。旧：目標 1＞在庫＝在庫の項は正＝値が上がる（旗 0・μ1・μ3 で赤）。</summary>
+    [Fact]
+    public void T5_小さい需要で在庫が過剰なら値は下がる()
+    {
+        var b2 = Make(1.0);
+        var m2 = b2.Buyer.Markets[b2.G];
+        const double d2 = 0.01;
+        m2.LastDemand = d2; m2.LastProduced = d2; m2.LastImport = 0; m2.Stock = 0.2; m2.TargetStock = 0;
+        double q0 = m2.Price;
+        MarketFlow.StepDay(b2.Buyer, b2.Bw.Coef, 1);
+        Assert.True(m2.Price < q0, $"在庫が目標の 20 倍の行で値が下がらない {q0} → {m2.Price}");
+        Assert.True(Math.Abs(m2.TargetStock - b2.Bw.Coef.TargetStockBuffer * d2) <= 1e-12, $"目標 {m2.TargetStock} が Buffer×需要でない");
     }
 }
