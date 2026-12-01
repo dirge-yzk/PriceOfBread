@@ -184,7 +184,7 @@ public class InvfinInstrumentTests
             foreach (var r in br.Regions) foreach (var p in r.Pops) Assert.False(p.Savings.Value < 0, "前提が崩れた：盤面に負の貯蓄がある");
             var capPop = br.Region.Pops.First(p => p.ClassId == PopClass.Capitalist);
             var othPop = br.Region.Pops.First(p => p.ClassId == PopClass.Peasant);
-            capPop.ApplyBakedSavings(-77.25); othPop.ApplyBakedSavings(-123.5);
+            capPop.SetSavingsForTest(-77.25); othPop.SetSavingsForTest(-123.5);
             sim.Nations[0].BackstopNegativeSavings();
             Assert.True(capPop.Savings.Value >= 0 && othPop.Savings.Value >= 0, "前提が崩れた：穴埋めが立たない");
             CapitalMarket.Step(sim.Nations, coef);
@@ -273,7 +273,7 @@ public class InvfinInstrumentTests
             // 英の首都：最初の月の予算の時点で貯蓄が負。国の貨幣の和は変えない（抜いた分を同じ州の農民へ移す）
             var brCap = br.Region.Pops[br.Region.InvestorPopIndex]; var brPeasant = br.Region.Pops.First(p => p.ClassId == PopClass.Peasant);
             double moved = brCap.Savings.Value + 1e7;
-            brCap.ApplyBakedSavings(-1e7); brPeasant.ApplyBakedSavings(brPeasant.Savings.Value + moved);
+            brCap.SetSavingsForTest(-1e7); brPeasant.SetSavingsForTest(brPeasant.Savings.Value + moved);
             Assert.True(fr.Region.Pops[fr.Region.InvestorPopIndex].Savings.Value > 0, "前提が崩れた：仏の首都の投資家の貯蓄が正でない");
             try { for (int q = 0; q < Quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); } }
             finally { Instruments.Close(sim); }

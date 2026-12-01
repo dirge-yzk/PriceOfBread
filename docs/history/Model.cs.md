@@ -2172,3 +2172,6 @@
 
 ## Region.WarScareTension・Region.StockpileFactor（(1185) c118hc で削除）
 - 戦時備蓄の欄と式。(1184) で係数が 0 になり常に 1.0 を返していたため削除（恒等）。旧の式は docs/history/Coefficients.p07_wiring_prewarm.cs.md の StockpilePanicWeight の節に写した。
+
+## (1489) c162tr
+- `Pop.ApplyBakedSavings` を `SetSavingsForTest` へ改名した（中身は同じ 1 行）。★(490) の〈貯蓄の書き手の 7 本目＝開幕の焼き込みの読み込み〉は (1484) で機構ごと消えた＝エンジンの呼び手は無く、試験が盤面を置く口だけ（呼び手は試験 10 ファイル 23 か所）。上の L137-138 の注は旧の姿の記録。

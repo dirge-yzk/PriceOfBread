@@ -59,3 +59,11 @@
 
 [5] 採否：合流の腕 Z が〈判定: 恒等〉で、突然変異が上の表のとおり赤、㉘ の束・足した試験・フルスイート（split_suite.sh・SKIPINS=1）が失敗 0、savetest OK、route_names.py の鍵が 1 回だけ当たるなら採る。
     一致しなければ、その項のコミットを外して報告に回す（項ごとに 1 コミット）。自前の ident は回さない。
+
+[追記 2026-12-01・⑦ のコミットの時点・結果の後の変更ではない＝数の数え直しだけ]
+- [0] の呼び手の数〈12 ファイル 25 か所〉は grep -o の数で、注の 2 か所（InstrumentsTests.cs:519 の書き手の一覧・UnitTypeTests.cs:926 の件数の経緯）を含んでいた。
+  呼びは試験 10 ファイル 23 か所（ClearingFillInstrumentTests 4・ColonyPettyEntryTests 2・InheritanceLawTests 1・InvfinInstrumentTests 4・MerchInstrumentTests 3・RefactorBundle1Tests 2・
+  Rs2LordOppositionTests 1・Rs3LordReverseGainTests 1・SecessionTreasuryShareTests 4・TreasLedgerInstrumentTests 1）＝持ち主の表の外は 9 ファイル。UnitTypeTests.cs:926 の注は ★(490) の件数の経緯＝触らない。
+- 試験の側に同じ働きの拡張 ConservationTests.cs:1013 `SetSavings(this Pop, double)`（リフレクション）がある＝SimCore の口を消して呼び手をそちらへ寄せる形は、この線に入れない（申し送り）。
+- ③ で局所 `var m = r.Markets[gi];` も消した（stk0・pr0 だけが読んでいた・添え字は上の行で範囲を確かめた後＝副作用なし）。
+- ㉘ の束（fixed28）は ③ の後・⑦ の後とも 失敗 0＝ValueCountRatchetTests の SimCore の数は変わらなかった（書き換え 0 件）。
