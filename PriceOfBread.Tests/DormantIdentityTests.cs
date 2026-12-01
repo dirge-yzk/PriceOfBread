@@ -108,7 +108,7 @@ public class DormantIdentityTests
         "MineralCostFollowsGrade",      // ★器（2026-09-07）＝鉱脈の倍率を鉱物RGOの限界費用にも通す（EconomyStep.MineralSelfCost）。0＝鉱脈で割らない＝厳密恒等
         "EndowmentCostFollowsAbundance",   // ★器（2026-09-08）＝賦存倍率>1 の州の自己費用を賦存で割る（Simulation.ApplyEndowment）。0＝MarginalCost そのまま＝厳密恒等
         // ★SoldierVacancyFromZero（(1166) c115sv 大きさ 0 の兵の席）は 2026-11-16 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は SoldierVacancyFromZeroTests の F0）。
-        "TradeBuyFillsStockGap",        // ★器（(1501) c165lk）＝清算の買いの値段の量に在庫の目標の項。0＝旧の xPrice＝厳密恒等
+        // ★TradeBuyFillsStockGap（(1501) c165lk 清算の買いの値段の量に在庫の目標の項）は 2026-12-01 に 1 で腕 M の木へ＝この表から外した（旗 0 の経路の番人は TradeBuyFillsStockGapTests の突然変異 μ0 と合流の腕 Z）。
         // ★TradeBuyBySupplyCurve（(1144) T1 A-1）は 2026-11-16 (1172) c116t1 で 1 に**点火**＝この表から外した（旗 0 の経路の番人は TradeT1Tests の M3〔旗 0〕・M5）。
         // ★HealthcareLiteracyGateOff（(1222) c123k3 K03 医療の min から識字の項を外す）は 2026-11-19 に 1 で腕 B の木へ＝この表から外した（(1227) で旗ごと焼いた＝RetiredFields・番人は HealthcareLiteracyGateTests）。
         // ★JobSearchLiteracyOff（(1269) c130k15 K15 職探しの率から識字の倍率を外す）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（(1276) で旗ごと焼いた＝RetiredFields・番人は JobSearchLiteracyOffTests）。
