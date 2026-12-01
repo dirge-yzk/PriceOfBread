@@ -30,7 +30,9 @@ for name, f, a, b, flt, want_red in MUTS:
                        cwd=tree, capture_output=True, text=True, encoding='utf8', errors='replace')
     txt = r.stdout + r.stderr
     m = re.search(r'失敗:\s*(\d+)、合格:\s*(\d+)', txt)
-    failed = sorted(set(re.findall(r'^\s+失敗 (\S+)', txt, re.M)))
+    failed = sorted(set(re.findall(r'\]\s+(\S+) \[FAIL\]', txt)))
+    msgs = [x.strip()[:160] for x in re.findall(r'エラー メッセージ:\s*[\r\n]+\s*(.+)', txt)]
+    failed = failed + ['｜'] + msgs if msgs else failed
     built = ' error CS' not in txt
     if f:
         subprocess.run(['git', '-C', tree, 'checkout', '--', f], check=True)
