@@ -88,10 +88,10 @@ public class FactoryTierTests
         Assert.True(rA.StateSpent[(int)TreasuryCat.FactoryBuild] > rC.StateSpent[(int)TreasuryCat.FactoryBuild] + 1e-9, "材料費が国庫負担（StateSpent の工場建設の区分）になっていない");
     }
 
-    /// <summary>★施設の建設仕様の明示登録（LIST §0-9-C 段1・2026-09-12）：学校94＝軽工業／病院95＝重工業／大学136＝先端。
-    /// 値は既存タプルの再利用（新しい数字ゼロ）。役務は建てられない（Tier==Service を先に弾く）ので今はどの読み手もこの id で引かない＝恒等。</summary>
+    /// <summary>★役務（教育・医療・高等教育）は建てられない：国営の意志（SetStateTarget）・着工の可否（CanBuildFactory）・着工（BuildFactory）が Tier==Service を先に弾く。
+    /// 役務の建設仕様の登録の枝は届かないので (1497) で外した＝この試験は値を固定しない。</summary>
     [Fact]
-    public void 施設の建設仕様は既存の組を明示登録し役務は建てられないままである()
+    public void 役務の財は国営の意志も着工も受けず建てられないままである()
     {
         // (1497) 役務の 3 つの FactorySpec の枝は届かないので外した＝値の固定をやめ、国営の意志の入口（SetStateTarget）も役務を弾くことを見る。
         var simT = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
