@@ -1,0 +1,98 @@
+# (1517) c168g6 事前登録：古い旗の群 6 の 5 本を焼き込む（CapitalCouponUnpaidWriteDown・CapitalClaimCancelFromLedger・OpiumAddictionLogistic・TakeFloorPositive・EmptyPopEstate＝旗と旧の道を消す）
+# 基点 7b44d2a12（main・基線 m1515）・木 D:/PoB_work/wt_c168g6・枝 c168g6・作業 D:/PoB_work/c168g6_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：ORDER の注〈古くなった旗の始末〉の①（作者 2026-11-12「推奨で進めて」）・00一覧〈次の波（波168〜）〉。前例 (1512) c167sm・(1507) c166fb。
+# SummonByInterestShare（群 6 の 6 本目）は入れない＝旧の召集の番人が CrownPcInstrumentTests に 10 か所・王権と議会は ver2.0 の後の群 8。群 6 の残りとして運ぶ。
+
+[1] 線の種類
+- 恒等の線（区分 I＝点火済みの旗の旧の枝の焼き込み）。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 5 本とも既定は 1（p03:134・:135・p08:34・p10:18・:24）。エンジンの読みは全て `> 0` の分岐＝旗 1 の枝の式を 1 字も変えずに残す。
+- 浮動小数の式の順序が変わる箇所は 0。掛け算・足し算の並びを触らない（分岐の条件と三項の片側を消すだけ）。紙の台本は起こさない（比べる式が同じ字）。
+- 真理値表（旗 1 の式＝焼いた式）
+  a. CapitalMarket.cs:108 旧 `if (c.CapitalClaimCancelFromLedger > 0 && flight > 1e-9) flightTotal = …` → 新 `if (flight > 1e-9) flightTotal = …`。旗 1：同じ。旗 0（消す道）：:107 の flight×e の足し込みのまま。
+  b. CapitalMarket.cs:112 旧 `if (c.CapitalCouponUnpaidWriteDown > 0) { …; flightTotal += (c.CapitalClaimCancelFromLedger > 0 ? fciPreWo − FCI : divWo) * e[i]; … }` → 新 `{ …; flightTotal += (fciPreWo − FCI) * e[i]; … }`。
+     2 本の旗の 4 通りのうち (1,1) だけを残す。(1,0)＝落とした額 divWo を足す・(0,*)＝落とさない、は消す。括弧は残す＝掛け算の相手は同じ引き算の結果。
+  c. Habit.cs:18 旧 `h.Logistic ? s + g·pc·(1 − s/d) − dc·s : s + g·pc − dc·s` → 新は前の式だけ。HabitProfile の欄 Logistic（:3）と :12 の引数を消す。
+     阿片だけが習慣を作る（Forms）＝Logistic が真になるのは Forms の行だけだった。Forms でない行（default＝全て 0）は旧が線形の式・新がロジスティックの式を通る：
+     旧＝ClampOr(s, 0, 0, 0)＝0.0。新＝s ＋ 0·pc·(1 − s/0) − 0＝NaN（0×∞ か 0/0）→ ClampOr の中立 0.0。どちらも +0.0。
+     エンジンの呼び口は EconomyStep.cs:1631 の 1 本で `if (habit.Forms)` の中＝default では呼ばれない。試験 HabitTests:54 が default で 0.0 を見る（残す）。
+  d. Model.cs:201 旧 `take > (coef is not null && coef.TakeFloorPositive > 0 ? 0 : 1e-12)` → 新 `take > 0`。
+     coef が null でない旗 1：同じ（0 は int の字のまま＝double の 0.0 との比べ）。**coef が null の向き**：旧は 1e-12 の床・新は 0。
+     エンジンの呼び手は World.cs:591 の 1 本で `from.W!.Coef` を渡す（grep：SimCore・App・Runner の `Pop.Take(` は 1 行）＝null は試験の直の呼びだけ。
+     試験の直の呼び（PopScanTests:154・:155・:156・:176・:332・:333・:339）は額 0・重みの枝・例外・保有の 0.37 倍＝1e-12 の床に依らない（読んだ）。
+     床に依るのは TakeDustFloorTests:92 の 1 本＝下の [3] で書き換える。Take の引数 coef は読み手 0 で残る（Model.cs:188 と World.cs:591 は持ち主の表の外＝触れない・申し送り）。
+  e. EmptyPopEstate.cs:9 旧 `if (!(w.Coef.EmptyPopEstate > 0)) return;` → 行を注へ置き換える（行の数は同じ）。旗 1：return しない＝同じ。NaN の旗は旧が return＝消す道。
+  f. 計器の写し：InstrumentsCpwd.cs:83 の `if (c.CapitalCouponUnpaidWriteDown > 0)` を外し中身を残す。InstrumentsLandsale.cs:287 `double floor = 0;`。
+     InstrumentsHabitlg.cs:96 の列 logisticFlag は `HabitcapR(w.Coef.OpiumAddictionLogistic)`＝1.0 の "R" の字＝"1" → 定数の字 "1"（列は足さず消さない・バイトは同じ）。
+- 行の数：CapitalMarket.cs・Habit.cs・Model.cs・EmptyPopEstate.cs・計器の 3 本は同じ行の中で直す＝行ずれ 0（(1509) の教訓①）。p03 は −2 行・p08 は −1 行・p10 は −2 行。
+
+[2] 消す物と残す物
+消す名（係数 5 本）：CapitalCouponUnpaidWriteDown・CapitalClaimCancelFromLedger・OpiumAddictionLogistic・TakeFloorPositive・EmptyPopEstate。HabitProfile.Logistic（record の欄 1 本・保存しない）。計器の列は足さず消さない。
+- 宣言：Coefficients.p03_debt_money.cs:134・:135、Coefficients.p08_audit_soldiers.cs:34、Coefficients.p10_ai_silver_overrides.cs:18・:24 → 行ごと消す。p10:17 EmptyPopDebtFirst の注から〈旗 EmptyPopEstate ＞0 のときだけ読む〉を外す（値 0.0 と型は同じ）。
+- 読み手の grep（7b44d2a12 の全域・*.cs・*.axaml・*.sh・*.py・*.json）
+  SimCore＝CapitalMarket.cs:108・:112、Habit.cs:3・:12・:18、Model.cs:201、EmptyPopEstate.cs:9、InstrumentsCpwd.cs:83、InstrumentsLandsale.cs:287、InstrumentsHabitlg.cs:96。
+    クラスの名 EmptyPopEstate（Simulation.cs:2216・InstrumentsCearn.cs:142・:546・BillBlockedColumnsTests）は係数ではない＝触れない。
+  Runner 0・App 0・Display 0・XAML 0・Tests.Ui 0・json 0。
+  Tests＝CapitalCouponWriteDownTests（:15・:125・:143・:161・:182・:191）・FiscalTests（:618・:627）・HabitLogisticTests（:13・:19・:32）・HabitTests（:40・:189）・TakeDustFloorTests（:16・:67・:81・:91・:99）・
+    LandsaleInstrumentTests（:187）・EmptyPopEstateTests（:45・:57・:89・:105・:120・:133・:146・:168・:169・:216）・EmptyPopDebtFirstTests（:35・:113）・DormantIdentityTests の注（:51・:53・:55・:161・:189）。
+  scripts＝閉じた回の台本だけ（c14fl・c65fl・c65op・c66dw・c67id・c69eh・c70id・c75ip・c78ep・c80eb・c82hd・c87hd・c89dd・c91lc・c91sl・c92gf・m852・m988・m1001・r917・r1203）＝触れない。
+    ident・suite・batch.sh・measure.sh は注の字だけ（ident.cfg:50・:183〜:190・filters.sh のクラスの名）。POB_COEF の名＝今の台本に 0。
+  SaveGame＝係数は名と型で書く＝欄が消えるだけ（savetest は同じ版の往復）。HabitProfile は保存しない。
+  docs＝docs/history の 5 本の見出しと読み手の行（下の [3] の後で 1 行ずつ足す）。概要 docs/ゲーム概要と実装機能.md に 5 本の名の行は 0（grep）＝触れない。
+  台帳 docs/機能の台帳.md の錨は zk と合流の持ち物＝触れない・合流が採る木で取り直す。
+残す物
+- EmptyPopDebtFirst（p10:17・既定 0.0）は点火も削除もしない。EmptyPopEstate.cs:17 の読みは同じ。
+- CapitalDividendFromHostRent（休眠 0）・OpiumAddictionCap・Growth・Decay・保有の床（held ＞1e-9）・CapitalMarket.cs:107 の足し込み（:108 が上書きする＝書いて読まない足し算・持ち主の表の外＝申し送り）。
+- SummonByInterestShare。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c168lk（BilateralMarket.cs・p04_trade・InstrumentsBuyShadow・InstrumentsTradeskip・TradeClearingTests・WriterRatchetTests・StartWarmupTests・DormantIdentityTests の lk の行）：重なるファイルは DormantIdentityTests.cs の 1 本。
+  g6 は RetiredFields の表の先頭（:288 の前）に 5 行を足すだけ＝DormantZeroFields の側の lk の行と離れる。
+- c168zk（docs の 3 本・台本）：0。
+- **持ち主の表の行の外で触る所（先に名乗る・どれも持ち主の表にあるファイルの中）**
+  ① LandsaleInstrumentTests.cs:180・:209・:222・:232〜:236・:245・:248：盤面の関数 SaleBoard の引数 floorFlag を消すと呼び口の 6 行が変わる（:187 だけでは組めない）。
+  ② HabitTests.cs:35〜:50・:184：Theory の旗の引数と RunMatch の引数 logistic を消す。HabitLogisticTests.cs:80 の呼び口も同じ。
+  ③ EmptyPopEstateTests.cs：旗 1 を置くだけの行（:57・:89・:105・:120・:133・:146・:168）と :195 の Assert。
+
+[3] 試験の直しと突然変異・走査の番人
+移し方（★(826)② の型＝旗 0 の番人は消すか、旧の道の値を盤面の手の算術で名乗る形へ）
+- CapitalCouponWriteDownTests：Quiet の旗の引数を消す。〈旗0では払えなくても外資の負債と対外資産は変わらない〉を消す（−1）。
+  台帳の Theory 3 本（旗 0・1 の 2 行ずつ）を Fact へ（−3）。旗 1 の Assert は 1 字も変えない。旧の道の値（未払い・逃避の額）は前提の Assert が既に手で作っている
+  （吸収の盤面＝未払い 1〜7 なのに持ち主の減り 0・端数の盤面＝仏の減りと未払いが 0.5 より離れる）＝〈旧の規則の額と違う〉を Assert に 1 本ずつ足す。
+- FiscalTests:618 の InlineData(0.0) を消す（−1）。:627 の `CapitalCouponUnpaidWriteDown = writeDown` を外す。Theory の 1 行（1.0）と引数は残す（:661・:662 は持ち主の表の外）。
+- HabitLogisticTests：H の旗の引数を消す。`Assert.True(h.Logistic)` と旗 0 の 2 行を消し、蓋なしの比べの相手を手の線形の式（s＋0.1×pc−0.02×s を 0 で下から挟む）へ・
+  旧の線形の値 0.079 と今の値 0.0715 が違うことを手の字で名乗る。計器の Theory（旗 0・1）を Fact へ（−1）＝logisticFlag の列は 1・旧の式の食い違い＞0・新の式の食い違い 0。
+- HabitTests:36〜:50 の Theory を Fact へ（−1・旗 1 の手の算術だけ）。:184・:189 の引数 logistic を消す。
+- TakeDustFloorTests：補助 Flag を消す。〈旗0は今の床のまま_塵の債務は動かない〉（2 行）を消す（−2）。〈保有の床は両方の旗で残る〉を Fact へ（−1）。
+  〈床は払い手の国の係数を読む〉を消す（−1＝国ごとに読む旗が無くなる）。〈清算の決済で塵の債務が返り手形の門が開く〉を Fact へ（−1・旗 1 の Assert は同じ）。
+  :91・:92 の対照（旗 0 と係数なしは動かない）は〈係数なしの直の呼びも同じ規則で動く〉へ書き換える＝[1] d の null の向きの変わり目を試験で名乗る。
+- LandsaleInstrumentTests：SaleBoard の引数 floorFlag を消す。T9 の旗の繰り返しを 1 回へ。T10 の旗 0 の半分を消し、〈各買い手の額は旧の床 1e-12 より小さい〉を手の字で名乗って旗 1 の Assert を残す。T8・T11 は値が同じ（保有の床・大きい額）。本数は同じ。
+- EmptyPopEstateTests：〈旗0では人数0のPOPが在庫を持っていても1ビットも変わらない〉と〈旗0は早くreturnする_…〉を消す（−2）。計器の試験の〈旗 0 の国は移さない〉の Assert（:195）と旗の 2 行を消す。旗 1 を置くだけの行を消す。
+  残る性質：〈人数0のPOPが在庫を持たない州は1ビットも変わらない〉・〈州に人の居るPOPが無ければ動かない〉が〈動かない場合〉を守る。
+- EmptyPopDebtFirstTests:35・:113 から `w.Coef.EmptyPopEstate = 1;` を外す。Assert は同じ。
+- DormantIdentityTests：RetiredFields に 5 名を足す。注（:51・:53・:55・:161・:189）に〈(1517) で旗ごと焼き込み〉を足す。
+- --tests-delta の予言：−14（CapitalCouponWriteDownTests −4・FiscalTests −1・HabitLogisticTests −1・HabitTests −1・TakeDustFloorTests −5・EmptyPopEstateTests −2）＝3486 → 3472・FullLength 4 のまま。
+  突然変異で緑が残って試験を足したら、その数を記録に名乗る。
+突然変異（使い捨ての木 D:/PoB_work/wt_c168g6_mut・触れた試験のクラスだけ・台本 scripts/instruments/c168g6/mut.py・出力 measurements/m1517_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：CapitalMarket.cs:112 の書き落とし（`w[i].ForeignCapitalIn -= new MoneyStock(divWo);`）を外す → CapitalCouponWriteDownTests〈払えない時は未払いと同じ額だけ…〉〈未払いが外資の負債より大きい時は…〉・FiscalTests〈外資の配当と逃避は投資家までしか払わない_…〉が赤。
+- μ2：:108 の取り直しを外す（行を注へ）→ CapitalCouponWriteDownTests〈逃避の端数が丸められた時_…〉が赤。
+- μ2b：:112 の足す額を台帳の差から divWo へ戻す → 〈利札の落としが外資の負債に吸収された時_…〉〈利札の落としの端数が丸められた時_…〉が赤。
+- μ3：Habit.NextStock を線形の式へ戻す → HabitLogisticTests〈形Hの更新は手の算術_…〉・計器の試験、HabitTests〈中毒度の更新は…手の算術〉が赤。
+- μ4：Model.cs:201 の床を 1e-12 へ戻す（`take > 1e-12`）→ TakeDustFloorTests〈…塵の債務を厳密な0まで返し…〉（1e-13 以下の行）・〈…微小な取り立ては保有の比で配り…〉・〈清算の決済で…〉、LandsaleInstrumentTests の T10 が赤。
+- μ4b：計器の写し InstrumentsLandsale.cs:287 だけ床を 1e-12 へ戻す → LandsaleInstrumentTests の T10 が赤。
+- μ5：EmptyPopEstate.Core を頭で return させる → EmptyPopEstateTests〈人の居ないPOPの在庫は同じ州の人の居るPOPへ…〉ほか・EmptyPopDebtFirstTests が赤。
+- μ6：計器の写し InstrumentsCpwd.cs:83 の旧の落としの額を 0 に固定する → 赤になる試験があるかは読めていない（予言なし）。緑なら名乗って申し送る（計器の写しの旧の額の列を読む試験は c66dw の持ち物）。
+- 予言と違う緑が出たら、同じ線で試験を足して赤を確かめる（★(790)）。
+走査の番人の点検（㉘）と件数の予言（㉑）
+- OnDoubleReadScanTests:24〈EmptyPopEstate.cs::Core#0〉＝3：Core の中の Instruments.On の読みは :8 と :17 の 2 か所で触れない＝3 のまま（書き換え 0 の予言）。
+- ValueCountRatchetTests：消す字と足す字に `.Value` の取り出しの増減は無い（:108・:112 は同じ取り出しを残す）＝変わらない。UnitTypeTests `new MoneyStock(`：:112 の 1 件は残す＝変わらない。
+- 工業化度の読み手の許可表・WriterRatchetTests の宣言の表（`Pop.Take(` World.cs 1 を含む）：書き手の行を足さず消さない＝変わらない。
+- route_anchors.tsv：CapitalMarket.cs の鍵は :107 と :111 の行（触れない）。Habit.cs・Model.cs:201・EmptyPopEstate.cs に鍵は無い。行ずれ 0。
+- DormantIdentityTests：RetiredFields に 5 名。書き換える件数の番人は 0 本の予言。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- `--tests-delta -14`（試験を足したら記録の数に直す）。--grown-ok・--added-tables・--cost-allow は無し。
+- 素の 5 種・計器つき 10 種が m1515 と名乗り行を除いて全行一致。計器の表 cpwd_s・cpwdft_s・habitlg_s・landsale_s・cearn_s も差 0 の予言（計器の台帳・表示の台帳には触れない）。
+- 経路の名〈ファイル:行〉の行ずれ（cearn_s・cpop_s）：読み手のファイル（EmptyPopEstate.cs・CapitalMarket.cs・Model.cs）は行ずれ 0＝ident_check.py の行の写しで違い 0 の予言。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告に回す。線は自前の ident を回さない。
