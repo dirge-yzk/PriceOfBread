@@ -136,7 +136,9 @@ public class TargetStockByDemandTests
         var b2 = Make(1.0);
         var m2 = b2.Buyer.Markets[b2.G];
         const double d2 = 0.01;
-        m2.LastDemand = d2; m2.LastProduced = d2; m2.LastImport = 0; m2.Stock = 0.2; m2.TargetStock = 0;
+        m2.LastDemand = d2; m2.LastProduced = d2; m2.LastImport = 0; m2.LastExport = 0; m2.Stock = 0.2; m2.TargetStock = 0;
+        // 値を参照（RefPrice×物価水準）に置く＝弾力の項が需給の項を 0 から動かさない（値が参照より上だと需給の項が負になり、旧の規則でも下がる）。
+        m2.Price = b2.Buyer.Goods.First(x => x.Id == b2.G).RefPrice * b2.Buyer.PriceLevel;
         double q0 = m2.Price;
         MarketFlow.StepDay(b2.Buyer, b2.Bw.Coef, 1);
         Assert.True(m2.Price < q0, $"在庫が目標の 20 倍の行で値が下がらない {q0} → {m2.Price}");
