@@ -1643,7 +1643,7 @@ public static class EconomyStep
             // ★段③：高等教育も役務の優先配分へ通す（BaseNeed=0 なので条件に明示的に足す）。⚠理由は2つ——
             //   (a)**充足度（Satisfaction）に数えない**のが正しい（大学に行けたことを生活水準に足すのは「支出の直接バフ」＝思想に反する）。
             //   (b)国庫の肩代わり（義務教育）と同じ場所に置ける＝`remaining`（popが買った残り）がそこにしか無い。
-            if (isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId) && !(gi == Catalog.DomesticServiceId && coef.DomesticServiceMarketRation > 0))   // DomesticServiceMarketRation〔履歴 EconomyStep.cs#237〕
+            if (isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId) && !(gi == Catalog.DomesticServiceId))   // 家事奉仕は比例の配給（下の else）へ＝(1507) 旗 DomesticServiceMarketRation を焼き込んだ〔履歴 EconomyStep.cs#237〕
             {
                 // === 役務（教育・医療）の優先配分 ===
                 // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く余剰が高等教育（専門職への転職資格）。
@@ -1776,7 +1776,7 @@ public static class EconomyStep
             {
                 // 需要の階層（エンゲルの法則）：「空腹」と「紅茶がない」を同じ台帳で数えない。〔履歴 EconomyStep.cs#254〕
                 bool foodTier = staple || foodNonStaple;
-                double needW = foodTier || (gi == Catalog.DomesticServiceId && coef.DomesticServiceMarketRation > 0) ? 0.0 : good.Tier switch { GoodTier.Daily => coef.DailyNeedWeight, GoodTier.Luxury => coef.LuxuryNeedWeight, _ => 1.0 };
+                double needW = foodTier || gi == Catalog.DomesticServiceId ? 0.0 : good.Tier switch { GoodTier.Daily => coef.DailyNeedWeight, GoodTier.Luxury => coef.LuxuryNeedWeight, _ => 1.0 };
                 // 必要の無い財（上の needless）＝どの POP も買う量0・必要0＝このループは支払い・売上・国庫・台帳へ +0.0 を足し（各欄は月初に +0 から積む＝−0 にならない）、
                 //   0 の特権の取り分を捨て（Privileges.Record は正の額だけ）、充足の台帳（GoodNeed>Eps）に入らない＝回さない（作業欄は前の財の値＝読まない）。
                 int insI = -1;   // insI〔履歴 EconomyStep.cs#255〕

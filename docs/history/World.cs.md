@@ -2145,3 +2145,9 @@
 
 ## (1484) c161ob：LastImmigrationDemand を既存の状態から導けない理由
 - `World.LastImmigrationDemand`（(1449)・越境の計画の流入・千人/四半期）は、四半期の終わりに `MultiNationSim.MigrateBetweenNations` が全ての国の州の対（送り出しの州×行き先の州×階級）を巡って足した量で、受け入れの上限で縮める前の値は、移した後の盤面（人口・`LastImmigration`＝縮めた後の実際の流入＋技師の招聘）に残らない。読み手（次の四半期の SelfPlay の移民制限法の締める条件）が作り直すには、人が移る前の盤面で対の巡回をもう 1 回要る＝導けない。セーブに載っている（自動プロパティの裏の欄を `SaveGame.FieldsOf` が拾う）ことは `ImmigrationDemandSaveObTests` が番をする。
+
+## (1507) c166fb（旗 MoTrendInitNeedsGdp の焼き込み）
+- 旗 MoTrendInitNeedsGdp（旧 1.0・(972) c87mt で点火・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の趨勢の基準の条件は `_moTrend <= 1e-9 && gdp > 1e-9`（旧 `_moTrend <= 1e-9 && !(旗 > 0 && !(gdp > 1e-9))` の旗 1 の側と同じ真理値・NaN の GDP は置かない側）。§216 の注の〈旗〉〈既定 0＝旧〉は当時の字。番人 MoTrendInitTests。
+
+## (1507) c166fb（旗 ConvertibilityCoverageBand の焼き込み）
+- 旗 ConvertibilityCoverageBand（旧 1.0・2026-07-30 から・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の条件から `c.ConvertibilityCoverageBand > 0` の項を外し、兌換の目標は `1.0 + (full - 1.0)`（旧 `1.0 + (full - 1.0) * 旗`・x×1.0 は x そのもの＝ビットは同じ。full へは畳まない）。§215 の注の〈ConvertibilityCoverageBand = 0 で旧 bool に縮退〉は当時の字。番人 ConvertibilityCoverageTests。

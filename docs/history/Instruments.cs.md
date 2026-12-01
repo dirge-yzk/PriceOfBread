@@ -2507,3 +2507,6 @@
 
 ## (1493) c163pn
 - §179（SavKind の注の記録）の `Pop.ApplyBakedSavings` は今は無い名：開幕の焼き込みは (1484) で機構ごと消え、残った試験の口は (1489) で `SetSavingsForTest` へ改名、(1493) で消した（試験の拡張 `Board.SetSavings` へ寄せた）。上の写しは旧の注の記録のまま。
+
+## (1507) c166fb（pinit_s の旗の列を消した）
+- PriceStep が書く pinit_s の末尾の列 moTrendInitNeedsGdpFlag（旗 MoTrendInitNeedsGdp の値）を、旗の焼き込みと一緒に消した（見出しと行・残りは time〜moTrendAfterMonths の 7 列）。§232 の注の〈旗 MoTrendInitNeedsGdp が 1 で〉は当時の字＝今は常にその形。

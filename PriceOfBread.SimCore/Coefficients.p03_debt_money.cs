@@ -102,7 +102,6 @@ public sealed partial class Coefficients
     public double MonetaryPriceSensitivity = 0.25;  // 物価水準の感応度：P を「広義マネー/実質産出 のトレンド比」へ寄せる速度
     public FractionPerQuarter MonetaryTrendSpeed = FractionPerQuarter.FromQuarter(0.02);        // M/Y トレンドの追従速度（遅い＝secular な産出成長を吸収。小さいほど長期デフレが残り、大きいほど純粋に循環のみ）
     public double PriceLevelFloor = 0.4;            // 物価水準の下限（深いデフレの底＝暴走防止）
-    public double MoTrendInitNeedsGdp = 1.0;        // > 0 のとき World.UpdatePriceLevel は実質 GDP が正でない四半期に M/Y の趨勢の基準を置かない（0＝今の形・番人 MoTrendInitTests）
     public double RegionalPriceLevelWeight = 0.3;   // 地域の現金の厚みの差→物価格差への感応度（0=地域差なし=従来一律）
     public double RegionalPriceLevelMin = 0.7;      // 地域物価乗数の下限（辺境デフレの底）
     public double RegionalPriceLevelMax = 1.45;     // 地域物価乗数の上限（金融中心の物価高の天井）
@@ -114,7 +113,6 @@ public sealed partial class Coefficients
     public double ArrearsBeyondOpenedRoom = 1.0;    // (1250) >0：金本位でない月の不履行の累計は〈開いた切り下げの余地で払えなかった分〉だけ＝兌換の遅れでまだ開いていない余地の分を数えない（0＝累計は 1−r）
     public double ArrearsOnePredicate = 0;          // (1284) c132df 旗：>0＝本位の停止の門を不履行の導火線と同じ述語（払えない月・国債あり・利払いが上限の外・助走でない）にし、累計と判定の前に置く（法と正貨カバーの項は残す・GoldSuspendMinFundingRatio を読まない）。0＝旧（r＜GoldSuspendMinFundingRatio・判定の後）
     public FractionPerQuarter ConvertibilityDropSpeed = FractionPerQuarter.FromQuarter(0.34);   // 危機で兌換が崩れる速さ（兌換停止は一夜＝速い・非対称）
-    public double ConvertibilityCoverageBand = 1.0; // 加入していても準備が薄れれば兌換が目減りする＝金本位期でも物価/為替/国債金利のチャネルが死なない
     public double FisherInflationWeight = 0.5;       // 名目国債金利＝実質＋これ×期待インフレ（高インフレ→高名目金利／デフレ→低名目金利だが実質債務は重い）
     public double FiatInflationWeight = 0.6;         // 通貨切下げ（紙幣増発）が物価を押し上げる強さ：P ×= 1+これ×(切下げ額/広義マネー)＝印刷→インフレ→実質債務減
     public FractionPerQuarter ExchangeRateSpeed = FractionPerQuarter.FromQuarter(0.2);           // レートが目標へ寄る速度（四半期）
