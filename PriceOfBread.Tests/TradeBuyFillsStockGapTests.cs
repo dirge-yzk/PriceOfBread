@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// 旧：清算の買いの値段の量 xPrice＝需要×(rpT÷unitA)^2ε−(産出の見込み＋この清算の輸入)＝在庫の目標の項が無い（目標−在庫は xNeed にだけあり min で捨てられる）。
 /// 新：xPrice＝目標−在庫＋需要×(rpT÷unitA)^2ε−産出の見込み（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない）。
 /// 盤面＝ClearingScopeTests.Board（英仏の世界・英の港の州が売り手・買い手は 1 州・他の財は動かない）。期待値は試験の中で市場の欄から組む（エンジンの関数を呼ばない）。
-/// ⚠突然変異（事前登録の表）：μ1 目標−在庫の項を消す → L1a・L1b・L2 赤／μ2 輸入も引く（2 度引き）→ L1b 赤／μ3 旧の側（A-1 0）だけ旧の式 → L1a の A-1 0 の行・L1b の A-1 0 の行が赤。</summary>
+/// ⚠突然変異（事前登録の表）：μ1 目標−在庫の項を消す → L1a・L1b・L2（上界）赤／μ2 輸入も引く（2 度引き）→ L1b 赤／μ3 旧の側（A-1 0）だけ旧の式 → L1a の A-1 0 の行・L1b の A-1 0 の行が赤。</summary>
 public class TradeBuyFillsStockGapTests
 {
     private sealed record Bd(MultiNationSim Sim, int G, List<Region> Sellers, Region Buyer, World Bw);
@@ -82,24 +82,25 @@ public class TradeBuyFillsStockGapTests
     }
 
     /// <summary>L2：作り手の居ない州・家計の需要（値の効き＝需要0×(rpT÷値段)^ε）・売り手 1 つ（厚い・値段は固定）で、値の式（MarketFlow.StepDay を 10 日×3）→締め（需要の分を使う・輸入の記帳を 0）→清算 を 24 か月回す。
-    /// 期待：どの月も清算の後の在庫≧(1−入手率)×締めの後の在庫＋入手率×目標（買いが目標まで届く）・24 か月目の締めの後の在庫÷目標が [0.5, 2]。
+    /// 期待：どの月も清算の後の在庫≧(1−入手率)×締めの後の在庫＋入手率×目標（買いが目標まで届く）・どの月も清算の後の在庫≦締めの後の在庫＋入手率×max(0, 目標＋需要×(rpT÷lp)^2ε−締めの後の在庫)（値段の量の上界＝μ1 のように xNeed まで買い進む形を拾う・事前登録の追記 A）・24 か月目の締めの後の在庫÷目標が [0.5, 2]。
     /// 旗 0 は 1 か月目の清算の後の在庫が 入手率×需要×(rpT÷lp)＝目標の約 1/8 で赤。今の盤面に月の輪を回す道具は無い（TradeClearingBoardTests.RunIns は世界を丸ごと回す）＝最小の輪をここで組む。</summary>
     [Fact]
     public void L2_月の輪で在庫が目標へ寄る()
     {
-        var (fills, endRatio, firstAfter) = Loop(1.0);
+        var (fills, over, endRatio, firstAfter) = Loop(1.0);
+        Assert.Equal(0, over);   // 値段の量の上界を超えた月の数
         Assert.True(fills == 24, $"清算の後の在庫が目標に届かない月がある（届いた月 {fills}/24・1 か月目の清算の後の在庫÷目標 {firstAfter:F3}）");
         Assert.InRange(endRatio, 0.5, 2.0);
     }
 
-    /// <summary>L2 の輪（旗を引数で受ける）。返す値＝清算の後の在庫が下界に届いた月の数・24 か月目の締めの後の在庫÷目標・1 か月目の清算の後の在庫÷目標。</summary>
-    internal static (int fills, double endRatio, double firstAfter) Loop(double gap)
+    /// <summary>L2 の輪（旗を引数で受ける）。返す値＝清算の後の在庫が下界に届いた月の数・上界を超えた月の数・24 か月目の締めの後の在庫÷目標・1 か月目の清算の後の在庫÷目標。</summary>
+    internal static (int fills, int over, double endRatio, double firstAfter) Loop(double gap)
     {
         var b = Make(gap, 1.0, 1);
         var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G];
         double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), d0 = m.LastDemand;
         double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;
-        int fills = 0; double endRatio = double.NaN, firstAfter = double.NaN;
+        int fills = 0, over = 0; double endRatio = double.NaN, firstAfter = double.NaN;
         for (int k = 1; k <= 24; k++)
         {
             for (int j = 0; j < 3; j++) MarketFlow.StepDay(b.Buyer, b.Sim.Coef, 10, null, monthStart: j == 0);
@@ -109,10 +110,12 @@ public class TradeBuyFillsStockGapTests
             ms.Stock = 1e6; ms.LastExport = 0; ms.LastImport = 0;
             endRatio = m.Stock / m.TargetStock;
             double s = m.Stock, ts = m.TargetStock;
+            double ub = s + acc * Math.Max(0, ts + m.LastDemand * Math.Pow(Ratio(b), 2 * eps) - s);   // 売り手 1 つ＝unitA＝lp・産出 0＝見込み 0
             Clear(b);
             if (k == 1) firstAfter = m.Stock / ts;
             if (m.Stock >= ((1 - acc) * s + acc * ts) * (1 - 1e-9)) fills++;
+            if (m.Stock > ub * (1 + 1e-9) + 1e-12) over++;
         }
-        return (fills, endRatio, firstAfter);
+        return (fills, over, endRatio, firstAfter);
     }
 }
