@@ -108,3 +108,11 @@
   (ii)〜(iv) は上。旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。
   この担当は前半（事前登録→載せ直し〔旗 0 の器〕→台本と紙と突然変異→旗 1 と ★(749) の取り直し）まで。フルスイートは後半の担当（腕の前の反証役の指摘を直した後）。
   入れない物：輸出の側の二重（:165）・xPrice の min（BilateralMarket.cs:1092）・パーム油の読み・BilateralMarket.cs と EconomyStep.cs・計器の変更・App・Display・Runner。
+
+■ 追記 4-1（2026-12-01・旗 1 のコミット e83eaa507 の後・腕の前＝旗 1 の腕の出力は見ていない・同じ担当）
+  載せ直しの形：cherry-pick（旗 0 の器 18ec0f569 だけ・DormantIdentityTests は main の行を保ち旗の 1 行を足して解いた）。旗 1 は 1 回目の 1c60ea7d4 を写さず、欄と DormantIdentityTests の 2 行を手で直した（docs の 2 ファイルは持ち主の外）。
+  旗 0 の器の木 3dd265d86 で PriceSupplyImportOnceImTests 9 本 緑。突然変異 μ1〜μ5 は予言の表と全てのセルで一致（measurements/m1494_20261201/mutation.txt）。
+  ㉑ の予言との食い違い（名乗る）：旗 1 の木で赤になった ★(749) の行は 3 本＝PriceDailyRuns 19924776→21121959（+6.0%・予言どおり）・DiploHegemonScans 5372476→3240968（予言どおり）・
+    ClearingSkipsLB 36613591→32318926（予言に無い・同じ〈軌道の件数を写しただけの番人〉の型）。予言した ConstructionSeen・DeadProdBankrupt は ±10% の内で赤にならず、取り直していない。
+    3 本を実測へ取り直した（試験だけ・SimCore 0 行）。取り直しの後 WriterRatchetTests 59 本 緑。旗 1 の木で PriceSupplyImportOnceImTests 9 本・DormantIdentityTests 緑（同じ回）。
+  門・母集合・閾値は変えていない。
