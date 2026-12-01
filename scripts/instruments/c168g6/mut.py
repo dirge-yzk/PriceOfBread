@@ -10,7 +10,7 @@ S = 'PriceOfBread.SimCore/'
 CM = S + 'CapitalMarket.cs'
 os.makedirs(out, exist_ok=True)
 ALL = ['CapitalCouponWriteDownTests', 'FiscalTests', 'HabitLogisticTests', 'HabitTests', 'TakeDustFloorTests', 'LandsaleInstrumentTests',
-       'EmptyPopEstateTests', 'EmptyPopDebtFirstTests', 'BillBlockedColumnsTests', 'PopScanTests', 'DormantIdentityTests', 'OnDoubleReadScanTests']
+       'EmptyPopEstateTests', 'EmptyPopDebtFirstTests', 'BillBlockedColumnsTests', 'PopScanTests', 'DormantIdentityTests', 'OnDoubleReadScanTests', 'CpwdftInstrumentTests']
 
 MUTS = [
     ('mu0', '突然変異なし（対照）', []),
