@@ -122,3 +122,14 @@
 
 ## D13. 持ち主の重なり（㉞）
 - g6（CapitalMarket・Habit・Model・EmptyPopEstate・InstrumentsCpwd・InstrumentsLandsale・InstrumentsHabitlg・Coefficients.p03・p08・p10・その試験）と zk（docs/機能の台帳.md・README_線の担当.md・ゲーム概要の :2096）と重なるファイル：DormantIdentityTests.cs（lk は DormantZeroFields の 1 行・g6 は RetiredFields の名の行）と docs/ゲーム概要と実装機能.md（lk は清算の買いの行だけ・この前半では触らない）。行は重ならない。
+
+## F. 結果の記録（2026-12-02・フルスイートの後・採否の規則は変えていない）
+- 旗 1 の木 1aa331036 のフルスイート：合計 3491（--list-tests と一致・欠け 0）＋FullLength 4（失敗 0）・失敗 16・savetest OK（最大相対差 0）・leakhunt 保存則違反なし。記録は measurements/m1516_20261202/suite_flag1.txt。
+- 赤の区分（D10 の予言と並べる）
+  - WriterRatchetTests 13 行：予言どおり（★(749) の軌道の件数の写し）。取り直していない（下の止めのため）。
+  - LaborInstrumentTests（Tests.Ui）：予言どおり（1 回目と同じ赤）。直していない。
+  - CapSkipSellerPotentialTests.T5：〈売り手の側の行の和−成約が X_lp を超えた 96.875 > 62.5〉。D10 で結果の前に〈赤なら買い手の X（新）と X_lp（旧）の食い違いの型＝持ち主の外のファイルなので直さずに報告で止める〉と書いた形そのもの。追記 E の中 1（:985 の引き算に旧と新の式が混ざる）と同じ根。
+  - FiscalTests.対外借入は貸し手の貯蓄までで払えなかった分は立たない：〈貸し手の貯蓄が負になった（-1.12e-08）〉。予言の外。英仏 2 国の盤面を既定の係数で 2 四半期回す試験＝旗 1 で軌道が変わって出た。持ち主の外のファイル。
+- 旗 0（POB_COEF=TradeBuyFillsStockGap=0・同じビルド）では 4 クラスとも緑（CapSkip 7＋Fiscal 1・Labor 5）＝4 種とも旗が原因。
+- 判断：D10 のとおり止める（CapSkip T5）。Fiscal の赤も持ち主の外で、物差し（許し -1e-9）を替えて緑にしない（RULE47）。3 回の規則では〈試験の赤で外した回〉＝数えない（次も 2 回目）。
+
