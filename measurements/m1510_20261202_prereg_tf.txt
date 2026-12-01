@@ -1,0 +1,137 @@
+(1510) c167tf 事前登録（挙動・不具合の直し・旗 0 の器→1・3 回の規則の 1 回目）2026-12-02
+- 形：〈入口〉（在庫の目標の式そのものを直す・需要が 1 未満の全ての州×財の行に効く＝尾ではない）。
+- 枝 c167tf（d71f08e97 から）・worktree D:/PoB_work/wt_c167tf・作業 D:/PoB_work/c167tf_work・隔離ビルド D:/PoB_work/c167tf_art・突然変異の木 D:/PoB_work/wt_c167tf_mut（使い捨て）。
+- 材料（読むだけ）：D:/PoB_work/spd_1128/read_lk_1201.md §1-3〜§1-5・§3-2〜§3-4、design_lock_1201.md :13・:30・:153、measurements/m1505_20261201/held_lk.txt・rej_lk/、lk の事前登録（枝 origin/c165lk の measurements/m1501_20261201_prereg_lk.txt）。
+- 出発：read_lk §3-2 の 1 と §3-3〈道が絞れない時〉の推奨〈先に元からの弱さを直す〉（AI の推奨・作者「全て推奨で」で推奨を採った）。lk の 2 回目は次の波（〈次の波〉2 の⑪）。lk の効きと床の効きを 1 本の腕で混ぜない。
+- 不具合の直し（上書き 4）。作者 2026-12-01〈0 だけの例外を作らない・同じ式が 0 でも 0.0001 でも働く〉に沿う。今の床は量の絶対値で、需要 0.0001 の財でも目標が 1（需要の 1 万倍）になる。
+
+## 0. 指示から外れる所（先頭）
+- なし。持ち主の行（MarketFlow.cs:67・EconomyStep.cs:2687・Coefficients.cs:28 の隣・InstrumentsBuyShadow.cs:91）と、足す試験 1 ファイル・DormantIdentityTests.cs の自分の 1 行・docs/ゲーム概要と実装機能.md の在庫の目標の行（:732）だけを触る。
+- 試験の名の改め：指示の ①〜④ を T1〜T4 と呼ぶ。T3 は〈望ましい在庫＝値の式の目標〉に加え、望ましい在庫＝DesiredInventoryCover×需要（試験が置いた需要から組む）も見る（旗 0 では両方が床 1 で等しくなり、目標との一致だけでは旗 0 で緑になるため）。
+
+## 1. 形と式（旗 TargetStockByDemand・Coefficients.cs の TargetStockFloor の 1 行上・既定 0 の器→1）
+- MarketFlow.cs:67 旗 1：目標＝TargetStockBuffer×需要。旗 0：max(TargetStockFloor, TargetStockBuffer×需要)（字の上で今と同じ式・同じ順）。
+- EconomyStep.cs:2687（InventoryAdjust の desiredInv）旗 1：DesiredInventoryCover×需要。旗 0：今の式。
+- InstrumentsBuyShadow.cs:91（InventoryAdjust の計器の写し）：同じ旗で同じ形（読むだけの計器・旗 0 で今の式）。
+- InventoryAdjust を同じ旗に乗せる：乗せる（推奨）。Coefficients.cs:27 の注〈TargetStockBuffer と一致＝定常でギャップ 0〉の対を崩さない・値の式と産出の目標が別の物差しで在庫を読む二重を作らない。
+- 〈既にある大きな機構から出せないか〉：出せる。目標は〈需要×覆う月数（TargetStockBuffer＝1）〉として既にあり、床を外すだけ。新しい係数 0・新しい状態 0・新しい閾値 0・国別の特例 0・新しい計器の列 0・新しい表 0。
+- 変えない物：TargetStockFloor の係数とその他の用（EconomyStep.cs:823 sellR・:2647 と BilateralMarket.cs:303 の幻の生産のスナップ・AiRootSupply.cs:68／:70・ProductionDiag.cs:247・InstrumentsBuyShadow.cs:98・:271・:291・:468・:492・:564・InstrumentsSellr.cs:49・App と Display）。値の式（:68 の gap・PriceAdjustSpeed）。lk の旗と BilateralMarket.cs。倒産からの戻り口（EconomyStep.cs:2383 付近）。止める線の台本。
+
+## 2. 単体の機構の試験（PriceOfBread.Tests/TargetStockByDemandTests.cs・盤面は試験の中で置く）
+- 盤面＝ClearingScopeTests.Board（英仏の世界・売り手 1 州・買い手 1 州・他の財は 0）。期待値は試験の中で係数と試験が置いた需要から組む（エンジンの関数を呼ばない）。旗は試験の中で 1 に置く（既定に依らない）。
+- T1（指示の①）：需要 0.0001・0.001・0.002・0.005・0.01 の財を並べた州で MarketFlow.StepDay（1 日）の後、目標＝TargetStockBuffer×需要（ビットで一致）かつ目標＜1。旗 0 は目標 1 で赤。
+- T2（指示の②）：作り手の居ない買い手（産出 0・在庫 0）・値段を rpT÷lp＝9 に置き直す（StepDay で目標を置いた後）。1 回の清算の輸入が需要に比例（需要 0.09→0.9 で比 10・相対 1e-6）。
+  - 紙：新＝入手率×min(需要×9, 需要＋需要×3)＝入手率×4×需要。旧＝需要 0.09 は min(0.81, 1.27)＝0.81・需要 0.9 は min(8.1, 3.7)＝3.7＝比 4.57 で赤。
+  - 値段を参照より下（比 9）に置くのは、xNeed が xPrice より小さい側＝目標の項が買いの量を決める側にするため（値段が参照より上なら新旧とも xPrice が決めて比例し、旗 0 でも緑になる）。
+- T3（指示の③）：需要 0.005・在庫 0.01（過剰の側）で StepDay の後、値の式の目標＝DesiredInventoryCover×需要、InventoryAdjust＝max(0, 1＋Gain×(D−S)÷(D＋S＋1e-9))（D＝DesiredInventoryCover×需要・絶対 1e-12）かつ＜1。旗 0 は D＝1（不足の側＝乗数＞1）で赤。
+- T4（指示の④）：需要 0・産出 0.5・在庫 0.2 の行で StepDay の後、目標＝0・値は上がらない・有限の正。旗 0 は目標 1 で赤。
+- 器の木（旗の既定 0・試験の中で旗 1）で T1〜T4 が緑（4 件・2026-12-02 00:51）。
+
+## 3. 突然変異ごとにどの門で赤か（㉚・腕の前の予言・使い捨ての木で確かめて measurements/m1510_20261202/mutation.txt へ）
+- 台本 scripts/instruments/c167tf/mut_tf.py（使い捨ての木の上で旗の既定を 1 にした形を土台に・〈旧に戻す〉＝その行の条件 `TargetStockByDemand > 0` を `> 9` へ）。
+| μ | 中身 | T1 | T2 | T3 | T4 | BuyShadowInstrumentTests T1（P̂＝供給の産出） |
+| μ0 | なにもしない | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ1 | MarketFlow の max を戻す | 赤 | 赤 | 赤（目標の一致） | 赤 | 緑 |
+| μ2 | InventoryAdjust だけ旧 | 緑 | 緑 | 赤 | 緑 | 赤〈推〉（計器の写しと食い違う） |
+| μ3 | 旗 0（3 か所とも旧） | 赤 | 赤 | 赤 | 赤 | 緑 |
+| μ4 | 計器の写し（InstrumentsBuyShadow:91）だけ旧 | 緑 | 緑 | 緑 | 緑 | 赤〈推〉 |
+- μ2・μ4 の BuyShadow の欄は、既定の旗で回る実走の盤面に需要＜1 の作り手の行があるかに依る〈推〉。緑なら穴として名乗り、計器の写しの番人を同じ線で足す（★(790)）。
+- 項を消した μ1・μ3 と元の形の差：T1 で目標 1 対 需要（0.0001〜0.01＝100〜1 万倍）・T2 で比 4.57 対 10＝雑音の内ではない（〈働いていない〉に当たらない）。
+
+## 4. 門（作者 2026-11-16 の①の 3 種類だけ）と止める線
+- 止める線（合流の M と S11 が裁く・線は読まない）：
+  - 破綻：クラッシュ・NaN・保存則・セーブの往復（savetest）・進行不能。
+  - 1 四半期に 100 倍以上（scripts/instruments/m1017/popjump1017.py・scripts/instruments/c11fl/pxjump.py＝基準とヌル腕 E:/PoB_work/keep_1487/n1 を同じ台本で数えて並べる・建国の直後の型は系列の最初の行から 4 四半期以内をヌル腕の件数と並べる・㊳ 政府の人口が 1 四半期で 1/10 未満か 10 倍以上の四半期もヌル腕と並べる）・1e10 倍以上（m609/plvl_all.py の非有限 0・四半期の比 ≥100 の行 0）。台本は直さない。
+  - 空洞化：1/10 未満の名簿の外（規則 A2・python scripts/instruments/hol/an_h2.py <出力>/ins -v4・〈線が原因〉と読めた件が 1 件でもあれば止める＝基線 D:/PoB_work/keep_1509/base_ins の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない＝この基準は結果を見る前にここへ写した）。
+  - 推定の計算量 ＞248.5 秒。
+  - 機構のテストの赤（ソースを走査する番人を含む）。
+- 史実の桁の線：置かない（HistoricalReference.cs に在庫や財ごとの量の行が無い）。結果の前に名乗る。NG（ng.sh・基準 ng1487_20261201）は記録。
+- 単体の機構の試験：T1〜T4 が旗 0 で赤・μ0〜μ4 が §3 の表のとおり・旗 0 の恒等は合流の腕 Z が main と全行一致。
+- 門にしない（記録だけ）：§7 の全て・ヌル腕の幅・〈壊す〉①〜③。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- (ii) 1 回目＝前の形は無い。
+- 〈機構が狙いどおり働いたか〉の段（正しい挙動の規律 2026-10-19・観測できる量・合流が rec_tf.py で M を読む）：
+  - W1：sellr の州×財の行（需要か産出が 1e-9 以上）のうち需要＜1 の行で、目標＜1 の行の割合（＝1−目標≧1 の割合）が M で 0.7 以上。旗 0 の今の盤面（基線・N1）は 0.0000＝旗 0 で落ちる（§6）。
+  - W2：同じ行で〈新の規則の値（目標＝需要・相対 1e-4）と一致〉の行の割合が M で 0.7 以上。旗 0 の基線は 0.0000（20 行）。
+  - 0.7 の出どころ（紙・M を見る前）：旗 0 の基線で〈旧の規則の値 max(1, 需要) と一致〉は需要＜1 の行の 0.878（N1 0.876）＝表の時点の食い違い（sellr の需要が値の式の後に書き替わる行・目標は前の月の需要から）が 12% ある。旗 1 でも同じ程度の食い違いが出る〈推〉＝0.88 前後の予言に、軌道の変わりの幅を取って 0.7。
+  - 外れたら（0.7 未満）、合流は〈機構が働いていない〉の疑いとして帰属を読み、説明が付かなければ採らない。
+
+## 5. 式の端と単位（iii）
+- 単位：目標・在庫・需要は量（財の単位・月の流れ×覆う月数 1）。TargetStockBuffer と DesiredInventoryCover は月（無次元の倍率として 1.0）。
+- 需要 0 で産出が正の行（:64 を通る）：目標 0・gap＝(0−S)÷(0＋S＋1e-9)＝在庫が正なら −S÷(S＋1e-9)≒−1（値を下へ）・在庫 0 なら 0÷1e-9＝0。旧は gap＝(1−S)÷(1＋S)＝在庫＜1 で正（値を上へ）。＝〈需要の無い財を作る州で値が上へ押される〉向きが消える。
+- 需要と産出がともに 1e-9 未満の行：:64 で飛ばす（今と同じ・目標は前の値のまま）＝終わりの段（design_lock の〈需要がちょうど 0〉）はこの線では変わらない。
+- 需要が 0＜d≪1e-9 の行（産出が正で通る時）：目標 d・gap＝(d−S)÷(d＋S＋1e-9)＝連続（0 だけの例外なし）。
+- 在庫 0 の行：新旧とも gap＝d÷(d＋1e-9)≒1（d≫1e-9）＝変わらない。変わるのは 0＜在庫＜1 の行と、買いの xNeed・売りの availS（§8）。
+- 分母 0：gap と invGap の分母は 目標＋在庫＋1e-9＞0（目標≧0・在庫≧0 の時）。新しい割り算 0。
+- 負：需要は非負の和（EconomyStep.cs:1622 の totalDemand と += の書き手・負の書き手は grep で 0）。負の需要が来れば目標が負になる（旧は床で隠れていた）＝今の木で起きない〈推〉。
+- NaN：需要が NaN なら旧も max(1, NaN)＝NaN（.NET の Math.Max）＝同じ側。新しい NaN の道 0。
+- 1：需要 1 以上の行は新旧で同じ値（max(1, 1×d)＝d）＝旗 1 で変わるのは需要＜1 の行だけ。
+
+## 6. 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（iv）
+- 台本：scripts/instruments/c167tf/rec_tf.py（--base <基線の生> --arm <腕の生> --seeds 1-10 --out <ファイル>＝合流が M と S11 にそのまま掛ける・表の無い側は None／n/a）。
+- 今の盤面の出力：measurements/m1510_20261202/rec_base_n1.txt（base＝D:/PoB_work/keep_1509/base_ins・arm＝E:/PoB_work/keep_1487/n1＝1 組・1 点・記録）。
+- ★(784) の旧≠新の行の数え（同じ盤面・sellr・10 種の和・標本の四半期 27・67・…・667 と 519）：
+  - 需要か産出が 1e-9 以上の行 8,386,723（飛ばす行 2,047,056）。そのうち需要＜1＝旧と新で目標が違う行 1,434,758（17.1%）。N1 は 1,408,082。
+  - その内訳：在庫 0 の行 349,873（24.4%＝値の式の gap は新旧とも 1・変わるのは買いの xNeed と売りの availS）・0＜在庫＜1 の行 641,446（44.7%＝gap が大きく変わる）・需要＜1e-9 で産出が正の行 169,677（11.8%＝目標 0 へ）。
+  - 旗 0 の盤面の規則の読み：目標≧1 の行 1.0000・旧の規則の値と一致 0.878・新の規則の値と一致 20 行（0.0000）・目標＜1 の行 0。
+  - 需要 1 以上の行は新旧で同じ値（数えない）。
+- 上界：W1・W2 は需要＜1 の行の全て（1.0）まで届きうる。旗 0 の基線と N1 は W1＝0.0000・W2＝0.0000＝効きの無い腕（旗 0）では〈働いたか〉の段が落ちる。止める線は〈壊さない〉の線＝効きの無い腕でも緑（基線そのもの）。
+- 〈基線と N1〉の組で §7 の記録を当てた結果（基線→N1・記録）：
+  - R1・R2（q68・植民地格 690 州・本国格 2,270 州）：稼ぎ 1/20 未満 0→0・産出 1/20 未満 0→0（read_lk §1-4 の基線 M 0・N1 0 と一致）。
+  - R3 分離の発火 0→1・R4 新しい国 21→25（うち 60 四半期内に 1 人あたり実質 GDP＜0.5 は 0→0）・R5 州の産出の 1 四半期 100 倍 7→4（read_lk の表と一致）。
+  - R6 英の Core の割譲 4 件・3 種→9 件・6 種（read_lk の基線 M 3 種・4 件と一致）・Core＋Integrated 22 件・8 種→23 件・9 種。
+  - R7（基線だけ・N1 に pcost は無い）：錠 パーム油 52・サトウキビ 327・アヘン 1,045・茶 66・コーヒー 62（design_lock と一致）・需要 0 パーム油 96・サトウキビ 604・在庫不足 52,919／需要 1 以上 130,255。
+  - R8 需要＜1 の国の行への輸入 3,432.4（12,475 行）→4,375.7（12,642 行）。
+  - どの記録も門ではない（作者 2026-11-16 の①）。〈基線と N1〉の 1 組で R3・R5・R6 は 2 倍前後に揺れる＝M の 1 点で帰属を言わない。
+
+## 7. 記録の段（腕の前に固定・合流が rec_tf.py で M と S11 を基線と並べる・採否に使わない）
+- read_lk §1-4 の 6 行：R1 q68 で稼ぎが開幕の 1/20 未満の州（植民地格・本国格）・R2 同じく産出・R3 分離の発火・R4 新しい国の低い産出・R5 州の産出の 1 四半期 100 倍。
+- R6 イギリスの本国格の割譲の件数（Core だけ＝read_lk §2-1 の定義・Core＋Integrated も並べる）。
+- R7 在庫不足の行（pcost・国に作り手の居ない行・需要 1 以上で在庫÷目標＜0.2）・パーム油ほか 5 財の錠の行・需要 0 の行・0＜需要＜1 の行。⚠ 旗 1 では需要＜1 の行の目標が変わるので、在庫÷目標の列（stockOverTargetP50）は需要＜1 の州の行で意味が変わる＝需要 1 以上の国の行（short）は国の和の需要で選ぶので州の内訳に需要＜1 の州が混じる〈推〉。
+- R8 需要＜1 の国の行への輸入の和と行の数（design_lock :153 の 5）。
+- 名目 GDP が 0 のまま 4 四半期以上続く国（scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭（合流の読み手のまま）。
+
+## 8. 周辺の点検（TargetStock の読み手・ソースを読んだだけ）
+- BilateralMarket.cs:819 availS＝在庫−目標：売り手の州で需要＜1 の行は、在庫のうち売りに出せる分が〈在庫−1〉から〈在庫−需要〉へ増える＝小さい州の売りが増える側。
+- BilateralMarket.cs:901〜:915 の上界 ub と rowSkip：ub＝目標＋需要×√r−見込み−在庫。需要＜1 の行で目標が下がる＝ub≦0 で飛ばす行が増える側（買いの必要が無い行を早く飛ばす）。
+- BilateralMarket.cs:981 capskip の X_lp（xnS）・:1086／:1091 xNeed：目標の項が 1→需要＝需要＜1 の行の買いの必要が小さくなる。main（lk なし）では需要が小さい行は xPrice（需要×r）が決めることが多い＝買いの量の変わりは値段が参照より下の行（r＞1）に寄る〈推〉。
+- EconomyStep.cs:1567 の買い占め（PanicBuyWeight 0.5）：scarcity＝1−min(1, 在庫÷目標)・目標＞1e-9 の時だけ。主食で需要＜1 の州では目標が下がる＝scarcity が下がり買い占めの上乗せが減る側。目標≦1e-9 の行は読まない（今と同じ型）。
+- ProductionDiag.cs:38（診断の在庫÷目標・目標＞1e-9）・SelfPlay.cs:752（在庫と目標の和）：読むだけ。SelfPlay の和は需要＜1 の行の目標が小さくなる分だけ下がる（AI とプレイヤーで同じ読み手＝対称は変わらない）。
+- Simulation.cs:556：首都の州の目標を max(目標, 月の需要) へ（旗 1 でも同じ物差し＝需要×1）。
+- 計器：InstrumentsBuyShadow.cs:231・:250・:251・:488・:560・:561（den＝max(需要, 目標)＝需要 0 かつ目標 0 なら den 0 → ERel は NaN の側＝今の den＞0 のガードのまま）・InstrumentsCapskip.cs:32・:41・InstrumentsPricecost.cs:337・:407（目標＞0 のガード）・InstrumentsSellr.cs:59・InstrumentsTradeskip.cs:92・:150・:165・:166・:171・:253＝読むだけ・旗 0 は今のまま。旗 1 で読む値が変わる（記録）。
+- Runner/Program.cs:1385・:1399（scaleT の診断の動詞）：読むだけ・触らない（Runner は 0 行）。
+
+## 9. 計算量の割り当て（余り：M 226.4 → 上限 248.5＝約 22.1 秒）
+- 式：行ごとに比較 1 つ（旗の読み）＝.cost の件数の行に載らない・0 秒の予言。
+- 軌道の変わり（ub≦0 で飛ばす行が増える・小さい売りが増える）：〈推〉±1 秒の内。合計 0 秒の予言（±1）＜余り 22.1 秒。この波の他の線（cb・sm・pt・zl）は恒等＝推定を変えない。
+
+## 10. ソースを走査する番人（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：MarketFlow・EconomyStep:2687・InstrumentsBuyShadow の行なし＝変わる件数 0。
+- `new MoneyStock(` の件数（SimCore）：65 → 65（0）。
+- route_anchors.tsv（scripts/instruments/flow262/）の鍵の行：触るファイルの行なし＝0。
+- WriterRatchetTests の宣言の表：CostLedger を足さない＝0（軌道の件数の写しは旗 1 で変わりうる＝後半のフルスイートで読む・★(749)）。ValueCountRatchetTests・DerivedValueRatchetTests：`.Value` を足さない＝0。
+- DormantIdentityTests：器のコミットで DormantZeroFields に 1 行 → 旗 1 のコミットで外して ★ の注。
+
+## 11. 旗 1 の木でフルスイートの番人が旧の規則を固定していないか（㉜）
+- 置き換える旧の規則：在庫の目標＝max(床 1, TargetStockBuffer×需要)・望ましい在庫＝max(床 1, DesiredInventoryCover×需要)。
+- grep（TargetStockFloor・TargetStock・InventoryAdjust・MarketFlow.StepDay を読む試験）：
+  - 床の他の用を読む（変えない側）：BuyShadowInstrumentTests.cs:70（幻の生産のスナップ）・PhantomProductionTests.cs:244（sellR）・RootSupplyTests.cs:94／:197（AiRootSupply）・ServiceEconomyTests.cs:299（幻の生産のスナップ）・TradeBilateralInstrumentTests.cs:277（目標を手で 1 に置く）・TradeSkipC4Tests.cs:147（sellR の床）。旧の規則を固定していない〈推〉。
+  - 目標を手で置く試験（StepDay の後の目標を読まない）：ClearingScopeTests・TradeClearingTests・CapSkipSellerPotentialTests・TradeSkipC4dTests・TakeDustFloorTests・TransitTests・ImportPayerLiveTests・ColonialFreeImportTests・CearnTradeColumnsTests・BillBlockedColumnsTests・BankruptReentryShortageTests・ClearingFillInstrumentTests。
+  - StepDay の後の目標を読む：EconomyTests.cs:186（眠りの前後で目標が変わらない＝需要 10＝旗に依らない）。InventoryAdjust を読む：Hz6IdentityTests.cs:78〜:85（需要 100＝旗に依らない）。
+  - 実走の盤面で需要＜1 の行が効きうる（旗 1 で量が変わりうる＝後半のフルスイートで読む）：WriterRatchetTests・BuyShadowInstrumentTests・TradeT1Tests・StartWarmupTests 系・LaborInstrumentTests（Tests.Ui）・FullLength。
+- 赤が出たら：旧の規則そのものを固定する番人は新しい規則の機構の試験へ書き換える（作者 2026-11-19 の改め）・軌道の前提の試験のバグは ㊴ の区分で直す・原因の読めない赤だけ止める。
+
+## 12. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+- --tests-delta +4（TargetStockByDemandTests：T1〜T4）。
+- --added-tables なし・--grown-ok なし・--cost-allow なし（旗 0 の器は表・列・.cost の行を足さない）。
+
+## 13. 持ち主の重なり（㉞）
+- cb（ClsflowInstrumentTests の T14〜T16）・sm（PopDecision:73〜:74・Meritocracy:314〜:317・InstrumentsUrx:159〜:161・:226・Coefficients.p03_debt_money.cs:48・Simulation.cs:2020 の注・試験 5 ファイル）・pt（ServicePriorityOrderTests 新しいファイル）・zl（台本だけ）と重なるファイル：DormantIdentityTests.cs だけ（tf は DormantZeroFields の 1 行・sm は RetiredFields と :88 の注＝行は重ならない）。Coefficients.cs は tf だけ。
+
+## 14. 回す前の予言（記録の向き・門ではない・M を見る前）
+- 値：需要＜1 で 0＜在庫＜1 の行（基線 641,446 行）は、旧で目標 1 に足りない＝在庫の項が値を上へ押していた。旗 1 では在庫≧需要で押しが止まるか下へ＝小さい需要の財の値が下がる側。
+- 買い：xNeed の目標の項が 1→需要＝需要＜1 の行の買いの上限が下がる。main（lk なし）では需要の小さい行は多くが xPrice で決まる＝R8（需要＜1 の国の行への輸入）は減る側だが大きくは動かない〈推〉。
+- 売り：availS が〈在庫−1〉→〈在庫−需要〉＝需要の小さい州の売りが増える側＝越境の小さい取引が増える〈推〉。
+- 産出：InventoryAdjust の望ましい在庫が 1→需要＝需要＜1 で在庫が需要より多い作り手は産出の乗数が 1 より下へ（最大 −10%）。需要の無い財を作る州の作り手は、在庫が積み上がる前に絞る側。
+- 植民地の崩れ（R1・R2）：基線で 0＝この線は崩れを増やす向きの道を持たない〈推〉（lk の崩れの最有力の道〈床まで買う〉を小さくする側）。
+- 止める線に当たる予言：なし（㉗ の〈それでも回す理由〉は要らない）。
