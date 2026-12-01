@@ -55,7 +55,7 @@ public static class Fiscal
             double claims = tax + cut + tithe;
             if (!(claims > 0)) continue;
             double rp = PayRate(p, claims);
-            if (rp < 1.0 && kLand > 0 && c.LandShareTaxSale > 0) (landSales ??= []).Add((pi, kLand * ruleMul[pi] * (1.0 - rp)));
+            if (rp < 1.0 && kLand > 0) (landSales ??= []).Add((pi, kLand * ruleMul[pi] * (1.0 - rp)));
             tax *= rp; cut *= rp; tithe *= rp;
             { double f = ruleMul[pi] * rp; paidInc += kInc * f; paidProg += kProg * f; paidPoll += kPoll * f; paidLand += kLand * f; }
             if (lord is not null && cut > 0)

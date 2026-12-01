@@ -16,10 +16,6 @@ public sealed partial class Coefficients
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
     public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない
     public double LandShareCrownSlot = 1.0;   // 土地の持ち分 B-2b 案 S1（AI の案・確証なし・事前登録 measurements/m978_20261109_prereg_cs.txt）：> 0 かつ Producer.LandShares の長さ 5 のとき
-    public double LandShareTaxSale = 1.0;   // 土地の持ち分 B-1 段 1〜2（AI の案・確証なし・事前登録 measurements/m991_20261109_prereg_sl.txt）：> 0 のとき
-    public double ColonyPettyEntryEmptyTarget = 1.0;   // （AI の案・確証なし・事前登録 measurements/m1014_20261110_prereg_pe.txt）：> 0 のとき Meritocracy の小営業の入口 ①* で
-    public double UbiquitousMineralExempt = 1.0;   // 段0″b（AI の案・確証なし・事前登録 measurements/m1020_20261110_prereg_ub.txt）：> 0 のとき遍在の財
-    public double ResourceRowsFix = 1.0;   // 段0″a 資源のデータ（AI の案・確証なし・事前登録 measurements/m1025_20261110_prereg_rd.txt）
     public double GuildLawGate = 0.0;   // 主ゲート＝法が動く（Government/AI目標/要求経路/UI）
     public double GuildRentPremium = 0.0;   // 取り分＝職人の自営レシピの財への上乗せ（買い手価格×これ×法の度合×職人の供給シェア＝消費者→職人・台帳へ）
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====

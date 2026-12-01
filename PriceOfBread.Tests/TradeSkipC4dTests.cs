@@ -167,16 +167,15 @@ public class TradeSkipC4dTests
     [InlineData(ScenarioKind.FullChain)]
     public void 台帳の労働の重みの走査は旗1で州の生産者の数だけ旗0で0(ScenarioKind kind)
     {
-        long Cost(double flag, out int producers)
+        long Cost(out int producers)
         {
-            var c = new Coefficients { LaborWeightsByPower = flag };
+            var c = new Coefficients();   // (1521) 旗 LaborWeightsByPower は焼き込んだ＝走査は常に回る
             var s = new Simulation(new Scenario { Seed = 1, Kind = kind, Coef = c }, new NullAgent());
             producers = 0; foreach (var r in s.World.Regions) producers += r.Producers.Count;
             for (int d = 0; d < 30; d++) s.StepDay();
             return s.World.Cost[CostLedger.LaborPowerScans];
         }
-        Assert.Equal(0L, Cost(0, out _));
-        long n = Cost(1, out int total);
+        long n = Cost(out int total);
         Assert.True(total > 0);
         Assert.Equal((long)total, n);
     }

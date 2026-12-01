@@ -192,8 +192,8 @@ public static class Catalog
         _ => 0.0,
     };
 
-    public static bool IsUbiquitousMineral(int id, Coefficients c)
-        => c.UbiquitousMineralExempt > 0 && id is LimestoneId or SilicaSandId or ClayId;
+    public static bool IsUbiquitousMineral(int id)
+        => id is LimestoneId or SilicaSandId or ClayId;
     public static bool IsScarceMineral(int id) => id is GoldOreId or SulfurId or ChromeId or TinOreId or SaltpeterId or SilverId;
     public static bool IsScarceMineral(int id, Coefficients c)
         => c.ScarceMineralOnlySulfur >= 4 ? id is SulfurId or SilverId

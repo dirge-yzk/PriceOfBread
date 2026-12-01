@@ -7,9 +7,10 @@ namespace PriceOfBread.Tests;
 /// 事前登録 measurements/m1037_20261111_prereg_lw.txt の [4] T1〜T6。期待は紙の値（試験が自分で書いた式と数）で置く＝エンジンの補助の関数で期待を作らない。</summary>
 public class LaborWeightTests
 {
-    private static Simulation Sim(ScenarioKind kind, double flag, double femaleNeed = -1)
+    private static Simulation Sim(ScenarioKind kind, bool oldWeights = false, double femaleNeed = -1)
     {
-        var c = new Coefficients { LaborWeightsByPower = flag };
+        var c = new Coefficients();
+        if (oldWeights) { c.FemaleHandLaborWeight = 1.0; c.ChildHandLaborWeight = 0.5; }   // (1521) 対照の世界＝手の重みを旧の式の値（女 1・子 0.5＝ChildWorkFactor）に置く。動力の割合 m が 0 の間は旧の式と同じ値
         if (femaleNeed >= 0) c.FemaleNeedWeight = femaleNeed;
         return new Simulation(new Scenario { Seed = 1, Kind = kind, Coef = c }, new NullAgent());
     }
@@ -29,7 +30,7 @@ public class LaborWeightTests
     [InlineData(ScenarioKind.FullChain)]
     public void T1_開幕の月は旗0と旗1で全ての生産者の能力が一致する(ScenarioKind kind)
     {
-        var a = Sim(kind, 0); var b = Sim(kind, 1);
+        var a = Sim(kind, oldWeights: true); var b = Sim(kind);   // (1521) 旗は焼き込んだ＝対照は手の重みを旧の式の値に置いた世界（開幕の月の能力は重みの値に依らない＝InitialWork で割る）
         Days(a, 30); Days(b, 30);
         for (int ri = 0; ri < a.World.Regions.Count; ri++)
         {
@@ -45,7 +46,7 @@ public class LaborWeightTests
     [Fact]
     public void T2_T3_重みの式は手で女06子035_m05で08と0675_m1で1()
     {
-        var sim = Sim(ScenarioKind.France, 1);
+        var sim = Sim(ScenarioKind.France);
         var r = sim.World.Regions[0]; var c = sim.World.Coef;
         var p = r.Pops[PopOf(r, Catalog.LaborId)];
         p.ChildLaborRate = new Share(0.8);
@@ -69,7 +70,7 @@ public class LaborWeightTests
     [Fact]
     public void T4_役割は売る労働の財で切る_フランスと簡易世界()
     {
-        var fr = Sim(ScenarioKind.France, 1).World.Regions[0];
+        var fr = Sim(ScenarioKind.France).World.Regions[0];
         var role = new byte[fr.Pops.Count];
         EconomyStep.LaborRoles(fr, role);
         for (int i = 0; i < fr.Pops.Count; i++)
@@ -79,7 +80,7 @@ public class LaborWeightTests
             if (cls == PopClass.Peasant) Assert.Equal(2, (int)role[i]);
             if (cls == PopClass.Engineer) Assert.Equal(4, (int)role[i]);
         }
-        var fc = Sim(ScenarioKind.FullChain, 1).World.Regions[0];
+        var fc = Sim(ScenarioKind.FullChain).World.Regions[0];
         var role2 = new byte[fc.Pops.Count];
         EconomyStep.LaborRoles(fc, role2);
         Assert.Equal(1 | 4, (int)role2[1]);   // 工員＝労働力と高度労働力の両方（労働力の側の式で 1 つの work）
@@ -89,7 +90,7 @@ public class LaborWeightTests
     [Fact]
     public void T5_動力の割合は工場の動力の需要を労働の総需要で割る_分母0とNaNは0()
     {
-        var sim = Sim(ScenarioKind.France, 1);
+        var sim = Sim(ScenarioKind.France);
         var r = sim.World.Regions[0]; var c = sim.World.Coef;
         Producer? f = null;
         foreach (var s in r.Producers)
@@ -117,7 +118,7 @@ public class LaborWeightTests
     [Fact]
     public void T7_労働力の市場が無い小さな世界でも旗1が回り_動力の割合は0()
     {
-        var sim = Sim(ScenarioKind.RegionalFamine, 1);
+        var sim = Sim(ScenarioKind.RegionalFamine);
         var r = sim.World.Regions[0];
         Assert.True(Catalog.LaborId >= r.Markets.Length, "前提：この世界には労働力の市場が無い");
         Assert.Equal(0.0, EconomyStep.PowerShare(r, sim.World.Coef));
@@ -128,14 +129,13 @@ public class LaborWeightTests
     [Fact]
     public void T6_2か月目に動力を入れると工員だけが紙のbで伸び_農民は手のまま_技師は旧のまま()
     {
-        var a = Sim(ScenarioKind.France, 0, femaleNeed: 0); var b = Sim(ScenarioKind.France, 1, femaleNeed: 0);
+        var a = Sim(ScenarioKind.France, oldWeights: true, femaleNeed: 0); var b = Sim(ScenarioKind.France, femaleNeed: 0);   // (1521) a＝手の重みが旧の式の値で、動力を入れない世界（m＝0＝旧の旗 0 の世界の式と同じ値）
         Days(a, 30); Days(b, 30);
-        // 工場の動力を両方の世界で同じに入れる（電化 1）。試験が自分で m を数える（前の月の産出と総需要）
+        // 工場の動力を b の世界にだけ入れる（電化 1・(1521) a は動力なしのまま＝m 0）。試験が自分で m を数える（前の月の産出と総需要）
         int best = -1; double bestM = -1;
         for (int ri = 0; ri < b.World.Regions.Count; ri++)
         {
             var rb = b.World.Regions[ri]; var c = b.World.Coef; double num = 0;
-            foreach (var s in a.World.Regions[ri].Producers) if (s.BuysLabor) s.ElecFill = 1.0;
             foreach (var s in rb.Producers)
             {
                 if (!s.BuysLabor) continue;
@@ -151,6 +151,7 @@ public class LaborWeightTests
         Days(a, 30); Days(b, 30);
         var ra = a.World.Regions[best]; var rbb = b.World.Regions[best];
         double Cap(Region r, int good) { foreach (var s in r.Producers) if (s.GoodId == good && s.Capacity > 0) return s.Capacity; return double.NaN; }
+        Assert.Equal(0.0, EconomyStep.PowerShare(ra, a.World.Coef));   // (1521) 対照の前提：a の州は動力の割合 0＝手の重み（女 1・子 0.5）がそのまま効く
         double part = rbb.FemaleParticipation;
         // 工員：b＝[新(m)÷新の基準]÷[旧÷旧の基準]（基準はそれぞれの世界の Pop.InitialWork）
         int wi = PopOf(rbb, Catalog.LaborId); var pw = rbb.Pops[wi]; var pwa = ra.Pops[wi];
@@ -165,7 +166,7 @@ public class LaborWeightTests
         double gotF = Cap(rbb, Catalog.FarmLaborId) / Cap(ra, Catalog.FarmLaborId);
         Assert.True(System.Math.Abs(expFm / expF - 1.0) > 0.02, "農民に m を掛けた形と見分けられない");
         Assert.InRange(gotF / expF, 0.99, 1.01);
-        // 技師：旧の式のまま＝能力は旗 0 と同じ
+        // 技師：役割 0＝重みを読まない式のまま＝能力は対照の世界と同じ
         double gotE = Cap(rbb, Catalog.AdvLaborId) / Cap(ra, Catalog.AdvLaborId);
         Assert.Equal(1.0, gotE, 12);
     }

@@ -99,7 +99,7 @@ public static class Meritocracy
                     int idx = pi == 0 ? r.ArtisanPopIndex : r.MerchantPopIndex;
                     if (idx < 0) continue;
                     var t = r.Pops[idx];
-                    if (t.Size <= Eps && !(c.ColonyPettyEntryEmptyTarget > 0 && idx == r.MerchantPopIndex)) continue;
+                    if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;
                     double attract = Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size) / Math.Max(Eps, fromIncome * c.PromotionPremium);
                     if (attract > 1.0)
                     {
