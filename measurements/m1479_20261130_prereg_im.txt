@@ -1,0 +1,159 @@
+(1479) 線 c160im 挙動：値の式（MarketFlow.StepDay）の供給が、月末に着いた輸入を 2 度数える件を直す（旗 PriceSupplyImportOnce・既定 0 の器→1）の事前登録（2026-11-30・Claude Opus 5.5）
+
+■ 先頭に名乗る事
+  帯への依存が増える見込み〈推〉：輸入に頼る財の値は今でも参照の何倍もある（基線 m1476 の mongood で〈値÷参照≧20〉の年の 10 種の和＝ゴム 65,738・カカオ 52,392・金鶏樹皮 36,392・象牙 32,783・硫黄 26,991）。
+    直すと値がさらに上がり、安全網の帯（MarketFlow.cs:209 SoftBandLn・参照の 0.01〜100 倍・Coefficients.cs:21〜:22）に触れる国×年が増える見込み〈推〉＝⑧天井の廃止に触れる見込み。帯はこの線で触らない（記録の段で数える・帯の線の入力にする〈AI の推奨〉）。
+  09-08 の裁定と一緒に記録した式の字〈max(流入, min(流入＋在庫, 需要))〉を〈max(流入, min(産出＋在庫, 需要))〉へ改める（作者「全て推奨で」で推奨を採った・裁定の中身〈備蓄がある限り、それは生産できているものとみなす〉は同じ）。
+    この線が docs/history/MarketFlow.cs.md（:157〜:172 の字と新しい行）と docs/機能の台帳.md:774（S02-H003）の字を直す（旗を 1 にするコミットで）。
+  形は不具合の直し（作者 2026-11-30「開発中に見つけた不具合の修正のみ対応範囲とし、これは新たな機構ではないとして扱う」）＝機能の追加に数えない。3 回の規則の 1 回目（(ii) 前の形は無い）。
+  形の分類：〈入口〉（値の式に入る供給の量の定義の直し・式の形・係数・帯は今のまま）。
+  旗 1 の細部（式の端・試験の盤面）は AI の案・確証なし。二重が不具合である読みは measurements/m1476_reads/read_importdouble_1130.md §1-4 と同じ所の _refute.md（崩れなかった）。
+
+■ 出発と材料
+  00一覧〈次の波（波160〜）〉〈作者のセッション 2026-11-30 の起票〉①（仏で米がパンより安い）の段 S1＝輸入の二重。
+  材料（読むだけ）：measurements/m1476_reads/read_importdouble_1130.md（§1 道・§3 見積もり・§4 下書き）・同 _refute.md（高 1〜3・中 1〜6・低 1〜6）・read_ricebread_1130.md §1-3 と _refute.md・read_staplebasket_1130.md。
+  反証の高 1〜3 と中 2〜6 は全て下の形に直した（高 1＝μ2 を同値でない形へ・退けた理由を〈同じ式の書き換え〉に／高 2＝門 1 を nationgood の priceMeanGold・門 4 を satneeds と nation_s・門 7 を名指し・門 8 を機構の試験 T8 へ／高 3＝帯に触れる回数を記録の段へ／中 2＝10 種と国をまとめた量で裁く／中 3＝空洞化は〈基線と N1 の大きい方以下〉／中 4＝充足の向きは両向きとも記録／中 5＝T1 は 48 か月／中 6＝開幕が違うことを名乗る）。
+  中 1：§3 の r は〈式の上の供給の比〉とだけ書く（値の高さの比の見積もりとは書かない）。
+
+■ 今の形と変える行（479b5c4ac で grep・MarketFlow.cs は e0ce3b159 から変わっていない）
+  MarketFlow.cs:69 flowIn＝LastProduced＋LastImport。:70 supply＝Max(flowIn, Min(flowIn＋Stock, totalDemand))。:165 demandRaw＝totalDemand＋LastExport。:209 SoftBandLn。:253〜:260 GoodsYAmp。:334 PinnedClosed。
+  着荷：BilateralMarket.cs:1134 `m.Stock += qA; m.LastImport += qA;`・Simulation.cs:2458（準備の放出も同じ書き方）。EconomyStep.cs:802〜:804 で LastImport を 0。:1604 available＝Stock＋produced（輸入は 1 度）。
+  置き換える旧の規則：〈値の式の供給の min の側＝産出＋輸入＋備蓄（備蓄は着荷を含む＝輸入を 2 度）〉。
+  旗 1：:70 を Max(flowIn, Min(m.LastProduced + m.Stock, totalDemand)) にする（役務の枝と財の枝の両方が読む supply の 1 行＝:70 の 1 行だけ）。
+  欄：Coefficients.cs の TargetStockBuffer の次に PriceSupplyImportOnce＝0.0（double・係数のリテラルの書き換え 0・DormantZeroFields に 1 行）。新しい状態・倍率・上下限・国別の特例は 0。AI とプレイヤーで同じ。セーブの欄は増えない。
+  退けた形：
+    Stock−LastImport を備蓄に使う形（0 で切る・切らない）＝Max(P+I, Min(P+I+(S−I), D)) は直す形と同じ式の書き換え（S＜I でも min の中が P+I 以下になり max が P+I を取る）＝短い方を取る。
+    Stock を式から外す＝09-08 の裁定に反する。
+    着荷で LastImport に書かない＝Invariants.cs:120 と貿易の式（BilateralMarket.cs:1084・:1089）が読む。
+    値の式に積分を足す＝別の線。
+  入れない物：MF:165 の輸出の側の同じ形の二重（反証の低 1・種 1 で 288 行と小さい）＝合流への申し送り。帯（:209）・値の式の積分・主食の籠・引き戻す先・清算の枠の配り・EconomyStep と BilateralMarket の式・pm（PriceOnlyStepDays 30 のまま）・App・Display・Runner。
+
+■ 式の端と単位（iii）
+  旗＞0 で新しい形・0・負・NaN（〈＞0〉が偽）は今の形。
+  量は全て財の単位（月の流れと在庫）。D＝0 かつ P＝0 の財は今のまま飛ばす（:64）。
+  P・I・S は非負（Stock を書く所は全て非負へ削る・反証の低 5）。I＞S（着いた後に再輸出した州）：直す形は max(P+I, min(P+S, D))＝P+I（左の項）＝負にも NaN にもならない（T5）。
+  D＝0・P＞0：min(P+S, 0)＝0・max(P+I, 0)＝P+I＝今と同じ。S＝0：今の形は max(P+I, min(P+I, D))＝P+I・新も P+I＝同じ。I＝0：同じ式（T7）。
+  分母 0：値の式の flow＝(eD−eS)÷(eD＋eS＋Eps)・gap の分母も Eps つき＝今のまま。供給 0（pinned）の門は supply を読むだけ＝今のまま。
+
+■ 前提（紙・今の盤面 D:/PoB_work/keep_1476/base_ins＝m1476・旗 0）
+  台本 scripts/instruments/c160im/paper_im.py・出力 measurements/m1479_20261130_paper/paper_flag0.txt（基線と基線＝旗 0 の木で腕を回した時と同じ）・paper_n1.txt（基線と N1）。
+  r（式の上の供給の比＝今の式の供給÷直した式の供給・nationgood の国×財×年の合計で数えた）：行 1,002,092・輸入 5% 超 165,778・r＞1.05 123,367・r＞1.2 101,702。
+  見込み：主な輸入の財の値が上がる・帯に触れる年が増える・〈輸入 5% 超かつ不足 2% 超〉の行が減る〈推〉。開幕（助走の間も値の式は走る）から全ての国が動く＝同じ開幕での比較は無い（差は機構と開幕の違いの和・中 6）。
+  段 0 の見込みは〈悪くする〉ではない：止める線へ向かう道は、帯に押し付けられる財の値と、それで予算が食われて人が出る道（空洞化）だけ＝値段の桁の暴走は帯（100 倍）で止まる＝腕を回す。
+
+■ 門（作者 2026-11-16 ①）
+  裁き方：10 種と国をまとめた量で裁く。国ごとの数は記録（中 2）。
+  止める線：破綻（クラッシュ・NaN・保存則・savetest・leakhunt・進行不能）・1 四半期 100 倍以上の〈それ以外〉（建国の直後の型＝系列の最初の行から 4 四半期以内と〈政府の人口が 1 四半期で 1/10 未満か 10 倍以上〉はヌル腕の件数と並べる・基準とヌル腕も同じ台本〔scripts/instruments/c78gz/stoplines906.sh〕で数え直す）・1e10 倍以上・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+  空洞化の判定の基準（結果の前に写す）：python scripts/instruments/hol/an_h2.py <出力>/ins -v4（例外の規則 A2＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州・主要国の州は例外にしない）。
+    ピークの 1/10 未満は〈基線と N1 の大きい方以下〉なら止めない。超えた件は件ごとに振り分ける：基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉＝止めず記録の先頭へ・そうでなければ〈線が原因〉＝止める（作者 2026-09-30「州から人が抜けきるというのは現実的ではないです。これは不具合とみなしてください。」）。新しい件は州と主の項を名指す。1/4 未満の件数は記録。
+  門 1（機構が働いたか・高 2）：主な輸入の財（茶・コーヒー・香辛料・砂糖・米・綿花・硫黄・ゴム）で、基線の r＞1.2 かつ基線の mongood の maxPxr＜20（その国×財が一生で帯の 1/5 に届かない＝帯から遠い）の (種,国,年,財) を、腕 B の nationgood の priceMeanGold÷基線の priceMeanGold で並べ、10 種と国をまとめた中央≧1.2。
+    （上界＝同じ行の基線の r の中央 1.903＝静かな見積もり・需要が値で減り輸入が増えるので実際は小さい〈推〉。ゴムは maxPxr≧20 で行 0＝記録だけ。）
+  門 4（高 2・中 4）：補給崩壊（nation_s・人口 100 千人以上で supplyFillShare＜0.3 の国×四半期）と飢え（satneeds・popK≧100 で foodFillLastMonth＜0.5 の国×四半期）の 10 種の和がそれぞれ 1000 未満（千件級 0）。基線 2・5・N1 6・7。s7staple は記録。
+  門 5：nationgood の〈越境の輸入＞需要の 5% かつ 不足＞需要の 2%〉の行（役務を除く・需要 1 以上）の 10 種の和が 基線の 0.95 倍以下。基線 138,416（基線で数え直した・下書きの 141,466 は m1462）・N1 140,462（比 1.015）。
+  門 7（高 2）：成績表の出どころ＝Runner の帯の報告そのもの（measurements/b10_<腕>・計器の表ではない）。N1 にもある（b10_20261130_m1476_n1_ins）。exact・near・清は作者の決まりで記録＝門にしない（動いた国を名指して記録）。
+  史実の桁の線：HistoricalReference.cs に財ごとの値の行は無い（主な輸入の財の値・米とパンの比）＝〈置かない〉と結果の前に名乗る。
+  機構の試験（門）：T1〜T9（下）。
+  (iv) 旗 0 で門が落ちることの確かめ（紙の台本・1 組・1 点＝記録・門の数をこれだけで決めない）：
+    旗 0（基線と基線）：門 1 中央 1.0000＝赤・門 5 比 1.0000＝赤・門 4 緑（壊さない側の門）。
+    N1（基線と N1＝効きの無い腕）：門 1 中央 1.0127＝赤・門 5 比 1.0148＝赤・門 4 緑。＝効きが無ければ門 1・門 5 は赤。
+  (i) 予言した赤・見た赤のまま腕 B を起こさない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+■ 機構の試験（新しい PriceOfBread.Tests/PriceSupplyImportOnceImTests.cs・盤面は試験の中で置き、本番の MarketFlow.StepDay を直に呼ぶ）
+  盤面：英の 1 州（NationConfig.Britain・種 41）・役務でない最初の財・他の財は死んだ財。値＝参照から。期待は止まる所を手で解いた式（x^(2e)＝((D＋X)÷供給)×(1−f)÷(1＋f)・f＝−(0.13÷0.48)×gap）から作る（エンジンの関数を呼ばない）。
+  T1 輸入だけ・半分の充足（P0・I50・S50・D100）：旗 1 で StepDay(30)×48 が供給 50 の止まる所（2.3969）の ±2%・かつ旗 0 の 1.5 倍を超える（旗 0 は供給 100＝1.1985）。
+  T2 配れる量で決まる：〈P0・I50・S50〉と〈P0・I0・S50〉で、旗 1 の値がバイト一致（同じ供給 50・同じ gap）。対照：旗 0 では違う。
+  T3 流れが需要を超える月（P80・I60・S60・D100）：旗 0 と旗 1 でバイト一致・値は下がる・今の木の旗 0 で取った数（0.9217948213816805）と相対 1e-12。
+  T4 硫黄の番人（P0・I0・S300・D100・値＝参照）：旗 1 で産出が需要を覆う州（P100・I0・S300）とバイト一致・1 日で gap の項だけ動く（1＋0.13×(−0.5)÷30×0.7 と相対 1e-6＝flow＝0）。
+  T5 再輸出（P0・I50・S20・X30・D100）：旗 1 で供給 50 の止まる所（3.7458）の ±2%・有限で正。旗 0 は供給 70 の止まる所（2.6755）の ±2%。
+  T6 旗 0：B1〜B5・B9 の盤面の StepDay(30)×3 の値を今の木（479b5c4ac の式）で取った数として書き込み、相対 1e-12（低 3＝同じ式を自分と比べない）。
+  T7 輸入の無い州：英を 1 か月回した盤面で全ての市場の LastImport を 0 にし、旗 0 と旗 1 で StepDay(30)×3 の全ての値がバイト一致（前提：需要と備蓄のある市場 10 以上）。
+  T8 着荷が月おき（偶数の月に輸入 60・奇数 0・需要 80・売れるのは min(備蓄, 需要)・残りは次の月）：後半 24 か月の値の最大÷最小が 旗 1≦旗 0。
+    （需要 50 の盤面〈反証の例〉は着荷の月に流れが需要を覆う＝両方の旗で同じ値＝門にならない＝需要 80 にした・試験を書いた時の値 旗 1 8.044・旗 0 8.366。）
+  T9 産出と備蓄（μ2 の盤面・P30・I0・S30・D100）：旗 1 で供給 60 の止まる所（2.2358）の ±2%（μ2 の供給 30 なら 4.4715）。
+  旗 0 で落ちることの確かめ：T1（旗 0 の値 1.1985 は ±2% の外）・T2（旗 0 は違う値）・T5（旗 0 は 2.6755）が旗 1 を主張する＝旗を読まなければ赤（下の μ1・μ5）。T3・T4・T6・T7・T8・T9 は旗 0 でも緑（形が今の形を壊さないことの門と、突然変異を落とす門）。
+
+■ 突然変異ごとにどの門で赤か（㉚・使い捨ての木 D:/PoB_work/wt_c160im_mut・台本 scripts/instruments/c160im/mut.sh・出力 measurements/m1479_20261130_mut/）
+    突然変異                                                T1  T2  T3  T4  T5  T6  T7  T8  T9
+    μ1 旗 1 の枝を今の式に戻す                               赤  赤  緑  緑  赤  緑  緑  緑  緑
+    μ2 旗 1 を Max(P+I, Min(S, D))（産出を min から外す）      緑  緑  緑  緑  緑  緑  赤? 緑  赤
+    μ3 :69 の flowIn から LastImport を外す（両方の旗）         赤  赤  赤  緑  赤  赤  緑  緑  緑
+    μ4 旗 1 から Stock を外す Max(flowIn, Min(P, D))           緑  赤  緑  赤  緑  緑  赤? 緑  赤
+    μ5 旗を読まない（いつも新しい形）                         赤  赤  緑  緑  赤  赤  緑  緑  緑
+    （赤?＝産出があり P＋S＜D の市場が英の 1 か月後の盤面にあれば赤〈推〉。門の赤は他の試験で足りる＝? の当たり外れで門を変えない。）
+    （μ3：T1 は旗 0 の値も供給 50 になり〈旗 1＞1.5×旗 0〉で赤・T2 は対照〈旗 0 で違う〉で赤・T3 は書き込んだ数で赤。）
+    項を消した突然変異と元の形の差が雑音の内なら〈働いていない〉＝門が緑でも採る理由にしない（㉚）。
+
+■ ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+  束（scripts/instruments/suite/filters.sh の FIXED28_CLASSES）：DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests。
+  工業化度の読み手の許可表：触れない＝0。new MoneyStock( の件数（SimCore 64）：足さない＝0。route_anchors.tsv：MarketFlow の鍵は無い（grep 0 件）＝0。
+  WriterRatchetTests の宣言の表：書き手を増やさない（値の式の supply は局所変数）＝0。ValueCountRatchetTests：.Value を足さない＝0。
+  DormantIdentityTests.DormantZeroFields：旗の名 PriceSupplyImportOnce を 1 行足す（器のコミット）→ 既定を 1 にするコミットで外し、注の行へ。
+  ㉑ 旗 1 の木：WriterRatchetTests の ★(749) の軌道の件数の写し（InlineData(CostLedger.…)）は軌道が変われば変わりうる〈推〉＝赤なら★(749) の〈軌道の件数を写しただけの番人〉として取り直し、verdict に列挙。
+
+■ 旗 1 の木でフルスイートの番人が旧の規則を固定していないか（㉜ の grep）
+  grep "MarketFlow.StepDay" PriceOfBread.Tests：ClearingFillInstrumentTests・EconomyTests・LaborClosedTests・PriceStepDaysTests・ServiceClosedTests・StateEduDemandTests・StateProcureLedgerTests・TradeClearingTests。
+    盤面を置く試験は全て LastImport＝0（EconomyTests:40・:41・:72・:100・LaborClosedTests:26・ServiceClosedTests:24・StateProcureLedgerTests:29・TradeClearingTests:40・:72・PriceStepDaysTests:20）＝旗 1 でも同じ式（T7 と同じ）＝緑の予言。
+    ClearingFillInstrumentTests・StateEduDemandTests は回した盤面の上で StepDay を呼ぶ＝旗で値が変わりうるが、主張は〈閉じた式と日次の一致・清算の量の記帳〉＝式の供給の定義を主張しない＝緑の予言。
+  grep "flowIn|IncludesStock|流入＋在庫" PriceOfBread.Tests：DormantIdentityTests:116 と MilitaryTests:83 の注だけ（主張なし）。
+  旧の規則そのもの（供給の min の側が輸入を含む）を固定する試験は 0 件〈grep の結果〉。軌道に依る番人（MilitaryTests の 12 期目の LastProduced・WriterRatchetTests ★(749)・史実の桁の試験）は旗 1 で動きうる＝赤なら README ★(743) の区分で読む。
+  一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを同じ線で調べる。原因が読めない赤だけ止める。
+
+■ 計算量の割り当て
+  式の項が 1 つ減るだけ（旗の読みは州×財の値の式ごとに double 1 つ）＝新しい走査は 0。成約の数（貿易）と FlowAsleep は値が動けば変わりうる。
+  割り当て＝+1.0 秒〈推〉（m1476 の素 221.6 秒・M 223.4 秒・上限 248.5 秒・余り 約 27 秒）。.cost の項ごと（PriceGoods・PriceDailyRuns・清算の成約）を腕 B と基線で並べて記録。2 秒以下＝1 本の腕で門にしない（合流の木の累計で読む）。
+
+■ 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --tests-delta 9
+  （足す表 0・消す表 0・列 0・.cost の件数の行の変化 0＝--grown-ok・--added-tables・--cost-allow なし。足す試験は PriceSupplyImportOnceImTests の 9 本〔T1〜T9・Fact・Category!=FullLength〕＝--list-tests で数え直す。）
+
+■ 記録（門にしない・腕の前に予言を書いた物）
+  中 6：開幕の主要国の値（茶・コーヒー・米の 1790 年・nationgood の priceMeanGold・10 種の中央）＝paper_im.py の記録の段（基線と N1 の値は paper_*.txt）。予言＝上がる〈推〉。
+  高 3：帯に触れる年（mongood の pxHiYears_ge20・pxHiB1Years_ge50 の 10 種の和）を財ごとに基線と N1 と並べる。予言＝増える〈推〉。門には数えず、帯の線の入力にする〈AI の推奨〉。
+  中 4：主食の充足（satneeds の foodFillLastMonth の主要国の中央・s7staple の shortageOverDemand）は両向きとも記録。
+  仏で米がパンより安い件（作者の第一の関心）：パリとリヨンの米とパンの値の比を 1830・1870・1913 年で書く。直接の表は無い＝read_ricebread_1130.md §1-3 の解き方（subst の重み付きの値から sellr の他の主食を引く）。解けなければ書かない。基線も同じ台本で並べる。
+  成績表（exact・near・清）で動いた国を名指す。発見の年（キニーネ・ゴム）も書く。
+  旗 1 の出力が旗 0 と違う行の数・同じ盤面の新÷旧（腕 B÷基線・N1÷基線と並べる・記録だけ）・NG（ng.sh・基準 rd:measurements/ng1476_20261130:m1476・記録）・開幕の 1000 倍以上・英の国債の不履行の種の数・名目 GDP 0 の続き（gdp_zero10.py）・.cost。
+
+■ 決まり
+  (i) 予言した赤・見た赤のまま腕 B を起こさない。
+  (ii) 1 回目＝前の形は無い。
+  (iii) 上の〈式の端と単位〉。
+  (iv) 上の〈旗 0 で門が落ちることの確かめ〉。
+  旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。
+  この担当は前半（事前登録→旗 0 の器→㉘→腕 Z の判定→突然変異→旗 1→㉘ の束と ㉜ の一覧と savetest と leakhunt）まで。フルスイートと腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
+  腕 B（後半）：POB_INSTRUMENTS_NATIONS は README の 9 国・INS=1 bash scripts/instruments/batch.sh run c160imB 10・--work D:/PoB_work/c160im_work・表は nationgood,mongood,satneeds,s7staple,pxgoods,goods,nation,region,migration,subst,sellr と stoplines906.sh・an_h2.py が読む表（台本で名を確かめる）。量は約 4GB〈推〉・起こす直前に〈35GB＋量〉を測る。
+  印 D:/PoB_work/c160im_work/im.mark → origin/c160im。
+
+■ 追記（2026-11-30・旗 0 の器 18ec0f569 の後・旗 1 の前＝旗 1 の腕の出力は見ていない）
+  ㉘ の束＋PriceSupplyImportOnceImTests（旗 0 の木・隔離ビルド D:/PoB_work/c160im_art）：168 件 成功 168・失敗 0（5 分 6 秒・trx D:/PoB_work/c160im_work/f28a.trx）。
+  腕 Z（bash scripts/instruments/ident/ident.sh run c160imz --tree D:/PoB_work/wt_c160im --tests-delta 9・HEAD 18ec0f569・未コミットの 3 本は台本と突然変異の出力だけ＝ビルドに入らない）：
+    判定: 恒等（段 1・測った種で一致）。素の 5 種 179 行・計器つき 10 種 181 行が全行バイト一致・.cost 推定 221.6 秒／223.4 秒で一致・計器の表 290 本がバイト一致・Category!=FullLength 3430（3421＋9）・FullLength 4。
+    出力：measurements/m1479_20261130/ident_c160imz.txt・b5_20261130_m1479z・b10_20261130_m1479z_ins（.manifest・.cost つき）。
+  突然変異（使い捨ての木 D:/PoB_work/wt_c160im_mut＝18ec0f569・台本 scripts/instruments/c160im/mut.sh・出力 measurements/m1479_20261130_mut/mu1〜mu5.txt・生 D:/PoB_work/c160im_work/mut/）：
+    μ1 T1 T2 T5 赤／μ2 T7 T9 赤／μ3 T1 T2 T3 T5 T6 赤／μ4 T2 T4 T7 T9 赤／μ5 T1 T2 T5 T6 赤（他は緑）＝表の 45 マスが予言と一致（〈赤?〉の 2 マス＝μ2・μ4 の T7 は赤）。
+
+■ 追記 2（2026-11-30・旗 1 のコミット 1c60ea7d4 の後・腕 B の前）
+  ㉘ の束＋㊴ の計器の束（pob_filter fixed28 ins）＋㉜ の一覧（PriceSupplyImportOnceImTests・ClearingFillInstrumentTests・EconomyTests・LaborClosedTests・PriceStepDaysTests・ServiceClosedTests・StateEduDemandTests・StateProcureLedgerTests・TradeClearingTests・MilitaryTests）を旗 1 の木で 1 回（scripts/instruments/c160im/bundle_im.sh・21 分 3 秒）：
+    979 件のうち 成功 974・失敗 4・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝属性で飛ばす既存の 1 件）。trx D:/PoB_work/c160im_work/b1/trx/bundle_1c60ea7d4.trx・要約 measurements/m1479_20261130/bundle_flag1_1c60ea7d4.txt。
+    失敗 4 件は全て WriterRatchetTests〈計算量の見た件数は宣言した表を超えない〉＝★(749) の軌道の件数の写し（㉑ で予言した型）：
+      PriceDailyRuns 19924776→21380702（+7.3%）・ConstructionSeen 2517→2112・DeadProdBankrupt 1825→1625・DiploHegemonScans 4229396→3725096。
+      区分＝★(749)〈軌道の件数を写しただけの番人〉（機構の向きと大きさを主張しない）＝表を実測へ取り直した（試験だけ・SimCore 0 行）。旧の盤面に番人を固定する形には当たらない（表の値を旗 1 の軌道の数へ写すだけ）。
+    ㉜ の一覧のクラスは全て緑（予言どおり・旧の規則を固定する試験は 0 件）。
+  savetest（旗 1 の木）：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉。leakhunt：〈完走（seed=1789・200四半期・保存則違反なし）〉・世界の台帳の説明できない増減 0。
+  取り直しの後（1b363159e）：㉘ の束＋PriceSupplyImportOnceImTests 168 件 成功 168・失敗 0（4 分 42 秒・trx D:/PoB_work/c160im_work/f28b.trx）。
+  前半はここまで。フルスイート（腕 B の直前・腕 B を回すコミットの木で）と腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
+■ 追記 3（2026-11-30・後半の担当・腕の前の反証役の点検〔高 0・中 2・低 3〕の反映・腕 B の前＝旗 1 の腕の出力は見ていない）
+  この反映は〈形の変え直し〉に数えない（SimCore 0 行・紙の台本と事前登録だけ）。旗 0 の道は変わらない＝腕 Z はやり直さない。
+  中 1（門 5 は行の数で、母集合が膨らむと赤になりうる）：門 5 は字のまま（行の数・基線の 0.95 倍以下）で裁く。記録の門 5′ を paper_im.py に足した＝比べる側の〈輸入 5% 超の行の数〉と割合（門 5 の行÷輸入 5% 超の行）を両側で出す。
+    門を割合へ替えない理由：替えると門の数と母集合を腕の前に 2 回動かす形になる・行の数の門は〈不足が隠れなくなった〉向きの効きを直に数える。門 5 が赤で、門 5′ の割合の比が 0.95 以下かつ輸入 5% 超の行が増えた時は〈母集合が膨らんだ赤〉と記録に名乗る。それでも採否は門 5 の字のまま（赤は採らない）。
+    紙（基線と基線）：輸入 5% 超の行 基線 165,778・比べる側 165,778／割合 0.8349・0.8349・比 1.0000（門 5 は比 1.0000＝赤）
+    紙（基線と N1）：輸入 5% 超の行 基線 165,778・N1 169,154／割合 0.8349・0.8304・比 0.9945（門 5 は比 1.0148＝赤）
+  中 2（門 1 は量の側で働いた時に赤になりうる）：門 1 と同じ行で、crossImportQty の比（比べる側÷基線・基線の輸入＞0 の行の中央）と不足の割合（Σ不足÷Σ需要）の比を、記録の門 1′ として paper_im.py に足した。
+    〈門 1 赤・門 5 緑〉の組の裁き方（腕の前に 1 行で決める）：門 1′（輸入量の比の中央≧1.2 かつ 不足の割合の比≦0.95）が緑なら〈値ではなく量の側で働いた〉と読んで門 1 の代わりにする。門 1′ も赤なら採らない。門 1 が緑なら門 1′ は記録。門 5 が赤なら門 1′ は読まない（採らない）。
+    門 1′ の旗 0 で落ちることの確かめ（紙・1 組・1 点）：基線と基線 輸入量の比の中央 1.0000・不足の割合の比 1.0000＝赤／基線と N1 輸入量の比の中央 0.9101・不足の割合の比 0.9389＝赤（不足の割合の側だけはヌル腕でも 0.95 以下に入る＝門 1′ は 2 つの条件の両方で裁く・片方だけでは読まない）。
+  低 1（計算量）：旗 1 の束の実測で PriceDailyRuns が +7.3%（1 種 40 四半期）＝計器つき 10 種の .cost の〈価格：日次の写像の回〉16.63 秒×0.073≒+1.2 秒。見込みを +1.0 秒から +1.2 秒前後へ直す。払い先は無し（余り 約 27 秒の内・2 秒以下は 1 本の腕で門にしない＝合流の木の累計で読む）。
+  低 2（T8 は何も落とさない）：T8 は〈落とさない側の番人〉と名乗る＝突然変異 μ1〜μ5 のどれも落とさない（表のとおり）。機構の門の数には入れない（機構の門は T1〜T7・T9）。消さない。
+  低 3（r の近似）：r は国へまとめた越境の輸入だけの近似（州の中の輸入と、国の中の州と州の輸入は LastImport に入るが r には入らない）＝門 1 の行の選び方と上界 1.903 は州の式の上の比と一致しない。基線と基線・基線と N1 で門が赤になることは確かめてある（記録だけ）。
+
+■ 追記 4（2026-12-01・(1494) c163im・3 回の規則の 2 回目・基点 a84423fc1・基線 m1487・旗 1 の腕の出力は見ていない）
+  本文は measurements/m1494_20261201_prereg_im.txt（形は同じ 1 行・門 A＝この登録の門 1 の字のまま・門 C を足す・門 5・門 4・Σ不足÷Σ需要は記録へ・紙・突然変異の予言・計算量の書き直し・腕 Z の宣言）。
