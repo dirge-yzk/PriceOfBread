@@ -1,0 +1,46 @@
+(1511) c167cb 事前登録：恒等の線（試験だけ）・clsflow_s の農村と都市の移りの釣り合いの番人
+2026-12-02・枝 c167cb（main d71f08e97 から）・担当 Fable 5.2・波167〈次の波〉0 の①
+材料：measurements/m1506_20261201/mutation.txt・record_1506.txt・m1506_20261201_prereg_cu.txt（(1509) の cu の反証役の〈中〉＝T14 の書き換えで、入りの和＝出の和を見なくなった）
+作者「全て推奨で」で推奨を採った形（AI の設計・確証を名乗らない）。
+
+[1] 恒等の線・予言 0
+- SimCore は 0 行。触るのは PriceOfBread.Tests/ClsflowInstrumentTests.cs の T14・T15・T16 だけ（Assert を足す・既にある Assert の字と閾値は変えない）。
+- 予言：成績表（10 種・5 種・計器つき 10 種）と全ての表は基線 m1487 と一致。試験の数は 3474 のまま（[Fact] を足さない）。.cost の推定の差は 0。
+- 浮動小数の順序が変わる箇所：0（エンジンにも計器にも触れない）。
+
+[2] 消す物・残す物・他の線との重なり
+- 消す物：0。名前を変える物：0。残す物：既にある 16 本の試験とその Assert の全て。
+- 読み手の grep：メンバーを消さず名も変えないので、SimCore・Runner・App・Display・scripts・measurements の台本・POB_COEF の名前・SaveGame の名前の表の読み手は 0 件動く。試験が読む口は今のまま（Instruments.ClsRuralUrbanIn・ClsRuralUrbanOut・ClsflowSnapshot・ClsflowHeaderText）。
+- 入れない物：InstrumentsClsflow.cs・Simulation.cs の変更。数えないまま残す移り（Territory.MoveBetweenRegions・越境・戦死・内戦の駐屯の残留）。SerfMobilityGate（sm の持ち物）。App・Display・Runner。
+- 他の線との重なり：tf（MarketFlow・EconomyStep・Coefficients・InstrumentsBuyShadow と自分の試験）・sm（PopDecision・Meritocracy・InstrumentsUrx・p03・RdhInstrumentTests・UrbanFlowRealTests・UrxInstrumentTests・DormantIdentityTests・AiFirstWaveTests）・pt（ServicePriorityOrderTests.cs）・zl（台本だけ）＝ClsflowInstrumentTests.cs に触る線は cb だけ。重なり 0。
+  sm は SerfMobilityGate を焼き込む（既定の値の経路だけを残す恒等の線）＝T14・T15・T16 の盤面の移りの量を変えない見込み。合流の木のフルスイートで確かめる。
+
+[3] 足す Assert と突然変異
+足す Assert（3 本の試験に 1 つずつ＋T14 に対照 1 つ）：
+ A14 T14（実走の英仏・4 四半期）：国×四半期ごとに Σ ruralUrbanInK＝Σ ruralUrbanOutK。閾値は徴募の対（:495〜:496）と同じ形＝|入りの和−出の和|≦1e-6×max(1, 出の和)。徴募の対と同じ foreach の中に置く。
+     対照：全ての行の ruralUrbanOutK の和＞1e-3（0 なら A14 は何も見ていない）。
+ A15 T15（農村→都市）：|農村の行の ruralUrbanOutK−都市の行の ruralUrbanInK|≦Tol（Tol＝1e-6・このクラスの定数のまま）。
+ A16 T16（都市→農村）：|都市の行の ruralUrbanOutK−農村の行の ruralUrbanInK|≦Tol。
+ 紙の予言：PopDecision の移り（Pop.Blend）は出し手から引いた量を受け手へ足すので、出と入りは丸めの内で等しい＝3 つとも今の木で緑の見込み。
+ 今の木で赤になったら（移りが丸めの外で釣り合っていない）：閾値を広げない。その Assert を外して〈できなかった〉と報告し、ずれの大きさを記録に残す（物差しを同じ線で替えない）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c167cb_mut・InstrumentsClsflow.cs の ClsUrbEnd だけを書き換える・ClsflowInstrumentTests だけを回す・台本 scripts/instruments/c167cb/・結果 measurements/m1511_20261202/mutation.txt）：
+ μ0 何も変えない → 16 本が緑。
+ μ1 入りの量を 0.99 倍（2 つの枝の ClsRuralUrbanIn の量）→ T14（A14）・T15・T16 が赤。
+ μ2 出の量を 0.99 倍（2 つの枝の ClsRuralUrbanOut の量）→ T14（A14）・T15・T16 が赤。
+ μ3 入りの量を 1.0001 倍（小さなずれ）→ T14 は A14 で赤の見込み。T15・T16 も赤の見込み（A15・A16 か、既にある手の算術との比べ）。
+ どの Assert で赤になったかは、失敗の文（〈入りの和〉〈出と入りが合わない〉の字）で読む。
+ 記録だけ（門にしない）：同じ μ1〜μ3 を、足す前の試験のファイル（d71f08e97 の ClsflowInstrumentTests.cs）でも 1 回ずつ回し、前の形で緑のまま残る突然変異があるかを並べる。
+   紙の読み：μ3 の 1 行のずれは 移りの量×1e-4。T14 の各行の閾値は 1e-6×階級の大きさ＝移りが大きさの 1% 未満なら前の形は緑のまま（反証役の〈埋もれうる〉の型）。μ1・μ2 は前の形でも赤の見込み。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+- 触るのは試験のファイル 1 つで、SimCore の字は 1 つも動かない＝工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表・OnDoubleReadScanTests の件数は動かない。書き換える件数の予言 0。
+- 書き換える既存の試験：0 本（T14・T15・T16 に Assert を足すだけ・README ★(743) の書き換えに当たる物は無い）。
+
+[4] 宣言（ident.sh の旗の字のまま・合流の腕 Z へ）
+ --tests-delta 0
+ （--grown-ok・--added-tables・--cost-allow は無し）
+合流の腕 Z（段 2）で、素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器の表の差は 0（計器と表示の台帳に触れない）。
+
+[5] 採否
+- 突然変異が [3] のとおりに赤（μ1・μ2 で T14・T15・T16）。
+- フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0。
+- 合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。線は自前の ident と腕を回さない。
