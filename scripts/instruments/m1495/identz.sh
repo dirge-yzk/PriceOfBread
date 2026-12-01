@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (1495) 合流の腕 Z（m1495/identz.sh の写し・ident 段 2〔rb2 が計器 dcont の列を消す＝全ての表〕・PRUNE=0〔生を keep_1495/base_ins へ移す〕・木は予言・rb2・pn を合わせた使い捨ての木 wt_m1495z・作業は D:）。
+# (1495) 合流の腕 Z（m1491/identz.sh の写し・ident 段 2〔rb2 が計器 dcont の列を消す＝全ての表〕・PRUNE=0〔生を keep_1495/base_ins へ移す〕・木は予言・rb2・pn を合わせた使い捨ての木 wt_m1495z・作業は D:）。
 #   宣言：--removed-cols dcont:factionsMutatedCount（rb2）・--saveleak・--tests-delta 1（rb2 2＋pn −1）。pn の Transport.cs・rb2 の Diplomacy.cs ほかの行のずれは ident_check.py の行の写しで違い 0（前例 m843・(1489)）。
 #   bash scripts/instruments/tools/bg.sh D:/PoB_work/m1495_work/identz.mark bash scripts/instruments/m1495/identz.sh   （run_in_background で起こす）
 unset POB_INSTRUMENTS_TABLES
