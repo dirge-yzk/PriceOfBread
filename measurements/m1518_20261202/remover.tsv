@@ -1,0 +1,26 @@
+MilitaryWarMultFromContact	0	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
+DefeatShockTensionRelief	0	ae099e680	2026-11-15	(1154) D-b の物理の削除：ハイエナ抑制の枝・DefeatedShock・係数 DefeatShockTensionRelief と DefeatShockProtectMin
+DefeatShockProtectMin	0	ae099e680	2026-11-15	(1154) D-b の物理の削除：ハイエナ抑制の枝・DefeatedShock・係数 DefeatShockTensionRelief と DefeatShockProtectMin
+DefeatedShock	0	ae099e680	2026-11-15	(1154) D-b の物理の削除：ハイエナ抑制の枝・DefeatedShock・係数 DefeatShockTensionRelief と DefeatShockProtectMin
+MilitaryWarMult	4	263fd8066	2026-11-22	(1289) c133cl 項 C：孤児 3 組の削除（MinimumWageWant と SufficiencyUrbanLine・DiscoveryRow.EngineerParent・MilitaryWarMult と WarMobilizationDepth と計器 cwmult_s の規
+WarMobilizationDepth	0	263fd8066	2026-11-22	(1289) c133cl 項 C：孤児 3 組の削除（MinimumWageWant と SufficiencyUrbanLine・DiscoveryRow.EngineerParent・MilitaryWarMult と WarMobilizationDepth と計器 cwmult_s の規
+NiterBedEnabled	0	87fb383da	2026-11-16	(1175) c116cl 項 3〜5：旗 PriceLawSeesExports・LaborBandFloorOffGate を焼き込み・NiterBedEnabled と硝石丘の枝を削除
+NiterBedProductivity	0	87fb383da	2026-11-16	(1175) c116cl 項 3〜5：旗 PriceLawSeesExports・LaborBandFloorOffGate を焼き込み・NiterBedEnabled と硝石丘の枝を削除
+EduReachFromAdmin	0	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
+TeacherQualityWeight	0	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
+MerchantArtisanCapitalRise	0	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
+DevaluationCapReliefExp	0	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
+ColonialResources	0	47e2c4fa1	2026-11-20	(1251) c127kc 項 3：欄 ColonialResources・ColonialAccess と ColonialAccess() を消す
+ColonialAccess	0	47e2c4fa1	2026-11-20	(1251) c127kc 項 3：欄 ColonialResources・ColonialAccess と ColonialAccess() を消す
+HeldSince	0	82ff1811a	2026-11-08	(956) c85hs HeldSinceFromData・CoreHeldYears・ProvinceSpec.HeldSince・world.json の heldSince を消す（Dominance 1.0・Tier Core を直書き）・開幕の格と支配度の試験
+ForceUnlock	0	17e26ccd7	2026-10-25	(551) 恒等の線 gc1：ゴミ変数の1回目（locked 州の解錠の道ごと Region.Infra・World.ForceUnlock ほか・Pop.MilLiving・休眠5本）
+FormationLegitimacyBoost	0	3f165ac0d	2026-11-13	(1081) c103dm DM-D′：威信と巨大建造物を物理で消す（App・Display・Runner の口は残す）
+MintBuysAtMarket	0	074f81278	2026-11-16	(1168) c115sb 項4：D-s4 既定 1.0 の旗 MintBuysAtMarket・SilverParityFromRatio の焼き込み（旗 0 の隔離を被覆が足りる盤面へ移した・旗 0 の行の削除は★(743) ①②③）
+CoercionUpkeepRate	0	62eea7e46	2026-09-30	(135) 費用の側＝連合維持費の人頭割りを撤去（線2 前半・(109) §9-2 と (127) §10-1 の申し送り）：治安維持費（軍への3度目の課金・人口の2乗）と行政費の人頭割り（行政の購買と同じ官僚への二重の支払い・名目の定数×頭数）を係数ごと削除＝兵士と官僚の給与は兵力と行政の購買（
+BondRateDebtQuad	0	d90c45cda	2026-09-29	(96) 線2：国債の金利を史実から出し直す（作者裁定 2026-09-29＝(94) の申し送り1 の推奨 (i)）＝①信認の喪失を「累積の切り下げ÷月次名目GDP×0.06」から「直近の切り下げの速さ（この月の切り下げ×12）÷年名目GDP×0.5」へ（Fiscal.Step にこの月の切り下
+CreditDemandDriven	0	8ab4dec44	2026-09-28	(82) 線1：A16＝与信の上限に「借り手の返せる額」（作者裁定 A16・E6 の1歩目）＝r81 に対して判定の線（F1）を全て内側＝入れた（exact 45.2→44.8・near 82.6→81.6・清 8→7＝既存・補給崩壊 千件級 0/10・破綻0・◎ 13→8 は記録）／⚠ 英の兌換
+FiscalQuarterlyGating	0	07922f056	2026-09-26	㊿ 恒等の整理：人と土地の側＋番人（外部レビューの検討 §10 の回0-4・線1）
+MintFloorRespectsReserve	0	97f8f69c8	2026-10-09	(208) 線S 前半：金本位の波（0-A の 10）＝計器で金へ移る判断の入力を先に読んだ＝銀の暴落は今の供給の物理では出ない（全ての国が金でも同じ州の銀と金の比 0.98）・(207) の【推】は反証（金への移りの 97% は AI の工業化の閾）＝政治の入力を同じ州の比と組ごとの取引の相手へ
+SilverParityFromRatio	0	074f81278	2026-11-16	(1168) c115sb 項4：D-s4 既定 1.0 の旗 MintBuysAtMarket・SilverParityFromRatio の焼き込み（旗 0 の隔離を被覆が足りる盤面へ移した・旗 0 の行の削除は★(743) ①②③）
+SubsistenceNoBoughtTech	0	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
+StapleDemandRebalance	1	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験
