@@ -2022,8 +2022,8 @@ public sealed class Simulation
         foreach (var r in World.Regions)
         {
             if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
-            if (Instruments.On) Instruments.RdhPd(World, r, serfFree);   // Instruments〔履歴 Simulation.cs#265〕
-            PopDecision.Run(r, World.Coef, serfFree);           // §9-D（地域内の階級遷移）
+            bool insPd = Instruments.On; if (insPd) { Instruments.RdhPd(World, r, serfFree); Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
+            PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
         }
         ProbeCheck("月次政治");
         if (!World.WarmupFrozen) Territory.Step(World, World.Coef);      // §5.2/§A-8（解錠＋地域間移民）。助走中は止める＝州の解錠も国内移住も「時間が経って起きる」こと
