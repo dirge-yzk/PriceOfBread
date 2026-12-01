@@ -1,0 +1,44 @@
+(1505) 合流（波165）の予言（merge の前にコミット・書き手 Opus 5.5・2026-12-01）
+基点 main＝origin/main＝eadf860bc（fetch で確かめた・(1500) の後に作者のセッションのコミットは無い）。基線は m1487（M 226.4・S11 224.0・素 224.6・上限 248.5 秒・NG ng1487_20261201 92 件）。
+作ったフォルダ：D:/PoB_work/m1505_work・E:/PoB_work/m1505_work・D:/PoB_work/wt_m1505（枝 m1505）。この後に作る物は記録に足す。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md の 16 本は measurements/m1476_reads/ とバイトで同じ＝写さない（新しい物 0）。
+
+[0] 作者の指示から外れる所（先頭）：無し の見込み。
+- 合流は線のコードと試験を直さない。lk の v2 の中〈StartWarmupTests の〈有限〉を桁の線へ〉は試験の直し＝合流ではしない＝〈次の波〉へ番号つきで起票する（中）。
+- zd の台帳の錨の取り直しを、合わせた木で reanchor165.py を 1 回回して行う（docs だけ・zd・lk の v・v2 の推奨）。ただし zd の v の中〈注にしか名が無い行へ動いた 8 本〉は台本の直しが要る＝〈次の波〉へ起票（中）。
+
+[1] 入れる線（順）：恒等 c165cg (1502)＝origin/c165cg 42b07cae8 → 恒等 c165sf (1503)＝origin/c165sf 36b7800e0 → 道具 c165zd (1504)＝origin/c165zd be8625a86 → 挙動 c165lk (1501)＝origin/c165lk 8e9b8568a（旗 TradeBuyFillsStockGap 既定 1・3 回の規則の 1 回目）。
+- 線どうしで同じファイルは 0 本（git diff --name-only の重なり 0）＝衝突 0 の見込み。
+- 消す名前（★(773)）：無い（lk は T1AccDeal・Repick に既定つきの引数を足しただけ・cg は insOn の行を 2 行上げただけ）。cg・sf・zd の差分に T1AccDeal・Repick・TradeBuyFillsStockGap のコードの参照は 0（sf の記録の文 1 行だけ）。
+- zd は .cs の差 0 ファイル＝〈注とコメントだけ〉の確かめ（git diff -w からコメントと空の行を除いた残り）は 0 行の見込み。
+- 反証役の〈高〉：4 本とも 0＝外す線 0 の見込み。
+
+[2] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・挙動の線のある回＝腕 Z と M の前に単独で回す）：
+- --list-tests：Tests の Category!=FullLength 3247（3234＋cg 7＋sf 1＋lk 5）・Tests.Ui 232・和 3479（3466＋13）・FullLength 4。スキップ 2（元からの 2 本）。
+- 失敗 0 の見込み。危うい所（予言の段で名指す）：cg の T14（ClsflowInstrumentTests・種 1789 の最初の 4 四半期で疫病・鎮圧・粛清の死が起きない軌道の前提＝cg の v の低 1）は lk の旗 1 で軌道が変わると赤になりうる。赤なら持ち主は cg（軌道に依る試験の前提）＝cg を外して回し直す。lk の WriterRatchetTests の 12 行は lk の木（旗 1）の取り直し＝cg・sf は軌道を変えない＝緑の見込み。
+- savetest OK・leakhunt 違反 0。
+
+[3] ① 腕 Z（ident 段 2〔cg が計器 clsflow_s に列を足す〕・PRUNE=0・合わせた木に TradeBuyFillsStockGap を 0 へ戻すコミットを 1 つ足した使い捨ての worktree wt_m1505z〔枝 m1505z は push しない〕・作業は D:）
+- 渡す宣言（4 本の和）：`--grown-ok clsflow_s --saveleak --tests-delta 13`（cg 7＋sf 1＋zd 0＋lk 5）。--added-tables・--cost-allow・--removed-cols は無し（lk の宣言も無し）。
+- 予言：〈判定: 恒等〉（測った種で一致）。素の 5 種が b5_20261201_m1487 と、計器つき 10 種が b10_20261201_m1487_ins と名乗り行を除いて全行一致。.cost の推定（素 224.6・計器つき 226.4 秒）と件数の行が一致。NG 92 件の集合が同じ（新 0・外 0）。
+- 表：INSRAW（keep_1500/base_ins）1900 本対 腕 1900 本。clsflow_s 10 本は末尾 4 列（deathsFamineK・draftInK・draftOutK・soldierRedistK）が増えるだけ（--grown-ok）。他はバイト一致＋既知の揺れ（burscan・clock・dep の callerLine・cearn と cpop の経路の行番号〔Military.cs・InstrumentsPop.cs の行のずれ〕・flow の呼び位置〔BilateralMarket.cs:770 より後の 1 行のずれ〕）。t1buy_s・capskip_s・tradeskip_s は旗 0 で同じ式を同じ順＝バイト一致。
+- 不一致なら：M と S11 を捨て、savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線（この回の候補＝無い〔cg は計器の呼びと insOn の位置・sf は届かない 1 行〕）が無いので、挙動の線 lk を外した木で腕 Z を 1 回だけ回し直す（M は起こさない）。2 回目も不一致なら入れる線 0 本・基線 m1487 のまま。
+
+[4] ② 挙動の線の腕（腕 Z と同時に起こす）：M＝合わせた木（旗 1）の計器つき 10 種・全ての表・作業は E:（E:/PoB_work/m1505_work）。③ S11＝種 11〜20・100 表（m1487 の 95 表＋pcost_s・pband_s・pstaple_s・ppower_s・pclear_s）・腕 Z が終わってから D: で起こす（重い仕事 2 本の枠）。素の 5 種（p5・計器なし）は M の後に起こす（新しい基線の b5 用）。④ N1 は回さない（ヌル腕＝E:/PoB_work/keep_1487/n1 と measurements/m1487_20261201/readN1）。
+- 床：腕 Z の段 2〈35GB＋量〉＝35＋約 37GB＝72GB ≦ D: 98GB（起こす直前に測る）。M＝35＋約 37＝72 ≦ E: 102GB。S11＝35＋約 16＝51GB（腕 Z の後の D:）。
+
+[5] 止める線の段（lk の門＝作者 2026-11-16 の①の 3 種類だけ・合わせた木の M で読み、最終の採否は S11 で 1 回だけ）
+- 単体の機構の試験：L1a×2・L1b×2・L2（TradeBuyFillsStockGapTests）が ⓪ で緑＝通る見込み。旗 0 で赤・μ0〜μ3 は線の mutation.txt（表のとおり）。
+- 史実の桁の線：置かない（lk の事前登録 §4 が結果の前に名乗った＝財ごとの量の史実の行が無い）。
+- 止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）0・1 四半期に 100 倍の〈それ以外〉0・1e10 倍 0・非有限 0 の見込み。空洞化 1/10 未満の名簿の外で〈線が原因〉0 の見込み（危うい所＝lk の v・v2 の中〈旗 1 でフランスの労働の能力の床が q10〜q11 に跳ねる・宣言の表で空の生産者×2.9・空の市場の月 +23%〉＝M と S11 の an_h2 -v4 で件ごとに基線 keep_1500/base_ins〔種 11〜20 は keep_1487/a11〕の同じ種の同じ州が 1/4 未満だったかを表に書く）。推定の計算量 ≦248.5 秒（予言 224〜229 秒・lk の〈推〉+0.5〜2.5 秒だが宣言の表で清算の充填 −27%・日次の写像 −27%＝下がる向きもありうる）。機構のテストの赤 0。
+- 結果の前に固定：〈元からの弱さ〉＝基線の同じ種で同じ州がすでにピークの 1/4 未満。〈線が原因〉が 1 件でもあれば採らない。
+
+[6] 記録の段（採否に使わない）
+- 予言の外れを先頭に書く。M の成績表は m1487 と多くの行で違う（世界が変わる）。
+- rec_lk.py（lk の §7 の 1〜7）を M（基線 keep_1500/base_ins）と S11（基線 keep_1487/a11＝pcost・pband は無い＝n/a）で読む。狙いの量＝〈国に作り手の居ない行で需要 1 以上・在庫÷目標＜0.2〉の数が基線 52,919 より減る向き。
+- 名目 GDP 0 の続き（先頭）・㊳・〈壊す〉①・開幕の 1000 倍以上・英の国債の不履行（m1487 M 2/10・S11 1/10）・NG（基準 ng1487）・ラヘジとダホメの開幕の歳入÷GDP（lk の v・v2 の低・中）・フランスの労働の州 q8〜q12（lk の v・v2 の中）。
+- .cost は清算の時間と件数の行を基線と並べる（lk の pv の低 5）。速くなっても空の市場の件数と並べて記録する（v2 の中 2）。
+
+[7] 採った後：新しい基線 m1505。成績表 b10_20261201_m1505_ins（M）・b10s11_20261201_m1505_ins（S11）・b5_20261201_m1505（素）・mon_20261201_m1505.txt・ng1505_20261201。INSRAW＝E:/PoB_work/keep_1505/base_ins（M の全表の生）・a11＝D:/PoB_work/keep_1505/a11（100 表）・n1 は作らず E:/PoB_work/keep_1487/n1 を読ませ続ける。ident.cfg の B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3479）・NG_BASE と注を直す。
+- 採らなければ：基線 m1487 のまま・M と S11 の生は keep_1505_rej へ・INSRAW は腕 Z の全表の生（PRUNE=0）を keep_1505/base_ins へ（clsflow_s の 4 列つき）。
+- 古い keep（D:/PoB_work/keep_1495・D:/PoB_work/keep_1500・E:/PoB_work/keep_1482_rej・E:/PoB_work/keep_1487）は消さない・移さない。
