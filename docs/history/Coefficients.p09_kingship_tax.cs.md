@@ -830,3 +830,6 @@
 
 ## (1492) c163rb2 で削除
 - LoyalistHeresyBoost（旧 1.0・行の写し `    public double LoyalistHeresyBoost = 1.0;       // 異端（変異）反乱への郷勇の増し（曽国藩の檄）`・消したコミット 7b86b5a13）。勢力の変異の欄 FactionState.Mutated・MutantName と一緒に消した（変異のさいころは (1413) で消えて true の書き手が 0＝郷勇の増しは常に ×1.0）。今の郷勇の式は Politics.LoyalistMilitia の `size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor)`（思想の距離だけ）。
+
+## (1508) c166za で注を直した
+- RevoltGrievanceWeight（0.0 のまま）。旧の注の写し `// 門2の怨嗟の重み：min(1, FactionRejectionMutation×Rejections)（変異ロールと同じ飽和の書き方）を州の絶望に加える強さ`。〈変異ロール〉＝勢力の変異の抽選は (1413) で、変異の欄は (1492) で消えた＝同じ飽和の書き方をする相手はもう無い。今は Politics.cs:501 の蜂起の門の怨嗟の項が、拒否の累積 Rejections のただ 1 つの読み手。
