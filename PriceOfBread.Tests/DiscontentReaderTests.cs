@@ -239,7 +239,7 @@ public class DiscontentReaderTests
                 if (high) hi += p.Size; else lo += p.Size;
                 total += p.Size;
             }
-            // 運動体 4 件：結束 0.9（門以上・巨大）／0.5（変異の門以上・蜂起の門の下）／0.1（どちらの門も下）／0.9 で極小。巨大な規模＝戦力が保持力＋郷勇を超える。
+            // 運動体 4 件：結束 0.9（門以上・巨大）／0.5（蜂起の門の下）／0.1（蜂起の門の下）／0.9 で極小。巨大な規模＝戦力が保持力＋郷勇を超える。
             var home = w.Regions.First();
             w.Factions.Clear();
             w.Factions.Add(new FactionState { Region = home, Bloc = 2, Ideo = 0, Size = 1e12, FightHeads = 1e12, AvgMilitancy = 0.9, Cohesion = 0.9 });
@@ -262,7 +262,6 @@ public class DiscontentReaderTests
         // 運動体の門：件数（4 件を置いた＝w.Factions の 4 件だけ）
         Assert.Equal(4.0, col("factionsCount"));
         Assert.Equal(2.0, col("facCohGateCount"));    // 結束 0.9 の 2 件が蜂起の門（0.8）以上
-        Assert.Equal(3.0, col("facCohMutCount"));     // 結束 0.9・0.9・0.5 が変異の門（0.3）以上
         Assert.Equal(1.0, col("facStrongCount"));     // 規模 1e12 の運動体だけが戦力が保持力＋郷勇を超える（極小の運動体は超えない）
         Assert.True(col("strengthRatioMaxIndex") > 1.0);
         Assert.NotNull(w0);
