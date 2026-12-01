@@ -63,6 +63,7 @@ public sealed class World
     public void SetFactoryTarget(int goodId, int target)
     {
         if ((uint)goodId >= (uint)Catalog.Goods.Length) return;
+        if (Catalog.Goods[goodId].Tier == GoodTier.Service) return;   // 役務は全国の目標も置かない（BuildFactory・SetStateTarget と同じ比べ＝建たない目標で分母だけ増やさない）
         int v = Math.Clamp(target, 0, FactoryTargetMax);
         if (v == 0 && GoodFactoryTarget.Length == 0) return;   // 既定のまま＝配列を確保しない
         if (GoodFactoryTarget.Length < Catalog.Goods.Length) Array.Resize(ref GoodFactoryTarget, Catalog.Goods.Length);
