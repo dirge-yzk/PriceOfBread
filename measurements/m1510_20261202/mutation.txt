@@ -1,0 +1,7 @@
+# (1510) c167tf 突然変異の結果（mut_tf.py・使い捨ての木 D:/PoB_work/wt_c167tf_mut・既定の旗 1 の上）
+μ	替えた所	rc	BuyShadowInstrumentTests.T1_P_hat_は供給の産出と合う	BuyShadowInstrumentTests.T2_S4の3項の和は単位費用と合う	BuyShadowInstrumentTests.T3_S7の合計はnationgoodの主食の行の和と合う	BuyShadowInstrumentTests.T4_profitFactorは眠り_倒産_Capacity0で空	BuyShadowInstrumentTests.T5_表の形	T1_在庫の目標は需要に比例する	T2_1回の清算の輸入は需要に比例する	T3_望ましい在庫は目標と同じ値	T4_需要0で産出正の行は値が上へ押されない
+mu0	-	0	緑	緑	緑	緑	緑	緑	緑	緑	緑
+mu1	MF	1	緑	緑	緑	緑	緑	赤	赤	赤	赤
+mu2	ES	1	赤	緑	緑	緑	緑	緑	緑	赤	緑
+mu3	MF+ES+BS	1	緑	緑	緑	緑	緑	赤	赤	赤	赤
+mu4	BS	1	赤	緑	緑	緑	緑	緑	緑	緑	緑
