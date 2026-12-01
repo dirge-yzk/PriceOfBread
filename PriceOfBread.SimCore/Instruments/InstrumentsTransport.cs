@@ -369,7 +369,7 @@ public static partial class Instruments
         public double RailProducedYr;   // (1477) その州の線路の財の LastProduced の月の和（Clear で消さない＝trnation_s の年の書き出しと助走の後に 0）
         public double MoveBefore = double.NaN;   // (1125) 割譲・分離・返還の時点の州の線路＝受け手の次の月の輸送の頭で読み直す（G4）。年をまたいで持つ
         public int RunLen;
-        // (1414) c151wr 項 8：国の中の買い（ProcureNational の呼び）を受け手の州の前の年の φ（年の終わりに計器が読んだ値・年をまたいで持つ）で 3 つに分けて数える。Clear で 0（PhiPrev だけ年をまたぐ）
+        // (1414) c151wr 項 8：国の中の買い（ProcureNationalFrom の呼び）を受け手の州の前の年の φ（年の終わりに計器が読んだ値・年をまたいで持つ）で 3 つに分けて数える。Clear で 0（PhiPrev だけ年をまたぐ）
         public double PhiPrev = double.NaN;
         public long[] NatCalls = new long[3]; public double[] NatWant = new double[3], NatGot = new double[3]; public int NatBucket = -1;
         public long NatNoSellerStock, NatSavZeroLow; public double NatSavSumLow;

@@ -4,8 +4,8 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1407) 線 c150rp 旗 RailProcureNational（線路と機関車の調達を同じ国の州の在庫へ広げる）の機構の番人。事前登録 measurements/m1407_20261127_prereg_rp.txt。
-/// 盤面は試験の中で置く：内陸の州 A（線路 0・在庫 0・必要＞0・貯蓄あり）と、同じ国の州 B（在庫あり）。旗 0 では A の買った量が 0、旗 1 では正。
+/// (1407) 線 c150rp 国の中の買い（線路と機関車の調達を同じ国の州の在庫へ広げる・旗 RailProcureNational は (1493) c163pn で焼き込んだ）の機構の番人。事前登録 measurements/m1407_20261127_prereg_rp.txt。
+/// 盤面は試験の中で置く：内陸の州 A（線路 0・在庫 0・必要＞0・貯蓄あり）と、同じ国の州 B（在庫あり）。A の買った量が正。旧の旗 0 の対照〈国の中の買いが無ければ A は買えない〉は、T1 が Step の前に自分で数える前提（A の州に在庫が無い・他に買い手がいない）と、突然変異 μ1（measurements/m1493_20261201/mutation.txt）で持つ。
 /// 期待の運賃は試験の中で書いた式（φ＝0 の両端の馬の地形の費用×LandSeaCostRatio・道の距離×½・FreightRatePer10Mm÷10,000km）で作る（エンジンの LandMul を呼ばない）。
 /// </summary>
 public class RailProcureNationalTests
@@ -88,37 +88,37 @@ public class RailProcureNationalTests
         return m;
     }
 
-    [Theory]
-    [InlineData(1)]
-    [InlineData(0)]
-    public void T1_旗1で在庫の無い内陸の州は同じ国の他の州から線路を買い_旗0では買えない(int flag)
+    /// <summary>(1493) 旧の試験の口 Transport.ProcureNational の中身の写し（候補を選び、その候補から買う）。</summary>
+    private static double Buy(World w, Coefficients c, Region r, int gi, double deficit, Pop investor, double target, (double Even, double TotalPot) basis)
+        => Transport.ProcureNationalFrom(w, gi, deficit, investor, Transport.NationalSource(w, c, r, gi, target, basis));
+
+    [Fact]
+    public void T1_在庫の無い内陸の州は同じ国の他の州から線路を買う()
     {
         var w = France(); var c = w.Coef;
-        c.RailProcureNational = flag;
         var a = PickA(w); var b = Linked(w, a)[0];
         Clear(w, c);
         Stock(b, c, 1e7, 1.0);
         a.Pops[a.InvestorPopIndex].SetSavings(1e9);
         Assert.True(Transport.Target(w, c) > 0, "前提：鉄道の目標が 0");
         double bStock0 = b.Markets[c.RailGoodId].Stock;
+        // (1493) 旧の旗 0 の対照を、試験が自分で数える前提へ：A の州の中には買える在庫が無く線路も 0・A の他に買える投資家がいない＝A の線路が正になり B の在庫が減る道は、A の投資家の国の中の買いだけ。
+        foreach (int gi in RailGoods(c)) Assert.Equal(0.0, a.Markets[gi].Stock);
+        Assert.Equal(0.0, a.RailTrack);
+        int otherBuyers = 0, investors = 0;
+        foreach (var r in w.Regions)
+            if (r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count) { investors++; if (!ReferenceEquals(r, a) && r.Pops[r.InvestorPopIndex].Savings.Value > 0) otherBuyers++; }
+        Assert.True(investors >= 2, "対照：投資家のいる州が 2 つ未満（" + investors + "）");
+        Assert.Equal(0, otherBuyers);
         Transport.Step(w, c);
-        if (flag == 1)
-        {
-            Assert.True(a.RailTrack > 0, $"旗 1：{a.Name} の線路 {a.RailTrack}（{b.Name} に在庫 1e7）");
-            Assert.True(b.Markets[c.RailGoodId].Stock < bStock0, "旗 1：売り手の州の在庫が減っていない");
-        }
-        else
-        {
-            Assert.Equal(0.0, a.RailTrack);
-            Assert.Equal(bStock0, b.Markets[c.RailGoodId].Stock);   // 旗 0：B の投資家は貯蓄 0＝誰も B の在庫を買わない
-        }
+        Assert.True(a.RailTrack > 0, $"{a.Name} の線路 {a.RailTrack}（{b.Name} に在庫 1e7）");
+        Assert.True(b.Markets[c.RailGoodId].Stock < bStock0, "売り手の州の在庫が減っていない");
     }
 
     [Fact]
     public void T2_売り手の州の在庫は買った量だけ減り_払いは値段と運賃の和で_国の中のお金は保存する()
     {
         var w = France(); var c = w.Coef;
-        c.RailProcureNational = 1;
         var a = PickA(w); var b = Linked(w, a)[0];
         Clear(w, c);
         Stock(b, c, 1e6, 2.0);
@@ -127,7 +127,7 @@ public class RailProcureNationalTests
         var basis = Transport.RailNeedBasis(w, c);
         double target = Transport.Target(w, c);
         double m0 = TotalMoney(w), s0 = inv.Savings.Value, st0 = b.Markets[c.RailGoodId].Stock, px = b.Markets[c.RailGoodId].Price;
-        double got = Transport.ProcureNational(w, c, a, c.RailGoodId, 100.0, inv, target, basis);
+        double got = Buy(w, c, a, c.RailGoodId, 100.0, inv, target, basis);
         Assert.Equal(100.0, got, 9);
         Assert.Equal(st0 - got, b.Markets[c.RailGoodId].Stock, 6);   // 在庫の保存
         double fr = c.FreightRatePer10Mm * (Km(a, b) * 0.5 * (HorseK(c, a) + HorseK(c, b))) / 10_000.0;
@@ -143,7 +143,6 @@ public class RailProcureNationalTests
     public void T3_運賃つきの値段が一番安い州から買う()
     {
         var w = France(); var c = w.Coef;
-        c.RailProcureNational = 1;
         var a = PickA(w); var l = Linked(w, a);
         var near = l[0]; var far = l[^1];
         Clear(w, c);
@@ -153,7 +152,7 @@ public class RailProcureNationalTests
         double frFar = c.FreightRatePer10Mm * (Km(a, far) * 0.5 * (HorseK(c, a) + HorseK(c, far))) / 10_000.0;
         bool farCheaper = 1.0 * (1 + frFar) < 3.0 * (1 + frNear);
         var inv = a.Pops[a.InvestorPopIndex]; inv.SetSavings(1e9);
-        double got = Transport.ProcureNational(w, c, a, c.RailGoodId, 10.0, inv, Transport.Target(w, c), Transport.RailNeedBasis(w, c));
+        double got = Buy(w, c, a, c.RailGoodId, 10.0, inv, Transport.Target(w, c), Transport.RailNeedBasis(w, c));
         Assert.True(got > 0);
         var cheap = farCheaper ? far : near; var dear = farCheaper ? near : far;
         Assert.Equal(1e6 - got, cheap.Markets[c.RailGoodId].Stock, 6);
@@ -165,7 +164,6 @@ public class RailProcureNationalTests
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("プロイセン")], seed: 1789, coef: new Coefficients());
         var w = Board(sim); var c = w.Coef;
-        c.RailProcureNational = 1;
         var other = sim.Nations[1].World;
         var a = PickA(w);
         Clear(w, c);
@@ -180,7 +178,7 @@ public class RailProcureNationalTests
         Transport.Step(w, c);
         Assert.Equal(0.0, a.RailTrack);
         Assert.Equal(1e7, foreign!.Markets[c.RailGoodId].Stock);
-        double got = Transport.ProcureNational(w, c, a, c.RailGoodId, 10.0, a.Pops[a.InvestorPopIndex], Transport.Target(w, c), Transport.RailNeedBasis(w, c));
+        double got = Buy(w, c, a, c.RailGoodId, 10.0, a.Pops[a.InvestorPopIndex], Transport.Target(w, c), Transport.RailNeedBasis(w, c));
         Assert.Equal(0.0, got);
     }
 }

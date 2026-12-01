@@ -16,7 +16,7 @@ public class InheritanceLawTests
         foreach (var r in w.Regions)
         {
             r.Rule = [1.0, 0.0, 0.0, 0.0]; r.AdminFill = 1.0;   // 国庫へ届く割合＝1（R0×(d＋(1−d)×1)＝1）
-            foreach (var p in r.Pops) { p.SetSavingsForTest(p.IsSoldier ? 0.0 : perCapita * p.Size); p.FoodNeed = 0.8 * p.Size; p.FoodMet = p.FoodNeed; }   // 飢えなし（死は平常の死だけ）
+            foreach (var p in r.Pops) { p.SetSavings(p.IsSoldier ? 0.0 : perCapita * p.Size); p.FoodNeed = 0.8 * p.Size; p.FoodMet = p.FoodNeed; }   // 飢えなし（死は平常の死だけ）
         }
         return (sim, w);
     }

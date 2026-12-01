@@ -316,3 +316,7 @@
 ## (1489) c162tr
 - BuyToward の財ごとの道（船と RailByRegion 0 の線路）から、届かない byReg の行を消した：Procured の呼び・国の中の買い（ProcureNational の呼びと NatPre・NatPost）・州の線路へ足す側・Post の呼び・局所 boughtUnits と stk0・pr0。届かない理由＝州の線路は上の BuyPaired で買って continue する。
 - ProcureNational はエンジンの呼び手が無くなった＝試験の口として残した（呼び手は RailProcureNationalTests だけ・中身は NationalSource と ProcureNationalFrom の 1 行）。旗 RailProcureNational は BuyPaired が読む（焼き込みは別の題）。
+
+## (1493) c163pn
+- 旗 RailProcureNational（旧 1.0・(1407) c150rp・Coefficients.p04_trade.cs）を焼き込んで消した：BuyPaired の局所 nationalOn を外し、州の在庫で足りない分は必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。2026-11-27 に 1（腕 B の木）だった。
+- 試験の口 ProcureNational（エンジンの呼び手 0）を消した。機構の説明の注は ProcureNationalFrom へ移し、ProcureNationalFrom を internal にした（試験が NationalSource と並べて直に呼ぶ・中身は同じ）。番人 RailProcureNationalTests（T1 の旗 0 の対照は試験が自分で数える前提へ）。

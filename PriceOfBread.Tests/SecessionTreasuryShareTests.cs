@@ -26,15 +26,15 @@ public class SecessionTreasuryShareTests
         var uk = sim.Nations.First(n => Instruments.NameOf(n.World) == "イギリス").World;
         uk.Coef.SecessionTreasuryByMoney = flag;
         Assert.True(uk.Regions.Count >= 4, $"前提：イギリスの州が 4 つ以上（{uk.Regions.Count}）");
-        foreach (var r in uk.Regions) foreach (var p in r.Pops) p.SetSavingsForTest(0);
+        foreach (var r in uk.Regions) foreach (var p in r.Pops) p.SetSavings(0);
         var C = uk.Regions[0];
         var X = uk.Regions.Last(r => r != C && Civ(r).Count >= 2);   // 負の貯蓄の盤面（T6・T8）は X に 2 つの POP が要る
         var Y = uk.Regions.Last(r => r != C && r != X && Civ(r).Count >= 1);
         var px = Civ(X);
         Assert.True(px.Count >= xs.Length && Civ(C).Count >= 1 && Civ(Y).Count >= 1, "前提：貯蓄を置く POP が足りない");
-        Civ(C)[0].SetSavingsForTest(c);
-        for (int i = 0; i < xs.Length; i++) px[i].SetSavingsForTest(xs[i]);
-        Civ(Y)[0].SetSavingsForTest(y);
+        Civ(C)[0].SetSavings(c);
+        for (int i = 0; i < xs.Length; i++) px[i].SetSavings(xs[i]);
+        Civ(Y)[0].SetSavings(y);
         foreach (var r in new[] { X, Y }) foreach (var p in r.Pops) if (p.IsSoldier) p.Militancy = 1;   // 守備兵は全て寝返る（stay＝0）＝分与の前に州の人口が動かない盤面（旧の規則の期待を試験が POP の大きさから組める）
         uk.SetTreasuryRaw(tre);
         return new(sim, uk, C, X, Y);

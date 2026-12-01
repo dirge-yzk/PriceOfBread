@@ -105,7 +105,7 @@ public class Rs3LordReverseGainTests
         {
             var w = Board(NationConfig.Russia());
             w.LandReform = ReformLevel.Full; w.SerfEmancipation = ReformLevel.None;
-            foreach (var (_, p) in w.AllPopsWithRegion()) if (p.Closed) p.SetSavingsForTest(p.Savings.Value * savingsMul);
+            foreach (var (_, p) in w.AllPopsWithRegion()) if (p.Closed) p.SetSavings(p.Savings.Value * savingsMul);
             return Dec(w, PolicyAxis.LandReform);
         }
         double s1 = Opp(1.0);
