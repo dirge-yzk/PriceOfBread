@@ -1,0 +1,106 @@
+# (1521) c169g7 事前登録：古い旗の群 7 の 5 本を焼き込む（LaborWeightsByPower・LandShareTaxSale・ColonyPettyEntryEmptyTarget・UbiquitousMineralExempt・ResourceRowsFix＝旗と旧の道を消す）＋DormantIdentityTests の g6 の古い注 5 行
+# 基点 96f392c3d（main・基線 m1515）・木 D:/PoB_work/wt_c169g7・枝 c169g7・作業 D:/PoB_work/c169g7_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：ORDER の注〈古くなった旗の始末〉の①（作者 2026-11-12「推奨で進めて」）・00一覧〈次の波（波169〜）〉。前例 measurements/m1517_20261202_prereg_g6.txt。
+# LandTaxFixedBasis・LandShareCrownSlot（群 7 の残り）は入れない＝次の波へ運ぶ。
+
+[1] 線の種類
+- 恒等の線（区分 I＝点火済みの旗の旧の枝の焼き込み）。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 5 本とも既定は 1（p02:50・p10:19〜:22）。エンジンの読みは全て `> 0` の分岐＝旗 1 の枝の式を 1 字も変えずに残す。
+- 浮動小数の式の順序が変わる箇所は 0。掛け算・足し算の並びを触らない（分岐の条件と三項の条件の片側を消すだけ）。紙の台本は起こさない（比べる式が同じ字）。
+- 真理値表（旗 1 の式＝焼いた式）
+  a. EconomyStep.cs:866 旧 `bool lwOn = coef.LaborWeightsByPower > 0;`・:869 `if (lwOn) { 役割と m を数える }`・:928 `bool lwW = lwOn && (lwRole[lp] & 3) != 0;`
+     → 新：lwOn を消す。:869 の塊は無条件（波かっこは残す）・:928 `bool lwW = (lwRole[lp] & 3) != 0;`。旗 1：同じ。旗 0（消す道）：役割を数えず全ての POP が :939 の旧の式。
+     :939 の旧の式（ChildWorkFactor）は lwW が偽の POP（役割 0＝技師ほか）の道として残る＝字を変えない。
+  b. InstrumentsPop.cs:204 旧 `if (c.LaborWeightsByPower > 0) cl.ClrWW += …;` → 新 `cl.ClrWW += …;`。
+     :245 旧 `c.LaborWeightsByPower > 0 && cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor` → 新 `cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor`。
+     ChildWorkFactor の読み手は残る（EconomyStep.cs:939・InstrumentsLwk.cs:71・:72・:81・InstrumentsPop.cs:245 の分母 0 の側）＝係数は消さない。
+  c. Fiscal.cs:58 旧 `if (rp < 1.0 && kLand > 0 && c.LandShareTaxSale > 0) (landSales ??= []).Add(…)` → 新 `if (rp < 1.0 && kLand > 0) (landSales ??= []).Add(…)`。Add の中の式は同じ字。
+  d. Meritocracy.cs:102 旧 `if (t.Size <= Eps && !(c.ColonyPettyEntryEmptyTarget > 0 && idx == r.MerchantPopIndex)) continue;` → 新 `if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;`。
+     旗 1：!(真 && x)＝!x＝整数の比べの否定＝同じ。旗 0（消す道）：空の行き先は全て飛ばす。
+  e. Catalog.cs:195〜:196 旧 `IsUbiquitousMineral(int id, Coefficients c) => c.UbiquitousMineralExempt > 0 && id is LimestoneId or SilicaSandId or ClayId;`
+     → 新 `IsUbiquitousMineral(int id) => id is LimestoneId or SilicaSandId or ClayId;`。`id is A or B or C` は 1 つの模様＝旧の && は模様の全体に掛かっていた（読んだ）。
+     引数 c は読み手 0 になる＝消す（呼び手は SimCore の 3 行＝Simulation.cs:763・:1295・InstrumentsRecipeout.cs:51。同じ行の中で引数だけ外す。試験の直の呼びは 0）。
+  f. Simulation.cs:717 旧 `if (coef.ResourceRowsFix > 0) return resources;`＋下の旧の枝（足した 10 行を配列から外す）→ 新：ProvinceResources（:712〜:722）と表 ResourceRowsAdded（:702〜:710）と呼び口 :727 を消す。
+     旗 1：関数は受けた配列をそのまま返していた＝呼び口を消しても resources は同じ配列（同じ参照）。world.json の 10 行は残す（データは触れない）。
+     表 ResourceRowsAdded のエンジンの読み手は旧の枝だけ＝消す。試験の読み手（ResourceRowsTests:176・:178・:184）は試験の手の表（New と Old の差）へ移す。
+- 行の数：EconomyStep.cs・Fiscal.cs・Meritocracy.cs・Catalog.cs・InstrumentsPop.cs・InstrumentsRecipeout.cs は同じ行の中で直す＝行ずれ 0（(1509) の教訓①）。
+  EconomyStep.cs:866 と :869 は注の行へ置き換える（行の数は同じ）。p02 は −1 行・p10 は −4 行（係数のファイルに金を動かす呼びは無い）。
+  **Simulation.cs は行が減る**（:702〜:723 と :727＝約 23 行）。計器の経路の名〈ファイル:行〉は Simulation.cs の行を名指す（route_anchors.tsv の Simulation.cs の 5 本＝造幣・切り下げ・金の輸入と売却。全て :727 より下）。
+  ＝cearn_s・cpop_s の経路の列の〈Simulation.cs:行〉は行の数だけずれる。ident_check.py の行の写し（基準の木と測る木の同じファイルの行の対応・cearn_same_but_location）で違い 0 と宣言する。経路の外の列はバイトで一致。
+  route_anchors.tsv の錨はコードの字＝行がずれても壊れない（触れない）。
+
+[2] 消す物と残す物
+消す名（係数 5 本）：LaborWeightsByPower・LandShareTaxSale・ColonyPettyEntryEmptyTarget・UbiquitousMineralExempt・ResourceRowsFix。
+  Simulation.ProvinceResources（関数）・Simulation.ResourceRowsAdded（表）・Catalog.IsUbiquitousMineral の引数 c・EconomyStep の局所 lwOn。計器の列は足さず消さない。
+- 宣言：Coefficients.p02_borrow_polity_epidemic.cs:50、Coefficients.p10_ai_silver_overrides.cs:19〜:22 → 行ごと消す。
+- 読み手の grep（96f392c3d の全域・*.cs・*.axaml・*.json・台本）
+  SimCore＝EconomyStep.cs:866、InstrumentsPop.cs:204・:245、Fiscal.cs:58、Meritocracy.cs:102、Catalog.cs:196、Simulation.cs:717（ProvinceResources の呼び口は :727 の 1 本）。
+    MultiNationSim.cs:1719 は CostLedger の名乗りの字（.cost に出る）＝字を変えない。
+  Runner 0・App 0・Display 0・XAML 0・Tests.Ui 0・json 0。
+  Tests＝LaborWeightTests（:12）・TradeSkipC4dTests（:172）・LandSaleTests（:170・:195・:218）・LandShareTests（:470）・LandsaleInstrumentTests（:187）・ColonyPettyEntryTests（:39）・
+    UbiquitousMineralTests（:24）・ResourceRowsTests（:53・:176・:178・:184）・DormantIdentityTests の注（:164・:186・:187・:188・:193）。
+  scripts＝閉じた回の台本だけ（c94pe・c95ub・c96rd・m1001・m1006・m1017・m1022・m1027 ほか）＝触れない。ident.cfg:53〜:58 と route_anchors.tsv:78 は注の字だけ＝触れない。
+    ident・suite・batch.sh・measure.sh・tools・mon に 5 本の名の読み手は 0。POB_COEF の名＝今の台本に 0。
+  SaveGame＝係数は名と型で書く＝欄が消えるだけ（savetest は同じ版の往復）。
+  docs＝docs/history の該当の行に 1 行ずつ足す（[3] の後）。概要に 5 本の名の行は 0＝触れない。台帳 docs/機能の台帳.md は zg と合流の持ち物＝触れない。
+残す物
+- ChildWorkFactor（上の b）・FemaleHandLaborWeight・ChildHandLaborWeight・EconomyStep.WeightedWork・PowerShare・LaborRoles・CostLedger.LaborPowerScans（件数は同じ＝WriterRatchetTests:421 は触れない）。
+- LandSale.Resolve と門（農奴解放なしは戻る）・world.json の 10 行・Catalog.IsScarceMineral。
+- LandTaxFixedBasis・LandShareCrownSlot。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c169gr（Model.cs・World.cs:591・CapitalMarket.cs:107・route_anchors.tsv:31・TakeDustFloorTests・EmptyPopDebtFirstTests・FiscalTests）：重なるファイル 0（DormantIdentityTests の g6 の注は g7 が引き取った）。
+- c169zg（docs の 2 本・台本）：0。
+- **持ち主の表の行の外で触る所（先に名乗る・どれも持ち主の表にあるファイルの中か、引数の呼び手）**
+  ① EconomyStep.cs:865（注）・:869・:928：lwOn を消すと読みの 2 行が変わる（:866 だけでは組めない）。行の数は同じ。
+  ② Simulation.cs:702〜:710（表）・:712〜:722（関数）・:727（呼び口）・:763・:1295（IsUbiquitousMineral の引数）。InstrumentsRecipeout.cs:51（同じ引数）。
+  ③ LandShareTests.cs:470：旗 0 を置けなくなる＝同じ行で盤面の置き方を替える（下の [3]）。
+  ④ 試験のファイルの中の、旗の引数を消すと変わる呼び口の行。
+
+[3] 試験の直しと突然変異・走査の番人
+移し方（★(826)② の型＝旗 0 の番人は消すか、旧の道の値を盤面の手の算術で名乗る形へ）。試験の名は変えない。
+- LaborWeightTests：補助 Sim の旗の引数を、重みの 2 本（FemaleHandLaborWeight・ChildHandLaborWeight）を置く引数へ替える。
+  T1（旗 0 と旗 1 で開幕の月の能力が一致）→ 対照の世界を〈重みを全て 1 に置いた世界〉へ＝〈開幕の月の能力は重みの値に依らない（InitialWork で割る）〉を同じ Assert.Equal で見る。
+  T6（2 か月目に動力）→ 対照の世界 a を同じく重み 1 の世界へ。紙の分母は Paper(…, 1.0, 0.5)（旧の式）から Paper(…, 1.0, 1.0)（重み 1 の世界の式）へ。
+  分子の紙・InRange の幅・技師の 12 桁の一致は 1 字も変えない。T2〜T5・T7 は旗 1 の盤面のまま。本数は同じ。
+- TradeSkipC4dTests:172：`Cost(0)` の〈旗 0 は 0 件〉の Assert を消す。〈州の生産者の数だけ〉の Assert は同じ。本数は同じ。
+- LandSaleTests：T1_T10 の旗 0 の対照を〈公売の立たない盤面（農奴解放なし＝LandSale.Resolve が戻る）〉へ＝持ち分と台帳 OtherIn が動かない・走査の税は公売の有無に依らず同じ、を同じ Assert で見る。
+  T12 :195 の旗の置きを外す。RunIns の旗の引数を消し、T11 の末尾の旗 0 の 3 行（実際の列が 0）を消す（機構の主張〈売りが立つ〉は残る）。本数は同じ。
+- LandShareTests:470：`LandShareTaxSale = 0`（スペインの公売を切る）を `LandTax = 0`（土地税 0＝払えない分が立たない＝公売が立たない）へ。
+  ★(743) の軌道に依る前提の盤面の置き直し。Assert は同じ（:487 の〈置いた持ち分が最後まで動いていない〉が前提を守る）。
+- LandsaleInstrumentTests:187：旗の置きを外す。
+- ColonyPettyEntryTests：Craft の旗の引数を消す。T1 の Theory を Fact へ（−1・旗 1 の Assert は同じ）。
+  T4 の旗 0 の対照を手の数へ＝職人と専門職の空の行き先は Step の後も頭数 0（盤面で置いた 0 のまま）・商人は入る。
+- UbiquitousMineralTests：T1（旗 0 は 0.4 のまま）を消す（−1）。T2 に〈旧の規則の値 基準×0.4 と違う〉を足す。T5 の Theory を Fact へ（−1）。T6 の旗の繰り返しを旗 1 の 1 回へ。
+- ResourceRowsTests：T1（旗 0 の配列）を消す（−1）。T2 に〈旧の規則の値 基準×0.4 と違う〉を足す。T3 の Theory を Fact へ（−1・賦存の数 19）。
+  T4（足していない生産者は旗で動かない）を消す（−1＝比べる旧の世界が無くなる）。T5・T6 は表 Simulation.ResourceRowsAdded の代わりに試験の手の表（New と Old の差の 10 行）を読む＝world.json に 10 行があることの番人は残る。
+- DormantIdentityTests：RetiredFields に 5 名を足す。注 :164・:186・:187・:188・:193 を〈(1521) で旗ごと焼き込み〉へ、g6 の注 :51・:53・:55・:161・:189 を〈(1517) で旗ごと焼き込み〉へ直す。
+- --tests-delta の予言：−6（ColonyPettyEntryTests −1・UbiquitousMineralTests −2・ResourceRowsTests −3）＝3473 → 3467（Tests 3241 → 3235・Tests.Ui 232）・FullLength 4 のまま。
+  突然変異で緑が残って試験を足したら、その数を記録に名乗る。
+突然変異（使い捨ての木 D:/PoB_work/wt_c169g7_mut・触れた試験のクラスだけ・台本 scripts/instruments/c169g7/mut.py・出力 measurements/m1521_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：EconomyStep.cs:928 の lwW を常に偽にする（旧の lwOn＝偽と同じ道）→ LaborWeightTests の T6・TradeSkipC4dTests〈台帳の労働の重みの走査は…〉は緑のまま（走査は :869 の塊）＝T6 が赤。
+- μ1b：EconomyStep.cs:869 の塊を回さない（`if (false)`）→ TradeSkipC4dTests〈台帳の労働の重みの走査は…〉が赤。
+- μ2：Fiscal.cs:58 の公売の Add を外す → LandSaleTests の T1_T10・T12・T11 が赤。
+- μ3：Meritocracy.cs:102 の空の商人の行き先の例外を外す（`if (t.Size <= Eps) continue;`）→ ColonyPettyEntryTests〈空の商人の行き先は旗1でだけ入る〉〈空の行き先の流れは率の上限の内〉〈旗1でも職人と専門職の空の行き先は開かない〉の対照が赤。
+- μ3b：例外を職人にも広げる（`if (false) continue;`）→〈旗1でも職人と専門職の空の行き先は開かない〉が赤。
+- μ4：Catalog.cs:196 を常に偽にする → UbiquitousMineralTests の T2・T5・T6 が赤。
+- μ5：Simulation.BuildProvince に旧の枝（足した 10 行のうち 2 行を配列から外す）を戻す → ResourceRowsTests の T2・T3 が赤。
+- μ6：InstrumentsPop.cs:204 の足し込みを外す（計器の旧の道＝ChildWorkFactor へ落ちる）→ 赤になる試験があるかは回して確かめる（緑なら計器の試験を足すかを記録に書く）。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+- 工業化度の読み手の許可表：触れる行に Industrialization の読みは無い＝0。
+- `new MoneyStock(` の件数：触れる行に無い＝0（UnitTypeTests の Declared 65 のまま）。
+- `.Value` の件数（ValueCountRatchetTests）：InstrumentsPop.cs:204 の `p.ChildLaborRate.Value` は残る・消す行（p02:50・p10:19〜:22・Simulation の表と関数）に `.Value` は 0＝SimCore 744・Instruments 424 のまま。
+- route_anchors.tsv の鍵の行：触れる行は鍵の行ではない（LandSale.cs の公売の代金の錨は触れない）＝0。
+- WriterRatchetTests の宣言の表：LaborPowerScans 9723312 は同じ（走査の回数は旗 1 と同じ）＝書き換え 0。
+- DormantIdentityTests：RetiredFields に 5 名（係数が戻れば赤）。DormantZeroFields は触れない。
+- 書き換える走査の番人の件数の予言：0。
+
+[4] 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）
+- --tests-delta -6
+- --grown-ok なし・--added-tables なし・--cost-allow なし・--removed-tables なし。
+- 素の 5 種・計器つき 10 種が m1515 と名乗り行を除いて全行一致。計器の表の差は、cearn_s・cpop_s の経路の列の〈Simulation.cs:行〉の行ずれ（ident_check.py が行の写しで読む・既知の揺れ）だけ。
+- 計器（InstrumentsPop.cs・InstrumentsRecipeout.cs）に触る＝腕 Z を全部の表で回す。列の数と名は同じ。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉・突然変異が上の表のとおり赤・フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0 なら採る。
+- 一致しなければ、食い違った項（a〜f）を外して報告に回す。
