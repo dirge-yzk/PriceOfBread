@@ -1,0 +1,30 @@
+(1495) 合流（波163）の予言（merge の前にコミット・書き手 Opus 5.5・2026-12-01）
+基点 main＝origin/main＝a84423fc1（fetch で確かめた・(1491) の後に作者のセッションのコミットは無い）。基線は m1487 のまま（挙動の線 0 本＝(1369)・(1376)・(1470)・(1491) の型）。
+
+[0] 作者の指示から外れる所（先頭）：挙動の線 c163im (1494) は merge しない（保留）・M と S11 は回さない。
+- 指示文は〈im の M と S11 を腕 Z と同時に起こす〉と書く。im の事前登録の追記 4-2（1b18d3962）は、腕の前の反証役 pv の中 1 を反映して〈合流は im の M を回さない・im を入れない（3 回の規則に数えない）・パーム油の読み（read_im2_1201.md §4-2 の 2）を次の波の先頭に立てる〉と推奨を直した。
+- 作者 2026-12-01「それでよい」の対象の read_im2_1201.md §4 は、§4-2 の 2（パーム油の読み）を腕の前に置き、§4-3（:183）は〈それが済まないと 2 回目も止まる見込み〉と書く。紙の台本は 1 回目の生で門 C をパーム油の 3 組で赤と予言した（measurements/m1494_20261201/paper.txt）。
+- 予言した赤のまま腕を回すと 3 回の規則の 2 回目を使い、残りは 1 回になる。線の推奨・pv の中 1・v と v2 の点検（高と中 0）が揃うので、推奨を採った（作者「全て推奨で」で推奨を採った）。
+- 保留の記録：measurements/m1495_20261201/held_im.txt（枝 origin/c163im 24bbd6967 は残す）。3 回の規則に数えない（腕を回していない）。
+
+[1] 入れる線（順）：恒等 c163rb2 (1492)＝origin/c163rb2 f4f12c12d → 恒等 c163pn (1493)＝origin/c163pn 25a6f811e。挙動の線 0 本。
+- git merge-tree（rb2+pn）は衝突 0。線どうしで同じファイルは DormantIdentityTests.cs だけ（rb2 は RetiredFields の :423 付近・pn は :35 の注と RetiredFields の先頭＝離れた行）。
+- 消す名前（★(773)）：rb2 の Mutated・MutantName・LoyalistHeresyBoost・FactionRng・factionsMutatedCount・Diplomacy.Step の rng・MultiNationSim.Rng、pn の SetSavingsForTest・ProcureNational・RailProcureNational。他の枝（pn・im／rb2・im）の差分の + 行で 0 件（git diff の grep）。im の PriceSupplyImportOnce は rb2・pn の + 行に 0 件。
+- 件数の番人：SimCore の `new MoneyStock(` は rb2 で差 0・pn で 66→65（UnitTypeTests.cs:926＝pn が直した）。ValueCountRatchetTests の "SimCore" 744 は両線とも差 0＝合流は番人を取り直さない。
+
+[2] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・腕 Z と同時に起こす＝挙動の線の無い回）：失敗 0。
+- --list-tests：Category!=FullLength 3458（3457＋rb2 2−pn 1）。FullLength 4。スキップ 2（元からの 2 本）。
+- savetest OK（最大相対差 0）・leakhunt 違反 0。
+
+[3] ① 腕 Z（ident 段 2＝rb2 が計器の列を消す・PRUNE=0・合わせた木の使い捨ての worktree wt_m1495z・作業は D:）
+- 渡す宣言（2 本の和）：`--removed-cols dcont:factionsMutatedCount --saveleak --tests-delta 1`（rb2 2＋pn −1）。--added-tables・--grown-ok・--cost-allow は無し。
+- 予言：〈判定: 恒等〉（測った種で一致）。素の 5 種が b5_20261201_m1487 と、計器つき 10 種が b10_20261201_m1487_ins と名乗り行を除いて全行一致。.cost の推定（素 224.6 秒・計器つき 226.4 秒）と件数の行が一致。
+- 表は INSRAW（keep_1491/base_ins）1890 本対 腕 1890 本＝バイト一致＋既知の揺れ（burscan_s・clock_s・cearn_s と cpop_s の〈経路の行番号だけ〉〔Transport.cs・Diplomacy.cs・Simulation.cs ほかの行のずれ〕・flow_s の〈呼び出し位置だけ〉）＋列が消えた表 dcont 10 本（残りの列は全行一致）。宣言の無い違い 0。NG 92 件（新 0・外 0）。
+- 不一致なら：savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線（rb2：x*1.0 の削除・述語の付け替え）を外した木で腕 Z を 1 回だけ回し直す。2 回目も不一致なら入れる線 0 本・基線 m1487 のまま・止めて報告。
+- ⓪ が赤なら持ち主の線を外して回し直し、腕 Z は捨てる。
+
+[4] 止める線の段（この回）：挙動の線 0 本＝M・S11・N1 は回さない。止める線は腕 Z の判定（恒等）とフルスイートの赤 0 だけ。
+[5] 記録の段：計算量は変わらない（推定 224.6／226.4 秒・余り 約 22 秒）。空洞化・100 倍・NG の集合は m1487 のまま（軌道が同じ）。
+
+[6] 採った後：INSRAW を D:/PoB_work/keep_1495/base_ins（腕 Z の計器つき 10 種の全表＝PRUNE=0 の生・dcont は factionsMutatedCount の列なし）へ移し、ident.cfg の INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3458）と注だけを直す。B5・B10INS・MON・NG_BASE は m1487 のまま。KEEPNULL は E:/PoB_work/keep_1487（95 表・dcont は旧の列のまま）。
+- 古い keep（D:/PoB_work/keep_1491・E:/PoB_work/keep_1487・E:/PoB_work/keep_1482_rej）は消さない・移さない。
