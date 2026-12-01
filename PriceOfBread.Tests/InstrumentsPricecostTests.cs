@@ -10,6 +10,9 @@ namespace PriceOfBread.Tests;
 public class InstrumentsPricecostTests
 {
     private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+    // (1488) T21 の年（書く年・書かない年）。財の番号ではない＝GoodIdGuardTests の〈無名の整数の配列〉に当たらない名前つきの宣言に置く。
+    private static readonly int[] PcYearsOn = [1790, 1850, 1880, 1913, 1950];
+    private static readonly int[] PcYearsOff = [1789, 1791, 1914];
     private static double Num(string s) => s is "nan" or "na" ? double.NaN : double.Parse(s, Inv);
     private static void Near(double expect, double actual, double rel, string what)
         => Assert.True(Math.Abs(expect - actual) <= rel * Math.Max(1.0, Math.Abs(expect)), $"{what}：期待 {expect:R}・実際 {actual:R}");
@@ -495,8 +498,8 @@ public class InstrumentsPricecostTests
     [Fact]
     public void T21_書く年は10で割り切れる年と1913年で書かない年の後も月の溜めは0に戻る()
     {
-        foreach (int y in new[] { 1790, 1850, 1880, 1913, 1950 }) Assert.True(Instruments.PcYear(y), $"{y}");
-        foreach (int y in new[] { 1789, 1791, 1914 }) Assert.False(Instruments.PcYear(y), $"{y}");
+        foreach (int y in PcYearsOn) Assert.True(Instruments.PcYear(y), $"{y}");
+        foreach (int y in PcYearsOff) Assert.False(Instruments.PcYear(y), $"{y}");
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pc0_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*"); Instruments.PcReset();
         try
