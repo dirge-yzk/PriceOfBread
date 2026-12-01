@@ -443,11 +443,26 @@ public class LaborInstrumentTests
             Instruments.Phase(sim, 1789UL, "warm");
             const int Q = 12;
             double expectBill = 0, expectFarmBill = 0; string lastNation = "";
+            var liftOk = new HashSet<(int, string)>();   // ★(1501) 床の不等式を国へ持ち上げてよい (四半期, 国)＝数える州が全て 0＜売れた量≦能力
             try
             {
                 for (int q = 0; q < Q; q++)
                 {
                     sim.StepQuarter();
+                    foreach (var nn in sim.Nations)
+                    {   // ★(1501) 州ごとの不等式（0＜sold≦cap なら 実雇用の床≧能力の床）の国への持ち上げの前提を、表と同じ瞬間の市場から州ごとに数える（★(573) の続き＝売れた量 0 の州は能力の床にだけ入り、
+                        //   sold＞cap の州は逆向き＝国の合計が sold≦cap でも持ち上げは偽）。州の選び方は表の行と同じ（労働の供給の生産者の能力が正・POP の添字が有効・値段が正）＝エンジンの関数を呼ばずここで組む。
+                        bool ok = true;
+                        foreach (var r in nn.World.Regions)
+                        {
+                            double rc = 0; int lp = -1;
+                            foreach (var s in r.Producers) { if (s.GoodId != Catalog.LaborId || s.RecipeName.Length != 0 || s.Inputs.Count != 0 || s.Bankrupt) continue; if (lp < 0) lp = s.LaborPopIndex; if (s.Capacity > 0) rc += s.Capacity; }
+                            if (!(rc > 0) || lp < 0 || lp >= r.Pops.Count || !(r.Markets[Catalog.LaborId].Price > 0)) continue;
+                            double rs = r.Markets[Catalog.LaborId].LastSold;
+                            if (!(rs > 1e-9 && rs <= rc)) { ok = false; break; }
+                        }
+                        if (ok) liftOk.Add((q, Instruments.NameOf(nn.World)));
+                    }
                     if (q == Q - 1)
                     {   // 最後の四半期の行と同じ瞬間（Quarter を呼ぶ直前）の市場から、フランスの賃金の支払いを別に数え直す
                         var w = sim.Nations[0].World; lastNation = Instruments.NameOf(w);
@@ -487,7 +502,8 @@ public class LaborInstrumentTests
                 // 売れた量が能力以下なら、実雇用ベースの床（分母＝売れた量）は能力ベースの床（分母＝能力）を下回らない（段ごと）。
                 // ★(573) 前提：どの州の値段も 0 に潰れていないこと（plainTinyPriceRegionShare＝0）。値段が 0 近くで売れない州（近代化投資の廃止後の開幕の植民地・中核ベンガル cap=383・sold=0・値段 0.000）は
                 //   能力ベースの床÷値段を桁で押し上げ、実雇用ベースは売れた州だけで平均するので、国の合計が sold≦cap でも不等式は成り立たない（州ごとの不等式の国への持ち上げが偽）。
-                if (sold > 0 && sold <= cap && Col(h, r, "plainTinyPriceRegionShare") == 0.0)
+                //   ★(1501) c165lk：その前提を州ごとに数えた liftOk に置き換えずに足した（旗 TradeBuyFillsStockGap 1 で、売れた量 0 の州のある国の行が値段の潰れなしで通り赤になった＝持ち上げが偽の行・試験のバグの区分）。
+                if (sold > 0 && sold <= cap && Col(h, r, "plainTinyPriceRegionShare") == 0.0 && int.TryParse(r[qi], out int rq) && liftOk.Contains((rq, r[ni])))
                 {
                     floorChecked++;
                     foreach (var tier in new[] { "Subs", "Liv", "Suff" })
@@ -498,6 +514,7 @@ public class LaborInstrumentTests
             }
             Assert.True(pos > 4 * Q / 2, $"能力が正の行が少ない {pos}（hook が空振り）");
             Assert.True(floorChecked > 0, "床の不等式を確かめた行が 0（前提が全行で崩れた＝この試験は何も言っていない）");
+            Assert.True(floorChecked >= 2 && liftOk.Count >= 2, $"床の不等式を確かめた行 {floorChecked}・持ち上げてよい (四半期, 国) {liftOk.Count} が少ない（★(1501) 対照の件数）");
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

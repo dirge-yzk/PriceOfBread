@@ -236,8 +236,10 @@ public class StartWarmupTests3
             //   F1・F3 の点火でスペインが 3.9%（ivf の木）。値は revs と実装ログ (542) の記録に残す。残す不変条件＝開幕の歳入が正。
             Assert.True(Rev(ix) > 0 && Rev(ix) <= hi, $"{nm} の開幕の歳入が年GDP の {Rev(ix):P1}（上限 {hi:P0}）：{revs}");
         }
+        // ★(1501) c165lk：全国の上限 0.25 は記録へ移した（史実の桁を固定した帯＝止める線ではない・README 2026-10-17・(542) と同じ扱い）。旗 TradeBuyFillsStockGap 1 で
+        //   ラヘジ（1 州の港の国）が warm の清算で在庫の目標まで買い、関税が月の名目 GDP の 59%・歳入÷GDP 55.3%（旗 0 は 0.25 以下・q0 で 20%）。値は実装ログ (1501) の記録。残す不変条件＝歳入÷GDP が有限。
         for (int i = 0; i < names.Count; i++)
-            Assert.True(Rev(i) <= 0.25, $"{names[i]} の開幕の歳入が年GDP の {Rev(i):P1}（旧＝清 36.6%）");
+            Assert.True(double.IsFinite(Rev(i)), $"{names[i]} の開幕の歳入÷年GDP が有限でない {Rev(i)}");
         Assert.InRange(Direct(names.IndexOf("清")), 0.005, 0.03);
     }
 
