@@ -1,0 +1,70 @@
+# (1516) c168lk 旗 1 の木 1aa331036 のフルスイート（split_suite.sh・SKIPINS=1・ART=D:/PoB_work/c168lk_art・起動 2026-12-02 04:59:59・終わり 05:24:26・同時の重い仕事 1〔heavy_c168g6.run の c168g6 のスイート〕）
+# (1426) split suite 木=/d/PoB_work/wt_c168lk HEAD=1aa331036 2026-12-02 04:59:59
+list-tests Tests(Category!=FullLength)=3259 分け: H1=37 H2=102 I1=438 I2=519 R=2163 分けの和=3259 Tests.Ui=232 和=3491 FullLength=4
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    37、スキップ:     0、合計:    37、期間: 5 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 331 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:   101、スキップ:     1、合計:   102、期間: 5 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 331 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   438、スキップ:     0、合計:   438、期間: 6 m - PriceOfBread.Tests.dll (net10.0) 壁 363 秒
+Tests I2 rc=1 失敗!   -失敗:    14、合格:   505、スキップ:     0、合計:   519、期間: 6 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 382 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2161、スキップ:     1、合計:  2163、期間: 6 m 51 s - PriceOfBread.Tests.dll (net10.0) 壁 415 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 415 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 32, declared: 4567100) [32 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3664580) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 191513) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1426) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 19924776) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 37925466) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 63990) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 39, declared: 103273) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 36, declared: 47291) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 770049) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 28613545) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 38, declared: 120067) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 31, declared: 4567100) [< 1 ms]
+  失敗 PriceOfBread.Tests.CapSkipSellerPotentialTests.T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない [57 ms]
+  失敗 PriceOfBread.Tests.FiscalTests.対外借入は貸し手の貯蓄までで払えなかった分は立たない [570 ms]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   231、スキップ:     0、合計:   232、期間: 1 m 16 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.LaborInstrumentTests.労働の値段の表は賃金の支払いを世界の市場から数え直した値と合わせ_既定の法は0 [6 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 11 m 9 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 37・合格 37・失敗 0・スキップ 0
+trx tests_H2.trx：合計 102・合格 101・失敗 0・スキップ 1
+trx tests_I1.trx：合計 438・合格 438・失敗 0・スキップ 0
+trx tests_I2.trx：合計 519・合格 505・失敗 14・スキップ 0
+trx tests_R.trx：合計 2163・合格 2161・失敗 1・スキップ 1
+trx ui.trx：合計 232・合格 231・失敗 1・スキップ 0
+和：合計 3491・合格 3473・失敗 16・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.CapSkipSellerPotentialTests.T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない;PriceOfBread.Tests.FiscalTests.対外借入は貸し手の貯蓄までで払えなかった分は立たない;PriceOfBread.Tests.LaborInstrumentTests.労働の値段の表は賃金の支払いを世界の市場から数え直した値と合わせ_既定の法は0;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 19924776);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3664580);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 37925466);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 31, declared: 4567100);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 32, declared: 4567100);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1426);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 191513);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 36, declared: 47291);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 63990);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 38, declared: 120067);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 39, declared: 103273);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 40, declared: 770049);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 28613545)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3491・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-02 05:24:26
+
+## WriterRatchet の赤 13 行（item・宣言・旗 1 の実測・比＝★(749) の取り直しはしていない＝線を止めたため）
+1 19924776 16072260 0.8066
+9 28613545 24116274 0.8428
+11 3664580 6394524 1.7450
+29 37925466 33139696 0.8738
+31 4567100 4919701 1.0772
+32 4567100 4919701 1.0772
+34 1426 4005 2.8086
+35 191513 196354 1.0253
+36 47291 48270 1.0207
+37 63990 72139 1.1273
+38 120067 129438 1.0780
+39 103273 109282 1.0582
+40 770049 907352 1.1783
+
+## trx の文（WriterRatchet 以外）
+== PriceOfBread.Tests.CapSkipSellerPotentialTests.T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない
+売り手の側の行の和−成約が X_lp を超えた 96.875 > 62.5
+--
+== PriceOfBread.Tests.FiscalTests.対外借入は貸し手の貯蓄までで払えなかった分は立たない
+貸し手の貯蓄が負になった（-1.1175806946539524E-08）＝他人から取った
+LaborInstrumentTests：1 回目と同じ赤（D10 の予言どおり・直していない）
+
+## 旗 0（POB_COEF=TradeBuyFillsStockGap=0・同じビルド c168lk_art）で赤だったクラス
+成功!   -失敗:     0、合格:     8、スキップ:     0、合計:     8、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 11 s - PriceOfBread.Tests.Ui.dll (net10.0)
