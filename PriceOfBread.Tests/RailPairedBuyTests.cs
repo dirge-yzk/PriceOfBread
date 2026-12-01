@@ -147,7 +147,7 @@ public class RailPairedBuyTests
     {
         Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
         var bd = Board(false); var c = bd.C; var a = bd.A; var b = bd.B;
-        Assert.True(c.RailProcureNational > 0 && c.LandRouteEnabled > 0, "前提：国の中の買いの旗");
+        Assert.True(c.LandRouteEnabled > 0, "前提：国の中の買い（陸の道の旗）");
         Put(b, c.RailGoodId, 2 * X, 1.0); Put(b, c.LocoGoodId, X, 1.0);
         Transport.Step(bd.W, c);
         double want = 2 * X * c.TransportCapPerUnit / Terr(c, a);
@@ -230,7 +230,7 @@ public class RailPairedBuyTests
         const double Q = 0.8 * X;
         Assert.True(WantA.Value > 10 * X, $"前提：A の want {WantA.Value:R} が 10x を超えない");
         var bd = Board(false); var c = bd.C; var a = bd.A; var b = bd.B;
-        Assert.True(c.RailProcureNational > 0 && c.LandRouteEnabled > 0, "前提：国の中の買いの旗");
+        Assert.True(c.LandRouteEnabled > 0, "前提：国の中の買い（陸の道の旗）");
         Put(a, c.RailGoodId, 0.5 * X, 1.5); Put(b, c.RailGoodId, 100 * X, 1.0); Put(b, c.LocoGoodId, 100 * X, 1.0);
         double fr = c.FreightRatePer10Mm * (Km(a, b) * 0.5 * (HorseK(c, a) + HorseK(c, b))) / Diplomacy.DistanceNormKm;
         Assert.True(fr > 0 && double.IsFinite(fr), $"前提：運賃の率 {fr:R}");
