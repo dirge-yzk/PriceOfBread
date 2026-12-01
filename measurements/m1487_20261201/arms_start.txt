@@ -1,0 +1,10 @@
+identZ start 2026-12-01 07:43:27 tree=de3414064 Dfree=146.03GB armsfree=6
+identZ end 2026-12-01 08:16:43 rc=0
+M start 2026-12-01 08:17:00 tree=150a72762 Dfree=134.24GB armsfree=6 coef=
+M end 2026-12-01 08:47:13 rc=0
+p5 start 2026-12-01 09:01:56 tree=150a72762 Dfree=109.02GB armsfree=5 coef=
+p5 end 2026-12-01 09:13:30 rc=0
+S11 start 2026-12-01 08:17:00 tree=150a72762 Dfree=73.52GB armsfree=6 coef=
+S11 end 2026-12-01 08:45:35 rc=0
+N1 start 2026-12-01 08:56:26 tree=150a72762 Dfree=55.77GB armsfree=6 coef=SupplySlope=0.50000001
+N1 end 2026-12-01 09:15:09 rc=0

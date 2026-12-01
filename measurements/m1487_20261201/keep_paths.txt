@@ -1,0 +1,7 @@
+(1487) 新しい基線 m1487 の生の置き場（2026-12-01・合わせた木 150a72762）
+INSRAW  D:/PoB_work/keep_1487/base_ins   M（計器つき 10 種・全表 1840 本・keepsum_insraw1487.tsv）
+KEEPNULL E:/PoB_work/keep_1487            n1（N1・SupplySlope 0.50000001・95 表・種 1〜10・keepsum_n1_1487.tsv）・a11（S11・95 表・種 11〜20・941 本・keepsum_a11_1487.tsv）
+表の名簿（S11・N1）  measurements/m1487_20261201/s11_tables.txt（95 表＝m1482 と同じ・pc0 を外したので 5 表は足していない）
+採らなかった腕の生   無し（keep_1487_rej は作っていない＝外した pc0 は腕を回していない）
+線の腕 B の生        E:/PoB_work/c161cp_work/out_c161cpB_10/ins（cp の線の物・M と成績表が全行一致・消していない）
+古い keep             D:/PoB_work/keep_1482（base_ins）・E:/PoB_work/keep_1482（n1・a11）・E:/PoB_work/keep_1482_rej は残す＝消すのは作者のセッション
