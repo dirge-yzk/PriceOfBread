@@ -44,3 +44,8 @@
 
 [追記・コミットの前の grep]
 - 試験の名〈施設の建設仕様は既存の組を明示登録し…〉の字：コードは FactoryTierTests.cs:94 だけ。scripts と docs は 0。measurements の古い記録（m798・m1254〜m1294 の list・m1497 の mutation.txt）にあるが、過ぎた回の写しで読み手ではない＝触れない。
+
+[結果の追記・2026-12-01]
+- 突然変異：μ0 緑・μ1 と μ2 は足した 1 本だけが赤＝[3] の表のとおり（measurements/m1503_20261201/mutation.txt）。
+- フルスイート 1 回（split_suite.sh・SKIPINS=1・HEAD 791e33bd3）：和 3467・失敗 0・スキップ 2・--list-tests と一致・FullLength 4 緑・savetest OK・leakhunt 完走（measurements/m1503_20261201/suite.txt）。[1-2] の〈財が役務になりうる試験の呼び手〉の赤は無かった。
+- 走査の番人の書き換え 0 件＝予言のとおり。docs/history/World.cs.md は触れていない。
