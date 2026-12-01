@@ -767,6 +767,7 @@ public sealed partial class InternationalMarket
         double[]? sellCheap = cheapOn ? new double[nn] : null;
         double[]? subPay = cheapOn ? new double[tc] : null;
         bool a1On = c.TradeBuyBySupplyCurve > 0;   // (1144) T1 A-1
+        bool gapOn = c.TradeBuyFillsStockGap > 0;   // (1516) c168lk：値段の量 xPrice に在庫の目標の項（旗 0＝旧の式・capskip の X_lp は旧の式のまま）
         long nA1 = 0, a1Tot = 0;
         if (a1On) { a1Tot = A1Index(tr, tc, gc, sc); nA1 += a1Tot; }
         var a1St = sc.A1St; var a1Pr = sc.A1Pr;
@@ -1066,7 +1067,7 @@ public sealed partial class InternationalMarket
                         premA = seaA && underwriters[ni] is not null ? c.MarinePremiumRate : 0.0;
                         costA = sA * (1 + dutyA + frA + portT + portS + premA) / exRate[ni];
                         if (sellSubA > 0) costA = sA * (1 + dutyA + frA + portT + portS + premA - sellSubA) / exRate[ni];
-                        if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
+                        if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity, gapOn);
                         if (a1On)
                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
                             double uP = Math.Min(unitA, lp);
@@ -1082,12 +1083,12 @@ public sealed partial class InternationalMarket
                     double xPrice, xNeed;
                     if (a1On)
                     {
-                        xPrice = xPriceOn ? m.LastDemand * powVal - (a1Q + m.LastImport) : 0.0;
+                        xPrice = xPriceOn ? (gapOn ? m.TargetStock + m.LastDemand * powVal - a1Q - m.Stock : m.LastDemand * powVal - (a1Q + m.LastImport)) : 0.0;   // (1516) 旗 1：目標−在庫（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない）
                         xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
                     }
                     else
                     {
-                        xPrice = xPriceOn ? m.LastDemand * powVal - (m.LastProduced + m.LastImport) : 0.0;
+                        xPrice = xPriceOn ? (gapOn ? m.TargetStock + m.LastDemand * powVal - m.LastProduced - m.Stock : m.LastDemand * powVal - (m.LastProduced + m.LastImport)) : 0.0;
                         xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                     }
                     double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
