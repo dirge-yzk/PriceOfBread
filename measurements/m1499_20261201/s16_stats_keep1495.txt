@@ -1,0 +1,19 @@
+coupgate_route	route	rows	seeds_with
+coupgate_route	1	144998	10
+coupgate_route	2	28187	10
+coupgate_route	3	16	8
+coupgate_route	4	1308	10
+coupgate_route	5	29	10
+dcont	rows	146983
+dcont	q_mutated>0	0	nations	0
+dcont	q_cohGate>0	36670	nations	61
+dcont	q_strong>0	48	nations	16
+dcont	factionRevoltsCum_sum_final(計器国)	32	nations	10
+dcont	maxCohesion	1.0
+dcont	q_strikeRegions>0	390
+prdf	revoltN_sum	32
+prdf	revoltTarget(行)	{'4': 17, '3': 15}
+wars	all	7505	civil	24	months_median	13.0	months_max	22.0
+cpmed_civil	civil	blank	-	2
+cpmed_civil	civil	nonblank	-	22
+nation	q_civilWarMonths>0	174	months_sum	522	nations	21
