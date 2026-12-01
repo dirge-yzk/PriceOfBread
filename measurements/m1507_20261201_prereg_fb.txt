@@ -1,0 +1,85 @@
+# (1507) c166fb 事前登録：古い旗の群 3 の残りから 3 本を焼き込む（MoTrendInitNeedsGdp・ConvertibilityCoverageBand・DomesticServiceMarketRation＝旗と旧の道を消す）
+# 基点 8aa3c9c39（main・基線 m1487）・木 D:/PoB_work/wt_c166fb・枝 c166fb・作業 D:/PoB_work/c166fb_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：ORDER の注〈古くなった旗の始末〉の①（作者 2026-11-12「推奨で進めて」）・00一覧〈次の波（波166〜）〉0 の③。前例 (1490) c162sx・(1493) c163pn。
+
+[1] 線の種類
+- 恒等の線（区分 I＝点火済みの旗の旧の枝の焼き込み）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致（宣言は [4] の 1 列だけ）。.cost の差 0。
+- 3 本とも既定は 1（p03:105・p03:117・p08:49）＝既定の道は今も旗 1 の側。消すのは bool の項 3 つと `* c.ConvertibilityCoverageBand`（1.0 の掛け算）だけ。計算の順は変えない。
+- 浮動小数の式が変わる箇所は 1 つ：World.cs:1322 `convTarget = 1.0 + (full - 1.0) * c.ConvertibilityCoverageBand` → `1.0 + (full - 1.0)`。x*1.0 は IEEE で x そのもの。
+  紙の台本 scripts/instruments/c166fb/paper_fb.py（出力 measurements/m1507_20261201/paper.txt）：600012 点で旧と新のビットの食い違い 0。
+  **`full` へは畳まない**（同じ盤面で 217000 点がビットで食い違う＝1.0＋(full−1.0) の丸め）。
+- bool の項の真理値表（同じ台本）：
+  MoTrendInitNeedsGdp＝旧 `_moTrend <= 1e-9 && !(旗 > 0 && !(gdp > 1e-9))`・新 `_moTrend <= 1e-9 && gdp > 1e-9`。72 点で食い違い 0。
+  NaN の GDP は `gdp > 1e-9` が偽＝旧も新も〈置かない側〉（次の行の holdTrend＝`!(gdp > 1e-9)` の道へ）。
+  DomesticServiceMarketRation＝旧 `!(家事奉仕 && 旗 > 0)`・`foodTier || (家事奉仕 && 旗 > 0)`／新 `!(家事奉仕)`・`foodTier || 家事奉仕`。8 点で食い違い 0。
+
+[2] 消す物と残す物
+消す名（★(773)）：MoTrendInitNeedsGdp・ConvertibilityCoverageBand・DomesticServiceMarketRation・計器の列 pinit_s:moTrendInitNeedsGdpFlag
+項 A MoTrendInitNeedsGdp（(972) c87mt で 1 に点火）
+- 宣言 Coefficients.p03_debt_money.cs:105 → 行ごと消す。
+- World.cs:1329 の条件を `if (_moTrend <= 1e-9 && gdp > 1e-9)` にする（波かっこの中と行末の注は同じ）。
+- 計器 Instruments.cs:1695 の PinitRows の末尾の列 `F(w.Coef.MoTrendInitNeedsGdp)` と、:1800 の見出しの末尾 `moTrendInitNeedsGdpFlag` を消す（**列を消して宣言する**＝欄が無くなる値を定数で書き続けない）。
+  :1800 は指示の持ち主の表（:1695）の外の 1 行＝同じ列の見出しで、行と見出しを分けては直せない。
+- 読み手の grep（8aa3c9c39 の全域）：SimCore＝上の 3 か所。Runner 0・App 0・Display 0・XAML 0。
+  Tests＝MoTrendInitTests.cs（:18・:98・:103・:108・:145・:158・:163・:171〜:173）・DormantIdentityTests.cs:150（注）。
+  scripts＝c87mt/mut972.py・pinit972.py（列の名で読む）・c88sm/mut977.py・m975 の台本と docs の下書き・ident.cfg の注（どれも閉じた回の台本と記録＝触れない。POB_COEF=MoTrendInitNeedsGdp と pinit972.py はもう通らない）。
+  measurements：過去の事前登録と manifest の字だけ（記録）。SaveGame：係数は名と型で書く＝欄が消えるだけ（savetest は同じ版の往復）。
+項 B ConvertibilityCoverageBand（2026-07-30 から 1.0）
+- 宣言 p03:117 → 行ごと消す。
+- World.cs:1315 を `if (OnGoldStandard && broad > 1e-9)`、:1322 を `convTarget = 1.0 + (full - 1.0);` にする（lo・hi・band・cover・full の行は 1 字も変えない）。
+- 読み手の grep：SimCore＝上の 2 か所。Runner 0・App 0・Display 0・Tests 0・scripts 0（ident.cfg の注を除く）。
+  docs＝概要 docs/ゲーム概要と実装機能.md:4185 の変数の行（直す）・台帳 S22-H004 の錨 p03:117（za の持ち物＝触れない・合流が採る木で取り直す）。
+項 C DomesticServiceMarketRation（(433) で 1 に点火）
+- 宣言 Coefficients.p08_audit_soldiers.cs:49 → 行ごと消す。
+- EconomyStep.cs:1646 の条件の末尾を `&& !(gi == Catalog.DomesticServiceId)` に、:1779 を `double needW = foodTier || gi == Catalog.DomesticServiceId ? 0.0 : good.Tier switch {…}` にする（switch の中は同じ）。
+- 読み手の grep：SimCore＝上の 2 か所。Runner 0・App 0・Display 0・scripts 0。Tests＝DomesticServiceRationTests.cs（:21・:102）・DormantIdentityTests.cs:70（注）・InstrumentsTests.cs:1627（注）。
+残す物
+- SerfMobilityGate（群 3 の残り 1 本・入れ子の SerfGateCoversPool を持つ混ぜの重み）は入れない。
+- World.cs・EconomyStep.cs の他の行、GoldCoverMin・GoldRejoinCoverMargin・GoldCoverCreditRestraint・ConvertibilityRiseSpeed・ConvertibilityDropSpeed・DomesticServiceIncomeFactorExponent は触れない。
+- pinit_s の残りの 7 列（time〜moTrendAfterMonths）と行を出す条件は同じ。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c166cu（Simulation.cs :2021〜:2027・InstrumentsClsflow.cs・ClsflowInstrumentTests.cs）：0。
+- c166za（台帳・概要 :2917〜:2930・p09 :41 の注・台本）：概要は別の節（fb は :4185 の 1 行）＝行の重なり 0。台帳の錨 S22-H004（p03:117）と、World.cs・EconomyStep.cs・p03・p08 の行ずれ（World.cs 0 行・EconomyStep.cs 0 行・p03 −2 行・p08 −1 行）は合流が reanchor166.py で取り直す。
+- **持ち主の表の外で触る所（2 か所・先に名乗る）**：① Instruments.cs:1800 の見出しの 1 語（上の項 A）。② DormantIdentityTests.cs の RetiredFields に 3 名を足す（前例 (1485)・(1490)・(1493) と同じ＝消した旗が戻らない番人〈削除した休眠の係数は戻っていない〉の名簿）。cu・za はどちらのファイルも触れない。
+
+[3] 試験の直しと突然変異・走査の番人
+移し方（★(826)② の型＝前提の Assert だけが旗 0 に依り、機構の主張が同じ式で通る物は旗 0 の場合を外す）
+- MoTrendInitTests：Fresh(double flag) → Fresh()（旗を置く行を消す）。:145 の代入を消す。
+  〈旗0は実質GDPが0の最初の呼び出しで趨勢を桁違いに置く_旧の形の陽性対照〉は消す（−1）＝旧の欠損の再現は μ1（gdp の守りを外す）で 1 本目の試験が赤になることで示す。
+  Theory〈最初の呼び出しで実質GDPが正なら旗によらず…〉は Fact へ（0.0 の行を外す＝−1・Assert の式は同じ）。
+  pinit の 2 本は旗の列の Assert（:108 の All・:163 の 1 項）と iF を外す。残りの Assert（行の数・国・event の順・GDP と趨勢の符号）は同じ。
+- DomesticServiceRationTests：OneMonth の ration の引数を消し、家事奉仕の産出の倍率（既定 0.1）を引数にする。
+  1 本目：旗 1 の主張〈買えた量の比＝(人数×√r) の比〉と不足の前提はそのまま（盤面 b で読む）。旗 0 との比べ 3 行（総量が同じ・貴族が小さい・農民が大きい）を外す。
+  2 本目〈満足度の台帳は旗0と同じ〉：主張は〈家事奉仕は充足度に数えない〉。旗 0 の盤面の代わりに、家事奉仕の産出だけが違う 2 つの盤面（0.1 倍と 1 倍）で NeedMet と NeedTotal が全ての POP で同じことを確かめる（買えた量は違うことを前提の Assert で数える）。
+  3 本目〈家事奉仕以外の役務は優先配分のまま〉：旗 0 と旗 1 の盤面の比べだけで出来ている＝旗が無くなると比べる相手が無い＝消す（−1）。教育と医療の優先配分の行は 1 字も変えない。
+  4 本目：末尾の旗 0 との需要の総量の比べ 2 行を外す（指数 1 と 2 の手の算術は同じ）。
+  5 本目：:102 の `Assert.Equal(1.0, c.DomesticServiceMarketRation)` を外す（指数 2 の Assert は残す）。
+- 足す試験（+1）：PriceOfBread.Tests/ConvertibilityCoverageTests.cs〈金本位でカバー率が帯の中なら_兌換の目標は帯の中の位置_1歩だけ寄る〉。
+  盤面は試験の中で置く：イギリスの単国の盤面で OnGoldStandard を立て、cover＝BaseMoney÷BroadMoney を盤面から読み、GoldRejoinCoverMargin を cover÷(1.2×GoldCoverMin) に置く（lo＝cover÷1.2・hi＝1.5×lo ＝ cover は lo と hi の間・帯の中の位置 0.4）。
+  期待値は試験が手で書く（エンジンの関数を呼ばない）：full＝(cover−lo)÷(hi−lo)。兌換 1.0 から＝1.0＋崩れる速さ×(full−1.0)。兌換 0.0 から＝確立の速さ×full。前提の Assert＝0.05＜full＜0.95・加入していない盤面では目標 0（兌換 1.0 から 1.0−崩れる速さ）。
+- --tests-delta の予言：−2（MoTrend −2・家事奉仕 −1・兌換 +1＝3474 → 3472・FullLength 4 のまま）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c166fb_mut・触れた試験のクラスだけ・台本 scripts/instruments/c166fb/mut.py・出力 measurements/m1507_20261201/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：World.cs の趨勢の基準の条件から gdp の守りを外す（`_moTrend <= 1e-9 && gdp > 1e-9` → `_moTrend <= 1e-9`）→ MoTrendInitTests〈…実質GDPが0の四半期に趨勢を置かず…〉〈…見送りの四半期も…〉〈…deferに…〉が赤。
+- μ2：convTarget を 1.0 に戻す（`1.0 + (full - 1.0)` → `1.0`＝旧の Band 0）→ ConvertibilityCoverageTests が赤。
+- μ3：家事奉仕を優先配分へ戻す（EconomyStep の `&& !(gi == Catalog.DomesticServiceId)` を外す）→ DomesticServiceRationTests の 1 本目（比例の比）が赤。
+- μ3b：needW の家事奉仕の項を外す（`foodTier || gi == Catalog.DomesticServiceId ? 0.0` → `foodTier ? 0.0`）→ 2 本目（充足度に数えない）が赤。
+- μ4（計器の列）：PinitRows の行に列を 1 つ足し戻す → 見出しと行の列の数が食い違う。MoTrendInitTests の pinit の 2 本は列を名で引く＝緑の見込み（列の数の番人は腕 Z の全表の比べ）＝記録。
+- 予言と違う緑が出たら、同じ線で試験を足して赤を確かめる（★(790)）。
+走査の番人の点検（㉘）と件数の予言（㉑）
+- ValueCountRatchetTests "SimCore" 744：消す字に `.Value` の取り出しは無い（World.cs:1315・:1322・:1329、EconomyStep.cs:1646・:1779、係数 3 行）＝**変わらない**。"Instruments"：Instruments.cs:1695 の消す項 `F(w.Coef.MoTrendInitNeedsGdp)` に `.Value` は無い＝変わらない。
+- UnitTypeTests `new MoneyStock(` 65：触れない＝変わらない。Coefficients の double の欄は 3 本減る（型つきの欄の数え :880 は単位の型だけ＝変わらない）。
+- 工業化度の読み手の許可表・WriterRatchetTests の宣言の表：触れない（書き手の行は足さず消さない）。
+- route_anchors.tsv（scripts/instruments/flow262・80 行）：MoTrend・convTarget・家事奉仕・needW の鍵は 0 本。World.cs と EconomyStep.cs は行の数が変わらない（どの直しも同じ行の中）＝鍵の行ずれ 0。
+- DormantIdentityTests：RetiredFields に 3 名を足す・:70 と :150 の注を〈(1507) で旗ごと削除〉へ・DormantZeroFields は触れない。書き換える件数の番人は 0 本の予言。
+
+[4] 宣言（ident.sh の旗の字のまま・合流が腕 Z に渡す）
+- --tests-delta -2
+- --removed-cols pinit_s:moTrendInitNeedsGdpFlag
+- --grown-ok・--added-tables・--cost-allow は無し。
+- 経路の名に〈ファイル:行〉を写す表：World.cs・EconomyStep.cs・Instruments.cs の行の数は変わらない（直しは同じ行の中）＝行ずれ 0 の予言。p03・p08 は係数の宣言だけ（経路の名に出ない）。ずれが出たら ident_check.py の行の写しで違い 0 と宣言する。
+- 計器の表に触るのは pinit_s の 1 列だけ（表示の台帳には触れない）＝腕 Z は全部の表で回す。
+- 合流の腕 Z で素の 5 種・計器つき 10 種が m1487（b5_20261201_m1487・b10_20261201_m1487_ins）と名乗り行を除いて全行一致、全表が INSRAW（D:/PoB_work/keep_1505/base_ins）と宣言の 1 列を除いて一致の予言。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉（宣言の外の違い 0）で、突然変異が上の表のとおり赤、フルスイート（split_suite.sh・SKIPINS=1）が失敗 0、savetest OK なら採る。
+- 線は自前の ident・腕を回さない。フルスイートは 1 回。
