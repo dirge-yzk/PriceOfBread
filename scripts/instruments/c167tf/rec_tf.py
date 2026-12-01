@@ -150,6 +150,10 @@ def collect(d):
             dd = fl(c[iD]); pp = fl(c[iP]); ts = fl(c[iT]); st = fl(c[iS])
             if not (dd >= EPS or pp >= EPS): wv['skip'] += 1; continue
             wv['rows'] += 1
+            if dd >= 1:
+                # (1510) 反証の高の直し：W2 の物差し＝需要 1 以上の行（新旧とも目標＝需要の同じ式）で |目標−需要|≦0.3×需要 の割合（表の時点の食い違いの幅を同じ式で測る）
+                wv['dge1'] += 1
+                if abs(ts - dd) <= 0.3 * dd: wv['dge1_r03'] += 1
             if dd < 1:
                 wv['dlt1'] += 1
                 if st == 0: wv['dlt1_s0'] += 1
@@ -160,6 +164,8 @@ def collect(d):
                 o_old = max(1.0, dd); o_new = dd
                 if abs(ts - o_old) <= 1e-4 * max(o_old, 1e-12): wv['dlt1_eqold'] += 1
                 if abs(ts - o_new) <= 1e-4 * max(o_new, 1e-12) or (o_new < EPS and 0 <= ts < EPS): wv['dlt1_eqnew'] += 1
+                # W2（直した形）：需要＜1 の行で |目標−需要|≦0.3×需要（需要＜1e-9 の行は目標＜1e-9 を一致とする）
+                if abs(ts - dd) <= 0.3 * dd or (dd < EPS and 0 <= ts < EPS): wv['dlt1_r03'] += 1
                 if dd < EPS:
                     wv['d0p'] += 1
                     if 0 <= ts < EPS: wv['d0p_t0'] += 1
@@ -196,13 +202,15 @@ for kind in ('short', 'dem1'):
     w(f'R7 pcost {kind}\t*\t{x}\t{y}\t{ratio(y, x)}')
 for i, lab in ((0, 'R8 需要<1の国の行の越境の輸入 和'), (1, 'R8 需要<1の国の行の越境の輸入 行の数')):
     x = g(B, 'r8', i); y = g(M, 'r8', i); w(f'{lab}\t*\t{x}\t{y}\t{ratio(y, x)}')
-for k in ('rows', 'skip', 'dlt1', 'dlt1_t01', 'dlt1_tge1', 'dlt1_eqold', 'dlt1_eqnew', 'dlt1_s0', 'dlt1_s01', 'd0p', 'd0p_t0'):
+for k in ('rows', 'skip', 'dlt1', 'dlt1_t01', 'dlt1_tge1', 'dlt1_eqold', 'dlt1_eqnew', 'dlt1_r03', 'dge1', 'dge1_r03', 'dlt1_s0', 'dlt1_s01', 'd0p', 'd0p_t0'):
     x = B['w'][k] if B['w'] is not None else None; y = M['w'][k] if M['w'] is not None else None
     w(f'W sellr {k}\t*\t{x}\t{y}\t{ratio(y, x)}')
 for Rx, nm in ((B, 'base'), (M, 'arm')):
     if Rx['w'] is None: continue
     d1 = Rx['w']['dlt1']; d0 = Rx['w']['d0p']
     w(f'W 規則 {nm}\t旧 max(1,需要) と一致÷需要<1 の行={Rx["w"]["dlt1_eqold"] / d1 if d1 else float("nan"):.4f}\t新 需要 と一致÷需要<1 の行={Rx["w"]["dlt1_eqnew"] / d1 if d1 else float("nan"):.4f}')
+    g1 = Rx['w']['dge1']
+    w(f'W2 {nm}\t需要<1 の行で |目標-需要|<=0.3*需要 の割合={Rx["w"]["dlt1_r03"] / d1 if d1 else float("nan"):.4f}\t物差し 需要>=1 の行の同じ割合={Rx["w"]["dge1_r03"] / g1 if g1 else float("nan"):.4f}')
     w(f'W 割合 {nm}\t目標<1 の行÷需要<1 の行={(d1 - Rx["w"]["dlt1_tge1"]) / d1 if d1 else float("nan"):.4f}\t0<目標<1 の行÷需要<1 の行={Rx["w"]["dlt1_t01"] / d1 if d1 else float("nan"):.4f}\t目標≧1 の行÷需要<1 の行={Rx["w"]["dlt1_tge1"] / d1 if d1 else float("nan"):.4f}\t需要<1e-9・産出正で目標<1e-9の割合={Rx["w"]["d0p_t0"] / d0 if d0 else float("nan"):.4f}')
 txt = '\n'.join(out) + '\n'
 if A.out:
