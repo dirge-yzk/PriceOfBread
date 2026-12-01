@@ -44,7 +44,6 @@ public sealed partial class Coefficients
     public double FactionConcessionSlider = 0.15;  // 経済決着：スライダー軸の強制移動量
     public double LoyalistMilitiaWeight = 0.5;     // 湘軍項：反乱と思想距離が遠いブロックが体制側で郷勇を組む重み（F3bで0.5から掃引）
     public double LoyalistDistanceFloor = 0.5;     // 湘軍が立つ最小の思想距離（近い反乱＝フロンド型には立たない）
-    public double LoyalistHeresyBoost = 1.0;       // 異端（変異）反乱への郷勇の増し（曽国藩の檄）
     // --- F4 政党統一（2026-07-12・点火済み＝DynamicParties=1）---
     public double PartyFormCohesion = 0.3;         // 政党化に要るクラスタの結束（蜂起の0.8より低い＝議会経路は組織の敷居が低い）
     // --- P3b 連続動学（2026-07-12・点火済み＝遷移グラフの置換素子。出口はP2の床交差再ラベル）---

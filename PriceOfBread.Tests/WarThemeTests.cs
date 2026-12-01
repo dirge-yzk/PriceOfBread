@@ -1061,12 +1061,12 @@ public class WarThemeTests
         var sim = Board("フランス", "イギリス");
         var fr = sim.Nations[0].World;
         var home = fr.Regions[1];
-        var mv = new FactionState { Region = home, Bloc = 2, Ideo = (int)Ideology.Socialism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0, Mutated = true, MutantName = "パンと土地の同盟" };
+        var mv = new FactionState { Region = home, Bloc = 2, Ideo = (int)Ideology.Socialism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
         fr.Factions.Add(mv); fr.RevoltingFaction = mv;
         fr.PendingRebelRegions = [home]; fr.PendingRebelPolity = fr.Polity;   // 同じ政体＝要求戦
         sim.StepQuarter();
         var rebel = sim.Nations[^1].World.SelfPower!;
-        Assert.Equal("パンと土地の同盟・フランス", rebel.Name);
+        Assert.Equal(home.Name + "の社会主義の大衆運動・フランス", rebel.Name);   // (1492) 変異の名の欄は消した＝普通の名（州の名＋思想＋層）が頭に付く
         Assert.Equal("フランス", SecessionNames.WarName(fr.SelfPower!, sim.Diplomacy.Wars));   // 要求戦＝政府側は頭書きを付けない（政体をめぐる内戦ではない）
 
         // 分離独立戦争＝SecessionNames の史実の国名（対応表）

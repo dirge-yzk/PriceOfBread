@@ -9,8 +9,6 @@ public sealed class FactionState
     public double AvgMilitancy;
     public double FightHeads;   // (1435) 戦う頭数 Σ_{p∈組} N_p M_p（π を掛けない・Factions.Step が書く・旗 FactionStrengthByMilitancy 1 の強さが読む）
     public double Cohesion;
-    public bool Mutated;
-    public string MutantName = "";
     public double Rejections;
     public double EquipFill = 1.0;
     public Dictionary<int, double>? ArmsStock;
@@ -43,7 +41,7 @@ public static class Factions
             double fight = extras[ci].Fight; st.FightHeads = fight;
             if (c.FactionStrengthByMilitancy > 0) st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // (1435) 旗 1＝闘争度の重みの平均
             double consc = consciousnessByBloc[bloc] ??= BlocConsciousness(w, bloc);
-            double growth = c.FactionCohesionGrowth * (0.5 + consc) * (st.Mutated ? 2.0 : 1.0);
+            double growth = c.FactionCohesionGrowth * (0.5 + consc);
             st.Cohesion = PoliticalQuantities.Clamp01(PoliticalQuantities.Toward(st.Cohesion, 1.0, growth));
         }
         for (int i = w.Factions.Count - 1; i >= 0; i--)
@@ -70,7 +68,7 @@ public static class Factions
                 {
                     var a = ordered[i2]; var b = ordered[j2];
                     if (merged.Contains(a) || merged.Contains(b)) continue;
-                    if (a.Bloc != b.Bloc || a.Ideo != b.Ideo || a.Mutated != b.Mutated || ReferenceEquals(a.Region, b.Region)) continue;
+                    if (a.Bloc != b.Bloc || a.Ideo != b.Ideo || ReferenceEquals(a.Region, b.Region)) continue;
                     var ca = Climate.CityCoord(a.Region.Name); var cb = Climate.CityCoord(b.Region.Name);
                     if ((ca.Lat == 0 && ca.Lon == 0) || (cb.Lat == 0 && cb.Lon == 0)) continue;
                     if (Geo.DistanceKm(ca.Lat, ca.Lon, cb.Lat, cb.Lon) > c.FactionMergeRangeKm) continue;
@@ -86,7 +84,7 @@ public static class Factions
     }
 
     public static string DisplayName(FactionState f) =>
-        f.Mutated ? f.MutantName : $"{f.Region.Name}の{FactionSnapshot.IdeologyJa((Ideology)f.Ideo)}{FactionSnapshot.BlocJa(f.Bloc)}";
+        $"{f.Region.Name}の{FactionSnapshot.IdeologyJa((Ideology)f.Ideo)}{FactionSnapshot.BlocJa(f.Bloc)}";
 
     private static double BlocConsciousness(World w, int bloc)
     {

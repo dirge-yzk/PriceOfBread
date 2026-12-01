@@ -660,7 +660,7 @@ public static class Politics
             var ideal = Ideologies.IdealPoint(shares[b]);
             double d = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - fCoord[i]; d += x * x; }
             double dist = Math.Sqrt(d);
-            militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor) * (f.Mutated ? 1.0 + c.LoyalistHeresyBoost : 1.0);
+            militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor);
         }
         return c.LoyalistMilitiaWeight * militia;
     }

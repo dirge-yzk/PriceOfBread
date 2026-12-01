@@ -252,7 +252,6 @@ public class RevoltIgnitionTests
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
             Size = 1e12, FightHeads = 1e12, AvgMilitancy = 1.0, Cohesion = 1.0,   // 結束1.0＝1四半期の不在減衰(0.10)後も闘争閾値0.8を上回る
-            Mutated = true, MutantName = "幽霊の旗",   // 旗＝忘却と変異ロールの側の量（★段2で強度からは組織核ごと消えた）
             Rejections = 3.0,   // 通知の四半期には動かない（動けば「決着の枝を踏んだ」＝物差しの汚れ）
         };
         w.Factions.Add(f);
@@ -421,7 +420,6 @@ public class RevoltIgnitionTests
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
             Size = 1.0, FightHeads = 1.0, AvgMilitancy = fight, Cohesion = 1.0,
-            Mutated = true, MutantName = "旗を掲げた運動",
             Rejections = rejections,
         };
         w.Factions.Add(f);
@@ -513,7 +511,6 @@ public class RevoltIgnitionTests
         {
             Region = w.Regions[1], Bloc = bloc, Ideo = (int)Ideology.Communism,
             Size = 1000, FightHeads = 1000, AvgMilitancy = 1.0, Cohesion = 1.0,
-            Mutated = true, MutantName = "旗を掲げた運動",
         };
         var mass = Make(2); var oldRuling = Make(0);
         const double floor = 0.2;

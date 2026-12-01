@@ -58,7 +58,7 @@ def summarize(rows, nations):
             clOld_p90=q(col('clusterCountOld'), .9), clNew_p90=q(col('clusterCountNew'), .9),
             avgOld=st.median([v for v in col('clusterAvgMilOldIndex') if v == v and v > 0] or [float('nan')]),
             avgNew=st.median([v for v in col('clusterAvgMilNewIndex') if v == v and v > 0] or [float('nan')]),
-            fac_max=max(col('factionsCount')), mut_max=max(col('factionsMutatedCount')),
+            fac_max=max(col('factionsCount')), mut_max=max(fl(r.get('factionsMutatedCount', 0)) for r in rr),   # (1492) 列は消えた＝無ければ 0
             revolts=sum(max(fl(r['factionRevoltsCum']) for r in rr if r['seed'] == s) for s in set(r['seed'] for r in rr)),
         )
     return out
