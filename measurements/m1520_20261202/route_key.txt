@@ -1,0 +1,11 @@
+# (1520) c169gr route_names.resolve()（木 wt_c169gr・項 3 の後）
+鍵の数 73
+CapitalMarket.cs:91 国内資本の逃避(投資家→国境の外・不信の国だけ)
+CapitalMarket.cs:98 国内資本の逃避の受け皿(国境の外→受け皿国の投資家)
+CapitalMarket.cs:107 外資の逃避(受け入れ国の投資家→国境の外)
+CapitalMarket.cs:111 外資への配当(受け入れ国の投資家→国境の外)
+CapitalMarket.cs:126 外資の逃避と配当の還流(国境の外→債権国の投資家)
+CapitalMarket.cs:132 還流の返金(対外保有が無い期＝抜いた国の投資家へ)
+CapitalMarket.cs:159 資本の輸出の送り出し(投資家→国境の外)
+CapitalMarket.cs:170 資本の輸出の受け入れ(国境の外→受け入れ国の投資家)
+CapitalMarket.cs:197 外債の利子と元本の配分(国境の外→債権国の投資家)
