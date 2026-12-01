@@ -1312,14 +1312,14 @@ public sealed class World
         // 兌換可能性を OnGoldStandard（資格）へ非対称速度で追従（倍率排除②）：加入後はゆっくり確立・危機の離脱は一夜で崩れる。〔履歴 World.cs#215〕
         double broad = BroadMoney.Value, baseM = BaseMoney.Value, gdp = GdpPerMonth.Value;   // 全pop/全生産者の走査＝この関数は状態を変えないので1回で束ねる
         double convTarget = OnGoldStandard ? 1.0 : 0.0;
-        if (OnGoldStandard && c.ConvertibilityCoverageBand > 0 && broad > 1e-9)
+        if (OnGoldStandard && broad > 1e-9)
         {
             double lo = c.GoldCoverMin.Value * c.GoldRejoinCoverMargin;
             double hi = lo * (1.0 + c.GoldCoverCreditRestraint);
             double band = hi - lo;
             double cover = baseM / broad;
             double full = band > 1e-9 ? PoliticalQuantities.Clamp01((cover - lo) / band) : 1.0;
-            convTarget = 1.0 + (full - 1.0) * c.ConvertibilityCoverageBand;   // Band=0で1.0（旧）・1で full そのもの
+            convTarget = 1.0 + (full - 1.0);   // (1507) 旗 ConvertibilityCoverageBand（旧 1.0）を焼き込んだ。式の形は残す（full へ畳むと丸めのビットが変わる）
         }
         Convertibility = PoliticalQuantities.Clamp01(PoliticalQuantities.Toward(Convertibility, convTarget, convTarget < Convertibility ? c.ConvertibilityDropSpeed : c.ConvertibilityRiseSpeed));
         // 金本位：物価は正貨（BaseMoney＝金）に縛られる＝貿易赤字で金が流出すると M/Y↓→デフレ（Hume の正貨流出入）。

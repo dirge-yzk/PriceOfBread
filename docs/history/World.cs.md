@@ -2148,3 +2148,6 @@
 
 ## (1507) c166fb（旗 MoTrendInitNeedsGdp の焼き込み）
 - 旗 MoTrendInitNeedsGdp（旧 1.0・(972) c87mt で点火・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の趨勢の基準の条件は `_moTrend <= 1e-9 && gdp > 1e-9`（旧 `_moTrend <= 1e-9 && !(旗 > 0 && !(gdp > 1e-9))` の旗 1 の側と同じ真理値・NaN の GDP は置かない側）。§216 の注の〈旗〉〈既定 0＝旧〉は当時の字。番人 MoTrendInitTests。
+
+## (1507) c166fb（旗 ConvertibilityCoverageBand の焼き込み）
+- 旗 ConvertibilityCoverageBand（旧 1.0・2026-07-30 から・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の条件から `c.ConvertibilityCoverageBand > 0` の項を外し、兌換の目標は `1.0 + (full - 1.0)`（旧 `1.0 + (full - 1.0) * 旗`・x×1.0 は x そのもの＝ビットは同じ。full へは畳まない）。§215 の注の〈ConvertibilityCoverageBand = 0 で旧 bool に縮退〉は当時の字。番人 ConvertibilityCoverageTests。

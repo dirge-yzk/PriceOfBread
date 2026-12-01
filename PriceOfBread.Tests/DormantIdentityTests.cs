@@ -284,6 +284,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "ConvertibilityCoverageBand",   // (1507) c166fb：兌換の目標の混ぜの重み（2026-07-30 から 1.0）の焼き込み＝金本位の国の目標は常にカバー率の帯の中の位置（World.UpdatePriceLevel・式の形 1.0＋(full−1.0) は残した・番人 ConvertibilityCoverageTests）
         "MoTrendInitNeedsGdp",   // (1507) c166fb：mt (972) の焼き込み＝World.UpdatePriceLevel は実質 GDP が正の四半期にだけ M/Y の趨勢の基準を置く（計器 pinit_s の旗の列も消した・番人 MoTrendInitTests）
         "RailProcureNational",   // (1493) c163pn：rp (1407) の焼き込み＝Transport.BuyPaired は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。旧の試験の口 Transport.ProcureNational も消した（番人 RailProcureNationalTests）
         "ForcedExitToEmptyRecruitPop",   // (1490) c162sx：sx (1480) の焼き込み＝Meritocracy.RouteViaPool の forced の残りは、全ての階級に候補が無ければ徴募の階級 A の POP（無ければ B）へ必ず開く（番人 ForcedExitEmptyPopSxTests）

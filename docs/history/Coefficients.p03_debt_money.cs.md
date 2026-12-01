@@ -748,6 +748,7 @@
 ## ConvertibilityCoverageBand
 - コード行 100・元の行 257・派生 いいえ
 - 行の写し：`    public double ConvertibilityCoverageBand = 1.0;`
+- (1507) c166fb：焼き込み＝旗と旧の道（0＝加入なら目標 1.0）を消した。World.UpdatePriceLevel の兌換の目標は常に 1.0＋(full−1.0)。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // 金利doc B5（2026-07-30・点火）：兌換目標を bool でなく**正貨カバー率の連続関数**へ（バンドは既存係数から導出＝lo=GoldCoverMin×GoldRejoinCoverMargin=0.325／hi=lo×(1+GoldCoverCreditRestraint)=0.4875）。加入していても準備が薄れれば兌換が目減りする＝金本位期でも物価/為替/国債金利のチャネルが死なない。0で旧bool（加入=1.0）へ縮退＝厳密恒等
