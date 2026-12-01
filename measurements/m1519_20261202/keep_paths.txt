@@ -1,0 +1,5 @@
+# (1519) 置き場（2026-12-02）
+INSRAW（新）：D:/PoB_work/keep_1519/base_ins（合わせた木 65ee1d43c の腕 Z〔ident m1519z・段 2・PRUNE=0〕の計器つき 10 種の全表 1900 本・要約 keepsum_insraw1519.tsv）
+基線の成績表・NG・注視の表：m1515 のまま（b5_20261202_m1515・b10_20261202_m1515_ins・b10s11_20261202_m1515_ins・mon_20261202_m1515.txt・ng1515_20261202）
+KEEPNULL：E:/PoB_work/keep_1515（a11＝(1515) の S11 の 100 表・n1＝m1487 の軌道の N1）のまま
+古い keep：D:/PoB_work/keep_1515・E:/PoB_work/keep_1515 は残す（消すのは作者のセッション）
