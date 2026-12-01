@@ -1,0 +1,16 @@
+# (1496) c164cf 突然変異 木=05b1c3d18 2026-12-01 16:58:48
+mu0 rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 1
+mu1 rc=1 失敗!   -失敗:     2、合格:     5、スキップ:     0、合計:     7、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.空きがある盤面の資本家の転落はFillJobsに数える [1 
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.空きが無い盤面の資本家の転落は全て押し込みに数
+mu2 rc=1 失敗!   -失敗:     3、合格:     4、スキップ:     0、合計:     7、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.社会移動の入りと出は階級の大きさの差と合う [4 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.空きがある盤面の資本家の転落はFillJobsに数える [1 
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.空きが無い盤面の資本家の転落は全て押し込みに数
+mu3 rc=1 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 9
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.出生と死はそのPOPの階級の行に入る [19 ms]
+mu4 rc=1 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 9
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.越境の移民は出し手と受け手の国の行に入る [23 ms]
+# 読み：mu0＝変異なし（対照・緑）。mu1＝押し込みの段の札を FillJobs の札に→T2（と T3）が赤。mu2＝Move の数えを 2 度に→T1（と T2・T3）が赤。
+#       mu3＝出生を隣の階級に→T4 が赤。mu4＝MoveMigrants の口を外す→T5 が赤。事前登録 [3] の予言どおり。
+# 台本：scripts/instruments/c164cf/mut_all.sh・mut.py（使い捨ての木 D:/PoB_work/wt_c164cf_mut・ビルドは D:/PoB_work/c164cf_work/art_mut）。
