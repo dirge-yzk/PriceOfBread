@@ -1,0 +1,62 @@
+(1502) c165cg 事前登録：恒等の線・計器 clsflow_s の試験の穴（道ごとの列を個別に見る試験）と、飢えの死・徴募・兵の配り直しの列
+2026-12-01・枝 c165cg（main eadf860bc から）・担当 Fable 5.2・波165〈次の波〉0 の①
+材料：measurements/m1496_20261201_prereg_cf.txt（cf の事前登録）・measurements/m1496_20261201/mutation.txt・measurements/m1460_20261130/record_1460.txt :65〜・(1500) の cf の v の中（道ごとの列を個別に見る試験が無い）
+作者「全て推奨でよい。」で推奨を採った形（AI の設計・確証を名乗らない）。
+
+[1] 恒等の線・予言 0
+- エンジンの値を 1 つも変えない。計器は Instruments.On の時だけ数える。力学の値を書かない・乱数を引かない・セーブに載せない（置き場は既にある ConditionalWeakTable と ThreadStatic）。
+- 予言：成績表（10 種・5 種・計器つき 10 種）と既存の全ての表が基線 m1487 と一致し、clsflow_s の末尾に 4 列が足されるだけ（既にある 37 列の値は同じ）。.cost の推定の差は 0（CostLedger に触れない）。
+- 浮動小数の順序が変わる箇所：0（エンジンの式に触れない。足すのは計器の呼びだけ）。
+
+[2] 足す物・消す物・残す物
+足す列（clsflow_s の見出しの末尾・この順・単位は千人・助走中は数えない）：
+  deathsFamineK   飢えの超過死亡（DemoFamine の引数 d）を、その POP の階級の行へ。出どころは pop_s の deathsFamine と同じ。
+  draftInK        徴募（Military.DrawFromPool の 2 本の MoveCohort）の、受け手（兵の POP）の大きさの増え。兵の階級の行。平時の志願の補充と戦時の強制の両方（分けない＝分けた列は soldiervac_s にある）。
+  draftOutK       同じ移りの、出し手（徴募の階級 A・B の POP）の大きさの減り。出し手の階級の行。
+  soldierRedistK  兵の配り直し（Military.MoveToVacantSeats の MoveCohort）の、出し手の兵の POP の大きさの減り。兵の階級の行。国の中の州の間の移りで、国×階級の大きさは変えない（総量だけ）。
+  量は計器が自分で取る（移す前後の POP の Size の差）。飢えだけは DemoFamine の引数（pop_s と同じ出所）。
+数えないで外す列（理由を 1 行ずつ）：
+  兵の POP の出生と死：エンジンが兵に出生も平常の死も飢えの死も与えない（Simulation.cs:2231 は StepAges(Size, 0, 0)＝年齢を進めるだけ・:2190 の輪は兵士以外）＝列を作っても常に 0。
+  戦死・戦傷：書き手が Military.cs・InstrumentsPop.cs の外（持ち主のファイルの外）。
+  内戦の駐屯の兵の残留（MultiNationSim.cs:307 の MoveCohort）・開幕の兵（Simulation.cs:801〜802＝世界を組む時・四半期の外）：持ち主のファイルの外。
+  州の割譲と建国・技師と研究者の越境：cf と同じ（持ち主の外）。sizeK の四半期の差から列を引いた残りがこれらに当たる。
+口（全て計器の呼びだけ）：
+  InstrumentsPop.cs DemoFamine の中に ClsFamine(w, p, d) の 1 行。
+  Military.cs DrawFromPool：2 本の MoveCohort の前後に ClsMilBegin／ClsMilEnd（`if (insOn)`）。OnDoubleReadScanTests（1 関数 1 回の読み）のため、既にある `bool insOn = Instruments.On;`（:245）を MoveCohort の前へ 2 行上げる（読みの回数は 1 のまま・エンジンの値は読まない行）。
+  Military.cs MoveToVacantSeats：MoveCohort（:210）の前後に ClsMilBegin／ClsMilEnd（既にある insOn を使う）。
+  InstrumentsClsflow.cs：列の頭と添字に 4 つ・ClsFamine・ClsMilBegin・ClsMilEnd（受け手が兵で出し手が兵でなければ徴募、両方が兵なら配り直しと計器が自分で分ける）。頭の注の〈数えない物〉を直す。
+消す物：0。残す物：既にある 37 列と 7 本の試験（字を変えない。クラスの summary に試験の一覧の 1 行を足すだけ）。
+読み手の grep（clsflow・deathsFamineK・draftInK・draftOutK・soldierRedistK）：SimCore は Instruments.cs（表の登録）・InstrumentsClsflow.cs・InstrumentsPop.cs・Meritocracy.cs・MultiNationSim.cs（口）だけ。Runner・App・Display 0 件。Tests は ClsflowInstrumentTests.cs だけ。scripts は ident/ident.cfg と m1500/identz.sh（表の名だけ・列を読まない）。POB_COEF の名・SaveGame の名の表：無関係（係数もセーブの欄も足さない）。新しい 4 つの列の名は他に 0 件＝衝突なし。
+行がずれる経路の名：route_anchors.tsv :75 の鍵は Military.cs の Pop.Blend の行（MoveCohort の中）＝行の字は変えない・鍵の行に書き足さない。Military.cs は 6 行前後ずれ、InstrumentsPop.cs は 1 行ずれる。経路の名に行番号を持つ表は ident_check.py の行の写しで違い 0 と宣言する（前例 m843・m1496）。
+他の線との重なり：lk（BilateralMarket.cs・Coefficients.p04_trade.cs・InstrumentsTradeskip.cs・InstrumentsBuyShadow.cs・試験 3 本）・sf（World.cs・FactoryTierTests.cs ほか）・zd（docs・InstrumentsDiscontent.cs の注・台本 2 本）と持ち主のファイルは重ならない。Instruments.cs・Coefficients.cs・DormantIdentityTests.cs・WriterRatchetTests.cs には触れない（表の登録は cf が済ませた）。
+
+[3] 足す試験（PriceOfBread.Tests/ClsflowInstrumentTests.cs・7 本を足して 14 本・盤面は試験の中で置く・期待は試験が POP の Size の前後の差から自分で取る）
+ 1 つの道だけの盤面の作り方：英仏 2 国を 1 四半期進めた後、社会移動の率を全て 0（復員＝SoldierMigrationRatePerMonth・昇格・小営業・職人の没落・聖職の出入り・資本家への昇格・上の層の転落・破産・中流の転落）にし、試す道の率だけを元の値に戻す。全ての POP の失業の移動平均を 0（職探しの道は出ない）・失業率は空きの有無として置く（1＝空き 0・0＝空きあり）。JobSearchRatePerQuarter は元のまま（RouteViaPool を通すため）。
+ T8 中流の転落・空き 0（押し込み）：全ての階級で midFallOutK＝midFallForcedK＋midFallEmptyRegionK・midFallPlaced*＝0。出のある階級は 大きさの減り＝midFallOutK。農民の階級の大きさの増え＝Σ forcedDestFarmerK・労働者の階級の大きさの増え＝Σ forcedDestWorkerK（増えは試験が数える）。対照：2 つの増えが違う値で少なくとも片方が正。他の道の列（discharge〜rise・riseFrom*・fall*・移民・飢え・徴募）は全て 0。出だけの階級の 0〜14 歳の減り（試験が年齢の構成から数える）＝ageBand0to14MovedK。
+ T9 中流の転落・空きあり（FillJobs）：下の層と兵の POP の大きさの増えの和（試験が POP ごとに数える）＝Σ（midFallPlacedLowerK＋midFallForcedK＋midFallEmptyRegionK）・Σ midFallPlacedMiddleK＝Σ midFallOutK−その和・置いた人数（PlacedMiddle＋PlacedLower）が正。
+ T10 資本家への昇格だけ：資本家の行の riseFromMerchantK＝商人の階級の減り・riseFromArtisanK＝職人の階級の減り・riseFromMiddleK＝その他の階級の減りの和・各の出し手の riseOutK＝その階級の減り。対照：商人と職人の減りが正で互いに違う。他の道の列は 0。
+ T11 飢えの死：DemoFamine を手の値（2.5）で呼び、その POP の階級の deathsFamineK だけに 2.5・他の全ての升は 0。
+ T12 徴募：徴兵の法を選抜にし兵を半分に減らした盤面で Military.Step。兵の階級の増え＝draftInK・徴募の階級 A・B の減り＝それぞれの行の draftOutK・Σ入り＝Σ出・対照（増えが正）。配り直しは旗 SoldierToVacantSeat を 0 にして切る。
+ T13 兵の配り直し：1 つの州の兵を増やした盤面で Military.MoveToVacantSeats。POP ごとの減りの和（試験が数える）＝兵の行の soldierRedistK＞0・兵の階級の大きさは変わらない・draftInK と draftOutK は 0。
+ T14 実走（英仏・4 四半期）：国×四半期ごとに Σ draftInK＝Σ draftOutK。国×階級×四半期（2 四半期目から）の sizeK の差＝出生−死−飢えの死＋社会移動の入り−出＋移民の入り−出＋徴募の入り−出（外交を止めた 2 国＝戦死・割譲・越境が無い盤面）。閉じない階級が出たら、この等式は外して理由を追記する（結果の後の変更と名乗る）。
+突然変異ごとの赤（使い捨ての木 D:/PoB_work/wt_c165cg_mut・このクラスだけ・結果は measurements/m1502_20261201/mutation.txt・台本は scripts/instruments/c165cg/）：
+ μ1 forcedDest の 2 列の札を入れ替える（農民↔労働者） → T8 が赤。
+ μ2 riseFrom の道の札を入れ替える（商人↔職人） → T10 が赤。
+ μ3 DemoFamine の口を外す → T11 が赤（T14 の等式は飢えが 0 の走りなら緑のまま）。
+ μ4 徴募の口を外す（DrawFromPool の ClsMilEnd） → T12 が赤（T14 も赤の見込み）。
+ μ5 中流の転落の段の札を入れ替える（FillJobs 同じ階級↔1 つ下） → T9 が赤。
+ μ6 配り直しを徴募の列へ足す → T13 が赤。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+- OnDoubleReadScanTests：DrawFromPool と MoveToVacantSeats は許可表に無い＝1 関数 1 回の読みのまま（上の `bool insOn` の行の上げ）。書き換える件数の予言 0。
+- 工業化度の読み手の許可表：Military.cs・InstrumentsPop.cs に読みを足さない＝0。`new MoneyStock(`：足さない＝0。
+- route_anchors.tsv :75：行の字を変えない。WriterRatchetTests の宣言の表：書き手も CostLedger も足さない＝予言 0（計器が切れている時に件数は増えない）。InstrumentHookClosureTests：群を足さない。
+書き換える既存の試験：0 本の予言。
+
+[4] 宣言（ident.sh の旗の字のまま・合流の腕 Z へ）
+ --grown-ok clsflow_s
+ --tests-delta 7
+合流の腕 Z（段 2・全表）で、素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器の表の差は clsflow_s の末尾の 4 列だけ（INSRAW＝D:/PoB_work/keep_1500/base_ins の clsflow_s の 37 列と頭が一致）。
+
+[5] 採否
+合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。線は自前の ident と腕を回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。
+入れない物：社会移動の式の直し（record_1460 の案 3）・教育法の目標・clsflow_s をヌル腕と S11 の名簿へ足すこと・lk と sf と zd の持ち主のファイル・App・Display・Runner。
