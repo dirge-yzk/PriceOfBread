@@ -2012,7 +2012,7 @@ public class MilitaryTests
     {
         (double ceil, double pay, double warMult) Twin(double kappa)
         {
-            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1793);   // ★(1510) c167tf ㊴ 種の選び直し 1789→1793：前提〈交戦の接触がある〉は上陸の判定（種と軌道に依る）で揺れる＝種 1793 は旗 TargetStockByDemand 0 と 1 の両方で成り立つ（事前登録 m1510 §16）
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
             sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });
