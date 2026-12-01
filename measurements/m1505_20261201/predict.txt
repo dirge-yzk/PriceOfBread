@@ -42,3 +42,16 @@
 [7] 採った後：新しい基線 m1505。成績表 b10_20261201_m1505_ins（M）・b10s11_20261201_m1505_ins（S11）・b5_20261201_m1505（素）・mon_20261201_m1505.txt・ng1505_20261201。INSRAW＝E:/PoB_work/keep_1505/base_ins（M の全表の生）・a11＝D:/PoB_work/keep_1505/a11（100 表）・n1 は作らず E:/PoB_work/keep_1487/n1 を読ませ続ける。ident.cfg の B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3479）・NG_BASE と注を直す。
 - 採らなければ：基線 m1487 のまま・M と S11 の生は keep_1505_rej へ・INSRAW は腕 Z の全表の生（PRUNE=0）を keep_1505/base_ins へ（clsflow_s の 4 列つき）。
 - 古い keep（D:/PoB_work/keep_1495・D:/PoB_work/keep_1500・E:/PoB_work/keep_1482_rej・E:/PoB_work/keep_1487）は消さない・移さない。
+
+[追記 1]（2026-12-01・腕 Z・M・S11 の後・書き手 Opus 5.5）結果と判断（事前に固定した止める線をそのまま当てた＝規則は変えていない）
+- ⓪（木 77ff1be10）：失敗 0・3479＋FullLength 4・savetest OK・leakhunt 違反 0＝予言どおり（cg の T14 も緑）。
+- 腕 Z（木 e12626599＝77ff1be10＋旗 0）：〈判定: 恒等〉（測った種で一致）＝予言どおり（表 1900＝バイト一致 1840＋既知の揺れ 50＋列の増え 10）。
+- M：止める線は全て通った（100 倍〈それ以外〉0・1e10 倍 0・非有限 0・空洞化 1/10 未満 0・名目 GDP 0 の続き 0・推定 210.5 秒）。
+- S11（最終の採否）：止める線〈1 四半期に 100 倍〉の〈それ以外〉2（種 13 レオン王国 q153・カラカス王国 q162・基準 a11 0・N1 0）＝予言の外れ。lk は採らない＝保留（measurements/m1505_20261201/held_lk.txt）。
+- 採る木は cg・sf・zd（b31ff6802＋台帳の錨の取り直し）。SimCore と Tests が ⓪ の木から変わる（lk を抜いた）＝その頭でフルスイートを回し直す。腕 Z は lk の旗 0 を含む木で測った＝lk の差分は旗 0 で恒等（同じ腕で測った）なので、腕 Z は回し直さない（(1341) の型）。
+- 基線は m1487 のまま。INSRAW は腕 Z の全表の生（PRUNE=0）を D:/PoB_work/keep_1505/base_ins へ（clsflow_s の 4 列つき）。M・S11 の生は E:/PoB_work/keep_1505_rej/ へ。S11 は予言の D: でなく E: で回した（腕 Z の終わりを待たずに重い仕事 2 本の枠で起こした）。
+
+[追記 2]（2026-12-01・追記 1 の直し）腕 Z を採る木で回し直す（腕 Z2・木 31c0f40fa・PRUNE=0・宣言 `--grown-ok clsflow_s --saveleak --tests-delta 8`〔cg 7＋sf 1＋zd 0〕）。
+- 理由：INSRAW の木（ident.cfg の BASE_COMMIT）は main の歴史に無いと次の ident が読めない。腕 Z の木 e12626599 は lk の旗 0 を含み main に入らない。cearn_s・cpop_s・flow_s の経路の列は BilateralMarket.cs ほか lk が触ったファイルの行番号を含む（cearn_s_s1 に 3 万行）＝木を偽って書くと次の判定で写しが外れる。
+- 腕 Z（e12626599）の全表の生は keepsum（keepsum_z_lkflag0_ins.tsv）の後に消した（この回に自分で作った物）。
+- 予言：腕 Z2〈判定: 恒等〉（測った種で一致）・素の 5 種と計器つき 10 種が m1487 と全行一致・表 1900＝バイト一致＋既知の揺れ＋clsflow_s の列の増え 10。⓪ の回し直し（木 31c0f40fa）と同時に起こす（挙動の線の無い木）。
