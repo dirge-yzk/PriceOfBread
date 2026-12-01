@@ -397,11 +397,10 @@ public static class Catalog
         TankId => ("超重軍需", 200_000, 16),
         IroncladId => ("先端軍需", 240_000, 22),
         MachineGunId => ("高級軍需", 150_000, 12),
-        ElectricityId or ApplianceId or LocomotiveId or SteamshipId or WarshipId or GridId or HigherEducationId => ("先端", 180_000, 20),
+        ElectricityId or ApplianceId or LocomotiveId or SteamshipId or WarshipId or GridId => ("先端", 180_000, 20),
         MachineryId or SteamEngineId or RailId or CombustionEngineId => ("機械", 110_000, 12),
         ArtilleryId or RifleId or AmmunitionId or SailingShipId             => ("軍需", 90_000,  8),
-        IronId or SteelId or CopperId or LeadId or CementId or GlassId or SulfuricAcidId or SodaAshId or GunpowderId or HealthcareId => ("重工業", 70_000, 8),
-        EducationId => ("軽工業", 30_000, 4),
+        IronId or SteelId or CopperId or LeadId or CementId or GlassId or SulfuricAcidId or SodaAshId or GunpowderId => ("重工業", 70_000, 8),
         _ => ("軽工業", 30_000, 4),
     };
 
