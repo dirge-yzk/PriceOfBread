@@ -1,0 +1,9 @@
+# (1503) c165sf 突然変異 HEAD=791e33bd3 2026-12-01 18:53:32
+mu0 変えない rc=0 成功!   -失敗:     0、合格:    15、スキップ:     0、合計:    15、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu1 役務の行を外す rc=1 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+PriceOfBread.Tests.FactoryCounterTests.役務の財には全国工場目標が置かれない [FAIL]
+mu2 比べを GoodTier.Producer へ rc=1 失敗!   -失敗:     1、合格:    14、スキップ:     0、合計:    15、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+PriceOfBread.Tests.FactoryCounterTests.役務の財には全国工場目標が置かれない [FAIL]
+END
+# 読み：μ0 緑（15 本）。μ1・μ2 とも、足した 1 本〈役務の財には全国工場目標が置かれない〉だけが赤＝事前登録 [3] の表のとおり。FactoryTierTests と FactoryCounterTests の他の試験（鋼）は緑のまま。
+# 台本 scripts/instruments/c165sf/mut_sf.sh・mut_apply.py。使い捨ての木 D:/PoB_work/wt_c165sf_mut（HEAD 791e33bd3 から・終わりに外した）。

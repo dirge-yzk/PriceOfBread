@@ -106,4 +106,27 @@ public class FactoryCounterTests
         var c = w.FactoryCounter(Steel);
         Assert.Equal((c.State, c.Private), w.NationFactoryUnits(Steel));
     }
+
+    /// <summary>(1503) 役務（教育・医療・高等教育）は建てられない（BuildFactory・SetStateTarget が弾く）ので、全国の目標も置かない＝建たない目標で分母だけが増えない。</summary>
+    [Fact]
+    public void 役務の財には全国工場目標が置かれない()
+    {
+        var w = Warm(3107).World;
+        int[] services = [Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId];
+        foreach (int gid in services)
+        {
+            int planned0 = w.FactoryCounter(gid).Planned;
+            w.SetFactoryTarget(gid, 3);
+            Assert.Equal(0, w.FactoryTargetOf(gid));
+            Assert.Empty(w.GoodFactoryTarget);                        // 配列も確保しない（既定のままの厳密恒等）
+            Assert.Equal(planned0, w.FactoryCounter(gid).Planned);    // 分母は増えない
+        }
+        w.SetFactoryTarget(Steel, 3);                                 // 対照＝同じ値を鋼に置けば入る（呼びが空回りでない）
+        Assert.Equal(3, w.FactoryTargetOf(Steel));
+        foreach (int gid in services)
+        {
+            w.SetFactoryTarget(gid, 3);                               // 配列を確保した後も同じ
+            Assert.Equal(0, w.FactoryTargetOf(gid));
+        }
+    }
 }
