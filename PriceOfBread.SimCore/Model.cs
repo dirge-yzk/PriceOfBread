@@ -185,7 +185,7 @@ public sealed class Pop
         return 0;
     }
 
-    internal static double Take(List<Pop> payers, double amount, List<double>? weights = null, List<double>? taken = null, double heldKnown = double.NaN, Coefficients? coef = null)
+    internal static double Take(List<Pop> payers, double amount, List<double>? weights = null, List<double>? taken = null, double heldKnown = double.NaN)
     {
         double moved = 0;
         if (weights is null)

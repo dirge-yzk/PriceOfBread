@@ -47,24 +47,22 @@ public class TakeDustFloorTests
     [Fact]
     public void 旗1でも額がNaN_0_負なら動かない()
     {
-        var c = new Coefficients();
         var a = new Pop { Size = 1, Savings = new MoneyStock(3e-9) };
         foreach (double x in new[] { double.NaN, 0.0, -1e-15, double.NegativeInfinity })
         {
-            Assert.Equal(0.0, Pop.Take([a], x, coef: c));
+            Assert.Equal(0.0, Pop.Take([a], x));
             Assert.Equal(3e-9, a.Savings.Value);
         }
         var nan = new Pop { Size = 1, Savings = new MoneyStock(double.NaN) };
-        Assert.Equal(0.0, Pop.Take([nan], 1e-15, coef: c));
+        Assert.Equal(0.0, Pop.Take([nan], 1e-15));
     }
 
     [Fact]
     public void 旗1の微小な取り立ては保有の比で配り_負の貯蓄を作らない()
     {
-        var c = new Coefficients();
         var a = new Pop { Size = 1, Savings = new MoneyStock(3e-9) }; var b = new Pop { Size = 1, Savings = new MoneyStock(1e-9) };
         var taken = new List<double>();
-        double moved = Pop.Take([a, b], 4e-13, taken: taken, coef: c);
+        double moved = Pop.Take([a, b], 4e-13, taken: taken);
         Assert.True(Math.Abs(moved - 4e-13) <= 1e-12 * 4e-13, $"動いた額 {moved}");
         Assert.True(Math.Abs(taken[0] - 3e-13) <= 1e-12 * 3e-13 && Math.Abs(taken[1] - 1e-13) <= 1e-12 * 1e-13, $"保有の比で配っていない（{taken[0]}・{taken[1]}）");
         Assert.True(Math.Abs((3e-9 - a.Savings.Value) + (1e-9 - b.Savings.Value) - moved) <= 1e-12 * 4e-9, "貯蓄の減りの和が動いた額と違う");
