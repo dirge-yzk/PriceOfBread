@@ -830,7 +830,7 @@ public sealed class Diplomacy
         OpeningNavalShares(c);
     }
 
-    public void Step(Coefficients c, DeterministicRng rng, int month)
+    public void Step(Coefficients c, int month)
     {
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
         if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
@@ -879,7 +879,7 @@ public sealed class Diplomacy
         // 順序を入れ替えるだけで保証が回復する。〔履歴 Diplomacy.cs#123〕
         if (month % Calendar.MonthsPerQuarter == 0) PeaceInterventionAI(c);   // ★列強の介入と和平提案
         StageTimer.Lap(ref lapD, StageTimer.DipAi);
-        StepWars(c);                   // 戦争の運は盤面非依存ハッシュ（A-3#8）＝rng不要
+        StepWars(c);                   // 戦争に運の項は無い（(1415)・(1441)）＝乱数を受けない（引数 rng は (1492) で消した）
         CommerceRaidPrize(c);          // CommerceRaidPrize〔履歴 Diplomacy.cs#124〕
         StageTimer.Lap(ref lapD, StageTimer.DipWars);
         DriftTension(c);
@@ -2364,7 +2364,7 @@ public sealed class Diplomacy
             double aPush = pushA[i], bPush = pushB[i];
             TrenchAdjust(c, war, ref aPush, ref bPush);   // TrenchAdjust〔履歴 Diplomacy.cs#252〕
             // delta は**表示専用**に別途計算する＝状態更新の式には一切触れない。〔履歴 Diplomacy.cs#253〕
-            // ゲージは装備の充足・質・兵数で時代と規模により約1000倍動くので、     前近代と小国の戦争は押しがほぼ0で運（±WarLuck）だけで決まり、後期の大国は1か月で決着した（1914年以降の戦争は平均約4か月）。〔履歴 Diplomacy.cs#254〕
+            // 押しは割合で測る＝ゲージ（装備の充足・質・兵数で時代と規模により約1000倍動く）の規模に依らない。運の項は無い（WarLuck は (1415) で 0・(1441) で欄ごと消した）＝月の戦勝点の動きは押しの割合だけ。〔履歴 Diplomacy.cs#254〕
             double pushShare = aPush + bPush > 0 ? (aPush - bPush) / (aPush + bPush) : 0;
             if (!(pushShare >= -1 && pushShare <= 1)) pushShare = 0;
             war.Score = Math.Clamp(war.Score + c.WarPushSpeed.Close(pushShare), -CollapseScore, CollapseScore);

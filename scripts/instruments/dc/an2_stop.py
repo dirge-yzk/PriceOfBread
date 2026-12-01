@@ -80,7 +80,7 @@ def arm_summary(tag, dc_rows):
     rr = [fl(r['strengthRatioMaxIndex']) for r in q]
     print('   結束の門 ≧0.8 の運動体が居る行 %d（延べ %d）・≧0.3 の居る行 %d（延べ %d）・戦力が保持力＋郷勇を超える運動体の居る行 %d（延べ %d）・戦力比の最大 p99 %.2f max %.2f'
           % (sum(1 for v in g if v > 0), sum(g), sum(1 for v in m3 if v > 0), sum(m3), sum(1 for v in sg if v > 0), sum(sg), p(rr, .99), max(rr or [0])))
-    print('   永続した運動体の変異 max %.0f・結束 max %.3f' % (max([fl(r['factionsMutatedCount']) for r in q] or [0]), max([fl(r['factionsMaxCohesionIndex']) for r in q] or [0])))
+    print('   永続した運動体の変異 max %.0f・結束 max %.3f' % (max([fl(r.get('factionsMutatedCount', 0)) for r in q] or [0]), max([fl(r['factionsMaxCohesionIndex']) for r in q] or [0])))
 
 
 if __name__ == '__main__':

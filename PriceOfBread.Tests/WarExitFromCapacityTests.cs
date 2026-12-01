@@ -49,7 +49,7 @@ public class WarExitFromCapacityTests
         var sim = Make(flag, "フランス", "イギリス");
         var war = Pair(sim, score, kA, kB);
         int e0 = sim.Diplomacy.EndedWars.Count;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         bool ended = !sim.Diplomacy.Wars.Contains(war);
         recordedScore = ended && sim.Diplomacy.EndedWars.Count > e0 ? sim.Diplomacy.EndedWars[^1].Score : double.NaN;
         return ended;
@@ -95,7 +95,7 @@ public class WarExitFromCapacityTests
     {
         var sim = Make(1, "フランス", "イギリス");
         var war = Pair(sim, 0.0, 0.5, 0.5);
-        for (int m = 0; m < 12; m++) sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        for (int m = 0; m < 12; m++) sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Contains(war, sim.Diplomacy.Wars);
         Close(0.0, war.Score);
     }
@@ -110,7 +110,7 @@ public class WarExitFromCapacityTests
             foreach (var w in new[] { a, b }) { w.Coercion = 0; w.ReformistPower = 0; w.RadicalPower = 0; }
             var war = new War { A = a.SelfPower!, B = b.SelfPower!, Score = s };
             sim.Diplomacy.Wars.Add(war);
-            sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+            sim.Diplomacy.Step(sim.Coef, month: 61);
             Assert.Equal(want, !sim.Diplomacy.Wars.Contains(war));
         }
     }
@@ -253,7 +253,7 @@ public class WarExitFromCapacityTests
         var w2 = new War { A = a.SelfPower!, B = s.SelfPower!, Score = -0.6 };
         sim.Diplomacy.Wars.Add(w1); sim.Diplomacy.Wars.Add(w2);
         int e0 = sim.Diplomacy.EndedWars.Count;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.False(sim.Diplomacy.Wars.Contains(w1) || sim.Diplomacy.Wars.Contains(w2), "2 戦争とも終わるはず");
         Assert.Equal(e0 + 2, sim.Diplomacy.EndedWars.Count);
     }
@@ -271,7 +271,7 @@ public class WarExitFromCapacityTests
         var w2 = new War { A = a.SelfPower!, B = s.SelfPower!, Score = -0.6, PushB = 1e6 };   // 添字 1
         sim.Diplomacy.Wars.Add(w1); sim.Diplomacy.Wars.Add(w2);
         int e0 = sim.Diplomacy.EndedWars.Count;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Equal(e0 + 2, sim.Diplomacy.EndedWars.Count);
         // 歩は添字の降順（w2 が先）。束ねれば取り分の大きい w1 が先に終わる。
         Assert.Equal(b.SelfPower!.Id, sim.Diplomacy.EndedWars[e0].BId);
@@ -393,7 +393,7 @@ public class WarExitFromCapacityTests
         var war = new War { A = a.SelfPower!, B = b.SelfPower!, Score = 0.3, PushA = 0, PushB = 1e12 };
         sim.Diplomacy.Wars.Add(war);
         a.SelfPower!.WarExhaustion = 1.0; b.SelfPower!.WarExhaustion = 0;
-        try { Instruments.Phase(sim, Seed, "open"); sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61); }
+        try { Instruments.Phase(sim, Seed, "open"); sim.Diplomacy.Step(sim.Coef, month: 61); }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); Instruments.SelectTables(null); }
         var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"wexit_s{Seed}.tsv"));
         try { System.IO.Directory.Delete(dir, true); } catch { }
@@ -425,9 +425,9 @@ public class WarExitFromCapacityTests
         a.SelfPower!.WarExhaustion = 0; b.SelfPower!.WarExhaustion = 0;
         try
         {
-            Instruments.Phase(sim, Seed, "open"); sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+            Instruments.Phase(sim, Seed, "open"); sim.Diplomacy.Step(sim.Coef, month: 61);
             war.PushB = 2e11; a.SelfPower!.WarExhaustion = 1.0; b.SelfPower!.WarExhaustion = 1.0;
-            sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 62);
+            sim.Diplomacy.Step(sim.Coef, month: 62);
         }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); Instruments.SelectTables(null); }
         var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"wexit_s{Seed}.tsv"));

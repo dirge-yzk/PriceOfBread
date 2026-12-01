@@ -483,7 +483,7 @@ public static class Politics
 
     private static void CheckFactionRevolt(World w, Coefficients c, double coerce)
     {
-        if (w.FactionRng is null) return;
+        if (!w.ParliamentEnabled) return;   // (1492) 勢力の段の述語（旧＝FactionRng が null かどうか・どちらも NationConfig の有無から作る）
         if (w.InCivilWar || w.PendingRebelRegions is not null) return;
         FactionState? best = null; double bestStrength = 0, bestDespair = 0;
         foreach (var f in w.Factions)
@@ -660,7 +660,7 @@ public static class Politics
             var ideal = Ideologies.IdealPoint(shares[b]);
             double d = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - fCoord[i]; d += x * x; }
             double dist = Math.Sqrt(d);
-            militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor) * (f.Mutated ? 1.0 + c.LoyalistHeresyBoost : 1.0);
+            militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor);
         }
         return c.LoyalistMilitiaWeight * militia;
     }

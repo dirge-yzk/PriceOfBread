@@ -420,6 +420,7 @@ public class DormantIdentityTests
         "StockpilePanicWeight", "StockpileTensionSpan", "StockpileOtherFrac", "WarScareTension",   // (1174) c116hd：戦時の買いだめ（在庫の目標の倍率）を 0.5→0.0 で閉じた（S02-H004a）。(1185) c118hc で枝 Model.StockpileFactor と欄 WarScareTension・係数 StockpileTensionSpan・StockpileOtherFrac も消した＝(1192) c119kf で名簿へ
         "UnificationAiPursueChance", "UnificationAiCooldownYears", "UnificationAiWarGapYears",   // (1195) c119us：統一戦争の AI の乱数と待ちの係数 3 本を削除（(1188) で 1.0・0 にした道を焼いた＝候補と標的が立った四半期に必ず使う）
         "EraEpidemicRange",   // (1408) c150wz 項 6：疫病の伝播距離の時代係数（EraFactor は常に 1.0＝因子を外して読み手が無くなった・App と Runner の読みは無い＝宣言を消した）
+        "LoyalistHeresyBoost",   // (1492) c163rb2：変異の欄 FactionState.Mutated・MutantName と一緒に消した（true の書き手は (1413) で 0＝郷勇の増しは常に ×1.0）
         "GridKeepPerMonth",   // (1255) c128ci：送電網の劣化の残存率 0.998（劣化は 1−GridReplaceRate の 1 本・ビット一致・(1262) で名簿へ）
     ];
 

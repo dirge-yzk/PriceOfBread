@@ -49,7 +49,7 @@ public class ReligionTensionRemovalTests
         sim.Diplomacy.AddTension(a, g, 5.0, TensionReason.Initial);   // 緩和が見えるように 0 から離す（0 では下のクランプが緩和を隠す）
         double t0 = sim.Diplomacy.Tension(a, g);
         Assert.Equal(5.0, t0, 12);
-        sim.Diplomacy.Step(c, sim.Rng, 1);   // 月 1＝四半期の境でない。宗教の札の同期→緊張の道が同じ刻みで走る
+        sim.Diplomacy.Step(c, 1);   // 月 1＝四半期の境でない。宗教の札の同期→緊張の道が同じ刻みで走る
         Assert.Equal("カトリック", a.Religion); Assert.Equal("カトリック", g.Religion);   // 前提：同じ宗教の組
         Assert.Empty(Others(sim.Diplomacy, a, g));
         Assert.Equal(0.0, sim.Diplomacy.Tension(a, g) - t0, 12);    // 旧の 0.06 では −0.06
@@ -62,7 +62,7 @@ public class ReligionTensionRemovalTests
         var c = sim.Coef; Silence(c, keepProtector: false);
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!; var g = sim.Nations[2].World.SelfPower!;
         double tAG0 = sim.Diplomacy.Tension(a, g), tAB0 = sim.Diplomacy.Tension(a, b);
-        sim.Diplomacy.Step(c, sim.Rng, 1);
+        sim.Diplomacy.Step(c, 1);
         Assert.Equal("イスラム", g.Religion); Assert.Equal("プロテスタント", b.Religion);   // 前提：西方キリストとイスラム（座標の差 0.25）・同じ系統の異端（加点 0.22）
         Assert.Empty(Others(sim.Diplomacy, a, g));
         Assert.Empty(Others(sim.Diplomacy, a, b));
@@ -83,7 +83,7 @@ public class ReligionTensionRemovalTests
         var c = sim.Coef; Silence(c, keepProtector: true);
         var a = swiss.SelfPower!; var b = tuscany.SelfPower!; var g = genoa.SelfPower!;
         double tAB0 = sim.Diplomacy.Tension(a, b), tBG0 = sim.Diplomacy.Tension(b, g);
-        sim.Diplomacy.Step(c, sim.Rng, 1);
+        sim.Diplomacy.Step(c, 1);
         Assert.Equal("正教", a.Religion); Assert.Equal("イスラム", b.Religion);   // 前提：東方キリストとイスラム（旧なら宗教の項も積まれる組）
         Assert.Equal(0.006, ReasonOf(sim.Diplomacy, a, b, TensionReason.Protector), 12);   // 0.02×0.3（保護の既定と人口の取り分を文字で）
         Assert.Empty(Others(sim.Diplomacy, a, b));
@@ -100,7 +100,7 @@ public class ReligionTensionRemovalTests
     public void T4_属国の統治の費用は異端の加点を読んだまま()
     {
         var sim = Board("カトリック", "プロテスタント", "イスラム");
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, 1);   // 宗教の札の同期
+        sim.Diplomacy.Step(sim.Coef, 1);   // 宗教の札の同期
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!; var g = sim.Nations[2].World.SelfPower!;
         var rd = typeof(Diplomacy).GetMethod("ReligionDistance", BindingFlags.NonPublic | BindingFlags.Static)!;
         var ed = typeof(Diplomacy).GetMethod("EthnicDistance", BindingFlags.NonPublic | BindingFlags.Static)!;

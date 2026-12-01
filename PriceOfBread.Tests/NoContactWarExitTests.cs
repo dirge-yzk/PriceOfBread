@@ -36,7 +36,7 @@ public class NoContactWarExitTests
         NoContact(fr, uk);
         fr.WarExhaustion = 1.0;   // 崩壊の側
         int e0 = sim.Diplomacy.EndedWars.Count;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.False(war.ForcedPeace, "前提が崩れた：調停で終わった");
         Assert.True(war.PushA + war.PushB == 0, $"前提が崩れた：押しが立った（{war.PushA:G6}/{war.PushB:G6}）");
         Assert.True(uk.WarExhaustion < 0.9 * 0.5, $"前提が崩れた：B の厭戦が疲れ果ての線の付近（{uk.WarExhaustion:G6}）");
@@ -54,7 +54,7 @@ public class NoContactWarExitTests
         var (sim, war, fr, uk) = Board(0);
         NoContact(fr, uk);
         fr.WarExhaustion = 1.0;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.True(war.PushA + war.PushB == 0, "前提が崩れた：押しが立った");
         Assert.Contains(war, sim.Diplomacy.Wars);
         Assert.Equal(0.0, war.Score);
@@ -65,7 +65,7 @@ public class NoContactWarExitTests
     {
         var (sim, war, fr, uk) = Board(1);
         NoContact(fr, uk);
-        for (int k = 0; k < 3; k++) sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61 + k);
+        for (int k = 0; k < 3; k++) sim.Diplomacy.Step(sim.Coef, month: 61 + k);
         Assert.True(fr.WarExhaustion < 0.5 && uk.WarExhaustion < 0.5, $"前提が崩れた：厭戦が崩壊の線の付近（{fr.WarExhaustion:G6}/{uk.WarExhaustion:G6}）");
         Assert.True(war.PushA + war.PushB == 0, "前提が崩れた：押しが立った");
         Assert.Contains(war, sim.Diplomacy.Wars);
@@ -77,13 +77,13 @@ public class NoContactWarExitTests
     {
         // 押しの比を盤面で置く：探りの盤面で 1 か月の押しを読み、英の即応度を押しの比で下げる（押しは戦力に比例・戦力は即応度に比例）＝英の押し÷仏の押し≈0.1。
         var (ps, pw, pfr, puk) = Board(1);
-        ps.Diplomacy.Step(ps.Coef, ps.Rng, month: 61);
+        ps.Diplomacy.Step(ps.Coef, month: 61);
         double ca = pw.PushA, cb = pw.PushB;
         Assert.True(ca > 0 && cb > 0, $"前提が崩れた：探りの盤面で押しが立っていない（{ca:G6}/{cb:G6}）");
         var (sim, war, fr, uk) = Board(1);
         uk.Nation!.MilitaryReadiness *= 0.1 * ca / cb;
         fr.WarExhaustion = 1.0;   // 仏が崩壊の側＝英が勝ち側（勝ち側の押し＝PushB）
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.True(war.PushA > 0 && war.PushB > 0, $"前提が崩れた：押しが片側 0（{war.PushA:G6}/{war.PushB:G6}）");
         double reach = Math.Max(0.0, Math.Min(1.0, 2.0 * war.PushB / (war.PushA + war.PushB + 1e-12)));
         double want = -1.5 * reach;
@@ -103,7 +103,7 @@ public class NoContactWarExitTests
         var (sim, war, fr, uk) = Board(0);
         NoContact(fr, uk);
         fr.WarExhaustion = 1.0;
-        try { Instruments.Phase(sim, Seed, "open"); sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61); }
+        try { Instruments.Phase(sim, Seed, "open"); sim.Diplomacy.Step(sim.Coef, month: 61); }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); Instruments.SelectTables(null); }
         var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"wexit_s{Seed}.tsv"));
         try { System.IO.Directory.Delete(dir, true); } catch { }

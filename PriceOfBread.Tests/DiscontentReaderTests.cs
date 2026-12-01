@@ -136,7 +136,7 @@ public class DiscontentReaderTests
         FactionSnapshot.ComputeClusters(w, countCost: true);
         Assert.Equal(b0 + 2L * expect, w.Cost[CostLedger.ParticipationPops]);   // エンジンの呼びごとに足される
         // 実際のエンジンの呼び手（Factions.Step）が countCost を立てている＝本番の経路で台帳に載る（引数を落とすと赤）
-        Assert.True(w.ParliamentEnabled && w.FactionRng is not null, "前提：Factions.Step が走る世界");
+        Assert.True(w.ParliamentEnabled, "前提：Factions.Step が走る世界");
         long before = w.Cost[CostLedger.ParticipationPops];
         Factions.Step(w, w.Coef);
         Assert.Equal(before + expect, w.Cost[CostLedger.ParticipationPops]);

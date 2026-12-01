@@ -11,8 +11,7 @@ public sealed class MultiNationSim
     public List<Simulation> Nations { get; } = [];
     public Diplomacy Diplomacy { get; } = new();
     public InternationalMarket Market { get; }
-    public DeterministicRng Rng { get; }
-    private readonly DeterministicRng _weatherRng;   // 緯度帯天候の専用系列（外交Rng・各国Rng・疫病系列と分離＝較正/盤面非依存）
+    private readonly DeterministicRng _weatherRng;   // 緯度帯天候の専用系列（各国Rng・疫病系列と分離＝較正/盤面非依存）
     private readonly Dictionary<int, double> _prevBandFactor = new();   // 帯ごとの前年 WeatherBandFactor（AR(1)の帯別遅延項・WeatherBandPersistence）
     private readonly Coefficients _coef;
     private readonly ulong _seed;   // 建国スポーンの国別乱数種の派生元（MixSeed(_seed, 新index)＝純関数・決定論）。リフレクション直列化で自動保存
@@ -60,7 +59,6 @@ public sealed class MultiNationSim
     {
         _coef = coef ?? new Coefficients();
         _seed = seed;
-        Rng = new DeterministicRng(seed ^ 0x9E37_79B9);   // 外交用の独立系列（各国の Rng とは別）
         _weatherRng = new DeterministicRng(seed ^ 0xC11A7E_5EEDUL);   // 緯度帯天候の独立系列
         // Colony.Population（質量）＝住民数÷これ。〔履歴 MultiNationSim.cs#6〕
         {
@@ -685,7 +683,7 @@ public sealed class MultiNationSim
             if (!DiplomacyFrozen)
             {
                 Diplomacy.BeginQuarterSyncWindow();   // BeginQuarterSyncWindow〔履歴 MultiNationSim.cs#80〕
-                for (int m = 0; m < Calendar.MonthsPerQuarter; m++) { long tDip = StageTimer.Begin(); Diplomacy.Step(_coef, Rng, _quarter * Calendar.MonthsPerQuarter + m); StageTimer.End(StageTimer.DiploStep, tDip); ProbeDiff($"外交m{m}"); }   // 共有外交を月次3回（戦争の月次カデンス）。凍結中＝経済助走で戦争・緊張を進めない
+                for (int m = 0; m < Calendar.MonthsPerQuarter; m++) { long tDip = StageTimer.Begin(); Diplomacy.Step(_coef, _quarter * Calendar.MonthsPerQuarter + m); StageTimer.End(StageTimer.DiploStep, tDip); ProbeDiff($"外交m{m}"); }   // 共有外交を月次3回（戦争の月次カデンス）。凍結中＝経済助走で戦争・緊張を進めない
                 Diplomacy.EndQuarterSyncWindow();
             }
             long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）

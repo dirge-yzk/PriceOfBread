@@ -58,6 +58,8 @@
 // 変異名（「広州の太平会」等）。未変異は空＝表示は機械生成名
 ````
 
+(1492) 追記：欄 Mutated・MutantName と係数 LoyalistHeresyBoost は (1492) c163rb2 で消した（変異のさいころは (1413) で消えて true の書き手が 0）。Factions.Step の述語は World.ParliamentEnabled（World.FactionRng も消した）。
+
 ## L25 T `public double Rejections;`
 ````
 // ★段3（内戦一元化doc §4・2026-08-30）：拒否の累積（弾圧・対決・別軸譲歩=本丸拒否が+1・受諾で0へ）。読み手は FactionRejectionMutation>0 の変異ロールのみ＝0では積むだけ＝恒等

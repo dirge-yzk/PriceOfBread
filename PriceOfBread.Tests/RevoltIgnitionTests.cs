@@ -252,7 +252,6 @@ public class RevoltIgnitionTests
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
             Size = 1e12, FightHeads = 1e12, AvgMilitancy = 1.0, Cohesion = 1.0,   // 結束1.0＝1四半期の不在減衰(0.10)後も闘争閾値0.8を上回る
-            Mutated = true, MutantName = "幽霊の旗",   // 旗＝忘却と変異ロールの側の量（★段2で強度からは組織核ごと消えた）
             Rejections = 3.0,   // 通知の四半期には動かない（動けば「決着の枝を踏んだ」＝物差しの汚れ）
         };
         w.Factions.Add(f);
@@ -266,7 +265,7 @@ public class RevoltIgnitionTests
         sim.Run(20);
         var w = sim.World;
         Assert.True(w.Regions.Count > 1, "前提が崩れた：非首都州がない");
-        Assert.True(w.FactionRng is not null, "前提が崩れた：F3bが遮蔽されている");
+        Assert.True(w.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");
         var own = 巨大な運動を差し込む(w, w.Regions[1]);
         Assert.True(Politics.FactionStrength(w, w.Coef, own) > Politics.LocalizedHold(w, w.Coef, own.Region, PoliticalQuantities.EffectiveCoerce(w, w.Coef)) + Politics.LoyalistMilitia(w, w.Coef, own),
             "前提が崩れた：差し込んだ運動が保持力を超えていない");
@@ -367,7 +366,7 @@ public class RevoltIgnitionTests
                                      seed: 1789, coef: coef);
         sim.Run(8);
         var pw = sim.Nations[0].World;
-        Assert.True(pw.FactionRng is not null, "前提が崩れた：F3bが遮蔽されている");
+        Assert.True(pw.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");
         if (civilWar) sim.Diplomacy.DeclareCivilWar(pw.SelfPower!, sim.Nations[1].World.SelfPower!, pw.Polity, coef);   // 反乱国が地図の上に立った状態
         Assert.False(sim.Diplomacy.Wars.Exists(w => (w.A == pw.SelfPower || w.B == pw.SelfPower) && w.CivilWarParent is null), "前提が崩れた：助走の間に外征が立った＝内戦だけの腕にならない");
         if (addExternalWar) sim.Diplomacy.Wars.Add(new War { A = pw.SelfPower!, B = sim.Nations[2].World.SelfPower! });   // 対照＝外征（内戦タグなし）
@@ -409,7 +408,7 @@ public class RevoltIgnitionTests
         foreach (var r in sim.World.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);
         sim.Run(20);
         var w = sim.World;
-        Assert.True(w.Regions.Count > 1 && w.FactionRng is not null, "前提が崩れた：F3bが遮蔽されている");
+        Assert.True(w.Regions.Count > 1 && w.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");
         Assert.True(w.Suffrage < Suffrage.AdultMale, $"前提が崩れた：大衆の発言権が開いている（{w.Suffrage}）＝(1−発言権)=0 で強度が消える");
         var home = w.Regions[1];
         // ★段2：州の絶望＝RegionRevoltHeat＝**州平均闘争度そのもの**（欠乏因子との積はやめた）。
@@ -421,7 +420,6 @@ public class RevoltIgnitionTests
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
             Size = 1.0, FightHeads = 1.0, AvgMilitancy = fight, Cohesion = 1.0,
-            Mutated = true, MutantName = "旗を掲げた運動",
             Rejections = rejections,
         };
         w.Factions.Add(f);
@@ -513,7 +511,6 @@ public class RevoltIgnitionTests
         {
             Region = w.Regions[1], Bloc = bloc, Ideo = (int)Ideology.Communism,
             Size = 1000, FightHeads = 1000, AvgMilitancy = 1.0, Cohesion = 1.0,
-            Mutated = true, MutantName = "旗を掲げた運動",
         };
         var mass = Make(2); var oldRuling = Make(0);
         const double floor = 0.2;
