@@ -1,0 +1,47 @@
+# (1508) c166za 事前登録：台帳の錨の台本④の直し・8 本を戻す・引けない錨の書き直し・概要の変異の節・p09 :41 の注
+# 基点 8aa3c9c39（main・基線 m1487）・木 D:/PoB_work/wt_c166za・枝 c166za・作業 D:/PoB_work/c166za_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：00一覧〈次の波（波166〜）〉0 の②・measurements/m1504_20261201.txt の [申し送り]。
+
+[1] 線の種類
+- 道具の線（注と docs と台本だけ）＝〈注とコメントだけ〉の線。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- .cs の差は Coefficients.p09_kingship_tax.cs:41 の行末の注だけ（コードの字は同じ）。SimCore・App・Display・Runner の式の差 0 行。試験の差 0 行。
+- 浮動小数の順序が変わる箇所：無い（式に触れない）。
+- フルスイート・ident・腕は回さない。回すのはビルド・走査の番人（pob_filter scan）・ledger_check。
+
+[2] 直す物と残す物（8aa3c9c39 で数えた）
+1. scripts/instruments/c166za/reanchor166.py：c165zd/reanchor165.py の写し。④〈推した位置の ±80 行で名を含む一番近い行〉の候補を、key()（行末の // 注を除いたコードの字）に名がある行だけに絞る。.cs でないファイルは今と同じ（行の全体）。旧の台本は変えない。
+   - 加えて、旧の木を選ぶ判定と〈同じ〉の判定は変えない（引ける＝行に名がある・ledger_check の門 1 と同じ読み）。
+2. 注にしか名の無い行を指す錨（今は〈引ける〉と数えられている）：使い捨ての数え（D:/PoB_work/c166za_work/survey2.py・写しを measurements/m1508_20261201/ に置く）で 44 本。指示の 8 行（S13-07・S06-02・S27-H001・S27-H009・S13-41・S13-39・S22-H002・S25-06）はこの中。
+   - 名が今のコードにある錨は、コードの行（同じファイルにあれば一番近い行・無ければ定義の行）へ書き直す。
+   - 名が今のコードに無い錨は〈—（名 は消した＝(番号) 線・コミット）〉の印へ（前例＝S25-13 ほか 25 本の形・ledger_check は〈形が違う〉＝引けないと数える）。
+   - 名が日本語の注の字（S26-42〈捕囚〉・S29-85 ほか＝初めから注を指す錨）は動かさない。
+3. 引けない錨 224 本（ledger_check r1245 と r900 で同じ数・内訳＝行に名が無い 198・ファイルが木に無い 1・形が違う 25）：
+   - 形が違う 25 本は既に〈消した〉の印＝動かさない。
+   - 残り 199 本を 1 本ずつ：名が今のコードにあれば今の file:line:名 へ。Runner の Program.cs を指す錨は `PriceOfBread.Runner/Program.cs:行:名` と道まで書く（ledger_check は名だけだと App の Program.cs を引く）。
+   - 名がコードに無い錨は、名がコードから消えたコミット（git log -S で新しい順にたどり、親の木のコードに名がある最初のコミット）を引いて〈消した〉の印へ。名でなく式の切れ端の錨も同じ扱い（〈その字の行は消えた〉）。
+   - 行は消さない。判定の列・根拠の列・他の列は変えない（S16-23 もそのまま）。12 列・1606 行のまま。
+   - 予言：引けない錨のうち〈行に名が無い〉〈ファイルが木に無い〉は 0 へ。〈形が違う〉（＝消した印）は増える。ledger_check の門 1 は印の数だけ落ちたまま＝門にしない（ledger_check の直しはこの線の持ち物の外＝申し送り）。数は記録。
+4. docs/ゲーム概要と実装機能.md :2917〜:2930 の節：〈国内勢力の永続化と変異〉〈運動の合流〉〈拒否の累積が旗を掲げさせる〉を今の形へ（変異は (1413)・(1492) で消えた・拒否の累積の読み手は Politics.cs:501 の怨嗟の項だけ＝RevoltGrievanceWeight 0.0 の休眠の器）。座標を今の行へ。
+5. PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs:41：注の〈（変異ロールと同じ飽和の書き方）〉を今の形へ。docs/history/Coefficients.p09_kingship_tax.cs.md に旧の注の写しを 1 行。
+6. 記録 measurements/m1508_20261201.txt と measurements/m1508_20261201/。
+
+読み手の grep（8aa3c9c39）
+- 〈変異ロール〉の字：SimCore は p09:41 だけ。Runner Program.cs:4109 の注に似た字（〈怨嗟（min(1, FactionRejectionMutation×Rejections)…〉）＝Runner は触らない。
+- RevoltGrievanceWeight の読み手：SimCore Politics.cs:501・Tests（DormantIdentityTests.cs・RevoltIgnitionTests.cs）・App GameViewModel.Politics.cs・Runner Program.cs・scripts/instruments/r1084/flags50.py。どれも名と値を読む＝注は読まない。POB_COEF の名・SaveGame の名の表は名が同じ＝変わらない。
+- 係数の名 FactionRejectionMutation の改名は入れない（読み手が App GameViewModel.Politics.cs:393・Runner Program.cs:4109・:4363・:4382＝〈次の波〉5 の束）。
+- 台帳の錨の読み手：scripts/instruments/r886〜r1245/ledger_check.py・c165zd/reanchor165.py・m1116/reanchor1116.py。〈消した〉の印は前例と同じ形＝読み手は〈形が違う〉と数えて動かさない。
+
+他の線との重なり（持ち主のファイル）
+- cu＝Simulation.cs・InstrumentsClsflow.cs・ClsflowInstrumentTests.cs、fb＝World.cs・EconomyStep.cs・Instruments.cs・p03・p08・試験・概要 :4185。za のファイル（台帳・概要 :2917〜:2930・p09:41・台本・m1508）と重なり 0。
+- fb が World.cs・EconomyStep.cs・p03・p08 の行をずらす＝それらを指す台帳の錨は合流が採る木で reanchor166.py を回し直す。
+
+[3] 足す試験と走査の番人
+- 足す試験 0・突然変異 無し（式と試験に触れない）。テストの数の差 0。
+- 走査の番人の点検（㉘）：工業化度の読み手の許可表・`new MoneyStock(` の件数・WriterRatchetTests の宣言の表は式の行を数える＝注だけの差で変わらない。scripts/instruments/flow262/route_anchors.tsv に p09 の行は 0 件。書き換える番人の件数の予言（㉑）＝0。
+- 台本④の直しの確かめ（紙の台本）：8 行の錨を (1504) の前の形（measurements/m1504_20261201/reanchor165.tsv の〈前〉）へ戻した台帳の写しに reanchor166.py を回すと、注だけの行へ写った錨は〈近くへ写した〉にならない（〈写せない〉か、コードの行へ）。旧の台本では注の行へ写る＝直しを外すと落ちる確かめ。出力を measurements/m1508_20261201/ に置く。
+
+[4] 合流の腕 Z への宣言
+- --tests-delta 0（他の旗は無し）。素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器と表示の台帳には触れない。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。ビルドのエラー・走査の番人の赤が出たら止めて報告する。
