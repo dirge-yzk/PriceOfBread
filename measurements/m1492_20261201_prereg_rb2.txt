@@ -1,0 +1,59 @@
+(1492) 線 c163rb2 事前登録（波163・恒等の線・仮番号）　2026-12-01
+木：D:/PoB_work/wt_c163rb2・枝 c163rb2（main a84423fc1 から）・書いたモデル Claude Fable 5.2
+出発：00一覧〈次の波（波163〜）〉0 の②（rb の残り＝git 33d44e561 の④・lk の残り＝c79b0982d の④）。材料 measurements/m1413_20261127/・実装ログ (1418) の rb の行。
+
+[1] 種類と予言
+- 恒等の線（整理の区分 I＝読み手 0 の欄の削除・常に偽の枝の畳み込み・使われない引数の削除・注の直し）。形は〈入口〉でも〈尾〉でもない（挙動を変えない）。
+- 予言：素の 5 種・計器つき 10 種の成績表と全ての計器の表が m1487 と名乗り行を除いて全行一致。違いは dcont の列 factionsMutatedCount が消えることだけ（値は全行 0＝InstrumentsDiscontent.cs:79 の fMut は足す所が無い）。.cost の推定は 0 秒の差。
+- 自前の恒等の判定（ident・腕）は回さない＝合流の腕 Z が裁く。線の試験はフルスイート 1 回（split_suite.sh・SKIPINS=1）。
+
+[2] 消す物と残す物（a84423fc1 で grep・/obj /bin を除く）
+消す名（★(773)）：FactionState.Mutated・FactionState.MutantName・Coefficients.LoyalistHeresyBoost・World.FactionRng・MultiNationSim.Rng・Diplomacy.Step の引数 rng・dcont の列 factionsMutatedCount。
+(a) 変異
+- Factions.cs:12 Mutated・:13 MutantName（欄）。読み手＝Factions.cs:46・:73・:89、Politics.cs:663。true の書き手＝SimCore・App・Display・Runner に 0（変異のさいころは (1413) で消えた）。試験だけが true を置く＝RevoltIgnitionTests.cs:255・:424・:516、WarThemeTests.cs:1064。
+- 畳み方（偽の側）：:46 の `* (st.Mutated ? 2.0 : 1.0)` を消す・:73 の `a.Mutated != b.Mutated ||` を消す・:89 は普通の名の式だけ・Politics.cs:663 の `* (f.Mutated ? 1.0 + c.LoyalistHeresyBoost : 1.0)` を消す。
+- Coefficients.p09_kingship_tax.cs:47 LoyalistHeresyBoost（読み手は Politics.cs:663 だけ・Runner・App・Display・Tests に 0・POB_COEF は名前の反射＝帯の台本と measurements の今の読み手に名は無い〔古い記録 coef.tsv・units_20261010.tsv・buff_inventory は写しで読み手ではない〕）。RetiredFields へ 1 行。
+- 計器：InstrumentsDiscontent.cs:8 の見出しの列と :79・:98 の fMut。読む台本＝scripts/instruments/dc/an1_dcont.py:61・an2_stop.py:83・c149rn/paper_rn.py:16（この 3 本は列が無くても読める形に直す）。r886/s16_stats.py:25 も列を読む＝閉じた線 (886) の記録の台本で、持ち主の一覧に無い＝触れずに合流へ名を報告する。
+- SaveGame：欄は名前と型で書く＝消した欄は書かれなくなるだけ（旧版の互換は要らない）。savetest の往復はフルスイートの中で見る。
+(b) FactionRng
+- 欄 World.cs:656・作る所 Simulation.cs:121。読み手＝Factions.cs:28 と Politics.cs:486（null かどうかだけ）。引く所は SimCore に 0。
+- 述語：新しい bool は作らない。既にある World.ParliamentEnabled で読む。理由＝どちらも Simulation.cs:115・:121 で `scenario.NationConfig is not null` から作られ、SimCore・帯の経路に ParliamentEnabled を後から書く所は無い（grep：書き手は Simulation.cs:115 だけ）。
+  - Factions.cs:28 `if (!w.ParliamentEnabled || w.FactionRng is null) return;` → `if (!w.ParliamentEnabled) return;`
+  - Politics.cs:486 `if (w.FactionRng is null) return;` → `if (!w.ParliamentEnabled) return;`
+  - 形の差が出る盤面（名乗る）：NationConfig のある世界で ParliamentEnabled を後から false に倒した盤面だけ（旧＝CheckFactionRevolt は走る・新＝走らない）。倒すのは試験 6 ファイル（MobilityTests:177・MultiNationTests:474・PolicyPoliticsTests:16・:40・TechInstitutionTests:42・:43・:125・:126・TechLevelRemovalTests:189・:206）と Runner の診断の動詞 instprobe（Program.cs:312）だけ＝帯・savetest・leakhunt・App の経路には無い。逆向き（NationConfig の無い世界で true）は試験にも無い（true に書く 3 か所は NationConfig の盤面）。試験の側はフルスイートで見る。赤が出たらこの置き換えを外して報告する。
+- 試験：RandomOnlyClimateEpidemicTests.cs:10 の注と T3（:74〜:91）。T3 は NextULong の比べを〈同じ盤面を 2 つ作って同じ手順で Factions.Step を通すと勢力の表（数・州・Bloc・Ideo・Size・AvgMilitancy・Cohesion・Rejections のビット）が一致する〉へ替える（★(826) ② の型＝前提の Assert を替える・試験の数は変わらない）。
+- 欄を消すと前提の Assert が通らなくなる試験（持ち主の一覧に無かった行＝欄の削除に付く字の直しだけ）：DiscontentReaderTests.cs:139・FactionFloorRegionTests.cs:30・RevoltIgnitionTests.cs:269・:370・:412（`w.FactionRng is not null` を `w.ParliamentEnabled` へ）、EmptyPopEstateTests.cs:217・:225 と :206 の注（〈乱数を引かない〉を世界の系列で見る Assert＝世界に残る系列が無くなるので、この 2 行を消し、注を今の形に直す。在庫と確保の Assert は残る）。
+- scripts/instruments/c151rb/mut.py:11（閉じた線 (1413) の突然変異の台本・FactionRng を足す字）＝記録なので触れない。
+(c) Diplomacy.Step の rng と MultiNationSim.Rng
+- Diplomacy.cs:833 `Step(Coefficients c, DeterministicRng rng, int month)` → `Step(Coefficients c, int month)`。rng は本体で読まれない（grep：Diplomacy.cs の rng は :833 と :882 の注だけ）。
+- MultiNationSim.cs:14 の欄 Rng・:63 の生成・:688 の呼び。Rng の読み手＝:688 と試験の呼びだけ（App・Display・Runner・XAML に 0）。:63 の系列は種から独立に作られ、引かれない＝消しても気候・疫病の系列は変わらない。
+- 試験の呼び手 17 ファイル 75 か所（CollapsePeace 9・CpeaceColumns 1・DiplomacyPending 9・ForcedPeaceBlank 1・ImposeAndCrownSource 1・ImposeCrownFromLoser 1・Military 7・NoContactWarExit 6・Protector 3・ReligionTensionRemoval 4・RouteTension 2・TensionPolitics 10・TensionTableOrder 1・TradeTreatyAbolish 2・WarExitFromCapacity 8・WarLuckZero 1・WarTheme 9）＝引数の字を 1 つ消すだけ。StageTimer.cs:17 は名札の字で触れない。
+(d) lk の注
+- Diplomacy.cs:2367 の注〈運（±WarLuck）だけで決まり〉を今の形（運の項は無い）へ。Diplomacy.cs:882 の注〈rng不要〉も引数と一緒に直す。WarLuckZeroTests.cs:7〜:11 の注。docs/history/Diplomacy.cs.md の該当の行に〈今は無い〉の 1 行を足す（履歴の写しは書き換えない）。docs/history/Factions.cs.md・World.cs.md・Politics.cs.md・InstrumentsDiscontent.cs.md にも消した名の 1 行を足す。
+残す物：FactionState の他の欄・結束・忘却・反乱の点火の式・dcont の facCohMutCount（結束 0.3 以上の数＝名に Mut が残るが変異の欄は読まない＝改名は列の宣言が増えるので次へ回す）・DcontMutGate・DeterministicRng（気候と疫病が使う）・docs/機能の台帳.md :92・:132 と docs/ゲーム概要と実装機能.md :2980（合流が書く生きた文書＝名を報告する）。
+他の線との重なり：DormantIdentityTests.cs（RetiredFields の行だけ・pn と im も自分の行）・ValueCountRatchetTests.cs の "SimCore" の行（この線の予言は差 0＝触れない見込み。消す 4 か所に .Value は無い）。pn（Transport.cs・Model.cs）・im（MarketFlow.cs・Coefficients.cs）のファイルには触れない。App・Display・Runner は 0 行。
+浮動小数：消す掛け算は `x * 1.0` の 2 か所（Factions.cs:46・Politics.cs:663）だけ。IEEE 754 で x*1.0 は x とビットが同じ（NaN・無限大・負の 0 も）＝順序の変更は無い。旧≠新の行は 0（紙：python で 1e6 個の乱数と特殊値に x*1.0==x をビットで確かめて mutation.txt に写す）。
+
+[3] 足す試験と突然変異・番人の点検
+足す試験（新しいファイル PriceOfBread.Tests/FactionResidualTests.cs・2 本）
+- F1 合流は同じ Bloc どうしだけ：英の盤面に、合流の距離の内にある 2 州へ同じ思想の運動を置く。Bloc が違う組は合流しない・同じ Bloc の対照は合流する（小さい側の結束 0 と合流のログ）。
+- F2 郷勇の量：反乱と違う Bloc の POP を全て 1 つの思想に置き、期待値＝0.5×（その頭数）×max(0, 思想の距離−0.5) を試験の中で数える（係数はリテラル・増しの項なし）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c163rb2_mut・触れた試験のクラスだけ・どの試験で赤かの表）
+- μ1 Factions.cs の合流の条件から `a.Bloc != b.Bloc ||` を外す → F1 が赤（今ある合流の試験 RevoltIgnitionTests.段0_合流ループも他国の州の運動を吸わない は同じ Bloc の組で、Bloc の条件を見ていない＝紙の読みで緑のまま）。
+- μ2 Politics.cs の民兵の足し算を ×2.0 → F2 が赤（RevoltIgnitionTests の LoyalistMilitia の読み手 2 本は両辺が同じ関数＝緑のままの見込み）。
+- μ3 述語を常に偽（Factions.cs:28 を `if (true) return;` の形）→ T3 の前提（勢力 1 つ以上）が赤・DiscontentReaderTests・FactionFloorRegionTests も赤の見込み。
+- μ4（T3 の書き換えを外す側）Factions.Step の頭で世界の種に依らない揺れ（呼ぶたびに変わる量）を結束に足す → T3 が赤。
+- 結果は measurements/m1492_20261201/mutation.txt。突然変異で緑のままなら同じ線で試験を足す。
+番人の点検（㉘）と件数の予言（㉑）
+- 工業化度の読み手の許可表：触れない（0）。`new MoneyStock(` の件数：0。route_anchors.tsv の鍵の行（80 行）：Diplomacy.cs:48・Politics.cs:64 ほかの鍵の行は触る行と別＝0。WriterRatchetTests の宣言の表：Factions.cs・FactionRng・Mutated の名は無い（grep 0）＝0。
+- ValueCountRatchetTests "SimCore" 744：差 0 の予言。DormantIdentityTests.RetiredFields：+1 行（LoyalistHeresyBoost）。UnitTypeTests：LoyalistHeresyBoost の行は無い（grep 0）。
+- DiscontentReaderTests.cs:164 は見出しを Instruments.DcontHeaderText と比べる＝列を消しても通る見込み。列の位置を数で読む試験があればフルスイートで赤＝その試験の列の番号だけを直して報告に列挙する。
+
+[4] 宣言（合流がそのまま腕 Z に渡す・ident.sh の旗の字）
+- `--removed-cols dcont:factionsMutatedCount`（ident_check.py:58 の書式＝表:列）
+- `--tests-delta 2`（F1・F2 の 2 本を足す。消す試験は 0・T3 は名も数もそのまま）
+- --grown-ok・--added-tables・--removed-tables・--rewritten-tables・--cost-allow：無し。.cost の差 0。
+- 計器の台帳に触る（dcont の見出し）＝腕 Z は全部の表で回す。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉（宣言の外の違い 0）で、フルスイートが失敗 0・savetest OK・突然変異が表のとおり赤なら採る。一致しなければその項を外して報告する。
