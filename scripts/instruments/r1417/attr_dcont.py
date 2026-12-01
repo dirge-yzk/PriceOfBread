@@ -24,7 +24,7 @@ for name,(d,seeds) in ARMS.items():
     fac=G('factionsCount'); gate=G('facCohGateCount'); strong=G('facStrongCount'); rmax=G('strengthRatioMaxIndex')
     dis=G('discontentMeanShare'); mil=G('militancyMeanShare'); mass=G('massPopK'); den=G('partDenK')
     pNew=G('partNewK'); pMil=G('partMilK'); cNew=G('clusterCountNew'); cMil=G('clusterCountMil'); dgt=G('dGtMShare')
-    mut=G('facCohMutCount')
+    mut=[f(x.get('facCohMutCount')) for x in rows]  # (1498) 列は消えた＝古い生だけにある（無ければ NaN）
     partD=[a*b for a,b in zip(dis,mass)]  # 大衆の層だけの D の参加（下限の近似）
     floor=[0.01*x for x in den]
     belowAll=sum(1 for a,b in zip(partD,floor) if a<b)
