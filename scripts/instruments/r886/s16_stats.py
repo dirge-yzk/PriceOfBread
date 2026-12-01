@@ -22,7 +22,7 @@ for s in seeds:
     last = {}
     for r in rows('dcont', s):
         rq += 1
-        if int(r['factionsMutatedCount']) > 0: mut_q += 1; nat_mut.add(r['nation'])
+        if int(r.get('factionsMutatedCount') or 0) > 0: mut_q += 1; nat_mut.add(r['nation'])
         if int(r['facCohGateCount']) > 0: gate_q += 1; nat_gate.add(r['nation'])
         if int(r['facStrongCount']) > 0: strong_q += 1; nat_strong.add(r['nation'])
         if r['strikeRegions'] not in ('', '0'): strike_q += 1

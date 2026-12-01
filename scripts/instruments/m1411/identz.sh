@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 閉じた回の台本：旗 RailProcureNational は (1493) c163pn で消えた＝今の木では通らない（記録として残す・(1499) c164zr の注）
 # (1411) 合流の腕 Z（ident 段 2・合わせた木から c150rp の旗 RailProcureNational の既定を 0 へ戻した木 wt_m1411z）。宣言：追加の表 sinkgood（c150wz）・中身を書き換えた表 wexit_s（c150wz の検算の台本）・テストの差 +16（wz 11・rp 5＝合わせた木の --list-tests で数える）。
 #   bash scripts/instruments/tools/bg.sh D:/PoB_work/m1411_work/identz.mark bash scripts/instruments/m1411/identz.sh   （run_in_background で起こす）
 unset POB_INSTRUMENTS_TABLES

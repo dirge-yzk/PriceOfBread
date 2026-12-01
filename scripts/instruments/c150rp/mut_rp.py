@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+# 閉じた回の台本：旗 RailProcureNational は (1493) c163pn で消えた＝今の木では通らない（記録として残す・(1499) c164zr の注）
 """(1407) c150rp 突然変異 M1〜M5（㉚）：使い捨ての木で 1 本ずつ当てて RailProcureNationalTests を回し、試験ごとの赤と緑を表にする。
 
 使い方：python mut_rp.py <使い捨ての木> <成果物のフォルダ> <出力の表>
