@@ -1,0 +1,31 @@
+(1509) 合流（波166）の予言（merge の前にコミット・書き手 Opus 5.5・2026-12-01）
+基点 main＝origin/main＝8aa3c9c39（fetch で確かめた・(1505) の後に作者のセッションのコミットは無い）。基線は m1487（M 226.4・S11 224.0・N1 222.9・素 224.6・上限 248.5 秒・NG ng1487_20261201 92 件）。
+作ったフォルダ：D:/PoB_work/m1509_work・D:/PoB_work/wt_m1509（枝 m1509）。この後に作る物（wt_m1509z・ident_m1509z・m1509z_tmp・keep_1509）は記録に足す。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md の 16 本は measurements/m1476_reads/ とバイトで同じ＝写さない（新しい物 0）。
+
+[0] 作者の指示から外れる所（先頭）：合流としては無しの見込み。
+- 線の担当が名乗った外れ：cu＝口を :2025・:2026 の同じ行の中に書き足した（指示は 1 行ずつ足す）・ClsUrbEnd の引数は World だけ。fb＝持ち主の表の外 2 か所（Instruments.cs:1800 の pinit_s の見出しの 1 語・DormantIdentityTests.cs の RetiredFields に 3 名）・DomesticServiceRationTests を指示より広く直した（−1）。za＝指示の〈8 本を戻す〉を 44 本の数えから 36 本の書き直しへ広げた・8 行のうち 4 行はコードの行へ。
+- 合流は線のコードと試験を直さない。台帳の錨は、合わせた木で za の reanchor166.py を 1 回回して取り直す（docs だけ・fb が p03・p08 の行をずらす・za と fb の v の推奨）。
+
+[1] 入れる線（順）：恒等 c166cu (1506)＝origin/c166cu 6eac4b0a0 → 恒等 c166fb (1507)＝origin/c166fb 687c3c979 → 道具 c166za (1508)＝origin/c166za 8f5660848。挙動の線 0 本。
+- 線どうしで同じファイル：docs/ゲーム概要と実装機能.md の 1 本だけ（fb＝:4185 の変数の行・za＝:2917〜:2930）＝離れた塊＝衝突 0 の見込み。
+- 消す名前（★(773)）：fb の MoTrendInitNeedsGdp・ConvertibilityCoverageBand・DomesticServiceMarketRation・列 moTrendInitNeedsGdpFlag。cu・za の差分の + 行で 4 名とも 0 件（grep で確かめた）。cu・za が消す名は無い。
+- za の .cs の差は p09 :41 の行末の注 1 行だけ＝git diff -w から注と空の行を除いた残り 0 行（コードの字 `public double RevoltGrievanceWeight = 0.0;` は同じ）。
+- 反証役の〈高〉：3 本とも 0＝外す線 0 の見込み。〈中〉は cu の v の 1 件（T14 の書き換えが農村と都市の移りの人数の釣り合い〔Σ入＝Σ出〕を見なくなった）＝試験だけの直し＝〈次の波〉へ番号つきで起票する。〈低〉は記録だけ。
+
+[2] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・挙動の線の無い回＝腕 Z と同時に起こす）：
+- --list-tests：Category!=FullLength の和 3474（3474＋cu 2＋fb −2＋za 0・Tests.Ui 232 を含む）・FullLength 4。スキップ 2（元からの 2 本）。
+- 失敗 0 の見込み。savetest OK・leakhunt 違反 0。
+
+[3] ① 腕 Z（ident 段 2〔cu が clsflow_s に列を足し、fb が pinit_s の列を消す＝計器の表に触れる〕・PRUNE=0・合わせた木（台帳の錨の取り直しの docs のコミットを含む頭）の使い捨ての worktree wt_m1509z〔detached〕・作業は D:）
+- 渡す宣言（3 本の和）：`--grown-ok clsflow_s --removed-cols pinit_s:moTrendInitNeedsGdpFlag --saveleak --ng --tests-delta 0`（cu 2＋fb −2＋za 0）。--added-tables・--cost-allow は無し。
+- 予言：〈判定: 恒等〉（測った種で一致）。素の 5 種が b5_20261201_m1487 と、計器つき 10 種が b10_20261201_m1487_ins と名乗り行を除いて全行一致。.cost の推定（素 224.6・計器つき 226.4 秒）と件数の行が一致。NG 92 件の集合が同じ。
+- 表：INSRAW（keep_1505/base_ins）1900 本対 腕 1900 本。clsflow_s 10 本は末尾 2 列（ruralUrbanInK・ruralUrbanOutK）が増えるだけ（41→43 列）。pinit_s 10 本は末尾の列 moTrendInitNeedsGdpFlag が消えるだけ。他はバイト一致＋既知の揺れ（burscan・clock・cearn の経路の行番号・flow の呼び出し位置ほか）。
+- 不一致なら：式や順を組み替えた恒等の線（fb＝条件の書き換え・`1.0 + (full - 1.0)` は残した・三項の形の書き換え）を外した木（cu・za）で腕 Z を 1 回だけ回し直す。2 回目も不一致なら入れる線 0 本・基線 m1487 のまま・報告の先頭に書いて止める。
+- 床：腕 Z の段 2〈35GB＋量〉＝35＋約 37GB＝72GB ≦ D: 152GB（起こす直前に測る）。
+
+[4] 挙動の線 0 本＝M・S11・N1 は回さない。止める線の段（100 倍・1e10 倍・空洞化・名目 GDP 0 の続き・英の国債の不履行）は m1487 のまま（腕 Z の全行一致＝軌道が同じ）。
+
+[5] 採った後：基線は m1487 のまま。新しい INSRAW＝腕 Z の全表の生（PRUNE=0・clsflow_s 43 列・pinit_s の列が 1 つ減る）を keepsum の後に D:/PoB_work/keep_1509/base_ins へ（D: の方が空きが多い）。ident.cfg は INSRAW・BASE_COMMIT・STAGE_BASE と注だけ（TESTS_NONFULL は 3474 のまま・B5・B10INS・MON・NG_BASE・KEEPNULL は m1487 と keep_1487 のまま）。
+- 古い keep（D:/PoB_work/keep_1505・E:/PoB_work/keep_1482_rej・E:/PoB_work/keep_1487・E:/PoB_work/keep_1505_rej）は消さない・移さない。
+- push する頭の SimCore・Tests・Tests.Ui が ⓪ の木から 0 行なら後のフルスイートは回さない（走査の番人 scan は最後の頭で回す）。
