@@ -311,10 +311,10 @@ public static class Meritocracy
                                      double secular, double higherEdu, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
-        if (c.SerfGateCoversPool > 0 && c.SerfMobilityGate > 0 && !src.IsUrban)
+        if (c.SerfGateCoversPool > 0 && !src.IsUrban)
         {
             double serfFreePool = 1.0 - Privileges.SeigneurialDegree(w);
-            flow *= (1.0 - c.SerfMobilityGate) + c.SerfMobilityGate * serfFreePool;
+            flow *= serfFreePool;
             if (flow <= Eps) return;
         }
         double srcInc = Math.Max(0, src.EarnedPerMonth.Value) / src.Size;

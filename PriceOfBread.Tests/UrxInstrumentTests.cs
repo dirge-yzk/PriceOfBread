@@ -53,7 +53,7 @@ public class UrxInstrumentTests
         Match("都市→農村", 0.3, 0.1, 0.9, 0.9, capital: false);
         Match("天井なし", 0.1, 0.5, 0.9, 0.9, capital: true);
         Match("飢えの門が閉じる", 0.1, 0.3, 0.9, 0.2, capital: false, expectFlowNonZero: false);
-        Match("農奴の門が絞る", 0.1, 0.3, 0.9, 0.9, capital: false, serfFree: 0.25, tweak: c => c.SerfMobilityGate = 1.0);
+        Match("農奴の門が絞る", 0.1, 0.3, 0.9, 0.9, capital: false, serfFree: 0.25);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class UrxInstrumentTests
         var (r2, _, _, c2) = Board(0.1, 0.3, 0.9, 0.2, capital: false);
         Assert.True(Instruments.UrxPdDrive(c2, r2, 1.0, out var d2));
         Assert.True(d2.FamineGated && d2.Flow == 0, "飢えの門の印が立たない");
-        var (r3, _, _, c3) = Board(0.1, 0.3, 0.9, 0.9, capital: false); c3.SerfMobilityGate = 1.0;
+        var (r3, _, _, c3) = Board(0.1, 0.3, 0.9, 0.9, capital: false);
         Assert.True(Instruments.UrxPdDrive(c3, r3, 0.25, out var d3));
         Assert.True(d3.SerfGated, "農奴の門の印が立たない");
         var (r4, _, _, c4) = Board(0.1, 0.3, 0.9, 0.9, capital: false);

@@ -81,6 +81,7 @@
 ````
 
 ## L95-96 W 直後 `if (flow > 0 && coef.SerfMobilityGate > 0)`
+- (1512) c167sm：焼き込み＝今の行は `if (flow > 0)`／`flow *= serfFree;`（旗 SerfMobilityGate は消した・(1−g)+g×serfFree は g＝1.0 で serfFree）。下の注は消す前の字。
 ````
 // rank3（SerfMobilityGate=1.0点火2026-08-16・社会移動監査2026-08-15）：農奴は移動証明・人格的隷属で都市へ出られない。
 // 農村→都市方向のみ (1−g)+g×serfFree を乗算（都市→農村は自由＝非対称）。露普の都市化が農奴解放後に始まる順序が法から出る。0＝厳密恒等。

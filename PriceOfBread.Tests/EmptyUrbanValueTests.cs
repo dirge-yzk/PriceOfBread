@@ -113,4 +113,31 @@ public class EmptyUrbanValueTests
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    /// <summary>(1512) c167sm：計器の写し UrxMkt の案の流れ（FlowOf）も農奴の門（serfFree）を掛ける＝梯子 0 の月は流れを読まない＝次の月も都市 0 でも Stuck に数えない。
+    /// 盤面は上の U0 と同じ（農村 1,000・都市 0・g＞0）。対照＝serfFree 1.0 なら Stuck 1。⚠壊し方＝FlowOf の `f *= serfFree` を外す → 梯子 0 でも Stuck 1 で赤。</summary>
+    [Fact]
+    public void 計器U0_農奴の門が閉じた月は案の流れを読まない()
+    {
+        long Stuck(double serfFree, out long stuckA2, out long emptyGPos)
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_c167sm_" + Guid.NewGuid().ToString("N"));
+            Instruments.Configure(dir, "*");
+            try
+            {
+                var (w, r, _, _, _) = Board(1000, 0, pl: 3.0, pf: 1.0, capPerHead: 0.5);
+                Instruments.UrxPd(w, r, serfFree);
+                w.Tick += Calendar.DaysPerMonth;
+                Instruments.UrxPd(w, r, serfFree);
+                var p = Instruments.UrxMktPeek(w);
+                stuckA2 = p.StuckA2; emptyGPos = p.EmptyGPos;
+                return p.Stuck;
+            }
+            finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+        Assert.Equal(1, Stuck(1.0, out long a2Open, out long gOpen));   // 対照：門が開いていれば数える
+        Assert.Equal(1, a2Open); Assert.Equal(2, gOpen);
+        Assert.Equal(0, Stuck(0.0, out long a2Shut, out long gShut));   // 梯子 0＝流れ 0＝数えない
+        Assert.Equal(0, a2Shut); Assert.Equal(2, gShut);                // 値打ちの向き（g＞0）は門に依らない
+    }
 }

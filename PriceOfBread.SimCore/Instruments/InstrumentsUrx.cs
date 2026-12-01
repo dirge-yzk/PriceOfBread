@@ -156,9 +156,9 @@ public static partial class Instruments
         var mv = PopDecision.MigrationValues(region, coef, rural, urban);
         double flow = coef.UrbanFlowReal > 0 ? (mv.Gsym > 0 ? coef.Mobility * mv.Gsym * rural.Size : coef.Mobility * mv.Gsym * urban.Size) : coef.Mobility * (target - cur) * total;
         bool serf = false, famine = false;
-        if (flow > 0 && coef.SerfMobilityGate > 0)
+        if (flow > 0)
         {
-            double f = (1.0 - coef.SerfMobilityGate) + coef.SerfMobilityGate * serfFree;
+            double f = serfFree;
             if (f < 1.0) serf = true;
             flow *= f;
         }
@@ -223,7 +223,7 @@ public static partial class Instruments
         double FlowOf(double g)
         {
             double f = g > 0 ? w.Coef.Mobility * g * rural.Size : w.Coef.Mobility * g * urban.Size;
-            if (f > 0 && w.Coef.SerfMobilityGate > 0) f *= (1.0 - w.Coef.SerfMobilityGate) + w.Coef.SerfMobilityGate * serfFree;
+            if (f > 0) f *= serfFree;
             if (f > 0 && urban.FoodFill < w.Coef.FamineMigrationFillGate && urban.FoodFill < rural.FoodFill) f = 0;
             return f;
         }

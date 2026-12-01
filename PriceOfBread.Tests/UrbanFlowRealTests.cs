@@ -258,11 +258,11 @@ public class UrbanFlowRealTests
     public void 旗1でも農奴の門と飢えの門は残る()
     {
         var (w, r, rural, urban, c) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c.UrbanFlowReal = 1; c.SerfMobilityGate = 1.0;
+        c.UrbanFlowReal = 1;
         double open = Moved(w, r, rural, urban, c, 1.0);
         var (w2, r2, rural2, urban2, c2) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
-        c2.UrbanFlowReal = 1; c2.SerfMobilityGate = 1.0;
-        Assert.Equal(0.25 * open, Moved(w2, r2, rural2, urban2, c2, 0.25), 9);   // 農奴の門＝(1−g)+g×serfFree＝0.25
+        c2.UrbanFlowReal = 1;
+        Assert.Equal(0.25 * open, Moved(w2, r2, rural2, urban2, c2, 0.25), 9);   // 農奴の門＝serfFree＝0.25
         var (w3, r3, rural3, urban3, c3) = Board(0.10, 0.05, 0.60, housingPrice: 2.0, housingOn: true);
         c3.UrbanFlowReal = 1; urban3.FoodMet = 0.2 * urban3.FoodNeed;   // 都市が飢えの線の下で農村より食べられない
         Assert.Equal(0.0, Moved(w3, r3, rural3, urban3, c3));

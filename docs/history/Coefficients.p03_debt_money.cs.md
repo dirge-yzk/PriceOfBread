@@ -292,6 +292,7 @@
 ## SerfMobilityGate
 - コード行 42・元の行 109・派生 いいえ
 - 行の写し：`    public double SerfMobilityGate = 1.0;`
+- (1512) c167sm：焼き込み＝旗と旧の道（0＝門なし）を消した。農村→都市の流れは常に serfFree（農奴解放の梯子）を掛ける。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // 【点火1.0・2026-08-16＝S級梯子r3単独37/70/58】rank3：農奴の移動不能＝都市化フロー（PopDecision 農村→都市方向のみ）に (1−これ)+これ×serfFree を乗算（serfFree=農奴解放 None:0/Limited:0.5/Full:1＝Colonial.cs入植と同じ梯子）。都市→農村は自由＝非対称。露普の都市化が解放後に始まる順序が法から出る。地域間移民(Territory系)への配線は次段（§10記録）

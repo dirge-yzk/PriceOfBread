@@ -479,6 +479,7 @@
 ````
 
 ## L417-419 W 直後 `if (c.SerfGateCoversPool > 0 && c.SerfMobilityGate > 0 && !src.IsUrban)`
+- (1512) c167sm：焼き込み＝今の行は `if (c.SerfGateCoversPool > 0 && !src.IsUrban)`／`flow *= serfFreePool;`（旗 SerfMobilityGate は消した・SerfGateCoversPool は休眠のまま）。
 ````
 // ★C-03（2026-09-03）：農奴は「職探し」でも都市へは出られない（移動証明・人格的隷属）。
 //   ⚠PopDecision の都市化 softmax と**同じ式・同じ梯子**を、同じ向き（農村発）にだけ掛ける。
