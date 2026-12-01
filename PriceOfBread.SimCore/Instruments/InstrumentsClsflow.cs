@@ -1,0 +1,191 @@
+namespace PriceOfBread.SimCore;
+
+// (1496) 計器 clsflow_s：国×階級（Pop.ClassId）×四半期の出生・死・社会移動の道ごとの人数・押し込み・移民の出入り。列の定義は measurements/m1496_20261201_prereg_cf.txt [2]。
+// 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（置き場は ConditionalWeakTable と ThreadStatic・セーブに載らない）。
+// 移りの量は計器が自分で取る（移す前後の POP の Size の差）。出生と死だけは DemoPop の引数（pop_s と同じ出所）。助走中は数えない。
+// 数えない物：徴兵と動員・飢えと戦の死・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。
+public static partial class Instruments
+{
+    internal const string ClsflowHeaderText = "quarter\tyear\tnation\tclassId\tclassName\tsizeK\tbirthsK\tdeathsK\tmoveInK\tmoveOutK"
+        + "\tdischargeOutK\tpromoOutK\tpettyOutK\tartisanDeclineOutK\tjobSearchOutK\tclergyJoinOutK\tclergyExitOutK\triseOutK"
+        + "\triseFromMiddleK\triseFromMerchantK\triseFromArtisanK"
+        + "\tfallOutK\tfallPlacedUpperK\tfallPlacedMiddleK\tfallForcedMiddleK\tfallForcedLowerK\tfallEmptyRegionK"
+        + "\tmidFallOutK\tmidFallPlacedMiddleK\tmidFallPlacedLowerK\tmidFallForcedK\tmidFallEmptyRegionK"
+        + "\tforcedDestFarmerK\tforcedDestWorkerK\tmigrationInK\tmigrationOutK\tageBand0to14MovedK";
+
+    /// <summary>道の札（Meritocracy.Step の移りの場所ごと）。</summary>
+    internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtArtisanDecline = 4, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
+        ClsRtRiseMiddle = 8, ClsRtRiseMerchant = 9, ClsRtRiseArtisan = 10, ClsRtUpperFall = 11, ClsRtMidFall = 12;
+
+    /// <summary>段の札（RouteViaPool の中）：0＝直の Move・1＝FillJobs 同じ階級・2＝FillJobs 1 つ下・3＝席を読まない押し込み・4＝住民 0 の州の行き先。</summary>
+    internal const int ClsStDirect = 0, ClsStFillSame = 1, ClsStFillLower = 2, ClsStForced = 3, ClsStEmpty = 4;
+
+    /// <summary>列の添字（sizeK の後ろ・見出しと同じ順）。</summary>
+    internal const int ClsBirths = 0, ClsDeaths = 1, ClsMoveIn = 2, ClsMoveOut = 3,
+        ClsDischargeOut = 4, ClsPromoOut = 5, ClsPettyOut = 6, ClsArtisanDeclineOut = 7, ClsJobSearchOut = 8, ClsClergyJoinOut = 9, ClsClergyExitOut = 10, ClsRiseOut = 11,
+        ClsRiseFromMiddle = 12, ClsRiseFromMerchant = 13, ClsRiseFromArtisan = 14,
+        ClsFallOut = 15, ClsFallPlacedUpper = 16, ClsFallPlacedMiddle = 17, ClsFallForcedMiddle = 18, ClsFallForcedLower = 19, ClsFallEmpty = 20,
+        ClsMidFallOut = 21, ClsMidPlacedMiddle = 22, ClsMidPlacedLower = 23, ClsMidForced = 24, ClsMidEmpty = 25,
+        ClsForcedFarmer = 26, ClsForcedWorker = 27, ClsMigIn = 28, ClsMigOut = 29, ClsChildMoved = 30, ClsCols = 31;
+
+    /// <summary>国ごとの四半期の蓄え（階級×列・行を書いたら 0 へ戻す）。</summary>
+    internal sealed class ClsAcc
+    {
+        public readonly double[] V = new double[NC * ClsCols];
+        public void Add(int cls, int col, double v) => V[cls * ClsCols + col] += v;
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, ClsAcc> ClsAccs = new();
+    sealed class ClsSink { public System.IO.StreamWriter? W; public readonly System.Collections.Generic.List<string> Peek = new(); }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ClsSink> ClsSinks = new();
+
+    [System.ThreadStatic] static ClsAcc? _clsCur;                 // 社会移動の区間の国の蓄え（区間の外・助走中・表を選んでいない時は null）
+    [System.ThreadStatic] static int _clsRoute, _clsStage, _clsStageCls;
+    [System.ThreadStatic] static double _clsF0, _clsT0, _clsChild0;   // 移す前の出し手・受け手の Size と出し手の 0〜14 歳の人数
+    [System.ThreadStatic] static double _clsMigS0, _clsMigD0;
+    [System.ThreadStatic] static bool _clsMigLive;
+
+    static int ClsId(Pop p) => (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
+    static double ClsChild(Pop p) => p.Size > 0 ? p.AgeShare(0, 15) * p.Size : 0;
+
+    // ---------------------------------------------------------------- 本体の位置から呼ばれる口（呼び手が Instruments.On を読む・移民の 2 本だけは中で読む） ----------------------------------------------------------------
+
+    /// <summary>社会移動（Meritocracy.Step）の頭：この国の蓄えを区間の間だけ立てる。</summary>
+    internal static void ClsBegin(World w)
+    {
+        _clsCur = Wants("clsflow_s") && !w.WarmupFrozen ? ClsAccs.GetValue(w, _ => new ClsAcc()) : null;
+        _clsRoute = ClsRtNone; _clsStage = ClsStDirect;
+    }
+
+    /// <summary>社会移動の末：区間を閉じる。</summary>
+    internal static void ClsEnd() { _clsCur = null; }
+
+    /// <summary>道の札を置く（段は直の Move へ戻す）。</summary>
+    internal static void ClsRoute(int route) { _clsRoute = route; _clsStage = ClsStDirect; }
+
+    /// <summary>RouteViaPool の段の札。<paramref name="cls"/>＝押し込みの受け手の階級の段（0＝下の層・1＝中流）。</summary>
+    internal static void ClsStage(int stage, int cls = 0) { _clsStage = stage; _clsStageCls = cls; }
+
+    /// <summary>1 本の移りの前：出し手と受け手の Size を置く。</summary>
+    internal static void ClsMoveBegin(Pop from, Pop to)
+    {
+        if (_clsCur is null) return;
+        _clsF0 = from.Size; _clsT0 = to.Size; _clsChild0 = ClsChild(from);
+    }
+
+    /// <summary>1 本の移りの後：前後の Size の差を、出し手の階級の行（出）と受け手の階級の行（入り）へ道と段の札で足す。</summary>
+    internal static void ClsMoveEnd(Pop from, Pop to)
+    {
+        var a = _clsCur;
+        if (a is null) return;
+        double outK = _clsF0 - from.Size, inK = to.Size - _clsT0;
+        if (outK == 0 && inK == 0) return;
+        int fc = ClsId(from), tc = ClsId(to);
+        a.Add(fc, ClsMoveOut, outK); a.Add(tc, ClsMoveIn, inK);
+        double child = _clsChild0 - ClsChild(from);
+        if (double.IsFinite(child)) a.Add(fc, ClsChildMoved, child);
+        switch (_clsRoute)
+        {
+            case ClsRtDischarge: a.Add(fc, ClsDischargeOut, outK); break;
+            case ClsRtPromo: a.Add(fc, ClsPromoOut, outK); break;
+            case ClsRtPetty: a.Add(fc, ClsPettyOut, outK); break;
+            case ClsRtArtisanDecline: a.Add(fc, ClsArtisanDeclineOut, outK); break;
+            case ClsRtJobSearch: a.Add(fc, ClsJobSearchOut, outK); break;
+            case ClsRtClergyJoin: a.Add(fc, ClsClergyJoinOut, outK); break;
+            case ClsRtClergyExit: a.Add(fc, ClsClergyExitOut, outK); break;
+            case ClsRtRiseMiddle: a.Add(fc, ClsRiseOut, outK); a.Add(tc, ClsRiseFromMiddle, inK); break;
+            case ClsRtRiseMerchant: a.Add(fc, ClsRiseOut, outK); a.Add(tc, ClsRiseFromMerchant, inK); break;
+            case ClsRtRiseArtisan: a.Add(fc, ClsRiseOut, outK); a.Add(tc, ClsRiseFromArtisan, inK); break;
+            case ClsRtUpperFall:
+                a.Add(fc, ClsFallOut, outK);
+                if (_clsStage == ClsStFillSame) a.Add(fc, ClsFallPlacedUpper, outK);
+                else if (_clsStage == ClsStFillLower) a.Add(fc, ClsFallPlacedMiddle, outK);
+                else if (_clsStage == ClsStForced) { a.Add(fc, _clsStageCls >= 1 ? ClsFallForcedMiddle : ClsFallForcedLower, outK); ClsForcedDest(a, fc, to, outK); }
+                else if (_clsStage == ClsStEmpty) a.Add(fc, ClsFallEmpty, outK);
+                break;
+            case ClsRtMidFall:
+                a.Add(fc, ClsMidFallOut, outK);
+                if (_clsStage == ClsStFillSame) a.Add(fc, ClsMidPlacedMiddle, outK);
+                else if (_clsStage == ClsStFillLower) a.Add(fc, ClsMidPlacedLower, outK);
+                else if (_clsStage == ClsStForced) { a.Add(fc, ClsMidForced, outK); ClsForcedDest(a, fc, to, outK); }
+                else if (_clsStage == ClsStEmpty) a.Add(fc, ClsMidEmpty, outK);
+                break;
+        }
+    }
+
+    static void ClsForcedDest(ClsAcc a, int fc, Pop to, double outK)
+    {
+        if (to.ClassId == PopClass.Peasant) a.Add(fc, ClsForcedFarmer, outK);
+        else if (to.ClassId == PopClass.Worker) a.Add(fc, ClsForcedWorker, outK);
+    }
+
+    /// <summary>出生と死（DemoPop の中から・兵士以外の POP ごと・平常の死）。</summary>
+    static void ClsDemo(World w, Pop p, double births, double deaths)
+    {
+        if (!Wants("clsflow_s") || w.WarmupFrozen) return;
+        var a = ClsAccs.GetValue(w, _ => new ClsAcc());
+        int c = ClsId(p);
+        a.Add(c, ClsBirths, births); a.Add(c, ClsDeaths, deaths);
+    }
+
+    /// <summary>越境の移民（MoveMigrants）の移す前：出し手と受け手の Size を置く。呼び手は On を読まずに呼んでよい。</summary>
+    internal static void ClsMigBegin(Pop sp, Pop dp)
+    {
+        if (!On) return;
+        _clsMigS0 = sp.Size; _clsMigD0 = dp.Size; _clsMigLive = true;
+    }
+
+    /// <summary>越境の移民の移した後：出し手の国の階級の行（出）と受け手の国の階級の行（入り）へ前後の Size の差を足す。呼び手は On を読まずに呼んでよい。</summary>
+    internal static void ClsMigEnd(World src, World dst, Pop sp, Pop dp)
+    {
+        if (!On || !_clsMigLive) return;
+        _clsMigLive = false;
+        if (!Wants("clsflow_s") || src.WarmupFrozen) return;
+        double outK = _clsMigS0 - sp.Size, inK = dp.Size - _clsMigD0;
+        if (outK == 0 && inK == 0) return;
+        ClsAccs.GetValue(src, _ => new ClsAcc()).Add(ClsId(sp), ClsMigOut, outK);
+        ClsAccs.GetValue(dst, _ => new ClsAcc()).Add(ClsId(dp), ClsMigIn, inK);
+    }
+
+    // ---------------------------------------------------------------- 試験の読み口と表 ----------------------------------------------------------------
+
+    /// <summary>試験の読み口：この国の今の蓄えの写し（階級×列・無ければ null）。</summary>
+    internal static double[]? ClsflowSnapshot(World w) => ClsAccs.TryGetValue(w, out var a) ? (double[])a.V.Clone() : null;
+    /// <summary>試験の読み口：蓄えを白紙へ。</summary>
+    internal static void ClsflowReset(World w) => ClsAccs.Remove(w);
+    /// <summary>試験の読み口：直前の四半期に書いた行。</summary>
+    internal static System.Collections.Generic.IReadOnlyList<string> ClsflowPeek(MultiNationSim sim) => ClsSinks.GetValue(sim, _ => new ClsSink()).Peek;
+
+    static void ClsflowTable(MultiNationSim sim, ulong seed, int q)
+    {
+        if (!Wants("clsflow_s") || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
+        var sk = ClsSinks.GetValue(sim, _ => new ClsSink());
+        sk.Peek.Clear();
+        if (sk.W is null) { sk.W = Open("clsflow", seed); sk.W.WriteLine(ClsflowHeaderText); }
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        string qs = q.ToString(inv), ys = sim.Nations[0].World.Year.ToString(inv);
+        var size = new double[NC]; var names = new string?[NC];
+        var sb = new System.Text.StringBuilder();
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World;
+            System.Array.Clear(size); System.Array.Clear(names);
+            foreach (var r in w.Regions) foreach (var p in r.Pops) { int c = ClsId(p); size[c] += p.Size; names[c] ??= p.ClassName; }
+            ClsAccs.TryGetValue(w, out var a);
+            string name = NameOf(w);
+            for (int c = 0; c < NC; c++)
+            {
+                bool any = size[c] != 0;
+                if (!any && a is not null) for (int k = 0; k < ClsCols; k++) if (a.V[c * ClsCols + k] != 0) { any = true; break; }
+                if (!any) continue;
+                sb.Clear();
+                sb.Append(qs).Append('\t').Append(ys).Append('\t').Append(name).Append('\t').Append(c.ToString(inv)).Append('\t').Append(names[c] ?? "").Append('\t').Append(F(size[c]));
+                for (int k = 0; k < ClsCols; k++) sb.Append('\t').Append(F(a is null ? 0 : a.V[c * ClsCols + k]));
+                string line = sb.ToString();
+                sk.W.WriteLine(line); sk.Peek.Add(line);
+            }
+            if (a is not null) System.Array.Clear(a.V);
+        }
+    }
+
+    static void ClsflowClose(MultiNationSim sim) { if (ClsSinks.TryGetValue(sim, out var s)) { s.W?.Dispose(); s.W = null; } }
+}
