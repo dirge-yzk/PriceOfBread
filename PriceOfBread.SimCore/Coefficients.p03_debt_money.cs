@@ -102,7 +102,6 @@ public sealed partial class Coefficients
     public double MonetaryPriceSensitivity = 0.25;  // 物価水準の感応度：P を「広義マネー/実質産出 のトレンド比」へ寄せる速度
     public FractionPerQuarter MonetaryTrendSpeed = FractionPerQuarter.FromQuarter(0.02);        // M/Y トレンドの追従速度（遅い＝secular な産出成長を吸収。小さいほど長期デフレが残り、大きいほど純粋に循環のみ）
     public double PriceLevelFloor = 0.4;            // 物価水準の下限（深いデフレの底＝暴走防止）
-    public double MoTrendInitNeedsGdp = 1.0;        // > 0 のとき World.UpdatePriceLevel は実質 GDP が正でない四半期に M/Y の趨勢の基準を置かない（0＝今の形・番人 MoTrendInitTests）
     public double RegionalPriceLevelWeight = 0.3;   // 地域の現金の厚みの差→物価格差への感応度（0=地域差なし=従来一律）
     public double RegionalPriceLevelMin = 0.7;      // 地域物価乗数の下限（辺境デフレの底）
     public double RegionalPriceLevelMax = 1.45;     // 地域物価乗数の上限（金融中心の物価高の天井）

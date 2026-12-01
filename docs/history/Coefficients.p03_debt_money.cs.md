@@ -674,6 +674,7 @@
 ## MoTrendInitNeedsGdp
 - コード行 90・元の行 238・派生 いいえ
 - 行の写し：`    public double MoTrendInitNeedsGdp = 1.0;`
+- (1507) c166fb：焼き込み＝旗と旧の道（旗 0）を消した。World.UpdatePriceLevel は実質 GDP が正の四半期にだけ趨勢の基準を置く。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(972) c87mt (D) で 1 に点火（AI の案・確証なし・事前登録 measurements/m972_20261108_prereg_mt.txt）：> 0 のとき World.UpdatePriceLevel は実質 GDP が正でない四半期に M/Y の趨勢の基準を置かない（0＝今の形・番人 MoTrendInitTests）
