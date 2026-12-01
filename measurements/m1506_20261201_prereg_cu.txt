@@ -66,3 +66,7 @@ PopDecision.Run の呼び手：SimCore は Simulation.cs:2026 の 1 か所だけ
 [5] 採否
 合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。線は自前の ident と腕を回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。
 入れない物：社会移動の式・UrbanFlowReal（F1）・SerfMobilityGate・clsflow_s をヌル腕と S11 の名簿へ足すこと・fb と za の持ち主のファイル・PopDecision.cs・App・Display・Runner。
+
+追記 1（2026-12-01・口を書く前・試験を回す前の形の直し）
+- ClsUrbEnd の引数は World だけにする（[2] の ClsUrbEnd(World, Region) から Region を外す）。対の 2 つの POP は ClsUrbBegin が ThreadStatic に置くので、後の口は州を読まない＝使わない引数を作らない。Simulation.cs :2026 の字は `if (insPd) Instruments.ClsUrbEnd(World);`。
+- T15・T16 の盤面は 1 本の補助（RunPair）で置く：英仏 2 国の英の、対の 2 つの POP が 1 千人を超える最初の州。住居の費用 0（HousingNeedPerUrban 0）と旗 FamineGateReturnsRural 1 は両方の盤面に置く（T15 は充足 0.95 で門の外）。
