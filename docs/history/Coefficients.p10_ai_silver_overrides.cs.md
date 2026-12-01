@@ -151,6 +151,7 @@
 ## TakeFloorPositive
 - コード行 14・元の行 98・派生 いいえ
 - 行の写し：`    public double TakeFloorPositive = 1.0;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0 と係数なし＝額の床 1e-12）を消した。Pop.Take（重み null の枝）は額が正なら動かす。保有の床（＞1e-9）は残る。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(984) c89dd で 1 に点火（旗 0 の器は ident c89ddz〈判定: 恒等〉）。⑬ 塵の債務（AI の案・確証なし・事前登録 measurements/m984_20261109_prereg_dd.txt）：> 0 のとき Pop.Take（重み null の枝）の額の床を〈動かす額が正なら動かす〉（!(take > 0)）にする。0＝今の形（!(take > 1e-12)）。保有の床（held ＞1e-9）は両方の旗で残す。読むのは払い手の国の係数（World.Transfer が渡す）。
@@ -199,6 +200,7 @@
 ## EmptyPopEstate
 - コード行 20・元の行 104・派生 いいえ
 - 行の写し：`    public double EmptyPopEstate = 1.0;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0＝何もしない）を消した。人の居ない POP の在庫は常に相続へ回す。入れ子の EmptyPopDebtFirst は休眠のまま。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(848) c69eh（2026-11-05 に 1 で点火・0 に戻せば何もしない）：> 0 のとき毎月、人数 ≦1e-12 で在庫が正の POP の在庫を同じ州の人数 ＞1e-12 の POP へ人数の比で移す（EmptyPopEstate.Step・相続の段の前・確証なし・事前登録 measurements/m848_20261105_prereg_eh.txt）。0＝何もしない

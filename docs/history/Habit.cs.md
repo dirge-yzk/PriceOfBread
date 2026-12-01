@@ -3,6 +3,7 @@
 見出しの数字は 1cd66aae5 の行番号。W＝行ぜんたいの注・T＝コードの後ろの注。
 
 ## L3-12 W 直後 `public readonly record struct HabitProfile(bool Forms, double Growth, double Decay, double`
+- (1517) c168g6：焼き込み＝HabitProfile の欄 Logistic は消した（更新は常に形 H）。下の注の Logistic の行は消す前の字。
 ````
 /// <summary>★(342) 段2：財の性質〈習慣性（依存）〉の1行＝習慣の強さ・減衰・上限・害。<see cref="Habit.Of"/> が財ごとに返す。
 /// 習慣性の無い財は全て 0 の既定値（<see cref="Forms"/>＝偽・どの機構も回らない）。値の出所は今は係数のアヘンの行
@@ -40,12 +41,14 @@
 ````
 
 ## L34-35 W 直後 `public static double NextStock(in HabitProfile h, double stock, double perCapita) =>`
+- (1517) c168g6：焼き込み＝今の式は `stock + h.Growth * perCapita * (1 - stock / h.Cap) - h.Decay * stock` の 1 本（旗 OpiumAddictionLogistic は消した）。下の注は消す前の字。
 ````
 /// <summary>1か月の更新後の在庫＝在庫＋習慣の強さ×1人あたり消費−減衰×在庫（0〜上限）。
 /// (820) 形 H（<see cref="HabitProfile.Logistic"/>）：成長の項に (1 − 在庫/上限) を掛ける＝新しく依存になるのは依存でない人の側だけ（在庫/上限＝依存者の割合 h・上限＝依存者 1 人の上乗せの量）。上限 d が +∞ なら (1 − 在庫/d) が 1 になり線形とビットで一致（既定の d は有限の <see cref="Coefficients.OpiumAddictionCap"/>）。</summary>
 ````
 
 ## L38 T `: stock + h.Growth * perCapita - h.Decay * stock, 0, h.Cap, 0);`
+- (1517) c168g6：焼き込み＝旧の線形の枝は消した。下の注は消す前の字。
 ````
 // (739) 群3：NaN は 0
 ````

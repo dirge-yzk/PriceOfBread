@@ -325,6 +325,7 @@
 ## OpiumAddictionLogistic
 - コード行 30・元の行 151・派生 いいえ
 - 行の写し：`    public double OpiumAddictionLogistic = 1;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0＝線形の更新）を消した。依存の更新は常に形 H（成長の項に 1 − 在庫/上限）。HabitProfile.Logistic も消した。下の注は消す前の字。
 - 行頭の注（CR -・最終行の改行 有）：
 ````text
     // 【墓標2026-11-04 (830)・旗の焼き込み】OpiumAddictionCapOff（(771) c6op 段1・既定 0＝蓋 OpiumAddictionCap・正で蓋なし＝d=+∞）を消した＝d は常に OpiumAddictionCap。形 H の下で旗を正にすると d=+∞ で (1−在庫/d)=1 になり形 H が黙って消える罠を持っていた（(820)(826)）。
