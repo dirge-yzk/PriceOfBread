@@ -1,0 +1,268 @@
+引けない	S16-12	Politics.cs:494:RuptureWindowQuartersOnCrush	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S16-15	MultiNationSim.cs:1252:反乱国の国債を統一後の国が引き継ぐ	PriceOfBread.SimCore/MultiNationSim.cs	same=	code=0	cmt=0	
+引けない	S16-17	Simulation.cs:1769:WarArmsDemandPerContact（MilitaryWarMultFromContact は消した＝(1281) c132kx）	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S16-21	Coefficients.cs:3000:FactionForgetQuarters	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S16-31	Politics.cs:657:double strength = f.Size * f.AvgMilitancy * f.Cohesion * silenced	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S16-31	Politics.cs:653:c.ModernEliteSubCensusVoice	PriceOfBread.SimCore/Politics.cs	same=	code=1	cmt=0	InterestGroups.cs
+引けない	S16-38	Politics.cs:550:if (c.RevoltMilitiaRaise > 0)	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S16-38	Diplomacy.cs:859:c.MilitiaCombatValue > 0	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+引けない	S16-40	Coefficients.cs:3020:RevoltAftermathOnWarPath	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S16-48	Coefficients.cs:3065:RevoltCooldownRetire	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-03	Politics.cs:281:w.DefeatShock *= c.DefeatShockKeepPerQuarter	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-13	Politics.cs:199:double dmWar = -c.DynMandateWarWeight	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-15	Coefficients.cs:3141:ClergyMediationPerCapita	PriceOfBread.SimCore/Coefficients.cs	same=	code=2	cmt=0	Coefficients.p09_kingship_tax.cs Politics.cs
+引けない	S15-17	Politics.cs:269:double mandateFloor =	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-17	Coefficients.cs:3106:RedefinedMandateFloor	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-17	Coefficients.cs:3107:RedefinedMandateNcMin	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-21	Politics.cs:289:w.Coercion = w.BaseCoercion	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-22	Politics.cs:286:double warDrain =	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-22	Coefficients.cs:1748:WarRallyCoercion	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-22	Coefficients.cs:1749:WarRallyDecayPoint	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-27	Coefficients.cs:2854:BourgeoisCoupWeight	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=0	Coefficients.p08_audit_soldiers.cs Politics.cs
+引けない	S15-35	Politics.cs:433:bool ratchet =	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-40	Politics.cs:399:RevolutionAwakensNation(w, c)	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-40	Politics.cs:1147:Clamp01(v + c.RevolutionConsciousness	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-40	Coefficients.cs:1729:RevolutionConsciousness	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-41	CrownParliament.cs:128:double conscriptTerm = c.NationBuildConscript	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-41	CrownParliament.cs:132:double crisisMult = 1.0	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-41	CrownParliament.cs:135:double lawCeil = w.EducationLaw switch	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-41	CrownParliament.cs:141:double ncDrive = c.NationBuildAccumRate	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-42	CrownParliament.cs:144:NationConsciousnessDerived	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-42	CrownParliament.cs:192:NationConsciousnessDerived	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-42	Coefficients.cs:3160:NationConsciousnessDerived	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S15-43	CrownParliament.cs:236:static double CivicOpenness(	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-43	CrownParliament.cs:137:double openness = CivicOpenness(w)	PriceOfBread.SimCore/CrownParliament.cs	same=	code=0	cmt=0	
+引けない	S15-45	Politics.cs:400:if (IsSeizure(target)) w.RuptureWindowQuarters	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-45	Politics.cs:494:(int)c.RuptureWindowQuartersOnCrush)	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-45	Politics.cs:121:if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S15-45	Government.cs:946:if (w.RuptureWindowQuarters > 0) return false	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S19-12	Government.cs:954:internal static bool ProtectedLaw(	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S19-12	Coefficients.cs:1730:IrreversibleLaws	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S19-14	Politics.cs:400:if (IsSeizure(target)) w.RuptureWindowQuarters	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S19-14	Government.cs:946:if (w.RuptureWindowQuarters > 0) return false	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S19-16	Government.cs:835:bool ok = net > -MandateMargin(w, a, targetLevel) / costMul	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S19-23	Government.cs:957:PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S19-31	Diplomacy.cs:3162:bool ratifyRefused =	PriceOfBread.SimCore/Diplomacy.cs	same=2748	code=1	cmt=0	
+引けない	S19-42	Government.cs:555:double net = w.PoliticalLockEnabled	PriceOfBread.SimCore/Government.cs	same=403,438	code=2	cmt=0	
+注だけ	S25-01	Coefficients.p04_trade.cs:120:WarDeclareTension	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=117	code=6	cmt=3	Diplomacy.cs InstrumentsWar.cs
+注だけ	S25-03	Diplomacy.cs:963:ThreatTension	PriceOfBread.SimCore/Diplomacy.cs	same=864,973,998	code=4	cmt=8	Coefficients.p05_port_insurance.cs
+注だけ	S25-06	Coefficients.p05_port_insurance.cs:51:EthnicTensionPerMonth	PriceOfBread.SimCore/Coefficients.p05_port_insurance.cs	same=47	code=2	cmt=1	Diplomacy.cs
+形	S25-13	—（DefeatShockTensionRelief は消した＝(1154) c113sw）
+形	S25-13	—（DefeatShockProtectMin は消した＝(1154) c113sw）
+引けない	S25-17	Coefficients.p04_trade.cs:100:AntiHegemonAllianceChance	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=	code=0	cmt=0	
+注だけ	S25-26	Coefficients.p04_trade.cs:117:AISubmitMilRatio	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=	code=4	cmt=2	Coefficients.p06_rank_discovery.cs Diplomacy.cs
+引けない	S25-42	Diplomacy.cs:1285:CountDependents	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+注だけ	S25-43	Diplomacy.cs:2109:CanOfferPeace	PriceOfBread.SimCore/Diplomacy.cs	same=2052,2113,2121	code=3	cmt=1	
+注だけ	S25-44	Diplomacy.cs:2109:CanOfferPeace	PriceOfBread.SimCore/Diplomacy.cs	same=2052,2113,2121	code=3	cmt=1	
+引けない	S25-51	Diplomacy.cs:1285:CountDependents	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+形	S25-53	—（DefeatedShock は消した＝(1154) c113sw）
+注だけ	S25-54	Diplomacy.cs:2035:SubmitLine	PriceOfBread.SimCore/Diplomacy.cs	same=1990,2032,2157	code=3	cmt=1	
+注だけ	S25-55	World.cs:1858:ExpansionCostFor	PriceOfBread.SimCore/World.cs	same=1861	code=1	cmt=2	
+引けない	S25-57	Coefficients.p05_port_insurance.cs:31:AiColonizeChance	PriceOfBread.SimCore/Coefficients.p05_port_insurance.cs	same=	code=0	cmt=0	
+引けない	S25-57	Coefficients.p06_rank_discovery.cs:70:HegemonRestraintFloor	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+引けない	S25-59	Coefficients.p09_kingship_tax.cs:71:UnificationAiPursueChance	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S25-59	Coefficients.p09_kingship_tax.cs:72:UnificationAiCooldownYears	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S25-59	Coefficients.p09_kingship_tax.cs:73:UnificationAiWarGapYears	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S25-72	Coefficients.p06_rank_discovery.cs:100:SubmitProbabilistic	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+注だけ	S25-73	Coefficients.p04_trade.cs:117:AISubmitMilRatio	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=	code=4	cmt=2	Coefficients.p06_rank_discovery.cs Diplomacy.cs
+注だけ	S23-H011	Coefficients.p04_trade.cs:121:MobilizationConscriptFrac	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=118	code=3	cmt=2	Diplomacy.cs Military.cs
+引けない	S23-H013	Coefficients.p10_ai_silver_overrides.cs:11:NationBuildMobilizationWeight	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=	code=0	cmt=0	
+引けない	S23-H013	Coefficients.p07_wiring_prewarm.cs:106:SkillMobilizationRelief	PriceOfBread.SimCore/Coefficients.p07_wiring_prewarm.cs	same=	code=0	cmt=0	
+注だけ	S23-H020	Coefficients.p08_audit_soldiers.cs:121:PeacetimeConscriptGrievance	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=1	
+引けない	S23-H024	Simulation.cs:1769:WarArmsDemandPerContact（MilitaryWarMult・WarMobilizationDepth は (1289) で消した）	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S23-H032	Coefficients.p04_trade.cs:28:MilitaryProcurePriceGateScale	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=	code=0	cmt=0	
+引けない	S23-H038	Coefficients.p08_audit_soldiers.cs:19:MilitarismStrengthBonus	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=0	
+引けない	S23-H038	ArmyShape.cs:179:MilitarismStrengthBonus	PriceOfBread.SimCore/ArmyShape.cs	same=	code=0	cmt=0	
+引けない	S23-X01	Coefficients.p08_audit_soldiers.cs:17:GarrisonProcurement	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=1	
+引けない	S23-X01	Military.cs:168:GarrisonProcurement	PriceOfBread.SimCore/Military.cs	same=	code=0	cmt=1	
+注だけ	S23-X02	Coefficients.p10_ai_silver_overrides.cs:71:NavalFuelPerGauge	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=69	code=4	cmt=3	Diplomacy.cs Military.cs
+注だけ	S18-02	InterestGroups.cs:70:FranchiseVoice	PriceOfBread.SimCore/InterestGroups.cs	same=68,75,85	code=18	cmt=2	Fiscal.cs Ideology.cs InstrumentsCenter.cs InstrumentsFacfloor2.cs InstrumentsIdeology.cs InstrumentsLandsale.cs
+引けない	S18-13	Parliament.cs:128:墓標	PriceOfBread.SimCore/Parliament.cs	same=	code=0	cmt=1	
+引けない	S18-14	Parliament.cs:128:墓標	PriceOfBread.SimCore/Parliament.cs	same=	code=0	cmt=1	
+引けない	S18-15	Parliament.cs:128:墓標	PriceOfBread.SimCore/Parliament.cs	same=	code=0	cmt=1	
+引けない	S18-16	Parliament.cs:131:NonElectedSkipsPlatform	PriceOfBread.SimCore/Parliament.cs	same=	code=0	cmt=0	
+引けない	S18-18	Parliament.cs:13:Bloc	PriceOfBread.SimCore/Parliament.cs	same=224,312	code=178	cmt=9	AiRootSupply.cs BilateralMarket.cs Coefficients.p04_trade.cs Coefficients.p07_wiring_prewarm.cs Coefficients.p09_kingship_tax.cs Diplomacy.cs
+引けない	S18-30	InterestGroups.cs:12:PettyInterestGate	PriceOfBread.SimCore/InterestGroups.cs	same=	code=0	cmt=0	
+引けない	S14-H003	Politics.cs:175:warWeariness	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S14-H003	Politics.cs:171:WarWearinessMilitancy	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S14-H005	FactionSnapshot.cs:67:Math.Max(DiscontentOf(w, p, coord, lawGap), p.Militancy)	PriceOfBread.SimCore/FactionSnapshot.cs	same=	code=0	cmt=0	
+引けない	S14-H010	Politics.cs:544:DesperationMilitancyOverride	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S14-H011	Politics.cs:544:DesperationLayerBlend	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S14-H013	Coefficients.p02_borrow_polity_epidemic.cs:225:UnemploymentMilitancy	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=0	
+注だけ	S14-H014	Coefficients.p02_borrow_polity_epidemic.cs:18:InequalityMilitancy	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=1	
+引けない	S14-H016	Coefficients.cs:258:FamineAbsoluteMilitancy	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=1	
+引けない	S14-H022	Coefficients.p08_audit_soldiers.cs:107:NationalismFromConsciousness	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=0	
+引けない	S14-H023	Ideology.cs:34:DepressionSocialism	PriceOfBread.SimCore/Ideology.cs	same=	code=0	cmt=0	
+引けない	S14-H033	InterestGroups.cs:12:PettyInterestGate	PriceOfBread.SimCore/InterestGroups.cs	same=	code=0	cmt=0	
+注だけ	S14-38	MultiNationSim.cs:713:ExternalPressure	PriceOfBread.SimCore/MultiNationSim.cs	same=373,714	code=12	cmt=1	Coefficients.p06_rank_discovery.cs Coefficients.p07_wiring_prewarm.cs Ideology.cs InstrumentsCenter.cs InstrumentsScalars.cs NationConfig.cs
+引けない	S08-H016	InternationalMarket.cs:114:FreightRevolution	PriceOfBread.SimCore/InternationalMarket.cs	same=	code=0	cmt=0	
+引けない	S02-H001b	Simulation.cs:1436:bool spanStart = _dayInQuarter % hFlow == 0	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S02-H002a	MarketFlow.cs:67:m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)	PriceOfBread.SimCore/MarketFlow.cs	same=	code=0	cmt=0	
+引けない	S02-H004a	Model.cs:675:WarScareTension > c.RivalTensionThreshold	PriceOfBread.SimCore/Model.cs	same=	code=0	cmt=0	
+引けない	S02-H004a	Model.cs:679:c.StockpilePanicWeight * scare	PriceOfBread.SimCore/Model.cs	same=	code=0	cmt=0	
+引けない	S02-H004a	Simulation.cs:1734:warScareTensionNat	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S02-H004a	Simulation.cs:1815:r.WarScareTension = warScareTensionNat	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S02-H004b	MarketFlow.cs:67:region.StockpileFactor(gi, coef)	PriceOfBread.SimCore/MarketFlow.cs	same=	code=0	cmt=0	
+引けない	S02-H006a	MarketFlow.cs:394:double soft = t / System.Math.Pow	PriceOfBread.SimCore/MarketFlow.cs	same=	code=0	cmt=0	
+形	S01-H015	—（硝石丘の枝と NiterBedEnabled・NiterBedProductivity は消した＝(1175) c116cl）
+引けない	S10-H002d	Simulation.cs:2208:baseline * 0.3	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S10-H004	Simulation.cs:2125:HealthcareEducationGate	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+注だけ	S10-H021	PriceOfBread.Tests/DormantIdentityTests.cs:265:FamineAbsoluteThreshold	PriceOfBread.Tests/DormantIdentityTests.cs	same=	code=0	cmt=0	
+引けない	S10-H039b	CrownParliament.cs:122:RadioFill	PriceOfBread.SimCore/CrownParliament.cs	same=	code=3	cmt=1	EconomyStep.cs Model.cs MultiNationSim.cs
+注だけ	S10-H043	PriceOfBread.Tests/DiscontentSplitTests.cs:10:MilLiving	PriceOfBread.Tests/DiscontentSplitTests.cs	same=	code=0	cmt=0	
+形	S11-H003d	—（EduReachFromAdmin は消した＝(1281) c132kx）
+形	S11-H005b	—（TeacherQualityWeight は消した＝(1281) c132kx）
+引けない	S11-H008a	Government.cs:468:internal static bool ProtectedLaw	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S11-H008a	Coefficients.p06_rank_discovery.cs:34:IrreversibleLaws	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+引けない	S11-H008b	Simulation.cs:1724:World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S11-H008c	Government.cs:475:internal static double ReversalCostMul	PriceOfBread.SimCore/Government.cs	same=	code=0	cmt=0	
+引けない	S11-H014b	TechEducation.cs:65:w.TechLevel += adoptRate * (catchupTarget - w.TechLevel)	PriceOfBread.SimCore/TechEducation.cs	same=	code=0	cmt=0	
+引けない	S11-H014i	InternationalMarket.cs:114:FreightRevolution	PriceOfBread.SimCore/InternationalMarket.cs	same=	code=0	cmt=0	
+引けない	S11-H014i	BilateralMarket.cs:673:FreightRevolution	PriceOfBread.SimCore/BilateralMarket.cs	same=	code=0	cmt=0	
+引けない	S12-H005b	Meritocracy.cs:122:if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)	PriceOfBread.SimCore/Meritocracy.cs	same=	code=0	cmt=0	
+引けない	S12-H005b	Coefficients.p10_ai_silver_overrides.cs:29:GuildMobilityDrag	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=	code=0	cmt=0	
+引けない	S12-H006b	Meritocracy.cs:345:if (c.JobPoolTemperature > 0)	PriceOfBread.SimCore/Meritocracy.cs	same=	code=0	cmt=0	
+引けない	S12-H006d	Meritocracy.cs:330:private static double UrbanHeadroom(	PriceOfBread.SimCore/Meritocracy.cs	same=	code=0	cmt=0	
+引けない	S12-H006d	Meritocracy.cs:337:return double.PositiveInfinity	PriceOfBread.SimCore/Meritocracy.cs	same=	code=1	cmt=0	InstrumentsCede.cs
+引けない	S12-H007	Meritocracy.cs:137:JobSearchLiteracyOff	PriceOfBread.SimCore/Meritocracy.cs	same=	code=0	cmt=0	
+引けない	S12-H007	Meritocracy.cs:138:JobSearchLiteracyWeight	PriceOfBread.SimCore/Meritocracy.cs	same=	code=0	cmt=0	
+引けない	S12-H007	Coefficients.p03_debt_money.cs:51:JobSearchLiteracyOff	PriceOfBread.SimCore/Coefficients.p03_debt_money.cs	same=	code=0	cmt=0	
+引けない	S12-H009	EconomyStep.cs:2519:if (coef.ServiceUnemployment > 0)	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S12-H009	EconomyStep.cs:2528:sp.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(coef.ServiceUnemployment * unsold))	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S12-H009	Coefficients.p03_debt_money.cs:50:ServiceUnemployment	PriceOfBread.SimCore/Coefficients.p03_debt_money.cs	same=	code=0	cmt=1	
+形	S12-H016a	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx）
+形	S12-H016b	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx）
+形	S21-20	—（DevaluationCapReliefExp は消した＝(1281) c132kx）
+注だけ	S06-02	EconomyStep.cs:2432:ServiceUnemployment	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=1	
+注だけ	S06-04	Coefficients.p02_borrow_polity_epidemic.cs:18:CrimeSatPenalty	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=1	
+引けない	S06-14	Diplomacy.cs:1257:d.GdpPerMonth	PriceOfBread.SimCore/Diplomacy.cs	same=1030,1270	code=4	cmt=1	MultiNationSim.cs Simulation.cs
+引けない	S06-21	EconomyStep.cs:866:DevelopmentMemory > 0 && !indOff	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S06-21	EconomyStep.cs:869:DevelopmentPeak	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S13-05	SelfPlay.cs:528:ImmigrationRestrictionPrefScale	PriceOfBread.SimCore/SelfPlay.cs	same=	code=2	cmt=0	Coefficients.p08_audit_soldiers.cs PolicyPreferences.cs
+注だけ	S13-07	Territory.cs:86:AbsorbCap	PriceOfBread.SimCore/Territory.cs	same=	code=0	cmt=1	
+引けない	S13-29	MultiNationSim.cs:1410:Territory.Holding	PriceOfBread.SimCore/MultiNationSim.cs	same=	code=1	cmt=0	Instruments.cs
+注だけ	S13-39	MultiNationSim.cs:1409:ImmigrationReceiveCapPerQuarter	PriceOfBread.SimCore/MultiNationSim.cs	same=	code=5	cmt=1	Coefficients.p08_audit_soldiers.cs InstrumentsMigcap.cs Territory.cs
+注だけ	S13-41	Territory.cs:71:EraFactor	PriceOfBread.SimCore/Territory.cs	same=	code=2	cmt=6	Coefficients.p10_ai_silver_overrides.cs InstrumentsMigcap.cs
+形	S26-40	—（消した＝(1251) c127kc・★(1254)）
+形	S26-41	—（ColonialResources・ColonialAccess・ColonialAccess() は消した＝(1251) c127kc）
+注だけ	S26-42	Diplomacy.cs:90:捕囚	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=2	
+注だけ	S28-01	Simulation.cs:1799:HarvestFactor	PriceOfBread.SimCore/Simulation.cs	same=36,1675,1676,1678,1679,1680,1798	code=18	cmt=7	EconomyStep.cs InstrumentsSubst.cs Model.cs SelfPlay.cs World.cs
+引けない	S28-07	Coefficients.p02_borrow_polity_epidemic.cs:72:CropDiseaseChance	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=0	
+引けない	S28-07	Coefficients.p02_borrow_polity_epidemic.cs:73:CropDiseaseSeverity	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=0	
+引けない	S28-07	Coefficients.p02_borrow_polity_epidemic.cs:74:CropDiseaseRecovery	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=0	
+引けない	S28-07	Simulation.cs:1698:CropDiseaseChance	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S28-07	Catalog.cs:218:IsDiseaseProneCrop	PriceOfBread.SimCore/Catalog.cs	same=	code=0	cmt=0	
+引けない	S28-30	Simulation.cs:55:HarvestRng	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S03-H021	Coefficients.cs:2835:ScarceCountsIncludeColonies	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S03-H021	Coefficients.cs:1344:ScarceMineralGate	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S04-H001	Coefficients.cs:559:OldLaborFactor	PriceOfBread.SimCore/Coefficients.cs	same=	code=5	cmt=0	Coefficients.p02_borrow_polity_epidemic.cs EconomyStep.cs InstrumentsLwk.cs InstrumentsPricecost.cs
+引けない	S04-H007	Coefficients.cs:2474:PanicBuyWeight	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=1	Coefficients.p08_audit_soldiers.cs EconomyStep.cs
+引けない	S04-H015	Coefficients.cs:2076:HousingMigrationFriction	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=0	Coefficients.p07_wiring_prewarm.cs Instruments.cs Territory.cs
+引けない	S04-H015	Coefficients.cs:2074:HousingNeedPerUrban	PriceOfBread.SimCore/Coefficients.cs	same=	code=7	cmt=0	Coefficients.p07_wiring_prewarm.cs EconomyStep.cs InstrumentsUrx.cs PopDecision.cs
+引けない	S04-H015	Coefficients.cs:2075:HousingUrbanThreshold	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=1	Coefficients.p07_wiring_prewarm.cs InstrumentsUrx.cs PopDecision.cs
+引けない	S05-H009	EconomyStep.cs:1099:ConsRail	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S05-H009	EconomyStep.cs:2089:railGot	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S05-H017	EconomyStep.cs:2637:MilitaryProcurePriceGateScale	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S05-H019	Military.cs:168:GarrisonProcurement	PriceOfBread.SimCore/Military.cs	same=	code=0	cmt=1	
+引けない	S05-H028	EconomyStep.cs:823:ColonialResources	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S05-29	EconomyStep.cs:1099:ConsRail	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S05-31	EconomyStep.cs:823:ColonialResources	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S09-H020	Coefficients.cs:2710:TradeWeightBase	PriceOfBread.SimCore/Coefficients.cs	same=	code=5	cmt=0	Coefficients.p08_audit_soldiers.cs MultiNationSim.cs
+注だけ	S27-H001	Coefficients.p08_audit_soldiers.cs:106:DominanceSpeed	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=1	
+引けない	S27-H006	Coefficients.p10_ai_silver_overrides.cs:63:SecessionConsciousnessWeight	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=	code=0	cmt=0	
+注だけ	S27-H009	Coefficients.p08_audit_soldiers.cs:106:DominanceSpeed	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=1	
+形	S27-H011	—（消した＝(956) c85hs・SimCore の grep 0）
+引けない	S27-H012	Politics.cs:962:DominanceSpeed	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=1	
+注だけ	S27-H016	Coefficients.p08_audit_soldiers.cs:121:PeacetimeConscriptGrievance	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=1	
+引けない	S27-H021	Coefficients.p10_ai_silver_overrides.cs:63:SecessionConsciousnessWeight	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=	code=0	cmt=0	
+形	S27-H032	—（武力の解錠の器は消した＝(551) gc1・ForceUnlock の grep 0）
+引けない	S27-H041	Coefficients.p05_port_insurance.cs:31:AiColonizeChance	PriceOfBread.SimCore/Coefficients.p05_port_insurance.cs	same=	code=0	cmt=0	
+引けない	S27-H041	Coefficients.p06_rank_discovery.cs:70:HegemonRestraintFloor	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+形	S27-H057	—（消した＝(1081) c103dm）
+引けない	S17-H028	Coefficients.cs:2838:CoalitionClosenessFloor	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=0	Coefficients.p08_audit_soldiers.cs PowerAffinity.cs
+引けない	S18-H008	Coefficients.cs:1784:ManifestoCreditDecay	PriceOfBread.SimCore/Coefficients.cs	same=	code=2	cmt=0	Coefficients.p06_rank_discovery.cs Parliament.cs
+引けない	S18-H023	Coefficients.cs:2852:LaborMilitancyConcession	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=0	Coefficients.p08_audit_soldiers.cs PolicyPreferences.cs
+引けない	S18-H025	Coefficients.cs:2851:PensionOldWeight	PriceOfBread.SimCore/Coefficients.cs	same=	code=3	cmt=0	Coefficients.p08_audit_soldiers.cs InstrumentsPopPref.cs PolicyPreferences.cs
+注だけ	S22-H002	Fiscal.cs:216:GoldSuspendMinFundingRatio	PriceOfBread.SimCore/Fiscal.cs	same=215	code=3	cmt=3	Coefficients.p03_debt_money.cs InstrumentsArrears.cs
+形	S22-H007	—（MintBuysAtMarket は既定 1.0 を焼き込んで消した＝(1168) c115sb）
+形	S22-H043	—（CoercionUpkeepRate の grep 0＝(135) で消した）
+形	S22-H044	—（BondRateDebtQuad の grep 0＝(96) で消した）
+形	S22-H047	—（CreditDemandDriven の grep 0＝(82) で消した）
+形	S22-H049	—（FiscalQuarterlyGating の grep 0）
+形	S22-H050	—（MintFloorRespectsReserve の SimCore の grep 0＝(210) で器ごと消した）
+形	S22-H052	—（SilverParityFromRatio は既定 1.0 を焼き込んで消した＝(1168) c115sb）
+引けない	S23-H013	Coefficients.cs:3281:NationBuildMobilizationWeight	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S23-H013	Coefficients.cs:2229:SkillMobilizationRelief	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S23-H020	Coefficients.cs:2776:PeacetimeConscriptGrievance	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=1	
+引けない	S23-H032	Coefficients.cs:1116:MilitaryProcurePriceGateScale	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+引けない	S23-H038	Coefficients.cs:2496:MilitarismStrengthBonus	PriceOfBread.SimCore/Coefficients.cs	same=	code=0	cmt=0	
+注だけ	S24-H001	Coefficients.p04_trade.cs:120:WarDeclareTension	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=117	code=6	cmt=3	Diplomacy.cs InstrumentsWar.cs
+注だけ	S24-H003	Coefficients.p04_trade.cs:117:AISubmitMilRatio	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=	code=4	cmt=2	Coefficients.p06_rank_discovery.cs Diplomacy.cs
+注だけ	S24-H014	World.cs:1802:InvadeMilitaryFactor	PriceOfBread.SimCore/World.cs	same=1803	code=3	cmt=1	Coefficients.p04_trade.cs InstrumentsWar.cs
+引けない	S24-H017	Coefficients.p09_kingship_tax.cs:72:UnificationAiCooldownYears	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S24-H017	Coefficients.p09_kingship_tax.cs:71:UnificationAiPursueChance	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S24-H017	Coefficients.p09_kingship_tax.cs:73:UnificationAiWarGapYears	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S24-H020	Coefficients.p04_trade.cs:122:WarLuck	PriceOfBread.SimCore/Coefficients.p04_trade.cs	same=	code=0	cmt=1	
+引けない	S24-H020	Diplomacy.cs:2360:luck	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+引けない	S24-H021	Diplomacy.cs:2365:luck	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+引けない	S24-H036	Coefficients.p02_borrow_polity_epidemic.cs:95:WarWearinessMilitancy	PriceOfBread.SimCore/Coefficients.p02_borrow_polity_epidemic.cs	same=	code=0	cmt=0	
+引けない	S24-H036	Politics.cs:171:WarWearinessMilitancy	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+引けない	S24-H037	Coefficients.p06_rank_discovery.cs:45:WarRallyCoercion	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+引けない	S24-H037	Coefficients.p06_rank_discovery.cs:46:WarRallyDecayPoint	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+引けない	S24-H037	Politics.cs:287:WarRallyCoercion	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+注だけ	S24-H045	Diplomacy.cs:2718:ReparationGdpFraction	PriceOfBread.SimCore/Diplomacy.cs	same=2722,2733	code=5	cmt=1	Coefficients.p04_trade.cs InstrumentsCpeace.cs InstrumentsCpmed.cs
+注だけ	S24-H048	Diplomacy.cs:2640:CessionMaxDistanceKm	PriceOfBread.SimCore/Diplomacy.cs	same=2653,2891,2893,2895	code=7	cmt=1	Coefficients.p05_port_insurance.cs InstrumentsCess.cs
+注だけ	S24-H049	Diplomacy.cs:2666:PromoteColonyToRegion	PriceOfBread.SimCore/Diplomacy.cs	same=2024	code=3	cmt=3	MultiNationSim.cs Simulation.cs
+注だけ	S24-H050	Diplomacy.cs:2671:ColonyCaptureBudget	PriceOfBread.SimCore/Diplomacy.cs	same=2614	code=3	cmt=1	Coefficients.p05_port_insurance.cs InstrumentsCpeace.cs
+注だけ	S24-H053	Diplomacy.cs:2640:CessionMaxDistanceKm	PriceOfBread.SimCore/Diplomacy.cs	same=2653,2891,2893,2895	code=7	cmt=1	Coefficients.p05_port_insurance.cs InstrumentsCess.cs
+引けない	S24-H057	Diplomacy.cs:1285:CountDependents	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+引けない	S24-H072	Coefficients.p08_audit_soldiers.cs:17:GarrisonProcurement	PriceOfBread.SimCore/Coefficients.p08_audit_soldiers.cs	same=	code=0	cmt=1	
+注だけ	S24-H072	Simulation.cs:1750:GarrisonProcurement	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=1	
+注だけ	S24-H073	Coefficients.p10_ai_silver_overrides.cs:71:NavalFuelPerGauge	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=69	code=4	cmt=3	Diplomacy.cs Military.cs
+引けない	S24-H074	Coefficients.p06_rank_discovery.cs:100:SubmitProbabilistic	PriceOfBread.SimCore/Coefficients.p06_rank_discovery.cs	same=	code=0	cmt=0	
+引けない	S24-H074	Diplomacy.cs:1387:SubmitProbabilistic	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+引けない	S24-H079	Coefficients.p09_kingship_tax.cs:47:MilitiaCombatValue	PriceOfBread.SimCore/Coefficients.p09_kingship_tax.cs	same=	code=0	cmt=0	
+引けない	S24-H079	Diplomacy.cs:785:MilitiaCombatValue	PriceOfBread.SimCore/Diplomacy.cs	same=	code=0	cmt=0	
+形	S04-P01	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx）
+引けない	S03-08	EconomyStep.cs:1141:ProfitFactor(s, price, mc, coef)	PriceOfBread.SimCore/EconomyStep.cs	same=2634	code=2	cmt=0	ProductionDiag.cs
+引けない	S03-08	EconomyStep.cs:1147:coef.SupplyAdjustSpeed	PriceOfBread.SimCore/EconomyStep.cs	same=825,2640	code=2	cmt=0	
+引けない	S03-09	EconomyStep.cs:1146:InventoryAdjust(region, s.GoodId, coef)	PriceOfBread.SimCore/EconomyStep.cs	same=2638	code=2	cmt=0	ProductionDiag.cs
+引けない	S03-14	EconomyStep.cs:1160:coef.TargetStockFloor	PriceOfBread.SimCore/EconomyStep.cs	same=823,2647,2687	code=5	cmt=0	MarketFlow.cs ProductionDiag.cs
+引けない	S03-19	EconomyStep.cs:2521:coef.GridKeepPerMonth	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S03-26	EconomyStep.cs:982:coef.DevelopmentMemory > 0 && !indOff	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S03-31	Coefficients.p10_ai_silver_overrides.cs:290:RentScarcityElasticity	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=	code=0	cmt=0	
+引けない	S03-32	EconomyStep.cs:1055:harvestMul *= ch[s.GoodId]	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+引けない	S03-34	Simulation.cs:738:c.ScarceMineralGate	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S03-34	Simulation.cs:739:c.ScarceCountsIncludeColonies	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S04-06	Politics.cs:557:RevoltMilitiaRaise	PriceOfBread.SimCore/Politics.cs	same=	code=0	cmt=0	
+形	S04-10	—（StapleDemandRebalance は消した＝(1281) c132kx）
+引けない	S04-10	EconomyStep.cs:1905:fdNorm	PriceOfBread.SimCore/EconomyStep.cs	same=	code=0	cmt=0	
+形	S04-24	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx）
+形	S04-33	—（EduReachFromAdmin は消した＝(1281) c132kx）
+引けない	S04-47	CrownParliament.cs:122:RadioFill	PriceOfBread.SimCore/CrownParliament.cs	same=	code=3	cmt=1	EconomyStep.cs Model.cs MultiNationSim.cs
+引けない	S09-05	BilateralMarket.cs:812:IsolationExportFactor	PriceOfBread.SimCore/BilateralMarket.cs	same=26,31	code=2	cmt=0	
+引けない	S09-17	BilateralMarket.cs:813:LeakFraction	PriceOfBread.SimCore/BilateralMarket.cs	same=27,983,1094	code=6	cmt=1	Contraband.cs EconomyStep.cs Simulation.cs
+引けない	S09-28	Simulation.cs:2548:TradeAccess	PriceOfBread.SimCore/Simulation.cs	same=	code=5	cmt=1	BilateralMarket.cs Diplomacy.cs MultiNationSim.cs World.cs
+注だけ	S09-30	MultiNationSim.cs:1348:TradeWeight	PriceOfBread.SimCore/MultiNationSim.cs	same=28,82,101,409,682,1159,1349,1364	code=16	cmt=4	Coefficients.p08_audit_soldiers.cs Diplomacy.cs SelfPlay.cs
+引けない	S09-38	Program.cs:724:transportdump	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-38	Program.cs:2781:transprobe	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-38	Program.cs:435:transportsplit	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-39	Program.cs:3090:seagraph	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-39	Program.cs:3314:landgraph	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-39	Program.cs:3202:landaudit	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-40	Program.cs:2961:reachprobe	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-40	Program.cs:2518:pairprobe	PriceOfBread.App/Program.cs	same=	code=0	cmt=1	
+引けない	S09-41	Program.cs:1274:tradeprobe	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-41	Program.cs:1311:tradewhy	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-41	Program.cs:2488:tariffprobe	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S09-42	Program.cs:535:timeprobe	PriceOfBread.App/Program.cs	same=	code=0	cmt=0	
+引けない	S29-09	OpeningBake.cs:188:sim.RebaselineInvariants	ファイル無し	same=	code=0	cmt=0	
+注だけ	S29-45	PriceOfBread.Runner/Program.cs:5445:海軍力の順位（2026-08-01	PriceOfBread.Runner/Program.cs	same=	code=0	cmt=0	
+注だけ	S29-71	PriceOfBread.Runner/Program.cs:5561:Search再	PriceOfBread.Runner/Program.cs	same=	code=0	cmt=0	
+注だけ	S29-77	DormantIdentityTests.cs:236:削除2026-09-26（棚卸し fis-22）	PriceOfBread.Tests/DormantIdentityTests.cs	same=	code=0	cmt=0	
+引けない	S29-82	Simulation.cs:60:Simulation.Probe と Runner の drift	PriceOfBread.SimCore/Simulation.cs	same=	code=0	cmt=0	
+引けない	S29-83	MechanismProbe.cs:19:Eval＝「その機構を試した回数」	PriceOfBread.SimCore/MechanismProbe.cs	same=	code=0	cmt=0	
+注だけ	S29-85	Instruments.cs:484:同じ行・同じ述語を標準の計器へ畳んだ	PriceOfBread.SimCore/Instruments/Instruments.cs	same=	code=0	cmt=1	
+引けない	S29-90	Coefficients.p10_ai_silver_overrides.cs:371:PopBudgetRelax（POP	PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs	same=	code=0	cmt=0	
+引けない	S29-94	SaveGame.cs:85:再帰深度	PriceOfBread.SimCore/SaveGame.cs	same=	code=0	cmt=0	
+注だけ	S29-96	GameViewModel.SaveMenu.cs:16:F5=クイックセーブ	PriceOfBread.App/ViewModels/GameViewModel.SaveMenu.cs	same=	code=0	cmt=0	
