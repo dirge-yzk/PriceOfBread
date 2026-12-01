@@ -29,6 +29,7 @@ public class CpwdftInstrumentTests
             var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
             france = Instruments.NameOf(fr);
             uk.ExchangeRate = 1.0; fr.ExchangeRate = 1.0;
+            foreach (var w in new[] { uk, fr }) { w.Coef.CapitalFlightRatePerQuarter = new RatePerQuarter(0); w.Coef.CapitalDividendRatePerQuarter = new RatePerQuarter(0.02); }   // 計器の写しは国の係数を読む（World.Coef は国ごと）
             foreach (var w in new[] { uk, fr }) { w.ForeignIntPaidThisQuarter = 0; w.ForeignCapitalIn = default; w.CapitalAbroad = default; }
             double s = CapitalMarket.InvestorSavings(fr);
             Assert.True(s > 0, "前提が崩れた：仏の投資家の貯蓄が 0");
