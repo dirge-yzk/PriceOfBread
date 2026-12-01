@@ -17,11 +17,12 @@ P('coupgate_route', 'route', 'rows', 'seeds_with')
 for k in sorted(rc, key=int): P('coupgate_route', k, rc[k], len(rcs[k]))
 # 2) 運動体（dcont）
 mut_q = 0; gate_q = 0; strong_q = 0; rq = 0; revolts = 0; strike_q = 0; nat_mut = set(); nat_gate=set(); nat_strong=set(); nat_rev=set()
-maxcoh = 0.0
+maxcoh = 0.0; no_mut = False
 for s in seeds:
     last = {}
     for r in rows('dcont', s):
         rq += 1
+        if 'factionsMutatedCount' not in r: no_mut = True   # (1504) 列は (1492) で消えた＝列が無い生では 0 でなく〈列なし〉と出す
         if int(r.get('factionsMutatedCount') or 0) > 0: mut_q += 1; nat_mut.add(r['nation'])
         if int(r['facCohGateCount']) > 0: gate_q += 1; nat_gate.add(r['nation'])
         if int(r['facStrongCount']) > 0: strong_q += 1; nat_strong.add(r['nation'])
@@ -31,7 +32,7 @@ for s in seeds:
     for n, v in last.items():
         revolts += v
         if v > 0: nat_rev.add(n)
-P('dcont', 'rows', rq); P('dcont', 'q_mutated>0', mut_q, 'nations', len(nat_mut)); P('dcont', 'q_cohGate>0', gate_q, 'nations', len(nat_gate))
+P('dcont', 'rows', rq); P('dcont', 'q_mutated>0', '列なし' if no_mut else mut_q, 'nations', '列なし' if no_mut else len(nat_mut)); P('dcont', 'q_cohGate>0', gate_q, 'nations', len(nat_gate))
 P('dcont', 'q_strong>0', strong_q, 'nations', len(nat_strong)); P('dcont', 'factionRevoltsCum_sum_final(計器国)', revolts, 'nations', len(nat_rev)); P('dcont', 'maxCohesion', maxcoh); P('dcont', 'q_strikeRegions>0', strike_q)
 # 3) prdf の蜂起
 tc = collections.Counter(); rn = 0

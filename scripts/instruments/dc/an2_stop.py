@@ -75,12 +75,15 @@ def arm_summary(tag, dc_rows):
     print('   運動体の数（足切り後）の平均 旧 %.2f・闘争度だけ %.2f・新 %.2f'
           % (st.mean([fl(r['clusterCountOld']) for r in q] or [0]), st.mean([fl(r['clusterCountMil']) for r in q] or [0]), st.mean([fl(r['clusterCountNew']) for r in q] or [0])))
     g = [fl(r['facCohGateCount']) for r in q]
-    m3 = [fl(r.get('facCohMutCount', 0)) for r in q]   # (1498) 列は消えた＝古い生だけにある
+    # (1504) 消えた列（facCohMutCount は (1498)・factionsMutatedCount は (1492)）は古い生だけにある＝列が無い生では 0 でなく〈列なし〉と出す（行が 1 本も無い時は前と同じ 0）
+    no_m3 = bool(dc_rows) and 'facCohMutCount' not in dc_rows[0]
+    no_mut = bool(dc_rows) and 'factionsMutatedCount' not in dc_rows[0]
+    m3 = [fl(r.get('facCohMutCount', 0)) for r in q]
     sg = [fl(r['facStrongCount']) for r in q]
     rr = [fl(r['strengthRatioMaxIndex']) for r in q]
-    print('   結束の門 ≧0.8 の運動体が居る行 %d（延べ %d）・≧0.3 の居る行 %d（延べ %d）・戦力が保持力＋郷勇を超える運動体の居る行 %d（延べ %d）・戦力比の最大 p99 %.2f max %.2f'
-          % (sum(1 for v in g if v > 0), sum(g), sum(1 for v in m3 if v > 0), sum(m3), sum(1 for v in sg if v > 0), sum(sg), p(rr, .99), max(rr or [0])))
-    print('   永続した運動体の変異 max %.0f・結束 max %.3f' % (max([fl(r.get('factionsMutatedCount', 0)) for r in q] or [0]), max([fl(r['factionsMaxCohesionIndex']) for r in q] or [0])))
+    print('   結束の門 ≧0.8 の運動体が居る行 %d（延べ %d）・≧0.3 の居る行 %s・戦力が保持力＋郷勇を超える運動体の居る行 %d（延べ %d）・戦力比の最大 p99 %.2f max %.2f'
+          % (sum(1 for v in g if v > 0), sum(g), '列なし' if no_m3 else '%d（延べ %d）' % (sum(1 for v in m3 if v > 0), sum(m3)), sum(1 for v in sg if v > 0), sum(sg), p(rr, .99), max(rr or [0])))
+    print('   永続した運動体の変異 max %s・結束 max %.3f' % ('列なし' if no_mut else '%.0f' % max([fl(r.get('factionsMutatedCount', 0)) for r in q] or [0]), max([fl(r['factionsMaxCohesionIndex']) for r in q] or [0])))
 
 
 if __name__ == '__main__':
