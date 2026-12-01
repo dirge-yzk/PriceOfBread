@@ -85,7 +85,6 @@ public static partial class Instruments
         double lnCeil = System.Math.Log(c.PriceCeilFactor), lnFloor = -System.Math.Log(c.PriceFloorFactor);
         foreach (var r in w.Regions)
         {
-            if (r.State != RegionState.Active) continue;
             var a = PcMonthAccs.GetValue(r, _ => new PcMonthAcc());
             int gc = r.Markets.Length; a.Size(gc);
             int mi = a.Months < PcMonthsMax ? a.Months : PcMonthsMax - 1;

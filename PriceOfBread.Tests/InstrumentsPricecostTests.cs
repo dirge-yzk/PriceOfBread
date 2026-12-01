@@ -369,7 +369,7 @@ public class InstrumentsPricecostTests
                 for (int q = 0; q < Quarters; q++)
                 {
                     sim.StepQuarter();
-                    if (q == 3) foreach (var n in sim.Nations) active[Instruments.NameOf(n.World)] = n.World.Regions.Count(r => r.State == RegionState.Active);
+                    if (q == 3) foreach (var n in sim.Nations) active[Instruments.NameOf(n.World)] = n.World.Regions.Count;
                     Instruments.Quarter(sim, Seed, q);
                 }
             }
@@ -502,7 +502,7 @@ public class InstrumentsPricecostTests
         try
         {
             var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1791UL) { DiplomacyFrozen = true };
-            var w = sim.Nations[0].World; var r = w.Regions.First(x => x.State == RegionState.Active);
+            var w = sim.Nations[0].World; var r = w.Regions.First();
             Assert.False(Instruments.PcYear(w.Year), "盤面の前提：書かない年");
             try
             {
