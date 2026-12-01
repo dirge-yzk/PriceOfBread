@@ -1,0 +1,12 @@
+# 木 d71f08e97・台本 scripts/instruments/c167zl/ledger_check.py・μ3 の錨 Politics.cs:454:private static bool RaiseRevolt(・μ1/μ2/μ4 の印 —（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082）
+名	終了コード	門1	引けない錨	消した印	理由ごと	基との差の行
+基（d71f08e97 の台帳）	1	落ちる	27	134	{'印にコミットが無い': 16, '形が違う': 11}	—
+mu1（基に当てた）	1	落ちる	28	133	{'印にコミットが無い': 16, '印のコミットが引けない': 1, '形が違う': 11}	引けない: S16-12 —（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・0000000a1） 印のコミットが引けない
+mu2（基に当てた）	1	落ちる	28	133	{'印にコミットが無い': 16, '形が違う': 12}	引けない: S16-12 （RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082） 形が違う
+mu3（基に当てた）	1	落ちる	28	134	{'印にコミットが無い': 16, '形が違う': 11, '行に名が無い': 1}	引けない: S16-01 Politics.cs:455:private static bool RaiseRevolt( 行に名が無い
+mu4（基に当てた）	1	落ちる	28	133	{'印にコミットが無い': 17, '形が違う': 11}	引けない: S16-12 —（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk） 印にコミットが無い
+27 本に仮の SHA を足した写し	1	通る	0	161	{}	—
+mu1（27 本を足した写しに当てた）	1	落ちる	1	160	{'印のコミットが引けない': 1}	引けない: S16-12 —（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・0000000a1） 印のコミットが引けない
+mu2（27 本を足した写しに当てた）	1	落ちる	1	160	{'形が違う': 1}	引けない: S16-12 （RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082） 形が違う
+mu3（27 本を足した写しに当てた）	1	落ちる	1	161	{'行に名が無い': 1}	引けない: S16-01 Politics.cs:455:private static bool RaiseRevolt( 行に名が無い
+mu4（27 本を足した写しに当てた）	1	落ちる	1	160	{'印にコミットが無い': 1}	引けない: S16-12 —（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk） 印にコミットが無い
