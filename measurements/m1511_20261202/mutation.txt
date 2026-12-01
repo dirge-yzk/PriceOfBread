@@ -1,0 +1,65 @@
+# (1511) c167cb 突然変異 木=47e4e2278 2026-12-02 00:46:23
+new mu0 rc=0 成功!   -失敗:     0、合格:    16、スキップ:     0、合計:    16、期間: 1
+new mu1 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 6
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+    文 都市の行の ruralUrbanInK 13.428149177996756 ≠ 増え 13.563787048481572
+    文 (0, イギリス)：農村と都市の移りの入りの和 563.1658415 ≠ 出の和 568.8543854
+    文 農村の行の ruralUrbanInK 15.741514289001557 ≠ 増え 15.900519483839162
+new mu2 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 7
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+    文 農村の行の ruralUrbanOutK 13.428149177996644 ≠ 減り 13.563787048478844
+    文 (0, イギリス)：農村と都市の移りの入りの和 568.8543854 ≠ 出の和 563.1658415
+    文 都市の行の ruralUrbanOutK 15.741514289001671 ≠ 減り 15.900519483840071
+new mu3 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [2 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+    文 都市の行の ruralUrbanInK 13.56514342718642 ≠ 増え 13.563787048481572
+    文 (0, イギリス)：農村と都市の移りの入りの和 568.9112708 ≠ 出の和 568.8543854
+    文 農村の行の ruralUrbanInK 15.902109535788341 ≠ 増え 15.900519483839162
+old mu0 rc=0 成功!   -失敗:     0、合格:    16、スキップ:     0、合計:    16、期間: 8
+old mu1 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 7
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+    文 都市の行の ruralUrbanInK 13.428149177996756 ≠ 増え 13.563787048481572
+    文 イギリス 四半期 1 階級 1：大きさの差 481.0870178562691 ≠ 列の和 477.896553751
+    文 農村の行の ruralUrbanInK 15.741514289001557 ≠ 増え 15.900519483839162
+old mu2 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 9
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+    文 農村の行の ruralUrbanOutK 13.428149177996644 ≠ 減り 13.563787048478844
+    文 イギリス 四半期 1 階級 2：大きさの差 -448.6970436977663 ≠ 列の和 -445.5065795628
+    文 都市の行の ruralUrbanOutK 15.741514289001671 ≠ 減り 15.900519483840071
+old mu3 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 9
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+    文 都市の行の ruralUrbanInK 13.56514342718642 ≠ 増え 13.563787048481572
+    文 フランス 四半期 1 階級 1：大きさの差 162.43920410533974 ≠ 列の和 162.46246414150392
+    文 農村の行の ruralUrbanInK 15.902109535788341 ≠ 増え 15.900519483839162
+# μ4（追記 1）2026-12-02 00:50:12
+new mu4 rc=1 失敗!   -失敗:    13、合格:     3、スキップ:     0、合計:    16、期間: 9
+  （new の赤 13 本＝old の赤 11 本＋T15・T16。名は下）
+<   失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の入りに入る 
+<   失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の入りに入る 
+    文 (1511) 出と入りが合わない：農村の行の ruralUrbanOutK 13.563787048481458 ≠ 都市の行の ruralUrbanInK 13.42814917799683
+    文 (1511) 出と入りが合わない：都市の行の ruralUrbanOutK 15.900519483840071 ≠ 農村の行の ruralUrbanInK 15.741514289001543
+old mu4 rc=1 失敗!   -失敗:    11、合格:     5、スキップ:     0、合計:    16、期間: 4
+  old の赤 11 本は全て同じ文：
+    文 PriceOfBread.SimCore.InvariantViolationException : 人口保存：総人口が想定 47585.37631442277（基準16363.8＋増減31222）から 47582.04041566491 へ乖離
+# 読み（事前登録 [3] と追記 1 に照らす）
+# μ0：new・old とも 16/16 緑。
+# μ1（入り 0.99 倍）・μ2（出 0.99 倍）：new は T14・T15・T16 が赤＝事前登録のとおり。T14 は足した A14（〈入りの和 ≠ 出の和〉の文）で赤。T15・T16 は既にある〈増え・減りとの比べ〉が先に赤（A15・A16 は後ろにあるので届かない）。
+# μ3（入り 1.0001 倍）：new は 3 本とも赤（T14 は A14）。
+# old（足す前の試験・記録だけ）：μ1〜μ3 とも 3 本が赤＝計器の口だけを壊す型は、前の形でも拾えていた（T14 は各行の残りで赤）。
+#   事前登録の紙の読み〈μ3 は前の形で緑のまま〉は外れ（実走の英の移りは 1 四半期に 560 千人台で、1e-4 倍のずれでも階級の大きさ×1e-6 を超える）。
+# μ4（追記 1・移りそのものが 1% 漏れる）：T15・T16 は old で緑・new で赤（A15・A16 の文）＝予言のとおり。
+#   T14 と他の実走の試験は new・old とも赤だが、赤にしたのは既にある不変条件〈人口保存〉（Invariants.cs:38）で、A14 ではない＝予言〈old は 16 本とも緑〉は外れ・A14 が μ4 を固有に拾う事は見えていない。
+# まとめ：A15・A16 は〈単体の盤面で移りが漏れる〉型を固有に拾う（old 緑→new 赤）。A14 は μ1〜μ3 で赤になるが、同じ突然変異は前の形の各行の残りでも赤＝A14 だけが拾う突然変異は、この 5 本の中には無い。
+# 台本 scripts/instruments/c167cb/mut_all.sh・mut.py・mut4.sh。使い捨ての木 D:/PoB_work/wt_c167cb_mut（47e4e2278）。
