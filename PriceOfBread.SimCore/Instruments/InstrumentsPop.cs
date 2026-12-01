@@ -54,6 +54,7 @@ public static partial class Instruments
         for (int k = 0; k < n0.Length; k++) n0[k] = p.Ages[k] * size0;
         a.PopMonths += size0; a.Births += births; a.DeathsNormal += deaths; a.FertileWomenMonths += size0 * p.AgeShare(15, 50, 1);
         RdhDemo(births, deaths, 0);   // RdhDemo〔履歴 InstrumentsPop.cs#3〕
+        ClsDemo(w, p, births, deaths);   // (1496) clsflow_s
         for (int b = 0; b < nbands; b++) a.BandExposure[b] += n0[2 * b] + n0[2 * b + 1];
         if (deaths > 0)
         {
