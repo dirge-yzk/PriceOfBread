@@ -1,0 +1,26 @@
+# (1523) 合流（波169）の予言（merge の前に書く・書き手 Opus 5.5・2026-12-02）
+基点：origin/main 96f392c3d（(1519) の後に作者のセッションのコミット無し・fetch で確かめた）。基線 m1515。
+
+入れる線（予定・順＝gr → g7 → zg）
+- c169gr（(1520) 恒等・origin/c169gr ee04c3b02）：Pop.Take の引数 coef・CapitalMarket.cs:107 の flightTotal += ・試験の古い注と死んだ枝。線のフルスイート 3473・失敗 0。tests 0。
+- c169g7（(1521) 恒等・origin/c169g7 eefacdea3）：古い旗の群 7 の 5 本の焼き込み（LaborWeightsByPower・LandShareTaxSale・ColonyPettyEntryEmptyTarget・UbiquitousMineralExempt・ResourceRowsFix）。線のフルスイート 3467（番人を足す前）＋1＝3468。tests −5。
+- c169zg（(1522) 道具・origin/c169zg 14e96a062）：docs・measurements・scripts だけ（.cs 0 行を合流で確かめる）。tests 0。
+保留（merge しない・この回の線ではない）：c168lk（origin/c168lk 7fbb1070d）・c163im（origin/c163im 24bbd6967）＝前のまま。
+＝挙動の線 0 本。M・S11・N1 は回さない。基線は m1515 のまま。
+
+線どうしの重なり：3 本の触ったファイルの重なり 0（git diff --name-only の comm で 0）。
+消す名（★(773)）：g7 の 5 係数・ProvinceResources・ResourceRowsAdded・lwOn・IsUbiquitousMineral の引数を gr・zg の差分の + 行で grep＝0 件。gr の消す物（Pop.Take の coef:・flightTotal +=）を g7・zg の + 行で grep＝呼びは 0 件（g7 の DormantIdentityTests の注に〈Pop.Take〉の字 1 行＝呼びではない）。zg が消す名は無い。
+
+⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・腕 Z と同時）
+- 予言：Category!=FullLength 3468（Tests 3236・Tests.Ui 232）が --list-tests と一致・失敗 0・スキップ 2（m1515 と同じ名）・FullLength 4/4・savetest OK・leakhunt 違反なし。
+
+① 腕 Z（ident 段 2〔g7 が計器 InstrumentsPop.cs・InstrumentsRecipeout.cs を触る＝全ての表〕・PRUNE=0）
+- 渡す宣言：--tests-delta -5（gr 0・g7 −5・zg 0）・--saveleak・--ng。--grown-ok・--added-tables・--cost-allow・--removed-cols は無し（3 本の線の宣言）。
+- 予言（止める段）：素の 5 種・計器つき 10 種の成績表が m1515（b5_20261202_m1515・b10_20261202_m1515_ins）と名乗り行の SOURCE-HASH を除いて全行バイト一致＝〈判定: 恒等〉。全ての表 1900 本が INSRAW（keep_1519/base_ins）と一致（既知の揺れ＝burscan_s:seconds・clock_s だけ）。NG 97 件が ng1515 と同じ集合。推定 231.6／230.9 秒。
+- cearn_s・cpop_s の経路の行番号：g7 で Simulation.cs が 23 行減る＝Simulation.cs を指す経路は ident_check.py の行の写し（BASE_COMMIT 65ee1d43c からの difflib）で一致へ写る見込み。gr・g7 の他のファイルは行ずれ 0。
+- 不一致なら：savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線を全て外した木で腕 Z を 1 回だけ起こし直す（gr・g7 とも式の字は変えていないと名乗る＝外す順は g7 → gr〈推〉）。2 回目も不一致なら入れる線 0 本で止める。
+
+記録の段（採否に使わない）
+- 台帳の錨：zg の ledger_gate.py を合わせた木で回すと、g7 が消した字を指す錨 3 本（S10-H030c の Coefficients.p02_borrow_polity_epidemic.cs:50:LaborWeightsByPower・S12-H004 の Meritocracy.cs:102:ColonyPettyEntryEmptyTarget・S28-20 の Simulation.cs:727:ProvinceResources）が写せない＝合流が docs のコミットで〈—（名 は消した＝(1521) c169g7・905f76f68）〉の印へ書き直す（(1519) の前例・zg の v の低 1）。門 1b はその SHA を通す見込み・門 1b の既にある 2 本（S16-21・S04-10）と門 6 は落ちたまま。
+- 新しい INSRAW：腕 Z の計器つき 10 種の全表を keep_1523/base_ins へ（ident の作業フォルダと同じドライブ D: の中で mv）。ident.cfg は INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3473→3468）と注だけを直す。B5・B10INS・MON・NG_BASE・KEEPNULL は m1515 のまま。
+- 計算量：.cost の推定が m1515 と同じ（恒等）。
