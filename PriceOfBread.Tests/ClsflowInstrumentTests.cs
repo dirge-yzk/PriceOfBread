@@ -566,6 +566,7 @@ public class ClsflowInstrumentTests
         Assert.True(outK > 1e-6 && inK > 1e-6, $"対照：農村の減り {outK:R}・都市の増え {inK:R}");
         Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanOut) - outK) <= Tol, $"農村の行の ruralUrbanOutK {V(snap, rc, Instruments.ClsRuralUrbanOut):R} ≠ 減り {outK:R}");
         Assert.True(Math.Abs(V(snap, uc, Instruments.ClsRuralUrbanIn) - inK) <= Tol, $"都市の行の ruralUrbanInK {V(snap, uc, Instruments.ClsRuralUrbanIn):R} ≠ 増え {inK:R}");
+        Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanOut) - V(snap, uc, Instruments.ClsRuralUrbanIn)) <= Tol, $"(1511) 出と入りが合わない：農村の行の ruralUrbanOutK {V(snap, rc, Instruments.ClsRuralUrbanOut):R} ≠ 都市の行の ruralUrbanInK {V(snap, uc, Instruments.ClsRuralUrbanIn):R}");
         Assert.Equal(2, snap.Count(v => v != 0));
     }
 
@@ -580,6 +581,7 @@ public class ClsflowInstrumentTests
         Assert.True(hand > 1e-6 && Math.Abs(outK - hand) <= 1e-9 * Math.Max(1.0, hand), $"対照：都市の減り {outK:R} ≠ 手の値 {hand:R}");
         Assert.True(Math.Abs(V(snap, uc, Instruments.ClsRuralUrbanOut) - outK) <= Tol, $"都市の行の ruralUrbanOutK {V(snap, uc, Instruments.ClsRuralUrbanOut):R} ≠ 減り {outK:R}");
         Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanIn) - inK) <= Tol, $"農村の行の ruralUrbanInK {V(snap, rc, Instruments.ClsRuralUrbanIn):R} ≠ 増え {inK:R}");
+        Assert.True(Math.Abs(V(snap, uc, Instruments.ClsRuralUrbanOut) - V(snap, rc, Instruments.ClsRuralUrbanIn)) <= Tol, $"(1511) 出と入りが合わない：都市の行の ruralUrbanOutK {V(snap, uc, Instruments.ClsRuralUrbanOut):R} ≠ 農村の行の ruralUrbanInK {V(snap, rc, Instruments.ClsRuralUrbanIn):R}");
         Assert.Equal(2, snap.Count(v => v != 0));
     }
 }
