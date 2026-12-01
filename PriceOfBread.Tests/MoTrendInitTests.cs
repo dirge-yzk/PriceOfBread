@@ -91,6 +91,7 @@ public class MoTrendInitTests
             var h = rows[0]; int iN = Array.IndexOf(h, "nation"), iE = Array.IndexOf(h, "event"), iG = Array.IndexOf(h, "gdpRealPerMonth");
             Assert.True(iN >= 0 && iE >= 0 && iG >= 0, "pinit_s の列が欠けた");
             Assert.Equal(-1, Array.IndexOf(h, "moTrendInitNeedsGdpFlag"));   // (1507) c166fb：旗の列は旗と一緒に消した（戻っていない）
+            Assert.All(rows, r => Assert.Equal(h.Length, r.Length));   // (1507) 見出しと全ての行の列の数が同じ（行だけに列が残る形〔μ4〕を赤にする）
             var init = rows.Skip(1).Where(r => r[iE] == "init").ToList();
             Assert.True(init.Count >= monetary.Count, $"init の行 {init.Count} が趨勢の置かれた国 {monetary.Count} より少ない");   // 対照の件数
             foreach (var nm in monetary) Assert.Contains(init, r => r[iN] == nm);   // 趨勢が置かれた全ての国（挙げていない国も）に基準の行がある
