@@ -6,12 +6,10 @@ public static partial class Instruments
     internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilVoiceMeanShare\tmilWarMeanShare\tmilNationMeanShare\tmilFamineMeanShare\t"
         + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartOldK\tpartNewK\tdGtMShare\tclusterCountOld\tclusterCountNew\tclusterAvgMilOldIndex\tclusterAvgMilNewIndex\t"
         + "factionsCount\tfactionsMaxCohesionIndex\tfactionRevoltsCum\t"
-        + "partMilK\tclusterCountMil\tmilSumOldK\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacCohMutCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum";
+        + "partMilK\tclusterCountMil\tmilSumOldK\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum";
 
     /// <summary>事前登録 R5 のリテラル（満足度がこれ以上かつ闘争度がこれを超える POP を〈水準が高いのに闘争度が高い〉と数える）。</summary>
     internal const double DcontHighSat = 0.6, DcontHighMil = 0.5;
-    /// <summary>追記2 のリテラル：変異ロールの結束の門（Factions.MutationCohesionGate〔private〕と同じ 0.3）。</summary>
-    internal const double DcontMutGate = 0.3;
 
     static void DcontFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)
     {
@@ -76,12 +74,11 @@ public static partial class Instruments
         var (nOld, avgOld, msOld) = Summ(oldCl);
         var (nNew, avgNew, msNew) = Summ(newCl);
         var (nMil, _, msMil) = Summ(milCl);
-        int fGate = 0, fMutGate = 0, fStrong = 0; double fMaxCoh = 0, ratioMax = 0;
+        int fGate = 0, fStrong = 0; double fMaxCoh = 0, ratioMax = 0;
         double coerce = PoliticalQuantities.EffectiveCoerce(w, c);
         foreach (var f in w.Factions)
         {
             if (f.Cohesion > fMaxCoh) fMaxCoh = f.Cohesion;
-            if (f.Cohesion >= DcontMutGate) fMutGate++;
             if (f.Cohesion < c.FactionCohesionFightThreshold) continue;
             fGate++;
             if (!w.Regions.Contains(f.Region)) continue;   // CheckFactionRevolt と同じ除外（幽霊の封じ）
@@ -97,6 +94,6 @@ public static partial class Instruments
         sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mVoice / m), F(mWar / m), F(mNation / m), F(mFamine / m),
             F(chronic / m), F(drop / m), F(hiHi / m), F(partOld), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nOld), I(nNew), F(avgOld), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msOld), F(msMil), F(msNew), I(fGate), I(fMutGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum)));
+            F(partMil), I(nMil), F(msOld), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum)));
     }
 }
