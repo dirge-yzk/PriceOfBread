@@ -2016,7 +2016,7 @@ public sealed class Simulation
         if (World.IsQuarterEndMonth) Military.StepSkill(World, World.Coef, atWarNation);   // IsQuarterEndMonth〔履歴 Simulation.cs#262〕
         ProbeCheck("月次軍事");
         if (World.StepsDiplomacy)
-            World.Diplomacy?.Step(World.Coef, Rng, Calendar.MonthIndexOfTick(World.Tick));  // §6.1 外交・戦争（月次・opt-in。多国では共有外交を MultiNationSim が進める）
+            World.Diplomacy?.Step(World.Coef, Calendar.MonthIndexOfTick(World.Tick));  // §6.1 外交・戦争（月次・opt-in。多国では共有外交を MultiNationSim が進める）
         // rank3：農奴解放の梯子（Colonial.cs入植と同じ物差し）＝SerfMobilityGate>0のとき農村→都市流を縛る（ループ不変＝外で1回）
         double serfFree = 1.0 - Privileges.SeigneurialDegree(World);
         foreach (var r in World.Regions)

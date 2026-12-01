@@ -35,7 +35,7 @@ public class ImposeAndCrownSourceTests
         int polB = (int)uk.Nation!.Polity, crB = (int)uk.Nation!.Crown; double legB = uk.Nation!.Legitimacy;
         sim.Diplomacy.Wars.Add(new War { A = fr, B = uk, PushA = 3e12, PushB = 1 });
         sim.Diplomacy.Wars.Add(new War { A = uk, B = es, PushA = 1, PushB = 1e12 });
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         return (sim, fr, uk, Instruments.ImpRowsPending(sim.Diplomacy), polB, crB, legB);
     }
 

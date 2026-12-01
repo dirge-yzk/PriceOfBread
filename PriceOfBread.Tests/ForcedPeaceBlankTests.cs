@@ -35,7 +35,7 @@ public class ForcedPeaceBlankTests
 
     private static double Led(Power p) => p.Nation!.TreasuryLedger[(int)TreasuryCat.WarCost];
     private static void Close(double want, double got) => Assert.True(System.Math.Abs(want - got) <= 1e-9 * System.Math.Max(1.0, System.Math.Abs(want)), $"期待 {want:G17}・実 {got:G17}");
-    private static void Step(MultiNationSim sim) => sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);   // 四半期の AI・調停が走らない月
+    private static void Step(MultiNationSim sim) => sim.Diplomacy.Step(sim.Coef, month: 61);   // 四半期の AI・調停が走らない月
 
     [Fact]
     public void 旗0は調停の戦争も崩壊で上書きされ賠償を払う()

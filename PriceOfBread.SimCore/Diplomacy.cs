@@ -830,7 +830,7 @@ public sealed class Diplomacy
         OpeningNavalShares(c);
     }
 
-    public void Step(Coefficients c, DeterministicRng rng, int month)
+    public void Step(Coefficients c, int month)
     {
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
         if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
@@ -879,7 +879,7 @@ public sealed class Diplomacy
         // 順序を入れ替えるだけで保証が回復する。〔履歴 Diplomacy.cs#123〕
         if (month % Calendar.MonthsPerQuarter == 0) PeaceInterventionAI(c);   // ★列強の介入と和平提案
         StageTimer.Lap(ref lapD, StageTimer.DipAi);
-        StepWars(c);                   // 戦争の運は盤面非依存ハッシュ（A-3#8）＝rng不要
+        StepWars(c);                   // 戦争に運の項は無い（(1415)・(1441)）＝乱数を受けない（引数 rng は (1492) で消した）
         CommerceRaidPrize(c);          // CommerceRaidPrize〔履歴 Diplomacy.cs#124〕
         StageTimer.Lap(ref lapD, StageTimer.DipWars);
         DriftTension(c);

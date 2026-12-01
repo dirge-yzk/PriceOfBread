@@ -41,7 +41,7 @@ public class CollapsePeaceTests
     {
         var (sim, fr, uk, es, w1, w2) = Board(flag, pushFr, pushEs);
         double f0 = Led(fr), e0 = Led(es), u0 = Led(uk);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);   // 四半期の AI・調停が走らない月
+        sim.Diplomacy.Step(sim.Coef, month: 61);   // 四半期の AI・調停が走らない月
         Assert.Empty(sim.Diplomacy.Wars);                    // 前提：2 本とも崩壊の講和で終わった
         Assert.True(Math.Abs(w1.Score) >= 1.0 && Math.Abs(w2.Score) >= 1.0, $"前提が崩れた：戦勝点が崩壊の満額でない（{w1.Score:G6}/{w2.Score:G6}）");
         return (Led(fr) - f0, Led(es) - e0, Led(uk) - u0, w1, w2, uk.GdpPerMonth.Value, uk.Nation!.FiscalFundingRatio.Value);
@@ -89,7 +89,7 @@ public class CollapsePeaceTests
         var (sim, fr, uk, es, w1, w2) = Board(1);
         sim.Diplomacy.Wars.Remove(w2);               // 崩壊は 1 本だけ
         double f0 = Led(fr);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         double single = 0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value;
         Close(single, Led(fr) - f0);
@@ -103,7 +103,7 @@ public class CollapsePeaceTests
         uk.WarExhaustion = 0.5;                        // 崩壊しない
         w1.Score = 1.2; w2.Score = -1.2;               // どちらも押しで決まる決定的勝利（フランス・スペインの勝ち）
         double f0 = Led(fr), e0 = Led(es);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         double unit = 0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value;
         Close(unit * 1.0, Led(fr) - f0);     // 戦勝点はクランプ後 1.0（旧のまま満額）
@@ -117,7 +117,7 @@ public class CollapsePeaceTests
         var (sim, fr, uk, es, w1, w2) = Board(1, pushFr: 1e12, pushEs: 1e12, loseFr: 1e14);
         sim.Coef.WarPeaceExhaustion = 0.5; fr.WarExhaustion = 0.6;   // 白紙の 1 本目も〈疲れた〉側で講和の枝に入る（崩壊はしない側の厭戦 0.6＞0.5・敗者イギリスは崩壊の 1.0）
         double f0 = Led(fr), e0 = Led(es);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(Math.Abs(w1.Score) < sim.Coef.WhitePeaceScore, $"前提が崩れた：1 本目の戦勝点が白紙の線の下でない（{w1.Score:G6}）");
         Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, Led(es) - e0);   // 2 本目の勝者は満額（白紙が取り分を持っていかない）
@@ -137,7 +137,7 @@ public class CollapsePeaceTests
         var b = new War { A = es, B = fr, PushA = 1e12, PushB = 1 };   // 勝者はスペイン（A 側の押し）
         sim.Diplomacy.Wars.Add(a); sim.Diplomacy.Wars.Add(b);
         double u0 = Led(uk), e0 = Led(es);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(a.Score < -1.0 && b.Score > 1.0, $"前提が崩れた：フランスが 2 本とも満額で負けていない（戦勝点 {a.Score:G6}/{b.Score:G6}）");
         Close(0.2 * fr.GdpPerMonth.Value * 0.8, (Led(uk) - u0) + (Led(es) - e0));
@@ -152,7 +152,7 @@ public class CollapsePeaceTests
         var (sim, fr, uk, es, w1, w2) = Board(1);
         w1.ForcedPeace = true; w1.Score = 0;
         double f0 = Led(fr), e0 = Led(es);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.Empty(sim.Diplomacy.Wars);
         Assert.True(Math.Abs(w1.Score) >= 1.0 && Math.Abs(w2.Score) >= 1.0, $"前提が崩れた：調停の戦争が崩壊で上書きされていない（{w1.Score:G6}/{w2.Score:G6}）");
         Close(0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value, (Led(fr) - f0) + (Led(es) - e0));
@@ -173,7 +173,7 @@ public class CollapsePeaceTests
         var (sim, fr, uk, es, w1, w2) = Board(1);
         fr.IsPlayer = true;
         double f0 = Led(fr), e0 = Led(es);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         Close(a.frGain, Led(fr) - f0);
         Close(a.esGain, Led(es) - e0);
     }
@@ -199,13 +199,13 @@ public class CollapsePeaceTests
             return b;
         }
         var cal = Setup(0, 1.0);
-        cal.sim.Diplomacy.Step(cal.sim.Coef, cal.sim.Rng, month: 61);
+        cal.sim.Diplomacy.Step(cal.sim.Coef, month: 61);
         double calA = cal.w1.PushA - 3e12, calB = cal.w1.PushB - 1;   // 塹壕なし＝月の押しそのもの（Board の累計の初期値 3e12・1 を引く）
         Assert.True(calA > 0 && calB > 0, $"前提が崩れた：押しが 0（{calA:G6}/{calB:G6}）");
 
         var (sim, fr, uk, es, w1, w2) = Setup(0.5, 0.7 * calB / calA);
         double f0 = Led(fr), e0 = Led(es);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         double frPost = w1.PushA - 3e12, ukPost = w1.PushB - 1;
         double frPre = frPost, ukPre = ukPost / (1.0 - 0.5 * 1.0 * (1.0 - 0.0));   // 本体の式を手で逆算：フランスは相手の機関銃 0 で削られず・イギリスはフランスの機関銃 1 で半分
         Assert.True(frPre < ukPre && frPost > ukPost, $"前提が崩れた：塹壕の前後で大小が入れ替わっていない（前 {frPre:G6}<{ukPre:G6}・後 {frPost:G6}>{ukPost:G6}）");

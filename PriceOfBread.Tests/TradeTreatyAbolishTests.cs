@@ -33,8 +33,8 @@ public class TradeTreatyAbolishTests
         var before = Targets(sim);
         Assert.Equal(0.10, before[0]);
         Assert.Equal(0.50, before[1]);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, 3);   // 3 か月目＝四半期の末
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, 6);
+        sim.Diplomacy.Step(sim.Coef, 3);   // 3 か月目＝四半期の末
+        sim.Diplomacy.Step(sim.Coef, 6);
         Assert.Equal(before, Targets(sim));
     }
 }

@@ -64,14 +64,14 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!;
         dip.AddTension(a, b, 60, TensionReason.Colonial);
         double before = dip.Tension(a, b);
-        dip.Step(c, sim.Rng, 1);   // 各緊張チャネル＋減衰（CoolTensionTo）が走る
+        dip.Step(c, 1);   // 各緊張チャネル＋減衰（CoolTensionTo）が走る
         Assert.Equal(dip.Tension(a, b), Sum(dip.TensionBreakdown(a, b)), 9);
         Assert.NotEqual(before, dip.Tension(a, b));   // 何も動かないなら検査になっていない
 
         // 講和相当の置き換え（EndWar と同じ ResetTensionTo）＝内訳は「戦争の遺恨」1本へ畳まれる
         a.PendingWar = b;
         dip.ResolvePendingWar(a, true, c);            // 開戦（内訳はそのまま）
-        for (int i = 0; i < 400 && dip.Wars.Count > 0; i++) dip.Step(c, sim.Rng, 1);
+        for (int i = 0; i < 400 && dip.Wars.Count > 0; i++) dip.Step(c, 1);
         if (dip.Wars.Count == 0)
         {
             var rows = dip.TensionBreakdown(a, b);
@@ -234,7 +234,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
             dip.AddTension(p, q, c.RivalTensionThreshold + 5 + n0, TensionReason.ProvocationSpread); dip.AddTension(p, q, 30, TensionReason.Threat); dip.AddTension(p, q, 10, TensionReason.Provocation);   // ★(227)：Threat 20→30（0番の国を仏→スペインに替えて非目標の初期の分 n0 が小さくなり、合計が線+40 に届かなくなった）
             Assert.True(dip.Tension(p, q) > c.RivalTensionThreshold + 40 && dip.Tension(p, q) < 200, $"前提が崩れた：緊張 {dip.Tension(p, q):G6}");
             Assert.False(Goal(dip, p, q) > c.RivalTensionThreshold, $"前提が崩れた：目標の内訳が既に線を超えている（{Goal(dip, p, q):G6}）");
-            dip.Step(c, sim.Rng, month: 3);   // 四半期の月＝AI が動く
+            dip.Step(c, month: 3);   // 四半期の月＝AI が動く
             Assert.False(dip.TensionRampRemaining(p, q) > 0, $"目標の無い相手へ押した（{dip.TensionRampRemaining(p, q):G6}）");
         }
         // ② 目標（植民地の競合）が線を超える＝押す
@@ -244,7 +244,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
             SetTension(dip, p, q, 0);
             dip.AddTension(p, q, c.RivalTensionThreshold + 10 - Goal(dip, p, q), TensionReason.Colonial);
             Assert.True(Goal(dip, p, q) > c.RivalTensionThreshold && dip.Tension(p, q) < 200, $"前提が崩れた：目標 {Goal(dip, p, q):G6}・緊張 {dip.Tension(p, q):G6}");
-            dip.Step(c, sim.Rng, month: 3);
+            dip.Step(c, month: 3);
             Assert.Equal(c.ActionTensionStep, dip.TensionRampRemaining(p, q), 9);
         }
         // ③ 開戦の線の手前（あと1回で越える）：勝勢シェアが半分を超える側だけが押す・もう一方は押さない
@@ -255,7 +255,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
             Assert.True(Goal(dip, p, q) > c.RivalTensionThreshold, $"前提が崩れた：目標の内訳 {Goal(dip, p, q):G6}");
             var strong = dip.WarOutlook(p, q, c).WinShare > 0.5 ? p : q; var weak = strong == p ? q : p;
             Assert.True(dip.WarOutlook(weak, strong, c).WinShare <= 0.5);
-            dip.Step(c, sim.Rng, month: 3);
+            dip.Step(c, month: 3);
             Assert.True(dip.Tension(p, q) < c.WarDeclareTension, "前提が崩れた：押す前に線を越えた");
             Assert.Equal(c.ActionTensionStep, dip.TensionRampRemaining(strong, weak), 9);
             Assert.False(dip.TensionRampRemaining(weak, strong) > 0, $"開戦を望まない側が線を越えて押した（{dip.TensionRampRemaining(weak, strong):G6}）");
@@ -273,18 +273,18 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         SetTension(dip, fr, br, 150); SetTension(dip, fr, pr, 0); SetTension(dip, br, pr, 0);   // 仏英が互いの唯一のライバル
         Assert.Equal(dip.Bracket(fr, c), dip.Bracket(br, c));
         double perMonth = c.ActionTensionStep / c.TensionActionRampMonths;
-        dip.Step(c, sim.Rng, month: 3);   // 四半期の月＝AI が動く（ならしの反映は AI の前に走る）
+        dip.Step(c, month: 3);   // 四半期の月＝AI が動く（ならしの反映は AI の前に走る）
         // 押す向き＝勝てる相手なら挑発（+）・勝てない相手なら宥和（−）
         double Want(Power p, Power q) => q.Military > p.Military * c.AppeaseMilitaryRatio ? -c.ActionTensionStep : c.ActionTensionStep;
         double wf = Want(fr, br), wb = Want(br, fr);
         Assert.Equal(wf, dip.TensionRampRemaining(fr, br), 9);
         Assert.Equal(wb, dip.TensionRampRemaining(br, fr), 9);
-        dip.Step(c, sim.Rng, month: 4); dip.Step(c, sim.Rng, month: 5);
-        dip.Step(c, sim.Rng, month: 6);   // ならしが残っている＝押さない
+        dip.Step(c, month: 4); dip.Step(c, month: 5);
+        dip.Step(c, month: 6);   // ならしが残っている＝押さない
         Assert.True(Math.Abs(dip.TensionRampRemaining(fr, br) - Math.Sign(wf) * (c.ActionTensionStep - 3 * perMonth)) <= 1e-9, $"ならしが残るのに押した（仏→英 {dip.TensionRampRemaining(fr, br):G17}）");
         Assert.True(Math.Abs(dip.TensionRampRemaining(br, fr) - Math.Sign(wb) * (c.ActionTensionStep - 3 * perMonth)) <= 1e-9, $"ならしが残るのに押した（英→仏 {dip.TensionRampRemaining(br, fr):G17}）");
-        dip.Step(c, sim.Rng, month: 7); dip.Step(c, sim.Rng, month: 8);
-        dip.Step(c, sim.Rng, month: 9);   // ならしが空になった月＝また押す
+        dip.Step(c, month: 7); dip.Step(c, month: 8);
+        dip.Step(c, month: 9);   // ならしが空になった月＝また押す
         Assert.Equal(wf, dip.TensionRampRemaining(fr, br), 9);
         Assert.Equal(wb, dip.TensionRampRemaining(br, fr), 9);
     }

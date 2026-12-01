@@ -234,7 +234,7 @@ public class WarInstrumentTests
                     Instruments.WarShadowGate(gw, d, c, self, t);
                 }
             }
-            Assert.Equal(b.Rng.NextDouble(), a.Rng.NextDouble());
+            Assert.Equal(b.Nations[0].Rng.NextDouble(), a.Nations[0].Rng.NextDouble());   // (1492) 外交用の系列 MultiNationSim.Rng は消した＝残る系列（国の主系列）で〈計器は乱数を引かない〉を見る
             Assert.Equal(b.Nations[0].World.ExpansionWill, a.Nations[0].World.ExpansionWill);
             Assert.Equal(b.Diplomacy.Wars.Count, a.Diplomacy.Wars.Count);
             Assert.Equal(b.Nations[0].World.InvShipStock(), a.Nations[0].World.InvShipStock());

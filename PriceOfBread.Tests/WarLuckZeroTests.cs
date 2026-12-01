@@ -30,7 +30,7 @@ public class WarLuckZeroTests
     private static (double a, double b, double d) Month(MultiNationSim sim, War war, int month)
     {
         double a0 = war.PushA, b0 = war.PushB, s0 = war.Score;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: month);
+        sim.Diplomacy.Step(sim.Coef, month: month);
         Assert.True(sim.Diplomacy.Wars.Count == 1 && sim.Diplomacy.Wars[0] == war, $"前提が崩れた：月 {month} で戦争が終わった（戦勝点 {war.Score:G6}）");
         return (war.PushA - a0, war.PushB - b0, war.Score - s0);
     }

@@ -31,7 +31,7 @@ public class ImposeCrownFromLoserTests
         uk.WarExhaustion = 1.0;
         sim.Diplomacy.Wars.Add(new War { A = fr, B = uk, PushA = 1e12, PushB = 1 });
         if (second is not null) sim.Diplomacy.Wars.Add(new War { A = uk, B = es, PushA = 1, PushB = 3e12 });
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         return (sim, uk.Nation!);
     }
 

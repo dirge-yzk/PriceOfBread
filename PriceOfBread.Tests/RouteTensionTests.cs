@@ -46,7 +46,7 @@ public class RouteTensionTests
         Assert.Same(ot, bosporus.Owner);                           // 扼者＝オスマン（host イスタンブールから解決）
         double before = sim.Diplomacy.Tension(ru, ot);
         c.RouteDependenceTensionPerMonth = 0.1;
-        sim.Diplomacy.Step(c, sim.Rng, 1);   // 月1（四半期境界でない＝AI/介入は不走行・緊張チャネルのみ）
+        sim.Diplomacy.Step(c, 1);   // 月1（四半期境界でない＝AI/介入は不走行・緊張チャネルのみ）
         // ⚠依存度は Step 後に読む＝同一ティック内で SyncBasinPresence（プレゼンス再同期）→ RouteTension の順に走るため、
         //   Step 前の値で検算すると同期分だけずれる（初回実走で実測：前0.139→使用値0.076）。
         double dep = ru.BasinPresence[(int)Basin.BlackSea];
@@ -57,7 +57,7 @@ public class RouteTensionTests
         // OFF側の対照（点火したまま0へ戻す＝ゲートの番人）：増分ゼロ
         c.RouteDependenceTensionPerMonth = 0;
         double before2 = sim.Diplomacy.Tension(ru, ot);
-        sim.Diplomacy.Step(c, sim.Rng, 2);
+        sim.Diplomacy.Step(c, 2);
         Assert.Equal(0.0, sim.Diplomacy.Tension(ru, ot) - before2, 12);
     }
 }
