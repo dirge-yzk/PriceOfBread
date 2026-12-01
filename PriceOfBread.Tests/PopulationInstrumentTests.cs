@@ -322,4 +322,36 @@ public class PopulationInstrumentTests
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    /// <summary>(1521) 線 c169g7：影の子の重み（InstrumentsPop の childWork＝Σ(子×児童労働×計器の w_子)÷Σ(子×児童労働)）の番人。
+    /// 突然変異 μ6（影の子の重みを旧の道 ChildWorkFactor 0.5 へ戻す）が既存の試験で緑だった穴を塞ぐ。
+    /// 期待は手の数：childEarningsE＝稼ぎ×子の重み×児童労働の割合×(5 年×12)＝階級の行の列から子の重みを逆算し、手の重み 0.35〜機械の 1.0 の内で、0.5 より小さい行がある。</summary>
+    [Fact]
+    public void 計器の影の子の重みは手作業の035を読む_旧の05に張り付かない()
+    {
+        const ulong seed = 1521UL;
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_lwshadow1521_" + System.Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
+        try
+        {
+            for (int q = 0; q < 4; q++) { sim.StepQuarter(); Instruments.Quarter(sim, seed, q); }
+        }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, $"pop_s{seed}.tsv"), null);
+        int n = 0, below = 0;
+        foreach (var r in rows)
+        {
+            if (r["scope"] != "C") continue;   // 階級の行だけ（国の行は階級を人口で重みづけた平均＝列どうしの逆算が閉じない）
+            if (!double.TryParse(r["yAdultPerMonth"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double y)) continue;
+            if (!double.TryParse(r["childLaborRateShare"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double clr)) continue;
+            if (!double.TryParse(r["childEarningsE"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double e)) continue;
+            if (!(y > 1e-9) || !(clr > 1e-6) || !(e > 0)) continue;
+            double wChild = e / (y * clr * 60.0);
+            Assert.InRange(wChild, 0.35 - 1e-6, 1.0 + 1e-6);
+            n++; if (wChild < 0.5 - 1e-3) below++;
+        }
+        Assert.True(n >= 3, $"児童労働のある行が少ない（{n}）");
+        Assert.True(below >= 1, $"子の重みが 0.5 より小さい行が無い（{n} 行）＝手作業の重み 0.35 を読んでいない");
+    }
 }
