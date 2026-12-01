@@ -2,7 +2,7 @@
 
 > **2026-12-01 (1484) c161ob で機構ごと削除した。** 消した物＝`PriceOfBread.SimCore/OpeningBake.cs`（261 行）・`PriceOfBread.SimCore/opening_bake.json`・csproj の EmbeddedResource・係数 `OpeningBakeEnabled`（既定 0 のまま一度も立てていない・`DormantIdentityTests.RetiredFields` へ）・`World.BakeRun`（`OpeningBake.RunOptions`）とその読み手 3 か所（`EconomyStep.cs` の warmFrozen・`Simulation.cs` の社会移動と州の中の階級遷移＝BakeRun が null の時の式へ畳んだ）・`MultiNationSim.StartWarmup` の頭の `OpeningBake.Apply` の呼び・Runner の動詞 `bakeopen`（`BakeOpenRun.cs`）・`OpeningBakeTests.cs`（9 本）。
 > 理由＝旗 0 で走らない道で、表は世界のデータを直すたびに焼き直しが要った（README ★(764)）。棚卸し §5 の推奨を、作者 2026-11-30「全て推奨で」で採った。事前登録は `measurements/m1484_20261201_prereg_ob.txt`。
-> 残した物＝`Pop.ApplyBakedSavings`（Model.cs・試験が盤面を置く道具として使う・SimCore の呼び手は 0）・過去の台本（`scripts/instruments/hz4_490/`・`c134bi/` ほか＝`bakeopen` と `POB_COEF=OpeningBakeEnabled` はもう通らない）。元の形は `git show 4c1bfd9a4:PriceOfBread.SimCore/OpeningBake.cs`。以下は消す前の注の記録。
+> 残した物＝`Pop.ApplyBakedSavings`（Model.cs・試験が盤面を置く道具として使う・SimCore の呼び手は 0。その後 (1489) で `SetSavingsForTest` へ改名し、(1493) で消した＝今は試験の拡張 `Board.SetSavings`〔PriceOfBread.Tests/ConservationTests.cs〕）・過去の台本（`scripts/instruments/hz4_490/`・`c134bi/` ほか＝`bakeopen` と `POB_COEF=OpeningBakeEnabled` はもう通らない）。元の形は `git show 4c1bfd9a4:PriceOfBread.SimCore/OpeningBake.cs`。以下は消す前の注の記録。
 
 見出しの数字は 1cd66aae5 の行番号。W＝行ぜんたいの注・T＝コードの後ろの注。
 
