@@ -76,3 +76,9 @@
 [5] 採否
 - 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線（か、その項のコミット）を外して報告に回す。線は自前の ident を回さない。
 - 線の試験はフルスイート 1 回（split_suite.sh・SKIPINS=1）と上の突然変異だけ。
+
+[追記 2026-12-02・突然変異とフルスイートの後（腕 Z の前）]
+- 突然変異は予言どおり（measurements/m1520_20261202/mutation.txt・回した 106 本）：μ0 赤 0・μ1 赤 2（FiscalTests の外資の配当と逃避・CapitalCouponWriteDownTests の逃避の端数）・
+  μ2 赤 6（TakeDustFloorTests）・μ3 赤 6（FiscalTests の外資の配当と逃避を含む）。足した試験は 0 本。
+- フルスイート 1 回（木 8a1a07b91・measurements/m1520_20261202/suite.txt）：合計 3473・失敗 0・--list-tests と一致・FullLength 4・savetest OK・leakhunt 完走。--tests-delta は 0 のまま。
+- 書き換えた件数の番人は 0 本（予言どおり）。

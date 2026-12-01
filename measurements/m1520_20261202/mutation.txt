@@ -1,0 +1,6 @@
+# (1520) c169gr 突然変異の結果（台本 scripts/instruments/c169gr/mut.py・木 D:/PoB_work/wt_c169gr_mut）
+# 突然変異	回した数	赤の数	赤の名（; 区切り）
+mu0（突然変異なし（対照））	106	0	なし
+mu1（CapitalMarket の逃避の額の代入（台帳の差）を外す）	106	2	CapitalCouponWriteDownTests.逃避の端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ; FiscalTests.外資の配当と逃避は投資家までしか払わない_払えない逃避は債権ごと消える
+mu2（Pop.Take の額の床を 1e-12 へ戻す）	106	6	TakeDustFloorTests.旗1の微小な取り立ては保有の比で配り_負の貯蓄を作らない; TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 1.0000000000000001E-15); TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 1.0000000000000001E-18); TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 1E-13); TakeDustFloorTests.旗1は塵の債務を厳密な0まで返し_与信の台帳も同じ額だけ減る(dust: 9.9999999999999998E-17); TakeDustFloorTests.清算の決済で塵の債務が返り手形の門が開く
+mu3（CapitalMarket の利札の書き落としを外す（外資の負債を落とさない））	106	6	CapitalCouponWriteDownTests.利札の落としの端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ; CapitalCouponWriteDownTests.払えない時は未払いと同じ額だけ外資の負債と持ち主の対外資産が減る; CapitalCouponWriteDownTests.旗1でも受け皿の側の外資の負債の減りは旧の規則の額から刻みの半分以内_利札も逃避も; CapitalCouponWriteDownTests.未払いが外資の負債より大きい時は外資の負債が0で止まり対外資産も同じ額だけ減る; CpwdftInstrumentTests.利札の落としの行は旧の規則の額と台帳の差を書く; FiscalTests.外資の配当と逃避は投資家までしか払わない_払えない逃避は債権ごと消える
