@@ -76,6 +76,7 @@ public static partial class Instruments
         for (int k = 0; k < n.Length; k++) n[k] = p.Ages[k] * p.Size;
         Pop.TakeWeighted(n, took, disasterW, d);
         a.DeathsFamine += d;
+        ClsFamine(w, p, d);   // (1502) clsflow_s
         RdhDemo(0, 0, d);   // RdhDemo〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
     }

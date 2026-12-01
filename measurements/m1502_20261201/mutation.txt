@@ -1,0 +1,21 @@
+# (1502) c165cg 突然変異 木=a80d3cc23 2026-12-01 19:00:10
+mu0 rc=0 成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 1
+mu1 rc=1 失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 7
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.中流の転落の押し込みの行き先は受け手の階級の増
+mu2 rc=1 失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 7
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.資本家への昇格の出どころの列は出し手の階級の減
+mu3 rc=1 失敗!   -失敗:     2、合格:    12、スキップ:     0、合計:    14、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.飢えの死はそのPOPの階級の行に入る [11 ms]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [2 s]
+mu4 rc=1 失敗!   -失敗:     2、合格:    12、スキップ:     0、合計:    14、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.徴募は兵の行の入りと出し手の階級の行の出に入る
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+mu5 rc=1 失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.中流の転落のFillJobsの段は受け手の層の増えと合う 
+mu6 rc=1 失敗!   -失敗:     2、合格:    12、スキップ:     0、合計:    14、期間: 1
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.兵の配り直しは兵の行の総量にだけ入る [4 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [2 s]
+# 読み：mu0＝変異なし（対照・緑 14）。mu1＝forcedDest の 2 列の札の入れ替え→T8 が赤。mu2＝riseFrom の商人と職人の札の入れ替え→T10 が赤。
+#       mu3＝DemoFamine の口を外す→T11 と T14 が赤（実走に飢えの死がある）。mu4＝徴募の口を外す→T12 と T14 が赤。
+#       mu5＝中流の転落の段の札（同じ階級↔1 つ下）の入れ替え→T9 が赤。mu6＝配り直しを徴募の列にも足す→T13 と T14 が赤。事前登録 [3] の予言どおり（mu3 の T14 は〈緑のまま〉の見込みより強く出た）。
+# 台本：scripts/instruments/c165cg/mut_all.sh・mut.py・edit_lib.py（使い捨ての木 D:/PoB_work/wt_c165cg_mut・ビルドは D:/PoB_work/c165cg_work/art_mut）。

@@ -1,0 +1,10 @@
+(1502) c165cg 記録 2026-12-01・枝 c165cg（main eadf860bc から）・担当 Fable 5.2
+- 足した列（clsflow_s の末尾・4 つ）：deathsFamineK・draftInK・draftOutK・soldierRedistK。合流の腕 Z の宣言は --grown-ok clsflow_s --tests-delta 7。
+- 触った行：InstrumentsClsflow.cs（頭の注・見出し・添字・ThreadStatic 1 行・ClsFamine・ClsMilBegin・ClsMilEnd）／InstrumentsPop.cs DemoFamine の中の 1 行／Military.cs MoveToVacantSeats の MoveCohort の前後 2 行・DrawFromPool の MoveCohort の前後 3 行と `bool insOn` の行の上げ／ClsflowInstrumentTests.cs（T8〜T14 と補助・using 1 行・summary 2 行）。
+- 足した試験 7 本（ClsflowInstrumentTests.cs）：T8 中流の転落の押し込みの行き先・T9 中流の転落の FillJobs の段・T10 資本家への昇格の出どころ・T11 飢えの死・T12 徴募・T13 兵の配り直し・T14 実走の大きさの差。書き換えた既存の試験 0。
+- 突然変異：mutation.txt（μ1〜μ6 が全て予言の試験で赤・対照は緑 14）。
+- フルスイート 1 回（split_suite.sh・SKIPINS=1・木 a80d3cc23）：suite.txt。和 3473（3466＋7）・失敗 0・スキップ 2（基線と同じ名）・FullLength 4・savetest OK・leakhunt 完走。この後の SimCore の変更は 0 行。
+- T14 が見つけた事（事前登録の追記 1）：clsflow_s は農村と都市の移り（PopDecision.cs:93・PopDecision.Move）を数えない。英仏の最初の 3 四半期で、農民の残りが 1 四半期に +146〜+319 千人・労働者が同じ大きさで負（労働者→農民の向き）。社会移動の道の列より大きい流れが表の外にある＝階級の出入りを clsflow_s で読む時は、農民と労働者の行を sizeK の差と合わせて読む。
+- 数えないで残した物：農村と都市の移り（PopDecision.cs）・技師と研究者の越境・戦死・内戦の駐屯の残留（MultiNationSim.cs:307）・州の割譲と建国。兵の POP の出生と死と飢えの死は、エンジンに無い（Simulation.cs:2231）ので列を作らない。
+- docs/history：触れていない（注をコードから移していない）。足した計器の列は上の 4 つだけ。
+- 作ったフォルダ：D:/PoB_work/wt_c165cg（残す）・D:/PoB_work/wt_c165cg_mut（外した）・D:/PoB_work/c165cg_work（片付けた）。腕は回していない（生なし）。

@@ -3,7 +3,8 @@ namespace PriceOfBread.SimCore;
 // (1496) 計器 clsflow_s：国×階級（Pop.ClassId）×四半期の出生・死・社会移動の道ごとの人数・押し込み・移民の出入り。列の定義は measurements/m1496_20261201_prereg_cf.txt [2]。
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（置き場は ConditionalWeakTable と ThreadStatic・セーブに載らない）。
 // 移りの量は計器が自分で取る（移す前後の POP の Size の差）。出生と死だけは DemoPop の引数（pop_s と同じ出所）。助走中は数えない。
-// 数えない物：徴兵と動員・飢えと戦の死・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。
+// (1502) 末尾の 4 列：飢えの死（DemoFamine の引数）・徴募の入りと出（Military.DrawFromPool）・兵の配り直し（Military.MoveToVacantSeats）。定義は measurements/m1502_20261201_prereg_cg.txt [2]。
+// 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP に出生と平常の死と飢えの死は無い。
 public static partial class Instruments
 {
     internal const string ClsflowHeaderText = "quarter\tyear\tnation\tclassId\tclassName\tsizeK\tbirthsK\tdeathsK\tmoveInK\tmoveOutK"
@@ -11,7 +12,8 @@ public static partial class Instruments
         + "\triseFromMiddleK\triseFromMerchantK\triseFromArtisanK"
         + "\tfallOutK\tfallPlacedUpperK\tfallPlacedMiddleK\tfallForcedMiddleK\tfallForcedLowerK\tfallEmptyRegionK"
         + "\tmidFallOutK\tmidFallPlacedMiddleK\tmidFallPlacedLowerK\tmidFallForcedK\tmidFallEmptyRegionK"
-        + "\tforcedDestFarmerK\tforcedDestWorkerK\tmigrationInK\tmigrationOutK\tageBand0to14MovedK";
+        + "\tforcedDestFarmerK\tforcedDestWorkerK\tmigrationInK\tmigrationOutK\tageBand0to14MovedK"
+        + "\tdeathsFamineK\tdraftInK\tdraftOutK\tsoldierRedistK";
 
     /// <summary>道の札（Meritocracy.Step の移りの場所ごと）。</summary>
     internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtArtisanDecline = 4, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
@@ -26,7 +28,8 @@ public static partial class Instruments
         ClsRiseFromMiddle = 12, ClsRiseFromMerchant = 13, ClsRiseFromArtisan = 14,
         ClsFallOut = 15, ClsFallPlacedUpper = 16, ClsFallPlacedMiddle = 17, ClsFallForcedMiddle = 18, ClsFallForcedLower = 19, ClsFallEmpty = 20,
         ClsMidFallOut = 21, ClsMidPlacedMiddle = 22, ClsMidPlacedLower = 23, ClsMidForced = 24, ClsMidEmpty = 25,
-        ClsForcedFarmer = 26, ClsForcedWorker = 27, ClsMigIn = 28, ClsMigOut = 29, ClsChildMoved = 30, ClsCols = 31;
+        ClsForcedFarmer = 26, ClsForcedWorker = 27, ClsMigIn = 28, ClsMigOut = 29, ClsChildMoved = 30,
+        ClsDeathsFamine = 31, ClsDraftIn = 32, ClsDraftOut = 33, ClsSoldierRedist = 34, ClsCols = 35;
 
     /// <summary>国ごとの四半期の蓄え（階級×列・行を書いたら 0 へ戻す）。</summary>
     internal sealed class ClsAcc
@@ -43,6 +46,7 @@ public static partial class Instruments
     [System.ThreadStatic] static double _clsF0, _clsT0, _clsChild0;   // 移す前の出し手・受け手の Size と出し手の 0〜14 歳の人数
     [System.ThreadStatic] static double _clsMigS0, _clsMigD0;
     [System.ThreadStatic] static bool _clsMigLive;
+    [System.ThreadStatic] static double _clsMilF0, _clsMilT0;   // (1502) 徴募と配り直しの移す前の出し手・受け手の Size
 
     static int ClsId(Pop p) => (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
     static double ClsChild(Pop p) => p.Size > 0 ? p.AgeShare(0, 15) * p.Size : 0;
@@ -125,6 +129,30 @@ public static partial class Instruments
         var a = ClsAccs.GetValue(w, _ => new ClsAcc());
         int c = ClsId(p);
         a.Add(c, ClsBirths, births); a.Add(c, ClsDeaths, deaths);
+    }
+
+    /// <summary>(1502) 飢えの超過死亡（DemoFamine の中から・その POP の階級の行）。</summary>
+    static void ClsFamine(World w, Pop p, double d)
+    {
+        if (!Wants("clsflow_s") || w.WarmupFrozen) return;
+        ClsAccs.GetValue(w, _ => new ClsAcc()).Add(ClsId(p), ClsDeathsFamine, d);
+    }
+
+    /// <summary>(1502) 軍の MoveCohort（徴募・兵の配り直し）の前：出し手と受け手の Size を置く。呼び手が Instruments.On を読む。</summary>
+    internal static void ClsMilBegin(Pop? from, Pop? to)
+    {
+        _clsMilF0 = from?.Size ?? 0; _clsMilT0 = to?.Size ?? 0;
+    }
+
+    /// <summary>(1502) 軍の MoveCohort の後：受け手が兵で出し手が兵でない＝徴募（出し手の階級の行の出・兵の階級の行の入り）、両方が兵＝配り直し（兵の階級の行・出し手の減り）。</summary>
+    internal static void ClsMilEnd(World w, Pop? from, Pop? to)
+    {
+        if (from is null || to is null || !Wants("clsflow_s") || w.WarmupFrozen) return;
+        double outK = _clsMilF0 - from.Size, inK = to.Size - _clsMilT0;
+        if (outK == 0 && inK == 0) return;
+        var a = ClsAccs.GetValue(w, _ => new ClsAcc());
+        if (to.IsSoldier && !from.IsSoldier) { a.Add(ClsId(from), ClsDraftOut, outK); a.Add(ClsId(to), ClsDraftIn, inK); }
+        else if (to.IsSoldier && from.IsSoldier) a.Add(ClsId(from), ClsSoldierRedist, outK);
     }
 
     /// <summary>越境の移民（MoveMigrants）の移す前：出し手と受け手の Size を置く。呼び手は On を読まずに呼んでよい。</summary>
