@@ -64,7 +64,7 @@ public static class MarketFlow
             if (totalDemand < Eps && m.LastProduced < Eps) continue;
             nSteps++;
 
-            m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand);
+            m.TargetStock = coef.TargetStockByDemand > 0 ? coef.TargetStockBuffer * totalDemand : System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand);   // (1510) 旗 TargetStockByDemand：1＝目標＝需要×覆う月数（床を外す）・0＝旧
             double gap = (m.TargetStock - m.Stock) / (m.TargetStock + m.Stock + Eps);
             double flowIn = m.LastProduced + m.LastImport;
             double supply = System.Math.Max(flowIn, System.Math.Min(flowIn + m.Stock, totalDemand));

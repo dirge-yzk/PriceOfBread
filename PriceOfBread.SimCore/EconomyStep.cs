@@ -2684,7 +2684,7 @@ public static class EconomyStep
     {
         if (!(coef.InventoryAdjustGain > 0)) return 1.0;
         var im = region.Markets[goodId];
-        double desiredInv = System.Math.Max(coef.TargetStockFloor, coef.DesiredInventoryCover * im.LastDemand);
+        double desiredInv = coef.TargetStockByDemand > 0 ? coef.DesiredInventoryCover * im.LastDemand : System.Math.Max(coef.TargetStockFloor, coef.DesiredInventoryCover * im.LastDemand);   // (1510) 旗 TargetStockByDemand（MarketFlow の目標と同じ旗）
         double invGap = (desiredInv - im.Stock) / (desiredInv + im.Stock + Eps);   // 不足で+・過剰で−・有界
         return System.Math.Max(0.0, 1.0 + coef.InventoryAdjustGain * invGap);
     }

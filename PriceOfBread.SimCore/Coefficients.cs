@@ -25,6 +25,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     // === テーマH（産業組織・固定資本・住宅）===
     public double InventoryAdjustGain = 0.1;     // メッツラー在庫循環＝在庫についての期待
     public double DesiredInventoryCover = 1.0;   // 望ましい在庫＝これ×LastDemand（TargetStockBufferと一致＝定常でギャップ0）
+    public double TargetStockByDemand = 0.0;   // (1510) c167tf 器：在庫の目標を需要に比例させる（目標＝TargetStockBuffer×需要・望ましい在庫＝DesiredInventoryCover×需要＝下の床を目標と望ましい在庫から外す）。0＝旧の max(床, …)
     public double TargetStockFloor = 1.0;    // 在庫目標の下限（需要≈0でのゼロ除算回避）＝「量として意味を持たない」の既存の物差し（下の幻の生産のスナップもこの実用スケールを流用する）
     public int ClearingsPerYear => Calendar.MonthsPerYear;   // 国際清算の年あたり回数（年換算の単位ヘルパー）
     public int MonthsPerClearing => 1;                    // 1清算が覆う月数（月割の単位ヘルパー）
