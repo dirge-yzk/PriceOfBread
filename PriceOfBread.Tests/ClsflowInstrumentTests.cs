@@ -10,6 +10,8 @@ namespace PriceOfBread.Tests;
 /// 盤面は試験の中で置く。期待は試験が POP の Size の前後の差から自分で取る（計器の蓄えを期待に使わない）。T4 だけは手の値。
 /// 突然変異：μ1 押し込みの段の札を FillJobs の札に→T2・μ2 Move の数えを 2 度に→T1・μ3 出生を隣の階級に→T4・μ4 MoveMigrants の口を外す→T5。
 /// (1502) c165cg T8〜T14：道ごとの列を 1 つの道だけの盤面で個別に見る・飢えの死・徴募・兵の配り直し。事前登録 measurements/m1502_20261201_prereg_cg.txt [3]。
+/// (1506) c166cu T15・T16：州の中の農村と都市の移り（PopDecision.Run）の 2 列。T14 は農民と労働者も各行の残り 0 で読む。事前登録 measurements/m1506_20261201_prereg_cu.txt [3]。
+/// 突然変異（(1506)）：μ1 In と Out の札の入れ替え→T15・T16・μ2 Simulation の ClsUrbEnd の呼びを外す→T14・μ3 出し手が農村の時だけ足す→T16・μ4 ClsUrbEnd の足し込みを空に→T15・T16・T14。
 /// 突然変異：μ1 forcedDest の札の入れ替え→T8・μ2 riseFrom の札の入れ替え→T10・μ3 DemoFamine の口を外す→T11・μ4 徴募の口を外す→T12・μ5 中流の転落の段の札の入れ替え→T9・μ6 配り直しを徴募の列へ→T13。</summary>
 [Collection("Instruments")]
 public class ClsflowInstrumentTests
@@ -466,8 +468,8 @@ public class ClsflowInstrumentTests
 
     /// <summary>T14：実走（英仏・4 四半期・外交を止めた 2 国）。国×四半期ごとに Σ draftInK＝Σ draftOutK。
     /// 国×階級×四半期の大きさの差（試験が数える）＝出生−死−飢えの死＋社会移動の入り−出＋移民の入り−出＋徴募の入り−出。
-    /// 表が数えない書き手のある階級は残りを対で読む（事前登録の追記）：農民と労働者＝農村と都市の移り（PopDecision.Move）で、国×四半期の残りの和が 0。
-    /// 技師と研究者＝越境で、四半期ごとの 2 国の残りの和が 0。他の階級は残り 0。</summary>
+    /// (1506) ＋農村と都市の移りの入り−出（ruralUrbanInK−ruralUrbanOutK）＝農民と労働者も各行の残り 0（前は国×四半期の対の和 0 で読んでいた）。
+    /// 表が数えない書き手のある階級は残りを対で読む：技師と研究者＝越境で、四半期ごとの 2 国の残りの和が 0。他の階級は残り 0。</summary>
     [Fact]
     public void 実走の大きさの差は列の和と合う()
     {
@@ -494,23 +496,84 @@ public class ClsflowInstrumentTests
             Assert.True(Math.Abs(inK - outK) <= 1e-6 * Math.Max(1.0, outK), $"{g.Key}：徴募の入りの和 {inK:R} ≠ 出の和 {outK:R}");
         }
         int closed = 0;
-        var pair = new Dictionary<(int Q, string Nation), double>(); var cross = new Dictionary<(int Q, int Cls), double>();
-        double pairAbs = 0;
+        var cross = new Dictionary<(int Q, int Cls), double>();
+        double urbAbs = 0;
         foreach (var r in rows)
         {
             int q = int.Parse(r["quarter"], System.Globalization.CultureInfo.InvariantCulture), c = int.Parse(r["classId"], System.Globalization.CultureInfo.InvariantCulture);
             if (q == 0) continue;
             double delta = sizes[q][r["nation"]][c] - sizes[q - 1][r["nation"]][c];
-            double flows = D(r, "birthsK") - D(r, "deathsK") - D(r, "deathsFamineK") + D(r, "moveInK") - D(r, "moveOutK") + D(r, "migrationInK") - D(r, "migrationOutK") + D(r, "draftInK") - D(r, "draftOutK");
+            double flows = D(r, "birthsK") - D(r, "deathsK") - D(r, "deathsFamineK") + D(r, "moveInK") - D(r, "moveOutK") + D(r, "migrationInK") - D(r, "migrationOutK") + D(r, "draftInK") - D(r, "draftOutK")
+                + D(r, "ruralUrbanInK") - D(r, "ruralUrbanOutK");
             double rest = delta - flows;
-            if (c == PopClass.Peasant || c == PopClass.Worker) { pair[(q, r["nation"])] = pair.GetValueOrDefault((q, r["nation"])) + rest; pairAbs += Math.Abs(rest); continue; }
+            if (c == PopClass.Peasant || c == PopClass.Worker) urbAbs += Math.Abs(D(r, "ruralUrbanInK") - D(r, "ruralUrbanOutK"));
             if (c == PopClass.Engineer || c == PopClass.Researcher) { cross[(q, c)] = cross.GetValueOrDefault((q, c)) + rest; continue; }
             Assert.True(Math.Abs(rest) <= 1e-6 * Math.Max(1.0, sizes[q][r["nation"]][c]), $"{r["nation"]} 四半期 {q} 階級 {c}：大きさの差 {delta:R} ≠ 列の和 {flows:R}");
             closed++;
         }
-        foreach (var kv in pair) Assert.True(Math.Abs(kv.Value) <= 1e-5, $"{kv.Key}：農民と労働者の残りの和 {kv.Value:R}（農村と都市の移りだけなら 0）");
         foreach (var kv in cross) Assert.True(Math.Abs(kv.Value) <= 1e-5, $"{kv.Key}：越境の階級の 2 国の残りの和 {kv.Value:R}");
-        Assert.True(closed >= (quarters - 1) * 2 * 3, $"対照：照らした行が {closed}");
-        Assert.True(pairAbs > 1e-3, $"対照：農村と都市の移りの残り {pairAbs:R}（0 なら対の読みは要らない）");
+        Assert.True(closed >= (quarters - 1) * 2 * 5, $"対照：照らした行が {closed}");
+        Assert.True(urbAbs > 1e-3, $"対照：農民と労働者の行の農村と都市の移りの純 {urbAbs:R}（0 なら列が実走で動いていない）");
+    }
+
+    /// <summary>農村と都市の対の盤面（英の最初の対のある州）：1 人・月の現金と自給・食べ物の充足を置き、Simulation.cs と同じ並び（口→PopDecision.Run→口）で 1 回回す。
+    /// 返すのは（国の階級ごとの前の大きさ・後の大きさ・蓄えの写し・農村の階級・都市の階級・都市の POP の前の大きさ）。</summary>
+    private static (double[] S0, double[] S1, double[] Snap, int RuralCls, int UrbanCls, double Urban0) RunPair(double earnedR, double subR, double earnedU, double urbanFill)
+    {
+        var sim = Two(1789UL);
+        var w = sim.Nations[0].World; var c = w.Coef;
+        Assert.False(w.WarmupFrozen);
+        Region? r = null; Pop? rural = null, urban = null;
+        foreach (var x in w.Regions)
+        {
+            var (a, b) = PopDecision.MigrationPair(x);
+            if (a is not null && b is not null && a.Size > 1.0 && b.Size > 1.0) { r = x; rural = a; urban = b; break; }
+        }
+        Assert.True(r is not null, "前提：農村と都市の対のある州が無い");
+        Assert.True(rural!.ClassId != urban!.ClassId, "前提：対の 2 つの POP の階級が同じ");
+        c.HousingNeedPerUrban = 0; c.FamineGateReturnsRural = 1;
+        Assert.Equal(0.8, c.FamineMigrationFillGate);
+        rural.EarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
+        urban.EarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
+        rural.FoodNeed = 0.8 * rural.Size; rural.FoodMet = 0.95 * rural.FoodNeed;
+        urban.FoodNeed = 0.8 * urban.Size; urban.FoodMet = urbanFill * urban.FoodNeed;
+        double u0 = urban.Size;
+        var s0 = Sizes(w);
+        var snap = WithIns(() =>
+        {
+            Instruments.ClsflowReset(w);
+            Instruments.ClsUrbBegin(r!);
+            PopDecision.Run(r!, c, 1.0);
+            Instruments.ClsUrbEnd(w);
+            return Instruments.ClsflowSnapshot(w);
+        });
+        Assert.NotNull(snap);
+        return (s0, Sizes(w), snap!, rural.ClassId, urban.ClassId, u0);
+    }
+
+    /// <summary>T15：農村→都市だけ（都市の現金が高い・飢えの門の外）。農村の階級の減り＝その行の ruralUrbanOutK・都市の階級の増え＝その行の ruralUrbanInK・他の升は全て 0。(1506) μ1・μ4 で赤。</summary>
+    [Fact]
+    public void 農村から都市への移りは農村の行の出と都市の行の入りに入る()
+    {
+        var (s0, s1, snap, rc, uc, _) = RunPair(earnedR: 0.10, subR: 0.0, earnedU: 0.60, urbanFill: 0.95);
+        double outK = s0[rc] - s1[rc], inK = s1[uc] - s0[uc];
+        Assert.True(outK > 1e-6 && inK > 1e-6, $"対照：農村の減り {outK:R}・都市の増え {inK:R}");
+        Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanOut) - outK) <= Tol, $"農村の行の ruralUrbanOutK {V(snap, rc, Instruments.ClsRuralUrbanOut):R} ≠ 減り {outK:R}");
+        Assert.True(Math.Abs(V(snap, uc, Instruments.ClsRuralUrbanIn) - inK) <= Tol, $"都市の行の ruralUrbanInK {V(snap, uc, Instruments.ClsRuralUrbanIn):R} ≠ 増え {inK:R}");
+        Assert.Equal(2, snap.Count(v => v != 0));
+    }
+
+    /// <summary>T16：都市→農村（飢えの門の負の枝・旗 FamineGateReturnsRural 1）。動く量は手の算術（g＝2×(0.60−1.10)÷1.70・Mobility×|g|×都市の POP の前の大きさ）。
+    /// 都市の階級の行の ruralUrbanOutK と農村の階級の行の ruralUrbanInK だけに入る。(1506) μ1・μ3・μ4 で赤。</summary>
+    [Fact]
+    public void 都市から農村への戻りは都市の行の出と農村の行の入りに入る()
+    {
+        var (s0, s1, snap, rc, uc, u0) = RunPair(earnedR: 0.10, subR: 1.00, earnedU: 0.60, urbanFill: 0.5);
+        double outK = s0[uc] - s1[uc], inK = s1[rc] - s0[rc];
+        double hand = 0.02 * (2.0 * (1.10 - 0.60) / 1.70) * u0;
+        Assert.True(hand > 1e-6 && Math.Abs(outK - hand) <= 1e-9 * Math.Max(1.0, hand), $"対照：都市の減り {outK:R} ≠ 手の値 {hand:R}");
+        Assert.True(Math.Abs(V(snap, uc, Instruments.ClsRuralUrbanOut) - outK) <= Tol, $"都市の行の ruralUrbanOutK {V(snap, uc, Instruments.ClsRuralUrbanOut):R} ≠ 減り {outK:R}");
+        Assert.True(Math.Abs(V(snap, rc, Instruments.ClsRuralUrbanIn) - inK) <= Tol, $"農村の行の ruralUrbanInK {V(snap, rc, Instruments.ClsRuralUrbanIn):R} ≠ 増え {inK:R}");
+        Assert.Equal(2, snap.Count(v => v != 0));
     }
 }
