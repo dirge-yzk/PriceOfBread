@@ -51,6 +51,7 @@ public class TradeBuyFillsStockGapTests
         Assert.True(m.LastProduced == 0 && s0 == 0 && ts > 0 && d > 0, "盤面の前提の破れ（産出 0・在庫 0・目標と需要が正）");
         Assert.True(r > 0 && r < 1, $"盤面の前提の破れ：値段が参照より高くない r={r}（xNeed が xPrice より大きい側＝新の xPrice が効く側）");
         Assert.True(acc > 0, $"入手率 0 {acc}");
+        Assert.True(Math.Abs(acc - 1.0) < 1e-12, $"盤面の前提の破れ：入手率 {acc} が 1 でない（1 未満なら同じ売り手との反復で全量に寄る＝この期待値の式は入手率 1 の盤面でだけ読む・(1501) 反証役の低 3）");
         double expect = acc * (ts - s0 + d * Math.Pow(r, 2 * eps));   // 産出の見込み Q＝min(P, P̂)＝0
         double old = acc * d * Math.Pow(r, 2 * eps);
         Assert.True(expect - old > 1e-6 * expect, "前提：新と旧の期待値が分かれない盤面");

@@ -17,7 +17,7 @@ LN5 = math.log(5.0)
 G3 = ['パーム油', 'サトウキビ', 'アヘン']
 G5 = G3 + ['茶', 'コーヒー']
 NAT5 = ['イギリス', '清', 'ロシア', '日本', 'アメリカ']
-NAT3 = ['イギリス', 'フランス', 'オランダ']
+NAT3 = ['イギリス', 'フランス', 'ネーデルラント']   # (1501) 反証役：nationgood の国名は 'ネーデルラント'（'オランダ' では 1d の 3 行が黙って空）
 PER = [(1783, 1849), (1850, 1899), (1900, 1950)]
 out = []
 def w(s): out.append(s)
@@ -98,7 +98,7 @@ def collect(d):
             if '石鹸' not in ln: continue
             c = ln.rstrip('\n').split('\t')
             if c[ix['good']] != '石鹸' or c[ix['region']] not in ('ロンドン', 'マンチェスター'): continue
-            key = (c[ix['region']], c[ix['year']], c[ix['q']])
+            key = (c[ix['region']], c[ix['year']])   # (1501) 反証役：年の最初の 1 行で止める（四半期ごとの上書きをしない）
             if key in seen: continue
             seen.add(key); sr[(c[ix['region']], int(c[ix['year']]))] = (fl(c[ix['rentR']]), fl(c[ix['laborWeight']]))
         f.close()
