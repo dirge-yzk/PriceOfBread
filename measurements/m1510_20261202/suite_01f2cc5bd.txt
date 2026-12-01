@@ -1,0 +1,34 @@
+# (1426) split suite 木=/d/PoB_work/wt_c167tf HEAD=01f2cc5bd 2026-12-02 01:28:48
+list-tests Tests(Category!=FullLength)=3247 分け: H1=37 H2=102 I1=438 I2=519 R=2151 分けの和=3247 Tests.Ui=232 和=3479 FullLength=4
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    37、スキップ:     0、合計:    37、期間: 5 m 41 s - PriceOfBread.Tests.dll (net10.0) 壁 344 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:   101、スキップ:     1、合計:   102、期間: 5 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 315 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   438、スキップ:     0、合計:   438、期間: 5 m 54 s - PriceOfBread.Tests.dll (net10.0) 壁 357 秒
+Tests I2 rc=1 失敗!   -失敗:     5、合格:   514、スキップ:     0、合計:   519、期間: 6 m 16 s - PriceOfBread.Tests.dll (net10.0) 壁 379 秒
+Tests R rc=1 失敗!   -失敗:     2、合格:  2148、スキップ:     1、合計:  2151、期間: 6 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 398 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 398 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 5372476) [14 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1825) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 36613591) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 27304042) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1949) [< 1 ms]
+  失敗 PriceOfBread.Tests.MilitaryTests.交戦中も装備の上限は戦時の倍率で広がらず選んだ段の器のまま [512 ms]
+  失敗 PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁 [38 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   232、スキップ:     0、合計:   232、期間: 1 m 15 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=1 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 9 m 53 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される [6 m 2 s]
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 37・合格 37・失敗 0・スキップ 0
+trx tests_H2.trx：合計 102・合格 101・失敗 0・スキップ 1
+trx tests_I1.trx：合計 438・合格 438・失敗 0・スキップ 0
+trx tests_I2.trx：合計 519・合格 514・失敗 5・スキップ 0
+trx tests_R.trx：合計 2151・合格 2148・失敗 2・スキップ 1
+trx ui.trx：合計 232・合格 232・失敗 0・スキップ 0
+和：合計 3479・合格 3470・失敗 7・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.MilitaryTests.交戦中も装備の上限は戦時の倍率で広がらず選んだ段の器のまま;PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 5372476);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 36613591);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 1825);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1949);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 27304042)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3479・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-02 01:51:37

@@ -1,0 +1,5 @@
+# (1510) c167tf フルスイートの後の試験だけの直し（SimCore は 01f2cc5bd から 0 行＝フルスイートは回し直さない・㉜ の改め）
+赤だったクラスの回し直し（HEAD d346b6000・dotnet test --filter WriterRatchetTests|MilitaryTests|StartWarmupTests3・trx）：成功!   -失敗:     0、合格:   132、スキップ:     0、合計:   132、期間: 37 s - PriceOfBread.Tests.dll (net10.0)
+FullLength の赤 1 件（InstrumentsTests.接触の内訳…・種 1797）：旗 1 成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 6 m 32 s - PriceOfBread.Tests.dll (net10.0)
+同じ試験・旗 0（POB_COEF=TargetStockByDemand=0）：成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 7 m - PriceOfBread.Tests.dll (net10.0)
+MilitaryTests の双子・種 1793 の旗 0 と旗 1：measurements/m1510_20261202/probe_mil_twin.txt（2 件とも緑）
