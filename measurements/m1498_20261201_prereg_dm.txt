@@ -1,0 +1,72 @@
+(1498) c164dm 事前登録：dcont の列 facCohMutCount と定数 DcontMutGate を消す（波164・恒等の線）
+日付 2026-12-01／枝 c164dm（main 256ad647f から）／基準 m1487（INSRAW＝D:/PoB_work/keep_1495/base_ins）
+書いた担当：線の担当（Fable 5.2）。AI の推奨の線＝作者「全て推奨でよい。」で推奨を採った。
+
+[0] 作者の指示から外れる所（先頭に名乗る）
+- 〈次の波（波164〜）〉0 の③は〈改名〉と書く。この線は改名でなく**削除**にする〈AI の推奨・作者 2026-11-16 の決まり⑤の上書き〉。
+- 理由：列が数える〈結束 0.3 以上〉は、(1495) で消えた変異ロールの門の写しだった。線の頭で grep し直した結果、エンジンに結束 0.3 の門は無い。
+  - `git grep "Cohesion *(>=|>|<|<=)" -- PriceOfBread.SimCore`：Factions.cs:58（ForgetCohesionFloor＝忘却）・Parliament.cs:223 と InstrumentsFacfloor2.cs:97（PartyFormCohesion）・Politics.cs:491 と InstrumentsDiscontent.cs:85（FactionCohesionFightThreshold 0.8）・InstrumentsPrdf.cs:49（最大の結束）・InstrumentsDiscontent.cs:83・:84（計器）。0.3 の門は :84 の計器だけ。
+  - `git grep -i "MutationCohesionGate"`：SimCore に定義なし（InstrumentsDiscontent.cs:13 の注に字が残るだけ）。
+  - 結束の係数は Coefficients.p09_kingship_tax.cs:36〜:39 の FactionCohesionGrowth・Decay・FightThreshold だけ。
+- 改名の先になる門が無い＝列は読む物の無い閾値を数えている。指示の〈0.3 の門が SimCore にあれば改名〉の条件は不成立。
+
+[1] 恒等の線・予言
+- 素の 5 種・計器つき 10 種の成績表と全ての計器の表が m1487 と名乗り行を除いて全行一致。違いは dcont_s から列 facCohMutCount が消えることだけ（残りの列は全行バイト一致）。
+- .cost の推定の差は 0 秒（消すのは計器の中の比べ 1 つ・INS=1 のときだけ動く・CostLedger に触れない）。
+- 浮動小数の順序が変わる箇所：0（消すのは整数の数えと列の書き出し）。
+- 計器の他の列の値は変わらない：消す行 :84 は数え fMutGate に足すだけで、後ろの行（:85 の continue より前）に副作用が無い。
+
+[2] 消す物と残す物
+消す名（★(773)）：facCohMutCount・DcontMutGate（局所変数 fMutGate も）
+- PriceOfBread.SimCore/Instruments/InstrumentsDiscontent.cs
+  - :9 見出しの字 `\tfacCohMutCount`
+  - :13〜:14 注と `internal const double DcontMutGate = 0.3;`
+  - :79 の局所変数 `fMutGate = 0`・:84 `if (f.Cohesion >= DcontMutGate) fMutGate++;`・:100 の書き出し `I(fMutGate), `
+- PriceOfBread.Tests/DiscontentReaderTests.cs:265 `Assert.Equal(3.0, col("facCohMutCount"));` の 1 行（同じ試験の他の Assert は残す。:245 の盤面の注〈変異の門以上〉の字は :265 と組の注なので今の形に直す＝字だけ）。
+- 読む台本（列が無くても読める形へ＝r.get）：scripts/instruments/dc/an2_stop.py:8・:78・:81（KEEPNULL の旧の生は列つき・新しい生は列なし＝どちらも落ちない）・scripts/instruments/r1417/attr_dcont.py:27・:32。
+- docs/history/InstrumentsDiscontent.cs.md：履歴の写し（:19・:22）は逐語のまま残し、末尾に〈今の形〉の追記を足す（(1492) の factionsMutatedCount と、この線の facCohMutCount・DcontMutGate）。(1492) の事前登録は〈消した名の 1 行を足す〉と書いたが、このファイルには足されていなかった＝(1495) の v の低の食い違いをここで直す。
+
+読み手の grep（256ad647f・`git grep "facCohMutCount|DcontMutGate|fMutGate"`＝11 ファイル）
+- SimCore：InstrumentsDiscontent.cs だけ。Runner・App・Display・XAML：0。
+- Tests：DiscontentReaderTests.cs:265 だけ。:164 は見出しを `Instruments.DcontHeaderText` と比べる＝同じ定数を読むので書き換え不要。
+- scripts：dc/an2_stop.py・r1417/attr_dcont.py（上のとおり直す）。
+- measurements（記録＝触れない）：dc_20261019_prereg.txt:159・dq_20261019_prereg.txt:124・m1093_20261113/all_headers.txt:35・m1492_20261201_prereg_rb2.txt:33。
+- docs：00一覧 :918 と実装ログ（合流が書く）・docs/history/InstrumentsDiscontent.cs.md（上）。docs/機能の台帳.md に列の名は無い。
+- POB_COEF の名前：DcontMutGate は Instruments の const＝Coefficients の欄でない＝名前解決の対象外。SaveGame：Instruments は保存しない＝関係なし。
+- ident.cfg の KNOWN・scripts/instruments/ident に dcont の列の名指しは無い。
+
+残す物
+- dcont の他の列（facCohGateCount・facStrongCount・strengthRatioMaxIndex・factionsMaxCohesionIndex ほか）。
+- 定数 DcontHighSat・DcontHighMil。勢力の段の式（結束・忘却・反乱の点火）。
+- scripts/instruments/r886/s16_stats.py と docs/history/Politics.cs.md（線 zr の物）。
+
+他の線との重なり（㉞）
+- c164cf：Instruments の新しいファイル・Instruments.cs の登録の行・InstrumentsPop.cs・Meritocracy.cs・MultiNationSim.cs＝重ならない。
+- c164sg：World.cs・Catalog.cs・FactoryTierTests.cs・StateFactoryTests.cs＝重ならない。
+- c164zr：docs と閉じた台本＝重ならない（docs/history/InstrumentsDiscontent.cs.md はこの線だけ）。
+- App・Display・Runner は 0 行。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は触れない。
+
+[3] 試験と突然変異・番人の点検
+- 足す試験：0。消す Assert 1 行（区分＝消したメンバーの主張を消す）。試験の数は変わらない。
+- 突然変異 μ1（使い捨ての木・DiscontentReaderTests だけ）：InstrumentsDiscontent.cs の蜂起の門の比べ `f.Cohesion < c.FactionCohesionFightThreshold` を `f.Cohesion < 0.3` にする。
+  - 予言：〈計器dcont_sは不満度が闘争度を上回る盤面で不満度の分と運動体の門の列に合う〉の `Assert.Equal(2.0, col("facCohGateCount"))` が赤（結束 0.5 の運動体が門を通って 3 になる）。
+  - 狙い：消した列の主張〈結束 0.5 は蜂起の門の下〉が隣の列の Assert で守られていることの確かめ。緑なら試験を足す。
+  - 結果は measurements/m1498_20261201/mutation.txt。台本は scripts/instruments/c164dm/。
+- 番人の点検（㉘）
+  - 工業化度の読み手の許可表：InstrumentsDiscontent.cs は工業化度を読まない＝変化なし。
+  - `new MoneyStock(`：このファイルに 0 件＝変化なし。
+  - route_anchors.tsv：このファイルの行は無い。
+  - WriterRatchetTests の宣言の表：書き手の数は変わらない（消すのは局所の数えと const）。
+  - ValueCountRatchetTests：消す行に `.Value` は無い。
+  - DiscontentReaderTests.cs:307 の走査（不満度の読み手の数 InstrumentsDiscontent.cs=1）：消す行は結束の比べ＝不満度を読まない＝件数は 1 のまま。
+- 書き換える番人の件数の予言（㉑）：0。
+
+[4] 宣言（合流がそのまま腕 Z に渡す・ident.sh の旗の字）
+- `--removed-cols dcont:facCohMutCount`（ident_check.py:58 の書式＝表:列）
+- `--tests-delta 0`（試験の本数は変わらない）
+- --grown-ok・--added-tables・--removed-tables・--rewritten-tables・--cost-allow：無し。
+- 計器の台帳に触る（dcont の見出し）＝腕 Z は全部の表で回す。合流の新しい INSRAW の dcont_s は列なしになる。
+
+[5] 採否
+- 合流の腕 Z（段 2・全表）が〈判定: 恒等〉（測った種で一致）で、宣言の外の違いが 0 なら採る。
+- この線はフルスイートを 1 回だけ回す（split_suite.sh・SKIPINS=1）。自前の ident と腕は回さない。
