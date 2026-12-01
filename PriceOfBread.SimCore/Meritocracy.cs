@@ -15,6 +15,7 @@ public static class Meritocracy
         bool ins = Instruments.On;
         if (c.SoldierVacancyFromZero > 0) { _seatWorld = w; _seatPayRate = SeatPayRate(w, c); }   // (1166) 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);   // (1166) soldiervac_s
+        if (ins) Instruments.ClsBegin(w);   // (1496) clsflow_s
         foreach (var r in w.Regions)
         {
 
@@ -64,6 +65,7 @@ public static class Meritocracy
                 if (!atWar && soldierPop.Size > seatsR + Eps && c.JobSearchRatePerQuarter.Value > 0)
                 {
                     double noSeat = 0;
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtDischarge);   // (1496) clsflow_s
                     RouteViaPool(r, w, m, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, higherEdu, c, ref noSeat, forced: true);
                 }
                 soldierVac = Math.Max(0, seatsR - soldierPop.Size);
@@ -85,6 +87,7 @@ public static class Meritocracy
                 if (c.PromotionGateHigherEdu > 0 && (targets[i] == r.MeritToIndex || targets[i] == r.ResearcherPopIndex))
                     gateEdu *= 1.0 - c.PromotionGateHigherEdu * (1.0 - from.HigherEduFill);
                 double flow = c.PromotionSpeedPerQuarter.Value * m * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0) * minorityF;
+                if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
             }
 
@@ -102,6 +105,7 @@ public static class Meritocracy
                     {
                         double petty = Math.Min(c.PettyEntryRatePerQuarter.Value * from.Size * Math.Min(attract - 1.0, 1.0), from.Size);
                         double szP0 = ins ? t.Size : 0;
+                        if (ins) Instruments.ClsRoute(Instruments.ClsRtPetty);   // (1496) clsflow_s
                         Move(from, t, petty, c);
                         if (ins) Instruments.MerchRoute(r, pi == 1 ? 0 : 1, t.Size - szP0);
                     }
@@ -119,6 +123,7 @@ public static class Meritocracy
                     if (attract > 1.0)
                     {
                         double f = Math.Min(c.ArtisanDeclineRatePerQuarter.Value * artisan.Size * Math.Min(attract - 1.0, 1.0), artisan.Size);
+                        if (ins) Instruments.ClsRoute(Instruments.ClsRtArtisanDecline);   // (1496) clsflow_s
                         if (c.JobSearchRatePerQuarter.Value > 0) RouteViaPool(r, w, m, avgPerCap, artisan, 1, f, secular, higherEdu, c, ref soldierVac, forced: true);
                         else Move(artisan, from, f, c);
                     }
@@ -136,6 +141,7 @@ public static class Meritocracy
                     if (cls < 0) continue;
                     double eff = c.JobSearchRatePerQuarter.Value;   // (1276) K15：職探しの率は識字に依らない（旗と重みは焼き込んだ）
                     double poolFlow = eff * u * p.Size;
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);   // (1496) clsflow_s
                     RouteViaPool(r, w, m, avgPerCap, p, cls, poolFlow, secular, higherEdu, c, ref soldierVac, forced: p.IsSoldier);
                 }
 
@@ -144,6 +150,7 @@ public static class Meritocracy
                 var clergy = r.Pops[r.ClergyPopIndex];
                 double clergyPerCap = clergy.Size > Eps ? clergy.Savings.Value / clergy.Size : 0;
                 double attract = clergyPerCap / avgPerCap;
+                if (ins) Instruments.ClsRoute(Instruments.ClsRtClergyJoin);   // (1496) clsflow_s
                 if (attract > c.ClergyAttractThreshold)
                     Move(from, clergy, c.ClergyJoinRatePerQuarter.Value * from.Literacy * from.Size * Math.Min(1.0, attract / c.ClergyAttractThreshold - 1.0), c, selectLiteracy: true);
             }
@@ -159,6 +166,7 @@ public static class Meritocracy
                         Pop? dest = r.TeacherPopIndex >= 0 ? r.Pops[r.TeacherPopIndex] : null;
                         if (dest is null)
                             foreach (var pp in r.Pops) if (pp.IsCommoner && pp.ClassId == PopClass.Worker) { dest = pp; break; }
+                        if (ins) Instruments.ClsRoute(Instruments.ClsRtClergyExit);   // (1496) clsflow_s
                         if (dest is not null) Move(clergyOut, dest, c.ClergyExitRatePerQuarter.Value * poverty * clergyOut.Size, c);
                     }
                 }
@@ -171,6 +179,7 @@ public static class Meritocracy
                 {
                     var t = r.Pops[targets[i]];
                     if (t.Size <= Eps) continue;
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtRiseMiddle);   // (1496) clsflow_s
                     if (AssetPerCap(t) > c.CapitalRiseThreshold * FallAnchor(t, fallAvg, c))
                         Move(t, capitalist, c.CapitalRiseRatePerQuarter.Value * t.Size, c);
                 }
@@ -184,6 +193,7 @@ public static class Meritocracy
                         if (AssetPerCap(t) > c.CapitalRiseThreshold * FallAnchor(t, fallAvg, c))
                         {
                             double szC0 = ins ? t.Size : 0;
+                            if (ins) Instruments.ClsRoute(pi == 0 ? Instruments.ClsRtRiseMerchant : Instruments.ClsRtRiseArtisan);   // (1496) clsflow_s
                             Move(t, capitalist, c.CapitalRiseRatePerQuarter.Value * t.Size, c);
                             if (ins && pi == 0) Instruments.MerchRoute(r, 2, szC0 - t.Size);
                         }
@@ -213,6 +223,7 @@ public static class Meritocracy
                                    && p.Debt.Value > c.DebtRuinRatio * Math.Max(Eps, Calendar.PerMonthToPerYear(p.EarnedPerMonth).Value);
                     if (!debtRuined && pc >= c.UpperFallThreshold * anchor) continue;
                     double depth = FallDepth(pc, c.UpperFallThreshold * anchor, debtRuined, c);
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);   // (1496) clsflow_s
                     if (c.JobSearchRatePerQuarter.Value > 0)
                     {
                         double rate = isCapitalist && (debtRuined || pc < c.InsolventThreshold * anchor) ? c.BankruptcyFallRatePerQuarter.Value : c.UpperFallRatePerQuarter.Value;
@@ -238,6 +249,7 @@ public static class Meritocracy
                     if (pc5 < thr5)
                     {
                         double depth5 = FallDepth(pc5, thr5, false, c);
+                        if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);   // (1496) clsflow_s
                         if (c.JobSearchRatePerQuarter.Value > 0) RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleFallRatePerQuarter.Value * depth5 * t.Size, secular, higherEdu, c, ref soldierVac, forced: true);
                         else Move(t, from, c.MiddleFallRatePerQuarter.Value * depth5 * t.Size, c);
                     }
@@ -253,6 +265,7 @@ public static class Meritocracy
                 {
                     double depthM = FallDepth(pcM, thrM, false, c);
                     double szF0 = ins ? mt.Size : 0;
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);   // (1496) clsflow_s
                     if (c.JobSearchRatePerQuarter.Value > 0) RouteViaPool(r, w, m, avgPerCap, mt, 1, c.MiddleFallRatePerQuarter.Value * depthM * mt.Size, secular, higherEdu, c, ref soldierVac, forced: true);
                     else Move(mt, from, c.MiddleFallRatePerQuarter.Value * depthM * mt.Size, c);
                     if (ins) Instruments.MerchRoute(r, 3, szF0 - mt.Size);
@@ -269,6 +282,7 @@ public static class Meritocracy
                     double rate = pc < c.InsolventThreshold * anc6 ? c.BankruptcyFallRatePerQuarter.Value : c.MiddleFallRatePerQuarter.Value;
                     double depth6 = FallDepth(pc, c.MiddleFallThreshold * anc6, false, c);
                     double szA0 = ins ? artisan.Size : 0;
+                    if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);   // (1496) clsflow_s
                     if (c.JobSearchRatePerQuarter.Value > 0) RouteViaPool(r, w, m, avgPerCap, artisan, 1, rate * depth6 * artisan.Size, secular, higherEdu, c, ref soldierVac, forced: true);
                     else Move(artisan, from, rate * depth6 * artisan.Size, c);
                     if (ins) Instruments.MerchRoute(r, 4, szA0 - artisan.Size);
@@ -279,6 +293,7 @@ public static class Meritocracy
             if (ins && soldierPop is not null) Instruments.SoldierVacExit(w, r, soldierPop);   // (1166) soldiervac_s
         }
         if (volunteers > Eps) { double sEnd = w.SoldierSizeK(); Military.DiluteSkill(w, sEnd - volunteers, sEnd); }
+        if (ins) Instruments.ClsEnd();   // (1496) clsflow_s
         _seatWorld = null;
     }
 
@@ -304,7 +319,10 @@ public static class Meritocracy
         }
         double srcInc = Math.Max(0, src.EarnedPerMonth.Value) / src.Size;
         double remaining = Math.Min(flow, src.Size);
+        bool ins = Instruments.On;   // (1496) clsflow_s（段の札）
+        if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
         remaining = FillJobs(r, w, m, avgPerCap, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, higherEdu, ref soldierVac, c);
+        if (ins) Instruments.ClsStage(Instruments.ClsStFillLower);   // (1496) clsflow_s
         if (remaining > Eps && srcClass > 0)
             remaining = FillJobs(r, w, m, avgPerCap, src, srcClass - 1, remaining, -1.0, secular, higherEdu, ref soldierVac, c);
         if (forced && remaining > Eps)
@@ -320,6 +338,7 @@ public static class Meritocracy
                     double inc = JobIncome(t, src);
                     if (inc > bestInc) { bestInc = inc; best = i; }
                 }
+                if (ins) Instruments.ClsStage(Instruments.ClsStForced, cls);   // (1496) clsflow_s
                 if (best >= 0) { Move(src, r.Pops[best], remaining, c, genderAccess: GenderAccess(w, r, best, c)); remaining = 0; }
             }
         if (forced && remaining > Eps)   // (1480)(1490 で旗を焼き込んだ) 上の輪で全ての階級に候補が 0（住民 0 の州）＝徴募の階級 A の POP（無ければ B）を大きさ 0 でも行き先に（Military の徴募の母数の鏡写し・NaN は旧の形）
@@ -336,6 +355,7 @@ public static class Meritocracy
                     to = i; break;
                 }
             }
+            if (ins) Instruments.ClsStage(Instruments.ClsStEmpty);   // (1496) clsflow_s
             if (to >= 0) Move(src, r.Pops[to], remaining, c, genderAccess: GenderAccess(w, r, to, c));
         }
     }
@@ -433,7 +453,10 @@ public static class Meritocracy
     {
         if (!dst.IsSoldier) { Move(src, dst, f, c, genderAccess: GenderAccess(w, r, idx, c)); return f; }
         double before = dst.Size;
+        bool ins = Instruments.On;   // (1496) clsflow_s（兵の席の移りの前後）
+        if (ins) Instruments.ClsMoveBegin(src, dst);
         Military.MoveCohort(src, dst, f, c, Military.DraftAgeHi(w));
+        if (ins) Instruments.ClsMoveEnd(src, dst);
         double moved = Math.Max(0, dst.Size - before);
         soldierVac = Math.Max(0, soldierVac - moved);
         return moved;
@@ -490,7 +513,10 @@ public static class Meritocracy
         double moveLit = selectLiteracy && c.PromotionLiteracySelection > 0 && select
             ? PoliticalQuantities.Clamp01(fromPop.Literacy + c.PromotionLiteracySelection * (1.0 - fromPop.Literacy)) : double.NaN;
         double femAccess = genderAccess < 1.0 && select ? genderAccess : double.NaN;
+        bool ins = Instruments.On;   // (1496) clsflow_s（移りの前後の Size の差を計器が取る）
+        if (ins) Instruments.ClsMoveBegin(fromPop, toPop);
         Pop.Blend(fromPop, toPop, flow, femaleAccess: femAccess, literacy: moveLit);
+        if (ins) Instruments.ClsMoveEnd(fromPop, toPop);
     }
 
     private static double PolityModernity(Polity p) => p switch
