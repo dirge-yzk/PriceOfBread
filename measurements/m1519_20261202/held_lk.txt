@@ -1,0 +1,10 @@
+# (1519) 合流（波168）：保留の線 c168lk（(1516)・挙動・輸入の錠の入口の段・旗 TradeBuyFillsStockGap・3 回の規則の 2 回目）
+- 枝：origin/c168lk＝7fbb1070d0e67a39f384445d2cae29b9d5d0189b（基点 7b44d2a12・旗の既定 1 のまま）。merge しない。
+- 当たった物：試験（機構の試験の赤）。線の担当が旗 1 の木 1aa331036 のフルスイートで、予言の外の赤 2 種を見て、事前登録 D10 のとおり止めた。
+  - CapSkipSellerPotentialTests.T5：〈売り手の側の行の和−成約が X_lp を超えた 96.875 > 62.5〉（D10 が結果の前に〈X と X_lp の食い違いの型＝止める〉と書いた形）。
+  - FiscalTests〈対外借入は貸し手の貯蓄までで払えなかった分は立たない〉：貸し手の貯蓄が負（-1.12e-08）。許し -1e-9 は替えない（RULE47）。
+  - 予言どおりの赤（直していない）：WriterRatchetTests 13 行・LaborInstrumentTests。
+  - 旗 0（POB_COEF=TradeBuyFillsStockGap=0）で CapSkip・Fiscal・Labor の 3 クラスは緑。WriterRatchet は main の緑から推した（v の低 2）。
+- 3 回の規則：試験の赤で外した回なので数えない＝次も 2 回目。
+- 反証役の〈中〉（運ぶ）：v 中 1＝r_lp＜1 かつ S＞TS＋I の行で X（新）＜X_lp になりうる＝T5 の上界を X（新）へ書き換える案は在庫の多い行で破れる番人になる〈推・紙〉。v2 中 1＝T5 は置き換えない X_lp の番人＝㉜ の書き換えに当たらない・〈capskip の量の規則を変えるか〉の形の選択として名乗る。v2 中 2＝史実の桁の線に TradeOpenness1913（HistoricalReference.cs :209〜:214・9 か国の貿易÷GDP）が使える。
+- 記録：線の記録 measurements/m1516_20261202/（枝の中）・生 D:/PoB_work/c168lk_work/suite1・diag0・mut_art（線の担当の物・合流は消さない）。

@@ -1,0 +1,24 @@
+# (1519) 合流（波168）の予言（merge の前に書く・書き手 Opus 5.5・2026-12-02）
+基点：origin/main 7b44d2a12（(1515) の後に作者のセッションのコミット無し・fetch で確かめた）。基線 m1515。
+
+入れる線（予定）
+- c168g6（(1517) 恒等・origin/c168g6 ede0baf5e）：古い旗の群 6 の 5 本の焼き込み。線のフルスイート 3472＋1＝3473 の見込み・失敗 0。
+- c168zk（(1518) 道具・origin/c168zk 823f94c7a）：docs・measurements・scripts だけ（.cs 0 行・SimCore・App・Display・Runner・Tests・Tests.Ui の差 0 行を合流で確かめた）。
+保留（merge しない）
+- c168lk（(1516) 挙動・origin/c168lk 7fbb1070d）：旗 1 の木のフルスイートに予言の外の機構の試験の赤 2 種（CapSkipSellerPotentialTests.T5・FiscalTests〈対外借入は貸し手の貯蓄までで…〉）＝線の担当が D10 で止めた。記録 measurements/m1519_20261202/held_lk.txt。
+＝挙動の線 0 本。M・S11・N1 は回さない。基線は m1515 のまま。
+
+線どうしの重なり：g6 と zk の触ったファイルの重なり 0（g6 は概要に触れていない）。消す名（g6：CapitalCouponUnpaidWriteDown・CapitalClaimCancelFromLedger・OpiumAddictionLogistic・TakeFloorPositive・EmptyPopEstate〔係数〕・HabitProfile.Logistic）を zk の差分の + 行で grep＝1 件（zk の事前登録の文の中の〈EmptyPopEstate〉＝ファイル名の言及・コードでない）。
+
+⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・腕 Z と同時）
+- 予言：Category!=FullLength 3473（Tests 3241・Tests.Ui 232 の見込み）が --list-tests と一致・失敗 0・スキップ 2（m1515 と同じ名）・FullLength 4/4・savetest OK・leakhunt 違反なし。
+
+① 腕 Z（ident 段 2〔g6 が計器 InstrumentsCpwd・InstrumentsLandsale・InstrumentsHabitlg を触る＝全ての表〕・PRUNE=0）
+- 渡す宣言：--tests-delta -13（g6 −13・zk 0）・--saveleak・--ng。--grown-ok・--added-tables・--cost-allow・--removed-cols は無し（g6 の [4]：列の足し引き 0・habitlg_s の logisticFlag は定数 "1" で字は同じ）。
+- 予言（止める段）：素の 5 種・計器つき 10 種の成績表が m1515（b5_20261202_m1515・b10_20261202_m1515_ins）と名乗り行の SOURCE-HASH を除いて全行バイト一致＝〈判定: 恒等〉。全ての表が INSRAW（keep_1515/base_ins）と一致（既知の揺れ KNOWN＝burscan_s:seconds・clock_s・dep_s:callerLine だけ）。NG 97 件が ng1515 と同じ集合（新 0・外 0）。.cost の推定が m1515 と同じ（230.9／231.6 秒）。Category!=FullLength 3473・FullLength 4・savetest OK・leakhunt 違反 0。
+- cearn_s の経路の行番号：g6 は CapitalMarket.cs・Model.cs・EmptyPopEstate.cs を同じ行の中で直した（行ずれ 0）＝経路の名の違い 0 の見込み〈推〉。
+- 不一致なら：savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線＝g6 を外した木（zk だけ）で腕 Z を 1 回だけ起こし直す。2 回目も不一致なら入れる線 0 本で止める。
+
+記録の段（採否に使わない）
+- 台帳の錨：zk の reanchor166.py → ledger_check を合わせた木で回すと、g6 が消した字を指す錨 3 本（S21-34 の CapitalMarket.cs:112:CapitalCouponUnpaidWriteDown と Coefficients.p03_debt_money.cs:134:CapitalCouponUnpaidWriteDown・S04-49 の Habit.cs:18:Logistic）が引けない＝合流が docs のコミットで〈消した〉の印の形へ書き直す（g6 の v の低 3 の推奨）。その後の予言：引けない錨 0。
+- 新しい INSRAW：腕 Z の計器つき 10 種の全表を D:/PoB_work/keep_1519/base_ins へ（D: の空きが E: より多い）。ident.cfg は INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3486→3473）と注だけを直す。B5・B10INS・MON・NG_BASE・KEEPNULL は m1515 のまま。
