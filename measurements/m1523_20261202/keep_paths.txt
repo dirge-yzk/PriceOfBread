@@ -1,0 +1,6 @@
+# (1523) 置き場（2026-12-02）
+INSRAW（新）：E:/PoB_work/keep_1523/base_ins（合わせた木 8a4b3b99b〔g7・zg〕の腕 Z〔ident m1523z2・段 2・PRUNE=0〕の計器つき 10 種の全表 1900 本・要約 keepsum_insraw1523.tsv・D: より E: の空きが多い＝E:）
+基線の成績表・NG・注視の表：m1515 のまま（b5_20261202_m1515・b10_20261202_m1515_ins・b10s11_20261202_m1515_ins・mon_20261202_m1515.txt・ng1515_20261202）
+KEEPNULL：E:/PoB_work/keep_1515（a11＝(1515) の S11 の 100 表・n1＝m1487 の軌道の N1）のまま
+古い keep：D:/PoB_work/keep_1515・D:/PoB_work/keep_1519・E:/PoB_work/keep_1515 は残す（消すのは作者のセッション）
+腕 Z の 1 回目（ident m1523z・木 4cc7c0850＝gr を含む）の生は、帰属を読んで記録（try1_cearn_routediff.txt）を残した後に消した（自分の作業フォルダ D:/PoB_work/ident_m1523z）。
