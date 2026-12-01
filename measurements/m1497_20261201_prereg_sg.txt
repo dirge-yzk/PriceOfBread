@@ -1,0 +1,54 @@
+# (1497) c164sg 事前登録：World.SetStateTarget が役務の財（GoodTier.Service）を受け付けない形へ・Catalog.FactorySpec の届かない役務の枝（教育・医療・高等教育）を外す
+# 基点 256ad647f（main・基線 m1487）・木 D:/PoB_work/wt_c164sg・枝 c164sg・作業 D:/PoB_work/c164sg_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：00一覧〈次の波（波164〜）〉の〈役務の財の洗い出し〉①（作者のセッション 2026-11-29 起票）。材料 D:/PoB_work/spd_1128/goods_not_in_prodtab_2026-11-29.md の〈外れる所〉3・4（読むだけ）。
+
+[1] 線の種類
+- 恒等の線（区分 I＝到達しない枝の削除と、到達しない入口の門）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 新しい係数 0・新しい状態 0・消す欄と関数 0（消す名〔★(773)〕：無し＝FactorySpec の並びの字 3 つだけ）。
+- 浮動小数の順序が変わる箇所：無い（足すのは bool の早い戻り 1 行・外すのは switch の模様の字）。
+
+[1-2] 届かないことの列挙（256ad647f の全域の grep・SimCore と Runner と App と Tests）
+A. SetStateTarget に役務の財の番号が渡る道（成績表の腕＝SelfPlay の道）
+- SelfPlay.cs:879（AI の着工）：番号は bestGr[ri]＝Consider の 2 つの呼びだけが書く。:859 は :835 `Tier == GoodTier.Service) continue` の後、:854 は `Catalog.Goods[starved].Tier != GoodTier.Service` の条件つき。→ 役務は渡らない。
+- SelfPlay.cs:1141（赤字の時の払い下げ）：`pr.BuiltScale > 1e-9 && CanSellFactory(...).Ok` の時だけ。BuiltScale を増やす書き手は SimCore で 2 つ＝World.cs:1558（工事の完成＝ConstructionLeft＞0 が要る＝下の B）と :2194（Seize＝Nationalization.IsNationalized が真の財だけ・Policy.cs:57〜:59 の SectorOf は Service の段に None を返す）。→ 役務の生産者の BuiltScale は 0 のまま＝渡らない。
+- World.cs:2179（全国の工場の目標 StepFactoryTargets）：GoodFactoryTarget の書き手は SetFactoryTarget（World.cs:63）だけで、呼び手は App Production.cs:1289・Runner PlayHarness.cs:734・試験だけ。SelfPlay は呼ばない＝腕では配列の長さ 0 で :2154 から戻る。
+- World.cs:2141 の月次の StepStateTarget は SetStateTarget を通らない（私的な関数を直に呼ぶ）＝この線は触れない。役務の生産者は StateTarget＝0・棟 0 のまま（StateTarget の書き手＝:1560・:2019・:2102・:2115・:2195・Territory.cs:252 のどれも上の理由で役務では 0 から動かない）。
+- 腕の外の呼び手（挙動が変わる所＝狙い）：App GameViewModel.Production.cs:1277（州の行のカウンター）・Runner PlayHarness.cs:588（動詞 state・財は人が名指す）。旧は役務の財でも StateTarget に意志を書いて BuildFactory が false を返し、意志だけが残った（未達の意志が :2166 と SelfPlay の着工を止める）。新は意志を書かずに false。Runner Program.cs:5198 は lightGoods（布 3 つ・衣服・家具）だけ＝役務は渡らない。
+- 試験：StateFactoryTests.cs:62・:85・:91（鋼）・:616・:649（門が閉じた生産者＝ハーネスは役務を名指さない・フルスイートで確かめる）。
+B. FactorySpec に役務の財の番号が渡る道
+- ConstructionLeft の SimCore の書き手は 3 つ＝World.cs:1486（BuildFactory＝:1479 で役務を弾いた後）・:1553・:1558（どちらも ConstructionLeft＞0 の生産者の中）。→ 役務の生産者は工事中にならない。
+- EconomyStep.cs:2469：`cs.ConstructionLeft > 0` の中＝届かない。
+- World.cs:1465 FactoryPayPerDay：呼び手は :1455（CanBuildFactory＝:1446 で役務を弾いた後）・:1484（BuildFactory＝:1479 の後）・SelfPlay.cs:892（bp＝bestGr＝A のとおり役務でない）。
+- World.cs:1503 ConstructionMaterialPerMonth：呼び手は SelfPlay.cs:808（`pr0.ConstructionLeft > 0` の中）・:884 と :893（どちらも bp＝bestGr＝A のとおり役務でない）。→ 届かない。
+- SelfPlay.cs:858（:835 の後）・:880（bp）・:1108（直前の行が役務を飛ばす）・Instruments/InstrumentsAiBuild.cs:74（呼び手は SelfPlay.cs:880 だけ）。
+- 試験：AiBuildOutlayGateTests.cs:20・:26・OpeningFiscalAlignTests.cs:148・:295 は先に `Tier != GoodTier.Service` で絞る。AiFirstWaveTests.cs:306 は〈軍需でない〉＝役務は前も後も軍需でない。SteelMarketAiTests.cs:173・:206 は Cost を読む（鎖の品目）＝フルスイートで確かめる。FactoryTierTests.cs:96〜:100 が役務の 3 つの値を直に固定する＝この線が書き換える。
+- 腕の外の読み手（〈次の波〉5 の束へ報告する）：App GameViewModel.Production.cs:685（財の詳細の spec＝役務の財を開くと 医療は〈重工業 70,000・8〉→〈軽工業 30,000・4〉・高等教育は〈先端 180,000・20〉→〈軽工業 30,000・4〉に変わる。教育は同じ）。Runner Program.cs:5197 は lightGoods だけ。
+- 届く道は見つからなかった＝3 つの字を全て外す。フルスイートか腕 Z で差が出たら、その枝を戻して理由を書く。
+
+[2] 触る物と残す物
+- World.cs SetStateTarget（:2096〜:2104）：範囲の検査の次に 1 行 `if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return false;`（BuildFactory :1479 と同じ式）。
+- Catalog.cs FactorySpec：:400 の `or HigherEducationId`・:403 の `or HealthcareId` を外し、:404 の `EducationId => ("軽工業", 30_000, 4),` の行を外す（3 つとも既定の行 `_ => ("軽工業", 30_000, 4)` に落ちる）。他の財の値・建設の式は触れない。
+- 読み手の grep（消す名は無いので、値が変わる 2 つの番号の読み手）：SimCore＝上の B（届かない）・Runner＝lightGoods だけ・App＝Production.cs:685・Display 0・XAML 0・scripts と measurements の台本 0（`FactorySpec` の字は scripts に無い）・POB_COEF の名 0・SaveGame の名の表 0（係数でも欄でもない）。
+- 残す物：兵力の財（番号 88）・InfraFill と ElecInfraFill の画面・BuildFactory と CanBuildFactory の役務の行・StepStateTarget・SetFactoryTarget（役務の番号を受ける＝App と Runner だけが呼ぶ・〈次の波〉へ申し送る）。
+- docs/history/World.cs.md・Catalog.cs.md：今の注に履歴の番号を足さない＝触れない見込み。
+- 他の線との重なり（指示の持ち主の表）：c164cf（Instruments・Meritocracy.cs・MultiNationSim.cs）・c164dm（InstrumentsDiscontent.cs）・c164zr（docs と台本）＝ファイルの重なり 0。
+
+[3] 試験と突然変異・走査の番人
+- 書き換え：FactoryTierTests.cs:96〜:100（役務の 3 つの FactorySpec の値の固定 5 行）→ 同じ 3 つの財で〈SetStateTarget が false・StateTarget は呼ぶ前のまま〉の主張へ（区分＝消した枝の値の番人を、同じ線が足した門の試験へ・前提の Assert だけを変える型）。後ろの CanBuildFactory と BuildFactory の輪（:101〜:107）は字を変えない。試験の名は変えない。
+- 足す：StateFactoryTests.cs の末尾に 1 本〈役務の財には国営の意志が立たない〉。盤面＝州 0 で FindFactory が生産者を返す役務の財を全て拾い（対照の件数 ≧1 を Assert）、手で StateTarget＝2 を置いてから SetStateTarget(…, 1) を呼ぶ → false・StateTarget は 2 のまま・ConstructionLeft ≦0。
+  （手で 2 を置く理由：門が無い実装では発見の門が開いていれば 1・閉じていれば 0 に書き換わる＝どちらでも 2 でなくなる＝発見の門の開閉に寄らず赤になる。）
+- 突然変異の表（㉚・使い捨ての木 D:/PoB_work/wt_c164sg_mut・触れた 2 クラスだけ）
+  μ1 SetStateTarget の役務の行を外す → 赤：StateFactoryTests の足した 1 本・FactoryTierTests の書き換えた 1 本。
+  μ2 役務の行の比べを GoodTier.Producer にする → 赤：上の 2 本。鋼の試験（:62・:85・:91）は、鋼の段が Intermediate（Catalog.cs:58）なので緑のままの見込み＝指示の文〈鋼の試験が赤〉と食い違う予言としてここに書く（結果は mutation.txt）。
+  結果は measurements/m1497_20261201/mutation.txt。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表（IndustrializationReaderTests.cs:26 の World.cs 7）＝足す行は読まない＝変わらない。`new MoneyStock(` の件数＝変わらない。route_anchors.tsv に SetStateTarget・FactorySpec・Catalog.cs の鍵の行は無い（grep 0 件）。WriterRatchetTests の宣言の表（World.cs の Pop.Distribute・Pop.Take）＝変わらない。DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests＝係数と欄に触れない＝変わらない。
+- 書き換える件数の予言（㉑）：走査の番人の書き換え 0 件。
+
+[4] 宣言（ident.sh の旗の字のまま）
+--tests-delta 1
+（--grown-ok・--added-tables・--removed-cols・--cost-allow は無し。計器と表示の台帳に触れない。）
+合流の腕 Z で素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉（測った種で一致）で、突然変異が表のとおりで、フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0・savetest OK なら採る。
+- 線は自前の恒等の判定も腕も回さない。
