@@ -1,0 +1,86 @@
+# (1522) c169zg 事前登録：台帳の門 1 の穴を塞ぐ検査・reanchor と ledger_check を 1 本の台本に・門 8・門 9・門 2 の行の直し・概要の 1 文
+# 基点 96f392c3d（main・基線 m1515）・木 D:/PoB_work/wt_c169zg・枝 c169zg・作業 D:/PoB_work/c169zg_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：00一覧〈次の波（波169〜）〉0 の①（(1518) zk の運びと (1519) の v の中と低）。
+
+[0] 指示との外れ（先頭に書く）
+- 門 8 の重複は 42 行でなく 38 行（96f392c3d で数えた）。§2e の表（:548〜:589）は 42 行（H004a・H004b・X01・X02 を含む）、§3 の S23 の表（:1728〜:1771）は 44 行。
+  同じ ID が 2 本あるのは 38 本。§3 の側だけにある 6 行（S23-H003・H004・H014・H031・H033・H040＝廃止の見出し 5 本と、a・b に割る前の H004）は ID が重ならない＝消さない（申し送りに書く）。
+- 門 2 の S23-H032 は、欠けているのが §3 の側の行（:1759）だけ。§2e の側（:577）は型〈届かない門〉と根拠を持つ＝門 8 の畳みで解ける。門 2 で書く行は S17-H014 と S20-H024 の 2 行。
+- 門 9 の読み手の数は 12 列目（直す／消す／残す）の末尾に足す（台本の門 9 が読むのは 12 列目だけ）。12 列目の今の字は変えず、後ろに〔(1522) …〕を足す。
+
+[1] 線の種類
+- 道具の線（docs と台本だけ）＝z の線の形。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- .cs 0 行・試験 0 行。浮動小数の順序が変わる箇所：無い（式に触れない）。
+- フルスイート・ident・腕は回さない。回すのは台本（ledger_gate・readers）と走査の番人（pob_filter scan・隔離ビルド D:/PoB_work/c169zg_work/scan/art）。
+
+[2] 触る物（96f392c3d で数えた）・項ごとに 1 コミット
+1. この事前登録。
+2. 新しい台本 scripts/instruments/c169zg/ledger_gate.py と readers.py（どちらも木を書かない。ledger_gate は --out を渡した時だけ取り直した台帳を書く）。
+   - ledger_gate.py：c166za/reanchor166.py と c167zl/ledger_check.py を順に子として呼ぶ（2 本の台本の字は変えない）。
+     ①reanchor166 を使い捨ての出力へ回す → ②その出力に ledger_check を回す → ③門 1 の足した検査 → ④門ごとの行を 1 本にまとめて印字。
+     --no-reanchor を渡すと ① を飛ばして台帳をそのまま読む（突然変異と〈前〉の記録に使う）。
+   - 門 1 の足した検査（門1b と名乗る）：〈—（名 は消した＝…・SHA）〉の印ごとに、名が識別子の形（英数字と _ だけ）なら
+     〈SHA^ の木の PriceOfBread.SimCore の注の外に名があり、SHA の木に無い〉を見る（c168zk/remover.py の code_hits の型を写す）。
+     印に名が〈・〉で 2 つ以上並ぶ時は名ごとに見る。〈…の行は消えた〉の型（名が識別子でない）は検査の外＝件数を印字する。
+     落ちる時：親に無い（そのコミットは名を消していない）か、SHA の木に残る。
+   - 既にある印が門1b で落ちたら（腕の前には数えていない）：印の字は直さず、台本に名指しの許可表も置かず、落ちた印を記録と申し送りに並べる。
+     ただし (1518) が名乗った 2 件の型〈別の名の一部として残る・説明の文字列に残る〉は、名を単語として数える（-w）ことで外れる見込み。
+   - readers.py：名ごとに注の外の行を SimCore・App・Runner・Display・Tests（Tests と Tests.Ui の和）で数える。門 9 の数の出どころ。
+3. 門 8：docs/機能の台帳.md の §3 の S23 の表から、§2e と ID が重なる 38 行を消す（機能の削除ではない＝同じ項目の 2 本目）。
+   - 先に §2e の行へ写す物（§3 の行にあって §2e の行に無い物）：
+     根拠の列の〈消えた係数 …〉の句（12 行＝H001・H002・H009・H010・H020・H021・H024・H029・H030・H037・H041・H043）。§2e の根拠の末尾に〔(1522) §3 の行から写した：…〕で足す。
+     12 列目の注 1 本（H013 の〈(1191) c118nc で NationBuildMobilizationWeight 0.5→0 …〉）。§2e の行に同じ趣旨が無ければ 12 列目の末尾に足す。
+   - 写さない物：機能の名（§2e の方が詳しい）・〈文書 Lxxxx（粒＝見出し・未分割）〉（§2e の期待の列に同じ L の番号がある）・〈文書の記号 ●／○（9-26・写さない）〉・
+     判定〈未確かめ〉と型〈—〉（§2e の行が判定と型を持つ）・錨（§3 の側だけにある錨は 0 本＝腕の前に数えた。H027 の §3 の錨は〈—〉）。
+   - 消した行の ID と写した物は measurements/m1522_20261202/fold_s23.txt に残す。
+4. 門 9：6 行（S27-H001・S27-H015・S27-H058・S22-H014・S22-H017・S22-H023）の 12 列目の末尾に読み手の数を足す。数は readers.py を 96f392c3d で回した値。
+   - 腕の前に数えた値（注の外の行・宣言を含む・SimCore／App／Runner／Display／Tests）：
+     DominanceIntegralSpeed 2/0/0/0/6・ProjectionRuleMin 3/0/0/0/1・ProjectionUsesLand 3/0/0/0/1・
+     UnificationCandidate 4/0/0/0/12・UnificationV1 3/0/0/0/0・UnificationV1Only 2/0/0/0/1・UnificationNatioShare 2/0/0/0/12・
+     UnificationRule 1/3/0/0/2・DeclareUnificationWarOn 1/1/1/0/0・CanUnificationWar 2/2/1/0/8・
+     ExchangeRateCeil 7/0/0/0/0・ExchangeRateFloor 9/0/0/0/0・ExchangeRateSpeed 2/0/0/0/1・ExchangeTradeAdjust 3/0/0/0/0・
+     HoardPanicWeight 2/0/0/0/3・CurrencyHoldingRatio 3/0/0/0/4・HoardRatioMax 0/0/0/0/0・
+     GoldCoverCreditRestraint 4/0/0/0/1・GoldCoverCreditFloor 0/0/0/0/0
+   - App と Runner に読み手のある名（UnificationRule・DeclareUnificationWarOn・CanUnificationWar）は〈次の波〉5 の束へ報告する（この線は App・Runner に触れない）。
+5. 門 2：2 行の型と根拠を書く（判定の列・最後に確かめたの列は変えない）。
+   - S17-H014：型〈読み手の数え〉。根拠＝96f392c3d のソース：Politics.cs:48 SchoolingConversion は世代の入れ替わりの混ぜ（GenerationalMix）でストックを進めて返す・呼び手 Politics.cs:153 の 1 か所・試験 1 行。
+   - S20-H024：型〈読み手の数え〉。根拠＝96f392c3d のソース：SelfPlay.cs:668 RelieveOpulence は国庫が潤沢の線を超えた時に 5 本の税の目標へ同じ倍率（床 0.25）を掛ける・呼び手 SelfPlay.cs:1150 の 1 か所・試験 2 行。
+   - 〈文書の記号 ●（9-26・写さない）〉は消さず、その後ろに足す。
+6. docs/ゲーム概要と実装機能.md:2095 の〈★ 植民地格の州への入植も同じ梯子で絞られる。〉の 1 文を外す（入植の側が梯子を読む行は 727c700fb で消えている＝(1518) の申し送り）。
+   同じ行の〈失業プール経由…は農奴解放を読まない〉は SerfGateCoversPool＝0 の間は正しい＝直さない。
+7. measurements/m1522_20261202.txt と measurements/m1522_20261202/（台本の前と後・fold_s23.txt・readers の出力・mutation.txt・走査の番人の写し）。
+
+消す物と残す物
+- 消す：台帳の §3 の S23 の 38 行（docs の行）・概要の 1 文。コードの名は 0。
+- 残す：§3 の S23 の見出しと表の頭と 6 行・§2e の 42 行・門 6 の 2 行（S22-H039・H041＝App の錨＝5 の束）。
+
+読み手の grep（96f392c3d）
+- docs/機能の台帳.md・docs/ゲーム概要と実装機能.md の名を読む物：scripts/instruments の台本だけ（(1518) の事前登録の grep と同じ・その後に足されたのは c168zk/remover.py＝台帳を読まない）。
+  SimCore・Runner・App・Display・Tests・Tests.Ui に読み手 0。POB_COEF の名・SaveGame の名の表に関係なし。
+- 概要の L の番号（文書 Lxxxx）：外すのは行の中の 1 文＝行の数は変わらない＝台帳の〈文書 L〉の番号はずれない。
+
+他の線との重なり（持ち主のファイル）
+- gr＝Model.cs・World.cs・CapitalMarket.cs・route_anchors.tsv・試験 3 本・docs/history。g7＝係数の部品 2 本・EconomyStep・InstrumentsPop・Fiscal・Meritocracy・Catalog・Simulation・試験・docs/history。
+- 台帳と概要は zg だけ＝重なるファイル 0。
+- gr と g7 が SimCore の行をずらし名を消すと、台帳の file:line:名 の錨が動く・引けなくなる＝合流が採る木で ledger_gate.py を --out つきで回して取り直す（[4]）。
+  門 9 の読み手の数は 96f392c3d の値＝行に木の名を書く（g7 が焼き込む 5 本の旗の名は門 9 の 6 行の名に入っていない＝腕の前に見た）。
+
+[3] 足す試験と突然変異と走査の番人
+- 足す試験 0（.cs に触れない）。テストの数の差 0。
+- 門（腕の前に固定）：ledger_gate.py を線の頭の木で回し、〈門ごと〉の行が 門1・門1b・門2・門8・門9 通る。門 6 は落ちたまま（S22-H039・H041）＝全体の終了コードは 1 のまま。
+  門 1b が既にある印で落ちた時の扱いは [2] の 2 のとおり（結果の後で検査を緩めない）。
+- 何もしない実装で落ちること：96f392c3d の台帳で 門 2・8・9 が落ちる（measurements/m1519_20261202/lc_after.txt と同じ）。門 1b は下の μ1 で落ちることを見る。
+- 突然変異（使い捨ての台帳の写し D:/PoB_work/c169zg_work/mut/ で回す・木は変えない・--no-reanchor）と、赤になる門：
+  μ1：印の 1 本の SHA を、その名を消していない実在のコミット（96f392c3d）に替える → 門 1（c167zl の検査）は通り、門 1b だけが落ちる。
+  μ2：§2e の S23 の行を 1 本複製する → 門 8 が落ちる・〈行 … が 2 本（重複）〉が 1。
+  μ3：門 9 の 6 行のうち 1 行から足した読み手の数を消す → 門 9 が落ちる・その ID が 1。
+- 走査の番人（㉘）の点検：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表のどれにも触れない（.cs 0 行）。書き換える件数の予言 0。
+  pob_filter scan を線の頭の木で 1 回（台本 scripts/instruments/m1509/scan.sh をそのまま呼ぶ）。予言：失敗 0・合計 284。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字）
+- --tests-delta 0。--grown-ok・--added-tables・--cost-allow は無し。計器と表示の台帳に触れない。
+- 合流の錨の取り直し（1 回で済む）：
+  python -X utf8 scripts/instruments/c169zg/ledger_gate.py <repo> <採る木のコミット> docs/機能の台帳.md --out <取り直した台帳> --rec <記録.tsv>
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。門 1・2・8・9 のどれかが通らなければ、通らない行を記録に書いて運ぶ。
