@@ -651,4 +651,28 @@ public class StateFactoryTests
         Assert.True(old.ConstructionLeft <= 0);
         Assert.Equal(1, succ!.StateTarget);                   // 意志は後継に立つ
     }
+
+    /// <summary>(1497) 役務の財（学校・病院・労働ほか）は工場として建てられない＝国営の意志の入口も同じ式で弾く。
+    /// 手で意志 2 を置いてから 1 を頼む＝門が無い実装は発見の門が開いていれば 1、閉じていれば 0 に書き換えるので、どちらでも赤になる。</summary>
+    [Fact]
+    public void 役務の財には国営の意志が立たない()
+    {
+        var w = Warm(2025).World;
+        var r = w.Regions[0];
+        int checkedGoods = 0;
+        foreach (var g in Catalog.Goods)
+        {
+            if (g.Tier != GoodTier.Service) continue;
+            var p = World.FindFactory(r, g.Id);
+            if (p is null) continue;
+            checkedGoods++;
+            p.StateTarget = 2;
+            Assert.False(w.SetStateTarget(0, g.Id, 1), $"{g.Name}：役務の財に国営の意志の入口が開いている");
+            Assert.Equal(2, p.StateTarget);                   // 意志は呼ぶ前のまま
+            Assert.True(p.ConstructionLeft <= 0, $"{g.Name}：役務の財に工事が立った");
+            Assert.False(w.BuildFactory(0, g.Id));
+        }
+        Assert.True(checkedGoods >= 1, "対照：州 0 に役務の生産者が無い＝ハーネスが空回りしている");
+        Assert.True(w.SetStateTarget(0, Catalog.SteelId, 1) || Steel(r).StateTarget == 1, "役務でない財（鋼）まで弾いている");
+    }
 }

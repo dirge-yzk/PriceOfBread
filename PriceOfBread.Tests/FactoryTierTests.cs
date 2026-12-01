@@ -93,11 +93,17 @@ public class FactoryTierTests
     [Fact]
     public void 施設の建設仕様は既存の組を明示登録し役務は建てられないままである()
     {
-        Assert.Equal(("軽工業", 30_000.0, 4), Catalog.FactorySpec(Catalog.EducationId));
-        Assert.Equal(("重工業", 70_000.0, 8), Catalog.FactorySpec(Catalog.HealthcareId));
-        Assert.Equal(("先端", 180_000.0, 20), Catalog.FactorySpec(Catalog.HigherEducationId));
-        Assert.Equal(Catalog.FactorySpec(Catalog.SteelId), Catalog.FactorySpec(Catalog.HealthcareId));          // 病院＝鋼32と同じ組（既存タプルの再利用）
-        Assert.Equal(Catalog.FactorySpec(Catalog.ElectricityId), Catalog.FactorySpec(Catalog.HigherEducationId));   // 大学＝電力（発電所）と同じ組（★段1：発電機は機械へ畳んだ）
+        // (1497) 役務の 3 つの FactorySpec の枝は届かないので外した＝値の固定をやめ、国営の意志の入口（SetStateTarget）も役務を弾くことを見る。
+        var simT = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
+        int held = 0;
+        foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId })
+        {
+            var pT = World.FindFactory(simT.World.Regions[0], gid);
+            if (pT is not null) { pT.StateTarget = 2; held++; }   // 手で置いた意志＝門が無ければ 1 か 0 に書き換わる
+            Assert.False(simT.World.SetStateTarget(0, gid, 1));
+            if (pT is not null) { Assert.Equal(2, pT.StateTarget); Assert.True(pT.ConstructionLeft <= 0); }
+        }
+        Assert.True(held > 0, "前提：州 0 に役務の生産者が 1 つも無い＝意志が変わらない主張が空回りしている");
         var sim = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
         foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId })
         {
