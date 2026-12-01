@@ -29,3 +29,10 @@
 [5] 採った後：基線は m1487 のまま。新しい INSRAW＝腕 Z の全表の生（PRUNE=0・clsflow_s 43 列・pinit_s の列が 1 つ減る）を keepsum の後に D:/PoB_work/keep_1509/base_ins へ（D: の方が空きが多い）。ident.cfg は INSRAW・BASE_COMMIT・STAGE_BASE と注だけ（TESTS_NONFULL は 3474 のまま・B5・B10INS・MON・NG_BASE・KEEPNULL は m1487 と keep_1487 のまま）。
 - 古い keep（D:/PoB_work/keep_1505・E:/PoB_work/keep_1482_rej・E:/PoB_work/keep_1487・E:/PoB_work/keep_1505_rej）は消さない・移さない。
 - push する頭の SimCore・Tests・Tests.Ui が ⓪ の木から 0 行なら後のフルスイートは回さない（走査の番人 scan は最後の頭で回す）。
+
+[追記 1]（2026-12-02・⓪ と腕 Z の後・書き手 Opus 5.5）結果（規則は変えていない）
+- ⓪（木 baef08e55・腕 Z と同時・38 分）：失敗 0・3474＋FullLength 4・スキップ 2・savetest OK・leakhunt 違反 0＝予言どおり。
+- 腕 Z（木 baef08e55・36 分）：〈判定: 恒等〉（測った種で一致）＝予言どおり（表 1900＝バイト一致 1860＋既知の揺れ 20＋clsflow_s の列の増え 10＋pinit_s の列の消え 10・NG 92〔新 0・外 0〕・推定 224.6／226.4 秒）。
+- 予言との差：既知の揺れのうち cearn_s の経路の行番号と flow_s の呼び出し位置は出なかった（揺れは burscan_s と clock_s の 20 本だけ）。
+- 台帳の取り直しの S22-H004 の〈写せない〉1 本は合流の docs のコミットで〈消した〉の印と World.cs:1322 の組へ（baef08e55）。
+- 採る木は baef08e55（＋docs と記録のコミット）。基線は m1487 のまま・INSRAW は D:/PoB_work/keep_1509/base_ins。
