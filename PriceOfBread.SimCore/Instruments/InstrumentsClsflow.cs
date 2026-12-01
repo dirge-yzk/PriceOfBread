@@ -4,6 +4,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない（置き場は ConditionalWeakTable と ThreadStatic・セーブに載らない）。
 // 移りの量は計器が自分で取る（移す前後の POP の Size の差）。出生と死だけは DemoPop の引数（pop_s と同じ出所）。助走中は数えない。
 // (1502) 末尾の 4 列：飢えの死（DemoFamine の引数）・徴募の入りと出（Military.DrawFromPool）・兵の配り直し（Military.MoveToVacantSeats）。定義は measurements/m1502_20261201_prereg_cg.txt [2]。
+// (1506) 末尾の 2 列：州の中の農村と都市の移り（PopDecision.Run の Move）の入りと出。定義は measurements/m1506_20261201_prereg_cu.txt [2]。
 // 数えない物：戦の死・内戦の駐屯の残留・州の割譲・技師と研究者の越境（sizeK の四半期の差から列を引いた残りがそれに当たる）。兵の POP に出生と平常の死と飢えの死は無い。
 public static partial class Instruments
 {
@@ -13,7 +14,8 @@ public static partial class Instruments
         + "\tfallOutK\tfallPlacedUpperK\tfallPlacedMiddleK\tfallForcedMiddleK\tfallForcedLowerK\tfallEmptyRegionK"
         + "\tmidFallOutK\tmidFallPlacedMiddleK\tmidFallPlacedLowerK\tmidFallForcedK\tmidFallEmptyRegionK"
         + "\tforcedDestFarmerK\tforcedDestWorkerK\tmigrationInK\tmigrationOutK\tageBand0to14MovedK"
-        + "\tdeathsFamineK\tdraftInK\tdraftOutK\tsoldierRedistK";
+        + "\tdeathsFamineK\tdraftInK\tdraftOutK\tsoldierRedistK"
+        + "\truralUrbanInK\truralUrbanOutK";
 
     /// <summary>道の札（Meritocracy.Step の移りの場所ごと）。</summary>
     internal const int ClsRtNone = 0, ClsRtDischarge = 1, ClsRtPromo = 2, ClsRtPetty = 3, ClsRtArtisanDecline = 4, ClsRtJobSearch = 5, ClsRtClergyJoin = 6, ClsRtClergyExit = 7,
@@ -29,7 +31,8 @@ public static partial class Instruments
         ClsFallOut = 15, ClsFallPlacedUpper = 16, ClsFallPlacedMiddle = 17, ClsFallForcedMiddle = 18, ClsFallForcedLower = 19, ClsFallEmpty = 20,
         ClsMidFallOut = 21, ClsMidPlacedMiddle = 22, ClsMidPlacedLower = 23, ClsMidForced = 24, ClsMidEmpty = 25,
         ClsForcedFarmer = 26, ClsForcedWorker = 27, ClsMigIn = 28, ClsMigOut = 29, ClsChildMoved = 30,
-        ClsDeathsFamine = 31, ClsDraftIn = 32, ClsDraftOut = 33, ClsSoldierRedist = 34, ClsCols = 35;
+        ClsDeathsFamine = 31, ClsDraftIn = 32, ClsDraftOut = 33, ClsSoldierRedist = 34,
+        ClsRuralUrbanIn = 35, ClsRuralUrbanOut = 36, ClsCols = 37;
 
     /// <summary>国ごとの四半期の蓄え（階級×列・行を書いたら 0 へ戻す）。</summary>
     internal sealed class ClsAcc
@@ -47,6 +50,8 @@ public static partial class Instruments
     [System.ThreadStatic] static double _clsMigS0, _clsMigD0;
     [System.ThreadStatic] static bool _clsMigLive;
     [System.ThreadStatic] static double _clsMilF0, _clsMilT0;   // (1502) 徴募と配り直しの移す前の出し手・受け手の Size
+    [System.ThreadStatic] static Pop? _clsUrbRural, _clsUrbUrban;   // (1506) 農村と都市の対（PopDecision.Run の前に取り、後で放す）
+    [System.ThreadStatic] static double _clsUrbR0, _clsUrbU0;       // (1506) 移す前の農村・都市の POP の Size
 
     static int ClsId(Pop p) => (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
     static double ClsChild(Pop p) => p.Size > 0 ? p.AgeShare(0, 15) * p.Size : 0;
@@ -153,6 +158,29 @@ public static partial class Instruments
         var a = ClsAccs.GetValue(w, _ => new ClsAcc());
         if (to.IsSoldier && !from.IsSoldier) { a.Add(ClsId(from), ClsDraftOut, outK); a.Add(ClsId(to), ClsDraftIn, inK); }
         else if (to.IsSoldier && from.IsSoldier) a.Add(ClsId(from), ClsSoldierRedist, outK);
+    }
+
+    /// <summary>(1506) 州の中の農村と都市の移り（PopDecision.Run）の前：対の 2 つの POP と Size を置く。呼び手が Instruments.On を読む。</summary>
+    internal static void ClsUrbBegin(Region region)
+    {
+        _clsUrbRural = _clsUrbUrban = null;
+        if (!Wants("clsflow_s")) return;
+        var (rural, urban) = PopDecision.MigrationPair(region);
+        if (rural is null || urban is null) return;
+        _clsUrbRural = rural; _clsUrbUrban = urban; _clsUrbR0 = rural.Size; _clsUrbU0 = urban.Size;
+    }
+
+    /// <summary>(1506) PopDecision.Run の後：前後の Size の差の符号で向きを決め、出し手の階級の行（出）と受け手の階級の行（入り）へ足す。</summary>
+    internal static void ClsUrbEnd(World w)
+    {
+        Pop? rural = _clsUrbRural, urban = _clsUrbUrban;
+        _clsUrbRural = _clsUrbUrban = null;
+        if (rural is null || urban is null || !Wants("clsflow_s") || w.WarmupFrozen) return;
+        double dR = rural.Size - _clsUrbR0, dU = urban.Size - _clsUrbU0;
+        if (dR == 0 && dU == 0) return;
+        var a = ClsAccs.GetValue(w, _ => new ClsAcc());
+        if (dU > 0) { a.Add(ClsId(rural), ClsRuralUrbanOut, -dR); a.Add(ClsId(urban), ClsRuralUrbanIn, dU); }
+        else { a.Add(ClsId(urban), ClsRuralUrbanOut, -dU); a.Add(ClsId(rural), ClsRuralUrbanIn, dR); }
     }
 
     /// <summary>越境の移民（MoveMigrants）の移す前：出し手と受け手の Size を置く。呼び手は On を読まずに呼んでよい。</summary>
