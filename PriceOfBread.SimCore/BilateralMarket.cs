@@ -1067,7 +1067,7 @@ public sealed partial class InternationalMarket
                         premA = seaA && underwriters[ni] is not null ? c.MarinePremiumRate : 0.0;
                         costA = sA * (1 + dutyA + frA + portT + portS + premA) / exRate[ni];
                         if (sellSubA > 0) costA = sA * (1 + dutyA + frA + portT + portS + premA - sellSubA) / exRate[ni];
-                        if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
+                        if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity, gapOn);
                         if (a1On)
                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
                             double uP = Math.Min(unitA, lp);

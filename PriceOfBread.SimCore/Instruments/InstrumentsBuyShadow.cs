@@ -513,7 +513,7 @@ public static partial class Instruments
             {
                 st.CurPop = true; a.PopA++; if (small) a.PopASmallD++;
                 double pxUb = d * System.Math.Pow(rpT / um, 2.0 * c.PriceElasticity) - (q + m.LastImport);
-                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦D×(rpT÷u_min)^{2ε}−(Q(u_min)＋I)）
+                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦D×(rpT÷u_min)^{2ε}−(Q(u_min)＋I)）。(1501) 旗 TradeBuyFillsStockGap 1 では xPrice に TS−S＋I が足されるので、この上界は旧の式の上界のまま（読むだけ・直さない）
                 double hA = System.Math.Min(ubA1, pxUb); if (hA > 0) a.ExcessQtyInsPopA += hA;   // (1172) ρ_ins の popA の行の上側（越境と国内に分けない）
             }
             st.CurUMin = um;   // (1159) 下界の番人 uBelowMin が成約ごとに読む

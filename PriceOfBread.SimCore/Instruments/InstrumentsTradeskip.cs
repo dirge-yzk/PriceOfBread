@@ -155,13 +155,13 @@ public static partial class Instruments
 
         /// <summary>最良と次善が決まり直した反復（dealConstStale）：旧の X と案 B-b の X を同じ盤面で両方記帳する（不透明の漏れ＝アヘンの係数は掛けない）。
         /// 統制の行＝r≦1 かつ S−I＜TS（紙で X が一致する側）。</summary>
-        internal void Repick(Market m, double access, double refPrice, double priceLevel, double exRate, double unitA, double eps)
+        internal void Repick(Market m, double access, double refPrice, double priceLevel, double exRate, double unitA, double eps, bool gapOn = false)
         {
             if (cur < 0 || !scanned) return;
             double rpT = refPrice * priceLevel * exRate;
             bool on = rpT > 1e-9 && unitA > 1e-9;
             double r = rpT / unitA;
-            double xPrice = on ? m.LastDemand * Math.Pow(r, 2.0 * eps) - (m.LastProduced + m.LastImport) : 0.0;
+            double xPrice = on ? (gapOn ? m.TargetStock + m.LastDemand * Math.Pow(r, 2.0 * eps) - m.LastProduced - m.Stock : m.LastDemand * Math.Pow(r, 2.0 * eps) - (m.LastProduced + m.LastImport)) : 0.0;   // (1501) エンジンの xPrice の写し（旗 TradeBuyFillsStockGap）
             double xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
             double xNeedB = on ? m.TargetStock + m.LastDemand * Math.Pow(r, eps) - m.LastProduced - m.Stock : xNeed;
             double xOld = access * Math.Max(0, Math.Min(xPrice, xNeed));
