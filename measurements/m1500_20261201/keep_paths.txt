@@ -1,0 +1,6 @@
+(1500) 合流（波164）の置き場（2026-12-01・書き手 Opus 5.5）
+- INSRAW＝D:/PoB_work/keep_1500/base_ins（合わせた木 2a28b25bd の腕 Z の計器つき 10 種の全表 1900 本・clsflow_s 10 本つき・dcont_s は facCohMutCount の列なし・keepsum は measurements/m1500_20261201/keepsum_insraw1500.tsv・36.6GB）。clsflow_s は 10 本で約 0.92GB（種ごとに約 90MB）。
+- KEEPNULL＝E:/PoB_work/keep_1487（n1・a11・95 表＝measurements/m1487_20261201/s11_tables.txt）のまま。n1・a11 に clsflow_s は無い・dcont_s は旧の列つき＝次に N1 と a11 を作る合流で揃う。
+- 基準の成績表（B5・B10INS・MON・NG_BASE）は m1487 のまま。
+- 古い keep：D:/PoB_work/keep_1495（旧の INSRAW）・E:/PoB_work/keep_1487（KEEPNULL）・E:/PoB_work/keep_1482_rej（1 回目の c160im の生）は残した（消すのは作者のセッション）。
+- 保留の線・採らなかった腕：無し（keep_1500_rej は作っていない）。

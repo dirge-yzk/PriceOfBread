@@ -29,4 +29,4 @@
 
 今の形（履歴の写しは逐語のまま・下は後の線が消した名）：
 - factionsMutatedCount：(1492) c163rb2 で列を消した（勢力の変異の欄 FactionState.Mutated と一緒に）。
-- facCohMutCount と定数 DcontMutGate：(1498) c164dm で消した。上の注の〈変異ロールの門 Factions.MutationCohesionGate〉は (1495) の合流でエンジンから消えており、結束 0.3 の門はどこにも無い。結束の門の列は facCohGateCount（FactionCohesionFightThreshold）だけ。
+- facCohMutCount と定数 DcontMutGate：(1498) c164dm で消した。上の注の〈変異ロールの門 Factions.MutationCohesionGate〉は (1495) の合流でエンジンから消えた。結束 0.3 の門はエンジンに 1 つ残る＝結党の門（Parliament.cs:223 の PartyFormCohesion・既定 0.3）。それを数える列は facfloor2_s の partyQualFac（c.PartyFormCohesion を読む・条件は voice＞0 と w.Regions に無い勢力を除く）にある＝同じ門を 2 つの表で数えない（⑨）ので消した（(1500) 合流が反証役の指摘で字を直した）。dcont の結束の門の列は facCohGateCount（FactionCohesionFightThreshold）だけ。
