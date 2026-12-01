@@ -1,0 +1,16 @@
+# (1507) c166fb 突然変異の結果（台本 scripts/instruments/c166fb/mut.py・木 D:/PoB_work/wt_c166fb_mut）
+# 突然変異	回した数	赤の数	赤の名（; 区切り）
+mu0（突然変異なし（対照））	10	0	なし
+mu1（趨勢の基準の条件から gdp の守りを外す）	10	3	MoTrendInitTests.旗1では実質GDPが0の四半期に趨勢を置かず_正になった四半期のMYで置き_次の四半期は1歩だけ寄る; MoTrendInitTests.旗1の見送りの四半期も物価の更新の鎖は最後まで走る_圧を使い切り_自己費用の物価と期待インフレが動く; MoTrendInitTests.計器pinitは見送った四半期をdeferに_基準を置いた四半期をinitに書く
+mu2（兌換の目標を 1.0 に戻す（旧の旗 0））	10	1	ConvertibilityCoverageTests.金本位でカバー率が帯の中なら_兌換の目標は帯の中の位置_1歩だけ寄る
+mu3（家事奉仕を優先配分へ戻す）	10	2	DomesticServiceRationTests.不足の配分は買いたい量に比例する; DomesticServiceRationTests.家事奉仕の弾力の係数が2なら指数は2倍_買えた量の比は人数と_r_の比_1なら今と同じ
+mu3b（満足度の重みを家事奉仕にも掛ける）	10	1	DomesticServiceRationTests.家事奉仕は充足度に数えない_買えた量が違っても満足度の台帳は同じ
+mu4（計器 pinit_s の行に列を 1 つ足し戻す（見出しは 7 列のまま））	10	1	MoTrendInitTests.計器pinitは全ての国の基準を置いた呼びを1行ずつ出す
+# 読み（担当・事前登録 [3] の予言との突き合わせ）
+# 上の表は 2 回目（木 d185da188＝列の数の Assert を足した後）。1 回目（木 7421d2d63）は mu0 緑 10／mu1 赤 3／mu2 赤 1／mu3 赤 2／mu3b 赤 1／mu4 緑（予言どおり＝穴）。
+# mu1 赤 3：MoTrendInitTests の〈…趨勢を置かず…〉〈…見送りの四半期も…〉〈…deferに…〉（予言どおり）。
+# mu2 赤 1：足した ConvertibilityCoverageTests（予言どおり）。
+# mu3 赤 2：DomesticServiceRationTests の 1 本目（比例の比）と〈弾力の係数が2なら…〉（同じ比の手の算術＝予言の 1 本より 1 本多い）。
+# mu3b 赤 1：〈家事奉仕は充足度に数えない…〉（産出だけが違う 2 つの盤面の比べへ移した形が働く）。
+# mu4：1 回目は緑（pinit の試験は列を名で引く）＝★(790) のとおり同じ線で Assert を 1 行足し（MoTrendInitTests の見出しと行の列の数）、2 回目で赤 1〈計器pinitは全ての国の基準を置いた呼びを1行ずつ出す〉を確かめた。
+# 予言と違う緑は 0（mu4 の緑は予言どおりで、試験を足して赤にした）。
