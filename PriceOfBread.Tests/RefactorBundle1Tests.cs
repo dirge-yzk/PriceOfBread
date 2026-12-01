@@ -21,11 +21,11 @@ public class RefactorBundle1Tests
         var (_, uk, _) = Setup(new Coefficients());
         // 広義＝全 pop の貯蓄の和。1 個の pop だけ 1e-10（床 1e-9 以下）にして残りを 0 にする。
         bool first = true;
-        foreach (var (_, p) in uk.AllPopsWithRegion()) { p.ApplyBakedSavings(first ? 1e-10 : 0.0); first = false; }
+        foreach (var (_, p) in uk.AllPopsWithRegion()) { p.SetSavingsForTest(first ? 1e-10 : 0.0); first = false; }
         uk.SetTreasuryRaw(5.0);   // 基礎貨幣＝広義＋国庫−貸出＝広義と違う値にして、床の枝を外すと 1.0 でなくなるようにする
         Assert.True(uk.BroadMoney.Value > 0 && uk.BroadMoney.Value <= 1e-9);
         Assert.Equal(1.0, uk.SpecieCoverRatio());   // 床の枝＝1.0（床を 0.0 にすると 基礎÷広義 へ落ちて 1.0 でなくなる）
-        foreach (var (_, p) in uk.AllPopsWithRegion()) p.ApplyBakedSavings(1000.0);
+        foreach (var (_, p) in uk.AllPopsWithRegion()) p.SetSavingsForTest(1000.0);
         double broad = uk.BroadMoney.Value;
         Assert.True(broad > 1e-9);
         double expect = (broad + uk.Treasury.Value - uk.OutstandingLoans.Value) / broad;   // BaseMoney の定義から独立に作る

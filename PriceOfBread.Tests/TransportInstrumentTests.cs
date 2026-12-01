@@ -585,6 +585,64 @@ public class TransportInstrumentTests
     }
 
     /// <summary>
+    /// (1489) c162tr：門の写し 3 か所（trnation_s の railGateWorldFlag・trrail_s の needEnd・RailMonth の目標）は、世界の発見の和も未発見なら閉じる。
+    /// (1485) で旗 0 の行を消した後、写しを "1" に固定しても全ての試験が緑だった穴の番人。事前登録 measurements/m1489_20261201_prereg_tr.txt。
+    /// 盤面：毎四半期の後に全ての国の機関車の行を未発見に置き、世界の和の行を worldKnows に置く（偽＝門は閉じる・真＝対照）。期待は置いた盤面の字で、計器の関数を呼び直さない。
+    /// RailMonth の目標は外から読めない＝走らせた後の盤面で作り、need 0 の Pre を呼んで NeedUsedShare（目標 0 なら NaN・目標＞0 なら 0）と gnOutViol を読む。
+    /// 突然変異 μ1・μ2・μ2b（scripts/instruments/c162tr/mut.py）：写しを開いた側に固定 → 赤。
+    /// </summary>
+    [Fact]
+    public void 線路の門の写しは世界の和も未発見なら閉じ_対照の世界の和が発見済みなら開く()
+    {
+        int loco = Discovery.LocomotiveRow;
+        foreach (bool worldKnows in new[] { false, true })
+        {
+            void Force(MultiNationSim s, int q)
+            {
+                foreach (var n in s.Nations)
+                {
+                    n.World.Discovered[loco] = false;
+                    if (n.World.WorldDiscovered is { } wd) wd[loco] = worldKnows;
+                }
+            }
+            var (dir, sim, restore) = Run(quarters: 4, afterStep: Force);
+            try
+            {
+                string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
+                var (rh, rr) = Table(P("trrail"));
+                var (nh, nr) = Table(P("trnation"));
+                int lastYear = rr.Max(r => (int)Col(rh, r, "year"));
+                var rail = rr.Where(r => (int)Col(rh, r, "year") == lastYear).ToList();
+                var nat = nr.Where(r => (int)Col(nh, r, "year") == lastYear).ToList();
+                Assert.True(nat.Count >= 4 && rail.Count > 12, $"対照：行が少ない（国 {nat.Count}・州 {rail.Count}）");
+                foreach (var n in sim.Nations) { Assert.False(n.World.Discovered[loco]); Assert.NotNull(n.World.WorldDiscovered); Assert.Equal(worldKnows, n.World.WorldDiscovered![loco]); }
+                Assert.All(nat, r => Assert.Equal("0", Str(nh, r, "railGateFlag")));   // 自国の発見は両方の盤面で未発見
+                Assert.All(nat, r => Assert.Equal(worldKnows ? "1" : "0", Str(nh, r, "railGateWorldFlag")));
+                double needSum = rail.Sum(r => Col(rh, r, "needEnd"));
+                if (worldKnows) Assert.True(needSum > 0, "対照：世界の和が発見済みなのに needEnd が全て 0");
+                else Assert.All(rail, r => Assert.Equal(0.0, Col(rh, r, "needEnd")));
+                var frW = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
+                var rm = new Instruments.RailMonth(frW, frW.Coef);
+                long viol = 0; int seen = 0;
+                foreach (var r in frW.Regions)
+                {
+                    var a = Instruments.RailOf(r); a.Clear();
+                    rm.Pre(r, 0.0);
+                    Assert.True(a.Months == 1, "対照：Pre が走っていない");
+                    if (worldKnows) Assert.Equal(0.0, a.NeedUsedShare);
+                    else Assert.True(double.IsNaN(a.NeedUsedShare), $"世界の和も未発見なのに RailMonth の目標が正（NeedUsedShare {a.NeedUsedShare:R}・州 {r.Name}）");
+                    viol += a.GnOutViol; seen++;
+                    a.Clear();
+                }
+                Assert.True(seen > 3, $"対照：仏の州が少ない（{seen}）");
+                if (worldKnows) Assert.True(viol > 0, "対照：目標が正なら need 0 は〈目標×産出の比〉と合わない州がある");
+                else Assert.Equal(0L, viol);
+            }
+            finally { restore(); }
+        }
+    }
+
+    /// <summary>
     /// (1485) c161tb：portch_s の陸の倍率（fareLandNewIndex÷landKmNew）は、既定（旗 RailByRegion＞0）では清算と同じ州の線路の率 φ を読む（自国の発見の門は読まない）。
     /// 盤面：年の終わりの四半期の書き出しの前に、仏の機関車の行を未発見・英を発見済みに置き、仏の内陸の 1 州（水の地形でない）に線路を need より十分多く置き、他の全ての州の線路を 0 に置く。
     /// 期待は試験が係数から自分で数える：線路 0 の州＝馬の地形の費用（水は水の費用）×LandSeaCostRatio（英の州も＝発見済みでも線路が無ければ馬）・

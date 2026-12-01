@@ -26,8 +26,8 @@ public class ColonyPettyEntryTests
                 && x.MeritFromIndex != x.MerchantPopIndex && x.MeritFromIndex != x.ArtisanPopIndex && x.MeritToIndex != x.MerchantPopIndex && x.MeritToIndex != x.ArtisanPopIndex) { pick = x; break; }
         Assert.NotNull(pick);   // 対照：選べる州が 1 つはある
         var r = pick!;
-        foreach (var p in r.Pops) { p.Size = 10; p.ApplyBakedSavings(100); }
-        r.Pops[r.MeritFromIndex].ApplyBakedSavings(workerSav);
+        foreach (var p in r.Pops) { p.Size = 10; p.SetSavingsForTest(100); }
+        r.Pops[r.MeritFromIndex].SetSavingsForTest(workerSav);
         r.Pops[r.MerchantPopIndex].Size = merchantSize;
         r.Pops[r.ArtisanPopIndex].Size = artisanSize;
         r.Pops[r.MeritToIndex].Size = meritToSize;
