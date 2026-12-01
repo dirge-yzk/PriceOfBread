@@ -2359,3 +2359,7 @@
 
 ## (1282) c132g2 で削除
 - 旗 ConsciousnessFromSchoolingStock・MandateReligiousCircuit の読み手。
+
+## (1492) c163rb2 の追記（(1499) c164zr で書いた＝rb2 の事前登録が書くと言って漏れた行）
+- 上の L876 の `if (w.FactionRng is null) return;` は今 `if (!w.ParliamentEnabled) return;`（World.FactionRng は (1492) で消した・null かどうかだけが読まれていた）。
+- 郷勇の式（LoyalistMilitia）の項 `(f.Mutated ? 1.0 + c.LoyalistHeresyBoost : 1.0)` は (1492) で消した＝今は `size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor)`。上の注〈異端（変異）の反乱には増し〉と〈(変異?2:1)〉は旧の形の記録（変異のさいころは (1413) で消えて true の書き手が 0・欄 FactionState.Mutated・MutantName も (1492) で消した）。

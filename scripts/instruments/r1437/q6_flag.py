@@ -1,3 +1,4 @@
+# 閉じた回の台本：旗 RailProcureNational は (1493) c163pn で消えた＝今の木では通らない（記録として残す・(1499) c164zr の注）
 # (1437) 問い5 (c)：旗 RailProcureNational 1（基準 M）と 0（腕 Z）で、届いた量と線路（読むだけ・同じ木 04a162e34・種 1〜10）
 # 州の区分：内陸＝M の trstat の portFlag が 10 種で 0。型 K・型 C＝M の q1c_rows.tsv の州の名（種を問わず・持ち主は軌道で変わる）。
 # 量：1870〜1950 の和＝want・州の在庫からの got・国の中の got（natGot）・届いた量（got＋natGot）・1900 年と 1950 年の railTrackEnd の和。

@@ -1071,3 +1071,6 @@
 ## (1485) c161tb で削除
 - RailBuyGateWorld（旧 1.0）：(1457) c157lg の旗。旗の焼き込み＝Transport.RailBuyGate は世界の発見の和（World.WorldDiscovered・単独の世界は自国）だけを読む。2026-11-29 に 1（腕 B の木）だった。番人 RailBuyGateWorldTests。
 - RailPairedBuy（旧 1.0）：(1473) c159pr の旗。旗の焼き込み＝州の線路は線路の財と機関車を必ず対で買う（Transport.BuyPaired）。財ごとの道は船と RailByRegion 0 の線路だけ。2026-11-30 に 1（腕 B の木）だった。番人 RailPairedBuyTests。
+
+## (1493) c163pn で削除
+- RailProcureNational（旧 1.0）：(1407) c150rp の旗。旗の焼き込み＝Transport.BuyPaired は州の在庫で足りない分を必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。2026-11-27 に 1（腕 B の木）だった。試験の口 Transport.ProcureNational も同じ線で消した（docs/history/Transport.cs.md）。番人は DormantIdentityTests の RetiredFields。
