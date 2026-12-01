@@ -22,8 +22,8 @@ public class MerchInstrumentTests
         foreach (var r in w.Regions)
             if (r.MeritFromIndex >= 0 && r.MeritToIndex >= 0 && r.MerchantPopIndex >= 0 && r.ArtisanPopIndex >= 0 && r.MeritFromIndex != r.MerchantPopIndex && r.MeritFromIndex != r.ArtisanPopIndex) { pick = r; break; }
         Assert.NotNull(pick);
-        foreach (var p in pick!.Pops) { p.Size = 10; p.SetSavingsForTest(100); }
-        pick.Pops[pick.MeritFromIndex].SetSavingsForTest(workerSav);
+        foreach (var p in pick!.Pops) { p.Size = 10; p.SetSavings(100); }
+        pick.Pops[pick.MeritFromIndex].SetSavings(workerSav);
         pick.Pops[pick.MerchantPopIndex].Size = merchantSize;
         pick.Pops[pick.ArtisanPopIndex].Size = artisanSize;
         return pick;
@@ -73,7 +73,7 @@ public class MerchInstrumentTests
         var r = Craft(sim, 5, 100);
         int n = r.Pops.Count;
         int neg = r.MerchantPopIndex;   // 商人の POP を −500 にする（労働者ではない）
-        r.Pops[neg].SetSavingsForTest(-500);
+        r.Pops[neg].SetSavings(-500);
         var m = Instruments.MerchLocks(r, Rate);
         // 商人は頭数 5・職人は 7・他の n−2 個は 10：頭数の和＝10(n−2)+12・正の貯蓄の和＝(n−1)×100（商人の −500 は除く）
         double want = (n - 1) * 100.0 / (10.0 * (n - 2) + 12.0);

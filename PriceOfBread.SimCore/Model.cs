@@ -90,7 +90,6 @@ public sealed class Pop
     public double Size;
     public MoneyStock Savings { get => _savings; init => _savings = value; }
     private MoneyStock _savings;
-    internal void SetSavingsForTest(double value) => _savings = new MoneyStock(value);   // (1489) 試験が盤面を置く口（旧の名 ApplyBakedSavings・開幕の焼き込みは (1484) で消えた）＝エンジンの呼び手は無い・計器の貯蓄の台帳には載らない
     public MoneyStock Debt;
     public MoneyStock BondHoldings;
     public double Satisfaction = 1.0;

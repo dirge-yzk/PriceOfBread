@@ -68,7 +68,7 @@ public class Rs2LordOppositionTests
         {
             var w = RussiaBoard();
             w.LandReform = ReformLevel.None; w.SerfEmancipation = ReformLevel.None;
-            foreach (var (_, p) in w.AllPopsWithRegion()) if (p.Closed) p.SetSavingsForTest(p.Savings.Value * savingsMul);
+            foreach (var (_, p) in w.AllPopsWithRegion()) if (p.Closed) p.SetSavings(p.Savings.Value * savingsMul);
             return (PolicyPreferences.Pref(PolicyAxis.SerfEmancipation, 0, PolicyPreferences.Build(w), w), LordSums(w).W0);
         }
         var (o1, w1) = Run(1.0);

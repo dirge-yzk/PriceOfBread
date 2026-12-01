@@ -132,10 +132,10 @@ public class ClearingFillInstrumentTests
             if (r.MeritFromIndex >= 0 && r.MeritToIndex >= 0 && r.MerchantPopIndex >= 0 && r.ArtisanPopIndex >= 0 && r.InvestorPopIndex >= 0
                 && r.MeritFromIndex != r.MerchantPopIndex && r.MeritFromIndex != r.ArtisanPopIndex) { pick = r; break; }
         Assert.NotNull(pick);
-        foreach (var p in pick!.Pops) { p.Size = 10; p.SetSavingsForTest(100); }
-        pick.Pops[pick.MeritFromIndex].SetSavingsForTest(workerSav);
-        pick.Pops[pick.MerchantPopIndex].Size = 5; pick.Pops[pick.MerchantPopIndex].SetSavingsForTest(merchantSav);
-        pick.Pops[pick.ArtisanPopIndex].Size = 7; pick.Pops[pick.ArtisanPopIndex].SetSavingsForTest(artisanSav);
+        foreach (var p in pick!.Pops) { p.Size = 10; p.SetSavings(100); }
+        pick.Pops[pick.MeritFromIndex].SetSavings(workerSav);
+        pick.Pops[pick.MerchantPopIndex].Size = 5; pick.Pops[pick.MerchantPopIndex].SetSavings(merchantSav);
+        pick.Pops[pick.ArtisanPopIndex].Size = 7; pick.Pops[pick.ArtisanPopIndex].SetSavings(artisanSav);
         pick.Pops[pick.MeritFromIndex].EarnedPerMonth = new MoneyPerMonth(10); pick.Pops[pick.MeritFromIndex].LastEarnedPerMonth = new MoneyPerMonth(10);        // 労働者の所得＝頭数あたり 1
         pick.Pops[pick.MerchantPopIndex].EarnedPerMonth = new MoneyPerMonth(15); pick.Pops[pick.MerchantPopIndex].LastEarnedPerMonth = new MoneyPerMonth(15);      // 商人＝頭数あたり 3＝魅力 3÷(1×1.5)＝2（アンカーの年所得の項が転落の閾値を押し上げすぎない）
         pick.Pops[pick.ArtisanPopIndex].EarnedPerMonth = new MoneyPerMonth(15); pick.Pops[pick.ArtisanPopIndex].LastEarnedPerMonth = new MoneyPerMonth(15);
