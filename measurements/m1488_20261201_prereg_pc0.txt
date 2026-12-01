@@ -35,3 +35,15 @@
 [5] 採否
 - 合流の腕 Z が〈判定: 恒等〉（宣言の外の違い 0）・突然変異が予言のとおり赤・㉘ の束と足した試験とフルスイートが緑（ScalarDeletionTests と GoodIdGuardTests を含む・savetest は最終行が〈savetest OK〉で値の違い 0）なら採る。
 - 入れない物：S1・S2a・動力・S3〜S6・MarketFlow.cs・EconomyStep の式・BilateralMarket.cs の insOnC の外・名簿 s11_tables.txt・Transport.cs・Meritocracy.cs・App・Display・Runner。
+
+### 追記 3（2026-12-01・実装と試験の後・合流の腕 Z の前・書き手 Fable 5.2）
+- 載せ方：cherry-pick（origin/c161pc0 の 10 コミットを古い順）。衝突は予言のとおり ValueCountRatchetTests.cs だけ＝"Instruments" 424（pc0 の行）と "SimCore" 744（main の行）の両方を残した。
+- 直し A：予言のとおり 3 行（計器 1・試験 2）。ScalarDeletionTests の許可表には足していない（0 行）。値が変わる盤面は出なかった（試験 22 本と閉じの番人は緑のまま）。
+- 直し B：`private static readonly int[] PcYearsOn = [1790, 1850, 1880, 1913, 1950];`・`PcYearsOff = [1789, 1791, 1914];`（クラスの頭）。GoodIdGuardTests は緑（許可表 0 行・別の検出にも当たらなかった）。当たっていた 2 件は :498 と :499 の〈無名の整数の配列〉（配列を移した後に緑＝ほかの当たりは無い）。
+- 試験の数（--list-tests）：InstrumentsPricecostTests 22＋閉じの番人の束の行 1＝23。Category!=FullLength は Tests 3226＋Tests.Ui 232＝3458（3435＋23・予言のとおり）。FullLength 4。
+- 宣言（確定）：`--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak`。
+- ㉘ の束＋走査の束＋足した試験＋閉じの番人（scripts/instruments/c162pc0/t28.sh・木 eff85ba25）：合計 430・失敗 0・合格 429・スキップ 1。
+- フルスイート（split_suite.sh・SKIPINS=1・5 本の同時の流し・木 eff85ba25）：measurements/m1488_20261201/suite_eff85ba25.txt。和 3458・合格 3456・失敗 0・スキップ 2・赤の名なし・list との欠け 0。savetest の行は〈savetest OK〉（最大相対差 0.0E+000）。leakhunt は保存則違反なし。POB_SPLIT=2 は使っていない。
+- 突然変異：36 本とも赤（measurements/m1488_20261201/mutation.txt）。消した :88 の行を戻す突然変異は同値（回していない）。
+- 件数の番人の書き換え：ValueCountRatchetTests.cs の "Instruments" 423→424（(1483) のまま・★(764)）。ほかは 0。
+- 腕：回していない（生は無い）。
