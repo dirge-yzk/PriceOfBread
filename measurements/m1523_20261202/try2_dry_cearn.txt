@@ -1,0 +1,11 @@
+cearn_s1.tsv True 11801
+cearn_s2.tsv True 10703
+cearn_s3.tsv True 14273
+cearn_s4.tsv True 13651
+cearn_s5.tsv True 13275
+cearn_s6.tsv True 12033
+cearn_s7.tsv True 10984
+cearn_s8.tsv True 10716
+cearn_s9.tsv True 11088
+cearn_s10.tsv True 10307
+通る 10 /10

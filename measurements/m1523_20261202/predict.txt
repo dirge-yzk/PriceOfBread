@@ -24,3 +24,12 @@
 - 台帳の錨：zg の ledger_gate.py を合わせた木で回すと、g7 が消した字を指す錨 3 本（S10-H030c の Coefficients.p02_borrow_polity_epidemic.cs:50:LaborWeightsByPower・S12-H004 の Meritocracy.cs:102:ColonyPettyEntryEmptyTarget・S28-20 の Simulation.cs:727:ProvinceResources）が写せない＝合流が docs のコミットで〈—（名 は消した＝(1521) c169g7・905f76f68）〉の印へ書き直す（(1519) の前例・zg の v の低 1）。門 1b はその SHA を通す見込み・門 1b の既にある 2 本（S16-21・S04-10）と門 6 は落ちたまま。
 - 新しい INSRAW：腕 Z の計器つき 10 種の全表を keep_1523/base_ins へ（ident の作業フォルダと同じドライブ D: の中で mv）。ident.cfg は INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3473→3468）と注だけを直す。B5・B10INS・MON・NG_BASE・KEEPNULL は m1515 のまま。
 - 計算量：.cost の推定が m1515 と同じ（恒等）。
+
+## 1 回目の結果と 2 回目の予言（腕 Z の 2 回目を起こす前に書く・2026-12-02 08:2x）
+1 回目：⓪ 合わせた木 4cc7c0850 のフルスイート＝3468（Tests 3236・Tests.Ui 232）・失敗 0・スキップ 2・FullLength 4/4・savetest OK・leakhunt 違反 0（予言どおり）。
+1 回目：腕 Z（ident m1523z・木 4cc7c0850）＝判定: 不一致。成績表・.cost・注視・NG・テストの数・savetest・leakhunt は一致。計器の表 cearn_s 10 本が〈宣言の無い違い〉（経路の列だけ・経路の外の欄の違い 0）。予言の外れ＝予言は〈Simulation.cs の行ずれは写しで一致〉と書いたが、gr の CapitalMarket.cs:107 の同じ行の直しで写しが走らなかった（held_gr.txt）。
+2 回目の木：a497c37d0 から g7 → zg を入れ直し、台帳の錨を同じ台本で取り直した（取り直した台帳は 1 回目とバイトで同じ・門の出力も同じ）。gr は保留（merge しない）。
+2 回目の予言：
+- ⓪ フルスイート：3468（gr は tests 0）・失敗 0・スキップ 2・FullLength 4/4・savetest OK・leakhunt 違反 0。
+- 腕 Z（ident m1523z2・段 2・PRUNE=0・作業と生は E:）：宣言 --tests-delta -5・--saveleak・--ng。素の 5 種・計器つき 10 種が m1515 と全行一致・表 1900 本＝バイト一致＋既知の揺れ（burscan・clock・cpop_s と cearn_s の経路の行番号だけ）＝〈判定: 恒等〉。紙：1 回目の生を 2 回目の木で写すと cearn_s 10/10 が通る（try2_dry_cearn.txt）。
+- 2 回目も不一致なら入れる線 0 本・基線 m1515 のまま・報告の先頭に書いて止める（合流の腕の順 ②）。
