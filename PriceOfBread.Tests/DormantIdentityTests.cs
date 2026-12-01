@@ -99,7 +99,7 @@ public class DormantIdentityTests
         // ★NationalismFromDispersion・UnificationWarWeary（(1249) c127nr）は 2026-11-20 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は NationalismUnificationTests が旗を明示して持つ）
         // ★UnificationSkipFormed（(1258) c128uf）は 2026-11-20 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は UnificationSkipFormedTests が旗を明示して持つ）
         // ★SoldierToVacantSeat（(1271) c130gs 席を超える州の兵を空席の州へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は SoldierToVacantSeatTests の T3）。
-        // ★ForcedExitToEmptyRecruitPop（(1480) c160sx 住民 0 の州の兵の出口）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ForcedExitEmptyPopSxTests の T8・T9〔旗 0〕）。
+        // ★ForcedExitToEmptyRecruitPop（(1480) c160sx 住民 0 の州の兵の出口）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した。(1490) で旗ごと削除（RetiredFields）＝旗 0 の番人（T8・T9 の旗 0 の行）は消し、〈枝が無ければ行き先が無い〉は試験が自分で数える前提へ移した。番人は ForcedExitEmptyPopSxTests。
         "MintBuysAtCapital",            // ★器（(1180) c117b0 B-1′ 段 B′-0）＝造幣の買いを首都の州の市場だけに（Simulation.MintGold）。0＝全ての州＝厳密恒等
         "ProjectionUsesLand",           //支配度doc §14b＝陸路の起点（ProjectionRuleMin=1.1 が主ゲート＝既定で集合={首都}）
         // ★BuildingGoodBundle（(550)(555) 工場の建屋の財・建設の束の 2 枠）は 2026-10-25 (555) 線 fb2 で既定 1 へ**点火**＝この表から外した。
@@ -284,6 +284,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "ForcedExitToEmptyRecruitPop",   // (1490) c162sx：sx (1480) の焼き込み＝Meritocracy.RouteViaPool の forced の残りは、全ての階級に候補が無ければ徴募の階級 A の POP（無ければ B）へ必ず開く（番人 ForcedExitEmptyPopSxTests）
         "RailPairedBuy",   // (1485) c161tb：pr (1473) の焼き込み＝Transport.BuyToward の州の線路の枝は必ず対で買う（財ごとの道は船と RailByRegion 0 の線路だけ・番人 RailPairedBuyTests）
         "RailBuyGateWorld",   // (1485) c161tb：lg (1457) の焼き込み＝Transport.RailBuyGate の自国の発見で読む枝と旗を消した（門は世界の発見の和・番人 RailBuyGateWorldTests）
         "ImmigrationPrefReadsRoomCap", "ImmigrationLawTarget",   // (1471) c159ml：mp (1449)・sl (1458) の焼き込み＝SelfPlay の移民制限法の旧の枝（流入×(1＋失業)・今の法＋1）と旗を削除。計画の流入は常に書く。番人は ImmigrationPrefRoomCapTests・ImmigrationLawTargetTests

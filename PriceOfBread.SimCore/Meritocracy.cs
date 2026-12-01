@@ -322,7 +322,7 @@ public static class Meritocracy
                 }
                 if (best >= 0) { Move(src, r.Pops[best], remaining, c, genderAccess: GenderAccess(w, r, best, c)); remaining = 0; }
             }
-        if (forced && remaining > Eps && c.ForcedExitToEmptyRecruitPop > 0)   // (1480) 旗：上の輪で全ての階級に候補が 0（住民 0 の州）＝徴募の階級 A の POP（無ければ B）を大きさ 0 でも行き先に（Military の徴募の母数の鏡写し・NaN は旧の形）
+        if (forced && remaining > Eps)   // (1480)(1490 で旗を焼き込んだ) 上の輪で全ての階級に候補が 0（住民 0 の州）＝徴募の階級 A の POP（無ければ B）を大きさ 0 でも行き先に（Military の徴募の母数の鏡写し・NaN は旧の形）
         {
             int to = -1;
             for (int pass = 0; pass < 2 && to < 0; pass++)
