@@ -48,11 +48,11 @@ public class DormantIdentityTests
         // ★CrossBorderCapByRoom（(1443) c155ha2 越境の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T7z は消し、番人は ReceiveCapRoomTests。
         // ★ReceiveCapByRoom（(1436) c154ha 国内の受け入れの上限の量を行き先の空きへ）は 2026-11-28 に 1 で腕 B の木へ＝この表から外した。(1455) で旗ごと削除（RetiredFields）＝旗 0 の番人 T1z は消し、番人は ReceiveCapRoomTests。
         "SilverParityDemandWeighted",   // (807) c12sv 銀の平価の注入の対数平均を州の金鉱の需要で重みづける旗（0＝州ごとに等しい 1 票＝今の形・番人 SilverParityDemandWeightedTests）
-        // ★CapitalClaimCancelFromLedger（(828) c66dw 消えた請求権の額を外資の負債の台帳の差で書く）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は CapitalCouponWriteDownTests の Theory（旗を明示）。
+        // ★CapitalClaimCancelFromLedger（(828) c66dw 消えた請求権の額を外資の負債の台帳の差で書く）は線の枝で 1 に**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は CapitalCouponWriteDownTests。
         "CapitalDividendFromHostRent",   // (801) c11fl 外資の利札を受け皿の投資家の工業レントの持ち分に結ぶ旗（0＝今の形・1 ビットも変わらない・番人 CapitalDividendHostRentTests）。点火時にこの表から外す
-        // ★CapitalCouponUnpaidWriteDown（(815) c14fl 払えない利札で請求権を落とす）は 1 で**点火**（腕 B の木）＝この表から外した。旗 0 の経路の番人は CapitalCouponWriteDownTests（旗を明示）。
+        // ★CapitalCouponUnpaidWriteDown（(815) c14fl 払えない利札で請求権を落とす）は 1 で**点火**（腕 B の木）＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は CapitalCouponWriteDownTests・FiscalTests。
         // ★OpiumAddictionCapOff（(771) c6op アヘンの蓋の段1・既定 0）は (830) で旗ごと削除（RetiredFields）。d は常に OpiumAddictionCap。
-        // ★OpiumAddictionLogistic（(820) c65op 形 H）は線の枝で 1 に**点火**＝この表から外した。旗 0 の経路の番人は HabitTests の Theory（旗を明示）・HabitLogisticTests。
+        // ★OpiumAddictionLogistic（(820) c65op 形 H）は線の枝で 1 に**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は HabitLogisticTests・HabitTests。
         // ★PortSameLandmassFirst（(779) c8pd 港の形 (d)）は線の枝で 1 に**点火**＝この表から外した。(785) c9bk で旗ごと焼き込み（欄は削除）＝番人は PortByLandTests の形d_ 3 本。
         "CapitalHeadroomFromReturn",   // (605) 線 ind4：工業化度の読み手を盤面の量へ置き換える旗の束（既定 0＝今のまま・番人 IndustrializationReaderTests）
         // ★TechMultipliersOff（(613) 線 tl 段3）は 2026-10-28 に 1 で**点火**＝この表から外した。TechGateByDiscovery・TechSignalOff・TechThresholdOff・EraOff（段1・2a・2b・4）も同日に 1 で点火。TechProductivityBracketOff（段5・腕 B5）は既定 0 のまま〔cp3 と同じ線か後〕
@@ -158,10 +158,10 @@ public class DormantIdentityTests
         "ImportPayerLive",              // (863) c71ip 輸入の払い手を人の居る POP に限る旗（0＝今の形・1 ビットも変わらない・番人 ImportPayerLiveTests）。点火時にこの表から外す
         // ★ReentryShortageSameMonth（(1378) c146bk 倒産した工場の再開の品薄を同じ月の LastShortage で読む）は 2026-11-26 に 1 で腕 B の木へ・(1386) で旗と旧の枝を焼き込んだ＝この表から外した（番人は BankruptReentryShortageTests）。
         "TradeCheapSellSubsidy",        // ★(471) 〈安く売る〉の輸出奨励金（交-16・0＝旧＝清算は +1 しか読まない）。1 は −1 を +1 の鏡像として読む。腕 B で採否
-        // ★EmptyPopEstate（(848) c69eh 人の居ない POP の在庫の相続 R1）は 2026-11-05 に 1 で**点火**＝この表から外した。
+        // ★EmptyPopEstate（(848) c69eh 人の居ない POP の在庫の相続 R1）は 2026-11-05 に 1 で**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）。
         // ★OpeningColonyDominanceFull（(952) c84kp 開幕の一括昇格の植民地の支配度を 1.0 から）は 2026-11-08 に 1 で**点火**＝この表から外した（番人 OpeningColonyDominanceTests）。
         "LandTaxPhiMove",               // (990) c90px 土地税の基数の定額の度合い φ* を動かす器（0＝world.json のまま・番人 LandTaxPhiTests）。点火は A-2b-1d（答え待ち）
-        // ★ResourceRowsFix（(1025) c96rd 段0″a 資源のデータ＝world.json に足した史実の産地の 10 行を州の構築で使う旗）は 2026-11-10 に 1 で**点火**＝この表から外した（番人 ResourceRowsTests）
+        // ★ResourceRowsFix（(1025) c96rd 段0″a 資源のデータ＝world.json に足した史実の産地の 10 行を州の構築で使う旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 ResourceRowsTests）
         // ★RailLocoNeedsDiscovery（(1130) c110lo 機関車の需要と払いに鉄道の発見の門）は 2026-11-14 に 1 で**点火**＝この表から外した（旗 0 と 1 の番人は RailLocoDiscoveryTests＝旗を明示）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★RailLocoGateWorld（(1152) c113lc 機関車の門を世界の発見の和で読む）は 2026-11-15 に 1 で**点火**（腕 B の木）＝この表から外した（旗 0 と 1 の番人は RailLocoGateWorldTests＝旗を明示）。 (1447) で旗ごと削除（RetiredFields）＝旗 0 の番人は消し、番人は RailInfraTransportTests。
         // ★ArrearsBeyondOpenedRoom（(1250) c127bd 金本位でない月の不履行の累計を開いた余地で払えなかった分だけにする旗）は 2026-11-20 に 1 で**点火**（腕 B の木）＝この表から外した（旗 0 と 1 の番人は ArrearsOpenedRoomTests）
@@ -183,14 +183,14 @@ public class DormantIdentityTests
         // ★RandomOnlyClimateEpidemic（(1401) c149rn 乱数を気候と疫病だけにする旗）は 2026-11-27 に 1 で腕 B の木へ＝この表から外した。(1413) で旗の宣言ごと焼いた（旗の無い番人は RandomOnlyClimateEpidemicTests の T1・T3・T5・T6）。
         "EmptyPopDebtFirst",            // (910) c78ep 案 B5 相続の前に人の居ない POP の債務を返す旗（0＝今の形・番人 EmptyPopDebtFirstTests）。点火時にこの表から外す
         // ★ColonyLabelsFromData（(1278) c131cr 植民地の州の文化と宗教の札を places.json から・国の主流の札は植民地格を数えない）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ColonyLabelsFromDataTests.T1c＝旗を明示）
-        // ★LaborWeightsByPower（(1037) c98lw 労働力の重み）は 2026-11-11 に 1 で**点火**＝この表から外した（番人 LaborWeightTests）。
-        // ★UbiquitousMineralExempt（(1020) c95ub 遍在の財〔石灰石・珪砂・粘土〕を非産地の 0.4 の外へ出す旗）は 2026-11-10 に 1 で**点火**＝この表から外した（番人 UbiquitousMineralTests）。
-        // ★ColonyPettyEntryEmptyTarget（(1014) c94pe 小営業の入口の空の商人の行き先を飛ばさない旗）は 2026-11-10 に 1 で**点火**＝この表から外した（番人 ColonyPettyEntryTests）。
-        // ★TakeFloorPositive（(984) c89dd ⑬ Pop.Take の額の床を〈正なら動かす〉にする旗）は 2026-11-09 に 1 で**点火**＝この表から外した（番人 TakeDustFloorTests）。
+        // ★LaborWeightsByPower（(1037) c98lw 労働力の重み）は 2026-11-11 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LaborWeightTests）。
+        // ★UbiquitousMineralExempt（(1020) c95ub 遍在の財〔石灰石・珪砂・粘土〕を非産地の 0.4 の外へ出す旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 UbiquitousMineralTests）。
+        // ★ColonyPettyEntryEmptyTarget（(1014) c94pe 小営業の入口の空の商人の行き先を飛ばさない旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 ColonyPettyEntryTests）。
+        // ★TakeFloorPositive（(984) c89dd ⑬ Pop.Take の額の床を〈正なら動かす〉にする旗）は 2026-11-09 に 1 で**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields・番人 TakeDustFloorTests）。
         // ★LandShareCrownSlot（(978) c88cs 土地の持ち分 B-2b 国家の枠）は 2026-11-09 に 1 で**点火**＝この表から外した（番人 LandShareCrownTests）。
         // ★RecipeEquipment・IndustrializationOff（(495) レシピごとの設備と工業化度の倍率の削除）は 2026-10-23 に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
         // ★MinimumWageAiFromFloor（(480) AI が最低賃金法に置く目標を盤面の実物から選ぶ旗）は 2026-10-21 (486) に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
-        // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した（番人 LandSaleTests）。
+        // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
         // ★RecruitDestByVacancy（(1270) c130rc 招聘の受入先を技師の空席の比へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RecruitVacancyTests の μ0 の突然変異）。
     ];
 
@@ -285,6 +285,11 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "LaborWeightsByPower",   // (1521) c169g7：lw (1037) の焼き込み＝労働の重み（役割と動力の割合 m）は常に数える（番人 LaborWeightTests・TradeSkipC4dTests）
+        "LandShareTaxSale",   // (1521) c169g7：sl (991) の焼き込み＝土地税の払えない分は常に公売へ回す（番人 LandSaleTests）
+        "ColonyPettyEntryEmptyTarget",   // (1521) c169g7：pe (1014) の焼き込み＝小営業の入口は空の商人の行き先を飛ばさない（番人 ColonyPettyEntryTests）
+        "UbiquitousMineralExempt",   // (1521) c169g7：ub (1020) の焼き込み＝遍在の財は常に非産地の 0.4 の外（Catalog.IsUbiquitousMineral の引数 c も消した・番人 UbiquitousMineralTests）
+        "ResourceRowsFix",   // (1521) c169g7：rd (1025) の焼き込み＝world.json の足した 10 行を常に使う（Simulation.ProvinceResources と ResourceRowsAdded も消した・番人 ResourceRowsTests）
         "CapitalCouponUnpaidWriteDown",   // (1517) c168g6：fl (815)(819) の焼き込み＝払えない利札の分だけ外資の負債と持ち主の対外資産を落とす（番人 CapitalCouponWriteDownTests・FiscalTests）
         "CapitalClaimCancelFromLedger",   // (1517) c168g6：dw (828) の焼き込み＝消えた請求権の額は外資の負債の台帳の差で書く（番人 CapitalCouponWriteDownTests）
         "OpiumAddictionLogistic",   // (1517) c168g6：op (820) の焼き込み＝依存の更新は常に形 H（HabitProfile.Logistic も消した・番人 HabitLogisticTests・HabitTests）

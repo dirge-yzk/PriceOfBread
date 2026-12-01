@@ -15,7 +15,7 @@ public class ColonyPettyEntryTests
         => new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
 
     /// <summary>州を 1 つ選び、全ての POP を頭数 10・貯蓄 100 にし、労働者・商人・職人・専門職（MeritToIndex）だけ上書きする。所得は頭数あたり 労働者 1・商人 20・職人 20・専門職 100。</summary>
-    private static (World w, Region r) Craft(double flag, double merchantSize, double workerSav, double artisanSize = 7, double meritToSize = 10)
+    private static (World w, Region r) Craft(double merchantSize, double workerSav, double artisanSize = 7, double meritToSize = 10)
     {
         var sim = Two(1789UL);
         sim.StepQuarter();
@@ -36,31 +36,27 @@ public class ColonyPettyEntryTests
         r.Pops[r.ArtisanPopIndex].EarnedPerMonth = new MoneyPerMonth(100);
         r.Pops[r.MeritToIndex].EarnedPerMonth = new MoneyPerMonth(1000);
         w.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(Rate);
-        w.Coef.ColonyPettyEntryEmptyTarget = flag;   // World.Coef は国ごと別インスタンス
         return (w, r);
     }
 
     /// <summary>T1：空の商人（頭数 0・稼ぎ 100）・錠 B 開（労働者の貯蓄 400＝頭数あたり 40 ≧ 州の平均）。旗 0 なら Step の後も商人は 0、旗 1 なら商人が入る。</summary>
-    [Theory]
-    [InlineData(0.0, false)]
-    [InlineData(1.0, true)]
-    public void 空の商人の行き先は旗1でだけ入る(double flag, bool wantEntry)
+    [Fact]
+    public void 空の商人の行き先は旗1でだけ入る()   // (1521) 旗は焼き込んだ＝常に入る（旗 0 の行は消した）
     {
-        var (w, r) = Craft(flag, 0, 400);
+        var (w, r) = Craft(0, 400);
         var locks = Instruments.MerchLocks(r, Rate);
         Assert.True(locks.LockBOpen, "錠 B が開いていない（盤面の前提が崩れた）");
         Assert.True(locks.MerchantEmpty, "商人が空でない（盤面の前提が崩れた）");
         Meritocracy.Step(w, w.Coef);
         double after = r.Pops[r.MerchantPopIndex].Size;
-        if (wantEntry) Assert.True(after > 1e-6, $"旗 1 で空の商人の行き先に入りが無い：{after}");
-        else Assert.Equal(0.0, after);
+        Assert.True(after > 1e-6, $"旗 1 で空の商人の行き先に入りが無い：{after}");
     }
 
     /// <summary>T2（反証役 ③ の形）：旗 1 でも、錠 B が閉（労働者の貯蓄 0）なら Step の後の商人は 0。錠の開閉は計器で先に確かめる。</summary>
     [Fact]
     public void 錠Bが閉じていれば旗1でも空の商人は0のまま()
     {
-        var (w, r) = Craft(1.0, 0, 0);
+        var (w, r) = Craft(0, 0);
         var locks = Instruments.MerchLocks(r, Rate);
         Assert.False(locks.LockBOpen, "錠 B が閉じていない（盤面の前提が崩れた）");
         Assert.True(locks.MeritActive, "社会移動の節に着かない州（対照が効かない）");
@@ -72,7 +68,7 @@ public class ColonyPettyEntryTests
     [Fact]
     public void 空の行き先の流れは率の上限の内()
     {
-        var (w, r) = Craft(1.0, 0, 400);
+        var (w, r) = Craft(0, 400);
         double worker0 = r.Pops[r.MeritFromIndex].Size;
         Assert.Equal(10.0, worker0);
         Meritocracy.Step(w, w.Coef);
@@ -85,17 +81,18 @@ public class ColonyPettyEntryTests
     [Fact]
     public void 旗1でも職人と専門職の空の行き先は開かない()
     {
-        double Art(double flag, out double merit, out double merch)
+        double Art(out double merit, out double merch)
         {
-            var (w, r) = Craft(flag, 0, 400, artisanSize: 0, meritToSize: 0);
+            var (w, r) = Craft(0, 400, artisanSize: 0, meritToSize: 0);
             Assert.True(Instruments.MerchLocks(r, Rate).LockBOpen, "錠 B が開いていない（盤面の前提が崩れた）");
             Meritocracy.Step(w, w.Coef);
             merit = r.Pops[r.MeritToIndex].Size; merch = r.Pops[r.MerchantPopIndex].Size;
             return r.Pops[r.ArtisanPopIndex].Size;
         }
-        double a0 = Art(0.0, out double m0, out double c0), a1 = Art(1.0, out double m1, out double c1);
-        Assert.Equal(a0, a1);
-        Assert.Equal(m0, m1);
-        Assert.True(c1 > c0 + 1e-6, $"対照が効かない（旗 1 で商人に入りが無い）：{c1} vs {c0}");
+        // (1521) 旗は焼き込んだ＝旗 0 の世界の頭数（盤面で置いた 0 のまま）を手の数 0 で名乗る。
+        double a1 = Art(out double m1, out double c1);
+        Assert.Equal(0.0, a1);
+        Assert.Equal(0.0, m1);
+        Assert.True(c1 > 1e-6, $"対照が効かない（商人に入りが無い）：{c1}");
     }
 }

@@ -862,11 +862,11 @@ public static class EconomyStep
         foreach (var p in region.Pops) { totalPop += p.Size; if (p.IsUrban) urbanPop += p.Size; else ruralPop += p.Size; }
         regionLandFactor = Territory.LandFactor(region, ruralPop, coef);
 
-        // 旗 0 は回さない。〔履歴 EconomyStep.cs#113〕
-        bool lwOn = coef.LaborWeightsByPower > 0;
+        // 労働の重み：州の役割と動力の割合 m を数える。〔履歴 EconomyStep.cs#113〕
+        // (1521) c169g7：旗 LaborWeightsByPower は焼き込んだ＝下の塊は無条件。
         double mPow = 0.0;
         byte[] lwRole = scratch.LwRole;
-        if (lwOn)
+        // 役割の器を POP の数まで伸ばし、役割と m を数える。
         {
             if (lwRole.Length < npops) scratch.LwRole = lwRole = new byte[npops];
             LaborRoles(region, lwRole);
@@ -925,7 +925,7 @@ public static class EconomyStep
                 // 起点合わせは要らない＝下の InitialWork の正規化が t=0 を等倍にする（設計書 §4-1）。〔履歴 EconomyStep.cs#125〕
                 double part = LaborSupply.FemaleParticipation(region, coef, lastSupply[lp]);
                 // 高度労働力だけを売る POP と旗 0 は旧の式を逐語。〔履歴 EconomyStep.cs#126〕
-                bool lwW = lwOn && (lwRole[lp] & 3) != 0;
+                bool lwW = (lwRole[lp] & 3) != 0;
                 double adults = 0.0;
                 if (!lwW)
                 {

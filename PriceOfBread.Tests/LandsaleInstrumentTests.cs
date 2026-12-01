@@ -184,7 +184,7 @@ public class LandsaleInstrumentTests
         try
         {
             var w = sim.Nations[0].World;
-            w.Coef.PrivilegeTaxDiscount = new Share(0); w.Coef.LandShareTaxSale = 1;
+            w.Coef.PrivilegeTaxDiscount = new Share(0);
             w.LandTax = 0.1; w.GovBondRatePerYear = new RatePerYear(0.05); w.SerfEmancipation = ReformLevel.Full;
             var r = w.Regions.First(x => x.Tier != RegionTier.Colonial && x.Pops.Count >= 4 && x.Producers.Count(p => p.IsRgo) >= 2);
             r.ClergyPopIndex = 2; r.InvestorPopIndex = 3;

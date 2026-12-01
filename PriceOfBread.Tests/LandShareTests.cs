@@ -467,7 +467,7 @@ public class LandShareTests
         var rev = new Dictionary<Region, double>();
         string dir = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("スペイン")], 1, seed, setup: sim =>
         {
-            sim.Nations[1].World.Coef.LandShareTaxSale = 0;   // ★(991) 盤面の取り直し（★(743) の軌道に依る前提）：この試験は置いた持ち分が走る間ずっと動かない前提＝公売（旗 LandShareTaxSale）が持ち分を動かすのでスペインだけ切る。公売の番人は LandSaleTests
+            { var w1 = sim.Nations[1].World; w1.SerfEmancipation = ReformLevel.None; w1.Policy.SerfEmancipation = ReformLevel.None; }   // (1521) 旗 LandShareTaxSale は焼き込んだ＝農奴解放なし（法と方針の両方・LandSale.Resolve が戻る＝公売が立たない）で切る。★(991) 盤面の取り直し（★(743) の軌道に依る前提）：この試験は置いた持ち分が走る間ずっと動かない前提＝公売（旗 LandShareTaxSale）が持ち分を動かすのでスペインだけ切る。公売の番人は LandSaleTests
             foreach (var r in sim.Nations[1].World.Regions.Where(r => r.Tier == RegionTier.Colonial && r.ClergyPopIndex >= 0 && r.ClergyPopIndex < r.Pops.Count))
             {
                 if (r.Producers.Any(q => q.OwnerPopIndex == r.ClergyPopIndex && q.LaborPopIndex != r.ClergyPopIndex)) continue;   // 聖職者が元から持ち主の行がある州は外す

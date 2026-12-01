@@ -201,7 +201,7 @@ public static partial class Instruments
             double price = Catalog.EducationId < rg.Markets.Length ? rg.Markets[Catalog.EducationId].Price : double.NaN;
             cl.PriceW += sc * price; cl.PubW += sc * rg.CompulsoryEduFunding;
             double cw = s * p.AgeShare(10, 15); cl.ClrDen += cw; cl.ClrW += cw * p.ChildLaborRate.Value;
-            if (c.LaborWeightsByPower > 0) cl.ClrWW += cw * p.ChildLaborRate.Value * LwkChildWeight(p, c);   // LaborWeightsByPower〔履歴 InstrumentsPop.cs#10〕
+            cl.ClrWW += cw * p.ChildLaborRate.Value * LwkChildWeight(p, c);   // LaborWeightsByPower〔履歴 InstrumentsPop.cs#10〕
             cl.LitW += s * p.Literacy;
         }
         if (!(popK > 0)) { a.Clear(w); return; }   // 死んだ国（人口 0）は行を出さない
@@ -242,7 +242,7 @@ public static partial class Instruments
             pub[k] = cl.School > 0 ? cl.PubW / cl.School : double.NaN;
             nsArr[k] = cl.Women2049 > 0 ? cl.Kids / cl.Women2049 : double.NaN;
             litArr[k] = cl.LitW / cl.Size;
-            double childWork = c.LaborWeightsByPower > 0 && cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor;   // childWork〔履歴 InstrumentsPop.cs#11〕
+            double childWork = cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor;   // childWork〔履歴 InstrumentsPop.cs#11〕
             ins[k] = new PopShadowIn(yAdult, basket, childWork, clr, c.EduPerChild, price, nFill, pub[k], s10, l60, nsArr[k], pi, litArr[k]);
             outs[k] = PopShadow(ins[k]);
             aux[k * 5] = yAdult; aux[k * 5 + 1] = basket; aux[k * 5 + 2] = clr; aux[k * 5 + 3] = nFill; aux[k * 5 + 4] = litArr[k];

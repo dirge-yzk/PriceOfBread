@@ -47,7 +47,6 @@ public sealed partial class Coefficients
     public double FemalePartBase = 0.4;          // 女性の労働参加率の基礎（紡績女工・農婦・家事奉公＝19世紀の現実）
     public double FemalePartProperty = 0.7;      // 女性財産権法の下での参加率（旧の補間の端＝(1379) の後は計器 femp_s の〈旧〉の列だけが読む・死んだ係数の候補）
     public double ChildWorkFactor = 0.5;         // 児童労働の半人前係数（働く子供は0.5人分の労働力を算出）
-    public double LaborWeightsByPower = 1;       // 旗（0＝旧の式・正＝重み）
     public double FemaleHandLaborWeight = 0.6;   // 手作業の女の 1 時間の産出÷成人男性（比）
     public double ChildHandLaborWeight = 0.35;   // 手作業の子（10〜14 歳）の 1 時間の産出÷成人男性（比）
     public FractionPerMonth WomenRightsFollowSpeed = FractionPerMonth.FromMonth(0.15);  // 法の浸透の月次収束速度＝女性財産権法→賃金保持(WomenWageRetention)・児童労働法→合法度(ChildLaborLegal)・実労働時間→法定上限の 3 つで共有（法は離散だが社会的確立は連続）

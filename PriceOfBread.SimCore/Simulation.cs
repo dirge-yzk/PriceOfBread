@@ -699,32 +699,9 @@ public sealed class Simulation
     // 規模は国ごとに書かない（国名分岐なし）＝労働配分が需要比例 （EconomyStep の労働配分 prodW＝LaborWeight×Scale・LaborWeight＝付加価値×売れる量〔前期需要〕）なので、大軍の国ほど大きな軍需産業が需要から自然に立つ。〔履歴 Simulation.cs#53〕
     internal static readonly int[] InitialArmsIndustryGoods = [Catalog.GunpowderId, Catalog.CanvasId, Catalog.ArtilleryId, Catalog.RifleId, Catalog.AmmunitionId, Catalog.SailingShipId, Catalog.WarshipId];
 
-    /// <summary>
-    /// 足した行は各州の配列の末尾＝旗 0 で外すと足す前の並びに戻る。〔履歴 Simulation.cs#54〕
-    /// </summary>
-    internal static readonly (string City, int Good)[] ResourceRowsAdded =
-    [
-        ("バーミンガム", Catalog.CopperOreId), ("マンチェスター", Catalog.SaltId), ("グラスゴー", Catalog.FishId), ("ブレスラウ", Catalog.IronOreId),
-        ("セントポール", Catalog.LeadOreId), ("広州", Catalog.IronOreId), ("グラーツ", Catalog.SaltId), ("ビルバオ", Catalog.IronOreId),
-        ("セビーリャ", Catalog.CopperOreId), ("セビーリャ", Catalog.LeadOreId),
-    ];
-
-    /// <summary>
-    /// 州の Region.Resources はこの配列＝全ての読み手が同じ配列を見る。〔履歴 Simulation.cs#55〕
-    /// </summary>
-    internal static int[] ProvinceResources(string city, int[] resources, Coefficients coef)
-    {
-        if (coef.ResourceRowsFix > 0) return resources;
-        bool Added(int g) { foreach (var (c, a) in ResourceRowsAdded) if (a == g && c == city) return true; return false; }
-        bool any = false;
-        foreach (var g in resources) if (Added(g)) { any = true; break; }
-        return any ? System.Array.FindAll(resources, g => !Added(g)) : resources;
-    }
-
     private static Region BuildProvince(int id, ProvinceSpec p, NationConfig cfg, Coefficients coef, bool sharedWorld = false)
     {
         var (city, share, resources, culture, religion, _, _, _, _) = p;   // resources〔履歴 Simulation.cs#56〕
-        resources = ProvinceResources(city, resources, coef);   // resources〔履歴 Simulation.cs#57〕
         var (goods, markets, producers) = CatalogEconomy(Math.Min(cfg.FarmLordShare, 1.0 - coef.SerfCashShareFloor.Value), coef);   // 農奴の市場参加床（既定0.15・FarmLordShare の上限を 1−床 に抑える Math.Min。0 なら効かない）：オブローク＝農奴も市場で現金を得た＝取り分100%の現金遮断を緩める（辺境は対象外＝入植小農）
         // 気候ゲート財（茶葉/ゴム/香辛料…旧colonial）は賦存州（Resources に列挙）のみ産する＝非賦存州の生産者を除去（英は茶を産めない＝気候の現実）。
         // 列挙する州（中国の茶州等）は下の賦存ブースト×3.5で産み、加工して世界へ売る＝供給の偏在が地理から創発する（287州世界）。
@@ -760,7 +737,7 @@ public sealed class Simulation
             }
             // 総量は産地の賦存を引き上げて保つ（ScarceEndowment）。〔履歴 Simulation.cs#63〕
             else if (sharedWorld && Catalog.IsScarceMineral(pr.GoodId, coef)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#64〕
-            else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, plat, plon) && !Catalog.IsUbiquitousMineral(pr.GoodId, coef)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);   // ★Scale=1.0（既定）でビット恒等＝診断用レバー
+            else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, plat, plon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);   // ★Scale=1.0（既定）でビット恒等＝診断用レバー
         }
 
         // 貴族は頭数が少ない（英108K vs 資本家2,100K）ので   旧支配層の政治力＝富シェア×参政権は **英3%・仏21%・普26%** になっていた。〔履歴 Simulation.cs#65〕
@@ -1292,7 +1269,7 @@ public sealed class Simulation
                 }
             }
             else if (!w.StepsDiplomacy && Catalog.IsScarceMineral(pr.GoodId, coef)) pr.Productivity = 0;   // IsScarceMineral〔履歴 Simulation.cs#135〕
-            else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, clat, clon) && !Catalog.IsUbiquitousMineral(pr.GoodId, coef)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);
+            else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, clat, clon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);
         }
         // 階級構成：実人口は現地住民だけ（保存則＝湧かさない）。〔履歴 Simulation.cs#136〕
         double natives = Math.Max(0, col.PopSize);

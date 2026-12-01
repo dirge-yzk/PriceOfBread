@@ -14,14 +14,14 @@ public class UbiquitousMineralTests
     private static readonly int[] U3 = [Catalog.LimestoneId, Catalog.SilicaSandId, Catalog.ClayId];
 
     /// <summary>産地の州を持つ 3 国（ロンドン＝石灰石・プラハ＝珪砂・ロッテルダム＝粘土）を共有世界の形で 1 国ずつ作る。</summary>
-    private static List<Simulation> Build(double flag)
+    private static List<Simulation> Build()
     {
         var list = new List<Simulation>();
         foreach (var city in new[] { "ロンドン", "プラハ", "ロッテルダム" })
         {
             var cfg = WorldData.Nations().First(n => n.Provinces.Any(p => p.City == city));
             var sc = cfg.ToScenario(Seed, sharedWorld: true);
-            var coef = new Coefficients { UbiquitousMineralExempt = flag };
+            var coef = new Coefficients();
             typeof(Scenario).GetProperty("Coef")!.SetValue(sc, coef);
             var s = new Simulation(sc, new NullAgent());
             s.World.StepsDiplomacy = false;
@@ -43,22 +43,13 @@ public class UbiquitousMineralTests
     }
 
     [Fact]
-    public void T1_旗0では非産地の3財は0点4のまま()
-    {
-        foreach (var (g, ps) in NonSource(Build(0.0)))
-        {
-            Assert.True(ps.Count >= 10, $"財{Catalog.Goods[g].Name}：非産地の対照が少ない（{ps.Count}）");
-            foreach (var p in ps) Assert.True(Near(p.Productivity, Base(g) * 0.4), $"財{Catalog.Goods[g].Name}：{p.Productivity:R}（期待 {Base(g) * 0.4:R}）");
-        }
-    }
-
-    [Fact]
     public void T2_旗1では非産地の3財は基準の1倍()
     {
-        foreach (var (g, ps) in NonSource(Build(1.0)))
+        foreach (var (g, ps) in NonSource(Build()))
         {
             Assert.True(ps.Count >= 10, $"財{Catalog.Goods[g].Name}：非産地の対照が少ない（{ps.Count}）");
             foreach (var p in ps) Assert.True(Near(p.Productivity, Base(g)), $"財{Catalog.Goods[g].Name}：{p.Productivity:R}（期待 {Base(g):R}）");
+            foreach (var p in ps) Assert.False(Near(p.Productivity, Base(g) * 0.4), $"財{Catalog.Goods[g].Name}：旧の規則の値 基準×0.4 のまま");   // (1521) 旗 0 の番人（T1）の代わり＝旧の値を手の数で名乗る
         }
     }
 
@@ -66,7 +57,7 @@ public class UbiquitousMineralTests
     public void T3_旗1でも他の非産地の鉱物は0点4のまま()
     {
         int n = 0;
-        foreach (var s in Build(1.0)) foreach (var r in s.World.Regions) foreach (var p in r.Producers)
+        foreach (var s in Build()) foreach (var r in s.World.Regions) foreach (var p in r.Producers)
         {
             if (!p.IsRgo || p.SiteRow >= 0 || Array.IndexOf(r.Resources, p.GoodId) >= 0) continue;
             if (p.GoodId != Catalog.IronOreId && p.GoodId != Catalog.CoalId && p.GoodId != Catalog.CopperOreId) continue;
@@ -80,7 +71,7 @@ public class UbiquitousMineralTests
     public void T4_旗1でも産地の州は4倍のまま()
     {
         var seen = new HashSet<int>();
-        foreach (var s in Build(1.0)) foreach (var r in s.World.Regions) foreach (var p in r.Producers)
+        foreach (var s in Build()) foreach (var r in s.World.Regions) foreach (var p in r.Producers)
         {
             if (!p.IsRgo || Array.IndexOf(U3, p.GoodId) < 0 || Array.IndexOf(r.Resources, p.GoodId) < 0) continue;
             Assert.True(Near(p.Productivity, Base(p.GoodId) * 4.0), $"{r.Name} 財{Catalog.Goods[p.GoodId].Name}：{p.Productivity:R}（期待 {Base(p.GoodId) * 4.0:R}）");
@@ -89,12 +80,11 @@ public class UbiquitousMineralTests
         Assert.Equal(3, seen.Count);   // 3 財とも産地の州の対照がある（ロンドン・プラハ・ロッテルダム）
     }
 
-    [Theory]
-    [InlineData(0.0, 0.4)]
-    [InlineData(1.0, 1.0)]
-    public void T5_植民地の昇格の州でも同じ(double flag, double expect)
+    [Fact]
+    public void T5_植民地の昇格の州でも同じ()
     {
-        var s = Build(flag)[0];
+        const double expect = 1.0;   // (1521) 旗は焼き込んだ＝基準の 1 倍（旗 0 の行 0.4 は消した）
+        var s = Build()[0];
         var reg = Simulation.PromoteColonyToRegion(s.World, s.World.Coef, new Colony { Name = "遍在の財の試験の植民地", Resources = [], PopSize = 10, Population = 1.0, Latitude = 10, Longitude = 100 }, RegionTier.Colonial);
         var seen = new HashSet<int>(); int other = 0;
         foreach (var p in reg.Producers)
@@ -110,10 +100,10 @@ public class UbiquitousMineralTests
     [Fact]
     public void T6_計器の級は同じ述語に従う()
     {
-        foreach (var (flag, cls, rule) in new[] { (0.0, "N", 0.4), (1.0, "S", 1.0) })
+        foreach (var (cls, rule) in new[] { ("S", 1.0) })   // (1521) 旗 0 の行（"N"・0.4）は消した
         {
             int n = 0;
-            var sims = Build(flag);
+            var sims = Build();
             foreach (var s in sims) foreach (var r in s.World.Regions) foreach (var p in r.Producers)
             {
                 if (!p.IsRgo || p.SiteRow >= 0 || Array.IndexOf(U3, p.GoodId) < 0 || Array.IndexOf(r.Resources, p.GoodId) >= 0) continue;
@@ -122,7 +112,7 @@ public class UbiquitousMineralTests
                 Assert.True(Near(x.Rule, rule) && Near(x.Endow, rule), $"{r.Name} 財{Catalog.Goods[p.GoodId].Name}：級 {x.Class} 規則 {x.Rule:R} 倍率 {x.Endow:R}（期待 {rule}）");
                 n++;
             }
-            Assert.True(n >= 30, $"旗 {flag}：対照が少ない（{n}）");
+            Assert.True(n >= 30, $"対照が少ない（{n}）");
         }
     }
 }
