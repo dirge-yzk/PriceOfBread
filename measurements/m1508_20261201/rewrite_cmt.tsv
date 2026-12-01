@@ -1,0 +1,45 @@
+行	前	後	決め方
+S25-01	Coefficients.p04_trade.cs:120:WarDeclareTension	Coefficients.p04_trade.cs:117:WarDeclareTension	今の行へ（同じファイルの一番近いコードの行）
+S25-03	Diplomacy.cs:963:ThreatTension	Diplomacy.cs:973:ThreatTension	今の行へ（同じファイルの一番近いコードの行）
+S25-06	Coefficients.p05_port_insurance.cs:51:EthnicTensionPerMonth	Coefficients.p05_port_insurance.cs:47:EthnicTensionPerMonth	今の行へ（同じファイルの一番近いコードの行）
+S25-26	Coefficients.p04_trade.cs:117:AISubmitMilRatio	Coefficients.p06_rank_discovery.cs:90:AISubmitMilRatio	今の行へ（手書き）
+S25-43	Diplomacy.cs:2109:CanOfferPeace	Diplomacy.cs:2113:CanOfferPeace	今の行へ（同じファイルの一番近いコードの行）
+S25-44	Diplomacy.cs:2109:CanOfferPeace	Diplomacy.cs:2113:CanOfferPeace	今の行へ（同じファイルの一番近いコードの行）
+S25-54	Diplomacy.cs:2035:SubmitLine	Diplomacy.cs:2032:SubmitLine	今の行へ（同じファイルの一番近いコードの行）
+S25-55	World.cs:1858:ExpansionCostFor	World.cs:1861:ExpansionCostFor	今の行へ（同じファイルの一番近いコードの行）
+S25-73	Coefficients.p04_trade.cs:117:AISubmitMilRatio	Coefficients.p06_rank_discovery.cs:90:AISubmitMilRatio	今の行へ（手書き）
+S23-H011	Coefficients.p04_trade.cs:121:MobilizationConscriptFrac	Coefficients.p04_trade.cs:118:MobilizationConscriptFrac	今の行へ（同じファイルの一番近いコードの行）
+S23-H020	Coefficients.p08_audit_soldiers.cs:121:PeacetimeConscriptGrievance	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	消した印
+S23-X02	Coefficients.p10_ai_silver_overrides.cs:71:NavalFuelPerGauge	Coefficients.p10_ai_silver_overrides.cs:69:NavalFuelPerGauge	今の行へ（同じファイルの一番近いコードの行）
+S18-02	InterestGroups.cs:70:FranchiseVoice	InterestGroups.cs:68:FranchiseVoice	今の行へ（同じファイルの一番近いコードの行）
+S14-H014	Coefficients.p02_borrow_polity_epidemic.cs:18:InequalityMilitancy	docs/history/Coefficients.p02_borrow_polity_epidemic.cs.md:131:InequalityMilitancy	履歴の行へ
+S14-38	MultiNationSim.cs:713:ExternalPressure	MultiNationSim.cs:714:ExternalPressure	今の行へ（同じファイルの一番近いコードの行）
+S10-H021	PriceOfBread.Tests/DormantIdentityTests.cs:265:FamineAbsoluteThreshold	PriceOfBread.Tests/DormantIdentityTests.cs:265:FamineAbsoluteThreshold	動かさない（初めから注を指す錨か SimCore の外）
+S10-H043	PriceOfBread.Tests/DiscontentSplitTests.cs:10:MilLiving	PriceOfBread.Tests/DiscontentSplitTests.cs:10:MilLiving	動かさない（初めから注を指す錨か SimCore の外）
+S06-02	EconomyStep.cs:2432:ServiceUnemployment	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	消した印
+S06-04	Coefficients.p02_borrow_polity_epidemic.cs:18:CrimeSatPenalty	—（CrimeSatPenalty は消した＝(384)・0296e0dac）	消した印
+S13-07	Territory.cs:86:AbsorbCap	—（AbsorbCap は消した＝(1455) c157hb・c7af77010）	消した印
+S13-39	MultiNationSim.cs:1409:ImmigrationReceiveCapPerQuarter	Territory.cs:142:ImmigrationReceiveCapPerQuarter	今の行へ（手書き）
+S13-41	Territory.cs:71:EraFactor	Coefficients.p10_ai_silver_overrides.cs:57:EraFactor	今の行へ（手書き）
+S26-42	Diplomacy.cs:90:捕囚	Diplomacy.cs:90:捕囚	動かさない（初めから注を指す錨か SimCore の外）
+S28-01	Simulation.cs:1799:HarvestFactor	Simulation.cs:1798:HarvestFactor	今の行へ（同じファイルの一番近いコードの行）
+S27-H001	Coefficients.p08_audit_soldiers.cs:106:DominanceSpeed	—（DominanceSpeed は消した＝(1408)・6484740ab）;Coefficients.p08_audit_soldiers.cs:107:DominanceIntegralSpeed	消した印と今の行（名が変わった）
+S27-H009	Coefficients.p08_audit_soldiers.cs:106:DominanceSpeed	—（DominanceSpeed は消した＝(1408)・6484740ab）;Coefficients.p08_audit_soldiers.cs:107:DominanceIntegralSpeed	消した印と今の行（名が変わった）
+S27-H016	Coefficients.p08_audit_soldiers.cs:121:PeacetimeConscriptGrievance	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	消した印
+S22-H002	Fiscal.cs:216:GoldSuspendMinFundingRatio	Fiscal.cs:215:GoldSuspendMinFundingRatio	今の行へ（同じファイルの一番近いコードの行）
+S24-H001	Coefficients.p04_trade.cs:120:WarDeclareTension	Coefficients.p04_trade.cs:117:WarDeclareTension	今の行へ（同じファイルの一番近いコードの行）
+S24-H003	Coefficients.p04_trade.cs:117:AISubmitMilRatio	Coefficients.p06_rank_discovery.cs:90:AISubmitMilRatio	今の行へ（手書き）
+S24-H014	World.cs:1802:InvadeMilitaryFactor	World.cs:1803:InvadeMilitaryFactor	今の行へ（同じファイルの一番近いコードの行）
+S24-H045	Diplomacy.cs:2718:ReparationGdpFraction	Diplomacy.cs:2722:ReparationGdpFraction	今の行へ（同じファイルの一番近いコードの行）
+S24-H048	Diplomacy.cs:2640:CessionMaxDistanceKm	Diplomacy.cs:2653:CessionMaxDistanceKm	今の行へ（同じファイルの一番近いコードの行）
+S24-H049	Diplomacy.cs:2666:PromoteColonyToRegion	Diplomacy.cs:2024:PromoteColonyToRegion	今の行へ（同じファイルの一番近いコードの行）
+S24-H050	Diplomacy.cs:2671:ColonyCaptureBudget	Diplomacy.cs:2614:ColonyCaptureBudget	今の行へ（同じファイルの一番近いコードの行）
+S24-H053	Diplomacy.cs:2640:CessionMaxDistanceKm	Diplomacy.cs:2653:CessionMaxDistanceKm	今の行へ（同じファイルの一番近いコードの行）
+S24-H072	Simulation.cs:1750:GarrisonProcurement	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	消した印
+S24-H073	Coefficients.p10_ai_silver_overrides.cs:71:NavalFuelPerGauge	Coefficients.p10_ai_silver_overrides.cs:69:NavalFuelPerGauge	今の行へ（同じファイルの一番近いコードの行）
+S09-30	MultiNationSim.cs:1348:TradeWeight	MultiNationSim.cs:1349:TradeWeight	今の行へ（同じファイルの一番近いコードの行）
+S29-45	PriceOfBread.Runner/Program.cs:5445:海軍力の順位（2026-08-01	PriceOfBread.Runner/Program.cs:5445:海軍力の順位（2026-08-01	動かさない（初めから注を指す錨か SimCore の外）
+S29-71	PriceOfBread.Runner/Program.cs:5561:Search再	PriceOfBread.Runner/Program.cs:5561:Search再	動かさない（初めから注を指す錨か SimCore の外）
+S29-77	DormantIdentityTests.cs:236:削除2026-09-26（棚卸し fis-22）	DormantIdentityTests.cs:236:削除2026-09-26（棚卸し fis-22）	動かさない（初めから注を指す錨か SimCore の外）
+S29-85	Instruments.cs:484:同じ行・同じ述語を標準の計器へ畳んだ	Instruments.cs:484:同じ行・同じ述語を標準の計器へ畳んだ	動かさない（初めから注を指す錨か SimCore の外）
+S29-96	GameViewModel.SaveMenu.cs:16:F5=クイックセーブ	GameViewModel.SaveMenu.cs:16:F5=クイックセーブ	動かさない（初めから注を指す錨か SimCore の外）
