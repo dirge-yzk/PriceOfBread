@@ -2096,6 +2096,7 @@ public sealed class World
     public bool SetStateTarget(int regionIndex, int goodId, int target)
     {
         if (regionIndex < 0 || regionIndex >= Regions.Count) return false;
+        if (goodId >= 0 && goodId < Catalog.Goods.Length && Catalog.Goods[goodId].Tier == GoodTier.Service) return false;   // 役務は国営の意志も立てない（BuildFactory と同じ式＝建てられない意志を残さない）
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId);
         if (p is null) return false;
