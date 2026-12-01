@@ -70,8 +70,8 @@ public static class PopDecision
             flow = coef.Mobility * (targetUrban - curUrban) * total;
         }
 
-        if (flow > 0 && coef.SerfMobilityGate > 0)
-            flow *= (1.0 - coef.SerfMobilityGate) + coef.SerfMobilityGate * serfFree;
+        if (flow > 0)
+            flow *= serfFree;
 
         if (flow > 0 && urban.FoodFill < coef.FamineMigrationFillGate && urban.FoodFill < rural.FoodFill)
         {

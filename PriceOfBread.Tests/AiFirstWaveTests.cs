@@ -482,7 +482,7 @@ public class AiFirstWaveTests
         Assert.Equal(ReformLevel.Limited, w.Policy.SerfEmancipation);   // 旧＝余地0・飢饉なし＝置かない（なしのまま）
         Government.Step(w, w.Coef);
         Assert.Equal(ReformLevel.Limited, w.SerfEmancipation);
-        Assert.Equal(0.5, Privileges.SeigneurialDegree(w));   // 効いた量＝領主権の残高（農村→都市の流れの門 SerfMobilityGate・皆兵の門〔(178) の設計〕が読む）
+        Assert.Equal(0.5, Privileges.SeigneurialDegree(w));   // 効いた量＝領主権の残高（農村→都市の流れの農奴の門・皆兵の門〔(178) の設計〕が読む）
     }
 
     /// <summary>★(184) 門が通らない段は置かない（幽霊戦線を作らない）＝飢饉の判定が立つ四半期（旧の入口）でも、目標は門の1本で決まる。</summary>

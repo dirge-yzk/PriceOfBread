@@ -30,7 +30,7 @@ public class RdhInstrumentTests
         r.Markets[Catalog.HousingId].Price = housing / 0.03;
         r.CapitalEnabled = false;
         c.UrbanFlowReal = 1;   // 流れ＝Mobility×g×送り手の規模（案B）
-        c.SerfMobilityGate = 0;   // 農奴の門を外す（流れの手の算術を門に依らせない）
+        // 農奴の門は serfFree 1.0 で開く（下の RdhPd は全て 1.0 を渡す＝流れの手の算術は門に依らない・旗 SerfMobilityGate は (1512) で焼き込み）
         return (w, r, rural, urban);
     }
 
