@@ -179,6 +179,33 @@ for g in G5 + ['*']:
     for k in ('signFlipMonths', 'bandHitMonths', 'regionMonths'):
         x = B['pb'][(g, k)] if B['pb'] is not None else None; y = M['pb'][(g, k)] if M['pb'] is not None else None
         w(f'7\t{g}\t{k}\t{x}\t{y}\t{ratio(y, x)}')
+# 8・9 は腕の前の反証役の指摘（中 1・低 3）で足した記録（2026-12-02・結果の前）。
+def colsum(d, t, cols):
+    acc = {c: 0.0 for c in cols}; ok = False
+    for s in SEEDS:
+        r = rows(d, t, s)
+        if r is None: continue
+        h, f = r; ok = True; ix = {c: h.index(c) for c in cols}
+        for ln in f:
+            v = ln.rstrip('\n').split('\t')
+            for c in cols:
+                x = fl(v[ix[c]])
+                if x == x: acc[c] += x
+        f.close()
+    return acc if ok else None
+CS = ['skips', 'skipsPricedOut', 'offerWeight', 'shadowWeight', 'addedWeight']
+w('## 8 capskip 飛ばした売り手へ足した量（種の和・旗 1 の予言は addedWeight が〈減る〉＝X_lp は旧の式・unmetQ は新の X から積む）')
+cb = colsum(A.base, 'capskip', CS); cm = colsum(A.arm, 'capskip', CS)
+for c in CS:
+    x = cb[c] if cb else None; y = cm[c] if cm else None
+    w(f'8\t{c}\t{x}\t{y}\t{ratio(y, x)}')
+XE = ['xpEndPriceHigh', 'xpEndXPriceSmall', 'xpEndXNeedSmall', 'xpEndYZero', 'xpEndBudget', 'xpEndCapMid', 'xpEndDealt', 'xpEndGuard']
+w('## 9 tradeskip 清算の買いの出口（種の和・XPriceSmall と XNeedSmall の割合を並べる＝式を 1 本に減らす候補の記録）')
+tb = colsum(A.base, 'tradeskip', XE); tm = colsum(A.arm, 'tradeskip', XE)
+for c in XE:
+    x = tb[c] if tb else None; y = tm[c] if tm else None
+    sx = (x / sum(tb.values())) if tb and sum(tb.values()) > 0 else None; sy = (y / sum(tm.values())) if tm and sum(tm.values()) > 0 else None
+    w(f'9\t{c}\t{x}\t{y}\t{ratio(y, x)}\tshare {"n/a" if sx is None else f"{sx:.4f}"}/{"n/a" if sy is None else f"{sy:.4f}"}')
 txt = '\n'.join(out) + '\n'
 if A.out:
     open(A.out, 'wb').write(txt.encode('utf-8'))
