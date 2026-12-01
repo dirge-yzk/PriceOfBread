@@ -490,11 +490,17 @@ public class ClsflowInstrumentTests
         var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, $"clsflow_s{seed}.tsv"), Instruments.ClsflowHeaderText);
         try { System.IO.Directory.Delete(dir, true); } catch { }
         static double D(Dictionary<string, string> r, string k) => SubstInstrumentTests.D(r, k);
+        double urbOutAll = 0;
         foreach (var g in rows.GroupBy(r => (r["quarter"], r["nation"])))
         {
             double inK = g.Sum(r => D(r, "draftInK")), outK = g.Sum(r => D(r, "draftOutK"));
             Assert.True(Math.Abs(inK - outK) <= 1e-6 * Math.Max(1.0, outK), $"{g.Key}：徴募の入りの和 {inK:R} ≠ 出の和 {outK:R}");
+            // (1511) 農村と都市の移りは国の中で閉じる＝国×四半期の入りの和＝出の和（各行の残り 0 だけでは、入りだけの小さなずれが階級の大きさの許容に埋もれる）
+            double urbIn = g.Sum(r => D(r, "ruralUrbanInK")), urbOut = g.Sum(r => D(r, "ruralUrbanOutK"));
+            Assert.True(Math.Abs(urbIn - urbOut) <= 1e-6 * Math.Max(1.0, urbOut), $"{g.Key}：農村と都市の移りの入りの和 {urbIn:R} ≠ 出の和 {urbOut:R}");
+            urbOutAll += urbOut;
         }
+        Assert.True(urbOutAll > 1e-3, $"対照：農村と都市の移りの出の和 {urbOutAll:R}（0 なら入りの和＝出の和は何も見ていない）");
         int closed = 0;
         var cross = new Dictionary<(int Q, int Cls), double>();
         double urbAbs = 0;
