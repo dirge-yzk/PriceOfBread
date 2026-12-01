@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PriceOfBread.SimCore;
 using Xunit;
@@ -7,7 +8,9 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1496) c164cf 計器 clsflow_s（国×階級×四半期の出生・死・社会移動の道・押し込み・移民）。事前登録 measurements/m1496_20261201_prereg_cf.txt [3]。
 /// 盤面は試験の中で置く。期待は試験が POP の Size の前後の差から自分で取る（計器の蓄えを期待に使わない）。T4 だけは手の値。
-/// 突然変異：μ1 押し込みの段の札を FillJobs の札に→T2・μ2 Move の数えを 2 度に→T1・μ3 出生を隣の階級に→T4・μ4 MoveMigrants の口を外す→T5。</summary>
+/// 突然変異：μ1 押し込みの段の札を FillJobs の札に→T2・μ2 Move の数えを 2 度に→T1・μ3 出生を隣の階級に→T4・μ4 MoveMigrants の口を外す→T5。
+/// (1502) c165cg T8〜T14：道ごとの列を 1 つの道だけの盤面で個別に見る・飢えの死・徴募・兵の配り直し。事前登録 measurements/m1502_20261201_prereg_cg.txt [3]。
+/// 突然変異：μ1 forcedDest の札の入れ替え→T8・μ2 riseFrom の札の入れ替え→T10・μ3 DemoFamine の口を外す→T11・μ4 徴募の口を外す→T12・μ5 中流の転落の段の札の入れ替え→T9・μ6 配り直しを徴募の列へ→T13。</summary>
 [Collection("Instruments")]
 public class ClsflowInstrumentTests
 {
@@ -237,5 +240,277 @@ public class ClsflowInstrumentTests
             double inK = g.Sum(r => SubstInstrumentTests.D(r, "moveInK")), outK = g.Sum(r => SubstInstrumentTests.D(r, "moveOutK"));
             Assert.True(Math.Abs(inK - outK) <= 1e-6 * Math.Max(1.0, outK), $"{g.Key}：社会移動の入りの和 {inK:R} ≠ 出の和 {outK:R}");
         }
+    }
+
+    // ---------------------------------------------------------------- (1502) c165cg：道ごとの列・飢え・徴募・配り直し ----------------------------------------------------------------
+
+    private static Dictionary<Pop, double> PopSizes(World w) => w.Regions.SelectMany(r => r.Pops).ToDictionary(p => p, p => p.Size);
+
+    private static double[] Children(World w)
+    {
+        var s = new double[NC];
+        foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.Size > 0) s[(uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1] += p.AgeShare(0, 15) * p.Size;
+        return s;
+    }
+
+    /// <summary>1 つの道だけの盤面：英仏を 1 四半期進め、社会移動の率を全て 0 にしてから <paramref name="keep"/> が試す道の率だけを戻す。
+    /// 全ての POP の失業の移動平均を 0（職探しの道は出ない）・失業率を <paramref name="unemployment"/>（1＝空き 0・0＝空きあり）に置く。</summary>
+    private static World OneRouteBoard(double unemployment, Action<Coefficients, Coefficients> keep)
+    {
+        var sim = Two(1789UL);
+        sim.StepQuarter();
+        var w = sim.Nations[0].World;
+        var c = w.Coef; var d = new Coefficients();
+        Assert.True(c.JobSearchRatePerQuarter.Value > 0 && c.JobSearchUsesEma > 0, "前提：職探しは失業の移動平均を読む");
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.BankruptcyFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
+        keep(c, d);
+        foreach (var r in w.Regions) foreach (var p in r.Pops) { p.UnemploymentEma = new Share(0); p.UnemploymentRate = new Share(unemployment); }
+        return w;
+    }
+
+    /// <summary>中流（ClassOf＝1・資本家と兵を除く）の貯蓄を 0 にする＝転落の線の下。</summary>
+    private static void RuinMiddle(World w)
+    {
+        foreach (var r in w.Regions)
+            for (int i = 0; i < r.Pops.Count; i++)
+                if (Meritocracy.ClassOf(r, i) == 1) r.Pops[i].SetSavings(0);
+    }
+
+    private static readonly int[] OtherRouteCols =
+    [
+        Instruments.ClsDischargeOut, Instruments.ClsPromoOut, Instruments.ClsPettyOut, Instruments.ClsArtisanDeclineOut, Instruments.ClsJobSearchOut, Instruments.ClsClergyJoinOut, Instruments.ClsClergyExitOut,
+        Instruments.ClsMigIn, Instruments.ClsMigOut, Instruments.ClsDeathsFamine, Instruments.ClsDraftIn, Instruments.ClsDraftOut, Instruments.ClsSoldierRedist, Instruments.ClsBirths, Instruments.ClsDeaths,
+    ];
+
+    private static void AssertZero(double[] snap, System.Collections.Generic.IEnumerable<int> cols)
+    {
+        foreach (int k in cols) for (int c = 0; c < NC; c++) Assert.True(V(snap, c, k) == 0, $"階級 {c} 列 {k}：{V(snap, c, k):R}（この盤面では 0 のはず）");
+    }
+
+    private static double ColSum(double[] snap, int col) { double s = 0; for (int c = 0; c < NC; c++) s += V(snap, c, col); return s; }
+
+    /// <summary>T8：中流の転落だけ・空き 0＝全て押し込み。押し込みの行き先（農民・労働者）の列は、試験が数えた受け手の階級の増えと合う。μ1（forcedDest の札の入れ替え）で赤。</summary>
+    [Fact]
+    public void 中流の転落の押し込みの行き先は受け手の階級の増えと合う()
+    {
+        var w = OneRouteBoard(1.0, (c, d) => c.MiddleFallRatePerQuarter = d.MiddleFallRatePerQuarter);
+        RuinMiddle(w);
+        var ch0 = Children(w);
+        var (s0, s1, snap) = WithIns(() => StepMerit(w));
+        var ch1 = Children(w);
+        Assert.NotNull(snap);
+        int sources = 0;
+        for (int c = 0; c < NC; c++)
+        {
+            double outK = V(snap!, c, Instruments.ClsMidFallOut);
+            Assert.True(Math.Abs(outK - V(snap, c, Instruments.ClsMoveOut)) <= Tol, $"階級 {c}：中流の転落の出≠全ての出（他の道が動いた）");
+            Assert.True(Math.Abs(outK - (V(snap, c, Instruments.ClsMidForced) + V(snap, c, Instruments.ClsMidEmpty))) <= Tol, $"階級 {c}：出≠押し込み＋住民 0 の行き先");
+            Assert.Equal(0.0, V(snap, c, Instruments.ClsMidPlacedMiddle));
+            Assert.Equal(0.0, V(snap, c, Instruments.ClsMidPlacedLower));
+            if (!(outK > 1e-6)) continue;
+            sources++;
+            Assert.Equal(0.0, V(snap, c, Instruments.ClsMoveIn));
+            Assert.True(Math.Abs((s0[c] - s1[c]) - outK) <= Tol, $"階級 {c}：大きさの減り {s0[c] - s1[c]:R} ≠ midFallOutK {outK:R}");
+            Assert.True(Math.Abs((ch0[c] - ch1[c]) - V(snap, c, Instruments.ClsChildMoved)) <= Tol, $"階級 {c}：0〜14 歳の減り {ch0[c] - ch1[c]:R} ≠ ageBand0to14MovedK {V(snap, c, Instruments.ClsChildMoved):R}");
+            Assert.True(V(snap, c, Instruments.ClsChildMoved) > 1e-9, $"階級 {c}：対照・移った 0〜14 歳が 0");
+        }
+        Assert.True(sources >= 2, $"対照：中流の転落の出し手の階級が {sources}");
+        double farmer = s1[PopClass.Peasant] - s0[PopClass.Peasant], worker = s1[PopClass.Worker] - s0[PopClass.Worker];
+        Assert.True(Math.Abs(farmer - ColSum(snap!, Instruments.ClsForcedFarmer)) <= Tol, $"農民の増え {farmer:R} ≠ Σ forcedDestFarmerK {ColSum(snap, Instruments.ClsForcedFarmer):R}");
+        Assert.True(Math.Abs(worker - ColSum(snap, Instruments.ClsForcedWorker)) <= Tol, $"労働者の増え {worker:R} ≠ Σ forcedDestWorkerK {ColSum(snap, Instruments.ClsForcedWorker):R}");
+        Assert.True(Math.Max(farmer, worker) > 1e-4 && Math.Abs(farmer - worker) > 1e-4, $"対照：農民 {farmer:R}・労働者 {worker:R}（片方が正で互いに違うはず）");
+        AssertZero(snap, OtherRouteCols.Concat(Enumerable.Range(Instruments.ClsRiseOut, Instruments.ClsFallEmpty - Instruments.ClsRiseOut + 1)));
+    }
+
+    /// <summary>T9：中流の転落だけ・空きあり＝FillJobs が置く。下の層と兵の POP の増え（試験が POP ごとに数える）＝1 つ下の段＋押し込み＋住民 0 の行き先。μ5（段の札の入れ替え）で赤。</summary>
+    [Fact]
+    public void 中流の転落のFillJobsの段は受け手の層の増えと合う()
+    {
+        var w = OneRouteBoard(0.0, (c, d) => c.MiddleFallRatePerQuarter = d.MiddleFallRatePerQuarter);
+        RuinMiddle(w);
+        var lower = new HashSet<Pop>();
+        foreach (var r in w.Regions) for (int i = 0; i < r.Pops.Count; i++) if (r.Pops[i].IsSoldier || Meritocracy.ClassOf(r, i) == 0) lower.Add(r.Pops[i]);
+        var p0 = PopSizes(w);
+        var (_, _, snap) = WithIns(() => StepMerit(w));
+        Assert.NotNull(snap);
+        double lowerGain = 0;
+        foreach (var kv in p0) if (lower.Contains(kv.Key)) lowerGain += kv.Key.Size - kv.Value;
+        double outK = ColSum(snap!, Instruments.ClsMidFallOut), same = ColSum(snap, Instruments.ClsMidPlacedMiddle), below = ColSum(snap, Instruments.ClsMidPlacedLower);
+        double pushed = ColSum(snap, Instruments.ClsMidForced) + ColSum(snap, Instruments.ClsMidEmpty);
+        Assert.True(Math.Abs(outK - ColSum(snap, Instruments.ClsMoveOut)) <= Tol, "中流の転落の出≠全ての出（他の道が動いた）");
+        Assert.True(Math.Abs(lowerGain - (below + pushed)) <= Tol, $"下の層と兵の増え {lowerGain:R} ≠ 1 つ下の段 {below:R}＋押し込み {pushed:R}");
+        Assert.True(Math.Abs(same - (outK - lowerGain)) <= Tol, $"同じ階級の段 {same:R} ≠ 出 {outK:R}−下の層の増え {lowerGain:R}");
+        Assert.True(same > 1e-4 && below > 1e-4 && Math.Abs(same - below) > 1e-4, $"対照：同じ階級の段 {same:R}・1 つ下の段 {below:R}（どちらも正で互いに違うはず）");
+        AssertZero(snap, OtherRouteCols.Concat(Enumerable.Range(Instruments.ClsRiseOut, Instruments.ClsFallEmpty - Instruments.ClsRiseOut + 1)));
+    }
+
+    /// <summary>T10：資本家への昇格だけ。資本家の行の riseFrom の 3 列は、試験が数えた商人・職人・その他の階級の減りと合う。μ2（商人と職人の札の入れ替え）で赤。</summary>
+    [Fact]
+    public void 資本家への昇格の出どころの列は出し手の階級の減りと合う()
+    {
+        var w = OneRouteBoard(0.0, (c, d) => { c.CapitalRiseRatePerQuarter = d.CapitalRiseRatePerQuarter; c.CapitalRiseThreshold = 0; });
+        int merchant = -1, artisan = -1;
+        foreach (var r in w.Regions)
+        {
+            if (r.MerchantPopIndex >= 0) merchant = r.Pops[r.MerchantPopIndex].ClassId;
+            if (r.ArtisanPopIndex >= 0) artisan = r.Pops[r.ArtisanPopIndex].ClassId;
+        }
+        Assert.True(merchant >= 0 && artisan >= 0 && merchant != artisan, "前提：商人と職人の階級がある");
+        var (s0, s1, snap) = WithIns(() => StepMerit(w));
+        Assert.NotNull(snap);
+        int cap = PopClass.Capitalist;
+        double others = 0;
+        for (int c = 0; c < NC; c++)
+        {
+            if (c == cap) continue;
+            double fell = s0[c] - s1[c];
+            Assert.True(Math.Abs(fell - V(snap!, c, Instruments.ClsRiseOut)) <= Tol, $"階級 {c}：大きさの減り {fell:R} ≠ riseOutK {V(snap, c, Instruments.ClsRiseOut):R}");
+            Assert.True(Math.Abs(fell - V(snap, c, Instruments.ClsMoveOut)) <= Tol, $"階級 {c}：減り≠全ての出（他の道が動いた）");
+            if (c != merchant && c != artisan) others += fell;
+        }
+        double dm = s0[merchant] - s1[merchant], da = s0[artisan] - s1[artisan];
+        Assert.True(dm > 1e-6 && da > 1e-6 && Math.Abs(dm - da) > 1e-6 && others > 1e-6, $"対照：商人 {dm:R}・職人 {da:R}・その他 {others:R}（全て正・商人と職人は違うはず）");
+        Assert.True(Math.Abs(V(snap!, cap, Instruments.ClsRiseFromMerchant) - dm) <= Tol, $"riseFromMerchantK {V(snap, cap, Instruments.ClsRiseFromMerchant):R} ≠ 商人の減り {dm:R}");
+        Assert.True(Math.Abs(V(snap, cap, Instruments.ClsRiseFromArtisan) - da) <= Tol, $"riseFromArtisanK {V(snap, cap, Instruments.ClsRiseFromArtisan):R} ≠ 職人の減り {da:R}");
+        Assert.True(Math.Abs(V(snap, cap, Instruments.ClsRiseFromMiddle) - others) <= Tol, $"riseFromMiddleK {V(snap, cap, Instruments.ClsRiseFromMiddle):R} ≠ その他の階級の減り {others:R}");
+        for (int c = 0; c < NC; c++) if (c != cap) for (int k = Instruments.ClsRiseFromMiddle; k <= Instruments.ClsRiseFromArtisan; k++) Assert.Equal(0.0, V(snap, c, k));
+        AssertZero(snap, OtherRouteCols.Concat(Enumerable.Range(Instruments.ClsFallOut, Instruments.ClsForcedWorker - Instruments.ClsFallOut + 1)));
+    }
+
+    /// <summary>T11：飢えの死は、その POP の階級の deathsFamineK だけに入る（手の値 2.5）。μ3（DemoFamine の口を外す）で赤。</summary>
+    [Fact]
+    public void 飢えの死はそのPOPの階級の行に入る()
+    {
+        var sim = Two(1789UL);
+        var w = sim.Nations[0].World;
+        var p = w.Regions[0].Pops.Find(x => x.ClassId == PopClass.Worker && !x.IsSoldier)!;
+        Assert.True(p.Size > 3, "前提：労働者が居る");
+        var snap = WithIns(() =>
+        {
+            Instruments.ClsflowReset(w);
+            var wt = new double[p.Ages.Length]; Array.Fill(wt, 1.0);
+            Instruments.DemoFamine(w, p, 2.5, wt);
+            return Instruments.ClsflowSnapshot(w);
+        });
+        Assert.NotNull(snap);
+        for (int c = 0; c < NC; c++)
+            for (int k = 0; k < K; k++)
+            {
+                double want = c == PopClass.Worker && k == Instruments.ClsDeathsFamine ? 2.5 : 0.0;
+                Assert.True(V(snap!, c, k) == want, $"階級 {c} 列 {k}：{V(snap, c, k):R}（期待 {want}）");
+            }
+    }
+
+    private static int SoldierClass(World w) => w.Regions.SelectMany(r => r.Pops).First(p => p.IsSoldier).ClassId;
+
+    /// <summary>T12：徴募（Military.Step の DrawFromPool）。兵の階級の増え＝draftInK・徴募の階級の減り＝その行の draftOutK。μ4（徴募の口を外す）で赤。</summary>
+    [Fact]
+    public void 徴募は兵の行の入りと出し手の階級の行の出に入る()
+    {
+        var sim = Two(1789UL);
+        sim.StepQuarter();
+        var w = sim.Nations[0].World;
+        var c = w.Coef;
+        Assert.False(w.WarmupFrozen);
+        w.ConscriptionLaw = ConscriptionLaw.Selective;
+        c.SoldierToVacantSeat = 0;
+        foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsSoldier) p.Size *= 0.5;
+        int sol = SoldierClass(w), ca = c.SoldierRecruitClassA, cb = c.SoldierRecruitClassB;
+        Assert.True(ca != cb && ca != sol && cb != sol, "前提：徴募の階級 A・B と兵の階級が別");
+        var s0 = Sizes(w);
+        var snap = WithIns(() => { Instruments.ClsflowReset(w); Military.Step(w, c, atWar: false); return Instruments.ClsflowSnapshot(w); });
+        var s1 = Sizes(w);
+        Assert.NotNull(snap);
+        double inK = s1[sol] - s0[sol], outA = s0[ca] - s1[ca], outB = s0[cb] - s1[cb];
+        Assert.True(inK > 1e-4 && outA > 1e-6 && outB > 1e-6 && Math.Abs(outA - outB) > 1e-6, $"対照：兵の増え {inK:R}・A の減り {outA:R}・B の減り {outB:R}");
+        Assert.True(Math.Abs(V(snap!, sol, Instruments.ClsDraftIn) - inK) <= Tol, $"draftInK {V(snap, sol, Instruments.ClsDraftIn):R} ≠ 兵の増え {inK:R}");
+        Assert.True(Math.Abs(V(snap, ca, Instruments.ClsDraftOut) - outA) <= Tol, $"階級 A の draftOutK {V(snap, ca, Instruments.ClsDraftOut):R} ≠ 減り {outA:R}");
+        Assert.True(Math.Abs(V(snap, cb, Instruments.ClsDraftOut) - outB) <= Tol, $"階級 B の draftOutK {V(snap, cb, Instruments.ClsDraftOut):R} ≠ 減り {outB:R}");
+        Assert.True(Math.Abs(ColSum(snap, Instruments.ClsDraftIn) - ColSum(snap, Instruments.ClsDraftOut)) <= Tol, "Σ draftInK ≠ Σ draftOutK");
+        Assert.Equal(3, snap.Count(v => v != 0));
+    }
+
+    /// <summary>T13：兵の配り直し（Military.MoveToVacantSeats）。出し手の兵の POP の減りの和＝兵の行の soldierRedistK・兵の階級の大きさは変わらない。μ6（配り直しを徴募の列へ）で赤。</summary>
+    [Fact]
+    public void 兵の配り直しは兵の行の総量にだけ入る()
+    {
+        var sim = Two(1789UL);
+        sim.StepQuarter();
+        var w = sim.Nations[0].World;
+        var c = w.Coef;
+        var soldiers = w.Regions.SelectMany(r => r.Pops).Where(p => p.IsSoldier && p.Size > 1e-6).ToList();
+        Assert.True(soldiers.Count >= 2, "前提：兵の居る州が 2 つ以上");
+        soldiers[0].Size *= 3.0;
+        for (int i = 1; i < soldiers.Count; i++) soldiers[i].Size *= 0.5;
+        int sol = SoldierClass(w);
+        var p0 = PopSizes(w); var s0 = Sizes(w);
+        var snap = WithIns(() =>
+        {
+            Instruments.ClsflowReset(w);
+            double seatsNat = Military.EstablishmentOf(w, c, out double natManpower);
+            Military.MoveToVacantSeats(w, c, seatsNat, natManpower, double.NaN);
+            return Instruments.ClsflowSnapshot(w);
+        });
+        var s1 = Sizes(w);
+        double gave = 0;
+        foreach (var kv in p0) if (kv.Key.Size < kv.Value) gave += kv.Value - kv.Key.Size;
+        Assert.True(gave > 1e-4, $"対照：配り直しで動いた兵 {gave:R}");
+        Assert.NotNull(snap);
+        Assert.True(Math.Abs(V(snap!, sol, Instruments.ClsSoldierRedist) - gave) <= Tol, $"soldierRedistK {V(snap, sol, Instruments.ClsSoldierRedist):R} ≠ 出し手の兵の減りの和 {gave:R}");
+        Assert.True(Math.Abs(s1[sol] - s0[sol]) <= Tol, "兵の階級の大きさが変わった");
+        Assert.Equal(1, snap.Count(v => v != 0));
+    }
+
+    /// <summary>T14：実走（英仏・4 四半期・外交を止めた 2 国）。国×四半期ごとに Σ draftInK＝Σ draftOutK。
+    /// 国×階級×四半期の大きさの差（試験が数える）＝出生−死−飢えの死＋社会移動の入り−出＋移民の入り−出＋徴募の入り−出。
+    /// 表が数えない書き手のある階級は残りを対で読む（事前登録の追記）：農民と労働者＝農村と都市の移り（PopDecision.Move）で、国×四半期の残りの和が 0。
+    /// 技師と研究者＝越境で、四半期ごとの 2 国の残りの和が 0。他の階級は残り 0。</summary>
+    [Fact]
+    public void 実走の大きさの差は列の和と合う()
+    {
+        const ulong seed = 1789UL; const int quarters = 4;
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_clsflow_" + Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        var sim = Two(seed);
+        var sizes = new List<Dictionary<string, double[]>>();
+        try
+        {
+            for (int q = 0; q < quarters; q++)
+            {
+                sim.StepQuarter(); Instruments.Quarter(sim, seed, q);
+                sizes.Add(sim.Nations.ToDictionary(n => Instruments.NameOf(n.World), n => Sizes(n.World)));
+            }
+        }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, $"clsflow_s{seed}.tsv"), Instruments.ClsflowHeaderText);
+        try { System.IO.Directory.Delete(dir, true); } catch { }
+        static double D(Dictionary<string, string> r, string k) => SubstInstrumentTests.D(r, k);
+        foreach (var g in rows.GroupBy(r => (r["quarter"], r["nation"])))
+        {
+            double inK = g.Sum(r => D(r, "draftInK")), outK = g.Sum(r => D(r, "draftOutK"));
+            Assert.True(Math.Abs(inK - outK) <= 1e-6 * Math.Max(1.0, outK), $"{g.Key}：徴募の入りの和 {inK:R} ≠ 出の和 {outK:R}");
+        }
+        int closed = 0;
+        var pair = new Dictionary<(int Q, string Nation), double>(); var cross = new Dictionary<(int Q, int Cls), double>();
+        double pairAbs = 0;
+        foreach (var r in rows)
+        {
+            int q = int.Parse(r["quarter"], System.Globalization.CultureInfo.InvariantCulture), c = int.Parse(r["classId"], System.Globalization.CultureInfo.InvariantCulture);
+            if (q == 0) continue;
+            double delta = sizes[q][r["nation"]][c] - sizes[q - 1][r["nation"]][c];
+            double flows = D(r, "birthsK") - D(r, "deathsK") - D(r, "deathsFamineK") + D(r, "moveInK") - D(r, "moveOutK") + D(r, "migrationInK") - D(r, "migrationOutK") + D(r, "draftInK") - D(r, "draftOutK");
+            double rest = delta - flows;
+            if (c == PopClass.Peasant || c == PopClass.Worker) { pair[(q, r["nation"])] = pair.GetValueOrDefault((q, r["nation"])) + rest; pairAbs += Math.Abs(rest); continue; }
+            if (c == PopClass.Engineer || c == PopClass.Researcher) { cross[(q, c)] = cross.GetValueOrDefault((q, c)) + rest; continue; }
+            Assert.True(Math.Abs(rest) <= 1e-6 * Math.Max(1.0, sizes[q][r["nation"]][c]), $"{r["nation"]} 四半期 {q} 階級 {c}：大きさの差 {delta:R} ≠ 列の和 {flows:R}");
+            closed++;
+        }
+        foreach (var kv in pair) Assert.True(Math.Abs(kv.Value) <= 1e-5, $"{kv.Key}：農民と労働者の残りの和 {kv.Value:R}（農村と都市の移りだけなら 0）");
+        foreach (var kv in cross) Assert.True(Math.Abs(kv.Value) <= 1e-5, $"{kv.Key}：越境の階級の 2 国の残りの和 {kv.Value:R}");
+        Assert.True(closed >= (quarters - 1) * 2 * 3, $"対照：照らした行が {closed}");
+        Assert.True(pairAbs > 1e-3, $"対照：農村と都市の移りの残り {pairAbs:R}（0 なら対の読みは要らない）");
     }
 }
