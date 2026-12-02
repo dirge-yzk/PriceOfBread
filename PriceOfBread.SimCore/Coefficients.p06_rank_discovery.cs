@@ -77,7 +77,6 @@ public sealed partial class Coefficients
     public double FoodCapacityWeight = 0.5;       // 実食料の扶養力連結（マルサスの積極的抑制）：FoodFill=主食充足(消費ベース∈[0,1])
     public double LandRoomFertilityWeight = 0.3;   // 旧はcapacity乗数でLandAnchorと二重リフトだった→出生側へ移管
     public double FoodAnchorNetImport = 1.0;   // 2026-07-23点火
-    public double TransportRevolutionMax = 0.5;   // 2026-07-23点火・同日0.7→0.5へ縮小（楔の縮小を半分に＝交易構造の変化を緩やかに） // 2026-07-23点火＝楔が30%まで縮む（史実3.6倍縮小）
     public double TransportRevolutionOnset = 1.7;
     public double TransportRevolutionSpan = 1.2;
     public double TaxConsentWeight = 0.35;   // 発言権(FranchiseVoice)のないpopからは所得税/累進を取りきれない＝tax×(1−これ×(1−voice))
