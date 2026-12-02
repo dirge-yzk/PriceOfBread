@@ -1,0 +1,21 @@
+SUM q=0 n=306 min=0.7051 p10=2.371 med=5.385 p90=19.59 max=5413 k<1:4
+q=3	ポンディシェリ	firstOut=0.074515	capAll=6.8785	capProducing=0.61498	k=92.31	kProd=8.253
+SUM q=3 n=1 min=92.31 p10=92.31 med=92.31 p90=92.31 max=92.31 k<1:0
+q=7	琉球	firstOut=668.95	capAll=770.87	capProducing=770.87	k=1.152	kProd=1.152
+SUM q=7 n=1 min=1.152 p10=1.152 med=1.152 p90=1.152 max=1.152 k<1:0
+q=71	マレー	firstOut=975.7	capAll=1737.7	capProducing=1737.7	k=1.781	kProd=1.781
+SUM q=71 n=1 min=1.781 p10=1.781 med=1.781 p90=1.781 max=1.781 k<1:0
+q=76	オーストラリア	firstOut=4922.5	capAll=51507	capProducing=51251	k=10.46	kProd=10.41
+SUM q=76 n=1 min=10.46 p10=10.46 med=10.46 p90=10.46 max=10.46 k<1:0
+# seed2
+SUM q=0 n=305 min=0.7139 p10=2.194 med=5.292 p90=18.84 max=1837 k<1:6
+q=7	琉球	firstOut=668.55	capAll=766.67	capProducing=766.67	k=1.147	kProd=1.147
+SUM q=7 n=1 min=1.147 p10=1.147 med=1.147 p90=1.147 max=1.147 k<1:0
+q=30	カナダ	firstOut=0.0033555	capAll=197.26	capProducing=11.588	k=5.879E+04	kProd=3453
+SUM q=30 n=1 min=5.879E+04 p10=5.879E+04 med=5.879E+04 p90=5.879E+04 max=5.879E+04 k<1:0
+q=46	オーストラリア	firstOut=999.89	capAll=66826	capProducing=66796	k=66.83	kProd=66.8
+SUM q=46 n=1 min=66.83 p10=66.83 med=66.83 p90=66.83 max=66.83 k<1:0
+# seed1 flag1
+SUM q=0 n=306 min=0.697 p10=0.8163 med=0.9896 p90=1.047 max=1.297 k<1:183
+SUM q=3 n=1 min=1.143 p10=1.143 med=1.143 p90=1.143 max=1.143 k<1:0
+SUM q=7 n=1 min=0.8087 p10=0.8087 med=0.8087 p90=0.8087 max=0.8087 k<1:1

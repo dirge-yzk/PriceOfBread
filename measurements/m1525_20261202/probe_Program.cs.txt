@@ -1,0 +1,19 @@
+using PriceOfBread.SimCore;
+ulong seed = ulong.Parse(args[0]); int Q = int.Parse(args[1]);
+var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+sim.StartWarmup();
+var seen = new HashSet<string>();
+using var o = new StreamWriter(args[2]);
+for (int q = 0; q < Q; q++) {
+  sim.StepQuarter();
+  var ks = new List<double>();
+  foreach (var n in sim.Nations) foreach (var r in n.World.Regions) {
+    if (!(r.MineralDepositInitial > 0) || !seen.Add(r.Name)) continue;
+    double cap = 0, capOut = 0; foreach (var p in r.Producers) if (Catalog.IsMineral(p.GoodId)) { if (p.Capacity > 0) cap += p.Capacity; if (p.Output > 0 && p.Capacity > 0) capOut += p.Capacity; }
+    double first = r.MineralDepositInitial / (12 * n.World.Coef.DepositYearsAtBirth);
+    ks.Add(cap / first);
+    o.WriteLine($"q={q}\t{r.Name}\tfirstOut={first:G5}\tcapAll={cap:G5}\tcapProducing={capOut:G5}\tk={cap / first:G4}\tkProd={capOut / first:G4}");
+  }
+  if (ks.Count > 0) { ks.Sort(); o.WriteLine($"SUM q={q} n={ks.Count} min={ks[0]:G4} p10={ks[ks.Count/10]:G4} med={ks[ks.Count/2]:G4} p90={ks[ks.Count*9/10]:G4} max={ks[^1]:G4} k<1:{ks.Count(x => x < 1)}"); }
+}

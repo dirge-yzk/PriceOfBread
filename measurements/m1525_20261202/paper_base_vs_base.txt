@@ -1,0 +1,55 @@
+# paper_vd base=E:/PoB_work/keep_1523/base_ins arm=E:/PoB_work/keep_1523/base_ins seeds=1..10
+seed	side	open	later	never	earlyFloor20q	floorRegionYears	lastDepFracMean	lastDep<0.1	prodAg	prodAu	mintAg	mintAu
+1	base	306	4	0	4	36324	0.00734252	306	1.82099e+07	7.9231e+06	3.45657e+07	4.00517e+06
+1	arm	306	4	0	4	36324	0.00734252	306	1.82099e+07	7.9231e+06	3.45657e+07	4.00517e+06
+1	base_minecap	totOut=6.53578e+07	y1850:out=252917,floorShare=0.8185,depFracW=0.03974	y1900:out=443995,floorShare=0.983,depFracW=0.004851	y1949:out=612893,floorShare=0.9847,depFracW=0.002125
+1	arm_minecap	totOut=6.53578e+07	y1850:out=252917,floorShare=0.8185,depFracW=0.03974	y1900:out=443995,floorShare=0.983,depFracW=0.004851	y1949:out=612893,floorShare=0.9847,depFracW=0.002125
+2	base	305	32	0	5	38294	0.0464654	316	1.70701e+07	7.79688e+06	3.23633e+07	4.57983e+06
+2	arm	305	32	0	5	38294	0.0464654	316	1.70701e+07	7.79688e+06	3.23633e+07	4.57983e+06
+2	base_minecap	totOut=7.02112e+07	y1850:out=463467,floorShare=0.9533,depFracW=0.02372	y1900:out=512536,floorShare=0.9745,depFracW=0.014	y1949:out=494709,floorShare=0.9772,depFracW=0.009542
+2	arm_minecap	totOut=7.02112e+07	y1850:out=463467,floorShare=0.9533,depFracW=0.02372	y1900:out=512536,floorShare=0.9745,depFracW=0.014	y1949:out=494709,floorShare=0.9772,depFracW=0.009542
+3	base	300	37	0	9	38159	0.0472711	317	1.54292e+07	7.63036e+06	2.8258e+07	3.9724e+06
+3	arm	300	37	0	9	38159	0.0472711	317	1.54292e+07	7.63036e+06	2.8258e+07	3.9724e+06
+3	base_minecap	totOut=6.94523e+07	y1850:out=449325,floorShare=0.9432,depFracW=0.03179	y1900:out=574973,floorShare=0.9791,depFracW=0.008368	y1949:out=426665,floorShare=0.9858,depFracW=0.006817
+3	arm_minecap	totOut=6.94523e+07	y1850:out=449325,floorShare=0.9432,depFracW=0.03179	y1900:out=574973,floorShare=0.9791,depFracW=0.008368	y1949:out=426665,floorShare=0.9858,depFracW=0.006817
+4	base	304	33	0	6	37722	0.0565904	312	1.37459e+07	8.18221e+06	2.2847e+07	5.96019e+06
+4	arm	304	33	0	6	37722	0.0565904	312	1.37459e+07	8.18221e+06	2.2847e+07	5.96019e+06
+4	base_minecap	totOut=6.71299e+07	y1850:out=470820,floorShare=0.9482,depFracW=0.0261	y1900:out=520537,floorShare=0.9779,depFracW=0.007849	y1949:out=356085,floorShare=0.9715,depFracW=0.01245
+4	arm_minecap	totOut=6.71299e+07	y1850:out=470820,floorShare=0.9482,depFracW=0.0261	y1900:out=520537,floorShare=0.9779,depFracW=0.007849	y1949:out=356085,floorShare=0.9715,depFracW=0.01245
+5	base	304	33	0	4	37261	0.0545177	313	1.57692e+07	7.17177e+06	2.97516e+07	4.05022e+06
+5	arm	304	33	0	4	37261	0.0545177	313	1.57692e+07	7.17177e+06	2.97516e+07	4.05022e+06
+5	base_minecap	totOut=6.76977e+07	y1850:out=437546,floorShare=0.9443,depFracW=0.03121	y1900:out=563969,floorShare=0.9613,depFracW=0.01435	y1949:out=434771,floorShare=0.9768,depFracW=0.01738
+5	arm_minecap	totOut=6.76977e+07	y1850:out=437546,floorShare=0.9443,depFracW=0.03121	y1900:out=563969,floorShare=0.9613,depFracW=0.01435	y1949:out=434771,floorShare=0.9768,depFracW=0.01738
+6	base	303	34	0	7	38213	0.0437405	318	1.46676e+07	8.76705e+06	2.53307e+07	7.59861e+06
+6	arm	303	34	0	7	38213	0.0437405	318	1.46676e+07	8.76705e+06	2.53307e+07	7.59861e+06
+6	base_minecap	totOut=8.00298e+07	y1850:out=423658,floorShare=0.9452,depFracW=0.02983	y1900:out=570622,floorShare=0.9686,depFracW=0.01448	y1949:out=756038,floorShare=0.9822,depFracW=0.01063
+6	arm_minecap	totOut=8.00298e+07	y1850:out=423658,floorShare=0.9452,depFracW=0.02983	y1900:out=570622,floorShare=0.9686,depFracW=0.01448	y1949:out=756038,floorShare=0.9822,depFracW=0.01063
+7	base	305	6	0	7	36125	0.00729185	306	2.30922e+07	6.68354e+06	5.1429e+07	2.76146e+06
+7	arm	305	6	0	7	36125	0.00729185	306	2.30922e+07	6.68354e+06	5.1429e+07	2.76146e+06
+7	base_minecap	totOut=4.73065e+07	y1850:out=259489,floorShare=0.9336,depFracW=0.01861	y1900:out=365793,floorShare=0.9648,depFracW=0.009332	y1949:out=378033,floorShare=0.9942,depFracW=0.002264
+7	arm_minecap	totOut=4.73065e+07	y1850:out=259489,floorShare=0.9336,depFracW=0.01861	y1900:out=365793,floorShare=0.9648,depFracW=0.009332	y1949:out=378033,floorShare=0.9942,depFracW=0.002264
+8	base	303	34	0	10	38332	0.0478605	315	1.43803e+07	6.96403e+06	2.44899e+07	2.33228e+06
+8	arm	303	34	0	10	38332	0.0478605	315	1.43803e+07	6.96403e+06	2.44899e+07	2.33228e+06
+8	base_minecap	totOut=6.83409e+07	y1850:out=499187,floorShare=0.957,depFracW=0.02225	y1900:out=455667,floorShare=0.958,depFracW=0.02061	y1949:out=534793,floorShare=0.9755,depFracW=0.01102
+8	arm_minecap	totOut=6.83409e+07	y1850:out=499187,floorShare=0.957,depFracW=0.02225	y1900:out=455667,floorShare=0.958,depFracW=0.02061	y1949:out=534793,floorShare=0.9755,depFracW=0.01102
+9	base	301	36	0	9	38021	0.0359566	316	1.60862e+07	9.45278e+06	2.86117e+07	8.66053e+06
+9	arm	301	36	0	9	38021	0.0359566	316	1.60862e+07	9.45278e+06	2.86117e+07	8.66053e+06
+9	base_minecap	totOut=7.55449e+07	y1850:out=456862,floorShare=0.9444,depFracW=0.03381	y1900:out=591288,floorShare=0.9552,depFracW=0.02045	y1949:out=523119,floorShare=0.9828,depFracW=0.004762
+9	arm_minecap	totOut=7.55449e+07	y1850:out=456862,floorShare=0.9444,depFracW=0.03381	y1900:out=591288,floorShare=0.9552,depFracW=0.02045	y1949:out=523119,floorShare=0.9828,depFracW=0.004762
+10	base	302	35	0	10	37843	0.0517515	315	1.98698e+07	7.15796e+06	4.04061e+07	2.79185e+06
+10	arm	302	35	0	10	37843	0.0517515	315	1.98698e+07	7.15796e+06	4.04061e+07	2.79185e+06
+10	base_minecap	totOut=7.13241e+07	y1850:out=463518,floorShare=0.9454,depFracW=0.02534	y1900:out=475621,floorShare=0.9557,depFracW=0.01574	y1949:out=583261,floorShare=0.9898,depFracW=0.004991
+10	arm_minecap	totOut=7.13241e+07	y1850:out=463518,floorShare=0.9454,depFracW=0.02534	y1900:out=475621,floorShare=0.9557,depFracW=0.01574	y1949:out=583261,floorShare=0.9898,depFracW=0.004991
+# ‡ŒviŽí‚Ì˜aj
+TOTAL	open	base=3033	arm=3033	arm/base=1
+TOTAL	later	base=284	arm=284	arm/base=1
+TOTAL	early	base=71	arm=71	arm/base=1
+TOTAL	flooryr	base=376294	arm=376294	arm/base=1
+TOTAL	low	base=3134	arm=3134	arm/base=1
+TOTAL	agp	base=1.6832e+08	arm=1.6832e+08	arm/base=1
+TOTAL	aup	base=7.77297e+07	arm=7.77297e+07	arm/base=1
+TOTAL	agq	base=3.18053e+08	arm=3.18053e+08	arm/base=1
+TOTAL	auq	base=4.67125e+07	arm=4.67125e+07	arm/base=1
+TOTAL	mineOut	base=6.82395e+08	arm=6.82395e+08	arm/base=1
+K	open	n=3033	k>1:0	k<1:0	k=1:3033	min=1	median=1	max=1
+K	later	n=283	k>1:0	k<1:0	k=1:283	min=1	median=1	max=1
