@@ -63,3 +63,12 @@
  ・大圏割れ：migration_s 0 行（座標が無い列は無し・migration_s は greatCircleKm 列が無いので数えない）・xmig_s 30 行（0.07%）。比の最小 0.47・中央 0.65・最大 0.995・四半期は 251 以降（1845 年以降・中央 657）・組の国は 清→マラータ同盟 19 ほか。
    理由（推）：陸の道は (道の距離＋接ぎ足し)×½×(両端の 地形の費用×陸の倍率の和)＝線路の充足した州の倍率が 1 を下回る分だけ大圏より短い換算になる・長い大陸の道（清）に集まり、線路の時代にだけ出る。州の取り違え（対応の誤り）の兆しは無い（名前の組は表の別の列の国と合う）。
  ・台本は基準の自分自身に 0・この走りの生に 0・実物の 1 列を壊した写しで 1・routeKm を全て nan にした写しで 1。
+
+[7] 結果（2026-12-03・線の中・書いたモデル Sonnet 5.5）
+ ・フルスイート（split_suite.sh・SKIPINS=1・5 本同時・問題なし＝POB_SPLIT=2 は使わず）木 4c875ba71：Tests(Category!=FullLength) 3125（H1 37・H2 85・I1 370・I2 478・R 2155）失敗 0・Tests.Ui 231 失敗 0・FullLength 4 失敗 0・list-tests 3356 と一致（欠け 0）・savetest OK・leakhunt 完走。スキップ 2 は既存（InstrumentHookClosureTests・TechInstitutionTests）。記録 measurements/m1555_20261203/suite.txt。
+ ・試験の数：Tests 3128→3125（−3＝RouteKm の自己整合 4 本を消し・RouteKmText の単体 1 本を足した）。[3] の見込み −4 に対し −3（足した 1 本の分・予言の外れは足した試験のせい）。合流の --tests-delta は −3。
+ ・突然変異（measurements/m1555_20261203/mutations.txt）：M1 大圏×1.2 に差し替え＝赤・M2 写しを引かない＝赤・M3 写しの外の州の組を 0 にする＝赤（RouteKmText の単体の試験を足す前は緑＝試験の世界の全ての州が写しにあるため・足して赤）・M4 引きの添え字をずらす＝赤。
+   前回の M1 が緑だった理由は読めなかった（今回は同じ形の差し替えで赤）。
+ ・ソースを走査する番人：フルスイートの中の WriterRatchetTests・InstrumentsTests・OnDoubleReadScanTests ほか全て緑・取り直し 0 件（予言どおり）。
+ ・Instruments.cs に足した行：RouteKmText（3 行）・注 1 行・RouteText の差し替え。InstrumentsRulePower.cs は RpSnapshot の頭の 2 行・InstrumentsTg.cs は 2 行。
+
