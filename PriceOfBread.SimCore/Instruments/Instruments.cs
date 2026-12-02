@@ -60,7 +60,6 @@ public static partial class Instruments
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
         public double FleetMovedOutHome, FleetMovedOutColonial;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕
         public long BurTicks; public int BurCalls;         // BurTicks〔履歴 Instruments.cs#6〕
-        public string? BurRow;                             // BurRow〔履歴 Instruments.cs#7〕
         public List<string>? SecRows;                      // SecRows〔履歴 Instruments.cs#9〕
         public List<string>? EpiRows;                      // EpiRows〔履歴 Instruments.cs#10〕
         public string? CoupRow; public int CoupRoute, CoupNanBranch;      // CoupRow〔履歴 Instruments.cs#11〕
@@ -197,7 +196,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Disc; public bool DiscHeader;                     // Disc〔履歴 Instruments.cs#65〕
         public System.IO.StreamWriter? DiscFlow; public bool DiscFlowHeader;               // DiscFlow〔履歴 Instruments.cs#66〕
         public System.IO.StreamWriter? DiscContact; public bool DiscContactHeader;         // DiscContact〔履歴 Instruments.cs#67〕
-        public System.IO.StreamWriter? Svc; public bool SvcHeader;                         // Svc〔履歴 Instruments.cs#68〕
         public System.IO.StreamWriter? Cons; public bool ConsHeader;                       // Cons〔履歴 Instruments.cs#69〕
         public System.IO.StreamWriter? Consf; public bool ConsfHeader;                     // Consf〔履歴 Instruments.cs#70〕
         public System.IO.StreamWriter? Port; public bool PortHeader;                       // Port〔履歴 Instruments.cs#71〕
@@ -207,7 +205,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Fm; public bool FmHeader;                           // Fm〔履歴 Instruments.cs#76〕
         public System.IO.StreamWriter? Sca; public bool ScaHeader;                         // Sca〔履歴 Instruments.cs#77〕
         public System.IO.StreamWriter? TrBin, TrRoute, TrNat, TrStat; public bool TrHeader; public System.IO.StreamWriter? TrRail;   /* TrStat〔履歴 Instruments.cs#79〕 */   // TrStat〔履歴 Instruments.cs#80〕
-        public System.IO.StreamWriter? Bur; public bool BurHeader;                         // Bur〔履歴 Instruments.cs#81〕
         public System.IO.StreamWriter? Coup; public bool CoupHeader;                       // Coup〔履歴 Instruments.cs#82〕
         public System.IO.StreamWriter? Anc; public bool AncHeader;                         // Anc〔履歴 Instruments.cs#83〕
         public System.IO.StreamWriter? Cap; public bool CapHeader; public System.IO.StreamWriter? Ide; public bool IdeHeader;   // Cap〔履歴 Instruments.cs#84〕
@@ -226,7 +223,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Aib; public bool AibHeader;                         // Aib〔履歴 Instruments.cs#99〕
         public System.IO.StreamWriter? Lab; public bool LabHeader;                         // Lab〔履歴 Instruments.cs#100〕
         public System.IO.StreamWriter? SbU, SbR, SbRReg; public bool SbUHeader, SbRHeader, SbRRegHeader;                  // SbRReg〔履歴 Instruments.cs#101〕
-        public System.IO.StreamWriter? Pay; public bool PayHeader;                         // Pay〔履歴 Instruments.cs#102〕
         public System.IO.StreamWriter? Lwk; public bool LwkHeader;                         // Lwk〔履歴 Instruments.cs#104〕
         public System.IO.StreamWriter? Femp; public bool FempHeader;   // (1351) femp_s
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
@@ -796,28 +792,6 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 Instruments.cs#141〕
     /// </summary>
-    static void SvcRow(Sink sk, int q, World w)
-    {
-        int id = Catalog.DomesticServiceId;
-        double capacity = 0, desired = 0;   // capacity〔履歴 Instruments.cs#142〕
-        double servantK = 0, noble = 0, cap = 0, merch = 0, totalK = 0, output = 0, sold = 0, shortage = 0, demand = 0, priceW = 0, produced = 0, rationW = 0;
-        foreach (var r in w.Regions)
-        {
-            if (id >= r.Markets.Length) continue;
-            foreach (var p in r.Pops)
-            {
-                totalK += p.Size;
-                if (p.ClassId == 12) servantK += p.Size; else if (p.ClassId == PopClass.Noble) noble += p.Size; else if (p.ClassId == PopClass.Capitalist) cap += p.Size; else if (p.ClassId == 10) merch += p.Size;
-            }
-            foreach (var s in r.Producers) if (s.GoodId == id) { output += s.Output; capacity += s.Capacity; desired += s.DesiredOutput; }
-            var m = r.Markets[id];
-            produced += m.LastProduced; sold += m.LastSold; shortage += m.LastShortage; demand += m.LastDemand; priceW += m.Price * Math.Max(m.LastSold, 1e-9); rationW += Math.Max(m.LastSold, 1e-9);
-        }
-        sk.Svc ??= Open("svc", sk.Seed);
-        if (!sk.SvcHeader) { sk.Svc.WriteLine("quarter\tyear\tnation\ttotalPopulationK\tservantK\tnobleK\tcapitalistK\tmerchantK\tservantOutputPerMonth\tproducedPerMonth\tsoldPerMonth\tdemandPerMonth\tshortagePerMonth\tpriceSoldWeighted\trefPrice\tservicePerServant\tservantCapacityPerMonth\tservantDesiredPerMonth"); sk.SvcHeader = true; }
-        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        sk.Svc.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(totalK), F(servantK), F(noble), F(cap), F(merch), F(output), F(produced), F(sold), F(demand), F(shortage), F(priceW / rationW), F(id < Catalog.RefPrices.Length ? Catalog.RefPrices[id] : double.NaN), F(servantK > 0 ? sold / servantK : double.NaN), F(capacity), F(desired)));
-    }
 
     /// <summary>
     /// 助走の月は数えない。〔履歴 Instruments.cs#143〕
@@ -1833,7 +1807,6 @@ public static partial class Instruments
             CrownFold(sim, seed, w, q);                     // CrownFold〔履歴 Instruments.cs#259〕
             CenterFold(sim, seed, w, q);                    // CenterFold〔履歴 Instruments.cs#260〕
             ArmsFold(sim, seed, w, q, picked);              // ArmsFold〔履歴 Instruments.cs#261〕
-            BurFold(sk, seed, w, st, q);   // BurFold〔履歴 Instruments.cs#264〕
             CoupFold(sk, seed, w, st, q);   // CoupFold〔履歴 Instruments.cs#265〕
             AnchorFold(sk, seed, w, q, picked, yearEnd);    // AnchorFold〔履歴 Instruments.cs#266〕
             CapFold(sk, seed, w, st, q, picked, yearEnd);   // CapFold〔履歴 Instruments.cs#267〕
@@ -1853,14 +1826,12 @@ public static partial class Instruments
             FempFold(sk, seed, w, q);                       // (1351) FempFold
             LwkFold(sk, seed, w, q, yearEnd);               // LwkFold〔履歴 Instruments.cs#282〕
             SbFold(sk, seed, w, q, picked);                 // SbFold〔履歴 Instruments.cs#283〕
-            PayFold(sk, seed, w, q, picked, yearEnd);       // PayFold〔履歴 Instruments.cs#285〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
             SvcBuyFold(sk, seed, w, q, picked);   // SvcBuyFold〔履歴 Instruments.cs#293〕
             DcontFold(sk, seed, w, q, picked, yearEnd);     // DcontFold〔履歴 Instruments.cs#294〕
             CeFold(sk, seed, w, st, q, picked, yearEnd);   // CeFold〔履歴 Instruments.cs#295〕
-            if (picked) SvcRow(sk, q, w);
             if (picked) ConsRows(sk, seed, q, w, st);   // ConsRows〔履歴 Instruments.cs#296〕
             if (picked) ConsfRows(sk, seed, q, w);      // ConsfRows〔履歴 Instruments.cs#297〕
             if (picked) PortRows(sk, seed, q, w);       // PortRows〔履歴 Instruments.cs#298〕
@@ -1991,7 +1962,6 @@ public static partial class Instruments
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
         sk.DiscContact?.Dispose(); sk.DiscContact = null;   // Dispose〔履歴 Instruments.cs#369〕
         sk.DiscFlow?.Dispose(); sk.DiscFlow = null;   // Dispose〔履歴 Instruments.cs#370〕
-        sk.Svc?.Dispose(); sk.Svc = null;
         sk.Cons?.Dispose(); sk.Cons = null;   // Dispose〔履歴 Instruments.cs#371〕
         sk.Consf?.Dispose(); sk.Consf = null;   // Dispose〔履歴 Instruments.cs#372〕
         sk.Port?.Dispose(); sk.Port = null;   // Dispose〔履歴 Instruments.cs#373〕
@@ -2002,7 +1972,6 @@ public static partial class Instruments
         sk.Sca?.Dispose(); sk.Sca = null;     // Dispose〔履歴 Instruments.cs#379〕
         sk.TrBin?.Dispose(); sk.TrBin = null; sk.TrRoute?.Dispose(); sk.TrRoute = null; sk.TrNat?.Dispose(); sk.TrNat = null; sk.TrStat?.Dispose(); sk.TrStat = null; sk.TrRail?.Dispose(); sk.TrRail = null;   /* Dispose〔履歴 Instruments.cs#381〕 */   // Dispose〔履歴 Instruments.cs#382〕
         sk.Xmig?.Dispose(); sk.Xmig = null;   // Dispose〔履歴 Instruments.cs#383〕
-        sk.Bur?.Dispose(); sk.Bur = null;   // Dispose〔履歴 Instruments.cs#384〕
         sk.Coup?.Dispose(); sk.Coup = null;   // Dispose〔履歴 Instruments.cs#385〕
         sk.Anc?.Dispose(); sk.Anc = null;   // Dispose〔履歴 Instruments.cs#386〕
         sk.Cap?.Dispose(); sk.Cap = null; sk.Ide?.Dispose(); sk.Ide = null;   // Dispose〔履歴 Instruments.cs#387〕
@@ -2018,7 +1987,6 @@ public static partial class Instruments
         sk.Aib?.Dispose(); sk.Aib = null;   // Dispose〔履歴 Instruments.cs#399〕
         sk.Lab?.Dispose(); sk.Lab = null;   // Dispose〔履歴 Instruments.cs#400〕
         sk.SbU?.Dispose(); sk.SbU = null; sk.SbR?.Dispose(); sk.SbR = null; sk.SbRReg?.Dispose(); sk.SbRReg = null;   // Dispose〔履歴 Instruments.cs#401〕
-        sk.Pay?.Dispose(); sk.Pay = null;   // Dispose〔履歴 Instruments.cs#402〕
         sk.Femp?.Dispose(); sk.Femp = null;   // (1351)
         sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕

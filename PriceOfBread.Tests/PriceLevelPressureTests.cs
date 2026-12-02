@@ -182,5 +182,4 @@ public class PriceLevelPressureTests(ITestOutputHelper output)
         Assert.True(writes == 1, $"FiatInflationPressure へ積む行が {writes} 本（1 本でなければ分母の式が割れる）");
     }
 
-    private static string NameOf(Simulation n) => n.World.SelfPower is { } sp ? (sp.BaseName.Length > 0 ? sp.BaseName : sp.Name) : "(単国)";
 }

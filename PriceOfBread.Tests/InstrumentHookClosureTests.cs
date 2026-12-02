@@ -190,7 +190,6 @@ public class InstrumentHookClosureTests
         [InlineData("Lw", "labor_s")]
         [InlineData("Lwk", "age_s,lwk_s,pop_s,rdh_s,urx_s,urxpd_s,urxrt_s")]
         [InlineData("Mintcap", "mintcap_s,mintreg_s")]
-        [InlineData("Pay", "pay_s")]
         [InlineData("PopClose", "popclose_s")]
         [InlineData("Paysale", "paysale2_s")]
         [InlineData("Portch", "portch_s,portlm_s")]
