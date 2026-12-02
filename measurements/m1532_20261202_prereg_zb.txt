@@ -1,0 +1,57 @@
+(1532) c171zb 事前登録（道具の線・台帳と台本だけ・.cs は 0 行・腕の前のコミット）
+書いた担当：Fable 5.2（波171・main bf82e04e3 から枝 c171zb）。AI の案＝作者「全て推奨で」で推奨を採って進める。
+
+[1] 線の種類と予言
+- 道具の線（docs/機能の台帳.md と scripts/instruments/c171zb/ と measurements/m1532_* だけ）。.cs・ident.cfg・App・Display・Runner の差は 0 行。成績表の差は 0 行（合流の腕 Z が判定する）。
+- 印〈—（名 は消した＝…・SHA）〉の意味（1 行）：SHA は〈その名が PriceOfBread.SimCore の注の外から消えた最初のコミット〉＝宣言まで消したコミット。機構を止めただけで宣言の残るコミットは印にしない。
+  - 但し書き 2 つ（名が木に残る時だけ・印の ＝ の直後に書く）：
+    〈<ファイル>.cs の読み手・〉＝そのファイルの中だけで数える（親 >0・後 0）。
+    〈文字列に名が残る N・〉＝後の木に残る名は N 件ちょうどで、どれも文字列の中（文字列を除くと名が無い）。
+- 予言（腕＝門の台本の前）
+  P1 scripts/instruments/c171zb/ledger_gate.py（c169zg の写し＋但し書き 2 つ＋門 1c）で門 1b の落ち 0。
+  P2 c169zg の旧の台本を直した後の台帳に回すと、門 1b は但し書きを読まないので落ちが残る：文字列の 2 本（StapleDemandRebalance・LaborWeightsByPower）＋ファイルで絞る 5 本（RadioFill×2 の印＝名×SHA の組は 1・Holding・TradeAccess・RebaselineInvariants）＝名×SHA の組で 6、印の行で 7。S16-21 は旧の台本でも通る。
+  P3 門 6 は落ちたまま（S22-H039・H041＝〈次の波〉5 の束・この線は触らない）。
+  P4 検査の外の印（名が識別子でない）49 → 1（S26-40〈植民地財を代金なしに補充する枝〉＝名を持たない印・頭を揃えられないので残して名乗る）。見た印 115 → 125。
+  P5 門 1c（〈…〉の行は消えた）：38 本を見て落ち 0。腕の前の紙の数え（D:/PoB_work/c171zb_work/probe_lines.txt）＝親に字があり後に 0 が 37 本・S12-H006d〈return double.PositiveInfinity〉は親 4・後 1。
+  P6 台帳の行 1568 → 1562（§3 の S23 の 6 行を畳む）。錨の取り直しは bf82e04e3 の木で 108 本が動いている（(1528) の合流の後）＝この線は取り直した台帳を書かない（合流が他の線の行の移動と一緒に 1 回取り直す）。門は取り直し込み（使い捨ての写し）で読む。
+
+[2] 直す物と残す物（docs/機能の台帳.md・行は bf82e04e3 の木）
+- 門 1b が落ちる 3 本
+  :91 S16-21 FactionForgetQuarters：d89628066 (747) → c8622f9ce (749)（親＝Coefficients.cs:3025 の宣言 1・後 0＝宣言が墓標の注になったコミット・git log -G で d89628066..0744fbc49 の間はこの 1 本）。
+  :2103 S04-10 StapleDemandRebalance e15efcad7：後の木に MultiNationSim.cs の説明の文字列 1 件 → 〈文字列に名が残る 1〉。
+  :890 S10-H030c LaborWeightsByPower 905f76f68：同じく MultiNationSim.cs の文字列 1 件 → 〈文字列に名が残る 1〉。
+- 名が識別子でない 11 本（頭を名だけに・前の頭の言葉は ＝ の後へ運ぶ）
+  :826 S01-H015 NiterBedEnabled・NiterBedProductivity 87fb383da（親 2・2／後 0・0）
+  :909 S10-H039b と :2140 S04-47 RadioFill 41d0540c4（CrownParliament.cs の読み手＝そのファイルで親 1・後 0／木全体は後 3）
+  :1131 S13-29 Holding e042ab55d（MultiNationSim.cs の読み手＝親 1・後 0／木全体は後 4）
+  :1205 S26-41 ColonialResources・ColonialAccess 47e2c4fa1（親 6・4／後 0・0。〈ColonialAccess()〉は同じ名＝畳む）
+  :1506 S27-H032 ForceUnlock 17e26ccd7（親 5・後 0）
+  :2083 S03-34 ScarceMineralGate b24040fe0（親 5・後 0）・ScarceCountsIncludeColonies f0e08f644（親 2・後 0）
+  :2181 S09-28 TradeAccess 47e2c4fa1（Simulation.cs の読み手＝親 1・後 0／木全体は後 2）
+  :2230 S29-09 RebaselineInvariants 8069ce4a4（OpeningBake.cs の読み手＝親 1・後 0／木全体は後 5）
+  :1204 S26-40〈植民地財を代金なしに補充する枝〉6fd179094：名を持たない（EconomyStep.cs の 15 行の枝）＝残す。
+- §3 の S23 の 6 行（:1728〜:1733）：H004 は §2e の H004a・H004b が持つ。H003・H014・H031・H033・H040 は §2e :541 が〈文書で既に廃止＝行にしない〉と書いた見出し。6 行と表の見出し 2 行を畳み、S14 と同じ形の 1 行（→ §2e・消えた係数の名は写す）へ。§1 の S23 の状態〈未確かめ〉（:51）は持ち主の外＝触らず申し送る。
+- 読み手の grep：docs/機能の台帳.md と ledger_gate.py・ledger_check.py を読む物は scripts/instruments の台本だけ（c165zd・c166za・c167zl・c169zg・m10xx/docs*.py）。SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame の読み手は 0。S23-H003・H004・H014・H031・H033・H040 の id を引く行は台帳の中で §3 の 6 行と :541 だけ。
+- 他の線との重なり：docs/機能の台帳.md は zb だけが持つ。vd の S28-24・bm の手形の行は合流が写す＝この線は触らない。scripts/instruments/c171zb/・measurements/m1532_* は他の線の一覧に無い。
+- 入れない物：門 6・9 系統の .tsv・MultiNationSim.cs の文字列・c169zg/c167zl/c166za の台本の字・§1 の表。
+
+[3] 足す検査と試験と突然変異
+- 門 1c（足す）：〈—（〈字〉の行は消えた＝…・SHA）〉の SHA は、その字（固定の字の一致）の SimCore の行（history と .md を除く）を減らしたコミット＝親 >0 かつ 後 < 親。後が 0 でない印は〈記録〉として印字する（同じ字の行が別の所に残る＝S12-H006d）。
+  足す理由：門 1 は SHA が引けるかだけを見る＝引けるが別のコミットを指す SHA が 38 本で通る穴（門 1b と同じ穴）。後 0 を門にしない理由：ありふれた字の行は他の所に残る＝後 0 にすると印の字を長くする直しが要り、持ち主の外の行に触れる。
+- 試験 scripts/instruments/c171zb/gate_selftest.py：合格の行と不合格の行を台本の中で置く（使い捨ての git の木を一時フォルダに作り、名と行を消すコミットを置く）。
+  T1 名を消したコミットの印＝通る／T2 別のコミットの SHA＝門 1b 落ちる／T3 名が文字列に残る・但し書きなし＝落ちる／T4 同じ・〈文字列に名が残る 1〉＝通る／T5 但し書きの数が違う（2）＝落ちる／T6 名が文字列でなくコードに残るのに〈文字列に名が残る 1〉＝落ちる／T7 ファイルの読み手・そのファイルで消えた＝通る／T8 ファイルの読み手・そのファイルに残る＝落ちる／T9 行が消えた・正しい SHA＝門 1c 通る／T10 行が消えた・別の SHA＝門 1c 落ちる／T11 行が消えた・字が親に無い＝落ちる。
+- 突然変異（使い捨ての写し・結果は measurements/m1532_20261202/mutation.txt）と、赤になる試験の予言
+  μ1 門 1c の検査を外す（見ない）→ T10・T11 が赤。
+  μ2 門 1c を常に合格にする → T10・T11 が赤。
+  μ3 〈文字列に名が残る〉を数も場所も見ずに通す → T5・T6 が赤。
+  μ4 〈ファイルの読み手〉の絞りを常に通す → T8 が赤。
+- ソースを走査する番人（㉘）：.cs は 0 行＝工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表に触れない。書き換える番人の件数の予言（㉑）＝0。走査の番人（pob_filter scan）は最後の頭で 1 回回して写す（予言＝284 本・失敗 0）。
+- 浮動小数の順序が変わる所：無い（.cs 0 行）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字）
+--tests-delta 0
+（--grown-ok・--added-tables・--cost-allow は無し。計器の表・表示の台帳には触れない。）
+素の 5 種・計器つき 10 種が m1528 と名乗り行を除いて全行一致。
+
+[5] 採否
+合流の腕 Z が〈判定: 恒等〉で、c171zb の門 1b の落ちが 0・gate_selftest が全て通る・μ1〜μ4 が予言の試験で赤なら採る。P2 が外れたら（旧の台本でも通る・別の本数）理由を名乗る。
