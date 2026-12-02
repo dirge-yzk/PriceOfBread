@@ -1,0 +1,30 @@
+(1552) c174ia 事前登録  2026-12-03  恒等の線（旗 IndustrializationOff の死んだ側と機械化度の省人の因子）
+種類: 尾（死んだ枝の削除）。入口ではない。
+
+[1] 予言: 世界は変わらない。成績表・全ての計器の表が m1550 と名乗り行を除いて全行バイト一致（予言 0）。
+  理由: IndustrializationOff=1 の下で Mechanization は常に 0.0、indMult は常に 1.0。
+  x*1.0 と (1.0 - k*0.0)=1.0 は厳密に同じ。因子を抜くだけで他の掛ける順は変えない。
+  浮動小数の順序が変わる箇所: 無し（掛ける 1.0 を抜くだけ・結合の順は左から同じ）。紙の台本の食い違い数 0。
+  Mechanization を書き出す計器の列: 無し（grep 済み＝4 本の計器は省人の因子を qty に掛けるだけ）。列は変わらない。
+
+[2] 消す物（SimCore・Runner・App・Display・Tests・scripts・POB_COEF の名前・SaveGame の名前の読み手を grep 済み）
+  EconomyStep.cs:706 indOff／:837 effInd／:839 Mechanization の代入／:841〜:842 indMult／:903・:904 の indMult の掛け／:2736 の省人の因子
+  Model.cs:691 欄 Region.Mechanization（SaveGame は名前でリフレクション＝新しい型なし・往復は同じ版）
+  Coefficients p02:36 LaborSaveRate・:37 LaborSaveIndHalf／p06:105 IndustrializationOff
+  Colonial.OutputCurve（読み手が :839 だけだった＝使わなくなった値として同じ線で消す）
+  計器の写し: InstrumentsBuyShadow.cs:66（この 1 行だけ・lk と行は重ならない）・InstrumentsLwk.cs:46・InstrumentsPricecost.cs:146・InstrumentsRecipeout.cs:68
+  残す物: IndSaturation・InvestmentReturn・IndProductivityGain（:2472 が読む）・ElecLaborSave・ProductiveIndustrialization・FemalePartProperty。
+  Simulation.cs:1080 付近の〈零和の分割〉の注: grep で見つからず（既に無い）＝飛ばす。
+  App・Display・Runner の読み手 0。scripts の古い台本の POB_COEF の名（c12cm・c161pc0・ind4・r1210）は記録なので触らない（数: 4 ファイル 12 行）。
+  他の線との重なり: ia 以外は EconomyStep.cs の別の行（dg・it）・BuyShadow は :66 だけが ia。Colonial.cs:7 は dg の呼びの行（:50・:54）と別。
+
+[3] 試験（足さない・消す・直す）  突然変異: 無し（試験を足さない）。
+  消す: IndustryThemeTests の旗 0 側（:43〜:50 の旧の枝）・FactoryEquipmentTests の旗を振る行と IndustrializationOff の既定の Assert
+  直す（前提の行だけ・★(826) ② の型＝比べる式から常に 1.0 の因子を抜く）: LaborWeightTests・InstrumentsPricecostTests・RecipeoutInstrumentTests・Tests.Ui の該当
+  番人の数: FactoryEquipmentTests の indMult 3 回→無し（その行を消す）・書き手 5 か所→4 か所（Mechanization の書き手 1 を消す）。
+  DormantIdentityTests の RetiredFields へ消した名を足す・RetiredNameRosterTests・flag_life.tsv は自分の行だけ。
+  --tests-delta の予言: 実数は試験の後に追記（消す試験のぶんだけ減る）。許可表の行（㉑）: 工業化度の読み手の許可表は Mechanization の行を消す見込み。
+  試験の直しと SimCore の変更は別のコミット（㊴）。
+
+[4] 合流の腕 Z: 素の 5 種・計器つき 10 種が m1550 と名乗り行を除いて全行一致。自前の ident は回さない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。署名: Claude Sonnet 5.5。

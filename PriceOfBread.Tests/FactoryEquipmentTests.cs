@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(495) レシピごとの設備（旗 <c>RecipeEquipment</c>・<c>IndustrializationOff</c>）の番人＝機構と不変条件。事前登録 measurements/eq495_20261023_prereg.txt の C1（保存）・C2（買わないと増えない）・V1（減るのは減価だけ）・E1（倍率が読まれない）。
+/// <summary>★(495) レシピごとの設備（旗 <c>RecipeEquipment</c>）の番人＝機構と不変条件。事前登録 measurements/eq495_20261023_prereg.txt の C1（保存）・C2（買わないと増えない）・V1（減るのは減価だけ）・E1（倍率が読まれない）。
 /// 期待は手計算のリテラルか、実装と別の出所（盤面に自分で置いた数）から作る。旗は既定 0（倒さない）。史実の桁は固定しない。</summary>
 public class FactoryEquipmentTests
 {
@@ -16,11 +16,10 @@ public class FactoryEquipmentTests
         EducationLaw = EducationLaw.Religious, ExternalPressure = 0.1,
     };
 
-    private static Simulation Make(ulong seed, double recipeEquipment, double indOff)
+    private static Simulation Make(ulong seed, double recipeEquipment)
     {
         var sim = new Simulation(Fr(seed), new NullAgent());
         sim.World.Coef.RecipeEquipment = recipeEquipment;
-        sim.World.Coef.IndustrializationOff = indOff;
         return sim;
     }
 
@@ -32,13 +31,12 @@ public class FactoryEquipmentTests
     {
         var c = new Coefficients();
         Assert.Equal(1.0, c.RecipeEquipment);          // 2026-10-23 点火（事前登録 追記 6）
-        Assert.Equal(1.0, c.IndustrializationOff);
     }
 
     [Fact]
     public void 設備を持つ生産者は工場だけ_産地と役務と職人は持たない()
     {
-        var sim = Make(11, 0, 0);
+        var sim = Make(11, 0);
         var w = sim.World;
         int fac = 0, rgo = 0, svc = 0, craft = 0;
         foreach (var r in w.Regions)
@@ -67,7 +65,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_配る合計は在庫に対する割合_個体へは利幅に比例_民間の合計は薄めて保つ()
     {
-        var w = Make(12, 1, 0).World;
+        var w = Make(12, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.SmoothedMargin = 0; }
         ps[0].Scale = 1.0; ps[1].Scale = 2.0; ps[2].Scale = 1.0; ps[3].Scale = 0.0;
@@ -90,7 +88,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_倒産と未発見の個体は受け取らない_全て赤字なら等分_基準は一棟の下限()
     {
-        var w = Make(13, 1, 0).World;
+        var w = Make(13, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.SmoothedMargin = 0; }
         ps[0].SmoothedMargin = -1; ps[1].SmoothedMargin = -1; ps[2].SmoothedMargin = -1; ps[3].SmoothedMargin = 5.0;
@@ -109,7 +107,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_発見の門が閉じた個体は受け取らない()
     {
-        var w = Make(18, 1, 0).World;
+        var w = Make(18, 1).World;
         Region? reg = null; Producer? closed = null;
         foreach (var r in w.Regions)
         {
@@ -126,7 +124,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_国営の持分を持つ個体は薄めない_国営の持分を持たない個体だけが薄まり民間の合計は保たれる()
     {
-        var w = Make(17, 1, 0).World;
+        var w = Make(17, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.SmoothedMargin = 0; }
         ps[0].Scale = 3.0; ps[0].BuiltScale = 1.0; ps[0].SmoothedMargin = 0.5;   // 混ざった工場：国営 1・民間 2
@@ -146,7 +144,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_他の個体の購入では混ざった工場の国営の持分の割合が動かない()
     {
-        var w = Make(25, 1, 0).World;
+        var w = Make(25, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.SmoothedMargin = 0; }
         ps[0].Scale = 3.0; ps[0].BuiltScale = 1.0; ps[0].SmoothedMargin = 0;      // 利幅 0＝受け取らない（重みは 0）
@@ -161,7 +159,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_州に民間の設備が無ければ尺度が育つ_薄める先が無い()
     {
-        var w = Make(26, 1, 0).World;
+        var w = Make(26, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.SmoothedMargin = 0; }
         ps[0].SmoothedMargin = 1.0;
@@ -173,7 +171,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 退場_門が閉じた個体の民間の持分は同じ州の薄める集合へ比例で戻る_国営の持分を持つ個体は動かない()
     {
-        var w = Make(27, 1, 0).World;
+        var w = Make(27, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.SmoothedMargin = 0; }
         ps[0].Scale = 3.0; ps[0].BuiltScale = 1.0;     // 混ざった工場（動かない）
@@ -195,7 +193,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 退場_戻す先が無ければ設備は消える_国営の持分はScaleから引かない()
     {
-        var w = Make(28, 1, 0).World;
+        var w = Make(28, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.SmoothedMargin = 0; }
         var closed = r.Producers.FirstOrDefault(p => FactoryEquipment.Eligible(p) && !(Discovery.Gate(r, p) > 0));
@@ -213,7 +211,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_薄めきれないときは国営の持分を持たない個体に触らない()
     {
-        var w = Make(12, 1, 0).World;
+        var w = Make(12, 1).World;
         var (r, ps) = FourProducers(w);
         foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.SmoothedMargin = 0; }
         ps[0].Scale = 3.0; ps[0].BuiltScale = 1.0; ps[0].SmoothedMargin = 1.0;   // 混ざった個体：民間 2.0・国営 1.0
@@ -235,7 +233,7 @@ public class FactoryEquipmentTests
     public void 配りと退場は民間の持分の合計を保つ_手計算でない盤面の性質_国営の持分は動かない()
     {
         // 決定的な擬似乱数で盤面を 40 通り作る（混ざった工場・国営だけの工場・倒産・利幅の符号を混ぜる）。期待は盤面に置いた数の和（実装と別の出所）。
-        var w = Make(61, 1, 0).World;
+        var w = Make(61, 1).World;
         var (r, ps) = FourProducers(w);
         var elig = r.Producers.Where(FactoryEquipment.Eligible).ToList();
         ulong x = 0x9E3779B97F4A7C15UL;
@@ -266,7 +264,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 動いている世界で門が閉じた個体の設備は同じ州へ戻る_民間の持分の合計は退場で動かない()
     {
-        var sim = Make(62, 1, 0);
+        var sim = Make(62, 1);
         var w = sim.World;
         w.Coef.IndCapitalCost = 1e9; w.Coef.DepressionScrapRate = 0;   // 購入と廃棄を止める
         sim.Run(1);
@@ -288,7 +286,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配り_点が0やNaNなら配らない_配り先が無ければ0()
     {
-        var w = Make(14, 1, 0).World;
+        var w = Make(14, 1).World;
         var (r, ps) = FourProducers(w);
         double sum0 = Eligibles(w).Sum(p => p.Scale);
         Assert.Equal(0.0, FactoryEquipment.Distribute(r, w.Coef, 0.0, 1.0, null));
@@ -302,7 +300,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 配りは計算量の台帳に州の生産者の数だけ足す()
     {
-        var w = Make(15, 1, 0).World;
+        var w = Make(15, 1).World;
         var (r, _) = FourProducers(w);
         var cost = new long[CostLedger.Count];
         FactoryEquipment.Distribute(r, w.Coef, 0.1, 0.5, cost);
@@ -313,7 +311,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 国営の休止中の設備の廃棄は民間の持分を動かさない()
     {
-        var w = Make(16, 1, 0).World;
+        var w = Make(16, 1).World;
         var (r, ps) = FourProducers(w);
         ps[0].Scale = 2.0; ps[0].BuiltScale = 0.5;      // 民間 1.5・国営 0.5
         var rgo = r.Producers.First(p => p.IsRgo); double rgoScale = rgo.Scale, rgoBuilt = rgo.BuiltScale;
@@ -333,7 +331,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 旗1で購入も完成も廃棄も無ければ設備は動かない_自由な伸びは働かない()
     {
-        var sim = Make(21, 1, 0);
+        var sim = Make(21, 1);
         var w = sim.World;
         w.Coef.IndCapitalCost = 1e9;           // 私的な建設の止める信号（ハードルが総収益を超える）＝購入が起きない
         w.Coef.DepressionScrapRate = 0;        // 恐慌の廃棄を止める
@@ -365,7 +363,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 旗0では設備の規則は走らず_自由な伸びが残る()
     {
-        var sim = Make(22, 0, 0);
+        var sim = Make(22, 0);
         var w = sim.World;
         w.Coef.IndCapitalCost = 1e9;
         sim.Run(1);
@@ -378,7 +376,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 倒産しても設備を消さず労働配分の重みは0_再参入でも据え置き()
     {
-        var sim = Make(23, 1, 0);
+        var sim = Make(23, 1);
         var w = sim.World;
         w.Coef.IndCapitalCost = 1e9; w.Coef.DepressionScrapRate = 0;
         sim.Run(1);
@@ -393,7 +391,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 倍率の削除_旗で能力の倍率と賃金の天井と独占の解体が工業化度を読まない()
     {
-        var w = Make(31, 0, 1).World;
+        var w = Make(31, 0).World;
         var r = w.Regions[0];
         r.Industrialization = 3.0;
         Assert.Equal(w.Coef.WageClampMax, MarketFlow.EffWageMax(r, w.Coef), 12);   // 固定の天井だけ（★(605) 工業化度の項は物理削除＝旗 0 の旧の式の枝は無い）
@@ -406,14 +404,13 @@ public class FactoryEquipmentTests
     [Fact]
     public void 倍率の削除_走らせてもヴィンテージの2つは0のまま_機械化度は0()
     {
-        var sim = Make(32, 0, 1);
+        var sim = Make(32, 0);
         var w = sim.World;
         sim.Run(4);
         foreach (var r in w.Regions)
         {
             Assert.Equal(0.0, r.OldVintageCapital, 12);
             Assert.Equal(0.0, r.StrandedVintage, 12);
-            Assert.Equal(0.0, r.Mechanization, 12);
         }
         // ★(613) 対照（旗 0 ではヴィンテージが貯まる）は削除：経年の移行と座礁（技術水準を読む塊）は物理削除した＝書き手が無い
     }
@@ -423,7 +420,7 @@ public class FactoryEquipmentTests
     {
         foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var sim = Make(41, flag, 0);
+            var sim = Make(41, flag);
             var w = sim.World;
             sim.Run(1);
             var (r, ps) = FourProducers(w);
@@ -440,7 +437,7 @@ public class FactoryEquipmentTests
     [Fact]
     public void 倒産の遷移で設備が消えない_深い赤字の個体は倒産しても_Scale_を保つ()
     {
-        var sim = Make(24, 1, 0);
+        var sim = Make(24, 1);
         var w = sim.World;
         w.Coef.IndCapitalCost = 1e9; w.Coef.DepressionScrapRate = 0;
         sim.Run(1);                            // 最初の月の門の整理（退場する個体の設備を戻す）を済ませる＝この試験の盤面を動かさない
@@ -453,33 +450,11 @@ public class FactoryEquipmentTests
     }
 
     [Fact]
-    public void 倍率の削除_旗で人力の労働の能力が工業化度の倍率を受けない()
-    {
-        // 人力（労働力の既定のレシピ）の能力＝担い手の頭数×生産性×boost で boost＝indMult×門（門は 1）＝価格に依らない。同じ盤面（工業化度 2.0 を置く）で旗 0 と旗 1 を 1 か月走らせ、比が indMult の式の値になる。
-        double Cap(double indOff, out double ind)
-        {
-            var sim = Make(33, 0, indOff);
-            var w = sim.World;
-            w.Coef.IndCapitalCost = 1e9; w.Coef.DepressionScrapRate = 0;
-            var r = w.Regions[0];
-            r.Industrialization = 2.0;
-            for (int d = 0; d < 31; d++) sim.StepDay();
-            ind = r.Industrialization;
-            return r.Producers.First(p => p.GoodId == Catalog.LaborId && p.RecipeName.Length == 0).Capacity;
-        }
-        double cOn = Cap(1, out double indOn), cOff = Cap(0, out double indOff);
-        Assert.Equal(indOn, indOff, 12);   // 工業化度の動きは同じ（購入が無く減価だけ）
-        double expected = 1.0 + new Coefficients().IndProductivityGain * indOff / (1.0 + indOff / new Coefficients().IndProductivityScale);
-        Assert.True(expected > 1.5, $"盤面の想定が外れた expected={expected}");
-        Assert.Equal(expected, cOff / cOn, 9);
-    }
-
-    [Fact]
     public void 倒産した適格な個体は労働配分の重みを持たない_兄弟の能力が倒産の設備の大きさに依らない()
     {
         double SiblingCapacity(double rivalScale)
         {
-            var sim = Make(34, 1, 0);
+            var sim = Make(34, 1);
             var w = sim.World;
             w.Coef.IndCapitalCost = 1e9;
             var (r, ps) = FourProducers(w);
@@ -513,7 +488,6 @@ public class FactoryEquipmentTests
     }
 
     [Theory]
-    [InlineData(@"\bindMult\b", 3)]   // 能力の倍率 indMult（宣言 1・使う式 2）＝旗 IndustrializationOff が 1.0 に落とす
     [InlineData(@"\.(OldVintageCapital|StrandedVintage)\s*(\+=|-=|\*=|/=|=(?![=>]))", 5)]   // ヴィンテージの 2 つの書き手（★(613) 移行と座礁の塊と VintageTechLevel は物理削除＝残るのは減価・廃棄・焼き込みの読み・割譲の摩耗）
     [InlineData(@"\.Scale\s*(\+=|-=|\*=|/=|=(?![=>]))", 14)]   // Producer.Scale の書き手（適格な個体の自由な伸びは旗 RecipeEquipment が止める。設備の規則の書き手 FactoryEquipment〔配り・薄め・退場・廃棄〕・World の完成を含む。(495) 後半＝退場の Retire が 1 行増えた〔13→14〕。）
     public void ラチェット_倍率と操業規模と技術水準の側の書き手は増えない(string pattern, int ceiling)

@@ -285,6 +285,10 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "IndustrializationOff",   // (1552) c174ia：旗の死んだ側の削除（常に 1＝機械化度は常に 0・能力の倍率は常に 1.0）
+        "LaborSaveRate",   // (1552) c174ia：機械化度の省人の因子（機械化度が常に 0 だったので 1−k×0＝1）
+        "LaborSaveIndHalf",   // (1552) c174ia：機械化度の半飽和（読み手が機械化度の代入だけだった）
+        "Mechanization",   // (1552) c174ia：州の欄＝常に 0
         "LandTaxFixedBasis",   // (1526) c170g8：lt (937)・(964) の焼き込み＝定額の国（World.LandTaxBasisFixed）の RGO は常に凍結し、土地税の基数は常に 地代＋差分（番人 LandTaxFixedBasisTests）
         "LandShareCrownSlot",   // (1526) c170g8：cs (978) の焼き込み＝長さ 5 の欄の 5 個目（国家の枠）は常に国営持分へ足し、私の 4 枠を 1−c で割る（番人 LandShareCrownTests）
         "LaborWeightsByPower",   // (1521) c169g7：lw (1037) の焼き込み＝労働の重み（役割と動力の割合 m）は常に数える（番人 LaborWeightTests・TradeSkipC4dTests）

@@ -464,46 +464,6 @@ public class ProductionDiagTests4
         Assert.Equal(0.0, EconomyStep.MonopolyDegree(r, c, 1.0)); Assert.Equal(0.0, Privileges.MonopolyDegree(w, c));
     }
 
-    /// <summary>M2（2026-09-11）：ExplainCost が首都に生産者の無い財を他の Active 州の生産者で説明するとき、機械化度は**その生産者の所属州**の量
-    /// （FindProducer は (Home, P) 返し）。首都の機械化度を動かしても他州の生産者の労働投入は動かず、所属州の機械化度を動かすと動く
-    /// ＝元パッチ（呼び手の region＝首都を渡す形）では非恒等になる経路を固定する（SelfPlay の ExplainCost も同じ読み手）。</summary>
-    [Fact]
-    public void 生産コストの分解は他州の生産者を所属州の機械化度で評価する()
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var w = sim.World; var c = w.Coef; var cap = w.Region;
-        c.LaborSaveRate = 0.25; c.ElecLaborSave = 0;
-        // FindProducer の規約（首都に無ければ首都以外の Active 州を Regions 順に・州内は先頭）で拾われる個体が労働を買う財を探し、
-        // 首都からその財の生産者を外して「首都に無い財」を作る（診断は純関数＝この世界は以後動かさない。全州が同じ工場一式を持つので外さないと首都で見つかる）
-        int good = -1; Region? home = null; Producer? prod = null;
-        for (int g = 0; g < cap.Markets.Length && good < 0; g++)
-        {
-            foreach (var r in w.Regions)
-            {
-                if (ReferenceEquals(r, cap)) continue;
-                Producer? first = null; foreach (var p in r.Producers) if (p.GoodId == g) { first = p; break; }
-                if (first is null) continue;
-                bool hasLabor = false; foreach (var inp in first.Inputs) if (inp.GoodId == Catalog.LaborId) hasLabor = true;
-                if (first.BuysLabor && hasLabor) { good = g; home = r; prod = first; }
-                break;   // この財は最初に見つかる州の個体で決まる（FindProducer と同じ規約）
-            }
-        }
-        Assert.True(good >= 0, "他州に労働購入の生産者が見つからない＝前提が崩れた");
-        cap.Producers.RemoveAll(p => p.GoodId == good);
-        double qty0 = 0; foreach (var inp in prod!.Inputs) if (inp.GoodId == Catalog.LaborId) qty0 = inp.QtyPerOutput;
-        double LaborQty()
-        {
-            var cp = ProductionDiag.ExplainCost(w, cap, good);
-            Assert.True(cp.HasProducer); Assert.Equal(prod!.RecipeName, cp.Recipe);
-            foreach (var it in cp.Items) if (it.GoodId == Catalog.LaborId) return it.Qty;
-            return double.NaN;
-        }
-        home!.Mechanization = 0; cap.Mechanization = 0.8;
-        Assert.Equal(qty0, LaborQty());                          // 首都の機械化度は他州の生産者に効かない
-        home.Mechanization = 0.5; cap.Mechanization = 0;
-        Assert.Equal(qty0 * (1.0 - 0.25 * 0.5), LaborQty());     // 所属州の機械化度で節約
-    }
-
     // ★★M5（2026-09-20）：生産タブの専売チェックボックスは**プレイヤーの唯一の専売レバー**なのに、
     //   それがエンジンへ届かなくなっても気づく番人が1つも無かった（App は xUnit の射程外で、ProdDetail.MonopolyOn を
     //   no-op にする変異を入れても絞り込みの99件が全て緑のままだった＝『ゲート緑≠機構が働いた』の実例）。

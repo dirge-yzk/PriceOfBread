@@ -65,7 +65,7 @@ public static partial class Instruments
         foreach (var inp in p.Inputs)
         {
             double qty = inp.QtyPerOutput;
-            if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill) * (1.0 - c.LaborSaveRate * r.Mechanization);
+            if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill);
             double price = inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0;
             inputs += price * qty;
         }

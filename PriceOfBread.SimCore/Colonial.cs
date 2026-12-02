@@ -4,8 +4,6 @@ public static class Colonial
 {
     internal const double OilViableProductionFrac = 0.25;
 
-    public static double OutputCurve(double dev, double half) => dev <= 0 ? 0 : dev / (dev + half);
-
     public static void Step(World w, Coefficients c)
     {
         int colonies = w.SelfPower?.Colonies ?? 0;

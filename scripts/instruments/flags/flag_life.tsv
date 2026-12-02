@@ -28,7 +28,6 @@ DefaultArrearsMonths	1	重み	-	-	-
 CrimeMilitancyWeight	1	重み	-	-	-
 CriminalClassEnabled	0	器	-	-	-
 EduProducersCoexist	0	器	-	-	-
-LaborSaveIndHalf	1	重み	-	-	-
 SubsistenceStage2	1	旗	72	74	f6ad79b3c (870)
 ElecFillIrreversibility	1	旗	32	34	e86bd0400 (182) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 FertilityBase	1	重み	-	-	-
@@ -99,7 +98,6 @@ DiscoveryPriceInitFromCost	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569
 DiscoveryCarrierDownstream	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 UnionBargaining	1	旗	32	34	2d37146ca (524) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-IndustrializationOff	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 UrbanFlowReal	0	器	-	-	-
 CapitalHeadroomFromReturn	0	器	-	-	-
 DepositInitFromCapacity	1	旗	171	173	6717eebe1 (1530)

@@ -101,11 +101,11 @@ public class LaborWeightTests
         Assert.NotNull(f);
         f!.Output = 10; f.ElecFill = 1.0;
         var inp = f.Inputs.Find(i => i.GoodId == Catalog.LaborId);
-        double q = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * 1.0) * (1.0 - c.LaborSaveRate * r.Mechanization);
+        double q = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * 1.0);
         r.Markets[Catalog.LaborId].LastDemand = 40 * q;   // 建設などの需要を含む総需要＝工場の需要 10q の 4 倍
         Assert.Equal(0.25, EconomyStep.PowerShare(r, c), 12);
         f.ElecFill = 0.5; f.SteamFill = 0.5;   // p＝0.5＋0.5×0.5＝0.75・電化の投入の節約も 0.5 に
-        double q2 = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * 0.5) * (1.0 - c.LaborSaveRate * r.Mechanization);
+        double q2 = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * 0.5);
         Assert.Equal(10 * q2 * 0.75 / (40 * q), EconomyStep.PowerShare(r, c), 12);
         r.Markets[Catalog.LaborId].LastDemand = 0;
         Assert.Equal(0.0, EconomyStep.PowerShare(r, c));
@@ -141,7 +141,7 @@ public class LaborWeightTests
                 if (!s.BuysLabor) continue;
                 s.ElecFill = 1.0;
                 foreach (var inp in s.Inputs)
-                    if (inp.GoodId == Catalog.LaborId) num += s.Output * inp.QtyPerOutput * (1.0 - c.ElecLaborSave) * (1.0 - c.LaborSaveRate * rb.Mechanization);
+                    if (inp.GoodId == Catalog.LaborId) num += s.Output * inp.QtyPerOutput * (1.0 - c.ElecLaborSave);
             }
             double den = rb.Markets[Catalog.LaborId].LastDemand;
             double m = den > 0 ? num / den : 0;
