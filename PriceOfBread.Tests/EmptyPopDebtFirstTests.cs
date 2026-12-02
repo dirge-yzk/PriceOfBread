@@ -132,7 +132,7 @@ public class EmptyPopDebtFirstTests
         var want = new Dictionary<string, double>();
         try
         {
-            sim.StepQuarter(); Instruments.Quarter(sim, 1916UL, 0);   // 四半期 0 は旗 0 のまま（台帳を始める）
+            sim.StepQuarter(); Instruments.Quarter(sim, 1916UL, 0);   // 四半期 0 は旗 EmptyPopDebtFirst が 0 のまま（相続そのものは常に回る・台帳を始める）
             On(w);
             sim.Nations[1].World.Coef.EmptyPopDebtFirst = 0;   // 国 1 は旗 0＝返さない
             EmptyWithDebt(w, r0, 900, 250);

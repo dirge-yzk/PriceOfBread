@@ -1,0 +1,84 @@
+# (1520) c169gr 事前登録：g6 の残りの小物（Pop.Take の引数 coef を消す・CapitalMarket.cs:107 の書いて読まない足し込みを消す・試験の古い注と死んだ枝）
+# 基点 96f392c3d（main・基線 m1515）・木 D:/PoB_work/wt_c169gr・枝 c169gr・作業 D:/PoB_work/c169gr_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：00一覧〈次の波（波169〜）〉0 の④・(1517) c168g6 の申し送り・実装ログ (1519) の g6 の v の低④。前例 measurements/m1517_20261202_prereg_g6.txt。
+# 作者 2026-11-30「全て推奨で」で推奨を採った並びの中の恒等の線。
+
+[1] 線の種類
+- 恒等の線（区分 I＝読み手 0 の削除・書いて読まない足し算の削除・注と死んだ枝）。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 浮動小数の式の順序が変わる箇所は 0。紙の台本は起こさない（残る式は 1 字も変えない）。
+- 3 つの直しが恒等である理由
+  a. Pop.Take の引数 coef：Model.cs の中で小文字の字 coef が出るのは :188 の宣言の 1 行だけ（grep）＝本体（保有の比の枝 :190〜:205・重みつきの枝 :206〜）に読み手 0。
+     (1517) が :201 の床を `take > 0` に焼いた時に最後の読み手が消えた。引数を消しても通る式は同じ。
+  b. CapitalMarket.cs:107 の `flightTotal += flight * e[i];`：:107 と :108 は同じ条件 `flight > 1e-9`（間に flight を書く文は無い）。
+     :108 は `flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];` の代入で、右辺は flightTotal を読まない（ftPreFlight は :106 で :107 の前に取った写し）。
+     :107 と :108 の間に flightTotal の読み手は無い（計器の印は :104 と :109）＝:107 の足し込みは必ず上書きされる。条件が偽なら両方とも通らない。
+     消すのは同じ行の中の 1 文だけ＝行は残す・行ずれ 0（(1509) の教訓①）。
+  c. 試験の注と死んだ枝：注の字と、常に真の条件の片側だけ。Assert の文・閾値・母集合は変えない。
+
+[2] 消す物と残す物
+消す物
+- Model.cs:188 の引数 `, Coefficients? coef = null`。
+- World.cs:591 の呼びの最後の引数 `, from.W!.Coef`（注は残す）。
+- CapitalMarket.cs:107 の 1 文 `flightTotal += flight * e[i];`（前の空白 1 つごと）。
+- TakeDustFloorTests.cs:54・:58・:67 の `, coef: c`。使われなくなる局所 `var c = new Coefficients();`（:50・:64）も同じコミットで消す（持ち主の表の行の外・同じファイル＝下で名乗る）。
+- FiscalTests.cs:660 の三項の偽の側 `: 0.0` と条件・:661 の `if (writeDown > 0)`。Theory の引数 writeDown（:617〜:619）。
+読み手の grep（96f392c3d の全域）
+- `Pop.Take(`：SimCore＝World.cs:591 の 1 行。Tests＝PopScanTests（:154・:155・:156・:176・:332・:333・:339＝coef を渡さない）・TakeDustFloorTests（:54・:58・:67＝coef: c、:75＝渡さない）・
+  WriterRatchetTests:195 の表の字（`"Pop.Take(", "World.cs", 1`＝件数 1 のまま）。App 0・Runner 0・Display 0・XAML 0・Tests.Ui 0・scripts（*.py・*.sh・*.tsv）0。
+- 名前つきの引数 `coef:` で Take を呼ぶのは TakeDustFloorTests の 3 行だけ。反射・POB_COEF・SaveGame は引数に関わらない（メソッドの引数は保存しない）。
+- flightTotal：CapitalMarket.cs の :75（宣言）・:104・:106・:107・:108・:109・:112・:113・:118・:124。他のファイルに 0（局所変数）。
+- route_anchors.tsv:31 が :107 の行の字（// より前・前後の空白を除く）を鍵にする。読み手＝scripts/instruments/flow262/route_names.py（an_flow262.py が読む）・m387/rekey.py（閉じた回）・
+  番人 InstrumentsTests〈経路名の鍵の行は移し方の呼び出しを指す〉（:1291〜:1322）＝鍵の字を :107 の新しい字に合わせて同じコミットで直す（名と注の列は同じ）。
+- 計器 cearn_s は CapitalMarket.cs をファイル名と行で読む（InstrumentsCearn.cs:79・:87）＝行ずれ 0 なので経路の名〈ファイル:行〉は同じ。
+  Model.cs:188・World.cs:591 も同じ行の中の直し＝行ずれ 0。ident_check.py の行の写しで違い 0 の予言。
+残す物
+- CapitalMarket.cs の :107 の残り（TakeGold と外資の負債の書き落とし）・:108・:112。InstrumentsCpwd.cs。
+- TakeDustFloorTests の Assert の全て・PopScanTests。
+- FiscalTests の機構の Assert（:663〜:666＝負債の減り＝逃避＋未払いの利札・両側の請求権・英の対外資産）と前提の Assert（:661 の中身）。
+- FiscalTests.cs:626 の注〈★(801) 旗 0 を明示〉は CapitalDividendFromHostRent（休眠 0・今もある旗）の話で今も正しい＝触れない。
+  指示の〈:626（旧の等式の注）〉に当たる字は :659〈旗 0 は落とさない＝期待は逃避の額ちょうど（旧の等式のまま）〉と :618 の InlineData の注（grep で確かめた）＝そちらを直す。
+- EmptyPopDebtFirstTests.cs:135 の注〈四半期 0 は旗 0 のまま〉：ここの旗は On(w)（:35）が後で立てる EmptyPopDebtFirst（既定 0・今もある）でもある＝
+  注は〈旗 EmptyPopDebtFirst が 0 のまま・相続そのものは常に回る〉へ字を足すだけ。コードは触れない。
+- SummonByInterestShare・EmptyPopDebtFirst の点火と削除・DormantIdentityTests.cs（g7）・docs/機能の台帳.md（zg）。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c169g7（p02:50・p10:19〜:22・EconomyStep.cs:866・InstrumentsPop.cs・Fiscal.cs:58・Meritocracy.cs:102・Catalog.cs・Simulation.cs:715〜:720・DormantIdentityTests ほか試験 9 本）：重なるファイル 0。
+- c169zg（docs/機能の台帳.md・docs/ゲーム概要と実装機能.md:2095・台本）：重なるファイル 0。台帳の錨が Model.cs:188・World.cs:591・CapitalMarket.cs:107 の字を引いていれば合流が zg の台本で取り直す。
+- **持ち主の表の行の外で触る所（先に名乗る・どれも持ち主の表にあるファイルの中）**
+  ① TakeDustFloorTests.cs:50・:64 の局所 c の宣言（引数を消すと読み手 0 になる）。
+  ② FiscalTests.cs:617〜:619（Theory を Fact へ・引数を消す・InlineData の注を Fact の上の注へ移す）と :658〜:659 の注。:626 は触れない。
+
+[3] 試験の直しと突然変異・走査の番人
+試験の直し（README ★(743) の範囲＝消した引数の呼び口を合わせる・注・常に真の枝）
+- TakeDustFloorTests：`coef: c` を 3 か所から外し、局所 c を 2 か所から消す。Assert は 1 字も変えない。
+- FiscalTests〈外資の配当と逃避は投資家までしか払わない_払えない逃避は債権ごと消える〉：InlineData は 1.0 の 1 行だけ（(1517) が 0.0 を消した）＝Theory を Fact へ。
+  :660 を `double unpaidCoupon = Math.Min((fci0 - flight) * coef.CapitalDividendRatePerQuarter.Value, fci0 - flight);`・:661 を条件なしの Assert.True へ。比べる double は同じ（writeDown＝1.0 で通っていた側）。
+- EmptyPopDebtFirstTests:135：注だけ。
+- --tests-delta の予言：0（Theory の 1 行が Fact の 1 本になる＝数は同じ・名から〈(writeDown: 1)〉の字が取れる）。3473・FullLength 4 のまま。
+突然変異（使い捨ての木 D:/PoB_work/wt_c169gr_mut・触れた試験のクラスだけ・台本 scripts/instruments/c169gr/mut.py・出力 measurements/m1520_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：CapitalMarket.cs:108 の上書きの行を外す（:107 の足し込みはもう無い）→ 逃避の額が flightTotal に入らない＝持ち主の対外資産が逃避の分だけ減らない →
+  FiscalTests〈外資の配当と逃避は投資家までしか払わない_…〉（両側の請求権・英の対外資産の Assert）が赤。CapitalCouponWriteDownTests・CpwdftInstrumentTests にも赤が出る見込み（どれかは予言しない）。
+- μ2：Model.cs:201 の `!(take > 0)` を `!(take > 1e-12)` にする → TakeDustFloorTests〈…微小な取り立ては保有の比で配り…〉ほか 1e-12 以下の額の試験が赤（引数を消した後も番人が働く）。
+- μ3：CapitalMarket.cs:112 の書き落とし `w[i].ForeignCapitalIn -= new MoneyStock(divWo);` を外す → FiscalTests〈外資の配当と逃避は…〉（負債の減り＝逃避＋未払いの利札）が赤＝死んだ枝を消した後も機構の Assert が働く。
+- 予言と違う緑が出たら、同じ線で試験を足して赤を確かめる（★(790)）。
+走査の番人の点検（㉘）と件数の予言（㉑）
+- WriterRatchetTests:195 `Pop.Take(`・World.cs・1：呼びは 1 行のまま＝変わらない。
+- UnitTypeTests `new MoneyStock(`：:107 の `new MoneyStock(flight)` は残す＝変わらない。ValueCountRatchetTests：消す字に `.Value` の取り出しは無い＝変わらない。
+- route_anchors.tsv：鍵 1 行（:31）を新しい字へ。新しいコードを鍵の行に書き足さない（消すだけ）。InstrumentsTests の番人は鍵がソースに 1 本だけ見つかることを見る＝直した字で緑の予言。
+- 工業化度の読み手の許可表・DormantIdentityTests・DerivedValueRatchetTests：触れる字が無い＝変わらない。
+- 書き換える件数の番人は 0 本の予言。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- `--tests-delta 0`。--grown-ok・--added-tables・--cost-allow は無し。
+- 素の 5 種・計器つき 10 種が m1515 と名乗り行を除いて全行一致。計器の表（cpwd_s・cpwdft_s・cearn_s・flow の表を含む）も差 0 の予言。計器の台帳・表示の台帳には触れない。
+- 経路の名〈ファイル:行〉：行ずれ 0＝ident_check.py の行の写しで違い 0 の予言。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線（か、その項のコミット）を外して報告に回す。線は自前の ident を回さない。
+- 線の試験はフルスイート 1 回（split_suite.sh・SKIPINS=1）と上の突然変異だけ。
+
+[追記 2026-12-02・突然変異とフルスイートの後（腕 Z の前）]
+- 突然変異は予言どおり（measurements/m1520_20261202/mutation.txt・回した 106 本）：μ0 赤 0・μ1 赤 2（FiscalTests の外資の配当と逃避・CapitalCouponWriteDownTests の逃避の端数）・
+  μ2 赤 6（TakeDustFloorTests）・μ3 赤 6（FiscalTests の外資の配当と逃避を含む）。足した試験は 0 本。
+- フルスイート 1 回（木 8a1a07b91・measurements/m1520_20261202/suite.txt）：合計 3473・失敗 0・--list-tests と一致・FullLength 4・savetest OK・leakhunt 完走。--tests-delta は 0 のまま。
+- 書き換えた件数の番人は 0 本（予言どおり）。

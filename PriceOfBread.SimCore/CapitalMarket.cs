@@ -104,7 +104,7 @@ public static class CapitalMarket
             if (Instruments.On) { Instruments.CpwdMark(nations, i, 0, flightTotal); Instruments.InvfinMark(nations, i, 1); }
             double flight = System.Math.Min(w[i].ForeignCapitalIn.Value, (w[i].ForeignCapitalIn * c.CapitalFlightRatePerQuarter.Value * (1.0 - cred[i])).Value);
             double fciPreFlight = w[i].ForeignCapitalIn.Value, ftPreFlight = flightTotal;
-            if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); flightTotal += flight * e[i]; }
+            if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); }
             if (flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];
             if (Instruments.On) { Instruments.CpwdMark(nations, i, 1, flightTotal); Instruments.InvfinMark(nations, i, 2); }
             double divFci0 = w[i].ForeignCapitalIn.Value, divSav0 = Instruments.On ? InvestorSavings(w[i]) : 0; double div = c.CapitalDividendFromHostRent > 0 ? HostRentDividend(w[i]) : (w[i].ForeignCapitalIn * c.CapitalDividendRatePerQuarter.Value).Value;

@@ -715,6 +715,7 @@
 ````
 
 ## L340-346 W 直後 `internal static double Take(List<Pop> payers, double amount, List<double>? weights = null,`
+- (1520) c169gr：引数 `Coefficients? coef = null` を消した（(1517) が床を `take > 0` に焼いた後、本体に読み手が無かった）。呼び手 World.cs の移し方の 1 行も `from.W!.Coef` を渡さない。
 ````
 /// <summary>★移し方の1本の払い手の側（2026-09-30 段4g＝World.Transfer から Pop へ移した＝貯蓄の書き手を Pop の中へ）。戻り値＝動いた額（引いた額の和）。
 /// <paramref name="weights"/>＝null なら**貯蓄の保有の比**（d5）：取る額＝min(額, Σmax(0,貯蓄))・各自＝取る額×max(0,貯蓄)÷Σ（旧の式のまま）。

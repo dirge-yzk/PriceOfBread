@@ -588,7 +588,7 @@ public sealed class World
         double moved;
         if (from.Pops is { } fp)
         {
-            moved = Pop.Take(fp, amount, fromWeights, taken, fromHeld, from.W!.Coef);   // fromHeld＝呼び手が同じ並びで求め済みの保有の合計（NaN＝ここで数える）〔履歴 World.cs#96〕
+            moved = Pop.Take(fp, amount, fromWeights, taken, fromHeld);   // fromHeld＝呼び手が同じ並びで求め済みの保有の合計（NaN＝ここで数える）〔履歴 World.cs#96〕
             if (!(moved > 0)) return 0;
         }
         else
