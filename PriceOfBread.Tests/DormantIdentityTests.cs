@@ -153,7 +153,7 @@ public class DormantIdentityTests
         // ★RentScarcityElasticity（産地の地代の土地稀少弾力）は (529) で既定 0＝休眠にし、(541) で墓標へ消した＝この表から外した（復活を禁じる番人は Hz8IdentityTests）。
         // ★LordOppositionByRentLoss（(547) 農奴解放・土地改革への旧支配層の反対の強さを次の一段で失う所得の割合へ）は 2026-10-25 に 1 で**点火**（腕 B・計器つき 10 種・止める線に当たらず）＝この表から外した。(803) で旗ごと削除（RetiredFields）。番人は Rs2LordOppositionTests。
         // ★LordOppositionReverseGain（(558) 農奴解放・土地改革への旧支配層の減らす向きの強さを 1 段戻したときに得る所得の割合へ）は 2026-10-25 に 1 で**点火**（腕 B・計器つき 10 種・止める線に当たらず）＝この表から外した。(803) で旗ごと削除（RetiredFields）。番人は Rs3LordReverseGainTests。
-        // ★LandTaxFixedBasis（(937) c82lt 土地税の算定の基準 A-2・定額の国の凍結した基数）は 2026-11-08 の (958) c85lt・(964) c86lt で 1 に**点火**（1 回目 (945) は採らず）＝この表から外した。
+        // ★LandTaxFixedBasis（(937) c82lt 土地税の算定の基準 A-2・定額の国の凍結した基数）は 2026-11-08 の (958) c85lt・(964) c86lt で 1 に**点火**（1 回目 (945) は採らず）＝この表から外した。(1526) で旗ごと焼き込み（RetiredFields・番人 LandTaxFixedBasisTests）。
         // ★CapSkipSellerPotential（(1277) c131pf 容量で飛ばした売り手の申し出を潜在量へ）は 2026-11-21 に 1 で**点火**（腕 B の前）＝この表から外した（旗 0 の経路の番人は CapSkipSellerPotentialTests の旗 0 の Assert）。
         "ImportPayerLive",              // (863) c71ip 輸入の払い手を人の居る POP に限る旗（0＝今の形・1 ビットも変わらない・番人 ImportPayerLiveTests）。点火時にこの表から外す
         // ★ReentryShortageSameMonth（(1378) c146bk 倒産した工場の再開の品薄を同じ月の LastShortage で読む）は 2026-11-26 に 1 で腕 B の木へ・(1386) で旗と旧の枝を焼き込んだ＝この表から外した（番人は BankruptReentryShortageTests）。
@@ -187,7 +187,7 @@ public class DormantIdentityTests
         // ★UbiquitousMineralExempt（(1020) c95ub 遍在の財〔石灰石・珪砂・粘土〕を非産地の 0.4 の外へ出す旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 UbiquitousMineralTests）。
         // ★ColonyPettyEntryEmptyTarget（(1014) c94pe 小営業の入口の空の商人の行き先を飛ばさない旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 ColonyPettyEntryTests）。
         // ★TakeFloorPositive（(984) c89dd ⑬ Pop.Take の額の床を〈正なら動かす〉にする旗）は 2026-11-09 に 1 で**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields・番人 TakeDustFloorTests）。
-        // ★LandShareCrownSlot（(978) c88cs 土地の持ち分 B-2b 国家の枠）は 2026-11-09 に 1 で**点火**＝この表から外した（番人 LandShareCrownTests）。
+        // ★LandShareCrownSlot（(978) c88cs 土地の持ち分 B-2b 国家の枠）は 2026-11-09 に 1 で**点火**＝この表から外した（番人 LandShareCrownTests）。(1526) で旗ごと焼き込み（RetiredFields）。
         // ★RecipeEquipment・IndustrializationOff（(495) レシピごとの設備と工業化度の倍率の削除）は 2026-10-23 に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
         // ★MinimumWageAiFromFloor（(480) AI が最低賃金法に置く目標を盤面の実物から選ぶ旗）は 2026-10-21 (486) に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
         // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
@@ -285,6 +285,8 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "LandTaxFixedBasis",   // (1526) c170g8：lt (937)・(964) の焼き込み＝定額の国（World.LandTaxBasisFixed）の RGO は常に凍結し、土地税の基数は常に 地代＋差分（番人 LandTaxFixedBasisTests）
+        "LandShareCrownSlot",   // (1526) c170g8：cs (978) の焼き込み＝長さ 5 の欄の 5 個目（国家の枠）は常に国営持分へ足し、私の 4 枠を 1−c で割る（番人 LandShareCrownTests）
         "LaborWeightsByPower",   // (1521) c169g7：lw (1037) の焼き込み＝労働の重み（役割と動力の割合 m）は常に数える（番人 LaborWeightTests・TradeSkipC4dTests）
         "LandShareTaxSale",   // (1521) c169g7：sl (991) の焼き込み＝土地税の払えない分は常に公売へ回す（番人 LandSaleTests）
         "ColonyPettyEntryEmptyTarget",   // (1521) c169g7：pe (1014) の焼き込み＝小営業の入口は空の商人の行き先を飛ばさない（番人 ColonyPettyEntryTests）

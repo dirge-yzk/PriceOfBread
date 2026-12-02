@@ -158,6 +158,7 @@
 ````
 
 ## LandShareCrownSlot
+- (1526) c170g8：焼き込み＝係数の行を消した（RetiredFields）。長さ 5 の欄の 5 個目（国家の枠）は常に国営持分へ足し、私の 4 枠を 1−c で割る。下は消す前の字。
 - コード行 15・元の行 99・派生 いいえ
 - 行の写し：`    public double LandShareCrownSlot = 1.0;`
 - 行末の注（CR -）：

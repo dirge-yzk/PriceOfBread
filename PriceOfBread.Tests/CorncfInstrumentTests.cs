@@ -31,7 +31,7 @@ public class CorncfInstrumentTests
     private static List<Dictionary<string, string>> Last(string dir, int quarters, ulong seed = Seed) => Rows(dir, seed).Where(r => r["quarter"] == (quarters - 1).ToString()).ToList();
 
     /// <summary>手組みの州：所有者（閉鎖）・聖職者（閉鎖）・担い手（大衆）・投資家（近代）の 4 人と穀物の RGO 1 本（産出 100・値段 2・取り分 0.5＝地代 100）。</summary>
-    private static (World W, Region R, Producer S) Board(double[]? ls, double builtScale = 0, int flag = 0)
+    private static (World W, Region R, Producer S) Board(double[]? ls, double builtScale = 0)
     {
         int corn = CornIds()[0];
         var owner = new Pop { Closed = true, ClassId = PopClass.Noble, Size = 10 };
@@ -45,7 +45,6 @@ public class CorncfInstrumentTests
         if (builtScale > 0) s.BuiltScale = builtScale;
         var r = new Region { Id = 0, Pops = [owner, clergy, laborer, investor], Producers = [s], Markets = mk, ClergyPopIndex = 1, InvestorPopIndex = 3 };
         var w = new World([r], new Coefficients());
-        w.Coef.LandShareCrownSlot = flag;
         return (w, r, s);
     }
 
@@ -182,15 +181,15 @@ public class CorncfInstrumentTests
         Assert.Equal(40.0 * 1.0, Rents(w3).Prod[0 * nc] + Rents(w3).Prod[1 * nc] + Rents(w3).Prod[2 * nc], 9);
     }
 
-    /// <summary>T6′：長さ 5 の欄 [0.53, 0, 0, 0, 0.47] を旗 LandShareCrownSlot 0 と 1 で。旗 1＝国家の枠 0.47 は持ち主へ回さず外す（ブロック 0 は 53）。旗 0＝5 個目は持ち主へ寄せる（100）。</summary>
-    [Theory]
-    [InlineData(0, 100.0, 0.0)]
-    [InlineData(1, 53.0, 47.0)]
-    public void T6p_国家の枠は旗1で外す(int flag, double block0, double crown)
+    /// <summary>T6′：長さ 5 の欄 [0.53, 0, 0, 0, 0.47]＝国家の枠 0.47 は持ち主へ回さず外す（ブロック 0 は 53）。旧の規則（(1526) で焼き込んだ旗 LandShareCrownSlot の 0 の道）は 5 個目を持ち主へ寄せた（100・国家 0）＝その値と違う。</summary>
+    [Fact]
+    public void T6p_国家の枠は旗1で外す()
     {
-        var (w, _, _) = Board([0.53, 0, 0, 0, 0.47], flag: flag);
+        const double block0 = 53.0, crown = 47.0, oldBlock0 = 100.0;   // 旧の規則の値は手の算術（地代 100×(0.53＋0.47)）
+        var (w, _, _) = Board([0.53, 0, 0, 0, 0.47]);
         var (prod, all, c, p) = Rents(w);
         Assert.Equal(block0, prod[0], 9); Assert.Equal(crown, c, 9); Assert.Equal(block0, all[0], 9);
+        Assert.True(System.Math.Abs(prod[0] - oldBlock0) > 1.0, $"ブロック 0 の地代 {prod[0]} が旧の規則の値 {oldBlock0} のまま");
     }
 
     /// <summary>T7：値段の型の閉じた数。</summary>
@@ -376,12 +375,10 @@ public class CorncfInstrumentTests
     [Fact]
     public void T19_国家の枠の割合()
     {
-        var (w, _, _) = Board([0.53, 0, 0, 0, 0.47], flag: 1);
+        var (w, _, _) = Board([0.53, 0, 0, 0, 0.47]);
         var (_, _, crown, priv) = Rents(w);
         Assert.Equal(0.47, Instruments.CfCrownShare(crown, priv), 9);
-        var (w0, _, _) = Board([0.53, 0, 0, 0, 0.47], flag: 0);
-        var (_, _, c0, p0) = Rents(w0);
-        Assert.Equal(0.0, Instruments.CfCrownShare(c0, p0), 12);
+        Assert.Equal(0.0, Instruments.CfCrownShare(0.0, 100.0), 12);   // 旧の規則の盤面の値（国家 0・私 100）は手で置く（旗は (1526) で焼き込み）
         Assert.True(double.IsNaN(Instruments.CfCrownShare(0, 0)));
         var (dir, sim) = Run(2); foreach (var r in Last(dir, 2)) { double v = D(r, "cfRentCrownShare"); Assert.True(double.IsNaN(v) || (v >= 0 && v <= 1)); }
     }

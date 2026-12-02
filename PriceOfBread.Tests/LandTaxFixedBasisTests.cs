@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(937) 線 c82lt：土地税の算定の基準 A-2（旗 <see cref="Coefficients.LandTaxFixedBasis"/>・データ world.json の landTaxBasis＝"Fixed"・
+/// <summary>★(937) 線 c82lt：土地税の算定の基準 A-2（旗 <c>LandTaxFixedBasis</c>（(1526) で焼き込み）・データ world.json の landTaxBasis＝"Fixed"・
 /// 凍結の欄 <see cref="Producer.FrozenLandRentPerMonth"/>・差分 <see cref="Pop.LandTaxBasisAdjPerMonth"/>・読み手 <see cref="Fiscal.LandTaxBase"/>）の機構の番人。
 /// 事前登録 measurements/m937_20261107_prereg_lt.txt の T1〜T11。期待は試験が手で置いた地代（1000・600・0）と計器の割り方の写し（<see cref="Instruments.LsRecipient"/>）から作る（エンジンの割り方を呼ばない）。
 /// 試験の世界は構築の直後（助走なし）＝凍結は試験が WarmupFrozen を立てた月の PayOwnerRent だけ（形の変え直し 1 回目＝凍結は助走の最後の月の地代）。旗は試験の世界の Coef だけ 1（World.Coef は国ごとの別のインスタンス）。</summary>
@@ -51,6 +51,9 @@ public class LandTaxFixedBasisTests
         finally { w.WarmupFrozen = false; }
     }
 
+    /// <summary>旧の式（旗 0＝基数は地代だけ）の盤面：国の全ての POP の差分を手で 0 に置く（(1526) で旗を焼き込んだ後の対照）。</summary>
+    private static void NoAdj(World w) { foreach (var rr in w.Regions) foreach (var p in rr.Pops) p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); }
+
     private static double Base(Region r) => r.Pops.Sum(p => p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value);
 
     /// <summary>T1（G7・M1″・M2）：助走の月は割る前の地代そのものを凍結し、差分は全ての受け手で 0（凍結の月は基数＝地代）。</summary>
@@ -59,7 +62,6 @@ public class LandTaxFixedBasisTests
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
         Assert.True(w.LandTaxBasisFixed, "試験の前提：イギリスは world.json で定額の国");
-        w.Coef.LandTaxFixedBasis = 1.0;
         Assert.Null(s.FrozenLandRentPerMonth);
         Zero(r);
         Freeze(w, r, s, 1000.0);
@@ -73,7 +75,6 @@ public class LandTaxFixedBasisTests
     public void T2_凍結の後は基数が凍結の値と持ち分()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Zero(r);
         Freeze(w, r, s, 1000.0);
         Zero(r);
@@ -94,7 +95,6 @@ public class LandTaxFixedBasisTests
     public void T3_地代が0の月も定額を請求する()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Zero(r);
         Freeze(w, r, s, 1000.0);
         Zero(r);
@@ -112,7 +112,6 @@ public class LandTaxFixedBasisTests
     public void T12_助走の月ごとに上書きし正でなければ凍結なし()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Freeze(w, r, s, 1000.0);
         Freeze(w, r, s, 700.0);
         Assert.Equal(700.0, s.FrozenLandRentPerMonth!.Value.Value);
@@ -130,7 +129,6 @@ public class LandTaxFixedBasisTests
     public void T13_助走が無ければ凍結しない()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Assert.False(w.WarmupFrozen);
         Zero(r);
         EconomyStep.PayOwnerRent(w, r, s, 1000.0, w.Coef);
@@ -155,7 +153,6 @@ public class LandTaxFixedBasisTests
             if (s is not null) break;
         }
         Assert.True(r is not null && s is not null, "試験の前提：自営でない RGO が無い");
-        w.Coef.LandTaxFixedBasis = 1.0;
         s!.LandShares = [0.6, 0.0, 0.4, 0.0];
         double labShare = ShareOf(r!, s, s.LaborPopIndex);
         Assert.True(labShare > 0, "試験の前提：担い手の持ち分が 0");
@@ -170,12 +167,12 @@ public class LandTaxFixedBasisTests
             Assert.Equal(1000.0 * ShareOf(r, s, i), Fiscal.LandTaxBase(w.Coef, r.Pops[i]).Value, 9);
     }
 
-    /// <summary>T4（旗 0 の恒等）：旗 0 は凍結しない・差分は 0・基数は地代そのもの（ビットで同じ）。</summary>
+    /// <summary>T4（データの門が閉じた国）：定額でない盤面（LandTaxBasisFixed＝false）は凍結しない・差分は 0・基数は地代そのもの（ビットで同じ）。旗 LandTaxFixedBasis は (1526) で焼き込み＝旧の旗 0 の盤面を、残った門で置く。</summary>
     [Fact]
     public void T4_旗0は凍結せず基数は地代()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 0.0;   // 旗 0 の盤面（既定は (937) で 1）
+        w.LandTaxBasisFixed = false;   // データの門を閉じた盤面（旗 LandTaxFixedBasis は (1526) で焼き込み＝旧の旗 0 と同じ道を、残った門で通る）
         Zero(r);
         Freeze(w, r, s, 1000.0);
         Assert.Null(s.FrozenLandRentPerMonth);
@@ -192,7 +189,6 @@ public class LandTaxFixedBasisTests
     {
         var (w, r, s) = Rgo(Sim("フランス"), 0);
         Assert.False(w.LandTaxBasisFixed);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Zero(r);
         Freeze(w, r, s, 1000.0);
         Assert.Null(s.FrozenLandRentPerMonth);
@@ -204,7 +200,6 @@ public class LandTaxFixedBasisTests
     public void T6_不在地主のRGOは凍結しない()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0, colonial: true);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Zero(r);
         Freeze(w, r, s, 1000.0);
         Assert.Null(s.FrozenLandRentPerMonth);
@@ -216,7 +211,6 @@ public class LandTaxFixedBasisTests
     {
         var sim = Sim("イギリス", "フランス");
         var (uk, r, s) = Rgo(sim, 0);
-        uk.Coef.LandTaxFixedBasis = 1.0;
         Freeze(uk, r, s, 1000.0);
         Assert.NotNull(s.FrozenLandRentPerMonth);
         Territory.TransferRegion(uk, sim.Nations[1].World, r, Territory.Rehoming.Ceded);
@@ -228,12 +222,11 @@ public class LandTaxFixedBasisTests
     public void T8_予想も同じ基数を読む()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Freeze(w, r, s, 1000.0);
         Zero(r);
         EconomyStep.PayOwnerRent(w, r, s, 600.0, w.Coef);
         double on = Fiscal.ForecastTax(w, w.Coef, 0.0, 0.0, 0.0, 0.1).Land;
-        w.Coef.LandTaxFixedBasis = 0.0;
+        NoAdj(w);   // 旧の式（基数＝地代だけ）の盤面＝差分を手で 0 に置く（旗は (1526) で焼き込み）
         double off = Fiscal.ForecastTax(w, w.Coef, 0.0, 0.0, 0.0, 0.1).Land;
         Assert.True(on > off + 1e-9, $"予想の土地税 旗1 {on} ≦ 旗0 {off}");
     }
@@ -247,11 +240,10 @@ public class LandTaxFixedBasisTests
             var (w, r, s) = Rgo(Sim("清"), 0, nobleOwner: true);
             Assert.True(w.LandTaxBasisFixed, "試験の前提：清は world.json で定額の国");
             w.Coef.PrivilegeLedgerEnabled = 1.0;
-            w.Coef.LandTaxFixedBasis = 1.0;
             Freeze(w, r, s, 1000.0);
                 Zero(r);
             EconomyStep.PayOwnerRent(w, r, s, 600.0, w.Coef);
-            w.Coef.LandTaxFixedBasis = flag;
+            if (!(flag > 0)) NoAdj(w);   // 旧の式（基数＝地代だけ）の盤面＝差分を手で 0 に置く（旗は (1526) で焼き込み）
             Assert.True(w.LandTax > 1e-9, "試験の前提：清の土地税の率が 0");
             Assert.True(w.FiscalEnabled, "試験の前提：清の財政が無効");
             Assert.True(Privileges.TaxAssessment(w, w.Coef, r.Pops[s.OwnerPopIndex], 0.0) < 1.0, $"試験の前提：清の貴族に身分制免税が無い（政体 {w.Polity}）");
@@ -269,13 +261,12 @@ public class LandTaxFixedBasisTests
     public void T10_選好の土地税の基数は凍結の差だけ大きい()
     {
         var (w, r, s) = Rgo(Sim("イギリス"), 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Freeze(w, r, s, 1000.0);
         Zero(r);
         EconomyStep.PayOwnerRent(w, r, s, 600.0, w.Coef);
         var on = PolicyPreferences.ComputeBuildSums(w);
         Assert.Equal(400.0, on.Tl - on.Tr, 6);
-        w.Coef.LandTaxFixedBasis = 0.0;
+        NoAdj(w);   // 旧の式（基数＝地代だけ）の盤面＝差分を手で 0 に置く（旗は (1526) で焼き込み）
         var off = PolicyPreferences.ComputeBuildSums(w);
         Assert.Equal(off.Tr, off.Tl);
         Assert.Equal(on.Tr, off.Tr);
@@ -287,7 +278,6 @@ public class LandTaxFixedBasisTests
     {
         var sim = Sim("イギリス");
         var (w, r, s) = Rgo(sim, 0);
-        w.Coef.LandTaxFixedBasis = 1.0;
         Freeze(w, r, s, 1234.5);
         int ri = w.Regions.IndexOf(r), si = r.Producers.IndexOf(s);
         using var ms1 = new MemoryStream();

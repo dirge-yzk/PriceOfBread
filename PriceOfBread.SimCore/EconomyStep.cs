@@ -640,7 +640,7 @@ public static class EconomyStep
         if (Instruments.On && world is not null && s.IsRgo) Instruments.LandbaseRgoRent(world, region, s, rent);   // LandbaseRgoRent〔履歴 EconomyStep.cs#66〕
         // その後は〈凍結×持ち分−今の地代の正の部分〉を受け手の差分へ積む。〔履歴 EconomyStep.cs#67〕
         double? fz = null;
-        if (coef.LandTaxFixedBasis > 0 && world is not null && world.LandTaxBasisFixed && s.IsRgo)
+        if (world is not null && world.LandTaxBasisFixed && s.IsRgo)
         {
             if (world.WarmupFrozen && !Colonial.AbsenteeRgo(region, s))
                 s.FrozenLandRentPerMonth = rent > 0 ? new MoneyPerMonth(rent) : null;
@@ -649,7 +649,7 @@ public static class EconomyStep
             fz = s.FrozenLandRentPerMonth?.Value;
         }
         var ls = s.LandShares;
-        bool crown = coef.LandShareCrownSlot > 0 && ls is { Length: 5 };   // crown〔履歴 EconomyStep.cs#69〕
+        bool crown = ls is { Length: 5 };   // crown〔履歴 EconomyStep.cs#69〕
         for (int k = 0, nk = ls is null ? 1 : crown ? 4 : ls.Length; k < nk; k++)
         {
             if (ls is not null && !(ls[k] > 0)) continue;   // 割合が 0（と NaN）の枠は並べない
@@ -671,7 +671,7 @@ public static class EconomyStep
     {
         if (pr.LandShares is { } ls && !Colonial.AbsenteeRgo(rr, pr))
         {
-            bool crown = w.Coef.LandShareCrownSlot > 0 && ls.Length == 5;   // crown〔履歴 EconomyStep.cs#72〕
+            bool crown = ls.Length == 5;   // crown〔履歴 EconomyStep.cs#72〕
             for (int k = 0, nk = crown ? 4 : ls.Length; k < nk; k++)
                 if (ls[k] > 0) { to.Add(rr.Pops[LandShareRecipient(rr, pr, k)]); wt.Add(crown ? rent * (ls[k] / (1.0 - ls[4])) : rent * ls[k]); }
             return;

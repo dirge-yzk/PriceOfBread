@@ -299,7 +299,7 @@ public static partial class Instruments
         foreach (var p in r.Pops)
         {
             if (!(p.SubsistenceBasis > 0)) continue;
-            double lb = (c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth : p.LandRentPerMonth).Value;   // Fiscal.LandTaxBase の式の写し
+            double lb = (p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth).Value;   // Fiscal.LandTaxBase の式の写し
             if (landRate > 1e-9 && lb > 0) landTax += landRate * lb;
         }
         cols.Add(F(row.Sraw)); cols.Add(F(row.Harvest)); cols.Add(F(row.Q)); cols.Add(F(row.D)); cols.Add(F(row.E)); cols.Add(F(row.EWheat)); cols.Add(F(row.ESoldShare));

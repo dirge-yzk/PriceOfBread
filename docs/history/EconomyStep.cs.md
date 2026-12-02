@@ -479,6 +479,7 @@
 `````
 
 ## §67　形=full　元の行=727-729　次のメンバー=fz
+- (1526) c170g8：焼き込み＝凍結の枝の条件は `if (world is not null && world.LandTaxBasisFixed && s.IsRgo)`（旗 LandTaxFixedBasis は消した）。下の注は消す前の字。
 `````text
         // ★(937) 定額の土地税の基数（旗 LandTaxFixedBasis＞0・定額の国だけ）：助走（WarmupFrozen）の月ごとに RGO の地代で凍結を上書きし（正でなければ null）、助走の後は上書きしない＝助走の最後の月の地代が凍結の値。
         //   その後は〈凍結×持ち分−今の地代の正の部分〉を受け手の差分へ積む。助走の無い木（単国の試験・StartWarmupQuarters＝0）は凍結が立たない＝収穫比例（形の変え直し 1 回目・事前登録 [14]）。
@@ -491,6 +492,7 @@
 `````
 
 ## §69　形=trail　元の行=740-740　次のメンバー=crown
+- (1526) c170g8：焼き込み＝今の行は `bool crown = ls is { Length: 5 };`（旗 LandShareCrownSlot は消した）。下の注は消す前の字。
 `````text
 // ★(978) B-2b：5 個目（国家の枠）は国営持分で国庫へ入った（World.StateProfitShare）＝私の 4 枠だけを ls[k]÷(1−c) で
 `````
@@ -507,6 +509,7 @@
 `````
 
 ## §72　形=trail　元の行=761-761　次のメンバー=crown
+- (1526) c170g8：焼き込み＝今の行は `bool crown = ls.Length == 5;`（旗 LandShareCrownSlot は消した）。下の注は消す前の字。
 `````text
 // ★(978) B-2b：国家の枠は国営持分（PaySales の stateCut）で国庫へ入った＝私の 4 枠を ls[k]÷(1−c) で
 `````

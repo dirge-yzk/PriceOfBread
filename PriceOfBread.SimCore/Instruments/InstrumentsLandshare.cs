@@ -36,8 +36,8 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 InstrumentsLandshare.cs#3〕
     /// </summary>
-    internal static int LsSlots(World w, double[] ls) => w.Coef.LandShareCrownSlot > 0 && ls.Length == 5 ? 4 : ls.Length;
-    internal static double LsW(World w, double[] ls, int k) => w.Coef.LandShareCrownSlot > 0 && ls.Length == 5 ? ls[k] / (1.0 - ls[4]) : ls[k];
+    internal static int LsSlots(World w, double[] ls) => ls.Length == 5 ? 4 : ls.Length;
+    internal static double LsW(World w, double[] ls, int k) => ls.Length == 5 ? ls[k] / (1.0 - ls[4]) : ls[k];
 
     /// <summary>
     /// 〔履歴 InstrumentsLandshare.cs#4〕

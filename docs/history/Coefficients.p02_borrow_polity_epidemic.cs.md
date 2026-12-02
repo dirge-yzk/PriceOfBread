@@ -806,6 +806,7 @@
 ````
 
 ## LandTaxFixedBasis
+- (1526) c170g8：焼き込み＝係数の行を消した（RetiredFields）。定額の国（World.LandTaxBasisFixed）の RGO は常に凍結し、土地税の基数は常に 地代＋差分。下は消す前の字。
 - コード行 91・元の行 271・派生 いいえ
 - 行の写し：`    public double LandTaxFixedBasis = 1.0;`
 - 行末の注（CR -）：

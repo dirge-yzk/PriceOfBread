@@ -142,7 +142,7 @@ public static partial class Instruments
                 double kInc = w.TaxRate.Value * earned * pb * consent, kProg = 0, kPoll = 0, kLand = 0;
                 if (w.ProgressiveTax > 1e-9 && (p.IsModernElite || p.Closed) && !p.IsSoldier) kProg = w.ProgressiveTax * earned * consent;
                 if (w.PollTax > 1e-9 && p.IsCommoner) kPoll = c.PollTaxRate * w.PollTax * p.Size;
-                double landBase = c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value : p.LandRentPerMonth.Value;
+                double landBase = p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value;
                 if (w.LandTax > 1e-9 && landBase > 0) kLand = w.LandTax * landBase * pb;
                 double full = kInc + kProg + kPoll + kLand;
                 double toState = full * mul;
@@ -278,7 +278,7 @@ public static partial class Instruments
         foreach (var s in r.Producers) if (s.IsRgo && !LsAbsenteeRgo(r, s) && LdHolds(r, s, seller)) LdBuyersOf(r, s, seller, buyers, ref fb);
         double sumS = 0, sumSpb = 0;
         foreach (var j in buyers) { var q = r.Pops[j]; double sj = System.Math.Max(0, q.Savings.Value); sumS += sj; sumSpb += sj * (q.Closed && !q.IsSoldier ? 1.0 - a.ExemptDeg : 1.0); }
-        double landBase = c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value : p.LandRentPerMonth.Value;
+        double landBase = p.LandRentPerMonth.Value + p.LandTaxBasisAdjPerMonth.Value;
         double net = sumS > 0 ? p.LandRentPerMonth.Value - w.LandTax * landBase * (sumSpb / sumS) : 0.0;
         double rate = w.GovBondRatePerYear.Value;
         double price = net > 0 && rate > 0 ? 12.0 * net / rate : 0.0;   // 計器の写し：月の純の地代×12÷年の金利

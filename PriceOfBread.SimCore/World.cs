@@ -77,7 +77,7 @@ public sealed class World
     /// </summary>
     public bool WarmupFrozen { get; internal set; }
     /// <summary>
-    /// 読むのは旗 LandTaxFixedBasis＞0 の EconomyStep.PayOwnerRent だけ。〔履歴 World.cs#11〕
+    /// 読むのは EconomyStep.PayOwnerRent だけ（旗 LandTaxFixedBasis は (1526) で焼き込み）。〔履歴 World.cs#11〕
     /// </summary>
     public bool LandTaxBasisFixed { get => LandTaxBasisPhi > 0; internal set => LandTaxBasisPhi = value ? 1.0 : 0.0; }   // 書き込みは 1.0／0.0 に写す＝データ（Simulation）と既存の試験の書き方はそのまま〔履歴 World.cs#12〕
     /// <summary>
@@ -1942,7 +1942,7 @@ public sealed class World
     public static double StateProfitShare(Producer p, Region r, Coefficients c)
     {
         double f = p.BuiltScale > 1e-9 ? Math.Min(1.0, p.BuiltScale / Math.Max(p.Scale, 1e-9)) : 0.0;
-        if (c.LandShareCrownSlot > 0 && p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];   // LandShareCrownSlot〔履歴 World.cs#284〕
+        if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];   // LandShareCrownSlot〔履歴 World.cs#284〕
         return f;
     }
 

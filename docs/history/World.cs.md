@@ -86,6 +86,7 @@
 `````
 
 ## §11　形=doc3　元の行=103-103　次のメンバー=LandTaxBasisFixed
+- (1526) c170g8：旗 LandTaxFixedBasis は焼き込み＝EconomyStep.PayOwnerRent はこの欄だけを門に読む。
 `````text
     /// <summary>★(937) 土地税の算定の基準が定額の国（world.json の landTaxBasis＝"Fixed"・データ）。読むのは旗 LandTaxFixedBasis＞0 の EconomyStep.PayOwnerRent だけ。建国の国は false（構築のデータが無い＝収穫比例）。</summary>
 `````
@@ -1941,6 +1942,7 @@
 `````
 
 ## §284　形=trail　元の行=2350-2350　次のメンバー=LandShareCrownSlot
+- (1526) c170g8：焼き込み＝今の行は `if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];`（旗 LandShareCrownSlot は消した・引数 c は残した）。下の注は消す前の字。
 `````text
 // ★(978) B-2b：国家の枠（王領・国有地）は国営持分（国有化の下限の後）
 `````

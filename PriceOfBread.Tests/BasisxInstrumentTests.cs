@@ -14,10 +14,9 @@ public class BasisxInstrumentTests
 {
     private const ulong Seed = 970UL;
 
-    private static MultiNationSim NewSim(double flag = 1.0)
+    private static MultiNationSim NewSim()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], Seed) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations) n.World.Coef.LandTaxFixedBasis = flag;
         return sim;
     }
 
@@ -262,10 +261,10 @@ public class BasisxInstrumentTests
         finally { if (Instruments.On) End(sim); }
     }
 
-    private static List<Dictionary<string, string>> RunReal(double flag, int quarters, Action<MultiNationSim, int, List<int>>? between, out List<int> engineFrozen)
+    private static List<Dictionary<string, string>> RunReal(int quarters, Action<MultiNationSim, int, List<int>>? between, out List<int> engineFrozen)
     {
         string dir = Begin();
-        var sim = NewSim(flag);
+        var sim = NewSim();
         var eng = new List<int>();
         try
         {
@@ -287,7 +286,7 @@ public class BasisxInstrumentTests
     [Fact]
     public void T8_実走の整合()
     {
-        var rows = RunReal(1.0, 4, null, out var eng);
+        var rows = RunReal(4, null, out var eng);
         Assert.Equal(8, rows.Count);
         for (int q = 0; q < 4; q++)
         {
@@ -318,18 +317,6 @@ public class BasisxInstrumentTests
                 if (q < 3) Near(D(r, "bxExpInflRulePerYear"), D(Row(rows, q + 1, nation), "bxExpInflPerYear"), "期待インフレの時点");
             }
         }
-    }
-
-    /// <summary>T9（実走・旗 0＝何もしない実装でも落ちない列と落ちる列）：エンジンの凍結は 0 だが、計器の凍結の写しは立つ＝bxFrozenRgoCount＞0（landfix の写しを読む）・基数は凍結の額。</summary>
-    [Fact]
-    public void T9_旗0でも写しの凍結が立つ()
-    {
-        var rows = RunReal(0.0, 2, null, out var eng);
-        Assert.Equal(0, eng[1]);
-        var uk = Row(rows, 1, "イギリス");
-        Assert.True(D(uk, "bxFrozenRgoCount") > 0);
-        Assert.True(D(uk, "bxFrozenPbPerMonth") > 0);
-        Assert.Equal(0.0, D(Row(rows, 1, "フランス"), "bxFrozenRgoCount"));
     }
 
     /// <summary>T10（出て戻る・★(947)）：イギリスの首都でない州（エンジンの凍結のある RGO を持つ）をフランスへ出して戻す（四半期をまたぐ版と同じ四半期の中の版）。出て戻った後の行の凍結の数はエンジンの凍結の数と同じ＝写しは生き返らない。</summary>

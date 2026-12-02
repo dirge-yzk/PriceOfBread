@@ -17,7 +17,7 @@ public class LandTaxPhiTests
     {
         var w = sim.Nations[nation].World;
         w.PoliticsEnabled = true; w.PoliticalLockEnabled = true;
-        w.Coef.LandTaxFixedBasis = 1.0; w.Coef.LandTaxPhiMove = 1.0;
+        w.Coef.LandTaxPhiMove = 1.0;
         w.PoliticalCapitalMax = stock; w.MandateSpent = 0;
         return w;
     }
