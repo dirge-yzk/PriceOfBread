@@ -170,7 +170,7 @@ public static class ArmyShape
     internal static double Unrest(Power p)
         => p.Nation is { } w ? PoliticalQuantities.Clamp01(Politics.AvgMassMilitancy(w) * (1.0 - w.Legitimacy)) : 0;
 
-    /// <summary>軍の質＝民族の結束の因子だけ（練度の倍率は (1440)、技術の因子〔常に 1.0〕は (1456) で消した）。</summary>
+    /// <summary>軍の質＝民族の結束の因子だけ。</summary>
     internal static double Cohesion(World w, Coefficients c)
         => w.EthnicEnabled ? 1 + c.UnityMilitaryQuality * (w.EthnicUnity - 0.5) : 1.0;
 }

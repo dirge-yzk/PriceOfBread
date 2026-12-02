@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace PriceOfBread.SimCore;
 
-/// <summary>(1391) 短い確かめの道具の核＝保存される欄（SaveGame.FieldsOf）を StateDiffOf と同じ順にたどり、浅い所の群ごとに 64 ビットの指紋を出す。
+/// <summary>短い確かめの道具の核＝保存される欄（SaveGame.FieldsOf）を StateDiffOf と同じ順にたどり、浅い所の群ごとに 64 ビットの指紋を出す。
 /// 2 本の木（別の assembly）は同じ process に載らないので、木ごとに四半期ごとの指紋を書き出し、台本 scripts/instruments/statediff/ が突き合わせる。
 /// シミュの道からは呼ばない（試験の道具だけ）。辞書と集合（値の鍵）は鍵の文字で整列して列挙の順に依らない。</summary>
 internal static class StateDigest

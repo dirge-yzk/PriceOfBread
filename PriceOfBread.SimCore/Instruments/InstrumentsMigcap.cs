@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 行き先の値打ちの旧の規則（機会のまま）と新の規則（機会×食の充足＝旗 DestFoodSymmetric 1）の両方で同じ盤面に並べる。国内（1 か月分）と越境（1 四半期分）を分ける。
 // 式は事前登録 measurements/m1349_20261125_prereg_ds.txt の〈計器〉の文から計器が自分で組む（エンジンの Territory.Step・MigrateBetweenNations・
 // StayValue・Holding・LandFactor・ReceiveRoom・JobRoom・AbsorbFoodHousing・EntryFrictionTerm・MigrationDecay を呼ばない）。入力として読むのは機会（Territory.Opportunity＝region_s と同じ）・
-// 座標（Places.Coord）・距離（Geo.DistanceKm）・時代の係数（Coefficients.EraFactor）・平均識字（PoliticalQuantities.AvgLiteracy）だけ。
+// 座標（Places.Coord）・距離（Geo.DistanceKm）・平均識字（PoliticalQuantities.AvgLiteracy）だけ。
 // 四半期の末の盤面での計画＝国内の Step は月ごと＝3 か月目の後の盤面の 1 か月分〈近似〉。力学の値を 1 つも書かない・乱数を引かない・新しい状態を足さない。
 public static partial class Instruments
 {

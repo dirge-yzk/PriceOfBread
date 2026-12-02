@@ -18,7 +18,7 @@ public static class Parliament
 
     public static void Step(World w, Coefficients c)
     {
-        bool ins = Instruments.On;   // (1118) 計器の門は 1 回だけ読む（OnDoubleReadScanTests）
+        bool ins = Instruments.On;   // 計器の門
         if (ins) Instruments.ParlHead(w);
         if (!w.ParliamentEnabled || !w.PoliticsEnabled || w.InCivilWar) return;
 

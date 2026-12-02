@@ -7,7 +7,7 @@ public sealed partial class Coefficients
     // === 改修2026-06-28：国家ランク・通商破壊・技術優位・外交アクション（ユーザー指示） ===
     public Share GreatPowerScoreFraction = new(0.35);  // 首位比率式のランク判定
     public Share MinorPowerScoreFraction = new(0.22);  // 実国12以下の世界（テスト・較正）では現役（GreatPowerScoreFractionと同じ if (real.Count > 12) の else 側）
-    public double RankUpdateIntervalQuarters = 4;  // 4=年次ソート＝閾値チャタリング（列強動詞の点滅）抑制・威信の残光
+    public double RankUpdateIntervalQuarters = 4;   // 4＝年次ソート＝閾値チャタリング（列強動詞の点滅）抑制
     public int GreatPowerCount = 7;                // 列強の定員（スコア上位の国数）
     public int SecondPowerCount = 5;               // 準列強の定員（列強の次のN）
     public int MiddlePowerCount = 7;               // 中堅の定員（準列強の次のN。残りの実国家と抽象勢力は弱小）
@@ -26,7 +26,7 @@ public sealed partial class Coefficients
     public double SurvivalThreatRatio = 1.5;       // 最強他国の軍が自軍のこれ倍超＝存亡の脅威（生存軍拡が立つ閾値）
     public double SurvivalMilitaryWeight = 1.5;    // ×(脅威比−閾値)＝生存のための軍備効用（弱小が脅威下で軍拡）
 
-    public double StanceRevoltWelfare = 2.0;       // 旧AIはLegitimacy/Militancy不読＝革命が見えなかった
+    public double StanceRevoltWelfare = 2.0;
     public double StanceRevoltCoercion = 1.0;      // 譲歩との綱引きは教義バイアスと不足の大小が決める（政体ラベル分岐なし）
     public double StanceDrawdownFiscal = 1.5;      // 体制AIの目③恐慌＝GDPドローダウンが緊縮効用を押す（19世紀正統財政の反射・国庫逼迫より早い先行指標）
     public double FactionStrikeLegitimacy = 0.5;   // 第6段6-5：体制の弱み判定＝正統性がこれ未満なら好機
@@ -37,7 +37,7 @@ public sealed partial class Coefficients
     public double ArmyPcPressure = 0.02;           // 王権寄りの軍（lean>0）が文民統制の確立を毎期押し戻す（プロイセン統帥権・憲法紛争1862）
     public double DefeatNationalism = 1.0;         // 思想の門（発見の2値）・ファシズム式の前に加算＝r[9]の燃料として自動で効く
     public double LostLandNationalism = 0.1;       // 失地ストック×これ→ r[4] の長期項（国内の思想分布へ持続して効く）。0で恒等
-    public double RevolutionSurrenderWeight = 0.4; // 厭戦崩壊(WE≥1)の決着は不変
+    public double RevolutionSurrenderWeight = 0.4;
     public double AllyJoinFoodMin = 0.7;   // 根拠＝どれも「政府が対外戦争に人と金を割ける状態にない」ことの現物
     public Share AllyJoinFundingMin = new(0.6);
     public double AllyJoinLegitimacyMin = 0.4;
@@ -60,7 +60,7 @@ public sealed partial class Coefficients
     public double EarlyElectionMinQuarters = 4;    // 繰り上げ選挙の最短間隔（1年＝選挙の乱発防止）
     public double TreatyRatificationControlThreshold = 0.5;  // 議会統制力0.5以上の議会国は講和の従属条項を批准しない
     public double AppeaseMilitaryRatio = 2.5;      // 相手の軍が自軍のこれ倍超＝勝てない相手＝挑発せず宥和（緊張を下げる）
-    public RatePerMonth PrizeMoneyRatePerMonth = new(0.004);          // 海軍を持つ交易上の意味
+    public RatePerMonth PrizeMoneyRatePerMonth = new(0.004);
     public Share PrizeCargoShare = new(1.0);           // 拿捕賞金原資をGDP比例から『敵が通商破壊で失った海上取扱高(LastPortThroughput×LastBlockadeRisk)』比例へ移すブレンド（prize-money-gdp-based-no-cargo）
     public double ColonizeAnnexMilitancy = 0.3;    // A5無血植民地化の被支配不満（接収植民地のMilitancy/属国pop闘争度の初期値＝抵抗の実体化）
     public double DefendProjectionMin = 0.2;       // A6宗主防衛参戦の最低投射力（これ未満＝届かない属国を見殺し＝離反へ）
@@ -76,18 +76,18 @@ public sealed partial class Coefficients
     public double UrbanCapacityPenalty = 0.12;    // 都市化で扶養力低下（近代家族＝少子化＝人口転換の後半）
     public double FoodCapacityWeight = 0.5;       // 実食料の扶養力連結（マルサスの積極的抑制）：FoodFill=主食充足(消費ベース∈[0,1])
     public double LandRoomFertilityWeight = 0.3;   // 旧はcapacity乗数でLandAnchorと二重リフトだった→出生側へ移管
-    public double FoodAnchorNetImport = 1.0;   // 2026-07-23点火
-    public double TransportRevolutionMax = 0.5;   // 2026-07-23点火・同日0.7→0.5へ縮小（楔の縮小を半分に＝交易構造の変化を緩やかに） // 2026-07-23点火＝楔が30%まで縮む（史実3.6倍縮小）
+    public double FoodAnchorNetImport = 1.0;
+    public double TransportRevolutionMax = 0.5;   // 楔の縮小の上限
     public double TransportRevolutionOnset = 1.7;
     public double TransportRevolutionSpan = 1.2;
     public double TaxConsentWeight = 0.35;   // 発言権(FranchiseVoice)のないpopからは所得税/累進を取りきれない＝tax×(1−これ×(1−voice))
     public Share PrivilegeFromCrownShare = new(0.0);   // ＝「王が強いほど貴族の免税が通る」＝立憲化で自然に消える（ラベルでなく力の配分から創発）
-    public Share PrivilegeTaxDiscount = new(0.3);   // 2026-07-23点火・同日0.6→0.3へ縮小（0.6は旧体制44カ国の歳入を削りすぎ＝プロイセン/スペインが逸脱過多へ・batch実測）
-    public Share PublicEduFundingShare = new(0.2);   // 2026-07-23点火・同日0.4→0.2へ縮小（C-高4と重なり旧体制の国庫を細らせすぎた）
-    public double ReformAnticipationWeight = 0.2;   // 2026-07-23点火・同日0.4→0.2へ縮小（外圧定数の除去とセット＝最大閾値0.6・正統性平衡0.895では発火せず侵食時のみ窓が開く）
-    public double ReformGrantPcWidth = 0.15;   // 2026-07-23点火＝動員圧満杯で0.3+0.15=0.45（立憲床）
+    public Share PrivilegeTaxDiscount = new(0.3);
+    public Share PublicEduFundingShare = new(0.2);
+    public double ReformAnticipationWeight = 0.2;
+    public double ReformGrantPcWidth = 0.15;   // 動員圧満杯で 0.3+0.15=0.45（立憲床）
     // ===== 第3群（史実検証2026-07-22・帯が揺れる群＝段階点火）＝2026-07-23配線 =====
-    public double AISubmitMilRatio = 3.0;   // WarDeclareTension下げ戻しは次段バッチで実施
+    public double AISubmitMilRatio = 3.0;
     // ==== 研究＝解禁の唯一の形（docs/202608/20260827・段1〜3実装2026-08-31）====
     // ==== ★発見の作り替え（段2A・2026-10-01・設計 20260928_財の削減_連鎖の深さの撤去 §1A-2＝発見は2値・点数＝技術力＋必要性＋伝わり（各0〜70）が100に届いたら解禁）====
     public double DiscoveryTechPerDecade = 0.35;    // Y（作者裁定 Q11＝「各行の発見の年か実用の年に、最も必要に迫られた平均的な先進国が届く値」）＝難易度＝これ×（行の年代−1780）÷10（技術水準の単位）
@@ -104,8 +104,8 @@ public sealed partial class Coefficients
     public double DiscoveryClockRampWidth = 0.1;    // DiscoveryClockWorldPerMonth が正のときだけ読む
     public double DiscoveryOwnHalfPerMonth = 12.5677;     // 単位は W0 と同じ
     public double RecipeEquipment = 1;              // 0＝旧の規則（操業規模 Scale は利幅を目標にただで伸び縮みする）＝厳密恒等
-    public double UnionBargaining = 1;              // 0＝今の規則（組合の産出の乗数 0.95／0.98 が残り、工場の付加価値は全て持ち主）
-    public double IndustrializationOff = 1;         // 0＝今のまま＝厳密恒等
+    public double UnionBargaining = 1;   // 1＝今（0＝組合の産出の乗数 0.95／0.98 が残り、工場の付加価値は全て持ち主）
+    public double IndustrializationOff = 1;   // 1＝今（0＝旧のまま）
     public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
     public double CapitalHeadroomFromReturn = 0;    // 外資の余地 headroom を CapitalIndTarget×World.ModernizeReturnShare()（国庫の配り先の設備の収益の持ち分）にする
     public double DepositInitFromCapacity = 1;      // (1530) c171vd 鉱脈の初めの量を捕捉の月の州の鉱物の DesiredOutput（能力×採算）の和の年率×DepositYearsAtBirth で決める（0＝その月の産出の年率＝旧の式）
@@ -116,7 +116,7 @@ public sealed partial class Coefficients
     public double TariffExportOppositionWeight = 3.0;   // IsolationExportWeight とセット＝「高関税は輸出も殺す」物理ができて初めて政治の負帰還が史実の向きになる
     public double AiTariffEmaRate = 0.25;               // AI の保護関税の輸入EMAの追従率（四半期0.25＝約1年の記憶＝「前年比」の最小実装。状態はAI個体の _importEma 1本だけ）
     public FractionPerQuarter TradeValueSmoothing = FractionPerQuarter.FromQuarter(0.1);            // 列強の貿易取扱高EMAの四半期の追従率（約2.5年・MultiNationSim.UpdateTradeWeights）
-    public double AiTariffRelaxation = 0.1;             // 0＝厳密恒等（点火候補0.1＝約−10%/年）
+    public double AiTariffRelaxation = 0.1;   // 0.1＝関税の目標を約−10%/年緩める・0＝緩めない
     public double RentProtectionWeightCoef = 1.0;       // 関税・穀物法の選好が読む
     public double AISubmitLegitCost = 0.05;        // 屈服の正統性コスト（下関・三国干渉の屈辱＝国内の怒り）
     public double AssimilationLiteracyResist = 0.6;   // ボヘミア1900年識字95%の同化拒否

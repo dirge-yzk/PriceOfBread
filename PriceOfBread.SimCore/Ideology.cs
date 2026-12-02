@@ -26,7 +26,7 @@ public static class Ideologies
         var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w, true);
         int dSeen = 0;
         var prds = Instruments.On ? Instruments.PrdsBegin(w, eraSoc, eraComm, dCoord, dLawGap) : null;
-        var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // (1230) 表が無い（四半期の末の締めの外）＝f＝0＝今の式
+        var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
         Region? splitRegion = null; double fCult = 0;
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
@@ -34,7 +34,7 @@ public static class Ideologies
             dSeen++;
             double disc = FactionSnapshot.DiscontentOf(w, p, dCoord, dLawGap);
             double rich = BaseWeights(p, r, meanWealth, w.Coef);
-            double cons = p.Consciousness, mil = w.Coef.SatReadersToDiscontent > 0 ? disc : p.Militancy;   // (1371) 旗 1＝思想は D だけ（闘争度を読まない）
+            double cons = p.Consciousness, mil = w.Coef.SatReadersToDiscontent > 0 ? disc : p.Militancy;   // 旗 1＝思想は D だけ（闘争度を読まない）
             if (disc > mil) mil = disc;
             double conserv = PoliticalQuantities.Clamp01(rich / 2.0);
             double prog = 1.0 - conserv;
@@ -77,11 +77,11 @@ public static class Ideologies
         w.Cost[CostLedger.ParticipationPops] += dSeen;
     }
 
-    // (1230) 文化の分断の度合い f の表（世界で 1 枚・文化の札→f）。MultiNationSim.StepDay が四半期の末の締めの直前に作り、締めの直後に消す＝セーブの点をまたがない（状態ではない・盤面から導く）。
+    // 文化の分断の度合い f の表（世界で 1 枚・文化の札→f）。MultiNationSim.StepDay が四半期の末の締めの直前に作り、締めの直後に消す＝セーブの点をまたがない（状態ではない・盤面から導く）。
     //   国ごとに同じ辞書を引く（国の無い盤面の試験でも World から引ける）。
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<string, double>> CultureSplit = new();
 
-    /// <summary>f(X)＝1−M_X÷W_X。W_X＝世界の文化 X の人口（州の札・POP の大きさの和）。M_X＝X の人口が最大の 1 国の X の人口（主の文化を問わない＝(1249) 形 A′・1 国だけが持つ文化は f＝0）。
+    /// <summary>f(X)＝1−M_X÷W_X。W_X＝世界の文化 X の人口（州の札・POP の大きさの和）。M_X＝X の人口が最大の 1 国の X の人口（主の文化を問わない＝1 国だけが持つ文化は f＝0）。
     /// 札が空の州と人口 0 の州は数えない（表に無い札＝f＝0）。どの国の旗も 0 なら何もしない（false）。</summary>
     internal static bool BuildCultureSplit(IReadOnlyList<World> worlds)
     {
@@ -102,7 +102,7 @@ public static class Ideologies
                 own[r.Culture] = own.GetValueOrDefault(r.Culture) + pop;
                 total[r.Culture] = total.GetValueOrDefault(r.Culture) + pop;
             }
-            foreach (var kv in own) if (kv.Value > largest.GetValueOrDefault(kv.Key)) largest[kv.Key] = kv.Value;   // (1249) 形 A′：主の文化を問わない
+            foreach (var kv in own) if (kv.Value > largest.GetValueOrDefault(kv.Key)) largest[kv.Key] = kv.Value;   // 主の文化を問わない
         }
         var f = new Dictionary<string, double>(total.Count);
         foreach (var kv in total) f[kv.Key] = 1.0 - largest.GetValueOrDefault(kv.Key) / kv.Value;
