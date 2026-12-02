@@ -1,0 +1,268 @@
+D:\PoB_work\c170rc_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:01.94]     PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_専制の勝者が共和の敗者を矯正すると絶対になる_旗0は専制 [FAIL]
+[xUnit.net 00:00:02.01]     PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_絶対の勝者が王冠専制の立憲の敗者を矯正すると専制のまま_旗0は絶対 [FAIL]
+[xUnit.net 00:00:02.08]     PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_君主系でない勝者の押し付けは今の形のまま [FAIL]
+[xUnit.net 00:00:02.10]     PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_同じ月の連鎖は段の頭の王冠から写す [FAIL]
+[xUnit.net 00:00:02.12]     PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_押し付けの後は政体と王冠が食い違わず次の再ラベルが立たない [FAIL]
+  失敗 PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_専制の勝者が共和の敗者を矯正すると絶対になる_旗0は専制 [1 s]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_専制の勝者が共和の敗者を矯正すると絶対になる_旗0は専制() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeCrownFromLoserTests.cs:line 44
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_絶対の勝者が王冠専制の立憲の敗者を矯正すると専制のまま_旗0は絶対 [48 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_絶対の勝者が王冠専制の立憲の敗者を矯正すると専制のまま_旗0は絶対() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeCrownFromLoserTests.cs:line 57
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_君主系でない勝者の押し付けは今の形のまま [87 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_君主系でない勝者の押し付けは今の形のまま() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeCrownFromLoserTests.cs:line 71
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_同じ月の連鎖は段の頭の王冠から写す [20 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_同じ月の連鎖は段の頭の王冠から写す() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeCrownFromLoserTests.cs:line 93
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_押し付けの後は政体と王冠が食い違わず次の再ラベルが立たない [24 ms]
+  エラー メッセージ:
+   前提：君主系が押し付けられた Despotic/Republic/None → Republic
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_押し付けの後は政体と王冠が食い違わず次の再ラベルが立たない() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeCrownFromLoserTests.cs:line 83
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:05.93]     PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く [FAIL]
+  失敗 PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く [48 ms]
+  エラー メッセージ:
+   Assert.Contains() Failure: Item not found in collection
+Collection: []
+Not found:  War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }
+  スタック トレース:
+     at PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\NoContactWarExitTests.cs:line 92
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.04]     PriceOfBread.Tests.ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2 [FAIL]
+[xUnit.net 00:00:06.08]     PriceOfBread.Tests.ForcedPeaceBlankTests.旗1で調停の戦争があっても同じ敗者の調停でない崩壊の戦争2本は1回分を分ける [FAIL]
+[xUnit.net 00:00:06.18]     PriceOfBread.Tests.ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(flag: 0) [FAIL]
+[xUnit.net 00:00:06.19]     PriceOfBread.Tests.ForcedPeaceBlankTests.旗0は調停の戦争も崩壊で上書きされ賠償を払う [FAIL]
+  失敗 PriceOfBread.Tests.ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2 [21 ms]
+  エラー メッセージ:
+   1783 イギリスがスペインに陸戦で圧勝（戦勝点+0.100）|1783 イギリスがフランスに陸戦で快勝（戦勝点+0.053） wars=2
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeAndCrownSourceTests.<>c.<壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2>b__5_0() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeAndCrownSourceTests.cs:line 48
+   at PriceOfBread.Tests.ImposeAndCrownSourceTests.WithInstruments[T](Func`1 f) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeAndCrownSourceTests.cs:line 20
+   at PriceOfBread.Tests.ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeAndCrownSourceTests.cs:line 45
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.ForcedPeaceBlankTests.旗1で調停の戦争があっても同じ敗者の調停でない崩壊の戦争2本は1回分を分ける [34 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "ロシア", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.ForcedPeaceBlankTests.旗1で調停の戦争があっても同じ敗者の調停でない崩壊の戦争2本は1回分を分ける() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 99
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(flag: 0) [26 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "1"
+Actual:   "0"
+           ↑ (pos 0)
+  スタック トレース:
+     at PriceOfBread.Tests.ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(Double flag) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 175
+   at InvokeStub_ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.ForcedPeaceBlankTests.旗0は調停の戦争も崩壊で上書きされ賠償を払う [13 ms]
+  エラー メッセージ:
+   旗 0 で調停の戦争が崩壊で上書きされていない（6.11511E-13）
+  スタック トレース:
+     at PriceOfBread.Tests.ForcedPeaceBlankTests.旗0は調停の戦争も崩壊で上書きされ賠償を払う() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 47
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.21]     PriceOfBread.Tests.ForcedPeaceBlankTests.旗1でも調停でない崩壊の戦争の上書きと賠償は旗0と同じ [FAIL]
+[xUnit.net 00:00:06.22]     PriceOfBread.Tests.ForcedPeaceBlankTests.旗1で同じ敗者の調停でない崩壊の戦争は単独の満額を払う [FAIL]
+[xUnit.net 00:00:06.27]     PriceOfBread.Tests.CpeaceColumnsTests.条約港の倍率と支払い率を掛けた期待の側が実際に移った賠償に一致する [FAIL]
+[xUnit.net 00:00:06.28]     PriceOfBread.Tests.CpeaceColumnsTests.戦争ごとの因子の列に会議の削りと条約港の倍率と支払い率が書かれる [FAIL]
+[xUnit.net 00:00:06.31]     PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [FAIL]
+[xUnit.net 00:00:06.34]     PriceOfBread.Tests.CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5 [FAIL]
+  失敗 PriceOfBread.Tests.ForcedPeaceBlankTests.旗1でも調停でない崩壊の戦争の上書きと賠償は旗0と同じ [16 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.ForcedPeaceBlankTests.<旗1でも調停でない崩壊の戦争の上書きと賠償は旗0と同じ>g__Run|9_0(Double flag, Double& score) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 130
+   at PriceOfBread.Tests.ForcedPeaceBlankTests.旗1でも調停でない崩壊の戦争の上書きと賠償は旗0と同じ() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 134
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.ForcedPeaceBlankTests.旗1で同じ敗者の調停でない崩壊の戦争は単独の満額を払う [17 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.ForcedPeaceBlankTests.旗1で同じ敗者の調停でない崩壊の戦争は単独の満額を払う() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 72
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CpeaceColumnsTests.条約港の倍率と支払い率を掛けた期待の側が実際に移った賠償に一致する [16 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CpeaceColumnsTests.Run() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CpeaceColumnsTests.cs:line 43
+   at PriceOfBread.Tests.CpeaceColumnsTests.条約港の倍率と支払い率を掛けた期待の側が実際に移った賠償に一致する() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CpeaceColumnsTests.cs:line 55
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CpeaceColumnsTests.戦争ごとの因子の列に会議の削りと条約港の倍率と支払い率が書かれる [17 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CpeaceColumnsTests.Run() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CpeaceColumnsTests.cs:line 43
+   at PriceOfBread.Tests.CpeaceColumnsTests.戦争ごとの因子の列に会議の削りと条約港の倍率と支払い率が書かれる() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CpeaceColumnsTests.cs:line 68
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [9 ms]
+  エラー メッセージ:
+   Assert.DoesNotContain() Failure: Item found in collection
+             ↓ (pos 0)
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+Found:      War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 68
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5 [8 ms]
+  エラー メッセージ:
+   Assert.DoesNotContain() Failure: Item found in collection
+             ↓ (pos 0)
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+Found:      War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 80
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.37]     PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る [FAIL]
+[xUnit.net 00:00:06.38]     PriceOfBread.Tests.CollapsePeaceTests.旗1は白紙の崩壊の講和を集合に入れず他の勝者は満額 [FAIL]
+[xUnit.net 00:00:06.42]     PriceOfBread.Tests.CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る [FAIL]
+[xUnit.net 00:00:06.46]     PriceOfBread.Tests.CollapsePeaceTests.旗1は同じ月の同じ敗者の崩壊の講和の賠償を1回分にして押しの累計の比で配る [FAIL]
+[xUnit.net 00:00:06.48]     PriceOfBread.Tests.CollapsePeaceTests.旗1で押しが正の勝者は取り分が0にならない [FAIL]
+[xUnit.net 00:00:06.52]     PriceOfBread.Tests.CollapsePeaceTests.旗1は塹壕の前後で押しの大小が入れ替わる戦争も敗者を歩の本体と同じに決める [FAIL]
+[xUnit.net 00:00:06.54]     PriceOfBread.Tests.CollapsePeaceTests.旗1は崩壊が1本だけなら旧と同じ満額 [FAIL]
+[xUnit.net 00:00:06.56]     PriceOfBread.Tests.CollapsePeaceTests.旗1は人間の勝者でもAIの勝者でも同じ取り分 [FAIL]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る [32 ms]
+  エラー メッセージ:
+   Assert.DoesNotContain() Failure: Item found in collection
+             ↓ (pos 0)
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+Found:      War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 119
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は白紙の崩壊の講和を集合に入れず他の勝者は満額 [16 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.旗1は白紙の崩壊の講和を集合に入れず他の勝者は満額() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 121
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る [33 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 141
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は同じ月の同じ敗者の崩壊の講和の賠償を1回分にして押しの累計の比で配る [39 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.Run(Double flag, Double pushFr, Double pushEs) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 45
+   at PriceOfBread.Tests.CollapsePeaceTests.旗1は同じ月の同じ敗者の崩壊の講和の賠償を1回分にして押しの累計の比で配る() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 64
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1で押しが正の勝者は取り分が0にならない [23 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.Run(Double flag, Double pushFr, Double pushEs) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 45
+   at PriceOfBread.Tests.CollapsePeaceTests.旗1で押しが正の勝者は取り分が0にならない() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 164
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は塹壕の前後で押しの大小が入れ替わる戦争も敗者を歩の本体と同じに決める [33 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.旗1は塹壕の前後で押しの大小が入れ替わる戦争も敗者を歩の本体と同じに決める() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 212
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は崩壊が1本だけなら旧と同じ満額 [20 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.旗1は崩壊が1本だけなら旧と同じ満額() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 93
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は人間の勝者でもAIの勝者でも同じ取り分 [20 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.Run(Double flag, Double pushFr, Double pushEs) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 45
+   at PriceOfBread.Tests.CollapsePeaceTests.旗1は人間の勝者でもAIの勝者でも同じ取り分() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 172
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:06.61]     PriceOfBread.Tests.CollapsePeaceTests.旗1で調停の戦争の白紙の旗が0なら列強の調停の戦争も崩壊で賠償を払い集合に入る [FAIL]
+[xUnit.net 00:00:06.63]     PriceOfBread.Tests.CollapsePeaceTests.旗0は戦争ごとに満額の賠償を払う [FAIL]
+[xUnit.net 00:00:06.69]     PriceOfBread.Tests.CollapsePeaceTests.旗1の取り分は押しの向きが入れ替わっても勝者の押しで決まる [FAIL]
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1で調停の戦争の白紙の旗が0なら列強の調停の戦争も崩壊で賠償を払い集合に入る [22 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.旗1で調停の戦争の白紙の旗が0なら列強の調停の戦争も崩壊で賠償を払い集合に入る() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 156
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗0は戦争ごとに満額の賠償を払う [21 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.Run(Double flag, Double pushFr, Double pushEs) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 45
+   at PriceOfBread.Tests.CollapsePeaceTests.旗0は戦争ごとに満額の賠償を払う() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 53
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1の取り分は押しの向きが入れ替わっても勝者の押しで決まる [23 ms]
+  エラー メッセージ:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "フランス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }, War { A = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "イギリス", BasinPresence = [···], ··· }, B = Power { AirPower = 0, ArmySkillMul = 1, AttentionColSumMax = 1, BaseName = "スペイン", BasinPresence = [···], ··· }, CivDeadA = 0, CivDeadB = 0, CivilWarParent = null, ··· }]
+  スタック トレース:
+     at PriceOfBread.Tests.CollapsePeaceTests.Run(Double flag, Double pushFr, Double pushEs) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 45
+   at PriceOfBread.Tests.CollapsePeaceTests.旗1の取り分は押しの向きが入れ替わっても勝者の押しで決まる() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapsePeaceTests.cs:line 78
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+失敗!   -失敗:    27、合格:    38、スキップ:     0、合計:    65、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
