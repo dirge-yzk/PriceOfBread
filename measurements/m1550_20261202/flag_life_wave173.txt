@@ -1,0 +1,57 @@
+期限切れの旗（波 173 以下）：55 本／旗 63 本のうち点けた波が不明 8 本
+BuildingGoodBundle	点けた波 32	期限 34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+ClearingIdlePotentialReweight	点けた波 32	期限 34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+ClearingIdleThrottledScan	点けた波 32	期限 34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+DiscoveryCarrierDownstream	点けた波 32	期限 34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+DiscoveryPriceInitFromCost	点けた波 32	期限 34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+ElecFillIrreversibility	点けた波 32	期限 34	e86bd0400 (182) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+HarvestShortfallToMarket	点けた波 32	期限 34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+IndustrializationOff	点けた波 32	期限 34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+RecipeCostFollowsProductivity	点けた波 32	期限 34	c0451376a (331) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+RecipeEquipment	点けた波 32	期限 34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+StapleLedgerSum	点けた波 32	期限 34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+UnionBargaining	点けた波 32	期限 34	2d37146ca (524) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+SpreadNeedFascismDecline	点けた波 41	期限 43	20cd9fd27 (640)
+CollapsePeaceOneShare	点けた波 60	期限 62	14d87b09e (791)
+RuleOrderByRegion	点けた波 72	期限 74	384c3246b (871)
+SubsistenceStage2	点けた波 72	期限 74	f6ad79b3c (870)
+SummonByInterestShare	点けた波 77	期限 79	4c3382d35 (901)
+CedeRuleToLocal	点けた波 79	期限 81	8c56f3c81 (915)
+ImposeCrownFromLoser	点けた波 83	期限 85	ba2008f5c (943)
+OpeningColonyDominanceFull	点けた波 84	期限 86	70caed7c6 (952)
+LordIntermediaryStake	点けた波 99	期限 101	01701aca8 (1048)
+LordReligionStake	点けた波 99	期限 101	01701aca8 (1048)
+DependencyCycleBreak	点けた波 101	期限 103	5c4409d47 (1064)
+NonElectiveSeatsEmpty	点けた波 105	期限 107	7451d1eee (1099)
+RailByRegion	点けた波 105	期限 107	5810e9aa7 (1097)
+ParliamentSeatsWithoutGap	点けた波 108	期限 110	279c5d10c (1118)
+RailNeedByOutput	点けた波 111	期限 113	5e432585b (1137)
+TreatyPortHomeOnly	点けた波 111	期限 113	4a4175367 (1138)
+SoldierVacancyFromZero	点けた波 115	期限 117	bea18d4f5 (1166)
+TradeBuyBySupplyCurve	点けた波 116	期限 118	7e017c333 (1172)
+PaySalesToProducerBook	点けた波 124	期限 126	87ba59753 (1228)
+ArrearsBeyondOpenedRoom	点けた波 127	期限 129	744b1499f (1250)
+NationalismFromDispersion	点けた波 127	期限 129	a7415ec2d (1249)
+UnificationWarWeary	点けた波 127	期限 129	a7415ec2d (1249)
+UnificationSkipFormed	点けた波 128	期限 130	26974849a (1258)
+RecruitDestByVacancy	点けた波 130	期限 132	85e21046c (1270)
+SoldierToVacantSeat	点けた波 130	期限 132	cb64c478f (1271)
+CapSkipSellerPotential	点けた波 131	期限 133	7379a3037 (1277)
+ColonyLabelsFromData	点けた波 131	期限 133	5dfb66c61 (1278)
+FamineGateReturnsRural	点けた波 132	期限 134	7a8babcdd (1283)
+MajorityLabelTierOrder	点けた波 133	期限 135	01d2e25da (1290)
+NextCapitalHomeFirst	点けた波 135	期限 137	0e1b9e8bd (1304)
+SecessionTreasuryByMoney	点けた波 137	期限 139	e391f1c2d (1318)
+LawPrefSinglePeaked	点けた波 138	期限 140	af91be0ac (1323)
+NextCapitalCoreFirst	点けた波 139	期限 141	20d8707f4 (1332)
+DomesticStayFoodFill	点けた波 140	期限 142	93b2ef66a (1335)
+DestFoodSymmetric	点けた波 142	期限 144	7c309ffdb (1349)
+StateProcureAsSold	点けた波 143	期限 145	df5a88af9 (1357)
+NoContactCollapseBlank	点けた波 153	期限 155	e4a14ad9e (1429)
+FactionFloorByRegion	点けた波 154	期限 156	9548b54ff (1435)
+FactionStrengthByMilitancy	点けた波 154	期限 156	9548b54ff (1435)
+SatReadersToDiscontent	点けた波 154	期限 156	9548b54ff (1435)
+TargetStockByDemand	点けた波 167	期限 169	618f816b4 (1510)
+CollapseReachPushShare	点けた波 170	期限 172	95bb689f8 (1524)
+DepositInitFromCapacity	点けた波 171	期限 173	6717eebe1 (1530)
+不明：DesperationConsciousnessGate・PrivateAbsorptionBlend・ScarceMineralOnlySulfur・LandRouteEnabled・SecessionHoldCoercion・CultureDistanceFromEthnic・SecessionHoldSharedArmy・SecessionHoldProjection
