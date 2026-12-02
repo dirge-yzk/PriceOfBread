@@ -1,0 +1,9 @@
+(1532) c171zb 突然変異（使い捨ての写し・gate_selftest.py の 2 つ目の引数に渡した・木には残さない）
+元の台本：gate_selftest 11 本・赤 0（selftest.txt）
+μ1 門 1c の印を拾わない（検査を外す）            予言 T10・T11 赤 → ## mu1 rc=1 赤=T9 T10 T11 （T9 は〈見た印〉の数 0 で赤＝予言に無い赤・検査が外れたことを拾った）
+μ2 門 1c を常に合格（g1c = True）                 予言 T10・T11 赤 → ## mu2 rc=1 赤=T10 T11 
+μ3 〈文字列に名が残る N〉の数を見ない             予言 T5 赤 → ## mu3 rc=1 赤=T5 
+μ3b 〈文字列に名が残る〉の場所（文字列の外）を見ない 予言 T6 赤 → ## mu3b rc=1 赤=T6 
+μ4 〈ファイルの読み手〉で後の木を常に 0 件にする   予言 T8 赤 → ## mu4 rc=1 赤=T8 
+注：事前登録の μ3（数も場所も見ない）は 1 行ずつの 2 本（μ3・μ3b）に割って回した。緑のままの突然変異は 0。
+変えた行（ledger_gate.py）：μ1〈if m1c: lines1c.append(…); continue〉→〈if m1c: continue〉・μ2〈g1c = not bad_c〉→〈g1c = True〉・μ3〈if na != nstr:〉→〈if False:〉・μ3b〈elif code:〉→〈elif False:〉・μ4〈before, after = in_file(before, fsel), in_file(after, fsel)〉→〈before, after = before, []〉
