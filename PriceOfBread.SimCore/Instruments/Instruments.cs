@@ -1852,7 +1852,6 @@ public static partial class Instruments
         if (time == "warm") foreach (var n in sim.Nations) { var wst = S(n.World); wst.WarMonths = 0; wst.CivilWarMonths = 0; ResetQuarter(wst); wst.SavLedger.Clear(); ClearCons(n.World); }   // 助走の月は数えない（旧の注入も助走の直後に0へ戻していた）
         foreach (var n in sim.Nations) { ClassRows(sk, seed, time, n.World, S(n.World), flows: false); StockRow(sk, seed, time, n.World, readGdp: time != "open"); }
         if (time == "warm") foreach (var n in sim.Nations) { foreach (var rg in n.World.Regions) FlowOf(rg).HabitSoldSum = 0; var wst2 = S(n.World); wst2.OpTensionAdded = 0; wst2.OpTensionPairMonths = 0; wst2.OpTensionLevelMax = 0; CeClear(wst2); PAcc(n.World).Clear(n.World); if (wst2.FmA is { } fma) { fma.ClearNet(); fma.ClearArmy(); } }   // OpTensionPairMonths〔履歴 Instruments.cs#245〕
-        if (time == "warm") InpWorldTable(sim);   // InpWorldTable〔履歴 Instruments.cs#246〕
         if (time == "warm") CwWarm(sim);   // CwWarm〔履歴 Instruments.cs#247〕
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); ScopeClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
@@ -1865,7 +1864,6 @@ public static partial class Instruments
     internal static void Quarter(MultiNationSim sim, ulong seed, int q)
     {
         var sk = SinkOf(sim, seed);
-        InpWorldTable(sim);   // InpWorldTable〔履歴 Instruments.cs#252〕
         bool yearEnd = q % Calendar.QuartersPerYear == Calendar.QuartersPerYear - 1;
         string time = "q" + q.ToString(System.Globalization.CultureInfo.InvariantCulture);
         for (int i = 0; i < sim.Nations.Count; i++)
@@ -1913,7 +1911,6 @@ public static partial class Instruments
             FempFold(sk, seed, w, q);                       // (1351) FempFold
             LwkFold(sk, seed, w, q, yearEnd);               // LwkFold〔履歴 Instruments.cs#282〕
             SbFold(sk, seed, w, q, picked);                 // SbFold〔履歴 Instruments.cs#283〕
-            InpFold(sk, seed, w, st, q, picked, yearEnd);   // InpFold〔履歴 Instruments.cs#284〕
             PayFold(sk, seed, w, q, picked, yearEnd);       // PayFold〔履歴 Instruments.cs#285〕
             HouseFold(sk, seed, w, q, picked, yearEnd);     // HouseFold〔履歴 Instruments.cs#286〕
             ChemFold(sk, seed, w, q, picked);               // ChemFold〔履歴 Instruments.cs#287〕
