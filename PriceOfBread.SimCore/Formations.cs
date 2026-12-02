@@ -341,17 +341,22 @@ public static class Formations
     {
         if (p.Nation is null) return null;
         FormationRule? best = null;
+        bool shareMet = false;
         foreach (var r in Enumerate())
         {
             if (!InUnificationScope(r, c)) continue;
             if (r.Tier <= p.FormationTier) continue;
             if (!IdentityEligible(p, r)) continue;
+            if (!shareMet)   // (1545) 民族主義の門は資格のある最初の規則で 1 回だけ読む（読みは純関数＝門を走査の後に置いた形と同じ結果・門に届かない国は必要州を数えない）
+            {
+                if (!(Ideologies.National(w)[NationalistShareIndex] >= c.UnificationNatioShare.Value)) return null;
+                shareMet = true;
+            }
             if (c.UnificationSkipFormed > 0 && FormedElsewhere(d, p, r)) continue;   // (1258) 同じ統一がもう成立した規則は候補にしない
             if (Qualifies(d, p, r, c)) continue;
             if (best is null || r.Tier < best.Tier) best = r;
         }
-        if (best is null) return null;
-        return Ideologies.National(w)[NationalistShareIndex] >= c.UnificationNatioShare.Value ? best : null;
+        return best;
     }
 
     /// <summary>(1258) 他の国が r と同じ統一をもう成立させたか。既にある状態（国の名と FormationTier）から導く＝新しい状態なし。
