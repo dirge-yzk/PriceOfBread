@@ -275,6 +275,9 @@ public static partial class Instruments
         return st.Sel == 1;
     }
     static string F(double v) => double.IsNaN(v) ? "nan" : double.IsInfinity(v) ? (v > 0 ? "inf" : "-inf") : v.ToString("G10", System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>(1555) migration_s・xmig_s の routeKm の 1 行分＝四半期の最初の清算の写しの PairKmCore の値。写しが無い・清算に入っていない州の組は nan。</summary>
+    internal static string RouteKmText(RpSnap? snap, Region a, Region b)
+        => snap is not null && snap.Idx.TryGetValue(a, out int ia) && snap.Idx.TryGetValue(b, out int ib) ? F(snap.Get(ia, ib)) : "nan";
 
     // ---------------------------------------------------------------- 月初（Simulation.MonthSettle の請求の足し算の位置）の写し ----------------------------------------------------------------
 
@@ -2057,8 +2060,7 @@ public static partial class Instruments
         // (1555) routeKm の意味＝清算と同じ費用の距離（PairKmCore の値＝陸×地形×線路の比・海の道・運河を含む換算の km・実際の km ではない＝大圏を下回る行がありうる）。
         // (1549) 清算と同じ PairKmCore を、四半期の最初の清算の写し〔RpSnap・rulepower_s などと共有〕で引く。清算に入っていない州は nan。運河は写しの国ごとの印。
         var rsnap = RpSnapOf(sim.Diplomacy);
-        string RouteText(Region a, Region b)
-            => rsnap is not null && rsnap.Idx.TryGetValue(a, out int ia) && rsnap.Idx.TryGetValue(b, out int ib) ? F(rsnap.Get(ia, ib)) : "nan";
+        string RouteText(Region a, Region b) => RouteKmText(rsnap, a, b);
         Dictionary<Region, (int Index, World W)>? ownerOf = null;   // 越境の移民の行き先の州の持ち主（四半期の末・初めて要るとき 1 度だけ作る）
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         int year = sim.Nations[0].World.Year;
