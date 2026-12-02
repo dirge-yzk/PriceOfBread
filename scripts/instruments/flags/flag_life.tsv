@@ -1,0 +1,175 @@
+名	既定	種類	点けた波	焼く期限	出どころ
+TargetStockBuffer	1	重み	-	-	-
+DesiredInventoryCover	1	重み	-	-	-
+TargetStockByDemand	1	旗	167	169	618f816b4 (1510)
+TargetStockFloor	1	重み	-	-	-
+CatchupAbsorptionBlend	1	重み	-	-	-
+InnovationEliteSubstitute	1	重み	-	-	-
+HigherEduNeedPerEducated	0	重み	-	-	-
+PromotionGateHigherEdu	0	重み	-	-	-
+ModernizationToHigherEdu	0	重み	-	-	-
+RecruitDestByVacancy	1	旗	130	132	85e21046c (1270)
+NonElectiveSeatsEmpty	1	旗	105	107	7451d1eee (1099)
+ParliamentSeatsWithoutGap	1	旗	108	110	279c5d10c (1118)
+CornLawImportPenalty	1	重み	-	-	-
+DiscontentLawGap	0	器	-	-	-
+SatReadersToDiscontent	1	旗	154	156	9548b54ff (1435)
+FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)
+FactionStrengthByMilitancy	1	旗	154	156	9548b54ff (1435)
+SuffrageConcession	1	重み	-	-	-
+LawPrefSinglePeaked	1	旗	138	140	af91be0ac (1323)
+ReactionFromLoss	0	重み	-	-	-
+SecessionPressureScale	1	重み	-	-	-
+CultureSecessionWeight	1	重み	-	-	-
+SecessionTreasuryByMoney	1	旗	137	139	e391f1c2d (1318)
+DesperationChallengeWeight	1	重み	-	-	-
+DesperationConsciousnessGate	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+DefaultArrearsMonths	1	重み	-	-	-
+CrimeMilitancyWeight	1	重み	-	-	-
+CriminalClassEnabled	0	器	-	-	-
+EduProducersCoexist	0	器	-	-	-
+LaborSaveIndHalf	1	重み	-	-	-
+SubsistenceStage2	1	旗	72	74	f6ad79b3c (870)
+ElecFillIrreversibility	1	旗	32	34	e86bd0400 (182) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+FertilityBase	1	重み	-	-	-
+FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
+ReservationWageRisePerDay	1	重み	-	-	-
+LordReligionStake	1	重み	-	-	-
+LordIntermediaryStake	1	旗	99	101	01701aca8 (1048)
+LandTaxPhiMove	0	器	-	-	-
+PopDebtDriven	0	器	-	-	-
+PopDebtLossShare	0	重み	-	-	-
+DebtRepayFrac	0	重み	-	-	-
+DebtRuinRatio	0	重み	-	-	-
+HouseholdCreditMonths	0	重み	-	-	-
+MilitaryCadrePayRatio	1	重み	-	-	-
+SerfGateCoversPool	0	器	-	-	-
+PolicyRateCapitalDraw	1	重み	-	-	-
+OverheatFragilityThreshold	1	重み	-	-	-
+PolicyRateLoanWeight	0	重み	-	-	-
+DomesticStayFoodFill	1	旗	140	142	93b2ef66a (1335)
+DestFoodSymmetric	1	旗	142	144	7c309ffdb (1349)
+ArrearsBeyondOpenedRoom	1	旗	127	129	744b1499f (1250)
+ArrearsOnePredicate	0	器	-	-	-
+CapitalDividendFromHostRent	0	器	-	-	-
+ResourceScarcityScale	1	重み	-	-	-
+ResourceEndowmentScale	1	重み	-	-	-
+PrivateAbsorptionBlend	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+ClosedWealthMultiple	1	重み	-	-	-
+IndCapitalOutputYears	1	重み	-	-	-
+FoodIncludesAnimalProtein	0	重み	-	-	-
+StapleLedgerSum	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+HarvestShortfallToMarket	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+FactoryBuildPriceGateScale	1	器	-	-	-
+ConsSteel	1	重み	-	-	-
+BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+RailByRegion	1	旗	105	107	5810e9aa7 (1097)
+RailLayTerrain	1	器	-	-	-
+RailNeedByOutput	1	旗	111	113	5e432585b (1137)
+ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+SilverRushEnabled	0	器	-	-	-
+MineralCostFollowsGrade	0	器	-	-	-
+EndowmentCostFollowsAbundance	0	器	-	-	-
+TradeBuyBySupplyCurve	1	旗	116	118	7e017c333 (1172)
+EndowmentCostFollowsScarcity	0	器	-	-	-
+RecipeCostFollowsProductivity	1	旗	32	34	c0451376a (331) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+ArmsWarWearScale	1	重み	-	-	-
+WarExitFromCapacity	0	器	-	-	-
+CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
+NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
+PaySalesToProducerBook	1	旗	124	126	87ba59753 (1228)
+CapSkipSellerPotential	1	旗	131	133	7379a3037 (1277)
+StateProcureAsSold	1	旗	143	145	df5a88af9 (1357)
+PortCapToThroughput	1	重み	-	-	-
+ForcedPeaceBlankOverCollapse	0	器	-	-	-
+ColonyCaptureDistanceWeight	1	重み	-	-	-
+ColonizeWillSuperiorityDiscount	1	重み	-	-	-
+ColonizeValueGdpPer100k	1	重み	-	-	-
+CessionSeaCrossingWeight	1	重み	-	-	-
+CessionUnified	0	器	-	-	-
+CedeRuleToLocal	1	旗	79	81	8c56f3c81 (915)
+DependencyCycleBreak	1	旗	101	103	5c4409d47 (1064)
+BattleLogEnabled	1	診断	-	-	-
+StanceRevoltCoercion	1	重み	-	-	-
+DefeatNationalism	1	重み	-	-	-
+ElectionBribePovertyWeight	0	重み	-	-	-
+InterventionMotiveRatio	1	重み	-	-	-
+FoodAnchorNetImport	1	重み	-	-	-
+DiscoveryPriceInitFromCost	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+DiscoveryCarrierDownstream	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+UnionBargaining	1	旗	32	34	2d37146ca (524) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+IndustrializationOff	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+UrbanFlowReal	0	器	-	-	-
+CapitalHeadroomFromReturn	0	器	-	-	-
+DepositInitFromCapacity	1	旗	171	173	6717eebe1 (1530)
+DiffusionWeight	1	重み	-	-	-
+IsolationExportWeight	1	重み	-	-	-
+RentProtectionWeightCoef	1	重み	-	-	-
+AssimilationRevival	0	器	-	-	-
+AiDevelopmentalSubsidy	0	重み	-	-	-
+ImposeCrownFromLoser	1	重み	-	-	-
+TransportCongestionWeight	1	重み	-	-	-
+LandAnchorCapacityWeight	1	重み	-	-	-
+DistanceWarDecay	1	重み	-	-	-
+ClearingIdleThrottledScan	1	旗	32	34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+ClearingIdlePotentialReweight	1	旗	32	34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
+FaminePushMaxFracBoost	1	重み	-	-	-
+SoldierPayMult	1	重み	-	-	-
+SoldierVacancyFromZero	1	旗	115	117	bea18d4f5 (1166)
+SoldierToVacantSeat	1	旗	130	132	cb64c478f (1271)
+CollapsePeaceOneShare	1	重み	-	-	-
+HoardPanicWeight	1	重み	-	-	-
+LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+SpecialistExitBanPrefScale	0	重み	-	-	-
+ConscriptionExhaustionWeight	1	重み	-	-	-
+ConscriptionEnemyRatioWeight	1	重み	-	-	-
+SecessionHoldCoercion	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+CultureDistanceFromEthnic	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+SecessionHoldSharedArmy	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+SecessionHoldProjection	1	旗	不明	不明	最初のコミット以前（git で辿れない）
+RuleOrderByRegion	1	旗	72	74	384c3246b (871)
+OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)
+ColonyLabelsFromData	1	旗	131	133	5dfb66c61 (1278)
+MajorityLabelTierOrder	1	旗	133	135	01d2e25da (1290)
+NextCapitalHomeFirst	1	旗	135	137	0e1b9e8bd (1304)
+NextCapitalCoreFirst	1	旗	139	141	20d8707f4 (1332)
+TreatyPortHomeOnly	1	旗	111	113	4a4175367 (1138)
+ProjectionUsesLand	0	器	-	-	-
+CompostLivestockInput	1	重み	-	-	-
+ModernizationCostGdpShare	1	重み	-	-	-
+SpreadNeedFascismDecline	1	旗	41	43	20cd9fd27 (640)
+TechProductivityBracketOff	0	器	-	-	-
+FoodOutputAnchorProduction	1	重み	-	-	-
+CoopPolicyGapWeight	1	重み	-	-	-
+CoopConflictMemoryWeight	1	重み	-	-	-
+SummonByInterestShare	1	旗	77	79	4c3382d35 (901)
+RebelArmsMarketEnabled	0	器	-	-	-
+RevoltIgnitionIntensity	0	器	-	-	-
+RevoltGrievanceWeight	0	器	-	-	-
+RevoltVoiceFloor	0	器	-	-	-
+UnificationV1Only	1	器	-	-	-
+NationalismFromDispersion	1	旗	127	129	a7415ec2d (1249)
+UnificationWarWeary	1	旗	127	129	a7415ec2d (1249)
+UnificationSkipFormed	1	旗	128	130	26974849a (1258)
+OpiumLaborPenalty	1	重み	-	-	-
+DynMandateFoodWeight	1	重み	-	-	-
+SeizureResistanceWeight	1	重み	-	-	-
+SeizureInvestmentChill	1	重み	-	-	-
+SoeSaleMilitancyCeil	0	重み	-	-	-
+PrivilegeLedgerEnabled	0	器	-	-	-
+PrivilegeStripMilitancy	0	器	-	-	-
+PrivilegeMonopolyInLedger	0	器	-	-	-
+EmptyPopDebtFirst	0	器	-	-	-
+GuildLawGate	0	器	-	-	-
+GuildRentPremium	0	器	-	-	-
+CapitalControlPrefScale	1	重み	-	-	-
+OversightFactorScale	1	重み	-	-	-
+SilverParityDemandWeighted	0	器	-	-	-
+MintParitySells	0	器	-	-	-
+MintBuysAtCapital	0	器	-	-	-
+EraMigrationScale	1	重み	-	-	-
+MintReserveTargetWeight	1	重み	-	-	-
+NavalFuelPerGauge	0	重み	-	-	-
+EraNavalFuel	0	重み	-	-	-
+ImportPayerLive	0	器	-	-	-
