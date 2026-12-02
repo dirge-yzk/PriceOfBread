@@ -403,7 +403,7 @@ public sealed class UtilityAgent : INationAgent
 
     private static Stance ChooseStance(World w) => ChooseStance(w, out _);
 
-    /// <summary>(1385) c147wb AI の不穏。旗 SatReadersToDiscontent 1＝大衆の層の不満度の平均 D̄（Politics.AvgMassDiscontent・0.62 との差をやめる）／旗 0＝max(0, 0.62−満足度)（今の式）。
+    /// <summary>AI の不穏。旗 SatReadersToDiscontent 1＝大衆の層の不満度の平均 D̄（Politics.AvgMassDiscontent）／旗 0＝max(0, 0.62−満足度)。
     /// ChooseStance と社会保障の床の 2 か所が同じ関数を呼ぶ。</summary>
     internal static double UnrestOf(World w, double sat)
         => w.Coef.SatReadersToDiscontent > 0 ? Politics.AvgMassDiscontent(w) : Math.Max(0, UnrestSatisfactionThreshold - sat);
@@ -1023,7 +1023,7 @@ public sealed class UtilityAgent : INationAgent
         if (!w.WarmupFrozen)
         {
             int curTier = w.StateMonopolyTier;
-            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, false);   // (1413) 押しの抽選は消した＝p・u は NaN・当たりは 0 の同じ値を書く
+            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, false);   // p・u は NaN・当たりは 0 を書く
             if (fiscalStress > 0) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);
             else if (w.Treasury.Value > FiscalBufferOf(w)) stateMonopTier = Math.Max(stateMonopTier, curTier - 1);
             else stateMonopTier = Math.Max(stateMonopTier, curTier);
