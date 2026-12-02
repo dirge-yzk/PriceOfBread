@@ -1,6 +1,6 @@
 namespace PriceOfBread.SimCore;
 
-// (1235) c125rk 計器（支配の力の段 E・P・F・G の前の恒等の線）：0a 外国の請求の列・鉄道の取り分の基底。
+// (1235) c125rk 計器（支配の力の段 E・P・F・G の前の恒等の線）：0a 外国の請求の列・鉄道の取り分の基底・講和の押しの列。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable）。計器が切れている間（!On）は何も計算しない。
 public static partial class Instruments
 {
@@ -32,4 +32,20 @@ public static partial class Instruments
         double tot = 0; foreach (var r in w.Regions) tot += r.GdpOutputMemo;
         return (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, tot);
     }
+
+    // ---- 講和の押し：終戦の記録（EndedWarRecord）に押しの欄は無い＝終戦の 1 本（Diplomacy.EndWar）が On のときだけ計器の置き場へ写す ----
+    sealed class PushBox { public double A, B; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<EndedWarRecord, PushBox> WarPushes = new();
+
+    /// <summary>終戦の 1 本の記録の追記の直後（Instruments.On のときだけ）：その戦争の積んだ押し（毎月 war.PushA・PushB に足されたもの）を、いま追記した記録へ紐づける。</summary>
+    internal static void WarEndPush(Diplomacy d, War war)
+    {
+        if (!Tg.Rk) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        if (d.EndedWars.Count == 0) return;
+        WarPushes.AddOrUpdate(d.EndedWars[^1], new PushBox { A = war.PushA, B = war.PushB });
+    }
+
+    /// <summary>講和の行の末尾 2 列（勝者の側の押し・敗者の側の押し）。記録が写されていなければ nan。</summary>
+    internal static (double Winner, double Loser) WarPushOf(EndedWarRecord e)
+        => WarPushes.TryGetValue(e, out var b) ? (e.Score > 0 ? (b.A, b.B) : (b.B, b.A)) : (double.NaN, double.NaN);
 }
