@@ -118,3 +118,9 @@
 
 ## G15. 〈それでも回す理由〉（㉗）
 - 紙の台本は採否の門の破れを予言しない（G8 の上界は届く側・止める線は〈壊さない〉門）。
+
+## G16. 追記 2026-12-02（後半・フルスイートの前・腕の前の反証役の指摘〔低 3・高 0・中 0〕の反映）
+- 低 1（FiscalTests〈対外借入…〉の予言の食い違い）：G5・G12 の字は書き換えない。mutation.txt の fis1（旗 1・Model.cs は main のまま＝緑）と fispd（pd の形を当てて緑）を引く。後半のフルスイートでは〈FiscalTests〈対外借入…〉は赤でも緑でも予言の内。持ち主は pd (1543)。合流は pd を先に合わせた木で緑を確かめる（G5 のまま）〉。緑でも根（Model.cs:180 の amount−done の端数）が直った証には数えない（fis1 の緑は軌道の運〈推〉）。
+- 低 2（LaborInstrumentTests の対照の件数の実数が記録に無い）：試験に ITestOutputHelper を入れ、floorChecked・liftOk.Count・pos を出力に書く（試験だけのコミット・Assert の文と閾値は変えない）。フルスイートの trx（ui.trx）の出力から実数を読み、報告と measurements/m1544_20261202/suite_record.txt に写す。門は変えない。
+- 低 3（InstrumentsBuyShadow.cs:396 の T1AccDeal の summary の注が旧の天井の式のまま）：注に〈gapOn＝旗 1 は TS＋D·pow2e−P−S0〉を足す（注だけ・計器のファイル・挙動と表の値は変えない）。
+- フルスイートの前の予言（G12 に足す・結果の前）：赤は WriterRatchetTests だけ〈推〉（★(749) で甲の木の実測へ取り直す）。FiscalTests〈対外借入…〉は上のとおり赤緑どちらも予言の内。これ以外の機構の試験の赤は、㊴ か ㉜ の改めの区分で名乗れなければ止めて保留の記録を書く（3 回の規則には数えない）。
