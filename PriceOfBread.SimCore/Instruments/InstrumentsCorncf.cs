@@ -105,7 +105,7 @@ public static partial class Instruments
                 if (s.LandShares is { } ls)
                 {
                     long fb = 0;
-                    for (int k = 0, nk = LsSlots(w, ls); k < nk; k++)
+                    for (int k = 0, nk = LsSlots(ls); k < nk; k++)
                     {
                         if (!(ls[k] > 0)) continue;
                         int b = CnBloc(r.Pops[LsRecipient(r, s, k, ref fb)]); double x = v * ls[k];

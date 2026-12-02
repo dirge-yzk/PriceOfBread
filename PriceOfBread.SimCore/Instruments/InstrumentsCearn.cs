@@ -686,7 +686,7 @@ public static partial class Instruments
             if (s.LandShares is { } lsc)   // LandShares〔履歴 InstrumentsCearn.cs#82〕
             {
                 long fbc = 0;
-                for (int k = 0, nk = LsSlots(w, lsc); k < nk; k++)
+                for (int k = 0, nk = LsSlots(lsc); k < nk; k++)
                 {
                     if (!(lsc[k] > 0)) continue;
                     int ri = LsRecipient(r, s, k, ref fbc);
