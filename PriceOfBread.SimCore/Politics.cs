@@ -558,15 +558,11 @@ public static class Politics
             w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が要求を掲げた（{w.PendingFactionCrisisDemands}）");
             return;
         }
-        MechanismProbe.Eval(MechanismProbe.Site.FactionConcede);
-        MechanismProbe.Eval(MechanismProbe.Site.FactionCompensate);
-        MechanismProbe.Eval(MechanismProbe.Site.FactionRevolt);
         int moved = CrisisDemandsMoved(w, best);
         if (moved == 1)
         {
             best.Rejections = 0;
             RecordCrisisDemands(w, best);
-            MechanismProbe.Hit(MechanismProbe.Site.FactionConcede);
             w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(best)}の要求を法で受け入れた");
             return;
         }
@@ -574,12 +570,10 @@ public static class Politics
         {
             best.Rejections += 1;
             RecordCrisisDemands(w, best);
-            MechanismProbe.Hit(MechanismProbe.Site.FactionCompensate);
             w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(best)}へ別の軸で譲歩した（本丸の要求は通っていない）");
             return;
         }
         ClearFactionCrisis(w);
-        MechanismProbe.Hit(MechanismProbe.Site.FactionRevolt);
         TriggerFactionRevolt(w, c, best, coerce);
     }
 

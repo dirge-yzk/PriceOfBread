@@ -71,10 +71,8 @@ public static class Government
             Enact: (w, p, t) =>
             {
                 int before = w.CivilianArmsBan ? 1 : 0;
-                if (before != t) MechanismProbe.Eval(MechanismProbe.Site.CivilianArmsLaw);
                 int after = StepLevel(before, t, w, PolicyAxis.CivilianArms);
                 w.CivilianArmsBan = after == 1;
-                if (after != before) MechanismProbe.Hit(MechanismProbe.Site.CivilianArmsLaw);
             }),
         new(PolicyAxis.OpiumPossession, w => (int)w.OpiumPossession, (w, v) => w.OpiumPossession = (ReformLevel)v, (w, p) => (int)p.OpiumPossession, 2, Stage: 2),
         new(PolicyAxis.OpiumExport, w => w.OpiumExportBan ? 1 : 0, (w, v) => w.OpiumExportBan = v == 1, (w, p) => p.OpiumExportBan ? 1 : 0, 1),

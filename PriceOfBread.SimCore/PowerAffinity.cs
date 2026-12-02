@@ -199,9 +199,6 @@ public static class PowerAffinity
     public static CoalitionResult Coalition(World w)
     {
         var raw = Shares(w);
-        MechanismProbe.Eval(MechanismProbe.Site.CoalitionComputed);
-        if (raw[(int)Holder.Revolution] > 0) MechanismProbe.Eval(MechanismProbe.Site.CoalitionRevolutionAlly);
-        bool probeAnyAlly = false, probeRevAlly = false;
         double slope = w.Coef.IdeologyAffinitySlope;
         var eff = (double[])raw.Clone();
         var ally = new Holder[HolderCount];
@@ -222,8 +219,6 @@ public static class PowerAffinity
             }
             if (best >= 0)
             {
-                probeAnyAlly = true;
-                if ((Holder)h == Holder.Revolution || (Holder)best == Holder.Revolution) probeRevAlly = true;
                 double bond = Closeness((Holder)h, (Holder)best, slope, w.Coef.CoalitionClosenessFloor);
                 if (!(bond >= 0 && bond <= 1)) bond = 0;
                 double moved = mine * bond;
@@ -231,8 +226,6 @@ public static class PowerAffinity
             }
         }
 
-        if (probeAnyAlly) MechanismProbe.Hit(MechanismProbe.Site.CoalitionComputed);
-        if (probeRevAlly) MechanismProbe.Hit(MechanismProbe.Site.CoalitionRevolutionAlly);
         int rulerIdx = -1;
         for (int h = 0; h < HolderCount; h++)
             if (eff[h] >= PartnerViableShare && ally[h] == (Holder)h && (rulerIdx < 0 || eff[h] > eff[rulerIdx])) rulerIdx = h;
@@ -254,21 +247,4 @@ public static class PowerAffinity
     public readonly record struct Result(double[] Shares, double MeanMilitancy, double MeanInstitutional, double TotalWeight, bool Any);
 
 
-    public static double[] IdeologyDestination(int ideologyIndex, double slope)
-    {
-        var one = new double[Ideologies.Count];
-        if (ideologyIndex >= 0 && ideologyIndex < Ideologies.Count) one[ideologyIndex] = 1.0;
-        double aC = Ideologies.SupportAt(one, CoordOf(Holder.Crown), slope);
-        double aP = Ideologies.SupportAt(one, CoordOf(Holder.Parliament), slope);
-        double aA = Ideologies.SupportAt(one, CoordOf(Holder.Army), slope);
-        double aR = RevolutionAffinity(System.Math.Max(aC, System.Math.Max(aP, aA)));
-        double eC = System.Math.Exp(aC), eP = System.Math.Exp(aP), eA = System.Math.Exp(aA), eR = System.Math.Exp(aR);
-        double d1 = eC + eP, d2 = eA + eR;
-        return [
-            d1 > 1e-12 ? eC / d1 : 0.5,
-            d1 > 1e-12 ? eP / d1 : 0.5,
-            d2 > 1e-12 ? eA / d2 : 0.5,
-            d2 > 1e-12 ? eR / d2 : 0.5,
-        ];
-    }
 }

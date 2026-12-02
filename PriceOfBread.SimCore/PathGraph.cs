@@ -312,38 +312,6 @@ public static class PathGraph
         return false;
     }
 
-    public static bool EdgeCrossesWater(int i, int j, out double pathKm) => CrossesWater(i, j, out pathKm);
-
-    public static List<string> ExplainCandidates(string name, int k)
-    {
-        var outp = new List<string>();
-        int i = Array.FindIndex(Nodes, n => n.Name == name);
-        if (i < 0) { outp.Add($"{name}: ノードに無い"); return outp; }
-        var landmassOf = new string[Nodes.Length];
-        for (int x = 0; x < Nodes.Length; x++) landmassOf[x] = Landmass.Of(Nodes[x].Lat, Nodes[x].Lon);
-        var cand = new List<(double Km, int J)>();
-        for (int j = 0; j < Nodes.Length; j++) if (j != i && Nodes[j].Kind != "barrier") cand.Add((Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon), j));
-        cand.Sort((a, b) => a.Km.CompareTo(b.Km));
-        var has = new HashSet<int>();
-        foreach (var e in Edges) { if (e.A == i) has.Add(e.B); else if (e.B == i) has.Add(e.A); }
-        outp.Add($"{name}（{Nodes[i].Kind}・陸塊 {landmassOf[i]}・{Nodes[i].Lat:F2},{Nodes[i].Lon:F2}）の近傍 {k} 件：");
-        foreach (var (km, j) in cand.Take(k))
-        {
-            string why = has.Contains(j) ? "辺あり" : "";
-            if (why.Length == 0)
-            {
-                if (landmassOf[i] != landmassOf[j] && !IsthmusLinked(landmassOf[i], landmassOf[j], Nodes[i], Nodes[j])) why = $"別陸塊({landmassOf[j]})";
-                else if (CrossesBarrier(i, j)) why = "バリア点";
-                else if (CrossesWall(i, j)) why = "壁の線分";
-                else if (CrossesWater(i, j, out _)) why = "水（迂回なし）";
-                else why = "張れる（k近傍に入らず／峠の相互条件）";
-            }
-            else if (CrossesWater(i, j, out var pk) == false && pk > km + 1) why += $"（沿岸迂回 {pk:F0}km）";
-            outp.Add($"  - {Nodes[j].Name}（{Nodes[j].Kind}）{km:F0}km　{why}");
-        }
-        return outp;
-    }
-
     private static bool CrossesBarrier(int i, int j)
     {
         var a = Nodes[i]; var b = Nodes[j];

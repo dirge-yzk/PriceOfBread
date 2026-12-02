@@ -45,11 +45,9 @@ public static class Colonial
                     var (mn, md) = Politics.RegionMilitancy(cr);
                     if (md > 1e-9) { colMilSum += mn; colPopSum += md; }
                 }
-            MechanismProbe.Eval(MechanismProbe.Site.AntiImperialOpinion);
             if (colPopSum > 1e-9)
             {
                 double homePressure = c.ColonialUnrestHomeWeight * (colMilSum / colPopSum) * Math.Min(1.0, colonies / Math.Max(1.0, c.ColoniesForFullColonial));
-                if (homePressure > 1e-9) MechanismProbe.Hit(MechanismProbe.Site.AntiImperialOpinion);
                 if (homePressure > 1e-9)
                     foreach (var pop in w.AllPops()) if (Politics.IsMassPop(pop)) pop.Militancy = Math.Min(1, pop.Militancy + homePressure);
             }

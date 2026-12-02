@@ -461,7 +461,7 @@ public static partial class Instruments
         if (st.BorrowCode >= 3) { st.BrPoolBound++; if (foreignPool < foreignPoolRaw) st.BrForeignCut++; }
     }
     /// <summary>
-    /// BudgetBindDiag と同じ行・同じ述語を標準の計器へ畳んだ（あちらは On の間は各国の日次を逐次へ倒す診断＝バッチでは使えない）。〔履歴 Instruments.cs#129〕
+    /// 消費の予算の拘束の行と述語を標準の計器へ畳んだ物（旧の診断は (1553) で消した）。〔履歴 Instruments.cs#129〕
     /// </summary>
     internal static void ConsumeMonth(World w, long rows, long bound, double desiredVal, double demandVal)
     {

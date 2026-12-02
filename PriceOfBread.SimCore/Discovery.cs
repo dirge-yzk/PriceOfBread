@@ -503,7 +503,7 @@ public static class Discovery
             bool spread = IsSpread(d.Field);
             var rp = rep[row];
             if (!spread && rp is null) continue;
-            double ratio = TechRatioOf(w, row, spread, engOn, c);
+            double ratio = 1.0;
             if (spread && c.SpreadLiteracyFull.Value > 0 && d.Decade > Catalog.DiscoveryBaseDecade)
             {
                 if (double.IsNaN(spreadLit)) spreadLit = PoliticalQuantities.AvgLiteracy(w, coreOnly: true);
@@ -837,8 +837,7 @@ public static class Discovery
                 foreach (var p in r.Producers)
                 {
                     if (!Unfound(p)) continue;
-                    double[]? po = insOn ? new double[3] : null;
-                    var tm = SiteTerms(w, r, p, c, book, dem, po);
+                    var tm = SiteTerms(w, r, p, c, book, dem, null);
                     if (!(tm.Score >= GateScore)) continue;
                     OpenSite(w, r, p, c);
                 }
@@ -878,28 +877,10 @@ public static class Discovery
         }
     }
 
-    internal static double TechRatioOf(World w, int row, bool spread, bool engOn, Coefficients c)
-    {
-        double ratio = 1.0;
-        if (!spread && !engOn)
-        {
-            double diff = Difficulty(row, c);
-            ratio = !(diff > 0) ? 1.0 : w.TechLevel / diff;
-            ratio = PoliticalQuantities.Clamp01(ratio);
-        }
-        return ratio;
-    }
-
     private static Terms SiteTerms(World w, Region r, Producer p, Coefficients c, PriceBook book, double[] dem, double[]? partsOut)
     {
         var site = Catalog.Sites[p.SiteRow];
         double ratio = 1.0;
-        if (!(c.DiscoveryEngineerHalfPerMonth > 0))
-        {
-            double diff = DifficultyOf(site.Decade, c);
-            ratio = !(diff > 0) ? 1.0 : w.TechLevel / diff;
-            ratio = PoliticalQuantities.Clamp01(ratio);
-        }
         double people = 0;
         foreach (var q in r.Pops)
         {
