@@ -45,7 +45,6 @@ Credit.cs	if (paid > 0) World.Transfer((w, borrower is not null ? [borrower] : p
 Credit.cs	if (capitalized > 0) World.Transfer((null, null), (w, pops, weights), capitalized, outside: World.Outside.Credit);	銀行利潤の繰り入れ(新規与信→預金者)	
 Bank.cs	? World.Transfer((null, null), (w, [p], [1.0]), amount, outside: World.Outside.HouseholdCredit)	家計の与信・貸し(銀行→POP)	
 Bank.cs	: -World.Transfer((w, [p]), (null, null, null), -amount, outside: World.Outside.HouseholdCredit);	家計の与信・返済(POP→銀行)	
-Diplomacy.cs	World.Transfer((vw, merchants), (rw, captors, null), prizeRaw, TreasuryCat.OtherIn, income: true, outside: World.Outside.Border);	通商破壊の拿捕品(商人→拿捕した側)	
 Fiscal.cs	double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);	封建貢租(納税者→貴族)	
 Fiscal.cs	revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);	税(納税者→国庫)	
 Fiscal.cs	if (clergy is not null && titheCollected > 0) titheCollected = World.Transfer((w, tithePayers), (w, clergy, null), titheCollected, income: true, fromWeights: titheClaim);	十分の一税(大衆→聖職者)	
@@ -58,7 +57,6 @@ Fiscal.cs	World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.
 Fiscal.cs	World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);	年金(国庫→高齢者)	
 Fiscal.cs	domesticMoved = World.Transfer((w, capitalists), (w, null, null), domesticPortion, TreasuryCat.Borrow, taken: paid);	国債の国内購入(資本家→国庫)	
 Fiscal.cs	World.Transfer((null, null), (w, null, null), foreignPortion, TreasuryCat.Borrow);	国債の海外購入	
-MultiNationSim.cs	World.Transfer((w, merchants), (w, merchants, exposure), _coef.InsurancePayoutFrac.Value * throughput * risk);	海上保険の保険金(商人→被害の商人)	
 MultiNationSim.cs	dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);	招聘の支度金(国庫→到着した人)	
 MultiNationSim.cs	double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);	外国債務の返済(貸し手のPOP→国境の外)	
 Politics.cs	if (seizedPops is not null) World.Transfer((w, seizedPops), (w, masses, null), confiscated, TreasuryCat.OtherIn, fromWeights: seizedAmt);	革命の没収(没収された側→大衆)	
