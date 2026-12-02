@@ -41,4 +41,4 @@ P6 台帳の行 1568 → 1562＝当たり。錨の取り直しは bf82e04e3 の�
 
 gate_selftest：11 本・赤 0（selftest.txt）。突然変異 5 本は全て赤（mutation.txt）。
 使い捨ての写しの試し（木に入れない）：§1 の S23 の状態を〈(1074) で確かめた〉へ直すと、c167zl の門 5・門 6 に S23 の落ちは 0。S18 は同じ直しで門 5 が落ちる（仮の行 25 本が残る）。
-走査の番人（pob_filter scan）：scan_981418b55.txt（後から足す）
+走査の番人（pob_filter scan・m1528/scan.sh・隔離ビルド）：頭 ac07e0463 で 284 本・失敗 0（measurements/m1532_20261202/scan_ac07e0463.txt）。.cs と ident.cfg の差は bf82e04e3 から 0 行。
