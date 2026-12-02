@@ -1755,7 +1755,7 @@ public static partial class Instruments
         WarClose(sim);   // CwClose〔履歴 Instruments.cs#353〕
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
-        SilverWeightClose(sim, sk.Seed);   // SilverWeightClose〔履歴 Instruments.cs#357〕
+        if (Tg.Silverst) SilverstClose(sim, sk.Seed);
         DivhostClose(sim); PortchClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)

@@ -737,7 +737,6 @@ public sealed class MultiNationSim
                         double dAu = mAu.LastDemand;
                         double wState = demandWeighted ? SilverMinRefWeight(mAg.LastDemand, dAu, refAgW, refAuW) : 1.0;   // wState〔履歴 MultiNationSim.cs#91〕
                         if (demandWeighted) { wLnSum += wState * lnRatio; wSum += wState; }
-                        if (Instruments.On) Instruments.SilverWeightState(this, r, wState, lnRatio, dAu, mAu.LastProduced, mAg.LastDemand, mAg.LastProduced);   // SilverWeightState〔履歴 MultiNationSim.cs#92〕
                     }
                 double refAu = Catalog.RefPrices[Catalog.GoldOreId];
                 double refRatio = refAu > 1e-9 ? Catalog.RefPrices[Catalog.SilverId] / refAu : 0;
@@ -748,7 +747,7 @@ public sealed class MultiNationSim
                 double silverWorld = Market.Price[Catalog.SilverId];
                 if (ratioOk) silverWorld = rel * Catalog.RefPrices[Catalog.SilverId];
                 foreach (var n in Nations) { n.World.WorldSilverPrice = silverWorld; n.World.SilverGoldRatio = rel; }
-                if (Instruments.On) Instruments.SilverWeightEnd(this, _calendarFrozen, ratioOk);   // SilverWeightEnd〔履歴 MultiNationSim.cs#96〕
+                if (Instruments.On) Instruments.SilverstStep(this, _calendarFrozen);
             }
             // 相手の本位の差＝World.TradePartnerStandardBalance（BilateralMarket が越境の成約ごとに相手の本位の符号で積む＝金＋1・銀−1・不換0・−1..1）。〔履歴 MultiNationSim.cs#97〕
             if (_coef.MonetaryPeerPullScale > 0)

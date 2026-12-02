@@ -85,7 +85,7 @@ internal static class Tg
         Sb = Instruments.Wants("sbr_s") || Instruments.Wants("sbrreg_s") || Instruments.Wants("sbu_s");
         Scalars = Instruments.Wants("scalars_s");
         Sf = Instruments.Wants("sf_s");
-        Silverst = Instruments.Wants("silverst_s") || Instruments.Wants("silverwt_s");
+        Silverst = Instruments.Wants("silverst_s");
         SoldierVac = Instruments.Wants("soldiervac_s");
         Subst = Instruments.Wants("subst_s");
         TreatyPort = Instruments.Wants("tport_s");
