@@ -1,0 +1,15 @@
+# 消す表 16 の字の読み手（木 2333ba05e・コメントの当たりだけ）
+PriceOfBread.Tests/CearnInstrumentTests.cs:197:    // ---------------------------------------------------------------- (
+PriceOfBread.Tests/CearnInstrumentTests.cs:273:    // 期待は計器と別の出所から作る：群の和は cgrp_s �
+PriceOfBread.Tests/CearnInstrumentTests.cs:274:    // 突然変異（使い捨ての木・measurements/m836_20261105/mut
+PriceOfBread.Tests/CearnInstrumentTests.cs:293:    /// <summary>G5：英仏の 3 四半期。POP の行が閉じ（台�
+PriceOfBread.Tests/DormantIdentityTests.cs:372:        // ★(375) (273) の開幕の貯蓄の置き直し（モード 0
+PriceOfBread.Tests/InstrumentsTests.cs:1741:    /// <summary>★(280) 線X：物価の月ごとの表（<c>pxmonth_s</c>
+PriceOfBread.Tests/PriceLevelCeilFreeTests.cs:111:    /// <summary>★(582) 物価の天井・床に触れた行の表 <
+PriceOfBread.Tests/RkInstrumentTests.cs:7:/// (1235) 線 c125rk：支配の力の 0a（外国の請求の列 e_n）・0c
+PriceOfBread.Tests/SilverParityDemandWeightedTests.cs:8:/// 機構の試験＝手の盤面（票と平均の純関数）
+PriceOfBread.Tests/SilverstInstrumentTests.cs:6:/// <summary>★(823) 線 c65sv：計器 silverst_s（銀の平価の注
+PriceOfBread.SimCore/Instruments/InstrumentsUrx.cs:198:    // 純（入−出）は urx_s の区間・urxpd_s の流れ�
+PriceOfBread.Runner/Program.cs:124:    if (lwarm) lm.StartWarmup();   // ★(332) 助走（国庫と国債を助走の�
+# 今の台本（ident・suite・tools・m1550）の非コメント行の当たり
+（以上）
