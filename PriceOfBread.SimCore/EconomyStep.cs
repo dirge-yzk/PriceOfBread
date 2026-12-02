@@ -1220,7 +1220,6 @@ public static class EconomyStep
                     payers.Add((p, cash));
                 }
                 if (size <= 1e-9) continue;   // 今月は参加者なし＝買わず武器庫も触らない（運動の不在は四半期の Factions.Step が扱う）
-                MechanismProbe.Eval(MechanismProbe.Site.RebelArmsPurchase);
                 double scale = coef.MilitaryUpkeepScale * size;
                 double[] rates = DiscoveredRates(region, coef, coef.MilitaryGoods, coef.MilitaryRates);
                 double estCost = 0;
@@ -2195,7 +2194,6 @@ public static class EconomyStep
                     charged += x;
                 }
                 world.RebelArmsSpent += pay;
-                if (pay > 0) MechanismProbe.Hit(MechanismProbe.Site.RebelArmsPurchase);
             }
         }
 

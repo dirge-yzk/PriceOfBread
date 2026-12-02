@@ -199,9 +199,6 @@ public static class PowerAffinity
     public static CoalitionResult Coalition(World w)
     {
         var raw = Shares(w);
-        MechanismProbe.Eval(MechanismProbe.Site.CoalitionComputed);
-        if (raw[(int)Holder.Revolution] > 0) MechanismProbe.Eval(MechanismProbe.Site.CoalitionRevolutionAlly);
-        bool probeAnyAlly = false, probeRevAlly = false;
         double slope = w.Coef.IdeologyAffinitySlope;
         var eff = (double[])raw.Clone();
         var ally = new Holder[HolderCount];
@@ -222,8 +219,6 @@ public static class PowerAffinity
             }
             if (best >= 0)
             {
-                probeAnyAlly = true;
-                if ((Holder)h == Holder.Revolution || (Holder)best == Holder.Revolution) probeRevAlly = true;
                 double bond = Closeness((Holder)h, (Holder)best, slope, w.Coef.CoalitionClosenessFloor);
                 if (!(bond >= 0 && bond <= 1)) bond = 0;
                 double moved = mine * bond;
@@ -231,8 +226,6 @@ public static class PowerAffinity
             }
         }
 
-        if (probeAnyAlly) MechanismProbe.Hit(MechanismProbe.Site.CoalitionComputed);
-        if (probeRevAlly) MechanismProbe.Hit(MechanismProbe.Site.CoalitionRevolutionAlly);
         int rulerIdx = -1;
         for (int h = 0; h < HolderCount; h++)
             if (eff[h] >= PartnerViableShare && ally[h] == (Holder)h && (rulerIdx < 0 || eff[h] > eff[rulerIdx])) rulerIdx = h;
