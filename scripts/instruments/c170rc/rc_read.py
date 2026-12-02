@@ -186,8 +186,81 @@ def main():
             if v == v: rep += v
             cn += 1
     print(f'崩壊講和の賠償の和（cpeace_s・repRealIndex・{have} 種）{rep:.6g}・行 {cn}' if have else '崩壊講和の賠償 cpeace_s 無し')
+    section_c(d, seeds)
     print(f'# 欠けた表（種の数）{dict(missing) or "なし"}')
     return 0
+
+
+def pct(v, q):
+    if not v:
+        return float('nan')
+    v = sorted(v)
+    return v[min(len(v) - 1, int(q * (len(v) - 1) + 0.5))]
+
+
+def section_c(d, seeds):
+    # 反証役の指摘 1（腕の前）で足した記録：崩壊のまま講和に入らない戦争の長さ。
+    # 戦争＝同じ (powerIdA, powerIdB) の行の続き（月の飛びが 1 を超えたら別の戦争）。
+    # 〈崩壊のまま続く月〉＝崩壊の旗が立ち、表の決定的・疲れ・調停の旗が全て 0 で、押しの和が正の行（その月に講和の条件が立たない）。
+    # 紙の見込み（旗 0 の生にだけ意味がある）：旧で決定的・新で届かない最初の行で、勝ち手の厭戦が 0.9×切り目へ届くまでの月数を、
+    #   その戦争の直前 12 か月の勝ち手の厭戦の月の増えの平均で割って見積もる（増えが 0 以下なら届かない＝inf）。
+    WPE = 0.9   # WarPeaceExhaustion（Coefficients.p04_trade.cs の既定・計器は読まない）
+    streaks, contMonths, endAlive, eta = [], [], 0, []
+    wars = 0
+    for s in seeds:
+        p = os.path.join(d, f'wexit_s{s}.tsv')
+        if not os.path.exists(p):
+            continue
+        R, ix = rows(p)
+        lastMonth = max((int(r[ix['month']]) for r in R), default=0)
+        byPair = collections.defaultdict(list)
+        for r in R:
+            byPair[(r[ix['powerIdA']], r[ix['powerIdB']])].append(r)
+        for rs in byPair.values():
+            runs, cur, prev = [], [], None
+            for r in rs:
+                m = int(r[ix['month']])
+                if prev is not None and m - prev > 1:
+                    runs.append(cur); cur = []
+                cur.append(r); prev = m
+            if cur: runs.append(cur)
+            for run in runs:
+                col = [r for r in run if r[ix['oldCollapseAFlag']] == '1' or r[ix['oldCollapseBFlag']] == '1']
+                if not col:
+                    continue
+                wars += 1
+                k = best = cnt = 0
+                for r in run:
+                    c = (r[ix['oldCollapseAFlag']] == '1' or r[ix['oldCollapseBFlag']] == '1') and r[ix['oldDecisiveFlag']] == '0' \
+                        and r[ix['oldWearyFlag']] == '0' and r[ix['forcedFlag']] == '0' and r[ix['pushSumPositiveFlag']] == '1'
+                    k = k + 1 if c else 0
+                    best = max(best, k); cnt += 1 if c else 0
+                streaks.append(best); contMonths.append(cnt)
+                if int(run[-1][ix['month']]) == lastMonth and run[-1] in col:
+                    endAlive += 1
+                for j, r in enumerate(run):
+                    ca, cb = r[ix['oldCollapseAFlag']] == '1', r[ix['oldCollapseBFlag']] == '1'
+                    if not (ca or cb):
+                        continue
+                    sc = fl(r[ix['imposeScore']]); pa = fl(r[ix['cumPushA']]); pb = fl(r[ix['cumPushB']])
+                    aLoses = (sc < 0 if sc != 0 else fl(r[ix['exhA']]) > fl(r[ix['exhB']])) if (ca and cb) else ca
+                    w, l = (pb, pa) if aLoses else (pa, pb)
+                    if not (old_form(w, l) >= 1.0 and new_form(w, l) < 1.0):
+                        continue
+                    wi = 'B' if aLoses else 'A'
+                    e = fl(r[ix['exh' + wi]]); cut = fl(r[ix['cut' + wi]])
+                    back = run[max(0, j - 12):j + 1]
+                    de = (e - fl(back[0][ix['exh' + wi]])) / max(1, len(back) - 1)
+                    need = WPE * cut - e
+                    eta.append(0.0 if need <= 0 else (need / de if de > 0 else float('inf')))
+                    break
+    print('## C. 崩壊のまま講和に入らない戦争（反証役の指摘 1・記録）')
+    print(f'崩壊の行のある戦争 {wars}・崩壊のまま続く月（決定的・疲れ・調停の旗が 0）の続きの最長：中央 {pct(streaks, .5)}・90% {pct(streaks, .9)}・最大 {max(streaks, default=0)}'
+          f'・12 か月以上 {sum(1 for x in streaks if x >= 12)}・60 か月以上 {sum(1 for x in streaks if x >= 60)}・120 か月以上 {sum(1 for x in streaks if x >= 120)}'
+          f'・月の合計 {sum(contMonths)}・最後の月に崩壊のまま残る戦争 {endAlive}')
+    fin = [x for x in eta if x != float('inf')]
+    print(f'紙の見込み（旗 0 の生だけ）：旧で決定的・新で届かない戦争 {len(eta)}・勝ち手が疲れの線へ届く月数 中央 {pct(fin, .5):.1f}・90% {pct(fin, .9):.1f}・最大 {max(fin, default=0):.1f}'
+          f'・36 か月超 {sum(1 for x in fin if x > 36)}・120 か月超 {sum(1 for x in fin if x > 120)}・届かない（増え 0 以下）{len(eta) - len(fin)}')
 
 
 if __name__ == '__main__':
