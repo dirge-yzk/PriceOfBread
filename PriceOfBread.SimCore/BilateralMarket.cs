@@ -922,8 +922,8 @@ public sealed partial class InternationalMarket
                 if (candS.Length < sellers.Count) { int cn0 = Math.Max(64, sellers.Count * 2); candS = sc.CandS = new int[cn0]; candD = sc.CandD = new double[cn0]; candK = sc.CandK = new double[cn0]; candF = sc.CandF = new double[cn0]; }
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
                 double tMargin = c.TransportMargin, blockStaple = c.BlockadeStapleBias; bool stapleTier = gd.Tier == GoodTier.Staple;
-                double unmetQ = 0, skipQ = 0;   // (1277) skipQ＝この行で容量で飛ばした売り手へ足した量の和（旗 CapSkipSellerPotential 0 では 0 のまま）
-                bool insOnC = Instruments.On, capSkipOn = !thin && c.CapSkipSellerPotential > 0, capSkipIns = insOnC && !thin;   // (1277) c131pf：潜在量を書くのは四半期の最初の清算だけ（StepBilateral の中の thin＝!firstClearingOfQuarter〔清算の準備の後で定義〕・firstClearingOfQuarter でない回は書かない）
+                double unmetQ = 0, skipQ = 0;   // skipQ＝この行で容量で飛ばした売り手へ足した量の和
+                bool insOnC = Instruments.On, capSkipOn = !thin && c.CapSkipSellerPotential > 0, capSkipIns = insOnC && !thin;   // 潜在量を書くのは四半期の最初の清算だけ（thin＝!firstClearingOfQuarter）
                 double baseMul = 1 + c.TransportMargin;
                 double lbMul = baseMul + Math.Min(wedge, wedgeHome);
                 double lbMulCheap = cheapG ? lbMul - c.TradeBiasStrength : lbMul;
@@ -1250,7 +1250,7 @@ public sealed partial class InternationalMarket
         }
         Cost[CostLedger.ClearingKmCompose] += nKmComp; Cost[CostLedger.ClearingKmRaw] += nKmRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
-        if (a1On) Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // (1144→1159) 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す（旧＝全ての国の全ての州の生産者を清算ごとに・計器が On の旗 0 でも回った＝台帳の外の漏れ）
+        if (a1On) Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;
         for (int i = 0; i < nn; i++)
         {
