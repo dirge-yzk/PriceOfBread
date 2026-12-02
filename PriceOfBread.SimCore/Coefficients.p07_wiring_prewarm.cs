@@ -4,12 +4,12 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class Coefficients
 {
-    // ===== 2026-07-24設計群（7doc）＝点火状況は各行参照 =====
+    // ===== 補助・金本位・政体の押し付け・輸送・疫病・軍需・海軍・清算 =====
     public double SubsidySoftBudgetDecay = 0.4;        // 2026-07-24点火試験（レバー1＝恒久依存で最大4割の非効率）
     public RatePerMonth SubsidyDependenceRatePerMonth = new(0.007);       // 依存ストックの月次増分（+0.02/四半期相当）
     public double AiDevelopmentalSubsidy = 0.0;   // 債務の重さは利子の請求が大きくなることで国家の支払い率 r に出る＝補助は補助率×r の1本（EconomyStep の④）
     public Share BondRateRepresentationDiscount = new(0.1);   // 議会統制力の連続量へ改修して再点火（旧・政体ラベル二値0.2は2026-07-25差し戻し＝DebtGdp年換算フリップで再挑戦解禁の記録どおり）
-    public double GoldRejoinCoverMargin = 1.3;      // 1.0=現行恒等（シュミットトリガー＝境界チャタリング防止）
+    public double GoldRejoinCoverMargin = 1.3;      // 再加盟のカバー率の余裕（シュミットトリガー＝境界チャタリング防止）
     public double GoldCoverCreditRestraint = 0.5;   // 金本位国のカバー率防衛＝coverageが床(GoldCoverMin×(1+これ))未満で与信上限を比例縮小（1890年代バンクレート防衛の与信面＝兌換を守るため信用を絞る・与信↓→BroadMoney↓→coverage回復の負帰還）
     public double CivilWarEconomyDisruption = 0.2;  // 内戦中の実効生産性×(1−これ)（流通麻痺・徴発・戦場化・労働の逃散）
     public double WarCivilianToll = 0.002;          // 戦争が本当に恐ろしくなる（厭戦→革命の実体＝餓死）
@@ -22,7 +22,7 @@ public sealed partial class Coefficients
     public double TariffInterestPrefWeight = 0.3;   // 州関税利害（競争力）の国平均を近代エリートの関税選好へ加算＝後発工業国の保護主義（米国システム/独1879）
     public double TariffStateRevenueWeight = 0.08;   // 国家の歳入要求を関税軸へ（旧・専売の腕と同型＝19世紀最大の歳入源）
     public double EpidemicOnsetSanitationWeight = 0.4;   // 疫病の発生率×(1−これ×最過密州の衛生整備度)＝衛生インフラが流行の発生自体を止める（従来は死亡率側のみ）
-    public double HealthcareRealGate = 0.5;   // 0=第3項なし（現行）
+    public double HealthcareRealGate = 0.5;   // 0=第3項なし
     public double CrimePushWeight = 6.0;   // 犯罪率への押しの重み（犯罪率の上限は CrimeBase 0.01×(1＋CrimeUrbanWeight 0.6)＝0.016 しかない）
     public double DisasterAgeMortalityExcess = 0.4;   // 災害死（疫病・飢えの超過死亡）の年齢の重み＝0〜9 と 60以上の1人あたりの死に (1＋これ)（2026-09-30 段4e 後半＝年齢の層・Pop.DisasterWeights＝POP の間と POP の中の1本）
     public double ExternalPressureInlandFactor = 0.5; // 接7：内陸国（活動州に港なし）の外圧係数＝黒船は海から来る（陸伝いの外圧は弱い）
@@ -54,7 +54,7 @@ public sealed partial class Coefficients
     public double ElecInfraGridBoost = 0.5;       // 電化インフラ充足が送電容量(GridCapacity)を底上げする割合（夜間操業の工場電化を後押し＝既存の電化ブーストを増幅）
     public double ChildLaborLiteracyPenalty = 0.6; // 児童労働を禁止すると識字成長 ×(1＋これ)（子供が工場でなく学校へ）＝出力と教育のトレードオフ
 
-    // --- POP動詞3種（2026-07-19ユーザー裁定・設計doc「POP動詞設計」）。全て中立恒等＝動詞を使わない限り不走行 ---
+    // --- POP動詞 ---
     public double ConscriptGrievanceRate = 0.05;      // 戦時の強制徴兵（徴兵法≥選抜の国・総動員はその深さを上げる）で徴兵された階級の闘争度加算×徴兵率＝E5徴兵法の一般効果
 
     // --- 軍需調達（国家が軍需財を消費＝死蔵解消。財源は国庫→生産者で保存。戦時増＝武器需要ブーム）---
@@ -90,7 +90,7 @@ public sealed partial class Coefficients
     public double WarExhaustionAirRaid = 0.03;               // 空襲の厭戦（封鎖と同型）＝これ×(1−制空 AirCtl)×敵AirPower実在ゲート
     public double ChemExhaustionWeight = 0.04;               // 化学兵器の泥沼＝相互保有 min(自Fill,敵Fill)×これ を双方の厭戦へ（イーペルの相互報復）
 
-    // --- B-1 海軍力・制海権・距離（§B 軍事リアリティ）。海軍は新スライダーを足さず Power.Military（陸海合算）から地理で創発分離 ---
+    // --- B-1 海軍力・制海権・距離（§B 軍事リアリティ） ---
     public double SkillUpkeepThreshold = 0.5;      // 平時にこの維持費を超えると熟練度が育ち、下回ると錆びる（作者仕様「50%以上で増加、以下で減衰」）
     public double SkillGainRate = 0.02;            // 熟練度の四半期あたり獲得率（閾値超過分×これ）
     public double SkillWarGain = 0.05;             // 戦争中（内戦含む）の四半期あたり獲得率＝実戦は訓練に勝る
@@ -119,10 +119,10 @@ public sealed partial class Coefficients
 
 
 
-    public double ClearingIdleSearchQuarters = 4;   // ClearingIdleSearchQuarters（②・N）：前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
-    public double ClearingPartnerScope = 4;   // ClearingPartnerScope（①・K）：四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買い、
-    public double ClearingIdleThrottledScan = 1;   // 番でない眠る行は潜在量の加算（BilateralMarket の potNew）の手前で飛ばされる＝LastTradePotential は番の行が見た分だけに過小に記帳され
-    public double ClearingIdlePotentialReweight = 1;
+    public double ClearingIdleSearchQuarters = 4;   // 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
+    public double ClearingPartnerScope = 4;   // 四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買う
+    public double ClearingIdleThrottledScan = 1;   // 番でない眠る行も LastTradeThrottle が 1 未満なら起こして売り手を探す（>0 で有効）
+    public double ClearingIdlePotentialReweight = 1;   // 番の行の潜在量を N 倍に数える（>0 で有効）
 
     public const int GameQuarters = 668;                     // ゲーム全期間＝四半期数（1783/01/01→1950/01/01＝167年・1950延長2026-09-21作者裁定＝旧604（1934拡張2026-07-19）から+64四半期。selfplay/プローブの正準の長さ）
     public const int FidelityQuarters = 524;                 // 史実忠実度の主指標の断面＝Q524（1914年1月1日＝1913年の締め）

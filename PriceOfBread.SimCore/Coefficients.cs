@@ -25,7 +25,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     // === テーマH（産業組織・固定資本・住宅）===
     public double InventoryAdjustGain = 0.1;     // メッツラー在庫循環＝在庫についての期待
     public double DesiredInventoryCover = 1.0;   // 望ましい在庫＝これ×LastDemand（TargetStockBufferと一致＝定常でギャップ0）
-    public double TargetStockByDemand = 1.0;   // (1510) c167tf 旗 1（不具合の直し）：在庫の目標を需要に比例させる（目標＝TargetStockBuffer×需要・望ましい在庫＝DesiredInventoryCover×需要＝下の床を目標と望ましい在庫から外す）。0＝旧の max(床, …)
+    public double TargetStockByDemand = 1.0;   // 1＝在庫の目標を需要に比例させる（目標＝TargetStockBuffer×需要・望ましい在庫＝DesiredInventoryCover×需要＝下の床を目標と望ましい在庫から外す）。0＝max(床, …)
     public double TargetStockFloor = 1.0;    // 在庫目標の下限（需要≈0でのゼロ除算回避）＝「量として意味を持たない」の既存の物差し（下の幻の生産のスナップもこの実用スケールを流用する）
     public int ClearingsPerYear => Calendar.MonthsPerYear;   // 国際清算の年あたり回数（年換算の単位ヘルパー）
     public int MonthsPerClearing => 1;                    // 1清算が覆う月数（月割の単位ヘルパー）
@@ -84,27 +84,27 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double LivingRefSpeed = 0.03;              // 参照点が今の生活水準へ寄る四半期速度（半減期≒6年＝「暮らしの慣れ」）
     public FractionPerQuarter MilitancySpeed = FractionPerQuarter.FromQuarter(0.30);              // 闘争度（ストック）の追従速度σ＝半減期5.8か月
     public int ElectionIntervalQuarters = 16;         // 議会選挙の間隔（四半期）
-    public double NonElectiveSeatsEmpty = 1;          // 0＝非選挙の政体は毎期 議席＝得票の写し（今のまま）
-    public double ParliamentSeatsWithoutGap = 1;      // 1＝開院の条件を思想の有無へ（空席の四半期を閉じる）・0＝旧（選挙の後 1 四半期から開院）。(1118) 2026-11-14 点火
+    public double NonElectiveSeatsEmpty = 1;          // 1＝非選挙の政体の議席を空にする・0＝毎期 議席＝得票の写し
+    public double ParliamentSeatsWithoutGap = 1;      // 1＝開院の条件を思想の有無へ（空席の四半期を閉じる）・0＝選挙の後 1 四半期から開院
     public Share PartyDominanceThreshold = new(0.6);      // 一党支配と見なす議席シェアの閾値（これ超で多元性が崩れ始める）
     public double DominanceLegitimacyErosion = 0.05;  // 一党支配が正統性を削る強さ（支配＝多元的正統性の喪失→権威主義へ漂流）
-    public double DominanceInstabilitySatisfaction = 0.43;   // これ超の満足した国では
+    public double DominanceInstabilitySatisfaction = 0.43;   // 大衆の満足度がこれ未満の時だけ一党支配が正統性を削る
     public double ConstMonarchyErosion = 0.02;       // 立憲君主制：議会の反王党派（自由+社会の議席）が王冠の正統性を削る＝議会優勢→共和へ（君主の形骸化）
     public double ParliamentLawWeight = 1.2;          // 法案可決/スライダー律速に効く議席の重み（議席×党選好を NetSupport/OpposingPower に加算）
     public Share LandReformRentCap = new(0.3);            // 土地改革：RGO地代（地主取り分）の上限（地代>0.3の国を再分配。小作0.5も自作0.3へ）
     public Share SerfEmancipationRentCap = new(0.5);      // 農奴解放：地代の上限（農奴制1.0→小作0.5へ。自作/小作の国＝既に0.5以下には効かない＝農奴国だけ解放）
     public double CornLawImportPenalty = 1.0;         // 穀物法：主食の輸入閾値への上乗せ（高関税相当＝輸入を阻む→国内パン高騰）
-    public double FamineDriveGain = 30.0;    // 飢餓の駆動の利得＝落ち込み D が起点を超えた分の傾き（導出は上＝1/(D の p95 中央値 − p90 中央値)）
-    public double FamineDropOnset = 0.07;    // 飢餓の駆動の起点＝平常 FoodRef からの落ち込み D がこれを超えると駆動>0（導出は上＝観測5カ国の D の p90 の中央値 0.0687）
+    public double FamineDriveGain = 30.0;    // 飢餓の駆動の利得＝落ち込み D が起点を超えた分の傾き（1/(D の p95 中央値 − p90 中央値)）
+    public double FamineDropOnset = 0.07;    // 飢餓の駆動の起点＝平常 FoodRef からの落ち込み D がこれを超えると駆動>0（観測5カ国の D の p90 の中央値 0.0687）
     public double WantWeight = 0.8;                   // 不満(1-充足)の闘争度寄与（満たされた階級は穏健＝改革派）
     public double PoliticalDistanceWeight = 0.25;     // 政治の空間モデル：意識×dist(POPの理想点, 現政体座標) の闘争度寄与（旧 VoiceWeight＝参政権ギャップの一般化＝4軸全体の乖離）
-    public double DiscontentLawGap = 0.0;   // 読み手は Politics.Discontent 1箇所
-    public double SatReadersToDiscontent = 1.0;   // (1435) c154sd で 1 に点火（3 回目・腕 B の木・(1398)・(1422) の 1・2 回目は外した）。(1371) c145rv 旗（0＝旧の式・1＝不満度 D＝Clamp01(WantWeight×Pos(R−s))で声の項を抜き、参加と思想は D だけを読む）
-    public double FactionFloorByRegion = 1.0;   // (1435) c154sd で 1 に点火（腕 B の木）。旗（0＝勢力の足切り MinSizeFraction×国の人口・1＝MinSizeFraction×組の州の人口）。読み手は FactionSnapshot.Floor 1 本
-    public double FactionStrengthByMilitancy = 1.0;   // (1435) c154sd で 1 に点火（腕 B の木）。旗（0＝強さ Size×AvgMilitancy×結束×声の無さ・1＝FightHeads〔Σ N M〕×AvgMilitancy〔Σ N M²÷Σ N M〕×結束×声の無さ）。読み手は Politics.FactionStrength と Factions.Step
-    public double FiscalStressBufferMonths = 5.0;     // 国庫がこれを下回るほど逼迫度→1（旧＝絶対額50,000固定を53カ国へ一律適用＝小国が恒久破産モード・大国は無風の規模非中立）
+    public double DiscontentLawGap = 0.0;   // 0＝不満度の距離を政体座標との距離で測る・0 超＝法の隔たり（PolicyPreferences.LawGap）で測る
+    public double SatReadersToDiscontent = 1.0;   // 1＝不満度 D＝Clamp01(WantWeight×Pos(R−s))で声の項を抜き、参加と思想は D だけを読む・0＝声の項を含む式
+    public double FactionFloorByRegion = 1.0;   // 0＝勢力の足切り MinSizeFraction×国の人口・1＝MinSizeFraction×組の州の人口
+    public double FactionStrengthByMilitancy = 1.0;   // 0＝強さ Size×AvgMilitancy×結束×声の無さ・1＝FightHeads〔Σ N M〕×AvgMilitancy〔Σ N M²÷Σ N M〕×結束×声の無さ
+    public double FiscalStressBufferMonths = 5.0;     // 国庫の緩衝の月数（利払い＋行政＋軍の請求×これ）
     public double SuffrageConcession = 1.0;           // 革命脅威下でエリートが参政権拡大に譲歩する強さ（trad/modern の反対 −1 に threat×これを加算）
-    public double LawPrefSinglePeaked = 1;            // (1323) c138lp 旗（2026-11-23 腕 B の木で 1）：法の好みの向き。0＝後退の好み＝拡大の好みの符号の反転。1＝単峰の一貫性＝段 k→k−1 の好み＝−（段 k−1→k の好み）＝Pref の段に依る項（Suffrage の近代エリート・Inheritance の段の大きさ・MonetaryStandard の銀）を後退の向きでは 1 段下で読む（PolicyPreferences.Pref の back）
+    public double LawPrefSinglePeaked = 1;            // 法の好みの向き。0＝後退の好み＝拡大の好みの符号の反転。1＝単峰の一貫性＝段 k→k−1 の好み＝−（段 k−1→k の好み）＝Pref の段に依る項（Suffrage の近代エリート・Inheritance の段の大きさ・MonetaryStandard の銀）を後退の向きでは 1 段下で読む（PolicyPreferences.Pref の back）
     public double ModernEliteSubCensusVoice = 0.3;    // 倍率排除②：制限選挙(Census)未満での近代エリート（ブルジョワ）の実効発言権
     public double IdeologyVoiceFloor = 0.7;           // 倍率排除②：国民イデオロギー集計で参政権ゲート外の層が持つ最低寄与（公共圏の機運）
     public double ReactionFromLoss = 0;   // （日本固有ではなく全世界＝識字を読む全ての量に効く）
@@ -117,13 +117,13 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     // --- 革命ダイナミクス（便乗・失脚・軍事クーデター。仏革命の再現＋専制の不安定化＋政体の多様化）---
     public double BandwagonSensitivity = 0.45;        // 便乗の勢い＝(改革派+急進派)/保持力×これ（0..1）
     public double BandwagonWeight = 0.32;             // 勢いある運動が無学な民の政治意識を引き上げる強さ（教育に依らず＝専制の安定を崩す）
-    public double RevolutionTerror = 0.25;             // 旧R5(全失脚革命に適用)は◎−4で保留したがタスクBは的を絞り再挑戦：革命で失脚した旧支配層（Closed＝貴族聖職／ProletarianDictatorshipではModernEliteも）のPOPを
+    public double RevolutionTerror = 0.25;             // 革命で失脚した旧支配層（Closed＝貴族聖職／ProletarianDictatorshipではModernEliteも）のPOPから、人口・貯蓄・国債保有のこの割合を奪う
     public double CivilWarLandslideRatio = 1.8;       // 動員が治安維持力×これ未満＝拮抗→首都の蜂起（首都の分離独立＝戦争の形の内戦）／超＝圧勝で即フリップ
     public double SecessionPressureScale = 1.0;       // 分離圧力＝関税乖離(0..2)×州平均闘争度×これ
     public double CultureSecessionWeight = 1.0;       // 同一/未設定で0＝較正中立＝多民族帝国(墺洪/オスマン)の分裂を文化ラベルから創発
     public double SecessionThreshold = 1.43;          // 分離圧力(最大2)がこれ超＋中央の保持力を上回ると離脱（高め＝極端な乖離×極端な不満のみ＝稀）
     public double SecessionHoldPerPop = 0.000005;      // 中央の保持力＝治安維持力×正統性をこれ×人口で割る（大国ほど辺境を抑えにくい）
-    public double SecessionTreasuryByMoney = 1;       // (1318) c137ak 2026-11-23 点火（腕 B の木）：1＝分離の建国の国庫の分与を移る州の貯蓄の和÷親の貯蓄の和で（どちらかの和が 0 以下なら 0）・0＝今（移る州の人口÷親の人口）
+    public double SecessionTreasuryByMoney = 1;       // 1＝分離の建国の国庫の分与を移る州の貯蓄の和÷親の貯蓄の和で（どちらかの和が 0 以下なら 0）・0＝移る州の人口÷親の人口
 
     // --- 画一的な政体遷移（イデオロギー駆動）。支持(政体)=国民イデオロギー集計·親和。引力点-現政体>保持力で遷移 ---
     public double PolityInertia = 0.4;           // 保持力＝PolityInertia×正統性

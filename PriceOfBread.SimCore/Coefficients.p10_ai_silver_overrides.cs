@@ -4,13 +4,13 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class Coefficients
 {
-    // ==== 鋼市場AI側 2026-08-16（docs/202608/20260816_鋼市場診断_部分完了.md 修正#1〜#5・実装節＝同docの末尾）====
+    // ==== ファシズム・特権・内戦・ギルドの係数 ====
 
 
-    public double FascismGate = 0.5;                   // 主フラグ：0でファシズムのイデオロギーシェアが常に0＝恒等／>0で創発の強さ（eraFasc×mil×(反動+ナショ)に乗る＝(640) で dev を消した）
+    public double FascismGate = 0.5;                   // 0でファシズムのイデオロギーシェアが常に0／>0で創発の強さ（eraFasc×mil×(反動+ナショ)に乗る）
     // --- 国家アイデンティティ（変名・formable・2026-07-12・点火済み2026-07-27）---
 
-    public double PrivilegeLedgerEnabled = 0.0;   // 0＝決着は従来の二値（挑戦力 > 治安維持力+民兵 で反乱勝利）＝厳密恒等／1＝州が陣営を選び、両陣営が州を保持したまま拮抗すれば国が2つに割れる
+    public double PrivilegeLedgerEnabled = 0.0;   // 0＝決着は二値（挑戦力 > 治安維持力+民兵 で反乱勝利）／1＝州が陣営を選び、両陣営が州を保持したまま拮抗すれば国が2つに割れる
     public double PrivilegeStripMilitancy = 0.0;   // 0＝加算なし（恒等）
     public double PrivilegeMonopolyInLedger = 0.0;   // 0＝記帳なし＝恒等
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
@@ -18,8 +18,8 @@ public sealed partial class Coefficients
     public double GuildLawGate = 0.0;   // 主ゲート＝法が動く（Government/AI目標/要求経路/UI）
     public double GuildRentPremium = 0.0;   // 取り分＝職人の自営レシピの財への上乗せ（買い手価格×これ×法の度合×職人の供給シェア＝消費者→職人・台帳へ）
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====
-    public double FactionRejectionMutation = 0.5;   // 0＝拒否カウンタは積むだけ＝読み手なし＝厳密恒等
-    public double FactionMergeRangeKm = 800.0;   // 0＝1命令も走らない＝厳密恒等
+    public double FactionRejectionMutation = 0.5;   // 拒否カウンタの重み（Politics の蜂起の不満の項）
+    public double FactionMergeRangeKm = 800.0;   // 勢力の合流の距離の上限（0＝合流しない）
     public Share FactionMergeCohesionGain = new(0.5);   // 合流時に勝者へ継ぎ足す結束の割合（FactionMergeRangeKm>0のときのみ読む）
     // --- 王権議会P2＝ラベル導出化（2026-07-11・点火済み）---
     public double ConstitutionalControlFloor = 0.45;   // 立憲化の床：ParliamentControl≥これで立憲/共和ラベル（下賜0.3<床＝弱い議会ではラベル不変＝プロイセン/明治型の自然点）

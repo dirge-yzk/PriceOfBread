@@ -12,9 +12,9 @@ public sealed partial class Coefficients
     public double DepressionScrapRate = 0.06;       // 閾値超ドローダウン1あたりの月次・追加工業化減価（0で無効）
     public Share DepressionScrapThreshold = new(0.20);  // これ未満のドローダウンでは資本廃棄なし（通常の景気循環では工場は壊さない・大恐慌のみ）
     public double LandedPowerCapitalization = 8000;   // 土地は政治力ではあるが流動的な購買力ではない
-    public double PrivateAbsorptionBlend = 1.0;   // 速度を絞る＝天井なし＝デッドロックなし（敵対審査の推奨形）
-    public double ClosedWealthMultiple = 1.0;     // 1.0で旧と厳密恒等
-    public double[] LiteracyOddsByClass = [0.85 / 0.15, 0.80 / 0.20, 0.08 / 0.92, 0.25 / 0.75, 0.60 / 0.40, 0.80 / 0.20, 0.85 / 0.15, 0.70 / 0.30, 0.45 / 0.55, 0.30 / 0.70];   // 値＝旧の全国共通のテンプレ（world.json の41〜45国が置いていた 0.85/0.80/0.08/0.25/0.60/0.80/0.85 と直書きの商人 0.70・職人 0.45・使用人 0.30）t をオッズ t/(1−t) …
+    public double PrivateAbsorptionBlend = 1.0;   // 0 超で民間の投資の伸びに技師と情報流通の吸収の因子を掛ける（TechEducation.AbsorptionOf）
+    public double ClosedWealthMultiple = 1.0;     // 貴族・聖職の富の倍率
+    public double[] LiteracyOddsByClass = [0.85 / 0.15, 0.80 / 0.20, 0.08 / 0.92, 0.25 / 0.75, 0.60 / 0.40, 0.80 / 0.20, 0.85 / 0.15, 0.70 / 0.30, 0.45 / 0.55, 0.30 / 0.70];   // 階級ごとの識字のオッズ t/(1−t)（t＝0.85/0.80/0.08/0.25/0.60/0.80/0.85/0.70/0.45/0.30）
     public FractionPerMonth IndInvestmentFrac = new(0.05);       // 投資家（資本家）が貯蓄からこの割合まで投資に回せる（affordability 上限）
     public double IndInvestmentSpeed = 0.012;     // 投資の速さ（純収益→建設需要への換算）
     public double IndPerConstruction = 0.01;      // 建設1単位が工業化度を上げる量（要較正）
@@ -23,8 +23,8 @@ public sealed partial class Coefficients
     public Share FactoryMaterialFrac = new(0.6);      // プレイヤーの工場建設費のうち材料（鋼・機械・セメント・製材）に充てる割合
     public double ConstructionLaborWageFrac = 0.67; // 投資家/国家の建設：材料費×これを工賃として工員へ（材料6:工賃4の比＝投資にも工賃が乗る）
     public double FactoryBuildPriceCeil = 2.5;   // 建設率の半減点：素材束価格/参照 がこの倍率で建設可能率=0.5（崖でなく中心）
-    public double FactoryBuildAffordSteep = 4;   // 点火2026-08-31＝16→4（清レポ＝16は「逓減の衣を着た崖」。4で束比3倍でも進捗が細く残る＝壁でなく逓減。ラウンドA実測でハーネス末端財の死蔵も解消）
-    public double FactoryStartAffordFloor = 0.15; // 点火2026-08-31＝0.5→0.15（清レポ4-1「建設の壁」＝後発国の束比3〜5倍で着工が離散的に不可能だった崖の是正。進捗側が同じ採算率で連続に絞るので床は低くて良い。旧World定数の係数化と同時）
+    public double FactoryBuildAffordSteep = 4;   // 採算の逓減の急さ（大きいほど崖に近い・4 なら束比 3 倍でも進捗が細く残る）
+    public double FactoryStartAffordFloor = 0.15; // 着工の採算の床（進捗側が同じ採算率で連続に絞るので低くてよい）
     public double FactoryMothballRate = 0.05;    // 建てた工場（倒産免除）の慢性赤字の垂れ流しを止める第4の動詞（施設は残る/倒産/休止/国有化）
     public double FactoryMothballMarginIn = 0.15; // 休止に入る慢性赤字の深さ（SmoothedMargin<−これ）
     public Share FactoryMothballCap = new(0.9);      // 休止できる床の上限割合（×民営持分。国営持分は休止しない＝国庫が支える既存設計の維持）
@@ -40,7 +40,7 @@ public sealed partial class Coefficients
         return 1.0 / (1.0 + System.Math.Pow(ratio / FactoryBuildPriceCeil, FactoryBuildAffordSteep));
     }
     public double FactoryBuildPriceGateScale = 1.0;   // 工事の進捗と素材需要の採算ゲートを軍需の PriceAfford と同じ式で混合（1＝旧恒等・0＝価格を見ずに工事が進み素材を相場で買う＝需要が立つので生産と輸入が応える）
-    public double FactoryBuildProgress(double cpuNow, double cpuRef, double priceLevel)   // 復活は git の履歴から
+    public double FactoryBuildProgress(double cpuNow, double cpuRef, double priceLevel)
     {
         double a = FactoryBuildAfford(cpuNow, cpuRef);
         return FactoryBuildPriceGateScale < 1.0 ? 1.0 - System.Math.Max(0, FactoryBuildPriceGateScale) * (1.0 - a) : a;
@@ -52,7 +52,7 @@ public sealed partial class Coefficients
     public double ScaleEconomyGain = 0.3;         // 規模ボーナスの最大上乗せ（飽和値。0で無効＝従来）
     public double ScaleEconomyHalf = 1.5;         // 規模ボーナスが半分に達する u（産出/自国需要）
     public double RefrigerationEffect = 0.7;      // 完全な冷蔵で生鮮の腐敗が下がる最大割合（0で無効）
-    public double IndCapitalCost = 0.7;           // 投資の資本コスト（D1腕=0.45の顛末は IndDepreciation の注記を参照）
+    public double IndCapitalCost = 0.7;           // 投資の資本コスト
     public double IndTechLeverage = 2.4;          // 技術が工業化の収益を高める強さ（高技術国ほど高工業化＝国ごとの差を生む）
     public double ConsSteel = 1.0;   // 工場建設が食う束の鋼の量（鋼＋機械＋セメント＋製材）
     public double ConsMachine = 0.15;
@@ -84,7 +84,7 @@ public sealed partial class Coefficients
     public double OpportunityWageWeight = 0.2;       // 州の労働価格プレミアム（1人あたり月次所得の対国平均比＝Region.WagePremium）1あたり移民機会の上乗せ（Opportunity ×(1+これ×(premium−1))）
 
     // --- 外交・戦争（§6.1 国際層）---
-    public double HighTensionBand = 100.0;   // AI だけの旧経路（即時 AddTension ±6・ならし無し）と、その量 InsultTension=6・AI だけの乱数 InsultChance=0.35/四半期（検討 F 群の時間定数の兄弟）を削除した
+    public double HighTensionBand = 100.0;   // 高緊張帯の下限（これ未満だけ緊張が薄れる）
     public double TensionDecay = 0.42;            // 平時の緊張の自然減（月）
     public double FriendlyTensionMax = 20;        // これ未満＝友好（同盟の条件）
     public double RivalTensionThreshold = 40;     // これ超＝ライバル（共通の敵）
@@ -96,8 +96,8 @@ public sealed partial class Coefficients
     public double AntiHegemonJoinFactor = 0.6;    // 敵が覇権のとき同盟国の参戦閾値をこの倍率に下げる（皆で覇権に雪崩れ込む）
     public double HegemonContainmentTrade = 0.40; // 封じ込めで覇権国が失う交易アクセス＝これ×脅威超過（0で無効）
     public double HegemonContainmentMax = 0.55;   // その上限（交易アクセス floor 0.1 まで落とさず・最大でも交易の約半分まで）
-    public double PromotionGateOwnSchooling = 0.15;   // 「押し合いの累積」と「運の累積」へ分解した行を年表へ出す
-    public double ImmigrationAbsorbExponent = 2.0;   // 0=現行と厳密恒等（休眠）
+    public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(高等教育の充足, これ×本人の学校の充足)（0 で高等教育だけ）
+    public double ImmigrationAbsorbExponent = 2.0;   // 受け入れ能力＝(食の充足×住居の充足)^これ（0 以下で 1＝絞らない）
     public double ScarceMineralOnlySulfur = 1.0;   // 1で硫黄5のみを対象にする
     public double SulfurFromPyriteProductivity = 0.7;   // 硫黄法比の生産性（黄鉄鉱法は歩留まりが低い＝高コスト）
     public double SilverRushEnabled = 0.0;   // 0＝表の銀の行を置かない（西部の銀は非産地の0.4のまま）＝旧と同じ
@@ -113,9 +113,9 @@ public sealed partial class Coefficients
     public double ArmsWarWearScale = 1.0;         // 戦闘消耗＝摩耗に (warMult−1)×これ を上乗せ（1.0＝9倍戦時は摩耗9倍）
     public double TrenchDefenseWeight = 0.5;   // 塹壕の防御の重み（装備が戦場に残る ArmsStock と対で意味を持つ）
     public FractionPerMonth WarPushSpeed = new(0.10);            // 戦争スコアの押し合い速度（月・押しの割合1あたり・(1408) 項 4 で型を付けた＝読み手は Close(押しの割合)）
-    public double SeaInvasionControlMin = 0.65;   // ＋精密化「厳密には、海戦で閾値に勝たない限り上陸はできない＝陸戦は起きるが、その被害は民間には出ない」
-    public double WarDeclareTension = 140.0;      // 屈服経路（AISubmitMilRatio=3.0）の開通で一方的な組合せは戦わずに折れる＝旧140へ戻し互角の対立だけが戦争へ（160は屈服なし時代の戦争過多対策だった）
-    public Share MobilizationConscriptFrac = new(0.22);   // 既存のDrawFromPoolで非兵士POPを兵士へ変換＝代償は自然（労働喪失で経済悪化・兵増で戦死増・国民意識ゲートで低NC国は届かない）
+    public double SeaInvasionControlMin = 0.65;   // 海戦で閾値に勝たない限り上陸できない（陸戦は起きるが被害は民間に出ない）
+    public double WarDeclareTension = 140.0;      // 宣戦の水準の緊張（一方的な組合せは屈服で折れるので互角の対立だけが戦争へ進む）
+    public Share MobilizationConscriptFrac = new(0.22);   // 総動員の時の徴兵の割合（働き盛りの男の 22%）
     public double ConcedeTensionTarget = 110.0;   // 最後通牒で「要求を受け入れる」＝緊張をこの値へ下げて開戦を回避（WarDeclareTension=140未満）
     public double TensionPopupThreshold = 70.0;   // 緊張ポップアップを出す内部緊張の閾値（同ランク列強と）＝宣戦閾値の半分（WarDeclareTension=140）
     public RatePerMonth WarExhaustionRatePerMonth = new(0.03);       // 総動員の上限（MobilizationConscriptFrac＝働き盛りの男の22%）まで動員した国の月の基礎
@@ -132,7 +132,7 @@ public sealed partial class Coefficients
     public double PostWarTension = 38;            // 講和後の緊張の置き直し値
     public Share ReparationGdpFraction = new(0.2);    // 賠償金＝敗者GDP×戦勝点×これ
 
-    // --- 戦争熱／膨張意欲（案Y・植民地獲得を許容する国内世論。段B＝計算と累積のみ／消費は段Cで配線。値は暫定でsweep対象） ---
+    // --- 戦争熱／膨張意欲（植民地獲得を許容する国内世論） ---
     public double WarFeverMilitarism = 0.4;   // ×好戦世論の公共圏（報道自由度×識字×都市化×対外屈辱∈[0,1]）
     public double WarFeverMilSpend   = 0.5;   // ×軍事費(0..1)
     public double WarFeverNoble      = 0.3;   // ×伝統支配層の力（将校貴族＝旧支配層ブロック）
@@ -142,14 +142,14 @@ public sealed partial class Coefficients
     public double ExpansionWillGrowth   = 0.5;   // 四半期あたりの累積率 ×(戦争熱-閾値)
     public double ExpansionWillCap      = 10.0;  // 膨張意欲の貯蓄上限（連続侵略の原資上限）
 
-    // --- 能動侵略の要件（段C・案Y。値は暫定でsweep対象） ---
+    // --- 能動侵略の要件 ---
     public double InvadeShipsBase         = 60.0;  // 遠征に要る船（帆船+汽船）の基礎在庫
     public double InvadeMilitaryFactor    = 1.2;   // 自軍の実効戦力が標的軍事力×これ以上で挑める
     public double InvadeCannedBase        = 20.0;  // 遠征軍の携行糧食（缶詰）の基礎在庫＝全侵略で必須（兵站。缶詰は元来軍隊向けの発明）
     public double InvadeCannedPerMilitary = 20.0;  // ＋標的の軍事力に比例（大遠征ほど多く食う＝糧食産業を太らせる動機）
     public double ProximityTensionRange   = 3000.0; // この距離(km)内の列強が反応（隣接で最大、距離に比例して減衰）
     public double ProximityTensionMax     = 35.0;   // 隣接(距離0)時の緊張上乗せ
-    public double OpiumExportPressureTension = 40.0;    // 「緊張が高い」とみなす閾値（Tension は 100 で宣戦水準）
+    public double OpiumExportPressureTension = 40.0;    // 「緊張が高い」とみなす閾値
     public double OpiumExportPressureThreshold = 1.2;   // 外圧の合計がこれを超えたら輸出を禁じる（TradeWeight の和＝交易上の重み）
     public Share InterestCapitalization = new(0.0);   // 未払い利息を残高へ繰り入れる比率
     public double PaySalesToProducerBook = 1;   // (1228) c124bk 旗：1＝InternationalMarket.PaySales の代金を生産者の帳へ（LastRevenue に代金・LastCost に賃金の分＝損益の増えは地代）。0＝帳は国内の売上だけ（番人 PaySalesProducerBookTests）

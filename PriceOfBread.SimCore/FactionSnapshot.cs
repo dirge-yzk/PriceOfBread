@@ -22,7 +22,7 @@ public static class FactionSnapshot
         => ComputeClusters(w, countCost, null);
 
     /// <summary>(1435) 組の並び（大きさの降順）と同じ順に、組ごとの戦う頭数 Fight＝Σ N M・Σ N M²・組の州の人口 RegionPop（Region.SumPopulation と同じ和）を <paramref name="extras"/> へ足す。
-    /// 組の POP は参加 π&gt;0 の POP（π を掛けない）。Size と MilSum は旧のまま。</summary>
+    /// 組の POP は参加 π&gt;0 の POP（π を掛けない）。Size と MilSum も π を掛けない和。</summary>
     internal static List<(Region Region, int Bloc, int Ideo, double Size, double MilSum)> ComputeClusters(World w, bool countCost,
         List<(double Fight, double FightSq, double RegionPop)>? extras)
     {
@@ -43,7 +43,7 @@ public static class FactionSnapshot
                 if (!(part > 0)) continue;
                 var (bloc, ideo) = BlocIdeo(p);
                 var key = (r.Id, bloc, ideo);
-                double mil = p.Militancy, nm = p.Size * mil;   // (1435) 闘争度は 1 回だけ読む（旧の MilSum の 2 か所の読みを同じ値の局所へ）
+                double mil = p.Militancy, nm = p.Size * mil;   // 闘争度は 1 回だけ読んで局所に持つ
                 if (clusters.TryGetValue(key, out var cur))
                     clusters[key] = (cur.Region, cur.Size + p.Size * part, cur.MilSum + mil * p.Size * part, cur.Fight + nm, cur.FightSq + nm * mil);
                 else { clusters[key] = (r, p.Size * part, mil * p.Size * part, nm, nm * mil); order.Add(key); }
