@@ -55,7 +55,7 @@ public sealed partial class Coefficients
     public double RegimeRecordSuccessTenureGate = 20.0;  // 正の信認が満額になる在任年数（長期成功のみ信認へ寄る＝始まったばかりの形態は実績を持てない）
     public double RegimeRecordDecay = 0.00346;     // 実績の四半期減衰率（半減期50年＝2世代・ユーザー指定）
     public double RegimeTrackRecordWeight = 0.3;   // 主フラグ：Transition の各政体支持へ符号付き乗数 (1+これ×実績) を掛ける＝信認された形態は選ばれ/粘り、失望された形態は避けられる
-    public double UnificationV1Only = 1.0;   // 低満足popが嗜好品アヘンを消費→州の依存ストック→労働/満足ペナルティ＋対外流出→輸入禁止の法→輸出国と緊張→戦争は既存機構
+    public double UnificationV1Only = 1.0;   // 正＝統一の候補を Formations.UnificationV1 の 3 名（北ドイツ連邦・ドイツ・イタリア）の規則に限る・0＝全ての名乗りの規則（Formations.InUnificationScope＝AI・プレイヤー・計器 formation2_s が同じ口）
     public Share UnificationNatioShare = new(0.25);     // ナショナリズムの国民シェア閾値（Ideologies.National[4]＝エリートの熱が統一の燃料）
     public double NationalismFromDispersion = 1;   // 正＝自由主義の意識の項 2.5×意識×進歩を州の札の f＝1−最大の国（主の文化を問わない）の X÷世界の X で自由主義（1−f）と民族主義（f）へ分ける（Ideologies.BuildCultureSplit が四半期の末に盤面から導く）
     public double UnificationWarWeary = 1;         // 正＝攻め手の WarExhaustion＞WarWearyThreshold なら統一の宣戦を塞ぐ（Formations.UnificationWarBlock・AI とプレイヤーが同じ判定）
