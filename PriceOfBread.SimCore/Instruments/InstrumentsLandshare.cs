@@ -37,7 +37,7 @@ public static partial class Instruments
     /// 〔履歴 InstrumentsLandshare.cs#3〕
     /// </summary>
     internal static int LsSlots(double[] ls) => ls.Length == 5 ? 4 : ls.Length;
-    internal static double LsW(World w, double[] ls, int k) => ls.Length == 5 ? ls[k] / (1.0 - ls[4]) : ls[k];
+    internal static double LsW(double[] ls, int k) => ls.Length == 5 ? ls[k] / (1.0 - ls[4]) : ls[k];
 
     /// <summary>
     /// 〔履歴 InstrumentsLandshare.cs#4〕
@@ -162,7 +162,7 @@ public static partial class Instruments
                 g.Pre ??= new double[np];
                 if (g.Pre.Length < np) System.Array.Resize(ref g.Pre, np);
                 if (ls is null) g.Pre[s.OwnerPopIndex] += rent;
-                else for (int k = 0, nk = LsSlots(ls); k < nk; k++) if (ls[k] > 0) g.Pre[LsRecipient(r, s, k, ref a.Fallback)] += rent * LsW(w, ls, k);
+                else for (int k = 0, nk = LsSlots(ls); k < nk; k++) if (ls[k] > 0) g.Pre[LsRecipient(r, s, k, ref a.Fallback)] += rent * LsW(ls, k);
             }
             return;
         }
@@ -174,12 +174,12 @@ public static partial class Instruments
             if (endow) a.QMinEndow += rent; else { a.QMinNonEndow += rent; a.QMinByOwner[ownerCls] += rent; }
         }
         if (ls is null) g.Exp[ownerCls] += rent;
-        else for (int k = 0, nk = LsSlots(ls); k < nk; k++) if (ls[k] > 0) g.Exp[LsClass(r.Pops[LsRecipient(r, s, k, ref a.Fallback)].ClassId)] += rent * LsW(w, ls, k);
+        else for (int k = 0, nk = LsSlots(ls); k < nk; k++) if (ls[k] > 0) g.Exp[LsClass(r.Pops[LsRecipient(r, s, k, ref a.Fallback)].ClassId)] += rent * LsW(ls, k);
         var d = a.Data;
         if (d is not null && !endow && r.Pops[s.OwnerPopIndex].ClassId == PopClass.Noble)
         {
             long dummy = 0;
-            for (int k = 0, nk = LsSlots(d); k < nk; k++) if (d[k] > 0) g.Dat[LsClass(r.Pops[LsRecipient(r, s, k, ref dummy)].ClassId)] += rent * LsW(w, d, k);
+            for (int k = 0, nk = LsSlots(d); k < nk; k++) if (d[k] > 0) g.Dat[LsClass(r.Pops[LsRecipient(r, s, k, ref dummy)].ClassId)] += rent * LsW(d, k);
         }
         else g.Dat[ownerCls] += rent;
     }
@@ -211,7 +211,7 @@ public static partial class Instruments
         if (s.OwnerPopIndex < 0 || s.OwnerPopIndex >= r.Pops.Count) return;
         var ls = s.LandShares;
         if (ls is null) a.MExpSlot[LsClass(r.Pops[s.OwnerPopIndex].ClassId)] += rent;
-        else for (int k = 0, nk = LsSlots(ls); k < nk; k++) if (ls[k] > 0) a.MExpSlot[LsClass(r.Pops[LsRecipient(r, s, k, ref a.Fallback)].ClassId)] += rent * LsW(w, ls, k);
+        else for (int k = 0, nk = LsSlots(ls); k < nk; k++) if (ls[k] > 0) a.MExpSlot[LsClass(r.Pops[LsRecipient(r, s, k, ref a.Fallback)].ClassId)] += rent * LsW(ls, k);
     }
 
     /// <summary>月の閉じ（Instruments.MonthClose の頭・その月の全ての州の EconomyStep と不在地主の送金の後）：期待と data と実際を比べ、四半期の和へ足す。</summary>
