@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 //   formation2_s の maxX・fX は形 A′（X の人口が最大の 1 国）・maxXMain・fXMain は形 A（主の文化が X の国の中の最大）。natCulture は記録（旗 C は入れていない）。
 //   tensionwhy_s（四半期の末・列強〔RankOf＝Great〕を含む組で緊張 1 以上）：緊張の終値と理由ごとの内訳（Diplomacy.TensionBreakdown＝読むだけの公開の口）。記録用＝門に使わない。
-//   formation2_s（四半期の末・国×統一の規則〔UnificationV1〕）：必要州の直接と従属の数・国の全体と規則の文化の州だけの民族主義の取り分・文化の f（最大の国の X と世界の X）・攻め手の厭戦。
+//   formation2_s（四半期の末・国×統一の規則〔Formations.Enumerate のうち Formations.InUnificationScope が通す物＝UnificationCandidate と同じ口・規則の範囲は計器に写さない〕）：必要州の直接と従属の数・国の全体と規則の文化の州だけの民族主義の取り分・文化の f（最大の国の X と世界の X）・攻め手の厭戦。
 //   unifwar_s（統一の宣戦の可否の評価ごと＝Formations.UnificationWarBlock の口）：旧の規則（標的・交戦・同盟）と新の規則（＋攻め手の厭戦）の判定を同じ盤面で計器が自分で組み、エンジンの判定と並べる。
 //   計器は Formations と Ideologies の関数を呼ばない（州の札・持ち主・POP・欄を自分で数える）。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。
 public static partial class Instruments
@@ -81,9 +81,9 @@ public static partial class Instruments
             var w = n.World;
             if (w.SelfPower is not { } p) continue;
             var c = w.Coef;
-            foreach (var rule in Formations.Rules)
+            foreach (var rule in Formations.Enumerate())
             {
-                if (System.Array.IndexOf(Formations.UnificationV1, rule.NewName) < 0 || rule.Tier <= p.FormationTier) continue;
+                if (!Formations.InUnificationScope(rule, c) || rule.Tier <= p.FormationTier) continue;
                 if (!Formations.IdentityEligible(p, rule)) continue;
                 int direct = 0, dep = 0;
                 foreach (var name in rule.RequiredAll)

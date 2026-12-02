@@ -334,13 +334,16 @@ public static class Formations
 
     public static readonly string[] UnificationV1 = ["北ドイツ連邦", "ドイツ", "イタリア"];
 
+    /// <summary>(1545) 統一の候補になりうる規則か（旗 UnificationV1Only が正なら UnificationV1 の 3 名だけ・0 なら全ての名乗りの規則）。UnificationCandidate と計器 formation2_s が同じ口を読む。</summary>
+    public static bool InUnificationScope(FormationRule r, Coefficients c) => !(c.UnificationV1Only > 0) || System.Array.IndexOf(UnificationV1, r.NewName) >= 0;
+
     public static FormationRule? UnificationCandidate(Diplomacy d, Power p, World w, Coefficients c)
     {
         if (p.Nation is null) return null;
         FormationRule? best = null;
         foreach (var r in Enumerate())
         {
-            if (c.UnificationV1Only > 0 && System.Array.IndexOf(UnificationV1, r.NewName) < 0) continue;
+            if (!InUnificationScope(r, c)) continue;
             if (r.Tier <= p.FormationTier) continue;
             if (!IdentityEligible(p, r)) continue;
             if (c.UnificationSkipFormed > 0 && FormedElsewhere(d, p, r)) continue;   // (1258) 同じ統一がもう成立した規則は候補にしない
