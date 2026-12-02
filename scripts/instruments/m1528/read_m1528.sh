@@ -2,6 +2,7 @@
 # (1528) 合流の読み手：挙動の線 c170rc（rc_read.py の A・B・C 段＝記録）と c170vd（paper_vd.py の R1〜R5・R4Y＝史実の桁の線・KTOP・LATER）と止める線と記録を合わせた木の腕（M・S11）で読む（m1515/read_m1515.sh の写し・rec_tf と sfbias を rc_read と paper_vd へ替えた・既定の道を今の基線 m1515 と KEEPNULL keep_1515 へ直した）。
 #   使い方: bash read_m1528.sh <ins（D:/ か E:/ の形）> <成績表（D:/ の形・無ければ -）> <基準の成績表（measurements/ の名）> <基準の生（D:/ か E:/ の形）> <タグ> <出力フォルダ（D:/ の形）> <種の起点 1|11>
 #   止める線の 100 倍の基準（m1515＝種 1〜10 は keep_1523/base_ins と同じ軌道・種 11〜20 は keep_1515/a11）とヌル腕（keep_1515/n1＝m1487 の軌道）は measurements/m1515_20261202/readM・readS11 と measurements/m1487_20261201/readN1 の stop906.txt・stop1330.txt を写す（台本は同じ版）。
+#   PVD＝paper_vd.py の道（vd を外した木〔枝 m1528b〕には無い＝origin/c170vd の写しを渡す）。
 #   線の門：rc・vd は単体の機構の試験（⓪ のフルスイート）と止める線。vd は史実の桁の線（paper_vd.py の R4Y・読み方は measurements/m1528_20261202/predict.txt [5]）。rc_read と paper_vd のほかの段は記録。空洞化は an_h2 -v4 と -v4 -res。
 export PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 D0="$(cd "$(dirname "$0")" && pwd)"; R="$(cd "$D0/../../.." && pwd -W)"; S=$R/scripts/instruments
@@ -13,7 +14,7 @@ cd "$R"
 if [ "${COPYBASE:-1}" = 1 ]; then RM=$R/measurements/m1515_20261202; RN=$R/measurements/m1487_20261201/readN1; RD=$RM/$([ "$SB" = 11 ] && echo readS11 || echo readM)
   for t in stop906 stop1330; do cp "$RD/$t.txt" "$OUT/${t}_base.txt"; cp "$RN/$t.txt" "$OUT/${t}_n1.txt"; done; echo "stop base copied from $RD・$RN"; fi
 python -X utf8 -I $S/c170rc/rc_read.py "$INS" "$SB" "$((SB+9))" > "$OUT/rc_read.txt" 2>&1; echo "rc_read rc=$?"
-python -X utf8 -I $S/c170vd/paper_vd.py "$BASE" "$INS" "$SB" 10 > "$OUT/paper_vd.txt" 2>&1; echo "paper_vd rc=$?"
+python -X utf8 -I ${PVD:-$S/c170vd/paper_vd.py} "$BASE" "$INS" "$SB" 10 > "$OUT/paper_vd.txt" 2>&1; echo "paper_vd rc=$?"
 python -X utf8 -I $S/m1017/popjump1017.py B=$INS base=$BASE N1=$K/n1 > "$OUT/popjump.txt" 2>&1; echo "popjump rc=$?"
 bash "$S/c78gz/stoplines906.sh" "$INS" "$OUT/stop906.txt" "$SB" > "$OUT/stop906.log" 2>&1; echo "stop906 rc=$?"
 bash "$S/c139sl/stoplines1330.sh" "$INS" "$OUT/stop1330.txt" "$SB" > "$OUT/stop1330.log" 2>&1; echo "stop1330 rc=$?"
