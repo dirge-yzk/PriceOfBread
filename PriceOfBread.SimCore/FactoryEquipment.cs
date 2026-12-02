@@ -7,13 +7,13 @@ internal static class FactoryEquipment
 
     internal static bool On(Coefficients c, bool warmFrozen) => c.RecipeEquipment > 0 && !warmFrozen;
 
-    internal static void Dismantle(Producer s, double builtBefore, World? ledger = null)
+    internal static void Dismantle(Producer s, double builtBefore)
     {
         double drop = builtBefore - s.BuiltScale;
-        if (drop > 0) { s.Scale -= drop; if (ledger is not null && Instruments.On) Instruments.EquipmentDismantled(ledger, drop); }
+        if (drop > 0) s.Scale -= drop;
     }
 
-    internal static double Distribute(Region r, Coefficients c, double points, double indBefore, long[]? cost, World? ledger = null)
+    internal static double Distribute(Region r, Coefficients c, double points, double indBefore, long[]? cost)
     {
         if (!(points > 0)) return 0;
         var ps = r.Producers;
@@ -48,17 +48,12 @@ internal static class FactoryEquipment
             double d = add * w;
             s.Scale += d; given += d;
         }
-        if (!(pBefore > 1e-12))
-        {
-            if (ledger is not null) Instruments.EquipmentDistributed(ledger, 0.0, false, given);
-            return given;
-        }
-        double drift = Renormalize(ps, flags, pBefore, out double dScale, out bool shortfall);
-        if (ledger is not null) Instruments.EquipmentDistributed(ledger, drift, shortfall, given + dScale);
+        if (!(pBefore > 1e-12)) return given;
+        Renormalize(ps, flags, pBefore);
         return given;
     }
 
-    internal static void Retire(Region r, Producer s, long[]? cost, World? ledger = null)
+    internal static void Retire(Region r, Producer s, long[]? cost)
     {
         var ps = r.Producers;
         var flags = Flags(ps.Count);
@@ -72,13 +67,12 @@ internal static class FactoryEquipment
             flags[i] = 1;
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 2L * ps.Count;
-        double removed = s.Scale, freed = s.Scale - s.BuiltScale; if (freed < 0) freed = 0;
+        double freed = s.Scale - s.BuiltScale; if (freed < 0) freed = 0;
         s.Scale = 0;
-        double drift = Renormalize(ps, flags, pBefore + freed, out double dScale, out bool shortfall);
-        if (ledger is not null) Instruments.EquipmentRetired(ledger, drift, shortfall, dScale - removed);
+        Renormalize(ps, flags, pBefore + freed);
     }
 
-    private static double Renormalize(List<Producer> ps, byte[] flags, double target, out double dScale, out bool shortfall)
+    private static void Renormalize(List<Producer> ps, byte[] flags, double target)
     {
         double pMixed = 0, pPure = 0;
         for (int i = 0; i < ps.Count; i++)
@@ -90,19 +84,13 @@ internal static class FactoryEquipment
         }
         double need = target - pMixed;
         double k = pPure > 1e-12 && need > 0 ? need / pPure : 1.0;
-        dScale = 0;
         if (pPure > 1e-12 && k != 1.0)
             for (int i = 0; i < ps.Count; i++)
             {
                 if (flags[i] == 0) continue;
                 var s = ps[i];
-                if (!(s.BuiltScale > 1e-9) && s.Scale > 0) { double before = s.Scale; s.Scale *= k; dScale += s.Scale - before; }
+                if (!(s.BuiltScale > 1e-9) && s.Scale > 0) s.Scale *= k;
             }
-        double achieved = pMixed + (pPure > 1e-12 ? pPure * k : pPure);
-        double scale = target > 1e-9 ? target : 1e-9;
-        double drift = Math.Abs(achieved - target) / scale;
-        shortfall = drift > 1e-9;
-        return drift;
     }
 
     [ThreadStatic] private static byte[]? flagBuf;

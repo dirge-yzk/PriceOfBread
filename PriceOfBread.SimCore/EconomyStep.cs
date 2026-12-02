@@ -1981,7 +1981,7 @@ public static class EconomyStep
             double privateIndGain = built * privateIndPerConstruction;   // privateIndGain〔履歴 EconomyStep.cs#292〕
             if (!warmFrozen)
             {
-                if (eqOn) { double eqInst = FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL, insOn ? world : null); if (insOn) Instruments.EquipmentBought(world!, region, privateIndGain, eqInst); }   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
+                if (eqOn) FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL);   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
                 region.Industrialization += privateIndGain;
                 region.CumPrivateIndustrialization += privateIndGain;   // privateIndGain〔履歴 EconomyStep.cs#294〕
             }
@@ -2349,7 +2349,7 @@ public static class EconomyStep
             if (Catalog.Goods[gi].Tier != GoodTier.Service
                 && !(Discovery.Gate(region, s) > 0))   // 否定形＝NaN も「作れない」側へ倒す
             {
-                if (eqS && s.Scale > 0) FactoryEquipment.Retire(region, s, costL, insOn ? world : null);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕
+                if (eqS && s.Scale > 0) FactoryEquipment.Retire(region, s, costL);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕
                 else s.Scale = 0;
             }
 

@@ -16,7 +16,6 @@ internal static class Tg
     internal static bool Dipcool = true;
     internal static bool Discontent = true;
     internal static bool Divhost = true;
-    internal static bool Equipment = true;
     internal static bool Fd = true;
     internal static bool Femp = true;
     internal static bool Cwend = true;   // (1359)
@@ -64,7 +63,6 @@ internal static class Tg
         Dipcool = Instruments.Wants("dipcool_s");
         Discontent = Instruments.Wants("dcont_s");
         Divhost = Instruments.Wants("divhost_s");
-        Equipment = Instruments.Wants("eq_s") || Instruments.Wants("eqr_s");
         Fd = Instruments.Wants("fd_s");
         Femp = Instruments.Wants("femp_s");
         Cwend = Instruments.Wants("cwend_s");   // (1359)

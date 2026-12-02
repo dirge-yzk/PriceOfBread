@@ -1560,7 +1560,7 @@ public sealed class World
                 if (p.ConstructionLeft <= 1e-9)
                 {
                     p.ConstructionLeft = 0; p.BuiltScale += Coef.FactoryBuildScale;
-                    if (Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(p)) { p.Scale += Coef.FactoryBuildScale; if (Instruments.On) Instruments.EquipmentCompleted(this, Coef.FactoryBuildScale); }   // EquipmentCompleted〔履歴 World.cs#242〕
+                    if (Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(p)) { p.Scale += Coef.FactoryBuildScale; }   // EquipmentCompleted〔履歴 World.cs#242〕
                     p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p));
                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
                 }

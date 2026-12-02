@@ -1959,7 +1959,7 @@ public sealed class Simulation
                             {
                                 double builtBefore = fp.BuiltScale;
                                 fp.BuiltScale *= scrapKeep * fp.MothballFrac.Value + (1.0 - fp.MothballFrac.Value);   // 休止率0＝不変〔履歴 Simulation.cs#253〕
-                                if (World.Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(fp)) FactoryEquipment.Dismantle(fp, builtBefore, World);   // 休止率0＝不変〔履歴 Simulation.cs#254〕
+                                if (World.Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(fp)) FactoryEquipment.Dismantle(fp, builtBefore);   // 休止率0＝不変〔履歴 Simulation.cs#254〕
                             }
                 }
                 // SettleStateSpent〔履歴 Simulation.cs#255〕
