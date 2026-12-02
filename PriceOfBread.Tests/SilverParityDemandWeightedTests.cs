@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(807)(827)(834) 旗 <see cref="Coefficients.SilverParityDemandWeighted"/>（銀の平価の注入の対数平均の 1 州の票）。0＝等しい 1 票（今の形）／正＝A′（薄い側の額・参照価格建て・点火の値 2）。
 /// (834) で値 1 の w1（金鉱の需要だけの票）の枝を消した＝値 1 も A′。
-/// 機構の試験＝手の盤面（票と平均の純関数）と、四半期を回した実盤面で計器 silverwt_s の独立な自走査とエンジンの注入が合うこと。
+/// 機構の試験＝手の盤面（票と平均の純関数）。四半期を回した実盤面で計器 silverwt_s の自走査とエンジンの注入を突き合わせる試験は (1554) で表を消したので外した。
 /// ⚠突然変異（measurements/m834_20261104_unit_mutations.txt）＝min を max に・銀の辺を無視→手の値の A′ と実盤面の旗 2 が赤／正の値の分岐を等重みへ倒す→実盤面の旗 2 と値 1 の試験が赤／
 ///   積のガードを外す→手の値の A′ が赤。</summary>
 public class SilverParityDemandWeightedTests
@@ -77,78 +77,5 @@ public class SilverParityDemandWeightedTests
         Assert.Equal(0.0, s1);
         Assert.Equal(0.0, MultiNationSim.SilverMeanRatio(true, l1, 3, w1, s1));
         Assert.Equal(0.0, MultiNationSim.SilverMeanRatio(true, 0, 0, 0, 0));
-    }
-
-    static List<Dictionary<string, string>> Rows(string path)
-    {
-        var lines = System.IO.File.ReadAllLines(path);
-        var h = lines[0].Split('\t');
-        return lines.Skip(1).Select(l => { var p = l.Split('\t'); var d = new Dictionary<string, string>(); for (int i = 0; i < h.Length; i++) d[h[i]] = p[i]; return d; }).ToList();
-    }
-    static double D(Dictionary<string, string> r, string k) => r[k] == "nan" ? double.NaN : double.Parse(r[k], System.Globalization.CultureInfo.InvariantCulture);
-
-    [Collection("Instruments")]
-    public class OnTheBoard
-    {
-        static List<Dictionary<string, string>> Quarters(double flag, double[]? probe = null)
-        {
-            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sw_" + Guid.NewGuid().ToString("N"));
-            Instruments.Configure(dir, "*");
-            try
-            {
-                var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients { SilverParityDemandWeighted = flag });
-                try { for (int q = 0; q < 3; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); } }
-                finally { Instruments.Close(sim); }
-                return Rows(System.IO.Path.Combine(dir, "silverwt_s1789.tsv"));
-            }
-            finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
-        }
-
-        /// <summary>★(827) 門 S1：旗 2 の注入（エンジンが自前で書いた A′ の票）が、計器の自走査の A′（計器が自分で市場を読んで組む）と全ての列でビット一致（"R" 書式の文字列の一致）。
-        /// 非空虚＝A′ の rel が w1 とも等重みとも 1e-6 を超えて違う注入がある（無ければ値 2→値 1 の突然変異を拾えない）。</summary>
-        [Fact]
-        public void 旗2の注入は計器の自走査のAプライムとビット一致し_w1とも等重みとも違う()
-        {
-            var on = Quarters(2.0);
-            Assert.Equal(3, on.Count);
-            bool differs = false;
-            foreach (var r in on)
-            {
-                Assert.Equal("1", r["ratioOkFlag"]);
-                Assert.True(D(r, "stateCount") > 0);
-                Assert.Equal(r["relMinRefIndex"], r["usedRelIndex"]);
-                Assert.Equal(r["minRefMaxShare"], r["usedMaxShare"]);
-                Assert.Equal(r["minRefOneSidedShare"], r["usedOneSidedShare"]);
-                Assert.Equal(r["minRefAgOneSidedShare"], r["usedAgOneSidedShare"]);
-                Assert.Equal(r["enterShareMinRef"], r["usedEnterShare"]);
-                double a = D(r, "relMinRefIndex");
-                if (Math.Abs(a / D(r, "relW1Index") - 1) > 1e-6 && Math.Abs(a / D(r, "relEqualIndex") - 1) > 1e-6) differs = true;
-            }
-            Assert.True(differs, "前提が崩れた：この盤面では A′ の rel が w1 か等重みと同じで、試験が値 2 と値 1・0 を区別しない");
-        }
-
-        /// <summary>★(834) 旗 0 のエンジンの票は計器の自走査の等重みと一致する（注入の rel・銀の側の片側・入った州）。値 1 は値 2 と silverwt_s の全ての行・全ての列で同じ
-        /// （w1 の枝を消した＝値 1 も A′）＝値 1 の注入は自走査の A′ と一致し、w1 の rel とは違う注入がある。</summary>
-        [Fact]
-        public void 旗0は等重みの自走査と一致し_値1は値2と全ての列で同じAプライムの注入になる()
-        {
-            var off = Quarters(0.0); var one = Quarters(1.0); var two = Quarters(2.0);
-            Assert.Equal(3, off.Count); Assert.Equal(3, one.Count); Assert.Equal(3, two.Count);
-            bool agSeen = false, notW1 = false;
-            for (int i = 0; i < 3; i++)
-            {
-                Assert.True(Math.Abs(D(off[i], "usedRelIndex") / D(off[i], "relEqualIndex") - 1) <= 1e-12, $"旗 0：注入 {off[i]["usedRelIndex"]} と等重み {off[i]["relEqualIndex"]}");
-                Assert.Equal(off[i]["equalAgOneSidedShare"], off[i]["usedAgOneSidedShare"]);
-                Assert.Equal(off[i]["enterShareEqual"], off[i]["usedEnterShare"]);
-                if (D(off[i], "equalAgOneSidedShare") > 0) agSeen = true;
-                Assert.Equal(two[i].Count, one[i].Count);
-                foreach (var kv in two[i]) Assert.True(one[i][kv.Key] == kv.Value, $"値 1 と値 2 の列 {kv.Key} が違う：{one[i][kv.Key]} と {kv.Value}");
-                Assert.Equal(one[i]["relMinRefIndex"], one[i]["usedRelIndex"]);
-                if (Math.Abs(D(one[i], "usedRelIndex") / D(one[i], "relW1Index") - 1) > 1e-6) notW1 = true;
-            }
-            Assert.Equal("nan", off[0]["usedEnterShare"]);   // 最初の注入は前の集合が無い
-            Assert.True(agSeen, "前提が崩れた：この盤面に銀の側の片側の州が無く、銀の側の片側の列を確かめていない");
-            Assert.True(notW1, "前提が崩れた：値 1 の注入が w1 の rel と同じで、w1 の枝が消えたことを確かめていない");
-        }
     }
 }

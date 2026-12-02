@@ -194,108 +194,7 @@ public class CearnInstrumentTests
         Assert.Equal(off.Tr, onr.Tr);
     }
 
-    // ---------------------------------------------------------------- (829) 線 c66cg：植民地格の州の階級の群の表 cgrp_s（事前登録 measurements/m829_20261104_prereg_cg.txt の G1〜G4） ----------------------------------------------------------------
-    // 期待は計器と別の出所から作る：群の和は cearn_s の州の行（別の台帳）・最後の四半期の群の在庫と人数は試験が sim の POP からエンジンの述語（Politics.IsMassPop ほか）で数えた和・
-    // 振り分けは手で書いた旗の組・空の印は手で書いた表。突然変異（使い捨ての木・measurements/m829_20261104/mutation.txt）：M1 群の入れ替え・M2 兵士を外す・M3 月初の在庫を月の終わりで読む・M4 空の印の比較を逆・M5 門の向きを逆・M6 人頭税に閉鎖階級を入れる。
-
-    private static List<Dictionary<string, string>> GRows(string path)
-    {
-        var lines = System.IO.File.ReadAllLines(path);
-        Assert.Equal(Instruments.CgrpHeaderText, lines[0]);
-        var h = lines[0].Split('\t');
-        var res = new List<Dictionary<string, string>>();
-        foreach (var l in lines.Skip(1))
-        {
-            var c = l.Split('\t');
-            Assert.Equal(h.Length, c.Length);
-            var d = new Dictionary<string, string>();
-            for (int i = 0; i < h.Length; i++) d[h[i]] = c[i];
-            res.Add(d);
-        }
-        return res;
-    }
-
-    /// <summary>試験の側の群（エンジンの述語で書く＝計器の CgGroupOf と別の出所）。</summary>
-    private static int EngineGroup(Pop p) => p.IsSoldier ? 3 : p.Closed ? 2 : Politics.IsMassPop(p) ? 0 : p.IsModernElite ? 1 : -1;
-
-    /// <summary>G1：英仏の 3 四半期。群の行の和が cearn_s の州の行に合い・群と月の窓の台帳が閉じ・最後の四半期の群の在庫と人数がエンジンの述語で数えた和に合う。</summary>
-    [Fact]
-    public void 群の表は州の台帳の和に合い_群と月の窓の台帳が閉じる()
-    {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cgrp1_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        var sim = Two(1789UL);
-        var want = new Dictionary<(string Nation, string Region, string Group), (double PopK, double Sav)>();
-        try
-        {
-            for (int q = 0; q < 3; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); }
-            foreach (var n in sim.Nations)
-                foreach (var r in n.World.Regions)
-                {
-                    if (r.Tier != RegionTier.Colonial) continue;
-                    foreach (var p in r.Pops)
-                    {
-                        int gi = EngineGroup(p);
-                        Assert.True(gi >= 0, $"試験の述語で群が決まらない POP {p.ClassName}");
-                        var k = (Instruments.NameOf(n.World), r.Name, Instruments.CgGroupNames[gi]);
-                        want.TryGetValue(k, out var v); want[k] = (v.PopK + p.Size, v.Sav + p.Savings.Value);
-                    }
-                }
-        }
-        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-        try
-        {
-            var cearn = Rows(System.IO.Path.Combine(dir, "cearn_s1789.tsv"));
-            var grp = GRows(System.IO.Path.Combine(dir, "cgrp_s1789.tsv"));
-            Assert.True(want.Count > 0, "前提が崩れた：英仏に植民地格の州が無い");
-            Assert.True(want.Keys.Select(k => k.Nation).Distinct().Count() >= 2, "対照：植民地格の州を持つ国が 1 国以下＝州の出入りの持ち越しを 1 国でしか見ていない");   // (976) B13
-            Assert.True(grp.Count > 0, "群の行が無い＝計器が働いていない");
-            var byRegion = cearn.ToDictionary(r => (r["quarter"], r["nation"], r["region"]));
-            var colonial = cearn.Where(r => r["tier"] == "Colonial" && D(r, "popK") > 0).Select(r => (r["quarter"], r["nation"], r["region"])).ToHashSet();
-            var seen = new HashSet<(string, string, string)>();
-            double winAbs = 0, claimedAll = 0;
-            foreach (var gset in grp.GroupBy(r => (r["quarter"], r["nation"], r["region"])))
-            {
-                var cr = byRegion[gset.Key];
-                Assert.Equal("Colonial", cr["tier"]);
-                seen.Add(gset.Key);
-                double scale = InCols.Concat(OutCols).Sum(c => Math.Abs(D(cr, c))) + Math.Abs(D(cr, "savings")) + Math.Abs(D(cr, "savingsStart"));
-                double tol = 1e-9 * Math.Max(1, scale);
-                foreach (var c in InCols.Concat(OutCols).Append("savings").Append("savingsStart"))
-                    Assert.True(Math.Abs(gset.Sum(r => D(r, c)) - D(cr, c)) <= tol, $"群の和が州の行と違う {gset.Key} {c}：{gset.Sum(r => D(r, c))} ≠ {D(cr, c)}");
-                Assert.True(Math.Abs(gset.Sum(r => D(r, "popK")) - D(cr, "popK")) <= 1e-9 * Math.Max(1, D(cr, "popK")), $"群の人数の和が州の人数と違う {gset.Key}");
-                foreach (var r in gset)
-                {
-                    Assert.True(Math.Abs(D(r, "regionSavingsGap")) <= tol && Math.Abs(D(r, "regionNetFlowGap")) <= tol, $"群の和の確かめの列が 0 でない {gset.Key} {r["group"]}");
-                    double inS = InCols.Sum(c => D(r, c)), outS = OutCols.Sum(c => D(r, c));
-                    double rs = InCols.Concat(OutCols).Sum(c => Math.Abs(D(r, c))) + Math.Abs(D(r, "savings")) + Math.Abs(D(r, "savingsStart"));
-                    double resid = D(r, "savings") - D(r, "savingsStart") - (inS - outS);
-                    Assert.True(Math.Abs(resid - D(r, "residualPerQuarter")) <= 1e-9 * Math.Max(1, rs), $"群の残差の列が列から組んだ値と違う {gset.Key} {r["group"]}：組んだ {resid}・列 {D(r, "residualPerQuarter")}・規模 {rs}");
-                    double ms = Math.Abs(D(r, "savingsMonthStartSum")) + Math.Abs(D(r, "savingsMonthEndSum")) + Math.Abs(D(r, "windowNetSum"));
-                    Assert.True(Math.Abs(D(r, "monthResidualSum") - (D(r, "savingsMonthEndSum") - D(r, "savingsMonthStartSum") - D(r, "windowNetSum"))) <= 1e-9 * Math.Max(1, ms), "月の閉じの列が列から組んだ値と違う");
-                    Assert.True(D(r, "emptiedPopKMonths") <= D(r, "claimedPopKMonths") + 1e-12 && D(r, "claimedPopKMonths") <= D(r, "popKMonths") + 1e-9, $"空の印の人数の順序が崩れた {gset.Key} {r["group"]}");
-                    winAbs += Math.Abs(D(r, "windowNetSum")); claimedAll += D(r, "claimedPopKMonths");
-                    if (D(r, "lateRegisteredPops") > 0 || D(cr, "lateRegisteredPops") > 0) continue;
-                    Assert.True(Math.Abs(resid) <= 1e-8 * Math.Max(1, rs), $"群の台帳が閉じない {gset.Key} {r["group"]}：残差 {resid}");
-                    Assert.True(Math.Abs(D(r, "monthResidualSum")) <= 1e-8 * Math.Max(1, ms), $"月の窓が閉じない {gset.Key} {r["group"]}：{D(r, "monthResidualSum")}（規模 {ms}）");
-                    if (D(r, "popK") > 0 && r["quarter"] != "0") Assert.Equal("3", r["monthsClosed"]);
-                }
-                if (gset.Key.Item1 == "2")
-                    foreach (var r in gset)
-                    {
-                        var k = (r["nation"], r["region"], r["group"]);
-                        Assert.True(want.TryGetValue(k, out var wv) || D(r, "popK") == 0, $"試験の述語に無い群の行 {k}");
-                        Assert.True(Math.Abs(D(r, "popK") - wv.PopK) <= 1e-9 * Math.Max(1, wv.PopK), $"群の人数がエンジンの述語の和と違う {k}：{D(r, "popK")} ≠ {wv.PopK}");
-                        Assert.True(Math.Abs(D(r, "savings") - wv.Sav) <= 1e-9 * Math.Max(1, Math.Abs(wv.Sav)), $"群の在庫がエンジンの述語の和と違う {k}：{D(r, "savings")} ≠ {wv.Sav}");
-                    }
-            }
-            foreach (var k in want.Keys) if (want[k].PopK > 0) Assert.Contains(grp, r => r["quarter"] == "2" && r["nation"] == k.Nation && r["region"] == k.Region && r["group"] == k.Group);
-            Assert.True(colonial.IsSubsetOf(seen), "人のいる植民地格の州に群の行が無い");
-            Assert.True(winAbs > 0, "月の窓の書き込みが 0＝窓が働いていない（月初の在庫の読み違いを拾えない）");
-            Assert.True(claimedAll > 0, "請求のある人が 0＝請求の列が働いていない");
-        }
-        finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
-    }
+    // ---------------------------------------------------------------- (829) 線 c66cg：群の振り分け・空の印・人頭税の請求の純関数と門（群の表 cgrp_s は (1554) で消した）
 
     /// <summary>G2：群の振り分けを、手で書いた旗の組と突き合わせる（エンジンの大衆の述語が真なら mass）。</summary>
     [Fact]
@@ -340,23 +239,9 @@ public class CearnInstrumentTests
             Assert.Equal(want, Instruments.CgPollClaim(p, 0.15, 0.5), 12);
         }
         Assert.Equal(0.0, Instruments.CgPollClaim(new Pop { ClassId = 1, Size = 10 }, 0.15, 0.0));   // 段が 0 なら請求は立たない
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cgrp3_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        var sim = Two(1793UL);
-        foreach (var n in sim.Nations) n.World.PollTax = 1.0;
-        try { sim.StepQuarter(); Instruments.Quarter(sim, 1793UL, 0); }
-        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-        try
-        {
-            var grp = GRows(System.IO.Path.Combine(dir, "cgrp_s1793.tsv"));
-            Assert.All(grp.Where(r => r["group"] is "closed" or "soldier"), r => Assert.Equal(0.0, D(r, "pollClaimPerQuarter")));
-            Assert.Contains(grp, r => r["group"] == "mass" && D(r, "pollClaimPerQuarter") > 0);
-            Assert.All(grp, r => Assert.True(D(r, "emptiedPopKMonths") <= D(r, "claimedPopKMonths") + 1e-12 && D(r, "claimedPopKMonths") <= D(r, "popKMonths") + 1e-9));
-        }
-        finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>G4：門を閉じると（POB_CEARN=0 と同じ）cearn_s と cgrp_s を書かず、軌道は計器なしと同じ。</summary>
+    /// <summary>G4：門を閉じると（POB_CEARN=0 と同じ）cearn_s を書かず、軌道は計器なしと同じ。</summary>
     [Fact]
     public void 門を閉じると植民地の稼ぎと群の表を書かず軌道は変わらない()
     {
@@ -379,7 +264,6 @@ public class CearnInstrumentTests
             Assert.Equal(off.Sav, gated.Sav);
             Assert.Equal(off.Tr, gated.Tr);
             Assert.False(System.IO.File.Exists(System.IO.Path.Combine(dir, "cearn_s1794.tsv")), "門を閉じても cearn_s が出た");
-            Assert.False(System.IO.File.Exists(System.IO.Path.Combine(dir, "cgrp_s1794.tsv")), "門を閉じても cgrp_s が出た");
             Assert.True(System.IO.File.Exists(System.IO.Path.Combine(dir, "fiscal_s1794.tsv")), "前提：他の計器の表は出る");
         }
         finally { Instruments.CearnOn = true; try { System.IO.Directory.Delete(dir, true); } catch { } }
@@ -408,7 +292,7 @@ public class CearnInstrumentTests
 
     /// <summary>G5：英仏の 3 四半期。POP の行が閉じ（台帳と月の窓）・州×群の和が cgrp_s の群の行に合い・最後の四半期の行の数と人数と在庫と賃金の行の数が sim の州から数えた値に合う。</summary>
     [Fact]
-    public void POPの行は閉じ_群の和はcgrpに合い_人数と在庫は州のPOPに合う()
+    public void POPの行は閉じ_群の和の確かめの列は0_人数と在庫は州のPOPに合う()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cpop5_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
@@ -434,13 +318,11 @@ public class CearnInstrumentTests
         finally { Instruments.Close(sim); Instruments.Configure(null, null); }
         try
         {
-            var grp = GRows(System.IO.Path.Combine(dir, "cgrp_s1789.tsv"));
             var pop = PRows(System.IO.Path.Combine(dir, "cpop_s1789.tsv"));
             Assert.True(want.Count > 0, "前提が崩れた：英仏に植民地格の州が無い");
             Assert.True(want.Keys.Select(k => k.Nation).Distinct().Count() >= 2, "対照：植民地格の州を持つ国が 1 国以下＝州の出入りの持ち越しを 1 国でしか見ていない");   // (976) B13
             Assert.True(pop.Count > 0, "POP の行が無い＝計器が働いていない");
             Assert.Contains(pop, r => D(r, "popK") == 0);   // 前提：人数 0 の POP（器）がある＝P2 を拾える
-            var gKey = grp.ToDictionary(r => (r["quarter"], r["nation"], r["region"], r["group"]));
             double winAbs = 0; int posAll = 0;
             foreach (var r in pop)
             {
@@ -454,9 +336,6 @@ public class CearnInstrumentTests
                 Assert.True(stuck <= int.Parse(r["posMonths"]) && int.Parse(r["posMonths"]) <= int.Parse(r["monthsClosed"]) && int.Parse(r["emptiedPosMonths"]) <= int.Parse(r["posMonths"]), $"月の数えの順序が崩れた {r["region"]} {r["popIndex"]}");
                 Assert.True(int.Parse(r["emptiedMonths"]) <= int.Parse(r["claimedMonths"]) && int.Parse(r["claimedMonths"]) <= int.Parse(r["monthsClosed"]), "空の印の月の順序が崩れた");
                 winAbs += Math.Abs(D(r, "windowNetSum")); posAll += int.Parse(r["posMonths"]);
-                var gk = (r["quarter"], r["nation"], r["region"], r["group"]);
-                double gs = Math.Abs(D(gKey[gk], "savingsStart")) + InCols.Concat(OutCols).Sum(c => Math.Abs(D(gKey[gk], c)));
-                Assert.True(Math.Abs(D(r, "groupStartGap")) <= 1e-9 * Math.Max(1, gs) && Math.Abs(D(r, "groupNetFlowGap")) <= 1e-9 * Math.Max(1, gs), $"群の和の確かめの列が 0 でない {gk}");
                 if (int.Parse(r["lateRegistered"]) > 0) continue;
                 Assert.True(Math.Abs(resid) <= 1e-8 * Math.Max(1, rs), $"POP の台帳が閉じない {r["region"]} {r["popIndex"]} q{r["quarter"]}：残差 {resid}");
                 Assert.True(Math.Abs(D(r, "monthResidualSum")) <= 1e-8 * Math.Max(1, ms), $"POP の月の窓が閉じない {r["region"]} {r["popIndex"]}：{D(r, "monthResidualSum")}");
@@ -464,13 +343,9 @@ public class CearnInstrumentTests
             }
             foreach (var gset in pop.GroupBy(r => (r["quarter"], r["nation"], r["region"], r["group"])))
             {
-                var g = gKey[gset.Key];
-                double scale = InCols.Concat(OutCols).Sum(c => Math.Abs(D(g, c))) + Math.Abs(D(g, "savings")) + Math.Abs(D(g, "savingsStart"));
-                double tol = 1e-9 * Math.Max(1, scale);
-                foreach (var c in InCols.Concat(OutCols).Append("savings").Append("savingsStart"))
-                    Assert.True(Math.Abs(gset.Sum(r => D(r, c)) - D(g, c)) <= tol, $"POP の和が群の行と違う {gset.Key} {c}：{gset.Sum(r => D(r, c))} ≠ {D(g, c)}");
-                Assert.True(Math.Abs(gset.Sum(r => D(r, "popK")) - D(g, "popK")) <= 1e-9 * Math.Max(1, D(g, "popK")), $"POP の人数の和が群の人数と違う {gset.Key}");
-                Assert.Equal(int.Parse(g["nPops"]), gset.Count());
+                double gs = gset.Sum(r => Math.Abs(D(r, "savingsStart")) + InCols.Concat(OutCols).Sum(c => Math.Abs(D(r, c))));
+                foreach (var r in gset)
+                    Assert.True(Math.Abs(D(r, "groupStartGap")) <= 1e-9 * Math.Max(1, gs) && Math.Abs(D(r, "groupNetFlowGap")) <= 1e-9 * Math.Max(1, gs), $"群の和の確かめの列が 0 でない {gset.Key}");
             }
             foreach (var kv in popsPerRegion)
                 Assert.Equal(kv.Value, pop.Count(r => r["quarter"] == "2" && r["nation"] == kv.Key.Nation && r["region"] == kv.Key.Region));
@@ -518,49 +393,6 @@ public class CearnInstrumentTests
             Assert.True(System.IO.File.Exists(System.IO.Path.Combine(dir, "fiscal_s1795.tsv")), "前提：他の計器の表は出る");
         }
         finally { Instruments.CearnOn = true; try { System.IO.Directory.Delete(dir, true); } catch { } }
-    }
-
-    /// <summary>(842) G7（(836) の反証役・c67pu ③）：州の台帳が Started でない四半期は cgrp_s の savingsStart と residualPerQuarter が nan（在庫の全額が残差に見えない）。他の州と前の四半期は数のまま。
-    /// 盤面：四半期の途中で州が足された形（月初の登録の前）の代わりに、StepQuarter の後・Quarter の前に植民地格の州の台帳の Started を倒す（CearnAccOf で取る＝注で名乗る）。
-    /// 突然変異 M2＝nan を 0 に戻す（`started ? … : double.NaN` を数に戻す）→ 赤。</summary>
-    [Fact]
-    public void 台帳が始まっていない州のcgrpは始まりと残差がnan_他の州は数()
-    {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cgnan_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        var sim = Two(1796UL);
-        string nation = "", region = "";
-        try
-        {
-            sim.StepQuarter(); Instruments.Quarter(sim, 1796UL, 0);
-            sim.StepQuarter();
-            foreach (var n in sim.Nations)
-            {
-                foreach (var r in n.World.Regions)
-                    if (r.Tier == RegionTier.Colonial && Instruments.CearnAccOf(r) is { } acc) { acc.Started = false; nation = Instruments.NameOf(n.World); region = r.Name; break; }
-                if (region != "") break;
-            }
-            Assert.NotEqual("", region);
-            Instruments.Quarter(sim, 1796UL, 1);
-        }
-        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-        try
-        {
-            var grp = GRows(System.IO.Path.Combine(dir, "cgrp_s1796.tsv"));
-            var hit = grp.Where(r => r["quarter"] == "1" && r["nation"] == nation && r["region"] == region).ToList();
-            Assert.NotEmpty(hit);
-            foreach (var r in hit)
-            {
-                Assert.True(double.IsNaN(D(r, "savingsStart")), $"始まっていない台帳の savingsStart が nan でない {r["group"]}：{r["savingsStart"]}");
-                Assert.True(double.IsNaN(D(r, "residualPerQuarter")), $"始まっていない台帳の residualPerQuarter が nan でない {r["group"]}：{r["residualPerQuarter"]}");
-                Assert.False(double.IsNaN(D(r, "savings")), "在庫の末は数のまま");
-            }
-            var others = grp.Where(r => r["quarter"] == "1" && !(r["nation"] == nation && r["region"] == region)).ToList();
-            Assert.NotEmpty(others);
-            Assert.All(others, r => Assert.False(double.IsNaN(D(r, "savingsStart")) || double.IsNaN(D(r, "residualPerQuarter")), $"他の州の行が nan {r["region"]} {r["group"]}"));
-            Assert.All(grp.Where(r => r["quarter"] == "0"), r => Assert.False(double.IsNaN(D(r, "savingsStart")) || double.IsNaN(D(r, "residualPerQuarter")), "前の四半期の行が nan"));
-        }
-        finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
     /// <summary>(842) G8（(836) の反証役・c67pu：配線の突然変異 W6＝Instruments.Phase の warm から CearnWarm の呼びを外す、が緑のままだった穴）：助走の直後（Phase warm）で始まりの在庫を取り直し、助走の月の流れを捨てる。

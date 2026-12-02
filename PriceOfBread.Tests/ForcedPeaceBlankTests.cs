@@ -137,48 +137,4 @@ public class ForcedPeaceBlankTests
         Assert.Equal(g0, g1);
         Assert.True(g0 > 0, "前提が崩れた：賠償が動いていない");
     }
-
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(double flag)
-    {
-        var (sim, fr, uk, _, _, _) = Board(flag);
-        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cpmed_" + System.Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        try
-        {
-            Step(sim);
-            Assert.Empty(sim.Diplomacy.Wars);
-            var rows = Instruments.CmRowsPending(sim.Diplomacy);
-            Assert.Single(rows);
-            var h = Instruments.CpmedHeaderText.Split('\t');
-            var r = rows[0].Split('\t');
-            Assert.Equal(h.Length, r.Length);
-            string Col(string n) { int i = System.Array.IndexOf(h, n); Assert.True(i >= 0, "列が無い " + n); return r[i]; }
-            double Num(string n) => double.Parse(Col(n), System.Globalization.CultureInfo.InvariantCulture);
-            double pay = 0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value;   // 旧の規則の満額（戦勝点 1）
-            Assert.Equal("1", Col("forcedFlag"));
-            Assert.Equal("0", Col("civilFlag"));
-            Assert.Equal("1", Col("collapsedIterFlag"));
-            Close(pay, Num("repWouldOldIndex"));    // 反実仮想は旗に依らない
-            if (flag > 0)
-            {
-                Assert.Equal("0", Col("hitFlag"));
-                Assert.Equal("1", Col("blankFlag"));
-                Assert.Equal("0", Col("overwriteMatchFlag"));
-                Assert.Equal(0.0, Num("repMovedIndex"));
-                Assert.Equal(0.0, Num("ledgerAbsIndex"));
-            }
-            else
-            {
-                Assert.Equal("1", Col("hitFlag"));
-                Assert.Equal("0", Col("blankFlag"));
-                Assert.Equal("1", Col("overwriteMatchFlag"));
-                Close(pay, Num("repMovedIndex"));
-                Assert.True(Num("ledgerAbsIndex") > 0, "台帳が動いていない");
-            }
-        }
-        finally { Instruments.Configure(null, null); }
-    }
 }

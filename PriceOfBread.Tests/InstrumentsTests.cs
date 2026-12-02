@@ -1738,18 +1738,16 @@ public class InstrumentsTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>★(280) 線X：物価の更新の鎖の表（<c>money_s</c>）が <see cref="World.UpdatePriceLevel"/> の式を再現する・最後の行の物価が盤面と一致する。
-    /// 期待値は表の列どうしの関係（趨勢の1歩・趨勢比・物価の1歩）と盤面の物価から作る（計器の中の式を写さない）。何もしない番人にならないよう、更新の行・紙幣増発もクランプもない行の数を数えて下限を課す。
+    /// <summary>★(280) 線X：物価の月ごとの表（<c>pxmonth_s</c>）と財ごとの表（<c>pxgoods_s</c>）が行を書く（更新の鎖の表 <c>money_s</c> は (1554) で消した）。
     /// 月ごとの表（<c>pxmonth_s</c>）は助走の月を含み、財ごとの表（<c>pxgoods_s</c>）は主食・日用品・専売の群を含む。
-    /// ⚠壊し方＝更新の行の物価の前後を取り違える（連鎖の連続が崩れて赤）。</summary>
+    /// </summary>
     [Fact]
-    public void 物価の鎖の表は更新の式を再現する()
+    public void 物価の月ごとの表と財ごとの表は行を書く()
     {
         string dir = NewDir();
         try
         {
             var sim = new MultiNationSim([.. WorldData.Nations()], 1789UL, _ => new UtilityAgent());
-            var uk = sim.Nations.First(n => n.World.SelfPower?.BaseName == "イギリス").World;
             Instruments.Configure(dir, "イギリス");
             try
             {
@@ -1759,27 +1757,6 @@ public class InstrumentsTests
                 for (int q = 0; q < 2; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); }
             }
             finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-
-            var (h, rows) = Table(System.IO.Path.Combine(dir, "money_s1789.tsv"));
-            Assert.All(rows, r => Assert.Equal(h.Length, r.Length));
-            int iEv = Array.IndexOf(h, "event"), iT = Array.IndexOf(h, "time");
-            var upd = rows.Where(r => r[iEv] == "update").ToList();
-            Assert.True(upd.Count >= 5, $"更新の行が少ない（{upd.Count}）");
-            double sens = uk.Coef.MonetaryPriceSensitivity, speed = uk.Coef.MonetaryTrendSpeed.Value; int plain = 0; double prevAfter = double.NaN;
-            foreach (var r in upd)
-            {
-                double ratio = Col(h, r, "moneyToGdpMonths"), t0 = Col(h, r, "moTrendBeforeMonths"), t1 = Col(h, r, "moTrendAfterMonths"), cyc = Col(h, r, "cyclicalRatio");
-                double pb = Col(h, r, "priceLevelBeforeIndex"), pe = Col(h, r, "priceLevelAfterEmaIndex"), pf = Col(h, r, "priceLevelAfterFiatIndex"), pa = Col(h, r, "priceLevelAfterIndex");
-                AssertNear(t0 + speed * (ratio - t0), t1);                  // 趨勢の1歩
-                AssertNear(ratio / t1, cyc);                                // 趨勢比
-                AssertNear(pb + sens * (cyc - pb), pe);                     // 物価の1歩（紙幣増発の前）
-                if (pf == pe && pa == pf) plain++;
-                if (!double.IsNaN(prevAfter)) AssertNear(prevAfter, pb);   // 連鎖の連続（前の更新の後＝今の更新の前）
-                prevAfter = pa;
-            }
-            Assert.True(plain >= 3, $"紙幣増発もクランプもない更新の行が少ない（{plain}）＝物価の1歩を測れていない");
-            AssertNear(uk.PriceLevel, prevAfter);                           // 最後の行の物価＝盤面
-            Assert.Contains(rows, r => r[iT] == "w0" && r[iEv] == "first");
 
             var (mh, mr) = Table(System.IO.Path.Combine(dir, "pxmonth_s1789.tsv"));
             Assert.All(mr, r => Assert.Equal(mh.Length, r.Length));
