@@ -2401,7 +2401,7 @@ public sealed class Diplomacy
                 if (cpOn) cpLoser = aLoses ? war.A : war.B;
                 // 実測（chronicle 131年）＝**矯正講和66件すべてが戦勝点1.50＝崩壊代入**、   属国化102件中101件が1.50。〔履歴 Diplomacy.cs#260〕
                 double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;
-                double reach = c.CollapseReachPushShare > 0 ? winPush / (winPush + losePush + 1e-12) : PoliticalQuantities.Clamp01(2.0 * winPush / (winPush + losePush + 1e-12));   // 旗 1＝勝ち手の押しの割合（五分＝0.5）・旗 0＝旧の 2 倍と Clamp01〔履歴 Diplomacy.cs#365〕
+                double reach = c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : PoliticalQuantities.Clamp01(2.0 * winPush / (winPush + losePush + 1e-12));   // 旗 1＝勝ち手の押しの割合（五分＝0.5）・旗 0＝旧の 2 倍と Clamp01〔履歴 Diplomacy.cs#365〕
                 double impose = CollapseScore * (1.0 - (1.0 - reach));
                 war.Score = aLoses ? -impose : impose;
             }

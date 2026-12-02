@@ -83,6 +83,17 @@ public class CollapseReachTests
     }
 
     [Fact]
+    public void L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない()
+    {
+        var (sim, war) = Board(double.NaN, Big);      // 腕の前の反証役の指摘 2：旗 1 の枝も 0〜1 に切る（旗 0 の Clamp01 と同じく NaN を 0 に吸う）
+        Step(sim);
+        Assert.True(double.IsNaN(war.PushA), "前提が崩れた：仏の累計の押しが NaN でなくなった");
+        Assert.False(double.IsNaN(war.Score), $"崩壊の書き換えが NaN を戦勝点に入れた（{war.Score}）");
+        Assert.Equal(0.0, war.Score);                 // 届き 0＝書き換えの後の戦勝点 0（旧の規則でも同じ）
+        Assert.Contains(war, sim.Diplomacy.Wars);     // 0＜1＝決定的に届かない
+    }
+
+    [Fact]
     public void L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_rc_" + System.Guid.NewGuid().ToString("N"));
