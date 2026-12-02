@@ -49,7 +49,7 @@ internal static class LandSale
         foreach (int j in buyers) { var pj = r.Pops[j]; double sj = System.Math.Max(0, pj.Savings.Value); sumS += sj; sumSpb += sj * Privileges.TaxAssessment(w, c, pj, crownShare); }
         if (!(sumS > 0)) return 0;
         var seller = r.Pops[i];
-        double net = seller.LandRentPerMonth.Value - tau * Fiscal.LandTaxBase(c, seller).Value * (sumSpb / sumS);
+        double net = seller.LandRentPerMonth.Value - tau * Fiscal.LandTaxBase(seller).Value * (sumSpb / sumS);
         if (!(net > 0) || !(rate > 0)) return 0;
         double price = Calendar.PerMonthToPerYear(net) / rate;
         double phi = v / price;

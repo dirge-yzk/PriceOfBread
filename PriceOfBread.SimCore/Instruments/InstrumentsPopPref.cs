@@ -20,7 +20,7 @@ public static partial class Instruments
         foreach (var (_, p) in w.AllPopsWithRegion())
         {
             tw += System.Math.Max(0, p.Savings.Value); double rn = System.Math.Max(0, p.LandRentPerMonth.Value); tr += rn;
-            tl += System.Math.Max(0, Fiscal.LandTaxBase(c, p).Value);
+            tl += System.Math.Max(0, Fiscal.LandTaxBase(p).Value);
             if (p.IsCommoner) tp += p.Size;
             tsz += p.Size;
         }
@@ -44,7 +44,7 @@ public static partial class Instruments
         {
             double rn = System.Math.Max(0, p.LandRentPerMonth.Value), earned = System.Math.Max(0, p.EarnedPerMonth.Value);
             double rentInc = earned > 0 ? PoliticalQuantities.Clamp01(rn / earned) : 0.0;
-            double lb = System.Math.Max(0, Fiscal.LandTaxBase(c, p).Value);
+            double lb = System.Math.Max(0, Fiscal.LandTaxBase(p).Value);
             var st = new PopPreference.Stance(
                 tw > 0 ? System.Math.Max(0, p.Savings.Value) / tw : 0.0, tr > 0 ? rn / tr : 0.0, tl > 0 ? lb / tl : 0.0,
                 p.IsCommoner && tp > 0 ? p.Size / tp : 0.0, p.Size / tsz,

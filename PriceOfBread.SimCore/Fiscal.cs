@@ -44,7 +44,7 @@ public static class Fiscal
             double tax = asd.Total;
             double kInc = asd.Income, kProg = asd.Progressive, kPoll = asd.Poll, kLand = asd.Land;
             if (c.PrivilegeLedgerEnabled > 0 && privBase < 1.0)
-                Privileges.Record(w, Privileges.TaxExemption, (w.TaxRate.Value * Math.Max(0, p.LastEarnedPerMonth.Value) * consent + w.LandTax * Math.Max(0, LandTaxBase(c, p).Value)) * (1.0 - privBase));
+                Privileges.Record(w, Privileges.TaxExemption, (w.TaxRate.Value * Math.Max(0, p.LastEarnedPerMonth.Value) * consent + w.LandTax * Math.Max(0, LandTaxBase(p).Value)) * (1.0 - privBase));
             double cut = 0; Pop? lord = null;
             {
                 double full = tax;
@@ -441,13 +441,13 @@ public static class Fiscal
         { kProg = progressiveRate * Math.Max(0, p.LastEarnedPerMonth.Value) * consent; tax += kProg; }
         if (pollRate > 1e-9 && p.IsCommoner)
         { kPoll = c.PollTaxRate * pollRate * p.Size; tax += kPoll; }
-        var landBase = LandTaxBase(c, p);
+        var landBase = LandTaxBase(p);
         if (landRate > 1e-9 && landBase.Value > 0)
         { kLand = (landRate * landBase * privBase).Value; tax += kLand; }
         return new TaxAssessed(privBase, consent, kInc, kProg, kPoll, kLand, tax);
     }
 
-    internal static MoneyPerMonth LandTaxBase(Coefficients c, Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;
+    internal static MoneyPerMonth LandTaxBase(Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 

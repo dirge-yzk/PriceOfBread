@@ -45,7 +45,7 @@ public class LandTaxPhiTests
         finally { w.WarmupFrozen = false; }
     }
 
-    private static double Base(World w, Region r) => r.Pops.Sum(p => Fiscal.LandTaxBase(w.Coef, p).Value);
+    private static double Base(World w, Region r) => r.Pops.Sum(p => Fiscal.LandTaxBase(p).Value);
 
     /// <summary>インフレの下（今の地代 1500 ＞ 凍結 1000）で比例へ戻すと、基数＝請求の元が上がる。期待は φ×1000＋(1−φ)×1500。</summary>
     [Fact]
