@@ -53,7 +53,7 @@ public static partial class Instruments
         Span<double> n0 = stackalloc double[AgeLayout.MaxSlots]; n0 = n0[..nb];
         for (int k = 0; k < n0.Length; k++) n0[k] = p.Ages[k] * size0;
         a.PopMonths += size0; a.Births += births; a.DeathsNormal += deaths; a.FertileWomenMonths += size0 * p.AgeShare(15, 50, 1);
-        RdhDemo(births, deaths, 0);   // RdhDemo〔履歴 InstrumentsPop.cs#3〕
+        PopCloseDemoHere(births, deaths, 0);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#3〕
         ClsDemo(w, p, births, deaths);   // (1496) clsflow_s
         for (int b = 0; b < nbands; b++) a.BandExposure[b] += n0[2 * b] + n0[2 * b + 1];
         if (deaths > 0)
@@ -77,7 +77,7 @@ public static partial class Instruments
         Pop.TakeWeighted(n, took, disasterW, d);
         a.DeathsFamine += d;
         ClsFamine(w, p, d);   // (1502) clsflow_s
-        RdhDemo(0, 0, d);   // RdhDemo〔履歴 InstrumentsPop.cs#4〕
+        PopCloseDemoHere(0, 0, d);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
     }
 

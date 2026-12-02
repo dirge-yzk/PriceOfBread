@@ -1586,7 +1586,6 @@ public static partial class Instruments
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); ScopeClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
-        RdhPhase(sim, seed, time);   // RdhPhase〔履歴 Instruments.cs#251〕
         PopClosePhase(sim, time);    // (1261) popclose_s
     }
 
@@ -1657,7 +1656,7 @@ public static partial class Instruments
         PortchTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
         Facfloor2Table(sim, seed);         // (1435) facfloor2_s
-        DivhostTable(sim, seed, q); RdhTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
+        DivhostTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
         PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
         CearnTable(sim, seed, q);          // CearnTable〔履歴 Instruments.cs#314〕
@@ -1761,7 +1760,6 @@ public static partial class Instruments
         CearnClose(sim);     // CearnClose〔履歴 Instruments.cs#361〕
         InheritIntentClose(sim);   // InheritIntentClose〔履歴 Instruments.cs#362〕
         Facfloor2Close(sim);   // (1435) facfloor2_s
-        RdhClose(sim);   // RdhClose〔履歴 Instruments.cs#364〕
         PopCloseClose(sim);   // (1261) popclose_s
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
