@@ -1137,11 +1137,17 @@ public static class EconomyStep
             // ★段2a：見積もりは**実際に発注する量**（不足分）で立てる。〔履歴 EconomyStep.cs#170〕
             double OrderTier(int[] goods, double[] rates, double remainingBudget)
             {
-                double cost = TierCost(region, coef, goods, rates, true);
+                Span<double> tierQ = goods.Length <= 16 ? stackalloc double[goods.Length] : new double[goods.Length];   // 量は 1 度だけ引く（費用と発注で同じ値）
+                double cost = 0;
+                for (int b = 0; b < goods.Length; b++)
+                {
+                    tierQ[b] = TierQty(region, coef, goods[b], rates[b], true, LandMul(coef, goods[b]));
+                    cost += tierQ[b] * region.Markets[goods[b]].Price;   // TierCost と同じ和・同じ順
+                }
                 double tAfford = cost > Eps ? Math.Min(1.0, remainingBudget / cost) : 0.0;
                 // Length〔履歴 EconomyStep.cs#171〕
                 for (int b = 0; b < goods.Length; b++)
-                    militaryDemand[goods[b]] += TierQty(region, coef, goods[b], rates[b], true, LandMul(coef, goods[b])) * tAfford * PriceAfford(goods[b]);
+                    militaryDemand[goods[b]] += tierQ[b] * tAfford * PriceAfford(goods[b]);
                 return cost * tAfford;
             }
 
