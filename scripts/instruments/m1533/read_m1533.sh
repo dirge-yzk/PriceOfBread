@@ -14,6 +14,7 @@ cd "$R"
 if [ "${COPYBASE:-1}" = 1 ]; then RM=$R/measurements/m1528_20261202; RN=$R/measurements/m1487_20261201/readN1; RD=$RM/$([ "$SB" = 11 ] && echo readS11rc || echo readMrc)
   for t in stop906 stop1330; do cp "$RD/$t.txt" "$OUT/${t}_base.txt"; cp "$RN/$t.txt" "$OUT/${t}_n1.txt"; done; echo "stop base copied from $RD・$RN"; fi
 python -X utf8 -I ${PVD:-$S/c171vd/paper_vd.py} "$BASE" "$INS" "$SB" 10 > "$OUT/paper_vd.txt" 2>&1; echo "paper_vd rc=$?"
+[ "$SB" = 1 ] && { python -X utf8 -I $S/m1533/mc_nation.py "$BASE" "$INS" "$SB" 10 > "$OUT/mc_nation.txt" 2>&1; echo "mc_nation rc=$?"; }
 python -X utf8 -I $S/m1017/popjump1017.py B=$INS base=$BASE N1=$K/n1 > "$OUT/popjump.txt" 2>&1; echo "popjump rc=$?"
 bash "$S/c78gz/stoplines906.sh" "$INS" "$OUT/stop906.txt" "$SB" > "$OUT/stop906.log" 2>&1; echo "stop906 rc=$?"
 bash "$S/c139sl/stoplines1330.sh" "$INS" "$OUT/stop1330.txt" "$SB" > "$OUT/stop1330.log" 2>&1; echo "stop1330 rc=$?"
