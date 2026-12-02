@@ -53,7 +53,7 @@ public static partial class Instruments
         Span<double> n0 = stackalloc double[AgeLayout.MaxSlots]; n0 = n0[..nb];
         for (int k = 0; k < n0.Length; k++) n0[k] = p.Ages[k] * size0;
         a.PopMonths += size0; a.Births += births; a.DeathsNormal += deaths; a.FertileWomenMonths += size0 * p.AgeShare(15, 50, 1);
-        RdhDemo(births, deaths, 0);   // RdhDemo〔履歴 InstrumentsPop.cs#3〕
+        PopCloseDemoHere(births, deaths, 0);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#3〕
         ClsDemo(w, p, births, deaths);   // (1496) clsflow_s
         for (int b = 0; b < nbands; b++) a.BandExposure[b] += n0[2 * b] + n0[2 * b + 1];
         if (deaths > 0)
@@ -77,7 +77,7 @@ public static partial class Instruments
         Pop.TakeWeighted(n, took, disasterW, d);
         a.DeathsFamine += d;
         ClsFamine(w, p, d);   // (1502) clsflow_s
-        RdhDemo(0, 0, d);   // RdhDemo〔履歴 InstrumentsPop.cs#4〕
+        PopCloseDemoHere(0, 0, d);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
     }
 
@@ -151,7 +151,7 @@ public static partial class Instruments
         return (1.0 - s) / mu6 + s / mu7;
     }
 
-    // ---------------------------------------------------------------- 四半期の末（Quarter から・CeFold の前） ----------------------------------------------------------------
+    // ---------------------------------------------------------------- 四半期の末（Quarter から・CeClear の前） ----------------------------------------------------------------
 
     sealed class PopCls
     {
@@ -163,9 +163,6 @@ public static partial class Instruments
     /// 旧の名前（deathsBand{b}K・mu{b}PerYear）はこの木では出ない。〔履歴 InstrumentsPop.cs#7〕
     /// </summary>
     internal static string PopBandTag(AgeLayout l, int b) => ((int)l.Lower[b]).ToString(System.Globalization.CultureInfo.InvariantCulture);
-    /// <summary>
-    /// 層 b の上端は新しい表 age_s の下端・上端で読む。〔履歴 InstrumentsPop.cs#8〕
-    /// </summary>
     static readonly string PopHeader = "scope\tquarter\tyear\tnationUid\tnation\tclassId\tclassName\tmonthsCount\t"
         + "popK\tpopMeanK\tshare0to14\tfertileWomenShare\tshare60plus\t"
         + "birthsK\tdeathsNormalK\tdeathsFamineK\tdeathsOtherK\twarDeadK\tcbrPerMille\tcdrPerMille\tcdrNormalPerMille\t"
@@ -185,12 +182,10 @@ public static partial class Instruments
         // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む＝DemographicStep が回す集合と同じ）
         var cls = new PopCls[NC]; var names = new string?[NC];
         double popK = 0, w0014 = 0, wFert = 0, w60 = 0, oldSz = 0;
-        var lay = Pop.Layout; var bandStock = new double[lay.Bands];   // lay〔履歴 InstrumentsPop.cs#9〕
-        double aWork = 0, aOld65 = 0;
+        var lay = Pop.Layout;   // lay〔履歴 InstrumentsPop.cs#9〕
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
             if (p.IsSoldier) continue;
-            { var ag = p.Ages; double sz0 = p.Size; for (int b2 = 0; b2 < lay.Bands; b2++) bandStock[b2] += sz0 * (ag[2 * b2] + ag[2 * b2 + 1]); aWork += sz0 * p.AgeShare(15, 65); aOld65 += sz0 * p.AgeShare(65, double.PositiveInfinity); }
             int k = (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
             var cl = cls[k] ??= new PopCls(); names[k] ??= p.ClassName;
             double s = p.Size;
@@ -210,7 +205,7 @@ public static partial class Instruments
         var mu = new double[lay.Bands]; for (int b = 0; b < mu.Length; b++) mu[b] = PopMu(a, b);
         double s10 = Math.Exp(-PopS10Exponent(lay, mu));   // 率が NaN（人年 0）なら NaN。⚠8層は 10.0×μ0（旧と同じ）／11層は 1×μ0＋5×μ1＋4×μ2（10歳までの年数×その層の率）
         double l60 = PopL60(mu[lay.OldBandA], mu[lay.OldBandB]);   // 8層で層 6・7（60〜69・70以上）／11層で層 9・10（61〜70・71以上＝60歳の1年ぶんのずれは限界）
-        // ---- 籠は ce_s の供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeFold が戻す前
+        // ---- 籠は供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeClear が戻す前
         var ceC = st.CeC;
         double nBasket = 0, nSize = 0;
         if (ceC is not null) for (int k = 0; k < NC; k++) { nBasket += ceC[k * CeK + CeSWant] + ceC[k * CeK + CeSWant + 1]; nSize += ceC[k * CeK + CeSize]; }
@@ -314,23 +309,7 @@ public static partial class Instruments
             sk.PopS.WriteLine(sb.ToString());
         }
 
-        // 旗（POB_AGE_BANDS）に依らず出す。〔履歴 InstrumentsPop.cs#12〕
-        sk.AgeS ??= Open("age", seed);
-        if (!sk.AgeSHeader) { sk.AgeS.WriteLine(AgeHeader); sk.AgeSHeader = true; }
-        string ahead(string scope) => string.Join('\t', scope, I(q), I(year), I(st.Uid), nation);
-        double bandSum = 0; foreach (var x in bandStock) bandSum += x;
-        for (int b = 0; b < lay.Bands; b++)
-        {
-            double upper = b < lay.Bands - 1 ? lay.Upper[b] : double.PositiveInfinity;
-            sk.AgeS.WriteLine(ahead("B") + '\t' + string.Join('\t', I(b), F(lay.Lower[b]), F(upper), F(bandStock[b]), F(a.BandExposure[b] / 12.0), F(a.BandDeaths[b]), F(b == 0 ? a.Births : 0.0), F(mu[b]))
-                + new string('\t', 9));
-        }
-        bool infantBand = lay.Width[0] == 1.0;
-        sk.AgeS.WriteLine(ahead("N") + new string('\t', 8) + '\t' + string.Join('\t', I(lay.Bands), F(popK), F(bandSum - popK), F(w0014 / popK), F(aWork / popK), F(w60 / popK), F(aOld65 / popK),
-            infantBand && a.Births > 0 ? F(a.BandDeaths[0] / a.Births) : "nan", infantBand ? F(bandStock[0] / popK) : "nan"));
         a.Clear(w);
     }
 
-    const string AgeHeader = "scope\tquarter\tyear\tnationUid\tnation\tbandIndex\tlowerAge\tupperAge\tcountK\tpersonYearsK\tdeathsK\tbirthsK\tmuPerYear\t"
-        + "bands\tpopK\tsumBandsMinusPopK\tshare0to14\twork15to64Share\told60plusShare\told65plusShare\tinfantDeathsPerBirth\tinfantShare";
 }

@@ -11,10 +11,6 @@ public static partial class Instruments
         + "rhoNewIndex\trhoSourceCode\treachGreatCircleIndex\trhoDirectRailGateIndex\trhoDirectNoRailIndex\trhoDirectFullRailIndex\tdirectKm\tdirectLandFlag\trailCapacityIndex\topenQualFlag\topenDiffIndex\tphiStarIndex"
         // trhoNoFreezeIndex〔履歴 InstrumentsRulePower.cs#2〕
         + "\trhoNoFreezeIndex\ttauNoFreezeIndex\truleInit0Share\truleInit1Share\truleInit2Share\truleInit3Share\townerSideShareR\tungovSideShareR\tiProbeShare\townerWeightShare";
-    /// <summary>
-    /// 数は "R"。〔履歴 InstrumentsRulePower.cs#3〕
-    /// </summary>
-    internal const string RpAllocHeaderText = "quarter\tyear\tnation\tregion\tcandKind\tyIndex\trhoF\tsShare\tbShare\twgtIndex\tallocIndex\tfForeignIndex";
     internal const string RulePeaceHeaderText = "quarter\tyear\twinner\tloser\tscoreIndex\tmonths\tloserRegionCount\ttakenCount\ttakenPopShare\tflowIndex\tloserLandIndex\twinnerLandIndex\tphiStarMedianIndex\tgreatCircleOnlyTakenCount\twinnerPush\tloserPush";
 
     /// <summary>力の式の結果（陸軍力の単位）。</summary>
@@ -95,7 +91,7 @@ public static partial class Instruments
     {
         if (!Tg.Rk) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (!On || !firstClearingOfQuarter) return;   // 計器の門はここで読む（清算の側の On の読みを増やさない・OnDoubleReadScanTests）
-        if (!(Wants("rulepower_s") || Wants("rulepeace_s") || Wants("rulepoweralloc_s") || Wants("rponset_s") || Wants("reach_s"))) return;
+        if (!(Wants("rulepower_s") || Wants("rulepeace_s") || Wants("rponset_s"))) return;
         if (nations.Count == 0 || nations[0].World.Diplomacy is not { } dip) return;
         RpSnapCount++;
         var s = new RpSnap { Tc = tc, LandRoute = landRoute, Tr = new TrEntry[tc], SeaNodeOf = new int[tc], SeaHalf = new double[tc], TerrCost = new double[tc], LandRatio = new double[tc], LandNode = new int[tc], LandGraft = new double[tc], SuezOkN = (bool[])suezOkN.Clone(), PanOkN = (bool[])panOkN.Clone() };
@@ -113,7 +109,7 @@ public static partial class Instruments
         public bool Init; public double Q;
         public readonly Dictionary<Region, double> Tau = new(); public readonly HashSet<Region> Seen = new(); public readonly Dictionary<Simulation, double> Inter0 = new();
         public readonly HashSet<EndedWarRecord> PeaceSeen = new(); public bool PeaceInit;
-        public bool HeaderPower, HeaderPeace, HeaderAlloc, HeaderOnset;
+        public bool HeaderPower, HeaderPeace, HeaderOnset;
         public readonly HashSet<Region> DataRegions = new(ReferenceEqualityComparer.Instance as IEqualityComparer<Region>);   // (1147) 最初の表で名の無い取り分を持っていた州
         public readonly Dictionary<Region, double> TauNf = new();   // TauNf〔履歴 InstrumentsRulePower.cs#6〕
     }
@@ -148,8 +144,8 @@ public static partial class Instruments
     static void RulePowerTable(MultiNationSim sim, ulong seed, int q)
     {
         if (!Tg.Rk) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        bool wantP = Wants("rulepower_s"), wantW = Wants("rulepeace_s"), wantA = Wants("rulepoweralloc_s") && q % 40 == 0, wantO = Wants("rponset_s");
-        if (!(wantP || wantW || wantA || wantO) || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
+        bool wantP = Wants("rulepower_s"), wantW = Wants("rulepeace_s"), wantO = Wants("rponset_s");
+        if (!(wantP || wantW || wantO) || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
         RpTableCount++;
         var dip = sim.Diplomacy;
         var st = RpStates.GetValue(dip, _ => new RpState());
@@ -338,12 +334,9 @@ public static partial class Instruments
                 cand.Add((rg, on, rr, wgt > 0 ? wgt : 0, rho, s, kind));
             }
             double sumW = 0, sumWPort = 0; foreach (var cd in cand) { sumW += cd.wgt; if (cd.r.IsPort && (cd.s > 0 || opps.Contains(cd.on.P))) sumWPort += cd.wgt; }
-            if (wantA && !st.HeaderAlloc) { using (var wa0 = Open("rulepoweralloc", seed)) wa0.WriteLine(RpAllocHeaderText); st.HeaderAlloc = true; }
-            var allocSb = wantA ? new System.Text.StringBuilder() : null;
             foreach (var cd in cand)
             {
                 double alloc = sumW > 0 ? nn.O * cd.wgt / sumW : 0;
-                allocSb?.Append(string.Join('\t', I(q), I(nn.W.Year), nn.Key, cd.r.Name, I(cd.kind), RpR(cd.rr.Y), RpR(cd.rho), RpR(cd.s), RpR(Math.Min(1.0, Math.Max(0.0, cd.rr.OwnerWeight))), RpR(cd.wgt), RpR(alloc), RpR(alloc > 0 ? alloc * cd.rho : 0))).Append('\n');
                 if (alloc > 0)
                 {
                     if (!foreignAt.TryGetValue(cd.r, out var lst)) foreignAt[cd.r] = lst = [];
@@ -351,7 +344,6 @@ public static partial class Instruments
                 }
                 if (sumWPort > 0 && cd.r.IsPort && (cd.s > 0 || opps.Contains(cd.on.P))) cd.rr.NavalAlloc += nn.Navy * cd.wgt / sumWPort;
             }
-            if (allocSb is { Length: > 0 }) System.IO.File.AppendAllText(System.IO.Path.Combine(Dir, $"rulepoweralloc_s{seed}.tsv"), allocSb.ToString(), new System.Text.UTF8Encoding(false));
         }
         foreach (var kv in foreignAt)
         {

@@ -115,12 +115,11 @@ public class PopCloseInstrumentTests
     }
 
     [Fact]
-    public void T5_出生と死亡の列が_rdh_の列と州ごとに一致する()
+    public void T5_出生と死亡の列が州ごとに溜まる()
     {
         var sim = Make(); var uk = sim.Nations[0].World;
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pc_" + Guid.NewGuid().ToString("N"));
-        bool rdh0 = Instruments.RdhOn;
-        Instruments.SelectTables("popclose_s,rdh_s"); Instruments.RdhOn = true;
+        Instruments.SelectTables("popclose_s");
         Instruments.Configure(dir, "*");
         try
         {
@@ -128,21 +127,14 @@ public class PopCloseInstrumentTests
             Instruments.Phase(sim, Seed, "warm");
             for (int q = 0; q < 3; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
             Instruments.Close(sim);
-            var pc = Read(dir); var rd = Read(dir, "rdh_s");
-            double sumB = 0; int cmp = 0;
-            var rq = rd.Rows.Where(r => r[0] == "Q").ToDictionary(r => r[1] + "|" + r[4], r => r);
-            foreach (var row in pc.Rows)
-            {
-                string key = row[0] + "|" + row[Array.IndexOf(pc.Header, "region")];
-                if (!rq.TryGetValue(key, out var rr)) continue;
-                foreach (var (a, b) in new[] { ("birthsK", "birthsK"), ("deathsNormalK", "deathsNormalK"), ("deathsFamineK", "deathsFamineK") })
-                    Assert.Equal(double.Parse(rr[Array.IndexOf(rd.Header, b)], System.Globalization.CultureInfo.InvariantCulture), pc.Col(row, a), 6);
-                sumB += pc.Col(row, "birthsK"); cmp++;
-            }
-            Assert.True(cmp >= 3 * uk.Regions.Count, $"対照：比べた行が少ない（{cmp}）");
+            var pc = Read(dir);
+            double sumB = 0, sumD = 0; int cmp = 0;
+            foreach (var row in pc.Rows) { sumB += pc.Col(row, "birthsK"); sumD += pc.Col(row, "deathsNormalK"); cmp++; }
+            Assert.True(cmp >= 3 * uk.Regions.Count, $"対照：読んだ行が少ない（{cmp}）");
             Assert.True(sumB > 1.0, $"対照：出生の列が溜まっていない（{sumB}）");
+            Assert.True(sumD > 0.0, $"対照：平常の死の列が溜まっていない（{sumD}）");
         }
-        finally { Instruments.RdhOn = rdh0; Instruments.Configure(null, null); Instruments.SelectTables(null); }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); }
     }
 
     /// <summary>(1316) T7：死の記帳（World.KillPops）の暴力と非暴力の死が popclose_s の killedViolentK・killedOtherK に州ごとに載り、閉じた残差 residualClosedK が 0・列を足す前の残差 residualK は死の分だけ負になる。
@@ -166,7 +158,7 @@ public class PopCloseInstrumentTests
     }
 
     /// <summary>(1316) T8：出生・死亡（DemographicStep）・移民を含めて 3 四半期を回し、全ての州の閉じた残差が小さい（州ごと）。
-    /// 閉じない州があれば名前と量で赤＝記帳の穴の発見の道具（T5 は出生と死の列が rdh_s と一致するだけ）。
+    /// 閉じない州があれば名前と量で赤＝記帳の穴の発見の道具（T5 は出生と死の列が溜まるだけ）。
     /// (1322) 説明文を実態へ直した：この 3 四半期には死の記帳（KillPops）の事象が無い（生の 398,216 行で閉じを確かめた反証役 v の読み）＝T8 は人口の閉じ全体の番人で、死の記帳の hook の番人は T7（hook を外すと T7 だけ赤）。</summary>
     [Fact]
     public void T8_数四半期を回して州ごとの閉じた残差が0()

@@ -2382,9 +2382,7 @@ public sealed class Diplomacy
     {
         Instruments.CweEnd(this, c, war);   // (1359) 内戦の終わり 1 件ごとの行（読むだけ）
         var cpPre = Instruments.On ? Instruments.CpBefore(this, c, war, cg, cgShare) : null;
-        var cmPre = Instruments.On ? Instruments.CmBefore(this, c, war) : null;   // cmPre〔履歴 Diplomacy.cs#264〕
         ResolvePeace(c, war, cg, cgShare);
-        if (cmPre is not null) Instruments.CmAfter(this, war, cmPre);   // Instruments〔履歴 Diplomacy.cs#265〕
         EndWar(war, i, c);   // 終戦の記録は EndWar の中（国の除去 RemovePower と同じ1本）
         if (cpPre is not null) Instruments.CpAfter(this, war, cpPre);   // 計器（読むだけ）
         // _pendingRevanch〔履歴 Diplomacy.cs#266〕
@@ -2923,7 +2921,7 @@ public sealed class Diplomacy
         // 終えた戦争を指す待ちは下ろす。〔履歴 Diplomacy.cs#343〕
         foreach (var q in Powers)
             if (q.PendingCallToArms is { } call && ((call.Caller == war.A && call.Enemy == war.B) || (call.Caller == war.B && call.Enemy == war.A))) q.PendingCallToArms = null;
-        ResetTensionTo(k, c.PostWarTension, TensionReason.WarResidue); if (Instruments.On) { Instruments.WarPairEvent(this, war.A, war.B, 2); Instruments.WarEndPush(this, war); Instruments.WarNoteEnd(this, war); }   // WarEndPush＝終戦の記録へ積んだ押しを計器の置き場で紐づける（On の読みは 1 回のまま）   // 講和で緊張がリセット（やがて再び煽られて再燃＝周期的）。内訳も戦争の遺恨1本へ＝開戦前の理由は戦争で清算された
+        ResetTensionTo(k, c.PostWarTension, TensionReason.WarResidue); if (Instruments.On) { Instruments.WarPairEvent(this, war.A, war.B, 2); Instruments.WarEndPush(this, war); Instruments.WarNoteEnd(this, war); }   // 講和で緊張がリセット（やがて再び煽られて再燃＝周期的）。内訳も戦争の遺恨1本へ＝開戦前の理由は戦争で清算された
         // 再戦の抑えは厭戦（WarWearyThreshold・減衰）と講和後の緊張が担う。〔履歴 Diplomacy.cs#344〕
         Wars.RemoveAt(i);
     }

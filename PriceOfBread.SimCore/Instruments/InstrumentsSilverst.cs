@@ -15,7 +15,7 @@ public static partial class Instruments
     {
         public readonly List<string> Rows = [];
         public readonly HashSet<Region> Prev = new(ReferenceEqualityComparer.Instance);
-        public bool HavePrev;
+        public bool HavePrev; public int Seq;
     }
     static readonly ConditionalWeakTable<MultiNationSim, SilverstSink> SilverstSinks = new();
 
@@ -26,7 +26,7 @@ public static partial class Instruments
         public double W1, WRef, WVal, WMax; public bool InScan;
     }
 
-    /// <summary>1 注入ぶんの自走査の集計（silverwt_s の末尾の列になる）。</summary>
+    /// <summary>1 注入ぶんの自走査の集計。</summary>
     internal sealed class SilverstAgg
     {
         public int N, EnterCount, LeaveCount, ZeroRef, ZeroVal;
@@ -36,7 +36,6 @@ public static partial class Instruments
         public double OneAgEqual, OneAgW1, OneAgRef, OneAgMax;   // OneAgMax〔履歴 InstrumentsSilverst.cs#2〕
     }
 
-    internal const string SilverstWeightTailHeader = "\trelMinRefIndex\trelMinValIndex\trelMaxRefIndex\tminRefMaxShare\tminValMaxShare\tmaxRefMaxShare\tminRefOneSidedShare\tminValOneSidedShare\tmaxRefOneSidedShare\tenterShareEqual\tenterShareW1\tenterShareMinRef\tenterShareMinVal\tenterShareMaxRef\tenterCount\tleaveCount\tminRefZeroCount\tminValZeroCount\tselfStateCount\tselfW1Sum\tselfRelW1Index\tstateCountDiff\tw1SumDiff\trelW1ReadDiff";
 
     /// <summary>票の 1 辺（非有限・非正は 0＝否定形で倒す）。</summary>
     static double SilverSide(double v) => v > 0 && v < double.PositiveInfinity ? v : 0.0;
@@ -55,10 +54,22 @@ public static partial class Instruments
         if (metal == Catalog.SilverId) { a.Ag += qty; a.MonthsAg++; } else { a.Au += qty; a.MonthsAu++; }
     }
 
+    static string SilverstR(double v) => double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>注入の直後（助走の注入も含む）：自走査して silverst_s の行を溜める（注入ごとに seq が 1 進む）。</summary>
+    internal static void SilverstStep(MultiNationSim sim, bool frozen)
+    {
+        if (!Tg.Silverst) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        var sk = SilverstSinks.GetValue(sim, _ => new SilverstSink());
+        sk.Seq++;
+        if (sim.Nations.Count == 0) return;
+        SilverstEnd(sim, frozen, sk.Seq);
+    }
+
     static double SilverstRel(double lnSum, double wSum, double refRatio) => wSum > 0 && refRatio > 1e-9 ? Math.Exp(lnSum / wSum) / refRatio : double.NaN;
     static double SilverstShare(double part, double wSum) => wSum > 0 ? part / wSum : double.NaN;
 
-    /// <summary>注入の直後：計器が自分で全州を走査し、silverst_s の行を溜め、silverwt_s へ足す列の集計を返す。</summary>
+    /// <summary>注入の直後：計器が自分で全州を走査し、silverst_s の行を溜め、集計を返す。</summary>
     internal static SilverstAgg SilverstEnd(MultiNationSim sim, bool frozen, int seq)
     {
         var sk = SilverstSinks.GetValue(sim, _ => new SilverstSink());
@@ -127,7 +138,7 @@ public static partial class Instruments
         ag.OneAgEqual = ag.N > 0 ? (double)oneAgCount / ag.N : double.NaN; ag.OneAgW1 = SilverstShare(oneAgW[0], sumW[0]);   // OneAgEqual〔履歴 InstrumentsSilverst.cs#6〕
         ag.OneAgRef = SilverstShare(oneAgW[1], sumW[1]); ag.OneAgMax = SilverstShare(oneAgW[3], sumW[3]);
 
-        string R(double v) => SilverWeightR(v);
+        string R(double v) => SilverstR(v);
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         void Row(string kind, int rank, SilverstRec x, bool shares)
         {

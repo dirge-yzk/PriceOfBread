@@ -1454,7 +1454,7 @@ public sealed class Simulation
     private double _probeDLast = double.NaN;
     internal void ProbeCheck(string label)
     {
-        if (Instruments.On) Instruments.UrxMark(World, label);   // Instruments〔履歴 Simulation.cs#162〕
+        if (Instruments.On) Instruments.UrxArm(World);   // Instruments〔履歴 Simulation.cs#162〕
         if (!ConservationProbe) return;
         double now = (World.BaseMoney - World.CumulativeTradeFlow - World.CumulativeGoldMinted - World.CumulativeFiatIssued).Value;
         if (!double.IsNaN(_probeDLast) && Math.Abs(now - _probeDLast) > 1e-4)
@@ -1571,9 +1571,8 @@ public sealed class Simulation
         else if (warm && World.StepsDiplomacy) World.DiscoveryLossQ = null;   // StepsDiplomacy〔履歴 Simulation.cs#179〕
         // Step〔履歴 Simulation.cs#180〕
         Politics.Step(World, World.Coef);                   // §9-E
-        if (Instruments.On && !warm) { Instruments.UrxEnter(World); Instruments.MerchEnter(World); }   // Instruments〔履歴 Simulation.cs#181〕
+        if (Instruments.On && !warm) Instruments.MerchEnter(World);   // Instruments〔履歴 Simulation.cs#181〕
         Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕
-        if (Instruments.On && !warm) Instruments.UrxExit(World, "社会移動");   // Instruments〔履歴 Simulation.cs#183〕
         if (!warm) World.TickExpansionWill();                // 膨張意欲の累積（案Y・段B）。助走で10年ぶん貯めて開幕に侵略が噴くのを防ぐ＝時間の経過そのもの
         World.UpdateGdpCycle();   // 景気循環トラッカー更新（次四半期のAIの反景気循環的金融政策の入力）
         World.UpdatePriceLevel(World.Coef);   // 物価水準（数量説）＝広義マネー/実質産出の伸び差でインフレ/デフレ
@@ -1959,7 +1958,7 @@ public sealed class Simulation
                             {
                                 double builtBefore = fp.BuiltScale;
                                 fp.BuiltScale *= scrapKeep * fp.MothballFrac.Value + (1.0 - fp.MothballFrac.Value);   // 休止率0＝不変〔履歴 Simulation.cs#253〕
-                                if (World.Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(fp)) FactoryEquipment.Dismantle(fp, builtBefore, World);   // 休止率0＝不変〔履歴 Simulation.cs#254〕
+                                if (World.Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(fp)) FactoryEquipment.Dismantle(fp, builtBefore);   // 休止率0＝不変〔履歴 Simulation.cs#254〕
                             }
                 }
                 // SettleStateSpent〔履歴 Simulation.cs#255〕
@@ -1995,7 +1994,7 @@ public sealed class Simulation
         foreach (var r in World.Regions)
         {
             if (Instruments.On && !World.WarmupFrozen) Instruments.UrxPd(World, r, serfFree);   // WarmupFrozen〔履歴 Simulation.cs#264〕
-            bool insPd = Instruments.On; if (insPd) { Instruments.RdhPd(World, r, serfFree); Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
+            bool insPd = Instruments.On; if (insPd) { Instruments.ClsUrbBegin(r); }   // Instruments〔履歴 Simulation.cs#265〕・(1506) clsflow_s の農村と都市の移りの前
             PopDecision.Run(r, World.Coef, serfFree); if (insPd) Instruments.ClsUrbEnd(World);   // §9-D（地域内の階級遷移）・(1506) 移りの後
         }
         ProbeCheck("月次政治");
@@ -2195,7 +2194,7 @@ public sealed class Simulation
         for (int ri = 0; ri < regions.Count; ri++)
         {
             var r = regions[ri];
-            if (Instruments.On) Instruments.RdhRegion(r);   // Instruments〔履歴 Simulation.cs#300〕
+            if (Instruments.On) Instruments.PopCloseRegion(r);   // Instruments〔履歴 Simulation.cs#300〕
             // regShare〔履歴 Simulation.cs#301〕
             double regShare = noMothers ? 0 : regKey[ri] / massBirthKey;
             double regBWr = regBW[ri];
@@ -2251,7 +2250,7 @@ public sealed class Simulation
                 }
         }
         if (estateRate > 0 && estSum > 0) World.LastEstateDutyPerMonth = World.Transfer((World, estPayers!), (World, null, null), estSum, TreasuryCat.OtherIn, fromWeights: estClaims);   // ★(650) 相続の移転（走査の後に 1 回・払い手ごとに自分の請求・自分の貯蓄まで）
-        if (Instruments.On) Instruments.RdhRegion(null);   // Instruments〔履歴 Simulation.cs#313〕
+        if (Instruments.On) Instruments.PopCloseRegion(null);   // Instruments〔履歴 Simulation.cs#313〕
         World.DiagBirths += diagBirths; World.DiagDeaths += diagDeaths + famineDead;   // diagBirths〔履歴 Simulation.cs#314〕
         World.PopulationDelta += net + ghostDeaths - (birthsSuppressed ? net : 0.0) - famineDead;   // 人口保存：意図netに①クランプで起き得なかった幽霊死ghostDeathsを差し戻し②ガードで実出生0の時はnetを引く③飢えの上乗せで実際に減った人数を引く。実Size減と一致
         SmoothRegionalFoodFill(c);   // 州の食料充足の平滑（移民の飢饉の押し出し・州反乱・派閥の危機が読む）

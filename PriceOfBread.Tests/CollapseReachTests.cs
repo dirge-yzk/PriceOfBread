@@ -117,32 +117,4 @@ public class CollapseReachTests
         Assert.Equal(System.Math.Abs(imp) >= 1.0 ? "1" : "0", Col("oldDecisiveFlag"));   // 計器の写しとエンジンの値の判定が一致
         Assert.Contains(war, sim.Diplomacy.Wars);
     }
-
-    [Fact]
-    public void L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る()
-    {
-        var (sim, war) = Board(9 * Big, Big);
-        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_rc_" + System.Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        try
-        {
-            Step(sim);
-            Assert.DoesNotContain(war, sim.Diplomacy.Wars);
-            var rows = Instruments.CmRowsPending(sim.Diplomacy);
-            Assert.Single(rows);
-            var h = Instruments.CpmedHeaderText.Split('\t');
-            var r = rows[0].Split('\t');
-            Assert.Equal(h.Length, r.Length);
-            string Col(string n) { int i = System.Array.IndexOf(h, n); Assert.True(i >= 0, "列が無い " + n); return r[i]; }
-            Assert.Equal("1", Col("collapsedIterFlag"));
-            Assert.Equal("0", Col("forcedFlag"));
-            Near(1.35, double.Parse(Col("scoreIndex"), System.Globalization.CultureInfo.InvariantCulture), 1e-6);
-            Assert.Equal("1", Col("overwriteMatchFlag"));   // 計器の写し（旗 1＝押しの割合）とエンジンの書き換えが一致
-        }
-        finally
-        {
-            Instruments.Configure(null, null);
-            try { System.IO.Directory.Delete(dir, true); } catch { }
-        }
-    }
 }

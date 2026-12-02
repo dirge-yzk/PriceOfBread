@@ -50,7 +50,6 @@ public class RetiredNameRosterTests
         ("Industrialization", "SimCore", "EconomyStep.cs", 6),
         ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
-        ("Industrialization", "SimCore", "Instruments/InstrumentsEquipment.cs", 2),
         ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
         ("Industrialization", "SimCore", "Model.cs", 4),
@@ -70,7 +69,6 @@ public class RetiredNameRosterTests
 
         ("WarExhaustion", "SimCore", "Diplomacy.cs", 19),
         ("WarExhaustion", "SimCore", "Formations.cs", 1),
-        ("WarExhaustion", "SimCore", "Instruments/InstrumentsCpmed.cs", 1),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsCwend.cs", 3),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsUnif.cs", 3),

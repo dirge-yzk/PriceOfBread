@@ -35,7 +35,18 @@ public static partial class Instruments
         if (dst is not null) PopCloseOf(dst).In[(int)kind] += k;
     }
 
-    /// <summary>出生と死亡（<see cref="RdhDemo"/> の頭から・DemographicStep の州のループの中）。</summary>
+    /// <summary>DemographicStep の州のループの今の州（同じスレッドの中だけ＝国の月は別のスレッドで回りうる）。null＝州の外。</summary>
+    [ThreadStatic] static Region? PopCloseCurRegion;
+
+    /// <summary>DemographicStep の州のループの頭と終わり（読むだけ）：出生と死の hook（<see cref="DemoPop"/>・<see cref="DemoFamine"/>）を足す州。</summary>
+    internal static void PopCloseRegion(Region? r) { if (Tg.PopClose) PopCloseCurRegion = r; }
+
+    static void PopCloseDemoHere(double births, double deathsNormal, double deathsFamine)
+    {
+        if (Tg.PopClose && PopCloseCurRegion is { } pcr) PopCloseDemo(pcr, births, deathsNormal, deathsFamine);   // (1261) popclose_s
+    }
+
+    /// <summary>出生と死亡（<see cref="PopCloseDemoHere"/> の頭から・DemographicStep の州のループの中）。</summary>
     static void PopCloseDemo(Region r, double births, double deathsNormal, double deathsFamine)
     {
         var a = PopCloseOf(r); a.Births += births; a.DeathsNormal += deathsNormal; a.DeathsFamine += deathsFamine;

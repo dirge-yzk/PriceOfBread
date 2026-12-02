@@ -3,8 +3,8 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(823) 線 c65sv：計器 silverst_s（銀の平価の注入の州の表・読むだけ）と silverwt_s へ足した反実仮想・自走査の列の番人。
-/// 機構の試験＝薄い側の額の純関数の手の値／実盤面で計器が自分で読んだ市場とエンジンが渡した値がビット一致／手で組んだ盤面で入った・出た州と上位の並びと造幣の取り込み。
+/// <summary>★(823) 線 c65sv：計器 silverst_s（銀の平価の注入の州の表・読むだけ）の番人（silverwt_s は (1554) で消した）。
+/// 機構の試験＝薄い側の額の純関数の手の値／実盤面の上位の並び／手で組んだ盤面で入った・出た州と上位の並びと造幣の取り込み。
 /// ⚠突然変異＝min を max に→U1 が赤／自走査が金鉱を銀の市場から読む・前の州の市場を読む→U2 が赤／入った・出たの取り違え・上位を昇順・前の集合を更新しない→U3 が赤／取り込みを 0 に戻さない・金属の取り違え→U4 が赤。</summary>
 public class SilverstInstrumentTests
 {
@@ -39,7 +39,7 @@ public class SilverstInstrumentTests
     [Collection("Instruments")]
     public class OnTheBoard
     {
-        static (List<Dictionary<string, string>> wt, List<Dictionary<string, string>> st) Quarters(double flag, int quarters)
+        static List<Dictionary<string, string>> Quarters(double flag, int quarters)
         {
             string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sst_" + Guid.NewGuid().ToString("N"));
             Instruments.Configure(dir, "*");
@@ -48,7 +48,7 @@ public class SilverstInstrumentTests
                 var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients { SilverParityDemandWeighted = flag });
                 try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); } }
                 finally { Instruments.Close(sim); }
-                return (Rows(System.IO.Path.Combine(dir, "silverwt_s1789.tsv")), Rows(System.IO.Path.Combine(dir, "silverst_s1789.tsv")));
+                return Rows(System.IO.Path.Combine(dir, "silverst_s1789.tsv"));
             }
             finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
         }
@@ -56,31 +56,16 @@ public class SilverstInstrumentTests
         [Theory]
         [InlineData(0.0)]
         [InlineData(1.0)]
-        public void 計器が自分で読んだ市場はエンジンが渡した値とビット一致し_上位の票と入った出た州の数が別の道の値と合う(double flag)
+        public void 上位の票の並びと最初の注入の行が別の道の値と合う(double flag)
         {
-            var (wt, st) = Quarters(flag, 3);
-            Assert.Equal(3, wt.Count);
-            foreach (var r in wt)
+            var st = Quarters(flag, 3);
+            Assert.Contains(st, x => D(x, "seq") == 3 && x["kind"] == "T1" && x["rank"] == "1");
+            Assert.True(st.Select(x => D(x, "seq")).Distinct().Count() == 3, "前提が崩れた：3 回の注入の行が揃わない");
+            Assert.DoesNotContain(st, x => D(x, "seq") == 1 && (x["kind"] == "E" || x["kind"] == "L"));   // 最初の注入は前の集合が無い
+            foreach (var x in st.Where(x => x["kind"] == "T1" && x["rank"] == "1"))
             {
-                Assert.True(D(r, "stateCount") > 0, "前提が崩れた：走査に入る州が無い");
-                Assert.Equal(0.0, D(r, "stateCountDiff"));
-                Assert.Equal(0.0, D(r, "w1SumDiff"));
-                Assert.Equal(0.0, D(r, "relW1ReadDiff"));
-                Assert.Equal(D(r, "stateCount"), D(r, "selfStateCount"));
-                Assert.False(double.IsNaN(D(r, "relMinRefIndex")) || double.IsNaN(D(r, "relMinValIndex")) || double.IsNaN(D(r, "relMaxRefIndex")));
-                double seq = D(r, "seq");
-                var top = st.Where(x => D(x, "seq") == seq && x["kind"] == "T1" && x["rank"] == "1").ToList();
-                Assert.Single(top);
-                double share = D(top[0], "w1Share");
+                double share = D(x, "w1Share");
                 Assert.True(share > 0 && share <= 1, "T1 の 1 位の票の割合が (0,1] の外");
-                Assert.True(Math.Abs(share - D(r, "w1MaxShare")) <= 1e-12, $"別の道の 1 州の最大の票の割合が合わない：行 {share} と silverwt_s {D(r, "w1MaxShare")}");
-                Assert.Equal(D(r, "enterCount"), (double)st.Count(x => D(x, "seq") == seq && x["kind"] == "E"));
-                Assert.Equal(D(r, "leaveCount"), (double)st.Count(x => D(x, "seq") == seq && x["kind"] == "L"));
-                if (seq == 1)
-                {
-                    Assert.True(double.IsNaN(D(r, "enterShareMinRef")));
-                    Assert.DoesNotContain(st, x => D(x, "seq") == 1 && (x["kind"] == "E" || x["kind"] == "L"));
-                }
             }
             foreach (var g in st.Where(s => s["kind"] == "T1" || s["kind"] == "TR" || s["kind"] == "TV").GroupBy(s => (seq: s["seq"], kind: s["kind"])))
             {
