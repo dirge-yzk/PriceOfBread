@@ -8,7 +8,7 @@ if [ -n "${ARM_TABLES:-}" ]; then export POB_INSTRUMENTS_TABLES="$ARM_TABLES"; e
 mkdir -p $TEMP
 A=${1:?腕}; T=${2:?木}; N=${3:?種の数}; SB=${4:?起点}; I=${5:?ins}; SS=${6:-}
 S=D:/PoB_work/wt_m1550/scripts/instruments
-if [ -n "$SS" ]; then echo "SupplySlope=$SS" > $POB_WORK/coef_$A.txt; else rm -f $POB_WORK/coef_$A.txt; fi
+if [ -n "${COEF:-}" ]; then echo "$COEF" > $POB_WORK/coef_$A.txt; elif [ -n "$SS" ]; then echo "SupplySlope=$SS" > $POB_WORK/coef_$A.txt; else rm -f $POB_WORK/coef_$A.txt; fi   # (1550) COEF＝旗の腕の POB_COEF（帰属の腕）
 FREE=$(python -c "import shutil;print(round(shutil.disk_usage('${POB_WORK:0:2}/').free/1e9,2))")
 echo "$A start $(date '+%F %T') tree=$T Dfree=${FREE}GB armsfree=$(bash $S/tools/arms.sh free) coef=$(cat $POB_WORK/coef_$A.txt 2>/dev/null)" >> $POB_WORK/arms_start.txt
 [ "$I" = 1 ] && echo "$A $(date '+%F %T')" > $HV/heavy_m1550$A.run
