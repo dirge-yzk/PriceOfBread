@@ -1,0 +1,20 @@
+# m1546 事前登録（c173ry・(1546)）恒等：計器の表 36 と Runner の使われない動詞の入れ直し（(1540) c172ry の保留を戻す）
+署名：Sonnet 5.5（実際に書いたモデル）。作者 2026-12-02「計器の表 消す」「Runner の動詞 消す 私は一切使ってない」で推奨を採った（承認と書かない）。
+出発：origin/c172ry（80b947329）を main abace704e へ載せ直した枝 c173ry。形は measurements/m1540_20261202_prereg_ry.txt（[1]〜[6]）と measurements/m1542_20261202/held_c172ry.txt のとおり。この文書は削除のコミットより前の日付つき追記。
+
+[1] 種類：恒等の線（挙動 0・予言 0）。注とコメントだけの線ではない。浮動小数の順序が変わる箇所：無し（式に触れない）・紙の台本の数え：0 件。
+
+[2] 追記 2026-12-02（削除のコミットの前）
+  動詞の grep：旧 Program.cs の args[0] == の動詞 90 本のうち 81 本を消す・残すのは chronicle・fidelity・leakhunt・play・play-replay・politics-ablation・savetest・selfplay・selfplay-batch の 9 本。
+    読み手：今の台本（scripts/measure 系・batch.sh・play・ident・suite・tools・m1533・m1528・m1487）0 件・Tests と Tests.Ui に動詞の字面の引数 0 件（当たりは注の文だけ：refprice・warmtest・score 等）・App・SimCore も注だけ。
+    古い線ごとの台本（c156sp/runner_chk.sh の eduprobe・wages ほか）は閉じた線の記録＝今の読み手でない。
+  消す表 36（合流の --removed-tables に渡す名）：inpb_s inpf_s house_s lawgate2_s ivf_s ed_s cwmult_s modsig_s basisx_s cornint_s corncf_s lordstat_s landbase_s landbasereg_s landfix_s prds_s prdf_s chem_s chemgood_s fb_s wp_s silverpar_s poppref_s dsc2_s cpwd_s cpworld_s cpwdft_s pfix_s pjump_s opium_s site_s metal_s metalnat_s burblock_s pay_s svc_s svcbuy_s
+  残りの表 20（ce_s・silverwt_s・portlm_s・cpmed_s・csc_s・cscx_s・eq_s・eqr_s・money_s・reach_s・age_s・urx_s・tskpair_s・trbin_s・sbr_s・sbrreg_s・s7staple_s・cgrp_s・rulepoweralloc_s・rdh_s）と列だけを消す 6 件はこの線に入れない。
+  戻す物（反証役 v の指摘への直し・試験だけのコミットで）：LordstatD1aTests の D1a_1〜3（表を読まない機構の試験）・ScalarDeletionTests の復活止めの Assert.Null 2 本（EffectiveIndCeiling・IndustrializationCeiling・modsig の行だけを消す）・係数 TransportRevolutionMax の行（計画より先に消した物＝この線では消さない）。
+  許可表の件数の予言（㉑）：TechLevelRemovalTests の Runner 許可の行 −1・IndustrializationReaderTests の InstrumentsModernize.cs の行 1 行の書き換え・GoodIdGuardTests の Runner Program.cs の行 −2・InstrumentHookClosureTests の OpenStores・ClosedAccs・InlineData の消えた名の行だけ。DormantIdentityTests の数・WriterRatchetTests・UnitTypeTests の数・filters.sh・route_anchors.tsv は触らない（TransportRevolutionMax を戻すので DormantIdentityTests の行も触らない予言）。zn (1547) が許可表を名簿へ移す＝合流が数え直す。
+  戻した後の --tests-delta の予言：−127（旧 −130 に D1a_1〜3 の 3 本を戻す）。実績は --list-tests で数えて追記する。
+  他の線との重なり：Runner に触れるのはこの線だけ（uifix3 と重なる Program.cs・PlayHarness.cs の行は報告の先頭に名乗る）。lk（BilateralMarket・InstrumentsCapskip）・un（InstrumentsUnif）・pd（Model.cs）の持ち物には触れない。
+
+[3] 足す試験：無し・突然変異：無し。
+[4] 合流の腕 Z へ：--removed-tables <上の 36 表> --tests-delta <実績>。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
