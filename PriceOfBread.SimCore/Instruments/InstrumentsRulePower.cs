@@ -93,9 +93,9 @@ public static partial class Instruments
     /// <summary>複写の口（BilateralMarket.StepBilateral の中で毎回呼ばれ、頭の On／Wants の門で何もせず戻る・実際に写すのは四半期の最初の清算）。値を書かない・清算の配列を握らない（長さ tc だけ写す）。</summary>
     internal static void RpSnapshot(bool firstClearingOfQuarter, IReadOnlyList<Simulation> nations, TrEntry[] tr, int tc, int[] seaNodeOf, double[] seaHalf, bool[] suezOkN, bool[] panOkN, double[] terrCost, double[] landRatio, int[] landNode, double[] landGraft, double landRoute)
     {
-        if (!Tg.Rk) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        if (!Tg.Rk && !Tg.RouteKm) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ（(1549) migration_s・xmig_s の routeKm も写しを引く）
         if (!On || !firstClearingOfQuarter) return;   // 計器の門はここで読む（清算の側の On の読みを増やさない・OnDoubleReadScanTests）
-        if (!(Wants("rulepower_s") || Wants("rulepeace_s") || Wants("rulepoweralloc_s") || Wants("rponset_s") || Wants("reach_s"))) return;
+        if (!(Wants("rulepower_s") || Wants("rulepeace_s") || Wants("rulepoweralloc_s") || Wants("rponset_s") || Wants("reach_s") || Wants("migration_s") || Wants("xmig_s"))) return;
         if (nations.Count == 0 || nations[0].World.Diplomacy is not { } dip) return;
         RpSnapCount++;
         var s = new RpSnap { Tc = tc, LandRoute = landRoute, Tr = new TrEntry[tc], SeaNodeOf = new int[tc], SeaHalf = new double[tc], TerrCost = new double[tc], LandRatio = new double[tc], LandNode = new int[tc], LandGraft = new double[tc], SuezOkN = (bool[])suezOkN.Clone(), PanOkN = (bool[])panOkN.Clone() };
