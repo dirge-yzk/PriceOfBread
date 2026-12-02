@@ -229,7 +229,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
-        public System.IO.StreamWriter? SvcBuy; public bool SvcBuyHeader;                   // SvcBuy〔履歴 Instruments.cs#111〕
         public System.IO.StreamWriter? Dcont; public bool DcontHeader;                       // Dcont〔履歴 Instruments.cs#112〕
         public readonly Dictionary<(int Uid, int Win), CeAcc> CeN = new();                 // CeN〔履歴 Instruments.cs#113〕
     }
@@ -1829,7 +1828,6 @@ public static partial class Instruments
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
-            SvcBuyFold(sk, seed, w, q, picked);   // SvcBuyFold〔履歴 Instruments.cs#293〕
             DcontFold(sk, seed, w, q, picked, yearEnd);     // DcontFold〔履歴 Instruments.cs#294〕
             CeFold(sk, seed, w, st, q, picked, yearEnd);   // CeFold〔履歴 Instruments.cs#295〕
             if (picked) ConsRows(sk, seed, q, w, st);   // ConsRows〔履歴 Instruments.cs#296〕
@@ -1992,7 +1990,6 @@ public static partial class Instruments
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
-        sk.SvcBuy?.Dispose(); sk.SvcBuy = null;   // Dispose〔履歴 Instruments.cs#410〕
         sk.Dcont?.Dispose(); sk.Dcont = null;   // Dispose〔履歴 Instruments.cs#411〕
         sk.Fiscal?.Dispose(); sk.Class?.Dispose(); sk.Stock?.Dispose(); sk.Nation?.Dispose(); sk.Region?.Dispose(); sk.Migration?.Dispose(); sk.Flow?.Dispose(); sk.Goods?.Dispose(); sk.Money?.Dispose(); sk.PxGoods?.Dispose(); sk.PxMonth?.Dispose(); sk.Fiscal = sk.Class = sk.Stock = sk.Nation = sk.Region = sk.Migration = sk.Flow = sk.Goods = sk.Money = sk.PxGoods = sk.PxMonth = null;
     }
@@ -2003,7 +2000,6 @@ public static partial class Instruments
     sealed class RegionFlow
     {
         public double MigrationOutK, MigrationInK, CrossBorderOutK, CrossBorderInK;
-        public double[]? SvcBuyAcc;   // SvcBuyAcc〔履歴 Instruments.cs#413〕
         public double TheftPoolSum, TheftRecipientsEarnedSum;   // TheftRecipientsEarnedSum〔履歴 Instruments.cs#415〕
         public Dictionary<Region, double>? MigrationTo;   // 出る州→入る州ごとの量（四半期の合計・州の間の移民だけ）
         public Dictionary<Region, double>? CrossBorderTo; // CrossBorderTo〔履歴 Instruments.cs#416〕
