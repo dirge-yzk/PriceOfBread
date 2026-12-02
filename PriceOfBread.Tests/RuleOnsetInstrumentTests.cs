@@ -232,20 +232,4 @@ public class RuleOnsetInstrumentTests
         a.Clear(); Assert.Equal(0.0, a.PaidRailForeign);
     }
 
-    [Fact]
-    public void F1_CfForeignPortは旗が正なら植民地格の港を数えない()
-    {
-        var sim = Board();
-        var w = sim.Diplomacy.Powers.First(p => p.Nation is { } && p.Name.Contains("イギリス")).Nation!;
-        Assert.All(w.Regions, r => Assert.DoesNotContain(r.ForeignShares, x => x > 0));
-        var col = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
-        var core = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Core && r.SumPopulation() > 0);
-        Politics.AddForeignShare(col, "テスト国", 0.5); Politics.AddForeignShare(core, "テスト国", 0.25);
-        double allPop = w.Regions.Where(r => r.IsPort && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
-        double homePop = w.Regions.Where(r => r.IsPort && r.Tier != RegionTier.Colonial && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
-        w.Coef.TreatyPortHomeOnly = 0;
-        Assert.Equal((col.SumPopulation() * 0.5 + core.SumPopulation() * 0.25) / allPop, Instruments.CfForeignPort(w), 12);
-        w.Coef.TreatyPortHomeOnly = 1;
-        Assert.Equal(core.SumPopulation() * 0.25 / homePop, Instruments.CfForeignPort(w), 12);
-    }
 }

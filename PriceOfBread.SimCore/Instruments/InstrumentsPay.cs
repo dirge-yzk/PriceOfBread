@@ -1,24 +1,5 @@
 namespace PriceOfBread.SimCore;
 
-// 力学の値を 1 つも書かない・乱数を引かない・シミュの状態を足さない。〔履歴 InstrumentsPay.cs#1〕
-public static partial class Instruments
-{
-    internal const string PayHeaderText = "quarter\tyear\tnation\tfixHitN\tfixHitAmt\tmintEmptyN\tmintEmptyAmt\tpopEmptyN\tpopEmptyAmt\ttreasEmptyN\ttreasEmptyAmt\tclearUnmovedN\tclearUnmovedAmt\tmintUnmovedN\tmintUnmovedAmt";
-
-    static void PayFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)
-    {
-        if (!Tg.Pay) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;
-        var a = w.DiagPay ?? new double[PayDiag.Len];
-        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        sk.Pay ??= Open("pay", seed);
-        if (!sk.PayHeader) { sk.Pay.WriteLine(PayHeaderText); sk.PayHeader = true; }
-        var cols = new List<string> { I(q), I(w.Year), NameOf(w) };
-        for (int k = 0; k < PayDiag.Len; k += 2) { cols.Add(F(a[k])); cols.Add(F(a[k + 1])); }
-        sk.Pay.WriteLine(string.Join('\t', cols));
-    }
-}
-
 /// <summary>PaySales の診断の数え（INS=1 のときだけ呼ばれる・読むだけ）。置き場は国ごとの World の NonSerialized の配列＝共有の変数を取り合わない（計算量の台帳と同じ作法）。</summary>
 internal static class PayDiag
 {
@@ -26,7 +7,6 @@ internal static class PayDiag
 
     static void Add(World w, int k, double amount)
     {
-        if (!Tg.Pay) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         var a = w.DiagPay ??= new double[Len];
         a[k] += 1; a[k + 1] += amount;
     }

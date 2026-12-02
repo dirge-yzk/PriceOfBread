@@ -840,7 +840,6 @@ public static class Discovery
                     double[]? po = insOn ? new double[3] : null;
                     var tm = SiteTerms(w, r, p, c, book, dem, po);
                     if (!(tm.Score >= GateScore)) continue;
-                    if (po is not null) Instruments.SiteOpened(w, r, p, tm, po);
                     OpenSite(w, r, p, c);
                 }
             }

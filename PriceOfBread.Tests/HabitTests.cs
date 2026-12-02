@@ -195,68 +195,16 @@ public class HabitTests
         return (d, dir);
     }
 
-    [Fact]
-    public void アヘンの表は州と国の行が揃い_国の中毒度は州の和に合い_計器を出しても軌道は変わらない()
-    {
-        const int quarters = 12;
-        var (plain, _) = RunMatch(quarters, instr: false);
-        var (withIns, dir) = RunMatch(quarters, instr: true);
-        try
-        {
-            Assert.Equal(plain, withIns);   // 計器は読むだけ＝種を置いた州の中毒度と英の国庫の 2 値がビットで一致（★(344) 言い方を直した：全軌道の一致の根拠は計器つきの帯〔_ins〕が計器なしの帯と全行一致すること）
-            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir!, "opium_s1789.tsv"));
-            var h = lines[0].Split('	'); var rows = lines.Skip(1).Select(l => l.Split('	')).ToList();
-            Assert.All(rows, r => Assert.Equal(h.Length, r.Length));
-            int I(string c) { int i = Array.IndexOf(h, c); Assert.True(i >= 0, "列が無い " + c); return i; }
-            double D(string[] r, string c) { var v = r[I(c)]; return v switch { "nan" => double.NaN, var s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture) }; }
-            var region = rows.Where(r => r[I("scope")] == "R").ToList(); var nation = rows.Where(r => r[I("scope")] == "N").ToList();
-            Assert.True(region.Count >= quarters, "種を置いた州が毎四半期の行に出ていない（中毒度は 0 にならない）");
-            Assert.Equal(region.Count, region.Select(r => (r[I("quarter")], r[I("nationIndex")], r[I("region")])).Distinct().Count());
-            var seededRows = region.Where(r => r[I("nationIndex")] == "2").ToList();
-            Assert.True(seededRows.Count >= quarters);
-            // ★(344) 反証役 op〔v〕：販売量を積む計器の口（Instruments.HabitSold）が消えても緑のままだった＝種を置いた国の州の行で販売量が正の行があること
-            Assert.True(seededRows.Any(r => D(r, "soldPerMonth") > 0), "英の州の販売量が全て 0（置いたアヘンの在庫は助走の間に売り切れ・ロンドンに産地は無い＝輸入が数える 12 四半期に届かないとこうなる〔(697) の診断：在庫をロンドンだけに置くと旗 1 では 12 四半期とも届かず〔旗 0 は 8 四半期目〕・英の全ての州に置くと 12 四半期目に届く〕）：" + string.Join(" ", seededRows.Take(12).Select(r => $"[q{r[I("quarter")]} 中毒{D(r, "addictionIndex"):F3} 販売{D(r, "soldPerMonth"):F3} 価格{D(r, "unitPrice"):F3}]")));
-            foreach (var r in region)
-            {
-                double a = D(r, "addictionIndex");
-                Assert.InRange(a, 0, Habit.Of(new Coefficients(), Catalog.OpiumId).Cap + 1e-12);                                                  // 上限（係数の既定 0.2）
-                Assert.InRange(D(r, "laborFactorIndex"), Math.Max(0.5, 1.0 - a) - 1e-9, Math.Max(0.5, 1.0 - a) + 1e-9);   // 労働の倍率は手の算術（害 1.0・床 0.5）。★(383) 桁の丸め（8 桁）で境界の値が 1e-8 ずれた→★(387) 絶対の許容差 1e-9（表は有効数字 10 桁＝丸めの境界に依らない・反証役 ae〔bv〕低）
-                Assert.True(D(r, "soldPerMonth") >= 0);
-                Assert.InRange(D(r, "productionFactorIndex"), 0, 1);
-            }
-            // 国の中毒度（人口加重）は、州の行の中毒度×人口の和÷国の活きた州の人口（nation_s の人口＝別の走査）に合う
-            var nl = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir!, "nation_s1789.tsv"));
-            var nh = nl[0].Split('	'); var nrows = nl.Skip(1).Select(l => l.Split('	')).ToList();
-            int nq = Array.IndexOf(nh, "quarter"), nx = Array.IndexOf(nh, "nationIndex"), np = Array.IndexOf(nh, "populationK");
-            var natPop = nrows.ToDictionary(r => (r[nq], r[nx]), r => double.Parse(r[np], System.Globalization.CultureInfo.InvariantCulture));
-            foreach (var n in nation)
-            {
-                var key = (n[I("quarter")], n[I("nationIndex")]);
-                double num = region.Where(r => (r[I("quarter")], r[I("nationIndex")]) == key).Sum(r => D(r, "addictionIndex") * D(r, "populationK"));
-                double expect = natPop[key] > 0 ? num / natPop[key] : 0;
-                Assert.InRange(D(n, "nationalAddictionIndex") - expect, -1e-7 * Math.Max(1, expect), 1e-7 * Math.Max(1, expect));
-                double soldSum = region.Where(r => (r[I("quarter")], r[I("nationIndex")]) == key).Sum(r => D(r, "soldPerMonth"));
-                Assert.InRange(D(n, "soldTotalPerMonth") - soldSum, -1e-7 * Math.Max(1, soldSum), 1e-7 * Math.Max(1, soldSum));
-                Assert.InRange(D(n, "possessionLawCode"), 0, 2);
-                Assert.Contains(n[I("exportBanFlag")], new[] { "0", "1" });
-                Assert.True(D(n, "tensionAddedPerQuarter") >= 0 && D(n, "tensionPairMonthsCount") >= 0);
-            }
-            Assert.True(nation.Count >= quarters, "種を置いた国の国×四半期の行が出ていない");
-        }
-        finally { try { System.IO.Directory.Delete(dir!, true); } catch { } }
-    }
-
     // ---------------------------------------------------------------- (830) 旧の蓋の表 habitcap_s と釣り合いの表 habitbal_s の削除の番人 ----------------------------------------------------------------
 
     /// <summary>(830) 旧新の蓋の表 habitcap_s（(771)）と釣り合いの表 habitbal_s（(787)）は読み手が旗 OpiumAddictionCapOff だけだったので旗と一緒に削除した。計器を出す試合でこの 2 本が戻っていない（登録だけ残る）ことと、
-    /// 残す表（opium_s・habitlg_s）が出ていることを見る。⚠壊し方＝Instruments.Quarter に habitcap_s／habitbal_s を書く 1 行を戻す → 赤。</summary>
+    /// 残す表（habitlg_s）が出ていることを見る。⚠壊し方＝Instruments.Quarter に habitcap_s／habitbal_s を書く 1 行を戻す → 赤。</summary>
     [Fact]
     public void アヘンの計器は旧の蓋と釣り合いの表を出さない_ロジスティックの表と中毒度の表は出る()
     {
         var (_, dir) = RunMatch(2, instr: true);
         try
         {
-            Assert.True(System.IO.File.Exists(System.IO.Path.Combine(dir!, "opium_s1789.tsv")), "アヘンの表が出ていない（前提）");
             Assert.True(System.IO.File.Exists(System.IO.Path.Combine(dir!, "habitlg_s1789.tsv")), "ロジスティックの表が出ていない（前提）");
             var gone = System.IO.Directory.GetFiles(dir!).Select(f => System.IO.Path.GetFileName(f)!)
                 .Where(n => n.StartsWith("habitcap_s", StringComparison.Ordinal) || n.StartsWith("habitbal_s", StringComparison.Ordinal)).ToList();

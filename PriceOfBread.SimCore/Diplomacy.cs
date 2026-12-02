@@ -1296,15 +1296,10 @@ public sealed class Diplomacy
                         foreach (var g in r.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
                         if (exporter) break;
                     }
-                if (exporter && !AtWar(a, b) && !InDependency(a, b)) { AddTension(a, b, c.OpiumBanTensionPerMonth, TensionReason.Opium); if (Instruments.On) Instruments.OpiumTension(an, c.OpiumBanTensionPerMonth, OpiumReasonLevel(a, b)); }   // OpiumBanTensionPerMonth〔履歴 Diplomacy.cs#147〕
+                if (exporter && !AtWar(a, b) && !InDependency(a, b)) { AddTension(a, b, c.OpiumBanTensionPerMonth, TensionReason.Opium); }   // OpiumBanTensionPerMonth〔履歴 Diplomacy.cs#147〕
             }
         }
     }
-
-    /// <summary>
-    /// 〔履歴 Diplomacy.cs#148〕
-    /// </summary>
-    private double OpiumReasonLevel(Power a, Power b) => _tensionWhy.TryGetValue(Key(a, b), out var w) && w.Length > (int)TensionReason.Opium ? w[(int)TensionReason.Opium] : 0;
 
     /// <summary>
     /// TriggerWars の判定と、 プレイヤーの最後通牒の待ちの根拠が残っているかの判定が同じ 1 本を読む（純関数＝評価の順と短絡は旧のインラインと同じ）。〔履歴 Diplomacy.cs#149〕

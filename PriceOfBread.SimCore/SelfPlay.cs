@@ -278,7 +278,7 @@ public sealed class UtilityAgent : INationAgent
 
     internal static void BureaucracyFollowsWants(World w, NationPolicy p, ref PolicyPreferences.Profile? shared)
     {
-        int wantMask = 0, blockMask = 0, feasMask = 0; var need = w.Bureaucracy; var applyNeed = w.Bureaucracy; var burIn = p.Bureaucracy; var coef = w.Coef;
+        var applyNeed = w.Bureaucracy; var coef = w.Coef;
         PolicyPreferences.Profile? sh = shared;
         void Scan(PolicyAxis axis, int cur, int tgt)
         {
@@ -287,23 +287,17 @@ public sealed class UtilityAgent : INationAgent
             bool okNow = Government.LawPrereq(w, axis, next, coef).Ok;
             if (okNow && w.Bureaucracy == BureaucracyLaw.Spoils) return;
             if (Government.LawPrereq(w, axis, next, coef, BureaucracyLaw.Spoils).Ok || !Government.LawPrereq(w, axis, next, coef, BureaucracyLaw.Professional).Ok) return;
-            int bit = axis switch { PolicyAxis.SocialSecurity => 1, PolicyAxis.Antitrust => 2, PolicyAxis.Nationalization => 4, PolicyAxis.NationalizationAll => 8, PolicyAxis.ProgressiveTax => 16, _ => 32 };
-            wantMask |= bit;
             if (okNow) return;
-            blockMask |= bit;
             var lawNeed = w.Bureaucracy;
             for (var level = w.Bureaucracy + 1; level <= BureaucracyLaw.Professional; level++)
                 if (Government.LawPrereq(w, axis, next, coef, level).Ok) { lawNeed = level; break; }
-            if (lawNeed > need) need = lawNeed;
             bool feasible = Government.GateInfo(w, axis, true, next, ref sh, lawNeed).Ok;
-            if (feasible) feasMask |= bit;
             if (feasible && lawNeed > applyNeed) applyNeed = lawNeed;
         }
         foreach (var law in Government.LevelLaws) Scan(law.Axis, law.Get(w), law.Target(w, p));
         foreach (var law in Government.RateLaws) Scan(law.Axis, Government.TaxStage(law.Axis, law.Get(w)), Government.TaxStage(law.Axis, law.Target(p)));
         shared = sh;
         if (applyNeed > w.Bureaucracy && p.Bureaucracy < applyNeed) p.Bureaucracy = applyNeed;
-        if (Instruments.On && (wantMask != 0 || p.Bureaucracy != w.Bureaucracy)) Instruments.BurObserve(w, burIn, p.Bureaucracy, wantMask, blockMask, feasMask, blockMask != 0 ? (int)need : -1);
     }
 
 
@@ -1085,7 +1079,6 @@ public sealed class UtilityAgent : INationAgent
             double easeInd = 1 - fiscalStress;
             double retShare = w.ModernizeReturnShare();
             double indGap = retShare;
-            if (Instruments.On) Instruments.ModernizeSignal(w, s, indGap);
             w.ModernizationFrac = indGap * easeInd * s switch
             {
                 Stance.Industrialize => IndustrializeInvestFrac,

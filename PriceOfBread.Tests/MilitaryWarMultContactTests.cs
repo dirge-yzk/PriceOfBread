@@ -110,36 +110,4 @@ public class MilitaryWarMultContactTests
     /// <summary>T6 で試験が置く κ（(973)：既定の字 42 を期待に使わない＝(959) の反証役・World の κ から期待を作らない）。</summary>
     private const double Kappa6 = 7.0;
 
-    /// <summary>T6：計器 cwmult_s の末尾 5 列＝同じ盤面で接触の割合の規則を数える（旗を読まない）。旗 1＝ずれ 0・旗 0＝交戦の月の全てがずれ・接触の和は旗に依らない。</summary>
-    [Fact]
-    public void 計器は同じ盤面で接触の割合の規則を数える()
-    {
-        {
-            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cwmc_" + Guid.NewGuid().ToString("N"));
-            Instruments.Configure(dir, "*");
-            var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("スペイン")], seed: 1791UL) { DiplomacyFrozen = true };
-            try
-            {
-                var fr = sim.Nations[0].World; var es = sim.Nations[1].World;
-                foreach (var n in sim.Nations) { n.World.Coef.WarArmsDemandPerContact = Kappa6; }
-                sim.Diplomacy.Wars.Add(new War { A = fr.SelfPower!, B = es.SelfPower! });
-                sim.StepQuarter(); Instruments.Quarter(sim, 1791UL, 0);
-            }
-            finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-            var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "cwmult_s1791.tsv"), Instruments.CwHeaderText);
-            Assert.Equal(2, rows.Count);   // 2 国×1 四半期（どちらも全ての月が対外戦）
-            foreach (var r in rows)
-            {
-                int months = int.Parse(r["foreignWarMonthsCount"]);
-                Assert.Equal(3, months);
-                double ct = D(r, "contactShareSumIndex");
-                Assert.True(ct > 0, $"{r["nation"]} 接触の割合の和が 0（前提：陸続きの戦線）");
-                Assert.Equal("0", r["zeroContactWarMonthsCount"]);
-                Assert.Equal("0", r["contactRuleMismatchMonthsCount"]);
-                double rule = D(r, "warMultContactRuleSumIndex");
-                Assert.True(Math.Abs(rule - (months + Kappa6 * ct)) <= 1e-9 * rule, $"{r["nation"]} 規則の和 {rule:G17}（期待 {months + Kappa6 * ct:G17}）");
-                Assert.True(Math.Abs(D(r, "warMultActualForeignSumIndex") - rule) <= 1e-9 * rule, $"{r["nation"]} 実際の和 {r["warMultActualForeignSumIndex"]}（期待 {rule:G17}）");
-            }
-        }
-    }
 }

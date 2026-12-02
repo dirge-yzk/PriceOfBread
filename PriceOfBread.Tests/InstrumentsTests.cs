@@ -2105,14 +2105,6 @@ public class InstrumentsTests
             }
             Assert.True(judgedSeen > 0, "対照：建設を判定した州×月が1度も無い");
             Assert.True(plannedSeen > 0, "対照：建設を計画した（枠と採算の門を通った）四半期が1度も無い");
-
-            // ---- 家事奉仕の市場
-            var (vh, vr) = Table(System.IO.Path.Combine(dir, "svc_s1789.tsv"));
-            Assert.All(vr, r => Assert.Equal(vh.Length, r.Length));
-            Assert.True(vr.Count >= Quarters, $"家事奉仕の行が少ない（{vr.Count}）");
-            Assert.All(vr, r => Assert.Equal("フランス", r[Array.IndexOf(vh, "nation")]));
-            Assert.Contains(vr, r => Col(vh, r, "servantK") > 0);
-            Assert.All(vr, r => Assert.True(Col(vh, r, "soldPerMonth") <= Col(vh, r, "producedPerMonth") * (1 + 1e-9) + 1e-9, "売れた量が産出を超える"));
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

@@ -637,7 +637,6 @@ public static class EconomyStep
     /// </summary>
     internal static void PayOwnerRent(World? world, Region region, Producer s, double rent, Coefficients coef)
     {
-        if (Instruments.On && world is not null && s.IsRgo) Instruments.LandbaseRgoRent(world, region, s, rent);   // LandbaseRgoRent〔履歴 EconomyStep.cs#66〕
         // その後は〈凍結×持ち分−今の地代の正の部分〉を受け手の差分へ積む。〔履歴 EconomyStep.cs#67〕
         double? fz = null;
         if (world is not null && world.LandTaxBasisFixed && s.IsRgo)
@@ -780,8 +779,6 @@ public static class EconomyStep
         long insRows = 0, insBound = 0; double insDesired = 0, insDemand = 0;
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
-        var insInp = insOn ? Instruments.InpBegin(world!, region, ng, goodGate, demandGate, producerCount) : null;   // insInp〔履歴 EconomyStep.cs#95〕
-        if (insOn) Instruments.HigherPaidBegin(region);   // HigherPaidBegin〔履歴 EconomyStep.cs#96〕
         if (BudgetBindDiag.On) foreach (var p in region.Pops) budgetStartDiag += Math.Max(0, p.RemainingBudget);
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
         double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
@@ -1003,7 +1000,6 @@ public static class EconomyStep
         if (cap && region.InvestorPopIndex >= 0)
         {
             bundle = BundleOf(region, coef);
-            if (Instruments.On && world is not null) Instruments.IvfChoice(world, region, bundle.IsBuilding);   // Instruments〔履歴 EconomyStep.cs#143〕
             double costPerUnit = bundle.Cost(region);   // 建設の資材の束の費用（K の1本）
             double cP = Math.Max(region.Markets[coef.CementGoodId].Price, Eps);   // インフラ保守の単価（下の maintCostPerUnit）
             double buildCostPerUnit = costPerUnit;
@@ -1597,7 +1593,6 @@ public static class EconomyStep
                     if (BudgetBindDiag.On) BudgetBindDiag.Row(world, staple ? 0 : good.Tier == GoodTier.Daily ? 1 : 2, !good.NonTradeable && !good.IsColonial, desired, demand, buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, marketNeed * priceFactor, desired, demand, buyerPrice);   // priceFactor〔履歴 EconomyStep.cs#227〕
-                    if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyWant(region, p, marketNeed * priceFactor, desired, demand);   // DomesticServiceId〔履歴 EconomyStep.cs#228〕
                 }
                 p.GoodDemand = demand;
                 popDemand += demand;
@@ -1610,7 +1605,6 @@ public static class EconomyStep
             double available = m.Stock + produced[gi];
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
             ration[gi] = coreDemand > 1e-12 ? coreSold / coreDemand : 0;
-            if (insInp is not null) insInp.Good(gi, available, coreDemand, popDemand, inputNeed[gi] + inputTrickle[gi], investDemand[gi], militaryDemand[gi] + rebelDemand[gi]);   // militaryDemand〔履歴 EconomyStep.cs#231〕
             if (gi == coef.SoapGoodId) region.SoapFill = ration[gi];   // 石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
             // 1934拡張E3：新聞/ラジオの per-pop 充足（予算×配給で実際に読めた率）。国民意識（CrownParliament）と政治意識（Politics）が読む。
             if (gi == Catalog.NewspaperId)
@@ -1631,7 +1625,6 @@ public static class EconomyStep
             if (habit.Forms)
             {
                 double perCapita = totalPop > Eps ? sold / totalPop : 0;
-                if (insOn) Instruments.HabitSold(region, sold);   // Instruments〔履歴 EconomyStep.cs#233〕
                 if (insOn && !world!.WarmupFrozen) Instruments.HabitLgStep(region, coef, perCapita);   // WarmupFrozen〔履歴 EconomyStep.cs#234〕
                 region.OpiumAddiction = Habit.NextStock(habit, region.OpiumAddiction, perCapita);   // d＝0.2 でも労働−最大20%・満足−最大10%〔履歴 EconomyStep.cs#235〕
             }
@@ -1672,13 +1665,11 @@ public static class EconomyStep
                         if (ServiceRank(p) != rank) continue;
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
-                        if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyGot(region, p, qty);   // DomesticServiceId〔履歴 EconomyStep.cs#238〕
                         double pay = qty * m.Price;
                         // insure は高等教育の財でだけ正になりうる（医薬品は役務の優先配分を通らない）。〔履歴 EconomyStep.cs#239〕
                         double subsidy = 0;
                         if (insure > 0 && gi == Catalog.HigherEducationId) { subsidy = pay * insure; pay -= subsidy; region.StateSpent[(int)TreasuryCat.Education] += subsidy; region.CumEducationCost += subsidy; }   // 診断の累積（UI の教育費の行・計器 educationBuyPerMonth）にも国庫の負担分を載せる
                         p.PaidPerMonth += new MoneyPerMonth(pay);
-                        if (insOn && gi == Catalog.HigherEducationId) Instruments.HigherPaid(region, pay + subsidy, subsidy);   // HigherEducationId〔履歴 EconomyStep.cs#240〕
                         if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay + subsidy);   // Instruments〔履歴 EconomyStep.cs#241〕
                         insEnt?.PayService(p.ClassId, qty, pay);   // PayService〔履歴 EconomyStep.cs#242〕
                         p.RemainingBudget -= pay;
@@ -1692,13 +1683,6 @@ public static class EconomyStep
                     sold += take;
                 }
                 // 義務教育：popが買えなかった必要量を**教育費スライダーの割合だけ**国庫が買い与える＝全民就学・ただし多大な財政コスト（教師給与を国家が払う）。〔履歴 EconomyStep.cs#243〕
-                if (insOn && gi == Catalog.EducationId)
-                {
-                    double nd = 0, pv = 0;
-                    foreach (var p in region.Pops) if (!p.IsSoldier && p.GoodNeed > Eps) { nd += p.GoodNeed; pv += p.GoodDemand; }
-                    Instruments.EdBegin(region, nd, pv, available);   // EdBegin〔履歴 EconomyStep.cs#244〕
-                }
-                if (insOn && gi == Catalog.HigherEducationId) Instruments.HigherEdSet(region, 0, 0);   // HigherEducationId〔履歴 EconomyStep.cs#245〕
                 if (gi == Catalog.EducationId && region.CompulsoryEduFunding > Eps)
                 {
                     double unmet = 0;
@@ -1734,7 +1718,6 @@ public static class EconomyStep
                         m.LastDemand += take;             // 国家購入も需要として記録（次期の労働配分の重み）
                     }
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // 供給が足りる月は want == boughtQty で 0 を足さない）〔履歴 EconomyStep.cs#247〕
-                    if (insOn) Instruments.EdSet(region, want, boughtQty);   // Instruments〔履歴 EconomyStep.cs#248〕
                 }
                 // ★段③：近代化投資の学費補助。〔履歴 EconomyStep.cs#249〕
                 if (gi == Catalog.HigherEducationId && region.HigherEduFunding > Eps && m.Price > Eps)   // HigherEducationId〔履歴 EconomyStep.cs#250〕
@@ -1770,10 +1753,8 @@ public static class EconomyStep
                         m.LastDemand += take;
                     }
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // LastDemand〔履歴 EconomyStep.cs#251〕
-                    if (insOn) Instruments.HigherEdSet(region, want, boughtQty);   // Instruments〔履歴 EconomyStep.cs#252〕
                 }
                 ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : 0;
-                if (insInp is not null) insInp.SvcMark(gi);   // SvcMark〔履歴 EconomyStep.cs#253〕
             }
             else
             {
@@ -1792,7 +1773,6 @@ public static class EconomyStep
                     double qty = p.GoodDemand * ration[gi];
                     if (insEnt is not null) insI++;
                     if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：この財を実際に買ったのは誰か＝階級別の量
-                    if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyGot(region, p, qty);   // DomesticServiceId〔履歴 EconomyStep.cs#258〕
                     // 経13：補助のベースを基礎価格(m.Price)から税・流通込み総額へ揃える（buyerPrice の (1-insure) と整合）。〔履歴 EconomyStep.cs#259〕
                     double insureBase = m.Price * (1.0 + (stateMonop + distM));
                     double subsidy = qty * insureBase * insure;   // 健康保険(#3)：医薬品の購入費の insure 割合を国家が肩代わり（insure>0 は医薬品のみ）
@@ -1991,7 +1971,6 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.Construction), cost, built, cost);
             if (insOn) Instruments.ConstructionFill(world!, construction, built, ration[sg], ration[mg], ration[cg], ration[lg], conLaborUnits > 0 && Catalog.LaborId < ng ? ration[Catalog.LaborId] : 1.0);   // ConstructionFill〔履歴 EconomyStep.cs#289〕
             if (insOn) Instruments.ConsRegionPaid(world!, region, built, cost);   // ConsRegionPaid〔履歴 EconomyStep.cs#290〕
-            if (insOn) Instruments.IvfConstruction(world!, region, ration[sg], ration[mg], ration[cg], ration[lg]);   // IvfConstruction〔履歴 EconomyStep.cs#291〕
             revenue[sg] += sGot * clearPrice[sg];
             revenue[mg] += mGot * clearPrice[mg];
             revenue[cg] += cGot * clearPrice[cg];
@@ -2266,7 +2245,6 @@ public static class EconomyStep
             }
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
-            if (insInp is not null) insInp.Factory(s, ration);   // Factory〔履歴 EconomyStep.cs#322〕
         }
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
