@@ -5,7 +5,8 @@
 #  (a) 見出し・行の数・routeKm 以外の全ての列が全行で文字列まで一致。
 #  (b) routeKm は数か nan・inf・-inf。有限の値は負でない。
 #  (c) 四半期ごとに、routeKm が nan でない行の端点の州の集まり S（清算の写しにある州）を作る。nan の行は両端のどちらかが S の外（写しにある州の組が nan なら失敗）。
-#  (d) 腕の有限の行が 0 なら失敗。腕の有限の割合が基準の有限の割合の 99% 未満でも失敗（全て nan・ほぼ nan で通さない）。
+#  (d) 腕の有限の行が 0 なら失敗。nan でない行の割合が基準の割合の 99% 未満でも失敗（全て nan・ほぼ nan で通さない）。有限の行の割合が 0.5 未満でも失敗（全て inf で通さない）。
+#      inf は〈清算に道が無い組〉の正当な値（極北・島など。種 1 で migration_s 2.8%・xmig_s 1.5%＝(1555) 事前登録 [6]）＝有限に数えない・失敗にもしない。
 #  (e) 有限・nan・inf・大圏割れの行の数を 1 行で名乗る。
 import sys, math
 
@@ -19,11 +20,12 @@ def num(s):
     if s in ('nan', 'inf', '-inf'): return {'nan': math.nan, 'inf': math.inf, '-inf': -math.inf}[s]
     return float(s)
 
-def share(rows, k):
+def share(rows, k, finite=True):   # finite=True＝有限の割合・False＝nan でない割合（inf を含む）
     n = 0
     for r in rows:
         try:
-            if math.isfinite(num(r[k])): n += 1
+            v = num(r[k])
+            if (math.isfinite(v) if finite else not math.isnan(v)): n += 1
         except Exception: pass
     return n / len(rows) if rows else 0.0
 
@@ -56,10 +58,11 @@ def main():
     for n, (y, v) in enumerate(zip(ra, vals), 2):
         if math.isnan(v) and (y[qi], y[fi]) in S and (y[qi], y[ti]) in S:
             print(f'{n} 行：両方の州が写しにあるのに routeKm が nan（四半期 {y[qi]}・{y[fi]}→{y[ti]}）'); return 1
-    sa, sb = share(ra, k), share(rb, k)
-    msg = f'行 {len(ra)}・有限 {nfin}・nan {nnan}・inf {ninf}・大圏割れ {nbelow}（記録だけ）・有限の割合 {sa:.6f}（基準 {sb:.6f}）'
+    sa, sb = share(ra, k, False), share(rb, k, False); fa = share(ra, k)
+    msg = f'行 {len(ra)}・有限 {nfin}・nan {nnan}・inf {ninf}・大圏割れ {nbelow}（記録だけ）・非 nan の割合 {sa:.6f}（基準 {sb:.6f}）・有限の割合 {fa:.6f}'
     if len(ra) > 0 and nfin == 0: print('有限の routeKm が 0 行＝全て nan か inf ' + msg); return 1
-    if sa < 0.99 * sb: print('有限の割合が基準の 99% 未満 ' + msg); return 1
+    if sa < 0.99 * sb: print('nan でない行の割合が基準の 99% 未満 ' + msg); return 1
+    if fa < 0.5: print('有限の行の割合が 0.5 未満 ' + msg); return 1
     print('一致 ' + msg)
     return 0
 
