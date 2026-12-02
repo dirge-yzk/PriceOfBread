@@ -269,6 +269,9 @@ public static partial class Instruments
         return st.Sel == 1;
     }
     static string F(double v) => double.IsNaN(v) ? "nan" : double.IsInfinity(v) ? (v > 0 ? "inf" : "-inf") : v.ToString("G10", System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>(1555) migration_s・xmig_s の routeKm の 1 行分＝四半期の最初の清算の写しの PairKmCore の値。写しが無い・清算に入っていない州の組は nan。</summary>
+    internal static string RouteKmText(RpSnap? snap, Region a, Region b)
+        => snap is not null && snap.Idx.TryGetValue(a, out int ia) && snap.Idx.TryGetValue(b, out int ib) ? F(snap.Get(ia, ib)) : "nan";
 
     // ---------------------------------------------------------------- 月初（Simulation.MonthSettle の請求の足し算の位置）の写し ----------------------------------------------------------------
 
@@ -1855,11 +1858,10 @@ public static partial class Instruments
         }
         if (!sk.XmigHeader) { sk.Xmig.WriteLine("quarter\tfromRegion\ttoRegion\tfromNation\ttoNation\tmovedKPerQuarter\tgreatCircleKm\trouteKm"); sk.XmigHeader = true; }   // tmovedKPerQuarter〔履歴 Instruments.cs#423〕
         // 表に無い州の名前は nan。〔履歴 Instruments.cs#424〕
-        string RouteText(Region a, Region b, int cfg, Coefficients cf)
-        {
-            int ia = RouteKm.IndexOf(a.Name), ib = RouteKm.IndexOf(b.Name);
-            return ia < 0 || ib < 0 ? "nan" : F(RouteKm.Km(ia, ib, cfg, cf));
-        }
+        // (1555) routeKm の意味＝清算と同じ費用の距離（PairKmCore の値＝陸×地形×線路の比・海の道・運河を含む換算の km・実際の km ではない＝大圏を下回る行がありうる）。
+        // (1549) 清算と同じ PairKmCore を、四半期の最初の清算の写し〔RpSnap・rulepower_s などと共有〕で引く。清算に入っていない州は nan。運河は写しの国ごとの印。
+        var rsnap = RpSnapOf(sim.Diplomacy);
+        string RouteText(Region a, Region b) => RouteKmText(rsnap, a, b);
         Dictionary<Region, (int Index, World W)>? ownerOf = null;   // 越境の移民の行き先の州の持ち主（四半期の末・初めて要るとき 1 度だけ作る）
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         int year = sim.Nations[0].World.Year;
@@ -1887,8 +1889,7 @@ public static partial class Instruments
                     F(Calendar.PerQuarterToPerMonth(f.TheftPoolSum)), F(Calendar.PerQuarterToPerMonth(f.TheftRecipientsEarnedSum)), F(earned)) + "\t" + string.Join('\t', RegionProdRow(r).Select(F)) + "\t" + extraRows[r]);   // F〔履歴 Instruments.cs#426〕
                 if (f.MigrationTo is { } to)
                 {
-                    int cfgW = RouteKm.CfgOf(w);
-                    foreach (var kv in to) if (kv.Value > 0) sk.Migration.WriteLine(string.Join('\t', I(q), r.Name, kv.Key.Name, F(kv.Value), RouteText(r, kv.Key, cfgW, c)));
+                    foreach (var kv in to) if (kv.Value > 0) sk.Migration.WriteLine(string.Join('\t', I(q), r.Name, kv.Key.Name, F(kv.Value), RouteText(r, kv.Key)));
                     to.Clear();
                 }
                 if (f.CrossBorderTo is { } xto)   // CrossBorderTo〔履歴 Instruments.cs#427〕
@@ -1898,7 +1899,6 @@ public static partial class Instruments
                         ownerOf = new();
                         for (int oi = 0; oi < sim.Nations.Count; oi++) foreach (var orr in sim.Nations[oi].World.Regions) ownerOf[orr] = (oi, sim.Nations[oi].World);
                     }
-                    int cfgS = RouteKm.CfgOf(w);
                     var (sla, slo) = Places.Coord(r.Name);
                     foreach (var kv in xto)
                     {
@@ -1906,7 +1906,7 @@ public static partial class Instruments
                         bool known = ownerOf.TryGetValue(kv.Key, out var ow);
                         var (dla, dlo) = Places.Coord(kv.Key.Name);
                         sk.Xmig.WriteLine(string.Join('\t', I(q), r.Name, kv.Key.Name, nation, known ? NameOf(ow.W) : "(なし)", F(kv.Value), F(Geo.DistanceKm(sla, slo, dla, dlo)),
-                            RouteText(r, kv.Key, known ? cfgS & RouteKm.CfgOf(ow.W) : cfgS, c)));
+                            RouteText(r, kv.Key)));
                     }
                     xto.Clear();
                 }

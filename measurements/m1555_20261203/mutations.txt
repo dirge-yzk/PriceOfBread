@@ -1,0 +1,4 @@
+M1 RouteKmText が清算の写しを引かず大圏×1.2（旧の表の距離の代わり）	赤	Assert.Equal() Failure: Strings differ / 期待 5597.194007364852・実際 678.4477585
+M2 写しを引かない（呼び口の rsnap を null にする）	赤	Assert.True() Failure
+M3 清算に入っていない州の組を nan でなく 0 にする	赤	Assert.Equal() Failure: Strings differ
+M4 引きの添え字を 1 ずらす	赤	Assert.Equal() Failure: Strings differ / 期待 5597.194007364852・実際 15102.16215
