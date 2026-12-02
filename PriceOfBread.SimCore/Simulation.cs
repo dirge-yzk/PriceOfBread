@@ -2301,13 +2301,13 @@ public sealed class Simulation
         if (World.WarmupFrozen || World.Diplomacy is null) return;   // WarmupFrozen〔履歴 Simulation.cs#318〕
         foreach (var r in World.Regions)
         {
-            double outSum = 0;
-            foreach (var p in r.Producers) if (Catalog.IsMineral(p.GoodId)) outSum += p.Output;
+            double outSum = 0, desSum = 0;   // desSum＝州の鉱物の生産者の DesiredOutput（能力×採算＝寄せる前の目標の月率・今月の経済で EconomyStep が書いた）の和（(1530) c171vd）
+            foreach (var p in r.Producers) if (Catalog.IsMineral(p.GoodId)) { outSum += p.Output; if (p.DesiredOutput > 0) desSum += p.DesiredOutput; }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
             if (!(outSum > 0)) continue;   // 産出なし（NaNも「なし」へ倒す＝否定形で書く）
             if (r.MineralDepositInitial <= 0)
             {
-                // 初回捕捉：この州の初期鉱脈＝現在の年率×DepositYearsAtBirth
-                r.MineralDepositInitial = Calendar.PerMonthToPerYear(outSum) * c.DepositYearsAtBirth;
+                // 初回捕捉：この州の初期鉱脈＝DesiredOutput の和の年率×DepositYearsAtBirth（旗 DepositInitFromCapacity 0＝その月の産出の年率＝寄せの途中の小さい月で決まっていた）
+                r.MineralDepositInitial = Calendar.PerMonthToPerYear(c.DepositInitFromCapacity > 0 ? desSum : outSum) * c.DepositYearsAtBirth;
                 r.MineralDeposit = r.MineralDepositInitial;
             }
             r.MineralDeposit = System.Math.Max(0, r.MineralDeposit - outSum);   // 掘った分だけ減る

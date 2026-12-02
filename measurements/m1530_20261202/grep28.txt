@@ -1,0 +1,41 @@
+== MoneyStock
+65
+== IndReader Simulation.cs
+26:        ("SelfPlay.cs", 3), ("Simulation.cs", 14), ("Territory.cs", 1), ("Validation.cs", 2), ("World.cs", 7),
+== route_anchors
+scripts/instruments/flow262/route_anchors.tsv
+11:Simulation.cs	double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);	造幣の床の金属の買い入れ(造幣局→生産者の持分・PaySales)	
+65:Simulation.cs	haircut = World.Transfer((World, allPops), (World, null, null), haircut, TreasuryCat.Devalue, fromHeld: totalSav);	切り下げの課税(全POP→国庫)	
+66:Simulation.cs	issue = World.Transfer((null, null), (World, null, null), issue, TreasuryCat.Devalue, outside: World.Outside.Fiat);	切り下げの新規発行(不換の発行者→国庫)	
+67:Simulation.cs	paid += World.Transfer((null, null), (World, r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count ? [r.Pops[r.MerchantPopIndex]] : r.Pops, null), impPart, TreasuryCat.OtherIn, income: true, outside: World.Outside.Mint);	金の輸入(造幣局→商人)	
+68:Simulation.cs	double sold = World.Transfer((World, [r.Pops[b]]), (null, null, null), qty * price, outside: World.Outside.Mint) / price;	金の売却(POP→造幣局)	
+80
+== Writer
+== Tests refs
+PriceOfBread.Tests/DiscoveryScoreTests.cs
+PriceOfBread.Tests/EconomyTests.cs
+PriceOfBread.Tests/InstrumentsPricecostTests.cs
+PriceOfBread.Tests/MineCapInstrumentTests.cs
+PriceOfBread.Tests/UnitTypeTests.cs
+== DesiredOutput in tests
+PriceOfBread.Tests/BankruptReentryShortageTests.cs:10:/// 倒産した工場は月の始めに産出 0 にされる。再開の判定は倒産の枝（Bankrupt�
+PriceOfBread.Tests/BankruptReentryShortageTests.cs:19:                                  Bankrupt = true, Scale = 0, BuiltScale = 0, DesiredOutput = desired, Smo
+PriceOfBread.Tests/BuyShadowInstrumentTests.cs:184:                    Assert.True(Near(double.Parse(cell, System.Globalization.CultureInfo.InvariantCulture), p
+PriceOfBread.Tests/BuyShadowInstrumentTests.cs:195:                    p.Capacity = 5.0; p.DesiredOutput = 3.0;
+PriceOfBread.Tests/EconomyTests.cs:290:        //   価格を mc(0.5) と mc×(1+SupplySlope) の間に置く＝profitFactor が飽和(1.0)しない領域で採
+PriceOfBread.Tests/EconomyTests.cs:308:        // ON：同じ価格・同じ Capacity（mineralMul は両方×0.15）で採算だけ下がる＝DesiredOutput �
+PriceOfBread.Tests/EconomyTests.cs:309:        Assert.True(on.Producers[0].DesiredOutput < off.Producers[0].DesiredOutput,
+PriceOfBread.Tests/EconomyTests.cs:310:            $"点火で採算が下がらない：ON {on.Producers[0].DesiredOutput} ≥ OFF {off.Producers[0].DesiredOut
+PriceOfBread.Tests/EconomyTests.cs:315:        Assert.Equal(off.Producers[0].DesiredOutput, zero.Producers[0].DesiredOutput);
+PriceOfBread.Tests/EconomyTests.cs:672:                                                         && region.Pops[p.OwnerPopIndex].Savings.Value > 0 && p.DesiredOu
+== instruments DesiredOutput
+scripts/instruments/c125al/probe_Program.cs.txt
+scripts/instruments/c126al/probe_Program.cs.txt
+scripts/instruments/c146bk/probe/probe_engine.diff
+scripts/instruments/c171vd/predict_vd2.py
+scripts/instruments/m1035/docs_lines.md
+scripts/instruments/m1383/doc_rows.py
+scripts/instruments/m933/fix931.md
+scripts/instruments/r1218/probe_Program.cs.txt
+scripts/instruments/r1218/r1218read.py
+scripts/instruments/r1231/probe_Program.cs.txt

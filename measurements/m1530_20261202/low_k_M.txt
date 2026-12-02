@@ -1,0 +1,18 @@
+# (1530) low_k 種 1〜10・州×種の行 3370
+LOWK	open	n=3033	k<0.05=4	k<0.1=9	k<0.3=81	k==0=0	0<k<0.01=1	nDesPos<nOutPos=1061
+R2PRED	open	add=[4,9]
+LOWTOP	open	清	ハミ	seeds=2	kmin=0.03486	kmax=0.044
+LOWTOP	open	オマーン	ザンジバル	seeds=2	kmin=0.003988	kmax=0.02042
+LOWTOP	open	イギリス	パース	seeds=1	kmin=0.05326	kmax=0.05326
+LOWTOP	open	マラータ同盟	プーナ	seeds=1	kmin=0.09499	kmax=0.09499
+LOWTOP	open	清	カシュガル	seeds=1	kmin=0.0583	kmax=0.0583
+LOWTOP	open	イギリス	アデレード	seeds=1	kmin=0.05406	kmax=0.05406
+LOWTOP	open	イギリス	フォートシンプソン	seeds=1	kmin=0.05539	kmax=0.05539
+LOWK	later	n=337	k<0.05=10	k<0.1=17	k<0.3=42	k==0=0	0<k<0.01=0	nDesPos<nOutPos=290
+R2PRED	later	add=[10,17]
+LOWTOP	later	清	ダニーデン	seeds=8	kmin=0.02332	kmax=0.02945
+LOWTOP	later	日本	ダニーデン	seeds=2	kmin=0.02926	kmax=0.04355
+LOWTOP	later	マラーター帝国	タマンラセット	seeds=2	kmin=0.08972	kmax=0.09501
+LOWTOP	later	ソコト	タマンラセット	seeds=2	kmin=0.08544	kmax=0.09824
+LOWTOP	later	マラータ同盟	タマンラセット	seeds=2	kmin=0.09395	kmax=0.09442
+LOWTOP	later	清	タマンラセット	seeds=1	kmin=0.08548	kmax=0.08548

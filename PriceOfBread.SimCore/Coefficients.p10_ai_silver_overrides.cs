@@ -29,10 +29,10 @@ public sealed partial class Coefficients
     public Share CapitalControlOpenness = new(0.25);       // 規制下の資本開放度
     public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷名目GDP)に掛ける倍率
     // ==== 銀本位と大デフレ（2026-08-13・docs/202608/20260812_銀本位と大デフレ.REVERTED_部分完了.md）====
-    public double DepositYearsAtBirth = 100.0;    // 初期鉱脈の大きさ＝開始時の産出率で掘り続けて何年分か（3倍掘れば33年で膝に届く）
+    public double DepositYearsAtBirth = 100.0;    // 初期鉱脈の大きさ＝捕捉の月の DesiredOutput（能力×採算）の年率で掘り続けて何年分か（旗 DepositInitFromCapacity 0＝その月の産出の年率・3倍掘れば33年で膝に届く）
     public Share DepositGradeKnee = new(0.5);         // 残量がこの割合を切ると品位が線形に低下し始める（浅い高品位層が尽きる点）
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）
-    public double BonanzaDepositYears = 60.0;     // 大鉱床の発見が州の鉱脈に足す量（初期率換算の年数・産地の発見 Discovery.OpenSite）
+    public double BonanzaDepositYears = 60.0;     // 大鉱床の発見が州の鉱脈に足す量（初めの量の年率換算の年数＝初めの量×これ÷DepositYearsAtBirth・産地の発見 Discovery.OpenSite）
     public double OversightPressCensored = 0.4;   // 検閲付き報道の監視力（自由報道=1.0・国家報道のみ=0.0）
     public double OversightMeritExam = 0.6;       // 科挙型（資格任用）の監視力（専門官僚=1.0・猟官=0.0）
     public double OversightFactorScale = 1.0;   // 1.0＝旧とビット恒等（press自由1.0→noisy-or飽和→汚職0）
