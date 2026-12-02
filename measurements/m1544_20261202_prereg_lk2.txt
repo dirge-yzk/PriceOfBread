@@ -1,0 +1,120 @@
+(1544) c173lk 事前登録の追記 G（2026-12-02・挙動・不具合の直し・旗 TradeBuyFillsStockGap 0 の器→1・3 回の規則の 2 回目の席・形 甲）
+- 置き方：(1516) c168lk の事前登録 measurements/m1516_20261202_prereg_lk2.txt（追記 D〜F）と 1 回目の本文 measurements/m1501_20261201_prereg_lk.txt は、枝 origin/c168lk（7fbb1070d）の 9 コミットを main abace704e へ載せ直して字のまま持ってきた（衝突 0）。この追記 G は別のファイルに置く（D〜F は書き換えない）。D〜F と食い違う所はこの G が先。
+- 枝の並び：載せ直しで旗の既定を 1 にするコミット（3462df4ab）だけを外し、この線の最後のコミットで改めて 1 にする（器と試験の後に旗）。
+- 枝 c173lk（abace704e から）・worktree D:/PoB_work/wt_c173lk・作業 D:/PoB_work/c173lk_work・使い捨ての木 D:/PoB_work/wt_c173lk_mut・隔離ビルド D:/PoB_work/c173lk_art_mut。
+- 形：〈入口〉（錠の入口の段＝清算の買いの量の式。尾ではない）。
+- 材料：D:/PoB_work/spd_1128/read_lk2_1202.md（§1 ⑫・§2 ⑬・§3-1・§3-2・追記 ⑬ の実測と作者の追記〈修正方法は正しい〉）・D:/PoB_work/spd_1128/design_lock_1201.md・D:/PoB_work/c168lk_work/lmf_r1.diff。細部は AI の推奨（作者「全て推奨で」で推奨を採った）。
+
+## G0. 指示と D〜F から外れる所（先頭）
+1. 試験のファイル CapSkipSellerPotentialTests.cs を 1 行変える（:48・買い手の量の写し XLp を旗に従わせる）。T5 の判定の行（:205）と盤面は 1 字も変えないが、旗 1 で物差しの値が 62.5 から 112.5 へ動く。これは〈試験を緑にするための書き換え〉ではなく〈capskip の量の規則を新の式に替える〉形の選択の帰結として、結果の前に名乗る（read_lk2 §0 の 1・§1-3 の甲）。
+2. 追記 D の D0 の 1（〈capskip の X_lp は旧の式のまま〉）と D11 の capskip の段は取り下げる。形は 1 回目（(1501)）の 3 行へ戻る。
+3. WriterRatchetTests の取り直しは、この前半では行わない（旗 1 の木の実測がフルスイートで出る＝後半の担当が ★(749) で取り直す）。指示の形 4 の〈WriterRatchet の取り直し〉は後半へ送る。
+4. LaborInstrumentTests の liftOk の直し（lmf_r1.diff＝(1501) の直しの写し）を、フルスイートの赤を見る前に入れる（㊴ の〈直す前に区分を書く〉を G5 で満たす）。
+
+## G1. 形の名乗り（read_lk2 §3-2 の 1）
+- 〈capskip の量の規則を、買い手の量と同じ新の式に替える。T5 の判定と盤面は変えず、写し :48 を旗に従わせる〉。
+- 直す 3 行（⑫・波172 の〈触らない行〉は lk のために空けてあった物）：
+  - PriceOfBread.SimCore/BilateralMarket.cs:981（載せ直した木の番号）：飛ばす量 xpS＝旗 1 なら 目標＋需要×ratioS^2ε−産出−在庫（:1091 の旗 1 の式と同じ形・P̂ を引かない点は今のまま）・旗 0 なら旧の式の字のまま。
+  - PriceOfBread.SimCore/Instruments/InstrumentsCapskip.cs:40：計器の影の式を同じ旗へ（T3 が〈足した量＝影〉を固定する）。
+  - PriceOfBread.Tests/CapSkipSellerPotentialTests.cs:48：写し XLp の xPrice を同じ旗へ。
+- 注：BilateralMarket.cs:770 と Coefficients.p04_trade.cs:107 の〈capskip の X_lp は旧のまま〉の字を直す。
+- 変えない物：xPrice の 2 式（:1086・:1091）・sellR の床・ImportPayerLive・Model.cs・App・Display・Runner。
+- 3 行とも旗 0 で旧の式の字のまま＝旗 0 の軌道は変わらない〈推・腕 Z は回さない＝挙動の線〉。
+
+## G2. 前の形との違い（ii）
+- 1 回目（(1501) c165lk）との違い：〈床の直し (1510) tf の後の盤面で回す〉の 1 つだけ（形の 3 行は同じ字）。
+- (1516) c168lk との違い：capskip の X_lp（:981・:40・:48）を新の式へ・LaborInstrumentTests の liftOk の直しを先に入れる。
+- 2 回目で分けるはずだった帰属（植民地の崩れは売り手の潜在量の膨らみか）は腕では分けられない＝記録で読む（G6）。根の特定は必須にしない。
+
+## G3. 式の端と単位（iii）
+- 単位：量（財の単位／月の流れ）。TargetStock≧0（m1515 以後＝需要に比例・床なし）・Stock≧0・LastDemand≧0。
+- xpS＜0（在庫が目標＋需要の項−産出を超える）→ min・max(0) で xS＝0 → qS＝0（飛ばした売り手へ足さない＝両側・新しい上下限なし）。
+- 需要 0：行は :919 付近で飛ばす（今と同じ）。式に入っても xpS＝0＋0−P−S≦0 → 0。
+- 分母：新しい割り算 0（ratioS の lp は今の式のまま）。NaN：Stock・TargetStock が NaN なら xnS も既に NaN＝新しい NaN の道 0。
+- 在庫の多い行で X（成約の上界・:1086/:1091）≧X_lp が成り立つ理由は read_lk2 §1-4（unitA≦lp・a1Q≦産出）〈推・手の計算〉。
+
+## G4. 突然変異ごとにどの門で赤か（㉚・腕の前・手の計算の予言）
+- 台本 scripts/instruments/c173lk/mut_lk.py（c168lk の写しを広げた）。使い捨ての木＝この線の試験のコミットの木に、旗の既定を 1 に置いた物（コミットしない）。結果は measurements/m1544_20261202/mutation.txt（生は D:/PoB_work/c173lk_art_mut/mut_*.trx）。
+- 列：L＝TradeBuyFillsStockGapTests の 5 件（L1a×2・L1b×2・L2）・T1〜T7＝CapSkipSellerPotentialTests の 7 件。〈推〉は手で詰め切っていない升。
+| μ | 中身 | L1a ×2 | L1b ×2 | L2 | T1 | T2 | T3 | T4 | T5 | T6 | T7 |
+| none | 形 甲のまま（旗 1） | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑（X_lp＝112.5・和−成約＝112.5） | 緑 | 緑 |
+| μ0 | エンジンの gapOn を false（計器と写しは旗 1 のまま） | 赤 | 赤 | 赤 | 赤（62.5≠112.5） | 緑〈推〉 | 赤〈推〉 | 赤 | 赤〈推・前提 sh0＞0.5X が 34.375＜56.25 で破れる〉 | 緑〈推〉 | 不定〈推〉 |
+| μ1 | xPrice の目標−在庫の項を消す（2 行） | 赤 | 赤 | 赤 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 赤〈推・前提 sh0 が 34.375〉 | 緑〈推〉 | 不定〈推〉 |
+| μ2 | xPrice で輸入も引く（2 行） | 緑 | 赤 | 緑 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 |
+| μ3 | :1091 だけ旧の式 | a1=1 緑・a1=0 赤 | a1=1 緑・a1=0 赤 | 緑 | 緑〈推・盤面は A-1 1＝:1086〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 | 緑〈推〉 |
+| μ4 | :981 だけ旧の式（read_lk2 §3-2 の 4） | 緑 | 緑 | 緑 | **赤**（62.5≠112.5） | 緑〈推〉 | 赤〈推・足した 62.5≠影 112.5〉 | **赤**（2 人目へ 6.25≠56.25） | **緑**（和−成約 84.375≦112.5） | 緑〈推〉 | 不定〈推〉 |
+| μ5 | 計器の写し :40 だけ旧の式 | 緑 | 緑 | 緑 | 緑 | 緑 | **赤**（足した 112.5≠影 62.5） | 緑 | 緑 | 緑 | 緑 |
+- μ4 の番人は T1 と T4（T5 だけではこの食い違いを拾えない）。μ5 の番人は T3（計器の写しは T3 が固定する）。
+- 同じ台本で、⑬ と LaborInstrumentTests の確かめも回す（G5・G7）：
+| 鍵 | 中身 | 予言 |
+| fis1 | 旗 1・Model.cs は main のまま・FiscalTests〈対外借入は貸し手の貯蓄までで払えなかった分は立たない〉 | 赤〈推・予言した赤＝pd が直す〉 |
+| fispd | 同じ木に pd (1543) の形（Pop.Distribute を重みの累計の割合の差で）を当てる（コミットしない） | 緑 |
+| lab1 | 旗 1・liftOk の直しあり・LaborInstrumentTests | 緑 |
+| lab0 | 旗 0（POB_COEF=TradeBuyFillsStockGap=0）・直しあり | 緑 |
+| labx | 旗 1・直しを外す（突然変異） | 赤〈推〉 |
+- 門は旗 0（何もしない実装）で落ちるか：μ0 が L の 5 件を全て赤にする（旗 0 の値は D3 の紙：L2 届いた月 0/24）。
+
+## G5. ⑬ FiscalTests〈対外借入…〉の扱い（read_lk2 §2・追記 ⑬ の実測）
+- 根は Model.cs:180 の Pop.Distribute の最後の人の amount−done（端数が負）。同じ波の線 pd (1543) が〈重みの累計の割合の差〉で直す（作者〈修正方法は正しい〉）。
+- この線の木（旗 1）では赤のまま〈予言〉。Model.cs はこの線で触らない。FiscalTests の許し −1e-9 は変えない。
+- 使い捨ての木で pd の形を当て、FiscalTests のその 1 件だけが緑になることを確かめる（G4 の fispd・コミットしない）。
+- 合流は pd を先に合わせ、合わせた木のフルスイートで緑を確かめる。合わせた木で赤なら lk を採らない。
+- (i)〈予言した赤・見た赤のまま合流へ出さない〉（c105mc・c117k1・c137k49・c134k49 の型）：合流へ出す赤はこの 1 件だけで、持ち主は pd（同じ波・先に合わせる）。後半のフルスイートでこれ以外の機構の試験が赤なら、直すか止める（3 回の規則には数えない）。
+
+## G6. 記録（門ではない・read_lk2 §3-2 の 5〜7）
+- addedWeight（capskip で飛ばした売り手へ足した量）の向きは両側で記録：在庫の足りない行で増え、在庫の多い行で減る。和の向きは決めない（追記 E の〈減る〉は取り下げ）。今の基線（m1533・D:/PoB_work/keep_1542/base_ins・種 1〜10）＝13,393,350.6（skips 12,350,704・shadowWeight 41,379,665.6）。
+- 植民地格の州の崩れ（rec_tf R1・今の基線 7）と州の産出の 1 四半期 100 倍（R5・今の基線 25）は記録。1 回目の型（25〜28 州の崩れ）が出たら〈売り手の潜在量の膨らみの道が残っていた〉と読む。止める線そのものは D5 のまま。
+- 史実の桁の線として 1913 年の貿易÷GDP（HistoricalReference.cs:209〜:214 の TradeOpenness1913・許し 0.5）は記録に置き、門にしない（D5 は〈史実の桁の線は置かない〉）。読む台本 scripts/instruments/m186/an_trade186.py t <出力> は今の出力で動く（今の基線：1904〜13 の 6 国の平均 2.97%÷史実 25.3%＝0.117・記録）。
+- 〈機構が狙いどおり働いたか〉の段（記録）：在庫÷目標の帯で 0.8〜1.25 が増え、＜0.5 が減る向き（rec_lk 2b）。今の基線：0.8〜1.25 は 10,319・＜0.5 は 87,488（需要 1 以上の行・種の和）。
+
+## G7. LaborInstrumentTests の直し（㊴・試験のバグの区分・結果の前）
+- 区分：README ★(743) の〈軌道に依る前提〉＝州ごとの不等式（0＜売れた量≦能力なら 実雇用の床≧能力の床）を国へ持ち上げる前提を、国の合計（sold≦cap）と plainTinyPriceRegionShare＝0 で代用していた。売れた量 0 の州のある国の行が、値段の潰れなしで前提を通る（1 回目と 2 回目の旗 1 で同じ赤）。
+- 旧の盤面に番人を固定する形に当たらない理由：盤面は変えず、前提を州ごとに数えて満たす行だけを確かめる（数える州の選び方は表の行と同じ・エンジンの関数を呼ばない）。Assert の文と閾値は変えない。
+- 対照の件数の Assert を足す：floorChecked≧2 かつ liftOk≧2。
+- 旗 0 と旗 1 の両方で緑（G4 の lab0・lab1）・直しを外す突然変異で赤（labx）。SimCore に触れない。
+
+## G8. 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（iv）
+- 台本：scripts/instruments/c168lk/rec_lk.py・rec_tf.py（--base <基線の生> --arm <腕の生> --seeds <起点-終点> --out <ファイル>＝合流が M と S11 にそのまま掛ける）。
+- 今の盤面の出力（base＝D:/PoB_work/keep_1542/base_ins・arm＝D:/PoB_work/keep_1533/n1＝1 組・1 点・記録）：measurements/m1544_20261202/rec_lk_base_n1.txt・rec_tf_base_n1.txt。
+  - 直しが届く上界：国に作り手の居ない行で需要 1 以上 129,837 のうち在庫÷目標＜0.2 が 56,547（43.6%）。N1 に pcost は無い（n/a）。
+  - capskip：N1÷基線 addedWeight 1.117・skips 0.875（N1 は m1487 の軌道＝tf の前・幅の 1 点＝記録）。
+  - rec_tf の基線対 N1：植民地の崩れ 7 対 0・100 倍 25 対 4・英の Core の割譲 10 対 9・分離 0 対 1。
+- 効きが無くても門が赤になるか：ならない（止める線は〈壊さない〉門＝旗 0 の腕でも通る）。〈働いた〉は単体の試験 L と T（旗 0 で赤＝μ0）で示す。
+
+## G9. 門（作者 2026-11-16 の①の 3 種類だけ）と止める線
+- 単体の機構の試験：TradeBuyFillsStockGapTests の L1a・L1b・L2 と CapSkipSellerPotentialTests の 7 件が旗 1 で緑・旗 0（μ0）で L が赤・μ4 で T1 と T4 が赤（G4）。
+- 止める線と史実の桁の線は合流の M と S11（a11）が裁く（線は読まない）。止める線は D5 と指示の形（破綻・1 四半期 100 倍・1e10 倍・空洞化 1/10 未満の名簿の外〔規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉〕・計算量 ＞248.5 秒・機構の試験の赤）。100 倍の並べる相手は今の基線（m1533 の M＝D:/PoB_work/keep_1542/base_ins・S11＝D:/PoB_work/keep_1533/a11）に読み替える（追記 E の m1515 は前の盤面）。
+- 門にしない（記録）：ヌル腕の幅・両側の向き・NG・exact・near・史実の線・addedWeight の向き。
+
+## G10. 計算量の割り当て（基準 m1533：M 229.3 秒・S11 233.7 秒・上限 248.5＝S11 の余り約 14.8 秒）
+- :981 の式：飛ばしの分岐（capSkipOn かつ priced）で足し引き +2・.cost の件数の行に載らない＝0 秒。:40 は計器（Instruments.On の時だけ）。
+- 旗 1 の xPrice の項ごとの見積もり（D8 の写し）：清算の着値の充填 −7〜+1 秒・下界の評価 −3〜0・他 ±2＝割り当て ≦+2.5 秒（成約の反復が増える側の上の端）。1 回目（甲と同じ 3 行）は M で −15.9 秒（226.4→210.5）。
+- この波の他の挙動の線：pd（Pop.Distribute の 1 人ごとに足し算 1・掛け算 1）〈推 ≦0.5 秒〉・un（特例を消す側）〈推 ≈0〉。合計 ≦+3 秒＝余りの内。
+
+## G11. ソースを走査する番人（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：BilateralMarket の行 0＝変わる件数 0。
+- `new MoneyStock(` の件数（SimCore）：65 → 65（差分の行で 0）。
+- route_anchors.tsv（scripts/instruments/flow262/）の BilateralMarket.cs の鍵の行（:6・:19〜:23）：字は変えない＝0。
+- WriterRatchetTests の宣言の表：CostLedger を足さない＝行の追加 0。値の行は旗 1 の軌道で動く（D10 のとおり・後半が ★(749) で取り直す）。
+- ValueCountRatchetTests：BilateralMarket の `.Value` 16 → 16（差分の `.Value` 0）。DerivedValueRatchetTests：0。
+- DormantIdentityTests：器の行は載せ直したコミットにある → 旗 1 のコミットで外して ★ の注（D9 のまま）。
+- 足す計器の列：0（新しい表 0・列 0・欄 0・:40 は既にある列 CkShadow／CkShadowAll の式だけ）。
+
+## G12. 旗 1 の木でフルスイートの番人が旧の規則を固定していないか（㉜・後半のフルスイートで読む）
+- 置き換える旧の規則：capskip の X_lp＝需要×(rpT÷lp)^2ε−(産出＋輸入)（:981・:40・:48）と、xPrice の旧の式（D10）。
+- grep（`2 \* eps|2\.0 \* eps|2 \* c\.PriceElasticity|xPrice|XLp|X_lp|xpS|CapSkipSellerPotential|TradeBuyFillsStockGap`・Tests と Tests.Ui）で当たった 13 ファイル：CapSkipSellerPotentialTests・DormantIdentityTests・InstrumentsTests（注だけ）・RouteKmTests（注だけ）・StartWarmupTests・TargetStockByDemandTests・TradeBuyFillsStockGapTests・TradeClearingTests・TradeSkipC4dTests・TradeSkipC4Tests・TsregInstrumentTests・WriterRatchetTests・LaborMarketFormTests（Tests.Ui）。
+- 予言（旗 1 の木）：CapSkipSellerPotentialTests 7 件緑（写しを旗に従わせた）・TradeClearingTests 緑・TradeT1Tests M5/M7 緑・TargetStockByDemandTests 緑・TradeSkipC4/C4d 緑（Repick は引数なしなら旧の式）・TsregInstrumentTests 緑〈推〉・StartWarmupTests3 緑（線〈≦1.0〉の内）・LaborInstrumentTests 緑（G7）・DormantIdentityTests 緑・WriterRatchetTests 赤〈予言・★(749)〉・FiscalTests〈対外借入…〉赤〈予言・G5〉。
+- 赤が出たら：旧の規則そのものを固定する番人は新しい規則の機構の試験へ書き換える（作者 2026-11-19 の改め）・軌道の前提の試験のバグは ㊴ の区分で直す・原因の読めない赤だけ止める。
+
+## G13. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+- 挙動の線＝腕 Z の対象ではない。旗 0 の器の宣言は D12 のまま：`--tests-delta 5`（TradeBuyFillsStockGapTests）・`--added-tables` なし・`--grown-ok` なし・`--cost-allow` なし。この線で足す試験の件数 0（LaborInstrumentTests は同じ 1 件のまま）。
+
+## G14. 持ち主の重なり（㉞・この波の他の線）
+- pd：Model.cs（この線は触らない・G5 の当ては使い捨ての木だけ）。重なり 0。
+- un：DormantIdentityTests.cs:202 の行（この線は :110 付近の TradeBuyFillsStockGap の行だけ）＝同じファイルの別の行。
+- ry：origin/c172ry の持ち物（合流の基点 d0b565c85 から）と重なるファイルは InstrumentsTests.cs だけで、この線は触らない。BilateralMarket.cs・InstrumentsCapskip.cs・Coefficients.p04 の重なり 0。
+- zn・zp：重なり 0。zj：flag_life.tsv に旗 TradeBuyFillsStockGap の行が載るなら、旗の既定 1 は合流で数え直す（zj の持ち物）。
+- 買い手の量の式は 4 か所（BilateralMarket.cs:981・:1086・:1091・計器と試験の写し）に手で写されている。1 本の関数へまとめる案は報告に名と行だけを書く（熱い輪＝この線では入れない）。
+
+## G15. 〈それでも回す理由〉（㉗）
+- 紙の台本は採否の門の破れを予言しない（G8 の上界は届く側・止める線は〈壊さない〉門）。
