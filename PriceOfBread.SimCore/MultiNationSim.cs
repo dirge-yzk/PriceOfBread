@@ -689,7 +689,7 @@ public sealed class MultiNationSim
             long tCan = StageTimer.Begin(); StepCanals(); StageTimer.End(StageTimer.Canals, tCan); ProbeDiff("運河");   // 海峡・運河：扼者を解決し、運河は host 保有国の資本家が建設（§B）
             { long t2 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0; long tm2 = StageTimer.Begin(); Market.Step(Nations, _coef, firstClearingOfQuarter: false); StageTimer.End(StageTimer.MarketStep, tm2); if (TimeOn) System.Threading.Interlocked.Add(ref TicksMarket, System.Diagnostics.Stopwatch.GetTimestamp() - t2); } ProbeDiff("国際市場");          // 国際市場：州と州の二国間清算（実経路・比較優位）。四半期の第3清算＝累計を続ける（リセットしない）
             StepPorts(); ProbeDiff("港湾");                             // 港湾容量：混雑する港州を国家＋資本家が拡張（Market.Step の取扱高/律速を見て投資。〔履歴 MultiNationSim.cs#81〕
-            StepMarineInsurance(); ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕
+            ProbeDiff("海上保険");                // 海上保険：商人pop基金で通商破壊損失を分散（平時=保険料・封鎖時=保険金。〔履歴 MultiNationSim.cs#82〕
             // 移民は総量保存だが時間の流れ（暦を止めた助走で人を動かさない）。〔履歴 MultiNationSim.cs#83〕
             if (!_calendarFrozen)
             {
@@ -1246,29 +1246,6 @@ public sealed class MultiNationSim
                 r.PortCapacity += invest / _coef.PortBuildCostPerUnit;
                 if (Instruments.On) Instruments.PortPaid(w, r, paidCap, paidState, invest / _coef.PortBuildCostPerUnit);   // PortBuildCostPerUnit〔履歴 MultiNationSim.cs#141〕
             }
-        }
-    }
-
-    // 封鎖損失時は損失×給付率を商人基金→荷主へ（基金=商人貯蓄の範囲で部分払い＝ロイズの破綻リスク）。〔履歴 MultiNationSim.cs#142〕
-    private void StepMarineInsurance()
-    {
-        if (_coef.InsurancePayoutFrac.Value <= 0) return;
-        foreach (var sim in Nations)
-        {
-            var w = sim.World;
-            if (w.SelfPower is null) continue;
-            double throughput = 0;
-            foreach (var r in w.Regions) throughput += r.LastPortThroughput;
-            if (throughput < 1e-9) continue;
-            double risk = w.LastBlockadeRisk;   // 03手順7：旧CommerceRaidFactorの置換＝リスク線積分（取扱高加重平均）
-            if (!(risk > 1e-9)) continue;
-            var merchants = new List<Pop>(); var exposure = new List<double>();
-            foreach (var r in w.Regions)
-                if (r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count)
-                { merchants.Add(r.Pops[r.MerchantPopIndex]); exposure.Add(Math.Max(0, r.LastPortThroughput)); }
-            if (merchants.Count == 0) continue;   // 引受手(商人)が居ない国は保険市場が立たない
-            // 保険金：商人基金（引受手・貯蓄の比）→荷主（捌き手の商人・海路の取扱高の比）＝基金の範囲で部分払い（払い手の貯蓄でクランプ・移し方の1本）
-            World.Transfer((w, merchants), (w, merchants, exposure), _coef.InsurancePayoutFrac.Value * throughput * risk);
         }
     }
 

@@ -60,8 +60,6 @@ public sealed partial class Coefficients
     public double EarlyElectionMinQuarters = 4;    // 繰り上げ選挙の最短間隔（1年＝選挙の乱発防止）
     public double TreatyRatificationControlThreshold = 0.5;  // 議会統制力0.5以上の議会国は講和の従属条項を批准しない
     public double AppeaseMilitaryRatio = 2.5;      // 相手の軍が自軍のこれ倍超＝勝てない相手＝挑発せず宥和（緊張を下げる）
-    public RatePerMonth PrizeMoneyRatePerMonth = new(0.004);
-    public Share PrizeCargoShare = new(1.0);           // 拿捕賞金原資をGDP比例から『敵が通商破壊で失った海上取扱高(LastPortThroughput×LastBlockadeRisk)』比例へ移すブレンド（prize-money-gdp-based-no-cargo）
     public double ColonizeAnnexMilitancy = 0.3;    // A5無血植民地化の被支配不満（接収植民地のMilitancy/属国pop闘争度の初期値＝抵抗の実体化）
     public double DefendProjectionMin = 0.2;       // A6宗主防衛参戦の最低投射力（これ未満＝届かない属国を見殺し＝離反へ）
     public double InterventionMotiveRatio = 1.0;     // 勝勢側の陣営戦力 ÷ 介入国の陣営戦力 がこれ以上なら「止めたい」＝動機

@@ -1,0 +1,25 @@
+(1539) c172rx 事前登録（恒等・予言 0）　作成 2026-12-02　署名 Sonnet 5.5
+[1] 線の種類：恒等（本体の名の削除）。腕は回さない（判定は合流の腕 Z・段 2）。
+[2] 消す物（この回は ① だけ。② 以降は〈次の波〉へ名を報告）
+  ① LastBlockadeRisk（書き手 0＝常に 0）と、それで読み手を失った物を同じ塊で消す：
+   - World.LastBlockadeRisk（World.cs）
+   - Diplomacy.CommerceRaidPrize・CollectPrize（prizeRaw は常に (1-1.0)*GDP+1.0*0 の 0 で早く戻る＝届かない）とその呼び（StepWars の次）
+   - Diplomacy の厭戦の blockade の項（0.07×0＝加えるのは +0.0）と戦時配給の緩和の行。説明表の〈海上封鎖〉の行
+   - MultiNationSim.StepMarineInsurance（risk が常に 0 で全国 continue）とその呼び（ProbeDiff の行は残す）
+   - 係数：WarExhaustionBlockade・PrizeCargoShare・PrizeMoneyRatePerMonth・RationingBlockadeRelief・InsurancePayoutFrac（読み手が上の物だけ・grep 済み）
+   - 試験：WarThemeTests の拿捕の 1 本・TradeThemeTests の既定係数の 1 本と PrizeCargoShare の代入 1 行・UnitTypeTests の名の行（5 行）
+   - 計器 InstrumentsMon.cs の blockadeRiskShare 列は残し F(0.0) の定数にする（列を消すのは〈次の波〉0）
+  読み手の grep（SimCore・Runner・App・Display・Tests・scripts・POB_COEF）：LastBlockadeRisk は SimCore 4 箇所＋計器 1＋試験 1。App・Display・Runner は 0。
+  scripts の古い台本の言及（renscripts.py・r907 ほか）は注・記録の文＝触らない。
+  残す物：WartimeRationing（法の軸・画面と AI が読む）＝戦時配給法は効きが無くなる（報告の先頭）。MarinePremiumRate（保険料は生きる）。
+[3] 突然変異：今の盤面へ移す試験は無い（消すだけ）ので 0 本。
+[4] 予言：素の 5 種と計器つき 10 種は m1533 と一致（名乗り行を除く）。.cost の件数は一致。
+   小数のビット：blockade の項は +0.0 の加算の削除＝和が −0.0 になる所だけ符号が変わりうる（厭戦は 0 以上の項の和）＝実質 0 件と読む。
+   経路：拿捕の World.Transfer・保険金の World.Transfer は届かない呼び＝flow_s・cearn_s の行は減らない予言。
+   番人：route_anchors.tsv の MultiNationSim.cs の Transfer（保険金）の行は消える＝赤なら名と値を報告（触らない）。
+   --tests-delta：UnitTypeTests の個別の行ではなく試験の数は 2 本減る（WarThemeTests 1・TradeThemeTests 1）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+[追記 2026-12-02・結果の前の予言ではなく、フルスイートの赤の記録（署名 Sonnet 5.5）]
+  - 試験の数の予言（-2）は誤り：実際は 3478→3470（-8）＝WarThemeTests 1・TradeThemeTests 1・ImportPayerLiveTests 4・Theory 2 本が Fact になって各 -1（計 -2）。--tests-delta は -8。
+  - DerivedValueRatchetTests の文の指紋 WarExhaustion が赤：厭戦の和の文から blockade の項を消したため（2:ce2aec7f3e32 → 2:14f29848e9c2）。値だけを新しい文の指紋へ直した（消した項は +0.0 で、指紋は文の字の写し＝同じ出所の同語反復でなく文の字が変わった事実）。
+  - InstrumentsTests.経路名の鍵の行は移し方の呼び出しを指す が赤：route_anchors.tsv の保険金の World.Transfer の行（消した呼び）。番人は触らず合流が数え直す。

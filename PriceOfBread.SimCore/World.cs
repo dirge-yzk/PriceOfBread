@@ -1072,7 +1072,6 @@ public sealed class World
     public double ExpansionWill { get; internal set; }   // 膨張意欲（累積）：戦争熱が閾値超で四半期ごとに貯まり、小国侵略で消費（段C）。標的が大きいほど多く要る
 
     // --- 軍事（§6.1／§A-8 武力解錠・段4e）---
-    public double LastBlockadeRisk { get; internal set; }   // 03手順7：今期のリスク料（州の取扱高加重平均・0..1）。厭戦・拿捕が読む（旧CommerceRaidFactorの置換）
 
     // 港がある州全てから出られてよい」）：国単位の海盆 Basin を削除。〔履歴 World.cs#190〕
     public Diplomacy? Diplomacy { get; internal set; }         // 国際社会（opt-in。null＝鎖国/単独）。多国では共有インスタンス

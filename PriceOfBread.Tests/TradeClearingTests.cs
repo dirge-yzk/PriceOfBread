@@ -471,16 +471,13 @@ public class TradeClearingTests
     /// 潜在量と律速率（州の輸送の容量の取り分・混雑の信号）は四半期の最初の清算（眠る行が無い）だけが書く。月の清算で、買い手の州の容量が尽きている行は
     /// 成約できない＝売り手を回らない（着値の充填が0）・印は走査して成約しなかった行と同じ（その時の自州価格）。
     /// ⚠突然変異「月の清算も潜在量を書く」「容量の尽きた行も回す」「回さない行に印を付けない」で赤。</summary>
-    [Theory]
-    [InlineData(0.0)]   // (868) 旗 ImportPayerLive の 0（今の形）と 1（人の居る POP が払う）の両方で同じ主張
-    [InlineData(1.0)]
-    public void 月の清算は潜在量を書かず容量の尽きた行を回さない(double importPayerLive)
+    [Fact]
+    public void 月の清算は潜在量を書かず容量の尽きた行を回さない()
     {
         // 盤面＝英の1国：鉄道と基礎の陸の容量を0にすると内陸の州は運べない（容量が尽きた行）。売り手は港の2州・内陸の州だけが欲しがる（潜在量の番人と同じ盤面）。
         //   ★(166) 鉄道以前の陸の容量＝人口×TransportTargetPerPop（Transport.PreRailCapacity）＝その係数を0にする。
         var (sim, g, seller, seller2, _) = Make(WorldData.ByName("イギリス"));
         var w = sim.Nations[0].World;
-        sim.Coef.ImportPayerLive = importPayerLive;   // (868)
         sim.Coef.TransportTargetPerPop = 0; sim.Coef.PortCapToThroughput = 0; w.RailCapacity = 0; foreach (var rgT in w.Regions) rgT.RailTrack = 0;   // (1097) 旗 RailByRegion＝1：鉄道は州の線路＝準備に州の線路の行を足した（旗 0 の欄の書きは残す・★(743) ①）
         foreach (var r in w.Regions) foreach (var m in r.Markets)
             if (!ReferenceEquals(m, r.Markets[g])) { m.LastDemand = 0; m.TargetStock = 0; m.LastProduced = 0; }

@@ -133,7 +133,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "OpulenceSpendRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRolloverFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "BondRepayFracPerMonth", typeof(RatePerMonth)),
-        (typeof(Coefficients), "PrizeMoneyRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "SubsidyDependenceRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "SoldierMigrationRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "MintFloorBuyRatePerMonth", typeof(RatePerMonth)),
@@ -230,7 +229,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "GreatPowerScoreFraction", typeof(Share)),
         (typeof(Coefficients), "MinorPowerScoreFraction", typeof(Share)),
         (typeof(Coefficients), "ReparationGdpFraction", typeof(Share)),
-        (typeof(Coefficients), "PrizeCargoShare", typeof(Share)),
         (typeof(Coefficients), "WarExhaustionRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "WarCasualtyRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "WarCasualtyCapPerMonth", typeof(RatePerMonth)),
@@ -291,7 +289,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CatchupFractionAdvanced", typeof(Share)),
         (typeof(Coefficients), "TransitTollShare", typeof(Share)),
         (typeof(Coefficients), "RevoltSuppressDeadFrac", typeof(Share)),
-        (typeof(Coefficients), "InsurancePayoutFrac", typeof(Share)),
         (typeof(Coefficients), "RecruitMaxFracOfSource", typeof(RatePerQuarter)),   // ★(344) 1四半期に1国から抜ける上限
         // ★(344) 反証役 y9〔v〕低＝`StockpileOtherFrac`（優先財の重み 1.0 に対する相対の重み＝倍率）は double へ戻した（(343) の分類〈倍率は移さない〉に合わせる）
         (typeof(Coefficients), "SerfCashShareFloor", typeof(Share)),
@@ -594,7 +591,7 @@ public class UnitTypeTests
         (string Name, Type Type)[] fields =
         [
             ("TreatyPortLapseRatio", typeof(Share)), ("GreatPowerScoreFraction", typeof(Share)), ("MinorPowerScoreFraction", typeof(Share)),
-            ("ReparationGdpFraction", typeof(Share)), ("PrizeCargoShare", typeof(Share)), ("WarExhaustionRatePerMonth", typeof(RatePerMonth)),
+            ("ReparationGdpFraction", typeof(Share)), ("WarExhaustionRatePerMonth", typeof(RatePerMonth)),
             ("WarCasualtyRatePerMonth", typeof(RatePerMonth)), ("WarCasualtyCapPerMonth", typeof(RatePerMonth)),
         ];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
@@ -742,7 +739,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで投資と取り分と率の係数の欄が残る()
     {
-        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "CatchupFraction", "CatchupFractionAdvanced", "TransitTollShare", "RevoltSuppressDeadFrac", "InsurancePayoutFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
+        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "CatchupFraction", "CatchupFractionAdvanced", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

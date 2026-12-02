@@ -699,52 +699,6 @@ public sealed class Diplomacy
         _hegemonContainLost = Math.Min(c.HegemonContainmentMax, c.HegemonContainmentTrade * excess);
     }
 
-    // CommerceRaidPrize〔履歴 Diplomacy.cs#96〕
-
-    // ＝通商破壊を「相手が損するだけ」でなく「海軍国が得る戦略」にする（海軍を持つ意味＝交易面の利得）。〔履歴 Diplomacy.cs#97〕
-    private void CommerceRaidPrize(Coefficients c)
-    {
-        foreach (var war in Wars) { CollectPrize(war.A, war.B, c); CollectPrize(war.B, war.A, c); }
-    }
-    private void CollectPrize(Power raider, Power victim, Coefficients c)
-    {
-        if (raider.Nation is not { } rw || victim.Nation is not { } vw) return;
-        double sc = SeaControl(raider, victim);
-        if (sc <= 0.5) return;   // 制海権を握る側だけが拿捕できる
-        double advantage = PoliticalQuantities.Clamp01((sc - 0.5) * 2);   // 制海優位（0..1）
-        // 拿捕原資（prize-money-gdp-based-no-cargo）：①敵GDP比例（旧）と②敵が通商破壊で実際に失った海上取扱高比例（新）をブレンド。
-        // ②＝敵の全活性州 LastPortThroughput の合計×通商破壊で失った海運割合(LastBlockadeRisk)＝交易していない内陸大国(露/墺)を封鎖しても積荷項0＝海軍の意味が交易構造から創発。両値とも既存（新規データなし）。
-        double cargoBase = 0;
-        if (c.PrizeCargoShare.Value > 1e-12)
-        {
-            double victimThroughput = 0;
-            foreach (var r in vw.Regions) victimThroughput += r.LastPortThroughput;
-            double raidLoss = victim.Nation?.LastBlockadeRisk ?? 0.0;   // 03手順7：奪われた海運割合＝リスク線積分（旧CommerceRaidFactorの置換・抽象標的は0）
-            cargoBase = victimThroughput * PoliticalQuantities.Clamp01(raidLoss);
-            // 外4：raidLoss は victim の**総**損失（連合合算海軍基準）なのに、制海権を握る各raiderがそれぞれ総額基準で賞金化＝共同封鎖で二重取り。〔履歴 Diplomacy.cs#98〕
-            double raiderNaval = 0;   // victim に制海権(sc>0.5)を握る全交戦raiderの海軍合計
-            foreach (var war in Wars)
-            {
-                Power? co = war.A == victim ? war.B : war.B == victim ? war.A : null;   // victim の対戦相手（＝raider候補）
-                if (co is null) continue;
-                if (SeaControl(co, victim) > 0.5) raiderNaval += co.NavalPower;
-            }
-            double share = raiderNaval > 1e-9 ? raider.NavalPower / raiderNaval : 1.0;   // この raider の海軍力比＝総損失の取り分
-            cargoBase *= 1.0 + (share - 1.0);
-        }
-        double prizeRaw = c.PrizeMoneyRatePerMonth.Value * advantage * ((1.0 - c.PrizeCargoShare.Value) * Math.Max(0, vw.GdpPerMonth.Value) + c.PrizeCargoShare.Value * cargoBase);   // prizeRaw〔履歴 Diplomacy.cs#99〕
-        if (!(prizeRaw > 1e-9)) return;
-        var merchants = new List<Pop>();
-        foreach (var r in vw.Regions)
-            if (r.MerchantPopIndex >= 0 && r.MerchantPopIndex < r.Pops.Count) merchants.Add(r.Pops[r.MerchantPopIndex]);
-        // 敵の商人→拿捕した兵士（兵士POPの頭数で・両国の CumulativeTradeFlow は移し方の1本が書く）。〔履歴 Diplomacy.cs#100〕
-        var captors = new List<Pop>();
-        foreach (var r in rw.Regions)
-            if (r.SoldierPopIndex >= 0 && r.SoldierPopIndex < r.Pops.Count && r.Pops[r.SoldierPopIndex].Size > 1e-9) captors.Add(r.Pops[r.SoldierPopIndex]);
-        if (captors.Count == 0) return;   // 兵のいない国は受け取らない（払い手に残る＝旧の PaySales の生産者なしと同じ）
-        World.Transfer((vw, merchants), (rw, captors, null), prizeRaw, TreasuryCat.OtherIn, income: true, outside: World.Outside.Border);
-    }
-
     // 窓の外（単独の Step 呼び）は毎回求める＝旧と同じ。〔履歴 Diplomacy.cs#101〕
     [System.NonSerialized] private int _syncWindow, _syncWindowSeq;
     internal void BeginQuarterSyncWindow() => _syncWindow = ++_syncWindowSeq;
@@ -878,7 +832,6 @@ public sealed class Diplomacy
         if (month % Calendar.MonthsPerQuarter == 0) PeaceInterventionAI(c);   // ★列強の介入と和平提案
         StageTimer.Lap(ref lapD, StageTimer.DipAi);
         StepWars(c);                   // 戦争に運の項は無い＝乱数を受けない
-        CommerceRaidPrize(c);          // CommerceRaidPrize〔履歴 Diplomacy.cs#124〕
         StageTimer.Lap(ref lapD, StageTimer.DipWars);
         DriftTension(c);
         // 四半期に1回で十分（形は年単位でしか動かない）＝53×53の対を毎月回さない。〔履歴 Diplomacy.cs#125〕
@@ -2224,9 +2177,6 @@ public sealed class Diplomacy
         foreach (var p in Powers)   // Powers リスト順＝決定論
         {
             if (!fronts.ContainsKey(p)) continue;
-            double blockade = c.WarExhaustionBlockade * (p.Nation?.LastBlockadeRisk ?? 0.0);   // 03手順7：封鎖の痛み＝リスク線積分の取扱高加重平均（旧CommerceRaidFactorの置換）。海軍劣勢で封鎖されるほど厭戦が募る（兵糧攻め）
-            // 戦時配給法（E6）：公平配給で封鎖の飢餓厭戦を緩和（英国型）。Rationing未制定で×1.0。戦時のみ発火＝単一国較正（戦争なし）に無影響。
-            if (p.Nation?.WartimeRationing ?? false) blockade *= c.RationingBlockadeRelief;
             // 外13：財政破綻の厭戦＝国家の支払い率の不足(1−r)を厭戦に加算＝国庫枯渇が講和事由になる（18-19世紀の戦費調達限界＝講和の最大要因）。〔履歴 Diplomacy.cs#236〕
             double fiscal = c.FiscalExhaustionWarWeariness * (1.0 - (p.Nation?.FiscalFundingRatio.Value ?? 1.0));
             // 1934拡張E2：空襲の厭戦（封鎖と同型・都市爆撃1917〜）＝敵空軍が実在し制空劣勢なほど。化学兵器の泥沼＝相互保有の下限（片側だけでは厭戦は増えない＝戦死側で優位）。
@@ -2245,7 +2195,7 @@ public sealed class Diplomacy
                 if (!(share >= 0)) share = 0;
                 exBase = c.WarExhaustionRatePerMonth.Value * share / (c.MobilizationConscriptFrac.Value * Military.WorkingMenStdShare);
             }
-            p.WarExhaustion = Math.Min(1, p.WarExhaustion + exBase + econEx + blockade + fiscal + airRaid + chem);   // 厭戦も1回
+            p.WarExhaustion = Math.Min(1, p.WarExhaustion + exBase + econEx + fiscal + airRaid + chem);   // 厭戦も1回
             // Explain=nullでゼロコスト（player国のみ非null）。〔履歴 Diplomacy.cs#239〕
             if (p.Nation?.Explain is { } exl)
             {
@@ -2253,11 +2203,10 @@ public sealed class Diplomacy
                 exl.Add("Exhaustion", "前期からの厭戦(累積)", exBefore);
                 exl.Add("Exhaustion", "基礎の消耗", exBase);
                 exl.Add("Exhaustion", "経済悪化", econEx);
-                exl.Add("Exhaustion", "海上封鎖", blockade);
                 exl.Add("Exhaustion", "財政破綻", fiscal);
                 exl.Add("Exhaustion", "空襲", airRaid);
                 exl.Add("Exhaustion", "化学兵器", chem);
-                exl.Add("Exhaustion", "上限クランプ(100%)", p.WarExhaustion - (exBefore + exBase + econEx + blockade + fiscal + airRaid + chem));
+                exl.Add("Exhaustion", "上限クランプ(100%)", p.WarExhaustion - (exBefore + exBase + econEx + fiscal + airRaid + chem));
             }
             double casTotal = WarCasualties(p, c, contact.GetValueOrDefault(p), airCtl);   // 戦死も1回（件数ぶん人口が消える多重計上の解消）。外2：接触強度・E2：制空を渡す
             double civToll = 0;   // civToll〔履歴 Diplomacy.cs#240〕

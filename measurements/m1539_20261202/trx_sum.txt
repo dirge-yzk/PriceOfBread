@@ -1,0 +1,12 @@
+trx tests_H1.trx：合計 37・合格 36・失敗 1・スキップ 0
+trx tests_H2.trx：合計 102・合格 101・失敗 0・スキップ 1
+trx tests_I1.trx：合計 431・合格 431・失敗 0・スキップ 0
+trx tests_I2.trx：合計 518・合格 518・失敗 0・スキップ 0
+trx tests_R.trx：合計 2150・合格 2148・失敗 1・スキップ 1
+trx ui.trx：合計 232・合格 232・失敗 0・スキップ 0
+和：合計 3470・合格 3466・失敗 2・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.DerivedValueRatchetTests.局所変数を通る入力は文の指紋で守る(spec: "WarExhaustion", fingerprint: "2:ce2aec7f3e32");PriceOfBread.Tests.InstrumentsTests.経路名の鍵の行は移し方の呼び出しを指す
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3470・欠け（list−和）0・一致
+trx_sum rc=3

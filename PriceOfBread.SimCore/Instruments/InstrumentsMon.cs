@@ -225,7 +225,7 @@ public static partial class Instruments
         var laws = Government.LevelLaws; var pol = w.Policy;
         var cols = new List<string>(7 + 3 * laws.Length)
         {
-            I(q), I(w.Year), I(st.Uid), I(index), NameOf(w), I((int)w.Polity), F(w.LastBlockadeRisk),
+            I(q), I(w.Year), I(st.Uid), I(index), NameOf(w), I((int)w.Polity), F(0.0),
         };
         for (int i = 0; i < laws.Length; i++) if (MonGateColumn(laws[i])) cols.Add(laws[i].Open is null || laws[i].Open!(w) ? "1" : "0");
         for (int i = 0; i < laws.Length; i++) cols.Add(I(laws[i].Get(w)));
