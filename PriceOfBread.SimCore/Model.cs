@@ -170,17 +170,22 @@ public sealed class Pop
         if (!(Math.Abs(amount) > 0)) return 0;
         if (pops.Count == 0) return amount;
         if (PopWindow.Verify) PopWindow.GuardWrite("按分");
+        if (weights is not null && weights.Count != pops.Count) throw new InvariantViolationException("按分：重みの数が受け手の数と違う（累計が額に届かず貨幣が消える）");
         double total = 0;
         if (weights is null) foreach (var p in pops) total += p.Size;
         else foreach (var x in weights) total += x;
         if (!(total > 1e-9)) return amount;
-        double done = 0;
+        // (1543) 取り分＝重みの累計の割合の差。累計は total と同じ順に足す＝最後は比 1 で upTo＝amount（配り切る）。
+        // 累計は減らない＝取り分の符号は amount と同じ・重み 0 はちょうど 0（旧の〈最後だけ amount−done〉は端数で符号が反転した）。
+        double cum = 0, prev = 0;
         for (int i = 0; i < pops.Count; i++)
         {
-            double share = i < pops.Count - 1 ? amount * ((weights is null ? pops[i].Size : weights[i]) / total) : amount - done;
+            cum += weights is null ? pops[i].Size : weights[i];
+            double upTo = amount * (cum / total);
+            double share = upTo - prev;
+            prev = upTo;
             pops[i]._savings += new MoneyStock(share); if (income) pops[i].EarnedPerMonth += new MoneyPerMonth(share);
             if (Instruments.On) Instruments.Sav(pops[i], income ? Instruments.SavKind.GiveIncome : Instruments.SavKind.Give, share);
-            done += share;
         }
         return 0;
     }

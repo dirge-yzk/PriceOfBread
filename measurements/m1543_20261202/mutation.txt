@@ -1,0 +1,74 @@
+(1543) c173pd 突然変異の結果（使い捨ての木 D:/PoB_work/c173pd_work/mut・基点 27532b3de＋試験の写し・Release・隔離ビルド D:/PoB_work/c173pd_art）
+回した日：2026-12-02・台本 D:/PoB_work/c173pd_work/mut.sh と mutate.py（写しは measurements/m1543_20261202/mut.sh・mutate.py）
+none＝新の式・m1＝最後の人を amount−done に戻す（旧の式）・m2＝累計なしの amount×w÷total・m3＝income の時に EarnedPerMonth へ書かない
+
+== none：total 21・passed 20・failed 1
+  緑 DistributeCumShareTests.T1_重みの小さい人が最後でも取り分は負にならず和は額とビットで一致
+  緑 DistributeCumShareTests.T2_重み0の人の取り分はちょうど0
+  緑 DistributeCumShareTests.T3_額が負なら全ての取り分は0以下
+  緑 DistributeCumShareTests.T4_重みを渡さず人数で配っても同じ
+  緑 DistributeCumShareTests.T5_所得の側では月の稼ぎにも同じ取り分が入る
+  緑 EmptyPopEstateTests.人の居ないPOPの在庫は同じ州の人の居るPOPへ人数の比で移り和は保たれる
+  緑 EmptyPopEstateTests.人の居るPOPからは出ない
+  緑 EmptyPopEstateTests.人数0のPOPが在庫を持たない州は旗1でも1ビットも変わらない
+  緑 EmptyPopEstateTests.別の州へは移らない_州ごとの在庫の和は保たれる
+  緑 EmptyPopEstateTests.州に人の居るPOPが無ければ動かない
+  緑 EmptyPopEstateTests.計器の列は移った額を読み_出と入りが州の中で閉じる
+  赤 EmptyPopEstateTests.末尾の受け手の人数がごく小さくても1人あたりの受け取りは1本
+  失敗の文：1 人あたりの受け取りが州の中で 1 本でない：(最大−最小)÷最大＝0.0011483227759794964
+== m1：total 21・passed 17・failed 4
+  緑 DistributeCumShareTests.T5_所得の側では月の稼ぎにも同じ取り分が入る
+  緑 EmptyPopEstateTests.人の居ないPOPの在庫は同じ州の人の居るPOPへ人数の比で移り和は保たれる
+  緑 EmptyPopEstateTests.人の居るPOPからは出ない
+  緑 EmptyPopEstateTests.人数0のPOPが在庫を持たない州は旗1でも1ビットも変わらない
+  緑 EmptyPopEstateTests.別の州へは移らない_州ごとの在庫の和は保たれる
+  緑 EmptyPopEstateTests.州に人の居るPOPが無ければ動かない
+  緑 EmptyPopEstateTests.末尾の受け手の人数がごく小さくても1人あたりの受け取りは1本
+  緑 EmptyPopEstateTests.計器の列は移った額を読み_出と入りが州の中で閉じる
+  赤 DistributeCumShareTests.T1_重みの小さい人が最後でも取り分は負にならず和は額とビットで一致
+  赤 DistributeCumShareTests.T2_重み0の人の取り分はちょうど0
+  赤 DistributeCumShareTests.T3_額が負なら全ての取り分は0以下
+  赤 DistributeCumShareTests.T4_重みを渡さず人数で配っても同じ
+  失敗の文：人数で配った取り分が負：83 番目 -3.725290298461914E-09
+  失敗の文：末尾の重み 0 の人が受けた：-3.725290298461914E-09
+  失敗の文：負の配りで取り分が正：83 番目 3.725290298461914E-09
+  失敗の文：取り分が負：83 番目 -3.725290298461914E-09
+== m2：total 5・passed 3・failed 2
+  緑 DistributeCumShareTests.T2_重み0の人の取り分はちょうど0
+  緑 DistributeCumShareTests.T3_額が負なら全ての取り分は0以下
+  緑 DistributeCumShareTests.T5_所得の側では月の稼ぎにも同じ取り分が入る
+  赤 DistributeCumShareTests.T1_重みの小さい人が最後でも取り分は負にならず和は額とビットで一致
+  赤 DistributeCumShareTests.T4_重みを渡さず人数で配っても同じ
+  失敗の文：人数で配った和が額とビットで一致しない：11848717.83485901
+  失敗の文：取り分の和が額とビットで一致しない：11848717.83485901 と 11848717.834859006
+== m3：total 5・passed 4・failed 1
+  緑 DistributeCumShareTests.T1_重みの小さい人が最後でも取り分は負にならず和は額とビットで一致
+  緑 DistributeCumShareTests.T2_重み0の人の取り分はちょうど0
+  緑 DistributeCumShareTests.T3_額が負なら全ての取り分は0以下
+  緑 DistributeCumShareTests.T4_重みを渡さず人数で配っても同じ
+  赤 DistributeCumShareTests.T5_所得の側では月の稼ぎにも同じ取り分が入る
+  失敗の文：月の稼ぎと貯蓄の取り分が違う：0 番目 0 と 2910.517768326948
+
+表（事前登録 §5 の予言と同じ）：
+| 突然変異 | T1 | T2 | T3 | T4 | T5 |
+| none（新の式） | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ1 旧の式 | 赤 | 赤 | 赤 | 赤 | 緑 |
+| μ2 累計なし | 赤 | 緑 | 緑 | 赤 | 緑 |
+| μ3 稼ぎへ書かない | 緑 | 緑 | 緑 | 緑 | 赤 |
+
+予言した赤：EmptyPopEstateTests の小さい受け手の 1 人あたりの試験は none で赤（相対 0.0011483227759794964・許し 1e-9）・m1（旧の式）で緑＝事前登録 §2 の予言どおり。
+同じ回で ConservationTests.按分…・InvariantTests は none と m1 の両方で緑。
+
+== ★2026-12-02 その2（後半の担当）：書き換えと門の行の突然変異 ==
+使い捨ての木 D:/PoB_work/c173pd_work/mut2（57eb3a4ff）・台本 D:/PoB_work/c173pd_work/mut2.sh と mutate2.py・生 D:/PoB_work/c173pd_work/mutres2（trx）。
+回したのは DistributeCumShareTests 6 本と EmptyPopEstateTests 7 本（計 13 本）。
+| 形 | T1 | T2 | T3 | T4 | T5 | T6 | EmptyPopEstate の書き換えた 1 本 | EmptyPopEstate の他 6 本 |
+|---|---|---|---|---|---|---|---|---|
+| none（57eb3a4ff） | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ4 upTo×(1＋1e-12) | 赤 | 緑 | 緑 | 赤 | 緑 | 緑 | 赤 | 緑 |
+| μ5 重みの数の門を消す | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 | 緑 | 緑 |
+予言（事前登録の追記その2）との差：μ4 で T4 も赤（予言は書き換えた 1 本と T1）＝T4 は T1 と同じ和のビットを読むので当然の赤・予言の外れは無い。
+書き換えを外す（旧の Assert に戻す）突然変異＝前半の none.trx の赤（相対 0.0011483227759794964・許し 1e-9）がそれに当たる。
+  none: 回した 13 本・赤 0 本 []
+  m4: 回した 13 本・赤 3 本 ['人数のごく小さい受け手も受け取りは人数の比から額の刻みの内で負にならない', 'T1_重みの小さい人が最後でも取り分は負にならず和は額とビットで一致', 'T4_重みを渡さず人数で配っても同じ']
+  m5: 回した 13 本・赤 1 本 ['T6_重みの数が受け手の数と違えば投げて貯蓄を動かさない']

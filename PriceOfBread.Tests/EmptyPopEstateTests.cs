@@ -63,24 +63,41 @@ public class EmptyPopEstateTests
         Assert.True(Math.Abs(r.Pops.Sum(p => p.Savings.Value) - total0) <= 1e-9 * Math.Max(1, Math.Abs(total0)), "州の在庫の和が変わった");
     }
 
-    /// <summary>(848) 事前登録 §11：受け手の 1 人あたりの受け取りは州の中で 1 本（相対 1e-9）＝末尾の受け手の人数がごく小さくても（Pop.Distribute は端数を末尾の受け手へ寄せる）。</summary>
+    /// <summary>(848) 事前登録 §11 を (1543) で新しい規則へ書き換え：人数のごく小さい受け手も、受け取りは人数の比から配った額の刻み（数 ulp）の内で、負にならない。
+    /// Pop.Distribute は取り分を重みの累計の割合の差で出す＝取り分の誤差は額の数 ulp（途中の小さい受け手の 1 人あたりの比の精度は保たない・measurements/m1543_20261202_prereg_pd.txt 追記その2）。
+    /// 受けた額は〈後の貯蓄−前の貯蓄〉で読む＝読みの丸め（貯蓄の桁の ulp）を許しに足す。</summary>
     [Fact]
-    public void 末尾の受け手の人数がごく小さくても1人あたりの受け取りは1本()
+    public void 人数のごく小さい受け手も受け取りは人数の比から額の刻みの内で負にならない()
     {
         var sim = Two(1855UL); var w = sim.Nations[0].World;
         var r = Pick(w);
         var live = r.Pops.Where(p => p.Size > 1e-12).ToList();
         var e = live[0]; e.Size = 0; Put(w, e, 1234.5678);
-        live[^1].Size = 1e-10;   // 並びの末尾の受け手の人数をごく小さく
-        if (live[^1].Savings.Value > 0) World.Transfer((w, [live[^1]]), (w, null, null), live[^1].Savings.Value);   // 在庫を 0 の近くへ（受けた額を引き算で読むときの桁落ちを避ける）
-        Assert.True(Math.Abs(live[^1].Savings.Value) < 1e-9);
+        var tiny = live[^1];
+        tiny.Size = 1e-10;   // 人数をごく小さく（EmptyPopEstate が最大の受け手を末尾へ入れ替えるので、並びの途中に来る）
+        if (tiny.Savings.Value > 0) World.Transfer((w, [tiny]), (w, null, null), tiny.Savings.Value);   // 在庫を 0 の近くへ（受けた額を引き算で読むときの桁落ちを避ける）
+        Assert.True(Math.Abs(tiny.Savings.Value) < 1e-9);
+        // 試験が自分で数える：払い手の和（人数 ≦1e-12 で在庫が正）と受け手（人数 ＞1e-12）
+        double due = r.Pops.Where(p => Empty(p) && p.Savings.Value > 0).Sum(p => p.Savings.Value);
+        Assert.True(due >= 1234.5678 - 1e-9);
         var heirs = r.Pops.Where(p => p.Size > 1e-12).ToList();
+        Assert.True(heirs.Count >= 5 && heirs.Contains(tiny));   // 対照＝調べる受け手の数
+        double sizeSum = heirs.Sum(p => p.Size);
         var s0 = heirs.Select(p => p.Savings.Value).ToArray();
         EmptyPopEstate.Step(w);
-        double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
-        for (int i = 0; i < heirs.Count; i++) { double x = (heirs[i].Savings.Value - s0[i]) / heirs[i].Size; lo = Math.Min(lo, x); hi = Math.Max(hi, x); }
-        Assert.True(hi > 0);
-        Assert.True((hi - lo) / hi <= 1e-9, $"1 人あたりの受け取りが州の中で 1 本でない：(最大−最小)÷最大＝{(hi - lo) / hi}");
+        static double Ulp(double x) { x = Math.Abs(x); return Math.BitIncrement(x) - x; }
+        double got = 0, tolSum = 0;
+        for (int i = 0; i < heirs.Count; i++)
+        {
+            double s1 = heirs[i].Savings.Value, d = s1 - s0[i];
+            double want = due * heirs[i].Size / sizeSum;   // 人数の比（試験が自分で組む）
+            double tol = 8 * Ulp(due) + 2 * Ulp(Math.Max(Math.Abs(s0[i]), Math.Abs(s1)));
+            Assert.True(d >= 0, $"受け取りが負 {heirs[i].ClassName}：{d:R}");
+            Assert.True(Math.Abs(d - want) <= tol, $"受け取りが人数の比から額の刻みの外 {heirs[i].ClassName}：受けた {d:R}・人数の比 {want:R}・許し {tol:R}");
+            got += d; tolSum += tol;
+        }
+        Assert.True(tiny.Savings.Value - s0[heirs.IndexOf(tiny)] > 0, "人数のごく小さい受け手が受けていない");   // 対照＝重みの正の受け手は受ける
+        Assert.True(Math.Abs(got - due) <= tolSum, $"受けた和 {got:R} と払い手の和 {due:R} の差が許し {tolSum:R} の外");
     }
 
     [Fact]
