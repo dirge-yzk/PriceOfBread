@@ -1,0 +1,7 @@
+(1525) c170vd ㊴ の直し（TradeInstrumentTests.G4・試験だけ・SimCore 0 行）の確かめ（後半の担当・2026-12-02）
+木：wt_c170vd（4c8122129 の上の未コミットの直し）・隔離ビルド D:/PoB_work/c170vd_work/fix_art・Release
+- 直しの後・旗 1（既定）：TradeInstrumentTests のクラス 11 本 成功（失敗 0・合格 11）
+- 直しの後・旗 0（POB_COEF=DepositInitFromCapacity=0）：TradeInstrumentTests のクラス 11 本 成功（失敗 0・合格 11）
+- 突然変異（直しを外す＝G4Seed を 1789 へ戻す）・旗 1：G4 が赤（中央値 3.5734707762061335＝フルスイートの赤と同じ値）
+- 種と旗ごとの中央値（probe）：g4_seeds.txt
+- 足した対照の Assert：正の行の財の数 ≧30（種 1795 で 64〜65）
