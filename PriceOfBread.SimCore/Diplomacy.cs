@@ -2382,9 +2382,7 @@ public sealed class Diplomacy
     {
         Instruments.CweEnd(this, c, war);   // (1359) 内戦の終わり 1 件ごとの行（読むだけ）
         var cpPre = Instruments.On ? Instruments.CpBefore(this, c, war, cg, cgShare) : null;
-        var cmPre = Instruments.On ? Instruments.CmBefore(this, c, war) : null;   // cmPre〔履歴 Diplomacy.cs#264〕
         ResolvePeace(c, war, cg, cgShare);
-        if (cmPre is not null) Instruments.CmAfter(this, war, cmPre);   // Instruments〔履歴 Diplomacy.cs#265〕
         EndWar(war, i, c);   // 終戦の記録は EndWar の中（国の除去 RemovePower と同じ1本）
         if (cpPre is not null) Instruments.CpAfter(this, war, cpPre);   // 計器（読むだけ）
         // _pendingRevanch〔履歴 Diplomacy.cs#266〕
