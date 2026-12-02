@@ -978,7 +978,7 @@ public sealed partial class InternationalMarket
                                     if (capSkipOn && priced)
                                     {
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
-                                        double xpS = m.LastDemand * Math.Pow(ratioS, twoEps) - (m.LastProduced + m.LastImport);
+                                        double xpS = gapOn ? m.TargetStock + m.LastDemand * Math.Pow(ratioS, twoEps) - m.LastProduced - m.Stock : m.LastDemand * Math.Pow(ratioS, twoEps) - (m.LastProduced + m.LastImport);   // (1544) c173lk：X_lp は買い手の X（:1091）と同じ式（旗 1＝在庫の目標の項）
                                         double xnS = a1On ? m.TargetStock + m.LastDemand * Math.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                                         double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
                                         if (g == c.OpiumGoodId && oban[ni]) xS *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
