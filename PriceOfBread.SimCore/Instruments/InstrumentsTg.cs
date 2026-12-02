@@ -82,7 +82,7 @@ internal static class Tg
         Pxstep = Instruments.Wants("csc_s") || Instruments.Wants("cscx_s") || Instruments.Wants("pxstep_s");
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("reach_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("rulepoweralloc_s") || Instruments.Wants("score_s");
         SatNeeds = Instruments.Wants("satneeds_s");
-        Sb = Instruments.Wants("sbr_s") || Instruments.Wants("sbrreg_s") || Instruments.Wants("sbu_s");
+        Sb = Instruments.Wants("sbu_s");
         Scalars = Instruments.Wants("scalars_s");
         Sf = Instruments.Wants("sf_s");
         Silverst = Instruments.Wants("silverst_s");

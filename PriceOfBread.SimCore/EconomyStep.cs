@@ -2287,7 +2287,6 @@ public static class EconomyStep
             {
                 double rentShare = RentShareOf(s, region, coef);   // ★段3-1：輸出代金と輸送財の代金（InternationalMarket.PaySales）も同じ1本を読む
                 rent = rentShare * valueAdded; wages = valueAdded - rent;
-                if (insOn && s.IsRgo) Instruments.SbRgo(world!, region, s, valueAdded, rent, wages, ruralPop, producerRevenue, inputCost[pi]);   // producerRevenue〔履歴 EconomyStep.cs#333〕
                 if (ubOn)
                 {   // 合計は付加価値のまま。〔履歴 EconomyStep.cs#334〕
                     double ubRent0 = rent, ubWages0 = wages;
