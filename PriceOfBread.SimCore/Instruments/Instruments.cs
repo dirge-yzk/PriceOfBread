@@ -71,14 +71,12 @@ public static partial class Instruments
         public double Shortfall, Ticket, DomPool, ForPool;
         public bool HaveLedger; public double PrevTreasury; public readonly double[] PrevLedger = new double[NCat];
         public readonly List<string> Rows = new();
-        public readonly List<string> SiteRows = new();     // SiteRows〔履歴 Instruments.cs#12〕
         public readonly List<string> DiscRows = new();     // DiscRows〔履歴 Instruments.cs#13〕
         public readonly List<string> EngRows = new();      // EngRows〔履歴 Instruments.cs#14〕
         public readonly List<string> ClockRows = new();    // ClockRows〔履歴 Instruments.cs#15〕
         public readonly List<string> DiscFlowRows = new();   // DiscFlowRows〔履歴 Instruments.cs#16〕
         public readonly Dictionary<(int Row, string Seller, World SellerWorld, int Good), double> DiscContact = new();   // DiscContact〔履歴 Instruments.cs#17〕
         public readonly double[] ClsEarn = new double[NC], ClsPaid = new double[NC]; public int ClsMonths;
-        public double OpTensionAdded, OpTensionLevelMax; public int OpTensionPairMonths;   // OpTensionLevelMax〔履歴 Instruments.cs#18〕
         public double LuxPopMonths, LuxNonPosPopMonths, LuxInvalidPopMonths, LuxNonPosSizeSum;   // LuxNonPosSizeSum〔履歴 Instruments.cs#19〕
         public PopAcc? PopA;                               // PopA〔履歴 Instruments.cs#20〕
         public FmAcc? FmA;                                 // FmA〔履歴 Instruments.cs#21〕
@@ -136,8 +134,6 @@ public static partial class Instruments
         // PxMonthGameN〔履歴 Instruments.cs#39〕
         public int PxWarmN, PxGameN, PxMonthWarmN, PxMonthGameN;                     // 助走／試合の何回目か（四半期の更新・月の決算の数）
         public readonly List<string> PxRows = new(), PxGoodsRows = new(), PxMonthRows = new(); public string? PxHdr, PxMonthHdr;
-        public readonly List<string> PfixRows = new(), PjumpRows = new();   // PfixRows〔履歴 Instruments.cs#40〕
-        public int PfixMonths; public double PfixOld, PfixNew, PfixBroadMin = double.PositiveInfinity;   // PfixMonths〔履歴 Instruments.cs#41〕
         public readonly List<string> FsxRows = new();   // FsxRows〔履歴 Instruments.cs#42〕
         public int FsxDevMonths, FsxGateMonths, FsxOverMonths; public double FsxPForceSum, FsxPForceMax, FsxPMSum, FsxPSSum, FsxPSMax, FsxFloorSum, FsxDoneSum, FsxAboveFloorSum, FsxExcessWouldSum;   // FsxOverMonths〔履歴 Instruments.cs#43〕
         public readonly List<string> DcRows = new();   // DcRows〔履歴 Instruments.cs#44〕
@@ -192,11 +188,10 @@ public static partial class Instruments
         public int NextUid;  // NextUid〔履歴 Instruments.cs#55〕
         public readonly Dictionary<string, (int Quarter, int Year)> CanalOpened = new();   // CanalOpened〔履歴 Instruments.cs#56〕
         public readonly Dictionary<(int Uid, int Bucket), SpendAcc> Spend = new();         // Spend〔履歴 Instruments.cs#57〕
-        public System.IO.StreamWriter? PfixW, PjumpW, FsxW; public bool PfixHeader, PjumpHeader, FsxHeader;   // FsxW〔履歴 Instruments.cs#58〕
+        public System.IO.StreamWriter? FsxW; public bool FsxHeader;   // FsxW〔履歴 Instruments.cs#58〕
         public System.IO.StreamWriter? DevCapW; public bool DevCapHeader;   // DevCapW〔履歴 Instruments.cs#59〕
         public System.IO.StreamWriter? PClamp; public bool PClampHeader;   // PClamp〔履歴 Instruments.cs#60〕
         public System.IO.StreamWriter? Pinit; public bool PinitHeader;   // Pinit〔履歴 Instruments.cs#61〕
-        public System.IO.StreamWriter? Site, Metal, MetalNat; public bool SiteHeader, MetalHeader, MetalNatHeader;   // MetalNat〔履歴 Instruments.cs#62〕
         public System.IO.StreamWriter? Eng; public bool EngHeader;                         // Eng〔履歴 Instruments.cs#63〕
         public System.IO.StreamWriter? Clock; public bool ClockHeader;                     // Clock〔履歴 Instruments.cs#64〕
         public System.IO.StreamWriter? Disc; public bool DiscHeader;                     // Disc〔履歴 Instruments.cs#65〕
@@ -206,7 +201,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Cons; public bool ConsHeader;                       // Cons〔履歴 Instruments.cs#69〕
         public System.IO.StreamWriter? Consf; public bool ConsfHeader;                     // Consf〔履歴 Instruments.cs#70〕
         public System.IO.StreamWriter? Port; public bool PortHeader;                       // Port〔履歴 Instruments.cs#71〕
-        public System.IO.StreamWriter? Opium; public bool OpiumHeader;                     // Opium〔履歴 Instruments.cs#72〕
         public System.IO.StreamWriter? Ce; public bool CeHeader;                           // Ce〔履歴 Instruments.cs#73〕
         public System.IO.StreamWriter? PopS; public bool PopSHeader;                       // PopS〔履歴 Instruments.cs#74〕
         public System.IO.StreamWriter? AgeS; public bool AgeSHeader;                       // AgeS〔履歴 Instruments.cs#75〕
@@ -854,16 +848,6 @@ public static partial class Instruments
     /// 〔履歴 Instruments.cs#145〕
     /// </summary>
     internal static double FiatPressureM(double devalue, double broadAfter) => devalue / Math.Max(broadAfter, devalue);
-    /// <summary>
-    /// 旧の式（絶対値の床 1.0）と M 案（FiatPressureM）の分母が違う月だけ、その四半期の和へ溜める（旧の式なら圧が割合を越えた月＝焼き込んだ分母が効いた月。〔履歴 Instruments.cs#146〕
-    /// </summary>
-    internal static void PfixMonth(World w, double devalue, double broadAfter)
-    {
-        double oldDen = Math.Max(1.0, broadAfter), newDen = Math.Max(broadAfter, devalue);
-        if (oldDen == newDen) return;
-        var st = S(w);
-        st.PfixMonths++; st.PfixOld += devalue / oldDen; st.PfixNew += FiatPressureM(devalue, broadAfter);   if (broadAfter < st.PfixBroadMin) st.PfixBroadMin = broadAfter;
-    }
     /// <summary>
     /// pForce＝実際に積んだ圧（S 案）。〔履歴 Instruments.cs#147〕
     /// </summary>
@@ -1681,23 +1665,12 @@ public static partial class Instruments
             if (early || !(w.MoTrendForInstruments > 1e-9))   // 読むだけ〔履歴 Instruments.cs#232〕
                 st.PinitRows.Add(string.Join('	', (wm ? "w" : "q") + PxI(pc), NameOf(w), F(w.Year), early ? "init" : "defer", F(gdp), F(ratio), F(w.MoTrendForInstruments)));
             if (!early)
-            {   // 注〔履歴 Instruments.cs#233〕
-                string pt = (wm ? "w" : "q") + PxI(pc), pnm = NameOf(w), pyr = F(w.Year);
-                if (st.PfixMonths > 0)
-                    st.PfixRows.Add(string.Join('	', pt, pnm, pyr, "1", PxI(st.PfixMonths), F(st.PfixOld), F(st.PfixNew), F(st.PfixBroadMin), F(gdp), F(pBefore), F(w.PriceLevel)));
-                if (!(gdp > 1e-9))
-                    st.PfixRows.Add(string.Join('	', pt, pnm, pyr, "2", "0", "nan", "nan", "nan", F(gdp), F(pBefore), F(w.PriceLevel)));
-                if (pBefore > 0 && w.PriceLevel >= pBefore * 100.0 || !(w.PriceLevel > 0) || !double.IsFinite(w.PriceLevel))
-                    st.PjumpRows.Add(string.Join('	', pt, pnm, pyr, F(pBefore), F(w.PriceLevel), F(fiatP), F(cyclical)));
-            }
-            if (!early)
             {   // 注〔履歴 Instruments.cs#234〕
                 double lineEnd = UtilityAgent.OpulenceLineOf(w), treEnd = w.Treasury.Value;
                 st.FsxRows.Add(string.Join('	', (wm ? "w" : "q") + PxI(pc), NameOf(w), F(w.Year), PxI(st.FsxDevMonths), F(st.FsxPForceSum), F(st.FsxPForceMax), F(st.FsxPMSum), F(st.FsxPSSum), F(st.FsxPSMax),
                     PxI(st.FsxGateMonths), F(st.FsxFloorSum), F(st.FsxDoneSum), F(st.FsxAboveFloorSum), F(st.FsxExcessWouldSum), PxI(st.FsxOverMonths), F(treEnd), F(lineEnd), F(w.GovDebt.Value), treEnd > lineEnd ? "1" : "0"));
             }
             st.FsxDevMonths = 0; st.FsxGateMonths = 0; st.FsxOverMonths = 0; st.FsxPForceSum = 0; st.FsxPForceMax = 0; st.FsxPMSum = 0; st.FsxPSSum = 0; st.FsxPSMax = 0; st.FsxFloorSum = 0; st.FsxDoneSum = 0; st.FsxAboveFloorSum = 0; st.FsxExcessWouldSum = 0;
-            st.PfixMonths = 0; st.PfixOld = 0; st.PfixNew = 0; st.PfixBroadMin = double.PositiveInfinity;
             if (!early && (pFiat > PxObserveCeil || pFiat < w.Coef.PriceLevelFloor))
                 st.PcRows.Add(string.Join('\t', (wm ? "w" : "q") + PxI(pc), NameOf(w), F(w.Year), pFiat > PxObserveCeil ? "ceil" : "floor", F(pFiat), F(w.PriceLevel), F(fiatP), F(cyclical)));
         }
@@ -1788,20 +1761,6 @@ public static partial class Instruments
             foreach (var row in st.PinitRows) sk.Pinit.WriteLine(row);
             st.PinitRows.Clear();
         }
-        if (st.PfixRows.Count > 0)   // PfixRows〔履歴 Instruments.cs#239〕
-        {
-            sk.PfixW ??= Open("pfix", seed);
-            if (!sk.PfixHeader) { sk.PfixW.WriteLine("time	nation	year	kind	devalueMonths	pressureOld	pressureNew	broadMin	gdpRealPerMonth	priceLevelBefore	priceLevelAfter"); sk.PfixHeader = true; }
-            foreach (var row in st.PfixRows) sk.PfixW.WriteLine(row);
-            st.PfixRows.Clear();
-        }
-        if (st.PjumpRows.Count > 0)   // PjumpRows〔履歴 Instruments.cs#240〕
-        {
-            sk.PjumpW ??= Open("pjump", seed);
-            if (!sk.PjumpHeader) { sk.PjumpW.WriteLine("time	nation	year	priceLevelBefore	priceLevelAfter	fiatPressureBeforeShare	cyclicalRatio"); sk.PjumpHeader = true; }
-            foreach (var row in st.PjumpRows) sk.PjumpW.WriteLine(row);
-            st.PjumpRows.Clear();
-        }
         if (st.FsxRows.Count > 0)   // FsxRows〔履歴 Instruments.cs#241〕
         {
             sk.FsxW ??= Open("fsx", seed);
@@ -1838,7 +1797,7 @@ public static partial class Instruments
         var sk = SinkOf(sim, seed);
         if (time == "warm") foreach (var n in sim.Nations) { var wst = S(n.World); wst.WarMonths = 0; wst.CivilWarMonths = 0; ResetQuarter(wst); wst.SavLedger.Clear(); ClearCons(n.World); }   // 助走の月は数えない（旧の注入も助走の直後に0へ戻していた）
         foreach (var n in sim.Nations) { ClassRows(sk, seed, time, n.World, S(n.World), flows: false); StockRow(sk, seed, time, n.World, readGdp: time != "open"); }
-        if (time == "warm") foreach (var n in sim.Nations) { foreach (var rg in n.World.Regions) FlowOf(rg).HabitSoldSum = 0; var wst2 = S(n.World); wst2.OpTensionAdded = 0; wst2.OpTensionPairMonths = 0; wst2.OpTensionLevelMax = 0; CeClear(wst2); PAcc(n.World).Clear(n.World); if (wst2.FmA is { } fma) { fma.ClearNet(); fma.ClearArmy(); } }   // OpTensionPairMonths〔履歴 Instruments.cs#245〕
+        if (time == "warm") foreach (var n in sim.Nations) { var wst2 = S(n.World); CeClear(wst2); PAcc(n.World).Clear(n.World); if (wst2.FmA is { } fma) { fma.ClearNet(); fma.ClearArmy(); } }   // OpTensionPairMonths〔履歴 Instruments.cs#245〕
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); ScopeClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
@@ -1910,9 +1869,7 @@ public static partial class Instruments
             st.FacStarted = st.FacStartedClosed = st.FacDone = st.FacDoneClosed = st.FacDoneClosedAtStart = 0;
         }
         RegionRows(sk, seed, q, sim);
-        OpiumRows(sk, seed, q, sim);    // OpiumRows〔履歴 Instruments.cs#299〕
         HabitlgTable(sim, seed, q);     // HabitlgTable〔履歴 Instruments.cs#300〕
-        SiteTables(sk, seed, q, sim);   // SiteTables〔履歴 Instruments.cs#301〕
         DiscTable(sk, seed, q, sim);    // DiscTable〔履歴 Instruments.cs#303〕
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
@@ -1984,7 +1941,7 @@ public static partial class Instruments
         TransportClose(sk, sim);   // TransportClose〔履歴 Instruments.cs#337〕
         ScopeFold(sk, sk.Seed, 0, sim, force: true); sk.Csc?.Dispose(); sk.Csc = null;   // ScopeFold〔履歴 Instruments.cs#338〕
         MonClose(sim, sk.Seed);   // MonClose〔履歴 Instruments.cs#339〕
-        sk.Site?.Dispose(); sk.Site = null; sk.Metal?.Dispose(); sk.Metal = null; sk.MetalNat?.Dispose(); sk.MetalNat = null; sk.PClamp?.Dispose(); sk.PClamp = null; sk.DevCapW?.Dispose(); sk.DevCapW = null; sk.PfixW?.Dispose(); sk.PfixW = null; sk.PjumpW?.Dispose(); sk.PjumpW = null; sk.FsxW?.Dispose(); sk.FsxW = null;   // Dispose〔履歴 Instruments.cs#340〕
+        sk.PClamp?.Dispose(); sk.PClamp = null; sk.DevCapW?.Dispose(); sk.DevCapW = null; sk.FsxW?.Dispose(); sk.FsxW = null;   // Dispose〔履歴 Instruments.cs#340〕
         sk.Pinit?.Dispose(); sk.Pinit = null;   // Dispose〔履歴 Instruments.cs#341〕
         sk.Disc?.Dispose(); sk.Disc = null;   // Dispose〔履歴 Instruments.cs#342〕
         sk.Eng?.Dispose(); sk.Eng = null;     // Dispose〔履歴 Instruments.cs#343〕
@@ -2038,7 +1995,6 @@ public static partial class Instruments
         sk.Cons?.Dispose(); sk.Cons = null;   // Dispose〔履歴 Instruments.cs#371〕
         sk.Consf?.Dispose(); sk.Consf = null;   // Dispose〔履歴 Instruments.cs#372〕
         sk.Port?.Dispose(); sk.Port = null;   // Dispose〔履歴 Instruments.cs#373〕
-        sk.Opium?.Dispose(); sk.Opium = null;   // Dispose〔履歴 Instruments.cs#374〕
         sk.Ce?.Dispose(); sk.Ce = null;   // Dispose〔履歴 Instruments.cs#375〕
         sk.PopS?.Dispose(); sk.PopS = null;   // Dispose〔履歴 Instruments.cs#376〕
         sk.AgeS?.Dispose(); sk.AgeS = null;   // Dispose〔履歴 Instruments.cs#377〕
@@ -2080,7 +2036,6 @@ public static partial class Instruments
     {
         public double MigrationOutK, MigrationInK, CrossBorderOutK, CrossBorderInK;
         public double[]? SvcBuyAcc;   // SvcBuyAcc〔履歴 Instruments.cs#413〕
-        public double HabitSoldSum;   // HabitSoldSum〔履歴 Instruments.cs#414〕
         public double TheftPoolSum, TheftRecipientsEarnedSum;   // TheftRecipientsEarnedSum〔履歴 Instruments.cs#415〕
         public Dictionary<Region, double>? MigrationTo;   // 出る州→入る州ごとの量（四半期の合計・州の間の移民だけ）
         public Dictionary<Region, double>? CrossBorderTo; // CrossBorderTo〔履歴 Instruments.cs#416〕
@@ -2195,60 +2150,6 @@ public static partial class Instruments
         }
     }
 
-    // OpiumRows〔履歴 Instruments.cs#428〕
-
-    /// <summary>
-    /// 読むだけ＝力学の値を書かない・乱数を引かない。〔履歴 Instruments.cs#429〕
-    /// </summary>
-    static void OpiumRows(Sink sk, ulong seed, int q, MultiNationSim sim)
-    {
-        sk.Opium ??= Open("opium", seed);
-        if (!sk.OpiumHeader)
-        {
-            sk.Opium.WriteLine("scope	quarter	year	nationIndex	nation	region	populationK	addictionIndex	soldPerMonth	soldPerCapitaPerMonth	unitPrice	laborFactorIndex	productionFactorIndex	"
-                + "possessionLawCode	exportBanFlag	nationalAddictionIndex	soldTotalPerMonth	exportsPerClearing	importsPerClearing	tensionAddedPerQuarter	tensionPairMonthsCount	tensionLevelMaxIndex");
-            sk.OpiumHeader = true;
-        }
-        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        int year = sim.Nations[0].World.Year;
-        for (int i = 0; i < sim.Nations.Count; i++)
-        {
-            var w = sim.Nations[i].World; var c = w.Coef; string nation = NameOf(w); var st = S(w);
-            int gid = c.OpiumGoodId;
-            double popSum = 0, addSum = 0, soldSum = 0;
-            foreach (var r in w.Regions)
-            {
-                var f = FlowOf(r);
-                double sold = Calendar.PerQuarterToPerMonth(f.HabitSoldSum); f.HabitSoldSum = 0;
-                double pop = r.SumPopulation();
-                popSum += pop; addSum += r.OpiumAddiction * pop; soldSum += sold;
-                if (!(r.OpiumAddiction > 0 || sold > 0 || r.ContrabandProductionFactor < 1.0)) continue;
-                double price = gid >= 0 && gid < r.Markets.Length && r.Markets[gid] is { } mk ? mk.Price : double.NaN;
-                sk.Opium.WriteLine(string.Join('	', "R", I(q), I(year), I(i), nation, r.Name, F(pop), F(r.OpiumAddiction), F(sold), F(pop > 0 ? sold / pop : double.NaN), F(price),
-                    F(Habit.LaborFactor(c, r)), F(r.ContrabandProductionFactor), "", "", "", "", "", "", "", "", ""));
-            }
-            double ex = w.ExportsByGood is { } eg && gid >= 0 && gid < eg.Length ? eg[gid] : 0, im = w.ImportsByGood is { } ig && gid >= 0 && gid < ig.Length ? ig[gid] : 0;
-            if (w.OpiumPossession != ReformLevel.None || w.OpiumExportBan || addSum > 0 || soldSum > 0 || ex > 0 || im > 0 || st.OpTensionPairMonths > 0)
-                sk.Opium.WriteLine(string.Join('	', "N", I(q), I(year), I(i), nation, "", "", "", "", "", "", "", "",
-                    I((int)w.OpiumPossession), w.OpiumExportBan ? "1" : "0", F(popSum > 0 ? addSum / popSum : 0), F(soldSum), F(ex), F(im), F(st.OpTensionAdded), I(st.OpTensionPairMonths), F(st.OpTensionLevelMax)));
-            st.OpTensionAdded = 0; st.OpTensionPairMonths = 0; st.OpTensionLevelMax = 0;
-        }
-    }
-
-    /// <summary>
-    /// 〔履歴 Instruments.cs#430〕
-    /// </summary>
-    internal static void HabitSold(Region r, double sold) => FlowOf(r).HabitSoldSum += sold;
-
-    /// <summary>
-    /// 〔履歴 Instruments.cs#431〕
-    /// </summary>
-    internal static void OpiumTension(World w, double rate, double level)
-    {
-        var st = S(w); st.OpTensionAdded += rate; st.OpTensionPairMonths++;
-        if (level > st.OpTensionLevelMax) st.OpTensionLevelMax = level;
-    }
-
     /// <summary>
     /// 戦争1本ごと（wars）と(年, 国)ごとの戦死（casualty）。〔履歴 Instruments.cs#432〕
     /// </summary>
@@ -2361,84 +2262,6 @@ public static partial class Instruments
                     sk.DiscContact.WriteLine(string.Join('	', I(q), I(n.World.Year), NameOf(n.World), Catalog.Discoveries[crow].Name, seller, Catalog.Goods[cgood].Name, F(v), I(st.Uid), I(S(sellerW).Uid)));   // 記帳の鍵も個体で分ける＝同じ名の別の国の売りが 1 行に合算されない）。〔履歴 Instruments.cs#446〕
                 st.DiscContact.Clear();
             }
-        }
-    }
-
-    // SiteOpened〔履歴 Instruments.cs#447〕
-
-    /// <summary>
-    /// parts＝[0] 人の数 N・[1] その財の値段・[2] 今のレシピで掘る費用。〔履歴 Instruments.cs#448〕
-    /// </summary>
-    internal static void SiteOpened(World w, Region r, Producer p, Discovery.Terms t, double[] parts) => S(w).SiteRows.Add(SiteRowText("O", w, r, p, t, parts));
-
-    static string SiteRowText(string kind, World w, Region r, Producer p, Discovery.Terms t, double[] parts)
-    {
-        var site = Catalog.Sites[p.SiteRow];
-        return string.Join('\t', kind, w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), NameOf(w), r.Name, site.Name, site.Kind == Catalog.SiteKind.Deposit ? "D" : "P",
-            F(Discovery.DifficultyOf(site.Decade, w.Coef)), F(parts[0]), F(parts[1]), F(parts[2]), F(t.Tech), F(t.Need));
-    }
-
-    /// <summary>
-    /// 読むだけ。〔履歴 Instruments.cs#449〕
-    /// </summary>
-    static void SiteTables(Sink sk, ulong seed, int q, MultiNationSim sim)
-    {
-        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        sk.Site ??= Open("site", seed);
-        if (!sk.SiteHeader) { sk.Site.WriteLine("kind\tquarter\tyear\tnation\tregion\tsite\tsiteKind\tdifficulty\tpeopleK\tprice\tcost\ttechTerm\tneedTerm"); sk.SiteHeader = true; }
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World; var st = S(w);
-            Discovery.VisitSiteTerms(w, w.Coef, (r, p, t, parts) => st.SiteRows.Add(SiteRowText("T", w, r, p, t, parts)));
-            foreach (var row in st.SiteRows) { int tab = row.IndexOf('\t'); sk.Site.WriteLine(row.Substring(0, tab + 1) + I(q) + row.Substring(tab)); }
-            st.SiteRows.Clear();
-        }
-        sk.Metal ??= Open("metal", seed);
-        if (!sk.MetalHeader) { sk.Metal.WriteLine("quarter\tyear\tgoldProduced\tsilverProduced\tgoldDemand\tsilverDemand\tgoldStock\tsilverStock\tnGoldLaw\tnSilverLaw\tnFiatLaw\tlnAgAuMean\tnRatio\tgoldNations"); sk.MetalHeader = true; }
-        double prodAg = 0, prodAu = 0, demAg = 0, demAu = 0, stAg = 0, stAu = 0, lnSum = 0;
-        int nGold = 0, nSilver = 0, nFiat = 0, nRatio = 0, yr = 0;
-        var names = new System.Text.StringBuilder();
-        double refRatio = Catalog.RefPrices[Catalog.SilverId] / Catalog.RefPrices[Catalog.GoldOreId];
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World; yr = w.Year;
-            if (w.TotalPopulation > 0)
-            {
-                if (w.MonetaryLaw == MonetaryStandardLaw.Gold) { nGold++; names.Append(NameOf(w)).Append(';'); } else if (w.MonetaryLaw == MonetaryStandardLaw.Silver) nSilver++; else nFiat++;
-            }
-            foreach (var r in w.Regions)
-            {
-                if (Catalog.SilverId >= r.Markets.Length || Catalog.GoldOreId >= r.Markets.Length) continue;
-                var mAg = r.Markets[Catalog.SilverId]; var mAu = r.Markets[Catalog.GoldOreId];
-                prodAg += mAg.LastProduced; prodAu += mAu.LastProduced; demAg += mAg.LastDemand; demAu += mAu.LastDemand; stAg += mAg.Stock; stAu += mAu.Stock;
-                if (!(mAg.LastDemand > 1e-9 || mAg.LastProduced > 1e-9) || !(mAu.LastDemand > 1e-9 || mAu.LastProduced > 1e-9)) continue;
-                if (!(mAg.Price > 1e-9) || !(mAu.Price > 1e-9)) continue;
-                lnSum += System.Math.Log(mAg.Price / mAu.Price / refRatio); nRatio++;
-            }
-        }
-        sk.Metal.WriteLine(string.Join('\t', I(q), I(yr), F(prodAu), F(prodAg), F(demAu), F(demAg), F(stAu), F(stAg), I(nGold), I(nSilver), I(nFiat), nRatio > 0 ? F(lnSum / nRatio) : "nan", I(nRatio), names.ToString()));
-        // 造幣局の標準の買い手が立つ条件（市場の値段≦造幣平価＝参照価格・Simulation.MintGold）と、   産出の跳ねがどの国で起きるかを読む。〔履歴 Instruments.cs#450〕
-        sk.MetalNat ??= Open("metalnat", seed);
-        if (!sk.MetalNatHeader) { sk.MetalNat.WriteLine("quarter\tyear\tnation\tlaw\tAuProduced\tAgProduced\tAuDemand\tAgDemand\tAuStock\tAgStock\tAuPriceOverParityProdWeighted\tAgPriceOverParityProdWeighted\tAuRegionsProducing\tAgRegionsProducing\tAuRegionsAtOrBelowParity\tAgRegionsAtOrBelowParity\tAuProducerOutput\tAgProducerOutput\tAuProducerCount\tAgProducerCount"); sk.MetalNatHeader = true; }
-        foreach (var n in sim.Nations)
-        {
-            var w = n.World; var stn = S(w);
-            if (!IsPicked(w, stn)) continue;
-            double[] prod = new double[2], dem = new double[2], stk = new double[2], pw = new double[2], pOut = new double[2]; int[] rp = new int[2], rb = new int[2], pc = new int[2];
-            int[] ids = [Catalog.GoldOreId, Catalog.SilverId];
-            foreach (var r in w.Regions)
-                for (int k = 0; k < 2; k++)
-                {
-                    int g = ids[k]; if (g >= r.Markets.Length) continue;
-                    var m = r.Markets[g]; double par = Catalog.RefPrices[g];
-                    prod[k] += m.LastProduced; dem[k] += m.LastDemand; stk[k] += m.Stock;
-                    if (m.LastProduced > 1e-9 && m.Price > 1e-9 && par > 1e-9) { pw[k] += m.LastProduced * (m.Price / par); rp[k]++; }
-                    if (m.Stock > 1e-12 && m.Price <= par) rb[k]++;
-                    foreach (var pr in r.Producers) if (pr.GoodId == g) { pOut[k] += pr.Output; pc[k]++; }
-                }
-            int law = w.MonetaryLaw == MonetaryStandardLaw.Gold ? 2 : w.MonetaryLaw == MonetaryStandardLaw.Silver ? 1 : 0;
-            sk.MetalNat.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), I(law), F(prod[0]), F(prod[1]), F(dem[0]), F(dem[1]), F(stk[0]), F(stk[1]),
-                prod[0] > 1e-9 ? F(pw[0] / prod[0]) : "nan", prod[1] > 1e-9 ? F(pw[1] / prod[1]) : "nan", I(rp[0]), I(rp[1]), I(rb[0]), I(rb[1]), F(pOut[0]), F(pOut[1]), I(pc[0]), I(pc[1])));
         }
     }
 

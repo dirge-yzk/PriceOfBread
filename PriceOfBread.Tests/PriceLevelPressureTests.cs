@@ -164,54 +164,6 @@ public class PriceLevelPressureTests(ITestOutputHelper output)
         Assert.Equal(p0, w.PriceLevel);              // 圧が無ければ循環比は P そのもの＝寄せる力 0
     }
 
-    // ---------------- 計器 pfix_s・pjump_s（全ての国・まばら） ----------------
-
-    [Fact]
-    public void 計器pfixとpjumpは挙げていない国からも出し_旧の式なら割合を越えた月を出し_pjumpは跳ねた四半期を出す()
-    {
-        string dir = Path.Combine(Path.GetTempPath(), "pob_pfix_" + Guid.NewGuid().ToString("N"));
-        try
-        {
-            var sim = new MultiNationSim([.. WorldData.Nations()], 1789UL, _ => new UtilityAgent());
-            string targetName = "";
-            Instruments.Configure(dir, "イギリス");
-            try
-            {
-                Instruments.Phase(sim, 1789UL, "open");
-                sim.StartWarmup(null, 4);
-                Instruments.Phase(sim, 1789UL, "warm");
-                // 挙げていない国（イギリスの外）の不換の1国を選び、全ての貯蓄を取りきる赤字を作る
-                var target = sim.Nations.First(n => NameOf(n) != "イギリス" && n.World.MonetaryEnabled && n.World.FiscalEnabled);
-                var tw = target.World;
-                tw.OnGoldStandard = false; tw.Convertibility = 0;
-                tw.BorrowCooldownMonths = 99;
-                tw.GovAvgCouponPerYear = new RatePerYear(3.0 * 12.0 * Math.Max(1.0, tw.BroadMoney.Value) / Math.Max(1.0, tw.GovDebt.Value));
-                for (int q = 0; q < 3; q++)
-                {
-                    if (q == 2) tw.FiatInflationPressure = 1000;   // 計器の確かめ用：圧を直接積んで 1 四半期で 100 倍以上の跳ねを作る（pjump_s の経路）
-                    sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q);
-                    tw.BorrowCooldownMonths = 99; tw.Convertibility = 0;
-                    tw.GovAvgCouponPerYear = new RatePerYear(3.0 * 12.0 * Math.Max(1.0, tw.BroadMoney.Value) / Math.Max(1.0, tw.GovDebt.Value));
-                }
-                targetName = NameOf(target);
-            }
-            finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-            var rows = File.ReadAllLines(Path.Combine(dir, "pfix_s1789.tsv")).Select(l => l.Split((char)9)).ToArray();
-            var h = rows[0]; int iN = Array.IndexOf(h, "nation"), iK = Array.IndexOf(h, "kind"), iOld = Array.IndexOf(h, "pressureOld"), iNew = Array.IndexOf(h, "pressureNew"), iB = Array.IndexOf(h, "priceLevelBefore"), iA = Array.IndexOf(h, "priceLevelAfter");
-            double P(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
-            var mine = rows.Skip(1).Where(r => r[iN] == targetName && r[iK] == "1").ToList();
-            Assert.True(mine.Count > 0, $"挙げていない国 {targetName} の pfix_s の kind=1 の行が無い");
-            Assert.All(mine, r => Assert.True(P(r[iNew]) <= P(r[iOld]) + 1e-12 && P(r[iNew]) <= 3.0 + 1e-9, $"新の圧 {r[iNew]} が旧 {r[iOld]} を越えた／3 を越えた"));
-            Assert.Contains(mine, r => P(r[iOld]) > 1.0);   // 旧の式なら圧が割合を越えた月（今の分母が効いた月）を出す
-            // pjump_s：圧を直接積んだ四半期（P が 100 倍以上）を出す
-            var jrows = File.ReadAllLines(Path.Combine(dir, "pjump_s1789.tsv")).Select(l => l.Split((char)9)).ToArray();
-            var jh = jrows[0]; int jN = Array.IndexOf(jh, "nation"), jB = Array.IndexOf(jh, "priceLevelBefore"), jA = Array.IndexOf(jh, "priceLevelAfter");
-            var jm = jrows.Skip(1).Where(r => r[jN] == targetName).ToList();
-            Assert.True(jm.Count > 0, "pjump_s に跳ねた四半期が出ない");
-            Assert.All(jm, r => Assert.True(!(P(r[jA]) < 100.0 * P(r[jB]))));
-        }
-        finally { try { Directory.Delete(dir, true); } catch { } }
-    }
 
     [Fact]
     public void 旗は焼き込まれて係数に無く_圧を積む行は1本()

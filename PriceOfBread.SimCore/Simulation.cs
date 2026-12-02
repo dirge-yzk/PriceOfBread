@@ -1919,7 +1919,6 @@ public sealed class Simulation
                     devalue = haircut + issue;
                     World.CumulativeDevaluation += devalue; devalued = devalue;
                     double broadAfter = World.BroadMoney.Value;   // 切り下げの後の広義の貨幣（haircut で貯蓄が減った後）
-                    if (Instruments.On) Instruments.PfixMonth(World, devalue, broadAfter);   // Instruments〔履歴 Simulation.cs#243〕
                     double fiatPressure = Fiscal.FiatPressureOfLedger(devalue, totalSav, issue);   // fiatPressure〔履歴 Simulation.cs#244〕
                     if (Instruments.On) Instruments.FsxPressure(World, devalue, totalSav, issue, broadAfter, fiatPressure);   // fiatPressure〔履歴 Simulation.cs#245〕
                     World.FiatInflationPressure += fiatPressure;   // 紙幣増発＝インフレ圧（名目GDP↑→実質債務減）。〔履歴 Simulation.cs#246〕
