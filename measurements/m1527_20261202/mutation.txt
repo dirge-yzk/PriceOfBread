@@ -1,0 +1,11 @@
+# (1527) c170zi 突然変異：scripts/instruments/c170zi/mut_sameline.py（木 21a40e7ce・ident_check.py の写しを 1 か所ずつ書き換えて test_cearn_sameline.py を回した・元の台本は書かない）
+# 事前登録 [3] の μ1〜μ5 に、試験の件 (g)(h) を赤にする μ6・μ7 を足した（事前登録の後に足した＝結果の前に予言の件を台本に書いた）。μ1 と μ2 の赤は予言の件を全て含み、他の件（d・d0・h／a-札・a3・a4）も赤。
+μ0 書き換えなし	予言の赤 なし	赤 なし	予言どおり	rc=0	GATEOK
+μ1 行の字が変われば常に許す	予言の赤 b1,b2,c,e,f,g	赤 b1,b2,c,d,d0,e,f,g,h	予言どおり	rc=1	GATEFAIL b1,b2,c,d,d0,e,f,g,h
+μ2 許しを外す	予言の赤 a,a2	赤 a,a-札,a2,a3,a4	予言どおり	rc=1	GATEFAIL a,a-札,a2,a3,a4
+μ3 呼びの数の比べを外す（集合で比べる）	予言の赤 c	赤 c	予言どおり	rc=1	GATEFAIL c
+μ4 種類と入口の表の確かめを外す	予言の赤 e	赤 e	予言どおり	rc=1	GATEFAIL e
+μ5 同じ番号の組の条件を外す	予言の赤 d	赤 d	予言どおり	rc=1	GATEFAIL d
+μ6 呼びを注つきの生の行から拾う	予言の赤 g	赤 g	予言どおり	rc=1	GATEFAIL g
+μ7 字句を読み切れない行の除外を外す	予言の赤 h	赤 h	予言どおり	rc=1	GATEFAIL h
+MUTOK

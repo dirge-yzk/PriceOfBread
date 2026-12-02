@@ -330,9 +330,16 @@ def _cearn_map(name):   # ファイル名 → {基準の行: 測る木の行}（
         return None
     la = [_code_key(x.rstrip(b'\r')) for x in a.split(b'\n')]   # (1116) 行の一致は行末の注を除いたコードの字（_code_key）
     lb = [_code_key(x.rstrip(b'\r')) for x in bb.split(b'\n')]
-    for blk in difflib.SequenceMatcher(None, la, lb, autojunk=False).get_matching_blocks():
+    sm = difflib.SequenceMatcher(None, la, lb, autojunk=False)
+    for blk in sm.get_matching_blocks():
         for k in range(blk.size):
             m[blk.a + k + 1] = blk.b + k + 1
+    pair = {}   # (1527) c170zi：同じ番号の書き換えの行の組 {行: (基準の行の字, 測る木の行の字)}＝書き換えの塊が両側で同じ行数・同じ番号から始まる時だけ（行が動いた塊は組まない＝保守の側）
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'replace' and i2 - i1 == j2 - j1 and i1 == j1:
+            for k in range(i2 - i1):
+                pair[i1 + k + 1] = (la[i1 + k], lb[j1 + k])
+    c['maps'][(name, 'sameline')] = pair
     c['maps'][name] = m
     return m
 
@@ -350,6 +357,39 @@ def _cearn_remap(s):   # 基準の経路の名の〈:行〉を測る木の行へ
     return f'{fn}:{m[ln]}{rest}'
 
 
+# (1527) c170zi：経路の 3 つ目の欄（貯蓄の書き手の種類）→ その種類を書きうる入口の呼び（行番号を渡す 6 本＝TakeGold・GiveGold・PaySales・Procure・World.Transfer・Pop.Blend）。
+#   基準の生（keep_1523/base_ins の cearn_s1・cpop_s1 の経路 66 種・木 8a4b3b99b）で数えた対応の写し。表に無い種類（settle・rebase・regionOut・regionIn）は許さない。入口を足した時はここへ足す（足すまでは不一致＝保守の側）。
+SAMELINE_CALLS = {
+    'take': ('Transfer', 'TakeGold', 'PaySales', 'Procure'),
+    'give': ('Transfer', 'GiveGold'),
+    'giveIncome': ('Transfer', 'PaySales', 'Procure'),
+    'carryIn': ('Blend',),
+    'carryOut': ('Blend',),
+}
+_CALL_RE = re.compile(rb'\b(TakeGold|GiveGold|PaySales|Procure|Transfer|Blend)\s*\(')
+
+
+def _cearn_sameline(s):   # (1527) c170zi：同じ字の経路 s が指す基準の行は写せない（字が変わった）が、測る木の同じ番号の行に同じ動かす呼びが同じ数だけ残っているか
+    # (1523) の held_gr の型＝経路の行の中から、動かす呼びでない文だけを消した恒等の直し（CapitalMarket.cs:107 の flightTotal）。経路の名はその行の入口の呼びを指す＝呼びが同じ数だけ残れば同じ呼びを指す。
+    # 許すのは：同じ番号の書き換えの組がある・両方の行が字句を 1 行で読み切れる・入口の呼びの多重集合が同じで空でない・経路の種類を書きうる入口がその中にある、の全部が成り立つ時だけ。他は今までどおり不一致。
+    c = CEARN
+    key = ('sameline?', s)
+    if key in c['maps']:
+        return c['maps'][key]
+    ok = False
+    mo = _ROUTE_RE.match(s)
+    if mo:
+        fn, ln, rest = mo.group(1), int(mo.group(2)), mo.group(3)
+        m = _cearn_map(fn)
+        pr = (c['maps'].get((fn, 'sameline')) or {}).get(ln) if m is not None and ln not in m else None
+        kind = rest.split(':')[1] if rest.startswith(':') and len(rest) > 1 else ''
+        if pr and not any(t in x for x in pr for t in _KEY_SKIP):
+            ca, cb = sorted(_CALL_RE.findall(pr[0])), sorted(_CALL_RE.findall(pr[1]))
+            ok = bool(ca) and ca == cb and any(x.decode('ascii') in SAMELINE_CALLS.get(kind, ()) for x in ca)
+    c['maps'][key] = ok
+    return ok
+
+
 def cearn_same_but_location(pa, pb, allow_grown=False, route_cols=CEARN_ROUTE_COLS):   # 経路の列の〈:行〉を写せば全行が一致するか（経路の外の列はバイトで一致が要る）。(一致か, 写して一致した欄の数, 腕で末尾に増えた列)
     # (852) allow_grown＝--grown-ok に cearn_s がある＝腕の見出しが基準の見出しを頭に含み末尾に列が増えた形も、基準の列（頭の n 列）を同じ規則で比べる（増えた列は比べない＝宣言の増減に数える）。
     #   列の追加と金を動かすファイルの行の移動が同じ木に入ると、旧の形は見出しの不一致で写像を走らせず〈宣言の無い違い〉にしていた（(848) c69eh §9 の道具の限界）。
@@ -363,6 +403,8 @@ def cearn_same_but_location(pa, pb, allow_grown=False, route_cols=CEARN_ROUTE_CO
 
 
 def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
+    CEARN['sameline'] = 0   # (1527) 同じ字のまま許した〈同じ行の中の直し〉の欄の数（呼び手が札へ併記する）
+    nsl = 0
     CEARN['actual'] = []   # (963) 宣言の列のうち実際に値が違った列（呼び出しの後に cmp_ins が札へ併記する）
     act = set()
     h0, hb = next(ra, None), next(rb, None)
@@ -391,7 +433,9 @@ def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
             if i in rc:
                 if xa[i] == xb[i]:
                     if _cearn_remap(xa[i]) != xa[i]:   # 同じ字でも基準の行が動いた（または消えた）行を指す＝別の呼び出しの行を指している
-                        return False, 0, []
+                        if not _cearn_sameline(xa[i]):   # (1527) c170zi：字が変わった行でも、同じ番号の行に同じ動かす呼びが同じ数だけ残る時だけ許す
+                            return False, 0, []
+                        nsl += 1
                     continue
                 if _cearn_remap(xa[i]) != xb[i]:
                     return False, 0, []
@@ -411,13 +455,15 @@ def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
                 act.add(h[i])
     if kdiff and moved == 0:
         return False, 0, []
+    CEARN['sameline'] = nsl
     CEARN['actual'] = sorted(act)
     return True, moved, extra
 
 
-def _actual():   # (963) 直前の cearn_same_but_location で実際に違った宣言の列（無ければ空）
+def _actual():   # (963) 直前の cearn_same_but_location で実際に違った宣言の列（無ければ空）。(1527) 同じ行の中の直しを許した欄があればその数も併記する（無ければ今までの札と同じ字）
     a = CEARN.get('actual') or []
-    return '（実際に違った列 ' + ','.join(a) + '）' if a else ''
+    n = CEARN.get('sameline') or 0
+    return ('（実際に違った列 ' + ','.join(a) + '）' if a else '') + (f'（同じ行の中の直しを許した {n} 欄）' if n else '')
 
 
 def _decl(known, t):   # (949) 既知の揺れの札に、その表の宣言の列の名を併記する（宣言が無ければ空＝今までの札と同じ）
