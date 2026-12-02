@@ -1,0 +1,89 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// 使い捨ての紙の盤面（(1545) c173un の事前登録用・コミットしない）
+public class ZProbeUn
+{
+    [Fact]
+    public void Probe()
+    {
+        var sb = new System.Text.StringBuilder();
+        var sim = new MultiNationSim([.. WorldData.Nations()], 1UL, _ => new NullAgent());
+        sim.StepQuarter();
+        var d = sim.Diplomacy;
+        var ps = d.Powers.Where(p => p.Nation is not null).ToList();
+        sb.AppendLine($"powers {ps.Count}・文化が空 {ps.Count(p => p.Culture.Length == 0)}・宗教が空 {ps.Count(p => p.Religion.Length == 0)}");
+        var all = Formations.Enumerate().ToList();
+        sb.AppendLine($"rules Enumerate {all.Count}（Rules {Formations.Rules.Length}・CultureRealms {CultureRealms.Rules.Length}）");
+        // 段と札で候補になりうる規則（開幕の国のどれかに IdentityEligible かつ段 > FormationTier）
+        int able = 0;
+        foreach (var r in all)
+        {
+            var who = ps.Where(p => r.Tier > p.FormationTier && Formations.IdentityEligible(p, r)).Select(p => p.BaseName).ToList();
+            if (who.Count > 0) able++;
+            sb.AppendLine($"rule\t{r.NewName}\t段{r.Tier}\tV1={(System.Array.IndexOf(Formations.UnificationV1, r.NewName) >= 0 ? 1 : 0)}\t資格の国 {who.Count}\t{string.Join(",", who.Take(8))}");
+        }
+        sb.AppendLine($"段と札で候補になりうる規則 {able}/{all.Count}");
+        foreach (double share in new[] { -1.0, 0.0 })
+            foreach (double v1 in new[] { 1.0, 0.0 })
+            {
+                var c = new Coefficients { UnificationV1Only = v1 };
+                if (share >= 0) c.UnificationNatioShare = new Share(share);
+                int cand = 0, withT = 0, nT = 0;
+                var byRule = new System.Collections.Generic.Dictionary<string, int>();
+                foreach (var p in ps)
+                {
+                    var r = Formations.UnificationCandidate(d, p, p.Nation!, c);
+                    if (r is null) continue;
+                    cand++;
+                    byRule[r.NewName] = byRule.GetValueOrDefault(r.NewName) + 1;
+                    int t = Formations.UnificationTargets(d, p, r).Count;
+                    if (t > 0) { withT++; nT += t; }
+                    if (share == 0.0) sb.AppendLine($"  cand v1={v1}\t{p.BaseName}\t{r.NewName}\t段{r.Tier}\t標的 {t}");
+                }
+                sb.AppendLine($"share={(share < 0 ? "既定" : "0")} v1={v1}: 候補の国 {cand}・標的のある国 {withT}・標的の延べ {nT}・規則 {string.Join(" ", byRule.OrderBy(k => k.Key, System.StringComparer.Ordinal).Select(k => k.Key + ":" + k.Value))}");
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                int reps = 200;
+                for (int i = 0; i < reps; i++)
+                    foreach (var p in ps)
+                    {
+                        var r = Formations.UnificationCandidate(d, p, p.Nation!, c);
+                        if (r is not null) Formations.UnificationTargets(d, p, r);
+                    }
+                sw.Stop();
+                sb.AppendLine($"  時間：全ての国の候補と標的 1 回あたり {sw.Elapsed.TotalMilliseconds * 1000.0 / reps:F1} µs（{reps} 回の平均）");
+            }
+
+        // 並べ替え（門を先に読む）の前後で同じ結果か：旧の形の写し（Qualifies・FormedElsewhere は反射で呼ぶ）と比べる
+        var tq = typeof(Formations).GetMethod("Qualifies", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var tf = typeof(Formations).GetMethod("FormedElsewhere", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        int cmp = 0, diff = 0, nonNull = 0;
+        foreach (double sh in new[] { 0.0, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.5 })
+            foreach (double v1 in new[] { 1.0, 0.0 })
+                foreach (double sk in new[] { 1.0, 0.0 })
+                {
+                    var c = new Coefficients { UnificationV1Only = v1, UnificationSkipFormed = sk, UnificationNatioShare = new Share(sh) };
+                    foreach (var p in ps)
+                    {
+                        FormationRule? best = null;
+                        foreach (var r in Formations.Enumerate())
+                        {
+                            if (c.UnificationV1Only > 0 && System.Array.IndexOf(Formations.UnificationV1, r.NewName) < 0) continue;
+                            if (r.Tier <= p.FormationTier) continue;
+                            if (!Formations.IdentityEligible(p, r)) continue;
+                            if (c.UnificationSkipFormed > 0 && (bool)tf.Invoke(null, [d, p, r])!) continue;
+                            if ((bool)tq.Invoke(null, [d, p, r, c])!) continue;
+                            if (best is null || r.Tier < best.Tier) best = r;
+                        }
+                        var old = best is null ? null : Ideologies.National(p.Nation!)[4] >= c.UnificationNatioShare.Value ? best : null;
+                        var neu = Formations.UnificationCandidate(d, p, p.Nation!, c);
+                        cmp++; if (!ReferenceEquals(old, neu)) diff++; if (neu is not null) nonNull++;
+                    }
+                }
+        sb.AppendLine($"旧の形の写しと新の形：比べた {cmp}・食い違い {diff}・候補あり {nonNull}");
+        System.IO.File.WriteAllText("D:/PoB_work/c173un_work/probe.txt", sb.ToString());
+    }
+}

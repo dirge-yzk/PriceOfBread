@@ -1,0 +1,86 @@
+(1545) c173un 事前登録（腕の前・この線の最初のコミット）：統一戦争の 3 名の特例を消す（旗 UnificationV1Only の既定 1→0）
+書いたモデル：Claude Opus 5.5（担当の前半）。〈証明〉〈承認〉とは書かない。
+
+== 出発
+- 種類：挙動。形の位置は〈入口〉（統一の候補になる規則の範囲を広げる＝統一の宣戦の入口）。3 回の規則で 1 回目（前の形は無い）。
+- 台帳 A008。作者 2026-12-02「（統一戦争の 3 名の特例）廃止」。作者 2026-10-20「統一戦争は名指ししないという原則に反しているので、廃止寄り」（scripts/instruments/r1084/flags50.py:60 の写し）。
+  ＝作者が〈消す〉と裁定した形＝確証あり（バランスでは止めない・ヌル腕は読まない）。
+- 枝 c173un（abace704e から）・worktree D:/PoB_work/wt_c173un・作業 D:/PoB_work/c173un_work（使い捨ての木 D:/PoB_work/c173un_work/mut・隔離ビルド D:/PoB_work/c173un_work/art_mut）。
+
+== 置き換える旧の規則
+- 旧：Formations.UnificationCandidate は旗 UnificationV1Only が正なら規則の名が UnificationV1＝[北ドイツ連邦, ドイツ, イタリア] の外を飛ばす（Formations.cs:343）。計器 formation2_s は旗に依らず同じ 3 名で行を絞る（InstrumentsUnif.cs:86・Formations.Rules だけを回す）。
+- 新：Formations.InUnificationScope(r, c)＝!(c.UnificationV1Only > 0) || 3 名に含まれる。UnificationCandidate と計器 formation2_s の両方がこの 1 本を読む（計器は Formations.Enumerate を回す＝CultureRealms の 10 規則も含む・旗 1 では CultureRealms の名は 3 名に無い＝行は旗 1 で今と同じ）。
+- 旗の既定を 0 へ（点火）。旗と UnificationV1 は帰属のために残す（合流は旗で帰属を取る）。採った後の恒等の線で旗・配列・絞りを焼く（期限は波175）。
+- AI（Diplomacy.TryUnificationWars）とプレイヤー（World.UnificationRule・CanUnificationWar）は同じ UnificationCandidate を呼ぶ＝AI とプレイヤーの対称は形のまま。App と Runner は触らない。
+
+== 高速化（作者 2026-11-16 ⑦・同じ式の中の並べ替え）
+- UnificationCandidate の民族主義の門（Ideologies.National の取り分 ≧ UnificationNatioShare）を、資格のある最初の規則で 1 回だけ読む（旧は規則の走査の後）。読みは純関数（Aggregate・FranchiseVoice・AgeShare は状態を書かない）＝結果は同じ・門に届かない国は必要州を数えない。
+- 紙の盤面（種 1・全 61 国・1 四半期を進めた盤面）で、旧の形の写し（Qualifies・FormedElsewhere を反射で呼ぶ）と新の形を 2196 通り（取り分 9 値×旗 2×UnificationSkipFormed 2×61 国）比べて食い違い 0（候補あり 452）。
+- 範囲：Formations.cs の UnificationCandidate の本体（:340〜:357）＝指示の :335〜:343 より広い＝報告の先頭に名乗る。
+
+== 新しく候補になる規則の数（紙の盤面＝D:/PoB_work/c173un_work/probe.txt・使い捨ての試験 ZProbeUn で取った・コミットしない）
+- Formations.Enumerate は 50 規則（Rules 40・CultureRealms 10）。
+- 開幕から 1 四半期の盤面（国の文化と宗教が埋まった後）で、段（Tier > FormationTier）と札（IdentityEligible）で資格の国が 1 つ以上ある規則：39/50（旧は 3）。
+  （構築の直後は国の文化と宗教が空＝札が文化・宗教の規則は資格が無い＝19/50。単体の試験の盤面はこちら）
+- 民族主義の門を 0 に置いた盤面：候補の国 12→52・標的のある国 12→51・標的の延べ 64→219・候補の規則の種類 3→26。
+- 既定の門（取り分 0.25）では開幕の候補は旗 1 も旗 0 も 0 国（門は旗と別＝基線で統一の宣戦が始まるのは 1810 年ごろ）。
+- 〈確証なし〉の読み（AI）：名乗りの規則には民族の統一でない物（ローマ〔段 4・宗教の札〕・大英帝国・フランス帝国・ビザンツ・バーラト・ムガル帝国ほか）がある。門を 0 に置いた盤面では アメリカ・スイス・ソコト・コンゴ王国・ボルヌ帝国 の候補が ローマ（標的 11）。
+  作者が〈消す〉と裁定した形の帰結＝この線では止めない。名乗りの条件の作り直し（worklist 1-5 の①・この線の外）へ申し送る。
+
+== 予言（観測できる量・向き）
+- 統一の宣戦 U（unifwar_s の engineCode=0 と wars_s の declare の組）が増える向き。旧の 3 規則の資格の国（手の表 12 国）の外の攻め手の宣戦 UX が 1 以上。
+- formation2_s の行が増える（3 名の外の規則の行 FX が 0 から正へ）。基線 86,346 行（10 種）→ 国×資格の規則で 1 桁ほど増える〈推〉（1 行 約 250 バイト＝10 種で数百 MB・D: の空き 98GB に対して小さい）。
+- 止める線 0。
+
+== 狙い（機構が働いたか・事前登録の数・合流が M の生に掛ける）
+- 台本：python measurements/m1545_20261202/un_read.py <基線の生> <腕の生> <種の起点> <種の終わり> [名札]（PYTHONIOENCODING=utf-8）。エンジンの関数を呼ばない・規則の名と旧の資格の国は台本の手の表。
+- 狙い：腕の 10 種の和で FX > 0 かつ UX >= 1。外れたら〈機構が狙いどおり働いていない〉＝採らない。
+- 旗 1（何もしない実装）の盤面で落ちることの確かめ：基線どうし（D:/PoB_work/keep_1542/base_ins を両側に）で FX 0・UX 0＝〈届かない〉（measurements/m1545_20261202/paper_base.txt）。
+- (iv) 〈基線と N1〉の組（1 組・1 点・記録）：基線 F 86,346・U 1,079・UX 0｜N1（D:/PoB_work/keep_1533/n1）F 85,277・U 904・UX 0・FX 0＝〈届かない〉・Hw 1.065・U の N1÷基線 0.838（measurements/m1545_20261202/paper_n1.txt）。効きが無いなら狙いは赤。
+- 基線の生で狙いの量が届く上界：UX の上界は〈旧の資格の外で門を越える国の数×四半期〉＝紙の盤面で門 0 なら 40 国（52−12）。門 0.25 を越える国の数は基線の生に列が無い（formation2_s は旧の 3 名だけ）＝上界は数えられない〈記録〉。
+
+== 門（作者 2026-11-16 の決まり①）
+- 単体の機構の試験：PriceOfBread.Tests/UnificationScopeTests.cs（T1・T2＝盤面は瑞と丁の 2 国を試験の中で置く・期待は手で書いた〈スカンジナビア〉と〈デンマーク〉／T3＝計器 formation2_s）。旗 0 で緑・旗 1 の対照・突然変異で赤（下の表）。
+- 止める線と史実の桁の線は合流の M と S11 が裁く（この線は腕を回さない・判定を回さない）。
+- 史実の桁の線：Hw＝内戦でない戦争の数（wars_s の civilWarFlag=0 の行）の腕÷基線 >= 10 で赤（un_read.py が出す）。統一の宣戦 U は組（攻め手×標的×四半期）で数える＝基線で種ごとに 91〜191＝史実の統一戦争の件数（1848〜1913 の伊・独・バルカンで約 10 件〈AI の数え〉）と桁が比べられない＝記録だけ。
+- 符号だけの門・ヌル腕の幅の門は置かない。exact・near・NG の集合・補給崩壊の倍化は記録。
+
+== 止める線（この回の形をそのまま写す・結果を見る前）
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる・㊳ 政府の人口が 1 四半期で 1/10 未満か 10 倍以上の四半期はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2＝an_h2.py -v4 の既定 -ex rule・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない・主要国の州は例外にしない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- 名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭。
+
+== 計算量の割り当て
+- .cost の推定は件数×固定の単価。TryUnificationWars は〈外交：国×月〉の中で、件数（国×月）は形で変わらない＝この線の直の推定の寄与 0 秒。戦争が増える間接の寄与は合流の M・S11 の .cost で読む（S11 の余り 約 14.8 秒）。
+- 実測の CPU（記録）：紙の盤面で全ての国の候補と標的を 1 回求める時間が 既定の門で 1.12ms（旗 1）→3.52ms（旗 0・並べ替えの後）＝四半期 +2.4ms×668＝1 試合 約 +1.6 秒（1 試合の CPU 971.6 秒の 0.2%・機械は他の担当の仕事と重なり揺れる）。
+- FormedElsewhere（国×規則の 2 重の周回）は q.FormationTier ≧ r.Tier の国だけ内側を回す＝成立した国の数に比例（紙の盤面では成立 0）。
+
+== 式の端と単位（iii）
+- InUnificationScope：旗 >0 → 3 名だけ。旗 0・負・NaN → 全ての規則（!(NaN > 0) は真）。旧の形（c.UnificationV1Only > 0 && 3 名の外 → 飛ばす）と同じ真理値。
+- 民族主義の門：取り分か門が NaN → 候補なし（旧の >= も偽＝同じ）。分母 0 の Aggregate は 0 を返す（旧と同じ関数）。
+- 規則の段が同じなら Enumerate の順で先の規則（Rules が CultureRealms より先）＝独の邦は旗 0 でも〈ドイツ〉が〈ドイツ帝国〉より先。
+
+== (i) 予言した赤・見た赤のまま合流へ出さない
+- 線の中で直す（㉜ の改め＝作者 2026-11-19）。原因が読めない赤だけ止める。
+
+== (ii) 前の形との違い：1 回目（無し）。
+
+== ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+- DormantIdentityTests.DormantOneFields：3→2（UnificationV1Only を外す）。ZeroDefaultLedger：+1（UnificationV1Only＝既定 0 の点火済みの旗・帰属のために残す）。DormantZeroFields：変えない。
+- WriterRatchetTests の宣言の表：触らない（書き手を足さない）。ValueCountRatchetTests：`.Value` の数は同じ（UnificationNatioShare.Value は 1 回のまま）。`new MoneyStock(`：0 件（足さない）。route_anchors.tsv（scripts/instruments/flow262/）：Formations・InstrumentsUnif・p09 の鍵の行なし。工業化度の読み手の許可表・UnitTypeTests：触る行なし（足すのは bool の関数 1 本）。
+- 計器の表の数・列：変えない（formation2_s の列は同じ・行の範囲だけ旗に従う）。足した計器の列：なし。
+
+== 旧の規則を固定する試験の一覧（㉜・grep：UnificationCandidate・UnificationRule・TryUnificationWars・CanUnificationWar・UnificationTargets を呼ぶ試験）
+- NationalismUnificationTests.cs（:233・:246・:260・:263・:392・:397）・UnificationAiNoWaitTests.cs（:29・:45・:57・:61・:73・:78）・UnificationSkipFormedTests.cs（:48〜:127）・UnificationWarGateTests.cs（:24・:46・:73〜:97）。
+- どれも盤面は独の 6 邦（構築の直後＝国の文化と宗教が空）。旗 0 でも独の邦の候補は〈北ドイツ連邦〉（プロイセン）と〈ドイツ〉（他）のまま＝紙の読みでは前提は変わらない〈予言＝赤 0〉。
+- 旗 0 の木で上の 4 ファイルと DormantIdentityTests・InstrumentHookClosureTests を回した結果は下の追記に書く（赤が出たら、前提だけが旧の規則の試験は旗 {1, 0} の Theory にして名乗る＝★(826) ② の型・Assert は新しい規則の式で書き、旧の番人の性質〔同じ札の成立で候補が消える・段の条件〕は残す）。
+- 史実の桁を固定した試験（StartWarmup ほか）の赤は止める線ではない＝記録。全体のフルスイートは後半の担当が回す。
+
+== 突然変異（㉚・使い捨ての木 D:/PoB_work/c173un_work/mut・出力は measurements/m1545_20261202/mutation.txt）
+  μ1：Formations.cs の絞りを旗に依らず 3 名へ戻す（if (Array.IndexOf(UnificationV1, r.NewName) < 0) continue;）→ 赤の予言：T1（旗 0 の候補が null）・T2（旗 0 で宣戦しない）。T3 は緑（計器は別の口）。
+  μ2：計器の口だけ旧の 3 名の絞りにする（InstrumentsUnif.cs の InUnificationScope を Array.IndexOf(UnificationV1, …) < 0 に）→ 赤の予言：T3。T1・T2 は緑。
+  μ3：InUnificationScope が旗を見ず全ての規則を通す（=> true）→ 赤の予言：T1（旗 1 の対照が null でない）・T2（旗 1 で宣戦する）・T3（旗 1 の行にスカンジナビア）。
+  μ4：民族主義の門を外す（return null を消す）→ 赤の予言：T1（取り分 1 の門で null でない）。既存の門の試験（NationalismUnificationTests）も赤の見込み。
+
+== 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+- この線は挙動の線（旗の既定を変える）＝腕 Z に入れない。帰属は旗 UnificationV1Only（POB_COEF=UnificationV1Only=1 の木で旧）。
+- 旗 1 で恒等の部分（InUnificationScope・門の並べ替え・計器の Enumerate）：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta +3（UnificationScopeTests 2・UnificationScopeInstrumentTests 1・Theory 化があれば下の追記で数え直す）。
