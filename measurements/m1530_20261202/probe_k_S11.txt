@@ -1,0 +1,18 @@
+# (1530) c171vd probe（使い捨て・D:/PoB_work/c171vd_work/probe・旗 0 の木 bf82e04e3 の SimCore・種 11〜20・668 四半期・日ごとに捕捉を見た）の k の分布
+# k_des＝捕捉の月の州の鉱物の DesiredOutput（>0）の和÷その月の産出の和・k_cap＝能力 Capacity（>0）の和÷産出の和（1 回目の形）
+open(q=0)	sumDes	n=3034	p10=0.5283	p25=0.7594	med=0.9982	p75=1.215	p90=1.719	min=0.001267	max=8.2	sumRatio=1.005	in[0.9,1.1]=801	in[0.5,2]=2568
+open(q=0)	sumCap	n=3034	p10=2.568	p25=4.038	med=5.389	p75=7.689	p90=19.34	min=0.71	max=1.094e+04	sumRatio=4.727	in[0.9,1.1]=23	in[0.5,2]=162
+later	sumDes	n=336	p10=0.2767	p25=0.4778	med=1.33	p75=3.022	p90=6.596	min=0.02329	max=70.4	sumRatio=2.44	in[0.9,1.1]=13	in[0.5,2]=111
+later	sumCap	n=336	p10=0.3519	p25=0.6587	med=1.848	p75=4.813	p90=114	min=0.03236	max=8.082e+04	sumRatio=3.375	in[0.9,1.1]=11	in[0.5,2]=115
+# 後から開く州の k_des の上位 10（種・四半期・年・州・k_des・k_cap）
+LTOP	15	123	1813	オーストラリア	k_des=70.4	k_cap=70.7
+LTOP	14	42	1793	オーストラリア	k_des=15.67	k_cap=15.74
+LTOP	18	23	1788	カナダ	k_des=9.219	k_cap=1.101e+04
+LTOP	13	17	1787	マルティニーク	k_des=9.217	k_cap=8.082e+04
+LTOP	19	43	1793	オーストラリア	k_des=9.021	k_cap=9.078
+LTOP	13	1	1783	マスカリン諸島	k_des=7.954	k_cap=225.7
+LTOP	17	131	1815	北部サン=ドマング	k_des=7.95	k_cap=2037
+LTOP	11	33	1791	カナダ	k_des=7.602	k_cap=3.338e+04
+LTOP	11	97	1807	ジャマイカ	k_des=7.426	k_cap=4943
+LTOP	18	142	1818	北部サン=ドマング	k_des=7.426	k_cap=3344
+ZERO	later=0	open=0	（産出だけ正・目標 0＝新の式で捕捉が次の月へ回る州）
