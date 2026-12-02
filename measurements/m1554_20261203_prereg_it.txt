@@ -1,0 +1,18 @@
+# m1554 事前登録（c174it・(1554)）恒等：計器の残りの表 16 を消す（(1546) ry の残りの表 20 から lk のファイルに当たる 4 本を除く）
+署名：Sonnet 5.5（実際に書いたモデル）。作者 2026-12-02「計器の表 消す」で推奨を採った（承認と書かない）。基は main a6f53df4e・枝 c174it。
+
+[1] 種類：恒等の線（挙動 0・予言 0）。注とコメントだけの線ではない。浮動小数の順序が変わる箇所：無し（式に触れない・計器の積算と書き出しを消すだけ）。例外として FactoryEquipment.Renormalize の計器専用の戻り値（drift・dScale・shortfall）の計算を消す＝s.Scale を書く式と順序は 1 字も変えない・紙の台本の食い違い：0 件。
+
+[2] 消す表 16（合流の --removed-tables に渡す名）：
+  ce_s silverwt_s portlm_s cpmed_s eq_s eqr_s money_s reach_s age_s urx_s trbin_s sbr_s sbrreg_s cgrp_s rulepoweralloc_s rdh_s
+  表ごとの呼び口と残す物は実装の 1 本ごとのコミットの本文と [7] の追記で書く（grep の結果は各コミットの直前に引き直す）。
+  読み手の点検：a11 の名簿（measurements/m1528_20261202/s11_tables.txt）に 16 本とも無い（担当が grep 済み）・今の台本の読み手は ident.cfg の行だけ（silverwt・portlm・cpmed・reach・cgrp・rulepoweralloc＝合流の持ち物）・money_s は SimCore の字面の当たりが無い＝表の名を引き直して既に無ければ名乗って外す。
+  残す物：pop_s（ce_s・age_s と同じファイル）・urxpd_s・urxrt_s・trnation_s・trrail_s・sbu_s・cearn_s・cpop_s・rulepower_s ほか 5 表と写しの作り手（InstrumentsRulePower.cs:94〜:108＝zp の行）・Tg.Silverst・Tg.Portch・Tg.Basisx ほか共用の bool（書く表が残る限り）・reach_s のファイルの鉄道の取り分の基底と終戦の押しの記録（他の表が使うなら）。
+  入れない物：csc_s・cscx_s・s7staple_s・tskpair_s（lk のファイル）・列だけを消す 6 件・zp の行・ident.cfg・App・Display・Runner。
+
+[3] 足す試験：無し・突然変異：無し。試験は消す表を読む行だけを消す（機構の試験は残す＝(1542) 教訓 ②）。ソースを走査する番人（㉘）の許可表の行は消した名の行だけ直す。
+[4] 合流の腕 Z へ：--removed-tables <上の 16 表> --tests-delta <実績を追記>。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。予言：成績表と残る全ての表は m1550 とバイトで一致・計算量の件数の行も一致。
+[6] 他の線との重なり（行は重ねない）：EconomyStep.cs は ia・dg と同じファイル（it は計器の呼び口の行だけ・:781 insEnt〔ce_s〕と :1476 skipZeroPop の `insEnt is null` は dg の BudgetBindDiag.On の行と同じ行＝合流で解く）・Instruments.cs・InstrumentsRulePower.cs は zp と同じファイル（it は rulepoweralloc_s の行だけ）・FactoryEquipment.cs・World.cs・Simulation.cs は計器の呼び口の行だけ。lk の 4 ファイル（BilateralMarket・Capskip・Tradeskip・BuyShadow）には触れない。
+
+[7] 追記の置き場（日付つき）：許可表の件数の予言（㉑）と --tests-delta の予言は、試験のコミットの前にここへ追記する。
