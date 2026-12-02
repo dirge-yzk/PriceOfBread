@@ -17,9 +17,9 @@ public static partial class Instruments
 
     static double CmLed(Power p) => p.Nation is { } w ? w.TreasuryLedger[(int)TreasuryCat.WarCost] : 0.0;
     static int CmReg(Power p) => p.Nation is { } w ? w.Regions.Count : 0;
-    static double CmImpose(double winPush, double losePush)
+    static double CmImpose(double winPush, double losePush, bool share)
     {
-        double q = 2.0 * winPush / (winPush + losePush + 1e-12);
+        double q = share ? winPush / (winPush + losePush + 1e-12) : 2.0 * winPush / (winPush + losePush + 1e-12);   // (1524) エンジン Diplomacy.cs:2404 と同じ旗（CollapseReachPushShare）に従う写し
         if (!(q > 0)) q = 0; if (q > 1) q = 1;
         return 1.5 * q;
     }
@@ -36,7 +36,7 @@ public static partial class Instruments
         double s = double.IsNaN(sc) ? 0 : System.Math.Max(-1.0, System.Math.Min(1.0, sc));
         bool blank = System.Math.Abs(s) < c.WhitePeaceScore;
         double abs = System.Math.Abs(sc);
-        bool match = CmSame(abs, CmImpose(war.PushB, war.PushA)) || CmSame(abs, CmImpose(war.PushA, war.PushB));   // A が敗者（勝者の押し＝PushB）か B が敗者か
+        bool match = CmSame(abs, CmImpose(war.PushB, war.PushA, c.CollapseReachPushShare > 0)) || CmSame(abs, CmImpose(war.PushA, war.PushB, c.CollapseReachPushShare > 0));   // A が敗者（勝者の押し＝PushB）か B が敗者か
         double would = 0;
         if (forced && collapsed && !civil)
         {
@@ -46,7 +46,7 @@ public static partial class Instruments
             bool aLoses = ac && bc ? (exA != exB ? exA > exB : war.PushA < war.PushB) : ac || !bc && exA > exB;
             Power loser = aLoses ? war.A : war.B, winner = aLoses ? war.B : war.A;
             double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;
-            double sa = System.Math.Min(1.0, CmImpose(winPush, losePush));
+            double sa = System.Math.Min(1.0, CmImpose(winPush, losePush, c.CollapseReachPushShare > 0));
             if (sa >= c.WhitePeaceScore && loser.Nation is { } lw && winner.Nation is not null)   // 旧の規則でも |戦勝点| が白紙の線の内なら払わない
                 would = c.ReparationGdpFraction.Value * loser.GdpPerMonth.Value * sa * lw.FiscalFundingRatio.Value;
         }

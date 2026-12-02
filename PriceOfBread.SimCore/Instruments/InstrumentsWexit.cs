@@ -60,7 +60,7 @@ public static partial class Instruments
         {
             bool aLoses = colA && colB ? (war.A.WarExhaustion != war.B.WarExhaustion ? war.A.WarExhaustion > war.B.WarExhaustion : monthA < monthB) : colA;   // 同点の決め手は旧の規則と同じく月の押し（前の月の累計との差）
             double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;
-            double reach = System.Math.Max(0.0, System.Math.Min(1.0, 2.0 * winPush / (winPush + losePush + 1e-12)));
+            double reach = c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : System.Math.Max(0.0, System.Math.Min(1.0, 2.0 * winPush / (winPush + losePush + 1e-12)));   // (1524) エンジン :2404 と同じ旗に従う写し
             double impose = Diplomacy.CollapseScore * reach;
             sOld = aLoses ? -impose : impose;
         }

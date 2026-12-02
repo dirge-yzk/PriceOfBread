@@ -85,7 +85,7 @@ public class NoContactWarExitTests
         fr.WarExhaustion = 1.0;   // 仏が崩壊の側＝英が勝ち側（勝ち側の押し＝PushB）
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.True(war.PushA > 0 && war.PushB > 0, $"前提が崩れた：押しが片側 0（{war.PushA:G6}/{war.PushB:G6}）");
-        double reach = Math.Max(0.0, Math.Min(1.0, 2.0 * war.PushB / (war.PushA + war.PushB + 1e-12)));
+        double reach = war.PushB / (war.PushA + war.PushB + 1e-12);   // (1524) c170rc：届き＝勝ち手の累計の押しの割合（旧＝2 倍と Clamp01）
         double want = -1.5 * reach;
         Assert.True(Math.Abs(want) < 1.0, $"前提が崩れた：書き換えの後の戦勝点が決定的の線に届く（{want:G6}）");
         Assert.True(uk.WarExhaustion < 0.5, $"前提が崩れた：英の厭戦が疲れ果ての線の付近（{uk.WarExhaustion:G6}）");

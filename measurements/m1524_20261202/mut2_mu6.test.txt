@@ -1,0 +1,12 @@
+D:\PoB_work\c170rc_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:04.87]     PriceOfBread.Tests.CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない [FAIL]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない [7 ms]
+  エラー メッセージ:
+   崩壊の書き換えが NaN を戦勝点に入れた（NaN）
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 91
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+失敗!   -失敗:     1、合格:    65、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
