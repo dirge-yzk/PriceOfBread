@@ -424,6 +424,9 @@ public class LaborMarketFormTests
 [Collection("Instruments")]
 public class LaborInstrumentTests
 {
+    private readonly Xunit.Abstractions.ITestOutputHelper _out;   // ★(1544) 対照の件数の実数を trx の出力に残す（判定は変えない）
+    public LaborInstrumentTests(Xunit.Abstractions.ITestOutputHelper o) { _out = o; }
+
     private static double Col(string[] h, string[] r, string name)
     {
         int i = System.Array.IndexOf(h, name); Assert.True(i >= 0, "列が無い " + name);
@@ -512,6 +515,7 @@ public class LaborInstrumentTests
                 // 段が上がれば籠は増える（床÷値段は単調）
                 Assert.True(Col(h, r, "plainFloor0OverSubsIndex") <= Col(h, r, "plainFloor0OverLivIndex") + 1e-12 && Col(h, r, "plainFloor0OverLivIndex") <= Col(h, r, "plainFloor0OverSuffIndex") + 1e-12);
             }
+            _out.WriteLine($"LIFTCOUNT pos={pos} floorChecked={floorChecked} liftOk={liftOk.Count}");   // ★(1544) 反証役の低 2：対照の件数の実数の記録
             Assert.True(pos > 4 * Q / 2, $"能力が正の行が少ない {pos}（hook が空振り）");
             Assert.True(floorChecked > 0, "床の不等式を確かめた行が 0（前提が全行で崩れた＝この試験は何も言っていない）");
             Assert.True(floorChecked >= 2 && liftOk.Count >= 2, $"床の不等式を確かめた行 {floorChecked}・持ち上げてよい (四半期, 国) {liftOk.Count} が少ない（★(1501) 対照の件数）");
