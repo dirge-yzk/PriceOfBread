@@ -14,12 +14,16 @@ CLASSES = ['CollapseReachTests', 'WarExitFromCapacityTests', 'NoContactWarExitTe
            'CollapsePeaceTests', 'ForcedPeaceBlankTests', 'CpeaceColumnsTests', 'ImposeAndCrownSourceTests', 'ImposeCrownFromLoserTests']
 FILTER = '|'.join('FullyQualifiedName~' + c + '.' for c in CLASSES)
 DIP = SC + 'Diplomacy.cs'
-NEW = 'c.CollapseReachPushShare > 0 ? winPush / (winPush + losePush + 1e-12) : PoliticalQuantities'
+# R19（反証役の指摘 2）で旗 1 の枝を Clamp01 で包んだ後の字。旗の既定が既に目当ての値なら置き換えない（旗 1 の木から回せる）。
+NEW = 'c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : PoliticalQuantities'
+WEX = SC + 'Instruments/InstrumentsWexit.cs'
 MUTS = [
     ('mu0', False, None, None, None, '旗の既定 0（器の木・何もしない実装）'),
     ('ctrl1', True, None, None, None, '旗の既定 1・変異なし（対照）'),
     ('mu1', True, DIP, NEW, 'c.CollapseReachPushShare > 0 ? 2.0 * winPush / (winPush + losePush + 1e-12) : PoliticalQuantities', '旗 1 の枝に 2 倍を戻す（Clamp01 なし）'),
-    ('mu2', True, DIP, NEW, 'c.CollapseReachPushShare > 0 ? losePush / (losePush + winPush + 1e-12) : PoliticalQuantities', '旗 1 の枝で勝ち手と負け手の押しを入れ替える'),
+    ('mu2', True, DIP, NEW, 'c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(losePush / (losePush + winPush + 1e-12)) : PoliticalQuantities', '旗 1 の枝で勝ち手と負け手の押しを入れ替える'),
+    ('mu6', True, DIP, NEW, 'c.CollapseReachPushShare > 0 ? winPush / (winPush + losePush + 1e-12) : PoliticalQuantities', 'エンジンの旗 1 の枝の Clamp01 を外す'),
+    ('mu7', True, WEX, 'c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : System', 'c.CollapseReachPushShare > 0 ? winPush / (winPush + losePush + 1e-12) : System', '計器 wexit の旗 1 の枝の Clamp01 を外す（等価の予言）'),
     ('mu3', True, DIP, 'double reach = c.CollapseReachPushShare > 0 ?', 'double reach = c.CollapseReachPushShare > 9 ?', '旗を読まず常に旧の式（エンジンだけ）'),
     ('mu4', True, SC + 'Instruments/InstrumentsWexit.cs', 'double reach = c.CollapseReachPushShare > 0 ?', 'double reach = c.CollapseReachPushShare > 9 ?', '計器 wexit の写しを旧の式に固定'),
     ('mu5', True, SC + 'Instruments/InstrumentsCpmed.cs', 'double q = share ?', 'double q = share && winPush < 0 ?', '計器 cpmed の写しを旧の式に固定'),
@@ -48,8 +52,9 @@ with open(res, 'ab') as fo:
         if ONLY and name not in ONLY: continue
         restore = []
         try:
-            if flag1:
-                o, n = swap(P04, FLAG0, FLAG1)
+            want, other = (FLAG1, FLAG0) if flag1 else (FLAG0, FLAG1)
+            if want.encode('utf-8') not in open(os.path.join(TREE, P04), 'rb').read():
+                o, n = swap(P04, other, want)
                 if o is None:
                     fo.write(f'{name}\tSKIP 旗の既定の字が {n} 件\t{what}\n'.encode('utf-8')); continue
                 restore.append((P04, o))
