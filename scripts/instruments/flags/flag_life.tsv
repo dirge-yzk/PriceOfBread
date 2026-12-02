@@ -34,7 +34,7 @@ ElecFillIrreversibility	1	旗	32	34	e86bd0400 (182) ＝波32 は上限（(569) �
 FertilityBase	1	重み	-	-	-
 FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-
-LordReligionStake	1	重み	-	-	-
+LordReligionStake	1	旗	99	101	01701aca8 (1048)
 LordIntermediaryStake	1	旗	99	101	01701aca8 (1048)
 LandTaxPhiMove	0	器	-	-	-
 PopDebtDriven	0	器	-	-	-
@@ -108,7 +108,7 @@ IsolationExportWeight	1	重み	-	-	-
 RentProtectionWeightCoef	1	重み	-	-	-
 AssimilationRevival	0	器	-	-	-
 AiDevelopmentalSubsidy	0	重み	-	-	-
-ImposeCrownFromLoser	1	重み	-	-	-
+ImposeCrownFromLoser	1	旗	83	85	ba2008f5c (943)
 TransportCongestionWeight	1	重み	-	-	-
 LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
@@ -118,7 +118,7 @@ FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
 SoldierVacancyFromZero	1	旗	115	117	bea18d4f5 (1166)
 SoldierToVacantSeat	1	旗	130	132	cb64c478f (1271)
-CollapsePeaceOneShare	1	重み	-	-	-
+CollapsePeaceOneShare	1	旗	60	62	14d87b09e (791)
 HoardPanicWeight	1	重み	-	-	-
 LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 SpecialistExitBanPrefScale	0	重み	-	-	-
