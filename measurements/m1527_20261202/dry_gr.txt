@@ -1,0 +1,3 @@
+ident_check_old.py 基準 8a4b3b99b 測る木 b6037a33e 行 300000 一致 False 写した欄 0 同じ行の中の直しを許した欄 （欄なし＝旧の道具）
+ident_check_new.py 基準 8a4b3b99b 測る木 b6037a33e 行 300000 一致 True 写した欄 0 同じ行の中の直しを許した欄 67498
+ident_check_new.py 基準 8a4b3b99b 測る木 dbdb39002 行 300000 一致 True 写した欄 0 同じ行の中の直しを許した欄 0
