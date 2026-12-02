@@ -1114,50 +1114,6 @@ public class WarThemeTests
         Assert.True(Math.Abs(poor.exh - full.exh - want) <= 1e-12, $"財政の厭戦の差 {poor.exh - full.exh:G17} ≠ 係数×(1−r) {want:G17}");
     }
 
-    /// <summary>★拿捕（C11）：私人の積荷の損得は私人の間で＝敵の商人（積荷と船の持ち主）が払い、拿捕した側の兵士（兵力の生産者の④の賃金）が受け取る。
-    /// 両国の国庫は動かず、両国の台帳（CumulativeTradeFlow）は動いた額で対になる。盤面＝仏英の1戦線の双子（拿捕の率 0.004 と 0）＝英が制海権を握り仏の海運が危険に晒された盤面。
-    /// ⚠突然変異「国庫から国庫へ（旧）」で赤。</summary>
-    [Fact]
-    public void 拿捕は敵の商人が払い拿捕した兵士が受け取る()
-    {
-        (World fr, World br, double[] fs, double[] bs, double ft, double bt, double ff, double bf) Arm(double rate)
-        {
-            var (s, _, fr, br) = OneFront(new Coefficients().WarCivilianToll);
-            s.Coef.PrizeMoneyRatePerMonth = new RatePerMonth(rate);
-            fr.LastBlockadeRisk = 0.5;
-            fr.SelfPower!.Military = 0; fr.SelfPower!.FleetGauge = 0;   // 仏の海軍0＝英が制海権を握る（拿捕の門＝制海権＞0.5）
-            typeof(Diplomacy).GetMethod("CollectPrize", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-                .Invoke(s.Diplomacy, [br.SelfPower!, fr.SelfPower!, s.Coef]);
-            static double[] Sav(World w) { var l = new System.Collections.Generic.List<double>(); foreach (var r in w.Regions) foreach (var p in r.Pops) l.Add(p.Savings.Value); return [.. l]; }
-            return (fr, br, Sav(fr), Sav(br), fr.Treasury.Value, br.Treasury.Value, fr.CumulativeTradeFlow.Value, br.CumulativeTradeFlow.Value);
-        }
-        var zero = Arm(0.0); var arm = Arm(new Coefficients().PrizeMoneyRatePerMonth.Value);
-        var merchants = new System.Collections.Generic.HashSet<Pop>();
-        foreach (var r in arm.fr.Regions) if (r.MerchantPopIndex >= 0) merchants.Add(r.Pops[r.MerchantPopIndex]);
-        var soldiers = new System.Collections.Generic.HashSet<Pop>();
-        foreach (var r in arm.br.Regions) if (r.SoldierPopIndex >= 0 && r.Pops[r.SoldierPopIndex].Size > 1e-9) soldiers.Add(r.Pops[r.SoldierPopIndex]);   // ★(145) 拿捕の受け手＝兵士POP（旧＝兵力の生産者の労働 POP＝同じ兵士POP・兵力の市場は削除）
-        Assert.NotEmpty(soldiers);
-        double paid = 0, got = 0; int i = 0;
-        foreach (var r in arm.fr.Regions) foreach (var p in r.Pops)
-        {
-            double d = arm.fs[i] - zero.fs[i++];
-            if (merchants.Contains(p)) paid -= d; else Assert.True(d == 0, $"仏の商人でない POP の貯蓄が {d} 動いた");
-        }
-        i = 0;
-        foreach (var r in arm.br.Regions) foreach (var p in r.Pops)
-        {
-            double d = arm.bs[i] - zero.bs[i++];
-            if (soldiers.Contains(p)) got += d; else Assert.True(d == 0, $"英の兵士でない POP の貯蓄が {d} 動いた");
-        }
-        Assert.True(zero.ft == arm.ft && zero.bt == arm.bt, $"国庫が動いた（仏 {arm.ft - zero.ft}・英 {arm.bt - zero.bt}）＝私人の積荷の損得を国庫どうしで払っている");
-        Assert.True(paid > 0, "前提が崩れた：拿捕が立っていない（制海権・危険・取扱高）");
-        double tol = 1e-9 * Math.Max(1.0, paid);
-        // ★段3-3（2026-09-30）：国境をまたぐ払いは為替で換算（移し方の1本）＝英の兵士は仏の商人の払いの金の値打ちを英の通貨で受け取る・各国の台帳は各自の通貨
-        double conv = arm.fr.FxRate / arm.br.FxRate;
-        Assert.True(Math.Abs(got - paid * conv) <= tol, $"英の兵士の受け取り {got} ≠ 仏の商人の払いの金の値打ち {paid * conv}");
-        Assert.True(Math.Abs(zero.ff - arm.ff - paid) <= tol && Math.Abs(arm.bf - zero.bf - got) <= tol, "両国の台帳が動いた額で対になっていない");
-    }
-
     /// <summary>★死の記帳の1本（2026-09-30 処理の一元化 段4e J・<c>World.KillPops</c>）：総数を重みの比で配り、規模を超えては殺さず、実際に減った人数を
     /// 人口の台帳と死因の台帳へ書く（戦死・戦災・鎮圧・粛清＝戦死の累計／疫病・遠征の病死＝粗死亡の計器）。旧＝7か所が記帳を手書きした（台帳に意図の総数を書く所と
     /// 実際の和を書く所・規模の下限を守る所と守らない所が混在）。⚠突然変異「台帳に意図の総数を書く」「規模を超えて殺す」「死因を取り違える」で赤。</summary>

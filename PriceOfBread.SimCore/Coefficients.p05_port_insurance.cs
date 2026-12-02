@@ -15,7 +15,6 @@ public sealed partial class Coefficients
     public double PortCongestionTarget = 0.9;  // この律速率(LastTradeThrottle)未満＝港/船腹が交易を絞っている＝拡張の採算が立つ（混雑ゲート）
     // === 海上保険（ロイズ型・改修2026-06-28・金融改革③）。商人pop＝引受手(基金)。平時に保険料(荷主→商人)、封鎖損失時に保険金(商人→荷主・基金の範囲で部分払い)。すべてpop移転で保存・多国限定で較正中立 ===
     public double MarinePremiumRate = 0.003;   // 保険料率＝海路の成約の額×これ（1件の航海あたり・荷主→輸入国の引受の商人）
-    public Share InsurancePayoutFrac = new(0.5);   // 保険金＝封鎖損失(取扱高×(1−raid))×これを 商人基金→損をした荷主（各州の捌き手の商人・海路の取扱高の比）へ（基金が尽きれば部分払い＝ロイズの破綻）
 
     public double ColoniesForFullColonial = 3.0;  // 植民地の数がこれで満額になる目盛り（入手率ではない・読み手は Colonial.cs の本国の不安の重みと SelfPlay.cs の植民地防衛の重み）
     public double WhitePeaceScore = 0.25;         // 戦勝点がこれ未満の講和は白紙（得るものなし）

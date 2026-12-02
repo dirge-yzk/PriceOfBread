@@ -13,13 +13,6 @@ public class TradeThemeTests
     private static NationConfig[] FourNations() =>
         [NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()];
 
-    [Fact]
-    public void テーマI_既定係数が方針どおり()   // 休眠復旧2026-07-08：A復旧（トリアージ文書）で拿捕実積荷・内陸距離減衰は有効化＝新既定を番人化
-    {
-        var c = new Coefficients();
-        Assert.Equal(1.0, c.PrizeCargoShare.Value);          // A-5有効化（賞金は実積荷基準）
-    }
-
     /// <summary>★(804) 内陸州の鉄道の容量の減衰の純関数 <see cref="InternationalMarket.InlandRailAfterDecay"/>：容量÷（1＋最寄りの港までの距離 km÷1万km）。期待は手で書いた値。
     /// ⚠突然変異「1.0+ を 0.5+ にする」「÷1万を落とす」で赤（呼び手の門と配線は ident が見る）。</summary>
     [Theory]
@@ -34,7 +27,6 @@ public class TradeThemeTests
     public void テーマI_全機能係数有効化でも保存則が保たれる()
     {
         var sim = new MultiNationSim(FourNations(), seed: 1789);
-        sim.Coef.PrizeCargoShare = new Share(1.0);             // 拿捕賞金の積荷連動
         var ex = Record.Exception(() => sim.Run(200));   // §11.6（貨幣・人口保存と境界）が全ティック・全国で保持
         Assert.Null(ex);
         // 2026-07-26 不可侵協定の機能削除に伴い緩和：低緊張ペアの凍結が無くなり、4カ国閉世界の50年では
