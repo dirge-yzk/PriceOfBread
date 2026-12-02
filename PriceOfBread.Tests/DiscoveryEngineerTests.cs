@@ -201,36 +201,6 @@ public class DiscoveryEngineerTests
         Assert.Equal(default(Discovery.Terms), Discovery.Evaluate(w, null, w.Coef)[row]);
     }
 
-    /// <summary>T3（(824) c65id で今の既定の盤面へ移した）：技師の旗 DiscoveryEngineerHalfPerMonth が 0 のとき、製法の行の技術力は今の式そのもの（70×min(1, 技術水準÷難易度)を超えず、技術水準で増える）。
-    /// 制度と思想の行は技術水準を読まない（既定＝旗 TechThresholdOff の焼き込み前から 1）：特許（d＝0）は 70・d＞0 の社会主義は 70×本国の識字÷基準 0.5（識字は手で置く：本国 0.25・植民地 1.0 → 35）。
-    /// 技術水準を 0 から 100 まで動かしても制度と思想の行は動かない。⚠壊し方＝旗0でも技師の式を使う／製法の行の比を固定する → 製法の行が技術水準で動かず赤（陽性の対照 hi＞lo）。
-    /// ⚠この試験は〈制度と思想の行に技術水準の比を戻す〉では赤にならない（(824) の突然変異 Mu1・Mu10 で緑＝measurements/m824_20261104_mutation.txt：既定の盤面では識字の上書き〔Discovery.cs〕が d＞0 の行を覆い、特許は d＝0 で比が 1 になる）。その番人は TechLevelRemovalTests（段2b の TechRatioOf）と InstitutionAnchorTests。</summary>
-    [Fact]
-    public void 旗0は製法の行が技術水準の式のまま_制度と思想の行は技術水準を読まない()
-    {
-        var sim = BoardOff.Value;
-        var w = Nation(sim, "フランス");
-        double saved = w.TechLevel;
-        var savedLit = new List<(Pop P, double L)>();
-        foreach (var r in w.Regions) foreach (var p in r.Pops) { savedLit.Add((p, p.Literacy)); p.Literacy = r.Tier == RegionTier.Colonial ? 1.0 : 0.25; }
-        try
-        {
-            int patent = Discovery.PatentRow, soc = Discovery.SocialismRow, bess = Row("転炉鋼");
-            foreach (double tl in new[] { 0.0, 0.5, 1.5, 100.0 })
-            {
-                w.TechLevel = tl;
-                var t = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true);
-                Assert.Equal(Discovery.TermMax, t[patent].Tech, 9);                 // d＝0 の行は識字にも技術水準にも依らず満点
-                Assert.Equal(Discovery.TermMax * 0.5, t[soc].Tech, 9);              // 70×(0.25÷0.5)＝35（技術水準が 0 でも 100 でも同じ）
-                Assert.True(t[bess].Tech <= Discovery.TermMax * System.Math.Min(1.0, tl / Discovery.Difficulty(bess, w.Coef)) + 1e-9, "転炉鋼の技術力が 70×比 を超えた");
-            }
-            w.TechLevel = 0.0; double lo = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true)[bess].Tech;
-            w.TechLevel = 100.0; double hi = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true)[bess].Tech;
-            Assert.True(hi > lo, "旗0で技術水準が製法の行の技術力に効いていない");
-        }
-        finally { w.TechLevel = saved; foreach (var (p, l) in savedLit) p.Literacy = l; }
-    }
-
     /// <summary>旗が正のとき、製法・新製品・新兵器の行と産地の技術力は技術水準を読まない（技術水準を 0 にしても 100 にしても同じ）。制度と思想の行も読まない（(824) c65id で今の既定の盤面へ移した：旗 TechThresholdOff が 1 で比は識字から作る）。
     /// ⚠壊し方＝旗が正でも比 min(1, 技術水準÷難易度) を掛ける → 赤。</summary>
     [Fact]
@@ -270,12 +240,8 @@ public class DiscoveryEngineerTests
             sw.TechLevel = 100.0; var s1 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
             Assert.Equal(s0.Tech, s1.Tech);
             Assert.True(s1.Tech >= 0 && s1.Tech <= Discovery.TermMax);
-            sw.Coef.DiscoveryEngineerHalfPerMonth = 0;   // 旗0では技術水準が効く（今の式）
-            sw.TechLevel = 0.0; var o0 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
-            sw.TechLevel = 100.0; var o1 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
-            Assert.True(o1.Tech > o0.Tech, "旗0で産地の技術力が技術水準を読んでいない");
         }
-        finally { sw.TechLevel = savedS; sw.Coef.DiscoveryEngineerHalfPerMonth = TestHalf; }
+        finally { sw.TechLevel = savedS; }
     }
 
     /// <summary>T6：合成染料の行（添字は既存の行の末尾）。旗0は全ての国が開幕で解禁済み（旧＝行が無く常に作れた）・旗が正は見つかるまで作れない（門が0）。</summary>
@@ -308,9 +274,9 @@ public class DiscoveryEngineerTests
         finally { w.Coef.DiscoveryEngineerHalfPerMonth = savedHalf; w.Discovered[dye] = savedKnown; }
     }
 
-    /// <summary>T5：発見の技術力が技術水準を読むコード行は Discovery.cs の自分の 2 か所だけ（表の比と産地の比＝どちらも旗が正なら読まない）。
+    /// <summary>T5：発見の技術力が技術水準を読むコード行は Discovery.cs に 0 本（(1553) で表の比と産地の比の死んだ 2 枝を消した＝旧は 2 か所・名は旧のまま）。
     /// 全体の本数は固定しない（別の線が読み手を消すため・<c>NationalScore.Tech</c> は (456) で消えた）。コメントの言及は数えない。
-    /// ⚠壊し方＝Discovery.cs に 3 か所目の <c>w.TechLevel</c> を足す → 赤。</summary>
+    /// ⚠壊し方＝Discovery.cs に <c>w.TechLevel</c> を読む行を足す → 赤。</summary>
     [Fact]
     public void 発見の技術力が技術水準を読むのは自分の2か所だけ()
     {
@@ -322,6 +288,6 @@ public class DiscoveryEngineerTests
             if (c >= 0) code = code[..c];
             if (rx.IsMatch(code)) n++;
         }
-        Assert.True(n == 2, $"Discovery.cs の w.TechLevel を読むコード行が {n} 本（宣言 2＝表の比と産地の比）。技術力の出所を増やさないこと（作者 2026-10-16）。");
+        Assert.True(n == 0, $"Discovery.cs の w.TechLevel を読むコード行が {n} 本（宣言 0＝(1553) で死んだ 2 枝を消した）。技術力の出所を増やさないこと（作者 2026-10-16）。");
     }
 }

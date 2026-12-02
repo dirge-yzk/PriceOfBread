@@ -30,7 +30,6 @@ public class RetiredNameRosterTests
     /// 残るのは段 5〜7 まで技術水準・工業化度を読む行と段 10〜12 まで残る投資の核・画面（App・Display）の読み手など。段で名を消した回に、その行を直す。</summary>
     internal static readonly (string Name, string Project, string File, int Lines)[] Allowed =
     [
-        ("TechLevel", "SimCore", "Discovery.cs", 2),
         ("TechLevel", "SimCore", "MultiNationSim.cs", 3),
         ("TechLevel", "SimCore", "TechEducation.cs", 7),
         ("TechLevel", "SimCore", "World.cs", 2),

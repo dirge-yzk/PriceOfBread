@@ -161,17 +161,6 @@ public class TechLevelRemovalTests
         Assert.Equal(WomenRightsLaw.Suffrage, w3.Policy.WomenRights);
     }
 
-    /// <summary>制度と思想の行の技術の比は 1（技術水準 0 でも点数が立つ）。製法の行は技術水準を読む（技師の旗が立たない比の式）。突然変異＝制度と思想の行に技術水準の比を戻す→赤。</summary>
-    [Fact]
-    public void 段2b_制度と思想の行の技術の比は1()
-    {
-        int idea = Discovery.SocialismRow;   // 十年が 1830 年＝技術水準 0 だと比 0
-        int proc = Catalog.DiscoveryRowNamed("転炉鋼");
-        var w = Britain().World; var c = w.Coef; w.TechLevel = 0.0;
-        Assert.Equal(1.0, Discovery.TechRatioOf(w, idea, true, false, c));
-        Assert.Equal(0.0, Discovery.TechRatioOf(w, proc, false, false, c));   // 製法の行は技術水準を読む
-    }
-
     // ---- 段4 時代係数・運賃革命の削除（旗 EraOff）------------------------------------------------------------------------
     /// <summary>k が何でも 1.0・運賃革命も 1.0（旗 EraOff は (843) で焼き込み。旗 0 の陽性対照は旗とともに消した）。突然変異＝ランプの式を戻す→赤。</summary>
     [Fact]
