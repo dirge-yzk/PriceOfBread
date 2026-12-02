@@ -19,7 +19,6 @@ internal static class Tg
     internal static bool Dipcool = true;
     internal static bool Discontent = true;
     internal static bool Divhost = true;
-    internal static bool Ed = true;
     internal static bool Equipment = true;
     internal static bool Fb = true;
     internal static bool Fd = true;
@@ -27,10 +26,8 @@ internal static class Tg
     internal static bool Cwend = true;   // (1359)
     internal static bool Lawstep = true;   // (1372)
     internal static bool Habitlg = true;
-    internal static bool House = true;
     internal static bool Idn = true;
     internal static bool Invfin = true;   // (1478) invfin_s・invfinr_s
-    internal static bool Ivf = true;
     internal static bool LawGate = true;
     internal static bool Lw = true;
     internal static bool Lwk = true;
@@ -79,7 +76,6 @@ internal static class Tg
         Dipcool = Instruments.Wants("dipcool_s");
         Discontent = Instruments.Wants("dcont_s");
         Divhost = Instruments.Wants("divhost_s");
-        Ed = Instruments.Wants("ed_s");
         Equipment = Instruments.Wants("eq_s") || Instruments.Wants("eqr_s");
         Fb = Instruments.Wants("fb_s");
         Fd = Instruments.Wants("fd_s");
@@ -87,10 +83,8 @@ internal static class Tg
         Cwend = Instruments.Wants("cwend_s");   // (1359)
         Lawstep = Instruments.Wants("lawstep_s");   // (1372)
         Habitlg = Instruments.Wants("habitlg_s");
-        House = Instruments.Wants("house_s");
         Idn = Instruments.Wants("idn_s");
         Invfin = Instruments.Wants("invfin_s") || Instruments.Wants("invfinr_s");   // (1478)
-        Ivf = Instruments.Wants("ivf_s");
         LawGate = Instruments.Wants("lawgate_s");
         Lw = Instruments.Wants("labor_s");
         Lwk = Instruments.Wants("age_s") || Instruments.Wants("lwk_s") || Instruments.Wants("pop_s") || Instruments.Wants("rdh_s") || Instruments.Wants("urx_s") || Instruments.Wants("urxpd_s") || Instruments.Wants("urxrt_s");

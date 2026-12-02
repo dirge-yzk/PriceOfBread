@@ -213,7 +213,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? AgeS; public bool AgeSHeader;                       // AgeS〔履歴 Instruments.cs#75〕
         public System.IO.StreamWriter? Fm; public bool FmHeader;                           // Fm〔履歴 Instruments.cs#76〕
         public System.IO.StreamWriter? Sca; public bool ScaHeader;                         // Sca〔履歴 Instruments.cs#77〕
-        public System.IO.StreamWriter? Ivf; public bool IvfHeader;                         // Ivf〔履歴 Instruments.cs#78〕
         public System.IO.StreamWriter? TrBin, TrRoute, TrNat, TrStat; public bool TrHeader; public System.IO.StreamWriter? TrRail;   /* TrStat〔履歴 Instruments.cs#79〕 */   // TrStat〔履歴 Instruments.cs#80〕
         public System.IO.StreamWriter? Bur; public bool BurHeader;                         // Bur〔履歴 Instruments.cs#81〕
         public System.IO.StreamWriter? Coup; public bool CoupHeader;                       // Coup〔履歴 Instruments.cs#82〕
@@ -229,7 +228,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Rule; public bool RuleHeader;                       // Rule〔履歴 Instruments.cs#92〕
         public System.IO.StreamWriter? Reform; public bool ReformHeader;                   // Reform〔履歴 Instruments.cs#93〕
         public System.IO.StreamWriter? AdmRule; public bool AdmRuleHeader;                 // AdmRule〔履歴 Instruments.cs#94〕
-        public System.IO.StreamWriter? Ed; public bool EdHeader;                           // Ed〔履歴 Instruments.cs#95〕
         public System.IO.StreamWriter? Fd; public bool FdHeader;                           // Fd〔履歴 Instruments.cs#96〕
         public System.IO.StreamWriter? EqS, EqR; public bool EqSHeader, EqRHeader;          // EqR〔履歴 Instruments.cs#97〕
         public System.IO.StreamWriter? Sf; public bool SfHeader;                           // Sf〔履歴 Instruments.cs#98〕
@@ -237,14 +235,12 @@ public static partial class Instruments
         public System.IO.StreamWriter? Lab; public bool LabHeader;                         // Lab〔履歴 Instruments.cs#100〕
         public System.IO.StreamWriter? SbU, SbR, SbRReg; public bool SbUHeader, SbRHeader, SbRRegHeader;                  // SbRReg〔履歴 Instruments.cs#101〕
         public System.IO.StreamWriter? Pay; public bool PayHeader;                         // Pay〔履歴 Instruments.cs#102〕
-        public System.IO.StreamWriter? House; public bool HouseHeader;                     // House〔履歴 Instruments.cs#103〕
         public System.IO.StreamWriter? Lwk; public bool LwkHeader;                         // Lwk〔履歴 Instruments.cs#104〕
         public System.IO.StreamWriter? Chem, ChemGood; public bool ChemHeader, ChemGoodHeader;   // ChemGood〔履歴 Instruments.cs#105〕
         public System.IO.StreamWriter? Fb; public bool FbHeader;   // Fb〔履歴 Instruments.cs#106〕
         public System.IO.StreamWriter? Femp; public bool FempHeader;   // (1351) femp_s
         public System.IO.StreamWriter? Wp; public bool WpHeader;   // Wp〔履歴 Instruments.cs#107〕
         public System.IO.StreamWriter? ModSig, ScoreS; public bool ModSigHeader, ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
-        public System.IO.StreamWriter? Lawgate2; public bool Lawgate2Header;                // Lawgate2〔履歴 Instruments.cs#109〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
@@ -1028,7 +1024,6 @@ public static partial class Instruments
             f.Code = code; f.Net = code is 0 or 5 or 6 ? double.NaN : st.GfGateNet;
             if (gated) { f.Cost = st.GfGateCost; f.SDec = st.GfGateS; f.Structural = IsStructural(w, code, f.Cost); }
         }
-        Lawgate2Note(w, code, ci, ti);   // Lawgate2Note〔履歴 Instruments.cs#161〕
     }
     /// <summary><c>Government.Move</c> の結果（outcome は <see cref="MilitaryMove"/> と同じ 0 閉じていた／1 純支持／2 政治資本／3 無償で動いた／4 払って動いた）。軸と歩幅の尺度から戦線の種類を決める。</summary>
     internal static void MoveResult(World w, PolicyAxis a, double spendScale, int outcome, double cur, double target, double next, double net, double speed)
@@ -1889,7 +1884,6 @@ public static partial class Instruments
             CenterFold(sim, seed, w, q);                    // CenterFold〔履歴 Instruments.cs#260〕
             ArmsFold(sim, seed, w, q, picked);              // ArmsFold〔履歴 Instruments.cs#261〕
             CwFold(sim, seed, w, q);   // CwFold〔履歴 Instruments.cs#262〕
-            IvfFold(sk, seed, w, q, picked, yearEnd);       // IvfFold〔履歴 Instruments.cs#263〕
             BurFold(sk, seed, w, st, q);   // BurFold〔履歴 Instruments.cs#264〕
             CoupFold(sk, seed, w, st, q);   // CoupFold〔履歴 Instruments.cs#265〕
             AnchorFold(sk, seed, w, q, picked, yearEnd);    // AnchorFold〔履歴 Instruments.cs#266〕
@@ -1902,7 +1896,6 @@ public static partial class Instruments
             MonFold(sim, seed, w, st, q, i, yearEnd);       // MonFold〔履歴 Instruments.cs#273〕
             ReformFold(sk, seed, w, st, q, picked, yearEnd);   // ReformFold〔履歴 Instruments.cs#274〕
             AdmRuleFold(sk, seed, w, q, picked, yearEnd);   // AdmRuleFold〔履歴 Instruments.cs#275〕
-            EdFold(sk, seed, w, q, picked, yearEnd);        // EdFold〔履歴 Instruments.cs#276〕
             FdFold(sk, seed, w, q, picked);                 // FdFold〔履歴 Instruments.cs#277〕
             EqFold(sk, seed, w, q, picked, yearEnd);        // EqFold〔履歴 Instruments.cs#278〕
             SfFold(sk, seed, w, q, picked, yearEnd);        // SfFold〔履歴 Instruments.cs#279〕
@@ -1912,13 +1905,11 @@ public static partial class Instruments
             LwkFold(sk, seed, w, q, yearEnd);               // LwkFold〔履歴 Instruments.cs#282〕
             SbFold(sk, seed, w, q, picked);                 // SbFold〔履歴 Instruments.cs#283〕
             PayFold(sk, seed, w, q, picked, yearEnd);       // PayFold〔履歴 Instruments.cs#285〕
-            HouseFold(sk, seed, w, q, picked, yearEnd);     // HouseFold〔履歴 Instruments.cs#286〕
             ChemFold(sk, seed, w, q, picked);               // ChemFold〔履歴 Instruments.cs#287〕
             FbFold(sk, seed, w, q, picked, yearEnd);        // FbFold〔履歴 Instruments.cs#288〕
             WpFold(sk, seed, w, q);                         // WpFold〔履歴 Instruments.cs#289〕
             ModFold(sk, seed, w, st, q, picked, yearEnd);   // ModFold〔履歴 Instruments.cs#290〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
-            Lawgate2Fold(sk, seed, w, q);                   // Lawgate2Fold〔履歴 Instruments.cs#292〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
             SvcBuyFold(sk, seed, w, q, picked);   // SvcBuyFold〔履歴 Instruments.cs#293〕
@@ -2079,7 +2070,6 @@ public static partial class Instruments
         sk.AgeS?.Dispose(); sk.AgeS = null;   // Dispose〔履歴 Instruments.cs#377〕
         sk.Fm?.Dispose(); sk.Fm = null;       // Dispose〔履歴 Instruments.cs#378〕
         sk.Sca?.Dispose(); sk.Sca = null;     // Dispose〔履歴 Instruments.cs#379〕
-        sk.Ivf?.Dispose(); sk.Ivf = null;     // Dispose〔履歴 Instruments.cs#380〕
         sk.TrBin?.Dispose(); sk.TrBin = null; sk.TrRoute?.Dispose(); sk.TrRoute = null; sk.TrNat?.Dispose(); sk.TrNat = null; sk.TrStat?.Dispose(); sk.TrStat = null; sk.TrRail?.Dispose(); sk.TrRail = null;   /* Dispose〔履歴 Instruments.cs#381〕 */   // Dispose〔履歴 Instruments.cs#382〕
         sk.Xmig?.Dispose(); sk.Xmig = null;   // Dispose〔履歴 Instruments.cs#383〕
         sk.Bur?.Dispose(); sk.Bur = null;   // Dispose〔履歴 Instruments.cs#384〕
@@ -2093,7 +2083,6 @@ public static partial class Instruments
         sk.Rule?.Dispose(); sk.Rule = null;   // Dispose〔履歴 Instruments.cs#392〕
         sk.Reform?.Dispose(); sk.Reform = null;   // Dispose〔履歴 Instruments.cs#393〕
         sk.AdmRule?.Dispose(); sk.AdmRule = null;   // Dispose〔履歴 Instruments.cs#394〕
-        sk.Ed?.Dispose(); sk.Ed = null;   // Dispose〔履歴 Instruments.cs#395〕
         sk.Fd?.Dispose(); sk.Fd = null;   // Dispose〔履歴 Instruments.cs#396〕
         sk.EqS?.Dispose(); sk.EqS = null; sk.EqR?.Dispose(); sk.EqR = null;   // Dispose〔履歴 Instruments.cs#397〕
         sk.Sf?.Dispose(); sk.Sf = null;   // Dispose〔履歴 Instruments.cs#398〕
@@ -2101,14 +2090,12 @@ public static partial class Instruments
         sk.Lab?.Dispose(); sk.Lab = null;   // Dispose〔履歴 Instruments.cs#400〕
         sk.SbU?.Dispose(); sk.SbU = null; sk.SbR?.Dispose(); sk.SbR = null; sk.SbRReg?.Dispose(); sk.SbRReg = null;   // Dispose〔履歴 Instruments.cs#401〕
         sk.Pay?.Dispose(); sk.Pay = null;   // Dispose〔履歴 Instruments.cs#402〕
-        sk.House?.Dispose(); sk.House = null;   // Dispose〔履歴 Instruments.cs#403〕
         sk.Chem?.Dispose(); sk.Chem = null; sk.ChemGood?.Dispose(); sk.ChemGood = null;   // Dispose〔履歴 Instruments.cs#404〕
         sk.Fb?.Dispose(); sk.Fb = null;   // Dispose〔履歴 Instruments.cs#405〕
         sk.Femp?.Dispose(); sk.Femp = null;   // (1351)
         sk.Wp?.Dispose(); sk.Wp = null;   // Dispose〔履歴 Instruments.cs#406〕
         sk.ModSig?.Dispose(); sk.ModSig = null; sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
-        sk.Lawgate2?.Dispose(); sk.Lawgate2 = null;   // Dispose〔履歴 Instruments.cs#409〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
         sk.SvcBuy?.Dispose(); sk.SvcBuy = null;   // Dispose〔履歴 Instruments.cs#410〕
