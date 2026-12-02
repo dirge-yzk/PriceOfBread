@@ -84,3 +84,9 @@
 == 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
 - この線は挙動の線（旗の既定を変える）＝腕 Z に入れない。帰属は旗 UnificationV1Only（POB_COEF=UnificationV1Only=1 の木で旧）。
 - 旗 1 で恒等の部分（InUnificationScope・門の並べ替え・計器の Enumerate）：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta +3（UnificationScopeTests 2・UnificationScopeInstrumentTests 1・Theory 化があれば下の追記で数え直す）。
+
+== ★2026-12-02 追記（事前登録のコミット f080cd97e の後・腕の前・前半の担当）
+- 旗 0 の木（使い捨ての木に枝の変更を写した物）で ㉜ の一覧の 4 ファイルと新しい試験・DormantIdentityTests・InstrumentHookClosureTests を回した：141 本・合格 140・失敗 0・スキップ 1（EveryTableAloneIsByteIdenticalToFullRun＝元から Skip）・27 分 35 秒（InstrumentHookClosureTests が重い）。trx は D:/PoB_work/c173un_work/t_flag0.trx。
+  ＝旧の規則を固定する番人の赤 0（紙の予言どおり）＝Theory 化はしない。--tests-delta は +3 のまま。
+- 突然変異（measurements/m1545_20261202/mutation.txt）：μ1〜μ3 は予言どおり。μ4（民族主義の門を外す）は新しい T1 だけが赤＝既存の NationalismUnificationTests は門を外しても緑（穴）＝新しい T1 の〈取り分 1 で null〉の行が塞ぐ（同じ線で機構の試験を足した形）。
+- 周辺の点検（読むだけ・名と行）は報告に書く（直さない）。

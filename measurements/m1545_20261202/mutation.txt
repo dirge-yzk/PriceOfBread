@@ -1,0 +1,23 @@
+(1545) c173un 突然変異の表（使い捨ての木 D:/PoB_work/c173un_work/mut＝枝の 060960417〔旗 0 の既定〕・当て方 mut_un.py・回し方 mut_run.sh）
+絞ったクラス：UnificationScope（新しい 3 本）・NationalismUnification（既存）・UnificationSkipFormed（既存）＝23 本。trx と log の生は D:/PoB_work/c173un_work/mut_out/（合流の判断まで残す）。
+
+| 突然変異 | 事前登録の予言 | 見た赤 |
+| base（当てない） | 赤 0 | 赤 0（23 本 合格） |
+| μ1 3 名の絞りを旗に依らず戻す | T1・T2 | T1・T2（T3 は緑＝予言どおり） |
+| μ2 計器の口だけ旧の 3 名の絞り | T3 | T3 |
+| μ3 InUnificationScope が旗を見ない（=> true） | T1・T2・T3 | T1・T2・T3 |
+| μ4 民族主義の門を外す | T1（既存の NationalismUnificationTests も赤の見込み） | T1 だけ＝既存の門の試験は緑のまま（穴）＝新しい T1 の取り分 1 の行が塞ぐ |
+
+生の要約（mut_run.sh の出力そのまま）：
+== base rc=0 失敗:     0 合格:    23 合計:    23 
+== μ1 rc=1 失敗:     2 合格:    21 合計:    23 
+  μ1 赤: PriceOfBread.Tests.UnificationScopeTests.T1_旗0では3名の外の規則が候補になり旗1では候補が無い
+  μ1 赤: PriceOfBread.Tests.UnificationScopeTests.T2_AIの宣戦とプレイヤーの動詞も同じ口を通る
+== μ2 rc=1 失敗:     1 合格:    22 合計:    23 
+  μ2 赤: PriceOfBread.Tests.UnificationScopeInstrumentTests.T3_計器formation2_sは旗0で3名の外の規則の行を書き旗1では書かない
+== μ3 rc=1 失敗:     3 合格:    20 合計:    23 
+  μ3 赤: PriceOfBread.Tests.UnificationScopeTests.T1_旗0では3名の外の規則が候補になり旗1では候補が無い
+  μ3 赤: PriceOfBread.Tests.UnificationScopeTests.T2_AIの宣戦とプレイヤーの動詞も同じ口を通る
+  μ3 赤: PriceOfBread.Tests.UnificationScopeInstrumentTests.T3_計器formation2_sは旗0で3名の外の規則の行を書き旗1では書かない
+== μ4 rc=1 失敗:     1 合格:    22 合計:    23 
+  μ4 赤: PriceOfBread.Tests.UnificationScopeTests.T1_旗0では3名の外の規則が候補になり旗1では候補が無い
