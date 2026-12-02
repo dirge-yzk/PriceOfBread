@@ -170,6 +170,7 @@ public sealed class Pop
         if (!(Math.Abs(amount) > 0)) return 0;
         if (pops.Count == 0) return amount;
         if (PopWindow.Verify) PopWindow.GuardWrite("按分");
+        if (weights is not null && weights.Count != pops.Count) throw new InvariantViolationException("按分：重みの数が受け手の数と違う（累計が額に届かず貨幣が消える）");
         double total = 0;
         if (weights is null) foreach (var p in pops) total += p.Size;
         else foreach (var x in weights) total += x;
