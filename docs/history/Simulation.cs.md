@@ -2127,6 +2127,8 @@
     /// 発見が在庫を補充する＝産出の大きな伸びは**新しい鉱脈**の仕事（加州1848・ランド1886）＝史実の形（★(148)：産地の発見 Discovery.OpenSite が補充する）。</summary>
 `````
 
+（(1525) c170vd）初回捕捉の式を〈州の鉱物の能力 Capacity の和の年率×DepositYearsAtBirth〉へ直した（旗 DepositInitFromCapacity・0＝旧の式）。旧の注：`// 初回捕捉：この州の初期鉱脈＝現在の年率×DepositYearsAtBirth`。直した理由：寄せの式の途中の小さい月（目標の SupplyAdjustSpeed 倍・採算がほぼ 0 の月）で鉱脈が決まり、数年で品位の床へ落ちていた（材料 D:/PoB_work/spd_1128/sweep_zero_1202.md の B-3）。
+
 ## §317　形=full　元の行=2882-2884　次のメンバー=DepletionFromExtraction
 `````text
         // ⚠多国シム限定（2026-08-14の是正）：発見イベント（在庫の補充）は Diplomacy 非null 限定なのに、排水だけ全世界で効かせると
