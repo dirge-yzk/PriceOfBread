@@ -232,7 +232,7 @@ public class RecipeoutInstrumentTests
             foreach (var inp in p.Inputs)
             {
                 double qty = inp.QtyPerOutput;
-                if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill) * (1.0 - c.LaborSaveRate * r.Mechanization);
+                if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill);
                 inputs += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * qty;
             }
             double re = (Catalog.IsMineral(p.GoodId) ? 4.0 : 3.5) * c.ResourceEndowmentScale;
