@@ -767,7 +767,7 @@ public sealed partial class InternationalMarket
         double[]? sellCheap = cheapOn ? new double[nn] : null;
         double[]? subPay = cheapOn ? new double[tc] : null;
         bool a1On = c.TradeBuyBySupplyCurve > 0;   // (1144) T1 A-1
-        bool gapOn = c.TradeBuyFillsStockGap > 0;   // (1516) c168lk：値段の量 xPrice に在庫の目標の項（旗 0＝旧の式・capskip の X_lp は旧の式のまま）
+        bool gapOn = c.TradeBuyFillsStockGap > 0;   // (1516) c168lk：値段の量 xPrice に在庫の目標の項（旗 0＝旧の式・(1544) capskip の X_lp も同じ旗）
         long nA1 = 0, a1Tot = 0;
         if (a1On) { a1Tot = A1Index(tr, tc, gc, sc); nA1 += a1Tot; }
         var a1St = sc.A1St; var a1Pr = sc.A1Pr;
