@@ -640,7 +640,7 @@ public sealed class MultiNationSim
     {
         // 相1 Open（四半期首）＝逐次　→　相2 Daily（価格形成・建設・信用＝実測74%）＝**並列**　→　相3 Close（月次決算・四半期末）＝逐次。〔履歴 MultiNationSim.cs#71〕
         long t0 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
-        bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On && !BudgetBindDiag.On;   // par〔履歴 MultiNationSim.cs#72〕
+        bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;   // par〔履歴 MultiNationSim.cs#72〕
         long tOpen = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝0 を返すだけ）
         foreach (var sim in Nations) sim.StepDayOpen();
         StageTimer.End(StageTimer.Open, tOpen);

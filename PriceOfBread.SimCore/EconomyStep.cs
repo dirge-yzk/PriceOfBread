@@ -773,13 +773,10 @@ public static class EconomyStep
         // 投資家は投資枠（貯蓄の IndInvestmentFrac）を消費予算から控除＝消費と投資が同じ貯蓄を二重に使わない（貯蓄が負にならない）。
         if (cap && region.InvestorPopIndex >= 0)
             region.Pops[region.InvestorPopIndex].RemainingBudget = coef.IndInvestmentFrac.Remaining(region.Pops[region.InvestorPopIndex].RemainingBudget);   // (1392) 残りの割合は型の Remaining（x×(1−割合) と同じビット）
-        // budgetStartDiag〔履歴 EconomyStep.cs#91〕
-        double budgetStartDiag = 0;
         bool insOn = Instruments.On && world is not null;   // insOn〔履歴 EconomyStep.cs#92〕
         long insRows = 0, insBound = 0; double insDesired = 0, insDemand = 0;
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
-        if (BudgetBindDiag.On) foreach (var p in region.Pops) budgetStartDiag += Math.Max(0, p.RemainingBudget);
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
         double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
             ? 1.0 : 0;   // 0〔履歴 EconomyStep.cs#98〕
@@ -1472,7 +1469,7 @@ public static class EconomyStep
             if (costL is not null && fdLedger) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
         }
         // 飛ばす側でも GoodNeed・GoodDemand には +0 を書く（財ごとの作業欄＝飛ばすと前の財の値が残る）。〔履歴 EconomyStep.cs#202〕
-        bool skipZeroPop = !insOn && insSpend is null && insEnt is null && fdd is null && !BudgetBindDiag.On;
+        bool skipZeroPop = !insOn && insSpend is null && insEnt is null && fdd is null;
         long skippedZero = 0;
         int consumedGoods = 0;   // POP のループを回した財（必要の無い財を除く）＝計算量の台帳の「消費：POP×財」（財のループの後にまとめて足す）
         for (int coi = 0; coi < ngoods; coi++)
@@ -1589,7 +1586,6 @@ public static class EconomyStep
                     double affordable = p.RemainingBudget / buyerPrice;   // 税込みの実効価格で買える量
                     if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
                     demand = Math.Min(desired, affordable);
-                    if (BudgetBindDiag.On) BudgetBindDiag.Row(world, staple ? 0 : good.Tier == GoodTier.Daily ? 1 : 2, !good.NonTradeable && !good.IsColonial, desired, demand, buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, marketNeed * priceFactor, desired, demand, buyerPrice);   // priceFactor〔履歴 EconomyStep.cs#227〕
                 }
@@ -1600,7 +1596,6 @@ public static class EconomyStep
             // コア需要（消費・工場投入・建設投資・軍需）＝通常の比例配給。〔履歴 EconomyStep.cs#229〕
             double coreDemand = popDemand + inputNeed[gi] + investDemand[gi] + militaryDemand[gi] + rebelDemand[gi]   // coreDemand〔履歴 EconomyStep.cs#230〕
                               + inputTrickle[gi];
-            if (BudgetBindDiag.On) BudgetBindDiag.Compose(world, popDemand * usePrice, inputNeed[gi] * usePrice, investDemand[gi] * usePrice, (militaryDemand[gi] + rebelDemand[gi]) * usePrice);
             double available = m.Stock + produced[gi];
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
             ration[gi] = coreDemand > 1e-12 ? coreSold / coreDemand : 0;
@@ -1864,13 +1859,6 @@ public static class EconomyStep
         if (costL is not null) costL[CostLedger.ConsumePopGoods] += (long)consumedGoods * region.Pops.Count;   // 計算量の台帳（診断）：消費で見た POP×財（必要の無い財を除く）
         if (insOn) Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand);   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
         insEnt?.Finish();   // Finish〔履歴 EconomyStep.cs#277〕
-        // 予算が binding なら 0 に張り付く。〔履歴 EconomyStep.cs#278〕
-        if (BudgetBindDiag.On)
-        {
-            double bLeft = 0, bPaid = 0;
-            foreach (var p in region.Pops) { bLeft += Math.Max(0, p.RemainingBudget); bPaid += p.PaidPerMonth.Value; }
-            BudgetBindDiag.Budget(world, budgetStartDiag, bLeft, bPaid);
-        }
 
         // === 工場の投入支払い：同じ額を「投入費」と「投入財の売上」へ計上（相殺＝厳密保存）===
         for (int pi = 0; pi < np; pi++)

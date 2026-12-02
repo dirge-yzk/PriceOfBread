@@ -993,7 +993,7 @@ public class InstrumentsTests
     }
 
     // ===== (271) 線K：国の個体の番号・消費の予算の拘束・建設の投資枠・国債のプール・与信の上限・運河の開通の四半期・TakeGold／GiveGold の呼び手の位置 =====
-    /// <summary>消費の予算の拘束（<c>consume…</c>）は、同じ盤面で <c>BudgetBindDiag</c> が数えた行数・切られた行数・希望額・需要額に合う（⚠(272) 反証役 v#4：同じ行で同じ desired・demand を受け同じ述語 <c>demand &lt; desired - 1e-12</c> で数える写し＝述語そのものの誤りは両側に同じく入るので見えない。この番人が独立に確かめるのは四半期の和・0への戻し・月の数での割り算＝時間の窓。<c>BudgetBindDiag</c> は On の間は各国の日次を逐次へ倒す診断）。
+    /// <summary>消費の予算の拘束（<c>consume…</c>）は、表の中で整合する（切られた行≦行数・切られた額は 0〜希望額・割合＝行数の比・(1553) で旧の診断との突き合わせは消した）（⚠(272) 反証役 v#4：同じ行で同じ desired・demand を受け同じ述語 <c>demand &lt; desired - 1e-12</c> で数える写し＝述語そのものの誤りは両側に同じく入るので見えない。この番人が独立に確かめるのは四半期の和・0への戻し・月の数での割り算＝時間の窓。<c>BudgetBindDiag</c> は On の間は各国の日次を逐次へ倒す診断）。
     /// 国の個体の番号 <c>nationUid</c> は同じ国で四半期をまたいで不変・同じ四半期の国どうしで異なる。国債のプールの列は <c>fiscal_s</c> の月ごとの行（<c>borrowBinder</c>・各プール）の和に合う。
     /// 各 …BoundCount ≤ …JudgedCount。<c>TakeGold</c>／<c>GiveGold</c> の呼び手の位置（<c>flow_s</c> の <c>sourceLine</c>）は定義の行（ソースの本文から探す）に潰れない。
     /// 突然変異＝<c>demand &lt; desired - 1e-12</c> を <c>&lt;=</c> に／<c>Uid</c> の採番を毎四半期にする／<c>TakeGold</c> の <c>routeLine</c> の受け渡しを外す、で赤。</summary>
@@ -1005,16 +1005,14 @@ public class InstrumentsTests
         {
             var sim = Make();
             Instruments.Configure(dir, "*");
-            BudgetBindDiag.On = true;
             try
             {
                 Instruments.Phase(sim, 1789UL, "open");
                 sim.StartWarmup();
                 Instruments.Phase(sim, 1789UL, "warm");
-                BudgetBindDiag.Begin();   // 助走の月は計器が数えない（warm の断面で0へ戻す）＝診断の側も助走の後から数える
                 for (int q = 0; q < Quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); }
             }
-            finally { Instruments.Close(sim); BudgetBindDiag.On = false; Instruments.Configure(null, null); }
+            finally { Instruments.Close(sim); Instruments.Configure(null, null); }
 
             var (nh, nr) = Table(System.IO.Path.Combine(dir, "nation_s1789.tsv"));
             var (fh, fr) = Table(System.IO.Path.Combine(dir, "fiscal_s1789.tsv"));
@@ -1036,23 +1034,21 @@ public class InstrumentsTests
                 Assert.True(uids.Count == 1, $"同じ国の個体の番号が四半期ごとに変わる {name}（{string.Join(",", uids)}）");
             }
 
-            // ---- 消費の予算の拘束（BudgetBindDiag と別の実装）
+            // ---- 消費の予算の拘束（表の中の整合＝切られた行は行の一部・切られた額は希望額を超えない・割合は行数の比）
             int worldsChecked = 0, valuesChecked = 0; double boundSeen = 0, rowsSeen = 0;
             foreach (var n in sim.Nations)
             {
                 var w = n.World; string name = Instruments.NameOf(w);
                 var mine = nr.Where(r => r[nationCol] == name).ToList();
-                if (mine.Count == 0 || !BudgetBindDiag.ByWorld.TryGetValue(w, out var a)) continue;
+                if (mine.Count == 0) continue;
                 string uid = mine[^1][uidCol];
                 mine = mine.Where(r => r[uidCol] == uid).ToList();
                 double rows = mine.Sum(r => Col(nh, r, "consumeRowsCount")), bound = mine.Sum(r => Col(nh, r, "consumeBudgetBoundRowsCount"));
                 double des = mine.Sum(r => Col(nh, r, "consumeDesiredValuePerMonth")) * Calendar.MonthsPerQuarter, cut = mine.Sum(r => Col(nh, r, "consumeCutValuePerMonth")) * Calendar.MonthsPerQuarter;
-                Assert.Equal(a[BudgetBindDiag.Rows], rows);
-                Assert.Equal(a[BudgetBindDiag.BoundRows], bound);
+                Assert.True(bound <= rows, $"切られた行が行数を超える {name}（{bound} 対 {rows}）");
                 if (!double.IsNaN(des + cut))   // 途中で建国された国の最初の四半期は月の数が0＝月の平均が NaN（行数の突き合わせだけ）
                 {
-                    Assert.True(Math.Abs(des - a[BudgetBindDiag.DesiredVal]) <= 1e-9 * Math.Max(1.0, des), $"希望額 {name}（{des:G10} 対 {a[BudgetBindDiag.DesiredVal]:G10}）");
-                    Assert.True(Math.Abs(cut - (a[BudgetBindDiag.DesiredVal] - a[BudgetBindDiag.DemandVal])) <= 1e-9 * Math.Max(1.0, des), $"切られた額 {name}");
+                    Assert.True(cut >= -1e-9 * Math.Max(1.0, des) && cut <= des * (1 + 1e-9) + 1e-9, $"切られた額が 0〜希望額の外 {name}（{cut:G10} 対 {des:G10}）");
                     valuesChecked++;
                 }
                 boundSeen += bound; rowsSeen += rows; worldsChecked++;
@@ -1069,6 +1065,8 @@ public class InstrumentsTests
                 double cj = Col(nh, r, "creditJudgedDaysCount"), cr2 = Col(nh, r, "creditRepayableBoundDaysCount");
                 Assert.True(cb <= cd && bf <= bb && bb <= bj && cr2 <= cj, "拘束の数が判定の数を超える");
                 double share = Col(nh, r, "consumeBudgetBoundRowShare"); Assert.True(double.IsNaN(share) || (share >= 0 && share <= 1));
+                double cRows = Col(nh, r, "consumeRowsCount"), cBound = Col(nh, r, "consumeBudgetBoundRowsCount");
+                if (cRows > 0 && !double.IsNaN(share)) Assert.True(Math.Abs(share - cBound / cRows) <= 1e-9, "切られた行の割合が行数の比と合わない");
                 conDes += cd; crDays += cj;
             }
             Assert.True(conDes > 0 && crDays > 0, $"対照：建設の希望 {conDes}・与信の判定の日数 {crDays} のどれかが0＝計器が働いていない");   // 借入の判定はこの盤面では門が閉じた月しか無い（0）＝プールの列は次の手で組んだ盤面の番人が見る
@@ -1104,7 +1102,7 @@ public class InstrumentsTests
             Assert.DoesNotContain(takeDef, capLines);
             for (int k = 0; k <= 12; k++) Assert.DoesNotContain(giveDef + k, capLines);   // GiveGold の本体（中の2つの Transfer の行を含む）
         }
-        finally { BudgetBindDiag.On = false; BudgetBindDiag.ByWorld.Clear(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
     /// <summary>運河の開通の四半期（<c>canal_s</c>）：途中（四半期 5 の末の前）にスエズを開通させると、その四半期の番号が出る（パナマは開通しないので <c>-1</c>）。
