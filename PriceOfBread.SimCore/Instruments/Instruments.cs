@@ -1913,7 +1913,6 @@ public static partial class Instruments
         OpiumRows(sk, seed, q, sim);    // OpiumRows〔履歴 Instruments.cs#299〕
         HabitlgTable(sim, seed, q);     // HabitlgTable〔履歴 Instruments.cs#300〕
         SiteTables(sk, seed, q, sim);   // SiteTables〔履歴 Instruments.cs#301〕
-        SilverParityTable(sim, seed, q);   // SilverParityTable〔履歴 Instruments.cs#302〕
         DiscTable(sk, seed, q, sim);    // DiscTable〔履歴 Instruments.cs#303〕
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
@@ -1923,7 +1922,6 @@ public static partial class Instruments
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
         Facfloor2Table(sim, seed);         // (1435) facfloor2_s
         DivhostTable(sim, seed, q); RdhTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
-        CpwdTable(sim, seed, q);           // CpwdTable〔履歴 Instruments.cs#313〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
         PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
         CearnTable(sim, seed, q);          // CearnTable〔履歴 Instruments.cs#314〕
@@ -1933,7 +1931,6 @@ public static partial class Instruments
         MinecapTable(sim, seed, q);        // MinecapTable〔履歴 Instruments.cs#317〕
         LandsaleTable(sim, seed, q);       // LandsaleTable〔履歴 Instruments.cs#318〕
         LandshareTable(sim, seed, q);      // LandshareTable〔履歴 Instruments.cs#319〕
-        if (DscOn) DscTable(sim, seed, q); // DscTable〔履歴 Instruments.cs#320〕
         NationgoodTable(sim, seed, q); NgEventsRoll(sim); TradeskipTable(sim, seed, q); RecipeoutTable(sim, seed, q); ProdcapTable(sim, seed, q);   // NationgoodTable〔履歴 Instruments.cs#321〕
         CapinvTable(sim, seed, q);         // (1255) capinv_s
         SinkgoodTable(sim, seed, q);       // (1408) sinkgood_s
@@ -2023,11 +2020,9 @@ public static partial class Instruments
         WarClose(sim);   // CwClose〔履歴 Instruments.cs#353〕
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
-        SilverParityClose(sim);   // SilverParityClose〔履歴 Instruments.cs#356〕
         SilverWeightClose(sim, sk.Seed);   // SilverWeightClose〔履歴 Instruments.cs#357〕
         DivhostClose(sim); PortchClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
         PortlmClose(sim);    // PortlmClose〔履歴 Instruments.cs#359〕
-        CpwdClose(sim);      // CpwdClose〔履歴 Instruments.cs#360〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)
         CearnClose(sim);     // CearnClose〔履歴 Instruments.cs#361〕
@@ -2037,7 +2032,6 @@ public static partial class Instruments
         PopCloseClose(sim);   // (1261) popclose_s
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
-        DscClose(sim);   // DscClose〔履歴 Instruments.cs#368〕
         sk.DiscContact?.Dispose(); sk.DiscContact = null;   // Dispose〔履歴 Instruments.cs#369〕
         sk.DiscFlow?.Dispose(); sk.DiscFlow = null;   // Dispose〔履歴 Instruments.cs#370〕
         sk.Svc?.Dispose(); sk.Svc = null;

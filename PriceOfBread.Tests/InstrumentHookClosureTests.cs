@@ -150,7 +150,6 @@ public class InstrumentHookClosureTests
         [InlineData("Cede/Wexit", "wexit_s")]   // (1399) 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Dep", "dep_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Impose", "imp_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Cede/PopPref", "poppref_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Rule", "rule_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Unif", "formation2_s,tensionwhy_s,unifwar_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Lwk/Lwk", "lwk_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
@@ -178,10 +177,9 @@ public class InstrumentHookClosureTests
         [InlineData("Arms", "armsfill_s")]
         [InlineData("Basisx", "cearn_s,cgrp_s,cpop_s,landsale_s,landshare_s")]
         [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,s7staple_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trbin_s,trnation_s,trrail_s,trroute_s,trstat_s,tskpair_s,tskshadow_s,tsreg_s")]
-        [InlineData("Cede", "cederule_s,center_s,cpeace_s,cpmed_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,poppref_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s,wexit_s")]
+        [InlineData("Cede", "cederule_s,center_s,cpeace_s,cpmed_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s,wexit_s")]
         [InlineData("Cess", "cess_s,cessp_s")]
         [InlineData("Clock", "clock_s")]
-        [InlineData("Cpwd", "cpwd_s,cpwdft_s,cpworld_s")]
         [InlineData("Dipcool", "dipcool_s")]
         [InlineData("Discontent", "dcont_s")]
         [InlineData("Divhost", "divhost_s")]
@@ -203,7 +201,6 @@ public class InstrumentHookClosureTests
         [InlineData("Sb", "sbr_s,sbrreg_s,sbu_s")]
         [InlineData("Scalars", "scalars_s")]
         [InlineData("Sf", "sf_s")]
-        [InlineData("SilverParity", "silverpar_s")]
         [InlineData("Silverst", "silverst_s,silverwt_s")]
         [InlineData("SoldierVac", "soldiervac_s")]
         [InlineData("Subst", "subst_s")]
@@ -238,7 +235,7 @@ public class InstrumentHookClosureTests
     }
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
-    private static readonly string[] ClosedAccs = ["PcMonthAccs", "PcClearAccs", "PrcSinks", "AibAccs", "EqAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "CscAccs", "PopCloseAccs", "SoldierVacAccs", "IvfAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "EdDiags", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CmStates", "BxNats", "BxRegs", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
+    private static readonly string[] ClosedAccs = ["PcMonthAccs", "PcClearAccs", "PrcSinks", "AibAccs", "EqAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "CscAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CmStates", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
 
     /// <summary>(1322) 四半期の末に表を書いて置き場を空にする物（全表の走りの末でも 0＝〈全表で溜まる〉の対照は取れない）。選ばない走りで溜まっていないことだけを見る。外すと入口の閉じ（HabitLgStep）を外したとき赤になる。</summary>
     private static readonly string[] ClearedAtQuarterEnd = ["HabitlgAccs"];
