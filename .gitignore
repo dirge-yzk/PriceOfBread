@@ -24,3 +24,7 @@ __pycache__/
 
 # 字体の原本（可変字体）は同梱しない・C:/Windows/Fonts から make_static_instances.py で作る
 PriceOfBread.App/FontSource/*.ttf
+
+## 試験の結果の生・曲の試し書き（2026-12-02 (1541)）
+*.trx
+bgm-preview/*.wav
