@@ -1154,7 +1154,7 @@
 ````
 
 ## L813-814 W 直後 `internal static MoneyPerMonth LandTaxBase(Coefficients c, Pop p) => c.LandTaxFixedBasis > `
-- (1526) c170g8：焼き込み＝今の行は `LandTaxBase(Coefficients c, Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;`（旗 LandTaxFixedBasis は消した・引数 c は呼び手の行を動かさないため残した）。下の注は消す前の字。
+- (1526) c170g8：焼き込み＝今の行は `LandTaxBase(Coefficients c, Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;`（旗 LandTaxFixedBasis は消した・引数 c は呼び手の行を動かさないため残した）。下の注は消す前の字。(1531) c171gw：読まない引数 c を外した＝今の形は `LandTaxBase(Pop p)`（呼び手は同じ行の中で直した・式は同じ字）。
 ````
 /// <summary>★(937) 土地税の基数（1 POP・その月）の唯一の定義＝査定（<see cref="AssessPop"/>・予想の <see cref="ForecastTax"/> も同じ関数）・特権台帳（<see cref="Step"/>）・選好（PolicyPreferences.ComputeBuildSums）の読み手。
 /// 旗 LandTaxFixedBasis＝0 は地代そのもの（今のまま）。正は地代＋凍結の差分（<see cref="Pop.LandTaxBasisAdjPerMonth"/>＝定額の国の凍結した RGO だけが積む）。</summary>
