@@ -688,7 +688,6 @@ public sealed class Region
     public double ContrabandProductionFactor = 1.0;
     public int NationalizedMask;
     public double SeizureChill;
-    public double Mechanization;
     public double OldVintageCapital;
     public double StrandedVintage;
     public double TotalIndustrialization => Industrialization + OldVintageCapital;

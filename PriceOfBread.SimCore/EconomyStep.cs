@@ -703,7 +703,6 @@ public static class EconomyStep
         // 〔履歴 EconomyStep.cs#77〕
         bool warmFrozen = world?.WarmupFrozen == true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
         bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 〔履歴 EconomyStep.cs#79〕
-        bool indOff = coef.IndustrializationOff > 0;           // indOff〔履歴 EconomyStep.cs#80〕
         var scratch = RentScratch(ng, np, region.Pops.Count);
         // 目覚めた月は眠りの間に止めた平滑の量を極限へ追いつかせる。〔履歴 EconomyStep.cs#81〕
         var sleep = scratch.Sleep;
@@ -834,13 +833,6 @@ public static class EconomyStep
             region.Industrialization *= 1.0 - dep;
             region.OldVintageCapital *= 1.0 - dep;   // dep〔履歴 EconomyStep.cs#110〕
         }
-        double effInd = region.ProductiveIndustrialization;   // 生産性チャネル＝座礁控除後（休眠時はIndustrializationに恒等）
-        // 機械化度（技術的失業 no-labor-saving-tech-unemployment の駆動）：稼働資本の飽和カーブ∈[0,1)。LaborSaveRate=0で0固定＝EffectiveQtyで未使用＝中立。座礁した旧世代は稼働しない＝控除後を読む。
-        region.Mechanization = coef.LaborSaveRate > 0 && !indOff ? Colonial.OutputCurve(effInd, coef.LaborSaveIndHalf) : 0.0;   // Mechanization〔履歴 EconomyStep.cs#111〕
-        // 工業化由来の生産性は逓減（飽和カーブ）。固定上限を持たずに頭打ちになるので、上限を外しても発散しない。
-        double indMult = cap && !indOff   // indMult〔履歴 EconomyStep.cs#112〕
-            ? 1.0 + coef.IndProductivityGain * effInd / IndSaturation(effInd, coef)
-            : 1.0;
 
         // 主食(Staple)の good.Id ルックアップ（豊作/不作は主食RGO産出と自給にのみ効く）。役務(Service)も同様に索引。
         var isStaple = scratch.IsStaple;
@@ -895,13 +887,13 @@ public static class EconomyStep
             double harvestMul = fieldLike && harvestSev > 0 ? 1.0 + (effHarvest - 1.0) * harvestSev : 1.0;
             double mineralMul = Catalog.IsMineral(s.GoodId) ? region.MineralGradeFactor : 1.0;   // mineralMul〔履歴 EconomyStep.cs#119〕
             // 役務（教育・医療・行政・高度労働力）＝労働集約のまま＝倍率に乗らない（ボーモルのコスト病）。〔履歴 EconomyStep.cs#120〕
-            bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）＝工業化(indMult)でのみ伸びる
+            bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
             double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
             double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0)   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
-                : isLabor ? indMult * gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
-                : productivityMultiplier * region.ProductivityBonus * indMult * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
+                : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
+                : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
                   * gate;        // 工場は蒸気(SteamFill)→電化(ElecFill)、RGOは効率化材(EffFill)で増産。RGOはSteam/Elec=0、工場はEff=0なので各々の分だけ乗る
             // 飢饉・食料充足・扶養力の丁寧な機構に 戦争が一切影響しなかった欠落を閉じる（戦争→飢饉→闘争度→政変の連鎖）。〔履歴 EconomyStep.cs#123〕
             if (s.IsRgo && region.LastWarIntensity > 1e-12)
@@ -2733,7 +2725,7 @@ public static class EconomyStep
     /// internal＝ProductionDiag が生産コストの内訳を**同じ式**で並べる（InputCostPerUnit と同じ理由）。<paramref name="home"/>＝生産者の所属州。</summary>
     internal static double EffectiveQty(Producer s, Region home, Input inp, Coefficients c) =>
         inp.GoodId == Catalog.LaborId && s.BuysLabor
-            ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill) * (1.0 - c.LaborSaveRate * home.Mechanization)   // 電化＋工業化由来の機械化で労働投入↓。〔履歴 EconomyStep.cs#380〕
+            ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill)   // 電化で労働投入↓。〔履歴 EconomyStep.cs#380〕
             : inp.QtyPerOutput;
 
     /// <summary>役務（教育・医療）の購入優先順位：0=下層（農民・労働者）→ 1=中流（近代エリート）→ 2=上流・閉鎖階級・兵士。

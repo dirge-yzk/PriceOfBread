@@ -33,8 +33,6 @@ public sealed partial class Coefficients
     public double ElecPerOutput = 0.25;          // 産出1単位あたりの電力消費（電化を選んだ工場）
     public double ElecBoost = 0.3;               // 完全電化時の能力上乗せ（夜間操業・機械駆動）
     public double ElecLaborSave = 0.4;           // 完全電化時に労働力の投入が何割減るか（機械化＝人手の節約）
-    public double LaborSaveRate = 0.25;           // 技術的失業（no-labor-saving-tech-unemployment）：機械化工場の労働投入の最大逓減率
-    public double LaborSaveIndHalf = 1.0;        // 機械化（労働節約）が半分に達する工業化度
     public double EffPerOutput = 0.08;            // RGO産出1単位あたりの効率化材消費（profit-gateで割に合う時だけ買う）
     public double EffBoost     = 0.3;             // 完全充足時のRGO産出の上乗せ（肥料/飼料/漁船/工具が満たされた時）
     public double SubsistenceStage2 = 1;          // 0＝旧の形（食べる割合は欄のデータのまま・1 ビットも変わらない）

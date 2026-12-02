@@ -143,7 +143,7 @@ public static partial class Instruments
 
     /// <summary>投入の有効な量（電化と機械化の省人は、労働力を買う生産者の労働力の投入にだけ掛かる）。</summary>
     static double PcEffQty(Producer s, Region home, Input inp, Coefficients c)
-        => inp.GoodId == Catalog.LaborId && s.BuysLabor ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill) * (1.0 - c.LaborSaveRate * home.Mechanization) : inp.QtyPerOutput;
+        => inp.GoodId == Catalog.LaborId && s.BuysLabor ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill) : inp.QtyPerOutput;
 
     /// <summary>単位費用（州の名目）＝自己費用（MarginalCost×費用の物価×州の倍・鉱物の RGO は品位で割る）＋Σ 投入の州の値×有効な量。3 つの分＝自己・労働の財の投入・他の投入。</summary>
     internal static double PcUnitCost(Producer s, Region r, World? w, Coefficients c, out double self, out double labor, out double input)
