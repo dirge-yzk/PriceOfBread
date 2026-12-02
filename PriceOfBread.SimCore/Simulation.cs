@@ -1454,7 +1454,7 @@ public sealed class Simulation
     private double _probeDLast = double.NaN;
     internal void ProbeCheck(string label)
     {
-        if (Instruments.On) Instruments.UrxMark(World, label);   // Instruments〔履歴 Simulation.cs#162〕
+        if (Instruments.On) Instruments.UrxArm(World);   // Instruments〔履歴 Simulation.cs#162〕
         if (!ConservationProbe) return;
         double now = (World.BaseMoney - World.CumulativeTradeFlow - World.CumulativeGoldMinted - World.CumulativeFiatIssued).Value;
         if (!double.IsNaN(_probeDLast) && Math.Abs(now - _probeDLast) > 1e-4)
@@ -1571,9 +1571,8 @@ public sealed class Simulation
         else if (warm && World.StepsDiplomacy) World.DiscoveryLossQ = null;   // StepsDiplomacy〔履歴 Simulation.cs#179〕
         // Step〔履歴 Simulation.cs#180〕
         Politics.Step(World, World.Coef);                   // §9-E
-        if (Instruments.On && !warm) { Instruments.UrxEnter(World); Instruments.MerchEnter(World); }   // Instruments〔履歴 Simulation.cs#181〕
+        if (Instruments.On && !warm) Instruments.MerchEnter(World);   // Instruments〔履歴 Simulation.cs#181〕
         Meritocracy.Step(World, World.Coef);                // Step〔履歴 Simulation.cs#182〕
-        if (Instruments.On && !warm) Instruments.UrxExit(World, "社会移動");   // Instruments〔履歴 Simulation.cs#183〕
         if (!warm) World.TickExpansionWill();                // 膨張意欲の累積（案Y・段B）。助走で10年ぶん貯めて開幕に侵略が噴くのを防ぐ＝時間の経過そのもの
         World.UpdateGdpCycle();   // 景気循環トラッカー更新（次四半期のAIの反景気循環的金融政策の入力）
         World.UpdatePriceLevel(World.Coef);   // 物価水準（数量説）＝広義マネー/実質産出の伸び差でインフレ/デフレ

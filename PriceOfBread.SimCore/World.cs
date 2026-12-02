@@ -1048,16 +1048,12 @@ public sealed class World
         if (wr is null) return false;
         double epiNat = 0, epiPop = 0, epiPop2 = 0;   // epiNat〔履歴 World.cs#186〕
         if (Instruments.On) { epiNat = UrbanShare; epiPop = wr.SumPopulation(); epiPop2 = wr2?.SumPopulation() ?? 0; }
-        if (Instruments.On && !WarmupFrozen) Instruments.UrxEnter(this);   // WarmupFrozen〔履歴 World.cs#187〕
         double dead = ApplyEpidemicDeaths(wr, c, jitter, 1.0);
-        if (Instruments.On && !WarmupFrozen) Instruments.UrxExit(this, "疫病");
         if (Instruments.On && !WarmupFrozen) Instruments.EpidemicHit(this, wr, transmitted ? 1 : 0, worstUrban, maxUrban, epiNat, epiPop, dead);
         // 人14（州間伝播）：旧は国内で単一の最過密州しか襲わず州間伝播がなかった（1832コレラはパリ→マルセイユ→リヨンと国内交通路を伝った）＝多州国家の疫病死が構造的に過小。〔履歴 World.cs#188〕
         if (c.EpidemicIntraCountrySpread > 0 && wr2 is not null)
         {
-            if (Instruments.On && !WarmupFrozen) Instruments.UrxEnter(this);
             double dead2 = ApplyEpidemicDeaths(wr2, c, jitter, c.EpidemicIntraCountrySpread);
-            if (Instruments.On && !WarmupFrozen) Instruments.UrxExit(this, "疫病");
             dead += dead2;
             if (Instruments.On && !WarmupFrozen) Instruments.EpidemicHit(this, wr2, 2, secondUrban, maxUrban, epiNat, epiPop2, dead2);   // WarmupFrozen〔履歴 World.cs#189〕
         }

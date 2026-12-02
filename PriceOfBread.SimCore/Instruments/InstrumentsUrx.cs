@@ -3,18 +3,11 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・シミュの状態を足さない・係数を足さない・CostLedger を触らない。〔履歴 InstrumentsUrx.cs#1〕
 public static partial class Instruments
 {
-    internal const string UrxHeaderText = "quarter	year	nation	group	section	months	dUrbanK	dRuralK";
     internal const string UrxPdHeaderText = "quarter	year	nation	regionMonths	noPair	capBound	serfGated	famineGated	sumFlowPos	sumFlowNeg	sumTotal	sumPairUrban	sumRegionPop	sumRegionUrban	wTargetPre	wTargetCapped	wCur	wCap	wIncU	wIncR	wZ	wSubV	wHousU	wGsym	flowFlipRegionMonths	wAbsGsym	emptyUrbanColRegionMonths	emptyUrbanHomeRegionMonths	emptyUrbanGPosRegionMonths	emptyUrbanGPosA2RegionMonths	emptyUrbanStuckRegionMonths	emptyUrbanStuckA2RegionMonths	mktRegionMonths	mktTotal	gPosMarketRegionMonths	gPosMarketA2RegionMonths	wVuMarket	wVrMarket	wVrMarketA2	farmLaborSalesSum	rgoResidualSum	farmEarnedSum	laborSalesSum	urbanEarnedSum	ppRegionQuarters	ppOppRegionQuarters	ppCancelK";
-    static readonly string[] UrxGroups = ["Core", "Other"];
 
     sealed class UrxState
     {
         public bool Armed;
-        public readonly double[] PrevU = new double[2], PrevR = new double[2], CarryU = new double[2], CarryR = new double[2];
-        public readonly double[] BaseU = new double[2], BaseR = new double[2];
-        public bool BaseWritten;
-        public readonly List<string> Order = [];                              // 区間名の初出の順（行の順を決定論にする）
-        public readonly Dictionary<string, UrxAcc> Acc = new();
         // urxpd_s の累積
         public long PdRegionMonths, PdNoPair, PdCapBound, PdSerfGated, PdFamineGated;
         public double PdFlowPos, PdFlowNeg, PdTotal, PdPairUrban, PdRegionPop, PdRegionUrban, PdWTargetPre, PdWTargetCapped, PdWCur, PdWCap, PdWIncU, PdWIncR, PdWZ;
@@ -30,66 +23,15 @@ public static partial class Instruments
     // (1312) U0 の押し合い：州×四半期の PopDecision と Meritocracy の都市への純（Pop.Blend の呼び手のファイルで分ける）
     sealed class UrxPpAcc { public readonly Dictionary<Pop, Region> RegionOf = new(ReferenceEqualityComparer.Instance); public readonly Dictionary<Region, double[]> Net = new(ReferenceEqualityComparer.Instance); public readonly List<Region> Order = []; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<WState, UrxPpAcc> UrxPpStates = new();
-    sealed class UrxAcc { public readonly double[] U = new double[2], R = new double[2]; public int N; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, UrxState> UrxStates = new();
     static UrxState Ux(World w) => UrxStates.GetValue(w, _ => new UrxState());
 
-    /// <summary>今の水準（群ごとの Σ都市 POP と Σ農村 POP の規模）。全ての州（active でなくても POP の規模を数える＝SumUrbanPopulation／SumRuralPopulation と同じ集合）。</summary>
-    static void UrxLevel(World w, double[] u, double[] r)
-    {
-        u[0] = u[1] = r[0] = r[1] = 0;
-        foreach (var rg in w.Regions)
-        {
-            int g = rg.Tier == RegionTier.Core ? 0 : 1;
-            foreach (var p in rg.Pops) { if (p.IsUrban) u[g] += p.Size; else r[g] += p.Size; }
-        }
-    }
-
-    /// <summary>ProbeCheck の頭の印：直前の印（と持ち越し）から今までの差を <paramref name="label"/> の区間へ足す。読むだけ。</summary>
-    internal static void UrxMark(World w, string label)
+    /// <summary>ProbeCheck の頭：本国の格の国の計器の区間を始める印（urxpd_s は最初の印の後の四半期から書く）。読むだけ。</summary>
+    internal static void UrxArm(World w)
     {
         if (!On || w.WarmupFrozen) return;
         var st = S(w); if (!IsPicked(w, st)) return;
-        var ux = Ux(w);
-        var cu = new double[2]; var cr = new double[2];
-        UrxLevel(w, cu, cr);
-        if (!ux.Armed)
-        {
-            for (int g = 0; g < 2; g++) { ux.PrevU[g] = cu[g]; ux.PrevR[g] = cr[g]; ux.BaseU[g] = cu[g]; ux.BaseR[g] = cr[g]; }
-            ux.Armed = true;
-            return;
-        }
-        if (!ux.Acc.TryGetValue(label, out var a)) { a = new UrxAcc(); ux.Acc[label] = a; ux.Order.Add(label); }
-        for (int g = 0; g < 2; g++)
-        {
-            a.U[g] += cu[g] - ux.PrevU[g] + ux.CarryU[g]; a.R[g] += cr[g] - ux.PrevR[g] + ux.CarryR[g];
-            ux.PrevU[g] = cu[g]; ux.PrevR[g] = cr[g]; ux.CarryU[g] = 0; ux.CarryR[g] = 0;
-        }
-        a.N++;
-    }
-
-    /// <summary>区間を切り出す前：ここまでの差を持ち越しへ退避して前の印を今に据える（その差は次の普通の印の名前の区間に入る）。助走中は何もしない。</summary>
-    internal static void UrxEnter(World w)
-    {
-        if (!On || w.WarmupFrozen) return;
-        var st = S(w); if (!IsPicked(w, st)) return;
-        var ux = Ux(w); if (!ux.Armed) return;
-        var cu = new double[2]; var cr = new double[2];
-        UrxLevel(w, cu, cr);
-        for (int g = 0; g < 2; g++) { ux.CarryU[g] += cu[g] - ux.PrevU[g]; ux.CarryR[g] += cr[g] - ux.PrevR[g]; ux.PrevU[g] = cu[g]; ux.PrevR[g] = cr[g]; }
-    }
-
-    /// <summary>区間を切り出した後：今との差を <paramref name="label"/> の区間へ足して前の印を今に据える。</summary>
-    internal static void UrxExit(World w, string label)
-    {
-        if (!On || w.WarmupFrozen) return;
-        var st = S(w); if (!IsPicked(w, st)) return;
-        var ux = Ux(w); if (!ux.Armed) return;
-        var cu = new double[2]; var cr = new double[2];
-        UrxLevel(w, cu, cr);
-        if (!ux.Acc.TryGetValue(label, out var a)) { a = new UrxAcc(); ux.Acc[label] = a; ux.Order.Add(label); }
-        for (int g = 0; g < 2; g++) { a.U[g] += cu[g] - ux.PrevU[g]; a.R[g] += cr[g] - ux.PrevR[g]; ux.PrevU[g] = cu[g]; ux.PrevR[g] = cr[g]; }
-        a.N++;
+        Ux(w).Armed = true;
     }
 
     /// <summary>
@@ -315,25 +257,9 @@ public static partial class Instruments
         if (!IsPicked(w, st)) return;
         UrxRtFold(sk, seed, w, st, q);   // UrxRtFold〔履歴 InstrumentsUrx.cs#13〕
         if (!UrxStates.TryGetValue(w, out var ux) || !ux.Armed) return;
-        UrxMark(w, "四半期末後");   // Fold の時点までの差を締める＝_level が region_s と同じ時点の水準になる
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string nm = NameOf(w), qs = I(q), year = I(w.Year);
-        sk.Urx ??= Open("urx", seed);
-        if (!sk.UrxHeader) { sk.Urx.WriteLine(UrxHeaderText); sk.UrxHeader = true; }
-        if (!ux.BaseWritten)
-        {
-            for (int g = 0; g < 2; g++) sk.Urx.WriteLine(string.Join('	', qs, year, nm, UrxGroups[g], "_base", "0", F(ux.BaseU[g]), F(ux.BaseR[g])));
-            ux.BaseWritten = true;
-        }
-        foreach (var name in ux.Order)
-        {
-            var a = ux.Acc[name];
-            if (a.N == 0) continue;
-            for (int g = 0; g < 2; g++) sk.Urx.WriteLine(string.Join('	', qs, year, nm, UrxGroups[g], name, I(a.N), F(a.U[g]), F(a.R[g])));
-            Array.Clear(a.U); Array.Clear(a.R); a.N = 0;
-        }
-        for (int g = 0; g < 2; g++) sk.Urx.WriteLine(string.Join('	', qs, year, nm, UrxGroups[g], "_level", "0", F(ux.PrevU[g]), F(ux.PrevR[g])));
         long ppN = 0, ppOpp = 0; double ppCancel = 0;   // (1312) U0 の押し合い：州×四半期
         if (UrxPpStates.TryGetValue(st, out var ppa))
         {
