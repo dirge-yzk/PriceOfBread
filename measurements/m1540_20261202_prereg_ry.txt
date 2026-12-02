@@ -1,0 +1,39 @@
+# m1540 事前登録（c172ry・(1540)）恒等：計器の表の削除と Runner の使われない動詞
+署名：Sonnet 5.5（実際に書いたモデル）。作者 2026-12-02「計器の表 消す」「Runner の動詞 消す 私は一切使ってない」で推奨を採った（承認と書かない）。
+
+[1] 種類：恒等の線（挙動 0・予言 0）。注とコメントだけの線ではない（SimCore の呼び口の行・Runner の動詞を消す）。
+    世界の状態・乱数・小数の式に触れない。消すのは計器（Instruments）の表の書き出し・積算・呼び口の行と、Runner の診断動詞だけ。
+
+[2] 消す表（合流の --removed-tables の材料・名はファイル名の _s 抜き）
+  I01-004 pfix_s・pjump_s（PfixMonth ほか。fsx_s は残す）／I01-005 site_s・metal_s・metalnat_s／I01-006 ce_s／I01-007 svc_s／I01-008 money_s／I01-009 opium_s
+  I01-010 inpb_s・inpf_s／I01-011 silverpar_s／I01-012 silverwt_s（Tg.Silverst は silverst_s と共用＝残す）／I01-013 portlm_s（Tg.Portch は残す）／I01-014 house_s
+  I01-015 burblock_s（burscan_s は残す）／I01-016 lawgate2_s／I01-017 pay_s（PayDiag は残す）／I01-018 ivf_s／I01-019 basisx_s／I01-020 cornint_s／I01-021 prds_s／I01-022 ed_s
+  I01-024 reach_s（書き出しだけ）／I01-025 cwmult_s
+  I02-006 dsc2_s／I02-007 modsig_s／I02-008 chem_s・chemgood_s／I02-009 eq_s・eqr_s／I02-010 fb_s／I02-011 prdf_s／I02-012 poppref_s／I02-013 csc_s・cscx_s／I02-014 svcbuy_s
+  I02-015 age_s／I02-016 urx_s／I02-017 tskpair_s ほか（tradeskip_s・tsreg_s は残す）／I02-018 trbin_s
+  I03-002 landbase_s・landbasereg_s・landfix_s／I03-003 corncf_s／I03-004 lordstat_s／I03-005 cpwd_s・cpworld_s・cpwdft_s／I03-006 cpmed_s／I03-007 wp_s／I03-008 rdh_s
+  I03-010 sbr_s・sbrreg_s（sbu_s は残す）／I03-011 s7staple_s／I03-012 cgrp_s（cearn_s・cpop_s は残す）／I03-013 rulepoweralloc_s
+  （実際に消えた表は実績の追記に列挙する。ビルドで読み手が見つかった物は残して理由を書く）
+
+  残す物と理由
+  - 列だけを消す 6 件（devcap_s の末尾の列 I01-003・InstrumentsRnd.cs の 2 列 I02-005・InstrumentsRule/Discontent の旧い式の列 I03-031・I03-032 ほか）＝a11 と NG の基準に載る＝〈次の波〉0 へ名乗る。rnd_s は表ごと消さない（列の件に含める）。
+  - s11_tables.txt（measurements/m1528_20261202）の表：dipcool_s（I02-021）・habitlg_s（I03-009）・arrears_s（I03-030）は a11 の名簿にあるので残す。SMALL と NG の 4 表（nation_s・stock_s・wars_s・casualty_s）は触らない。
+  - minecap_s（I01-023）：scripts/instruments/m1533/mc_nation.py と c171vd/paper_vd.py が読む＝残す。
+  - 共用の Tg の bool・PayDiag・burscan_s・cearn_s・cpop_s・flow_s・dep_s・sbu_s・tradeskip_s・tsreg_s・urxpd_s・urxrt_s・trnation_s・trrail_s・pop_s・fsx_s・silverst_s・portch_s は残す。
+  - I02-022（試験だけが読む関数 17 本）：その試験ごと消せる物だけ。機構の試験が使う物は残す。
+
+  読み手の grep（表の名 _s と .tsv の字）：scripts の今の台本（measure.sh・scripts/play・batch.sh・tools・ident・suite・m1487・m1528・m1533・c170zi・c171*・c107ha・c169zg・c170vd・hol・brk693・m808・r900・gaud_682・c170g8・c170rc）。
+    当たりは ident.cfg の注（経緯の文）と SMALL・BYPASS の行だけ。SMALL と BYPASS に載る表（habitlg_s 以外は消す表に無い）。消す表で今の台本が読む物は minecap_s だけ（残す）。保留の枝 origin/c168lk・origin/c163im の読み手は古い線ごとの台本だけ（c127nr/nr_tables.txt ほか）で、今の読み手ではない。
+  SimCore・Runner・App・Display・Tests・SaveGame・POB_COEF は表ごとにビルドで確かめる（コンパイルの赤が読み手の一覧）。
+
+  Runner の動詞：追記（grep の結果つき）を別のコミットで、動詞を消す前に足す。
+
+  他の線との重なり：Instruments.cs・InstrumentsTg.cs・Coefficients.cs は全ての線が自分の行だけ。rx（c172rx）は本体の名の行（Instruments/InstrumentsMon.cs:228 の列の定数化）。r5 は ask_author の計器の表に名の出ないファイルの注。ry の持ち主＝表に名の出るファイル。
+
+[3] 足す試験：無し（突然変異は無し）。消す表を名で持つ試験は消す。ソースを走査する番人（㉘）の許可表・名簿（InstrumentHookClosureTests の OpenStores ほか）の消した名の行は直す。数の番人（DormantIdentityTests の数・WriterRatchetTests・UnitTypeTests の数・GoodIdGuardTests・filters.sh・route_anchors.tsv）は触らず、赤なら名と値を報告。
+    試験の数：消す表の試験ファイルの分だけ減る（実績に数を書く）。
+
+[4] 合流の腕 Z へ渡す宣言（ident.sh の旗の字）：--removed-tables <消した表の名の一覧・実績の追記のとおり> --tests-delta <実績の数> ＝素の 5 種と計器つき 10 種が m1533 と名乗り行を除いて全行一致・残る表は全て一致・消した表は生から消える・.cost の件数は一致（変わるなら名乗る）。
+    腕 Z は全部の表で回す（計器の表の差は宣言だけ）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所：無し（式に触れない）。紙の台本の数え：0 件。
