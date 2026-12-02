@@ -1,0 +1,39 @@
+m1553 事前登録（線 c174dg・(1553)・恒等・波174）　2026-12-03
+署名：Sonnet 5.5（実際に書いたモデル）　基線 m1550（a6f53df4e）
+
+[1] 恒等の線・予言 0（注と計器の側ではなく SimCore の死んだ枝と診断の削除＝世界は変わらない）
+ 理由：消す発見の 2 枝は DiscoveryEngineerHalfPerMonth=3.42（既定）で通らない偽の枝。診断は書き手 0（MechanismProbe.Enabled）か試験だけ（BudgetBindDiag.On）で、既定では常に偽の門。
+ 予言：成績表（素 5 種・計器つき 10 種）が m1550 と名乗り行を除いて全行バイト一致。計器の表の差 0（--added-tables なし・--grown-ok なし・--cost-allow なし）。
+ 浮動小数の順序が変わる箇所：無し（式を書き換えず、枝・呼び・型を消すだけ）。紙の台本の食い違い数＝0。
+ 静的初期化の順序：SeaGraph の InlandPoints／CoastalPoints を消すと、SeaGraph の初期化が Landmass.PointsAll・PathGraph.Nodes を先に起こさなくなる（読み込みだけの純粋な表＝値は変わらない予言。ビルドとフルスイートで確かめる）。
+
+[2] 消す物（名前・ファイル:行・読み手の grep）
+ grep の範囲＝SimCore・Display・Runner・App・Tests・Tests.Ui・scripts・measurements・POB_COEF の名前・SaveGame（リフレクション＝欄のみ。消す物は欄でなく static）
+ a) Discovery.TechRatioOf（Discovery.cs:881〜:891）の `!spread && !engOn` の枝＝既定で偽。ratio は常に 1.0 のまま。読み手：Discovery.cs:506 と Tests（TechLevelRemovalTests:171・172）のみ。→ 関数ごと消し、:506 を `double ratio = 1.0;` へ。
+ b) Discovery.SiteTerms（:897）の `!(c.DiscoveryEngineerHalfPerMonth > 0)` の枝＝同じ。→ ratio は 1.0 のまま。DifficultyOf の読み手が消えるなら（src は Difficulty 経由のみ）報告に残す（試験が読む＝試験側の整理は段 12 の技術水準の本体の線）。
+ c) 係数 DiscoveryEngineerHalfPerMonth の値の役（Discovery.cs:42・:61・:431・MultiNationSim.cs:503・Simulation.cs:1610）は残す（合成染料の旗の枝は今回の範囲外）。
+ d) po（Discovery.cs:840 の `double[]? po = insOn ? new double[3] : null;`）＝SiteTerms の partsOut に渡す配列で読み手 0。呼びは 1 か所＝Discovery.cs:841。partsOut は VisitSiteTerms（:856・Display が読む parts）と公開 SiteTerms が使う＝引数は残し、:840 の po を消して null を渡す（呼び手が全て null にはならない＝引数ごとは消さない）。
+ e) MechanismProbe（MechanismProbe.cs 全体・Enabled の書き手 0・Tests 0・Tests.Ui 0）と呼び：Colonial.cs:50・:54・EconomyStep.cs:1223・:2198・Government.cs:74・:77・Politics.cs:561〜:582・PowerAffinity.cs:202〜:235（プローブだけの局所 probeAnyAlly・probeRevAlly も消す）。読み手：scripts/instruments/m204/inj_rv204.py と c126k99/del_k99.py は閉じた線の古い台本（記録）。
+ f) BudgetBindDiag（BudgetBindDiag.cs 全体）と項：EconomyStep.cs:776〜:782（budgetStartDiag）・:1476（skipZeroPop の `&& !BudgetBindDiag.On`）・:1593・:1604・:1869〜:1873（bLeft・bPaid の局所もこの診断のためだけ）・MultiNationSim.cs:643（par の `&& !BudgetBindDiag.On` の項だけ・TradeReachDiag は残す）。読み手：InstrumentsTests.cs:996〜:1107 だけ（試験）。scripts の c102em/mut.py・s3b/inj_s3a.py は古い台本（記録）。
+ g) SeaGraph.LandClearanceReport（SeaGraph.cs:105）：SimCore・Tests の呼び 0。連鎖で読み手 0 になる SeaRescueKm（:7）・InlandPoints・CoastalPoints・BuildInland・BuildCoastal・（CrossSamples は :69・:315 が読むので残す）。
+ h) PathGraph.ExplainCandidates・EdgeCrossesWater（PathGraph.cs:315・:317）：呼び 0。CrossesWater 本体は残す（他に読み手あり）。連鎖＝IsthmusLinked・CrossesBarrier・CrossesWall は他の呼びが残るので残す。
+ i) PowerAffinity.IdeologyDestination（:257）：呼び 0。RevolutionAffinity は :67 が読むので残す。
+ 残す物：技術水準の本体と書き手（段 12）・TradeReachDiag・EconomyStep の ia と it の行・App・Display・Runner。位置の鍵の行は消さない。
+ 追記は日付つきで書く（連鎖で新たに読み手 0 になった物を見つけたとき）。
+
+[3] 試験（--tests-delta の予言＝腕 Z へそのまま渡す）
+ 消す／直す試験：
+ - TechLevelRemovalTests.cs:171〜172 `段2b_制度と思想の行の技術の比は1`（TechRatioOf を直接呼ぶ＝関数が無くなる）→ 試験ごと消す（-1）。守っていた性質〈制度と思想の行は技術水準を読まない〉は DiscoveryEngineerTests の旗が正の試験が持つ。
+ - DiscoveryEngineerTests.cs:204〜 `旗0は製法の行が技術水準の式のまま_…`（旧の枝だけを見る）→ 消す（-1）。
+ - DiscoveryEngineerTests.cs:273〜278（旗が正の試験の後半＝旗 0 で産地が技術水準を読む）→ 旧の枝を見る対照の部分だけを消し、旗が正の主張は残す（本数は変わらない）。
+ - TechInstitutionTests.cs の PinLegacyDiscovery（旧の盤面＝旗 0）：旗 0 の盤面の意味が変わる（比が 1.0＝技術力が最大）。前提の行だけを直す（★(826) ②）。直し方は消した後の赤で決め、追記する。
+ - InstrumentsTests.cs:996〜:1107：BudgetBindDiag との比べの部分だけを消し、計器の数え方の機構の主張（盤面を試験の中で置いた手計算との比べ）は残す。
+ - RetiredNameRosterTests・flag_life.tsv・DormantIdentityTests・TechLevelRemovalTests・WriterRatchetTests は自分の消した名の行だけを直す（WriterRatchetTests は lk の線の持ち物＝赤なら名と値を報告のみ）。
+ ソースを走査する番人の点検（㉘）：消す名の grep を Tests の走査型の番人（RetiredNameRosterTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests・UnitTypeTests）へ当て、行が 0 でなければ書き換える。件数の予言＝RetiredNameRoster は名簿に載る名が消えるだけなら 0〜2 行（実測は消した後に追記）。
+ テスト数の予言：3359（Tests 3128・Tests.Ui 231）→ 3357 前後（-2〜-3）。FullLength 4 は変わらない。
+ 足す試験：無し（消す側だけの恒等の線）。突然変異：無し。
+
+[4] 腕 Z への宣言（ident.sh の旗の字のまま）：--tests-delta=<フルスイートの実数から決めて追記>・--grown-ok なし・--added-tables なし・--cost-allow なし。計器や表示の台帳に触る物：なし（BudgetBindDiag は標準の計器の表に出ない診断）。腕 Z は全部の表で回す。
+ [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[6] 他の線との重なり（行は重ならない）：EconomyStep.cs は ia（:706・:837〜:842・:903〜:904・:2736）と it（呼び口）が別の行。dg は :776〜:782・:1223・:1476・:1593・:1604・:1869〜:1873・:2198。Instruments.cs・InstrumentsTests は it・zp の行と別（InstrumentsTests の :996〜:1107 は dg だけ）。MultiNationSim.cs:643 は BudgetBindDiag の項だけ。
