@@ -9,55 +9,7 @@ namespace PriceOfBread.Tests;
 /// 段0（死んだ枝と計器・報告の〈技術〉の削除）で入れた。段1〜6 で読み手が減るたびに許可表を直す（増えたら赤・減ったら表を直す）。</summary>
 public class TechLevelRemovalTests
 {
-    // ---- T0c 読み手の許可表（ラチェット）-----------------------------------------------------------------------------
-    // SimCore と Runner の非コメント行（// 以降を除く）で、World の技術水準（TechLevel・WorldTechLevel）を読む・書く行の数のファイル別の許可表。
-    // 段0 の後に残るのは 挙動に関わる読み手（段1〜5）と書き手（段6）と、旧の枝（D2・段6）と画面（Display・段6）。
-    // 増えたら赤＝新しい読み手を足さない（盤面の量か発見を読む）。減らしたときは表を直す（減ったも赤＝表が嘘にならない）。段6 の後は空。
-    private static readonly Regex Words = new(@"\b(World)?TechLevel\b", RegexOptions.Compiled);
-
-    private static readonly (string Dir, string File, int Lines)[] Allowed =
-    [
-        // (1338) c140dz：BilateralMarket.cs の行（frontierTech の周回）と InstrumentsScalars.cs の行（freightRevolution の列）を消した・MultiNationSim.cs 8→7（許可表の行を消すだけ）
-        ("PriceOfBread.SimCore", "Discovery.cs", 2),
-        ("PriceOfBread.SimCore", "InstrumentsMigcap.cs", 1), // (1349) 計器 migcap_s の距離の時代の係数（エンジンの移民と同じ入力を写す・記録・Instruments.On のときだけ）
-        // (1399) c149wx 項 6：Military.cs の行（海軍燃料の EraFactor）だけを消した＝許可表の行を消す（件数の予言どおり）。Territory・MultiNationSim・Migcap の EraFactor は外さない（外すと EraEpidemicRange・EraMigrationScale の読み手が 0 になり DormantIdentityTests が赤）
-        ("PriceOfBread.SimCore", "InstrumentsDsc.cs", 1), // (727) 計器 dsc2_s の N 行の techLevel の列（記録・POB_INSTRUMENTS_DSC=1 のときだけ・段0′ の再生の B）
-        ("PriceOfBread.SimCore", "MultiNationSim.cs", 6),   // (1408) c150wz 項 6：疫病の伝播距離の EraFactor(w.WorldTechLevel, …) の行を外した＝7→6（予言に書き漏らした件数・許可表の行を直すだけ）
-        ("PriceOfBread.SimCore", "TechEducation.cs", 8), ("PriceOfBread.SimCore", "Territory.cs", 1),
-        ("PriceOfBread.SimCore", "World.cs", 3),   // (1160) c114sr D-r2：4→3（World.cs:1956 の EraFactor(WorldTechLevel, EraTensionRange) の行を消した）
-        ("PriceOfBread.Runner", "Program.cs", 2),
-    ];
-
-    [Fact]
-    public void 技術水準を読む行の数はファイル別の許可表のとおり()
-    {
-        string root = GoodIdGuardTests.RepoRoot();
-        var counts = new SortedDictionary<string, int>();
-        foreach (var dir in new[] { "PriceOfBread.SimCore", "PriceOfBread.Display", "PriceOfBread.Runner" })
-            foreach (var f in Directory.GetFiles(Path.Combine(root, dir), "*.cs", SearchOption.AllDirectories))
-            {
-                string rel = f.Replace('\\', '/');
-                if (rel.Contains("/obj/") || rel.Contains("/bin/")) continue;
-                int n = 0;
-                foreach (var line in File.ReadAllLines(f))
-                {
-                    int c = line.IndexOf("//", StringComparison.Ordinal);
-                    string code = c >= 0 ? line[..c] : line;
-                    if (Words.IsMatch(code)) n++;
-                }
-                if (n > 0) counts[dir + "|" + Path.GetFileName(f)] = n;
-            }
-        var allowed = Allowed.ToDictionary(x => x.Dir + "|" + x.File, x => x.Lines);
-        var bad = new List<string>();
-        foreach (var (key, n) in counts)
-        {
-            int a = allowed.GetValueOrDefault(key);
-            if (n > a) bad.Add($"{key}: {n} 行（許可 {a}）＝増えた。技術水準を読まず盤面の量か発見を読むこと");
-            else if (n < a) bad.Add($"{key}: {n} 行（許可 {a}）＝減った。許可表を直すこと");
-        }
-        foreach (var (key, a) in allowed) if (!counts.ContainsKey(key)) bad.Add($"{key}: 0 行（許可 {a}）＝減った。許可表を直すこと");
-        Assert.True(bad.Count == 0, string.Join("\n", bad));
-    }
+    // ---- T0c 読み手の許可表は (1547) で RetiredNameRosterTests（廃止した名の名簿）へ移した。
 
     // ---- T0a 計器の列に技術水準が無い ---------------------------------------------------------------------------------
     // 計器（INS=1 のときだけ出る生の表）の見出しと値に、技術水準の列 techLevel・techLevelIndex を戻さない。techLevelMean（投資の収益の技術の項＝別の量）は対象外。

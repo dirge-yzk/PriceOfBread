@@ -11,51 +11,7 @@ public class IndustrializationReaderTests
 {
     private static Simulation Britain(ulong seed = 41) => new(NationConfig.Britain().ToScenario(seed), new NullAgent());
 
-    // ---- J1 読み手の許可表（ラチェット）----------------------------------------------------------------------------
-    // SimCore の非コメント行（// 以降を除く）で、工業化度の語を読む行の数のファイル別の許可表。増えたら赤＝新しい読み手を足さない（盤面の量を読む）。
-    // 減らしたときは表を直す（下の「減った」も赤＝表が嘘にならない）。〈済〉の削除（賃金の天井・独占の解体・冷蔵の傾斜）は 0 行。旗の枝の中の旧の式は残る。
-    private static readonly Regex Words = new(
-        @"\b(TotalIndustrialization|ProductiveIndustrialization|MeanIndustrialization|IndustrialFrontier|UrbanIndSmoothed|OldVintageCapital|StrandedVintage|IndustryInvestRegionCap|avgInd|indPopSum|indPopWeight)\b|\.Industrialization\b|\bIndustrialization\s*=|\bcfg\.Industrialization\b|\bc\.Industrialization\b",
-        RegexOptions.Compiled);
-
-    private static readonly (string File, int Lines)[] Allowed =
-    [
-        ("CapitalMarket.cs", 1), ("Coefficients.cs", 1), ("Diplomacy.cs", 1), ("Discovery.cs", 1), ("EconomyStep.cs", 7),
-        ("Instruments.cs", 1), ("InstrumentsCapacity.cs", 1), ("InstrumentsEquipment.cs", 2), ("InstrumentsLawGate.cs", 1), ("InstrumentsModernize.cs", 1), ("InstrumentsScore.cs", 1),
-        ("Model.cs", 4), ("MultiNationSim.cs", 2), ("NationBrief.cs", 1), ("NationConfig.cs", 1),
-        ("SelfPlay.cs", 3), ("Simulation.cs", 14), ("Territory.cs", 1), ("Validation.cs", 2), ("World.cs", 7),
-    ];
-
-    [Fact]
-    public void 工業化度を読む行の数はファイル別の許可表のとおり()
-    {
-        string dir = Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore");
-        var counts = new SortedDictionary<string, int>();
-        foreach (var f in InstrumentsPlacementTests.TopAndInstruments(dir))
-        {
-            int n = 0;
-            foreach (var line in File.ReadAllLines(f))
-            {
-                int c = line.IndexOf("//", StringComparison.Ordinal);
-                string code = c >= 0 ? line[..c] : line;
-                if (Words.IsMatch(code)) n++;
-            }
-            string key = Path.GetFileName(f);
-            if (key.StartsWith("Coefficients.")) key = "Coefficients.cs";   // (1106) 係数の部品は 1 つの持ち主として数える
-            if (n > 0) counts[key] = counts.GetValueOrDefault(key) + n;
-        }
-        var allowed = Allowed.ToDictionary(x => x.File, x => x.Lines);
-        var bad = new List<string>();
-        foreach (var (file, n) in counts)
-        {
-            int a = allowed.GetValueOrDefault(file);
-            if (n > a) bad.Add($"{file}: {n} 行（許可 {a}）＝増えた。工業化度を読まず盤面の量を読むこと");
-            else if (n < a) bad.Add($"{file}: {n} 行（許可 {a}）＝減った。許可表を直すこと");
-        }
-        foreach (var (file, a) in allowed) if (!counts.ContainsKey(file)) bad.Add($"{file}: 0 行（許可 {a}）＝減った。許可表を直すこと");
-        Assert.True(bad.Count == 0, string.Join("\n", bad));
-    }
-
+    // ---- J1 読み手の許可表は (1547) で RetiredNameRosterTests（廃止した名の名簿）へ移した。
     [Fact]
     public void 削除した係数は戻っていない_旗は全て既定0()
     {
