@@ -14,7 +14,7 @@ public static class Calendar
 
     public static int QuarterIndexOfTick(long tick) => (int)(tick / DaysPerQuarter);
 
-    // (1391) 四半期の中の日（0..89）の暦の述語＝整数だけ（浮動小数なし）。回す順序は呼び手のまま。
+    // 四半期の中の日（0..89）の暦の述語＝整数だけ（浮動小数なし）。回す順序は呼び手のまま。
     public static bool IsQuarterStartDay(int dayInQuarter) => dayInQuarter == 0;
     public static bool IsQuarterEndDay(int dayInQuarter) => dayInQuarter == QuarterEndDayIndex;
     public static bool IsMonthStartDay(int dayInQuarter) => dayInQuarter % DaysPerMonth == 0;

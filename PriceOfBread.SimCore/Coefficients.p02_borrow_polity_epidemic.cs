@@ -15,8 +15,8 @@ public sealed partial class Coefficients
     public double CrimeBase = 0.01;              // 秩序が完全に崩れた時の月次窃盗率の上限（被害者の基数に掛ける率・基数は下の CrimeVictimBasis）
     public double CrimeMilitancyWeight = 1.0;    // 犯罪率に効く「貧しく不満な大衆」の重み（闘争度×不充足）
     public double CrimeUrbanWeight = 0.6;        // B-4：都市化（過密スラム・匿名性・相対的剥奪）が犯罪を増幅＝犯罪率×(1+これ×都市人口比)
-    // === テーマG（社会・不満・格差・犯罪）＝**大半が有効化済み**（CorruptionLegitimacyErosion は (383) で物理削除・CrimeSatPenalty/CrimeWealthFear は (384) で削除〔犯罪→満足度の直の減算は窃盗の移しで貯蓄を通って充足に既に入る〕・StrikeMilitancyThresholdの土台のみ残／InequalityMilitancyは段2で削除）。台帳訂正2026-07-12（監査 死22）===
-    public double CriminalClassEnabled = 0.0;    // 犯罪者 POP の器の主フラグ（治安と所有の安全 段0）＝0 で犯罪者 POP を並べない（Pops.Count も Region.CriminalPopIndex=-1 も不変・厳密恒等）／>0 で州の Pops の末尾に規模 0 の犯…
+    // === テーマG（社会・不満・格差・犯罪）===
+    public double CriminalClassEnabled = 0.0;   // 犯罪者 POP の器の主フラグ（0 で犯罪者 POP を並べない・>0 で州の Pops の末尾に規模 0 の犯罪者 POP を足す）
     public double StrikeProductionHit = 0.25;     // 本国の労働争議減産（no-graduated-unrest-stages）：組合容認かつ高闘争地域でstrikeIntensity×これ だけ操業停止
     public double StrikeMilitancyThreshold = 0.5; // ストライキ開始の地域平均闘争度の中間閾値（革命未満の争議段）
     public double LaborUnionToleratedOutputMul = 0.95;  // 労働組合(容認)の工場出力乗数＝賃上げ/ストで▲5%（資本が反対する理由）
@@ -50,7 +50,7 @@ public sealed partial class Coefficients
     public double FemaleHandLaborWeight = 0.6;   // 手作業の女の 1 時間の産出÷成人男性（比）
     public double ChildHandLaborWeight = 0.35;   // 手作業の子（10〜14 歳）の 1 時間の産出÷成人男性（比）
     public FractionPerMonth WomenRightsFollowSpeed = FractionPerMonth.FromMonth(0.15);  // 法の浸透の月次収束速度＝女性財産権法→賃金保持(WomenWageRetention)・児童労働法→合法度(ChildLaborLegal)・実労働時間→法定上限の 3 つで共有（法は離散だが社会的確立は連続）
-    public double FemaleNeedWeight = 0.5;         // 家計困窮(1−満足)が女性の追加就労を押し上げる強さ
+    public double FemaleNeedWeight = 0.5;   // 家計困窮(1−充足)が女性の追加就労を押し上げる強さ
     public double FemaleLitFloor = 0.6;           // 賃金保持なし時の女性識字の実効係数（女子が就学を後回しにされる＝人口転換の出生率項。retention=1で1.0＝旧 WomenPropertyLaw?1:0.6 の連続版）
     public double OldLaborFactor = 0.75;   // ①Phase3：老年の労働参加率（0=完全引退〜1=フル稼働）
     public double PensionCostRatePerMonth = 0.8;         // 年金「十分」時・老年1単位あたりの月次給付（国庫→老年）
@@ -62,10 +62,10 @@ public sealed partial class Coefficients
     public double FertilityIncomeSlope = 0.15;   // 所得/発展（工業化度）で出生率が下がる幅（B-4）＝都市化・所得上昇の少子化
     public RatePerYear CrudeBirthRatePerYear = new(0.035);        // 粗出生率（年率・19世紀の実証値≈3-4%）
     // === 人口忠実度ラウンド（2026-08-21）＝「英が増えず（×1.68・帯2.6-4.3）仏が増えすぎる（×2.39・帯1.25-1.7）」の構造修正 ===
-    public double DoctorHealthcareSubstitute = 0.5;   // 2026-08-21点火（単独A/B＝人口18.6→28.6%・英×1.73→1.95[0→10%]・日30→80%・西10→30%・破綻0/10・他次元ノイズ内）
+    public double DoctorHealthcareSubstitute = 0.5;
     public double FamineExcessMortality = 0.9;          // 2026-10-01 (143) 飢えの超過死亡の絶対の率（年率・飢えの深さ1＝充足0 のとき）＝飢えた POP の月の超過死亡＝これ÷12×深さ^FamineExcessMortalityExponent×規模
     public double FamineExcessMortalityExponent = 4.0; // 2026-10-01 (143) 飢えの超過死亡の凸さ（飢えの深さの指数）＝史実の飢饉の死は栄養の不足に強く凸（浅い慢性の不足は病気との相乗で少し・深い不足は数か月で死ぬ）
-    public double FamineDeathFillFloor = 0.8;          // 旧・連続(1−ff)重みは平均をわずかに下回るだけの州に恒常的な偽陽性の超過死亡を配っていた
+    public double FamineDeathFillFloor = 0.8;   // 飢饉の超過死亡を配る食の充足の床
     public double FamineMigrationFillGate = 0.8;       // 飢えの超過死亡の門 FamineDeathFillFloor と値は同じ 0.8 だが別の係数＝片方を較正し直してももう片方は動かない（旧は1本が2つの意味を持っていた）
     public double FamineGateReturnsRural = 1;          // (1283) 2026-11-22 に 1（腕 B の木）。0＝飢えの門は流れを 0 にするだけ／1＝門が掛かった月に移る値打ちの g が負なら Mobility×g×都市の規模で都市→農村へ
     public double WeatherBandVariation = 0.12;     // 緯度帯天候の振幅（±12%＝帯全体の豊凶）
@@ -81,13 +81,13 @@ public sealed partial class Coefficients
     public double EpidemicWarTransmit = 0.85;    // 戦争＝距離に依らない強制的な濃厚接触（軍営・前線・補給線・復員兵）＝最強の伝播経路（スペイン風邪1918型）
 
     // --- 需要の階層（エンゲルの法則）と固執資材（§C 恐慌の社会的増幅）---
-    public double DailyNeedWeight = 0.5;         // 日用品の満足度の台帳での重み
+    public double DailyNeedWeight = 0.5;   // 日用品の充足の台帳での重み
     public double LuxuryNeedWeight = 0.2;   // ＝買えない嗜好品は台帳に1ビットも載らず（罰にならない）、買えた嗜好品だけが比を1へ引き上げる（上振れ）
     public double ReservationWageFallPerDay = 0.25;    // 留保賃金が下方の目標へ追従する 1 日あたりの速度（小さいほど賃下げに抗う＝下方硬直が強い）
     public double ReservationWageRisePerDay = 1.0;     // 留保賃金が上方の目標へ追従する 1 日あたりの速度（賃上げ＝新しい生活水準へすぐ慣れる）
     public int PriceFlowStepDays = 10;   // 式の中の速度は 1 日あたりのまま
     public int PriceOnlyStepDays = 30;   // (1400) 既定 15→30＝国内価格は月 1 回（日 29・月の締めの直前）。0＝国内価格も PriceFlowStepDays・15＝旧の既定
-    public double ServiceClosedMaxCurv = 0.01;   // 既定 0.01（S1c・同上）
+    public double ServiceClosedMaxCurv = 0.01;
 
     // --- 転職（昇格・転落）。閾値＝国民平均の1人あたり貯蓄に対する倍率＝経済規模で自動スケール ---
     public Share ClergyFloorShare = new(0.002);      // 聖職者の下限（地域人口比0.2%）
@@ -101,9 +101,9 @@ public sealed partial class Coefficients
     public double TariffRetaliation = 0.5;       // 報復関税（tariff-no-strategic-retaliation）：相手の対自国関税の超過分に比例して自国関税目標を上げ/友好低関税国に下げる偏倚
     public double TariffReactionMax = 0.25;      // 報復/相互低減で偏倚させ得る上限(±)
 
-    // --- 税制の拡張（土地税の検地台帳の錠は (383) で物理削除。所得税の天井/ラッチは2026-09-12に廃止＝行政の弱さは汚職漏れが額で表す）---
+    // --- 税制の拡張 ---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（労働者の月収2〜3に対し約5〜7%＝重い）
-    public double LordReligionStake = 1;         // c98da 器・
+    public double LordReligionStake = 1;
     public double LordIntermediaryStake = 1;     // c98da 器・(1048) c99db 本体・既定 1＝地主の政治 D-2 の旗（0＝官僚制度の専門化への旧支配層の反対は札 −1・土地改革は LordStake のまま。>0＝仲介の取り分の損〔得〕を足す）
     public double LandTaxPhiMove = 0.0;   // 0＝φ* は world.json の landTaxBasis のまま（恒等）
     public double AdminNeedPerPop = 0.04;        // 人口1単位あたりの行政の必要量

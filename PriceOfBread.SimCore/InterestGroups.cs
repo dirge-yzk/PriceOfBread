@@ -67,7 +67,7 @@ public static class InterestGroups
         => p.Closed ? closedMul
                     : FranchiseVoice(p, s, c) / 0.5;
 
-    /// <summary>選挙権の段による声の門（近代エリートは Census から・その他は AdultMale から）。Politics・Parliament・FranchiseVoice の同じ式の 1 本化（A2-08）。</summary>
+    /// <summary>選挙権の段による声の門（近代エリートは Census から・その他は AdultMale から）。Politics・Parliament・FranchiseVoice の同じ式。</summary>
     internal static double SuffrageGate(Suffrage s, bool modernElite, Coefficients c)
         => modernElite ? (s >= Suffrage.Census ? 1.0 : c.ModernEliteSubCensusVoice)
                        : (s >= Suffrage.AdultMale ? 1.0 : 0.0);

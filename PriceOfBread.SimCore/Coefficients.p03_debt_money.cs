@@ -14,17 +14,17 @@ public sealed partial class Coefficients
     public double ClergyAttractThreshold = 2.5;  // 聖職者の魅力閾値（平均比の豊かさ）
     public RatePerQuarter ClergyJoinRatePerQuarter = new(0.004);        // 下層→聖職者の四半期移動率（宗教学校の社会のみ）
     public RatePerQuarter ClergyExitRatePerQuarter = new(0.004);        // 0で退出なし
-    // --- 国家間移民（豊かさの引力で大衆が移る・ゼロサム＝人はゲームの外から来ない。回1-2・2026-09-27 に世界プール WorldMigrationPoolFrac を削除）---
+    // --- 国家間移民（豊かさの引力で大衆が移る・ゼロサム＝人はゲームの外から来ない）---
     public double EmigrationRate = 0.004;        // 機会差1.0あたりの四半期流出率
     public RatePerQuarter EmigrationMaxPerQuarter = new(0.003);     // 四半期の流出上限（人口割合）＝大量流出の暴走防止
     public double RegionalDistanceHalf = 4000.0; // 表示専用（地図の交易重力円）・力学には効かない
     public double FiscalCapacitySmoothing = 0.15; // 裁量余剰(FiscalCapacityPerMonth)EMAの平滑速度（豊作/恐慌の振れをならす）
-    public FractionPerQuarter GdpTrendSmoothing = FractionPerQuarter.FromQuarter(0.18);       // トレンドGDP(GdpTrend)EMAの平滑速度（旧 World直書き0.18。GdpDrawdown/恐慌予兆の基準）
-    public double InflationExpectationSmoothing = 0.34; // 期待インフレ(ExpectedInflationPerYear)EMAの平滑速度（旧 World直書き0.34）
+    public FractionPerQuarter GdpTrendSmoothing = FractionPerQuarter.FromQuarter(0.18);   // トレンドGDP(GdpTrend)EMAの平滑速度（GdpDrawdown・恐慌予兆の基準）
+    public double InflationExpectationSmoothing = 0.34;   // 期待インフレ(ExpectedInflationPerYear)EMAの平滑速度
     public Share AdminBudgetFrac = new(0.5);          // 行政＝歳入シェア（行政費スライダー×これ×歳入）
-    public double MilitaryCadrePayRatio = 1.0;   // 旧の式〔0＝固定額を割り当てる〕は物理削除
+    public double MilitaryCadrePayRatio = 1.0;
     public Share WelfareRevenueShare = new(0.8);      // 福祉＝歳入シェア（社会保障スライダー×これ×歳入が給付の上限）
-    public double StateMonopolyMargin = 0.30;   // 旧＝App の GameViewModel.Production.cs の TaxOnRate=0.30（チェックした材に乗る唯一の率）
+    public double StateMonopolyMargin = 0.30;   // チェックした材に乗る唯一の率
     public double StateMonopolyLeakMax = 0.6;   // 仏の総徴税請負（塩税・aides・煙草）約2億リーヴル÷課された財の消費 約7億＝約28%＝据え置き
     public Share TitheRate = new(0.05);              // 十分の一税（教会税）：大衆（非特権・非兵士）の所得のこの割合を聖職者が受け取る（pop→聖職者の移転＝保存）
     public double HealthFillCapacityBonus = 0.05; // 医療（医者の役務）の消費が人口扶養力に与える上乗せ（小さく・創発の味付け）
@@ -41,14 +41,14 @@ public sealed partial class Coefficients
     public double PromotionPremium = 1.5;        // 転職に要る給与倍率（機会費用＋資格取得の壁＝現状維持バイアス。雇用枠は廃止＝職の需給は給与が表現する）
     public RatePerQuarter ArtisanDeclineRatePerQuarter = new(0.01);     // 駆動は昇格①と同じ所得差の言語
     public RatePerQuarter JobSearchRatePerQuarter = new(0.025);         // 同階級のもっともマシな職へ資格（識字×高等教育）の按分で転職し、駄目なら1段下の最良職へ降格
-    public double JobPoolTemperature = 0.15;     // 値はMigrationTemperature同値
+    public double JobPoolTemperature = 0.15;   // MigrationTemperature と同じ値
     // --- 社会移動リアリティ監査 2026-08-15（docs/202608/20260815_社会移動リアリティ監査_部分完了.md・点火状況は各行参照・点火は1本1バッチのA/B）---
     public RatePerQuarter PettyEntryRatePerQuarter = new(0.02);             // >0でプールJobGate(職人)にも同じ元手ゲート＝「無一文の失業者が工房主」の非一貫を閉鎖
     public double SerfGateCoversPool = 0.0;   // ＝農奴が「職探し」なら都市へ入れる
     public double JobSearchUsesEma = 0.02;           // プール流入の駆動を瞬間UでなくU多年EMAへ＝循環失業は滞留して闘争度になり（Politics既存）、慢性失業だけが職業転換を駆動（手織工の遅さと恐慌の怒りが同じ係数から分岐）
     public double MinorityPenaltyModernBlend = 0.5;  // 開かれた社会ほど法的障壁が畳まれ慣行が残る（ユダヤ人解放の年代差が政体・社会構成から出る＝国名条件なし）
     // --- 作者裁定2026-08-16（同監査 rank7/8/12・点火状況は各行参照・実装は Meritocracy.cs・点火は1本1バッチのA/B）---
-    public double FallAnchorReform = 0.3;            // カナリア二分探索で崖は0.4と0.5の間＝崖の直下を避けて0.3（テスト緑側の余裕）
+    public double FallAnchorReform = 0.3;   // 崖の直下を避ける値（崖は 0.4 と 0.5 の間）
 
     // --- 信用・銀行（§2.5.1／§9-G・段4）---
     public double CreditMultiplier = 3.0;     // 信用乗数（1/準備率）
@@ -130,12 +130,12 @@ public sealed partial class Coefficients
     public double CapitalDemandScale = 0.02;         // 流入需要＝(収益率−世界平均)×名目GDP×これ（吸収力＝経済規模）
     public Share CapitalExportFrac = new(0.10);          // 資本余剰国が対外投資に回す投資家貯蓄の割合
     public RatePerQuarter CapitalDividendRatePerQuarter = new(0.02);        // 外資への四半期配当率（ForeignCapitalIn に対し・本国へ送金＝外資のコスト）
-    public double CapitalDividendFromHostRent = 0;   // 確証なし（形 B は AI の推奨・金利生活者のポンプの同族の読み手 (794)）
+    public double CapitalDividendFromHostRent = 0;
     public RatePerQuarter CapitalFlightRatePerQuarter = new(0.15);          // 資本逃避：毎四半期 ForeignCapitalIn×これ×(1−信用) が本国送還（信用崩壊で急増）
     public double CapitalContagion = 0.6;            // 伝染：危機国の割合×これだけ世界の資本意欲が縮む（サドンストップ）
     public double CapitalCreditFloor = 0.5;          // 信用の床：収益率＝伸びしろ×(これ+(1−これ)×信用)
     public double TreatyPortWinnerDistanceKm = 6000;  // 勝者と敗者がこれ以上離れていたら属国化しない（遠隔地の属国は統治できない）
-    public Share TreatyPortLapseRatio = new(0.5);         // 0＝1命令も走らない厳密恒等（片道ラチェット）
+    public Share TreatyPortLapseRatio = new(0.5);   // 失効の比の分母（片道の失効）
     public double TreatyPortReparationMult = 2.5;     // 条約港の講和での賠償倍率（「多額の賠償金」＝属国化の代わりに金と通商特権を取る）
     public double TradeBiasStrength = 0.25;   // 敷居を動かす幅（世界価格比）
     public int TradeCheapSellSubsidy = 0;   // 売り手は満額を受け取り、差 s×積出し価格×r は売り手の国庫が出す（輸出奨励金・r＜1 の不足は売り手が食う）
@@ -143,7 +143,7 @@ public sealed partial class Coefficients
     public double LandDiminishExponent = 0.7;       // landFactor=min(1,(耕地/農村人口)^これ)
 
     // --- 国際・世界市場（§5.1・段4d）---
-    public double ResourceScarcityScale = 1.0;   // 検証する主張＝「実在する定義の穴は植民地財が二国間交易にも貿易統計にも一切入らないことだけ（規模は数%）」
+    public double ResourceScarcityScale = 1.0;   // 希少な産地の賦存の倍率
     public double ResourceEndowmentScale = 1.0;
     public double TransportMargin = 0.18;   // 前鉄道の道路/河川は高コスト
 }

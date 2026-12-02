@@ -226,7 +226,7 @@ public static partial class Instruments
 
     /// <summary>
     /// 段 3-0 の定義（純関数）：σraw＝ρ×U×T÷(必要量×人数)・x＝σraw×f・D＝GoodNeed×min(1,x)（σraw≦1 かつ f＝1 の時だけ今の sub と同じ）・Q＝GoodNeed×x・E＝GoodNeed×max(0,x−1)。
-    /// Lneed_f＝必要量×人数÷(ρ×T×f̄)・s_E＝ΣE×q×売れ行き÷ΣE×q（ΣE＝0 なら 0）。rho が nan なら全て nan。技術の括弧（案 C の影）の列は技術水準の読み手の番人（TechLevelRemovalTests）と衝突するため 3-2 の線へ回した。
+    /// Lneed_f＝必要量×人数÷(ρ×T×f̄)・s_E＝ΣE×q×売れ行き÷ΣE×q（ΣE＝0 なら 0）。rho が nan なら全て nan。
     /// </summary>
     internal static S3Row SubstS3Calc(double rho, double u, double t, double cap, double size, System.ReadOnlySpan<S3Staple> st)
     {

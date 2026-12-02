@@ -83,7 +83,7 @@ public static class MarketFlow
                         mwFloor = MinimumWageFloor.AbsFloor(region, gi, wrp * effWageMax, minWage);
                         if (cost is not null) cost[CostLedger.MinimumWageBasketScans] += region.Goods.Count + region.Producers.Count;
                     }
-                    bool laborClosed = h > 1;   // (1175) 帯の床の撤去（旗 LaborBandFloorOffGate 既定 1 を焼いた）
+                    bool laborClosed = h > 1;   // 帯の床は置かない
                     double P = m.Price, RW = m.ReservationWage;
                     int run = 0;
                     while (run < h)
@@ -162,7 +162,7 @@ public static class MarketFlow
             else
             {
                 double rp = System.Math.Max(good.RefPrice * pl, Eps);
-                double demandRaw = totalDemand + m.LastExport;   // (1175) 輸出も値段に映る（旗 PriceLawSeesExports 既定 1 を焼いた・需給差の需要の側に前の月の輸出を足す・在庫の目標には入れない）
+                double demandRaw = totalDemand + m.LastExport;   // 輸出も値段に映る（需給差の需要の側に前の月の輸出を足す・在庫の目標には入れない）
                 double P0 = m.Price;
                 bool pinned = !(supply > Eps * demandRaw) && P0 > rp;
                 if (closedGoods)

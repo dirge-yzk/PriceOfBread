@@ -71,7 +71,7 @@ public static class Territory
         => c.MigrationDistanceScale > 0 ? 1.0 / (1.0 + km / c.MigrationDistanceScale) : 1.0;   // (1408) 項 6：時代の伸縮の因子 EraFactor（常に 1.0）を外した
 
     internal static double EntryFrictionTerm(double km, double worldTech, Coefficients c)
-        => c.MigrationDistanceScale > 0 ? c.TransportFriction * km / c.MigrationDistanceScale : 0.0;   // (1408) 項 6：同上
+        => c.MigrationDistanceScale > 0 ? c.TransportFriction * km / c.MigrationDistanceScale : 0.0;
 
     private static double Movable(Region src, int dstClasses)
     {
@@ -83,7 +83,7 @@ public static class Territory
 
     private static double ReceiveScale(Region dst, double planned, Coefficients c)
     {
-        double cap = (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst, c) * AbsorbFoodHousing(dst, c)).Value;   // (1436) 行き先の空き×率×(食×住居)^指数（(1455) で旧の形〔行き先の人口×AbsorbCap〕を消した）
+        double cap = (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst, c) * AbsorbFoodHousing(dst, c)).Value;   // 行き先の空き×率×(食×住居)^指数
         return planned <= cap ? 1.0 : cap > 0 ? cap / planned : 0.0;
     }
 

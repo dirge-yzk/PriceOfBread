@@ -52,11 +52,11 @@ public sealed partial class InternationalMarket
                     if (!Sells(pr, rr, goodId)) continue;
                     double amt = amount * (Math.Max(0, pr.Output) / totalOut);
                     if (!(amt > 0)) continue;
-                    bool insOn = Instruments.On;   // (1228) 計器の旗の読みを 1 本に（OnDoubleReadScanTests の表の 4 のまま）
+                    bool insOn = Instruments.On;
                     if (coef.UnionBargaining > 0 && insOn) Instruments.SbExport(w, amt, pr.BuysLabor && !pr.IsRgo);
                     double rent = EconomyStep.RentShareOf(pr, rr, coef) * amt;
                     double wages = amt - rent;
-                    // (1228) 記帳：代金を生産者の帳へ（売上に amt・費用に賃金の分＝損益の増えは地代〔国の取り分を含む〕）。お金の移しは下のまま。
+                    // 記帳：代金を生産者の帳へ（売上に amt・費用に賃金の分＝損益の増えは地代〔国の取り分を含む〕）。お金の移しは下のまま。
                     double revBefore = pr.LastRevenue, costBefore = pr.LastCost;
                     if (coef.PaySalesToProducerBook > 0 && wages >= 0) { pr.LastRevenue += amt; pr.LastCost += wages; }
                     if (insOn) Instruments.PaysaleAlloc(w, pr, amt, wages, revBefore, costBefore, minted, from.W is null && from.Pops is null);
@@ -103,9 +103,9 @@ public sealed partial class InternationalMarket
         if (buyer is not null && pay > buyer.Savings.Value) { pay = Math.Max(0, buyer.Savings.Value); buy = pay / m.Price; }
         if (buy <= 1e-9) return 0;
         m.Stock -= buy;
-        if (buyer is null && !(w.Coef.StateProcureAsSold > 0)) m.LastExport += buy;   // (1336) c140sp 旗 StateProcureAsSold 1：国家の購入（buyer null）も国内の買い手と同じく LastSold へ（造幣の引き取りと同じ）＝値段の式の需要の側が want（LastDemand）と buy（LastExport）で 2 回数えない
+        if (buyer is null && !(w.Coef.StateProcureAsSold > 0)) m.LastExport += buy;   // 国家の購入（buyer null）も国内の買い手と同じく LastSold へ（値段の式の需要を 2 回数えない）
         else m.LastSold += buy;
-        if (buyer is null) Instruments.StProcIfOn(w, want, buy, m.Price);   // (1336) stproc_s の受け口（中で Instruments.On を読む）
+        if (buyer is null) Instruments.StProcIfOn(w, want, buy, m.Price);   // stproc_s の受け口（中で Instruments.On を読む）
         PaySales(buyer is null ? (w, null) : (w, [buyer]), r, g, pay, w, cat, routeFile: routeFile, routeLine: routeLine);
         return buy;
     }

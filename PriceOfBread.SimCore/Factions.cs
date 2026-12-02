@@ -7,7 +7,7 @@ public sealed class FactionState
     public int Ideo;
     public double Size;
     public double AvgMilitancy;
-    public double FightHeads;   // (1435) 戦う頭数 Σ_{p∈組} N_p M_p（π を掛けない・Factions.Step が書く・旗 FactionStrengthByMilitancy 1 の強さが読む）
+    public double FightHeads;   // 戦う頭数 Σ_{p∈組} N_p M_p（π を掛けない・Factions.Step が書く・旗 FactionStrengthByMilitancy 1 の強さが読む）
     public double Cohesion;
     public double Rejections;
     public double EquipFill = 1.0;
@@ -39,7 +39,7 @@ public static class Factions
             if (st is null) { st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); }
             st.Size = size; st.AvgMilitancy = milSum / size;
             double fight = extras[ci].Fight; st.FightHeads = fight;
-            if (c.FactionStrengthByMilitancy > 0) st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // (1435) 旗 1＝闘争度の重みの平均
+            if (c.FactionStrengthByMilitancy > 0) st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // 旗 1＝闘争度の重みの平均
             double consc = consciousnessByBloc[bloc] ??= BlocConsciousness(w, bloc);
             double growth = c.FactionCohesionGrowth * (0.5 + consc);
             st.Cohesion = PoliticalQuantities.Clamp01(PoliticalQuantities.Toward(st.Cohesion, 1.0, growth));
@@ -80,7 +80,7 @@ public static class Factions
                     w.LogAdd($"{w.Year} {DisplayName(small)}が{DisplayName(big)}に合流した");
                 }
         }
-        if (Instruments.On) { Instruments.PrdfObserve(w, observed, totalPop); Instruments.Facfloor2Observe(w); }   // (1435) facfloor2_s
+        if (Instruments.On) { Instruments.PrdfObserve(w, observed, totalPop); Instruments.Facfloor2Observe(w); }   // facfloor2_s
     }
 
     public static string DisplayName(FactionState f) =>
