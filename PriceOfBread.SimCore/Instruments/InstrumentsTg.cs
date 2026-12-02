@@ -72,7 +72,7 @@ internal static class Tg
         Invfin = Instruments.Wants("invfin_s") || Instruments.Wants("invfinr_s");   // (1478)
         LawGate = Instruments.Wants("lawgate_s");
         Lw = Instruments.Wants("labor_s");
-        Lwk = Instruments.Wants("age_s") || Instruments.Wants("lwk_s") || Instruments.Wants("pop_s") || Instruments.Wants("rdh_s") || Instruments.Wants("urx_s") || Instruments.Wants("urxpd_s") || Instruments.Wants("urxrt_s");
+        Lwk = Instruments.Wants("lwk_s") || Instruments.Wants("pop_s") || Instruments.Wants("rdh_s") || Instruments.Wants("urx_s") || Instruments.Wants("urxpd_s") || Instruments.Wants("urxrt_s");
         Mintcap = Instruments.Wants("mintcap_s") || Instruments.Wants("mintreg_s");
         PopClose = Instruments.Wants("popclose_s");
         Paysale = Instruments.Wants("paysale2_s");

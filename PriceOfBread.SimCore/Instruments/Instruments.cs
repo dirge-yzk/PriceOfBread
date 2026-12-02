@@ -198,7 +198,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? Consf; public bool ConsfHeader;                     // Consf〔履歴 Instruments.cs#70〕
         public System.IO.StreamWriter? Port; public bool PortHeader;                       // Port〔履歴 Instruments.cs#71〕
         public System.IO.StreamWriter? PopS; public bool PopSHeader;                       // PopS〔履歴 Instruments.cs#74〕
-        public System.IO.StreamWriter? AgeS; public bool AgeSHeader;                       // AgeS〔履歴 Instruments.cs#75〕
         public System.IO.StreamWriter? Fm; public bool FmHeader;                           // Fm〔履歴 Instruments.cs#76〕
         public System.IO.StreamWriter? Sca; public bool ScaHeader;                         // Sca〔履歴 Instruments.cs#77〕
         public System.IO.StreamWriter? TrBin, TrRoute, TrNat, TrStat; public bool TrHeader; public System.IO.StreamWriter? TrRail;   /* TrStat〔履歴 Instruments.cs#79〕 */   // TrStat〔履歴 Instruments.cs#80〕
@@ -1772,7 +1771,6 @@ public static partial class Instruments
         sk.Consf?.Dispose(); sk.Consf = null;   // Dispose〔履歴 Instruments.cs#372〕
         sk.Port?.Dispose(); sk.Port = null;   // Dispose〔履歴 Instruments.cs#373〕
         sk.PopS?.Dispose(); sk.PopS = null;   // Dispose〔履歴 Instruments.cs#376〕
-        sk.AgeS?.Dispose(); sk.AgeS = null;   // Dispose〔履歴 Instruments.cs#377〕
         sk.Fm?.Dispose(); sk.Fm = null;       // Dispose〔履歴 Instruments.cs#378〕
         sk.Sca?.Dispose(); sk.Sca = null;     // Dispose〔履歴 Instruments.cs#379〕
         sk.TrBin?.Dispose(); sk.TrBin = null; sk.TrRoute?.Dispose(); sk.TrRoute = null; sk.TrNat?.Dispose(); sk.TrNat = null; sk.TrStat?.Dispose(); sk.TrStat = null; sk.TrRail?.Dispose(); sk.TrRail = null;   /* Dispose〔履歴 Instruments.cs#381〕 */   // Dispose〔履歴 Instruments.cs#382〕

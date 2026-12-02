@@ -163,9 +163,6 @@ public static partial class Instruments
     /// 旧の名前（deathsBand{b}K・mu{b}PerYear）はこの木では出ない。〔履歴 InstrumentsPop.cs#7〕
     /// </summary>
     internal static string PopBandTag(AgeLayout l, int b) => ((int)l.Lower[b]).ToString(System.Globalization.CultureInfo.InvariantCulture);
-    /// <summary>
-    /// 層 b の上端は新しい表 age_s の下端・上端で読む。〔履歴 InstrumentsPop.cs#8〕
-    /// </summary>
     static readonly string PopHeader = "scope\tquarter\tyear\tnationUid\tnation\tclassId\tclassName\tmonthsCount\t"
         + "popK\tpopMeanK\tshare0to14\tfertileWomenShare\tshare60plus\t"
         + "birthsK\tdeathsNormalK\tdeathsFamineK\tdeathsOtherK\twarDeadK\tcbrPerMille\tcdrPerMille\tcdrNormalPerMille\t"
@@ -185,12 +182,10 @@ public static partial class Instruments
         // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む＝DemographicStep が回す集合と同じ）
         var cls = new PopCls[NC]; var names = new string?[NC];
         double popK = 0, w0014 = 0, wFert = 0, w60 = 0, oldSz = 0;
-        var lay = Pop.Layout; var bandStock = new double[lay.Bands];   // lay〔履歴 InstrumentsPop.cs#9〕
-        double aWork = 0, aOld65 = 0;
+        var lay = Pop.Layout;   // lay〔履歴 InstrumentsPop.cs#9〕
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
             if (p.IsSoldier) continue;
-            { var ag = p.Ages; double sz0 = p.Size; for (int b2 = 0; b2 < lay.Bands; b2++) bandStock[b2] += sz0 * (ag[2 * b2] + ag[2 * b2 + 1]); aWork += sz0 * p.AgeShare(15, 65); aOld65 += sz0 * p.AgeShare(65, double.PositiveInfinity); }
             int k = (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
             var cl = cls[k] ??= new PopCls(); names[k] ??= p.ClassName;
             double s = p.Size;
@@ -314,23 +309,7 @@ public static partial class Instruments
             sk.PopS.WriteLine(sb.ToString());
         }
 
-        // 旗（POB_AGE_BANDS）に依らず出す。〔履歴 InstrumentsPop.cs#12〕
-        sk.AgeS ??= Open("age", seed);
-        if (!sk.AgeSHeader) { sk.AgeS.WriteLine(AgeHeader); sk.AgeSHeader = true; }
-        string ahead(string scope) => string.Join('\t', scope, I(q), I(year), I(st.Uid), nation);
-        double bandSum = 0; foreach (var x in bandStock) bandSum += x;
-        for (int b = 0; b < lay.Bands; b++)
-        {
-            double upper = b < lay.Bands - 1 ? lay.Upper[b] : double.PositiveInfinity;
-            sk.AgeS.WriteLine(ahead("B") + '\t' + string.Join('\t', I(b), F(lay.Lower[b]), F(upper), F(bandStock[b]), F(a.BandExposure[b] / 12.0), F(a.BandDeaths[b]), F(b == 0 ? a.Births : 0.0), F(mu[b]))
-                + new string('\t', 9));
-        }
-        bool infantBand = lay.Width[0] == 1.0;
-        sk.AgeS.WriteLine(ahead("N") + new string('\t', 8) + '\t' + string.Join('\t', I(lay.Bands), F(popK), F(bandSum - popK), F(w0014 / popK), F(aWork / popK), F(w60 / popK), F(aOld65 / popK),
-            infantBand && a.Births > 0 ? F(a.BandDeaths[0] / a.Births) : "nan", infantBand ? F(bandStock[0] / popK) : "nan"));
         a.Clear(w);
     }
 
-    const string AgeHeader = "scope\tquarter\tyear\tnationUid\tnation\tbandIndex\tlowerAge\tupperAge\tcountK\tpersonYearsK\tdeathsK\tbirthsK\tmuPerYear\t"
-        + "bands\tpopK\tsumBandsMinusPopK\tshare0to14\twork15to64Share\told60plusShare\told65plusShare\tinfantDeathsPerBirth\tinfantShare";
 }
