@@ -13,7 +13,6 @@ internal static class Tg
     internal static bool Capskip = true;
     internal static bool Cess = true;
     internal static bool Clock = true;
-    internal static bool Cpwd = true;
     internal static bool Dipcool = true;
     internal static bool Discontent = true;
     internal static bool Divhost = true;
@@ -41,7 +40,6 @@ internal static class Tg
     internal static bool Sb = true;
     internal static bool Scalars = true;
     internal static bool Sf = true;
-    internal static bool SilverParity = true;
     internal static bool Silverst = true;
     internal static bool SoldierVac = true;
     internal static bool Subst = true;
@@ -64,7 +62,6 @@ internal static class Tg
         Capskip = Instruments.Wants("capskip_s");
         Cess = Instruments.Wants("cess_s") || Instruments.Wants("cessp_s");
         Clock = Instruments.Wants("clock_s");
-        Cpwd = Instruments.Wants("cpwd_s") || Instruments.Wants("cpwdft_s") || Instruments.Wants("cpworld_s");
         Dipcool = Instruments.Wants("dipcool_s");
         Discontent = Instruments.Wants("dcont_s");
         Divhost = Instruments.Wants("divhost_s");
@@ -92,7 +89,6 @@ internal static class Tg
         Sb = Instruments.Wants("sbr_s") || Instruments.Wants("sbrreg_s") || Instruments.Wants("sbu_s");
         Scalars = Instruments.Wants("scalars_s");
         Sf = Instruments.Wants("sf_s");
-        SilverParity = Instruments.Wants("silverpar_s");
         Silverst = Instruments.Wants("silverst_s") || Instruments.Wants("silverwt_s");
         SoldierVac = Instruments.Wants("soldiervac_s");
         Subst = Instruments.Wants("subst_s");

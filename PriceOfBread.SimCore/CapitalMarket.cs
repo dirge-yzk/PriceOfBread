@@ -101,19 +101,19 @@ public static class CapitalMarket
                     }
                 }
             }
-            if (Instruments.On) { Instruments.CpwdMark(nations, i, 0, flightTotal); Instruments.InvfinMark(nations, i, 1); }
+            if (Instruments.On) Instruments.InvfinMark(nations, i, 1);
             double flight = System.Math.Min(w[i].ForeignCapitalIn.Value, (w[i].ForeignCapitalIn * c.CapitalFlightRatePerQuarter.Value * (1.0 - cred[i])).Value);
             double fciPreFlight = w[i].ForeignCapitalIn.Value, ftPreFlight = flightTotal;
             if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); }
             if (flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];
-            if (Instruments.On) { Instruments.CpwdMark(nations, i, 1, flightTotal); Instruments.InvfinMark(nations, i, 2); }
+            if (Instruments.On) Instruments.InvfinMark(nations, i, 2);
             double divFci0 = w[i].ForeignCapitalIn.Value, divSav0 = Instruments.On ? InvestorSavings(w[i]) : 0; double div = c.CapitalDividendFromHostRent > 0 ? HostRentDividend(w[i]) : (w[i].ForeignCapitalIn * c.CapitalDividendRatePerQuarter.Value).Value;
             double divPaid0 = 0; if (div > 1e-9) { divPaid0 = TakeGold(w[i], div); taken[i] += divPaid0; } if (Instruments.On) Instruments.DivhostRecord(nations, i, e[i], divFci0, divSav0, div, divPaid0);
             { double divWo = System.Math.Min(div - divPaid0, w[i].ForeignCapitalIn.Value); if (divWo > 1e-9) { double fciPreWo = w[i].ForeignCapitalIn.Value; w[i].ForeignCapitalIn -= new MoneyStock(divWo); flightTotal += (fciPreWo - w[i].ForeignCapitalIn.Value) * e[i]; } }
-            if (Instruments.On) { Instruments.CpwdRow(nations, i, divPaid0, flightTotal); Instruments.InvfinMark(nations, i, 3); }
+            if (Instruments.On) Instruments.InvfinMark(nations, i, 3);
         }
         ProbeDiff("逃避配当");
-        if (Instruments.On) { Instruments.CpwdOwner(nations, 0); Instruments.InvfinStage(nations, 0); }
+        if (Instruments.On) Instruments.InvfinStage(nations, 0);
         double abroadSum = 0, backTotal = 0, takenSum = 0; for (int i = 0; i < n; i++) { abroadSum += (w[i].CapitalAbroad * e[i]).Value; backTotal += taken[i] * e[i]; takenSum += taken[i]; }
         if (abroadSum > 1e-9 && backTotal + flightTotal > 1e-9)
         {
@@ -130,7 +130,7 @@ public static class CapitalMarket
         else if (takenSum > 1e-9)
             for (int i = 0; i < n; i++)
                 if (taken[i] > 0) GiveGold(w[i], taken[i]);
-        if (Instruments.On) { Instruments.CpwdOwner(nations, 1); Instruments.InvfinStage(nations, 1); }
+        if (Instruments.On) Instruments.InvfinStage(nations, 1);
         ProbeDiff("還流");
 
         var demand = new double[n]; var supply = new double[n];
@@ -171,7 +171,7 @@ public static class CapitalMarket
                 }
         }
         ProbeDiff("新規フロー");
-        if (Instruments.On) { Instruments.CpwdEnd(nations); Instruments.InvfinStage(nations, 2); }
+        if (Instruments.On) Instruments.InvfinStage(nations, 2);
 
         double intPool = 0, intPaid = 0;
         for (int i = 0; i < n; i++) { intPool += w[i].ForeignIntPaidThisQuarter * e[i]; intPaid += w[i].ForeignIntPaidThisQuarter; w[i].ForeignIntPaidThisQuarter = 0; }

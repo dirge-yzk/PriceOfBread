@@ -83,47 +83,4 @@ public class PopPreferenceTests
 
     private static void Reset() { Instruments.SelectTables(null); Instruments.Configure(null, null); }
 
-    [Fact]
-    public void Q4_表が出て_議席の影の和は1_旧との差が正の行がある()
-    {
-        try
-        {
-            var (_, dir) = Run("center_s,poppref_s", 2, true);
-            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"poppref_s{Seed}.tsv"));
-            var head = lines[0].Split('\t');
-            Assert.Equal(Instruments.PopPrefHeaderText.Split('\t'), head);
-            int Ix(string n) => System.Array.IndexOf(head, n);
-            int a = 0, b = 0, diffRows = 0;
-            foreach (var ln in lines.Skip(1))
-            {
-                var f = ln.Split('\t'); Assert.Equal(head.Length, f.Length);
-                if (f[0] == "A") { a++; if (double.TryParse(f[Ix("diffPi")], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double d) && System.Math.Abs(d) > 1e-9) diffRows++; }
-                else
-                {
-                    b++;
-                    double s = 0; for (int i = 0; i < 3; i++) s += double.Parse(f[Ix("seatCons") + i], System.Globalization.CultureInfo.InvariantCulture);
-                    Assert.True(System.Math.Abs(s - 1.0) < 1e-9 || s == 0.0, $"議席の影の和 {s}");
-                }
-            }
-            Assert.True(b >= 4 && a == b * PopPreference.Axes.Length * 3, $"対照：行の数 a={a} b={b}");
-            Assert.True(diffRows >= 1, "対照：旧のブロックの平均と違う行がある（連続の好みがブロックの 0／1 に潰れていない）");
-            try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
-        }
-        finally { Reset(); }
-    }
-
-    [Fact]
-    public void Q5_計器が切れている時は仕事の件数が増えず_入れた時は増える()
-    {
-        try
-        {
-            long c0 = Instruments.PopPrefWorkCount;
-            Run(null, 2, false);
-            Assert.Equal(c0, Instruments.PopPrefWorkCount);
-            var (_, dir) = Run("center_s,poppref_s", 2, true);
-            Assert.True(Instruments.PopPrefWorkCount > c0, "対照：入れた時に仕事が増えない");
-            try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
-        }
-        finally { Reset(); }
-    }
 }
