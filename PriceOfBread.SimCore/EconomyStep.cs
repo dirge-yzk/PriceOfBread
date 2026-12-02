@@ -1537,7 +1537,7 @@ public static class EconomyStep
                     priceFactor = Math.Clamp(selfFactor, coef.PriceFactorMin, elasMax);
             }
             if (!needless) consumedGoods++;
-            if (insEnt is not null && !needless) insEnt.GoodBegin(gi, staple || foodNonStaple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // foodNonStaple〔履歴 EconomyStep.cs#212〕
+            if (insEnt is not null && !needless) insEnt.GoodBegin(staple || foodNonStaple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // foodNonStaple〔履歴 EconomyStep.cs#212〕
             int pIdx = -1;   // 阿片の困窮ゲートが前月の補給の充足（lastSupply）を引く添字
             bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi] && !habit.Forms) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
             if (!needless)
@@ -1592,7 +1592,7 @@ public static class EconomyStep
                     demand = Math.Min(desired, affordable);
                     if (BudgetBindDiag.On) BudgetBindDiag.Row(world, staple ? 0 : good.Tier == GoodTier.Daily ? 1 : 2, !good.NonTradeable && !good.IsColonial, desired, demand, buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
-                    if (insEnt is not null) insEnt.Want(pIdx, marketNeed * priceFactor, desired, demand, buyerPrice);   // priceFactor〔履歴 EconomyStep.cs#227〕
+                    if (insEnt is not null) insEnt.Want(pIdx, desired);   // priceFactor〔履歴 EconomyStep.cs#227〕
                 }
                 p.GoodDemand = demand;
                 popDemand += demand;
@@ -1671,7 +1671,6 @@ public static class EconomyStep
                         if (insure > 0 && gi == Catalog.HigherEducationId) { subsidy = pay * insure; pay -= subsidy; region.StateSpent[(int)TreasuryCat.Education] += subsidy; region.CumEducationCost += subsidy; }   // 診断の累積（UI の教育費の行・計器 educationBuyPerMonth）にも国庫の負担分を載せる
                         p.PaidPerMonth += new MoneyPerMonth(pay);
                         if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay + subsidy);   // Instruments〔履歴 EconomyStep.cs#241〕
-                        insEnt?.PayService(p.ClassId, qty, pay);   // PayService〔履歴 EconomyStep.cs#242〕
                         p.RemainingBudget -= pay;
                         revenue[gi] += subsidy > 0 ? pay + subsidy : pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。奨学金の負担分も売上（買い手の自己負担＋国庫の負担）
                         double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 1.0;
@@ -1764,7 +1763,6 @@ public static class EconomyStep
                 // 必要の無い財（上の needless）＝どの POP も買う量0・必要0＝このループは支払い・売上・国庫・台帳へ +0.0 を足し（各欄は月初に +0 から積む＝−0 にならない）、
                 //   0 の特権の取り分を捨て（Privileges.Record は正の額だけ）、充足の台帳（GoodNeed>Eps）に入らない＝回さない（作業欄は前の財の値＝読まない）。
                 int insI = -1;   // insI〔履歴 EconomyStep.cs#255〕
-                if (insEnt is not null && !needless) insEnt.PayBegin();
                 if (!needless)
                 for (int fdI = 0; fdI < region.Pops.Count; fdI++)   // region〔履歴 EconomyStep.cs#256〕
                 {
@@ -1779,7 +1777,7 @@ public static class EconomyStep
                     double pay = qty * m.Price * (1 + stateMonop + distM + monRent + guildRent) - subsidy;  // 専売＋流通マージン＋独占レント＋同業組合の上乗せ込み − 国家負担分＝popの実支払い
                     p.PaidPerMonth += new MoneyPerMonth(pay);
                     if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, qty * m.Price, qty * m.Price * (stateMonop + (monRent > 0 && !(gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count) ? monRent : 0)));   // InvestorPopIndex〔履歴 EconomyStep.cs#260〕
-                    if (insEnt is not null) insEnt.Pay(insI, qty, pay, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
+                    if (insEnt is not null) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
                     p.RemainingBudget -= pay;
                     // ⚠無いと「パン代が浮いて布を買う」＝飢饉の月に満足度が上がる符号反転（隔離プローブで 0.20→1.00）。〔履歴 EconomyStep.cs#262〕
                     if (foodTier)
@@ -1787,7 +1785,6 @@ public static class EconomyStep
                         double unfilled = p.GoodDemand - qty;
                         if (unfilled > 0) p.RemainingBudget -= unfilled * m.Price * (1 + stateMonop + distM + monRent + guildRent) - unfilled * insureBase * insure;
                     }
-                    if (insEnt is not null && foodTier && p.GoodDemand - qty > 0) insEnt.Unfilled(insI, (p.GoodDemand - qty) * m.Price * (1 + stateMonop + distM + monRent + guildRent) - (p.GoodDemand - qty) * insureBase * insure);   // GoodDemand〔履歴 EconomyStep.cs#263〕
                     revenue[gi] += qty * m.Price;             // 消費者の支払い（税・マージン抜き）を売上へ（実支払いベース＝保存の要）
                     region.StateSpent[(int)TreasuryCat.Welfare] += subsidy;             // 国家の医療費負担（国庫→生産者＝保存。pop が払わない分を国庫が補填）
                     region.StateSpent[(int)TreasuryCat.StateMonopoly] -= qty * m.Price * stateMonop;   // 専売は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent で精算＝保存）
@@ -1834,7 +1831,6 @@ public static class EconomyStep
                 }
             }
 
-            if (insEnt is not null && !needless) insEnt.GoodEnd(!(isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId)));   // HigherEducationId〔履歴 EconomyStep.cs#271〕
             m.Stock = Math.Max(0, available - sold);   // 優先配分の浮動小数点残差で極微の負になりうる（−1e−15）。非負へクランプ
             m.LastProduced = produced[gi];
             m.LastSold = sold;

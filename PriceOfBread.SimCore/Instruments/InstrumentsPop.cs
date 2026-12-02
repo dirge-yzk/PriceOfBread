@@ -151,7 +151,7 @@ public static partial class Instruments
         return (1.0 - s) / mu6 + s / mu7;
     }
 
-    // ---------------------------------------------------------------- 四半期の末（Quarter から・CeFold の前） ----------------------------------------------------------------
+    // ---------------------------------------------------------------- 四半期の末（Quarter から・CeClear の前） ----------------------------------------------------------------
 
     sealed class PopCls
     {
@@ -210,7 +210,7 @@ public static partial class Instruments
         var mu = new double[lay.Bands]; for (int b = 0; b < mu.Length; b++) mu[b] = PopMu(a, b);
         double s10 = Math.Exp(-PopS10Exponent(lay, mu));   // 率が NaN（人年 0）なら NaN。⚠8層は 10.0×μ0（旧と同じ）／11層は 1×μ0＋5×μ1＋4×μ2（10歳までの年数×その層の率）
         double l60 = PopL60(mu[lay.OldBandA], mu[lay.OldBandB]);   // 8層で層 6・7（60〜69・70以上）／11層で層 9・10（61〜70・71以上＝60歳の1年ぶんのずれは限界）
-        // ---- 籠は ce_s の供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeFold が戻す前
+        // ---- 籠は供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeClear が戻す前
         var ceC = st.CeC;
         double nBasket = 0, nSize = 0;
         if (ceC is not null) for (int k = 0; k < NC; k++) { nBasket += ceC[k * CeK + CeSWant] + ceC[k * CeK + CeSWant + 1]; nSize += ceC[k * CeK + CeSize]; }
