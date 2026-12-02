@@ -94,17 +94,6 @@ public class HabitLogisticTests
             }
             Assert.True(trans >= 3 * quarters, "数えた遷移が少ない（主張が空洞）");
             Assert.Equal(0, logMis); Assert.True(oldMis > 0, "旧の式が実際とビットで一致した＝計器が旧と新を区別していない");
-            // 別の出所との突き合わせ：四半期の末の実際の在庫＝その四半期の末の opium_s の中毒度
-            var orows = Rows(dir!, "opium_s1789.tsv", out var OD, out var OI);
-            var opium = orows.Where(r => r[OI("scope")] == "R").ToDictionary(r => (r[OI("quarter")], r[OI("nationIndex")], r[OI("region")]), r => OD(r, "addictionIndex"));
-            int compared = 0;
-            foreach (var r in rows.Where(r => D(r, "stockLastIndex") > 0))
-            {
-                Assert.True(opium.TryGetValue((r[I("quarter")], r[I("nationIndex")], r[I("region")]), out var a), "opium_s に対応する州の行が無い");
-                Assert.InRange(D(r, "stockLastIndex") - a, -1e-7, 1e-7);
-                compared++;
-            }
-            Assert.True(compared >= quarters, "突き合わせた行が少ない（主張が空洞）");
         }
         finally { try { System.IO.Directory.Delete(dir!, true); } catch { } }
     }

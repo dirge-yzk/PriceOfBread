@@ -1626,7 +1626,6 @@ public static class EconomyStep
             if (habit.Forms)
             {
                 double perCapita = totalPop > Eps ? sold / totalPop : 0;
-                if (insOn) Instruments.HabitSold(region, sold);   // Instruments〔履歴 EconomyStep.cs#233〕
                 if (insOn && !world!.WarmupFrozen) Instruments.HabitLgStep(region, coef, perCapita);   // WarmupFrozen〔履歴 EconomyStep.cs#234〕
                 region.OpiumAddiction = Habit.NextStock(habit, region.OpiumAddiction, perCapita);   // d＝0.2 でも労働−最大20%・満足−最大10%〔履歴 EconomyStep.cs#235〕
             }
