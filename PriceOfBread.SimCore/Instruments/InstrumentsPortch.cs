@@ -19,7 +19,7 @@ public static partial class Instruments
         return (d, double.IsFinite(l) ? l : d);
     }
 
-    /// <summary>州（座標）から見た大圏の最小の港の名前（同率は並びの先＝旧の規則と同じ strict &lt;）。portch_s と portlm_s の portGc（旧の規則の港）の局所の書き方。ports が空なら ""。</summary>
+    /// <summary>州（座標）から見た大圏の最小の港の名前（同率は並びの先＝旧の規則と同じ strict &lt;）。portch_s の portGc（旧の規則の港）の局所の書き方。ports が空なら ""。</summary>
     internal static string PortchGcNearest(double lat, double lon, List<(double Lat, double Lon, string Name)> ports)
     {
         double best = double.MaxValue; string name = "";

@@ -1656,7 +1656,6 @@ public static partial class Instruments
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
         IdnTable(sim, seed);               // IdnTable〔履歴 Instruments.cs#306〕
         PortchTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
-        PortlmTable(sim, seed, q);         // PortlmTable〔履歴 Instruments.cs#308〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
         Facfloor2Table(sim, seed);         // (1435) facfloor2_s
         DivhostTable(sim, seed, q); RdhTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
@@ -1758,7 +1757,6 @@ public static partial class Instruments
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
         SilverWeightClose(sim, sk.Seed);   // SilverWeightClose〔履歴 Instruments.cs#357〕
         DivhostClose(sim); PortchClose(sim);    // DivhostClose〔履歴 Instruments.cs#358〕
-        PortlmClose(sim);    // PortlmClose〔履歴 Instruments.cs#359〕
         InvfinClose(sim);    // (1472)
         PricecostClose(sim);    // (1483)
         CearnClose(sim);     // CearnClose〔履歴 Instruments.cs#361〕
