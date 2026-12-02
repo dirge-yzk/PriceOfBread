@@ -1,6 +1,0 @@
- PriceOfBread.Tests/RailBuyGateWorldTests.cs | 15 +++------------
- 1 file changed, 3 insertions(+), 12 deletions(-)
-RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要 Failed
-RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要 Passed
-RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和 Passed
-RailBuyGateWorldTests.T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない Passed

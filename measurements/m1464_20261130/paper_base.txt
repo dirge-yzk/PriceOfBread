@@ -1,5 +1,0 @@
-# 生: E:/PoB_work/keep_1462/base_ins  種: 10
-(a) nation_s の行: 407576  金利の項だけが有限でない行: 0  月平均が空の行（両方 nan・数えるだけ）: 29
-(b) s4cost_s の観測>0 の行: 101883（観測 0 の行 16）  fxBiasMeanRaw が有限でない行: 0
-(c) fxBiasMeanRaw が負の 0 の行: 0
-食い違いの数（a＋b＋c）: 0

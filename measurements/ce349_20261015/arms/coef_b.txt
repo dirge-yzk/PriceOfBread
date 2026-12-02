@@ -1,1 +1,0 @@
-ConsumptionLayersEnabled=1;ConsumptionOpeningLevel=1;OpeningSavingsRebaseMode=1

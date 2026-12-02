@@ -1,4 +1,0 @@
-band	rows	earnNeg	indRentNeg	savStartLe0	debtPos	inCreditPos	ownerLinesPos	earnNegAndIndRentNeg	earnSum	indRentSum	paidSum	inCreditSum	savSum	popKSum
-lt1person	7025	272	0	2363	0	267	7025	0	4.26513e+06	5.84368e+06	535167	21512.9	2.72538e+06	0.910438
-lt1000	15350	429	0	1	0	300	15350	0	7.68725e+06	1.02977e+07	2.61058e+06	30677.8	9.0863e+07	3195.6
-ge1000	12935	159	0	0	0	15	12935	0	2.5997e+07	3.2592e+07	1.93969e+07	14466.4	1.76662e+09	336816

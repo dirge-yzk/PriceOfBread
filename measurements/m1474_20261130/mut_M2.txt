@@ -1,7 +1,0 @@
-# M2 基へ戻した=PriceOfBread.SimCore/HistoricalReference.cs 木=f489e340f7231e2e0d28524a31490931d3a74c88 2026-11-30 14:27:53
-rc=1 失敗!   -失敗:     4、合格:    21、スキップ:     0、合計:    25、期間: 22 s - PriceOfBread.Tests.dll (net10.0)
-Failed PriceOfBread.Tests.OpeningBakeTests.表の入力のハッシュが今の世界と違えば検証が赤_鍵が同じでも値が古い表を読まない
-Failed PriceOfBread.Tests.OpeningBakeTests.同梱の表は今の世界と鍵が全て一致し_旗1で助走へ入れて貯蓄が旗0と違う
-Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で構築した世界の1番目の州が参照表の都でIdは0
-Failed PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一
-件数 {'Passed': 21, 'Failed': 4}

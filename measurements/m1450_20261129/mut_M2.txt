@@ -1,7 +1,0 @@
- 1 file changed, 1 insertion(+), 1 deletion(-)
-M2 rc=1
-  成功 PriceOfBread.Tests.FxPolicyRateTests.T1_不換の国で金利だけが違う二つの盤面の為替は同じ 
-  失敗 PriceOfBread.Tests.FxPolicyRateTests.T2_外の側からの流入で自国通貨が上がり流出で下がる 
-  失敗 PriceOfBread.Tests.FxPolicyRateTests.T3_資本の流れがCumulativeTradeFlowを通って為替を動かす 
-     成功: 1
-     失敗: 2
