@@ -1593,7 +1593,6 @@ public static class EconomyStep
                     if (BudgetBindDiag.On) BudgetBindDiag.Row(world, staple ? 0 : good.Tier == GoodTier.Daily ? 1 : 2, !good.NonTradeable && !good.IsColonial, desired, demand, buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
                     if (insEnt is not null) insEnt.Want(pIdx, marketNeed * priceFactor, desired, demand, buyerPrice);   // priceFactor〔履歴 EconomyStep.cs#227〕
-                    if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyWant(region, p, marketNeed * priceFactor, desired, demand);   // DomesticServiceId〔履歴 EconomyStep.cs#228〕
                 }
                 p.GoodDemand = demand;
                 popDemand += demand;
@@ -1666,7 +1665,6 @@ public static class EconomyStep
                         if (ServiceRank(p) != rank) continue;
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
-                        if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyGot(region, p, qty);   // DomesticServiceId〔履歴 EconomyStep.cs#238〕
                         double pay = qty * m.Price;
                         // insure は高等教育の財でだけ正になりうる（医薬品は役務の優先配分を通らない）。〔履歴 EconomyStep.cs#239〕
                         double subsidy = 0;
@@ -1775,7 +1773,6 @@ public static class EconomyStep
                     double qty = p.GoodDemand * ration[gi];
                     if (insEnt is not null) insI++;
                     if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：この財を実際に買ったのは誰か＝階級別の量
-                    if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyGot(region, p, qty);   // DomesticServiceId〔履歴 EconomyStep.cs#258〕
                     // 経13：補助のベースを基礎価格(m.Price)から税・流通込み総額へ揃える（buyerPrice の (1-insure) と整合）。〔履歴 EconomyStep.cs#259〕
                     double insureBase = m.Price * (1.0 + (stateMonop + distM));
                     double subsidy = qty * insureBase * insure;   // 健康保険(#3)：医薬品の購入費の insure 割合を国家が肩代わり（insure>0 は医薬品のみ）
