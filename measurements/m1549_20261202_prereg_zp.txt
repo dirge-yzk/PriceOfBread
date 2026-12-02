@@ -1,0 +1,45 @@
+(1549) c173zp 事前登録（腕の前・2026-12-02・書いたモデル Sonnet 5.5）
+種類：道具（計器の距離の入口の付け替えと、読み手を失った RouteKm の削除）。基準 abace704e。裁定の台帳 A004（作者 2026-12-02〈距離の関数が 2 本〉〈これは修正〉）。
+
+[1] 恒等の線・予言 0（世界は変わらない）
+ - エンジン（清算・移民・Territory）の式と値は 0 行。変わるのは計器の書き口だけ＝migration_s と xmig_s の routeKm 列の中身。
+ - 成績表（M・S11・素）と、migration_s・xmig_s の routeKm 以外の全ての計器の列は m1533 と一致する（予言）。
+ - 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）：--rewritten-tables migration_s@scripts/instruments/c173zp/check_routekm.py,xmig_s@scripts/instruments/c173zp/check_routekm.py
+   --tests-delta は合流が線の和で数える（予言は [3]）／--grown-ok なし／--added-tables なし／--cost-allow なし。列の増減なし（表の列数は migration_s 5・xmig_s 8 のまま）。
+ - 変わる行：migration_s と xmig_s の全行ではなく routeKm の値だけ。基準は〈地形の費用と線路を読まない旧の Pick〉・新は〈清算と同じ PairKmCore〉＝有限の行の多くで値が変わる（見込み 5 割以上）。
+   行の数・順は変わらない（書く条件は kv.Value>0 のまま）。nan の行は増える見込み（清算に入っていない州〈表に無い・海外の植民地の一部〉は nan・旧は表に引ければ有限）。数は腕 Z の後に実測して書く（合流）。
+   PairKmCore は海も陸も通れない組で +inf を返す＝inf の行が出うる（旧の RouteKm も PositiveInfinity を返した）。
+ - .cost の件数：変わらない見込み（計器の仕事は推定の計算量に入らない）。
+ - 旧と新の差（浮動小数の順序）：PairKmCore の式は 1 文字も触らず呼ぶだけ＝順序の変わる箇所なし。
+
+[2] 消す物と残す物（abace704e の grep：SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements の台本・POB_COEF・SaveGame）
+ 消す：Geo.cs:26〜:140 の internal static class RouteKm 全部（Tab・Build・SeaTab・Count・IndexOf・NameOf・IsPort・PortOf・Leg・GreatCircle・Land・SeaBetweenPorts・SeaViaPort・Km・IsLand・Pick・CfgOf）。
+  読み手：SimCore は Instruments.cs:2186〜:2187（RouteText）・:2216・:2227・:2235 だけ（この線で付け替える）。Runner・App・Display・Tests.Ui は 0 件。
+  Tests は RouteKmTests.cs だけ（他の試験に RouteKm の名は無い）。POB_COEF の名前解決・SaveGame の欄に RouteKm の名は無い（static class・欄なし）。
+  scripts／measurements は一回きりの読み手の記録（r783・r1217・gate748・m976 の突然変異の台本）で、今の止める線・門・ng.sh・an_h2.py・ident・a11 の読み手は routeKm を読まない（grep 済み・an_h2.py は migration_s を読むが routeKm 列は読まない）。
+  2 つの表は a11 の名簿（s11_tables.txt）に載る＝腕 Z の宣言で通す。
+ 消す試験（RouteKm そのものだけを見る物）：RouteKmTests の 自分への距離は0で…（:19〜）・陸と海の選び方・海路の部品・州の表の網羅（:120 まで）の各 Fact。
+  これらは RouteKm の表の自己整合の番人で、表を消すと対象が無くなる（計器の routeKm の主張は下の移した試験が引き継ぐ）。機構の試験を黙って消さない＝verdict に名と理由を列挙する。
+ 残す：Geo.cs の上の部分（Geo.DistanceKm・SeaDistanceKm・ColonyCoord）・PathGraph・PairKmCore・Places。Territory の移民の距離・PortChoice・TransitPort は触らない。
+ 重なり：他の線の持ち主ファイルと重ならない（Instruments.cs は自分の行だけ・InstrumentsRulePower.cs は :94〜:108 の条件だけ・RouteKmTests.cs は自分だけ）。
+
+[3] 足す試験・突然変異・番人の点検
+ 計器の変更（RouteText を RpSnap の PairKmCore で出す）：
+  - 作り手 RpSnapshot の条件に Wants("migration_s")・Wants("xmig_s") を足し、Tg.Rk の束にも両表を足す（InstrumentsTg.cs の Rk 行＝この 1 行だけ・持ち主は zp の範囲の追記）。計器が切れている時は RpSnapCount が増えない。
+  - 清算に入っていない州（snap.Idx に無い）は nan。四半期の最初の清算の写しを共有（同じ写し・同じ作り手）。運河は写しの suezOkN・panOkN（国ごと）＝旧の cfg の組み立ては消える。
+ 移す試験（RouteKmTests.cs・名は据え置き）：
+  - T1 migration_s の routeKm は、同じ写し（Instruments.RpSnapOf）の snap.Get(a,b) と一致する。
+  - T2 有限の routeKm は大圏以上（PairKmCore が地形費用で大圏を下回る行があれば、その行の数と値を記録して下限は 1e-9 の相対のまま・下回りが出たら下限の Assert を外さず、原因を線の中で読んで報告する）。
+  - T3 trroute の realLandKm は PathGraph の陸の行列（node の最寄り＋接ぎ足し）で突き合わせる（RouteKm.Land の置き換え）。
+  - T4 xmig_s の greatCircleKm は Geo.DistanceKm（Places.Coord）で突き合わせる。
+  - 対照の件数（有限の行 ≧20・陸直行の行 ≧1・xmig の行 ≧10）は残す。
+ 突然変異：M1 RouteText に旧の（地形を読まない）経路の選び方を戻す→ T1 が赤。M2 写しの条件から migration_s を外す→ 表が nan だけ→ 有限の行の下限で赤。M3 snap の引きを a,b 逆にする（非対称な組があれば）または 清算に入っていない州を nan にせず 0 にする→ T1 が赤。
+ ソースを走査する番人：WriterRatchetTests（計器の書き手の宣言の表）・InstrumentsTests・OnDoubleReadScanTests・㉘ の束はフルスイートで回る。Instruments.cs の On の読みは増やさない。書き換える件数の予言＝0 件（宣言の表の行は変わらない見込み・赤なら名と値を報告し取り直しは合流）。
+  点検（grep）：工業化度の読み手の許可表は触れない・new MoneyStock( の件数は触れない・route_anchors.tsv の鍵の行は触れない・WriterRatchetTests の宣言の表は書き換えない。
+ 試験の数の見込み：RouteKm の自己整合の Fact を消し、トレース用の Fact は 2 本（陸路と migration の突き合わせ）のまま＝数は −4〜−5（消す Fact の数）。実測を報告。
+
+[4] 検算の台本 scripts/instruments/c173zp/check_routekm.py（基準の生・腕の生の 2 本を受ける・0 で一致）
+ - 行の数が同じ・routeKm 以外の全ての列が全行一致・routeKm の有限の行は大圏（xmig は greatCircleKm 列・migration は座標が無いので有限であることだけ）以上・nan と inf は許す。
+ - 台本の自己試験：routeKm 以外を 1 欄壊した木で非 0 を返すことを使い捨てで確かめる。
+ [5] 合流の腕 Z が〈判定: 恒等〉で、migration_s・xmig_s が --rewritten-tables で通り、他の全てが m1533 と一致すれば採る。
+ 腕・ident・自前の恒等は回さない。フルスイートを先端で 1 回（split_suite.sh・SKIPINS=1）。
