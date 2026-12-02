@@ -37,3 +37,21 @@
     腕 Z は全部の表で回す（計器の表の差は宣言だけ）。
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所：無し（式に触れない）。紙の台本の数え：0 件。
+
+[6] 実績の追記（腕の前・恒等の線なので腕は回さない・合流の腕 Z が判定する・署名 Sonnet 5.5）
+  消えた表（--removed-tables の材料）：inpb_s inpf_s house_s lawgate2_s ivf_s ed_s cwmult_s modsig_s basisx_s cornint_s corncf_s lordstat_s landbase_s landbasereg_s landfix_s prds_s prdf_s chem_s chemgood_s fb_s wp_s silverpar_s poppref_s dsc2_s cpwd_s cpworld_s cpwdft_s pfix_s pjump_s opium_s site_s metal_s metalnat_s burblock_s pay_s svc_s svcbuy_s（36 表）
+  消したが残した列の注意：fsx_s は残す・FiatPressureM は fsx_s が使う
+  残した表と理由（計画から外れた物）
+   - cpmed_s（I03-006）：機構の試験 CollapseReachTests・ForcedPeaceBlankTests が読む。
+   - ce_s（I01-006）：pop_s・consf_s（InstrumentsPop・InstrumentsU4）が籠と EntryCtx.Finish を読む＝土台。
+   - silverwt_s（I01-012）：silverst_s の SilverstEnd・Seq・SilverWeightR と結ばれている＝配線の組み直しが要る。
+   - portlm_s（I01-013）：PortByLandTests（機構の試験）が PortlmClassify・PortlmShapes・PortlmAD を独立の答えとして使う＝関数は残す・書き出しだけ後で。
+   - csc_s・cscx_s（I02-013）：BilateralMarket の清算の内側の 4 つのフックが tb_s・pcost_s のフックと同じ行で絡む。
+   - eq_s・eqr_s（I02-009）：FactoryEquipment の ledger 引数の連鎖（呼び手 World.cs・EconomyStep.cs）が要る。
+   - money_s・reach_s・age_s・urx_s・tskpair_s・trbin_s・sbr_s・sbrreg_s・s7staple_s・cgrp_s・rulepoweralloc_s・rdh_s：同じ関数の中の積算と絡む＝次の波。
+   - 列だけの 6 件（devcap_s・rnd_s ほか）・dipcool_s・habitlg_s・arrears_s・minecap_s：上の残す物のとおり。
+  Runner：動詞 81 本を消した（Program.cs 5059 行＋PendingProbe.cs 107 行）。残した動詞：leakhunt・savetest・selfplay-batch・selfplay・fidelity・play・play-replay・chronicle・politics-ablation（試験 UnitTypeTests が行を指す）。
+  読み手を失って消した物：SelfPlay.BureaucracyFollowsWants の局所 5 本（wantMask・blockMask・feasMask・burIn・need・bit）・Diplomacy.OpiumReasonLevel・係数 TransportRevolutionMax・Runner の TradeGdp・UnemploymentOf・Instruments の HabitSoldSum・OpTension 系・PfixMonth。
+  試験の数：Tests（Category!=FullLength）3246→3117・Tests.Ui 232→231・和 3478→3348（−130）・FullLength 4（緑）。--tests-delta は −130 で合流に渡す。
+  フルスイート（split_suite.sh・SKIPINS=1・木 6d1da1d01）：赤 6 本＝消した名を行で持つ番人の許可表（TechLevelRemovalTests・IndustrializationReaderTests・GoodIdGuardTests の行）・消した表を読む試験（HabitTests の 2 本）・読み手を失った係数（DormantIdentityTests の TransportRevolutionMax）。全て c52928c0b で直し、該当クラス（HabitTests・HabitLogisticTests・TechLevelRemovalTests・IndustrializationReaderTests・GoodIdGuardTests・DormantIdentityTests・ScalarDeletionTests・PrdsShadowTests）100 本緑。savetest OK・leakhunt OK・FullLength 4 緑。c52928c0b の SimCore の差は係数 1 行（読み手 0）だけ＝フルスイートは回し直していない。
+  書き換えた試験の行：TechLevelRemovalTests.cs の Runner Program.cs 許可の行を削る・IndustrializationReaderTests.cs の InstrumentsModernize.cs の行を削る・GoodIdGuardTests.cs の Runner Program.cs 2 行を削る・InstrumentHookClosureTests.cs の OpenStores と ClosedAccs の消えた置き場の名と InlineData の消えた表の行を削る（区分＝消した名の行を持つ番人＝許可表の行）。数の番人（DormantIdentityTests の数・WriterRatchetTests・UnitTypeTests の数・filters.sh・route_anchors.tsv）には触れていない（赤にならなかった）。
