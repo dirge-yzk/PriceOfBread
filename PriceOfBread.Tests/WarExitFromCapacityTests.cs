@@ -436,7 +436,7 @@ public class WarExitFromCapacityTests
         string Col(string name) => row[System.Array.IndexOf(h, name)];
         Assert.Equal("1", Col("oldCollapseAFlag")); Assert.Equal("1", Col("oldCollapseBFlag"));
         Assert.True(war.PushA > war.PushB, "前提が崩れた：累計は A が上のはず");
-        double expectedReachIfALoses = System.Math.Min(1.0, 2.0 * war.PushB / (war.PushB + war.PushA + 1e-12));
+        double expectedReachIfALoses = war.PushB / (war.PushB + war.PushA + 1e-12);   // (1524) c170rc：届き＝勝ち手の累計の押しの割合（旧＝2 倍と上限 1）
         double expectedAbs = Diplomacy.CollapseScore * expectedReachIfALoses;
         Assert.True(expectedAbs < 1.0, $"前提が崩れた：A が敗者の時の |戦勝点| が決定的に届く（{expectedAbs}）");
         Assert.Equal("0", Col("oldDecisiveFlag"));   // 月の押しで A が敗者＝|戦勝点| が 1 に届かない（累計で決めると B が敗者で 1.5＝1 になり赤）
