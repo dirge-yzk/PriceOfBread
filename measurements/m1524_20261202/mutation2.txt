@@ -1,0 +1,64 @@
+mu0	旗の既定 0（器の木・何もしない実装）	-	旗の既定 0	rc=1	失敗!   -失敗:     5、合格:    61、スキップ:     0、合計:    66、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く
+	赤	CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する
+	赤	CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える
+	赤	CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る
+	赤	NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く
+ctrl1	旗の既定 1・変異なし（対照）	-	旗の既定 1	rc=0	成功!   -失敗:     0、合格:    66、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu1	旗 1 の枝に 2 倍を戻す（Clamp01 なし）	PriceOfBread.SimCore/Diplomacy.cs	旗の既定 1	rc=1	失敗!   -失敗:     9、合格:    57、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く
+	赤	CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する
+	赤	CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5
+	赤	CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える
+	赤	CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る
+	赤	CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない
+	赤	ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(flag: 0)
+	赤	ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2
+	赤	NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く
+mu2	旗 1 の枝で勝ち手と負け手の押しを入れ替える	PriceOfBread.SimCore/Diplomacy.cs	旗の既定 1	rc=1	失敗!   -失敗:    27、合格:    39、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapsePeaceTests.旗0は戦争ごとに満額の賠償を払う
+	赤	CollapsePeaceTests.旗1で押しが正の勝者は取り分が0にならない
+	赤	CollapsePeaceTests.旗1で調停の戦争の白紙の旗が0なら列強の調停の戦争も崩壊で賠償を払い集合に入る
+	赤	CollapsePeaceTests.旗1の取り分は押しの向きが入れ替わっても勝者の押しで決まる
+	赤	CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る
+	赤	CollapsePeaceTests.旗1は人間の勝者でもAIの勝者でも同じ取り分
+	赤	CollapsePeaceTests.旗1は同じ月の同じ敗者の崩壊の講和の賠償を1回分にして押しの累計の比で配る
+	赤	CollapsePeaceTests.旗1は塹壕の前後で押しの大小が入れ替わる戦争も敗者を歩の本体と同じに決める
+	赤	CollapsePeaceTests.旗1は崩壊が1本だけなら旧と同じ満額
+	赤	CollapsePeaceTests.旗1は白紙の崩壊の講和を集合に入れず他の勝者は満額
+	赤	CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する
+	赤	CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5
+	赤	CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る
+	赤	CpeaceColumnsTests.戦争ごとの因子の列に会議の削りと条約港の倍率と支払い率が書かれる
+	赤	CpeaceColumnsTests.条約港の倍率と支払い率を掛けた期待の側が実際に移った賠償に一致する
+	赤	ForcedPeaceBlankTests.旗0は調停の戦争も崩壊で上書きされ賠償を払う
+	赤	ForcedPeaceBlankTests.旗1でも調停でない崩壊の戦争の上書きと賠償は旗0と同じ
+	赤	ForcedPeaceBlankTests.旗1で同じ敗者の調停でない崩壊の戦争は単独の満額を払う
+	赤	ForcedPeaceBlankTests.旗1で調停の戦争があっても同じ敗者の調停でない崩壊の戦争2本は1回分を分ける
+	赤	ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(flag: 0)
+	赤	ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2
+	赤	ImposeCrownFromLoserTests.旗1_同じ月の連鎖は段の頭の王冠から写す
+	赤	ImposeCrownFromLoserTests.旗1_君主系でない勝者の押し付けは今の形のまま
+	赤	ImposeCrownFromLoserTests.旗1_専制の勝者が共和の敗者を矯正すると絶対になる_旗0は専制
+	赤	ImposeCrownFromLoserTests.旗1_押し付けの後は政体と王冠が食い違わず次の再ラベルが立たない
+	赤	ImposeCrownFromLoserTests.旗1_絶対の勝者が王冠専制の立憲の敗者を矯正すると専制のまま_旗0は絶対
+	赤	NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く
+mu6	エンジンの旗 1 の枝の Clamp01 を外す	PriceOfBread.SimCore/Diplomacy.cs	旗の既定 1	rc=1	失敗!   -失敗:     1、合格:    65、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない
+mu7	計器 wexit の旗 1 の枝の Clamp01 を外す（等価の予言）	PriceOfBread.SimCore/Instruments/InstrumentsWexit.cs	旗の既定 1	rc=0	成功!   -失敗:     0、合格:    66、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu3	旗を読まず常に旧の式（エンジンだけ）	PriceOfBread.SimCore/Diplomacy.cs	旗の既定 1	rc=1	失敗!   -失敗:     5、合格:    61、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く
+	赤	CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する
+	赤	CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える
+	赤	CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る
+	赤	NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く
+mu4	計器 wexit の写しを旧の式に固定	PriceOfBread.SimCore/Instruments/InstrumentsWexit.cs	旗の既定 1	rc=1	失敗!   -失敗:     1、合格:    65、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える
+mu5	計器 cpmed の写しを旧の式に固定	PriceOfBread.SimCore/Instruments/InstrumentsCpmed.cs	旗の既定 1	rc=1	失敗!   -失敗:     1、合格:    65、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る
+
+# 予言（事前登録 R19 の R6 の追記）との照合（2026-12-02・後半の担当・規則と門は変えていない）
+# 木は 720d448b9（旗の既定 1・Clamp01 の後）・Release・8 クラス 66 件。μ0 だけ旗を 0 へ戻した。
+# 予言の列（L1〜L6・T3）は全てのマスで一致：μ0＝L1・L2・L4・L5・T3／ctrl1＝0／μ1＝L1〜L6・T3／μ2＝L2・L3・L5・T3／μ3＝L1・L2・L4・L5・T3／μ4＝L4／μ5＝L5／μ6＝L6 だけ／μ7＝0（等価の予言のとおり）。
+# 表の外の赤は 1 回目（mutation.txt）と同じ集合（μ1 の 2 件・μ2 の 22 件）。1 回目との差は μ1 と μ6 の L6 だけ（L6 を足した分）。
+# 呼び方：python -I -X utf8 scripts/instruments/c170rc/mut.py D:/PoB_work/wt_c170rc_mut D:/PoB_work/c170rc_art_mut D:/PoB_work/c170rc_work/mut2
