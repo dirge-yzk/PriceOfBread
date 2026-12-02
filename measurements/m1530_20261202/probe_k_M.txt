@@ -1,0 +1,18 @@
+# (1530) c171vd probe（使い捨て・D:/PoB_work/c171vd_work/probe・旗 0 の木 bf82e04e3 の SimCore・種 1〜10・668 四半期・日ごとに捕捉を見た）の k の分布
+# k_des＝捕捉の月の州の鉱物の DesiredOutput（>0）の和÷その月の産出の和・k_cap＝能力 Capacity（>0）の和÷産出の和（1 回目の形）
+open(q=0)	sumDes	n=3033	p10=0.5465	p25=0.7736	med=1	p75=1.233	p90=1.749	min=0.003988	max=7.454	sumRatio=1.009	in[0.9,1.1]=765	in[0.5,2]=2588
+open(q=0)	sumCap	n=3033	p10=2.566	p25=4.084	med=5.42	p75=7.674	p90=19.71	min=0.8251	max=4.253e+05	sumRatio=4.722	in[0.9,1.1]=21	in[0.5,2]=143
+later	sumDes	n=337	p10=0.2828	p25=0.5092	med=1.393	p75=3.192	p90=6.61	min=0.02332	max=251.7	sumRatio=2.261	in[0.9,1.1]=10	in[0.5,2]=115
+later	sumCap	n=337	p10=0.3595	p25=0.6871	med=1.863	p75=4.625	p90=208.3	min=0.03259	max=3.914e+05	sumRatio=3.234	in[0.9,1.1]=14	in[0.5,2]=115
+# 後から開く州の k_des の上位 10（種・四半期・年・州・k_des・k_cap）
+LTOP	7	129	1815	オーストラリア	k_des=251.7	k_cap=803.1
+LTOP	8	25	1789	カナダ	k_des=17.38	k_cap=4.562e+04
+LTOP	3	3	1783	カナダ	k_des=11.19	k_cap=3.914e+05
+LTOP	5	1	1783	パース	k_des=10.79	k_cap=5168
+LTOP	4	34	1791	カナダ	k_des=8.974	k_cap=7686
+LTOP	10	66	1799	オーストラリア	k_des=8.78	k_cap=5775
+LTOP	3	157	1822	南部サン=ドマング	k_des=8.74	k_cap=1.285e+04
+LTOP	8	128	1815	南部サン=ドマング	k_des=8.559	k_cap=6689
+LTOP	7	25	1789	カナダ	k_des=8.542	k_cap=2.182e+05
+LTOP	6	43	1793	ジャマイカ	k_des=7.942	k_cap=5396
+ZERO	later=0	open=0	（産出だけ正・目標 0＝新の式で捕捉が次の月へ回る州）

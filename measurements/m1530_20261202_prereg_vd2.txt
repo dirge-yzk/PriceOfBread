@@ -1,0 +1,146 @@
+(1530) c171vd 事前登録（腕の前・この線の最初のコミット）
+鉱脈の初めの量の 2 回目：後から開く州の捕捉の不具合だけを直す（Simulation.cs StepMineralDeposits の初回捕捉・旗 DepositInitFromCapacity・3 回の規則の 2 回目＝次が最後）
+枝 c171vd（bf82e04e3 から）・worktree D:/PoB_work/wt_c171vd・作業 D:/PoB_work/c171vd_work・書いたモデル Claude Opus 5.5
+作者 2026-11-30〈不具合の直しは機能の追加に数えない〉・作者「全て推奨で」で推奨を採った（承認とは書かない）。
+
+== (ii) 前の形との違い（3 回の規則の 2 回目） ==
+- 1 回目 (1525) c170vd（origin/c170vd 0d8d1f1ae）：初めの量＝捕捉の月の州の鉱物の能力 Capacity の和の年率×年数。合流 (1528) の M で R4Y の銀 1900/1850 が 0.2424（10 倍の外）＝保留（measurements/m1528_20261202/held_vd.txt）。
+- 2 回目（この線）：初めの量＝捕捉の月の州の鉱物の DesiredOutput（＝能力×採算・EconomyStep.cs:970）の和の年率×年数。
+  違い＝採算の項を残し、〈寄せの途中〉（Toward の 0.15 倍・投入充足・在庫の調整）だけを外す。開幕の州の較正し直し（1 回目の §0 の (b)・中央で約 5 倍）は入れない（別の題）。
+  開幕の州にも同じ式を当てる（開幕だけの例外を作らない＝作者 2026-11-16 の③）。開幕の州は助走の後で産出が目標に寄り切っているので、初めの量の和は今とほぼ同じ（下の §3：開幕の k の和の比 1.009・中央 1.000）。
+
+== 0. 形の種類 ==
+- 〈入口〉の形：鉱脈の初めの量（州ごとに 1 回だけ決まる在庫）の決め方を差し替える。尾の形ではない。不具合の直し。
+- 材料：held_vd.txt の推奨〈推〉・1 回目の事前登録 m1525_20261202_prereg_vd.txt（§12 中 1 の 2 案の比べ）・sweep_zero_1202.md の B-3・sweep_zero_1202_refute.md :42 と §6 の 3。
+- 置き換える旧の規則：初めの量＝12×（初めて州の鉱物の産出の和が正になった月の産出の和）×DepositYearsAtBirth。
+
+== 1. 形（grep で確かめた刻みの順） ==
+- DesiredOutput（Model.cs:498・public double＝セーブに載る）は EconomyStep.cs:970 `s.DesiredOutput = s.Capacity * profitFactor;` で毎月書く。
+  書く関数は EconomyStep.Run（:694）＝Simulation.cs:1948（月の経済・州ごと）から呼ぶ。StepMineralDeposits は Simulation.cs:1980（同じ月の関数の中・月次経済 :1973 の後）。
+  ＝捕捉の月の DesiredOutput は〈その月の経済が書いた値〉＝既に決まっている（刻みの順で名乗る）。
+  例外〈推〉：眠っている生産者（EconomyStep.cs:881 の sleep）と倒産した生産者（:882 の continue）は :970 を通らない＝前の月の値のまま残る（産出の側も同じ型＝旧の式と同じく 1 か月の値で決まる）。
+- 書き換える行（Simulation.cs :2300〜:2315 の中だけ・行の数は変えない＝下の行をずらさない）：
+  :2304 `double outSum = 0, desSum = 0;`（注つき）
+  :2305 `foreach (var p in r.Producers) if (Catalog.IsMineral(p.GoodId)) { outSum += p.Output; if (p.DesiredOutput > 0) desSum += p.DesiredOutput; }`
+  :2309 注の書き換え
+  :2310 `r.MineralDepositInitial = Calendar.PerMonthToPerYear(c.DepositInitFromCapacity > 0 ? desSum : outSum) * c.DepositYearsAtBirth;`
+  outSum の足し算の順は変えない（旗 0 で全行バイト一致の見込み＝合流の腕 Z の木には入らない挙動の線）。
+- 旗：DepositInitFromCapacity（p06 の :110 CapitalHeadroomFromReturn の次の 1 行・既定 1・名は指示のまま＝〈能力×採算〉から決める意）。新しい係数は 0。年数は今の DepositYearsAtBirth（100・p10:32）。
+- p10 の :32（DepositYearsAtBirth）・:35（BonanzaDepositYears）の注を行の中だけで新しい意味へ直す（値は変えない）。
+- 真理値表：旗 0＝12×（捕捉の月の産出の和）×年数（今の式）／旗 1＝12×（捕捉の月の DesiredOutput（>0）の和）×年数。
+- 大鉱脈（Discovery.cs:940〜:941）は読むだけ：足し＝BonanzaDepositYears×初めの量÷DepositYearsAtBirth＝新しい初めの量の年率×60 年＝一緒に直る。
+- 新しい状態は作らない（DesiredOutput は既にある欄・作者 2026-11-16 の②）。
+
+== 2. 式の端と単位（iii） ==
+- 単位：DesiredOutput は月の量（Output と同じ・Capacity×採算〔0〜1〕）→ PerMonthToPerYear で ×12 → ×年数＝在庫の量。今の式と同じ次元。
+- 0：州の鉱物の DesiredOutput が全て 0 で産出だけ正（採算が 0 の月・寄せの尾）→ 初めの量 0 → `MineralDepositInitial <= 0` のまま → 翌月にもう一度捕捉。その月は残り Max(0, 0−産出)＝0・frac は初めの量≦1e-9 で 1.0 → 品位 1。新しい例外は作らない（今の門の形のまま）。U3 で確かめる。probe ではこの型は 0 件（開幕 0・後から 0）。
+- 負・NaN：`p.DesiredOutput > 0` の時だけ足す＝負と NaN は足さない。outSum の NaN は今の `!(outSum > 0)` で飛ぶ（変えない）。
+- 分母 0：frac の分母は今の `MineralDepositInitial > 1e-9` の守りのまま。大鉱脈の分母は Max(1e-9, 年数) のまま。
+- 1：k＝新÷旧＝DesiredOutput の和÷その月の産出の和。均衡（産出＝目標・投入充足 1・在庫の調整 1）なら 1。寄せの途中（立ち上がり）なら 1 より大。
+  産出が能力を超える月（後から生まれる州の生産者の初めの産出が能力より大きい型〈推〉）では 1 より小＝旧の初めの量が大きすぎた分を直す向き。
+
+== 3. 紙（㉗・腕の前・基線 m1528 の生で取った物） ==
+- probe（使い捨て・D:/PoB_work/c171vd_work/probe/Program.cs＝多国の世界を SelfPlayMatch と同じ組み立て〔WorldData.Nations・UtilityAgent・TelemetryEnabled=false・StartWarmup〕で種 1〜10・668 四半期を旗 0 の木 bf82e04e3 で回し、
+  日ごとに〈初めて MineralDepositInitial>0 になった州〉を見て、その日の州の鉱物の産出・DesiredOutput・Capacity の和を書いた）。生 D:/PoB_work/c171vd_work/probe_full/cap_s<種>.tsv（3370 行）。
+  要約 measurements/m1530_20261202/probe_k_M.txt（台本 scripts/instruments/c171vd/probe_k.py）：
+    開幕（q=0）n=3033：k_des p10 0.5465・p25 0.7736・中央 1.000・p75 1.233・p90 1.749・min 0.004・max 7.45・和の比 1.009（±10% の内 765・0.5〜2 の内 2588）。
+      k_cap（1 回目の形）：中央 5.42・和の比 4.72。＝〈均衡でも能力の約 2 割しか掘らない〉の差は採算の項だった（1 回目 §0 の〈推〉を probe で確かめた）。
+      開幕の州の k_des の幅（p10〜p90＝0.55〜1.75）は、産出が目標へ月 0.15 で寄る間の採算の月の揺れと投入充足・在庫の調整（0.9〜1.1）の分〈推〉。和と中央は今とほぼ同じ。
+    後から開く州 n=337：k_des p10 0.283・中央 1.393・p90 6.61・max 251.7（オーストラリア・種 7・1815 年）・和の比 2.26・k>1 212・k<1 125。
+      k<1 の 125 のうち 102 は捕捉の月の産出が能力の和より大きい（後から生まれる州の生産者の初めの産出が能力を超える型〈推〉＝旧の初めの量が過大）。残り 23 は採算が下がった月の捕捉。
+    probe の軌道の確かめ：基線の生（D:/PoB_work/keep_1528/base_ins）の mintreg の捕捉の四半期と全州で一致（不一致 0・probe に無い州 0）。
+- 紙の予言の台本 scripts/instruments/c171vd/predict_vd2.py（基線の mintreg の depositFrac の道筋に州ごとの k を当てる・エンジンの関数は呼ばない・式は台本の頭に書いた・一次の近似〈推〉＝値段と採算の戻りは入れない）。
+  呼び方：python scripts/instruments/c171vd/predict_vd2.py D:/PoB_work/keep_1528/base_ins D:/PoB_work/c171vd_work/probe_full 1 10 <des|cap|one>
+  出力：measurements/m1530_20261202/predict_M_{one,des,cap}.txt
+  - one（k＝1＝旗 0＝何もしない実装）：R4Y は基線と同じ（銀 1900/1850 1.043・銀 1940/1900 0.8383・金 1900/1850 1.09・金 1940/1900 1.134）＝合流 (1528) の readMrc の arm 行と一致。
+  - cap（1 回目の形・紙の較正）：紙の予言 銀 0.4573（OUT）・金 0.641・金 1940/1900 1.064・銀 1940/1900 0.7321。
+    合流 (1528) の M の実測（readM/paper_vd.txt arm）：銀 0.2424（OUT）・金 0.5829・1.146・0.5209。＝紙は向きと銀の OUT を当てたが、log の変化を最大 約 3.5 倍小さく見る（銀 1940/1900）。
+  - des（この線の形）：紙の予言 銀 1900/1850 1.073・銀 1940/1900 0.7965・金 1900/1850 1.121・金 1940/1900 1.004＝4 つとも内（LINES_OUT 0）。
+    較正の最悪（log の変化を 3.5 倍・符号の取り違えも見る）を当てた幅〈推〉：銀 1900/1850 0.94〜1.15・銀 1940/1900 0.70〜0.84・金 1900/1850 0.99〜1.20・金 1940/1900 0.74〜1.13＝いずれも 10 倍の線の内。
+  ＝紙は 10 倍の線の破れを見込まない（㉗ の〈それでも回す理由〉は要らない）。点の予言は門にしない（教訓③）。
+- 読み方の固定（(1528) 教訓②・合流 (1528) の予言 [5] の形をそのまま写す・結果の前）：
+  合流の M（種 1〜10）と S11（種 11〜20）で、scripts/instruments/c171vd/paper_vd.py（1 回目の台本の写し・中身は同じ）の R4Y の arm 行（mintreg の prodAg・prodAu の種の和）の 4 つの比を読み、
+  〈史実の幅の下の端÷10 より小さいか、上の端×10 より大きい〉を〈10 倍の外〉と読む。
+  金 1900/1850：外＝0.4 未満か 70 超／金 1940/1900：外＝0.3 未満か 30 超／銀 1900/1850：外＝0.6 未満か 70 超／銀 1940/1900：外＝0.15 未満か 15 超。
+  基線（m1528）の比は M 1.09・1.134・1.043・0.8383／S11 1.046・1.145・0.8571・0.9056＝4 つとも内＝腕で 1 つでも外へ出たら〈線が原因〉で門が落ちる。
+  呼び方：M＝python scripts/instruments/c171vd/paper_vd.py D:/PoB_work/keep_1528/base_ins <M の出力>/ins 1 10・S11＝python scripts/instruments/c171vd/paper_vd.py D:/PoB_work/keep_1528/a11 <S11 の出力>/ins 11 10
+- S11 の紙：probe の種 11〜20 は重い仕事の枠（2 本）が埋まっていて起こせていない＝枠が空いたら回し、腕の前に追記する（予言の数を足すだけ・読み方と門は変えない）。
+
+== 4. 門（作者 2026-11-16 の①） ==
+- 門 U（単体の機構の試験・PriceOfBread.Tests/DepositInitFromCapacityTests.cs の 4 本＝1 回目の U1〜U3 を写して直し U4 を足した）：
+  盤面＝英を 1 四半期温め・空の国際社会・1 州の鉱物の生産者を手で置く：A＝能力 40・DesiredOutput 20（採算 0.5）・最初の月の産出＝Toward(0, 20, SupplyAdjustSpeed)＝目標の 0.15 倍＝3／
+  B＝能力 25・DesiredOutput 5・産出 0（採算はあるがまだ産出が無い）／N＝鉱物でない（目標と産出 1e6）。
+  U1 旗 1：初めの量＝12×(20+5)×年数＝30000（相対 1e-9）・残り＝30000−3・品位 1・2 か月目に目標を倍にしても動かない・大鉱脈の足し＝60×12×25。
+  U2 旗 0：初めの量＝12×3×年数＝3600（旧の式の番人）。
+  U3 旗 1・端：目標が全て 0 で産出だけ正 → 初めの量 0・品位 1・目標が正になった次の月に 12×20×年数で捕捉。
+  U4 開幕の型：産出＝目標（A 20・B 5）の月の捕捉で、旗 1 と旗 0 の初めの量が同じ（どちらも 30000）。
+  期待は 12 と手で置いた値から直接書く（エンジンの Calendar も EconomyStep の式も通さない＝同語反復にしない）。
+- 旗 0（何もしない実装）で U1 が赤：旗 0 の経路は 3600≠30000（紙で確かめた＝突然変異 μ1 と同じ経路）。
+- 止める線と史実の桁の線（§3 の読み方）：合流の M と S11 が裁く（線は腕も自前の判定も回さない）。
+- 世界での効き（記録）は門にしない。符号の門・ヌル腕の幅の門は置かない。
+
+== 5. 突然変異ごとにどの門で赤か（㉚・腕の前の予言） ==
+| 突然変異 | 中身 | U1 | U2 | U3 | U4 | R4Y の線（紙） |
+| μ1 | 旗 1 でも産出の和（:2310 を outSum に）＝旧の式の経路 | 赤（3600≠30000） | 緑 | 赤（3600≠0） | 緑 | 内（predict one） |
+| μ2 | ×DepositYearsAtBirth を外す | 赤（300） | 赤（36） | 赤 | 赤 | 紙で計らない |
+| μ3 | DesiredOutput の採算の項を外す（:2305 で Capacity を足す＝1 回目の形） | 赤（78000） | 緑 | 赤（78000≠0） | 赤（旗 1 78000≠30000） | 銀 1900/1850 OUT（predict cap＝0.4573） |
+| μ4 | 今産出している生産者だけ数える（`p.Output > 0 &&` を足す） | 赤（24000） | 緑 | 緑〈推〉 | 緑 | 紙で計らない |
+- 結果は measurements/m1530_20261202/mutation.txt（台本 scripts/instruments/c171vd/mut_vd.sh・mut_apply.py・使い捨ての木 D:/PoB_work/wt_c171vd_mut）。
+- μ4 で U3 と U4 は緑の見込み＝U1 だけが拾う（穴ではない：B の型は U1 にある）。
+
+== 6. 紙の台本（記録の読み手・合流が M と S11 にそのまま掛ける） ==
+- scripts/instruments/c171vd/paper_vd.py <基線の生> <腕の生> <種の起点> <種の数>（1 回目の台本の写し・中身は変えない）：R1 捕捉と k（両腕の残りの比から）・R2 早い床・R3 床の州×年・R4 金銀の産出と造幣・R4Y・R5 minecap・KTOP・LATER。
+- scripts/instruments/c171vd/predict_vd2.py（腕の前の予言・§3）と probe_k.py（k の要約）。
+- 旗 0 の盤面での確かめ：predict one で R4Y が基線と一致（§3）。1 回目の paper_base_vs_base（基線どうし）で k は全て 1・変わる州 0。
+
+== 7. 事前登録の記録（合流の M・S11 で読む・門ではない） ==
+- 初めの量が変わる州の数（開幕と後から開く州に分ける）＝paper_vd.py の K 行（k≠1）。予言（M・probe）：開幕 3033 州の全てで k≠1（±10% の内 765）・後から 337 州（k>1 212・k<1 125）。
+  （paper_vd.py の K は両腕の捕捉の四半期の末の残りの比から＝開幕はほぼ厳密・後から開く州は〈推定〉）
+- minecap_s・mintreg_s の鉱脈の残りの比（R3 の最後の depositFrac の平均・<0.1 の州・R5 の depFracOutW）。
+- 金銀の産出と造幣の量（R4・R4Y）。予言（紙・des）：銀の産出 1850 年 +4.7%・1900 年 +7.8%／金 1850 年 +19.7%・1900 年 +23.1%・1940 年 +9.0%（値段の戻りを入れない一次の近似〈推〉）。造幣の量も同じ向き〈推〉。
+- 大鉱脈の足しの桁：新しい初めの量の年率×60 年＝後から開く州では和で約 2.3 倍・最大の州で約 250 倍（オーストラリア 種 7）〈推〉。
+- 品位の膝 DepositGradeKnee 0.5：式は変えない。開幕の州は膝に届く年がほぼ変わらない（k の和 1.009）。後から開く州は k>1 の州で遅れ・k<1 の州で早まる。
+- 別の穴〈同じ州に後から別の鉱物が開いても鉱脈は増えない〉（B-3 の後半）：記録と起票だけ（この線に入れない）。
+
+== 8. 計算量 ==
+- 0 秒の予言：既にある州×生産者の 1 回の走査の中で、鉱物の生産者ごとに比べ 1 回と足し算 1 回を足すだけ。呼ぶ回数は同じ。.cost の項は変わらない。
+
+== 9. 外れの名乗りと点検 ==
+- 教訓 ① の計器（エンジンの中の旧と新を両方数える計器）は足さない：この線の持ち主に計器のファイルが無い（Instruments/*・ident.cfg に及ぶ）。
+  代わりに probe（エンジンの外から州を自分で選び、同じ捕捉の日に産出・DesiredOutput・能力の和を読む）と paper_vd.py の k（両腕の残りの比）で同じ州の新÷旧を読む。
+- ㉘ ソースを走査する番人の点検（grep・D:/PoB_work/c171vd_work/grep28.txt）：
+  工業化度の読み手の許可表（IndustrializationReaderTests :26 の Simulation.cs 14）＝この線は工業化度を読まない→変わらない。
+  `new MoneyStock(` の件数（SimCore 65）＝変わらない。
+  route_anchors.tsv（scripts/instruments/flow262・80 行）の Simulation.cs の鍵の行＝:2304〜:2310 の行は鍵の行に無い・行の数を変えない→変わらない。
+  WriterRatchetTests の宣言の表＝MineralDeposit・DesiredOutput の書き手の行は表に無い→変わらない（ただし計算量の見た件数の表は軌道で動きうる＝下の ㉜）。
+  DormantIdentityTests＝新しい旗は既定 1（休眠表に載せない）。
+  ㉑ 変わる件数の予言：ソースを走査する番人の件数は全て 0 件の変化。
+- ㉜ 旧の規則を固定する番人の grep（MineralDepositInitial・MineralDeposit・DepositYearsAtBirth・BonanzaDepositYears・MineralGradeFactor・DepositGrade・DesiredOutput を Tests で）：
+  DiscoveryScoreTests（初めの量を直接置く）・MineCapInstrumentTests（計器と式の一致）・EconomyTests :297〜:315（品位と DesiredOutput の採算の向き＝EconomyStep の式・この線は変えない）・InstrumentsPricecostTests（品位を直接置く）・UnitTypeTests（型）・
+  BankruptReentryShortageTests・BuyShadowInstrumentTests（DesiredOutput を直接置く）。
+  旧の規則（初めの量＝最初の月の産出×12×年数）そのものを固定する番人は U2（この線の旗 0 の番人）だけ。長い走りの創発の試験は旗 1 で動きうる＝後半のフルスイートで読む。
+  1 回目の旗 1 のフルスイート（567b8aa52）で見た赤：TradeInstrumentTests.G4（種 1789 の軌道に依る前提・main の種はまだ 1789）・WriterRatchetTests の計算量の見た件数 3 件（誰の持ち物でもない＝名と値を報告して合流が取り直す）。
+  この形は開幕の初めの量をほぼ変えないので軌道の変化は 1 回目より小さい見込み〈推〉。G4 が赤なら ㊴ の区分で読む（1 回目の直し ecbe56171 を cherry-pick してよい）。
+- ㉞ 持ち主の重なり：bm（BilateralMarket.cs・p04・p10 :75・InstrumentsCearn ほか）・gw（Simulation.cs :1552〜:1553・InternationalMarket.cs :63・Instruments/* ほか）・zb（docs/機能の台帳.md）と重ならない。
+  Simulation.cs はこの線が :2304・:2305・:2309・:2310（行の数は不変）・gw が :1552〜:1553。p10 はこの線が :32・:35・bm が :75。p06 は :110 の次に 1 行（p06 の他の持ち主は無い）。
+  docs/ゲーム概要と実装機能.md の 2 行（:876・:6648 の初期在庫の説明）と docs/history/Simulation.cs.md の §316 の後の 1 行を直す。
+- 台帳 S28-24 の行は直さない（zb の持ち物）＝直す行は報告し、合流が写す。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- ㉗ 紙の台本は採否の門（R4Y の 10 倍の線）の破れを予言しない（§3）。
+
+== 10. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま） ==
+- この線は挙動の線＝腕 Z の木に入らない。旗 0 の器が足す表・列：無し（--added-tables 無し・--grown-ok 無し）・.cost の項：無し（--cost-allow 無し）。
+- --tests-delta +4（DepositInitFromCapacityTests の 4 本・Tests 3239→3243・合計 3471→3475）。
+
+== 11. 空洞化と止める線（合流の M と S11・この回の形をそのまま写す） ==
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・
+  空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- NG と国力・史実度は記録。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭。開幕の 1000 倍以上は記録（教訓 ⑩）。
+
+== 12. (iv) 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか ==
+- 狙いの量（後から開く州の初めの量の 新÷旧）の上界：probe の max 251.7（オーストラリア・種 7）・和の比 2.26。開幕は和の比 1.009。
+- 〈基線と N1〉の組：N1（E:/PoB_work/keep_1515/n1）には mintreg_s が無い＝組で当てられない。代わりに基線 M と基線 S11 の R4Y を並べた（§3・4 つとも内）＝R4Y の線は〈壊さない〉門で、効きが無くても赤にならない（記録・門の数をこれで決めない）。
+  効きが無い（旗 0）ことは単体の試験 U1 が赤で拾う（μ1）。
+
+== 13. 試験の段 ==
+- 前半（この担当）：①事前登録 ②旗（既定 0）と式 ③単体の試験 ④docs と突然変異 ⑤旗の既定を 1。フルスイートは後半の担当が、腕の前の反証役の指摘を直した後に旗 1 の木で 1 回（split_suite.sh・SKIPINS=1・Category!=FullLength と =FullLength を分け --list-tests と突き合わせる・trx で赤を見る）。
