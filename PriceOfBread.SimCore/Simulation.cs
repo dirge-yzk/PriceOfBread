@@ -17,14 +17,14 @@ public readonly record struct TurnSnapshot(
     double Gold, double CumTradeFlow);
 
 /// <summary>
-/// シミュレーション本体。三層時計（§3・§11.3）を回す。段0〜4 は period=月：
+/// シミュレーション本体。三層時計（§3・§11.3）を回す。
 /// 月次に 信用→（active地域ごとに）市場/所得→財政→pop意思決定→領土（地域間移民・解錠）→識字、
-/// 四半期に カードドラフト→政治。各層は対応フラグの時だけ動く。国家は複数地域を保有しうる（§5.2）。
+/// 四半期に 政治。各層は対応フラグの時だけ動く。国家は複数地域を保有しうる（§5.2）。
 /// </summary>
 public sealed class Simulation
 {
     private INationAgent _agent;
-    // 呼び手＝App の MainWindowViewModel.SwitchPlayer だけ。〔履歴 Simulation.cs#1〕
+    // 呼び手＝App の MainWindowViewModel.SwitchPlayer と MultiNationSim.cs。〔履歴 Simulation.cs#1〕
     public void SetAgent(INationAgent agent) => _agent = agent;
     // 実際の助走は MultiNationSim.WarmupEconomy が**政治・外交を凍結**して行う（エージェントを差し替えない）＝この動詞は不要になっていた。
     private readonly List<IInvariant> _invariants;
@@ -33,14 +33,14 @@ public sealed class Simulation
     private int _quarterIndex;
     private int _dayInQuarter;           // 三層時計の日カウンタ（0..89）。StepDay が進め、月/四半期の境界で決算・戦略を発火
     private int _lastHarvestYear = -1;   // 豊作/不作を年1回ロールするための前回年
-    private double _prevHarvestFactor = 1.0;   // 前年の収穫（AR(1)の遅延項・harvest-iid-no-persistence）。初期1.0で1年目はε主導＝平年基準
+    private double _prevHarvestFactor = 1.0;   // 前年の収穫（遅れの項）。初期1.0で1年目はε主導＝平年基準
 
-    // 収穫ショックの分布（symmetric-uniform-harvest）：HarvestSkew=0 で対称一様（現行恒等）、>0 で左裾の重い負歪み。
+    // 収穫ショックの分布：HarvestSkew（既定 0.3）＝0 で対称一様、>0 で左裾の重い負歪み。
     // 入力 u∈[0,1) は呼び出し側で1回だけ引く（RNG消費1個＝決定論不変）。返り値は平均0付近の収穫偏差（1.0+これ がHarvestFactor）。
     internal static double SkewHarvest(double u, Coefficients c)
     {
         double a = c.HarvestVariation;
-        if (c.HarvestSkew <= 0) return (u - 0.5) * 2.0 * a;   // 既定：対称一様[-a,+a]＝現行と厳密一致
+        if (c.HarvestSkew <= 0) return (u - 0.5) * 2.0 * a;   // HarvestSkew=0：対称一様[-a,+a]
         double k = System.Math.Clamp(c.HarvestSkew, 0, 0.95);
         // 負歪み（左裾）：指数 p=(1-k)<1 で u^p の質量を「1（平年〜豊作）」側へ寄せ、稀に u→0 で壊滅的凶作の薄い左裾を作る。
         // 平均 E[u^(1-k)]=1/(2-k) を引いて期待値を1.0に保つ（食料供給期待の保存）。k→0 で p→1・mean→1/2＝対称一様に連続。
@@ -160,12 +160,11 @@ public sealed class Simulation
             SerfEmancipation = scenario.InitialSerfEmancipation,   // 初期農奴解放（東欧＝未解放／西欧＝全面）
             ImmigrationRestriction = scenario.InitialImmigration,  // 初期移民制限法（日朝＝閉鎖／清＝選別／他＝開放）
             ConscriptionLaw = scenario.InitialConscription,        // ConscriptionLaw〔履歴 Simulation.cs#13〕
-            // 金本位の志向は AI/プレイヤーが決める（UtilityAgent は信用があれば志向＝史実の規範。NullAgent のテストは志向せず＝従来挙動）。実加入は信用ゲートが決める
         };
         World.Suffrage = World.Policy.Suffrage;       // 法整備の現在値＝初期は政策の初期値（利益集団のゲートで漸進）
         World.Censorship = World.Policy.Censorship;   // 報道法の現在値＝初期値（米蘭＝自由／英＝検閲付／他＝国家報道のみ）
         World.ConscriptionLaw = World.Policy.ConscriptionLaw;   // ConscriptionLaw〔履歴 Simulation.cs#14〕
-        // P2：登録簿（Crown/Seizure）を初期政体から構築（英CM→Crown=Absolutist・米Rep→None等）。flag=0ではdead write＝挙動恒等。
+        // P2：登録簿（Crown/Seizure）を初期政体から構築（英CM→Crown=Absolutist・米Rep→None等）。
         CrownParliament.ApplyRegime(World, World.Coef, World.Polity); if (Instruments.On) Instruments.CrownSource(World, 0);   // ApplyRegime〔履歴 Simulation.cs#15〕
         // 政体が含意する参政権・報道自由を初期化時に法へ一回畳み込む（倍率排除②：以後 Freedom/eff＝法律値。〔履歴 Simulation.cs#16〕
         if (scenario.PoliticsEnabled) Politics.RaiseFoundingInstitutions(World);
@@ -367,14 +366,14 @@ public sealed class Simulation
     }
     // ◆玩具の世界ここまで
 
-    /// <summary>
-    /// カタログ全財のフルチェーン（§2.4・Catalog）。各財に生産者を1つ生成：RGO は一次労働者の自営、工場は工員労働・資本家所有。
-    /// Goods は消費優先（tier 昇順）で並べ予算配分の順序とする。※工員/一次労働者は全工場/全RGOで共用（労働配分は簡略）。
-    /// </summary>
     // 工業化スケール：労働配分後（総能力＝pop.Size）に1人が全財×多段の消費を賄うには高い生産性が要る。
     // 各労働者の産出 ≈ 生産性、消費 ≈ Σ需要×段数 ≈ 4〜5/人。生産性をこの倍率で底上げ＝工業化（§8 較正）。
     private const double FullChainProductivityScale = 7.0;
 
+    /// <summary>
+    /// カタログ全財のフルチェーン（§2.4・Catalog）。各財に生産者を1つ生成：RGO は一次労働者の自営、工場は工員労働・資本家所有。
+    /// Goods は消費優先（tier 昇順）で並べ予算配分の順序とする。※工員/一次労働者は全工場/全RGOで共用（労働配分は簡略）。
+    /// </summary>
     private static List<Region> BuildFullChain()
     {
         int n = Catalog.Goods.Length;
@@ -398,7 +397,7 @@ public sealed class Simulation
                 GoodId = d.Id,
                 Productivity = d.Productivity * FullChainProductivityScale,   // 工業化の表現（§8較正・労働配分後の規模合わせ）
                 Output = 50,
-                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16≈旧0.5（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
+                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
                 LaborPopIndex = isFactory ? 1 : 0,
                 OwnerPopIndex = isFactory ? 2 : 0,
                 RentShare = new Share(isFactory ? 1.0 : 0.3),    // 自作農の自己地代（土地税の課税ベース。所有者＝労働者なので同じ懐）
@@ -472,7 +471,7 @@ public sealed class Simulation
                 GoodId = d.Id,
                 Productivity = d.Productivity * FullChainProductivityScale,
                 Output = 50,
-                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16≈旧0.5（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
+                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）
                 LaborPopIndex = isFactory ? 2 : 1,     // 能力の按分基準：自家農家＝農民／工場＝都市労働者
                 OwnerPopIndex = isFactory ? 3 : 0,     // 工場＝ブルジョワ／農地＝貴族（封建地代を抜く）
                 RentShare = new Share(isFactory ? 1.0 : 0.5),     // 農地の残余の半分＝封建貢租・残り半分は耕す農民へ
@@ -538,7 +537,7 @@ public sealed class Simulation
             regions.Add(BuildProvince(rid++, p, cfg, coef, sharedWorld));
         // 5件（蝦夷地・西部・ウラル・シベリア・ウラジオストク）は普通の州へ畳んだ＝州は1つのスキーマだけになった。〔履歴 Simulation.cs#36〕
         WirePortDistances(regions);
-        // 対象は軍需の最終財のみ（火砲81/小銃82/弾薬83/軍艦86＝InitialArmsIndustryGoods との交差）。〔履歴 Simulation.cs#37〕
+        // 対象は軍需の最終財のみ（InitialArmsIndustryGoods との交差）。〔履歴 Simulation.cs#37〕
         if (coef.InitialArsenalMonths > 0)
         {
             // 経済の側の定員は歳入を読み助走の前はほぼ0（構築時の EstablishmentOf は人口の側の約7分の1）なので使えない。〔履歴 Simulation.cs#38〕
@@ -560,7 +559,7 @@ public sealed class Simulation
     }
 
     /// <summary>
-    /// 従来 NearestPortDistanceKm はどこからも代入されず、内陸の鉄道の減衰（旧の係数 InlandPortDistanceDecay〔dormant〕）を有効化しても減衰式が不発だった（#17較正の阻害）。〔履歴 Simulation.cs#39〕
+    /// NearestPortDistanceKm は内陸の鉄道の減衰が読む。〔履歴 Simulation.cs#39〕
     /// </summary>
     internal static void WirePortDistances(List<Region> regions, bool rewire = false)
     {
@@ -611,7 +610,6 @@ public sealed class Simulation
         return sameFin ? (finName, finGc, finEff) : (pickName, bestGc, bestEff);
     }
 
-    /// <summary>1つの州（代表都市）を生成。国全体の各階級を Share で按分し、独立したカタログ全財の経済を持たせる（州ごとに世界市場と交易）。</summary>
     // 港州（§5.1拡張）：世界市場と直接交易できる代表的な港町。〔履歴 Simulation.cs#43〕
 
 
@@ -699,6 +697,7 @@ public sealed class Simulation
     // 規模は国ごとに書かない（国名分岐なし）＝労働配分が需要比例 （EconomyStep の労働配分 prodW＝LaborWeight×Scale・LaborWeight＝付加価値×売れる量〔前期需要〕）なので、大軍の国ほど大きな軍需産業が需要から自然に立つ。〔履歴 Simulation.cs#53〕
     internal static readonly int[] InitialArmsIndustryGoods = [Catalog.GunpowderId, Catalog.CanvasId, Catalog.ArtilleryId, Catalog.RifleId, Catalog.AmmunitionId, Catalog.SailingShipId, Catalog.WarshipId];
 
+    /// <summary>1つの州（代表都市）を生成。国全体の各階級を Share で按分し、独立したカタログ全財の経済を持たせる（州ごとに世界市場と交易）。</summary>
     private static Region BuildProvince(int id, ProvinceSpec p, NationConfig cfg, Coefficients coef, bool sharedWorld = false)
     {
         var (city, share, resources, culture, religion, _, _, _, _) = p;   // resources〔履歴 Simulation.cs#56〕
@@ -740,7 +739,7 @@ public sealed class Simulation
             else if (pr.IsRgo && !Climate.StapleSelfSufficient(pr.GoodId, plat, plon) && !Catalog.IsUbiquitousMineral(pr.GoodId)) ApplyEndowment(pr, ResourceScarcity * coef.ResourceScarcityScale, ResourceScarcity * coef.ResourceScarcityScale, coef);   // ★Scale=1.0（既定）でビット恒等＝診断用レバー
         }
 
-        // 貴族は頭数が少ない（英108K vs 資本家2,100K）ので   旧支配層の政治力＝富シェア×参政権は **英3%・仏21%・普26%** になっていた。〔履歴 Simulation.cs#65〕
+        // 貴族は頭数が少ない（英108K vs 資本家2,100K）。〔履歴 Simulation.cs#65〕
         var lit = ClassLiteracy(cfg, coef);   // lit〔履歴 Simulation.cs#66〕
         var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000 * coef.ClosedWealthMultiple, closed: true);
         var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000 * coef.ClosedWealthMultiple, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
@@ -754,7 +753,7 @@ public sealed class Simulation
         double resFrac = System.Math.Clamp(coef.ResearcherFrac.Value, 0, 0.9);
         double keep = 1.0 - resFrac;
         var teacher    = MkPop(7, "教師", true, intel * 0.40 * keep, lit[6], 800, modern: true);   // 公教育・義務教育の教育を算出
-        var bureaucrat = MkPop(8, "官僚", true, intel * 0.35 * keep, lit[6], 800, modern: true);   // 行政を算出（不足＝汚職）
+        var bureaucrat = MkPop(8, "官僚", true, intel * 0.35 * keep, lit[6], 800, modern: true);   // 行政を算出
         var doctor     = MkPop(9, "医者", true, intel * 0.25 * keep, lit[6], 800, modern: true);   // 医療を算出（人口扶養力）
         var researcher = MkPop(13, "研究者", true, intel * resFrac, lit[6], 800, modern: true);   // 大学の高等教育を算出（技師・上位POPの母体）
         var merchant   = MkPop(10, "商人", true, cfg.Merchant * share, lit[7], 1500, modern: true); // 流通マージン＋貿易の仲立ち。商船を買い海運を支える
@@ -767,7 +766,7 @@ public sealed class Simulation
         teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05); researcher.SetAdultFemaleShare(0.02);   // 研究者＝技師と同じ（19世紀の大学は男性のみ）
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
 
-        // 実測（armydump）＝   イギリス 初期兵1125／人頭均衡150＝**7.5倍**・プロイセン 900／61＝**14.7倍**・オーストリア 650／270＝2.4倍。〔履歴 Simulation.cs#70〕
+        // 兵士の頭数は初期兵と人頭均衡の差が国ごとに大きい。〔履歴 Simulation.cs#70〕
         double pw = peasant.Size + worker.Size;
         var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, Satisfaction = 1.0, IsSoldier = true, Ages = Pop.SoldierAges(),
             Literacy = pw > 1e-9 ? (peasant.Literacy * peasant.Size + worker.Literacy * worker.Size) / pw : 0.3 };
@@ -780,7 +779,7 @@ public sealed class Simulation
         }
 
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, soldier, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant };
-        // ★大学の生産者を止めても   差分ゼロだった＝**原因は生産者でなくPOPの存在そのもの**と切り分け済み。〔履歴 Simulation.cs#73〕
+        // 研究者POPは resFrac>0 の時だけ足す。〔履歴 Simulation.cs#73〕
         if (resFrac > 0) pops.Add(researcher);
         int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 7, bureaucratIdx: 8, doctorIdx: 9, coef: coef, researcherIdx: resFrac > 0 ? 13 : -1, clergyIdx: 6);   // clergyIdx＝段1 器 EduProducersCoexist の教区学校の担い手（0 では読まれない）
         // #12 家事奉仕の生産者：家事使用人(index12)が算出し富裕層が雇う（兵力と同型＝pop自身が役務を売り収入を得る）。
@@ -875,10 +874,10 @@ public sealed class Simulation
                 GoodId = d.Id,
                 // 工場は空（＝単一レシピの既定表示）。〔履歴 Simulation.cs#87〕
                 RecipeName = isFactory ? "" : Catalog.RgoFacilityName(d.Id),
-                Productivity = d.Productivity * FullChainProductivityScale,   // 生産性差は工業化度(indMult)・技術・資源(辺境/鉄道)から創発〔履歴 Simulation.cs#88〕
+                Productivity = d.Productivity * FullChainProductivityScale,   // 生産性差は資源(辺境/鉄道)から創発〔履歴 Simulation.cs#88〕
                 Output = isFactory ? 0.5 : 50,         // 工場は表示閾値(Output>1)未満で開始＝初期はリストに出ず、育って初めて現れる（1789は前工業＝農村中心・工場はブルジョワ/プレイヤーが育てる）
                 Scale = isFactory ? 0.05 : 1.0,        // 工場は操業規模を低く開始（全財がScale1.0で立たない＝初期は工場がほぼ無い）
-                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16≈旧0.5（供給曲線の損益分岐を維持＝過剰生産を防ぐ） // 賃金分は投入費（労働購入）へ移った＝残りは管理・資本/土地の付加価値
+                MarginalCost = isFactory ? Catalog.FactoryVa : Catalog.RgoVa,   // 自家農家＝0.34＋農業労働0.16（供給曲線の損益分岐を維持＝過剰生産を防ぐ）。賃金分は投入費（労働購入）へ移った＝残りは管理・資本/土地の付加価値
                 LaborPopIndex = isFactory ? 2 : 1,     // 能力の按分基準：自家農家＝農民／工場＝都市労働者（実際の雇用は労働市場）
                 OwnerPopIndex = isFactory ? 3 : (farmLordShare > 0 ? 0 : 1),   // 農地の所有：地主制＝貴族／自作農＝農民自身
                 RentShare = new Share(isFactory ? 1.0 : Math.Max(0.3, farmLordShare)),    // 残余の地代率（自作農でも0.3＝自分の土地の地代＝土地税の課税ベース）
@@ -898,7 +897,7 @@ public sealed class Simulation
     }
 
     /// <summary>
-    /// 門＝転炉鋼の発見（Producer.OpenedByRow）まで 0＝時代錯誤の投入を作らない。〔履歴 Simulation.cs#91〕
+    /// 生産性に k を掛け投入を k で割る（k>0 の時）。門＝転炉鋼の発見（Producer.OpenedByRow）まで 0＝時代錯誤の投入を作らない。〔履歴 Simulation.cs#91〕
     /// </summary>
     private static void ToWeaponStrength(Producer p, double k)
     {
@@ -913,7 +912,7 @@ public sealed class Simulation
     }
 
     /// <summary>
-    /// 職人の工房（工場との並存レシピ）：衣料・家具・革製品・陶磁器を手仕事で作る自営（全付加価値が職人の収入）。〔履歴 Simulation.cs#92〕
+    /// 並存のレシピ（工場との並存）を足す。〔履歴 Simulation.cs#92〕
     /// </summary>
     private static void AddAlternateRecipes(List<Producer> producers, Coefficients coef)
     {
@@ -1075,9 +1074,8 @@ public sealed class Simulation
     private static int AddServiceProducers(List<Producer> producers, List<Pop> pops, int workerIdx, int peasantIdx, int teacherIdx, int bureaucratIdx, int doctorIdx, Coefficients? coef = null, int researcherIdx = -1, int clergyIdx = -1)
     {
         // 労働力：工場労働者が算出。生産性は工場と同じスケール（×FullChainProductivityScale）＝労働供給が工場群の需要と釣り合う。
-        // 工業化・技術の倍率にも乗る（機械が労働の産出を増やす＝実質賃金の上昇余地）。
         producers.Add(new Producer { GoodId = Catalog.LaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[workerIdx].Size * 0.3, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default });
-        // 同じ労働者popを担い手に持つ＝労働配分の 零和分割の内側＝採算が合う時だけ人力からシェアを奪う（機械化＝同じpopからより多くの労働力サービス）。〔履歴 Simulation.cs#108〕
+        // 同じ労働者popを担い手に持つ＝頭数は分けず、採算が合う時だけ人力からシェアを奪う（機械化＝同じpopからより多くの労働力サービス）。〔履歴 Simulation.cs#108〕
         producers.Add(new Producer { GoodId = Catalog.LaborId, RecipeName = "畜力", Productivity = LaborProductivity * FullChainProductivityScale * 1.3, Output = 0.5, Scale = 0.05, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default,
             Inputs = [new Input(Catalog.HorseId, 0.05)] });   // 馬力＝荷駄・巻上機（馬が本当の生産投入になる）
         producers.Add(new Producer { GoodId = Catalog.LaborId, RecipeName = "蒸気機関", Productivity = LaborProductivity * FullChainProductivityScale * 2.0, Output = 0.5, Scale = 0.05, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default,
@@ -1097,12 +1095,12 @@ public sealed class Simulation
         }
         else
         {
-            // 教育（器0＝現行）：既定＝教師（公教育の生産性）。宗教学校では聖職者に切替（生産性が低い＝少人数しか教えられない＝供給希少）。紙を消費（教材）。
+            // 教育：既定＝教師（公教育の生産性）。宗教学校では聖職者に切替（生産性が低い＝少人数しか教えられない＝供給希少）。紙を消費（教材）。
             producers.Add(new Producer { GoodId = Catalog.EducationId, Productivity = 5.0, Output = 1, MarginalCost = 0.4, LaborPopIndex = teacherIdx, OwnerPopIndex = teacherIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.EducationId].Inputs] });
         }
         // 医療：医者が算出（医薬品を消費）。POPが買い、消費が人口扶養力に効く。供給は希少（1789＝富裕層しか医者にかかれない）。
         producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = 4.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
-        // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。不足＝汚職（税収が漏れる）。初期は不足気味＝近世国家。
+        // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。初期は不足気味＝近世国家。
         producers.Add(new Producer { GoodId = Catalog.AdminId, Productivity = 3.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = bureaucratIdx, OwnerPopIndex = bureaucratIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.AdminId].Inputs] });
         // 生産性は教育5.0/医療4.0/行政3.0 より低い＝**希少で高価**。〔履歴 Simulation.cs#111〕
         if (researcherIdx >= 0 && coef is { ResearcherFrac.Value: > 0 })
@@ -1110,7 +1108,7 @@ public sealed class Simulation
         return eduIndex;
     }
 
-    /// <summary>高度労働力（技師の役務）＋石油火力（電力の並存レシピ）の生産者。
+    /// <summary>技師の役務と並存のレシピ約 30 本（水力・蒸気タービン・甜菜糖・人絹ほか）。
     /// 高度労働力＝技師が算出する監督・保守・運転の役務。全工場が少量・エネルギーを使う工程ほど多く要求し、
     /// 鉄道・船舶の運行も消費する＝工業化・鉄道・電化のすべてが技師の価値を押し上げる（教育→技師供給と噛み合う）。
     /// 石油火力＝発電機＋原油→電力（石炭火力との並存レシピ＝燃料の択一。市場が安い方を選ぶ）。</summary>
@@ -1170,7 +1168,6 @@ public sealed class Simulation
         // 化学法より高い＝硫黄が届かない所の代替。〔履歴 Simulation.cs#121〕
             producers.Add(new Producer { GoodId = Catalog.FertilizerId, RecipeName = "堆肥", Productivity = 2.0 * coef.CompostProductivity * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
                 Inputs = [new Input(Catalog.LivestockId, coef.CompostLivestockInput), new Input(Catalog.LaborId, LaborPerOutput), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.FertilizerId))] });   // Inputs〔履歴 Simulation.cs#122〕
-        // (1175) 硝石丘（旗 NiterBedEnabled 既定 0＝足さない）の枝を削除。硝石を産地にする回で戻す。
         // デフォルトの木材パルプ製紙(goods.json)は発見の表の木材パルプ製紙（1840年代）で門＝早期はこのぼろ布製紙が供給し、パルプが安くなると駆逐される。〔履歴 Simulation.cs#124〕
         producers.Add(new Producer { GoodId = Catalog.PaperId, RecipeName = "ぼろ布製紙", Productivity = 1.8 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = workerIdx, OwnerPopIndex = ownerIdx, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.HempId, 0.6), new Input(Catalog.CottonClothId, 0.4), new Input(Catalog.LaborId, LaborPerOutput), new Input(Catalog.AdvLaborId, Catalog.AdvLaborPerOutput(Catalog.PaperId))] });
@@ -1280,7 +1277,7 @@ public sealed class Simulation
         var nobility  = MkPop(0, "貴族",       false, 0, 0.5, 0, closed: true);
         var peasant   = MkPop(1, "農民",       false, peasantSize, 0.3, 0, subs: subs);
         peasant.SubsistenceBasisKind = subsKind;   // SubsistenceBasisKind〔履歴 Simulation.cs#138〕
-        var worker    = MkPop(2, "工場労働者", true,  0, 0.3, 0);   // 器（Size0）＝識字は旧の入植者の既定値 0.3 のまま
+        var worker    = MkPop(2, "工場労働者", true,  0, 0.3, 0);   // 器（Size0）＝識字は 0.3
         var bourgeois = MkPop(3, "資本家",     true,  0, 0.5, 0, modern: true);
         var engineer  = MkPop(4, "技師",       true,  0, 0.5, 0, modern: true);
         var clergy    = MkPop(6, "聖職者",     false, 0, 0.5, 0, closed: true);
@@ -1290,7 +1287,7 @@ public sealed class Simulation
         var merchant  = MkPop(10, "商人",      true,  0, 0.5, 0, modern: true);
         var artisan   = MkPop(11, "職人",      true,  0, 0.4, 0);
         var servant   = MkPop(12, "使用人",    true,  0, 0.3, 0);
-        servant.SetAdultFemaleShare(0.75);   // 職業POPの女性比（BuildProvince/BuildFrontier と同値・20歳以上の層＝段4e 後半）
+        servant.SetAdultFemaleShare(0.75);   // 職業POPの女性比（BuildProvince と同値・20歳以上の層＝段4e 後半）
         clergy.SetAdultFemaleShare(0.10); bourgeois.SetAdultFemaleShare(0.20); engineer.SetAdultFemaleShare(0.02);
         teacher.SetAdultFemaleShare(0.25); bureaucrat.SetAdultFemaleShare(0.03); doctor.SetAdultFemaleShare(0.05);
         merchant.SetAdultFemaleShare(0.25); artisan.SetAdultFemaleShare(0.30);
@@ -1317,7 +1314,7 @@ public sealed class Simulation
         }
         var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, Satisfaction = 1.0, IsSoldier = true, Ages = Pop.SoldierAges(), Literacy = peasant.Literacy };   // Size0の器（辺境と同じ作法）＝軍事費が平時均衡で徴募
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant, soldier };
-        // 渡さないと >0 の世界で StepMonth が [eduIdx+1] を公立学校と誤認する（実体は医療）＝型の統合が起こす静かな破損の型。〔履歴 Simulation.cs#142〕
+        // 渡さないと MonthSettle が [eduIdx+1] を公立学校と誤認する（実体は医療）＝型の統合が起こす静かな破損の型。〔履歴 Simulation.cs#142〕
         int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8, coef: coef, clergyIdx: 5);
         AddAdvancedProducers(producers, pops, engineerIdx: 4, workerIdx: 2, ownerIdx: 3, coef);   // AddAdvancedProducers〔履歴 Simulation.cs#143〕
         AddArtisanProducers(producers, artisanIdx: 10);
@@ -1350,7 +1347,7 @@ public sealed class Simulation
         // 保存の記帳（同一値を両辺に使う＝CedeTerritory の作法）
         double P = region.SumPopulation();
         w.PopulationDelta += P;       // 現地住民＝台帳の外から（ゲーム外流入の作法）。〔履歴 Simulation.cs#148〕
-        // 葡帯の注記「ブラジル喪失は植民地＝本土人口に非算入」と同じ物差し）。〔履歴 Simulation.cs#149〕
+        // 植民地の人口は本土人口に非算入。〔履歴 Simulation.cs#149〕
         region.OriginPowerId = w.SelfPower?.Id ?? -1;
         region.AnnexBaggage = P;
         return region;
@@ -1406,14 +1403,15 @@ public sealed class Simulation
         bool spanStart = Calendar.IsSpanStartDay(_dayInQuarter, hFlow);   // 旬の初日（建設と信用＝S3c）
         long[]? cost = priceDay || spanStart ? World.Cost : null;   // 計算量の台帳（診断・この国の台帳＝並列の日次相でも国ごと）
         bool monthStartSpan = Calendar.DayInMonth(_dayInQuarter) < hPrice;   // monthStartSpan〔履歴 Simulation.cs#155〕
+        var farmRentCap = new Share(System.Math.Min(RentCap(World.LandReform, World.Coef.LandReformRentCap.Value), RentCap(World.SerfEmancipation, World.Coef.SerfEmancipationRentCap.Value)));   // 地代上限＝土地改革/農奴解放の段階で（限定的＝なしと全面の中間）。
         foreach (var r in World.Regions)
             {
                 r.PriceLevel = World.PriceLevel * r.LocalPriceMultiplier;   // 国家物価×地域乗数＝地域別の物価水準（金融中心は高・辺境は低）。1州なら乗数1＝較正中立
-                r.FarmRentCap = new Share(System.Math.Min(RentCap(World.LandReform, World.Coef.LandReformRentCap.Value), RentCap(World.SerfEmancipation, World.Coef.SerfEmancipationRentCap.Value)));   // 地代上限＝土地改革/農奴解放の段階で（限定的＝なしと全面の中間）。元の地代がこれ未満なら効かない
+                r.FarmRentCap = farmRentCap;   // 元の地代がこれ未満なら効かない
                 r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→民間投資ハードルへ（クラウディングアウト。金本位の信用国は GovBondRatePerYear が低く弱い＝条件付き）
                 r.FinancialHeat = World.FinancialHeat;   // FinancialHeat〔履歴 Simulation.cs#156〕
                 // CivilWarActive〔履歴 Simulation.cs#157〕
-                r.CivilWarActive = World.InCivilWar;   // CivilWarEconomyDisruption=0で不読＝恒等）〔履歴 Simulation.cs#158〕
+                r.CivilWarActive = World.InCivilWar;   // CivilWarActive〔履歴 Simulation.cs#158〕
                 if (priceDay) MarketFlow.StepDay(r, World.Coef, hPrice, cost, monthStartSpan, World.MinimumWage);   // 物価水準を複製し需給を読み、旬の h 日ぶん価格を少しずつ動かす（月の2旬目以降は不動点に着いた張り付いた財を眠らせる）
             }
         ProbeCheck("日次価格");
@@ -1475,9 +1473,9 @@ public sealed class Simulation
         if (World.SelfPower is { } self)
         {
             double fs = UtilityAgent.FiscalStressOf(World);
-            // AI国は直後の DecideQuarter が自分の値で上書きするので無害だったが、     NullAgent のプレイヤー国には上書きが来ない＝**UIで動かしても次の四半期に必ず 0.08 へ戻る**（スライダーが効かない）。〔履歴 Simulation.cs#166〕
+            // AI国は直後の DecideQuarter が自分の値で上書きするので無害。NullAgent のプレイヤー国には上書きが来ない。〔履歴 Simulation.cs#166〕
             if (!self.IsPlayer) World.ModernizationFrac = UtilityAgent.AutoModernizationFrac(World, fs);
-            // AI は DecideQuarter の中で同じ関数を通る＝ここは**同じ関数を同じ引数で**呼ぶだけ   （割り振りの式はどこにも書き写さない）。〔履歴 Simulation.cs#167〕
+            // AI は DecideQuarter の中で同じ関数を通る＝ここは同じ関数を同じ引数で呼ぶだけ（割り振りの式はどこにも書き写さない）。〔履歴 Simulation.cs#167〕
             else UtilityAgent.SetNavalUpkeepShare(World);
         }
         if (Instruments.On) Instruments.MonAiBefore(World); _agent.DecideQuarter(World); if (Instruments.On) Instruments.MonAiAfter(World);   // DecideQuarter〔履歴 Simulation.cs#168〕
@@ -1579,7 +1577,7 @@ public sealed class Simulation
         if (!warm) World.TickExpansionWill();                // 膨張意欲の累積（案Y・段B）。助走で10年ぶん貯めて開幕に侵略が噴くのを防ぐ＝時間の経過そのもの
         World.UpdateGdpCycle();   // 景気循環トラッカー更新（次四半期のAIの反景気循環的金融政策の入力）
         World.UpdatePriceLevel(World.Coef);   // 物価水準（数量説）＝広義マネー/実質産出の伸び差でインフレ/デフレ
-        if (!warm) Snapshot();   // 現読者は添字参照のみ＝挙動不変）〔履歴 Simulation.cs#184〕
+        if (!warm) Snapshot();   // Snapshot〔履歴 Simulation.cs#184〕
         if (warm) return;   // ★暦を進めない：助走を何年回しても開始は1783/Q1（1914断面・全長 GameQuarters・TechOnset の年ゲートが動かない）
         World.Quarter++;
         if (World.Quarter > Calendar.QuartersPerYear) { World.Quarter = 1; World.Year++; }
@@ -1640,22 +1638,21 @@ public sealed class Simulation
         if (World.IsQuarterEndMonth) LogRecipeTransitions();   // LogRecipeTransitions〔履歴 Simulation.cs#189〕
         // 豊作/不作：年1回ロール（決定論RNG）。〔履歴 Simulation.cs#190〕
         int harvestYear = Calendar.HarvestYearOfTick(World.Tick);
-        // 初回のロールは最初の実月（Tick=30）＝上の「初回ロール（Tick=30）は不変」の設計どおり。〔履歴 Simulation.cs#191〕
+        // 初回のロールは最初の実月（Tick=30）。〔履歴 Simulation.cs#191〕
         if (!World.WarmupFrozen && harvestYear != _lastHarvestYear)
         {
             _lastHarvestYear = harvestYear;
-            // AR(1)（B harvest-iid-no-persistence）：ρ=0 で純IID（現行恒等）。ε のRNG消費は1回のまま＝決定論系列不変。
+            // AR(1)（B harvest-iid-no-persistence）：ρ＝HarvestPersistence。ε のRNG消費は1回のまま＝決定論系列不変。
             double u = Rng.NextDouble();   // RNG消費はSkew/ρに関わらず1回（決定論系列不変）
-            double harvestEps = 1.0 + SkewHarvest(u, World.Coef);   // Skew=0 で (u-0.5)*2*HarvestVariation＝対称一様（現行恒等）
+            double harvestEps = 1.0 + SkewHarvest(u, World.Coef);   // Skew=0 で (u-0.5)*2*HarvestVariation＝対称一様
             double rho = World.Coef.HarvestPersistence;
             // 革新係数を√(1−ρ²)にすると定常分散＝εの分散を厳密保存＝連続凶作の累積（多年飢饉）を得つつ凶作頻度を維持。〔履歴 Simulation.cs#192〕
             World.HarvestFactor = rho > 0
                 ? 1.0 + rho * (_prevHarvestFactor - 1.0) + Math.Sqrt(1.0 - rho * rho) * (harvestEps - 1.0)
-                : harvestEps;   // ρ=0（対照腕）：前年項なし＝純IID。既定 HarvestPersistence=0.35 でlive
+                : harvestEps;   // ρ=0：前年項なし＝純IID。既定 HarvestPersistence=0.35 でlive
             _prevHarvestFactor = World.HarvestFactor;
             if (World.HarvestFactor < 0.80)   // 顕著な凶作のみ年表に出す（収穫が平年の8割未満）
                 World.LogAdd($"{World.Year} {World.SelfPower?.Name}が凶作に見舞われた（収穫{World.HarvestFactor:P0}）");
-            // (1413) 作物の病虫害の抽選は消した（乱数は気候と疫病だけ＝凶作は HarvestFactor に含む）。
             // 年に4つ引いていた主系列の乱数（枯渇2・発見2）も消えた＝以後の乱数の列がずれる（挙動の変更＝10種で測った）。〔履歴 Simulation.cs#193〕
             if (World.EpidemicActiveYears > 0) World.EpidemicActiveYears--;   // 感染窓の年次減衰
             double epiRoll = EpidemicRng.NextDouble(); double epiPick = EpidemicRng.NextDouble();   // epiRoll〔履歴 Simulation.cs#194〕
@@ -1719,7 +1716,7 @@ public sealed class Simulation
             {
                 navIdx++;
                 // 軍需調達：兵数（natSoldiers）×戦時倍率（warMult）に比例（治安維持力は掛からない）。財源は国庫の一部。
-                // ※Part2で軍＝兵士POPに刷新したが調達は旧・治安維持力(=警察)基準のままだった。軍隊を主軸に紐づけ直す＝弾薬→火薬→鉛→鉛鉱の連鎖が平時も需要を持ち死蔵を防ぐ。
+                // 弾薬→火薬→鉛→鉛鉱の連鎖が平時も需要を持ち死蔵を防ぐ。
                 bool atWar = atWarNation;
                 double warMult = atWar ? 1.0 + World.Coef.WarArmsDemandPerContact * warEngageNat : 1.0;   // warMult〔履歴 Simulation.cs#205〕
                 // 軍隊規模(兵数)×戦時倍率に比例。〔履歴 Simulation.cs#206〕
@@ -1760,13 +1757,13 @@ public sealed class Simulation
                 r.SocialSecurity = World.SocialSecurity;                 // 公共医療＝医薬品消費に使う（EconomyStep）
                 r.InsuranceCoverage = World.Coef.InsuranceCoverageMax.Value * World.SocialSecurity;   // InsuranceCoverage〔履歴 Simulation.cs#214〕
                 r.StateMonopolyMargins = World.StateMonopolyMargins;       // StateMonopolyMargins〔履歴 Simulation.cs#215〕
-                // EconomyStep が monRent に乗算）〔履歴 Simulation.cs#217〕
+                // EconomyStep が monRent に乗算する。〔履歴 Simulation.cs#217〕
                 r.MonopolyRentFactor = monopolyRentFactorNat;
                 // 漏れ率は州の行政充足率が決める＝★清が禁止後に国産阿片を激増させた史実（1860年代に国産が輸入を上回る）が 「弱い行政 × 高い価格」から出る。〔履歴 Simulation.cs#218〕
                 r.ContrabandProductionFactor = World.Coef.OpiumAddictionGrowth > 0 && World.OpiumPossession == ReformLevel.Full
                     ? Contraband.LeakFraction(r.AdminFill, World.Coef)
                     : 1.0;
-                // EconomyStep が該当財の利潤を国庫へ）〔履歴 Simulation.cs#219〕
+                // EconomyStep が該当財の利潤を国庫へ移す。〔履歴 Simulation.cs#219〕
                 r.NationalizedMask = nationalizedMaskNat;
                 // 倍率排除④：女性参加・児童労働を連続状態（賃金保持・合法度）から複製。実効値は LaborSupply が家計困窮・就学を加味して創発。
                 r.WomenWageRetention = World.WomenWageRetention;          // 賃金保持（連続）。女性参加・女性識字の駆動
@@ -1973,11 +1970,11 @@ public sealed class Simulation
         ProbeCheck("月次経済");
         Transport.Step(World, World.Coef);                               // §5.1拡張 輸送容量（鉄道/船を積む→Tradeで交易量を律速）
         ProbeCheck("月次輸送");
-        // ⚠先に検査内容を実経路へ移してから消した（`ConservationTests` が保存量Dと輸出利潤経路の生存を見る）。〔履歴 Simulation.cs#258〕
+        // `ConservationTests` が保存量Dと輸出利潤経路の生存を見る。〔履歴 Simulation.cs#258〕
         ProbeCheck("月次交易");
-        Colonial.Step(World, World.Coef);                                // §6.1 植民地（インフラ整備→資源産出＋捕囚市場。交易流入で保存）
+        Colonial.Step(World, World.Coef);                                // §6.1 植民地（船の負担・燃料・本国の不安。交易流入で保存）
         ProbeCheck("月次植民地");
-        StepMineralDeposits();   // ゲート0＝即return＝恒等〔履歴 Simulation.cs#259〕
+        StepMineralDeposits();   // 鉱床〔履歴 Simulation.cs#259〕
         MintGold();                                                      // 鋳造（金鉱→正貨）：金産出の一部が基礎貨幣に（ゴールドラッシュ＝マネー膨張）。〔履歴 Simulation.cs#260〕
         ProbeCheck("月次鋳造");
         Fiscal.Step(World, World.Coef, spare, devalued, unopenedRoom);                 // §9-F/§6.2（全 pop に課税）。spare＝月初の払える額（借入と切り下げの後）−請求（＞0＝減債の原資）・devalued＝この月の切り下げ（国債の金利の信認の喪失）
@@ -2019,7 +2016,7 @@ public sealed class Simulation
 
     /// <summary>
     /// 人口動態（人口転換・§A-3 拡張）：扶養力(carrying capacity)へロジスティック収束＝出生−死亡の純。
-    /// 扶養力＝規定値×(1＋医療−都市化)×労働時間。医療＝min(社会保障, 識字/gate)で教育律速（医者が要る）。
+    /// 扶養力＝規定値×(1＋医療−都市化)×労働時間。
     /// 戦死で減った人口もこのステップで扶養力へ回復。規模按分で全 pop に適用、符号付き台帳で保存則追跡。頑健（暴走/崩壊しない）。
     /// </summary>
     // ①Phase3：出産可能女性プール（成人のうち非老年×女性比率）。〔履歴 Simulation.cs#267〕
@@ -2029,7 +2026,7 @@ public sealed class Simulation
         double f = Pop.AgeShareOf(ages, 15, 50, 1), m = Pop.AgeShareOf(ages, 15, 50, 0);
         return f + (2.0 * Math.Min(f, m) - f);   // 少数側の性が2人でカップル1組＝律速（男女どちらが不足しても出生↓）。⚠式の形は旧のまま（f+(2min−f) は 2min と最終ビットが違いうる）
     }
-    // false（対照腕）は Size＝従来の粗出生（規模比例）＝厳密に従来挙動。〔履歴 Simulation.cs#268〕
+    // 出生の重みは Size×出産可能÷開始時の値。〔履歴 Simulation.cs#268〕
     private static double BirthWeight(Pop p, Coefficients c)
     {
         double fertile = FertilePool(p, c);
@@ -2057,7 +2054,7 @@ public sealed class Simulation
         foreach (var p in World.AllPops()) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; }
         double healthcare = World.SocialSecurity * World.FiscalFundingRatio.Value;   // 社会保障(充足率で減衰)＝財政不足で医療→人口増が鈍る。医者が要るは下の医者の役務の門だけが持つ（思想⑨・(1222) K03 の識字の項の削除を (1227) で焼いた）
         double doctorCare = healthSum / pop;   // 医者の役務（医療財）の消費＝乳児死亡の低下。医者が居ない/買えない社会は人口が伸びにくい
-        // これ>0で実医療財の消費(HealthFill)を 第3のmin項としてゲート化（1.0＝医者なし→抽象医療も0・中間＝部分ゲート＝実体側への段階移行）。〔履歴 Simulation.cs#272〕
+        // 実医療財の消費(HealthFill)の扱い。〔履歴 Simulation.cs#272〕
         if (c.HealthcareRealGate > 0) healthcare = Math.Min(healthcare, doctorCare / c.HealthcareRealGate);
         // 実測（popprobe s1）＝英は識字0.64・医者役務0.53でも社会保障0のため healthcare が131年間0だった （最大の扶養力項 +1.2×healthcare が英でだけ死ぬ＝史実と逆。〔履歴 Simulation.cs#273〕
         if (c.DoctorHealthcareSubstitute > 0) healthcare = Math.Max(healthcare, c.DoctorHealthcareSubstitute * doctorCare);
@@ -2073,12 +2070,12 @@ public sealed class Simulation
             World.Explain.Add("FoodFill", "今期の主食需給", c.FoodFillSmoothing * rawFill);
         }
         World.FoodFill = PoliticalQuantities.Toward(prevFood, rawFill, c.FoodFillSmoothing);
-        // 扶養力：医療(乳児生存)で増、工業化(雇用・食料生産性)で増、都市化(少子化)で減、過重労働で微減、主食不足で減（飢饉）＝人口転換＋マルサス。
+        // 扶養力：医療(乳児生存)で増、都市化(少子化)で減、過重労働で微減、主食不足で減（飢饉）＝人口転換＋マルサス。
         double avgInd = 0; int actN = 0;
         double indPopSum = 0, indPopWeight = 0;   // 人16：工業化度の人口加重（Σ Ind×rpop / Σ rpop）＝非加重 avgInd を置換
         double sanitSum = 0, sanitPop = 0;   // 衛生（上下水道+石鹸+電化）の人口加重。施設の無い世界は各 Fill 既定で sanitation=1.0=中立（較正温存）
         double arableSum = 0, ruralSum = 0;   // 人2b 空き土地の扶養力（下のlandRoom）：耕地と農村人口の全国集計。ArableLand≥1e8（未設定＝較正/最小世界）は除外＝厳密恒等
-        // 下の消費ベース補正コメントが「輸入の分子算入は将来課題＝Trade記録から」と自認していた欠落を埋める（FoodAnchorNetImport適用は下）。〔履歴 Simulation.cs#274〕
+        // FoodAnchorNetImport で輸入を分子へ算入する（適用は下）。〔履歴 Simulation.cs#274〕
         double stapleNetImport = 0;
         double stapleOutput = 0;   // 人2：全active州の主食(Staple)実産出量の合計（Σ Market[主食].LastProduced）。耕地×農業技術×豊凶を既に内包した「実食料産出量」＝扶養力の食料アンカーの分子。FoodOutputAnchorProduction=0では未使用（読むだけ・挙動非依存）
         foreach (var r in World.Regions)
@@ -2116,7 +2113,7 @@ public sealed class Simulation
         if (World.FoodRatioProductionSmoothed < 0) World.FoodRatioProductionSmoothed = foodRatioProduction;
         else World.FoodRatioProductionSmoothed = PoliticalQuantities.Toward(World.FoodRatioProductionSmoothed, foodRatioProduction, c.FoodFillSmoothing);
         // 人2補完(1c)：輸入依存国（英）の保護＝生産ブレンドは**上方向専用**（max）。輸入で食う国の capacity を産出不足が直に削らない
-        //（輸入の分子算入は B-高1 で実装済み＝下の foodRatioProduction が FoodAnchorNetImport で加算。ここは max で「農業拡大は天井を押し上げ・輸入国は従来の消費アンカー」）。
+        //（輸入の分子算入は B-高1 で実装済み＝上の foodRatioProduction が FoodAnchorNetImport で加算。ここは max で「農業拡大は天井を押し上げ・輸入国は従来の消費アンカー」）。
         double foodRatioRaw = Math.Max(foodRatioConsumption,
             foodRatioConsumption + c.FoodOutputAnchorProduction * (World.FoodRatioProductionSmoothed - foodRatioConsumption));   // FoodOutputAnchorProduction=0で消費ベースに厳密一致
         double foodAnchor = baseline * Math.Max(0.3, foodRatioRaw);          // 実食料産出アンカー（下限0.3＝崩壊防止・baseline側と同水準）。生産ベースでは baseline×(実産出/必要)＝扶養人口
@@ -2142,7 +2139,7 @@ public sealed class Simulation
         // popprobe が読む。〔履歴 Simulation.cs#286〕
         World.DiagCapacity = capacity; World.DiagCapacityBaseline = capacityBaseline; World.DiagAnchorBaseline = baseline;   // DiagCapacity〔履歴 Simulation.cs#287〕
         World.DiagHealthcare = healthcare; World.DiagDoctorCare = doctorCare;
-        World.DiagFoodRatio = foodRatioRaw; World.DiagLandAnchor = arableSum;   // 下限（崩壊防止＝飢饉でも全滅しない＝翌年の収穫で再生可能）
+        World.DiagFoodRatio = foodRatioRaw; World.DiagLandAnchor = arableSum;
         World.DiagStapleNetImport = stapleNetImport;   // DiagStapleNetImport〔履歴 Simulation.cs#288〕
         // 出生率＝女性の識字で下がる（人口転換の因果＝女子教育→少子化）。賃金保持の無い社会は女子に教育が届きにくい（係数 FemaleLitFloor＝0.6）。
         // 初等識字（開始点まで）は出生率に効かない（実証準拠）＝無学な社会は従来の較正値のまま。
@@ -2172,7 +2169,7 @@ public sealed class Simulation
                 p.InitialFertileShare = new Share(Math.Max(c.FertileShareFloor.Value, FertilePool(p, c)));   // t=0 の出産可能女性プールを各popの相対基準として捕捉（BirthWeight と同一式＝人5 のカップル律速も t=0 正規化に反映）
 
             double bwp = BirthWeight(p, c);
-            massBirthWeight += bwp;   // ①Phase3：国の出生の総数の物差し（既定は Size＝massBirthWeight==massPop）
+            massBirthWeight += bwp;   // ①Phase3：国の出生の総数の物差し
             regBW[ri] += bwp;
             double key = p.Size * FertilePool(p, c);
             regKey[ri] += key; massBirthKey += key;
@@ -2180,7 +2177,7 @@ public sealed class Simulation
         if (massPop < 1e-9) return;
         bool ageDeath = massDeathWeight > 1e-12;   // 年齢の重みが全て0（係数で死亡率が負に振り切れた場合）なら規模で配る＝台帳の Σ死＝総死は保つ
         // 出生は配分鍵（粗出生）、平常の死は国の平常の死亡率×規模。〔履歴 Simulation.cs#295〕
-        double totalBirths = (Calendar.PerYearToPerMonth(c.CrudeBirthRatePerYear) * fertility * massBirthWeight).Value;   // 既定 massBirthWeight==massPop ＝現行と厳密一致
+        double totalBirths = (Calendar.PerYearToPerMonth(c.CrudeBirthRatePerYear) * fertility * massBirthWeight).Value;
         bool noMothers = !(massBirthKey > 1e-12);   // 産む人が居ない（全 POP の出産可能のプール≈0）＝出生0（否定形＝NaN も0）
         if (noMothers) totalBirths = 0;
         bool recovering = net >= totalBirths; if (Instruments.On) Instruments.DemoMonth(World, recovering, noMothers);   // recovering〔履歴 Simulation.cs#296〕
@@ -2215,7 +2212,7 @@ public sealed class Simulation
                     double births, deaths;
                     if (recovering)
                     {
-                        double add0 = net * bk;   // 回復期：純増を出生の取り分で按分。産む人が居なければ0（旧 massBirthWeight≈0 の 0/0=NaN の防止＝#54運賃点火が露出した下流NaN と同じ）
+                        double add0 = net * bk;   // 回復期：純増を出生の取り分で按分。産む人が居なければ0（massBirthWeight≈0 の 0/0=NaN の防止）
                         births = add0; deaths = 0;
                     }
                     else
@@ -2223,7 +2220,7 @@ public sealed class Simulation
                         births = totalBirths * bk;   // births〔履歴 Simulation.cs#305〕
                         double deathsRaw = deathRate * dw;                  // deathsRaw〔履歴 Simulation.cs#306〕
                         deaths = Math.Min(deathsRaw, p.Size + births);   // 下限保護（負人口の防止）
-                        ghostDeaths += deathsRaw - deaths;   // クランプで削られた「人が足りず起き得なかった死」を集計（下でnetから差し戻す）。無クランプ時は0＝ビット恒等（West巨大人口の崩壊時のみ発火＝人口保存バグ修正）
+                        ghostDeaths += deathsRaw - deaths;   // クランプで削られた「人が足りず起き得なかった死」を集計（下でnetから差し戻す）。無クランプ時は0
                     }
                     double add = births - deaths;
                     double newSize = p.Size + add;
@@ -2285,8 +2282,7 @@ public sealed class Simulation
     };
 
     /// <summary>労働時間→扶養力係数（連続・倍率排除②）：12時間（過重労働の基準）より短い1時間ごとに健康改善で扶養力↑。
-    /// 人12（14hの健康被害が12hと同値の解消）：長時間側（12h超）は現行 Max(0,12−hours) で一律ゼロ＝工場法以前の超長時間労働に人口動態上のコストがない。
-    /// OverworkMortalityWeight=0 で長時間側の追加項ゼロ＝現行と厳密一致・>0で12h超の1時間ごとに扶養力↓（超過死亡＝両側に傾く）。出力低下は別途 techProd 側。</summary>
+    /// OverworkMortalityWeight（既定 0.015）>0 で12h超の1時間ごとに扶養力↓（超過死亡＝両側に傾く）。出力低下は別途 techProd 側。</summary>
     private static double WorkHoursCapacity(double hours, Coefficients c) => 1.0
         + c.OverworkHealthSlope * Math.Max(0.0, WorkHours.Twelve.Hours() - hours)
         - c.OverworkMortalityWeight * Math.Max(0.0, hours - WorkHours.Twelve.Hours());
@@ -2297,7 +2293,7 @@ public sealed class Simulation
     private void StepMineralDeposits()
     {
         var c = World.Coef;
-        // 排水と発見は**対の機構**＝同じゲートに置く（較正世界は従来の確率イベントのまま＝24-24-24の前提を壊さない）。〔履歴 Simulation.cs#317〕
+        // 排水と発見は対の機構＝同じゲートに置く。〔履歴 Simulation.cs#317〕
         if (World.WarmupFrozen || World.Diplomacy is null) return;   // WarmupFrozen〔履歴 Simulation.cs#318〕
         foreach (var r in World.Regions)
         {

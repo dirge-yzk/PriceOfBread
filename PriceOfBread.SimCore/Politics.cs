@@ -51,7 +51,7 @@ public static class Politics
         if (stock < 0) stock = convertNow;
         stock = p.GenerationalMix(stock, convertNow, Calendar.MonthsPerQuarter);
         p.SchoolingConvStock = stock;
-        return stock;   // 旧の混ぜ (1−g)×今＋g×ストック は g＝1 でストックそのもの（2026-11-22 (1282)）
+        return stock;   // ストックそのもの
     }
 
 
@@ -88,7 +88,7 @@ public static class Politics
         if (c.SatReadersToDiscontent > 0)   // (1371) 旗 1＝D＝Clamp01(WantWeight×Pos(R−s))・声の項を抜く（案 D1）
         {
             double want = LivingWant(p, c);
-            return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // (1377) 手書きの Pos を 1 本へ（!(x>0) ? 0 : x＝NaN も 0・ビットは同じ）
+            return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
         }
         double distance = c.DiscontentLawGap > 0 ? lawGap : AxisDistance(p, regimeCoord);
         double d = DiscontentRaw(w, c, p, distance);
@@ -117,8 +117,8 @@ public static class Politics
     private static double LawDistance(World w, Coefficients c, Pop p, double distance)
         => Math.Min(p.Consciousness, p.Literacy) * (1.0 - EffectiveVoice(w, c, p)) * distance;
 
-    /// <summary>(1345) 保持力 Coercion の式（Step が毎四半期 w.Coercion へ書く式をそのまま移した関数＝掛ける順・AtWar の読みは Step にあった時と同じ）。
-    /// BaseCoercion × 正統性 × 支払い率（(1385) c147wb：戦時の乗数は 1 で焼き込み済み＝厭戦も戦時も読まない）。</summary>
+    /// <summary>保持力 Coercion の式（Step が毎四半期 w.Coercion へ書く）。
+    /// BaseCoercion × 正統性 × 支払い率（厭戦も戦時も読まない）。</summary>
     internal static double CoercionNow(World w, Coefficients c)
     {
         return w.BaseCoercion * w.Legitimacy * w.FiscalFundingRatio.Value;
@@ -154,7 +154,7 @@ public static class Politics
             double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
             double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
             double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
-            // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。時定数17年の遅い変数＝速い興奮は闘争度(P1)の仕事
+            // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
             double target = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
             p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
         }
@@ -171,9 +171,9 @@ public static class Politics
             double minorityMil = w.EthnicEnabled ? c.MinorityMilitancy * (1.0 - p.CoreEthnicShare.Value) : 0;
             if (w.EthnicEnabled)
                 minorityMil *= 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg));
-            // [PORT:P1] ★段2＝飢餓の駆動項（設計メモ §7-3・作者裁定2026-09-09）。⚠旧 FamineAbsoluteMilitancy=0.04 は2四半期で闘争度を 0.0024 しか動かせず
+            // [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。
             double famineMil = FamineDrive(p, c);
-            // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／厭戦／飢餓の**4本**（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
+            // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／飢餓の 3 本（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
             {
                 p.MilVoice = voice;
                 p.MilNation = minorityMil;
@@ -219,7 +219,7 @@ public static class Politics
                 if (dmClamp != 0) w.Explain.Add("DynasticMandate", "評価の飽和", dmClamp);
             }
             double dynE = (w.DynasticMandate - 0.5) * 2.0 * uneduShare;
-            {   // 天命の宗教媒介（旗 MandateReligiousCircuit は 2026-11-22 (1282) に焼き込み）
+            {   // 天命の宗教媒介
                 double lawOpen = w.StateReligion switch { StateReligionLaw.InnerFreedom => 0.85, StateReligionLaw.ReligiousFreedom => 0.7, StateReligionLaw.StateAtheism => 0.0, _ => 1.0 };
                 bool clergyModeled = false; double clergySize = 0;
                 foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
@@ -271,7 +271,7 @@ public static class Politics
             w.Explain.Add("Legitimacy", legClamped > leg ? "下限クランプ(0未満を切上げ)" : "上限クランプ(1超を切下げ)", legClamped - leg);
         w.Legitimacy = legClamped;
         double orderFloor = 1.0 - hope;
-        double legFloor = orderFloor * (1.0 - PoliticalQuantities.Clamp01(w.DefeatShock));   // (1193) 信任帝政の床（立憲君主×王冠×国民意識×天命）は分岐ごと消した＝床は秩序の受け入れだけ
+        double legFloor = orderFloor * (1.0 - PoliticalQuantities.Clamp01(w.DefeatShock));   // 床は秩序の受け入れだけ
         if (w.Legitimacy < legFloor)
         {
             w.Explain?.Add("Legitimacy", "政変続きへの失望(秩序の受け入れ)", legFloor - w.Legitimacy);
@@ -483,7 +483,7 @@ public static class Politics
 
     private static void CheckFactionRevolt(World w, Coefficients c, double coerce)
     {
-        if (!w.ParliamentEnabled) return;   // (1492) 勢力の段の述語（旧＝FactionRng が null かどうか・どちらも NationConfig の有無から作る）
+        if (!w.ParliamentEnabled) return;   // 勢力の段の述語（NationConfig の有無）
         if (w.InCivilWar || w.PendingRebelRegions is not null) return;
         FactionState? best = null; double bestStrength = 0, bestDespair = 0;
         foreach (var f in w.Factions)
@@ -677,7 +677,7 @@ public static class Politics
     private static void ConcedeToFaction(World w, Coefficients c, FactionState f)
     {
         var demands = FactionSnapshot.ComputeDemands(w, f.Bloc);
-        Instruments.LawstepSideBegin(w);   // (1372) 計器 lawstep_s（On は関数の中で読む）
+        Instruments.LawstepSideBegin(w);   // 計器 lawstep_s（On は関数の中で読む）
         int steps = 0;
         for (int i = 0; i < demands.Count; i++)
             steps += ApplyDemand(w, c, demands[i].Axis, demands[i].Increase, i == 0 ? c.FactionConcessionSteps : 1);
@@ -686,7 +686,7 @@ public static class Politics
         w.MandateSpent += spend;
         w.MandateSpentNew += spend;
         foreach (var p in f.Region.Pops) if (p.IsCommoner) p.Militancy *= c.ReformMilitancyRelief;
-        Instruments.LawstepSideEnd(w, 4);   // (1372)
+        Instruments.LawstepSideEnd(w, 4);
         w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(f)}の要求をのんだ");
     }
 
@@ -829,11 +829,11 @@ public static class Politics
         Parliament.TargetDemand(w, axis, inc);
     }
 
-    /// <summary>(1220) 分離の圧の項ごとの値。Pressure が CheckSecession の圧そのもの（計器 secession_s の内訳もこの値）。</summary>
+    /// <summary>分離の圧の項ごとの値。Pressure が CheckSecession の圧そのもの（計器 secession_s・rulepower_s の内訳もこの値）。</summary>
     internal readonly record struct SecParts(double Pressure, double TariffTerm, double EthnicTerm, double SuffrageFactor, double CrowdFactor, double CrowdK,
         double CultureDistance, double Militancy, double CoreShare, double Inclusion);
 
-    /// <summary>(1214)(1220) 州 r の分離の圧＝|関税の姿勢−州の関税の利害|×州の闘争度×尺度×(1＋文化の重み×文化の距離)（＋民族の加法項）×(1−選挙権の包含)×群衆÷(群衆＋最小人口) の項ごとの値。
+    /// <summary>州 r の分離の圧＝|関税の姿勢−州の関税の利害|×州の闘争度×尺度×(1＋文化の重み×文化の距離)（＋民族の加法項）×(1−選挙権の包含)×群衆÷(群衆＋最小人口) の項ごとの値。
     /// CheckSecession の中の式をそのまま出した純関数（演算の順は同じ）。tariffInterest は呼び手が渡す（エンジンは直前に RegionTariffInterest を代入した値・計器は前の四半期のエンジンの値）。</summary>
     internal static SecParts SecessionParts(World w, Coefficients c, Region r, Region cap, double stance, double tariffInterest)
     {
@@ -1048,7 +1048,7 @@ public static class Politics
         foreach (var r in w.Regions)
         {
             if (!r.IsPort) continue;
-            if (w.Coef.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) continue;   // (1138) 旗 1＝植民地格の港を本国の関税の母集合に入れない（旗 0 は短絡＝旧の行）
+            if (w.Coef.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) continue;   // 植民地格の港を本国の関税の母集合に入れない
             double pop = r.SumPopulation();
             if (!(pop > 0)) continue;
             num += pop * ForeignShareSum(r); den += pop;
@@ -1061,7 +1061,7 @@ public static class Politics
         double line = 0.5 * c.ForeignRuleFromTreaty;
         if (!(line > 0)) return false;
         foreach (var r in w.Regions)
-            if (r.IsPort && !(c.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) && ForeignShareSum(r) >= line) return true;   // (1138) 旗 1＝植民地格の港では立たない
+            if (r.IsPort && !(c.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) && ForeignShareSum(r) >= line) return true;   // 植民地格の港では立たない
         return false;
     }
 
