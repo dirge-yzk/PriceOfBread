@@ -103,7 +103,6 @@ public sealed partial class Coefficients
 
     // --- 税制の拡張（土地税の検地台帳の錠は (383) で物理削除。所得税の天井/ラッチは2026-09-12に廃止＝行政の弱さは汚職漏れが額で表す）---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（労働者の月収2〜3に対し約5〜7%＝重い）
-    public double LandTaxFixedBasis = 1.0;       // 土地税の算定の基準 A-2（AI の案・確証なし・事前登録 measurements/m937_20261107_prereg_lt.txt）：> 0 のとき
     public double LordReligionStake = 1;         // c98da 器・
     public double LordIntermediaryStake = 1;     // c98da 器・(1048) c99db 本体・既定 1＝地主の政治 D-2 の旗（0＝官僚制度の専門化への旧支配層の反対は札 −1・土地改革は LordStake のまま。>0＝仲介の取り分の損〔得〕を足す）
     public double LandTaxPhiMove = 0.0;   // 0＝φ* は world.json の landTaxBasis のまま（恒等）

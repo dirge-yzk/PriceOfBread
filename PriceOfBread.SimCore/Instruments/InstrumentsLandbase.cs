@@ -302,7 +302,7 @@ public static partial class Instruments
             return;
         }
         var c = w.Coef;
-        bool on = c.LandTaxFixedBasis > 0;
+        bool on = true;
         bool freeze = a.Fixed && !a.FreezeSeen;   // 助走の後の最初の月（助走の無い木では最初の月＝事象 0）
         bool snap = w.IsQuarterEndMonth;
         if (!a.Fixed && !snap) return;   // 名簿の外の国は締め月の写しだけ

@@ -20,19 +20,17 @@ public class LandShareCrownTests
         return c;
     }
 
-    private static Coefficients Flag(double v) { var c = new Coefficients(); c.LandShareCrownSlot = v; return c; }
 
     /// <summary>国ごとの係数は別のインスタンス（MultiNationSim の coef は共有の外交と国際市場だけ）＝構築の後に w.Coef へ旗を置く（構築の種は旗 0 で置かれる＝種を読む試験は BuildSeed）。</summary>
-    private static World Build(double[]? lo, double flag, ulong seed = 1789UL)
+    private static World Build(double[]? lo, ulong seed = 1789UL)
     {
         var w = new MultiNationSim([With("フランス", lo)], seed) { DiplomacyFrozen = true }.Nations[0].World;
-        w.Coef.LandShareCrownSlot = flag;
         return w;
     }
 
     /// <summary>構築の時点で旗を読む盤面（地代の種）：単国の Simulation に係数を渡す。</summary>
-    private static World BuildSeed(double[]? lo, double flag)
-        => new Simulation(new Scenario { Kind = ScenarioKind.Nation, NationConfig = With("フランス", lo), Seed = 1789UL, Coef = Flag(flag) }, new NullAgent()).World;
+    private static World BuildSeed(double[]? lo)
+        => new Simulation(new Scenario { Kind = ScenarioKind.Nation, NationConfig = With("フランス", lo), Seed = 1789UL, Coef = new Coefficients() }, new NullAgent()).World;
 
     private static (Region R, Producer S) CrownRgo(World w)
     {
@@ -68,7 +66,7 @@ public class LandShareCrownTests
         Assert.Equal(5, Instruments.LsNormalize([0.609, 0.020, 0.076, 0.0, 0.294])!.Length);
         Assert.Null(Instruments.LsNormalize([0, 0, 0, 0, 1]));
         // 構築：c が 1 のデータは欄を置かない（null＝今の持ち主に 1.0）
-        var w = Build([0, 0, 0, 0, 1], 1);
+        var w = Build([0, 0, 0, 0, 1]);
         Assert.DoesNotContain(w.Regions.SelectMany(r => r.Producers), p => p.LandShares is not null);
     }
 
@@ -76,16 +74,13 @@ public class LandShareCrownTests
     [Fact]
     public void T_S1_国営持分は旗1でfに国家の枠を足し旗0では足さない()
     {
-        var w1 = Build(Cr, 1); var (r1, s1) = CrownRgo(w1);
+        var w1 = Build(Cr); var (r1, s1) = CrownRgo(w1);
         s1.BuiltScale = 0;
         Assert.Equal(C, World.StateProfitShare(s1, r1, w1.Coef), 15);
         if (!(s1.Scale > 1e-6)) s1.Scale = 1.0;
         s1.BuiltScale = 0.5 * s1.Scale;
         Assert.Equal(0.5 + 0.5 * C, World.StateProfitShare(s1, r1, w1.Coef), 12);
-        var w0 = Build(Cr, 0); var (r0, s0) = CrownRgo(w0);
-        s0.BuiltScale = 0;
-        Assert.Equal(0.0, World.StateProfitShare(s0, r0, w0.Coef));
-        // 長さ 4 の欄は旗 1 でも足さない
+        // 長さ 4 の欄は足さない（旧の規則＝(1526) で焼き込んだ旗の 0 の道は、長さ 5 でも f のまま＝0 だった）
         s1.BuiltScale = 0; s1.LandShares = [0.25, 0.25, 0.25, 0.25];
         Assert.Equal(0.0, World.StateProfitShare(s1, r1, w1.Coef));
     }
@@ -95,9 +90,9 @@ public class LandShareCrownTests
     public void T_S2_国内の地代は旗1で私の4枠を1マイナスcで割り旗0では5個目が持ち主へ寄る()
     {
         const double rent = 1000.0;
-        foreach (double flag in new[] { 1.0, 0.0 })
+        const double flag = 1.0;   // 旗 LandShareCrownSlot は (1526) で焼き込み＝旧の規則（5 個目を持ち主へ寄せる）の値は下で手の算術と比べる
         {
-            var w = Build(Cr, flag); var (r, s) = CrownRgo(w);
+            var w = Build(Cr); var (r, s) = CrownRgo(w);
             int[] who = Who(r, s);
             Assert.Equal(4, who.Distinct().Count());
             var e0 = Earned(r); var l0 = LandRent(r);
@@ -107,7 +102,8 @@ public class LandShareCrownTests
             Assert.True(System.Math.Abs(se - rent) <= 1e-9, $"旗 {flag}：所得の増分の和 {se} が rent と違う");
             for (int k = 0; k < 4; k++)
             {
-                double want = flag > 0 ? rent * Cr[k] / (1 - C) : rent * Cr[k] + (k == 0 ? rent * Cr[4] : 0);
+                double want = rent * Cr[k] / (1 - C), old = rent * Cr[k] + (k == 0 ? rent * Cr[4] : 0);
+                Assert.True(System.Math.Abs(e1[who[k]] - e0[who[k]] - old) > 1.0, $"枠 {k} の所得の増分が旧の規則の値 {old} のまま");
                 Assert.Equal(want, e1[who[k]] - e0[who[k]], 9);
                 Assert.Equal(want, l1[who[k]] - l0[who[k]], 9);
             }
@@ -119,24 +115,19 @@ public class LandShareCrownTests
     public void T_S2b_輸出の受け手の並びは旗1で4組()
     {
         const double rent = 777.0;
-        var w = Build(Cr, 1); var (r, s) = CrownRgo(w);
+        var w = Build(Cr); var (r, s) = CrownRgo(w);
         var to = new List<Pop>(); var wt = new List<double>();
         EconomyStep.AddRentRecipients(to, wt, w, r, s, rent);
         Assert.Equal(4, to.Count);
         Assert.True(System.Math.Abs(wt.Sum() - rent) <= 1e-9);
         for (int k = 0; k < 4; k++) Assert.Equal(rent * Cr[k] / (1 - C), wt[k], 9);
-        w.Coef.LandShareCrownSlot = 0;
-        to.Clear(); wt.Clear();
-        EconomyStep.AddRentRecipients(to, wt, w, r, s, rent);
-        Assert.Equal(5, to.Count);
-        Assert.Same(r.Pops[s.OwnerPopIndex], to[4]);
     }
 
     /// <summary>T-S3（M-S4）：輸出の代金（PaySales）の地代のうち国家の枠 c が国庫（区分 国営工場）へ・私の枠は 地代×ls[k]（＝(1−c) を ls[k]÷(1−c) で割った額）。</summary>
     [Fact]
     public void T_S3_輸出の代金の国家の枠は国庫へ入り私の枠は地代掛けるls()
     {
-        var w = Build(Cr, 1); var (r, s) = CrownRgo(w);
+        var w = Build(Cr); var (r, s) = CrownRgo(w);
         s.BuiltScale = 0;
         foreach (var q in r.Producers) if (q.GoodId == s.GoodId) q.Output = 0;
         s.Output = 1.0;
@@ -159,10 +150,8 @@ public class LandShareCrownTests
     [Fact]
     public void T_S6_構築の地代の種は旗1で国家の枠を置かず私の枠は種掛けるls()
     {
-        var n = BuildSeed(null, 1);
-        var a1 = BuildSeed(Cr, 1);
-        var a0 = BuildSeed(Cr, 0);
-        Assert.Equal(1.0, a1.Coef.LandShareCrownSlot);
+        var n = BuildSeed(null);
+        var a1 = BuildSeed(Cr);
         double Sum(World w) => w.Regions.Sum(r => r.Pops.Sum(p => p.LandRentPerMonth.Value));
         double seedField = 0, clergyWant = 0, clergy = 0;
         foreach (var r in a1.Regions)
@@ -176,7 +165,7 @@ public class LandShareCrownTests
                 }
         }
         Assert.True(seedField > 0, "試験の前提：5 枠の欄を持つ RGO の種が 0");
-        Assert.True(System.Math.Abs(Sum(a0) - Sum(n)) <= 1e-9 * Sum(n), $"旗 0 の種の和 {Sum(a0)} が欄の無い盤面 {Sum(n)} と違う");
+        Assert.True(C * seedField > 1e-6 * Sum(n), $"試験の前提：国家の枠×種 {C * seedField} が小さすぎる（旧の規則の種の和＝欄の無い盤面の和 {Sum(n)} と区別できない）");
         Assert.True(System.Math.Abs(Sum(n) - Sum(a1) - C * seedField) <= 1e-9 * Sum(n), $"旗 1 の種の和の減り {Sum(n) - Sum(a1)} が 国家の枠×種 {C * seedField} と違う");
         Assert.True(System.Math.Abs(clergy - clergyWant) <= 1e-9 * clergyWant, $"聖職者の種 {clergy} が 種×教会の割合 {clergyWant} と違う（1−c で割った？）");
     }
@@ -185,8 +174,8 @@ public class LandShareCrownTests
     [Fact]
     public void T_S10_凍結の差分も同じ重みを読む()
     {
-        var w = Build(Cr, 1); var (r, s) = CrownRgo(w);
-        w.Coef.LandTaxFixedBasis = 1; w.LandTaxBasisFixed = true;
+        var w = Build(Cr); var (r, s) = CrownRgo(w);
+        w.LandTaxBasisFixed = true;
         Assert.False(w.WarmupFrozen);
         const double fz = 500.0, rent = 300.0;
         s.FrozenLandRentPerMonth = new MoneyPerMonth(fz);
@@ -200,12 +189,11 @@ public class LandShareCrownTests
         }
     }
 
-    private static string RunIns(NationConfig[] cfgs, int quarters, ulong seed, Coefficients coef, System.Action<MultiNationSim>? setup = null, System.Action<MultiNationSim, int>? inject = null)
+    private static string RunIns(NationConfig[] cfgs, int quarters, ulong seed, System.Action<MultiNationSim>? setup = null, System.Action<MultiNationSim, int>? inject = null)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_lscrown_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         var sim = new MultiNationSim(cfgs, seed) { DiplomacyFrozen = true };
-        foreach (var nn in sim.Nations) nn.World.Coef.LandShareCrownSlot = coef.LandShareCrownSlot;
         setup?.Invoke(sim);
         try
         {
@@ -229,27 +217,18 @@ public class LandShareCrownTests
     public void T_S11_門の規則は旗1で通り旗0で落ちる()
     {
         const ulong seed = 1793UL;
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            string dir = RunIns([With("フランス", Cr)], 2, seed, Flag(flag), setup: sim => Instruments.LsDataOverride.AddOrUpdate(sim.Nations[0].World, Cr));
+            string dir = RunIns([With("フランス", Cr)], 2, seed, setup: sim => Instruments.LsDataOverride.AddOrUpdate(sim.Nations[0].World, Cr));
             var rows = Rows(dir, seed);
             Assert.Equal(2, rows.Count);
             foreach (var row in rows)
             {
                 double e = D(row, "crownExpectedPerQuarter"), a = D(row, "crownActualPerQuarter");
-                Assert.True(e > 0, $"旗 {flag}：試験の前提：国家の枠の期待が 0");
-                Assert.True(D(row, "maxRelDiffSlotVsActual") <= 1e-9, $"旗 {flag}：私の枠の期待と実際の差 {row["maxRelDiffSlotVsActual"]}");
-                if (flag > 0)
-                {
-                    Assert.InRange(a / e, 0.99, 1.01);
-                    Assert.True(D(row, "crownMaxRelDiff") <= 1e-9, $"国内の写しの差 {row["crownMaxRelDiff"]}");
-                    Assert.True(D(row, "crownAllActualPerQuarter") / e <= 1.01, $"全ての RGO の国家の取り分÷期待 {D(row, "crownAllActualPerQuarter") / e}");
-                }
-                else
-                {
-                    Assert.Equal(0.0, a);
-                    Assert.True(D(row, "crownMaxRelDiff") >= 0.99, "旗 0 で写しの差が立たない");
-                }
+                Assert.True(e > 0, "試験の前提：国家の枠の期待が 0");
+                Assert.True(D(row, "maxRelDiffSlotVsActual") <= 1e-9, $"私の枠の期待と実際の差 {row["maxRelDiffSlotVsActual"]}");
+                Assert.InRange(a / e, 0.99, 1.01);   // 旧の規則（(1526) で焼き込んだ旗の 0 の道）は実際 0＝この幅の外
+                Assert.True(D(row, "crownMaxRelDiff") <= 1e-9, $"国内の写しの差 {row["crownMaxRelDiff"]}");
+                Assert.True(D(row, "crownAllActualPerQuarter") / e <= 1.01, $"全ての RGO の国家の取り分÷期待 {D(row, "crownAllActualPerQuarter") / e}");
             }
         }
     }
@@ -287,7 +266,7 @@ public class LandShareCrownTests
         const ulong seed = 1795UL;
         const double X = 12345.0;
         var cfg = With("フランス", [0.3, 0.1, 0.4, 0.2]);
-        string Run(System.Action<MultiNationSim, int>? inj) => RunIns([cfg], 2, seed, Flag(0), inject: inj);
+        string Run(System.Action<MultiNationSim, int>? inj) => RunIns([cfg], 2, seed, inject: inj);
         var b = Rows(Run(null), seed);
         var probe = new MultiNationSim([cfg], seed) { DiplomacyFrozen = true }.Nations[0].World;
         var ne = FindRgo(probe, false, true, true);

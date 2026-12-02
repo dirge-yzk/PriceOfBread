@@ -112,7 +112,7 @@ public static partial class Instruments
                         allRent[b] += x; priv += x;
                         if (cp >= 0) prodRent[b * nCorn + cp] += x;
                     }
-                    if (w.Coef.LandShareCrownSlot > 0 && ls.Length == 5 && ls[4] > 0) crown += v * ls[4];
+                    if (ls.Length == 5 && ls[4] > 0) crown += v * ls[4];
                 }
                 else
                 {

@@ -447,7 +447,7 @@ public static class Fiscal
         return new TaxAssessed(privBase, consent, kInc, kProg, kPoll, kLand, tax);
     }
 
-    internal static MoneyPerMonth LandTaxBase(Coefficients c, Pop p) => c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth : p.LandRentPerMonth;
+    internal static MoneyPerMonth LandTaxBase(Coefficients c, Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 

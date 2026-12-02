@@ -13,12 +13,11 @@ public class LandfixInstrumentTests
 {
     private const ulong Seed = 937UL;
 
-    private static string RunIns(double flag, int quarters)
+    private static string RunIns(int quarters)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_landfix_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], Seed) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations) n.World.Coef.LandTaxFixedBasis = flag;
         try
         {
             sim.StartWarmup(quartersOverride: 1);   // 凍結は助走の月（形の変え直し 1 回目）＝1 四半期の助走
@@ -48,7 +47,7 @@ public class LandfixInstrumentTests
     [Fact]
     public void I2_旗1で凍結の事象と照合が通る()
     {
-        var rows = Rows(RunIns(1.0, 2));
+        var rows = Rows(RunIns(2));
         var uk0 = Row(rows, 0, "イギリス");
         Assert.Equal(1.0, D(uk0, "lbFixedData"));
         Assert.Equal(1.0, D(uk0, "lbFreezeEventFlag"));
@@ -81,7 +80,6 @@ public class LandfixInstrumentTests
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_landfix_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], Seed) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations) n.World.Coef.LandTaxFixedBasis = 1.0;
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
         try
         {
@@ -133,19 +131,5 @@ public class LandfixInstrumentTests
     {
         var rows = RunMove(inQuarter: true);
         for (int q = 1; q <= 2; q++) AssertNoRevivedCopy(Row(rows, q, "イギリス"));   // 四半期 1・2（上と同じ理由で for）
-    }
-
-    /// <summary>I3（旗 0＝何もしない実装で門が落ちる）：イギリスの凍結の事象 0・エンジンの凍結 0・計器の写しは正（同じ盤面の B を読める）・エンジンの基数は地代そのもの。</summary>
-    [Fact]
-    public void I3_旗0は凍結の事象0で計器の写しだけがある()
-    {
-        var rows = Rows(RunIns(0.0, 2));
-        var uk0 = Row(rows, 0, "イギリス");
-        Assert.Equal(0.0, D(uk0, "lbFreezeEventFlag"));
-        var uk1 = Row(rows, 1, "イギリス");
-        Assert.Equal(0.0, D(uk1, "lbFrozenEngineRgo"));
-        Assert.True(D(uk1, "lbFrozenCopyRgo") > 0);
-        Assert.Equal(D(uk1, "baseRAtTaxPerMonth"), D(uk1, "lbEngBaseRAtTaxPerMonth"));
-        Assert.Equal(D(uk1, "landClaimPropAtTaxPerMonth"), D(uk1, "landClaimAtTaxPerMonth"));
     }
 }
