@@ -168,7 +168,7 @@ public static class Fiscal
         if (w.GovDebt.Value > 1e-9 && payRate >= 1 && spare > 0 && !w.WarmupFrozen)
         {
             double floorRepay = Math.Min(w.GovDebt.Value * c.BondRepayFracPerMonth.Value, spare);
-            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // (1427) c153fb 旗 RepayFloorOnly を焼いた＝返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。豊かさの線の上の余りでは返さない（余りは国庫に残り減税と歳出の読み手へ）
+            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // 返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。豊かさの線の上の余りでは返さない（余りは国庫に残り減税と歳出の読み手へ）
             if (Instruments.On)   // 計器の fsx_s の excessWouldSum 専用（旧の規則なら余りで返した額＝計器の列として残す・計器の無い走りでは求めない）
             {
                 double excess = w.Treasury.Value - UtilityAgent.OpulenceLineOf(w);
@@ -193,7 +193,7 @@ public static class Fiscal
         }
 
         if (w.BorrowCooldownMonths > 0) w.BorrowCooldownMonths--;
-        // (1284) owes＝不履行の導火線の述語（払えない月・国債あり・利払いが上限の外・助走でない）。旗 ArrearsOnePredicate＞0 は本位の停止の門も同じ述語で、累計と判定の前に置く（C1＋C2）。
+        // owes＝不履行の導火線の述語（払えない月・国債あり・利払いが上限の外・助走でない）。旗 ArrearsOnePredicate＞0 は本位の停止の門も同じ述語で、累計と判定の前に置く（C1＋C2）。
         bool owes = payRate < 1 && w.GovDebt.Value > 1e-9 && !underLimit && !w.WarmupFrozen;
         bool onePredicate = c.ArrearsOnePredicate > 0;
         Instruments.ArrearsMonth(w, c, spare, unopenedRoom);   // 計器（読むだけ）：arrears_s
@@ -501,7 +501,7 @@ public static class Fiscal
         holderNation.ForeignBondClaims += h * issuer.FxRate / holderNation.FxRate;
     }
 
-    /// <summary>(1250) 不履行の累計に積むその月の未払い（月の請求の割合）。旧＝1−r。旗 ArrearsBeyondOpenedRoom＞0 で金本位でない月は、
+    /// <summary>不履行の累計に積むその月の未払い（月の請求の割合）。旗 ArrearsBeyondOpenedRoom＞0 で金本位でない月は、
     /// 払えない額（−spare＝切り下げの後）のうち、兌換の遅れでまだ開いていない切り下げの余地（unopenedRoom＝deficit−余地）の分を数えない
     /// ＝1−r に (1−unopenedRoom÷払えない額) を掛ける（＝余地−切り下げ額 の分だけ）。unopenedRoom 0 は旧と同じ値。負は 0・NaN は旧の 1−r。</summary>
     internal static double ArrearsOfMonth(World w, Coefficients c, double payRate, double spare, double unopenedRoom)

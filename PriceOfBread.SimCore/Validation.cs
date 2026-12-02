@@ -34,7 +34,7 @@ public sealed record SimMetrics(
     public double MeanMidFrac => Nations.Count > 0 ? Nations.Average(n => n.PriceMidFrac) : 0;
     public double WorstMidFrac => Nations.Count > 0 ? Nations.Min(n => n.PriceMidFrac) : 0;
     public double MeanSat => Nations.Count > 0 ? Nations.Average(n => n.MeanSatisfaction) : 0;
-    // (1209) 満足度・最小国の判定の値＝直近 Validation.SatRecentQuarters 四半期の平均（SatRecentMean・SelfPlay が作る）。
+    // 満足度・最小国の判定の値＝直近 Validation.SatRecentQuarters 四半期の平均（SatRecentMean・SelfPlay が作る）。
     //   平均が無い国（窓を作らない経路＝Runner の Metrics.Compute 直・試験）は最後の一点（MeanSatisfaction）。
     public static double JudgedSat(NationMetrics n) => !(n.SatRecentMean >= 0) ? n.MeanSatisfaction : n.SatRecentMean;
 
