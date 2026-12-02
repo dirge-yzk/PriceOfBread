@@ -247,21 +247,4 @@ public static class PowerAffinity
     public readonly record struct Result(double[] Shares, double MeanMilitancy, double MeanInstitutional, double TotalWeight, bool Any);
 
 
-    public static double[] IdeologyDestination(int ideologyIndex, double slope)
-    {
-        var one = new double[Ideologies.Count];
-        if (ideologyIndex >= 0 && ideologyIndex < Ideologies.Count) one[ideologyIndex] = 1.0;
-        double aC = Ideologies.SupportAt(one, CoordOf(Holder.Crown), slope);
-        double aP = Ideologies.SupportAt(one, CoordOf(Holder.Parliament), slope);
-        double aA = Ideologies.SupportAt(one, CoordOf(Holder.Army), slope);
-        double aR = RevolutionAffinity(System.Math.Max(aC, System.Math.Max(aP, aA)));
-        double eC = System.Math.Exp(aC), eP = System.Math.Exp(aP), eA = System.Math.Exp(aA), eR = System.Math.Exp(aR);
-        double d1 = eC + eP, d2 = eA + eR;
-        return [
-            d1 > 1e-12 ? eC / d1 : 0.5,
-            d1 > 1e-12 ? eP / d1 : 0.5,
-            d2 > 1e-12 ? eA / d2 : 0.5,
-            d2 > 1e-12 ? eR / d2 : 0.5,
-        ];
-    }
 }
