@@ -780,7 +780,6 @@ public static class EconomyStep
         long insRows = 0, insBound = 0; double insDesired = 0, insDemand = 0;
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
-        var insInp = insOn ? Instruments.InpBegin(world!, region, ng, goodGate, demandGate, producerCount) : null;   // insInp〔履歴 EconomyStep.cs#95〕
         if (insOn) Instruments.HigherPaidBegin(region);   // HigherPaidBegin〔履歴 EconomyStep.cs#96〕
         if (BudgetBindDiag.On) foreach (var p in region.Pops) budgetStartDiag += Math.Max(0, p.RemainingBudget);
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
@@ -1610,7 +1609,6 @@ public static class EconomyStep
             double available = m.Stock + produced[gi];
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
             ration[gi] = coreDemand > 1e-12 ? coreSold / coreDemand : 0;
-            if (insInp is not null) insInp.Good(gi, available, coreDemand, popDemand, inputNeed[gi] + inputTrickle[gi], investDemand[gi], militaryDemand[gi] + rebelDemand[gi]);   // militaryDemand〔履歴 EconomyStep.cs#231〕
             if (gi == coef.SoapGoodId) region.SoapFill = ration[gi];   // 石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
             // 1934拡張E3：新聞/ラジオの per-pop 充足（予算×配給で実際に読めた率）。国民意識（CrownParliament）と政治意識（Politics）が読む。
             if (gi == Catalog.NewspaperId)
@@ -1773,7 +1771,6 @@ public static class EconomyStep
                     if (insOn) Instruments.HigherEdSet(region, want, boughtQty);   // Instruments〔履歴 EconomyStep.cs#252〕
                 }
                 ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : 0;
-                if (insInp is not null) insInp.SvcMark(gi);   // SvcMark〔履歴 EconomyStep.cs#253〕
             }
             else
             {
@@ -2266,7 +2263,6 @@ public static class EconomyStep
             }
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
-            if (insInp is not null) insInp.Factory(s, ration);   // Factory〔履歴 EconomyStep.cs#322〕
         }
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
