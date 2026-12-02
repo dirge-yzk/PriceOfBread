@@ -61,7 +61,6 @@ public static partial class Instruments
         public double FleetMovedOutHome, FleetMovedOutColonial;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕
         public long BurTicks; public int BurCalls;         // BurTicks〔履歴 Instruments.cs#6〕
         public string? BurRow;                             // BurRow〔履歴 Instruments.cs#7〕
-        public int ModStance = -1; public double ModGapUsed = double.NaN;   // ModStance〔履歴 Instruments.cs#8〕
         public List<string>? SecRows;                      // SecRows〔履歴 Instruments.cs#9〕
         public List<string>? EpiRows;                      // EpiRows〔履歴 Instruments.cs#10〕
         public string? CoupRow; public int CoupRoute, CoupNanBranch;      // CoupRow〔履歴 Instruments.cs#11〕
@@ -222,7 +221,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? UrxRt; public bool UrxRtHeader;   // UrxRt〔履歴 Instruments.cs#86〕
         public System.IO.StreamWriter? Xmig; public bool XmigHeader;                        // Xmig〔履歴 Instruments.cs#87〕
         public System.IO.StreamWriter? Urx, UrxPdW; public bool UrxHeader, UrxPdHeader;   // UrxPdW〔履歴 Instruments.cs#88〕
-        public System.IO.StreamWriter? Inpf, Inpb; public bool InpHeader;                   // Inpb〔履歴 Instruments.cs#89〕
         public System.IO.StreamWriter? Epi; public bool EpiHeader;                         // Epi〔履歴 Instruments.cs#90〕
         public System.IO.StreamWriter? Csc; public bool CscHeader;                         // Csc〔履歴 Instruments.cs#91〕
         public System.IO.StreamWriter? Rule; public bool RuleHeader;                       // Rule〔履歴 Instruments.cs#92〕
@@ -236,11 +234,8 @@ public static partial class Instruments
         public System.IO.StreamWriter? SbU, SbR, SbRReg; public bool SbUHeader, SbRHeader, SbRRegHeader;                  // SbRReg〔履歴 Instruments.cs#101〕
         public System.IO.StreamWriter? Pay; public bool PayHeader;                         // Pay〔履歴 Instruments.cs#102〕
         public System.IO.StreamWriter? Lwk; public bool LwkHeader;                         // Lwk〔履歴 Instruments.cs#104〕
-        public System.IO.StreamWriter? Chem, ChemGood; public bool ChemHeader, ChemGoodHeader;   // ChemGood〔履歴 Instruments.cs#105〕
-        public System.IO.StreamWriter? Fb; public bool FbHeader;   // Fb〔履歴 Instruments.cs#106〕
         public System.IO.StreamWriter? Femp; public bool FempHeader;   // (1351) femp_s
-        public System.IO.StreamWriter? Wp; public bool WpHeader;   // Wp〔履歴 Instruments.cs#107〕
-        public System.IO.StreamWriter? ModSig, ScoreS; public bool ModSigHeader, ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
+        public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
@@ -1110,7 +1105,6 @@ public static partial class Instruments
         if (atWar) st.WarMonths++;
         st.WarNow = atWar;   // WarNow〔履歴 Instruments.cs#171〕
         if (w.InCivilWar) st.CivilWarMonths++;
-        CwMonth(w);   // CwMonth〔履歴 Instruments.cs#172〕
     }
     /// <summary>戦争を立てた所（<c>Diplomacy.AddBelligerent</c> の <c>Wars.Add</c> の直後）：試合の終わりに戦死と月数を読む。</summary>
     internal static void WarStarted(Diplomacy dip, War war, int year) { Dips.GetValue(dip, _ => new DipState()).Wars.Add((year, war)); WarNoteStart(dip, war); }
@@ -1541,8 +1535,6 @@ public static partial class Instruments
         CgMonthClose(w);   // CgMonthClose〔履歴 Instruments.cs#211〕
         LandsaleMonth(w);   // LandsaleMonth〔履歴 Instruments.cs#212〕
         LandshareMonth(w);   // LandshareMonth〔履歴 Instruments.cs#213〕
-        LandbaseMonth(w);   // LandbaseMonth〔履歴 Instruments.cs#214〕
-        BasisxMonth(w);   // BasisxMonth〔履歴 Instruments.cs#215〕
         PcMonth(w);   // (1483) pband_s の月の溜め（助走の月は中で戻る）
         var st = S(w);
         if (st.Armed && IsPicked(w, st)) PxMonth(w, st);   // IsPicked〔履歴 Instruments.cs#216〕
@@ -1847,7 +1839,6 @@ public static partial class Instruments
         if (time == "warm") foreach (var n in sim.Nations) { var wst = S(n.World); wst.WarMonths = 0; wst.CivilWarMonths = 0; ResetQuarter(wst); wst.SavLedger.Clear(); ClearCons(n.World); }   // 助走の月は数えない（旧の注入も助走の直後に0へ戻していた）
         foreach (var n in sim.Nations) { ClassRows(sk, seed, time, n.World, S(n.World), flows: false); StockRow(sk, seed, time, n.World, readGdp: time != "open"); }
         if (time == "warm") foreach (var n in sim.Nations) { foreach (var rg in n.World.Regions) FlowOf(rg).HabitSoldSum = 0; var wst2 = S(n.World); wst2.OpTensionAdded = 0; wst2.OpTensionPairMonths = 0; wst2.OpTensionLevelMax = 0; CeClear(wst2); PAcc(n.World).Clear(n.World); if (wst2.FmA is { } fma) { fma.ClearNet(); fma.ClearArmy(); } }   // OpTensionPairMonths〔履歴 Instruments.cs#245〕
-        if (time == "warm") CwWarm(sim);   // CwWarm〔履歴 Instruments.cs#247〕
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); ScopeClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
@@ -1883,7 +1874,6 @@ public static partial class Instruments
             CrownFold(sim, seed, w, q);                     // CrownFold〔履歴 Instruments.cs#259〕
             CenterFold(sim, seed, w, q);                    // CenterFold〔履歴 Instruments.cs#260〕
             ArmsFold(sim, seed, w, q, picked);              // ArmsFold〔履歴 Instruments.cs#261〕
-            CwFold(sim, seed, w, q);   // CwFold〔履歴 Instruments.cs#262〕
             BurFold(sk, seed, w, st, q);   // BurFold〔履歴 Instruments.cs#264〕
             CoupFold(sk, seed, w, st, q);   // CoupFold〔履歴 Instruments.cs#265〕
             AnchorFold(sk, seed, w, q, picked, yearEnd);    // AnchorFold〔履歴 Instruments.cs#266〕
@@ -1905,10 +1895,6 @@ public static partial class Instruments
             LwkFold(sk, seed, w, q, yearEnd);               // LwkFold〔履歴 Instruments.cs#282〕
             SbFold(sk, seed, w, q, picked);                 // SbFold〔履歴 Instruments.cs#283〕
             PayFold(sk, seed, w, q, picked, yearEnd);       // PayFold〔履歴 Instruments.cs#285〕
-            ChemFold(sk, seed, w, q, picked);               // ChemFold〔履歴 Instruments.cs#287〕
-            FbFold(sk, seed, w, q, picked, yearEnd);        // FbFold〔履歴 Instruments.cs#288〕
-            WpFold(sk, seed, w, q);                         // WpFold〔履歴 Instruments.cs#289〕
-            ModFold(sk, seed, w, st, q, picked, yearEnd);   // ModFold〔履歴 Instruments.cs#290〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
@@ -1935,10 +1921,8 @@ public static partial class Instruments
         PortchTable(sim, seed, q);         // PortchTable〔履歴 Instruments.cs#307〕
         PortlmTable(sim, seed, q);         // PortlmTable〔履歴 Instruments.cs#308〕
         InheritIntentTable(sim, seed, q);  // InheritIntentTable〔履歴 Instruments.cs#309〕
-        PrdfTable(sim, seed);              // PrdfTable〔履歴 Instruments.cs#310〕
         Facfloor2Table(sim, seed);         // (1435) facfloor2_s
         DivhostTable(sim, seed, q); RdhTable(sim, seed, q);            // DivhostTable〔履歴 Instruments.cs#311〕
-        PrdsTable(sim, seed);              // PrdsTable〔履歴 Instruments.cs#312〕
         CpwdTable(sim, seed, q);           // CpwdTable〔履歴 Instruments.cs#313〕
         InvfinTable(sim, seed, q);         // (1472) invfin_s・invfinr_s
         PricecostTable(sim, seed, q);      // (1483) pcost_s・pstaple_s・ppower_s・pband_s・pclear_s
@@ -1978,9 +1962,8 @@ public static partial class Instruments
         TransportFold(sk, seed, q, sim);   // TransportFold〔履歴 Instruments.cs#323〕
         ScopeFold(sk, seed, q, sim);       // ScopeFold〔履歴 Instruments.cs#324〕
         ScoreFold(sk, seed, q, sim);       // ScoreFold〔履歴 Instruments.cs#325〕
-        SubstTable(sim, seed, q); CornintTable(sim, seed, q); MerchTable(sim, seed, q); PxstepTable(sim, seed, q); CorncfTable(sim, seed, q); LordstatTable(sim, seed, q);   // SubstTable〔履歴 Instruments.cs#326〕
-        LandbaseTable(sim, seed, q);   // LandbaseTable〔履歴 Instruments.cs#327〕
-        BasisxTable(sim, seed, q); WarQuarter(sim, seed, q);   // BasisxTable〔履歴 Instruments.cs#328〕
+        SubstTable(sim, seed, q); MerchTable(sim, seed, q); PxstepTable(sim, seed, q);   // SubstTable〔履歴 Instruments.cs#326〕
+        WarQuarter(sim, seed, q);   // BasisxTable〔履歴 Instruments.cs#328〕
         PopCloseTable(sim, seed, q);   // (1261) popclose_s
         foreach (var cp in sim.Diplomacy.Chokepoints)   // Chokepoints〔履歴 Instruments.cs#329〕
             if (cp.IsCanal && cp.IsOpen && !sk.CanalOpened.ContainsKey(cp.Id)) sk.CanalOpened[cp.Id] = (q, sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0);
@@ -2011,9 +1994,8 @@ public static partial class Instruments
         sk.Lwk?.Dispose(); sk.Lwk = null;     // Dispose〔履歴 Instruments.cs#344〕
         sk.Clock?.Dispose(); sk.Clock = null;   // Dispose〔履歴 Instruments.cs#345〕
         IdnClose(sim);   // IdnClose〔履歴 Instruments.cs#346〕
-        SubstClose(sim); CornintClose(sim); MerchClose(sim); PxstepClose(sim); CorncfClose(sim); LordstatClose(sim);   // SubstClose〔履歴 Instruments.cs#347〕
-        LandbaseClose(sim);   // LandbaseClose〔履歴 Instruments.cs#348〕
-        BasisxClose(sim); NationgoodClose(sim); TradeskipClose(sim); RecipeoutClose(sim); ProdcapClose(sim); SellrClose(sim); CapinvClose(sim); SinkgoodClose(sim); PaysaleClose(sim); ReachClose(sim);   // BasisxClose〔履歴 Instruments.cs#349〕
+        SubstClose(sim); MerchClose(sim); PxstepClose(sim);   // SubstClose〔履歴 Instruments.cs#347〕
+        NationgoodClose(sim); TradeskipClose(sim); RecipeoutClose(sim); ProdcapClose(sim); SellrClose(sim); CapinvClose(sim); SinkgoodClose(sim); PaysaleClose(sim); ReachClose(sim);   // BasisxClose〔履歴 Instruments.cs#349〕
         BuyShadowClose(sim);   // BuyShadowClose（T0a）
         TbClose(sim);          // TbClose（T0b）
         T1Close(sim);          // T1Close（(1144) T1）
@@ -2038,7 +2020,7 @@ public static partial class Instruments
         CrownClose(sim);   // CrownClose〔履歴 Instruments.cs#350〕
         CenterClose(sim);  // CenterClose〔履歴 Instruments.cs#351〕
         ArmsClose(sim);    // ArmsClose〔履歴 Instruments.cs#352〕
-        CwClose(sim); WarClose(sim);   // CwClose〔履歴 Instruments.cs#353〕
+        WarClose(sim);   // CwClose〔履歴 Instruments.cs#353〕
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕
         SilverParityClose(sim);   // SilverParityClose〔履歴 Instruments.cs#356〕
@@ -2050,11 +2032,9 @@ public static partial class Instruments
         PricecostClose(sim);    // (1483)
         CearnClose(sim);     // CearnClose〔履歴 Instruments.cs#361〕
         InheritIntentClose(sim);   // InheritIntentClose〔履歴 Instruments.cs#362〕
-        PrdfClose(sim);  // PrdfClose〔履歴 Instruments.cs#363〕
         Facfloor2Close(sim);   // (1435) facfloor2_s
         RdhClose(sim);   // RdhClose〔履歴 Instruments.cs#364〕
         PopCloseClose(sim);   // (1261) popclose_s
-        PrdsClose(sim);  // PrdsClose〔履歴 Instruments.cs#365〕
         CessClose(sim, sk.Seed);   // CessClose〔履歴 Instruments.cs#366〕
         CedeClose(sim, sk.Seed);   // CedeClose〔履歴 Instruments.cs#367〕
         DscClose(sim);   // DscClose〔履歴 Instruments.cs#368〕
@@ -2079,7 +2059,6 @@ public static partial class Instruments
         sk.Sec?.Dispose(); sk.Sec = null;   // Dispose〔履歴 Instruments.cs#388〕
         sk.Urx?.Dispose(); sk.Urx = null; sk.UrxPdW?.Dispose(); sk.UrxPdW = null; sk.UrxRt?.Dispose(); sk.UrxRt = null;   // Dispose〔履歴 Instruments.cs#389〕
         sk.Epi?.Dispose(); sk.Epi = null;   // Dispose〔履歴 Instruments.cs#390〕
-        sk.Inpf?.Dispose(); sk.Inpf = null; sk.Inpb?.Dispose(); sk.Inpb = null;   // Dispose〔履歴 Instruments.cs#391〕
         sk.Rule?.Dispose(); sk.Rule = null;   // Dispose〔履歴 Instruments.cs#392〕
         sk.Reform?.Dispose(); sk.Reform = null;   // Dispose〔履歴 Instruments.cs#393〕
         sk.AdmRule?.Dispose(); sk.AdmRule = null;   // Dispose〔履歴 Instruments.cs#394〕
@@ -2090,11 +2069,8 @@ public static partial class Instruments
         sk.Lab?.Dispose(); sk.Lab = null;   // Dispose〔履歴 Instruments.cs#400〕
         sk.SbU?.Dispose(); sk.SbU = null; sk.SbR?.Dispose(); sk.SbR = null; sk.SbRReg?.Dispose(); sk.SbRReg = null;   // Dispose〔履歴 Instruments.cs#401〕
         sk.Pay?.Dispose(); sk.Pay = null;   // Dispose〔履歴 Instruments.cs#402〕
-        sk.Chem?.Dispose(); sk.Chem = null; sk.ChemGood?.Dispose(); sk.ChemGood = null;   // Dispose〔履歴 Instruments.cs#404〕
-        sk.Fb?.Dispose(); sk.Fb = null;   // Dispose〔履歴 Instruments.cs#405〕
         sk.Femp?.Dispose(); sk.Femp = null;   // (1351)
-        sk.Wp?.Dispose(); sk.Wp = null;   // Dispose〔履歴 Instruments.cs#406〕
-        sk.ModSig?.Dispose(); sk.ModSig = null; sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
+        sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn

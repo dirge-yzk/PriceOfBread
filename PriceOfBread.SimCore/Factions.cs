@@ -80,7 +80,7 @@ public static class Factions
                     w.LogAdd($"{w.Year} {DisplayName(small)}が{DisplayName(big)}に合流した");
                 }
         }
-        if (Instruments.On) { Instruments.PrdfObserve(w, observed, totalPop); Instruments.Facfloor2Observe(w); }   // (1435) facfloor2_s
+        if (Instruments.On) { Instruments.Facfloor2Observe(w); }   // (1435) facfloor2_s
     }
 
     public static string DisplayName(FactionState f) =>

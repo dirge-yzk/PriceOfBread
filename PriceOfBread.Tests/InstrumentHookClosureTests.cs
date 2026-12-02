@@ -134,12 +134,8 @@ public class InstrumentHookClosureTests
     private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "Lwk/Rdh", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose"];
 
     [Theory]
-        [InlineData("Basisx/Basisx", "basisx_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Basisx/Corncf", "corncf_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Basisx/Cornint", "cornint_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Basisx/Landsale", "landsale_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Basisx/Landshare", "landshare_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Basisx/Lordstat", "lordstat_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/BuyShadow", "s4cost_s,s7staple_s,t1buy_s,tb_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/MineCap", "minecap_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Nationgood", "nationgood_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
@@ -180,19 +176,16 @@ public class InstrumentHookClosureTests
         [InlineData("AiBuild", "aib_s")]
         [InlineData("Anchor", "anchor_s")]
         [InlineData("Arms", "armsfill_s")]
-        [InlineData("Basisx", "basisx_s,cearn_s,cgrp_s,corncf_s,cornint_s,cpop_s,landbase_s,landbasereg_s,landfix_s,landsale_s,landshare_s,lordstat_s")]
+        [InlineData("Basisx", "cearn_s,cgrp_s,cpop_s,landsale_s,landshare_s")]
         [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,s7staple_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trbin_s,trnation_s,trrail_s,trroute_s,trstat_s,tskpair_s,tskshadow_s,tsreg_s")]
         [InlineData("Cede", "cederule_s,center_s,cpeace_s,cpmed_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,poppref_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s,wexit_s")]
         [InlineData("Cess", "cess_s,cessp_s")]
-        [InlineData("Chem", "chem_s,chemgood_s")]
-        [InlineData("Civwar", "cwmult_s")]
         [InlineData("Clock", "clock_s")]
         [InlineData("Cpwd", "cpwd_s,cpwdft_s,cpworld_s")]
         [InlineData("Dipcool", "dipcool_s")]
         [InlineData("Discontent", "dcont_s")]
         [InlineData("Divhost", "divhost_s")]
         [InlineData("Equipment", "eq_s,eqr_s")]
-        [InlineData("Fb", "fb_s")]
         [InlineData("Fd", "fd_s")]
         [InlineData("Idn", "idn_s")]
         [InlineData("LawGate", "lawgate_s")]
@@ -203,9 +196,7 @@ public class InstrumentHookClosureTests
         [InlineData("PopClose", "popclose_s")]
         [InlineData("Paysale", "paysale2_s")]
         [InlineData("Portch", "portch_s,portlm_s")]
-        [InlineData("Prdf", "prdf_s")]
         [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
-        [InlineData("Prds", "prds_s")]
         [InlineData("Pxstep", "csc_s,cscx_s,pxstep_s")]
         [InlineData("Rk", "nation_s,reach_s,rponset_s,rulepeace_s,rulepower_s,rulepoweralloc_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
@@ -218,7 +209,6 @@ public class InstrumentHookClosureTests
         [InlineData("Subst", "subst_s")]
         [InlineData("TreatyPort", "tport_s")]
         [InlineData("U4", "consf_s")]
-        [InlineData("Wp", "wp_s")]
         [InlineData("War", "invade_s,warband_s,warentry_s,warpair_s,warpolity_s,wars_s")]   // (1268) 束
         [InlineData("Habitlg", "habitlg_s")]   // (1268) 束
         [InlineData("Capskip", "capskip_s")]   // (1337) 束（(1329) c139sm で足した Tg.Capskip の群）
@@ -267,8 +257,8 @@ public class InstrumentHookClosureTests
 
     /// <summary>(1322) 置き場を数える：nation_s だけを選ぶ走りでも溜まる置き場は、名簿（OpenStores＝入口を閉じていない置き場）か ClosedAccs に入っていなければ赤。
     /// 新しい置き場が閉じられないまま足されたら赤＝閉じる（ClosedAccs へ）か、閉じない理由を書いて名簿へ足す（走る試験の順で現れる置き場もあるため、名簿の物が現れないことは赤にしない）。</summary>
-    private static readonly string[] OpenStores = ["ConAccs", "Dips", "Flows", "InheritBorns", "InheritOwnStarts", "InheritRegs", "InheritSinks", "Inps", "LandbaseSinks", "Lawgate2Table", "LbAdjs", "LbFrozen", "LbNationHist", "LbNats", "LbRegionHist", "MerchBufs", "MerchSinks", "MerchSteps", "MonSinks", "MonWs", "PopOwner", "PortAccs", "RailAccs", "Sinks", "StartGates", "States", "TrAccs", "UrxPpStates", "UrxRtStates", "UrxStates", "WarPushes", "AreaCache", "_monLawNames"];   // (1329) 今ある 33 の置き場（(1322) の 44 から CpStates・CmStates・BxNats・BxRegs・CkSinks・CkWorlds・CrownPrevs・CrownSinks・CrownSrcs・FdDiags・HabitlgSinks の 11 本を閉じた）＝入口を閉じていない置き場の名簿。新しい置き場が足されると赤・閉じたら名簿から外す。
-    // 閉じていない理由（1 行）：Sinks・States・PopOwner・Flows・StartGates・Dips・ConAccs・PortAccs・RailAccs・TrAccs＝nation_s ほか全ての表が共有する土台の置き場（閉じる＝計器の土台の作り直し）／Inherit*・Landbase 系（LandbaseSinks・Lb*）・Merch*・Mon*・Urx*・Inps・Lawgate2Table・WarPushes＝表ごとの入口の門（Tg）がまだ無い（00一覧 0 の① に残す）／AreaCache・_monLawNames＝この走りでは現れない（走る試験の順で現れる）
+    private static readonly string[] OpenStores = ["ConAccs", "Dips", "Flows", "InheritBorns", "InheritOwnStarts", "InheritRegs", "InheritSinks", "MerchBufs", "MerchSinks", "MerchSteps", "MonSinks", "MonWs", "PopOwner", "PortAccs", "RailAccs", "Sinks", "StartGates", "States", "TrAccs", "UrxPpStates", "UrxRtStates", "UrxStates", "WarPushes", "AreaCache", "_monLawNames"];   // (1329) 今ある 25 の置き場（(1322) の 44 から CpStates・CmStates・BxNats・BxRegs・CkSinks・CkWorlds・CrownPrevs・CrownSinks・CrownSrcs・FdDiags・HabitlgSinks の 11 本を閉じた）＝入口を閉じていない置き場の名簿。新しい置き場が足されると赤・閉じたら名簿から外す。
+    // 閉じていない理由（1 行）：Sinks・States・PopOwner・Flows・StartGates・Dips・ConAccs・PortAccs・RailAccs・TrAccs＝nation_s ほか全ての表が共有する土台の置き場（閉じる＝計器の土台の作り直し）／Inherit*・Merch*・Mon*・Urx*・WarPushes＝表ごとの入口の門（Tg）がまだ無い（00一覧 0 の① に残す）／AreaCache・_monLawNames＝この走りでは現れない（走る試験の順で現れる）
 
     [Fact]
     public void OpenStoresAreExactlyTheNamedOnes()
