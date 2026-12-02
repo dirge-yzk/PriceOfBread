@@ -99,3 +99,4 @@ public class LordstatD1aTests
             finally { w.PopSums = null; }
         }
     }
+}
