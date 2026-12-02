@@ -37,3 +37,11 @@ m1553 事前登録（線 c174dg・(1553)・恒等・波174）　2026-12-03
  [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
 
 [6] 他の線との重なり（行は重ならない）：EconomyStep.cs は ia（:706・:837〜:842・:903〜:904・:2736）と it（呼び口）が別の行。dg は :776〜:782・:1223・:1476・:1593・:1604・:1869〜:1873・:2198。Instruments.cs・InstrumentsTests は it・zp の行と別（InstrumentsTests の :996〜:1107 は dg だけ）。MultiNationSim.cs:643 は BudgetBindDiag の項だけ。
+
+[追記 2026-12-03（結果の記録・予言の変更ではない）]
+ - 試験の本数：list-tests 3357（Tests 3126＋Tests.Ui 231）＋FullLength 4。基線 3359 から -2（予言どおり＝DiscoveryEngineerTests の旗0の 1 本と TechLevelRemovalTests の 1 本を消した）。--tests-delta=-2。
+ - 予言になかった番人の書き換え（2 件・どちらも件数の番人＝読み手を消した結果）：DiscoveryEngineerTests.cs:291 `n == 2` → `n == 0`（Discovery.cs の w.TechLevel を読む行）・RetiredNameRosterTests.cs:33 の許可表の行 ("TechLevel","SimCore","Discovery.cs",2) を消す。突然変異＝Discovery.cs に w.TechLevel を読む行を足すと両方が赤（件数の番人の型）。
+ - 連鎖で読み手 0 になった物：SeaGraph の SeaRescueKm・InlandPoints・CoastalPoints・BuildInland・BuildCoastal（消した）。Discovery.Difficulty・DifficultyOf・係数 DiscoveryTechPerDecade は src の読み手 0（試験 DiscoveryScoreTests:51・54・1075 だけが読む）＝技術水準の本体（段 12）の側として残した。SeaGraph.LandRejectKm は元から読み手 0（今回は触れない）。
+ - TechInstitutionTests.PinLegacyDiscovery（旗 0 の旧の盤面）は、読む試験 公教育の自由国は世界の技術水準へ到達する が ★(495) から Skip のまま＝実行されない。前提の行は直さず残した（旗 0 の意味が変わったことは注に残していない＝段 12 で試験ごと扱う）。
+ - InstrumentsTests.cs:996〜：BudgetBindDiag との突き合わせの部分だけを消し、表の中の整合（切られた行≦行数・切られた額が 0〜希望額・割合＝行数の比・切られた行が 0 でも全てでもない対照）に置き換えた（既存の「demand < desired − 1e-12 を <= にする」突然変異は boundSeen < rowsSeen で赤のまま）。
+ - 結果：Tests I2/R/H/I1・Tests.Ui・FullLength 4 の失敗 0・savetest OK・leakhunt 完走（D:/PoB_work/c174dg_work/suite/suite.txt）。
