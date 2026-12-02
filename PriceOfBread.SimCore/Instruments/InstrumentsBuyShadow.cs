@@ -393,7 +393,7 @@ public static partial class Instruments
     }
 
     /// <summary>成約 1 本。qEng＝エンジンの Q（旗 0 は NaN）・qIns＝計器の Q（作れない成約は NaN）・pow2e＝(rpT÷unitA)^{2ε}・rootE＝(rpT÷u′)^ε（作れない成約は NaN）。
-    /// 影の天井 Y_sh＝min(D·pow2e − P − I0, TS + D·max(1, rootE) − P − S0)・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
+    /// 影の天井 Y_sh＝min(D·pow2e − P − I0, TS + D·max(1, rootE) − P − S0)（gapOn＝旗 TradeBuyFillsStockGap 1 は値段の側が TS＋D·pow2e−P−S0）・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
     internal static void T1AccDeal(T1RowAcc r, double qA, bool cross, double qEng, double qIns, double pow2e, double rootE, bool gapOn = false)   // (1516) gapOn＝旗 TradeBuyFillsStockGap 1＝値段の側の天井は TS＋D·pow2e−P−S0（エンジンの xPrice の写し）
     {
         if (!r.Open || r.N is null) return;
