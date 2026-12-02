@@ -1,0 +1,26 @@
+using PriceOfBread.SimCore;
+// (1525) c170vd 使い捨て：TradeInstrumentTests.G4 の盤面（4 国・種 1789・24 四半期）を写し、q*p/v の比を財ごとに出す。
+string dir = args[0]; System.IO.Directory.CreateDirectory(dir);
+ulong Seed = args.Length > 1 ? ulong.Parse(args[1]) : 1789UL;
+Instruments.Configure(dir, "*"); Instruments.NgEveryYears = 1;
+var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], Seed, _ => new UtilityAgent());
+foreach (var n in sim.Nations) n.World.Coef.CivilWarLandslideRatio = 0;
+sim.DiplomacyFrozen = true;
+Instruments.Phase(sim, Seed, "open");
+sim.StartWarmup();
+Instruments.Phase(sim, Seed, "warm");
+for (int q = 0; q < 24; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); }
+Instruments.Close(sim);
+Console.WriteLine("flag=" + sim.Nations[0].World.Coef.DepositInitFromCapacity);
+var lines = File.ReadAllLines(Path.Combine(dir, $"nationgood_s{Seed}.tsv"));
+var H = lines[0].Split('\t'); int I(string s) => Array.IndexOf(H, s);
+int iq = I("crossImportQty"), ip = I("priceMeanGold"), iv = I("crossImportValue"), ig = I("good"), iy = I("year"), inn = I("nation");
+Console.WriteLine("cols good=" + ig + " year=" + iy + " nation=" + inn);
+var all = new List<(double r, string g, string y, string n)>();
+foreach (var l in lines.Skip(1)) { var x = l.Split('\t'); double P(int i) => x[i] == "nan" ? double.NaN : double.Parse(x[i], System.Globalization.CultureInfo.InvariantCulture);
+  double qq = P(iq), pp = P(ip), vv = P(iv); if (!(qq > 0) || !(vv > 0) || !(pp > 0)) continue;
+  all.Add((qq * pp / vv, ig >= 0 ? x[ig] : "?", iy >= 0 ? x[iy] : "?", inn >= 0 ? x[inn] : "?")); }
+var s = all.Select(a => a.r).OrderBy(v => v).ToList();
+Console.WriteLine($"n={s.Count} median={s[s.Count / 2]:G6} p25={s[s.Count / 4]:G4} p75={s[s.Count * 3 / 4]:G4} within10={s.Count(v => v > 0.1 && v < 10)}");
+foreach (var g in all.GroupBy(a => a.g).OrderByDescending(g => g.Count()))
+{ var t = g.Select(a => a.r).OrderBy(v => v).ToList(); Console.WriteLine($"G\t{g.Key}\tn={t.Count}\tmed={t[t.Count / 2]:G4}\tmin={t[0]:G4}\tmax={t[^1]:G4}"); }

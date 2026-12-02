@@ -1,0 +1,14 @@
+seed=1790 flag1 n=420 median=3.00556 p25=1.74 p75=6.331 within10=358
+seed=1790 flag0 n=421 median=3.18448 p25=1.836 p75=6.08 within10=362
+seed=1791 flag1 n=246 median=2.81699 p25=1.586 p75=8.532 within10=192
+seed=1791 flag0 n=254 median=3.70722 p25=1.614 p75=11.29 within10=181
+seed=1792 flag1 n=347 median=2.91593 p25=1.569 p75=7.394 within10=284
+seed=1792 flag0 n=307 median=2.96306 p25=1.515 p75=7.696 within10=255
+seed=1793 flag1 n=300 median=3.13386 p25=1.762 p75=8.707 within10=240
+seed=1793 flag0 n=292 median=2.85378 p25=1.647 p75=7.974 within10=237
+seed=1794 flag1 n=292 median=3.02356 p25=1.852 p75=7.875 within10=241
+seed=1794 flag0 n=293 median=2.89537 p25=1.778 p75=8.388 within10=234
+seed=1795 flag1 n=350 median=2.51049 p25=1.654 p75=6.042 within10=288
+seed=1795 flag0 n=341 median=2.42678 p25=1.658 p75=5.529 within10=282
+seed=1789 flag1 n=308 median=3.57347 p25=1.724 p75=9.205 within10=242
+seed=1789 flag0 n=298 median=2.95402 p25=1.599 p75=8.848 within10=235
