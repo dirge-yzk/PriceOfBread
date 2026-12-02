@@ -13,7 +13,7 @@ public static class Credit
         double hoardRatio = !double.IsFinite(hoardRaw) ? c.CurrencyHoldingRatio.Value : hoardRaw < 0 ? 0 : hoardRaw;   // 上限は置かない（設計思想⑧）・非有限は既定の退蔵率へ（否定形）
         bank.Gold = new MoneyStock(Math.Max(0, w.BaseMoney.Value) * (1.0 - hoardRatio));
 
-        // (1385) c147wb 旗 SatReadersToDiscontent 1＝信任の不安は大衆の層の不満度 D̄（month.SatOrD も D̄）／旗 0＝max(0, ConfidencePivot−満足度)（今の式）
+        // 信任の不安＝大衆の層の不満度の平均（旗 SatReadersToDiscontent が 0 の時は max(0, ConfidencePivot−満足度)）
         bool dBar = c.SatReadersToDiscontent > 0;
         double avgSat = month?.SatOrD ?? (dBar ? Politics.AvgMassDiscontent(w) : NationalScore.MeanSatisfaction(w));
         double unrest = dBar ? avgSat : Math.Max(0, c.ConfidencePivot - avgSat);

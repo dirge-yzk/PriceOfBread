@@ -360,7 +360,7 @@ public static class Formations
         {
             if (q == p || q.Nation is null || q.FormationTier < r.Tier) continue;
             foreach (var f in Enumerate())
-                if (f.NewName == q.Name && (f.CultureIs ?? f.NewName) == key) return true;   // 段は外側の q.FormationTier ≥ r.Tier だけ（(1262)・(1316)：同じ NewName の規則は札〔CultureIs ?? NewName〕も同じ＝名前で規則を引いても札は 1 通り〔FormationLabelTests が固定〕。段は同じとは限らない：マラーター帝国だけ Rules〔Tier 2〕と CultureRealms の大名〔Tier 3〕で段が違う〔同じ試験が名簿で固定〕＝f.Tier ≥ r.Tier との同値は他の名前だけ）
+                if (f.NewName == q.Name && (f.CultureIs ?? f.NewName) == key) return true;   // 名と札が同じ規則が他の国の今の名ならば成立済み（段は外側の q.FormationTier ≥ r.Tier で見る）
         }
         return false;
     }
@@ -392,7 +392,7 @@ public static class Formations
     public enum UnificationBlock { None, NotTarget, AtWar, Allied, Weary }
 
     /// <summary>(1195) この標的へ統一の宣戦ができるか（targets＝UnificationTargets の結果）。理由の文字列はプレイヤーの側だけが持つ。
-    /// (1230) 旗 B：攻め手の厭戦が WarWearyThreshold を超えたら Weary（他の入口と同じ述語・攻め手だけを読む）。</summary>
+    /// 攻め手が戦えない状態なら Weary（WarExitFromCapacity が 0 なら厭戦が WarWearyThreshold を超えた時・0 超なら内戦中）。</summary>
     public static UnificationBlock UnificationWarBlock(Diplomacy d, Power p, System.Collections.Generic.List<Power> targets, Power t, Coefficients c)
     {
         var b = !targets.Contains(t) ? UnificationBlock.NotTarget

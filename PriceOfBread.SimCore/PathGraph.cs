@@ -9,9 +9,6 @@ public static class PathGraph
     private static readonly (string A, string B)[] IsthmusPairs = [("africa", "eurasia")];
     private static readonly Coefficients GeoCoef = new();
 
-
-
-
     private const int BarrierSamples = 9;
 
     private static (double X, double Y, double Z) Unit(double lat, double lon)
@@ -47,7 +44,6 @@ public static class PathGraph
         }
         return false;
     }
-
 
     public sealed record Node(string Name, string Kind, double Lat, double Lon);
     public readonly record struct Edge(int A, int B, double Km);
@@ -92,7 +88,6 @@ public static class PathGraph
         public string Kind { get; set; } = "barrier";
         public int Fix { get; set; }
     }
-
 
     private static bool IsthmusLinked(string la, string lb, Node ni, Node nj)
     {
@@ -210,7 +205,6 @@ public static class PathGraph
         edges.Sort((x, y) => { int c0 = x.A.CompareTo(y.A); return c0 != 0 ? c0 : x.B.CompareTo(y.B); });
         return [.. edges];
     }
-
 
     private static bool LocalMountain(int k, int e)
         => Geo.DistanceKm(Nodes[k].Lat, Nodes[k].Lon, Nodes[e].Lat, Nodes[e].Lon) < BarrierClearanceKm;
