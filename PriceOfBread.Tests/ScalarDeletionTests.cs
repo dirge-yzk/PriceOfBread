@@ -99,6 +99,15 @@ public class ScalarDeletionTests
     }
 
     [Fact]
+    public void 恒等の削除_2026_10_27_AIの旧の近代化の腕は復活しない()
+    {
+        const System.Reflection.BindingFlags AllStatic = All | System.Reflection.BindingFlags.Static;
+        // (591) 恒等の線 gc5：旗 AiModernizeFromReturn の旧の腕〔段 0〜2〕・包絡の関数を名前で禁じる（modsig の列の行は表 modsig_s と一緒に消えた＝(1546)）（期待値は削除の一覧を手で写した物で、本体の式から作らない）。係数の名前は DormantIdentityTests.RetiredFields。
+        Assert.Null(typeof(UtilityAgent).GetMethod("EffectiveIndCeiling", AllStatic));                                     // 包絡 max(2.5, α×世界前線)
+        Assert.Null(typeof(UtilityAgent).GetField("IndustrializationCeiling", AllStatic));                                   // 定数 2.5（旧の後発判定と包絡の下限）
+    }
+
+    [Fact]
     public void 恒等の削除_2026_10_27_B6の残り_旧の願いの関数と定数は復活しない()
     {
         const System.Reflection.BindingFlags AllStatic = All | System.Reflection.BindingFlags.Static;
