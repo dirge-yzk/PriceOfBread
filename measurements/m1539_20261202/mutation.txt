@@ -1,5 +1,0 @@
-(1539) c172rx 突然変異（使い捨ての変更→git checkout で戻した・署名 Sonnet 5.5）
-M1 InstrumentsCearn.cs の kind 2・3 の予算の和の条件 p.Size > 1e-12 を 1e12 にする
-   赤：ImportPayerLiveTests.計器の清算の頭は州の状態と人の居るPOPの予算を自分で数える（旗 1 から旗 0 の盤面へ移した主張）
-   赤：CearnTradeColumnsTests.旧の規則の予算はkind2と3でも…（既存）
-   緑：他 9 本

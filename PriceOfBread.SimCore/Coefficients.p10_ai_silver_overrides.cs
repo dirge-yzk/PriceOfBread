@@ -72,6 +72,7 @@ public sealed partial class Coefficients
     public double FactionRevoltLocalCoerce = 0.5;   // F3b点火の単位整合＝左辺FactionStrength（州×ブロック×主軸クラスタ規模）vs 右辺全国coerce の按分ブレンド（0..1）
 
     // ==== 海ノード吸着の是正 2026-08-16（docs/202608/20260816_海ノード吸着の是正_完了.md・実装時は休眠＝既定0で厳密ビット恒等／★点火梯子で0.5へ点火済み・live）====
+    public double ImportPayerLive = 0;   // 0＝今の形（商人の POP があれば人数を見ずにその 1 POP・1 ビットも変わらない）
     public double SeaStitchLeadBudgetMult = 0.5;   // 港から海までの実測の出港距離×これ、を超えた先の陸は横断とみなす（0＝無制限に免除・旧規則）
 
 

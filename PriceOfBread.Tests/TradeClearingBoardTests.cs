@@ -38,7 +38,9 @@ public class TradeClearingBoardTests(ITestOutputHelper output)
     {
         var sim = Two();
         var (r, m) = MerchantRegion(sim);
+        foreach (double flag in new[] { 0.0, 1.0 })
         {
+            sim.Coef.ImportPayerLive = flag;
             m.Debt = new MoneyStock(0); m.SetSavings(250);
             var a0 = new Instruments.CearnAcc();
             Instruments.CearnImportHeadInto(a0, r);
