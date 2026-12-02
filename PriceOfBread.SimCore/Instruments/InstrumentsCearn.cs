@@ -51,7 +51,7 @@ public static partial class Instruments
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, CearnAcc> CearnAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, CearnAcc> CearnPopAcc = new();
-    sealed class CearnSink { public System.IO.StreamWriter? W, G, P; public bool Header, GHeader, PHeader; }   // CearnSink〔履歴 InstrumentsCearn.cs#20〕
+    sealed class CearnSink { public System.IO.StreamWriter? W, P; public bool Header, PHeader; }   // CearnSink〔履歴 InstrumentsCearn.cs#20〕
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, CearnSink> CearnSinks = new();
     [System.ThreadStatic] static TreasuryCat _cearnCat;
 
@@ -173,7 +173,7 @@ public static partial class Instruments
                 cw.WinTax = 0; cw.WinEarned = 0;   // WinTax〔履歴 InstrumentsCearn.cs#34〕
                 if (CearnPopAcc.TryGetValue(p, out var a0) && ReferenceEquals(a0, a)) continue;
                 CearnPopAcc.AddOrUpdate(p, a);
-                if (!fresh) { a.Late++; a.G[CgGroupOf(p)].Late++; cw.QLate++; }
+                if (!fresh) { a.Late++; cw.QLate++; }
             }
         }
     }
@@ -398,7 +398,7 @@ public static partial class Instruments
                 cols.Add(I(a.BillBlocked)); cols.Add(I(a.BillBlockedDust)); cols.Add(I(a.EmptyDebtAfter)); cols.Add(F(a.EstDebtMoved)); cols.Add(F(a.HeirDebtSettled));   // Add〔履歴 InstrumentsCearn.cs#59〕
                 cols.Add(F(a.HeirDebtAfterSettleSum)); cols.Add(I(a.BillWithHeirDebtClearings));   // Add〔履歴 InstrumentsCearn.cs#60〕
                 sk.W.WriteLine(string.Join('\t', cols));
-                if (r.Tier == RegionTier.Colonial) CgRows(sk, seed, q, w, nation, r, a, sn.Savings, inSum - outSum);   // RegionTier〔履歴 InstrumentsCearn.cs#61〕
+                if (r.Tier == RegionTier.Colonial) CpopOfRegion(sk, seed, q, w, nation, r, a);   // RegionTier〔履歴 InstrumentsCearn.cs#61〕
                 a.Clear(); a.Start = sn.Savings; a.Started = true; CgReset(a, r);
             }
         }
@@ -407,17 +407,10 @@ public static partial class Instruments
     /// <summary>試合の終わり（<see cref="Close"/>）：書き出しを閉じる。</summary>
     static void CearnClose(MultiNationSim sim)
     {
-        if (CearnSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.G?.Dispose(); sk.G = null; sk.P?.Dispose(); sk.P = null; }
+        if (CearnSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.P?.Dispose(); sk.P = null; }
     }
 
     // cearn_s と同じ Sav の口で、同じ列へ POP の群の台帳にも足す。〔履歴 InstrumentsCearn.cs#62〕
-    internal const string CgrpHeaderText = "quarter\tyear\tnation\tregion\tgroup\tpopK\tnPops\tsavingsStart\tsavings\t"
-        + "inMarketPerQuarter\tinExportPerQuarter\tinStatePerQuarter\tinCreditPerQuarter\tinFromPopsPerQuarter\tinMigrationPerQuarter\tinOtherPerQuarter\t"
-        + "outMarketPerQuarter\toutTaxPerQuarter\toutBondPerQuarter\toutDuesPerQuarter\toutColonialRentPerQuarter\toutCapitalPerQuarter\toutImportPerQuarter\toutMigrationPerQuarter\toutOtherPerQuarter\t"
-        + "residualPerQuarter\tlateRegisteredPops\t"
-        + "monthsClosed\tpopKMonths\tsavingsMonthStartSum\tsavingsMonthEndSum\twindowNetSum\tmonthResidualSum\temptiedPopKMonths\tclaimedPopKMonths\tpollClaimPerQuarter\tincomeTaxUpperPerQuarter\t"
-        + "regionSavingsGap\tregionNetFlowGap";
-
     internal const int CgGroups = 4;
     internal static readonly string[] CgGroupNames = ["mass", "modernElite", "closed", "soldier"];
     /// <summary>空の印の割合（月末の在庫 ≦ これ×max(月初の在庫, 請求)）。計器の物差し（係数ではない）。</summary>
@@ -426,16 +419,14 @@ public static partial class Instruments
     /// <summary>
     /// 〔履歴 InstrumentsCearn.cs#63〕
     /// </summary>
-    internal static bool CearnOn = System.Environment.GetEnvironmentVariable("POB_CEARN") != "0" && EnvWantsAny("cearn_s", "cgrp_s", "cpop_s");   // CearnOn〔履歴 InstrumentsCearn.cs#64〕
+    internal static bool CearnOn = System.Environment.GetEnvironmentVariable("POB_CEARN") != "0" && EnvWantsAny("cearn_s", "cpop_s");   // CearnOn〔履歴 InstrumentsCearn.cs#64〕
 
     /// <summary>群の台帳（州×群）。流れは州の台帳と同じ列。</summary>
     internal sealed class CgAcc
     {
         public readonly double[] Flow = new double[CearnCols];
-        public double Start; public int Late;
-        public int Months; public long Stamp = -1;
-        public double PopKMonths, MonthStart, MonthEnd, Win, Emptied, Claimed, Poll, IncTax;
-        public void Clear() { System.Array.Clear(Flow); Late = 0; Months = 0; PopKMonths = MonthStart = MonthEnd = Win = Emptied = Claimed = Poll = IncTax = 0; }
+        public double Start;
+        public void Clear() { System.Array.Clear(Flow); }
     }
     /// <summary>
     /// POP の月の窓（月初の在庫・窓の中の書き込みの和）。〔履歴 InstrumentsCearn.cs#65〕
@@ -462,7 +453,6 @@ public static partial class Instruments
         }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pop, CgPop> CgPops = new();
-    static long _cgStamp;
 
     /// <summary>群の振り分け（純関数・旗だけを読む）：3 soldier・2 closed・1 modernElite・0 mass。</summary>
     internal static int CgGroupOf(Pop p) => p.IsSoldier ? 3 : p.Closed ? 2 : p.IsModernElite ? 1 : 0;
@@ -481,26 +471,17 @@ public static partial class Instruments
         if (!CearnOn) return;
         var c = w.Coef;
         double pollLevel = w.PollTax, taxRate = w.TaxRate.Value;
-        long stamp = ++_cgStamp;
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
                 if (!CgPops.TryGetValue(p, out var cw) || !cw.InWin) continue;
                 cw.InWin = false;
                 if (!CearnPopAcc.TryGetValue(p, out var a)) continue;
-                var g = a.G[CgGroupOf(p)];
-                if (g.Stamp != stamp) { g.Stamp = stamp; g.Months++; }
                 double end = p.Savings.Value;
                 double poll = CgPollClaim(p, c.PollTaxRate, pollLevel);
                 double inc = taxRate * System.Math.Max(0, p.LastEarnedPerMonth.Value);
                 double claim = poll + inc;
-                g.PopKMonths += p.Size; g.MonthStart += cw.Begin; g.MonthEnd += end; g.Win += cw.Win; g.Poll += poll; g.IncTax += inc;
                 bool emptied = CgEmptied(end, cw.Begin, claim);
-                if (claim > 0)
-                {
-                    g.Claimed += p.Size;
-                    if (emptied) g.Emptied += p.Size;
-                }
                 // Begin〔履歴 InstrumentsCearn.cs#70〕
                 cw.QMonths++; cw.QMonthStart += cw.Begin; cw.QMonthEnd += end; cw.QWin += cw.Win; cw.QPoll += poll; cw.QInc += inc;
                 if (claim > 0) { cw.QClaimed++; if (emptied) cw.QEmptied++; }
@@ -737,40 +718,17 @@ public static partial class Instruments
     /// <summary>空の印（純関数）：請求が正で、月末の在庫 ≦ <see cref="CgEmptyShare"/>×max(月初の在庫, 請求)。</summary>
     internal static bool CgEmptied(double end, double begin, double claim) => claim > 0 && end <= CgEmptyShare * System.Math.Max(begin, claim);
 
-    /// <summary>四半期の末：植民地格の州の群の行を書く（<paramref name="regionSav"/>・<paramref name="regionNet"/>＝州の行の在庫と流れの差＝群の和の確かめ）。</summary>
-    static void CgRows(CearnSink sk, ulong seed, int q, World w, string nation, Region r, CearnAcc a, double regionSav, double regionNet)
+    /// <summary>四半期の末：植民地格の州の POP の行（cpop_s）へ渡す群の台帳の始まりの在庫と流れの差を出す。</summary>
+    static void CpopOfRegion(CearnSink sk, ulong seed, int q, World w, string nation, Region r, CearnAcc a)
     {
-        sk.G ??= Open("cgrp", seed);
-        if (!sk.GHeader) { sk.G.WriteLine(CgrpHeaderText); sk.GHeader = true; }
-        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var pk = new double[CgGroups]; var sv = new double[CgGroups]; var np = new int[CgGroups];
-        foreach (var p in r.Pops) { int gi = CgGroupOf(p); pk[gi] += p.Size; sv[gi] += p.Savings.Value; np[gi]++; }
         var net = new double[CgGroups];
-        double savSum = 0, netSum = 0;
         for (int gi = 0; gi < CgGroups; gi++)
         {
             var g = a.G[gi];
             double inS = 0, outS = 0;
             for (int k = 0; k < CearnInCols; k++) inS += g.Flow[k];
             for (int k = CearnInCols; k < CearnCols; k++) outS += g.Flow[k];
-            net[gi] = inS - outS; savSum += sv[gi]; netSum += net[gi];
-        }
-        double gapSav = savSum - regionSav, gapNet = netSum - regionNet;
-        for (int gi = 0; gi < CgGroups; gi++)
-        {
-            var g = a.G[gi];
-            bool any = np[gi] > 0 || g.Start != 0 || g.PopKMonths != 0 || g.Late != 0;
-            foreach (double v in g.Flow) if (v != 0) { any = true; break; }
-            if (!any) continue;
-            // cearn_s と同じに始まりと残差は nan で名乗る（行の数は変えない）。〔履歴 InstrumentsCearn.cs#86〕
-            bool started = a.Started;
-            var cols = new List<string>(48) { I(q), I(w.Year), nation, r.Name, CgGroupNames[gi], F(pk[gi]), I(np[gi]), F(started ? g.Start : double.NaN), F(sv[gi]) };
-            foreach (double v in g.Flow) cols.Add(F(v));
-            cols.Add(F(started ? sv[gi] - g.Start - net[gi] : double.NaN)); cols.Add(I(g.Late));
-            cols.Add(I(g.Months)); cols.Add(F(g.PopKMonths)); cols.Add(F(g.MonthStart)); cols.Add(F(g.MonthEnd)); cols.Add(F(g.Win)); cols.Add(F(g.MonthEnd - g.MonthStart - g.Win));
-            cols.Add(F(g.Emptied)); cols.Add(F(g.Claimed)); cols.Add(F(g.Poll)); cols.Add(F(g.IncTax));
-            cols.Add(F(gapSav)); cols.Add(F(gapNet));
-            sk.G.WriteLine(string.Join('\t', cols));
+            net[gi] = inS - outS;
         }
         var gStart = new double[CgGroups];
         for (int gi = 0; gi < CgGroups; gi++) gStart[gi] = a.G[gi].Start;
