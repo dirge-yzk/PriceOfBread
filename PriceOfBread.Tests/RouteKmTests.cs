@@ -60,6 +60,24 @@ public class RouteKmTests
     }
 
     [Fact]
+    public void routeKmは写しが無い州の組と清算に入っていない州の組でnanになり_写しにある組は写しの値になる()
+    {
+        var a = new Region { Name = "試験の州 A" }; var b = new Region { Name = "試験の州 B" };
+        Assert.Equal("nan", Instruments.RouteKmText(null, a, b));                       // 写しが無い（計器の表が選ばれていない）
+        var snap = new Instruments.RpSnap();                                              // 写しはあるが州が 1 つも入っていない
+        Assert.Equal("nan", Instruments.RouteKmText(snap, a, b));
+        snap.Idx[a] = 0;                                                                  // 片方だけ入っている
+        Assert.Equal("nan", Instruments.RouteKmText(snap, a, b));
+        Assert.Equal("nan", Instruments.RouteKmText(snap, b, a));
+        // 両方入っている組は写しの Get（遅延の表に値を置いて、PairKmCore の計算を通らずに確かめる）の値の文字列
+        snap.Idx[b] = 1; snap.Tc = 2; snap.Km = [0, 1234.5, 1234.5, 0];
+        Assert.Equal("1234.5", Instruments.RouteKmText(snap, a, b));
+        Assert.Equal("1234.5", Instruments.RouteKmText(snap, b, a));
+        snap.Km[1] = double.PositiveInfinity;
+        Assert.Equal("inf", Instruments.RouteKmText(snap, a, b));                       // 道が無い組は inf（nan にしない）
+    }
+
+    [Fact]
     public void 陸路は貿易の経路の表と一致し_migration_sのrouteKmは表と合い_xmig_sは区域の越境の量と閉じる()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_rk_" + Guid.NewGuid().ToString("N"));
