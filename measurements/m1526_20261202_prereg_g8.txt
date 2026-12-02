@@ -1,0 +1,114 @@
+# (1526) c170g8 事前登録：古い旗の群 7 の残り 2 本を焼き込む（LandTaxFixedBasis・LandShareCrownSlot＝旗と旧の道を消す・SimCore の行は動かさない）
+# 基点 dbdb39002（main・基線 m1515）・木 D:/PoB_work/wt_c170g8・枝 c170g8・作業 D:/PoB_work/c170g8_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：ORDER の注〈古くなった旗の始末〉の①（作者 2026-11-12「推奨で進めて」）・00一覧〈次の波（波170〜）〉0 の④。前例 measurements/m1521_20261202_prereg_g7.txt。
+
+[1] 線の種類
+- 恒等の線（区分 I＝点火済みの旗の旧の枝の焼き込み）。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 2 本とも既定は 1.0（p02:106・p10:18）。エンジンと計器の読みは全て `> 0` の分岐＝旗 1 の枝の式を 1 字も変えずに残す。
+- 浮動小数の式の順序が変わる箇所は 0（分岐の条件と三項の条件の片側を消すだけ・足し算と掛け算の並びは同じ字）。紙の台本は起こさない。
+- **SimCore の行を動かさない**：EconomyStep.cs・Fiscal.cs・World.cs・Simulation.cs・PolicyPreferences.cs と計器の 6 本は、全て同じ行の中で直す＝行の数の差 0。
+  （c169gr を同じ合流に入れる条件＝cearn_s・cpop_s の経路の名〈ファイル:行〉を揺らさない。(1523) の教訓①。）
+  行が減るのは係数のファイル 2 本だけ（p02 −1 行・p10 −1 行）＝金を動かす呼びの無いファイル（経路の名に出ない）。
+  触れる行に、金を動かす呼び（経路の名になる行）は無い：EconomyStep.cs:643（if の条件）・:652・:674（bool crown）・Simulation.cs:825（for の頭）・World.cs:1945（国営持分の関数）・Fiscal.cs:450（基数の関数）。
+  所得と地代を積む行（EconomyStep.cs:657〜:660・Simulation.cs:827）は 1 字も触れない。
+- 真理値表（旗 1 の式＝焼いた式）
+  A. LandTaxFixedBasis
+  a1. EconomyStep.cs:643 旧 `if (coef.LandTaxFixedBasis > 0 && world is not null && world.LandTaxBasisFixed && s.IsRgo)` → 新 `if (world is not null && world.LandTaxBasisFixed && s.IsRgo)`。
+      旗 1：真 && X＝X。旗 0（消す道）：凍結も差分も立たない。データの門 World.LandTaxBasisFixed（＝LandTaxBasisPhi＞0）は残る。
+  a2. Fiscal.cs:450 旧 `=> c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth : p.LandRentPerMonth;` → 新 `=> p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;`。
+      引数 c は残す（呼び手の行を触らないため・読まない引数になる）。
+  a3. PolicyPreferences.cs:142 旧 `double lb = w.Coef.LandTaxFixedBasis > 0 ? System.Math.Max(0, Fiscal.LandTaxBase(w.Coef, p).Value) : rn;` → 新 `double lb = System.Math.Max(0, Fiscal.LandTaxBase(w.Coef, p).Value);`。
+  a4. 計器：InstrumentsLandbase.cs:305 旧 `bool on = c.LandTaxFixedBasis > 0;` → 新 `bool on = true;`（:333 の読み `on ? rent + eng : rent` は触れない＝表はバイトで同じ）。
+      InstrumentsLandsale.cs:145・:281 旧 `c.LandTaxFixedBasis > 0 ? A + B : A` → 新 `A + B`（A＝p.LandRentPerMonth.Value・B＝p.LandTaxBasisAdjPerMonth.Value）。
+      InstrumentsPopPref.cs:23・:47 旧 `c.LandTaxFixedBasis > 0 ? System.Math.Max(0, Fiscal.LandTaxBase(c, p).Value) : rn` → 新 `System.Math.Max(0, Fiscal.LandTaxBase(c, p).Value)`。
+      InstrumentsSubst.cs:302 旧 `(c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth : p.LandRentPerMonth).Value` → 新 `(p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth).Value`。
+  B. LandShareCrownSlot
+  b1. EconomyStep.cs:652 旧 `bool crown = coef.LandShareCrownSlot > 0 && ls is { Length: 5 };` → 新 `bool crown = ls is { Length: 5 };`。
+  b2. EconomyStep.cs:674 旧 `bool crown = w.Coef.LandShareCrownSlot > 0 && ls.Length == 5;` → 新 `bool crown = ls.Length == 5;`。
+  b3. Simulation.cs:825 旧 `(coef.LandShareCrownSlot > 0 && ls0.Length == 5 ? 4 : ls0.Length)` → 新 `(ls0.Length == 5 ? 4 : ls0.Length)`。行の他の字は同じ。
+  b4. World.cs:1945 旧 `if (c.LandShareCrownSlot > 0 && p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];` → 新 `if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];`。引数 c は残す。
+  b5. 計器：InstrumentsCorncf.cs:115 旧 `if (w.Coef.LandShareCrownSlot > 0 && ls.Length == 5 && ls[4] > 0)` → 新 `if (ls.Length == 5 && ls[4] > 0)`。
+      InstrumentsLandshare.cs:39・:40 旧 `w.Coef.LandShareCrownSlot > 0 && ls.Length == 5 ? X : Y` → 新 `ls.Length == 5 ? X : Y`（引数 w は残す）。
+  旗 0（消す道）：長さ 5 の欄の 5 個目（国家の枠）は持ち主へ寄り、国営持分に足さない。
+- World.cs:80 の注を〈読むのは EconomyStep.PayOwnerRent だけ（旗 LandTaxFixedBasis は (1526) で焼き込み）〉へ（注だけ）。
+
+[2] 消す物と残す物
+消す名（係数 2 本）：LandTaxFixedBasis（Coefficients.p02_borrow_polity_epidemic.cs:106）・LandShareCrownSlot（Coefficients.p10_ai_silver_overrides.cs:18）＝行ごと消す。計器の列は足さず消さない。
+- 読み手の grep（dbdb39002 の全域）
+  SimCore＝EconomyStep.cs:643・:652・:674、Fiscal.cs:450、PolicyPreferences.cs:142、Simulation.cs:825、World.cs:1945（:80 は注）、
+    Instruments/InstrumentsLandbase.cs:305・InstrumentsLandsale.cs:145・:281・InstrumentsPopPref.cs:23・:47・InstrumentsSubst.cs:302・InstrumentsCorncf.cs:115・InstrumentsLandshare.cs:39・:40。
+  Runner 0・App 0・SimCore/Display 0・XAML 0・Tests.Ui 0・json 0・csproj 0（git grep で 0 行）。
+  Tests＝LandTaxFixedBasisTests（19）・LandShareCrownTests（7）・LandTaxPhiTests（:20）・BasisxInstrumentTests（:20）・LandfixInstrumentTests（:21・:84）・CorncfInstrumentTests（:48・:185）・
+    DormantIdentityTests の注（:156・:190）・WriterRatchetTests の注（:345・:545＝注の字だけ・触れない）。
+  scripts＝閉じた回の台本だけ（c82lt・c84lb・c85lt・c86lt・c88cs・c90px・c91sl・m1001〜 ほか）＝触れない。ident.cfg:49・:51・:206 は注の字だけ＝触れない。
+    ident・suite・batch.sh・measure.sh・tools・mon に 2 本の名の読み手は 0。POB_COEF の名＝今の台本に 0。
+  measurements＝.manifest のソースのハッシュの行（試験のファイルの名 LandTaxFixedBasisTests.cs）に字が残る＝記録・触れない。
+  SaveGame＝係数は名と型で書く＝欄が消えるだけ（savetest は同じ版の往復）。
+  docs＝docs/history の該当の行に 1 行ずつ足す。台帳 docs/機能の台帳.md・README・CURRENT は合流の持ち物＝触れない。
+残す物
+- データの欄 World.LandTaxBasisFixed・World.LandTaxBasisPhi・Producer.FrozenLandRentPerMonth・Pop.LandTaxBasisAdjPerMonth・旗 LandTaxPhiMove（別の旗）。
+- Producer.LandShares の長さ 5 の形・Simulation.LandOwnershipShares・EconomyStep.LandShareRecipient。
+- Fiscal.LandTaxBase と World.StateProfitShare と Instruments.LsSlots・LsW の引数（c・w）＝呼び手の行を動かさないため残す。
+- 群 4・群 5・SummonByInterestShare・EmptyPopDebtFirst ほかの旗。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c170rc（Diplomacy.cs・p04・InstrumentsWexit・InstrumentsCpmed・WarExitFromCapacityTests）：重なるファイル 0。
+- c170vd（Simulation.cs:2300〜:2315・Discovery.cs・p06）：Simulation.cs は同じファイル＝g8 は :825 の行の中だけ（行の数は同じ）＝行は重ならない。
+- c170zi（ident_check.py）：0。
+- DormantIdentityTests.cs：g8 は RetiredFields の 2 行と :156・:190 の注だけ（rc・vd が旗の行を足すなら別の行）。
+- **持ち主の表の行の外で触る所（先に名乗る・どれも持ち主の表にある試験のファイルの中）**
+  ① BasisxInstrumentTests.cs：:17 と :20（NewSim の旗の引数）の他に、RunReal の旗の引数（:265・:268・:290）と旗 0 の試験 T9（:323〜:333）。
+  ② LandfixInstrumentTests.cs：:16（RunIns の旗の引数）・:51 の呼び口・旗 0 の試験 I3（:137〜:149）。
+  ③ CorncfInstrumentTests.cs：:34（Board の旗の引数）・T19 の旗 0 の 3 行（:379〜:384）。
+  SimCore は持ち主の表の行だけ。
+
+[3] 試験の直しと突然変異・走査の番人
+移し方（★(826)② の型＝旗 0 の番人は消すか、旧の道の値を盤面の手の算術で名乗る形へ）。試験の名は変えない。旗 1 を置くだけの行は消す。
+- LandTaxFixedBasisTests
+  T4（旗 0 は凍結せず基数は地代）→ 盤面を〈データの門を閉じたイギリス（w.LandTaxBasisFixed = false）〉へ。Assert は同じ字（凍結 null・差分 0・基数＝地代とビットで同じ）。
+  T8・T9・T10 の旗 0 の側 → 同じ世界の差分 LandTaxBasisAdjPerMonth を手で 0 に置いた盤面（旧の式＝地代だけ、の値）。Assert（on ＞ off＋1e-9・off.Tr＝off.Tl・on.Tr＝off.Tr）は同じ字。
+  T1〜T3・T5〜T7・T11 は旗 1 を置く行を消すだけ。本数は同じ。
+- LandTaxPhiTests:20：旗 1 を置く字を消す（LandTaxPhiMove の置きは残す）。
+- LandfixInstrumentTests：RunIns の旗の引数を消す。I3（旗 0 の実走＝凍結の事象 0）を消す（−1＝旗 0 の世界が無くなる・〈何もしない実装で I2 が落ちる〉は突然変異 μ2 で見る）。:84 の旗の置きを消す。
+- BasisxInstrumentTests：NewSim と RunReal の旗の引数を消す。T9（旗 0 の実走）を消す（−1）。
+- LandShareCrownTests：補助 Flag と Build・BuildSeed・RunIns の旗の引数を消す。
+  T_S1：旗 0 の 3 行を消す（長さ 4 の欄は足さない、の行は残る）。
+  T_S2：旗の繰り返しを 1 回へ。旧の規則の値（rent×ls[k]＋5 個目を持ち主へ）と違うことの Assert を足す（手の算術）。
+  T_S2b：旗 0 の 5 行を消す（4 組・重みの Assert は残る）。
+  T_S6：旗 0 の世界 a0 と既定の Assert（:165）を消す。〈旧の規則の種の和＝欄の無い盤面の和〉は n との差 C×種 ＞0 の Assert で読む（今の字のまま）。
+  T_S11：旗の繰り返しを 1 回へ（旗 0 の else の枝を消す）。T_M2：旗の引数を消す（盤面は長さ 4 の欄＝旗に依らない）。本数は同じ。
+- CorncfInstrumentTests：Board の旗の引数を消す。T6′ の Theory を Fact へ（−1・旗 1 の値 53・47 は同じ・旧の規則の値 100 と違うことを足す）。
+  T19 の旗 0 の盤面の 3 行を、関数の手の値 `CfCrownShare(0.0, 100.0)＝0`（旧の規則の盤面の値＝国家 0・私 100）へ。
+- DormantIdentityTests：RetiredFields に 2 名を足す。注 :156・:190 を〈(1526) で旗ごと焼き込み〉へ。
+- --tests-delta の予言：−3（LandfixInstrumentTests −1・BasisxInstrumentTests −1・CorncfInstrumentTests −1）＝3468 → 3465（Tests 3236 → 3233・Tests.Ui 232）・FullLength 4 のまま。
+  突然変異で緑が残って試験を足したら、その数を追記で名乗る。
+突然変異（使い捨ての木 D:/PoB_work/wt_c170g8_mut・触れた試験のクラスと計器の試験のクラスだけ・台本 scripts/instruments/c170g8/mut.py・出力 measurements/m1526_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：Fiscal.cs:450 の LandTaxBasisAdjPerMonth の項を外す → LandTaxFixedBasisTests の T3・T8・T9・T10 が赤。
+- μ2：EconomyStep.cs:643 の凍結の枝を外す（条件を偽に）→ LandTaxFixedBasisTests の T1・T2・T7・T11、LandfixInstrumentTests の I2 が赤。
+- μ3：EconomyStep.cs:652 の crown を false にする → LandShareCrownTests の T_S2・T_S10 が赤。
+- μ4：World.cs:1945 の国家の枠の足しを外す → LandShareCrownTests の T_S1・T_S3・T_S11 が赤。
+- μ5：EconomyStep.cs:674 の crown を false にする → LandShareCrownTests の T_S2b が赤。
+- μ6：Simulation.cs:825 の枠の数を旧の道（ls0.Length）へ → LandShareCrownTests の T_S6 が赤。
+- μ7：PolicyPreferences.cs:142 の lb を rn へ → LandTaxFixedBasisTests の T10 が赤。
+- 計器（回して確かめる・緑なら計器の試験を足すかを記録に書く）
+  μ8：InstrumentsLandbase.cs:305 の on を false へ。μ9：InstrumentsLandsale.cs:145 と μ9b：:281 の差分の項を外す。μ10：InstrumentsPopPref.cs:23 と μ10b：:47 を rn へ。
+  μ11：InstrumentsSubst.cs:302 の差分の項を外す。μ12：InstrumentsCorncf.cs:115 を常に偽へ（→ T6′・T19）。μ13：InstrumentsLandshare.cs:39 と μ13b：:40 を旧の道へ（→ T_S11）。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+- 工業化度の読み手の許可表：触れる行に Industrialization の読みは無い＝0。
+- `new MoneyStock(` の件数：触れる行に無い＝0。
+- `.Value` の件数（ValueCountRatchetTests・上限の番人 n ≦ 基準）：InstrumentsLandsale.cs:145・:281 で 3→2 ずつ（Instruments 424 → 422）・他の行は同じ数。上限の番人＝赤にならない・表は書き換えない。
+- route_anchors.tsv（scripts/instruments/flow262・80 行）の鍵の行：触れる行の字（crown・LandTaxBase・ls0・StateProfitShare・LandShareRecipient）を指す錨は 0（grep）。
+- WriterRatchetTests の宣言の表：走査と計数の回数は旗 1 と同じ＝書き換え 0（:345・:545 の注に名が残るが触れない）。
+- DormantIdentityTests：RetiredFields に 2 名（係数が戻れば赤）。DormantZeroFields は触れない。
+- 書き換える走査の番人の件数の予言：0。
+
+[4] 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）
+- --tests-delta -3
+- --grown-ok なし・--added-tables なし・--cost-allow なし・--removed-tables なし。
+- 素の 5 種・計器つき 10 種が m1515 と名乗り行を除いて全行一致。計器の表の差の宣言は 0（経路の列の行ずれも 0＝SimCore の経路のファイルの行の数は同じ）。
+- 計器（InstrumentsLandbase・Landsale・PopPref・Subst・Corncf・Landshare）に触る＝腕 Z を全部の表で回す。列の数と名は同じ。
+- .manifest はソースのハッシュの行が変わるだけ（名乗りの側）。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉・突然変異が上の表のとおり赤・フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0 なら採る。
+- 一致しなければ、食い違った項（A か B）を外して報告に回す。
