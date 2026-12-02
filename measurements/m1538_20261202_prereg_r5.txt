@@ -1,0 +1,9 @@
+m1538 事前登録（c172r5・(1538)・注とコメントだけの線）
+[1] 種類：恒等・注とコメントだけ（コードのトークンを変えない）。予言＝素の 5 種・計器つき 10 種・計器の全表・.cost の件数は m1533 と一致・試験の数の増減 0。計器の位置の鍵の行番号はずれない（鍵の行のあるファイルで行を足さず・消さない）。既知の揺れ（cearn_s・cpop_s の経路の行・flow_s の位置・dep_s の callerLine）は出ない見込み＝出る表 0。
+[2] 消す物＝注の経緯の語り（日付・線の番号・消えた旗の名・測定の語り）・切れた注・コードと食い違う注。残す物＝〔履歴〕の印（ファイルごとの数は前後で同じ＝InstrumentsSubst.cs 8→8・他は 0）・旗とその挙動・数の番人。
+    触れない行＝delete_items.tsv の基点の前後 3 行と rx・ry の名の行（Military.cs:130 は SoldierToVacantSeat の行のため見送り・Territory.cs:71・:74 の一部と :295〜296 は NextCapitalCoreFirst・MigrationDecay の基点の近くのため見送り）。
+    他の線との重なり＝持ち主のファイルが重ならない（r1〜r4 と別）。
+    名が注にしか無くなった台帳の錨＝0（台帳が名指す名はどれも別の .cs に残る。.cs のファイル数が減った名＝PeacetimeConscriptGrievance・CorruptionLegitimacyErosion・CrimeSatPenalty・ConscriptionScalesWithWar・LaborBandFloorOffGate・PriceLawSeesExports・TechLevelRemovalTests）。
+[3] 足す試験＝無し・突然変異＝無し。ソースを走査する番人（㉘）の書き換え＝0 件の予言（走査は注を剥いでから数える／WriterRatchet の表は注に依らない）。
+[4] 〈計算を消すだけ〉の行（P 9 行）は今回入れない（腕 Z だけが判定できる式の形の行を、覆う試験の名つきで出す前に注を先に入れた）＝次の機会。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
