@@ -1,0 +1,32 @@
+(1548) c173zj 道具：旗の寿命の表と期限の台本（事前登録・2026-12-02・腕の前の最初のコミット）
+種類：道具の線（key が z）＝挙動を変えない・SimCore に 0 行・自前の恒等とフルスイート以外の腕は回さない。判定は合流の腕 Z。
+出どころ：裁定の台帳 A026・作者 2026-12-02「（旗に寿命）即やります」・古い旗の始末（作者 2026-11-12「推奨で進めて」）。
+
+[1] 予言
+  - 世界は変わらない（SimCore・Runner・App・Display は 0 行）。成績表は m1533 と名乗り行を除いて全行一致。
+  - 試験の数：+3（FlagLifeTableTests の 3 本）。Tests 3244 -> 3247・Tests.Ui 232・合計 3476 -> 3479。FullLength 4。
+  - 表の行：174 行（既定 0 が 50・既定 1 が 124）。種類ごと：旗 60・重み 76・器 37・診断 1。
+    旗 60 のうち点けた波が不明 8（最初のコミット以前に既定 1 だった物）。
+  - flag_life.py --wave 173：期限切れ 52 本（不明 8 を除く旗の全て）。
+
+[2] 足す物と読み手
+  - scripts/instruments/flags/flag_life.tsv（表）・flag_life.py（台本）・PriceOfBread.Tests/FlagLifeTableTests.cs・docs/README_線の担当.md に 1 行。
+  - 点けた波の出どころ：git log -S で既定が 1 になったコミットの (NNNN) を引き、00一覧の ★(NNNN) 合流（波W の最小の NNNN>=(その番号) の W。
+    (569) より前は合流の行の形が違う＝波 32 を上限として書く（出どころの列に明記）。
+  - 種類の分け方：器＝DormantZeroFields・DormantOneFields の名／診断＝BattleLogEnabled／重み＝既定 0 の残りと、既定 1 の量の欄（手で選んだ）／旗＝残り。
+  - 他の線との重なり：lk（TradeBuyFillsStockGap ほか枝の旗）・un（UnificationV1Only の既定 1->0）・ry・pd が表の行を変える
+    -> 合流が合わせた木で表を直す（この線は main abace704e の今で書く）。消す物は無い。
+  - 触らない：Coefficients のソース・App・Display・Runner・数を数える番人（WriterRatchetTests ほか）。
+
+[3] 足す試験と突然変異
+  - FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである
+  - FlagLifeTableTests.既定が0か1の欄は全て表にある
+  - FlagLifeTableTests.表の行の形が正しい（旗は点けた波と期限が数で期限＝波+2・または両方不明）
+  - 突然変異（使い捨ての木 D:/PoB_work/c173zj_work/mut）：M1 係数を 1 本足す（既定 1）-> 2 本目が赤／M2 表の既定を 1 つ変える -> 1 本目が赤／M3 旗の期限を +3 にする -> 3 本目が赤。
+  - ソースを走査する番人の点検（㉘）：この線は SimCore を触らない＝件数の番人（WriterRatchetTests・DormantIdentityTests の数・UnitTypeTests・GoodIdGuardTests の数）の書き換え 0 件を予言。
+    FlagLifeTableTests は Coefficients を反射で読むだけで、ソースの文字は走査しない。
+
+[4] 合流の腕 Z への宣言
+  --tests-delta 3（線の和＝この線 +3）。--grown-ok・--added-tables・--cost-allow・--removed-tables・--rewritten-tables は無し。
+  計器・表示・台帳に触らない。素の 5 種・計器つき 10 種が m1533 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
