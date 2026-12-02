@@ -13,7 +13,7 @@ public class SourceScanCoverageTests
     private static readonly string[] Guards =
     [
         "GoodIdGuardTests.cs", "SulfuricAcidSodaAshTests.cs", "WriterRatchetTests.cs", "UnitTypeTests.cs",
-        "ScoreReaderTests.cs", "TechLevelRemovalTests.cs", "TreasuryLedgerTests.cs", "DiscontentReaderTests.cs",
+        "ScoreReaderTests.cs", "RetiredNameRosterTests.cs", "TreasuryLedgerTests.cs", "DiscontentReaderTests.cs",
     ];
 
     [Fact]

@@ -1,0 +1,225 @@
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>★(1547) 線 c173zn：廃止した名の名簿の番人＝機構と不変条件。事前登録 measurements/m1547_20261202_prereg_zn.txt。裁定の台帳 A025（作者 2026-12-02「（廃止した名前の名簿を番人に）即やります」）。
+/// 旧の 2 本（TechLevelRemovalTests の T0c・IndustrializationReaderTests の J1）の許可表を 1 本へ広げた。名簿の表は <see cref="Roster"/>（名・裁定の日と出どころ）と <see cref="Allowed"/>（名×プロジェクト×ファイルの許可の行の数）。
+/// 走査の決まり（旧の 2 本と同じ）：非コメント行（最初の // 以降を除く）を 1 行ずつ数える。SimCore と Runner は許可と一致（増えても減っても赤＝表が嘘にならない）。
+/// App と Display は〈増えたら赤〉だけ（別のセッションが画面の読み手を減らす時に、減ったら赤では合流が止まるため）。Tests は数えない。名を消す回は表の行を直す。</summary>
+public class RetiredNameRosterTests
+{
+    /// <summary>名簿＝廃止した名（正規表現）と、作者の裁定の日・出どころ。日が分からない名は〈不明〉と書く。</summary>
+    internal static readonly (string Name, Regex Rx, string Date, string Source)[] Roster =
+    [
+        ("TechLevel", new Regex(@"\bTechLevel\b", RegexOptions.Compiled), "2026-10-16（09-29 の発言を採った）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16「技術水準 TechLevel→廃止」・台帳 A016"),
+        ("WorldTechLevel", new Regex(@"\bWorldTechLevel\b", RegexOptions.Compiled), "2026-10-16・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（技術水準の廃止の一部）・台帳 A016"),
+        ("Industrialization", new Regex(
+            @"\b(TotalIndustrialization|ProductiveIndustrialization|MeanIndustrialization|IndustrialFrontier|UrbanIndSmoothed|OldVintageCapital|StrandedVintage|IndustryInvestRegionCap|avgInd|indPopSum|indPopWeight)\b|\.Industrialization\b|\bIndustrialization\s*=|\bcfg\.Industrialization\b|\bc\.Industrialization\b",
+            RegexOptions.Compiled), "2026-10-16（二重計上の裁定）・2026-12-02", "記憶 pob-abstract-scalar-abolition-2026-10-16（工業化度は既裁定）・台帳 A016"),
+        ("WarExhaustion", new Regex(@"\bWarExhaustion\b", RegexOptions.Compiled), "2026-11-25（厭戦の 2 段の廃止）", "台帳 B014・記憶 pob-smoothing-units-quarterly-2026-11-25"),
+        ("MilWar", new Regex(@"\bMilWar\b", RegexOptions.Compiled), "2026-10-16", "記憶 pob-abstract-scalar-abolition-2026-10-16「厭戦状態は戦争の傷により表現できるので二重計上」"),
+        ("Satisfaction", new Regex(@"\bSatisfaction\b", RegexOptions.Compiled), "2026-11-25", "台帳 B018・記憶 pob-discontent-militancy-split-2026-11-25"),
+        ("EffectiveCorruption", new Regex(@"\bEffectiveCorruption\b", RegexOptions.Compiled), "2026-09-08（10-16 に再確認）", "記憶 pob-abolish-corruption-and-decay-scalars・pob-abstract-scalar-abolition-2026-10-16"),
+        ("LastBlockadeRisk", new Regex(@"\bLastBlockadeRisk\b", RegexOptions.Compiled), "2026-12-02", "台帳 A015「海上封鎖の危険の値 削除で」"),
+        ("EraFactor", new Regex(@"\bEraFactor\b", RegexOptions.Compiled), "不明", "TechLevelRemovalTests 段4（時代係数・旗 EraOff は (843) で焼き込み）に出る名。作者の裁定の日は台帳・記憶に見つからない"),
+        ("Megaproject", new Regex(@"\bMegaproject\b", RegexOptions.Compiled), "2026-11-12", "記憶 pob-delete-prestige-megaprojects-2026-11-12"),
+    ];
+
+    /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
+    /// 残るのは段 5〜7 まで技術水準・工業化度を読む行と段 10〜12 まで残る投資の核・画面（App・Display）の読み手など。段で名を消した回に、その行を直す。</summary>
+    internal static readonly (string Name, string Project, string File, int Lines)[] Allowed =
+    [
+        ("TechLevel", "SimCore", "Discovery.cs", 2),
+        ("TechLevel", "SimCore", "Instruments/InstrumentsDsc.cs", 1),
+        ("TechLevel", "SimCore", "MultiNationSim.cs", 3),
+        ("TechLevel", "SimCore", "TechEducation.cs", 7),
+        ("TechLevel", "SimCore", "World.cs", 2),
+        ("TechLevel", "Runner", "Program.cs", 2),
+        ("TechLevel", "App", "ViewModels/GameViewModel.Header.cs", 1),
+
+        ("WorldTechLevel", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),
+        ("WorldTechLevel", "SimCore", "MultiNationSim.cs", 3),
+        ("WorldTechLevel", "SimCore", "TechEducation.cs", 1),
+        ("WorldTechLevel", "SimCore", "Territory.cs", 1),
+        ("WorldTechLevel", "SimCore", "World.cs", 1),
+        ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),
+        ("WorldTechLevel", "App", "ViewModels/GameViewModel.Politics.cs", 1),
+
+        ("Industrialization", "SimCore", "CapitalMarket.cs", 1),
+        ("Industrialization", "SimCore", "Coefficients.cs", 1),
+        ("Industrialization", "SimCore", "Diplomacy.cs", 1),
+        ("Industrialization", "SimCore", "Discovery.cs", 1),
+        ("Industrialization", "SimCore", "EconomyStep.cs", 7),
+        ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
+        ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
+        ("Industrialization", "SimCore", "Instruments/InstrumentsEquipment.cs", 2),
+        ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
+        ("Industrialization", "SimCore", "Instruments/InstrumentsModernize.cs", 1),
+        ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
+        ("Industrialization", "SimCore", "Model.cs", 4),
+        ("Industrialization", "SimCore", "MultiNationSim.cs", 2),
+        ("Industrialization", "SimCore", "NationBrief.cs", 1),
+        ("Industrialization", "SimCore", "NationConfig.cs", 1),
+        ("Industrialization", "SimCore", "SelfPlay.cs", 3),
+        ("Industrialization", "SimCore", "Simulation.cs", 14),
+        ("Industrialization", "SimCore", "Territory.cs", 1),
+        ("Industrialization", "SimCore", "Validation.cs", 2),
+        ("Industrialization", "SimCore", "World.cs", 7),
+        ("Industrialization", "Runner", "Program.cs", 19),
+        ("Industrialization", "App", "ViewModels/GameViewModel.Diplomacy.cs", 1),
+        ("Industrialization", "App", "ViewModels/GameViewModel.Header.cs", 2),
+        ("Industrialization", "App", "ViewModels/GameViewModel.Map.cs", 2),
+        ("Industrialization", "App", "ViewModels/GameViewModel.Production.cs", 3),
+
+        ("WarExhaustion", "SimCore", "Diplomacy.cs", 19),
+        ("WarExhaustion", "SimCore", "Formations.cs", 1),
+        ("WarExhaustion", "SimCore", "Instruments/InstrumentsCivwar.cs", 1),
+        ("WarExhaustion", "SimCore", "Instruments/InstrumentsCpmed.cs", 1),
+        ("WarExhaustion", "SimCore", "Instruments/InstrumentsCwend.cs", 3),
+        ("WarExhaustion", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
+        ("WarExhaustion", "SimCore", "Instruments/InstrumentsUnif.cs", 3),
+        ("WarExhaustion", "SimCore", "Instruments/InstrumentsWexit.cs", 5),
+        ("WarExhaustion", "SimCore", "Military.cs", 1),
+        ("WarExhaustion", "SimCore", "MultiNationSim.cs", 1),
+        ("WarExhaustion", "Runner", "PendingProbe.cs", 1),
+        ("WarExhaustion", "Runner", "PlayHarness.cs", 1),
+        ("WarExhaustion", "App", "ViewModels/GameViewModel.Politics.cs", 1),
+        ("WarExhaustion", "App", "ViewModels/GameViewModel.Refresh.cs", 1),
+
+        ("MilWar", "SimCore", "Instruments/InstrumentsDiscontent.cs", 1),
+        ("MilWar", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
+        ("MilWar", "SimCore", "Model.cs", 1),
+        ("MilWar", "Runner", "PlayHarness.cs", 1),
+        ("MilWar", "Display", "PopTables.cs", 1),
+
+        ("Satisfaction", "SimCore", "Crime.cs", 2),
+        ("Satisfaction", "SimCore", "EconomyStep.cs", 1),
+        ("Satisfaction", "SimCore", "Instruments/InstrumentsDiscontent.cs", 4),
+        ("Satisfaction", "SimCore", "Instruments/InstrumentsSvcBuy.cs", 1),
+        ("Satisfaction", "SimCore", "Invariants.cs", 1),
+        ("Satisfaction", "SimCore", "Model.cs", 1),
+        ("Satisfaction", "SimCore", "PoliticalQuantities.cs", 1),
+        ("Satisfaction", "SimCore", "Politics.cs", 4),
+        ("Satisfaction", "SimCore", "SelfPlay.cs", 2),
+        ("Satisfaction", "SimCore", "Simulation.cs", 34),
+        ("Satisfaction", "Runner", "PlayHarness.cs", 2),
+        ("Satisfaction", "Runner", "Program.cs", 5),
+        ("Satisfaction", "App", "SeriesStore.cs", 1),
+        ("Satisfaction", "App", "ViewModels/GameViewModel.Pop.cs", 1),
+        ("Satisfaction", "App", "ViewModels/GameViewModel.cs", 1),
+        ("Satisfaction", "Display", "PopTables.cs", 4),
+
+        ("EffectiveCorruption", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
+        ("EffectiveCorruption", "SimCore", "World.cs", 1),
+        ("EffectiveCorruption", "App", "ViewModels/GameViewModel.Header.cs", 2),
+        ("EffectiveCorruption", "App", "ViewModels/GameViewModel.Refresh.cs", 1),
+
+
+        ("EraFactor", "SimCore", "Coefficients.cs", 1),
+        ("EraFactor", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),
+        ("EraFactor", "App", "ViewModels/GameViewModel.Politics.cs", 1),
+
+        ("Megaproject", "SimCore", "Diplomacy.cs", 2),
+        ("Megaproject", "SimCore", "Megaprojects.cs", 4),
+        ("Megaproject", "SimCore", "Model.cs", 1),
+        ("Megaproject", "Runner", "PlayHarness.cs", 1),
+        ("Megaproject", "Display", "FiscalCatalog.cs", 1),
+    ];
+
+    /// <summary>厳しい側（増えても減っても赤）＝SimCore と Runner。緩い側（増えたら赤）＝App と Display。</summary>
+    internal static bool IsStrict(string project) => project is "SimCore" or "Runner";
+
+    /// <summary>数えた表（キー＝名|プロジェクト|ファイル）と許可の表を比べ、赤の文の一覧を返す。</summary>
+    internal static List<string> Judge(IReadOnlyDictionary<string, int> counts, IEnumerable<(string Name, string Project, string File, int Lines)> allowed)
+    {
+        var allow = allowed.ToDictionary(x => x.Name + "|" + x.Project + "|" + x.File, x => x.Lines);
+        var bad = new List<string>();
+        foreach (var (key, n) in counts)
+        {
+            int a = allow.GetValueOrDefault(key);
+            if (n > a) bad.Add($"{key}: {n} 行（許可 {a}）＝増えた。廃止した名を読まず盤面の量を読むこと");
+            else if (n < a && IsStrict(key.Split('|')[1])) bad.Add($"{key}: {n} 行（許可 {a}）＝減った。許可表を直すこと");
+        }
+        foreach (var (key, a) in allow)
+            if (!counts.ContainsKey(key) && IsStrict(key.Split('|')[1])) bad.Add($"{key}: 0 行（許可 {a}）＝減った。許可表を直すこと");
+        return bad;
+    }
+
+    /// <summary>リポジトリを走査して名×プロジェクト×ファイルの行の数を出す。Tests・obj・bin は数えない。</summary>
+    internal static SortedDictionary<string, int> Scan(string root)
+    {
+        var counts = new SortedDictionary<string, int>();
+        foreach (var projectDir in new[] { "PriceOfBread.SimCore", "PriceOfBread.Runner", "PriceOfBread.App", "PriceOfBread.Display" })
+        {
+            string project = projectDir["PriceOfBread.".Length..];
+            string dir = Path.Combine(root, projectDir);
+            var files = Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories).AsEnumerable();
+            if (!IsStrict(project)) files = files.Concat(Directory.GetFiles(dir, "*.axaml", SearchOption.AllDirectories));
+            foreach (var f in files)
+            {
+                string rel = f.Replace('\\', '/');
+                if (rel.Contains("/obj/") || rel.Contains("/bin/")) continue;
+                string file = rel[(rel.IndexOf("/PriceOfBread." + project + "/", StringComparison.Ordinal) + ("/PriceOfBread." + project + "/").Length)..];
+                if (project == "SimCore" && file.StartsWith("Coefficients.") && !file.Contains('/')) file = "Coefficients.cs";   // 係数の部品は 1 つの持ち主として数える
+                foreach (var line in File.ReadAllLines(f))
+                {
+                    int c = line.IndexOf("//", StringComparison.Ordinal);
+                    string code = c >= 0 ? line[..c] : line;
+                    foreach (var r in Roster)
+                        if (r.Rx.IsMatch(code))
+                        {
+                            string key = r.Name + "|" + project + "|" + file;
+                            counts[key] = counts.GetValueOrDefault(key) + 1;
+                        }
+                }
+            }
+        }
+        return counts;
+    }
+
+    [Fact]
+    public void 廃止した名を読む行の数は名簿の許可表のとおり()
+    {
+        var bad = Judge(Scan(GoodIdGuardTests.RepoRoot()), Allowed);
+        Assert.True(bad.Count == 0, string.Join("\n", bad));
+    }
+
+    /// <summary>判定の関数の向き：SimCore は増えても減っても赤・App は増えたら赤で減っても緑・許可に無いファイルの新しい行は赤・消えた行は SimCore だけ赤。
+    /// 突然変異＝Judge の厳しい側と緩い側を入れ替える／減ったの分岐を消す→赤。</summary>
+    [Fact]
+    public void 判定は_SimCoreとRunnerは増減とも赤_AppとDisplayは増えたときだけ赤()
+    {
+        var allowed = new (string, string, string, int)[] { ("MilWar", "SimCore", "A.cs", 2), ("MilWar", "App", "B.cs", 2), ("Satisfaction", "Runner", "C.cs", 1), ("Satisfaction", "Display", "D.cs", 1) };
+        Dictionary<string, int> At(int a, int b, int c, int d) => new Dictionary<string, int>
+        {
+            ["MilWar|SimCore|A.cs"] = a, ["MilWar|App|B.cs"] = b, ["Satisfaction|Runner|C.cs"] = c, ["Satisfaction|Display|D.cs"] = d,
+        }.Where(kv => kv.Value > 0).ToDictionary(kv => kv.Key, kv => kv.Value);
+        Assert.Empty(Judge(At(2, 2, 1, 1), allowed));                   // 一致は緑
+        Assert.Single(Judge(At(3, 2, 1, 1), allowed));                  // SimCore が増えた
+        Assert.Single(Judge(At(1, 2, 1, 1), allowed));                  // SimCore が減った
+        Assert.Single(Judge(At(0, 2, 1, 1), allowed));                  // SimCore の行が 0 になった
+        Assert.Single(Judge(At(2, 2, 2, 1), allowed));                  // Runner が増えた
+        Assert.Single(Judge(At(2, 2, 0, 1), allowed));                  // Runner の行が 0 になった
+        Assert.Single(Judge(At(2, 3, 1, 1), allowed));                  // App が増えた
+        Assert.Empty(Judge(At(2, 1, 1, 1), allowed));                   // App が減っても緑
+        Assert.Empty(Judge(At(2, 0, 1, 0), allowed));                   // App と Display が 0 になっても緑
+        Assert.Single(Judge(new Dictionary<string, int> { ["MilWar|SimCore|Z.cs"] = 1, ["MilWar|SimCore|A.cs"] = 2, ["MilWar|App|B.cs"] = 2, ["Satisfaction|Runner|C.cs"] = 1, ["Satisfaction|Display|D.cs"] = 1 }, allowed));   // 許可に無いファイル
+    }
+
+    /// <summary>名簿の各行に、名・正規表現・裁定の日・出どころがあり、名が重ならず、許可表の名が名簿にある（日が分からない名は〈不明〉と書く）。</summary>
+    [Fact]
+    public void 名簿の各行は日と出どころを持ち_許可表の名は名簿にある()
+    {
+        Assert.Equal(Roster.Length, Roster.Select(r => r.Name).Distinct().Count());
+        foreach (var r in Roster)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(r.Date), r.Name + " の日が空");
+            Assert.False(string.IsNullOrWhiteSpace(r.Source), r.Name + " の出どころが空");
+        }
+        var names = Roster.Select(r => r.Name).ToHashSet();
+        foreach (var a in Allowed) Assert.Contains(a.Name, names);
+        Assert.Equal(Allowed.Length, Allowed.Select(a => a.Name + "|" + a.Project + "|" + a.File).Distinct().Count());
+        foreach (var a in Allowed) Assert.True(a.Lines > 0, $"{a.Name}|{a.Project}|{a.File} の許可が 0（行ごと消す）");
+    }
+}
