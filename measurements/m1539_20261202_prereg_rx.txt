@@ -19,3 +19,7 @@
    番人：route_anchors.tsv の MultiNationSim.cs の Transfer（保険金）の行は消える＝赤なら名と値を報告（触らない）。
    --tests-delta：UnitTypeTests の個別の行ではなく試験の数は 2 本減る（WarThemeTests 1・TradeThemeTests 1）。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+[追記 2026-12-02・結果の前の予言ではなく、フルスイートの赤の記録（署名 Sonnet 5.5）]
+  - 試験の数の予言（-2）は誤り：実際は 3478→3470（-8）＝WarThemeTests 1・TradeThemeTests 1・ImportPayerLiveTests 4・Theory 2 本が Fact になって各 -1（計 -2）。--tests-delta は -8。
+  - DerivedValueRatchetTests の文の指紋 WarExhaustion が赤：厭戦の和の文から blockade の項を消したため（2:ce2aec7f3e32 → 2:14f29848e9c2）。値だけを新しい文の指紋へ直した（消した項は +0.0 で、指紋は文の字の写し＝同じ出所の同語反復でなく文の字が変わった事実）。
+  - InstrumentsTests.経路名の鍵の行は移し方の呼び出しを指す が赤：route_anchors.tsv の保険金の World.Transfer の行（消した呼び）。番人は触らず合流が数え直す。

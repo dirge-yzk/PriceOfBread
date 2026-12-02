@@ -86,7 +86,7 @@ public class DerivedValueRatchetTests
     [InlineData("Militancy@pop", "5:cfe02ac9d33b")]
     [InlineData("Militancy@colony", "0:e3b0c44298fc")]
     [InlineData("Legitimacy", "8:cfebefd1c6d4")]
-    [InlineData("WarExhaustion", "2:ce2aec7f3e32")]
+    [InlineData("WarExhaustion", "2:14f29848e9c2")]
     [InlineData("Consciousness", "1:47cc6c5f63de")]
     [InlineData("Satisfaction", "0:e3b0c44298fc")]
     [InlineData("DynasticMandate", "1:c9254de8b673")]
