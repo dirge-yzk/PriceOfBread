@@ -18,3 +18,8 @@
 [3] 足す試験：無し・突然変異：無し。
 [4] 合流の腕 Z へ：--removed-tables <上の 36 表> --tests-delta <実績>。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[6] 追記 2026-12-02（係数 TransportRevolutionMax・SimCore の変更の前・日付つき）
+  フルスイート（木 ead58b486）の赤 1 本：DormantIdentityTests.係数は全て本体のどこかで読まれる＝〈読み手のない係数 TransportRevolutionMax〉。最後の読み手は Runner の動詞（743abc0c0 で消えた freightRev の式・Program.cs）だった＝この線が読み手を 0 にした。
+  範囲の改め：[2] の〈TransportRevolutionMax の行を戻す〉を、作者 2026-12-02 の決まり〈使わなくなった値はその線の中で消す〉で上書きする（戻すとフルスイートが赤＝門が通らない）。係数 1 行（読み手 0）だけ消す・SimCore の式に触れない・試験の直しと別のコミット（㊴）・DormantIdentityTests の数と行には触れない（赤を消すだけ）。
+  確かめ：消した後に DormantIdentityTests・ScalarDeletionTests・TechLevelRemovalTests・IndustrializationReaderTests・GoodIdGuardTests・WriterRatchetTests・UnitTypeTests を回す。フルスイートの全体は回し直さない（読み手 0 の 1 行）＝報告に名乗る。
