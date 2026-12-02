@@ -1,0 +1,4 @@
+(1539) c172rx のうち eb24709ff（旗 ImportPayerLive を旗ごと消す）を保留＝(1542) 合流で revert した（223e98e15）。
+枝の頭：origin/c172rx 4a44172f0（ImportPayerLive の削除は eb24709ff）。rx の ①（ccc284cda・355c3ab24・e53acf791・記録 4a44172f0）は入れた。
+当たった物：反証役 v の中 1（事前登録 [2]〈この回は ① だけ〉の外＝★(778)）・中 2（delete_items.tsv S07-016 に〈作者へ聞く・AI の推奨・確認待ち〉〈保留の枝の後〉＝保留の c168lk〔輸入の錠〕の 2 回目の後）。
+次に入れる形（推奨）：lk の 2 回目（波173）の後に、ImportPayerLive の削除だけの事前登録（試験の数の予言 −6・DormantZeroFields −1・RetiredFields +1・旗 1 の試験の扱い）を腕の前にコミットして入れ直す。
