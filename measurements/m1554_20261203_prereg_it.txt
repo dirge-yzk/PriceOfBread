@@ -16,3 +16,10 @@
 [6] 他の線との重なり（行は重ねない）：EconomyStep.cs は ia・dg と同じファイル（it は計器の呼び口の行だけ・:781 insEnt〔ce_s〕と :1476 skipZeroPop の `insEnt is null` は dg の BudgetBindDiag.On の行と同じ行＝合流で解く）・Instruments.cs・InstrumentsRulePower.cs は zp と同じファイル（it は rulepoweralloc_s の行だけ）・FactoryEquipment.cs・World.cs・Simulation.cs は計器の呼び口の行だけ。lk の 4 ファイル（BilateralMarket・Capskip・Tradeskip・BuyShadow）には触れない。
 
 [7] 追記の置き場（日付つき）：許可表の件数の予言（㉑）と --tests-delta の予言は、試験のコミットの前にここへ追記する。
+
+[7] 追記 2026-12-03（試験のコミットの前・署名 Sonnet 5.5）
+  削除は表ごとのコミット 16 本（SimCore だけ）＋戻し 1 本（reach_s の削除のうち講和の押し WarEndPush・WarPushOf は rulepeace_s が読むので戻した）。
+  試験の予言（--tests-delta）：−28 本（基線 3359 → 3331・FullLength 4 は変わらない）。内訳＝試験ファイルごと消す 3（ConsumptionEntryTests 2・RdhInstrumentTests 3・RulePowerAllocTests 3＝計 8 本）・表を読む試験を消す 14（CearnInstrumentTests 2・CollapseReachTests 1・ForcedPeaceBlankTests 2・PortByLandTests 5・RkInstrumentTests 1・TransportInstrumentTests 1・SilverParityDemandWeightedTests 2）・InstrumentHookClosureTests の行 6。表の一部だけを消す直し（本数は変わらない）：InstrumentsTests・PriceLevelCeilFreeTests・PopulationInstrumentTests・UrxInstrumentTests・SilverstInstrumentTests・PopCloseInstrumentTests T5・RkInstrumentTests R3・R4・R8・InstrumentsTablesSelectTests。
+  許可表の件数の予言（㉑）：InstrumentHookClosureTests の ClosedAccs −2（EqAccs・CmStates）・Silverst などの束の行の書き換え。IndustrializationReaderTests・TechLevelRemovalTests・GoodIdGuardTests・WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・UnitTypeTests・RetiredNameRosterTests は消す物の字を持たない見込み（走らせて赤なら名と値を追記する）。
+  機構の試験を消した所（表を測る道具が無くなったため・報告に列挙）：InstrumentsTests の物価の更新の式の再現（money_s）・PriceLevelCeilFreeTests の pclamp_s と money_s の突き合わせ・SilverParityDemandWeightedTests の旗 0・1・2 の注入と自走査の突き合わせ（silverwt_s）・CollapseReachTests L5 と ForcedPeaceBlankTests の計器 cpmed_s の試験（調停の戦争の講和の反実仮想）。
+  紙の台本の食い違い（式の順序が変わる箇所）：FactoryEquipment.Renormalize の計器専用の出力を消しただけ＝s.Scale の式と順序は同じ・0 件。
