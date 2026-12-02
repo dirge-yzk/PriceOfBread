@@ -16,18 +16,6 @@ public static partial class Instruments
         public double RealLandSellerKm, RealLandBuyerKm, EqLandSeller, EqLandBuyer;
     }
 
-    /// <summary>距離の帯の境（実の km の合計）。帯 0＝50 未満 … 帯 7＝12000 以上。計器の定数。</summary>
-    internal static readonly double[] TrDistEdges = [50, 150, 400, 1000, 2500, 6000, 12000];
-    /// <summary>財の重さの帯の境（輸送重量）。0.4・1.0・2.5・3.0・6.0 の 5 値の中間。計器の定数。</summary>
-    internal static readonly double[] TrWeightEdges = [0.7, 1.5, 2.75, 4.5];
-    static int TrBand(double[] edges, double x) { int b = 0; while (b < edges.Length && x >= edges[b]) b++; return b; }
-
-    sealed class TrBin
-    {
-        public long Deals;
-        public double Value, Weight, WKmReal, WKmLandReal, WKmSeaReal, WKmEq, WKmEqLand, WKmEqSea, Freight, FreightLand, FreightSea;
-        public double FreightLandSeller, FreightLandBuyer, WKmRealLandSeller, WKmRealLandBuyer, WKmEqLandSeller, WKmEqLandBuyer;   // WKmEqLandBuyer〔履歴 InstrumentsTransport.cs#3〕
-    }
     sealed class TrPair
     {
         public string SellerNation = "", BuyerNation = "";
@@ -47,18 +35,14 @@ public static partial class Instruments
     internal static double RailGoodProducedAcc(World w) { double s = 0; foreach (var r in w.Regions) if (RailAccs.TryGetValue(r, out var x)) s += x.RailProducedYr; return s; }
     /// <summary>(1477) 番人用：国の越境の機関車の成約の量の蓄え（行が無ければ 0）。</summary>
     internal static double LocoImportAcc(InternationalMarket m, string nation) => TrAccs.TryGetValue(m, out var a) && a.Nats.TryGetValue(nation, out var n) ? n.LocoImport : 0.0;
-    /// <summary>距離の帯×重さの帯×（陸／海）×（国内／越境）の組の数＝帯の表の長さ（鍵は <see cref="TradeDeal"/> の key）。</summary>
-    const int TrBinCount = 2 * 2 * 8 * 5;
     sealed class TrAcc
     {
-        public readonly TrBin?[] Bins = new TrBin?[TrBinCount];   // 書き出しは鍵の順（旧の OrderBy と同じ）〔履歴 InstrumentsTransport.cs#6〕
-        public int BinsUsed;
         public readonly Dictionary<(Region S, Region B, string SN, string BN), TrPair> Pairs = new();   // Pairs〔履歴 InstrumentsTransport.cs#7〕
         public readonly Dictionary<string, TrNat> Nats = new();
         public int FoldedQuarters;
         // 名前の文字列が同じ物のときだけ使う＝外れれば表を引く（結果は同じ）〔履歴 InstrumentsTransport.cs#8〕
         public string? LastBName, LastSName; public TrNat? LastB, LastS;
-        public void Clear() { Array.Clear(Bins); BinsUsed = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
+        public void Clear() { Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, TrAcc> TrAccs = new();
     [ThreadStatic] static InternationalMarket? trLastM;   // trLastM〔履歴 InstrumentsTransport.cs#9〕
@@ -81,14 +65,6 @@ public static partial class Instruments
         double frLand = eq > 0 ? freight * rt.EqLand / eq : 0.0;
         double frLandS = eq > 0 ? freight * rt.EqLandSeller / eq : 0.0, frLandB = eq > 0 ? freight * rt.EqLandBuyer / eq : 0.0;   // frLandS〔履歴 InstrumentsTransport.cs#11〕
         double realKm = rt.RealSeaKm + rt.RealLandKm;
-        int key = (((rt.Sea ? 1 : 0) * 2 + (cross ? 1 : 0)) * (TrDistEdges.Length + 1) + TrBand(TrDistEdges, realKm)) * (TrWeightEdges.Length + 1) + TrBand(TrWeightEdges, weight);
-        var b = a.Bins[key];
-        if (b is null) { a.Bins[key] = b = new TrBin(); a.BinsUsed++; }
-        b.Deals++; b.Value += value; b.Weight += w;
-        b.WKmReal += w * realKm; b.WKmLandReal += w * rt.RealLandKm; b.WKmSeaReal += w * rt.RealSeaKm;
-        b.WKmEq += w * eq; b.WKmEqLand += w * rt.EqLand; b.WKmEqSea += w * rt.EqSea;
-        b.Freight += freight; b.FreightLand += frLand; b.FreightSea += freight - frLand;
-        b.FreightLandSeller += frLandS; b.FreightLandBuyer += frLandB; b.WKmRealLandSeller += w * rt.RealLandSellerKm; b.WKmRealLandBuyer += w * rt.RealLandBuyerKm; b.WKmEqLandSeller += w * rt.EqLandSeller; b.WKmEqLandBuyer += w * rt.EqLandBuyer;
         string bName = NameOf(buyer);
         var nb = ReferenceEquals(bName, a.LastBName) && a.LastB is not null ? a.LastB : (a.LastB = TrNatOf(a, a.LastBName = bName));
         nb.Paid += freight; nb.PaidLand += frLand; nb.WKmReal += w * realKm;
@@ -122,9 +98,6 @@ public static partial class Instruments
     /// <summary>経路の行と州の断面の行を出す年の間隔（年の数字がこの数の倍数の年の終わり）。既定 10。番人だけが 1 にする。</summary>
     internal static int TrSnapEveryYears = 10;
 
-    const string TrBinHeader = "year\trouteCode\tcrossBorderFlag\tdistanceBandCode\tweightBandCode\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tweightKmRealPerYear\tweightKmLandRealPerYear\tweightKmSeaRealPerYear\t"
-        + "weightKmEqPerYear\tweightKmEqLandPerYear\tweightKmEqSeaPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tfreightSeaPartGoldPerYear\t"
-        + "freightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tweightKmRealLandSellerSidePerYear\tweightKmRealLandBuyerSidePerYear\tweightKmEqLandSellerSidePerYear\tweightKmEqLandBuyerSidePerYear";
     const string TrRouteHeader = "year\tsellerRegion\tbuyerRegion\tsellerNation\tbuyerNation\tsellerTerrainCode\tbuyerTerrainCode\trouteCode\trealSeaKm\trealLandKm\teqSeaKm\teqLandKm\teqBookKm\tterrainCostSeller\tterrainCostBuyer\t"
         + "landSeaRatioSeller\tlandSeaRatioBuyer\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tvalueSeaRouteGoldPerYear\tvalueTimesEqBookKmGoldPerYear\tvalueTimesEqSeaKmGoldPerYear\tvalueTimesEqLandKmGoldPerYear\t"
         + "realLandSellerSideKm\trealLandBuyerSideKm\teqLandSellerSideKm\teqLandBuyerSideKm\tfreightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tvalueTimesEqLandSellerSideKmGoldPerYear\tvalueTimesEqLandBuyerSideKmGoldPerYear";
@@ -151,17 +124,8 @@ public static partial class Instruments
     {
         var a = TrOf(sim.Market);
         int year = sim.Nations[0].World.Year;
-        sk.TrBin ??= Open("trbin", seed); sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed); sk.TrStat ??= Open("trstat", seed);
-        if (!sk.TrHeader) { sk.TrBin.WriteLine(TrBinHeader); sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
-        for (int k = 0; k < a.Bins.Length; k++)
-        {
-            var b = a.Bins[k]; if (b is null) continue;
-            int nw = TrWeightEdges.Length + 1, nd = TrDistEdges.Length + 1;
-            int wb = k % nw, db = k / nw % nd, cross = k / (nw * nd) % 2, sea = k / (nw * nd * 2);
-            sk.TrBin.WriteLine(string.Join('\t', TrI(year), TrI(sea), TrI(cross), TrI(db), TrI(wb), b.Deals.ToString(System.Globalization.CultureInfo.InvariantCulture), F(b.Value), F(b.Weight), F(b.WKmReal), F(b.WKmLandReal), F(b.WKmSeaReal),
-                F(b.WKmEq), F(b.WKmEqLand), F(b.WKmEqSea), F(b.Freight), F(b.FreightLand), F(b.FreightSea),
-                F(b.FreightLandSeller), F(b.FreightLandBuyer), F(b.WKmRealLandSeller), F(b.WKmRealLandBuyer), F(b.WKmEqLandSeller), F(b.WKmEqLandBuyer)));
-        }
+        sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed); sk.TrStat ??= Open("trstat", seed);
+        if (!sk.TrHeader) { sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
         foreach (var kv in a.Nats.OrderBy(k => k.Key, StringComparer.Ordinal))
         {
             var n = kv.Value; World? w = null;
@@ -198,15 +162,15 @@ public static partial class Instruments
     static void TransportClose(Sink sk, MultiNationSim sim)
     {
         if (!TrAccs.TryGetValue(sim.Market, out var a)) return;
-        if (a.BinsUsed > 0 || a.Nats.Count > 0) FlushTransport(sk, sk.Seed, sim);
+        if (a.Nats.Count > 0) FlushTransport(sk, sk.Seed, sim);
     }
 
     // ---------------------------------------------------------------- 静的な表（面積・係数） ----------------------------------------------------------------
 
     static void TrStatFirst(Sink sk, ulong seed, MultiNationSim sim)
     {
-        sk.TrStat ??= Open("trstat", seed); sk.TrBin ??= Open("trbin", seed); sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed);
-        if (!sk.TrHeader) { sk.TrBin.WriteLine(TrBinHeader); sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
+        sk.TrStat ??= Open("trstat", seed); sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed);
+        if (!sk.TrHeader) { sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
         int year = sim.Nations[0].World.Year;
         TrAreaRows(sk, sim, year);
         var c = sim.Nations[0].World.Coef;
