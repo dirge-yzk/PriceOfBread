@@ -23,3 +23,9 @@
   フルスイート（木 ead58b486）の赤 1 本：DormantIdentityTests.係数は全て本体のどこかで読まれる＝〈読み手のない係数 TransportRevolutionMax〉。最後の読み手は Runner の動詞（743abc0c0 で消えた freightRev の式・Program.cs）だった＝この線が読み手を 0 にした。
   範囲の改め：[2] の〈TransportRevolutionMax の行を戻す〉を、作者 2026-12-02 の決まり〈使わなくなった値はその線の中で消す〉で上書きする（戻すとフルスイートが赤＝門が通らない）。係数 1 行（読み手 0）だけ消す・SimCore の式に触れない・試験の直しと別のコミット（㊴）・DormantIdentityTests の数と行には触れない（赤を消すだけ）。
   確かめ：消した後に DormantIdentityTests・ScalarDeletionTests・TechLevelRemovalTests・IndustrializationReaderTests・GoodIdGuardTests・WriterRatchetTests・UnitTypeTests を回す。フルスイートの全体は回し直さない（読み手 0 の 1 行）＝報告に名乗る。
+
+[7] 実績の追記 2026-12-02（署名 Sonnet 5.5・恒等の線なので腕は回さない）
+  消した表：36（[2] のとおり）・消した動詞 81（残す 9）。係数 TransportRevolutionMax も消した（[6]）。
+  試験の数：Tests 3118・Tests.Ui 231・和 3349（基線 3476）＝--tests-delta −127（予言どおり）・FullLength 4。
+  フルスイート（木 ead58b486・split_suite.sh SKIPINS=1・5 本分け）：赤 1 本＝DormantIdentityTests.係数は全て本体のどこかで読まれる（TransportRevolutionMax）→[6] で消して、DormantIdentityTests・ScalarDeletionTests・LordstatD1aTests・TechLevelRemovalTests・IndustrializationReaderTests・GoodIdGuardTests・WriterRatchetTests・UnitTypeTests・HabitTests・InstrumentHookClosureTests の 268 本が緑（スキップ 1）・Runner のビルド 0 エラー。savetest OK・leakhunt OK・FullLength 4 緑。生は measurements/m1546_20261202_suite.txt。
+  フルスイート全体の回し直しはしていない（SimCore の差は係数 1 行・読み手 0）。
