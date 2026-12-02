@@ -2054,6 +2054,7 @@ public static partial class Instruments
         }
         if (!sk.XmigHeader) { sk.Xmig.WriteLine("quarter\tfromRegion\ttoRegion\tfromNation\ttoNation\tmovedKPerQuarter\tgreatCircleKm\trouteKm"); sk.XmigHeader = true; }   // tmovedKPerQuarter〔履歴 Instruments.cs#423〕
         // 表に無い州の名前は nan。〔履歴 Instruments.cs#424〕
+        // (1555) routeKm の意味＝清算と同じ費用の距離（PairKmCore の値＝陸×地形×線路の比・海の道・運河を含む換算の km・実際の km ではない＝大圏を下回る行がありうる）。
         // (1549) 清算と同じ PairKmCore を、四半期の最初の清算の写し〔RpSnap・rulepower_s などと共有〕で引く。清算に入っていない州は nan。運河は写しの国ごとの印。
         var rsnap = RpSnapOf(sim.Diplomacy);
         string RouteText(Region a, Region b)
