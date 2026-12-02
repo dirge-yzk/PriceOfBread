@@ -1,2 +1,0 @@
-D:\PoB_work\c157sl_work\suite\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
-合計 1 個のテスト ファイルが指定されたパターンと一致しました。

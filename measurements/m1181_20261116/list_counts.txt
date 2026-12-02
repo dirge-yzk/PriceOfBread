@@ -1,3 +1,0 @@
-list_tests 2661
-list_ui 234
-list_full 3

@@ -1,2 +1,0 @@
-F0 start 2026-11-29 07:07:17 tree=ab2bca2d47bf6aa551abe0821cbe468ab1498d6e Dfree=105.92GB heavy=0 armsfree=6 coef=RailInfraViaTransport=0
-F0 end 2026-11-29 07:21:41 rc=0

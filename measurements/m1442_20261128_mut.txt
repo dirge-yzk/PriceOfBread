@@ -1,7 +1,0 @@
-M0	T1a=緑	T1b=緑	T1c=緑	T2=緑	T3=緑	T4=緑
-M1	T1a=赤	T1b=赤	T1c=緑	T2=赤	T3=緑	T4=緑
-M2	T1a=赤	T1b=緑	T1c=赤	T2=赤	T3=緑	T4=緑
-M3	T1a=赤	T1b=赤	T1c=赤	T2=赤	T3=緑	T4=赤
-M4	T1a=緑	T1b=緑	T1c=緑	T2=緑	T3=赤	T4=緑
-M5	T1a=緑	T1b=緑	T1c=緑	T2=緑	T3=緑	T4=赤
-MUTDONE

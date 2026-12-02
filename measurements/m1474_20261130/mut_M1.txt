@@ -1,8 +1,0 @@
-# M1 基へ戻した=PriceOfBread.SimCore/world.json 木=f489e340f7231e2e0d28524a31490931d3a74c88 2026-11-30 14:27:16
-rc=1 失敗!   -失敗:     5、合格:    20、スキップ:     0、合計:    25、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
-Failed PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一
-Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で構築した世界の1番目の州が参照表の都でIdは0
-Failed PriceOfBread.Tests.CultureRealmTableTests.T3_規則の州の列は名簿と順まで一致し過半はnの半分足す1
-Failed PriceOfBread.Tests.CultureRealmTableTests.T1_焼いた名簿はworld_jsonの文化の州の並びと順まで一致する
-Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_清の都は北京で国の座標は北京の座標
-件数 {'Failed': 5, 'Passed': 20}

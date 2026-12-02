@@ -1,9 +1,0 @@
-D:\PoB_work\wt_c157sl\PriceOfBread.App\Controls\TableView.cs(131,51): warning CS0618: 'TextBox.Watermark' は旧形式です ('Use PlaceholderText instead.') [D:\PoB_work\wt_c157sl\PriceOfBread.App\PriceOfBread.App.csproj]
-
-ビルドに成功しました。
-
-D:\PoB_work\wt_c157sl\PriceOfBread.App\Controls\TableView.cs(131,51): warning CS0618: 'TextBox.Watermark' は旧形式です ('Use PlaceholderText instead.') [D:\PoB_work\wt_c157sl\PriceOfBread.App\PriceOfBread.App.csproj]
-    1 個の警告
-    0 エラー
-
-経過時間 00:00:28.73

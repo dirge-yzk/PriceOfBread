@@ -1,3 +1,0 @@
-same 550 differ 30 disccontactSplitRows 0
-Counter({('colsok', 'burscan'): 10, ('colsok', 'clock'): 10, ('colsok', 'disccontact'): 10})
-BAD 0

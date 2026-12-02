@@ -1,5 +1,0 @@
-# (1474) bundle 木=/d/PoB_work/wt_c159qc HEAD=07553e972 2026-11-30 14:54:17
-bundle rc=1 失敗!   -失敗:     2、合格:   169、スキップ:     0、合計:   171、期間: 27 m 29 s - PriceOfBread.Tests.dll (net10.0)
-  失敗 PriceOfBread.Tests.OpeningBakeTests.同梱の表は今の世界と鍵が全て一致し_旗1で助走へ入れて貯蓄が旗0と違う [715 ms]
-  失敗 PriceOfBread.Tests.OpeningBakeTests.表の入力のハッシュが今の世界と違えば検証が赤_鍵が同じでも値が古い表を読まない [6 ms]
-BUNDLEDONE 2026-11-30 15:22:28

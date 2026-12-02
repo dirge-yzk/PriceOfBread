@@ -1,5 +1,0 @@
-      1 outcome="Completed"
-      1 outcome="NotExecuted"
-    732 outcome="Passed"
-      1 outcome="Warning"
-testName="PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun" computerName="DIRGE" duration="00:00:00.0010000" startTime="202
