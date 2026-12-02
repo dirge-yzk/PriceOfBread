@@ -85,7 +85,7 @@ public class LandTaxFixedBasisTests
         for (int i = 0; i < r.Pops.Count; i++)
         {
             var p = r.Pops[i];
-            Assert.Equal(1000.0 * ShareOf(r, s, i), Fiscal.LandTaxBase(w.Coef, p).Value, 9);
+            Assert.Equal(1000.0 * ShareOf(r, s, i), Fiscal.LandTaxBase(p).Value, 9);
             Assert.Equal(600.0 * ShareOf(r, s, i), p.LandRentPerMonth.Value, 9);
         }
     }
@@ -164,7 +164,7 @@ public class LandTaxFixedBasisTests
         Assert.Equal(1000.0, Base(r), 9);
         Assert.Equal((1000.0 - 600.0) * labShare, r.Pops[s.LaborPopIndex].LandTaxBasisAdjPerMonth.Value, 9);
         for (int i = 0; i < r.Pops.Count; i++)
-            Assert.Equal(1000.0 * ShareOf(r, s, i), Fiscal.LandTaxBase(w.Coef, r.Pops[i]).Value, 9);
+            Assert.Equal(1000.0 * ShareOf(r, s, i), Fiscal.LandTaxBase(r.Pops[i]).Value, 9);
     }
 
     /// <summary>T4（データの門が閉じた国）：定額でない盤面（LandTaxBasisFixed＝false）は凍結しない・差分は 0・基数は地代そのもの（ビットで同じ）。旗 LandTaxFixedBasis は (1526) で焼き込み＝旧の旗 0 の盤面を、残った門で置く。</summary>
@@ -179,7 +179,7 @@ public class LandTaxFixedBasisTests
         foreach (var p in r.Pops)
         {
             Assert.Equal(0.0, p.LandTaxBasisAdjPerMonth.Value);
-            Assert.Equal(p.LandRentPerMonth, Fiscal.LandTaxBase(w.Coef, p));
+            Assert.Equal(p.LandRentPerMonth, Fiscal.LandTaxBase(p));
         }
     }
 

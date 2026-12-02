@@ -1942,7 +1942,7 @@
 `````
 
 ## §284　形=trail　元の行=2350-2350　次のメンバー=LandShareCrownSlot
-- (1526) c170g8：焼き込み＝今の行は `if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];`（旗 LandShareCrownSlot は消した・引数 c は残した）。下の注は消す前の字。
+- (1526) c170g8：焼き込み＝今の行は `if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];`（旗 LandShareCrownSlot は消した・引数 c は残した）。下の注は消す前の字。(1531) c171gw：読まない引数 c を外した＝今の形は `StateProfitShare(Producer p, Region r)`（呼び手 7 か所は同じ行の中で直した・式は同じ字）。計器の `LsSlots`・`LsW` の読まない引数 w も同じ線で外した（InstrumentsLandshare.cs:39・:40）。
 `````text
 // ★(978) B-2b：国家の枠（王領・国有地）は国営持分（国有化の下限の後）
 `````

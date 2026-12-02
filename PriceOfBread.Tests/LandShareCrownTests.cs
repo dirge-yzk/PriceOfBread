@@ -76,13 +76,13 @@ public class LandShareCrownTests
     {
         var w1 = Build(Cr); var (r1, s1) = CrownRgo(w1);
         s1.BuiltScale = 0;
-        Assert.Equal(C, World.StateProfitShare(s1, r1, w1.Coef), 15);
+        Assert.Equal(C, World.StateProfitShare(s1, r1), 15);
         if (!(s1.Scale > 1e-6)) s1.Scale = 1.0;
         s1.BuiltScale = 0.5 * s1.Scale;
-        Assert.Equal(0.5 + 0.5 * C, World.StateProfitShare(s1, r1, w1.Coef), 12);
+        Assert.Equal(0.5 + 0.5 * C, World.StateProfitShare(s1, r1), 12);
         // 長さ 4 の欄は足さない（旧の規則＝(1526) で焼き込んだ旗の 0 の道は、長さ 5 でも f のまま＝0 だった）
         s1.BuiltScale = 0; s1.LandShares = [0.25, 0.25, 0.25, 0.25];
-        Assert.Equal(0.0, World.StateProfitShare(s1, r1, w1.Coef));
+        Assert.Equal(0.0, World.StateProfitShare(s1, r1));
     }
 
     /// <summary>T-S2：旗 1 の国内の地代は私の 4 枠に rent×ls[k]÷(1−c)（和＝rent）・国家の枠の分は貴族へ寄らない。旗 0 では 5 個目が持ち主（貴族）へ寄る（T-S8）。</summary>

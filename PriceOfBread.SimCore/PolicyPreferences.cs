@@ -139,7 +139,7 @@ public static class PolicyPreferences
             double sv = System.Math.Max(0, p.Savings.Value);
             o.Wealth[b] += sv; o.Tw += sv;
             double rn = System.Math.Max(0, p.LandRentPerMonth.Value); o.Rent[b] += rn; o.Tr += rn;
-            double lb = System.Math.Max(0, Fiscal.LandTaxBase(w.Coef, p).Value); o.LandBase[b] += lb; o.Tl += lb;
+            double lb = System.Math.Max(0, Fiscal.LandTaxBase(p).Value); o.LandBase[b] += lb; o.Tl += lb;
             double inc = System.Math.Max(0, p.EarnedPerMonth.Value); o.Income[b] += inc; o.Ti += inc;
             if (b == 0 && p.ClassId == PopClass.Clergy) o.ClergyInc0 += inc;
             if (p.IsCommoner) { o.Poll[b] += p.Size; o.Tp += p.Size; }

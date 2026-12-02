@@ -50,7 +50,7 @@ public static partial class Instruments
                     if (s.LandShares is { } lso)   // LandShares〔履歴 InstrumentsCornint.cs#2〕
                     {
                         double v0 = System.Math.Max(0, s.Output * r.Markets[s.GoodId].Price); long fbo = 0;
-                        for (int k = 0, nk = LsSlots(w, lso); k < nk; k++) if (lso[k] > 0) ownerTot[LsRecipient(r, s, k, ref fbo)] += v0 * lso[k];
+                        for (int k = 0, nk = LsSlots(lso); k < nk; k++) if (lso[k] > 0) ownerTot[LsRecipient(r, s, k, ref fbo)] += v0 * lso[k];
                     }
                     else ownerTot[s.OwnerPopIndex] += System.Math.Max(0, s.Output * r.Markets[s.GoodId].Price);
                 }
@@ -65,7 +65,7 @@ public static partial class Instruments
                     {
                         if (!s.IsRgo || s.GoodId < 0 || s.GoodId >= ng) continue;
                         double wpi = 0;   // wpi〔履歴 InstrumentsCornint.cs#3〕
-                        if (s.LandShares is { } lsp) { long fbp = 0; for (int k = 0, nk = LsSlots(w, lsp); k < nk; k++) if (lsp[k] > 0 && LsRecipient(r, s, k, ref fbp) == pi) wpi += lsp[k]; if (!(wpi > 0)) continue; }
+                        if (s.LandShares is { } lsp) { long fbp = 0; for (int k = 0, nk = LsSlots(lsp); k < nk; k++) if (lsp[k] > 0 && LsRecipient(r, s, k, ref fbp) == pi) wpi += lsp[k]; if (!(wpi > 0)) continue; }
                         else if (s.OwnerPopIndex != pi) continue;
                         double v = System.Math.Max(0, s.Output * r.Markets[s.GoodId].Price);
                         if (!(v > 0)) continue;
@@ -93,7 +93,7 @@ public static partial class Instruments
                         if (s.LandShares is { } lsx)   // LandShares〔履歴 InstrumentsCornint.cs#4〕
                         {
                             long fbx = 0;
-                            for (int k = 0, nk = LsSlots(w, lsx); k < nk; k++)
+                            for (int k = 0, nk = LsSlots(lsx); k < nk; k++)
                             {
                                 if (!(lsx[k] > 0)) continue;
                                 int bk = CnBloc(r.Pops[LsRecipient(r, s, k, ref fbx)]); double rk = rent * lsx[k];

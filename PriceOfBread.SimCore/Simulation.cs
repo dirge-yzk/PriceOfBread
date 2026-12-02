@@ -1549,8 +1549,8 @@ public sealed class Simulation
         if (pr.ConstructionLeft > 0) claims += Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay);   // 工事の工賃の1か月分（World.StepConstruction）
         if (Instruments.On && pr.ConstructionLeft > 0) Instruments.Claim(w, Instruments.Item.StateConstruction, Calendar.PerDayToPerMonth(pr.ConstructionPayPerDay));
         double loss = pr.LastCost - pr.LastRevenue;
-        if (loss > 0) claims += World.StateProfitShare(pr, r, w.Coef) * loss;   // 国営持分の赤字の見込み（先月の損益）
-        if (Instruments.On && loss > 0) Instruments.Claim(w, Instruments.Item.StateLoss, World.StateProfitShare(pr, r, w.Coef) * loss);
+        if (loss > 0) claims += World.StateProfitShare(pr, r) * loss;   // 国営持分の赤字の見込み（先月の損益）
+        if (Instruments.On && loss > 0) Instruments.Claim(w, Instruments.Item.StateLoss, World.StateProfitShare(pr, r) * loss);
     }
 
     /// <summary>稼働中の州の POP の件数（計算量の台帳の四半期の計数だけが読む＝診断）。</summary>
