@@ -257,7 +257,7 @@ public static class Government
         return n;
     }
 
-    /// <summary>委任の門の判定を 1 本に（A2-16＝画面の予告 CanStep と実行の MandateGate が同じ式を別々に書いていた）。副作用なし。
+    /// <summary>委任の門の判定を 1 本に（画面の予告 CanStep と実行の MandateGate が同じ式）。副作用なし。
     /// 1＝余白で止まる・2＝政治資本が足りず止まる・3＝費用なしで通る・4＝政治資本を払って通る。</summary>
     private static int MandateVerdict(World w, PolicyAxis a, bool increasing, int targetLevel, out double net, out double cost)
     {
@@ -439,7 +439,7 @@ public static class Government
         if (!(net > -(mandate ? MandateMargin(w, a, -1) : 0))) { if (milProbe) Instruments.MilitaryMove(w, cur, target, net, double.NaN, double.NaN, 1, e, increasing); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 1, cur, target, cur, net, double.NaN); return cur; }
         double resist = PolicyPreferences.OpposingPower(w, a, increasing, e);
         if (w.Coef.ParliamentBudgetVeto > 0 && (a == PolicyAxis.IncomeTax
-            || a is PolicyAxis.PollTax or PolicyAxis.LandTax or PolicyAxis.ProgressiveTax))   // [PORT:P6] 予算闘争→法ゲートの抵抗への加算（★専売は Move を持たない＝2026-09-20 に腕を削除。門は World.SetStateMonopolyOn 側の GateInfo）
+            || a is PolicyAxis.PollTax or PolicyAxis.LandTax or PolicyAxis.ProgressiveTax))   // 予算闘争→法ゲートの抵抗への加算（★専売は Move を持たない。門は World.SetStateMonopolyOn 側の GateInfo）
             resist += w.Coef.ParliamentBudgetVeto * Math.Max(0, w.ParliamentControl) * Math.Max(0, -w.CoopParliamentCrown);
         double speed = c.PolicyBaseSpeed / (1.0 + c.PolicyResistanceWeight * resist) * (mandate && !fullPush ? w.PoliticalPushBudget : 1.0);
         double next = cur + speed * (target - cur);
@@ -468,7 +468,7 @@ public static class Government
 
     internal static bool AtWar(World w)
     {
-        return w.AtWarNow;   // A2-10：World.AtWarNow（Diplomacy.AtWarAny）と同じ手書きの写しを 1 本へ
+        return w.AtWarNow;   // World.AtWarNow と同じ（Diplomacy.AtWarAny）
     }
 
     private static int StepLevel(int ci, int ti, World w, PolicyAxis a)

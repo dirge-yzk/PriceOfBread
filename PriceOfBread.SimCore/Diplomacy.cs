@@ -20,7 +20,7 @@ public sealed class Power
     [System.NonSerialized] internal Region[]? _syncGdpRegions;
     public double Military;       // 陸海軍の総合ゲージ
     public Share NavalShare;     // 陸軍力=Military×(1−NavalShare)。〔履歴 Diplomacy.cs#4〕
-    // 海軍力＝艦の強さのゲージ（FleetGauge＝財ごとの隻数×建造費×段の乗数÷換算分母）×燃料×乗員の充足×海の熟練＝陸軍の即応度と陸の質（Military の乗数）は掛けない。〔履歴 Diplomacy.cs#5〕
+    // 海軍力＝艦の強さのゲージ（FleetGauge）×燃料×乗員の充足×海の熟練＝陸軍の即応度と陸の質（Military の乗数）は掛けない。〔履歴 Diplomacy.cs#5〕
     public double FleetGauge;     // 艦の強さのゲージ（Diplomacy が毎月同期。Σ財ごとの隻数×建造費×段の乗数〔EconomyStep.FleetUnitPower〕÷換算分母）
     public double CrewFill = 1.0; // Diplomacy が毎月同期〔履歴 Diplomacy.cs#6〕
     // Diplomacy の同期が NavalFuelPerGauge>0 のときだけ書く（World.NavalFuelFillEma を下限フロア付き線形で写す）＝既定は1.0のまま。〔履歴 Diplomacy.cs#7〕
@@ -43,7 +43,7 @@ public sealed class Power
     public double AirPower;       // 空軍力（1934拡張E2）＝Military×空軍装備充足。制空＝押し合い/戦死/空襲厭戦に効く。1910s以前は0＝恒等
     public RealGdpPerMonth GdpPerMonth;
     public List<Colony> ColonyList = [];   // 保有する植民地（各々が固有資源を持つ。征服で本国間を移る・§6.1）
-    // 個数を読む全ての場所（国力スコア・威信・植民地防衛効用・脅威評価・忠実度の植民地次元）が同じ数を見続けるよう、   ここで**両方を数える**。〔履歴 Diplomacy.cs#14〕
+    // 個数を読む全ての場所（国力スコア・植民地防衛効用・脅威評価・忠実度の植民地次元）が同じ数を見続けるよう、   ここで**両方を数える**。〔履歴 Diplomacy.cs#14〕
     public int Colonies => ColonyList.Count + ColonialRegions;
     /// <summary>
     /// 単位＝元の Colony.Population（人口ウェイト）。〔履歴 Diplomacy.cs#15〕
@@ -72,12 +72,11 @@ public sealed class Power
     // WarExhaustion〔履歴 Diplomacy.cs#16〕
     public double WarExhaustion;  // 戦争疲弊 0..1
     public double TradeWeight = 0.2;  // 世界市場でのこの国の比重（禁輸で失われる交易シェア）
-    public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）。テスト記録用
+    public int WarsWon, WarsLost; // 戦争の勝敗回数（決定的講和。白紙講和は除く）
     public bool RequiresQuinine;  // 熱帯（アフリカ内陸等）＝遠征にキニーネを要する標的（希少＝1880年代まで事実上ロック・段C）
     public string Culture = "", Religion = "";  // 国の主流文化/宗教（州ラベルの人口加重多数派）。緊張の差分化（民族/宗教の隔たり）に使う。毎月 Step の同期ループで更新
     public int FormationTier;     // 変名の段位（Formations.Rules・0=未変名）。単調増加のみ＝一方向性（ドイツ→神聖ローマは可・逆戻り不可）
     // === 1934拡張 #106（外交・戦争UI）===
-    // 総動員は World.Mobilized（兵役の深さ＝非兵士POPを兵士へ大量変換する既存の戦時徴兵を levée en masse 水準へ引き上げる）に置いた。ここには置かない。
     public Power? PendingWar;     // プレイヤー最後通牒の待ち（#106）：プレイヤーが絡む開戦が成立寸前のとき、即開戦せずここに相手を積む＝UIが「要求を受け入れる／開戦」を出す。null＝待ちなし。プレイヤー経路のみ＝自己対戦/較正に無影響
     public (Power Caller, Power Enemy)? PendingCallToArms;   // UIが「受ける／断る」を出す。〔履歴 Diplomacy.cs#17〕
 }
@@ -131,7 +130,6 @@ public sealed class EndedWarRecord
     public double DeadA, DeadB;
     public double CivDeadA, CivDeadB;   // CivDeadB〔履歴 Diplomacy.cs#27〕
     public int EndYear;       // 塹壕は「1914以降だけ戦争が伸びる」ことが設計条件なので、〔履歴 Diplomacy.cs#28〕
-                              //   時代区分で戦争の長さを測れないと点火の可否を判断できない（doc 20260812_塹壕と戦車 T3/T4）。
 
     /// <summary>
     /// 戦勝点は A 側視点で ±1 にクランプしてから見る。〔履歴 Diplomacy.cs#29〕
@@ -167,7 +165,7 @@ public sealed class Chokepoint
     public Basin[] ServesBasins = [];  // この咽喉を通って交易する海盆。〔履歴 Diplomacy.cs#33〕
     public Power? Owner;             // 現扼者（host から毎四半期解決）
     public int ExitOfBasin = -1;     // この咽喉が唯一の出口である閉鎖海盆（Basin値・-1=該当なし）。13l地政学＝RouteTension が読む。⚠intで持つ＝SaveGameのプリミティブswitchに確実に載せる（sbyte事故の教訓）
-    public Dictionary<int, double> InvestorShares = new();   // 外7：運河建設への各Power(Id)の累計拠出額＝持分（通行料配当の按分基準）。CanalInvestReturns=0では書き込み/参照とも走らず無影響
+    public Dictionary<int, double> InvestorShares = new();   // 外7：運河建設への各Power(Id)の累計拠出額＝持分（通行料配当の按分基準）
 }
 
 /// <summary>
@@ -233,7 +231,7 @@ public enum TensionReason
     Revanchism,         // 失地回復
     WarResidue,         // 戦争の遺恨
     Secession,          // 分離独立の遺恨
-    RouteDependence,    // 交易路の扼圧（閉鎖海盆の出口を他国が扼する＝13l地政学・末尾追加＝既存記帳の添字を壊さない）
+    RouteDependence,    // 交易路の扼圧（閉鎖海盆の出口を他国が扼する）
 }
 
 /// <summary>
@@ -282,7 +280,7 @@ public sealed class Diplomacy
     public List<War> Wars = [];
     public List<EndedWarRecord> EndedWars = [];   // 終戦の1本 EndWar が追記（講和と国の除去）・256件リング〔履歴 Diplomacy.cs#45〕
     public EventLog Log = new();
-    public int WarsStarted;   // 開戦回数のスカラーカウンタ（Validationの開戦数＝旧・Log文字列走査の置換。Log.Enabled=falseでも数える）
+    public int WarsStarted;   // 開戦回数のスカラーカウンタ（Validationの開戦数。Log.Enabled=falseでも数える）
     private readonly Dictionary<long, int> _warCount = [];   // 挙動非依存＝書くだけ〔履歴 Diplomacy.cs#46〕
     internal readonly Dictionary<long, double> _grudge = [];  // 講和時の復讐心で1へ立ち、失地と同じ半減期で薄れる（高緊張帯の冷める速さ＝平時の減衰×(1−遺恨)）〔履歴 Diplomacy.cs#47〕
     // ⚠「読み手が空だから消してよい」は本プロジェクトで4回踏んだ推論（型の統合が起こす静かな破損）。〔履歴 Diplomacy.cs#48〕
@@ -329,15 +327,15 @@ public sealed class Diplomacy
     private double _hegemonContainLost; // その覇権国が封じ込めで追加で失う交易アクセス（0..HegemonContainmentMax）
     // 従属関係（非対称＝宗主→従属の有向）。**「属国」一本化**（ユーザー指示・旧 衛星/属国/傀儡を統合）：金銭貢納＋外交整列、宗主のみ参戦義務・従属は宗主の戦争に従わない。
     private readonly HashSet<long> _dependency = [];   // DirKey(宗主,従属) の有無＝属国関係（種別なし）
-    // 国家ランク（列強/中堅/弱小）：四半期ごとに NationalScore の相対閾値で算出しキャッシュ（Power.Id→ランク）。ラベルのみ＝同盟/戦争は不変。
+    // 国家ランク（Power.Id→ランク）：年に 1 回（RankUpdateIntervalQuarters）・国力の順位の定員で決める。外交の相手の束・条約港の風化・介入が読む。
     internal readonly Dictionary<int, PowerRank> _rank = [];
-    private int _rankClock;   // RankUpdateIntervalQuarters=1で毎月（現行恒等）・4で年次〔履歴 Diplomacy.cs#61〕
+    private int _rankClock;   // RankUpdateIntervalQuarters=1で毎月・4で年次（既定 4）〔履歴 Diplomacy.cs#61〕
     private int _year;
     [System.NonSerialized] internal bool CpHit, CpCeded; [System.NonSerialized] internal double CpRep, CpBudget0, CpRepRaw; [System.NonSerialized] internal int CpCaptured;   // CpCeded〔履歴 Diplomacy.cs#62〕
     [System.NonSerialized] internal double CpRepCut, CpTpMult, CpPayR;   // CpPayR〔履歴 Diplomacy.cs#63〕
-    // 戦闘ログの本文に年月を書くためだけの状態で、   その年月は出来事パネルの配信日と二重に見えていた＝本文の日付を落としたので読み手が居なくなった。〔履歴 Diplomacy.cs#64〕
+    // 〔履歴 Diplomacy.cs#64〕
 
-    // === マジックナンバーの中央化（命名のみ・値据え置き＝挙動不変）===
+    // === マジックナンバーの中央化===
     internal const string SuezId = "suez";        // 運河の**同定キー**（ChokeOpenFor の照合キー）。表示名 Name とは分離＝表示を変えても照合は壊れない
     internal const string PanamaId = "panama";
     // 値は上の内部定数と同一。〔履歴 Diplomacy.cs#65〕
@@ -508,7 +506,7 @@ public sealed class Diplomacy
 
     internal void ComputeRanks(Coefficients c)
     {
-        // ⚠4段階化で**弱小の集合は動かしていない**（7+5+7＝旧 7+12）＝植民地化の標的も、列強の顔ぶれも不変。〔履歴 Diplomacy.cs#85〕
+        // 〔履歴 Diplomacy.cs#85〕
         _rank.Clear();
         var real = new List<(Power P, double S)>();
         var shareScore = NationalScore.ScoresByPower(this);   // shareScore〔履歴 Diplomacy.cs#86〕
@@ -539,7 +537,7 @@ public sealed class Diplomacy
     /// <summary>この勢力のランク（列強/中堅/弱小）。未算出なら弱小。</summary>
     public PowerRank RankOf(Power p) => _rank.GetValueOrDefault(p.Id, PowerRank.Minor);
     /// <summary>
-    /// ★表示は4段階（列強/準列強/中堅/弱小）だが、 緊張の上下と防衛同盟の相手は既定で**旧3束のまま**＝準列強は中堅と同じ束に居る。〔履歴 Diplomacy.cs#88〕
+    /// 緊張の上下と防衛同盟の相手の束：準列強は中堅と同じ束に居る。〔履歴 Diplomacy.cs#88〕
     /// </summary>
     public PowerRank Bracket(Power p, Coefficients c)
     {
@@ -556,7 +554,7 @@ public sealed class Diplomacy
     private double AddTensionKeyed(long k, double d, TensionReason reason)   // 戻り値＝実際に動いた量（クランプの後・NaN は0）
     {
         if (double.IsNaN(d)) return 0;   // NaN の増分は捨てる（Clamp は NaN を通し _tension を恒久に汚す）。有限値では厳密恒等
-        // コンパイラが CS1718「同じ変数と比較されました」を出し続け、   **本物の自己比較バグを警告の海に埋める**ため。〔履歴 Diplomacy.cs#89〕
+        // 〔履歴 Diplomacy.cs#89〕
         ref double slot = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_tension, k, out _);
         double old = slot;
         double now = Math.Clamp(old + d, 0, TensionMax);
@@ -643,7 +641,7 @@ public sealed class Diplomacy
     };
     private int AllianceCount(Power p) { int n = 0; foreach (var q in Powers) if (q != p && HasAlliance(p, q)) n++; return n; }
     private bool AtWar(Power a, Power b) { foreach (var w in Wars) if ((w.A == a && w.B == b) || (w.A == b && w.B == a)) return true; return false; }
-    /// <summary>★(spdip) 交戦中の組の鍵の集合（その場で戦争の一覧から作る・状態を持たない）。組を総当たりする段（民族・法・宗教・保護・政体・脅威・宣戦の判定）が関数の頭で1回作り、
+    /// <summary>★(spdip) 交戦中の組の鍵の集合（その場で戦争の一覧から作る・状態を持たない）。組を総当たりする段（民族・法・保護・政体・脅威・宣戦の判定）が関数の頭で1回作り、
     /// 組ごとの <see cref="AtWar"/>（戦争の一覧の線形の探索）の代わりに引く。国の Id は単調なカウンタ（重ならない）＝<see cref="Key"/> の一致は国の一致と同じ＝返す真偽は AtWar と同じ。
     /// ⚠一覧が変わる所（開戦＝AddBelligerent・講和＝EndWar）を同じ関数の中で通るとき（宣戦の判定の開戦）は作り直す。</summary>
     private HashSet<long> WarKeySet()
@@ -864,8 +862,8 @@ public sealed class Diplomacy
         ThreatTension(c);              // 経済/軍事大国であること自体が周囲の緊張を生む（覇権防止）
         RouteTension(c);               // RouteTension〔履歴 Diplomacy.cs#121〕
         IdeologyTension(c);            // 異なる政体は反目し同じ政体は親近する（イデオロギーのブロック化）
-        OpiumTension(c);               // P3：アヘン禁令国×輸出国の緊張（取締り・没収が敵意を積む＝林則徐→アヘン戦争。主フラグOFFで不走行）
-        AffinityTensions(c);   // ★(spdip) 民族・法・宗教・保護の 4 本を 1 回の組の走査で（恒等・AffinityTensions の注）。民族/法/宗教の隔たり＝陣営化を強める（時代適合：民族≳法＞宗教）。ProtectorTension＝P11同宗教保護（ProtectorTensionPerMonth=0.02 点火済み・0で不走行）
+        OpiumTension(c);               // P3：アヘン禁令国×輸出国の緊張（取締り・没収が敵意を積む＝林則徐→アヘン戦争）
+        AffinityTensions(c);   // ★(spdip) 民族・法・保護の 3 本を 1 回の組の走査で（AffinityTensions の注）。民族/法の隔たり＝陣営化を強める（時代適合：民族≳法）。ProtectorTension＝P11同宗教保護
         StageTimer.Lap(ref lapD, StageTimer.DipTensions);
         StepDependency(c, month);   // 従属の整列(緊張抑制)・貢納(属国→宗主)・離反独立
         TreatyPortLapse(c, month);     // TreatyPortLapse〔履歴 Diplomacy.cs#122〕
@@ -874,12 +872,12 @@ public sealed class Diplomacy
         StageTimer.Lap(ref lapD, StageTimer.DipRelations);
         if (month % Calendar.MonthsPerQuarter == 0) DiplomacyAI(c);
         if (month % Calendar.MonthsPerQuarter == 0) TryUnificationWars(c);   // P4 統一戦争のAI（候補が立たなければ不発）
-        TradePolicyReaction(c);   // 通商反応層：相手の対自国関税を観測し報復/相互低減の偏倚を各国TariffRetaliationBiasへ（TariffRetaliation=0で偏倚0＝較正中立。抽象標的Nation==nullは対象外で単一国較正は非発火）
-        TriggerWars(c);                // 緊張100以上が続けば宣戦（月次）
+        TradePolicyReaction(c);   // 通商反応層：相手の対自国関税を観測し報復/相互低減の偏倚を各国TariffRetaliationBiasへ（抽象標的Nation==nullは対象外で単一国較正は非発火）
+        TriggerWars(c);                // 緊張が WarDeclareTension 以上で続けば宣戦（月次）
         // 順序を入れ替えるだけで保証が回復する。〔履歴 Diplomacy.cs#123〕
         if (month % Calendar.MonthsPerQuarter == 0) PeaceInterventionAI(c);   // ★列強の介入と和平提案
         StageTimer.Lap(ref lapD, StageTimer.DipAi);
-        StepWars(c);                   // 戦争に運の項は無い（(1415)・(1441)）＝乱数を受けない（引数 rng は (1492) で消した）
+        StepWars(c);                   // 戦争に運の項は無い＝乱数を受けない
         CommerceRaidPrize(c);          // CommerceRaidPrize〔履歴 Diplomacy.cs#124〕
         StageTimer.Lap(ref lapD, StageTimer.DipWars);
         DriftTension(c);
@@ -1083,7 +1081,7 @@ public sealed class Diplomacy
     internal static (string culture, string religion) MajorityCultureReligion(World w)
     {
         var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>();
-        bool homeOnly = w.Coef.ColonyLabelsFromData > 0;   // (1278) c131cr 旗 1：植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
+        bool homeOnly = w.Coef.ColonyLabelsFromData > 0;   // 植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
         foreach (var r in w.Regions)
         {
             if (homeOnly && r.Tier == RegionTier.Colonial) continue;
@@ -1110,7 +1108,7 @@ public sealed class Diplomacy
     }
 
     // 民族グループ（汎ナショナリズム＝同グループは親近・異グループは反目）。未登録ラベルはそれ自体を1グループ＝穏やかな反目。
-    // internal＝民族的親近（AddTension）と外交の文化距離が共用する純関数（アクセス拡大のみで挙動不変）。
+    // internal＝民族的親近（AddTension）と外交の文化距離が共用する純関数。
     internal static string CultureGroup(string c) => c switch
     {
         "ロシア" or "ウクライナ" or "ポーランド" or "チェコ" or "スロバキア" or "クロアチア" or "セルビア" or "ブルガリア" => "スラヴ",
@@ -1159,7 +1157,7 @@ public sealed class Diplomacy
             if (p.Nation is not { } nw) continue;
             if (p.Culture.Length > 0) grp[i] = CultureGroup(p.Culture);
             if (!protector) continue;
-            // ProtectorGrievance の走査を国ごとに 1 回＝活性州の人口の和と、州の宗教ごとの部分和（どちらも州の登録順に足す＝旧の和と同じ順・同じ値）
+            // ProtectorGrievance の走査を国ごとに 1 回＝活性州の人口の和と、州の宗教ごとの部分和（どちらも州の登録順に足す）
             double total = 0; Dictionary<string, double>? byRel = null;
             foreach (var r in nw.Regions)
             {
@@ -1231,7 +1229,7 @@ public sealed class Diplomacy
         if (a.Culture == b.Culture) return 0.0;
         return CultureGroup(a.Culture) == CultureGroup(b.Culture) ? 0.5 : 1.0;
     }
-    // 宗教距離：同一宗教=0・同ファミリー異宗派=異端ボーナス・異ファミリー=座標距離（ReligionTensionと同式）。
+    // 宗教距離：同一宗教=0・同ファミリー異宗派=異端ボーナス・異ファミリー=座標距離。
     private static double ReligionDistance(Power a, Power b, Coefficients c)
     {
         if (a.Religion.Length == 0 || b.Religion.Length == 0) return 0.5;
@@ -1378,7 +1376,7 @@ public sealed class Diplomacy
                     clock++;
                     if (clock >= c.WarTriggerMonths)
                     {
-                        // #106：プレイヤーが絡む緊張戦は即発火せず最後通牒へ（UIが「要求を受け入れる／開戦」を出す）。AI同士は従来どおり即開戦＝自己対戦/較正は不変。
+                        // プレイヤーが絡む緊張戦は即発火せず最後通牒へ（UIが「要求を受け入れる／開戦」を出す）。AI同士は即開戦。
                         if (a.IsPlayer || b.IsPlayer)
                         {
                             var player = a.IsPlayer ? a : b; var foe = a.IsPlayer ? b : a;
@@ -1651,9 +1649,9 @@ public sealed class Diplomacy
         }
     }
 
-    // 通商反応層（tariff-no-strategic-retaliation・TariffRetaliation=0.5 live）：各国が主要貿易相手の対自国関税を観測し、自国へ高関税を課す相手が居れば報復（偏倚＋）、
+    // 通商反応層：各国が主要貿易相手の対自国関税を観測し、自国へ高関税を課す相手が居れば報復（偏倚＋）、
     // 低関税かつ友好(同盟)の相手が居れば相互低減（偏倚−）。偏倚は World.TariffRetaliationBias に書き、Government が関税目標へ足す。
-    // 較正中立：TariffRetaliation=0 で全偏倚0＝従来。抽象標的(Nation==null)は相手にならず、単一国較正(相手不在)は非発火。保存則：関税率を動かすだけで関税収入は既存台帳を通る＝新リーク無し。
+    // 抽象標的(Nation==null)は相手にならず、単一国較正(相手不在)は非発火。保存則：関税率を動かすだけで関税収入は既存台帳を通る＝新リーク無し。
     private void TradePolicyReaction(Coefficients c)
     {
         if (c.TariffRetaliation <= 0) { foreach (var p in Powers) if (p.Nation is { } w0) w0.TariffRetaliationBias = 0; return; }
@@ -1678,9 +1676,9 @@ public sealed class Diplomacy
     }
 
     // プレイヤーはUIボタン（同条件・RNGなし）。〔履歴 Diplomacy.cs#180〕
-    // (1195) 乱数・待ちの辞書・係数 3 本を消した＝候補と標的が立った四半期に必ず使う（(1188) の 1.0・0 と同じ道）。
-    // (1195) 標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
-    internal void TryUnificationWars(Coefficients c)   // internal＝(1188) 単体の機構の試験が呼ぶ
+    // 候補と標的が立った四半期に必ず使う。
+    // 標的ごとの可否はプレイヤー（World.CanUnificationWar）と同じ Formations.UnificationWarBlock＝同盟国へは宣戦しない。
+    internal void TryUnificationWars(Coefficients c)   // internal＝単体の機構の試験が呼ぶ
     {
         foreach (var p in Powers)
         {
@@ -1744,7 +1742,7 @@ public sealed class Diplomacy
                 if ((sameRank || antiHegemonAlly) && coalitionFoe != null && q != coalitionFoe && p != coalitionFoe && q != hegemon && t < c.FriendlyTensionMax
                     && !AtWar(p, q) && Tension(q, coalitionFoe) > c.RivalTensionThreshold)
                 {
-                    // 同盟可能距離の概念は消えたか？〔履歴 Diplomacy.cs#187〕
+                    // 〔履歴 Diplomacy.cs#187〕
                     if (p.Nation is { } pw2 && q.Nation is { } qw2
                         && !Landmass.Same(pw2.Latitude, pw2.Longitude, qw2.Latitude, qw2.Longitude))
                     {
@@ -1753,11 +1751,11 @@ public sealed class Diplomacy
                         if (!(overlap > 0)) continue;   // ⚠否定形＝NaNは「出会えない」側へ倒す
                     }
                     int cap = c.MaxAlliances + (coalitionFoe == hegemon ? c.AntiHegemonExtraAlliances : 0);
-                    if (allyCounts[p] < cap && allyCounts[q] < cap && !HasAlliance(p, q))   // (1413) 同盟は条件だけで結ぶ（乱数は気候と疫病だけ）
+                    if (allyCounts[p] < cap && allyCounts[q] < cap && !HasAlliance(p, q))   // 同盟は条件だけで結ぶ
                     {
                         _alliance.Add(Key(p, q));
                         allyCounts[p]++; allyCounts[q]++;
-                        Log.Add($"{_year} {p.Name}と{q.Name}が防衛同盟を締結");   // AI同盟もログへ（プレイヤー手動と同じ・UIの事件ログに出す）
+                        Log.Add($"{_year} {p.Name}と{q.Name}が防衛同盟を締結");   // AI同盟もログへ（UIの事件ログに出す）
                     }
                 }
             }
@@ -1790,7 +1788,7 @@ public sealed class Diplomacy
         if (best is not null) gw.Invade(best);   // ★実行もプレイヤーと同じ動詞（World.Invade＝余剰戦力・船・糧食・キニーネの消費込み）
     }
 
-    // 同ランク間が原則。〔履歴 Diplomacy.cs#195〕
+    // 〔履歴 Diplomacy.cs#195〕
     private readonly Dictionary<long, double> _tensionRamp = new();          // DirKey(押した国, 相手) → 残りの反映量（符号付き）
 
     /// <summary>actor が target へ押した緊張のうち、まだ反映されていない量（符号付き・0＝空）。UI の表示が読む。</summary>
@@ -1839,7 +1837,7 @@ public sealed class Diplomacy
         if (hawkCheers) { cheer = scale * hawk; backlash = scale * dove; }
         else
         {
-            // 格下への宥和＝弱腰（好戦世論で増幅）。格上への宥和＝自衛＝増幅なし（基礎分のみ）。AI屈服の屈辱（AISubmitLegitCost）の連続版。
+            // 格下への宥和＝弱腰（好戦世論で増幅）。格上への宥和＝自衛＝増幅なし（基礎分のみ）。
             weak = actor.Military >= target.Military ? 1.0 + c.WarFeverWeakness * PoliticalQuantities.Clamp01(w.WarFever()) : 1.0;
             cheer = scale * dove; backlash = scale * hawk * weak;
         }
@@ -1927,7 +1925,7 @@ public sealed class Diplomacy
         _tensionRamp[dk] = _tensionRamp.GetValueOrDefault(dk) - c.ActionTensionStep;
         return true;
     }
-    /// <summary>#106 最後通牒の決着（UIから）。fight=true＝開戦（既存の StartWar 経路）／false＝屈服＝緊張を開戦閾値未満へ下げて戦争を回避。いずれも PendingWar をクリア。プレイヤー経路のみ＝自己対戦/較正に無影響。</summary>
+    /// <summary>最後通牒の決着（UIから）。fight=true＝開戦（既存の StartWar 経路）／false＝屈服＝緊張を開戦閾値未満へ下げて戦争を回避。いずれも PendingWar をクリア。</summary>
     public void ResolvePendingWar(Power player, bool fight, Coefficients c)
     {
         var foe = player.PendingWar;
@@ -1960,7 +1958,7 @@ public sealed class Diplomacy
     }
 
     /// <summary>
-    /// その場の盤面（Wars・各国の Military・NavalShare＝四半期の末の外交の後のまま）から求め直す＝保存する欄 0。〔履歴 Diplomacy.cs#210〕
+    /// その場の盤面（Wars・各国の Military・NavalShare）から求め直す＝保存する欄 0。〔履歴 Diplomacy.cs#210〕
     /// </summary>
     public double Engagement(Power p, Coefficients c)
     {
@@ -1980,13 +1978,13 @@ public sealed class Diplomacy
     public double FrontPush(Power x, Power y, Coefficients c, int fronts = 1)
         => x.LandPower / Math.Max(1, fronts) * Projection(x, y, c) * (LandBattleHappens(x, y, c) ? 1.0 : 0.0) * (1.0 + c.AirControlPushWeight * (AirCtl(x, y) - 0.5));
 
-    // 50カ国分を手動で管理するマイクロマネジメントを畳み、禁輸は   ① 挑発に同梱（RaiseTension＝AI もプレイヤーも同じ動詞）　② 戦時の強制禁輸（StartWar ほか）　の2経路だけにした。〔履歴 Diplomacy.cs#212〕
+    // 〔履歴 Diplomacy.cs#212〕
     /// <summary>
     /// 呼び手は World.Invade の 1 本だけで、計器 `invade_s` の〈屈服か〉の列がこの値を読む。〔履歴 Diplomacy.cs#213〕
     /// </summary>
     internal bool Subjugate(Power great, Power target, Coefficients c)
     {
-        double force = ColonizeForce(great, target, c);   // 到達できねば屈服させられない（距離・制海権・遠征技術＝共通式。〔履歴 Diplomacy.cs#214〕
+        double force = ColonizeForce(great, target, c);   // 到達できねば屈服させられない（距離・制海権＝共通式。〔履歴 Diplomacy.cs#214〕
         bool submit = force >= SubmitLine(target, c);
         RaiseColonizeTension(great, target, c);   // 他の列強との緊張↑（勢力圏争い・屈服でも開戦でも）
         if (submit)
@@ -2037,7 +2035,7 @@ public sealed class Diplomacy
         => great.LandPower * Math.Max(0.05, Projection(great, target, c));
 
     /// <summary>
-    /// ── 何のための機構か ────────────────────────────────────────────────────── 列強でない国どうしの戦争が**決着まで走り切る**のは史実の姿ではない。〔履歴 Diplomacy.cs#218〕
+    /// 戦争ごとに動機の最も高い列強 1 国が調停する。〔履歴 Diplomacy.cs#218〕
     /// </summary>
     private void PeaceInterventionAI(Coefficients c)
     {
@@ -2084,7 +2082,7 @@ public sealed class Diplomacy
         {
             PeaceOffersBlank++;
             war.Score = 0;              // 白紙＝ResolvePeace が領土も賠償も動かさない
-            // ⚠実測で分かったこと＝白紙講和を入れると戦争は早く終わるが、**同じペアの再戦がむしろ増える**   （3回以上戦ったペア 62→88組）。〔履歴 Diplomacy.cs#223〕
+            // 〔履歴 Diplomacy.cs#223〕
             _grudge.Remove(Key(war.A, war.B));
             war.ForcedPeace = true;     // 次の StepWars で講和処理へ落ちる（終戦経路は1本のまま＝記帳漏れが起きない）
             Log.Add($"{_year} {greatPower.Name}の調停で{war.A.Name}と{war.B.Name}が矛を収めた");
@@ -2191,7 +2189,7 @@ public sealed class Diplomacy
 
     private void StepWars(Coefficients c)
     {
-        foreach (var p0 in Powers)   // 05-A：戦場強度の月次リセット（戦争が終われば産出乗数は即回復＝ストックでなくフロー減衰）
+        foreach (var p0 in Powers)   // 戦場強度の月次リセット（戦争が終われば産出乗数は即回復＝ストックでなくフロー減衰）
             if (p0.Nation is { } nw0)
                 foreach (var r0 in nw0.Regions) r0.LastWarIntensity = 0;
         if (Wars.Count == 0) return;
@@ -2238,7 +2236,7 @@ public sealed class Diplomacy
             double chem = c.ChemExhaustionWeight * Math.Min(p.Nation?.Region.MilitaryAirFill ?? 0, enemyAirFill.GetValueOrDefault(p));
             // 首都の分離独立・割譲・分離独立の全ての戦争に同じ1本。〔履歴 Diplomacy.cs#237〕
             double exBefore = p.WarExhaustion, econEx = c.WarExhaustionEcon * (p.Nation?.GdpPcDrawdown.Value ?? 0);
-            // 新＝WarExhaustionRatePerMonth×（兵士の数÷人口）÷（MobilizationConscriptFrac×Military.WorkingMenStdShare）。〔履歴 Diplomacy.cs#238〕
+            // WarExhaustionRatePerMonth×（兵士の数÷人口）÷（MobilizationConscriptFrac×Military.WorkingMenStdShare）。〔履歴 Diplomacy.cs#238〕
             double exBase = c.WarExhaustionRatePerMonth.Value;
             if (p.Nation is { } mobW)
             {
@@ -2294,7 +2292,7 @@ public sealed class Diplomacy
                         civToll = wz.KillPops(civ, civW, civPop * tollRate, violent: true);   // 死の記帳の1本（段4e J）。〔履歴 Diplomacy.cs#245〕
                 }
             }
-            // 力学はどちらも読まない＝軌道はビット恒等。〔履歴 Diplomacy.cs#246〕
+            // 戦争ごとの死者の記帳。〔履歴 Diplomacy.cs#246〕
             if (casTotal > 0 || civToll > 0)
             {
                 double share = casTotal / fronts[p], civShare = civToll / fronts[p];
@@ -2364,7 +2362,7 @@ public sealed class Diplomacy
             double aPush = pushA[i], bPush = pushB[i];
             TrenchAdjust(c, war, ref aPush, ref bPush);   // TrenchAdjust〔履歴 Diplomacy.cs#252〕
             // delta は**表示専用**に別途計算する＝状態更新の式には一切触れない。〔履歴 Diplomacy.cs#253〕
-            // 押しは割合で測る＝ゲージ（装備の充足・質・兵数で時代と規模により約1000倍動く）の規模に依らない。運の項は無い（WarLuck は (1415) で 0・(1441) で欄ごと消した）＝月の戦勝点の動きは押しの割合だけ。〔履歴 Diplomacy.cs#254〕
+            // 押しは割合で測る＝ゲージ（装備の充足・質・兵数で時代と規模により約1000倍動く）の規模に依らない。月の戦勝点の動きは押しの割合だけ。〔履歴 Diplomacy.cs#254〕
             double pushShare = aPush + bPush > 0 ? (aPush - bPush) / (aPush + bPush) : 0;
             if (!(pushShare >= -1 && pushShare <= 1)) pushShare = 0;
             war.Score = Math.Clamp(war.Score + c.WarPushSpeed.Close(pushShare), -CollapseScore, CollapseScore);
@@ -2379,13 +2377,11 @@ public sealed class Diplomacy
                 string grade = mag >= c.BattleDecisiveMargin ? "圧勝" : mag >= c.BattleClearMargin ? "快勝" : "辛勝";
                 var winner = delta > 0 ? war.A : war.B;
                 var loser  = delta > 0 ? war.B : war.A;
-                //   ⚠小数3桁＝**月次の増分は累積の戦勝点（講和ログ）より1桁小さい**。実測（4国604四半期＝531戦）＝
-                //     圧勝0.09〜0.17／辛勝0.002〜0.028。講和ログと揃えて2桁にすると20戦が「戦勝点+0.00」＝
-                //     押し合いが動いていないように読める（3桁なら2戦＝0.4%まで下がる）。
+                // 小数 3 桁＝月次の増分は累積の戦勝点（講和ログ）より 1 桁小さい。
                 Log.Add($"{_year} {winner.Name}が{loser.Name}に{kind}で{grade}（戦勝点+{Math.Abs(delta):0.000}）");
             }
 
-            // RevolutionSurrenderWeight=0で旧恒等。〔履歴 Diplomacy.cs#256〕
+            // 革命の圧力で線が下がる。〔履歴 Diplomacy.cs#256〕
             double aCut = RevCut(war.A), bCut = RevCut(war.B);
             // 厭戦100%（革命圧力で前倒し）＝無条件敗北（厭戦は上で Power単位に更新済み）。戦勝点を決定的敗北に上書き。
             bool aCollapse = !wexOn && war.A.WarExhaustion >= 1.0 * aCut, bCollapse = !wexOn && war.B.WarExhaustion >= 1.0 * bCut;
@@ -2399,7 +2395,7 @@ public sealed class Diplomacy
                     ? (war.A.WarExhaustion != war.B.WarExhaustion ? war.A.WarExhaustion > war.B.WarExhaustion : aPush < bPush)
                     : aCollapse;
                 if (cpOn) cpLoser = aLoses ? war.A : war.B;
-                // 実測（chronicle 131年）＝**矯正講和66件すべてが戦勝点1.50＝崩壊代入**、   属国化102件中101件が1.50。〔履歴 Diplomacy.cs#260〕
+                // 〔履歴 Diplomacy.cs#260〕
                 double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;
                 double reach = c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : PoliticalQuantities.Clamp01(2.0 * winPush / (winPush + losePush + 1e-12));   // 旗 1＝勝ち手の押しの割合（五分＝0.5）・旗 0＝旧の 2 倍と Clamp01〔履歴 Diplomacy.cs#365〕
                 double impose = CollapseScore * (1.0 - (1.0 - reach));
@@ -2496,7 +2492,7 @@ public sealed class Diplomacy
     internal double WarCasualties(Power p, Coefficients c, double contactStrength, double airControl = 0.5)   // WarCasualties〔履歴 Diplomacy.cs#271〕
     {
         if (p.Nation is not { } w) return 0;
-        double soldierPop = 0, nobPop = 0;   // 兵士＝戦死の母数／閉鎖層（貴族）＝将校戦死の母数（1回の走査で両方）
+        double soldierPop = 0, nobPop = 0;   // 兵士＝戦死の母数／閉鎖層（貴族）＝将校戦死の母数
         foreach (var pop in w.AllPops()) { if (pop.IsSoldier) soldierPop += pop.Size; else if (pop.Closed) nobPop += pop.Size; }
         if (soldierPop < 1e-9) return 0;
         // 接触強度 min(aPush,bPush) は押しの**ゲージ**（装備の充足・質・熟練で重みを付けた量＝兵士1人あたりが時代で約1000倍動く）。〔履歴 Diplomacy.cs#272〕
@@ -2534,7 +2530,7 @@ public sealed class Diplomacy
     }
 
     // 戦勝点に応じた講和（戦争目標は事前に設定しない・白紙〜決定的勝利まで連続）。戦争は基本的に国を痩せさせる。
-    // internal＝ON経路テスト用（InternalsVisibleTo・TreatyPortLapse と同じ流儀）。呼び出しは StepWars の講和判定のみ。
+    // internal＝試験が呼ぶ（InternalsVisibleTo）。呼び手は ConcludeWar。
     internal void ResolvePeace(Coefficients c, War war, CollapseGroup? cg = null, double cgShare = 1.0)
     {
         double s = PoliticalQuantities.ClampOr(war.Score, -1, 1, 0);   // s〔履歴 Diplomacy.cs#276〕
@@ -2572,7 +2568,7 @@ public sealed class Diplomacy
             return;
         }
         Power winner = s > 0 ? war.A : war.B, loser = s > 0 ? war.B : war.A;
-        winner.WarsWon++; loser.WarsLost++;   // 勝敗を記録（テスト用）
+        winner.WarsWon++; loser.WarsLost++;   // 勝敗を記録
         double absScore = Math.Abs(war.Score);   // 未クランプ（決定的=1.0／厭戦崩壊=1.5）
         if (cwRebel is not null)
         {
@@ -2627,9 +2623,9 @@ public sealed class Diplomacy
                 int byValue = y.Value.CompareTo(x.Value);
                 return byValue != 0 ? byValue : string.CompareOrdinal(x.Name, y.Name);
             });
-            // 距離実力ゲートの共通項（勝者の母点＝首都。抽象勝者＝座標なし＝距離項なし＝旧挙動）：
-            // 相殺は**世界最強海軍とのシェア**（英の二国標準の論理＝遠洋の維持力は絶対的な艦隊規模）。敗者との相対（SeaControl）だと
-            // 無海軍の敗者相手に端数海軍でも距離が消える穴（実測：清がモロッコからカナダを奪取）＝世界相対で塞ぐ。
+            // 距離実力ゲートの共通項（勝者の母点＝首都。抽象勝者＝座標なし＝距離項なし）：
+            // 相殺は**世界最強海軍とのシェア**（遠洋の維持力は絶対的な艦隊規模）。敗者との相対（SeaControl）だと
+            // 無海軍の敗者相手に端数海軍でも距離が消える穴を、世界相対で塞ぐ。
             bool suez = ChokeOpenFor(SuezId, winner), panama = ChokeOpenFor(PanamaId, winner);
             double maxNav = 0; foreach (var p in Powers) maxNav = Math.Max(maxNav, p.NavalPower);
             double seaControl = maxNav > 1e-9 ? winner.NavalPower / maxNav : 0;
@@ -2668,7 +2664,7 @@ public sealed class Diplomacy
                 else k++;   // この植民地は予算に対し高すぎる＝より価値の低い次の植民地へ
             }
         }
-        // 旧・植民地奪取（最大 ColonyCaptureMax・予算 sa×ColonyCaptureBudget・コスト式）の器を州側へ移植＝   V1（獲得時州化）点火後も「圧勝した帝国戦争は複数の植民地を再配分する」（七年戦争型）が保たれる。〔履歴 Diplomacy.cs#299〕
+        // 植民地格の州を予算の内で複数割譲する。〔履歴 Diplomacy.cs#299〕
         if (winner.Nation is { } wcw && loser.Nation is { } lcw
             && (c.CessionUnified > 0 || CanCrossSea(winner, loser, c)))   // CanCrossSea〔履歴 Diplomacy.cs#300〕
         {
@@ -2720,7 +2716,7 @@ public sealed class Diplomacy
             && winner.Nation is { } wf0 && loser.Nation is { } lf0
             && Geo.DistanceKm(wf0.Latitude, wf0.Longitude, lf0.Latitude, lf0.Longitude) > c.TreatyPortWinnerDistanceKm;
         double repBase = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay * (farCrush ? c.TreatyPortReparationMult : 1.0)).Value;
-        repBase -= repCut * repBase;   // #21 会議外交：会議度に応じ賠償を削る（repCut=0＝現行ビット恒等・x−0*x==x）。植民地/割譲は不変＝賠償のみ抑制
+        repBase -= repCut * repBase;   // 会議度に応じて賠償を削る（賠償のみ抑制・植民地/割譲は不変）
         // 抽象標的（Nation の無い勢力）は World を持たない＝国庫も基礎貨幣も無い。〔履歴 Diplomacy.cs#306〕
         double rep = 0.0;
         if (loser.Nation is { } lw && winner.Nation is { } ww)
@@ -2733,8 +2729,8 @@ public sealed class Diplomacy
         if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
         Log.Add($"{_year} {winner.Name}が{loser.Name}に勝利（戦勝点{sa:0.00}）:{(captured > 0 ? $"植民地+{captured}[{string.Join("/", captNames)}]・" : "")}賠償{rep:F0}");   // Add〔履歴 Diplomacy.cs#310〕
 
-        // 決定的敗北の本国帰結（doc改善#3）：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
-        // 圧勝なら敗者の非首都州を1つ割譲（領土再編＝普仏戦争のアルザス・ロレーヌ）。全て多国限定＝較正中立。
+        // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
+        // 圧勝なら敗者の非首都州を1つ割譲（領土再編＝普仏戦争のアルザス・ロレーヌ）。
         OutcomeShocks(c, winner.Nation, loser.Nation, absScore);   // ⑤勝敗の帰結（内戦・分離の講和と同じ1本）
         if (absScore >= 1.0 && loser.Nation is { } dw)
         {
@@ -2849,8 +2845,8 @@ public sealed class Diplomacy
     /// </summary>
     private static void OutcomeShocks(Coefficients c, World? winW, World? loseW, double absScore)
     {
-        // P1-D 勝利の免責（DefeatShockの対称・普墺/普仏戦争のビスマルク免責）：決定的勝利は政権の正統性ストックを直接押し上げる
-        // ＝予算闘争や余白の押し切りで削った政治資本が戦勝で赦される。ストック正統性が減算を保持するのと対。VictoryLegitBoost=0.05 live・0で不発。
+        // 勝利の免責（DefeatShockの対称・普墺/普仏戦争のビスマルク免責）：決定的勝利は政権の正統性ストックを直接押し上げる
+        // ＝予算闘争や余白の押し切りで削った政治資本が戦勝で赦される。ストック正統性が減算を保持するのと対。
         if (absScore >= 1.0 && c.VictoryLegitBoost > 0 && winW is { } vw)
         {
             double legBefore = vw.Legitimacy;
@@ -2876,17 +2872,17 @@ public sealed class Diplomacy
         RegisterIndependence(parent, child, c);
     }
 
-    /// <summary>決定的敗北の領土割譲＝**World間 Region フル移転**（プロヴィンス略奪のVic2化）：敗者の active 州を1つ
-    /// 敗者 World から外し勝者 World へ移す。州は**完全経済（pop/生産者/市場）を保ったまま新所有者で稼働**（Lock休眠でなく所有権移転）。
+    /// <summary>決定的敗北の領土割譲＝**World間 Region フル移転**：敗者の active 州を1つ
+    /// 敗者 World から外し勝者 World へ移す。州は**完全経済（pop/生産者/市場）を保ったまま新所有者で稼働**。
     /// 保存則：移転州の貯蓄総額 S・人口 P を賠償/越境移民と同型に**両国で相殺**（loser−/winner+）＝世界保存。Id は勝者内で一意の非ゼロを再付与。
     /// 選択：takePrize=false＝**最小GDPの非首都州**（境界改定＝アルザス・ロレーヌ型）。takePrize=true＝**最大GDPの州（首都を含む）**＝必要な土地を奪う（圧勝の併合）。
-    /// 首都(Id0)を奪った場合は残active州から新首都を昇格＝「首都を持つ」不変条件を維持（国家消滅は別機構）。最後の1州だけは残す。決定論：tiebreak は Id 昇順・新規RNG draw なし。</summary>
+    /// 首都(Id0)を奪った場合は残active州から新首都を昇格＝「首都を持つ」不変条件を維持（国家消滅は別機構）。最後の1州だけは残す。決定論：tiebreak は Id 昇順。</summary>
     private bool CedeTerritory(Coefficients c, World loser, Power winner, string loserName, ref double budget, CessionReach? cessReach, bool takePrize = false)
     {
         if (winner.Nation is not { } ww) return false;   // 抽象勢力は受け皿の World を持たない（呼び出し側で gate 済みだが二重防御）
         if (loser.Regions.Count <= 1) return false;   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）
         if (cessReach is not null) return CedeTerritoryUnified(c, loser, winner, ww, loserName, ref budget, cessReach, takePrize);   // CedeTerritoryUnified〔履歴 Diplomacy.cs#330〕
-        // 再修正（同日）：当初は「全active州＋植民地」を拠点にしたが、獲得のたびに投射圏が伸び連鎖征服（清がカシュガル→ケーニヒスベルク→リガ→…と欧州へ）で 制約が無効化された（実走で確認）。〔履歴 Diplomacy.cs#331〕
+        // 〔履歴 Diplomacy.cs#331〕
         (double Lat, double Lon) capBase = (0, 0);
         if (c.CessionMaxDistanceKm > 0 && ww.Regions.Count > 0)
             capBase = Climate.CityCoord(ww.Regions[0].Name);   // Regions[0]＝首都（Id0。遷都でも先頭を維持＝遷都の1本 World.SetCapital と整合）
@@ -2929,7 +2925,7 @@ public sealed class Diplomacy
         if (cede is null) return false;   // 移転できる州がない（投射圏内に候補なし＝賠償のみ）
         if (Instruments.On && loser.SelfPower is { } cessLoserP) Instruments.CessObserveRegion(this, c, _year, takePrize ? 4 : 3, winner, cessLoserP, cede, double.NaN, double.NaN, double.NaN, bestDist);   // CessObserveRegion〔履歴 Diplomacy.cs#337〕
         CedeRegion(c, loser, winner, ww, cede, loserName);
-        return true;   // _pendingRevanchの予約可否に使う（下）〔履歴 Diplomacy.cs#338〕
+        return true;   // _pendingRevanchの予約可否に使う〔履歴 Diplomacy.cs#338〕
     }
 
     /// <summary>
@@ -2983,12 +2979,12 @@ public sealed class Diplomacy
         // 終えた戦争を指す待ちは下ろす。〔履歴 Diplomacy.cs#343〕
         foreach (var q in Powers)
             if (q.PendingCallToArms is { } call && ((call.Caller == war.A && call.Enemy == war.B) || (call.Caller == war.B && call.Enemy == war.A))) q.PendingCallToArms = null;
-        ResetTensionTo(k, c.PostWarTension, TensionReason.WarResidue); if (Instruments.On) { Instruments.WarPairEvent(this, war.A, war.B, 2); Instruments.WarEndPush(this, war); Instruments.WarNoteEnd(this, war); }   // (1235) WarEndPush＝終戦の記録へ積んだ押しを計器の置き場で紐づける（On の読みは 1 回のまま）   // 講和で緊張がリセット（やがて再び煽られて再燃＝周期的）。内訳も戦争の遺恨1本へ＝開戦前の理由は戦争で清算された
+        ResetTensionTo(k, c.PostWarTension, TensionReason.WarResidue); if (Instruments.On) { Instruments.WarPairEvent(this, war.A, war.B, 2); Instruments.WarEndPush(this, war); Instruments.WarNoteEnd(this, war); }   // WarEndPush＝終戦の記録へ積んだ押しを計器の置き場で紐づける（On の読みは 1 回のまま）   // 講和で緊張がリセット（やがて再び煽られて再燃＝周期的）。内訳も戦争の遺恨1本へ＝開戦前の理由は戦争で清算された
         // 再戦の抑えは厭戦（WarWearyThreshold・減衰）と講和後の緊張が担う。〔履歴 Diplomacy.cs#344〕
         Wars.RemoveAt(i);
     }
 
-    // 戦争の費用の実体は軍需の調達と兵士の給与（どちらも r で量が減る）＝同じ戦争の二重計上（思想⑨）。〔履歴 Diplomacy.cs#345〕
+    // 〔履歴 Diplomacy.cs#345〕
 
     // ── B-1 戦力投射（距離減衰・制海権・海盆経路）──────────────────────────────
 
@@ -3139,7 +3135,7 @@ public sealed class Diplomacy
         for (int b = 0; b < Basins.Count; b++)
             w[b] = (tpSum > 1e-9 ? half * tp[b] / tpSum : 0) + (cvSum > 1e-9 ? half * cv[b] / cvSum : 0);
         double sum = 0; for (int b = 0; b < Basins.Count; b++) sum += w[b];
-        // ★正しくは「港が無い国は**どの海盆にもプレゼンスを持たない**」（ゼロベクトルのまま）。〔履歴 Diplomacy.cs#352〕
+        // 港の無い国は 0 のまま（ゼロベクトル）。〔履歴 Diplomacy.cs#352〕
         if (sum <= 1e-9)
         {
             int ports = 0;
@@ -3198,7 +3194,7 @@ public sealed class Diplomacy
     {
         if (x.Nation is not { } xw) return c.HomeDefenseBonus;   // 抽象標的＝自領で戦う＝投射せず地の利
         var (tlat, tlon) = TargetPoint(x, y);
-        // 海路距離（船の補給線）：西方勢が東方（インド洋/太平洋）へ向かう投射は喜望峰/スエズ/パナマを回る＝SeaDistanceKm で創発（旧 km+=SuezDetourKm の一律加算を統一）。
+        // 海路距離（船の補給線）：西方勢が東方（インド洋/太平洋）へ向かう投射は喜望峰/スエズ/パナマを回る＝SeaDistanceKm で創発。
         bool suezOpen = ChokeOpenFor(SuezId, x), panamaOpen = ChokeOpenFor(PanamaId, x);
         double km = Geo.SeaDistanceKm(xw.Latitude, xw.Longitude, tlat, tlon, suezOpen, panamaOpen);   // km〔履歴 Diplomacy.cs#357〕
         // ジブラルタル/マルタ/アデン/シンガポール/香港の鎖が射程になる。〔履歴 Diplomacy.cs#358〕
@@ -3229,7 +3225,7 @@ public sealed class Diplomacy
         foreach (var d in DependentsOf(x)) if (d.Nation is { } dw) yield return dw;
     }
 
-    /// <summary>★(spt) <see cref="DriftTension"/> の冷ます書き込み＝<see cref="CoolTensionTo"/> と同じ（入れ物は鍵 k の既にある入れ物・old＝その値）。</summary>
+    /// <summary><see cref="DriftTension"/> の冷ます書き込み＝<see cref="CoolTensionTo"/> と同じ（入れ物は鍵 k の既にある入れ物・old＝その値）。</summary>
     private void CoolSlot(long k, ref double slot, double old, double v)
     {
         slot = v;
@@ -3247,7 +3243,7 @@ public sealed class Diplomacy
             double t = slot;   // 各分岐は高々1回書く＝この読みで足りる
             if (t < c.HighTensionBand)   // 高緊張帯（既定100）未満のみ薄れる。〔履歴 Diplomacy.cs#360〕
                 CoolSlot(k, ref slot, t, Math.Max(0, t - c.TensionDecay));
-            // 外11：開戦経路が塞がれた（従属＝TriggerWars で永久に開戦できない）ペアは、緊張≥100 が上限付近でデッドロックし同盟不可/宥和対象判定を恒久的に歪める。〔履歴 Diplomacy.cs#361〕
+            // 従属の組は別の速さで冷ます。〔履歴 Diplomacy.cs#361〕
             else if (t >= c.HighTensionBand && CannotDeclareWar(k))
                 CoolSlot(k, ref slot, t, Math.Max(0, t - c.FrozenTensionDecayRate));
             // 速さ＝**平時の減衰 × (1 − 遺恨)**。〔履歴 Diplomacy.cs#363〕
@@ -3257,8 +3253,8 @@ public sealed class Diplomacy
                 if (rate > 0) CoolSlot(k, ref slot, t, Math.Max(0, t - rate));
             }
         }
-        if (dcPre is not null) Instruments.DipcoolAfter(this, c, _tension, dcPre);   // (1145) 走査の直後・遺恨の風化の前
-        // 遺恨の風化（月次・失地ストックと同一の半減期＝新しい定数を置かない）。
+        if (dcPre is not null) Instruments.DipcoolAfter(this, c, _tension, dcPre);   // 走査の直後・遺恨の風化の前
+        // 遺恨の風化（月次・2 国の置き換わり率の平均で薄れる）。
         if (_grudge.Count > 0)
         {
             // 組の2国の月の置き換わり率の平均（国の無い抽象の勢力は標準のピラミッド）で薄れる。〔履歴 Diplomacy.cs#364〕
