@@ -80,7 +80,7 @@ internal static class Tg
         Portch = Instruments.Wants("portch_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)
         Pxstep = Instruments.Wants("csc_s") || Instruments.Wants("cscx_s") || Instruments.Wants("pxstep_s");
-        Rk = Instruments.Wants("nation_s") || Instruments.Wants("reach_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("rulepoweralloc_s") || Instruments.Wants("score_s");
+        Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("rulepoweralloc_s") || Instruments.Wants("score_s");
         SatNeeds = Instruments.Wants("satneeds_s");
         Sb = Instruments.Wants("sbu_s");
         Scalars = Instruments.Wants("scalars_s");

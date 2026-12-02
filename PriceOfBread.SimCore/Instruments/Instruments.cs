@@ -1662,7 +1662,6 @@ public static partial class Instruments
         CearnTable(sim, seed, q);          // CearnTable〔履歴 Instruments.cs#314〕
         CedeTable(sim, q);                 // CedeTable〔履歴 Instruments.cs#315〕
         RulePowerTable(sim, seed, q);      // RulePowerTable〔履歴 Instruments.cs#316〕
-        ReachTable(sim, seed, q);          // (1235) 0c 届きの表 reach_s
         MinecapTable(sim, seed, q);        // MinecapTable〔履歴 Instruments.cs#317〕
         LandsaleTable(sim, seed, q);       // LandsaleTable〔履歴 Instruments.cs#318〕
         LandshareTable(sim, seed, q);      // LandshareTable〔履歴 Instruments.cs#319〕
@@ -1725,7 +1724,7 @@ public static partial class Instruments
         sk.Clock?.Dispose(); sk.Clock = null;   // Dispose〔履歴 Instruments.cs#345〕
         IdnClose(sim);   // IdnClose〔履歴 Instruments.cs#346〕
         SubstClose(sim); MerchClose(sim); PxstepClose(sim);   // SubstClose〔履歴 Instruments.cs#347〕
-        NationgoodClose(sim); TradeskipClose(sim); RecipeoutClose(sim); ProdcapClose(sim); SellrClose(sim); CapinvClose(sim); SinkgoodClose(sim); PaysaleClose(sim); ReachClose(sim);   // BasisxClose〔履歴 Instruments.cs#349〕
+        NationgoodClose(sim); TradeskipClose(sim); RecipeoutClose(sim); ProdcapClose(sim); SellrClose(sim); CapinvClose(sim); SinkgoodClose(sim); PaysaleClose(sim); 
         BuyShadowClose(sim);   // BuyShadowClose（T0a）
         TbClose(sim);          // TbClose（T0b）
         T1Close(sim);          // T1Close（(1144) T1）
