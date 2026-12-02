@@ -1085,7 +1085,6 @@ public sealed class UtilityAgent : INationAgent
             double easeInd = 1 - fiscalStress;
             double retShare = w.ModernizeReturnShare();
             double indGap = retShare;
-            if (Instruments.On) Instruments.ModernizeSignal(w, s, indGap);
             w.ModernizationFrac = indGap * easeInd * s switch
             {
                 Stance.Industrialize => IndustrializeInvestFrac,

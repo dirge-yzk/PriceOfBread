@@ -637,7 +637,6 @@ public static class EconomyStep
     /// </summary>
     internal static void PayOwnerRent(World? world, Region region, Producer s, double rent, Coefficients coef)
     {
-        if (Instruments.On && world is not null && s.IsRgo) Instruments.LandbaseRgoRent(world, region, s, rent);   // LandbaseRgoRent〔履歴 EconomyStep.cs#66〕
         // その後は〈凍結×持ち分−今の地代の正の部分〉を受け手の差分へ積む。〔履歴 EconomyStep.cs#67〕
         double? fz = null;
         if (world is not null && world.LandTaxBasisFixed && s.IsRgo)

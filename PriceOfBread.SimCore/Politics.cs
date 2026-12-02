@@ -526,7 +526,6 @@ public static class Politics
         w.FactionRevolts++;
         best.Rejections += 1;
         Polity target = NearestPolity(best.Ideo);
-        if (Instruments.On) Instruments.PrdfRevolt(w, (int)target);
         if (RaiseRevolt(w, best.Region, target))
         {
             w.RevoltingFaction = best;

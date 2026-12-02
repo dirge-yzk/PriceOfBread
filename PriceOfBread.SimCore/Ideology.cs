@@ -25,7 +25,6 @@ public static class Ideologies
         if (!(privLoss >= 0 && privLoss <= 1)) privLoss = 0;
         var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w, true);
         int dSeen = 0;
-        var prds = Instruments.On ? Instruments.PrdsBegin(w, eraSoc, eraComm, dCoord, dLawGap) : null;
         var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
         Region? splitRegion = null; double fCult = 0;
         foreach (var (rg, p) in w.AllPopsWithRegion())
@@ -69,11 +68,8 @@ public static class Ideologies
                 double royalSupply = p.Closed ? royalPrivilege : (p.IsModernElite ? royalPatronage : 0);
                 if (royalSupply > 0) r[10] += cons * royalSupply;
             }
-            var shadow = prds is null ? default : Instruments.PrdsShadow(prds, r, mil);
             Normalize(r);
-            if (prds is not null) Instruments.PrdsAdd(prds, p, r, mil, shadow.T, shadow.ShadowAxis, shadow.SumRaw);
         }
-        if (prds is not null) Instruments.PrdsEnd(prds);
         w.Cost[CostLedger.ParticipationPops] += dSeen;
     }
 
