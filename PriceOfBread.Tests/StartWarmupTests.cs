@@ -25,10 +25,10 @@ internal static class StartWarmupShared
     /// <summary>★(388) 開幕の国庫と国債の規則（world.json の treasuryMonths／govDebtToGdpYear）を外し、絶対額（国庫 20,000・英仏蘭は国債 500,000）を置いた盤面
     /// ＝規則のない国の旧の経路（助走が国庫と国債を動かさない）を、何もしない機構にならない非零の値で見る。規則のある国の置き方は OpeningFiscalRuleTests が見る。</summary>
     // ★(1234) c125ts：読むだけの試験が同じ盤面を作り直していた＝既定の助走・規則なしの助走・助走なしの 4 つを 1 回ずつ作って共有する（書き換える試験・進める試験は使わない）。
-    internal static readonly System.Lazy<MultiNationSim> WarmedDefault = new(() => { var s = Build(); s.StartWarmup(); return s; });
-    internal static readonly System.Lazy<MultiNationSim> BareDefault = new(() => Build());
-    internal static readonly System.Lazy<MultiNationSim> WarmedRuleless = new(() => { var s = BuildRuleless(); s.StartWarmup(); return s; });
-    internal static readonly System.Lazy<MultiNationSim> BareRuleless = new(() => BuildRuleless());
+    internal static readonly System.Lazy<MultiNationSim> WarmedDefault = new(() => { var s = Build(); s.StartWarmup(); return SharedRunGuard.Register("StartWarmupShared.WarmedDefault", s); });
+    internal static readonly System.Lazy<MultiNationSim> BareDefault = new(() => SharedRunGuard.Register("StartWarmupShared.BareDefault", Build()));
+    internal static readonly System.Lazy<MultiNationSim> WarmedRuleless = new(() => { var s = BuildRuleless(); s.StartWarmup(); return SharedRunGuard.Register("StartWarmupShared.WarmedRuleless", s); });
+    internal static readonly System.Lazy<MultiNationSim> BareRuleless = new(() => SharedRunGuard.Register("StartWarmupShared.BareRuleless", BuildRuleless()));
 
     internal static MultiNationSim BuildRuleless(ulong seed = 1789UL)
     {
@@ -354,7 +354,10 @@ public class StartWarmupTests4
         }
     }
 
+    // (1579) c178zh：同じ process の中で同じ種を 2 回回して比べるだけの決定論の試験＝FullLength へ移した。同じ事は合流の腕 Z（素の 5 種・計器つき 10 種を基準の成績表とバイト比較）と savetest（同じ版の往復）が
+    //   別の経路で確かめている。FullLength の段は他の全ての組の後に走るが、段の壁は InstrumentsTests の長い 1 本が決める（同じ段のクラスは並列）＝壁は増えない。
     [Fact]
+    [Trait("Category", "FullLength")]
     public void 助走は決定論的で助走後の本編も再現する()
     {
         // 同じ種なら助走→本編まで完全に一致する（助走で凍結/解凍するフラグが状態を汚していない証拠）。
