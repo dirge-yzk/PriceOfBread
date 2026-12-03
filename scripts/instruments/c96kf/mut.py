@@ -1,3 +1,4 @@
+# (1584) 対象の一部は消えた＝M1 の old は 5ae3b7ea0 (1577) で消え・M4 のファイルは SimCore/Instruments/ へ移った。M2・M3 は今の木にある。今の木では全部は動かない（記録が指す道具なので残す）。
 # (1024) c96kf 突然変異の適用（バイトで読み書き）。使い方：python mut.py <木> <M1|M2|M3|M4|M5>
 import sys
 tree, m = sys.argv[1], sys.argv[2]

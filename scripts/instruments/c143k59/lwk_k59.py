@@ -1,3 +1,4 @@
+# (1584) 対象は 0a3cbd4de (1578) で消えた＝femp_s の列 oldStruct（この台本は femp_s の差の行を使う）。今の木の生では動かない（記録が指す道具なので残す）。
 # (1356) c143k59 記録の読み手（読むだけ・門にしない）：femp_s の差の行（oldStruct−newStruct＞0.01）の国×四半期で、lwk_s の partShare と workEngineIndex を平均する。
 #   法の段に届く国×年の数（6 大国の内訳つき）も数える。種の番号はファイルの名から取る。python lwk_k59.py <生のフォルダ>
 import sys, os, re, glob
