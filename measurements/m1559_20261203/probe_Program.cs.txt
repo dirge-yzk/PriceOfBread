@@ -1,0 +1,39 @@
+// (1559) c175sc 使い捨ての probe：旗 0 の軌道（今の木）の四半期末ごと・国ごとに、州の上限で外れる州の数と、同じ盤面で旗 0／旗 1 の近代化の信号（ModernizeReturnShare）を並べる。
+// 州の数と工業化度は州の欄を probe が自分で数える（エンジンの適格の関数を呼ばない）。信号だけはエンジンの public の関数を、旗を切り替えて同じ盤面で 2 回呼ぶ（新÷旧）。
+using PriceOfBread.SimCore;
+int s0 = int.Parse(args[0]), ns = int.Parse(args[1]), Q = int.Parse(args[2]); string outDir = args[3];
+Directory.CreateDirectory(outDir);
+Parallel.For(0, ns, new ParallelOptions { MaxDegreeOfParallelism = ns }, i =>
+{
+    ulong seed = (ulong)(s0 + i);
+    var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+    foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+    sim.StartWarmup();
+    using var o = new StreamWriter(Path.Combine(outDir, $"sc_s{seed}.tsv"));
+    o.WriteLine("seed\tq\tyear\tnation\tnReg\tnElig1\tnElig0\tnGe5\tmaxTot\tmaxProd\tsig0\tsig1");
+    for (int q = 0; q < Q; q++)
+    {
+        sim.StepQuarter();
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World; var c = w.Coef;
+            int nReg = 0, e1 = 0, e0 = 0, g5 = 0; double mt = 0, mp = 0;
+            foreach (var r in w.Regions)
+            {
+                nReg++;
+                if (!(r.CapitalEnabled && r.InvestorPopIndex >= 0)) continue;
+                e1++;
+                if (r.TotalIndustrialization < 5.0) e0++; else g5++;
+                if (r.TotalIndustrialization > mt) mt = r.TotalIndustrialization;
+                if (r.ProductiveIndustrialization > mp) mp = r.ProductiveIndustrialization;
+            }
+            double keep = c.StateInvestCapOff;
+            c.StateInvestCapOff = 0; double s0v = w.ModernizeReturnShare();
+            c.StateInvestCapOff = 1; double s1v = w.ModernizeReturnShare();
+            c.StateInvestCapOff = keep;
+            o.WriteLine($"{seed}\t{q}\t{w.Year}\t{w.SelfPower?.Name ?? w.Region.Name}\t{nReg}\t{e1}\t{e0}\t{g5}\t{mt:R}\t{mp:R}\t{s0v:R}\t{s1v:R}");
+        }
+    }
+    o.Flush();
+});
+Console.WriteLine("done");

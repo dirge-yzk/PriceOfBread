@@ -1,0 +1,54 @@
+Roster Industrialization 非コメント行 World.cs: b137 7 → 今 7
+  TechLevel: b137 2 → 今 2
+Roster Industrialization 非コメント行 Coefficients.p08: b137 1 → 今 1
+  TechLevel: b137 0 → 今 0
+new MoneyStock( SimCore: 65
+route_anchors World.cs の鍵の行:
+68:World.cs	Transfer((this, null), (this, voters, voice), amount, TreasuryCat.OtherOut);	選挙の買収(国庫→有権者)	
+69:World.cs	Transfer((this, null), (this, labor, unit ??= [1.0]), pay, TreasuryCat.FactoryBuild);	国営工場の建設の工賃(国庫→労働者)	
+70:World.cs	Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);	国営工場の払い下げ(資本家→国庫)
+WriterRatchetTests の World.cs/StateInvest/Modernize:
+TechLevelRemovalTests:
+Roster Allowed:
+47:        ("Industrialization", "SimCore", "Coefficients.cs", 1),
+63:        ("Industrialization", "SimCore", "World.cs", 7),
+㉜ 試験の読み手:
+PriceOfBread.Tests/BuildingGoodBundleTests.cs:231:    /// <summary>国庫の近代化投資の按分の重み（World.StateInvestWeight）
+PriceOfBread.Tests/BuildingGoodBundleTests.cs:241:            head = w.Coef.StateInvestCapOff > 0 ? 1.0 : Math.Max(0, w.Coef.IndustryInvestR
+PriceOfBread.Tests/BuildingGoodBundleTests.cs:243:            return w.StateInvestWeight(r);
+PriceOfBread.Tests/DormantIdentityTests.cs:350:        "AiModernizeFromReturn",      // (591) 恒等の線 gc5：AI の近代化投資の信
+PriceOfBread.Tests/FlagBake1282Tests.cs:26:        UtilityAgent.ChooseStance(w, out var bd);
+PriceOfBread.Tests/IndustrializationReaderTests.cs:111:        Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Hea
+PriceOfBread.Tests/IndustrializationReaderTests.cs:115:        r.Industrialization = c.IndustryInvestRegionCap + 1.0;
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:106:        Assert.Equal(0.0, w.ModernizeReturnShare());
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:113:        Assert.Equal(5.0 * 0.41666666666666663 / 9.0, w.ModernizeReturnShare(), 12);
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:116:        Assert.Equal(0.41666666666666663, w.ModernizeReturnShare(), 12);
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:119:        Assert.Equal(0.41666666666666663 / 2.0, w.ModernizeReturnShare(), 12);
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:134:        w1.IndustrialFrontier = 0; double a1 = UtilityAgent.AutoModernizationFrac(w1,
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:135:        w1.IndustrialFrontier = 50; double b1 = UtilityAgent.AutoModernizationFrac(w1
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:143:        Assert.True(UtilityAgent.AutoModernizationFrac(w2, 0) > 0, "工業化度 3.0 
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:145:        Assert.Equal(0.0, UtilityAgent.AutoModernizationFrac(w3, 0));
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:151:        // Apply（AI）と AutoModernizationFrac（NullAgent の既定式）が同
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:157:        Assert.Equal(UtilityAgent.AutoModernizationFrac(w, fs), w.ModernizationFrac, 
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:184:        UtilityAgent.ChooseStance(w, out var bd);
+PriceOfBread.Tests/ModernizeReturnAndScoreTests.cs:189:        UtilityAgent.ChooseStance(w1, out var bd1);
+PriceOfBread.Tests/MultiNationTests.cs:428:    // 背景：Simulation.QuarterStart が**プレイヤー国を含む全国**へ毎四半期 A
+PriceOfBread.Tests/MultiNationTests.cs:457:        // NullAgent の国も含めて従来どおり毎期 AutoModernizationFrac に上書き
+PriceOfBread.Tests/PolicyPoliticsTests.cs:948:        Assert.NotEqual(UtilityAgent.Stance.Militarize, UtilityAgent.ChooseStance(w, out _)); 
+PriceOfBread.Tests/RetiredNameRosterTests.cs:18:            @"\b(TotalIndustrialization|ProductiveIndustrialization|MeanIndustrialization|In
+PriceOfBread.Tests/StateInvestCapOffTests.cs:42:        bool e0 = w.StateInvestEligible(r); double w0 = w.StateInvestWeight(r);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:44:        Assert.True(r.TotalIndustrialization > w.Coef.IndustryInvestRegionCap, "前提が崩
+PriceOfBread.Tests/StateInvestCapOffTests.cs:45:        bool e9 = w.StateInvestEligible(r); double w9 = w.StateInvestWeight(r);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:58:        Assert.True(w.StateInvestEligible(r));
+PriceOfBread.Tests/StateInvestCapOffTests.cs:59:        Assert.Equal(5.0 * (50 / 2.3969), w.StateInvestWeight(r), 9);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:61:        Assert.False(w.StateInvestEligible(r));
+PriceOfBread.Tests/StateInvestCapOffTests.cs:62:        Assert.Equal(0.0, w.StateInvestWeight(r));
+PriceOfBread.Tests/StateInvestCapOffTests.cs:72:        double a = w.StateInvestWeight(r);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:74:        double b = w.StateInvestWeight(r);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:76:        double z = w.StateInvestWeight(r);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:88:        SetInd(r1, 0.0); double a = w1.StateInvestWeight(r1);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:89:        SetInd(r1, 9.0); double b = w1.StateInvestWeight(r1);
+PriceOfBread.Tests/StateInvestCapOffTests.cs:95:        Assert.Equal(3.0, w0.StateInvestWeight(r0), 12);
+PriceOfBread.Tests/TechLevelRemovalTests.cs:116:        UtilityAgent.ChooseStance(w, out var level);
+PriceOfBread.Tests/TechLevelRemovalTests.cs:118:        UtilityAgent.ChooseStance(w, out var off);
+PriceOfBread.Tests/WarThemeTests.cs:648:        UtilityAgent.ChooseStance(uk, out var bd);

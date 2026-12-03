@@ -132,7 +132,8 @@ public sealed partial class Coefficients
     public Share SpreadLiteracyFull = new(0.5);       // 0.5＝読み書きできる者が人口の過半（AI の置き・確証なし）
     public double SpreadNeedFascismDecline = 1;       // 0＝今の式（危機×人々の闘争度）
     public double TechProductivityBracketOff = 0;     // World.TechProductivity の技術の括弧を whOut×union だけにする
-    public double IndustryInvestRegionCap = 5.0;        // 州の上限＝この工業化度に達した州は AI の近代化の信号（World.StateInvestEligible）の適格から外れ、巨大建造物の直接の足しもこれで切る
+    public double IndustryInvestRegionCap = 5.0;        // 州の上限＝この工業化度に達した州は AI の近代化の信号（World.StateInvestEligible）の適格から外れ、重み（World.StateInvestWeight）は上限までの余地を掛ける（旗 StateInvestCapOff=1 では読まれない）
+    public double StateInvestCapOff = 1;                // (1559) c175sc 1（既定）＝国営の投資の州の上限と余地を消す（適格は資本と投資家だけ・重みは建設の束の手当だけ・技術水準と工業化度の段 6）
     public double FascismCrisisSlumpRef = 0.20;   // 恐慌の物差し＝GDPドローダウンがこれで満額（0.20＝−20%＝史実の大恐慌級）＝ファシズムの発見の必要性（危機）
     public Share FascismCrisisLeftRef = new(0.30);    // 左派の脅威の物差し＝社会主義＋共産主義のシェアがこれで満額＝同上
     public double WarWearinessKeepPerMonth = 0.97;   // 非交戦国厭戦の月次残存率

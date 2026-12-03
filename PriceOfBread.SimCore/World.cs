@@ -1644,15 +1644,15 @@ public sealed class World
     /// <summary>
     /// 〔履歴 World.cs#258〕
     /// </summary>
-    internal bool StateInvestEligible(Region r) => r.CapitalEnabled && r.InvestorPopIndex >= 0 && r.TotalIndustrialization < Coef.IndustryInvestRegionCap;
+    internal bool StateInvestEligible(Region r) => r.CapitalEnabled && r.InvestorPopIndex >= 0 && (Coef.StateInvestCapOff > 0 || r.TotalIndustrialization < Coef.IndustryInvestRegionCap);   // 旗 StateInvestCapOff=1：州の上限で外さない（適格は資本と投資家だけ）
 
     /// <summary>
-    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝上限までの余地×建設材の手当（4材の最小在庫÷必要量）。〔履歴 World.cs#259〕
+    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝上限までの余地×建設材の手当（4材の最小在庫÷必要量）。旗 StateInvestCapOff=1（既定）では余地を掛けず手当だけ。〔履歴 World.cs#259〕
     /// </summary>
     internal double StateInvestWeight(Region r)
     {
         double cap = Coef.IndustryInvestRegionCap;
-        double head = Math.Max(0, cap - r.TotalIndustrialization);   // 上限までの余地＝これ以上は積めない州へ注がない
+        double head = Coef.StateInvestCapOff > 0 ? 1.0 : Math.Max(0, cap - r.TotalIndustrialization);   // 旗 0：上限までの余地／旗 1：1.0＝重みは手当だけ（束の財の番号が範囲外の枝は等しい重み 1.0）
         if (head <= 0) return 0;
         var co = Coef;
         int sg = co.SteelGoodId, mg = co.MachineGoodId, cg = co.CementGoodId, lg = co.LumberGoodId;
