@@ -1,0 +1,24 @@
+(1584) c179zn 事前登録（道具・注と文書だけ・木 9c5875741）
+
+[1] 種類：注とコメントだけの線（key が z）。予言＝世界は変わらない・.cs と Tests のコードは 0 行。ident とフルスイートは回さない（ビルドと ㉘ の束だけ）。合流は IL の比べで腕 Z を省ける。
+    使う量＝計算量 0（腕を回さない）。
+
+[2] 項と見込み（9c5875741 で確かめた結果）
+ a. 台帳 §1 の S23（docs/機能の台帳.md:51）の状態＝すでに〈(1074) で確かめた〉＝済みで閉じる（0 分）。
+ b. S26-40（:1204）の印＝〈—（ColonialResources・ColonialAccess は消した＝(1251) c127kc・47e2c4fa1）〉と名と SHA がすでにある（SimCore に両名 0 件を grep で確かめた）＝済みで閉じる。門 1b 通る。
+ c. S12-H006d（:983）の印＝〈UrbanHeadroom(〉の行は消えた＝(1207) c121uh・47d6f1ab5〉と固有の字ですでにある（SimCore の Meritocracy.cs に UrbanHeadroom 0 件）。門 1c 通る＝済みで閉じる。
+ d. scripts/instruments/c169zg/ledger_gate.py・readers.py の頭＝(1567) c176zl の注（c171zb を使う）がすでにある＝済みで閉じる。
+ e. Simulation.cs の StepMineralDeposits の注＝DesiredOutput がすでにある＝済みで閉じる（コードは触らない）。
+ f. 古い突然変異の台本 6 本の頭に 1 行の注（約 20 分）。対象が消えたコミットは git log -S で確かめた物だけ書く。
+    mut_lk.py：旗 TradeBuyFillsStockGap と BuyPriceQty の gapOn 引数＝cf327077f (1577) で消えた。
+    c96kf/mut.py：M1 の old＝5ae3b7ea0 (1577)・M4 のファイルの道（SimCore/InstrumentsPxstep.cs は Instruments/ へ移った）。M2・M3 は今の木にある。
+    c70id/mut854.py：check で old が 0 回の ID＝D1 D2 E6a〜E6d MM6 NL1 NL3b NL3c NS1〜NS4（注の書き換え 3ac59a20d (1113)・MM は 074f81278 (1168) の焼き込みが原因の疑い）。
+    c111rb/mutate_rb.py：F1 の old（旗の宣言の既定 0）＝5e432585b (1137) で点火して消えた。
+    c143k59/femp_k59.py・lwk_k59.py：femp_s の列 oldStruct＝0a3cbd4de (1578) で消えた（台本は列を読むので今の木の生では動かない）。
+ g. 台帳の門 scripts/instruments/c171zb/ledger_gate.py は 9c5875741 のままで落ちる（門 1＝S02-H003 の引けない錨 1・門 6＝S22-H039・H041 は 5 の束）。この線の行は触らないので件数は増減しない予言（引けない錨 1・門 6 の記録 6 行は同じ）。
+
+[3] 足す試験＝なし（注だけ）。ソースを走査する番人の点検（㉘）：触る物は scripts の .py の頭の行だけで .cs は 0 行＝書き換える件数の予言 0。.py の注に GoodIdGuardTests が走査する財の名の字を書かない。
+
+[4] 他の線との重なり：hr・th・dr の持ち主の一覧と、この線が触る scripts/instruments/c176lk・c96kf・c70id・c111rb・c143k59 は重ならない（dr は scripts/instruments/dc と c179dr だけ）。docs/機能の台帳.md は触らない（a〜c は済み）。
+
+[5] 宣言（ident.sh の旗）＝なし。合流の腕 Z が IL 一致なら採る。
