@@ -32,6 +32,7 @@ SubsistenceStage2	1	旗	72	74	f6ad79b3c (870)
 ElecFillIrreversibility	1	旗	32	34	e86bd0400 (182) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 GridShareIntoElecFill	1	旗	175	177	09b377499 (1557)
 FertilityBase	1	重み	-	-	-
+FertilityIndTermOff	1	旗	175	177	c175fi (1558)
 FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-
 LordReligionStake	1	旗	99	101	01701aca8 (1048)
