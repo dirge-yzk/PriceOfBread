@@ -18,6 +18,7 @@ public class DormantIdentityTests
     /// <summary>★ここに並ぶのは「休眠0で入れた器」＝点火時にこの表からも外す（＝表そのものが休眠の一覧になる）。</summary>
     private static readonly string[] DormantZeroFields =
     [
+        "FactorySlots",                // (1587) c180fv 工場の器＝工場の Scale を席に替え、能力を席の労働÷素の l にする旗（0＝今の形・1 ビットも変わらない・番人 FactorySlotTests）。点火は波182 以後の挙動の線。
         // ★PaySalesToProducerBook（(1228) c124bk 記帳の線）は 2026-11-19 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は PaySalesProducerBookTests の T1・T4 の旗 0 の段）。
         // ★LordReligionStake・LordIntermediaryStake は 2026-11-11 (1048) c99db に 1 で**点火**＝この表から外した（旗 0 の経路の番人は LordstatD1aTests の D1a_2）。
         // ★GoldRushEmergent は 2026-09-04 に 1.0 で**点火**（J-005）＝この表から外した。

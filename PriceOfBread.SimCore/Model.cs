@@ -693,6 +693,8 @@ public sealed class Region
     public int NationalizedMask;
     public double SeizureChill;
     public double OldVintageCapital;
+    /// <summary>(1587) 旗 FactorySlots の席の置きを済ませたか。助走の後（か助走の無い世界の最初の月の後）に 1 回だけ置く＝済みを Scale や頭数の値から言い切れないので欄に持つ（セーブに載る）。</summary>
+    public bool SlotsPlaced;
     public double StrandedVintage;
     public double TotalIndustrialization => Industrialization + OldVintageCapital;
     public double ProductiveIndustrialization => Industrialization + OldVintageCapital - StrandedVintage;

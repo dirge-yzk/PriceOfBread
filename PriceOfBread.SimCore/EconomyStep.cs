@@ -705,6 +705,8 @@ public static class EconomyStep
         // 〔履歴 EconomyStep.cs#77〕
         bool warmFrozen = world?.WarmupFrozen == true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
         bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 〔履歴 EconomyStep.cs#79〕
+        if (eqOn && coef.FactorySlots > 0) FactoryEquipment.PlaceSlots(region, coef);   // (1587) 旗 FactorySlots：助走の無い世界の席の置き（置き済みなら何もしない）
+        bool slotsOn = eqOn && FactoryEquipment.SlotsActive(coef, region);   // (1587)
         var scratch = RentScratch(ng, np, region.Pops.Count);
         // 目覚めた月は眠りの間に止めた平滑の量を極限へ追いつかせる。〔履歴 EconomyStep.cs#81〕
         var sleep = scratch.Sleep;
@@ -819,6 +821,7 @@ public static class EconomyStep
             if (sleep[pi] == 2) s.LaborWeight = rentR * sellR;   // LaborWeight〔履歴 EconomyStep.cs#105〕
             else s.LaborWeight = PoliticalQuantities.Toward(s.LaborWeight, rentR * sellR, coef.SupplyAdjustSpeed);
             if (eqOn && s.Bankrupt && FactoryEquipment.Eligible(s)) { prodW[pi] = 0; continue; }   // FactoryEquipment〔履歴 EconomyStep.cs#106〕
+            if (slotsOn && FactoryEquipment.Eligible(s)) { prodW[pi] = 0; continue; }   // (1587) 旗 FactorySlots：工場は席の労働で能力が決まる＝割り当ての重みの輪の外
             prodW[pi] = s.LaborWeight * s.Scale;
             if (Catalog.IsLaborGood(s.GoodId)) continue;   // 労働力・高度労働力の生産者は配分競争の外（階級全体が役務を算出し、工場が市場で買う）
             laborTotalW[s.LaborPopIndex] += prodW[pi];
@@ -831,6 +834,7 @@ public static class EconomyStep
             double dep = coef.IndDepreciation;
             region.Industrialization *= 1.0 - dep;
             region.OldVintageCapital *= 1.0 - dep;   // dep〔履歴 EconomyStep.cs#110〕
+            if (slotsOn) FactoryEquipment.DepreciateSlots(region, dep);   // (1587) 旗 FactorySlots：民間の席も同じ率で減価（国営の分は減らない）
         }
 
         // 主食(Staple)の good.Id ルックアップ（豊作/不作は主食RGO産出と自給にのみ効く）。役務(Service)も同様に索引。
@@ -950,8 +954,11 @@ public static class EconomyStep
                 double u = s.Output / demand;
                 boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
             }
+            if (slotsOn && FactoryEquipment.Eligible(s)) { s.Capacity = FactoryEquipment.SlotCapacity(s, boost); s.HeadsLastMonth = s.Scale; }   // (1587) 旗 FactorySlots：席の能力（素の l で割る）・席の頭数＝Scale
+            else {
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
             s.HeadsLastMonth = region.Pops[lp].Size * fraction;   // ★(519→524) 能力の式の頭数（Size×fraction）の控え＝書くだけ（線 sm の欄と書き手だけを持ち込んだ・能力の式は触らない）。読み手は旗 UnionBargaining が正のときの UnionBargaining の前走査と上乗せだけ
+            }
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc;   // (1575) S08-047
@@ -1960,7 +1967,8 @@ public static class EconomyStep
             double privateIndGain = built * privateIndPerConstruction;   // privateIndGain〔履歴 EconomyStep.cs#292〕
             if (!warmFrozen)
             {
-                if (eqOn) FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL);   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
+                if (eqOn && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.DistributeSlots(region, coef, built, costL);   // (1587) 旗 FactorySlots：席の増え＝建った束÷B（Renormalize しない）
+                else if (eqOn) FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL);   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
                 region.Industrialization += privateIndGain;
                 region.CumPrivateIndustrialization += privateIndGain;   // privateIndGain〔履歴 EconomyStep.cs#294〕
             }

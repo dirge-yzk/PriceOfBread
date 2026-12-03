@@ -571,6 +571,7 @@ public sealed class MultiNationSim
         }
         _calendarFrozen = false;
         DiplomacyFrozen = prevDiplomacy;
+        foreach (var n in Nations) if (n.World.Coef.FactorySlots > 0) foreach (var r in n.World.Regions) FactoryEquipment.PlaceSlots(r, n.World.Coef);   // (1587) 旗 FactorySlots：助走の終わりの席の置き
         // 助走中に生まれた国は無い（外交凍結＝戦争も分離独立も起きない）が、Nations が伸びても添字が壊れないよう長さで守る
         for (int i = 0; i < Nations.Count; i++)
         {

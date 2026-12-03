@@ -842,6 +842,8 @@ public sealed class Simulation
     }
 
     // 役務（サービス財）の係数：労働力＝工場の投入。賃金は労働市場の価格で決まる（生産が先→売って収入の設計）。
+    /// <summary>(1587) 席 1 つ（人 1 単位）の月の労働力＝LaborProductivity×FullChainProductivityScale。旗 FactorySlots の能力の式が読む。</summary>
+    internal const double SlotLaborPerHead = LaborProductivity * FullChainProductivityScale;
     private const double LaborProductivity = 1.0;  // 工場労働者1人あたりの労働力算出の基準（×FullChainProductivityScale＝工場と同じ規模感。工業化・技術の倍率にも乗る）
 
 
