@@ -2067,8 +2067,7 @@ public sealed class Simulation
         }
         World.FoodFill = PoliticalQuantities.Toward(prevFood, rawFill, c.FoodFillSmoothing);
         // 扶養力：医療(乳児生存)で増、都市化(少子化)で減、過重労働で微減、主食不足で減（飢饉）＝人口転換＋マルサス。
-        double avgInd = 0; int actN = 0;
-        double indPopSum = 0, indPopWeight = 0;   // 人16：工業化度の人口加重（Σ Ind×rpop / Σ rpop）＝非加重 avgInd を置換
+        // 〔履歴 Simulation.cs#275〕〔履歴 Simulation.cs#278〕〔履歴 Simulation.cs#284〕＝工業化度の平均（avgInd）は出生の項ごと (1572) で焼いて消えた。
         double sanitSum = 0, sanitPop = 0;   // 衛生（上下水道+石鹸+電化）の人口加重。施設の無い世界は各 Fill 既定で sanitation=1.0=中立（較正温存）
         double arableSum = 0, ruralSum = 0;   // 人2b 空き土地の扶養力（下のlandRoom）：耕地と農村人口の全国集計。ArableLand≥1e8（未設定＝較正/最小世界）は除外＝厳密恒等
         // FoodAnchorNetImport で輸入を分子へ算入する（適用は下）。〔履歴 Simulation.cs#274〕
@@ -2076,9 +2075,7 @@ public sealed class Simulation
         double stapleOutput = 0;   // 人2：全active州の主食(Staple)実産出量の合計（Σ Market[主食].LastProduced）。耕地×農業技術×豊凶を既に内包した「実食料産出量」＝扶養力の食料アンカーの分子。FoodOutputAnchorProduction=0では未使用（読むだけ・挙動非依存）
         foreach (var r in World.Regions)
         {
-            avgInd += r.TotalIndustrialization; actN++;   // 扶養力の工業化項＝立っている資本の総量（新旧合計＝ヴィンテージ休眠時は恒等。〔履歴 Simulation.cs#275〕
             double rpop = r.SumPopulation();
-            indPopSum += r.TotalIndustrialization * rpop; indPopWeight += rpop;
             double rsanit = r.Sanitation(c);
             sanitSum += rsanit * rpop; sanitPop += rpop;
             // 人2：この州の主食RGO産出を合計（LastProduced＝需要非クランプの実産出。regionLandFactor[耕地逓減]×農業生産性×HarvestFactor×WeatherBandFactor×CropHealth を既に内包＝「耕地×技術×豊凶の代理」）。
@@ -2096,10 +2093,6 @@ public sealed class Simulation
             }
             stapleOutput += r.LastSubsistenceOutput;   // LastSubsistenceOutput〔履歴 Simulation.cs#277〕
         }
-        if (actN > 0) avgInd /= actN;
-        // 人16（工業化度の人口加重）：非加重avgInd（空の辺境州の追加で出生率/扶養力が変わる）を人口加重平均へブレンド。〔履歴 Simulation.cs#278〕
-        double indPopWeighted = indPopWeight > 1e-9 ? indPopSum / indPopWeight : avgInd;
-        avgInd += (indPopWeighted - avgInd);
         double sanitation = sanitPop > 1e-9 ? sanitSum / sanitPop : 1.0;
         // 人2（扶養力の食料産出アンカー・大改修スカフォールド→本実装）：現行は capacity＝初期人口(baseline)×有界乗数束のため天井が約2.5倍で 19世紀の人口爆発（英4倍/米23倍）が構造的に不能。〔履歴 Simulation.cs#279〕
         double foodRatioConsumption = foodNeed > 1e-9 ? foodMet / foodNeed : 1.0;   // 消費ベース（需要クランプ・現行経路）
@@ -2127,7 +2120,6 @@ public sealed class Simulation
             ? c.LandRoomFertilityWeight * Math.Max(0, arableSum / ruralSum - 1.0) : 0;
         // 無上限だと米は西部解錠後 landRoom≈3.7＝出生倍率4.7倍→年6.4%成長（史実3.09%・生物学的上限約4%）。〔履歴 Simulation.cs#283〕
         landRoom = Math.Min(landRoom, c.LandRoomFertilityCap);
-        // 出生の項は avgInd のまま（出生の設計 9-2 の持ち物）。〔履歴 Simulation.cs#284〕
         double capacity = capacityBaseline * (1 + c.HealthcareCapacityBonus * healthcare + c.HealthFillCapacityBonus * doctorCare
                                         - c.UrbanCapacityPenalty * World.UrbanShare + c.FoodCapacityWeight * (World.FoodFill - 1.0)
                                         + c.SanitationCapacityWeight * World.UrbanShare * (sanitation - 1.0)) * WorkHoursCapacity(World.WorkHoursValue, c);   // WorkHoursCapacity〔履歴 Simulation.cs#285〕
@@ -2147,7 +2139,7 @@ public sealed class Simulation
         // 出生率＝基礎−女性識字−所得/発展(工業化度)。識字は教育経路、工業化は所得/都市化経路で、医療(死亡率低下＝capacity)の後に遅れて効く＝二段階の人口転換（B-4）。
         // U3：空き土地(landRoom)＝辺境出生ブースト。FertilityBase以上へ引き上げ（クランプ上限も同じだけ上げる）＝米西部の高出生を扶養力天井でなく出生側で表現。landRoom=0で厳密恒等。
         double landFertBoost = c.FertilityBase * landRoom;
-        double fertility = PoliticalQuantities.ClampOr(c.FertilityBase + landFertBoost - c.FertilityLitSlope * Math.Max(0, femaleLit - c.FertilityLitOnset) - (c.FertilityIndTermOff > 0 ? 0.0 : c.FertilityIncomeSlope * avgInd), c.FertilityFloor, c.FertilityBase + landFertBoost, c.FertilityFloor);   // (1558) 旗 FertilityIndTermOff>0 で工業化の項を外す。fertility〔履歴 Simulation.cs#290〕
+        double fertility = PoliticalQuantities.ClampOr(c.FertilityBase + landFertBoost - c.FertilityLitSlope * Math.Max(0, femaleLit - c.FertilityLitOnset), c.FertilityFloor, c.FertilityBase + landFertBoost, c.FertilityFloor);   // fertility〔履歴 Simulation.cs#290〕
         // 人7（出生率倍率の死亡側混線の解消）：ロジスティック純増 net＝PopGrowthRatePerMonth×fertility×… なので、totalDeaths＝totalBirths−net の両項が fertility 比例。〔履歴 Simulation.cs#291〕
         double net = c.PopGrowthRatePerMonth.Value * pop * (1.0 - pop / capacity);   // ロジスティック：均衡＝扶養力へ収束（出生−死亡の純）。fertility の死亡側寄与は無い（出生側だけが fertility を持つ）
         World.DiagFertility = fertility; World.DiagLandRoom = landRoom;   // DiagFertility〔履歴 Simulation.cs#292〕

@@ -58,8 +58,6 @@ public sealed partial class Coefficients
     public double FertilityLitSlope = 0.55;      // 女性の識字で出生率が下がる幅＝人口転換の因果（女子教育→少子化。多産側の加速は医療＝死亡率低下が担当）
     public double FertilityFloor = 0.5;          // 出生率の下限（先進社会でも人口は緩やかに増える）
     public double FertilityLitOnset = 0.1;       // 出生率が下がり始める女性識字の開始点（初等識字は出生率に効かない＝中等教育から。実証準拠）
-    public double FertilityIncomeSlope = 0.15;   // 所得/発展（工業化度）で出生率が下がる幅（B-4）＝都市化・所得上昇の少子化
-    public double FertilityIndTermOff = 1;       // (1558) c175fi 旗：>0 で出生率の工業化の項（上の幅×工業化度）を外す＝工業化度の廃止の段 5・置き換えなし（本当の道は 9-2）。既定 1（2026-12-03・挙動の線）・0＝旧の式（段 9 で旗ごと焼く）
     public RatePerYear CrudeBirthRatePerYear = new(0.035);        // 粗出生率（年率・19世紀の実証値≈3-4%）
     // === 人口忠実度ラウンド（2026-08-21）＝「英が増えず（×1.68・帯2.6-4.3）仏が増えすぎる（×2.39・帯1.25-1.7）」の構造修正 ===
     public double DoctorHealthcareSubstitute = 0.5;
