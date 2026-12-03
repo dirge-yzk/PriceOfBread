@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1351) 計器 femp_s の番人（読むだけ）。盤面を試験の中で置く：州ごとの賃金保持と参加率の欄を直に置き、Instruments.Quarter が書く行を読む。
-/// 期待は係数の既定値（FemalePartBase 0.4・FemalePartProperty 0.7・FemaleNeedWeight 0.5）から手計算のリテラルと、試験が自分で数える人口の重み。</summary>
+/// 期待は係数の既定値（FemalePartBase 0.4・FemaleNeedWeight 0.5）から手計算のリテラルと、試験が自分で数える人口の重み。</summary>
 [Collection("Instruments")]
 public class FempInstrumentTests
 {
@@ -38,17 +38,16 @@ public class FempInstrumentTests
         Assert.True(Math.Abs(expect - actual) <= 1e-9, $"{what} 期待 {expect}・実際 {actual}");
 
     [Theory]
-    [InlineData(0.5, 0.55, 0.4)]
-    [InlineData(1.0, 0.7, 0.4)]
-    [InlineData(0.0, 0.4, 0.4)]
-    public void 賃金保持が一様なら旧の構造値は基礎と財産権の線分上で新は基礎(double retention, double oldExpect, double newExpect)
+    [InlineData(0.5, 0.4)]
+    [InlineData(1.0, 0.4)]
+    [InlineData(0.0, 0.4)]
+    public void 賃金保持が一様なら新の構造値は基礎(double retention, double newExpect)
     {
         var (h, rows) = Write(sim => { foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { r.WomenWageRetention = retention; r.FemaleParticipation = 0.123; } });
         Assert.Equal(2, rows.Count);   // 対照：2 国の行
         foreach (var row in rows)
         {
             Near(retention, Col(h, row, "retention"), "retention");
-            Near(oldExpect, Col(h, row, "oldStruct"), "oldStruct");
             Near(newExpect, Col(h, row, "newStruct"), "newStruct");
             Near(0.123, Col(h, row, "actualStruct"), "actualStruct");
             Near(0.5 * retention, Col(h, row, "distressMax"), "distressMax");
@@ -58,7 +57,7 @@ public class FempInstrumentTests
     [Fact]
     public void 州の賃金保持が違えば人口の重みで加重する()
     {
-        double[] expectOld = new double[2], expectRet = new double[2];
+        double[] expectRet = new double[2];
         var (h, rows) = Write(sim =>
         {
             for (int k = 0; k < sim.Nations.Count; k++)
@@ -72,7 +71,7 @@ public class FempInstrumentTests
                     if (s > 0) { sz += s; ret += s * rt; }
                 }
                 Assert.True(sz > 0 && i >= 2, "前提：国に人口のある州が 2 つ以上");
-                expectRet[k] = ret / sz; expectOld[k] = 0.4 + 0.3 * expectRet[k];
+                expectRet[k] = ret / sz;
                 Assert.NotEqual(0.5, Math.Round(expectRet[k], 3));   // 対照：州数で割る平均と人口加重が違う盤面
             }
         });
@@ -80,7 +79,6 @@ public class FempInstrumentTests
         for (int k = 0; k < 2; k++)
         {
             Near(expectRet[k], Col(h, rows[k], "retention"), "retention 加重");
-            Near(expectOld[k], Col(h, rows[k], "oldStruct"), "oldStruct 加重");
         }
     }
 }

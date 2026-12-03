@@ -6,7 +6,6 @@ TargetStockFloor	1	重み	-	-	-
 CatchupAbsorptionBlend	1	重み	-	-	-
 InnovationEliteSubstitute	1	重み	-	-	-
 HigherEduNeedPerEducated	0	重み	-	-	-
-PromotionGateHigherEdu	0	重み	-	-	-
 ModernizationToHigherEdu	0	重み	-	-	-
 RecruitDestByVacancy	1	旗	130	132	85e21046c (1270)
 NonElectiveSeatsEmpty	1	旗	105	107	7451d1eee (1099)
