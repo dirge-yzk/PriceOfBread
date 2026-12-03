@@ -437,6 +437,7 @@ public static partial class Instruments
             double price = hasLabor ? r.Markets[Catalog.LaborId].Price : 0;
             double headsR = 0;
             double elecGate = Catalog.ElectricityId < r.Markets.Length ? Discovery.GoodGate(r, Catalog.ElectricityId) : 0;   // 電力を持つ世界でなければ 0（本体の elecOn）
+            bool steamGate = c.EnergyPerOutput > 0 && Catalog.CoalId < r.Markets.Length && Discovery.SteamPower(r.Discovered);   // 本体の steamOn
             foreach (var p in r.Producers)
             {
                 int lp = p.LaborPopIndex;
@@ -453,7 +454,9 @@ public static partial class Instruments
                 // (1578) 電化の買いの見込み＝本体（EconomyStep の電化の意思決定）と同じ条件：電力が解禁・電力の値段より ElecBoost×財の値段が高い（今の電化の充足は条件に入れない）
                 if (p.BuysLabor && p.GoodId != Catalog.ElectricityId && elecGate > 0 && (uint)p.GoodId < (uint)r.Markets.Length
                     && c.ElecBoost * r.Markets[p.GoodId].Price > c.ElecPerOutput * r.Markets[Catalog.ElectricityId].Price) bst[0] += p.Output * c.ElecPerOutput;
-                if (p.BuysLabor && p.GoodId != Catalog.CoalId && p.GoodId != Catalog.ElectricityId && p.SteamFill > 0) bst[1] += p.Output * c.EnergyPerOutput * System.Math.Max(0, 1.0 - p.ElecFill);
+                // (1583) 蒸気の買いの見込みも本体（EconomyStep の蒸気動力の意思決定）と同じ条件：steamOn（EnergyPerOutput＞0・石炭の財を持つ・蒸気機関を発見）・SteamBoost×財の値段＞EnergyPerOutput×石炭の値段（今の蒸気化の充足は条件に入れない）
+                if (steamGate && p.BuysLabor && p.GoodId != Catalog.CoalId && p.GoodId != Catalog.ElectricityId && (uint)p.GoodId < (uint)r.Markets.Length
+                    && c.SteamBoost * r.Markets[p.GoodId].Price > c.EnergyPerOutput * r.Markets[Catalog.CoalId].Price) bst[1] += p.Output * c.EnergyPerOutput * System.Math.Max(0, 1.0 - p.ElecFill);
                 if (p.EffFill > 0)
                 {
                     int chosen = -1; double bp = double.MaxValue;
