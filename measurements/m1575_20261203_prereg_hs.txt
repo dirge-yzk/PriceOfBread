@@ -139,3 +139,19 @@
 - 低③（呼んだ行を鍵にする計器の行のずれ）：合流が計器の表を行の鍵で比べるときは名だけで比べる。Diplomacy.cs は SetDependency・RemoveDependency の callerLine の鍵が、基線から約 +60〜+70 行ずれる。CapitalMarket.cs も Step を StepCore に分けた分だけずれる。
 - 持ち主の範囲の外で触った行（後半の分）：Instruments/InstrumentsWar.cs（器 3 行）・InstrumentsCenter.cs（1 行）・InstrumentsRulePower.cs（1 行）・BilateralMarket.cs の ClearScratch の中（NameRanks の 20 行・:249 の下）と :747 の下の 1 行。tb と dl の行には重ならない見込み。
 - 腕 Z に渡す宣言：挙動の線＝腕 Z の対象外。--tests-delta +10（ReuseCacheGuardTests の 10 本）。--grown-ok・--added-tables・--cost-allow は無し。
+
+## 13. 追記（2026-12-03・フルスイート 1 回目〔木 3972c7263〕の赤 7 本の区分・直す前）
+- CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る：試験のバグではない。エンジンの誤り。
+  - Projection の歩の表を歩の頭（同期の前）で開いていたため、開幕の月に OpeningNavalShares→ArmyShape.Compute が艦の播種の前の盤面で表を埋めていた。そのまま StepWars の押しに使われた。
+  - 使い捨ての木の調べ：表を通す時に直の値と比べると、仏→英 0.483（表）／0.029（直）、英→仏 0.483／0.937。
+  - 直し：表を開く所を StepCore の同期（SyncPowers・OpeningNavalShares）の後へ移す。試験は変えない。
+  - 直した木で CollapsePeaceTests 13 本と ReuseCacheGuardTests 10 本が緑。直す前の形（表を同期の前に開く）はこの試験が赤＝突然変異 μ12 にあたる（フルスイート 1 回目の赤がその記録）。
+  - これはフルスイートの赤を見た後のエンジンの変更。⑭ の〈形の変え直し〉に 1 回と数える（この線は腕を回さないので、腕の出力を見た後の変更ではない）。
+- MandateWallStockCapTests・ReformPathTests（D1・P7）：試験のバグ（★(743) の区分＝反射の引数の数）。
+  - S06-098 で Government.Move の末に既定 null の引数 share が増え、反射の Invoke の引数の数が合わなくなった。
+  - 直し：Invoke に null を 1 つ足す（3 か所）。Assert の文と閾値は変えない。旧の盤面に番人を固定する形には当たらない（Move の働きは share が null なら旧のまま）。
+- OnDoubleReadScanTests：走査の番人の許可表の名の移し。CapitalMarket.cs の Step を StepCore に分けたので、鍵の名を `CapitalMarket.cs::StepCore#0` へ移す。読みの数 11 は同じ。
+- WriterRatchetTests（2 行・★(749) 軌道の件数を写しただけの番人）：自分の木（直した木）の 1 種 40 四半期の実測で取り直す。
+  - ClaimProducers 2116→1868（−11.7%）。S11-051 で PaySales が売り手の候補だけを見る＝見る生産者が減った。
+  - DeadProdZeroPop 189317→196161（+3.6%）。軌道の件数。
+- SimCore が変わったので、フルスイートを回し直す（⑤′）。
