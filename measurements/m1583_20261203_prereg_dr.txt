@@ -1,0 +1,41 @@
+(1583) c179dr 事前登録（恒等の線）  書き手 Claude Sonnet 5.5  2026-12-03  基線 m1580（9c5875741）
+種類：恒等（世界は変わらない）。腕は回さない（合流 (1585) の腕 Z が判定する）。
+
+[1] 予言
+- 成績表（素の 5 種・計器つき 10 種・S11）と .cost は m1580 とバイトで一致（名乗り行の SOURCE-HASH を除く）。
+- 計器の表の差は宣言した列だけ：rule_s の 9 列・dcont_s の 4 列が消える。pricecost の表は steam 側の数え方が変わる列（coalBoostEstQty と、それから導く列）だけが動きうる＝宣言する。
+- 宣言（ident.sh の旗の字のまま）：
+  --removed-cols rule_s:tgtStateShare rule_s:tgtLocalShare rule_s:tgtForeignShare rule_s:tgtUngovShare rule_s:tgtRuleDelivery rule_s:nowRule1GtRule0 rule_s:tgtRule1GtRule0 rule_s:stepResidual rule_s:tgtStateReachIndex dcont_s:partOldK dcont_s:clusterCountOld dcont_s:clusterAvgMilOldIndex dcont_s:milSumOldK
+  --known-extra pricecost の表の列（steam 側：coalBoostEstQty・その導出列）。ident.sh は --rewritten-tables を受けない（(1580) の記録）。
+  --tests-delta（DiscontentReaderTests の partOldK の 2 行を消す・RuleOnsetInstrumentTests に変えは無し・InstrumentsPricecostTests に 2 本足す）
+  エンジン（World・Region・Pop・Producer の欄と値）は 0 行。Fiscal.cs は局所関数を外へ出すだけ（式と足す順は同じ）。
+
+[2] 消す物と残す物
+(a) S06-026 Fiscal.cs:215 MetallicStandardGate（局所の static）→ 同じ型の private static へ出す・字下げを直す。呼び 2 か所（:198・:213）は同じ。浮動小数の式は 1 文字も変えない。
+    読み手の grep：scripts/instruments/c132df・c138df の mut_apply.py が呼びの行の文字列（PRE・POST）を持つ＝呼びの行は変えない。
+(b) I03-031 InstrumentsRule.cs：試験 RuleOnsetInstrumentTests:187 が RuleTargetRaw・RuleOldStep、:202〜213 が RuleOldTarget・RuleNormalize・RuleDeliveryOf を直に呼ぶ（エンジン Politics.cs:932〜938 の 1 歩の予言＝機構の試験）。
+    →関数は残す：RuleOldTarget・RuleOldStep・RuleTargetRaw・RuleForeignSumOf・RuleNormalize・RuleDeliveryOf・RuleCrowdMilitancy（InstrumentsCede も使う）。名前は〈旧い〉だが式は今のエンジンの式＝改名しない（試験の名に触れない）。
+    →消す：rule_s の 9 列（tgtStateShare・tgtLocalShare・tgtForeignShare・tgtUngovShare・tgtRuleDelivery・nowRule1GtRule0・tgtRule1GtRule0・stepResidual・tgtStateReachIndex）と、それだけが使う RuleOldTargetCells・RuleTargetShares・tgtStateReach の積算・RuleRegPrev・RulePrevStore・RuleOldTargetHeaderText の 9 列分。
+    →残す：nowRuleDelivery（scripts/instruments/c115sv/paper_sv.py:81・r1162/soldier0.py:45 が名前で読む）。見出しは RuleOldTargetHeaderText を "\tnowRuleDelivery" にし、P1 の 9 列（RuleInstrumentTests P1の9列が末尾）の手前に置く。
+    読み手の grep（列の名ごと）：tgt* の 8 名・nowRule1GtRule0・stepResidual・tgtStateReachIndex を scripts・docs/*.md・Tests・Runner・measurements/m1528_20261202/s11_tables.txt（表の名だけ）で数えた＝名で読む台本は 0（nowRuleDelivery だけ 2 本）。位置で読む台本は無い（読み手は見出しの名の辞書）。POB_COEF・SaveGame の名前の表には無い（計器の列）。
+(c) I03-032 InstrumentsDiscontent.cs：dcont_s の 4 列 partOldK・clusterCountOld・clusterAvgMilOldIndex・milSumOldK と、oldCl・partOld・pOld・nOld/avgOld/msOld の積算を消す。
+    読み手：scripts/instruments/dc/an1_dcont.py:56〜59・an2_stop.py:71〜76（同じコミットで直す）・an4_aim.py:51・r1094/freq.py:77（閉じた線の台本＝頭の注に〈(1583) 以後の生には無い列〉と書く）・PriceOfBread.Tests/DiscontentReaderTests.cs:189・:252（partOldK の Near 2 行＝消えた列の検査を消すだけ・partNewK などの検査は残す）。
+    m1096/ledger1096.py・r1094/mk_ledger.py・docs/機能の台帳.md の partOldK は文字（読み取りではない）。
+(d) Pricecost steam 側 InstrumentsPricecost.cs:456：旧は p.SteamFill＞0（今の蒸気化の充足）で数える。本体 EconomyStep.cs:1291・:1325〜1326 は〈steamOn（EnergyPerOutput＞0・石炭の財を持つ・蒸気機関を発見）かつ BuysLabor かつ SteamBoost×財の値段＞EnergyPerOutput×石炭の値段〉の月に買う。(1578) で直した電化の側（:455）と同じ型の計器の誤り。計器だけを直す（エンジンは 0 行）。浮動小数の式は本体と同じ形（掛けて比べる）。
+    この変更は計器の値を変える（恒等ではなく計器の宣言つき）＝計器は結果を変えない（Instruments.On は決定論の外・T11 が名指した欄のビットで確かめる）。
+(e) ⑳(a) T22（InstrumentsPricecostTests.cs:211）に〈電力の解禁なし（Discovered を全て false）・採算の内・ElecFill＞0〉の盤面を足して 0 を期待。steam 側に同じ型の T23 を足す（採算の外で SteamFill＞0＝0／採算の内で SteamFill＝0＝数える／蒸気機関の未発見＝0）。
+(f) docs/機能の台帳.md の該当行（I03-031・I03-032・S06-026 に当たる行）を〈消した＋コミット〉に。scripts/instruments/c171zb/ledger_gate.py で確かめる。
+入れない物：CapitalMarket.cs・旗の行（hr）・th の試験のファイル・I01-001・Pop.MilWar・旗の群 4 行・S02-062・App・Display・Runner・ident.cfg。
+
+[2'] 他の線との重なり
+hr：CapitalMarket.cs・p06:106・IndustrializationReaderTests・DormantIdentityTests:58・flag_life.tsv:102＝重ならない。th：ClearingScopeTests・MultiNationTests・ReuseCacheGuardTests＝重ならない。zn：docs/機能の台帳.md の S23 :51・S12-H006d :983・S26-40＝私は別の行だけ。c179zn の mut 台本の頭の注＝私は触れない。InstrumentsPricecostTests・RuleOnsetInstrumentTests・DiscontentReaderTests は私だけ。
+
+[3] 足す試験と突然変異
+- T22 の新しい盤面（電力の解禁なし・採算の内・ElecFill＞0 → electricityBoostEstQty＝0）。μ1：elecGate>0 を消す＝赤。
+- T23（steam）：上の 3 盤面。μ2：steam の条件を SteamFill＞0 へ戻す＝赤。
+- 結果は measurements/m1583_20261203/mutation.txt。
+- ソースを走査する番人（㉘）：消すのは計器の列と局所関数の位置。IndustrializationReaderTests・UnitTypeTests・WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・DormantIdentityTests が走査する語（工業化度の読み手・new MoneyStock(・表の鍵の行）に触れない。書き換える件数の予言＝0 件。Fiscal.cs の行がずれる＝行番号を鍵にする表（[CallerLineNumber]）は Fiscal.cs の計器の呼び（Instruments.BondRate など）が鍵を持つかを build 後に確かめる（持つなら腕 Z の既知の揺れとして宣言する）。
+- 浮動小数の順序が変わる箇所：無し（式を写さず移すだけ・steam 側は掛け算と比べだけで本体と同じ形）。紙の台本で旧と新の食い違い 0。
+
+[4] 腕は合流の腕 Z で回す（素の 5 種・計器つき 10 種が m1580 と全行一致・宣言だけの差）。[5] 判定が〈恒等〉なら採る。
+試験：先端の木でフルスイート 1 回（split_suite.sh・SKIPINS=1）。
