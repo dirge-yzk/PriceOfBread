@@ -38,3 +38,6 @@ m1594 事前登録（波181・線 c181sq・(1594)・恒等：高速化の残り�
 [追記 2026-12-04・腕の前]
  c の置き場を変えた：EventLog を partial にし（Diplomacy.cs の 1 語だけ・行数は動かない）、入口と取り込み器は新しい PriceOfBread.SimCore/EventLogLine.cs に置く。理由＝Diplomacy.cs の SetDependency・RemoveDependency は [CallerLineNumber] の鍵を持つ＝行がずれると計器の表の鍵が変わる（Diplomacy.cs の行は 1 行も動かさない）。
  InterestGroups.cs・Parliament.cs には鍵つきの口（GiveGold・Investors・PaySales・Procure・SetDependency・RemoveDependency・TakeGold・Transfer）の呼びが 0（grep）＝行がずれても鍵は動かない。
+
+[結果 2026-12-04]
+ 入れた 3 項（a・b・c）。未着手は [2-2] の表のまま（次の波へ）。フルスイート（split_suite・SKIPINS=1）：分けた形で問題なし・失敗 0・和 3386（合格 3384・スキップ 2＝既存の 1 本ほか）・FullLength 7 本緑・savetest OK・leakhunt 完走・list と一致。突然変異 3 本は赤（mutation.txt）。
