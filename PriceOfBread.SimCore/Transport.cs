@@ -13,21 +13,20 @@ public static class Transport
         w.ShipCapacity = System.Math.Max(0, w.ShipCapacity * (1 - c.TransportDecay));
         double target = Target(w, c);
         double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
-        BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], target * railGate, rail: true, 1.0, rm);
-        const double era = 1.0;   // 時代係数は恒等 1
+        BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], target * railGate, rail: true, rm);
         double shipBefore = w.ShipCapacity;
-        var (shipAdd, steamAdd) = BuyToward(w, c, c.ShipGoodIds, target, rail: false, era);
+        var (shipAdd, steamAdd) = BuyToward(w, c, c.ShipGoodIds, target, rail: false);
         if (shipAdd > 0)
         {
             double s = (w.ShipSteamShare.Value * shipBefore + steamAdd) / w.ShipCapacity;
             w.ShipSteamShare = new Share(s >= 0 ? System.Math.Min(1.0, s) : 0.0);
         }
-        if (c.ShipFuelRate > 0) BuyShipFuel(w, c, era);
+        if (c.ShipFuelRate > 0) BuyShipFuel(w, c);
     }
 
     internal static double Target(World w, Coefficients c)
     {
-        double target = w.TotalPopulation * c.TransportTargetPerPop;
+        double target = PreRailCapacity(w, c);
         if (c.ThreatRailTargetWeight > 0 && w.SecurityThreatOwnMass > 1e-9)
         {
             double threatRatio = w.SecurityThreat / w.SecurityThreatOwnMass;
@@ -112,9 +111,9 @@ public static class Transport
         to.ShipCapacity = tot;
     }
 
-    private static void BuyShipFuel(World w, Coefficients c, double era)
+    private static void BuyShipFuel(World w, Coefficients c)
     {
-        double totalWant = c.ShipFuelRate * era * (w.ShipCapacity - Colonial.OccupiedShipCapacity(w)) * w.ShipSteamShare.Value;
+        double totalWant = c.ShipFuelRate * (w.ShipCapacity - Colonial.OccupiedShipCapacity(w)) * w.ShipSteamShare.Value;
         if (!(totalWant > 1e-9)) return;
         int regCount = 0;
         foreach (var r in w.Regions) if ((r.MerchantPopIndex >= 0 || r.InvestorPopIndex >= 0)) regCount++;
@@ -130,7 +129,7 @@ public static class Transport
         }
     }
 
-    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, double era, Instruments.RailMonth? rm = null)
+    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, Instruments.RailMonth? rm = null)
     {
         double addTotal = 0, addSteam = 0;
         bool byReg = rail && c.RailByRegion > 0;
@@ -180,7 +179,7 @@ public static class Transport
                 continue;
             }
             double steamGate = rail ? 0.0 : Discovery.GoodGate(r, c.ShipTier2GoodId);
-            double steamMult = c.ShipTier2CapMult * steamGate / era;
+            double steamMult = c.ShipTier2CapMult * steamGate;
             int pick = -1;
             if (!rail)
             {
@@ -195,7 +194,7 @@ public static class Transport
                     if (steam && c.ShipFuelRate > 0)
                     {
                         var (fuelG, fuelQty) = Colonial.ChooseFuelGood(r, c, 1.0);
-                        cost += c.ShipFuelRate * era * r.Markets[fuelG].Price * fuelQty / c.TransportDecay;
+                        cost += c.ShipFuelRate * r.Markets[fuelG].Price * fuelQty / c.TransportDecay;
                     }
                     if (pick < 0 || cost < best) { pick = gi; best = cost; }
                 }

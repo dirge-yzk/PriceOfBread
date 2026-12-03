@@ -27,13 +27,12 @@ public static class Colonial
             double pw = cr.SumPopulation() / colUnitPop;
             AccumUpkeep(ccr.Lat, ccr.Lon, pw);
         }
-        const double era = 1.0;   // 時代係数は恒等 1（Coefficients.EraFactor は 1.0 を返す＝係数 EraColonyCoal は (1154) で削除）
         double steam = w.ShipSteamShare.Value;
-        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(r, c.ShipTier2GoodId) / era;
+        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(r, c.ShipTier2GoodId);
         if (steamMult > 1.0) shipBurden *= (1.0 - steam) + steam / steamMult;
         w.ColonialShipBurden = shipBurden;
         w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0);
-        double coalWant = c.ShipFuelRate * era * steam * OccupiedShipCapacity(w);
+        double coalWant = c.ShipFuelRate * steam * OccupiedShipCapacity(w);
         var (fuelG, fuelWant) = ChooseFuelGood(r, c, coalWant);
         BuyUpkeepGood(w, r, fuelG, fuelWant);
         if (c.ColonialUnrestHomeWeight > 1e-9)
