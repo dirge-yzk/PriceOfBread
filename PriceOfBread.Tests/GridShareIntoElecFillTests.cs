@@ -64,7 +64,8 @@ public class GridShareIntoElecFillTests
         var (w, r) = Ran(T1Flag, want * CutRatio);
         Assert.Equal(want, r.LastElecWant);   // 盤面は決定的（同じ望み）
         double ration = r.Markets[Catalog.ElectricityId].LastRation.Value;
-        Assert.True(ration > 0, $"前提：電力の配給率 {ration}");
+        // 前提：配給率は 1＝期待がエンジンの送電の比から独立している（腕の前の反証役の低の指摘 3）
+        Assert.True(ration >= 1 - 1e-12, $"前提：電力の配給率 {ration} が 1 でない");
         double expected = w.Coef.FillInertia.Value * ration * CutRatio;
         int n = 0;
         foreach (var p in r.Producers)
