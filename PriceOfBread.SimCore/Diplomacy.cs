@@ -1295,8 +1295,18 @@ public sealed class Diplomacy
     // 緊張が高まった同盟は崩れる（強国は同盟相手にも警戒され孤立する）
     private void BreakStrainedAlliances(Coefficients c)
     {
-        for (int i = 0; i < Powers.Count; i++)
-            for (int j = i + 1; j < Powers.Count; j++)
+        // (1575) S05-075 国×国の総当たりをやめ、同盟の集合を回す（鍵の両端の国の並びの位置の昇順＝旧の i<j の走査と同じ順で知らせを書く）
+        if (_alliance.Count == 0) return;
+        var pos = new Dictionary<int, int>(Powers.Count);
+        for (int i = 0; i < Powers.Count; i++) pos.TryAdd(Powers[i].Id, i);
+        var pairs = new List<(int I, int J)>(_alliance.Count);
+        foreach (long k in _alliance)
+        {
+            if (!pos.TryGetValue((int)(k >> 32), out int pa) || !pos.TryGetValue((int)(uint)k, out int pb)) continue;
+            pairs.Add(pa < pb ? (pa, pb) : (pb, pa));
+        }
+        pairs.Sort();
+        foreach (var (i, j) in pairs)
             {
                 var a = Powers[i]; var b = Powers[j];
                 if (HasAlliance(a, b) && Tension(a, b) > c.AllianceBreakTension)
