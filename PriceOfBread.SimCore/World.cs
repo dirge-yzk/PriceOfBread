@@ -1647,7 +1647,7 @@ public sealed class World
     internal bool StateInvestEligible(Region r) => r.CapitalEnabled && r.InvestorPopIndex >= 0 && (Coef.StateInvestCapOff > 0 || r.TotalIndustrialization < Coef.IndustryInvestRegionCap);   // 旗 StateInvestCapOff=1：州の上限で外さない（適格は資本と投資家だけ）
 
     /// <summary>
-    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝上限までの余地×建設材の手当（4材の最小在庫÷必要量）。〔履歴 World.cs#259〕
+    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝上限までの余地×建設材の手当（4材の最小在庫÷必要量）。旗 StateInvestCapOff=1（既定）では余地を掛けず手当だけ。〔履歴 World.cs#259〕
     /// </summary>
     internal double StateInvestWeight(Region r)
     {
