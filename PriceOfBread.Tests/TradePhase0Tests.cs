@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1073) 線 c102tr＝貿易の段 0：R1 (a)(b)（費用を割る数を能力の倍率から分ける・産地の発見の行は開いた時に割る）と、
-/// 計器 tskpair_s（国の組の門の内訳）・tskshadow_s（置き換えの影）・recipeout_s の unitCostIfBprime。事前登録 measurements/m1073_20261112_prereg_tr.txt。
+/// 計器 tskshadow_s（置き換えの影）・recipeout_s の unitCostIfBprime。事前登録 measurements/m1073_20261112_prereg_tr.txt。
 /// R1 の試験は旗 1（EndowmentCostFollowsAbundance＝1）で書く＝旗 0 では割り算を通らないので何も言えない（恒等は ident が見る）。</summary>
 [Collection("Instruments")]
 public class TradePhase0Tests
@@ -121,7 +121,7 @@ public class TradePhase0Tests
         Assert.Contains("unitCostIfBprime", Instruments.RecipeoutHeaderText);
     }
 
-    // ---- 計器 tskpair_s・tskshadow_s
+    // ---- 計器 tskshadow_s
     private sealed class Tab
     {
         public string[] H = []; public List<string[]> R = [];
@@ -147,7 +147,7 @@ public class TradePhase0Tests
         return (dir, () => { Instruments.TsPairAllYears = false; Instruments.NgEveryYears = every0; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } });
     }
 
-    /// <summary>内訳の和＝tradeskip_s の行（買い手の国×財の越境の売り手の門の度数 8 列）・影の組の数＝楔で飛ばす組＋通る組・今の規則で通る組＝xPass・楔 D＝xWedgeD。
+    /// <summary>（tskpair_s の内訳の和の検査は (1570) で表ごと消した。）影の組の数＝楔で飛ばす組＋通る組・今の規則で通る組＝xPass・楔 D＝xWedgeD。
     /// 売り手の国の列を 1 つ落とす・数え損なう変異で赤。</summary>
     [Fact]
     public void Pair_内訳の和はtradeskipの行と一致し_影の組の数が合う()
@@ -155,16 +155,7 @@ public class TradePhase0Tests
         var (dir, restore) = RunInstr(24);
         try
         {
-            var ts = Read(dir, "tradeskip"); var pr = Read(dir, "tskpair"); var sh = Read(dir, "tskshadow");
-            string[] cols = ["xPairs", "xSoldOut", "xCap", "xWedgeA", "xWedgeB", "xWedgeC", "xWedgeD", "xPass"];
-            var sumPair = new Dictionary<(string, string, string), double[]>();
-            foreach (var r in pr.R)
-            {
-                var k = (pr.S(r, "year"), pr.S(r, "nation"), pr.S(r, "good"));
-                if (!sumPair.TryGetValue(k, out var a)) sumPair[k] = a = new double[8];
-                for (int i = 0; i < 8; i++) a[i] += pr.D(r, cols[i]);
-                Assert.NotEqual(pr.S(r, "nation"), pr.S(r, "seller"));   // 越境だけ
-            }
+            var ts = Read(dir, "tradeskip"); var sh = Read(dir, "tskshadow");
             var sumSh = new Dictionary<(string, string, string), double[]>();
             foreach (var r in sh.R)
             {
@@ -180,9 +171,6 @@ public class TradePhase0Tests
                 if (nat == "ALL") continue;
                 var k = (y, nat, good); rows++;
                 double xp = ts.D(r, "xPairs");
-                sumPair.TryGetValue(k, out var a); a ??= new double[8];
-                double[] want = [xp, ts.D(r, "xSoldOut"), ts.D(r, "xCap"), ts.D(r, "xWedgeA"), ts.D(r, "xWedgeB"), ts.D(r, "xWedgeC"), ts.D(r, "xWedgeD"), ts.D(r, "xPass")];
-                for (int i = 0; i < 8; i++) Assert.True(want[i] == a[i], $"{y} {nat} {good} {cols[i]}：tradeskip {want[i]}・tskpair の和 {a[i]}");
                 sumSh.TryGetValue(k, out var s); s ??= new double[3];
                 Assert.True(s[0] == ts.D(r, "xWedge") + ts.D(r, "xPass") && s[1] == ts.D(r, "xPass") && s[2] == ts.D(r, "xWedgeD"), $"{y} {nat} {good} 影の組の数が tradeskip の楔と通るに合わない");
                 if (xp > 0) rowsWithPairs++;
@@ -191,7 +179,7 @@ public class TradePhase0Tests
             Assert.True(rows > 100 && rowsWithPairs >= 10, $"対照：調べた行 {rows}・越境の組のある行 {rowsWithPairs}");
             Assert.True(cross > 0 && pass > 0, "対照：越境の組と通る組がある");
             var tsKeys = ts.R.Select(r => (ts.S(r, "year"), ts.S(r, "nation"), ts.S(r, "good"))).ToHashSet();
-            Assert.True(sumPair.Keys.All(tsKeys.Contains) && sumSh.Keys.All(tsKeys.Contains), "内訳と影の行は全て tradeskip_s の行に対応する");
+            Assert.True(sumSh.Keys.All(tsKeys.Contains), "影の行は全て tradeskip_s の行に対応する");
         }
         finally { restore(); }
     }
