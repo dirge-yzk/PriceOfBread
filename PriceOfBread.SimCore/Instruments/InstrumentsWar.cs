@@ -137,6 +137,7 @@ public static partial class Instruments
     /// <summary>外交の月の歩の頭（または四半期の末）：全ての組の緊張を読む。四半期の最初の月（month%3==0）の頭は前の四半期の末なので読まない。</summary>
     internal static void WarPairSample(Diplomacy d, Coefficients c, int month, bool endOfQuarter)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない（計器の開閉で表の埋まる時点を変えない）
         if (!Tg.War) return;
         if (!endOfQuarter && month % Calendar.MonthsPerQuarter == 0) return;
         var st = WarOf(d);
@@ -252,6 +253,7 @@ public static partial class Instruments
     /// <summary>TryAiSubjugate の CanInvade の評価 1 件（Diplomacy.TryAiSubjugate の CanInvade の呼びと同じ行から）。reason＝CanInvade の戻りの理由（通れば空）。</summary>
     internal static void WarEval(Diplomacy d, Coefficients c, Power great, Power target, string reason)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない（計器の開閉で表の埋まる時点を変えない）
         if (!Tg.War) return;
         if (great.Nation is not { } gw) return;
         var st = WarOf(d);
@@ -293,6 +295,7 @@ public static partial class Instruments
 
     static void WarCallSnapshot(WarEntryAcc acc, Diplomacy d, Coefficients c, World gw, Power great)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない
         double trad = InterestGroups.Blocs(gw).Traditional;
         double soldiers = 0, total = 0;
         foreach (var p in gw.AllPops()) { total += p.Size; if (p.IsSoldier) soldiers += p.Size; }

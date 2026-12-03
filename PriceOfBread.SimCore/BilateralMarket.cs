@@ -248,6 +248,25 @@ public sealed partial class InternationalMarket
 
         public static T[] Fit<T>(ref T[] a, int n) { if (a.Length < n) a = new T[n]; return a; }
         public static T[] FitZero<T>(ref T[] a, int n) { if (a.Length < n) a = new T[n]; else Array.Clear(a, 0, n); return a; }
+        // (1575) S07-053 清算の並べ替えの同値の比べ＝州の名の文字の順位（同じ名は同じ順位＝名の比べと同じ符号）。名の並びが前の清算と同じ参照なら作り直さない
+        public int[] NameRank = []; public string?[] NameRankOf = []; public int NameRankCount = -1;
+        public int[] NameRanks(TrEntry[] tr, int tc)
+        {
+            bool same = NameRankCount == tc;
+            for (int t = 0; same && t < tc; t++) same = ReferenceEquals(NameRankOf[t], tr[t].r.Name);
+            if (same) return NameRank;
+            var names = Fit(ref NameRankOf, tc); var rank = Fit(ref NameRank, tc);
+            var idx = new int[tc];
+            for (int t = 0; t < tc; t++) { idx[t] = t; names[t] = tr[t].r.Name; }
+            Array.Sort(idx, (x, y) => string.CompareOrdinal(names[x], names[y]));
+            for (int k = 0, rk = 0; k < tc; k++)
+            {
+                if (k > 0 && string.CompareOrdinal(names[idx[k]], names[idx[k - 1]]) != 0) rk = k;
+                rank[idx[k]] = rk;
+            }
+            NameRankCount = tc;
+            return rank;
+        }
         public static double[][] FitRows(ref double[][] a, int n, int gc)
         {
             if (a.Length < n) { var b = new double[n][]; Array.Copy(a, b, a.Length); a = b; }
@@ -745,6 +764,7 @@ public sealed partial class InternationalMarket
 
         var sellers = sc.Sellers;
         var buyers = sc.Buyers;
+        var nameRank = sc.NameRanks(tr, tc);   // (1575) S07-053 並べ替えの同値の比べ（州の名の文字の順位）
         var mktOf = ClearScratch.Fit(ref sc.MktOf, tc); var lpOf = ClearScratch.Fit(ref sc.LpOf, tc);
 
         int idleN = c.ClearingIdleSearchQuarters >= 2 && !nations[0].World.WarmupFrozen ? (int)Math.Min(c.ClearingIdleSearchQuarters, 1e6) : 0;
@@ -826,7 +846,7 @@ public sealed partial class InternationalMarket
                 sellers.Add(new Seller(t, lp, availS));
             }
             if (sellers.Count == 0) { ts?.NoSellers(g); continue; }
-            sellers.Sort((a, b) => a.Price != b.Price ? a.Price.CompareTo(b.Price) : string.CompareOrdinal(tr[a.Node].r.Name, tr[b.Node].r.Name));
+            sellers.Sort((a, b) => a.Price != b.Price ? a.Price.CompareTo(b.Price) : nameRank[a.Node].CompareTo(nameRank[b.Node]));   // (1575) S07-053 同値は州の名の文字の順位で比べる（名の比べと同じ符号＝順は旧のまま）
             if (ts is not null) { ts.GoodBegin(sellers.Count); for (int s0 = 0; s0 < sellers.Count; s0++) ts.AddSeller(sellers[s0].Node, sellers[s0].Price); ts.SellerSide(tr, tc, lpOf, mktOf, g, milGood, milExportAcc); }
 
             bool[]? cheapAfter = null;
@@ -852,7 +872,7 @@ public sealed partial class InternationalMarket
                 if (lpB > 1e-9) buyers.Add((t, lpB));
             }
             if (buyers.Count == 0) continue;
-            buyers.Sort((x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : string.CompareOrdinal(tr[x.Node].r.Name, tr[y.Node].r.Name));
+            buyers.Sort((x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : nameRank[x.Node].CompareTo(nameRank[y.Node]));   // (1575) S07-053 同上
             if (swSec is not null) { TimeListsTicks += swSec.ElapsedTicks; swSec.Restart(); CntGoods++; CntBuyers += buyers.Count; }
             var costC = Cost; costC[CostLedger.ClearingRows] += buyers.Count;
             long nEvalLB = 0;

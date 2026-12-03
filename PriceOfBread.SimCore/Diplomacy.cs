@@ -410,24 +410,45 @@ public sealed class Diplomacy
         foreach (var s in Powers) _dependency.Remove(DirKey(s, dependent));   // 従属は1宗主のみ＝他の宗主リンクを外す
         long k = DirKey(suzerain, dependent);
         _dependency.Add(k);
+        _suzOf = null;   // (1575) S05-074 宗主の表を作り直す
         if (depPre is not null) Instruments.DepAfter(this, depPre, callerMember, callerLine);
     }
     public void RemoveDependency(Power suzerain, Power dependent, [System.Runtime.CompilerServices.CallerMemberName] string callerMember = "", [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
     {
         bool insHad = Instruments.On && _dependency.Contains(DirKey(suzerain, dependent));   // (1206) dep_s の外しの行（リンクが在った時だけ）
         _dependency.Remove(DirKey(suzerain, dependent));
+        _suzOf = null;   // (1575) S05-074
         if (insHad) Instruments.DepRemoved(this, suzerain, dependent, callerMember, callerLine);
     }
     public bool IsDependentOf(Power suzerain, Power dependent) => _dependency.Contains(DirKey(suzerain, dependent));
     /// <summary>この国の宗主（従属していなければ null）。</summary>
     public Power? Suzerain(Power dependent)
     {
-        foreach (var s in Powers) if (_dependency.Contains(DirKey(s, dependent))) return s;
-        return null;
+        if (_dependency.Count == 0) return null;   // (1575) S05-074 従属が 0 なら早く戻る
+        if (_suzOf is null || !ReferenceEquals(_suzOfPowers, Powers) || _suzOfCount != Powers.Count || _suzOfDeps != _dependency.Count) BuildSuzerainTable();
+        return _suzOf!.TryGetValue(dependent.Id, out var s) ? s : null;
+    }
+
+    /// <summary>(1575) S05-074 従属の番号→宗主（旧の〈国の並びで最初に鍵を持つ国〉と同じ選び）。従属の付け外し・国の並びの数が変われば作り直す。セーブに載らない。</summary>
+    [System.NonSerialized] private Dictionary<int, Power>? _suzOf;
+    [System.NonSerialized] private List<Power>? _suzOfPowers;
+    [System.NonSerialized] private int _suzOfCount, _suzOfDeps;
+    private void BuildSuzerainTable()
+    {
+        var t = new Dictionary<int, Power>();
+        foreach (var s in Powers)
+            foreach (long k in _dependency)
+            {
+                if ((int)(k >> 32) != s.Id) continue;
+                int did = (int)(uint)k;
+                t.TryAdd(did, s);   // 国の並びで最初の宗主（旧の走査と同じ）
+            }
+        _suzOf = t; _suzOfPowers = Powers; _suzOfCount = Powers.Count; _suzOfDeps = _dependency.Count;
     }
     public IEnumerable<Power> DependentsOf(Power suzerain)
     {
         // 鍵がある国は旧の走査のまま（国の並びの順）。〔履歴 Diplomacy.cs#77〕
+        if (_dependency.Count == 0) yield break;   // (1575) S05-074 従属が 0 なら早く戻る
         bool any = false;
         foreach (long k in _dependency) if ((int)(k >> 32) == suzerain.Id) { any = true; break; }
         if (!any) yield break;
@@ -764,7 +785,7 @@ public sealed class Diplomacy
                     SyncFleet(p, nw, c, denom, soldiersNow);   // SyncFleet〔履歴 Diplomacy.cs#111〕
                 }
             }
-            (p.Culture, p.Religion) = MajorityCultureReligion(nw);   // 主流文化/宗教＝州ラベルの人口加重多数派（緊張の差分化に使う）
+            (p.Culture, p.Religion) = MajorityCultureReligion(nw, RegionPopsThisStep(nw));   // (1575) S05-070 州の人口の和は歩の中で 1 回（保護の和と同じ表）。 主流文化/宗教＝州ラベルの人口加重多数派（緊張の差分化に使う）
             SyncBasinPresence(p, nw, c);   // 03手順6：海盆別プレゼンス（D1＝レバーなし・交易シェアで自動）
             p.ArmySkillMul = Military.SkillCombatMultiplier(nw.ArmySkill, c);   // ArmySkillMul〔履歴 Diplomacy.cs#112〕
             p.NavySkillMul = Military.SkillCombatMultiplier(nw.NavySkill, c);
@@ -784,6 +805,13 @@ public sealed class Diplomacy
 
     public void Step(Coefficients c, int month)
     {
+        _regPopStep = new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);   // (1575) S05-070 州の人口の和の表は歩の中だけ（歩の外は毎回数える）
+        try { StepCore(c, month); }
+        finally { _regPopStep = null; }
+    }
+
+    private void StepCore(Coefficients c, int month)
+    {
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
         if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
         // opening〔履歴 Diplomacy.cs#115〕
@@ -793,6 +821,7 @@ public sealed class Diplomacy
         // 経済を持つ国は軍/GDP/財庫を毎月同期（抽象的な外国は静的値のまま）
         SyncPowers(c);
         if (opening) OpeningNavalShares(c);
+        using var proj = new ProjectionStep(this);   // (1575) S06-087 歩の中だけ Projection を国の組ごとに 1 回求めて使い回す。開くのは同期（艦・軍・開幕の播種）の後＝同期の前の盤面を表に入れない
         StageTimer.Lap(ref lapD, StageTimer.DipSync);
 
         // MonthsPerQuarter〔履歴 Diplomacy.cs#117〕
@@ -1031,14 +1060,34 @@ public sealed class Diplomacy
     }
 
     // === 緊張の差分化（民族/宗教/法の隔たり）＝陣営化の駆動。〔履歴 Diplomacy.cs#135〕
-    internal static (string culture, string religion) MajorityCultureReligion(World w)
+    /// <summary>(1575) S05-070 州ごとの人口の和（歩の中で国ごとに 1 回・州の並びが変われば作り直す・歩の外〔表が null〕は毎回数える）。主流の札（SyncPowers）と保護の和（AffinityTensions）が読む。セーブに載らない。</summary>
+    [System.NonSerialized] private Dictionary<World, (Region[] Regs, double[] Pop)>? _regPopStep;
+    internal double[] RegionPopsThisStep(World nw)   // internal＝番人（ReuseCacheGuardTests.T9）
+    {
+        var regs = nw.Regions;
+        if (_regPopStep is not null && _regPopStep.TryGetValue(nw, out var e) && e.Regs.Length == regs.Count)
+        {
+            bool same = true; for (int i = 0; i < regs.Count; i++) if (!ReferenceEquals(e.Regs[i], regs[i])) { same = false; break; }
+            if (same) return e.Pop;
+        }
+        var ra = regs.ToArray(); var pop = new double[ra.Length];
+        for (int i = 0; i < ra.Length; i++) { double s0 = 0; foreach (var pp in ra[i].Pops) s0 += pp.Size; pop[i] = s0; }
+        if (_regPopStep is not null) _regPopStep[nw] = (ra, pop);
+        return pop;
+    }
+
+    internal static (string culture, string religion) MajorityCultureReligion(World w) => MajorityCultureReligion(w, null);
+
+    /// <summary>(1575) S05-070 <paramref name="regionPop"/>＝州ごとの人口の和（w.Regions と同じ並び・null＝ここで数える）。</summary>
+    internal static (string culture, string religion) MajorityCultureReligion(World w, double[]? regionPop)
     {
         var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>();
         bool homeOnly = w.Coef.ColonyLabelsFromData > 0;   // 植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
-        foreach (var r in w.Regions)
+        for (int ri = 0; ri < w.Regions.Count; ri++)
         {
+            var r = w.Regions[ri];
             if (homeOnly && r.Tier == RegionTier.Colonial) continue;
-            double pop = 0; foreach (var p in r.Pops) pop += p.Size;
+            double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
             if (pop <= 0) continue;
             if (r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
             if (r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
@@ -1047,10 +1096,11 @@ public sealed class Diplomacy
         if (homeOnly && w.Coef.MajorityLabelTierOrder > 0 && (ct.Count == 0 || rt.Count == 0))
         {
             bool needC = ct.Count == 0, needR = rt.Count == 0;
-            foreach (var r in w.Regions)
+            for (int ri = 0; ri < w.Regions.Count; ri++)
             {
+                var r = w.Regions[ri];
                 if (r.Tier != RegionTier.Colonial) continue;
-                double pop = 0; foreach (var p in r.Pops) pop += p.Size;
+                double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
                 if (pop <= 0) continue;
                 if (needC && r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
                 if (needR && r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
@@ -1112,9 +1162,11 @@ public sealed class Diplomacy
             if (!protector) continue;
             // ProtectorGrievance の走査を国ごとに 1 回＝活性州の人口の和と、州の宗教ごとの部分和（どちらも州の登録順に足す）
             double total = 0; Dictionary<string, double>? byRel = null;
-            foreach (var r in nw.Regions)
+            var rpop = RegionPopsThisStep(nw);   // (1575) S05-070 主流の札と同じ表（歩の中で 1 回）
+            for (int ri = 0; ri < nw.Regions.Count; ri++)
             {
-                double pop = 0; foreach (var pp in r.Pops) pop += pp.Size;
+                var r = nw.Regions[ri];
+                double pop = rpop[ri];
                 if (pop <= 0) continue;
                 total += pop;
                 if (string.IsNullOrEmpty(r.Religion)) continue;   // 旧は相手の宗教（空でない）と一致したときだけ足した＝空の州は誰とも一致しない
@@ -1249,8 +1301,18 @@ public sealed class Diplomacy
     // 緊張が高まった同盟は崩れる（強国は同盟相手にも警戒され孤立する）
     private void BreakStrainedAlliances(Coefficients c)
     {
-        for (int i = 0; i < Powers.Count; i++)
-            for (int j = i + 1; j < Powers.Count; j++)
+        // (1575) S05-075 国×国の総当たりをやめ、同盟の集合を回す（鍵の両端の国の並びの位置の昇順＝旧の i<j の走査と同じ順で知らせを書く）
+        if (_alliance.Count == 0) return;
+        var pos = new Dictionary<int, int>(Powers.Count);
+        for (int i = 0; i < Powers.Count; i++) pos.TryAdd(Powers[i].Id, i);
+        var pairs = new List<(int I, int J)>(_alliance.Count);
+        foreach (long k in _alliance)
+        {
+            if (!pos.TryGetValue((int)(k >> 32), out int pa) || !pos.TryGetValue((int)(uint)k, out int pb)) continue;
+            pairs.Add(pa < pb ? (pa, pb) : (pb, pa));
+        }
+        pairs.Sort();
+        foreach (var (i, j) in pairs)
             {
                 var a = Powers[i]; var b = Powers[j];
                 if (HasAlliance(a, b) && Tension(a, b) > c.AllianceBreakTension)
@@ -3133,6 +3195,38 @@ public sealed class Diplomacy
     /// 戦力投射係数：攻者Xが防者Yへ陸軍戦力を届ける効率。〔履歴 Diplomacy.cs#356〕
     /// </summary>
     public double Projection(Power x, Power y, Coefficients c)
+    {
+        if (_projStep is { } pc)
+        {
+            long pk = DirKey(x, y);
+            if (pc.TryGetValue(pk, out double pv)) return pv;
+            pv = ProjectionCore(x, y, c);
+            pc[pk] = pv;
+            return pv;
+        }
+        return ProjectionCore(x, y, c);
+    }
+
+    /// <summary>(1575) S06-087 外交の歩（<see cref="Step"/> の 1 回・同期の後から歩の終わりまで）の Projection の表。歩の外は null（毎回求める）。歩の中で艦・戦争・州が動いても作り直さない（次の歩の頭で空にする）。セーブに載らない。</summary>
+    [System.NonSerialized] private Dictionary<long, double>? _projStep;
+
+    /// <summary>(1575) 歩の表の器（using で閉じると前の値へ戻す）。開く時に新しい空の表を置く＝歩をまたいで持ち越さない。</summary>
+    internal readonly struct ProjectionStep : System.IDisposable
+    {
+        private readonly Diplomacy _d; private readonly Dictionary<long, double>? _prev;
+        internal ProjectionStep(Diplomacy d) { _d = d; _prev = d._projStep; d._projStep = new Dictionary<long, double>(); }
+        public void Dispose() => _d._projStep = _prev;
+    }
+
+    /// <summary>(1575) 計器の器：計器が Projection（と FrontPush・WarScale を通した呼び）を引く間は歩の表を外す。表は最初に引いた時点の値を返すので、計器が先に埋めると後のエンジンの読みが変わる＝計器の開閉で世界が変わる。閉じると前の表へ戻す。</summary>
+    internal readonly struct ProjectionBypass : System.IDisposable
+    {
+        private readonly Diplomacy _d; private readonly Dictionary<long, double>? _prev;
+        internal ProjectionBypass(Diplomacy d) { _d = d; _prev = d._projStep; d._projStep = null; }
+        public void Dispose() => _d._projStep = _prev;
+    }
+
+    private double ProjectionCore(Power x, Power y, Coefficients c)
     {
         if (x.Nation is not { } xw) return c.HomeDefenseBonus;   // 抽象標的＝自領で戦う＝投射せず地の利
         var (tlat, tlon) = TargetPoint(x, y);

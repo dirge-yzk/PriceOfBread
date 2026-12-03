@@ -310,9 +310,7 @@ public static class SeaGraph
         int cfg = (suezOpen ? 2 : 0) + (panamaOpen ? 1 : 0);
         var key = (s, t, cfg);
         if (RouteBasinCache.TryGetValue(key, out var cached)) return cached;
-        int n = Nodes.Length;
-        var dist = new double[n]; var prev = new int[n];
-        Dijkstra(Adjacency(suezOpen, panamaOpen), s, dist, prev);
+        var (dist, prev) = SourceTree(s, suezOpen, panamaOpen);   // (1575) S10-054 出発点×運河の組ごとに 1 回のダイクストラ（行き先ごとに回さない）
         var byBasin = new double[Basins.Count];
         if (!double.IsPositiveInfinity(dist[t]))
             for (int cur = t; prev[cur] != -1; cur = prev[cur])
@@ -324,6 +322,20 @@ public static class SeaGraph
             }
         RouteBasinCache[key] = byBasin;
         return byBasin;
+    }
+
+    /// <summary>(1575) S10-054 出発点 s・運河の組ごとの最短路の木（距離と一つ前の節）。鍵に運河の組を含む＝運河が開けば別の木。木は読むだけ（書き換えない）。</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int, int), (double[] Dist, int[] Prev)> SourceTreeCache = new();
+    internal static (double[] Dist, int[] Prev) SourceTree(int s, bool suezOpen, bool panamaOpen)
+    {
+        int cfg = (suezOpen ? 2 : 0) + (panamaOpen ? 1 : 0);
+        return SourceTreeCache.GetOrAdd((s, cfg), _ =>
+        {
+            int n = Nodes.Length;
+            var dist = new double[n]; var prev = new int[n];
+            Dijkstra(Adjacency(suezOpen, panamaOpen), s, dist, prev);
+            return (dist, prev);
+        });
     }
 
     public static List<string> RoutePath(double lat1, double lon1, double lat2, double lon2, bool suezOpen, bool panamaOpen)

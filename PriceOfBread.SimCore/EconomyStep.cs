@@ -24,6 +24,7 @@ public static class EconomyStep
                         Ration = [], EffDemand = [], EffRation = [], ClearPrice = [], Revenue = [];
         public int[] ProducerCount = [];
         public double[] InputCost = [], ProdW = [], ElecNeed = [], SteamNeed = [], EffNeed = [];
+        public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
         public double[] GateOf = [];   // 生産者ごとの発見の門（Run の頭で全要素を書き、その Run の中だけで読む＝月をまたいで持たない・発見の段の後に古い値を残さない）
@@ -226,6 +227,7 @@ public static class EconomyStep
         {
             s.InputCost = new double[np]; s.ProdW = new double[np]; s.ElecNeed = new double[np];
             s.SteamNeed = new double[np]; s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
+            s.McOf = new double[np];   // (1575) S08-047
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
             s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
         }
@@ -860,6 +862,7 @@ public static class EconomyStep
         if (insOn) Instruments.LwkRegion(region, coef);   // Instruments〔履歴 EconomyStep.cs#115〕
 
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
+        var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         bool t1Copy = coef.TradeBuyBySupplyCurve > 0 || insOn;   // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         for (int pi = 0; pi < np; pi++)
         {
@@ -951,6 +954,7 @@ public static class EconomyStep
             s.HeadsLastMonth = region.Pops[lp].Size * fraction;   // ★(519→524) 能力の式の頭数（Size×fraction）の控え＝書くだけ（線 sm の欄と書き手だけを持ち込んだ・能力の式は触らない）。読み手は旗 UnionBargaining が正のときの UnionBargaining の前走査と上乗せだけ
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
+            mcOf[pi] = t1Mc;   // (1575) S08-047
             if (t1Copy) { s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc; }   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             produced[s.GoodId] += s.Output;
@@ -2242,6 +2246,7 @@ public static class EconomyStep
         bool ubOn = coef.UnionBargaining > 0 && world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
         if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, produced, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
+        List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#328〕
@@ -2297,7 +2302,7 @@ public static class EconomyStep
             s.LastRevenue = producerRevenue; s.LastCost = inputCost[pi] + wages;   // 工場別の収入・支出（損益＝収入−支出。UI表示用）
 
             // 操業規模の更新（参入退出）：採算（価格 vs 限界費用）で伸縮。採算良→拡張（労働を集める）・採算悪→縮小（≒閉鎖・労働を手放す）。
-            double mc = MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（自己費用×自己費用の物価水準＋投入費）
+            double mc = pi < mcOf.Length && !double.IsNaN(mcOf[pi]) ? mcOf[pi] : MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（(1575) S08-047 ①で求めた値を使う＝間で ElecFill などが動いても求め直さない）
             double margin = mc > Eps ? (clearPrice[gi] - mc) / mc : 0;
             // 補助金は赤字を国庫が肩代わり（上の赤字分岐の StateSpent）＝採算が実質 break-even。〔履歴 EconomyStep.cs#340〕
             if (subEff > Eps && margin < 0) margin *= 1.0 - subEff;   // 率ぶんだけ損失を緩和（満額=採算0の底上げ＝旧ONと同値・部分率は深い赤字なら倒産もありうる）。レバー2の実効率＝国庫負担と操業維持が同じ率で細る（整合）
@@ -2322,7 +2327,7 @@ public static class EconomyStep
             if (Catalog.Goods[gi].Tier != GoodTier.Service
                 && !(Discovery.Gate(region, s) > 0))   // 否定形＝NaN も「作れない」側へ倒す
             {
-                if (eqS && s.Scale > 0) FactoryEquipment.Retire(region, s, costL);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕
+                if (eqS && s.Scale > 0) (retiring ??= []).Add(s);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕・(1575) S05-076 引退は環の後にまとめて 1 回
                 else s.Scale = 0;
             }
 
@@ -2343,6 +2348,7 @@ public static class EconomyStep
                 s.Bankrupt = true; if (!eqS) s.Scale = 0;   // 慢性赤字→倒産（操業停止・労働を黒字財へ解放）。〔履歴 EconomyStep.cs#351〕
             }
         }
+        if (retiring is not null) FactoryEquipment.RetireMany(region, retiring, costL);   // (1575) S05-076 同じ月の引退をまとめて 1 回で縮め直す
 
         // 生産者のいない財の売上：#6（B-A2）と同型に商人（輸入の捌き手）へ＝国内移転で保存。〔履歴 EconomyStep.cs#352〕
         for (int gi = 0; gi < ng; gi++)

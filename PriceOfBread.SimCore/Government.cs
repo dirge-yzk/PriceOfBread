@@ -146,23 +146,24 @@ public static class Government
             else law.Set(w, StepLevel(law.Get(w), target, w, law.Axis));
         }
 
-        foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis));
-        if (c.LandTaxPhiMove > 0) MoveLandTaxPhi(w, c, w.LandTaxBasisPhi);
+        var prefShare = new PrefShare();   // (1575) S06-098 率の法の Move の列で PolicyPreferences.Build を 1 回（:401 の shared の形・Step をまたいで持ち越さない）
+        foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis, share: prefShare));
+        if (c.LandTaxPhiMove > 0) MoveLandTaxPhi(w, c, w.LandTaxBasisPhi, prefShare);
         if (w.CoercionFollowsForce)
             p.CoercionTarget = CoercionTargetFromForce(w.SoldierSizeK() * w.MilitaryReadiness * c.CoercionPerSoldier, c);
-        w.BaseCoercion      = Move(w.BaseCoercion,      p.CoercionTarget,          c, w, PolicyAxis.Coercion, c.CoercionMax, mandate: !w.CoercionFollowsForce);
+        w.BaseCoercion      = Move(w.BaseCoercion,      p.CoercionTarget,          c, w, PolicyAxis.Coercion, c.CoercionMax, mandate: !w.CoercionFollowsForce, share: prefShare);
         double milArmyQ = Q5(p.ArmyUpkeepTarget), milNavyQ = Q5(p.NavyUpkeepTarget);
         double milRawTotal = milArmyQ + milNavyQ;
         double milTotalTarget = MilitaryTotalTarget(w, p);
         double milFrom = w.MilitarySpending.Value, milHigh = (MilitaryLawStages - 1) / (double)MilitaryLawStages;
         if (!WarStageOpen(w) && !(milFrom <= milHigh)) milFrom = milHigh;
         if (Instruments.On && !(milFrom == w.MilitarySpending.Value)) Instruments.MilitaryExpiry(w);
-        double milTotal = Move(milFrom, milTotalTarget, c, w, PolicyAxis.Coercion, fullPush: WarStageOpen(w));
+        double milTotal = Move(milFrom, milTotalTarget, c, w, PolicyAxis.Coercion, fullPush: WarStageOpen(w), share: prefShare);
         double navRawA = p.ArmyUpkeepTarget, navRawN = p.NavyUpkeepTarget;
         double navShareTarget = navRawA + navRawN > 1e-9 ? navRawN / (navRawA + navRawN) : w.NavalSpendShare.Value;
         w.SetMilitarySpending(new Share(milTotal), new Share(navShareTarget));
         if (MilitaryStage(milRawTotal) > MilitaryStage(milTotalTarget)) p.MilitarySpendingTarget = milTotalTarget;
-        w.Tariff            = Move(w.Tariff,            TariffTargetFloored(p, w, c), c, w, PolicyAxis.Tariff);
+        w.Tariff            = Move(w.Tariff,            TariffTargetFloored(p, w, c), c, w, PolicyAxis.Tariff, share: prefShare);
         double rateTarget = Q5(PoliticalQuantities.Clamp01(p.InterestRateTarget));
         if (w.OnGoldStandard && !w.CapitalControlLaw && w.GoldStandardLaw)
         {
@@ -421,18 +422,22 @@ public static class Government
         w.MandateSpentNew += amount;
     }
 
-    internal static void MoveLandTaxPhi(World w, Coefficients c, double target)
+    internal static void MoveLandTaxPhi(World w, Coefficients c, double target, PrefShare? share = null)
     {
         if (w.WarmupFrozen) return;
-        w.LandTaxBasisPhi = Move(w.LandTaxBasisPhi, target, c, w, PolicyAxis.LandTax, mandate: true);
+        w.LandTaxBasisPhi = Move(w.LandTaxBasisPhi, target, c, w, PolicyAxis.LandTax, mandate: true, share: share);
     }
 
-    private static double Move(double cur, double target, Coefficients c, World w, PolicyAxis a, double spendScale = 1.0, bool mandate = true, bool fullPush = false)
+    /// <summary>(1575) S06-098 Government.Step の 1 回の Move の列が共有する PolicyPreferences の表（最初の Move で作る・列の中で法が動いても作り直さない・Step ごとに新しい器）。セーブに載らない。</summary>
+    internal sealed class PrefShare { internal PolicyPreferences.Profile? Profile; }
+    internal static PolicyPreferences.Profile PrefFor(World w, PrefShare? share) => share is null ? PolicyPreferences.Build(w) : share.Profile ??= PolicyPreferences.Build(w);
+
+    private static double Move(double cur, double target, Coefficients c, World w, PolicyAxis a, double spendScale = 1.0, bool mandate = true, bool fullPush = false, PrefShare? share = null)
     {
         bool milProbe = Instruments.On && a == PolicyAxis.Coercion && spendScale == 1.0;
         if (Math.Abs(target - cur) < 1e-12) { if (milProbe) Instruments.MilitaryMove(w, cur, target, double.NaN, double.NaN, double.NaN, 0, default, false); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 0, cur, target, cur, double.NaN, double.NaN); return cur; }
         bool increasing = target > cur;
-        var e = PolicyPreferences.Build(w);
+        var e = PrefFor(w, share);   // (1575) S06-098
         double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing, e) : 1.0;
         if (!(net > -(mandate ? MandateMargin(w, a, -1) : 0))) { if (milProbe) Instruments.MilitaryMove(w, cur, target, net, double.NaN, double.NaN, 1, e, increasing); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 1, cur, target, cur, net, double.NaN); return cur; }
         double resist = PolicyPreferences.OpposingPower(w, a, increasing, e);

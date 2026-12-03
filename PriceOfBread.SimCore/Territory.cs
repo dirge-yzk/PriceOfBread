@@ -5,6 +5,37 @@ public static class Territory
     private const double MaxMigrationFraction = 0.2;
     internal const double OpportunityFactorFloor = 0.1;
 
+    /// <summary>(1575) S10-048 国ごとの州の間の距離の表（州の並び×州の並び・まだ求めていない組は NaN）。州の並びが変われば作り直す。
+    /// 国（World）に弱く結び付けて持つ＝セーブに載らない・ロードの後は作り直す。値は Geo.DistanceKm の同じ式。</summary>
+    internal sealed class RegionKmTable
+    {
+        internal Region[] Regs = [];
+        internal double[] Km = [];
+    }
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RegionKmTable> KmTables = new();
+
+    internal static RegionKmTable KmTableFor(World w, List<Region> active)
+    {
+        var t = KmTables.GetValue(w, static _ => new RegionKmTable());
+        bool same = t.Regs.Length == active.Count;
+        for (int i = 0; same && i < active.Count; i++) same = ReferenceEquals(t.Regs[i], active[i]);
+        if (!same)
+        {
+            int k = active.Count;
+            t.Regs = active.ToArray();
+            t.Km = new double[k * k];
+            System.Array.Fill(t.Km, double.NaN);
+        }
+        return t;
+    }
+
+    internal static double PairKm(RegionKmTable t, int s, int d, double[] lat, double[] lon)
+    {
+        ref double slot = ref t.Km[s * t.Regs.Length + d];
+        if (double.IsNaN(slot)) slot = Geo.DistanceKm(lat[s], lon[s], lat[d], lon[d]);
+        return slot;
+    }
+
     public static void Step(World w, Coefficients c)
     {
         var active = new List<Region>();
@@ -22,6 +53,7 @@ public static class Territory
             (lat[i], lon[i]) = Places.Coord(r.Name);
             foreach (var p in r.Pops) if (!p.IsSoldier) classes[i] |= 1 << p.ClassId;
         }
+        var kmT = KmTableFor(w, active);   // (1575) S10-048 州の間の距離は国ごとの表から引く（州の並びが変われば作り直す）
         var plan = new List<(int S, int D, double F)>();
         var inflow = new double[k];
         var gap = new double[k];
@@ -38,7 +70,7 @@ public static class Territory
                 if (d == s || !double.IsFinite(dv[d])) continue;
                 double g = dv[d] - stay[s] - c.TransportFriction;
                 if (!(g > 0)) continue;
-                double km = Geo.DistanceKm(lat[s], lon[s], lat[d], lon[d]);
+                double km = PairKm(kmT, s, d, lat, lon);   // (1575) S10-048
                 g -= EntryFrictionTerm(km, c);
                 if (!(g > 0)) continue;
                 gap[d] = g; wSum += g;

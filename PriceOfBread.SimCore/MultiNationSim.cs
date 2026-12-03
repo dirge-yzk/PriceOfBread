@@ -1645,9 +1645,13 @@ public sealed class MultiNationSim
         {
             var w = nation.World;
             double earned = 0, size = 0;
+            size = w.TotalPopulation;   // (1575) S02-051 人口は国の和（州の和の和）
             foreach (var r in w.Regions)
             {
-                foreach (var p in r.Pops) { earned += p.LastEarnedPerMonth.Value; size += p.Size; }
+                // (1575) S02-051 所得は州ごとの和を足す（州の和の和＝足す順が変わる）。月をまたぐ控えは持たない＝ロードの後も同じビット
+                double regionEarned = 0;
+                foreach (var p in r.Pops) regionEarned += p.LastEarnedPerMonth.Value;
+                earned += regionEarned;
                 pops += r.Pops.Count;
             }
             double real = earned / w.PriceLevel;

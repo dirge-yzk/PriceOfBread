@@ -46,14 +46,19 @@ public static class Military
         return s > 0 ? (s < 1 ? s : 1.0) : 0;
     }
 
-    public static double EstablishmentOf(World w, Coefficients c, out double natManpower)
+    public static double EstablishmentOf(World w, Coefficients c, out double natManpower) => EstablishmentOf(w, c, out natManpower, null);
+
+    /// <summary>(1575) S10-050 <paramref name="manByRegion"/>＝州ごとの兵役の母数（w.Regions の並び・ここで 1 回数えて書く・null＝書かない）。</summary>
+    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion)
     {
         natManpower = 0;
         double poolEarn = 0, poolSize = 0;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
-        foreach (var r in w.Regions)
+        for (int ri = 0; ri < w.Regions.Count; ri++)
         {
+            var r = w.Regions[ri];
             double m = RegionManpower(r, c);
+            if (manByRegion is not null) manByRegion[ri] = m;
             if (!(m > 0)) continue;
             natManpower += m;
             foreach (var p in r.Pops)
@@ -124,14 +129,16 @@ public static class Military
             conscriptFrac = c.ConscriptionFloorFraction.Value + (c.ConscriptionFraction.Value - c.ConscriptionFloorFraction.Value) * depth;
         }
         if (atWar && w.Mobilized) conscriptFrac = Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value);
-        double seatsNat = EstablishmentOf(w, c, out double natManpower);
+        var manR = new double[w.Regions.Count];   // (1575) S10-050 州ごとの兵役の母数を 1 回数え、配り直しと徴募が使う（配り直しで兵が動いた後も頭の値）
+        double seatsNat = EstablishmentOf(w, c, out double natManpower, manR);
         bool lawConscripts = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double soldiersBefore = lawConscripts ? w.SoldierSizeK() : 0;
         if (c.SoldierToVacantSeat > 0)   // (1271) 旗：徴募の前に、席を超える州の兵を空席の州へ（NaN は旧の形へ倒れる）
             MoveToVacantSeats(w, c, seatsNat, natManpower,
-                atWar && lawConscripts ? conscriptFrac * (w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0) : double.NaN);
-        foreach (var r in w.Regions)
+                atWar && lawConscripts ? conscriptFrac * (w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0) : double.NaN, manR);
+        for (int ri = 0; ri < w.Regions.Count; ri++)
         {
+            var r = w.Regions[ri];
 
             Pop? soldier = null, poolA = null, poolB = null;
             foreach (var p in r.Pops)
@@ -143,7 +150,7 @@ public static class Military
             if (soldier == null) continue;
 
             if (!lawConscripts) continue;
-            double manpower = RegionManpower(r, c);
+            double manpower = ri < manR.Length ? manR[ri] : RegionManpower(r, c);   // (1575) S10-050
 
             double seats = natManpower > 1e-9 ? seatsNat * (manpower / natManpower) : 0;
             double desired = seats, rate = c.SoldierMigrationRatePerMonth.Value;
@@ -168,7 +175,7 @@ public static class Military
     /// 席＝下の徴募のループの目標と同じ式（平時＝国の定員×州の兵役の母数の比・徴兵の法がある国の戦時＝その値と warFrac×母数の大きい方）。
     /// 移す総量＝min(率×Σ超過, Σ空席)＝兵の総数は保存（移すだけ）。お金・年齢・思想は MoveCohort（Pop.Blend）のまま・熟練は国の値（ArmySkill）で動かない。
     /// 徴兵の法に依らない（駐屯の配置は徴募の法と別）・戦時も同じ式。移し元と移し先の組は州の順の北西隅の規則（組の数は州の数−1 以下）。</summary>
-    internal static void MoveToVacantSeats(World w, Coefficients c, double seatsNat, double natManpower, double warFrac)
+    internal static void MoveToVacantSeats(World w, Coefficients c, double seatsNat, double natManpower, double warFrac, double[]? manByRegion = null)
     {
         if (!(natManpower > 1e-9)) return;
         int n = w.Regions.Count;
@@ -180,7 +187,7 @@ public static class Military
             Pop? s = null;
             foreach (var p in r.Pops) if (p.IsSoldier) { s = p; break; }
             if (s is null) continue;
-            double manpower = RegionManpower(r, c);
+            double manpower = manByRegion is not null && i < manByRegion.Length ? manByRegion[i] : RegionManpower(r, c);   // (1575) S10-050 頭で数えた値
             double seat = seatsNat * (manpower / natManpower);
             if (warFrac > 0) seat = Math.Max(seat, warFrac * manpower);
             double g = seat - s.Size;

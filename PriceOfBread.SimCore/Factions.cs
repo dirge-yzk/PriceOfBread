@@ -30,13 +30,17 @@ public static class Factions
         var extras = new List<(double Fight, double FightSq, double RegionPop)>();
         var observed = FactionSnapshot.ComputeClusters(w, true, extras);
         var consciousnessByBloc = new double?[PolicyPreferences.BlocCount];
+        // (1575) S11-052 勢力を（州・組・思想）の辞書で引く（同じ鍵が 2 つなら並びの先の物＝旧の走査と同じ）。見えた鍵の集合も同じ環で作る
+        var byKey = new Dictionary<(Region, int, int), FactionState>(w.Factions.Count);
+        foreach (var f in w.Factions) byKey.TryAdd((f.Region, f.Bloc, f.Ideo), f);
+        var seenKeys = new HashSet<(Region, int, int)>();
         for (int ci = 0; ci < observed.Count; ci++)
         {
             var (reg, bloc, ideo, size, milSum) = observed[ci];
-            if (size < FactionSnapshot.Floor(w, extras[ci].RegionPop, totalPop)) continue;
-            FactionState? st = null;
-            foreach (var f in w.Factions) if (ReferenceEquals(f.Region, reg) && f.Bloc == bloc && f.Ideo == ideo) { st = f; break; }
-            if (st is null) { st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); }
+            double floor = FactionSnapshot.Floor(w, extras[ci].RegionPop, totalPop);
+            if (size >= floor) seenKeys.Add((reg, bloc, ideo));
+            if (size < floor) continue;
+            if (!byKey.TryGetValue((reg, bloc, ideo), out var st)) { st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); byKey[(reg, bloc, ideo)] = st; }
             st.Size = size; st.AvgMilitancy = milSum / size;
             double fight = extras[ci].Fight; st.FightHeads = fight;
             if (c.FactionStrengthByMilitancy > 0) st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // 旗 1＝闘争度の重みの平均
@@ -47,13 +51,7 @@ public static class Factions
         for (int i = w.Factions.Count - 1; i >= 0; i--)
         {
             var f = w.Factions[i];
-            bool seen = false;
-            for (int ci = 0; ci < observed.Count; ci++)
-            {
-                var (reg, bloc, ideo, size, _) = observed[ci];
-                if (ReferenceEquals(f.Region, reg) && f.Bloc == bloc && f.Ideo == ideo && size >= FactionSnapshot.Floor(w, extras[ci].RegionPop, totalPop)) { seen = true; break; }
-            }
-            if (seen) continue;
+            if (seenKeys.Contains((f.Region, f.Bloc, f.Ideo))) continue;   // (1575) S11-052 見えた鍵の集合で引く
             f.Cohesion *= 1.0 - c.FactionCohesionDecay;
             if (f.Cohesion < ForgetCohesionFloor) w.Factions.RemoveAt(i);
         }

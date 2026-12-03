@@ -148,6 +148,7 @@ public static partial class Instruments
         if (!(wantP || wantW || wantO) || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
         RpTableCount++;
         var dip = sim.Diplomacy;
+        using var projBypass = new Diplomacy.ProjectionBypass(dip);   // (1575) 計器は外交の歩の Projection の表を通さない
         var st = RpStates.GetValue(dip, _ => new RpState());
         RpSnaps.TryGetValue(dip, out var snap);
         bool firstTable = !st.Init;   // (1147) 最初の表の印は既にある RpState.Init（新しい印を足さない）

@@ -46,6 +46,7 @@ public static partial class Instruments
         double qv = sk.Q;
         // ---- L・W・G・H ----
         var dip = sim.Diplomacy;
+        using var projBypass = new Diplomacy.ProjectionBypass(dip);   // (1575) 計器は外交の歩の Projection の表を通さない
         double lp = System.Math.Max(0, sp.LandPower), wa = 0;
         var opp = new List<Power>();
         foreach (var wr in dip.Wars) { if (ReferenceEquals(wr.A, sp)) opp.Add(wr.B); else if (ReferenceEquals(wr.B, sp)) opp.Add(wr.A); }

@@ -1,0 +1,157 @@
+# (1575) c178hs 事前登録＝順の変わる高速化の束（behavior.tsv の〈順や値が変わりうる〉18 行・旗なし・行ごとに 1 コミット・1 回目）
+# 書いた日 2026-12-03・枝 c178hs（0dd7e6fcf から）・worktree D:/PoB_work/wt_c178hs・作業 D:/PoB_work/c178hs_work
+# 台帳 A020・A039。作者の言葉（原文）「足し算の順が変わる物 これはまとめて1回で突っ込んで、世界が大幅に変わらなければ良い」「高速化は優先的にしていこう」。
+# この担当は前半（形①〜④と、旗の既定を 1 にするコミットまで＝この線は旗が無いので 18 行のコミットと番人と突然変異まで）。フルスイートは後半の担当。
+
+## 0. 形の名乗り
+- 形は〈入口〉（尾ではない）。同じ量を月や段の中で 1 回だけ数えて使い回す・同じ値を別の順で足す、の束。
+- 新しい状態 0・新しい係数 0。使い回しは月・段・呼びの中の局所か、[System.NonSerialized] の作業の欄（セーブに載らない・ロードの後は作り直す）。
+  〈既にある大きな機構から出せないか〉＝どの行も既にある値を数え直しているだけ＝新しい量を作らない。
+- 旗は置かない（指示どおり）。帰属は行ごとのコミットの revert で取る。
+- 保留にするのはクラッシュ・NaN・保存則・1e10 倍だけ（上書き 1④）。1 四半期に 100 倍・空洞化・史実の桁は記録の先頭に書く（合流の M と S11 が読む）。
+- (ii) 前の形との違い：1 回目＝無し。
+
+## 1. 行ごとの表（当たる .cost の項・減る秒の見込み〈推〉・値が変わる理由）
+.cost の推定は〈件数×固定の単価〉＝使い回しで実測の CPU は減るが、件数を数える台帳が変わらない行は推定が動かない。下の〈推定の差〉は台帳の件数の差、〈実測〉は CPU 秒の見込み（どちらも〈推〉）。
+| id | 場所 | 当たる項 | 推定の差 | 実測の見込み | 値が変わる理由 |
+| S07-053 | BilateralMarket.cs:830・:856 売り手と買い手の並べ替えの同値の比べ | 清算：見た買い手行 13.22 | 0 | −0.3〜−1.0 秒 | 同値の値段の順が州の名の文字順→州の番号順（成約の順が変わる。開幕は同じ値段が多い＝最初の清算から変わる） |
+| S11-050 | CapitalMarket.cs Investors・InvestorSavings | 共有層：国×四半期 4.64 | 0 | −0.1〜−0.5 | 段の頭で国ごとの投資家の一覧を 1 回作る（貯蓄の和は毎回その一覧で足し直す＝足す順は旧と同じ）。段の中で投資家の述語が変わる POP が出れば旧と違う |
+| S05-070 | Diplomacy.cs 主流の札（SyncPowers）と保護の和（AffinityTensions） | 外交：国×月 12.38 | 0 | −0.2〜−0.6 | 州の人口の和を月の歩の頭で 1 回取り、両方が使う。間（同じ歩の中）で州の人口が動くと値が変わる |
+| S05-074 | Diplomacy.cs Suzerain・DependentsOf | 外交：国×月 | 0 | −0.05〜−0.3 | 従属が 0 なら早く戻る。宗主の表を歩の中で 1 回作る（従属の付け外しで作り直す） |
+| S05-075 | Diplomacy.cs BreakStrainedAlliances | 外交：国×月 | 0 | −0.05〜−0.2 | 国×国の総当たりをやめ同盟の集合（鍵の昇順）を回す。国の番号＝並びの位置なら知らせの順も同じ |
+| S06-087 | Diplomacy.cs Projection | 外交：国×月・外交：脅威の届き方 2.16 | 0 | −0.5〜−2.0 | 外交の歩（Step）の中だけ、国の組ごとに 1 回求めて使い回す。同じ歩の中で艦・戦争・州が動くと値が変わる。歩の外の呼び手は毎回求める |
+| S08-047 | EconomyStep.cs mc（①供給と④規模の更新） | 生産：生産者×月 45.75 | 0 | −0.5〜−2.0 | ①で求めた mc を④で使う。間で ElecFill などが動く＝値が変わる |
+| S11-052 | Factions.cs:38 | 四半期首：POP×国 9.91 の一部 | 0 | −0.02〜−0.2 | （州・組・思想）の辞書で引く。同じ鍵が 2 つあるときは先の物（旧と同じ） |
+| S05-076 | FactoryEquipment.cs Retire | レシピごとの設備の配り | 減る（2×生産者の数×（同じ州・月の引退の数−1）） | −0.0〜−0.1 | 同じ州・月の引退をまとめて 1 回で縮め直す（縮め直しの順と回数が変わる） |
+| S06-096 | Fiscal.cs:279・:293 AgeShare | 月次：POP×月 15.29 の一部 | 0 | −0.05〜−0.3 | 年金の高齢の人口を 1 回の走査で（州の順に足す＝pops の並びと同じなら同じ値） |
+| S06-098 | Government.cs:435 PolicyPreferences.Build | AI の官僚制度の走査 0.54・四半期首 | 0 | −0.1〜−0.5 | Government.Step の率の法の Move の列で 1 回作って渡す（:401 の shared の形）。前の Move が法を動かしても作り直さない＝値が変わる |
+| S11-051 | InternationalMarket.cs PaySales | 清算：着値の充填 22.77 の一部 | 0 | −0.3〜−1.5 | 州×財→売り手の候補の一覧を州ごとに持ち、生産者の数か四半期が変われば作り直す。売る条件は使う時に毎回確かめる |
+| S10-050 | Military.cs RegionManpower | 月次の一部 | 0 | −0.02〜−0.2 | 州ごとの兵役の母数を EstablishmentOf で 1 回数えて配り直しと徴募に渡す。配り直しで兵が動いた後も頭の値を使う＝値が変わる |
+| S02-051 | MultiNationSim.cs DistributeWorldRealIncome（LuxuryRatioPops） | 奢侈品…の所得弾力 0.27 | 0 | −0.05〜−0.2 | 国ごとの所得と人口の和を州ごとの和の和で取る（足す順が変わる） |
+| S10-054 | SeaGraph.cs RouteBasinKm | 清算：距離の表 | 0 | −0.05〜−0.5 | 出発点×運河の組ごとにダイクストラを 1 回（行き先ごとに回さない）。同じ出発点の木なので道は旧と同じ |
+| S04-053 | Simulation.cs FoodFill の平滑 | 月次：POP×月 | 0 | −0.05〜−0.3 | 国の食の和を取る走査で州の和も取り、平滑で使う。間（出生と死亡）で FoodMet・FoodNeed は動かない＝同じ値の見込み |
+| S10-048 | Territory.cs:15〜:59 州の間の距離 | 移民：州×州の組 1.40 | 0 | −0.2〜−0.8 | 国ごとに州の距離の表を持つ（州の並びが変われば作り直す）。値は同じ式＝同じビットの見込み |
+| S01-055 | World.Transfer・Pop.Distribute | 全体に薄く | 0 | −0.1〜−0.5 | 受け手の重みの和を Transfer で 1 回求め Distribute に渡す（同じ順で足す＝同じ値の見込み） |
+- 外す 2 行：S02-047・S03-039（洗い出しだけ）＝00一覧に残す（合流が書く）。
+
+## 2. 束の合計の予言（両側）
+- 推定の計算量：M の 223.8 秒から差 −1.5〜+1.0 秒（中心 −0.1）。台帳の件数は S05-076 以外動かない・軌道が変わるので件数は揺れる（ヌル腕 222.9 と m1568 223.8 の差 0.9 秒の幅）。
+- 実測の CPU（.cost の〈1 試合あたりの CPU〉）：1117.9 秒から −1〜−4 %〈推〉（他の測りと重なると膨らむ＝記録）。
+- 上限 248.5 秒は割らない見込み（余り 24.7 秒）。
+
+## 3. 世界の予言（記録・門にしない・両側）
+- 初めの 12 か月の国の総人口と名目 GDP が基線と相対 1e-6 以内か：〈いいえ〉を予言（S07-053 の同値の順が最初の清算から変わる）。最大の相対差は 1e-6〜5e-2 の間。
+- 6 大国（仏英米露普墺）の 1850・1913 の種の中央値の差がヌル腕の幅の何倍か：0.2〜3 倍（軌道の分かれは雑音と同じ大きさの見込み）。
+- 紙の台本 scripts/instruments/c178hs/world_rec.py（基線の生・腕の生・ヌル腕の生・種の起点・種の数を引数で受ける）。合流は M の生と S11 の生にそのまま掛ける：
+  python -I -X utf8 scripts/instruments/c178hs/world_rec.py D:/PoB_work/keep_1574/base_ins <M の生> D:/PoB_work/keep_1568/n1 1 10
+- 今の盤面で取った出力（1 組・1 点・記録）：
+  - 基線 vs 基線＝初め 12 か月の相対差の最大 0.000e+00（比べた行 2440）＝台本が差 0 を 0 と出す確かめ。
+  - 基線（m1574）vs N1（m1487 の木）＝2.743e-01（木が違う＝ヌル腕は初めの 12 か月の物差しにならない＝記録）。6 大国の倍率は定義どおり 1.00。
+  - 生の出力 measurements/m1575_20261203/rec_base_vs_n1.txt・rec_base_vs_base.txt。
+
+## 4. 門（単体の機構の試験・盤面は試験の中で置く）
+この線は旗が無い＝〈旗 0 で赤〉は〈使い回しを外す・作り直しを外す突然変異で赤〉で読む。
+- T1 Projection：外交の歩の中の使い回しの値＝直に求めた値（同じ歩で状態が動かない盤面）。歩をまたいで艦（NavalPower）か州を動かすと、次の歩の値が新しい盤面の直の値になる（作り直し）。
+- T2 PolicyPreferences：Government の率の法の列で使う Profile は列の頭の盤面から作る＝2 回目の Government.Step の前に盤面を動かすと、2 回目は新しい盤面の Profile で動く。
+- T3 Investors：資本市場の段の頭の投資家の一覧＝直の Investors(w)。段をまたいで投資家の POP を足すと、次の段で受け取りが新しい POP に届く。
+- T4 RegionManpower：EstablishmentOf が返す州ごとの母数＝州ごとに直に数えた値・合計＝natManpower。盤面を動かして呼び直すと新しい値。
+- T5 RouteBasinKm：出発点の木から引いた海盆ごとの km＝RoutePath の道を試験の中で自分で足した km。スエズの開閉を変えると、開いた側の道の km になる（作り直し）。
+- T6 距離の表：Territory の州の距離の表＝Geo.DistanceKm の直の値。州を足すと表が作り直される。
+- 突然変異（使い捨ての木 D:/PoB_work/c178hs_mut・結果は measurements/m1575_20261203/mutation.txt）：
+| 突然変異 | 中身 | 赤になる門 |
+| μ1 | Projection の使い回しを歩をまたいでも消さない（艦と州の変化で作り直さない） | T1 |
+| μ2 | Investors の一覧を前の段のまま使う（段の頭で作り直さない） | T3 |
+| μ3 | RouteBasinKm の出発点の木の鍵から運河の組を外す（運河の開通で作り直さない） | T5 |
+| μ4 | 距離の表を州の並びが変わっても作り直さない | T6 |
+| μ5 | Government の Profile を Step をまたいで持ち越す | T2 |
+- 計算量と止める線は合流の M の .cost と S11 が裁く（線は読まない）。
+
+## 5. 止める線（この回の形をそのまま写す・結果を見る前）
+- 保留：クラッシュ・NaN・保存則・1e10 倍・savetest・進行不能・機構の試験の赤（走査の番人を含む）。
+- 記録の先頭：1 四半期に 100 倍（建国の直後は系列の最初の 4 四半期をヌル腕の件数と並べる）・空洞化（an_h2.py -v4・規則 A2・1/10 未満の名簿の外・この線が原因と読めた件だけ＝基線の同じ種で同じ州が既にピークの 1/4 未満なら〈元からの弱さ〉）・史実の桁・名目 GDP 0 が 4 四半期以上（gdp_zero10.py）。
+- 推定の計算量 ＞248.5 秒。
+
+## 6. (i)〜(iv)
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。後半のフルスイートの赤は線の中で直す。
+- (ii) 1 回目＝前の形は無い。
+- (iii) 式の端：使い回しは値の式を変えない。分母 0 の扱いは旧の式のまま（Transfer の重みの和が 1e-9 以下なら 0 を返す・Distribute の和を渡す時も同じ比べ）。mc は①を通らなかった生産者（眠り・倒産）では NaN の印→④で旧の式で求める。距離の表は座標 0,0 の州も旧と同じ Geo.DistanceKm の値。
+- (iv) 基線の生で狙いの量が届く上界：狙いは〈速さ〉＝.cost の実測の CPU。効きが無くても門（T1〜T6）は値の一致を見るので赤にならない＝門は〈使い回しが正しい〉を見る物で〈速くなった〉は見ない（速さは記録）。〈基線と N1〉の組＝木が違うので CPU 秒は比べない（1117.9 秒と N1 の .cost を並べるだけ）。
+
+## 7. 走査の番人の点検（㉘）と変わる件数の予言（㉑）
+- route_anchors.tsv（scripts/instruments/flow262/route_anchors.tsv）：CapitalMarket.cs・Fiscal.cs・InternationalMarket の呼び手の鍵の行の文字は 1 字も変えない（使い回しは TakeGold・GiveGold・InvestorSavings の中で引く）。変わる件数の予言 0。
+- `new MoneyStock(` の件数：足さない・消さない＝予言 0。
+- 工業化度の読み手の許可表：触れない＝0。
+- InstrumentsTests の TakeGold／GiveGold の定義の行（`private static double TakeGold(`・`internal static double GiveGold(` とその 12 行の中の Transfer）：字を保つ。
+- WriterRatchetTests：書き手の行は数を変えない形で書く。変わったら自分の木の実測で自分の行だけ取り直す（予言 0 件）。
+- 合わせて変わる件数の予言：0。
+
+## 8. 旧の規則を固定する番人の grep（㉜）
+- 置き換える旧の規則：同値の並べ替えが州の名の順（S07-053）・Retire が 1 本ずつ縮め直す（S05-076）・Government の Move が毎回 Profile を作る（S06-098）。
+- それを固定しうる試験（grep の結果）：FactoryEquipmentTests（Retire を直に呼ぶ＝1 本の引退の Retire(r,s,cost) は残すので同じ）・ClearingThrottleScanTests ほか清算の順の試験（名の順を Assert する試験は grep で 0 件＝`CompareOrdinal` を使う試験は LandGraphFixTests・NearSortTests・OnDoubleReadScanTests・ProtectorTests・ValueScan＝どれも清算の順ではない）。
+- 触る関数の試験（値の行が変わりうる）：LuxuryIncomeTests・MilitaryTests・SoldierToVacantSeatTests・PaySalesMerchantTests・PaySalesProducerBookTests・FactionFloorRegionTests・FactionResidualTests・MajorityLabelTierOrderTests・ColonyLabelsFromDataTests・ProtectorTests・FactoryEquipmentTests。赤なら ㉜ と ㊴ のとおり周りを直す（機構の主張は変えない）。
+
+## 9. 合流の腕 Z に渡す宣言
+- この線は挙動の線＝腕 Z の対象外。合流の M と S11 が裁く。
+- ident.sh の旗の字：--tests-delta +（足した番人の本数＝コミットの時に数えて報告へ）。--grown-ok・--added-tables・--cost-allow は無し（計器の表と列を足さない・.cost の項を足さない）。
+
+## 10. 計算量の割り当て
+- 使う量：0 秒（減る側）。両側の予言は §2。
+
+## 11. 追記（2026-12-03・18 行のコミットの後・腕の前＝この線は腕を回さない）
+- 突然変異の結果（measurements/m1575_20261203/mutation.txt・台本 scripts/instruments/c178hs/mutate_all.sh・使い捨ての木 D:/PoB_work/c178hs_mut・生のログ D:/PoB_work/c178hs_work/mutation.txt.mu*.log）：
+  base＝T1〜T6 緑／μ1＝T1 だけ赤／μ2＝T3 だけ赤／μ3＝T5 だけ赤／μ4＝T6 だけ赤／μ5＝T2 だけ赤。T4（RegionManpower）は突然変異を置いていない（指示の μ1〜μ3 の外・記録）。
+- 番人の盤面の直し（試験だけ・最初の緑の前）：T1 は初めの形で前提〈艦の変化が投射を動かす〉が成り立たなかった（凍結した開幕の盤面で両国の海軍力が 0＝SeaControl が 0.5 の定数）。盤面に両国の艦を置く行を足した（Assert の文は変えない）。
+- 番人と門の性質：T1・T2・T3 は使い回しの器（ProjectionStep・PrefShare／PrefFor・InvestorStage）の単位で見る。Diplomacy.Step・Government.Step・CapitalMarket.Step が器を開くことは試験で見ていない（コードを読んで確かめた）＝記録。
+- WriterRatchetTests の計算量の宣言の表 5 行を自分の木（1 種 40 四半期）の実測で取り直した（★(749)）：PriceDailyRuns 15084282→15664273（+3.8%）・ConstructionSeen 2351→2453（+4.3%）・ClearingFills 24409645→25057481（+2.7%）・ClearingSkipsLB 33599954→34398301（+2.4%）・DiploHegemonScans 4579044→5634712（+23.1%）。DiploHegemonScans の +23% は軌道の違い（覇権の判定の組の数＝生きている国の数の変化）と読む〈推〉＝記録。
+- 持ち主の範囲の外で触った行（重なりの読みのため）：
+  - EconomyStep.cs：S05-076 の引退の行（④の環の頭の宣言 1 行・引退の行・環の後の 1 行）と S02-051 の Run の頭の締めの環（:755〜:765）。
+  - Model.cs：Region に [NonSerialized] の欄 5 個（SellerIdx・SellerIdxCount・SellerIdxStamp・LastEarnedSum・LastEarnedSumOk）。
+  - Government.cs：:149〜:165 の Move の呼び（share: を渡す）。
+  - Territory.cs：:8 の上に距離の表の補助を足した（dl の :231 の呼びは下へずれる）。
+  - InternationalMarket.cs：PaySales の上に SellerCandidates を足した。
+  - CapitalMarket.cs・Diplomacy.cs：Step を StepCore に分けた（呼んだ行を鍵にする計器の行がずれる）。
+- 周辺の点検（Projection の使い回しが歩の中で古くなりうる所・名と行は c178hs の頭）：Diplomacy.StepCore の中の順は ThreatTension（:960 付近 Projection）→ StepDependency（従属の付け外し＝OriginNations が変わる）→ DiplomacyAI（:1422 揚陸・:1729 植民）→ TriggerWars → StepWars（:1927・:1983・講和の :2691〜:2758 で州が動く・:2758 は同じ歩で従属を付けた後に読む）→ ArmyShape.Compute（ArmyShape.cs:40・歩の終わりで読む）。MultiNationSim.cs:1286 と InstrumentsWar.cs:288 は歩の外＝毎回求める。
+- 腕 Z に渡す宣言：この線は挙動の線＝腕 Z の対象外。--tests-delta +6（ReuseCacheGuardTests の 6 本）。--grown-ok・--added-tables・--cost-allow は無し。
+
+## 12. 追記（2026-12-03・後半の担当・腕の前の反証役の指摘の反映・フルスイートの前）
+反証役の高 2 件・中 2 件は形を直して反映する。低 3 件は記録に回す。結果を見る前の追記（この線は腕を回さない）。
+- 高①（計器の開閉で世界が変わる）：反映する。§11 の〈InstrumentsWar.cs:288 は歩の外〉は誤りだった。WarEval は DiplomacyAI（歩の中）から呼ばれる。また歩の表は最初に引いた時点の値を返すので、計器が先に埋めると後のエンジンの読みが変わる。
+  - 直し：計器の器 Diplomacy.ProjectionBypass を足した（開いている間は歩の表を外し、閉じると戻す）。Diplomacy の Projection の読み手を呼ぶ計器の関数は全て器を開く。WarPairSample・WarEval・WarCallSnapshot（InstrumentsWar.cs）・CenterFold（InstrumentsCenter.cs）・RulePowerTable（InstrumentsRulePower.cs）の 5 か所。
+  - 読み手の名の範囲は、Diplomacy.cs の中で Projection を推移的に呼ぶ関数の閉包を台本で引いた。計器から呼ぶのはこの 5 か所の 5 行だけ（Projection・FrontPush×2・WarScale・WarGateOpen）。
+  - 番人 T8：(a) 器の中の計器の呼びは表を埋めず、後のエンジンの呼びは後の盤面の直の値。(b) 計器のファイルで読み手の名を呼ぶ関数は全て器を開く（ソースの走査・対照の件数 5 以上）。突然変異 μ7（WarEval の器を外す）→ T8 赤、μ8（器が表を外さない）→ T8 赤、の予言。
+- 高②（S02-051 の月をまたぐ控えとロードの後のビットのずれ）：反映する。推奨のとおり、月をまたぐ控え（Region.LastEarnedSum・LastEarnedSumOk・EconomyStep.Run の締めの環の書き）を消した。
+  - DistributeWorldRealIncome の中で州ごとの和をその場で取って国の和に足す。ロードの後も同じビット。人口は w.TotalPopulation（州の和の和）のまま。
+  - S02-051 の値が変わる理由は〈足す順が変わるだけ〉に戻る。Model.cs の [NonSerialized] の欄は 5 個から 3 個（SellerIdx・SellerIdxCount・SellerIdxStamp）。
+  - 番人は置かない（控えが無い＝古くなる器が無い）。savetest はフルスイートの束（split_suite.sh の saveleak）で 1 回回す。
+- 中①（S07-053 の同値の比べが国の並びの優先になる）：反映する。推奨のとおり、州の名の文字の順位を整数で作り（ClearScratch.NameRanks。同じ名は同じ順位。名の並びが前の清算と同じ参照なら作り直さない）、それで比べる。
+  - 比べの符号は旧の string.CompareOrdinal と同じなので、並べ替えの結果は旧と同じ（List.Sort は同じ比べの結果なら同じ並び）。S07-053 は値を変えない行になる。
+  - §1 の S07-053 の〈値が変わる理由〉は取り消す。§3 の予言を書き直す（下）。
+- 中②（器に番人と突然変異が無い）：反映する。
+  - T7（μ6）：宗主の表は付け替えで作り直す。付け替えでは件数が変わらない。μ6＝SetDependency の `_suzOf = null` を消す。
+  - T9（μ9）：S05-070 の州の人口の和の表は外交の歩の中だけ。Step が表を開き、finally で null に戻す。歩の外（OpenGame ほか）の読みは毎回数える。前半の形は歩の頭で空にするだけで、歩の外の読みが前の歩の値を返しえた（これも直した）。RegionPopsThisStep は番人のために internal にした。μ9＝finally で null に戻さない。
+  - T10（μ11）：S11-051 の売り手の候補は直の選びと同じで、生産者が増えれば作り直す。μ11＝生産者の数の見張りを外す。
+  - T4（μ10）：州ごとの兵役の母数の突然変異＝表に書く値を半分にする。
+  - LastEarnedSum の番人は不要（高②で控えを消した）。
+- 突然変異の表の予言（㉚）：μ1→T1・μ2→T3・μ3→T5・μ4→T6・μ5→T2（前半で確かめ済み）、μ6→T7・μ7→T8・μ8→T8・μ9→T9・μ10→T4・μ11→T10。それぞれ狙いの番人だけが赤の予言。台本は mutate.py・mutate_all.sh に μ6〜μ11 を足した（MUS で選べる・番人の名の正規表現を 2 桁に直した）。
+- §3 の書き直し（中①の後・結果を見る前）：初めの 12 か月の総人口と名目 GDP が基線と相対 1e-6 以内か、の予言は〈いいえ〉のまま。S08-047（mc）・S02-051（足す順）・S06-087 が最初の月から値を変えるため。最大の相対差は 1e-12〜5e-2 の間（下側を広げた）。
+- 低①（§2・§7 の予言の外れ）：記録の先頭に置く。§7 の〈WriterRatchet で変わる件数 0〉は外れた（5 行・§11）。清算の項（ClearingFills +2.7%・ClearingSkipsLB +2.4%・PriceDailyRuns +3.8%）と外交の項（DiploHegemonScans +23%）の件数が上へ動いた。推定が §2 の上側（+1.0 秒）を越えうる。合流は .cost の差を清算の項と外交の項に分けて読む。上限 248.5 秒には余りがある見込み。中①で S07-053 の値の変わりが消えたので、取り直した 5 行は後半の木で取り直しが要るかをフルスイートで見る。
+- 低②（§3 のヌル腕の物差し）：N1（keep_1568/n1）は m1487 の木。|N1−基線| は雑音の幅でなく〈木の違いの幅〉と読み替えて記録する。§3 の〈ヌル腕の幅の 0.2〜3 倍〉は〈木の違いの幅の 0.2〜3 倍〉と読む。門ではない。
+- 低③（呼んだ行を鍵にする計器の行のずれ）：合流が計器の表を行の鍵で比べるときは名だけで比べる。Diplomacy.cs は SetDependency・RemoveDependency の callerLine の鍵が、基線から約 +60〜+70 行ずれる。CapitalMarket.cs も Step を StepCore に分けた分だけずれる。
+- 持ち主の範囲の外で触った行（後半の分）：Instruments/InstrumentsWar.cs（器 3 行）・InstrumentsCenter.cs（1 行）・InstrumentsRulePower.cs（1 行）・BilateralMarket.cs の ClearScratch の中（NameRanks の 20 行・:249 の下）と :747 の下の 1 行。tb と dl の行には重ならない見込み。
+- 腕 Z に渡す宣言：挙動の線＝腕 Z の対象外。--tests-delta +10（ReuseCacheGuardTests の 10 本）。--grown-ok・--added-tables・--cost-allow は無し。
+
+## 13. 追記（2026-12-03・フルスイート 1 回目〔木 3972c7263〕の赤 7 本の区分・直す前）
+- CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る：試験のバグではない。エンジンの誤り。
+  - Projection の歩の表を歩の頭（同期の前）で開いていたため、開幕の月に OpeningNavalShares→ArmyShape.Compute が艦の播種の前の盤面で表を埋めていた。そのまま StepWars の押しに使われた。
+  - 使い捨ての木の調べ：表を通す時に直の値と比べると、仏→英 0.483（表）／0.029（直）、英→仏 0.483／0.937。
+  - 直し：表を開く所を StepCore の同期（SyncPowers・OpeningNavalShares）の後へ移す。試験は変えない。
+  - 直した木で CollapsePeaceTests 13 本と ReuseCacheGuardTests 10 本が緑。直す前の形（表を同期の前に開く）はこの試験が赤＝突然変異 μ12 にあたる（フルスイート 1 回目の赤がその記録）。
+  - これはフルスイートの赤を見た後のエンジンの変更。⑭ の〈形の変え直し〉に 1 回と数える（この線は腕を回さないので、腕の出力を見た後の変更ではない）。
+- MandateWallStockCapTests・ReformPathTests（D1・P7）：試験のバグ（★(743) の区分＝反射の引数の数）。
+  - S06-098 で Government.Move の末に既定 null の引数 share が増え、反射の Invoke の引数の数が合わなくなった。
+  - 直し：Invoke に null を 1 つ足す（3 か所）。Assert の文と閾値は変えない。旧の盤面に番人を固定する形には当たらない（Move の働きは share が null なら旧のまま）。
+- OnDoubleReadScanTests：走査の番人の許可表の名の移し。CapitalMarket.cs の Step を StepCore に分けたので、鍵の名を `CapitalMarket.cs::StepCore#0` へ移す。読みの数 11 は同じ。
+- WriterRatchetTests（2 行・★(749) 軌道の件数を写しただけの番人）：自分の木（直した木）の 1 種 40 四半期の実測で取り直す。
+  - ClaimProducers 2116→1868（−11.7%）。S11-051 で PaySales が売り手の候補だけを見る＝見る生産者が減った。
+  - DeadProdZeroPop 189317→196161（+3.6%）。軌道の件数。
+- SimCore が変わったので、フルスイートを回し直す（⑤′）。
