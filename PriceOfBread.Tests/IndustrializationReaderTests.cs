@@ -112,7 +112,7 @@ public class IndustrializationReaderTests
         // 旗 1 の向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
         r.Industrialization = 0.0; r.OldVintageCapital = 0;
         double hLow = CapitalMarket.Headroom(c, w);
-        r.Industrialization = c.IndustryInvestRegionCap + 1.0;
+        r.Industrialization = 6.0;
         double hCap = CapitalMarket.Headroom(c, w);
         Assert.True(hCap >= 0 && hLow > hCap, $"余地は州の資本の在庫が増えると下がる（設備の収益の飽和）: 低 {hLow} 上限超 {hCap}");
     }
@@ -129,11 +129,10 @@ public class IndustrializationReaderTests
     }
 
     // ---- J8 扶養力 ---------------------------------------------------------------------------------------------------
-    // (1558) c175fi：旗 FertilityIndTermOff の T1・T2（事前登録 measurements/m1558_20261203_prereg_fi.txt）。旗は試験の中で明示に置く。lit＜0 は識字を触らない。
-    private static (double Capacity, double Fertility) CapacityAt(double ind, double flag, double lit = -1)
+    // (1558) c175fi・(1572) c177fb：出生率の工業化の項は焼き込み済み（旗は消えた）。T1・T2 は旗なしの番人（事前登録 measurements/m1558_20261203_prereg_fi.txt・m1572_20261203_prereg_fb.txt）。lit＜0 は識字を触らない。
+    private static (double Capacity, double Fertility) CapacityAt(double ind, double lit = -1)
     {
         var sim = Britain(); var w = sim.World; var r = w.Region;
-        w.Coef.FertilityIndTermOff = flag;
         r.Industrialization = ind; r.OldVintageCapital = 0; r.StrandedVintage = 0;
         if (lit >= 0) foreach (var p in w.AllPops()) p.Literacy = lit;
         sim.DemographicStep();
@@ -143,20 +142,17 @@ public class IndustrializationReaderTests
     [Fact]
     public void 扶養力は工業化度に依らず_出生率の工業化の項は旗1で外れる()
     {
-        var (c0, f0) = CapacityAt(0.0, 0); var (c4, f4) = CapacityAt(4.0, 0);
+        var (c0, f0) = CapacityAt(0.0); var (c4, f4) = CapacityAt(4.0);
         Assert.True(c0 > 0);
         Assert.Equal(c0, c4, 9);                                                   // 扶養力は工業化度の 2 項を持たない
-        Assert.True(f4 < f0, $"対照（旗 0）：工業化の項は今の式で効く（工業化度 0:{f0}・4:{f4}）");
-        var (d0, g0) = CapacityAt(0.0, 1); var (d4, g4) = CapacityAt(4.0, 1);
-        Assert.Equal(d0, d4, 9);
-        Assert.Equal(g0, g4, 12);                                                  // 旗 1：工業化度は出生率に効かない
-        Assert.True(g0 >= f0, $"旗 1 は引く項を外すだけ（旗 0:{f0}・旗 1:{g0}）");
+        Assert.Equal(f0, f4, 12);                                                  // 工業化度は出生率に効かない（(1572) 焼き込み後の番人）
+        Assert.True(f0 > 0, "前提が崩れた：出生率が 0");
     }
 
     [Fact]
     public void 旗1でも識字の項は出生率を下げる()
     {
-        var (_, fLow) = CapacityAt(4.0, 1, lit: 0.0); var (_, fHigh) = CapacityAt(4.0, 1, lit: 0.9);
+        var (_, fLow) = CapacityAt(4.0, lit: 0.0); var (_, fHigh) = CapacityAt(4.0, lit: 0.9);
         double d = fLow - fHigh;   // 手計算：0.55×(0.9×女性識字の係数−0.1)・係数は 0.6〜1.0 の間＝[0.242, 0.440]
         Assert.True(d >= 0.242 - 1e-9 && d <= 0.440 + 1e-9, $"識字の項の幅が手計算の外（識字 0:{fLow}・0.9:{fHigh}・差 {d}）");
     }

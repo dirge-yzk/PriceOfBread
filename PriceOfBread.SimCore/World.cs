@@ -1644,23 +1644,20 @@ public sealed class World
     /// <summary>
     /// 〔履歴 World.cs#258〕
     /// </summary>
-    internal bool StateInvestEligible(Region r) => r.CapitalEnabled && r.InvestorPopIndex >= 0 && (Coef.StateInvestCapOff > 0 || r.TotalIndustrialization < Coef.IndustryInvestRegionCap);   // 旗 StateInvestCapOff=1：州の上限で外さない（適格は資本と投資家だけ）
+    internal bool StateInvestEligible(Region r) => r.CapitalEnabled && r.InvestorPopIndex >= 0;   // 適格は資本と投資家だけ（州の上限で外さない・(1572) 焼き込み）
 
     /// <summary>
-    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝上限までの余地×建設材の手当（4材の最小在庫÷必要量）。旗 StateInvestCapOff=1（既定）では余地を掛けず手当だけ。〔履歴 World.cs#259〕
+    /// 国庫の近代化投資の州への按分の重み＝その州が実際に変換できる量＝建設材の手当（4材の最小在庫÷必要量）。上限までの余地は掛けない（手当だけ）。〔履歴 World.cs#259〕
     /// </summary>
     internal double StateInvestWeight(Region r)
     {
-        double cap = Coef.IndustryInvestRegionCap;
-        double head = Coef.StateInvestCapOff > 0 ? 1.0 : Math.Max(0, cap - r.TotalIndustrialization);   // 旗 0：上限までの余地／旗 1：1.0＝重みは手当だけ（束の財の番号が範囲外の枝は等しい重み 1.0）
-        if (head <= 0) return 0;
         var co = Coef;
         int sg = co.SteelGoodId, mg = co.MachineGoodId, cg = co.CementGoodId, lg = co.LumberGoodId;
-        if (sg >= r.Markets.Length || mg >= r.Markets.Length || cg >= r.Markets.Length || lg >= r.Markets.Length) return head;
+        if (sg >= r.Markets.Length || mg >= r.Markets.Length || cg >= r.Markets.Length || lg >= r.Markets.Length) return 1.0;   // 束の財の番号が範囲外の枝は等しい重み 1.0
         // 建設材の手当＝束を何単位ぶん賄えるか（4材の最小）。在庫ゼロの州は0＝注いでも価格が上がるだけ。
         var bun = EconomyStep.BundleOf(r, co);   // 需要と決済が読む組と同じ規則で選ぶ（呼ぶ時点の値段で選び直す）〔履歴 World.cs#260〕
         double units = bun.Units(r.Markets[bun.G0].Stock, r.Markets[bun.G1].Stock, r.Markets[bun.G2].Stock, r.Markets[bun.G3].Stock, 1e-9);
-        return head * Math.Max(0, units);
+        return Math.Max(0, units);
     }
 
     /// <summary>
@@ -1938,7 +1935,7 @@ public sealed class World
     /// <summary>国営持分（利潤も赤字も国庫が受け取る割合）＝<see cref="EconomyStep"/> が所得分配で読む式**そのもの**。
     /// 唯一の定義をここに置き、エンジンも動詞もUIも同じこの関数を読む（第二の式を置かない）。
     /// BuiltScale（国家が建てた容量）÷ Scale（今月の操業規模）。</summary>
-    public static double StateProfitShare(Producer p, Region r)
+    public static double StateProfitShare(Producer p)
     {
         double f = p.BuiltScale > 1e-9 ? Math.Min(1.0, p.BuiltScale / Math.Max(p.Scale, 1e-9)) : 0.0;
         if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];   // LandShareCrownSlot〔履歴 World.cs#284〕
@@ -1957,7 +1954,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId);
         if (p is null) return;
-        p.SubsidyRate = new Share(StateProfitShare(p, r) >= 1.0 ? 0.0 : PoliticalQuantities.Clamp01(rate));
+        p.SubsidyRate = new Share(StateProfitShare(p) >= 1.0 ? 0.0 : PoliticalQuantities.Clamp01(rate));
     }
 
     /// <summary>補助金を設定できるか（UI表示用）＝<see cref="CanSellFactory"/> と同じ理由連鎖の作法。
@@ -1968,7 +1965,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId);
         if (p is null) return (false, 0, "この州に産地なし");
-        double priv = 1.0 - StateProfitShare(p, r);
+        double priv = 1.0 - StateProfitShare(p);
         return priv > 0 ? (true, priv, "") : (false, 0, "国営100%");
     }
 
@@ -2141,7 +2138,7 @@ public sealed class World
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
                 if (p.StateTarget != StateUnitsOf(p)) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
-                if (p.SubsidyRate.Value > 0 && StateProfitShare(p, r) >= 1.0) p.SubsidyRate = default;
+                if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }
         }
         StepFactoryTargets();

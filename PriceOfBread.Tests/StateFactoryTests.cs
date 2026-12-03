@@ -467,7 +467,7 @@ public class StateFactoryTests
         p.Output = 1.0;
         if (!(p.Scale > 1e-6)) p.Scale = 1.0;
         p.BuiltScale = 0.5 * p.Scale;                                         // 国営持分 1/2
-        double f = World.StateProfitShare(p, r);
+        double f = World.StateProfitShare(p);
         Assert.True(Math.Abs(f - 0.5) < 1e-12, $"前提が崩れた：国営持分が 1/2 でない（{f}）");
         double amount = 1000.0;
         // ★段3-1（2026-09-29・C4）：輸出代金は④の持分（地代のうち国営持分→国庫・残りの地代→持ち主・賃金→労働）で分け、所得（Earned）も同じ額で書く
@@ -490,7 +490,7 @@ public class StateFactoryTests
         {
             if (!q.IsRgo || q.OwnerPopIndex < 0 || q.LaborPopIndex < 0 || q.OwnerPopIndex == q.LaborPopIndex || q.OwnerPopIndex >= r.Pops.Count || q.LaborPopIndex >= r.Pops.Count) continue;
             double rq = EconomyStep.RentShareOf(q, r, w.Coef);
-            if (rq > 0.01 && rq < 0.99 && World.StateProfitShare(q, r) == 0) { rg = q; break; }
+            if (rq > 0.01 && rq < 0.99 && World.StateProfitShare(q) == 0) { rg = q; break; }
         }
         Assert.True(rg is not null, "前提が崩れた：地代の取り分が 0〜1 の民営の RGO が無い");
         foreach (var q in r.Producers) if (q.GoodId == rg!.GoodId) q.Output = 0;
@@ -543,7 +543,7 @@ public class StateFactoryTests
         p!.Output = 1.0;
         if (!(p.Scale > 1e-6)) p.Scale = 1.0;
         p.BuiltScale = 0.5 * p.Scale;
-        double f = World.StateProfitShare(p, r);
+        double f = World.StateProfitShare(p);
         Assert.True(Math.Abs(f - 0.5) < 1e-12, $"前提が崩れた：国営持分が 1/2 でない（{f}）");
         var m = r.Markets[ag];
         double parity = Catalog.RefPrices[ag];
