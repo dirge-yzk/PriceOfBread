@@ -14,9 +14,8 @@ public static partial class Instruments
     sealed class CscState
     {
         public readonly Dictionary<(string Nation, int Role, int Cls), CscAcc> Map = new();
-        // 書き手は清算の 1 本のスレッド（csc_s の Map と同じ）。〔履歴 InstrumentsScope.cs#3〕
+        // 書き手は清算の 1 本のスレッド（Map と同じ）。〔履歴 InstrumentsScope.cs#3〕
         public readonly Dictionary<(string Nation, int Tier, int Payer), CscxAcc> MapX = new();
-        public System.IO.StreamWriter? XW; public bool XHeader;
     }
     sealed class CscxAcc { public long Rows, Fills, Invalid, ToBest, SkippedLB; }
 
@@ -122,58 +121,4 @@ public static partial class Instruments
 
     /// <summary>助走の直後：助走の月の成約を数えない。</summary>
     internal static void ScopeClear(MultiNationSim sim) { if (CscAccs.TryGetValue(sim.Market, out var s)) { s.Map.Clear(); s.MapX.Clear(); } PxClear(sim); }   // ScopeClear〔履歴 InstrumentsScope.cs#8〕
-
-    const string CscHeader = "year\tnation\troleCode\tclassCode\trowsCount\tdealtRowsCount\tdealsCount\tfallbackRowsCount\tqtyPerYear\tqtyTimesUnitPrice\tqtyTimesBestDelivered\tqtyTimesLocalPrice\tqtyTimesSellerShipPrice\tqtyAfterFallbackPerYear\tthrottledRowsCount\tthrottledDealtRowsCount\tthrottledQtyPerYear\tfillsCount\tthrottledFillsCount\tpotRawPerYear\tpotAddedPerYear\tthrottledPotRawPerYear";
-
-    /// <summary>年の終わり（と試合の終わりの残り）：蓄えを行にして書き、0 へ戻す。</summary>
-    static void ScopeFold(Sink sk, ulong seed, int q, MultiNationSim sim, bool force = false)
-    {
-        if (!Tg.Pxstep) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        bool yearEnd = q % Calendar.QuartersPerYear == Calendar.QuartersPerYear - 1;
-        if (!yearEnd && !force) return;
-        if (!CscAccs.TryGetValue(sim.Market, out var s) || s.Map.Count == 0) return;
-        int year = sim.Nations[0].World.Year;
-        sk.Csc ??= Open("csc", seed);
-        if (!sk.CscHeader) { sk.Csc.WriteLine(CscHeader); sk.CscHeader = true; }
-        foreach (var kv in s.Map.OrderBy(k => k.Key.Nation, StringComparer.Ordinal).ThenBy(k => k.Key.Role).ThenBy(k => k.Key.Cls))
-        {
-            var a = kv.Value;
-            sk.Csc.WriteLine(string.Join('\t', TrI(year), kv.Key.Nation, TrI(kv.Key.Role), TrI(kv.Key.Cls),
-                a.Rows.ToString(System.Globalization.CultureInfo.InvariantCulture), a.DealtRows.ToString(System.Globalization.CultureInfo.InvariantCulture), a.Deals.ToString(System.Globalization.CultureInfo.InvariantCulture), a.FallbackRows.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                F(a.Qty), F(a.QUnit), F(a.QBest), F(a.QLp), F(a.QSell), F(a.QAfterFallback),
-                a.ThrRows.ToString(System.Globalization.CultureInfo.InvariantCulture), a.ThrDealtRows.ToString(System.Globalization.CultureInfo.InvariantCulture), F(a.ThrQty),
-                a.Fills.ToString(System.Globalization.CultureInfo.InvariantCulture), a.ThrFills.ToString(System.Globalization.CultureInfo.InvariantCulture), F(a.PotRaw), F(a.PotAdded), F(a.ThrPotRaw)));
-        }
-        s.Map.Clear();
-        CscxFold(s, seed, year);
-    }
-
-    const string CscxHeader = "year\tnation\ttierCode\tpayerCode\trowsCount\tfillsCount\tfillsInvalidCount\tfillsToBestCount\tfillsSkippedLB";
-
-    /// <summary>
-    /// tierCode＝Core／Integrated／Colonial の名・payerCode＝CscxPayer。〔履歴 InstrumentsScope.cs#9〕
-    /// </summary>
-    static void CscxFold(CscState s, ulong seed, int year)
-    {
-        if (s.MapX.Count == 0) return;
-        s.XW ??= Open("cscx", seed);
-        if (!s.XHeader) { s.XW.WriteLine(CscxHeader); s.XHeader = true; }
-        foreach (var kv in s.MapX.OrderBy(k => k.Key.Nation, StringComparer.Ordinal).ThenBy(k => k.Key.Tier).ThenBy(k => k.Key.Payer))
-        {
-            var a = kv.Value;
-            s.XW.WriteLine(string.Join('\t', TrI(year), kv.Key.Nation, ((RegionTier)kv.Key.Tier).ToString(), TrI(kv.Key.Payer),
-                a.Rows.ToString(System.Globalization.CultureInfo.InvariantCulture), a.Fills.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                a.Invalid.ToString(System.Globalization.CultureInfo.InvariantCulture), a.ToBest.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                a.SkippedLB.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        }
-        s.MapX.Clear();
-    }
-
-    /// <summary>
-    /// 〔履歴 InstrumentsScope.cs#10〕
-    /// </summary>
-    static void CscxClose(MultiNationSim sim)
-    {
-        if (CscAccs.TryGetValue(sim.Market, out var s)) { s.XW?.Dispose(); s.XW = null; }
-    }
 }

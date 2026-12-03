@@ -3,13 +3,11 @@ namespace PriceOfBread.SimCore;
 
 // 貿易の置き換え T0a の計器（読むだけ・力学の値を書かない・乱数を引かない・エンジンに欄を足さない）。事前登録 measurements/m1124_20261114_prereg_t0.txt。
 //   s4cost_s  ＝国×年：単位費用の 3 項（自己費用×為替・品位の分・投入）・為替の偏りの釘づけ・労働の財の値段と需要の 10 年の伸び（歯止めの判断の入力）。
-//   s7staple_s＝国×四半期：主食 7 財（Tier＝Staple と GrainChain）の輸入÷需要・不足÷需要・交戦の印。
 // 式は事前登録の文から独立に書く（ProfitFactor・InventoryAdjust・SupplyTargetAt を呼ばない）＝BsPHat・BsCostParts。
 public static partial class Instruments
 {
     internal const string S4costHeaderText = "year\tq\tnation\tfxRate\tpriceLevel\tcostPriceLevel\tproducers\toutputValueGold\tselfFxCostSum\tgradeFxCostSum\tinputFxCostSum\tunitCostFxSumEngine\t"
         + "fxBiasObs\tfxBiasPinnedShare\tfxBiasMeanRaw\ttradeFlowSum\tlaborPriceGold\tlaborDemandQty\tlaborPriceGrowth10y\tlaborDemandGrowth10y";
-    internal const string S7stapleHeaderText = "year\tq\tnation\tgoods\timportQty\tdemandQty\tshortageQty\timportOverDemand\tshortageOverDemand\tatWar";
 
     sealed class BsW
     {
@@ -18,21 +16,8 @@ public static partial class Instruments
         public readonly Dictionary<int, (double Price, double Demand)> Hist = new();
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, BsW> BsWs = new();
-    sealed class BsSink { public System.IO.StreamWriter? W4, W7; }
+    sealed class BsSink { public System.IO.StreamWriter? W4; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, BsSink> BsSinks = new();
-
-    /// <summary>主食 7 財（Tier＝Staple と GrainChain＝corncf_s と同じ括り）の財の番号。</summary>
-    static int[]? _bsStaples;
-    internal static int[] BsStaples
-    {
-        get
-        {
-            if (_bsStaples is { } s) return s;
-            var l = new List<int>();
-            for (int g = 0; g < Catalog.Goods.Length; g++) if (Catalog.Goods[g].Tier == GoodTier.Staple || Catalog.Goods[g].GrainChain) l.Add(g);
-            return _bsStaples = l.ToArray();
-        }
-    }
 
     /// <summary>為替の偏り（World.UpdatePriceLevel の bias の中身）を四半期ごとに再計算する（PriceStep の呼びから＝偏りの前の同じ盤面）。
     /// 偏りはエンジンの局所変数で読めない＝再構成（貿易収支＝累積の差・物価水準・実質 GDP の公式を、ここで書き直す・(1464) で政策金利の項を式と一緒に外した）。</summary>
@@ -109,8 +94,8 @@ public static partial class Instruments
     static void BuyShadowTable(MultiNationSim sim, ulong seed, int q)
     {
         if (!Tg.BuyShadow) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        bool w4 = Wants("s4cost_s"), w7 = Wants("s7staple_s");
-        if ((!w4 && !w7) || sim.Nations.Count == 0) return;
+        bool w4 = Wants("s4cost_s");
+        if (!w4 || sim.Nations.Count == 0) return;
         int yearLabel = sim.Nations[0].World.Year;
         var sk = BsSinks.GetValue(sim, _ => new BsSink());
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -144,29 +129,9 @@ public static partial class Instruments
                 a.Obs = 0; a.Pinned = 0; a.RawSum = 0; a.FlowSum = 0;
             }
         }
-        if (w7 && NgAccs.TryGetValue(sim.Market, out var ng) && ng.Any)
-        {
-            if (sk.W7 is null) { sk.W7 = Open("s7staple", seed); sk.W7.WriteLine(S7stapleHeaderText); }
-            var rowWorlds = new List<World>(ng.Worlds);
-            foreach (var n in sim.Nations) if (!ng.Idx.ContainsKey(n.World)) rowWorlds.Add(n.World);
-            var st = BsStaples;
-            foreach (var w in rowWorlds)
-            {
-                int ci = ng.Idx.TryGetValue(w, out var ix0) ? ix0 : -1;
-                double imp = 0, dem = 0, sh = 0; int gn = 0;
-                foreach (int g in st)
-                {
-                    if (g >= ng.Gc) continue;
-                    gn++;
-                    if (ci >= 0) imp += ng.ImpQ[ci * ng.Gc + g];
-                    foreach (var r in w.Regions) if (g < r.Markets.Length) { dem += r.Markets[g].LastDemand; sh += r.Markets[g].LastShortage; }
-                }
-                sk.W7.WriteLine(string.Join('\t', I(yearLabel), I(q), NameOf(w), I(gn), F(imp), F(dem), F(sh), dem > 0 ? FR(imp / dem) : "nan", dem > 0 ? FR(sh / dem) : "nan", w.AtWarNow ? "1" : "0"));
-            }
-        }
     }
 
-    static void BuyShadowClose(MultiNationSim sim) { if (BsSinks.TryGetValue(sim, out var sk)) { sk.W4?.Dispose(); sk.W4 = null; sk.W7?.Dispose(); sk.W7 = null; } }
+    static void BuyShadowClose(MultiNationSim sim) { if (BsSinks.TryGetValue(sim, out var sk)) { sk.W4?.Dispose(); sk.W4 = null; } }
 }
 
 // ---- T0b（(1131)）：U1〈成約ごとの上界の越え〉と S2′〈行の門の 6 区分〉。事前登録 measurements/m1131_20261114_prereg_tb.txt。

@@ -56,7 +56,7 @@ internal static class Tg
         Anchor = Instruments.Wants("anchor_s");
         Arms = Instruments.Wants("armsfill_s");
         Basisx = Instruments.Wants("cearn_s") || Instruments.Wants("cpop_s") || Instruments.Wants("landsale_s") || Instruments.Wants("landshare_s");
-        BuyShadow = Instruments.Wants("minecap_s") || Instruments.Wants("nationgood_s") || Instruments.Wants("prodcap_s") || Instruments.Wants("recipeout_s") || Instruments.Wants("s4cost_s") || Instruments.Wants("s7staple_s") || Instruments.Wants("sellr_s") || Instruments.Wants("t1buy_s") || Instruments.Wants("tb_s") || Instruments.Wants("tradeskip_s") || Instruments.Wants("trnation_s") || Instruments.Wants("trrail_s") || Instruments.Wants("trroute_s") || Instruments.Wants("trstat_s") || Instruments.Wants("tskpair_s") || Instruments.Wants("tskshadow_s") || Instruments.Wants("tsreg_s");
+        BuyShadow = Instruments.Wants("minecap_s") || Instruments.Wants("nationgood_s") || Instruments.Wants("prodcap_s") || Instruments.Wants("recipeout_s") || Instruments.Wants("s4cost_s") || Instruments.Wants("sellr_s") || Instruments.Wants("t1buy_s") || Instruments.Wants("tb_s") || Instruments.Wants("tradeskip_s") || Instruments.Wants("trnation_s") || Instruments.Wants("trrail_s") || Instruments.Wants("trroute_s") || Instruments.Wants("trstat_s") || Instruments.Wants("tskshadow_s") || Instruments.Wants("tsreg_s");
         Cede = Instruments.Wants("cederule_s") || Instruments.Wants("center_s") || Instruments.Wants("cpeace_s") || Instruments.Wants("wexit_s") || Instruments.Wants("crownpc_s") || Instruments.Wants("dep_s") || Instruments.Wants("formation2_s") || Instruments.Wants("ideology_s") || Instruments.Wants("imp_s") || Instruments.Wants("monai_s") || Instruments.Wants("mongood_s") || Instruments.Wants("monlaw_s") || Instruments.Wants("parlseat_s") || Instruments.Wants("poppref_s") || Instruments.Wants("rule_s") || Instruments.Wants("tensionwhy_s") || Instruments.Wants("unifwar_s") || Instruments.Wants("warband_s") || Instruments.Wants("warentry_s") || Instruments.Wants("warpair_s");
         Capskip = Instruments.Wants("capskip_s");
         Cess = Instruments.Wants("cess_s") || Instruments.Wants("cessp_s");
@@ -80,7 +80,7 @@ internal static class Tg
         Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");   // (1483)
         Portch = Instruments.Wants("portch_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)
-        Pxstep = Instruments.Wants("csc_s") || Instruments.Wants("cscx_s") || Instruments.Wants("pxstep_s");
+        Pxstep = Instruments.Wants("pxstep_s");
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");
         SatNeeds = Instruments.Wants("satneeds_s");

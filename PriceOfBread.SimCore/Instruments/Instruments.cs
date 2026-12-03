@@ -209,7 +209,6 @@ public static partial class Instruments
         public System.IO.StreamWriter? UrxRt; public bool UrxRtHeader;   // UrxRt〔履歴 Instruments.cs#86〕
         public System.IO.StreamWriter? Xmig; public bool XmigHeader;                        // Xmig〔履歴 Instruments.cs#87〕
         public System.IO.StreamWriter? Epi; public bool EpiHeader;                         // Epi〔履歴 Instruments.cs#90〕
-        public System.IO.StreamWriter? Csc; public bool CscHeader;                         // Csc〔履歴 Instruments.cs#91〕
         public System.IO.StreamWriter? Rule; public bool RuleHeader;                       // Rule〔履歴 Instruments.cs#92〕
         public System.IO.StreamWriter? Reform; public bool ReformHeader;                   // Reform〔履歴 Instruments.cs#93〕
         public System.IO.StreamWriter? AdmRule; public bool AdmRuleHeader;                 // AdmRule〔履歴 Instruments.cs#94〕
@@ -1672,7 +1671,7 @@ public static partial class Instruments
         CapinvTable(sim, seed, q);         // (1255) capinv_s
         SinkgoodTable(sim, seed, q);       // (1408) sinkgood_s
         SellrTable(sim, seed, q); PaysaleTable(sim, seed, q);          // SellrTable・PaysaleTable＝(1228)〔履歴 Instruments.cs#322〕
-        BuyShadowTable(sim, seed, q);      // BuyShadowTable（T0a・s4cost_s・s7staple_s）
+        BuyShadowTable(sim, seed, q);      // BuyShadowTable（T0a・s4cost_s）
         TbTable(sim, seed, q);             // TbTable（T0b・tb_s）
         T1Table(sim, seed, q);             // T1Table（(1144) T1・t1buy_s）
         TportTable(sim, seed, q);          // TportTable（(1138) 条約港の読み手・tport_s）
@@ -1694,7 +1693,6 @@ public static partial class Instruments
         StProcTable(sim, seed, q);         // StProcTable（(1336) 国家の購入の台帳の旧新・stproc_s）
         UnifTable(sim, seed, q);           // UnifTable（(1230)(1249) 民族主義の根と統一の宣戦・formation2_s・unifwar_s・tensionwhy_s）
         TransportFold(sk, seed, q, sim);   // TransportFold〔履歴 Instruments.cs#323〕
-        ScopeFold(sk, seed, q, sim);       // ScopeFold〔履歴 Instruments.cs#324〕
         ScoreFold(sk, seed, q, sim);       // ScoreFold〔履歴 Instruments.cs#325〕
         SubstTable(sim, seed, q); MerchTable(sim, seed, q); PxstepTable(sim, seed, q);   // SubstTable〔履歴 Instruments.cs#326〕
         WarQuarter(sim, seed, q);   // BasisxTable〔履歴 Instruments.cs#328〕
@@ -1717,7 +1715,6 @@ public static partial class Instruments
         SpendTable(sk);   // SpendTable〔履歴 Instruments.cs#334〕
         BurScanTable(sk, sim);   // BurScanTable〔履歴 Instruments.cs#336〕
         TransportClose(sk, sim);   // TransportClose〔履歴 Instruments.cs#337〕
-        ScopeFold(sk, sk.Seed, 0, sim, force: true); sk.Csc?.Dispose(); sk.Csc = null;   // ScopeFold〔履歴 Instruments.cs#338〕
         MonClose(sim, sk.Seed);   // MonClose〔履歴 Instruments.cs#339〕
         sk.PClamp?.Dispose(); sk.PClamp = null; sk.DevCapW?.Dispose(); sk.DevCapW = null; sk.FsxW?.Dispose(); sk.FsxW = null;   // Dispose〔履歴 Instruments.cs#340〕
         sk.Pinit?.Dispose(); sk.Pinit = null;   // Dispose〔履歴 Instruments.cs#341〕

@@ -4,9 +4,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1124) 線 c109t0：貿易の置き換え T0a の計器 <c>s4cost_s</c>・<c>s7staple_s</c> と <c>prodcap_s</c> の末尾 4 列の自己検査。事前登録 measurements/m1124_20261114_prereg_t0.txt [3]。
+/// (1124) 線 c109t0：貿易の置き換え T0a の計器 <c>s4cost_s</c>と <c>prodcap_s</c> の末尾 4 列の自己検査。事前登録 measurements/m1124_20261114_prereg_t0.txt [3]。
 /// T1＝P̂（計器が生の欄から書き直した式）＝SupplyTargetAt の産出（1e-12）。T2＝S4 の 3 項の和＝エンジンの単位費用×為替（相対 1e-9）。
-/// T3＝S7 の合計＝nationgood_s の主食 7 財の行の和。T4＝prodcap_s の profitFactor の空の欄（眠り・倒産・Capacity 0 は空・0 にしない）。T5＝表の形。
+/// （T3＝s7staple_s の合計の検査は (1570) で表ごと消した。）T4＝prodcap_s の profitFactor の空の欄（眠り・倒産・Capacity 0 は空・0 にしない）。T5＝表の形。
 /// 何もしない計器は 0 行で緑になる＝全ての検査に〈調べた行の数の下限〉を置く。期待値は式から作り、計器の合計の列を鵜呑みにしない。
 /// </summary>
 [Collection("Instruments")]
@@ -132,40 +132,6 @@ public class BuyShadowInstrumentTests
     }
 
     [Fact]
-    public void T3_S7の合計はnationgoodの主食の行の和と合う()
-    {
-        var (dir, sim, restore) = Run(12);
-        try
-        {
-            var s7 = Read(dir, "s7staple"); var ng = Read(dir, "nationgood");
-            var staple = new HashSet<string>();
-            for (int g = 0; g < Catalog.Goods.Length; g++) if (Catalog.Goods[g].Tier == GoodTier.Staple || Catalog.Goods[g].GrainChain) staple.Add(Catalog.Goods[g].Name);
-            Assert.Equal(7, staple.Count);
-            var sum = new Dictionary<(string, string), (double Imp, double Dem, double Sh)>();
-            foreach (var r in ng.R)
-            {
-                if (!staple.Contains(r[ng.I("good")])) continue;
-                var key = (r[ng.I("year")], r[ng.I("nation")]);
-                sum.TryGetValue(key, out var a);
-                sum[key] = (a.Imp + ng.D(r, "crossImportQty"), a.Dem + ng.D(r, "demandQty"), a.Sh + ng.D(r, "shortageQty"));
-            }
-            int rows = 0, imports = 0;
-            foreach (var r in s7.R)
-            {
-                if (int.Parse(r[s7.I("q")]) % 4 != 3) continue;
-                Assert.True(sum.TryGetValue((r[s7.I("year")], r[s7.I("nation")]), out var e), "nationgood_s に行が無い " + r[s7.I("nation")]);
-                double imp = s7.D(r, "importQty"), dem = s7.D(r, "demandQty"), sh = s7.D(r, "shortageQty");
-                Assert.True(Near(imp, e.Imp, 1e-9) && Near(dem, e.Dem, 1e-9) && Near(sh, e.Sh, 1e-9), $"S7 {imp}/{dem}/{sh} ≠ nationgood {e.Imp}/{e.Dem}/{e.Sh}（{r[s7.I("nation")]} {r[s7.I("year")]}）");
-                rows++; if (e.Imp > 0) imports++;
-            }
-            Assert.True(rows >= 6, "年の末の行が少ない " + rows);
-            Assert.True(imports >= 1, "主食の輸入が正の行が無い（財を落とす誤りを拾えない）");
-            Assert.True(s7.R.Count >= 30, "四半期の行が少ない " + s7.R.Count);
-        }
-        finally { restore(); }
-    }
-
-    [Fact]
     public void T4_profitFactorは眠り_倒産_Capacity0で空()
     {
         var (dir, sim, restore) = Run(12);
@@ -219,7 +185,7 @@ public class BuyShadowInstrumentTests
         var (dir, sim, restore) = Run(8);
         try
         {
-            foreach (var kind in new[] { "s4cost", "s7staple", "prodcap" })
+            foreach (var kind in new[] { "s4cost", "prodcap" })
             {
                 var t = Read(dir, kind);
                 Assert.True(t.R.Count > 0, kind + " が 0 行");

@@ -41,13 +41,12 @@ public static partial class Instruments
         int cur = -1, curBn, curG; bool scanned, dealtCross, dealtDom;
 
         // PairOn〔履歴 InstrumentsTradeskip.cs#8〕
-        internal bool PairOn; internal int[] Pair = []; internal double[] Sh = []; internal World[] Worlds = [];
-        internal const int PairCols = 8, ShCols = 11, ShCls = 8;
+        internal bool PairOn; internal double[] Sh = []; internal World[] Worlds = [];
+        internal const int ShCols = 11, ShCls = 8;
         int[] pcStamp = []; string[] pcCls = []; double[] pcNow = [], pcBp = []; int stamp;
         readonly bool[] shRowShort = new bool[ShCls];
         static int ClsIx(string c) => c switch { "E" => 0, "N" => 1, "S" => 2, "F" => 3, "X" => 4, "Z" => 5, "U" => 6, _ => 7 };
         internal static readonly string[] ClsNames = ["E", "N", "S", "F", "X", "Z", "U", "-"];
-        void P(int sn, int k) => Pair[((curBn * Nn + sn) * Gc + curG) * PairCols + k]++;
         /// <summary>その州のその財の最安の生産者の級・今の単位費用・案 B′ の単位費用（名目・RoRead と同じ式＝計器が自分で組む）。無ければ級 "-"・NaN。財ごとに 1 度だけ引く（GoodBegin で札を替える）。</summary>
         (string Cls, double Now, double Bp) CostOf(int node, TrEntry[] tr)
         {
@@ -204,13 +203,12 @@ public static partial class Instruments
                 int sn = sNode[i]; int sNat = tr[sn].nation; double selP = sPrice[i];
                 if (sNat == curBn) { Add(curBn, curG, TsCol.DomPairs); continue; }
                 Add(curBn, curG, TsCol.XPairs);
-                if (PairOn) P(sNat, 0);
                 double ratio = selP / lp; int b = 0; while (b < TsRatioEdges.Length && ratio >= TsRatioEdges[b]) b++;
                 bool nan = double.IsNaN(ratio);
                 if (!nan) Add(curBn, curG, TsCol.Bin0 + b); else Add(curBn, curG, TsCol.RNaN);
-                if (left[i] <= 1e-12) { Add(curBn, curG, TsCol.XSold); R(RgCol.XSold); if (PairOn) P(sNat, 1); if (!nan) Add(curBn, curG, TsCol.GBin0 + b); continue; }
+                if (left[i] <= 1e-12) { Add(curBn, curG, TsCol.XSold); R(RgCol.XSold); if (!nan) Add(curBn, curG, TsCol.GBin0 + b); continue; }
                 if (capLeft[sn] <= 1e-12 || capLeft[t] <= 1e-12) { Add(curBn, curG, TsCol.XCap); R(capLeft[sn] <= 1e-12 ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
-                     if (PairOn) P(sNat, 2); if (!nan) Add(curBn, curG, TsCol.GBin0 + 10 + b); continue; }
+                     if (!nan) Add(curBn, curG, TsCol.GBin0 + 10 + b); continue; }
                 double wS2 = wedge - (sellCheap is not null ? sellCheap[sNat] : 0.0);
                 bool wedgeD = false;
                 if (selP * (baseMul + wS2) >= lp)
@@ -218,16 +216,16 @@ public static partial class Instruments
                     Add(curBn, curG, TsCol.XWedge); R(RgCol.XWedge); if (!nan) Add(curBn, curG, TsCol.GBin0 + 20 + b);
                     if (selP * (baseMul + wS2 - duty) < lp)
                     {
-                        Add(curBn, curG, TsCol.WA); if (PairOn) P(sNat, 3);
+                        Add(curBn, curG, TsCol.WA);
                         if (selP * (baseMul + wS2 - protect) < lp) Add(curBn, curG, TsCol.WAT);
                         else if (selP * (baseMul + wS2 - cornPen) < lp) Add(curBn, curG, TsCol.WAC);
                         else Add(curBn, curG, TsCol.WAB);
                     }
-                    else if (selP * (1.0 + wS2) < lp) { Add(curBn, curG, TsCol.WB); if (PairOn) P(sNat, 4); }
-                    else if (selP * (1.0 + wS2 - duty) < lp) { Add(curBn, curG, TsCol.WC); if (PairOn) P(sNat, 5); }
-                    else { Add(curBn, curG, TsCol.WD); wedgeD = true; if (PairOn) P(sNat, 6); }
+                    else if (selP * (1.0 + wS2) < lp) { Add(curBn, curG, TsCol.WB); }
+                    else if (selP * (1.0 + wS2 - duty) < lp) { Add(curBn, curG, TsCol.WC); }
+                    else { Add(curBn, curG, TsCol.WD); wedgeD = true; }
                 }
-                else { Add(curBn, curG, TsCol.XPass); R(RgCol.XPass); curXPass++; if (!nan) Add(curBn, curG, TsCol.GBin0 + 30 + b); if (PairOn) P(sNat, 7); }
+                else { Add(curBn, curG, TsCol.XPass); R(RgCol.XPass); curXPass++; if (!nan) Add(curBn, curG, TsCol.GBin0 + 30 + b); }
                 if (PairOn) Shadow(tr, t, sn, sNat, selP, baseMul, wS2, lp, wedgeD, bCostNow, bCostBp);
             }
         }
@@ -265,7 +263,7 @@ public static partial class Instruments
         internal void End(long ledger) { CloseRow(); LedgerDelta = ledger - Ledger0; Ended = true; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, TsAcc> TsAccs = new();
-    sealed class TsSink { public System.IO.StreamWriter? W, WPair, WShadow, WReg; }
+    sealed class TsSink { public System.IO.StreamWriter? W, WShadow, WReg; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, TsSink> TsSinks = new();
 
     /// <summary>清算の頭：調べる年の第 4 四半期の最初の清算なら蓄えを返す（それ以外・計器が切れていれば null）。呼び口は null の確かめだけを熱い所に置く。</summary>
@@ -292,9 +290,9 @@ public static partial class Instruments
         if (a.PairOn)
         {
             a.Worlds = new World[nn]; for (int i = 0; i < nn; i++) a.Worlds[i] = nations[i].World;
-            a.Pair = new int[nn * nn * gc * TsAcc.PairCols]; a.Sh = new double[nn * gc * TsAcc.ShCls * TsAcc.ShCols];
+            a.Sh = new double[nn * gc * TsAcc.ShCls * TsAcc.ShCols];
         }
-        else { a.Worlds = []; a.Pair = []; a.Sh = []; }
+        else { a.Worlds = []; a.Sh = []; }
         a.Ledger0 = ledger; a.LedgerDelta = 0; a.Filled = true; a.Ended = false;
         return a;
     }
@@ -337,34 +335,20 @@ public static partial class Instruments
         for (int g = 0; g < Catalog.Goods.Length && g < a.Gc; g++)
             sk.W.WriteLine(string.Join('\t', I(year), "ALL", Catalog.Goods[g].Name) + "\t" + zeros + "\t" + I(a.NoSell[g]) + "\t0\t" + zerosNew);
         sk.W.WriteLine(string.Join('\t', I(year), "ALL", "ALL") + "\t" + zeros + "\t0\t" + I(a.LedgerDelta) + "\t" + zerosNew);
-        if (a.PairOn && a.Pair.Length > 0) TradeskipPairTables(sk, a, year, seed);
+        if (a.PairOn && a.Sh.Length > 0) TradeskipShadowTable(sk, a, year, seed);
         if (Wants("tsreg_s")) TsregWrite(sk, a, year, seed);
         a.Filled = false; a.Ended = false;
     }
 
-    internal const string TskpairHeaderText = "year\tnation\tseller\tgood\txPairs\txSoldOut\txCap\txWedgeA\txWedgeB\txWedgeC\txWedgeD\txPass";
     internal const string TskshadowHeaderText = "year\tnation\tgood\tsellerClass\tpairs\tnowPass\tnowWedgeD\tbpPass\tdToBpPass\tdToBpShort\townN\townNowSum\townBpSum\townNowLt1\townBpLt1";
 
     /// <summary>
     /// 年が 1870 と 1913 の清算だけ。〔履歴 InstrumentsTradeskip.cs#23〕
     /// </summary>
-    static void TradeskipPairTables(TsSink sk, TsAcc a, int year, ulong seed)
+    static void TradeskipShadowTable(TsSink sk, TsAcc a, int year, ulong seed)
     {
-        if (sk.WPair is null) { sk.WPair = Open("tskpair", seed); sk.WPair.WriteLine(TskpairHeaderText); }
         if (sk.WShadow is null) { sk.WShadow = Open("tskshadow", seed); sk.WShadow.WriteLine(TskshadowHeaderText); }
         string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        int pc = TsAcc.PairCols;
-        for (int b = 0; b < a.Nn; b++)
-            for (int s = 0; s < a.Nn; s++)
-                for (int g = 0; g < Catalog.Goods.Length && g < a.Gc; g++)
-                {
-                    int o = ((b * a.Nn + s) * a.Gc + g) * pc;
-                    if (a.Pair[o] == 0) continue;
-                    var sb = new System.Text.StringBuilder();
-                    sb.Append(I(year)).Append('\t').Append(a.Names[b]).Append('\t').Append(a.Names[s]).Append('\t').Append(Catalog.Goods[g].Name);
-                    for (int k = 0; k < pc; k++) sb.Append('\t').Append(I(a.Pair[o + k]));
-                    sk.WPair.WriteLine(sb.ToString());
-                }
         for (int b = 0; b < a.Nn; b++)
             for (int g = 0; g < Catalog.Goods.Length && g < a.Gc; g++)
                 for (int k = 0; k < TsAcc.ShCls; k++)
@@ -376,7 +360,7 @@ public static partial class Instruments
                     for (int j = 0; j < TsAcc.ShCols; j++) sb.Append('\t').Append(FR(a.Sh[o + j]));
                     sk.WShadow.WriteLine(sb.ToString());
                 }
-        a.Pair = []; a.Sh = [];
+        a.Sh = [];
     }
 
     internal const string TsregHeaderText = "year	nation	region	portFlag	good	rows	rowIdle	rowNoNeed	rowBudget0	xSoldOut	xCapSeller	xCapBuyer	xWedge	xPass	exPriceHigh	exXPriceSmall	exXNeedSmall	exYZero	exBudget	exCapMid	exDealt	exGuard	demand	import	shortage";
@@ -395,5 +379,5 @@ public static partial class Instruments
         }
     }
 
-    static void TradeskipClose(MultiNationSim sim) { if (TsSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.WPair?.Dispose(); sk.WPair = null; sk.WShadow?.Dispose(); sk.WShadow = null; sk.WReg?.Dispose(); sk.WReg = null; } }
+    static void TradeskipClose(MultiNationSim sim) { if (TsSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; sk.WShadow?.Dispose(); sk.WShadow = null; sk.WReg?.Dispose(); sk.WReg = null; } }
 }
