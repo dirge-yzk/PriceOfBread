@@ -153,7 +153,7 @@ public static class Discovery
         return k >= 0 && k < nat.Length && nat[k] > 0 ? nat[k] : 0.0;
     }
 
-    private static double SpreadNeed(int row, World w, double maxInd, double workerMil, double colonialShare, double popMil, ref double crisis, in IdeaBoard b, Coefficients c)
+    private static double SpreadNeed(int row, World w, double maxInd, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
     {
         double s;
         if (row == PatentRow) s = w.EliteCore;
@@ -161,52 +161,18 @@ public static class Discovery
         else if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;
-        else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = c.SpreadNeedFascismDecline > 0 ? FasStrength(crisis, popMil, b) : crisis * popMil; }
+        else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = c.SpreadNeedFascismDecline > 0 ? FasStrength(crisis, popMil, decline) : crisis * popMil; }
         else s = 0;
         return PoliticalQuantities.Pos(s);
     }
 
-    internal readonly record struct IdeaBoard(double WageShare, double WageUnmet, double OwnerTake, double Decline, double WorkerMil, double ColonialShare, double PopMil, double WorkerSupplyFill);
-
-    internal static double ComStrength(in IdeaBoard b) => b.OwnerTake * b.WageShare;
-    internal static double FasStrength(double crisis, double popMil, in IdeaBoard b) => crisis * popMil * b.Decline;
+    internal static double FasStrength(double crisis, double popMil, double decline) => crisis * popMil * decline;
 
     internal static double ScoreDecline(double standing, double? now)
     {
         if (now is not { } n || !(standing > 0) || !(n >= 0)) return 0.0;
         double d = (standing - n) / standing;
         return PoliticalQuantities.Clamp01(d);
-    }
-
-    internal static IdeaBoard IdeaBoardOf(World w, double? scoreNow)
-    {
-        double popSum = 0, wage = 0, unmet = 0, fillW = 0, rent = 0, workerEarned = 0, workerMilSum = 0, colonialPop = 0, milSum = 0, workerPop = 0;
-        foreach (var r in w.Regions)
-        {
-            bool colonial = r.Tier == RegionTier.Colonial;
-            foreach (var p in r.Pops)
-            {
-                if (p.IsSoldier || !(p.Size > 0)) continue;
-                popSum += p.Size;
-                if (p.Militancy > 0) { milSum += p.Size * p.Militancy; if (p.ClassId == PopClass.Worker) workerMilSum += p.Size * p.Militancy; }
-                if (colonial) colonialPop += p.Size;
-                double ir = p.IndustrialRentPerMonth.Value;
-                if (ir > 0) rent += ir;
-                if (p.ClassId != PopClass.Worker) continue;
-                workerPop += p.Size;
-                double sub = p.SubsistenceBasisKind == SubsistenceBasisKind.Productivity ? p.SubsistenceShare : p.SubsistenceBasis; sub = PoliticalQuantities.Clamp01(sub);
-                double dep = p.Size * (1.0 - sub);
-                double fill = p.SupplyFill;
-                wage += dep; unmet += dep * (1.0 - fill); fillW += p.Size * fill;
-                double e = p.EarnedPerMonth.Value;
-                if (e > 0) workerEarned += e;
-            }
-        }
-        double wageShare = popSum > 1e-12 ? wage / popSum : 0, wageUnmet = popSum > 1e-12 ? unmet / popSum : 0;
-        double pie = rent + workerEarned, take = pie > 1e-12 ? rent / pie : 0;
-        return new IdeaBoard(wageShare, wageUnmet, take, ScoreDecline(w.ScoreStanding, scoreNow),
-            popSum > 1e-12 ? workerMilSum / popSum : 0, popSum > 1e-12 ? colonialPop / popSum : 0, popSum > 1e-12 ? milSum / popSum : 0,
-            workerPop > 1e-12 ? fillW / workerPop : double.NaN);
     }
 
     public static double Gate(Region r, Producer p) => Gate(r, p, r.Discovered);
@@ -488,7 +454,7 @@ public static class Discovery
         }
         double workerMil = popSum > 1e-12 ? workerMilSum / popSum : 0, colonialShare = popSum > 1e-12 ? colonialPop / popSum : 0, popMil = popSum > 1e-12 ? milSum / popSum : 0;
         double crisis = double.NaN;
-        IdeaBoard board = c.SpreadNeedFascismDecline > 0 ? IdeaBoardOf(w, view?.ScoreNow) : default;
+        double decline = c.SpreadNeedFascismDecline > 0 ? ScoreDecline(w.ScoreStanding, view?.ScoreNow) : 0.0;   // (1578) 板の他の 7 欄は計器だけが読む＝Instruments.IdeaBoardOf へ移した
         double spreadLit = double.NaN;
         var reach = w.SpreadReach;
         for (int row = 0; row < nr; row++)
@@ -510,7 +476,7 @@ public static class Discovery
             }
             if (spread)
             {
-                double sNeed = SpreadNeed(row, w, maxInd, workerMil, colonialShare, popMil, ref crisis, in board, c);
+                double sNeed = SpreadNeed(row, w, maxInd, workerMil, colonialShare, popMil, ref crisis, decline, c);
                 double hNeed = NeedHalf(d.Field, c);
                 int slot = SpreadSlot(row);
                 double xr = reach is not null && slot >= 0 && slot < reach.Length ? reach[slot] : 0;

@@ -7,6 +7,42 @@ public static partial class Instruments
         => "quarter\tyear\tnation\tpopK\tknownSoc\tknownCom\tknownImp\tknownFas\twageShare\twageUnmet\tworkerSupplyFill\townerTake\tsComNew\tworkerMil\tcolonialShare\tcrisis\tpopMil\tsFasOld\tstanding\tscoreNow\tdecline\tsFasNew"
          + "\tneedSoc\tneedCom\tneedImp\tneedFas\ttechSoc\ttechCom\ttechImp\ttechFas\ttransSoc\ttransCom\ttransImp\ttransFas";
 
+// (1578) c178dl S02-058：思想の板（8 欄）。エンジンが読むのは Decline の式（Discovery.ScoreDecline）だけ＝他の 7 欄の式は計器だけが読むのでここへ移した（式は同じ）。
+    internal readonly record struct IdeaBoard(double WageShare, double WageUnmet, double OwnerTake, double Decline, double WorkerMil, double ColonialShare, double PopMil, double WorkerSupplyFill);
+
+    internal static double ComStrength(in IdeaBoard b) => b.OwnerTake * b.WageShare;
+
+    internal static IdeaBoard IdeaBoardOf(World w, double? scoreNow)
+    {
+        double popSum = 0, wage = 0, unmet = 0, fillW = 0, rent = 0, workerEarned = 0, workerMilSum = 0, colonialPop = 0, milSum = 0, workerPop = 0;
+        foreach (var r in w.Regions)
+        {
+            bool colonial = r.Tier == RegionTier.Colonial;
+            foreach (var p in r.Pops)
+            {
+                if (p.IsSoldier || !(p.Size > 0)) continue;
+                popSum += p.Size;
+                if (p.Militancy > 0) { milSum += p.Size * p.Militancy; if (p.ClassId == PopClass.Worker) workerMilSum += p.Size * p.Militancy; }
+                if (colonial) colonialPop += p.Size;
+                double ir = p.IndustrialRentPerMonth.Value;
+                if (ir > 0) rent += ir;
+                if (p.ClassId != PopClass.Worker) continue;
+                workerPop += p.Size;
+                double sub = p.SubsistenceBasisKind == SubsistenceBasisKind.Productivity ? p.SubsistenceShare : p.SubsistenceBasis; sub = PoliticalQuantities.Clamp01(sub);
+                double dep = p.Size * (1.0 - sub);
+                double fill = p.SupplyFill;
+                wage += dep; unmet += dep * (1.0 - fill); fillW += p.Size * fill;
+                double e = p.EarnedPerMonth.Value;
+                if (e > 0) workerEarned += e;
+            }
+        }
+        double wageShare = popSum > 1e-12 ? wage / popSum : 0, wageUnmet = popSum > 1e-12 ? unmet / popSum : 0;
+        double pie = rent + workerEarned, take = pie > 1e-12 ? rent / pie : 0;
+        return new IdeaBoard(wageShare, wageUnmet, take, Discovery.ScoreDecline(w.ScoreStanding, scoreNow),
+            popSum > 1e-12 ? workerMilSum / popSum : 0, popSum > 1e-12 ? colonialPop / popSum : 0, popSum > 1e-12 ? milSum / popSum : 0,
+            workerPop > 1e-12 ? fillW / workerPop : double.NaN);
+    }
+
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, List<string>> IdnPending = new();
     sealed class IdnSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, IdnSink> IdnSinks = new();
@@ -18,7 +54,7 @@ public static partial class Instruments
         int q = Calendar.QuarterIndexOfTick(w.Tick);   // 全ての国を毎四半期書く（G1 の覆いを〈全ての国・全ての四半期〉にそろえる＝事前登録 追記 3）
         double popK = w.TotalPopulation;
         if (!(popK > 0)) return;
-        var b = Discovery.IdeaBoardOf(w, view?.ScoreNow);
+        var b = IdeaBoardOf(w, view?.ScoreNow);
         double crisis = Ideologies.FascismCrisis(w);
         var k = w.Discovered;
         string K(int row) => Discovery.Known(k, row) ? "1" : "0";
@@ -28,8 +64,8 @@ public static partial class Instruments
         var cols = new[]
         {
             q.ToString(inv), w.Year.ToString(inv), NameOf(w), F(popK), K(rs), K(rc), K(ri), K(rf),
-            F(b.WageShare), F(b.WageUnmet), F(b.WorkerSupplyFill), F(b.OwnerTake), F(Discovery.ComStrength(b)), F(b.WorkerMil), F(b.ColonialShare),
-            F(crisis), F(b.PopMil), F(crisis * b.PopMil), F(w.ScoreStanding), view?.ScoreNow is { } sn ? F(sn) : "nan", F(b.Decline), F(Discovery.FasStrength(crisis, b.PopMil, b)),
+            F(b.WageShare), F(b.WageUnmet), F(b.WorkerSupplyFill), F(b.OwnerTake), F(ComStrength(b)), F(b.WorkerMil), F(b.ColonialShare),
+            F(crisis), F(b.PopMil), F(crisis * b.PopMil), F(w.ScoreStanding), view?.ScoreNow is { } sn ? F(sn) : "nan", F(b.Decline), F(Discovery.FasStrength(crisis, b.PopMil, b.Decline)),
             T(rs, 1), T(rc, 1), T(ri, 1), T(rf, 1), T(rs, 0), T(rc, 0), T(ri, 0), T(rf, 0), T(rs, 2), T(rc, 2), T(ri, 2), T(rf, 2),
         };
         IdnPending.GetOrCreateValue(w).Add(string.Join('\t', cols));
