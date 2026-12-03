@@ -107,7 +107,7 @@ public class DormantIdentityTests
         "SilverRushEnabled",            // 銀の後期産地＝シルバーラッシュ（0＝解禁も富鉱化もしない）
         "MineralCostFollowsGrade",      // ★器（2026-09-07）＝鉱脈の倍率を鉱物RGOの限界費用にも通す（EconomyStep.MineralSelfCost）。0＝鉱脈で割らない＝厳密恒等
         "EndowmentCostFollowsAbundance",   // ★器（2026-09-08）＝賦存倍率>1 の州の自己費用を賦存で割る（Simulation.ApplyEndowment）。0＝MarginalCost そのまま＝厳密恒等
-        // ★TradeBuyFillsStockGap（(1563) c176lk・(1516) c168lk・(1544) c173lk の式＝清算の買い手の値段の量 BuyPriceQty に在庫の目標の項）は 2026-12-03 に 1 で腕 M の木へ＝この表から外した（旗 0 の経路の番人は TradeBuyFillsStockGapTests・BuyPriceQtyCopyTests の旗 0・CapSkipSellerPotentialTests）。
+        // ★TradeBuyFillsStockGap（(1563) c176lk・(1516) c168lk・(1544) c173lk の式＝清算の買い手の値段の量 BuyPriceQty に在庫の目標の項）は 2026-12-03 に 1 で腕 M の木へ＝この表から外し、(1577) c178tb で旗ごと焼き込んだ（RetiredFields・番人は TradeBuyFillsStockGapTests・BuyPriceQtyCopyTests・CapSkipSellerPotentialTests）。
         // ★SoldierVacancyFromZero（(1166) c115sv 大きさ 0 の兵の席）は 2026-11-16 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は SoldierVacancyFromZeroTests の F0）。
         // ★TradeBuyBySupplyCurve（(1144) T1 A-1）は 2026-11-16 (1172) c116t1 で 1 に**点火**＝この表から外した（旗 0 の経路の番人は TradeT1Tests の M3〔旗 0〕・M5）。
         // ★HealthcareLiteracyGateOff（(1222) c123k3 K03 医療の min から識字の項を外す）は 2026-11-19 に 1 で腕 B の木へ＝この表から外した（(1227) で旗ごと焼いた＝RetiredFields・番人は HealthcareLiteracyGateTests）。
@@ -285,6 +285,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
         "ImportPayerLive",   // (1570) c177ir：(863) c71ip の器の削除（既定 0＝輸入の払い手は商人の POP があればその 1 POP・無ければ州の全 POP・旗 1 の道だけを消した）
         "FertilityIncomeSlope",   // (1572) c177fb：出生率の工業化の項（0.15×工業化度）の幅＝旗 FertilityIndTermOff が 1 で読み手が無くなった
         "FertilityIndTermOff",   // (1572) c177fb：fi (1558) の焼き込み＝出生率に工業化の項は無い（番人は IndustrializationReaderTests の J8）

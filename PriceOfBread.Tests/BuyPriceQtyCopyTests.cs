@@ -29,7 +29,7 @@ public class BuyPriceQtyCopyTests
         foreach (double domQ in new[] { m.LastProduced, 17.0 })
         {
             double copy = m.TargetStock + m.LastDemand * pow - domQ - m.Stock;
-            double eng = InternationalMarket.BuyPriceQty(m, pow, domQ, true);
+            double eng = InternationalMarket.BuyPriceQty(m, pow, domQ);
             Assert.True(BitConverter.DoubleToInt64Bits(copy) == BitConverter.DoubleToInt64Bits(eng), $"domQ {domQ}：エンジン {eng:R} ≠ 写し {copy:R}");
             // 旧の式（需要×冪−(domQ＋輸入)）との差は 目標−在庫＋輸入（新は輸入を引かず在庫を引く）＝空の比べにしない。
             double old = m.LastDemand * pow - (domQ + m.LastImport);
