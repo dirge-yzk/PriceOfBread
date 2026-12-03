@@ -196,6 +196,8 @@ public class InstrumentsPricecostTests
         var steam = Lab("蒸気機関", 100, 80, 4, new Input(Catalog.SteamEngineId, 0.02), new Input(Catalog.CoalId, 0.3));
         var r = Reg("a", factory, steam);
         r.Markets[Catalog.CoalId].LastDemand = 20; r.Markets[Catalog.ElectricityId].LastDemand = 7;
+        r.Discovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();   // (1578) 電化の買いの見込みは本体と同じ条件（電力が解禁・採算の内）で数える＝その盤面を置く
+        r.Markets[Catalog.FlourId].Price = 1.0; r.Markets[Catalog.ElectricityId].Price = 0.001;
         var w = Wd(c, r);
         Near(20, PowerCol(w, "coalDemandQty"), 1e-12, "coalDemandQty");
         Near(3.0, PowerCol(w, "coalRecipeInputQty"), 1e-12, "工場のレシピの石炭＝10×0.3");
@@ -203,6 +205,29 @@ public class InstrumentsPricecostTests
         Near(10 * c.EnergyPerOutput * 0.8, PowerCol(w, "coalBoostEstQty"), 1e-12, "蒸気の動力の石炭＝産出×係数×(1−電化の充足)");
         Near(10 * c.ElecPerOutput, PowerCol(w, "electricityBoostEstQty"), 1e-12, "電化の電力");
         Assert.True(c.EnergyPerOutput > 0 && c.ElecPerOutput > 0, "盤面の前提：動力の係数が正");
+    }
+
+    [Fact]
+    public void T22_電化の買いの見込みは本体と同じ採算の条件で数え今の電化の充足では数えない()
+    {
+        // (1578) c178dl：旧の条件（ElecFill＞0）は採算の外の工場も数え、採算の内で充足が 0 の工場を数えなかった
+        var c = new Coefficients();
+        double Est(double elecFill, double flourPrice, double elecPrice, out double gate)
+        {
+            var f = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, ElecFill = elecFill };
+            var r = Reg("a", f);
+            r.Discovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();   // 電力の財の解禁
+            r.Markets[Catalog.FlourId].Price = flourPrice; r.Markets[Catalog.ElectricityId].Price = elecPrice;
+            gate = Discovery.GoodGate(r, Catalog.ElectricityId);
+            return PowerCol(Wd(c, r), "electricityBoostEstQty");
+        }
+        double cheapFlour = 1.0, dearElec = 2.0 * c.ElecBoost / c.ElecPerOutput * cheapFlour;   // ElecBoost×財 ＜ ElecPerOutput×電力＝採算の外
+        double dearFlour = 3.0 * c.ElecPerOutput / c.ElecBoost * 1.0, cheapElec = 1.0;           // ElecBoost×財 ＞ ElecPerOutput×電力＝採算の内
+        Assert.True(c.ElecBoost * cheapFlour < c.ElecPerOutput * dearElec && c.ElecBoost * dearFlour > c.ElecPerOutput * cheapElec, "盤面の前提：採算の外と内");
+        Assert.Equal(0.0, Est(0.5, cheapFlour, dearElec, out double g1));   // 採算の外で電化の充足が正でも数えない
+        Assert.True(g1 > 0, "盤面の前提：電力が解禁");
+        Near(10 * c.ElecPerOutput, Est(0.0, dearFlour, cheapElec, out double g2), 1e-12, "採算の内なら充足 0 でも数える");
+        Assert.True(g2 > 0);
     }
 
     private static List<long> NamedBits(MultiNationSim sim)

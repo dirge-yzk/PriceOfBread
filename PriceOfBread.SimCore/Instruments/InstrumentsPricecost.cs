@@ -436,6 +436,7 @@ public static partial class Instruments
             bool hasLabor = Catalog.LaborId < r.Markets.Length && r.Markets[Catalog.LaborId] is not null;
             double price = hasLabor ? r.Markets[Catalog.LaborId].Price : 0;
             double headsR = 0;
+            double elecGate = Catalog.ElectricityId < r.Markets.Length ? Discovery.GoodGate(r, Catalog.ElectricityId) : 0;   // 電力を持つ世界でなければ 0（本体の elecOn）
             foreach (var p in r.Producers)
             {
                 int lp = p.LaborPopIndex;
@@ -449,7 +450,9 @@ public static partial class Instruments
                     if (Catalog.IsLaborGood(p.GoodId)) lin[k] += q; else rin[k] += q;
                 }
                 // 動力と効率化材の買いの見込み（今の充足が正の生産者だけ）
-                if (p.BuysLabor && p.GoodId != Catalog.ElectricityId && p.ElecFill > 0) bst[0] += p.Output * c.ElecPerOutput;
+                // (1578) 電化の買いの見込み＝本体（EconomyStep の電化の意思決定）と同じ条件：電力が解禁・電力の値段より ElecBoost×財の値段が高い（今の電化の充足は条件に入れない）
+                if (p.BuysLabor && p.GoodId != Catalog.ElectricityId && elecGate > 0 && (uint)p.GoodId < (uint)r.Markets.Length
+                    && c.ElecBoost * r.Markets[p.GoodId].Price > c.ElecPerOutput * r.Markets[Catalog.ElectricityId].Price) bst[0] += p.Output * c.ElecPerOutput;
                 if (p.BuysLabor && p.GoodId != Catalog.CoalId && p.GoodId != Catalog.ElectricityId && p.SteamFill > 0) bst[1] += p.Output * c.EnergyPerOutput * System.Math.Max(0, 1.0 - p.ElecFill);
                 if (p.EffFill > 0)
                 {

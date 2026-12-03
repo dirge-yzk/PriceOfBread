@@ -42,7 +42,6 @@ public sealed partial class Coefficients
     public double SteamBoost = 0.3;              // 完全蒸気動力時の能力上乗せ（蒸気機関＝水車/畜力を超える出力。電化のElecBoostと対称）
     // --- 女性・子供（構成属性。POP分割はしない）---
     public double FemalePartBase = 0.4;          // 女性の労働参加率の基礎（紡績女工・農婦・家事奉公＝19世紀の現実）
-    public double FemalePartProperty = 0.7;      // 女性財産権法の下での参加率（旧の補間の端＝(1379) の後は計器 femp_s の〈旧〉の列だけが読む・死んだ係数の候補）
     public double ChildWorkFactor = 0.5;         // 児童労働の半人前係数（働く子供は0.5人分の労働力を算出）
     public double FemaleHandLaborWeight = 0.6;   // 手作業の女の 1 時間の産出÷成人男性（比）
     public double ChildHandLaborWeight = 0.35;   // 手作業の子（10〜14 歳）の 1 時間の産出÷成人男性（比）

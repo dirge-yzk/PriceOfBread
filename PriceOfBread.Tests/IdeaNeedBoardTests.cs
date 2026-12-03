@@ -118,7 +118,7 @@ public class IdeaNeedBoardTests
     {
         var w = Nation(Board(), "イギリス");
         SetBoard(w, fill: 0.7, mil: 0.4);
-        var b = Discovery.IdeaBoardOf(w, 30.0);
+        var b = Instruments.IdeaBoardOf(w, 30.0);
         double wc = WorkerOverCiv(w);
         Assert.Equal(0.4 * wc, b.WorkerMil, 12);
         Assert.Equal(0.3 * wc, b.WageUnmet, 12);

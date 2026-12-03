@@ -67,7 +67,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public Share ResearcherFrac = new(0.0);           // インテリのうち研究者になる割合（0=休眠＝厳密恒等）
     public double UniversityProductivity = 2.0;   // 大学1単位の高等教育の産出（研究者1人あたり）
     public double HigherEduNeedPerEducated = 0.0; // 高等教育の必要量＝これ×前月EducationFill×識字×人数（0=需要ゼロ＝厳密恒等）
-    public double PromotionGateHigherEdu = 0.0;   // 技師・研究者への昇格を高等教育の充足で絞る度合い（0=絞らない＝厳密恒等／1=買えていない分だけ資格が消える）
     public double ModernizationToHigherEdu = 0.0;   // 1=全額が人材（作者の意図する最終形）
     public int ScholarshipTopStage = 0;   // 教育費の軸（EducationSpending・4 段）の最上段の国だけが、高等教育を買う POP の自己負担を国庫の負担分だけ下げる（買い手の値段の楔＝健康保険 #3 の insure と同型・社会保障法の最上段が年金であるのと同じ型）
     public Share ModernizationToRecruit = new(0.05);   // 近代化予算のうち招聘へ回す割合

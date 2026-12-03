@@ -679,7 +679,7 @@ public static partial class Instruments
     internal static Dictionary<Region, string> RegionExtraRows(World w)
     {
         var res = new Dictionary<Region, string>(w.Regions.Count, ReferenceEqualityComparer.Instance);
-        var basis = Transport.ShareBasis(w, w.Coef);
+        var basis = Transport.ShareBasis(w);
         double tot = 0; var outs = new double[w.Regions.Count];
         for (int i = 0; i < outs.Length; i++) { outs[i] = RegionOutputRef(w.Regions[i]); tot += outs[i]; }
         for (int i = 0; i < outs.Length; i++)

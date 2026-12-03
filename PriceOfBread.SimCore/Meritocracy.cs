@@ -52,9 +52,7 @@ public static class Meritocracy
             double he = 0, hw = 0;
             foreach (var p in r.Pops) if (p.IsModernElite) { he += p.EducationFill * p.Size; hw += p.Size; }
             double higherEdu = hw > Eps ? he / hw : 1.0;
-            double gateEduPro = higherEdu;
-            if (c.PromotionGateOwnSchooling > 0)
-                gateEduPro = Math.Max(higherEdu, c.PromotionGateOwnSchooling * from.EducationFill);
+            double gateEduPro = ProGateEdu(c, higherEdu, from.EducationFill);
 
             Pop? soldierPop = null;
             foreach (var p in r.Pops) if (p.IsSoldier) { soldierPop = p; break; }
@@ -79,13 +77,10 @@ public static class Meritocracy
                 if (t.Size <= Eps) continue;
                 double gate = targets[i] == r.BureaucratPopIndex ? 1.0 : secular;
                 if (gate <= Eps) continue;
-                double attract = Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size) / Math.Max(Eps, fromIncome * c.PromotionPremium);
+                double attract = AttractRatio(t, fromIncome, c);
                 if (attract <= 1.0) continue;
-                double effPen = c.MinorityPromotionPenalty * (1.0 - c.MinorityPenaltyModernBlend * m);
-                double minorityF = w.EthnicEnabled ? Math.Max(0, 1.0 - effPen * (1.0 - from.CoreEthnicShare.Value)) : 1.0;
+                double minorityF = MinorityFactor(w, c, m, from);
                 double gateEdu = targets[i] == r.BureaucratPopIndex ? higherEdu : gateEduPro;
-                if (c.PromotionGateHigherEdu > 0 && (targets[i] == r.MeritToIndex || targets[i] == r.ResearcherPopIndex))
-                    gateEdu *= 1.0 - c.PromotionGateHigherEdu * (1.0 - from.HigherEduFill);
                 double flow = c.PromotionSpeedPerQuarter.Value * m * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0) * minorityF;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
@@ -100,7 +95,7 @@ public static class Meritocracy
                     if (idx < 0) continue;
                     var t = r.Pops[idx];
                     if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;
-                    double attract = Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size) / Math.Max(Eps, fromIncome * c.PromotionPremium);
+                    double attract = AttractRatio(t, fromIncome, c);
                     if (attract > 1.0)
                     {
                         double petty = Math.Min(c.PettyEntryRatePerQuarter.Value * from.Size * Math.Min(attract - 1.0, 1.0), from.Size);
@@ -226,12 +221,12 @@ public static class Meritocracy
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);
                     if (c.JobSearchRatePerQuarter.Value > 0)
                     {
-                        double rate = isCapitalist && (debtRuined || pc < c.InsolventThreshold * anchor) ? c.BankruptcyFallRatePerQuarter.Value : c.UpperFallRatePerQuarter.Value;
+                        double rate = FallRate(isCapitalist, debtRuined, pc, anchor, c);
                         RouteViaPool(r, w, m, avgPerCap, p, 2, rate * depth * p.Size, secular, higherEdu, c, ref soldierVac, forced: true);
                     }
                     else if (isCapitalist && r.ArtisanPopIndex >= 0)
                     {
-                        double rate = debtRuined || pc < c.InsolventThreshold * anchor ? c.BankruptcyFallRatePerQuarter.Value : c.UpperFallRatePerQuarter.Value;
+                        double rate = FallRate(isCapitalist, debtRuined, pc, anchor, c);
                         Move(p, r.Pops[r.ArtisanPopIndex], rate * depth * p.Size, c);
                     }
                     else
@@ -467,15 +462,32 @@ public static class Meritocracy
         if (jobClass != 1) return 1.0;
         if (target == r.ArtisanPopIndex)
             return c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && src.Size > Eps && src.Savings.Value / src.Size < avgPerCap ? 0.0 : 1.0;
-        double minorityF = w.EthnicEnabled
-            ? Math.Max(0, 1.0 - c.MinorityPromotionPenalty * (1.0 - c.MinorityPenaltyModernBlend * m) * (1.0 - src.CoreEthnicShare.Value))
-            : 1.0;
+        double minorityF = MinorityFactor(w, c, m, src);
         if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * higherEdu * minorityF);
-        double gateEdu = higherEdu;
-        if (c.PromotionGateOwnSchooling > 0)
-            gateEdu = Math.Max(higherEdu, c.PromotionGateOwnSchooling * src.EducationFill);
+        double gateEdu = ProGateEdu(c, higherEdu, src.EducationFill);
         return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * secular * minorityF);
     }
+
+    // (1578) c178dl S08-037：2 か所ずつ書いていた式を各 1 本へ（掛ける順・足す順は元の行のまま）
+    private static double ProGateEdu(Coefficients c, double higherEdu, double ownEducationFill)
+    {
+        double gate = higherEdu;
+        if (c.PromotionGateOwnSchooling > 0)
+            gate = Math.Max(higherEdu, c.PromotionGateOwnSchooling * ownEducationFill);
+        return gate;
+    }
+
+    private static double MinorityFactor(World w, Coefficients c, double m, Pop from)
+        => w.EthnicEnabled
+            ? Math.Max(0, 1.0 - c.MinorityPromotionPenalty * (1.0 - c.MinorityPenaltyModernBlend * m) * (1.0 - from.CoreEthnicShare.Value))
+            : 1.0;
+
+    private static double AttractRatio(Pop t, double fromIncome, Coefficients c)
+        => Math.Max(0, t.EarnedPerMonth.Value) / Math.Max(Eps, t.Size) / Math.Max(Eps, fromIncome * c.PromotionPremium);
+
+    /// <summary>転落の率。資本家（isCapitalist）だけが倒産の率を使う（資本家でない POP は常に通常の率＝呼び手の 2 つ目の枝は isCapitalist が真の時だけ来る）。</summary>
+    private static double FallRate(bool isCapitalist, bool debtRuined, double pc, double anchor, Coefficients c)
+        => isCapitalist && (debtRuined || pc < c.InsolventThreshold * anchor) ? c.BankruptcyFallRatePerQuarter.Value : c.UpperFallRatePerQuarter.Value;
 
     private static double AssetPerCap(Pop p)
         => p.Savings.Value / Math.Max(Eps, p.Size);

@@ -24,7 +24,7 @@ public class RailNeedByOutputTests
         Assert.True(tot > 0, "前提：産出の和が 0");
         Assert.Equal(w.GdpPerMonth.Value, b.TotalPot);
         int checkedN = 0, differ = 0;
-        var pot = Transport.ShareBasis(w, c);
+        var pot = Transport.ShareBasis(w);
         foreach (var r in w.Regions)
         {
             double want = r.OutputRefValue() / w.GdpPerMonth.Value;

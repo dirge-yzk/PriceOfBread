@@ -660,7 +660,7 @@ public static partial class Instruments
     {
         if (!(cap > 0) || !(room > cap)) return;
         var st = S(w);
-        st.DcRows.Add(string.Join('\t', (w.WarmupFrozen ? "w" + st.PcWarmN : "q" + st.PcGameN), NameOf(w), F(w.Year), F(room), F(cap), F(devalued), F(room / cap), F(1.0)));
+        st.DcRows.Add(string.Join('\t', (w.WarmupFrozen ? "w" + st.PcWarmN : "q" + st.PcGameN), NameOf(w), F(w.Year), F(room), F(cap), F(devalued), F(room / cap)));
     }
     /// <summary>
     /// 〔履歴 Instruments.cs#145〕
@@ -1558,7 +1558,7 @@ public static partial class Instruments
         if (st.DcRows.Count > 0)   // DcRows〔履歴 Instruments.cs#242〕
         {
             sk.DevCapW ??= Open("devcap", seed);
-            if (!sk.DevCapHeader) { sk.DevCapW.WriteLine("time\tnation\tyear\troomPerMonth\tcapPerMonth\tdevaluedPerMonth\troomOverCapRatio\treliefExp"); sk.DevCapHeader = true; }
+            if (!sk.DevCapHeader) { sk.DevCapW.WriteLine("time\tnation\tyear\troomPerMonth\tcapPerMonth\tdevaluedPerMonth\troomOverCapRatio"); sk.DevCapHeader = true; }
             foreach (var row in st.DcRows) sk.DevCapW.WriteLine(row);
             st.DcRows.Clear();
         }

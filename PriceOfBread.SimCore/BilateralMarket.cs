@@ -367,7 +367,7 @@ public sealed partial class InternationalMarket
             bool any = false; foreach (var hv in natHostility[i]) if (hv > 1e-9) { any = true; break; }
             natAnyHostile[i] = any;
             double natAccess = W.ExternalTradeAccess();
-            var shareBasis = Transport.ShareBasis(W, c);
+            var shareBasis = Transport.ShareBasis(W);
             bool byReg = railByRegN[i] = W.Coef.RailByRegion > 0;
             railTgtN[i] = byReg ? Transport.Target(W, W.Coef) : 0.0; railEvenN[i] = shareBasis.Even; railPotN[i] = W.Coef.RailNeedByOutput > 0 ? double.NaN : shareBasis.TotalPot;   // (1137) 旗 1：産出の和は下の φ で線路のある州が初めて読むときに取る
             double railCapNat = byReg ? 0.0 : W.RailCapacity + Transport.PreRailCapacity(W, c);

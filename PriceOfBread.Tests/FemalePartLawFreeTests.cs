@@ -17,7 +17,6 @@ public class FemalePartLawFreeTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent());
         var w = sim.World;
         w.Coef.FemalePartBase = Base;
-        w.Coef.FemalePartProperty = 0.7;
         w.WomenRights = law;
         w.WomenWageRetention = retention;
         for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();   // 月の清算を 1 回通す（州へ写す行が走る）

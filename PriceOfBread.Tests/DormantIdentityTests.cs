@@ -271,7 +271,7 @@ public class DormantIdentityTests
         "ScholarshipTopStage",        // ★(597) 奨学金の法の旗（教育費の軸の最上段だけ・既定 0・高等教育は既定で二重に休眠。(590) の ScholarshipLaw は削除）
         "NavalFuelPerGauge",
         "PolicyRateLoanWeight",
-        "PromotionGateHigherEdu", "ReactionFromLoss",
+        "ReactionFromLoss",
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
         "SoeSaleMilitancyCeil", "SpecialistExitBanPrefScale",
@@ -286,6 +286,8 @@ public class DormantIdentityTests
     private static readonly string[] RetiredFields =
     [
         "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
+        "PromotionGateHigherEdu",   // (1578) c178dl：技師・研究者への昇格を高等教育の充足で絞る度合い（既定 0＝絞らない・休眠）の削除＝Meritocracy.cs の 2 行ごと（S08-007）
+        "FemalePartProperty",   // (1578) c178dl：女性財産権法の下での参加率（(1379) の後は計器 femp_s の旧の列だけが読んだ）の削除＝旧の列ごと
         "ImportPayerLive",   // (1570) c177ir：(863) c71ip の器の削除（既定 0＝輸入の払い手は商人の POP があればその 1 POP・無ければ州の全 POP・旗 1 の道だけを消した）
         "FertilityIncomeSlope",   // (1572) c177fb：出生率の工業化の項（0.15×工業化度）の幅＝旗 FertilityIndTermOff が 1 で読み手が無くなった
         "FertilityIndTermOff",   // (1572) c177fb：fi (1558) の焼き込み＝出生率に工業化の項は無い（番人は IndustrializationReaderTests の J8）
