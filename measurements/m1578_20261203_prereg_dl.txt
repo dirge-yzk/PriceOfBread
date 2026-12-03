@@ -1,0 +1,32 @@
+# m1578 事前登録（c178dl・(1578)）恒等：0 の⑦ の残り 8 行と 0 の⑧ の残り（列だけを消す物・FemalePartProperty・Pricecost:452）
+署名：Sonnet 5.5（実際に書いたモデル）。作者「全て推奨で」で推奨を採った（承認と書かない）。基は main 0dd7e6fcf・枝 c178dl。
+
+[1] 種類：恒等の線（挙動 0・予言 0＝世界は変わらない）。注とコメントだけの線ではない。
+  予言：成績表（素 5 種・M・S11）と .cost は m1568 とバイトで一致。計器の表は宣言した物だけが変わる。
+  浮動小数の順序が変わる箇所：無し。式は同じ順のまま関数へ括る（S08-037 は掛ける順・足す順を写す。1 つでも順を変える形になるなら、その項を外して報告に回す）。
+  紙の台本（旧と新の比較の食い違いの数）：S08-037・S09-040 は同じ式の書き直しで、食い違い 0 を各コミットの本文に書く（Math.Min/Max と掛け算の順は元の行の順のまま）。
+
+[2] 項と読み手の grep（0dd7e6fcf）
+  S09-015 Transport.ShareBasis の引数 c：本体は c を読まない。呼び手＝BilateralMarket.cs:370・Territory.cs:231・Transport.cs:98（RailNeedBasis）・InstrumentsTransport.cs:682＝4。試験＝ConservationTests:222・:236・:243・RailByRegionTests:173・RailNeedByOutputTests:27＝5（呼びの引数を外すだけ）。
+  S08-007 PromotionGateHigherEdu（既定 0・休眠）：Meritocracy.cs:87〜88 の 2 行と Coefficients.cs:70・DormantIdentityTests:274 の名。docs/機能の台帳.md S10-H045 の行に名がある（その行の読み手の欄を直す）。RetiredNameRosterTests／RetiredFields へ足す。
+  S08-037 Meritocracy.cs の少数派の因子・魅力の比・教育の門（転落の率は :229 だけ isCapitalist の条件があるので真偽の引数）：同じ式を 2 か所ずつ書いている物を各 1 本の関数へ。
+  S02-058 Discovery.IdeaBoard：エンジンが読むのは Decline だけ（FasStrength）。他の 7 欄の式を計器 InstrumentsIdn へ移す。読み手＝InstrumentsIdn.cs・IdeaBoardLoadTests・IdeaNeedBoardTests（呼びの名の付け替えだけ）。
+  S09-040 SelfPlay.cs:1292 付近の貿易÷名目 GDP の式（:1516 付近と同じ）を 1 本の関数へ。足す順は前から（foreach）で揃える。
+  S02-063・S02-068・S02-065 MultiNationSim.cs：植民地の組み立ての同形の 2 か所を 1 本へ・:515 の 1 行を 2 つに割る・金と銀の基準の値段の 2 度取りを :725 の値へ（静的な表）。基点の行は今の木で取り直す。
+  列だけを消す物：devcap_s の末尾の定数の列（I01-003）・rnd_s の cropDiseasedCount・cropHealthMinShare（I02-005・表は残す）・rule_s の旧い目標と歩みの影の列（I03-031）・dcont_s の旧い参加の式の列（I03-032）。外す物と理由は実装の各コミットの本文に書く。
+    読み手：a11 の名簿（measurements/m1528_20261202/s11_tables.txt）に devcap_s・rnd_s・rule_s・dcont_s の表がある物は列の名を scripts の読み手が読むかを各コミットの直前に grep し、読む台本があれば同じ線で直す。NG の基準 4 表（nation_s・stock_s・wars_s・casualty_s）は触らない。
+  FemalePartProperty：Coefficients.p02:45。読み手＝InstrumentsFemp.cs:21 の旧の式の列だけ（Simulation.cs の読みは焼き込み済み）。係数ごと消す＝列と RetiredNameRosterTests／RetiredFields。
+  Pricecost:452：InstrumentsPricecost.cs:452 は ElecFill＞0 で電力の買いを数える。本体 EconomyStep.cs:1314〜:1317 は〈電力を持つ世界・電力が解禁・電力の値段が安い（ElecBoost×財の値段＞ElecPerOutput×電力の値段）〉で電化の買いを立てる。計器を本体と同じ条件へ（エンジンに触れない）。
+
+[3] 足す試験と突然変異
+  T1 InstrumentsPricecostTests に 1 本：採算の外（ElecBoost×財の値段≦ElecPerOutput×電力の値段）で ElecFill＞0 の工場を ppower_s の電力の買いに数えない／採算の内は数える。
+  μ1：旧の条件（p.ElecFill＞0）へ戻す＝T1 が赤。結果は measurements/m1578_20261203/mutation.txt。
+  消す物の試験：旧い列を読む試験の呼びの付け替えと、消した名の試験の行の削除だけ（Assert の向きと大きさは変えない）。書き換えた全てを実装の報告に〈ファイル:行・前と後〉で列挙する。
+  ソースを走査する番人（㉘）：RetiredNameRosterTests／DormantIdentityTests／WriterRatchetTests／ValueCountRatchetTests。消す係数 2 本（PromotionGateHigherEdu・FemalePartProperty）の名簿の行と DormantIdentityTests の名の行だけを動かす。件数の予言：DormantIdentityTests の名の行 −1（:274）・RetiredFields +2。WriterRatchet の表は式の本数が変わる所だけ（S09-040・S02-058 で足し算の本数が変わる時のみ・フルスイートで実測して取り直す）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：--removed-cols（devcap_s・rnd_s・rule_s・dcont_s・femp_s の消した列の名＝各コミットの本文）・--rewritten-tables ppower_s（計器の誤りの直し）・--tests-delta（足した試験 1・消した試験があれば数）。素の 5 種・計器つき 10 種は m1568 と名乗り行を除いて全行一致。.cost は一致。
+
+[5] 他の線との重なり：BilateralMarket.cs は :370 の呼びだけ（hs は :830・:856・tb は gapOn の行）・Territory.cs は :231 の呼びだけ（hs は :15〜:59）・Coefficients.cs は :70 だけ・p02 は :45 だけ・MultiNationSim.cs は :84・:515・:725 だけ（hs は S02-051 の行）・DormantIdentityTests・RetiredNameRosterTests・docs/機能の台帳.md は自分の行だけ。MarketFlow.cs・Fiscal.cs・App・Display・Runner・ident.cfg は触れない。
+
+[6] 入れない物：S06-026（Fiscal.cs:217）・旗の群の 4 行・S02-062・BilateralMarket.cs の :370 の外・nation_s の列（NG の基準の表）。
+[7] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕は回さない。フルスイートは先端の木で 1 回（split_suite.sh・SKIPINS=1）。
