@@ -136,7 +136,7 @@ public class InstrumentHookClosureTests
     [Theory]
         [InlineData("Basisx/Landsale", "landsale_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Basisx/Landshare", "landshare_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("BuyShadow/BuyShadow", "s4cost_s,s7staple_s,t1buy_s,tb_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
+        [InlineData("BuyShadow/BuyShadow", "s4cost_s,t1buy_s,tb_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/MineCap", "minecap_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Nationgood", "nationgood_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Prodcap", "prodcap_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
@@ -170,7 +170,7 @@ public class InstrumentHookClosureTests
         [InlineData("Anchor", "anchor_s")]
         [InlineData("Arms", "armsfill_s")]
         [InlineData("Basisx", "cearn_s,cpop_s,landsale_s,landshare_s")]
-        [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,s7staple_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trnation_s,trrail_s,trroute_s,trstat_s,tskpair_s,tskshadow_s,tsreg_s")]
+        [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trnation_s,trrail_s,trroute_s,trstat_s,tskpair_s,tskshadow_s,tsreg_s")]
         [InlineData("Cede", "cederule_s,center_s,cpeace_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s,wexit_s")]
         [InlineData("Cess", "cess_s,cessp_s")]
         [InlineData("Clock", "clock_s")]

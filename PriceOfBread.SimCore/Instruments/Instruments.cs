@@ -1671,7 +1671,7 @@ public static partial class Instruments
         CapinvTable(sim, seed, q);         // (1255) capinv_s
         SinkgoodTable(sim, seed, q);       // (1408) sinkgood_s
         SellrTable(sim, seed, q); PaysaleTable(sim, seed, q);          // SellrTable・PaysaleTable＝(1228)〔履歴 Instruments.cs#322〕
-        BuyShadowTable(sim, seed, q);      // BuyShadowTable（T0a・s4cost_s・s7staple_s）
+        BuyShadowTable(sim, seed, q);      // BuyShadowTable（T0a・s4cost_s）
         TbTable(sim, seed, q);             // TbTable（T0b・tb_s）
         T1Table(sim, seed, q);             // T1Table（(1144) T1・t1buy_s）
         TportTable(sim, seed, q);          // TportTable（(1138) 条約港の読み手・tport_s）
