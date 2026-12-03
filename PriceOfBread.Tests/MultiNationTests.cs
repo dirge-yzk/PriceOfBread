@@ -25,7 +25,7 @@ internal static class MultiNationShared
         public readonly System.Exception? Error;
         public readonly System.Collections.Generic.Dictionary<string, double> Start = new();   // (1579) 開幕の国庫（国名→値・61 カ国の盤面だけ）＝TreasuryLedgerTests が読む
         public double[] Ledger40 = [];   // (1579) 40 四半期目の国 0 の台帳の写し（61 カ国の盤面だけ）
-        public FourNations400(int quarters = 400, bool world = false)
+        public FourNations400(int quarters = 400, bool world = false)   // 既定の 400 は 4 カ国の盤面（Shared400）の長さ。61 カ国の盤面（SharedWorld）は 80 を渡す
         {
             Sim = world ? new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent()) : new MultiNationSim(FourNations(), seed: 1789);
             Base0 = [.. Sim.Nations.Select(n => n.World.BaseMoney.Value)];
@@ -48,13 +48,13 @@ internal static class MultiNationShared
     //   ＝4カ国の全長で開戦0・満足度の平均 0.238（旧 0.508）・400四半期で 0.224（旧 0.347）。旧は社会主義の門が世界の発展度で1790年代に全ての国で開いていた
     //   （双子の試走＝社会主義だけを開幕から開くと米は共和のまま・満足度 0.368）＝4カ国の閉じた世界は思想の発見の担い手（技術の高い小国・伝える国）を持たない盤面になった。
     //   ＝「戦争と講和を通した植民地の保存」と「マクロ層の健全性」は61カ国の世界（帯と同じ国の集合・種 1789）で確かめる（61カ国の400四半期＝満足度の平均 0.537・開戦 611）。
-    //   四半期は200（1833年）＝61カ国の1試合は4カ国の約15倍の重さ＝フルスイートの時間を抑える（⚠ (154)：時間は単独で測っていない＝数を外した）。
+    //   四半期は 200（1833年）→(1579) c178zh で 80（1803年）へ＝61カ国の1試合は4カ国の約15倍の重さ＝フルスイートの時間を抑える（⚠ (154)：時間は単独で測っていない＝数を外した）。
     //   ⚠ (154) 反証役の指摘：盤面は国の集合（4→61カ国）と AI（UtilityAgent・旧の2本は AI なし）の2つが変わった。合わせた木の200四半期＝満足度の平均 0.457・工業化の差 4.29・開戦 141
     //   （閾値 0.24・0.20・1）。4カ国の閉じた世界の停滞（社会主義を誰も見つけない）は作者への確認（政体の引力）の回で4カ国の盤面へ戻すかを決める（00一覧）。
     internal static readonly System.Lazy<FourNations400> SharedWorld = new(() => new FourNations400(80, world: true));
     // ★(1579) c178zh（盤面だけ・主張と閾値は同じ）：61 カ国の世界を 200→80 四半期へ（単独で 102→49 秒・同じ国の集合・種 1789・AI）。
     //   紙の台本＝同じ盤面を四半期ごとに読んだ表（measurements/m1579_20261203/probe_world61.txt）の 80 四半期目：工業化の差 1.19（線 0.20）・満足度の平均 0.424（線 0.24）・開戦 123 行・戦い中 92（線 1）・
-    //   交易量 73158（線 0.01）・動いた世界価格 96（線 10）＝5 つの主張のどれも 20 四半期目から線を満たす。植民地の保存の式（初期＝保有＋独立＋昇格＋吸収）は戦争の割譲だけで動き、開戦は 20 四半期目に既にある。
+    //   交易量 73158（線 0.01）・動いた世界価格 96（線 10）＝5 つの主張のどれも 20 四半期目から線を満たす。開戦は 20 四半期目に既にある。植民地の保存の式（初期＝保有＋独立＋昇格＋吸収）は、この走行では 80 四半期目も 668 四半期目も 110＝110＋0＋0＋0（探針 measurements/m1582_20261203/probe_colonies.txt：独立・昇格・吸収は 0・戦争で動くのは本国格の州〔80 四半期目で 8 州・668 四半期目で 94 州〕で植民地の数は動かない）＝この式は空で通る。式が閉じることは ColonyPromotionTests の往復と Validation〔植民地の保存〕が見る。
     //   失う物＝81〜200 四半期の崩壊は拾えない（長い軌道の健全性は帯と FullLength が見る）。
 }
 
@@ -296,7 +296,7 @@ public class MultiNationTests3
     [Fact]
     public void 緊張は戦争を生み講和で植民地と賠償が動く()
     {
-        var run = SharedWorld.Value;   // ★(149)：盤面を全長へ→★(152)：61カ国の世界の200四半期へ（SharedWorld の注記）
+        var run = SharedWorld.Value;   // ★(149)：盤面を全長へ→★(152)：61カ国の世界へ→(1579) 80 四半期（SharedWorld の注記・植民地の保存の式はこの走行では空で通る＝注記を参照）
         Assert.Null(run.Error);
         var sim = run.Sim;
         int coloniesBefore = run.ColoniesBefore;

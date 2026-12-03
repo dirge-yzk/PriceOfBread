@@ -1,0 +1,51 @@
+m1582 c179th（波179・(1582)）事前登録：試験の穴 0 の⑳(b)・㉑・㉒（試験だけ・SimCore 0 行）
+木＝9c5875741（(1580) の合流の結果）から枝 c179th・worktree D:/PoB_work/wt_c179th。署名＝Claude Sonnet 5.5。腕は回さない（合流の腕 Z が判定）。
+
+[1] 恒等の線・予言
+- 世界は変わらない。SimCore・App・Display・Runner は 0 行（git diff --stat 9c5875741 -- PriceOfBread.SimCore PriceOfBread.App PriceOfBread.Display PriceOfBread.Runner が 0 行）。
+- 計算量の推定は変わらない（.cost 一致）。計器の表・列は足さない。
+- 〈判定: 恒等〉は合流の腕 Z が判定する（この線は ident を回さない）。測った種で一致、と名乗る。
+
+[2] 消す物と残す物
+- 消す物：無い（機構の試験は消さない）。残す物：既存の試験の主張・閾値・期待の値は変えない。
+- 書き換える既存の行（注だけ）：MultiNationTests.cs の :28 付近（FourNations400 の quarters 既定 400 の注）と :299 の注〈61カ国の世界の 200 四半期へ〉＝今の長さ 80 に合わせる。:57 の新しい注〈割譲だけで動き〉も、探針の数に合わせて見直す。
+- ⑳(b) ClearingScopePriceTests の既存の 1 本（覚えで絞った行は単価が自州価格へ…）の Assert は変えず、新しい 1 本を足す。注〈次善の着値が無い〉を盤面に合わせる（注だけ）。
+- 読み手の grep（足す物だけ・試験の中）：ReuseCacheGuardTests は SimCore・Runner・App・Display・scripts・POB_COEF・SaveGame のどこにも名前が出ない（grep 済み・出るのは scripts/instruments/c178hs/mutate_all.sh の台本と Diplomacy.cs の注だけ）。新しい試験の名は試験の中だけ。
+- 他の線との重なり：hr＝CapitalMarket.cs・p06:106・IndustrializationReaderTests・DormantIdentityTests:58／dr＝Fiscal.cs・Instruments*・RuleOnsetInstrumentTests・InstrumentsPricecostTests・scripts/instruments/dc／zn＝docs/機能の台帳.md の 3 行・scripts/instruments の台本の頭の注。この線の持ち主＝ClearingScopeTests.cs（ClearingScopePriceTests だけ）・MultiNationTests.cs（:28 付近・:297〜:300・:54〜:58）・ReuseCacheGuardTests.cs・measurements/m1582_*・scripts/instruments/c179th/。重なりなし。MultiNationTests・ClearingScopeTests・ReuseCacheGuardTests は他の線が触らない（試験だけの線で hr は CapitalMarket.cs を直すが ReuseCacheGuardTests は hr の持ち物でない）。hr が CapitalMarket.Step を変えると新しい T の走査が赤になりうる（合流で読む）。
+
+[3] 足す試験と突然変異（予言）
+(⑳b) ClearingScopePriceTests に 1 本：覚えの売り手の候補が 1 つだけ（次善の着値が無い）行で、1 単位あたりの払いを自州価格に対する比で狭い幅で見る。
+  - 元の mu2b（c178tb の最初の形）＝覚えだけの行の単価（次善が無い時の lp）を最良の着値へ → 既存の帯は緑のまま、新しい 1 本は赤の予言。
+  - 置き換えの字は scripts/instruments/c179th/mut_th.py に残す（BilateralMarket.cs の `double.IsPositiveInfinity(secondDelA) ? lp : secondDelA` → `? bestDelA : secondDelA`）。
+  - 狭い幅は探針（盤面の 1 回の走行）の比から出す。結果を見て幅を決めるので、探針の値と幅の出し方を追記 §A に書く（幅は旧の形と突然変異の差が幅の外に出る所まで）。
+(㉑) 探針で 80 と 200 四半期の次の数を紙に数える（coloniesBefore・After・独立・昇格・吸収・持ち主の移った州の数）。80 で植民地が 1 つも動かない（0＝0）なら、この 1 本を別の長さの共有の走行か FullLength へ移す。空でなければ注だけ直す。結果は追記 §B に書く。--tests-delta は移す場合も 0（本数は変わらず FullLength の本数が 1 増え TESTS_FULL が 7→8 になる）。
+(㉒) ReuseCacheGuardTests に 5 本（T11〜T15）。いずれもソースの走査か反射を使う＝走査の番人（㉘ の束ではないがフルスイートに入る）。
+  - T11：Diplomacy.Step の本体が ProjectionStep を開く（走査・対照の件数 1）。
+  - T12：Government.Step の本体が PrefShare を作り率の法の Move へ渡す。
+  - T13：CapitalMarket.Step の本体が InvestorStage を開いてから StepCore を呼ぶ。
+  - T14：開幕の月の盤面の位置＝Diplomacy.Step で ProjectionStep を開く行が SyncPowers と OpeningNavalShares の後にある（走査）＋前提の確かめ（開幕の盤面で OpeningNavalShares の前後の直の Projection が違う＝位置が効く盤面）。μ12 の型。
+  - T15：S07-053 の NameRanks の並びが string.CompareOrdinal と同じ符号（反射で ClearScratch.NameRanks を呼ぶ・日本語の州の名・同じ名・片方が片方の接頭辞・大文字小文字・サロゲート対を含む全ての組）。
+  - 走査の番人の点検（㉘）：新しい走査は SimCore の読み手の許可表（OnDoubleReadScanTests など）の対象外（SimCore に 0 行・Tests のファイルを読むだけ）。書き換える既存の件数の番人は 0 件の予言（WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・IndustrializationReaderTests の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv は触れない）。
+  - 突然変異（使い捨ての木 D:/PoB_work/c179th_mut）の予言：
+    μa 外交の歩の ProjectionStep を外す → T11 赤（他は緑）
+    μb Government.Step の new PrefShare() を外す（share 渡しを外す）→ T12 赤
+    μc CapitalMarket.Step の InvestorStage を外す → T13 赤
+    μd ProjectionStep を SyncPowers の前へ移す → T14 赤（T11 は緑のまま・CollapsePeaceTests も赤になる見込み＝記録）
+    μe NameRanks の比べ手を string.CompareOrdinal から既定の文字列の比べ（string.Compare・文化依存）へ → T15 赤
+    μf ⑳b の mu2b → 新しい 1 本が赤
+  - 本数の予言：足す試験 ＝ 1（⑳b）＋ 5（㉒）＝ 6 本。--tests-delta 6（㉑ を移すなら本数は同じ・TESTS_FULL が +1・TESTS_NONFULL は 3359+6−1＝3364）。移さないなら TESTS_NONFULL 3365。
+
+[4] 腕 Z に渡す宣言（ident.sh の旗の字のまま）
+--tests-delta 6（㉑ を FullLength へ移した場合は ident.cfg の TESTS_FULL を 7→8・TESTS_NONFULL を 3359→3364 とし、split_suite.sh の FullLength の段へ 1 本）。--grown-ok・--added-tables・--cost-allow・--known-extra は無し。合流の腕 Z で素の 5 種・計器つき 10 種が m1580 と名乗り行を除いて全行一致（計器の表・列に触らない）。
+
+[5] 採る条件
+合流の腕 Z が〈判定: 恒等〉なら採る。足した試験が緑・突然変異ごとに狙いの試験だけが赤。浮動小数の順序が変わる箇所は無い（SimCore 0 行）。比較の食い違いの数は紙の台本で 0。
+
+## §A 追記（2026-12-03・試験の実装の後・フルスイートの前）
+結果を見た後の形の変更として名乗る（腕は無い線・試験だけ）。
+- T11〜T14 の走査の対象は Diplomacy.Step ではなく StepCore（器を開く行は StepCore の中・Step は StepCore を呼ぶだけ）。T11 は両方を見る。
+- T14 の盤面の前提（開幕の播種の前後で直の Projection が違う）は作れなかった：孤立した英仏の盤面は播種の前後とも 0.483（艦が 0 の定数）。効く盤面は CollapsePeaceTests（突然変異 μd で赤になることを記録）。T14 は順の走査だけ。
+- ⑳(b)：c178tb の最初の mu2b の字（IsPositiveInfinity の枝）は同値の突然変異だった（secondDelA の初期値は double.MaxValue で +∞ にならず枝が死んでいる・SimCore の読みの記録）。置き換えの字（secondDelA >= double.MaxValue で最良の着値）と 0.9×lp を台本に置き、新しい 1 本（狭い幅 0.8325±1%・中心は同じ盤面の探針 measurements/m1582_20261203/probe_scope.txt）が赤。既存の帯は 0.9×lp を通す（狭い幅だけ赤）。
+- ㉑：探針で 80・200・668 四半期のどれも植民地は 110＝110・独立 0・昇格 0・吸収 0。空で通る式は FullLength へ移しても空のまま＝移さない（移すと TESTS_FULL が変わるだけで穴は塞がらない）。注だけ直した。穴は申し送り（植民地が動く盤面の保存の確かめは ColonyPromotionTests の往復・植民地を戦争で動かす盤面を試験の中で置く線は別）。
+- 本数：+6（⑳b 1・㉒ 5）。TESTS_NONFULL 3359→3365・TESTS_FULL 7 のまま。--tests-delta 6。
+- 突然変異の結果：measurements/m1582_20261203/mutation.txt（mua は T11 に加え T14 も赤・他は予言どおり・mue の文化依存の字は InvariantGlobalization で同値＝OrdinalIgnoreCase へ置き換え）。

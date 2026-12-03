@@ -470,6 +470,20 @@ public class ClearingScopePriceTests
         Assert.True(onUnit > offUnit * 1.01, $"覚えで絞った行の払い {onUnit} が覚えの無い行 {offUnit} より高くなっていない（価格の移転が機構として働いていない）");
     }
 
+    /// <summary>(1582) c179th ⑳(b)：覚えの売り手の候補が 1 つだけの行（覚えの外の売り手は下の walk で飛ばす＝次善の着値 secondDelA は初期値のまま無い）の 1 単位あたりの払いは、自州価格 lp を単価に取った形で払う。
+    /// 上の帯（0.5×lp〜1.05×lp）は単価の取り違えの小さい誤りを通すので、狭い幅で見る。幅の中心 0.8325 は同じ盤面の探針の値（measurements/m1582_20261203/probe_scope.txt・K=1 の払い÷qty÷lp＝0.83252）＝払いは売り手の取り分に運賃・税を乗せた物で、lp を単価に取ると 0.8325 倍になる。
+    /// 突然変異：単価の取り方を最良の着値へ（生きた字・scripts/instruments/c179th/mut_th.py の μf＝0.0627 倍）・lp を 0.9 倍へ（μg＝0.75 倍＝上の帯は通る）で赤。
+    /// 注：c178tb の最初の突然変異の字（IsPositiveInfinity の枝を最良の着値へ）は同値＝secondDelA の初期値は double.MaxValue で +∞ にならず、その枝は死んでいる（緑のまま・記録）。</summary>
+    [Fact]
+    public void 覚えだけの行の単価は次善が無い時は自州価格を単価に取った払いになる()
+    {
+        var on = Month2(1, -1);
+        Assert.True(on.qty > 1e-9, "覚えで絞った月の行が成約していない");
+        Assert.True(on.fromOthers < 1e-9, $"覚えの外の売り手から買っている（{on.fromOthers}）＝候補が 1 つだけの盤面でない");
+        double ratio = on.pay / on.qty / on.lp;
+        Assert.InRange(ratio, 0.8325 * 0.99, 0.8325 * 1.01);
+    }
+
     [Fact]
     public void 覚えの売り手が少しだけ売って尽きたら全ての売り手を探し直し残りを買う()
     {
