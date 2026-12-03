@@ -1,0 +1,16 @@
+(1573) c177zk 事前登録（道具の線・波177・2026-12-03）
+注：この線は台帳 docs/機能の台帳.md の錨の字と、scripts/instruments/c171zb/gate_selftest.py の頭の注だけ。SimCore・Runner・App・Display・Tests は 0 行。
+
+[1] 恒等の線（注と文書だけ）。予言：世界は変わらない＝SimCore 0 行・合流の腕 Z で〈判定: 恒等〉。ident・フルスイートは回さない（z の線の形）。回すのはビルドと ㉘ の束だけ。
+[2] 消す物と残す物
+  直す物：ledger_gate.py（c171zb）の門 1 が出す〈引けない錨〉38 件（m1542 の 22 から、波175〜176 の消去で増えた）。今の木 8d52a04c8 で数え直した（生 D:/PoB_work/c177zk_work/gate0.txt）。
+  形：（a）名が今の木の別の行にある物は錨を今の行へ引き直す＝ExecuteRegimeChange 3 行・S01-H007a の技術力・S21-07・S29-85。
+      （b）SimCore の名が消えた物は〈—（名 は消した＝(番号) 線・SHA）〉の印へ。SHA は gate_selftest が試す門 1b の通りに、親の木の注の外に名があり、そのコミットの木に無い最初のコミット（sha.py で数えた）。
+      （c）Runner の動詞の名は 743abc0c0（(1540) c172ry）で消えた。名が識別子の形でない印〈動詞 X〉にして門 1b の外に置く（SimCore の木には元から無い名なので、識別子の形にすると門が落ちる）。
+      （d）名が別の場所に残る物（era）は門 1c の〈字〉の印にする。
+  残す物：eb・fb・ir が直す行（S03-17・洗-S10-057・洗-PB-002・S03-H009・消す旗と名の行）には触れない。上の 38 件にそれらの行は無い。
+  読み手の grep：SimCore に TransportRevolutionMax・IndustrializationOff・LaborSaveRate・LaborSaveIndHalf・IvfConstruction・OutputCurve・Mechanization・indMult・MechanismProbe は 0 件（sha.py の HEAD 列で確認）。台帳 md を読むのは scripts/instruments/c167zl・c166za・c171zb の台本だけ。
+  他の線との重なり：eb が機能の台帳.md の S03-17・洗-S10-057・洗-PB-002・S03-H009、fb が消した 2 旗と StateProfitShare の行、ir が ImportPayerLive の行を触る。この線の行（38 件の ID）は重ならない。
+[3] 足す試験：なし（台帳の門 1 と gate_selftest.py が既にある）。突然変異の確かめは gate_selftest.py の既存の形（ledger_gate.py を変異させた写しを 2 つ目の引数へ）。書き換える走査の番人：なし（SimCore と Tests に触れない）・件数の予言 0。
+[4] 宣言：腕 Z は〈判定: 恒等〉・追加の宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta は無し）。浮動小数の順序が変わる箇所：なし。
+[5] 門：ledger_gate.py の引けない錨が 0（直せない物は理由つきで列挙）・gate_selftest.py が通る・走査の束（pob_filter scan）が緑・合流の腕 Z で〈判定: 恒等〉なら採る。
