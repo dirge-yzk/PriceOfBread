@@ -9,7 +9,6 @@ public static class NationalScore
 
     public static double Standing(World w) => double.IsNaN(w.ScoreStanding) ? Of(w) : w.ScoreStanding;
 
-    public static void StepStanding(World w) => StepStanding(w, Of(w));
 
     internal static void StepStanding(World w, double now)
     {
@@ -207,7 +206,7 @@ public sealed class UtilityAgent : INationAgent
     private const double CornAgrarianKeep = 0.15;
     private const double EmancipationRentRoom = 0.05;
 
-    private static void StepLawToward(World w, NationPolicy p, PolicyAxis axis, int cur, int want, int max, System.Action<int> set)
+    private static void StepLawToward(World w, PolicyAxis axis, int cur, int want, int max, System.Action<int> set)
     {
         want = System.Math.Clamp(want, 0, max);
         if (want == cur) return;
@@ -468,7 +467,7 @@ public sealed class UtilityAgent : INationAgent
 
     internal static void DecideModernLaws(World w, NationPolicy p, Stance s)
     {
-        bool atWar = w.Diplomacy is { } dip && w.SelfPower is { } sp && dip.Wars.Any(war => war.A == sp || war.B == sp);
+        bool atWar = w.Diplomacy is { } dip && w.SelfPower is { } sp && dip.AtWarAny(sp);
         p.WartimeRationing = atWar;
         p.MilitaryExportBan = atWar || s == Stance.Militarize;
         if (w.Coef.RebelArmsMarketEnabled > 0) p.CivilianArmsBan = w.Suffrage < Suffrage.AdultMale;
@@ -519,7 +518,7 @@ public sealed class UtilityAgent : INationAgent
                 immWant = System.Math.Max(immWant, lawTarget);
             }
             if (w.UnequalTreatyInForce) immWant = (int)ImmigrationLaw.Open;
-            StepLawToward(w, p, PolicyAxis.ImmigrationRestriction, (int)p.ImmigrationRestriction, immWant, (int)ImmigrationLaw.Closed,
+            StepLawToward(w, PolicyAxis.ImmigrationRestriction, (int)p.ImmigrationRestriction, immWant, (int)ImmigrationLaw.Closed,
                 v => p.ImmigrationRestriction = (ImmigrationLaw)v);
 
             if (w.Polity != Polity.ProletarianDictatorship)
@@ -531,7 +530,7 @@ public sealed class UtilityAgent : INationAgent
                     _ => (int)p.StateReligion,
                 };
                 relWant = System.Math.Max(relWant, System.Math.Min((int)p.StateReligion, (int)StateReligionLaw.ReligiousFreedom));
-                StepLawToward(w, p, PolicyAxis.StateReligion, (int)p.StateReligion, relWant, (int)StateReligionLaw.ReligiousFreedom,
+                StepLawToward(w, PolicyAxis.StateReligion, (int)p.StateReligion, relWant, (int)StateReligionLaw.ReligiousFreedom,
                     v => p.StateReligion = (StateReligionLaw)v);
             }
         }
@@ -634,10 +633,7 @@ public sealed class UtilityAgent : INationAgent
     {
         bool goldWish = GoldWishFromBoard(w);
         w.Policy.MonetaryTarget = goldWish ? 2 : 1;
-        {
-            double cover = w.SpecieCoverRatio();
-            w.Policy.CapitalControlTarget = cover < w.Coef.GoldCoverMin.Value;
-        }
+        w.Policy.CapitalControlTarget = w.SpecieCoverRatio() < w.Coef.GoldCoverMin.Value;
         if (w.SelfPower is { } mSelf && w.Diplomacy is { } mDip)
         {
             bool mAtWar = mDip.AtWarAny(mSelf);
@@ -830,7 +826,7 @@ public sealed class UtilityAgent : INationAgent
                 var val = FacilityBuildScore(w, rg, pr, rootSupply);
                 if (double.IsNaN(val.Score))
                 {
-                    if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply is { } rsx ? rsx.Blocker : -1);
+                    if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply.Blocker);
                     continue;
                 }
                 double eff = val.Excess;
@@ -1032,7 +1028,7 @@ public sealed class UtilityAgent : INationAgent
             bool famine = !(w.FoodFill >= w.Coef.DynMandateFoodAnchor);
             int cornWant = famine || w.UrbanShare > CornUrbanRepeal ? 0
                          : w.UrbanShare < CornAgrarianKeep ? 2 : (int)p.CornLaws;
-            StepLawToward(w, p, PolicyAxis.CornLaws, (int)p.CornLaws, cornWant, 2, v => p.CornLaws = (ReformLevel)v);
+            StepLawToward(w, PolicyAxis.CornLaws, (int)p.CornLaws, cornWant, 2, v => p.CornLaws = (ReformLevel)v);
 
             double rentRoom = 0; int rentN = 0;
             foreach (var rg in w.Regions)
@@ -1045,9 +1041,9 @@ public sealed class UtilityAgent : INationAgent
                 }
             }
             double room = rentN > 0 ? rentRoom / rentN : 0;
-            StepLawToward(w, p, PolicyAxis.SerfEmancipation, (int)p.SerfEmancipation, (int)p.SerfEmancipation + 1, 2, v => p.SerfEmancipation = (ReformLevel)v);
+            StepLawToward(w, PolicyAxis.SerfEmancipation, (int)p.SerfEmancipation, (int)p.SerfEmancipation + 1, 2, v => p.SerfEmancipation = (ReformLevel)v);
             if (room > EmancipationRentRoom || famine)
-                StepLawToward(w, p, PolicyAxis.LandReform, (int)p.LandReform, (int)p.LandReform + 1, 2, v => p.LandReform = (ReformLevel)v);
+                StepLawToward(w, PolicyAxis.LandReform, (int)p.LandReform, (int)p.LandReform + 1, 2, v => p.LandReform = (ReformLevel)v);
         }
 
         if (w.Coef.OpiumAddictionGrowth > 0)
@@ -1311,8 +1307,8 @@ public static class SelfPlayMatch
         var isMajor = new bool[sim.Nations.Count];
         for (int i = 0; i < sim.Nations.Count; i++)
             isMajor[i] = sim.Nations[i].World.SelfPower is { } mp && majorSet.Contains(mp.BaseName.Length > 0 ? mp.BaseName : mp.Name);
-        const double depEnter = DepressionEnterDrawdown, depExit = DepressionExitDrawdown, warmupQ = 12, overheatMark = 0.55, harvestMark = 0.12;
-        const double lossRateSmooth = 0.18, monthsPerQuarter = 3.0;
+        const double warmupQ = 12, overheatMark = 0.55, harvestMark = 0.12;
+        const double lossRateSmooth = 0.18;
 
         try
         {
@@ -1345,7 +1341,7 @@ public static class SelfPlayMatch
                     if (Validation.LawOutOfRange(w) is { } bad) anomalies.Add($"Q{q + 1} {w.Region.Name}: 法の値が定義域外（{bad}）");
                     double dLoss = System.Math.Max(0, w.LossFinanced - prevLoss[i]);
                     prevLoss[i] = w.LossFinanced;
-                    double outQ = (w.NominalGdpPerMonth * monthsPerQuarter).Value;
+                    double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value;
                     worldOutThis += outQ;
                     if (q >= warmupQ)
                     {
@@ -1381,18 +1377,18 @@ public static class SelfPlayMatch
                                 majorMaxDrawdown = ddPc;
                                 majorDdNote = $"{w.SelfPower?.Name ?? w.Region.Name}・Q{q + 1}{(w.AtWarNow ? "・戦時" : "")}";
                             }
-                            if (!inMajorDep[i] && ddPc > depEnter) { inMajorDep[i] = true; majorDepressionEpisodes++; }
-                            else if (inMajorDep[i] && ddPc < depExit) inMajorDep[i] = false;
+                            if (!inMajorDep[i] && ddPc > DepressionEnterDrawdown) { inMajorDep[i] = true; majorDepressionEpisodes++; }
+                            else if (inMajorDep[i] && ddPc < DepressionExitDrawdown) inMajorDep[i] = false;
                         }
                         heatPeak[i] = Math.Max(w.FinancialHeat, heatPeak[i] * HeatPeakDecay);
                         harvestBad[i] = Math.Max(1.0 - w.HarvestFactor, harvestBad[i] * HarvestBadDecay);
-                        if (!inDepression[i] && dd > depEnter)
+                        if (!inDepression[i] && dd > DepressionEnterDrawdown)
                         {
                             inDepression[i] = true; depressionEpisodes++;
                             if (heatPeak[i] > overheatMark) overheatDepressions++;
                             if (harvestBad[i] > harvestMark) harvestDepressions++;
                         }
-                        else if (inDepression[i] && dd < depExit) inDepression[i] = false;
+                        else if (inDepression[i] && dd < DepressionExitDrawdown) inDepression[i] = false;
                     }
                     else { gdpTrend[i] = w.GdpPerMonth.Value; gdpPeak[i] = w.GdpPerMonth.Value; double pc0 = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value; gdpPcTrend[i] = pc0; gdpPcPeak[i] = pc0; }
                 }
