@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(1024) 線 c96kf：計器 K1 <c>cscx_s</c>（清算の充填の内訳）・K2 <c>pxstep_s</c>（価格の歩の枝）・K3 <c>merch_s</c> の末尾 7 列（商人・職人の社会移動の道の量と転落の門）の番人。
 /// 事前登録 measurements/m1024_20261110_prereg_kf.txt の T1〜T5。期待は手で置く（エンジンの関数は期待に使わない）：
-/// T1 は別の計器 csc_s の充填の和・T2 はエンジンの台帳（cost）の件数・T3 は売り手の価格の掃引で着値≧自州価格が現れること・T4 は人数の保存（前後の差）と手で置いた貯蓄・T5 は逐次と並列の同じ出力。
+/// （T1＝csc_s と cscx_s の充填の和の突き合わせは (1570) で 2 表ごと消した。）T2 はエンジンの台帳（cost）の件数・T3 は売り手の価格の掃引で着値≧自州価格が現れること・T4 は人数の保存（前後の差）と手で置いた貯蓄・T5 は逐次と並列の同じ出力。
 /// 突然変異（使い捨ての木）：M1 無効の判定の向きを逆（T3）・M2 枝を 1 つ落とす（T2）・M3 道を 1 本落とす（T4）・M4 蓄えを州ごとでなく共有にして同期なしで足す（T5）・M5 csc_s の鍵に格を足す（ident）。
 /// 限界：T3 は float の等号（着値＝自州価格ちょうど）を作れない＝境界の ≧ と ＞ の違いは検査できない（測度 0）。計器の表を書くので Instruments の収集に入れる。</summary>
 [Collection("Instruments")]
@@ -15,31 +15,6 @@ public class ClearingFillInstrumentTests
         => new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
 
     private static string NewDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_kf_" + Guid.NewGuid().ToString("N"));
-
-    /// <summary>T1：英仏を 1 年（4 四半期）回す。cscx_s の充填の和は csc_s の買い手の役（roleCode 0）の充填の和と一致し、列の整合（invalid・toBest ≦ fills）を保つ。</summary>
-    [Fact]
-    public void T1_cscxの充填の和はcscの充填の和と一致する()
-    {
-        string dir = NewDir();
-        Instruments.Configure(dir, "*");
-        var sim = Two(1789UL);
-        try { for (int q = 0; q < 4; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); } }
-        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-        var csc = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "csc_s1789.tsv"), null);
-        var x = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "cscx_s1789.tsv"), "year\tnation\ttierCode\tpayerCode\trowsCount\tfillsCount\tfillsInvalidCount\tfillsToBestCount\tfillsSkippedLB");
-        long fCsc = 0, rCsc = 0; foreach (var r in csc) if (r["roleCode"] == "0" && r["classCode"] != "4") { fCsc += long.Parse(r["fillsCount"]); rCsc += long.Parse(r["rowsCount"]); }
-        long fX = 0, rX = 0; foreach (var r in x)
-        {
-            long f = long.Parse(r["fillsCount"]), iv = long.Parse(r["fillsInvalidCount"]), tb = long.Parse(r["fillsToBestCount"]);
-            Assert.True(iv >= 0 && tb >= 0 && iv <= f && tb <= f, $"列の整合 {string.Join(',', r.Values)}");
-            Assert.InRange(int.Parse(r["payerCode"]), 0, 3);
-            fX += f; rX += long.Parse(r["rowsCount"]);
-        }
-        Assert.True(fCsc > 100, $"csc_s の充填が少ない（前提の破れ）{fCsc}");
-        Assert.Equal(fCsc, fX);
-        Assert.Equal(rCsc, rX);   // 走査した買い手の行の数も一致（種類 4＝番でなくて飛ばした行は ScopeSkip＝cscx の呼び口の外）
-        Assert.True(x.Select(r => r["tierCode"]).Distinct().Count() >= 2, "格が 1 種類しかない");
-    }
 
     /// <summary>T2：StepDay を実際の州に 3 通りの歩（10 日・monthStart あり／なし・1 日）で呼ぶ。枝の件数の和（止まっている財を除く）は台帳の PriceGoods・日次の日数は PriceDailyRuns に一致し、other は 0。</summary>
     [Theory]

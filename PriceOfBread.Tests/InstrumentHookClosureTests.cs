@@ -157,7 +157,6 @@ public class InstrumentHookClosureTests
         [InlineData("Mintcap/Mintreg", "mintreg_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Portch/Portch", "portch_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Pxstep/Pxstep", "pxstep_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Pxstep/Scope", "csc_s,cscx_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Rk/Rponset", "rponset_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Rk/RulePower", "rponset_s,rulepeace_s,rulepower_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Rk/Score", "score_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
@@ -188,7 +187,6 @@ public class InstrumentHookClosureTests
         [InlineData("Paysale", "paysale2_s")]
         [InlineData("Portch", "portch_s")]
         [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
-        [InlineData("Pxstep", "csc_s,cscx_s,pxstep_s")]
         [InlineData("Rk", "nation_s,rponset_s,rulepeace_s,rulepower_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
         [InlineData("Sb", "sbu_s")]
