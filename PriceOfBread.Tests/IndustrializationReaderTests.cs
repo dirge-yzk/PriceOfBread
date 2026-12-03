@@ -28,7 +28,7 @@ public class IndustrializationReaderTests
 
     private static readonly string[] Flags =
     [
-        "CapitalHeadroomFromReturn",   // (667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
+        // ★CapitalHeadroomFromReturn（(1581) c179hr 段 7）は 1 で**点火**＝この表から外した（旗 0 の経路の番人は J6・旗 1 の機構は CapitalHeadroomReturnTests）。(667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
     ];
 
     // ---- J9 対称：旗を読む行が IsPlayer を読まない ---------------------------------------------------------------------
