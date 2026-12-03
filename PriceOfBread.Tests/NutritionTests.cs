@@ -15,7 +15,7 @@ public class NutritionTests
         // goods.json の nutrition 列＝加工肉63/干物64のみ1.0（dumpgoods再生成2026-08-31）
         Assert.Equal(1.0, Catalog.Goods[Catalog.PreservedMeatId].Nutrition);
         Assert.Equal(1.0, Catalog.Goods[Catalog.DriedFishId].Nutrition);
-        Assert.True(Catalog.Goods[Catalog.BreadId].Nutrition < 0, "主食（パン）はTier由来＝-1のはず（データで上書きしない）");
+        Assert.Equal(1.0, Catalog.Goods[Catalog.BreadId].Nutrition);   // (1565) 主食 5 財は Nutrition 1.0（腹の口・×1.0 で恒等）
         // 再配分率＝データ導出（0.22/1.10=0.2）
         Assert.Equal(0.2, Catalog.AnimalNutritionNeedRatio, 2);
     }

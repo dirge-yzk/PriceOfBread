@@ -12,7 +12,7 @@ public class BankruptReentryShortageTests
 {
     static Region Board(double stock, double savings = 500_000, double desired = 1.0)
     {
-        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var worker = new Pop { ClassId = 0, ClassName = "労働者", IsUrban = false, Size = 1000, Savings = new MoneyStock(savings) };
         var owner = new Pop { ClassId = 1, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(savings) };
         var dead = new Producer { GoodId = 0, Productivity = 0.85, Output = 0, MarginalCost = 100.0, OwnerPopIndex = 1, LaborPopIndex = 0,

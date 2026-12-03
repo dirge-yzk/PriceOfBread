@@ -1060,7 +1060,7 @@
     "isColonial": false,
     "nonTradeable": false,
     "grainChain": false,
-    "nutrition": -1,
+    "nutrition": 1,
     "wearRatePerMonth": 0.25,
     "use": "Consumed"
   },
@@ -1931,7 +1931,7 @@
     "isColonial": false,
     "nonTradeable": false,
     "grainChain": false,
-    "nutrition": -1,
+    "nutrition": 1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed"
   },
@@ -2038,7 +2038,7 @@
     "isColonial": false,
     "nonTradeable": false,
     "grainChain": false,
-    "nutrition": -1,
+    "nutrition": 1,
     "wearRatePerMonth": 0.2,
     "use": "Consumed"
   },
@@ -2189,7 +2189,7 @@
     "isColonial": false,
     "nonTradeable": false,
     "grainChain": false,
-    "nutrition": -1,
+    "nutrition": 1,
     "wearRatePerMonth": 0.2,
     "use": "Consumed"
   },
@@ -2204,7 +2204,7 @@
     "isColonial": false,
     "nonTradeable": false,
     "grainChain": false,
-    "nutrition": -1,
+    "nutrition": 1,
     "wearRatePerMonth": 0.06,
     "use": "Consumed"
   },

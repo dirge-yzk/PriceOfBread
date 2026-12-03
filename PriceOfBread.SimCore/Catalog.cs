@@ -83,7 +83,7 @@ public static class Catalog
         new(FurnitureId, "家具",     GoodTier.Daily,        0.16, 0.6, 1.7, [I(LumberId,0.6), I(LeatherId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
         new(LuxuryFurnitureId, "高級家具", GoodTier.Luxury,       0.10, 0.9, 1.5, [I(LumberId,0.5), I(SilkClothId,0.3), I(FurId,0.2)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
         new(PaperId, "紙",       GoodTier.Daily,        0.10, 0.6, 1.8, [I(TimberId,1.404), I(SulfuricAcidId,0.05), I(SodaAshId,0.0406)], WearRatePerMonth: 0.02),
-        new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], WearRatePerMonth: 0.25),
+        new(BreadId, "パン",     GoodTier.Staple,       0.55, 0.3, 2.0, [I(FlourId,1.0)], Nutrition: 1.0, WearRatePerMonth: 0.25),
         new(PreservedMeatId, "加工肉",   GoodTier.Daily,        0.12, 0.5, 1.8, [I(MeatId,0.6), I(FlourId,0.2688), I(SaltId,0.05)], Nutrition: 1.0, WearRatePerMonth: 0.06),
         new(DriedFishId, "干物",     GoodTier.Daily,        0.10, 0.5, 1.9, [I(FishId,0.7), I(SaltId,0.2)], Nutrition: 1.0, WearRatePerMonth: 0.03),
         new(CannedFoodId, "缶詰",     GoodTier.Daily,        0.10, 0.6, 1.7, [I(MeatId,0.6), I(IronId,0.25), I(TinOreId,0.05), I(SaltId,0.2)], WearRatePerMonth: 0.005),
@@ -128,14 +128,14 @@ public static class Catalog
         new(AdvLaborId, "高度労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
         new(FarmLaborId, "農業労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
 
-        new(RiceId, "米",      GoodTier.Staple,       0.20, 0.4, 2.6, [], WearRatePerMonth: 0.06),
+        new(RiceId, "米",      GoodTier.Staple,       0.20, 0.4, 2.6, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
         new(SpiritsId, "蒸留酒",  GoodTier.Daily,        0.05, 0.6, 1.8, [I(WheatId,0.6)], WearRatePerMonth: 0.005),
 
         new(MachineGunId, "機関銃",  GoodTier.Producer,     0.0,  0.4, 1.2, [I(SteelId,0.5), I(MachineryId,0.645)], WearRatePerMonth: 0.005),
         new(IroncladId, "装甲艦",  GoodTier.Producer,     0.0,  0.4, 1.1, [I(SteamshipId,1.0), I(SteelId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005),
         new(CheeseId, "チーズ",   GoodTier.Daily,        0.06, 0.6, 1.8, [I(LivestockId,0.6)], WearRatePerMonth: 0.03),
 
-        new(VegetableId, "野菜",     GoodTier.Staple,       0.25, 0.4, 3.0, [], WearRatePerMonth: 0.2),
+        new(VegetableId, "野菜",     GoodTier.Staple,       0.25, 0.4, 3.0, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
 
         new(FertilizerId, "肥料",     GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(SulfuricAcidId,0.2336), I(LivestockId,0.45)], WearRatePerMonth: 0.005),
         new(FodderId, "飼料",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(WheatId,0.6)], WearRatePerMonth: 0.06),
@@ -144,8 +144,8 @@ public static class Catalog
         new(GasId, "ガス",     GoodTier.Daily,        0.03, 0.6, 2.2, [I(CoalId,0.6)], WearRatePerMonth: 0.005),
         new(ElecInfraId, "電化インフラ", GoodTier.Service,   0.0,  0.4, 1.6, [I(GridId,0.4), I(ApplianceId,0.3), I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
 
-        new(PotatoId, "ジャガイモ", GoodTier.Staple, 0.06, 0.4, 3.2, [], WearRatePerMonth: 0.2),
-        new(MaizeId, "トウモロコシ", GoodTier.Staple, 0.04, 0.4, 2.8, [], WearRatePerMonth: 0.06),
+        new(PotatoId, "ジャガイモ", GoodTier.Staple, 0.06, 0.4, 3.2, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
+        new(MaizeId, "トウモロコシ", GoodTier.Staple, 0.04, 0.4, 2.8, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
         new(TinOreId, "錫鉱",     GoodTier.Intermediate, 0.0, 0.5, 2.4, [], WearRatePerMonth: 0.005),
         new(SaltpeterId, "硝石",     GoodTier.Intermediate, 0.0, 0.5, 2.8, [], WearRatePerMonth: 0.005),
         new(FurId, "毛皮",     GoodTier.Intermediate, 0.0, 0.5, 2.0, [], WearRatePerMonth: 0.02),
@@ -365,8 +365,11 @@ public static class Catalog
         _ => 0.02,
     };
 
-    public const double LaborPerOutput = 0.5;
-    public const double FarmLaborPerOutput = 0.4;
+    /// 工場の産出 1 単位あたりの労働力投入（財ごとの口・今は全ての財で同じ値）。
+    public static double LaborPerOutputOf(int id) => id switch { _ => 0.5 };
+
+    /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口・今は全ての財で同じ値）。
+    public static double FarmLaborPerOutputOf(int id) => id switch { _ => 0.4 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
@@ -569,13 +572,13 @@ public static class Catalog
         var rp = new double[Goods.Length];
         foreach (var g in Goods)
             rp[g.Id] = g.Tier == GoodTier.Service ? ServiceRefPrice(g.Id)
-                     : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutput * ServiceRefPrice(FarmLaborId)
+                     : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutputOf(g.Id) * ServiceRefPrice(FarmLaborId)
                      : FactoryVa;
         for (int iter = 0; iter < ChainRelaxIterations; iter++)
             foreach (var g in Goods)
             {
                 if (g.Tier == GoodTier.Service || g.Inputs.Length == 0) continue;
-                double c = FactoryVa + LaborPerOutput * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
+                double c = FactoryVa + LaborPerOutputOf(g.Id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
                 foreach (var inp in g.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
                 rp[g.Id] = c;
             }

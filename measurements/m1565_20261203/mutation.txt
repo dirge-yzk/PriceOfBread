@@ -1,0 +1,12 @@
+== μ1 パンだけ 0.25
+  失敗 PriceOfBread.Tests.LaborPerOutputOfTests.T1_全ての財で口は今の値 [5 ms]
+  失敗 PriceOfBread.Tests.LaborPerOutputOfTests.T2_参照の値の表はレシピから独立に組んだ値と一致する [< 1 ms]
+失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== μ2 :1815 の ×Nutrition を外す
+  失敗 PriceOfBread.Tests.LaborPerOutputOfTests.T3_飢えの台帳は財の腹で足される [2 s]
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+== μ3 パンの Nutrition を -1 に戻す（goods.json）
+  失敗 PriceOfBread.Tests.LaborPerOutputOfTests.番人_主食5財のNutritionは全て正 [1 ms]
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== 復元後（緑のはず）
+成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
