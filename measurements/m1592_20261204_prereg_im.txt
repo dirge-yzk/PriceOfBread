@@ -130,3 +130,12 @@
   (i)〜(iv) は上。旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。
   この担当は前半（事前登録→器〔旗 0・計器・試験〕→突然変異→旗 1）まで。フルスイートと ★(749) の取り直しは後半の担当（腕の前の反証役の指摘を直した後）。
   入れない物：gap と TargetStock（:67〜:68）・BilateralMarket.cs・旗 PriceSupplyImportOnce・PriceDemandExportOnce の焼き込み・Instruments.cs の P 行・sq・ft・cw・zs のファイル・App・Display・Runner。
+
+■ 追記 1（2026-12-04・旗 1 のコミット 2075c67d1 の後・腕の前＝旗 1 の腕の出力は見ていない・同じ担当）
+  突然変異の実測（使い捨ての木 D:/PoB_work/wt_c181im_mut＝2075c67d1・台本 scripts/instruments/c181im/mut.sh・出力 measurements/m1592_20261204/mutation.txt と mu0〜mu6.txt・生 D:/PoB_work/c181im_work/mut/）：
+    3 クラス 33 本（PriceSupplyImportOnceImTests 14・TradeClearingTests 18・InstrumentsImcapTests 1）。μ0 は 33 本緑。
+    μ1 上限を D へ（何もしない実装）：T13・TC(a) 赤／μ2 ⑨ の項を外す：T10・T12・T13・TC(a) 赤／μ3 役務にも D＋X：T14 赤／μ4 計器の旧と新を入れ替え：IMC 赤／μ5 上限の旗を読まない：T13・TC(a) 赤。
+    ＝§8 の予言と全てのセルで一致（μ1〜μ5）。
+    μ6 需要の側の X を外す：T5・T6・T10・T11・T12・T13・TC(a)・TC(b) 赤。予言との食い違い（名乗る）：T6（旗 0 の値の固定・盤面 B5 に X 30）も赤＝予言に無かった（〈推〉の欄の書き漏れ・B5 の需要の側が変わる）。他のセルは一致。
+  旗 0（何もしない実装＝μ1）で門 T13・TC(a) が赤＝門は何もしない実装で通らない。
+  門・母集合・閾値・予言の帯は変えていない。フルスイートと ★(749) の取り直しは後半の担当（腕の前の反証役の指摘を直した後）。
