@@ -106,7 +106,7 @@ public class ImposeAndCrownSourceTests
             var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "日本" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
             var fr = sim.Nations[0].World; var jp = sim.Nations[1].World; var c = sim.Coef;
             Assert.Equal(0, Instruments.CrownSourceOf(fr));                                   // 開幕（構築）
-            Politics.ExecuteRegimeChange(fr, c, Polity.Republic, violent: false);
+            Politics.ExecuteRegimeChange(fr, c, Polity.Republic);
             Assert.Equal(1, Instruments.CrownSourceOf(fr));                                   // Transition 系
             Politics.SettleRevolt(fr, c, true, Polity.ConstitutionalMonarchy, null, System.Array.Empty<Pop>());
             Assert.Equal(3, Instruments.CrownSourceOf(fr));                                   // 蜂起の決着

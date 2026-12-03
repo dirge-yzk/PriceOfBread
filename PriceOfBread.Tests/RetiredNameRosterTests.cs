@@ -24,6 +24,7 @@ public class RetiredNameRosterTests
         ("LastBlockadeRisk", new Regex(@"\bLastBlockadeRisk\b", RegexOptions.Compiled), "2026-12-02", "台帳 A015「海上封鎖の危険の値 削除で」"),
         ("EraFactor", new Regex(@"\bEraFactor\b", RegexOptions.Compiled), "不明", "TechLevelRemovalTests 段4（時代係数・旗 EraOff は (843) で焼き込み）に出る名。作者の裁定の日は台帳・記憶に見つからない"),
         ("Megaproject", new Regex(@"\bMegaproject\b", RegexOptions.Compiled), "2026-11-12", "記憶 pob-delete-prestige-megaprojects-2026-11-12"),
+        ("DeletedDx1566", new Regex(@"\b(UnionRepression|FloorOf|OpenForces)\b", RegexOptions.Compiled), "2026-12-03", "台帳 A019・A024（世界を変えない物は一回で修正・使わなくなった値は消す）(1566)"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
@@ -36,9 +37,9 @@ public class RetiredNameRosterTests
         ("TechLevel", "App", "ViewModels/GameViewModel.Header.cs", 1),
 
         ("WorldTechLevel", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),
-        ("WorldTechLevel", "SimCore", "MultiNationSim.cs", 3),
+        ("WorldTechLevel", "SimCore", "MultiNationSim.cs", 2),
         ("WorldTechLevel", "SimCore", "TechEducation.cs", 1),
-        ("WorldTechLevel", "SimCore", "Territory.cs", 1),
+
         ("WorldTechLevel", "SimCore", "World.cs", 1),
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.Politics.cs", 1),

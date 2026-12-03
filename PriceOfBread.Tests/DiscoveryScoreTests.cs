@@ -454,16 +454,15 @@ public class DiscoveryScoreTests
         var cw = w.Coef;
         double km = Geo.DistanceKm(w.Latitude, w.Longitude, fr.Latitude, fr.Longitude);
         Assert.True(km > 100, $"前提が崩れた（英仏の距離 {km}）");
-        double freight = 0.8;   // 運賃革命の倍率（任意の値を渡す）
         double duty = System.Math.Max(0, InternationalMarket.TariffRate(w, cw));
-        double LandedFactor(double d) => 1.0 + cw.TransportMargin * (1.0 + d / 10_000.0) * freight + duty;
+        double LandedFactor(double d) => 1.0 + cw.TransportMargin * (1.0 + d / 10_000.0) + duty;
         Discovery.WorldMarket MarketOf(double wl)
         {
             var sp = Enumerable.Repeat(Discovery.NoPrice, ng + 1).ToArray(); sp[gl] = wl;
             fr.DiscoveryPrice = sp;
             var xa = Enumerable.Repeat(Discovery.NoPrice, ng + 1).ToArray(); var xb = (double[])xa.Clone(); xb[gl] = wl;
             var one = Enumerable.Repeat(1.0, ng).ToArray();
-            return Discovery.WorldPrices([w, fr], [(xa, one), (xb, one)], freight);
+            return Discovery.WorldPrices([w, fr], [(xa, one), (xb, one)]);
         }
         double NeedAt(double? worldLumber)
         {
@@ -595,7 +594,6 @@ public class DiscoveryScoreTests
         var expect = Discovery.WorldPrices(worlds, obs).Average;
         Assert.Equal(expect.Length, view!.Market!.Average.Length);
         for (int g = 0; g < expect.Length; g++) Assert.Equal(expect[g], view.Market.Average[g], 9);
-        Assert.Equal(1.0, view.Market.Freight, 12);
         // (843) 旗 EraOff の焼き込みで運賃革命の倍率は常に 1（倍率が 1 でない盤面の配線の確かめは旗 0 の枝とともに消した）
         Assert.Contains(expect, v => v >= 0);
     }

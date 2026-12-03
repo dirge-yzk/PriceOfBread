@@ -2,7 +2,7 @@
 
 public static class FactionSnapshot
 {
-    public const double MilitancyThreshold = 0.5;
+
     public const double MinSizeFraction = 0.01;
     public const int TopK = 3;
     public const double MinDemandScore = 0.05;
@@ -18,8 +18,6 @@ public static class FactionSnapshot
         public List<Demand> Demands = [];
     }
 
-    internal static List<(Region Region, int Bloc, int Ideo, double Size, double MilSum)> ComputeClusters(World w, bool countCost = false)
-        => ComputeClusters(w, countCost, null);
 
     /// <summary>(1435) 組の並び（大きさの降順）と同じ順に、組ごとの戦う頭数 Fight＝Σ N M・Σ N M²・組の州の人口 RegionPop（Region.SumPopulation と同じ和）を <paramref name="extras"/> へ足す。
     /// 組の POP は参加 π&gt;0 の POP（π を掛けない）。Size と MilSum も π を掛けない和。</summary>
@@ -66,17 +64,12 @@ public static class FactionSnapshot
     internal static double Floor(World w, double regionPop, double totalPop)
         => w.Coef.FactionFloorByRegion > 0 ? MinSizeFraction * regionPop : MinSizeFraction * totalPop;
 
-    /// <summary>(1435) 州 <paramref name="r"/> の組の足切り（州の人口は旗 1 のときだけ足す）。</summary>
-    internal static double FloorOf(World w, Region r, double totalPop)
-        => Floor(w, w.Coef.FactionFloorByRegion > 0 ? r.SumPopulation() : 0.0, totalPop);
 
-    internal static (double[] Coord, double[] LawGap) MembershipContext(World w) => MembershipContext(w, true);
-
-    internal static (double[] Coord, double[] LawGap) MembershipContext(World w, bool byDiscontent)
+    internal static (double[] Coord, double[] LawGap) MembershipContext(World w)
     {
         var c = w.Coef;
-        double[] coord = byDiscontent ? PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c) : [];
-        double[] lawGap = byDiscontent && c.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
+        double[] coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+        double[] lawGap = c.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
         return (coord, lawGap);
     }
 

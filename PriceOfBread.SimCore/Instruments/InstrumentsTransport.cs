@@ -690,4 +690,12 @@ public static partial class Instruments
         return res;
     }
     static string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。</summary>
+    internal static double PortCapitalNeed(Region r, Coefficients c, double lostCapacity)
+    {
+        if (!(c.PortCapToThroughput > 0)) return 0;
+        double units = (c.PortCongestionTarget - r.LastTradeThrottle) * r.LastTradePotential / c.PortCapToThroughput + lostCapacity;
+        return units > 0 ? units * c.PortBuildCostPerUnit : 0;   // 否定形＝NaN は払わない
+    }
 }

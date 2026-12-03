@@ -24,7 +24,7 @@ public class PrdsShadowTests
         foreach (var l in new[] { LaborUnionLaw.Illegal, LaborUnionLaw.Controlled, LaborUnionLaw.Tolerated, (LaborUnionLaw)7 })
         {
             Assert.Equal(BitConverter.DoubleToInt64Bits(Old(l)), BitConverter.DoubleToInt64Bits(Politics.UnionLegality(l)));
-            Assert.Equal(1.0 - Old(l), Politics.UnionRepression(l));
+            Assert.Equal(1.0 - Old(l), 1.0 - Politics.UnionLegality(l));
         }
         Assert.Equal(1.0, Politics.UnionLegality(LaborUnionLaw.Tolerated));
         Assert.Equal(0.5, Politics.UnionLegality(LaborUnionLaw.Controlled));

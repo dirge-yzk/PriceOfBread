@@ -25,7 +25,6 @@ public static class Territory
         var plan = new List<(int S, int D, double F)>();
         var inflow = new double[k];
         var gap = new double[k];
-        double tech = w.WorldTechLevel;
         var size0 = new double[k][];
         long seenPairs = 0;
         for (int s = 0; s < k; s++)
@@ -40,7 +39,7 @@ public static class Territory
                 double g = dv[d] - stay[s] - c.TransportFriction;
                 if (!(g > 0)) continue;
                 double km = Geo.DistanceKm(lat[s], lon[s], lat[d], lon[d]);
-                g -= EntryFrictionTerm(km, tech, c);
+                g -= EntryFrictionTerm(km, c);
                 if (!(g > 0)) continue;
                 gap[d] = g; wSum += g;
                 if (g > gMax) gMax = g;
@@ -67,10 +66,10 @@ public static class Territory
         }
     }
 
-    internal static double MigrationDecay(double km, double worldTech, Coefficients c)
+    internal static double MigrationDecay(double km, Coefficients c)
         => c.MigrationDistanceScale > 0 ? 1.0 / (1.0 + km / c.MigrationDistanceScale) : 1.0;   // (1408) 項 6：時代の伸縮の因子 EraFactor（常に 1.0）を外した
 
-    internal static double EntryFrictionTerm(double km, double worldTech, Coefficients c)
+    internal static double EntryFrictionTerm(double km, Coefficients c)
         => c.MigrationDistanceScale > 0 ? c.TransportFriction * km / c.MigrationDistanceScale : 0.0;
 
     private static double Movable(Region src, int dstClasses)

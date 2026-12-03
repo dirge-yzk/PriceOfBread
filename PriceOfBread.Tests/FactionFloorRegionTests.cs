@@ -90,7 +90,7 @@ public class FactionFloorRegionTests
         Assert.True(0.02 * RegionPop(b) < 0.01 * w.TotalPopulation, "前提：州 b の組は国の 1% 未満");
         var before = FactionSnapshot.Compute(w).Count;
         foreach (var r in w.Regions) foreach (var p in r.Pops) p.LivingRef = p.Satisfaction + (p.LivingRef - p.Satisfaction) * 1e-6;
-        var cl = FactionSnapshot.ComputeClusters(w);
+        var cl = FactionSnapshot.ComputeClusters(w, false, null);
         Assert.Equal(2, cl.Count);   // 対照の件数：組は 2 つとも残る（参加 > 0）
         var after = FactionSnapshot.Compute(w).Count;
         Factions.Step(w, w.Coef);

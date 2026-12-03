@@ -89,11 +89,11 @@ public class PolicyPoliticsTests
         var w = sim.World; var c = w.Coef;
 
         p.Satisfaction = 0.95; p.LivingRef = 0.5;                      // 生活水準が参照点を上回る＝失望が負（体制への支持）
-        Assert.True(Politics.LivingWant(p, c) < 0, "前提が崩れた：失望が負になっていない（LivingRefWeight を確認）");
+        Assert.True(Politics.LivingWant(p) < 0, "前提が崩れた：失望が負になっていない（LivingRefWeight を確認）");
         Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));     // 下側＝0（負のまま下流のガードへ流さない）
 
         p.Satisfaction = 0.0; p.LivingRef = 1.0; c.WantWeight = 2.0;   // 失望が満額で重みが1超＝素の和は1を超える
-        Assert.True(c.WantWeight * Politics.LivingWant(p, c) > 1.0, "前提が崩れた：素の和が1を超えていない");
+        Assert.True(c.WantWeight * Politics.LivingWant(p) > 1.0, "前提が崩れた：素の和が1を超えていない");
         Assert.Equal(1.0, Politics.Discontent(w, c, p, coord, 0));     // 上側＝1
     }
 
@@ -104,7 +104,7 @@ public class PolicyPoliticsTests
         var w = sim.World; var c = w.Coef;
         Assert.Equal(0.0, new Coefficients().DiscontentLawGap);
         Assert.Equal(1.0, new Coefficients().SatReadersToDiscontent);  // ★既定は不満度の読み手＝D（(1398) で点火）
-        double living = System.Math.Clamp(c.WantWeight * Politics.LivingWant(p, c), 0, 1);
+        double living = System.Math.Clamp(c.WantWeight * Politics.LivingWant(p), 0, 1);
         Assert.Equal(0.8 * 0.1, living, 12);                           // 手計算：0.8×失望 0.1
 
         // 既定＝物差しの切替（DiscontentLawGap）が 0 でも 1 でも、法の隔たりの引数が 0 でも 1 でも、生活の失望だけ
@@ -272,7 +272,7 @@ public class PolicyPoliticsTests
     private static (double Size, double MilSum) 参加の総和(World w)
     {
         double size = 0, mil = 0;
-        foreach (var cl in FactionSnapshot.ComputeClusters(w)) { size += cl.Size; mil += cl.MilSum; }
+        foreach (var cl in FactionSnapshot.ComputeClusters(w, false, null)) { size += cl.Size; mil += cl.MilSum; }
         return (size, mil);
     }
 

@@ -489,7 +489,7 @@ public class PlayHarnessTests
             var ideal = Ideologies.IdealPoint(p.IdeologyShares);
             double pd2 = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - regime[i]; pd2 += x * x; }
             double gap = Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p)) * Math.Sqrt(pd2) * 0.5;
-            double wantLiving = c.WantWeight * Politics.LivingWant(p, c), wantVoice = c.PoliticalDistanceWeight * gap;
+            double wantLiving = c.WantWeight * Politics.LivingWant(p), wantVoice = c.PoliticalDistanceWeight * gap;
             double raw = Politics.DiscontentRaw(w, c, p, Math.Sqrt(pd2) * 0.5);
             Assert.Equal(wantLiving + wantVoice, raw);
             double d = Politics.Discontent(w, c, p, regime, 0);
@@ -501,7 +501,7 @@ public class PlayHarnessTests
         var p0 = w.AllPops().First(p => Politics.EffectiveVoice(w, c, p) < 1);
         p0.Consciousness = 0.6; p0.Literacy = 0.5;   // 開幕は意識が 0 に近い＝距離の項が効く盤面を置く（等号が 0＝0 の空振りにならない）
         double v2 = Politics.DiscontentRaw(w, c, p0, 0.4);
-        Assert.Equal(c.WantWeight * Politics.LivingWant(p0, c) + c.PoliticalDistanceWeight * (Math.Min(p0.Consciousness, p0.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p0)) * 0.4), v2);
+        Assert.Equal(c.WantWeight * Politics.LivingWant(p0) + c.PoliticalDistanceWeight * (Math.Min(p0.Consciousness, p0.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p0)) * 0.4), v2);
     }
 
     [Fact]

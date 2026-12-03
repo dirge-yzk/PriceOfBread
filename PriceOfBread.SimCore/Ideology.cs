@@ -23,7 +23,7 @@ public static class Ideologies
         double royalPatronage = PowerShares.StatePatronage(w);
         double privLoss = w.Coef.ReactionFromLoss > 0 ? 1.0 - PowerShares.PrivilegeIntact(w) : 0;
         if (!(privLoss >= 0 && privLoss <= 1)) privLoss = 0;
-        var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w, true);
+        var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w);
         int dSeen = 0;
         var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
         Region? splitRegion = null; double fCult = 0;

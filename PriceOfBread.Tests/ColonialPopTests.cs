@@ -204,7 +204,7 @@ public class ColonialPopTests
         Assert.Equal(want, r.Markets[Catalog.CoalId].LastDemand - coal0, 9);
         // 商人の燃料（Transport の BuyShipFuel）＝交易に使える容量の分だけ
         double before = 0; foreach (var rg in w.Regions) before += rg.Markets[Catalog.CoalId].LastDemand;
-        typeof(Transport).GetMethod("BuyShipFuel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.Invoke(null, [w, c, era]);
+        typeof(Transport).GetMethod("BuyShipFuel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.Invoke(null, [w, c]);
         double after = 0; foreach (var rg in w.Regions) after += rg.Markets[Catalog.CoalId].LastDemand;
         Assert.Equal(c.ShipFuelRate * era * (w.ShipCapacity - occ) * 1.0, after - before, 6);
     }

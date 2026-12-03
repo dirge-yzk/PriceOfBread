@@ -114,7 +114,7 @@ public class DiscontentReaderTests
             }
         }
         Assert.True(hi > 0 && mid > 0 && lo > 0);
-        static double Total(World w2) { double s = 0; foreach (var cl in FactionSnapshot.ComputeClusters(w2)) s += cl.Size; return s; }
+        static double Total(World w2) { double s = 0; foreach (var cl in FactionSnapshot.ComputeClusters(w2, false, null)) s += cl.Size; return s; }
         Assert.Equal(0.8 * hi + 0.5 * mid + 0.2 * lo, Total(w), 6);
     }
 
@@ -128,12 +128,12 @@ public class DiscontentReaderTests
         var w = Board(drop: 0.0);
         int expect = ActivePops(w).Count();
         long b0 = w.Cost[CostLedger.ParticipationPops];   // 盤面を作る Run の中の思想の更新が載せた分（2026-10-19 (431)：思想の入力は常に不満度を問う）からの差分で見る
-        FactionSnapshot.ComputeClusters(w);
+        FactionSnapshot.ComputeClusters(w, false, null);
         FactionSnapshot.Compute(w);   // 画面の表示の経路は台帳へ足さない（World 非変更の約束・画面と headless で台帳が分かれない）
         Assert.Equal(b0, w.Cost[CostLedger.ParticipationPops]);
-        FactionSnapshot.ComputeClusters(w, countCost: true);
+        FactionSnapshot.ComputeClusters(w, true, null);
         Assert.Equal(b0 + expect, w.Cost[CostLedger.ParticipationPops]);
-        FactionSnapshot.ComputeClusters(w, countCost: true);
+        FactionSnapshot.ComputeClusters(w, true, null);
         Assert.Equal(b0 + 2L * expect, w.Cost[CostLedger.ParticipationPops]);   // エンジンの呼びごとに足される
         // 実際のエンジンの呼び手（Factions.Step）が countCost を立てている＝本番の経路で台帳に載る（引数を落とすと赤）
         Assert.True(w.ParliamentEnabled, "前提：Factions.Step が走る世界");
