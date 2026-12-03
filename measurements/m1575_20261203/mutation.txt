@@ -1,0 +1,13 @@
+# (1575) c178hs 突然変異の表（木 ab785dcb7・ReuseCacheGuardTests を回して赤の番人を書く）
+base	rc=0	赤: なし	緑: T1 T2 T3 T4 T5 T6 	ビルドの誤り: 0
+mu1 applied PriceOfBread.SimCore/Diplomacy.cs
+mu1	rc=1	赤: T1 	緑: T2 T3 T4 T5 T6 	ビルドの誤り: 0
+mu2 applied PriceOfBread.SimCore/CapitalMarket.cs
+mu2	rc=1	赤: T3 	緑: T1 T2 T4 T5 T6 	ビルドの誤り: 0
+mu3 applied PriceOfBread.SimCore/SeaGraph.cs
+mu3	rc=1	赤: T5 	緑: T1 T2 T3 T4 T6 	ビルドの誤り: 0
+mu4 applied PriceOfBread.SimCore/Territory.cs
+mu4	rc=1	赤: T6 	緑: T1 T2 T3 T4 T5 	ビルドの誤り: 0
+mu5 applied PriceOfBread.SimCore/Government.cs
+mu5	rc=1	赤: T2 	緑: T1 T3 T4 T5 T6 	ビルドの誤り: 0
+終わり 2026-12-03 20:13:00

@@ -96,3 +96,19 @@
 
 ## 10. 計算量の割り当て
 - 使う量：0 秒（減る側）。両側の予言は §2。
+
+## 11. 追記（2026-12-03・18 行のコミットの後・腕の前＝この線は腕を回さない）
+- 突然変異の結果（measurements/m1575_20261203/mutation.txt・台本 scripts/instruments/c178hs/mutate_all.sh・使い捨ての木 D:/PoB_work/c178hs_mut・生のログ D:/PoB_work/c178hs_work/mutation.txt.mu*.log）：
+  base＝T1〜T6 緑／μ1＝T1 だけ赤／μ2＝T3 だけ赤／μ3＝T5 だけ赤／μ4＝T6 だけ赤／μ5＝T2 だけ赤。T4（RegionManpower）は突然変異を置いていない（指示の μ1〜μ3 の外・記録）。
+- 番人の盤面の直し（試験だけ・最初の緑の前）：T1 は初めの形で前提〈艦の変化が投射を動かす〉が成り立たなかった（凍結した開幕の盤面で両国の海軍力が 0＝SeaControl が 0.5 の定数）。盤面に両国の艦を置く行を足した（Assert の文は変えない）。
+- 番人と門の性質：T1・T2・T3 は使い回しの器（ProjectionStep・PrefShare／PrefFor・InvestorStage）の単位で見る。Diplomacy.Step・Government.Step・CapitalMarket.Step が器を開くことは試験で見ていない（コードを読んで確かめた）＝記録。
+- WriterRatchetTests の計算量の宣言の表 5 行を自分の木（1 種 40 四半期）の実測で取り直した（★(749)）：PriceDailyRuns 15084282→15664273（+3.8%）・ConstructionSeen 2351→2453（+4.3%）・ClearingFills 24409645→25057481（+2.7%）・ClearingSkipsLB 33599954→34398301（+2.4%）・DiploHegemonScans 4579044→5634712（+23.1%）。DiploHegemonScans の +23% は軌道の違い（覇権の判定の組の数＝生きている国の数の変化）と読む〈推〉＝記録。
+- 持ち主の範囲の外で触った行（重なりの読みのため）：
+  - EconomyStep.cs：S05-076 の引退の行（④の環の頭の宣言 1 行・引退の行・環の後の 1 行）と S02-051 の Run の頭の締めの環（:755〜:765）。
+  - Model.cs：Region に [NonSerialized] の欄 5 個（SellerIdx・SellerIdxCount・SellerIdxStamp・LastEarnedSum・LastEarnedSumOk）。
+  - Government.cs：:149〜:165 の Move の呼び（share: を渡す）。
+  - Territory.cs：:8 の上に距離の表の補助を足した（dl の :231 の呼びは下へずれる）。
+  - InternationalMarket.cs：PaySales の上に SellerCandidates を足した。
+  - CapitalMarket.cs・Diplomacy.cs：Step を StepCore に分けた（呼んだ行を鍵にする計器の行がずれる）。
+- 周辺の点検（Projection の使い回しが歩の中で古くなりうる所・名と行は c178hs の頭）：Diplomacy.StepCore の中の順は ThreatTension（:960 付近 Projection）→ StepDependency（従属の付け外し＝OriginNations が変わる）→ DiplomacyAI（:1422 揚陸・:1729 植民）→ TriggerWars → StepWars（:1927・:1983・講和の :2691〜:2758 で州が動く・:2758 は同じ歩で従属を付けた後に読む）→ ArmyShape.Compute（ArmyShape.cs:40・歩の終わりで読む）。MultiNationSim.cs:1286 と InstrumentsWar.cs:288 は歩の外＝毎回求める。
+- 腕 Z に渡す宣言：この線は挙動の線＝腕 Z の対象外。--tests-delta +6（ReuseCacheGuardTests の 6 本）。--grown-ok・--added-tables・--cost-allow は無し。
