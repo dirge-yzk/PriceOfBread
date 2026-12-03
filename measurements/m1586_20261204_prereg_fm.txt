@@ -1,0 +1,36 @@
+(1586) 線 c180fm 事前登録（腕の前・最初のコミット）
+種類：恒等の線・計器の追加（世界は変えない）。形は〈尾〉でも〈入口〉でもない（読むだけ）。基準の木 b81d295fb・基線 m1585。
+
+[1] 予言
+- 世界は変わらない。素の 5 種・計器つき 10 種の成績表と .cost の件数の行は m1585 とバイトで一致（名乗り行の SOURCE-HASH を除く）。
+- 計器つきの出力は表 fslot_s が増えるだけ。既にある表の列と行は 1 つも変わらない。
+- 宣言（ident.sh の字のまま）：--added-tables fslot_s  --tests-delta <足した試験の本数>
+- 既にある大きな機構から出せないか：既にある積算の口（ConsTerms・ConsRegionPaid の頭）から値を受け取り、積算の入れ物は Instruments の既存の流儀（Region を鍵にした ConditionalWeakTable）に置く。新しい状態と係数は 0（エンジンの欄を足さない・保存しない計器の側の積算だけ）。
+- 浮動小数の順序が変わる箇所：なし（エンジンの式に触れない）。紙の台本の食い違い数は 0。
+
+[2] 足す物と触る所
+- 新規 PriceOfBread.SimCore/Instruments/InstrumentsFslot.cs（表 fslot_s・州×四半期・全ての国・Wants("fslot_s") の時だけ）。
+- Instruments.cs の 1 行ずつ：ConsTerms の頭・ConsRegionPaid の頭（IsPicked の前に呼びを 1 行）・Quarter の折りたたみの輪に FslotFold・ClearCons に FslotClear・Sink の欄 Fslot とその Dispose。EconomyStep.cs は 0 行。
+- 消す物 0。残す物：表 cons と ConAcc は触らない。
+- 列：year quarter nation region months grossMean hurdleMean netMean desiredUnitsMean（ConsTerms の units の月平均＝建設の希望の束数。指示書の plannedUnits は ConsRegion の計画値だが、その呼び口は持ち主の外なので別名にして正直に名乗る）builtUnits（四半期の合計）bundleCostMean（ConsTerms の unitMoney の月平均＝束の費用×(1＋ConstructionLaborWageFrac)）nFactories scaleSum builtScaleSum headsSum slotsIfPlaced factoryLayerSize regionPopK industrialization investorPresent depEstQ。
+- λ0＝その州の労働力の財の生産者（RecipeName が空）の Productivity（開幕の値は 1.0×7）。l＝各工場の Inputs の労働力の QtyPerOutput。slotsIfPlaced＝Σ HeadsLastMonth×Productivity×l÷λ0。
+- 行を出す条件：months>0 または nFactories>0（空の行を出さない）。
+- 読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）：新しい名 fslot・Fslot は 0 件（作る前に確認済み）。
+- 他の線との重なり：fv は EconomyStep.cs・FactoryEquipment.cs・MultiNationSim.cs・p04 だけ＝重ならない。hb は CapitalMarket.cs・InstrumentsHdroom.cs＝重ならない。Instruments.cs は他の線が触る行と別の行。
+- 計算量：計器つきの腕だけが追加の走査を持つ（州×四半期 1 回の工場の走査＋月ごとの足し算数個）＝推定の計算量の件数の行は変わらない。
+
+[3] 足す試験と突然変異
+- 試験 1 ファイル PriceOfBread.Tests/InstrumentsFslotTests.cs：盤面は試験の中で置く（4 国の短い走りで行を読む＋手で置いた州の値）。
+  T1 netMean＝grossMean−hurdleMean（本体の netReturn と同じ向き）が行ごとに一致し、ConsTerms を手で呼んだ値の月平均と一致。
+  T2 builtUnits が ConsRegionPaid を手で呼んだ和と一致。
+  T3 slotsIfPlaced が、手で置いた頭数×Productivity×l÷λ0 と一致（電化で実効の l が減っても Inputs の l を使う）。
+  T4 表を選ばない（Wants が偽）と積算が走らず、ファイルが 0 本。
+  T5 対照：全表の走りで fslot_s が正の行数で出る（何もしない実装で通らない）。
+- 突然変異（使い捨ての木・結果は measurements/m1586_20261204/mutation.txt）：μ1 netMean に gross を書く→T1 が赤。μ2 Wants の門を外す→T4 が赤。μ3 slotsIfPlaced を実効の l（電化で減る）で割る→T3 が赤。
+- ソースを走査する番人の点検（㉘）：新しい .cs が増える（InstrumentsFslot.cs）。IndustrializationReaderTests の工業化度の読み手の許可表は、Industrialization を読む（列 industrialization）ので行の追加が要るか実測で確かめる。要るなら 1 行足し、verdict に〈ファイル:行・区分・前と後〉を列挙（予言：0〜1 件）。MoneyStock の new は 0 件・WriterRatchetTests の宣言の表は書き手を足さないので 0 件。
+- テスト：フルスイートを先端の木で 1 回（SKIPINS=1）＋自分の試験を --filter で 1 回。
+
+[4] 腕 Z
+- 合流の腕 Z（段 2・--added-tables fslot_s）で素の 5 種・計器つき 10 種が m1585 と名乗り行を除いて全行一致なら〈判定: 恒等〉。自前の ident・腕 B は回さない。
+
+[5] 〈判定: 恒等〉なら採る。
