@@ -7,6 +7,98 @@ internal static class FactoryEquipment
 
     internal static bool On(Coefficients c, bool warmFrozen) => c.RecipeEquipment > 0 && !warmFrozen;
 
+    // === (1587) c180fv 旗 FactorySlots：工場の器（旗 1 の道・既定 0）。Scale＝席の数・能力＝席の労働÷素の l×倍率 ===
+
+    /// <summary>旗 1 で席の置きが済んだ州（置きの前の月は今の式のまま）。</summary>
+    internal static bool SlotsActive(Coefficients c, Region r) => c.FactorySlots > 0 && c.RecipeEquipment > 0 && r.SlotsPlaced;
+
+    /// <summary>労働の投入の素の量 l（電化で減る前）。電化は倍率と労働の買いの側で既に効くので、能力は素の l で割る（3 重にしない）。無ければ表の値。</summary>
+    internal static double RawLabor(Producer s)
+    {
+        foreach (var inp in s.Inputs) if (inp.GoodId == Catalog.LaborId && inp.QtyPerOutput > 0) return inp.QtyPerOutput;
+        return Catalog.LaborPerOutputOf(s.GoodId);
+    }
+
+    /// <summary>席の能力＝Scale×λ0÷l×boost（boost＝今の工場の倍率）。</summary>
+    internal static double SlotCapacity(Producer s, double boost) => s.Scale * Simulation.SlotLaborPerHead / RawLabor(s) * boost;
+
+    /// <summary>席 1 つの束の数 B＝SlotCapitalYears×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))。席 1 つ＝月の労働 λ0→産出 λ0÷l→付加価値＝産出×(FactoryVa＋l×労働の参照価格)。</summary>
+    internal static double SlotBundleCount(Coefficients c)
+    {
+        double l = Catalog.LaborPerOutputOf(Catalog.LaborId);
+        double vaPerMonth = Simulation.SlotLaborPerHead / l * (Catalog.FactoryVa + l * Catalog.ServiceRefPrice(Catalog.LaborId));
+        double b = c.SlotCapitalYears * Calendar.PerMonthToPerYear(vaPerMonth) / (EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
+        return b > 1e-9 ? b : 1e-9;
+    }
+
+    /// <summary>席の置き（1 回）＝Eligible の工場ごとに Scale←HeadsLastMonth×Productivity×l÷λ0 を直に代入（新旧の比を作らない）・BuiltScale←置く前の国営の比×新しい Scale。
+    /// 頭数が 0 の工場（倒産・眠り・まだ回っていない）は置かない＝Scale を残す。置いた工場が 1 つも無ければ済みにしない。</summary>
+    internal static void PlaceSlots(Region r, Coefficients c)
+    {
+        if (r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return;
+        int placed = 0;
+        foreach (var s in r.Producers)
+        {
+            if (!Eligible(s) || !(s.HeadsLastMonth > 0)) continue;
+            double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
+            double ns = s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
+            if (!(ns >= 0)) continue;
+            s.Scale = ns;
+            if (s.BuiltScale > 1e-9) s.BuiltScale = ratio * ns;
+            placed++;
+        }
+        if (placed > 0) r.SlotsPlaced = true;
+    }
+
+    /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
+    internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
+    {
+        if (!(built > 0)) return 0;
+        var ps = r.Producers;
+        var flags = Flags(ps.Count);
+        double sumW = 0; int nCand = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            flags[i] = 0;
+            if (!Eligible(s) || !(Discovery.Gate(r, s) > 0) || s.Bankrupt) continue;
+            flags[i] = 2; nCand++;
+            sumW += SlotWeight(s);
+        }
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
+        if (nCand == 0) return 0;
+        double add = built / SlotBundleCount(c);
+        if (!(add > 0)) return 0;
+        double given = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            if (flags[i] != 2) continue;
+            var s = ps[i];
+            double w = sumW > 1e-12 ? SlotWeight(s) / sumW : 1.0 / nCand;
+            double d = add * w;
+            s.Scale += d; given += d;
+        }
+        return given;
+    }
+
+    private static double SlotWeight(Producer s)
+    {
+        double m = s.SmoothedMargin;
+        double f = s.LastInputFill;
+        return m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
+    }
+
+    /// <summary>席の減価＝民間の分（Scale−BuiltScale の正の部分）を (1−dep) 倍。国営の分（BuiltScale）は減らない。</summary>
+    internal static void DepreciateSlots(Region r, double dep)
+    {
+        foreach (var s in r.Producers)
+        {
+            if (!Eligible(s)) continue;
+            double pr = s.Scale - s.BuiltScale;
+            if (pr > 0) s.Scale = s.BuiltScale + pr * (1.0 - dep);
+        }
+    }
+
     internal static void Dismantle(Producer s, double builtBefore)
     {
         double drop = builtBefore - s.BuiltScale;
