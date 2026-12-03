@@ -1,0 +1,36 @@
+m1594 事前登録（波181・線 c181sq・(1594)・恒等：高速化の残り）  2026-12-04  署名: Claude Sonnet 5.5
+基点 7b7895aab。種類＝恒等（計算を消すだけ）。予言 0（結果の変化なし）。入口の線ではなく尾の線。
+
+[1] 恒等の線・予言 0
+ 合否＝合流の腕 Z で素の 5 種・計器つき 10 種が m1585 と名乗り行を除いて全行一致（判定: 恒等）。自前の ident は回さない。
+ 浮動小数の和の順を変える物・乱数・辞書の列挙の順に依る物は入れない（紙の台本で旧と新の食い違い 0）。
+
+[2] 入れる物（1 行 1 コミット）
+ a. S12-031 InterestGroups.cs:78〜79 FranchiseVoice：AgeShare(21,∞) と AgeShare(21,∞,1) の 2 回の走査を 1 回に。
+    理由＝Pop.AgeShareOf は層 b を昇順に ov*(a0+a1)（全体）と ov*a1（女）を足す。1 回の走査で 2 つの和を同じ順・同じ式で持つ＝各和のビットは同じ。副作用なし。読み手 SimCore のみ。
+    見込み 0.2〜0.5 秒（選挙の声は州×POP×月）。a21 が 1e-300 以下で旧は女の和を求めなかったが、新は求めるだけで使わない。
+ b. S10-053 Parliament.cs:142 ComputeVotes の ideoRaw は dynamic（党が 4 以上）の時だけ確保。
+    理由＝ideoRaw の読み書きは :163・:185 の dynamic の中だけ（grep 済み）。見込み 0.05 秒。
+ c. S05-072 Diplomacy.cs EventLog に補間文字列の入口 Add(ref LogLine) を足す（既存の Add(string) は残す）。
+    理由＝Log.Add($"…") の 37 か所（SimCore 33・MultiNationSim 5 ほか）が自動でこの入口に結ばれ、記録を切った試合（SelfPlay lean）では文字列も埋め込みの式も評価しない。
+    埋め込みの式を全件読んだ＝Tension（辞書の読み）・AvgMassMilitancy・string.Join・Math.Abs・Name の読みだけ＝副作用なし（++ ・代入を含む行 0 を grep）。
+    記録を入れる試合の文字列は既定の組み立て器で従来と同じ書式・同じ文化。三項演算子と + の連結は文字列の入口のまま。
+    見込み 0.1〜0.3 秒（戦時の月）。
+[2-2] 入れない物と理由（未着手の表）
+  S05-077 Colonies（:47）・S05-069 Hegemon：無効化の読み（紙）＝Colonies は ColonyList（public List・AcquireColony :2031・講和の移し・独立 :483 で増減）と州の格（Territory.cs:319 の昇格）と州の国の移りの全てで中身が変わる。Hegemon は ColonyMass・Military（Military.cs が月の中で動く）を読む。変わる所が 10 か所を超え、1 つの無効化の口に束ねられない＝キャッシュは入れない（未着手・設計つきで次へ）。DiploHegemonScans（WriterRatchetTests:544）は動かさない。
+  S05-071（交戦の組の集合・開戦の後に作り直す :1407）・S06-090/091（足す順・走査の順）：読んで順が変わる恐れ＝未着手・挙動の型。
+  S04-048/049 PolicyPreferences：Profile は readonly struct で欄の足しは PopScanTests が比べる・使わない軸の分も先に走査が増える恐れ＝未着手。
+  S09-054 Transport：LandMul が調達の間の在庫・線路で動く＝キャッシュ不可（未着手）。S06-099 Government：計器の呼び（FrontCounted）の順を保つ必要＝未着手。
+  S01-058 World：StateUnitsOf は割り算と丸めだけで差が小さい＝未着手。S01-059：選挙の時だけ・ごく小＝未着手。
+  S06-097・S10-049：外す（間で状態が動く）。
+
+[3] 足す試験と突然変異（PriceOfBread.Tests/Sq1594FastPathTests.cs）
+ ・記録を切ると式を評価せず入れると従来の文字列と同じ：突然変異＝入口の Enabled の判定を外す（shouldAppend を常に真）→赤（評価の回数が 0 でない）。
+ ・選挙の声は旧の 2 回の年齢の和の式とビット一致：期待値は試験の中で旧の式（AgeShare の 2 回）を組む。突然変異＝女の和を a2*… に替える→赤。
+ ・Parliament の ideoRaw は既存の選挙の試験（動的な党）で守られる。突然変異＝配列を空にする→既存の試験が赤になることを確かめる（結果は mutation.txt）。
+ ・WriterRatchetTests：触らない（Hegemon を触らない・件数の行は動かない予言・取り直し 0 行）。
+ ・ソースを走査する番人（㉘）：新しい MoneyStock 0・工業化度の読み手 0・route_anchors の鍵の行に触れない（EventLog の追加は Diplomacy.cs の上の方で、鍵の行は CallerLineNumber の口の行番号に依る物があれば腕 Z が既知の揺れとして扱う＝計器の鍵は Diplomacy.cs の行がずれると変わる恐れ、予言：計器の表の鍵は Diplomacy.cs を [CallerLineNumber] で呼ぶ口が無いこと（grep）を確かめる）。
+ ・他の線との重なり：im＝MarketFlow・Coefficients・TradeClearingTests・PriceSupplyImportOnceImTests／ft・cw＝試験のファイルのみ／zs＝scripts のみ。sq の触る物は InterestGroups・Parliament・Diplomacy（EventLog 1 か所）・新しい試験。重ならない。
+
+[4] 腕 Z の宣言：--tests-delta は +2 本（Sq1594FastPathTests）。.cost の件数の行は動かない。--grown-ok・--added-tables・--cost-allow は 0。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
