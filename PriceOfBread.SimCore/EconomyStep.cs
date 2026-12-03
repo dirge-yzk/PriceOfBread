@@ -1856,9 +1856,8 @@ public static class EconomyStep
             var s = region.Producers[pi];
             if (s.Output == 0 && s.DesiredOutput == 0)
             {   // ★(spi) 休んだ生産者（上の投入の段で飛ばした個体と同じ条件＝この 2 つの段の間に産出と作りたい量は書かれない）＝代金は全て 0（量が 0）・
-                //   電力・石炭・効率化材の量も 0＝下の 3 つの充足の平滑は目標 0 へ同じ式で寄せる（状態はこの 3 つと投入費だけ・(1564) 電化率も錠 0 で下がる）。
+                //   電力・石炭・効率化材の量も 0＝下の 3 つの充足の平滑は目標 0 へ同じ式で寄せる（状態はこの 3 つと投入費だけ・(1564) 電化率も目標 0 へ下がる・(1571) 錠の係数は焼き込みで消した）。
                 double elecStep0 = coef.FillInertia.Close(0 - s.ElecFill);
-                if (elecStep0 < 0) elecStep0 *= 1.0 - coef.ElecFillIrreversibility;
                 s.ElecFill += elecStep0;
                 s.SteamFill = PoliticalQuantities.Toward(s.SteamFill, 0, coef.FillInertia);
                 s.EffFill = PoliticalQuantities.Toward(s.EffFill, 0, coef.FillInertia);
@@ -1895,11 +1894,10 @@ public static class EconomyStep
                 ic += epay;
                 revenue[Catalog.CoalId] += epay;
             }
-            // (1557) c175gs 旗 GridShareIntoElecFill 1＝目標は配給率×送電の比（払った電力の割合＝容量 0 の州は比 0 で目標 0）・0＝配給率のまま
-            double fillTarget = elecNeed[pi] > 0 ? (coef.GridShareIntoElecFill > 0 ? ration[Catalog.ElectricityId] * gridShare : ration[Catalog.ElectricityId]) : 0;
-            // (1564) c176ef ElecFillIrreversibility 既定 0＝電化率は目標へ上にも下にも寄る（1＝下がらない旧の錠・採ったら焼き込みで消す）。〔履歴 EconomyStep.cs#284〕
+            // (1557) c175gs 目標は配給率×送電の比（払った電力の割合＝容量 0 の州は比 0 で目標 0）。(1571) 旗 GridShareIntoElecFill は焼き込みで消した
+            double fillTarget = elecNeed[pi] > 0 ? ration[Catalog.ElectricityId] * gridShare : 0;
+            // (1564) c176ef 電化率は目標へ上にも下にも寄る（下がらない旧の錠は (1571) で係数ごと消した）。〔履歴 EconomyStep.cs#284〕
             double elecStep = coef.FillInertia.Close(fillTarget - s.ElecFill);
-            if (elecStep < 0) elecStep *= 1.0 - coef.ElecFillIrreversibility;
             s.ElecFill += elecStep;   // 電化はゆっくり進み・剥がれる（設備の慣性）
             double steamFillTarget = steamNeed[pi] > 0 ? ration[Catalog.CoalId] : 0;
             s.SteamFill = PoliticalQuantities.Toward(s.SteamFill, steamFillTarget, coef.FillInertia);   // 蒸気動力もゆっくり進み・剥がれる（電化と同型の設備慣性）

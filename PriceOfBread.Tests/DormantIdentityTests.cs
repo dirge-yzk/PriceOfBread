@@ -265,7 +265,6 @@ public class DormantIdentityTests
         "AiDevelopmentalSubsidy",   // AiMobilization は 2026-09-20 に係数ごと削除（段の点火で総動員のAI分岐が常時 live）・AiCrisisBorrow は 2026-09-28 に係数ごと削除（借入の自動化で予約の列が消えた）
         // BondRateDebtQuad は 2026-09-29 に係数ごと削除（国債の金利を史実から出し直した＝債務の二次項は英の債務比2.5 の史実と合わない）
         // CoercionUpkeepToSoldiers は 2026-09-30 に係数ごと削除（連合維持費は兵士と官僚の役務の④へ全額＝支払いの段3-2）
-        "ElecFillIrreversibility",   // (1564) c176ef 電化の錠を外した（0 が新しい既定の規則・休眠の器ではない）＝焼き込み（係数と 2 分岐の削除）までの行
         "ElectionBribePovertyWeight", "EraNavalFuel",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
         "FoodIncludesAnimalProtein",
@@ -448,6 +447,8 @@ public class DormantIdentityTests
         "EraEpidemicRange",   // (1408) c150wz 項 6：疫病の伝播距離の時代係数（EraFactor は常に 1.0＝因子を外して読み手が無くなった・App と Runner の読みは無い＝宣言を消した）
         "LoyalistHeresyBoost",   // (1492) c163rb2：変異の欄 FactionState.Mutated・MutantName と一緒に消した（true の書き手は (1413) で 0＝郷勇の増しは常に ×1.0）
         "GridKeepPerMonth",   // (1255) c128ci：送電網の劣化の残存率 0.998（劣化は 1−GridReplaceRate の 1 本・ビット一致・(1262) で名簿へ）
+        "ElecFillIrreversibility",   // (1571) c177eb：電化の錠（下がる歩みに 1−錠 を掛ける）＝既定 0 で 2 か所の分岐が常に ×1.0 だった（(1564) c176ef）・係数ごと消した（番人は ElecFillLockOffTests）
+        "GridShareIntoElecFill",   // (1571) c177eb：旗の死んだ側（目標を配給率のまま）の削除＝既定 1 の側だけ残した（番人は GridShareIntoElecFillTests）
     ];
 
     /// <summary>★読み手のない係数の番人（2026-10-11 (253)・休眠の棚卸しで <c>StateBuildCost</c>〔手動工場建設の削除の後に残った死蔵〕と <c>CorruptionCoreV2</c>〔点火の記録だけ〕が見つかった型）：
