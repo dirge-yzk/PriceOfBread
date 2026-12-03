@@ -1421,7 +1421,7 @@ public sealed class MultiNationSim
                     if (dst[x].D == s) continue;
                     double g = dst[x].O - push - _coef.CrossBorderOppGapThreshold;
                     if (!(g > 0)) continue;   // 差が0以下の州へは1人も行かない
-                    g *= Territory.MigrationDecay(Geo.DistanceKm(sla, slo, dst[x].Lat, dst[x].Lon), src.WorldTechLevel, _coef);   // 距離の減衰（時代の関数）
+                    g *= Territory.MigrationDecay(Geo.DistanceKm(sla, slo, dst[x].Lat, dst[x].Lon), _coef);   // 距離の減衰（時代の関数）
                     if (!(g > 0)) continue;
                     gap[x] = g;
                     if (g > gMax) gMax = g;
