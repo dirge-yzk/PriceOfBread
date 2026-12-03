@@ -112,3 +112,30 @@
   - CapitalMarket.cs・Diplomacy.cs：Step を StepCore に分けた（呼んだ行を鍵にする計器の行がずれる）。
 - 周辺の点検（Projection の使い回しが歩の中で古くなりうる所・名と行は c178hs の頭）：Diplomacy.StepCore の中の順は ThreatTension（:960 付近 Projection）→ StepDependency（従属の付け外し＝OriginNations が変わる）→ DiplomacyAI（:1422 揚陸・:1729 植民）→ TriggerWars → StepWars（:1927・:1983・講和の :2691〜:2758 で州が動く・:2758 は同じ歩で従属を付けた後に読む）→ ArmyShape.Compute（ArmyShape.cs:40・歩の終わりで読む）。MultiNationSim.cs:1286 と InstrumentsWar.cs:288 は歩の外＝毎回求める。
 - 腕 Z に渡す宣言：この線は挙動の線＝腕 Z の対象外。--tests-delta +6（ReuseCacheGuardTests の 6 本）。--grown-ok・--added-tables・--cost-allow は無し。
+
+## 12. 追記（2026-12-03・後半の担当・腕の前の反証役の指摘の反映・フルスイートの前）
+反証役の高 2 件・中 2 件は形を直して反映する。低 3 件は記録に回す。結果を見る前の追記（この線は腕を回さない）。
+- 高①（計器の開閉で世界が変わる）：反映する。§11 の〈InstrumentsWar.cs:288 は歩の外〉は誤りだった。WarEval は DiplomacyAI（歩の中）から呼ばれる。また歩の表は最初に引いた時点の値を返すので、計器が先に埋めると後のエンジンの読みが変わる。
+  - 直し：計器の器 Diplomacy.ProjectionBypass を足した（開いている間は歩の表を外し、閉じると戻す）。Diplomacy の Projection の読み手を呼ぶ計器の関数は全て器を開く。WarPairSample・WarEval・WarCallSnapshot（InstrumentsWar.cs）・CenterFold（InstrumentsCenter.cs）・RulePowerTable（InstrumentsRulePower.cs）の 5 か所。
+  - 読み手の名の範囲は、Diplomacy.cs の中で Projection を推移的に呼ぶ関数の閉包を台本で引いた。計器から呼ぶのはこの 5 か所の 5 行だけ（Projection・FrontPush×2・WarScale・WarGateOpen）。
+  - 番人 T8：(a) 器の中の計器の呼びは表を埋めず、後のエンジンの呼びは後の盤面の直の値。(b) 計器のファイルで読み手の名を呼ぶ関数は全て器を開く（ソースの走査・対照の件数 5 以上）。突然変異 μ7（WarEval の器を外す）→ T8 赤、μ8（器が表を外さない）→ T8 赤、の予言。
+- 高②（S02-051 の月をまたぐ控えとロードの後のビットのずれ）：反映する。推奨のとおり、月をまたぐ控え（Region.LastEarnedSum・LastEarnedSumOk・EconomyStep.Run の締めの環の書き）を消した。
+  - DistributeWorldRealIncome の中で州ごとの和をその場で取って国の和に足す。ロードの後も同じビット。人口は w.TotalPopulation（州の和の和）のまま。
+  - S02-051 の値が変わる理由は〈足す順が変わるだけ〉に戻る。Model.cs の [NonSerialized] の欄は 5 個から 3 個（SellerIdx・SellerIdxCount・SellerIdxStamp）。
+  - 番人は置かない（控えが無い＝古くなる器が無い）。savetest はフルスイートの束（split_suite.sh の saveleak）で 1 回回す。
+- 中①（S07-053 の同値の比べが国の並びの優先になる）：反映する。推奨のとおり、州の名の文字の順位を整数で作り（ClearScratch.NameRanks。同じ名は同じ順位。名の並びが前の清算と同じ参照なら作り直さない）、それで比べる。
+  - 比べの符号は旧の string.CompareOrdinal と同じなので、並べ替えの結果は旧と同じ（List.Sort は同じ比べの結果なら同じ並び）。S07-053 は値を変えない行になる。
+  - §1 の S07-053 の〈値が変わる理由〉は取り消す。§3 の予言を書き直す（下）。
+- 中②（器に番人と突然変異が無い）：反映する。
+  - T7（μ6）：宗主の表は付け替えで作り直す。付け替えでは件数が変わらない。μ6＝SetDependency の `_suzOf = null` を消す。
+  - T9（μ9）：S05-070 の州の人口の和の表は外交の歩の中だけ。Step が表を開き、finally で null に戻す。歩の外（OpenGame ほか）の読みは毎回数える。前半の形は歩の頭で空にするだけで、歩の外の読みが前の歩の値を返しえた（これも直した）。RegionPopsThisStep は番人のために internal にした。μ9＝finally で null に戻さない。
+  - T10（μ11）：S11-051 の売り手の候補は直の選びと同じで、生産者が増えれば作り直す。μ11＝生産者の数の見張りを外す。
+  - T4（μ10）：州ごとの兵役の母数の突然変異＝表に書く値を半分にする。
+  - LastEarnedSum の番人は不要（高②で控えを消した）。
+- 突然変異の表の予言（㉚）：μ1→T1・μ2→T3・μ3→T5・μ4→T6・μ5→T2（前半で確かめ済み）、μ6→T7・μ7→T8・μ8→T8・μ9→T9・μ10→T4・μ11→T10。それぞれ狙いの番人だけが赤の予言。台本は mutate.py・mutate_all.sh に μ6〜μ11 を足した（MUS で選べる・番人の名の正規表現を 2 桁に直した）。
+- §3 の書き直し（中①の後・結果を見る前）：初めの 12 か月の総人口と名目 GDP が基線と相対 1e-6 以内か、の予言は〈いいえ〉のまま。S08-047（mc）・S02-051（足す順）・S06-087 が最初の月から値を変えるため。最大の相対差は 1e-12〜5e-2 の間（下側を広げた）。
+- 低①（§2・§7 の予言の外れ）：記録の先頭に置く。§7 の〈WriterRatchet で変わる件数 0〉は外れた（5 行・§11）。清算の項（ClearingFills +2.7%・ClearingSkipsLB +2.4%・PriceDailyRuns +3.8%）と外交の項（DiploHegemonScans +23%）の件数が上へ動いた。推定が §2 の上側（+1.0 秒）を越えうる。合流は .cost の差を清算の項と外交の項に分けて読む。上限 248.5 秒には余りがある見込み。中①で S07-053 の値の変わりが消えたので、取り直した 5 行は後半の木で取り直しが要るかをフルスイートで見る。
+- 低②（§3 のヌル腕の物差し）：N1（keep_1568/n1）は m1487 の木。|N1−基線| は雑音の幅でなく〈木の違いの幅〉と読み替えて記録する。§3 の〈ヌル腕の幅の 0.2〜3 倍〉は〈木の違いの幅の 0.2〜3 倍〉と読む。門ではない。
+- 低③（呼んだ行を鍵にする計器の行のずれ）：合流が計器の表を行の鍵で比べるときは名だけで比べる。Diplomacy.cs は SetDependency・RemoveDependency の callerLine の鍵が、基線から約 +60〜+70 行ずれる。CapitalMarket.cs も Step を StepCore に分けた分だけずれる。
+- 持ち主の範囲の外で触った行（後半の分）：Instruments/InstrumentsWar.cs（器 3 行）・InstrumentsCenter.cs（1 行）・InstrumentsRulePower.cs（1 行）・BilateralMarket.cs の ClearScratch の中（NameRanks の 20 行・:249 の下）と :747 の下の 1 行。tb と dl の行には重ならない見込み。
+- 腕 Z に渡す宣言：挙動の線＝腕 Z の対象外。--tests-delta +10（ReuseCacheGuardTests の 10 本）。--grown-ok・--added-tables・--cost-allow は無し。
