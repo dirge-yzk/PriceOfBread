@@ -50,6 +50,7 @@ public class RetiredNameRosterTests
         ("Industrialization", "SimCore", "EconomyStep.cs", 6),
         ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
+        ("Industrialization", "SimCore", "Instruments/InstrumentsFslot.cs", 1),   // (1586) 計器 fslot_s の列 industrialization（表 cons と同じ読み・計器の読みだけ）
         ("Industrialization", "SimCore", "Instruments/InstrumentsHdroom.cs", 1),   // (1581) 計器 hdroom_s の旧の式（総量と稼働の量の 1 行）＝段 9 で計器ごと消す
         ("Industrialization", "SimCore", "Instruments/InstrumentsLawGate.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsScore.cs", 1),
