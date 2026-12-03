@@ -36,6 +36,7 @@ internal static class Tg
     internal static bool Hdroom = true;   // (1581) hdroom_s
     internal static bool Imcap = true;   // (1592) imcap_s
     internal static bool Pxstep = true;
+    internal static bool Rnd = true;   // (1599) rnd_s
     internal static bool Rk = true;
     internal static bool RouteKm = true;   // (1549) migration_s・xmig_s の routeKm が清算の写しを引く
     internal static bool SatNeeds = true;
@@ -87,6 +88,7 @@ internal static class Tg
         Hdroom = Instruments.Wants("hdroom_s");   // (1581)
         Imcap = Instruments.Wants("imcap_s");   // (1592)
         Pxstep = Instruments.Wants("pxstep_s");
+        Rnd = Instruments.Wants("rnd_s");   // (1599)
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");
         SatNeeds = Instruments.Wants("satneeds_s");
