@@ -47,12 +47,13 @@ public class LaborPerOutputOfTests
     public void T2b_組み立てたレシピの労働の投入は財ごとの口の値()
     {
         var sim = new Simulation(NationConfig.France().ToScenario(41), new NullAgent());
-        int labor = 0, exact = 0;   // 兵器の段（ToWeaponStrength）は投入を k で割る＝口の値以下
+        int labor = 0, exact = 0;   // 兵器の段（ToWeaponStrength＝小銃・大砲）は投入を k で割る＝口の値以下・それ以外は口の値と完全に一致（(1569) 0 の⑲：口より小さいリテラルへの迂回も赤）
+        static bool Weapon(int g) => g == Catalog.RifleId || g == Catalog.ArtilleryId;
         foreach (var p in sim.World.Region.Producers)
             foreach (var inp in p.Inputs)
             {
-                if (inp.GoodId == Catalog.LaborId) { if (inp.QtyPerOutput == Catalog.LaborPerOutputOf(p.GoodId)) exact++; Assert.True(inp.QtyPerOutput > 0 && inp.QtyPerOutput <= Catalog.LaborPerOutputOf(p.GoodId), $"{p.GoodId} {p.RecipeName} {inp.QtyPerOutput}"); labor++; }
-                if (inp.GoodId == Catalog.FarmLaborId) { Assert.True(inp.QtyPerOutput > 0 && inp.QtyPerOutput <= Catalog.FarmLaborPerOutputOf(p.GoodId), $"{p.GoodId} {p.RecipeName} {inp.QtyPerOutput}"); labor++; }
+                if (inp.GoodId == Catalog.LaborId) { if (inp.QtyPerOutput == Catalog.LaborPerOutputOf(p.GoodId)) exact++; else Assert.True(Weapon(p.GoodId), $"口と違う労働の投入：{p.GoodId} {p.RecipeName} {inp.QtyPerOutput}"); Assert.True(inp.QtyPerOutput > 0 && inp.QtyPerOutput <= Catalog.LaborPerOutputOf(p.GoodId), $"{p.GoodId} {p.RecipeName} {inp.QtyPerOutput}"); labor++; }
+                if (inp.GoodId == Catalog.FarmLaborId) { Assert.True(inp.QtyPerOutput == Catalog.FarmLaborPerOutputOf(p.GoodId) || Weapon(p.GoodId), $"口と違う農の労働の投入：{p.GoodId} {p.RecipeName} {inp.QtyPerOutput}"); Assert.True(inp.QtyPerOutput > 0 && inp.QtyPerOutput <= Catalog.FarmLaborPerOutputOf(p.GoodId), $"{p.GoodId} {p.RecipeName} {inp.QtyPerOutput}"); labor++; }
             }
         Assert.True(exact > 40, $"口の値と一致する労働の投入が少ない：{exact}");
         Assert.True(labor > 50, $"調べた労働の投入が少ない：{labor}");
@@ -91,7 +92,9 @@ public class LaborPerOutputOfTests
     public void 番人_SimCoreで労働の量の生の定数を直に読む行は0()
     {
         var root = GoodIdGuardTests.RepoRoot();
-        var rx = new Regex(@"(?<![A-Za-z])(?:Catalog\.)?(?:Farm)?LaborPerOutput\b(?!Of)");
+        var rx = new Regex(@"(?<![A-Za-z])(?:Catalog\.)?(?:Farm)?LaborPerOutput\b(?!Of)"
+            + @"|new\s+Input\(\s*(?:Catalog\.)?(?:Farm)?LaborId\s*,(?>\s*)(?!(?:Catalog\.)?(?:Farm)?LaborPerOutputOf\()"   // (1569) 0 の⑲：Input の労働の量が口を通らない
+            + @"|(?<![A-Za-z])(?:Catalog\.)?(?:Farm)?LaborId\s*,\s*[-+]?\.?\d");                                        // (1569) 0 の⑲：労働の財の番号の直後の数字のリテラル（組やタプルの迂回）
         int files = 0; var hits = new System.Collections.Generic.List<string>();
         foreach (var f in Directory.EnumerateFiles(Path.Combine(root, "PriceOfBread.SimCore"), "*.cs", SearchOption.AllDirectories))
         {
