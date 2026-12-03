@@ -69,7 +69,7 @@ public static class Catalog
         new(WoolenClothId, "毛織物",   GoodTier.Intermediate, 0.0, 0.4, 1.9, [I(WoolId,1.0)], WearRatePerMonth: 0.02),
         new(SilkClothId, "絹織物",   GoodTier.Intermediate, 0.0, 0.4, 1.7, [I(SilkId,1.0)], WearRatePerMonth: 0.02),
         new(LeatherId, "革",       GoodTier.Intermediate, 0.0, 0.4, 2.0, [I(LivestockId,0.5), I(TimberId,0.15)], WearRatePerMonth: 0.02),
-        new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.0)], GrainChain: true, WearRatePerMonth: 0.06),
+        new(FlourId, "小麦粉",   GoodTier.Intermediate, 0.0, 0.4, 2.4, [I(WheatId,1.3)], GrainChain: true, WearRatePerMonth: 0.06),
         new(MeatId, "肉",       GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LivestockId,0.6)], NonTradeable: true, WearRatePerMonth: 0.15),
         new(SugarId, "砂糖",     GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(SugarCaneId,1.0)], WearRatePerMonth: 0.02),
         new(RubberId, "ゴム",     GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(RawRubberId,1.0), I(SulfurId,0.2)], WearRatePerMonth: 0.02),
@@ -365,11 +365,11 @@ public static class Catalog
         _ => 0.02,
     };
 
-    /// 工場の産出 1 単位あたりの労働力投入（財ごとの口・今は全ての財で同じ値）。
-    public static double LaborPerOutputOf(int id) => id switch { _ => 0.5 };
+    /// 工場の産出 1 単位あたりの労働力投入（財ごとの口）。粉ひき 0.05・パン焼き 0.25（(1569) S2a のデータ・出典は measurements/m1569_20261203_prereg_s2.txt）・他は 0.5。
+    public static double LaborPerOutputOf(int id) => id switch { FlourId => 0.05, BreadId => 0.25, _ => 0.5 };
 
-    /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口・今は全ての財で同じ値）。
-    public static double FarmLaborPerOutputOf(int id) => id switch { _ => 0.4 };
+    /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口）。米 0.88＝籾から精米の歩留まりと水田の手間（(1569) S2a）・他は 0.4。
+    public static double FarmLaborPerOutputOf(int id) => id switch { RiceId => 0.88, _ => 0.4 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
