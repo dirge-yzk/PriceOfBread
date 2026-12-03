@@ -45,7 +45,7 @@ public class CapSkipSellerPotentialTests
         var m = b.Buyer.Markets[b.G]; var c = b.Sim.Coef; double eps = c.PriceElasticity;
         var bw = b.Sim.Nations.First(n => n.World.Regions.Contains(b.Buyer)).World;
         double ratio = bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel / m.Price;
-        double xPrice = c.TradeBuyFillsStockGap > 0 ? m.TargetStock + m.LastDemand * Math.Pow(ratio, 2 * eps) - m.LastProduced - m.Stock : m.LastDemand * Math.Pow(ratio, 2 * eps) - (m.LastProduced + m.LastImport);   // (1544) エンジンの X_lp の写し（旗 TradeBuyFillsStockGap）
+        double xPrice = m.TargetStock + m.LastDemand * Math.Pow(ratio, 2 * eps) - m.LastProduced - m.Stock;   // (1544) エンジンの X_lp の写し（(1577) 旗 TradeBuyFillsStockGap は焼き込み済み）
         double xNeed = c.TradeBuyBySupplyCurve > 0 ? m.TargetStock + m.LastDemand * Math.Pow(ratio, eps) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
         return bw.ExternalTradeAccess() * Math.Max(0, Math.Min(xPrice, xNeed));
     }
