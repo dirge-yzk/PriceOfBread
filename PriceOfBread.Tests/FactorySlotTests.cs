@@ -213,3 +213,132 @@ public class FactorySlotTests
         Assert.Equal(ms1.ToArray(), ms2.ToArray());
     }
 }
+
+/// <summary>(1593) 線 c181ft 旗 <c>FactorySlots</c> の EconomyStep への接続 3 か所（:824 重みの輪の外・:837 民間の席の減価・:1970 席の増え）を、EconomyStep.Run を直に 1 か月回して読む。
+/// 事前登録 measurements/m1593_20261204_prereg_ft.txt の ㉕。突然変異 μ3〜μ5 は measurements/m1593_20261204/mutation.txt。built は計器（fslot_s の builtUnits）から読む＝DistributeSlots の戻り値でなく本体が建てた束の量。</summary>
+[Collection("Instruments")]
+public class FactorySlotLinkTests
+{
+    private static Simulation Make(double slots, double years = 1.5, ulong seed = 41)
+    {
+        var sc = NationConfig.Britain().ToScenario(seed, sharedWorld: true);
+        var co = new Coefficients { FactorySlots = slots, SlotCapitalYears = years };
+        typeof(Scenario).GetProperty(nameof(Scenario.Coef))!.SetValue(sc, co);
+        return new Simulation(sc, new NullAgent());
+    }
+
+    private static bool Open(Region r, Producer p) => FactoryEquipment.Eligible(p) && Discovery.Gate(r, p) > 0 && !p.Bankrupt;
+
+    /// <summary>資本家のいる州で、門の開いた適格な工場に頭数を置く（旗 1 なら PlaceSlots が席を置く）。門の閉じた個体は月の終わりに引退して他の席を縮め直す＝盤面から外す（頭数 0・Scale 0）。</summary>
+    private static Region Board(World w, double heads = 10)
+    {
+        var r = w.Regions.First(x => x.CapitalEnabled && x.InvestorPopIndex >= 0 && x.Producers.Count(p => Open(x, p)) >= 4);
+        foreach (var p in r.Producers)
+        {
+            if (!FactoryEquipment.Eligible(p)) continue;
+            bool open = Open(r, p);
+            p.HeadsLastMonth = open ? heads : 0; p.SmoothedMargin = open ? 1.0 : 0; p.LastInputFill = 1.0;
+            if (!open) { p.Scale = 0; p.BuiltScale = 0; }
+        }
+        r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+        return r;
+    }
+
+    private static double ExpectedB(Coefficients c, double years)
+    {
+        double bundle = c.BuildingGoodBundle > 0
+            ? c.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId]
+            : c.ConsSteel * Catalog.RefPrices[c.SteelGoodId] + c.ConsMachine * Catalog.RefPrices[c.MachineGoodId] + c.ConsCement * Catalog.RefPrices[c.CementGoodId] + c.ConsLumber * Catalog.RefPrices[c.LumberGoodId];
+        return years * (7.0 / 0.5 * 0.31 * 12.0) / (bundle * 1.67);
+    }
+
+    private static double BuiltOf(World w, Region r)
+    {
+        var c = Instruments.FslotCells(w, r);
+        return double.Parse(c[Array.IndexOf(Instruments.FslotHeaderText.Split('\t'), "builtUnits") - 5], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_fslink_" + Guid.NewGuid().ToString("N"));
+
+    [Fact]
+    public void i_席の総和の増えは建った束をBで割った量から民間の減価を引いた量()
+    {
+        string dir = TmpDir();
+        try
+        {
+            var sim = Make(1); var w = sim.World; var r = Board(w);
+            FactoryEquipment.PlaceSlots(r, w.Coef);
+            Assert.True(r.SlotsPlaced, "席が置かれていない");
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
+            var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+            double before = fac.Sum(p => p.Scale);
+            double depExpected = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * w.Coef.IndDepreciation;
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            double built = BuiltOf(w, r);
+            Assert.True(built > 0, "この月に束が建っていない " + built);
+            double after = fac.Sum(p => p.Scale);
+            double add = built / ExpectedB(w.Coef, 1.5);
+            Assert.True(add > 1e-3 && depExpected > 1e-3, $"両方の項が許容より十分大きい盤面 add={add} dep={depExpected}");
+            Assert.Equal(add - depExpected, after - before, 7);
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
+    }
+
+    [Fact]
+    public void ii_民間の席だけが減価し国営の席は減らない()
+    {
+        var sim = Make(1, 1e6); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝減価だけを読む
+        var r = Board(w);
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.True(r.SlotsPlaced);
+        var fac = r.Producers.Where(p => Open(r, p)).ToList();
+        var priv = fac[0]; var state = fac[1]; var mixed = fac[2];
+        priv.Scale = 2.0; priv.BuiltScale = 0;
+        state.Scale = 1.5; state.BuiltScale = 1.5;
+        mixed.Scale = 3.0; mixed.BuiltScale = 1.0;
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        double dep = w.Coef.IndDepreciation;
+        Assert.True(dep > 1e-3);
+        Assert.Equal(2.0 * (1.0 - dep), priv.Scale, 5);
+        Assert.Equal(1.5, state.Scale, 5); Assert.Equal(1.5, state.BuiltScale, 12);
+        Assert.Equal(1.0 + 2.0 * (1.0 - dep), mixed.Scale, 5); Assert.Equal(1.0, mixed.BuiltScale, 12);
+    }
+
+    /// <summary>1 か月回した後の、工場と同じ労働の層を共有する工場でない非労働の生産者（役務の個体）の能力と、工場の能力。mod は置きの後・月の前に盤面を変える。</summary>
+    private static (double[] others, double[] fac) Month(double slots, Action<Region, List<Producer>>? mod)
+    {
+        var sim = Make(slots); var w = sim.World; var r = Board(w);
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+        mod?.Invoke(r, fac);
+        var lps = fac.Select(p => p.LaborPopIndex).ToHashSet();
+        var others = r.Producers.Where(p => !FactoryEquipment.Eligible(p) && !Catalog.IsLaborGood(p.GoodId) && lps.Contains(p.LaborPopIndex)).ToList();
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        return (others.Select(p => p.Capacity).ToArray(), fac.Select(p => p.Capacity).ToArray());
+    }
+
+    [Fact]
+    public void iii_工場は割り当ての重みの輪の外_席や頭数で同じ層の他の生産者の能力は動かない()
+    {
+        var a = Month(1, null);
+        Assert.True(a.others.Count(c => c > 0) >= 2, "工場と層を共有する他の生産者が足りない " + a.others.Length);
+        // 工場の席を 5 倍にしても、同じ層の他の生産者の能力は変わらない（工場の prodW＝0）
+        var big = Month(1, (r, fac) => { foreach (var p in fac) { p.Scale *= 5; p.BuiltScale *= 5; } });
+        for (int i = 0; i < a.others.Length; i++) Assert.Equal(a.others[i], big.others[i], 12);
+        Assert.True(big.fac.Zip(a.fac).Any(t => t.Second > 0 && t.First > 4.9 * t.Second), "席を 5 倍にした工場の能力が増えていない（探りが効いていない）");
+        // 工場の層の人口を 2 倍にしても、工場の能力は変わらない（能力は席の労働＝頭数の式でない）
+        var pop2 = Month(1, (r, fac) => { foreach (var i in fac.Select(p => p.LaborPopIndex).Distinct()) r.Pops[i].Size *= 2; });
+        for (int i = 0; i < a.fac.Length; i++) Assert.Equal(a.fac[i], pop2.fac[i], 12);
+        Assert.True(pop2.others.Zip(a.others).Any(t => t.Second > 0 && t.First > 1.5 * t.Second), "層の人口を 2 倍にした他の生産者の能力が増えていない（探りが効いていない）");
+    }
+
+    [Fact]
+    public void iii_対照_旗0では工場が重みの輪の中にいて層の労働を占める_同じ盤面の他の生産者は労働を取れない()
+    {
+        // 旗 1（上の試験）では輪の外の工場が重み 0 なので、層を共有する役務の個体は労働を取れる（能力＞0）。旗 0 の同じ盤面では工場が輪を占めて 0＝探りが輪の有無を見分ける。
+        var a = Month(0, null);
+        Assert.True(a.others.Length >= 2, "層を共有する他の生産者が足りない " + a.others.Length);
+        Assert.All(a.others, c => Assert.Equal(0.0, c));
+        Assert.Contains(Month(1, null).others, c => c > 0);
+    }
+}

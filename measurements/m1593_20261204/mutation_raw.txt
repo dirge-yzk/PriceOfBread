@@ -1,0 +1,18 @@
+=== mu1 diffstat:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.InstrumentsFslotTests.T6_対照_fslot_sは本体の値のcons_sと行ごとに一致する [1 s]
+失敗!   -失敗:     1、合格:    17、スキップ:     0、合計:    18、期間: 17 s - PriceOfBread.Tests.dll (net10.0)
+=== mu2 diffstat:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.InstrumentsFslotTests.T6_対照_fslot_sは本体の値のcons_sと行ごとに一致する [1 s]
+失敗!   -失敗:     1、合格:    17、スキップ:     0、合計:    18、期間: 16 s - PriceOfBread.Tests.dll (net10.0)
+=== mu3 diffstat:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.FactorySlotLinkTests.iii_工場は割り当ての重みの輪の外_席や頭数で同じ層の他の生産者の能力は動かない [6 ms]
+  失敗 PriceOfBread.Tests.FactorySlotLinkTests.iii_対照_旗0では工場が重みの輪の中にいて層の労働を占める_同じ盤面の他の生産者は労働を取れない [20 ms]
+失敗!   -失敗:     2、合格:    16、スキップ:     0、合計:    18、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+=== mu4 diffstat:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から民間の減価を引いた量 [7 ms]
+  失敗 PriceOfBread.Tests.FactorySlotLinkTests.ii_民間の席だけが減価し国営の席は減らない [1 ms]
+失敗!   -失敗:     2、合格:    16、スキップ:     0、合計:    18、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+=== mu5 diffstat:  1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から民間の減価を引いた量 [17 ms]
+失敗!   -失敗:     1、合格:    17、スキップ:     0、合計:    18、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+DONE

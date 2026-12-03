@@ -1,0 +1,43 @@
+(1593) c181ft 事前登録（腕の前・最初のコミット）  2026-12-04
+種類：恒等の線（試験だけ）。SimCore・App・Display・Runner は 0 行。形：〈入口〉でも〈尾〉でもない（試験の足し）。
+署名：Claude Sonnet 5.5（実際に書いたモデル）。作者「全て推奨で」で推奨を採った（承認と書かない）。
+
+[1] 予言（恒等）
+- 世界は変わらない（SimCore 0 行）。合流の腕 Z の宣言は --tests-delta のみ（試験の数が増える）。IL の比べで SimCore が 0 行であることを確かめる。
+- 計算量 0 秒。新しい状態 0。新しい係数 0。浮動小数の順序が変わる箇所 0（試験だけ）。
+- 自前の ident・腕は回さない。
+
+[2] 消す物・残す物
+- 消す物：0。書き換える既存の試験の判定：0（FactoryEquipmentTests.cs :485〜:492 は名と注だけ・上限の数 17 は変えない＝★(743) の ① 名と注）。
+- 足す物（持ち主の 3 ファイルだけ）：
+  - InstrumentsFslotTests.cs：T6＝fslot_s を cons_s と行ごとに突き合わせる（㉔）。
+  - FactorySlotTests.cs：新しい試験の群（EconomyStep を通す接続 3 か所＝㉕）。
+  - FactoryEquipmentTests.cs :485〜:492：ラチェットの注。名は〈書き手は増えない〉→旗 FactorySlots の 3 行を名指しで許す名へ。
+- 名簿の番人の点検（grep）：ラチェットの名の文字列は measurements の過去の試験の一覧（読むだけ）にのみ現れる。RetiredNameRoster・scripts・docs は本体の名を読まない（grep 済み・実装後に再確認して記録へ）。
+- 他の線との重なり：im（MarketFlow・Coefficients・InstrumentsImcap・TradeClearingTests・PriceSupplyImportOnceImTests）・sq（Diplomacy ほか SimCore）・cw（ColonyConservationWarTests・MultiNationTests :299）・zs（scripts・measurements）。ft の 3 ファイルとは重ならない。WriterRatchetTests は触らない。
+
+[3] 足す試験と突然変異（SimCore だけを使い捨ての木で変える）
+- ㉔ T6：全表の走り 8 四半期（France・Prussia）。cons_s の行（activeFlag=1）ごとに同じ（year・quarter・nation・region）の fslot_s の行を探して突き合わせる。
+  単位の換算（式）：cons_s は月あたりの値、fslot_s は四半期の和か月平均。
+    months（fslot）＝termMonthsCount（cons）
+    grossMean＝gainWithTechMean、hurdleMean＝hurdleMean、netMean＝netReturnMean、desiredUnitsMean＝desiredUnitsMean、bundleCostMean＝unitMoneyMean（どれも月平均で同じ）
+    builtUnits（四半期の和）＝builtUnitsPerMonth（月あたり）×monthsCount（cons の国の月数）
+  相対の許容 1e-7（表の書式は有効数字 10 桁）。termMonthsCount>0 の cons の行には fslot の行が必ずある（逆も）。
+  対照の件数：突き合わせた行 >30 かつ built>0 の行 >5。
+  μ2 を拾う不変条件：cons の builtUnitsPerMonth ≦ plannedUnitsPerMonth（相対 1e-9）が全行で成り立ち、かつ 1 行以上で真に小さい（built＜planned）。
+- ㉕（旗 1・Britain の資本家のいる州に EconomyStep.Run を直に 1 か月・Instruments.Configure で built を読む）：
+  (i) 席の総和の増え＝built÷B−Σ(民間の分×IndDepreciation)。B は FactorySlotTests.ExpectedB の手の式（RefPrices から別の道）。built は fslot の builtUnits。
+  (ii) 国営の席（BuiltScale＝Scale）は減らず、民間の席は ×(1−IndDepreciation)（投資家の貯蓄 0＝built 0 の月）。
+  (iii) 同じ州で、工場の Scale を 5 倍にしても、同じ労働の層を共有する RGO の Capacity は変わらない（工場の prodW＝0）・工場の層の人口を 2 倍にしても工場の Capacity は変わらない。対照：旗 0 では工場の Scale 5 倍で RGO の Capacity が動く（探りが効いていることの確かめ）。
+- 旗 0 で何を見るか：(i) は旗 0 で赤（Distribute＝Renormalize で和が built÷B にならない）・(ii) は旗 0 で赤（減価の行が無く民間の席が減らない）・(iii) の主張は旗 0 で赤（対照の行がその赤を確かめる）。
+- 突然変異（使い捨ての木・結果は measurements/m1593_20261204/mutation.txt）：
+  μ1 ConsTerms の呼び口で gross と hurdle を入れ替える→T6 赤（grossMean と gainWithTechMean が食い違う）。
+  μ2 ConsRegionPaid に built の代わりに construction（planned）を渡す→T6 赤（built＜planned の行が無くなる）。cons と fslot は同じ引数を受けるので、突き合わせだけでは拾えない＝不変条件を足した理由。
+  μ3 EconomyStep :824 を消す→㉕(iii) 赤。μ4 :837 を消す→㉕(ii) 赤（(i) も赤）。μ5 :1970 を消す→㉕(i) 赤。
+  どれが緑のままなら、同じ線で試験を足して赤にする。
+- 秒の見込み：T6 約 40 秒（8 四半期×2 国）・㉕ 各 5〜15 秒。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：--tests-delta。素の 5 種・計器つき 10 種は m1585 と名乗り行を除いて全行一致（SimCore 0 行なので IL も同じ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+- ラチェット：名のみ変える・上限は 17 のまま（(1591) fv の記録の先頭にあった〈名と上限の食い違い〉を直す）。
+- 試験：先端の木でフルスイート 1 回（split_suite.sh・SKIPINS=1）。

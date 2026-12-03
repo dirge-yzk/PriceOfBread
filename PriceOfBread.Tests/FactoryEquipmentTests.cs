@@ -487,10 +487,11 @@ public class FactoryEquipmentTests
         return n;
     }
 
+    // (1593) c181ft：上限は旗 FactorySlots の 3 行（PlaceSlots の代入・DistributeSlots の足し込み・DepreciateSlots の代入＝Scale の欄の 14→17）を名指しで許した数。それ以外の書き手を足すなら基準値の更新を宣言する（名は〈増えない〉のままだと 17 との食い違いが見えない）。
     [Theory]
     [InlineData(@"\.(OldVintageCapital|StrandedVintage)\s*(\+=|-=|\*=|/=|=(?![=>]))", 5)]   // ヴィンテージの 2 つの書き手（★(613) 移行と座礁の塊と VintageTechLevel は物理削除＝残るのは減価・廃棄・焼き込みの読み・割譲の摩耗）
     [InlineData(@"\.Scale\s*(\+=|-=|\*=|/=|=(?![=>]))", 17)]   // (1587) c180fv：14→17＝旗 FactorySlots の席の置き・増え・減価の 3 行（FactoryEquipment.PlaceSlots・DistributeSlots・DepreciateSlots）を足した（旗 0 では動かない＝旗を既定にして旧の腕を消す線で見直す）。Producer.Scale の書き手（適格な個体の自由な伸びは旗 RecipeEquipment が止める。設備の規則の書き手 FactoryEquipment〔配り・薄め・退場・廃棄〕・World の完成を含む。(495) 後半＝退場の Retire が 1 行増えた〔13→14〕。）
-    public void ラチェット_倍率と操業規模と技術水準の側の書き手は増えない(string pattern, int ceiling)
+    public void ラチェット_倍率と操業規模と技術水準の側の書き手は旗FactorySlotsの3行の他に増えない(string pattern, int ceiling)
     {
         int n = CountLines(pattern);
         Assert.True(n <= ceiling, $"書き手・参照が増えた {n} > {ceiling}（増やすなら基準値の更新を宣言する）: {pattern}");
