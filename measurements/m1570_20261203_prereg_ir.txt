@@ -37,3 +37,12 @@
 [7] 追記 2026-12-03（試験のコミットの前・署名 Sonnet 5.5）
   許可表の件数の予言（㉑）：InstrumentHookClosureTests の ClosedAccs は変わらない（CscAccs は pxstep_s を選ぶ全表の走りで今も溜まる）・Theory の行 −2（Pxstep/Scope・Pxstep）と文字列の書き換え 4 行（BuyShadow/BuyShadow・BuyShadow/Tradeskip・BuyShadow の群・ほか）。RetiredNameRosterTests の許可表の行は 0 本。WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・IndustrializationReaderTests の表の行は 4 表の名も ImportPayerLive の名も持たない（担当が grep 済み）＝変わらない。
   --tests-delta の予言は [4] のとおり −12。試験を書き換えた所の区分：消す表・消す旗を読む行だけ（★(743) の ①〜④ ではなく、(1554) と同じく〈消した物のテストを消す〉）。機構の試験の Assert は書き換えない（TradePhase0Tests.Pair_ は tskshadow_s の影の組の数の Assert を残し、tskpair の和の部分だけを消す）。
+
+[8] 実績の追記 2026-12-03（署名 Sonnet 5.5・恒等の線なので腕は回さない）
+  消した物：旗 ImportPayerLive（BilateralMarket.cs:705〜:706 は旗 0 の道だけ・係数・ImportPayerLiveTests 6 本・器の名簿 DormantZeroFields 1 行・flag_life.tsv:176 を消し、RetiredFields へ足した）。表 4（csc_s・cscx_s・s7staple_s・tskpair_s）の書き出し。
+  表のコミットは 3 本（csc_s と cscx_s は同じファイルと積算を分け合うので 1 本・s7staple_s・tskpair_s）。
+  事前登録の表の外で動かした物：BsStaples（s7staple_s の枝だけが読み手だったので消した）・TradeskipPairTables は TradeskipShadowTable へ改名（tskshadow_s の書き出しだけが残った）。csc_s・cscx_s の積算の口（ScopeRow ほか）は ClearingScopeTests・ClearingThrottleScanTests・ClearingFillInstrumentTests.T3 の機構の試験が読むので残した（Tg.Pxstep は pxstep_s だけを見る＝csc_s・cscx_s を単独で選んだ走りは何も積まない）。
+  試験の数：Tests 3110（FullLength を除く）＋Tests.Ui 230＝3340（基線 3352）＝--tests-delta −12（予言どおり）・FullLength 4・--list-tests の和と一致（欠け 0）。
+  フルスイート（木 c5a8c5a51・split_suite.sh SKIPINS=1 SKIPSCAN=0・5 本分け・POB_SPLIT=2 は使わず）：㉘ 走査の束 286 本緑・㊴ 計器の束 rc=0・FullLength 4 緑・savetest OK・leakhunt 完走・失敗 0・スキップ 2（EveryTableAloneIsByteIdenticalToFullRun・TechInstitutionTests の 1 本＝基線から）。記録は measurements/m1570_20261203/suite_c5a8c5a51.txt。
+  許可表の件数（㉑）の実績：InstrumentHookClosureTests の Theory の行 −2・文字列の書き換え 4 行・ClosedAccs は変わらない（予言どおり）。RetiredNameRosterTests の許可表は 0 本。
+  紙の台本の食い違い（式の順序が変わる箇所）：0 件。
