@@ -205,6 +205,9 @@ public class InstrumentHookClosureTests
         [InlineData("Invfin", "invfin_s,invfinr_s")]   // (1478) 束（Tg.Invfin の群）
         [InlineData("Invfin/Invfin", "invfin_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
         [InlineData("Invfin/Invfinr", "invfinr_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
+        [InlineData("Coup", "coupgate_s")]   // (1599) 束（Tg.Coup）
+        [InlineData("Rnd", "rnd_s")]   // (1599) 束（Tg.Rnd）
+        [InlineData("Arrears", "arrears_s")]   // (1599) 束（Tg.Arrears）
     public void SelectedGroupIsByteIdenticalToFullRun(string group, string csv)
     {
         var full = Full.Value;
@@ -347,6 +350,62 @@ public class InstrumentHookClosureTests
             try { System.IO.Directory.Delete(full.Dir, true); System.IO.Directory.Delete(sel.Dir, true); } catch { }
         }
         finally { Instruments.NgEveryYears = saved; }
+    }
+
+    /// <summary>(1599) c182ip 入口を直に呼ぶ番人：coupgate_s・rnd_s・arrears_s を選ばなければ、CoupGate は行を組まず、RndFold は表を開かず、ArrearsMonth は置き場を作らない
+    /// （選ぶと組む・開く・作る＝対照）。期待値は同じ入口を表を選んだ設定で呼んだ結果＝門を外すと選ばない側が赤になる。</summary>
+    [Fact]
+    public void CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected()
+    {
+        var sim = Make(); var w = sim.Nations[0].World;
+        var bf = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+        var sinkOf = typeof(Instruments).GetMethod("SinkOf", bf)!; var rndFold = typeof(Instruments).GetMethod("RndFold", bf)!;
+        object RndSink(string csv, string dir)
+        {
+            Instruments.SelectTables(csv); Instruments.Configure(dir, "*");
+            var sk = sinkOf.Invoke(null, [sim, 1789UL])!;
+            rndFold.Invoke(null, [sk, 1789UL, w, 0]);
+            return sk;
+        }
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihp_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            // coupgate_s
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.CoupGate(w, Polity.Republic, 0.1, 0.2, 0.5, 0.3, 1.0, 1.0);
+            Assert.False(Instruments.CoupRowPending(w), "coupgate_s を選ばないのに CoupGate が行を組んだ（入口の閉じが外れている）");
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("coupgate_s"); Instruments.Configure(dir, "*");
+            Instruments.CoupGate(w, Polity.Republic, 0.1, 0.2, 0.5, 0.3, 1.0, 1.0);
+            Assert.True(Instruments.CoupRowPending(w), "対照：coupgate_s を選ぶと CoupGate が行を組まない（試験の前提が崩れた）");
+            Instruments.Configure(null, null);
+            // arrears_s（On の読みは入口の中の 1 回）
+            var w2 = sim.Nations[1].World;
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0);
+            Assert.Null(Instruments.ArrearsPeek(w2));
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("arrears_s"); Instruments.Configure(dir, "*");
+            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0);
+            Assert.NotNull(Instruments.ArrearsPeek(w2));   // 対照：選ぶと置き場ができる
+            Instruments.Configure(null, null);
+            // rnd_s
+            var f = sinkOf.ReturnType.GetField("Rnd")!;
+            Assert.Null(f.GetValue(RndSink("nation_s", dir)));
+            Instruments.Configure(null, null);
+            Assert.NotNull(f.GetValue(RndSink("rnd_s", dir)));   // 対照：選ぶと表を開く
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1599) wexit_s の入口：cederule_s だけを選ぶ（Tg.Cede は真・Tg.Wexit は偽）走りで WexitRow が行の置き場（WxStates）を作らない。対照：全表の走りでは作る。</summary>
+    [Fact]
+    public void WexitRowKeepsNoStateWhenOnlyAnotherCedeTableIsSelected()
+    {
+        var full = Full.Value; var sel = Run("cederule_s");
+        Assert.True(full.Fields.GetValueOrDefault("WxStates") > 0, "対照：全表の走りで WxStates が空（戦争が起きない・前提が崩れた）");
+        Assert.True(sel.Fields.GetValueOrDefault("WxStates") == 0, "wexit_s を選ばないのに WexitRow が置き場を作った（Tg.Wexit の閉じが外れている）");
+        try { System.IO.Directory.Delete(sel.Dir, true); } catch { }
     }
 
     /// <summary>全ての表を 1 本ずつ単独で選ぶ（環境変数 POB_IH_EXHAUSTIVE=1 のときだけ・約 5 分）。束に入れ損ねた共有する状態をここで拾う。</summary>

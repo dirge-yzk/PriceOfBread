@@ -31,7 +31,7 @@ public static partial class Instruments
     /// <summary>受け口（Fiscal.Step の頭・毎月呼ばれ、計器が閉じていれば入口で返る）。</summary>
     internal static void ArrearsMonth(World w, Coefficients c, double spare, double unopenedRoom)
     {
-        if (!On || !Wants("arrears_s")) return;   // On はこの関数の中で 1 回だけ読む（Fiscal.Step の読みを増やさない＝OnDoubleReadScanTests）
+        if (!On || !Tg.Arrears) return;   // On はこの関数の中で 1 回だけ読む（Fiscal.Step の読みを増やさない＝OnDoubleReadScanTests）
         double r = w.FiscalFundingRatio.Value, debt = w.GovDebt.Value;
         double rev = w.LastRevenuePerMonth.Value, intr = w.LastInterestPerMonth.Value;
         var s = ArWorlds.GetValue(w, _ => new ArWorld());

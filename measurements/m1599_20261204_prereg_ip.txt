@@ -1,0 +1,54 @@
+(1599) c182ip 事前登録（恒等の線・計器の P 行・選ばれない表の行を組まない）
+基準 main 07e6e0d15・基線 m1597。区分 I（結果を 1 ビットも変えない）。2026-12-04。
+
+[1] 恒等の線・予言
+- 世界は変わらない。全表を選ぶ走り（M・S11 の全表）で、書く行の中身と順は旧と同じ。
+- 表を選ばない走りは、もともと書かない。変わるのは「行の文字を組むか」だけ（Null の書き手へ捨てていた分）。
+- 減る秒：M（全表）と素は 0。表を絞る走りだけが減る（S11 は絞る＝わずか）。
+- .cost の件数の行は動かない予言。WriterRatchetTests の行は動かない（書き手の件数を変えない）。
+- --tests-delta：足す試験は theory の InlineData 3 本＋Fact 3 本。数は 3399 → 3405 の予言（Fact 3 ＋ Theory 行 3。実測で直す）。
+- 浮動小数の順序が変わる箇所：無し（式には触れない。門を足すだけ）。紙の台本の食い違い数＝0。
+
+[2] 6 行の今の形（07e6e0d15 で grep）と直し方
+- I01-047 Instruments.cs:1578 Open：選ばれない表には Stream.Null の書き手を返す。Open 自体は呼び手の
+  `??=` と書き込みの形が多数（約 100 か所）＝触らない。呼び手の側の門で閉じる（下の 3 行がその実体）。
+  新しい一括の入口は作らない（README §1-10）。
+- I03-034 InstrumentsCoup.cs CoupGate/CoupRoute/CoupFold（Politics.cs:352 は触らない）：表 coupgate_s（唯一の読み手＝CoupFold の
+  Open("coupgate")）。Tg.Coup を (1256) の型で足し、3 関数の頭で `if (!Tg.Coup) return;`。
+- I03-035 InstrumentsArrears.cs ArrearsMonth：毎月 Wants("arrears_s")（HashSet 引き）→ Tg.Arrears（同じ選びから決める）。
+  On の読みは 1 回のまま（OnDoubleReadScanTests の許可表は変えない）。ArrearsTable・ArrearsClose は四半期の呼びなので触らない。
+- I03-036 InstrumentsDiscontent.cs:16：既に Tg.Discontent の門がある（DcontFold）。変更なし＝済みと記録。
+- I02-031 ModFold・SvcBuyFold：07e6e0d15 の SimCore に 0 件（grep）。消えている＝変更なし。
+  RndFold（InstrumentsRnd.cs:9・Instruments.cs:1647 から呼ぶ）は rnd_s を選ばなくても四半期×国ごとに同盟を数えていた
+  → Tg.Rnd を足して頭で閉じる。
+- I01-049 InstrumentsWexit.cs WexitRow：`Tg.Cede && Wants("wexit_s")` → `Tg.Cede && Tg.Wexit`（HashSet 引きをやめる）。
+  行を試合の終わりまで抱えて書き手へ直に流す案は〈未着手〉：Open が表の初出で呼ばれると、ファイルの作成の時機と
+  見出しの順が変わる（WexitTable は Close 時に 1 回で開く）。紙で順が不変と示せていない＝残す。
+- 対応表 measurements/m1256_*_hookmap.tsv：07e6e0d15 の木に無い（find で 0 件）＝直す行なし。束の対応は
+  InstrumentHookClosureTests の InlineData が持つ。
+- 他の線との重なり：fs（FactoryEquipment.cs・EconomyStep.cs・Coefficients.p04）・pc（Diplomacy.cs:307・Territory.cs・Validation.cs）
+  と共有ファイル無し。Instruments.cs は触らない（RndFold 呼びの行も触らない）。
+- 読み手の grep（Tg.Coup・Tg.Rnd・Tg.Arrears・Tg.Wexit は新規の名＝既存の読み手 0）：SimCore の名の衝突 0・Runner/App/Display の参照 0・
+  POB_COEF の名に関係なし（係数でない）・SaveGame に関係なし（static）。scripts の表名（coupgate_s・rnd_s・arrears_s・wexit_s）は
+  表の名で、変えない。
+- ソースを走査する番人の点検（㉘）：WriterRatchetTests（書き手の件数は不変）・OnDoubleReadScanTests（On の読みの数は不変）・
+  InstrumentsPlacementTests・DormantIdentityTests は触れない。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行は触れない。
+  書き換える件数の予言（㉑）：0。
+
+[3] 足す試験（InstrumentHookClosureTests.cs）と突然変異
+ a. Theory の InlineData に "Coup/Coup"=coupgate_s・"Rnd/Rnd"=rnd_s・"Arrears/Arrears"=arrears_s：選んだ表のバイトが全表の走りと同じ。
+    （出力が出ない群は NoOutputInThisRun へ。実測で決める＝出ない群があれば名簿に書く）
+ b. Fact CoupEntriesBuildNoRowWhenTableNotSelected：nation_s だけ選んで CoupGate を直に呼ぶと行が組まれない（試験の口
+    CoupRowPending）。対照：coupgate_s を選ぶと組まれる。突然変異 M1＝CoupGate の門を外す→赤。
+ c. Fact RndFoldOpensNothingWhenTableNotSelected：nation_s だけで RndFold を呼ぶと sk.Rnd が null のまま。対照：rnd_s なら非 null。
+    突然変異 M2＝Tg.Rnd の門を外す→赤。
+ d. Fact ArrearsAndWexitLeaveNoStateWhenNotSelected：ArrearsMonth を直に呼ぶと ArrearsPeek が null のまま／cederule_s だけを
+    選ぶ走りで WxStates が増えない（対照：全表の走りで増える）。突然変異 M3＝Tg.Arrears の門を外す・M4＝Tg.Wexit の門を外す→赤。
+ 突然変異の結果は measurements/m1599_20261204/mutation.txt。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ --tests-delta +6（実測で直す）。計器の表の差は 0（--added-tables なし・--grown-ok なし・--cost-allow なし）。
+ 素の 5 種・計器つき 10 種が m1597 と名乗り行を除いて全行一致。表の台帳に触らない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。外れたらその門を外して報告へ回す。
+ 自前の ident・腕は回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。計器の試験は SKIPINS の束に入る見込み＝--filter で別に回して写す。

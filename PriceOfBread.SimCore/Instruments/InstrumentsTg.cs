@@ -7,6 +7,7 @@ internal static class Tg
     internal static bool AiBuild = true;
     internal static bool Anchor = true;
     internal static bool Arms = true;
+    internal static bool Arrears = true;   // (1599) arrears_s
     internal static bool Basisx = true;
     internal static bool BuyShadow = true;
     internal static bool Cede = true;
@@ -18,6 +19,7 @@ internal static class Tg
     internal static bool Divhost = true;
     internal static bool Fd = true;
     internal static bool Femp = true;
+    internal static bool Coup = true;   // (1599) coupgate_s
     internal static bool Cwend = true;   // (1359)
     internal static bool Lawstep = true;   // (1372)
     internal static bool Habitlg = true;
@@ -35,6 +37,7 @@ internal static class Tg
     internal static bool Hdroom = true;   // (1581) hdroom_s
     internal static bool Imcap = true;   // (1592) imcap_s
     internal static bool Pxstep = true;
+    internal static bool Rnd = true;   // (1599) rnd_s
     internal static bool Rk = true;
     internal static bool RouteKm = true;   // (1549) migration_s・xmig_s の routeKm が清算の写しを引く
     internal static bool SatNeeds = true;
@@ -46,6 +49,7 @@ internal static class Tg
     internal static bool Subst = true;
     internal static bool TreatyPort = true;
     internal static bool U4 = true;
+    internal static bool Wexit = true;   // (1599) wexit_s（Cede の群の中の 1 表）
     internal static bool War = true;
 
     static Tg() { Refresh(); }
@@ -57,6 +61,7 @@ internal static class Tg
         AiBuild = Instruments.Wants("aib_s");
         Anchor = Instruments.Wants("anchor_s");
         Arms = Instruments.Wants("armsfill_s");
+        Arrears = Instruments.Wants("arrears_s");   // (1599)
         Basisx = Instruments.Wants("cearn_s") || Instruments.Wants("cpop_s") || Instruments.Wants("landsale_s") || Instruments.Wants("landshare_s");
         BuyShadow = Instruments.Wants("minecap_s") || Instruments.Wants("nationgood_s") || Instruments.Wants("prodcap_s") || Instruments.Wants("recipeout_s") || Instruments.Wants("s4cost_s") || Instruments.Wants("sellr_s") || Instruments.Wants("t1buy_s") || Instruments.Wants("tb_s") || Instruments.Wants("tradeskip_s") || Instruments.Wants("trnation_s") || Instruments.Wants("trrail_s") || Instruments.Wants("trroute_s") || Instruments.Wants("trstat_s") || Instruments.Wants("tskshadow_s") || Instruments.Wants("tsreg_s");
         Cede = Instruments.Wants("cederule_s") || Instruments.Wants("center_s") || Instruments.Wants("cpeace_s") || Instruments.Wants("wexit_s") || Instruments.Wants("crownpc_s") || Instruments.Wants("dep_s") || Instruments.Wants("formation2_s") || Instruments.Wants("ideology_s") || Instruments.Wants("imp_s") || Instruments.Wants("monai_s") || Instruments.Wants("mongood_s") || Instruments.Wants("monlaw_s") || Instruments.Wants("parlseat_s") || Instruments.Wants("poppref_s") || Instruments.Wants("rule_s") || Instruments.Wants("tensionwhy_s") || Instruments.Wants("unifwar_s") || Instruments.Wants("warband_s") || Instruments.Wants("warentry_s") || Instruments.Wants("warpair_s");
@@ -68,6 +73,7 @@ internal static class Tg
         Divhost = Instruments.Wants("divhost_s");
         Fd = Instruments.Wants("fd_s");
         Femp = Instruments.Wants("femp_s");
+        Coup = Instruments.Wants("coupgate_s");   // (1599)
         Cwend = Instruments.Wants("cwend_s");   // (1359)
         Lawstep = Instruments.Wants("lawstep_s");   // (1372)
         Habitlg = Instruments.Wants("habitlg_s");
@@ -85,6 +91,7 @@ internal static class Tg
         Hdroom = Instruments.Wants("hdroom_s");   // (1581)
         Imcap = Instruments.Wants("imcap_s");   // (1592)
         Pxstep = Instruments.Wants("pxstep_s");
+        Rnd = Instruments.Wants("rnd_s");   // (1599)
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");
         SatNeeds = Instruments.Wants("satneeds_s");
@@ -96,6 +103,7 @@ internal static class Tg
         Subst = Instruments.Wants("subst_s");
         TreatyPort = Instruments.Wants("tport_s");
         U4 = Instruments.Wants("consf_s");
+        Wexit = Instruments.Wants("wexit_s");   // (1599)
         War = Instruments.Wants("wars_s") || Instruments.Wants("warpolity_s") || Instruments.Wants("invade_s") || Instruments.Wants("warentry_s") || Instruments.Wants("warpair_s") || Instruments.Wants("warband_s");
     }
 }

@@ -8,6 +8,7 @@ public static partial class Instruments
 
     static void RndFold(Sink sk, ulong seed, World w, int q)
     {
+        if (!Tg.Rnd) return;   // (1599) rnd_s を選ばなければ同盟を数えない
         if (!(w.TotalPopulation > 0)) return;
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         int allies = 0;
