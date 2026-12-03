@@ -1,0 +1,74 @@
+# (1598) c182fs 旗 1 の木 1e146e528（SimCore は 2c48fc259 と同じ・git diff --stat 2c48fc259 1e146e528 -- PriceOfBread.SimCore＝0 行）・split_suite.sh SKIPINS=1・起動 08:11:35 終わり 08:32:19・同時に走っていた重い仕事 0（heavy_*.run 0）
+# (1426) split suite 木=/d/PoB_work/wt_c182fs HEAD=1e146e528 2026-12-04 08:11:35
+list-tests Tests(Category!=FullLength)=3171 分け: H1=38 H2=78 I1=365 I2=470 R=2220 分けの和=3171 Tests.Ui=230 和=3401 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 264 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    77、スキップ:     1、合計:    78、期間: 3 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 202 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 4 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 250 秒
+Tests I2 rc=1 失敗!   -失敗:     8、合格:   462、スキップ:     0、合計:   470、期間: 4 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 279 秒
+Tests R rc=1 失敗!   -失敗:    13、合格:  2206、スキップ:     1、合計:  2220、期間: 5 m 18 s - PriceOfBread.Tests.dll (net10.0) 壁 322 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 322 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   230、スキップ:     0、合計:   230、期間: 1 m 7 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 9 m 55 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 78・合格 77・失敗 0・スキップ 1
+trx tests_I1.trx：合計 365・合格 365・失敗 0・スキップ 0
+trx tests_I2.trx：合計 470・合格 462・失敗 8・スキップ 0
+trx tests_R.trx：合計 2220・合格 2206・失敗 13・スキップ 1
+trx ui.trx：合計 230・合格 230・失敗 0・スキップ 0
+和：合計 3401・合格 3378・失敗 21・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う;PriceOfBread.Tests.DiscoveryScoreTests.制度は発見の2値を読む_特許は革新を株式会社は投資を速める;PriceOfBread.Tests.FactoryCounterTests.分母を上げると押した数になり分子は動かない;PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす;PriceOfBread.Tests.MilitaryTests.前期の軍需レシピは後継の発見の後も並行して作られる;PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない;PriceOfBread.Tests.PhantomProductionTests.技術ゲートが0の財は操業規模も0になる;PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない;PriceOfBread.Tests.RootSupplyTests.全国工場目標の展開は根の無い財でも意志を置く_新しい錠を作らない;PriceOfBread.Tests.StateFactoryTests.カウンターは意志であって実現ではない;PriceOfBread.Tests.StateFactoryTests.全国工場目標は最も効率の良い州に意志を立てる;PriceOfBread.Tests.StateFactoryTests.補助金は国営持分の採算を底上げしない;PriceOfBread.Tests.WeaponParallelTests.旧は転炉鋼を知っても退場せず産み続ける;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 15506869);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3987332);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2427);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 35990075);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 3628);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 196399);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1916);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 26650882)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3401・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-04 08:32:19
+
+## 赤 21 本の trx の文（trxfail.py）
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 3628)
+   WriterRatchetTests.cs:578 計算量「中身の無い物：能力0・産出0の生産者×月（倒産）」が 8263 件（宣言 3628・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1916)
+   WriterRatchetTests.cs:582 計算量「請求：見た生産者（月）」が 1331 件（宣言 1916）＝10 % を超えて**下がった**＝表を 1331 へ下げて理由を書く（＝改善の宣言）。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2427)
+   WriterRatchetTests.cs:582 計算量「建設：見た生産者（旬）」が 1742 件（宣言 2427）＝10 % を超えて**下がった**＝表を 1742 へ下げて理由を書く（＝改善の宣言）。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 196399)
+   WriterRatchetTests.cs:582 計算量「中身の無い物：能力0・産出0の生産者×月（役務）」が 163014 件（宣言 196399）＝10 % を超えて**下がった**＝表を 163014 へ下げて理由を書く（＝改善の宣言）。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 15506869)
+   WriterRatchetTests.cs:578 計算量「価格：日次の写像の回」が 16077255 件（宣言 15506869・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3987332)
+   WriterRatchetTests.cs:578 計算量「外交：覇権の判定の国×国」が 5285064 件（宣言 3987332・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 35990075)
+   WriterRatchetTests.cs:578 計算量「清算：着値の下界を評価した売り手（飛ばした＋通した・距離と危険料を引かず下界の比較だけ・(1029)(1036)）」が 38105810 件（宣言 35990075・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+## PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 26650882)
+   WriterRatchetTests.cs:578 計算量「清算：着値の充填」が 27408936 件（宣言 26650882・許し +2 %）＝**増えている**。増やすなら表を上げ、どこで払ったか（他の処理を削った分）をこのファイル・実装ログ・コミットに書く（＝宣言）。新しい処理なら docs の「処理の刻みの表」に行を足し、刻みの根拠を書く。
+## PriceOfBread.Tests.PhantomProductionTests.技術ゲートが0の財は操業規模も0になる
+   PhantomProductionTests.cs:149 ルアーヴルの鋼が誤って0にされた
+## PriceOfBread.Tests.WeaponParallelTests.旧は転炉鋼を知っても退場せず産み続ける
+   WeaponParallelTests.cs:52 マスケット：転炉鋼の後に操業規模 0＝退場している（退場の表では 0 に置かれる）
+## PriceOfBread.Tests.FactoryCounterTests.分母を上げると押した数になり分子は動かない
+   FactoryCounterTests.cs:60 Assert.Equal() Failure: Values differ | Expected: 602 | Actual:   601
+## PriceOfBread.Tests.DiscoveryScoreTests.制度は発見の2値を読む_特許は革新を株式会社は投資を速める
+   DiscoveryScoreTests.cs:1179 株式会社を見つけた国の工業化の投資が速くならない（0.0014635600137961058→0.0014635600137961058）
+## PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う
+   ClsflowInstrumentTests.cs:517 フランス 四半期 3 階級 1：大きさの差 120.13842776685124 ≠ 列の和 120.31851498027996
+## PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない
+   RandomOnlyClimateEpidemicTests.cs:91 前提が崩れた：勢力が 1 つも無い
+## PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない
+   MobilityTests.cs:111 教育の生産が崩壊した（11.1）＝就学需要に教師の供給が応えていない
+## PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす
+   GenderTests.cs:40 法の段に届いたのに賃金保持が上がらない（0.490）
+## PriceOfBread.Tests.StateFactoryTests.補助金は国営持分の採算を底上げしない
+   StateFactoryTests.cs:275 Assert.Equal() Failure: Values are not within 6 decimal places | Expected: 2044595.832899 (rounded from 2044595.8328994077) | Actual:   2010319.833629 (rounded from 2010319.8336290347)
+## PriceOfBread.Tests.MilitaryTests.前期の軍需レシピは後継の発見の後も並行して作られる
+   MilitaryTests.cs:162 マスケット：後継の発見の後に操業規模 0＝退場している
+## PriceOfBread.Tests.RootSupplyTests.全国工場目標の展開は根の無い財でも意志を置く_新しい錠を作らない
+   RootSupplyTests.cs:184 プレイヤーの全国目標が根の無い財で止まっている（AI の候補の判定を動詞の錠にしてはならない）
+## PriceOfBread.Tests.StateFactoryTests.全国工場目標は最も効率の良い州に意志を立てる
+   StateFactoryTests.cs:390 フランス本土に意志が立っていない
+## PriceOfBread.Tests.StateFactoryTests.カウンターは意志であって実現ではない
+   StateFactoryTests.cs:68 Assert.Equal() Failure: Values differ | Expected: 1 | Actual:   0
+
+## 旗 0 の対照：同じビルドで POB_COEF=FactorySlots=0・赤の 11 クラス（Category!=FullLength）
+成功!   -失敗:     0、合格:   203、スキップ:     0、合計:   203、期間: 29 s - PriceOfBread.Tests.dll (net10.0)
