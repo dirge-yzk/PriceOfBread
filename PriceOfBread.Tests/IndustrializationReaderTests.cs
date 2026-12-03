@@ -28,13 +28,10 @@ public class IndustrializationReaderTests
 
     private static readonly string[] Flags =
     [
-        // ★CapitalHeadroomFromReturn（(1581) c179hr 段 7）は 1 で**点火**＝この表から外した（旗 0 の経路の番人は J6・旗 1 の機構は CapitalHeadroomReturnTests）。(667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
+        // ★CapitalHeadroomFromReturn（(1581) c179hr 段 7）は 1 で点火し、(1588) c180hb で旗ごと焼き込んだ（RetiredFields）＝番人は J6 と CapitalHeadroomReturnTests。(667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
     ];
 
     // ---- J9 対称：旗を読む行が IsPlayer を読まない ---------------------------------------------------------------------
-    // 点火したが旧の枝がまだ残る旗（焼き込みの線で J9 ごとこの表から外す）＝表 Flags が空でも J9 が見張り続ける（(1581) 反証役の指摘 1）
-    private static readonly string[] LiveFlags = ["CapitalHeadroomFromReturn"];
-
     [Fact]
     public void 旗を読む行は_プレイヤーかどうかを読まない()
     {
@@ -44,7 +41,7 @@ public class IndustrializationReaderTests
             {
                 int c = line.IndexOf("//", StringComparison.Ordinal);
                 string code = c >= 0 ? line[..c] : line;
-                if (code.Contains("IsPlayer") && Flags.Concat(LiveFlags).Any(code.Contains))
+                if (code.Contains("IsPlayer") && Flags.Any(code.Contains))
                     Assert.Fail($"{Path.GetFileName(f)}: 旗と IsPlayer が同じ行にある（AI とプレイヤーは同じ式を通る）: {code.Trim()}");
             }
     }
@@ -104,16 +101,14 @@ public class IndustrializationReaderTests
 
     // ---- J6 外資の余地 ------------------------------------------------------------------------------------------------
     [Fact]
-    public void 外資の余地_旗1は設備の収益の持ち分_旗0は目標から工業化度を引く旧の式()
+    public void 外資の余地は設備の収益の持ち分で_国の平均の工業化度を読まない()
     {
         var w = Britain().World; var c = w.Coef; var r = w.Region;
         r.Industrialization = 1.5; r.OldVintageCapital = 0.5;   // 総量 2.0（州が 1 つの世界で平均＝2.0）
         double mean = w.MeanIndustrialization;
-        c.CapitalHeadroomFromReturn = 0;   // (1581) 旗 0 の経路の番人＝既定に依らず明示して置く
-        Assert.Equal(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 12);                 // 旗 0＝旧（手計算：目標 4.0）
-        c.CapitalHeadroomFromReturn = 1;
-        Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 旗 1＝別の関数 ModernizeReturnShare の直読み
-        // 旗 1 の向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
+        Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 別の関数 ModernizeReturnShare の直読み
+        Assert.NotEqual(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 6);   // 消した旧の式（手計算：目標 4.0−国の平均）とは別物
+        // 向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
         r.Industrialization = 0.0; r.OldVintageCapital = 0;
         double hLow = CapitalMarket.Headroom(c, w);
         r.Industrialization = 6.0;

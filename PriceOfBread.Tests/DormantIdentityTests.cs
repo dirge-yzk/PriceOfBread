@@ -55,7 +55,7 @@ public class DormantIdentityTests
         // ★OpiumAddictionCapOff（(771) c6op アヘンの蓋の段1・既定 0）は (830) で旗ごと削除（RetiredFields）。d は常に OpiumAddictionCap。
         // ★OpiumAddictionLogistic（(820) c65op 形 H）は線の枝で 1 に**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は HabitLogisticTests・HabitTests。
         // ★PortSameLandmassFirst（(779) c8pd 港の形 (d)）は線の枝で 1 に**点火**＝この表から外した。(785) c9bk で旗ごと焼き込み（欄は削除）＝番人は PortByLandTests の形d_ 3 本。
-        // ★CapitalHeadroomFromReturn（(605) 線 ind4 の旗）は (1581) c179hr で 1 に**点火**＝この表から外した。旗 0 の経路の番人は IndustrializationReaderTests の J6・旗 1 は CapitalHeadroomReturnTests。
+        // ★CapitalHeadroomFromReturn（(605) 線 ind4 の旗）は (1581) c179hr で 1 に点火＝この表から外した。(1588) c180hb で旗ごと焼き込み（RetiredFields）＝番人は IndustrializationReaderTests の J6・CapitalHeadroomReturnTests。
         // ★TechMultipliersOff（(613) 線 tl 段3）は 2026-10-28 に 1 で**点火**＝この表から外した。TechGateByDiscovery・TechSignalOff・TechThresholdOff・EraOff（段1・2a・2b・4）も同日に 1 で点火。TechProductivityBracketOff（段5・腕 B5）は既定 0 のまま〔cp3 と同じ線か後〕
         // ★InheritanceLawGate（(650) 相続法）は 2026-10-30 に 1 で**点火**＝この表から外した。旗 0 の経路の番人は InheritanceLawTests。
         // ★HcdColonyCessionDistance（(696) 線 hcd 講和の植民地格の州の複数割譲に距離）は 2026-10-31 に 1 で**点火**＝この表から外した。(817) で旗ごと削除（RetiredFields）。番人は ColonyCessionDistanceTests。
@@ -286,6 +286,7 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "CapitalHeadroomFromReturn",   // (1588) c180hb：(1581) c179hr の焼き込み＝外資の余地は常に 目標×設備の収益の持ち分（旧の max(0, 目標−国の平均の工業化度) の枝は消えた・番人は CapitalHeadroomReturnTests）
         "TradeBuyFillsStockGap",   // (1577) c178tb：(1563) c176lk の焼き込み＝清算の買い手の値段の量は常に 目標−在庫＋需要×pow−産出の見込み（BuyPriceQty の旧の式の側を消した・番人は TradeBuyFillsStockGapTests）
         "PromotionGateHigherEdu",   // (1578) c178dl：技師・研究者への昇格を高等教育の充足で絞る度合い（既定 0＝絞らない・休眠）の削除＝Meritocracy.cs の 2 行ごと（S08-007）
         "FemalePartProperty",   // (1578) c178dl：女性財産権法の下での参加率（(1379) の後は計器 femp_s の旧の列だけが読んだ）の削除＝旧の列ごと
