@@ -1,0 +1,12 @@
+# (1426) split suite 木=/d/PoB_work/wt_c181cw HEAD=faab140ad 2026-12-04 04:52:25
+list-tests Tests(Category!=FullLength)=3158 分け: H1=38 H2=78 I1=365 I2=470 R=2207 分けの和=3158 Tests.Ui=230 和=3388 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 7 m 31 s - PriceOfBread.Tests.dll (net10.0) 壁 459 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    77、スキップ:     1、合計:    78、期間: 6 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 374 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 6 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 424 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   470、スキップ:     0、合計:   470、期間: 7 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 485 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2206、スキップ:     1、合計:  2207、期間: 8 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 539 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 539 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   230、スキップ:     0、合計:   230、期間: 2 m 35 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 15 m 20 s - PriceOfBread.Tests.dll (net10.0)
+(1595) 記録：試験 3388（3384＋新しい 4）・失敗 0・スキップ 2（H2 と R の各 1）・FullLength 7 失敗 0・SimCore の差 0 行。savetest・leakhunt はフルスイートの中。
