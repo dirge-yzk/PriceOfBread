@@ -60,7 +60,7 @@ public sealed partial class InternationalMarket
                     double revBefore = pr.LastRevenue, costBefore = pr.LastCost;
                     if (coef.PaySalesToProducerBook > 0 && wages >= 0) { pr.LastRevenue += amt; pr.LastCost += wages; }
                     if (insOn) Instruments.PaysaleAlloc(w, pr, amt, wages, revBefore, costBefore, minted, from.W is null && from.Pops is null);
-                    double sc =rent * World.StateProfitShare(pr, rr);
+                    double sc =rent * World.StateProfitShare(pr);
                     if (sc > 0) { stateCut += sc; rent -= sc; }
                     if (rent > 0)
                     {

@@ -2253,7 +2253,7 @@ public static class EconomyStep
             double producerRevenue = revenue[gi] * share;
             double valueAdded = producerRevenue - inputCost[pi];
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
-            double stateFrac = World.StateProfitShare(s, region);
+            double stateFrac = World.StateProfitShare(s);
             double rent, wages;
             // subRate〔履歴 EconomyStep.cs#330〕
             double subRate = s.SubsidyRate.Value * payRate;

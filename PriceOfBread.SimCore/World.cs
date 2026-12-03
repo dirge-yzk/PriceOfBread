@@ -1935,7 +1935,7 @@ public sealed class World
     /// <summary>国営持分（利潤も赤字も国庫が受け取る割合）＝<see cref="EconomyStep"/> が所得分配で読む式**そのもの**。
     /// 唯一の定義をここに置き、エンジンも動詞もUIも同じこの関数を読む（第二の式を置かない）。
     /// BuiltScale（国家が建てた容量）÷ Scale（今月の操業規模）。</summary>
-    public static double StateProfitShare(Producer p, Region r)
+    public static double StateProfitShare(Producer p)
     {
         double f = p.BuiltScale > 1e-9 ? Math.Min(1.0, p.BuiltScale / Math.Max(p.Scale, 1e-9)) : 0.0;
         if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];   // LandShareCrownSlot〔履歴 World.cs#284〕
@@ -1954,7 +1954,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId);
         if (p is null) return;
-        p.SubsidyRate = new Share(StateProfitShare(p, r) >= 1.0 ? 0.0 : PoliticalQuantities.Clamp01(rate));
+        p.SubsidyRate = new Share(StateProfitShare(p) >= 1.0 ? 0.0 : PoliticalQuantities.Clamp01(rate));
     }
 
     /// <summary>補助金を設定できるか（UI表示用）＝<see cref="CanSellFactory"/> と同じ理由連鎖の作法。
@@ -1965,7 +1965,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId);
         if (p is null) return (false, 0, "この州に産地なし");
-        double priv = 1.0 - StateProfitShare(p, r);
+        double priv = 1.0 - StateProfitShare(p);
         return priv > 0 ? (true, priv, "") : (false, 0, "国営100%");
     }
 
@@ -2138,7 +2138,7 @@ public sealed class World
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
                 if (p.StateTarget != StateUnitsOf(p)) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
-                if (p.SubsidyRate.Value > 0 && StateProfitShare(p, r) >= 1.0) p.SubsidyRate = default;
+                if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }
         }
         StepFactoryTargets();
