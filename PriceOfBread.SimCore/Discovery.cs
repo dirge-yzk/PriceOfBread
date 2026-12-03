@@ -270,12 +270,11 @@ public static class Discovery
         private readonly double[]?[] _s;
         private readonly double[][] _x;
         private readonly double[][] _wt;
-        public double Freight { get; }
         public double[] Average { get; }
 
-        internal WorldMarket(World?[] worlds, double[]?[] smoothed, double[][] inst, double[][] weight, double freight)
+        internal WorldMarket(World?[] worlds, double[]?[] smoothed, double[][] inst, double[][] weight)
         {
-            _w = worlds; _s = smoothed; _x = inst; _wt = weight; Freight = freight;
+            _w = worlds; _s = smoothed; _x = inst; _wt = weight;
             int ng = Catalog.Goods.Length;
             var num = new double[ng]; var den = new double[ng];
             for (int i = 0; i < _s.Length; i++)
@@ -297,7 +296,7 @@ public static class Discovery
         {
             var x = new double[px.Length]; var wt = new double[px.Length];
             for (int g = 0; g < px.Length; g++) { x[g] = px[g] >= 0 ? px[g] : NoPrice; wt[g] = 1.0; }
-            return new WorldMarket([null], [px], [x], [wt], 1.0);
+            return new WorldMarket([null], [px], [x], [wt]);
         }
 
         internal double Landed(int g, World buyer, double duty, double[] km)
@@ -319,7 +318,7 @@ public static class Discovery
                         d = ReferenceEquals(seller, buyer) ? 0 : Geo.DistanceKm(buyer.Latitude, buyer.Longitude, seller.Latitude, seller.Longitude);
                         if (i < km.Length) km[i] = d;
                     }
-                    fac = 1.0 + c.TransportMargin * (1.0 + d / Diplomacy.DistanceNormKm) * Freight + duty;
+                    fac = 1.0 + c.TransportMargin * (1.0 + d / Diplomacy.DistanceNormKm) + duty;
                 }
                 else fac = 1.0;
                 num += wt * s[g] * fac; den += wt;
@@ -539,7 +538,7 @@ public static class Discovery
             {
                 case DiscoveryField.Process:
                 case DiscoveryField.Product:
-                    if (d.Replaces == Catalog.LandFreight && double.IsNaN(railCost)) railCost = RailCostIndex(w, book, rp!, market?.Freight ?? 1.0);
+                    if (d.Replaces == Catalog.LandFreight && double.IsNaN(railCost)) railCost = RailCostIndex(w, book, rp!);
                     s = ReplacedStrength(row, rp!, book, dem, railCost, out double vRep, out double vCost);
                     if (ratioOut is not null && row < ratioOut.Length) ratioOut[row] = (vRep, vCost);
                     half = NeedHalf(d.Field, c);
@@ -657,12 +656,12 @@ public static class Discovery
         return res;
     }
 
-    internal static WorldMarket WorldPrices(IReadOnlyList<World> worlds, IReadOnlyList<(double[] Inst, double[] Sold)> obs, double freight = 1.0)
+    internal static WorldMarket WorldPrices(IReadOnlyList<World> worlds, IReadOnlyList<(double[] Inst, double[] Sold)> obs)
     {
         int n = System.Math.Min(worlds.Count, obs.Count);
         var ws = new World?[n]; var ss = new double[]?[n]; var xs = new double[n][]; var wts = new double[n][];
         for (int i = 0; i < n; i++) { ws[i] = worlds[i]; ss[i] = worlds[i].DiscoveryPrice; xs[i] = obs[i].Inst; wts[i] = obs[i].Sold; }
-        return new WorldMarket(ws, ss, xs, wts, freight);
+        return new WorldMarket(ws, ss, xs, wts);
     }
 
     private static double Saturate(double s, double half) => s > 0 && half > 0 ? TermMax * s / (s + half) : 0;
@@ -740,14 +739,14 @@ public static class Discovery
         d.Field == DiscoveryField.Product && d.Replaces >= 0 && d.Good >= 0 && Catalog.RefPrices[d.Replaces] > 0
             ? Catalog.RefPrices[d.Good] / Catalog.RefPrices[d.Replaces] : 1.0).ToArray();
 
-    private static double RailCostIndex(World w, PriceBook book, Producer loco, double freight)
+    private static double RailCostIndex(World w, PriceBook book, Producer loco)
     {
         var c = w.Coef;
         double f = PoliticalQuantities.Clamp01(c.RailCostFraction);
         double pRail = book.Of(c.RailGoodId), pLoco = book.Cost(loco);
         if (!(pRail >= 0) || !(pLoco >= 0) || !(c.TransportCapPerUnit > 0)) return NoPrice;
         double capital = c.TransportDecay * (pRail + pLoco) / (2.0 * c.TransportCapPerUnit);
-        double horseUnit = c.TransportMargin * c.LandSeaCostRatio * (freight > 0 ? freight : 1.0) / Diplomacy.DistanceNormKm;
+        double horseUnit = c.TransportMargin * c.LandSeaCostRatio / Diplomacy.DistanceNormKm;
         double pot = 0, sum = 0;
         foreach (var r in w.Regions)
         {
