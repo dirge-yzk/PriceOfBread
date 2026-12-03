@@ -1,0 +1,40 @@
+=== 恒等の判定（測った種で一致） m1580z（2026-12-03 22:59:35）===
+測った木：D:/PoB_work/wt_m1580z（HEAD 6e5dc99d3・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m1580z/scripts/instruments/ident/ident.cfg
+宣言：removed_cols=['devcap_s:reliefExp', 'rnd_s:cropDiseasedCount', 'rnd_s:cropHealthMinShare', 'femp_s:oldStruct'] known_extra=['ppower_s:electricityBoostEstQty', 'ppower_s:electricityResidualQty'] tests_delta=9
+腕 a：rc=0 end=2026-12-03 22:51:32
+腕 b：rc=0 end=2026-12-03 22:59:35
+腕 t：rc=0 end=2026-12-03 22:30:56
+腕 s：rc=0 end=2026-12-03 22:48:48
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：018ec92b181cb474
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: 018ec92b181cb474
+[素の 5 種] b5_ia_5.txt 対 b5_20261203_m1568
+  ○ 全行バイト一致（181 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261203_m1568.cost
+  ○ 件数の行 46 本・推定 222.8 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: 018ec92b181cb474
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261203_m1568_ins
+  ○ 全行バイト一致（182 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261203_m1568_ins.cost
+  ○ 件数の行 46 本・推定 223.8 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m1580z/out_ib_10/ins  対  基準 D:/PoB_work/keep_1574/base_ins
+  基準 1371 本・腕 1371 本・バイト一致 1284 本
+  列が消えた表（--removed-cols の宣言・残りの列は全行バイト一致）21 本：devcap_s:reliefExp・femp_s:oldStruct・rnd_s:cropDiseasedCount,cropHealthMinShare
+  既知の揺れの列だけが違う表 66 本：burscan_s:seconds×10・cearn_s:経路の行番号だけ（写して一致 111490 欄）×1・cearn_s:経路の行番号だけ（写して一致 75969 欄）×1・cearn_s:経路の行番号だけ（写して一致 84791 欄）×1・cearn_s:経路の行番号だけ（写して一致 87292 欄）×1・cearn_s:経路の行番号だけ（写して一致 87618 欄）×1・cearn_s:経路の行番号だけ（写して一致 89637 欄）×1・cearn_s:経路の行番号だけ（写して一致 97614 欄）×1・cearn_s:経路の行番号だけ（写して一致 98325 欄）×1・cearn_s:経路の行番号だけ（写して一致 98366 欄）×1・cearn_s:経路の行番号だけ（写して一致 98440 欄）×1・clock_s:worldTotalPerMonth@kind=C×10・cpop_s:経路の行番号だけ（写して一致 234368 欄）×1・cpop_s:経路の行番号だけ（写して一致 235658 欄）×1・cpop_s:経路の行番号だけ（写して一致 237722 欄）×1・cpop_s:経路の行番号だけ（写して一致 239402 欄）×1・cpop_s:経路の行番号だけ（写して一致 246627 欄）×1・cpop_s:経路の行番号だけ（写して一致 252830 欄）×1・cpop_s:経路の行番号だけ（写して一致 256006 欄）×1・cpop_s:経路の行番号だけ（写して一致 257917 欄）×1・cpop_s:経路の行番号だけ（写して一致 273659 欄）×1・cpop_s:経路の行番号だけ（写して一致 276729 欄）×1・dep_s:callerLine×10・flow_s:呼び出し位置だけ×10・ppower_s:electricityBoostEstQty,electricityResidualQty×6
+  ○ 計器の表は恒等（バイト一致 1284・既知の揺れ 66・宣言された増減 21）
+  内訳：共通の表 1371 本＝バイト一致 1284＋既知の揺れ 66＋列が増えた 0＋行が増えた 0＋列が消えた 21＋検算の台本で通った表 0＋宣言の無い違い 0＋その他 0（和 1371）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261203_m1568.txt（タグの行を除く）
+  ○ タグの行以外が一致（5214 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 91 件・新しい 0・外れた 0（基準 rd:D:/PoB_work/wt_m1580z/measurements/ng1568_20261203:m1568）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3349（基準 3340+9 を宣言）・FullLength 7（基準 7）
+  ○ 分けた形：H1 38＋H2 77＋I1 365＋I2 469＋R 2170＝3119（Tests の Category!=FullLength 3119・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等
