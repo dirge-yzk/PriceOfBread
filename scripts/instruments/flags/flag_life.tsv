@@ -171,3 +171,14 @@ MintReserveTargetWeight	1	重み	-	-	-
 NavalFuelPerGauge	0	重み	-	-	-
 EraNavalFuel	0	重み	-	-	-
 ImportPayerLive	0	器	-	-	-
+FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf
+ResearcherFrac	0	器	-	-	-
+ScholarshipTopStage	0	器	-	-	-
+CurrencyReformForgiveShare	1	重み	-	-	-
+TradeCheapSellSubsidy	0	器	-	-	-
+AntiHegemonExtraAlliances	1	重み	-	-	-
+InterestCapitalization	0	器	-	-	-
+PrivilegeFromCrownShare	0	器	-	-	-
+FleetContactPerGdp	1	旗	不明	不明	(1561) c175zf
+SoldierRecruitClassA	1	重み	-	-	-
+NationalizationStateShare	1	重み	-	-	-

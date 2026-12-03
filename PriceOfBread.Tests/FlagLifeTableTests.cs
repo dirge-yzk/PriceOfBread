@@ -9,7 +9,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>旗の寿命の表の番人（(1548) c173zj・裁定の台帳 A026・作者 2026-12-02「旗に寿命」）。
-/// 表 scripts/instruments/flags/flag_life.tsv は Coefficients の public double の欄のうち既定がちょうど 0 か 1 の物を 1 行ずつ持つ。
+/// 表 scripts/instruments/flags/flag_life.tsv は Coefficients の public の欄（double・int・bool・Share）のうち既定がちょうど 0 か 1 の物を 1 行ずつ持つ（(1561) c175zf で int・bool・Share へ広げた＝読み方は DormantIdentityTests の TryToDouble と同じ・bool は false=0・true=1）。
 /// 期待値の出所は表（手で書いた物）で、Coefficients から作らない。日付も波の現在値も読まない（波の番号だけ）。
 /// 新しい旗や係数を既定 0／1 で足したら、表に行を足さない限り赤になる。</summary>
 public class FlagLifeTableTests
@@ -24,8 +24,27 @@ public class FlagLifeTableTests
         return lines.Skip(1).Select(l => l.Split('\t')).ToList();
     }
 
-    private static IEnumerable<FieldInfo> DoubleFields() =>
-        typeof(Coefficients).GetFields(BindingFlags.Public | BindingFlags.Instance).Where(f => f.FieldType == typeof(double));
+    private static bool InPopulation(FieldInfo f) => f.FieldType == typeof(double) || f.FieldType == typeof(int) || f.FieldType == typeof(bool) || f.FieldType == typeof(Share);
+
+    private static IEnumerable<FieldInfo> PopulationFields() =>
+        typeof(Coefficients).GetFields(BindingFlags.Public | BindingFlags.Instance).Where(InPopulation);
+
+    private static double ValueOf(FieldInfo f, Coefficients c)
+    {
+        object o = f.GetValue(c)!;
+        if (o is bool b) return b ? 1.0 : 0.0;
+        Assert.True(UnitValues.TryToDouble(o, out double d), $"「{f.Name}」の値を数で読めない");
+        return d;
+    }
+
+    /// <summary>表の名の集合に対して、既定が 0 か 1 なのに表に無い欄の名（母集合の読み方の本体）。</summary>
+    private static List<string> MissingFrom(IEnumerable<string> tableNames)
+    {
+        var c = new Coefficients();
+        var inTable = new HashSet<string>(tableNames);
+        return PopulationFields().Where(f => { double v = ValueOf(f, c); return v == 0.0 || v == 1.0; })
+            .Select(f => f.Name).Where(n => !inTable.Contains(n)).ToList();
+    }
 
     [Fact]
     public void 表の全ての行の名はCoefficientsにあり既定が表と同じである()
@@ -37,8 +56,8 @@ public class FlagLifeTableTests
         {
             Assert.Equal(6, r.Length);
             var f = typeof(Coefficients).GetField(r[0]);
-            Assert.True(f is not null && f.FieldType == typeof(double), $"表の「{r[0]}」が Coefficients の public double に無い（消した・改名したなら表の行も外す）");
-            double v = (double)f!.GetValue(c)!;
+            Assert.True(f is not null && InPopulation(f), $"表の「{r[0]}」が Coefficients の public の double・int・bool・Share に無い（消した・改名したなら表の行も外す）");
+            double v = ValueOf(f!, c);
             Assert.True(v == double.Parse(r[1]), $"「{r[0]}」の既定が表と違う（表 {r[1]}・今 {v}）＝既定を変えたなら表の行を直す");
         }
     }
@@ -46,11 +65,24 @@ public class FlagLifeTableTests
     [Fact]
     public void 既定が0か1の欄は全て表にある()
     {
-        var c = new Coefficients();
-        var inTable = new HashSet<string>(Rows().Select(r => r[0]));
-        var missing = DoubleFields().Where(f => { double v = (double)f.GetValue(c)!; return v == 0.0 || v == 1.0; })
-            .Select(f => f.Name).Where(n => !inTable.Contains(n)).ToList();
+        var missing = MissingFrom(Rows().Select(r => r[0]));
         Assert.True(missing.Count == 0, "旗の寿命の表に無い欄（既定が 0 か 1）：" + string.Join("・", missing) + "＝表に行（種類・点けた波・期限）を足す");
+    }
+
+    [Fact]
+    public void 母集合はint_bool_Shareの欄も読み表から外した行を不足に出す()
+    {
+        var names = Rows().Select(r => r[0]).ToList();
+        Assert.Empty(MissingFrom(names));
+        // 型ごとに 1 本ずつ（int・bool・Share・double）外した表で不足に出る＝広げる前の読み方（double だけ）では int・bool・Share の 3 本は出ない
+        foreach (string n in new[] { "FleetContactPerGdp", "FactoryBankruptcyEnabled", "NationalizationStateShare", "TargetStockBuffer" })
+        {
+            var f = typeof(Coefficients).GetField(n)!;
+            Assert.True(f is not null && InPopulation(f), $"試験の前提：{n} が母集合の型にある");
+            Assert.True(names.Contains(n), $"試験の前提：{n} が表にある");
+            var missing = MissingFrom(names.Where(x => x != n));
+            Assert.Equal(new[] { n }, missing);
+        }
     }
 
     [Fact]
