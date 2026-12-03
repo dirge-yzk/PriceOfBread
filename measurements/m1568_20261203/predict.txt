@@ -1,0 +1,32 @@
+(1568) 合流（波176）の予言（merge の前にコミットする）
+書き手 Claude Opus 5.5。基点 3383703e5（origin/main と同じ・fetch で確かめた）。基線 m1562（成績表 b5_20261203_m1562・b10_20261203_m1562_ins・b10s11_20261203_m1562_ins〔3 枚とも CR つき〕・NG ng1562_20261203 95 件・INSRAW E:/PoB_work/keep_1562/base_ins・a11 E:/PoB_work/keep_1562/a11・n1 E:/PoB_work/keep_1562/n1）。
+作ったフォルダ：D:/PoB_work/m1568_work・D:/PoB_work/wt_m1568（枝 m1568＝push する木）。この後に作る予定：D:/PoB_work/wt_m1568z（腕 Z の木・detached）・D:/PoB_work/ident_m1568z・D:/PoB_work/m1568d_work（M と S11）・新しい keep（採ったとき）D:/PoB_work/keep_1568（base_ins・a11）。
+
+[0] 入れる順と merge
+- 恒等 c176lo（52713a83e・tests +6）→ 恒等 c176dx（a5e6c14f2・0）→ 注の線 c176zl（065685f88・0）→ 挙動 c176lk（d3179505c・+7）→ 挙動 c176ef（e99a3b5f1・+4）。和 +17＝Tests 3122＋Tests.Ui 230＝3352。
+- 注の線 zl：git diff -w の .cs・.py からコメントの行と空の行を除いた残りは 0 行（merge の前に数えた）＝入れる。
+- 予言する衝突：0（同じファイルの塊は離れている＝DormantIdentityTests lk :109／ef :266・flag_life.tsv lk :187／ef :32・EconomyStep.cs lo :1815／ef :1859 :1900・Simulation.cs lo のレシピの行／zl :2289）。
+- 消す名前（★(773)）：dx（UnionRepression・FloorOf・OpenForces・PortCapitalNeed の移し・Freight・BuyShipFuel の引数ほか）と lo（Catalog.LaborPerOutput・FarmLaborPerOutput・Simulation の別名）を、他の 4 本の差分の + 行で数えた＝0（lo の 45 は lo 自身の新しい口）。
+- WriterRatchetTests：lk だけが 13 行を取り直した。ef は 1 種 40 四半期（1783〜1793）では電力の発見が無い＝効かない・lo・dx・zl は恒等〈推〉＝合わせた木で表は lk の値のまま緑の予言。赤なら合わせた木でそのクラスだけ回して実測を写す（★(749)・線の値は採らない）。
+
+[1] ⓪ 合わせた木のフルスイート（挙動の線がある＝単独で回す）
+- 予言：Tests 3122＋Tests.Ui 230＝3352 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 4/4・savetest OK・leakhunt 違反 0。
+- lo の v の高（線の FullLength の記録が 2 本の同時の走行で上書きされ〈合格 4〉の裏づけが無い）は、この ⓪（lo を含む合わせた木の FullLength）で晴らす。
+- 赤が出うる所：lk の軌道で動く試験と ef の電化の試験の組・dx の消した名を lo の新しい試験が使うか（0 と数えた）。
+
+[2] 腕 Z（恒等の判定・ただ 1 つ）
+- 木：⓪ の木に、挙動の線の 2 つの旗を旧へ戻す 1 コミット（TradeBuyFillsStockGap 1→0・ElecFillIrreversibility 0→1.0）を足した木（push しない・detached）。
+- 宣言：--tests-delta 17 --saveleak --ng --stage2（lk が計器 InstrumentsBuyShadow・Capskip・Tradeskip に、dx が InstrumentsTransport・InstrumentsDiscontent に触る＝段 2）。--added-tables・--grown-ok・--removed-tables・--cost-allow・--rewritten-tables は 5 本とも無し。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種の成績表が m1562 と全行一致（名乗り行を除く）・.cost の件数の行が一致・計器の表が INSRAW とバイト一致＋既知の揺れ・注視の表が一致・NG 95（新 0・外 0）・3352＋4・savetest・leakhunt。
+- 外れうる所：dx の S06-024/025（Fiscal の述語の括り出し）・S03-032（sharedDiv）・S03-018（説明の行）・lo の ×Nutrition（×1.0）・lk の BuyPriceQty の旗 0 の枝（同じ字）。外れたら式や順を組み替えた恒等の線（lo・dx）を外した木で Z と M を 1 回だけ起こし直す。
+
+[3] M（計器つき 10 種・合わせた木の旗の既定）と S11（種 11〜20・100 表＝measurements/m1528_20261202/s11_tables.txt）
+止める線の段（採否に使う・上書き 1④＝作者 2026-12-03「それでよい」で推奨を採った）：
+- 保留にするのは：破綻（未完走・クラッシュ）・非有限・保存則・発散（1e10 倍）だけ＝予言 0（M・S11）。
+- 単体の機構の試験：lk（TradeBuyFillsStockGapTests L1a×2・L1b×2・L2・BuyPriceQtyCopyTests 2・CapSkip T1〜T7）・ef（ElecFillLockOffTests T1〜T4）・lo（LaborPerOutputOfTests 6）＝⓪ で赤 0。
+- 推定の計算量 ≦248.5 秒：M 215〜235 秒・S11 215〜237 秒の予言（基線 M 229.2・S11 230.8。lk は (1550) の pd＋lk の木で約 −9 秒・WriterRatchet の実測も成約の反復が減る側・ef は 0 秒・恒等の線は 0）。
+記録の段（採否に使わない・100 倍・空洞化・史実の桁の外れは先頭に書いて採る）：
+- lk（rec_tf・boom2・rec_lk・lk＋ef の和として読む）：R1 30〜100（基線 8）・R2（基線 3）は増える向き〈推〉・名目の急騰 M 150〜200（67）・S11 90〜130（42）・実質の急騰 M 80〜220（75）・R5 15〜40（7）・在庫÷目標の帯 0.8〜1.25 が増え ＜0.5 が減る。
+- ef（elec_lock_read.py・電力の最初の発見が両側で同じ年の種だけ・picked の国だけ）：下がった国×四半期は増える・正の平均は下がる・正の件数はほぼ同じ。lk が軌道を動かすので発見の年がずれた種は読まない。
+- 空洞化 1/10 未満の件ごとの振り分け（基線の同じ種で同じ州が 1/4 未満なら〈元からの弱さ〉・種 1〜10 は keep_1562/base_ins・種 11〜20 は keep_1562/a11）・1 四半期 100 倍（㊳ を含む）・名目 GDP 0 の続き・英の国債の不履行の種の数（m1562：M 1/10・S11 1/10）・電力の発見の種の数（m1562：M 1/10・S11 4/10）・NG の新と外・成績表の行の違い・価格水準の最大・戦争の最長・home_break。
+- 2 本の挙動の線を同時に入れるので、成績表の違いの帰属は分けない（保留の判定に要る時だけ 1 本ずつ旗 0 の腕）。
