@@ -2047,7 +2047,14 @@ public sealed class Simulation
         var c = World.Coef;
         double baseline = 0.0; foreach (var ar in World.Regions) baseline += ar.AnchorPopulation;   // 錨 0（植民地格の州だけの国）でも飛ばさず門は下の capacity〔履歴 Simulation.cs#271〕
         double litSum = 0, healthSum = 0, foodMet = 0, foodNeed = 0;
-        foreach (var p in World.AllPops()) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; }
+        // (1575) S04-053 州の食の和も同じ環で取り、州の食料充足の平滑（SmoothRegionalFoodFill）が使う（POP をもう 1 周しない・国の和は旧と同じ順に足す）
+        var regionFoodRaw = new double[World.Regions.Count];
+        for (int ri = 0; ri < World.Regions.Count; ri++)
+        {
+            double rMet = 0, rNeed = 0;
+            foreach (var p in World.Regions[ri].Pops) { litSum += p.Literacy * p.Size; healthSum += p.HealthFill * p.Size; foodMet += p.FoodMet; foodNeed += p.FoodNeed; rMet += p.FoodMet; rNeed += p.FoodNeed; }
+            regionFoodRaw[ri] = rNeed > 1e-9 ? PoliticalQuantities.Clamp01(rMet / rNeed) : 1.0;
+        }
         double healthcare = World.SocialSecurity * World.FiscalFundingRatio.Value;   // 社会保障(充足率で減衰)＝財政不足で医療→人口増が鈍る。医者が要るは下の医者の役務の門だけが持つ（思想⑨・(1222) K03 の識字の項の削除を (1227) で焼いた）
         double doctorCare = healthSum / pop;   // 医者の役務（医療財）の消費＝乳児死亡の低下。医者が居ない/買えない社会は人口が伸びにくい
         // 実医療財の消費(HealthFill)の扱い。〔履歴 Simulation.cs#272〕
@@ -2243,19 +2250,25 @@ public sealed class Simulation
         if (Instruments.On) Instruments.PopCloseRegion(null);   // Instruments〔履歴 Simulation.cs#313〕
         World.DiagBirths += diagBirths; World.DiagDeaths += diagDeaths + famineDead;   // diagBirths〔履歴 Simulation.cs#314〕
         World.PopulationDelta += net + ghostDeaths - (birthsSuppressed ? net : 0.0) - famineDead;   // 人口保存：意図netに①クランプで起き得なかった幽霊死ghostDeathsを差し戻し②ガードで実出生0の時はnetを引く③飢えの上乗せで実際に減った人数を引く。実Size減と一致
-        SmoothRegionalFoodFill(c);   // 州の食料充足の平滑（移民の飢饉の押し出し・州反乱・派閥の危機が読む）
+        SmoothRegionalFoodFill(c, regionFoodRaw);   // 州の食料充足の平滑（移民の飢饉の押し出し・州反乱・派閥の危機が読む）
     }
 
     /// <summary>
     /// 州の食料充足（Region.FoodFill）の平滑＝穀倉の備蓄（餓死は数ヶ月の持続的欠乏で起きる）。〔履歴 Simulation.cs#315〕
     /// </summary>
-    private void SmoothRegionalFoodFill(Coefficients c)
+    private void SmoothRegionalFoodFill(Coefficients c, double[]? rawByRegion = null)
     {
-        foreach (var region in World.Regions)
+        for (int ri = 0; ri < World.Regions.Count; ri++)
         {
-            double met = 0, need = 0;
-            foreach (var p in region.Pops) { met += p.FoodMet; need += p.FoodNeed; }
-            double raw = need > 1e-9 ? PoliticalQuantities.Clamp01(met / need) : 1.0;
+            var region = World.Regions[ri];
+            double raw;
+            if (rawByRegion is not null && ri < rawByRegion.Length) raw = rawByRegion[ri];   // (1575) S04-053 人口の歩の頭で取った値
+            else
+            {
+                double met = 0, need = 0;
+                foreach (var p in region.Pops) { met += p.FoodMet; need += p.FoodNeed; }
+                raw = need > 1e-9 ? PoliticalQuantities.Clamp01(met / need) : 1.0;
+            }
             region.FoodFill = PoliticalQuantities.Toward(region.FoodFill, raw, c.FoodFillSmoothing);   // 州の食料充足を平滑（穀倉の備蓄＝餓死は数ヶ月の持続的欠乏で起きる）
         }
     }
