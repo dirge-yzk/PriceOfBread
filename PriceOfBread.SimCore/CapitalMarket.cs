@@ -8,8 +8,7 @@ public static class CapitalMarket
     private const double BondConfMin = 0.2;
 
     internal static double Headroom(Coefficients c, World w)
-        => c.CapitalHeadroomFromReturn > 0 ? c.CapitalIndTarget * w.ModernizeReturnShare()
-                                           : System.Math.Max(0, c.CapitalIndTarget - w.MeanIndustrialization);
+        => c.CapitalIndTarget * w.ModernizeReturnShare();
 
     public static void Step(IReadOnlyList<Simulation> nations, Coefficients c)
     {
@@ -73,7 +72,7 @@ public static class CapitalMarket
             if (w[i].Explain is { } exCap)
             {
                 exCap.Reset("CapitalReturn");
-                exCap.Add("CapitalReturn", "工業化の伸びしろ（信用でゲート）", headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr));
+                exCap.Add("CapitalReturn", "設備の収益の持ち分（信用でゲート）", headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr));
                 exCap.Add("CapitalReturn", "政策金利（高金利通貨への資本移動）", c.PolicyRateCapitalDraw * w[i].InterestRate * cr);
             }
         }

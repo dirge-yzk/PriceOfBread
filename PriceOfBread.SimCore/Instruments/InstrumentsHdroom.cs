@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 namespace PriceOfBread.SimCore;
 
+// (1588) c180hb 旗 CapitalHeadroomFromReturn の焼き込みで列 flag を消した（旧と新の列は残す）。
 // (1581) c179hr 計器 hdroom_s（国×CapitalMarket.Step の呼び＝四半期に 1 回）：同じ盤面で外資の余地の旧の式 max(0, 目標−国の平均の工業化度) と
 // 新の式 目標×（州の設備の収益の持ち分の重みつき平均）を並べる。力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない。
 // 旧と新は計器が自分で数える（事前登録 measurements/m1581_20261204_prereg_hr.txt の文から書いた＝CapitalMarket.Headroom・World.MeanIndustrialization・
@@ -8,7 +9,7 @@ namespace PriceOfBread.SimCore;
 // エンジンから受けるのは呼びの点の値（吸収・信用の門・政策金利の項・エンジンが使った余地×吸収・ret）だけ。
 public static partial class Instruments
 {
-    internal const string HdroomHeaderText = "quarter\tyear\tnation\tflag\ttarget\tmeanTotInd\theadroomOld\tshareW\teligibleCount\tweightSum\theadroomNew"
+    internal const string HdroomHeaderText = "quarter\tyear\tnation\ttarget\tmeanTotInd\theadroomOld\tshareW\teligibleCount\tweightSum\theadroomNew"
         + "\tabsorb\tgate\tpolicyTerm\theadroomUsedAbs\tret";
 
     [System.ThreadStatic] static System.Text.StringBuilder? _hdroomBuf;
@@ -61,7 +62,7 @@ public static partial class Instruments
         _hdroomBuf ??= new();
         var h = HdroomCount(w, cfg);
         var ci = System.Globalization.CultureInfo.InvariantCulture;
-        _hdroomBuf.Append(w.Year.ToString(ci)).Append('\t').Append(NameOf(w)).Append('\t').Append(HdroomR(cfg.CapitalHeadroomFromReturn))
+        _hdroomBuf.Append(w.Year.ToString(ci)).Append('\t').Append(NameOf(w))
             .Append('\t').Append(HdroomR(cfg.CapitalIndTarget)).Append('\t').Append(HdroomR(h.MeanTotInd)).Append('\t').Append(HdroomR(h.Old))
             .Append('\t').Append(HdroomR(h.ShareW)).Append('\t').Append(h.Eligible.ToString(ci)).Append('\t').Append(HdroomR(h.WeightSum)).Append('\t').Append(HdroomR(h.New))
             .Append('\t').Append(HdroomR(absorb)).Append('\t').Append(HdroomR(gate)).Append('\t').Append(HdroomR(policyTerm))
