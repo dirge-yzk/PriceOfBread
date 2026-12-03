@@ -827,7 +827,7 @@ public sealed partial class InternationalMarket
                 sellers.Add(new Seller(t, lp, availS));
             }
             if (sellers.Count == 0) { ts?.NoSellers(g); continue; }
-            sellers.Sort((a, b) => a.Price != b.Price ? a.Price.CompareTo(b.Price) : string.CompareOrdinal(tr[a.Node].r.Name, tr[b.Node].r.Name));
+            sellers.Sort(static (a, b) => a.Price != b.Price ? a.Price.CompareTo(b.Price) : a.Node.CompareTo(b.Node));   // (1575) S07-053 同値は節の番号（州の番号）の順＝名の文字の比べをやめた
             if (ts is not null) { ts.GoodBegin(sellers.Count); for (int s0 = 0; s0 < sellers.Count; s0++) ts.AddSeller(sellers[s0].Node, sellers[s0].Price); ts.SellerSide(tr, tc, lpOf, mktOf, g, milGood, milExportAcc); }
 
             bool[]? cheapAfter = null;
@@ -853,7 +853,7 @@ public sealed partial class InternationalMarket
                 if (lpB > 1e-9) buyers.Add((t, lpB));
             }
             if (buyers.Count == 0) continue;
-            buyers.Sort((x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : string.CompareOrdinal(tr[x.Node].r.Name, tr[y.Node].r.Name));
+            buyers.Sort(static (x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : x.Node.CompareTo(y.Node));   // (1575) S07-053 同上
             if (swSec is not null) { TimeListsTicks += swSec.ElapsedTicks; swSec.Restart(); CntGoods++; CntBuyers += buyers.Count; }
             var costC = Cost; costC[CostLedger.ClearingRows] += buyers.Count;
             long nEvalLB = 0;
