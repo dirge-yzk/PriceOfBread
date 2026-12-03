@@ -2,6 +2,8 @@
 TargetStockBuffer	1	重み	-	-	-
 DesiredInventoryCover	1	重み	-	-	-
 TargetStockByDemand	1	旗	167	169	618f816b4 (1510)
+PriceSupplyImportOnce	0	器	-	-	(1479) c160im・(1576) c178im
+PriceDemandExportOnce	0	器	-	-	(1576) c178im
 TargetStockFloor	1	重み	-	-	-
 CatchupAbsorptionBlend	1	重み	-	-	-
 InnovationEliteSubstitute	1	重み	-	-	-

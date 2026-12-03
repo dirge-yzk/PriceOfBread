@@ -15,11 +15,13 @@ public class PriceSupplyImportOnceImTests
 
     private sealed record Board(double P, double I, double S, double D, double X = 0, double Mult = 1.0);
 
-    private static (Simulation sim, Good g) Make(double flag, Board b)
+    /// <summary>盤面を置く。ex＝<see cref="Coefficients.PriceDemandExportOnce"/>（(1576) c178im・T1〜T9 は 0＝im の旗だけを見る・T10〜T12 が両方を置く）。</summary>
+    private static (Simulation sim, Good g) Make(double flag, Board b, double ex = 0)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
         c.PriceSupplyImportOnce = flag;
+        c.PriceDemandExportOnce = ex;
         var g = r.Goods.First(x => x.Tier != GoodTier.Service && x.RefPrice > 0);
         foreach (var x in r.Goods) { var m0 = r.Markets[x.Id]; m0.LastDemand = 0; m0.LastProduced = 0; }   // 他の財は死んだ財（動かさない）
         var m = r.Markets[g.Id];
@@ -31,9 +33,9 @@ public class PriceSupplyImportOnceImTests
     private static double Dev(Simulation sim, Good g) => sim.World.Region.Markets[g.Id].Price / (g.RefPrice * sim.World.Region.PriceLevel);
 
     /// <summary>盤面を置いて StepDay(30) を n 回回した値÷参照。</summary>
-    private static double Run(double flag, Board b, int n)
+    private static double Run(double flag, Board b, int n, double ex = 0)
     {
-        var (sim, g) = Make(flag, b);
+        var (sim, g) = Make(flag, b, ex);
         for (int t = 0; t < n; t++) MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
         return Dev(sim, g);
     }
@@ -180,5 +182,40 @@ public class PriceSupplyImportOnceImTests
     {
         double x1 = Run(1, B9, Months);
         Near(Rest(B9, 60), x1, 0.02, "旗 1・供給 60（産出 30＋備蓄 30）の止まる所");
+    }
+
+    // (1576) c178im 2 の⑨ の番人（旗 PriceDemandExportOnce）：清算は出た輸出を Stock から引き、同じ量を LastExport に積む（BilateralMarket.cs の `msA.Stock -= qA; msA.LastExport += qA;`）。
+    // 値の式は需要の側（demandRaw＝需要＋LastExport）で輸出を数える＝旗 0 の備蓄の項（清算で引かれた後）は同じ量を供給の側でもう 1 度数える（窓＝産出＋備蓄＜需要の州）。
+    // 旗 1＝備蓄の項に LastExport を戻す（輸出の前の備蓄）＝輸出は需要の側の 1 度だけ。期待は手で解いた止まる所（Rest）から作る。
+    // 突然変異（measurements/m1576_20261203/mutation.txt）：μ6 ⑨ の項を外す→T10・T12 赤／μ7 X を flowIn にも足す→T11・T12 赤／μ8 需要の側で直す→T10・T11・T12 赤。
+    private static readonly Board BX = new(P: 50, I: 0, S: 20, D: 100, X: 30);     // 窓：産出 50＋備蓄 20＜需要 100・出た輸出 30（輸出の前の備蓄は 50）
+    private static readonly Board BO = new(P: 120, I: 0, S: 50, D: 100, X: 30);    // 窓の外：産出が需要を覆う（供給＝産出）
+
+    [Fact]
+    public void T10_輸出の窓の州は輸出の前の備蓄で止まる()
+    {
+        double x1 = Run(1, BX, Months, ex: 1);
+        Near(Rest(BX, 100), x1, 0.02, "⑨ 旗 1・供給 100（産出 50＋備蓄 20＋出た輸出 30）・需要の側 130 の止まる所");
+        double x0 = Run(1, BX, Months, ex: 0);
+        Near(Rest(BX, 70), x0, 0.02, "⑨ 旗 0・供給 70（輸出を備蓄からも引いた後）の止まる所");
+        Assert.True(x0 > x1, $"⑨ 旗 0 の値 {x0:R} が旗 1 の値 {x1:R} を超えない（旗 0 は輸出を 2 度＝値が高い）");
+    }
+
+    [Fact]
+    public void T11_窓の外は旗で変わらず輸出は需要の側で1度だけ値に映る()
+    {
+        double a = Run(1, BO, 3, ex: 1), b = Run(1, BO, 3, ex: 0);
+        Assert.Equal(b, a);   // 供給＝max(産出 120, …)＝120 のまま（備蓄の項は min で需要 100 に切られる）
+        double c = Run(1, BO with { X = 0 }, 3, ex: 1);
+        Assert.True(a > c, $"輸出 30 の州の値 {a:R} が輸出の無い州の値 {c:R} を超えない（需要の側の 1 度が消えた）");
+    }
+
+    [Fact]
+    public void T12_再輸出の州は輸入も輸出も1度だけ()
+    {
+        double both = Run(1, B5, Months, ex: 1);
+        Near(Rest(B5, 50), both, 0.02, "im 1・⑨ 1・供給 50（備蓄 20＋出た輸出 30＝着いた 50）の止まる所");
+        double exOnly = Run(0, B5, Months, ex: 1);
+        Near(Rest(B5, 100), exOnly, 0.02, "im 0・⑨ 1・供給 100（流入 50＋備蓄 20＋出た輸出 30）の止まる所");
     }
 }
