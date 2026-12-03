@@ -147,6 +147,14 @@ public class FactorySlotTests
         double given = FactoryEquipment.DistributeSlots(r, w.Coef, 0.1, null);
         Assert.Equal(0.0, ps[0].Scale, 12);
         Assert.Equal(given, ps[1].Scale, 12);
+        // 投入の充足が部分的なら重みは 利幅×充足（0.25 : 1 → 0.2 : 0.8）
+        var w4 = Make(37, 1).World;
+        var (r4, hs) = Four(w4);
+        hs[0].SmoothedMargin = 1.0; hs[0].LastInputFill = 0.25;
+        hs[1].SmoothedMargin = 1.0; hs[1].LastInputFill = 1.0;
+        double g4 = FactoryEquipment.DistributeSlots(r4, w4.Coef, 0.1, null);
+        Assert.Equal(0.2 * g4, hs[0].Scale, 12);
+        Assert.Equal(0.8 * g4, hs[1].Scale, 12);
         // 重みの和が 0（全員が利幅 0）なら候補に等分
         var w2 = Make(37, 1).World;
         var (r2, qs) = Four(w2);
