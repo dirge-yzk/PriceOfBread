@@ -130,7 +130,7 @@ EOP
   d="$(stage1 "$T/mu_$1.sh")"
   if [ -n "$d" ]; then echo "$1 $2：赤を確認（段 1）← $d"; else echo "$1 $2：緑のまま（穴）"; rc=1; fi
 }
-mut μ3 "fixed28 から 1 クラス落とす" ' DerivedValueRatchetTests"' '"'
+mut μ3 "fixed28 から 1 クラス落とす" ' DerivedValueRatchetTests RetiredNameRosterTests"' ' DerivedValueRatchetTests"'
 if [ -n "${ART:-}" ] && [ -n "${H_fixed28:-}" ] && [ -f "$T/mu_μ3.sh" ]; then
   n=$(cnt "$( . "$T/mu_μ3.sh"; pob_filter fixed28)")
   if [ "$n" != "$H_fixed28" ]; then echo "μ3 fixed28 から 1 クラス落とす：赤を確認（段 2）← 関数 $n≠手書き $H_fixed28"; else echo "μ3：段 2 は緑のまま（穴）"; rc=1; fi
