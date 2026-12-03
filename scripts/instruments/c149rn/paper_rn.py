@@ -21,6 +21,6 @@ for s in range(SB, SB + N):
         for r in rn: byq[r['quarter']] = byq.get(r['quarter'], 0) + num(r['alliesCount'])
         pairs = [v / 2 for v in byq.values()]
         amax = f'{max(pairs, default=0):g}'; amean = f'{(sum(pairs) / len(pairs) if pairs else 0):.2f}'
-        crop = str(sum(1 for r in rn if num(r['cropDiseasedCount']) > 0))
+        crop = str(sum(1 for r in rn if num(r.get('cropDiseasedCount', '0')) > 0))
     print('\t'.join(str(x) for x in [s, len(inv), sum(r['submitted'] == '1' for r in inv), sum(r['civilWarFlag'] == '0' for r in wars), sum(r['civilWarFlag'] != '0' for r in wars),
         f"{sum(num(r['calls']) for r in we):g}", f"{sum(num(r['evals']) for r in we):g}", f"{sum(num(r['r_ok']) for r in we):g}", f'{mut:g}', f'{push:g}', amax, amean, crop]))
