@@ -1,0 +1,12 @@
+# m1560 突然変異の記録（c175rt・(1560)・署名 Sonnet 5.5）。手順：使い捨ての変更を 1 本ずつ当て、足した試験だけを回し、git checkout で戻す（コミットしない）。赤＝足した試験が失敗。
+# 番号	当てた変更（ファイル）	結果	赤になった試験
+M13a	0 へ戻す行 `st.CnRows = st.CnBound = 0; st.CnDesired = st.CnDemand = 0;` を消す（SimCore/Instruments/Instruments.cs）	赤	消費の予算の拘束の列は四半期の和と0への戻しと月の数の割り算で手で置いた注入量と合う
+M13b	`st.CnRows += rows; st.CnBound += bound;` を代入に（Instruments.cs）	赤	同上
+M13c	消費の希望額の月の割り算 `st.CnDesired / cm` を外す（Instruments.cs）	赤	同上
+M14a	TrPair の鍵から売り手と買い手の国名を外す（SimCore/Instruments/InstrumentsTransport.cs）	赤	経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる
+M14b	経路の行の買い手の国名を売り手の国名で出す（InstrumentsTransport.cs）	赤	同上
+M14c	(未実施) 国名を持ち主の替わりの前の名で固定する：M14b と同じ型（行の国名が持ち主に追随しない）＝M14b で代える	-	-
+M14s	銀の平価：旗 2 の票を薄い側の額から w1（金鉱の需要）に（SimCore/MultiNationSim.cs の wState）	赤	旗2の注入は計器の自走査のAプライムと一致し…（旗 0・値 1 の試験も赤＝合計 2 本）
+M14t	旗 0 の枝を A′ にする（demandWeighted を常に true）	赤	旗0は等しい重みの値と一致し_値1は値2と同じAプライムになる
+M14u	値 1 だけ w1 にする	赤	同上
+M15	M1'（上の m1555 の mutations.txt に追記）	赤	陸路は貿易の経路の表と一致し…（RouteKmTests・既存）

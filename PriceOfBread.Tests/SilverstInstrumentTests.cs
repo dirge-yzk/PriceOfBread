@@ -53,6 +53,60 @@ public class SilverstInstrumentTests
             finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
         }
 
+        /// <summary>(1560) 銀の平価の注入（<c>World.SilverGoldRatio</c>）を、計器の自走査の返す A′（<c>SilverstEnd</c> の <c>RelRef</c>・薄い側の額の票）と、試験が自分で組んだ等しい重みの値で確かめる。
+        /// 四半期を回した直後の市場は注入の時点から動かない前提（実測で一致を確かめている＝食い違えば赤）。旗 0＝等しい重み・旗 1＝旗 2＝A′。
+        /// （旧の silverwt_s の突き合わせ〔(1554) で表ごと消した〕の独立な部分＝エンジンの票と自走査の突き合わせの書き直し）。</summary>
+        static List<(double Ratio, double RelRef, double RelW1, double Equal)> Injections(double flag, int quarters = 3)
+        {
+            var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients { SilverParityDemandWeighted = flag });
+            var list = new List<(double, double, double, double)>();
+            double refAg = Catalog.RefPrices[Catalog.SilverId], refAu = Catalog.RefPrices[Catalog.GoldOreId];
+            for (int q = 0; q < quarters; q++)
+            {
+                sim.StepQuarter();
+                double ratio = sim.Nations[0].World.SilverGoldRatio;
+                Assert.All(sim.Nations, n => Assert.Equal(ratio, n.World.SilverGoldRatio));   // 全ての国が同じ比を受ける
+                var agg = Instruments.SilverstEnd(sim, false, 900 + q);
+                double lnSum = 0; int cnt = 0;   // 等しい重み＝live な州の価格比の対数の平均（試験が自分で選ぶ）
+                foreach (var r in sim.Nations.SelectMany(n => n.World.Regions).Where(Live))
+                { lnSum += Math.Log(r.Markets[Catalog.SilverId].Price / r.Markets[Catalog.GoldOreId].Price); cnt++; }
+                Assert.True(cnt >= 3, "前提が崩れた：生きた州が 3 つ無い");
+                list.Add((ratio, agg.RelRef, agg.RelW1, Math.Exp(lnSum / cnt) / (refAg / refAu)));
+            }
+            return list;
+        }
+        static bool Close(double a, double b, double tol = 1e-12) => Math.Abs(a / b - 1) <= tol;
+
+        [Fact]
+        public void 旗2の注入は計器の自走査のAプライムと一致し_w1とも等しい重みとも違う()
+        {
+            var on = Injections(2.0);
+            bool differs = false;
+            foreach (var (ratio, relRef, relW1, equal) in on)
+            {
+                Assert.True(Close(ratio, relRef), $"旗 2：注入 {ratio:R} と自走査の A′ {relRef:R}");
+                if (Math.Abs(ratio / relW1 - 1) > 1e-6 && Math.Abs(ratio / equal - 1) > 1e-6) differs = true;
+            }
+            Assert.True(differs, "前提が崩れた：この盤面では A′ が w1 か等しい重みと同じで、試験が値 2 とほかを区別しない");
+        }
+
+        [Fact]
+        public void 旗0は等しい重みの値と一致し_値1は値2と同じAプライムになる()
+        {
+            var off = Injections(0.0); var one = Injections(1.0); var two = Injections(2.0);
+            bool aDiffersFromEqual = false, notW1 = false;
+            for (int i = 0; i < off.Count; i++)
+            {
+                Assert.True(Close(off[i].Ratio, off[i].Equal), $"旗 0：注入 {off[i].Ratio:R} と等しい重み {off[i].Equal:R}");
+                Assert.Equal(two[i].Ratio, one[i].Ratio);                          // 値 1 と値 2 は全ビット同じ（w1 の枝は無い）
+                Assert.True(Close(one[i].Ratio, one[i].RelRef), $"値 1：注入 {one[i].Ratio:R} と A′ {one[i].RelRef:R}");
+                if (Math.Abs(one[i].Ratio / off[i].Ratio - 1) > 1e-6) aDiffersFromEqual = true;
+                if (Math.Abs(one[i].Ratio / one[i].RelW1 - 1) > 1e-6) notW1 = true;
+            }
+            Assert.True(aDiffersFromEqual, "前提が崩れた：旗 0 と値 1 の注入が同じで、旗の効きを区別していない");
+            Assert.True(notW1, "前提が崩れた：値 1 の注入が w1 の rel と同じで、w1 の枝が消えたことを確かめていない");
+        }
+
         [Theory]
         [InlineData(0.0)]
         [InlineData(1.0)]
