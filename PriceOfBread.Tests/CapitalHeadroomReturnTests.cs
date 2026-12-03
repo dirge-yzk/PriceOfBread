@@ -106,7 +106,7 @@ public class CapitalHeadroomReturnTests
                 if (Math.Abs(D("headroomOld") - D("headroomNew")) > 1e-3) differ++;
                 rows++;
             }
-            Assert.True(rows >= 3, $"対照：hdroom_s の行が {rows}（3 未満）");
+            Assert.True(rows >= 3 * Quarters, $"対照：hdroom_s の行が {rows}（3 国×{Quarters} 四半期＝{3 * Quarters} 未満）");
             Assert.True(differ >= 1, "対照：旧と新の列が全ての行で同じ（旗を区別しない）");
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }

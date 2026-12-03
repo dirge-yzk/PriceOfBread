@@ -32,6 +32,9 @@ public class IndustrializationReaderTests
     ];
 
     // ---- J9 対称：旗を読む行が IsPlayer を読まない ---------------------------------------------------------------------
+    // 点火したが旧の枝がまだ残る旗（焼き込みの線で J9 ごとこの表から外す）＝表 Flags が空でも J9 が見張り続ける（(1581) 反証役の指摘 1）
+    private static readonly string[] LiveFlags = ["CapitalHeadroomFromReturn"];
+
     [Fact]
     public void 旗を読む行は_プレイヤーかどうかを読まない()
     {
@@ -41,7 +44,7 @@ public class IndustrializationReaderTests
             {
                 int c = line.IndexOf("//", StringComparison.Ordinal);
                 string code = c >= 0 ? line[..c] : line;
-                if (code.Contains("IsPlayer") && Flags.Any(code.Contains))
+                if (code.Contains("IsPlayer") && Flags.Concat(LiveFlags).Any(code.Contains))
                     Assert.Fail($"{Path.GetFileName(f)}: 旗と IsPlayer が同じ行にある（AI とプレイヤーは同じ式を通る）: {code.Trim()}");
             }
     }

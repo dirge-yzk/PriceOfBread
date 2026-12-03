@@ -103,3 +103,11 @@
 - PolicyRateCapitalDraw（CapitalMarket.cs:72・:77）＝金利の項・余地とは足し算の別の項。
 - SelfPlay.cs:306・:408・:1076 は ModernizeReturnShare を国庫の近代化の配分の信号に読む＝国庫のお金。外資（民間の外のお金）とは動かすお金が別＝同じ信号を別の主体が読む形で、同じ効きの二重の計上ではない〈推〉。
   民間の国内の投資（EconomyStep の InvestmentReturn）も同じ核の収益を読む＝同じく別のお金。
+
+== 13 追記（後半・腕の前の反証役の点検の反映・フルスイートの前・結果を見る前）==
+反証役の指摘は高 0・中 0・低 4。反映した物と、反映しない物の理由。
+- 低1（J9 の表が空で何も見張らない）：反映。IndustrializationReaderTests に LiveFlags（点火したが旧の枝が残る旗＝CapitalHeadroomFromReturn）を足し、J9 は Flags と LiveFlags の和を見る。焼き込みの線で LiveFlags ごと外す（申し送り）。J1 の Assert（表 Flags の旗が既定 0）は変えない。
+- 低2（CapitalMarket.cs:76 の Explain の表示名と Coefficients.p03_debt_money.cs:128 の注が旗 1 の中身と食い違う）：この線では反映しない。理由＝Explain の字は指示の〈入れない物〉（画面の回）・p03 はこの線の持ち主のファイルではない（CapitalIndTarget の作り直しは資本の作り直しの持ち物）。焼き込みの線への申し送り 2 か所として書く。
+- 低3（paper_hr.py arm が新の余地 0 と適格 0 の国を数えない）：反映。年ごとの行に〈新の余地 0 の国（種中央値）〉〈適格 0 の国（種中央値）〉を足した。合成の 3 行の表で 1・1 を数えることを確かめた。記録の列で門ではない。
+- 低4（G4a の行の下限 3 が緩い）：反映。下限を 3 国×Quarters（＝9）にした。対照の件数の下限を強める向きだけ（機構の Assert は変えない）。
+- 腕 Z の宣言は変わらない（--added-tables hdroom_s --tests-delta 6）。試験の本数は増えない（J9 と G4a は同じ Fact と Theory の中の変更）。

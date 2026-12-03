@@ -46,6 +46,7 @@ def arm(d, ss):
     bad = 0; seen = 0
     for y in YEARS:
         flips, oldm, newm, nn, majors = [], [], [], [], {}
+        z0, e0 = [], []
         for s in ss:
             p = os.path.join(d, f"hdroom_s{s}.tsv")
             if not os.path.exists(p): continue
@@ -63,10 +64,12 @@ def arm(d, ss):
             mo = sum(ro) / len(ro); mn = sum(rn) / len(rn)
             flips.append(sum(1 for a, b in zip(ro, rn) if (a > mo) != (b > mn)))
             nn.append(len(ro))
+            z0.append(sum(1 for r in q if float(r[ix['headroomNew']]) <= 0)); e0.append(sum(1 for r in q if float(r[ix['eligibleCount']]) <= 0))
         if not flips: print(f"{y}\t行なし"); continue
         print(f"{y}\t種 {len(flips)}\t国 {st.median(nn):.0f}\t入れ替わる国（種中央値）{st.median(flips):.1f}\t幅 {min(flips)}〜{max(flips)}\t"
               f"旧の余地の中央 {st.median(oldm):.3f}\t新の余地の中央 {st.median(newm):.3f}\t"
-              + " ".join(f"{m}={st.median(a for a, _ in v):.2f}/{st.median(b for _, b in v):.2f}" for m, v in majors.items()))
+              f"新の余地 0 の国（種中央値）{st.median(z0):.1f}\t適格 0 の国（種中央値）{st.median(e0):.1f}\t"
+              +" ".join(f"{m}={st.median(a for a, _ in v):.2f}/{st.median(b for _, b in v):.2f}" for m, v in majors.items()))
     # 計器の一致：エンジンが使った余地（吸収を掛けた後）＝旗の側の計器の値×吸収
     for s in ss:
         p = os.path.join(d, f"hdroom_s{s}.tsv")
