@@ -1,0 +1,17 @@
+(1574) 合流（波177）の予言（merge の前にコミットする・2026-12-03・書き手 Opus 5.5）
+
+[0] 入れる線と外す線（予言の時点の決め）
+  入れる：恒等 c177ir (1570)・c177eb (1571)・c177fb (1572)・道具 c177zk (1573)・c177s2 の 0 の⑲ f51bea663（試験だけ・--tests-delta 0）を cherry-pick。
+  外す（保留）：挙動 c177s2 (1569) のデータ 575cfebd8・試験 ca06f802d・WriterRatchet の 6 行 e7325a166（データの木の実測＝基線の木で赤になる）・㊴ の種 2bf902db6（s2 が無ければ要らない）。
+    理由：線が報告した予言の外の機構の試験の赤 ServiceEconomyTests.労働市場は清算し賃金は値幅に収まり労働者は収入を得る（FullChain の盤面で工員の層 450→1・種 1〜12 の全て）。
+    ⓪ の決まり〈赤なら持ち主の線を外す・合流は線のコードと試験を直さない〉に当たる＝上書き 1④（保留はクラッシュ・NaN・保存則・1e10 倍だけ）の外の理由で外す＝先頭で名乗る。
+  ＝挙動の線 0 本の合流。M・S11 は起こさない。基線は m1568 のまま。
+
+[1] 合わせた木で動く物：世界は動かない（恒等の線と試験だけ）。計器の表 csc_s・cscx_s・s7staple_s・tskpair_s が無くなる。
+[2] 衝突の予言：PriceOfBread.Tests/DormantIdentityTests.cs の RetiredFields の先頭（fb と ir が同じ所に足す＝両方の行を残す）。ほかは 0。
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・腕 Z と同時）：Category!=FullLength 3340（3352 −12〔ir〕+1〔eb〕−1〔fb〕+0〔⑲〕）・--list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 4/4・savetest OK・leakhunt 違反 0。
+[4] 腕 Z（段 2・PRUNE=0・全表の生を keep_1574/base_ins へ）：宣言 --removed-tables csc_s,cscx_s,s7staple_s,tskpair_s --tests-delta -12 --saveleak --ng --stage2。
+  予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1568（b5_20261203_m1568・b10_20261203_m1568_ins）と名乗り行を除いて全行バイト一致・.cost の件数の行と推定が一致・NG の集合が m1568 と同じ（新 0・外 0）・計器の表は宣言の 4 表を除きバイト一致か既知の揺れ。
+  外れうる所：fb の Simulation.cs の行の移り（:2070 以降の [CallerLineNumber]）＝flow_s は呼び出し位置を除いて比べるので通る見込み。
+[5] 止める線の段：挙動の線が無い＝無し。記録の段：無し（M・S11 を起こさない）。
+[6] 採った後：基線は m1568 のまま。ident.cfg の INSRAW を D:/PoB_work/keep_1574/base_ins・BASE_COMMIT と STAGE_BASE を腕 Z の木・TESTS_NONFULL 3340 へ。
