@@ -196,13 +196,18 @@ public static class CrownParliament
         return size > 1e-9 ? sum / size : 0.0;
     }
 
+    private static class EnumSpan<T> where T : struct, System.Enum
+    {
+        internal static readonly int Range = System.Enum.GetValues<T>().Length - 1;
+    }
+
     private static double PolicyDistance(World w)
     {
         var p = w.Policy;
         double sum = 0; int n = 0;
         void Enum2<T>(T cur, T tgt) where T : struct, System.Enum
         {
-            int range = System.Enum.GetValues<T>().Length - 1;
+            int range = EnumSpan<T>.Range;   // (1589) S11-053 列挙の幅は型ごとに 1 回
             if (range <= 0) return;
             sum += System.Math.Abs(System.Convert.ToInt32(tgt) - System.Convert.ToInt32(cur)) / (double)range; n++;
         }
