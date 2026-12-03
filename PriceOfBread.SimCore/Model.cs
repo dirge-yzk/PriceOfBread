@@ -626,9 +626,6 @@ public sealed class Region
     /// <summary>(1575) S11-051 財→売り手の候補の生産者（Producers の並び・PaySales が引く）。生産者の数か四半期が変われば作り直す。セーブに載らない。</summary>
     [System.NonSerialized] internal List<Producer>?[]? SellerIdx;
     [System.NonSerialized] internal int SellerIdxCount, SellerIdxStamp;
-    /// <summary>(1575) S02-051 月の頭の締め（EconomyStep.Run）で取った州の POP の LastEarnedPerMonth の和。Ok が false（ロードの直後・Run を通っていない州）なら読み手が POP を数える。セーブに載らない。</summary>
-    [System.NonSerialized] internal double LastEarnedSum;
-    [System.NonSerialized] internal bool LastEarnedSumOk;
     public byte[]? RecipeTransitionFlags;
     public int Id;
     public string Name = "";

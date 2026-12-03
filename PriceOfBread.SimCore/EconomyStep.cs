@@ -752,17 +752,14 @@ public static class EconomyStep
             earnedBeforeThisMonth = new double[region.Pops.Count];
             for (int pe = 0; pe < earnedBeforeThisMonth.Length; pe++) earnedBeforeThisMonth[pe] = region.Pops[pe].LastEarnedPerMonth.Value;
         }
-        double lastEarnedSum = 0;   // (1575) S02-051 月の締めの州の所得の和（世界の実質所得の配りが国ごとの和に使う）
         foreach (var p in region.Pops)
         {
             // ⚠下の p.PaidPerMonth の行は複数文が並ぶ＝行途中にコメントを挿さない。〔履歴 EconomyStep.cs#88〕
             p.LastEarnedPerMonth = p.EarnedPerMonth;
-            lastEarnedSum += p.LastEarnedPerMonth.Value;
             p.LastEducationFill = p.EducationFill;   // ★段②：前月の就学を写す（財ループが EducationFill を潰す前＝処理順に依存しない）
             p.PaidPerMonth = new MoneyPerMonth(0); p.EarnedPerMonth = new MoneyPerMonth(0); p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.IndustrialRentPerMonth = new MoneyPerMonth(0); p.RemainingBudget = p.Savings.Value; p.NeedMet = 0; p.NeedTotal = 0; p.FoodMet = 0; p.FoodNeed = 0;
             p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // SubsistenceValuePerMonth〔履歴 EconomyStep.cs#89〕
         }
-        region.LastEarnedSum = lastEarnedSum; region.LastEarnedSumOk = true;   // (1575) S02-051
         if (costL is not null)   // costL〔履歴 EconomyStep.cs#90〕
         {
             long zeroPops = 0, zeroEmpty = 0;
