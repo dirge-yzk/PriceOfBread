@@ -1,0 +1,3 @@
+M1 取り込み器が記録を切っても組み立てる（shouldAppend=true）: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 839 ms - PriceOfBread.Tests.dll (net10.0)
+M2 女の和が男の列を読む: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 818 ms - PriceOfBread.Tests.dll (net10.0)
+M3 思想の配列を常に空にする（動的な党の票が落ちる）: 失敗!   -失敗:     2、合格:    27、スキップ:     0、合計:    29、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
