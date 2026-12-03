@@ -44,7 +44,6 @@ public class RetiredNameRosterTests
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.Politics.cs", 1),
 
-        ("Industrialization", "SimCore", "CapitalMarket.cs", 1),
         ("Industrialization", "SimCore", "Diplomacy.cs", 1),
         ("Industrialization", "SimCore", "Discovery.cs", 1),
         ("Industrialization", "SimCore", "EconomyStep.cs", 6),
