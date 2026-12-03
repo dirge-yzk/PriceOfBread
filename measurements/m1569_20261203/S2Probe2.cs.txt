@@ -1,0 +1,24 @@
+// 使い捨て（c177s2 の後半・コミットしない）：FullChain の盤面の推移（種 5）。
+using System;
+using System.IO;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+public class S2Probe2
+{
+    static void W(string s) { var p = Environment.GetEnvironmentVariable("POB_S2PROBE_OUT"); if (p != null) File.AppendAllText(p, s + "\n"); }
+    [Fact] public void P2b_fullchain_trace()
+    {
+        var sim = new Simulation(new Scenario { Seed = 5, Kind = ScenarioKind.FullChain }, new NullAgent());
+        var r = sim.World.Regions[0];
+        string G(int g) { var m = r.Markets[g]; return $"{m.Price:F3}/{m.LastProduced:F1}/{m.LastDemand:F1}/{m.Stock:F0}"; }
+        W("P2b\tq\tpops(size)\tpops(savings)\tlabor p/prod/dem/stock\tfarmlabor\twheat\tflour\tbread\trice");
+        for (int q = 0; q <= 200; q++)
+        {
+            if (q % 10 == 0 || q < 5)
+                W($"P2b\t{q}\t{string.Join(",", r.Pops.Select(p => p.Size.ToString("F0")))}\t{string.Join(",", r.Pops.Select(p => p.Savings.Value.ToString("F0")))}\t{G(Catalog.LaborId)}\t{G(Catalog.FarmLaborId)}\t{G(Catalog.WheatId)}\t{G(Catalog.FlourId)}\t{G(Catalog.BreadId)}\t{G(Catalog.RiceId)}");
+            if (q < 200) sim.Run(1);
+        }
+    }
+}

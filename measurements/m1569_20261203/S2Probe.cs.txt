@@ -1,0 +1,74 @@
+// 使い捨て（c177s2 の後半・コミットしない）：予言の外の赤 4 本の前提を種ごとに数える。
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+public class S2Probe
+{
+    static void W(string s) { var p = Environment.GetEnvironmentVariable("POB_S2PROBE_OUT"); if (p != null) File.AppendAllText(p, s + "\n"); }
+    [Fact] public void P1_pop()
+    {
+        foreach (ulong seed in new ulong[] { 1789, 1790, 1791, 1792, 1793, 1794, 1795, 1796, 1797, 1798 })
+        {
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], seed, _ => new UtilityAgent());
+            sim.StartWarmup();
+            var fr = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
+            var d = new double[6]; double prev = fr.WarDeadCumulative;
+            for (int q = 0; q < 6; q++) { sim.StepQuarter(); d[q] = fr.WarDeadCumulative - prev; prev = fr.WarDeadCumulative; }
+            W($"P1\t{seed}\t" + string.Join("\t", d.Select(x => x.ToString("F3"))));
+        }
+    }
+    [Fact] public void P2_service()
+    {
+        foreach (ulong seed in new ulong[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 })
+        {
+            var sim = new Simulation(new Scenario { Seed = seed, Kind = ScenarioKind.FullChain }, new NullAgent());
+            sim.Run(200);
+            var m = sim.World.Regions[0].Markets[Catalog.LaborId];
+            W($"P2\t{seed}\t{m.Price:F4}\t{m.LastProduced:F1}\t{m.LastSold:F1}\t{sim.World.Regions[0].Pops[1].Savings.Value:F1}");
+        }
+    }
+    [Fact] public void P3_revolt()
+    {
+        var mi = typeof(RevoltIgnitionTests).GetMethod("武装する運動", BindingFlags.NonPublic | BindingFlags.Static)!;
+        foreach (ulong seed in new ulong[] { 43, 44, 45, 46, 48, 49, 51, 52, 53, 54 })
+        {
+            dynamic t = mi.Invoke(null, new object?[] { 1.0, null, seed })!;
+            Simulation sim2 = t.Item1; FactionState f2 = t.Item2; Pop payer2 = t.Item3;
+            var shares0 = (double[])payer2.IdeologyShares.Clone();
+            void Hold() { payer2.Militancy = 0.9; Array.Copy(shares0, payer2.IdeologyShares, shares0.Length); }
+            Hold(); sim2.Run(1);
+            double stock1 = f2.ArmsStock == null ? -1 : f2.ArmsStock[Catalog.RifleId];
+            int bq = 0;
+            for (int q = 0; q < 4; q++) { double sp = sim2.World.RebelArmsSpent; Hold(); sim2.Run(1); if (sim2.World.RebelArmsSpent > sp) bq++; }
+            double stock5 = f2.ArmsStock == null ? -1 : f2.ArmsStock[Catalog.RifleId];
+            W($"P3\t{seed}\t{bq}\t{stock1:F3}\t{stock5:F3}\t{(stock5 > stock1 ? "ok" : "NG")}");
+        }
+    }
+    [Fact] public void P4_military()
+    {
+        foreach (ulong seed in new ulong[] { 1793, 1789, 1790, 1791, 1792, 1794, 1795, 1796, 1797, 1798 })
+        {
+            (double ceil, double pay, double warMult, double r) Twin(double kappa)
+            {
+                var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: seed);
+                sim.StepQuarter();
+                var w = sim.Nations[0].World; var c = w.Coef;
+                sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });
+                c.MilitaryEnvelopeShare = new Share(1000);
+                for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();
+                c.WarArmsDemandPerContact = kappa;
+                sim.StepDay();
+                double ceil = 0; foreach (var rr in w.Regions) ceil += rr.MilitaryBudgetCeiling;
+                return (ceil / w.FiscalFundingRatio.Value, w.LastSoldierPayPerMonth.Value, w.Region.MilitaryWarMultLast, w.FiscalFundingRatio.Value);
+            }
+            var hi = Twin(new Coefficients().WarArmsDemandPerContact); var lo = Twin(0.0);
+            bool pre = hi.warMult > lo.warMult && hi.warMult > 1 && Math.Abs(lo.warMult - 1.0) <= 1e-12 && lo.pay > 0 && Math.Abs(hi.pay - lo.pay) <= 1e-12 * lo.pay && lo.ceil > 0 && lo.r > 0;
+            bool main = Math.Abs(hi.ceil - lo.ceil) <= 1e-12 * lo.ceil;
+            W($"P4\t{seed}\t{hi.warMult:F6}\t{lo.warMult:F6}\t{(pre ? "pre_ok" : "pre_NG")}\t{(main ? "main_ok" : "main_NG")}");
+        }
+    }
+}
