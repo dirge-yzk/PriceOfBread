@@ -430,13 +430,14 @@ public static class Government
 
     /// <summary>(1575) S06-098 Government.Step の 1 回の Move の列が共有する PolicyPreferences の表（最初の Move で作る・列の中で法が動いても作り直さない・Step ごとに新しい器）。セーブに載らない。</summary>
     internal sealed class PrefShare { internal PolicyPreferences.Profile? Profile; }
+    internal static PolicyPreferences.Profile PrefFor(World w, PrefShare? share) => share is null ? PolicyPreferences.Build(w) : share.Profile ??= PolicyPreferences.Build(w);
 
     private static double Move(double cur, double target, Coefficients c, World w, PolicyAxis a, double spendScale = 1.0, bool mandate = true, bool fullPush = false, PrefShare? share = null)
     {
         bool milProbe = Instruments.On && a == PolicyAxis.Coercion && spendScale == 1.0;
         if (Math.Abs(target - cur) < 1e-12) { if (milProbe) Instruments.MilitaryMove(w, cur, target, double.NaN, double.NaN, double.NaN, 0, default, false); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 0, cur, target, cur, double.NaN, double.NaN); return cur; }
         bool increasing = target > cur;
-        var e = share is null ? PolicyPreferences.Build(w) : share.Profile ??= PolicyPreferences.Build(w);   // (1575) S06-098
+        var e = PrefFor(w, share);   // (1575) S06-098
         double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing, e) : 1.0;
         if (!(net > -(mandate ? MandateMargin(w, a, -1) : 0))) { if (milProbe) Instruments.MilitaryMove(w, cur, target, net, double.NaN, double.NaN, 1, e, increasing); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 1, cur, target, cur, net, double.NaN); return cur; }
         double resist = PolicyPreferences.OpposingPower(w, a, increasing, e);
