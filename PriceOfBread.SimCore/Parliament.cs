@@ -139,7 +139,7 @@ public static class Parliament
         double pushMul = 1.0 + w.ElectionPushStrength * c.ElectionPushScale;
         double cons = 0, lib = 0, soc = 0;
         bool dynamic = w.Parties.Count > 3;
-        var ideoRaw = new double[Ideologies.Count];
+        var ideoRaw = dynamic ? new double[Ideologies.Count] : [];   // 読むのも書くのも dynamic の中だけ
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
             double voters = p.Size * InterestGroups.SeatVoice(w, rg, p, eff);
