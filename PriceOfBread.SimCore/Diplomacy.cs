@@ -806,12 +806,13 @@ public sealed class Diplomacy
     public void Step(Coefficients c, int month)
     {
         using var proj = new ProjectionStep(this);   // (1575) S06-087 歩の中だけ Projection を国の組ごとに 1 回求めて使い回す（歩の頭で空にする）
-        StepCore(c, month);
+        _regPopStep = new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);   // (1575) S05-070 州の人口の和の表は歩の中だけ（歩の外は毎回数える）
+        try { StepCore(c, month); }
+        finally { _regPopStep = null; }
     }
 
     private void StepCore(Coefficients c, int month)
     {
-        _regPopStep?.Clear();   // (1575) S05-070 州の人口の和の表は歩ごとに作り直す
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
         if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
         // opening〔履歴 Diplomacy.cs#115〕
@@ -1059,20 +1060,19 @@ public sealed class Diplomacy
     }
 
     // === 緊張の差分化（民族/宗教/法の隔たり）＝陣営化の駆動。〔履歴 Diplomacy.cs#135〕
-    /// <summary>(1575) S05-070 州ごとの人口の和（歩の中で国ごとに 1 回・州の並びが変われば作り直す）。主流の札（SyncPowers）と保護の和（AffinityTensions）が読む。セーブに載らない。</summary>
+    /// <summary>(1575) S05-070 州ごとの人口の和（歩の中で国ごとに 1 回・州の並びが変われば作り直す・歩の外〔表が null〕は毎回数える）。主流の札（SyncPowers）と保護の和（AffinityTensions）が読む。セーブに載らない。</summary>
     [System.NonSerialized] private Dictionary<World, (Region[] Regs, double[] Pop)>? _regPopStep;
-    private double[] RegionPopsThisStep(World nw)
+    internal double[] RegionPopsThisStep(World nw)   // internal＝番人（ReuseCacheGuardTests.T9）
     {
-        _regPopStep ??= new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);
         var regs = nw.Regions;
-        if (_regPopStep.TryGetValue(nw, out var e) && e.Regs.Length == regs.Count)
+        if (_regPopStep is not null && _regPopStep.TryGetValue(nw, out var e) && e.Regs.Length == regs.Count)
         {
             bool same = true; for (int i = 0; i < regs.Count; i++) if (!ReferenceEquals(e.Regs[i], regs[i])) { same = false; break; }
             if (same) return e.Pop;
         }
         var ra = regs.ToArray(); var pop = new double[ra.Length];
         for (int i = 0; i < ra.Length; i++) { double s0 = 0; foreach (var pp in ra[i].Pops) s0 += pp.Size; pop[i] = s0; }
-        _regPopStep[nw] = (ra, pop);
+        if (_regPopStep is not null) _regPopStep[nw] = (ra, pop);
         return pop;
     }
 
