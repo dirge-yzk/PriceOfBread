@@ -31,3 +31,14 @@
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
 
 [6] 追記の置き場（日付つき）：実績・突然変異の結果・SilverstAgg の扱いはここの下に追記する。
+
+[6] 実績の追記 2026-12-03（署名 Sonnet 5.5・恒等の線なので腕は回さない）
+  足した試験：InstrumentsTests.cs 消費の予算の拘束の列は四半期の和と0への戻しと月の数の割り算で手で置いた注入量と合う（+1）／TransportInstrumentTests.cs 経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる（+1・旧の越境の番人は (1554) で消えていたので書き直しでなく足し）／SilverstInstrumentTests.cs OnTheBoard に旗2の注入…・旗0は等しい重みの値と一致し_値1は値2と同じAプライムになる（+2）／RouteKmTests は M1 の形で既に赤＝足さない（0）。
+  突然変異：measurements/m1560_20261203/mutation.txt（⑬ 3 本・⑭-1 2 本・⑭-2 3 本・⑮ 1 本＝全て赤）・m1555 の mutations.txt に M1' を追記。
+  --tests-delta：+4（基線 3322 → 3326・Tests 3096＋Tests.Ui 230・FullLength 4 は変わらない・予言の +3〜+5 の内）。--list-tests の数 3326・欠け 0。
+  SimCore：SilverstAgg の読み手の無い欄（ZeroRef・ZeroVal・W1Sum・RelVal・RelMax・MaxShare*・One*・Enter{Equal,W1,Ref,Val,Max}・OneAg*）と、その計算（maxW・oneW・enterW・oneAgW・第 4 の票 WMax）を消した（残す：N・EnterCount・LeaveCount・RelW1・RelRef＝試験が読む）。silverst_s は同じ種・6 四半期（旗 2）で変更前とバイト一致（cmp）。消した欄の読み手は SimCore・Tests・Runner・App・Display に 0（grep）。
+  実測の注意（⑭-1）：経路の行の年の見出しは、州を移した年と翌年で旧い持ち主の行と新しい持ち主の行が混ざる（移した年の翌年に旧い持ち主の行 33 行）＝番人は〈y＞移した年＋1〉で新しい持ち主を要求する。混ざる理由（行の年の見出しと窓のずれか、計器の持ち主の読みの遅れか）は読んでいない＝申し送り。
+  フルスイート（木 a5dc300a7・split_suite.sh SKIPINS=1 SKIPSCAN=0・5 本分け）：失敗 0（㉘ 282 緑・Tests 3096・Tests.Ui 230・FullLength 4・スキップ 2〔InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun・TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する〕）・savetest OK・leakhunt 完走。結果は measurements/m1560_20261203/suite.txt。
+  ソースを走査する番人の許可表の件数：書き換え 0（フルスイートの走査の束で緑）。
+  増減：SimCore 1 ファイル＋5／−25・Tests 4 ファイル（InstrumentsTests・TransportInstrumentTests・SilverstInstrumentTests は足し・直し・RouteKmTests は 0）。
+  作ったフォルダ：D:/PoB_work/c175rt_work・D:/PoB_work/c175rt_art・使い捨ての変更は木の中で戻した（コミットなし）。
