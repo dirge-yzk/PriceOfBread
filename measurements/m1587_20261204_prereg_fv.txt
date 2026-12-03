@@ -48,3 +48,8 @@
 - 席の増えの B は 1 つの数（l は表の労働力の投入の量で全ての財で 0.5・財ごとの違いは S2a の 2 回目）。
 - 周辺の点検（挙動の線への申し送り）：旗 1 で単位が席に替わる Scale の読み手は [2] の一覧。特に Simulation.cs:1604 の Output×Scale（単位が変わる）・Discovery.cs:884（Scale<1 を 1 へ引き上げる＝席の単位では意味が変わる）・World.cs:2056〜2057（棟数＝(Scale−Built)÷0.5）・UnionBargaining の HeadsLastMonth（席の頭数）。Display の 3 か所（ProductionTables.cs:251〜254）は名だけ。
 - 紙の台本：旗 0 の道で浮動小数の順序が変わる箇所 0（元の 2 行は else の中でそのまま）。
+
+[追記 2 2026-12-04・フルスイートの後（予言に書き漏らした静的な件数の番人の更新＝結果の後の変更と名乗る）]
+- FactoryEquipmentTests.ラチェット_倍率と操業規模と技術水準の側の書き手は増えない（.Scale の書き手の件数）が 14→17 で赤になった。原因＝旗 FactorySlots の道の 3 行（PlaceSlots の代入・DistributeSlots の加算・DepreciateSlots の代入）。事前登録の [3] は〈書き換え 0 件〉と予言していた＝その予言は外れた（書き手の数の番人を見落とした）。
+- 区分：★(764) の静的な件数の番人（件数が増える行を足した線の更新）。上限を 17 へ。Assert の文・パターンは変えない。旗 0 では動かない 3 行で、旗を既定にして旧の腕を消す線で見直す。
+- フルスイート：split_suite.sh（SKIPINS=1・5 本）の結果 measurements/m1587_20261204/suite.txt。この 1 本以外は全て緑（3381 本・欠け 0・FullLength 7 本緑・savetest OK・leakhunt 完走）。上限を直した後はこのクラス 2 本だけ回し直して緑（SimCore の差分は直す前と同じ＝回し直しの条件に当たらない）。
