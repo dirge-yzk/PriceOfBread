@@ -805,6 +805,12 @@ public sealed class Diplomacy
 
     public void Step(Coefficients c, int month)
     {
+        using var proj = new ProjectionStep(this);   // (1575) S06-087 歩の中だけ Projection を国の組ごとに 1 回求めて使い回す（歩の頭で空にする）
+        StepCore(c, month);
+    }
+
+    private void StepCore(Coefficients c, int month)
+    {
         _regPopStep?.Clear();   // (1575) S05-070 州の人口の和の表は歩ごとに作り直す
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
         if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
@@ -3189,6 +3195,30 @@ public sealed class Diplomacy
     /// 戦力投射係数：攻者Xが防者Yへ陸軍戦力を届ける効率。〔履歴 Diplomacy.cs#356〕
     /// </summary>
     public double Projection(Power x, Power y, Coefficients c)
+    {
+        if (_projStep is { } pc)
+        {
+            long pk = DirKey(x, y);
+            if (pc.TryGetValue(pk, out double pv)) return pv;
+            pv = ProjectionCore(x, y, c);
+            pc[pk] = pv;
+            return pv;
+        }
+        return ProjectionCore(x, y, c);
+    }
+
+    /// <summary>(1575) S06-087 外交の歩（<see cref="Step"/> の 1 回）の Projection の表。歩の外は null（毎回求める）。歩の中で艦・戦争・州が動いても作り直さない（次の歩の頭で空にする）。セーブに載らない。</summary>
+    [System.NonSerialized] private Dictionary<long, double>? _projStep;
+
+    /// <summary>(1575) 歩の表の器（using で閉じると前の値へ戻す）。開く時に新しい空の表を置く＝歩をまたいで持ち越さない。</summary>
+    internal readonly struct ProjectionStep : System.IDisposable
+    {
+        private readonly Diplomacy _d; private readonly Dictionary<long, double>? _prev;
+        internal ProjectionStep(Diplomacy d) { _d = d; _prev = d._projStep; d._projStep = new Dictionary<long, double>(); }
+        public void Dispose() => _d._projStep = _prev;
+    }
+
+    private double ProjectionCore(Power x, Power y, Coefficients c)
     {
         if (x.Nation is not { } xw) return c.HomeDefenseBonus;   // 抽象標的＝自領で戦う＝投射せず地の利
         var (tlat, tlon) = TargetPoint(x, y);
