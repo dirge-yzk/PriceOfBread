@@ -33,3 +33,7 @@
   DormantIdentityTests.cs・RetiredNameRosterTests.cs・WriterRatchetTests.cs・Instruments.cs は全ての線が自分の行だけを触る。
 
 [7] 追記の置き場（日付つき）：許可表の件数の予言（㉑）と --tests-delta の実績は、試験のコミットの前にここへ追記する。
+
+[7] 追記 2026-12-03（試験のコミットの前・署名 Sonnet 5.5）
+  許可表の件数の予言（㉑）：InstrumentHookClosureTests の ClosedAccs は変わらない（CscAccs は pxstep_s を選ぶ全表の走りで今も溜まる）・Theory の行 −2（Pxstep/Scope・Pxstep）と文字列の書き換え 4 行（BuyShadow/BuyShadow・BuyShadow/Tradeskip・BuyShadow の群・ほか）。RetiredNameRosterTests の許可表の行は 0 本。WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・IndustrializationReaderTests の表の行は 4 表の名も ImportPayerLive の名も持たない（担当が grep 済み）＝変わらない。
+  --tests-delta の予言は [4] のとおり −12。試験を書き換えた所の区分：消す表・消す旗を読む行だけ（★(743) の ①〜④ ではなく、(1554) と同じく〈消した物のテストを消す〉）。機構の試験の Assert は書き換えない（TradePhase0Tests.Pair_ は tskshadow_s の影の組の数の Assert を残し、tskpair の和の部分だけを消す）。
