@@ -70,7 +70,18 @@ def stats(fc, cp):
         for (u, q), (w, c) in cp.items():
             if w > 0 and c < w:
                 short += 1
-    return dict(pos=pos, drop=drop, dsum=dsum, mx=mx, mean=(psum / pos if pos else 0.0), short=(short if cp is not None else None))
+    # (1564) 反証役の指摘（中）：上がり下がりを繰り返す国＝連続する四半期の歩みの向きが 4 回以上反転した国の数（picked の国だけが毎四半期の行を持つ・記録）
+    seq = {}
+    for (u, q), (y, n, e) in fc.items():
+        prev = fc.get((u, q - 1))
+        if prev is not None and (e > 0 or prev[2] > 0) and e != prev[2]:
+            seq.setdefault(u, []).append((q, 1 if e > prev[2] else -1))
+    osc = 0
+    for u, v in seq.items():
+        v.sort()
+        if sum(1 for i in range(1, len(v)) if v[i][1] != v[i - 1][1]) >= 4:
+            osc += 1
+    return dict(pos=pos, drop=drop, dsum=dsum, mx=mx, mean=(psum / pos if pos else 0.0), short=(short if cp is not None else None), osc=osc)
 
 
 def seed_hash(d, s):
@@ -98,7 +109,7 @@ def main():
     os.makedirs(od, exist_ok=True)
     nyf = open(os.path.join(od, f'elec_ny_s{s0}.tsv'), 'w', encoding='utf-8', newline='\n')
     nyf.write('側\t種\t国\t年\t電化率の年平均\n')
-    print('種\t電力の最初の発見（旧｜新）\t電化率が正の国×四半期（旧｜新）\t前の四半期より下がった件（旧｜新）\t下がった量の和（旧｜新）\t正の平均（旧｜新）\t最大（旧｜新）\t望み＞容量の国×四半期（旧｜新）\t全表の一致')
+    print('種\t電力の最初の発見（旧｜新）\t電化率が正の国×四半期（旧｜新）\t前の四半期より下がった件（旧｜新）\t下がった量の和（旧｜新）\t正の平均（旧｜新）\t最大（旧｜新）\t望み＞容量の国×四半期（旧｜新）\t向きが4回以上反転した国（旧｜新）\t全表の一致')
     ndisc = [0, 0]
     for s in range(s0, s0 + n):
         fo, fa = fac(base, s), fac(arm, s)
@@ -111,7 +122,7 @@ def main():
         ho, hn = seed_hash(base, s), seed_hash(arm, s)
         same = '一致' if ho == hn else '不一致'
         print(f'{s}\t{do[0]} {do[1]}｜{da[0]} {da[1]}\t{so["pos"]}｜{sa["pos"]}\t{so["drop"]}｜{sa["drop"]}\t{so["dsum"]:.4g}｜{sa["dsum"]:.4g}\t'
-              f'{so["mean"]:.4g}｜{sa["mean"]:.4g}\t{so["mx"]:.4g}｜{sa["mx"]:.4g}\t{so["short"]}｜{sa["short"]}\t{same}（{ho[1]} 表）')
+              f'{so["mean"]:.4g}｜{sa["mean"]:.4g}\t{so["mx"]:.4g}｜{sa["mx"]:.4g}\t{so["short"]}｜{sa["short"]}\t{so["osc"]}｜{sa["osc"]}\t{same}（{ho[1]} 表）')
         ny(fo, nyf, '旧', s); ny(fa, nyf, '新', s)
     nyf.close()
     print(f'電力の発見のあった種：旧 {ndisc[0]}/{n}・新 {ndisc[1]}/{n}')
