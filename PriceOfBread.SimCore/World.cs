@@ -1710,9 +1710,10 @@ public sealed class World
 
     /// <summary>戦争熱（案Y）：好戦世論の公共圏（報道×識字×都市化×屈辱）・軍事費・伝統支配層（将校貴族）・兵士規模・外的脅威の合成。
     /// 0.5前後が中立。植民地獲得を許容する国内世論の基礎値。標的別のブルジョワ加点（不足資源を産む標的）は侵略評価時に上乗せ（段C）。</summary>
-    public double WarFever()
+    public double WarFever() => WarFever(InterestGroups.Blocs(this).Traditional);
+
+    private double WarFever(double trad)   // (1589) S01-060 TickExpansionWill が Blocs を 1 回だけ取って渡す
     {
-        double trad = InterestGroups.Blocs(this).Traditional;
         double soldiers = 0, total = 0;
         foreach (var p in AllPops()) { total += p.Size; if (p.IsSoldier) soldiers += p.Size; }
         double soldierShare = total > 1e-9 ? soldiers / total : 0;
@@ -1733,12 +1734,13 @@ public sealed class World
     /// 侵略で消費（段C）。Invade が引く。</summary>
     public void TickExpansionWill()
     {
-        double adv = WarFever();
+        var blocs = InterestGroups.Blocs(this);
+        double adv = WarFever(blocs.Traditional);
         if (adv > Coef.WarFeverThreshold)
             ExpansionWill = Math.Min(Coef.ExpansionWillCap, ExpansionWill + Coef.ExpansionWillGrowth * (adv - Coef.WarFeverThreshold));
         // 従来は戦争熱>0.5の超過分のみが原資＝自由主義的な英仏（熱≈0.45-0.6）はほぼ永久にゼロ→史実最大の植民者が植民地化できない構造だった。〔履歴 World.cs#270〕
         if (Coef.ExpansionWillBourgeois > 0)
-            ExpansionWill = Math.Min(Coef.ExpansionWillCap, ExpansionWill + Coef.ExpansionWillBourgeois * InterestGroups.Blocs(this).Modern);
+            ExpansionWill = Math.Min(Coef.ExpansionWillCap, ExpansionWill + Coef.ExpansionWillBourgeois * blocs.Modern);
     }
 
     // --- 能動侵略（段C・案Y）：戦争熱＋物資（船・兵力）の要件を満たせば、緊張を飛ばして抽象小国へ宣戦。戦争は他国戦争と同一処理 ---
