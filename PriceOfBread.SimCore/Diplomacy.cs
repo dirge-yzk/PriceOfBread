@@ -2739,7 +2739,7 @@ public sealed class Diplomacy
                     {
                         var impPre = Instruments.ImpBeforeIfOn(dw);   // impPre〔履歴 Diplomacy.cs#320〕
                         CrownParliament.ApplyRegime(dw, c, imposeTarget);
-                        Politics.RaiseFoundingInstitutions(dw, allowRevoke: true, c);   // 押し付け政体の含意参政権・報道へ（自由化も反動剥奪も対称）
+                        Politics.RaiseFoundingInstitutions(dw, allowRevoke: true);   // 押し付け政体の含意参政権・報道へ（自由化も反動剥奪も対称）
                         double legBeforeImpose = dw.Legitimacy;
                         dw.Legitimacy = Math.Min(dw.Legitimacy, c.ImposedRegimeLegitimacy);   // 銃剣の上の玉座＝正統性は低く始まる（復古の芽）
                         if (dw.Legitimacy != legBeforeImpose)   // legBeforeImpose〔履歴 Diplomacy.cs#321〕

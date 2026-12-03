@@ -688,7 +688,7 @@ public class ConservationTests
         double expect = 0; foreach (var (_, s0) in deposed) expect += System.Math.Max(0, s0) * c.RevolutionTerror;
         Assert.True(expect > 0, "前提：失脚する層に貯蓄が無い");
         double t0 = w.Treasury.Value, d0 = D(w);
-        Politics.ExecuteRegimeChange(w, c, Polity.Republic, violent: false);
+        Politics.ExecuteRegimeChange(w, c, Polity.Republic);
         double tol = 1e-9 * System.Math.Max(1.0, expect + System.Math.Abs(d0));
         foreach (var (p, s0) in deposed)
             Assert.True(System.Math.Abs(p.Savings.Value - (s0 - System.Math.Max(0, s0) * c.RevolutionTerror)) <= tol, $"失脚した {p.ClassName} の貯蓄 {s0}→{p.Savings}（没収の割合 {c.RevolutionTerror} と違う）");

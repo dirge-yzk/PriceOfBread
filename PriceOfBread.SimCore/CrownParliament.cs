@@ -99,7 +99,7 @@ public static class CrownParliament
             {
                 w.RegimeTenureQuarters = 0;
                 w.Polity = derived;
-                Politics.RaiseFoundingInstitutions(w, allowRevoke: true, c);
+                Politics.RaiseFoundingInstitutions(w, allowRevoke: true);
                 w.LogAdd($"{w.Year} {w.SelfPower?.Name}の統治が変わった（{PlayText.PolityRegimeJa(derived)}）");
             }
         }
