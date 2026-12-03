@@ -69,7 +69,7 @@ public static class CapitalMarket
             double headroom = Headroom(c, w[i]);
             double abs = c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * TechEducation.AbsorptionOf(w[i], c);
             headroom *= 1.0 + (abs - 1.0);
-            ret[i] = headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr) + c.PolicyRateCapitalDraw * w[i].InterestRate * cr; if (Instruments.On) Instruments.HdroomRecord(nations, c, i, abs, c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr, c.PolicyRateCapitalDraw * w[i].InterestRate * cr, headroom, ret[i]);
+            ret[i] = headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr) + c.PolicyRateCapitalDraw * w[i].InterestRate * cr; Instruments.HdroomRecord(nations, c, i, abs, c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr, c.PolicyRateCapitalDraw * w[i].InterestRate * cr, headroom, ret[i]);
             if (w[i].Explain is { } exCap)
             {
                 exCap.Reset("CapitalReturn");
