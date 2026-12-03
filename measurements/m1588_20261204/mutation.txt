@@ -1,0 +1,17 @@
+== base
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+成功!   -失敗:     0、合格:    20、スキップ:     0、合計:    20、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== mu2
+  失敗 PriceOfBread.Tests.IndustrializationReaderTests.外資の余地は設備の収益の持ち分で_国の平均の工業化度を読まない [3 ms]
+  失敗 PriceOfBread.Tests.CapitalHeadroomReturnTests.G1_旗1は国の平均の工業化度だけを動かしても余地が動かない [1 ms]
+  失敗 PriceOfBread.Tests.CapitalHeadroomReturnTests.G4b_計器の新の数えはエンジンの余地に一致し旧の列は手計算に一致 [9 ms]
+  失敗 PriceOfBread.Tests.CapitalHeadroomReturnTests.G4a_hdroom_sの行はエンジンが使った余地を新の列で写す [2 s]
+  失敗 PriceOfBread.Tests.CapitalHeadroomReturnTests.G2_旗1は設備の収益のハードルが上がると余地が下がり_収益が無ければ0 [1 ms]
+失敗!   -失敗:     5、合格:    15、スキップ:     0、合計:    20、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+Updated 1 path from the index
+== mu1
+  失敗 PriceOfBread.Tests.DormantIdentityTests.係数は全て本体のどこかで読まれる [543 ms]
+  失敗 PriceOfBread.Tests.DormantIdentityTests.削除した休眠の係数は戻っていない [< 1 ms]
+失敗!   -失敗:     2、合格:    18、スキップ:     0、合計:    20、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+Updated 1 path from the index
+DONE
