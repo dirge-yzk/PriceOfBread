@@ -196,7 +196,7 @@ public sealed class Megaproject
 
 /// <summary>外交ログ（年表）。Enabled=false（バッチ自己対戦の lean モード）では Add が何もしない＝並列試合の割当/保持を削減。
 /// 開戦数の集計は Diplomacy.WarsStarted カウンタが担う（Validation はログを走査しない）。UI/単発 selfplay は既定 true＝従来どおり。</summary>
-public sealed class EventLog : IReadOnlyList<string>
+public sealed partial class EventLog : IReadOnlyList<string>
 {
     private readonly List<string> _items = [];
     public bool Enabled = true;
