@@ -1,0 +1,32 @@
+(1566) c176dx 事前登録（恒等の線・delete_items.tsv の旗の無い 38 行）
+署名: Claude Sonnet 5.5
+
+[1] 恒等の線
+ 予言: 世界は変わらない。成績表（素の 5 種・10 種・計器つき 10 種）が基線 m1562 と名乗り行を除いて全行バイト一致。
+ 計器の出力の名が〈ファイル:行〉の表は ident_check.py の行の写しで違い 0（前例 m843）。
+ 自前の恒等の判定（ident.sh・腕）は回さない＝合流の腕 Z が判定する。
+ 浮動小数の順序が変わる箇所は入れない（S06-024/025 は述語の括り出しだけ・順序を変える形なら外す）。
+
+[2] 対象（元の id・ファイル・直し方＝材料 D:/PoB_work/refactor_1202/merge/delete_items.tsv の反証役の直し方の列）
+ Politics.cs   : S03-042 引数c  S03-018 行  S03-041 UnionRepression  S03-014 引数violent  S03-015 引数c  S03-031 else の枝（旗の中なら名だけ）  S03-032 sharedDiv
+ SelfPlay.cs   : S09-002 StepStanding(World)  S09-011 引数p  S09-043  S09-044  S09-009 rootSupply  S09-040  S09-041
+ FactionSnapshot.cs: S09-046  S09-045  S09-016
+ Transport.cs  : S09-012  S09-050  S09-015
+ Territory.cs  : S10-005
+ Fiscal.cs     : S06-024/025  S06-028  S06-026  S06-027
+ Meritocracy.cs: S08-037  S08-007  S08-009
+ MultiNationSim.cs: S02-063  S02-011  S02-053  S02-068  S02-065  S02-056
+ Discovery.cs  : S02-006  S02-058  S02-062  S02-004
+ 読み手の確かめ: 各行は 3383703e5 の木で名と基点の行を grep し直し、SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・POB_COEF・SaveGame を数える。
+ App・Display・Runner に読み手がある行は入れず名を報告へ（00一覧〈次の波〉5 の束）。
+ 他の線との重なり: 他線の持ち物（BilateralMarket.cs・EconomyStep.cs・Catalog.cs・Simulation.cs のレシピ行・p02・p04）の行は触らない。呼び手がそこにある行は入れない。
+ 2 時間で切る。入れなかった行は末尾の追記に列挙する。
+
+[3] 足す試験
+ 足さない（削除・引数の整理だけ）。消した名は RetiredNameRosterTests ほか名の番人の自分の行に足す。
+ ソースを走査する番人（㉘）: 束を回さずフルスイートで見る。書き換える件数の予言は 0（番人の許可表の行を消す場合は追記に列挙）。
+ --tests-delta の予言: 試験の数は変わらない（消す試験が出たら追記に列挙し予言を更新する）。TESTS_NONFULL 3335 のまま。
+
+[4] 合流の腕 Z へ渡す宣言: 恒等（--grown-ok なし・--added-tables なし・--cost-allow なし）・--tests-delta 0（上の追記で変えたときはその値）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
