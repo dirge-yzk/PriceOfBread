@@ -1,0 +1,6 @@
+(1584) c179zn 結果
+- 済みで閉じた 5 項（S23 :51・S26-40・S12-H006d・c169zg の注・StepMineralDeposits の DesiredOutput）。台帳は触っていない。
+- 台本 6 本の頭に注 1 行（mut_lk.py・c96kf/mut.py・c70id/mut854.py・c111rb/mutate_rb.py・femp_k59.py・lwk_k59.py）。中身は変えていない。
+- 台帳の門 c171zb/ledger_gate.py：9c5875741 の出力と全行同じ（落ちる＝門 1 の S02-H003 の引けない錨 1・門 6 の S22-H039・H041 は 5 の束）。この線は悪化させていない。
+- 走査の番人の束（IndustrializationReader・UnitType・Instruments・WriterRatchet・DormantIdentity・ValueCountRatchet・DerivedValueRatchet・GoodIdGuard）：合格 205・失敗 0・16 分 42 秒。
+- .cs の差 0 行。フルスイート・ident は回さない（注だけの線）。
