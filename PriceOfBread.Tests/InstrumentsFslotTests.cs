@@ -126,4 +126,63 @@ public class InstrumentsFslotTests
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
+
+    private static double D(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+    private static void Near(double expect, double actual, string what)
+        => Assert.True(Math.Abs(expect - actual) <= 1e-7 * Math.Max(1e-12, Math.Max(Math.Abs(expect), Math.Abs(actual))) + 1e-12, $"{what}: cons_s {expect} fslot_s {actual}");
+
+    [Fact]
+    public void T6_対照_fslot_sは本体の値のcons_sと行ごとに一致する()
+    {
+        string dir = TmpDir();
+        try
+        {
+            var sim = Board(dir);
+            int every0 = Instruments.NgEveryYears; Instruments.NgEveryYears = 1;
+            try { for (int q = 0; q < 8; q++) { sim.StepQuarter(); Instruments.Quarter(sim, Seed, q); } }
+            finally { Instruments.Close(sim); Instruments.NgEveryYears = every0; }
+            var cl = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"cons_s{Seed}.tsv"));
+            var fl = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"fslot_s{Seed}.tsv"));
+            var ch = cl[0].Split('	'); var fh = fl[0].Split('	');
+            int C(string n) { int i = Array.IndexOf(ch, n); Assert.True(i >= 0, "cons_s に列が無い " + n); return i; }
+            int F(string n) { int i = Array.IndexOf(fh, n); Assert.True(i >= 0, "fslot_s に列が無い " + n); return i; }
+            string Key(string y, string q, string nat, string reg) => y + "|" + q + "|" + nat + "|" + reg;
+            var fs = new Dictionary<string, string[]>();
+            foreach (var ln in fl.Skip(1)) { var f = ln.Split('	'); Assert.True(fs.TryAdd(Key(f[F("year")], f[F("quarter")], f[F("nation")], f[F("region")]), f), "fslot_s の鍵が重複"); }
+            int rowsWithMonths = 0, rowsBuilt = 0, rowsShort = 0, consKeys = 0;
+            var seenF = new HashSet<string>();
+            foreach (var ln in cl.Skip(1))
+            {
+                var c = ln.Split('	');
+                if (c[C("activeFlag")] != "1") continue;       // 去った州の行は本体の別の積算（fslot_s は国を移った州を古い積算で出さない）
+                var key = Key(c[C("year")], c[C("quarter")], c[C("nation")], c[C("region")]);
+                consKeys++;
+                double builtPm = D(c[C("builtUnitsPerMonth")]), plannedPm = D(c[C("plannedUnitsPerMonth")]);
+                if (!double.IsNaN(builtPm) && !double.IsNaN(plannedPm))
+                {
+                    Assert.True(builtPm <= plannedPm * (1 + 1e-9) + 1e-12, $"built が planned を超える {key} {builtPm} {plannedPm}");
+                    if (builtPm < plannedPm * (1 - 1e-6) - 1e-12) rowsShort++;
+                }
+                int tm = int.Parse(c[C("termMonthsCount")]);
+                if (tm == 0) continue;
+                Assert.True(fs.TryGetValue(key, out var f), "cons_s に月があるのに fslot_s の行が無い " + key);
+                seenF.Add(key); rowsWithMonths++;
+                Assert.Equal(tm, int.Parse(f![F("months")]));
+                Near(D(c[C("gainWithTechMean")]), D(f[F("grossMean")]), key + " grossMean");
+                Near(D(c[C("hurdleMean")]), D(f[F("hurdleMean")]), key + " hurdleMean");
+                Near(D(c[C("netReturnMean")]), D(f[F("netMean")]), key + " netMean");
+                Near(D(c[C("desiredUnitsMean")]), D(f[F("desiredUnitsMean")]), key + " desiredUnitsMean");
+                Near(D(c[C("unitMoneyMean")]), D(f[F("bundleCostMean")]), key + " bundleCostMean");
+                // 月あたり×国の月数＝四半期の和（単位の換算）
+                double built = D(f[F("builtUnits")]);
+                Near(builtPm * D(c[C("monthsCount")]), built, key + " builtUnits");
+                if (built > 0) rowsBuilt++;
+            }
+            foreach (var kv in fs) if (kv.Value[F("months")] != "0") Assert.Contains(kv.Key, seenF);   // fslot_s に月がある行には cons_s の行がある
+            Assert.True(rowsWithMonths > 30, "突き合わせた行 " + rowsWithMonths + "（cons の行 " + consKeys + "）");
+            Assert.True(rowsBuilt > 5, "built>0 の行 " + rowsBuilt);
+            Assert.True(rowsShort > 0, "built＜planned の行が 1 つも無い（built の代わりに planned を渡す誤りを拾えない）");
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
+    }
 }
