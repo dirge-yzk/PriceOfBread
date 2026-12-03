@@ -186,4 +186,114 @@ public class ReuseCacheGuardTests
         var c3 = new List<Region>(w.Regions); c3.RemoveAt(0);   // 州が 1 つ減る
         Check(c3);
     }
+
+    /// <summary>T7（μ6）：宗主の表（S05-074）は従属の付け外しで作り直す。付け替えでは従属の件数が変わらない＝件数の見張りでは拾えず、付け替えの時の作り直しだけが頼り。
+    /// 期待はリンクの素の有無（<see cref="Diplomacy.IsDependentOf"/>）。</summary>
+    [Fact]
+    public void T7_宗主の表は付け替えで作り直す()
+    {
+        var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var d = sim.Diplomacy;
+        foreach (var p in d.Powers.ToList()) foreach (var q in d.Powers.ToList()) if (p != q) d.RemoveDependency(p, q);   // 白紙の盤面
+        var fr = sim.Nations[0].World.SelfPower!; var gb = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
+        d.SetDependency(fr, es);
+        Assert.True(d.IsDependentOf(fr, es));
+        Assert.Same(fr, d.Suzerain(es));   // 表を作る
+        d.SetDependency(gb, es);   // 付け替え（従属の件数は 1 のまま）
+        Assert.True(d.IsDependentOf(gb, es), "前提が崩れた：付け替えのリンクが無い");
+        Assert.False(d.IsDependentOf(fr, es), "前提が崩れた：前の宗主のリンクが残った");
+        Assert.Same(gb, d.Suzerain(es));
+        Assert.Null(d.Suzerain(fr));
+        d.RemoveDependency(gb, es);
+        Assert.Null(d.Suzerain(es));
+    }
+
+    private static readonly string[] ProjectionReaders = ["Projection", "FrontPush", "WarScale", "WarGateOpen", "ThreatReach", "ThreatTension", "ColonizeForce", "ColonizeWillCost", "InterventionWillCost", "WarOutlook", "CanOfferPeace", "Engagement"];
+
+    private static string InstrumentsDir([System.Runtime.CompilerServices.CallerFilePath] string self = "")
+        => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.SimCore", "Instruments");
+
+    /// <summary>T8（μ7・μ8）：計器が Projection を引いても歩の表を埋めない（計器の開閉で世界が変わらない）。
+    /// (a) 器：計器の器の中の呼びは表を埋めず、後のエンジンの呼びは後の盤面の直の値。(b) 計器のファイルで Projection を読む関数（Diplomacy の読み手の名）は全て器を開く。</summary>
+    [Fact]
+    public void T8_計器の呼びは歩の表を埋めない()
+    {
+        var sim = GbFr();
+        var dip = sim.Diplomacy;
+        var c = sim.Nations[0].World.Coef;
+        var gb = sim.Nations[0].World.SelfPower!; var fr = sim.Nations[1].World.SelfPower!;
+        foreach (var p in new[] { gb, fr }) { p.FleetGauge = 10; p.Military = 10; p.NavalShare = new Share(0.5); }
+        double d0 = dip.Projection(gb, fr, c);
+        double engine;
+        using (new Diplomacy.ProjectionStep(dip))
+        {
+            using (new Diplomacy.ProjectionBypass(dip)) Assert.Equal(d0, dip.Projection(gb, fr, c));   // 計器の呼び（歩の頭の盤面）
+            gb.FleetGauge = 1000; gb.Military = 1000; fr.FleetGauge = 0.1; fr.Military = 0.1;   // 計器の後に歩の中で艦が動く
+            engine = dip.Projection(gb, fr, c);   // エンジンの最初の呼び
+        }
+        double d1 = dip.Projection(gb, fr, c);   // 歩の外＝今の盤面の直の値
+        Assert.NotEqual(d0, d1);   // 前提：艦の変化が投射を動かす
+        Assert.Equal(d1, engine);
+
+        var names = string.Join("|", ProjectionReaders);
+        var call = new System.Text.RegularExpressions.Regex(@"\.(" + names + @")\(");
+        var head = new System.Text.RegularExpressions.Regex(@"^    (internal |private |public )?static [^=;]*\(");
+        int seen = 0;
+        var missing = new List<string>();
+        foreach (var f in Directory.GetFiles(InstrumentsDir(), "*.cs"))
+        {
+            var lines = File.ReadAllLines(f);
+            int start = -1;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (head.IsMatch(lines[i])) start = i;
+                if (!call.IsMatch(lines[i]) || start < 0) continue;
+                seen++;
+                bool opened = false;
+                for (int k = start; k <= i; k++) if (lines[k].Contains("new Diplomacy.ProjectionBypass(")) { opened = true; break; }
+                if (!opened) missing.Add(Path.GetFileName(f) + ":" + (i + 1));
+            }
+        }
+        Assert.True(seen >= 5, $"前提が崩れた：計器の中の Projection の読み手の呼びが {seen} 本（5 本以上のはず）");
+        Assert.True(missing.Count == 0, "計器の器を開かずに Projection を読む行：" + string.Join(", ", missing));
+    }
+
+    /// <summary>T9（μ9）：州の人口の和の表（S05-070）は外交の歩の中だけ。歩の後に人口が動けば、歩の外の読みは今の盤面の和。期待は試験が自分で足した和。</summary>
+    [Fact]
+    public void T9_州の人口の和の表は歩の外では毎回数える()
+    {
+        var sim = GbFr();
+        var dip = sim.Diplomacy;
+        var w = sim.Nations[1].World;
+        double[] Direct()
+        {
+            var a = new double[w.Regions.Count];
+            for (int i = 0; i < a.Length; i++) foreach (var p in w.Regions[i].Pops) a[i] += p.Size;
+            return a;
+        }
+        Assert.Equal(Direct(), dip.RegionPopsThisStep(w));
+        dip.Step(sim.Coef, month: 61);   // 歩（主流の札が表を埋める）
+        var before = Direct();
+        foreach (var r in w.Regions) foreach (var p in r.Pops) p.Size *= 2;   // 歩の外で人口が動く
+        var after = Direct();
+        Assert.NotEqual(before, after);   // 前提
+        Assert.Equal(after, dip.RegionPopsThisStep(w));
+    }
+
+    /// <summary>T10（μ11）：PaySales の売り手の候補（S11-051・州の欄）は、財の番号が同じ生産者を Producers の並びで返す。生産者が増えれば作り直す。期待は試験が自分で選んだ一覧。</summary>
+    [Fact]
+    public void T10_売り手の候補は直の選びと同じで生産者が増えれば作り直す()
+    {
+        var sim = GbFr();
+        var w = sim.Nations[0].World;
+        var rr = w.Regions.First(r => r.Producers.Count >= 2);
+        int g = rr.Producers[0].GoodId;
+        List<Producer> Direct() => rr.Producers.Where(pr => pr.GoodId == g).ToList();
+        Assert.Equal(Direct(), InternationalMarket.SellerCandidates(rr, g, w));
+        var extra = new Producer { GoodId = g, Productivity = 0.85, Output = 1, MarginalCost = 1.0 };
+        rr.Producers.Add(extra);   // 同じ四半期の中で生産者が増える
+        var after = Direct();
+        Assert.Contains(extra, after);   // 前提
+        Assert.Equal(after, InternationalMarket.SellerCandidates(rr, g, w));
+    }
 }
