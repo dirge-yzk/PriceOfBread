@@ -45,15 +45,27 @@ public class FactorySlotTests
         return years * (7.0 / 0.5 * 0.31 * 12.0) / (bundle * 1.67);
     }
 
+    /// <summary>(1598) 既定 1。助走の無い世界（単独の Simulation）では置きの入口は月の頭（EconomyStep.cs:708）＝最初の月の頭は頭数が無く置かず、頭数が立った次の月の頭に置く。
+    /// 1 四半期の後、置き済みの州があり、その席の和は 0 でない（全ての工場が席 0 で置かれていない＝追記 1）。旗 0 の対照は置かない。</summary>
     [Fact]
-    public void 旗は既定0_席の置きは済んでいない()
+    public void 旗は既定1_助走の無い世界では頭数が立った後の月の頭に置き_席は0でない()
     {
         var c = new Coefficients();
-        Assert.Equal(0.0, c.FactorySlots);
+        Assert.Equal(1.0, c.FactorySlots);
         Assert.Equal(1.5, c.SlotCapitalYears);
-        var sim = Make(31, 0);
+        var sim = new Simulation(Fr(31), new NullAgent());
         sim.Run(1);
-        Assert.All(sim.World.Regions, r => Assert.False(r.SlotsPlaced));
+        var placed = sim.World.Regions.Where(r => r.SlotsPlaced).ToList();
+        Assert.NotEmpty(placed);
+        foreach (var r in placed)
+        {
+            double seats = r.Producers.Where(FactoryEquipment.Eligible).Sum(p => p.Scale);
+            double heads = r.Producers.Where(FactoryEquipment.Eligible).Sum(p => p.HeadsLastMonth);
+            Assert.True(seats > 0.01 && heads > 0.01, $"{r.Name} 置き済みの州の席の和 {seats}・席の頭数 {heads}（全ての工場が席 0 で置かれた？）");
+        }
+        var off = Make(31, 0);
+        off.Run(1);
+        Assert.All(off.World.Regions, r => Assert.False(r.SlotsPlaced));
     }
 
     [Fact]
