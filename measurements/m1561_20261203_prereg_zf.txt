@@ -43,3 +43,6 @@
 
 [4] 合流の腕 Z で素の 5 種・計器つき 10 種が m1550 と名乗り行を除いて全行一致（SimCore の差 0 行）。宣言は --tests-delta（Tests が +1・FlagLifeTableTests）。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+追記 2026-12-03（結果を見る前の数え直し）：[2] の宣言の内訳の字の誤り＝int 4・Share 6 と書いたが、正しくは bool 1・int 5・Share 5（合計 11 は同じ・重み 4＝int 2・Share 2・器 5＝int 2・Share 3・旗 2＝bool 1・int 1）。行の予言は変えない。
+結果（実測）：flag_life.py --missing は 11 行（予言どおり・名も種類も一致）。突然変異 M1〜M4 は赤（measurements/m1561_20261203/mutations.txt）。M5 は filters_selftest.sh が〈期待と違う行がある〉で赤。
