@@ -163,7 +163,7 @@ public class DiscontentSplitTests
             }
             var wX = Make();
             var wR = Make();
-            var (coord, gap) = FactionSnapshot.MembershipContext(wX, true);
+            var (coord, gap) = FactionSnapshot.MembershipContext(wX);
             var px = wX.AllPops().ToList(); var pr = wR.AllPops().ToList();
             Assert.Equal(px.Count, pr.Count);
             int lawVoiced = 0, livingOnly = 0;

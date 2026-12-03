@@ -47,7 +47,7 @@ public static partial class Instruments
                     if (p.Satisfaction >= DcontHighSat && p.Militancy > DcontHighMil) hiHi += s;
                 }
                 // 参加の側（FactionSnapshot.Participation と同じ式を旧と新の両方で）
-                double pOld = p.Militancy <= FactionSnapshot.MilitancyThreshold ? 0.0 : 1.0;
+                double pOld = p.Militancy <= 0.5 ? 0.0 : 1.0;
                 double pNew = Math.Max(d, p.Militancy);
                 double pMil = p.Militancy;   // 追記2：重みが闘争度だけ（不満度を読まない連続化）
                 partDen += p.Size;

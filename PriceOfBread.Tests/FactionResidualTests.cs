@@ -29,7 +29,7 @@ public class FactionResidualTests
                 ra = w.Regions[i]; rb = w.Regions[j]; break;
             }
         Assert.True(ra is not null && rb is not null, "前提が崩れた：合流の距離の内にある 2 州が無い");
-        var seen = FactionSnapshot.ComputeClusters(w).Select(o => o.Ideo).ToHashSet();
+        var seen = FactionSnapshot.ComputeClusters(w, false, null).Select(o => o.Ideo).ToHashSet();
         int ideo = -1;
         for (int k = Ideologies.Count - 1; k >= 0; k--) if (!seen.Contains(k)) { ideo = k; break; }
         Assert.True(ideo >= 0, "前提が崩れた：観測の組に無い思想が無い");

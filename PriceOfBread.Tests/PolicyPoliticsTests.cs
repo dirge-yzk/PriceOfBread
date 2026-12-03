@@ -272,7 +272,7 @@ public class PolicyPoliticsTests
     private static (double Size, double MilSum) 参加の総和(World w)
     {
         double size = 0, mil = 0;
-        foreach (var cl in FactionSnapshot.ComputeClusters(w)) { size += cl.Size; mil += cl.MilSum; }
+        foreach (var cl in FactionSnapshot.ComputeClusters(w, false, null)) { size += cl.Size; mil += cl.MilSum; }
         return (size, mil);
     }
 
