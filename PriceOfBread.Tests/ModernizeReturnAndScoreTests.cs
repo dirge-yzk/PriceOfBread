@@ -102,9 +102,8 @@ public class ModernizeReturnAndScoreTests
     [Fact]
     public void 適格の州が無ければ信号は0で_重みは手当だけで決まる()
     {
-        // (1559) c175sc ㉜ の書き換え：旗 StateInvestCapOff（既定 1）は州の上限 5.0 で外さず、重みは建設の束の手当だけ（旧の〈余地×手当〉の番人は StateInvestCapOffTests の T0）。
+        // (1559) c175sc ㉜ の書き換え・(1572) 焼き込み：国営の投資は州の上限 5.0 で外さず、重みは建設の束の手当だけ（番人は StateInvestCapOffTests）。
         var w = Neutral(Four(), 0, 5.0);   // 全州が旧の州の上限 5.0（信号 0）
-        Assert.Equal(1.0, w.Coef.StateInvestCapOff);
         var act = w.Regions.Where(x => x.CapitalEnabled && x.InvestorPopIndex >= 0).ToList();
         int n = act.Count;
         Assert.True(n >= 2, "前提が崩れた：資本区画つきの活きた州が 2 つ要る");
