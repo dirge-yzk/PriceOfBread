@@ -44,7 +44,7 @@ public class PriceSupplyImportOnceImTests
     private static double Rest(Board b, double sup)
     {
         var c = new Coefficients();
-        double target = System.Math.Max(c.TargetStockFloor, c.TargetStockBuffer * b.D);
+        double target = c.TargetStockByDemand > 0 ? c.TargetStockBuffer * b.D : System.Math.Max(c.TargetStockFloor, c.TargetStockBuffer * b.D);   // 本番（MarketFlow.cs:67）と同じ分岐
         double gap = (target - b.S) / (target + b.S);
         double f = -(c.PriceAdjustSpeed / c.FlowAdjustSpeed) * gap;
         double y = ((b.D + b.X) / sup) * (1 - f) / (1 + f);
