@@ -80,7 +80,7 @@ public static class Transport
 
     internal static double PreRailCapacity(World w, Coefficients c) => w.TotalPopulation * c.TransportTargetPerPop;
 
-    internal static (double Even, double TotalPot) ShareBasis(World w, Coefficients c)
+    internal static (double Even, double TotalPot) ShareBasis(World w)
     {
         int activeCount = w.Regions.Count;
         double evenShare = activeCount > 0 ? 1.0 / activeCount : 1.0;
@@ -95,7 +95,7 @@ public static class Transport
     /// <summary>(1137) 鉄道の need の取り分の基底（敷きと清算の φ だけが読む）。旗 RailNeedByOutput＝1 は州の産出の比（分母＝GdpPerMonth・分子はその取り直しの控え）、0 は潜在量の比（ShareBasis）。
     /// 取り分の規則は 2 本：清算の陸の容量・船・割譲の移しは潜在量の比（ShareBasis・RegionShare）のまま、鉄道の need だけがこの基底（別の量を 1 回ずつ数える）。</summary>
     internal static (double Even, double TotalPot) RailNeedBasis(World w, Coefficients c)
-        => w.Coef.RailNeedByOutput > 0 ? (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, w.GdpPerMonth.Value) : ShareBasis(w, c);
+        => w.Coef.RailNeedByOutput > 0 ? (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, w.GdpPerMonth.Value) : ShareBasis(w);
 
     /// <summary>(1137) 鉄道の need の州の取り分。旗 1 は Region.GdpOutputMemo÷産出の和（和≦1e-9 なら均等）＝控えは RailNeedBasis か GdpPerMonth に触れた直後だけ正しい。</summary>
     internal static double RailNeedShare(World w, (double Even, double TotalPot) b, Region r)
