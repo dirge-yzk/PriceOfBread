@@ -1,0 +1,13 @@
+# (1582) c179th 突然変異の結果（台本 scripts/instruments/c179th/mut_th.py・使い捨ての木 D:/PoB_work/c179th_mut・基の木 b8c44966e 相当）。列＝鍵・字・狙いの試験・他に赤の本数・赤の名・走らせた本数
+# 読み：mua は T11 のほか T14 も赤（T14 の走査が同じ行を指すため・予言の外れ＝記録）。mud は T14 と CollapsePeaceTests が赤（μ12 の型を実際の盤面でも拾う）。
+# mue0（string.Compare の既定）と muf0（c178tb の最初の mu2b の字）は緑のまま＝同値の突然変異：試験プロジェクトは InvariantGlobalization＝文化依存の比べは序数と同じ／IsPositiveInfinity の枝は secondDelA が double.MaxValue で始まるので死んでいる。置き換えの字 mue（OrdinalIgnoreCase）・muf（secondDelA >= double.MaxValue で最良の着値）で赤。
+# muf の他の赤 1＝既存の帯の試験（覚えで絞った行は単価が自州価格へ寄り…）。mug は既存の帯が通り、狭い幅の新しい試験だけが赤。
+mua	外交の歩の ProjectionStep を外す	狙いの試験が赤	他に赤=1	ReuseCacheGuardTests.T11_外交の歩は歩の表の器を開く;ReuseCacheGuardTests.T14_歩の表は開幕の艦の播種の後に開く	本数=15
+mub	Government.Step の PrefShare を作らず null で渡す	狙いの試験が赤	他に赤=0	ReuseCacheGuardTests.T12_政府の歩は政策の好みの器を作り率の法の列へ渡す	本数=15
+muc	CapitalMarket.Step の InvestorStage を外す	狙いの試験が赤	他に赤=0	ReuseCacheGuardTests.T13_資本市場の段は投資家の器を開いてから中身を回す	本数=15
+mud	ProjectionStep を同期の前へ移す（μ12 の型）	狙いの試験が赤	他に赤=1	CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る;ReuseCacheGuardTests.T14_歩の表は開幕の艦の播種の後に開く	本数=28
+muf0	⑳b 元の mu2b の字（IsPositiveInfinity の枝を最良の着値へ・同値＝枝が死んでいる）	狙いの試験は緑	他に赤=0		本数=3
+muf	⑳b 置き換えの字（生きた形・次善が無い＝MaxValue のまま）で単価を最良の着値へ	狙いの試験が赤	他に赤=1	ClearingScopePriceTests.覚えだけの行の単価は次善が無い時は自州価格を単価に取った払いになる;ClearingScopePriceTests.覚えで絞った行は単価が自州価格へ寄り覚えの無い月の行は次善の着値で払う	本数=3
+mug	⑳b 単価の上限を 0.9×lp へ（既存の帯は通る・狭い幅だけ赤の予言）	狙いの試験が赤	他に赤=0	ClearingScopePriceTests.覚えだけの行の単価は次善が無い時は自州価格を単価に取った払いになる	本数=3
+mue0	NameRanks の比べ手を CompareOrdinal から string.Compare（文化依存の既定）へ（InvariantGlobalization の木では同値になりうる）	狙いの試験は緑	他に赤=0		本数=15
+mue	NameRanks の比べ手を CompareOrdinal から大小を区別しない比べ（OrdinalIgnoreCase）へ	狙いの試験が赤	他に赤=0	ReuseCacheGuardTests.T15_清算の名の順位は文字の並びの比べと同じ符号	本数=15
