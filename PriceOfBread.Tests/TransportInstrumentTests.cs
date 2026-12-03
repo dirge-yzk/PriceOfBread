@@ -132,12 +132,10 @@ public class TransportInstrumentTests
             Assert.True(crossSellerLeg > 0, "越境の海経由で売り手側の陸脚の運賃が正の組が 1 つも無い（対照）");
 
             // ---- ⑥ (385) 国の表：国の中の陸脚の運賃（売り手側は売り手の国・買い手側は買い手の国）の和 ＝ 帯の表の陸脚の運賃の和（別のファイル・年ごと）。戻る額は国の中の陸脚の運賃・受け取った運賃を超えない。
-            var inNat = new Dictionary<string, double>(); double toOwnAll = 0, inAll = 0, recvAll = 0;
+            double toOwnAll = 0, inAll = 0, recvAll = 0;
             foreach (var r in nr)
             {
-                string y = Str(nh, r, "year");
                 double sIn = Col(nh, r, "freightLandSellerSideInNationGoldPerYear"), bIn = Col(nh, r, "freightLandBuyerSideInNationGoldPerYear"), own = Col(nh, r, "freightLandInNationToOwnCarriersGoldPerYear");
-                inNat[y] = inNat.GetValueOrDefault(y) + sIn + bIn;
                 Assert.True(own <= sIn + bIn + 1e-9 * Math.Max(1.0, sIn + bIn), "戻る額が国の中の陸脚の運賃を超えた");
                 Assert.True(own <= Col(nh, r, "freightReceivedGoldPerYear") * (1 + 1e-9) + 1e-12, "戻る額が受け取った運賃を超えた（戻る額は受け取りの一部のはず）");
                 Assert.True(Col(nh, r, "freightPaidLandPartDomesticGoldPerYear") <= sIn + bIn + 1e-9 * Math.Max(1.0, sIn + bIn), "国内の成約の陸脚の運賃は国の中の陸脚の運賃に含まれる");
@@ -166,6 +164,66 @@ public class TransportInstrumentTests
             }
             Assert.True(shareChecked >= 2, "船腹の比が 3% 以上で陸脚の運賃のある国が 2 つ未満＝比の突き合わせが空: " + string.Join(" ／ ", shareMsg));
             Assert.True(shareOff == 0, "戻る額÷国の中の陸脚の運賃が、その国の船腹の比から外れた国がある：" + string.Join(" ／ ", shareMsg));
+        }
+        finally { restore(); }
+    }
+
+    /// <summary>
+    /// ★(427)(962) 越境の印の番人を (1560) で <c>trroute_s</c> だけで書き直した（帯の表 <c>trbin_s</c> は (1554) で消えたので、帯の越境の印との和の突き合わせはできない）。
+    /// 経路の行の鍵は成約時の売り手と買い手の国名を含む＝年の途中で州の持ち主が替わっても、旧い持ち主の組と新しい持ち主の組が別の行になる。
+    /// 盤面は試験の中で置く：年の途中（q==5・q==13）でイギリスの本土格の州（首都以外・人口の大きい順）をフランスへ移す。外交の割譲に頼らない。
+    /// 確かめる物＝①移した州の経路の行の国名が、移した年より前はイギリス・移した年の翌年の次（y＞移した年＋1）以後はフランス（持ち主の替わりに追随する・行の年の見出しは移した年と翌年で旧い持ち主と新しい持ち主の行が混ざる＝実測で移した年＋1 に旧い持ち主の行が 33 行残った）②移した州の鍵が年の中で国の組を 2 つ以上持つ（対照）
+    /// ③同じ（年・売り手の州・買い手の州・売り手の国・買い手の国）の行が重ならない（鍵に国名を含める）④越境と国内の行が両方あり、行の運賃は正で有限。
+    /// 突然変異＝<c>TrPair</c> の鍵から成約時の国名を外す→②③が赤／行の国名を持ち主の替わりの前の名で固定する→①が赤。
+    /// </summary>
+    [Fact]
+    public void 経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる()
+    {
+        var moved = new List<(string Region, int Year)>();
+        string ukName = "", frName = "";
+        var (dir, sim, restore) = Run(60, isolate: false, afterStep: (s, q) =>
+        {
+            if (q != 5 && q != 13) return;
+            var uk = s.Nations.Single(n => n.World.SelfPower?.BaseName == "イギリス" || n.World.SelfPower?.Name == "イギリス").World;
+            var fr = s.Nations.Single(n => n.World.SelfPower?.BaseName == "フランス" || n.World.SelfPower?.Name == "フランス").World;
+            ukName = Instruments.NameOf(uk); frName = Instruments.NameOf(fr);
+            var pick = uk.Regions.Where(r => r.Id != 0 && r.Tier == RegionTier.Core).OrderByDescending(r => r.SumPopulation()).First();
+            moved.Add((pick.Name, uk.Year));
+            Territory.TransferRegion(uk, fr, pick, Territory.Rehoming.Ceded);
+        });
+        try
+        {
+            var (rh, rr) = Table(System.IO.Path.Combine(dir, "trroute_s1789.tsv"));
+            Assert.Equal(2, moved.Select(m => m.Region).Distinct().Count());
+            var seenKeys = new Dictionary<(string, string, string), HashSet<(string, string)>>();
+            var rowKeys = new HashSet<(string, string, string, string, string)>();
+            int cross = 0, dom = 0, before = 0, after = 0;
+            foreach (var r in rr)
+            {
+                string sr = Str(rh, r, "sellerRegion"), br = Str(rh, r, "buyerRegion"), sn = Str(rh, r, "sellerNation"), bn = Str(rh, r, "buyerNation");
+                Assert.False(sr.StartsWith("("), "上位 3000 組の外の行が出た＝4 国の試験では起きないはず");
+                int y = int.Parse(Str(rh, r, "year"), System.Globalization.CultureInfo.InvariantCulture);
+                double f = Col(rh, r, "freightGoldPerYear"); Assert.True(f > 0 && f < double.PositiveInfinity, "経路の行の運賃が正で有限でない");
+                if (sn != bn) cross++; else dom++;
+                var k = (Str(rh, r, "year"), sr, br);
+                if (!seenKeys.TryGetValue(k, out var set)) seenKeys[k] = set = new();
+                set.Add((sn, bn));
+                Assert.True(rowKeys.Add((Str(rh, r, "year"), sr, br, sn, bn)), $"同じ鍵の行が重なった {k} {sn}→{bn}");   // ③
+                foreach (var (m, my) in moved)
+                {
+                    if (sr != m && br != m) continue;
+                    string side = sr == m ? sn : bn;
+                    if (y < my) { Assert.True(side == ukName, $"移す前の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName}）"); before++; }
+                    else if (y > my + 1) { Assert.True(side == frName, $"移した後の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {frName}）"); after++; }
+                }
+            }
+            Assert.True(cross > 0 && dom > 0, $"越境 {cross}・国内 {dom}＝どちらかの行が無い（対照）");
+            Assert.True(before > 0 && after > 0, $"移した州の経路の行が移す前 {before}・移した後 {after}＝持ち主の替わりへの追随を見ていない（対照）");   // ①
+            foreach (var m in moved.Select(x => x.Region).Distinct())   // ②
+            {
+                var keys = seenKeys.Where(kv => (kv.Key.Item2 == m || kv.Key.Item3 == m) && kv.Value.Count > 1).ToList();
+                Assert.True(keys.Count > 0, $"移した州 {m} の経路の鍵が年の中で国の組を替えていない（対照）");
+            }
         }
         finally { restore(); }
     }
