@@ -1,0 +1,13 @@
+ok mu1
+mu1: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (n
+[xUnit.net 00:00:02.67]     PriceOfBread.Tests.ColonyConservationWarTests.同名の州を既に持つ国へ渡った植民地は吸収の出口を1だけ動かす [FAIL]
+ok mu2
+mu2: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (n
+[xUnit.net 00:00:01.88]     PriceOfBread.Tests.ColonyConservationWarTests.分離独立の戦争の白紙で独立の出口が1動き親へ戻ると1戻る [FAIL]
+ok mu3
+mu3: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (n
+[xUnit.net 00:00:01.83]     PriceOfBread.Tests.ColonyConservationWarTests.分離独立の戦争の白紙で独立の出口が1動き親へ戻ると1戻る [FAIL]
+ok mu4p
+mu4p: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (n
+[xUnit.net 00:00:01.90]     PriceOfBread.Tests.ColonyConservationWarTests.抽象標的の植民地を受け取ると保有の合計は動かず出口は0のまま [FAIL]
+done
