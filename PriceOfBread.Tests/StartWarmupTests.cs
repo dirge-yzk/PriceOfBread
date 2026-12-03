@@ -238,7 +238,8 @@ public class StartWarmupTests3
         }
         for (int i = 0; i < names.Count; i++)
             // ★(1510) c167tf：全ての国の上限 25% は史実の桁を固定した細い帯＝記録へ移した（(542) と同じ扱い・README 2026-10-17）。旗 TargetStockByDemand 1 でラヘジ 26.2%（事前登録 m1510 §16）。残す不変条件＝開幕の歳入÷年GDP が有限の正。
-            Assert.True(double.IsFinite(Rev(i)) && Rev(i) > 0, $"{names[i]} の開幕の歳入÷年GDP が有限の正でない（{Rev(i)}）");
+            // ★(1516) c168lk：桁の線（10 倍の線と同じ層）へ直した＝0＜歳入÷年GDP≦1.0（歳入が年の GDP を超えない・held_lk の v2 の中 1）。旗 TradeBuyFillsStockGap 1 の 1 回目（(1501)）でラヘジ 55.3%＝桁の内。
+            Assert.True(double.IsFinite(Rev(i)) && Rev(i) > 0 && Rev(i) <= 1.0, $"{names[i]} の開幕の歳入÷年GDP が桁の線 0＜x≦1.0 の外（{Rev(i)}）");
         Assert.InRange(Direct(names.IndexOf("清")), 0.005, 0.03);
     }
 

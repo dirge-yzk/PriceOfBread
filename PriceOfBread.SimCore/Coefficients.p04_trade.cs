@@ -104,6 +104,7 @@ public sealed partial class Coefficients
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等
     public double EndowmentCostFollowsAbundance = 0.0;   // 賦存倍率>1 の州：自己費用÷倍率^これ（0＝割らない＝厳密恒等／1＝完全に「同一費用あたりの産出能力」）
     public double TradeBuyBySupplyCurve = 1.0;   // (1172) 3 回目の旗 1・(1144) T1 A-1：清算の買いの〈来月の国内の見込み〉を u′＝min(着値, 州の値段) での供給①の見込み min(P, P̂(u′)) で読み、需要の倍率 (rpT÷u′)^ε を掛ける（0＝旧の xNeed＝厳密恒等）
+    public double TradeBuyFillsStockGap = 1.0;   // (1563) c176lk 旗（2026-12-03 に 1・3 回の規則の 3 回目＝最後の席・0＝旧の式）：清算の買い手の値段の量（BilateralMarket.BuyPriceQty＝xPrice の 2 式と capskip の X_lp）に在庫の目標の項＝目標−在庫＋需要×(参照の値段÷値段)^2ε−産出の見込み（(1516) c168lk・(1544) c173lk の式）
     public double EndowmentCostFollowsScarcity = 0.0;    // 賦存倍率<1（非産地 0.4）の州：自己費用÷倍率^これ＝費用が上がる（0＝上げない＝厳密恒等）
     public double RecipeCostFollowsProductivity = 1.0;   // 点火（枝 gp の腕 B〔b10_20261014_gp329B_ins〕の形・合流の担当が作者 2026-10-14 の止める線の規則で読み直して採った）
     public double SteamTurbineCoalInput = 0.6;      // 石炭火力0.9に対し熱効率で0.6
