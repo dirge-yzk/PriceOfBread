@@ -1,0 +1,12 @@
+# boom2 base=E:/PoB_work/keep_1562/a11 arm=E:/PoB_work/keep_1562/a11 seeds=11-20	名目_base	名目_arm	実質_base	実質_arm
+s11	2	2	n/a	n/a
+s12	4	4	n/a	n/a
+s13	5	5	n/a	n/a
+s14	4	4	n/a	n/a
+s15	7	7	n/a	n/a
+s16	2	2	n/a	n/a
+s17	5	5	n/a	n/a
+s18	3	3	n/a	n/a
+s19	6	6	n/a	n/a
+s20	4	4	n/a	n/a
+計	42	42	n/a	n/a
