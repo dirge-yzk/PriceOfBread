@@ -365,8 +365,11 @@ public static class Catalog
         _ => 0.02,
     };
 
-    public const double LaborPerOutput = 0.5;
-    public const double FarmLaborPerOutput = 0.4;
+    /// 工場の産出 1 単位あたりの労働力投入（財ごとの口・今は全ての財で同じ値）。
+    public static double LaborPerOutputOf(int id) => id switch { _ => 0.5 };
+
+    /// 自家農家・RGO の産出 1 単位あたりの農業労働力（財ごとの口・今は全ての財で同じ値）。
+    public static double FarmLaborPerOutputOf(int id) => id switch { _ => 0.4 };
     public const double FactoryVa = 0.06;
     public const double RgoVa = 0.34;
 
@@ -569,13 +572,13 @@ public static class Catalog
         var rp = new double[Goods.Length];
         foreach (var g in Goods)
             rp[g.Id] = g.Tier == GoodTier.Service ? ServiceRefPrice(g.Id)
-                     : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutput * ServiceRefPrice(FarmLaborId)
+                     : g.Inputs.Length == 0 ? RgoVa + FarmLaborPerOutputOf(g.Id) * ServiceRefPrice(FarmLaborId)
                      : FactoryVa;
         for (int iter = 0; iter < ChainRelaxIterations; iter++)
             foreach (var g in Goods)
             {
                 if (g.Tier == GoodTier.Service || g.Inputs.Length == 0) continue;
-                double c = FactoryVa + LaborPerOutput * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
+                double c = FactoryVa + LaborPerOutputOf(g.Id) * ServiceRefPrice(LaborId) + AdvLaborPerOutput(g.Id) * ServiceRefPrice(AdvLaborId);
                 foreach (var inp in g.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
                 rp[g.Id] = c;
             }
