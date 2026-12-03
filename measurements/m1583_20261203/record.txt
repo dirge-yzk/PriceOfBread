@@ -1,0 +1,9 @@
+(1583) c179dr 記録  書き手 Claude Sonnet 5.5
+作ったフォルダ：D:/PoB_work/c179dr_work（art・suite・編集の台本）・wt_c179dr（枝 c179dr）。
+消した物：Fiscal の局所関数 1 本（外へ出した）・rule_s 9 列・dcont_s 4 列とその積算・RuleOldTargetCells・RuleTargetShares・RuleRegPrev・RulePrevStore。
+残した物と理由：RuleOldTarget・RuleOldStep・RuleTargetRaw・RuleNormalize・RuleDeliveryOf（試験が直に呼ぶ）・nowRuleDelivery（台本 2 本が名で読む）。
+足した試験：InstrumentsPricecostTests T22 に電力の解禁なしの盤面・T23（蒸気）。突然変異 μ1・μ2 は mutation.txt（どちらも赤）。DiscontentReaderTests は partOldK の検査 2 行を消した（消えた列の検査）。
+フルスイート：suite.txt（合計 3360＝基線 3359＋T23・失敗 0・スキップ 2・FullLength 7 合格・savetest OK・leakhunt 完走）。
+台帳：docs/機能の台帳.md に I03-031・I03-032・S06-026 の行は無い＝行は変えない。ledger_gate は基線 9c5875741 と HEAD で同じ門が落ちる（門1 の引けない錨 1＝S02-H003・門6 の錨の無い行＝元から）＝この線の新しい落ちは 0（ledger_gate_base.txt と ledger_gate_head.txt）。
+計器の列の宣言：--removed-cols は事前登録 [1] のとおり。pricecost の表は steam 側の列（coalBoostEstQty 系）だけ --known-extra。
+エンジン（SimCore の Instruments 以外）の差：Fiscal.cs の位置の移動だけ。

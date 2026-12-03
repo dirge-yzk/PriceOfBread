@@ -186,7 +186,6 @@ public class DiscontentReaderTests
                 if (Politics.IsMassPop(p)) mass += p.Size;
             }
         });
-        Near(hi, col("partOldK"), "partOldK");                      // 旧の二値＝闘争度 0.8 の POP の規模の和
         Near(0.8 * hi + 0.2 * lo, col("partNewK"), "partNewK");    // 連続＝max(不満度 0, 闘争度)
         Near(0.8 * hi + 0.2 * lo, col("partMilK"), "partMilK");    // 不満度 0 なら重みが闘争度だけの頭数と同じ
         Near(mass, col("massPopK"), "massPopK");
@@ -249,7 +248,6 @@ public class DiscontentReaderTests
             w.Factions.Add(new FactionState { Region = home, Bloc = 2, Ideo = 3, Size = 1e-3, FightHeads = 1e-3, AvgMilitancy = 0.9, Cohesion = 0.9 });
         }, drop: 0.5);
         Assert.True(hi > 0 && lo > 0);
-        Near(hi, col("partOldK"), "partOldK");
         Near(0.8 * hi + 0.2 * lo, col("partMilK"), "partMilK");                 // 重みが闘争度だけ
         Near(0.8 * hi + 0.4 * lo, col("partNewK"), "partNewK");                 // 低い方は max(0.4, 0.2)＝0.4
         Near(0.2 * lo, col("partNewK") - col("partMilK"), "不満度が先行した分");   // partNewK−partMilK＝(0.4−0.2)×低い方の規模

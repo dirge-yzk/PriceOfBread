@@ -1,3 +1,4 @@
+# (1583) 注：dcont_s の partOldK・clusterCountOld・clusterAvgMilOldIndex・milSumOldK は (1583) 以後の生には無い。この台本は (1580) 以前の生（a11 など）でだけ動く。
 # (1094) S14 の頻度（4 腕×10 種・事前登録 prereg.txt 追記 C の表と列だけ）
 # 使い方: python -X utf8 -I freq.py <keep_dir> <out>
 import os, sys, statistics as st

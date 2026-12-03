@@ -4,9 +4,9 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilVoiceMeanShare\tmilWarMeanShare\tmilNationMeanShare\tmilFamineMeanShare\t"
-        + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartOldK\tpartNewK\tdGtMShare\tclusterCountOld\tclusterCountNew\tclusterAvgMilOldIndex\tclusterAvgMilNewIndex\t"
+        + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartNewK\tdGtMShare\tclusterCountNew\tclusterAvgMilNewIndex\t"
         + "factionsCount\tfactionsMaxCohesionIndex\tfactionRevoltsCum\t"
-        + "partMilK\tclusterCountMil\tmilSumOldK\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum";
+        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum";
 
     /// <summary>事前登録 R5 のリテラル（満足度がこれ以上かつ闘争度がこれを超える POP を〈水準が高いのに闘争度が高い〉と数える）。</summary>
     internal const double DcontHighSat = 0.6, DcontHighMil = 0.5;
@@ -19,8 +19,7 @@ public static partial class Instruments
         double[] coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
         double[] gap = c.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
         double mass = 0, sat = 0, dis = 0, mil = 0, mVoice = 0, mWar = 0, mNation = 0, mFamine = 0, chronic = 0, drop = 0, hiHi = 0;
-        double partOld = 0, partNew = 0, partMil = 0, dGtM = 0, partDen = 0;
-        var oldCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
+        double partNew = 0, partMil = 0, dGtM = 0, partDen = 0;
         var newCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         var milCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         int strikeRegions = 0; double strikeIntensitySum = 0;   // 追記3：World.TechProductivity の罷業の導出と同じ式（読むだけ・地域の人口加重の闘争度が門を超えた地域の数と超過分の和）
@@ -46,18 +45,15 @@ public static partial class Instruments
                     drop += s * (p.LivingRef < 0 ? 0.0 : p.LivingRef - p.Satisfaction);
                     if (p.Satisfaction >= DcontHighSat && p.Militancy > DcontHighMil) hiHi += s;
                 }
-                // 参加の側（FactionSnapshot.Participation と同じ式を旧と新の両方で）
-                double pOld = p.Militancy <= 0.5 ? 0.0 : 1.0;
+                // 参加の側（FactionSnapshot.Participation と同じ式を新と闘争度だけの 2 通りで）
                 double pNew = Math.Max(d, p.Militancy);
                 double pMil = p.Militancy;   // 追記2：重みが闘争度だけ（不満度を読まない連続化）
                 partDen += p.Size;
                 if (d > p.Militancy) dGtM += p.Size;
-                if (pOld > 0) partOld += p.Size * pOld;
                 if (pNew > 0) partNew += p.Size * pNew;
                 if (pMil > 0) partMil += p.Size * pMil;
                 var (bloc, ideo) = FactionSnapshot.BlocIdeo(p);
                 var key = (r.Id, bloc, ideo);
-                if (pOld > 0) { oldCl.TryGetValue(key, out var cur); oldCl[key] = (cur.Size + p.Size * pOld, cur.MilSum + p.Militancy * p.Size * pOld); }
                 if (pNew > 0) { newCl.TryGetValue(key, out var cur); newCl[key] = (cur.Size + p.Size * pNew, cur.MilSum + p.Militancy * p.Size * pNew); }
                 if (pMil > 0) { milCl.TryGetValue(key, out var cur); milCl[key] = (cur.Size + p.Size * pMil, cur.MilSum + p.Militancy * p.Size * pMil); }
             }
@@ -71,7 +67,6 @@ public static partial class Instruments
             foreach (var (k, v) in cl) if (v.Size >= FactionSnapshot.Floor(w, regionPop[k.Item1], totalPop)) { n++; sz += v.Size; ms += v.MilSum; }
             return (n, sz > 0 ? ms / sz : 0.0, ms);
         }
-        var (nOld, avgOld, msOld) = Summ(oldCl);
         var (nNew, avgNew, msNew) = Summ(newCl);
         var (nMil, _, msMil) = Summ(milCl);
         int fGate = 0, fStrong = 0; double fMaxCoh = 0, ratioMax = 0;
@@ -92,8 +87,8 @@ public static partial class Instruments
         sk.Dcont ??= Open("dcont", seed);
         if (!sk.DcontHeader) { sk.Dcont.WriteLine(DcontHeaderText); sk.DcontHeader = true; }
         sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mVoice / m), F(mWar / m), F(mNation / m), F(mFamine / m),
-            F(chronic / m), F(drop / m), F(hiHi / m), F(partOld), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nOld), I(nNew), F(avgOld), F(avgNew),
+            F(chronic / m), F(drop / m), F(hiHi / m), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nNew), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msOld), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum)));
+            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum)));
     }
 }

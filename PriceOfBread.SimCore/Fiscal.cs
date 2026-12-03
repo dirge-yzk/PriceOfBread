@@ -211,30 +211,6 @@ public static class Fiscal
         RatioToGdpYear dGdp = gdpDenom > 1e-9 ? Calendar.ToGdpYear(w.GovDebt, gdpPerYear) : (w.GovDebt.Value > 0 ? DebtToGdpYearUnbounded : default);
         if (!(dGdp <= DebtToGdpYearUnbounded)) dGdp = DebtToGdpYearUnbounded;
         if (!onePredicate) MetallicStandardGate(w, c, w.FiscalFundingRatio.Value < c.GoldSuspendMinFundingRatio, broken);
-        // 本位の停止と復帰の門。fundingTrip＝停止の財政の項（旗 0＝r＜GoldSuspendMinFundingRatio・旗 ArrearsOnePredicate＞0＝owes）。法と正貨カバーの項は共通。
-        static void MetallicStandardGate(World w, Coefficients c, bool fundingTrip, bool broken)
-        {
-        if (w.MonetaryEnabled)
-        {
-            double coverage = w.SpecieCoverRatio();
-            if (w.OnGoldStandard)
-            {
-                if (!w.MetallicStandardLaw || fundingTrip || coverage < c.GoldCoverMin.Value)
-                {
-                    w.OnGoldStandard = false; w.GoldStandardSuspendedInCrisis = w.MetallicStandardLaw;
-                    if (w.GoldStandardSuspendedInCrisis)
-                    {
-                        bool coverTrip = coverage < c.GoldCoverMin.Value;
-                        w.GoldSuspensions++; if (coverTrip) w.GoldCoverSuspensions++;
-                        w.LogAdd($"{w.Year} {w.SelfPower?.Name}が兌換停止（金本位から強制離脱・{(coverTrip ? $"正貨準備カバー率{coverage:P0}<{c.GoldCoverMin:P0}" : "財政不足")}）");
-                    }
-                }
-            }
-            else if (w.MetallicStandardLaw && w.FiscalFundingRatio >= c.GoldStandardMinFunding
-                     && coverage >= c.GoldCoverMin.Value * c.GoldRejoinCoverMargin && !broken)
-            { w.OnGoldStandard = true; w.GoldStandardSuspendedInCrisis = false; }
-        }
-        }
         double fisher = Math.Max(c.FisherDeflationFloor, w.ExpectedInflationPerYear.Value) * c.FisherInflationWeight;
         double convDiscount = 1.0 - w.Convertibility * (1.0 - c.GoldStandardRateDiscount);
         double devalSpeed = devalued > 0 ? (gdpDenom > 1e-9 ? Calendar.PerMonthToPerYear(devalued) / gdpDenom : DebtRatioUnbounded) : 0;
@@ -305,6 +281,31 @@ public static class Fiscal
             }
         }
         else w.LastPensionCostPerMonth = new MoneyPerMonth(0);
+    }
+
+        // 本位の停止と復帰の門。fundingTrip＝停止の財政の項（旗 0＝r＜GoldSuspendMinFundingRatio・旗 ArrearsOnePredicate＞0＝owes）。法と正貨カバーの項は共通。
+    private static void MetallicStandardGate(World w, Coefficients c, bool fundingTrip, bool broken)
+    {
+        if (w.MonetaryEnabled)
+        {
+            double coverage = w.SpecieCoverRatio();
+            if (w.OnGoldStandard)
+            {
+                if (!w.MetallicStandardLaw || fundingTrip || coverage < c.GoldCoverMin.Value)
+                {
+                    w.OnGoldStandard = false; w.GoldStandardSuspendedInCrisis = w.MetallicStandardLaw;
+                    if (w.GoldStandardSuspendedInCrisis)
+                    {
+                        bool coverTrip = coverage < c.GoldCoverMin.Value;
+                        w.GoldSuspensions++; if (coverTrip) w.GoldCoverSuspensions++;
+                        w.LogAdd($"{w.Year} {w.SelfPower?.Name}が兌換停止（金本位から強制離脱・{(coverTrip ? $"正貨準備カバー率{coverage:P0}<{c.GoldCoverMin:P0}" : "財政不足")}）");
+                    }
+                }
+            }
+            else if (w.MetallicStandardLaw && w.FiscalFundingRatio >= c.GoldStandardMinFunding
+                     && coverage >= c.GoldCoverMin.Value * c.GoldRejoinCoverMargin && !broken)
+            { w.OnGoldStandard = true; w.GoldStandardSuspendedInCrisis = false; }
+        }
     }
 
     internal static double AdminDistanceMul(World w, Region r)

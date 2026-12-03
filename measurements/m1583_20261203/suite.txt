@@ -1,0 +1,26 @@
+# (1426) split suite 木=/d/PoB_work/wt_c179dr HEAD=06926cc51 2026-12-04 00:02:57
+list-tests Tests(Category!=FullLength)=3130 分け: H1=38 H2=77 I1=365 I2=469 R=2181 分けの和=3130 Tests.Ui=230 和=3360 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 53 s - PriceOfBread.Tests.dll (net10.0) 壁 358 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    76、スキップ:     1、合計:    77、期間: 4 m 17 s - PriceOfBread.Tests.dll (net10.0) 壁 262 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 5 m 29 s - PriceOfBread.Tests.dll (net10.0) 壁 334 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   469、スキップ:     0、合計:   469、期間: 6 m 41 s - PriceOfBread.Tests.dll (net10.0) 壁 406 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2180、スキップ:     1、合計:  2181、期間: 7 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 461 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 461 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   230、スキップ:     0、合計:   230、期間: 2 m 20 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 14 m 4 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 77・合格 76・失敗 0・スキップ 1
+trx tests_I1.trx：合計 365・合格 365・失敗 0・スキップ 0
+trx tests_I2.trx：合計 469・合格 469・失敗 0・スキップ 0
+trx tests_R.trx：合計 2181・合格 2180・失敗 0・スキップ 1
+trx ui.trx：合計 230・合格 230・失敗 0・スキップ 0
+和：合計 3360・合格 3358・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3360・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-04 00:32:27

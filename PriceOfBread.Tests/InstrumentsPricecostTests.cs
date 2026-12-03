@@ -228,6 +228,35 @@ public class InstrumentsPricecostTests
         Assert.True(g1 > 0, "盤面の前提：電力が解禁");
         Near(10 * c.ElecPerOutput, Est(0.0, dearFlour, cheapElec, out double g2), 1e-12, "採算の内なら充足 0 でも数える");
         Assert.True(g2 > 0);
+        // (1583) 電力の解禁なし（Discovered を全て false）＝採算の内で電化の充足が正でも数えない（本体は goodGate[電力]＞0 を要る）
+        var fNo = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, ElecFill = 0.5 };
+        var rNo = Reg("a", fNo);
+        rNo.Discovered = new bool[Catalog.Discoveries.Length];
+        rNo.Markets[Catalog.FlourId].Price = dearFlour; rNo.Markets[Catalog.ElectricityId].Price = cheapElec;
+        Assert.Equal(0.0, Discovery.GoodGate(rNo, Catalog.ElectricityId));
+        Assert.Equal(0.0, PowerCol(Wd(c, rNo), "electricityBoostEstQty"));
+    }
+
+    [Fact]
+    public void T23_蒸気の買いの見込みは本体と同じ条件で数え今の蒸気化の充足では数えない()
+    {
+        // (1583) c179dr：旧の条件（SteamFill＞0）は採算の外の工場も数え、採算の内で充足が 0 の工場を数えなかった。本体は steamOn（蒸気機関を発見）・BuysLabor・SteamBoost×財＞EnergyPerOutput×石炭
+        var c = new Coefficients();
+        double Est(double steamFill, double flourPrice, double coalPrice, bool known)
+        {
+            var f = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, SteamFill = steamFill };
+            var r = Reg("a", f);
+            r.Discovered = known ? Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray() : new bool[Catalog.Discoveries.Length];
+            r.Markets[Catalog.FlourId].Price = flourPrice; r.Markets[Catalog.CoalId].Price = coalPrice;
+            return PowerCol(Wd(c, r), "coalBoostEstQty");
+        }
+        double cheapFlour = 1.0, dearCoal = 2.0 * c.SteamBoost / c.EnergyPerOutput * cheapFlour;   // SteamBoost×財 ＜ EnergyPerOutput×石炭＝採算の外
+        double dearFlour = 3.0 * c.EnergyPerOutput / c.SteamBoost * 1.0, cheapCoal = 1.0;          // 採算の内
+        Assert.True(c.EnergyPerOutput > 0 && c.SteamBoost * cheapFlour < c.EnergyPerOutput * dearCoal && c.SteamBoost * dearFlour > c.EnergyPerOutput * cheapCoal, "盤面の前提：動力の係数が正・採算の外と内");
+        Assert.True(Discovery.SteamPower(Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray()) && !Discovery.SteamPower(new bool[Catalog.Discoveries.Length]), "盤面の前提：蒸気機関の発見の有無");
+        Assert.Equal(0.0, Est(0.5, cheapFlour, dearCoal, true));                                   // 採算の外で蒸気化の充足が正でも数えない
+        Near(10 * c.EnergyPerOutput, Est(0.0, dearFlour, cheapCoal, true), 1e-12, "採算の内なら充足 0 でも数える（電化の充足 0 なので全量）");
+        Assert.Equal(0.0, Est(0.5, dearFlour, cheapCoal, false));                                  // 蒸気機関が未発見なら採算の内でも数えない
     }
 
     private static List<long> NamedBits(MultiNationSim sim)
