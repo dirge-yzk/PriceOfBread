@@ -8,6 +8,7 @@
 # 年末の行（quarter % 4 == 3）だけを読む（注視の国の毎四半期の行を重ねない）。
 # 計器は gs を国の和から出す＝州の gs（削りの式の局所の値）は分からない。ElecInfraGridBoost の底上げは容量に入っていない＝gs は低めに出る。
 import sys, os, statistics as st
+sys.stdout.reconfigure(encoding='utf-8', newline='\n')   # 出力は LF・UTF-8（Windows の文字モードの CRLF にしない）
 
 def rows(path):
     if not os.path.exists(path):
