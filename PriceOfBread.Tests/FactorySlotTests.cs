@@ -184,19 +184,27 @@ public class FactorySlotTests
         Assert.Equal(0.0, zs[0].Scale, 12);
     }
 
-    /// <summary>(1598) (β) 2 の⑭：頭数 0 の適格な工場は置きで Scale 0・BuiltScale 0。適格な工場が 1 つでもある州は（全ての頭数が 0 でも）置き済み。旗 0 では置かない（赤）。</summary>
+    /// <summary>(1598) (β) 2 の⑭：頭数＞0 の工場が 1 つある州では、頭数 0 の適格な工場は置きで Scale 0・BuiltScale 0・州は置き済み。旗 0 では置かない（赤）。
+    /// 追記 1：全ての工場の頭数が 0 の州（助走の無い世界の最初の月の頭）は置かない＝Scale は取り分のまま残り、頭数が立った後の月の頭に置く。</summary>
     [Fact]
-    public void T9_頭数0の工場は置きで席0_国営の分も0_適格な工場が1つでもあれば州は置き済み()
+    public void T9_頭数0の工場は置きで席0_国営の分も0_頭数の無い州は置かない()
     {
         var w = Make(39, 1).World;
-        var (r, _) = Four(w);
+        var (r, ps) = Four(w);
         var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
         foreach (var p in fac) { p.HeadsLastMonth = 0; p.Scale = 0.7; p.BuiltScale = 0.2; }
         Assert.True(fac.Count >= 4);
-        Assert.False(r.SlotsPlaced);
+        // 全て頭数 0：置かない・Scale は残る
         FactoryEquipment.PlaceSlots(r, w.Coef);
-        Assert.True(r.SlotsPlaced, "頭数 0 の工場だけの州が置き済みにならない");
-        Assert.All(fac, p => { Assert.Equal(0.0, p.Scale); Assert.Equal(0.0, p.BuiltScale); });
+        Assert.False(r.SlotsPlaced, "頭数の無い州が置き済みになった（全ての工場が席 0 で置かれる）");
+        Assert.All(fac, p => { Assert.Equal(0.7, p.Scale, 12); Assert.Equal(0.2, p.BuiltScale, 12); });
+        // 頭数＞0 が 1 つ：その工場は置きの式・他の頭数 0 の工場は 0・置き済み
+        ps[0].HeadsLastMonth = 10;
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.True(r.SlotsPlaced, "頭数＞0 の工場のある州が置き済みにならない");
+        Assert.Equal(10 * ps[0].Productivity * 0.5 / 7.0, ps[0].Scale, 12);
+        Assert.Equal(ps[0].Scale * 0.2 / 0.7, ps[0].BuiltScale, 12);
+        Assert.All(fac.Where(p => p != ps[0]), p => { Assert.Equal(0.0, p.Scale); Assert.Equal(0.0, p.BuiltScale); });
     }
 
     [Fact]
@@ -345,17 +353,21 @@ public class FactorySlotLinkTests
         {
             var sim = Make(1); var w = sim.World; var r = Board(w);
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+            var anchor = fac.First(p => Open(r, p));   // 頭数＞0 の工場を 1 つ（州を置くため・利幅 0＝席の増えを受けない）
             foreach (var p in fac) { p.HeadsLastMonth = 0; p.Scale = 0.5; }
+            anchor.HeadsLastMonth = 10; anchor.SmoothedMargin = 0;
             FactoryEquipment.PlaceSlots(r, w.Coef);
-            Assert.True(r.SlotsPlaced, "頭数 0 の工場だけの州が置き済みにならない");
-            Assert.All(fac, p => Assert.Equal(0.0, p.Scale));
+            Assert.True(r.SlotsPlaced, "頭数＞0 の工場のある州が置き済みにならない");
+            var zero = fac.Where(p => p != anchor).ToList();
+            Assert.All(zero, p => Assert.Equal(0.0, p.Scale));
+            double before = fac.Sum(p => p.Scale);
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double built = BuiltOf(w, r);
             Assert.True(built > 0, "この月に束が建っていない " + built);
             double after = fac.Sum(p => p.Scale);
-            Assert.Equal(built / ExpectedB(w.Coef, 1.5), after, 7);
-            var got = fac.Where(p => p.Scale > 0).ToList();
+            Assert.Equal(built / ExpectedB(w.Coef, 1.5), after - before, 7);
+            var got = zero.Where(p => p.Scale > 0).ToList();
             Assert.NotEmpty(got);
             Assert.All(got, p => Assert.True(FactoryEquipment.SlotCapacity(p, 1.0) > 0));
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
