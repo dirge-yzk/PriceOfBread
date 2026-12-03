@@ -183,7 +183,6 @@ public class DormantIdentityTests
         // ★StateProcureAsSold（(1336) c140sp 国家の購入〔buyer null〕を LastExport でなく LastSold に積む）は 2026-11-25（(1357) c143sp）に 1 で腕 B の木へ＝この表から外した（旗 0 と 1 の番人は StateProcureLedgerTests の T1〜T5）。
         // ★RandomOnlyClimateEpidemic（(1401) c149rn 乱数を気候と疫病だけにする旗）は 2026-11-27 に 1 で腕 B の木へ＝この表から外した。(1413) で旗の宣言ごと焼いた（旗の無い番人は RandomOnlyClimateEpidemicTests の T1・T3・T5・T6）。
         "EmptyPopDebtFirst",            // (910) c78ep 案 B5 相続の前に人の居ない POP の債務を返す旗（0＝今の形・番人 EmptyPopDebtFirstTests）。点火時にこの表から外す
-        // ★FertilityIndTermOff（(1558) c175fi 出生率の工業化の項を外す旗）は 2026-12-03 に既定 1 へ＝この表から外した（旗 0 と 1 の番人は IndustrializationReaderTests の J8 の T1・T2）
         // ★ColonyLabelsFromData（(1278) c131cr 植民地の州の文化と宗教の札を places.json から・国の主流の札は植民地格を数えない）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は ColonyLabelsFromDataTests.T1c＝旗を明示）
         // ★LaborWeightsByPower（(1037) c98lw 労働力の重み）は 2026-11-11 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LaborWeightTests）。
         // ★UbiquitousMineralExempt（(1020) c95ub 遍在の財〔石灰石・珪砂・粘土〕を非産地の 0.4 の外へ出す旗）は 2026-11-10 に 1 で**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 UbiquitousMineralTests）。
@@ -194,7 +193,6 @@ public class DormantIdentityTests
         // ★MinimumWageAiFromFloor（(480) AI が最低賃金法に置く目標を盤面の実物から選ぶ旗）は 2026-10-21 (486) に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
         // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
         // ★RecruitDestByVacancy（(1270) c130rc 招聘の受入先を技師の空席の比へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RecruitVacancyTests の μ0 の突然変異）。
-        // ★StateInvestCapOff（(1559) c175sc 国営の投資の州の上限と余地を消す）は 2026-12-03 に 1 で**点火**（腕の前・合流の M と S11 が裁く）＝この表から外した（旗 0 の経路の番人は StateInvestCapOffTests の T0）。
     ];
 
     /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>
@@ -289,6 +287,10 @@ public class DormantIdentityTests
     /// 消す前の恒等は帯3本の全行バイト一致で示した（(253)）。復活させたいときは、この名簿から外す前に tsv と docs の裁定を読むこと。</summary>
     private static readonly string[] RetiredFields =
     [
+        "FertilityIncomeSlope",   // (1572) c177fb：出生率の工業化の項（0.15×工業化度）の幅＝旗 FertilityIndTermOff が 1 で読み手が無くなった
+        "FertilityIndTermOff",   // (1572) c177fb：fi (1558) の焼き込み＝出生率に工業化の項は無い（番人は IndustrializationReaderTests の J8）
+        "StateInvestCapOff",   // (1572) c177fb：sc (1559) の焼き込み＝国営の投資は州の上限で外さず重みは手当だけ（番人は StateInvestCapOffTests）
+        "IndustryInvestRegionCap",   // (1572) c177fb：sc の焼き込みで読み手が無くなった州の上限（5.0）
         "IndustrializationOff",   // (1552) c174ia：旗の死んだ側の削除（常に 1＝機械化度は常に 0・能力の倍率は常に 1.0）
         "LaborSaveRate",   // (1552) c174ia：機械化度の省人の因子（機械化度が常に 0 だったので 1−k×0＝1）
         "LaborSaveIndHalf",   // (1552) c174ia：機械化度の半飽和（読み手が機械化度の代入だけだった）
