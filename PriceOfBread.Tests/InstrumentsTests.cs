@@ -993,10 +993,10 @@ public class InstrumentsTests
     }
 
     // ===== (271) 線K：国の個体の番号・消費の予算の拘束・建設の投資枠・国債のプール・与信の上限・運河の開通の四半期・TakeGold／GiveGold の呼び手の位置 =====
-    /// <summary>消費の予算の拘束（<c>consume…</c>）は、表の中で整合する（切られた行≦行数・切られた額は 0〜希望額・割合＝行数の比・(1553) で旧の診断との突き合わせは消した）（⚠(272) 反証役 v#4：同じ行で同じ desired・demand を受け同じ述語 <c>demand &lt; desired - 1e-12</c> で数える写し＝述語そのものの誤りは両側に同じく入るので見えない。この番人が独立に確かめるのは四半期の和・0への戻し・月の数での割り算＝時間の窓。<c>BudgetBindDiag</c> は On の間は各国の日次を逐次へ倒す診断）。
+    /// <summary>消費の予算の拘束（<c>consume…</c>）は、表の中で整合する（切られた行≦行数・切られた額は 0〜希望額・割合＝行数の比・(1553) で旧の診断との突き合わせは消した）（表の中の整合だけ。四半期の和・0への戻し・月の数での割り算は下の <c>消費の予算の拘束の列は…注入量と合う</c> が手で置いた盤面で見る）。
     /// 国の個体の番号 <c>nationUid</c> は同じ国で四半期をまたいで不変・同じ四半期の国どうしで異なる。国債のプールの列は <c>fiscal_s</c> の月ごとの行（<c>borrowBinder</c>・各プール）の和に合う。
     /// 各 …BoundCount ≤ …JudgedCount。<c>TakeGold</c>／<c>GiveGold</c> の呼び手の位置（<c>flow_s</c> の <c>sourceLine</c>）は定義の行（ソースの本文から探す）に潰れない。
-    /// 突然変異＝<c>demand &lt; desired - 1e-12</c> を <c>&lt;=</c> に／<c>Uid</c> の採番を毎四半期にする／<c>TakeGold</c> の <c>routeLine</c> の受け渡しを外す、で赤。</summary>
+    /// 突然変異＝<c>Uid</c> の採番を毎四半期にする／<c>TakeGold</c> の <c>routeLine</c> の受け渡しを外す、で赤（<c>demand &lt; desired - 1e-12</c> の述語の突然変異はこの番人では確かめていない＝述語は計器とエンジンの両側に同じ形で入る）。</summary>
     [Fact]
     public void 線Kの列が別の経路と合い国の個体の番号は安定し呼び手の位置は定義に潰れない()
     {
@@ -1103,6 +1103,67 @@ public class InstrumentsTests
             for (int k = 0; k <= 12; k++) Assert.DoesNotContain(giveDef + k, capLines);   // GiveGold の本体（中の2つの Transfer の行を含む）
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1560) 消費の予算の拘束の列を、時間の窓（四半期の和・0への戻し・月の数での割り算）だけ独立に確かめる。
+    /// 同じ種を 2 回回し、2 回目だけ四半期 1 の <c>StepQuarter</c> の後・<c>Quarter</c> の前に <c>Instruments.ConsumeMonth</c> を手で 2 回呼ぶ（行 5・切れた 2・希望 300・需要 100／行 7・切れた 1・希望 50・需要 50）。
+    /// 計器は読むだけで軌道を変えない＝2 回の走行の差は注入した分だけ。期待値は手の数（行 +12・切れた +3・希望の和 350・切られた額の和 200 を月の数 3 で割る）で、計器の式から作らない。
+    /// 次の四半期の行は 2 回で同じ（注入が 0 へ戻って持ち越されない）。突然変異＝0 へ戻す行を消す／和を代入に／月の数での割り算を外す、で赤。</summary>
+    [Fact]
+    public void 消費の予算の拘束の列は四半期の和と0への戻しと月の数の割り算で手で置いた注入量と合う()
+    {
+        List<string[]> RunRows(bool inject, out string[] header)
+        {
+            string dir = NewDir();
+            try
+            {
+                var sim = Make();
+                Instruments.Configure(dir, "*");
+                try
+                {
+                    Instruments.Phase(sim, 1789UL, "open");
+                    sim.StartWarmup();
+                    Instruments.Phase(sim, 1789UL, "warm");
+                    for (int q = 0; q < 3; q++)
+                    {
+                        sim.StepQuarter();
+                        if (inject && q == 1)
+                        {
+                            var w = sim.Nations[0].World;
+                            Instruments.ConsumeMonth(w, 5, 2, 300.0, 100.0);
+                            Instruments.ConsumeMonth(w, 7, 1, 50.0, 50.0);
+                        }
+                        Instruments.Quarter(sim, 1789UL, q);
+                    }
+                }
+                finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+                var (h, rows) = Table(System.IO.Path.Combine(dir, "nation_s1789.tsv"));
+                header = h;
+                return rows;
+            }
+            finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+        var plain = RunRows(false, out var ph); var inj = RunRows(true, out var ih);
+        string[] Pick(List<string[]> rows, string[] h, int q) => rows.Single(r => Col(h, r, "quarter") == q && Col(h, r, "nationIndex") == 0);
+        var a1 = Pick(plain, ph, 1); var b1 = Pick(inj, ih, 1);
+        Assert.True(Col(ph, a1, "consumeRowsCount") > 0, "対照：注入なしの走行の四半期 1 に消費の行が 0＝差が注入の分かを見られない");
+        // 四半期の和：行と切れた行の差は手で数えた 12・3
+        Assert.Equal(12.0, Col(ih, b1, "consumeRowsCount") - Col(ph, a1, "consumeRowsCount"));
+        Assert.Equal(3.0, Col(ih, b1, "consumeBudgetBoundRowsCount") - Col(ph, a1, "consumeBudgetBoundRowsCount"));
+        // 月の数での割り算：月ごとの列 × 四半期の月の数 ＝ 手で足した額（希望 300+50＝350・切られた (300−100)+(50−50)＝200）
+        double months = Calendar.MonthsPerQuarter;
+        double dDes = (Col(ih, b1, "consumeDesiredValuePerMonth") - Col(ph, a1, "consumeDesiredValuePerMonth")) * months;
+        double dCut = (Col(ih, b1, "consumeCutValuePerMonth") - Col(ph, a1, "consumeCutValuePerMonth")) * months;
+        double tol = 1e-9 * Math.Max(1.0, Math.Abs(Col(ih, b1, "consumeDesiredValuePerMonth")) * months);
+        Assert.True(Math.Abs(dDes - 350.0) <= Math.Max(tol, 1e-6), $"希望額の和の差 {dDes:G10}（手の数 350）");
+        Assert.True(Math.Abs(dCut - 200.0) <= Math.Max(tol, 1e-6), $"切られた額の和の差 {dCut:G10}（手の数 200）");
+        // 0 への戻し：注入は次の四半期へ持ち越されない（行・切れた行・額の列が 2 回の走行で同じ）
+        var a2 = Pick(plain, ph, 2); var b2 = Pick(inj, ih, 2);
+        Assert.True(Col(ph, a2, "consumeRowsCount") > 0, "対照：四半期 2 に消費の行が 0");
+        foreach (var c in new[] { "consumeRowsCount", "consumeBudgetBoundRowsCount", "consumeDesiredValuePerMonth", "consumeCutValuePerMonth" })
+            Assert.Equal(Col(ph, a2, c), Col(ih, b2, c));
+        // 注入の前の四半期も同じ（注入が過去へ漏れない）
+        Assert.Equal(Col(ph, Pick(plain, ph, 0), "consumeRowsCount"), Col(ih, Pick(inj, ih, 0), "consumeRowsCount"));
     }
 
     /// <summary>運河の開通の四半期（<c>canal_s</c>）：途中（四半期 5 の末の前）にスエズを開通させると、その四半期の番号が出る（パナマは開通しないので <c>-1</c>）。
