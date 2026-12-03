@@ -138,7 +138,7 @@ CompostLivestockInput	1	重み	-	-	-
 ModernizationCostGdpShare	1	重み	-	-	-
 SpreadNeedFascismDecline	1	旗	41	43	20cd9fd27 (640)
 TechProductivityBracketOff	0	器	-	-	-
-StateInvestCapOff	0	器	-	-	-
+StateInvestCapOff	1	旗	175	177	2c9e5ff9b (1559)
 FoodOutputAnchorProduction	1	重み	-	-	-
 CoopPolicyGapWeight	1	重み	-	-	-
 CoopConflictMemoryWeight	1	重み	-	-	-
