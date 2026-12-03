@@ -115,10 +115,9 @@ public class ModernizeReturnAndScoreTests
         for (int i = 0; i < n; i++) act[i].InvestorPopIndex = inv[i];
         foreach (var r in act) EqualStock(w, r);
         act[0].Industrialization = 0.0;   // 信号 0.41666…（techProd＝1）
-        act[1].Industrialization = 1.0;   // 信号 0（ハードルを割る）
-        // 残りの州は 5.0（信号 0）でも適格で、同じ手当 u の重みで分母に入る → 0.41666…÷n
+        // 残りの州（act[1] を含む）は旧の上限 5.0（信号 0）でも適格で、同じ手当 u の重みで分母に入る → 0.41666…÷n（旧の規則なら act[0] だけ＝0.41666…）
         Assert.Equal(0.41666666666666663 / n, w.ModernizeReturnShare(), 12);
-        // 片方の手当を 0 にすると重みは 0（その州には注がない）→ 0.41666…÷(n−1)
+        // 5.0 の州 act[1] の手当を 0 にすると重みは 0（その州には注がない）→ 0.41666…÷(n−1)
         foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) act[1].Markets[m].Stock = 0;
         Assert.Equal(0.41666666666666663 / (n - 1), w.ModernizeReturnShare(), 12);
         // どの州も手当が 0（重みが全て 0）なら均等平均（等分の枝と同じ規則）→ 0.41666…÷n
