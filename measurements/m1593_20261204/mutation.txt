@@ -1,0 +1,19 @@
+(1593) c181ft 突然変異の結果（使い捨ての木 D:/PoB_work/c181ft_work/mut・EconomyStep.cs だけを 1 か所変える・台本 mutation_script.py）
+対象の束：InstrumentsFslotTests・FactorySlotTests・FactorySlotLinkTests の 18 本（元の木では 18 本とも緑）。
+
+μ1 ConsTerms の呼び口で gross と hurdle を入れ替える（EconomyStep.cs :1030・netReturn は元のまま）
+   → 赤 1 本：InstrumentsFslotTests.T6（1783|0|フランス|パリ netMean: cons_s 0.4650450321 fslot_s -0.4650450321）
+μ2 ConsRegionPaid に built の代わりに construction（planned）を渡す（:1959）
+   → 赤 1 本：InstrumentsFslotTests.T6（built＜planned の行が 1 つも無い）。cons と fslot は同じ引数を受けるので、行ごとの突き合わせだけでは拾えない＝不変条件 built≦planned・真に小さい行がある、を T6 に足した。
+μ3 EconomyStep.cs :824（工場を重みの輪の外へ）を消す
+   → 赤 2 本：FactorySlotLinkTests.iii_工場は割り当ての重みの輪の外…・iii_対照…（同じ層の他の生産者が労働を取れなくなる）
+μ4 :837（DepreciateSlots）を消す
+   → 赤 2 本：FactorySlotLinkTests.ii_民間の席だけが減価…・i_席の総和の増え…（減価の項）
+μ5 :1970（DistributeSlots）を消す
+   → 赤 1 本：FactorySlotLinkTests.i_席の総和の増え…
+
+旗 0 で何を見るか：
+- ㉕(i)(ii) は旗 1 の道の試験（旗 0 では PlaceSlots・DistributeSlots・DepreciateSlots が動かない＝席の置きが済まず Assert.True(r.SlotsPlaced) で赤）。
+- ㉕(iii) は旗 0 の同じ盤面を対照の試験にした（事前登録の〈工場の Scale 5 倍で動く〉の形から、〈工場が輪を占めて他の生産者の能力が 0〉の形へ変えた。理由：旗 0 では他の生産者の能力が最初から 0 で、5 倍の差が出ない＝探りが効かない形だった。腕の前・試験を書く途中の直し）。
+- T6 は旗に依らない（fslot_s は旗 0 でも走る）。
+生の（突然変異ごとの出力）：D:/PoB_work/c181ft_work/mutation_raw.txt・mutation_msg.txt。
