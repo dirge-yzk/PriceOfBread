@@ -2,3 +2,4 @@ M1 RouteKmText が清算の写しを引かず大圏×1.2（旧の表の距離の
 M2 写しを引かない（呼び口の rsnap を null にする）	赤	Assert.True() Failure
 M3 清算に入っていない州の組を nan でなく 0 にする	赤	Assert.Equal() Failure: Strings differ
 M4 引きの添え字を 1 ずらす	赤	Assert.Equal() Failure: Strings differ / 期待 5597.194007364852・実際 15102.16215
+M1' (1560 追記・事前登録 M1 の形) 基点 a6f53df4e の Geo.RouteKm を使い捨ての木へ戻し RouteText を RouteKm.Km（旧の経路の選び方）にする	赤	陸路は貿易の経路の表と一致し…（RouteKmTests）が Assert 失敗：期待 5597.194007364852・実際 565.3731321（RouteKmText の単体の試験は呼び口を通らないので緑）＝今の試験は M1 の形で赤＝写しの値を独立に組み直す Assert は足さない
