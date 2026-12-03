@@ -16,7 +16,7 @@ public class OnDoubleReadScanTests
     static readonly Dictionary<string, int> Allowed = new()
     {
         ["BilateralMarket.cs::StepBilateral#0"] = 12,
-        ["CapitalMarket.cs::Step#0"] = 11,   // (1472) c159fin：invfin_s の受け口 3（不信・請求・Step の末）
+        ["CapitalMarket.cs::StepCore#0"] = 11,   // (1472) c159fin：invfin_s の受け口 3（不信・請求・Step の末）。(1575) Step を StepCore に分けた＝名だけ移す（読みの数は同じ）
         ["Credit.cs::Step#0"] = 3,   // (1472) c159fin：invfin_s の受け口 2（貸しの段の後・利息）＋既にある CreditCap の 1
         ["Diplomacy.cs::ConcludeWar#0"] = 2,
         ["Diplomacy.cs::ResolvePeace#0"] = 5,
