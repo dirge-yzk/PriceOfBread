@@ -1,0 +1,127 @@
+(1557) c175gs 事前登録（腕の前・この線の最初のコミット）
+送電容量で削った分を電化率の目標へ入れる（旗 GridShareIntoElecFill・3 回の規則の 1 回目）
+枝 c175gs（b137cc01b から）・worktree D:/PoB_work/wt_c175gs・作業 D:/PoB_work/c175gs_work・書いたモデル Claude Opus 5.5
+出発：00一覧〈次の波（波175〜）〉の〈波175 の席〉①・裁定の台帳 A017（作者「動力の修正は、今できる範囲で不具合修正」）・材料 D:/PoB_work/spd_1128/read_power_bugs_1202.md ①-1（行番号は 1202 の木＝下の今の行を正とする）。
+作者「全て推奨で」で推奨を採った（承認とは書かない）。
+
+== 0. 先頭の名乗り ==
+- 形の種類：〈入口〉の形（電化率が寄る目標の式を直す・不具合の直し）。尾の形ではない。
+- 錠との関係：ElecFillIrreversibility＝1.0（p02:41）のまま＝電化率は下がらない。旗 1 で効くのは電化率が上がる側だけ。既に新しい目標より高い電化率は下がらない（目標へ寄る歩みが負なら 0 倍）。
+  錠を外す ①-2 は帰属を分けるため別の線（この波に入れない）。
+- 0 だけの例外が一般の式に吸われる：今は容量がちょうど 0 の時だけ買いが 0 になり目標も 0。新しい形（目標＝配給率×州の送電の比）は容量 0 で比 0＝目標 0＝同じ値。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。前半の担当はフルスイートを回さない＝赤は後半の担当がフルスイートで見て、直すか止めて報告する。
+- (ii) 1 回目＝前の形は無い。
+- 状態・係数・閾値・0 だけの例外は足さない。旗 0 は今とビットで同じ（下の §1 の真理値表）。
+
+== 1. 形（b137cc01b で grep した行） ==
+- EconomyStep.cs Run（:693）
+  - :1313〜:1317 電化の買い：elecNeed＝Output×ElecPerOutput（ElecBoost×値＞ElecPerOutput×電力の値の時）。
+  - :1371〜:1385 送電の削り：effGrid＝GridCapacity×(1＋ElecInfraGridBoost×ElecInfraFill)。elecWant＞effGrid かつ elecWant＞Eps の時だけ、局所の gs＝effGrid/elecWant を elecNeed に掛ける。
+  - :1884〜:1889 電力の代金＝値段×elecNeed×配給率（削った量で払う＝ここは正しい）。
+  - :1897 `fillTarget = elecNeed[pi] > 0 ? ration[ElectricityId] : 0`＝gs を読まない（不具合＝払う電力は gs 倍なのに電化率は満額へ寄る）。
+- 直す行（この 2 か所だけ）
+  - 削りの段：州の局所 `double gridShare = 1.0;` を `if (elecOn)` の前に置き、:1381 の `double gs = effGrid / elecWant;` を `gridShare = effGrid / elecWant;` に、:1382 の掛け算を gridShare に（同じ値・同じ順＝elecNeed の値はビットで同じ）。
+  - :1897：`fillTarget = elecNeed[pi] > 0 ? (coef.GridShareIntoElecFill > 0 ? ration[ElectricityId] * gridShare : ration[ElectricityId]) : 0`。
+- 旗：GridShareIntoElecFill（p02 の :41 ElecFillIrreversibility の次の 1 行）。コミットは〈既定 0 の器〉→〈既定 1〉の順（(1530) vd と同じ）。
+- 真理値表：旗 0＝目標は配給率（今の式・x の分岐を通らない＝ビットで同じ）／旗 1＝目標は配給率×gridShare（削らない月は gridShare＝1.0＝配給率×1.0＝配給率とビットで同じ）。
+- 休んだ生産者の寄せ（:1859〜:1861）は目標 0 のまま＝触らない。
+- (iii) 式の端と単位
+  - gridShare は比（無次元・容量÷望み）。削る時だけ 0≦gridShare＜1・削らない月は 1。
+  - 容量 0（effGrid＝0）：gridShare＝0・elecNeed＝0＝`elecNeed > 0` が偽＝目標 0（旗 0・旗 1 とも）。
+  - 分母 0：elecWant＞Eps の門の内側でだけ割る＝分母は正。
+  - 負：GridCapacity（劣化と戦災の掛け算で非負）・ElecInfraFill（0〜1）・ElecInfraGridBoost＝0.5＝effGrid≧0。負の比は出ない。
+  - NaN：容量か望みが NaN なら比較が偽＝削らない＝gridShare＝1（今と同じ）。配給率×1 は配給率。
+  - 1 を超えない：elecWant＞effGrid の時だけ書く＝gridShare＜1。
+
+== 2. 測る（腕なし・既にある生だけ） ==
+- 台本：scripts/instruments/c175gs/read_gs.py（基線の生・腕の生・種の起点・種の数を引数で受ける＝合流が M と S11 にそのまま掛けられる・S11 の生に capinv が無ければ 1887 年以後で基線の電化率が正の国×年に下がる）。
+- 呼び方：`PYTHONIOENCODING=utf-8 python scripts/instruments/c175gs/read_gs.py <基線の生> [<腕の生>] [種の起点] [種の数]`
+- 今の盤面 D:/PoB_work/keep_1556/base_ins（種 1〜10）の出力：measurements/m1557_20261203/gs_base.txt。読み（年末の行・本国格の州）：
+  - 電力の望みが正になる最初の年 1872（全種）。
+  - 望みが正の国×年のうち、国の比（容量の和÷望みの和）＜1 の国×年：1880 年代 16/26・1900 年代 71/162・1920 年代 256/486・1940 年代 323/617（ほぼ半分）。
+  - 国の比の中央値は 0.94〜1.00、下の 1 割は 1910 年代〜1940 年代で 0.005〜0.06（朝鮮・ネパール・ブハラ・モロッコ・ハイデラバードは中央値 0.0〜0.13）。
+  - 削られた州の割合（1−gridOverWantRegionShare）の平均 0.42〜0.52（容量に ElecInfraGridBoost の底上げが入っていない＝計器の割合は多めに出る）。
+  - 比＜1 の国×年の電化率（elecFillMeanShare・能力の値の重み）の平均 0.25〜0.34。電化率×(1−国の比) の平均 0.08〜0.15。
+- 州の比は国の和から分からない（削られた州の比は国の比より低い・削られない州は 1）＝大きさは両側で書く。
+
+== 3. 予言（記録＝採否の門ではない・〈推〉） ==
+- 変わるのは電力の望みが正になった後だけ（1872 年〜・広がるのは 1880 年代〜）。1871 年以前の全ての行は旗 0 と同じ（elecNeed が 0 の間は目標は 0 で同じ）。
+- 国の比＜1 の国で、elecFillMeanShare は下がるか同じ（錠のため既に高い工場は下がらない＝下がるのは後から電化する工場の分）。
+  大きさ：比＜1 の国×年の平均で 0 から 0.15 程度（電化率×(1−国の比) の平均を上の目安とし、州の比が国の比より低い分だけ超え得る）。国の比＝1 の国は、州の比＜1 の州がある時だけ下がる。
+- 石炭の需要（steamNeed＝Output×EnergyPerOutput×(1−ElecFill)）は上がる向き。
+- 工場の能力（×(1＋ElecBoost×ElecFill)）は下がる向き・労働の買い（×(1−ElecLaborSave×ElecFill)）は上がる向き。ただし能力が下がると産出と雇いも下がり得る＝労働の買いの総量は両側（上がるか下がるか書かない）。
+- 送電網の敷設の望み（:1071・LastElecWant−GridCapacity）は削る前の望みを読む＝変わらない。電化率が下がっても電力の買い（elecNeed）は Output×ElecPerOutput で電化率を読まない＝電力の需要は産出の分だけ動く。
+- 世界の向き：電化の遅れた国（比の低い国）の工業の能力が下がる。止める線（破綻・発散・空洞化・計算量）に当たる見込みは小さい〈推〉。
+
+== 4. 門（単体の機構の試験 GridShareIntoElecFillTests・盤面は試験の中で置く） ==
+- 盤面：英（種 41）を 1 四半期回し、州 0 の工場の電化率を全て 0、電力の財の発見の行を既知に、電力の値を安く（電化の採算の内）、電力の在庫を大きく（配給率 1）、ElecInfraFill＝0・LastElecWant＝0（敷設を起こさない）にして、EconomyStep.Run を 1 回だけ直に呼ぶ。
+  望みは同じ盤面を容量∞で回した LastElecWant から取る（盤面は決定的）。
+- T1：容量＝望み×0.1。旗 1 で、電化率が正の工場の電化率＝FillInertia×配給率×0.1（期待は 0.1 を手で書く・エンジンの gridShare を読まない）。相対 1e-9。電化率が正の工場が 3 以上（対照の件数）。旗 0 なら電化率＝FillInertia×配給率＝10 倍＝赤。
+- T2：容量＝望み×2。旗 0 と旗 1 で全ての工場の電化率がビットで同じ・電化率が正の工場が 3 以上。
+- T3：容量 0。望み（LastElecWant）は正・全ての工場の電化率が 0（旗 0・旗 1 とも）。
+- 門の値：T1 の下限と上限＝期待×(1∓1e-9)・旗 0 の値＝期待×10。T2 の差＝0。T3 の値＝0。
+- 止める線と史実の桁の線は合流の M と S11 が裁く（この線は腕を回さない・読まない）。
+
+== 5. 突然変異ごとにどの門で赤か（㉚・紙の予言） ==
+| 変異 | 中身 | T1 | T2 | T3 |
+| μ0 | 試験の T1 の旗を 0（旗 0＝何もしない実装） | 赤 | - | - |
+| μ1 | 目標の gridShare を 1 に固定 | 赤 | 緑 | 緑 |
+| μ2 | 比を逆（ration/gridShare＝elecWant/effGrid） | 赤 | 緑 | 緑 |
+| μ3 | 旗の門を逆（> 0 を <= 0） | 赤 | 緑 | 緑 |
+| μ4 | gridShare の既定を 0（削らない月に 0） | 緑 | 赤 | 緑 |
+| μ5 | 削りの門を effGrid > 0 に（容量 0 の州を削らない） | 緑 | 緑 | 赤 |
+- 結果は measurements/m1557_20261203/mutation.txt に残す（使い捨ての木で）。
+- μ4・μ5 の緑の T1 と、μ1〜μ3 の緑の T2・T3 は想定どおり（その門の受け持ちでない）。
+
+== 6. 紙の台本と旗 0 の確かめ・(iv) ==
+- read_gs.py は記録の台本（門ではない）。基線どうし（D:/PoB_work/keep_1556/base_ins を腕にも渡す＝旗 0 と同じ）：比べた国×年 1154・腕が低い 0・高い 0・同じ 1154（measurements/m1557_20261203/gs_base_vs_base.txt）＝効きが無いと〈変化 0〉を出す。
+- (iv)〈基線と N1〉の組（E:/PoB_work/keep_1550/n1 を腕に・1 組・1 点・記録）：腕が低い 1010・高い 57・同じ 87（measurements/m1557_20261203/gs_base_vs_n1.txt）。
+  N1 は m1487 の木で電化率そのものが違う＝この台本の〈腕が低い〉の数は効きが無くても大きく出る＝門にできない（符号だけの門は置かない）。門は §4 の単体の機構の試験だけ。
+- 上界：狙いの量（国の比＜1 の国×年の電化率の低下）は基線の電化率×(1−国の比) の平均 0.08〜0.15 が目安・州の比が国の比より低い分だけ超え得る（§2）。
+
+== 7. 機構が狙いどおり働いたか（狙いの数字） ==
+- 狙い：削られた州の工場の電化率の目標が、払った電力の割合（配給率×州の比）と一致する。観測量＝T1 の電化率÷(FillInertia×配給率)＝0.1（容量÷望み）。
+- 外れたら採らない（T1 が赤なら止める）。
+
+== 8. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+- IndustrializationReaderTests の許可表：工業化度を読まない＝変わらない。
+- `new MoneyStock(` の件数：足さない＝変わらない。
+- scripts/instruments/flow262/route_anchors.tsv：EconomyStep の鍵の行 0 件＝変わらない。
+- OnDoubleReadScanTests の EconomyStep.cs::Run#0＝12：Instruments.On を読まない＝変わらない。
+- RetiredNameRosterTests（EconomyStep.cs の Industrialization 6・Satisfaction 1）：その語を書かない＝変わらない。
+- CalendarTests（EconomyStep.cs＝1）・ScholarshipTests（EconomyStep の字句）・WriterRatchetTests :197 の `.SettleMonth(`：触らない＝変わらない。
+- DormantIdentityTests〈読み手のない係数〉：旗は EconomyStep で読む＝数 2 以上＝緑。〈既定ゼロの係数は休眠表か台帳〉：器のコミット（既定 0）の木だけ赤の見込み（DormantZeroFields に載せない＝既定 1 のコミットで消える・(1530) vd と同じ）＝最終の木では変わらない。
+- FlagLifeTableTests／flag_life.tsv：既定 1 の旗＝表に 1 行足す（GridShareIntoElecFill	1	旗	175	177	<既定 1 のコミット> (1557)）＝件数 +1 の予言。
+- WriterRatchetTests の宣言の表（CostLedger の件数）：旗 1 で軌道が 1872 年以後で変わる＝件数の行が動く見込み〈推〉＝後半の担当が旗 1 の木の実測で自分の行だけを取り直す（★(749)）。
+
+== 9. 旧の規則を固定する番人の grep（㉜） ==
+- 置き換える旧の規則：電化率の目標＝電力の配給率（送電の比を読まない）。
+- grep（ElecFill・電化率・LastElecWant・GridCapacity）に当たる試験 8 本：CapinvInstrumentTests・GridDegradeEngineTests・InstrumentsPricecostTests・LaborWeightTests・PhantomProductionTests・RecipeoutInstrumentTests・ServiceEconomyTests・StartWarmupTests。
+  どれも〈目標＝配給率〉を固定しない（電化率を手で置く・眠った生産者・容量の劣化・黎明期の上限 0.15＝下がる向きと同じ向き）＝旧の規則の番人は 0 本の予言。
+  1872 年以後の軌道を読む試験（FullLength ほか）は軌道で動き得る＝赤なら後半の担当が区分（㊴）を名乗って直すか止める。
+
+== 10. 重なり（㉞） ==
+- c175fi：Simulation.cs と p02 の :60 の隣＝重ならない（この線は p02 の :41 の隣だけ）。
+- c175sc：World.cs・p08＝重ならない。c175rt：試験 4 本と InstrumentsSilverst.cs＝重ならない。c175zf：filters.sh・flag_life.py／.tsv の母集合の行＝flag_life.tsv はこの線の 1 行だけ（合流が最後に取り直す）。
+- DormantIdentityTests・RetiredNameRosterTests・WriterRatchetTests：この線は前半で触らない見込み（後半で WriterRatchetTests の自分の行だけ）。
+
+== 11. 計算量 ==
+- .cost の項ごとの秒：約 0（州の局所の掛け算 1 つと旗の比較 1 つ・工場ごと）。新しい .cost の項は足さない。余り（M で約 15.8 秒）の中。
+
+== 12. 〈既にある大きな機構から出せないか〉 ==
+- 送電網の値段と容量の機構（GridCapacity・ElecInfraFill・敷設の望み）がもう出している比を使うだけ。新しい状態・係数・計器は無い。
+
+== 13. 空洞化の判定の基準（この回の止める線の形をそのまま写す・合流が裁く） ==
+- 州の空洞化＝ピークの 1/10 未満・規則 A2（scripts/instruments/hol/an_h2.py -v4 の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満）以外・主要国の州は例外にしない。
+- その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない。
+
+== 14. 合流の腕 Z に渡す宣言（旗 0 の器・ident.sh の旗の字のまま） ==
+- --added-tables：無し・--grown-ok：無し・--cost-allow：無し・--tests-delta +3（GridShareIntoElecFillTests の T1〜T3）。
+
+== 15. 周辺の点検（読むだけ・見つけた物の名と行） ==
+- （前半の担当が実装の後に追記する）
+
+== 16. 入れない物 ==
+- ElecFillIrreversibility を 0 にすること（①-2）・①-3（蒸気と電化の重なり）・①-4 動力 0・ElecLaborSave。
+- InstrumentsPricecost.cs:452 の条件のずれ（出力が変わる）。Simulation.cs・World.cs・p02:60 の付近。App・Display・Runner。
+- 計器は足さない（この線の持ち主のファイルに Instruments が無い）。〈同じ盤面で旧と新の規則を両方数える計器〉は申し送り（§15）。
