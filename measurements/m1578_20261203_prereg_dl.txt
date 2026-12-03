@@ -30,3 +30,10 @@
 
 [6] 入れない物：S06-026（Fiscal.cs:217）・旗の群の 4 行・S02-062・BilateralMarket.cs の :370 の外・nation_s の列（NG の基準の表）。
 [7] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕は回さない。フルスイートは先端の木で 1 回（split_suite.sh・SKIPINS=1）。
+
+[8] 追記（実装の後・2026-12-03・署名 Sonnet 5.5）：腕の前の予言は変えていない。実際に入れた物と外した物。
+  入れた（項ごと 1 コミット）：S09-015・S08-007＋FemalePartProperty（同じ DormantIdentityTests の行を触るので 1 コミット）・Pricecost:452（T22＋μ1）・S02-063＋S02-068＋S02-065（MultiNationSim.cs・同じファイルの 3 行）・S09-040（Sum と foreach は 20000 組の紙の台本でビット一致・食い違い 0）・S02-058・S08-037・devcap_s 末尾の列（I01-003）・rnd_s の 2 列（I02-005）・機能の台帳の行と錨 4 本。
+  外した（この線では入れない・理由）：I03-031（rule_s の旧い目標・歩みの列）＝試験 RuleOnsetInstrumentTests:187〜213 が RuleOldTarget・RuleOldStep を直に呼ぶ＋rule_s は台本 108 本が列で読む。I03-032（dcont_s の旧い参加の式の列）＝dc/an1_dcont.py・an2_stop.py が partOldK・partNewK などを今も読む（12-01 まで）。どちらも読み手の台本と試験を同じ線で直す量が大きく、機構の試験の書き換えを伴う＝次の恒等の席へ（持ち主は InstrumentsRule.cs・InstrumentsDiscontent.cs・RuleOnsetInstrumentTests・DiscontentReaderTests）。I01-001（nation_s の MonopolyPush 3 列）と Pop.MilWar の 2 列は NG の基準の表・保存の欄に触れるので入れていない。
+  合流の腕 Z の宣言：--removed-cols＝devcap_s:reliefExp・rnd_s:cropDiseasedCount,cropHealthMinShare・femp_s:oldStruct。--rewritten-tables＝ppower_s（電力の買いの見込みの列とその残差の列）。--tests-delta＝+1（3340→3341＝T22）。足した計器の列は無い。
+  試験の書き換え（★(743)・恒等の線の許す形だけ）：ConservationTests の ShareBasis の呼び 3・RailByRegionTests・RailNeedByOutputTests の呼び 1 ずつ＝引数を外しただけ（①）／IdeaBoardLoadTests・IdeaNeedBoardTests＝Discovery.IdeaBoardOf→Instruments.IdeaBoardOf の名の付け替え（①）／FempInstrumentTests＝消した列 oldStruct の期待の引数 oldExpect と Assert 2 行を消した（②・消したメンバーの試験）／FemalePartLawFreeTests＝消した係数の代入 1 行を消した（②）／DormantIdentityTests＝DormantZeroFields から 1 名・RetiredFields へ 2 名（③）／InstrumentsPricecostTests の T10＝電力が解禁・採算の内の盤面を置いた（本体と同じ条件に直した計器が数える盤面にする＝Assert は不変）。WriterRatchetTests・ValueCountRatchetTests・RetiredNameRosterTests の表は取り直し不要（緑）。
+  試験：フルスイート 3341（Category!=FullLength 3111＋Tests.Ui 230）失敗 0・FullLength 4 本緑・savetest・leakhunt 緑（measurements/m1578_20261203/suite_a06df0463.txt）。台帳の門は基線と同じ（門 6 だけ落ちる＝m1574 と同じ）。
