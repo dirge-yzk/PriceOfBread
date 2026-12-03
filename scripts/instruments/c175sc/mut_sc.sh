@@ -12,6 +12,7 @@ for m in none mu0 mu1 mu2 mu3 mu4; do
   dotnet test "$T/PriceOfBread.Tests" -c Release --artifacts-path "$ART" --no-build --filter "FullyQualifiedName~StateInvestCapOffTests|FullyQualifiedName~適格の州が無ければ信号は0で" --logger "trx;LogFileName=$m.trx" --results-directory "$ART.res" > "$ART.$m.test.log" 2>&1
   python - "$ART.res/$m.trx" "$m" >> "$OUT" <<'PY'
 import sys, re
+sys.stdout.reconfigure(encoding='utf-8')
 t = open(sys.argv[1], encoding='utf-8').read()
 r = {}
 for n, o in re.findall(r'<UnitTestResult [^>]*testName="([^"]+)"[^>]*outcome="([^"]+)"', t):
