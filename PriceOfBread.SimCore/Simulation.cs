@@ -224,7 +224,7 @@ public sealed class Simulation
     // ◆玩具の世界ここから（2026-09-30 段0-1）：下の単一州の最小シナリオは Catalog を使わず、財 id は各シナリオの中だけの番号（Catalog の財 id ではない）＝番人「数値の財 id を書かない」の対象外。
     private static List<Region> BuildSelfSufficientFarm()
     {
-        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var farmer = new Pop { ClassId = 0, ClassName = "自作農", IsUrban = false, Size = 1000, Savings = new MoneyStock(1_000_000), Satisfaction = 1.0 };
         var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = 800, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
         var market = new Market { Price = 1.0, Stock = 1200, TargetStock = 1200 };
@@ -233,7 +233,7 @@ public sealed class Simulation
 
     private static List<Region> BuildAgrarianToUrban()
     {
-        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var manuf = new Good { Id = 1, Name = "工業品", Tier = GoodTier.Daily, BaseNeed = 0.5, RefPrice = 1.0, Elasticity = 0.6 };
 
         var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 900, Savings = new MoneyStock(900_000), Satisfaction = 1.0 };
@@ -260,7 +260,7 @@ public sealed class Simulation
     {
         Region MakeRegion(int id, string name, double bonus, double capacity, double farmerSize, double savings)
         {
-            var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+            var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
             var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = farmerSize, Savings = new MoneyStock(savings), Satisfaction = 1.0 };
             var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = farmerSize * 0.85 * bonus, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
             var market = new Market { Price = 1.0, Stock = 1000, TargetStock = 1000 };
@@ -283,7 +283,7 @@ public sealed class Simulation
     {
         Region Make(int id, string name, double farmerSize, double workerSize, double foodOutput)
         {
-            var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+            var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
             var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = farmerSize, Savings = new MoneyStock(farmerSize * 1000), Satisfaction = 1.0 };
             var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = workerSize, Savings = new MoneyStock(workerSize * 1000), Satisfaction = 1.0 };
             var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = foodOutput, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
@@ -302,7 +302,7 @@ public sealed class Simulation
     /// </summary>
     private static List<Region> BuildLaissezFaire(double factoryRentShare)
     {
-        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var manuf = new Good { Id = 1, Name = "工業品", Tier = GoodTier.Daily, BaseNeed = 0.6, RefPrice = 1.0, Elasticity = 0.6 };
 
         var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 700, Savings = new MoneyStock(700_000), Satisfaction = 1.0 };
@@ -331,7 +331,7 @@ public sealed class Simulation
     /// </summary>
     private static List<Region> BuildProductionChain()
     {
-        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3 };
+        var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var furniture = new Good { Id = 1, Name = "家具", Tier = GoodTier.Daily, BaseNeed = 0.4, RefPrice = 1.0, Elasticity = 0.6 };
         var lumber = new Good { Id = 2, Name = "木材", Tier = GoodTier.Intermediate, BaseNeed = 0, RefPrice = 1.0, Elasticity = 0.4 };
         var iron = new Good { Id = 3, Name = "鉄", Tier = GoodTier.Intermediate, BaseNeed = 0, RefPrice = 1.0, Elasticity = 0.4 };

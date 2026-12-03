@@ -39,3 +39,4 @@ EconomyStep.cs は ef が :1858〜:1903（lo は :1815 のみ）。lk は Bilate
 - 区分＝試験の盤面の取りこぼし（★(743) の盤面の写しの直し・SimCore 0 行）。Assert の文と閾値は変えない。盤面の Good に Nutrition = 1.0 を足す（EconomyTests 2 行・BankruptReentryShortageTests 1 行は同じ形に揃える）。
 - 旧の盤面に番人を固定する形に当たらない理由：直しは実データの主食の値へ盤面を合わせるだけ（番人の式・閾値は不変）。
 - 前提：μ1 で T2b は緑のまま（レシピも同じ口を読むため）＝T1・T2 が赤の持ち主。
+追記 2（同日）：残りの赤 4 件の原因は SimCore の Simulation.cs の手組みの最小世界（:227・:236・:263・:286・:305・:334 の Staple の Good）が Nutrition 既定 0 のままだったこと。Nutrition = 1.0 を足す（旧の台帳は ×なし＝1.0 と同じ値・世界は変わらない）。SimCore が変わったのでフルスイートを回し直す。
