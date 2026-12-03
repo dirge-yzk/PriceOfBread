@@ -38,8 +38,6 @@ public sealed partial class Coefficients
     public double SubsistenceStage2 = 1;          // 0＝旧の形（食べる割合は欄のデータのまま・1 ビットも変わらない）
     public double GridBuildRate = 0.1;           // 送電容量の不足分を月に何割ずつ敷設するか（投資家の残予算の範囲で）
     public FractionPerMonth FillInertia = FractionPerMonth.FromMonth(0.25);            // 電化率(ElecFill)・効率化率(EffFill)が目標へ寄る月次速度（設備の慣性＝ゆっくり進み剥がれる）
-    public double ElecFillIrreversibility = 0; // (1564) c176ef 既定 0＝電化率は目標へ上にも下にも寄る（蒸気の率と同じ形・片方向の錠を外した）・1＝下がらない（旧の既定）。採ったら係数と 2 分岐を焼き込みで消す
-    public double GridShareIntoElecFill = 1;     // (1557) c175gs 1＝電化率の目標に州の送電の比（容量÷望み）を掛ける・0＝目標は電力の配給率のまま（旧の形）
     public double EnergyPerOutput = 0.05;        // 蒸気動力化した工場の産出1単位あたりの石炭（燃料）消費
     public double SteamBoost = 0.3;              // 完全蒸気動力時の能力上乗せ（蒸気機関＝水車/畜力を超える出力。電化のElecBoostと対称）
     // --- 女性・子供（構成属性。POP分割はしない）---

@@ -1,0 +1,11 @@
+(1571) c177eb 突然変異の結果（木 900c07bc1・使い捨ての木 D:/PoB_work/c177eb_work/mut・台本 scripts/instruments/c177eb/mut.py・mut_run.sh）
+列：ElecFillLockOffTests の T1 T2 T3 T4 T5・GridShareIntoElecFillTests の T1 T2 T3（赤＝突然変異を落とした）
+mu0 何も入れない（基準）／mu1 :1902 の錠／mu2 :1861 の錠／mu3 解禁済みで目標 0 の時だけ錠／mu4 目標を ration のまま／mu5 目標が上でも歩みに 0 を掛ける
+行：変異 | E.T1 E.T2 E.T3 E.T4 E.T5 | G.T1 G.T2 G.T3
+mu0 | T1:緑 T2:緑 T3:緑 T4:緑 T5:緑 | T1:緑 T2:緑 T3:緑
+mu1 | T1:赤 T2:緑 T3:緑 T4:赤 T5:赤 | T1:緑 T2:緑 T3:緑
+mu2 | T1:緑 T2:赤 T3:緑 T4:赤 T5:緑 | T1:緑 T2:緑 T3:緑
+mu3 | T1:緑 T2:緑 T3:緑 T4:赤 T5:赤 | T1:緑 T2:緑 T3:緑
+mu4 | T1:緑 T2:緑 T3:緑 T4:赤 T5:緑 | T1:赤 T2:緑 T3:緑
+mu5 | T1:緑 T2:緑 T3:赤 T4:緑 T5:緑 | T1:赤 T2:赤 T3:緑
+読み：予言との差＝mu3 は T5 のほか T4 も赤（T4 の盤面は電力が解禁済みで、目標 0 の生産者もいるため）。T1・T2 が緑のまま T5 が赤＝T5 が足りない所を埋めた。mu4 は GridShare T1 だけ赤（T3 は容量 0 で需要の削りが先に目標 0 にするため緑＝予言の T3 赤は外れ）。mu0 は全て緑＝焼いた木は基準どおり。
