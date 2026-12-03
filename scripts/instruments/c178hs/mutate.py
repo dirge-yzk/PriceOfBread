@@ -1,5 +1,5 @@
-# (1575) c178hs の突然変異 μ1〜μ5 を使い捨ての木に 1 本ずつ当てる（バイトで読み書き＝改行を保つ）。
-# 使い方: python -I -X utf8 mutate.py <木の根> <μ の名>   （μ1..μ5・元に戻すのは git checkout）
+# (1575) c178hs の突然変異 μ1〜μ11 を使い捨ての木に 1 本ずつ当てる（バイトで読み書き＝改行を保つ）。
+# 使い方: python -I -X utf8 mutate.py <木の根> <μ の名>   （μ1..μ11・元に戻すのは git checkout）
 import sys
 
 root, mu = sys.argv[1], sys.argv[2]
@@ -22,6 +22,28 @@ M = {
     "mu5": ("PriceOfBread.SimCore/Government.cs", [
         ("internal static PolicyPreferences.Profile PrefFor(World w, PrefShare? share) => share is null ? PolicyPreferences.Build(w) : share.Profile ??= PolicyPreferences.Build(w);",
          "private static PolicyPreferences.Profile? _carry;\n    internal static PolicyPreferences.Profile PrefFor(World w, PrefShare? share) => share is null ? PolicyPreferences.Build(w) : share.Profile ??= _carry ??= PolicyPreferences.Build(w);"),
+    ]),
+    # (1575) 後半：反証役の指摘の直しに当てる突然変異（μ6〜μ11）
+    "mu6": ("PriceOfBread.SimCore/Diplomacy.cs", [
+        ("        _suzOf = null;   // (1575) S05-074 宗主の表を作り直す\n", ""),
+    ]),
+    "mu7": ("PriceOfBread.SimCore/Instruments/InstrumentsWar.cs", [
+        ("    internal static void WarEval(Diplomacy d, Coefficients c, Power great, Power target, string reason)\n    {\n        using var projBypass = new Diplomacy.ProjectionBypass(d);",
+         "    internal static void WarEval(Diplomacy d, Coefficients c, Power great, Power target, string reason)\n    {\n        "),
+    ]),
+    "mu8": ("PriceOfBread.SimCore/Diplomacy.cs", [
+        ("internal ProjectionBypass(Diplomacy d) { _d = d; _prev = d._projStep; d._projStep = null; }",
+         "internal ProjectionBypass(Diplomacy d) { _d = d; _prev = d._projStep; }"),
+    ]),
+    "mu9": ("PriceOfBread.SimCore/Diplomacy.cs", [
+        ("        finally { _regPopStep = null; }\n", "        finally { }\n"),
+    ]),
+    "mu10": ("PriceOfBread.SimCore/Military.cs", [
+        ("if (manByRegion is not null) manByRegion[ri] = m;", "if (manByRegion is not null) manByRegion[ri] = m * 0.5;"),
+    ]),
+    "mu11": ("PriceOfBread.SimCore/InternationalMarket.cs", [
+        ("if (idx is null || idx.Length != ng || rr.SellerIdxCount != ps.Count || rr.SellerIdxStamp != stamp)",
+         "if (idx is null || idx.Length != ng || rr.SellerIdxStamp != stamp)"),
     ]),
 }
 path, reps = M[mu]
