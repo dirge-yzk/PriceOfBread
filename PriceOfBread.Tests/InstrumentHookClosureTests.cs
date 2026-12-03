@@ -187,6 +187,7 @@ public class InstrumentHookClosureTests
         [InlineData("Paysale", "paysale2_s")]
         [InlineData("Portch", "portch_s")]
         [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
+        [InlineData("Hdroom", "hdroom_s")]   // (1581)
         [InlineData("Rk", "nation_s,rponset_s,rulepeace_s,rulepower_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
         [InlineData("Sb", "sbu_s")]

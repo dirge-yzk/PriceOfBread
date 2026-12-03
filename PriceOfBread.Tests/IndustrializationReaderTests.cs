@@ -106,6 +106,7 @@ public class IndustrializationReaderTests
         var w = Britain().World; var c = w.Coef; var r = w.Region;
         r.Industrialization = 1.5; r.OldVintageCapital = 0.5;   // 総量 2.0（州が 1 つの世界で平均＝2.0）
         double mean = w.MeanIndustrialization;
+        c.CapitalHeadroomFromReturn = 0;   // (1581) 旗 0 の経路の番人＝既定に依らず明示して置く
         Assert.Equal(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 12);                 // 旗 0＝旧（手計算：目標 4.0）
         c.CapitalHeadroomFromReturn = 1;
         Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 旗 1＝別の関数 ModernizeReturnShare の直読み
