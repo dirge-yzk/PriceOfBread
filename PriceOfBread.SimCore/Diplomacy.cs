@@ -3218,6 +3218,14 @@ public sealed class Diplomacy
         public void Dispose() => _d._projStep = _prev;
     }
 
+    /// <summary>(1575) 計器の器：計器が Projection（と FrontPush・WarScale を通した呼び）を引く間は歩の表を外す。表は最初に引いた時点の値を返すので、計器が先に埋めると後のエンジンの読みが変わる＝計器の開閉で世界が変わる。閉じると前の表へ戻す。</summary>
+    internal readonly struct ProjectionBypass : System.IDisposable
+    {
+        private readonly Diplomacy _d; private readonly Dictionary<long, double>? _prev;
+        internal ProjectionBypass(Diplomacy d) { _d = d; _prev = d._projStep; d._projStep = null; }
+        public void Dispose() => _d._projStep = _prev;
+    }
+
     private double ProjectionCore(Power x, Power y, Coefficients c)
     {
         if (x.Nation is not { } xw) return c.HomeDefenseBonus;   // 抽象標的＝自領で戦う＝投射せず地の利
