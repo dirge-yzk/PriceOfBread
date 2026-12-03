@@ -1,0 +1,4 @@
+# (1569) 赤だったクラスの回し直し（2026-12-03 18:35）
+データの木（1500617af＋試験の直し・赤だった 6 クラス・FullLength の 1 本を含む）：失敗!   -失敗:     1、合格:   240、スキップ:     0、合計:   241、期間: 8 m 37 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ServiceEconomyTests.労働市場は清算し賃金は値幅に収まり労働者は収入を得る [395 ms]
+基線の木（8d52a04c8＋同じ試験の直し・直した 4 本）：成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 6 m 1 s - PriceOfBread.Tests.dll (net10.0)
