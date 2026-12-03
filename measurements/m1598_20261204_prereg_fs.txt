@@ -1,0 +1,144 @@
+(1598) 線 c182fs 挙動：工場の器を既定 1 にする（旗 FactorySlots・台帳 A050）の事前登録（2026-12-04・Claude Opus 5.5）
+腕の前に書いた（この線は腕を回さない＝採否は合流 (1601) の M と S11）。前の事前登録：m1587_20261204_prereg_fv（器）・m1593_20261204_prereg_ft（試験）・m1596_20261204_prereg_zs（腕なしの読み）。
+
+■ 先頭に名乗る事
+  fs の 1 回目（3 回の規則の 1 回目）。器は (1587) c180fv（旗 0）・計器 fslot_s は (1586) c180fm・試験は (1593) c181ft。
+  作者 2026-12-03「工場に注入される労働力の分、原財を消費し、財を生み出すことにしよう」・設計の問い 3 つに「全て推奨でよい」。席を傷ませない・κ 1.5・頭数 0 へ 0 の代入は (1596) の R1・B・R3（AI の推奨）を推奨で採った形。
+  形の分類：〈入口〉（工場の能力の定義の置き換え＝旗 1 で能力＝席の労働÷素の l×倍率）。〈尾〉ではない。
+  (i)〈予言した赤・見た赤のまま合流へ出さない〉：この線が予言する赤は §9 の一覧（旧の規則を固定する番人・★(749) の軌道の件数の行）。後半の担当がフルスイートの赤を線の中で書き換える（㉜ の改め・★(749)）。
+     器の木（旗は試験が自分で置く）で既に見た赤：FactorySlotTests.T7（席 0 から置いた小さい工場が 1 か月で 20% を超えて伸びる）＝§9 の書き換えに入れた（この事前登録の前に直した＝腕の前）。
+  (ii) 2 回目より後ではない（1 回目）。
+  (iii) 式の端と単位：§3。(iv) 上界と旗 0 の値：§6。
+  指示文との食い違い（名乗る）：
+    ① 指示文の (b)〈席÷人＝ΣScale÷ΣslotsIfPlaced〉は旗 1 の腕の生では意味を失う＝旗 1 では HeadsLastMonth←Scale（EconomyStep.cs:957）なので slotsIfPlaced＝ΣScale×Productivity×l÷λ0（計器 fslot_s の列の作り・InstrumentsFslot.cs:57）＝席に比例した量。
+       ＝腕の側は (b') ΣScale÷Σ工場の層（factoryLayerSize）を主に読む。(b) は予言（旗 0 の生から席の系列を組む）でだけ〈席÷人〉の意味を持つ。計器の列は ip の持ち物で、この線は触らない（列を足さない）。
+    ② 指示文の T4 と Link ii の書き換え：T4 は消した関数 DepreciateSlots を直に呼ぶ試験＝(α) へ書き換えた（盤面は Link の Make と Board を呼ぶ・EconomyStep.Run を 12 か月）。Link ii は 1 か月の〈減らない〉へ。
+    ③ (β) は FactorySlotTests.T9、(γ) は FactorySlotLinkTests.γ（席の和の増え＝本体が建てた束÷B を計器 fslot_s の builtUnits で読む＝置き済みでない州の旧の Distribute では和はこの量にならない）。
+    ④ 縛る割合 (a) は 2 つの定義で書く（§7）：(a1) ΣScale＜工場の層の人（指示文の定義）・(a2) ΣScale＜旧の規則の置きの量（予言だけ）。
+
+■ 1. 基点と基線
+  基点 07e6e0d15（main＝origin/main）。基線 m1597（M b10_20261204_m1597_ins 222.0 秒・S11 b10s11_20261204_m1597_ins 223.5 秒・素 b5_20261204_m1597 222.8 秒・NG ng1597_20261204 82 件）。
+  INSRAW E:/PoB_work/keep_1597/base_ins（木 bb4cfa4c0・fslot_s 種 1〜10）。KEEPNULL D:/PoB_work/keep_1597（a11・n1）＝a11 と n1 には fslot_s が無い（ls で 0 件）。
+  テストの数：3399（ident.cfg TESTS_NONFULL）＋2（FactorySlotTests.T9・FactorySlotLinkTests.γ）＝3401 の予言。FullLength 7 は変えない。
+
+■ 2. 形（変える行・07e6e0d15 で grep）
+  器のコミット（旗 0 のまま・世界を変えない）：
+    FactoryEquipment.DepreciateSlots を消す（関数ごと）。EconomyStep.cs:837 の呼びの行は注の 1 行に置き換える（行の数を保つ＝[CallerLineNumber] の鍵と route_anchors を動かさない）。
+    FactoryEquipment.PlaceSlots（2 の⑭）：Eligible の工場ごとに ns＝頭数＞0 ? 頭数×Productivity×l÷λ0 : 0 を Scale へ代入・BuiltScale＞1e-9 なら 比×ns（ns 0 なら 0）。Eligible の工場が 1 つでもあれば SlotsPlaced（頭数が全て 0 でも）。
+      理由（式）：済まさないと州は旧の道に残り、Scale 0 の工場の重み prodW＝LaborWeight×Scale＝0 → fraction 0 → 頭数 0 → 次の月の置きでも頭数 0＝錠。旧の Distribute は basis＝max(ΣScale, FactoryBuildScale) で足すが、置きの規則（席の単位）は永久に来ない。
+      頭数 0 の工場に取り分の単位の Scale を残すと、席の単位の州に別の単位の量が混ざる（(1596) R3 で 0 の代入を既定に推奨）。
+    Coefficients.p04_trade.cs:22 の注（減価しない・頭数 0 へ 0）。
+  旗 1 のコミット：:22 の既定 0→1。DormantIdentityTests.DormantZeroFields の行を外して注の行へ。flag_life.tsv:184 を〈旗・点けた波 182〉へ。docs/機能の台帳.md の自分の行。
+  新しい状態 0・新しい係数 0（減価 0 は関数と呼びを消して作り、係数を足さない）。倍率・上下限・国別の特例は 0。AI とプレイヤーで同じ（州の工場の式）。セーブの欄は増えない（SlotsPlaced は既にセーブに載る・Model.cs:696）。
+  〈既にある大きな機構から出せないか〉：席の増えは今の建設の量（工業化度の曲線・IndInvestmentSpeed・PrivateIndPerConstruction・予算）のまま÷B＝A050〈枠の増える量は当面いまの工業化の曲線に乗せる〉。投資の量・予算・貯金・借り・κ は触らない（A051・ver2.0 の後）。
+  席の増えの側を先に固定：B＝FactoryEquipment.SlotBundleCount(既定の係数)＝12.607374（κ 1.5・dotnet fsi で SimCore.dll を反射で呼んだ値・BundleRef 3.710403）。κ 1 で 8.404916。read_fslot の近似 12.609（BundleRef 3.71）との差 0.013%。
+  置き換える旧の規則：〈工場の能力＝頭数×割り当て×Productivity・Scale は和が保たれる取り分〉〈(1587) の旗 1 の民間の席の減価〉〈頭数 0 の工場は置かない〉。
+  旗 0 の道（頭数×割り当て・Distribute・Renormalize の呼び）は波184 の焼き込みまで残す（この線では消さない）。
+
+■ 3. 式の端と単位（iii）
+  単位（grep）：λ0＝Simulation.SlotLaborPerHead＝LaborProductivity×FullChainProductivityScale＝7（人 1 単位の月の労働力）。l＝労働の素の投入（全ての工場財で 0.5）。工場の Productivity＝d.Productivity×7（Simulation.cs:398）。
+    旗 1 の Scale＝席の頭数（人の単位）。能力＝Scale×7÷0.5×倍率。置きの月の能力＝頭数×Productivity×倍率＝旧と同じ。
+  頭数 0・NaN：ns 0（否定形の番）。Productivity・l が NaN で ns が NaN：代入しない（今のまま）。負：頭数・Productivity・l は正の量＝ns≧0。
+  BuiltScale：置く前の比（≦1）×ns＝ns 0 なら 0（国営の取り分は比のまま・跳ねない）。分母 0：比は max(Scale,1e-9) で割る（今のまま）。
+  Eligible が 0 の州：置かない（旧の道のまま・工場が現れた月の頭の置きで済む＝:708）。
+  席は減らない：民間の席を減らすのは解体（Dismantle）・退場（RetireMany＝門の開いた純民間の個体へ配り直す・和は保つ・純民間の個体が 0 の時だけ消える）だけ。
+
+■ 4. 試験（線の門＝単体の機構の試験・盤面は試験の中で置く）
+  (α) FactorySlotTests.T4_席は減価しない_建設が席を足さない盤面で12か月回しても民間と国営の席は減らない：Britain の州・B を桁違い（κ 1e12）・EconomyStep.Run 12 か月・席の和が減らない・増えは 1e-6 未満・BuiltScale は 12 桁で同じ・民間の席×0.003＞1e-3（減価が残れば見える前提）。
+  (β) FactorySlotTests.T9_頭数0の工場は置きで席0_国営の分も0_適格な工場が1つでもあれば州は置き済み：全ての適格な工場が頭数 0・Scale 0.7・BuiltScale 0.2 → 置き済み・Scale 0・BuiltScale 0。旗 0 では置かない＝赤。
+  (γ) FactorySlotLinkTests.γ_頭数0で席0に置いた工場も利幅が正なら次の月に席を得て能力が正になる：置き→Run 1 か月→席の和＝builtUnits÷B（7 桁）・席を得た工場の SlotCapacity＞0・次の月に Capacity＞0 の工場がある。
+  書き換え：FactorySlotTests.旗は既定0_席の置きは済んでいない → 旗は既定1（旗 1 のコミット）／T1（頭数 0 の ps[2] は 0.7 のまま → 0・BuiltScale 0）／T4 → (α)／T7（§9）／Link i（増え＝add−減価 → add・減価が見える大きさの前提は残す）／Link ii（民間は (1−dep) 倍 → 減らない）。
+  FactoryEquipmentTests:493 ラチェット（.Scale の書き手）：07e6e0d15 の実測 16（上限 17）→ 15（DepreciateSlots の代入 −1・0 の代入は既存の PlaceSlots の代入の行＝+0）＝上限を 15 へ下げた。
+  Link iii と対照・InstrumentsFslotTests T6 は書き換えない（旗 1 で緑の予言）。
+
+■ 5. 門（作者 2026-11-16 ①）と止める線
+  線の門：(α)(β)(γ)・Link i・Link iii・InstrumentsFslotTests T6 が旗 1 の木で緑。(β) が旗 0 で赤。突然変異（§8）。
+  止める線（合流の M と S11 が裁く・線は読まない）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤（ソースを走査する番人を含む）＝保留（上書き 1④）。
+  記録の先頭（保留はしない）：1 四半期 100 倍・空洞化・史実の桁の外れ・席÷人（ΣScale÷ΣslotsIfPlaced と ΣScale÷Σ層）・席の和の年の伸び・席が縛る割合・名目 GDP 0 が 4 四半期以上（scripts/instruments/m808/gdp_zero10.py）。
+  空洞化の判定の基準（結果の前に写す）：python scripts/instruments/hol/an_h2.py <出力>/ins -v4（例外の規則 A2＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州・主要国の州は例外にしない）。
+    ピークの 1/10 未満は〈その線が原因と読めた件だけ〉＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。
+  史実の桁の線：工場の層の大きさと工業の産出の行は HistoricalReference の既存の行だけ（NG の 82 件の集合と並べる・記録）。
+  NG の判定：形は作者の裁定（A050「工場に注入される労働力の分…」）＝確証あり。κ 1.5・減価 0・頭数 0 へ 0 は AI の推奨＝〈確証なし〉と名乗る。
+
+■ 6. 紙（腕は回さず既にある生を読むだけ・(iv)・1 組 1 点＝記録・measurements/m1598_20261204/）
+  台本 scripts/instruments/c182fs/paper_fs.py（読むのは fslot_s だけ・エンジンの関数を呼ばない）。
+    予言：python -I -X utf8 scripts/instruments/c182fs/paper_fs.py pred <ins（D:/ か E:/ の形）> <種の起点> <種の終わり> [B]
+    腕：  python -I -X utf8 scripts/instruments/c182fs/paper_fs.py arm  <ins> <種の起点> <種の終わり>
+    合流は M に arm 1 10・S11 に arm 11 20 をそのまま掛ける（S11 の基線の生に fslot_s が無い＝予言は種 1〜10 だけ）。
+  予言の系列（州ごと）：S＝最初の行の slotsIfPlaced＋Σ builtUnits÷B＋(builtScaleSum−最初の行の値)。限り：州の和の一次の読み・builtUnits と人は旗 0 の軌道・DistributeSlots で候補 0 の月の束が消える分を数えない（上へずれる）。
+  予言の出力 paper_pred_base.txt（E:/PoB_work/keep_1597/base_ins・種 1〜10）・旗 0 の値 paper_flag0_base.txt（同じ生に arm を掛けた＝Scale は取り分の単位）。
+  (iv) 狙いの量の上界と旗 0：席÷層 (b') は予言で 1790 年 1.36→1850 年 4.2→1900 年 7.5→1950 年 11.8（種の中央）。旗 0 の生に arm を掛けると (b') 0.15〜0.32・(a1) 0.41〜0.63＝旗 0（何もしない実装）なら席の系列は人の 1/3 未満で、狙いの〈席が人を追い越して縛らない〉は出ない。
+    基線と N1 の組：N1 の生に fslot_s が無い＝当てられない（名乗る）。紙の数は門にしない（記録）。
+
+■ 7. 予言（記録＝採否に使わない・M の種 1〜10 の中央と範囲・paper_pred_base.txt の写し）
+  (a1) 席が縛る州（ΣScale＜工場の層の人）÷工場のある州：1790 0.17[0.15〜0.23]・1800 0.41[0.34〜0.49]・1810 0.21・1820 0.12・1830 0.11・1840 0.080・1850 0.058・1870 0.040・1900 0.034・1930 0.025・1950 0.021[0.006〜0.042]。
+      層の重み：1800 0.52 が山・1840 0.006・1850 以後 0.001 前後。＝縛る割合は 1840 年以後ほぼ 0。
+      ほぼ 0 の旨と範囲：処理能力の式が今の形と数で一致するのは置きの月だけ（能力＝頭数×Productivity×倍率）。以後は能力＝旧の規則の (b) 倍（1790 年 1.6 倍→1850 年 5 倍→1950 年 13 倍・予言）で、産出は能力でなく労働の買い（産出×l）と投入の充足が縛る＝作者の形〈注入される労働力の分〉の側。
+      (a1) の 1800 年の山は開幕の置き（S0＝0.85×頭数＝Productivity×l÷λ0 の中央）が層より小さく、席の増えが層の増えに追いつく前の期間〈推〉。
+  (a2) 席＜旧の規則の置きの量：1790 0.14・1800 0.29・1850 0.053・1900 0.034・1950 0.021。
+  (b) ΣS÷ΣslotsIfPlaced（予言）：1790 1.59[1.16〜1.63]・1850 5.07[4.69〜5.29]・1900 8.33[6.89〜10.1]・1950 13.2[11.2〜17.8]。(b') ΣS÷Σ層：1790 1.36・1850 4.20・1900 7.47・1950 11.8。
+  (c) 席の和の年の伸び（10 年の幾何平均）：1800 5.0%・1820 3.4%・1850 2.8%・1870 1.8%・1900 1.2%・1930 0.87%・1950 0.61%。州の 1 四半期の伸びの比の最大：種ごと 1.8〜3.7（100 倍に遠い）。
+  腕の側で読む値の帯（両側・記録）：(b') 1850 年 2〜10・1950 年 4〜30・(a1) 1850 年以後 0〜0.15・(c) 1850 年 1〜6%。帯の外でも止めない（読み手の前提＝builtUnits が旗 1 で大きく動けば外れる）。
+  (d) 向き〈推〉（設計 §5）：都市の失業は基線と同じか下（席が人を縛らない）・工場の賃金は同じか上（能力が大きく労働の買いが増える）・工場の層は同じか大（±10% を超えうる）。清・露・オスマンの席の縮みは無い（減価 0）。
+  (e) .cost：工場の重みの輪（:824 で工場は prodW＝0 で抜ける）・減価の輪は消える（旗 1 の道だけにあった）・DistributeSlots は Distribute＋Renormalize より輪が 1 つ少ない。RecipeEquipmentScans は同じ式（3×生産者の数）で数える＝件数は軌道とともに動く。
+      推定の秒：±1 秒〈推〉。割り当て +2 秒（m1597 の M 222.0＋2＝224.0 ≦ 248.5・余り約 26.5 秒の内）。2 秒以下の項は 1 本の腕で門にしない＝合流の木の累計で読む。
+      WriterRatchetTests の ★(749) の軌道の件数の行：ConstructionSeen・ClaimProducers・DeadProdBankrupt・DeadProdOther・PriceDailyRuns・ClearingFills・ClearingSkipsLB が ±10% を外れうる〈推〉（能力の桁が変わり倒産と清算が動く）。向きは読まない。
+  (f) 書き換える試験：§4 の 7 本（既定・T1・T4・T7・Link i・Link ii・ラチェット）＋足す 2 本（T9・γ）。旗 1 のフルスイートで赤の候補（§9 の ㉜ の一覧）。
+
+■ 8. 突然変異ごとにどの門で赤か（㉚・予言・使い捨ての木 D:/PoB_work/wt_c182fs_mut・台本 scripts/instruments/c182fs/mut.sh・出力 measurements/m1598_20261204/mutation.txt）
+    突然変異                                                       既定  T1  T4(α)  T7  T9(β)  γ   Link i  Link ii  Link iii  Fslot T6
+    μ0 なし（旗 1 のコミットの木）                                  緑    緑   緑     緑   緑     緑   緑      緑       緑        緑
+    μ1 減価の関数と :837 の呼びを戻す                               緑    緑   赤     赤   緑     緑   赤      赤       緑        緑
+    μ2 頭数 0 の 0 の代入を外す（頭数 0 は Scale を残す）            緑    赤   緑     緑   赤     赤   緑      緑       緑        緑
+    μ3 置き済みは頭数＞0 の工場を置いた時だけ（Eligible の数で済まさない）  緑    緑   緑     緑   赤     赤   緑      緑       緑        緑
+    μ4 :824 の工場の prodW＝0 を外す                                緑    緑   緑     緑〈推〉 緑     緑   緑〈推〉 緑〈推〉 赤        緑
+    μ5 既定を 0 へ戻す                                              赤    緑   緑     緑   緑     緑   緑      緑       緑        緑
+    μ6 (β) の盤面だけ旗 0（何もしない実装）                          -     -    -      -    赤     -    -       -        -         -
+  （μ5 で他が緑なのは、試験が旗を自分で置くため。μ4 は能力の式を変えない＝Link iii だけが見分ける。）
+
+■ 9. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）・旧の規則を固定する試験（㉜）
+  束（scripts/instruments/suite/filters.sh の FIXED28_CLASSES）：DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests。
+  工業化度の読み手の許可表：触れない＝0（変える行に Industrialization の読みは無い）。new MoneyStock( の件数（SimCore 63）：足さない＝0。route_anchors.tsv（flow262）：FactoryEquipment・EconomyStep の鍵は 0 件＝0（EconomyStep は行の数を保つ）。
+  WriterRatchetTests の宣言の表：Scale・BuiltScale・SlotsPlaced の行は無い（grep 0）＝0。ValueCountRatchetTests・DerivedValueRatchetTests：触れない＝0。
+  FactoryEquipmentTests:493（.Scale の書き手）：16→15（予言＝実測・§4）。DormantIdentityTests：旗 1 のコミットで FactorySlots の行を外す（−1 行）。flag_life.tsv:184：器→旗（点けた波 182）。
+  ㉑ 旗 1 の木の ★(749) の軌道の件数の行：§7 (e) の 7 行が ±10% を外れうる〈推〉＝後半の担当が自分の木の実測で自分の行だけを取り直す（試験だけ・SimCore 0 行）。
+  ㉜ 旧の規則を固定する試験（grep「\.Scale」と EconomyStep.Run／sim.Run を持つ 20 ファイル・HeadsLastMonth・StateProfitShare・SlotsPlaced を読む 8 ファイル・07e6e0d15）：
+    見た赤（器の木）：FactorySlotTests.T7（席の頭数と今の Scale の 20% の内を工場ごとに見る＝旧の規則〈頭数 0 の工場は置かない＝席 0 から伸びる工場が無い〉と〈減価〉を前提にした幅）。
+      → 新しい規則の式へ書き換えた：工場ごとに〈月の中で席が減らない（減価 0）〉・州の和で 20% の内（守っていた性質〈席の頭数＝月の頭の Scale〉は州の和で残す）。μ1 で赤。
+    旗 1 で赤の候補〈推〉（後半の担当がフルスイートで確かめる）：
+      FactoryEquipmentTests.倒産の遷移で設備が消えない_深い赤字の個体は倒産しても_Scale_を保つ（旗 1 の置き済みの州で DistributeSlots の等分が倒産の前の月に席を足しうる）。
+      FactoryEquipmentTests.倒産した適格な個体は労働配分の重みを持たない…（盤面の Scale を月の頭の置きが上書きする＝緑のまま意味が変わる〈推〉）。
+      StateFactoryTests（棟数＝BuiltScale÷0.5 が置きで席の単位になる）・FullChainTests・ServiceEconomyTests（単独の盤面は助走が無く置きは :708 の月の頭）・EconomyTests.GDPの和…・PhantomProductionTests・InstrumentsFslotTests（slotsIfPlaced の意味）。
+    一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを同じ線で調べる（後半の担当）。
+
+■ 10. 周辺の点検（読むだけ・名と行・07e6e0d15）
+  World.StateProfitShare（World.cs:1942・BuiltScale÷Scale）：置きで比を保つ＝値は同じ。:1961・:1972 は比を読むだけ。
+  棟数（World.StateUnits・PrivateUnits・World.cs:2047〜:2059＝BuiltScale・(Scale−BuiltScale) を FactoryBuildScale 0.5 で割る）：置きで席の単位（人）になる＝国営の棟数が置きの月に ns÷旧の Scale 倍に跳ぶ。
+    読み手：SelfPlay.cs:800・:869・:1130（国営の目標＝棟数±1）・Territory.cs:283・World.cs:1562・:2020・計器。国営の完成は 0.5 席（設計 §2-2〈0.5＝人 0.5 単位〉）＝席の和に比べ小さい＝国営の建設の重みは置きの後に小さくなる〈推〉。記録（片づけの線で読む）。
+  国有化（World.cs:2190〜:2198・want＝率×Scale・take＝率×Scale）：Scale に比例＝比で効く＝単位が変わっても取り分の比は同じ。
+  Simulation.cs:1606 の発見の新旧の産出の比べ（Output×Scale）：工場は席（人の単位）を掛け、職人（Eligible の外）は取り分のまま＝新旧と職人の比が工場の側へ寄る。読み手は World.LogAdd の記録と RecipeTransitionFlags（記録だけ）＝世界は変えない。片づけの線（波184）で Output だけにする候補。
+  UnionBargaining.cs:36・:52・:78（HeadsLastMonth）：旗 1 では席の頭数（Scale）＝置きの月に Productivity×l÷λ0（中央 0.85）倍・以後は席の伸びで増える＝組合の配りの頭数の重みが工場の側へ寄る〈推〉。記録。
+  倒産と再開（EconomyStep.cs:2350）：再開で Scale を FactoryReentryScale に戻すのは !eqS の時だけ＝旗 1 でも席は残る。置きの時に倒産中（頭数 0）の工場は 0 になる＝再開しても席 0 から DistributeSlots で伸びる（(γ)）。
+  RetireMany（:151）と Renormalize（:175）：旗 1 でも呼ばれる。和は pBefore＋freed へ配り直す（k≧1＝縮めない）。門の閉じた個体は flags 0＝席を受けない・縮まない。純民間の個体が 0 の州だけ、退場の席が消える。
+    ft の申し送り〈門の閉じた工場に頭数があると同じ州の門の開いた個体の席が縮む〉：k＝(pPure＋freed)÷pPure≧1 で縮みは無い〈式から読んだ〉。
+  新しい生産者（発見・Simulation.cs:929 ほか Scale＝0.05）：置き済みの州では 0.05 席＝小さい新参。置き済みでない州では次の月の頭の置きで頭数 0 → 0。
+  予算・貯金・借りの呼び：変える行に無い（建設の量の式に触れない）＝呼びの数は同じ。
+  計器 fslot_s の depEstQ（InstrumentsFslot.cs:61・IndDepreciation×民間の席×3）は旗 1 で〈起きない減価〉を書く＝ip の持ち物・この線は触らない（合流と片づけの線へ申し送り）。
+
+■ 11. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  器のコミット（旗 0）：--tests-delta 2
+  （表・列・.cost の項は足さない＝--added-tables・--grown-ok・--cost-allow なし。EconomyStep は行の数を保つ＝鍵は動かない。）
+  この線は旗 1 を既定にして出す＝腕 Z は fs の旗だけ 0 の木（段 2）で見る。
+
+■ 12. 重なり（㉞・07e6e0d15 で他の線の持ち主を読んだ）
+  ip＝SimCore/Instruments/（Instruments.cs・InstrumentsCoup ほか）・InstrumentHookClosureTests。pc＝Diplomacy.cs:307・Territory.cs:317〜:320・Validation.cs・植民地の試験。fs のファイルと重ならない。
+  fs が触る行：Coefficients.p04_trade.cs:22・FactoryEquipment.cs（PlaceSlots・DepreciateSlots）・EconomyStep.cs:837（1 行を注へ）・FactorySlotTests.cs・FactoryEquipmentTests.cs:490〜:493・DormantIdentityTests.cs:22・flag_life.tsv:184・docs/機能の台帳.md の自分の行。
+  WriterRatchetTests は fs だけが自分の行（後半の担当が ★(749) の行を取り直す）。
+
+■ 13. 旗 1 の最初の出力（形の 4）
+  計器つき 1 種（種 1・表 fslot_s・cons_s・factory_s）を measure.sh を通して旗 1 のコミットの木で回し、開幕の席÷人・(a1) の年代ごとの値・コードの B を追記に書く（予言は動かさない）。
+  生は D:/PoB_work/c182fs_work/run1（合流の判断まで残す）。heavy_fs.run を書き、〈35GB＋量〉の空きを測ってから起こす。
+
+■ 14. 決まり
+  旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。〈証明〉の字は書かない。
+  この担当は前半（形の①〜④と旗の既定を 1 にするコミットまで）。フルスイートは後半の担当（腕の前の反証役の指摘を直した後）。
