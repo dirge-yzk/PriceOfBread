@@ -304,7 +304,7 @@ public sealed class Diplomacy
         }
         return (max, ge3, _warCount.Count, worst);
     }
-    public int PromotedColonies;   // 移転でも独立でも消滅でもなく編入）〔履歴 Diplomacy.cs#50〕
+    // PromotedColonies〔履歴 Diplomacy.cs#50〕
     public int SovereignColonialRegions;   // 検査の台帳だけ＝力学は読まない〔履歴 Diplomacy.cs#51〕
     public int AbsorbedColonies;   // 保存検査の第4の出口（実測＋独立＋昇格＋吸収＝初期）〔履歴 Diplomacy.cs#52〕
     public int InitialColonyCount;   // InitialColonyCount〔履歴 Diplomacy.cs#53〕

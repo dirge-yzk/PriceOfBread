@@ -316,7 +316,7 @@ public static class Territory
         r.NavalBudget = 0; r.NavalOrder = null;
         if (backToColony && to?.Diplomacy is { } dg)
         {
-            if (tierLeft == RegionTier.Core) dg.SovereignColonialRegions--; else dg.PromotedColonies--;
+            if (tierLeft == RegionTier.Core) dg.SovereignColonialRegions--;
         }
         return (rail, ship);
     }

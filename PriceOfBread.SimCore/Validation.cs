@@ -26,7 +26,6 @@ public sealed record SimMetrics(
     double TradeVolume,
     int WorldPricesMoved,
     int IndependentColonies = 0,
-    int PromotedColonies = 0,
     int AbsorbedColonies = 0,
     int InitialColonies = -1,
     IReadOnlyList<string>? DeadEndNames = null)
@@ -126,7 +125,7 @@ public static class Metrics
             if (Math.Abs(sim.Market.Price[g] / init - 1.0) > PriceMovedThreshold) moved++;
         }
         return new SimMetrics(sim.Year, nations, deadEnd, indSpread, wars, totalCol, tradeVol, moved,
-            sim.Diplomacy.SovereignColonialRegions, sim.Diplomacy.PromotedColonies, sim.Diplomacy.AbsorbedColonies, sim.Diplomacy.InitialColonyCount, deadEndNames);
+            sim.Diplomacy.SovereignColonialRegions, sim.Diplomacy.AbsorbedColonies, sim.Diplomacy.InitialColonyCount, deadEndNames);
     }
 }
 
@@ -162,7 +161,7 @@ public static class Validation
         Truth("交易が成立", m.TradeVolume > 0.01, m.TradeVolume.ToString("F2"));
         Higher("世界価格の発見", m.WorldPricesMoved, 11, 5, "F0");
         if (m.InitialColonies >= 0)
-            Truth("植民地の保存", m.TotalColonies + m.IndependentColonies + m.PromotedColonies + m.AbsorbedColonies == m.InitialColonies, $"{m.TotalColonies}+独立{m.IndependentColonies}+昇格{m.PromotedColonies}+吸収{m.AbsorbedColonies}＝初期{m.InitialColonies}");
+            Truth("植民地の保存", m.TotalColonies + m.IndependentColonies + m.AbsorbedColonies == m.InitialColonies, $"{m.TotalColonies}+独立{m.IndependentColonies}+吸収{m.AbsorbedColonies}＝初期{m.InitialColonies}");
         return checks;
     }
 
