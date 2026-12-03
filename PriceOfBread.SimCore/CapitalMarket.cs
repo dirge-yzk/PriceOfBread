@@ -13,8 +13,16 @@ public static class CapitalMarket
 
     public static void Step(IReadOnlyList<Simulation> nations, Coefficients c)
     {
+        if (nations.Count < 2) return;
+        var ws = new World[nations.Count];
+        for (int i = 0; i < ws.Length; i++) ws[i] = nations[i].World;
+        using var stage = new InvestorStage(ws);   // (1575) S11-050 段の頭で国ごとの投資家の一覧を 1 回作る（段の中の TakeGold・GiveGold・InvestorSavings が引く）
+        StepCore(nations, c);
+    }
+
+    private static void StepCore(IReadOnlyList<Simulation> nations, Coefficients c)
+    {
         int n = nations.Count;
-        if (n < 2) return;
         var w = new World[n];
         double[]? probeD = null;
         void ProbeSnap()
@@ -207,7 +215,28 @@ public static class CapitalMarket
     internal static bool IsInvestor(Pop p)
         => !p.IsSoldier && p.IsModernElite;
 
+    /// <summary>(1575) S11-050 資本市場の段（<see cref="Step"/> の 1 回）の投資家の一覧＝段の頭で国ごとに 1 回作る。段の外は null（毎回数える）。
+    /// スレッドごと（並列の国の歩から呼ばれる GiveGold は段の一覧を見ない）。セーブに載らない。</summary>
+    [System.ThreadStatic] private static Dictionary<World, List<Pop>>? _stageInvestors;
+
+    /// <summary>(1575) 段の一覧の器（using で閉じると前の値へ戻す）。段をまたいで一覧を持ち越さない＝次の段の頭で作り直す。</summary>
+    internal readonly struct InvestorStage : System.IDisposable
+    {
+        private readonly Dictionary<World, List<Pop>>? _prev;
+        internal InvestorStage(World[] worlds)
+        {
+            _prev = _stageInvestors;
+            var d = new Dictionary<World, List<Pop>>(worlds.Length, ReferenceEqualityComparer.Instance);
+            foreach (var w in worlds) d[w] = BuildInvestors(w);
+            _stageInvestors = d;
+        }
+        public void Dispose() => _stageInvestors = _prev;
+    }
+
     internal static List<Pop> Investors(World w)
+        => _stageInvestors is { } st && st.TryGetValue(w, out var l) ? l : BuildInvestors(w);
+
+    private static List<Pop> BuildInvestors(World w)
     {
         var pops = new List<Pop>();
         foreach (var (_, p) in w.AllPopsWithRegion()) if (IsInvestor(p)) pops.Add(p);
@@ -217,6 +246,7 @@ public static class CapitalMarket
     internal static double InvestorSavings(World w)
     {
         double s = 0;
+        if (_stageInvestors is { } st && st.TryGetValue(w, out var l)) { foreach (var p in l) s += System.Math.Max(0, p.Savings.Value); return s; }   // (1575) 貯蓄の和は毎回足し直す（一覧だけ使い回す・同じ順）
         foreach (var (_, p) in w.AllPopsWithRegion()) if (IsInvestor(p)) s += System.Math.Max(0, p.Savings.Value);
         return s;
     }
