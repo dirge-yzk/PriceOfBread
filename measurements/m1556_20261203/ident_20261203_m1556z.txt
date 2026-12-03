@@ -1,0 +1,41 @@
+=== 恒等の判定（測った種で一致） m1556z（2026-12-03 10:06:41）===
+測った木：D:/PoB_work/wt_m1556（HEAD 3ba3258fc・未コミット 4 本）
+基準の設定：D:/PoB_work/m1556_work/ident_rerunbase.cfg
+宣言：removed=['ce_s', 'silverwt_s', 'portlm_s', 'cpmed_s', 'eq_s', 'eqr_s', 'money_s', 'reach_s', 'age_s', 'urx_s', 'trbin_s', 'sbr_s', 'sbrreg_s', 'cgrp_s', 'rulepoweralloc_s', 'rdh_s'] rewritten=['migration_s@scripts/instruments/c174zp/check_routekm.py', 'xmig_s@scripts/instruments/c174zp/check_routekm.py'] tests_delta=-37
+腕 a：rc=0 end=2026-12-03 09:16:25
+腕 b：rc=0 end=2026-12-03 09:25:00
+腕 t：rc=0 end=2026-12-03 09:02:50
+腕 s：rc=0 end=2026-12-03 09:15:51
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：ed153c14469cabc3
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: ed153c14469cabc3
+[素の 5 種] b5_ia_5.txt 対 b5_ia_5.txt
+  ○ 全行バイト一致（178 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_ia_5.txt.cost
+  ○ 件数の行 46 本・推定 234.4 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: ed153c14469cabc3
+[計器つき 10 種] b10_ib_10.txt 対 b10_ib_10.txt
+  ○ 全行バイト一致（180 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_ib_10.txt.cost
+  ○ 件数の行 46 本・推定 232.7 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m1556z/out_ib_10/ins  対  基準 D:/PoB_work/keep_1550/base_ins
+  基準 1560 本・腕 1410 本・バイト一致 1330 本
+  基準にあって腕に無い 150 本（うち宣言 150）
+  表の中身が宣言どおり変わった表（--rewritten-tables・検算の台本が 0）20 本：migration_s1.tsv［一致 行 48643・有限 47289・nan 0・inf 1354・大圏割れ 0（記録だけ）・非 nan の割合 1.000000（基準 1.000000）・有限の割合 0.972165］・migration_s10.tsv［一致 行 65129・有限 62392・nan 0・inf 2737・大圏割れ 0（記録だけ）・非 nan の割合 1.000000（基準 1.000000）・有限の割合 0.957976］・migration_s2.tsv［一致 行 51889・有限 50939・nan 0・inf 950・大圏割れ 0（記録だけ）・非 nan の割合 1.000000（基準 1.000000）・有限の割合 0.981692］
+  既知の揺れの列だけが違う表 60 本：burscan_s:seconds×10・cearn_s:経路の行番号だけ（写して一致 18814 欄）×1・cearn_s:経路の行番号だけ（写して一致 19646 欄）×1・cearn_s:経路の行番号だけ（写して一致 21537 欄）×1・cearn_s:経路の行番号だけ（写して一致 22271 欄）×1・cearn_s:経路の行番号だけ（写して一致 22423 欄）×1・cearn_s:経路の行番号だけ（写して一致 23164 欄）×1・cearn_s:経路の行番号だけ（写して一致 23537 欄）×1・cearn_s:経路の行番号だけ（写して一致 23646 欄）×1・cearn_s:経路の行番号だけ（写して一致 24297 欄）×1・cearn_s:経路の行番号だけ（写して一致 24760 欄）×1・clock_s:worldTotalPerMonth@kind=C×10・cpop_s:経路の行番号だけ（写して一致 201850 欄）×1・cpop_s:経路の行番号だけ（写して一致 202579 欄）×1・cpop_s:経路の行番号だけ（写して一致 232302 欄）×1・cpop_s:経路の行番号だけ（写して一致 237537 欄）×1・cpop_s:経路の行番号だけ（写して一致 243817 欄）×1・cpop_s:経路の行番号だけ（写して一致 274464 欄）×1・cpop_s:経路の行番号だけ（写して一致 277571 欄）×1・cpop_s:経路の行番号だけ（写して一致 296960 欄）×1・cpop_s:経路の行番号だけ（写して一致 337150 欄）×1・cpop_s:経路の行番号だけ（写して一致 352126 欄）×1・dep_s:callerLine×10・flow_s:呼び出し位置だけ×10
+  ○ 計器の表は恒等（バイト一致 1330・既知の揺れ 60・宣言された増減 150）・検算の台本で通った表 20
+  内訳：共通の表 1410 本＝バイト一致 1330＋既知の揺れ 60＋列が増えた 0＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 20＋宣言の無い違い 0＋その他 0（和 1410）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_ib_10.txt（タグの行を除く）
+  ○ タグの行以外が一致（4348 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 90 件・新しい 0・外れた 0（基準 rd:C:/Users/dirge/Documents/PriceOfBread/measurements/ng1550_20261203:m1550）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3322（基準 3359-37 を宣言）・FullLength 4（基準 4）
+  ○ 分けた形：H1 37＋H2 79＋I1 366＋I2 470＋R 2140＝3092（Tests の Category!=FullLength 3092・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等
