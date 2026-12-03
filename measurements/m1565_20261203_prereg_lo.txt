@@ -1,0 +1,35 @@
+(1565) c176lo 事前登録（恒等・値と費用の手術の S2a の器）  2026-12-03  枝 c176lo（3383703e5 から）
+区分：恒等の線。世界は変わらない（旗なし・値の書き換えなし）。
+
+[1] 予言
+- 成績表（素の 5 種・計器つき 10 種）・計器の表・参照の値の表は m1562／INSRAW とバイトで一致（名乗り行の SOURCE-HASH を除く）。
+- 推定の計算量は不変（.cost 一致）。
+- 浮動小数の順序が変わる箇所：無し。0.5 と 0.4 は同じリテラル、主食の飢えの台帳の ×1.0 は IEEE で厳密。
+  紙の台本：主食 5 財で met*1.0 == met、GoodNeed*1.0 == GoodNeed（全ての有限値）。旧と新の食い違いの数＝0。
+- --tests-delta：+6（LaborPerOutputOfTests の 6 本＝T1・T2・T2b・T3・番人 2）。NutritionTests 1 本の Assert を 1 行書き換え（本数は不変）。
+
+[2] 消す物と残す物
+- 消す：Catalog.LaborPerOutput（const・Catalog.cs:368）・Catalog.FarmLaborPerOutput（:369）・Simulation.LaborPerOutput（private const・:845）・Simulation.FarmLaborPerOutput（:848）。
+  読み手は Simulation.cs のレシピの行 50 行・Catalog.cs:572／:578 だけ。全て Catalog.LaborPerOutputOf(財)／FarmLaborPerOutputOf(財) へ。引数は産出の財の番号。
+  grep（3383703e5）：App・Display・Runner・Tests・XAML に 0。scripts／measurements の *.py・*.tsv の読みは過去の記録（読み手として動く物ではない）。POB_COEF の名前に無い。SaveGame に無い（const）。
+- 足す：Catalog.LaborPerOutputOf・FarmLaborPerOutputOf（全ての財で 0.5・0.4）。
+- 残す：AdvLaborPerOutput（手本）。FactoryVa・RgoVa。
+- 主食 5 財（パン・米・トウモロコシ・ジャガイモ・野菜）の Def に Nutrition: 1.0。EconomyStep.cs:1815 を :1816 と同じ ×good.Nutrition の形に。
+  Nutrition の読み手の点検：EconomyStep.cs:1422（Tier==Staple が先＝短絡）・:1475（!staple が先）・Catalog.ComputeAnimalNutritionNeedRatio（Staple 枝が先）＝主食の Nutrition は動物性の比に入らない。
+  Good.Nutrition は d.Nutrition>0 ? d.Nutrition : 0 で渡る。読み手は上の 3 か所＋:1815 だけ。
+- NutritionTests.cs:18：主食（パン）は Nutrition<0 を固定していた。設計（主食 5 財に 1.0）と食い違う旧の固定の番人＝Assert 1 行を ==1.0 に書き換え（区分＝作者 2026-11-19 の改め・旧の規則の番人の書き換え）。本数は不変。
+
+他の線との重なり（grep）：Catalog.cs は lk・ef・dx・zl のどれも触れない。Simulation.cs は zl が :2291 付近の注だけ（lo はレシピの行のみ）。
+EconomyStep.cs は ef が :1858〜:1903（lo は :1815 のみ）。lk は BilateralMarket.cs。重なる行は 0。
+
+[3] 足す試験と突然変異
+- T1 全ての財で口が今の値／T2 参照の値の表が独立の写しと一致／T2b 組み立てたレシピの労働の投入＝口／T3 Nutrition 2.0・0.5 の盤面で飢えの台帳が腹で足される／番人：主食 5 財の Nutrition が正・SimCore に生の定数の読み 0。
+- μ1：LaborPerOutputOf がパンだけ 0.25 を返す＝T1・T2・T2b が赤。
+- μ2：EconomyStep.cs:1815 の ×Nutrition を外す＝T3 が赤。
+- μ3：主食の 1 財の Nutrition を外す＝番人（5 財が正）が赤。
+- ソースを走査する番人の点検（㉘）：GoodIdGuardTests.cs:344 の名簿に口 2 つを足すだけ（件数の番人ではない）。IndustrializationReaderTests・WriterRatchetTests・ValueCountRatchetTests の表に触れる行は無い（値と件数を変えない）。書き換える件数の予言（㉑）＝0。
+- 試験の書き換え：NutritionTests.cs:18 の 1 行（上）。
+
+[4] 合流の腕 Z 宣言：--tests-delta +6。--grown-ok・--added-tables・--cost-allow は無し。計器・表示の台帳に触れない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは先端の木で 1 回。
