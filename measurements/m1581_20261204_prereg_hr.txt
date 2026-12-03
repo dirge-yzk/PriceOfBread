@@ -1,0 +1,105 @@
+(1581) c179hr 事前登録（仮番号）：外資の余地を核の収益の 1 本へ（設計 design_abolish_techind_1202.md の段 7・旗 CapitalHeadroomFromReturn 0→1）
+書いたモデル：Claude Opus 5.5。枝 c179hr（9c5875741 から）。腕の前のコミット。
+
+== 0 名乗り ==
+- 段 7 は設計 §7 問い 2 の推奨〈付け替え〉＝作者「全て推奨で」で推奨を採った。項ごと消す形（CapitalHeadroomOff）は採らない。
+- 3 回の規則の 1 回目（単独の線として）。(619) の合成の腕は記録で、回数に数えない。2 回目より後ではない＝(ii)〈前の形との違い〉は無し。
+- 保留にするのはクラッシュ・NaN・保存則・1e10 倍だけ（上書き 1④）。1 四半期に 100 倍・空洞化・史実の桁は記録の先頭に書く。
+- 形は〈入口〉：外資の収益 ret の余地の項（CapitalMarket.cs:72 の headroom）の中身を入れ替える。尾の門は置かない。
+- 確証：工業化度を集計して効かせるのは二重計上＝消す（作者 2026-10-16・台帳 A016）＝付け替えの向きは確証あり。
+  定数 CapitalIndTarget 4.0 と、ModernizeReturnShare の重み（建設の束の手当）は AI が置いた形＝〈確証なし〉（4.0 は (657) の問いのまま）。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。後半のフルスイートの赤は線の中で直してから出す。
+
+== 1 既にある大きな機構から出せないか ==
+- 付け替え先は既にある関数 World.ModernizeReturnShare（World.cs:1668＝AI の近代化の信号と同じ 1 本・中身は EconomyStep.ReturnShare＝民間の投資の判定と同じ核の収益）。
+- 新しい状態 0・新しい係数 0。旗は既にある（p06:106）。
+
+== 2 置き換える旧の規則と、それを固定する試験（grep・9c5875741）==
+- 旧の規則：headroom = max(0, CapitalIndTarget − World.MeanIndustrialization)（CapitalMarket.cs:12）。
+- 固定する試験：
+  - IndustrializationReaderTests.cs:29-32 表 Flags（旗が既定 0 か）＝この旗の行を外す（表は空になる＝J1 の旗の輪は 0 回・削除した係数の Assert は残る）。
+  - IndustrializationReaderTests.cs:103-118 J6＝旗 0 の側を `c.CapitalHeadroomFromReturn = 0` と明示して残す（旗 0 の経路の番人・★(832) ① の (a)）。旗 1 の側の Assert は今のまま。
+  - DormantIdentityTests.cs:58＝表から外し、点火の注 1 行に置き換える（他の行の型どおり）。
+- 他に旧の式を読む試験は無い（grep：CapitalIndTarget・CapitalMarket.Headroom・CapitalHeadroomFromReturn・"CapitalReturn"）。
+  CapitalReturnPolicyRateTests は双子（同じ盤面）で金利だけを変える＝余地は双子で同じ＝旗に依らない〈推〉。ModernizeReturnAndScoreTests は関数そのものの試験＝変えない。
+
+== 3 予言（両側・記録）==
+3-1 旧の余地（基線の生 E:/PoB_work/keep_1580/base_ins・score_s の meanIndustrialization・10 種の中央値）
+  台本：python -I -X utf8 scripts/instruments/c179hr/paper_hr.py base <生> [種の起点 種の数]
+  1790 国 61 旧の余地 0 の国 0 最小 3.332 中央 3.922 最大 3.960 イギリス=3.862 フランス=3.809 プロイセン=3.685 オーストリア=3.825 ロシア=3.880 アメリカ=3.332 日本=3.861 清=3.910
+  1850 国 62 旧の余地 0 の国 0 最小 0.839 中央 2.138 最大 2.889 イギリス=2.584 フランス=2.357 プロイセン=1.305 オーストリア=2.317 ロシア=2.643 アメリカ=1.615 日本=2.333 清=2.611
+  1913 国 62 旧の余地 0 の国 0 最小 0.714 中央 3.186 最大 3.838 イギリス=2.399 フランス=2.748 プロイセン=2.292 オーストリア=2.032 ロシア=2.978 アメリカ=2.809 日本=2.753 清=1.749
+3-2 新の余地 4×ModernizeReturnShare：基線の生の表には ReturnShare の列が無い＝紙で引けるのは幅だけ。
+  - 幅は [0, 4]（share は Clamp01）。
+  - 式の上の点：混み（CrowdingPremium）と熱（FinancialHeat）が 0・飽和 sat=1（工業化 0）・技術の梃子 0 で gross=1.2・hurdle=0.7＝share=1−0.7/1.2=0.41667＝余地 1.667（旧の 3.9 の約 0.43 倍）。
+  - 工業化 2.5（sat=2）・梃子 0 で gross=0.3＜0.7＝share 0＝余地 0。技術の梃子（TechProductivity−1）が正なら gross が 1+2.4×梃子 倍。
+  - 〈推〉1790：ほぼ全ての国で新の余地は旧より小さい（0.4〜0.6 倍）・国の間の並びは旧とほぼ同じ。1850・1913：工業化の進んだ国で 0 に近づき、技術の梃子の大きい国で残る＝旧より国の間の開きが大きい。
+3-3 外資の向きの数（ret が世界の平均より上か下か・同じ盤面の旧と新で符号が入れ替わる国の数）：
+  - 基線の生では引けない（ret・吸収・信用の列が無い）＝この線が入れる計器 hdroom_s（下の 5）で、合流の M と S11 の腕に台本をそのまま掛ける：
+    python -I -X utf8 scripts/instruments/c179hr/paper_hr.py arm <腕の生> [種の起点 種の数]
+  - 〈推〉1790：0〜10 国（余地がほぼ一様に縮む＝並びが残る・政策金利の項の重みが相対で約 2 倍になる分だけ入れ替わる）。1850・1913：10〜30 国。点の予言で門にしない（教訓③）。
+3-4 英の国債の不履行・6 大国の GDP の帯＝記録。
+
+== 4 式の端と単位（iii）==
+- share＝Clamp01(1−hurdle/gross)：gross≦0 か NaN は 0（EconomyStep.cs:2462）。分母 0（重みの和≦1e-9）は等しい重みの平均・適格の州 0 は 0（World.cs:1679-1680）。
+- 余地は 0〜4 の無次元の量（旧と同じ単位）。負にならない。余地 0 の国の ret は政策金利の項だけ（CapitalMarket.cs:72）。
+- 旗＞0 で新・旗≦0 で旧（今の Headroom の分岐のまま）。
+
+== 5 同じ盤面の旧と新の計器 hdroom_s（(1580) の教訓①）==
+- Instruments.On の時だけ。国×CapitalMarket.Step の呼び（四半期に 1 回）で 1 行。新しいファイル Instruments/InstrumentsHdroom.cs。
+- 列：quarter year nation flag target meanTotInd headroomOld shareW eligibleCount weightSum headroomNew absorb gate policyTerm headroomUsedAbs ret
+- 計器は自分で数える：州の人口（Pops の Size の和）で重みをつけた Industrialization+OldVintageCapital の平均・旧の式・州ごとの gross と hurdle（係数の欄から自分で書く）・適格（CapitalEnabled と InvestorPopIndex）。
+  エンジンから受けるのは呼びの点の値（吸収 absorb・信用の門 gate・政策金利の項・エンジンが使った余地×吸収・ret）だけ。
+  依存として名乗る：技術の倍率 World.TechProductivity と州の重み World.StateInvestWeight は計器から呼ぶ（エンジンの純関数・試験する規則そのものではない）。
+- 呼びは既にある行の末尾に足す（Instruments.cs の Quarter と Close の行・CapitalMarket.cs:72）＝行の番号を動かさない（CallerLineNumber の鍵と route_anchors の行を動かさない）。
+- 表の選び：Tg.Hdroom（InstrumentsTg.cs に 2 行）・InstrumentHookClosureTests に InlineData 1 行。
+- 普段（計器なし）の計算量 0。
+
+== 6 門（単体の機構の試験・盤面は試験の中で置く）==
+- G1 国の平均だけを動かす：州の OldVintageCapital と StrandedVintage を同じ量だけ足す（ReturnShare は ProductiveIndustrialization＝Ind+Old−Stranded だけを読む＝変わらない・MeanIndustrialization は Total＝Ind+Old を読む＝上がる。grep で確かめた：Model.cs:697-698・EconomyStep.cs:2449-2450）。
+  旗 1：余地が 1e-12 で同じ。対照：国の平均が実際に 1 以上動いたこと・旗 0 の余地が手計算 max(0,4−平均) どおりに動くこと。
+- G2 設備の収益を動かす：州の CrowdingPremium（ハードルの項）を上げると旗 1 の余地が下がる・1e3 まで上げると余地はちょうど 0（手計算：hurdle≫gross＝share 0）。旗 0 では動かない＝G2 は旗 0 で赤。
+- G3 J6 の旗 0 の側（明示）。
+- G4 計器：G4a 3 国・3 四半期の走りで hdroom_s の全行が headroomUsedAbs＝（旗 1 なら headroomNew・旗 0 なら headroomOld）×absorb（旗 0 と 1 の 2 通り・行の数の下限の対照つき）。
+  G4b 盤面の上で計器の数え（Instruments.HdroomCount）が、エンジンの CapitalMarket.Headroom の旗 0 と旗 1 の値と 1e-12 で一致。
+- 旗 0（何もしない実装）で落ちる：G1・G2 は試験の中で旗を 1 に置く＝試験の置きを 0 にする突然変異 μ0 で赤（下の表）。
+- 狙いの観測量：G1（平均を読まない）・G2（収益を読む）。外れたら採らない。
+
+== 7 突然変異の表（㉚・使い捨ての木・結果は measurements/m1581_20261204/mutation.txt）==
+  μ0 試験の旗の置き 1→0（G1・G2）             ＝G1 赤・G2 赤
+  μ1 Headroom の旗 1 の枝を旧の式へ戻す          ＝G1 赤・G2 赤・G4b 赤
+  μ2 ModernizeReturnShare の代わりに 1.0         ＝G2 赤（G1 は緑のまま＝平均を読まないことは保たれる）・J6 の向き 赤
+  μ3 hdroom_s の新の列に旧の値を書く             ＝G4a（旗 1）赤・G4b 赤
+  （μ2 で G1 が緑なのは想定どおり＝G1 は〈平均を読まない〉だけを見る門）
+
+== 8 ソースを走査する番人（㉘）と変わる件数（㉑）==
+- 工業化度の読み手の許可表 RetiredNameRosterTests.Allowed：計器が Industrialization・OldVintageCapital・StrandedVintage を読む行を 1 行にまとめる＝("Industrialization","SimCore","Instruments/InstrumentsHdroom.cs",1) を 1 行足す（予言：件数 +1・他の行は 0）。段 9 の核の隔離で計器ごと消す。
+- `new MoneyStock(` の件数（SimCore）65＝変わらない（予言 0）。
+- route_anchors.tsv の鍵の行：CapitalMarket.cs の 9 行は文字列の鍵＝触らない（計器の呼びは :72 の ret の行の末尾＝鍵の行ではない）。
+- WriterRatchetTests の宣言の表：計器は口座・心理量に書かない＝書き手の数は 0 の変化。計算量の番人（1 種 40 四半期の件数）は旗 1 で軌道が動く＝後半のフルスイートで赤なら自分の木の実測で自分の行だけ取り直す（★(749)・取り直した行を verdict に列挙）。
+- InvfinInstrumentTests T6（CapitalMarket.cs の Instruments.Invfin の呼びの数 14）：呼びの名は Hdroom＝数に入らない（予言 0）。
+- 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep（㉜）：上の 2 の一覧だけ（他 0）。
+
+== 9 止める線（この回の形をそのまま写す・判定は合流の M と S11）==
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1e10 倍以上＝保留。
+- 1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・空洞化 1/10 未満の名簿の外（規則 A2・scripts/instruments/hol/an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）＝記録の先頭。
+- 推定の計算量 ＞248.5 秒。機構のテストの赤（ソースを走査する番人を含む）。
+- 名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）＝記録の段の先頭。NG・国力・史実度＝記録。
+
+== 10 計算量 ==
+- 旗 1：ModernizeReturnShare を国×四半期に 1 回（CapitalMarket.Step は四半期の末の共有層）。1 回＝その国の州を 1 周（束の選び・在庫の手当・TechProductivity・ReturnShare）。
+  件数 約 42,037（.cost の〈共有層：国×四半期〉）×州 約 7×約 0.5 µs ≈ 0.15 秒〈推〉。
+  .cost の推定は〈共有層〉の件数×固定の単価＝件数は変わらない＝推定の変化 0。実の CPU は +0.2 秒以下〈推〉。軌道の変化で他の行が動く分は合流の .cost で読む。
+- 計器 hdroom_s：Instruments.On のときだけ（普段 0）。
+- m1580 の推定 222.8 秒・余り 約 25.7 秒＝この線の割り当て 0.2 秒。
+
+== 11 合流の腕 Z に渡す宣言（旗 0 の木＝合流が p06:106 を 0 に戻した木）==
+  --added-tables hdroom_s --tests-delta 6
+  （試験の増え：新しい機構の試験のクラス CapitalHeadroomReturnTests の 5 本〔G1・G2・G4a×2・G4b〕＋InstrumentHookClosureTests の InlineData 1 本。FullLength は 0。
+    --grown-ok・--cost-allow・--known-extra は無し＝既にある表の列と .cost の件数の行は旗 0 で変えない。Instruments.cs と CapitalMarket.cs は行を足さない＝行の鍵は動かない。）
+
+== 12 周りの点検（思想⑨・読むだけ）==
+- TechEducation.AbsorptionOf（TechEducation.cs:13）＝エリートの層と検閲だけを読む＝収益とは別の量。CapitalMarket.cs:70 と EconomyStep.cs:1015 が掛ける。
+- PolicyRateCapitalDraw（CapitalMarket.cs:72・:77）＝金利の項・余地とは足し算の別の項。
+- SelfPlay.cs:306・:408・:1076 は ModernizeReturnShare を国庫の近代化の配分の信号に読む＝国庫のお金。外資（民間の外のお金）とは動かすお金が別＝同じ信号を別の主体が読む形で、同じ効きの二重の計上ではない〈推〉。
+  民間の国内の投資（EconomyStep の InvestmentReturn）も同じ核の収益を読む＝同じく別のお金。
