@@ -138,6 +138,7 @@ public static class Military
                 atWar && lawConscripts ? conscriptFrac * (w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0) : double.NaN, manR);
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
+            if (!lawConscripts) continue;   // (1589) S10-051 徴兵の法が無い国は POP の走査へ入らない（走査は局所の値だけを作る）
             var r = w.Regions[ri];
 
             Pop? soldier = null, poolA = null, poolB = null;
@@ -149,7 +150,6 @@ public static class Military
             }
             if (soldier == null) continue;
 
-            if (!lawConscripts) continue;
             double manpower = ri < manR.Length ? manR[ri] : RegionManpower(r, c);   // (1575) S10-050
 
             double seats = natManpower > 1e-9 ? seatsNat * (manpower / natManpower) : 0;

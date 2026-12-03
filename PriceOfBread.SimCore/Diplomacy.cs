@@ -1337,6 +1337,7 @@ public sealed class Diplomacy
     private void OpiumTension(Coefficients c)
     {
         if (c.OpiumAddictionGrowth <= 0 || c.OpiumBanTensionPerMonth <= 0) return;
+        var exporterOf = new Dictionary<Power, bool>(ReferenceEqualityComparer.Instance);   // (1589) S05-073 輸出国かの判定は b ごとに 1 回（読むだけの純関数）
         foreach (var a in Powers)
         {
             if (a.Nation is not { } an || an.OpiumPossession == ReformLevel.None) continue;
@@ -1344,20 +1345,23 @@ public sealed class Diplomacy
             {
                 if (b == a) continue;
                 if (b.Nation is { } bn && bn.OpiumExportBan) continue;   // 輸出を禁じた国とは揉めない（法が緊張の源を断つ）
-                bool exporter = false;
-                foreach (var col in b.ColonyList)
+                if (!exporterOf.TryGetValue(b, out bool exporter))
                 {
-                    foreach (var g in col.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
-                    if (exporter) break;
-                }
-                // ColonyMass（本ファイル ColonyMass）と同じ両建て＝植民地格の州のResourcesも読む。〔履歴 Diplomacy.cs#146〕
-                if (!exporter && b.Nation is { } bnw)
-                    foreach (var r in bnw.Regions)
+                    foreach (var col in b.ColonyList)
                     {
-                        if (r.Tier != RegionTier.Colonial) continue;
-                        foreach (var g in r.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
+                        foreach (var g in col.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
                         if (exporter) break;
                     }
+                    // ColonyMass（本ファイル ColonyMass）と同じ両建て＝植民地格の州のResourcesも読む。〔履歴 Diplomacy.cs#146〕
+                    if (!exporter && b.Nation is { } bnw)
+                        foreach (var r in bnw.Regions)
+                        {
+                            if (r.Tier != RegionTier.Colonial) continue;
+                            foreach (var g in r.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
+                            if (exporter) break;
+                        }
+                    exporterOf[b] = exporter;
+                }
                 if (exporter && !AtWar(a, b) && !InDependency(a, b)) { AddTension(a, b, c.OpiumBanTensionPerMonth, TensionReason.Opium); }   // OpiumBanTensionPerMonth〔履歴 Diplomacy.cs#147〕
             }
         }
@@ -2692,7 +2696,7 @@ public sealed class Diplomacy
                     double units = System.Math.Max(0, r.SumPopulation()) / System.Math.Max(1e-9, ColonyUnitPop);   // Colony.Population と同じ物差し
                     double cost = c.ColonyCaptureCostBase + c.ColonyCaptureResourceCost * r.Resources.Length
                                 + c.ColonyCapturePopCost * units;
-                    if (hcdDist)   // 座標未登録（0,0）は距離項なし（ColonyList 経路と同じ規約）
+                    if (hcdDist && cessReach is null)   // 座標未登録（0,0）は距離項なし（ColonyList 経路と同じ規約）・(1589) S06-093 cessReach がある時は下の CessionTarget が cost を上書きする＝距離の項は求めない
                     {
                         var hcdXY = Climate.CityCoord(r.Name);
                         if (!(Math.Abs(hcdXY.Lat) < 1e-9 && Math.Abs(hcdXY.Lon) < 1e-9))
