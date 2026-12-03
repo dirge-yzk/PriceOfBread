@@ -53,10 +53,10 @@ def summarize(rows, nations):
             chronic=st.median([v for v in col('chronicShortageMeanShare') if v == v] or [float('nan')]),
             drop=st.median([v for v in col('livingDropMeanIndex') if v == v] or [float('nan')]),
             hihi5=hi,
-            partOldMax=max(col('partOldK')), partNewMax=max(col('partNewK')),
+            partOldMax=max(col('partOldK')) if 'partOldK' in rr[0] else float('nan'),   # (1583) 旧の列は消えた＝(1580) 以前の生にだけある partNewMax=max(col('partNewK')),
             dgtm_p90=q(col('dGtMShare'), .9),
-            clOld_p90=q(col('clusterCountOld'), .9), clNew_p90=q(col('clusterCountNew'), .9),
-            avgOld=st.median([v for v in col('clusterAvgMilOldIndex') if v == v and v > 0] or [float('nan')]),
+            clOld_p90=q(col('clusterCountOld'), .9) if 'clusterCountOld' in rr[0] else float('nan'), clNew_p90=q(col('clusterCountNew'), .9),
+            avgOld=st.median([v for v in col('clusterAvgMilOldIndex') if v == v and v > 0] or [float('nan')]) if 'clusterAvgMilOldIndex' in rr[0] else float('nan'),
             avgNew=st.median([v for v in col('clusterAvgMilNewIndex') if v == v and v > 0] or [float('nan')]),
             fac_max=max(col('factionsCount')), mut_max=max(fl(r.get('factionsMutatedCount', 0)) for r in rr),   # (1492) 列は消えた＝無ければ 0
             revolts=sum(max(fl(r['factionRevoltsCum']) for r in rr if r['seed'] == s) for s in set(r['seed'] for r in rr)),

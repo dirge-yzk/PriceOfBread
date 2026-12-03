@@ -53,7 +53,7 @@ def civil_rows(rows):
 
 
 def col_sum(rows, k):
-    return sum(v for v in (fl(r[k]) for r in rows) if v == v)
+    return sum(v for v in (fl(r.get(k, 'nan')) for r in rows) if v == v)   # (1583) partOldK・milSumOldK は消えた＝無い生では 0
 
 
 def p(a, q):
@@ -73,7 +73,7 @@ def arm_summary(tag, dc_rows):
     so, sm, sn = col_sum(q, 'milSumOldK'), col_sum(q, 'milSumMilK'), col_sum(q, 'milSumNewK')
     print('   運動体の MilSum の和 旧 %.0f → 闘争度だけ %.0f（×%.2f）→ 不満度も %.0f（×%.3f）' % (so, sm, sm / so if so else float('nan'), sn, sn / sm if sm else float('nan')))
     print('   運動体の数（足切り後）の平均 旧 %.2f・闘争度だけ %.2f・新 %.2f'
-          % (st.mean([fl(r['clusterCountOld']) for r in q] or [0]), st.mean([fl(r['clusterCountMil']) for r in q] or [0]), st.mean([fl(r['clusterCountNew']) for r in q] or [0])))
+          % (st.mean([fl(r.get('clusterCountOld', 'nan')) for r in q] or [0]), st.mean([fl(r['clusterCountMil']) for r in q] or [0]), st.mean([fl(r['clusterCountNew']) for r in q] or [0])))
     g = [fl(r['facCohGateCount']) for r in q]
     # (1504) 消えた列（facCohMutCount は (1498)・factionsMutatedCount は (1492)）は古い生だけにある＝列が無い生では 0 でなく〈列なし〉と出す（行が 1 本も無い時は前と同じ 0）
     no_m3 = bool(dc_rows) and 'facCohMutCount' not in dc_rows[0]
