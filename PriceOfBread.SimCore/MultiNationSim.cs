@@ -81,7 +81,7 @@ public sealed class MultiNationSim
                 GdpPerMonth = sim.World.GdpPerMonth,
                 TradeWeight = DefaultTradeWeightBase,   // TradeWeight〔履歴 MultiNationSim.cs#10〕
             };
-            foreach (var (cname, cres, cpopK) in cfg.InitialColonies) { var cc = Geo.ColonyCoord(cname); power.ColonyList.Add(new Colony { Name = cname, Resources = [.. cres], Population = cpopK / Diplomacy.ColonyUnitPop, PopSize = cpopK, Latitude = cc.Lat, Longitude = cc.Lon }); }   // 名前＋固有資源＋人口規模＋座標（史実1780）。住民数は人口ウェイト×換算＝作成時の1か所（回1-1・col-01）
+            foreach (var (cname, cres, cpopK) in cfg.InitialColonies) power.ColonyList.Add(NewColony(cname, cres, cpopK));   // 名前＋固有資源＋人口規模＋座標（史実1780）。住民数は人口ウェイト×換算＝作成時の1か所（回1-1・col-01）
             sim.World.Diplomacy = Diplomacy;     // 読み取り用（植民地アクセス・交易）
             sim.World.SelfPower = power;
             // ⚠既定0のままだと、AIだけが毎ステップ自分で設定し、NullAgent のプレイヤー国は**永久に0**＝   国家による工業化が一度も起きない。〔履歴 MultiNationSim.cs#11〕
@@ -99,7 +99,7 @@ public sealed class MultiNationSim
         foreach (var t in setup.Targets)
         {
             var p = new Power { Id = Diplomacy.Powers.Count, Name = t.Name, BaseName = t.Name, Military = t.Military, GdpPerMonth = new RealGdpPerMonth(0), TradeWeight = 0.0, RequiresQuinine = t.Quinine };
-            foreach (var c in t.Colonies) { var cc = Geo.ColonyCoord(c.Name); p.ColonyList.Add(new Colony { Name = c.Name, Resources = [.. c.Resources], Population = c.PopK / Diplomacy.ColonyUnitPop, PopSize = c.PopK, Latitude = cc.Lat, Longitude = cc.Lon }); }   // 熱帯(Quinine)標的は遠征の防護にキニーネが要る（RequiresQuinine・World.cs の遠征の買い）＝植民地の風土病の欄は (1167) で消した。〔履歴 MultiNationSim.cs#16〕
+            foreach (var c in t.Colonies) p.ColonyList.Add(NewColony(c.Name, c.Resources, c.PopK));   // 熱帯(Quinine)標的は遠征の防護にキニーネが要る（RequiresQuinine・World.cs の遠征の買い）＝植民地の風土病の欄は (1167) で消した。〔履歴 MultiNationSim.cs#16〕
             Diplomacy.Powers.Add(p);
         }
         _nextPowerId = Diplomacy.Powers.Count;   // ★建国スポーンはここから単調採番（起動時のId=Powers.Countの連番と同じ値で始まり、以後は欠番があっても戻らない）
@@ -217,19 +217,26 @@ public sealed class MultiNationSim
         }
     }
 
+    // (1578) 植民地の組み立て（名前＋固有資源＋人口規模＋座標）＝開幕の植民地と標的の植民地の 2 か所が同じ形だった
+    private Colony NewColony(string name, int[] resources, double popK)
+    {
+        var cc = Geo.ColonyCoord(name);
+        return new Colony { Name = name, Resources = [.. resources], Population = popK / Diplomacy.ColonyUnitPop, PopSize = popK, Latitude = cc.Lat, Longitude = cc.Lon };
+    }
+
+    private Power? PowerByBaseName(string name) => Diplomacy.Powers.Find(p => p.BaseName == name);
+
     // 史実的なライバル構図の初期緊張（名前で引く。無ければ何もしない）。覇権は ThreatTension が自動で生む。
     // 初期の史実ライバル（必要悪）。創発の ThreatTension/Ideology だけでは開戦が点火しないため、初期条件として最小限の緊張を置く。以後は減衰し創発が引き継ぐ。
     private void SeedRivalries(WorldData.WorldSetup setup)
     {
-        Power? P(string name) => Diplomacy.Powers.Find(p => p.BaseName == name);
-        foreach (var r in setup.Rivalries) { if (P(r.A) is { } pa && P(r.B) is { } pb) Diplomacy.SeedTension(pa, pb, r.Tension); }
+        foreach (var r in setup.Rivalries) { if (PowerByBaseName(r.A) is { } pa && PowerByBaseName(r.B) is { } pb) Diplomacy.SeedTension(pa, pb, r.Tension); }
     }
 
     // 初期の史実従属関係（属国・一本化）を従属機構で張る。
     private void SeedDependencies(WorldData.WorldSetup setup)
     {
-        Power? P(string name) => Diplomacy.Powers.Find(p => p.BaseName == name);
-        foreach (var d in setup.Dependencies) { if (P(d.Suzerain) is { } s && P(d.Dependent) is { } dep) Diplomacy.SetDependency(s, dep); }
+        foreach (var d in setup.Dependencies) { if (PowerByBaseName(d.Suzerain) is { } s && PowerByBaseName(d.Dependent) is { } dep) Diplomacy.SetDependency(s, dep); }
     }
 
     // 保存則＝割譲（Diplomacy.CedeTerritory）と同型の両建て記帳。〔履歴 MultiNationSim.cs#26〕
@@ -511,7 +518,8 @@ public sealed class MultiNationSim
                     if (Calendar.QuarterIndexOfTick(Nations[0].World.Tick) % 8 == 0) Instruments.ClockSample(this, worldAdv.Value, _clockTicks, _clockVisits);   // QuarterIndexOfTick〔履歴 MultiNationSim.cs#57〕
                 }
             }
-            double[]? scoreNow = _coef.SpreadNeedFascismDecline > 0 || Instruments.On ? NationalScore.ShareScores(Nations.ConvertAll(s => s.World)) : null; for (int i = 0; i < n; i++) Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow?[i]), _coef);   // scoreNow〔履歴 MultiNationSim.cs#58〕
+            double[]? scoreNow = _coef.SpreadNeedFascismDecline > 0 || Instruments.On ? NationalScore.ShareScores(Nations.ConvertAll(s => s.World)) : null;
+            for (int i = 0; i < n; i++) Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow?[i]), _coef);   // scoreNow〔履歴 MultiNationSim.cs#58〕
             ShareWorldDiscovered();
         }
         foreach (var sim in Nations) { sim.World.DiscoveryImportQ = null; sim.World.DiscoveryLossQ = null; }   // DiscoveryImportQ〔履歴 MultiNationSim.cs#59〕
@@ -737,14 +745,13 @@ public sealed class MultiNationSim
                         double wState = demandWeighted ? SilverMinRefWeight(mAg.LastDemand, dAu, refAgW, refAuW) : 1.0;   // wState〔履歴 MultiNationSim.cs#91〕
                         if (demandWeighted) { wLnSum += wState * lnRatio; wSum += wState; }
                     }
-                double refAu = Catalog.RefPrices[Catalog.GoldOreId];
-                double refRatio = refAu > 1e-9 ? Catalog.RefPrices[Catalog.SilverId] / refAu : 0;
+                double refRatio = refAuW > 1e-9 ? refAgW / refAuW : 0;   // (1578) 金と銀の基準の値段は上で取った値（静的な表を 2 度取らない）
                 double meanRatio = SilverMeanRatio(demandWeighted, ratioSum, ratioCnt, wLnSum, wSum);   // meanRatio〔履歴 MultiNationSim.cs#93〕
                 bool ratioOk = ratioCnt > 0 && meanRatio > 1e-9 && refRatio > 1e-9;
                 double rel = ratioOk ? meanRatio / refRatio : 1.0;
                 // World は国際市場を見られないので、   ここで各国へ配る（IndustrialFrontier と同型の共有スカラー）。〔履歴 MultiNationSim.cs#94〕
                 double silverWorld = Market.Price[Catalog.SilverId];
-                if (ratioOk) silverWorld = rel * Catalog.RefPrices[Catalog.SilverId];
+                if (ratioOk) silverWorld = rel * refAgW;
                 foreach (var n in Nations) { n.World.WorldSilverPrice = silverWorld; n.World.SilverGoldRatio = rel; }
                 if (Instruments.On) Instruments.SilverstStep(this, _calendarFrozen);
             }
