@@ -1,0 +1,116 @@
+  412.8 R   Pass PriceOfBread.Tests.StateDigestToolTests.自己試験_同じ木は一致し_係数を動かした木は群の名を出す
+  402.7 R   Pass PriceOfBread.Tests.MultiNationTests.マクロ層の健全性が回帰しない
+  364.6 R   Pass PriceOfBread.Tests.MultiNationTests3.緊張は戦争を生み講和で植民地と賠償が動く
+  306.1 R   Pass PriceOfBread.Tests.TreasuryLedgerTests.多国でも全ての国で台帳の合計は国庫の変化に一致する
+  219.7 R   Pass PriceOfBread.Tests.ExplainTests.説明APIは全国家で正統性の内訳が最終値に一致する
+  155.0 R   Pass PriceOfBread.Tests.NationModelTests.七国家は並列に動き各国が保存する
+  152.8 R   Pass PriceOfBread.Tests.MultiNationTests2.同一シードで多国シミュは決定論的
+  152.5 R   Pass PriceOfBread.Tests.ConservationTests.家計の与信は国ごとにPOPの債務の和に等しい
+  146.9 R   Pass PriceOfBread.Tests.StartWarmupTests2.助走は資本を一切育てない
+  145.8 R   Pass PriceOfBread.Tests.StartWarmupTests.助走の長さを変えても人口と識字は動かない
+  141.5 R   Pass PriceOfBread.Tests.TechInstitutionTests.制度は社会の発展で施行され宗教国は特許を自力で見つけない
+  131.3 R   Pass PriceOfBread.Tests.TechInstitutionTests.宗教教育の国は公教育国に追いつけず停滞する
+  128.8 R   Pass PriceOfBread.Tests.MultiNationTests2.四国は100年放置で破綻せず各国が基礎貨幣を保存する
+  113.8 R   Pass PriceOfBread.Tests.MultiNationTests4.国際市場ありでも決定論的
+  112.9 R   Pass PriceOfBread.Tests.StartWarmupTests4.助走は決定論的で助走後の本編も再現する
+   91.5 R   Pass PriceOfBread.Tests.SaveRoundTripTests.セーブとロードの往復で世界が一致する
+   87.5 R   Pass PriceOfBread.Tests.SaveRoundTripTests.四半期の途中のセーブで続きが一致する
+   80.2 R   Pass PriceOfBread.Tests.StartWarmupTests.助走は暦を一切進めない(quarters: 40)
+   76.3 R   Pass PriceOfBread.Tests.GoodIdGuardTests.道具のPythonは財の番号を数字で書かない
+   74.1 R   Pass PriceOfBread.Tests.MultiNationTests4.国際市場ありでも各国と世界全体が保存する
+   73.6 R   Pass PriceOfBread.Tests.MultiNationTests2.各国は独立した経済として産出を持つ
+   68.3 R   Pass PriceOfBread.Tests.MultiNationTests3.戦闘ログは日付が二重にならない書式で出る
+   66.7 R   Pass PriceOfBread.Tests.WarThemeTests.テーマE_海軍に厚い維持費でも保存則が保たれる
+   60.9 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.潤沢の減税もAIの税の目標を門の外へ置かない
+   60.3 R   Pass PriceOfBread.Tests.OtherThemeTests.関税報復_有効化で偏倚が動くが保存則が保たれる
+   58.0 R   Pass PriceOfBread.Tests.TradeThemeTests.テーマI_全機能係数有効化でも保存則が保たれる
+   56.3 R   Pass PriceOfBread.Tests.StartWarmupTests4.助走は価格を実勢へ寄せる
+   53.5 R   Pass PriceOfBread.Tests.ImmigrationDemandSaveObTests.T1_書き手の後の計画の流入はセーブの往復でビットが同じで次の四半期の移民制限法も同じ
+   53.2 R   Pass PriceOfBread.Tests.NationModelTests.教育で技術が分かれる_公教育は革新_宗教教育は停滞
+   52.7 R   Pass PriceOfBread.Tests.WarThemeTests.民間人の死を数えても保存則は保たれる
+   49.1 R   Pass PriceOfBread.Tests.StartWarmupTests.助走は暦を一切進めない(quarters: 20)
+   48.9 R   Pass PriceOfBread.Tests.ScoreReaderTests.条約港の風化は列強の中央値を基準にする
+   48.3 R   Pass PriceOfBread.Tests.DiscoveryScoreTests.開幕の既知の発見はデータで_助走は点数で足さない
+   48.0 R   Pass PriceOfBread.Tests.ConservationTests.多国の走行で保存量Dが動かない
+   47.6 R   Pass PriceOfBread.Tests.StageTimerTests.閉じている時は何も数えない
+   47.2 H1  Pass PriceOfBread.Tests.InstrumentsTests.符号2の構造と飢えが法律タブの照会と最大量から決めた期待と合い台帳が世界の目減りの差と合う
+   46.2 R   Pass PriceOfBread.Tests.StartWarmupTests3.開幕の歳入は所得税なしの直接税の段で年GDPの史実の桁
+   44.7 R   Pass PriceOfBread.Tests.StartWarmupTests3.助走は建材の需要を殺さない
+   43.8 I2  Pass PriceOfBread.Tests.ZeroPopSkipTests.飛ばした件数は独立に数えた人数0の件数と種ごとに一致し0より大きい
+   43.0 R   Pass PriceOfBread.Tests.ScoreReaderTests.助走の直後にランクを取り直し_その時点で6項とも総量が正である
+   40.6 R   Pass PriceOfBread.Tests.WarThemeTests.海軍シェアは艦の乗員と兵士の比から決まる
+   40.2 R   Pass PriceOfBread.Tests.CrimeTests.治安維持力を捨てた不満国家には犯罪が湧き保存則は保たれる
+   40.2 R   Pass PriceOfBread.Tests.NationBriefTests.安全の項は構築した世界の兵の数を読む
+   38.7 R   Pass PriceOfBread.Tests.DominanceSpeedSplitTests.条約港の風化は風化の速さだけを読む
+   38.5 I2  Pass PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 12, declared: 240305)
+   36.8 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.専売はAIもプレイヤーも同じ口を通り教義が対象の広さを選ぶ
+   35.7 R   Pass PriceOfBread.Tests.StartWarmupTests2.助走は国庫を動かさず開幕の国庫は年GDPの数パーセント
+   34.6 H1  Pass PriceOfBread.Tests.InstrumentsTests.史実比較の桁の入力の表が揃い交戦の月が戦争の表と合う
+   33.9 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.国庫が潤沢でも専売の対象は削られない
+   33.1 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.潤沢の減税は税の5軸の目標へ床0_25までの同じ倍率を掛ける
+   31.5 R   Pass PriceOfBread.Tests.PhantomProductionTests.技術未解禁の財は産出が厳密に0
+   31.4 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.専売を広げても政治資本を1ミリも消費しない
+   29.1 R   Pass PriceOfBread.Tests.SeaStitchBudgetTests.同シードの世界は2回とも完全に一致する
+   28.4 H1  Pass PriceOfBread.Tests.InstrumentsTests.軍事費の施行の一歩の内訳が別の列と合い歩幅の式に閉じる
+   27.1 H1  Pass PriceOfBread.Tests.InstrumentsTests.行政の請求の2つの式と戦時段の列が揃い別の経路と合う
+   26.3 R   Pass PriceOfBread.Tests.TensionPoliticsTests.実走行後も全ペアで内訳の合計が緊張に一致する
+   25.9 R   Pass PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない
+   25.8 H1  Pass PriceOfBread.Tests.InstrumentsTests.段の法の固定の理由が法律タブの照会と合う
+   25.6 R   Pass PriceOfBread.Tests.StartWarmupTests4.助走の後も政治と外交の凍結は解けている
+   23.8 R   Pass PriceOfBread.Tests.StartWarmupTests3.助走ゼロは素の構築直後と厳密恒等
+   21.9 R   Pass PriceOfBread.Tests.WarThemeTests.厭戦の経済悪化は1人あたりの落ち込みで測り領土を失った総額の落ち込みを数えない
+   21.2 H1  Pass PriceOfBread.Tests.InstrumentsTests.州の人口と移動の表が揃い流れの出と入が合う
+   21.2 R   Pass PriceOfBread.Tests.PhantomProductionTests.技術ゲートが0の財は操業規模も0になる
+   17.7 R   Pass PriceOfBread.Tests.WarThemeTests.押しは割合で測り戦勝点の月の動きはWarPushSpeedを超えない
+   17.1 I2  Pass PriceOfBread.Tests.TransportInstrumentTests.経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる
+   16.7 I2  Pass PriceOfBread.Tests.SecessionLaborLawInstrumentTests.州の分離の内訳は組み直した圧力が本体に合い_支配度の増分が行の余裕に合い_最後の行は世界に合う
+   16.1 R   Pass PriceOfBread.Tests.WarThemeTests.戦争は独自の戦費を払わず押しは支払い率で割り引かず財政の厭戦は支払い率そのもの
+   16.0 H2  Pass PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Invfin", csv: "invfin_s,invfinr_s")
+   15.7 I1  Pass PriceOfBread.Tests.RouteKmTests.陸路は貿易の経路の表と一致し_migration_sのrouteKmは表と合い_xmig_sは区域の越境の量と閉じる
+   14.6 H1  Pass PriceOfBread.Tests.InstrumentsTests.行政の必要額の列が購買の見積りと合い必要額で切る
+   14.1 R   Pass PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する
+   13.6 R   Pass PriceOfBread.Tests.RevoltIgnitionTests.段3_内戦の最中の親には次の旗が立たず_外征の弱みでも開かない
+   13.2 R   Pass PriceOfBread.Tests.TechInstitutionTests.単独国でも技術はカードなしで決定論的に伸びる
+   13.2 R   Pass PriceOfBread.Tests.MultiNationTests4.覇権国は孤立国より多く戦争に巻き込まれる
+   13.1 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: True)
+   13.1 R   Pass PriceOfBread.Tests.OpeningFiscalAlignTests.既定の英の開幕の歳入は段3の物で国庫は歳入の2_5か月分_段の無い設定より歳入が大きい
+   12.9 R   Pass PriceOfBread.Tests.MultiNationTests3.国際市場で交易が成立し世界価格が初期値から動く
+   12.6 H1  Pass PriceOfBread.Tests.InstrumentsTests.政治資本の台帳が閉じ符号2の分割が列から組み直した門の式と合う
+   12.5 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.銀行の平穏線は大衆の満足度だけを読む
+   12.3 R   Pass PriceOfBread.Tests.TreasuryLedgerTests.多国でも月の境ごとに全ての国で国庫の変化は台帳の変化に一致する
+   12.2 R   Pass PriceOfBread.Tests.PolicyPoliticsTests.実税が重い世界ほど生活が苦しく不満度が高い(外挿の重み0: False)
+   12.1 R   Pass PriceOfBread.Tests.OpeningForcesTests.回231_助走の直後に港を持つ国は艦を持つ_最初の四半期を待たない
+   11.9 R   Pass PriceOfBread.Tests.WarThemeTests.民間人の死は兵士の戦死の台帳へ足し込まない
+   11.9 R   Pass PriceOfBread.Tests.PhantomProductionTests.技術が開いている財は生産0でも存在しない財にしない
+   11.9 R   Pass PriceOfBread.Tests.CohortPhase3Tests.老人労働減_OldLaborFactorは労働供給に配線され既定1_0が中立点
+   11.8 R   Pass PriceOfBread.Tests.SbBargainTests.統制は罷業の力が無く票があるときだけ正で容認より小さい
+   11.8 R   Pass PriceOfBread.Tests.OpeningFiscalAlignTests.規則のない国の専売の財は英の開幕の段の有無で変わらない
+   11.8 R   Pass PriceOfBread.Tests.StartWarmupTests4.助走は二度目の呼び出しで何もしない
+   11.7 R   Pass PriceOfBread.Tests.StartWarmupTests4.助走は豊凶と疫病を引かず初回のロールは最初の実月に走る
+   11.4 H2  Pass PriceOfBread.Tests.InstrumentHookClosureTests.NationgoodGroupWithOutputIsByteIdenticalToFullRun
+   11.3 R   Pass PriceOfBread.Tests.MobilityTests.聖職者は世俗化で没落するが消えない
+   11.2 R   Pass PriceOfBread.Tests.PhantomProductionTests.日本の機関銃は棟数もシェアも出ない条件を満たす
+   11.1 H1  Pass PriceOfBread.Tests.InstrumentsTests.幽霊戦線の列が別の列と合い試合で動いた戦線と固定された戦線が両方写る
+   11.0 I1  Pass PriceOfBread.Tests.InstrumentsMonTests.monaiは書く欄を数え_書かない欄と窓の外の書き込みは数えず_NullAgentは全欄0
+   10.8 R   Pass PriceOfBread.Tests.PoorPopBriberyTests.買収の係数ONでも同シードは同一の最終状態を生む
+   10.7 H1  Pass PriceOfBread.Tests.InstrumentsTests.政治資本の台帳が閉じ符号2の分割が列から組み直した門の式と合う_既定の経路
+   10.6 R   Pass PriceOfBread.Tests.OpeningForcesTests.回231_艦の目標は払える側を超えない
+   10.4 H1  Pass PriceOfBread.Tests.InstrumentsTests.計器を出しても軌道は変わらず出力の形が正しい
+   10.3 I1  Pass PriceOfBread.Tests.InstrumentsTablesSelectTests.S2_S3_S4_選んだ表は全表の走りとバイト一致で選ばない表は0本
+--classes
+  445.7 MultiNationTests3
+  412.8 StateDigestToolTests
+  412.3 MultiNationTests
+  363.1 InstrumentsTests
+  355.2 MultiNationTests2
+  323.4 TreasuryLedgerTests
+  295.0 WarThemeTests
+  286.0 TechInstitutionTests
+  284.9 StartWarmupTests
+  272.8 PolicyPoliticsTests
+  269.0 InstrumentHookClosureTests
+  227.3 ExplainTests
+  218.2 StartWarmupTests4
+  212.9 NationModelTests
+  210.9 MultiNationTests4
+total 7599.8596036 3110
