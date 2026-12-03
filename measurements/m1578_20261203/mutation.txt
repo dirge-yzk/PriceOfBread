@@ -1,0 +1,7 @@
+# m1578 突然変異（c178dl）：μ1＝InstrumentsPricecost.cs の電化の買いの条件を旧の p.ElecFill＞0 へ戻す
+結果：T22 が赤（採算の外で ElecFill＞0 の工場を数える）・他の 22 本は緑。元に戻して 23 本緑。
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T22_電化の買いの見込みは本体と同じ採算の条件で数え今の電化の充足では数えない [4 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+--
+失敗!   -失敗:     1、合格:    22、スキップ:     0、合計:    23、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
