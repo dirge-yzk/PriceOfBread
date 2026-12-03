@@ -75,8 +75,19 @@ public static class InterestGroups
     public static double FranchiseVoice(Pop p, Suffrage s, Coefficients c)
     {
         double gate = p.Closed ? 1.0 : SuffrageGate(s, p.IsModernElite, c);
-        double a21 = s >= Suffrage.Universal ? 0 : p.AgeShare(21, double.PositiveInfinity);
-        double fem = s >= Suffrage.Universal ? 1.0 : a21 > 1e-300 ? 1.0 - p.AgeShare(21, double.PositiveInfinity, 1) / a21 : 0.5;
+        // 21 歳以上の全体と女の和を 1 回の走査で取る（Pop.AgeShareOf の 2 回の走査と同じ層の順・同じ式＝同じビット）。
+        double a21 = 0, f21 = 0;
+        if (s < Suffrage.Universal)
+        {
+            var ages = p.Ages;
+            var lay = AgeLayout.OfLength(ages.Length);
+            for (int b = 0; b < lay.Bands; b++)
+            {
+                double ov = lay.Overlap(b, 21, double.PositiveInfinity);
+                if (ov > 0) { a21 += ov * (ages[2 * b] + ages[2 * b + 1]); f21 += ov * ages[2 * b + 1]; }
+            }
+        }
+        double fem = s >= Suffrage.Universal ? 1.0 : a21 > 1e-300 ? 1.0 - f21 / a21 : 0.5;
         return gate * fem;
     }
 
