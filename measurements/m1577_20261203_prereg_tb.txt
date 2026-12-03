@@ -1,0 +1,48 @@
+(1577) 線 c178tb（恒等・波178）事前登録（腕の前・最初のコミット）
+仮番号 (1577)。木＝0dd7e6fcf から枝 c178tb。作者「全て推奨で」で推奨を採った（台帳 A029＝TradeBuyFillsStockGap の焼き込み・A022＝csc_s 系の積算の口）。AI の推奨・作者の承認は未確認。
+
+[1] 種類と予言
+- 種類：恒等の線（世界を変えない）。旗の既定 1 の側だけを残し、旧の枝（旗 0）を消す。計器の積算の口（Scope*）を消す。
+- 予言：世界は変わらない。BuyPriceQty の三項（目標＋需要×pow−domQ−在庫）はビットで同じ。成績表 m1568 と名乗り行を除いて全行バイト一致（素の 5 種・計器つき 10 種）。
+- 浮動小数の順序が変わる箇所：無し。旗 1 の式 m.TargetStock + m.LastDemand * pow - domQ - m.Stock をそのまま残す（式の字・順は変えない）。
+  紙の台本：旧と新の比較の食い違い＝0（gapOn は定数 true と同じ式を選ぶだけ・xPrice の 2 式と xpS は同じ関数の返り値）。
+- 〈注とコメントだけ〉ではない（SimCore のコードが変わる）。
+
+[2] 消す物と残す物
+消す（旗）：
+- Coefficients.p04_trade.cs:107 TradeBuyFillsStockGap（既定 1）
+- BilateralMarket.cs:24〜:25 BuyPriceQty の引数 gapOn（旧の式 m.LastDemand*pow-(domQ+m.LastImport) の枝）・:775 gapOn・:986 xpS・:1075 ts.Repick の引数・:1091・:1096 xPrice の呼び
+- InstrumentsBuyShadow.cs:361〜:374（T1AccDeal の gapOn 引数と旧の枝 r.I0 の側）・:480・:523
+- InstrumentsCapskip.cs:40・InstrumentsTradeskip.cs:157・:163（Repick の引数 gapOn）
+- scripts/instruments/flags/flag_life.tsv:183・DormantIdentityTests:110 の注・RetiredFields へ TradeBuyFillsStockGap を足す
+残す：旗 1 の式（BuyPriceQty の 1 行・xPrice の min・xNeed は触らない）。
+消す（積算の口）：BilateralMarket.cs:876 ScopeSkip・:1116 ScopePot・:1174 ScopeDeal・:1197 ScopeRow／ScopeRowX と、それだけが読む局所（scopeCls・scopeThr・scopeFill0・scopeInv0・scopeBest0・scopeSkip0・nInv・nBest）。
+  InstrumentsScope.cs の CscAcc・CscState・CscxAcc・CscxPayer・ScopeRow・ScopeRowX・ScopeSkip・ScopePot・ScopeDeal・ScopeGet・ScopeGetThr・ScopeXGet（ScopeClear は PxClear を呼ぶので PxClear の呼びだけ残す）。
+  csc_s・cscx_s の表は (1570) で消えている＝書き出しは無い・積算の口だけ。
+  残す：scopeFell（PcLanded が読む）・nFill・nSkipLB（台帳 ClearingFills・ClearingSkipsLB）・CntScope*（エンジンの数え）。
+  読み手が同じ口を読む残る表：無い見込み（grep：Scope* の呼び手は BilateralMarket と試験 3 本だけ）。tb_s ほかは TbDeal の別の口。
+- 試験の許可表の行：InstrumentHookClosureTests の ClosedAccs から "CscAccs"（置き場ごと消える＝許可表の行を消す・番人を写しただけ）。
+読み手の grep（0dd7e6fcf・SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF の名前・SaveGame・docs/機能の台帳.md）：
+- TradeBuyFillsStockGap：SimCore＝p04:107・BilateralMarket:775・InstrumentsBuyShadow:480・InstrumentsCapskip:40。Runner・App・Display＝0。Tests＝TradeBuyFillsStockGapTests・BuyPriceQtyCopyTests・CapSkipSellerPotentialTests:48・TradeClearingTests:416〜425・DormantIdentityTests:110（注）・WriterRatchetTests の注 7 行（触らない）・StartWarmupTests:241 の注（触らない）。scripts＝flag_life.tsv:183・c176lk/mut_lk.py（読むだけ）。measurements＝成績表の manifest の試験ファイルの名と過去の台本（読むだけ）。docs/機能の台帳.md＝0 行（名の字は無い）。POB_COEF の台本・SaveGame の名の表：0（Coefficients は SaveGame に載らない型）。
+- Scope*・CscAccs：SimCore＝BilateralMarket・InstrumentsScope・Instruments.cs:1589（ScopeClear）。Tests＝ClearingScopeTests:455・ClearingThrottleScanTests:112〜113・ClearingFillInstrumentTests:87・InstrumentHookClosureTests:229。scripts＝an_cs403.py ほか過去の台本（表が無い＝読むだけ）。機能の台帳.md:1995・:1998 は cscx_s の経緯の行＝〈消した＋コミット〉を足す（行は残す）。
+他の線との重なり（0dd7e6fcf で grep）：BilateralMarket.cs は hs が :830・:856、dl が :370、tb が上の行だけ。xPrice の min（:1092）は触らない。MarketFlow.cs・Territory.cs・ident.cfg・App・Display・Runner は触らない。Coefficients.p04_trade.cs は tb だけ（p02:45・Coefficients.cs:70 は dl）。WriterRatchetTests・StartWarmupTests:241 は触らない。
+
+[3] 足す・移す試験（番人を今の盤面へ）と突然変異
+- 旗 0 の行を消す：TradeBuyFillsStockGapTests（旗の引数・[InlineData(0.0)]）・BuyPriceQtyCopyTests（旗 0 の行と 1−0 の差）・CapSkipSellerPotentialTests.XLp・TradeClearingTests の gapOn。旗 1 の主張（買い手の値段の量＝目標−在庫＋需要×pow−domQ）は今の盤面で残す。Assert の向き・閾値は変えない。
+- Scope の 3 本を、表を介さずエンジンの量を直に見る形へ：
+  (a) ClearingScopePriceTests＝買い手の州の貯蓄・負債の差から払った量（払い手の移り）と売り手の輸出の量を読む（旧：QUnit・QBest・FallbackRows）。覚えで絞った行の 1 件あたりの払いが覚えの無い行より高い・探し直しで覚えの外の売り手から買う。
+  (b) ClearingThrottleScanTests＝買い手の州の LastTradePotential を直に読む（旗 reweight 1 対 0 で番の行は N 倍・律速の州が起こした行は 1 倍・和は N 倍）。飛ばした行は成約した買い手の集合の差で数える。
+  (c) ClearingFillInstrumentTests.T3＝売り手の価格の掃引で、買い手の輸入が着値＜自州価格のときだけ起きること（安い売り手で成約・着値が自州価格以上で成約 0・台帳 ClearingFills で充填は走っている）。
+- 突然変異（使い捨ての木・結果は measurements/m1577_20261203/mutation.txt）：
+  μ1 BuyPriceQty を旧の式（目標と在庫の項なし）へ戻す → TradeBuyFillsStockGapTests L1a・L1b・L2・BuyPriceQtyCopyTests が赤。
+  μ2 Scope の試験が見るエンジンの量を 1 行ずらす（BilateralMarket:877 の potW = idleN を idleN + 1／:1056 の unitA の lp を外す・:1049 の探し直しを外す のうち、各試験を赤にする行）→ 移した 3 本のうち対応する試験が赤。
+  μ3 BuyPriceQty の在庫の項を domQ に替える（輸入を 2 度引く）→ L1b が赤。
+- ソースを走査する番人の点検（㉘）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests。書き換える件数の予言：WriterRatchetTests＝0 件（計算量の台帳の件数は変わらない＝世界が同じ）・DormantIdentityTests＝RetiredFields に 1 行足す（件数の表なし）・InstrumentHookClosureTests＝ClosedAccs の 1 名（CscAccs）を消す・RetiredNameRosterTests＝0 件。`new MoneyStock(` の件数＝変わらない。route_anchors.tsv の鍵の行＝触らない（BilateralMarket の行の移動は鍵の行を動かす可能性＝腕 Z で既知の揺れ）。
+- --tests-delta の予言（宣言）：3340 本のまま±0（旗 0 の InlineData を消す分の減少は Theory の行の数＝TradeBuyFillsStockGapTests 2 行・BuyPriceQtyCopyTests 1 行＝−3 行・ただし数えるのは --list-tests の件）。合流の腕 Z が数えた値に合わせる。
+- 消える表・列：無い（csc_s・cscx_s は (1570) で消えている）。--removed-tables／--removed-cols の宣言：無し。計器の表の行の鍵（[CallerLineNumber]）が動く可能性＝腕 Z の既知の揺れ。cearn_s の経路の行番号が動くなら、ident_check.py の行の写しで違い 0 と宣言する。
+
+[4] 合流の腕 Z の宣言（そのまま渡す）
+- 素の 5 種・計器つき 10 種が m1568 と名乗り行を除いて全行一致。計器の表の差：宣言は無し（計器の表は変わらない見込み・鍵の行の揺れだけ既知）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線の変更を外して報告に回す。
+自前の ident・腕 B は回さない。フルスイートを 1 回（split_suite.sh・SKIPINS=1・問題が出たら POB_SPLIT=2）。
