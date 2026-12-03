@@ -296,4 +296,107 @@ public class ReuseCacheGuardTests
         Assert.Contains(extra, after);   // 前提
         Assert.Equal(after, InternationalMarket.SellerCandidates(rr, g, w));
     }
+
+    // ---- (1582) c179th ㉒：器を Step が開くことの番人（T11〜T14）と S07-053 の順位の番人（T15）。事前登録 measurements/m1582_20261203_prereg_th.txt §3。
+    // T1〜T10 は器の単位（器を自分で開いて見る）。Step が器を開くかは中を観測できないので、ソースの走査で見る（対照の件数つき）。
+
+    private static string SimCoreFile(string name, [System.Runtime.CompilerServices.CallerFilePath] string self = "")
+        => Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(self))!, "PriceOfBread.SimCore", name);
+
+    /// <summary>ファイルの中で signature から始まる関数の本体（波括弧の対応で切る・行の番号つき）。</summary>
+    private static List<(int Line, string Text)> BodyOf(string file, string signature)
+    {
+        var lines = File.ReadAllLines(file);
+        int start = Array.FindIndex(lines, l => l.Contains(signature));
+        Assert.True(start >= 0, $"前提が崩れた：{Path.GetFileName(file)} に {signature} が無い");
+        var body = new List<(int, string)>();
+        int depth = 0; bool opened = false;
+        for (int i = start; i < lines.Length; i++)
+        {
+            body.Add((i + 1, lines[i]));
+            foreach (char ch in lines[i]) { if (ch == '{') { depth++; opened = true; } else if (ch == '}') depth--; }
+            if (opened && depth == 0) break;
+        }
+        Assert.True(body.Count >= 3, $"前提が崩れた：{signature} の本体が読めない");
+        return body;
+    }
+
+    private static int FirstLine(List<(int Line, string Text)> body, string needle)
+    {
+        var hit = body.Where(b => !b.Text.TrimStart().StartsWith("//") && b.Text.Contains(needle)).Select(b => b.Line).ToList();
+        Assert.True(hit.Count == 1, $"{needle} の行が {hit.Count} 本（1 本のはず）");
+        return hit[0];
+    }
+
+    /// <summary>T11（μa）：外交の歩（Diplomacy.Step→StepCore）が Projection の歩の表の器を開く。器が無ければ Projection は毎回求める＝値は同じで遅くなるだけ＝値の試験は通ってしまう穴をここで見る。</summary>
+    [Fact]
+    public void T11_外交の歩は歩の表の器を開く()
+    {
+        var core = BodyOf(SimCoreFile("Diplomacy.cs"), "private void StepCore(Coefficients c, int month)");
+        int open = FirstLine(core, "using var proj = new ProjectionStep(this)");
+        Assert.True(open > core[0].Line);
+        var step = BodyOf(SimCoreFile("Diplomacy.cs"), "public void Step(Coefficients c, int month)");
+        Assert.Equal(1, step.Count(b => b.Text.Contains("StepCore(c, month)")));   // Step は StepCore を 1 回呼ぶ（器を開く本体への道）
+    }
+
+    /// <summary>T12（μb）：Government.Step が率の法の Move の列で PrefShare を 1 つ作って渡す（T2 は器の単位）。</summary>
+    [Fact]
+    public void T12_政府の歩は政策の好みの器を作り率の法の列へ渡す()
+    {
+        var body = BodyOf(SimCoreFile("Government.cs"), "public static void Step(World w, Coefficients c)");
+        int make = FirstLine(body, "var prefShare = new PrefShare()");
+        int use = FirstLine(body, "foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis, share: prefShare))");
+        int phi = FirstLine(body, "MoveLandTaxPhi(w, c, w.LandTaxBasisPhi, prefShare)");
+        Assert.True(make < use && use < phi, $"器を作る行 {make}・率の法の列 {use}・地租の Phi {phi} の順が崩れた");
+    }
+
+    /// <summary>T13（μc）：CapitalMarket.Step が段の頭で InvestorStage を開いてから StepCore を呼ぶ（T3 は器の単位）。</summary>
+    [Fact]
+    public void T13_資本市場の段は投資家の器を開いてから中身を回す()
+    {
+        var body = BodyOf(SimCoreFile("CapitalMarket.cs"), "public static void Step(IReadOnlyList<Simulation> nations, Coefficients c)");
+        int open = FirstLine(body, "using var stage = new InvestorStage(ws)");
+        int core = FirstLine(body, "StepCore(nations, c)");
+        Assert.True(open < core, $"器を開く行 {open} が StepCore の呼び {core} より後");
+    }
+
+    /// <summary>T14（μd・μ12 の型）：表を開く位置は同期（SyncPowers）と開幕の艦の播種（OpeningNavalShares）の後（ソースの走査）。
+    /// フルスイート 1 回目の赤（表を同期の前に開き、開幕の月に播種の前の盤面の値を表に入れた）の型。孤立した 2 カ国の盤面では播種の前後で直の Projection が同じ（0.483）なので、位置の効きは盤面では見えない＝順の走査で見る（効く盤面は CollapsePeaceTests＝突然変異 μd で赤になるかを記録）。</summary>
+    [Fact]
+    public void T14_歩の表は開幕の艦の播種の後に開く()
+    {
+        var core = BodyOf(SimCoreFile("Diplomacy.cs"), "private void StepCore(Coefficients c, int month)");
+        int sync = FirstLine(core, "SyncPowers(c);");
+        int seed = FirstLine(core, "if (opening) OpeningNavalShares(c);");
+        int open = FirstLine(core, "using var proj = new ProjectionStep(this)");
+        Assert.True(sync < seed && seed < open, $"表を開く行 {open} は同期 {sync}・播種 {seed} の後のはず");
+    }
+
+    /// <summary>T15（μe）：S07-053 の NameRanks の順位は string.CompareOrdinal と同じ符号（同じ名は同じ順位）。反射で ClearScratch.NameRanks を呼ぶ。期待は試験が自分で CompareOrdinal を呼んだ値。</summary>
+    [Fact]
+    public void T15_清算の名の順位は文字の並びの比べと同じ符号()
+    {
+        string[] names = ["ロンドン", "パリ", "ベルリン", "ウィーン", "パリ", "ﾊﾟﾘ", "Paris", "paris", "PARIS", "Pari", "Pa", "", "Ａ", "ä", "z", "Z", "\uD83D\uDE00", "\uFF5E", "ー", "あ", "ア", "亜"];
+        var scT = typeof(InternationalMarket).GetNestedType("ClearScratch", System.Reflection.BindingFlags.NonPublic)!;
+        var sc = Activator.CreateInstance(scT, true)!;
+        var tr = (Array)scT.GetField("Tr")!.GetValue(sc)!;
+        var et = tr.GetType().GetElementType()!;
+        Assert.True(tr.Length >= names.Length);
+        for (int i = 0; i < names.Length; i++)
+        {
+            object box = Activator.CreateInstance(et)!;
+            et.GetField("Item2")!.SetValue(box, new Region { Name = names[i] });
+            tr.SetValue(box, i);
+        }
+        var rank = (int[])scT.GetMethod("NameRanks")!.Invoke(sc, [tr, names.Length])!;
+        int pairs = 0;
+        for (int i = 0; i < names.Length; i++)
+            for (int j = 0; j < names.Length; j++)
+            {
+                pairs++;
+                Assert.True(Math.Sign(string.CompareOrdinal(names[i], names[j])) == Math.Sign(rank[i].CompareTo(rank[j])),
+                    $"{names[i]}（順位 {rank[i]}）と {names[j]}（順位 {rank[j]}）の符号が CompareOrdinal と違う");
+            }
+        Assert.Equal(names.Length * names.Length, pairs);
+    }
 }
