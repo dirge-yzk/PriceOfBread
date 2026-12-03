@@ -53,8 +53,12 @@ internal static class FactoryEquipment
         return given;
     }
 
-    internal static void Retire(Region r, Producer s, long[]? cost)
+    internal static void Retire(Region r, Producer s, long[]? cost) => RetireMany(r, [s], cost);
+
+    /// <summary>(1575) S05-076 同じ州・同じ月の引退をまとめて 1 回で縮め直す（引退する全ての生産者を除いた残りへ、引退の分を 1 回で配る）。</summary>
+    internal static void RetireMany(Region r, List<Producer> retiring, long[]? cost)
     {
+        if (retiring.Count == 0) return;
         var ps = r.Producers;
         var flags = Flags(ps.Count);
         double pBefore = 0;
@@ -62,13 +66,17 @@ internal static class FactoryEquipment
         {
             var q = ps[i];
             flags[i] = 0;
-            if (ReferenceEquals(q, s) || !Eligible(q) || !(Discovery.Gate(r, q) > 0)) continue;
+            if (retiring.Contains(q) || !Eligible(q) || !(Discovery.Gate(r, q) > 0)) continue;
             double pr = q.Scale - q.BuiltScale; if (pr > 0) pBefore += pr;
             flags[i] = 1;
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 2L * ps.Count;
-        double freed = s.Scale - s.BuiltScale; if (freed < 0) freed = 0;
-        s.Scale = 0;
+        double freed = 0;
+        foreach (var s in retiring)
+        {
+            double f = s.Scale - s.BuiltScale; if (f > 0) freed += f;
+            s.Scale = 0;
+        }
         Renormalize(ps, flags, pBefore + freed);
     }
 

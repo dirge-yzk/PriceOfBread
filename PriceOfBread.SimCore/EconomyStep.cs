@@ -2246,6 +2246,7 @@ public static class EconomyStep
         bool ubOn = coef.UnionBargaining > 0 && world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
         if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, produced, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
+        List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#328〕
@@ -2326,7 +2327,7 @@ public static class EconomyStep
             if (Catalog.Goods[gi].Tier != GoodTier.Service
                 && !(Discovery.Gate(region, s) > 0))   // 否定形＝NaN も「作れない」側へ倒す
             {
-                if (eqS && s.Scale > 0) FactoryEquipment.Retire(region, s, costL);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕
+                if (eqS && s.Scale > 0) (retiring ??= []).Add(s);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕・(1575) S05-076 引退は環の後にまとめて 1 回
                 else s.Scale = 0;
             }
 
@@ -2347,6 +2348,7 @@ public static class EconomyStep
                 s.Bankrupt = true; if (!eqS) s.Scale = 0;   // 慢性赤字→倒産（操業停止・労働を黒字財へ解放）。〔履歴 EconomyStep.cs#351〕
             }
         }
+        if (retiring is not null) FactoryEquipment.RetireMany(region, retiring, costL);   // (1575) S05-076 同じ月の引退をまとめて 1 回で縮め直す
 
         // 生産者のいない財の売上：#6（B-A2）と同型に商人（輸入の捌き手）へ＝国内移転で保存。〔履歴 EconomyStep.cs#352〕
         for (int gi = 0; gi < ng; gi++)
