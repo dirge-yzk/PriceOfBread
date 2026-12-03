@@ -33,3 +33,9 @@ EconomyStep.cs は ef が :1858〜:1903（lo は :1815 のみ）。lk は Bilate
 [4] 合流の腕 Z 宣言：--tests-delta +6。--grown-ok・--added-tables・--cost-allow は無し。計器・表示の台帳に触れない。
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは先端の木で 1 回。
+
+追記 2026-12-03（フルスイートの後）：試験の盤面の直し
+- 赤 6 件（EconomyTests 3・FamineTests 2・PopulationInstrumentTests 1）の原因＝手で組んだ盤面の Good（EconomyTests.cs:633・:652）が Staple で Nutrition を持たず（既定 0）、×good.Nutrition で飢えの台帳が 0 になった。実データ（goods.json）の主食は 1.0＝盤面が実データの形に追いついていなかった。
+- 区分＝試験の盤面の取りこぼし（★(743) の盤面の写しの直し・SimCore 0 行）。Assert の文と閾値は変えない。盤面の Good に Nutrition = 1.0 を足す（EconomyTests 2 行・BankruptReentryShortageTests 1 行は同じ形に揃える）。
+- 旧の盤面に番人を固定する形に当たらない理由：直しは実データの主食の値へ盤面を合わせるだけ（番人の式・閾値は不変）。
+- 前提：μ1 で T2b は緑のまま（レシピも同じ口を読むため）＝T1・T2 が赤の持ち主。
