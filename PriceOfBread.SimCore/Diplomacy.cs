@@ -764,7 +764,7 @@ public sealed class Diplomacy
                     SyncFleet(p, nw, c, denom, soldiersNow);   // SyncFleet〔履歴 Diplomacy.cs#111〕
                 }
             }
-            (p.Culture, p.Religion) = MajorityCultureReligion(nw);   // 主流文化/宗教＝州ラベルの人口加重多数派（緊張の差分化に使う）
+            (p.Culture, p.Religion) = MajorityCultureReligion(nw, RegionPopsThisStep(nw));   // (1575) S05-070 州の人口の和は歩の中で 1 回（保護の和と同じ表）。 主流文化/宗教＝州ラベルの人口加重多数派（緊張の差分化に使う）
             SyncBasinPresence(p, nw, c);   // 03手順6：海盆別プレゼンス（D1＝レバーなし・交易シェアで自動）
             p.ArmySkillMul = Military.SkillCombatMultiplier(nw.ArmySkill, c);   // ArmySkillMul〔履歴 Diplomacy.cs#112〕
             p.NavySkillMul = Military.SkillCombatMultiplier(nw.NavySkill, c);
@@ -784,6 +784,7 @@ public sealed class Diplomacy
 
     public void Step(Coefficients c, int month)
     {
+        _regPopStep?.Clear();   // (1575) S05-070 州の人口の和の表は歩ごとに作り直す
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
         if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
         // opening〔履歴 Diplomacy.cs#115〕
@@ -1031,14 +1032,35 @@ public sealed class Diplomacy
     }
 
     // === 緊張の差分化（民族/宗教/法の隔たり）＝陣営化の駆動。〔履歴 Diplomacy.cs#135〕
-    internal static (string culture, string religion) MajorityCultureReligion(World w)
+    /// <summary>(1575) S05-070 州ごとの人口の和（歩の中で国ごとに 1 回・州の並びが変われば作り直す）。主流の札（SyncPowers）と保護の和（AffinityTensions）が読む。セーブに載らない。</summary>
+    [System.NonSerialized] private Dictionary<World, (Region[] Regs, double[] Pop)>? _regPopStep;
+    private double[] RegionPopsThisStep(World nw)
+    {
+        _regPopStep ??= new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);
+        var regs = nw.Regions;
+        if (_regPopStep.TryGetValue(nw, out var e) && e.Regs.Length == regs.Count)
+        {
+            bool same = true; for (int i = 0; i < regs.Count; i++) if (!ReferenceEquals(e.Regs[i], regs[i])) { same = false; break; }
+            if (same) return e.Pop;
+        }
+        var ra = regs.ToArray(); var pop = new double[ra.Length];
+        for (int i = 0; i < ra.Length; i++) { double s0 = 0; foreach (var pp in ra[i].Pops) s0 += pp.Size; pop[i] = s0; }
+        _regPopStep[nw] = (ra, pop);
+        return pop;
+    }
+
+    internal static (string culture, string religion) MajorityCultureReligion(World w) => MajorityCultureReligion(w, null);
+
+    /// <summary>(1575) S05-070 <paramref name="regionPop"/>＝州ごとの人口の和（w.Regions と同じ並び・null＝ここで数える）。</summary>
+    internal static (string culture, string religion) MajorityCultureReligion(World w, double[]? regionPop)
     {
         var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>();
         bool homeOnly = w.Coef.ColonyLabelsFromData > 0;   // 植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
-        foreach (var r in w.Regions)
+        for (int ri = 0; ri < w.Regions.Count; ri++)
         {
+            var r = w.Regions[ri];
             if (homeOnly && r.Tier == RegionTier.Colonial) continue;
-            double pop = 0; foreach (var p in r.Pops) pop += p.Size;
+            double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
             if (pop <= 0) continue;
             if (r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
             if (r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
@@ -1047,10 +1069,11 @@ public sealed class Diplomacy
         if (homeOnly && w.Coef.MajorityLabelTierOrder > 0 && (ct.Count == 0 || rt.Count == 0))
         {
             bool needC = ct.Count == 0, needR = rt.Count == 0;
-            foreach (var r in w.Regions)
+            for (int ri = 0; ri < w.Regions.Count; ri++)
             {
+                var r = w.Regions[ri];
                 if (r.Tier != RegionTier.Colonial) continue;
-                double pop = 0; foreach (var p in r.Pops) pop += p.Size;
+                double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
                 if (pop <= 0) continue;
                 if (needC && r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
                 if (needR && r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
@@ -1112,9 +1135,11 @@ public sealed class Diplomacy
             if (!protector) continue;
             // ProtectorGrievance の走査を国ごとに 1 回＝活性州の人口の和と、州の宗教ごとの部分和（どちらも州の登録順に足す）
             double total = 0; Dictionary<string, double>? byRel = null;
-            foreach (var r in nw.Regions)
+            var rpop = RegionPopsThisStep(nw);   // (1575) S05-070 主流の札と同じ表（歩の中で 1 回）
+            for (int ri = 0; ri < nw.Regions.Count; ri++)
             {
-                double pop = 0; foreach (var pp in r.Pops) pop += pp.Size;
+                var r = nw.Regions[ri];
+                double pop = rpop[ri];
                 if (pop <= 0) continue;
                 total += pop;
                 if (string.IsNullOrEmpty(r.Religion)) continue;   // 旧は相手の宗教（空でない）と一致したときだけ足した＝空の州は誰とも一致しない
