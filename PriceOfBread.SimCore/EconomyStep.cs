@@ -1369,6 +1369,7 @@ public static class EconomyStep
         if (energyOn)
             for (int pi = 0; pi < np; pi++) inputNeed[Catalog.CoalId] += steamNeed[pi];
         // 送電容量で頭打ち：容量を超える電力は工場に届かない＝電化には送電網への投資が要る（§拡張・地域内インフラ）。
+        double gridShare = 1.0;   // (1557) c175gs 州の送電の比（容量÷望み・削らない月は 1）＝下の電化率の目標が読む
         if (elecOn)
         {
             double elecWant = 0;
@@ -1378,8 +1379,8 @@ public static class EconomyStep
             double effGrid = region.GridCapacity * (1.0 + coef.ElecInfraGridBoost * region.ElecInfraFill);
             if (elecWant > effGrid && elecWant > Eps)
             {
-                double gs = effGrid / elecWant;
-                for (int pi = 0; pi < np; pi++) elecNeed[pi] *= gs;
+                gridShare = effGrid / elecWant;
+                for (int pi = 0; pi < np; pi++) elecNeed[pi] *= gridShare;
             }
             for (int pi = 0; pi < np; pi++) inputNeed[Catalog.ElectricityId] += elecNeed[pi];
         }
@@ -1894,7 +1895,8 @@ public static class EconomyStep
                 ic += epay;
                 revenue[Catalog.CoalId] += epay;
             }
-            double fillTarget = elecNeed[pi] > 0 ? ration[Catalog.ElectricityId] : 0;
+            // (1557) c175gs 旗 GridShareIntoElecFill 1＝目標は配給率×送電の比（払った電力の割合＝容量 0 の州は比 0 で目標 0）・0＝配給率のまま
+            double fillTarget = elecNeed[pi] > 0 ? (coef.GridShareIntoElecFill > 0 ? ration[Catalog.ElectricityId] * gridShare : ration[Catalog.ElectricityId]) : 0;
             // ElecFillIrreversibility＝電化率は下がらない。〔履歴 EconomyStep.cs#284〕
             double elecStep = coef.FillInertia.Close(fillTarget - s.ElecFill);
             if (elecStep < 0) elecStep *= 1.0 - coef.ElecFillIrreversibility;
