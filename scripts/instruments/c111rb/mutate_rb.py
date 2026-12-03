@@ -1,3 +1,4 @@
+# (1584) 対象の一部は消えた＝F1 の old（旗 RailNeedByOutput の宣言の既定 0）は 5e432585b (1137) の点火で消えた。今の木では F1 が動かない（記録が指す道具なので残す）。
 # (1137) c111rb 突然変異の台本：使い捨ての木（git archive の写し）に 1 本ずつ変異を入れ、ビルドして機構の試験（RailByRegionTests・RailNeedByOutputTests）を回し、どの試験が赤かを表にする。
 # 使い方: python -X utf8 -I mutate_rb.py <使い捨ての木> <成果物のフォルダ> <出力の表> [名の並び BASE,M1,…]   ・変異ごとに元のバイトへ戻してから次へ。
 import sys, os, subprocess, re

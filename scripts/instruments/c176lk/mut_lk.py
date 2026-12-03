@@ -1,3 +1,4 @@
+# (1584) 対象は cf327077f (1577) で消えた＝旗 TradeBuyFillsStockGap と BuyPriceQty の gapOn 引数。今の木では動かない（測定の記録が指す道具なので残す）。
 # (1563) c176lk：(1544) c173lk の台本（scripts/instruments/c173lk/mut_lk.py）を新しい関数 BuyPriceQty の上で取り直した写し。事前登録 measurements/m1563_20261203_prereg_lk3.txt §7 の表。
 # 使い捨ての木（旗 TradeBuyFillsStockGap を 1 に置いた木）でソースを書き換え、試験を回して trx で試験ごとの合否を読む。最後に全てのファイルを元へ戻す。
 # 使い方：python -I -X utf8 mut_lk.py <使い捨ての木> <成果物の置き場> <出力ファイル> [鍵,鍵,...]
