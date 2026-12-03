@@ -32,22 +32,23 @@ internal static class FactoryEquipment
     }
 
     /// <summary>席の置き（1 回）＝Eligible の工場ごとに Scale←HeadsLastMonth×Productivity×l÷λ0 を直に代入（新旧の比を作らない）・BuiltScale←置く前の国営の比×新しい Scale。
-    /// 頭数が 0 の工場（倒産・眠り・まだ回っていない）は置かない＝Scale を残す。置いた工場が 1 つも無ければ済みにしない。</summary>
+    /// (1598) 2 の⑭：頭数が 0 の工場（倒産・眠り・まだ回っていない）は 0 を代入する（取り分の単位の Scale を席の単位の州に残さない）。Eligible の工場が 1 つでもあれば済みにする
+    /// （済まさないと旧の道の重み Scale×LaborWeight＝0 で頭数 0 のまま錠になる）。席 0 の工場も利幅が正なら DistributeSlots で席を得る。</summary>
     internal static void PlaceSlots(Region r, Coefficients c)
     {
         if (r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return;
-        int placed = 0;
+        int eligible = 0;
         foreach (var s in r.Producers)
         {
-            if (!Eligible(s) || !(s.HeadsLastMonth > 0)) continue;
+            if (!Eligible(s)) continue;
+            eligible++;
             double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
-            double ns = s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
+            double ns = s.HeadsLastMonth > 0 ? s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead : 0.0;   // 否定形の番＝NaN の頭数も 0
             if (!(ns >= 0)) continue;
             s.Scale = ns;
             if (s.BuiltScale > 1e-9) s.BuiltScale = ratio * ns;
-            placed++;
         }
-        if (placed > 0) r.SlotsPlaced = true;
+        if (eligible > 0) r.SlotsPlaced = true;
     }
 
     /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
@@ -86,17 +87,6 @@ internal static class FactoryEquipment
         double m = s.SmoothedMargin;
         double f = s.LastInputFill;
         return m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
-    }
-
-    /// <summary>席の減価＝民間の分（Scale−BuiltScale の正の部分）を (1−dep) 倍。国営の分（BuiltScale）は減らない。</summary>
-    internal static void DepreciateSlots(Region r, double dep)
-    {
-        foreach (var s in r.Producers)
-        {
-            if (!Eligible(s)) continue;
-            double pr = s.Scale - s.BuiltScale;
-            if (pr > 0) s.Scale = s.BuiltScale + pr * (1.0 - dep);
-        }
     }
 
     internal static void Dismantle(Producer s, double builtBefore)
