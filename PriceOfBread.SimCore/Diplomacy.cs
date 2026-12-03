@@ -2692,7 +2692,7 @@ public sealed class Diplomacy
                     double units = System.Math.Max(0, r.SumPopulation()) / System.Math.Max(1e-9, ColonyUnitPop);   // Colony.Population と同じ物差し
                     double cost = c.ColonyCaptureCostBase + c.ColonyCaptureResourceCost * r.Resources.Length
                                 + c.ColonyCapturePopCost * units;
-                    if (hcdDist)   // 座標未登録（0,0）は距離項なし（ColonyList 経路と同じ規約）
+                    if (hcdDist && cessReach is null)   // 座標未登録（0,0）は距離項なし（ColonyList 経路と同じ規約）・(1589) S06-093 cessReach がある時は下の CessionTarget が cost を上書きする＝距離の項は求めない
                     {
                         var hcdXY = Climate.CityCoord(r.Name);
                         if (!(Math.Abs(hcdXY.Lat) < 1e-9 && Math.Abs(hcdXY.Lon) < 1e-9))
