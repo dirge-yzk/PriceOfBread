@@ -410,24 +410,45 @@ public sealed class Diplomacy
         foreach (var s in Powers) _dependency.Remove(DirKey(s, dependent));   // 従属は1宗主のみ＝他の宗主リンクを外す
         long k = DirKey(suzerain, dependent);
         _dependency.Add(k);
+        _suzOf = null;   // (1575) S05-074 宗主の表を作り直す
         if (depPre is not null) Instruments.DepAfter(this, depPre, callerMember, callerLine);
     }
     public void RemoveDependency(Power suzerain, Power dependent, [System.Runtime.CompilerServices.CallerMemberName] string callerMember = "", [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
     {
         bool insHad = Instruments.On && _dependency.Contains(DirKey(suzerain, dependent));   // (1206) dep_s の外しの行（リンクが在った時だけ）
         _dependency.Remove(DirKey(suzerain, dependent));
+        _suzOf = null;   // (1575) S05-074
         if (insHad) Instruments.DepRemoved(this, suzerain, dependent, callerMember, callerLine);
     }
     public bool IsDependentOf(Power suzerain, Power dependent) => _dependency.Contains(DirKey(suzerain, dependent));
     /// <summary>この国の宗主（従属していなければ null）。</summary>
     public Power? Suzerain(Power dependent)
     {
-        foreach (var s in Powers) if (_dependency.Contains(DirKey(s, dependent))) return s;
-        return null;
+        if (_dependency.Count == 0) return null;   // (1575) S05-074 従属が 0 なら早く戻る
+        if (_suzOf is null || !ReferenceEquals(_suzOfPowers, Powers) || _suzOfCount != Powers.Count || _suzOfDeps != _dependency.Count) BuildSuzerainTable();
+        return _suzOf!.TryGetValue(dependent.Id, out var s) ? s : null;
+    }
+
+    /// <summary>(1575) S05-074 従属の番号→宗主（旧の〈国の並びで最初に鍵を持つ国〉と同じ選び）。従属の付け外し・国の並びの数が変われば作り直す。セーブに載らない。</summary>
+    [System.NonSerialized] private Dictionary<int, Power>? _suzOf;
+    [System.NonSerialized] private List<Power>? _suzOfPowers;
+    [System.NonSerialized] private int _suzOfCount, _suzOfDeps;
+    private void BuildSuzerainTable()
+    {
+        var t = new Dictionary<int, Power>();
+        foreach (var s in Powers)
+            foreach (long k in _dependency)
+            {
+                if ((int)(k >> 32) != s.Id) continue;
+                int did = (int)(uint)k;
+                t.TryAdd(did, s);   // 国の並びで最初の宗主（旧の走査と同じ）
+            }
+        _suzOf = t; _suzOfPowers = Powers; _suzOfCount = Powers.Count; _suzOfDeps = _dependency.Count;
     }
     public IEnumerable<Power> DependentsOf(Power suzerain)
     {
         // 鍵がある国は旧の走査のまま（国の並びの順）。〔履歴 Diplomacy.cs#77〕
+        if (_dependency.Count == 0) yield break;   // (1575) S05-074 従属が 0 なら早く戻る
         bool any = false;
         foreach (long k in _dependency) if ((int)(k >> 32) == suzerain.Id) { any = true; break; }
         if (!any) yield break;
