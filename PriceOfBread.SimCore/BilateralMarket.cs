@@ -19,6 +19,10 @@ public sealed partial class InternationalMarket
     /// <summary>(1392) 参照価格の金建て＝財の参照価格×州の PriceLevel×為替（掛ける順はこのまま）。買い手の州・売り手の州のどちらにも使う。</summary>
     private static double RefGold(Good gd, Region r, double exRate) => gd.RefPrice * r.PriceLevel * exRate;
 
+    /// <summary>(1563) 清算の買い手の値段の量（xPrice と capskip の X_lp の 1 本の入口）＝需要×冪−(国内の産出の見込み＋この清算の輸入)。
+    /// m＝買い手の州の市場・pow＝(参照の値段÷値段)^2ε・domQ＝国内の産出の見込み（A-1 の側は a1Q・他は LastProduced）。字と足し引きの順は 3 か所の旧の式のまま。</summary>
+    internal static double BuyPriceQty(Market m, double pow, double domQ) => m.LastDemand * pow - (domQ + m.LastImport);
+
     /// <summary>(1392) 売り手の届き＝access×軍需の輸出の届き×孤立の輸出の因子×阿片の禁輸の漏れ（掛ける順はこのまま）。opiumBanned＝阿片の財で売り手の国が禁輸。</summary>
     internal static double SellerReach(double access, double milAcc, double tariff, bool opiumBanned, double adminFill, Coefficients c)
     {
@@ -977,7 +981,7 @@ public sealed partial class InternationalMarket
                                     if (capSkipOn && priced)
                                     {
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
-                                        double xpS = m.LastDemand * Math.Pow(ratioS, twoEps) - (m.LastProduced + m.LastImport);
+                                        double xpS = BuyPriceQty(m, Math.Pow(ratioS, twoEps), m.LastProduced);
                                         double xnS = a1On ? m.TargetStock + m.LastDemand * Math.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                                         double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
                                         if (g == c.OpiumGoodId && oban[ni]) xS *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
@@ -1082,12 +1086,12 @@ public sealed partial class InternationalMarket
                     double xPrice, xNeed;
                     if (a1On)
                     {
-                        xPrice = xPriceOn ? m.LastDemand * powVal - (a1Q + m.LastImport) : 0.0;
+                        xPrice = xPriceOn ? BuyPriceQty(m, powVal, a1Q) : 0.0;
                         xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
                     }
                     else
                     {
-                        xPrice = xPriceOn ? m.LastDemand * powVal - (m.LastProduced + m.LastImport) : 0.0;
+                        xPrice = xPriceOn ? BuyPriceQty(m, powVal, m.LastProduced) : 0.0;
                         xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                     }
                     double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
