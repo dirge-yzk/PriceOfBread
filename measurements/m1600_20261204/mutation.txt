@@ -1,0 +1,7 @@
+mu1 applied Diplomacy.cs
+mu1: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (n
+[xUnit.net 00:00:01.80]     PriceOfBread.Tests.ColonyConservationWarTests.分離独立の戦争の白紙で独立の出口が1動き親へ戻ると1戻る [FAIL]
+mu2 applied Territory.cs
+mu2: 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (n
+[xUnit.net 00:00:01.79]     PriceOfBread.Tests.ColonyConservationWarTests.分離独立の戦争の白紙で独立の出口が1動き親へ戻ると1戻る [FAIL]
+done

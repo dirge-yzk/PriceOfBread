@@ -5,24 +5,24 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1595) c181cw：植民地の保存の式（Validation〔植民地の保存〕＝保有＋独立＋昇格＋吸収＝初期）の 4 つの出口を、戦争と講和で実際に通す盤面を試験の中で置く。
+/// (1595) c181cw：植民地の保存の式（Validation〔植民地の保存〕＝保有＋独立＋吸収＝初期）の 3 つの項を、戦争と講和で実際に通す盤面を試験の中で置く。
 /// 共有の走行（MultiNationTests の SharedWorld）は植民地が動かず式が空で通る＝ここで出口ごとに 1 だけ動くことを見る。
-/// 期待する出口の件数は盤面で数えた値（式の写しではない）。昇格の出口は書き手が 0 本（Territory の減らしだけ）＝どの盤面でも 0 のまま動かないことだけを見る（00一覧の起票を参照）。
+/// 期待する出口の件数は盤面で数えた値（式の写しではない）。昇格の出口（欄 PromotedColonies）は (1600) c182pc で消した＝書き手が 0 本で、Territory の else の減らしにも届く道が無かった。
 /// </summary>
 public class ColonyConservationWarTests
 {
-    private readonly record struct L(int Total, int Indep, int Promoted, int Absorbed, int Initial);
+    private readonly record struct L(int Total, int Indep, int Absorbed, int Initial);
 
     private static L Ledger(MultiNationSim sim)
     {
         var m = Metrics.Compute(sim);
-        return new L(m.TotalColonies, m.IndependentColonies, m.PromotedColonies, m.AbsorbedColonies, m.InitialColonies);
+        return new L(m.TotalColonies, m.IndependentColonies, m.AbsorbedColonies, m.InitialColonies);
     }
 
     private static void Closed(MultiNationSim sim, string when)
     {
         var l = Ledger(sim);
-        Assert.True(l.Total + l.Indep + l.Promoted + l.Absorbed == l.Initial, $"{when}：保有{l.Total}＋独立{l.Indep}＋昇格{l.Promoted}＋吸収{l.Absorbed}≠初期{l.Initial}");
+        Assert.True(l.Total + l.Indep + l.Absorbed == l.Initial, $"{when}：保有{l.Total}＋独立{l.Indep}＋吸収{l.Absorbed}≠初期{l.Initial}");
         var chk = Validation.Evaluate(Metrics.Compute(sim)).Single(x => x.Name == "植民地の保存");
         Assert.Equal(Verdict.Pass, chk.Verdict);
     }
@@ -43,7 +43,7 @@ public class ColonyConservationWarTests
         Assert.True(fr.SelfPower!.Colonies > frCol0, "前提が崩れた：植民地格の州が勝者へ移っていない");
         Assert.Equal(fr.SelfPower!.Colonies - frCol0, ukCol0 - uk.SelfPower!.Colonies);
         Assert.Equal(a.Total, b.Total);
-        Assert.Equal((a.Indep, a.Promoted, a.Absorbed), (b.Indep, b.Promoted, b.Absorbed));
+        Assert.Equal((a.Indep, a.Absorbed), (b.Indep, b.Absorbed));
         Closed(sim, "講和の後");
     }
 
@@ -60,7 +60,7 @@ public class ColonyConservationWarTests
         Assert.Empty(target.ColonyList);
         var b = Ledger(sim);
         Assert.Equal(a.Total, b.Total);   // 一覧の Colony が植民地格の州へ変わるだけ＝数は動かない
-        Assert.Equal((a.Indep, a.Promoted, a.Absorbed), (b.Indep, b.Promoted, b.Absorbed));
+        Assert.Equal((a.Indep, a.Absorbed), (b.Indep, b.Absorbed));
         Assert.True(n > 0);
         Closed(sim, "受け取りの後");
     }
@@ -79,7 +79,7 @@ public class ColonyConservationWarTests
         var b = Ledger(sim);
         Assert.Equal(a.Absorbed + 1, b.Absorbed);
         Assert.Equal(a.Total - 1, b.Total);   // 同名の州へ住民が合わさり、植民地は 1 つ消える
-        Assert.Equal((a.Indep, a.Promoted), (b.Indep, b.Promoted));
+        Assert.Equal(a.Indep, b.Indep);
         Closed(sim, "吸収の後");
     }
 
@@ -102,7 +102,7 @@ public class ColonyConservationWarTests
         var b = Ledger(sim);
         Assert.Equal(a.Indep + 1, b.Indep);   // 植民地格の州が 1 つ本土になった
         Assert.Equal(a.Total - 1, b.Total);
-        Assert.Equal((a.Promoted, a.Absorbed), (b.Promoted, b.Absorbed));
+        Assert.Equal(a.Absorbed, b.Absorbed);
         Closed(sim, "独立の確定の後");
         sim.Diplomacy.PendingReintegrations.Add((pw.SelfPower!, rw.SelfPower!, false, pw.Polity));
         sim.ReabsorbNations();
@@ -110,7 +110,7 @@ public class ColonyConservationWarTests
         Assert.Equal(RegionTier.Colonial, reg.Tier);
         Assert.Equal(a.Indep, c.Indep);   // 植民地格へ戻った分だけ独立の出口を戻す
         Assert.Equal(a.Total, c.Total);
-        Assert.Equal((a.Promoted, a.Absorbed), (c.Promoted, c.Absorbed));
+        Assert.Equal(a.Absorbed, c.Absorbed);
         Closed(sim, "再併合の後");
     }
 }
