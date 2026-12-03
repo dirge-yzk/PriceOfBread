@@ -2287,6 +2287,7 @@ public sealed class Simulation
 
     /// <summary>
     /// 鉱脈＝有限の在庫：毎月、州の鉱物産出の合計だけ減る（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕
+    /// 読む＝Region.Producers の Output・DesiredOutput（EconomyStep が今月書いた目標の月率）。書く＝MineralDepositInitial・MineralDeposit・MineralGradeFactor。
     /// </summary>
     private void StepMineralDeposits()
     {
