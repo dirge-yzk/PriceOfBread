@@ -1,0 +1,132 @@
+(1592) 線 c181im 挙動：値の式（MarketFlow.StepDay）の供給の上限を需要 D から D＋X（需要の側 demandRaw と同じ量）へ（旗 PriceSupplyCapWithExport）の事前登録（2026-12-04・Claude Opus 5.5）
+腕の前に書いた（この線は腕を回さない＝採否は合流 (1597) の M と S11）。前の事前登録：m1479_20261130・m1494_20261201・m1576_20261203（同じ題の 1 回目と 2 回目）。
+
+■ 先頭に名乗る事
+  im の 3 回目＝3 回の規則の最後。1 回目 (1479) c160im（(1494) c163im は載せ直し）・2 回目 (1576) c178im を (1580) で採った。この回は 00一覧〈次の波（波181〜）〉の席①と 2 の⑬（(1591) の計画の担当が紙で〈直す〉に決めた＝作者「全て推奨で」で推奨を採った）。
+    合流の M・S11 で止める線（クラッシュ・NaN・保存則・1e10 倍・機構の試験の赤）に当たれば、im の題は採らずに閉じる。
+  形の分類：〈入口〉（値の式に入る供給の量の定義の直し・不具合の直し＝新しい機構ではない）。形は〈尾〉ではない。
+  (i)〈予言した赤・見た赤のまま合流へ出さない〉：この線が予言する赤は、旗 1 の木で旧の規則を固定する番人（TradeClearingTests の (1175) の 1 本・下の §9）と ★(749) の軌道の件数の行だけ。
+    どちらも線の中で書き換える（㉜ の改め・★(749)）。赤を持ったまま合流へ出さない。
+  (ii) 前の形との違い：2 回目（(1576)）は min の備蓄の項に出た輸出 X を戻した（⑨）が、上限は D のまま＝P＋S＋X＞D の州では戻した X が上限で切られ、X は需要の側（demandRaw＝D＋X）だけに残った。
+    3 回目は上限を需要の側と同じ D＋X にする（財の枝だけ）。根の特定はしていない（追記 5-2 の中 1 の読み〈min の備蓄の項は引く前の配れる量 P＋S＋X〉の続き）。
+  指示文との食い違い（名乗る）：
+    ① 試験 (a) の盤面：指示文は〈輸出の前の備蓄 S_pre を揃える（Stock＝S_pre−X）〉。gap は清算の後の備蓄を読む（追記 5-2 の中 1 で変えない）＝S_pre を揃えると gap が違い、新の規則でも値段が別れる。
+       ＝(a) は 2 つの盤面で見る：a1＝清算の後の備蓄を揃える（(1175) の盤面のまま・gap が同じ・係数は既定）／a2＝S_pre を揃え、在庫の項の速さ PriceAdjustSpeed を盤面で 0 にする（供給の項だけを比べる）。(b) も a2 と同じ置き方。
+    ② 役務：役務は NonTradeable（goods.json の Service 11 財は全て nonTradeable true・清算は BilateralMarket.cs:806 で飛ばす・国家の購入は StateProcureAsSold 1 で LastSold）＝LastExport は立たない。
+       指示文は〈立たなければ注を 1 行〉。注に加えて、上限に財の枝の条件（good.Tier != Service）を置いた＝役務の需要の側は D（demandRaw は財の枝だけ）なので上限も D に揃える。本番の軌道では X＝0 で同じ値・μ3 を盤面で落とせる形。
+    ③ 計器の呼び：:72 の直後に 1 行（insOn かつ monthStart の時だけ・市場の欄は計器が自分で読む）。表の登録は Instruments.cs の既にある 2 行の末尾に呼びを足し（行は増やさない）、InstrumentsTg.cs に 2 行（欄と Refresh）。
+    ④ 突然変異は旗 1 のコミットの木で当てる（合流に入る木で門が落ちることを見る）。器の木では TradeClearingTests と T13 が旗を自分で置く＝結果は同じ〈推〉。
+
+■ 1. 基点と基線
+  基点 7b7895aab（main＝origin/main）。基線 m1585（M b10_20261204_m1585_ins 225.2 秒・S11 b10s11_20261204_m1585_ins 224.9 秒・素 b5_20261204_m1585 225.8 秒・NG ng1585_20261204 97 件）。
+  INSRAW D:/PoB_work/keep_1591/base_ins（腕 Z の木 c1a00d9fe）。S11 の基線 D:/PoB_work/keep_1585/a11（種 11〜20）。N1 D:/PoB_work/keep_1585/n1（m1487 の軌道）。
+  テストの数：3384（ident.cfg TESTS_NONFULL）＋4（TradeClearingTests −1＋2・PriceSupplyImportOnceImTests T13・T14・InstrumentsImcapTests 1）＝3388 の予言（後半のフルスイートの --list-tests で数え直す）。FullLength 7 は変えない。
+
+■ 2. 形（変える行・7b7895aab で grep）
+  MarketFlow.cs :72 supply＝Max(flowIn, Min(stockSide, totalDemand)) を次へ：
+     double capD = totalDemand;
+     if (coef.PriceSupplyCapWithExport > 0 && good.Tier != GoodTier.Service) capD += m.LastExport;
+     double supply = Max(flowIn, Min(stockSide, capD));
+     if (insOn && monthStart) Instruments.ImcapCount(region, good, coef);
+  旗 0：capD＝totalDemand（同じ値・足し算なし・評価の回数も同じ）＝ビットが同じ。旗 1 の上限は財の枝の demandRaw（:167 totalDemand＋m.LastExport）と同じ式＝同じビット。
+  役務の枝の flow（:77）は totalDemand と supply を読む＝役務の上限は D のまま（上の ②）。財の枝の :167 demandRaw・pinned・PinnedClosed は変えない。gap と TargetStock（:67〜:68）は変えない。
+  欄：Coefficients.cs の PriceDemandExportOnce の次の行に PriceSupplyCapWithExport（器 0.0→旗 1 のコミットで 1.0）。flag_life.tsv に 1 行（器 0 → 旗 1・点けた波 181・期限 183）。DormantIdentityTests.DormantZeroFields に 1 行（旗 1 で外し注の行へ）。
+  新しい状態・倍率・上下限・国別の特例は 0。新しい係数は旗だけ。AI とプレイヤーで同じ（州の市場の式）。セーブの欄は増えない。
+  〈既にある大きな機構から出せないか〉：既にある demandRaw（D＋X）を上限に使うだけ。
+  置き換える旧の規則：〈値の式の供給の min の上限＝D（需要の側は D＋X）〉。
+
+■ 3. 式の端と単位（iii）
+  旗＞0 で新しい形・0・負・NaN（〈＞0〉が偽）は今の形。量は全て財の単位（月の流れと在庫）。X≧0（清算の成約の和）＝上限は D 以上＝供給は今以上・Max(flowIn, …) の下限は不変＝負・NaN は出ない。
+  X＝0：今と同じ。D＝0・P＝0：:64 で飛ばす（今のまま）。D＝0・X＞0：上限 X＝供給は max(P＋I, min(備蓄の項, X))。分母 0：値の式の flow と gap の分母は Eps つき＝今のまま。
+  新≠旧 ⇔ X＞0 かつ 備蓄の項（P＋S＋X）＞D かつ min(備蓄の項, D＋X)＞P＋I。その行の流れの項は (D＋X−供給)÷(D＋X＋供給)＝備蓄の項≧D＋X なら 0（釣り合う）。
+  pinned（:169 !(supply＞Eps×demandRaw) かつ P0＞rp）：供給は今以上＝pinned の行は減るか同じ（増えない）。PinnedClosed は pinned の行だけを通る＝新しく跳ぶ行は無い〈推〉。
+
+■ 4. 計器 imcap_s（旗 0 のコミットに入れる・PriceOfBread.SimCore/Instruments/InstrumentsImcap.cs）
+  国×四半期：quarter year nation flag rows rowsX rowsDiff sumOld sumNew sumD sumX valOld valNew。
+  旧＝max(P＋I, min(備蓄の項, D))・新＝max(P＋I, min(備蓄の項, D＋X))（備蓄の項＝旗 PriceSupplyImportOnce・PriceDemandExportOnce の今の形）を計器が自分で数える＝エンジンの supply・capD を受け取らない。
+  数えるのは財の枝の市場（役務は計器が自分で外す）の月の初めの 1 回（StepDay の monthStart＝月の最初の旬）。金の列 valOld・valNew は数えた時の値段（値の式が動かす前＝旗 0 の腕では基線の値段）×供給。
+  積算は州を鍵の ConditionalWeakTable（表を選ばない時は積まない＝Tg.Imcap）。四半期の末に国の州を足して 1 行（州が国を移った四半期は移った先の国に数える）。旗 0 で世界を変えない＝既存の表は全行一致の見込み。
+  1 種あたりの行数の見込み（(1591) 教訓②）：国×四半期で、その四半期に値の式が回った財の市場のある国だけ＝生きた国の数×668 の上限＝約 2.5 万〜4.1 万行（61×668＝40,748 が上界）。列 13・1 行 約 120 バイト＝1 種 約 5MB 以下。
+
+■ 5. 門（作者 2026-11-16 ①）
+  単体の機構の試験（線が門にする・盤面は試験の中で置き、本番の MarketFlow.StepDay を直に呼ぶ）：
+    TC(a) TradeClearingTests.輸出の上限_配れる量が需要と輸出を覆えば輸出の有無で値段は同じ：a1・a2 の盤面で旗 1 は輸出のある世界と無い世界の値段が相対 1e-9 の内・対照の旗 0 は輸出のある世界が 1e-3 より高い（両側）。旗 0 の実装で赤。
+    TC(b) TradeClearingTests.輸出は値段の法の需要の側に映る_配れる量が足りなければ輸出のある世界の値段が高い：産出 10・S_pre 40・需要 100・輸出 30（窓の内）で旗 0 と 1 の両方で輸出のある世界が 1e-6 より高い（(1175) の番人の性質を残す）。
+    T13 PriceSupplyImportOnceImTests.T13_供給の上限は需要と輸出の和：BC（P 80・S 50・D 100・X 40）で旗 1 は供給 140 の止まる所・旗 0 は 100 の止まる所（2% の内）・旗 0 の値＞旗 1／BC2（P 60・S 20・X 40）で旗 1 は 120 の止まる所（上限の内）。
+    T14 PriceSupplyImportOnceImTests.T14_役務の上限は需要のまま：役務に X 40 を盤面で置き、旗 1 と 0 で値段がビットで同じ・X 0 と同じ・対照（供給 120 の役務は値が下がる）。
+    IMC InstrumentsImcapTests.旧と新の供給を手で置いた盤面で数え_切ると積まない：財 3 つ（旧≠新 1・輸出あり 2）と役務 1 つ＝rows 3・rowsX 2・rowsDiff 1・Σ旧 330・Σ新 370・ΣD 300・ΣX 70・金の列・月の初めでない回は数えない・表を選ばない時と計器 Off で積算なし。
+  既存の T1〜T12（im と⑨）は既定の旗のまま（旗 1 で T11 の窓の外の盤面 BO は供給 120→130 に変わるが、試験の主張〈⑨ の旗で変わらない〉〈輸出のある州が高い〉は成り立つ＝緑の予言・手で解いた）。
+  止める線（合流の M と S11 が裁く・線は読まない）：破綻（クラッシュ・NaN・保存則・savetest・leakhunt・進行不能）・1e10 倍以上・推定の計算量 ＞248.5 秒・機構の試験の赤（ソースを走査する番人を含む）＝保留（上書き 1④）。
+    1 四半期 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内と〈政府の人口が 1 四半期で 1/10 未満か 10 倍以上〉はヌル腕の件数と並べる）・空洞化 1/10 未満の名簿の外・越境の量の減り（パーム油ほか）は記録の先頭（保留はしない）。
+  空洞化の判定の基準（結果の前に写す）：python scripts/instruments/hol/an_h2.py <出力>/ins -v4（例外の規則 A2＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州・主要国の州は例外にしない）。
+    ピークの 1/10 未満は〈その線が原因と読めた件だけ〉＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。この回は記録の先頭へ（上書き 1④）。
+  史実の桁の線：置かない（HistoricalReference.cs に財ごとの値と量の行が無い）。名目 GDP が 0 のまま 4 四半期以上の国（scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭。
+  NG の判定：im は〈確証なし〉と名乗る（式の端の読みは AI の案）。〈バランス破壊〉の物差し①〜③ のどれかが M・S11 で発火した時だけ N1（D:/PoB_work/keep_1585/n1）と並べる。
+
+■ 6. 紙（腕は回さず既にある生を読むだけ・(iv)・1 組 1 点＝記録・measurements/m1592_20261204/）
+  台本 scripts/instruments/c181im/paper_cap.py（sellr の年末の行・X に prevExportAll・I に prevImportAll の近似＝(1576) paper_ex.py と同じ）。
+  基線 種 1〜10（paper_cap_base.txt）：値の式が回る行 8,177,817・輸出のある行 523,943・新≠旧 350,270（輸出のある行の 0.6685・全体の 0.04283）・その行の X の取り分 0.6700・新で釣り合う行（新＝D＋X）341,430。
+    供給の増え Σ(新−旧)＝Σ旧の 0.00309・新≠旧の行の流れの項の平均 旧 0.1225 → 新 0.0023（輸出の州の財の値を上げる片側の項がほぼ消える）。
+  N1 種 1〜10（paper_cap_n1.txt）：新≠旧 252,832（輸出のある行の 0.6391）・流れ 0.1048→0.0009。a11 種 11〜20（paper_cap_a11.txt）：新≠旧 337,138（0.6669）・流れ 0.1232→0.0021。
+  (iv) 狙いの量の上界：輸出のある行の約 2/3 で供給が上がる＝上界は〈輸出の州の値段が、需要の側に X を足した分の押し上げを失う〉。効きが無ければ（旗 0）imcap_s の flag は 0・値は基線と同じ。
+    門は機構の試験だけ＝紙の数は門にしない（記録）。基線と N1 の組で紙の量はどちらも 0.64〜0.67＝ヌルでも同じ大きさの窓がある（世界の窓の量で効きは判別できない＝門にしない理由）。
+  旗 0 で門が落ちることの確かめ：何もしない実装（μ1＝上限を D へ戻す）で TC(a)・T13 が赤の予言（§8・突然変異の実測で確かめる）。
+  合流の呼び方：bash scripts/instruments/c181im/read_im4.sh <M の ins（D:/ の形）> <S11 の ins（D:/ の形）> <出力フォルダ（D:/ の形）>
+    （(1576) の gate_im3.py の記録 A・C・米÷パン・paper_cap・read_imcap を回す・全て記録）。
+
+■ 7. 予言（両側・記録＝採否に使わない・M÷基線〔種 1〜10〕）
+  imcap_s（M・旗 1）：新≠旧の行は輸出のある行の 0.40〜0.75（紙 0.67）・Σ新÷Σ旧（量）1.001〜1.010（紙 1.0031）。
+  輸出の州の財の値（記録 A の行は輸入の州の 8 財＝向きは読めない〈推〉）：記録 A の中央 0.90〜1.05（輸出の州の値が下がる＝輸入の州の買いの値も下がる向き〈推〉）。
+  越境の輸入の世界の和（記録 C）：0.95〜1.20（輸出の州の値が下がる＝売りの値が下がり買いが増える向き〈推〉）。パーム油の越境の輸入は 1/10 未満にならない〈推〉（輸出の側の値を下げる向き）。
+  パリとリヨンの米÷パン（高い山＝3.0 以上の種の数）：各組 基線−3〜基線＋3。
+  .cost の件数の行の向き（M÷基線）：PriceDailyRuns 0.90〜1.02（釣り合う行が増え早く止まる〈推〉）・ClearingFills 0.95〜1.10・DiploHegemonScans 0.7〜1.4（軌道で揺れる〈推〉）・その他の行は軌道とともに動く（向きは読まない）。
+  計算の秒：±0〈推〉（足し算 1 つと比べ 2 つ・新しい走査なし・計器は Off の走りで insOn が偽）。
+
+■ 8. 突然変異ごとにどの門で赤か（㉚・予言・使い捨ての木 D:/PoB_work/wt_c181im_mut・台本 scripts/instruments/c181im/mut.sh・出力 measurements/m1592_20261204/mutation.txt）
+    突然変異                                                              TC(a) TC(b) T13 T14 IMC  T1〜T12
+    μ0 なし                                                                緑    緑    緑  緑  緑   緑
+    μ1 上限を D へ戻す（旗を読まない＝何もしない実装）                        赤    緑    赤  緑  緑   緑
+    μ2 :71 の ⑨ の +LastExport を外す                                        赤    緑    赤  緑  緑   T10・T12 赤
+    μ3 役務にも D＋X（Tier の条件を外す）                                    緑    緑    緑  赤  緑   緑
+    μ4 計器の旧と新を入れ替える                                              緑    緑    緑  緑  赤   緑
+    μ5 上限の旗を読まない（いつも D＋X＝旗 0 の道が消える）                    赤    緑    赤  緑  緑   緑
+    μ6 需要の側の X を外す（demandRaw＝D）                                  赤    赤    赤  緑  緑   T5・T10・T11・T12 赤〈推〉
+  （TC(b) は μ1・μ2 で緑＝窓の内は上限が効かない・⑨ を外すと輸出のある世界はさらに高い。TC(b) が守るのは需要の側の 1 度＝μ6 で赤。）
+
+■ 9. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）・旧の規則を固定する試験（㉜）
+  束（scripts/instruments/suite/filters.sh の FIXED28_CLASSES）：DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests。
+  工業化度の読み手の許可表：触れない＝0。new MoneyStock( の件数（SimCore 63）：足さない＝0。route_anchors.tsv（flow262）：MarketFlow の鍵は 0 件＝0（MarketFlow に Transfer の呼びは無い＝行がずれても鍵は動かない）。
+  WriterRatchetTests の宣言の表：エンジンの欄の書き手を増やさない（計器は世界を変えない）＝0。ValueCountRatchetTests：.Value を足さない＝0。DerivedValueRatchetTests：派生の表に触れない＝0。
+  InstrumentHookClosureTests・InstrumentsTablesSelectTests：新しい表 imcap_s は Open を通る・Tg.Imcap で閉じる＝器の木で 97 本緑（下の §11）。新しい書き手が件数の番人に増えることは無い〈grep の結果〉。
+  DormantIdentityTests.DormantZeroFields：器のコミットで 1 行足す → 旗 1 のコミットで外し注の行へ。FlagLifeTableTests：flag_life.tsv に 1 行（器 0・種類 器 → 旗 1・種類 旗・点けた波 181・期限 183）。
+  ㉑ 旗 1 の木：WriterRatchetTests の ★(749) の軌道の件数の写しは (1576) と同じ型の行（PriceDailyRuns・ClearingFills・DiploHegemonScans・ClearingSkipsLB・ClaimProducers・DeadProdBankrupt ほか）が ±10% を外れうる〈推〉。
+    後半の担当がフルスイートの赤から自分の木の実測で自分の行だけを取り直す（試験だけ・SimCore 0 行・★(749)）。行が sq と重なれば合流が合わせた木で取り直す。
+  ㉜ 旧の規則を固定する試験（grep "MarketFlow.StepDay" と LastExport の盤面・7b7895aab）：StepDay を呼ぶ 11 クラスのうち LastExport に正を置くのは TradeClearingTests（(1175) の 1 本）と PriceSupplyImportOnceImTests（T5・T10〜T12 の盤面）だけ。
+    TradeClearingTests:57〜:91 の (1175) の番人は盤面 Stock 0・P＝D＝10・X 0 と 1000＝新の規則では釣り合って differ 0＝赤の予言 → (a)(b) の 2 本へ書き換えた（守っていた性質〈輸出は需要の側に映る〉は (b) に残す・向き〈輸出の世界が低くならない〉は (a) の等しさと (b) で残る）。
+    PriceSupplyImportOnceImTests T1〜T12：旗 1 でも緑（BO は供給 120→130 で T11 の 2 つの主張は成り立つ・他は X 0 か窓の内）。InstrumentsPricecostTests は LastExport を置くが StepDay を呼ばない＝0。
+    一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを同じ線で調べる（後半の担当）。
+
+■ 10. 周辺の点検（読むだけ・名と行・7b7895aab）
+  gap（:68）は清算の後の備蓄を読む＝変えない（追記 5-2 の中 1）。試験 (a) の盤面の置き方（§先頭 ①）はこのため。
+  pinned（:169）：供給が今以上＝pinned の条件 !(supply＞Eps×demandRaw) は偽へ動くだけ＝新しく pinned になる行は無い。PinnedClosed（:194・:336〜）は pinned の行だけ＝新しい supply で跳ぶ行は無い〈推〉。
+    釣り合った行（新＝D＋X）は flow＝0 で gap の項だけが動く＝閉じた式（:172〜:190 の内側の帯）の行が増える向き〈推〉。
+  BilateralMarket の売り手の値段の読み（xPrice の輪 :1086〜:1101・BuyPriceQty）：清算は値の式の結果の Price を読む＝旗 1 で輸出の州の値が下がると、売りの値が下がり買い手の xpS が下がる＝成約が増える向き（向きは変えない＝同じ符号で量が動く〈推〉）。この線は触れない。
+
+■ 11. 計算量の割り当て
+  im：+0.0 秒（足し算 1 つと比べ 2 つ・新しい走査なし・計器は Off で insOn が偽）。m1585 の M 225.2＋0＝225.2 ≦ 248.5（余り約 23.3 秒の内）。2 秒以下の項は 1 本の腕で門にしない＝合流の木の累計で読む。
+  器の木で試験の束（PriceSupplyImportOnceImTests・FlagLife・InstrumentHookClosureTests・InstrumentsTablesSelectTests）98 本＝97 緑・1 スキップ（既存）。TradeClearingTests・InstrumentsImcapTests・DormantIdentityTests も緑（42 本・T14 の対照を直した後に再び確かめる）。
+
+■ 12. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  器のコミット（旗 0）：--added-tables imcap_s  --tests-delta 4
+  （.cost の項は足さない＝--cost-allow なし・既存の表の列は足さない＝--grown-ok なし。）
+  この線は旗 1 を既定にして出す＝腕 Z は挙動の線として除く（合流の M と S11 が裁く）。
+
+■ 13. 重なり（㉞・最初の事前登録で他の線の持ち主を読んだ）
+  MarketFlow.cs は im だけ。Coefficients.cs（自分の 1 行・:26 の次）・DormantIdentityTests（自分の 1 行）・flag_life.tsv（自分の 1 行）・WriterRatchetTests（自分の行）は全ての線が自分の行だけ。
+  Instruments.cs：既にある :1666（DivhostTable・HdroomTable の行）と :1761（DivhostClose ほかの行）の末尾に呼びを足す（行は増やさない）＝sq・ft・cw・zs は Instruments.cs に触れない見込み。InstrumentsTg.cs：2 行（Hdroom の次）。
+  ft は FactoryEquipmentTests・InstrumentsFslotTests・FactorySlotTests・cw は新しい ColonyConservationWarTests・sq は Diplomacy ほか＝重ならない。WriterRatchet の同じ行（DiploHegemonScans ほか）は合流が合わせた木の実測で取り直す。
+
+■ 14. 決まり
+  (i)〜(iv) は上。旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。
+  この担当は前半（事前登録→器〔旗 0・計器・試験〕→突然変異→旗 1）まで。フルスイートと ★(749) の取り直しは後半の担当（腕の前の反証役の指摘を直した後）。
+  入れない物：gap と TargetStock（:67〜:68）・BilateralMarket.cs・旗 PriceSupplyImportOnce・PriceDemandExportOnce の焼き込み・Instruments.cs の P 行・sq・ft・cw・zs のファイル・App・Display・Runner。
