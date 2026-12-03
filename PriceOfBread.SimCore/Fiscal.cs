@@ -276,24 +276,25 @@ public static class Fiscal
         double pensionLevel = InternationalMarket.CornFactor(w.Pension);
         if (pensionLevel > 1e-9)
         {
-            double oldSize = 0; foreach (var p in pops) oldSize += p.Size * p.AgeShare(60, double.PositiveInfinity);
+            // (1575) S06-096 高齢の割合（AgeShare）を 1 回の走査で：高齢の人口の和と、年金の受け手の一覧と重みを同じ環で作る（州の順に足す）
+            var elderly = new List<Pop>(); var elderW = new List<double>();
+            double oldSize = 0, elderSize = 0, reachW = 0;
+            foreach (var rg in w.Regions)
+            {
+                double reach = Politics.RuleReach(rg);
+                foreach (var p in rg.Pops)
+                {
+                    double os = p.AgeShare(60, double.PositiveInfinity);
+                    oldSize += p.Size * os;
+                    if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
+                }
+            }
             double pensionReq = c.PensionCostRatePerMonth * pensionLevel * oldSize;
             double pensionClaim = Math.Min(pensionReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
             double pensionCost = pensionClaim * payRate;
             w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
             if (pensionCost > 0)
             {
-                var elderly = new List<Pop>(); var elderW = new List<double>();
-                double elderSize = 0, reachW = 0;
-                foreach (var rg in w.Regions)
-                {
-                    double reach = Politics.RuleReach(rg);
-                    foreach (var p in rg.Pops)
-                    {
-                        double os = p.AgeShare(60, double.PositiveInfinity);
-                        if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
-                    }
-                }
                 double reached = elderSize > 1e-9 ? pensionCost * (reachW / elderSize) : 0;
                 if (Instruments.On && reachW > 1e-9)
                 {
