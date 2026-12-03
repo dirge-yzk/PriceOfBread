@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(1024) 線 c96kf：計器 K1 <c>cscx_s</c>（清算の充填の内訳）・K2 <c>pxstep_s</c>（価格の歩の枝）・K3 <c>merch_s</c> の末尾 7 列（商人・職人の社会移動の道の量と転落の門）の番人。
+/// <summary>★(1024) 線 c96kf：計器 K1（清算の充填の内訳＝表 cscx_s は (1570) で消え・積算の口は (1577) で消えた）・K2 <c>pxstep_s</c>（価格の歩の枝）・K3 <c>merch_s</c> の末尾 7 列（商人・職人の社会移動の道の量と転落の門）の番人。
 /// 事前登録 measurements/m1024_20261110_prereg_kf.txt の T1〜T5。期待は手で置く（エンジンの関数は期待に使わない）：
 /// （T1＝csc_s と cscx_s の充填の和の突き合わせは (1570) で 2 表ごと消した。）T2 はエンジンの台帳（cost）の件数・T3 は売り手の価格の掃引で着値≧自州価格が現れること・T4 は人数の保存（前後の差）と手で置いた貯蓄・T5 は逐次と並列の同じ出力。
 /// 突然変異（使い捨ての木）：M1 無効の判定の向きを逆（T3）・M2 枝を 1 つ落とす（T2）・M3 道を 1 本落とす（T4）・M4 蓄えを州ごとでなく共有にして同期なしで足す（T5）・M5 csc_s の鍵に格を足す（ident）。
@@ -54,49 +54,50 @@ public class ClearingFillInstrumentTests
         finally { Instruments.Configure(null, null); }
     }
 
-    /// <summary>T3：買い手 1 州・売り手 1 州（価格を買い手の価格の frac 倍に掃引）。売り手が十分安いと無効な充填は 0 で最良が替わる充填が 1 件以上・下界を越えるが着値が自州価格以上の帯では
-    /// 充填の全てが無効（fills＝invalid≧1）になる帯が掃引の中に現れる。</summary>
+    /// <summary>T3（(1577) c178tb で表を介さない形へ＝計器の積算の口 ScopeXGet は消した）：買い手 1 州・売り手 1 州（価格を買い手の価格の frac 倍に掃引）。エンジンの量を直に読む＝買い手の輸入（成約）と台帳 ClearingFills（充填の件数）。
+    /// 売り手が十分安いと成約し、着値が自州価格以上の売り手からは充填が走っても成約しない（旧の計器の〈無効な充填〉＝充填のうち着値≧自州価格）。成約する frac は安い側の連続した帯になる。</summary>
     [Fact]
-    public void T3_着値が自州価格以上の売り手は無効な充填として数える()
+    public void T3_着値が自州価格以上の売り手からは買わず安い売り手からだけ買う()
     {
-        var res = new List<(double Frac, long Rows, long Fills, long Invalid, long ToBest)>();
+        var res = new List<(double Frac, long Fills, double Imp)>();
         for (int i = 0; i <= 40; i++)
         {
             double frac = 0.20 + 0.025 * i;
-            string dir = NewDir();
-            Instruments.Configure(dir, "*");
-            try
+            var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
+            var gd = sim.Nations[0].World.Region.Goods.First(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Array.IndexOf(sim.Coef.MilitaryExportGoods, x.Id) < 0);
+            int g = gd.Id; double wp = sim.Market.Price[g];
+            var all = new List<Region>();
+            sim.Coef.ClearingIdleSearchQuarters = 1; sim.Coef.ClearingPartnerScope = 1;
+            foreach (var n in sim.Nations) { n.World.Tariff = 0; n.World.RailCapacity = 1e9; foreach (var rgT in n.World.Regions) rgT.RailTrack = 1e9; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.LastTradePotential = 0; all.Add(r); } }   // (1097) 旗 RailByRegion＝1：鉄道は州の線路
+            var seller = all.First(r => r.IsPort && r.Tier != RegionTier.Colonial);
+            Region? buyer = null;
+            foreach (var r in all)
             {
-                var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
-                var gd = sim.Nations[0].World.Region.Goods.First(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Array.IndexOf(sim.Coef.MilitaryExportGoods, x.Id) < 0);
-                int g = gd.Id; double wp = sim.Market.Price[g];
-                var all = new List<Region>();
-                sim.Coef.ClearingIdleSearchQuarters = 1; sim.Coef.ClearingPartnerScope = 1;
-                foreach (var n in sim.Nations) { n.World.Tariff = 0; n.World.RailCapacity = 1e9; foreach (var rgT in n.World.Regions) rgT.RailTrack = 1e9; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.LastTradePotential = 0; all.Add(r); } }   // (1097) 旗 RailByRegion＝1：鉄道は州の線路＝準備に州の線路の行を足した（旗 0 の欄の書きは残す・★(743) ①）
-                var seller = all.First(r => r.IsPort && r.Tier != RegionTier.Colonial);
-                Region? buyer = null;
-                foreach (var r in all)
-                {
-                    var m = r.Markets[g]; m.LastDemand = 0; m.LastProduced = 0; m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.PrevExport = 0; m.LastShortage = 0;
-                    if (ReferenceEquals(r, seller)) { m.Price = frac * 8.0 * wp; m.Stock = 1e6; m.TargetStock = 10; m.LastDemand = 10; m.LastProduced = 1e5; }
-                    else if (buyer is null && r.Tier != RegionTier.Colonial) { m.Price = 8.0 * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 500; m.LastProduced = 0; buyer = r; }
-                    else { m.Price = wp; m.Stock = 0; m.TargetStock = 0; }
-                }
-                foreach (var n in sim.Nations) { n.World.Year = 1800; n.World.Quarter = 1; }
-                sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-                var (rows, fills, iv, tb) = Instruments.ScopeXGet(sim);
-                res.Add((frac, rows, fills, iv, tb));
+                var m = r.Markets[g]; m.LastDemand = 0; m.LastProduced = 0; m.LastExport = 0; m.LastImport = 0; m.PrevImport = 0; m.PrevExport = 0; m.LastShortage = 0;
+                if (ReferenceEquals(r, seller)) { m.Price = frac * 8.0 * wp; m.Stock = 1e6; m.TargetStock = 10; m.LastDemand = 10; m.LastProduced = 1e5; }
+                else if (buyer is null && r.Tier != RegionTier.Colonial) { m.Price = 8.0 * wp; m.Stock = 0; m.TargetStock = 50; m.LastDemand = 500; m.LastProduced = 0; buyer = r; }
+                else { m.Price = wp; m.Stock = 0; m.TargetStock = 0; }
             }
-            finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+            foreach (var n in sim.Nations) { n.World.Year = 1800; n.World.Quarter = 1; }
+            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+            res.Add((frac, sim.CostTotals()[CostLedger.ClearingFills], buyer!.Markets[g].LastImport));
         }
-        string dump = string.Join(" | ", res.Select(r => $"{r.Frac:0.000}:{r.Fills}/{r.Invalid}/{r.ToBest}"));
-        Assert.All(res, r => Assert.True(r.Invalid <= r.Fills && r.ToBest <= r.Fills, "列の整合 " + dump));
-        Assert.True(res.Any(r => r.Fills >= 1 && r.Invalid == 0 && r.ToBest >= 1), "安い売り手で無効 0・最良が替わる充填が現れない " + dump);
-        Assert.True(res.Any(r => r.Fills >= 1 && r.Invalid == r.Fills), "着値が自州価格以上の売り手が無効として数えられていない " + dump);
+        string dump = string.Join(" | ", res.Select(r => $"{r.Frac:0.000}:{r.Fills}/{r.Imp:0.###}"));
+        Assert.True(res.Any(r => r.Fills >= 1 && r.Imp > 1e-9), "安い売り手から買えていない " + dump);
+        Assert.True(res.Any(r => r.Fills >= 1 && r.Imp <= 1e-9), "充填は走ったのに成約しない帯（着値が自州価格以上）が現れない " + dump);
         var cheap = res.Where(r => r.Fills >= 1).OrderBy(r => r.Frac).First();
-        Assert.Equal(0L, cheap.Invalid);
+        Assert.True(cheap.Imp > 1e-9, "最も安い売り手から成約していない " + dump);
         var dear = res.Where(r => r.Fills >= 1).OrderByDescending(r => r.Frac).First();
-        Assert.True(dear.Invalid >= 1 && dear.Invalid == dear.Fills, "最も高い売り手の充填は全て無効 " + dump);   // 最良が替わる充填（toBest）には無効な売り手が最初の候補のときも入る＝候補表が空のときの最初の 1 人
+        Assert.True(dear.Imp <= 1e-9, "最も高い売り手の充填は成約しない（着値が自州価格以上） " + dump);
+        // 成約する frac は安い側の連続した帯（着値は売り手の値段に単調＝高い側で買えて安い側で買えない frac は無い）
+        bool seenNoDeal = false;
+        foreach (var r in res.OrderBy(x => x.Frac))
+        {
+            if (r.Imp <= 1e-9) seenNoDeal = true;
+            else Assert.False(seenNoDeal, $"frac {r.Frac:0.000}：安い側で成約しないのに高い側で成約している " + dump);
+        }
+        // 自州価格以上の売り手（frac≧1）からは買わない
+        Assert.All(res.Where(r => r.Frac >= 1.0), r => Assert.True(r.Imp <= 1e-9, $"frac {r.Frac:0.000}：売り手の値段が自州価格以上なのに買っている " + dump));
     }
 
     private static Region MerchBoard(MultiNationSim sim, double merchantSav, double artisanSav, double workerSav)

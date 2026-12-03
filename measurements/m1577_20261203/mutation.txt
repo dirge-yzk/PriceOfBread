@@ -1,0 +1,9 @@
+# (1577) c178tb 突然変異（使い捨ての木＝c178tb の先端 016546eaa の写し・台本 scripts/instruments/c178tb/mut_tb.py）鍵・書き換え・結果・走らせた試験の数・赤になった試験
+mu1	BuyPriceQty を旧の式（目標と在庫の項なし）へ戻す	赤	13	BuyPriceQtyCopyTests.買い手の値段の量の入口は試験の中の写しの式と同じ値を返す ; CapSkipSellerPotentialTests.T1_容量0で飛ばした売り手の潜在量は旗1でその行の量になり旗0では0 ; CapSkipSellerPotentialTests.T3_計器は同じ盤面で旧と新を両方数え旗1の足した量は影と一致 ; CapSkipSellerPotentialTests.T4_同じ行の2人目の容量0の売り手は行の残りの量だけ ; CapSkipSellerPotentialTests.T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない ; CapSkipSellerPotentialTests.T7_計器の引く前の未充足は旗0の同じ盤面のBの側の未充足と一致する ; TradeBuyFillsStockGapTests.L1a_1回の清算で在庫の目標まで買う(a1: ; TradeBuyFillsStockGapTests.L1b_売り手2つで着いた量を1度だけ引く(a1: ; TradeBuyFillsStockGapTests.L2_月の輪で在庫が目標へ寄る
+mu3	BuyPriceQty が輸入も引く（2 度引き）	赤	13	BuyPriceQtyCopyTests.買い手の値段の量の入口は試験の中の写しの式と同じ値を返す ; TradeBuyFillsStockGapTests.L1b_売り手2つで着いた量を1度だけ引く(a1:
+mu2a	番の標本の行の重み potW＝idleN を idleN+1 へ	赤	11	ClearingThrottleScanTests.番の標本の行はN倍で記帳され他の行は重み1で両端の和が合う
+mu2c	覚えが尽きた時の探し直しを外す	赤	11	ClearingScopePriceTests.覚えの売り手が少しだけ売って尽きたら全ての売り手を探し直し残りを買う
+mu2d	着値が自州価格以上の売り手を除く門を外す	赤	11	ClearingFillInstrumentTests.T3_着値が自州価格以上の売り手からは買わず安い売り手からだけ買う
+mu2b	単価の上限を自州価格 lp から 0.5×lp へ（覚えで絞った行の単価が自州価格へ寄らない）	赤	11	ClearingScopePriceTests.覚えで絞った行は単価が自州価格へ寄り覚えの無い月の行は次善の着値で払う
+# 注：mu2b の最初の形（次善が無い時の単価を lp から最良の着値へ）は緑＝覚えで絞った行にも次善の候補（着値が自州価格以上の売り手）が残り、その枝へ入らない（等価な書き換え）。単価の上限を 0.5×lp にした形（上の行）で赤を確かめた。
+# 事前登録の μ1＝mu1・μ2＝mu2a〜mu2d（移した 3 本が見るエンジンの量を 1 行ずつずらす）・μ3＝mu3

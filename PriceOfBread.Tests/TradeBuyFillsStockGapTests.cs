@@ -8,6 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1516) c168lk 旗 TradeBuyFillsStockGap の単体の機構の試験（2 回目・(1501) c165lk の試験の写し・事前登録 measurements/m1501_20261201_prereg_lk.txt と追記 D〔measurements/m1516_20261202_prereg_lk2.txt〕の L1・L2）。
 /// 2 回目の盤面＝m1515（旗 TargetStockByDemand 1＝目標＝TargetStockBuffer×需要）＝買い手の目標は試験の中で需要に比例させて置く（L1a・L1b）。L2 は値の式（MarketFlow）が目標を置く。
+/// ★(1577) c178tb：旗 TradeBuyFillsStockGap は焼き込んだ（旧の式の側は消えた）。この試験は新の式の機構の番人。
 /// 旧：清算の買いの値段の量 xPrice＝需要×(rpT÷unitA)^2ε−(産出の見込み＋この清算の輸入)＝在庫の目標の項が無い（目標−在庫は xNeed にだけあり min で捨てられる）。
 /// 新：xPrice＝目標−在庫＋需要×(rpT÷unitA)^2ε−産出の見込み（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない）。
 /// 盤面＝ClearingScopeTests.Board（英仏の世界・英の港の州が売り手・買い手は 1 州・他の財は動かない）。期待値は試験の中で市場の欄から組む（エンジンの関数を呼ばない）。
@@ -16,10 +17,10 @@ public class TradeBuyFillsStockGapTests
 {
     private sealed record Bd(MultiNationSim Sim, int G, List<Region> Sellers, Region Buyer, World Bw);
 
-    private static Bd Make(double gap, double a1, int nSellers)
+    private static Bd Make(double a1, int nSellers)
     {
-        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(nSellers, c => { c.TradeBuyFillsStockGap = gap; c.TradeBuyBySupplyCurve = a1; }, nBuyers: 1);
-        foreach (var n in sim.Nations) { n.World.Coef.TradeBuyFillsStockGap = gap; n.World.Coef.TradeBuyBySupplyCurve = a1; }
+        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(nSellers, c => c.TradeBuyBySupplyCurve = a1, nBuyers: 1);
+        foreach (var n in sim.Nations) { n.World.Coef.TradeBuyBySupplyCurve = a1; }
         ClearingScopeTests.SetCalendar(sim, 1800, 1);
         Assert.Single(buyers);
         var buyer = buyers[0];
@@ -39,13 +40,13 @@ public class TradeBuyFillsStockGapTests
     private static void Clear(Bd b) => b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
 
     /// <summary>L1a：売り手 1 つ（厚い）・買い手は産出 0・在庫 0・目標＝TargetStockBuffer×需要（500）・需要 500・値段は参照の約 8 倍。1 回の清算の輸入＝入手率×(目標−前の在庫＋需要×(rpT÷lp)^2ε)。
-    /// 旗 0 は 入手率×需要×(rpT÷lp)^2ε だけ（目標の分 500×入手率 が欠ける）で赤。A-1 の両側で同じ。</summary>
+    /// 旧の式（旗は (1577) で焼き込み済み）は 入手率×需要×(rpT÷lp)^2ε だけ（目標の分 500×入手率 が欠ける）で赤。A-1 の両側で同じ。</summary>
     [Theory]
     [InlineData(1.0)]
     [InlineData(0.0)]
     public void L1a_1回の清算で在庫の目標まで買う(double a1)
     {
-        var b = Make(1.0, a1, 1);
+        var b = Make(a1, 1);
         var m = b.Buyer.Markets[b.G];
         m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand;   // (1516) m1515 の盤面＝目標は需要に比例（Board の 50 は旧の床の盤面の字）
         double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), r = Ratio(b);
@@ -63,13 +64,13 @@ public class TradeBuyFillsStockGapTests
     }
 
     /// <summary>L1b：売り手 2 つ（各 7 だけ売れる）・需要 10・目標＝TargetStockBuffer×需要・在庫 0。1 つ目の成約の後の X は〈目標＋需要×(rpT÷lp)^2ε−着いた後の在庫〉。
-    /// 期待＝q1＋q2（q1＝min(7, 入手率×(目標＋需要の項))・q2＝min(7, 入手率×(目標＋需要の項−q1))）。輸入を 2 度引く誤り（μ2）は q2 が 0 になって赤。旗 0 は需要の分しか買わず赤。</summary>
+    /// 期待＝q1＋q2（q1＝min(7, 入手率×(目標＋需要の項))・q2＝min(7, 入手率×(目標＋需要の項−q1))）。輸入を 2 度引く誤り（μ2）は q2 が 0 になって赤。旧の式は需要の分しか買わず赤。</summary>
     [Theory]
     [InlineData(1.0)]
     [InlineData(0.0)]
     public void L1b_売り手2つで着いた量を1度だけ引く(double a1)
     {
-        var b = Make(1.0, a1, 2);
+        var b = Make(a1, 2);
         var m = b.Buyer.Markets[b.G];
         m.LastDemand = 10; m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand; m.Stock = 0;   // (1516) m1515 の盤面＝目標は需要に比例（1 回目は需要 1e-6・目標 10＝旧の床の盤面）
         double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b), ts = m.TargetStock, dP = m.LastDemand * Math.Pow(r, 2 * eps);   // 値段の量の需要の項（買い手の値段 lp で読む）
@@ -88,20 +89,20 @@ public class TradeBuyFillsStockGapTests
 
     /// <summary>L2：作り手の居ない州・家計の需要（値の効き＝需要0×(rpT÷値段)^ε）・売り手 1 つ（厚い・値段は固定）で、値の式（MarketFlow.StepDay を 10 日×3）→締め（需要の分を使う・輸入の記帳を 0）→清算 を 24 か月回す。
     /// 期待：どの月も清算の後の在庫≧(1−入手率)×締めの後の在庫＋入手率×目標（買いが目標まで届く）・どの月も清算の後の在庫≦締めの後の在庫＋入手率×max(0, 目標＋需要×(rpT÷lp)^2ε−締めの後の在庫)（値段の量の上界＝μ1 のように xNeed まで買い進む形を拾う・事前登録の追記 A）・24 か月目の締めの後の在庫÷目標が [0.5, 2]。
-    /// 旗 0 は 1 か月目の清算の後の在庫が 入手率×需要×(rpT÷lp)＝目標の約 1/8 で赤。今の盤面に月の輪を回す道具は無い（TradeClearingBoardTests.RunIns は世界を丸ごと回す）＝最小の輪をここで組む。</summary>
+    /// 旧の式は 1 か月目の清算の後の在庫が 入手率×需要×(rpT÷lp)＝目標の約 1/8 で赤。今の盤面に月の輪を回す道具は無い（TradeClearingBoardTests.RunIns は世界を丸ごと回す）＝最小の輪をここで組む。</summary>
     [Fact]
     public void L2_月の輪で在庫が目標へ寄る()
     {
-        var (fills, over, endRatio, firstAfter) = Loop(1.0);
+        var (fills, over, endRatio, firstAfter) = Loop();
         Assert.Equal(0, over);   // 値段の量の上界を超えた月の数
         Assert.True(fills == 24, $"清算の後の在庫が目標に届かない月がある（届いた月 {fills}/24・1 か月目の清算の後の在庫÷目標 {firstAfter:F3}）");
         Assert.InRange(endRatio, 0.5, 2.0);
     }
 
-    /// <summary>L2 の輪（旗を引数で受ける）。返す値＝清算の後の在庫が下界に届いた月の数・上界を超えた月の数・24 か月目の締めの後の在庫÷目標・1 か月目の清算の後の在庫÷目標。</summary>
-    internal static (int fills, int over, double endRatio, double firstAfter) Loop(double gap)
+    /// <summary>L2 の輪。返す値＝清算の後の在庫が下界に届いた月の数・上界を超えた月の数・24 か月目の締めの後の在庫÷目標・1 か月目の清算の後の在庫÷目標。</summary>
+    internal static (int fills, int over, double endRatio, double firstAfter) Loop()
     {
-        var b = Make(gap, 1.0, 1);
+        var b = Make(1.0, 1);
         var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G];
         double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), d0 = m.LastDemand;
         double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;

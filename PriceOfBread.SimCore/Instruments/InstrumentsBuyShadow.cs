@@ -343,14 +343,14 @@ public static partial class Instruments
     internal sealed class T1RowAcc
     {
         public bool Open; public T1N? N;
-        public double P, D, TS, S0, I0, Tol;
+        public double P, D, TS, S0, Tol;
         public int Deals, DealsX; public double Y, YX, E, EX;
         public bool AnyEng, AnyIns; public double MinQEng, MinQIns, YshMax, YshMin, YA1InsMax;
     }
 
-    internal static void T1AccBegin(T1RowAcc r, T1N n, double p, double d, double ts, double s0, double i0)
+    internal static void T1AccBegin(T1RowAcc r, T1N n, double p, double d, double ts, double s0)
     {
-        r.Open = true; r.N = n; r.P = p; r.D = d; r.TS = ts; r.S0 = s0; r.I0 = i0;
+        r.Open = true; r.N = n; r.P = p; r.D = d; r.TS = ts; r.S0 = s0;
         r.Tol = T1TolRel * System.Math.Max(p, d) + T1TolAbs;
         r.Deals = 0; r.DealsX = 0; r.Y = 0; r.YX = 0; r.E = 0; r.EX = 0; r.AnyEng = false; r.AnyIns = false;
         r.MinQEng = double.PositiveInfinity; r.MinQIns = double.PositiveInfinity;
@@ -358,20 +358,20 @@ public static partial class Instruments
     }
 
     /// <summary>成約 1 本。qEng＝エンジンの Q（旗 0 は NaN）・qIns＝計器の Q（作れない成約は NaN）・pow2e＝(rpT÷unitA)^{2ε}・rootE＝(rpT÷u′)^ε（作れない成約は NaN）。
-    /// 影の天井 Y_sh＝min(D·pow2e − P − I0, TS + D·max(1, rootE) − P − S0)（gapOn＝旗 TradeBuyFillsStockGap 1 は値段の側が TS＋D·pow2e−P−S0）・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
-    internal static void T1AccDeal(T1RowAcc r, double qA, bool cross, double qEng, double qIns, double pow2e, double rootE, bool gapOn = false)   // (1516) gapOn＝旗 TradeBuyFillsStockGap 1＝値段の側の天井は TS＋D·pow2e−P−S0（エンジンの xPrice の写し）
+    /// 影の天井 Y_sh＝min(TS + D·pow2e − P − S0, TS + D·max(1, rootE) − P − S0)（第 1 項はエンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
+    internal static void T1AccDeal(T1RowAcc r, double qA, bool cross, double qEng, double qIns, double pow2e, double rootE)
     {
         if (!r.Open || r.N is null) return;
         double y = r.Y;
         if (!double.IsNaN(pow2e) && !double.IsNaN(rootE))
         {
-            double ysh = System.Math.Min(gapOn ? r.TS + r.D * pow2e - r.P - r.S0 : r.D * pow2e - r.P - r.I0, r.TS + r.D * System.Math.Max(1.0, rootE) - r.P - r.S0);
+            double ysh = System.Math.Min(r.TS + r.D * pow2e - r.P - r.S0, r.TS + r.D * System.Math.Max(1.0, rootE) - r.P - r.S0);
             if (double.IsFinite(ysh)) { if (ysh > r.YshMax) r.YshMax = ysh; if (ysh < r.YshMin) r.YshMin = ysh; }
             double e = qA - System.Math.Max(0.0, ysh - y);
             if (e > r.Tol) { r.E += e; if (cross) r.EX += e; }
             if (!double.IsNaN(qIns))
             {
-                double ya1 = System.Math.Min(gapOn ? r.TS + r.D * pow2e - qIns - r.S0 : r.D * pow2e - qIns - r.I0, r.TS + r.D * rootE - qIns - r.S0);
+                double ya1 = System.Math.Min(r.TS + r.D * pow2e - qIns - r.S0, r.TS + r.D * rootE - qIns - r.S0);
                 if (ya1 > r.YA1InsMax) r.YA1InsMax = ya1;
             }
         }
@@ -451,7 +451,7 @@ public static partial class Instruments
         var st = T1States.GetValue(mk, _ => new T1State());
         var a = T1NOf(st, w); var c = w.Coef;
         double ts = m.TargetStock, d = m.LastDemand, p = m.LastProduced, s = m.Stock, q = p;
-        T1AccFlush(st.Acc); T1AccBegin(st.Acc, a, p, d, ts, s, m.LastImport);   // (1172) 前の行を閉じて今の行を開く（成約の前の値）
+        T1AccFlush(st.Acc); T1AccBegin(st.Acc, a, p, d, ts, s);   // (1172) 前の行を閉じて今の行を開く（成約の前の値）
         bool oldSkip = !(ts + d - p - s > 0);
         a.Rows++; if (oldSkip) a.OldSkip++;
         bool small = d < c.TargetStockFloor; if (small) a.SmallD++;
@@ -477,8 +477,8 @@ public static partial class Instruments
             if (oldSkip && !(ubBb > 0) && ubA1 > 0)
             {
                 st.CurPop = true; a.PopA++; if (small) a.PopASmallD++;
-                double pxUb = c.TradeBuyFillsStockGap > 0 ? ts + d * System.Math.Pow(rpT / um, 2.0 * c.PriceElasticity) - q - s : d * System.Math.Pow(rpT / um, 2.0 * c.PriceElasticity) - (q + m.LastImport);   // (1516) 旗 1 は TS＋D×(rpT÷u_min)^{2ε}−Q−S
-                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦D×(rpT÷u_min)^{2ε}−(Q(u_min)＋I)・(1516) 旗 TradeBuyFillsStockGap 1 は TS＋D×(rpT÷u_min)^{2ε}−Q−S）
+                double pxUb = ts + d * System.Math.Pow(rpT / um, 2.0 * c.PriceElasticity) - q - s;   // (1516) TS＋D×(rpT÷u_min)^{2ε}−Q−S
+                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦TS＋D×(rpT÷u_min)^{2ε}−Q(u_min)−S）
                 double hA = System.Math.Min(ubA1, pxUb); if (hA > 0) a.ExcessQtyInsPopA += hA;   // (1172) ρ_ins の popA の行の上側（越境と国内に分けない）
             }
             st.CurUMin = um;   // (1159) 下界の番人 uBelowMin が成約ごとに読む
@@ -520,7 +520,7 @@ public static partial class Instruments
         double root = System.Math.Pow(rpT / u, c.PriceElasticity);
         double ph = T1PHat(r, g, c, u / fx);
         double q = System.Math.Min(m.LastProduced, ph); if (!(q >= 0)) q = m.LastProduced;
-        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? System.Math.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root, c.TradeBuyFillsStockGap > 0);   // (1172)・(1516) 旗に従う天井
+        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? System.Math.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root);   // (1172)
         if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ) { a.SelfDiff++; double rel = System.Math.Abs(q - engQ) / System.Math.Max(1e-300, System.Math.Abs(engQ)); if (rel > a.SelfMaxRel) a.SelfMaxRel = rel; } }
         double ub = m.TargetStock + m.LastDemand * root - q;
         double eAbs = m.Stock - ub, den = System.Math.Max(m.LastDemand, m.TargetStock);
