@@ -115,3 +115,10 @@
 == 13. 他の線との重なり（㉞）==
 - gs：EconomyStep.cs・p02 の :41 の隣・GridShareIntoElecFillTests。sc：World.cs・p08・IndustrializationReaderTests.cs:115・BuildingGoodBundleTests。rt：InstrumentsTests ほか。zf：filters.sh・flag_life.py・FlagLifeTableTests。
 - 同じファイルで行が別：p02（gs :41・fi :60 の次）・IndustrializationReaderTests（sc :115・fi :132〜:146）・DormantIdentityTests・flag_life.tsv（各線の行）。重なる行 0〈予言〉。
+
+== ★2026-12-03 追記（器と試験と突然変異のコミットの後・前半の担当・門は変えない）==
+- 器 4115d0a5a・試験 02e4fb7f3。突然変異の結果 measurements/m1558_20261203/mutation.txt：μ1→T1 赤・μ2→T2 赤・μ3→T1 赤（旗 0 の対照）。
+- 紙の予言の外れ（記録）：μ1・μ3 で T2 も赤と予言したが緑。英国の開幕は landRoom の上げ約 0.205・工業化度 4 は首都の州だけ（avgInd の上がり約 0.94）＝床に届かない。
+  T2 の働きは識字の項（μ2）を拾うことで、工業化の項の突然変異は T1 が拾う＝門は変えない（結果の後に門を変えていない）。
+- 盤面の実測（突然変異の出力から）：英国の開幕で旗 0 の出生率 工業化度 0（首都）1.0570・4（首都）0.9163／旗 1 は 1.0570 の側（T1 緑）。
+- 試験の書き換え（★(743)・㉜ の改め）：IndustrializationReaderTests.cs J8 の `f4 < f0`（旧の規則の番人）を T1 の旗 0 の対照へ移し、旗 1 の等式と T2 を足した（試験の数 +1）。
