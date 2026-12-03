@@ -54,40 +54,64 @@ public class TradeClearingTests
         return (sim, gd.Id, seller, seller2, buyers);
     }
 
-    /// <summary>(1175) 旗 PriceLawSeesExports を焼いた後の番人：同じ需給の財で、前の月の輸出が大きい世界は値段が同じか高い（輸出は需給差の需要の側に映る）。
-    /// 期待は式でなく向き（需要が多い側の値段が低くならない）と、輸出が 0 の世界と食い違うこと。</summary>
-    [Fact]
-    public void 輸出は値段の法の需要の側に映る_輸出が多い世界の値段は低くならず食い違う()
+    /// <summary>(1592) c181im 旗 <see cref="Coefficients.PriceSupplyCapWithExport"/> の盤面：英の 1 州の役務と労働でない全ての財に同じ需給を置く。
+    /// <paramref name="stock"/>＝清算の後の備蓄（輸出 <paramref name="export"/> は既に引かれた後）。<paramref name="noGap"/>＝在庫の項の速さ 0（gap は清算の後の備蓄を読む＝供給の項だけを比べる）。</summary>
+    private static Simulation ExportBoard(double produced, double demand, double stock, double export, double cap, bool noGap)
     {
-        Simulation Make(double export)
+        var s = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        s.Run(2);
+        s.World.Coef.PriceSupplyCapWithExport = cap;
+        if (noGap) s.World.Coef.PriceAdjustSpeed = 0;
+        var r = s.World.Region;
+        foreach (var good in r.EnsureLiveGoods())
         {
-            var s = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-            s.Run(2);
-            var r = s.World.Region;
-            foreach (var good in r.EnsureLiveGoods())
-            {
-                if (good.Tier == GoodTier.Service || Catalog.IsLaborGood(good.Id)) continue;
-                var m = r.Markets[good.Id];
-                m.FlowAsleep = false;
-                m.Price = good.RefPrice * r.PriceLevel; m.LastDemand = 10.0; m.LastProduced = 10.0; m.LastImport = 0; m.LastSold = 10.0; m.Stock = 0;
-                m.LastExport = export;
-            }
-            return s;
+            if (good.Tier == GoodTier.Service || Catalog.IsLaborGood(good.Id)) continue;
+            var m = r.Markets[good.Id];
+            m.FlowAsleep = false;
+            m.Price = good.RefPrice * r.PriceLevel; m.LastDemand = demand; m.LastProduced = produced; m.LastImport = 0; m.LastSold = demand; m.Stock = stock;
+            m.LastExport = export;
         }
-        var a = Make(0.0); var b = Make(1000.0);
+        return s;
+    }
+
+    /// <summary>輸出のある世界 a と無い世界 b を StepDay(10) で 1 回動かした値段の組（役務と労働でない財）。</summary>
+    private static List<(int gi, double pa, double pb)> StepPair(Simulation a, Simulation b)
+    {
         MarketFlow.StepDay(a.World.Region, a.World.Coef, 10, null, true);
         MarketFlow.StepDay(b.World.Region, b.World.Coef, 10, null, true);
-        int differ = 0, checkedN = 0;
+        var o = new List<(int, double, double)>();
         foreach (var good in a.World.Region.EnsureLiveGoods())
         {
             if (good.Tier == GoodTier.Service || Catalog.IsLaborGood(good.Id)) continue;
-            double pa = a.World.Region.Markets[good.Id].Price, pb = b.World.Region.Markets[good.Id].Price;
-            checkedN++;
-            Assert.True(pb >= pa, $"輸出が多い世界の値段が低い gi={good.Id} {pb} < {pa}");
-            if (pb > pa) differ++;
+            o.Add((good.Id, a.World.Region.Markets[good.Id].Price, b.World.Region.Markets[good.Id].Price));
         }
-        Assert.True(checkedN >= 20, $"調べた財が少ない {checkedN}");
-        Assert.True(differ >= 1, "輸出の項が値段に届いていない");
+        Assert.True(o.Count >= 20, $"調べた財が少ない {o.Count}");
+        return o;
+    }
+
+    /// <summary>(1592) c181im（(1175) の番人〈輸出は値段の法の需要の側に映る〉の書き換え・㉜）：値の式の供給の上限は需要の側と同じ D＋X。
+    /// (a) 配れる量（産出＋輸出の前の備蓄）が需要と輸出を覆う州は、輸出の有無で値段が同じ（輸出は需要の側にも供給の側にも同じ量で入る）。旧の上限 D では輸出のある世界が高い＝旗 0 で赤。
+    /// 盤面 a1＝(1175) の盤面のまま（産出 10・需要 10・清算の後の備蓄 0・輸出 1000 と 0＝gap が同じ）。盤面 a2＝輸出の前の備蓄 1000 を揃える（輸出の世界の備蓄は 0）・在庫の項の速さ 0。</summary>
+    [Fact]
+    public void 輸出の上限_配れる量が需要と輸出を覆えば輸出の有無で値段は同じ()
+    {
+        foreach (var (nm, sa, sb, noGap) in new[] { ("a1", 0.0, 0.0, false), ("a2", 0.0, 1000.0, true) })
+        {
+            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 10, sa, 1000, 1, noGap), ExportBoard(10, 10, sb, 0, 1, noGap)))
+                Assert.True(System.Math.Abs(pa / pb - 1) <= 1e-9, $"{nm} 旗 1：輸出のある世界の値段 {pa:R} が無い世界 {pb:R} と違う gi={gi}");
+            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 10, sa, 1000, 0, noGap), ExportBoard(10, 10, sb, 0, 0, noGap)))
+                Assert.True(pa > pb * (1 + 1e-3), $"{nm} 対照：旗 0（上限 D）で輸出のある世界の値段 {pa:R} が無い世界 {pb:R} より高くない gi={gi}（試験の前提が崩れた）");
+        }
+    }
+
+    /// <summary>(1592) c181im (b) 配れる量が需要と輸出に足りない州（産出 10＋輸出の前の備蓄 40＜需要 100＋輸出 30）：輸出のある世界の値段が高い（輸出は需要の側に映る＝(1175) の番人が守っていた性質）。
+    /// 2 つの世界は輸出の前の備蓄を揃える（輸出の世界の清算の後の備蓄は 10）・在庫の項の速さ 0（供給の項だけを比べる）。旗 0 と 1 の両方で成り立つ（窓の内では上限が効かない）。</summary>
+    [Fact]
+    public void 輸出は値段の法の需要の側に映る_配れる量が足りなければ輸出のある世界の値段が高い()
+    {
+        foreach (double cap in new[] { 1.0, 0.0 })
+            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 100, 10, 30, cap, true), ExportBoard(10, 100, 40, 0, cap, true)))
+                Assert.True(pa > pb * (1 + 1e-6), $"旗 {cap}：輸出のある世界の値段 {pa:R} が無い世界 {pb:R} より高くない gi={gi}");
     }
 
     [Fact]
