@@ -443,7 +443,7 @@ public sealed class MultiNationSim
         WarmupTech(_coef.StartWarmupTechIterations);
         // ここでは世界の解禁の和（需要の門）を配るだけ。〔履歴 MultiNationSim.cs#50〕
         ShareWorldDiscovered();
-        OpenForces();
+        Diplomacy.OpenGame(_coef);
         // 助走の直後（流れの値が出そろった盤面）で 1 度だけ取り直す（純関数・乱数なし）。〔履歴 MultiNationSim.cs#51〕
         Diplomacy.ComputeRanks(_coef);
         RebaselineInvariants();
@@ -453,7 +453,6 @@ public sealed class MultiNationSim
     /// <summary>
     /// 新しい表は無い。〔履歴 MultiNationSim.cs#52〕
     /// </summary>
-    private void OpenForces() => Diplomacy.OpenGame(_coef);
 
     /// <summary>
     /// 全ての国の接触を先に求めてから判定する（判定の順で他国の接触が変わらない）。〔履歴 MultiNationSim.cs#53〕
@@ -1202,16 +1201,6 @@ public sealed class MultiNationSim
         return paid;
     }
 
-    /// <summary>
-    /// 導出：律速率＝min(1, cap÷potential)・cap＝船腹の実効＋PortCapToThroughput×PortCapacity（加法的＝BilateralMarket）。〔履歴 MultiNationSim.cs#131〕
-    /// </summary>
-    internal static double PortCapitalNeed(Region r, Coefficients c, double lostCapacity)
-    {
-        if (!(c.PortCapToThroughput > 0)) return 0;
-        double units = (c.PortCongestionTarget - r.LastTradeThrottle) * r.LastTradePotential / c.PortCapToThroughput + lostCapacity;
-        return units > 0 ? units * c.PortBuildCostPerUnit : 0;   // 否定形＝NaN は払わない
-    }
-
     // 保存：投資（資本家貯蓄＋国庫）→ 港の州の労働の④（建設の工賃＝StepCanals と同じ・BaseMoney不変）。〔履歴 MultiNationSim.cs#132〕
     private void StepPorts()
     {
@@ -1231,7 +1220,7 @@ public sealed class MultiNationSim
                 if (_calendarFrozen || !techOk || r.LastTradeThrottle >= _coef.PortCongestionTarget) continue;   // ★助走：港湾も「年月をかけて広がる」能力＝凍結
                 if (r.InvestorPopIndex < 0 || r.InvestorPopIndex >= r.Pops.Count) continue;
                 var ip = r.Pops[r.InvestorPopIndex];
-                double need = Instruments.On ? PortCapitalNeed(r, _coef, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
+                double need = Instruments.On ? Instruments.PortCapitalNeed(r, _coef, capBeforeDecay - r.PortCapacity) : double.NaN;   // need〔履歴 MultiNationSim.cs#137〕
                 double cCap = _coef.PortInvestFrac.Value * Math.Max(0, ip.Savings.Value);          // 資本家ルート
                 double cState = w.PortStateRequest(r, natThr) * w.FiscalFundingRatio.Value;   // cState〔履歴 MultiNationSim.cs#138〕
                 double invest = cCap + cState;

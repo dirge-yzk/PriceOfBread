@@ -10,10 +10,8 @@ public static class Fiscal
     {
         if (!w.FiscalEnabled) return;
         double payRate = w.FiscalFundingRatio.Value;
-        bool underLimit = w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+        bool underLimit = InterestUnderLimit(w, c);
         double gdp = w.GdpPerMonth.Value, nominalGdp = w.NominalOf(gdp);
-
-
 
         double revenue = 0;
         Instruments.LandsaleStep(w);
@@ -338,8 +336,11 @@ public static class Fiscal
         return b;
     }
 
+    private static bool InterestUnderLimit(World w, Coefficients c)
+        => w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+
     internal static bool BorrowGateOpen(World w, Coefficients c)
-        => !(w.BorrowCooldownMonths > 0) && !w.WarmupFrozen && w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+        => !(w.BorrowCooldownMonths > 0) && !w.WarmupFrozen && InterestUnderLimit(w, c);
 
     internal static double DevaluationAllowed(double room, double cap)
         => !(cap > 0) || !(room > cap) ? Math.Min(room, cap) : room;
