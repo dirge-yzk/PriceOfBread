@@ -578,12 +578,14 @@ public sealed class World
         if (!(amount > 0)) return 0;
         if ((from.Pops is not null && from.W is null) || (to.Pops is not null && to.W is null))
             throw new InvariantViolationException("移し方の1本：POP の側が国を名乗っていない（国 null・POP は台帳に載らない）");
+        double toTotal = double.NaN;   // (1575) S01-055 受け手の重みの和を 1 回求め、Pop.Distribute に渡す（同じ順に足す）
         if (to.Pops is { } tp)
         {
             double tw = 0;
             if (to.Weights is null) foreach (var p in tp) tw += p.Size;
             else foreach (var x in to.Weights) tw += x;
             if (tp.Count == 0 || !(tw > 1e-9)) return 0;   // 受け手不在＝動かさない（払い手に残る）
+            toTotal = tw;
         }
         double moved;
         if (from.Pops is { } fp)
@@ -597,7 +599,7 @@ public sealed class World
             from.W?.Pay(cat, -moved);   // 国庫（世界の外なら引く相手が無い）
         }
         double got = CrossFx(from.W, to.W, moved);   // 受け手の通貨の額（国をまたげば換算＝換算の1本）
-        if (to.Pops is { } rp) Pop.Distribute(rp, got, to.Weights, income);   // 受け手が居ることは上で確かめた＝配り切る（income＝所得にも書く）
+        if (to.Pops is { } rp) Pop.Distribute(rp, got, to.Weights, income, toTotal);   // 受け手が居ることは上で確かめた＝配り切る（income＝所得にも書く）
         else to.W?.Pay(toCat ?? cat, got);
         if (!ReferenceEquals(from.W, to.W))
         {

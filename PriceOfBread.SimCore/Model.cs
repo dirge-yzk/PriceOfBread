@@ -165,14 +165,15 @@ public sealed class Pop
         if (Instruments.On) { Instruments.Sav(from, Instruments.SavKind.CarryOut, -savings.Value); Instruments.Sav(to, Instruments.SavKind.CarryIn, savingsIn.Value); Instruments.CearnCarryDebt(to, debtIn.Value); }
     }
 
-    internal static double Distribute(List<Pop> pops, double amount, List<double>? weights = null, bool income = false)
+    internal static double Distribute(List<Pop> pops, double amount, List<double>? weights = null, bool income = false, double totalKnown = double.NaN)
     {
         if (!(Math.Abs(amount) > 0)) return 0;
         if (pops.Count == 0) return amount;
         if (PopWindow.Verify) PopWindow.GuardWrite("按分");
         if (weights is not null && weights.Count != pops.Count) throw new InvariantViolationException("按分：重みの数が受け手の数と違う（累計が額に届かず貨幣が消える）");
         double total = 0;
-        if (weights is null) foreach (var p in pops) total += p.Size;
+        if (!double.IsNaN(totalKnown) && !PopWindow.Verify) total = totalKnown;   // (1575) S01-055 呼び手（World.Transfer）が同じ並び・同じ順で求めた和
+        else if (weights is null) foreach (var p in pops) total += p.Size;
         else foreach (var x in weights) total += x;
         if (!(total > 1e-9)) return amount;
         // (1543) 取り分＝重みの累計の割合の差。累計は total と同じ順に足す＝最後は比 1 で upTo＝amount（配り切る）。
