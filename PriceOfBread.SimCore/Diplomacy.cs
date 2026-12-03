@@ -805,7 +805,6 @@ public sealed class Diplomacy
 
     public void Step(Coefficients c, int month)
     {
-        using var proj = new ProjectionStep(this);   // (1575) S06-087 歩の中だけ Projection を国の組ごとに 1 回求めて使い回す（歩の頭で空にする）
         _regPopStep = new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);   // (1575) S05-070 州の人口の和の表は歩の中だけ（歩の外は毎回数える）
         try { StepCore(c, month); }
         finally { _regPopStep = null; }
@@ -822,6 +821,7 @@ public sealed class Diplomacy
         // 経済を持つ国は軍/GDP/財庫を毎月同期（抽象的な外国は静的値のまま）
         SyncPowers(c);
         if (opening) OpeningNavalShares(c);
+        using var proj = new ProjectionStep(this);   // (1575) S06-087 歩の中だけ Projection を国の組ごとに 1 回求めて使い回す。開くのは同期（艦・軍・開幕の播種）の後＝同期の前の盤面を表に入れない
         StageTimer.Lap(ref lapD, StageTimer.DipSync);
 
         // MonthsPerQuarter〔履歴 Diplomacy.cs#117〕
@@ -3207,7 +3207,7 @@ public sealed class Diplomacy
         return ProjectionCore(x, y, c);
     }
 
-    /// <summary>(1575) S06-087 外交の歩（<see cref="Step"/> の 1 回）の Projection の表。歩の外は null（毎回求める）。歩の中で艦・戦争・州が動いても作り直さない（次の歩の頭で空にする）。セーブに載らない。</summary>
+    /// <summary>(1575) S06-087 外交の歩（<see cref="Step"/> の 1 回・同期の後から歩の終わりまで）の Projection の表。歩の外は null（毎回求める）。歩の中で艦・戦争・州が動いても作り直さない（次の歩の頭で空にする）。セーブに載らない。</summary>
     [System.NonSerialized] private Dictionary<long, double>? _projStep;
 
     /// <summary>(1575) 歩の表の器（using で閉じると前の値へ戻す）。開く時に新しい空の表を置く＝歩をまたいで持ち越さない。</summary>
