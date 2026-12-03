@@ -286,7 +286,7 @@ public class ReformPathTests
             w.Coef.MandateOverStockLegitPower = power; w.Coef.MandateWeight = 0.001;
             w.Legitimacy = 0.95; w.MandateSpentNew = 0; w.MandateSpent = 0; w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w);
             double cur = w.Tariff;
-            double next = (double)move.Invoke(null, new object[] { cur, Math.Max(0.0, cur - 0.4), w.Coef, w, PolicyAxis.Tariff, 1.0, true, false })!;
+            double next = (double)move.Invoke(null, new object[] { cur, Math.Max(0.0, cur - 0.4), w.Coef, w, PolicyAxis.Tariff, 1.0, true, false, null })!;   // (1575) Move の末に share（既定 null）が増えた
             return (w, cur, next);
         }
         Assert.True(PolicyPreferences.NetSupport(Board().World, PolicyAxis.Tariff, false) < 0, "テスト前提が崩れた：関税を下げる押しの純支持が負でない");
@@ -422,7 +422,7 @@ public class ReformPathTests
             w.Coef.MandateOverStockLegitPower = 2; w.Coef.MandateWeight = 0.001;
             w.Legitimacy = legit; w.MandateSpentNew = 0; w.MandateSpent = 0; w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w);
             double cur = w.Tariff;
-            double next = (double)move.Invoke(null, new object[] { cur, Math.Max(0.0, cur - 0.4), w.Coef, w, PolicyAxis.Tariff, 1.0, true, false })!;
+            double next = (double)move.Invoke(null, new object[] { cur, Math.Max(0.0, cur - 0.4), w.Coef, w, PolicyAxis.Tariff, 1.0, true, false, null })!;   // (1575) Move の末に share（既定 null）が増えた
             return (w, cur, next);
         }
         var rich = Run(0.95); var poor = Run(0.05);

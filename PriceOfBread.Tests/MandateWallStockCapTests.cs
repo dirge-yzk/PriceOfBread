@@ -106,7 +106,7 @@ public class MandateWallStockCapTests
                 if (!(net < -0.05)) continue;
                 w.MandateSpent = 0; w.MandateSpentNew = 0;
                 double cur = 0.5, target = inc ? 1.0 : 0.0;
-                MoveMethod.Invoke(null, [cur, target, c, w, axis, 1.0, true, false]);
+                MoveMethod.Invoke(null, [cur, target, c, w, axis, 1.0, true, false, null]);   // (1575) Move の末に share（列の器・既定 null）が増えた
                 if (!(w.MandateSpentNew > w.PoliticalCapitalMax * 2)) continue;   // 壁の一歩になっていない盤面は次を探す
                 found = true;
                 Assert.True(w.MandateSpent <= w.PoliticalCapitalMax * (1 + 1e-12), $"S（{w.MandateSpent}）が b（{w.PoliticalCapitalMax}）を超えた");
