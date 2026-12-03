@@ -622,6 +622,9 @@ public enum ThrottleBinding { None, Shipping, Rail, Port }
 
 public sealed class Region
 {
+    /// <summary>(1575) S11-051 財→売り手の候補の生産者（Producers の並び・PaySales が引く）。生産者の数か四半期が変われば作り直す。セーブに載らない。</summary>
+    [System.NonSerialized] internal List<Producer>?[]? SellerIdx;
+    [System.NonSerialized] internal int SellerIdxCount, SellerIdxStamp;
     public byte[]? RecipeTransitionFlags;
     public int Id;
     public string Name = "";

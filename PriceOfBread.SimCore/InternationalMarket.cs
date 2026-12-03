@@ -26,6 +26,25 @@ public sealed partial class InternationalMarket
     }
 
 
+    /// <summary>(1575) S11-051 州の財ごとの売り手の候補（GoodId が同じ生産者・Producers の並び）。生産者の数か四半期が変われば作り直す（州の欄・セーブに載らない）。
+    /// 財の番号が表の外なら全ての生産者を返す（旧の走査のまま）。</summary>
+    internal static List<Producer> SellerCandidates(Region rr, int goodId, World w)
+    {
+        var ps = rr.Producers;
+        int ng = Catalog.Goods.Length;
+        if (goodId < 0 || goodId >= ng) return ps;
+        int stamp = w.Year * 4 + w.Quarter;
+        var idx = rr.SellerIdx;
+        if (idx is null || idx.Length != ng || rr.SellerIdxCount != ps.Count || rr.SellerIdxStamp != stamp)
+        {
+            idx = new List<Producer>?[ng];
+            foreach (var pr in ps) if (pr.GoodId >= 0 && pr.GoodId < ng) (idx[pr.GoodId] ??= []).Add(pr);
+            rr.SellerIdx = idx; rr.SellerIdxCount = ps.Count; rr.SellerIdxStamp = stamp;
+        }
+        return idx[goodId] ?? NoProducers;
+    }
+    private static readonly List<Producer> NoProducers = [];
+
     internal static double PaySales((World? W, List<Pop>? Pops) from, Region? r, int goodId, double amount, World w, TreasuryCat cat = TreasuryCat.OtherIn, bool minted = false, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
     {
         if (!(amount > 0)) return 0;
@@ -36,7 +55,7 @@ public sealed partial class InternationalMarket
         for (int ri = 0; ri < nr; ri++)
         {
             var rr = r ?? w.Regions[ri];
-            foreach (var pr in rr.Producers)
+            foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051 州×財の売り手の候補の一覧から引く（売る条件は毎回確かめる）
                 if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.Output);
         }
         var to = new List<Pop>(); List<double>? wt = null;
@@ -47,7 +66,7 @@ public sealed partial class InternationalMarket
             for (int ri = 0; ri < nr; ri++)
             {
                 var rr = r ?? w.Regions[ri];
-                    foreach (var pr in rr.Producers)
+                    foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051
                 {
                     if (!Sells(pr, rr, goodId)) continue;
                     double amt = amount * (Math.Max(0, pr.Output) / totalOut);
