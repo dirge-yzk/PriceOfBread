@@ -151,8 +151,9 @@ public class PopulationInstrumentTests
         Instruments.Configure(dir, "フランス");
         try
         {
-            var sim = Make();
-            Instruments.Phase(sim, 1789UL, "open"); sim.StartWarmup(); Instruments.Phase(sim, 1789UL, "warm");
+            const ulong PSEED = 1791UL;   // ★(1569) c177s2 ㊴ 種の選び直し 1789→1791：前提〈窓 2 に実の戦死が無い〉は軌道に依る＝S2a のデータの木の種 1789 は窓 2〜4 に実の戦死 15 千人ずつ・種 1791 は基線とデータの両方の木で 6 窓とも 0（事前登録 m1569 §14・規則の検査は変えない）
+            var sim = Make(PSEED);
+            Instruments.Phase(sim, PSEED, "open"); sim.StartWarmup(); Instruments.Phase(sim, PSEED, "warm");
             var fr = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
             double inject0 = fr.WarDeadCumulative;
             try
@@ -162,11 +163,11 @@ public class PopulationInstrumentTests
                     sim.StepQuarter();
                     if (q == 1) fr.WarDeadCumulative += 7;   // 戦死の台帳へ直接足す（診断の欄・動学は読まない）＝窓ごとの差分で拾われるか
                     if (q == 3) fr.WarDeadCumulative += 3;
-                    Instruments.Quarter(sim, 1789UL, q);
+                    Instruments.Quarter(sim, PSEED, q);
                 }
             }
             finally { Instruments.Close(sim); }
-            var (h, rows) = Table(System.IO.Path.Combine(dir, "pop_s1789.tsv"));
+            var (h, rows) = Table(System.IO.Path.Combine(dir, "pop_s" + PSEED + ".tsv"));
             var mine = rows.Where(r => r[0] == "N" && r[4] == "フランス").ToList();
             Assert.Equal(6, mine.Count);
             double wantDead = fr.WarDeadCumulative - inject0;
@@ -179,7 +180,7 @@ public class PopulationInstrumentTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    private static MultiNationSim Make() => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], 1789UL, _ => new UtilityAgent());
+    private static MultiNationSim Make(ulong seed = 1789UL) => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], seed, _ => new UtilityAgent());
 
     private static List<long> Digest(MultiNationSim sim)
     {
