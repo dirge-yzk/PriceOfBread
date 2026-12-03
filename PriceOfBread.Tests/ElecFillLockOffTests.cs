@@ -75,32 +75,39 @@ public class ElecFillLockOffTests
         }
     }
 
+    /// <summary>電化の採算の内の盤面（電力を安く・解禁・発電の産出を大きく）。電化率を startFill に置き、送電の容量を gridCap に置く。</summary>
+    private static (World W, Region R) CheapElecBoard(double? lockV, double startFill, double gridCap)
+    {
+        var (w, r) = Sim(lockV);
+        int e = Catalog.ElectricityId;
+        void Know(int row)
+        {
+            if (row < 0) return;
+            if (w.Discovered is not null && row < w.Discovered.Length) w.Discovered[row] = true;
+            if (r.Discovered is not null && row < r.Discovered.Length) r.Discovered[row] = true;
+        }
+        foreach (var p in r.Producers)
+        {
+            p.ElecFill = startFill;
+            if (p.GoodId == e) { Know(p.DiscoveryRow); Know(p.OpenedByRow); }
+        }
+        var gen = r.Producers.Find(p => p.GoodId == e && p.SiteRow < 0 && !p.Bankrupt);
+        Assert.True(gen is not null, "前提：州 0 に電力の生産者が無い");
+        gen!.Output = 1e7;
+        Know(Catalog.DefaultDiscoveryRowOf(e));
+        r.Markets[e].Price = 1e-6;    // 電化の採算の内
+        r.ElecInfraFill = 0;          // 実効の容量＝GridCapacity
+        r.LastElecWant = 0;
+        r.GridCapacity = gridCap;
+        return (w, r);
+    }
+
     [Fact]
     public void T3_目標が上なら係数0と1で電化率がビットで同じ()
     {
         (World W, Region R) Ran(double lockV)
         {
-            var (w, r) = Sim(lockV);
-            int e = Catalog.ElectricityId;
-            void Know(int row)
-            {
-                if (row < 0) return;
-                if (w.Discovered is not null && row < w.Discovered.Length) w.Discovered[row] = true;
-                if (r.Discovered is not null && row < r.Discovered.Length) r.Discovered[row] = true;
-            }
-            foreach (var p in r.Producers)
-            {
-                p.ElecFill = 0;   // 目標（≧0）は今より上か同じ＝歩みは負にならない
-                if (p.GoodId == e) { Know(p.DiscoveryRow); Know(p.OpenedByRow); }
-            }
-            var gen = r.Producers.Find(p => p.GoodId == e && p.SiteRow < 0 && !p.Bankrupt);
-            Assert.True(gen is not null, "前提：州 0 に電力の生産者が無い");
-            gen!.Output = 1e7;
-            Know(Catalog.DefaultDiscoveryRowOf(e));
-            r.Markets[e].Price = 1e-6;    // 電化の採算の内
-            r.ElecInfraFill = 0;
-            r.LastElecWant = 0;
-            r.GridCapacity = double.MaxValue;
+            var (w, r) = CheapElecBoard(lockV, 0, double.MaxValue);   // 電化率 0＝目標（≧0）は今より上か同じ＝歩みは負にならない
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             return (w, r);
         }
@@ -116,5 +123,33 @@ public class ElecFillLockOffTests
             if (a > 0) n++;
         }
         Assert.True(n >= 3, $"対照の件数：電化率が上がった工場 {n} < 3");
+    }
+    /// <summary>(1564) 反証役の指摘（中）で足した：目標が 0 と今の値の間（送電の容量が望みの半分＝目標は配給率×1/2）。
+    /// 既定では電化率 1 から 1−FillInertia×(1−1/2) へ下がる（0 にも 1 にも行かない）。係数 1 なら 1 のまま＝赤。〈目標 0 の時だけ錠を外す〉実装（μ4）も赤。</summary>
+    [Fact]
+    public void T4_送電の容量が望みの半分なら既定で電化率が間まで下がる()
+    {
+        var (w0, r0) = CheapElecBoard(null, 1.0, double.MaxValue);   // 同じ盤面で望みを測る（望みは容量で削る前の量）
+        EconomyStep.Run(r0, w0.Coef, 1.0, w0.Bank, w0);
+        double want = r0.LastElecWant;
+        Assert.True(want > 0, $"前提：電力の望み {want} が 0");
+        var (w, r) = CheapElecBoard(null, 1.0, 0.5 * want);
+        var wasAwake = new bool[r.Producers.Count];
+        for (int i = 0; i < r.Producers.Count; i++)
+            wasAwake[i] = EconomyStep.SleepState(r, r.Producers[i], w.Coef) == 0;
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        Assert.True(System.Math.Abs(r.LastElecWant - want) <= 1e-9 * want, $"前提：望みが盤面ごとに違う（{r.LastElecWant}≠{want}）");
+        double fi = w.Coef.FillInertia.Value;
+        double expected = 1.0 - fi * (1.0 - 0.5);   // 目標＝配給率 1×送電の比 1/2
+        int mid = 0, stuck = 0;
+        for (int i = 0; i < r.Producers.Count; i++)
+        {
+            if (!wasAwake[i]) continue;
+            double f = r.Producers[i].ElecFill;
+            if (System.Math.Abs(f - expected) <= 1e-9) mid++;
+            if (f == 1.0) stuck++;
+        }
+        Assert.True(stuck == 0, $"電化率が 1 のまま下がらない生産者 {stuck}（目標が 0 と 1 の間で錠が残っている）");
+        Assert.True(mid >= 3, $"電化率が 1−FillInertia×1/2＝{expected} まで下がった生産者 {mid} < 3");
     }
 }
