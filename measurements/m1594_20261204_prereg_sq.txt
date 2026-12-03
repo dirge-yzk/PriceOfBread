@@ -34,3 +34,7 @@ m1594 事前登録（波181・線 c181sq・(1594)・恒等：高速化の残り�
 
 [4] 腕 Z の宣言：--tests-delta は +2 本（Sq1594FastPathTests）。.cost の件数の行は動かない。--grown-ok・--added-tables・--cost-allow は 0。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[追記 2026-12-04・腕の前]
+ c の置き場を変えた：EventLog を partial にし（Diplomacy.cs の 1 語だけ・行数は動かない）、入口と取り込み器は新しい PriceOfBread.SimCore/EventLogLine.cs に置く。理由＝Diplomacy.cs の SetDependency・RemoveDependency は [CallerLineNumber] の鍵を持つ＝行がずれると計器の表の鍵が変わる（Diplomacy.cs の行は 1 行も動かさない）。
+ InterestGroups.cs・Parliament.cs には鍵つきの口（GiveGold・Investors・PaySales・Procure・SetDependency・RemoveDependency・TakeGold・Transfer）の呼びが 0（grep）＝行がずれても鍵は動かない。
