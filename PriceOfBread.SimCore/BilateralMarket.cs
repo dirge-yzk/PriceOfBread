@@ -857,9 +857,8 @@ public sealed partial class InternationalMarket
             var costC = Cost; costC[CostLedger.ClearingRows] += buyers.Count;
             long nEvalLB = 0;
             bool lbAuditOn = LbAudit is not null;
-            long nSkipLB = 0;
             bool lbOn = c.TransportMargin >= 0 && weightAdd >= 0 && c.BlockadeStapleBias >= 0 && c.RiskLambda >= 0 && !LbOffForTest;
-            long nFill = 0, nInv = 0, nBest = 0;
+            long nFill = 0;
             foreach (var (t, lp) in buyers)
             {
                 if (ts is not null) ts.Row(tr[t].nation, g, tr[t].r, mktOf[t]);
@@ -872,7 +871,7 @@ public sealed partial class InternationalMarket
                     uint hh = idleKey[t] ^ ((uint)g * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;
                     bool inTurn = (hh + idleQ) % (uint)idleN == 0;
                     bool wakeThr = c.ClearingIdleThrottledScan > 0 && !(tr[t].r.LastTradeThrottle >= 1.0);
-                    if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); if (Instruments.On) Instruments.ScopeSkip(this, nations[tr[t].nation].World, !(tr[t].r.LastTradeThrottle >= 1.0)); m.ClearFailLp = lp; continue; }
+                    if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }
                     if (inTurn && !wakeThr && c.ClearingIdlePotentialReweight > 0) potW = idleN;
                 }
                 bool restrict = false; int dealtN = 0;
@@ -881,9 +880,8 @@ public sealed partial class InternationalMarket
                     restrict = true; rowStamp++; if (MultiNationSim.TimeOn) CntScopeRows++;
                     foreach (var pr in pmem) if (pr.ClearSellerStamp == gStamp) member[pr.ClearSellerPos] = rowStamp;
                 }
-                bool scopeThr = false; long scopeFill0 = nFill, scopeInv0 = nInv, scopeBest0 = nBest, scopeSkip0 = nSkipLB;
-                int scopeCls = 0; bool scopeFell = false, tbOn = false;
-                if (Instruments.On) { scopeCls = thin ? (restrict ? 3 : (m.PrevImport > 0 ? 2 : 5)) : (!(m.PrevImport > 0) && (!(m.LastShortage > 0) || !stapleG) ? 1 : 0); scopeThr = !(tr[t].r.LastTradeThrottle >= 1.0); tbOn = true; }
+                bool scopeFell = false, tbOn = false;
+                if (Instruments.On) tbOn = true;
                 m.ClearFailLp = 0;
                 int ni = tr[t].nation;
                 int bias = nations[ni].World.TradeBiasOf(g);
@@ -1014,7 +1012,7 @@ public sealed partial class InternationalMarket
                                             + weightAdd * (kmL / Diplomacy.DistanceNormKm) + 0.0;
                                 double facL = 1 + marL + wS2 + 0.0;
                                 if (lbAuditOn) lbAud = selP * facL;
-                                else if (LbSkip(selP * facL, lp)) { nSkipLB++; prevS = s2; s2 = nextS![s2]; continue; }
+                                else if (LbSkip(selP * facL, lp)) { prevS = s2; s2 = nextS![s2]; continue; }
                             }
                             if (MultiNationSim.TimeOn) CntFills++;
                             nFill++;
@@ -1027,12 +1025,12 @@ public sealed partial class InternationalMarket
                             double mar2 = tMargin * (1.0 + km2 / Diplomacy.DistanceNormKm)
                                         + weightAdd * (km2 / Diplomacy.DistanceNormKm) + risk2;
                             double fac2 = 1 + mar2 + wS2 + bb2;
-                            double del2 = selP * fac2; if (del2 >= lp) nInv++;
+                            double del2 = selP * fac2;
                             if (lbAuditOn && !double.IsNaN(lbAud)) LbAudit(lbAud, del2, lp, t, sn);
                             if (del2 < double.MaxValue)
                             {
                                 candS[candN] = s2; candD![candN] = del2; candK![candN] = km2; candF![candN] = fac2;
-                                if (del2 < bestDelA) { nBest++; secondDelA = bestDelA; bestDelA = del2; bestA = s2; bestPos = candN; }
+                                if (del2 < bestDelA) { secondDelA = bestDelA; bestDelA = del2; bestA = s2; bestPos = candN; }
                                 else if (del2 < secondDelA) secondDelA = del2;
                                 candN++;
                             }
@@ -1109,10 +1107,9 @@ public sealed partial class InternationalMarket
                         double doneQ = qA > 1e-12 ? qA : 0.0;
                         double newUnmet = Math.Min(pot - doneQ, Math.Max(0, X - doneQ - unmetQ));
                         double newUnmetS = skipQ > 0 ? Math.Min(newUnmet, Math.Max(0, X - doneQ - unmetQ - skipQ)) : newUnmet;   // (1277) 売り手の側の未充足は、この行で飛ばした売り手へ足した skipQ を引く（同じ需要を二度数えない）。買い手の側は newUnmet のまま
-                        double potBefore = insOnC ? potNew[t] : 0.0;
                         if (potW != 1.0) { potNew[t] += (doneQ + newUnmet) * Wg * potW; potNew[snA] += (doneQ + newUnmetS) * Wg * potW; }
                         else { potNew[t] += (doneQ + newUnmet) * Wg; potNew[snA] += (doneQ + newUnmetS) * Wg; }
-                        if (insOnC) { Instruments.ScopePot(this, nations[ni].World, scopeCls, scopeThr, (doneQ + newUnmet) * Wg, potNew[t] - potBefore); if (skipQ > 0) Instruments.CapSkipDedup(nations[siA].World, g, (newUnmet - newUnmetS) * Wg * potW, newUnmet * Wg * potW); }
+                        if (insOnC && skipQ > 0) Instruments.CapSkipDedup(nations[siA].World, g, (newUnmet - newUnmetS) * Wg * potW, newUnmet * Wg * potW);
                         unmetQ += newUnmet;
                     }
                     if (!(qA > 1e-12))
@@ -1170,7 +1167,7 @@ public sealed partial class InternationalMarket
                         freightPool += frG - rS - rB;
                     }
                     else freightPool += frG;
-                    if (Instruments.On) { Instruments.ScopeDeal(this, nations[ni].World, nations[siA].World, scopeCls, scopeFell, qA, unitA, bestDelA, lp, sA, scopeThr); Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1On ? a1Q : double.NaN); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
+                    if (Instruments.On) { Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1On ? a1Q : double.NaN); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
                     if (Instruments.On) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, RouteParts(snA, t, seaA, bestKmA), crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
                     if (ts is not null) ts.Deal(crossA);
                     if (buyDear > 0) paySub[t] += vA * buyDear / exRate[ni];
@@ -1193,7 +1190,6 @@ public sealed partial class InternationalMarket
                 if (ts is not null) ts.Exit(tsWhy);
                 if (insOnC) Instruments.PcRowExit(nations[ni].World, g, tsWhy, m.LastShortage);   // (1483) 枠切れと予算で終わった行の数え（読むだけ）
                 if (!thin && dealtN > 0) { var keep = new Region[dealtN]; Array.Copy(dealtTmp, keep, dealtN); m.ClearPartners = keep; }
-                if (Instruments.On) { Instruments.ScopeRow(this, nations[ni].World, scopeCls, dealtRow, scopeFell, scopeThr, nFill - scopeFill0); Instruments.ScopeRowX(this, nations[ni].World, tr[t].r, nFill - scopeFill0, nInv - scopeInv0, nBest - scopeBest0, nSkipLB - scopeSkip0); }
                 if (!dealtRow) m.ClearFailLp = lp;
             }
             costC[CostLedger.ClearingFills] += nFill; costC[CostLedger.ClearingSkipsLB] += nEvalLB;
