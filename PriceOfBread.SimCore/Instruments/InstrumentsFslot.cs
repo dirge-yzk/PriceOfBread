@@ -1,0 +1,86 @@
+namespace PriceOfBread.SimCore;
+
+// (1586) c180fm 計器 fslot_s：工場の器（工場に注入される労働力の分の原財）の設計の読みの材料＝州×四半期・全ての国。
+// 世界は変えない（値を書かない・乱数を引かない・エンジンの関数を呼ばない）。月の値は ConsTerms・ConsRegionPaid の頭から受け取って足すだけ、
+// 四半期の末に州の工場を計器が自分で走査して断面を読む。積算の入れ物は ConAcc と同じ流儀（Region を鍵にした ConditionalWeakTable・セーブに書かない）。
+public static partial class Instruments
+{
+    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tgrossMean\thurdleMean\tnetMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ";
+
+    sealed class FslotAcc { public World? Owner; public int Months; public double Gross, Hurdle, Units, UnitMoney, Built; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, FslotAcc> FslotAccs = new();
+
+    static FslotAcc? FslotAccOf(World w, Region r)
+    {
+        var a = FslotAccs.GetValue(r, _ => new FslotAcc());
+        if (!ReferenceEquals(a.Owner, w)) { a.Owner = w; a.Months = 0; a.Gross = a.Hurdle = a.Units = a.UnitMoney = a.Built = 0; }   // 州が国を移った時に古い積算を持ち越さない
+        return a;
+    }
+
+    /// <summary>ConsTerms の頭から（挙げた国に限らない）。表を選ばない時は走らない。</summary>
+    internal static void FslotTerms(World w, Region r, double gross, double hurdle, double units, double unitMoney)
+    {
+        if (!Wants("fslot_s")) return;
+        var a = FslotAccOf(w, r)!;
+        a.Months++; a.Gross += gross; a.Hurdle += hurdle; a.Units += units; a.UnitMoney += unitMoney;
+    }
+
+    /// <summary>ConsRegionPaid の頭から。</summary>
+    internal static void FslotPaid(World w, Region r, double builtUnits)
+    {
+        if (!Wants("fslot_s")) return;
+        FslotAccOf(w, r)!.Built += builtUnits;
+    }
+
+    /// <summary>助走の明け：積算を戻す。</summary>
+    static void FslotClear(World w)
+    {
+        foreach (var r in w.Regions) FslotAccs.Remove(r);
+    }
+
+    /// <summary>1 州の 1 行（列の順は FslotHeaderText）。nation と year と quarter は呼び手が付ける。積算は読むだけ（戻すのは呼び手）。</summary>
+    internal static string[] FslotCells(World w, Region r)
+    {
+        FslotAccs.TryGetValue(r, out var a);
+        if (a is not null && !ReferenceEquals(a.Owner, w)) a = null;
+        int months = a?.Months ?? 0;
+        string Mean(double? s) => months == 0 || s is null ? "nan" : F(s.Value / months);
+        double lam0 = double.NaN;   // λ0＝州の労働力の生産者（畜力などの別の製法を除く）の Productivity
+        foreach (var p in r.Producers) if (p.GoodId == Catalog.LaborId && p.RecipeName.Length == 0) { lam0 = p.Productivity; break; }
+        int nFac = 0; double scale = 0, built = 0, heads = 0, slots = 0, layer = 0, pop = 0;
+        var seenLayer = new HashSet<int>();
+        foreach (var p in r.Producers)
+        {
+            if (!FactoryEquipment.Eligible(p)) continue;
+            nFac++; scale += p.Scale; built += p.BuiltScale; heads += p.HeadsLastMonth;
+            double l = 0; foreach (var inp in p.Inputs) if (inp.GoodId == Catalog.LaborId) l += inp.QtyPerOutput;
+            slots += p.HeadsLastMonth * p.Productivity * l / lam0;
+            if (p.LaborPopIndex >= 0 && p.LaborPopIndex < r.Pops.Count && seenLayer.Add(p.LaborPopIndex)) layer += r.Pops[p.LaborPopIndex].Size;
+        }
+        foreach (var p in r.Pops) pop += p.Size;
+        double dep = Math.Max(0, scale - built) * w.Coef.IndDepreciation * 3;
+        double gross = a?.Gross ?? 0, hurdle = a?.Hurdle ?? 0;
+        return [Mean(a?.Gross), Mean(a?.Hurdle), months == 0 ? "nan" : F((gross - hurdle) / months), Mean(a?.Units), F(a?.Built ?? 0), Mean(a?.UnitMoney),
+            nFac.ToString(System.Globalization.CultureInfo.InvariantCulture), F(scale), F(built), F(heads), F(slots), F(layer), F(pop), F(r.Industrialization),
+            r.InvestorPopIndex >= 0 ? "1" : "0", F(dep)];
+    }
+
+    static void FslotFold(Sink sk, ulong seed, World w, int q)
+    {
+        if (!Wants("fslot_s")) return;
+        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string nation = NameOf(w);
+        foreach (var r in w.Regions)
+        {
+            var c = FslotCells(w, r);
+            if (c[0] == "nan" && c[6] == "0") continue;   // 月も工場も無い州は行を出さない
+            sk.Fslot ??= Open("fslot", seed);
+            if (!sk.FslotHeader) { sk.Fslot.WriteLine(FslotHeaderText); sk.FslotHeader = true; }
+            // 列 months は c の前に置く（積算の月数）
+            FslotAccs.TryGetValue(r, out var a);
+            int months = a is not null && ReferenceEquals(a.Owner, w) ? a.Months : 0;
+            sk.Fslot.WriteLine(I(w.Year) + "\t" + I(q) + "\t" + nation + "\t" + r.Name + "\t" + I(months) + "\t" + string.Join('\t', c));
+            if (a is not null) { a.Months = 0; a.Gross = a.Hurdle = a.Units = a.UnitMoney = a.Built = 0; }
+        }
+    }
+}

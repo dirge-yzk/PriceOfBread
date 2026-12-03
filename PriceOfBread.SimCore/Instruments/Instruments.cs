@@ -221,6 +221,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Femp; public bool FempHeader;   // (1351) femp_s
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
+        public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
         public System.IO.StreamWriter? Rnd; public bool RndHeader;                          // (1401) c149rn rnd_s
         public System.IO.StreamWriter? LawGate; public bool LawGateHeader;                 // LawGate〔履歴 Instruments.cs#110〕
         public System.IO.StreamWriter? Dcont; public bool DcontHeader;                       // Dcont〔履歴 Instruments.cs#112〕
@@ -1199,6 +1200,7 @@ public static partial class Instruments
     /// </summary>
     internal static void ConsTerms(World w, Region r, double gainTech, double sat, double techLev, double hurdle, double netReturn, double joint, double absorb, double units, double unitMoney)
     {
+        FslotTerms(w, r, gainTech, hurdle, units, unitMoney);   // (1586) c180fm fslot_s（挙げた国に限らない）
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());
         a.TermMonths++; if (units > 0) a.DesiringMonths++;
@@ -1210,6 +1212,7 @@ public static partial class Instruments
     /// </summary>
     internal static void ConsRegionPaid(World w, Region r, double builtUnits, double cost)
     {
+        FslotPaid(w, r, builtUnits);   // (1586) c180fm fslot_s
         if (!IsPicked(w, S(w))) return;
         var a = ConAccs.GetValue(r, _ => new ConAcc());
         a.BuiltUnits += builtUnits; a.Paid += cost;
@@ -1232,6 +1235,7 @@ public static partial class Instruments
     /// </summary>
     static void ClearCons(World w)
     {
+        FslotClear(w);   // (1586) c180fm
         ConsDeparted.Remove(w);   // Remove〔履歴 Instruments.cs#200〕
         foreach (var r in w.Regions) if (ConAccs.TryGetValue(r, out var a)) { a.Judged = 0; a.Desired = a.Budget = a.Planned = a.PlannedUnits = a.BuiltUnits = a.Paid = 0; ClearTerms(a); }
         U4ClearWorld(w);   // U4ClearWorld〔履歴 Instruments.cs#201〕
@@ -1639,6 +1643,7 @@ public static partial class Instruments
             SbFold(sk, seed, w, q);                 // SbFold〔履歴 Instruments.cs#283〕
             LawGateFold(sk, seed, w, q, picked, yearEnd);   // LawGateFold〔履歴 Instruments.cs#291〕
             LrlockFold(sk, seed, w, q);                     // (1344) c141lr lrlock_s
+            FslotFold(sk, seed, w, q);                      // (1586) c180fm fslot_s
             RndFold(sk, seed, w, q);                        // (1401) c149rn rnd_s
             DcontFold(sk, seed, w, q, picked, yearEnd);     // DcontFold〔履歴 Instruments.cs#294〕
             CeClear(st);   // 四半期の末の戻し（pop_s が籠を読んだ後）
@@ -1790,6 +1795,7 @@ public static partial class Instruments
         sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
+        sk.Fslot?.Dispose(); sk.Fslot = null;   // (1586) c180fm
         sk.Rnd?.Dispose(); sk.Rnd = null;   // (1401) c149rn
         sk.Dcont?.Dispose(); sk.Dcont = null;   // Dispose〔履歴 Instruments.cs#411〕
         sk.Fiscal?.Dispose(); sk.Class?.Dispose(); sk.Stock?.Dispose(); sk.Nation?.Dispose(); sk.Region?.Dispose(); sk.Migration?.Dispose(); sk.Flow?.Dispose(); sk.Goods?.Dispose(); sk.PxGoods?.Dispose(); sk.PxMonth?.Dispose(); sk.Fiscal = sk.Class = sk.Stock = sk.Nation = sk.Region = sk.Migration = sk.Flow = sk.Goods = sk.PxGoods = sk.PxMonth = null;
