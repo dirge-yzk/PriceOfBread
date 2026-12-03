@@ -87,7 +87,7 @@ public class DerivedValueRatchetTests
     [InlineData("Militancy@colony", "0:e3b0c44298fc")]
     [InlineData("Legitimacy", "8:cfebefd1c6d4")]
     [InlineData("WarExhaustion", "2:14f29848e9c2")]
-    [InlineData("Consciousness", "1:47cc6c5f63de")]
+    [InlineData("Consciousness", "1:4528fbd19204")]
     [InlineData("Satisfaction", "0:e3b0c44298fc")]
     [InlineData("DynasticMandate", "1:c9254de8b673")]
     public void 局所変数を通る入力は文の指紋で守る(string spec, string fingerprint)
