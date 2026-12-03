@@ -5,8 +5,8 @@ import sys
 root, mu = sys.argv[1], sys.argv[2]
 M = {
     "mu1": ("PriceOfBread.SimCore/Diplomacy.cs", [
-        ("d._projStep = new Dictionary<long, double>(); }", "d._projStep ??= new Dictionary<long, double>(); }"),
-        ("public void Dispose() => _d._projStep = _prev;", "public void Dispose() { _ = _prev; }"),
+        ("d._projStep = new Dictionary<long, double>(); }\n        public void Dispose() => _d._projStep = _prev;",
+         "d._projStep ??= new Dictionary<long, double>(); }\n        public void Dispose() { _ = _prev; }"),   # (1575) 後半：ProjectionBypass にも同じ Dispose があるので器の作りと 1 つに束ねる
     ]),
     "mu2": ("PriceOfBread.SimCore/CapitalMarket.cs", [
         ("[System.ThreadStatic] private static Dictionary<World, List<Pop>>? _stageInvestors;",

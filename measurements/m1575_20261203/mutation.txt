@@ -11,3 +11,31 @@ mu4	rc=1	赤: T6 	緑: T1 T2 T3 T4 T5 	ビルドの誤り: 0
 mu5 applied PriceOfBread.SimCore/Government.cs
 mu5	rc=1	赤: T2 	緑: T1 T3 T4 T5 T6 	ビルドの誤り: 0
 終わり 2026-12-03 20:13:00
+
+# (1575) 後半（腕の前の反証役の指摘の直しの後）の表：木 2f92cc073・μ1〜μ11（μ1 は台本の当て損ね〔Dispose の字が 2 か所〕を直して回し直した）
+base	rc=0	赤: なし	緑: T10_ T1_ T2_ T3_ T4_ T5_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+mu2 applied PriceOfBread.SimCore/CapitalMarket.cs
+mu2	rc=1	赤: T3_ 	緑: T10_ T1_ T2_ T4_ T5_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+mu3 applied PriceOfBread.SimCore/SeaGraph.cs
+mu3	rc=1	赤: T5_ 	緑: T10_ T1_ T2_ T3_ T4_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+mu4 applied PriceOfBread.SimCore/Territory.cs
+mu4	rc=1	赤: T6_ 	緑: T10_ T1_ T2_ T3_ T4_ T5_ T7_ T8_ T9_ 	ビルドの誤り: 0
+mu5 applied PriceOfBread.SimCore/Government.cs
+mu5	rc=1	赤: T2_ 	緑: T10_ T1_ T3_ T4_ T5_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+mu6 applied PriceOfBread.SimCore/Diplomacy.cs
+mu6	rc=1	赤: T7_ 	緑: T10_ T1_ T2_ T3_ T4_ T5_ T6_ T8_ T9_ 	ビルドの誤り: 0
+mu7 applied PriceOfBread.SimCore/Instruments/InstrumentsWar.cs
+mu7	rc=1	赤: T8_ 	緑: T10_ T1_ T2_ T3_ T4_ T5_ T6_ T7_ T9_ 	ビルドの誤り: 0
+mu8 applied PriceOfBread.SimCore/Diplomacy.cs
+mu8	rc=1	赤: T8_ 	緑: T10_ T1_ T2_ T3_ T4_ T5_ T6_ T7_ T9_ 	ビルドの誤り: 0
+mu9 applied PriceOfBread.SimCore/Diplomacy.cs
+mu9	rc=1	赤: T9_ 	緑: T10_ T1_ T2_ T3_ T4_ T5_ T6_ T7_ T8_ 	ビルドの誤り: 0
+mu10 applied PriceOfBread.SimCore/Military.cs
+mu10	rc=1	赤: T4_ 	緑: T10_ T1_ T2_ T3_ T5_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+mu11 applied PriceOfBread.SimCore/InternationalMarket.cs
+mu11	rc=1	赤: T10_ 	緑: T1_ T2_ T3_ T4_ T5_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+終わり 2026-12-03 21:17:54
+mu1 applied PriceOfBread.SimCore/Diplomacy.cs
+mu1	rc=1	赤: T1_ 	緑: T10_ T2_ T3_ T4_ T5_ T6_ T7_ T8_ T9_ 	ビルドの誤り: 0
+μ12（Projection の歩の表を同期の前に開く＝直す前の形・木 3972c7263）：フルスイート 1 回目で CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る が赤（ReuseCacheGuardTests では拾わない・D:/PoB_work/c178hs_work/suite1/suite.txt）
+生のログ：D:/PoB_work/c178hs_work/mutation2.txt.mu*.log・mutation2_mu1.txt.mu1.log
