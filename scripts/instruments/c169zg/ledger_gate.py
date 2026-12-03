@@ -1,3 +1,4 @@
+# (1567) c176zl：台帳の門は scripts/instruments/c171zb/ledger_gate.py を使う（門 1b の但し書きと門 1c を足した後継）。この台本は c171zb の写しの元＝新しい検査は足さない。
 # (1522) c169zg：機能の台帳の錨の取り直しと門を 1 回で回す。木は書かない（--out を渡した時だけ、取り直した台帳をそこへ書く）。
 #   python -X utf8 ledger_gate.py <repo> <commit> <台帳 md> [--out <取り直した台帳>] [--rec <記録.tsv>] [--no-reanchor]
 # 順：

@@ -1,3 +1,4 @@
+# (1567) c176zl：台帳の門は scripts/instruments/c171zb/ledger_gate.py を使う。この読み手は台帳の〈読み手の数〉の注が名指す道具なので残す（c171zb は使わない）。
 # 読むだけ：名ごとに、注の外に名を含む行の数を置き場ごとに数える（(1522) c169zg・台帳の門 9 の〈読み手の数〉の出どころ）
 #   python -X utf8 readers.py <repo> <rev> <名> [<名> ...]
 #   出力：名 TAB SimCore TAB App TAB Runner TAB Display TAB Tests（Tests と Tests.Ui の和）
