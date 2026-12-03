@@ -16,12 +16,13 @@ public class PriceSupplyImportOnceImTests
     private sealed record Board(double P, double I, double S, double D, double X = 0, double Mult = 1.0);
 
     /// <summary>盤面を置く。ex＝<see cref="Coefficients.PriceDemandExportOnce"/>（(1576) c178im・T1〜T9 は 0＝im の旗だけを見る・T10〜T12 が両方を置く）。</summary>
-    private static (Simulation sim, Good g) Make(double flag, Board b, double ex = 0)
+    private static (Simulation sim, Good g) Make(double flag, Board b, double ex = 0, double? cap = null)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
         c.PriceSupplyImportOnce = flag;
         c.PriceDemandExportOnce = ex;
+        if (cap is double cv) c.PriceSupplyCapWithExport = cv;   // (1592) c181im T13・T14 だけが置く（T1〜T12 は既定のまま）
         var g = r.Goods.First(x => x.Tier != GoodTier.Service && x.RefPrice > 0);
         foreach (var x in r.Goods) { var m0 = r.Markets[x.Id]; m0.LastDemand = 0; m0.LastProduced = 0; }   // 他の財は死んだ財（動かさない）
         var m = r.Markets[g.Id];
@@ -33,9 +34,9 @@ public class PriceSupplyImportOnceImTests
     private static double Dev(Simulation sim, Good g) => sim.World.Region.Markets[g.Id].Price / (g.RefPrice * sim.World.Region.PriceLevel);
 
     /// <summary>盤面を置いて StepDay(30) を n 回回した値÷参照。</summary>
-    private static double Run(double flag, Board b, int n, double ex = 0)
+    private static double Run(double flag, Board b, int n, double ex = 0, double? cap = null)
     {
-        var (sim, g) = Make(flag, b, ex);
+        var (sim, g) = Make(flag, b, ex, cap);
         for (int t = 0; t < n; t++) MarketFlow.StepDay(sim.World.Region, sim.World.Coef, 30);
         return Dev(sim, g);
     }
@@ -217,5 +218,46 @@ public class PriceSupplyImportOnceImTests
         Near(Rest(B5, 50), both, 0.02, "im 1・⑨ 1・供給 50（備蓄 20＋出た輸出 30＝着いた 50）の止まる所");
         double exOnly = Run(0, B5, Months, ex: 1);
         Near(Rest(B5, 100), exOnly, 0.02, "im 0・⑨ 1・供給 100（流入 50＋備蓄 20＋出た輸出 30）の止まる所");
+    }
+
+    // (1592) c181im 旗 PriceSupplyCapWithExport の番人：値の式の供給の min の上限を需要の側（demandRaw＝D＋X）と同じ量にする（財の枝だけ）。
+    // 旗 0 の上限 D では、⑨ で備蓄の項に戻した輸出 X が上限で切られる（P＋S＋X＞D の州では需要の側だけに X が残る＝輸出が値を上げる向きに片側で効く）。期待は手で解いた止まる所（Rest）から作る。
+    // 突然変異（measurements/m1592_20261204/mutation.txt）：μ1 上限を D へ戻す→T13・TradeClearingTests (a) 赤／μ3 役務にも D＋X→T14 赤。
+    private static readonly Board BC = new(P: 80, I: 0, S: 50, D: 100, X: 40);    // 備蓄の項 170＞D＋X 140＝新の上限で切られる
+    private static readonly Board BC2 = new(P: 60, I: 0, S: 20, D: 100, X: 40);   // 備蓄の項 120（D 100 と D＋X 140 の間）＝新の上限は効かない
+
+    [Fact]
+    public void T13_供給の上限は需要と輸出の和()
+    {
+        double x1 = Run(1, BC, Months, ex: 1, cap: 1);
+        Near(Rest(BC, 140), x1, 0.02, "旗 1・供給 140（上限 D＋X）の止まる所");
+        double x0 = Run(1, BC, Months, ex: 1, cap: 0);
+        Near(Rest(BC, 100), x0, 0.02, "旗 0・供給 100（上限 D）の止まる所");
+        Assert.True(x0 > x1, $"旗 0 の値 {x0:R} が旗 1 の値 {x1:R} を超えない（旗 0 は輸出を需要の側だけで数える）");
+        double y1 = Run(1, BC2, Months, ex: 1, cap: 1);
+        Near(Rest(BC2, 120), y1, 0.02, "旗 1・供給 120（備蓄の項＝上限の内）の止まる所");
+    }
+
+    [Fact]
+    public void T14_役務の上限は需要のまま()
+    {
+        double RunSvc(double cap, double x, double p = 50)
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            var r = sim.World.Region; var c = sim.World.Coef;
+            c.PriceSupplyImportOnce = 1; c.PriceDemandExportOnce = 1; c.PriceSupplyCapWithExport = cap;
+            var g = r.Goods.First(z => z.Tier == GoodTier.Service && !Catalog.IsLaborGood(z.Id) && z.RefPrice > 0);
+            foreach (var z in r.Goods) { var m0 = r.Markets[z.Id]; m0.LastDemand = 0; m0.LastProduced = 0; }
+            var m = r.Markets[g.Id];
+            m.LastProduced = p; m.LastImport = 0; m.Stock = 100; m.LastDemand = 80; m.LastExport = x;   // 備蓄の項 190＞D＋X＝役務に D＋X を使えば供給が変わる盤面（役務の X は清算では立たない＝盤面で置く）
+            m.Price = g.RefPrice * r.PriceLevel;
+            for (int t = 0; t < 3; t++) MarketFlow.StepDay(r, c, 30);
+            return m.Price / (g.RefPrice * r.PriceLevel);
+        }
+        double a = RunSvc(1, 40), b = RunSvc(0, 40);
+        Assert.Equal(b, a);   // 役務の需要の側は D＝上限も D
+        Assert.Equal(RunSvc(1, 0), a);   // 役務の値は X を上限に読まない（X 0 の盤面と同じ）
+        double c = RunSvc(1, 0, p: 120);   // 対照：産出 120＞需要 80（供給 120＝役務に D＋X を使った時の供給と同じ量）
+        Assert.True(c < a, $"対照：供給 120＞需要 80 の役務の値 {c:R} が供給 80 の値 {a:R} より下がらない（盤面が供給に敏くない）");
     }
 }

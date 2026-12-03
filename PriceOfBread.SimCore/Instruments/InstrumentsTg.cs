@@ -33,6 +33,7 @@ internal static class Tg
     internal static bool Portch = true;
     internal static bool Facfloor2 = true;   // (1435)
     internal static bool Hdroom = true;   // (1581) hdroom_s
+    internal static bool Imcap = true;   // (1592) imcap_s
     internal static bool Pxstep = true;
     internal static bool Rk = true;
     internal static bool RouteKm = true;   // (1549) migration_s・xmig_s の routeKm が清算の写しを引く
@@ -82,6 +83,7 @@ internal static class Tg
         Portch = Instruments.Wants("portch_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)
         Hdroom = Instruments.Wants("hdroom_s");   // (1581)
+        Imcap = Instruments.Wants("imcap_s");   // (1592)
         Pxstep = Instruments.Wants("pxstep_s");
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");

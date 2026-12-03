@@ -4,6 +4,7 @@ DesiredInventoryCover	1	重み	-	-	-
 TargetStockByDemand	1	旗	167	169	618f816b4 (1510)
 PriceSupplyImportOnce	1	旗	178	180	(1479) c160im・(1576) c178im
 PriceDemandExportOnce	1	旗	178	180	(1576) c178im
+PriceSupplyCapWithExport	1	旗	181	183	(1592) c181im
 TargetStockFloor	1	重み	-	-	-
 CatchupAbsorptionBlend	1	重み	-	-	-
 InnovationEliteSubstitute	1	重み	-	-	-
