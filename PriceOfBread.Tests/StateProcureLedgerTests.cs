@@ -51,8 +51,10 @@ public class StateProcureLedgerTests
         double PriceAfter(double flag, bool viaProcure)
         {
             var s = Board(flag); var w = s.World; var r = w.Region; var m = r.Markets[G];
+            m.LastProduced = 30.0;   // (1592) c181im 産出が需要の側 D＋X を覆う盤面（供給＝産出＝上限 D でも D＋X でも同じ）＝旗 PriceSupplyCapWithExport に依らず二重の X を拾う（追記 3）
             if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.ColonialUpkeep);
             else { m.LastDemand += 5.0; m.Stock -= 5.0; }
+            Assert.True(m.LastProduced >= m.LastDemand + m.LastExport, "前提が崩れた：産出が需要の側を覆わない（上限に依らず流れの項が残る盤面でない）");
             MarketFlow.StepDay(r, w.Coef, 10, null, true);
             return m.Price;
         }
