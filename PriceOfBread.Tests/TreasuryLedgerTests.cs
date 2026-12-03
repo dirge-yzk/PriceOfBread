@@ -25,21 +25,9 @@ public class TreasuryLedgerTests
         return s;
     }
 
-    // ★(1213) 61 カ国・種 1789・UtilityAgent の走行を 1 回に（読むだけ＝盤面を書き換える試験は共有しない）。40 四半期目で国 0 の台帳を写し、120 まで進める。
-    private sealed class Run1789
-    {
-        public readonly MultiNationSim Sim = new(WorldData.Nations(), 1789, _ => new UtilityAgent());
-        public readonly System.Collections.Generic.Dictionary<string, double> Start = new();
-        public readonly double[] Ledger40;
-        public Run1789()
-        {
-            foreach (var n in Sim.Nations) Start[n.World.SelfPower!.Name] = n.World.Treasury.Value;
-            for (int q = 0; q < 40; q++) Sim.StepQuarter();
-            Ledger40 = (double[])Sim.Nations[0].World.TreasuryLedger.Clone();
-            for (int q = 40; q < 120; q++) Sim.StepQuarter();
-        }
-    }
-    private static readonly System.Lazy<Run1789> Shared1789 = new(() => new Run1789());
+    // ★(1213) 61 カ国・種 1789・UtilityAgent の走行を 1 回に（読むだけ＝盤面を書き換える試験は共有しない）。
+    //   ★(1579) c178zh（盤面だけ・主張と閾値は同じ）：走行は MultiNationShared.SharedWorld（同じ盤面・同じ種・同じ AI）と 1 本にした＝120→80 四半期（単独で 68→49 秒・旧は別々に 2 回回していた）。
+    //   40 四半期目で国 0 の台帳を写す。紙の台本は measurements/m1579_20261203/probe_world61.txt（80 四半期目で開戦 123 行・戦い中 92＝外交の層の記帳も通る）。
 
     /// <summary>単一国（イギリス・240四半期）で台帳が国庫と一致する。</summary>
     [Fact]
@@ -56,12 +44,13 @@ public class TreasuryLedgerTests
             $"台帳 {LedgerSum(sim.World):F3} と国庫の変化 {moved:F3} が一致しない＝Pay を通さない書き手がある");
     }
 
-    /// <summary>多国（全53カ国・120四半期）でも全国で一致する。外交層（戦費・拿捕・貢納・賠償）は
+    /// <summary>多国（61カ国・80四半期）でも全国で一致する。外交層（戦費・拿捕・貢納・賠償）は
     /// Power 側の財布を触るので、同期窓の内側で動いた分が落ちないことをここで担保する。</summary>
     [Fact]
     public void 多国でも全ての国で台帳の合計は国庫の変化に一致する()
     {
-        var run = Shared1789.Value;   // ★(1213) 同じ盤面（61 カ国・種 1789）を 1 回だけ回す（旧＝この本と「主要な区分に値が立つ」が別々に回していた）
+        var run = MultiNationShared.SharedWorld.Value;   // ★(1213) 同じ盤面（61 カ国・種 1789）を 1 回だけ回す（旧＝この本と「主要な区分に値が立つ」が別々に回していた）→(1579) さらに MultiNationTests と 1 本
+        Assert.Null(run.Error);
         var sim = run.Sim;
         var start = run.Start;
 
@@ -118,7 +107,7 @@ public class TreasuryLedgerTests
     [Fact]
     public void 主要な区分に値が立つ()
     {
-        var ledger40 = Shared1789.Value.Ledger40;   // ★(1213) 同じ走行の 40 四半期目の台帳の写し（同じ種・同じ AI・決定論＝旧の別走行と同じ値）
+        var ledger40 = MultiNationShared.SharedWorld.Value.Ledger40;   // ★(1213) 同じ走行の 40 四半期目の台帳の写し（同じ種・同じ AI・決定論＝旧の別走行と同じ値）
         foreach (var cat in new[] { TreasuryCat.Tax, TreasuryCat.Admin, TreasuryCat.Army })   // 2026-09-28 段2-1：国家の調達は区分つきで精算＝旧の OtherOut は軍需（Army）へ
             Assert.True(System.Math.Abs(ledger40[(int)cat]) > 1e-9,
                 $"{cat} の台帳が1度も動いていない＝記帳の配線が切れている");

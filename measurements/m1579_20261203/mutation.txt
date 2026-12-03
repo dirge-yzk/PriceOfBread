@@ -1,0 +1,9 @@
+# (1579) c178zh 突然変異 μ1：共有した走行（MultiNationShared.SharedWorld）を 1 本の試験で 1 日進める（StepDay）。
+# 木＝c178zh の SharedRunGuard 入り・フィルタ＝MutZh.mu1 と MultiNationTests3.緊張（共有の走行を作る側）
+# 元の木（μ1 なし・同じ 4 クラス 22 本）：rc=0・合格 22・失敗 0（D:/PoB_work/c178zh_work/n1.txt）
+# μ1 あり：rc=1・個々の試験は緑 2/2 だがアセンブリの後始末が赤：
+[xUnit.net 00:00:58.81]     [Test Assembly Cleanup Failure (PriceOfBread.Tests.dll)] System.InvalidOperationException
+成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 58 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:58.81]     [Test Assembly Cleanup Failure (PriceOfBread.Tests.dll)] System.InvalidOperationException
+
+成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 58 s - PriceOfBread.Tests.dll (net10.0)

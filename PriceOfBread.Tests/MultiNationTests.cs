@@ -23,12 +23,20 @@ internal static class MultiNationShared
         public readonly double[] Base0;
         public readonly int ColoniesBefore;   // 清を含む全勢力（列強は清からも奪うため sim 国だけでは増える）
         public readonly System.Exception? Error;
+        public readonly System.Collections.Generic.Dictionary<string, double> Start = new();   // (1579) 開幕の国庫（国名→値・61 カ国の盤面だけ）＝TreasuryLedgerTests が読む
+        public double[] Ledger40 = [];   // (1579) 40 四半期目の国 0 の台帳の写し（61 カ国の盤面だけ）
         public FourNations400(int quarters = 400, bool world = false)
         {
             Sim = world ? new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent()) : new MultiNationSim(FourNations(), seed: 1789);
             Base0 = [.. Sim.Nations.Select(n => n.World.BaseMoney.Value)];
             ColoniesBefore = Sim.Diplomacy.Powers.Sum(p => p.Colonies);
-            Error = Record.Exception(() => Sim.Run(quarters));   // §11.6 が全国・全ティックで保持（戦費還流・賠償の対外移転を含む）
+            if (world) foreach (var n in Sim.Nations) Start[n.World.SelfPower!.Name] = n.World.Treasury.Value;
+            Error = Record.Exception(() =>
+            {
+                if (world && quarters >= 40) { Sim.Run(40); Ledger40 = (double[])Sim.Nations[0].World.TreasuryLedger.Clone(); Sim.Run(quarters - 40); }
+                else Sim.Run(quarters);
+            });   // §11.6 が全国・全ティックで保持（戦費還流・賠償の対外移転を含む）
+            SharedRunGuard.Register(world ? "MultiNationTests.SharedWorld" : "MultiNationTests.Shared400", Sim);   // (1579) 共有の走行の番人（全ての試験の後に指紋を比べる）
         }
     }
     internal static readonly System.Lazy<FourNations400> Shared400 = new(() => new FourNations400());
@@ -43,7 +51,11 @@ internal static class MultiNationShared
     //   四半期は200（1833年）＝61カ国の1試合は4カ国の約15倍の重さ＝フルスイートの時間を抑える（⚠ (154)：時間は単独で測っていない＝数を外した）。
     //   ⚠ (154) 反証役の指摘：盤面は国の集合（4→61カ国）と AI（UtilityAgent・旧の2本は AI なし）の2つが変わった。合わせた木の200四半期＝満足度の平均 0.457・工業化の差 4.29・開戦 141
     //   （閾値 0.24・0.20・1）。4カ国の閉じた世界の停滞（社会主義を誰も見つけない）は作者への確認（政体の引力）の回で4カ国の盤面へ戻すかを決める（00一覧）。
-    internal static readonly System.Lazy<FourNations400> SharedWorld = new(() => new FourNations400(200, world: true));
+    internal static readonly System.Lazy<FourNations400> SharedWorld = new(() => new FourNations400(80, world: true));
+    // ★(1579) c178zh（盤面だけ・主張と閾値は同じ）：61 カ国の世界を 200→80 四半期へ（単独で 102→49 秒・同じ国の集合・種 1789・AI）。
+    //   紙の台本＝同じ盤面を四半期ごとに読んだ表（measurements/m1579_20261203/probe_world61.txt）の 80 四半期目：工業化の差 1.19（線 0.20）・満足度の平均 0.424（線 0.24）・開戦 123 行・戦い中 92（線 1）・
+    //   交易量 73158（線 0.01）・動いた世界価格 96（線 10）＝5 つの主張のどれも 20 四半期目から線を満たす。植民地の保存の式（初期＝保有＋独立＋昇格＋吸収）は戦争の割譲だけで動き、開戦は 20 四半期目に既にある。
+    //   失う物＝81〜200 四半期の崩壊は拾えない（長い軌道の健全性は帯と FullLength が見る）。
 }
 
 public class MultiNationTests
@@ -216,7 +228,10 @@ public class MultiNationTests2
     // （旧テスト「賠償は国家間で相殺し世界全体の基礎貨幣は貿易流入の総和だけ動く」は 2026-09-26 に削除＝各国の恒等式の和で、
     //   国ごとの番人が緑なら必ず緑になる恒真の検査だった（fis-21）。世界の合計の番人は ConservationTests（片側記帳を見る形）へ置き換えた）
 
+    // (1579) c178zh：同じ process の中で同じ種を 2 回回して比べるだけの決定論の試験＝FullLength へ移した。同じ事は合流の腕 Z（素の 5 種・計器つき 10 種を基準の成績表とバイト比較）と savetest（同じ版の往復）が
+    //   別の経路で確かめている。FullLength の段は他の全ての組の後に走るが、段の壁は InstrumentsTests の長い 1 本が決める（同じ段のクラスは並列）＝壁は増えない。
     [Fact]
+    [Trait("Category", "FullLength")]
     public void 同一シードで多国シミュは決定論的()
     {
         var a = new MultiNationSim(FourNations(), seed: 42);
@@ -379,7 +394,10 @@ public class MultiNationTests4
         }
     }
 
+    // (1579) c178zh：同じ process の中で同じ種を 2 回回して比べるだけの決定論の試験＝FullLength へ移した。同じ事は合流の腕 Z（素の 5 種・計器つき 10 種を基準の成績表とバイト比較）と savetest（同じ版の往復）が
+    //   別の経路で確かめている。FullLength の段は他の全ての組の後に走るが、段の壁は InstrumentsTests の長い 1 本が決める（同じ段のクラスは並列）＝壁は増えない。
     [Fact]
+    [Trait("Category", "FullLength")]
     public void 国際市場ありでも決定論的()
     {
         var a = new MultiNationSim(FourNations(), seed: 99);

@@ -66,15 +66,18 @@ public class StateDigestToolTests
     [Fact]
     public void 自己試験_同じ木は一致し_係数を動かした木は群の名を出す()
     {
-        var same = FirstDiff(Run(1789, 1, 4, null).ToList(), Run(1789, 1, 4, null).ToList());
+        // (1579) c178zh：基準の走行は 1 回だけ回して 3 つの比べが読む（旧＝同じ走行を 4 回回した・助走つきの 61 カ国で 1 回が約 70 秒）。独立の 2 回目は『同じ木は一致』の比べにだけ使う。
+        //   基準の ToList は読むだけ（FirstDiff は書き換えない）。
+        var baseRun = Run(1789, 1, 4, null).ToList();
+        var same = FirstDiff(baseRun, Run(1789, 1, 4, null).ToList());
         Assert.Null(same);
         var c = new Coefficients { SupplySlope = 0.50000001 };
-        var diff = FirstDiff(Run(1789, 1, 4, null).ToList(), Run(1789, 1, 4, c).ToList());
+        var diff = FirstDiff(baseRun, Run(1789, 1, 4, c).ToList());
         Assert.NotNull(diff);
         Assert.True(diff!.Value.Q <= 1 && diff.Value.Group.StartsWith("sim"), $"{diff}");
         // (1399) 係数の欄を外しても、シミュの状態（係数ではない群）のずれが四半期 1 以内に拾える（係数の群だけで緑にならない）。SupplySlope は既定の道で読まれず 1e-8 も 0.9 も状態へ届かない（係数の群だけが分かれる）＝状態へ届く MigrationDistanceScale（1 四半期で非係数の 62 群が分かれる）で見る
         var big = new Coefficients { MigrationDistanceScale = 3000.0 };
-        var state = FirstDiff(Run(1789, 1, 4, null).ToList(), Run(1789, 1, 4, big).ToList(), skipCoef: true);
+        var state = FirstDiff(baseRun, Run(1789, 1, 4, big).ToList(), skipCoef: true);
         Assert.NotNull(state);
         Assert.True(state!.Value.Q <= 1 && !state.Value.Group.Contains("_coef"), $"シミュの状態のずれを拾えない：{state}");
     }
