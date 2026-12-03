@@ -1,0 +1,35 @@
+# m1570 事前登録（c177ir・(1570)）恒等：旗 ImportPayerLive を旗ごと消す（0 の⑥）＋lk のファイルに当たる計器 4 表 csc_s・cscx_s・s7staple_s・tskpair_s を消す（0 の⑧）
+署名：Sonnet 5.5（実際に書いたモデル）。作者「全て推奨で」で推奨を採った（承認と書かない）。基は main 8d52a04c8・枝 c177ir・台帳 A019・A022。
+
+[1] 種類：恒等の線（挙動 0・予言 0）。注とコメントだけの線ではない。世界は変わらない＝成績表（素 5 種・計器つき 10 種）・残る全ての表・.cost は m1568 とバイトで一致する。
+  浮動小数の順序が変わる箇所：無し。BilateralMarket.cs:705〜:706 は旗 0 の枝（`!(0>0 && …)`＝真・`!(0>0)`＝真）だけにする＝足し引きの順・評価の回数は旗 0 と同じ（TrueForAll・Exists・FindAll は旗 0 では呼ばれない）。紙の台本の食い違い：0 件（旧の式は旗 0 で恒真の条件を外すだけ）。
+  旗 ImportPayerLive の既定は 0（器・flag_life.tsv:176）＝本線は旗 0 の道しか通らない。
+
+[2] 消す物（grep は 8d52a04c8 で SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF の名前・SaveGame を引いた）
+  旗：ImportPayerLive（Coefficients.p10_ai_silver_overrides.cs:75・読み手は BilateralMarket.cs:705〜:706 の 2 式だけ・SaveGame はリフレクションで全欄＝新しい型は無いので往復は同じ版で変わらない・POB_COEF の台本の名は measurements の古い記録以外に無い・Runner・App・Display は 0）。
+    旗の試験：ImportPayerLiveTests.cs（6 本・ファイルごと消す）・CearnTradeColumnsTests.cs:102（旗 0・1 の 2 周を 1 周へ）・:223（Theory の 2 例を Fact の旗 0 だけへ）・TradeClearingBoardTests.cs:43（旗 0・1 の 2 周を 1 周へ）・TradeClearingTests.cs:475〜:489（Theory の 2 例を Fact の旗 0 だけへ）・RouteKmTests.cs:92（注）・DormantIdentityTests.cs:159（器の名簿の行を消す）・flag_life.tsv:176（行を消す）・DormantIdentityTests.RetiredFields へ ImportPayerLive を足す（RetiredNameRosterTests の名簿は正規表現の名簿で旗の名は RetiredFields の持ち物）。
+  表 4（合流の --removed-tables に渡す名）：csc_s cscx_s s7staple_s tskpair_s
+    csc_s・cscx_s：InstrumentsScope.cs の書き出し（ScopeFold・CscHeader・CscxHeader・CscxFold・CscxClose）・CscState の XW・XHeader・Sink の Csc・CscHeader・Instruments.cs の ScopeFold の 2 呼び・InstrumentsPxstep.cs の CscxClose の呼び・InstrumentsTg.cs:83 の Pxstep の Wants から csc_s・cscx_s を外す。
+      残す物：ScopeRow・ScopeSkip・ScopePot・ScopeDeal・ScopeRowX の積算と ScopeGet・ScopeGetThr・ScopeXGet・CscxPayer（BilateralMarket の呼びと ClearingScopeTests・ClearingThrottleScanTests・ClearingFillInstrumentTests T3 の機構の試験が読む＝BilateralMarket の :705〜:706 の外には触れない約束なので積算の口は消さない）。
+    s7staple_s：InstrumentsBuyShadow.cs の w7 の枝・S7stapleHeaderText・BsSink.W7・BsStaples（読み手が w7 の枝だけ）・InstrumentsTg.cs:59 の Wants から s7staple_s を外す・Instruments.cs の注。
+    tskpair_s：InstrumentsTradeskip.cs の P()・Pair の積算・TskpairHeaderText・WPair・TradeskipPairTables（tskshadow_s を書く部分は TradeskipShadowTable として残す）・InstrumentsTg.cs:59 の Wants から tskpair_s を外す。PairOn は tskshadow_s の門でもあるので残す。TsPairAllYears も残す（TradePhase0Tests が使う）。
+  残す物：pxstep_s・s4cost_s・t1buy_s・tb_s・tradeskip_s・tskshadow_s・tsreg_s と、その機構の試験。共用の bool（Tg.Pxstep・Tg.BuyShadow）は残る表がある限り残す。
+  読み手の点検：4 表は a11 の名簿（measurements/m1528_20261202/s11_tables.txt）・ident.cfg・read_m1568.sh に無い（担当が grep 済み）。scripts/instruments の古い読み手（c96kf・c97sp・cs・r1021・c102tr・m1129 ほか）は閉じた線の使い捨ての台本で、今の合流の台本は読まない。
+
+[3] 足す試験：無し・突然変異：無し（消す線）。表を読む行だけを消す（機構の試験は残す＝(1542) 教訓 ②）。
+  消す試験の行：ClearingFillInstrumentTests.T1（csc_s と cscx_s の突き合わせ）・BuyShadowInstrumentTests.T3（s7staple_s の合計）と T5 の s7staple の行・TradePhase0Tests.Pair_内訳の和…（tskpair の和の部分だけ消し、tskshadow_s の影の組の数の検査は残す）・InstrumentHookClosureTests の束の行（BuyShadow/BuyShadow・BuyShadow/Tradeskip の鍵の書き換え・Pxstep/Scope と Pxstep の行を消す・BuyShadow の群の書き換え）。
+  ソースを走査する番人の点検（㉘）：InstrumentHookClosureTests の ClosedAccs（CscAccs は pxstep_s で今も溜まる＝件数は変わらない）・WriterRatchetTests の宣言の表・ValueCountRatchetTests・DerivedValueRatchetTests・IndustrializationReaderTests・UnitTypeTests・InstrumentsTests を grep して、4 表の名・ImportPayerLive の名が許可表の行に出る所を直す。許可表の件数の予言（㉑）は [7] へ試験のコミットの前に追記する。
+  ソースを走査する番人（RetiredNameRosterTests の許可表）は ImportPayerLive の名を持たない＝許可表の行は 0 本変わる。
+
+[4] 合流の腕 Z へ：--removed-tables csc_s cscx_s s7staple_s tskpair_s --tests-delta <実績を [7] に追記>。
+  予言（--tests-delta）：−12（基線 3352 → 3340・FullLength 4 は変わらない）。内訳＝ImportPayerLiveTests 6・CearnTradeColumnsTests の Theory 2 例が Fact 1 へ −1・TradeClearingTests の Theory 2 例が Fact 1 へ −1・ClearingFillInstrumentTests.T1 −1・BuyShadowInstrumentTests.T3 −1・InstrumentHookClosureTests の Theory の行 −2（Pxstep/Scope・Pxstep）。TradePhase0Tests・TradeClearingBoardTests・CearnTradeColumnsTests の他の本は数が変わらない。DormantZeroFields −1・RetiredFields +1（名簿の長さの番人。試験の本数は変えない）。
+  （held_c172rx_ilp.txt の予言は −6 だった＝今回は 4 表の試験の分を足した。）
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。予言：成績表と残る全ての表・.cost は m1568 とバイトで一致し、消えるのは上の 4 表のファイルだけ。
+
+[6] 他の線との重なり（行は重ねない）：
+  eb（EconomyStep.cs:1855〜:1903・Coefficients.p02:41〜:42・DormantIdentityTests:268）・fb（Simulation.cs・World.cs・EconomyStep.cs:2256・InternationalMarket.cs:63・Coefficients.p02:61〜:62・Coefficients.p08:135〜:136・DormantIdentityTests:186・:197）・s2（Catalog.cs・Simulation.cs のレシピの行）・zk（docs/機能の台帳.md の引けない錨の行・gate_selftest.py）。
+  ir が触るのは BilateralMarket.cs:705〜:706・Coefficients.p10:75・Instruments 配下の 6 ファイルの 4 表の行・DormantIdentityTests の :159 と RetiredFields の先頭（eb・fb は RetiredFields の同じ配列の先頭付近へ足す可能性＝合流で解く）・flag_life.tsv:176。
+  DormantIdentityTests.cs・RetiredNameRosterTests.cs・WriterRatchetTests.cs・Instruments.cs は全ての線が自分の行だけを触る。
+
+[7] 追記の置き場（日付つき）：許可表の件数の予言（㉑）と --tests-delta の実績は、試験のコミットの前にここへ追記する。
