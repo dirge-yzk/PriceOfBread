@@ -779,7 +779,7 @@ public sealed class UtilityAgent : INationAgent
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
         double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
         double scoreBeforeFill = score;
-        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.BuildFillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも能力の埋まりを掛ける＝比べの尺をそろえる
+        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも同じ埋まりを掛ける＝比べの尺をそろえる
         return new(score, eff, worldOpened, scoreBeforeFill);
     }
 
@@ -850,7 +850,7 @@ public sealed class UtilityAgent : INationAgent
                     {
                         double us = eff * (1.0 + (1.0 - minFill));
                         if (oldGr is not null && us > oldScoreR![ri]) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
-                        if (vac) us *= FactoryEquipment.BuildFillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も能力の埋まりで
+                        if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
                         Consider(ri, starved, us);
                     }
                 }
