@@ -770,7 +770,7 @@
     "inputs": [
       {
         "goodId": 15,
-        "qtyPerOutput": 1
+        "qtyPerOutput": 1.3
       }
     ],
     "isColonial": false,
