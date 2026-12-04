@@ -266,6 +266,31 @@ public class FactorySlotTests
         throw new Xunit.Sdk.XunitException($"着工できる州と財が無い（試した {tried}）");
     }
 
+    /// <summary>(1602) ② (ε)：旗 1 の置き済みの工場の頭数（HeadsLastMonth）は注入された人数＝席×min(1, 産出÷能力)（試験が月の後の席・産出・能力から手で数える）で、席を超えない。
+    /// 建設が席を足さない盤面（κ 1e12）で 1 か月。対照：席より頭数が少ない工場（産出＜能力）が少なくとも 1 つある（頭数＝席の旧の規則なら見分けられる）。</summary>
+    [Fact]
+    public void T11_旗1の頭数は注入された人数_席を超えない()
+    {
+        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
+        var r = FactorySlotLinkTests.Board(w);
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.True(r.SlotsPlaced);
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        int n = 0, below = 0;
+        foreach (var p in r.Producers)
+        {
+            if (!FactoryEquipment.Eligible(p) || p.Bankrupt || !(p.Scale > 0) || !(Discovery.Gate(r, p) > 0)) continue;
+            double u = p.Capacity > 0 ? Math.Min(1.0, p.Output / p.Capacity) : 0.0;
+            double want = p.Scale * u;
+            Assert.True(Math.Abs(p.HeadsLastMonth - want) <= 1e-8 * Math.Max(1.0, p.Scale), $"頭数 {p.HeadsLastMonth} ≠ 席×稼働 {want}（席 {p.Scale}・産出 {p.Output}・能力 {p.Capacity}）");
+            Assert.True(p.HeadsLastMonth <= p.Scale * (1 + 1e-9), $"頭数が席を超えた {p.HeadsLastMonth} {p.Scale}");
+            n++;
+            if (p.HeadsLastMonth < p.Scale * 0.99) below++;
+        }
+        Assert.True(n >= 4, "調べた工場が足りない " + n);
+        Assert.True(below >= 1, "席より頭数が少ない工場が無い（頭数＝席と見分けられない盤面）");
+    }
+
     [Fact]
     public void T7_旗1で1四半期回すと置きが済み_能力は席の式_保存則と型のセーブの往復()
     {
@@ -281,7 +306,8 @@ public class FactorySlotTests
             {
                 Assert.False(double.IsNaN(p.Scale) || double.IsNaN(p.Capacity) || p.Scale < 0 || p.Capacity < 0);
                 if (!FactoryEquipment.Eligible(p) || p.Bankrupt || !(p.HeadsLastMonth > 0)) continue;
-                Assert.True(Math.Abs(p.Scale - p.HeadsLastMonth) <= 0.2 * p.HeadsLastMonth, $"席の頭数（月の頭の Scale）と今の Scale が離れすぎ {p.Scale} {p.HeadsLastMonth}");   // 席の頭数＝月の頭の Scale（その月の建設と減価の分だけ後でずれる）
+                // (1602) ② 頭数＝注入された人数（席×稼働）＝席を超えない（旧：頭数＝月の頭の Scale で今の Scale と 20% の内）。席は月の中で減らない（減価 0）。
+                Assert.True(p.HeadsLastMonth <= p.Scale * (1 + 1e-9), $"頭数が席を超えた {p.HeadsLastMonth} {p.Scale}");
                 checkedN++;
             }
         }

@@ -64,6 +64,14 @@ internal static class FactoryEquipment
 
     private static double HeadSeats(Producer s) => s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
 
+    /// <summary>(1602) ② 旗 1 の頭数＝注入された人数＝席×稼働（産出÷能力・1 を超えない）＝席を超えない。能力 0・NaN は 0。</summary>
+    internal static double InjectedHeads(Producer s)
+    {
+        double u = s.Capacity > 0 ? s.Output / s.Capacity : 0.0;
+        double h = s.Scale * (u < 1.0 ? u : 1.0);
+        return h > 0 ? h : 0.0;
+    }
+
     /// <summary>(1602) ① 1 棟の容量＝旗 1 の置き済みの州の工場では国営の建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))＝民間の席と同じ値段の席。それ以外は FactoryBuildScale（旗 0 は今と同じ）。</summary>
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)
     {
