@@ -1,0 +1,2 @@
+(1616) 突然変異 M1：FactoryEquipment.RawLabor の先頭に return 0.5; を足す（使い捨て・戻し済み）
+結果：失敗 3（L1・L2・L3）・合格 1（L4＝RawLabor を使わない）。予言どおり。元の形は 4 本とも緑。

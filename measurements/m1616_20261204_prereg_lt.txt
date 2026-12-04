@@ -1,0 +1,24 @@
+(1616) c186lt 事前登録（恒等・試験だけ）  署名: Sonnet 5.5
+種類: 試験だけ（SimCore・App・Display・Runner は 0 行）。入口でも尾でもない（機構の試験）。
+
+[1] 恒等の線・予言 0
+  挙動は変えない。新しいファイル PriceOfBread.Tests/FactorySlotLaborTests.cs だけを足す。
+
+[2] 消す物と残す物
+  消す物 0。残す物＝全て。FactorySlotTests.cs（vb が触る）・Dq1612FastPathTests.cs（dt）には触れない。
+  読み手の grep：SimCore に足す物 0・Runner/App/Display 0・scripts/measurements の台本 0・POB_COEF の名前 0・SaveGame の名前 0（新しい型・欄なし）。
+  他の線との重なり：vb は FactorySlotTests.cs と SimCore を触る・dt は Dq1612FastPathTests.cs だけ。lt は新しいファイル 1 つ＝重なり 0。
+  試験は FactoryEquipment の RawLabor・HeadSeats(PlaceSlots 経由)・SlotCapacity・PlaceSlots の k・InjectedHeads を呼ぶ。DistributeSlots の重みは Assert しない（vb が変える）。
+
+[3] 足す試験と突然変異
+  盤面：l＝0.5（他）・0.05（小麦粉）・0.25（パン）の工場。λ0＝7（Simulation.SlotLaborPerHead）。期待は手計算のリテラル。
+  L1 RawLabor：小麦粉 0.05・パン 0.25・他 0.5。
+  L2 SlotCapacity＝Scale×7÷l×boost（小麦粉 Scale1・boost1.5 → 210、パン 42、他 21）。
+  L3 PlaceSlots：頭数 h・Productivity P の工場の席＝h×P×l÷7。眠った工場は取り分×k（k＝席の和÷取り分の和）。
+     眠った工場の k は今の式のまま固定し、×9.2 の向き（小麦粉の席は l が小さく k を小麦粉の席に引かれる）を注で名乗る（直すのは 2 の⑱）。
+  L4 InjectedHeads＝Scale×min(1, 産出÷能力)。
+  突然変異 M1：RawLabor を 0.5 の定数にする → L1・L2・L3 が赤になる予言。使い捨ての木で確かめ mutation.txt に写す（コミットしない）。
+  ソースを走査する番人の点検（㉘）：新しいファイルは WriterRatchet 等の表に載る物を書かない（予言：書き換える件数 0）。
+
+[4] 合流の腕 Z 宣言：SimCore 0 行・表を足さない＝IL の門で腕 Z を省ける。（--tests-delta は新しい試験の本数）
+[5] 合流が〈判定: 恒等〉または IL の門で採る。自前の ident は回さない。
