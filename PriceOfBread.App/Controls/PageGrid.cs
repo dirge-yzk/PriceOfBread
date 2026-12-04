@@ -186,12 +186,15 @@ public sealed class Section : Border
     public static readonly StyledProperty<string> KeyProperty = AvaloniaProperty.Register<Section, string>(nameof(Key), "");
     public static readonly StyledProperty<string> TitleProperty = AvaloniaProperty.Register<Section, string>(nameof(Title), "");
     public static readonly StyledProperty<bool> ScrollsProperty = AvaloniaProperty.Register<Section, bool>(nameof(Scrolls), true);
+    public static readonly StyledProperty<Control?> HeaderRightProperty = AvaloniaProperty.Register<Section, Control?>(nameof(HeaderRight));
 
 
     public string Key { get => GetValue(KeyProperty); set => SetValue(KeyProperty, value); }
     public string Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     /// <summary>中身を欄の中で縦に流すか（既定は流す）。偽なら中身は欄の大きさで測られる＝自分で見出しを止めて中身だけ流す表（TableView）や、決まった大きさの絵（地図）を置く欄に使う。</summary>
     public bool Scrolls { get => GetValue(ScrollsProperty); set => SetValue(ScrollsProperty, value); }
+    /// <summary>見出しの行の右に置く物（欄の値の 1 行＝法の表の政治資本など）。中身の上に行を足さずに済む＝欄の高さが増えない（窓を流さない）。</summary>
+    public Control? HeaderRight { get => GetValue(HeaderRightProperty); set => SetValue(HeaderRightProperty, value); }
 
     /// <summary>欄の中身（XAML では子として書く）。</summary>
     [Avalonia.Metadata.Content]
@@ -210,6 +213,7 @@ public sealed class Section : Border
     private void OnBodyTableChanged() => (Parent as PageGrid)?.InvalidateMeasure();
 
     private readonly TextBlock _title = new() { FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+    private readonly Avalonia.Controls.Presenters.ContentPresenter _headerRight = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
     private readonly Border _body = new();   // 中身の入れ物（流す欄は ScrollViewer を、流さない欄は中身そのものを持つ）
     private readonly Avalonia.Controls.Presenters.ContentPresenter _inner = new() { Margin = new Thickness(6, 2, 8, 2) };   // 余白は中身の Margin（スクロールの Padding はスクロールの範囲に入らない）
@@ -217,6 +221,7 @@ public sealed class Section : Border
     static Section()
     {
         ScrollsProperty.Changed.AddClassHandler<Section>((s, _) => s.MountBody());
+        HeaderRightProperty.Changed.AddClassHandler<Section>((s, _) => s._headerRight.Content = s.HeaderRight);
         TitleProperty.Changed.AddClassHandler<Section>((s, _) => LatinText.Fill(s._title, s.Title, Brush("GrayBrush", Brushes.Gray)));   // 見出しの中の数字は本文の灰（見出しの字は淡い灰・点検⑯）
     }
 
@@ -224,10 +229,13 @@ public sealed class Section : Border
     {
         _title.Classes.Add("section");
         MountBody();
+        var headerRow = new DockPanel();
+        DockPanel.SetDock(_headerRight, Dock.Right);
+        headerRow.Children.Add(_headerRight); headerRow.Children.Add(_title);
         var header = new Border
         {
             Height = PagePlan.HeaderHeight, Padding = new Thickness(6, 0), Background = Brush("TraceBrush", Brushes.Beige),
-            Child = _title,
+            Child = headerRow,
         };
         var line = new Border { Height = 1, Background = Brush("LineBrush", Brushes.Tan) };
         var dock = new DockPanel();

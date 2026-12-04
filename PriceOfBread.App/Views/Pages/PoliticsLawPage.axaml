@@ -15,11 +15,16 @@
 
         <!-- 法の表：群ごとに法の名前と段の押し釦。国有化の門が開いている間は末尾に国有化の群。見出しは止めて中身だけ流す -->
         <ctl:Section Key="law" Title="法の表" Scrolls="False">
-            <!-- 政治資本の残り / 最大と月あたりの回復（作者 2026-12-04「現在量と月ごとの取得量を法タブに表示」）。代価（政治資本 n）と同じ物差し -->
-            <DockPanel>
-                <ctl:StatRow DockPanel.Dock="Top" Label="政治資本" Icon="{Binding PoliticalCapitalIcon}" Value="{Binding PoliticalCapitalText}" ToolTip.Tip="{Binding PoliticalCapitalTip}" Margin="4,2,4,4"/>
-                <ctl:TableView x:Name="LawTableView" Snapshot="{Binding LawTable}" SelectedKey="{Binding LawSelectedKey}" InnerScroll="True"/>
-            </DockPanel>
+            <!-- 政治資本の残り / 最大と月あたりの回復（作者 2026-12-04「現在量と月ごとの取得量を法タブに表示」）。代価（政治資本 n）と同じ物差し。
+                 見出しの行の右に置く＝表の上に行を足すと法の表が盤の高さを越えて流れた（2026-12-05 撮影の記録 law 1024→999） -->
+            <ctl:Section.HeaderRight>
+                <StackPanel Orientation="Horizontal" Spacing="4" Background="Transparent" ToolTip.Tip="{Binding PoliticalCapitalTip}">
+                    <Image Source="{Binding PoliticalCapitalIcon}" Width="16" Height="16" VerticalAlignment="Center"/>
+                    <TextBlock Text="政治資本" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding PoliticalCapitalText}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+            </ctl:Section.HeaderRight>
+            <ctl:TableView x:Name="LawTableView" Snapshot="{Binding LawTable}" SelectedKey="{Binding LawSelectedKey}" InnerScroll="True"/>
         </ctl:Section>
 
         <!-- 賛否の欄：選んだ法の行の高さにそろって上下に動く（FollowPanel）。選びが無い間は空 -->
