@@ -2343,6 +2343,7 @@ public static partial class Instruments
 
     static void ClassRows(Sink sk, ulong seed, string time, World w, WState st, bool flows)
     {
+        if (!Tg.Class) return;   // (1603) class_s を選ばなければ階級の合計も行も組まない
         var size = new double[NC]; var sav = new double[NC]; var negSav = new double[NC]; var names = new string[NC];
         foreach (var r in w.Regions) foreach (var p in r.Pops)
         {
