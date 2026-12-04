@@ -186,3 +186,29 @@
   P3（＋3% 以内）：静かな時の壁 ＋4.0%・壁 ±0%・CPU ＋2.8%＝境の上下。219.5 秒に CPU の比を掛けると ＋6.1 秒＝割り当て ＋6 秒とほぼ同じ。
     .cost の推定は件数×単価＝この差を見ない（合流の推定の秒は変わらない〈推〉）。遅いのは Exp（2.17 倍）と Sin（1.63 倍）＝速さの直しは入れない（式の形を変えない）＝高速化のフォークへの申し送り。
   P4 の外れ：Exp 2.17 倍（予言 0.7〜2.0 倍）。他は予言の内。
+
+==================================================================
+追記 5（2026-12-04・後半・腕の前の反証役の点検を読んだ後・フルスイートの前）：高 1・中 3・低 2 への反映
+==================================================================
+  ・高（見落とした読み手 1 つ）：1(b) の〈直す要る読み手 0〉は外れ。InstrumentsMon.cs:12 の MonN は mongood の見出しに閾値の字を埋める。G17 だと 0.05 が 0.050000000000000003 になり、
+    scripts/instruments/mon/an_mon.py:446-449（fmtn＝python の repr で見出しを照らす）が RuntimeError で止まる。InstrumentsMonTests:232 と mon/fixtures/make_fixtures.py:20 は 0.05 を見ないので緑のままだった。
+    直し（案 (a)）：MonN を既定の書式 v.ToString(Inv.InvariantCulture)（最短の往復＝python の repr と同じ字）へ。mongood の見出しのバイトは m1617 と同じに戻る（値の列は MonN を通らない）。
+    InstrumentsMonTests の mongood の試験に Assert.Contains("pxLoYears_le0.05")・("noProdYears_floorRel0.01") を足す（区分：機構の試験への Assert の足し・閾値と母集合は変えない）。
+    an_mon.py:128 の注〈R 書式〉を〈既定の書式＝最短の往復〉へ（注だけ）。make_fixtures.py は 0.05 のまま＝直さない。
+    これで G17 で文字が変わる表の上界は 42→41（mongood の見出しが外れる・monai・monlaw は MonN を通らない＝もともと変わらない）。
+    突然変異 μ9（MonN を G17 へ戻す）＝mongood の試験が赤になる予言（mut.py に足した）。
+  ・中（G1 の名簿が狭い）：G1 の正規表現を広げる＝(System.)Math.・double.・Double. の後の Pow・Exp・Exp2・Exp10・ExpM1・Exp2M1・Exp10M1・Log・Log2・Log10・LogP1・Log2P1・Log10P1・
+    Sin・Cos・Tan・Sinh・Cosh・Tanh・Asinh・Acosh・Atanh・SinCos・Atan2・Atan・Acos・Asin・Cbrt・Hypot・RootN・SinPi・CosPi・TanPi・AsinPi・AcosPi・AtanPi・Atan2Pi・SinCosPi、MathF.、
+    using static System.Math;。正しく丸める物（Sqrt・Abs・Floor・Round・FusedMultiplyAdd・ScaleB ほか）は除く。今の SimCore の当たりは 0（grep で確かめた）＝G1 は緑の予言。
+    試験の名を G1_SimCoreはOSの数学の関数8つを呼ばない → G1_SimCoreはOSの数学の関数を呼ばない（自分の新しい試験・数は変わらない）。
+    突然変異 μ10（Calendar.cs に Math.Tanh の呼びを足す）・μ11（double.Exp の呼びを足す）＝G1 が赤の予言。μ3 は的を InstrumentsInvfin.cs の "G17" へ移す（Mon は G17 でなくなった）＝G2 が赤の予言。
+  ・中（"R" の割れの根はランタイムの版か）：記録。12-04 に割れた 2^-25 の 16 桁の字は往復しない＝Windows の .NET 10.0.5 の書き出しの不具合で、OS でなくランタイムの版（Linux は 10.0.15）の違いと読む〈推〉。
+    既定の ToString(Inv) と書式なしの補間も同じ道なら、G17 に替えていない表と保存にも同じ割れが稀に残りうる〈未確認〉。根の側の直し＝両 OS でランタイムの版を揃える（Windows を 10.0.15 以上へ・global.json と rollForward）を
+    合流の後に作者のセッションへ申し送る。8 節の〈未確認〉にこの読みを足す。MonN の既定の書式は定数 7 つ（0.5・24・0.01・20・0.05・50・0.02）だけを書く＝2 のべき乗の境の値の割れに当たらない。
+  ・中（計算量）：記録。.cost の推定はこの線の遅さを見ない＝合流の M と S11 の計算量の門はこの線で赤になりえない。合流は余り 29.0 秒からこの線の実測 +6.1 秒（CPU 秒の比 1.028）を引いた約 22.9 秒を
+    次の線の割り当ての元にすると名乗る（記録）。Exp・Sin の速さの直しを高速化のフォークへ送るときは、同じ結果のビット（G7 の指紋・G6 の 16 進）を保つ形に限る。
+  ・低（mut.py の生の節の名のずれ）：2 つ目の正規表現を UnitTestResult の要素 1 つの中に限る形へ直した。前半の mutation.txt の生の節は名がずれている（表の赤と緑の列は正しい）と注で名乗る。
+  ・低（G4 を Linux で）：lx の mathprint_linux_hex（関数ごとに先頭 1 万個）と同じ入力で数えた（scripts/instruments/c187dm/ulpcmp/・出力 measurements/m1618_20261204/ulpcmp_linux.txt）。
+    DetMath（Windows）対 Linux の Math は 8 関数とも最大 1 ULP（2 ULP 以上 0）。1 ULP の割合：Atan2 17.8%・Acos 7.6%・Sin 3.1%・Cos 3.1%・Log10 0.23%・Exp 0.08%・Pow 0.07%・Log 0。
+    ＝G4（1 ULP 以内）は Linux でも緑の見込み〈推・G4 の格子は mathprint の入力と別〉。
+  ・試験の数：変わらない（Category!=FullLength 3453・FullLength 7）。
