@@ -146,7 +146,7 @@ public static partial class Instruments
             double p = headS >= 0 && headS < sN ? sPrice[headS] : double.NaN;
             if (!(p > 0)) { Add(curBn, curG, TsCol.UbInf); return; }
             double rpT = refPrice * priceLevel * exRate;
-            double ub = m.TargetStock + m.LastDemand * Math.Pow(rpT / p, eps) - m.LastProduced - m.Stock;
+            double ub = m.TargetStock + m.LastDemand * DetMath.Pow(rpT / p, eps) - m.LastProduced - m.Stock;
             if (!(ub > 0)) return;
             Add(curBn, curG, TsCol.UbRows);
             if (D.Length > 0) D[(curBn * Gc + curG) * DStride + 3] += m.LastDemand;
@@ -160,9 +160,9 @@ public static partial class Instruments
             double rpT = refPrice * priceLevel * exRate;
             bool on = rpT > 1e-9 && unitA > 1e-9;
             double r = rpT / unitA;
-            double xPrice = on ? m.TargetStock + m.LastDemand * Math.Pow(r, 2.0 * eps) - m.LastProduced - m.Stock : 0.0;   // (1516) エンジンの xPrice の写し
+            double xPrice = on ? m.TargetStock + m.LastDemand * DetMath.Pow(r, 2.0 * eps) - m.LastProduced - m.Stock : 0.0;   // (1516) エンジンの xPrice の写し
             double xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
-            double xNeedB = on ? m.TargetStock + m.LastDemand * Math.Pow(r, eps) - m.LastProduced - m.Stock : xNeed;
+            double xNeedB = on ? m.TargetStock + m.LastDemand * DetMath.Pow(r, eps) - m.LastProduced - m.Stock : xNeed;
             double xOld = access * Math.Max(0, Math.Min(xPrice, xNeed));
             double xBb = access * Math.Max(0, Math.Min(xPrice, xNeedB));
             bool diff = xOld != xBb && !(double.IsNaN(xOld) && double.IsNaN(xBb));

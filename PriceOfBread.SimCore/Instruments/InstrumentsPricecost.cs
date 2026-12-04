@@ -82,7 +82,7 @@ public static partial class Instruments
         if (!Tg.Pc) return;
         if (w.WarmupFrozen) return;
         var c = w.Coef;
-        double lnCeil = System.Math.Log(c.PriceCeilFactor), lnFloor = -System.Math.Log(c.PriceFloorFactor);
+        double lnCeil = DetMath.Log(c.PriceCeilFactor), lnFloor = -DetMath.Log(c.PriceFloorFactor);
         foreach (var r in w.Regions)
         {
             var a = PcMonthAccs.GetValue(r, _ => new PcMonthAcc());
@@ -93,7 +93,7 @@ public static partial class Instruments
                 var m = r.Markets[g];
                 if (m is null) { a.Ln[g * PcMonthsMax + mi] = float.NaN; continue; }
                 double rp = System.Math.Max((g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : 0) * r.PriceLevel, 1e-9), p = m.Price;
-                double u = System.Math.Log(System.Math.Max(p, 1e-9) / rp);
+                double u = DetMath.Log(System.Math.Max(p, 1e-9) / rp);
                 double band = u >= 0 ? lnCeil : lnFloor;
                 if (System.Math.Abs(u / band) > 0.5) a.Hit[g]++;
                 a.Ln[g * PcMonthsMax + mi] = (float)u;
@@ -124,7 +124,7 @@ public static partial class Instruments
         if (bestA < 0) { a.Q[g, PlNone] += 1; return; }
         a.Q[g, restrict ? PlNarrow : PlBest] += 1;
         var v = a.Vals[g] ??= [];
-        v.Add((float)bestDelA); v.Add((float)System.Math.Log(lp / bestDelA));
+        v.Add((float)bestDelA); v.Add((float)DetMath.Log(lp / bestDelA));
     }
 
     /// <summary>清算の行の出口（insOnC の中）：枠切れ（CapMid）と予算（Budget）で終わった行を数える。<paramref name="shortage"/> は買い手の市場の LastShortage。</summary>
@@ -341,7 +341,7 @@ public static partial class Instruments
                         withP++;
                         double cr = cost[ri][g] / cfr;
                         cf += cfr; cs += cost[ri][g]; ss += selfS[ri][g]; ls += labS[ri][g]; isum += inpS[ri][g];
-                        if (m.Price > 0 && cr > 0) lnCost.Add((System.Math.Log(m.Price / cr), d));
+                        if (m.Price > 0 && cr > 0) lnCost.Add((DetMath.Log(m.Price / cr), d));
                         double u = PcU(d, m.LastExport, cfr);
                         us.Add((u, d)); rest.Add((PcRestF(u, c), d));
                         pivot += d * PcPivotShifted(cr, d, m.LastExport, m.SpoiledLastYear / 12.0, cfr, c); pivotW += d;
@@ -353,7 +353,7 @@ public static partial class Instruments
                         var km = kms[ri]; if (km is null) { km = kms[ri] = new double[nn]; System.Array.Fill(km, double.NaN); }
                         double lr = PcLandedRegion(r, bi, worlds, srcW[g], srcG[g], km);
                         landed.Add((lr, d));
-                        if (m.Price > 0 && lr > 0) lnLanded.Add((System.Math.Log(m.Price * fx / lr), d));
+                        if (m.Price > 0 && lr > 0) lnLanded.Add((DetMath.Log(m.Price * fx / lr), d));
                     }
                 }
                 double clearRows = ca is not null ? ca.Q[g, PlRows] : 0;

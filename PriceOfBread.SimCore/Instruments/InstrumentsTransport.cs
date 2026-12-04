@@ -233,7 +233,7 @@ public static partial class Instruments
         {
             double lat = 90.0 - (yi + 0.5) * cellDeg;
             if (lat < TrAreaLatMin || lat > TrAreaLatMax) continue;
-            double cosLat = Math.Cos(lat * Math.PI / 180.0);
+            double cosLat = DetMath.Cos(lat * Math.PI / 180.0);
             double cellKm2 = cellDeg * KmPerDeg * cellDeg * KmPerDeg * cosLat;
             int lo0 = 0, hi0 = nu;   // 緯度が lat 以上の最初の位置
             while (lo0 < hi0) { int mid = (lo0 + hi0) >> 1; if (oLat[mid] < lat) lo0 = mid + 1; else hi0 = mid; }
