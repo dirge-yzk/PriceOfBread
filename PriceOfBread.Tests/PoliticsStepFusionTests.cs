@@ -61,6 +61,22 @@ public class PoliticsStepFusionTests
         Assert.Equal(GoldenSum, s);
     }
 
+    [Fact]
+    public void 聖職の和は天命の宗教媒介を通して正統性に届き_変更の前の木のリテラルと全ビットで合う()
+    {
+        // 既定の媒介の基準（文盲人口の 0.5%）では聖職の容量が 1.0 で飽和して和が見えない＝基準を 100 倍にして容量が 1 未満の盤面を置く。
+        var w = Board();
+        w.Coef.ClergyMediationPerCapita = 0.5;
+        int clergy = 0; foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Clergy) clergy++;
+        Assert.True(clergy >= 2, $"前提：聖職の POP が複数 {clergy}");
+        Politics.Step(w, w.Coef);
+        Politics.Step(w, w.Coef);
+        Assert.Equal(GoldenLegitimacyBits, BitConverter.DoubleToInt64Bits(w.Legitimacy));
+        Assert.Equal(GoldenMandateBits, BitConverter.DoubleToInt64Bits(w.DynasticMandate));
+    }
+
+    private const long GoldenLegitimacyBits = 4606721093879751474L;
+    private const long GoldenMandateBits = 4603132852148387946L;
     private const int GoldenCount = 104;
     private const long GoldenXor = 22201231709988281L;
     private const long GoldenSum = -3344643892882560757L;

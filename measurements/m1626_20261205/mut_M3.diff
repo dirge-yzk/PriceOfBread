@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/Politics.cs b/PriceOfBread.SimCore/Politics.cs
+index cd6caa6be..0753f9188 100644
+--- a/PriceOfBread.SimCore/Politics.cs
++++ b/PriceOfBread.SimCore/Politics.cs
+@@ -187,6 +187,7 @@ public static class Politics
+             if (c.LivingRefSpeed > 0 && foodFill >= 0)
+                 p.FoodRef = PoliticalQuantities.Toward(p.FoodRef, foodFill, c.LivingRefSpeed);
+             if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
++            if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
+         }
+         }
+ 
