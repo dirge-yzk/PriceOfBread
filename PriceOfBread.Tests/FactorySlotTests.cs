@@ -111,18 +111,30 @@ public class FactorySlotTests
         Assert.Equal(2.0 * 7.0 / 0.5 * 1.7, c0, 10);
     }
 
+    /// <summary>(1602) ⑤ (α)：席は減価しない。B を桁違いに大きくして建設が席を足さない盤面（足すのは 1e-12 の桁）で EconomyStep.Run を 12 か月回し、
+    /// 民間の席も国営の席も減らない。減価（月 0.003）が残っていれば民間の席の和が 12 か月で約 3.5% 減る＝下の 1e-3 の大きさの前提で見える。</summary>
     [Fact]
-    public void T4_民間の席だけが減価する_国営の分は減らない()
+    public void T4_席は減価しない_建設が席を足さない盤面で12か月回しても民間と国営の席は減らない()
     {
-        var w = Make(35, 1).World;
-        var (r, ps) = Four(w);
-        ps[0].Scale = 3.0; ps[0].BuiltScale = 1.0;
-        ps[1].Scale = 2.0; ps[1].BuiltScale = 0;
-        ps[2].Scale = 1.0; ps[2].BuiltScale = 1.0;
-        FactoryEquipment.DepreciateSlots(r, 0.1);
-        Assert.Equal(1.0 + 2.0 * 0.9, ps[0].Scale, 12); Assert.Equal(1.0, ps[0].BuiltScale, 12);
-        Assert.Equal(1.8, ps[1].Scale, 12);
-        Assert.Equal(1.0, ps[2].Scale, 12); Assert.Equal(1.0, ps[2].BuiltScale, 12);
+        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
+        var r = FactorySlotLinkTests.Board(w);
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.True(r.SlotsPlaced);
+        var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+        var open = fac.Where(p => p.Scale > 0).ToList();
+        Assert.True(open.Count >= 4, "席を置いた工場が足りない " + open.Count);
+        open[0].BuiltScale = open[0].Scale;           // 国営だけ
+        open[1].BuiltScale = 0.5 * open[1].Scale;     // 国営と民間が混ざる
+        double sum0 = fac.Sum(p => p.Scale);
+        double priv0 = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale));
+        var built0 = fac.Select(p => p.BuiltScale).ToArray();
+        Assert.True(priv0 * w.Coef.IndDepreciation > 1e-3, $"民間の席が小さすぎて減価が見えない priv={priv0}");
+        for (int m = 0; m < 12; m++) EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        double sum1 = fac.Sum(p => p.Scale);
+        Assert.True(sum1 >= sum0 - 1e-9 * sum0, $"席の和が減った {sum0}→{sum1}");
+        Assert.True(sum1 - sum0 < 1e-6, $"建設が席を足さない盤面なのに席が増えた {sum0}→{sum1}");
+        for (int k = 0; k < fac.Count; k++) Assert.Equal(built0[k], fac[k].BuiltScale, 12);
+        Assert.Equal(open[0].BuiltScale, open[0].Scale, 9);   // 国営だけの工場の席は減らない
     }
 
     [Fact]
@@ -219,7 +231,7 @@ public class FactorySlotTests
 [Collection("Instruments")]
 public class FactorySlotLinkTests
 {
-    private static Simulation Make(double slots, double years = 1.5, ulong seed = 41)
+    internal static Simulation Make(double slots, double years = 1.5, ulong seed = 41)
     {
         var sc = NationConfig.Britain().ToScenario(seed, sharedWorld: true);
         var co = new Coefficients { FactorySlots = slots, SlotCapitalYears = years };
@@ -230,7 +242,7 @@ public class FactorySlotLinkTests
     private static bool Open(Region r, Producer p) => FactoryEquipment.Eligible(p) && Discovery.Gate(r, p) > 0 && !p.Bankrupt;
 
     /// <summary>資本家のいる州で、門の開いた適格な工場に頭数を置く（旗 1 なら PlaceSlots が席を置く）。門の閉じた個体は月の終わりに引退して他の席を縮め直す＝盤面から外す（頭数 0・Scale 0）。</summary>
-    private static Region Board(World w, double heads = 10)
+    internal static Region Board(World w, double heads = 10)
     {
         var r = w.Regions.First(x => x.CapitalEnabled && x.InvestorPopIndex >= 0 && x.Producers.Count(p => Open(x, p)) >= 4);
         foreach (var p in r.Producers)
@@ -261,7 +273,7 @@ public class FactorySlotLinkTests
     private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_fslink_" + Guid.NewGuid().ToString("N"));
 
     [Fact]
-    public void i_席の総和の増えは建った束をBで割った量から民間の減価を引いた量()
+    public void i_席の総和の増えは建った束をBで割った量_減価は引かない()
     {
         string dir = TmpDir();
         try
@@ -272,22 +284,22 @@ public class FactorySlotLinkTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
             double before = fac.Sum(p => p.Scale);
-            double depExpected = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * w.Coef.IndDepreciation;
+            double depIfAny = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * w.Coef.IndDepreciation;   // (1602) 減価が残っていれば引かれる量（見える大きさの前提だけに使う）
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double built = BuiltOf(w, r);
             Assert.True(built > 0, "この月に束が建っていない " + built);
             double after = fac.Sum(p => p.Scale);
             double add = built / ExpectedB(w.Coef, 1.5);
-            Assert.True(add > 1e-3 && depExpected > 1e-3, $"両方の項が許容より十分大きい盤面 add={add} dep={depExpected}");
-            Assert.Equal(add - depExpected, after - before, 7);
+            Assert.True(add > 1e-3 && depIfAny > 1e-3, $"両方の項が許容より十分大きい盤面 add={add} dep={depIfAny}");
+            Assert.Equal(add, after - before, 7);
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
 
     [Fact]
-    public void ii_民間の席だけが減価し国営の席は減らない()
+    public void ii_席は減価しない_1か月で民間の席も国営の席も減らない()
     {
-        var sim = Make(1, 1e6); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝減価だけを読む
+        var sim = Make(1, 1e12); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝減価が無いことだけを読む
         var r = Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
@@ -298,10 +310,10 @@ public class FactorySlotLinkTests
         mixed.Scale = 3.0; mixed.BuiltScale = 1.0;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         double dep = w.Coef.IndDepreciation;
-        Assert.True(dep > 1e-3);
-        Assert.Equal(2.0 * (1.0 - dep), priv.Scale, 5);
+        Assert.True(dep * 2.0 > 1e-5, "減価が残っていれば 5 桁で見える大きさ");
+        Assert.Equal(2.0, priv.Scale, 5);
         Assert.Equal(1.5, state.Scale, 5); Assert.Equal(1.5, state.BuiltScale, 12);
-        Assert.Equal(1.0 + 2.0 * (1.0 - dep), mixed.Scale, 5); Assert.Equal(1.0, mixed.BuiltScale, 12);
+        Assert.Equal(3.0, mixed.Scale, 5); Assert.Equal(1.0, mixed.BuiltScale, 12);
     }
 
     /// <summary>1 か月回した後の、工場と同じ労働の層を共有する工場でない非労働の生産者（役務の個体）の能力と、工場の能力。mod は置きの後・月の前に盤面を変える。</summary>

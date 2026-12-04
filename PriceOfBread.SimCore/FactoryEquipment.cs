@@ -88,17 +88,6 @@ internal static class FactoryEquipment
         return m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
     }
 
-    /// <summary>席の減価＝民間の分（Scale−BuiltScale の正の部分）を (1−dep) 倍。国営の分（BuiltScale）は減らない。</summary>
-    internal static void DepreciateSlots(Region r, double dep)
-    {
-        foreach (var s in r.Producers)
-        {
-            if (!Eligible(s)) continue;
-            double pr = s.Scale - s.BuiltScale;
-            if (pr > 0) s.Scale = s.BuiltScale + pr * (1.0 - dep);
-        }
-    }
-
     internal static void Dismantle(Producer s, double builtBefore)
     {
         double drop = builtBefore - s.BuiltScale;
