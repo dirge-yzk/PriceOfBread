@@ -1,0 +1,6 @@
+seed	pickRegions	pickDiff	oldOutside	newOutside	diffShare	oldOutShare	newOutShare
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_c188vb\scripts\instruments\m1620\vi_aib.py", line 15, in <module>
+    h = f.readline().rstrip('\r\n').split('\t'); ix = {c: h.index(c) for c in cols}
+                                                          ^^^^^^^^^^
+ValueError: 'pickRegions' is not in list
