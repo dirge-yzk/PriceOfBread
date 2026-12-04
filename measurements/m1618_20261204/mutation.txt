@@ -1,0 +1,40 @@
+# (1618) c187dm 突然変異の表（使い捨ての木 D:/PoB_work/c187dm_work/mut〔cb207c66d〕・台本 scripts/instruments/c187dm/mut.py・試験 DetMathTests 9 本）
+# 1 回目（μ0〜μ8・2026-12-04 23:11）と 2 回目（μ5c・μ5d・μ5a と μ5b が緑のままだったので足した・23:12）。列は試験ごとの赤と緑。
+# μ5a・μ5b（Exp_invln2N）は等価な突然変異：縮約の添字を選ぶ定数で、結果を変えない（下の eqcheck＝2,000 万個の入力で出力の変化 0）＝どの試験でも拾えない形。
+# 等価でない Exp の突然変異（μ5c 多項式の係数・μ5d 表の末尾 1 ビット）は赤（μ5d は G7 だけが拾う）。
+μ	形	G1	G2	G3	G4	G5_Pow	G5_Exp	G5_三角	G6	G7	赤の数	ビルド
+μ0	置き換えの前の SimCore（4c90ec938）	赤	赤	緑	緑	緑	緑	緑	緑	緑	2	ok
+μ1	Geo.cs の DetMath.Sin を 1 か所 System.Math.Sin へ	赤	緑	緑	緑	緑	緑	緑	緑	緑	1	ok
+μ2	MarketFlow.cs の DetMath.Pow を 1 か所 Math.Pow へ	赤	緑	緑	緑	緑	緑	緑	緑	緑	1	ok
+μ3	InstrumentsMon.cs の "G17" を "R" へ	緑	赤	緑	緑	緑	緑	緑	緑	緑	1	ok
+μ4	DetMath.Pow が Math.Pow を呼ぶ（何もしない実装）	緑	緑	赤	緑	緑	緑	緑	赤	赤	3	ok
+μ5a	Exp_invln2N の末尾 1 ビット	緑	緑	緑	緑	緑	緑	緑	緑	緑	0	ok
+μ5b	Exp_invln2N の上位のビット	緑	緑	緑	緑	緑	緑	緑	緑	緑	0	ok
+μ6	Atan2 の x<0・y≥0 の枝の符号を逆に	緑	緑	緑	赤	緑	緑	赤	緑	赤	3	ok
+μ7	Log の負の入力を Log(|x|) に	緑	緑	緑	緑	緑	赤	緑	緑	緑	1	ok
+μ8	__sin の S1 の末尾 1 ビット	緑	緑	緑	緑	緑	緑	緑	緑	赤	1	ok
+μ5c	Exp の多項式の係数 C2 の中ほどのビット	緑	緑	緑	赤	赤	緑	緑	赤	赤	4	ok
+μ5d	Exp の表の 2^(1/128) の末尾 1 ビット	緑	緑	緑	緑	緑	緑	緑	緑	赤	1	ok
+
+# 生（赤の試験のメッセージの頭）
+μ0	G1_SimCoreはOSの数学の関数8つを呼ばない	DetMath の呼び 0（置き換えた 148 以上のはず）
+μ0	G4_格子の入力でSystemMathと1ULP以内	ToString("R") が 15 件（"G17" へ）：InstrumentsBur.cs:24 InstrumentsCoup.cs:13 InstrumentsDivhost.cs:16 InstrumentsHabitlg.cs:16 InstrumentsHdroom.cs:22 InstrumentsInheritIntent.cs:35 InstrumentsInvfin.cs:45 InstrumentsLrlock.cs:20 InstrumentsMon.cs:12 InstrumentsPortch.cs:12 InstrumentsRulePower.cs:51 InstrumentsSb.cs:49 InstrumentsSilverst.cs:54 InstrumentsTradeskip.cs:303 InstrumentsTreasLedger.cs:29
+μ1	G3_DetMathはOSの数学の関数を呼ばない	DetMath の呼び 147（置き換えた 148 以上のはず）
+μ2	G5_ExpとLogとLog10の端の値	DetMath の呼び 147（置き換えた 148 以上のはず）
+μ3	G1_SimCoreはOSの数学の関数8つを呼ばない	ToString("R") が 1 件（"G17" へ）：InstrumentsMon.cs:12
+μ4	G3_DetMathはOSの数学の関数を呼ばない	DetMath.cs が OS の数学の関数を呼ぶ：:236
+μ4	G5_Powの端の値	Pow(ずれる入力)：期待 3F6D41CE9689A57E・DetMath 3F6D41CE9689A57D
+μ4	G4_格子の入力でSystemMathと1ULP以内	指紋が違う 1 関数：Pow=fa59312dd975daa47811bd6696c0905e3279402d65dacd3f4f21e842922955c5
+μ6	G3_DetMathはOSの数学の関数を呼ばない	1 ULP を超えた・型が食い違った入力 1492 件：Atan2(287.73117938038968,-538.52746479800635) 9220440693948469282 ULP 2.6508888775306256/-2.6508888775306256 ／ Atan2(324.73436864216455,-738.06051491445237) 9220097470945892318 ULP 2.7270996935390106/-2.7270996935390106 ／ Atan2(510.76940072438538,-867.69931638663047) 9220626813268273660 ULP 2.609562086695747/-2.609562086695747 ／ Atan2(107.43821784016291,-107.86157845962
+μ6	G7_関数ごとの指紋	指紋が違う 1 関数：Atan2=225ebd830b175f79b94117fc2a81d55769878a9f95e30289173d44c55be9e23b
+μ6	G6_固定の入力の16進	Atan2(1,-1)：期待 2.3561944901923448（4002D97C7F3321D2）・DetMath -2.3561944901923448（C002D97C7F3321D2）
+μ7	G5_ExpとLogとLog10の端の値	Log(-1)：期待 NaN（FFF8000000000000）・DetMath 0（0000000000000000）
+μ8	G4_格子の入力でSystemMathと1ULP以内	指紋が違う 2 関数：Sin=384b07863f57733016d70fe4673753827407dadb216e3e6ff6bf173d9e573391 Cos=355932d9136e992cadc611ffe00b31705f130b29cea1eafaec9113276d0a70fc
+μ5c	G5_Powの端の値	Pow(9,0.5)：期待 3（4008000000000000）・DetMath 2.9999999999999996（4007FFFFFFFFFFFF）
+μ5c	G2_SimCoreは往復の書式Rを使わない	Exp(1)＝e：期待 4005BF0A8B145769・DetMath 4005BF0A8B145760
+μ5c	G5_三角とAtan2とAcosの端の値	1 ULP を超えた・型が食い違った入力 10937 件：Pow(4.3343842482771908,2.4578175726270111) 9 ULP 36.766422987801725/36.766422987801661 ／ Pow(0.28997246413203781,-0.5564078294422794) 5 ULP 1.9913560078930914/1.9913560078930903 ／ Pow(5.5573529917364191,2.6289439191176101) 11 ULP 90.827247853660282/90.827247853660126 ／ Pow(1.2265131323582701,0.2306717985098139) 6 ULP 1.0482241868590849/1.0482241868590836 ／ Pow(7.144913
+μ5c	G7_関数ごとの指紋	指紋が違う 2 関数：Pow=cc6782ae2fdc3b69ac0deabd6bb9ccb742edb4ee635ca9c49fb43a8cab96235b Exp=d227713d256370b628de1daea1bcd8f20b48282a6a4d924e062cab4b76acea20
+μ5d	G5_ExpとLogとLog10の端の値	指紋が違う 2 関数：Pow=fef9683d7acd91115095967ee21ac63a908acbb8230ab2d297bbe754045a46e8 Exp=a8d236d192f8f04adb49b58ec0f4991b8ceb1bb8f2803962b77ec058efccbbae
+
+# eqcheck（D:/PoB_work/c187dm_work/eqcheck・μ5a と μ5b の DetMath を別の名で並べて同じ入力で比べた）
+eqcheck Exp 入力 20000000（[-745,709.7] 一様・種 777）：μ5a で変わった 0（最大 0 ULP）・μ5b で変わった 0（最大 0 ULP）
