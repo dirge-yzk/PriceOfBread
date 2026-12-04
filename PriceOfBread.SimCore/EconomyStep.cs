@@ -962,6 +962,7 @@ public static class EconomyStep
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
+            if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             if (t1Copy) { s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc; }   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             produced[s.GoodId] += s.Output;

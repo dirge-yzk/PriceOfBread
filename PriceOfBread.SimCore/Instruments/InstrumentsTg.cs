@@ -45,6 +45,7 @@ internal static class Tg
     internal static bool Burscan = true;   // (1603) burscan_s
     internal static bool Epi = true;   // (1603) epi_s
     internal static bool Lrlock = true;   // (1603) lrlock_s
+    internal static bool Slotcmp = true;   // (1607) slotcmp_s
     internal static bool RouteKm = true;   // (1549) migration_s・xmig_s の routeKm が清算の写しを引く
     internal static bool SatNeeds = true;
     internal static bool Sb = true;
@@ -99,6 +100,7 @@ internal static class Tg
         Pxstep = Instruments.Wants("pxstep_s");
         Rnd = Instruments.Wants("rnd_s");   // (1599)
         Lrlock = Instruments.Wants("lrlock_s");   // (1603)
+        Slotcmp = Instruments.Wants("slotcmp_s");   // (1607)
         Epi = Instruments.Wants("epi_s");   // (1603)
         Burscan = Instruments.Wants("burscan_s");   // (1603)
         Class = Instruments.Wants("class_s");   // (1603)
