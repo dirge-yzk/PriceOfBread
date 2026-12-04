@@ -1,0 +1,13 @@
+# 木 D:/PoB_work/wt_c185s2_mu コミット f690b779a 門の試験の束 FullyQualifiedName~LaborPerOutputOfTests|FullyQualifiedName~BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する|FullyQualifiedName~SulfuricAcidSodaAshTests.費用中立|FullyQualifiedName~FullChainTests.畳んだ中間財の下流は参照価格を保つ
+none	成功!   -失敗:     0、合格:    10、スキップ:     0、合計:    10、期間: 3 s	赤: なし
+mu0	失敗!   -失敗:     5、合格:     5、スキップ:     0、合計:    10、期間: 2 s	赤: SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格 FullChainTests.畳んだ中間財の下流は参照価格を保つ LaborPerOutputOfTests.T1_口の値は手書きの表の値 LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値 LaborPerOutputOfTests.T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和 
+muF	失敗!   -失敗:     5、合格:     5、スキップ:     0、合計:    10、期間: 3 s	赤: FullChainTests.畳んだ中間財の下流は参照価格を保つ SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格 LaborPerOutputOfTests.T1_口の値は手書きの表の値 LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値 LaborPerOutputOfTests.T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和 
+mu1	失敗!   -失敗:     5、合格:     5、スキップ:     0、合計:    10、期間: 2 s	赤: FullChainTests.畳んだ中間財の下流は参照価格を保つ SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格 LaborPerOutputOfTests.T1_口の値は手書きの表の値 LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値 LaborPerOutputOfTests.T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和 
+mu2	失敗!   -失敗:     4、合格:     6、スキップ:     0、合計:    10、期間: 2 s	赤: FullChainTests.畳んだ中間財の下流は参照価格を保つ SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格 LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値 LaborPerOutputOfTests.T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和 
+mu2p	失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s	赤: BreakDetectionTests.埋め込みgoodsJsonはBuiltinGoodsと内容一致する 
+mu7	失敗!   -失敗:     3、合格:     7、スキップ:     0、合計:    10、期間: 2 s	赤: SulfuricAcidSodaAshTests.費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格 LaborPerOutputOfTests.T1_口の値は手書きの表の値 LaborPerOutputOfTests.T2_参照の値は紙で組んだ手書きの値 
+mu4	失敗!   -失敗:     3、合格:     7、スキップ:     0、合計:    10、期間: 3 s	赤: LaborPerOutputOfTests.T2b_組み立てたレシピの労働の投入は財ごとの口の値 LaborPerOutputOfTests.T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和 LaborPerOutputOfTests.番人_SimCoreで労働の量の生の定数を直に読む行は0 
+mu4p	失敗!   -失敗:     3、合格:     7、スキップ:     0、合計:    10、期間: 3 s	赤: LaborPerOutputOfTests.T2b_組み立てたレシピの労働の投入は財ごとの口の値 LaborPerOutputOfTests.T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和 LaborPerOutputOfTests.番人_SimCoreで労働の量の生の定数を直に読む行は0 
+mu5	失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s	赤: LaborPerOutputOfTests.番人_SimCoreで労働の量の生の定数を直に読む行は0 
+mu6	失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s	赤: LaborPerOutputOfTests.番人_SimCoreで労働の量の生の定数を直に読む行は0 
+# end
