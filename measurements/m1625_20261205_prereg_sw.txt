@@ -171,3 +171,31 @@ grep（PriceOfBread.Tests で WearSlots・SlotWear・〈国営の席は減らな
   ㉑ の予言（変わる件数なし）の外＝〈結果の後の変更〉と名乗る。機構の向き・大きさを主張しない番人＝試験だけのコミット 18a28383a で取り直した：
   DiploHegemonScans 4531976→4659732（+2.8%）・DeadProdZeroPop 174962→182840（+4.5%）・DeadProdBankrupt 927→647（-30.2%）。取り直しの後 WriterRatchetTests 59 本 失敗 0。
   `.Scale` の書き手の数え 16 は予言どおり変わらない（FactoryEquipmentTests は束の外＝後半のフルスイートで見る）。
+
+━━ 追記 2（2026-12-05・後半の担当・腕の前の反証役の点検への反映・フルスイートの前・予言の数は変えない） ━━
+反証役の点検は高 0・中 2・低 3。全て記録と注で反映した（形・門・予言の数は変えない）。
+ 中 1（切り上げの段差が建て直しの閾値になる）：限界として名乗る。棟の数え（World.UnitCount の切り上げ・(1602) の規則）は持ち主の外で、
+   1 本に根 1 つのため直さない（申し送り①＝次の波で ⑯ の残りか A052 の 1 棟の大きさと合わせて読む）。
+   ・目標 1 の国営の工場は棟が 1 のまま＝建て直さず、B と Scale は月 0.3% で減り続ける（半減 約 19 年）。目標 n≧2 は (n−1) 棟を割るまで建て直さない。
+   ・今の盤面での量（記録・紙の台本 extra_sw.py の R1）：州が移った時の国営の工場（inheritintent_s の事象の行）の stateTargetOld は
+     目標 1 が 717/782＝0.917（keep_1624/base_ins 種 1〜10・見本は移った州だけ＝偏りあり）。＝建て直しの道に乗るのは国営の工場の 1 割に満たない見込み〈推〉。
+     そのため P5（国営の完成の数が上がる）は外れうる・P1 の下がりは主に傷みそのもので出る〈推〉。合流は R1 を腕と基線で並べて P1・P5 を読み分ける。
+   ・機能の台帳 S06-31 の行に〈棟の数えは切り上げ＝目標 1 は建て直さない・n≧2 は (n−1) 棟を割るまで〉を足した。
+ 中 2（傷みで生まれる〈目標＞棟〉の待ちの副作用）：道を名乗る（予言の理由に入れていなかった）。
+   (a) SelfPlay.cs:817 の pendingRegion で、待ちのある州は AI の新しい着工の候補から外れる。
+   (b) SelfPlay.cs:804 で待ち 1 件ごとに NewFacilityOutlayPerMonth が monthlyBuild に足され、outlayCap を超えるとその国の AI の着工がその月止まる。
+   (c) World.StepFactoryTargets の pendingWill で、その財の全国目標も止まる。国庫の不足や ConstructionAfford の床で着工できないと待ちは毎月残る。
+   (d) 建て直しの着工は AI の予算の枠（outlayCap）を通らない。
+   ＝P5 と P3 はこの道で逆向きに動きうる。ただし中 1 のとおり待ちが生まれるのは目標 n≧2 の工場だけ。
+   記録の行（門にしない・extra_sw.py）：R2＝inheritintent_s の Q の行の pendingWillCount・pendingWillSum・builtSum の世界の和（1830〜1950）・
+   R3＝aib_s の calls・returnFundingCount・startedCount の 20 年ごとの和・R4＝fiscal_s の ledgerFactoryBuildPerMonth（国庫の工場の建設の支出）の 20 年ごとの和。
+   今の盤面（基線）1950 年の待ち pendingWillCount 中央 43（29〜70）・builtSum 中央 1876。1930〜1950 の returnFundingCount 中央 311.5・startedCount 中央 337。
+ 低 3（judge_sw.py が向きしか見ない）：M（band を渡す時）は P2 に帯 110〜155・P3 に〈基線より上〜6.9e4〉を足した。S11 は向きだけ（§15 のとおり）。
+   §6 P5 の〈国庫の国営の建設の支出（statefac の ledgerStateFactory）〉は読み違い：ledgerStateFactory は国営持分の損益（EconomyStep.cs:2290・:2295）で建設ではない。
+   建設の支出は fiscal_s の ledgerFactoryBuildPerMonth（TreasuryCat.FactoryBuild）＝R4 で記録する（向きの予言〈増える側〉は変えない・判定の行は置かず記録）。
+ 低 4（古い注）：同じ行のまま注の文だけ直した（行を足さない・消さない＝CallerLineNumber の鍵はずれない）。
+   EconomyStep.cs:837（持ち主の外・注だけ・反証役の推奨で直した＝指示から外れた所として報告に名乗る）・Coefficients.p04_trade.cs:22 FactorySlots の注。
+ 低 5（史実の確証）：予言の帯（1950 年の国営の席の割合 0.45〜0.75）は機構の効きの予言で、史実の水準の主張ではない（記録）。
+   器が持ち主に依らず傷むのは物理の形（作者の A050 の原文と食い違わない）。帯の値そのものは〈確証なし〉。
+今の盤面（旗 0・腕＝基線）の紙の台本の出力（新しい judge）：measurements/m1625_20261205/paper_flag0_v2/（P1・P2・P3・P5 は全て外れのまま・R1〜R4 は腕÷基線 1）。
+  head24・head_read・gdpgrow・vb_extra・statefac の出力は paper_flag0/ とバイト一致。
