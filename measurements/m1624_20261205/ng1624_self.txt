@@ -1,0 +1,3 @@
+# 基準 rd:D:/PoB_work/wt_m1624/measurements/ng1624_20261205:m1624＝NG 83／比べる rd:D:/PoB_work/m1624_work/ngself:m1624＝NG 83
+## 新しい NG（基準では NG でない）: 0
+## 外れた NG（比べる側で NG でない）: 0
