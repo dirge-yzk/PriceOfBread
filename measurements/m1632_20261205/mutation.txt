@@ -1,0 +1,7 @@
+m1632 突然変異の表（記録だけ・新しい試験なし・Sonnet 5.5）
+材料：measurements/m1623_20261205/mutation.txt と scripts/instruments/c188ca/mut.py（再実行はしていない）
+M1 dist[j*n+i] の流用：緑（DistanceKm の (i,j)(j,i) のビットが同じ＝この盤面で差なし）
+M2 ix=j*n+i：緑。理由は盤面の偶然ではなく同値＝転置は全単射・ix は blockState/blockPath の添字にだけ使う。
+   Blocked の非対称があっても M2 は赤にならない＝試験で赤にする道は無い（0 の㊲ は同値の突然変異として閉じる）。
+M3 blockPath[ix]=0：赤（PathGraphBuildEdgesIdentityTests）
+M2 を赤にするなら PathGraph の表の使い方を変える必要がある（例：鍵を (i,j) と (j,i) で共有する＝対称化）。それは別の線。
