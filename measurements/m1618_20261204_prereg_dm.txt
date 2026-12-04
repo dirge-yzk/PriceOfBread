@@ -239,3 +239,11 @@
     区分は追記 6 の 3 つ目と同じ〈書式の前提〉＝字の比べを数の比べ（double.Parse(…) == 0.6）へ。他の条件（rule＝ドイツ・wearyNew＝1）は変えない。直しの前に書けなかったことを名乗る。
   回し直し：LandGraphFixTests・TransportInstrumentTests・NationalismUnificationInstrumentTests の 35 本・失敗 0（D:/PoB_work/c187dm_work/rerun2.trx）。
   フルスイートの後の SimCore の差分は 0 行（git diff bafda78e9 -- PriceOfBread.SimCore）＝フルスイートは回し直さない（㉜ の改め）。
+
+==================================================================
+追記 8（2026-12-05・記録）：フルスイートの結果と合流への宣言の直し
+==================================================================
+  フルスイート：木 bafda78e9（SKIPINS=1・split_suite.sh の既定の 5 本に分け）・起動 2026-12-04 23:58:00・終わり 2026-12-05 00:27:40・同時に走っていた重い仕事は自分の突然変異の 1 本（23:58〜00:01）だけ。
+    Category!=FullLength 3223＋Tests.Ui 230＝3453（--list-tests 3453・欠け 0）・合格 3444・失敗 7・スキップ 2。FullLength 7 本は緑。savetest OK・leakhunt 保存則違反なし。
+    出力は measurements/m1618_20261204/suite_bafda78e9.txt（trx は D:/PoB_work/c187dm_work/suite/trx）。赤 7 本と隠れた 1 本は追記 6・7 の直しの後、3 クラス 35 本で緑。
+  6 節の宣言の直し：--tests-delta は +9（DetMathTests 9 本・G7 を足した後）。G17 で文字が変わる表の上界は 41（mongood の見出しは既定の書式へ戻した）。
