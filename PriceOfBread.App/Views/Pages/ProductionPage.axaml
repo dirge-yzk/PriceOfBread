@@ -135,7 +135,7 @@
                                          ★無効なボタンはツールチップを出せないので枠側に載せる（画面の作法）。▼は削る余地が無い時も押せない状態で出す（0の時も隠さない）。 -->
                                     <DockPanel Margin="5,0">
                                         <!-- 縦線＝カテゴリの色（tier のアクセント）＋工場カウンター。説明は上の注記。 -->
-                                        <Border DockPanel.Dock="Left" Width="48" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0"
+                                        <Border DockPanel.Dock="Left" Width="56" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0"
 >
                                             <StackPanel VerticalAlignment="Center">
                                                 <!-- ▲＝1 棟・Shift を押しながらなら 10 棟（Tag の命令を ProductionPage が差し替える・作者指示 2026-12-05「矢印にする」） -->
