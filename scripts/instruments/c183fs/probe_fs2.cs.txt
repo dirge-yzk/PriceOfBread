@@ -1,0 +1,77 @@
+// (1602) c183fs 後半の読み：使い捨ての木 wt_probe の PriceOfBread.Tests/ZzProbeFs.cs
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace PriceOfBread.Tests;
+
+public class ZzProbeFs
+{
+    private readonly ITestOutputHelper _o;
+    public ZzProbeFs(ITestOutputHelper o) => _o = o;
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(0.0)]
+    public void Musket(double flag)
+    {
+        var sc = NationConfig.Britain().ToScenario(29);
+        sc.Coef.InitialArsenalMonths = 0;
+        var sim = new Simulation(sc, new NullAgent());
+        sim.World.Coef.FactorySlots = flag;
+        var r = sim.World.Region;
+        var musket = r.Producers.Single(p => p.GoodId == Catalog.RifleId && p.RecipeName == "マスケット");
+        var lines = new System.Text.StringBuilder();
+        for (int q = 0; q < 12; q++)
+        {
+            sim.Run(1);
+            var m = r.Markets[Catalog.RifleId];
+            lines.AppendLine($"flag={flag} q={q} placed={r.SlotsPlaced} sc={musket.Scale:G4} hd={musket.HeadsLastMonth:G4} out={musket.Output:G4} cap={musket.Capacity:G4} m={musket.SmoothedMargin:G3} fill={musket.LastInputFill:G3} bk={musket.Bankrupt} gate={Discovery.Gate(r, musket):G3} price={m.Price:G4} dem={m.LastDemand:G4} stock={m.Stock:G4}");
+        }
+        foreach (var p in r.Producers.Where(p => FactoryEquipment.Eligible(p)))
+            lines.AppendLine($"  {Catalog.Goods[p.GoodId].Name}/{p.RecipeName} sc={p.Scale:G4} hd={p.HeadsLastMonth:G4} out={p.Output:G4} cap={p.Capacity:G4} m={p.SmoothedMargin:G3} fill={p.LastInputFill:G3} bk={p.Bankrupt} gate={Discovery.Gate(r, p):G3}");
+        System.IO.File.WriteAllText($"D:/PoB_work/c183fs_work/probe_musket_{flag}.txt", lines.ToString());
+    }
+}
+
+public class ZzProbeFs2
+{
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(0.0)]
+    public void Kills(double flag)
+    {
+        const ulong seed = 1789UL;
+        string dir = $"D:/PoB_work/c183fs_work/probe_cls_{flag}";
+        if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
+        Instruments.Configure(dir, "*");
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
+        foreach (var n in sim.Nations) n.World.Coef.FactorySlots = flag;
+        try { for (int q = 0; q < 4; q++) { sim.StepQuarter(); Instruments.Quarter(sim, seed, q); } }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+    }
+}
+
+public class ZzProbeFs3
+{
+    [Fact]
+    public void Factions3()
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (double flag in new[] { 1.0, 0.0 })
+            foreach (ulong seed in new ulong[] { 1789, 1790, 1791, 1792, 1793 })
+            {
+                var sim = new Simulation(NationConfig.Britain().ToScenario(seed), new NullAgent());
+                sim.World.Coef.FactorySlots = flag;
+                var w = sim.World;
+                var line = $"flag={flag} seed={seed}";
+                for (int q = 1; q <= 40; q++)
+                {
+                    sim.Run(1);
+                    if (q % 4 == 0) { var w2 = w; Factions.Step(w, w.Coef); line += $" q{q}:{w.Factions.Count}"; }
+                }
+                sb.AppendLine(line);
+            }
+        System.IO.File.WriteAllText("D:/PoB_work/c183fs_work/probe_fac.txt", sb.ToString());
+    }
+}

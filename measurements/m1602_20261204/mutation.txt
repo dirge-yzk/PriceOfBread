@@ -60,3 +60,6 @@ mu7_β の盤面を旗0へ	失敗!   -失敗:     7、合格:   158、スキッ�
   赤 StateFactoryTests.全国工場目標を下げても既存の棟は壊れない
   赤 StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる
   赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
+# (1602) 後半の担当の追記：μ8＝反証の中 1 の切り上げを四捨五入へ戻す（使い捨ての木 D:/PoB_work/c183fs_work/wt_probe・木 98458e4ce の写し・FactorySlot・StateFactory・FactoryCounter・FactoryEquipment の 80 本）
+mu8_切り上げを四捨五入へ	0 エラー |   失敗 PriceOfBread.Tests.FactorySlotTests.T12_旗1で1棟に満たない国営の持分も1棟と数え_目標0で売り切れる [254 ms] | 失敗!   -失敗:     1、合格:    79、スキップ:     0、合計:    80、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+# (1602) 低 6 の直し（World.PlacedOf）を外した形＝木 98458e4ce：PlayHarnessTests.工場の行は置いた棟数を名乗り_合計は財カードの数と一致する が赤（suite1・期待 0・実 64）。直した木 d4f41ffe1 の結果は suite2。
