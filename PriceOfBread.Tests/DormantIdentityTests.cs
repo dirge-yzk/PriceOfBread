@@ -19,7 +19,7 @@ public class DormantIdentityTests
     private static readonly string[] DormantZeroFields =
     [
         // ★PriceSupplyCapWithExport（(1592) c181im 値の式の供給の min の上限を需要の側と同じ D＋LastExport へ）は 2026-12-04 に 1 で im の 3 回目の腕の木へ＝この表から外した（旗 0 の経路の番人は TradeClearingTests (a) の対照・PriceSupplyImportOnceImTests T13 の旗 0 の止まる所）。
-        "SlotWear",                    // ★(1606) c184sb 工場の器の民間の席の傷みと国営の 1 棟の席を〈建った束÷B〉の 1 本の式へ＝0 で今の規則
+        // ★SlotWear（(1606) c184sb 工場の器の民間の席の傷みと国営の 1 棟の席を〈建った束÷B〉の 1 本の式へ）は 2026-12-04 に 1 へ＝この表から外した（旗 0 の経路の番人は FactorySlotTests.T4_旗SlotWear0では… の旗 0 の盤面）。
         // ★FactorySlots（(1587) c180fv 工場の器＝工場の Scale を席に替え、能力を席の労働÷素の l にする旗）は 2026-12-04 に (1602) c183fs で 1 へ＝この表から外した（旗 0 の経路の番人は FactorySlotTests.T9 の旗 0 の盤面・器の試験は旗を自分で置く）。
         // ★PaySalesToProducerBook（(1228) c124bk 記帳の線）は 2026-11-19 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は PaySalesProducerBookTests の T1・T4 の旗 0 の段）。
         // ★LordReligionStake・LordIntermediaryStake は 2026-11-11 (1048) c99db に 1 で**点火**＝この表から外した（旗 0 の経路の番人は LordstatD1aTests の D1a_2）。

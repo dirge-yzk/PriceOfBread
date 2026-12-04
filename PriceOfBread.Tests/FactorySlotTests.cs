@@ -45,6 +45,15 @@ public class FactorySlotTests
         return years * (7.0 / 0.5 * 0.31 * 12.0) / (bundle * 1.67);
     }
 
+    /// <summary>(1606) c184sb 旗 SlotWear の既定は 1（民間の席の傷みと国営の 1 棟の 1 本の式）。傷みの率は工業化度と同じ係数（0.003）。</summary>
+    [Fact]
+    public void 旗SlotWearは既定1()
+    {
+        var c = new Coefficients();
+        Assert.Equal(1.0, c.SlotWear);
+        Assert.Equal(0.003, c.IndDepreciation);
+    }
+
     /// <summary>(1602) 既定 1。助走の無い世界（単独の Simulation）では置きの入口は月の頭（EconomyStep.cs:708）＝最初の月の頭は頭数が無く置かず、頭数が立った後の月の頭に置く。
     /// 1 四半期の後、置き済みの州があり、その席の和は 0 でない。旗 0 の対照は置かない。</summary>
     [Fact]
@@ -123,12 +132,46 @@ public class FactorySlotTests
         Assert.Equal(2.0 * 7.0 / 0.5 * 1.7, c0, 10);
     }
 
-    /// <summary>(1602) ⑤ (α)：席は減価しない。B を桁違いに大きくして建設が席を足さない盤面（足すのは 1e-12 の桁）で EconomyStep.Run を 12 か月回し、
-    /// 民間の席も国営の席も減らない。減価（月 0.003）が残っていれば民間の席の和が 12 か月で約 3.5% 減る＝下の 1e-3 の大きさの前提で見える。</summary>
+    /// <summary>(1606) c184sb ① (α)（(1602) ⑤ の T4〈席は減価しない〉を ㉜ で新しい規則へ書き換えた）：B を桁違いに大きくして建設が席を足さない盤面（足すのは 1e-12 の桁）で EconomyStep.Run を 12 か月回し、
+    /// 民間の席（Scale−BuiltScale）は月 0.003（設計の元の率・試験が手で置くリテラル）で 12 回傷み、国営の席（BuiltScale）は減らず、BuiltScale≦Scale を保つ。旗 SlotWear 0 では民間の席が減らない＝赤。</summary>
     [Fact]
-    public void T4_席は減価しない_建設が席を足さない盤面で12か月回しても民間と国営の席は減らない()
+    public void T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない()
     {
         var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
+        Assert.Equal(0.003, w.Coef.IndDepreciation);
+        var r = FactorySlotLinkTests.Board(w);
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.True(r.SlotsPlaced);
+        var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+        var open = fac.Where(p => p.Scale > 0).ToList();
+        Assert.True(open.Count >= 4, "席を置いた工場が足りない " + open.Count);
+        open[0].BuiltScale = open[0].Scale;           // 国営だけ
+        open[1].BuiltScale = 0.5 * open[1].Scale;     // 国営と民間が混ざる
+        var scale0 = fac.Select(p => p.Scale).ToArray();
+        var built0 = fac.Select(p => p.BuiltScale).ToArray();
+        double priv0 = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale));
+        Assert.True(priv0 * 0.003 > 1e-3, $"民間の席が小さすぎて傷みが見えない priv={priv0}");
+        for (int m = 0; m < 12; m++) EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        double keep = Math.Pow(1.0 - 0.003, 12);
+        int nPriv = 0;
+        for (int k = 0; k < fac.Count; k++)
+        {
+            double pr0 = Math.Max(0, scale0[k] - built0[k]);
+            if (pr0 > 1e-6) nPriv++;
+            Assert.Equal(built0[k], fac[k].BuiltScale, 12);                       // 国営の席は減らない
+            Assert.Equal(built0[k] + pr0 * keep, fac[k].Scale, 6);                // 民間の席は 12 回傷む
+            Assert.True(fac[k].BuiltScale <= fac[k].Scale + 1e-12, $"BuiltScale＞Scale {fac[k].BuiltScale}＞{fac[k].Scale}");
+        }
+        Assert.True(nPriv >= 3, "民間の席を持つ工場が足りない " + nPriv);
+        Assert.Equal(open[0].BuiltScale, open[0].Scale, 9);   // 国営だけの工場の席は減らない
+    }
+
+    /// <summary>(1602) ⑤ の旧の T4 の盤面を旗 SlotWear 0 で回す対照（旗 0 の道は残す＝(1606) の後も席は減価しない）。</summary>
+    [Fact]
+    public void T4_旗SlotWear0では建設が席を足さない盤面で12か月回しても民間と国営の席は減らない()
+    {
+        var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
+        w.Coef.SlotWear = 0;
         var r = FactorySlotLinkTests.Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
@@ -147,6 +190,29 @@ public class FactorySlotTests
         Assert.True(sum1 - sum0 < 1e-6, $"建設が席を足さない盤面なのに席が増えた {sum0}→{sum1}");
         for (int k = 0; k < fac.Count; k++) Assert.Equal(built0[k], fac[k].BuiltScale, 12);
         Assert.Equal(open[0].BuiltScale, open[0].Scale, 9);   // 国営だけの工場の席は減らない
+    }
+
+    /// <summary>(1606) c184sb ③ (β)：国営の 1 棟の席（UnitSeats）＝同じ量の建った束を民間の席の増え（DistributeSlots）に渡した時の席の和。
+    /// 束＝国営の建設が買う材料の束（0.6×費用÷束の参照の費用）・期待は試験が手で数える（0.6×費用÷(束×B)・B＝1.5×(7÷0.5×0.31×12)÷(束×1.67)）。
+    /// 旗 SlotWear 0 の 1 棟＝費用÷(B×束×1.67)＝0.2% 大きい席の差で赤（桁 3 で見える：軽工業 384 対 384.77）。</summary>
+    [Fact]
+    public void T5β_国営の1棟の席は同じ建った束の民間の席の増えと同じ式()
+    {
+        var w = Make(36, 1).World;
+        var (r, ps) = Four(w);
+        r.SlotsPlaced = true;
+        var p = ps[0];
+        Assert.True(FactoryEquipment.SeatUnits(p, w.Coef, true), "席の棟の道に入らない");
+        double bundle = w.Coef.BuildingGoodBundle > 0
+            ? w.Coef.ConsBuilding * Catalog.RefPrices[Catalog.BuildingId] + w.Coef.ConsMachine * Catalog.RefPrices[w.Coef.MachineGoodId]
+            : w.Coef.ConsSteel * Catalog.RefPrices[w.Coef.SteelGoodId] + w.Coef.ConsMachine * Catalog.RefPrices[w.Coef.MachineGoodId] + w.Coef.ConsCement * Catalog.RefPrices[w.Coef.CementGoodId] + w.Coef.ConsLumber * Catalog.RefPrices[w.Coef.LumberGoodId];
+        double bundles = 0.6 * Catalog.FactorySpec(p.GoodId).Cost / bundle;
+        double given = FactoryEquipment.DistributeSlots(r, w.Coef, bundles, null);
+        double unit = FactoryEquipment.UnitSeats(p, w.Coef, true);
+        double hand = bundles / ExpectedB(w.Coef, 1.5);
+        Assert.True(unit > 100, "1 棟の席が小さすぎる " + unit);
+        Assert.Equal(hand, given, 6);
+        Assert.Equal(hand, unit, 6);
     }
 
     [Fact]
@@ -264,7 +330,7 @@ public class FactorySlotTests
                 p.ConstructionLeft = 1e-12;   // 盤面：工事の残りを 1 日で終わる量に置く（進み方の式は読まない）
                 w.StepConstruction(1);
                 Assert.True(p.ConstructionLeft <= 0, "工事が完成していない");
-                double unit = Catalog.FactorySpec(g).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0));
+                double unit = 0.6 * 1.67 * Catalog.FactorySpec(g).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0));   // (1606) ㉜ ③ 1 棟＝材料の束 0.6×費用÷束÷B（束の参照の費用は B と打ち消す）
                 Assert.True(unit > 10 * w.Coef.FactoryBuildScale, $"1 棟の席が旧の 0.5 と見分けられない {unit}");
                 Assert.Equal(unit, p.BuiltScale - built0, 6);
                 Assert.Equal(unit, p.Scale - scale0, 6);
@@ -424,8 +490,9 @@ public class FactorySlotLinkTests
 
     private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_fslink_" + Guid.NewGuid().ToString("N"));
 
+    /// <summary>(1606) c184sb ①（(1602) の〈減価は引かない〉を ㉜ で新しい規則へ書き換えた）：席の和の 1 か月の増え＝建った束÷B−民間の席×0.003（傷みは月の頭の段＝建設の前）。旗 SlotWear 0 では傷みの項が無い＝赤。</summary>
     [Fact]
-    public void i_席の総和の増えは建った束をBで割った量_減価は引かない()
+    public void i_席の総和の増えは建った束をBで割った量から民間の席の傷みを引いた量()
     {
         string dir = TmpDir();
         try
@@ -436,22 +503,23 @@ public class FactorySlotLinkTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
             double before = fac.Sum(p => p.Scale);
-            double depIfAny = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * w.Coef.IndDepreciation;   // (1602) 減価が残っていれば引かれる量（見える大きさの前提だけに使う）
+            double wear = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * 0.003;   // 傷みの率は試験が手で置くリテラル（設計の元の月 0.003）
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double built = BuiltOf(w, r);
             Assert.True(built > 0, "この月に束が建っていない " + built);
             double after = fac.Sum(p => p.Scale);
             double add = built / ExpectedB(w.Coef, 1.5);
-            Assert.True(add > 1e-3 && depIfAny > 1e-3, $"両方の項が許容より十分大きい盤面 add={add} dep={depIfAny}");
-            Assert.Equal(add, after - before, 7);
+            Assert.True(add > 1e-3 && wear > 1e-3, $"両方の項が許容より十分大きい盤面 add={add} wear={wear}");
+            Assert.Equal(add - wear, after - before, 7);
         }
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
 
+    /// <summary>(1606) c184sb ①（(1602) の〈席は減価しない〉を ㉜ で新しい規則へ書き換えた）：1 か月で民間の席は 0.997 倍・国営の席は減らない・混ざった工場は民間の分だけ傷む。旗 SlotWear 0 では減らない＝赤。</summary>
     [Fact]
-    public void ii_席は減価しない_1か月で民間の席も国営の席も減らない()
+    public void ii_1か月で民間の席は傷みの率で減り国営の席は減らない()
     {
-        var sim = Make(1, 1e12); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝減価が無いことだけを読む
+        var sim = Make(1, 1e12); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝傷みだけを読む
         var r = Board(w);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
@@ -461,11 +529,40 @@ public class FactorySlotLinkTests
         state.Scale = 1.5; state.BuiltScale = 1.5;
         mixed.Scale = 3.0; mixed.BuiltScale = 1.0;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-        double dep = w.Coef.IndDepreciation;
-        Assert.True(dep * 2.0 > 1e-5, "減価が残っていれば 5 桁で見える大きさ");
-        Assert.Equal(2.0, priv.Scale, 5);
-        Assert.Equal(1.5, state.Scale, 5); Assert.Equal(1.5, state.BuiltScale, 12);
-        Assert.Equal(3.0, mixed.Scale, 5); Assert.Equal(1.0, mixed.BuiltScale, 12);
+        Assert.Equal(2.0 * 0.997, priv.Scale, 9);
+        Assert.Equal(1.5, state.Scale, 9); Assert.Equal(1.5, state.BuiltScale, 12);
+        Assert.Equal(1.0 + 2.0 * 0.997, mixed.Scale, 9); Assert.Equal(1.0, mixed.BuiltScale, 12);
+    }
+
+    /// <summary>(1606) c184sb (γ)：層が席より多い盤面（席＝工場の層の 1% を門の開いた工場に等分）で 1 か月回すと、工場の頭数（注入された人数）は席を超えず、産出は席の能力を超えない。
+    /// 層を 2 倍にした同じ盤面でも、能力は同じで頭数は席を超えない（席が人を縛る）。旗 FactorySlots 0 では頭数＝層×割り当てで席を超え、能力は層に比例する＝赤。</summary>
+    [Fact]
+    public void γ_層が席より多い盤面で頭数は席を超えず産出は席の能力で止まり層を2倍にしても能力は同じ()
+    {
+        double[] Cap(double layerMul, out double heads, out double seats, out double layer, out int n)
+        {
+            var sim = Make(1); var w = sim.World;
+            var r = Board(w);
+            FactoryEquipment.PlaceSlots(r, w.Coef);
+            var fac = r.Producers.Where(p => Open(r, p)).ToList();
+            var lps = fac.Select(p => p.LaborPopIndex).Where(i => i >= 0 && i < r.Pops.Count).Distinct().ToList();
+            foreach (int i in lps) r.Pops[i].Size *= layerMul;
+            double lay = lps.Sum(i => r.Pops[i].Size);
+            foreach (var p in fac) { p.Scale = 0.01 * lay / fac.Count / layerMul; p.BuiltScale = 0; }   // 席の和＝層の 1%（2 倍の盤面でも席は同じ量）
+            double s0 = fac.Sum(p => p.Scale);
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            foreach (var p in fac)
+                Assert.True(p.Output <= p.Capacity * (1 + 1e-9) + 1e-12, $"産出が能力を超えた {p.Output}＞{p.Capacity}");
+            heads = fac.Sum(p => p.HeadsLastMonth); seats = s0; layer = lay; n = fac.Count;
+            return fac.Select(p => p.Capacity).ToArray();
+        }
+        var c1 = Cap(1.0, out double h1, out double s1, out double l1, out int n1);
+        var c2 = Cap(2.0, out double h2, out double s2, out double l2, out int n2);
+        Assert.True(n1 >= 4 && n1 == n2, "門の開いた工場の数 " + n1 + "／" + n2);
+        Assert.True(l1 > 50 * s1 && l2 > 100 * s2, $"層が席より十分多い盤面 層={l1}・{l2} 席={s1}・{s2}");
+        Assert.True(h1 <= s1 * (1 + 1e-9) && h2 <= s2 * (1 + 1e-9), $"頭数が席を超えた {h1}／{s1}・{h2}／{s2}");
+        Assert.True(c1.Sum() > 0, "能力が 0");
+        for (int k = 0; k < c1.Length; k++) Assert.Equal(c1[k], c2[k], 9);   // 層を 2 倍にしても能力は同じ
     }
 
     /// <summary>(1602) ④ (γ)：置きで席 0 になった工場（頭数 0・取り分 0＝眠りの取り分×k が 0）も、利幅が正なら次の席の増えで席を得て能力が正になる（永久に 0 ではない）。
@@ -486,12 +583,13 @@ public class FactorySlotLinkTests
             var zero = fac.Where(p => p != anchor).ToList();
             Assert.All(zero, p => Assert.Equal(0.0, p.Scale));
             double before = fac.Sum(p => p.Scale);
+            double wear = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * 0.003;   // (1606) ㉜ 民間の席の 1 か月の傷み（試験が置くリテラル）
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double built = BuiltOf(w, r);
             Assert.True(built > 0, "この月に束が建っていない " + built);
             double after = fac.Sum(p => p.Scale);
-            Assert.Equal(built / ExpectedB(w.Coef, 1.5), after - before, 7);
+            Assert.Equal(built / ExpectedB(w.Coef, 1.5) - wear, after - before, 7);
             var got = zero.Where(p => p.Scale > 0).ToList();
             Assert.NotEmpty(got);
             Assert.All(got, p => Assert.True(FactoryEquipment.SlotCapacity(p, 1.0) > 0));
