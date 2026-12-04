@@ -5,7 +5,7 @@ namespace PriceOfBread.SimCore;
 // 四半期の末に州の工場を計器が自分で走査して断面を読む。積算の入れ物は ConAcc と同じ流儀（Region を鍵にした ConditionalWeakTable・セーブに書かない）。
 public static partial class Instruments
 {
-    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tgrossMean\thurdleMean\tnetMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ";
+    internal const string FslotHeaderText = "year\tquarter\tnation\tregion\tmonths\tgrossMean\thurdleMean\tnetMean\tdesiredUnitsMean\tbuiltUnits\tbundleCostMean\tnFactories\tscaleSum\tbuiltScaleSum\theadsSum\tslotsIfPlaced\tfactoryLayerSize\tregionPopK\tindustrialization\tinvestorPresent\tdepEstQ	occEngine";
 
     sealed class FslotAcc { public World? Owner; public int Months; public double Gross, Hurdle, Units, UnitMoney, Built; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, FslotAcc> FslotAccs = new();
