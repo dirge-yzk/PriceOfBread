@@ -43,11 +43,21 @@ internal static class FactoryEquipment
             double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
             double ns = s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
             if (!(ns >= 0)) continue;
+            int units0 = World.StateUnits(s, c, false);
             s.Scale = ns;
             if (s.BuiltScale > 1e-9) s.BuiltScale = ratio * ns;
+            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す
             placed++;
         }
         if (placed > 0) r.SlotsPlaced = true;
+    }
+
+    /// <summary>(1602) ① 1 棟の容量＝旗 1 の置き済みの州の工場では国営の建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))＝民間の席と同じ値段の席。それ以外は FactoryBuildScale（旗 0 は今と同じ）。</summary>
+    internal static double UnitSeats(Producer p, Coefficients c, bool placed)
+    {
+        if (!placed || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0) || !Eligible(p)) return c.FactoryBuildScale;
+        double u = Catalog.FactorySpec(p.GoodId).Cost / (SlotBundleCount(c) * EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
+        return u > 1e-9 ? u : c.FactoryBuildScale;
     }
 
     /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>

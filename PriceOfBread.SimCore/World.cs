@@ -1559,7 +1559,7 @@ public sealed class World
                 {
                     p.ConstructionLeft = 0; p.BuiltScale += Coef.FactoryBuildScale;
                     if (Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(p)) { p.Scale += Coef.FactoryBuildScale; }   // EquipmentCompleted〔履歴 World.cs#242〕
-                    p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p));
+                    p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));
                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
                 }
             }
@@ -2017,7 +2017,7 @@ public sealed class World
         Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);   // 買えることは CanSellFactory が確かめた）〔履歴 World.cs#290〕
         p.BuiltScale = Math.Max(0, p.BuiltScale - Coef.FactoryBuildScale);   // 1棟ぶん民営化（残る棟は国営のまま）
         if (p.BuiltScale <= 1e-9) { p.BuiltScale = 0; p.SubsidyRate = default; }   // 売り切った時だけ補助金も外れる（旧挙動と同値）
-        p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p));
+        p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p, r));
         return true;
     }
 
@@ -2043,21 +2043,24 @@ public sealed class World
         return operable ?? closedInvested ?? first;
     }
 
-    /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ <see cref="Coefficients.FactoryBuildScale"/>（1棟＝建設1回の完成）。</summary>
-    public static int StateUnits(Producer p, Coefficients c)
-        => c.FactoryBuildScale > 1e-9
-            ? (int)Math.Round(p.BuiltScale / c.FactoryBuildScale, MidpointRounding.AwayFromZero)
-            : (p.BuiltScale > 1e-9 ? 1 : 0);
+    /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の容量（<see cref="FactoryEquipment.UnitSeats"/>＝旗 0 は <see cref="Coefficients.FactoryBuildScale"/>・1棟＝建設1回の完成）。
+    /// (1602) ① 州を渡せない口（App・Display・Runner・計器）は置き済みとみなす（助走の間は計器しか読まない）。</summary>
+    public static int StateUnits(Producer p, Coefficients c) => StateUnits(p, c, true);
+    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed));
+    private static int UnitCount(double x, double unit)
+        => unit > 1e-9
+            ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)
+            : (x > 1e-9 ? 1 : 0);
     public int StateUnitsOf(Producer p) => StateUnits(p, Coef);
+    internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef, r.SlotsPlaced);
 
     /// <summary>
     /// 〔履歴 World.cs#294〕
     /// </summary>
-    public static int PrivateUnits(Producer p, Coefficients c)
-        => c.FactoryBuildScale > 1e-9
-            ? (int)Math.Round(Math.Max(0, p.Scale - p.BuiltScale) / c.FactoryBuildScale, MidpointRounding.AwayFromZero)
-            : (p.Scale - p.BuiltScale > 1e-9 ? 1 : 0);
+    public static int PrivateUnits(Producer p, Coefficients c) => PrivateUnits(p, c, true);
+    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed));
     public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef);
+    internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef, r.SlotsPlaced);
 
     /// <summary>
     /// State/Private＝**完成した**国営／民営の棟数（分子＝その和）。〔履歴 World.cs#295〕
@@ -2071,10 +2074,10 @@ public sealed class World
             {
                 if (p.GoodId != goodId) continue;
                 if (!(Discovery.Gate(r, p) > ProductionDiag.TechGateClosed)) continue;   // 否定形＝NaNは数えない
-                int units = StateUnitsOf(p);
+                int units = StateUnitsOf(p, r);
                 st += units;
                 pd += Math.Max(0, p.StateTarget - units);
-                if (!p.Bankrupt) pv += PrivateUnitsOf(p);
+                if (!p.Bankrupt) pv += PrivateUnitsOf(p, r);
             }
         }
         return (st, pv, pd, Math.Max(FactoryTargetOf(goodId), st + pv + pd));
@@ -2110,7 +2113,7 @@ public sealed class World
     /// 着工ゲートから組み立てて必ず表示する＝「下げたのに動かない」を無言にしない）。</summary>
     private bool StepStateTarget(int regionIndex, Producer p)
     {
-        int units = StateUnitsOf(p);
+        int units = StateUnitsOf(p, Regions[regionIndex]);
         if (p.StateTarget > units)
         {
             // 着工できない意志が残ると、未達の意志（pendingWill）が永久に州を止める（AI の着工・全国目標の展開）。〔履歴 World.cs#297〕
@@ -2140,7 +2143,7 @@ public sealed class World
             foreach (var p in r.Producers)
             {
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
-                if (p.StateTarget != StateUnitsOf(p)) StepStateTarget(ri, p);
+                if (p.StateTarget != StateUnitsOf(p, r)) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }
@@ -2168,7 +2171,7 @@ public sealed class World
                 var r = Regions[ri];
                 var p = FindFactory(r, g);
                 if (p is null) continue;
-                if (p.StateTarget > StateUnitsOf(p)) { pendingWill = true; break; }   // 前に立てた意志がまだ実現していない
+                if (p.StateTarget > StateUnitsOf(p, r)) { pendingWill = true; break; }   // 前に立てた意志がまだ実現していない
                 if (p.ConstructionLeft > 0 || p.Bankrupt || !(Discovery.Gate(r, p) > 0)) continue;   // ConstructionLeft〔履歴 World.cs#301〕
                 if (firstRi < 0) firstRi = ri;
                 double sc = UtilityAgent.FacilityBuildScore(this, r, p, rootSupply ??= new RootSupply(this)).Score;   // sc〔履歴 World.cs#302〕
@@ -2178,7 +2181,7 @@ public sealed class World
             if (bestRi < 0) bestRi = firstRi;   // 全州のスコアが測れない財でもプレイヤーの意志は進む（州index順＝決定論）
             if (bestRi < 0) continue;
             var bp = FindFactory(Regions[bestRi], g);
-            if (bp is not null) SetStateTarget(bestRi, g, StateUnitsOf(bp) + 1);
+            if (bp is not null) SetStateTarget(bestRi, g, StateUnitsOf(bp, Regions[bestRi]) + 1);
         }
     }
 
@@ -2194,7 +2197,7 @@ public sealed class World
         if (!(suppress > resist)) return;                                                // 否定形＝NaN も「進まない」側へ落とす
         double take = Math.Min(gap, Coef.NationalizationSeizureRate * p.Scale);
         p.BuiltScale += take;
-        p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p));   // 接収した持分をカウンターが翌月に売り戻さない
+        p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));   // 接収した持分をカウンターが翌月に売り戻さない
         double share = take / p.Scale;
         r.SeizureChill = PoliticalQuantities.Clamp01(r.SeizureChill + Coef.SeizureInvestmentChill * share);
     }
