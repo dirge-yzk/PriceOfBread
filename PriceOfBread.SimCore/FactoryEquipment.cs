@@ -32,26 +32,37 @@ internal static class FactoryEquipment
         return b > 1e-9 ? b : 1e-9;
     }
 
-    /// <summary>席の置き（1 回）＝Eligible の工場ごとに Scale←HeadsLastMonth×Productivity×l÷λ0 を直に代入（新旧の比を作らない）・BuiltScale←置く前の国営の比×新しい Scale。
-    /// 頭数が 0 の工場（倒産・眠り・まだ回っていない）は置かない＝Scale を残す。置いた工場が 1 つも無ければ済みにしない。</summary>
+    /// <summary>席の置き（1 回）＝(1602) 頭数＞0 の工場は Scale←HeadsLastMonth×Productivity×l÷λ0 を直に代入（新旧の比を作らない）・倒産か門の閉じた工場は 0・
+    /// 眠っている工場（門が開き倒産でなく頭数 0）は取り分×州の換算 k（頭数から置いた席の和÷その工場の取り分の和）を直に代入（Renormalize しない）。
+    /// BuiltScale←置く前の国営の比×新しい Scale。国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す。頭数の立った工場が無い州は置かない（待つ）。</summary>
     internal static void PlaceSlots(Region r, Coefficients c)
     {
         if (r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return;
-        int placed = 0;
+        double sumSeat = 0, sumShare = 0;
         foreach (var s in r.Producers)
         {
-            if (!Eligible(s) || !(s.HeadsLastMonth > 0)) continue;
-            double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
-            double ns = s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
+            if (!Eligible(s) || s.Bankrupt || !(s.HeadsLastMonth > 0) || !(Discovery.Gate(r, s) > 0)) continue;
+            double ns = HeadSeats(s);
+            if (!(ns >= 0)) continue;
+            sumSeat += ns; sumShare += s.Scale;
+        }
+        if (!(sumSeat > 0)) return;
+        double k = sumShare > 1e-12 ? sumSeat / sumShare : 0.0;   // 取り分 1 あたりの席（州の換算）
+        foreach (var s in r.Producers)
+        {
+            if (!Eligible(s)) continue;
+            double ns = s.Bankrupt || !(Discovery.Gate(r, s) > 0) ? 0.0 : s.HeadsLastMonth > 0 ? HeadSeats(s) : s.Scale * k;
             if (!(ns >= 0)) continue;
             int units0 = World.StateUnits(s, c, false);
+            double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
             s.Scale = ns;
             if (s.BuiltScale > 1e-9) s.BuiltScale = ratio * ns;
             s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す
-            placed++;
         }
-        if (placed > 0) r.SlotsPlaced = true;
+        r.SlotsPlaced = true;
     }
+
+    private static double HeadSeats(Producer s) => s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
 
     /// <summary>(1602) ① 1 棟の容量＝旗 1 の置き済みの州の工場では国営の建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))＝民間の席と同じ値段の席。それ以外は FactoryBuildScale（旗 0 は今と同じ）。</summary>
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)

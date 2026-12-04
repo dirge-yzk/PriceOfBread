@@ -63,14 +63,15 @@ public class FactorySlotTests
         var (r, ps) = Four(w);
         ps[0].HeadsLastMonth = 10; ps[0].Scale = 0.3; ps[0].BuiltScale = 0.1; ps[0].ElecFill = 0.5;   // 電化した工場（実効の l は 0.5 より小さい）
         ps[1].HeadsLastMonth = 4; ps[1].Scale = 0;                                                    // Scale 0＝新÷旧の比が作れない
-        ps[2].HeadsLastMonth = 0; ps[2].Scale = 0.7;                                                  // 頭数 0＝置かない
+        ps[2].HeadsLastMonth = 0; ps[2].Scale = 0.7;                                                  // 頭数 0＝(1602) ④ 眠り＝取り分×州の換算 k
+        double k = (10 * ps[0].Productivity * 0.5 / 7.0 + 4 * ps[1].Productivity * 0.5 / 7.0) / (0.3 + 0.0);   // 頭数から置いた席の和÷その工場の取り分の和
         Assert.False(r.SlotsPlaced);
         FactoryEquipment.PlaceSlots(r, w.Coef);
         Assert.True(r.SlotsPlaced);
         Assert.Equal(10 * ps[0].Productivity * 0.5 / 7.0, ps[0].Scale, 12);
         Assert.Equal(ps[0].Scale / 3.0, ps[0].BuiltScale, 12);                                        // 国営の比 0.1÷0.3 を保つ
         Assert.Equal(4 * ps[1].Productivity * 0.5 / 7.0, ps[1].Scale, 12);
-        Assert.Equal(0.7, ps[2].Scale, 12);
+        Assert.Equal(0.7 * k, ps[2].Scale, 10);
         // 置いた次の月の能力＝頭数×Productivity×倍率（旗 0 の式）
         Assert.Equal(10 * ps[0].Productivity * 2.0, FactoryEquipment.SlotCapacity(ps[0], 2.0), 10);
         Assert.Equal(4 * ps[1].Productivity * 1.3, FactoryEquipment.SlotCapacity(ps[1], 1.3), 10);
@@ -182,6 +183,50 @@ public class FactorySlotTests
         FactoryEquipment.DistributeSlots(r3, w3.Coef, 0.1, null);
         Assert.False(double.IsNaN(zs[0].Scale)); Assert.False(double.IsNaN(zs[1].Scale));
         Assert.Equal(0.0, zs[0].Scale, 12);
+    }
+
+    /// <summary>(1602) ④ (β)：置きの 0 は倒産か門の閉じた工場だけ。眠っている工場（門が開き倒産でなく頭数 0）は取り分×州の換算 k（頭数から置いた席の和÷その工場の取り分の和＝試験が盤面から手で数える）。
+    /// 頭数の立った工場が無い州は置かない（取り分は残る）。旗 0 では置かない（何もしない実装＝赤）。</summary>
+    [Fact]
+    public void T9_倒産と門の閉じた工場は置きで0_眠りの工場は取り分から席を得る_頭数の無い州は置かない()
+    {
+        var w = Make(39, 1).World;
+        Region? rr = null; List<Producer>? open = null; Producer? closed = null;
+        foreach (var x in w.Regions)
+        {
+            var o = x.Producers.Where(p => FactoryEquipment.Eligible(p) && Discovery.Gate(x, p) > 0 && !p.Bankrupt).Take(4).ToList();
+            var c = x.Producers.FirstOrDefault(p => FactoryEquipment.Eligible(p) && !(Discovery.Gate(x, p) > 0));
+            if (o.Count == 4 && c is not null) { rr = x; open = o; closed = c; break; }
+        }
+        Assert.True(rr is not null, "門の開いた工場 4 つと門の閉じた工場 1 つが揃う州が無い");
+        var r = rr!; var ps = open!; var cl = closed!;
+        foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.HeadsLastMonth = 0; }
+        ps[0].Scale = 0.4; ps[0].BuiltScale = 0.1;                     // 頭数が立つ工場（後で頭数を置く）
+        ps[1].Scale = 0.6; ps[1].BuiltScale = 0.3;                     // 眠り（頭数 0・門が開く・倒産でない）
+        ps[2].Scale = 0.5; ps[2].BuiltScale = 0.2; ps[2].Bankrupt = true;   // 倒産
+        cl.Scale = 0.8; cl.HeadsLastMonth = 5;                          // 門の閉じた工場（頭数があっても 0）
+        // 頭数の立った工場が無い：置かない・取り分は残る
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.False(r.SlotsPlaced, "頭数の立った工場が無い州が置き済みになった");
+        Assert.Equal(0.6, ps[1].Scale, 12); Assert.Equal(0.5, ps[2].Scale, 12); Assert.Equal(0.8, cl.Scale, 12);
+        // 頭数＞0 の工場が 1 つ
+        ps[0].HeadsLastMonth = 10;
+        double seat0 = 10 * ps[0].Productivity * 0.5 / 7.0;
+        double k = seat0 / 0.4;
+        FactoryEquipment.PlaceSlots(r, w.Coef);
+        Assert.True(r.SlotsPlaced, "頭数＞0 の工場のある州が置き済みにならない");
+        Assert.Equal(seat0, ps[0].Scale, 12); Assert.Equal(seat0 * 0.25, ps[0].BuiltScale, 12);
+        Assert.True(ps[1].Scale > 0.6 * 1.5 || ps[1].Scale < 0.6 / 1.5, $"眠りの工場の席が取り分の単位のまま {ps[1].Scale}（換算 k={k} が 1 に近い盤面）");
+        Assert.Equal(0.6 * k, ps[1].Scale, 10); Assert.Equal(0.6 * k * 0.5, ps[1].BuiltScale, 10);
+        Assert.Equal(0.0, ps[2].Scale); Assert.Equal(0.0, ps[2].BuiltScale);
+        Assert.Equal(0.0, cl.Scale);
+        Assert.Equal(0.0, ps[3].Scale);
+        // 旗 0：同じ盤面で置かない
+        var w0 = Make(39, 0).World;
+        var r0 = w0.Regions[w.Regions.IndexOf(r)];
+        foreach (var p in r0.Producers) if (FactoryEquipment.Eligible(p)) p.HeadsLastMonth = 10;
+        FactoryEquipment.PlaceSlots(r0, w0.Coef);
+        Assert.False(r0.SlotsPlaced, "旗 0 で置かれた");
     }
 
     /// <summary>(1602) ③ (δ)：旗 1 の置き済みの州で国営の目標の動詞 +1 が 1 棟を建てる。完成で BuiltScale と Scale が 1 棟の席だけ増える
@@ -351,6 +396,39 @@ public class FactorySlotLinkTests
         Assert.Equal(2.0, priv.Scale, 5);
         Assert.Equal(1.5, state.Scale, 5); Assert.Equal(1.5, state.BuiltScale, 12);
         Assert.Equal(3.0, mixed.Scale, 5); Assert.Equal(1.0, mixed.BuiltScale, 12);
+    }
+
+    /// <summary>(1602) ④ (γ)：置きで席 0 になった工場（頭数 0・取り分 0＝眠りの取り分×k が 0）も、利幅が正なら次の席の増えで席を得て能力が正になる（永久に 0 ではない）。
+    /// 席の和の増え＝本体が建てた束（計器 fslot_s の builtUnits）÷B＝置き済みの州の規則（旧の規則の Distribute では和はこの量にならない）。</summary>
+    [Fact]
+    public void γ_頭数0で席0に置いた工場も利幅が正なら次の月に席を得て能力が正になる()
+    {
+        string dir = TmpDir();
+        try
+        {
+            var sim = Make(1); var w = sim.World; var r = Board(w);
+            var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+            var anchor = fac.First(p => Open(r, p));   // 頭数＞0 の工場を 1 つ（州を置くため・利幅 0＝席の増えを受けない）
+            foreach (var p in fac) { p.HeadsLastMonth = 0; p.Scale = 0; }
+            anchor.HeadsLastMonth = 10; anchor.Scale = 0.5; anchor.SmoothedMargin = 0;
+            FactoryEquipment.PlaceSlots(r, w.Coef);
+            Assert.True(r.SlotsPlaced, "頭数＞0 の工場のある州が置き済みにならない");
+            var zero = fac.Where(p => p != anchor).ToList();
+            Assert.All(zero, p => Assert.Equal(0.0, p.Scale));
+            double before = fac.Sum(p => p.Scale);
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            double built = BuiltOf(w, r);
+            Assert.True(built > 0, "この月に束が建っていない " + built);
+            double after = fac.Sum(p => p.Scale);
+            Assert.Equal(built / ExpectedB(w.Coef, 1.5), after - before, 7);
+            var got = zero.Where(p => p.Scale > 0).ToList();
+            Assert.NotEmpty(got);
+            Assert.All(got, p => Assert.True(FactoryEquipment.SlotCapacity(p, 1.0) > 0));
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            Assert.Contains(got, p => p.Capacity > 0);
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
 
     /// <summary>1 か月回した後の、工場と同じ労働の層を共有する工場でない非労働の生産者（役務の個体）の能力と、工場の能力。mod は置きの後・月の前に盤面を変える。</summary>
