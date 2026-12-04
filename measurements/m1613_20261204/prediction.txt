@@ -1,0 +1,34 @@
+(1613) 合流（波185）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+基点 0f609d5cd893（main＝origin/main・fetch で確かめた）。基線 m1609（M 227.3・S11 227.3・素 226.8 秒・NG ng1609_20261204 99 件）。INSRAW＝E:/PoB_work/keep_1609/base_ins・a11＝D:/PoB_work/keep_1609/a11・n1＝D:/PoB_work/keep_1605/n1。
+
+[1] merge の順と衝突
+- 恒等 c185dz（6e3f24f9c）→ 恒等 c185dq（25f48874b）→ 挙動 c185s2（604691965・旗なし・S2a のデータの 2 回目〔ORDER の呼び名〕／試験の赤で外した 1 回目を数えない読みでは 1 回目）。
+- 3 本が触るファイルは重ならない（dz＝NearSort.cs・Validation.cs／dq＝Diplomacy.cs・Dq1612FastPathTests.cs／s2＝Catalog.cs・goods.json・試験 8 ファイル）＝衝突 0 と予言。WriterRatchetTests は s2 だけが触る。
+- 消す名（★(773)）：dz の ActiveRegionCount（と private にした MoveFactor・Insertion）を s2・dq の枝で grep＝0 件。dq と s2 は消す名なし。
+- App・Display・Runner は 3 本とも 0 行。
+
+[2] 試験の数
+- 合わせた木：Category!=FullLength 3427 +0（dz）+2（dq）+1（s2 の T4）＝3430（Tests 3200・Tests.Ui 230）・FullLength 7。
+- ⓪ のフルスイート（合わせた木・単独・SKIPINS=1）は失敗 0 と予言。s2 の WriterRatchetTests の 7 行は s2 の木の実測（dz・dq は恒等＝件数を動かさない）。
+- 外れうる所：s2 の ㊴ の種（PopulationInstrument・InstrumentsTests・InstrumentHookClosureTests）は軌道に依る前提＝dq の高速化が軌道を変えなければ同じ。
+
+[3] 腕 Z（恒等の判定）
+- 木＝dz と dq を合わせた木（s2 を入れる前の merge のコミット・detached・s2 に旗が無いため）。
+- 宣言：--tests-delta 2 --saveleak --ng（dz 0・dq +2・--grown-ok・--added-tables・--cost-allow は無し）。段は stage.py が決める（計器のファイルに触る線は無い＝段 1 の見込み）。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1609 と名乗り行を除いて全行一致・.cost の件数の行と推定（素 226.8・計器つき 227.3 秒）が一致・NG 99 新 0 外 0・試験 3429（3427＋2）・FullLength 7。
+  - 外れうる所：dq の S05-071（TryAiSubjugate の後の WarKeySet の作り直しの位置）と S06-091（束の配列）・Validation.cs と Diplomacy.cs の行ずれ（CallerLineNumber の鍵＝KNOWN の dep_s:callerLine の型の外なら不一致）。
+
+[4] 合わせた木の M（計器つき 10 種）と S11（種 11〜20・102 表）・素の 5 種
+- 保留にする物（作者のセッションの段⑤＝作者 2026-12-03「それでよい」で推奨を採った）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤（⓪）・推定の計算量＞248.5 秒。予言＝0（s2 の計器つき 1 種と素の 5 種は完走・破綻 0）。当たれば s2 は保留。
+- 記録の段（採否に使わない・先頭に書く）：1 四半期 100 倍・空洞化 1/10 未満（an_h2.py -v4・規則 A2・件ごとに基準の同じ種で同じ州が 1/4 未満なら〈元からの弱さ〉＝種 1〜10 は E:/PoB_work/keep_1609/base_ins・種 11〜20 は D:/PoB_work/keep_1609/a11）・史実の桁（10 倍）の外れ・名目 GDP 0 の続き・㊳・ハーネス不合格。
+  - 空洞化 1/10 未満は 0〜3〈推〉・〈線が原因〉と読める件は 0〜2〈推〉。
+  - 世界の実質 GDP の 1850→1950 年の伸び（gdpgrow.py・種ごと・伸びの比で読む）：s2 の予言 M 0.55［0.40〜0.75］・S11 0.60［0.45〜0.80］をそのまま写す（s2 の 1 種は 0.40）。
+  - s2 の §6 の表（s2_read.py・r_by_nation.py・slot_share.py・paper_fs.py arm）の種の中央は s2 の予言の幅を写す（パンの値 0.85・小麦粉 0.93・米 1.30・粉ひきの頭数 0.12・パン焼き 0.55）。
+  - 反証役の中の読み（腕の前に固定）：(a) v2 中 4＝小麦粉とパンの能力÷産出が 10 倍を超える国×年の件数（nation_chain.py・腕と基線を同じ台本で）と、パンと小麦粉の値の 腕÷基線 が 10 倍を超える件数〈予言：能力÷産出は腕で増える側・値の 10 倍超は 0〜少数〉。(b) pv 中 3＝普の食の鎖の産出が半分以下に落ちる種の数（nation_chain.py）〈予言 3〜8/10〉。(c) v2 中 1＝置いた直後の食の鎖の能力の 腕÷基線（place_ratio.py --pair）〈予言 パン 0.7〜0.95・他 0.85〜1.0〉。どれも記録。
+  - NG は記録（M 99±30〈推〉）。英の国債の不履行の種の数を m1609（M 0/10・S11 0/10）と並べる。
+- 推定の計算量：M 227.3 から −4〜+2 秒（s2 の素の 5 種 224.5・1 種 223.0）＝223〜229 秒・S11 同じ幅・素の 5 種は s2 の木の成績表 measurements/m1610_20261204/b5_20261204_c185s2.txt と〈前回比〉の列を除いて結果の行が一致と予言（dz・dq は恒等・s2 の木の後の s2 のコミットは試験と記録だけ）。上限 248.5 の内。
+
+[5] 腕の並び
+- ⓪（合わせた木・単独）→ 腕 Z（段 1 なら軽い）と M と S11 を同時（重い仕事は M と S11 の 2 本）→ 素の 5 種。
+- 置き場：腕 Z＝D:/PoB_work/ident_m1613z・M＝D:/PoB_work/m1613d_work（全表・約 32GB）・S11＝E:/PoB_work/m1613s_work（102 表・約 18GB）・素の 5 種＝E:/PoB_work/m1613s_work。起こす前に〈35GB＋量〉を測る（D: 112.7GB・E: 66.5GB）。M と S11 は別のドライブ。
+- 採ったら新しい基線 m1613：INSRAW＝D:/PoB_work/keep_1613/base_ins（M の全表）・a11＝E:/PoB_work/keep_1613/a11（S11）・n1 は D:/PoB_work/keep_1605/n1 のまま（中身は移さない）。採らなければ基線は m1609 のまま・腕の生は keep_1613_rej へ。
