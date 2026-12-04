@@ -14,9 +14,13 @@ internal static class UiShotWindows
     public static void OpenFull(GameView gv, LayoutModel lay, Slot slot)
     {
         lay.Open(slot);
+        if (NormalSized(slot)) return;   // 全画面にしても空白が増えるだけの窓は、普段どおりに開く大きさ（窓の層が選ぶ大きさ）で撮る
         if (LayoutModel.IsWindow(slot) && gv.FindControl<WindowLayer>("Windows") is { } layer && layer.Bounds.Width > 0)
             lay.SetRect(slot, new WindowRect(0, 0, layer.Bounds.Width, layer.Bounds.Height));
     }
+
+    /// <summary>撮影でも普段どおりの大きさで開く窓（収支・法律・金融・政権＝作者指示 2026-12-05「全画面は廃止」）。ゲームに全画面の操作は無い。</summary>
+    public static bool NormalSized(Slot slot) => slot is Slot.FiscalMoney or Slot.PoliticsLaw or Slot.Finance or Slot.Rights;
 
     /// <summary>開いている窓を全部閉じる（背景はそのまま）。</summary>
     public static void CloseAll(LayoutModel lay)
