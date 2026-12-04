@@ -39,3 +39,17 @@
 
 # eqcheck（D:/PoB_work/c187dm_work/eqcheck・μ5a と μ5b の DetMath を別の名で並べて同じ入力で比べた）
 eqcheck Exp 入力 20000000（[-745,709.7] 一様・種 777）：μ5a で変わった 0（最大 0 ULP）・μ5b で変わった 0（最大 0 ULP）
+
+# ---- 後半（2026-12-05 00:01・反証役の高と中への直しの後・使い捨ての木 D:/PoB_work/c187dm_work/mut〔bafda78e9〕・mut.py の直した版・試験 DetMathTests 9 本＋InstrumentsMonTests の mongood 1 本）
+# μ3 は的を Invfin へ移して当て直した（Mon の MonN は既定の書式へ戻した）。μ9〜μ11 は追記 5 の予言どおり赤（G2・mongood・G1・G1）。生の trx は D:/PoB_work/c187dm_work/mut2_trx。
+μ	形	G1	G2	G3	G4	G5_Pow	G5_Exp	G5_三角	G6	G7	mongood	赤の数	ビルド
+μ3	InstrumentsInvfin.cs の "G17" を "R" へ（後半：Mon の MonN は G17 でなくなったので的を Invfin へ移した）	緑	赤	緑	緑	緑	緑	緑	緑	緑	緑	1	ok
+μ9	InstrumentsMon.cs の MonN を G17 へ戻す（mongood の見出しが 0.050000000000000003 になる）	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤	1	ok
+μ10	Calendar.cs に System.Math.Tanh の呼びを 1 つ足す（8 関数の外）	赤	緑	緑	緑	緑	緑	緑	緑	緑	緑	1	ok
+μ11	Calendar.cs に double.Exp の呼びを 1 つ足す（総称の形）	赤	緑	緑	緑	緑	緑	緑	緑	緑	緑	1	ok
+
+# 生（赤の試験のメッセージの頭）
+μ3	G2_SimCoreは往復の書式Rを使わない	ToString("R") が 1 件（"G17" へ）：InstrumentsInvfin.cs:45
+μ9	mongoodの見出しの閾値は定数と一致し_行の列数は見出しに合う	Assert.Contains() Failure: Item not found in collection&#xD; Collection: ["nationUid", "nationIndex", "nation", "goodName", "aliveYears", ···]&#xD; Not found:  "pxLoYears_le0.05"
+μ10	G1_SimCoreはOSの数学の関数を呼ばない	OS の数学の関数の呼びが 1 件（DetMath へ）：Calendar.cs:54
+μ11	G1_SimCoreはOSの数学の関数を呼ばない	OS の数学の関数の呼びが 1 件（DetMath へ）：Calendar.cs:54
