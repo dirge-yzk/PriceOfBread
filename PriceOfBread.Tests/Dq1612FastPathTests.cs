@@ -79,4 +79,57 @@ public class Dq1612FastPathTests
         }
         Assert.True(checkedPairs > 100 && withWar > 0, $"対照の件数が足りない（組 {checkedPairs}・交戦 {withWar}）");
     }
+
+    // ---- (1615) 線 c186dt：DiplomacyAI の機構の主張（前提の確かめだけだった上の 2 本の穴を埋める）----
+
+    private static void SetTension(Diplomacy d, Power a, Power b, double v) => d.AddTension(a, b, v - d.Tension(a, b), TensionReason.Initial);
+
+    /// <summary>S05-071：国ごとの輪の最後の TryAiSubjugate が開戦したら、同じ四半期の後の国の輪は新しい交戦の組を見る（作り直し）。
+    /// 盤面：仏が米（弱小）を侵略し拒否されて開戦する。米は仏に勝てない（hopeless）・緊張は友好の上限より高い＝交戦を見落とすと米が仏への宥和（EaseTension）を押す。
+    /// 期待は機構の主張（交戦中の組へは宥和を押さない）で書く＝エンジンの局所の集合を読まない。</summary>
+    [Fact]
+    public void 開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない()
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: 1789);
+        sim.Run(8);
+        var d = sim.Diplomacy; var c = sim.Coef;
+        var fr = d.Powers[0]; var am = d.Powers[3];
+        Assert.True(fr.Nation is not null && am.Nation is not null && d.RankOf(am) == PowerRank.Minor && d.RankOf(fr) != PowerRank.Minor, "前提が崩れた：米が弱小・仏が弱小でない");
+        d.Powers[1].IsPlayer = true; d.Powers[2].IsPlayer = true;   // 侵略は仏だけが試みる（AI の標的選択は !IsPlayer）
+        fr.Nation!.ExpansionWill = 1e9; fr.Nation.Coef.ColonizeSubmitRatio = 1e9;   // 仏は挑める・米は屈服線が高く拒否＝開戦
+        Assert.False(d.IsAtWar(fr, am));
+        Assert.True(am.Military * c.AppeaseMilitaryRatio < fr.Military && d.Tension(am, fr) > c.FriendlyTensionMax, "前提が崩れた：米は仏に勝てず緊張は友好の上限より高い");
+        var ai = typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        ai.Invoke(d, [c]);
+        Assert.True(d.IsAtWar(fr, am), "仏×米の開戦が DiplomacyAI の中で起きていない（盤面が機構に届いていない）");
+        int atWarPairs = 0;
+        foreach (var p in d.Powers.Where(x => x.Nation is not null)) foreach (var q in d.Powers.Where(x => x.Nation is not null && x != p))
+            if (d.IsAtWar(p, q)) { atWarPairs++; Assert.Equal(0.0, d.TensionRampRemaining(p, q)); }
+        Assert.True(atWarPairs >= 4, $"対照の件数が足りない（交戦の向き付きの組 {atWarPairs}）");
+    }
+
+    /// <summary>S06-091：束（ランク）の添字。覇権国でない国との同盟は同じ束の相手とだけ（束の違う相手とは結ばない）。
+    /// 盤面：束を試験が置き（仏英日＝列強・米＝弱小）、覇権国は英。英のライバルは同じ束の仏（緊張 100）・日と米には英は友好（緊張 5）・日と米の双方が仏と対立（緊張 100）。
+    /// 期待は機構の主張（同じ束の日とは結び、束の違う米とは結ばない）。添字を取り違えると米とも結ぶ／ライバルの選びが変わる。</summary>
+    [Fact]
+    public void 同盟は同じ束の相手とだけ結び束の違う相手とは結ばない()
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: 1789);
+        sim.Run(8);
+        var d = sim.Diplomacy; var c = sim.Coef;
+        var (fr, gb, jp, am) = (d.Powers[0], d.Powers[1], d.Powers[2], d.Powers[3]);
+        foreach (var p in new[] { fr, gb, jp, am }) p.IsPlayer = true;   // 同盟の経路はプレイヤーも自動＝標的選択（侵略）と挑発を除く
+        d.Wars.Clear();
+        ((HashSet<long>)typeof(Diplomacy).GetField("_alliance", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(d)!).Clear();   // 開戦前の同盟を消す＝この輪で結ぶ物だけを見る
+        d._rank[fr.Id] = d._rank[gb.Id] = d._rank[jp.Id] = PowerRank.Great; d._rank[am.Id] = PowerRank.Minor;
+        foreach (var (a, b) in new[] { (fr, gb), (fr, jp), (fr, am), (gb, jp), (gb, am), (jp, am) }) SetTension(d, a, b, 0);
+        SetTension(d, gb, fr, 100); SetTension(d, jp, fr, 100); SetTension(d, am, fr, 100);
+        SetTension(d, gb, jp, 5); SetTension(d, gb, am, 5);
+        var hegemon = typeof(Diplomacy).GetMethod("Hegemon", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(d, [c]);
+        Assert.Same(gb, hegemon);   // 前提：覇権国は英＝英自身は合従の例外に当たらず、ライバル（同じ束）で相手を選ぶ
+        var ai = typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        ai.Invoke(d, [c]);
+        Assert.True(d.HasAlliance(gb, jp), "同じ束（列強）で共通の敵（仏）を持つ英と日が結ばない");
+        Assert.False(d.HasAlliance(gb, am) || d.HasAlliance(fr, am) || d.HasAlliance(jp, am), "束の違う弱小の米と結んでいる");
+    }
 }
