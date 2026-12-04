@@ -1,0 +1,27 @@
+// 使い捨て（c185s2 の頭の読み・コミットしない）：FullChain の盤面（種 5・200 四半期）の推移を今の席の世界で。
+using System;
+using System.IO;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+public class S2ProbeC185
+{
+    static void W(string s) { var p = Environment.GetEnvironmentVariable("POB_S2PROBE_OUT"); if (p != null) File.AppendAllText(p, s + "\n"); }
+    [Fact] public void P2c_fullchain_trace()
+    {
+        var sim = new Simulation(new Scenario { Seed = 5, Kind = ScenarioKind.FullChain }, new NullAgent());
+        var r = sim.World.Regions[0];
+        var c = sim.World.Coef;
+        W($"P2c\tcoef FactorySlots={c.FactorySlots} SlotWear={c.SlotWear} RecipeEquipment={c.RecipeEquipment}");
+        string G(int g) { var m = r.Markets[g]; return $"{m.Price:F3}/{m.LastProduced:F1}/{m.LastDemand:F1}/{m.Stock:F0}"; }
+        string P(int g) { var s = r.Producers.FirstOrDefault(x => x.GoodId == g && x.BuysLabor && !x.IsRgo); return s == null ? "-" : $"sc{s.Scale:F2}/cap{s.Capacity:F1}/out{s.Output:F1}/hd{s.HeadsLastMonth:F1}/bk{(s.Bankrupt ? 1 : 0)}"; }
+        W("P2c\tq\tplaced\tpops(size)\tpops(savings)\tlabor p/prod/dem/stock\tfarmlabor\twheat\tflour\tbread\tflourF\tbreadF");
+        for (int q = 0; q <= 200; q++)
+        {
+            if (q % 10 == 0 || q < 5)
+                W($"P2c\t{q}\t{(r.SlotsPlaced ? 1 : 0)}\t{string.Join(",", r.Pops.Select(p => p.Size.ToString("F0")))}\t{string.Join(",", r.Pops.Select(p => p.Savings.Value.ToString("F0")))}\t{G(Catalog.LaborId)}\t{G(Catalog.FarmLaborId)}\t{G(Catalog.WheatId)}\t{G(Catalog.FlourId)}\t{G(Catalog.BreadId)}\t{P(Catalog.FlourId)}\t{P(Catalog.BreadId)}");
+            if (q < 200) sim.Run(1);
+        }
+    }
+}

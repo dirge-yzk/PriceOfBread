@@ -149,7 +149,7 @@ public class FullChainTests
         (int Id, double Rp)[] pins =
         [
             (Catalog.IronId, 1.4700), (Catalog.SteelId, 2.1760), (Catalog.MachineryId, 4.3948), (Catalog.SteamEngineId, 3.7950),
-            (Catalog.PaperId, 1.2000), (Catalog.BreadId, 1.1920), (Catalog.PreservedMeatId, 0.9758), (Catalog.ApplianceId, 3.1444),
+            (Catalog.PaperId, 1.2000), (Catalog.BreadId, 1.0040), (Catalog.PreservedMeatId, 0.9588), (Catalog.ApplianceId, 3.1444),   // パンと加工肉は (1569) S2a のデータの値（粉ひき・パン焼き・挽き 1.3＝紙の台本 c177s2/refprice_paper.py）・畳みのコスト中立は他の財で見る
             (Catalog.ArtilleryId, 4.0965), (Catalog.ElectricityId, 1.5721), (Catalog.WatchId, 1.8176), (Catalog.GridId, 2.4499),
             (Catalog.MachineGunId, 4.3110), (Catalog.DreadnoughtId, 12.7277), (Catalog.CombustionEngineId, 5.0348), (Catalog.HorseId, 0.9100),
             (Catalog.BicycleId, 2.6629), (Catalog.NewspaperId, 1.2055), (Catalog.RadioId, 2.8504), (Catalog.RefrigeratorId, 2.5627),
