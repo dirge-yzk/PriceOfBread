@@ -177,12 +177,12 @@ public class BuildSeesVacancyTests
            && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length
            && Catalog.Goods[p.GoodId].Tier != GoodTier.Service && Discovery.Gate(rg, p) > 0;
 
-    /// <summary>イギリスの国を開幕で作り、着工の律速（バッファ・国庫・支払い率）を十分に開き、世界の値段を外し、全ての州の値段を参照の半分（eff＜0）・配給を 1 に置く＝点数が正の財は試験が値段を上げた物だけ。</summary>
-    private static World Nation(double flag)
+    /// <summary>イギリスの国を開幕で作り（k＝0 は旗 0・k＝1 は旗の既定）、着工の律速（バッファ・国庫・支払い率）を十分に開き、世界の値段を外し、全ての州の値段を参照の半分（eff＜0）・配給を 1 に置く＝点数が正の財は試験が値段を上げた物だけ。</summary>
+    private static World Nation(int k)
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
         var w = sim.Nations[2].World;
-        w.Coef.BuildSeesVacancy = flag;
+        if (k == 0) w.Coef.BuildSeesVacancy = 0;   // k＝1 は既定のまま（旗の既定が 0 なら対照と同じ着工＝赤）
         w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
         w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
         w.WorldGoodsPrices = null;

@@ -33,4 +33,6 @@ run μ3 "$SP" ') score *= FactoryEquipment.FillOf(pr);' ') score *= 1.0;'
 run μ4 "$FE" 'if (vac) w *= FillOf(s);' 'if (vac) w *= 1.0;'
 run μ5 "$CO" 'public double BuildSeesVacancy = 1;' 'public double BuildSeesVacancy = 0;'
 run μ6 "$FE" 'if (!(sc > 0)) return 1.0;' 'if (!(sc > 0)) return 0.0;'
+run μ7 "$SP" 'if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;' 'if (vac && pr.GoodId < -1) continue;'
+run μ8 "$SP" 'if (vac && FactoryEquipment.Eligible(upstream)) us *= FactoryEquipment.FillOf(upstream);' 'if (vac && FactoryEquipment.Eligible(upstream)) us *= 1.0;'
 echo "# 終わり $(date '+%F %T')" >> "$OUT"
