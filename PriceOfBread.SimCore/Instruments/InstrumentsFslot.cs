@@ -62,7 +62,8 @@ public static partial class Instruments
         double gross = a?.Gross ?? 0, hurdle = a?.Hurdle ?? 0;
         return [Mean(a?.Gross), Mean(a?.Hurdle), months == 0 ? "nan" : F((gross - hurdle) / months), Mean(a?.Units), F(a?.Built ?? 0), Mean(a?.UnitMoney),
             nFac.ToString(System.Globalization.CultureInfo.InvariantCulture), F(scale), F(built), F(heads), F(slots), F(layer), F(pop), F(r.Industrialization),
-            r.InvestorPopIndex >= 0 ? "1" : "0", F(dep)];
+            r.InvestorPopIndex >= 0 ? "1" : "0", F(dep),
+            F(FactoryEquipment.Occupancy(r, null))];   // occEngine＝エンジンの州の埋まり o と同じ集合（Eligible・席が正・倒産していない・門が開いた）。紙の headsSum÷scaleSum は Eligible だけで足す＝倒産と門の閉じた工場を含む別の量。旗 0・置く前の州でも同じ式（エンジンが掛けるかとは別）。cost は null＝.cost の件数を増やさない
     }
 
     static void FslotFold(Sink sk, ulong seed, World w, int q)
