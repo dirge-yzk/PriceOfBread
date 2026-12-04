@@ -1,0 +1,115 @@
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(1619) 線 c187vi：vb の計器の番人。事前登録 measurements/m1619_20261204_prereg_vi.txt の VI1〜VI3。盤面は試験の中で置く。
+/// VI1＝fslot_s の occEngine がエンジンの集合（倒産と門の閉じた工場を除く）の自前の式と一致し、紙の headsSum÷scaleSum（Eligible だけ）と違う。
+/// VI2＝旗 1 で埋まりの低い工場と高い工場を置いた州：旧の選びと新の選びが違い pickDiff が正。VI3＝旗 0 の同じ盤面で pickDiff が 0。
+/// 突然変異 μ1〜μ3 は measurements/m1619_20261204/mutation.txt。</summary>
+[Collection("Instruments")]
+public class InstrumentsViTests
+{
+    private static Scenario Fr(ulong s) => new()
+    {
+        Seed = s, StartYear = 1789, Kind = ScenarioKind.France, PoliticsEnabled = true, InitialPolity = Polity.Absolutist,
+        FiscalEnabled = true, TaxRate = 0.10, InitialPollTax = 1.0, InitialTreasury = 1_000_000, BaseCoercion = 400,
+        EducationLaw = EducationLaw.Religious, ExternalPressure = 0.1,
+    };
+
+    private static void Seat(Producer p, double seats, double fill) { p.Scale = seats; p.Capacity = seats; p.Output = seats * fill; p.HeadsLastMonth = seats * fill; }
+    private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_vi_" + Guid.NewGuid().ToString("N"));
+    private static double Cell(string[] c, string name) => double.Parse(c[Array.IndexOf(Instruments.FslotHeaderText.Split('\t'), name) - 5], System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void VI1_occEngineは倒産と門の閉じた工場を除くエンジンの集合で数える()
+    {
+        var w = new Simulation(Fr(41), new NullAgent()).World;
+        foreach (var r in w.Regions)
+        {
+            var cand = r.Producers.Where(p => FactoryEquipment.Eligible(p) && Discovery.Gate(r, p) > 0 && !p.Bankrupt).Take(3).ToList();
+            var closed = r.Producers.FirstOrDefault(p => FactoryEquipment.Eligible(p) && !(Discovery.Gate(r, p) > 0) && !cand.Contains(p));
+            if (cand.Count < 3 || closed is null) continue;
+            foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.BuiltScale = 0; p.Capacity = 0; p.Output = 0; p.HeadsLastMonth = 0; }
+            Seat(cand[0], 4.0, 1.0); Seat(cand[1], 4.0, 0.25);
+            Seat(cand[2], 4.0, 1.0); cand[2].Bankrupt = true;   // 倒産した工場（紙は足す・エンジンは除く）
+            Seat(closed, 4.0, 1.0);                              // 門の閉じた工場
+            double own = (4.0 * 1.0 + 4.0 * 0.25) / 8.0;         // 試験の自前の式＝倒産と門の閉じた工場を除く Σ頭数÷Σ席
+            var c = Instruments.FslotCells(w, r);
+            Assert.Equal(own, Cell(c, "occEngine"), 12);
+            double paper = Cell(c, "headsSum") / Cell(c, "scaleSum");   // 紙の o＝Eligible だけ（倒産と門を含む）
+            Assert.Equal(13.0 / 16.0, paper, 12);
+            Assert.NotEqual(own, paper, 6);
+            return;
+        }
+        throw new Xunit.Sdk.XunitException("門の閉じた適格な工場と開いた 3 つが揃う州が無い");
+    }
+
+    private static bool Buildable(Region rg, Producer p)
+        => p.RecipeName != Simulation.HouseholdRecipeName && FactoryEquipment.Eligible(p) && !p.Bankrupt && p.ConstructionLeft <= 0
+           && p.GoodId >= 0 && p.GoodId < Catalog.RefPrices.Length && p.GoodId < rg.Markets.Length
+           && Catalog.Goods[p.GoodId].Tier != GoodTier.Service && Discovery.Gate(rg, p) > 0;
+    private static void Price(Region rg, int g, double k) => rg.Markets[g].Price = k * Catalog.RefPrices[g] * Math.Max(rg.PriceLevel, 1e-9);
+
+    /// <summary>BuildSeesVacancyTests.V5 と同じ盤面（同じ財に 2 つの製法・棟が載る個体は埋まり 0.05・競う財は埋まり 1）で AI に 1 回決めさせ、aib_s の比べを読む。</summary>
+    private static (int Regions, int Diff, int Old, int New) Run(int flag)
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
+        var w = sim.Nations[2].World;
+        w.Coef.BuildSeesVacancy = flag;
+        w.LastAdminClaimPerMonth = new MoneyPerMonth(1e7); w.LastInterestPerMonth = new MoneyPerMonth(0); w.LastMilitaryClaimPerMonth = new MoneyPerMonth(0);
+        w.SetTreasuryRaw(1e12); w.FiscalFundingRatio = new Share(1.0);
+        w.WorldGoodsPrices = null;
+        foreach (var r in w.Regions)
+            for (int g = 0; g < r.Markets.Length && g < Catalog.RefPrices.Length; g++)
+            { r.Markets[g].Price = 0.5 * Catalog.RefPrices[g] * Math.Max(r.PriceLevel, 1e-9); r.Markets[g].LastRation = new Share(1.0); }
+        foreach (var r in w.Regions) { r.SlotsPlaced = true; foreach (var p in r.Producers) p.StateTarget = World.StateUnits(p, w.Coef, true); }
+        Region? rg = null; Producer? T = null, N = null, H = null;
+        foreach (var r in w.Regions)
+        {
+            var ok = r.Producers.Where(p => Buildable(r, p)).ToList();
+            foreach (var grp in ok.GroupBy(p => p.GoodId))
+            {
+                var t = World.FindFactory(r, grp.Key);
+                if (t is null || !grp.Contains(t) || grp.Count() < 2) continue;
+                var h = ok.FirstOrDefault(p => p.GoodId != grp.Key && ReferenceEquals(World.FindFactory(r, p.GoodId), p));
+                if (h is null) continue;
+                rg = r; T = t; N = grp.First(p => !ReferenceEquals(p, t)); H = h; break;
+            }
+            if (rg is not null) break;
+        }
+        Assert.True(rg is not null, "同じ財に 2 つの製法を持つ州が無い");
+        Price(rg!, T!.GoodId, 4.0); Price(rg!, H!.GoodId, 1.5);
+        foreach (var p in rg!.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
+        Seat(T, 4.0, 0.05); Seat(N!, 0.0, 0.0); Seat(H!, 4.0, 1.0);
+        T.SmoothedMargin = 0.5; N!.SmoothedMargin = 0.5; H.SmoothedMargin = 0.5;
+        N.Bankrupt = true;   // 同じ財のもう一方の製法は候補から外す（旧の選びが絞りの前の別の個体で埋まりを避けないように＝旧の点数を掛けると旧の選びが動く盤面）
+        bool on0 = Instruments.On;
+        string dir = TmpDir();
+        try
+        {
+            Instruments.Configure(dir, "*"); Instruments.SelectTables("aib_s");
+            new UtilityAgent().DecideQuarter(w);
+            var res = Instruments.AibPickOf(w);
+            return (res.Regions, res.Diff, res.OldOutside, res.NewOutside);
+        }
+        finally { Instruments.SelectTables(null); Instruments.Configure(null, null); Instruments.On = on0; }
+    }
+
+    [Fact]
+    public void VI2_旗1では埋まりの低い工場と高い工場で旧の選びと新の選びが違う()
+    {
+        var r = Run(1);
+        Assert.True(r.Regions >= 1, "選びの出た州が無い");
+        Assert.True(r.Diff >= 1, $"旧の選びと新の選びが違う州が無い（regions {r.Regions} diff {r.Diff}）");
+    }
+
+    [Fact]
+    public void VI3_旗0では旧の選びと新の選びが同じで違いは0()
+    {
+        var r = Run(0);
+        Assert.True(r.Regions >= 1, "対照：選びの出た州が無い");
+        Assert.Equal(0, r.Diff);
+        Assert.Equal(r.Old, r.New);
+    }
+}

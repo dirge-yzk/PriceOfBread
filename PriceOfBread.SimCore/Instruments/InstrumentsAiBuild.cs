@@ -5,11 +5,11 @@ public static partial class Instruments
 {
     internal const string AibHeaderText = "quarter\tyear\tnation\tcalls\treturnFundingCount\treturnRoomCount\troomEntryPerMonthMean\tbufferEntryMean\ttreasuryEntryStock\t"
         + "overCostCapCandidateCount\tstartedCount\tstartedOverCapCount\trefusedCount\tskipRoomCount\tstartedOutlayPerMonth\tstartedByCategory\tstartedGoods\toverCapGoods\tskippedGoods\t"
-        + "warshipScaleSum\tsailingShipScaleSum\tartilleryScaleSum\trifleScaleSum\tsteelScaleSum\twarshipBuiltSum\tsailingShipBuiltSum\tartilleryBuiltSum\trifleBuiltSum\twarshipBuildingCount\tsailingShipBuildingCount\tartilleryBuildingCount\trifleBuildingCount	bestRegionCount	bestRootDeadCount	rootDroppedCount	bestRootDeadGoods	rootDroppedGoods	rootDroppedBlockers	builtUnits	builtIdleUnits	builtIdleGoods";
+        + "warshipScaleSum\tsailingShipScaleSum\tartilleryScaleSum\trifleScaleSum\tsteelScaleSum\twarshipBuiltSum\tsailingShipBuiltSum\tartilleryBuiltSum\trifleBuiltSum\twarshipBuildingCount\tsailingShipBuildingCount\tartilleryBuildingCount\trifleBuildingCount	bestRegionCount	bestRootDeadCount	rootDroppedCount	bestRootDeadGoods	rootDroppedGoods	rootDroppedBlockers	builtUnits	builtIdleUnits	builtIdleGoods	pickRegions	pickDiff	oldOutside	newOutside";
 
     sealed class AibAcc
     {
-        public int Calls, ReturnFunding, ReturnRoom, OverCap, Started, StartedOverCap, Refused, SkipRoom, BestN, BestDead, RootDropped;   // RootDropped〔履歴 InstrumentsAiBuild.cs#2〕
+        public int Calls, ReturnFunding, ReturnRoom, OverCap, Started, StartedOverCap, Refused, SkipRoom, BestN, BestDead, RootDropped, PickRegions, PickDiff, OldOutside, NewOutside;   // Pick*＝旧の選び（埋まりを掛けない点数の最大）と新の選び（今の bestGr）の州ごとの比べ。RootDropped〔履歴 InstrumentsAiBuild.cs#2〕
         public double RoomSum, BufferSum, TreasuryEntry, StartedOutlay;
         public readonly SortedDictionary<string, int> ByCategory = new(StringComparer.Ordinal), StartedGoods = new(StringComparer.Ordinal), OverCapGoods = new(StringComparer.Ordinal), SkippedGoods = new(StringComparer.Ordinal),
             BestDeadGoods = new(StringComparer.Ordinal), DroppedGoods = new(StringComparer.Ordinal), DroppedBlockers = new(StringComparer.Ordinal);   // BestDeadGoods〔履歴 InstrumentsAiBuild.cs#3〕
@@ -53,6 +53,23 @@ public static partial class Instruments
         if (!rootDead) return;
         a.BestDead++; string n = Catalog.Goods[goodId].Name; a.BestDeadGoods.TryGetValue(n, out var c); a.BestDeadGoods[n] = c + 1;
     }
+    /// <summary>州ごとの +1 棟の選び：旧（埋まりを掛ける前の点数の最大の財）と新（今の選び）。-1＝選びなし。器の外＝棟の載る個体（FindFactory）が無いか Eligible でない。旗 0 では旧＝新（違いは 0）。</summary>
+    internal static void AiBuildPick(World w, Region r, int oldGid, int newGid)
+    {
+        if (!Tg.AiBuild) return;
+        var a = AibAccs.GetOrCreateValue(w);
+        a.PickRegions++;
+        if (oldGid != newGid) a.PickDiff++;
+        bool Out(int g) { var p = World.FindFactory(r, g); return p is null || !FactoryEquipment.Eligible(p); }
+        if (oldGid >= 0 && Out(oldGid)) a.OldOutside++;
+        if (newGid >= 0 && Out(newGid)) a.NewOutside++;
+    }
+    /// <summary>試験用：今積まれている旧と新の選びの比べ（pickRegions・pickDiff・oldOutside・newOutside）。</summary>
+    internal static (int Regions, int Diff, int OldOutside, int NewOutside) AibPickOf(World w)
+    {
+        var a = AibAccs.GetOrCreateValue(w);
+        return (a.PickRegions, a.PickDiff, a.OldOutside, a.NewOutside);
+    }
     /// <summary>
     /// 〔履歴 InstrumentsAiBuild.cs#5〕
     /// </summary>
@@ -81,7 +98,7 @@ public static partial class Instruments
         foreach (var n in sim.Nations)
         {
             var a = AibAccs.GetOrCreateValue(n.World);
-            a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = 0;
+            a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = a.PickRegions = a.PickDiff = a.OldOutside = a.NewOutside = 0;
             a.RoomSum = a.BufferSum = a.TreasuryEntry = a.StartedOutlay = 0;
             a.ByCategory.Clear(); a.StartedGoods.Clear(); a.OverCapGoods.Clear(); a.SkippedGoods.Clear(); a.BestDeadGoods.Clear(); a.DroppedGoods.Clear(); a.DroppedBlockers.Clear();
         }
@@ -119,8 +136,8 @@ public static partial class Instruments
             I(a.OverCap), I(a.Started), I(a.StartedOverCap), I(a.Refused), I(a.SkipRoom), F(a.StartedOutlay), Join(a.ByCategory), Join(a.StartedGoods), Join(a.OverCapGoods), Join(a.SkippedGoods),
             F(wsS), F(shS), F(arS), F(rfS), F(stS), F(wsB), F(shB), F(arB), F(rfB), I(wsN), I(shN), I(arN), I(rfN),
             I(a.BestN), I(a.BestDead), I(a.RootDropped), Join(a.BestDeadGoods), Join(a.DroppedGoods), Join(a.DroppedBlockers),
-            I(builtU), I(builtIdleU), Join(builtIdleGoods)));
-        a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = 0;
+            I(builtU), I(builtIdleU), Join(builtIdleGoods), I(a.PickRegions), I(a.PickDiff), I(a.OldOutside), I(a.NewOutside)));
+        a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = a.PickRegions = a.PickDiff = a.OldOutside = a.NewOutside = 0;
         a.RoomSum = a.BufferSum = a.TreasuryEntry = a.StartedOutlay = 0;
         a.ByCategory.Clear(); a.StartedGoods.Clear(); a.OverCapGoods.Clear(); a.SkippedGoods.Clear(); a.BestDeadGoods.Clear(); a.DroppedGoods.Clear(); a.DroppedBlockers.Clear();
     }

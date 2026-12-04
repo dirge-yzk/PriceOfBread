@@ -751,7 +751,7 @@ public sealed class UtilityAgent : INationAgent
     private const double TradeBiasShortageRatio = 0.5;
     private const double TradeBiasGlutRatio = 2.0;
 
-    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened);
+    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）
 
     public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null);
 
@@ -778,8 +778,9 @@ public sealed class UtilityAgent : INationAgent
         rs ??= new RootSupply(w);
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
         double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
+        double scoreBeforeFill = score;
         if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg) && FactoryEquipment.Eligible(pr)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に工場の埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）
-        return new(score, eff, worldOpened);
+        return new(score, eff, worldOpened, scoreBeforeFill);
     }
 
     private static void TryBuildFacility(World w)
@@ -812,6 +813,8 @@ public sealed class UtilityAgent : INationAgent
         {
             if (sc > bestScoreR[cri]) { bestScoreR[cri] = sc; bestGr[cri] = gid; }
         }
+        int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
+        if (Instruments.On) { oldGr = new int[w.Regions.Count]; oldScoreR = new double[w.Regions.Count]; for (int i = 0; i < oldGr.Length; i++) oldGr[i] = -1; }
         var firstOf = new Producer?[Catalog.Goods.Length];
         var rootSupply = new RootSupply(w);
         for (int ri = 0; ri < w.Regions.Count; ri++)
@@ -846,6 +849,7 @@ public sealed class UtilityAgent : INationAgent
                         && rootSupply.Of(upstream))
                     {
                         double us = eff * (1.0 + (1.0 - minFill));
+                        if (oldGr is not null && us > oldScoreR![ri]) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
                         if (vac && FactoryEquipment.Eligible(upstream)) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺
                         Consider(ri, starved, us);
                     }
@@ -853,14 +857,16 @@ public sealed class UtilityAgent : INationAgent
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
+                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri]) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
                 if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
                 Consider(ri, pr.GoodId, val.Score);
             }
         }
-        if (Instruments.On)
+        if (oldGr is not null)   // 計器の読み（確保した時の On のまま＝On の読みを増やさず、途中で On が変わっても確保と使用がずれない）
         {
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
+                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri]);
                 if (bestGr[ri] < 0) continue;
                 var bq = World.FindFactory(w.Regions[ri], bestGr[ri]);
                 Instruments.AiBuildBest(w, bestGr[ri], bq is not null && !rootSupply.Of(bq));

@@ -1,0 +1,26 @@
+# (1426) split suite 木=/d/PoB_work/wt_c187vi HEAD=a998bc218 2026-12-04 23:26:23
+list-tests Tests(Category!=FullLength)=3217 分け: H1=38 H2=92 I1=365 I2=470 R=2252 分けの和=3217 Tests.Ui=230 和=3447 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 7 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 444 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    91、スキップ:     1、合計:    92、期間: 6 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 397 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 7 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 454 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   470、スキップ:     0、合計:   470、期間: 7 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 477 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2251、スキップ:     1、合計:  2252、期間: 8 m 16 s - PriceOfBread.Tests.dll (net10.0) 壁 501 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 501 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   230、スキップ:     0、合計:   230、期間: 1 m 51 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 
+savetest: 
+leakhunt: 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 92・合格 91・失敗 0・スキップ 1
+trx tests_I1.trx：合計 365・合格 365・失敗 0・スキップ 0
+trx tests_I2.trx：合計 470・合格 470・失敗 0・スキップ 0
+trx tests_R.trx：合計 2252・合格 2251・失敗 0・スキップ 1
+trx ui.trx：合計 230・合格 230・失敗 0・スキップ 0
+和：合計 3447・合格 3445・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3447・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-04 23:37:46
