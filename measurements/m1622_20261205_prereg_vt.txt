@@ -1,0 +1,14 @@
+(1622) 線 c188vt 事前登録（恒等・試験だけ・0 の㉝）。基線 f0dca3e69。
+[1] 恒等の線・予言 0：SimCore・Runner・App・Display は 0 行。変わるのは PriceOfBread.Tests/InstrumentsViTests.cs だけ。
+[2] 消す物：なし。残す物：VI1〜VI3 はそのまま。読み手の grep：試験の名は他に読み手なし（新しい名 VI4・VI5）。POB_COEF・SaveGame の名前は足さない。他の線との重なり：vb は SelfPlay.cs・FactoryEquipment.cs・その試験、ca は InterestGroups・Ideology・PathGraph＝本線とは行も試験のファイルも重ならない。
+[3] 足す試験と突然変異
+ VI4（旗 1）：旧の選びは器の内の埋まりの低い工場 T（点数 2）、新の選びは器の外の個体 R（IsRgo・Eligible でない・産出＝能力で埋まり 1・点数 1）。
+   期待のリテラル：regions 1・pickDiff 1・oldOutside 0・newOutside 1。R の埋まりは 1＝vb が器の外にも埋まりを掛けても答えは動かない。
+ VI5（旗 0）：同じ財に 2 つの製法（N は FindFactory の外・別の労働の群れで遊休 1＝点数 3 倍）と別の財 H（点数 T と N の間）。倒産にしない元の形。期待：regions 1・diff 0・old 0・new 0。
+突然変異（生は measurements/m1622_20261205/mutation.txt・コミットしない）
+ μA Out を常に false → VI4 が赤。
+ μB AiBuildPick に渡す old と new を逆 → VI4 が赤。
+ μC（事前登録 m1619 の μ3 の形）旗 0 で旧の選びに FindFactory の絞りを掛ける → VI5 が赤（VI3 の盤面は N が倒産で絞りが効かず緑のまま＝そのため VI5 を足す）。
+走査の番人（㉘）：新しい Math.*・MoneyStock なし＝書き換える件数の予言 0。
+[4] 合流の宣言：試験だけ＝腕 Z は要らない（IL の門で足りる）。
+[5] 採る条件：フルスイート失敗 0・突然変異 3 本が上記どおり赤。
