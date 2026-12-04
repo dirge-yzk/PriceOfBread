@@ -339,4 +339,36 @@ public class PopScanTests
         try { Assert.Throws<InvalidOperationException>(() => Pop.Take(pa, 1.0, heldKnown: held * 1.5)); }
         finally { PopWindow.Verify = old; }
     }
+
+    /// <summary>(1604) S04-048：Profile の大衆の闘争度は、素の走査の式（期待値は試験の中の入れ子の foreach）とビットで同じ。同じ Profile は何度読んでも同じ値、Build し直せば新しい盤面の値。
+    /// 軸の好み（労働組合・短い労働時間・参政権）も旧の式の写しとビット一致。⚠突然変異「Build をまたいで値を持ち越す（作り直しを外す）」で赤。</summary>
+    [Fact]
+    public void Profileの闘争度は素の走査とビット一致しBuildごとに作り直す()
+    {
+        var w = Britain();
+        var pops = new List<Pop>(); foreach (var r in w.Regions) foreach (var p in r.Pops) pops.Add(p);
+        Assert.True(pops.Count > 3, "前提が崩れた：POP が足りない");
+        double Expect()
+        {
+            double mil = 0, size = 0;
+            foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsCommoner && !p.IsModernElite) { mil += p.Militancy * p.Size; size += p.Size; }
+            return !(size > 1e-9) ? 0 : mil / size;
+        }
+        int k = 0; foreach (var p in pops) { p.Militancy = 0.1 + 0.07 * (k % 9); k++; }
+        long Bits(double v) => System.BitConverter.DoubleToInt64Bits(v);
+        var e1 = PolicyPreferences.Build(w);
+        Assert.True(Expect() > 0, "前提が崩れた：闘争度が 0");
+        Assert.Equal(Bits(Expect()), Bits(e1.MassMilitancy(w)));
+        Assert.Equal(Bits(Expect()), Bits(e1.MassMilitancy(w)));   // 2 回目も同じ
+        double thr = w.Coef.RiotMilitancyThreshold;
+        double oldUnion = w.Coef.LaborMilitancyConcession * Math.Max(0, Expect() - thr);
+        Assert.Equal(Bits(-0.5 + oldUnion), Bits(PolicyPreferences.Pref(PolicyAxis.LaborUnion, 0, e1, w)));
+        Assert.Equal(Bits(1.0 - oldUnion), Bits(PolicyPreferences.Pref(PolicyAxis.ShorterHours, 1, e1, w)));
+        double oldThreat = Expect() * w.Coef.SuffrageConcession;
+        Assert.Equal(Bits(-1.0 + oldThreat), Bits(PolicyPreferences.Pref(PolicyAxis.Suffrage, 0, e1, w)));
+        foreach (var p in pops) p.Militancy = Math.Min(1, p.Militancy + 0.2);   // 盤面を変える
+        var e2 = PolicyPreferences.Build(w);
+        Assert.NotEqual(Bits(e1.MassMilitancy(w)), Bits(e2.MassMilitancy(w)));
+        Assert.Equal(Bits(Expect()), Bits(e2.MassMilitancy(w)));
+    }
 }
