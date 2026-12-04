@@ -133,9 +133,10 @@ public class FactorySlotTests
     }
 
     /// <summary>(1606) c184sb ① (α)（(1602) ⑤ の T4〈席は減価しない〉を ㉜ で新しい規則へ書き換えた）：B を桁違いに大きくして建設が席を足さない盤面（足すのは 1e-12 の桁）で EconomyStep.Run を 12 か月回し、
-    /// 民間の席（Scale−BuiltScale）は月 0.003（設計の元の率・試験が手で置くリテラル）で 12 回傷み、国営の席（BuiltScale）は減らず、BuiltScale≦Scale を保つ。旗 SlotWear 0 では民間の席が減らない＝赤。</summary>
+    /// 民間の席（Scale−BuiltScale）は月 0.003（設計の元の率・試験が手で置くリテラル）で 12 回傷み、BuiltScale≦Scale を保つ。旗 SlotWear 0 では民間の席が減らない＝赤。
+    /// (1625) c189sw ㉜（(1606) の〈国営の席は減らない〉を新しい規則へ書き換えた）：国営の席（BuiltScale）も同じ率で 12 回傷む（国営だけの工場は席＝国営の席のまま）。</summary>
     [Fact]
-    public void T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない()
+    public void T4_α_建設が席を足さない盤面で12か月回すと民間と国営の席は傷みの率で減る()
     {
         var sim = FactorySlotLinkTests.Make(1, 1e12); var w = sim.World;
         Assert.Equal(0.003, w.Coef.IndDepreciation);
@@ -158,12 +159,13 @@ public class FactorySlotTests
         {
             double pr0 = Math.Max(0, scale0[k] - built0[k]);
             if (pr0 > 1e-6) nPriv++;
-            Assert.Equal(built0[k], fac[k].BuiltScale, 12);                       // 国営の席は減らない
-            Assert.Equal(built0[k] + pr0 * keep, fac[k].Scale, 6);                // 民間の席は 12 回傷む
+            Assert.Equal(built0[k] * keep, fac[k].BuiltScale, 9);                 // (1625) 国営の席も 12 回傷む
+            Assert.Equal(built0[k] * keep + pr0 * keep, fac[k].Scale, 6);         // 民間の席も 12 回傷む
             Assert.True(fac[k].BuiltScale <= fac[k].Scale + 1e-12, $"BuiltScale＞Scale {fac[k].BuiltScale}＞{fac[k].Scale}");
         }
         Assert.True(nPriv >= 3, "民間の席を持つ工場が足りない " + nPriv);
-        Assert.Equal(open[0].BuiltScale, open[0].Scale, 9);   // 国営だけの工場の席は減らない
+        Assert.Equal(open[0].BuiltScale, open[0].Scale, 9);   // 国営だけの工場の席は国営の席と同じ（どちらも傷む）
+        Assert.True(open[0].BuiltScale < (1.0 - 0.03) * built0[fac.IndexOf(open[0])], "国営だけの工場の国営の席が傷んでいない");
     }
 
     /// <summary>(1602) ⑤ の旧の T4 の盤面を旗 SlotWear 0 で回す対照（旗 0 の道は残す＝(1606) の後も席は減価しない）。</summary>
@@ -490,9 +492,9 @@ public class FactorySlotLinkTests
 
     private static string TmpDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_fslink_" + Guid.NewGuid().ToString("N"));
 
-    /// <summary>(1606) c184sb ①（(1602) の〈減価は引かない〉を ㉜ で新しい規則へ書き換えた）：席の和の 1 か月の増え＝建った束÷B−民間の席×0.003（傷みは月の頭の段＝建設の前）。旗 SlotWear 0 では傷みの項が無い＝赤。</summary>
+    /// <summary>(1606) c184sb ①（(1602) の〈減価は引かない〉を ㉜ で新しい規則へ書き換えた）：席の和の 1 か月の増え＝建った束÷B−席×0.003（(1625) c189sw ㉜：民間の席から国営の席を含む席の全体へ）（傷みは月の頭の段＝建設の前）。旗 SlotWear 0 では傷みの項が無い＝赤。</summary>
     [Fact]
-    public void i_席の総和の増えは建った束をBで割った量から民間の席の傷みを引いた量()
+    public void i_席の総和の増えは建った束をBで割った量から席の傷みを引いた量()
     {
         string dir = TmpDir();
         try
@@ -506,8 +508,9 @@ public class FactorySlotLinkTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
             Assert.True(fac.Count(p => p.Scale > 0) >= 4, "席のある工場の数（対照の件数）" + fac.Count(p => p.Scale > 0));
+            var st = fac.First(p => p.Scale > 0); st.BuiltScale = 0.5 * st.Scale;   // (1625) c189sw ㉜：国営の席を 1 つ置く＝国営の席の傷みが式に入る盤面（旧の〈民間の分だけ〉と見分ける）
             double before = fac.Sum(p => p.Scale);
-            double wear = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * 0.003;   // 傷みの率は試験が手で置くリテラル（設計の元の月 0.003）
+            double wear = fac.Sum(p => p.Scale > 0 ? p.Scale : 0.0) * 0.003;   // 傷みの率は試験が手で置くリテラル（設計の元の月 0.003）・(1625) c189sw ㉜：国営の席も傷む＝民間の分（Scale−BuiltScale）から席の全体へ書き換えた
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double built = BuiltOf(w, r);
             Assert.True(built > 0, "この月に束が建っていない " + built);
@@ -519,9 +522,10 @@ public class FactorySlotLinkTests
         finally { Instruments.SelectTables(null); Instruments.Configure(null, null); }
     }
 
-    /// <summary>(1606) c184sb ①（(1602) の〈席は減価しない〉を ㉜ で新しい規則へ書き換えた）：1 か月で民間の席は 0.997 倍・国営の席は減らない・混ざった工場は民間の分だけ傷む。旗 SlotWear 0 では減らない＝赤。</summary>
+    /// <summary>(1606) c184sb ①（(1602) の〈席は減価しない〉を ㉜ で新しい規則へ書き換えた）：1 か月で民間の席は 0.997 倍。旗 SlotWear 0 では減らない＝赤。
+    /// (1625) c189sw ㉜（(1606) の〈国営の席は減らない・混ざった工場は民間の分だけ傷む〉を新しい規則へ書き換えた）：国営の席も 0.997 倍・混ざった工場は席も国営の席も 0.997 倍＝国営持分 1/3 は保つ。</summary>
     [Fact]
-    public void ii_1か月で民間の席は傷みの率で減り国営の席は減らない()
+    public void ii_1か月で民間の席も国営の席も傷みの率で減り混ざった工場の国営持分は保つ()
     {
         var sim = Make(1, 1e12); var w = sim.World;   // B を桁違いに大きくして席の増えを 0 に近づける＝傷みだけを読む
         var r = Board(w);
@@ -534,8 +538,9 @@ public class FactorySlotLinkTests
         mixed.Scale = 3.0; mixed.BuiltScale = 1.0;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         Assert.Equal(2.0 * 0.997, priv.Scale, 9);
-        Assert.Equal(1.5, state.Scale, 9); Assert.Equal(1.5, state.BuiltScale, 12);
-        Assert.Equal(1.0 + 2.0 * 0.997, mixed.Scale, 9); Assert.Equal(1.0, mixed.BuiltScale, 12);
+        Assert.Equal(1.5 * 0.997, state.Scale, 9); Assert.Equal(1.5 * 0.997, state.BuiltScale, 12);
+        Assert.Equal(3.0 * 0.997, mixed.Scale, 9); Assert.Equal(1.0 * 0.997, mixed.BuiltScale, 12);
+        Assert.Equal(1.0 / 3.0, World.StateProfitShare(mixed), 9);
     }
 
     /// <summary>(1606) c184sb (γ)：層が席より多い盤面（席＝工場の層の 1% を門の開いた工場に等分）で 1 か月回すと、工場の頭数（注入された人数）は席を超えず、産出は席の能力を超えない。

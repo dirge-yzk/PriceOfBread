@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/World.cs b/PriceOfBread.SimCore/World.cs
+index 54d00538c..54e380cd6 100644
+--- a/PriceOfBread.SimCore/World.cs
++++ b/PriceOfBread.SimCore/World.cs
+@@ -1559,7 +1559,7 @@ public sealed class World
+                 {
+                     double unitSeats = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced); p.ConstructionLeft = 0; p.BuiltScale += unitSeats;   // (1602) ③ 旗 1 の置き済みの州は民間と同じ値段の席・旗 0 は FactoryBuildScale
+                     if (Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(p)) { p.Scale += unitSeats; }   // EquipmentCompleted〔履歴 World.cs#242〕
+-                    p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));
++                    p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r) + 1);
+                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
+                 }
+             }

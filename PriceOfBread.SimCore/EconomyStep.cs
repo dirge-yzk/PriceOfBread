@@ -834,7 +834,7 @@ public static class EconomyStep
             double dep = coef.IndDepreciation;
             region.Industrialization *= 1.0 - dep;
             region.OldVintageCapital *= 1.0 - dep;   // dep〔履歴 EconomyStep.cs#110〕
-            if (coef.SlotWear > 0 && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.WearSlots(region, dep, costL);   // (1606) ① 旗 SlotWear：民間の席を工業化度と同じ率で傷める（旗 0＝(1602) ⑤ の席は減価しない）
+            if (coef.SlotWear > 0 && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.WearSlots(region, dep, costL);   // (1606) ① 旗 SlotWear：席（(1625) 国営の席も）を工業化度と同じ率で傷める（旗 0＝(1602) ⑤ の席は減価しない）
         }
 
         // 主食(Staple)の good.Id ルックアップ（豊作/不作は主食RGO産出と自給にのみ効く）。役務(Service)も同様に索引。
