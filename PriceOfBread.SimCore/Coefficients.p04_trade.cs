@@ -19,7 +19,7 @@ public sealed partial class Coefficients
     public double IndInvestmentSpeed = 0.012;     // 投資の速さ（純収益→建設需要への換算）
     public double IndPerConstruction = 0.01;      // 建設1単位が工業化度を上げる量（要較正）
     public double IndCapitalOutputYears = 1.0;    // >0 で私的な建設 1 束が上げる工業化度が 1÷N（N＝これ×州の実質の年所得÷基準の束の費用）になる＝州の経済の大きさに比例した投資額
-    public double FactorySlots = 1;               // (1602) c183fs 既定 1（波183）。(1587) c180fv 0＝旧の規則（工場の能力＝頭数×割り当て×Productivity・Scale は取り分）＝厳密恒等。正＝工場の Scale を席に替える（能力＝席の労働÷l×倍率・席の増え＝建設の量÷B・SlotWear 0 なら席は減価しない（(1606) で SlotWear が正なら民間の席は月 IndDepreciation で傷む）・1 棟＝国営の建設の費用分の席・頭数＝注入された人数・置きの 0 は倒産か門の閉じた工場だけ＝(1602)）。
+    public double FactorySlots = 1;               // (1602) c183fs 既定 1（波183）。(1587) c180fv 0＝旧の規則（工場の能力＝頭数×割り当て×Productivity・Scale は取り分）＝厳密恒等。正＝工場の Scale を席に替える（能力＝席の労働÷l×倍率・席の増え＝建設の量÷B・SlotWear 0 なら席は減価しない（(1606) で SlotWear が正なら席は月 IndDepreciation で傷む・(1625) 国営の席も）・1 棟＝国営の建設の費用分の席・頭数＝注入された人数・置きの 0 は倒産か門の閉じた工場だけ＝(1602)）。
     public double SlotCapitalYears = 1.5;         // (1587) 席 1 つの束の数 B＝これ×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))＝固定資本÷工場の付加価値の年数（出典 1〜2 年・△）。FactorySlots が正の時だけ読む
     public double SlotWear = 1;                   // (1606) c184sb 既定 1（波184）。0＝(1602) の規則（席は減価しない・国営の 1 棟の席＝建設の費用÷(B×束の参照×(1＋工賃の率))）。正（FactorySlots も正・置き済みの州）＝席（(1625) 国営の席 BuiltScale も Scale と同じ率＝国営持分は保ち、傷んだ国営の棟は StepStateTargets が建て直す）を月 IndDepreciation で傷め（工業化度と同じ率・同じ段）、国営の 1 棟の席を民間と同じ〈建った束÷B〉の式（束＝FactoryMaterialFrac×費用÷束の参照）で数える
     public double BuildSeesVacancy = 1;           // (1614) c186vb 既定 1（波186）。正（FactorySlots も正・置き済みの州）＝建設が工場の空きを見る：民間の望み（desiredGrowth）に州の埋まり o＝Σ注入された人数÷Σ席（Eligible・席が正・倒産していない・門が開いた工場）を掛け、建った束の席の配りの重みと AI・全国目標の選びの正の点数に工場ごとの埋まり（注入された人数÷席・(1621) 器の外の個体にも同じ埋まり＝棟×min(産出÷能力,1)÷棟・能力 0 は 0）を掛ける。0＝空きを見ない（(1606) の規則）
