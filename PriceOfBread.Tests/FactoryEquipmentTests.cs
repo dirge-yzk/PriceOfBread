@@ -280,7 +280,7 @@ public class FactoryEquipmentTests
         double pd = PrivateOfSet(reg!);
         for (int d = 0; d < 31; d++) sim.StepDay();
         Assert.Equal(0.0, closed.Scale, 12);                                   // 作れない工場は設備を持たない
-        Assert.Equal(pd + 2.5, PrivateOfSet(reg!), 9);                         // 消えた取り分は同じ州の他の個体へ（購入が無く廃棄も完成も無い月）
+        Assert.Equal((pd + 2.5) * 0.997, PrivateOfSet(reg!), 9);               // 消えた取り分は同じ州の他の個体へ（購入が無く廃棄も完成も無い月）。(1606) ㉜ 民間の席は月の頭に 1 か月ぶん傷む（0.997＝試験が置くリテラル）
     }
 
     [Fact]
@@ -340,7 +340,7 @@ public class FactoryEquipmentTests
         var owner = new Dictionary<Producer, Region>();
         var built0 = new Dictionary<Producer, double>();
         foreach (var r in w.Regions)
-            foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p) && p.Scale > 0.01) { start[p] = p.Scale; owner[p] = r; built0[p] = p.BuiltScale; }
+            foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p) && p.Scale > 0.01 && r.SlotsPlaced) { start[p] = p.Scale; owner[p] = r; built0[p] = p.BuiltScale; }   // (1606) ㉜ 傷みは置き済みの州の席だけ＝置き済みの州の個体を数える（件数の下限は下の 2 本）
         Assert.True(start.Count > 20, $"設備のある適格な個体が少ない {start.Count}");
         int quarters = 4;
         sim.Run(quarters);
@@ -351,10 +351,10 @@ public class FactoryEquipmentTests
             Assert.True(p.Scale > 0, $"門が開いているのに設備が消えた（倒産の遷移が Scale を 0 にした？） {p.GoodId} {s0}→{p.Scale} 倒産={p.Bankrupt}");
             Assert.True(p.Scale <= s0 * (1 + 1e-12), $"購入が無いのに設備が増えた {p.GoodId} {s0}→{p.Scale}");
             double b0 = built0[p];
-            // 購入も国営の完成も廃棄も無ければ設備は一切動かない（時間の経過では民間も国営も摩耗しない）＝国営の持分 BuiltScale÷Scale も動かない。倒産しても Scale を消さない。
-            Assert.Equal(s0, p.Scale, 9);
+            // 購入も国営の完成も廃棄も無ければ、設備は傷みの他は動かない。(1606) ㉜ 民間の席は 4 四半期＝12 か月ぶん 0.997 倍ずつ傷み、国営の席（BuiltScale）は動かない。倒産しても Scale を消さない。
+            Assert.Equal(b0 + Math.Max(0, s0 - b0) * Math.Pow(0.997, 12), p.Scale, 9);
             Assert.Equal(b0, p.BuiltScale, 9);
-            if (s0 > 1e-9) Assert.Equal(b0 / s0, p.BuiltScale / p.Scale, 9);
+            Assert.True(p.BuiltScale <= p.Scale + 1e-12, $"BuiltScale＞Scale {p.BuiltScale}＞{p.Scale}");
             checkedN++;
         }
         Assert.True(checkedN > 15, $"検証できた個体が少ない {checkedN}");
@@ -385,7 +385,7 @@ public class FactoryEquipmentTests
         p.Scale = 1.5; p.BuiltScale = 0; p.Bankrupt = true;
         sim.Run(1);
         Assert.True(p.Scale > 0, "倒産で設備が消えた（旧の Scale=0 が旗 1 でも走っている）");
-        Assert.Equal(1.5, p.Scale, 9);   // 再参入しても据え置き（FactoryReentryScale 0.3 に置き換わらない）・設備は時間の経過では動かない
+        Assert.Equal(1.5 * Math.Pow(0.997, 3), p.Scale, 9);   // 再参入しても据え置き（FactoryReentryScale 0.3 に置き換わらない）・(1606) ㉜ 設備は時間の経過では民間の席の傷み（1 四半期＝3 か月×0.997）だけ動く
     }
 
     [Fact]
@@ -429,7 +429,8 @@ public class FactoryEquipmentTests
             w.StepConstruction(1);
             Assert.Equal(0.0, p.ConstructionLeft);
             // (1602) ㉜ 新しい規則の式：旗 1 の置き済みの州では 1 棟＝建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))（試験が独りで数える＝B 1.5×(7÷0.5×0.31×12)）・それ以外は FactoryBuildScale
-            double unit = flag > 0 && w.Coef.FactorySlots > 0 && r.SlotsPlaced ? Catalog.FactorySpec(p.GoodId).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0)) : w.Coef.FactoryBuildScale;
+            // (1606) ㉜ ③ 1 棟＝国営の建設が買う材料の束（0.6×費用÷束の参照の費用）÷B＝0.6×1.67×費用÷(1.5×(7÷0.5×0.31×12))（束の参照の費用は B と打ち消す）
+            double unit = flag > 0 && w.Coef.FactorySlots > 0 && r.SlotsPlaced ? 0.6 * 1.67 * Catalog.FactorySpec(p.GoodId).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0)) : w.Coef.FactoryBuildScale;
             int prec = unit == w.Coef.FactoryBuildScale ? 12 : 6;   // 独りで数えた席は掛ける順が違う＝桁 6（T10 と同じ）・旧の単位は 12 のまま
             Assert.Equal(unit, p.BuiltScale, prec);
             if (flag > 0) Assert.Equal(1.0 + unit, p.Scale, prec);   // 国営の設備も買った分だけ
@@ -449,7 +450,7 @@ public class FactoryEquipmentTests
         p.BuiltScale = 0; p.Scale = 2.0; p.SmoothedMargin = -100.0; p.Bankrupt = false;
         for (int d = 0; d < 31; d++) sim.StepDay();
         Assert.True(p.Bankrupt, "深い赤字なのに倒産の遷移が起きなかった（試験の前提が崩れた）");
-        Assert.True(Math.Abs(p.Scale - 2.0) < 1e-9, $"倒産で設備が消えた／置き換わった Scale={p.Scale}（旧の Scale=0 や再参入の 0.3 が旗 1 でも走っている）");
+        Assert.True(Math.Abs(p.Scale - 2.0 * 0.997) < 1e-9, $"倒産で設備が消えた／置き換わった Scale={p.Scale}（旧の Scale=0 や再参入の 0.3 が旗 1 でも走っている）");   // (1606) ㉜ 31 日＝1 か月の民間の席の傷み 0.997 だけ
     }
 
     [Fact]
@@ -493,7 +494,7 @@ public class FactoryEquipmentTests
     // (1593) c181ft：上限は旗 FactorySlots の 3 行（PlaceSlots の代入・DistributeSlots の足し込み・DepreciateSlots の代入＝Scale の欄の 14→17）を名指しで許した数。それ以外の書き手を足すなら基準値の更新を宣言する（名は〈増えない〉のままだと 17 との食い違いが見えない）。(1602) c183fs：実測 16→15（DepreciateSlots の代入 −1・置きの代入は既存の PlaceSlots の 1 行・国営の完成は World の既存の 1 行）。上限を 15 へ下げた。
     [Theory]
     [InlineData(@"\.(OldVintageCapital|StrandedVintage)\s*(\+=|-=|\*=|/=|=(?![=>]))", 5)]   // ヴィンテージの 2 つの書き手（★(613) 移行と座礁の塊と VintageTechLevel は物理削除＝残るのは減価・廃棄・焼き込みの読み・割譲の摩耗）
-    [InlineData(@"\.Scale\s*(\+=|-=|\*=|/=|=(?![=>]))", 15)]   // (1602) c183fs：実測 15（減価の行を消した）。(1587) c180fv：14→17＝旗 FactorySlots の席の置き・増え・減価の 3 行（FactoryEquipment.PlaceSlots・DistributeSlots・DepreciateSlots）を足した（旗 0 では動かない＝旗を既定にして旧の腕を消す線で見直す）。Producer.Scale の書き手（適格な個体の自由な伸びは旗 RecipeEquipment が止める。設備の規則の書き手 FactoryEquipment〔配り・薄め・退場・廃棄〕・World の完成を含む。(495) 後半＝退場の Retire が 1 行増えた〔13→14〕。）
+    [InlineData(@"\.Scale\s*(\+=|-=|\*=|/=|=(?![=>]))", 16)]   // (1606) c184sb：15→16（旗 SlotWear の FactoryEquipment.WearSlots の代入 1 行＝事前登録 m1606 の ㉑ の予言）。(1602) c183fs：実測 15（減価の行を消した）。(1587) c180fv：14→17＝旗 FactorySlots の席の置き・増え・減価の 3 行（FactoryEquipment.PlaceSlots・DistributeSlots・DepreciateSlots）を足した（旗 0 では動かない＝旗を既定にして旧の腕を消す線で見直す）。Producer.Scale の書き手（適格な個体の自由な伸びは旗 RecipeEquipment が止める。設備の規則の書き手 FactoryEquipment〔配り・薄め・退場・廃棄〕・World の完成を含む。(495) 後半＝退場の Retire が 1 行増えた〔13→14〕。）
     public void ラチェット_倍率と操業規模と技術水準の側の書き手は旗FactorySlotsの3行の他に増えない(string pattern, int ceiling)
     {
         int n = CountLines(pattern);
