@@ -55,6 +55,11 @@ public class StateFactoryTests
     {
         var sim = Warm(2025);
         var w = sim.World;
+        // (1606) ㊴ 盤面の前提（軌道に依る）：着工の採算の床（FactoryStartAffordFloor）を州の建材の値段が上回る時点で目標を上げる。旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅く、
+        // 40 四半期では床の下（0.137＜0.15）＝その時点まで四半期を進める（旗 0 では 40 四半期で床の上＝0 回）。規則の検査（意志は記録・同じ日に湧かない・着工・完成で追いつく）は変えない。
+        int extra = 0;
+        while (World.ConstructionAfford(w, w.Regions[0]) < w.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
+        Assert.True(World.ConstructionAfford(w, w.Regions[0]) >= w.Coef.FactoryStartAffordFloor, $"前提：建材の値段が着工の床の上に戻らない（{extra} 四半期）");
         var p = Steel(w.Regions[0]);
         Assert.Equal(0, p.StateTarget);
         Assert.Equal(0, World.StateUnits(p, w.Coef));
