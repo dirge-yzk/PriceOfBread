@@ -1,0 +1,11 @@
+# (1614) c186vb 突然変異（木 d52e9f9b6・BuildSeesVacancyTests・2026-12-04 20:06:43）
+μ0	V1=緑	V2=緑	V3=緑	V4=緑	V5=緑	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ1	V1=赤	V2=緑	V3=緑	V4=緑	V5=緑	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ2	V1=赤	V2=赤	V3=緑	V4=緑	V5=緑	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ3	V1=緑	V2=緑	V3=赤	V4=緑	V5=赤	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ4	V1=緑	V2=緑	V3=緑	V4=赤	V5=緑	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ5	V1=赤	V2=緑	V3=赤	V4=赤	V5=緑	V6=緑	旗BuildSeesVacancyは既定1=赤
+μ6	V1=緑	V2=赤	V3=緑	V4=緑	V5=赤	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ7	V1=緑	V2=緑	V3=緑	V4=緑	V5=赤	V6=緑	旗BuildSeesVacancyは既定1=緑
+μ8	V1=緑	V2=緑	V3=緑	V4=緑	V5=緑	V6=赤	旗BuildSeesVacancyは既定1=緑
+# 終わり 2026-12-04 20:09:47

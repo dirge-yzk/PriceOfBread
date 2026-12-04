@@ -1,0 +1,25 @@
+# (1614) c186vb 使い捨てのプローブ（試験 RevoltIgnitionTests.武器購入 と同じ盤面＝武装する運動・Run(20) の後に 1+4 四半期・木 d52e9f9b6）
+# A：種 42〜50・Run(20) は既定（旗 1）・その後の旗 0／1（tune）。stock1→stock5 の比・買った四半期・支払い・小銃の値
+seed 42 flag 0 ratio 0.9133 boughtQ 4 spent 10048.0 price 4.344 | flag 1 ratio 0.9351 boughtQ 4 spent 10197.9 price 3.557
+seed 43 flag 0 ratio 0.9118 boughtQ 4 spent 9961.4 price 4.499 | flag 1 ratio 0.9441 boughtQ 4 spent 10543.5 price 3.587
+seed 44 flag 0 ratio 0.9098 | flag 1 ratio 0.9411
+seed 45 flag 0 ratio 0.9110 | flag 1 ratio 0.9377
+seed 46 flag 0 ratio 0.9091 | flag 1 ratio 0.9382
+seed 47 flag 0 ratio 0.9055 | flag 1 ratio 0.9401
+seed 48 flag 0 ratio 0.9030 | flag 1 ratio 0.9371
+seed 49 flag 0 ratio 0.9078 | flag 1 ratio 0.9347
+seed 50 flag 0 ratio 0.9080 | flag 1 ratio 0.9374
+# B：種 51〜80・既定のまま：比 0.932〜0.944・最後の四半期の売れ 47〜54・小銃の市場の在庫 0.0（全ての種）
+# C：毎四半期の頭に小銃の市場の在庫を K 以上に保つ（K＝0 は保たない）
+seed 43 flag 0 sold 51.6 mstock 0.0 stock1 2116.028 stock5 1997.728 ratio 0.9441 boughtQ 4 spent 10543.5 price 3.587
+seed 43 flag 300 sold 32.5 mstock 0.0 stock1 2116.028 stock5 2869.649 ratio 1.3561 boughtQ 4 spent 12443.0 price 4.501
+seed 43 flag 1000 sold 55.2 mstock 0.0 stock1 2116.028 stock5 5132.536 ratio 2.4256 boughtQ 4 spent 15373.4 price 2.548
+seed 43 flag 3000 sold 717.3 mstock 819.7 stock1 2436.438 stock5 9912.104 ratio 4.0683 boughtQ 4 spent 15792.0 price 0.741
+seed 42 flag 0 sold 48.1 mstock 0.0 stock1 2104.406 stock5 1967.834 ratio 0.9351 boughtQ 4 spent 10197.9 price 3.557
+seed 42 flag 300 sold 30.4 mstock 0.0 stock1 2104.406 stock5 2856.422 ratio 1.3574 boughtQ 4 spent 12140.4 price 4.461
+seed 42 flag 1000 sold 58.9 mstock 0.0 stock1 2104.406 stock5 5121.654 ratio 2.4338 boughtQ 4 spent 15156.8 price 2.440
+seed 42 flag 3000 sold 690.2 mstock 869.2 stock1 2486.095 stock5 9881.699 ratio 3.9748 boughtQ 4 spent 15473.6 price 0.722
+seed 44 flag 0 sold 51.6 mstock 0.0 stock1 2127.318 stock5 2002.049 ratio 0.9411 boughtQ 4 spent 10372.9 price 3.571
+seed 44 flag 300 sold 30.7 mstock 0.0 stock1 2127.318 stock5 2869.461 ratio 1.3489 boughtQ 4 spent 12280.9 price 4.418
+seed 44 flag 1000 sold 77.9 mstock 0.0 stock1 2127.318 stock5 5131.166 ratio 2.4120 boughtQ 4 spent 15277.4 price 2.366
+seed 44 flag 3000 sold 683.6 mstock 938.1 stock1 2452.313 stock5 9654.341 ratio 3.9368 boughtQ 4 spent 15544.6 price 0.736

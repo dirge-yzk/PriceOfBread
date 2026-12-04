@@ -497,18 +497,22 @@ public class FactorySlotLinkTests
         string dir = TmpDir();
         try
         {
-            var sim = Make(1); var w = sim.World; var r = Board(w);
+            // ★(1614) c186vb ㊴（盤面の前提）：旗 BuildSeesVacancy 1 では望みが州の埋まり o で縮む＝この盤面（頭数を置いただけで産出のほぼ無い工場）は o≈0.003 で、建った束÷B が 2.6e-5＝前提〈1e-3 を超える〉を割った。
+            //   盤面の B を小さく（席 1 つの束の年 1.5→0.01）して建った束を席の単位で大きく読む＝席の和の増え＝建った束÷B−傷み の検査は同じ。Assert の文と閾値は変えない。
+            const double years = 0.01;
+            var sim = Make(1, years); var w = sim.World; var r = Board(w);
             FactoryEquipment.PlaceSlots(r, w.Coef);
             Assert.True(r.SlotsPlaced, "席が置かれていない");
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
+            Assert.True(fac.Count(p => p.Scale > 0) >= 4, "席のある工場の数（対照の件数）" + fac.Count(p => p.Scale > 0));
             double before = fac.Sum(p => p.Scale);
             double wear = fac.Sum(p => Math.Max(0, p.Scale - p.BuiltScale)) * 0.003;   // 傷みの率は試験が手で置くリテラル（設計の元の月 0.003）
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             double built = BuiltOf(w, r);
             Assert.True(built > 0, "この月に束が建っていない " + built);
             double after = fac.Sum(p => p.Scale);
-            double add = built / ExpectedB(w.Coef, 1.5);
+            double add = built / ExpectedB(w.Coef, years);
             Assert.True(add > 1e-3 && wear > 1e-3, $"両方の項が許容より十分大きい盤面 add={add} wear={wear}");
             Assert.Equal(add - wear, after - before, 7);
         }
@@ -573,9 +577,26 @@ public class FactorySlotLinkTests
         string dir = TmpDir();
         try
         {
+            // ★(1614) c186vb ㊴（盤面の前提）：旗 BuildSeesVacancy 1 では望みが州の埋まり o で縮む＝錨が産出 0 の工場（鉄）だと o＝0 で束が建たず、前提〈この月に束が建つ〉を割った。
+            //   錨を、同じ種の同じ盤面（Board＋PlaceSlots で 1 か月）で稼働（産出÷能力）が最も高い門の開いた工場に選ぶ＝席 0 の工場が席を得る検査は同じ。Assert の文と閾値は変えない。
+            int ai = -1; double best = 0;
+            {
+                var tw = Make(1).World; var rt = Board(tw);
+                FactoryEquipment.PlaceSlots(rt, tw.Coef);
+                EconomyStep.Run(rt, tw.Coef, 1.0, tw.Bank, tw);
+                for (int i = 0; i < rt.Producers.Count; i++)
+                {
+                    var q = rt.Producers[i];
+                    if (!Open(rt, q) || !(q.Capacity > 0)) continue;
+                    double u = q.Output / q.Capacity;
+                    if (u > best) { best = u; ai = i; }
+                }
+            }
+            Assert.True(ai >= 0 && best > 0, "同じ盤面で産出のある工場が無い（対照）");
             var sim = Make(1); var w = sim.World; var r = Board(w);
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
-            var anchor = fac.First(p => Open(r, p));   // 頭数＞0 の工場を 1 つ（州を置くため・利幅 0＝席の増えを受けない）
+            var anchor = r.Producers[ai];   // 頭数＞0 の工場を 1 つ（州を置くため・利幅 0＝席の増えを受けない）
+            Assert.True(Open(r, anchor), "錨が門の開いた適格な工場でない");
             foreach (var p in fac) { p.HeadsLastMonth = 0; p.Scale = 0; }
             anchor.HeadsLastMonth = 10; anchor.Scale = 0.5; anchor.SmoothedMargin = 0;
             FactoryEquipment.PlaceSlots(r, w.Coef);

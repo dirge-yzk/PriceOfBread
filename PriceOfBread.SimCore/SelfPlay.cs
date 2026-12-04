@@ -777,7 +777,9 @@ public sealed class UtilityAgent : INationAgent
         }
         rs ??= new RootSupply(w);
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
-        return new(eff * (1.0 + FacilityBuildIdleWeight * idle), eff, worldOpened);
+        double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
+        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg) && FactoryEquipment.Eligible(pr)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に工場の埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）
+        return new(score, eff, worldOpened);
     }
 
     private static void TryBuildFacility(World w)
@@ -816,6 +818,7 @@ public sealed class UtilityAgent : INationAgent
         {
             var rg = w.Regions[ri];
             if (pendingRegion[ri] > 0) continue;
+            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
             {
@@ -841,11 +844,16 @@ public sealed class UtilityAgent : INationAgent
                         && Catalog.Goods[starved].Tier != GoodTier.Service
                         && World.FindFactory(rg, starved) is { ConstructionLeft: <= 0, Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
                         && rootSupply.Of(upstream))
-                        Consider(ri, starved, eff * (1.0 + (1.0 - minFill)));
+                    {
+                        double us = eff * (1.0 + (1.0 - minFill));
+                        if (vac && FactoryEquipment.Eligible(upstream)) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺
+                        Consider(ri, starved, us);
+                    }
                 }
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
+                if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
                 Consider(ri, pr.GoodId, val.Score);
             }
         }
