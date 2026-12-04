@@ -11,7 +11,7 @@ namespace PriceOfBread.App.Views;
 /// <summary>
 /// 時間の速さの計器（2026-11-28 作者「時間圧縮を計器にしたい・船の速力レバーのような」「U-boat のこれが好き・ドイツ語も面白い」）。
 /// 機関の速力通信器（Maschinentelegraf）の半円の文字盤（Assets/Gauge/telegraph.png・1024×600・画像担当 Codex の依頼 06＝作者「半円の方が」「文字の向きを揃えて」）に、
-/// 針をコードで描いて回す。軸＝絵の (512, 560)。扇（各 45°）の中央＝真上を 0° として Stopp −67.5°・Langsame Fahrt −22.5°（速さ 1）・
+/// 握り付きのレバーをコードで描いて回す。軸＝絵の (512, 560)。扇（各 45°）の中央＝真上を 0° として Stopp −67.5°・Langsame Fahrt −22.5°（速さ 1）・
 /// Halbe Fahrt 22.5°（速さ 2）・Volle Fahrt 67.5°（速さ 3）。
 /// 扇を押す＝その速さで進める（Stopp＝止める）。キーの 1〜3・スペースは今までどおり（GameView）。
 /// ⚠実際の速さの 2 本目の針は置かない：時計は tick の実経過で日を足す（GameViewModel.OnTick）ので、1 tick が 1 秒を超えない限り実際の速さ＝選んだ速さ＝針が重なるだけ。
@@ -89,36 +89,34 @@ public sealed class SpeedTelegraph : Control
     {
         var rect = FaceRect();
         if (rect.Width < 4) return;
-        double k = rect.Width / FaceW, s = 2 * FaceR * k;   // s＝弧の直径（針の長さと太さの物差し）
+        double k = rect.Width / FaceW;
         _face ??= Controls.Pictures.Load(Controls.Pictures.Of("Gauge", "telegraph")) as Bitmap;
         if (_face is { } f)
             using (ctx.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
                 ctx.DrawImage(f, new Rect(0, 0, f.PixelSize.Width, f.PixelSize.Height), rect);
         if (double.IsNaN(_angle)) _angle = Target;
-        // 針：軸から扇の文字の手前まで（半径の 0.74）。黒い細身の針に真鍮の縁取り、根元は軸の座の下に隠れる
+        // レバー：軸から文字盤の縁の外まで伸びる握り付きの棒（機関の速度指示器の形）。先は部品の外枠の中に収める（半径 1.12×弧）
         var c = new Point(rect.X + PivotX * k, rect.Y + PivotY * k);
-        double len = s * 0.5 * 0.70, baseW = s * 0.026;
+        double R = FaceR * k, len = R * 1.12, w = Math.Max(2.0, R * 0.05);
         double a = _angle * Math.PI / 180;
         var dir = new Vector(Math.Sin(a), -Math.Cos(a));
-        var nrm = new Vector(-dir.Y, dir.X);
+        var tail = c - dir * (R * 0.10);
+        var gripFrom = c + dir * (len * 0.74);
         var tip = c + dir * len;
-        var tail = c - dir * (s * 0.05);
-        var g = new StreamGeometry();
-        using (var gc = g.Open())
-        {
-            gc.BeginFigure(tail + nrm * (baseW * 0.6), true);
-            gc.LineTo(c + nrm * baseW);
-            gc.LineTo(tip);
-            gc.LineTo(c - nrm * baseW);
-            gc.LineTo(tail - nrm * (baseW * 0.6));
-            gc.EndFigure(true);
-        }
-        ctx.DrawGeometry(NeedleBrush, NeedlePen, g);
-        ctx.DrawEllipse(HubBrush, HubPen, c, s * 0.035, s * 0.035);   // 軸の頭（針の上）
+        // 棒（真鍮の縁取り→黒い芯）
+        ctx.DrawLine(new Pen(ShaftEdge, w + 2, lineCap: PenLineCap.Round), tail, gripFrom);
+        ctx.DrawLine(new Pen(ShaftBrush, w, lineCap: PenLineCap.Round), tail, gripFrom);
+        // 握り（太い木の持ち手）と先の玉
+        ctx.DrawLine(new Pen(ShaftEdge, w * 2.4 + 2, lineCap: PenLineCap.Round), gripFrom, tip);
+        ctx.DrawLine(new Pen(GripBrush, w * 2.4, lineCap: PenLineCap.Round), gripFrom, tip);
+        ctx.DrawLine(new Pen(GripShine, Math.Max(1.0, w * 0.5), lineCap: PenLineCap.Round), gripFrom + dir * (len * 0.04), tip - dir * (len * 0.04));
+        ctx.DrawEllipse(HubBrush, HubPen, c, R * 0.075, R * 0.075);   // 軸の頭（レバーの上）
     }
 
-    private static readonly IBrush NeedleBrush = new SolidColorBrush(Color.FromRgb(0x1C, 0x16, 0x10));
-    private static readonly IPen NeedlePen = new Pen(new SolidColorBrush(Color.FromRgb(0xB0, 0x8A, 0x3E)), 1.0);
+    private static readonly IBrush ShaftBrush = new SolidColorBrush(Color.FromRgb(0x1C, 0x16, 0x10));
+    private static readonly IBrush ShaftEdge = new SolidColorBrush(Color.FromRgb(0xB0, 0x8A, 0x3E));
+    private static readonly IBrush GripBrush = new SolidColorBrush(Color.FromRgb(0x5A, 0x2A, 0x14));
+    private static readonly IBrush GripShine = new SolidColorBrush(Color.FromArgb(0x70, 0xE0, 0xB0, 0x70));
     private static readonly IBrush HubBrush = new SolidColorBrush(Color.FromRgb(0xC9, 0xA2, 0x55));
     private static readonly IPen HubPen = new Pen(new SolidColorBrush(Color.FromRgb(0x5A, 0x40, 0x18)), 1.0);
 }
