@@ -39,6 +39,7 @@ internal static class Tg
     internal static bool Pxstep = true;
     internal static bool Rnd = true;   // (1599) rnd_s
     internal static bool Rk = true;
+    internal static bool Fiscal = true;   // (1603) fiscal_s
     internal static bool Stock = true;   // (1603) stock_s
     internal static bool Class = true;   // (1603) class_s
     internal static bool Burscan = true;   // (1603) burscan_s
@@ -102,6 +103,7 @@ internal static class Tg
         Burscan = Instruments.Wants("burscan_s");   // (1603)
         Class = Instruments.Wants("class_s");   // (1603)
         Stock = Instruments.Wants("stock_s");   // (1603)
+        Fiscal = Instruments.Wants("fiscal_s");   // (1603)
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");
         SatNeeds = Instruments.Wants("satneeds_s");

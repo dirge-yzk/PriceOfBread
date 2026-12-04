@@ -1358,7 +1358,7 @@ public static partial class Instruments
         AccumulateAdmin(w, st);
         AccumulateAdminNeed(st);   // AccumulateAdminNeed〔履歴 Instruments.cs#218〕
         AccumulateCap(st);          // AccumulateCap〔履歴 Instruments.cs#219〕
-        if (IsPicked(w, st) && st.HaveLedger)
+        if (Tg.Fiscal && IsPicked(w, st) && st.HaveLedger)   // (1603) fiscal_s を選ばなければ月の行を組まない
         {
             var sb = new System.Text.StringBuilder();
             FiscalRow(w, st, sb, header: false);
@@ -1368,6 +1368,8 @@ public static partial class Instruments
         st.BudMul = st.BudCover = 0; st.BudSpendable = st.BudLastRev = double.NaN;   // 月の予算の位置で溜めた基数を次の月へ持ち越さない
         st.BudClaim = st.BudNeedB = st.BudMinB = st.BudNeedP = st.BudMinP = 0; st.BudOverRegions = 0; st.AdminClaims.Clear();   // BudClaim〔履歴 Instruments.cs#220〕
     }
+
+    internal static int FiscalRowsPending(World w) => S(w).Rows.Count;   // 試験の口（読むだけ）
 
     static void FiscalRow(World w, WState st, System.Text.StringBuilder sb, bool header)
     {
