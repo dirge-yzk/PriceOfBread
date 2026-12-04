@@ -1,0 +1,28 @@
+(1608) c184wx 恒等：I01-049 の後半（wexit_s の行を書き手へ直に流す）。結論＝紙で閉じない＝〈未着手〉・コードは変えない。
+bb3ad6eca で grep した事実だけを書く。
+
+[1] 恒等の線・予言 0（コードを変えないので 0）。腕 Z・フルスイートは回さない（変更なし）。
+
+[2] 紙の確かめ（4 項）
+ (i) 行 0 件の試合：WexitTable は WxStates.TryGetValue が偽（WexitRow が一度も呼ばれない）なら return＝ファイルを作らない。
+     行 1 件以上なら Close 時に Open して見出し＋行を書く。直に流す形では、最初の行の時点でファイルを作る＝作る時機が変わる。
+     行 0 件のときの有無は同じにできるが、時機（試合の途中）は別。
+ (ii) 他の表の Open の時機：Quarter の表は Sink の書き手を ??= で四半期ごとに開き Close で Dispose する。
+     wexit_s は Close の WexitTable の中で using で開く＝Close の呼び順（WarTables・CweTable・CpTable・WexitTable・ImpTable…）の位置で作る。
+     直流しにすると、書き手の置き場（Sink の欄）と Close での Dispose の行が要る＝Instruments.cs :1718 の 1 行の外
+     （Sink 欄の宣言・Dispose の行）に触れる。この線の持ち物は :1718 の 1 行だけ＝範囲外。
+     また WxStates は Diplomacy が鍵で、WexitRow は Diplomacy・Coefficients・War だけを受け取る＝Sink（SinkOf は MultiNationSim が鍵）へ届く道が無い。
+     届かせるには呼び手 Diplomacy.cs:2415 の引数を変える必要があり、それは入れない物（Diplomacy.cs）。
+ (iii) 1 試合に複数の Diplomacy：MultiNationSim は 1 つの Diplomacy を持つ（Close も sim.Diplomacy 1 つ）＝同じ書き手へ複数が書く場面は無い。
+     ただし WxStates は Diplomacy ごとの ConditionalWeakTable＝別の試合の取り違えは無い。この項は示せた。
+ (iv) Seq の順：Rows への Add の順と直流の書く順は同じ（Seq は st.Seq の ++ で単調）。この項は示せた。
+ 判定：(ii) が示せない（範囲外のファイルと呼び手の引数に触れる）・(i) の時機が変わる。例外の経路は SelfPlay.cs:1451 の finally で Close が呼ばれるので
+ Close 時の書きは保たれるが、直流では途中で落ちた試合に見出しだけ／途中までのファイルが残る点が旧と違う。
+ よって〈全て示せた時だけ入れる〉の条件を満たさない＝未着手で閉じる。
+
+[3] 足す試験・突然変異：なし（コードを変えない）。㉘ の番人：触らない・書き換える件数の予言（㉑）0。
+    WriterRatchetTests・OnDoubleReadScanTests・DormantIdentityTests・`new MoneyStock(`・route_anchors.tsv は触れない。
+ 他の線との重なり：なし（変更ファイルは本紙だけ）。
+
+[4] 合流の腕 Z への宣言：なし（コード 0 行）。
+[5] 紙だけで閉じる。次の手があるなら、Diplomacy.cs の呼びを許す線で WexitRow に Sink を渡し、Sink 欄と Dispose を足す形（1 回の恒等の線）。推奨は、読み手の得が小さい（Rows は戦争×月の文字列だけ）ので入れない。
