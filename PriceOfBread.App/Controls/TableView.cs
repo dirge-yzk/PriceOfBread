@@ -282,11 +282,17 @@ public sealed class TableView : UserControl
 
     /// <summary>伸びる列。段の列があれば段の列（段の幅まで・押し釦は幅が足りなければ折り返す）。無ければ取らない＝名前の列を引き伸ばさず、
     /// 数の列を名前の直後に寄せて、余りは行の右に空ける（<see cref="AddSpacer"/>・A8）。</summary>
-    private static int StarIndex(IReadOnlyList<ColumnSpec> cols)
+    private static int StarIndex(IReadOnlyList<ColumnSpec> cols, bool fill = false)
     {
         for (int i = 0; i < cols.Count; i++) if (cols[i].Kind == ColumnKind.Stage) return i;
+        if (fill)   // 欄の幅いっぱいに広げる表＝最初の文字の列（名前）が余りを受ける
+            for (int i = 0; i < cols.Count; i++) if (cols[i].Kind == ColumnKind.Text) return i;
         return -1;
     }
+
+    /// <summary>真なら、段の列の無い表でも最初の文字の列（名前）が余りの幅を受け、列が欄の幅いっぱいに広がる（右に空きを残さない）。</summary>
+    public static readonly StyledProperty<bool> FillWidthProperty = AvaloniaProperty.Register<TableView, bool>(nameof(FillWidth));
+    public bool FillWidth { get => GetValue(FillWidthProperty); set => SetValue(FillWidthProperty, value); }
 
     /// <summary>星の列が無い表は、最後に空の星の列を足して余りの幅を受ける（見出しと行で同じ）。</summary>
     private static void AddSpacer(ColumnDefinitions defs, int starAt)
@@ -321,7 +327,7 @@ public sealed class TableView : UserControl
 
     private static ColumnDefinition DefinitionOf(ColumnSpec c, int index, bool star)
     {
-        if (star) return new ColumnDefinition(1, GridUnitType.Star) { MinWidth = c.MinWidth, MaxWidth = StageMaxWidth };   // 段の列は段の幅まで（広い欄でも数の列を段の直後に寄せる・A8）
+        if (star) return new ColumnDefinition(1, GridUnitType.Star) { MinWidth = c.MinWidth, MaxWidth = c.Kind == ColumnKind.Stage ? StageMaxWidth : double.PositiveInfinity };   // 段の列は段の幅まで（広い欄でも数の列を段の直後に寄せる・A8）
         var d = new ColumnDefinition(GridLength.Auto) { MinWidth = c.MinWidth, SharedSizeGroup = "c" + index };
         if (!double.IsPositiveInfinity(c.MaxWidth)) d.MaxWidth = c.MaxWidth;
         return d;
@@ -332,7 +338,7 @@ public sealed class TableView : UserControl
         _header.Children.Clear(); _header.ColumnDefinitions.Clear();
         _headerCells = new TextBlock[snap.Columns.Count];
         _kinds = snap.Columns.Select(c => c.Kind).ToArray();
-        int starAt = StarIndex(snap.Columns);
+        int starAt = StarIndex(snap.Columns, FillWidth);
         for (int i = 0; i < snap.Columns.Count; i++)
         {
             var c = snap.Columns[i];
@@ -412,7 +418,7 @@ public sealed class TableView : UserControl
             _sig = string.Join("|", cols.Select(c => c.Key + ":" + c.Kind));
             Root.Children.Clear(); Root.ColumnDefinitions.Clear();
             _cells = new Control?[cols.Count];
-            int starAt = StarIndex(cols);
+            int starAt = StarIndex(cols, _owner.FillWidth);
             for (int i = 0; i < cols.Count; i++) Root.ColumnDefinitions.Add(DefinitionOf(cols[i], i, i == starAt));
             AddSpacer(Root.ColumnDefinitions, starAt);
         }
