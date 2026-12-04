@@ -208,6 +208,12 @@ public class InstrumentHookClosureTests
         [InlineData("Coup", "coupgate_s")]   // (1599) 束（Tg.Coup）
         [InlineData("Rnd", "rnd_s")]   // (1599) 束（Tg.Rnd）
         [InlineData("Arrears", "arrears_s")]   // (1599) 束（Tg.Arrears）
+        [InlineData("Lrlock", "lrlock_s")]   // (1603) 束（Tg.Lrlock）
+        [InlineData("Epi", "epi_s")]   // (1603) 束（Tg.Epi）
+        [InlineData("Burscan", "burscan_s")]   // (1603) 束（Tg.Burscan）
+        [InlineData("Class", "class_s")]   // (1603) 束（Tg.Class）
+        [InlineData("Stock", "stock_s")]   // (1603) 束（Tg.Stock）
+        [InlineData("Fiscal", "fiscal_s")]   // (1603) 束（Tg.Fiscal）
     public void SelectedGroupIsByteIdenticalToFullRun(string group, string csv)
     {
         var full = Full.Value;
@@ -406,6 +412,72 @@ public class InstrumentHookClosureTests
         Assert.True(full.Fields.GetValueOrDefault("WxStates") > 0, "対照：全表の走りで WxStates が空（戦争が起きない・前提が崩れた）");
         Assert.True(sel.Fields.GetValueOrDefault("WxStates") == 0, "wexit_s を選ばないのに WexitRow が置き場を作った（Tg.Wexit の閉じが外れている）");
         try { System.IO.Directory.Delete(sel.Dir, true); } catch { }
+    }
+
+    /// <summary>(1603) c183ig 入口を直に呼ぶ番人：lrlock_s・class_s・stock_s を選ばなければ LrlockFold・ClassRows・StockRow は書き手を開かない（選ぶと開く＝対照）。
+    /// epi_s・burscan_s を選ばなければ EpidemicHit は行を溜めず BurTime は積算しない。fiscal_s を選ばなければ月の財政の行を組まない。突然変異（Tg の門を外す）で選ばない側が赤になる。</summary>
+    [Fact]
+    public void LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSelected()
+    {
+        var sim = Make(); var w = sim.Nations[0].World;
+        var bf = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+        var I = typeof(Instruments);
+        var sinkOf = I.GetMethod("SinkOf", bf)!; var sOf = I.GetMethod("S", bf)!;
+        var lrFold = I.GetMethod("LrlockFold", bf)!; var classRows = I.GetMethod("ClassRows", bf)!; var stockRow = I.GetMethod("StockRow", bf)!;
+        var skType = sinkOf.ReturnType;
+        object? Sink(string csv, string dir, Action<object> call, string field)
+        {
+            Instruments.SelectTables(csv); Instruments.Configure(dir, "*");
+            var sk = sinkOf.Invoke(null, [sim, 1789UL])!;
+            call(sk);
+            var v = skType.GetField(field)!.GetValue(sk);
+            Instruments.Configure(null, null);
+            return v;
+        }
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihq_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            void Lr(object sk) => lrFold.Invoke(null, [sk, 1789UL, w, 0]);
+            void Cl(object sk) => classRows.Invoke(null, [sk, 1789UL, "open", w, sOf.Invoke(null, [w])!, false]);
+            void St(object sk) => stockRow.Invoke(null, [sk, 1789UL, "open", w, false]);
+            Assert.Null(Sink("nation_s", dir, Lr, "Lrlock")); Assert.NotNull(Sink("lrlock_s", dir, Lr, "Lrlock"));
+            Assert.Null(Sink("nation_s", dir, Cl, "Class")); Assert.NotNull(Sink("class_s", dir, Cl, "Class"));
+            Assert.Null(Sink("nation_s", dir, St, "Stock")); Assert.NotNull(Sink("stock_s", dir, St, "Stock"));
+            // epi_s・burscan_s：入口を直に呼ぶ
+            var reg = w.Regions[0];
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.EpidemicHit(w, reg, 0, 0.1, 0.2, 0.1, 100.0, 1.0); Instruments.BurTime(w, 5);
+            Assert.False(Instruments.EpiRowsPending(w), "epi_s を選ばないのに EpidemicHit が行を溜めた（Tg.Epi の閉じが外れている）");
+            Assert.Equal(0, Instruments.BurCallsOf(w));
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("epi_s,burscan_s"); Instruments.Configure(dir, "*");
+            Instruments.EpidemicHit(w, reg, 0, 0.1, 0.2, 0.1, 100.0, 1.0); Instruments.BurTime(w, 5);
+            Assert.True(Instruments.EpiRowsPending(w), "対照：epi_s を選ぶと EpidemicHit が行を溜めない");
+            Assert.Equal(1, Instruments.BurCallsOf(w));
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1603) fiscal_s の入口：nation_s だけを選ぶ走りで 1 四半期進めても月の財政の行（st.Rows）は溜まらない。対照：fiscal_s を選ぶと溜まる。</summary>
+    [Fact]
+    public void FiscalMonthRowsAreNotBuiltWhenNotSelected()
+    {
+        int Pending(string csv)
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihf_" + Guid.NewGuid().ToString("N"));
+            Instruments.SelectTables(csv); Instruments.Configure(dir, "*");
+            try
+            {
+                var sim = Make();
+                Instruments.Phase(sim, 1789UL, "open"); sim.StartWarmup(); Instruments.Phase(sim, 1789UL, "warm");
+                sim.StepQuarter();
+                int n = 0; foreach (var nat in sim.Nations) n += Instruments.FiscalRowsPending(nat.World);
+                return n;
+            }
+            finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+        Assert.True(Pending("fiscal_s") > 0, "対照：fiscal_s を選んでも月の行が溜まらない（試験の前提が崩れた）");
+        Assert.Equal(0, Pending("nation_s"));
     }
 
     /// <summary>全ての表を 1 本ずつ単独で選ぶ（環境変数 POB_IH_EXHAUSTIVE=1 のときだけ・約 5 分）。束に入れ損ねた共有する状態をここで拾う。</summary>
