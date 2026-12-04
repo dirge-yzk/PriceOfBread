@@ -183,25 +183,27 @@ public class ControlsTests
         var (te, ti) = TradeTables.Totals(w);
         double mpc = w.Coef.MonthsPerClearing;
         double sumI = imp.Rows.Sum(r => ((NumberCell)r.Cells[1]!).Value) * mpc;
-        double sumE = exp.Rows.Sum(r => ((NumberCell)r.Cells[1]!).Value) * mpc;
+        double sumE = exp.Rows.Sum(r => ((NumberCell)r.Cells[2]!).Value) * mpc;
         Assert.Equal(ti, sumI, 6);   // 総額は全額＝行の和（小さな財も全て行に出る）
         Assert.Equal(te, sumE, 6);
         Assert.True(imp.Rows.Count + exp.Rows.Count > 0, "清算を通しても貿易の行が 1 つも無い＝この試験の前提が崩れた");
-        foreach (var d in new[] { imp, exp })
+        foreach (var (d, vc) in new[] { (imp, 1), (exp, 2) })
         {
             Assert.All(d.Rows, r => Assert.True(int.TryParse(r.Key, out int g) && g >= 0, "貿易の行は財の行だけ（まとめ行を持たない）"));
-            var vals = d.Rows.Select(r => ((NumberCell)r.Cells[1]!).Value).ToList();
+            var vals = d.Rows.Select(r => ((NumberCell)r.Cells[vc]!).Value).ToList();
             Assert.Equal(vals.OrderByDescending(v => v).ToList(), vals);   // 額の降順
             Assert.Equal(d.Rows.Count, d.Rows.Select(r => r.Key).Distinct().Count());   // 行の鍵が重ならない
-            Assert.All(d.Rows, r =>
-            {
-                Assert.Equal(5, r.Cells.Count);
-                double ratio = ((NumberCell)r.Cells[2]!).Value;   // 価格比（旧は金額の後ろの「(×0.34)」）＝数でない行は「—」・数なら正
-                Assert.True(double.IsNaN(ratio) || ratio > 0);
-                double frac = ((NumberCell)r.Cells[3]!).Value;
-                Assert.True(frac is >= 0 and <= 1.0000001);
-            });
         }
+        Assert.All(imp.Rows, r =>
+        {
+            Assert.Equal(5, r.Cells.Count);
+            double ratio = ((NumberCell)r.Cells[2]!).Value;   // 価格比＝数でない行は「—」・数なら正
+            Assert.True(double.IsNaN(ratio) || ratio > 0);
+            double frac = ((NumberCell)r.Cells[3]!).Value;
+            Assert.True(frac is >= 0 and <= 1.0000001);
+        });
+        Assert.Equal(["財名", "輸出量", "金額"], exp.Columns.Select(c => c.Name).ToArray());   // 輸出は 3 列だけ
+        Assert.All(exp.Rows, r => { Assert.Equal(3, r.Cells.Count); Assert.Matches("（[0-9.]+%）$", (string)r.Cells[1]!); });
     }
 
     [Fact]
