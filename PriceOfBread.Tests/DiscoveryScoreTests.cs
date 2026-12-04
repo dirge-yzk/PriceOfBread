@@ -1167,7 +1167,10 @@ public class DiscoveryScoreTests
         Assert.True(tOn > tOff * 1.0001, $"特許を見つけた国の技術の伸びが速くならない（{tOff}→{tOn}）");
         double Ind(bool js)
         {
-            var s = Grown(); var w = s.World; var r = w.Region;
+            // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝Grown の 8 四半期を旧の割り当て（旗 0）で回し、試す 1 か月は旗 1（その月の頭で置く）
+            var s = new Simulation(new Scenario { Seed = 21, Kind = ScenarioKind.France }, new NullAgent()); var w = s.World; var r = w.Region;
+            double fs = w.Coef.FactorySlots; w.Coef.FactorySlots = 0; s.Run(8); w.Coef.FactorySlots = fs;
+            Assert.False(r.SlotsPlaced);
             w.Discovered[Discovery.JointStockRow] = js;
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);
             double i0 = r.Industrialization;

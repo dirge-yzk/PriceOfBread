@@ -104,7 +104,11 @@ public class MobilityTests
         var r = sim.World.Region;
         r.Markets[Catalog.PaperId].Stock = 1e6;   // ★2026-08-23：閉じた英国は綿花なし→紙（教育の投入）が立たない＝多国世界の交易/植民地財の代替として紙を外生供給（検証対象は就学需要→教師の補充）
         r.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e6;   // 教育の投入は技術で紙→書籍へ切り替わる＝書籍も外生供給
-        sim.Run(240);
+        // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走（StartWarmupQuarters）の終わりの頭数で席を置く＝この盤面も最初の StartWarmupQuarters 四半期を旧の割り当て（旗 0）で回し、その後は旗 1 で置いて回す（合計の四半期は同じ）
+        int warm = sim.World.Coef.StartWarmupQuarters; double fs = sim.World.Coef.FactorySlots;
+        sim.World.Coef.FactorySlots = 0; sim.Run(warm); sim.World.Coef.FactorySlots = fs;
+        Assert.True(warm > 0 && warm < 240 && !r.SlotsPlaced);
+        sim.Run(240 - warm);
         double childShare = r.Pops[2].AgeShare(0, 15);   // 工場労働者の15歳未満の割合（粗出生で補充され続ける・年齢の層）
         Assert.True(childShare > 0.2, $"成熟社会で子供が払底した（子供比率 {childShare:P0}）＝粗出生の補充が機能していない");
         var edu = r.Markets[Catalog.EducationId];

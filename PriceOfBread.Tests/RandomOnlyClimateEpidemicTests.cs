@@ -71,7 +71,7 @@ public class RandomOnlyClimateEpidemicTests
         {
             var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent());
             var w = sim.World;
-            sim.Run(20);                       // 参加する POP が立つまで回す（RevoltIgnitionTests の段4 と同じ長さ）
+            sim.Run(32);                       // 参加する POP が立つまで回す（(1602) 盤面の前提・㊴：旧の 20 は旗 0 の軌道で勢力が立つ長さ＝旗 1 の軌道では 28〜32 四半期で立つ〔種 1789〜1793 の読み〕）
             Factions.Step(w, w.Coef);
             foreach (var f in w.Factions) f.Cohesion = 1.0;
             w.DefeatShock = 1.0;

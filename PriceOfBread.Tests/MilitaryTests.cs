@@ -90,6 +90,9 @@ public class MilitaryTests
         sc.Coef.InitialArsenalMonths = 0;
         var sim = new Simulation(sc, new NullAgent());
         var r = sim.World.Region;
+        // (1602) 盤面の前提（㊴・軌道に依る前提）：開幕の小銃の市場の在庫（約 197）が 12 四半期のうちに尽きる事に依っていた（旗 1 では需要の軌道が違い q11 に 49 残る＝値段が費用の下のまま）。この試験が見るのはレシピの注入と投入の足り方で、開幕の在庫ではない＝在庫を 0 に置く
+        r.Markets[Catalog.RifleId].Stock = 0;
+        Assert.Equal(0.0, r.Markets[Catalog.RifleId].Stock);
         var musket = Assert.Single(r.Producers, p => p.GoodId == Catalog.RifleId && p.RecipeName == "マスケット");
         var castGun = Assert.Single(r.Producers, p => p.GoodId == Catalog.ArtilleryId && p.RecipeName == "鋳鉄砲");
         foreach (var p in new[] { musket, castGun })

@@ -477,6 +477,10 @@ public class ClsflowInstrumentTests
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_clsflow_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         var sim = Two(seed);
+        // (1602) 盤面の前提（㊴・軌道に依る前提）：表が数えない書き手（World.KillPops の暴力の死＝反乱の鎮圧・粛清・列は popclose_s の killedViolentK）が 4 四半期に走らない事に依っていた
+        //   （旗 1 の軌道では仏の 3 四半期目に鎮圧の死 0.27 千人）。この試験が見るのは列の和と大きさの差の閉じ方＝鎮圧の死を 0 に置く。
+        foreach (var n in sim.Nations) n.World.Coef.RevoltSuppressDeadFrac = new Share(0);
+        Assert.All(sim.Nations, n => Assert.Equal(0.0, n.World.Coef.RevoltSuppressDeadFrac.Value));
         var sizes = new List<Dictionary<string, double[]>>();
         try
         {
