@@ -76,7 +76,9 @@ internal static class FactoryEquipment
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)
     {
         if (!SeatUnits(p, c, placed)) return c.FactoryBuildScale;
-        double u = Catalog.FactorySpec(p.GoodId).Cost / (SlotBundleCount(c) * EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
+        double u = c.SlotWear > 0
+            ? SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c))   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）
+            : Catalog.FactorySpec(p.GoodId).Cost / (SlotBundleCount(c) * EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
         return u > 1e-9 ? u : c.FactoryBuildScale;
     }
 
@@ -100,7 +102,7 @@ internal static class FactoryEquipment
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
         if (nCand == 0) return 0;
-        double add = built / SlotBundleCount(c);
+        double add = SeatsOfBundles(c, built);
         if (!(add > 0)) return 0;
         double given = 0;
         for (int i = 0; i < ps.Count; i++)
@@ -119,6 +121,23 @@ internal static class FactoryEquipment
         double m = s.SmoothedMargin;
         double f = s.LastInputFill;
         return m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
+    }
+
+    /// <summary>(1606) ③ 建った束→席＝束÷B（民間の席の増えと国営の 1 棟の席の 1 本の式）。</summary>
+    internal static double SeatsOfBundles(Coefficients c, double bundles) => bundles / SlotBundleCount(c);
+
+    /// <summary>(1606) ① 席の傷み＝民間の分（Scale−BuiltScale の正の部分）を (1−dep) 倍。国営の分（BuiltScale）は減らない（棟・払い下げ・目標の単位）。BuiltScale≦Scale は保つ。NaN は触らない側。</summary>
+    internal static void WearSlots(Region r, double dep, long[]? cost)
+    {
+        var ps = r.Producers;
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            if (!Eligible(s)) continue;
+            double pr = s.Scale - s.BuiltScale;
+            if (pr > 0) s.Scale = s.BuiltScale + pr * (1.0 - dep);
+        }
     }
 
     internal static void Dismantle(Producer s, double builtBefore)
