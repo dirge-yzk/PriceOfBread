@@ -132,3 +132,9 @@
 - 観察（記録・腕の前）：仏の 1 州の盤面で、旗 1 は開幕の建材の値段の跳ね（四半期 10 で 14.6）の戻りが遅い（四半期 40 で旗 0 の 1.48 倍）。席が建材の作り手を縛り、建材が高いと建設が減る輪〈推〉。§2 の GDP の予言（m1605 比 0.7〜1.0）より下に出うる＝合流の M・S11 の止める線（発散・空洞化）で読む。予言は動かさない。
 - 予言の表（§3′）に足す：μ1・μ3・μ5 で上の 5 本の書き換えも赤になる〈予言〉。StateFactoryTests の直しを外す突然変異（μ7）＝旗 1 で赤。
 - 絞った試験 86 本（新しい試験 4 本＝T4 の旗 0 の対照・T5β・γ（層が席より多い）・旗SlotWearは既定1）＝腕 Z の宣言は `--tests-delta 4`（§6 の 3 を 4 へ）。
+
+## 追記 2（2026-12-04・前半の終わり・腕の前）：突然変異と走査の番人の束
+- 突然変異（使い捨ての木 c3c9fd14e・絞った試験 84 本・measurements/m1606_20261204/mutation.txt）：μ0 緑。μ1〜μ7 は §3′ と追記 1 の予言どおり赤。予言との違い：μ5（率 3 倍）で StateFactoryTests.カウンターは… も赤（20 四半期で採算が床に戻らない）・μ6 で既存の FactorySlotLinkTests.iii も赤。
+- ㉘ の束（DormantIdentity・WriterRatchet・UnitType・IndustrializationReader・Instruments・ValueCountRatchet・DerivedValueRatchet・RetiredNameRoster＝165 本・木 c3c9fd14e）：失敗 3＝全て WriterRatchetTests の軌道の件数の写しの行（§2 の予言の型・★(749)）。
+    DeadProdBankrupt 518→412（−20.5%）・ConstructionSeen 2077→2298（+10.6%）・ClearingFills 26650882→27348774（+2.6%）。
+  取り直しは後半の担当（フルスイートの後・★(749)＝軌道の件数の写し・新しい計数の処理は無い）。
