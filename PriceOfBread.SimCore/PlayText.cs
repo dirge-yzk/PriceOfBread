@@ -124,6 +124,15 @@ public static class PlayText
         return w.MandateSpent > bMax ? $"{aNow * 100:F0} / {bMax * 100:F0}（超過 {(w.MandateSpent - bMax) * 100:F0}）" : $"{aNow * 100:F0} / {bMax * 100:F0}";
     }
 
+    /// <summary>政治資本の在庫と回復の 1 行（法の画面・作者 2026-12-04「現在量と月ごとの取得量を法タブに表示」）：「残り / 最大　＋回復/月」。
+    /// 回復は四半期の段で 1 度に入る量を月あたりに直した速さ（満タンの時も今の速さを出す＝使った後にどれだけで戻るか）。物差しは代価の表示と同じ ×100。</summary>
+    public static string PoliticalCapitalWithGainText(World w)
+    {
+        double gain = Calendar.PerQuarterToPerMonth(PoliticalQuantities.PoliticalCapitalRefill(w, w.Coef)) * 100;
+        string g = gain >= 10 ? gain.ToString("F0") : gain >= 1 ? gain.ToString("F1") : gain.ToString("F2");
+        return $"{PoliticalCapitalText(w)}　＋{g}/月";
+    }
+
     public static string PoliticalCapitalTip(World w)
     {
         var c = w.Coef;

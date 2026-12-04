@@ -255,8 +255,7 @@ public static class Politics
         leg -= mandateClaim;
         w.Explain?.Add("Legitimacy", "マンデート行使(政治資本で反対を押し切る)", -mandateClaim);
         w.MandateSpentNew = 0;
-        double refill = w.PoliticalCapitalMax / Math.Max(1e-9, c.MandateRefillQuarters) * PoliticalQuantities.PoliticalCapitalRate(w);
-        if (!(refill > 0)) refill = 0;
+        double refill = PoliticalQuantities.PoliticalCapitalRefill(w, c);
         w.MandateSpent = Math.Max(0, w.MandateSpent - refill);
         double legClamped = PoliticalQuantities.Clamp01(leg);
         if (w.Explain != null && legClamped != leg)

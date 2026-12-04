@@ -208,7 +208,7 @@ public partial class GameViewModel
         //   ★2026-09-21 ㉖で旗を焼き込み＝行は常設（旧＝旗0では行ごと出さない可視条件）。
         {
             // ★(435) 文言と式は SimCore の 1 本（PlayText＝Runner の play の報告の〈政治資本〉と同じ。式の注と経緯もそちら）
-            PoliticalCapitalText = PlayText.PoliticalCapitalText(w);
+            PoliticalCapitalText = PlayText.PoliticalCapitalWithGainText(w);   // 法の表の上の 1 行（残り / 最大　＋回復/月・作者 2026-12-04）
             PoliticalCapitalTip = PlayText.PoliticalCapitalTip(w);
         }
 
