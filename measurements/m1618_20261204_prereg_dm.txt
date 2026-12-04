@@ -231,3 +231,11 @@
     旧の盤面に番人を固定する形に当たらない理由：守る性質は〈計器が置いた厭戦 0.6 をそのまま書く〉＝値の番人で、書式の字は性質ではない。
   直した後は赤だったクラス（LandGraphFixTests・TransportInstrumentTests・NationalismUnificationInstrumentTests）だけを回し直す（SimCore は 0 行の直し＝フルスイートの回し直しは無し）。
   直しを外す突然変異＝bafda78e9 の木そのもの（上の 7 本が赤）。
+
+==================================================================
+追記 7（2026-12-05・赤だった 3 クラスの回し直し〔35 本〕の後）：隠れていた赤 1 つ（同じ区分）
+==================================================================
+  ・NationalismUnificationTests.cs:420（同じ試験の後ろの Assert）：formation2 の exhaust の列を字 "0.6" で比べていた。:411 の赤が先に落ちていたので見えなかった。
+    区分は追記 6 の 3 つ目と同じ〈書式の前提〉＝字の比べを数の比べ（double.Parse(…) == 0.6）へ。他の条件（rule＝ドイツ・wearyNew＝1）は変えない。直しの前に書けなかったことを名乗る。
+  回し直し：LandGraphFixTests・TransportInstrumentTests・NationalismUnificationInstrumentTests の 35 本・失敗 0（D:/PoB_work/c187dm_work/rerun2.trx）。
+  フルスイートの後の SimCore の差分は 0 行（git diff bafda78e9 -- PriceOfBread.SimCore）＝フルスイートは回し直さない（㉜ の改め）。
