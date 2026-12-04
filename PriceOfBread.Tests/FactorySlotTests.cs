@@ -508,6 +508,7 @@ public class FactorySlotLinkTests
             Instruments.Configure(dir, "*"); Instruments.SelectTables("fslot_s");
             var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
             Assert.True(fac.Count(p => p.Scale > 0) >= 4, "席のある工場の数（対照の件数）" + fac.Count(p => p.Scale > 0));
+            var st = fac.First(p => p.Scale > 0); st.BuiltScale = 0.5 * st.Scale;   // (1625) c189sw ㉜：国営の席を 1 つ置く＝国営の席の傷みが式に入る盤面（旧の〈民間の分だけ〉と見分ける）
             double before = fac.Sum(p => p.Scale);
             double wear = fac.Sum(p => p.Scale > 0 ? p.Scale : 0.0) * 0.003;   // 傷みの率は試験が手で置くリテラル（設計の元の月 0.003）・(1625) c189sw ㉜：国営の席も傷む＝民間の分（Scale−BuiltScale）から席の全体へ書き換えた
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
