@@ -1,0 +1,34 @@
+# 機械の情報（Linux・クラウドのセッション）
+commit: 82c1c41757d20da937664352331204dc08875b8b
+nproc: 4
+model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
+--- free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       3.1Gi       8.7Gi       201Mi       4.4Gi        12Gi
+Swap:             0B          0B          0B
+--- df -h /（走る前）
+/dev/vda        252G   14G   56G  20% /
+--- dotnet --info（抜粋）
+.NET SDK:
+ Version:           10.0.115
+ Commit:            8e0f8ed231
+ Workload version:  10.0.100-manifests.ad9f6d83
+Runtime Environment:
+ OS Name:     ubuntu
+ OS Version:  24.04
+ OS Platform: Linux
+ RID:         ubuntu.24.04-x64
+
+.NET SDKs installed:
+  10.0.115 [/usr/lib/dotnet/sdk]
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 10.0.15 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 10.0.15 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
+
+Other architectures found:
+  None
+
+--- 走り
+開始: 2026-12-04T06:13:14Z
+終了: （走り中）
