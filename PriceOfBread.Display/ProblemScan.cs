@@ -4,8 +4,9 @@ namespace PriceOfBread.SimCore.Display;
 public enum ProblemKind { GoodShortage, TransportShortage, Bankruptcy, RegionHunger, Unemployment, Discontent, Deficit, War, Faction, MovableLaw }
 
 /// <summary>問題の一覧の 1 行。<paramref name="Key"/>＝種類と対象で一意（前の四半期との突き合わせの鍵）。<paramref name="Size"/>＝その種類の中での大きさ（単位は <paramref name="Unit"/>）。
-/// 押すと <paramref name="Page"/> を開き、<paramref name="TableKey"/> の表の <paramref name="RowKey"/> の行へ飛ぶ（表を持たない対象は空）。<paramref name="Section"/>＝飛ぶ先の欄（表を持たない対象。空なら指定なし）。</summary>
-public sealed record ProblemItem(ProblemKind Kind, string Key, string Target, double Size, Unit Unit, Page Page, string TableKey, string RowKey, string Section = "");
+/// 押すと <paramref name="Page"/> を開き、<paramref name="TableKey"/> の表の <paramref name="RowKey"/> の行へ飛ぶ（表を持たない対象は空）。<paramref name="Section"/>＝飛ぶ先の欄（表を持たない対象。空なら指定なし）。
+/// <paramref name="Abs"/>（単位 <paramref name="AbsUnit"/>）＝実数の列・<paramref name="Ratio"/>＝割合の列（0〜1）。値が無い種類は null（作った数で埋めない・画面は空欄）。</summary>
+public sealed record ProblemItem(ProblemKind Kind, string Key, string Target, double Size, Unit Unit, Page Page, string TableKey, string RowKey, string Section = "", double? Abs = null, Unit AbsUnit = Unit.Quantity, double? Ratio = null);
 
 /// <summary>問題の一覧を作る（設計 §5・§6-1）。<b>読むだけ</b>：盤面に書かない・状態を持たない・計算の順序も係数も持たない（<see cref="PlayText"/> と同じ立場＝シムの軌道に触れない）。
 /// ・閾値で選ばない：〈0 でない物〉を大きさの順に並べる。どこからが問題かは画面に出さない（閾値は画面に出さない規則）。実用ゼロの床（<see cref="Floor"/>）は丸めで 0 に見える物を落とすだけ。
@@ -84,7 +85,7 @@ public static class ProblemScan
         {
             if (l.Good >= 0 && l.Good < unavailable.Length && unavailable[l.Good]) continue;
             if (!(l.Shortage > 0) || !(l.Demand > 0)) continue;   // 否定形＝NaN も落とす
-            o.Add(new ProblemItem(ProblemKind.GoodShortage, "short|" + l.Good, l.Name, Math.Min(1.0, l.Shortage / l.Demand), Unit.Share, Page.Market, "market.prices", l.Good.ToString()));   // 財の値段の表の行（国内で作られない財は生産の財の表に行が無い＝不足の列を持つ値段の表へ飛ぶ）
+            o.Add(new ProblemItem(ProblemKind.GoodShortage, "short|" + l.Good, l.Name, Math.Min(1.0, l.Shortage / l.Demand), Unit.Share, Page.Market, "market.prices", l.Good.ToString(), "", l.Shortage, Unit.Quantity, Math.Min(1.0, l.Shortage / l.Demand)));   // 財の値段の表の行（国内で作られない財は生産の財の表に行が無い＝不足の列を持つ値段の表へ飛ぶ）
         }
     }
 
@@ -98,7 +99,7 @@ public static class ProblemScan
             if (!(r.LastTradePotential > 0)) continue;   // 否定形＝NaN も落とす
             double cut = 1.0 - r.LastTradeThrottle;
             if (!(cut > 0)) continue;
-            o.Add(new ProblemItem(ProblemKind.TransportShortage, "transport|" + r.Name, r.Name, Math.Min(1.0, cut), Unit.Share, Page.Trade, "", ""));
+            o.Add(new ProblemItem(ProblemKind.TransportShortage, "transport|" + r.Name, r.Name, Math.Min(1.0, cut), Unit.Share, Page.Trade, "", "", "", null, Unit.Quantity, Math.Min(1.0, cut)));
         }
     }
 
@@ -110,8 +111,27 @@ public static class ProblemScan
         {
             if (Catalog.Goods[g].Tier == GoodTier.Service) continue;
             double stopped = ProductionTables.StoppedUnits(w, g);
-            if (stopped > 0) o.Add(new ProblemItem(ProblemKind.Bankruptcy, "bankrupt|" + g, Catalog.Goods[g].Name, stopped, Unit.Count, Page.Production, "production.goods", g.ToString(), "regions"));
+            if (stopped > 0)
+            {
+                double total = TotalUnits(w, g);
+                o.Add(new ProblemItem(ProblemKind.Bankruptcy, "bankrupt|" + g, Catalog.Goods[g].Name, stopped, Unit.Count, Page.Production, "production.goods", g.ToString(), "regions",
+                    stopped, Unit.Count, total > 0 ? Math.Min(1.0, stopped / total) : null));
+            }
         }
+    }
+
+    // 倒産と休止の割合の分母＝その財の棟数の合計（<see cref="ProductionTables.StoppedUnits"/> と同じ集合・同じ棟数の式：技術ゲートが開いた生産者の国営＋民営の棟）。
+    private static double TotalUnits(World w, int goodId)
+    {
+        double total = 0;
+        foreach (var r in w.Regions)
+            foreach (var p in r.Producers)
+            {
+                if (p.GoodId != goodId) continue;
+                if (!(Discovery.Gate(r, p) > ProductionDiag.TechGateClosed)) continue;
+                total += w.StateUnitsOf(p) + w.PrivateUnitsOf(p);
+            }
+        return total;
     }
 
     // 州の飢え＝必要量に対する主食の不足の割合（1 − 主食の充足・2026-11-11 作者指示）。州の表と同じ行。
@@ -121,7 +141,7 @@ public static class ProblemScan
         {
             double short_ = 1.0 - l.FoodFill;
             if (!(short_ > 0) || !(l.Population > 0)) continue;
-            o.Add(new ProblemItem(ProblemKind.RegionHunger, "hunger|" + l.Name, l.Name, Math.Min(1.0, short_), Unit.Share, Page.Population, "pop.regions", l.Name));
+            o.Add(new ProblemItem(ProblemKind.RegionHunger, "hunger|" + l.Name, l.Name, Math.Min(1.0, short_), Unit.Share, Page.Population, "pop.regions", l.Name, "", l.Population * Math.Min(1.0, short_), Unit.People, Math.Min(1.0, short_)));
         }
     }
 
@@ -131,9 +151,9 @@ public static class ProblemScan
         foreach (var l in PopTables.ClassLines(w))
         {
             string rowKey = "class." + l.ClassId;
-            if (l.Unemployed > 0) o.Add(new ProblemItem(ProblemKind.Unemployment, "unemp|" + l.ClassId, l.Name, l.Unemployed, Unit.People, Page.Population, "pop.classes", rowKey));
+            if (l.Unemployed > 0) o.Add(new ProblemItem(ProblemKind.Unemployment, "unemp|" + l.ClassId, l.Name, l.Unemployed, Unit.People, Page.Population, "pop.classes", rowKey, "", l.Unemployed, Unit.People, l.Size > 0 ? Math.Min(1.0, l.Unemployed / l.Size) : null));
             double mil = l.Militancy * l.Size;
-            if (mil > 0) o.Add(new ProblemItem(ProblemKind.Discontent, "milit|" + l.ClassId, l.Name, mil, Unit.People, Page.Population, "pop.classes", rowKey));
+            if (mil > 0) o.Add(new ProblemItem(ProblemKind.Discontent, "milit|" + l.ClassId, l.Name, mil, Unit.People, Page.Population, "pop.classes", rowKey, "", mil, Unit.People, Math.Min(1.0, l.Militancy)));
         }
     }
 
@@ -143,12 +163,12 @@ public static class ProblemScan
         if (fiscal is not null)
         {
             double bal = FiscalTables.LedgerBalance(fiscal);
-            if (bal < 0) o.Add(new ProblemItem(ProblemKind.Deficit, "deficit|balance", "収支", -bal, Unit.MoneyPerMonth, Page.FiscalMoney, "", "", "spend"));
+            if (bal < 0) o.Add(new ProblemItem(ProblemKind.Deficit, "deficit|balance", "収支", -bal, Unit.MoneyPerMonth, Page.FiscalMoney, "", "", "spend", -bal, Unit.MoneyPerMonth));
         }
         double unpaid = 1.0 - w.FiscalFundingRatio.Value;
-        if (unpaid > 0) o.Add(new ProblemItem(ProblemKind.Deficit, "deficit|unpaid", "払えなかった割合", unpaid, Unit.Share, Page.FiscalMoney, "", "", "spend"));
+        if (unpaid > 0) o.Add(new ProblemItem(ProblemKind.Deficit, "deficit|unpaid", "払えなかった割合", unpaid, Unit.Share, Page.FiscalMoney, "", "", "spend", null, Unit.Quantity, unpaid));
         double tre = w.Treasury.Value;
-        if (tre < 0) o.Add(new ProblemItem(ProblemKind.Deficit, "deficit|treasury", "国庫", -tre, Unit.MoneyStock, Page.FiscalMoney, "", "", "ledger"));
+        if (tre < 0) o.Add(new ProblemItem(ProblemKind.Deficit, "deficit|treasury", "国庫", -tre, Unit.MoneyStock, Page.FiscalMoney, "", "", "ledger", -tre, Unit.MoneyStock));
     }
 
     // 戦況＝戦勝点の負け幅（自国から見て負けている戦争だけが大きさを持つ）。
@@ -161,7 +181,7 @@ public static class ProblemScan
             if (!meIsA && war.B != me) continue;
             var enemy = meIsA ? war.B : war.A;
             double sc = meIsA ? war.Score : -war.Score;
-            if (sc < 0) o.Add(new ProblemItem(ProblemKind.War, "war|" + enemy.Id, PowerLabel.Of(enemy, sim.Diplomacy.Wars), -sc, Unit.Share, Page.DiplomacyWar, "", "", "war"));
+            if (sc < 0) o.Add(new ProblemItem(ProblemKind.War, "war|" + enemy.Id, PowerLabel.Of(enemy, sim.Diplomacy.Wars), -sc, Unit.Share, Page.DiplomacyWar, "", "", "war", null, Unit.Quantity, -sc));
         }
     }
 
@@ -180,7 +200,7 @@ public static class ProblemScan
         {
             string name = PriceOfBread.SimCore.Factions.DisplayName(f);
             double strength = Politics.FactionStrength(w, w.Coef, f);
-            o.Add(new ProblemItem(ProblemKind.Faction, "faction|" + name, name, strength, Unit.Quantity, Page.DiplomacyWar, "", "", "faction"));
+            o.Add(new ProblemItem(ProblemKind.Faction, "faction|" + name, name, strength, Unit.Quantity, Page.DiplomacyWar, "", "", "faction", strength, Unit.Quantity));
         }
     }
 
