@@ -7,40 +7,66 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1565) S2a の器：労働の量を財ごとの口 LaborPerOutputOf・FarmLaborPerOutputOf へ、主食 5 財に Nutrition 1.0（腹の口）。
-/// 世界は変わらない（全ての財で今の値・×1.0）＝口が財ごとに引かれることと、飢えの台帳が腹で足されることを単体で示す。</summary>
+/// (1569) S2a のデータ：粉ひき 0.05・パン焼き 0.25・挽きの歩留まり（小麦粉 1 に麦 1.3）・米の農の労働 0.88（腹は 1.0 のまま）。
+/// 期待値は手書き（measurements/m1569_20261203_prereg_s2.txt の表・紙の台本 scripts/instruments/c177s2/refprice_paper.py で goods.json から独立に組んだ値）＝Catalog の式を写さない。</summary>
 public class LaborPerOutputOfTests
 {
     [Fact]
-    public void T1_全ての財で口は今の値()
+    public void T1_口の値は手書きの表の値()
     {
         Assert.True(Catalog.Goods.Length > 100);
+        int named = 0;
         foreach (var g in Catalog.Goods)
         {
-            Assert.Equal(0.5, Catalog.LaborPerOutputOf(g.Id));
-            Assert.Equal(0.4, Catalog.FarmLaborPerOutputOf(g.Id));
+            double labor = g.Name switch { "小麦粉" => 0.05, "パン" => 0.25, _ => 0.5 };
+            double farm = g.Name switch { "米" => 0.88, _ => 0.4 };
+            if (g.Name is "小麦粉" or "パン" or "米") named++;
+            Assert.Equal(labor, Catalog.LaborPerOutputOf(g.Id));
+            Assert.Equal(farm, Catalog.FarmLaborPerOutputOf(g.Id));
+        }
+        Assert.Equal(3, named);
+    }
+
+    [Fact]
+    public void T2_参照の値は紙で組んだ手書きの値()
+    {
+        (string Name, double Ref)[] hand =
+        [
+            ("小麦粉", 0.803000),   // 0.06＋0.05×0.5＋0.02×0.8＋1.3×0.54
+            ("パン", 1.004000),     // 0.06＋0.25×0.5＋0.02×0.8＋1.0×0.803
+            ("加工肉", 0.958846),   // 肉 0.6・小麦粉 0.2688・塩 0.05（紙の台本の値）
+            ("米", 0.780000),       // 0.34＋0.88×0.5
+            ("麦", 0.540000),       // 対照（動かない）：0.34＋0.4×0.5
+            ("肉", 0.650000),       // 対照（動かない）
+        ];
+        foreach (var (name, rp) in hand)
+        {
+            var g = System.Array.Find(Catalog.Goods, d => d.Name == name);
+            Assert.Equal(name, g.Name);
+            Assert.True(System.Math.Abs(Catalog.RefPrices[g.Id] - rp) <= 1e-6, $"{name}：参照の値 {Catalog.RefPrices[g.Id]:F6}（手書き {rp:F6}）");
         }
     }
 
     [Fact]
-    public void T2_参照の値の表はレシピから独立に組んだ値と一致する()
+    public void T4_パンの単位費用は麦の値の歩留まり倍と食の鎖の労働の和()
     {
-        // 独立の写し：労働の量をリテラルで持ち、財の表（投入・段）だけから緩和を回す
-        var rp = new double[Catalog.Goods.Length];
-        foreach (var g in Catalog.Goods)
-            rp[g.Id] = g.Tier == GoodTier.Service ? Catalog.ServiceRefPrice(g.Id)
-                     : g.Inputs.Length == 0 ? Catalog.RgoVa + 0.4 * Catalog.ServiceRefPrice(Catalog.FarmLaborId)
-                     : Catalog.FactoryVa;
-        for (int iter = 0; iter < 24; iter++)
-            foreach (var g in Catalog.Goods)
-            {
-                if (g.Tier == GoodTier.Service || g.Inputs.Length == 0) continue;
-                double c = Catalog.FactoryVa + 0.5 * Catalog.ServiceRefPrice(Catalog.LaborId) + Catalog.AdvLaborPerOutput(g.Id) * Catalog.ServiceRefPrice(Catalog.AdvLaborId);
-                foreach (var inp in g.Inputs) if (inp.GoodId >= 0 && inp.GoodId < rp.Length) c += inp.QtyPerOutput * rp[inp.GoodId];
-                rp[g.Id] = c;
-            }
-        int checkedN = 0;
-        foreach (var g in Catalog.Goods) { Assert.Equal(rp[g.Id], Catalog.RefPrices[g.Id], 12); checkedN++; }
-        Assert.True(checkedN > 100);
+        // 盤面を試験の中で置く：仏の州の小麦粉とパンの既定のレシピの生産者（電化 0）に、市場の値を 1 財だけ 1・他 0 で置き、InputCostPerUnit を読む
+        var sim = new Simulation(NationConfig.France().ToScenario(41), new NullAgent());
+        var r = sim.World.Region; var c = sim.World.Coef;
+        var flour = r.Producers.First(p => p.GoodId == Catalog.FlourId && p.RecipeName.Length == 0);
+        var bread = r.Producers.First(p => p.GoodId == Catalog.BreadId && p.RecipeName.Length == 0);
+        flour.ElecFill = 0; bread.ElecFill = 0;
+        void Board(int one) { foreach (var m in r.Markets) m.Price = 0; r.Markets[one].Price = 1.0; }
+        // ① 麦の値だけ 1：小麦粉の費用＝麦の歩留まり 1.3・パンの費用÷麦の値＝1.3
+        Board(Catalog.WheatId);
+        double flourCost = EconomyStep.InputCostPerUnit(flour, r, r, c);
+        Assert.Equal(1.3, flourCost, 12);
+        foreach (var m in r.Markets) m.Price = 0; r.Markets[Catalog.FlourId].Price = flourCost;
+        Assert.Equal(1.3, EconomyStep.InputCostPerUnit(bread, r, r, c) / 1.0, 12);
+        // ② 労働の値だけ 1：パン 1 の食の鎖の労働＝パン焼き 0.25＋小麦粉 1×粉ひき 0.05＝0.30
+        Board(Catalog.LaborId);
+        double laborPerBread = EconomyStep.InputCostPerUnit(bread, r, r, c) + 1.0 * EconomyStep.InputCostPerUnit(flour, r, r, c);
+        Assert.Equal(0.30, laborPerBread, 12);
     }
 
     [Fact]
