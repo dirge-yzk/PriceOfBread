@@ -2049,10 +2049,11 @@ public sealed class World
     /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の容量（<see cref="FactoryEquipment.UnitSeats"/>＝旗 0 は <see cref="Coefficients.FactoryBuildScale"/>・1棟＝建設1回の完成）。
     /// (1602) ① 州を渡せない口（App・Display・Runner・計器）は置き済みとみなす（助走の間は計器しか読まない）。</summary>
     public static int StateUnits(Producer p, Coefficients c) => StateUnits(p, c, true);
-    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed));
-    private static int UnitCount(double x, double unit)
+    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed), FactoryEquipment.SeatUnits(p, c, placed));
+    /// <summary>(1602) 反証の中 1：席の道（seats）の棟は切り上げで数える＝接収・置きの比・休止の廃棄で生まれる 1 棟に満たない国営の持分も 1 棟として売れる（四捨五入だと 0 棟で投げ売りが空振りする）。旗 0 の道は四捨五入のまま。</summary>
+    private static int UnitCount(double x, double unit, bool seats)
         => unit > 1e-9
-            ? (int)Math.Round(x / unit, MidpointRounding.AwayFromZero)
+            ? (seats ? (int)Math.Ceiling(x / unit - 1e-9) : (int)Math.Round(x / unit, MidpointRounding.AwayFromZero))
             : (x > 1e-9 ? 1 : 0);
     public int StateUnitsOf(Producer p) => StateUnits(p, Coef);
     internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef, r.SlotsPlaced);
@@ -2061,7 +2062,7 @@ public sealed class World
     /// 〔履歴 World.cs#294〕
     /// </summary>
     public static int PrivateUnits(Producer p, Coefficients c) => PrivateUnits(p, c, true);
-    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed));
+    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed), FactoryEquipment.SeatUnits(p, c, placed));
     public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef);
     internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef, r.SlotsPlaced);
 

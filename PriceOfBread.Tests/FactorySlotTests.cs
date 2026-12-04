@@ -277,6 +277,39 @@ public class FactorySlotTests
         throw new Xunit.Sdk.XunitException($"着工できる州と財が無い（試した {tried}）");
     }
 
+    /// <summary>(1602) 反証の中 1 (ζ)：旗 1 の置き済みの州で、1 棟（建設 1 回の席＝試験が FactorySpec から独りで数える）に満たない国営の持分（接収の端数の型）は 1 棟と数えられ、
+    /// 目標 0 の動詞で売り切れる（四捨五入の 0 棟なら動詞が何もしない＝投げ売りが空振りする錠）。盤面：黒字・資本家の資金は十分・不満 0。</summary>
+    [Fact]
+    public void T12_旗1で1棟に満たない国営の持分も1棟と数え_目標0で売り切れる()
+    {
+        var sim = Make(53, 1); var w = sim.World;
+        sim.Run(1);
+        int tried = 0;
+        foreach (var r in w.Regions.Where(x => x.SlotsPlaced && x.InvestorPopIndex >= 0))
+        {
+            int ri = w.Regions.IndexOf(r);
+            foreach (var g in r.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && Discovery.Gate(r, p) > 0).Select(p => p.GoodId).Distinct().ToList())
+            {
+                var p = World.FindFactory(r, g);
+                if (p is null || !FactoryEquipment.Eligible(p) || !(p.Scale > 0)) continue;
+                double unit = Catalog.FactorySpec(g).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0));
+                if (!(0.3 * p.Scale < unit)) continue;
+                tried++;
+                p.BuiltScale = 0.3 * p.Scale;   // 盤面：接収の端数（1 棟に満たない国営の持分）
+                p.LastRevenue = 100; p.LastCost = 10; p.SmoothedMargin = 0.1;
+                var inv = r.Pops[r.InvestorPopIndex]; inv.SetSavings(1e12); inv.Militancy = 0;
+                Assert.Equal(1, World.StateUnits(p, w.Coef));
+                p.StateTarget = 1;
+                Assert.True(w.SetStateTarget(ri, g, 0), $"1 棟に満たない国営の持分を目標 0 で売れない（{w.CanSellFactory(ri, g).Reason}）");
+                Assert.Equal(0.0, p.BuiltScale);
+                Assert.Equal(0, World.StateUnits(p, w.Coef));
+                Assert.Equal(0, p.StateTarget);
+                return;
+            }
+        }
+        throw new Xunit.Sdk.XunitException($"端数を置ける州と財が無い（試した {tried}）");
+    }
+
     /// <summary>(1602) ② (ε)：旗 1 の置き済みの工場の頭数（HeadsLastMonth）は注入された人数＝席×min(1, 産出÷能力)（試験が月の後の席・産出・能力から手で数える）で、席を超えない。
     /// 建設が席を足さない盤面（κ 1e12）で 1 か月。対照：席より頭数が少ない工場（産出＜能力）が少なくとも 1 つある（頭数＝席の旧の規則なら見分けられる）。</summary>
     [Fact]

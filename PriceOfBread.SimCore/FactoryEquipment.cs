@@ -75,10 +75,13 @@ internal static class FactoryEquipment
     /// <summary>(1602) ① 1 棟の容量＝旗 1 の置き済みの州の工場では国営の建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))＝民間の席と同じ値段の席。それ以外は FactoryBuildScale（旗 0 は今と同じ）。</summary>
     internal static double UnitSeats(Producer p, Coefficients c, bool placed)
     {
-        if (!placed || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0) || !Eligible(p)) return c.FactoryBuildScale;
+        if (!SeatUnits(p, c, placed)) return c.FactoryBuildScale;
         double u = Catalog.FactorySpec(p.GoodId).Cost / (SlotBundleCount(c) * EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
         return u > 1e-9 ? u : c.FactoryBuildScale;
     }
+
+    /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。</summary>
+    internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && c.FactorySlots > 0 && c.RecipeEquipment > 0 && Eligible(p);
 
     /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
     internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
