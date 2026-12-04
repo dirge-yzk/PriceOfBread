@@ -1,0 +1,52 @@
+(1619) c187vi 事前登録：vb の計器（fslot_s にエンジンと同じ集合の埋まり・aib_s に AI の +1 棟の旧の選びと新の選び）。
+枝 c187vi（0d8a89a3d から）・worktree D:/PoB_work/wt_c187vi・作業 D:/PoB_work/c187vi_work。書いたモデル：Claude Sonnet 5.5。
+恒等の線（計器の列と注だけ）。形は〈計器〉＝世界の値を書かない・乱数を引かない・順を変えない。
+
+==================================================================
+[1] 恒等の線・予言 0
+==================================================================
+世界（素の 5 種・計器つき 10 種）は m1617 と名乗り行を除いて全行バイト一致。差は fslot_s・aib_s の足した列だけ。
+旗 0（BuildSeesVacancy 0）でも置く前の州でも列は同じ式で出る＝旧の選び＝新の選び（aib_s の違いの列は全行 0）。
+旗 1 の 10 種では違いの列が正になる（予言：基線 m1617 の読み〔aib_rgo.py＝AI の着工の器の外の割合 0.448→0.915〕と同じ向き＝新の選びの器の外の数が旧より多い）。点の予言は門にしない。
+
+==================================================================
+[2] 足す物・消す物・読み手
+==================================================================
+足す列（どちらも既存の末尾へ追記＝列名で読む読み手は影響なし）
+ (a) fslot_s 末尾 occEngine＝FactoryEquipment.Occupancy(r, null)（エンジンと同じ集合＝Eligible・席が正・倒産していない・Discovery.Gate が正）。cost に null を渡す＝.cost の RecipeEquipmentScans を増やさない。
+     紙の o（headsSum÷scaleSum）は Eligible だけで足し、倒産と門の閉じた工場を含む＝別の量（注に書く）。
+     注：計器は〈エンジンの関数を呼ぶな〉の教訓①があるが、この列は〈エンジンの集合で数えた o〉そのものを出すのが目的（旗 0 でも出る）＝同じ式で呼ぶ。紙の o の列（headsSum÷scaleSum）は計器が自前で数えたまま残り、両者の差が集合の差。
+ (b) aib_s 末尾 4 列：pickRegions（旧か新の選びが出た州の数）・pickDiff（旧の選び≠新の選びの州の数）・oldOutside（旧の選びの財のうち棟の載る個体〔FindFactory〕が Eligible でない＝器の外の数）・newOutside（新の選びの同じ数）。
+     旧の選び＝TryBuildFacility の Consider と同じ順・同じ候補で、埋まりを掛ける前の点数（FacilityBuildScore の返りに ScoreBeforeFill を載せる・上流の口は掛ける前の us）の最大の財。FindFactory の個体だけに絞る行も旧では絞らない（旗 0 の道と同じ）。
+     新の選び＝今の bestGr。旧の選びの影の配列は Instruments.On の時だけ作る。
+ (c) SelfPlay.FacilityBuildScore の返り値 FacilityBuildValue に末尾の欄 ScoreBeforeFill（既定 NaN・掛ける前の score をそのまま入れるだけ）。点数の値と掛け算の順は変えない。
+ (d) Coefficients.p04_trade.cs:25 BuildSeesVacancy の注：集合を〈Eligible・席が正・倒産していない・門が開いた〉へ（注だけ）。
+消す物：なし。
+読み手の grep（0d8a89a3d）：FacilityBuildValue/FacilityBuildScore は SelfPlay・Simulation・World・App.GameViewModel.Production・Tests 5 本が 3 欄で呼ぶ（4 欄目は既定値＝呼びは変わらない）。FslotHeaderText の読み手は Tests（列名の索引）3 本。fslot_s・aib_s は scripts の読み手が列名で読む（read_fslot.py・head_read.py・aib_rgo.py ほか）。POB_COEF・SaveGame の名前：係数もセーブの欄も足さない。
+他の線との重なり：dm は SelfPlay.cs・InstrumentsFslot.cs・InstrumentsAiBuild.cs に 8 関数も "R" も無い＝行は重ならない。p04_trade.cs は dm が :44・vi が :25 の注。
+
+==================================================================
+[3] 足す試験と突然変異
+==================================================================
+試験（新しい InstrumentsViTests.cs・盤面は試験の中で置く）
+ VI1 倒産した工場と門の閉じた工場を含む州：occEngine が自前の式（試験が数える）と一致し、紙の headsSum÷scaleSum と違う。
+ VI2 埋まりの低い工場と高い工場を置いた州（旗 1）：TryBuildFacility の旧の選びと新の選びが違い、pickDiff が 1。
+ VI3 旗 0 の同じ盤面で pickDiff が 0。
+突然変異（measurements/m1619_20261204/mutation.txt に生ごと）
+ μ1 occEngine を紙の集合（Eligible だけ）に戻す→VI1 が赤。
+ μ2 旧の点数にも埋まりを掛ける→VI2 が赤（旧＝新になる）。
+ μ3 旗 0 で旧の選びに FindFactory の絞りを掛ける→VI3 が赤。
+ソースを走査する番人（㉘）：WriterRatchetTests・InstrumentsTests・UnitTypeTests など。書き換える件数の予言＝0（新しい Math.* 等は足さない・新しい MoneyStock なし）。点検は実装後に grep して追記する。
+T6・T5 の見出しの試験は FslotHeaderText を参照するだけ＝書き換えなし（緑の予言）。
+
+==================================================================
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+==================================================================
+--grown-ok fslot_s,aib_s
+（腕 Z は全部の表で回す・表の追加なし・.cost の件数の行は一致する＝計器が切れている時に増えない）
+SelfPlay.cs の行のずれによる呼んだ行の鍵の揺れは既知の揺れとして名乗る。
+
+==================================================================
+[5] 採る条件
+==================================================================
+合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。自前の ident・5 種・10 種は回さない。フルスイート 1 回（split_suite.sh・SKIPINS=1）。
