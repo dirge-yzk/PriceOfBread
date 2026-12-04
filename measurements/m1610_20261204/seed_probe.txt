@@ -1,0 +1,16 @@
+# (1610) ㊴ 種の選び直しのプローブ（試験の種だけを環境変数で替えた使い捨ての木・束＝InstrumentsTests.借入の門…＋InstrumentHookClosureTests の全て 93 本）
+## データの木（1ad3c513c の試験に種の口だけを足した木・art c185s2_art_probe）
+種 1789 失敗!   -失敗:     2、合格:    90、スキップ:     1、合計:    93�
+  失敗 PriceOfBread.Tests.InstrumentsTests.借入の門の周りの列が試合の月ごとの行から組み直した数に合う [8 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [1 s]
+種 1790 失敗!   -失敗:     1、合格:    91、スキップ:     1、合計:    93�
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [1 s]
+種 1791 失敗!   -失敗:     1、合格:    91、スキップ:     1、合計:    93�
+  失敗 PriceOfBread.Tests.InstrumentsTests.借入の門の周りの列が試合の月ごとの行から組み直した数に合う [8 s]
+種 1792 失敗!   -失敗:     1、合格:    91、スキップ:     1、合計:    93�
+  失敗 PriceOfBread.Tests.InstrumentsTests.借入の門の周りの列が試合の月ごとの行から組み直した数に合う [8 s]
+## 基線の木（0f609d5cd に同じ口・wt_c185s2_mu・art c185s2_art_mu）
+種 1790 失敗!   -失敗:     1、合格:    91、スキップ:     1、合計:    93�
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [1 s]
+種 1791 成功!   -失敗:     0、合格:    92、スキップ:     1、合計:    93�
+## 種 1789 の再現（両方の試験だけ・82 本）：基線の木 失敗 0／データの木 失敗 2（c185s2_work/red2_base.txt・red2_data.txt）
