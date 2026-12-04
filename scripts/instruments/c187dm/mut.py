@@ -16,7 +16,7 @@ MUTS = [
     ('μ0', '置き換えの前の SimCore（4c90ec938）', None),
     ('μ1', 'Geo.cs の DetMath.Sin を 1 か所 System.Math.Sin へ', ('PriceOfBread.SimCore/Geo.cs', 'DetMath.Sin(', 'System.Math.Sin(')),
     ('μ2', 'MarketFlow.cs の DetMath.Pow を 1 か所 Math.Pow へ', ('PriceOfBread.SimCore/MarketFlow.cs', 'DetMath.Pow(', 'Math.Pow(')),
-    ('μ3', 'InstrumentsMon.cs の "G17" を "R" へ', ('PriceOfBread.SimCore/Instruments/InstrumentsMon.cs', 'ToString("G17"', 'ToString("R"')),
+    ('μ3', 'InstrumentsInvfin.cs の "G17" を "R" へ（後半：Mon の MonN は G17 でなくなったので的を Invfin へ移した）', ('PriceOfBread.SimCore/Instruments/InstrumentsInvfin.cs', 'ToString("G17"', 'ToString("R"')),
     ('μ4', 'DetMath.Pow が Math.Pow を呼ぶ（何もしない実装）', (DM, 'public static double Pow(double x, double y)\n    {\n', 'public static double Pow(double x, double y)\n    {\n        if (y == y) return Math.Pow(x, y);\n')),
     ('μ5a', 'Exp_invln2N の末尾 1 ビット', (DM, 'Exp_invln2N = B(0x40671547652B82FEUL)', 'Exp_invln2N = B(0x40671547652B82FFUL)')),
     ('μ5b', 'Exp_invln2N の上位のビット', (DM, 'Exp_invln2N = B(0x40671547652B82FEUL)', 'Exp_invln2N = B(0x40671547653B82FEUL)')),
@@ -26,8 +26,17 @@ MUTS = [
     ('μ7', 'Log の負の入力を Log(|x|) に', (DM, 'if ((top & 0x8000u) != 0 || (top & 0x7FF0u) == 0x7FF0u) return Invalid(x);',
                                             'if ((top & 0x8000u) != 0) return Log(-x); if ((top & 0x7FF0u) == 0x7FF0u) return Invalid(x);')),
     ('μ8', '__sin の S1 の末尾 1 ビット', (DM, 'S1 = B(0xBFC5555555555549UL)', 'S1 = B(0xBFC555555555554AUL)')),
+    # 後半（反証役の高と中への直しの後に足した）
+    ('μ9', 'InstrumentsMon.cs の MonN を G17 へ戻す（mongood の見出しが 0.050000000000000003 になる）',
+     ('PriceOfBread.SimCore/Instruments/InstrumentsMon.cs', 'static string MonN(double v) => v.ToString(Inv.InvariantCulture);', 'static string MonN(double v) => v.ToString("G17", Inv.InvariantCulture);')),
+    ('μ10', 'Calendar.cs に System.Math.Tanh の呼びを 1 つ足す（8 関数の外）',
+     ('PriceOfBread.SimCore/Calendar.cs', 'public static double OverSteps(double rate, double steps) => 1.0 - DetMath.Pow(1.0 - rate, steps);',
+      'public static double OverSteps(double rate, double steps) => 1.0 - DetMath.Pow(1.0 - rate, steps);\n    internal static double MutTanh(double x) => Math.Tanh(x);')),
+    ('μ11', 'Calendar.cs に double.Exp の呼びを 1 つ足す（総称の形）',
+     ('PriceOfBread.SimCore/Calendar.cs', 'public static double OverSteps(double rate, double steps) => 1.0 - DetMath.Pow(1.0 - rate, steps);',
+      'public static double OverSteps(double rate, double steps) => 1.0 - DetMath.Pow(1.0 - rate, steps);\n    internal static double MutExp(double x) => double.Exp(x);')),
 ]
-TESTS = ['G1', 'G2', 'G3', 'G4', 'G5_Pow', 'G5_Exp', 'G5_三角', 'G6', 'G7']
+TESTS = ['G1', 'G2', 'G3', 'G4', 'G5_Pow', 'G5_Exp', 'G5_三角', 'G6', 'G7', 'mongood']
 
 
 def sh(tree, *a):
@@ -63,14 +72,14 @@ def main(a):
         if os.path.exists(trx):
             os.remove(trx)
         r = sh(tree, 'dotnet', 'test', 'PriceOfBread.Tests', '-c', 'Release', '--artifacts-path', art,
-               '--filter', 'FullyQualifiedName~DetMathTests', '--logger', f'trx;LogFileName={trx}')
+               '--filter', 'FullyQualifiedName~DetMathTests|FullyQualifiedName~InstrumentsMonTests.mongood', '--logger', f'trx;LogFileName={trx}')
         res = {}
         build = 'ok'
         if os.path.exists(trx):
             t = open(trx, encoding='utf-8').read()
             for mm in re.finditer(r'<UnitTestResult [^>]*testName="([^"]+)"[^>]*outcome="(\w+)"', t):
                 res[mm.group(1)] = mm.group(2)
-            for mm in re.finditer(r'<UnitTestResult [^>]*testName="([^"]+)".*?<Message>(.*?)</Message>', t, re.S):
+            for mm in re.finditer(r'<UnitTestResult [^>]*testName="([^"]+)"(?:(?!</UnitTestResult>|<UnitTestResult ).)*?<Message>(.*?)</Message>', t, re.S):
                 raw.append(f'{name}\t{mm.group(1).split(".")[-1]}\t{mm.group(2)[:400]}'.replace('\n', ' '))
         else:
             build = 'ビルドの失敗'

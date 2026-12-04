@@ -17,6 +17,7 @@
 μ5d	Exp の表の 2^(1/128) の末尾 1 ビット	緑	緑	緑	緑	緑	緑	緑	緑	赤	1	ok
 
 # 生（赤の試験のメッセージの頭）
+# 注（後半・反証役の低）：この節の 2 列目（試験の名）は前半の mut.py の正規表現の誤りで、緑の試験の名が次の赤の試験の文と組になっていてずれている（例：μ0 の G4 の行の文は G2 の物）。表の赤と緑の列は属性だけから作ったので正しい。mut.py は後半で直した。
 μ0	G1_SimCoreはOSの数学の関数8つを呼ばない	DetMath の呼び 0（置き換えた 148 以上のはず）
 μ0	G4_格子の入力でSystemMathと1ULP以内	ToString("R") が 15 件（"G17" へ）：InstrumentsBur.cs:24 InstrumentsCoup.cs:13 InstrumentsDivhost.cs:16 InstrumentsHabitlg.cs:16 InstrumentsHdroom.cs:22 InstrumentsInheritIntent.cs:35 InstrumentsInvfin.cs:45 InstrumentsLrlock.cs:20 InstrumentsMon.cs:12 InstrumentsPortch.cs:12 InstrumentsRulePower.cs:51 InstrumentsSb.cs:49 InstrumentsSilverst.cs:54 InstrumentsTradeskip.cs:303 InstrumentsTreasLedger.cs:29
 μ1	G3_DetMathはOSの数学の関数を呼ばない	DetMath の呼び 147（置き換えた 148 以上のはず）
