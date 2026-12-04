@@ -1713,22 +1713,26 @@ public sealed class Diplomacy
         // ★同盟数キャッシュ（各国×各国のO(n)走査を毎ペアで呼ぶO(n³)を回避＝AllianceCountを1回ずつ求めて締結ごとに+1・同じ値を同じ順序で読む）。
         var allyCounts = new Dictionary<Power, int>();
         foreach (var pp in Powers) if (pp.Nation is not null) allyCounts[pp] = AllianceCount(pp);
-        foreach (var p in Powers)
+        var brackets = new PowerRank[Powers.Count];   // (1612) S06-091 束は ComputeRanks（Step の頭）でしか変わらない＝この関数の間は固定
+        for (int bi = 0; bi < brackets.Length; bi++) brackets[bi] = Bracket(Powers[bi], c);
+        for (int pi = 0; pi < Powers.Count; pi++)
         {
+            var p = Powers[pi];
             if (p.Nation is null) continue;   // 抽象標的は外交を行わない（侵略専用）。プレイヤーは同盟のみ自動＝以下でIsPlayerを個別ゲート
-            var pr = Bracket(p, c);   // 外交の相手は**束**で選ぶ（準列強と中堅は既定で同じ束＝4段階化の前と同じ顔ぶれ）
+            var pr = brackets[pi];   // 外交の相手は**束**で選ぶ（準列強と中堅は既定で同じ束＝4段階化の前と同じ顔ぶれ）
             // rival〔履歴 Diplomacy.cs#181〕
             Power? rival = null; double maxT = c.RivalTensionThreshold;
-            foreach (var q in Powers) { if (q == p || q.Nation is null || Bracket(q, c) != pr) continue; double t = Tension(p, q); if (t > maxT) { maxT = t; rival = q; } }
+            for (int qi = 0; qi < Powers.Count; qi++) { var q = Powers[qi]; if (q == p || q.Nation is null || brackets[qi] != pr) continue; double t = Tension(p, q); if (t > maxT) { maxT = t; rival = q; } }
             // 覇権が自分でなく自分への脅威なら、覇権を「合従の標的」として最優先のライバルに据える（弱者連合 against the hegemon・B-1）。〔履歴 Diplomacy.cs#182〕
             bool antiHegemon = hegemon != null && hegemon != p;
             Power? coalitionFoe = antiHegemon ? hegemon : rival;
 
-            foreach (var q in Powers)
+            for (int qi = 0; qi < Powers.Count; qi++)
             {
+                var q = Powers[qi];
                 if (q == p || q.Nation is null) continue;   // 抽象標的は同盟・侮辱の相手にしない
                 double t = Tension(p, q);
-                bool sameRank = Bracket(q, c) == pr;
+                bool sameRank = brackets[qi] == pr;
                 // 挑発・宥和を AI が自分で押す（プレイヤーは同じ動詞を UI のポップアップで押す＝自動では押さない）。
                 if (!p.IsPlayer)
                 {
