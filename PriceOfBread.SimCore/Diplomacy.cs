@@ -1713,6 +1713,7 @@ public sealed class Diplomacy
         // ★同盟数キャッシュ（各国×各国のO(n)走査を毎ペアで呼ぶO(n³)を回避＝AllianceCountを1回ずつ求めて締結ごとに+1・同じ値を同じ順序で読む）。
         var allyCounts = new Dictionary<Power, int>();
         foreach (var pp in Powers) if (pp.Nation is not null) allyCounts[pp] = AllianceCount(pp);
+        var atWar = WarKeySet();   // (1612) S05-071 交戦中の組（WarKeySet の注）＝Wars を書くのは国ごとの輪の最後の TryAiSubjugate だけ＝その後に作り直す
         var brackets = new PowerRank[Powers.Count];   // (1612) S06-091 束は ComputeRanks（Step の頭）でしか変わらない＝この関数の間は固定
         for (int bi = 0; bi < brackets.Length; bi++) brackets[bi] = Bracket(Powers[bi], c);
         for (int pi = 0; pi < Powers.Count; pi++)
@@ -1752,13 +1753,13 @@ public sealed class Diplomacy
                             RaiseTension(p, q, c);
                     }
                     // 格上への宥和＝増幅なし。〔履歴 Diplomacy.cs#185〕
-                    else if (hopeless && t > c.FriendlyTensionMax && !AtWar(p, q) && rampEmpty) EaseTension(p, q, c);
+                    else if (hopeless && t > c.FriendlyTensionMax && !atWar.Contains(Key(p, q)) && rampEmpty) EaseTension(p, q, c);
                 }
                 // 防衛同盟：**プレイヤーも自動**（同ランク／覇権への合従＝ランク横断）で、共通の敵を恐れる二国が手を結ぶ（三国協商）。締結はこの1経路のみ（手動の同盟動詞は無い＝全国対称）。
                 bool antiHegemonAlly = coalitionFoe != null && coalitionFoe == hegemon;   // 覇権への合従は弱者連合＝ランクを問わない
                 // FriendlyTensionMax〔履歴 Diplomacy.cs#186〕
                 if ((sameRank || antiHegemonAlly) && coalitionFoe != null && q != coalitionFoe && p != coalitionFoe && q != hegemon && t < c.FriendlyTensionMax
-                    && !AtWar(p, q) && Tension(q, coalitionFoe) > c.RivalTensionThreshold)
+                    && !atWar.Contains(Key(p, q)) && Tension(q, coalitionFoe) > c.RivalTensionThreshold)
                 {
                     // 〔履歴 Diplomacy.cs#187〕
                     if (p.Nation is { } pw2 && q.Nation is { } qw2
@@ -1782,7 +1783,7 @@ public sealed class Diplomacy
             if (!p.IsPlayer)
             {
                 if (p.Nation is not null && Suzerain(p) is null)   // (1413) TryAiSubjugate の門だけで決める（毎月の試行の確率は無い）
-                    TryAiSubjugate(p, c);
+                    { TryAiSubjugate(p, c); atWar = WarKeySet(); }
             }
         }
     }
