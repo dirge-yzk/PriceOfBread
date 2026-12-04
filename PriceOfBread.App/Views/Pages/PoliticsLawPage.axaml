@@ -17,7 +17,7 @@
         <ctl:Section Key="law" Title="法の表" Scrolls="False">
             <!-- 政治資本の残り / 最大と月あたりの回復（作者 2026-12-04「現在量と月ごとの取得量を法タブに表示」）。代価（政治資本 n）と同じ物差し -->
             <DockPanel>
-                <ctl:StatRow DockPanel.Dock="Top" Label="政治資本" Value="{Binding PoliticalCapitalText}" ToolTip.Tip="{Binding PoliticalCapitalTip}" Margin="4,2,4,4"/>
+                <ctl:StatRow DockPanel.Dock="Top" Label="政治資本" Icon="{Binding PoliticalCapitalIcon}" Value="{Binding PoliticalCapitalText}" ToolTip.Tip="{Binding PoliticalCapitalTip}" Margin="4,2,4,4"/>
                 <ctl:TableView x:Name="LawTableView" Snapshot="{Binding LawTable}" SelectedKey="{Binding LawSelectedKey}" InnerScroll="True"/>
             </DockPanel>
         </ctl:Section>

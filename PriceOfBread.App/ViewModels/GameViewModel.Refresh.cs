@@ -86,14 +86,13 @@ public partial class GameViewModel
         //   docs/202610/20261023/20261023_UIの作り直し_設計.md の「ヘッダーから外した項目（2026-11-03）」。系列（_hist*）の採取とセーブは据え置き。
         //   色の帯：闘争度・不満度＝暴動の閾値 RiotMilitancyThreshold 0.5 で赤・その半分で琥珀／満足度＝逆向き（50% 未満で琥珀・25% 未満で赤）／
         //   正統性＝同盟が付く下限 AllyJoinLegitimacyMin 0.4 未満で赤・0.6 未満で琥珀。
-        double sat = NationalScore.MeanSatisfaction(_player), dis = Politics.AvgMassDiscontent(_player), mil = Politics.AvgMassMilitancy(_player);
+        double dis = Politics.AvgMassDiscontent(_player), mil = Politics.AvgMassMilitancy(_player);
         SampleFiscalYear();   // 国債の年次の線は財政の頁が閉じていても要る（ヘッダーの国債の線）
         double gdpNow = _player.NominalGdpPerMonth.Value;   // 名目の 1 本（財政の行・国の一覧と同じ）
         var stats = new List<HeaderStat>
         {
             StatG($"国債：{Fmt.Money(_player.GovDebt.Value)}", "国債", _series.Of(GovDebtSeries), Fmt.Money, 88),
             StatG($"GDP：{Fmt.Money(gdpNow)}/月", "GDP", _histGdp, Fmt.Money, 104, $"GDP　世界{FiscalTables.GdpRank(_sim, _player)}位"),
-            Sev(StatG($"満足度：{Fmt.Share(sat)}", "満足度", _histSat, v => Fmt.Share(v), 76), SeverityBrushes.LowIsBad(sat, 0.5, 0.25)),
             Sev(StatG($"不満度：{Fmt.Share(dis)}", "不満度", _histDis, v => Fmt.Share(v), 76), SeverityBrushes.HighIsBad(dis, 0.25, 0.5)),
             Sev(StatG($"闘争度：{Fmt.Share(mil)}", "闘争度", _histMil, v => Fmt.Share(v), 76), SeverityBrushes.HighIsBad(mil, 0.25, 0.5)),
             Sev(StatG($"正統性：{Fmt.Share(_player.Legitimacy)}", "正統性", _histLeg, v => v.ToString("F3"), 76), SeverityBrushes.LowIsBad(_player.Legitimacy, 0.6, 0.4)),

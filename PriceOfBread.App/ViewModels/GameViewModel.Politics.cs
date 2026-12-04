@@ -146,6 +146,7 @@ public partial class GameViewModel
     [ObservableProperty] private string _parliamentControlTip = "";   // 議会統制力の床（この線を越えるとラベルが立憲/共和へ動く）
     // ★政治資本の在庫（作者裁定N2・2026-09-21）：現在 a／最大 b。ホバーは b と実行度の材料のデータ行だけ（説明文なし）。
     [ObservableProperty] private string _politicalCapitalText = "";
+    public Avalonia.Media.IImage? PoliticalCapitalIcon => PriceOfBread.App.Controls.QuantityIcons.Of("政治資本");   // 法の窓の政治資本の行の絵（Assets/Quantity）
     [ObservableProperty] private string _politicalCapitalTip = "";
     // ★2026-08-24作者指示：正統性・予算権・統帥権を**小さな半円グラフ**で（大きな半円＝権力の取り分と同じ色の文法・同じ HalfSlice）。
     //   3つとも同じ (王権, 議会, 軍部) の3値＝軍が指揮権を独占している間は軍部100%の1色になる。値は半円の下の1行（吹き出しは廃止）。

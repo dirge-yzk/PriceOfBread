@@ -182,3 +182,17 @@ public static class TabIcons
 
     public static IImage? Of(PriceOfBread.SimCore.Display.Page? page) => page is { } p && File(p).Length > 0 ? Pictures.Load(Pictures.Of("Tabs", File(p))) : null;
 }
+
+/// <summary>量のアイコン（Assets/Quantity/＜英字＞.png・64×64）。上の帯の各項目と法の窓の政治資本の行が名前の前に置く。同じ名前のファイルを差し替えるだけで絵が変わる。</summary>
+public static class QuantityIcons
+{
+    /// <summary>項目の名前（上の帯の Key）→ ファイル名。絵を持たない名前は空。</summary>
+    public static string File(string key) => key switch
+    {
+        "国庫" => "money", "国債" => "debt", "GDP" => "gdp", "不満度" => "discontent",
+        "闘争度" => "militancy", "正統性" => "legitimacy", "政治資本" => "political_capital",
+        _ => "",
+    };
+
+    public static IImage? Of(string key) => File(key) is { Length: > 0 } f ? Pictures.Load(Pictures.Of("Quantity", f)) : null;
+}
