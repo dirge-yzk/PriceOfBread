@@ -1,0 +1,13 @@
+(盤面を倒産 N へ直した後の取り直し)
+== μ0 無変異（緑のはず）
+成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μ1 occEngine を紙の集合へ
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI1_occEngineは倒産と門の閉じた工場を除くエンジンの集合で数える [4 ms]
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μ2 旧の点数にも埋まりを掛ける（旗 1 の旧の選びが新と同じになる）
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI2_旗1では埋まりの低い工場と高い工場で旧の選びと新の選びが違う [1 s]
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μ3 旧の選びに新の式（埋まり）を旗 0 でも掛ける
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI2_旗1では埋まりの低い工場と高い工場で旧の選びと新の選びが違う [1 s]
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI3_旗0では旧の選びと新の選びが同じで違いは0 [59 ms]
+失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
