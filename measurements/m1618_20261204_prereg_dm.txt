@@ -212,3 +212,22 @@
     DetMath（Windows）対 Linux の Math は 8 関数とも最大 1 ULP（2 ULP 以上 0）。1 ULP の割合：Atan2 17.8%・Acos 7.6%・Sin 3.1%・Cos 3.1%・Log10 0.23%・Exp 0.08%・Pow 0.07%・Log 0。
     ＝G4（1 ULP 以内）は Linux でも緑の見込み〈推・G4 の格子は mathprint の入力と別〉。
   ・試験の数：変わらない（Category!=FullLength 3453・FullLength 7）。
+
+==================================================================
+追記 6（2026-12-05・後半のフルスイート〔木 bafda78e9・SKIPINS=1〕の赤 7 本を見た後・直す前）：区分と直し方（㊴）
+==================================================================
+  見た赤：Category!=FullLength の 3223 本と Tests.Ui 230 本のうち 7 本（3 つの試験）。P7 の〈0〜6 本〉を外れた（7 本・うち 5 本は同じ Theory の 5 行）。P7 の高い候補 11 ファイルからの赤は 0。
+  ・LandGraphFixTests.直さない12対の陸路は旧とビット一致（12 行のうち 5 行：ジブラルタル–タンジェ・ボローニャ–オラン・シンゲッティ–ジブラルタル・バローダ–マスカット・ムルズク–バルセロナ）
+    区分：盤面の前提（期待の字を System.Math の世界で取った凍った値・P7 の〈期待を Math で作る試験〉の型）。差は相対 1e-14 前後（末尾のビット）＝陸路の大圏の距離の Sin・Cos・Acos の 1 ULP。
+    直し：5 行の oldKm の字を、今の木（DetMath）の値（trx の Actual の 17 桁＝往復する字）へ取り直す。Assert の文（ビットの一致）と残り 7 行は変えない。
+    旧の盤面に番人を固定する形に当たらない理由：この試験が守るのは〈(776) の陸マスクの直しが触らない 12 対の陸路は動かない〉＝ビットの番人。数学の関数を替えた後の値で取り直しても〈陸路の作りが変われば赤〉の働きは残る（旧の Math の値に固定すると OS ごとに割れる）。
+  ・TransportInstrumentTests.州の面積の近傍探索は総当たりと同じ面積を出す（点 94 の 1 か所・末尾 1 ビット）
+    区分：盤面の前提（参照の実装 BruteAreas の cosLat が System.Math.Cos・エンジンの TrAreas は DetMath.Cos＝参照がエンジンと違う関数）。
+    直し：TransportInstrumentTests.cs:272 の Math.Cos を DetMath.Cos へ（参照の実装をエンジンと同じ関数へ揃える）。Assert（ビットの一致）は変えない。
+    旧の盤面に番人を固定する形に当たらない理由：守る性質は〈近傍探索が総当たりと同じ面積を出す〉＝探索の形の番人で、数学の関数の選びは参照とエンジンで揃えるべき盤面。
+  ・NationalismUnificationInstrumentTests.TI_旗0の盤面で旧と新の判定を並べて書く（NationalismUnificationTests.cs:411）
+    区分：書式の前提（unifwar の exA の列を "R" の字 "0.6" で比べていた・G17 で "0.59999999999999998" になる＝1(b) の〈G17 で文字が変わる表〉の読み手を試験の中に 1 つ見落とした）。
+    直し：字の比べを数の比べへ＝Assert.Equal(0.6, double.Parse(x[ix], InvariantCulture))。比べる double は同じ（0.6）＝★(743) ②の型。他の Assert は変えない。
+    旧の盤面に番人を固定する形に当たらない理由：守る性質は〈計器が置いた厭戦 0.6 をそのまま書く〉＝値の番人で、書式の字は性質ではない。
+  直した後は赤だったクラス（LandGraphFixTests・TransportInstrumentTests・NationalismUnificationInstrumentTests）だけを回し直す（SimCore は 0 行の直し＝フルスイートの回し直しは無し）。
+  直しを外す突然変異＝bafda78e9 の木そのもの（上の 7 本が赤）。
