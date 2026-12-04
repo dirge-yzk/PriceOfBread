@@ -64,6 +64,12 @@ public static partial class Instruments
         if (oldGid >= 0 && Out(oldGid)) a.OldOutside++;
         if (newGid >= 0 && Out(newGid)) a.NewOutside++;
     }
+    /// <summary>試験用：今積まれている旧と新の選びの比べ（pickRegions・pickDiff・oldOutside・newOutside）。</summary>
+    internal static (int Regions, int Diff, int OldOutside, int NewOutside) AibPickOf(World w)
+    {
+        var a = AibAccs.GetOrCreateValue(w);
+        return (a.PickRegions, a.PickDiff, a.OldOutside, a.NewOutside);
+    }
     /// <summary>
     /// 〔履歴 InstrumentsAiBuild.cs#5〕
     /// </summary>
