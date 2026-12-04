@@ -109,13 +109,33 @@ public static class PathGraph
         var detourKm = new Dictionary<(int, int), double>();
         var accepted = new HashSet<int>[n];
         for (int i = 0; i < n; i++) accepted[i] = new HashSet<int>();
+        // 対ごとの距離と横切りの判定を 1 回ずつにする（呼んだ引数の順のまま・値は同じ）。この関数の中だけの局所の表。
+        var dist = new double[n * n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (j != i) dist[i * n + j] = Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon);
+        var blockState = new sbyte[n * n];
+        var blockPath = new double[n * n];
+        bool Blocked(int i, int j, out double pathKm)
+        {
+            int ix = i * n + j;
+            if (blockState[ix] == 0)
+            {
+                double pk = 0;
+                bool bl = CrossesBarrier(i, j) || CrossesWall(i, j) || CrossesWater(i, j, out pk);
+                blockState[ix] = (sbyte)(bl ? 1 : 2);
+                blockPath[ix] = bl ? 0 : pk;
+            }
+            pathKm = blockPath[ix];
+            return blockState[ix] == 1;
+        }
         for (int i = 0; i < n; i++)
         {
             var cand = new List<(double Km, int J)>(n - 1);
             for (int j = 0; j < n; j++)
             {
                 if (j == i) continue;
-                cand.Add((Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon), j));
+                cand.Add((dist[i * n + j], j));
             }
             cand.Sort((a, b) => { int c0 = a.Km.CompareTo(b.Km); return c0 != 0 ? c0 : a.J.CompareTo(b.J); });
             double radius = double.PositiveInfinity;
@@ -136,8 +156,7 @@ public static class PathGraph
                 if ((Nodes[i].Kind == "pass" || Nodes[j].Kind == "pass") && !(km <= radius)) continue;
                 if (Nodes[i].Kind == "barrier" || Nodes[j].Kind == "barrier") continue;
                 if (landmassOf[i] != landmassOf[j] && !IsthmusLinked(landmassOf[i], landmassOf[j], Nodes[i], Nodes[j])) continue;
-                if (CrossesBarrier(i, j)) continue;
-                if (CrossesWall(i, j) || CrossesWater(i, j, out double pkm)) continue;
+                if (Blocked(i, j, out double pkm)) continue;
                 if (pkm > km) detourKm[(System.Math.Min(i, j), System.Math.Max(i, j))] = pkm;
                 if (!(Added[j] && !Added[i])) taken++;
                 accepted[i].Add(j);
@@ -160,9 +179,9 @@ public static class PathGraph
                 {
                     if (j == i || Nodes[j].Kind == "barrier") continue;
                     if (landmassOf[i] != landmassOf[j] && !IsthmusLinked(landmassOf[i], landmassOf[j], Nodes[i], Nodes[j])) continue;
-                    double km2 = Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon);
+                    double km2 = dist[i * n + j];
                     if (!(km2 < bestKm)) continue;
-                    if (CrossesBarrier(i, j) || CrossesWall(i, j) || CrossesWater(i, j, out double pkm2)) continue;
+                    if (Blocked(i, j, out double pkm2)) continue;
                     if (pkm2 > km2) detourKm[(System.Math.Min(i, j), System.Math.Max(i, j))] = pkm2;
                     best = j; bestKm = km2;
                 }
@@ -183,9 +202,9 @@ public static class PathGraph
                         if (Nodes[j].Kind is not ("state" or "colony")) continue;
                         if (landmassOf[i] != landmassOf[j]) continue;
                         if (Find(i) == Find(j)) continue;
-                        double km2 = Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon);
+                        double km2 = dist[i * n + j];
                         if (!(km2 < bkm)) continue;
-                        if (CrossesBarrier(i, j) || CrossesWall(i, j) || CrossesWater(i, j, out double pkm3)) continue;
+                        if (Blocked(i, j, out double pkm3)) continue;
                         if (pkm3 > km2) detourKm[(System.Math.Min(i, j), System.Math.Max(i, j))] = pkm3;
                         bi = i; bj = j; bkm = km2;
                     }
@@ -198,7 +217,7 @@ public static class PathGraph
         var edges = new List<Edge>(want.Count);
         foreach (var (a, b) in want)
         {
-            double km = detourKm.TryGetValue((a, b), out var dkm) ? dkm : Geo.DistanceKm(Nodes[a].Lat, Nodes[a].Lon, Nodes[b].Lat, Nodes[b].Lon);
+            double km = detourKm.TryGetValue((a, b), out var dkm) ? dkm : dist[a * n + b];
             if (Nodes[a].Kind == "pass" || Nodes[b].Kind == "pass") km *= PassCostMult;
             edges.Add(new Edge(a, b, km));
         }
