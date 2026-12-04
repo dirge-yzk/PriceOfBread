@@ -2364,6 +2364,7 @@ public static partial class Instruments
 
     static void StockRow(Sink sk, ulong seed, string time, World w, bool readGdp)
     {
+        if (!Tg.Stock) return;   // (1603) stock_s を選ばなければ在庫の走査も行も組まない
         double popK = 0, homePopK = 0, soldierK = 0, stockValue = 0, ships = 0, steamW = 0, steamV = 0;
         double nvPortStock = 0, nvInlandStock = 0, nvColStock = 0, nvOutCap = 0, nvOutOther = 0, nvBudCap = 0, nvBudOther = 0, nvBudColonial = 0, nvPaid = 0; int nvOrders = 0;   // nvPortStock〔履歴 Instruments.cs#473〕
         var tier = new double[3];
