@@ -97,7 +97,7 @@ public static class Metrics
                 w.UrbanShare, popS > 0 ? litS / popS : 0,
                 w.TotalPopulation, w.Treasury.Value, w.SelfPower?.Colonies ?? 0,
                 (w.SelfPower?.SpawnedDuringPlay ?? false) || Validation.IsWarMauledRump(w) || !(popS > 0),
-                Validation.ActiveRegionCount(w), w.FoundingActiveProvinces, w.Region.FoodFill, popS));
+                w.Regions.Count, w.FoundingActiveProvinces, w.Region.FoodFill, popS));
         }
         int deadEnd = 0;
         var deadEndNames = new List<string>();
@@ -168,11 +168,6 @@ public static class Validation
     public static int Count(IEnumerable<Check> checks, Verdict v)
     {
         int c = 0; foreach (var ch in checks) if (ch.Verdict == v) c++; return c;
-    }
-
-    internal static int ActiveRegionCount(World w)
-    {
-        return w.Regions.Count;
     }
 
     internal static bool IsWarMauledRump(World w)

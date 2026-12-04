@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 internal static class NearSort
 {
-    internal const int MoveFactor = 4;
+    private const int MoveFactor = 4;
 
     internal static bool TryReorder<T>(System.Span<T> items, int[]? prevKeys, int prevCount, System.Func<T, int> keyOf, System.Comparison<T> cmp, System.Func<T, bool> bad, int[] slot, T[] buf)
     {
@@ -32,7 +32,7 @@ internal static class NearSort
         return true;
     }
 
-    internal static bool Insertion<T>(T[] a, int n, System.Comparison<T> cmp, int moveLimit)
+    private static bool Insertion<T>(T[] a, int n, System.Comparison<T> cmp, int moveLimit)
     {
         int moves = 0;
         for (int i = 1; i < n; i++)
