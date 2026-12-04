@@ -1,0 +1,4 @@
+(1622) 線 c188vt の記録（試験だけ・SimCore 0 行）
+足した試験：PriceOfBread.Tests/InstrumentsViTests.cs の VI4（旗 1・regions1 diff1 old0 new1）・VI5（旗 0・regions1 diff0 old0 new0）。増えた行は試験のファイルだけ。
+突然変異：μA Out→false＝VI4 赤・μB old と new を逆＝VI4 赤・μC（事前登録の μ3＝旗 0 で旧の選びに FindFactory の絞り）＝VI5 赤。生は mutation.txt（コミットしない）。
+フルスイート：suite.txt（split_suite・SKIPINS=1）。Tests 3228＋Tests.Ui 230＝3458（基準 3456＋2）・FullLength 7・失敗 0・savetest OK・leakhunt は suite.txt。生 D:/PoB_work/c188vt_work/suite。
