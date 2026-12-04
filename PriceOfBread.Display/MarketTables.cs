@@ -68,15 +68,15 @@ public static class MarketTables
         return $"#{Mix(br, r):X2}{Mix(bg, g):X2}{Mix(bb, b):X2}";
     }
 
-    /// <summary>財の値段の表（国内価格・世界価格比・需要・供給・不足）。</summary>
+    /// <summary>財の値段の表（国内価格・世界価格比・産出・需要・不足）。</summary>
     public static Table<MarketLine> Prices { get; } = new("market.prices", "財の値段", Page.Market, Lines, l => l.Good.ToString(), l => l.Name,
     [
         Col.Text<MarketLine>("name", "財名", l => l.Name),
         Col.Number<MarketLine>("domestic", "国内価格", Unit.PricePerUnit, l => l.Domestic),
         // 世界価格を 100% とした国内価格（2026-11-11 作者指示）。高騰＝赤・下落＝青（世界価格そのものは出さない）
         Col.Number<MarketLine>("gap", "世界価格比", Unit.Share, l => l.Gap + 1.0, ink: l => RatioInk(l.Gap)),
-        Col.Number<MarketLine>("demand", "需要", Unit.Quantity, l => l.Demand),
         Col.Number<MarketLine>("supply", "産出", Unit.Quantity, l => l.Supply),
+        Col.Number<MarketLine>("demand", "需要", Unit.Quantity, l => l.Demand),
         Col.Number<MarketLine>("shortage", "不足", Unit.Quantity, l => l.Shortage),
     ], l => l.Tier);
 }
