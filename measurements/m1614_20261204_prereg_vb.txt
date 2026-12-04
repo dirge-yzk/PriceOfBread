@@ -227,3 +227,11 @@ NaN の側：InjectedHeads は否定形の番で 0 以上・席の NaN は〈席
   μ8 上流の口の埋まりを外す → V6 赤
 合流の腕 Z への宣言の改め：--tests-delta +7（BuildSeesVacancyTests の V0〜V6・Category!=FullLength）。他は 6 節のまま（旗 0 では vac が偽＝上流の口は同じ値・FindFactory を呼ばない）。
 11 節の触る行の追記：SelfPlay.cs の TryBuildFacility（州のループの頭の vac の 1 行・上流の口の Consider の 4 行・本線の Consider の前の 1 行）。指示の持ち主の行（:758〜:782・:869）の外だが、同じ関数で、他の線は SelfPlay.cs に触れない。
+
+==================================================================
+追記 4（突然変異 μ0〜μ8 の結果・旗 1 の出力はまだ見ていない）：使い捨ての木 D:/PoB_work/wt_c186vb_mut・台本 scripts/instruments/c186vb/mutate.sh・生 D:/PoB_work/c186vb_work/mut_*.trx と mut_*.log
+==================================================================
+  1 回目（木 d52e9f9b6・measurements/m1614_20261204/mutation2.txt）：μ5〈旗の既定 0〉で V5・V6 が緑＝追記 3 の予言（赤）と食い違った。
+    原因：V5・V6 の旗 1 の側は、試験が旗を 1 に置いていた（既定を読まない）。試験だけを直した（5b5f4f88a：k＝1 は旗の既定のまま・Assert の文と前提は変えない）＝結果の後の変更と名乗る。
+  2 回目（木 5b5f4f88a・measurements/m1614_20261204/mutation3.txt）：μ0 全て緑・μ1 V1 赤・μ2 V1 と V2 赤・μ3 V3 と V5 赤・μ4 V4 赤・μ5 V0・V1・V3・V4・V5・V6 赤（V2 緑）・μ6 V2 と V5 赤・μ7 V5 赤・μ8 V6 赤
+    ＝追記 3 の予言の表と全て一致。緑のまま残る突然変異は無い。
