@@ -242,7 +242,6 @@ public static class UiShotDump
         new("労働の能力が供給より小さい", ["production.labor"], false, CapacityBelowSupply),
         new("輸出の世界シェアが 100%", ["trade.exports"], false, FullWorldShare),
         new("未解禁の発見と同じ名前の財に量がある", ["discovery.rows", "discovery.social", "production.goods"], false, LockedButProduced),
-        new("満足度 0% の階級が人口の 1% 超", ["pop.classes"], false, ZeroSatisfaction),
         new("戦争の民間人の死が兵の戦死の 5 倍超", ["diplomacy.wars", "diplomacy.pastWars"], false, CivilianToSoldier),
         new("予算の予測と実績（払った額・入った額）の比が 0.5〜2 の外", ["fiscal.spend", "fiscal.income"], false, BudgetVsActual),
         new("技術力が前回の撮影より下がった行", ["discovery.rows", "discovery.social", "discovery.sites"], true, TechDropped),
@@ -373,28 +372,6 @@ public static class UiShotDump
                 if (makesGood.Contains(r.Name)) ctx.Examine();   // 財を生む発見と同じ名前の財の行＝この規則が判定できる行
                 if (locked.Contains(r.Name) && r.Cells[ci].Sort > 0) yield return $"{g.Name}／{r.Name}／{colName}：発見の表で未解禁なのに {r.Cells[ci].Text}";
             }
-        }
-    }
-
-    private static IEnumerable<string> ZeroSatisfaction(CheckContext ctx)
-    {
-        var s = ctx.Get("pop.classes")!;
-        int sat = ColOf(s, "満足度"), size = ColOf(s, "規模");
-        if (sat < 0 || size < 0) yield break;
-        foreach (var r in s.Rows)
-        {
-            // 規模の割合は全角の括弧（Fmt.Zen 後の画面の文字）でも半角でも読む／満足度は文字の列なので Sort が無い（NaN）→ 先頭の「n%」を読む（旧は半角の括弧だけ・Sort だけで、一度も当たらなかった）
-            var m = Regex.Match(r.Cells[size].Text, @"[（(](?<p>[\d.]+)%[）)]");
-            if (!m.Success) continue;
-            double share = double.Parse(m.Groups["p"].Value, System.Globalization.CultureInfo.InvariantCulture) / 100;
-            double satValue = r.Cells[sat].Sort;
-            if (double.IsNaN(satValue))
-            {
-                var sm = Regex.Match(r.Cells[sat].Text, @"^\s*(?<v>[-−+]?[\d.]+)%");
-                if (!sm.Success) continue;
-                satValue = double.Parse(sm.Groups["v"].Value.Replace('−', '-'), System.Globalization.CultureInfo.InvariantCulture) / 100;
-            }
-            if (satValue <= 0 && share > 0.01) yield return $"{s.Name}／{r.Name}：満足度 {r.Cells[sat].Text} で規模 {r.Cells[size].Text}";
         }
     }
 

@@ -36,7 +36,7 @@ public partial class GameViewModel
     //   →四半期境界でのみ差分を確定し、境界間は前回確定値を表示。
     private readonly Dictionary<int, double> _prevPopUnemp = new();    // キー＝ClassId・前四半期境界の失業者数（千人）
     private readonly Dictionary<int, double> _popUnempDelta = new();   // キー＝ClassId・確定済みの四半期増減（千人）
-    // 満足度・不満度・闘争度の四半期の増減（2026-11-11 作者指示：矢印を添える）。キー＝ClassId×4＋列（0 満足度・1 不満度・2 闘争度）
+    // 不満度・闘争度の四半期の増減（2026-11-11 作者指示：矢印を添える）。キー＝ClassId×2＋列（0 不満度・1 闘争度）
     private readonly Dictionary<int, double> _prevPopMood = new(), _popMoodDelta = new();
     private const double MoodTrendFlat = 0.005;   // 割合の矢印の平ら（表示の解像度 P0 の半分）
     private static string MoodArrow(double? delta) => delta is not double d ? "" : Math.Abs(d) < MoodTrendFlat ? "" : d > 0 ? " ↑" : " ↓";   // 数と矢印の間に空きを 1 つ（字体を替えて「62%↑」と密着した・点検⑦）
@@ -104,9 +104,8 @@ public partial class GameViewModel
         var classes = PopTables.Classes((l, col) => col switch
         {
             "unemployed" => PopArrow(StampPopDelta(_prevPopUnemp, _popUnempDelta, l.ClassId, l.Unemployed, boundary)),
-            "satisfaction" => MoodArrow(StampPopDelta(_prevPopMood, _popMoodDelta, l.ClassId * 4, l.Satisfaction, boundary)),
-            "discontent" => MoodArrow(StampPopDelta(_prevPopMood, _popMoodDelta, l.ClassId * 4 + 1, l.Discontent, boundary)),
-            "militancy" => MoodArrow(StampPopDelta(_prevPopMood, _popMoodDelta, l.ClassId * 4 + 2, l.Militancy, boundary)),
+            "discontent" => MoodArrow(StampPopDelta(_prevPopMood, _popMoodDelta, l.ClassId * 2, l.Discontent, boundary)),
+            "militancy" => MoodArrow(StampPopDelta(_prevPopMood, _popMoodDelta, l.ClassId * 2 + 1, l.Militancy, boundary)),
             _ => "",
         });
         var data = classes.Read(_sim, _player);   // 矢印の差分はこの読みの中で採る（全階級の基準化・確定が済んでからスタンプを進める）

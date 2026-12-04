@@ -4,7 +4,7 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.App.Views.Pages;
 
-/// <summary>人口のページ（設計 §3-3）。階級の表は列が多い（規模・失業者・満足度・闘争度・識字率・なし・保守・自由・社会・特権）ので、左の列に広く取る＝列は 2 つ（幅が足りなければ 1 列へ積む）。
+/// <summary>人口のページ（設計 §3-3）。階級の表は列が多い（規模・失業者・不満度・闘争度・識字率・なし・保守・自由・社会・特権）ので、左の列に広く取る＝列は 2 つ（幅が足りなければ 1 列へ積む）。
 /// 欄の並べの表（置き場）はここに 1 つだけ手で書く。</summary>
 public partial class PopulationPage : UserControl
 {

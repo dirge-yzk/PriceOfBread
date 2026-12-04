@@ -57,7 +57,7 @@ public partial class GameViewModel
         OnPropertyChanged(nameof(ExpansionTip));   // 戦力余剰・好戦世論のホバー内訳を再計算
         // ★防衛同盟の枠数はヘッダーから撤去（2026-08-23作者指示）＝同盟の有無は外交タブの国カードのバッジ「同盟」で読む。
 
-        // 概況（ヘッダーの満足度〜正統性・2026-11-03 に1段へ）。外した項目の控えは下の stats の注記。
+        // 概況（ヘッダーの不満度〜正統性・2026-11-03 に1段へ）。外した項目の控えは下の stats の注記。
         // 技術力＝世界前線比（自国技術÷各国最高＝0〜100%）。開始盤面は技術の助走（WarmupTech・2026-07-13）で前線t≈0.23まで育つ＝
         // 全国ゼロの「団子」を脱し、識字×世俗教育の差が前線比で見える（前線<0.05のみ「揺籃期」＝助走を通らない単一国/古いセーブの安全弁）。
         // 旧表示「技術力:{Fmt.Share(TechLevel)}」は0〜3の絶対値を%扱い（後期300%超）＋「遅れ」を別スケールの前線比で出す不整合＝初期に0%/98%と矛盾表示になっていた（2026-07-12修正）。
@@ -81,10 +81,10 @@ public partial class GameViewModel
         PlayerName = _player.SelfPower?.Name ?? _player.Region.Name;
         PlayerRankText = myRank == PowerRank.Great ? $"列強{myPos}位" : myRank == PowerRank.Secondary ? "準列強" : myRank == PowerRank.Middle ? "中堅" : "弱小";
         OnPropertyChanged(nameof(PlayerScoreTip));   // 国名ホバーのスコア4分解を再計算
-        // ★2026-11-03（作者）：ヘッダーを1段に＝国名(地位)・国庫(月の収支)・満足度・不満度・闘争度・正統性だけ。満足度〜正統性は深刻度の色。
+        // ★2026-11-03（作者）：ヘッダーを1段に＝国名(地位)・国庫(月の収支)・不満度・闘争度・正統性だけ。不満度〜正統性は深刻度の色。
         //   外した項目（GDP・GDP順位・人口・識字率・工業化・外資信用・行政力・国民意識・統一の機運・国債・戦力余剰）は再配置の待ち＝
         //   docs/202610/20261023/20261023_UIの作り直し_設計.md の「ヘッダーから外した項目（2026-11-03）」。系列（_hist*）の採取とセーブは据え置き。
-        //   色の帯：闘争度・不満度＝暴動の閾値 RiotMilitancyThreshold 0.5 で赤・その半分で琥珀／満足度＝逆向き（50% 未満で琥珀・25% 未満で赤）／
+        //   色の帯：闘争度・不満度＝暴動の閾値 RiotMilitancyThreshold 0.5 で赤・その半分で琥珀／
         //   正統性＝同盟が付く下限 AllyJoinLegitimacyMin 0.4 未満で赤・0.6 未満で琥珀。
         double dis = Politics.AvgMassDiscontent(_player), mil = Politics.AvgMassMilitancy(_player);
         SampleFiscalYear();   // 国債の年次の線は財政の頁が閉じていても要る（ヘッダーの国債の線）

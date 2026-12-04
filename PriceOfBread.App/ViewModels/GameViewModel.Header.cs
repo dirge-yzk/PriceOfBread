@@ -253,12 +253,10 @@ public partial class GameViewModel
         _histProd.Add(TotalProductionValue());
         _histTech.Add(_player.TechLevel);
         _histLit.Add(popTotal > 1e-9 ? litSum / popTotal : 0);
-        _histSat.Add(NationalScore.MeanSatisfaction(_player));
         _histMil.Add(Politics.AvgMassMilitancy(_player));
         // ★2026-09-23（作者指示「識字率の右に満足度・不満度・闘争度」）：不満度＝エンジンの集計 Politics.AvgMassDiscontent
         //   （大衆POPの人口加重平均。闘争度 AvgMassMilitancy と**同じ母集団の述語**を共有＝UIに第二の式を置かない）。
-        //   ★2026-09-25：満足度も「大衆のみ」（NationalScore.MeanSatisfaction が Politics.IsMassPop を呼ぶ）へ揃えた＝3系列が同じ母集団。
-        //   ⚠_histSat はセーブされる系列＝それより前のセーブを読むと、その年までは全POPの定義の値が混ざる。
+        //   満足度の系列は画面から外した（台帳 B018・作者指摘 (6)(15)）。
         _histDis.Add(Politics.AvgMassDiscontent(_player));
         _histInd.Add(_player.MeanIndustrialization);
         _histCredit.Add(_player.CreditRating);

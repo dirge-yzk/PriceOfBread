@@ -10,7 +10,7 @@
              x:DataType="vm:GameViewModel"
              Background="{StaticResource PaperBrush}" Foreground="{StaticResource InkBrush}" FontFamily="{StaticResource UiFont}" FontWeight="Normal">
     <UserControl.Resources>
-        <!-- ヘッダーの数字 1 つ（国庫・国債・GDP・満足度〜正統性）。グラフを持つ数字は、押すとその下に時系列のグラフが開く（もう一度押すか外を押すと閉じる）。 -->
+        <!-- ヘッダーの数字 1 つ（国庫・国債・GDP・不満度〜正統性）。グラフを持つ数字は、押すとその下に時系列のグラフが開く（もう一度押すか外を押すと閉じる）。 -->
         <DataTemplate x:Key="HeaderStatCell" x:DataType="vm:HeaderStat">
             <Panel Margin="0,0,8,0" MinWidth="{Binding MinBoxWidth}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Plain}" VerticalAlignment="Center">
@@ -47,13 +47,13 @@
 
     <Grid RowDefinitions="Auto,*">
 
-        <!-- 上部バー＝1段（2026-11-03 作者）：左＝国名（地位）・国庫・満足度〜正統性｜右＝ページの押し釦・速度の箱・日付。折り返さない（2段化は2026-08-02に却下済み）。 -->
+        <!-- 上部バー＝1段（2026-11-03 作者）：左＝国名（地位）・国庫・不満度〜正統性｜右＝ページの押し釦・速度の箱・日付。折り返さない（2段化は2026-08-02に却下済み）。 -->
         <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="12,8" ZIndex="2">
             <Grid ColumnDefinitions="Auto,*">
                 <!-- ★2026-11-23：数字の側（左）を優先して自然な幅で取り、残りが右の釦と日付＝1920 幅で入り切らなければ右が 2 段に折れる（数字が釦の下に隠れない）。 -->
                 <!-- 可変長の項目は画素の最小幅（MinWidth）＝桁が増減しても右の項目が動かない（2026-09-23「文字数固定」）。Width でなく MinWidth＝溢れる値は切れずに伸びる。
                      ToolTip.ShowDelay=30（2026-09-23）。国庫の 190＝「国庫:-£999.99M（−£999.99M）」の見積り。 -->
-                <!-- ★2026-11-03（作者）：ヘッダーは1段＝国名（地位）・国庫（先月の収支）・満足度・不満度・闘争度・正統性（4つは深刻度の色）。
+                <!-- ★2026-11-03（作者）：ヘッダーは1段＝国名（地位）・国庫（先月の収支）・不満度・闘争度・正統性（3つは深刻度の色）。
                      外した項目は docs/202610/20261023/20261023_UIの作り直し_設計.md「ヘッダーから外した項目（2026-11-03）」に控えた（再配置の待ち）。
                      列＝左詰め（国名・国庫は Auto・概況の列が *＝右の余りを取る）。 -->
                 <Grid Grid.Row="0" Grid.Column="0" ColumnDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">

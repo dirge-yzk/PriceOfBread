@@ -15,7 +15,7 @@ namespace PriceOfBread.App.ViewModels;
 
 public partial class GameViewModel
 {
-    // 旧SatBars（満足度チャート）・旧Notifications（外交生ログ）＝XAML未バインドの死構築を削除（監査2026-07-12 死16。満足度はヘッダーの年次グラフ・外交はニュース配達が現役）
+    // 旧SatBars（満足度チャート）・旧Notifications（外交生ログ）＝XAML未バインドの死構築を削除（監査2026-07-12 死16。外交はニュース配達が現役）
     public ObservableCollection<AlertRow> Alerts { get; } = new();   // 出来事（表示中＝フィルタ適用後）
     // 出来事のフィルタ（2026-07-19・2026-10-23 に 3 つへ）：全国（すべて）・列強（列強が関わる出来事）・自国（自国が当事者）。全件は _allAlerts に保持し、表示は Alerts へ流す。
     private readonly List<AlertRow> _allAlerts = new();
