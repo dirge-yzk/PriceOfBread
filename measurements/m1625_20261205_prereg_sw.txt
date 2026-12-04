@@ -151,3 +151,19 @@ grep（PriceOfBread.Tests で WearSlots・SlotWear・〈国営の席は減らな
   M：bash …/read_sw.sh <M の ins> D:/PoB_work/keep_1624/base_ins 1 10 <出力> band=0.45,0.75
   S11：bash …/read_sw.sh <S11 の ins> E:/PoB_work/keep_1624/a11 11 20 <出力>（帯なし＝下がるかだけ・a11 に fslot_s と nation_s があることを確かめた）
   今の盤面（腕＝基線＝keep_1624）の出力：measurements/m1625_20261205/paper_flag0/
+
+━━ 追記（2026-12-05・実装の後・数は変えない） ━━
+突然変異の結果（measurements/m1625_20261205/mutation.txt・trx と差分は mut/）：
+  μ0 何もしない（旗 0 と同じ盤面） G1 赤・G2 赤・G3 緑・G4 赤
+  μ1 国営を傷めない（旧の式）      G1 赤・G2 赤・G3 緑・G4 赤
+  μ2 B だけ傷め Scale は旧の式      G1 赤・G2 赤・G3 緑・G4 緑
+  μ3 国営の率 dep²                  G1 赤・G2 赤・G3 緑・G4 赤
+  μ4 完成で目標＝棟＋1              G1 緑・G2 緑・G3 緑・G4 赤
+  μ5 Scale だけ傷め B を残す        G1 赤・G2 赤・G3 赤・G4 赤
+  元の形                            全て緑
+  ＝§7 の予言の赤は全て出た（μ3 と μ5 は予言より多く赤）。各門は少なくとも 1 つの突然変異で赤（G3 は μ5 だけ＝不変条件）。
+㉜ の書き換えを外す突然変異（ρ・新しいエンジンに旧の Assert）：T4_α 赤・ii_ 赤・i_ 緑（旧の盤面は国営の席 0＝旧と新の式が同じ値）。
+  → 同じ線で i_ の盤面に国営の席を 1 つ置いた（BuiltScale＝0.5×Scale・区分＝旧の規則の番人の書き換え〔㉜〕・Assert の文と閾値は変えない）。
+    ρi（今の盤面で傷みの項だけを旧へ）＝i_ 赤。T4 旗 0 の対照は緑のまま（変えていない）。
+試験の結果（使い捨てでない木・c189sw の先端）：StateSlotWearTests・FactorySlotTests・FactorySlotLinkTests 26 本 失敗 0（D:/PoB_work/c189sw_work/t2.trx）。
+  旧の規則のエンジン（781fb7ade の前）では G1・G2・G4 が赤（t0.trx＝門が旗 0 側で落ちる確かめ）。
