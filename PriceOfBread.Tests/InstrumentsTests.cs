@@ -615,9 +615,9 @@ public class InstrumentsTests
                 foreach (var r in w.Regions) foreach (var q in r.Producers) Assert.False(q.BuiltScale > 1e-9, "組む前から国営の持分がある＝期待値が崩れる");
                 rr!.Discovered![old!.RetiredByRow] = true;   // 後継の発見＝旧レシピの門が閉じる
                 rr.Producers.Remove(old); rr.Producers.Insert(rr.Producers.IndexOf(succ!), old);   // 輪は一覧の順に見る＝旧が先
-                double fbs = w.Coef.FactoryBuildScale;
-                old.BuiltScale = 3 * fbs; old.StateTarget = 3;
-                succ!.BuiltScale = 1 * fbs; succ.StateTarget = 1;
+                // (1602) 盤面の前提（㉜・旧の単位 1 棟＝FactoryBuildScale に依る）：1 棟＝その州の 1 棟の席（旗 1 の置き済みの州では建設 1 回の席・旗 0 は FactoryBuildScale）
+                old.BuiltScale = 3 * FactoryEquipment.UnitSeats(old, w.Coef, rr.SlotsPlaced); old.StateTarget = 3;
+                succ!.BuiltScale = 1 * FactoryEquipment.UnitSeats(succ, w.Coef, rr.SlotsPlaced); succ.StateTarget = 1;
                 succ.LastRevenue = 10_000; succ.LastCost = 1_000; succ.SmoothedMargin = 0.2;   // 後継は黒字＝売れる
                 rr.Pops[rr.InvestorPopIndex].SetSavings(1e9);
                 w.FiscalFundingRatio = new Share(0.0);   // 財政逼迫 1

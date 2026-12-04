@@ -30,7 +30,7 @@ public class NutritionTests
         static (double breadD, double meatD) Probe(double gate, bool meatSpike)
         {
             var sim = new Simulation(NationConfig.France().ToScenario(41), new NullAgent());
-            sim.Run(20);
+            double fs = sim.World.Coef.FactorySlots; sim.World.Coef.FactorySlots = 0; sim.Run(20); sim.World.Coef.FactorySlots = fs;   // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝盤面を作る四半期を旧の割り当て（旗 0）で回し、旗を戻す（旗 1 では助走なしの置きで最初の月の頭数が席に凍り、GDP と食が細る＝この試験の前提が崩れる）（試す 1 か月は旗 1＝その月の頭で置く）
             sim.World.Coef.FoodIncludesAnimalProtein = gate;
             var r = sim.World.Region;
             if (meatSpike) r.Markets[meat].Price *= 5.0;   // 肉だけ高騰（パンの価格は不変）
