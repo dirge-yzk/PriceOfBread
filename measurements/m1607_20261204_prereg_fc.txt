@@ -1,0 +1,46 @@
+(1607) c184fc 事前登録（恒等の線・計器 slotcmp_s）。腕の前の最初のコミット。署名：Claude Sonnet 5.5
+種類：恒等（計器だけ）。形：〈入口〉でなく〈尾〉の読み＝世界は変えず、表を 1 本足す。
+
+[1] 恒等の線・予言 0
+ - 世界の挙動は 1 ビットも変わらない。素の 10 種・5 種・計器つき 10 種は m1605 と名乗り行を除いて全行一致。計器つきの差は新しい表 slotcmp_s の追加だけ。
+ - ビットが同じになる理由：エンジンの値と配列に書かない／乱数を引かない／エンジンの関数（SupplyTargetAt・SlotCapacity・RawLabor）を呼ばない／
+   Instruments.On かつ Tg.Slotcmp（slotcmp_s を選んだ時）だけ組む／月の並列は今の〈計器の時は逐次〉のまま。EconomyStep に足すのは 1 行（insOn の時だけ）。
+ - 計算量：.cost の件数は計器が切れている時に増えない（insOn が偽なら 1 行は走らない）。推定の秒数は m1605 と一致。
+
+[計器の定義（紙で名乗る）]
+ - 表 slotcmp_s＝国×州×工場（Eligible・畑の型と労働財を除く）。年の末の四半期（NgYear の年だけ）に、その四半期の最後の月の断面を 1 行。
+ - 旧の列：旗 0 の道の式を計器の側で同じ順に組み直す＝size×fraction×Productivity×boost×1.0×mineralMul。fraction＝LaborWeight×Scale の層の和（producer の並び順・眠り・倒産・労働財を除く）に占める比。
+   旗 0 の盤面では旧の列は本体の Capacity とビットで一致する（門）。
+ - 旗 1 の Scale は席なので、旧の読み＝取り分は〈層の工場（Eligible・眠りでも倒産でもない）の席の和に占める比〉（層の工場の取り分の和を 1）として旧の輪へ戻す。工場以外の和は本体の式と同じ順。
+ - 新の列：Scale×λ0÷l×boost（SlotCapacity と同じ式を計器が自分で書く）。旗 0 では nan。旗 1 の盤面では本体の Capacity とビットで一致する（門）。
+ - 旧の産出：oldDesired＝旧の能力×同じ月の採算の比、oldOutProxy＝旧の能力×同じ月の稼働（実の産出÷実の能力）。SupplyTargetAt は 2 度呼ばない。採算の比と boost は本体の局所値を受け取る（組み直すと本体の式の写しになるため）。
+ - 層 1 人あたり：perLayerHeadActual＝実の産出÷層の人口、perLayerHeadOld＝旧の産出の置き（oldOutProxy）÷層の人口。
+ - 列：year q nation region good recipe layer slotsOn layerSize facsInLayer scale l lam0OverL boost productivity oldFraction oldHeads oldCapacity newCapacity actualCapacity actualOutput profitFactor oldDesired oldOutProxy actualHeads perLayerHeadActual perLayerHeadOld（27 列）。
+
+[2] 消す物と残す物の一覧
+ - 消す物：無し。残す物：エンジンの能力と産出の式・割り当ての配列・FactoryEquipment.cs・fslot_s・prodcap_s（読むだけ）。
+ - 足す物：InstrumentsSlotcmp.cs（新）・Tg.Slotcmp・Instruments.cs の Sink 欄 1 行／ClearCons の 1 行／Fold の 1 行／Close の Dispose 1 行・EconomyStep.cs の :964 の後に 1 行。
+ - 読み手の grep：新しい表の名 slotcmp_s の読み手は SimCore・Runner・App・Display・Tests・scripts・measurements に 0（新規）。POB_COEF の名前・SaveGame の名前の表は触らない（係数もエンジンの欄も足さない）。
+ - 他の線との重なり：sb は EconomyStep.cs の :829〜:838・:1966〜:1971・:2267、FactoryEquipment.cs、World.cs、Simulation.cs＝触らない行。wx は InstrumentsWexit.cs と Instruments.cs:1718＝触らない行。
+   EconomyStep.cs :964 の後の 1 行と Instruments.cs の名簿 4 か所（Sink 欄・ClearCons・Fold・Close）だけが重なりうる。WriterRatchetTests は触る見込み無し（エンジンの欄の書き手を足さないため）。
+
+[3] 足す試験と突然変異・㉘ 番人の点検・㉑ 書き換えの予言
+ - 新しい試験（PriceOfBread.Tests/InstrumentsSlotcmpTests.cs）4 本：
+   T1 旗 0 の盤面で、旧の列＝実の Capacity（ビット）。
+   T2 旗 1 の盤面で、新の列＝実の Capacity（ビット）。
+   T3 旗 1 の盤面の旧の列を手の算術で確かめる（取り分 30 対 10・重み 2 対 6・人口 1000・生産性 4・boost 2 → 旧の能力 4000）。
+   T4 表を選ばない設定で、行も積算も組まない（対照：選ぶと組む）。
+ - InstrumentHookClosureTests：InlineData("Slotcmp","slotcmp_s") を 1 行、ClosedAccs に "SlotcmpAccs" を 1 つ。判定・Assert は書き換えない。
+ - 突然変異（measurements/m1607_20261204/mutation.txt）：M1 旧の列の boost を外す→T1・T3 が赤。M2 取り分の読みを Scale のままにする→T3 が赤。M3 Tg の門を外す→T4 と InstrumentHookClosureTests が赤。
+ - ソースを走査する番人の点検（㉘）：WriterRatchetTests・UnitTypeTests・InstrumentsTests ほか 7 クラスを grep し、新しいファイルが引っかかる件数は 0 の見込み（エンジンの欄の書き手を足さない・MoneyStock を作らない・工業化度を読まない）。赤が出れば同じ線で番人の許可表の行だけを足す。
+ - 書き換える件数の予言（㉑）：番人の件数の書き換えは 0。
+ - 試験の数の差の予言：+5（新しい 4 本＋InlineData 1 行）。3418 → 3423。FullLength は 7 のまま。
+ - 浮動小数の順序が変わる箇所：エンジン側は 0（計器だけ）。同じ盤面で旧と新の比較の食い違いの数は、旗 0 の盤面の旧の列と実の Capacity のビット不一致を T1 が数えて 0 を門にする。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ --added-tables slotcmp_s --tests-delta 5
+ 素の 5 種・計器つき 10 種が m1605 と名乗り行を除いて全行一致。腕 Z は全部の表で回す（計器に触るため）。a11 の名簿（measurements/m1528_20261202/s11_tables.txt）へ足すかは合流が決める〈AI の推奨＝足す・波185 の読みのため〉。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+ それでも回す理由（㉗）：旗 0 の道が残るうちにしか旧の式を数えられない（(1605) の教訓①）。
+ 作者の決まり：作者「全て推奨で」で推奨を採った。
