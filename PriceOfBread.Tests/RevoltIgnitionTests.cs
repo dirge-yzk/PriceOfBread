@@ -977,7 +977,17 @@ public class RevoltIgnitionTests
         //   階層3分割の後の世界ではさらに参加者のイデオロギーの argmax が1四半期目に隣の主軸へ移って f2 の鍵から外れた
         //   （買い物は同じ州に自然に立った同じ束の運動へ付き、その武器庫は1年で 40→193 と育っていた＝機構は動いていて、外れていたのは器の同一性だけ）。
         var shares0 = (double[])payer2.IdeologyShares.Clone();
-        void HoldMembership() { payer2.Militancy = 0.9; System.Array.Copy(shares0, payer2.IdeologyShares, shares0.Length); }
+        // ★(1614) c186vb ㊴（軌道に依る前提）：建設が工場の空きを見る旗 BuildSeesVacancy 1 の世界では、首都州の小銃の市場が四半期の終わりに空（在庫 0・種 42〜80 の全て）で、
+        //   買い付けが供給で縛られ、摩耗を下回った（1 年の武器庫 0.93〜0.94 倍・measurements/m1614_20261204/probe_arms.txt）。「買い続けた」の前提に〈売り物がある〉を足して明示で保つ
+        //   ＝毎四半期の頭に小銃の市場の在庫を 300 以上にする（物を足すだけで貨幣は足さない＝売り手への支払いは参加者の貯蓄から・貨幣保存の番人は黙ったまま）。Assert の文と閾値は変えない。
+        int heldQ = 0;
+        void HoldMembership()
+        {
+            payer2.Militancy = 0.9; System.Array.Copy(shares0, payer2.IdeologyShares, shares0.Length);
+            var mk = sim2.World.Region.Markets[rifle];
+            if (mk.Stock < 300) mk.Stock = 300;
+            heldQ++;
+        }
         HoldMembership();
         sim2.Run(1);
         Assert.NotNull(f2.ArmsStock);
@@ -986,6 +996,7 @@ public class RevoltIgnitionTests
         int boughtQ = 0;
         for (int q = 0; q < 4; q++) { double sp = sim2.World.RebelArmsSpent; HoldMembership(); sim2.Run(1); if (sim2.World.RebelArmsSpent > sp) boughtQ++; }
         Assert.True(boughtQ >= 4, $"買い続けた前提が崩れた：買い付けが増えた四半期 {boughtQ}／4");
+        Assert.True(heldQ >= 5, $"売り物を保った四半期 {heldQ}／5（対照の件数）");
         Assert.True(f2.ArmsStock[rifle] > stock1, $"1年買い続けても武器庫が増えない（{stock1:F3} → {f2.ArmsStock[rifle]:F3}）");
         Assert.True(sim2.World.RebelArmsSpent > 0);
     }
