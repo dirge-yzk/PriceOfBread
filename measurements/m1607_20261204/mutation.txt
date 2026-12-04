@@ -1,0 +1,6 @@
+(1607) c184fc 突然変異（使い捨ての木で InstrumentsSlotcmp.cs だけを書き換え→試験→元へ戻す。台本 scripts/instruments/c184fc/mut.py・生のログ D:/PoB_work/c184fc_work/mut_M*.log）
+対象の試験：InstrumentsSlotcmpTests と InstrumentHookClosureTests（96 本・元の木では失敗 0）
+M1 旧の列の boost を外す            → 赤 2：T1（旗 0 でビット不一致）・T3（手の算術 4000 と違う）
+M2 取り分の読みを Scale のままにする → 赤 1：T3（旗 1 の取り分 0.75 の読みが崩れる）
+M3 Tg の門を外す（Slotcmp・SlotcmpFold の 2 か所）→ 赤 2：T4（選ばないのに積算が組まれる）・InstrumentHookClosureTests.UnselectedTablesAccumulateNothing
+全て予言どおり赤。元に戻した木の git status は空。
