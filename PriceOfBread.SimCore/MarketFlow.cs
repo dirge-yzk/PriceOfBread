@@ -35,11 +35,11 @@ public static class MarketFlow
         int h = days;
         double div = Calendar.DaysPerMonth;
         double k = coef.SoftBandSharpness;
-        double lnCeilGoods = System.Math.Log(coef.PriceCeilFactor);
-        double lnFloorGoods = -System.Math.Log(coef.PriceFloorFactor);
+        double lnCeilGoods = DetMath.Log(coef.PriceCeilFactor);
+        double lnFloorGoods = -DetMath.Log(coef.PriceFloorFactor);
         double effWageMax = EffWageMax(region, coef);
-        double lnCeilWage = System.Math.Log(effWageMax);
-        double lnFloorWage = -System.Math.Log(coef.WageClampMin);
+        double lnCeilWage = DetMath.Log(effWageMax);
+        double lnFloorWage = -DetMath.Log(coef.WageClampMin);
         bool closedGoods = h > 1 && lnFloorGoods > Eps && lnCeilGoods > Eps;
         bool closedWage = h > 1 && lnFloorWage > Eps && lnCeilWage > Eps;
         long nSteps = 0, nClosedL = 0, nClosedG = 0, nClosedS = 0, nClosedP = 0, nStart = 0, nStartHi = 0, nStartSvc = 0, nPred = 0, nLabor = 0, nHard = 0, nNaN = 0, nStep1 = 0, nRun = 0, nSkip = 0;
@@ -130,10 +130,10 @@ public static class MarketFlow
                         if (System.Math.Abs(t0) < InnerT)
                         {
                             double g1 = 1 + adj;
-                            double tp = BandT(P0 * System.Math.Pow(g1, h), wrp, lnFloorWage, lnCeilWage, out double lp, out _);
+                            double tp = BandT(P0 * DetMath.Pow(g1, h), wrp, lnFloorWage, lnCeilWage, out double lp, out _);
                             if (g1 > 0 && System.Math.Abs(tp) < InnerT)
                             {
-                                m.Price = wrp * System.Math.Exp(lp * SoftT(tp, k, h));
+                                m.Price = wrp * DetMath.Exp(lp * SoftT(tp, k, h));
                                 nClosedS++;
                                 continue;
                             }
@@ -180,10 +180,10 @@ public static class MarketFlow
                         for (int dn = 0; dn < h; dn += hs)
                         {
                             if (dn > 0 && !(System.Math.Abs(BandT(Ps, rp, lnFloorGoods, lnCeilGoods, out _, out us)) < InnerT)) { inner = false; break; }
-                            double g1 = 1 + (dn == 0 && Ps >= Eps ? GoodsYAmp(Ps, rp, demandRaw, supply, gap, coef, div, amp0) : GoodsY(Ps, rp, demandRaw, supply, gap, coef, div, Ps >= Eps ? us : System.Math.Log(Ps / rp)));
-                            double tp = BandT(Ps * System.Math.Pow(g1, hs), rp, lnFloorGoods, lnCeilGoods, out double lp, out _);
+                            double g1 = 1 + (dn == 0 && Ps >= Eps ? GoodsYAmp(Ps, rp, demandRaw, supply, gap, coef, div, amp0) : GoodsY(Ps, rp, demandRaw, supply, gap, coef, div, Ps >= Eps ? us : DetMath.Log(Ps / rp)));
+                            double tp = BandT(Ps * DetMath.Pow(g1, hs), rp, lnFloorGoods, lnCeilGoods, out double lp, out _);
                             if (!(g1 > 0 && System.Math.Abs(tp) < InnerT)) { inner = false; break; }
-                            Ps = rp * System.Math.Exp(lp * SoftT(tp, k, hs));
+                            Ps = rp * DetMath.Exp(lp * SoftT(tp, k, hs));
                         }
                         if (inner)
                         {
@@ -210,7 +210,7 @@ public static class MarketFlow
                 while (run < h)
                 {
                     run++;
-                    double p1 = P * (1 + GoodsY(P, rp, demandRaw, supply, gap, coef, div, System.Math.Log(P / rp)));
+                    double p1 = P * (1 + GoodsY(P, rp, demandRaw, supply, gap, coef, div, DetMath.Log(P / rp)));
                     p1 = SoftBandLn(p1, rp, lnFloorGoods, lnCeilGoods, k);
                     bool still = Same(p1, P) || (pinned && System.Math.Abs(p1 - P) <= PinnedTol * P);
                     P = p1;
@@ -252,15 +252,15 @@ public static class MarketFlow
     {
         double lnRef = coef.PriceAmpLnScale;
         double ndist = System.Math.Min(1.0, System.Math.Abs(lnDev) / lnRef);
-        return coef.PriceAmpCenter + (coef.PriceAmpEdge - coef.PriceAmpCenter) * (ndist == 1.0 ? 1.0 : System.Math.Pow(ndist, coef.PriceAmpPower));
+        return coef.PriceAmpCenter + (coef.PriceAmpEdge - coef.PriceAmpCenter) * (ndist == 1.0 ? 1.0 : DetMath.Pow(ndist, coef.PriceAmpPower));
     }
 
     private static double GoodsYAmp(double price, double rp, double demandRaw, double supply, double gap, Coefficients coef, double div, double amp)
     {
         double dev = price / rp;
         double e = coef.PriceElasticity;
-        double eD = demandRaw * System.Math.Pow(dev, -e);
-        double eS = supply == 0 && dev > 0 && dev <= double.MaxValue && e >= 0 && e <= 1 ? supply : supply * System.Math.Pow(dev, e);
+        double eD = demandRaw * DetMath.Pow(dev, -e);
+        double eS = supply == 0 && dev > 0 && dev <= double.MaxValue && e >= 0 && e <= 1 ? supply : supply * DetMath.Pow(dev, e);
         double flow = (eD - eS) / (eD + eS + Eps);
         return (coef.PriceAdjustSpeed * gap + coef.FlowAdjustSpeed * flow) / div * amp;
     }
@@ -272,7 +272,7 @@ public static class MarketFlow
 
     private static double BandT(double price, double rp, double lnFloorPos, double lnCeilPos, out double L, out double u)
     {
-        u = System.Math.Log(System.Math.Max(price, Eps) / rp);
+        u = DetMath.Log(System.Math.Max(price, Eps) / rp);
         L = u >= 0 ? lnCeilPos : lnFloorPos;
         return u / L;
     }
@@ -288,7 +288,7 @@ public static class MarketFlow
             double t2 = P1 * g;
             if (!(t2 >= RW1) || !(t2 > Eps)) return false;
             if (mwFloor > 0 && !(t2 >= mwFloor)) return false;
-            double pe = P1 * System.Math.Pow(g, n);
+            double pe = P1 * DetMath.Pow(g, n);
             if (!(pe < wrp)) return false;
             P = pe; return true;
         }
@@ -297,7 +297,7 @@ public static class MarketFlow
         if (!(t < RW1)) return false;
         double rw2 = RW1 + (t - RW1) * fall;
         if (!(rw2 < wrp)) return false;
-        double p = n == 1 ? rw2 : rw2 * System.Math.Pow(1 + fall * adj, n - 1);
+        double p = n == 1 ? rw2 : rw2 * DetMath.Pow(1 + fall * adj, n - 1);
         if (!(p > Eps) || (mwFloor > 0 && !(p >= mwFloor))) return false;
         P = p; return true;
     }
@@ -306,8 +306,8 @@ public static class MarketFlow
     {
         P = P0;
         if (!(adj > -1) || adj == 0) return false;
-        double u0 = System.Math.Log(System.Math.Max(P0, Eps) / rp);
-        double lnc = System.Math.Log(1 + adj);
+        double u0 = DetMath.Log(System.Math.Max(P0, Eps) / rp);
+        double lnc = DetMath.Log(1 + adj);
         double sg = lnc > 0 ? 1.0 : -1.0;
         if (!(u0 * sg >= 0)) return false;
         double L = sg > 0 ? lnCeil : lnFloor;
@@ -318,7 +318,7 @@ public static class MarketFlow
         {
             x = t + c;
             if (!(x > 0)) return false;
-            xk = System.Math.Pow(x, k); b = 1 + xk; root = System.Math.Pow(b, 1.0 / k);
+            xk = DetMath.Pow(x, k); b = 1 + xk; root = DetMath.Pow(b, 1.0 / k);
             double dt = (x / root - t) / (1.0 / (root * b) - 1);
             t -= dt;
             if (!(System.Math.Abs(dt) > 1e-13)) { conv = !double.IsNaN(t); break; }
@@ -329,7 +329,7 @@ public static class MarketFlow
         SecondOrderCoef(t, c, k, out double rho, out double a);
         if (!(System.Math.Abs(a * e0) < maxCurv)) return false;
         double eh = SecondOrderEh(rho, a, e0, h);
-        double p = rp * System.Math.Exp(sg * L * (t + eh));
+        double p = rp * DetMath.Exp(sg * L * (t + eh));
         if (!(p > 0) || double.IsInfinity(p)) return false;
         P = p;
         return true;
@@ -341,18 +341,18 @@ public static class MarketFlow
     {
         P = P0; atRest = false;
         if (!(u0 >= coef.PriceAmpLnScale) || !(L > Eps)) return false;
-        double eD = demandRaw * System.Math.Pow(P0 / rp, -coef.PriceElasticity);
+        double eD = demandRaw * DetMath.Pow(P0 / rp, -coef.PriceElasticity);
         if (!(Eps < PinnedClosedMaxDeficit * (eD + Eps))) return false;
         double y = GoodsY(P0, rp, demandRaw, supply, gap, coef, div, u0);
         if (!(y > -1)) return false;
-        double c = System.Math.Log(1 + y) / L;
+        double c = DetMath.Log(1 + y) / L;
         double t0 = u0 / L, t = t0, xk = 0, b = 0, root = 0, x = 0;
         bool conv = false;
         for (int it = 0; it < 40; it++)
         {
             x = t + c;
             if (!(x > 0)) return false;
-            xk = System.Math.Pow(x, k); b = 1 + xk; root = System.Math.Pow(b, 1.0 / k);
+            xk = DetMath.Pow(x, k); b = 1 + xk; root = DetMath.Pow(b, 1.0 / k);
             double dt = (x / root - t) / (1.0 / (root * b) - 1);
             t -= dt;
             if (!(System.Math.Abs(dt) > 1e-15)) { conv = !double.IsNaN(t); break; }
@@ -362,7 +362,7 @@ public static class MarketFlow
         if (!(System.Math.Abs(e0) * L < PinnedClosedMaxDev)) return false;
         SecondOrderCoef(t, c, k, out double rho, out double a);
         double eh = SecondOrderEh(rho, a, e0, h);
-        double p = rp * System.Math.Exp(L * (t + eh));
+        double p = rp * DetMath.Exp(L * (t + eh));
         if (!(p > 0) || double.IsInfinity(p)) return false;
         P = p;
         atRest = !(L * (1 - rho) * System.Math.Abs(eh) > PinnedTol);
@@ -381,7 +381,7 @@ public static class MarketFlow
     /// <summary>(1392) 軟らかい帯の 2 次の展開の係数（ServiceClosed と PinnedClosed で共通）＝t の近くの rho（1 刻みの縮み）と a（曲率）。x＝t＋c が正の前提（呼び手が確かめ済み）。</summary>
     private static void SecondOrderCoef(double t, double c, double k, out double rho, out double a)
     {
-        double x = t + c, xk = System.Math.Pow(x, k), b = 1 + xk, root = System.Math.Pow(b, 1.0 / k);
+        double x = t + c, xk = DetMath.Pow(x, k), b = 1 + xk, root = DetMath.Pow(b, 1.0 / k);
         rho = 1.0 / (root * b);
         double s2 = -(k + 1) * (xk / x) / (root * b * b);
         a = s2 / (2 * rho * (1 - rho));
@@ -390,21 +390,21 @@ public static class MarketFlow
     /// <summary>(1392) h 刻み後の差の 2 次の展開（e0＝初めの差・rho・a は SecondOrderCoef）。</summary>
     private static double SecondOrderEh(double rho, double a, double e0, int h)
     {
-        double z = System.Math.Pow(rho, h) * (e0 + a * e0 * e0);
+        double z = DetMath.Pow(rho, h) * (e0 + a * e0 * e0);
         return z - a * z * z;
     }
 
     private static double SoftT(double t, double k, int h)
-        => t / System.Math.Pow(1 + h * System.Math.Pow(System.Math.Abs(t), k), 1.0 / k);
+        => t / DetMath.Pow(1 + h * DetMath.Pow(System.Math.Abs(t), k), 1.0 / k);
 
     internal static double SoftBandLn(double price, double rp, double lnFloorPos, double lnCeilPos, double sharpness)
     {
-        double u = System.Math.Log(System.Math.Max(price, Eps) / rp);
+        double u = DetMath.Log(System.Math.Max(price, Eps) / rp);
         double L = u >= 0 ? lnCeilPos : lnFloorPos;
         if (L <= Eps) return rp;
         double t = u / L;
         double k = sharpness;
         double soft = SoftT(t, k, 1);   // (1392) h=1 の SoftT（1×x は x と同じビット）
-        return rp * System.Math.Exp(L * soft);
+        return rp * DetMath.Exp(L * soft);
     }
 }

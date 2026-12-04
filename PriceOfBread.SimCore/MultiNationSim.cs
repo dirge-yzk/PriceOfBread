@@ -32,7 +32,7 @@ public sealed class MultiNationSim
     /// 旗 0＝州の数で割る（今の形）／旗が正＝票の和で割る（和が正でなければ 0＝比が不正の扱い）。〔履歴 MultiNationSim.cs#3〕
     /// </summary>
     internal static double SilverMeanRatio(bool weighted, double lnSum, int count, double weightedLnSum, double weightSum)
-        => weighted ? (weightSum > 1e-9 ? System.Math.Exp(weightedLnSum / weightSum) : 0) : (count > 0 ? System.Math.Exp(lnSum / count) : 0);
+        => weighted ? (weightSum > 1e-9 ? DetMath.Exp(weightedLnSum / weightSum) : 0) : (count > 0 ? DetMath.Exp(lnSum / count) : 0);
 
     /// <summary>
     /// 2 つの積をそれぞれ非有限・非正なら 0（否定形）にしてから小さい方 （片側が無い州は票なし）。〔履歴 MultiNationSim.cs#4〕
@@ -738,7 +738,7 @@ public sealed class MultiNationSim
                         if (!(mAg.LastDemand > 1e-9 || mAg.LastProduced > 1e-9) || !(mAu.LastDemand > 1e-9 || mAu.LastProduced > 1e-9)) continue;   // 死んだ市場（MarketFlow と同じ条件）は除外
                         double pAg = mAg.Price, pAu = mAu.Price;
                         if (!(pAg > 1e-9) || !(pAu > 1e-9)) continue;   // 否定形＝NaN も除外
-                        double lnRatio = System.Math.Log(pAg / pAu);
+                        double lnRatio = DetMath.Log(pAg / pAu);
                         ratioSum += lnRatio; ratioCnt++;   // 対数平均
                         double dAu = mAu.LastDemand;
                         double wState = demandWeighted ? SilverMinRefWeight(mAg.LastDemand, dAu, refAgW, refAuW) : 1.0;   // wState〔履歴 MultiNationSim.cs#91〕
@@ -1161,11 +1161,11 @@ public sealed class MultiNationSim
         {
             var w2 = sim.World; double t2 = w2.SelfPower?.TradeWeight ?? 1.0;
             double rl2 = w2.Latitude * Math.PI / 180.0, ro2 = w2.Longitude * Math.PI / 180.0;
-            tollCx += Math.Cos(rl2) * Math.Cos(ro2) * t2; tollCy += Math.Cos(rl2) * Math.Sin(ro2) * t2; tollCz += Math.Sin(rl2) * t2;
+            tollCx += DetMath.Cos(rl2) * DetMath.Cos(ro2) * t2; tollCy += DetMath.Cos(rl2) * DetMath.Sin(ro2) * t2; tollCz += DetMath.Sin(rl2) * t2;
             tollTw += t2;
         }
-        double tollClat = tollTw > 1e-9 ? Math.Atan2(tollCz, Math.Sqrt(tollCx * tollCx + tollCy * tollCy)) * 180.0 / Math.PI : 0;
-        double tollClon = tollTw > 1e-9 ? Math.Atan2(tollCy, tollCx) * 180.0 / Math.PI : 0;
+        double tollClat = tollTw > 1e-9 ? DetMath.Atan2(tollCz, Math.Sqrt(tollCx * tollCx + tollCy * tollCy)) * 180.0 / Math.PI : 0;
+        double tollClon = tollTw > 1e-9 ? DetMath.Atan2(tollCy, tollCx) * 180.0 / Math.PI : 0;
         foreach (var cp in Diplomacy.Chokepoints)
         {
             if (!cp.IsOpen || cp.Owner is not { Nation: { } ow } op) continue;

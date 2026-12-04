@@ -652,7 +652,7 @@ public static class Discovery
         }
         if (!(v > 0) || !(cost > 0)) return 0;
         double ratio = v / cost;
-        return ratio > 1.0 ? System.Math.Log(ratio) : 0;
+        return ratio > 1.0 ? DetMath.Log(ratio) : 0;
     }
 
     private sealed class PriceBook(double[] real, bool[] alive, WorldMarket? market, List<Producer>?[] recipes, double selfScale, World buyer, double duty)
@@ -739,8 +739,8 @@ public static class Discovery
         double e = c.PriceElasticity > 0 ? 1.0 / (2.0 * c.PriceElasticity) : 1.0;
         double served = LandFreightServed(w);
         if (!(served > 0)) return cap;
-        double p = System.Math.Pow(1.0 / served, e);
-        double lnCap = System.Math.Log(cap);
+        double p = DetMath.Pow(1.0 / served, e);
+        double lnCap = DetMath.Log(cap);
         return MarketFlow.SoftBandLn(p, 1.0, lnCap, lnCap, c.SoftBandSharpness);
     }
 
@@ -865,7 +865,7 @@ public static class Discovery
         if (used)
         {
             double x = v > 0 && cost > 0 ? v / cost : 0;
-            s = x > 1.0 ? System.Math.Log(x) : 0;
+            s = x > 1.0 ? DetMath.Log(x) : 0;
         }
         if (partsOut is { Length: >= 3 }) { partsOut[0] = people; partsOut[1] = v; partsOut[2] = cost; }
         return new Terms(TermMax * ratio * thick, Saturate(s, c.DiscoveryNeedHalfSite), 0);

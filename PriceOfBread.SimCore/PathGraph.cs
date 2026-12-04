@@ -14,14 +14,14 @@ public static class PathGraph
     private static (double X, double Y, double Z) Unit(double lat, double lon)
     {
         double la = lat * System.Math.PI / 180.0, lo = lon * System.Math.PI / 180.0;
-        double c = System.Math.Cos(la);
-        return (c * System.Math.Cos(lo), c * System.Math.Sin(lo), System.Math.Sin(la));
+        double c = DetMath.Cos(la);
+        return (c * DetMath.Cos(lo), c * DetMath.Sin(lo), DetMath.Sin(la));
     }
 
     private static double ArcKm((double X, double Y, double Z) a, (double X, double Y, double Z) b)
     {
         double d = a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-        return 6371.0 * System.Math.Acos(d > 1 ? 1 : d < -1 ? -1 : d);
+        return 6371.0 * DetMath.Acos(d > 1 ? 1 : d < -1 ? -1 : d);
     }
 
     private static bool ArcInteriorNear(double pLat, double pLon, double aLat, double aLon, double bLat, double bLon, double limitKm)
@@ -31,11 +31,11 @@ public static class PathGraph
         {
             double f = t / (double)(BarrierSamples + 1);
             double dot = a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-            double om = System.Math.Acos(dot > 1 ? 1 : dot < -1 ? -1 : dot);
-            double s = System.Math.Sin(om);
+            double om = DetMath.Acos(dot > 1 ? 1 : dot < -1 ? -1 : dot);
+            double s = DetMath.Sin(om);
             double w1, w2;
             if (s < 1e-9) { w1 = 1 - f; w2 = f; }
-            else { w1 = System.Math.Sin((1 - f) * om) / s; w2 = System.Math.Sin(f * om) / s; }
+            else { w1 = DetMath.Sin((1 - f) * om) / s; w2 = DetMath.Sin(f * om) / s; }
             var q = (X: a.X * w1 + b.X * w2, Y: a.Y * w1 + b.Y * w2, Z: a.Z * w1 + b.Z * w2);
             double n = System.Math.Sqrt(q.X * q.X + q.Y * q.Y + q.Z * q.Z);
             if (n < 1e-12) continue;
@@ -215,10 +215,10 @@ public static class PathGraph
     {
         var a = Unit(lat1, lon1); var b = Unit(lat2, lon2);
         double dot = Math.Clamp(a.X * b.X + a.Y * b.Y + a.Z * b.Z, -1, 1);
-        double w = Math.Acos(dot); if (w < 1e-12) return (lat1, lon1);
-        double sa = Math.Sin((1 - t) * w) / Math.Sin(w), sb = Math.Sin(t * w) / Math.Sin(w);
+        double w = DetMath.Acos(dot); if (w < 1e-12) return (lat1, lon1);
+        double sa = DetMath.Sin((1 - t) * w) / DetMath.Sin(w), sb = DetMath.Sin(t * w) / DetMath.Sin(w);
         double x = sa * a.X + sb * b.X, y = sa * a.Y + sb * b.Y, z = sa * a.Z + sb * b.Z;
-        return (Math.Atan2(z, Math.Sqrt(x * x + y * y)) * 180 / Math.PI, Math.Atan2(y, x) * 180 / Math.PI);
+        return (DetMath.Atan2(z, Math.Sqrt(x * x + y * y)) * 180 / Math.PI, DetMath.Atan2(y, x) * 180 / Math.PI);
     }
 
     private static bool ArcCrossesWater(double lat1, double lon1, double lat2, double lon2)
@@ -247,14 +247,14 @@ public static class PathGraph
         var ua = Unit(a.Lat, a.Lon); var ub = Unit(b.Lat, b.Lon);
         var m = Norm((ua.X + ub.X, ua.Y + ub.Y, ua.Z + ub.Z));
         var n = Norm(Cross3(ua, ub));
-        double half = Math.Acos(Math.Clamp(ua.X * ub.X + ua.Y * ub.Y + ua.Z * ub.Z, -1, 1)) / 2;
+        double half = DetMath.Acos(Math.Clamp(ua.X * ub.X + ua.Y * ub.Y + ua.Z * ub.Z, -1, 1)) / 2;
         double best = double.PositiveInfinity;
         foreach (double f in new[] { 0.5, 1.0 })
             foreach (int sign in new[] { 1, -1 })
             {
                 double th = sign * f * half;
-                var w = Norm((m.X * Math.Cos(th) + n.X * Math.Sin(th), m.Y * Math.Cos(th) + n.Y * Math.Sin(th), m.Z * Math.Cos(th) + n.Z * Math.Sin(th)));
-                double wlat = Math.Atan2(w.Z, Math.Sqrt(w.X * w.X + w.Y * w.Y)) * 180 / Math.PI, wlon = Math.Atan2(w.Y, w.X) * 180 / Math.PI;
+                var w = Norm((m.X * DetMath.Cos(th) + n.X * DetMath.Sin(th), m.Y * DetMath.Cos(th) + n.Y * DetMath.Sin(th), m.Z * DetMath.Cos(th) + n.Z * DetMath.Sin(th)));
+                double wlat = DetMath.Atan2(w.Z, Math.Sqrt(w.X * w.X + w.Y * w.Y)) * 180 / Math.PI, wlon = DetMath.Atan2(w.Y, w.X) * 180 / Math.PI;
                 if (!LandOrCoast(wlat, wlon)) continue;
                 if (ArcCrossesWater(a.Lat, a.Lon, wlat, wlon) || ArcCrossesWater(wlat, wlon, b.Lat, b.Lon)) continue;
                 double km = ArcKm(ua, w) + ArcKm(w, ub);
@@ -292,7 +292,7 @@ public static class PathGraph
     {
         static (double X, double Y, double Z) Cross((double X, double Y, double Z) u, (double X, double Y, double Z) v) => (u.Y * v.Z - u.Z * v.Y, u.Z * v.X - u.X * v.Z, u.X * v.Y - u.Y * v.X);
         static double Dot((double X, double Y, double Z) u, (double X, double Y, double Z) v) => u.X * v.X + u.Y * v.Y + u.Z * v.Z;
-        static double Ang((double X, double Y, double Z) u, (double X, double Y, double Z) v) => Math.Acos(Math.Clamp(Dot(u, v), -1, 1));
+        static double Ang((double X, double Y, double Z) u, (double X, double Y, double Z) v) => DetMath.Acos(Math.Clamp(Dot(u, v), -1, 1));
         p = (0, 0, 0);
         var t = Cross(Cross(a, b), Cross(c, d)); double L = Math.Sqrt(Dot(t, t));
         if (!(L > 1e-12)) return false;

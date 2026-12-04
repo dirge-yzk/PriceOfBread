@@ -86,7 +86,7 @@ public static class PowerAffinity
                 loyalW += loyal;
             }
 
-            double eA = System.Math.Exp(aA) * armyDamp * soldierOrg, eR = System.Math.Exp(aR);
+            double eA = DetMath.Exp(aA) * armyDamp * soldierOrg, eR = DetMath.Exp(aR);
             double d2 = eA + eR;
             if (d2 > 1e-12)
             {
