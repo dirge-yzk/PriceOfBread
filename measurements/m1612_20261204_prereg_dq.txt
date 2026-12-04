@@ -1,0 +1,30 @@
+m1612 事前登録（波185・線 c185dq・(1612)・恒等：高速化の残り 0 の㉖）  2026-12-04  署名: Claude Sonnet 5.5
+基点 0f609d5cd。種類＝恒等（計算を消すだけ）。尾の線。予言 0（結果の変化なし）。他の線との重なり＝dz は Diplomacy.cs に触れない・s2 は触れない（Diplomacy.cs は dq だけ）。
+
+[1] 恒等の線・予言 0
+ 合否＝合流の腕 Z で素の 5 種・計器つき 10 種が m1609 と名乗り行を除いて全行一致（判定: 恒等）。自前の ident は回さない。
+ 浮動小数の和の順を変える物は入れない。S06-090 の和は同じ順（AllPops の昇順で足す）＝旧と新の食い違い 0（紙）。
+
+[2] 入れる物（1 項 1 コミット）
+ a. S06-090 Diplomacy.cs WarCasualties（:2504〜:2525）：同じ w.AllPops() の 2 回の走査を 1 回に。
+    紙：2 回の走査の間にあるのは soldierPop<1e-9 の return・casForce の計算（読むだけ）・Instruments.Casualty（計器の側の表 a[0..2] だけ書く）・CasualtyProbe（既定 null・試験の観測）・w.DiscoveryLossQ（別の配列）への加算。
+    Pop の IsSoldier・Closed・Size・AllPops の中身を書く物は無い（grep 済み）。KillPops は 2 回目の走査の後。
+    和 soldierPop・nobPop は旧と同じ層の順に同じ式で足す。soldiers・officers は旧と同じ並び。早い return（soldierPop<1e-9）の後の挙動は同じ（リストを作るだけで捨てる）。
+ b. S06-091 Diplomacy.cs DiplomacyAI（:1715〜:1763）：Bracket(q,c) を関数の頭で 1 回ずつ配列へ（Powers の添字）。
+    紙：Bracket は RankOf（_rank 辞書）の読みだけ。_rank を書くのは ComputeRanks（:528）だけ＝呼び手は Step :843 と MultiNationSim :123・:453（DiplomacyAI の中から届かない・grep 済み）。
+    輪の中（RaiseTension・EaseTension・WarOutlook・WorthFighting・TryAiSubjugate・Tension・Log）に ComputeRanks への道は無い。Powers の増減は輪の中に無い（旧の foreach が例外になる形）。
+    変わる所が 1 つでもあれば入れない＝0 件で入れる。
+ c. S05-071 Diplomacy.cs DiplomacyAI の AtWar（:1751・:1757）：既存の WarKeySet（(spdip)）を頭で作って引く。
+    紙：Wars の変更点は Wars.Add（AddBelligerent :1539）と Wars.RemoveAt（EndWar :2992）だけ。DiplomacyAI の中で届くのは TryAiSubjugate（国ごとの輪の最後）だけ。
+    内側の輪（Tension 系・RaiseTension・EaseTension・WarOutlook・FrontPush・WorthFighting・Log）は Wars を書かない（grep 済み）。
+    TryAiSubjugate の呼びの直後に組の集合を作り直す＝次の国の輪は新しい Wars を見る。Key は Id の組（Id は国ごとに重ならない・WarKeySet の注と同じ）＝AtWar と同じ真偽。
+    AtWar 本体（:664）と他の呼び手（20 余りの別の関数）は触らない＝他の関数の内側は未着手。
+[2-2] 入れない物：S06-097・S10-049（間で状態が動く）・S05-069・S05-077（(1605) で閉じた）・戦争の機構の中身・Diplomacy.cs の他の行。
+
+[3] 足す試験と突然変異（PriceOfBread.Tests/Dq1612FastPathTests.cs）
+ ・戦死：同じ盤面を 2 つ作り（OneFront と同じ作り）、旧の形（試験の中の 2 回の走査の写し）で期待の和と一覧を作り、WarCasualties の結果（戻り値・兵士と貴族の人口・厭戦・DiscoveryLossQ）とビットで比べる。突然変異＝新しい走査の足す順を逆にする→赤。
+ ・外交の AI：同じ盤面で DiplomacyAI の 1 四半期を回し、同盟の集合・緊張の勾配の結果を旧の形（試験の中で Bracket 都度・AtWar 都度）の期待と比べる……旧の形はエンジンに残さないので、期待は盤面から試験が組む（束・交戦の組の真偽が全ての国の組で Bracket の配列＝都度の Bracket、WarKeySet＝AtWar に一致すること）。突然変異＝配列を輪の途中の値で作る（ランクを書き換える）→赤。
+ ・WriterRatchetTests：触らない（件数の行は動かない予言）。ソースを走査する番人（㉘）：新しい MoneyStock 0・工業化度の読み手 0・route_anchors の鍵の行に触れない（鍵は呼びの行のコード文字列）。
+
+[4] 腕 Z の宣言：--tests-delta は +（Dq1612FastPathTests の本数）。.cost の件数の行は動かない予言。--grown-ok・--added-tables・--cost-allow は 0。秒は測らない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。示せない項は未着手と書いて閉じる（今の所 3 項とも紙で示せた）。
