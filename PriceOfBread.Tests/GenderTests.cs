@@ -29,8 +29,12 @@ public class GenderTests
         var baseline = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent());
         var reformed = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent());
         reformed.World.Policy.WomenRights = WomenRightsLaw.Property;   // 旧支配層の抵抗を近代エリート＋大衆が押し切る（英1870年法）
-        baseline.Run(120);
-        reformed.Run(120);
+        // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走（StartWarmupQuarters）の終わりの頭数で席を置く＝この盤面も最初の StartWarmupQuarters 四半期を旧の割り当て（旗 0）で回し、その後は旗 1 で置いて回す（合計の四半期は同じ）
+        int warm = baseline.World.Coef.StartWarmupQuarters;
+        foreach (var s in new[] { baseline, reformed }) { double f = s.World.Coef.FactorySlots; s.World.Coef.FactorySlots = 0; s.Run(warm); s.World.Coef.FactorySlots = f; }
+        Assert.True(warm > 0 && warm < 120 && !baseline.World.Region.SlotsPlaced);
+        baseline.Run(120 - warm);
+        reformed.Run(120 - warm);
         Assert.True(reformed.World.WomenPropertyLaw, "イギリスで女性財産権の段に到達しない");
         // 法→参加率の配線を直接検証（0.4→0.7＝労働供給の能力+2割）。
         // ※産出・賃金の均衡比較は120四半期の軌道分岐（政治・産業構成の違い）に埋もれて脆いため、機構の検証に留める。

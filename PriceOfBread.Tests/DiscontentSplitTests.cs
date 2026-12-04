@@ -19,7 +19,7 @@ public class DiscontentSplitTests
     private static World Board(double drop, double militancy = 0.1)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
-        sim.Run(8);
+        double fs = sim.World.Coef.FactorySlots; sim.World.Coef.FactorySlots = 0; sim.Run(8); sim.World.Coef.FactorySlots = fs;   // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝盤面を作る四半期を旧の割り当て（旗 0）で回し、旗を戻す（旗 1 では助走なしの置きで最初の月の頭数が席に凍り、GDP と食が細る＝この試験の前提が崩れる）
         var w = sim.World; var c = w.Coef;
         Assert.Equal(0.8, c.WantWeight);   // 手計算のリテラルの前提
         c.ConsciousnessSpeed = 0;

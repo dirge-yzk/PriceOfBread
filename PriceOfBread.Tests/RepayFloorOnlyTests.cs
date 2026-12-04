@@ -19,7 +19,7 @@ public class RepayFloorOnlyTests
     private static World Board(bool ai)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), ai ? new UtilityAgent() : new NullAgent());
-        sim.Run(1);
+        double fs = sim.World.Coef.FactorySlots; sim.World.Coef.FactorySlots = 0; sim.Run(1); sim.World.Coef.FactorySlots = fs;   // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝盤面を作る四半期を旧の割り当て（旗 0）で回し、旗を戻す（旗 1 では助走なしの置きで最初の月の頭数が席に凍り、GDP と食が細る＝この試験の前提が崩れる）
         var w = sim.World;
         w.TaxRate = new Share(0); w.PollTax = 0; w.LandTax = 0; w.ProgressiveTax = 0;
         w.SocialSecurity = 0; w.Pension = ReformLevel.None;

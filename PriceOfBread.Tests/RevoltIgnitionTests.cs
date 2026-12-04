@@ -364,6 +364,7 @@ public class RevoltIgnitionTests
         var coef = new Coefficients { FactionOverwhelmFactor = 1e9, WarDeclareTension = 1e9 };
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()],
                                      seed: 1789, coef: coef);
+        sim.StartWarmup();   // (1602) 盤面の前提（㊴・助走なし）：ゲームと同じ助走（旧の割り当て）の終わりで席を置く（助走なしの置きでは最初の月の頭数が席に凍り GDP が 0.14 落ちて恐慌項が開く）
         sim.Run(8);
         var pw = sim.Nations[0].World;
         Assert.True(pw.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");

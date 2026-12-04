@@ -280,7 +280,7 @@ public static class Territory
         }
         from.CumulativeTradeFlow -= B; from.PopulationDelta -= P;
         if (Instruments.On) Instruments.InheritIntentBefore(from, r, how);
-        foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.StateUnits(pr, from.Coef)); pr.FrozenLandRentPerMonth = null; }
+        foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.StateUnits(pr, from.Coef, r.SlotsPlaced)); pr.FrozenLandRentPerMonth = null; }
         if (Instruments.On) Instruments.InheritIntentAfter(from, r);
         MoneyStock Din = D, Bin = B;
         if (to is not null && to.FxRate != from.FxRate)

@@ -1,0 +1,26 @@
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+namespace PriceOfBread.Tests;
+public class ZzProbeFs(ITestOutputHelper o)
+{
+    [Fact]
+    public void Probe()
+    {
+        foreach (bool js in new[] { false, true })
+        {
+            var s = new Simulation(new Scenario { Seed = 21, Kind = ScenarioKind.France }, new NullAgent());
+            s.Run(8);
+            var w = s.World; var r = w.Region;
+            o.WriteLine($"placed={r.SlotsPlaced} js={js}");
+            if (!js) foreach (var p in r.Producers) if (FactoryEquipment.Eligible(p)) o.WriteLine($" {Catalog.Goods[p.GoodId].Name} sc={p.Scale:G4} hd={p.HeadsLastMonth:G4} out={p.Output:G4} cap={p.Capacity:G4} bk={p.Bankrupt} m={p.SmoothedMargin:G3} f={p.LastInputFill:G3} gate={Discovery.Gate(r,p)}");
+            w.Discovered[Discovery.JointStockRow] = js;
+            r.Pops[r.InvestorPopIndex].SetSavings(1e9);
+            double i0 = r.Industrialization;
+            var st = r.Markets[w.Coef.SteelGoodId]; 
+            o.WriteLine($" steelStock={st.Stock} carry={(r.ConstructionCarryover is null ? -1 : r.ConstructionCarryover[w.Coef.SteelGoodId])}");
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            o.WriteLine($" dInd={r.Industrialization - i0}");
+        }
+    }
+}

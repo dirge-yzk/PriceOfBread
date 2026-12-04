@@ -1,0 +1,57 @@
+# (1602) c183fs フルスイート 1 回目・木 98458e4ce・SKIPINS=1・起動 2026-12-04 10:06:03・同時の重い仕事 1〜2（計器つき 1 種の measure.sh と使い捨ての木の試験）
+# (1426) split suite 木=/d/PoB_work/wt_c183fs HEAD=98458e4ce 2026-12-04 10:06:06
+list-tests Tests(Category!=FullLength)=3179 分け: H1=38 H2=83 I1=365 I2=470 R=2223 分けの和=3179 Tests.Ui=230 和=3409 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=1 失敗!   -失敗:     1、合格:    37、スキップ:     0、合計:    38、期間: 4 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 298 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    82、スキップ:     1、合計:    83、期間: 4 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 244 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 4 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 291 秒
+Tests I2 rc=1 失敗!   -失敗:    15、合格:   455、スキップ:     0、合計:   470、期間: 5 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 324 秒
+Tests R rc=1 失敗!   -失敗:    13、合格:  2209、スキップ:     1、合計:  2223、期間: 6 m 7 s - PriceOfBread.Tests.dll (net10.0) 壁 370 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 370 秒
+  失敗 PriceOfBread.Tests.InstrumentsTests.投げ売りの輪と動詞の個体の食い違いの列が組んだ盤面を数える [1 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 35990075) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 15506869) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 196399) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1916) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 3628) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 73648) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3987332) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2427) [< 1 ms]
+  失敗 PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: False) [4 ms]
+  失敗 PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: True) [11 ms]
+  失敗 PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: True) [5 ms]
+  失敗 PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: False) [4 ms]
+  失敗 PriceOfBread.Tests.FsxTests.国庫が債務を大きく越えても返済は床だけで_残高は負にならない [4 ms]
+  失敗 PriceOfBread.Tests.FsxTests.余剰が国庫を下回る月は余剰で頭打ち_線の読みが非数でも年1パーセントに倒れる [15 ms]
+  失敗 PriceOfBread.Tests.DiscontentSplitTests.闘争度は生活の失望の符号と大きさに依らない [84 ms]
+  失敗 PriceOfBread.Tests.NutritionTests.ギッフェンの創発_肉が高騰すると需要がパンへ流れゲート0では流れない [5 s]
+  失敗 PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない [4 s]
+  失敗 PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない [792 ms]
+  失敗 PriceOfBread.Tests.RevoltIgnitionTests.段3_内戦の最中の親には次の旗が立たず_外征の弱みでも開かない [3 s]
+  失敗 PriceOfBread.Tests.MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る [140 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.制度は発見の2値を読む_特許は革新を株式会社は投資を速める [4 s]
+  失敗 PriceOfBread.Tests.FiscalTests.国債台帳_返し終えつつある国債に残る丸めのズレでは割れず運び忘れでは割れる [48 ms]
+  失敗 PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす [3 s]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.余剰が床より小さい月は余剰で頭打ち [5 ms]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.床が国債を越える盤面でも国債は負にならず返した額は国債ちょうど [5 ms]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: False) [5 ms]
+  失敗 PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: True) [4 ms]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [666 ms]
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   229、スキップ:     0、合計:   230、期間: 1 m 15 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTests.工場の行は置いた棟数を名乗り_合計は財カードの数と一致する [31 ms]
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 11 m 2 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 37・失敗 1・スキップ 0
+trx tests_H2.trx：合計 83・合格 82・失敗 0・スキップ 1
+trx tests_I1.trx：合計 365・合格 365・失敗 0・スキップ 0
+trx tests_I2.trx：合計 470・合格 455・失敗 15・スキップ 0
+trx tests_R.trx：合計 2223・合格 2209・失敗 13・スキップ 1
+trx ui.trx：合計 230・合格 229・失敗 1・スキップ 0
+和：合計 3409・合格 3377・失敗 30・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う;PriceOfBread.Tests.DiscontentSplitTests.闘争度は生活の失望の符号と大きさに依らない;PriceOfBread.Tests.DiscoveryScoreTests.制度は発見の2値を読む_特許は革新を株式会社は投資を速める;PriceOfBread.Tests.FiscalTests.国債台帳_返し終えつつある国債に残る丸めのズレでは割れず運び忘れでは割れる;PriceOfBread.Tests.FsxTests.余剰が国庫を下回る月は余剰で頭打ち_線の読みが非数でも年1パーセントに倒れる;PriceOfBread.Tests.FsxTests.国庫が債務を大きく越えても返済は床だけで_残高は負にならない;PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: False);PriceOfBread.Tests.FsxTests.国庫が線の下の月は年1パーセントの減債のまま(ai: True);PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: False);PriceOfBread.Tests.FsxTests.線を超えた国庫でも返済は年1パーセントの床だけで_余りは国庫に残り_台帳は閉じる(ai: True);PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす;PriceOfBread.Tests.InstrumentsTests.投げ売りの輪と動詞の個体の食い違いの列が組んだ盤面を数える;PriceOfBread.Tests.MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る;PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない;PriceOfBread.Tests.NutritionTests.ギッフェンの創発_肉が高騰すると需要がパンへ流れゲート0では流れない;PriceOfBread.Tests.PlayHarnessTests.工場の行は置いた棟数を名乗り_合計は財カードの数と一致する;PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない;PriceOfBread.Tests.RepayFloorOnlyTests.余剰が床より小さい月は余剰で頭打ち;PriceOfBread.Tests.RepayFloorOnlyTests.床が国債を越える盤面でも国債は負にならず返した額は国債ちょうど;PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: False);PriceOfBread.Tests.RepayFloorOnlyTests.線の上の国庫でも返済は床ちょうどで_余りは国庫に残る(ai: True);PriceOfBread.Tests.RevoltIgnitionTests.段3_内戦の最中の親には次の旗が立たず_外征の弱みでも開かない;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 15506869);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3987332);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2427);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 35990075);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 3628);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 35, declared: 196399);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 73648);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1916)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3409・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-04 10:29:12

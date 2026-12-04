@@ -797,7 +797,7 @@ public sealed class UtilityAgent : INationAgent
                     monthlyBuild += Calendar.PerDayToPerMonth(pr0.ConstructionPayPerDay);
                     monthlyBuild += World.ConstructionMaterialPerMonth(rg0, pr0, w.Coef);
                 }
-                int pw = Math.Max(0, pr0.StateTarget - World.StateUnits(pr0, w.Coef));
+                int pw = Math.Max(0, pr0.StateTarget - World.StateUnits(pr0, w.Coef, rg0.SlotsPlaced));
                 if (pw > 0 && pr0.ConstructionLeft <= 0) { double e0 = NewFacilityOutlayPerMonth(w, rg0, pr0); monthlyBuild += e0 > 0 ? e0 : 0; }
                 pendingRegion[ri0] += pw;
             }
@@ -866,7 +866,7 @@ public sealed class UtilityAgent : INationAgent
             if (bp is null) continue;
             double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp);
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
-            w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef) + 1);
+            w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced) + 1);
             if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer);
             if (bp.ConstructionLeft > 0)
             {
@@ -1127,7 +1127,7 @@ public sealed class UtilityAgent : INationAgent
                         if (pr.BuiltScale > 1e-9 && w.CanSellFactory(ri, pr.GoodId).Ok)
                         {
                             if (Instruments.On) Instruments.FireSaleFired(w, rg, pr);
-                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.StateUnits(pr, w.Coef) - 1)); sold = true; break;
+                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.StateUnits(pr, w.Coef, rg.SlotsPlaced) - 1)); sold = true; break;
                         }
                     }
                     if (sold) break;

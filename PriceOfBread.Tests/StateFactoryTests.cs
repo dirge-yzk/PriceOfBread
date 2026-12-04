@@ -76,7 +76,8 @@ public class StateFactoryTests
         var w = sim.World;
         var p = Steel(w.Regions[0]);
         // 2棟の国営持分を直に置く（建設の時間を待たずに「複数棟から1棟だけ売る」枝を単離する）
-        p.BuiltScale = 2 * w.Coef.FactoryBuildScale;
+        // (1602) 盤面の前提（㉜・旧の単位 1 棟＝FactoryBuildScale に依る）：1 棟＝その州の 1 棟の席（旗 1 の置き済みの州では建設 1 回の席・旗 0 は FactoryBuildScale）
+        p.BuiltScale = 2 * FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[0].SlotsPlaced);
         p.StateTarget = 2;
         p.LastRevenue = 10_000; p.LastCost = 1_000; p.SmoothedMargin = 0.2;   // 黒字（売却の前提）
         w.Regions[0].Pops[w.Regions[0].InvestorPopIndex].SetSavings(1e9);        // 資本家は買える
@@ -260,10 +261,13 @@ public class StateFactoryTests
         static Simulation Make(ulong seed, double subsidy, bool stateOwned)
         {
             var s = Warm(seed);
+            // (1602) 盤面の前提（㉜・旧の規則〈Scale は ScaleMax で上が止まる〉に依る）：旗 1 の置き済みの州の工場の Scale は席（人の単位・ScaleMax を超える）で、建設が席を足して伸びる。
+            //   ＝その工場では国営持分を席そのものに置き、建設が席を足さない盤面（SlotCapitalYears 1e12）で走行中ずっと stateFrac=1 を保つ。旗 0 の道（ScaleMax）は今のまま。
+            if (s.World.Coef.FactorySlots > 0) s.World.Coef.SlotCapitalYears = 1e12;
             foreach (var r in s.World.Regions)
                 foreach (var p in r.Producers)
                 {
-                    if (stateOwned) { p.BuiltScale = s.World.Coef.ScaleMax; p.StateTarget = World.StateUnits(p, s.World.Coef); }
+                    if (stateOwned) { p.BuiltScale = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced) ? p.Scale : s.World.Coef.ScaleMax; p.StateTarget = World.StateUnits(p, s.World.Coef); }
                     p.SubsidyRate = new Share(subsidy);
                 }
             s.Run(4);
@@ -411,7 +415,7 @@ public class StateFactoryTests
         var sim = Warm(2043);
         var w = sim.World;
         var p = Steel(w.Regions[0]);
-        p.BuiltScale = w.Coef.FactoryBuildScale * 2;          // 国営2棟が既に建っている
+        p.BuiltScale = FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[0].SlotsPlaced) * 2;          // 国営2棟が既に建っている（(1602) 1 棟＝その州の 1 棟の席・㉜）
         p.StateTarget = World.StateUnits(p, w.Coef);
         w.SetFactoryTarget(Catalog.SteelId, 1);                            // 全国目標を現在より下へ
         w.StepStateTargets();
