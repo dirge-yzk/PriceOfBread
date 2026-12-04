@@ -1,0 +1,16 @@
+(1627) 線 c189mr 事前登録（恒等・記録だけ・0 の㉞㉟）。基線 9c2b4c61a。
+[1] 恒等の線・予言 0：SimCore・Tests・Tests.Ui・Runner・App・Display は 0 行。足すのは scripts/instruments/c188ca/mut.py・scripts/instruments/c189mr/run_mut.sh・measurements の記録だけ。
+[2] 消す物：なし。残す物：全て。読み手：台本は measurements と scripts の外から読まれない。POB_COEF・SaveGame の名前は足さない。他の線との重なり：sw は FactoryEquipment.cs・ps は Politics.cs・zl は docs/機能の台帳.md＝本線は measurements と scripts だけで重ならない。
+[3] 足す試験：なし。突然変異は使い捨ての木 D:/PoB_work/c189mr_work/mutwt（origin/main の worktree・コミットしない）で当てて戻す。
+ ㉞ 試験 PathGraphBuildEdgesIdentityTests（PathGraph.cs BuildEdges の局所の表）
+  M1 :182 と :205 の km2 = dist[i * n + j] を dist[j * n + i] へ。期待＝緑（DistanceKm は (i,j)・(j,i) でビットが同じ）。(1623) は緑と名乗った。
+  M2 :121 ix = i * n + j を ix = j * n + i へ。期待＝緑（(1623) の名乗り）。
+  M3 :127 blockPath[ix] = bl ? 0 : pk を blockPath[ix] = 0 へ。期待＝赤（失敗 1・(1623) の名乗り）。
+ ㉟ 試験 InstrumentsViTests（写した scripts/instruments/c188vt/mut.py）
+  μA InstrumentsAiBuild.cs の return p is null || !FactoryEquipment.Eligible(p); を return false; へ。期待＝VI4 が赤。
+  μB SelfPlay.cs の AiBuildPick(... oldGr[ri], bestGr[ri]) の引数を逆へ。期待＝VI4 が赤。
+  μC SelfPlay.cs の旗 0 の旧の選びに ReferenceEquals(World.FindFactory(...)) の絞りを足す。期待＝VI5 が赤。
+  比べる先：measurements/m1622_20261205/mutation.txt の赤の表（名・失敗数）。違えば違いを名乗り、どちらが正しいかは書かない。
+ 走査の番人（㉘）：新しい Math.*・MoneyStock・SimCore の変更なし＝書き換える件数の予言 0。
+[4] 合流の腕 Z：SimCore・Tests が 0 行なので IL の門で足りる（本線は腕を要さない）。
+[5] 期待と違う結果は記録の先頭へそのまま書く（直さない）。
