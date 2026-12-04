@@ -1,0 +1,7 @@
+# (1621) c188vb 突然変異の表（使い捨ての木の BuildFillOutsideTests の trx）
+mu0 旗の既定 0	W1=赤	W2=赤	W3=赤	W4=赤	W5=赤	旗BuildSeesVacancyは既定1=赤	（6 本）
+mu1 器の外に掛けない（(1614) の式へ）	W1=赤	W2=緑	W3=赤	W4=赤	W5=赤	旗BuildSeesVacancyは既定1=緑	（6 本）
+mu2 u を 1−u	W1=赤	W2=緑	W3=赤	W4=赤	W5=赤	旗BuildSeesVacancyは既定1=緑	（6 本）
+mu3 上流の口だけ戻す	W1=緑	W2=緑	W3=緑	W4=緑	W5=赤	旗BuildSeesVacancyは既定1=緑	（6 本）
+mu4 器の中も能力の埋まり	W1=緑	W2=赤	W3=緑	W4=緑	W5=緑	旗BuildSeesVacancyは既定1=緑	（6 本）
+mu5 能力 0 を 0 へ倒す	W1=緑	W2=緑	W3=緑	W4=赤	W5=緑	旗BuildSeesVacancyは既定1=緑	（6 本）
