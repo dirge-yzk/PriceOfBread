@@ -55,8 +55,20 @@ public static class PolicyPreferences
         public readonly double[] LandBase;
         public readonly double ClergyToIncome0;
         public readonly double CutRhoToIncome0;
-        public Profile(double[] pw, double[] we, double[] re, double[] inc, double[] po, double[] old, double sr, double nominalGdp, double lordRentToIncome, double[] landBase, double clergyToIncome0 = 0.0, double cutRhoToIncome0 = 0.0)
-        { Power = pw; Wealth = we; Rent = re; Income = inc; Poll = po; Old = old; StateRevenue = sr; NominalGdp = nominalGdp; LordRentToIncome = lordRentToIncome; LandBase = landBase; ClergyToIncome0 = clergyToIncome0; CutRhoToIncome0 = cutRhoToIncome0; }
+        private readonly MilCell? _mil;   // (1604) S04-048 大衆の闘争度の平均＝Profile の寿命の中で最初に読まれた時に 1 回だけ求める作業の値（セーブに載せない・Build ごとに作り直す）
+        public Profile(double[] pw, double[] we, double[] re, double[] inc, double[] po, double[] old, double sr, double nominalGdp, double lordRentToIncome, double[] landBase, double clergyToIncome0 = 0.0, double cutRhoToIncome0 = 0.0, MilCell? mil = null)
+        { Power = pw; Wealth = we; Rent = re; Income = inc; Poll = po; Old = old; StateRevenue = sr; NominalGdp = nominalGdp; LordRentToIncome = lordRentToIncome; LandBase = landBase; ClergyToIncome0 = clergyToIncome0; CutRhoToIncome0 = cutRhoToIncome0; _mil = mil; }
+        public double MassMilitancy(World w) => _mil is { } m ? m.Get(w) : Politics.AvgMassMilitancy(w);
+    }
+
+    internal sealed class MilCell
+    {
+        private double _v; private bool _has;
+        internal double Get(World w)
+        {
+            if (!_has) { _v = Politics.AvgMassMilitancy(w); _has = true; }
+            return _v;
+        }
     }
 
     internal static double AvgUnemployment(World w)
@@ -85,7 +97,7 @@ public static class PolicyPreferences
         double stress = w.FiscalEnabled
             ? PoliticalQuantities.Clamp01((1.0 - w.FiscalFundingRatio.Value) + (ngdp > 1e-9 ? System.Math.Min(1.0, Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(new MoneyPerMonth(ngdp))).Value) : 0))
             : 0;
-        return new Profile(power, wealth, rent, income, poll, old, 0.5 + stress, ngdp, lordRentToIncome, landBase, clergyToIncome0, cutRhoToIncome0);
+        return new Profile(power, wealth, rent, income, poll, old, 0.5 + stress, ngdp, lordRentToIncome, landBase, clergyToIncome0, cutRhoToIncome0, new MilCell());
     }
 
     internal static double IntermediaryKeepShare(World w)
@@ -229,11 +241,11 @@ public static class PolicyPreferences
             case PolicyAxis.CornLaws:
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (trad ? 0 : 1.0);
             case PolicyAxis.LaborUnion:
-                double unionConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, Politics.AvgMassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double unionConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
                 return mass ? 1.0 : -0.5 + unionConc;
             case PolicyAxis.ShorterHours:
             case PolicyAxis.ChildLabor:
-                double hoursConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, Politics.AvgMassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double hoursConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
                 return mass ? -1.0 : modern ? 1.0 - hoursConc : 0;
             case PolicyAxis.Coercion:
             case PolicyAxis.ConscriptionLaw:
@@ -326,7 +338,7 @@ public static class PolicyPreferences
             case PolicyAxis.MigrantNativeSuffrage:
                 return trad ? -1.0 : modern ? 1.0 : 0;
             case PolicyAxis.Suffrage:
-                double threat = Politics.AvgMassMilitancy(w) * w.Coef.SuffrageConcession;
+                double threat = e.MassMilitancy(w) * w.Coef.SuffrageConcession;
                 var suf = back && a == PolicyAxis.Suffrage && w.Suffrage > Suffrage.None ? w.Suffrage - 1 : w.Suffrage;   // (1323) ColonialSuffrage は自分の段を読まない
                 return trad ? -1.0 + threat
                      : modern ? (suf < Suffrage.Census ? 1.0 : -1.0 + threat)

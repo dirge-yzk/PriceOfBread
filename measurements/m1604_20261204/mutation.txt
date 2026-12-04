@@ -1,0 +1,4 @@
+D:\PoB_work\wt_c183hg\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c183hg\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_c183hg\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_c183hg\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  失敗 PriceOfBread.Tests.PopScanTests.Profileの闘争度は素の走査とビット一致しBuildごとに作り直す [773 ms]
+   Assert.NotEqual() Failure: Values are equal
