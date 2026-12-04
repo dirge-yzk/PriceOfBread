@@ -10,7 +10,8 @@ internal static class FactoryEquipment
     // === (1587) c180fv 旗 FactorySlots：工場の器（旗 1 の道・既定 0）。Scale＝席の数・能力＝席の労働÷素の l×倍率 ===
 
     /// <summary>旗 1 で席の置きが済んだ州（置きの前の月は今の式のまま）。</summary>
-    internal static bool SlotsActive(Coefficients c, Region r) => c.FactorySlots > 0 && c.RecipeEquipment > 0 && r.SlotsPlaced;
+    internal static bool SlotsActive(Coefficients c, Region r) => SlotsActive(c, r.SlotsPlaced);
+    internal static bool SlotsActive(Coefficients c, bool placed) => c.FactorySlots > 0 && c.RecipeEquipment > 0 && placed;
 
     /// <summary>労働の投入の素の量 l（電化で減る前）。電化は倍率と労働の買いの側で既に効くので、能力は素の l で割る（3 重にしない）。無ければ表の値。</summary>
     internal static double RawLabor(Producer s)

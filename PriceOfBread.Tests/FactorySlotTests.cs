@@ -184,6 +184,43 @@ public class FactorySlotTests
         Assert.Equal(0.0, zs[0].Scale, 12);
     }
 
+    /// <summary>(1602) ③ (δ)：旗 1 の置き済みの州で国営の目標の動詞 +1 が 1 棟を建てる。完成で BuiltScale と Scale が 1 棟の席だけ増える
+    /// （1 棟の席＝国営の建設の費用÷(κ×席の年の付加価値)＝FactorySpec の費用÷(1.5×7÷0.5×0.31×12)＝試験が手で数える・束の参照の費用は B と打ち消し合う）。
+    /// 棟数（World.StateUnits）とカウンターの国営の数（FactoryCounter.State）が同じだけ 1 増え、目標＝棟数。</summary>
+    [Fact]
+    public void T10_旗1の置き済みの州で国営の目標の動詞の1が1棟の席を建てる_棟数はカウンターと同じ()
+    {
+        var sim = Make(53, 1); var w = sim.World;
+        sim.Run(1);
+        int tried = 0;
+        foreach (var r in w.Regions.Where(x => x.SlotsPlaced))
+        {
+            int ri = w.Regions.IndexOf(r);
+            foreach (var g in r.Producers.Where(p => FactoryEquipment.Eligible(p) && p.Scale > 0 && !p.Bankrupt && Discovery.Gate(r, p) > 0).Select(p => p.GoodId).Distinct().ToList())
+            {
+                var p = World.FindFactory(r, g);
+                if (p is null || !FactoryEquipment.Eligible(p) || p.ConstructionLeft > 0) continue;
+                tried++;
+                int units0 = World.StateUnits(p, w.Coef), st0 = w.FactoryCounter(g).State;
+                double built0 = p.BuiltScale, scale0 = p.Scale;
+                w.SetTreasuryRaw(1e9);
+                if (!w.SetStateTarget(ri, g, units0 + 1) || !(p.ConstructionLeft > 0)) continue;
+                p.ConstructionLeft = 1e-12;   // 盤面：工事の残りを 1 日で終わる量に置く（進み方の式は読まない）
+                w.StepConstruction(1);
+                Assert.True(p.ConstructionLeft <= 0, "工事が完成していない");
+                double unit = Catalog.FactorySpec(g).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0));
+                Assert.True(unit > 10 * w.Coef.FactoryBuildScale, $"1 棟の席が旧の 0.5 と見分けられない {unit}");
+                Assert.Equal(unit, p.BuiltScale - built0, 6);
+                Assert.Equal(unit, p.Scale - scale0, 6);
+                Assert.Equal(units0 + 1, World.StateUnits(p, w.Coef));
+                Assert.Equal(st0 + 1, w.FactoryCounter(g).State);
+                Assert.Equal(World.StateUnits(p, w.Coef), p.StateTarget);
+                return;
+            }
+        }
+        throw new Xunit.Sdk.XunitException($"着工できる州と財が無い（試した {tried}）");
+    }
+
     [Fact]
     public void T7_旗1で1四半期回すと置きが済み_能力は席の式_保存則と型のセーブの往復()
     {

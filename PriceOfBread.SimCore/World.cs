@@ -1557,8 +1557,8 @@ public sealed class World
                 // （BuildFactory を直に呼ぶ経路＝テスト/Runner も同じ扱いになる＝1箇所で閉じる）。
                 if (p.ConstructionLeft <= 1e-9)
                 {
-                    p.ConstructionLeft = 0; p.BuiltScale += Coef.FactoryBuildScale;
-                    if (Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(p)) { p.Scale += Coef.FactoryBuildScale; }   // EquipmentCompleted〔履歴 World.cs#242〕
+                    double unitSeats = FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced); p.ConstructionLeft = 0; p.BuiltScale += unitSeats;   // (1602) ③ 旗 1 の置き済みの州は民間と同じ値段の席・旗 0 は FactoryBuildScale
+                    if (Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(p)) { p.Scale += unitSeats; }   // EquipmentCompleted〔履歴 World.cs#242〕
                     p.StateTarget = Math.Max(p.StateTarget, StateUnitsOf(p, r));
                     if (Instruments.On) Instruments.FacilityCompleted(this, r, p);   // FacilityCompleted〔履歴 World.cs#243〕
                 }
@@ -1989,19 +1989,22 @@ public sealed class World
         // 人工的なクールダウンは要らない）。〔履歴 World.cs#287〕
         if (Coef.SoeSaleMilitancyCeil > 0 && r.Pops[r.InvestorPopIndex].Militancy > Coef.SoeSaleMilitancyCeil)
             return (false, 0, "資本家が政府に不満");
-        double price = UnitSalePrice(p, profit);
+        double price = UnitSalePrice(p, profit, r.SlotsPlaced);
         if (r.Pops[r.InvestorPopIndex].Savings.Value < price) return (false, price, "資本家の資金不足");   // 育っていないと買えない
         return (true, price, "売却可");
     }
 
     /// <summary>払い下げ1棟ぶんの買取価格＝年間利益×<see cref="Coefficients.SoeSaleYears"/>×（1棟／国営持分）。
     /// 1棟＝<see cref="Coefficients.FactoryBuildScale"/>（建設1回で増える容量）＝カウンター1カウントと同じ単位。
-    /// 国営持分が1棟以下なら比＝1＝丸ごと＝旧「全部売り」と同額（単棟しか建てていない世界では従来と厳密に同じ）。</summary>
-    private double UnitSalePrice(Producer p, double profit)
+    /// 国営持分が1棟以下なら比＝1＝丸ごと＝旧「全部売り」と同額（単棟しか建てていない世界では従来と厳密に同じ）。
+    /// (1602) ③ 旗 1 の置き済みの州：1 棟＝<see cref="FactoryEquipment.UnitSeats"/>・利益は国の取り分（<see cref="StateProfitShare"/>）だけ（工場の利益は民間の席の分を含む）。</summary>
+    private double UnitSalePrice(Producer p, double profit, bool placed)
     {
-        double unit = Coef.FactoryBuildScale > 1e-9 ? Math.Min(Coef.FactoryBuildScale, p.BuiltScale) : p.BuiltScale;
+        double us = FactoryEquipment.UnitSeats(p, Coef, placed);
+        double unit = us > 1e-9 ? Math.Min(us, p.BuiltScale) : p.BuiltScale;
         double frac = p.BuiltScale > 1e-9 ? PoliticalQuantities.Clamp01(unit / p.BuiltScale) : 1.0;
-        return Calendar.PerMonthToPerYear(profit) * Coef.SoeSaleYears * frac;
+        double price = Calendar.PerMonthToPerYear(profit) * Coef.SoeSaleYears * frac;
+        return FactoryEquipment.SlotsActive(Coef, placed) ? price * StateProfitShare(p) : price;
     }
 
     /// <summary>
@@ -2015,7 +2018,7 @@ public sealed class World
         var r = Regions[regionIndex];
         var p = FindFactory(r, goodId)!;
         Transfer((this, [r.Pops[r.InvestorPopIndex]]), (this, null, null), price, TreasuryCat.StateFactory);   // 買えることは CanSellFactory が確かめた）〔履歴 World.cs#290〕
-        p.BuiltScale = Math.Max(0, p.BuiltScale - Coef.FactoryBuildScale);   // 1棟ぶん民営化（残る棟は国営のまま）
+        p.BuiltScale = Math.Max(0, p.BuiltScale - FactoryEquipment.UnitSeats(p, Coef, r.SlotsPlaced));   // 1棟ぶん民営化（残る棟は国営のまま）
         if (p.BuiltScale <= 1e-9) { p.BuiltScale = 0; p.SubsidyRate = default; }   // 売り切った時だけ補助金も外れる（旧挙動と同値）
         p.StateTarget = Math.Min(p.StateTarget, StateUnitsOf(p, r));
         return true;
