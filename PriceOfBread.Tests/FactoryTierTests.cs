@@ -32,6 +32,10 @@ public class FactoryTierTests
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         double base0 = sim.World.BaseMoney.Value;
         sim.Run(40);
+        // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅く、40 四半期では州 0 の着工の採算が床の下＝床の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存の検査は同じ
+        int extra = 0;
+        while (World.ConstructionAfford(sim.World, sim.World.Regions[0]) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
+        Assert.True(World.ConstructionAfford(sim.World, sim.World.Regions[0]) >= sim.World.Coef.FactoryStartAffordFloor, $"前提：建材の値段が着工の床の上に戻らない（{extra} 四半期）");
         Assert.True(sim.World.BuildFactory(0, Catalog.SteelId), "着工できない＝テスト前提の破れ");
         var ex = Record.Exception(() => sim.Run(60));   // §11.6（保存・非負・財収支）が全ティックで保持
         Assert.Null(ex);
@@ -48,6 +52,9 @@ public class FactoryTierTests
         var sim = new Simulation(Fr(2025, 1.0, 1_000_000), new NullAgent());   // 重工業の建設費は素材相場依存＝厚い国庫（既存の国営工場テストと同じ前提）
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         sim.Run(40);
+        // (1606) ㊴ 盤面の前提（軌道に依る）：〈平常の相場〉の時点まで進める（最大 20・旗 SlotWear 0 では 0 回）。判定の 3 点（価格だけで決まる・拒否は副作用を残さない・相場が戻れば着工できる）は同じ
+        int extra = 0;
+        while (World.ConstructionAfford(sim.World) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
         var w = sim.World;
         var r = w.Region;
         var c = w.Coef;
