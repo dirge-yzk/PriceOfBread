@@ -1,0 +1,21 @@
+(1604) c183hg 事前登録（恒等の線・予言 0）  基点 766842b97
+[1] 恒等の線。挙動を変えない。予言 0（成績表の差 0・.cost の件数の差 0）。
+  S04-048 入れる：PolicyPreferences.Profile に大衆の闘争度の平均（Politics.AvgMassMilitancy）を、Profile の寿命の中で最初に読まれた時に 1 回だけ求める作業の値として持つ（MilCell・セーブに載せない・Build ごとに作り直す）。
+    Pref の :232・:236・:329（旧は呼びごとに全 POP を走査）がそれを読む。:337 の Politics の呼びは Profile を持たない＝今のまま。
+    足す順：同じ関数 Politics.AvgMassMilitancy(w) を同じ盤面で呼ぶ＝1 回目の値は旧の呼びと同じ式・同じ順（POP の列の順・mil+=Militancy*Size）。浮動小数の順は変えない。
+    旧と新が食い違い得る唯一の条件：同じ Profile の寿命の中で POP の Militancy が書かれる時。Profile の寿命＝Government.Step の PrefShare（:149〜）と 1 回の Stance/SupportBreakdown。
+      闘争度の書き手（Colonial.cs:51・Diplomacy.cs:2009/2018/2667/2973・Fiscal.cs:125・Military.cs:261/262・Politics.cs:141/184/469/678・Privileges.cs:91）を grep：Government.cs は上のどれも呼ばない（grep で 0）。Profile の他の和（富・地代など）も同じ前提で既に使い回している。
+    減る秒の予言：Pref の闘争度の走査は 1 回の NetSupport で勢力 3＋政党 3 回（労働組合・労働時間・参政権の軸のみ）が 1 回に。四半期の政治の段の小さな部分＝0.1〜0.5 秒〈推〉・計器つき 10 種の差は揺れの内。
+  S04-049：未着手のまま残す。関税の州走査・軍需と阿片の産出の比・慣習の地代は、Profile へ寄せると Build ごとに（使わない軸でも）走査が増える。足す順は同じにできるが、遅延にすると欄が 3 つ増え、利得は州の数の走査＝0.1 秒未満〈推〉。割に合わないので閉じず〈未着手〉。
+  S05-069／S05-077：紙で閉じる（入れない）。
+    Hegemon（Diplomacy.cs:1027）の入力：Powers の GdpPerMonth と Military（書き手は SyncGdp 行 :750・:755 の四半期の同期だけ）・ColonyMass（ColonyList の中身と植民地格の州の人口と ColonyUnitPop）・DependentsOf（従属の関係）。
+    呼び：:716（月の歩）・:1712（DiplomacyAI）・:1598（AllyJoinThreshold←SideMilitary←:1289/:1403/:2088/:2157 と JoinAllies）。
+    歩の中で中身が変わる所：ColonyList の Add/Remove/Clear（Diplomacy.cs:2012・2038・2668・MultiNationSim.cs:145・1024）＝戦争の結末と植民地の移転・植民地格の変わり（Territory.cs:234〜249 の Tier 書き換え・移転州）・州の人口の移動（Territory の MoveRegion・経済の段）・従属の成立と解消（屈服・離反・清算）。
+    これらは SideMilitary を呼ぶ同じ歩（戦争の結末・講和・離反の判定）の中で起き、Territory.cs は他の線の持ち主＝無効化を全てに掛けられない。作業の値を歩の頭で配る形は、歩の中に中身が変わる所があるので示せない＝閉じる。ident_line の〈10 か所超〉の注と同じ結論。
+[2] 消す物：無し（Pref の 3 行の呼びを e.MassMilitancy(w) に置換）。残す物：Politics.AvgMassMilitancy（他に読み手 ArmyShape.cs:171・CrownParliament.cs:44/78・Diplomacy.cs:1288/1293・Politics.cs:337・SelfPlay.cs:445/972・World.cs:1724）。POB_COEF・SaveGame の名前：触れない（新しい欄は Profile の readonly と作業の値＝セーブに載らない）。
+  他の線との重なり：fs は World.cs の別行・SelfPlay.cs:800/869/1130・Territory.cs:283 のみ。ig は Instruments/。PolicyPreferences.cs・Politics.cs・Diplomacy.cs は c183hg だけ（指示の持ち主表）。
+[3] 足す試験：PopScanTests.Profileの闘争度は素の走査とビット一致しBuildごとに作り直す（Profile の欄＝素の入れ子の式とビット一致・Pref の 3 軸が旧の式の写しとビット一致・盤面を変えて Build し直すと新しい値）。
+  突然変異：MilCell を Build をまたいで共有する（作り直しを外す）＝その試験が赤（measurements/m1604_20261204/mutation.txt）。
+  ソースを走査する番人（㉘）：触る行は PolicyPreferences.cs・PopScanTests.cs だけ。IndustrializationReader の許可表・new MoneyStock( の件数・route_anchors・WriterRatchetTests の宣言の表は触れない＝件数の書き換えの予言は 0。--tests-delta 1（試験 +1）。
+[4] 合流の腕 Z の宣言：--tests-delta 1。--grown-ok・--added-tables・--cost-allow は無し（.cost の件数の差 0・DiploHegemonScans は束ねないので変わらない）。素の 5 種・計器つき 10 種が m1597 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ S04-048 を外して報告。
