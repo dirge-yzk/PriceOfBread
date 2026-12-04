@@ -1,0 +1,32 @@
+(1620) 合流（波187）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+基点 0d8a89a3d（main＝origin/main・fetch で確かめた）。基線 m1617（M 219.5・S11 220.1・素 219.4 秒・NG ng1617_20261204 97 件）。INSRAW＝D:/PoB_work/keep_1617/base_ins・a11＝E:/PoB_work/keep_1617/a11・n1＝E:/PoB_work/keep_1613/n1。
+
+[1] merge の順と衝突
+- 恒等 c187vi（4b114a270・計器の列と注・試験 +3）→ 挙動 c187dm（15ca5ddbd・DetMath・旗なし・この題の 1 回目・試験 +9）。
+- 触るファイルの重なり：Coefficients.p04_trade.cs だけ（vi＝:25 の注・dm＝:44 の 1 行）＝離れた行＝衝突 0 と予言。SelfPlay.cs・InstrumentsFslot.cs・InstrumentsAiBuild.cs は vi だけ。WriterRatchetTests は dm だけ。
+- 消す名（★(773)）：2 本とも消す公開名なし（削除の行は全て同じ名の書き換え）＝grep の当たり 0 と予言。
+- App・Display・Runner は 2 本とも 0 行。
+- vi が SimCore に足す行に 8 関数・"R"・MathF は無い（dm の反証役 v の (7)）＝合わせた木で dm の番人 G1・G2 は緑と予言。
+
+[2] 試験の数
+- 合わせた木：Category!=FullLength 3444 +3（vi の VI1〜VI3）+9（dm の DetMathTests G1〜G7）＝3456・FullLength 7。
+- ⓪ のフルスイート（合わせた木・単独・SKIPINS=1）は失敗 0 と予言。dm の WriterRatchetTests の 4 行は dm の木の実測（vi は計器だけ＝件数を動かさない〈推〉）。
+- 外れうる所：vi の VI1〜VI3 は盤面を試験の中で置く＝DetMath で値が末尾 1 ビット動いても判定は変わらない〈推〉。
+
+[3] 腕 Z（恒等の判定）
+- 木＝vi を入れた後・dm を入れる前の merge のコミット（detached の使い捨ての木 wt_m1620z・push しない）。
+- 宣言：--grown-ok fslot_s,aib_s --tests-delta 3 --saveleak --ng（vi の事前登録 [4]・dm は腕 Z の外＝宣言なし）。段は stage.py が決める（vi が SimCore/Instruments に触る＝段 2 の見込み）。PRUNE=1。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1617 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の表は fslot_s と aib_s の列の足しのほかバイト一致（既知の揺れ burscan_s・clock_s・dep_s の callerLine）・NG 97 新 0 外 0・試験 3447・FullLength 7。
+  - 外れうる所：SelfPlay.cs の行のずれによる呼んだ行の鍵（dep_s の callerLine は KNOWN＝通る・他の CallerLineNumber の表なら不一致）。
+
+[4] 空きと腕の順（腕の前に決める）
+- 空き（00:38 に shutil で測った）D: 86.7GB・E: 58.5GB。腕 Z 段 2 の生と M の全表はそれぞれ 約 33GB・S11（102 表）約 18GB。
+- 床〈35GB＋量〉：腕 Z（D:）＝68 ≦ 86.7・M は D: でも E: でも腕 Z と同時には床に届かない（D: 残り約 54・E: 58.5 < 68）＝**腕 Z と M を同時に起こせない（合流の台本 ② と食い違う＝記録の先頭に名乗る）**。
+- 順：⓪（単独）→ 腕 Z（D:）と S11（E:・35＋18＝53 ≦ 58.5）を同時 → 腕 Z の判定の後に腕 Z の生を消して M（D:）と素の 5 種を同時。
+
+[5] 合わせた木の M（計器つき 10 種・D:）と S11（種 11〜20・102 表・E:）・素の 5 種
+- 保留にする物（作者のセッションの段⑤＝作者 2026-12-03「それでよい」で推奨を採った）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤（⓪）・推定の計算量＞248.5 秒。予言＝0（dm の 1 種は破綻 0・異常 0）。
+- 推定の計算量：.cost は件数×単価＝数学の関数の遅さは乗らない。M・S11・素とも 212〜228 秒（世界の揺れの内）と予言。dm の壁時計の比（CPU 1.028・静かな時の壁 1.040）は記録で、余りの読みは 29.0−6.1＝約 22.9 秒（壁で読めば 29.0−8.8＝約 20.2 秒）を並べて書く。
+- 成績表は m1617 と多くの行が違う（世界がビットで変わる）＝dm の rowdiff.py で M・S11・素の行の一致を数える（記録・P1＝一致は少ない）。tabcmp.py は記録。
+- 記録の段（採否に使わない・外れは記録の先頭）：空洞化 1/10 未満 0〜3 件（件ごとに基線の同じ種と州で振り分ける）・1/4 未満は記録。NG：M 80〜125 件。英の国債の不履行の種：M・S11 とも 0〜1/10。1 四半期 100 倍・名目 GDP 0 の続き・ハーネス不合格は記録の先頭。
+- vi の計器の初読み（記録）：合わせた木の M の aib_s で pickDiff÷pickRegions と newOutside÷pickRegions を出す（旗 BuildSeesVacancy は 1＝pickDiff は正と予言・点の値は予言しない）。
