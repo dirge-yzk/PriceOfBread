@@ -116,7 +116,7 @@ public static class Government
         {
             int fronts = CountOpenFronts(w, p);
             if (Instruments.On) Instruments.PushFronts(w, fronts);
-            if (fronts > 1) w.PoliticalPushBudget = Math.Pow(1.0 / fronts, c.PoliticalBudgetGate);
+            if (fronts > 1) w.PoliticalPushBudget = DetMath.Pow(1.0 / fronts, c.PoliticalBudgetGate);
         }
 
         w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w);
@@ -289,7 +289,7 @@ public static class Government
         double power = w.Coef.MandateOverStockLegitPower;
         if (!(power > 0)) return false;
         double avail = w.Legitimacy - w.MandateSpentNew;
-        return w.MandateSpent <= 0 && avail > 0 && cost <= Math.Pow(avail, power);
+        return w.MandateSpent <= 0 && avail > 0 && cost <= DetMath.Pow(avail, power);
     }
 
 

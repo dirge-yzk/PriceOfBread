@@ -9,10 +9,10 @@ public static class Geo
         const double R = 6371.0;
         double dLat = (lat2 - lat1) * System.Math.PI / DegToRadDivisor;
         double dLon = (lon2 - lon1) * System.Math.PI / DegToRadDivisor;
-        double a = System.Math.Sin(dLat / 2) * System.Math.Sin(dLat / 2)
-                 + System.Math.Cos(lat1 * System.Math.PI / DegToRadDivisor) * System.Math.Cos(lat2 * System.Math.PI / DegToRadDivisor) * System.Math.Sin(dLon / 2) * System.Math.Sin(dLon / 2);
+        double a = DetMath.Sin(dLat / 2) * DetMath.Sin(dLat / 2)
+                 + DetMath.Cos(lat1 * System.Math.PI / DegToRadDivisor) * DetMath.Cos(lat2 * System.Math.PI / DegToRadDivisor) * DetMath.Sin(dLon / 2) * DetMath.Sin(dLon / 2);
         a = PoliticalQuantities.Clamp01(a);
-        return R * 2 * System.Math.Atan2(System.Math.Sqrt(a), System.Math.Sqrt(1 - a));
+        return R * 2 * DetMath.Atan2(System.Math.Sqrt(a), System.Math.Sqrt(1 - a));
     }
 
 

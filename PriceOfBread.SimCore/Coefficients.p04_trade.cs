@@ -39,7 +39,7 @@ public sealed partial class Coefficients
         if (!(cpuRef > 1e-9) || !(FactoryBuildPriceCeil > 1e-9)) return 1.0;
         double ratio = cpuNow / cpuRef;
         if (!(ratio >= 0)) return 1.0;
-        return 1.0 / (1.0 + System.Math.Pow(ratio / FactoryBuildPriceCeil, FactoryBuildAffordSteep));
+        return 1.0 / (1.0 + DetMath.Pow(ratio / FactoryBuildPriceCeil, FactoryBuildAffordSteep));
     }
     public double FactoryBuildPriceGateScale = 1.0;   // 工事の進捗と素材需要の採算ゲートを軍需の PriceAfford と同じ式で混合（1＝旧恒等・0＝価格を見ずに工事が進み素材を相場で買う＝需要が立つので生産と輸入が応える）
     public double FactoryBuildProgress(double cpuNow, double cpuRef, double priceLevel)

@@ -278,7 +278,7 @@ public static partial class Instruments
         var (tE, _) = S2Tech(r, c);
         double rural = 0;
         foreach (var p in r.Pops) if (!p.IsUrban) rural += p.Size;
-        double landF = r.ArableLand >= 1e8 ? 1.0 : System.Math.Min(1.0, System.Math.Pow(r.ArableLand / System.Math.Max(1.0, rural), c.LandDiminishExponent));   // Territory.LandFactor の式の写し
+        double landF = r.ArableLand >= 1e8 ? 1.0 : System.Math.Min(1.0, DetMath.Pow(r.ArableLand / System.Math.Max(1.0, rural), c.LandDiminishExponent));   // Territory.LandFactor の式の写し
         var st = new List<S3Staple>(8);
         foreach (var gd in Catalog.Goods)
         {

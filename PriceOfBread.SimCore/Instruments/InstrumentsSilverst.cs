@@ -63,7 +63,7 @@ public static partial class Instruments
         SilverstEnd(sim, frozen, sk.Seq);
     }
 
-    static double SilverstRel(double lnSum, double wSum, double refRatio) => wSum > 0 && refRatio > 1e-9 ? Math.Exp(lnSum / wSum) / refRatio : double.NaN;
+    static double SilverstRel(double lnSum, double wSum, double refRatio) => wSum > 0 && refRatio > 1e-9 ? DetMath.Exp(lnSum / wSum) / refRatio : double.NaN;
     static double SilverstShare(double part, double wSum) => wSum > 0 ? part / wSum : double.NaN;
 
     /// <summary>注入の直後：計器が自分で全州を走査し、silverst_s の行を溜め、集計を返す。</summary>
@@ -73,7 +73,7 @@ public static partial class Instruments
         var ag = new SilverstAgg();
         double refAg = Catalog.RefPrices[Catalog.SilverId], refAu = Catalog.RefPrices[Catalog.GoldOreId];
         double refRatio = refAu > 1e-9 ? refAg / refAu : double.NaN;
-        double lnRefRatio = refRatio > 1e-9 ? Math.Log(refRatio) : double.NaN;
+        double lnRefRatio = refRatio > 1e-9 ? DetMath.Log(refRatio) : double.NaN;
         int year = sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0;
         var scanned = new List<SilverstRec>(); var entered = new List<SilverstRec>(); var left = new List<SilverstRec>();
         // 形ごとの累積（0＝w1・1＝A′・2＝A）
@@ -106,7 +106,7 @@ public static partial class Instruments
                 scanned.Add(rec);
                 bool isEnter = sk.HavePrev && !wasIn;
                 if (isEnter) entered.Add(rec);
-                double ln = Math.Log(rec.PAg / rec.PAu);
+                double ln = DetMath.Log(rec.PAg / rec.PAu);
                 var ws = new[] { rec.W1, rec.WRef, rec.WVal };
                 for (int f = 0; f < 3; f++)
                 {
@@ -121,7 +121,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         void Row(string kind, int rank, SilverstRec x, bool shares)
         {
-            double lnRel = x.PAg > 0 && x.PAu > 0 && x.PAg < double.PositiveInfinity && x.PAu < double.PositiveInfinity ? Math.Log(x.PAg / x.PAu) - lnRefRatio : double.NaN;
+            double lnRel = x.PAg > 0 && x.PAu > 0 && x.PAg < double.PositiveInfinity && x.PAu < double.PositiveInfinity ? DetMath.Log(x.PAg / x.PAu) - lnRefRatio : double.NaN;
             sk.Rows.Add(string.Join('\t', I(seq), frozen ? "1" : "0", I(year), kind, I(rank), x.Nation, x.R.Name, I(x.Law),
                 R(x.PAg), R(x.PAu), R(lnRel), R(x.DAg), R(x.DAu), R(x.ProdAg), R(x.ProdAu), R(x.StockAg), R(x.StockAu),
                 R(x.MintAg), R(x.MintAu), I(x.MintMonthsAg), I(x.MintMonthsAu), R(x.W1), R(x.WRef), R(x.WVal),

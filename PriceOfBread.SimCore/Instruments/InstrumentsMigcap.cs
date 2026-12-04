@@ -22,7 +22,7 @@ public static partial class Instruments
     {
         if (r.ArableLand >= 1e8) return 1.0;
         double rural = 0; foreach (var p in r.Pops) if (!p.IsUrban) rural += p.Size;
-        return System.Math.Pow(System.Math.Max(1.0, r.ArableLand / System.Math.Max(1.0, rural)), exponent);
+        return DetMath.Pow(System.Math.Max(1.0, r.ArableLand / System.Math.Max(1.0, rural)), exponent);
     }
 
     static double McUnit(double v) => v > 1.0 ? 1.0 : v > 0.0 ? v : 0.0;   // NaN は 0
@@ -31,7 +31,7 @@ public static partial class Instruments
     {
         if (!(c.ImmigrationAbsorbExponent > 0)) return 1.0;
         double slack = McUnit(r.FoodFill) * McUnit(r.HousingFill);
-        return slack > 0 ? System.Math.Pow(slack, c.ImmigrationAbsorbExponent) : 0.0;
+        return slack > 0 ? DetMath.Pow(slack, c.ImmigrationAbsorbExponent) : 0.0;
     }
 
     static double McRoom(Region r, Coefficients c)   // (1436) の写し：農村の空き（耕地 ≥1e8 は耕地のまま）＋職の空き（一般の労働の足りない量×人力の売り手の頭数÷(人力の産出＋足りない量)・(1443)）

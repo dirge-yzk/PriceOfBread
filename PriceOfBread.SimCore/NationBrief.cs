@@ -84,7 +84,7 @@ public static class NationBrief
         Terms(NationConfig c, NationConfig[] all, Coefficients coef, IReadOnlyDictionary<string, double>? soldiers = null)
     {
         soldiers ??= OpeningSoldiers(all, coef);
-        double resource = PoliticalQuantities.Clamp01(Math.Log10(Math.Max(1.0, TreasuryMonths(c, coef))) / 4.0);
+        double resource = PoliticalQuantities.Clamp01(DetMath.Log10(Math.Max(1.0, TreasuryMonths(c, coef))) / 4.0);
         double hold = SecessionHold(c, coef);
         double safety = 1.0 / (1.0 + NeighborMilitary(c, all, soldiers) / Math.Max(1e-9, soldiers.GetValueOrDefault(c.Name)));
         double load = PoliticalQuantities.Clamp01((c.Provinces.Length + c.InitialColonies.Length + 3.0 * c.Industrialization) / 25.0);

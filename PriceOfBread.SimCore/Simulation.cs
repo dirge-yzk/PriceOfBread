@@ -44,7 +44,7 @@ public sealed class Simulation
         double k = System.Math.Clamp(c.HarvestSkew, 0, 0.95);
         // 負歪み（左裾）：指数 p=(1-k)<1 で u^p の質量を「1（平年〜豊作）」側へ寄せ、稀に u→0 で壊滅的凶作の薄い左裾を作る。
         // 平均 E[u^(1-k)]=1/(2-k) を引いて期待値を1.0に保つ（食料供給期待の保存）。k→0 で p→1・mean→1/2＝対称一様に連続。
-        double up = System.Math.Pow(u, 1.0 - k);
+        double up = DetMath.Pow(u, 1.0 - k);
         double mean = 1.0 / (2.0 - k);   // up の期待値 E[u^(1-k)]=∫₀¹u^(1-k)du=1/(2-k)
         return (up - mean) * 2.0 * a;   // 平均0・下限 (0-mean)*2a＝-2a/(2-k)（kが大きいほど深い谷）・上限 (1-mean)*2a（豊作側は浅い＝左歪み）
     }
@@ -672,7 +672,7 @@ public sealed class Simulation
     {
         double gate = costDiv > 1.0 ? c.EndowmentCostFollowsAbundance : costDiv < 1.0 ? c.EndowmentCostFollowsScarcity : 0.0;
         if (!(gate > 0) || !(costDiv > 0)) return;
-        pr.MarginalCost /= System.Math.Pow(costDiv, gate);
+        pr.MarginalCost /= DetMath.Pow(costDiv, gate);
     }
 
     /// <summary>
@@ -1531,7 +1531,7 @@ public sealed class Simulation
                 // 退避値は分母の意味から決まる＝現金ゼロの州は「国平均に対して最も薄い」＝辺境デフレの底（RegionalPriceLevelMin）。〔履歴 Simulation.cs#173〕
                 mult = !(rPerCap > 0)
                     ? c.RegionalPriceLevelMin
-                    : Math.Clamp(Math.Pow(rPerCap / natPerCap, c.RegionalPriceLevelWeight), c.RegionalPriceLevelMin, c.RegionalPriceLevelMax);
+                    : Math.Clamp(DetMath.Pow(rPerCap / natPerCap, c.RegionalPriceLevelWeight), c.RegionalPriceLevelMin, c.RegionalPriceLevelMax);
             }
             r.LocalPriceMultiplier = mult;   // 1州なら rPerCap==natPerCap で比1→乗数1＝較正中立
             // 労働価格プレミアム（キュー3・金発見移民）＝州の1人あたり月次所得の対国平均比。[0.25,4]クランプ＋四半期EMA（月次ノイズの平滑）。1州なら比1→1.0＝較正中立
@@ -2230,7 +2230,7 @@ public sealed class Simulation
                     double famineD = 0;   // famineD〔履歴 Simulation.cs#310〕
                     double fill = p.FoodFill;   // 主食の充足の1本
                     double floorF = c.FamineDeathFillFloor;
-                    double excess = fill < floorF ? Calendar.PerYearToPerMonth(c.FamineExcessMortality) * Math.Pow((floorF - fill) / floorF, c.FamineExcessMortalityExponent) * size0 : 0.0;
+                    double excess = fill < floorF ? Calendar.PerYearToPerMonth(c.FamineExcessMortality) * DetMath.Pow((floorF - fill) / floorF, c.FamineExcessMortalityExponent) * size0 : 0.0;
                     if (excess > 0 && p.Size > 0)
                     {
                         double d = Math.Min(excess, p.Size);
@@ -2557,7 +2557,7 @@ public sealed class Simulation
             if (p.GoodId != Catalog.LaborId || p.RecipeName.Length == 0 || p.IsRgo) continue;
             double ratio = p.Productivity / baseProd;
             if (!(ratio > 0) || double.IsInfinity(ratio)) continue;
-            p.MarginalCost /= System.Math.Pow(ratio, gate);
+            p.MarginalCost /= DetMath.Pow(ratio, gate);
         }
     }
 

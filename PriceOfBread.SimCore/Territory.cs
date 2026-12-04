@@ -143,14 +143,14 @@ public static class Territory
     {
         if (r.ArableLand >= 1e8) return 1.0;
         double ratio = r.ArableLand / Math.Max(1.0, ruralLabor);
-        return Math.Min(1.0, Math.Pow(ratio, c.LandDiminishExponent));
+        return Math.Min(1.0, DetMath.Pow(ratio, c.LandDiminishExponent));
     }
 
     internal static double Holding(Region r, Coefficients c)
     {
         if (r.ArableLand >= 1e8) return 1.0;
         double ratio = r.ArableLand / Math.Max(1.0, r.SumRuralPopulation());
-        return Math.Pow(Math.Max(1.0, ratio), c.LandDiminishExponent);
+        return DetMath.Pow(Math.Max(1.0, ratio), c.LandDiminishExponent);
     }
 
     /// <summary>(1335) c140hf：出る州の残る値打ち＝機会×残る人の土地の持ち分×食の充足（越境の送出 MultiNationSim.StepMigration と国内の Step〔旗 DomesticStayFoodFill 1〕が呼ぶ 1 本）。</summary>
@@ -196,7 +196,7 @@ public static class Territory
         if (!(c.ImmigrationAbsorbExponent > 0)) return 1.0;
         double slack = PoliticalQuantities.Clamp01(r.FoodFill) * PoliticalQuantities.Clamp01(r.HousingFill);
         if (!(slack > 0)) return 0;
-        return Math.Pow(slack, c.ImmigrationAbsorbExponent);
+        return DetMath.Pow(slack, c.ImmigrationAbsorbExponent);
     }
 
     private static void MoveRegion(Region src, Region dst, double fraction, double[] size0, Coefficients c)
