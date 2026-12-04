@@ -23,10 +23,10 @@ public partial class GameViewModel
     /// <summary>発見の棒の色の凡例（本体の目録の色＝棒と数の列の文字と同じ）。</summary>
     public static IReadOnlyList<LegendItem> DiscoveryLegend { get; } =
     [
+        new("解禁済み", Avalonia.Media.Brush.Parse(DiscoveryTables.KnownInk)),
         new("技術力", Avalonia.Media.Brush.Parse(DiscoveryTables.TechInk)),
         new("必要性", Avalonia.Media.Brush.Parse(DiscoveryTables.NeedInk)),
         new("伝播", Avalonia.Media.Brush.Parse(DiscoveryTables.TransmitInk)),
-        new("解禁済み", Avalonia.Media.Brush.Parse(DiscoveryTables.KnownInk)),
     ];
 
     /// <summary>発見のページの再計算（見えている間は四半期の Refresh から追従・見えた瞬間にも 1 回）。</summary>
