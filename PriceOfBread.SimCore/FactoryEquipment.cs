@@ -158,17 +158,18 @@ internal static class FactoryEquipment
     /// <summary>(1606) ③ 建った束→席＝束÷B（民間の席の増えと国営の 1 棟の席の 1 本の式）。</summary>
     internal static double SeatsOfBundles(Coefficients c, double bundles) => bundles / SlotBundleCount(c);
 
-    /// <summary>(1606) ① 席の傷み＝民間の分（Scale−BuiltScale の正の部分）を (1−dep) 倍。国営の分（BuiltScale）は減らない（棟・払い下げ・目標の単位）。BuiltScale≦Scale は保つ。NaN は触らない側。</summary>
+    /// <summary>(1606) ① 席の傷み・(1625) 国営の席も同じ率：Scale と BuiltScale を両方 (1−dep) 倍（器は持ち主に依らず傷む＝国営持分 BuiltScale÷Scale は保つ・BuiltScale≦Scale も保つ）。
+    /// 傷んで棟（切り上げ）が目標を下回った国営の工場は、既存の World.StepStateTargets が建て直す（置き換えの投資）。Scale が正でない・NaN の個体は触らない側。</summary>
     internal static void WearSlots(Region r, double dep, long[]? cost)
     {
         var ps = r.Producers;
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
+        double k = 1.0 - dep;
         for (int i = 0; i < ps.Count; i++)
         {
             var s = ps[i];
             if (!Eligible(s)) continue;
-            double pr = s.Scale - s.BuiltScale;
-            if (pr > 0) s.Scale = s.BuiltScale + pr * (1.0 - dep);
+            if (s.Scale > 0) { s.Scale *= k; s.BuiltScale *= k; }
         }
     }
 
