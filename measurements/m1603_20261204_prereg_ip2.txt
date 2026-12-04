@@ -1,0 +1,57 @@
+(1603) c183ig 事前登録（恒等の線・計器の P 行の残り・選ばれない表の行を組まない）
+基準 main 766842b97・基線 m1597。区分 I（結果を 1 ビットも変えない）。2026-12-04。(1599) c182ip の続き（I01-047 の残り）。
+
+[1] 恒等の線・予言
+- 世界は変わらない。表が選ばれた走りで、書く行の中身と順は旧と同じ。選ばれない走りは、もともと書かない（Null の書き手へ捨てていた）。
+- 減る秒：M（全表）と素は 0。表を絞る S11 だけが減る（class_s・fiscal_s・lrlock_s・epi_s などを選ばない走り）。
+- .cost の件数の行は動かない予言。WriterRatchetTests の行は動かない（書き手の件数を変えない）。
+- --tests-delta：Theory InlineData 6 本＋Fact 4 本＝+10 の予言（3404 → 3414・実測で直す）。
+- 浮動小数の順序が変わる箇所：無し（式に触れない・門を足すだけ）。紙の台本の食い違い数＝0。
+
+[2] 行ごとの今の形（766842b97 で grep）と直し方（1 行 1 コミット）
+ a. LrlockFold（InstrumentsLrlock.cs:9・Instruments.cs:1645 から Quarter が国ごとに呼ぶ）：lrlock_s を選ばなくても戦争の走査と文字の組みをしていた。
+    → Tg.Lrlock（lrlock_s）を足し、頭に `if (!Tg.Lrlock) return;`。
+ b. EpidemicHit（InstrumentsEpi.cs:9・呼び手 World.cs:1054・:1060 は触らない）：epi_s を選ばなくても行の文字を組み EpiRows に溜めていた。
+    → Tg.Epi（epi_s）を足し、EpidemicHit の頭に `if (!Tg.Epi) return;`（S(w) を引く前）。
+    EpiFold（:17）は EpiRows が null なら即 return＝入口の門で足りる。Fold 側に二重の門は置かない（突然変異で別々に赤にできない）。
+ c. BurScanTable（InstrumentsBur.cs:11）：ident_line の :30 は古い。BurTime（:7）が burscan_s を選ばなくても積算していた。
+    → Tg.Burscan（burscan_s）を足し、BurTime の頭に `if (!Tg.Burscan) return;`。BurScanTable は calls==0 で即 return＝そのまま
+    （門を足すと二重）。SelfPlay 側の Stopwatch の呼びは触らない（SimCore の Instruments 以外）。burscan_s の秒は既知の揺れ。
+ d. ClassRows（Instruments.cs:2344）：class_s だけを書く（sk.Class）。呼び手は Phase（:1590）と Quarter（:1615）。
+    他の表の行を一緒に組まない（grep：sk.Class の読み手はこの関数と Close の Dispose だけ）＝全表が選ばれない時と同じ＝class_s の
+    選びの bool で閉じる。→ Tg.Class（class_s）・頭に `if (!Tg.Class) return;`。
+ e. StockRow（Instruments.cs:2364）：stock_s だけを書く（sk.Stock）。同じ形。→ Tg.Stock（stock_s）・頭に `if (!Tg.Stock) return;`。
+    （nation_s・stock_s は選びの標準の対＝stock_s は選ばれる走りが多い＝S11 での減りは class_s 側が主。）
+ f. fiscal の行（Instruments.cs:1360 月の hook の `if (IsPicked(w, st) && st.HaveLedger)` の中で FiscalRow を組み st.Rows へ溜め、
+    Quarter（:1608）が sk.Fiscal へ書く）：FiscalRow は st を読むだけ（代入は局所の変数のみ）。同じ月の hook の他の積算
+    （AccumulateGateAround ほか）は他の表も読む＝触らない。→ Tg.Fiscal（fiscal_s）・条件に `&& Tg.Fiscal`。
+    PrevTreasury・HaveLedger の更新は条件の外＝そのまま。
+ g. I01-049 後半（Wexit の行を直に流す）：未着手。Open が表の初出で呼ばれるとファイルの作成の時機と見出しの順が変わる。紙で順の不変を
+    示せていない＝残す。I01-047 の Open 本体（約 100 の呼び手）も触らない。
+- 他の線との重なり：fs（InstrumentsClsflow.cs・FactoryEquipment ほか）・hg（PolicyPreferences・Politics・Diplomacy）と共有ファイル無し。
+  Instruments.cs は ClassRows・StockRow の頭と :1360 の条件の行だけ。InstrumentsTg.cs は足す行だけ。World.cs・SelfPlay.cs・App・Display・Runner は 0 行。
+- 読み手の grep：Tg.Lrlock・Tg.Epi・Tg.Burscan・Tg.Class・Tg.Stock・Tg.Fiscal は新規の名（既存の読み手 0）。表の名（lrlock_s・epi_s・burscan_s・
+  class_s・stock_s・fiscal_s）は scripts の台本と読み手が使う＝変えない。POB_COEF・SaveGame に関係なし（static）。
+- hookmap 表：measurements/m1256_*_hookmap.tsv は木に無い（(1599) と同じ）＝直す行なし。束の対応は InstrumentHookClosureTests の InlineData が持つ。
+- ソースを走査する番人の点検（㉘）：WriterRatchetTests（書き手の件数は不変）・OnDoubleReadScanTests（On の読みの数は不変）・InstrumentsPlacementTests・
+  DormantIdentityTests・ValueCountRatchetTests は触れない。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・工業化度の読み手の許可表は触れない。
+  書き換える件数の予言（㉑）：0。
+
+[3] 足す試験（InstrumentHookClosureTests.cs）と突然変異
+ a. Theory の InlineData に "Lrlock"=lrlock_s・"Epi"=epi_s・"Burscan"=burscan_s・"Class"=class_s・"Stock"=stock_s・"Fiscal"=fiscal_s：
+    選んだ表のバイトが全表の走りと同じ（burscan_s は有無だけ）。出力が出ない群があれば NoOutputInThisRun へ（実測で決める）。
+ b. Fact LrlockClassStockEntriesOpenNothingWhenNotSelected：nation_s だけで LrlockFold・ClassRows・StockRow を直に呼ぶと sk.Lrlock・sk.Class・sk.Stock が null のまま
+    （対照：それぞれの表を選ぶと非 null）。突然変異 M1＝Tg.Lrlock の門・M2＝Tg.Class の門・M3＝Tg.Stock の門を外す→赤。
+ c. Fact EpidemicHitAndBurTimeLeaveNothingWhenNotSelected：nation_s だけで EpidemicHit・BurTime を直に呼ぶと EpiRowsPending が偽・BurCallsOf が 0
+    （対照：選ぶと真・1）。突然変異 M4＝Tg.Epi の門・M5＝Tg.Burscan の門を外す→赤。
+ d. Fact FiscalRowsAreNotBuiltWhenNotSelected：nation_s だけで 1 四半期進めると st.Rows が空（FiscalRowsPending＝0）。対照：fiscal_s なら正。
+    突然変異 M6＝Tg.Fiscal の門を外す→赤。
+ 試験の口（internal・読むだけ）を計器側に足す：EpiRowsPending・BurCallsOf・FiscalRowsPending（CoupRowPending と同じ型）。
+ 突然変異の結果は measurements/m1603_20261204/mutation.txt。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+ --tests-delta +10（実測で直す）。計器の表の差は 0（--added-tables なし・--grown-ok なし・--cost-allow なし）。
+ 素の 5 種・計器つき 10 種が m1597 と名乗り行を除いて全行一致。表の台帳に触らない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。外れたらその門を外して報告へ回す。
+ 自前の ident・腕は回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。計器の試験は SKIPINS で飛ぶ束に入る見込み＝--filter で別に回して写す。
