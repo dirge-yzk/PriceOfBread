@@ -80,8 +80,8 @@ public static partial class Instruments
         double fNow = SoldierVacUnit(r, w.Coef, false, keep) * w.Coef.SoldierPayMult * rate;
         if (!(fLast > 0) || !(fNow > 0)) return;
         double fK = SoldierVacUnit(r, w.Coef, true, keep) * w.Coef.SoldierPayMult * a.K;
-        if (fK > 0) { double lK = System.Math.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
-        double lL = System.Math.Log(fLast / actual), lN = System.Math.Log(fNow / actual);
+        if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
+        double lL = DetMath.Log(fLast / actual), lN = DetMath.Log(fNow / actual);
         a.EqN++; a.EqSumLast += lL; a.EqSumNow += lN;
         if (System.Math.Abs(lL) > a.EqMaxLast) a.EqMaxLast = System.Math.Abs(lL);
         if (System.Math.Abs(lN) > a.EqMaxNow) a.EqMaxNow = System.Math.Abs(lN);

@@ -1605,7 +1605,7 @@ public sealed class Diplomacy
         visited ??= [];
         // 同一(向き,段)の再訪を遮断（旧 XOR 合成は Id≥256 で段ビットと衝突しうる）。〔履歴 Diplomacy.cs#176〕
         if (!visited.Add((DirKey(belligerent, enemy), depth))) return;
-        double joinThreshold = AllyJoinThreshold(enemy, c) * Math.Pow(Math.Max(1.0, c.WarChainDepthPenalty), depth);   // 機能5-④-2：段数減衰（depth=0で恒等）
+        double joinThreshold = AllyJoinThreshold(enemy, c) * DetMath.Pow(Math.Max(1.0, c.WarChainDepthPenalty), depth);   // 機能5-④-2：段数減衰（depth=0で恒等）
         foreach (var ally in Powers)
         {
             if (ally == belligerent || ally == enemy || !HasAlliance(belligerent, ally)

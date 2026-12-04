@@ -169,7 +169,7 @@ public static class Parliament
         if (c.ElectoralDistortion > 0)
         {
             double e = 1.0 + c.ElectoralDistortion;
-            double d0 = System.Math.Pow(v0, e), d1 = System.Math.Pow(v1, e), d2 = System.Math.Pow(v2, e);
+            double d0 = DetMath.Pow(v0, e), d1 = DetMath.Pow(v1, e), d2 = DetMath.Pow(v2, e);
             double dt = d0 + d1 + d2; if (dt < 1e-9) dt = 1;
             v0 = d0 / dt; v1 = d1 / dt; v2 = d2 / dt;
         }

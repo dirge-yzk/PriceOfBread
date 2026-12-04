@@ -48,7 +48,7 @@ public static class EconomyStep
     private static double CrossSubstitution(double usePrice, double refPrice, double stapleMeanRatio, double crossElasticity)
     {
         double ownRatio = usePrice / Math.Max(refPrice, Eps);
-        return Math.Pow(stapleMeanRatio / Math.Max(ownRatio, Eps), crossElasticity);   // 基準(幾何平均)より安ければ需要↑・高ければ↓＝平均の財は不変＝総需要は概ね保たれ配分のみ動く
+        return DetMath.Pow(stapleMeanRatio / Math.Max(ownRatio, Eps), crossElasticity);   // 基準(幾何平均)より安ければ需要↑・高ければ↓＝平均の財は不変＝総需要は概ね保たれ配分のみ動く
     }
 
     /// <summary>
@@ -1433,8 +1433,8 @@ public static class EconomyStep
         double stapleLogSum = 0; int stapleN = 0;
         foreach (var g in region.Goods)
             if ((g.Tier == GoodTier.Staple || (coef.FoodIncludesAnimalProtein > 0 && g.Nutrition > 0)) && g.RefPrice > Eps)   // ★塊1段1b：食卓に動物性タンパクも並ぶ（ゲート0＝主食のみ＝恒等）
-            { stapleLogSum += Math.Log(Math.Max(region.Markets[g.Id].Price, Eps) / g.RefPrice); stapleN++; }
-        double stapleMeanRatio = stapleN > 0 ? Math.Exp(stapleLogSum / stapleN) : 1.0;
+            { stapleLogSum += DetMath.Log(Math.Max(region.Markets[g.Id].Price, Eps) / g.RefPrice); stapleN++; }
+        double stapleMeanRatio = stapleN > 0 ? DetMath.Exp(stapleLogSum / stapleN) : 1.0;
         // 否定形で Size・世界の値・物価が正でない／r が非有限・非正は中立（1）へ倒す（資本家の Earned は粗利潤で負になりうる）。〔履歴 EconomyStep.cs#195〕
         double[]? incomeFactorOfPop = null;
         if (earnedBeforeThisMonth is not null)
@@ -1446,7 +1446,7 @@ public static class EconomyStep
             {
                 var ipop = region.Pops[ip];
                 double r = earnedBeforeThisMonth[ip] / priceLevel / ipop.Size / worldY;
-                incomeFactorOfPop[ip] = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && r > 0 && double.IsFinite(r) ? Math.Pow(r, coef.LuxuryIncomeElasticity) : 1.0;
+                incomeFactorOfPop[ip] = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && r > 0 && double.IsFinite(r) ? DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 1.0;
                 if (Instruments.On)
                 {
                     bool valid = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && double.IsFinite(r);
@@ -1529,7 +1529,7 @@ public static class EconomyStep
                 double elasMax = good.Tier switch { GoodTier.Daily => coef.DemandElasticityMaxDaily, GoodTier.Luxury => coef.DemandElasticityMaxLuxury, _ => coef.PriceFactorMax };
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
                 double elasEff = staple ? 0.0 : good.Elasticity;
-                double selfFactor = Math.Pow(good.RefPrice / buyerPrice, elasEff);
+                double selfFactor = DetMath.Pow(good.RefPrice / buyerPrice, elasEff);
                 if ((staple || foodNonStaple) && coef.CrossElasticity > 0 && stapleN > 1)
                 {
                     double subst = CrossSubstitution(usePrice, good.RefPrice, stapleMeanRatio, coef.CrossElasticity);
@@ -1562,7 +1562,7 @@ public static class EconomyStep
                 {
                     double desired = marketNeed * priceFactor;
                     if (fdd is not null && staple) { fdd.MarketNeed += marketNeed; fdd.Desired += desired; fdd.DesiredOld += p.GoodNeed * (1.0 - p.SubsistenceShare) * priceFactor; }   // SubsistenceShare〔履歴 EconomyStep.cs#221〕
-                    if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? Math.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
+                    if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? DetMath.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
                     // 〔履歴 EconomyStep.cs#223〕
                     if (coef.PanicBuyWeight > 0 && staple)
                     {

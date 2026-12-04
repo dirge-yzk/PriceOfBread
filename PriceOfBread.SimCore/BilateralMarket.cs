@@ -648,7 +648,7 @@ public sealed partial class InternationalMarket
             var kmB = SeaGraph.RouteBasinKm(seaNodeOf[seller], seaNodeOf[buyer], suezOkN[bi], panOkN[bi]);
             double integral = 0;
             for (int b = 0; b < Basins.Count; b++) integral += natHostility[bi][b] * kmB[b];
-            double risk = 1.0 - Math.Exp(-c.RiskLambda * integral / Diplomacy.DistanceNormKm);
+            double risk = 1.0 - DetMath.Exp(-c.RiskLambda * integral / Diplomacy.DistanceNormKm);
             riskTab[buyer * tc + seller] = risk;
             return risk;
         }
@@ -924,7 +924,7 @@ public sealed partial class InternationalMarket
                     if (!(rpT0 > 1e-9) || !(uMin > 1e-9) || double.IsInfinity(uMin)) ub = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;   // 上界を作れない行は旧の門
                     else
                     {
-                        double root0 = Math.Pow(rpT0 / uMin, c.PriceElasticity);
+                        double root0 = DetMath.Pow(rpT0 / uMin, c.PriceElasticity);
                         ub = m.TargetStock + m.LastDemand * root0 - m.LastProduced - m.Stock;
                         if (!(ub > 0))
                         {
@@ -1000,8 +1000,8 @@ public sealed partial class InternationalMarket
                                     if (capSkipOn && priced)
                                     {
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
-                                        double xpS = BuyPriceQty(m, Math.Pow(ratioS, twoEps), m.LastProduced);
-                                        double xnS = a1On ? m.TargetStock + m.LastDemand * Math.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
+                                        double xpS = BuyPriceQty(m, DetMath.Pow(ratioS, twoEps), m.LastProduced);
+                                        double xnS = a1On ? m.TargetStock + m.LastDemand * DetMath.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
                                         double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
                                         if (g == c.OpiumGoodId && oban[ni]) xS *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
                                         double qS = Math.Min(left[s2], Math.Max(0, xS - unmetQ - skipQ));
@@ -1076,7 +1076,7 @@ public sealed partial class InternationalMarket
                         msA = mktOf[snA];
                         rpT = RefGold(gd, tr[t].r, exRate[ni]);
                         xPriceOn = rpT > 1e-9 && unitA > 1e-9;
-                        if (xPriceOn) powVal = Math.Pow(rpT / unitA, twoEps);
+                        if (xPriceOn) powVal = DetMath.Pow(rpT / unitA, twoEps);
                         sellAccB = SellerReach(tr[snA].access, milGood ? milExportAcc[siA] : 1.0, tar[siA], g == c.OpiumGoodId && oexban[siA], tr[snA].r.AdminFill, c);
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
@@ -1095,7 +1095,7 @@ public sealed partial class InternationalMarket
                             double uP = Math.Min(unitA, lp);
                             if (xPriceOn && uP > 1e-9)
                             {
-                                a1Root = Math.Pow(rpT / uP, c.PriceElasticity);
+                                a1Root = DetMath.Pow(rpT / uP, c.PriceElasticity);
                                 double ph = A1PHat(a1Pr, a1St, t * gc + g, uP / exRate[ni], nations[ni].World.Coef, ref nA1);
                                 a1Q = Math.Min(m.LastProduced, ph); if (!(a1Q >= 0)) a1Q = m.LastProduced;
                             }

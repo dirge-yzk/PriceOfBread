@@ -74,7 +74,7 @@ public static partial class Instruments
         if (rule > 1.0)
         {
             double expo = System.Math.Max(0.0, 1.0 - c.EndowmentCostFollowsAbundance);   // 旗 1 の盤面は播種で割ってある＝二重に割らない
-            selfAb = self / System.Math.Pow(rule, expo);
+            selfAb = self / DetMath.Pow(rule, expo);
         }
         double costDiv = 1.0;   // costDiv〔履歴 InstrumentsRecipeout.cs#2〕
         if (eligible && (cls == "E" || cls == "X") && Simulation.ResourceEndowment(g) * c.ResourceEndowmentScale > 1.0 && !(cls == "X" && !inRes0 && !p.SiteFound)) costDiv = Simulation.ResourceEndowment(g) * c.ResourceEndowmentScale;
@@ -82,7 +82,7 @@ public static partial class Instruments
         if (costDiv > 1.0)
         {
             double dividedNow = cls == "X" && !inRes0 && !p.SiteFound ? 0.0 : c.EndowmentCostFollowsAbundance;   // 旗の盤面で既に割ってある分は二重に割らない
-            selfBp = self / System.Math.Pow(costDiv, System.Math.Max(0.0, 1.0 - dividedNow));
+            selfBp = self / DetMath.Pow(costDiv, System.Math.Max(0.0, 1.0 - dividedNow));
         }
         return new RoProd(cls, rule, endow, mc, self, selfAb + inputs, selfBp + inputs);
     }

@@ -381,7 +381,7 @@ public static class Meritocracy
             {
                 var t = r.Pops[i];
                 double inc = emptySeat && t.IsSoldier && !(t.Size > Eps) ? EmptySeatIncome(w, r, t, src, c) : JobIncome(t, src);
-                share[i] = Math.Exp(Math.Max((inc - incMax) / temperature, -40));
+                share[i] = DetMath.Exp(Math.Max((inc - incMax) / temperature, -40));
                 sumW += share[i];
             }
         double placed = 0;

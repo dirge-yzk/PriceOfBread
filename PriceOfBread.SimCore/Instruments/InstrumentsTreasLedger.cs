@@ -26,7 +26,7 @@ public static partial class Instruments
         return (dT, dSum, dT - dSum);
     }
 
-    static string TlF(double v) => double.IsNaN(v) ? "nan" : double.IsInfinity(v) ? (v > 0 ? "inf" : "-inf") : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string TlF(double v) => double.IsNaN(v) ? "nan" : double.IsInfinity(v) ? (v > 0 ? "inf" : "-inf") : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>試験の読み口：その計器がこれまでに書いた行（タブ区切り・四半期の列から）。</summary>
     internal static IReadOnlyList<string> TreasLedgerPeek(MultiNationSim sim) => TlSinks.GetValue(sim, _ => new TlSink()).Peek;

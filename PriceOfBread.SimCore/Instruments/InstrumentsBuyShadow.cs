@@ -198,7 +198,7 @@ public static partial class Instruments
         double um = lp, hm = headPrice * lbMulMin;
         if (!double.IsNaN(hm) && hm < um) um = hm;
         if (!(rpT > 1e-9) || !(um > 1e-9) || double.IsInfinity(um)) return (false, false, false, false, false, xOld, double.NaN, double.NaN);
-        double root = System.Math.Pow(rpT / um, c.PriceElasticity);
+        double root = DetMath.Pow(rpT / um, c.PriceElasticity);
         double ubBb = ts + d * root - p - s, ubA1 = ubBb; bool ev = false;
         bool b0 = ubBb > 0;
         if (!b0) { double q = System.Math.Min(p, TbPHatSum(r, g, c, w, um / fx)); ubA1 = ts + d * root - q - s; ev = true; }
@@ -210,7 +210,7 @@ public static partial class Instruments
     {
         double u = System.Math.Min(unitA, lp);
         if (!(rpT > 1e-9) || !(u > 1e-9) || double.IsInfinity(u)) return (false, double.NaN, double.NaN, double.NaN);
-        double root = System.Math.Pow(rpT / u, c.PriceElasticity);
+        double root = DetMath.Pow(rpT / u, c.PriceElasticity);
         double q = System.Math.Min(m.LastProduced, TbPHatSum(r, g, c, w, u / fx));
         double ub = m.TargetStock + m.LastDemand * root - q;
         double eAbs = m.Stock - ub, den = System.Math.Max(m.LastDemand, m.TargetStock);
@@ -463,7 +463,7 @@ public static partial class Instruments
         if (!(rpT > 1e-9) || !(um > 1e-9) || double.IsInfinity(um)) { a.Uncl++; instSkip = oldSkip; }
         else
         {
-            double root = System.Math.Pow(rpT / um, c.PriceElasticity);
+            double root = DetMath.Pow(rpT / um, c.PriceElasticity);
             double ubBb = ts + d * root - p - s, ubA1 = ubBb;
             if (!(ubBb > 0))
             {
@@ -477,7 +477,7 @@ public static partial class Instruments
             if (oldSkip && !(ubBb > 0) && ubA1 > 0)
             {
                 st.CurPop = true; a.PopA++; if (small) a.PopASmallD++;
-                double pxUb = ts + d * System.Math.Pow(rpT / um, 2.0 * c.PriceElasticity) - q - s;   // (1516) TS＋D×(rpT÷u_min)^{2ε}−Q−S
+                double pxUb = ts + d * DetMath.Pow(rpT / um, 2.0 * c.PriceElasticity) - q - s;   // (1516) TS＋D×(rpT÷u_min)^{2ε}−Q−S
                 if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦TS＋D×(rpT÷u_min)^{2ε}−Q(u_min)−S）
                 double hA = System.Math.Min(ubA1, pxUb); if (hA > 0) a.ExcessQtyInsPopA += hA;   // (1172) ρ_ins の popA の行の上側（越境と国内に分けない）
             }
@@ -517,10 +517,10 @@ public static partial class Instruments
         if (!double.IsNaN(st.CurUMin) && u < st.CurUMin * (1.0 - T1TolRel)) a.UBelowMin++;   // (1159) 行の門の主張〈u_min≦どの成約の u′〉の番人
         bool accOk = ReferenceEquals(st.Acc.N, a);   // (1172) 今の行の束がこの国の行か（行の門の呼びを経ない成約は束ねない）
         if (!(rpT > 1e-9) || !(u > 1e-9) || double.IsInfinity(u)) { a.U1Unok++; if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, double.NaN, double.NaN, double.NaN); return; }
-        double root = System.Math.Pow(rpT / u, c.PriceElasticity);
+        double root = DetMath.Pow(rpT / u, c.PriceElasticity);
         double ph = T1PHat(r, g, c, u / fx);
         double q = System.Math.Min(m.LastProduced, ph); if (!(q >= 0)) q = m.LastProduced;
-        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? System.Math.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root);   // (1172)
+        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? DetMath.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root);   // (1172)
         if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ) { a.SelfDiff++; double rel = System.Math.Abs(q - engQ) / System.Math.Max(1e-300, System.Math.Abs(engQ)); if (rel > a.SelfMaxRel) a.SelfMaxRel = rel; } }
         double ub = m.TargetStock + m.LastDemand * root - q;
         double eAbs = m.Stock - ub, den = System.Math.Max(m.LastDemand, m.TargetStock);

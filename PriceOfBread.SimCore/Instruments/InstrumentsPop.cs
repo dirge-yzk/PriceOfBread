@@ -117,7 +117,7 @@ public static partial class Instruments
         double u1 = x.YAdult * PopChildBasketYears * 12;
         double v = (x.S10 * e + o - c) / c;
         double psi = (c - x.S10 * e - o) / u1;
-        double g = 1.0 / (1.0 + Math.Exp(-v));
+        double g = 1.0 / (1.0 + DetMath.Exp(-v));
         double ck = 1.0 - x.Knowledge * (1.0 - g);
         double a = x.YAdult / (x.Basket * (1.0 + PopTheta * x.Ns));
         double m = PopMMax * a / (1.0 + a);
@@ -147,7 +147,7 @@ public static partial class Instruments
     internal static double PopL60(double mu6, double mu7)
     {
         if (!(mu6 > 0) || !(mu7 > 0)) return double.NaN;
-        double s = Math.Exp(-10.0 * mu6);
+        double s = DetMath.Exp(-10.0 * mu6);
         return (1.0 - s) / mu6 + s / mu7;
     }
 
@@ -203,7 +203,7 @@ public static partial class Instruments
 
         // ---- 国全体の死の率（層別）・10 歳までの生存・60 歳以後の余命
         var mu = new double[lay.Bands]; for (int b = 0; b < mu.Length; b++) mu[b] = PopMu(a, b);
-        double s10 = Math.Exp(-PopS10Exponent(lay, mu));   // 率が NaN（人年 0）なら NaN。⚠8層は 10.0×μ0（旧と同じ）／11層は 1×μ0＋5×μ1＋4×μ2（10歳までの年数×その層の率）
+        double s10 = DetMath.Exp(-PopS10Exponent(lay, mu));   // 率が NaN（人年 0）なら NaN。⚠8層は 10.0×μ0（旧と同じ）／11層は 1×μ0＋5×μ1＋4×μ2（10歳までの年数×その層の率）
         double l60 = PopL60(mu[lay.OldBandA], mu[lay.OldBandB]);   // 8層で層 6・7（60〜69・70以上）／11層で層 9・10（61〜70・71以上＝60歳の1年ぶんのずれは限界）
         // ---- 籠は供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeClear が戻す前
         var ceC = st.CeC;

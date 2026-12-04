@@ -37,8 +37,8 @@ public static partial class Instruments
         if (!(rp > 0) || !(p > 0)) return;
         var cf = sellerWorld.Coef; double eps = cf.PriceElasticity;
         double d = mb.LastDemand, prod = mb.LastProduced;
-        double xp = mb.TargetStock + d * System.Math.Pow(rp / p, 2.0 * eps) - prod - mb.Stock;   // (1544) エンジンの X_lp の写し
-        double xn = cf.TradeBuyBySupplyCurve > 0 ? mb.TargetStock + d * System.Math.Pow(rp / p, eps) - prod - mb.Stock : mb.TargetStock + d - prod - mb.Stock;
+        double xp = mb.TargetStock + d * DetMath.Pow(rp / p, 2.0 * eps) - prod - mb.Stock;   // (1544) エンジンの X_lp の写し
+        double xn = cf.TradeBuyBySupplyCurve > 0 ? mb.TargetStock + d * DetMath.Pow(rp / p, eps) - prod - mb.Stock : mb.TargetStock + d - prod - mb.Stock;
         double x = access * System.Math.Max(0, System.Math.Min(xp, xn));
         double sh = System.Math.Min(offer, x);
         if (!(sh > 0)) return;

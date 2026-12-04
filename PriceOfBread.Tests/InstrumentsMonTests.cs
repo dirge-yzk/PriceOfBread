@@ -229,7 +229,7 @@ public class InstrumentsMonTests
         {
             var (h, rows) = Table(System.IO.Path.Combine(dir, "mongood_s1789.tsv"));
             Assert.Equal(Instruments.MonGoodHeader, string.Join('\t', h));
-            Assert.Contains("shortYears_ge0.5", h); Assert.Contains("glutYears_ge24", h); Assert.Contains("pxHiYears_ge20", h); Assert.Contains("pxLoB1Years_le0.02", h);
+            Assert.Contains("shortYears_ge0.5", h); Assert.Contains("glutYears_ge24", h); Assert.Contains("pxHiYears_ge20", h); Assert.Contains("pxLoB1Years_le0.02", h); Assert.Contains("pxLoYears_le0.05", h); Assert.Contains("noProdYears_floorRel0.01", h);
             Assert.All(rows, r => Assert.Equal(h.Length, r.Length));
             int ai = Array.IndexOf(h, "aliveYears"), gi = Array.IndexOf(h, "goodName");
             Assert.True(rows.Count > 4 * 20, $"行が少ない {rows.Count}");

@@ -63,7 +63,7 @@ public static class PopDecision
             double incUrban = urban.Size > Eps ? (urban.EarnedPerMonth / urban.Size).Value : 0.0;
 
             double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
-            double targetUrban = 1.0 / (1.0 + Math.Exp(-z));
+            double targetUrban = 1.0 / (1.0 + DetMath.Exp(-z));
             double curUrban = urban.Size / total;
 
 

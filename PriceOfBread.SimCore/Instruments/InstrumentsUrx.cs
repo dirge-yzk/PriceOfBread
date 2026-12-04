@@ -91,7 +91,7 @@ public static partial class Instruments
         double total = rural.Size + urban.Size;
         if (total <= 1e-9) return false;
         double z = Math.Clamp((incUrban - incRural) / coef.MigrationTemperature, -40, 40);
-        double targetPre = 1.0 / (1.0 + Math.Exp(-z));
+        double targetPre = 1.0 / (1.0 + DetMath.Exp(-z));
         double target = targetPre, cur = urban.Size / total, cap = 1.0;
         bool capBound = false;
         // 流れは旗 UrbanFlowReal に従い Run と同じ式〔履歴 InstrumentsUrx.cs#11〕

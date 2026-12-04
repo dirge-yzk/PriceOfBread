@@ -13,7 +13,7 @@ public static partial class Instruments
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, HabitlgAcc> HabitlgAccs = new();
     // HabitcapR〔履歴 InstrumentsHabitlg.cs#2〕
-    static string HabitcapR(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string HabitcapR(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
     sealed class HabitcapSink { public bool Started; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, HabitcapSink> HabitlgSinks = new();
 

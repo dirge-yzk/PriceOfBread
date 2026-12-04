@@ -19,7 +19,7 @@ public static partial class Instruments
 
     internal readonly record struct HdroomRow(double MeanTotInd, double Old, double ShareW, int Eligible, double WeightSum, double New);
 
-    static string HdroomR(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string HdroomR(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>同じ盤面の旧の余地と新の余地を数える（試験からも呼ぶ）。<paramref name="cfg"/>＝CapitalMarket.Step に渡る係数（旗と目標を読む）・州の収益の係数は国の係数 w.Coef（エンジンと同じ分け方）。</summary>
     internal static HdroomRow HdroomCount(World w, Coefficients cfg)
