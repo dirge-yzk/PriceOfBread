@@ -161,9 +161,10 @@ public static class Politics
             double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
             double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
             // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
-            double consTarget = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
-            p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, consTarget, c.ConsciousnessSpeed);
+            double target = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
+            p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
         }
+        {
             if (p.LivingRef < 0) p.LivingRef = p.Satisfaction;
             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
@@ -186,6 +187,7 @@ public static class Politics
                 p.LivingRef = PoliticalQuantities.Toward(p.LivingRef, p.Satisfaction, c.LivingRefSpeed);
             if (c.LivingRefSpeed > 0 && foodFill >= 0)
                 p.FoodRef = PoliticalQuantities.Toward(p.FoodRef, foodFill, c.LivingRefSpeed);
+        }
             if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
         }
         }
