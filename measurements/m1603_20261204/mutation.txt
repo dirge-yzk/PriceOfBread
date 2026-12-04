@@ -1,0 +1,8 @@
+(1603) 突然変異：足した門を 1 つずつ外す（外した木でビルドし 2 本の Fact だけ回す・外したら git checkout で戻す）
+M1 Tg.Lrlock の門を外す: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2� / 赤の試験:   失敗 PriceOfBread.Tests.InstrumentHookClosureTests.LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSe 
+M2 Tg.Class の門を外す: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2� / 赤の試験:   失敗 PriceOfBread.Tests.InstrumentHookClosureTests.LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSe 
+M3 Tg.Stock の門を外す: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2� / 赤の試験:   失敗 PriceOfBread.Tests.InstrumentHookClosureTests.LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSe 
+M4 Tg.Epi の門を外す: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2� / 赤の試験:   失敗 PriceOfBread.Tests.InstrumentHookClosureTests.LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSe 
+M5 Tg.Burscan の門を外す: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2� / 赤の試験:   失敗 PriceOfBread.Tests.InstrumentHookClosureTests.LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSe 
+M6 Tg.Fiscal の門を外す: 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2� / 赤の試験:   失敗 PriceOfBread.Tests.InstrumentHookClosureTests.FiscalMonthRowsAreNotBuiltWhenNotSelected [4 s] 
+done
