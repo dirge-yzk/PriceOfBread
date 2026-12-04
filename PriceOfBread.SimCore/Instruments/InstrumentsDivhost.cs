@@ -13,7 +13,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, DivhostSink> DivhostSinks = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, double[]> DivhostAccs = new();   // [0]＝四半期の月ごとの投資家の工業レントの和・[1]＝月の数
 
-    static string DivhostR(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string DivhostR(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>月末（<see cref="MonthClose"/> の入口）：投資家の POP の IndustrialRentPerMonth の和をその四半期の欄へ足す。</summary>
     static void DivhostMonth(World w)

@@ -51,7 +51,7 @@ public static partial class Instruments
         if (metal == Catalog.SilverId) { a.Ag += qty; a.MonthsAg++; } else { a.Au += qty; a.MonthsAu++; }
     }
 
-    static string SilverstR(double v) => double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string SilverstR(double v) => double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>注入の直後（助走の注入も含む）：自走査して silverst_s の行を溜める（注入ごとに seq が 1 進む）。</summary>
     internal static void SilverstStep(MultiNationSim sim, bool frozen)

@@ -10,7 +10,7 @@ public static partial class Instruments
     {
         if (!Tg.Coup) return;   // (1599) coupgate_s を選ばなければ行の文字を組まない
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        string D(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+        string D(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
         int passOld = challenge > kappa ? 1 : 0;
         int passSplit = challenge + kappa * (1.0 - a) > kappa * a ? 1 : 0;
         var st = S(w);

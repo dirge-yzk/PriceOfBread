@@ -8,8 +8,8 @@ public static partial class Instruments
     sealed class PortchSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, PortchSink> PortchSinks = new();
 
-    /// <summary>往復で崩れない文字列（"R"）。ビット一致を文字列の一致で読むために G10 の F は使わない。</summary>
-    static string PortchR(double v) => double.IsPositiveInfinity(v) ? "inf" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>往復で崩れない文字列（"G17"＝OS とランタイムの版で桁の数が変わらない）。ビット一致を文字列の一致で読むために G10 の F は使わない。</summary>
+    static string PortchR(double v) => double.IsPositiveInfinity(v) ? "inf" : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>州から港までの eff＝〈陸グラフの距離が有限 ? 陸路 : 大圏〉。PortChoice を通さず直接引く。</summary>
     static (double Gc, double Eff) PortchEff((double Lat, double Lon) from, (double Lat, double Lon) to)

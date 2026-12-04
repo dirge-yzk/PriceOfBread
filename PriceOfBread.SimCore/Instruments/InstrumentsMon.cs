@@ -9,7 +9,7 @@ public static partial class Instruments
 {
     // ---- 数えの閾値（C# の 1 か所・列名に埋める＝読み手が見出しから取り出して照合する）
     internal const double MonShortTh = 0.5, MonStockMonthsTh = 24.0, MonPxHi = 20.0, MonPxLo = 0.05, MonPxHiB1 = 50.0, MonPxLoB1 = 0.02, MonFloorRel = 0.01;
-    static string MonN(double v) => v.ToString("R", Inv.InvariantCulture);
+    static string MonN(double v) => v.ToString("G17", Inv.InvariantCulture);
     internal static string MonGoodHeader =>
         "nationUid\tnationIndex\tnation\tgoodName\taliveYears\tactiveYears\tpxYears\t"
         + $"shortYears_ge{MonN(MonShortTh)}\tglutYears_ge{MonN(MonStockMonthsTh)}\tnoProdYears_floorRel{MonN(MonFloorRel)}\t"

@@ -21,6 +21,6 @@ public static partial class Instruments
         if (calls == 0) return;
         using var f = Open("burscan", sk.Seed);
         f.WriteLine("calls\tseconds\tnations");
-        f.WriteLine(string.Join('\t', calls.ToString(System.Globalization.CultureInfo.InvariantCulture), (ticks / (double)System.Diagnostics.Stopwatch.Frequency).ToString("R", System.Globalization.CultureInfo.InvariantCulture), nations.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        f.WriteLine(string.Join('\t', calls.ToString(System.Globalization.CultureInfo.InvariantCulture), (ticks / (double)System.Diagnostics.Stopwatch.Frequency).ToString("G17", System.Globalization.CultureInfo.InvariantCulture), nations.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 }

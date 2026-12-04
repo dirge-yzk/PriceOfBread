@@ -17,6 +17,6 @@ public static partial class Instruments
         sk.Lrlock ??= Open("lrlock", seed);
         if (!sk.LrlockHeader) { sk.Lrlock.WriteLine(LrlockHeaderText); sk.LrlockHeader = true; }
         sk.Lrlock.WriteLine(string.Join('\t', I(q), I(w.Year), I(S(w).Uid), NameOf(w), atWar ? "1" : "0",
-            w.ChildLaborAllowed ? "1" : "0", w.ChildLaborLegal.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+            w.ChildLaborAllowed ? "1" : "0", w.ChildLaborLegal.ToString("G17", System.Globalization.CultureInfo.InvariantCulture)));
     }
 }

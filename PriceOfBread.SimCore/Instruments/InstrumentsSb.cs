@@ -46,7 +46,7 @@ public static partial class Instruments
         if (o.Beta > 0 && o.Excess > 0) { a.PremN++; if (rentBefore - rentAfter > 0 && wagesAfter - wagesBefore > 0) a.PremPos++; }   // 工場ごとの前提（β＞0 かつ 超過＞0）と、その工場で持ち主の減りと労働者の増えが実際に出た数（追記 4 の U3'）
     }
 
-    private static string R(double v) => double.IsNaN(v) ? "nan" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    private static string R(double v) => double.IsNaN(v) ? "nan" : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     static void SbFold(Sink sk, ulong seed, World w, int q)
     {

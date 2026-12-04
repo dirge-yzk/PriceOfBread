@@ -42,7 +42,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, InvfinReg> InvfinRegs = new();
 
     static bool InvfinWanted() => Tg.Invfin;   // 2 表とも選ばれなければ入口で積算ごと飛ぶ（(1478) 選びの真偽は Tg の 1 か所＝他の群と同じ）
-    static string InvfinR(double v) => double.IsNaN(v) ? "na" : v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string InvfinR(double v) => double.IsNaN(v) ? "na" : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
     static string InvfinI(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
     // 型の外への取り出しはこの 5 か所だけ（ValueCountRatchetTests の "Instruments" の数）。
     static double InvfinSav(Pop p) => p.Savings.Value;
