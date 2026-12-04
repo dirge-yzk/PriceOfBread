@@ -146,7 +146,13 @@ public static class Politics
         double momentum = PoliticalQuantities.Clamp01((w.ReformistPower + w.RadicalPower) / Math.Max(1, PoliticalQuantities.EffectiveCoerce(w, c)) * c.BandwagonSensitivity);
 
         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
-        foreach (var p in w.AllPops())
+        double[] regimeCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+        bool clergyModeled = false; double clergySize = 0;
+        foreach (var milReg in w.Regions)
+        {
+        double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg)) : 1.0;   // 州ごとに 1 回（州の POP の中核度と規模は環の中で書かれない）
+        foreach (var p in milReg.Pops)
+        {
         {
             if (p.MilitiaShare.Value > 0 && !inRevolt) p.MilitiaShare = default;
             double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
@@ -155,22 +161,16 @@ public static class Politics
             double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
             double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
             // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
-            double target = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
-            p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
+            double consTarget = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
+            p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, consTarget, c.ConsciousnessSpeed);
         }
-
-        double[] regimeCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-        foreach (var milReg in w.Regions)
-        {
-        foreach (var p in milReg.Pops)
-        {
             if (p.LivingRef < 0) p.LivingRef = p.Satisfaction;
             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
             double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
             double minorityMil = w.EthnicEnabled ? c.MinorityMilitancy * (1.0 - p.CoreEthnicShare.Value) : 0;
             if (w.EthnicEnabled)
-                minorityMil *= 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg));
+                minorityMil *= inclusionLeft;
             // [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。
             double famineMil = FamineDrive(p, c);
             // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／飢餓の 3 本（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
@@ -186,6 +186,7 @@ public static class Politics
                 p.LivingRef = PoliticalQuantities.Toward(p.LivingRef, p.Satisfaction, c.LivingRefSpeed);
             if (c.LivingRefSpeed > 0 && foodFill >= 0)
                 p.FoodRef = PoliticalQuantities.Toward(p.FoodRef, foodFill, c.LivingRefSpeed);
+            if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
         }
         }
 
@@ -220,8 +221,6 @@ public static class Politics
             double dynE = (w.DynasticMandate - 0.5) * 2.0 * uneduShare;
             {   // 天命の宗教媒介
                 double lawOpen = w.StateReligion switch { StateReligionLaw.InnerFreedom => 0.85, StateReligionLaw.ReligiousFreedom => 0.7, StateReligionLaw.StateAtheism => 0.0, _ => 1.0 };
-                bool clergyModeled = false; double clergySize = 0;
-                foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
                 double illit = uneduShare * w.TotalPopulation;
                 double capacity = clergyModeled && illit > 1e-9 ? Math.Min(1.0, clergySize / (illit * c.ClergyMediationPerCapita)) : 1.0;
                 dynE *= 1.0 - (1.0 - lawOpen * capacity);
