@@ -2,7 +2,7 @@
 commit: 82c1c41757d20da937664352331204dc08875b8b
 nproc: 4
 model name	: Intel(R) Xeon(R) Processor @ 2.10GHz
---- free -h
+--- free -h（走り始めた直後に取った値。走る前は used 540Mi）
                total        used        free      shared  buff/cache   available
 Mem:            15Gi       3.1Gi       8.7Gi       201Mi       4.4Gi        12Gi
 Swap:             0B          0B          0B
@@ -31,4 +31,7 @@ Other architectures found:
 
 --- 走り
 開始: 2026-12-04T06:13:14Z
-終了: （走り中）
+終了: 2026-12-04T06:26:02Z（12 分 48 秒）
+終了コード: 1（報告の「硬性ゲートに赤」による。例外ではない・標準エラーは空）
+--- df -h /（走りの後・計器の表 13G を含む）
+/dev/vda        252G   26G   44G  37% /
