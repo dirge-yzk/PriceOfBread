@@ -39,6 +39,7 @@ internal static class Tg
     internal static bool Pxstep = true;
     internal static bool Rnd = true;   // (1599) rnd_s
     internal static bool Rk = true;
+    internal static bool Burscan = true;   // (1603) burscan_s
     internal static bool Epi = true;   // (1603) epi_s
     internal static bool Lrlock = true;   // (1603) lrlock_s
     internal static bool RouteKm = true;   // (1549) migration_s・xmig_s の routeKm が清算の写しを引く
@@ -96,6 +97,7 @@ internal static class Tg
         Rnd = Instruments.Wants("rnd_s");   // (1599)
         Lrlock = Instruments.Wants("lrlock_s");   // (1603)
         Epi = Instruments.Wants("epi_s");   // (1603)
+        Burscan = Instruments.Wants("burscan_s");   // (1603)
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");
         SatNeeds = Instruments.Wants("satneeds_s");
