@@ -282,11 +282,11 @@ public static class PopTables
         Col.Text<RegionLine>("name", "州名", l => l.Name),
         Col.Number<RegionLine>("population", "人口", Unit.People, l => l.Population),
         Col.Number<RegionLine>("unemployed", "失業者", Unit.People, l => l.Unemployed),
-        Col.Number<RegionLine>("food", "主食の充足", Unit.Share, l => l.FoodFill),
-        Col.Number<RegionLine>("housing", "住居の充足", Unit.Share, l => l.HousingFill, hide: l => !l.HousingShown),
+        Col.Number<RegionLine>("food", "食料", Unit.Share, l => l.FoodFill),
+        Col.Number<RegionLine>("housing", "住宅", Unit.Share, l => l.HousingFill, hide: l => !l.HousingShown),
+        Col.Number<RegionLine>("port", "港湾", Unit.Count, l => l.PortCapacity, hide: l => !l.IsPort),
+        Col.Number<RegionLine>("rail", "路線", Unit.Count, l => l.RailTrack),
         Col.Share<RegionLine>("rule", "支配度", l => new ShareCell(l.Rule, RulePalette)),
-        Col.Number<RegionLine>("port", "港の拡張", Unit.Count, l => l.PortCapacity, hide: l => !l.IsPort),
-        Col.Number<RegionLine>("rail", "線路", Unit.Count, l => l.RailTrack),
     ]);
 
     // ===== 宗教と文化の構成 =====
