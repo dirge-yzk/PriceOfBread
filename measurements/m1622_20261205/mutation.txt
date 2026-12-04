@@ -1,0 +1,9 @@
+== μA
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旗1では旧の選びは器の内で新の選びは器の外_器の外を数える [1 s]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μB
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旗1では旧の選びは器の内で新の選びは器の外_器の外を数える [1 s]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== μC
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI5_旗0では旧の選びに絞りが掛かると違いが出る盤面で違いは0 [24 ms]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
