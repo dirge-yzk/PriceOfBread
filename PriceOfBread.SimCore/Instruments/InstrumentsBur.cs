@@ -4,7 +4,13 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     /// <summary>走査の実時間を測る（SelfPlay.GateAllLawTargets が Instruments.On のときだけ呼ぶ）。.cost の件数に走査は入らないので別の物差し。</summary>
-    internal static void BurTime(World w, long ticks) { var st = S(w); st.BurTicks += ticks; st.BurCalls++; }
+    internal static void BurTime(World w, long ticks)
+    {
+        if (!Tg.Burscan) return;   // (1603) burscan_s を選ばなければ積算しない
+        var st = S(w); st.BurTicks += ticks; st.BurCalls++;
+    }
+
+    internal static int BurCallsOf(World w) => S(w).BurCalls;   // 試験の口（読むだけ）
 
     /// <summary>試合の終わりに 1 行：走査の呼びの数・実時間（秒）・国の数。死んだ国の分は含まない（下限）。上限の 248.5 秒に対する余りと比べる。
     /// ⚠旗 0 の計器つきでも走査は走る（読むだけの記録）＝この秒は旗 2 の走査の費用の上限に近い（立場の土台は直後の GateLaw と分け合うので、旗 0 なら後で作る分の前倒しを含む）。</summary>

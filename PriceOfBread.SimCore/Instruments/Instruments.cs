@@ -1358,7 +1358,7 @@ public static partial class Instruments
         AccumulateAdmin(w, st);
         AccumulateAdminNeed(st);   // AccumulateAdminNeed〔履歴 Instruments.cs#218〕
         AccumulateCap(st);          // AccumulateCap〔履歴 Instruments.cs#219〕
-        if (IsPicked(w, st) && st.HaveLedger)
+        if (Tg.Fiscal && IsPicked(w, st) && st.HaveLedger)   // (1603) fiscal_s を選ばなければ月の行を組まない
         {
             var sb = new System.Text.StringBuilder();
             FiscalRow(w, st, sb, header: false);
@@ -1368,6 +1368,8 @@ public static partial class Instruments
         st.BudMul = st.BudCover = 0; st.BudSpendable = st.BudLastRev = double.NaN;   // 月の予算の位置で溜めた基数を次の月へ持ち越さない
         st.BudClaim = st.BudNeedB = st.BudMinB = st.BudNeedP = st.BudMinP = 0; st.BudOverRegions = 0; st.AdminClaims.Clear();   // BudClaim〔履歴 Instruments.cs#220〕
     }
+
+    internal static int FiscalRowsPending(World w) => S(w).Rows.Count;   // 試験の口（読むだけ）
 
     static void FiscalRow(World w, WState st, System.Text.StringBuilder sb, bool header)
     {
@@ -2343,6 +2345,7 @@ public static partial class Instruments
 
     static void ClassRows(Sink sk, ulong seed, string time, World w, WState st, bool flows)
     {
+        if (!Tg.Class) return;   // (1603) class_s を選ばなければ階級の合計も行も組まない
         var size = new double[NC]; var sav = new double[NC]; var negSav = new double[NC]; var names = new string[NC];
         foreach (var r in w.Regions) foreach (var p in r.Pops)
         {
@@ -2363,6 +2366,7 @@ public static partial class Instruments
 
     static void StockRow(Sink sk, ulong seed, string time, World w, bool readGdp)
     {
+        if (!Tg.Stock) return;   // (1603) stock_s を選ばなければ在庫の走査も行も組まない
         double popK = 0, homePopK = 0, soldierK = 0, stockValue = 0, ships = 0, steamW = 0, steamV = 0;
         double nvPortStock = 0, nvInlandStock = 0, nvColStock = 0, nvOutCap = 0, nvOutOther = 0, nvBudCap = 0, nvBudOther = 0, nvBudColonial = 0, nvPaid = 0; int nvOrders = 0;   // nvPortStock〔履歴 Instruments.cs#473〕
         var tier = new double[3];
