@@ -31,7 +31,9 @@ public class DetMathTests
             .OrderBy(f => f, StringComparer.Ordinal).ToList();
     }
 
-    private static readonly Regex OsMath = new(@"(?<![\w.])(System\.)?Math\.(Pow|Exp|Log10|Log|Sin|Cos|Atan2|Acos)\s*\(");
+    // 反証役の中：8 関数の外（Tan・Tanh・Cbrt ほか）・double.<関数>( の総称・MathF.・using static System.Math も拾う（Sqrt・Abs・Floor・FusedMultiplyAdd・ScaleB など正しく丸める物は除く）
+    private const string OsMathNames = "Pow|Exp|Exp2|Exp10|ExpM1|Exp2M1|Exp10M1|Log10|Log2|Log|LogP1|Log2P1|Log10P1|Sin|Cos|Tan|Sinh|Cosh|Tanh|Asinh|Acosh|Atanh|SinCos|Atan2|Atan|Acos|Asin|Cbrt|Hypot|RootN|SinPi|CosPi|TanPi|AsinPi|AcosPi|AtanPi|Atan2Pi|SinCosPi";
+    private static readonly Regex OsMath = new(@"(?<![\w.])((System\.)?Math|double|Double)\.(" + OsMathNames + @")\s*\(|\bMathF\.|using\s+static\s+System\.Math\s*;");
     private static readonly Regex DetCall = new(@"\bDetMath\.(Pow|Exp|Log10|Log|Sin|Cos|Atan2|Acos)\s*\(");
     private static readonly Regex RFormat = new(@"ToString\(\s*""[Rr]""");
 
@@ -53,12 +55,12 @@ public class DetMathTests
     }
 
     [Fact]
-    public void G1_SimCoreはOSの数学の関数8つを呼ばない()
+    public void G1_SimCoreはOSの数学の関数を呼ばない()
     {
         var hits = Hits(OsMath, skipDetMath: true, out int files, out int det);
         Assert.True(files >= 150, $"走査したファイル {files}（150 以上のはず）");
         Assert.True(det >= 148, $"DetMath の呼び {det}（置き換えた 148 以上のはず）");
-        Assert.True(hits.Count == 0, $"System.Math の 8 関数の呼びが {hits.Count} 件（DetMath へ）：{string.Join(" ", hits.Take(20))}");
+        Assert.True(hits.Count == 0, $"OS の数学の関数の呼びが {hits.Count} 件（DetMath へ）：{string.Join(" ", hits.Take(20))}");
     }
 
     [Fact]
