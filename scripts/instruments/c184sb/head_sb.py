@@ -45,14 +45,25 @@ def one(seed):
         lw = sum(v[3] for v in m.values() if v[0] > 0 and v[4] < v[3])
         h10 = sum(1 for v in m.values() if v[0] > 0 and v[5] > 1.0 and v[4] < 0.1 * v[5]); h10L = sum(v[3] for v in m.values() if v[0] > 0 and v[5] > 1.0 and v[4] < 0.1 * v[5]); h10a = sum(1 for v in m.values() if v[0] > 0 and v[6] > 1.0 and v[1] < 0.1 * v[6])
         out[Y] = dict(h10L=h10L / L if L > 0 else float('nan'), h10=h10, h10a=h10a, shcf=BS / C if C > 0 else float('nan'), sh=BS / S if S > 0 else float('nan'), S=S, BS=BS, L=L, C=C, P=cum[Y][0], P2=cum[Y][1], bind=b / n, bindcf=bc / n, a1wcf=lw / L if L > 0 else float('nan'))
+    out['_snap'] = snap
     return out
 
 res = {s: one(s) for s in range(s0, s1 + 1)}
+# R1（反証役の指摘 2・追記 3）：m1596 の定義＝州×10 年で席の終わり＜初め、工場の層（10 年の終わり）で重み付け。i＝4 で CF①、i＝1 で実の S。
+def r1(s, a, z, i):
+    A = res[s]['_snap'].get(a, {}); Z = res[s]['_snap'].get(z, {})
+    num = 0.0; den = 0.0
+    for reg, va in A.items():
+        vz = Z.get(reg)
+        if va[0] <= 0 or vz is None: continue
+        den += vz[3]
+        if vz[i] < va[i]: num += vz[3]
+    return num / den if den > 0 else float('nan')
 def band(v):
     v = [x for x in v if x == x]
     return '%.4g[%.4g〜%.4g]' % (st.median(v), min(v), max(v)) if v else 'nan'
 print('# (1606) c184sb head_sb.py 生=%s 種=%d〜%d B=%.6f 傷み=%g/月' % (d, s0, s1, B, DEP))
-print('期間\tΔΣS\tP（民間 built÷B）\tG（ΔΣBS 国営）\tR（残り）\tP÷ΔΣS\tΣ層の伸び比\t年末 ΣS÷Σ層\tCF① ΣS÷Σ層\tCF① 縛る州の割合\tCF① a1w\tCF② P2÷P（席＝built×実の束の費用÷(参照×B)）\t国営の席の割合（実）\tCF① 国営の席の割合\t席が峰の1/10未満の州（実）\tCF① 席が峰の1/10未満の州\tCF① その州の層÷Σ層')
+print('期間\tΔΣS\tP（民間 built÷B）\tG（ΔΣBS 国営）\tR（残り）\tP÷ΔΣS\tΣ層の伸び比\t年末 ΣS÷Σ層\tCF① ΣS÷Σ層\tCF① 縛る州の割合\tCF① a1w\tCF② P2÷P（席＝built×実の束の費用÷(参照×B)）\t国営の席の割合（実）\tCF① 国営の席の割合\t席が峰の1/10未満の州（実）\tCF① 席が峰の1/10未満の州\tCF① その州の層÷Σ層\tR1 CF①（m1596 prereg :21・:35 の定義＝州×10 年で席の終わり＜初め・工場の層〔10 年の終わり〕の重み・初めに工場のある州）\tR1 実（m1605・同じ定義）')
 prev = None
 for Y in YEARS:
     if prev is not None:
@@ -60,10 +71,10 @@ for Y in YEARS:
         Pd = [res[s][Y]['P'] - res[s][prev]['P'] for s in res]
         G = [res[s][Y]['BS'] - res[s][prev]['BS'] for s in res]
         R = [a - b - c for a, b, c in zip(dS, Pd, G)]
-        print('%d-%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' % (prev, Y, band(dS), band(Pd), band(G), band(R),
+        print('%d-%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s' % (prev, Y, band(dS), band(Pd), band(G), band(R),
               band([p / a if a else float('nan') for p, a in zip(Pd, dS)]), band([res[s][Y]['L'] / res[s][prev]['L'] for s in res]),
               band([res[s][Y]['S'] / res[s][Y]['L'] for s in res]), band([res[s][Y]['C'] / res[s][Y]['L'] for s in res]),
               band([res[s][Y]['bindcf'] for s in res]), band([res[s][Y]['a1wcf'] for s in res]),
               band([(res[s][Y]['P2'] - res[s][prev]['P2']) / (res[s][Y]['P'] - res[s][prev]['P']) if res[s][Y]['P'] > res[s][prev]['P'] else float('nan') for s in res]),
-              band([res[s][Y]['sh'] for s in res]), band([res[s][Y]['shcf'] for s in res]), band([res[s][Y]['h10a'] for s in res]), band([res[s][Y]['h10'] for s in res]), band([res[s][Y]['h10L'] for s in res])))
+              band([res[s][Y]['sh'] for s in res]), band([res[s][Y]['shcf'] for s in res]), band([res[s][Y]['h10a'] for s in res]), band([res[s][Y]['h10'] for s in res]), band([res[s][Y]['h10L'] for s in res]), band([r1(s, prev, Y, 4) for s in res]), band([r1(s, prev, Y, 1) for s in res])))
     prev = Y
