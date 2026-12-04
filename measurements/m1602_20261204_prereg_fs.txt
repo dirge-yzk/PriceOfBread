@@ -192,3 +192,16 @@
   (a) の 4 本の直し（試験だけ・㉜）：StateFactoryTests の 2 本・FactoryCounterTests の分母は、盤面の n×FactoryBuildScale を n×FactoryEquipment.UnitSeats(p, 係数, 州の置き済み) へ（Assert の文と閾値は変えない）。
     FactoryEquipmentTests.国家の工場の完成：期待を新しい規則の式へ（旗 1 の置き済みの州は FactorySpec÷(1.5×(7÷0.5×0.31×12))＝試験が独りで数える・桁 6＝T10 と同じ・旗 0 の FactoryBuildScale は桁 12 のまま）。
   テストの数の予言：3404＋5（T9・γ・T10・T11・T12）＝3409。腕 Z の宣言は --tests-delta 5（§11 の 4 を改める）。
+■ 追記 3（2026-12-04・後半の担当・試験の赤の区分と直し方〈㊴〉・試験だけの直しの前に書いた・旗 1 の出力はまだ見ていない）
+  読み（使い捨ての木 D:/PoB_work/c183fs_work/wt_probe・生は D:/PoB_work/c183fs_work/probe_*）：
+    (c) MilitaryTests.前期の軍需レシピ：旗 1 ではマスケットに席 6.6・能力 87 があるが、開幕の小銃の市場の在庫 197 が q11 でも 49 残り（需要 6／四半期・旗 0 は 13）値段が費用の下＝産出 0。旗 0 は q7 で在庫が尽き q7 から産む（probe_musket_*.txt）。
+    群 5 ClsflowInstrumentTests：旗 1 の軌道で仏の q3 に反乱の鎮圧の死（World.KillPops・暴力）0.27 千人。旗 0 は 0（popclose_s の killedViolentK）。clsflow の列は KillPops を数えない。
+    群 4 RandomOnlyClimateEpidemicTests.T3：勢力が立つのは旗 1 で q28〜32・旗 0 で q20（英・種 1789〜1793・probe_fac.txt）。
+    群 4 Gender・Mobility・DiscoveryScore：§0 (0-3) の〈助走の無い盤面で、置きが最初の月のほぼ揃った頭数を席に凍らせる〉。ゲームは MultiNationSim の助走（旧の割り当て・StartWarmupQuarters 20）の終わりの頭数で置く。
+  区分と直し（試験だけ・Assert の文と閾値は変えない・旗 0 と旗 1 の両方で緑を確かめた・直しを外すと旗 1 で赤＝追記 1 の mu0 と同じ赤）：
+    (c) 軌道に依る前提（開幕の在庫が 12 四半期で尽きる）：小銃の在庫を 0 に置く（試験の注〈見るのはレシピの注入と投入の足り方で、開幕の在庫ではない〉と同じ向き）・在庫 0 の Assert を足す。旧の盤面に固定しない理由：在庫を置くだけで旗は既定（1）のまま＝旗 1 の規則で産む事を見る。
+    群 5 軌道に依る前提（表が数えない書き手が 4 四半期に走らない）：2 国の RevoltSuppressDeadFrac を 0 に置く・0 の Assert を足す。旧の盤面に固定しない理由：旗は既定（1）のまま・閉じ方の Assert は全て残る。clsflow に KillPops の列が無い事は計器の穴として申し送る（この線では列を足さない＝腕 Z の表を変えない）。
+    T3 軌道に依る前提（勢力の立つ長さ）：Prep の Run(20) を Run(32) へ（注の〈参加する POP が立つまで回す〉のとおり）。旧の盤面に固定しない理由：旗は既定のまま・主張の Assert（乱数を引かず変異しない・DeterministicRng の欄が無い）は同じ。
+    Gender・Mobility・DiscoveryScore 盤面の前提が旧の規則に依る（助走なし＝置きが均衡の頭数を読まない）：最初の StartWarmupQuarters 四半期（係数から読む＝20）を旗 0 で回し、旗を戻してから残り（合計は同じ 120・240）を回す（DiscoveryScore は Grown と同じ 8 四半期を旗 0 で回し、試す 1 か月は旗 1＝その月の頭で置く）。置かれていない事の Assert を足す。
+      旧の盤面に固定しない理由：ゲームと同じ〈旧の割り当ての助走の終わりで置く〉の盤面で、主張の Assert は旗 1 の規則の下（Gender 100 四半期・Mobility 220 四半期・DiscoveryScore の 1 か月）で読む。
+  ★(743) の書き換えの一覧へ足す：上の 6 本（MilitaryTests・ClsflowInstrumentTests・RandomOnlyClimateEpidemicTests.T3・GenderTests・MobilityTests・DiscoveryScoreTests）。
