@@ -862,11 +862,11 @@ public sealed class UtilityAgent : INationAgent
                 Consider(ri, pr.GoodId, val.Score);
             }
         }
-        if (Instruments.On)
+        if (oldGr is not null)   // 計器の読み（確保した時の On のまま＝On の読みを増やさず、途中で On が変わっても確保と使用がずれない）
         {
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
-                if (oldGr![ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri]);
+                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri]);
                 if (bestGr[ri] < 0) continue;
                 var bq = World.FindFactory(w.Regions[ri], bestGr[ri]);
                 Instruments.AiBuildBest(w, bestGr[ri], bq is not null && !rootSupply.Of(bq));
