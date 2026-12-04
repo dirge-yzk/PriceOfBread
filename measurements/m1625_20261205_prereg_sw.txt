@@ -167,3 +167,7 @@ grep（PriceOfBread.Tests で WearSlots・SlotWear・〈国営の席は減らな
     ρi（今の盤面で傷みの項だけを旧へ）＝i_ 赤。T4 旗 0 の対照は緑のまま（変えていない）。
 試験の結果（使い捨てでない木・c189sw の先端）：StateSlotWearTests・FactorySlotTests・FactorySlotLinkTests 26 本 失敗 0（D:/PoB_work/c189sw_work/t2.trx）。
   旧の規則のエンジン（781fb7ade の前）では G1・G2・G4 が赤（t0.trx＝門が旗 0 側で落ちる確かめ）。
+走査の番人の束（pob_filter fixed28 scan・308 本・D:/PoB_work/c189sw_work/scan.trx）：失敗 3＝WriterRatchetTests の計算量の宣言の表（★(749) 軌道の件数の写し）。
+  ㉑ の予言（変わる件数なし）の外＝〈結果の後の変更〉と名乗る。機構の向き・大きさを主張しない番人＝試験だけのコミット 18a28383a で取り直した：
+  DiploHegemonScans 4531976→4659732（+2.8%）・DeadProdZeroPop 174962→182840（+4.5%）・DeadProdBankrupt 927→647（-30.2%）。取り直しの後 WriterRatchetTests 59 本 失敗 0。
+  `.Scale` の書き手の数え 16 は予言どおり変わらない（FactoryEquipmentTests は束の外＝後半のフルスイートで見る）。
