@@ -214,6 +214,36 @@ public class DetMathTests
         Same(Nan, DetMath.Acos(Inf), "Acos(∞)"); Same(Nan, DetMath.Acos(Nan), "Acos(NaN)");
     }
 
+    // ---- G7 指紋：関数ごとに 2 万個の入力（試験の中の SplitMix64）の DetMath の結果のビット列の SHA-256＝1 ビットの変化も赤（G4 の 1 ULP の幅で見えない誤りを拾う）。
+    //   値は Windows（.NET 10.0.5）で取った。DetMath は四則とビットだけ＝OS とランタイムで同じはず（作者のセッションが合流の後に Linux で照らす）。
+    private static string Fingerprint(int n, ulong seed, Func<Rng, double> f)
+    {
+        var r = new Rng(seed);
+        using var h = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        var b8 = new byte[8];
+        for (int i = 0; i < n; i++) { BitConverter.TryWriteBytes(b8, BitConverter.DoubleToInt64Bits(f(r))); h.AppendData(b8); }
+        return Convert.ToHexStringLower(h.GetHashAndReset());
+    }
+
+    [Fact]
+    public void G7_関数ごとの指紋()
+    {
+        const int n = 20_000;
+        var got = new (string Name, string Expect, string Got)[]
+        {
+            ("Pow",   "3b27fdf27aa01c504d93b6f900478ecc6d4b58888b6bf17028a632234544225c", Fingerprint(n, 101, r => DetMath.Pow(10.0 * (1.0 - r.U()), r.In(-5, 5)))),
+            ("Exp",   "fa584f16db77b46afa2788a9e872571eacec9e039f8e1a5346265724a6bfcec4", Fingerprint(n, 102, r => DetMath.Exp(r.In(-745, 709.7)))),
+            ("Log",   "983eb80068d83cf5f9bf79a4ebc2b0498cdea4f51761005f47ac3a3faaa15626", Fingerprint(n, 103, r => DetMath.Log(r.LogUniform(-997, 997)))),
+            ("Log10", "99dccb2759a0322307440aa8b32ec1a8f16b0d92da70a150e77ed3b38383903f", Fingerprint(n, 104, r => DetMath.Log10(r.LogUniform(-997, 997)))),
+            ("Sin",   "dec791f318642c780289f1f3180bec341b67ae85461f50a85cb54bd0085d2b8d", Fingerprint(n, 105, r => DetMath.Sin(r.In(-1e4, 1e4)))),
+            ("Cos",   "bdc3b7c33c9dcf9b6b101ed5fa7080d3886c2d2d49159390b1663114d1485a3e", Fingerprint(n, 106, r => DetMath.Cos(r.In(-1e4, 1e4)))),
+            ("Atan2", "2972ab84281908fc5a4ccb59a8ffa01305f0a97b1a79818c6e43a004697b5674", Fingerprint(n, 107, r => DetMath.Atan2(r.In(-1e3, 1e3), r.In(-1e3, 1e3)))),
+            ("Acos",  "e5eebec2b90254cdbee88e8ed463e7f5bf5236ec2b79847e8516916c3189b290", Fingerprint(n, 108, r => DetMath.Acos(r.In(-1, 1)))),
+        };
+        var bad = got.Where(g => g.Expect != g.Got).Select(g => $"{g.Name}={g.Got}").ToList();
+        Assert.True(bad.Count == 0, $"指紋が違う {bad.Count} 関数：{string.Join(" ", bad)}");
+    }
+
     // ---- G6 固定の入力の 16 進（Windows・.NET 10.0.5 の DetMath の値＝作者のセッションが合流の後に Linux で照らす）
     private static double H(ulong u) => BitConverter.UInt64BitsToDouble(u);
     private static void Hex(ulong expect, double got, string what)
