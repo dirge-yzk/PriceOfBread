@@ -196,6 +196,12 @@ public sealed partial class HeaderStat : ObservableObject
     /// （固定 Width は収まらない行を黙ってクリップする＝2026-09-23の罠8）。各項目の最長文字列と算術は Refresh 側に書いてある。
     /// 行オブジェクトは据え置き同期（SyncRows）で使い回すが、この値は Key ごとの定数なので init のままでよい。</summary>
     public double BoxWidth { get; init; }
+    /// <summary>名前の前の絵（Assets/Quantity・Key で引く）。無い名前は null。</summary>
+    public Avalonia.Media.IImage? Icon => PriceOfBread.App.Controls.QuantityIcons.Of(Key);
+    public bool HasIcon => Icon is not null;
+    /// <summary>箱の最小幅（絵を持つ項目は絵の幅と間の分だけ足す）。</summary>
+    public double MinBoxWidth => BoxWidth + (HasIcon ? IconSlot : 0);
+    public const double IconSlot = 22;   // 絵 18 px＋文字との間 4 px
     [ObservableProperty] private global::Avalonia.Points _points = new();
     /// <summary>Polyline へ渡す点列（2026-08-02）。★null を絶対に返さない＝Points が null だと Avalonia が毎フレーム例外を投げる。</summary>
     public global::Avalonia.Points SafePoints => Points ?? new();
@@ -266,7 +272,8 @@ public sealed class MapHoverInfo
     /// <summary>題の名前の部分と括弧の部分（「ロンドン」と「（イギリス王国・…の属国）」）。窓の題は 2 つの塊として並べ、折り返すときは括弧の前で切る（語の途中で切らない）。</summary>
     public string TitleHead => Title.IndexOf('（') is > 0 and var i ? Title[..i] : Title;
     public string TitleNote => Title.IndexOf('（') is > 0 and var i ? Title[i..] : "";
-    public List<MapHoverLine> Lines { get; } = new();
+    public List<MapHoverLine> Lines { get; } = new();        // その他の情報（人口・文化・宗教・港・海峡など）
+    public List<MapHoverLine> Problems { get; } = new();     // 問題の行（過密・疫病・主食不足・治安の悪化・港の詰まり）。窓「州」の最後の群
     public string ProducedGoods { get; set; } = "";   // 生産材（世界シェア上位）。窓「州」の左
     public string ImportedGoods { get; set; } = "";   // 移入品（州の消費が州の生産を上回る財・足りない量の順）。窓「州」の右
     // ★支配度 §7（州パネル・2026-09-07）：4区分の半円（SVG 記法→Conv.PathData）＋外周の帯（10年前の国家区分）＋凡例の値。HasRule=false＝描かない（区分が動かない世界）。

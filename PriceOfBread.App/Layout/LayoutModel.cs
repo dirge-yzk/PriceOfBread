@@ -152,7 +152,10 @@ public sealed class LayoutModel
     public void SetAuto(Slot slot, WindowRect rect) { if (IsWindow(slot)) _auto[slot] = rect; }
 
     /// <summary>州の窓の位置と大きさ（幅は固定・左上）。</summary>
-    public static WindowRect ProvinceRect(double hostW, double hostH) => Fit(new WindowRect(12, 12, 460, Math.Min(420, hostH - 24)), hostW, hostH);
+    /// <summary>州の窓と盤の端の隙間（px）。</summary>
+    public const double ProvinceGap = 16;
+
+    public static WindowRect ProvinceRect(double hostW, double hostH) => Fit(new WindowRect(ProvinceGap, ProvinceGap, 460, Math.Min(420, hostH - 2 * ProvinceGap)), hostW, hostH);
 
     /// <summary>ページごとの窓の初めの幅＝中身の自然な幅（頁ごとの見積りは <see cref="PriceOfBread.App.Views.Pages.PageSizes"/> の 1 本）。盤に入る列の数の選びは窓の層が中身の高さを測って決める。</summary>
     public static double DefaultWidth(Slot slot) => PriceOfBread.App.Views.Pages.PageSizes.DefaultWidth(slot);

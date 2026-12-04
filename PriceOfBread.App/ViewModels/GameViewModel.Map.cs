@@ -687,10 +687,7 @@ public partial class GameViewModel
         double unemployed = 0;
         foreach (var p in rg.Pops) if (!p.IsSoldier) unemployed += p.Size * p.UnemploymentRate.Value;   // ★(161) 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない（エンジンの Territory.Opportunity と同じ規則）
         info.Lines.Add(new MapHoverLine { Text = $"人口：{Fmt.PopFmt(pop)}（失業者：{Fmt.PopFmt(unemployed)}）", Brush = HoverText });   // 内部単位=千人（監査2026-07-11 他10：「人」直付けで1000倍の過小表示だった）
-        // 開発度（2026-08-02・作者指摘「名前出てない州のプロヴィンスの開発度が見れない」）：ズームを引くと州名ラベル
-        // （＝括弧の開発度）が消える／重なり回避で小さい州のラベルは出ないため、ホバーでも同じ値を出す。
-        // ★定義も丸めもラベルと完全一致（TotalIndustrialization×70・指標名はUIと通知で完全一致の規約）。2026-08-31にラベルが小数1桁(F1)へ変わったのに合わせる。
-        info.Lines.Add(new MapHoverLine { Text = $"開発度：{rg.TotalIndustrialization * 70:F1}", Brush = HoverText });
+        // 開発度の行は窓「州」に出さない（2026-12-05 作者指示・地図の州名ラベルの括弧には残る）
         if (!string.IsNullOrEmpty(rg.Culture))
             info.Lines.Add(new MapHoverLine { Text = $"文化：{rg.Culture}", Brush = HoverDim });
         if (!string.IsNullOrEmpty(rg.Religion))
@@ -700,10 +697,10 @@ public partial class GameViewModel
         {
             double rural = 0; foreach (var p in rg.Pops) if (!p.IsUrban) rural += p.Size;
             double landFac = Territory.LandFactor(rg, rural, ownerWorld.Coef);
-            if (landFac < FillWarnThreshold) info.Lines.Add(new MapHoverLine { Text = $"過密（土地 {Fmt.Share(landFac)}）", Brush = HoverWarn, Weight = FontWeight.Bold });
+            if (landFac < FillWarnThreshold) info.Problems.Add(new MapHoverLine { Text = $"過密（土地 {Fmt.Share(landFac)}）", Brush = HoverWarn, Weight = FontWeight.Bold });
         }
-        if (ownerWorld.EpidemicActiveYears > 0) info.Lines.Add(new MapHoverLine { Text = "疫病 流行中", Brush = HoverWarn, Weight = FontWeight.Bold });
-        if (rg.FoodFill < FillWarnThreshold) info.Lines.Add(new MapHoverLine { Text = $"主食不足 {Fmt.Share(1.0 - rg.FoodFill)}", Brush = HoverWarn, Weight = FontWeight.Bold });
+        if (ownerWorld.EpidemicActiveYears > 0) info.Problems.Add(new MapHoverLine { Text = "疫病 流行中", Brush = HoverWarn, Weight = FontWeight.Bold });
+        if (rg.FoodFill < FillWarnThreshold) info.Problems.Add(new MapHoverLine { Text = $"主食不足 {Fmt.Share(1.0 - rg.FoodFill)}", Brush = HoverWarn, Weight = FontWeight.Bold });
         // 治安（作者指示2026-08-15＝ヘッダーの国スカラーを廃し州ホバーへ）：州別の窃盗率 rg.CrimeRate（Crime.cs が
         // 移民pushに使う州別値）をエンジン定数だけで治安率へ正規化＝1−率/(CrimeBase×(1+CrimeUrbanWeight))。
         // 分母は「秩序0・全都市」の理論最悪率＝新しい魔法数を作らない。悪化した州のみ表示（窃盗n/月の表記は廃止）。
@@ -713,14 +710,15 @@ public partial class GameViewModel
             {
                 double security = System.Math.Clamp(1.0 - rg.CrimeRate / crimeCap, 0, 1);
                 if (security < FillWarnThreshold)
-                    info.Lines.Add(new MapHoverLine { Text = $"治安の悪化 {Fmt.Share(1.0 - security)}", Brush = HoverWarn, Weight = FontWeight.Bold });
+                    info.Problems.Add(new MapHoverLine { Text = $"治安の悪化 {Fmt.Share(1.0 - security)}", Brush = HoverWarn, Weight = FontWeight.Bold });
             }
         }
         if (rg.IsPort)
         {
+            info.Lines.Add(new MapHoverLine { Text = $"港の大きさ：{Fmt.Of(PriceOfBread.SimCore.Display.Unit.Count, rg.PortCapacity)}", Brush = HoverText });   // 港の大きさ（旧い窓の「港の拡張」＝州の表の「港」と同じ値）
             info.Lines.Add(new MapHoverLine { Text = $"港の取引額：{Fmt.Money(Calendar.PerQuarterToPerMonth(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });
             if (rg.LastTradeThrottle < 1.0)   // 港の律速（積み出しが律速率に絞られている）のときだけ
-                info.Lines.Add(new MapHoverLine { Text = $"港の詰まり {Fmt.Share(1.0 - rg.LastTradeThrottle)}", Brush = HoverWarn, Weight = FontWeight.Bold });
+                info.Problems.Add(new MapHoverLine { Text = $"港の詰まり {Fmt.Share(1.0 - rg.LastTradeThrottle)}", Brush = HoverWarn, Weight = FontWeight.Bold });
         }   // 3桁区切りは全廃（作者裁定2026-08-10）。取扱高は四半期累計（BilateralMarket が第1清算のみリセット）＝月割して他タブの/月と物差しを揃える（2026-08-23）
         AppendChokepoint(info, rg.Name);   // 海峡/運河のhost州はここに統合表示
         AppendWorldShare(info, rg, ownerWorld);

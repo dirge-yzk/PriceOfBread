@@ -4,7 +4,8 @@
              xmlns:sd="using:PriceOfBread.SimCore.Display"
              x:Class="PriceOfBread.App.Views.Pages.ProvincePage"
              x:DataType="vm:GameViewModel">
-    <!-- Views/Pages/ProvincePage.axaml ＝ 浮かぶ窓「州」（2026-11-11 作者指示）：地図で指した州の情報。窓の幅は固定・長いときは縦に送る。
+    <!-- 並び（2026-12-05 作者指示）：支配度 → その他の情報（Lines）→ 主な産物と主な移入品 → 問題の行（Problems）。
+         Views/Pages/ProvincePage.axaml ＝ 浮かぶ窓「州」（2026-11-11 作者指示）：地図で指した州の情報。窓の幅は固定・長いときは縦に送る。
          指した州が無くなっても最後に指した州を出したままにする（窓へ移る間に消えない）。 -->
     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
         <Border Padding="14,10" IsVisible="{Binding ShownHover, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -45,6 +46,20 @@
                             </ItemsControl>
                         </Grid>
                     </Grid>
+                    <ItemsControl ItemsSource="{Binding ShownHover.Lines}" Margin="0,4,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,Auto,*">
+                                    <TextBlock Text="{Binding Label}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}" FontSize="{StaticResource FontEmph}"
+                                               IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Top"
+                                           IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}"
+                                               FontSize="{StaticResource FontEmph}" TextWrapping="{Binding Wrap}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                     <Grid ColumnDefinitions="*,12,*" Margin="0,6,0,0">
                         <StackPanel Grid.Column="0" Spacing="2">
                             <TextBlock Text="主な産物" FontWeight="Bold" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}"/>
@@ -55,7 +70,7 @@
                             <TextBlock Text="{Binding ShownHover.ImportedGoods}" TextWrapping="Wrap" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontEmph}"/>
                         </StackPanel>
                     </Grid>
-                    <ItemsControl ItemsSource="{Binding ShownHover.Lines}">
+                    <ItemsControl ItemsSource="{Binding ShownHover.Problems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Grid ColumnDefinitions="Auto,Auto,*">
