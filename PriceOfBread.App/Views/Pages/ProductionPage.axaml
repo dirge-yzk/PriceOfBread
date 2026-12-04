@@ -129,28 +129,21 @@
                                     <!-- ★2026-11-04（作者）：カードは材名＋価格％を大きく出すだけ（稼働率・生産・過不足は財の表にある）。
                                          縦線は工場カウンター＝▲／合計の棟数／稼働率（稼働率で赤→黄→緑）／▼。国営と民営は分けない（内訳はツールチップ）。
                                          縦の余白は 0＝縦線の中に4段（▲/合計/稼働/▼）を積む。内寸＝56 −枠1.5×2 ＝53（選択中は枠3.0で50）＝12+13+13+12＝50 が収まる。
-                                         釦は「+10」「+1」「−10」「−1」の字（2026-11-23 作者指示で三角の図形から変更）。
+                                         釦は▲▼の 2 つ（1 つ押すと 1 棟・Shift を押しながらなら 10 棟）。
                                          ▲が動かすのは全国工場目標（StepFactoryTargetAll）＝合計の「+n」だけが動く。▲を押すとエンジンが最も効率の良い州へ国営工場を建てる。
                                          ★Button は押下を Handled にする＝親 Border の OnProdNodePressed（財の選択）と衝突しない。
                                          ★無効なボタンはツールチップを出せないので枠側に載せる（画面の作法）。▼は削る余地が無い時も押せない状態で出す（0の時も隠さない）。 -->
                                     <DockPanel Margin="5,0">
                                         <!-- 縦線＝カテゴリの色（tier のアクセント）＋工場カウンター。説明は上の注記。 -->
-                                        <Border DockPanel.Dock="Left" Width="56" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0"
+                                        <Border DockPanel.Dock="Left" Width="48" Background="{Binding Accent}" CornerRadius="1" Margin="0,0,6,0"
 >
                                             <StackPanel VerticalAlignment="Center">
-                                                <!-- 左＝10 棟・右＝1 棟を字で（作者指示 2026-11-23「+10 ・ +1 という形に」） -->
-                                                <Grid ColumnDefinitions="*,*">
-                                                    <Button Grid.Column="0" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                            Command="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
-                                                        <TextBlock Text="+10" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                    </Button>
-                                                    <Button Grid.Column="1" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                            Command="{Binding UpFactoryCommand}" IsEnabled="{Binding CanUpFactory}">
-                                                        <TextBlock Text="+1" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                    </Button>
-                                                </Grid>
+                                                <!-- ▲＝1 棟・Shift を押しながらなら 10 棟（Tag の命令を ProductionPage が差し替える・作者指示 2026-12-05「矢印にする」） -->
+                                                <Button Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
+                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                        Command="{Binding UpFactoryCommand}" Tag="{Binding Up10FactoryCommand}" IsEnabled="{Binding CanUpFactory}">
+                                                    <TextBlock Text="▲" FontSize="9" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </Button>
                                                 <TextBlock Text="{Binding TotalCount}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"
                                                            Foreground="{StaticResource OnFillBrush}" TextAlignment="Center" Height="13" TextTrimming="CharacterEllipsis"/>
                                                 <!-- 稼働率は色が意味を持つ＝縦線の地色（tier のアクセント）の上でも読める白い縁取りの面を敷く -->
@@ -158,18 +151,11 @@
                                                     <TextBlock Text="{Binding RunningCount}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"
                                                                Foreground="{Binding RunningBrush}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                                 </Border>
-                                                <Grid ColumnDefinitions="*,*">
-                                                    <Button Grid.Column="0" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                            Command="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
-                                                        <TextBlock Text="−10" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                    </Button>
-                                                    <Button Grid.Column="1" Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
-                                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                            Command="{Binding DownFactoryCommand}" IsEnabled="{Binding CanDownFactory}">
-                                                        <TextBlock Text="−1" FontSize="10" FontWeight="Bold" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                                    </Button>
-                                                </Grid>
+                                                <Button Classes="counter updown" ClickMode="Press" Height="12" MinHeight="0" Padding="0"
+                                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                        Command="{Binding DownFactoryCommand}" Tag="{Binding Down10FactoryCommand}" IsEnabled="{Binding CanDownFactory}">
+                                                    <TextBlock Text="▼" FontSize="9" LineHeight="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                                </Button>
                                             </StackPanel>
                                         </Border>
                                         <StackPanel VerticalAlignment="Center" Spacing="0">
@@ -446,20 +432,12 @@
                                                     <TextBlock Text="{Binding StateFac}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" TextAlignment="Center"
                                                                VerticalAlignment="Center" HorizontalAlignment="Stretch" IsVisible="{Binding !HasCounter}"/>
                                                     <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasCounter}">
-                                                        <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                                            <Button Classes="counter" Content="−10" ClickMode="Press" MinWidth="0" Padding="2,0" FontSize="10"
-                                                                    Command="{Binding Down10Command}" IsEnabled="{Binding CanDown}"/>
-                                                            <Button Classes="counter" Content="−" ClickMode="Press"
-                                                                    Command="{Binding DownCommand}" IsEnabled="{Binding CanDown}"/>
-                                                        </StackPanel>
+                                                        <Button Grid.Column="0" Classes="counter" Content="▼" ClickMode="Press" MinWidth="0" Padding="6,0" FontSize="10"
+                                                                Command="{Binding DownCommand}" Tag="{Binding Down10Command}" IsEnabled="{Binding CanDown}"/>
                                                         <TextBlock Grid.Column="1" Text="{Binding StateFac}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}"
                                                                    TextAlignment="Center" VerticalAlignment="Center"/>
-                                                        <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                                            <Button Classes="counter" Content="+" ClickMode="Press"
-                                                                    Command="{Binding UpCommand}" IsEnabled="{Binding CanUp}"/>
-                                                            <Button Classes="counter" Content="+10" ClickMode="Press" MinWidth="0" Padding="2,0" FontSize="10"
-                                                                    Command="{Binding Up10Command}" IsEnabled="{Binding CanUp}"/>
-                                                        </StackPanel>
+                                                        <Button Grid.Column="2" Classes="counter" Content="▲" ClickMode="Press" MinWidth="0" Padding="6,0" FontSize="10"
+                                                                Command="{Binding UpCommand}" Tag="{Binding Up10Command}" IsEnabled="{Binding CanUp}"/>
                                                     </Grid>
                                                 </Panel>
                                             </Border>

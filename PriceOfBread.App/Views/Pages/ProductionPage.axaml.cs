@@ -3,6 +3,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using PriceOfBread.App.Controls;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore.Display;
@@ -53,6 +54,17 @@ public partial class ProductionPage : UserControl
         ];
     }
 
+    private void OnStepArrowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.KeyModifiers & KeyModifiers.Shift) == 0) return;
+        if ((e.Source as Avalonia.Visual)?.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault() is { Tag: System.Windows.Input.ICommand ten, IsEnabled: true } b
+            && b.Classes.Contains("counter") && ten.CanExecute(null))
+        {
+            ten.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     private GameViewModel? _vm;
     private (bool Wide, bool Full)? _applied;   // 今の並べ（広い・盤を主にした並べか）
 
@@ -63,6 +75,8 @@ public partial class ProductionPage : UserControl
     public ProductionPage()
     {
         InitializeComponent();
+        // ▲▼の釦：Shift を押しながらなら 10 単位の命令（釦の Tag）へ差し替える（押下を先に拾い、釦自身の 1 単位の命令は走らせない）
+        AddHandler(PointerPressedEvent, OnStepArrowPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         // 表・盤・州別は欄の高さに合わせる＝見出しを止めて行だけを欄の中で流す
         SectionFit.Attach(SupplySection, BoardBody);
         SectionFit.Attach(GoodsSection, GoodsTable);
