@@ -138,7 +138,7 @@ internal static class FactoryEquipment
         return o >= 0 ? o : 1.0;   // 否定形でない比較＝NaN（席が無限など）は 1 側（掛けない）へ倒す
     }
 
-    /// <summary>(1614) 州の埋まり o＝Σ注入された人数÷Σ席（Eligible で席が正の工場）。席の和が 0 か NaN なら 1（掛けない側）。頭数は席を超えない＝o≦1 は式から出る。</summary>
+    /// <summary>(1614) 州の埋まり o＝Σ注入された人数÷Σ席（席の配りの候補と同じ集合＝Eligible・門が開いた・倒産していない・席が正の工場。国営の席も含む）。席の和が 0 か NaN なら 1（掛けない側）。頭数は席を超えない＝o≦1 は式から出る。</summary>
     internal static double Occupancy(Region r, long[]? cost)
     {
         var ps = r.Producers;
@@ -147,7 +147,7 @@ internal static class FactoryEquipment
         for (int i = 0; i < ps.Count; i++)
         {
             var s = ps[i];
-            if (!Eligible(s) || !(s.Scale > 0)) continue;
+            if (!Eligible(s) || !(s.Scale > 0) || s.Bankrupt || !(Discovery.Gate(r, s) > 0)) continue;
             sH += InjectedHeads(s); sS += s.Scale;
         }
         if (!(sS > 0)) return 1.0;
