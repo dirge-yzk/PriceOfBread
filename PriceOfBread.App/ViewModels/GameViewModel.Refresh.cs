@@ -227,13 +227,13 @@ public partial class GameViewModel
                 double sc = war.Score;
                 // 政体をめぐる内戦の政府側は戦争の間だけ頭書き＋国名（戦争タブの自国の戦争と同じ表＝SimCore の1か所）
                 string aName = PowerLabel.Of(war.A, _sim.Diplomacy.Wars), bName = PowerLabel.Of(war.B, _sim.Diplomacy.Wars);
-                string lead = System.Math.Abs(sc) < 0.05 ? "拮抗" : (sc > 0 ? $"{aName}が優勢 {Fmt.Share(sc)}" : $"{bName}が優勢 {Fmt.Share(-sc)}");
                 mrows.Add(new MediationRow
                 {
                     Key = $"{war.A.Id}|{war.B.Id}",
                     Title = $"{aName} ⚔ {bName}",
-                    Info = $"{war.Months}か月経過　{lead}" + (ok ? $"　戦力余剰 {WillPct(_sim.Diplomacy.InterventionWillCost(me, war, cM))}" : ""),   // 押せない理由は釦の右（Reason）へ（B48）   // ★2026-09-23：語を「戦力余剰」へ統一
-                    CanMediate = ok, Reason = Fmt.Zen(why),
+                    Info = $"{war.Months}か月経過" + (ok ? $"　戦力余剰 {WillPct(_sim.Diplomacy.InterventionWillCost(me, war, cM))}" : ""),   // 押せない理由は釦の右（Reason）へ（B48）   // ★2026-09-23：語を「戦力余剰」へ統一
+                    CanMediate = ok, Reason = why == "厭戦" ? $"自国の厭戦 {Fmt.Share(me.WarExhaustion)}" : Fmt.Zen(why),
+                    AttackerFrac = double.IsFinite(sc) ? System.Math.Clamp(0.5 + sc / 2.0, 0.0, 1.0) : 0.5,
                 });
             }
             SyncRows(MediationRows, mrows, r => r.Key, (t, s2) => t.CopyFrom(s2));

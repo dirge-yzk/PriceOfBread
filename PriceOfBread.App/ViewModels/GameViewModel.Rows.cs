@@ -18,7 +18,8 @@ public sealed partial class MediationRow : ObservableObject
     [ObservableProperty] private string _info = "";
     [ObservableProperty] private bool _canMediate;
     [ObservableProperty] private string _reason = "";
-    public void CopyFrom(MediationRow s) { Title = s.Title; Info = s.Info; CanMediate = s.CanMediate; Reason = s.Reason; }
+    [ObservableProperty] private double _attackerFrac = 0.5;   // 押し合いの帯の境目＝攻撃側の取り分（戦況 −1〜1 を 0〜1 へ）
+    public void CopyFrom(MediationRow s) { Title = s.Title; Info = s.Info; CanMediate = s.CanMediate; Reason = s.Reason; AttackerFrac = s.AttackerFrac; }
 }
 
 public sealed partial class WarRow : ObservableObject

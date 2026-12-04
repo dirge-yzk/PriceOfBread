@@ -182,9 +182,11 @@
                                 <StackPanel Spacing="2">
                                     <TextBlock Text="{Binding Title}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontEmph}" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding Info}" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontSmall}" TextWrapping="Wrap"/>
+                                    <!-- 押し合い＝左が攻撃側（赤）・右が防御側（青）・境目が戦況 -->
+                                    <ctl:TugBar Height="10" HorizontalAlignment="Stretch" Frac="{Binding AttackerFrac}"/>
                                     <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
                                         <Button Classes="mini dense" Content="調停を提案" Command="{Binding $parent[UserControl].((vm:GameViewModel)DataContext).RequestMediateCommand}" CommandParameter="{Binding Key}" IsEnabled="{Binding CanMediate}" HorizontalAlignment="Left"/>
-                                        <!-- 押せない理由は釦の右（B48） -->
+                                        <!-- 押せない理由は釦の右（B48）＝釦でなく地の色の文字（枠も背景も付けない） -->
                                         <TextBlock Text="{Binding Reason}" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontSmall}" VerticalAlignment="Center"
                                                    IsVisible="{Binding !CanMediate}"/>
                                     </StackPanel>
