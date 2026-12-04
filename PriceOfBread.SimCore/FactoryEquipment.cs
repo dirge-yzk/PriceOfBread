@@ -138,6 +138,19 @@ internal static class FactoryEquipment
         return o >= 0 ? o : 1.0;   // 否定形でない比較＝NaN（席が無限など）は 1 側（掛けない）へ倒す
     }
 
+    /// <summary>(1621) 能力の埋まり u＝min(産出÷能力, 1)（InjectedHeads の稼働と同じ比を席でなく能力で読む）。能力が 0・負・NaN か比が NaN なら 1（掛けない側＝FillOf と同じ倒し方）・産出が負なら 0。</summary>
+    internal static double UseOf(Producer s)
+    {
+        double c = s.Capacity;
+        if (!(c > 0)) return 1.0;
+        double u = s.Output / c;
+        return u < 1.0 ? (u > 0 ? u : 0.0) : 1.0;   // NaN は u<1 が偽＝1 側へ倒れる
+    }
+
+    /// <summary>(1621) AI の +1 棟の点数に掛ける埋まり＝器の中（Eligible）は席の埋まり FillOf（今の値のまま）・器の外（RGO・採掘ほか）は能力の埋まり UseOf。
+    /// 2 つは席が正・能力が正のとき同じ比（席×min(u,1)÷席）で、違いは丸め（席を掛けて割る）と能力 0 で席が正の工場（FillOf は 0）だけ。</summary>
+    internal static double BuildFillOf(Producer s) => Eligible(s) ? FillOf(s) : UseOf(s);
+
     /// <summary>(1614) 州の埋まり o＝Σ注入された人数÷Σ席（席の配りの候補と同じ集合＝Eligible・門が開いた・倒産していない・席が正の工場。国営の席も含む）。席の和が 0 か NaN なら 1（掛けない側）。頭数は席を超えない＝o≦1 は式から出る。</summary>
     internal static double Occupancy(Region r, long[]? cost)
     {
