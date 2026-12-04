@@ -1,0 +1,22 @@
+m1615 事前登録（波186・線 c186dt・(1615)・恒等：0 の㉙ dq の外交の試験の穴・試験だけ）  2026-12-04  署名: Claude Sonnet 5.5
+基点 26d746495。種類＝恒等（試験だけ・SimCore 0 行）。予言 0（結果の変化なし）。
+
+[1] 恒等の線・予言 0
+ 合否＝SimCore・App・Display・Runner の差分 0 行。表を足さない＝合流は IL の門で腕 Z を省ける。自前の ident は回さない。浮動小数の順序が変わる箇所 0。
+
+[2] 消す物と残す物
+ 消す物：無し。残す物：Dq1612FastPathTests.cs の既存 2 本（書き換えない）。
+ 読み手の grep：Dq1612FastPathTests を参照するのは同じファイルだけ（SimCore・Runner・App・Display・scripts・measurements・POB_COEF・SaveGame に 0）。
+ 他の線との重なり：vb は Dq1612FastPathTests.cs に触れない・lt は FactorySlotLaborTests.cs だけ＝重なり 0。
+
+[3] 足す試験と突然変異（PriceOfBread.Tests/Dq1612FastPathTests.cs・既存の 2 本の後に追記）
+ 試験 T1：DiplomacyAI が開戦（TryAiSubjugate）した直後に、同じ四半期の後の国の輪が新しい交戦の組を見る（atWar の作り直し）ことを、
+   盤面を試験の中で置いて（束＝_rank・同盟・緊張・交戦）同盟の集合と Log を、旧の形（組ごとの AtWar）を写した期待と比べる。
+ 試験 T2：束の添字（brackets[qi]・brackets[pi]）の取り違えで、同じ束の相手の選び（ライバル・同盟）が変わることを、束の違う 4 国の盤面で同じ期待と比べる。
+ 突然変異 M1：TryAiSubjugate の後の `atWar = WarKeySet()` を外す→T1 が赤。
+ 突然変異 M2：`brackets[qi] != pr` を `brackets[pi] != pr` に取り違える→T2 が赤。
+ もし盤面が組めず M1 が緑のままなら、穴と名乗って報告に書く（作り込みで通らない門を作らない）。突然変異は使い捨ての木 D:/PoB_work/c186dt_work で当て、SimCore の変更はコミットしない。
+ ソースを走査する番人（㉘）：新しい MoneyStock 0・工業化度の読み手 0・route_anchors に触れない・WriterRatchetTests の宣言の表に触れない（書き換える件数の予言 0）。
+
+[4] 腕 Z の宣言：--tests-delta は +（足した本数）。--grown-ok・--added-tables・--cost-allow は 0。
+[5] 合流が IL の門で腕 Z を省くか、腕 Z が〈判定: 恒等〉なら採る。
