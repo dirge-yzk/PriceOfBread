@@ -4,17 +4,18 @@
 import sys, os, subprocess, re, xml.etree.ElementTree as ET
 tree, art, out = sys.argv[1], sys.argv[2], sys.argv[3]
 SP, FE, CO = 'PriceOfBread.SimCore/SelfPlay.cs', 'PriceOfBread.SimCore/FactoryEquipment.cs', 'PriceOfBread.SimCore/Coefficients.p04_trade.cs'
-MAIN_NEW = 'if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.BuildFillOf(pr);'
+MAIN_NEW = 'if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);'
 MAIN_OLD = 'if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg) && FactoryEquipment.Eligible(pr)) score *= FactoryEquipment.FillOf(pr);'
-UP_NEW = 'if (vac) us *= FactoryEquipment.BuildFillOf(upstream);'
+UP_NEW = 'if (vac) us *= FactoryEquipment.FillOf(upstream);'
 UP_OLD = 'if (vac && FactoryEquipment.Eligible(upstream)) us *= FactoryEquipment.FillOf(upstream);'
-MUTS = [
+FILL = '        if (!(sc > 0)) return 1.0;\n        double o = InjectedHeads(s) / sc;\n'
+MUTS = [   # (1621) 反証役の高を直した後の形（器の外も FillOf＝棟が正で能力 0 は 0）
     ('mu0 旗の既定 0', [(CO, 'public double BuildSeesVacancy = 1;', 'public double BuildSeesVacancy = 0;')]),
     ('mu1 器の外に掛けない（(1614) の式へ）', [(SP, MAIN_NEW, MAIN_OLD), (SP, UP_NEW, UP_OLD)]),
-    ('mu2 u を 1−u', [(FE, 'return u < 1.0 ? (u > 0 ? u : 0.0) : 1.0;', 'return 1.0 - (u < 1.0 ? (u > 0 ? u : 0.0) : 1.0);')]),
+    ('mu2 埋まりを 1−埋まり', [(FE, 'return o >= 0 ? o : 1.0;', 'return o >= 0 ? 1.0 - o : 1.0;')]),
     ('mu3 上流の口だけ戻す', [(SP, UP_NEW, UP_OLD)]),
-    ('mu4 器の中も能力の埋まり', [(FE, '=> Eligible(s) ? FillOf(s) : UseOf(s);', '=> UseOf(s);')]),
-    ('mu5 能力 0 を 0 へ倒す', [(FE, 'if (!(c > 0)) return 1.0;', 'if (!(c > 0)) return 0.0;')]),
+    ('mu4 棟 0 を 0 へ倒す', [(FE, FILL, FILL.replace('return 1.0;', 'return 0.0;'))]),
+    ('mu5 能力 0 を 1 へ倒す（前の形）', [(FE, FILL, FILL.replace('return 1.0;\n', 'return 1.0;\n        if (!(s.Capacity > 0)) return 1.0;\n'))]),
 ]
 def run(cmd):
     return subprocess.run(cmd, cwd=tree, capture_output=True, text=True, encoding='utf-8', errors='replace')

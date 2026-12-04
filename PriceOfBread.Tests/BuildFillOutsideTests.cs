@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1621) c188vb 旗 <c>BuildSeesVacancy</c> の中の直し：AI の +1 棟の点数に掛ける埋まりを器の外（Eligible でない個体＝RGO・採掘ほか）にもそろえる
-/// （能力の埋まり u＝min(産出÷能力, 1)・能力 0 は 1）。盤面は試験の中で置き、期待の比は手で置いた産出と能力のリテラル（本体の UseOf・FillOf を期待の出所にしない）。
+/// （器の中と同じ 1 本の埋まり FillOf＝棟×min(産出÷能力,1)÷棟・棟が正で能力 0 は 0・棟 0 は 1）。盤面は試験の中で置き、期待の比は手で置いた棟・産出・能力のリテラル（本体の FillOf を期待の出所にしない）。
 /// 事前登録 measurements/m1621_20261205_prereg_vb.txt の W1〜W5。突然変異は measurements/m1621_20261205/mutation.txt。</summary>
 [Collection("Instruments")]
 public class BuildFillOutsideTests
@@ -20,6 +20,9 @@ public class BuildFillOutsideTests
 
     /// <summary>産出と能力を手で置く（u＝out÷cap）。</summary>
     private static void Use(Producer p, double cap, double output) { p.Capacity = cap; p.Output = output; }
+
+    /// <summary>器の外の個体：棟（Scale）を 3 に置いてから産出と能力を置く（棟が正＝埋まりを読む側）。</summary>
+    private static void Out(Producer p, double cap, double output) { p.Scale = 3.0; Use(p, cap, output); }
 
     private static bool Outside(Region rg, Producer p)
         => p.RecipeName != Simulation.HouseholdRecipeName && !FactoryEquipment.Eligible(p) && !p.Bankrupt && p.ConstructionLeft <= 0
@@ -70,12 +73,12 @@ public class BuildFillOutsideTests
         var (w, rg, a, b, _) = Board();
         double dflt = w.Coef.BuildSeesVacancy;
         Price(rg, a.GoodId, 2.0); Price(rg, b.GoodId, 1.5);
-        Use(a, 10.0, 10.0); Use(b, 10.0, 10.0);
+        Out(a, 10.0, 10.0); Out(b, 10.0, 10.0);
         double a0 = Score(w, rg, a, 0), b0 = Score(w, rg, b, 0);
         Assert.True(double.IsFinite(a0) && double.IsFinite(b0) && a0 > 0 && b0 > 0, $"前提：素の点数が正でない a {a0} b {b0}");
         var (hi, lo, shi, slo) = a0 >= b0 ? (a, b, a0, b0) : (b, a, b0, a0);
         Assert.True(shi * 0.08 < slo, $"前提：0.08 倍で入れ替わる盤面 {shi}×0.08 < {slo}");
-        Use(hi, 10.0, 0.8);
+        Out(hi, 10.0, 0.8);
         Assert.Equal(shi, Score(w, rg, hi, 0));   // 旗 0 は能力の埋まりを読まない
         double s1hi = Score(w, rg, hi, dflt), s1lo = Score(w, rg, lo, dflt);
         Assert.Equal(shi * 0.08, s1hi, 12);
@@ -107,9 +110,9 @@ public class BuildFillOutsideTests
         var (w, rg, a, _, _) = Board();
         double dflt = w.Coef.BuildSeesVacancy;
         Price(rg, a.GoodId, 2.0);
-        Use(a, 10.0, 10.0);
+        Out(a, 10.0, 10.0);
         double full = Score(w, rg, a, 0);
-        Use(a, 10.0, 0.8);
+        Out(a, 10.0, 0.8);
         Assert.Equal(full, Score(w, rg, a, 0));
         rg.SlotsPlaced = false;
         Assert.Equal(full, Score(w, rg, a, dflt));
@@ -117,19 +120,27 @@ public class BuildFillOutsideTests
         Assert.Equal(full * 0.08, Score(w, rg, a, dflt), 12);   // 対照（掛かる側）
     }
 
-    /// <summary>W4：式の端。能力 0・能力 NaN は 1（掛けない）・産出が能力を超えても 1・産出が負なら 0（点数 0）。</summary>
+    /// <summary>W4：式の端（器の中の FillOf と同じ倒し方）。棟が正で能力 0（鉱脈の無い州の採掘＝硫黄の型：生産性 0・能力 0・産出 0）は 0（点数 0＝選ばれない）・
+    /// 棟が正で能力 NaN も 0・棟 0 は 1（掛けない）・産出が能力を超えても 1・産出が負なら 0。突然変異〈能力 0 を 1 へ倒す（前の形）〉〈棟 0 を 0 へ倒す〉で赤。</summary>
     [Fact]
-    public void W4_能力0は1_超えは1_負は0()
+    public void W4_能力0は0_棟0は1_超えは1_負は0()
     {
         var (w, rg, a, _, _) = Board();
         double dflt = w.Coef.BuildSeesVacancy;
         Price(rg, a.GoodId, 2.0);
-        Use(a, 10.0, 10.0);
+        Out(a, 10.0, 10.0);
         double full = Score(w, rg, a, 0);
-        Use(a, 0.0, 5.0); Assert.Equal(full, Score(w, rg, a, dflt));
-        Use(a, double.NaN, 5.0); Assert.Equal(full, Score(w, rg, a, dflt));
-        Use(a, 10.0, 30.0); Assert.Equal(full, Score(w, rg, a, dflt));
-        Use(a, 10.0, -1.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
+        Assert.True(double.IsFinite(full) && full > 0, "前提：素の点数が正でない " + full);
+        Assert.Equal(full, Score(w, rg, a, dflt));
+        double prod = a.Productivity;
+        a.Productivity = 0; Out(a, 0.0, 0.0); Assert.Equal(0.0, Score(w, rg, a, dflt));   // 硫黄の型
+        Assert.Equal(full, Score(w, rg, a, 0));                                            // 対照：旗 0 は掛けない
+        a.Productivity = prod;
+        Out(a, 0.0, 5.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
+        Out(a, double.NaN, 5.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
+        Use(a, 10.0, 0.8); a.Scale = 0.0; Assert.Equal(full, Score(w, rg, a, dflt));       // 棟 0 は掛けない
+        Out(a, 10.0, 30.0); Assert.Equal(full, Score(w, rg, a, dflt));
+        Out(a, 10.0, -1.0); Assert.Equal(0.0, Score(w, rg, a, dflt));
     }
 
     // ---- W5：上流の口（投入の不足で上流を建てる道）の器の外の上流も能力の埋まりで縮む。AI の着工（UtilityAgent.DecideQuarter→TryBuildFacility）を本体で 1 回回す ----
@@ -186,7 +197,7 @@ public class BuildFillOutsideTests
             Price(rg!, T!.GoodId, 4.0);
             rg!.Markets[U!.GoodId].LastRation = new Share(0.0);
             foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
-            T.Scale = 4.0; Use(T, 4.0, 4.0); Use(U, 10.0, 0.5);
+            T.Scale = 4.0; Use(T, 4.0, 4.0); Out(U, 10.0, 0.5);
             T.SmoothedMargin = 0.5; U.SmoothedMargin = 0.5;
             Assert.Same(T, World.FindFactory(rg, T.GoodId)); Assert.Same(U, World.FindFactory(rg, U.GoodId));
             double sT = UtilityAgent.FacilityBuildScore(w, rg, T).Score;
