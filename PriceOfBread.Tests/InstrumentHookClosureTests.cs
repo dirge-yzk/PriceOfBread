@@ -15,11 +15,14 @@ public class InstrumentHookClosureTests
 {
     private const int Quarters = 10;
 
-    private static MultiNationSim Make()
+    /// <summary>(1610) c185s2 ㊴ 種の選び直し：全表の走りと選んだ表の走り（Run）の盤面の種 1789→1791（表の名の印 s1789 はそのまま）。前提〈この 10 四半期で疫病が 1 度は当たり epi_s が出る〉は軌道に依る＝S2a のデータの木の種 1789 は当たらない・種 1791 は基線の木とデータの木の両方でクラスの全てが緑（measurements/m1610_20261204/seed_probe.txt）。</summary>
+    private const ulong RunSeed = 1791UL;
+
+    private static MultiNationSim Make(ulong seed = 1789UL)
     {
         var uk = NationConfig.Britain().ShallowClone(); uk.OpeningStateMonopolyTier = 0;
         NationConfig[] cfgs = [NationConfig.France(), NationConfig.Prussia(), uk, NationConfig.Austria()];
-        return new MultiNationSim(cfgs, 1789UL, _ => new UtilityAgent());
+        return new MultiNationSim(cfgs, seed, _ => new UtilityAgent());
     }
 
     /// <summary>計器の static 欄のうち、辞書・ConditionalWeakTable・リストの合計の件数（選ばない表の累積が溜まっていないかの数え）。</summary>
@@ -67,7 +70,7 @@ public class InstrumentHookClosureTests
         Instruments.Configure(dir, "*");
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var baseFields = FieldCounts(); var baseKeys = CwtKeys();
-        var sim = Make();
+        var sim = Make(RunSeed);
         try
         {
             Instruments.Phase(sim, 1789UL, "open");
