@@ -1,0 +1,31 @@
+# (1602) c183fs §0 の読み：群 4 の DiscoveryScoreTests の盤面（仏・単独・助走なし・Run(8)・種 21）を旗 1 の木 1e146e528 と同じビルドの旗 0（POB_COEF=FactorySlots=0）で見た工場の行（台本 scripts/instruments/c183fs/probe_g4.cs.txt）
+## 旗 1
+ placed=True js=False
+  鉄 sc=66.12 hd=66.05 out=687 cap=972.3 bk=False m=0.15 f=1 gate=1
+  鋼 sc=0 hd=0 out=0 cap=0 bk=False m=0.00106 f=1 gate=0
+  鉛 sc=65.49 hd=65.49 out=1.012 cap=1040 bk=False m=-0.306 f=1 gate=1
+  セメント sc=72.04 hd=72.04 out=1.012 cap=1229 bk=False m=-0.413 f=1 gate=1
+  製材 sc=76.75 hd=76.23 out=1057 cap=1083 bk=False m=1.19 f=1 gate=1
+  綿布 sc=68.14 hd=67.49 out=916.6 cap=956.7 bk=False m=1.46 f=1 gate=1
+  機械 sc=45.85 hd=45.85 out=124.9 cap=657.6 bk=False m=-0.0311 f=0.738 gate=1
+  パン sc=78.47 hd=77.39 out=820.8 cap=1050 bk=False m=2.89 f=0.835 gate=1
+  弾薬 sc=49.12 hd=49.12 out=1.012 cap=840.3 bk=False m=-0.402 f=1 gate=1
+  軍艦 sc=39.3 hd=39.3 out=1.012 cap=672.3 bk=False m=-0.407 f=1 gate=1
+  鉄 sc=3.879 hd=3.814 out=33.44 cap=50.66 bk=False m=0.15 f=1 gate=1
+  鉛 sc=1.653 hd=1.653 out=0 cap=21.75 bk=False m=-0.311 f=1 gate=1
+  鋼 sc=85.79 hd=80.91 out=140.2 cap=1170 bk=False m=10.5 f=1 gate=1
+## 旗 0
+ placed=False js=False
+  鉄 sc=1.364 hd=23.11 out=199.8 cap=326.9 bk=False m=0.637 f=0.921 gate=1
+  鋼 sc=0 hd=0 out=0 cap=0 bk=False m=-5.1E-18 f=1 gate=0
+  鉛 sc=0.2075 hd=2.858E-06 out=1.012 cap=4.54E-05 bk=False m=-0.304 f=0.921 gate=1
+  セメント sc=0.2075 hd=2.858E-06 out=1.012 cap=5.365E-05 bk=False m=-0.413 f=0.921 gate=1
+  製材 sc=2.255 hd=405.3 out=4706 cap=6708 bk=False m=1.01 f=0.921 gate=1
+  綿布 sc=2.166 hd=617.9 out=6024 cap=8816 bk=False m=1.03 f=0.921 gate=1
+  機械 sc=0.21 hd=9.523 out=11.15 cap=88.5 bk=False m=0.0227 f=0.413 gate=1
+  パン sc=0.8201 hd=619 out=6547 cap=8986 bk=False m=0.332 f=0.921 gate=1
+  弾薬 sc=0.2075 hd=2.858E-06 out=1.012 cap=3.668E-05 bk=False m=-0.406 f=0.413 gate=1
+  軍艦 sc=0.2075 hd=2.858E-06 out=1.012 cap=2.934E-05 bk=False m=-0.414 f=0.921 gate=1
+  鉄 sc=1.263 hd=19.76 out=115.8 cap=218.7 bk=False m=0.612 f=0.921 gate=1
+  鉛 sc=0.1135 hd=9.864E-07 out=0 cap=1.038E-05 bk=False m=-0.315 f=0.921 gate=1
+  鋼 sc=0.588 hd=1.91 out=9.47 cap=12.31 bk=False m=0.189 f=0.921 gate=1
