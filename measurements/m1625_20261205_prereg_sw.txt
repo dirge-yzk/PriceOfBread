@@ -1,0 +1,153 @@
+(1625) c189sw 事前登録：国営の席も民間と同じ率で傷める（2 の⑯ の 1 回目・3 回の規則の 1 回目）
+枝 c189sw（origin/main 9c2b4c61a から）・worktree D:/PoB_work/wt_c189sw・使い捨て D:/PoB_work/c189sw_work
+形の種類：〈入口〉（席の傷みの規則そのものを置き換える＝国営の席の片方向の錠を外す）。尾ではない。
+書いたモデル：Claude Opus 5.5。この文は AI の推奨〈AI の推奨・確認待ち〉で、作者の言葉は「」の中だけ。
+
+━━ §0 3 の㉔ の頭の読み（腕なし・約 25 分・記録） ━━
+台本：scripts/instruments/c189sw/head24.py（エンジンの関数を呼ばない・fslot_s と nation_s だけを読む）
+出力：measurements/m1625_20261205/head24.txt（base＝D:/PoB_work/keep_1620/base_ins〈vb の 2 回目の前〉・arm＝D:/PoB_work/keep_1624/base_ins〈今〉・種 1〜10 の中央）
+  年           1800    1840    1880    1920    1950
+  share 前     0.044   0.138   0.242   0.409   0.497
+  share 今     0.171   0.349   0.465   0.683   0.826
+  B（国営の席） 今÷前   4.49    3.17    2.70    2.70    3.00
+  P（民間の席） 今÷前   0.995   0.987   1.01    0.968   0.573
+  国営の完成の数（その前の 10 年）今÷前  0.949  1.41  0.534  0.548  0.472
+  民間の建った単位（同） 今÷前     0.984   1.01    1.06    0.838   0.314
+  民間の傷み（depEstQ の和）今÷前  0.998   0.97    0.983   1.01    0.651
+国営の着工の財の内訳（nation_s の stateFacilityStartedGoods・1820 年より前・種 1〜10 の和）：
+  前：1876 件のうち硫黄 1459（RGO＝器の外＝fslot の B に入らない）・今：2127 件のうちパン 266・綿布 195・缶詰 174…（器の中の工場）
+名指し：
+  (i) が主の道。ただし〈国営の着工の数が増えた〉のではなく、〈着工の行き先が器の外（硫黄の RGO）から器の中の工場へ移った〉。
+      1800 年は完成の数がほぼ同じ（0.95 倍）なのに B は 4.5 倍。1880 年より後は完成の数が 0.43〜0.57 倍に減ったのに B は 2.7〜3.0 倍。
+  (ii) が積み上げの道。国営の席は傷まないので、器の中に入った国営の席が年ごとに積もり、1920 年より後は民間の席が縮む（P 0.57 倍・民間の建設 0.31 倍）。
+  この線が外すのは (ii) の錠だけ。(i) の行き先の移りは (1624) vb が狙った形そのもので、この線は触れない。
+  2 の⑱ k と B（能力の単位の膨らみ）は要らない：完成 1 件あたりの B の増えの移りは財の構成の移りで説明がつく（単位の式は (1606) のまま）。
+上界の読み（(iv)・基線の生だけで数える）：
+  建て直し 0 の下界 Bnoreb＝国営の席の年ごとの増えを月 0.003 で傷めながら積む（P は今の値のまま＝一次の見積り）。
+  shareNoreb 1950 年：今の生で 0.518（前の生で 0.165）。建て直しが完全なら今の 0.826 のまま。
+  ＝狙いの量（1950 年の国営の割合）が届く幅は一次で 0.52〜0.83。予言の帯 0.45〜0.75 はこの幅の下側に置いた（民間の席が戻る二次の効きを足した）。
+
+━━ §1 形（推奨〈AI〉） ━━
+FactoryEquipment.WearSlots：Eligible の個体で Scale が正なら、Scale と BuiltScale を両方 (1−dep) 倍する（1 行・同じ走査の中）。
+  旧：pr＝Scale−BuiltScale が正なら Scale＝BuiltScale＋pr×(1−dep)（国営の分は減らない）。
+  傷み自体は StateProfitShare＝BuiltScale÷Scale を変えない（両方が同じ率＝比は保つ・浮動小数の丸めの差だけ）。
+  BuiltScale≦Scale は保つ（同じ正の数を掛ける）。お金は動かさない（民間の傷みと同じ）。
+  旧の規則で棟の値段で 1 棟と数えた国営の席も、民間の席と同じく傷む＝作者 2026-12-04 A050「枠が空いた工場は無人で、負債の筈です」と食い違わない（器は持ち主に依らず傷む）。
+
+━━ §2 置き換え（新しい道は足さない）と目標の押し上げの輪の紙の計算 ━━
+BuiltScale が傷んで棟の数（席の道は切り上げ：ceil(B÷u−1e-9)）が StateTarget を下回ると、既存の StepStateTargets（World.cs:2140）→ StepStateTarget → BuildFactory が着工する＝置き換えの投資。
+紙の 3 棟の例（u＝1 棟の席・目標 3・B＝3u）：
+  月 t の B＝3u×0.997^t。切り上げの棟が 2 になるのは 3×0.997^t ≦ 2 の最初の t＝ln(2/3)÷ln(0.997)＝134.95 → t＝135（B≒1.9998u）。
+  その月に StateTarget 3＞棟 2 → 着工。工事の間も B は傷む（B＜2u）。完成で B＋u＜3u → 棟＝3 → 完成の行（World.cs:1562）の StateTarget＝max(3, 3)＝3。
+  ＝目標は 3 のまま。押し上げの輪にならない（完成の後の棟＝着工の前の棟＋1≦目標）。→ :1562 は直さない（この線は World.cs に触れない）。
+  一般に、着工は棟≦目標−1 の時だけ起きる＝完成の後の棟≦目標＝max は目標を上げない。μ4（完成で目標＝棟＋1）はこの性質を壊す突然変異。
+名乗る限界（記録・この線では直さない＝1 本に根 1 つ）：
+  切り上げのため、目標 n≧2 の棟は B が (n−1)u を割るまで建て直さない＝B は (n−1)u〜nu の間を回る。
+  目標 1 の棟は ceil が 1 のまま（B＞1e-9u なら 1 棟）＝建て直しが起きず、B は月 0.3% で減り続ける（半減 231 か月＝約 19 年）。
+  切り上げは (1602) 反証の中 1 の〈端数の国営の持分も 1 棟として売れる〉ための規則（World.cs UnitCount）＝この線の持ち主の外。次の波の材料へ申し送る。
+
+━━ §3 旗 ━━
+新しい旗は足さない。既定 1 の旗 SlotWear の中で直す。旗 SlotWear 0 は (1602) の世界のまま（席は傷まない）。
+＝この線は旗 0 の器も計器も足さない（旗の既定を 1 にするコミット＝WearSlots の式の差し替えのコミット）。
+
+━━ §4 名乗り ━━
+・StateProfitShare を稼働した席で分ける案と、CanSellFactory の黒字の錠は触らない（1 本に根 1 つ）。2 の⑱ k と B・A052 も入れない。
+・閾値と上限で削らない。新しい状態変数を作らない（BuiltScale と Scale は既にある欄）。係数の純増 0（dep は既にある IndDepreciation）。
+・国ごとの特例のコードは書かない。AI とプレイヤーは同じ道（StepStateTargets はプレイヤーも AI も通る）。
+・新しい計器の列は足さない：旧の規則の傷み＝fslot の depEstQ（(scale−built)×dep×3）、新の規則の傷み＝scaleSum×dep×3 は既にある列から紙で数えられる（⑯ 読み手の無い欄は作らない）。
+
+━━ §5 計算量 ━━
+同じ走査の中の掛け算 1 つ（Scale と BuiltScale）。.cost の件数（RecipeEquipmentScans は ps.Count のまま）は変わらない＝0 秒の予言。
+建て直しの建設は既存の道の回数が増えるだけ。使う秒の上限 1 秒（余り約 17 秒の内）。2 秒以下の割り当て＝1 本の腕で門にしない（合流の木の累計で読む）。
+
+━━ §6 予言（最初の世界の出力より前にコミットし、動かさない・全て記録＝採否は合流の M と S11 の止める線と単体の機構の試験） ━━
+基線 m1624（D:/PoB_work/keep_1624/base_ins・S11 は E:/PoB_work/keep_1624/a11）。紙の台本の judge_sw.py が P1〜P5 を当たり外れで出す。
+ P1 国営の席の割合 1950 年：M 0.826 → 0.45〜0.75〈推〉（一次の幅 0.52〜0.83 の下側）。S11 0.786 から下がる。
+ P2 国営が過半の州 1950 年：M 161 から下がる（110〜155〈推〉）。S11 も下がる。
+ P3 資本家の層 1930 年：M 2.67e4 から上がる（2.67e4〜6.9e4〈推〉・上は vb の前の 6.88e4）。
+ P4 世界の実質 GDP の伸び 1850→1950 年：M 0.88・S11 0.96 → 記録（向きの予言は弱く上がる側〈推〉・門にしない）。1850 年の水準も記録（gdpgrow.py）。
+ P5 国営の完成の数 1900〜1949 年：上がる（建て直しの置き換え・head24 の stDone の和）。国庫の国営の建設の支出（statefac の ledgerStateFactory）も増える側〈推〉。
+ P6 国営の赤字の請求（statefac の claimStateLoss）：国営の席が減る分、下がる側〈推〉（記録）。
+ P7 ハーネス不合格を 10 年ごとに：記録（m1624 は M・S11 とも 10/10）。
+ P8 保留の 4 つ（クラッシュ・NaN・保存則・1e10 倍・機構の試験の赤）は M・S11 とも 0。
+外れた予言は記録の先頭へ（採否に使わない）。
+
+━━ §7 門（作者 2026-11-16 の決まり①＝単体の機構の試験・盤面は試験の中で置く・期待は手計算のリテラル） ━━
+新しい試験 PriceOfBread.Tests/StateSlotWearTests.cs（建設が席を足さない盤面＝FactorySlotLinkTests.Make(1, 1e12)・Board）：
+ G1 12 か月 EconomyStep.Run で、国営だけの工場（BuiltScale＝Scale）の BuiltScale と Scale が 0.997^12 倍（桁 9）。
+ G2 混ざった工場（BuiltScale＝0.5×Scale）の StateProfitShare が 12 か月の前後で同じ値（桁 12）・BuiltScale が 0.997^12 倍。
+ G3 全ての Eligible の個体で BuiltScale≦Scale（12 か月の後・国営だけの工場を含む）。
+ G4 目標 3・B＝3u（u＝UnitSeats）の盤面で WearSlots を月ごとに回すと、134 か月目まで棟 3・135 か月目に棟 2（手計算）。
+    そこで StepStateTargets が着工し（ConstructionLeft＞0）、完成の後の棟は 3・StateTarget は 3（傷む前の目標を超えない）。
+ G5 旗 SlotWear 0 ではどちらの席も減らない＝既存の FactorySlotTests.T4_旗SlotWear0…（変えない）。
+突然変異（㉚・使い捨ての木 D:/PoB_work/c189sw_work/mut・生は measurements/m1625_20261205/mutation.txt）・予言の赤：
+  μ1 国営の分を傷めない（今の式へ戻す）            → G1 赤・G2 赤（B が減らない）・G4 赤（棟が 3 のまま）
+  μ2 B だけ傷め、Scale は旧の民間の分だけの式        → G1 赤（Scale が減らない）・G2 赤（持分が変わる）
+  μ3 国営の率を dep²（B×(1−dep²)・Scale は B＋民間×(1−dep)） → G1 赤・G2 赤
+  μ4 完成の行で目標＝StateUnitsOf＋1                  → G4 赤（StateTarget 4）
+  μ5 Scale を全体で傷め、B は傷めない               → G3 赤（国営だけの工場で B＞Scale）・G1 赤
+  旗 0（SlotWear 0）の盤面：G1・G2・G4 は赤（席が減らない）・G3 と G5 は緑（不変条件と対照）。
+G3 は不変条件（何もしない実装でも緑）＝働きの門ではない。働きは G1・G2・G4 が示す。
+
+━━ §8 置き換える旧の規則とそれを固定する試験（㉜ 作者 2026-11-19 の改め・grep の結果） ━━
+旧の規則：(1606) c184sb ①〈国営の席（BuiltScale）は減らない・民間の分だけ傷む〉。
+grep（PriceOfBread.Tests で WearSlots・SlotWear・〈国営の席は減らない〉）で見つけた、旧の規則を固定する試験：
+  FactorySlotTests.T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない（:136〜:166）
+    → 新しい規則へ書き換える（Assert：B と Scale が 0.997^12 倍・BuiltScale≦Scale と旗 0 の対照は残す）。
+  FactorySlotTests.ii_1か月で民間の席は傷みの率で減り国営の席は減らない（:522〜）
+    → 新しい規則へ書き換える（国営 1.5→1.5×0.997・混ざった工場 B 1.0→0.997・Scale 3.0→2.991）。
+  FactorySlotTests.i_席の総和の増えは建った束をBで割った量から民間の席の傷みを引いた量（:493〜）
+    → 傷みの項を Σ(Scale−B の正)×0.003 から ΣScale×0.003 へ書き換える（盤面が国営の席 0 なら値は同じ）。
+  FactorySlotTests.T4_旗SlotWear0…（G5）・旗SlotWearは既定1：変えない。
+  FactoryEquipmentTests の `.Scale` の書き手の数え 16：変えない（㉑ の予言＝WearSlots の代入は 1 行のまま＝16 のまま。`.BuiltScale` は `\.Scale` に掛からない）。
+  DormantIdentityTests.cs:22 の SlotWear の注：注だけ（Assert なし）＝変えない。
+一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを調べて同じ線で直す（後半の担当のフルスイート）。
+
+━━ §9 ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）・旧の規則の固定の grep（㉜） ━━
+  `new MoneyStock(`（SimCore）：63 → 63（お金を動かさない）。
+  工業化度の読み手の許可表（IndustrializationReaderTests）：FactoryEquipment の行なし・WearSlots は工業化度を読まない → 変わらない。
+  route_anchors.tsv（scripts/instruments/flow262）：FactoryEquipment.cs の鍵の行 0 → 変わらない。
+  WriterRatchetTests の宣言の表：FactoryEquipment・WearSlots の行なし → 変わらない。
+  `.Scale` の書き手（FactoryEquipmentTests:497）16 → 16。
+  新しい試験ファイル 1 つ（4 本）＝走査の番人（pob_filter fixed28 scan）に掛ける。
+
+━━ §10 空洞化の判定の基準（この回の止める線の形をそのまま写す＝結果を見る前） ━━
+空洞化 1/10 未満の名簿の外（規則 A2・scripts/instruments/hol/an_h2.py -v4・既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州）。
+その線が原因と読めた件だけ止める＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない。主要国の州は例外にしない。
+1/4 未満の件数・1 四半期 100 倍・史実の桁の外れは記録の先頭。
+
+━━ §11 合流の腕 Z に渡す宣言（ident.sh の旗の字） ━━
+腕 Z は sw を入れる前の木で回す＝この線は旗 0 の器・表・列・.cost の項を足さない：
+  --grown-ok（なし）  --added-tables（なし）  --cost-allow（なし）  --tests-delta（なし：sw の新しい試験 4 本は腕 Z の木の外）
+フルスイートの数の予言：TESTS_NONFULL 3465（＋他の線の分）＋4（StateSlotWearTests）。FullLength 7 のまま。
+
+━━ §12 前半の担当の必須の項 ━━
+ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）：§8 の 3 本は線の中で書き換える。フルスイートの赤は後半の担当が直してから出す。
+ (ii) この線は 1 回目（前の形なし）。
+ (iii) 式の端と単位：席（工場の席の数）×無次元の残存率 k＝1−dep。dep＝0 → 何も変わらない。dep＝1 → B も Scale も 0（比は 0÷0 を作らない：Scale 0 の個体は StateProfitShare の分母が 1e-9 の床）。
+       dep＜0（POB_COEF でしか届かない）→ 両方が同じ率で増える（比は保つ）。Scale 0 → 触らない。Scale が NaN → 比較が偽で触らない。
+       Scale が正で B が NaN → NaN×k＝NaN（新しい NaN を作らない）。分母 0 は式に無い。
+ (iv) 基線の生で狙いの量が届く上界：§0 の一次の幅 0.52〜0.83（P1）。効きが無い時（腕＝基線）の紙の台本の当たり外れ：
+       measurements/m1625_20261205/paper_flag0/judge.txt＝P1・P2・P3・P5 が全て〈外れ〉（旗 0 で予言が落ちることの確かめ）。
+       N1（E:/PoB_work/keep_1620/n1＝m1487 の軌道）は fslot_s が無い（器の前）＝〈基線と N1〉の組では当てられない（記録）。
+ ㉗ 紙の台本は採否の門の破れを予言しない（門は単体の機構の試験だけ）。
+
+━━ §13 周辺の点検（読むだけ） ━━
+  SellFactory：B＝max(0, B−u)＝傷んだ B が u より小さい最後の 1 棟は残りを全て払い下げる（食い違わない）。
+  UnitSalePrice：unit＝min(u, B)÷B の割合で値段を割る＝傷んだ持分は安く売れる（食い違わない）。
+  Territory.cs:283 DroppedStateTarget・SelfPlay.cs:803・:883・:1144：どれも切り上げの棟（World.StateUnits）を読む＝StepStateTargets と同じ数え（食い違わない）。
+  Simulation.cs:1961 Dismantle は同じ塊の中の builtBefore だけを読む（WearSlots は間に入らない）。
+  World.cs:1562 完成の max：§2 のとおり輪にならない。
+  台帳 A050：器は持ち主に依らず傷む形と食い違わない。A052 の 1 棟の大きさには触れない。
+
+━━ §14 重なりの読み（㉞） ━━
+この線のファイル：PriceOfBread.SimCore/FactoryEquipment.cs（WearSlots :162〜:173 と注）・Coefficients.p04_trade.cs（:24 の注）・PriceOfBread.Tests/StateSlotWearTests.cs（新）・FactorySlotTests.cs（T4_α・i_・ii_）・
+  docs/機能の台帳.md（S06-31 の行）・measurements/m1625_*・scripts/instruments/c189sw/。World.cs は触れない（§2＝輪なし）。
+他の線：ps＝Politics.cs と新しい試験・mr＝measurements/m1622・m1623・m1627 と scripts/instruments/c188ca・c189mr・zl＝docs/機能の台帳.md の S01・S02・S12 の 6 行。
+  ＝重なりは docs/機能の台帳.md だけ（S06-31 と S01/S02/S12 で行が違う）。
+
+━━ §15 紙の台本 ━━
+  bash scripts/instruments/c189sw/read_sw.sh <腕の ins（D:/ か E:/ の形）> <基線の ins> <種の起点> <種の終わり> <出力フォルダ> [band=0.45,0.75]
+  M：bash …/read_sw.sh <M の ins> D:/PoB_work/keep_1624/base_ins 1 10 <出力> band=0.45,0.75
+  S11：bash …/read_sw.sh <S11 の ins> E:/PoB_work/keep_1624/a11 11 20 <出力>（帯なし＝下がるかだけ・a11 に fslot_s と nation_s があることを確かめた）
+  今の盤面（腕＝基線＝keep_1624）の出力：measurements/m1625_20261205/paper_flag0/
