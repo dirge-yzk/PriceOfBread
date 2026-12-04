@@ -199,3 +199,12 @@ grep（PriceOfBread.Tests で WearSlots・SlotWear・〈国営の席は減らな
    器が持ち主に依らず傷むのは物理の形（作者の A050 の原文と食い違わない）。帯の値そのものは〈確証なし〉。
 今の盤面（旗 0・腕＝基線）の紙の台本の出力（新しい judge）：measurements/m1625_20261205/paper_flag0_v2/（P1・P2・P3・P5 は全て外れのまま・R1〜R4 は腕÷基線 1）。
   head24・head_read・gdpgrow・vb_extra・statefac の出力は paper_flag0/ とバイト一致。
+
+━━ 追記 3（2026-12-05・後半の担当・フルスイートの結果・予言の数は変えない） ━━
+S11 の形（腕＝基線＝E:/PoB_work/keep_1624/a11 種 11〜20）の旗 0 の紙の台本：measurements/m1625_20261205/paper_s11_flag0/（P1・P2・P3・P5 は全て外れ＝効きが無ければ当たらない）。
+  R1 目標 1 の割合 703/787＝0.893（S11 の見本）。
+フルスイート（㉜・反証役の指摘を直した後の先端 8fbcec5b4・旗 SlotWear 既定 1 の木・SKIPINS=1・ART=D:/PoB_work/c189sw_art）：
+  measurements/m1625_20261205/suite_8fbcec5b4.txt。起動 06:16:10・終わり 06:38:01。同時に走っていた重い仕事 0（heavy_*.run は自分の 1 本だけ）。
+  trx の和 合計 3469・合格 3467・失敗 0・スキップ 2（既存の 2 本）・--list-tests 3469 と一致（Tests 3239＋Tests.Ui 230＝3465＋StateSlotWearTests 4）。
+  FullLength 7 本 失敗 0・savetest OK（最大相対差 0）・leakhunt 完走（保存則違反なし・説明できない増減 0）。
+  フルスイートの後の SimCore の差分 0 行＝回し直しなし（⑤′）。
