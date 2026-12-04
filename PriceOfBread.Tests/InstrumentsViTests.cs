@@ -83,6 +83,7 @@ public class InstrumentsViTests
         foreach (var p in rg!.Producers) if (FactoryEquipment.Eligible(p)) { p.Scale = 0; p.Capacity = 0; p.Output = 0; }
         Seat(T, 4.0, 0.05); Seat(N!, 0.0, 0.0); Seat(H!, 4.0, 1.0);
         T.SmoothedMargin = 0.5; N!.SmoothedMargin = 0.5; H.SmoothedMargin = 0.5;
+        N.Bankrupt = true;   // 同じ財のもう一方の製法は候補から外す（旧の選びが絞りの前の別の個体で埋まりを避けないように＝旧の点数を掛けると旧の選びが動く盤面）
         bool on0 = Instruments.On;
         string dir = TmpDir();
         try
