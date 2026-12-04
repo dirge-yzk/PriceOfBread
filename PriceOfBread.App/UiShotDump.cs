@@ -364,7 +364,7 @@ public static class UiShotDump
             foreach (var r in d.Rows) if (makesGood.Contains(r.Name) && CellText(r.Cells[bar]).StartsWith("未", StringComparison.Ordinal)) locked.Add(r.Name);
         }
         var g = ctx.Get("production.goods")!;
-        foreach (var colName in new[] { "生産量", "輸出量", "輸入量" })
+        foreach (var colName in new[] { "生産量", "移出量", "移入量" })
         {
             int ci = ColOf(g, colName);
             if (ci < 0) continue;

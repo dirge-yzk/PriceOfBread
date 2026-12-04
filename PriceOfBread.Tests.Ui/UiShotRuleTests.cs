@@ -56,7 +56,7 @@ public class UiShotRuleTests
         CellView Bar(bool known) => new("", 0, known ? new BarCell([(100, DiscoveryTables.KnownInk)], 100) : new BarCell([(40.0, "#2F6EA5"), (10.0, "#A8862B")], 100));
         TableSnapshot Disc(bool known) => Tab("discovery.rows", "技術", [C("名前"), C("解禁")], ("ガス灯", null, [T("ガス灯"), Bar(known)]));
         var social = Tab("discovery.social", "政府と思想", [C("名前"), C("解禁")]);
-        TableSnapshot Goods(double q) => Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("輸出量", Unit.Quantity), C("輸入量", Unit.Quantity)],
+        TableSnapshot Goods(double q) => Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("移出量", Unit.Quantity), C("移入量", Unit.Quantity)],
             ("ガス灯", null, [T("ガス灯"), T($"{q}k", q), T("0.0k", 0), T("0.0k", 0)]));
         Assert.Contains(Run("未解禁の発見と同じ名前の財に量がある", Disc(false), social, Goods(2)), f => f.Contains("未解禁なのに"));
         Assert.Empty(Run("未解禁の発見と同じ名前の財に量がある", Disc(true), social, Goods(2)));   // 解禁済みは当たらない
@@ -115,7 +115,7 @@ public class UiShotRuleTests
         CellView Lock() => new("", 0, new BarCell([(40.0, "#2F6EA5")], 100));
         var disc = Tab("discovery.rows", "技術", [C("名前"), C("解禁")], ("蒸気機関", null, [T("蒸気機関"), Lock()]), ("ガス灯", null, [T("ガス灯"), Lock()]));
         var social = Tab("discovery.social", "政府と思想", [C("名前"), C("解禁")]);
-        var goods = Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("輸出量", Unit.Quantity), C("輸入量", Unit.Quantity)],
+        var goods = Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("移出量", Unit.Quantity), C("移入量", Unit.Quantity)],
             ("蒸気機関", null, [T("蒸気機関"), T("5k", 5), T("0", 0), T("0", 0)]), ("ガス灯", null, [T("ガス灯"), T("0", 0), T("0", 0), T("0", 0)]));
         Assert.Empty(Run("未解禁の発見と同じ名前の財に量がある", disc, social, goods));
     }

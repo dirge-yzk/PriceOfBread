@@ -208,10 +208,10 @@
                                 FontSize="{StaticResource FontBody}" VerticalAlignment="Top"/>
                         </Grid>
                         <!-- ①数値ブロック＝**2行**（作者指示2026-08-10）：
-                                 1行目 RGO生産量　工場生産量　輸入量
-                                 2行目 国内消費　輸出量　廃棄率
+                                 1行目 RGO生産量　工場生産量　移入量
+                                 2行目 国内消費　移出量　廃棄率
                              ★項目の切れ目で折り返す（2026-08-02の Segs を配線・2026-08-09）：日本語は語境界を持たないので
-                             TextWrapping は「輸入量 1.2/k」のように**文字の途中**で割る。全角スペース区切りの断片を WrapPanel に
+                             TextWrapping は「移入量 1.2/k」のように**文字の途中**で割る。全角スペース区切りの断片を WrapPanel に
                              並べれば折返しは必ず項目の切れ目で起きる。
                              ★旧「材料供給:n%」の行は廃止＝材別の供給率が下の生産コスト欄の各行に出る（作者指示F）。 -->
                         <ItemsControl ItemsSource="{Binding ProdDetail.NatSegs}">

@@ -6,8 +6,8 @@ public sealed class ProductionStats
 {
     public required double[] Prod { get; init; }       // 生産量（Market.LastProduced の全州和）
     public required double[] Sold { get; init; }       // 国内消費（Market.LastSold）
-    public required double[] Exp { get; init; }        // 輸出量
-    public required double[] Imp { get; init; }        // 輸入量
+    public required double[] Exp { get; init; }        // 移出量（州から運び出した量＝自国の他の州へ運んだ分も含む・外国への輸出だけの量は貿易の表）
+    public required double[] Imp { get; init; }        // 移入量（州へ運び込んだ量＝自国の他の州から運んだ分も含む）
     public required double[] Cap { get; init; }        // 能力の和（倒産していない生産者）
     public required double[] Outp { get; init; }       // 産出の和
     public required double[] InpFillW { get; init; }   // 産出で重みを付けた素材の配給率の和
@@ -215,8 +215,8 @@ public static class ProductionTables
     [
         Col.Text<GoodLine>("name", "財名", l => l.Name),
         Col.Number<GoodLine>("prod", "生産量", Unit.Quantity, l => l.Prod),
-        Col.Number<GoodLine>("exp", "輸出量", Unit.Quantity, l => l.Exp),
-        Col.Number<GoodLine>("imp", "輸入量", Unit.Quantity, l => l.Imp),
+        Col.Number<GoodLine>("exp", "移出量", Unit.Quantity, l => l.Exp),   // 貿易の表の「輸出量」（外国へ出した分だけ）とは別の量＝名を分ける（2026-12-05）
+        Col.Number<GoodLine>("imp", "移入量", Unit.Quantity, l => l.Imp),
         Col.Number<GoodLine>("util", "稼働率", Unit.Share, l => NanIf(l.None, l.Util)),
         Col.Number<GoodLine>("mat", "材料", Unit.Share, l => NanIf(!l.IsFactory, l.InpFill)),
         Col.Number<GoodLine>("state", "国営", Unit.Count, l => l.State),

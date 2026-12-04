@@ -913,10 +913,10 @@ public partial class GameViewModel
             // 廃棄率＝直近1年の廃棄量÷直近1年の生産量（生産0の月は「—」）。
             // ★まだ存在しない財は量も「—」（作者裁定2026-08-10）＝産出は0でも、開始在庫（Simulation の Stock=200）が
             //   交易で動くと輸出入だけ数字が立つ＝「誰も作っていない財の輸出」が見えてしまう。全部まとめて伏せる。
-            NatLine = unavail ? "採取生産量：—　工場生産量：—　輸入量：—"
-                              : $"採取生産量：{Fmt.Qty(prodRgo[gi])}　工場生産量：{Fmt.Qty(prodFac[gi])}　輸入量：{Fmt.Qty(imp[gi])}",
-            NatLine2 = unavail ? "国内消費：—　輸出量：—　廃棄率：—"
-                               : $"国内消費：{Fmt.Qty(sold[gi])}　輸出量：{Fmt.Qty(exp[gi])}　廃棄率：{(double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate))}",
+            NatLine = unavail ? "採取生産量：—　工場生産量：—　移入量：—"
+                              : $"採取生産量：{Fmt.Qty(prodRgo[gi])}　工場生産量：{Fmt.Qty(prodFac[gi])}　移入量：{Fmt.Qty(imp[gi])}",
+            NatLine2 = unavail ? "国内消費：—　移出量：—　廃棄率：—"
+                               : $"国内消費：{Fmt.Qty(sold[gi])}　移出量：{Fmt.Qty(exp[gi])}　廃棄率：{(double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate))}",
             // 「製品1あたり: …」「月ごとの消費: …」の2行は廃止（作者フィードバック2026-08-10 項目4）＝
             // レシピの必要量は生産コスト欄の各行「材名(×数量)」が、今月の実消費は同じ行の金額が既に持っている。
             HasUses = uses.Count > 0,
