@@ -428,8 +428,11 @@ public class FactoryEquipmentTests
             p.Scale = 1.0; p.BuiltScale = 0; p.ConstructionLeft = 1e-12; p.ConstructionPayPerDay = 0;
             w.StepConstruction(1);
             Assert.Equal(0.0, p.ConstructionLeft);
-            Assert.Equal(w.Coef.FactoryBuildScale, p.BuiltScale, 12);
-            if (flag > 0) Assert.Equal(1.0 + w.Coef.FactoryBuildScale, p.Scale, 12);   // 国営の設備も買った分だけ
+            // (1602) ㉜ 新しい規則の式：旗 1 の置き済みの州では 1 棟＝建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))（試験が独りで数える＝B 1.5×(7÷0.5×0.31×12)）・それ以外は FactoryBuildScale
+            double unit = flag > 0 && w.Coef.FactorySlots > 0 && r.SlotsPlaced ? Catalog.FactorySpec(p.GoodId).Cost / (1.5 * (7.0 / 0.5 * 0.31 * 12.0)) : w.Coef.FactoryBuildScale;
+            int prec = unit == w.Coef.FactoryBuildScale ? 12 : 6;   // 独りで数えた席は掛ける順が違う＝桁 6（T10 と同じ）・旧の単位は 12 のまま
+            Assert.Equal(unit, p.BuiltScale, prec);
+            if (flag > 0) Assert.Equal(1.0 + unit, p.Scale, prec);   // 国営の設備も買った分だけ
             else Assert.Equal(1.0, p.Scale, 12);                                       // 旗 0＝完成では Scale を足さない（床が引き上げる）
         }
     }

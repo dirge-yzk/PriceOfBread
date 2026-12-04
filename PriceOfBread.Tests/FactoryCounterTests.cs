@@ -79,7 +79,7 @@ public class FactoryCounterTests
     {
         var w = Warm(3104).World;
         var p = World.FindFactory(w.Regions[0], Steel)!;
-        p.BuiltScale = w.Coef.FactoryBuildScale * 2;       // 国営2棟が既に建っている
+        p.BuiltScale = FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[0].SlotsPlaced) * 2;       // 国営2棟が既に建っている（(1602) 1 棟＝その州の 1 棟の席・㉜）
         p.StateTarget = World.StateUnits(p, w.Coef);
         var c0 = w.FactoryCounter(Steel);
         w.SetFactoryTarget(Steel, 1);                      // 全国目標を現在より下へ（＝壊せと言っても壊さない）
