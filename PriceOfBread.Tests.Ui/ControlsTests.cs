@@ -183,11 +183,11 @@ public class ControlsTests
         var (te, ti) = TradeTables.Totals(w);
         double mpc = w.Coef.MonthsPerClearing;
         double sumI = imp.Rows.Sum(r => ((NumberCell)r.Cells[1]!).Value) * mpc;
-        double sumE = exp.Rows.Sum(r => ((NumberCell)r.Cells[2]!).Value) * mpc;
+        double sumE = exp.Rows.Sum(r => ((NumberCell)r.Cells[3]!).Value) * mpc;
         Assert.Equal(ti, sumI, 6);   // 総額は全額＝行の和（小さな財も全て行に出る）
         Assert.Equal(te, sumE, 6);
         Assert.True(imp.Rows.Count + exp.Rows.Count > 0, "清算を通しても貿易の行が 1 つも無い＝この試験の前提が崩れた");
-        foreach (var (d, vc) in new[] { (imp, 1), (exp, 2) })
+        foreach (var (d, vc) in new[] { (imp, 1), (exp, 3) })
         {
             Assert.All(d.Rows, r => Assert.True(int.TryParse(r.Key, out int g) && g >= 0, "貿易の行は財の行だけ（まとめ行を持たない）"));
             var vals = d.Rows.Select(r => ((NumberCell)r.Cells[vc]!).Value).ToList();
@@ -202,8 +202,14 @@ public class ControlsTests
             double frac = ((NumberCell)r.Cells[3]!).Value;
             Assert.True(frac is >= 0 and <= 1.0000001);
         });
-        Assert.Equal(["財名", "輸出量", "金額"], exp.Columns.Select(c => c.Name).ToArray());   // 輸出は 3 列だけ
-        Assert.All(exp.Rows, r => { Assert.Equal(3, r.Cells.Count); Assert.Matches("（[0-9.]+%）$", (string)r.Cells[1]!); });
+        Assert.Equal(["財名", "輸出量", "世界シェア", "金額"], exp.Columns.Select(c => c.Name).ToArray());   // 輸出は量・世界シェア・金額だけ
+        Assert.All(exp.Rows, r =>
+        {
+            Assert.Equal(4, r.Cells.Count);
+            Assert.True(((NumberCell)r.Cells[1]!).Value > 0);
+            double share = ((NumberCell)r.Cells[2]!).Value;
+            Assert.True(share is >= 0 and <= 1.0000001);
+        });
     }
 
     [Fact]

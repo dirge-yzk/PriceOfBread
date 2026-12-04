@@ -88,17 +88,15 @@ public static class TradeTables
             Col.Text<TradeLine>("partner", partnerName, l => l.Partner),
         ]);
 
-    /// <summary>輸出の表の量の文字＝「1.31k（4%）」（月割の輸出量に、その財の世界の輸出に占める割合を添える）。</summary>
-    internal static string QuantityWithShare(TradeLine l) => DisplayFormat.Amount(l.Quantity) + "（" + DisplayFormat.Share(l.Fraction) + "）";
-
     /// <summary>輸入の表（額の降順・依存度・輸入元）。</summary>
     public static Table<TradeLine> Imports { get; } = Make("trade.imports", "輸入", false, "依存度", "輸入元");
 
-    /// <summary>輸出の表（額の降順・財名・輸出量（世界シェアを添える）・金額）。</summary>
+    /// <summary>輸出の表（額の降順・財名・輸出量・世界シェア・金額）。世界シェアは輸出量に添える文字でなく別の数の列（数の列は添え書きを持たない＝並べ替えが数の順になる）。</summary>
     public static Table<TradeLine> Exports { get; } = new("trade.exports", "輸出", Page.Trade, (sim, w) => Lines(sim, w, true), l => l.Good.ToString(), l => l.Name,
     [
         Col.Text<TradeLine>("name", "財名", l => l.Name),
-        Col.Text<TradeLine>("quantity", "輸出量", QuantityWithShare),   // 世界の輸出に占める割合を添える（財の詳細の輸出先は別の担当）
+        Col.Number<TradeLine>("quantity", "輸出量", Unit.Quantity, l => l.Quantity),
+        Col.Number<TradeLine>("share", "世界シェア", Unit.Share, l => l.Fraction),   // その財の世界の輸出に占める割合
         Col.Number<TradeLine>("value", "金額", Unit.MoneyPerMonthSmall, l => l.MonthlyValue),
     ]);
 

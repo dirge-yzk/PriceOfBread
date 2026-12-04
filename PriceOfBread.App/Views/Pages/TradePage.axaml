@@ -11,7 +11,7 @@
         <ctl:Section x:Name="ExportsSection" Key="exports" Title="輸出" Scrolls="False">
             <ctl:Section.Body>
                 <Grid x:Name="ExportsBody" RowDefinitions="*,Auto">
-                    <ctl:FlowTable Grid.Row="0" Snapshot="{Binding ExportTable}" BlockMinWidth="300"/>
+                    <ctl:FlowTable Grid.Row="0" Snapshot="{Binding ExportTable}" BlockMinWidth="340"/>
                     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                         <TextBlock Grid.Column="0" Text="輸出総額" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
                         <TextBlock Grid.Column="1" Text="{Binding TradeExportTotal}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontBody}" FontWeight="Bold" TextAlignment="Right"/>
