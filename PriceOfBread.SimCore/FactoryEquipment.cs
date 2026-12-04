@@ -85,12 +85,13 @@ internal static class FactoryEquipment
     /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。</summary>
     internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && c.FactorySlots > 0 && c.RecipeEquipment > 0 && Eligible(p);
 
-    /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
+    /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
     internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
     {
         if (!(built > 0)) return 0;
         var ps = r.Producers;
         var flags = Flags(ps.Count);
+        bool vac = SeesVacancy(c, r);
         double sumW = 0; int nCand = 0;
         for (int i = 0; i < ps.Count; i++)
         {
@@ -98,7 +99,7 @@ internal static class FactoryEquipment
             flags[i] = 0;
             if (!Eligible(s) || !(Discovery.Gate(r, s) > 0) || s.Bankrupt) continue;
             flags[i] = 2; nCand++;
-            sumW += SlotWeight(s);
+            sumW += SlotWeight(s, vac);
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
         if (nCand == 0) return 0;
@@ -109,18 +110,49 @@ internal static class FactoryEquipment
         {
             if (flags[i] != 2) continue;
             var s = ps[i];
-            double w = sumW > 1e-12 ? SlotWeight(s) / sumW : 1.0 / nCand;
+            double w = sumW > 1e-12 ? SlotWeight(s, vac) / sumW : 1.0 / nCand;
             double d = add * w;
             s.Scale += d; given += d;
         }
         return given;
     }
 
-    private static double SlotWeight(Producer s)
+    private static double SlotWeight(Producer s, bool vac)
     {
         double m = s.SmoothedMargin;
         double f = s.LastInputFill;
-        return m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
+        double w = m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
+        if (vac) w *= FillOf(s);   // (1614) 新しい席は埋まった工場へ
+        return w;
+    }
+
+    /// <summary>(1614) 建設が工場の空きを見る道（旗 BuildSeesVacancy・旗 FactorySlots・置き済みの州）。</summary>
+    internal static bool SeesVacancy(Coefficients c, Region r) => c.BuildSeesVacancy > 0 && SlotsActive(c, r);
+
+    /// <summary>(1614) 工場の埋まり＝注入された人数÷席（＝稼働・席を超えない＝1 以下）。席が 0・NaN の工場は 1（空きの席が無い＝掛けない側）。</summary>
+    internal static double FillOf(Producer s)
+    {
+        double sc = s.Scale;
+        if (!(sc > 0)) return 1.0;
+        double o = InjectedHeads(s) / sc;
+        return o >= 0 ? o : 1.0;   // 否定形でない比較＝NaN（席が無限など）は 1 側（掛けない）へ倒す
+    }
+
+    /// <summary>(1614) 州の埋まり o＝Σ注入された人数÷Σ席（Eligible で席が正の工場）。席の和が 0 か NaN なら 1（掛けない側）。頭数は席を超えない＝o≦1 は式から出る。</summary>
+    internal static double Occupancy(Region r, long[]? cost)
+    {
+        var ps = r.Producers;
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
+        double sH = 0, sS = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            if (!Eligible(s) || !(s.Scale > 0)) continue;
+            sH += InjectedHeads(s); sS += s.Scale;
+        }
+        if (!(sS > 0)) return 1.0;
+        double o = sH / sS;
+        return o >= 0 ? o : 1.0;   // NaN は 1 側（掛けない）
     }
 
     /// <summary>(1606) ③ 建った束→席＝束÷B（民間の席の増えと国営の 1 棟の席の 1 本の式）。</summary>

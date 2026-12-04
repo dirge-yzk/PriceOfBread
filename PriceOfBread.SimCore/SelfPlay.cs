@@ -777,7 +777,9 @@ public sealed class UtilityAgent : INationAgent
         }
         rs ??= new RootSupply(w);
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
-        return new(eff * (1.0 + FacilityBuildIdleWeight * idle), eff, worldOpened);
+        double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
+        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg) && FactoryEquipment.Eligible(pr)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に工場の埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）
+        return new(score, eff, worldOpened);
     }
 
     private static void TryBuildFacility(World w)
