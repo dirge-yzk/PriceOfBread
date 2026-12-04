@@ -59,7 +59,7 @@ public sealed class WindowLayer : Canvas
     protected override Size ArrangeOverride(Size finalSize)
     {
         var r = base.ArrangeOverride(finalSize);
-        Place();   // 領域の大きさが変わったとき収め直す
+        Place(finalSize);   // 領域の大きさが変わったとき収め直す（Bounds は配置の後に入る＝最初の配置では 0 のまま・渡された大きさで置く）
         return r;
     }
 
@@ -97,15 +97,16 @@ public sealed class WindowLayer : Canvas
     }
 
     /// <summary>利用者が動かした位置と大きさ（無ければ開いたときに置いた物）を領域の中に収めて窓へ置く。開いたときの置き場は 1 度だけ決める（以後は動かさない）。ドラッグ中の窓は触らない。</summary>
-    private void Place()
+    private void Place(Size? host = null)
     {
-        if (_layout is null || !(Bounds.Width > 0) || !(Bounds.Height > 0)) return;
+        double hostW = host?.Width ?? Bounds.Width, hostH = host?.Height ?? Bounds.Height;
+        if (_layout is null || !(hostW > 0) || !(hostH > 0)) return;
         foreach (var slot in _layout.OpenWindows)
         {
             if (!_windows.TryGetValue(slot, out var w) || w.Interacting) continue;
-            var r = slot == Slot.Province ? LayoutModel.ProvinceRect(Bounds.Width, Bounds.Height) : _layout.RectOf(slot) ?? _layout.AutoRectOf(slot) ?? Open(slot, w);   // 州の窓は保存された位置を読まず左上の決まった位置
-            w.SetRect(LayoutModel.Fit(r, Bounds.Width, Bounds.Height));
-            if (slot == Slot.Province) { w.Height = double.NaN; w.MaxHeight = Bounds.Height; }   // 州の窓の高さは中身に合わせる
+            var r = slot == Slot.Province ? LayoutModel.ProvinceRect(hostW, hostH) : _layout.RectOf(slot) ?? _layout.AutoRectOf(slot) ?? Open(slot, w);   // 州の窓は保存された位置を読まず左上の決まった位置
+            w.SetRect(LayoutModel.Fit(r, hostW, hostH));
+            if (slot == Slot.Province) { w.Height = double.NaN; w.MaxHeight = hostH; }   // 州の窓の高さは中身に合わせる
         }
     }
 

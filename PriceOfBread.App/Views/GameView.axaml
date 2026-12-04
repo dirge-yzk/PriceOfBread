@@ -137,10 +137,10 @@
                                             <Button Classes="row" Command="{Binding ActivateCommand}">
                                                 <Grid ColumnDefinitions="*,Auto,Auto,14" Margin="0,2">
                                                     <TextBlock Grid.Column="0" Text="{Binding Kind}" IsVisible="{Binding IsHeader}" Classes="section" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Margin="0,4,0,0"/>
-                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0" IsVisible="{Binding IsItem}">
-                                                        <Image Source="{Binding Icon}" Height="14" Stretch="Uniform" VerticalAlignment="Center" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                                                    <DockPanel Grid.Column="0" Margin="8,0,0,0" IsVisible="{Binding IsItem}" ClipToBounds="True">
+                                                        <Image DockPanel.Dock="Left" Margin="0,0,4,0" Source="{Binding Icon}" Height="14" Stretch="Uniform" VerticalAlignment="Center" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                                         <TextBlock Text="{Binding Target}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontSmall}" TextTrimming="CharacterEllipsis"/>
-                                                    </StackPanel>
+                                                    </DockPanel>
                                                     <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding SizeText}" IsVisible="{Binding IsHeader}" HorizontalAlignment="Right" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" Margin="6,4,0,0"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding AbsText}" IsVisible="{Binding IsItem}" MinWidth="44" TextAlignment="Right" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" Margin="4,0,0,0"/>
                                                     <TextBlock Grid.Column="2" Text="{Binding RatioText}" IsVisible="{Binding IsItem}" MinWidth="38" TextAlignment="Right" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" Margin="4,0,0,0"/>
