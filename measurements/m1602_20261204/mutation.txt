@@ -1,0 +1,62 @@
+# (1602) c183fs 突然変異の表（実測）：木 bd1b0a2a5（旗 1 のコミット）の写し D:/PoB_work/c183fs_work/wt_mut・台本 scripts/instruments/c183fs/mut.py・絞った試験 165 本（FactorySlot・FactorySlotLink・FactoryEquipment・StateFactory・FactoryCounter・RootSupply・WeaponParallel・Military・PhantomProduction）
+# 生の trx：D:/PoB_work/c183fs_work/trx_mut/<μ>.trx
+# μ0（突然変異なし・同じ中身の木・同じ 165 本を含む 260 本の絞った試験 D:/PoB_work/c183fs_work/trx/mu0.trx）で赤：FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる・StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる・StateFactoryTests.全国工場目標を下げても既存の棟は壊れない・StateFactoryTests.補助金は国営持分の採算を底上げしない・FactoryCounterTests.分母は合計と建設予定を下回らない・MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る（6 本）
+# 下の各行の赤から μ0 の 6 本を除いた物がその突然変異で新しく赤になった門
+mu1_減価を戻す	失敗!   -失敗:    16、合格:   149、スキップ:     0、合計:   165、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryCounterTests.分母は合計と建設予定を下回らない
+  赤 FactoryEquipmentTests.ラチェット_倍率と操業規模と技術水準の側の書き手は旗FactorySlotsの3行の他に増えない(pattern:
+  赤 FactoryEquipmentTests.倒産しても設備を消さず労働配分の重みは0_再参入でも据え置き
+  赤 FactoryEquipmentTests.倒産の遷移で設備が消えない_深い赤字の個体は倒産しても_Scale_を保つ
+  赤 FactoryEquipmentTests.動いている世界で門が閉じた個体の設備は同じ州へ戻る_民間の持分の合計は退場で動かない
+  赤 FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる
+  赤 FactoryEquipmentTests.旗1で購入も完成も廃棄も無ければ設備は動かない_自由な伸びは働かない
+  赤 FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量_減価は引かない
+  赤 FactorySlotLinkTests.ii_席は減価しない_1か月で民間の席も国営の席も減らない
+  赤 FactorySlotLinkTests.γ_頭数0で席0に置いた工場も利幅が正なら次の月に席を得て能力が正になる
+  赤 FactorySlotTests.T4_席は減価しない_建設が席を足さない盤面で12か月回しても民間と国営の席は減らない
+  赤 MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る
+  赤 StateFactoryTests.カウンターは意志であって実現ではない
+  赤 StateFactoryTests.全国工場目標を下げても既存の棟は壊れない
+  赤 StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる
+  赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
+mu2_棟を旧の単位へ	失敗!   -失敗:     3、合格:   162、スキップ:     0、合計:   165、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactorySlotTests.T10_旗1の置き済みの州で国営の目標の動詞の1が1棟の席を建てる_棟数はカウンターと同じ
+  赤 MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る
+  赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
+mu3_頭数を席へ	失敗!   -失敗:     7、合格:   158、スキップ:     0、合計:   165、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryCounterTests.分母は合計と建設予定を下回らない
+  赤 FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる
+  赤 FactorySlotTests.T11_旗1の頭数は注入された人数_席を超えない
+  赤 MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る
+  赤 StateFactoryTests.全国工場目標を下げても既存の棟は壊れない
+  赤 StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる
+  赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
+mu4_完成と払い下げを旧へ	失敗!   -失敗:     7、合格:   158、スキップ:     0、合計:   165、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryCounterTests.分母は合計と建設予定を下回らない
+  赤 FactorySlotTests.T10_旗1の置き済みの州で国営の目標の動詞の1が1棟の席を建てる_棟数はカウンターと同じ
+  赤 MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る
+  赤 StateFactoryTests.カウンターは意志であって実現ではない
+  赤 StateFactoryTests.全国工場目標を下げても既存の棟は壊れない
+  赤 StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる
+  赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
+mu5_置きを旧へ	失敗!   -失敗:    10、合格:   155、スキップ:     0、合計:   165、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryCounterTests.分母は合計と建設予定を下回らない
+  赤 FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる
+  赤 FactorySlotTests.T1_置きは直に代入_素のlで割る_Scale0の工場も置く_能力は頭数の式と一致
+  赤 FactorySlotTests.T9_倒産と門の閉じた工場は置きで0_眠りの工場は取り分から席を得る_頭数の無い州は置かない
+  赤 MilitaryTests.前期の軍需レシピは後継の発見の後も並行して作られる
+  赤 PhantomProductionTests.技術ゲートが0の財は操業規模も0になる
+  赤 StateFactoryTests.全国工場目標を下げても既存の棟は壊れない
+  赤 StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる
+  赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
+  赤 WeaponParallelTests.旧は転炉鋼を知っても退場せず産み続ける
+mu6_既定を0へ	失敗!   -失敗:     1、合格:   164、スキップ:     0、合計:   165、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactorySlotTests.旗は既定1_助走の無い世界では頭数が立った後の月の頭に置き_席は0でない
+mu7_β の盤面を旗0へ	失敗!   -失敗:     7、合格:   158、スキップ:     0、合計:   165、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryCounterTests.分母は合計と建設予定を下回らない
+  赤 FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる
+  赤 FactorySlotTests.T9_倒産と門の閉じた工場は置きで0_眠りの工場は取り分から席を得る_頭数の無い州は置かない
+  赤 MilitaryTests.前期の軍需レシピは鋼の無い時代に小銃を作る
+  赤 StateFactoryTests.全国工場目標を下げても既存の棟は壊れない
+  赤 StateFactoryTests.目標を下げると1棟ずつ払い下げられカウンターも下がる
+  赤 StateFactoryTests.補助金は国営持分の採算を底上げしない
