@@ -2501,7 +2501,8 @@ public sealed class Diplomacy
     {
         if (p.Nation is not { } w) return 0;
         double soldierPop = 0, nobPop = 0;   // 兵士＝戦死の母数／閉鎖層（貴族）＝将校戦死の母数
-        foreach (var pop in w.AllPops()) { if (pop.IsSoldier) soldierPop += pop.Size; else if (pop.Closed) nobPop += pop.Size; }
+        var soldiers = new List<Pop>(); var officers = new List<Pop>();   // (1612) S06-090 同じ走査で和と一覧を作る（和は同じ順・一覧は同じ並び）
+        foreach (var pop in w.AllPops()) { if (pop.IsSoldier) { soldierPop += pop.Size; soldiers.Add(pop); } else if (pop.Closed) { nobPop += pop.Size; officers.Add(pop); } }
         if (soldierPop < 1e-9) return 0;
         // 接触強度 min(aPush,bPush) は押しの**ゲージ**（装備の充足・質・熟練で重みを付けた量＝兵士1人あたりが時代で約1000倍動く）。〔履歴 Diplomacy.cs#272〕
         double casForce = p.Military > 1e-9 ? c.WarCasualtyRatePerMonth.Value * soldierPop * (contactStrength / p.Military) : 0;
@@ -2520,8 +2521,6 @@ public sealed class Diplomacy
             lq[(int)WarDomain.Air] += airI;
         }
         // 兵士に規模按分で戦死＝死の記帳の1本（World.KillPops・段4e J＝人口の台帳と戦死の累計）
-        var soldiers = new List<Pop>(); var officers = new List<Pop>();
-        foreach (var pop in w.AllPops()) { if (pop.IsSoldier) soldiers.Add(pop); else if (pop.Closed) officers.Add(pop); }
         w.KillPops(soldiers, null, cas, violent: true);
         // 将校貴族の戦死（B-1）：戦死の一部は士官＝伝統支配層（貴族）にも及ぶ＝WarFeverを煽る貴族も血を流す。少数なので小さく、貴族の5%/月を上限。
         double offCasTotal = 0;
