@@ -408,7 +408,7 @@ public class NationalismUnificationInstrumentTests
         {
             Assert.Equal(h.Length, x.Length);
             Assert.Equal(x[io], x[ie]);   // 旗 0＝エンジンの判定は旧の規則
-            Assert.Equal("0.6", x[ix]);
+            Assert.Equal(0.6, double.Parse(x[ix], System.Globalization.CultureInfo.InvariantCulture));   // (1618) 計器の書式は G17＝字でなく数で比べる
             Assert.Equal(x[io] == "0" ? "4" : x[io], x[inew]);   // 新の規則＝旧が通す所を厭戦で塞ぐ
         }
         Assert.Contains(rows, x => x[io] == "0" && x[inew] == "4");   // 旗 0 で宣戦した評価を新の規則は塞ぐ
@@ -417,7 +417,7 @@ public class NationalismUnificationInstrumentTests
         Assert.Equal(Instruments.Formation2HeaderText.Split('\t'), fh);
         int fn = Array.IndexOf(fh, "nation"), fe = Array.IndexOf(fh, "exhaust"), fw = Array.IndexOf(fh, "wearyNew"), fr = Array.IndexOf(fh, "rule");
         var fr1 = f.Skip(1).Select(l => l.Split('\t')).Where(x => x[fn] == "ライン諸邦").ToList();
-        Assert.Contains(fr1, x => x[fr] == "ドイツ" && x[fe] == "0.6" && x[fw] == "1");
+        Assert.Contains(fr1, x => x[fr] == "ドイツ" && double.Parse(x[fe], System.Globalization.CultureInfo.InvariantCulture) == 0.6 && x[fw] == "1");   // (1618) 計器の書式は G17＝字でなく数で比べる
     }
     [Fact]
     public void TK1_tensionwhyの理由の列の和は緊張の終値と同じで列強を含まない組は書かない()

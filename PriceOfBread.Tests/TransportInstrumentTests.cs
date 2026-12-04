@@ -269,7 +269,7 @@ public class TransportInstrumentTests
         {
             double lat = 90.0 - (yi + 0.5) * step;
             if (lat < latMin || lat > latMax) continue;
-            double cosLat = Math.Cos(lat * Math.PI / 180.0);
+            double cosLat = DetMath.Cos(lat * Math.PI / 180.0);   // (1618) エンジンの TrAreas と同じ関数（参照の実装の盤面を揃える）
             double cellKm2 = step * kmPerDeg * step * kmPerDeg * cosLat;
             for (int xi = 0; xi < nx; xi++)
             {
