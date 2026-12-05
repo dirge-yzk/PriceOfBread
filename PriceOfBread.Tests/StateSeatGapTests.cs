@@ -136,4 +136,27 @@ public class StateSeatGapTests
         w.StepStateTargets();
         Assert.True(p.ConstructionLeft <= 0, "目標 2 に届いたのにまた建てた");
     }
+
+    /// <summary>G7（追記 2）：目標 1・0.49 棟を建て直して 1.49 棟。売れる盤面（G4 と同じ）でも、目標の席を 0.49 棟超えただけでは売らない＝建てると売るの間に幅がある（建てた翌月に売る振動をしない）。
+    /// 対照：同じ盤面で目標 0 なら 1 棟を売る（1.49→0.49 棟）＝〈売らない〉が売れない盤面のせいでないことを同じ試験で確かめる。売りの閾値を 0.3 にする形（μ6）で赤。</summary>
+    [Fact]
+    public void G7_建て直した直後の持分は売れる盤面でも売らない_目標0なら売る()
+    {
+        var (w, r, _, p, u) = Pick();
+        p.BuiltScale = 0.49 * u; p.Scale = 0.49 * u + 1.0; p.StateTarget = 1;
+        w.StepStateTargets();
+        Finish(w, p);
+        Assert.Equal(1.49, p.BuiltScale / u, 9);
+        Assert.Equal(1, p.StateTarget);
+        p.LastRevenue = 100; p.LastCost = 10; p.SmoothedMargin = 0.1;
+        var inv = r.Pops[r.InvestorPopIndex]; inv.SetSavings(1e12); inv.Militancy = 0;
+        w.StepStateTargets();
+        Assert.True(p.ConstructionLeft <= 0, "目標の席を超えたのに建てた");
+        Assert.Equal(1.49, p.BuiltScale / u, 9);
+        Assert.Equal(1, p.StateTarget);
+        p.StateTarget = 0;
+        w.StepStateTargets();
+        Assert.Equal(0.49, p.BuiltScale / u, 9);
+        Assert.Equal(0, p.StateTarget);
+    }
 }
