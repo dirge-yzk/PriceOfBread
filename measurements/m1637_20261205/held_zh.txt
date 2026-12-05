@@ -1,0 +1,5 @@
+(1637) 保留の枝 c191zh（(1636)）・枝の頭 e8a50ec8d（origin/c191zh・origin に残す）
+当たった物：門でも止める線でも試験でもない＝合流の空きの床（腕 Z 段 2〔D:〕は 35GB＋約 33GB＝68GB・S11〔E:〕は 35GB＋約 18GB＝53GB）に届かなかった（D: 48〜50GB・E: 37GB・keep_1620 D: 33G・E: 18G が残る）。
+合流の作者の段⑤〈それでも届かなければ、腕 Z を起こさず、入れる線 0・基線は m1633 のまま〉に従い merge しなかった。
+合わせた木 f389a9b88（zh→ev→fd・衝突 0）の ⓪ フルスイートは 3491＋FullLength 7 で失敗 0（measurements/m1637_20261205/suite_f389a9b88.txt）。腕 Z の木は 0d6903e3e（zh・ev）。
+次の合流：空きが床に届いたら同じ順で merge し、腕 Z（段 2・PRUNE=0・POB_PARCLOSE=1・--tests-delta 5 --saveleak --ng --stage2）と M・S11 を回す（予言 measurements/m1637_20261205/prediction.txt）。
