@@ -1,0 +1,26 @@
+(1648) 線 c194mb 事前登録（実装の前に単独でコミット・恒等の線・種類＝入口でも尾でもない＝計算の重複を消すだけ）
+基点 e046b3a77。0 の㊴ の残り（(1626) ps の推奨）。
+
+[1] 恒等の線・予言 0
+- Politics.Step の MeanSatisfaction（NationalScore.MeanSatisfaction・SelfPlay.cs:157）と MandateBase（PoliticalQuantities.cs:15）は、同じ w.AllPops() の同じ順で POP を 1 回ずつ走る。これを 1 回の走査にまとめる。
+- 5 つの和（s・n・size・illit・sat）は今と同じ式・同じ足す順（POP ごとに s+=Satisfaction*Size・n+=Size／size+=Size・u=Size*(1-Literacy)・illit+=u・sat+=u*Satisfaction）。別々の変数に溜めるので、ビットは同じ。
+- :199 と :206 の間に POP の値を書く処理は無い（:200〜:205 は局所変数の宣言のみ）。MeasureMobilization(:197) は別の量なのでまとめない。
+- 行は前へずらさない：Politics.cs :199 の 1 行へ 2 文を置き、:206 は同じ行で置き換える。新しい関数は PoliticalQuantities.cs のクラスの末。
+- 返りの読み替えは今のまま：sizeSum<=1e-9 なら MeanSatisfactionPol=1.0／uneduSatAvg<0 なら MeanSatisfactionPol を使う（:207 は触らない）。n<=0 の MeanSatisfaction は 0。
+- 共有の静的な入れ物は使わない（締めの並列の糸から呼ばれる）。
+- .cost の予言：0 秒（走査が 1 本減るだけ・推定は変えない）。浮動小数の順序が変わる箇所：0（足す順も式もそのまま）。同じ盤面で旧と新の食い違い数の予言：0（単体の試験で数える）。
+
+[2] 消す物と残す物
+- 消す物：無し（旧の口は残す）。
+- 残す物：NationalScore.MeanSatisfaction は読み手 9 口（Credit.cs:18・SelfPlay.cs:407・:991・:1296・:1421・Simulation.cs:1428・Validation.cs:93・InstrumentsSatNeeds.cs:66・App 2 口）が今の口のまま。PoliticalQuantities.MandateBase は Politics.cs から呼ばれなくなる＝読み手は新しい試験（旧の口との比べの基準）だけ。使わなくなった値は同じ変更の中で消す決まりだが、旧の口との DoubleToInt64Bits 比較が作者の指示の門なので、試験の基準として残す〈AI の判断〉。
+- 読み手の grep：MandateBase( は SimCore の Politics.cs:206 のみ（Runner・App・Display・Tests・scripts・SaveGame・POB_COEF に無し）。新しい名前はセーブに載らない（関数のみ・状態なし）。
+- 他の線との重なり：va は Diplomacy.cs・World.cs の CanInvade・p05・新しい計器、pd は MultiNationSim.cs・Discovery.cs・Instruments の発見の行。mb は PoliticalQuantities.cs の末・Politics.cs の :199 と :206 のみ。重ならない。
+
+[3] 足す試験と突然変異
+- PriceOfBread.Tests/PoliticsScanFusionTests.cs（新）：仏の開幕の盤面に POP の通し番号から決めた値（Size・Literacy・Satisfaction）を置き、一部の POP を Closed・IsSoldier・IsModernElite にする。新しい関数と旧の 2 つの口で DoubleToInt64Bits が一致すること。盤面 3 種：普通の分布・全 POP の Size 0 と Literacy 1（文盲 0）・mass の POP が 0 人。調べた POP の数の下限の Assert を置く。
+- 突然変異 M1：mass の判定（IsMassPop）を外す→普通の分布で赤。M2：illit の重みの掛ける順を Size*((1-Literacy)*Satisfaction) に変える→普通の分布で赤。どちらも使い捨ての木で赤を確かめ、元に戻す。
+- ソースを走査する番人の点検（㉘）：Politics.cs の行数は変えない（鍵の行は route_anchors の鍵が Politics.cs:199/206 を指す物があれば行は動かない）。new MoneyStock( の件数 0 の増減・工業化度の読み手の許可表・WriterRatchetTests の宣言の表：触らない（書き手の件数は変わらない＝MeanSatisfactionPol の書き手は Politics.cs:199 の 1 つのまま）。書き換える件数の予言（㉑）：0 件。
+
+[4] 合流の腕 Z への宣言：素の 5 種・計器つき 10 種が m1645 と名乗り行を除いて全行一致。計器の表の差は無し（宣言は要らない）。--tests-delta は新しい試験の本数（予言＋3）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕 B は回さない。フルスイートを 1 回（split_suite.sh・SKIPINS=1）。
