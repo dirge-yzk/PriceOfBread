@@ -219,6 +219,7 @@ public class InstrumentHookClosureTests
         [InlineData("Fiscal", "fiscal_s")]   // (1603) 束（Tg.Fiscal）
         [InlineData("Slotcmp", "slotcmp_s")]   // (1607) 束（Tg.Slotcmp）
         [InlineData("PeaceVa", "peaceva_s")]   // (1651) 束（PvMonths の閉じ＝Tg に依らない通しの月の置き場）
+        [InlineData("DiscStale", "discstale_s")]   // (1654) c196dr 束（DiscStaleAccs＝発見の判定の段の頭の数え）
     public void SelectedGroupIsByteIdenticalToFullRun(string group, string csv)
     {
         var full = Full.Value;
@@ -241,7 +242,7 @@ public class InstrumentHookClosureTests
     }
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
-    private static readonly string[] ClosedAccs = ["SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
+    private static readonly string[] ClosedAccs = ["SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
 
     /// <summary>(1322) 四半期の末に表を書いて置き場を空にする物（全表の走りの末でも 0＝〈全表で溜まる〉の対照は取れない）。選ばない走りで溜まっていないことだけを見る。外すと入口の閉じ（HabitLgStep）を外したとき赤になる。</summary>
     private static readonly string[] ClearedAtQuarterEnd = ["HabitlgAccs"];

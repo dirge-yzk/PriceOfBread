@@ -1721,7 +1721,7 @@ public static partial class Instruments
         WexitTable(sk, sim.Diplomacy);   // wexit_s（段 2 の器の計器）
         ImpTable(sk, sim.Diplomacy);   // ImpTable〔履歴 Instruments.cs#332〕
         DepTable(sk, sim.Diplomacy); PeaceVaTable(sk, sim.Diplomacy);   // DepTable〔履歴 Instruments.cs#333〕
-        CanalTable(sk, sim);
+        CanalTable(sk, sim); DiscStaleTable(sk, sim);   // (1654) c196dr discstale_s
         SpendTable(sk);   // SpendTable〔履歴 Instruments.cs#334〕
         BurScanTable(sk, sim);   // BurScanTable〔履歴 Instruments.cs#336〕
         TransportClose(sk, sim);   // TransportClose〔履歴 Instruments.cs#337〕
