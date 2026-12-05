@@ -493,7 +493,7 @@ public sealed class Producer
     public int GoodId;
     public double Productivity;
     public double Capacity;
-    [System.NonSerialized] internal double HeadsLastMonth;
+    internal double HeadsLastMonth;
     public double LaborWeight;
     public double Output
     {

@@ -364,6 +364,22 @@ public class PlayHarnessTests
         }
     }
 
+    /// <summary>(1656) T7：NationPolicy の欄名 SocialSecurityLaw は、反射で enum を書くだけでは目標（SocialSecurityTarget）が動かず効かなかった＝段へ読み替えて目標を置く。
+    /// 期待は 4 段の梯子の上の位置（労災＝4 段の 2 段目＝目標 1/3）のリテラル。⚠突然変異「読み替えの分岐を外す」で赤。</summary>
+    [Fact]
+    public void 決定行_SocialSecurityLawは目標へ読み替える_不正な段は拒む()
+    {
+        var (_, w, _, _, _) = Board();
+        w.Policy.SocialSecurityTarget = 0.0;
+        Assert.StartsWith("SocialSecurityLaw: ", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=WorkersComp"));
+        Assert.Equal(1.0 / 3.0, w.Policy.SocialSecurityTarget, 12);
+        Assert.StartsWith("SocialSecurityLaw: ", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=pension"));
+        Assert.Equal(1.0, w.Policy.SocialSecurityTarget, 12);
+        Assert.StartsWith("⚠段が読めない", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=Nothing"));
+        Assert.StartsWith("⚠段が読めない", PlayHarness.ApplyKeyValue(w, "SocialSecurityLaw=9"));
+        Assert.Equal(1.0, w.Policy.SocialSecurityTarget, 12);   // 不正な段は何も書かない
+    }
+
     [Fact]
     public void 報告_ヘッダーにあって無かった物_物価_通貨制度_為替_兌換_行政力_政治資本_国債_を出す()
     {
