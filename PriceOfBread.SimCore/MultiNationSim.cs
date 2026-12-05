@@ -1732,7 +1732,7 @@ public sealed class MultiNationSim
     internal void ForEachDiscoveryStep(Action<int> body)
     {
         int n = Nations.Count;
-        bool par = DiscParallel();
+        bool par = DiscParallel(); if (Instruments.On) Instruments.DiscStaleObserve(this);   // (1654) c196dr 計器 discstale_s（判定の段の頭・世界は変えない）
         if (!par && DiscMode != 3) { for (int i = 0; i < n; i++) body(i); return; }
         var stale = DiscStaleReaders();
         if (par) { DispatchHeavyFirstAt(ref _costDiscStep, DiscMode == 2, i => { if (stale is null || !stale[i]) body(i); }); System.Threading.Interlocked.Increment(ref ParallelDiscCount); }
