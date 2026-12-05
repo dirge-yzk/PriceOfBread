@@ -1,0 +1,52 @@
+(1646) c194va 事前登録（挙動・2 の⑳＝A054 の 2 回目・3 回の規則の 2 回目・書き手 Claude Opus 5.5）
+枝 c194va（e046b3a77 から）・worktree D:/PoB_work/wt_c194va・作業フォルダ D:/PoB_work/c194va_work。
+この版は §0 の頭の読み（計器と短い腕）の前に置く第 1 版＝計器の列・(a)(b)(c) の数え方・主の根を決める規則を、腕の数を見る前に固定する。
+§0 の数・形・門・突然変異の表・紙の台本の出力・腕 Z に渡す宣言は、短い腕の後・実装の前に [§0] 以後へ追記して単独でコミットする。
+
+[0] 形の種類：入口（講和と屈服の受け入れの門）。尾ではない。
+
+[1] 前の形との違い（ii）：1 回目 (1642) vs は講和の 3 か所に ColonizeForce≧SubmitLine の門を足した（敗者の力は Military のまま）。
+    2 回目は門の式は増やさず、§0 で名指した根の 1 か所を直す（(a) なら門が読む敗者の力の量・(b) なら門を通らない条項・(c) なら屈服の道の門）。
+
+[2] 計器（実装の前に単独のコミット・旗とは別）
+  ファイル PriceOfBread.SimCore/Instruments/InstrumentsPeaceVa.cs（新）・表 peaceva_s（1 件 1 行）。
+  呼び口（Diplomacy.cs の既存の行の末に足す＝行を前へずらさない・Instruments.On の読みを足さない＝OnDoubleReadScanTests の表は動かない）：
+    H1 ResolvePeace の `double sa = Math.Abs(s);` の行（内戦と白紙の後・勝者と敗者が決まった所）＝講和の前の断面
+    H2 賠償の計器の行（`if (Instruments.On) { CpHit = true; …}` の中）＝賠償の額・植民地の奪取の数
+    H3 属国化の席の `bool vAcc = VassalAcceptByForce(...)` の行＝エンジンの vAcc の値とその時の敗者の州の数
+    H4 割譲の段の末の `if (Instruments.On) CpCeded = ceded;` の中＝条項の結果（属国の線・宗主の交代・矯正講和・割譲）を断面の差で読む
+    H5 Subjugate の `bool submit = …;` の行＝屈服の道の 1 行（道の列で分ける）
+    表の書き出し：Instruments.cs の Close の `DepTable(...)` の行の末に PeaceVaTable を足す（行は足さない）。
+  入口：計器の関数の頭で `On && Wants("peaceva_s")`＝選ばない走りは何も積まない・普段の計算量 0。
+  投射は ProjectionBypass の中で引く（歩の表を計器が先に埋めない）。力の比は計器が自分の式で書く（ColonizeForce・SubmitLine を呼ばない）：
+    force＝勝者.LandPower×max(0.05, 投射)・line＝ColonizeSubmitRatio×max(ColonizeSubmitFloorMilitary, 敗者.Military)・ratio＝force÷line
+    兵の比 ratioS＝（勝者の兵 K÷SoldiersPerMilitary×(1−NavalShare)×ArmySkillMul×max(0.05, 投射)）÷（ColonizeSubmitRatio×max(床, 敗者の兵 K÷SoldiersPerMilitary)）
+    ＝Military の即応度・質・結束を外した〈兵の頭数だけの比〉（崩壊で落ちる係数を外した物差し・記録の列）
+  列：path（peace・subjugate）・year・month・winner・loser・winGreat・loseGreat・winRank・loseRank・winMil・loseMil・winLand・loseLand・
+      winSoldK・loseSoldK・loseReady・loseCohesion・proj・force・line・ratio・ratioS・absScore・crushing・cgId・cgSize・
+      repAmount・captured・vEntered・vAcc・regionsAtAcc・vassalMade・swapTaken・swapRatio・regimeImposed・regionsLost・treatyPortLike・submit
+  計器の試験（新・InstrumentsPeaceVaTests）：盤面を試験の中で置き、講和 1 件で 1 行・列の値が盤面と一致（Military・兵・属国の線・矯正講和の有無）・選ばない時は 0 行。
+
+[3] 短い腕（§0）：計器のコミットの木で素の 5 種（SEEDS=5）を INS=1・POB_INSTRUMENTS_TABLES＝peaceva_s,dep_s,cpeace_s,imp_s で（batch.sh prep の plain の後に run）。
+    世界は m1645 と同じ（旗は触らない＝VassalAcceptByForce 1 の今の main）。heavy_va.run を書く。
+
+[4] 数え方（腕の数を見る前に固定）
+  母集合 G＝peaceva_s の peace の行で、属国の線を作った（vassalMade＝1 か swapTaken あり）行のうち従属した側が列強（loseGreat＝1・宗主の交代は取られた国の格）。
+  母集合 N＝新しい属国の線の全て（peace の vassalMade・swapTaken・subjugate の submit＝1 で国を持つ標的）。
+  (a)＝G のうち、エンジンの門を通った（vAcc＝1）が兵の比 ratioS＜1 の行（Military が兵に比べて落ちていたから通った）。cgId＞0（崩壊の群）かは内訳で書く。
+  (b)＝peace の行で敗者が列強・勝者の ratio＜1 で、属国の線を作らずに矯正講和（regimeImposed）か本国の州の割譲（regionsLost≧1）か賠償（repAmount＞0）を得た行（条項ごとに数える）。
+  (c)＝N のうち subjugate の行の割合（屈服の道は Minor だけが標的＝列強どうしには効かない）。
+  主の根の規則：
+    ① G の件数が 5 種で 3 以上なら、(a) の件数≧G の半分 → (a)。そうでなく (b) の矯正講和と本国の割譲の和＞(a) → (b)。どちらでもない → G の行の残り（ratioS≧1 で通った＝兵でも勝っている）を名乗り、(a)(b) の形を採らず (c) を見る。
+    ② G が 5 種で 2 以下（読めない）なら、N の (c) の割合が 2/3 以上 → (c)。
+    ③ どれにも当たらなければ、形を入れず §0 の読みで止めて報告する（3 回の規則の 2 回目は数えない＝根の読みの回）。
+  記録（採否に使わない）：G・N の件数・(a)(b)(c) の内訳・崩壊の群の内訳・ratio と ratioS の分布（中央値と四分位）・敗者の即応度。
+
+[5] 持ち主の重なり（㉞）：va の持ち物＝Diplomacy.cs（:2004〜:2054・:2546〜:2850・:3333 とクラスの末）・World.cs の CanInvade（(c) の時だけ）・
+    Coefficients.p05_port_insurance.cs（旗 1 本）・Instruments/InstrumentsPeaceVa.cs（新）・Instruments.cs の Close の DepTable の行の末・
+    PriceOfBread.Tests の新しい試験・WriterRatchetTests.cs（★(749) の写しだけ）・flag_life.tsv の行。
+    pd（MultiNationSim.cs の発見の段・Discovery.cs・Instruments.cs・InstrumentsIdn.cs・InstrumentsClock.cs）とは Instruments.cs だけが共通＝va は Close の 1 行の末だけ・pd は発見の計器の行。
+    mb（Politics.cs の 2 行・PoliticalQuantities.cs）とは重ならない。
+
+[6] この担当は前半（作者のセッション 2026-11-28）：形の①〜④と⑤の旗の既定を 1 にするコミットまで。フルスイートは回さない（後半の担当）。
+  (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
