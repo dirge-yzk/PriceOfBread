@@ -179,6 +179,10 @@ public class InstrumentsPeaceVaTests
                 Assert.True(yearOfQuarter.TryGetValue(q, out int ny), $"nation_s に四半期 {q} が無い（monthAbs={ma}）");
                 Assert.Equal(ny, yr);
             }
+            // 通しの月の組を締める：直に起こした 2 つの場面は q＝1 と q＝4 の歩の後＝最後の歩の月（四半期の 3 つ目＝m＝2）。月の取り違え（÷3 など）は年が同じでも落ちる。
+            var labels = yearOfQuarter.Keys.OrderBy(k => k).ToList();
+            Assert.All(rows, r => Assert.Equal(2, int.Parse(Col(r, "monthAbs")) % Calendar.MonthsPerQuarter));
+            Assert.Equal(new[] { labels[1], labels[4] }, rows.Select(r => int.Parse(Col(r, "monthAbs")) / Calendar.MonthsPerQuarter).Distinct().OrderBy(x => x).ToArray());
         }
         finally
         {
