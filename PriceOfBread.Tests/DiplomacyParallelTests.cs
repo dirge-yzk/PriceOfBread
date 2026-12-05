@@ -185,7 +185,7 @@ public class DiplomacyParallelTests
         Assert.True(seq.TableCount >= 100, $"前提が崩れた：表の鍵が {seq.TableCount}（100 未満）");
         Assert.True(seq.Tensions >= 10 && seq.TensionsChanged >= 10, $"前提が崩れた：緊張の組 {seq.Tensions}・脅威の段で動いた値 {seq.TensionsChanged}（10 未満）");
         Assert.Equal(0, seq.Parallel);
-        foreach (int mode in new[] { 1, 2, 3 })
+        foreach (int mode in Enumerable.Range(1, 3))
         {
             var b = Board(mode, 1.1);
             Assert.True(seq.Table.SequenceEqual(b.Table), $"口 {mode}：歩の投射の表の鍵と値の並びが口 0 と違う（{seq.Table.Count / 2} と {b.Table.Count / 2} 鍵）");
