@@ -12,6 +12,7 @@ MUT = {
     'mu3': [(b'if (StateStep(p, r) != 0) StepStateTarget(ri, p);', b'if (p.StateTarget != StateUnitsOf(p, r)) StepStateTarget(ri, p);', 1)],
     'mu4': [(b'if (e > 0.5 * u) return 1;', b'if (e > 0) return 1;', 1)],
     'mu5': [(b'if (e > 0.5 * u) return 1;', b'if (e >= u) return 1;', 1)],
+    'mu6': [(b'if (-e > 0.5 * Math.Min(u, b)) return -1;', b'if (-e > 0.3 * Math.Min(u, b)) return -1;', 1)],   # 追記 2：売りの閾値を下げる（建てた翌月に売る振動）
 }
 FILTER = 'FullyQualifiedName~StateSeatGapTests|FullyQualifiedName~StateSlotWearTests|FullyQualifiedName~FactorySlotTests'
 
