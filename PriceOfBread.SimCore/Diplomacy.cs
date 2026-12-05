@@ -813,7 +813,7 @@ public sealed class Diplomacy
     private void StepCore(Coefficients c, int month)
     {
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
-        if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
+        if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); Instruments.PvMonth(this, month); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
         // opening〔履歴 Diplomacy.cs#115〕
         long lapD = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝何もしない）
         bool opening = true;   // opening〔履歴 Diplomacy.cs#116〕
@@ -2004,7 +2004,7 @@ public sealed class Diplomacy
     internal bool Subjugate(Power great, Power target, Coefficients c)
     {
         double force = ColonizeForce(great, target, c);   // 到達できねば屈服させられない（距離・制海権＝共通式。〔履歴 Diplomacy.cs#214〕
-        bool submit = force >= SubmitLine(target, c);
+        bool submit = force >= SubmitLine(target, c); Instruments.PvSubjugate(this, c, great, target, submit);
         RaiseColonizeTension(great, target, c);   // 他の列強との緊張↑（勢力圏争い・屈服でも開戦でも）
         if (submit)
         {
@@ -2603,7 +2603,7 @@ public sealed class Diplomacy
             OutcomeShocks(c, cwParent!.Nation, rebelWon ? null : cwRebel.Nation, absScore);
             return;
         }
-        double sa = Math.Abs(s);
+        double sa = Math.Abs(s); Instruments.PvPeaceBegin(this, c, war, winner, loser, cg, absScore);
         double saPay = cg is null ? sa : cg.Sa * cgShare;   // saPay〔履歴 Diplomacy.cs#286〕
         // 会議度＝傍観する非交戦の列強数 × 勝者の覇権度（ThreatScore）。〔履歴 Diplomacy.cs#287〕
         double repCut = 0.0;
@@ -2738,7 +2738,7 @@ public sealed class Diplomacy
             World.Transfer((lw, null), (ww, null, null), rep, TreasuryCat.WarCost);
             Fiscal.BookForeignDebt(null, new MoneyStock(repBase - rep), lw, ww);
         }
-        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
+        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; Instruments.PvRep(this, loser, rep, captured); }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
         Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, rep, captured, string.Join("/", captNames));   // Add〔履歴 Diplomacy.cs#310〕
 
         // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
@@ -2773,7 +2773,7 @@ public sealed class Diplomacy
                     handled = true;
                 }
                 else if (crushing && !ratifyRefused && Suzerain(loser) is null && dw.Regions.Count > 0)
-                {   bool vAcc = VassalAcceptByForce(winner, loser, c);   // (1642) 属国にする受け入れ＝侵略の屈服と同じ力の比（割譲の前の盤面で 1 回）
+                {   bool vAcc = VassalAcceptByForce(winner, loser, c); Instruments.PvAcc(this, loser, vAcc);   // (1642) 属国にする受け入れ＝侵略の屈服と同じ力の比（割譲の前の盤面で 1 回）
                     if (GovCost(winner, loser, c) >= c.GovCostVassalThreshold)
                     {
                         ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: false);   // 必要な土地＝境界州を割譲し、核（首都）は残して属国化＝間接統治（異民族/異教は直接統治が高コスト）
@@ -2836,7 +2836,7 @@ public sealed class Diplomacy
                 }
                 // #15 復讐心（revanchism）：領土を奪われた国は恒久的な遺恨を抱く＝勝者への緊張を強く上げる（講和の後に再燃→失地回復戦＝仏1871→1914型）。〔履歴 Diplomacy.cs#324〕
                 if (ceded) _pendingRevanch = (winner, loser);
-                if (Instruments.On) CpCeded = ceded;   // Instruments〔履歴 Diplomacy.cs#325〕
+                if (Instruments.On) { CpCeded = ceded; Instruments.PvEnd(this, c, winner, loser, crushing); }   // Instruments〔履歴 Diplomacy.cs#325〕
             }
         }
     }

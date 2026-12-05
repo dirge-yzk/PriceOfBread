@@ -1,0 +1,8 @@
+(1651) c195pe 突然変異の結果（使い捨ての木 D:/PoB_work/c195pe_work/mut・HEAD a006b4354 から）
+絞った試験：InstrumentsPeaceVaTests・UnselectedTablesAccumulateNothing・OpenStoresAreExactlyTheNamedOnes・SelectedGroupIsByteIdenticalToFullRun（90 本）
+元の木：緑（InstrumentsPeaceVaTests 6 本・InstrumentHookClosureTests 全体 98 合格・1 スキップ）
+μ1 月を (Tg.Cede || Tg.War) の枠へ戻す：赤 2（新しい 1 本・SelectedGroupIsByteIdenticalToFullRun(PeaceVa)）
+μ2a PvMonth の PvWanted の閉じを外し ClosedAccs から PvMonths を外す：赤 1（OpenStoresAreExactlyTheNamedOnes）
+μ2b PvMonth の PvWanted の閉じだけを外す：赤 1（UnselectedTablesAccumulateNothing）
+   注：ClosedAccs から外すだけ（閉じは残す）は緑のまま＝名簿は検査を足す側で、外しても何も落ちない（設計どおり）。閉じを外す事の赤を上の 2 件が受ける。
+μ3 通しの月を ÷3 に取り違える：赤 1（新しい 1 本）。年の一致だけなら同じ年に収まり緑になる穴があったので、m%3==2 と四半期の集合の比べを足した（a006b4354）
