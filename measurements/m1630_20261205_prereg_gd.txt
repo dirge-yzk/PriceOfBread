@@ -131,3 +131,15 @@ grep（PriceOfBread.Tests の StateUnits・StateTarget・切り上げ）で旧�
 == §9 狙いどおり働いたか（記録の段・合流が読む）==
   P7 が −0.25〜0.25・stateUnderHalf が stateUnderCeil より小さくならない（式から半棟の数えは切り上げの数え以上）・国営の席の割合が 0.550→上がる（P4）。
   外れたら〈採らない〉を推す（狙いの数字は P4 と P7）。
+
+== 追記 1（2026-12-05・突然変異を回す前・試験の Assert を 1 行ずつ読み直して §4 の表の予言を直した＝元の表は消さない）==
+理由：§4 の表は G1〜G6 の頭の判定だけで書き、各試験の先の Assert（棟の数え・SetStateTarget の戻り値・230 か月の着工しない）を数えていなかった。
+直した予言（赤）：
+  μ0：G1・G2（1.4 棟で切り上げの棟 2＝目標＝着工しない）・G3・G4（棟 0 の Assert）・G6（棟 1 の Assert）・StateSlotWearTests.G4・FactorySlotTests.T12／緑 G5
+  μ1：G1・G2（完成で目標 3）・G3・G4（棟 0 の Assert）・G6・StateSlotWearTests.G4・FactorySlotTests.T12／緑 G5
+  μ2：G4／緑 G1・G2・G3・G5・G6・StateSlotWearTests.G4（T12 は盤面の 0.3×Scale が u/2 を超えるかで決まる＝予言なし・記録）
+  μ3：G4／緑 G1・G2・G3・G5・G6・T12（SetStateTarget の口は入口を通らない）・StateSlotWearTests.G4
+  μ4：G1（230 か月 0.501 棟で着工）・G2（1.6 棟で着工）／緑 G3・G4・G5・G6（2.3 棟は差が負＝建てない）・StateSlotWearTests.G4・T12
+  μ5：G1・G2・G3・G6（SetStateTarget(2) で差 0.7 棟＜1 棟＝着工しない）・StateSlotWearTests.G4（61 か月で差 0.502 棟）／緑 G4・G5・T12
+元の表との違い：μ0 の G2・μ1 の G4・μ4 の G1 と G6・μ5 の G6。どの突然変異も少なくとも 1 本で赤の予言は変わらない。
+記録：t1（2 本の赤＝§7 の予告どおり）と t2（緑 68）は事前登録のコミットの前後に回した開発の試験（腕ではない）。t1 は事前登録のファイルを書いた後・コミットの前。
