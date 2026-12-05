@@ -1,0 +1,5 @@
+HEAD=07c1e10f6
+D:\PoB_work\m1645_work\scan_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:   286、スキップ:     0、合計:   286、期間: 3 m 55 s - PriceOfBread.Tests.dll (net10.0)
