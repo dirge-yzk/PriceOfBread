@@ -63,6 +63,6 @@ public sealed partial class Coefficients
     public RatePerMonth WarCasualtyCapPerMonth = new(0.04);   // 戦死の月の上限
     public Share OfficerCasualtyShare = new(0.06);    // B-1：戦死の一部が士官＝伝統支配層(貴族)にも及ぶ割合＝WarFeverを煽る貴族も血を流す（士官は少数なので小・上限は貴族の5%/月）
     public double VassalAcceptByForce = 1;   // (1642) 1＝講和で属国にする 3 か所（属国化・保護国・宗主の交代）の受け入れを侵略の屈服と同じ力の比（ColonizeForce≧SubmitLine）で決める・0＝旧（戦勝点と統治コストだけ）
-    public double SubmitLineReadsSoldiers = 0;   // (1646) 1＝屈服線（侵略の屈服・講和の 3 か所・AI の標的の好み）が国の標的の強さを兵の頭数（兵 K÷SoldiersPerMilitary）で読む・0＝旧（Military＝総動員で装備の充足が落ちると桁で落ちる）。抽象標的はどちらも Military
+    public double SubmitLineReadsSoldiers = 1;   // (1646) 1＝屈服線（侵略の屈服・講和の 3 か所・AI の標的の好み）が国の標的の強さを兵の頭数（兵 K÷SoldiersPerMilitary）で読む・0＝旧（Military＝総動員で装備の充足が落ちると桁で落ちる）。抽象標的はどちらも Military
 
 }
