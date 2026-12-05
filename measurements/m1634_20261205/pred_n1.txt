@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_c191fd\scripts\instruments\c191fd\pred_fd.py", line 120, in <module>
+    main()
+  File "D:\PoB_work\wt_c191fd\scripts\instruments\c191fd\pred_fd.py", line 72, in main
+    arm = [seed(kw['arm'], s) for s in seeds]
+           ^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_c191fd\scripts\instruments\c191fd\pred_fd.py", line 34, in seed
+    for r in rows(f'{ins}/fslot_s{s}.tsv'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_c191fd\scripts\instruments\c191fd\pred_fd.py", line 10, in rows
+    with open(p, encoding='utf-8', newline='') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:/PoB_work/keep_1629/n1/fslot_s1.tsv'
