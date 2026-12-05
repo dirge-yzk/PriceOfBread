@@ -63,7 +63,7 @@ public static class Parliament
             if (w.QuartersSinceElection >= c.ElectionIntervalQuarters || noConfidence)
             {
                 if (noConfidence && w.QuartersSinceElection < c.ElectionIntervalQuarters)
-                    w.LogAdd($"{w.Year} {w.SelfPower?.Name}で内閣不信任＝繰り上げ総選挙");
+                    w.LogAdd(EventForm.NoConfidence, w.Year, [EventRef.Actor(w.SelfPower)]);
                 w.GoverningParty = (int)Winner(w);
                 w.QuartersSinceElection = 0;
                 w.ElectionsHeld++;
@@ -214,7 +214,7 @@ public static class Parliament
                 Family = PoliticalQuantities.FamilyOf(f.Ideo), Ideo = f.Ideo,
             };
             w.Parties.Add(np);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{np.Name}が結党した");
+            w.LogAdd(EventForm.PartyFounded, w.Year, [EventRef.Actor(w.SelfPower)], np.Name);
         }
     }
 
@@ -337,7 +337,7 @@ public static class Parliament
         if (!(moved >= c.ManifestoFulfillMove.Value)) return;
         w.ManifestoDone = true;
         w.ManifestoCredit += c.ManifestoFulfillCredit;
-        w.LogAdd($"{w.Year} {w.SelfPower?.Name}の与党が公約を果たした（{FactionSnapshot.DemandJa(w.ManifestoAxis, w.ManifestoIncrease)}）");
+        w.LogAdd(EventForm.ManifestoKept, w.Year, [EventRef.Actor(w.SelfPower)], FactionSnapshot.DemandJa(w.ManifestoAxis, w.ManifestoIncrease));
     }
 
     internal static ElectionEvent BuildElectionEvent(World w, Coefficients c)

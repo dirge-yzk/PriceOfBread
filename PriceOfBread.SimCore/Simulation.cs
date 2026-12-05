@@ -1341,7 +1341,7 @@ public sealed class Simulation
             Goods = goods, Pops = pops, Producers = producers, Markets = markets,
         };
         region.SeaBasin = SeaGraph.BasinAt(clat, clon);   // 港州＝海盆を積出港座標から（WirePortDistances の港側と同じ規則）
-        if (!Landmass.IsRegistered(col.Name)) w.LogAdd($"{w.Year} {col.Name}州はlandmass.json未登録＝IsPort=falseへ倒した（沈黙回避）");   // fail-closed の可視化
+        if (!Landmass.IsRegistered(col.Name)) w.LogAdd(EventForm.UnregisteredLandmass, w.Year, [EventRef.Place(region), EventRef.Scope(w.SelfPower)]);   // fail-closed の可視化
         foreach (var m in region.Markets) { m.Stock = 0; m.PrevStock = 0; }   // 在庫0で開始（上記の設計判断）。Last*=0 は初期値どおり＝財収支恒等式（GoodsBalance）が最初から閉じる
         if (Catalog.AdminId < region.Markets.Length) region.AdminFill = 0.0; Territory.Adopt(w, region);   // AdminFill〔履歴 Simulation.cs#147〕
         // 保存の記帳（同一値を両辺に使う＝CedeTerritory の作法）
@@ -1616,14 +1616,14 @@ public sealed class Simulation
                 if ((flags[g] & 1) == 0 && newOut[g] > oldOut[g] && oldOut[g] > 1e-9 && newName[g] is { } nn)
                 {
                     flags[g] |= 1;
-                    World.LogAdd($"{World.Year} {r.Name}：{Catalog.Goods[g].Name}の{nn}が{oldName[g] ?? "旧製法"}を上回った（旧設備の座礁）");
+                    World.LogAdd(EventForm.RecipeOvertook, World.Year, [EventRef.Place(r), EventRef.Scope(World.SelfPower)], Catalog.Goods[g].Name, nn, oldName[g] ?? "旧製法");
                 }
                 double artShare = artOut[g] / total;
                 if (artShare >= 0.5) flags[g] |= 2;
                 if ((flags[g] & 2) != 0 && (flags[g] & 4) == 0 && artShare < 0.25)
                 {
                     flags[g] |= 4;
-                    World.LogAdd($"{World.Year} {r.Name}：{Catalog.Goods[g].Name}の職人が没落（工場化）");
+                    World.LogAdd(EventForm.ArtisansRuined, World.Year, [EventRef.Place(r), EventRef.Scope(World.SelfPower)], Catalog.Goods[g].Name);
                 }
             }
         }
@@ -1651,7 +1651,7 @@ public sealed class Simulation
                 : harvestEps;   // ρ=0：前年項なし＝純IID。既定 HarvestPersistence=0.35 でlive
             _prevHarvestFactor = World.HarvestFactor;
             if (World.HarvestFactor < 0.80)   // 顕著な凶作のみ年表に出す（収穫が平年の8割未満）
-                World.LogAdd($"{World.Year} {World.SelfPower?.Name}が凶作に見舞われた（収穫{World.HarvestFactor:P0}）");
+                World.LogAdd(EventForm.Famine, World.Year, [EventRef.Actor(World.SelfPower)], World.HarvestFactor);
             // 年に4つ引いていた主系列の乱数（枯渇2・発見2）も消えた＝以後の乱数の列がずれる（挙動の変更＝10種で測った）。〔履歴 Simulation.cs#193〕
             if (World.EpidemicActiveYears > 0) World.EpidemicActiveYears--;   // 感染窓の年次減衰
             double epiRoll = EpidemicRng.NextDouble(); double epiPick = EpidemicRng.NextDouble();   // epiRoll〔履歴 Simulation.cs#194〕
