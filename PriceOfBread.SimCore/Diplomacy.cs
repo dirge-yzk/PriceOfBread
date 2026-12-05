@@ -2773,12 +2773,12 @@ public sealed class Diplomacy
                     handled = true;
                 }
                 else if (crushing && !ratifyRefused && Suzerain(loser) is null && dw.Regions.Count > 0)
-                {
+                {   bool vAcc = VassalAcceptByForce(winner, loser, c);   // (1642) 属国にする受け入れ＝侵略の屈服と同じ力の比（割譲の前の盤面で 1 回）
                     if (GovCost(winner, loser, c) >= c.GovCostVassalThreshold)
                     {
                         ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: false);   // 必要な土地＝境界州を割譲し、核（首都）は残して属国化＝間接統治（異民族/異教は直接統治が高コスト）
-                        SetDependency(winner, loser);   // 異民族/異教＝間接統治の属国（金銭貢納・宗主のみ参戦義務）
-                        Log.On?.Add(EventForm.Vassalized, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
+                        if (vAcc) SetDependency(winner, loser);   // (1642) 受け入れない時は上の境界の割譲だけ。異民族/異教＝間接統治の属国（金銭貢納・宗主のみ参戦義務）
+                        if (vAcc) Log.On?.Add(EventForm.Vassalized, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
                         handled = true;
                     }
                     else
@@ -2786,8 +2786,8 @@ public sealed class Diplomacy
                         // ⚠単州国は「最後の1州ガード」で割譲不能＝旧は**無言不発**（圧勝しても何も得られない）。〔履歴 Diplomacy.cs#317〕
                         if (dw.Regions.Count <= 1)
                         {
-                            SetDependency(winner, loser);
-                            Log.On?.Add(EventForm.Protectorate, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
+                            if (vAcc) SetDependency(winner, loser);   // (1642) 受け入れない時は何も得ない（1 州の国は境界の割譲も最後の 1 州のガードで起きない＝旧の無言不発と同じ）
+                            if (vAcc) Log.On?.Add(EventForm.Protectorate, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
                         }
                         else ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true);   // 同族＝安く併呑＝首都含む価値ある州を直接併合（属国化せず吸収）
                         handled = true;
@@ -2828,7 +2828,7 @@ public sealed class Diplomacy
                         double reach = Projection(winner, d, c);   // 勝者が実際に届く属国から（地理＝英は沿岸・露は内陸）
                         if (reach > bestReach) { bestReach = reach; take = d; }
                     }
-                    if (take is not null)
+                    if (take is not null && VassalAcceptByForce(winner, take, c))   // (1642) 宗主の交代も同じ力の比
                     {
                         SetDependency(winner, take);   // 宗主の交代（旧リンクは SetDependency が自動で外す）
                         Log.On?.Add(EventForm.SuzeraintyTaken, _year, [EventRef.Actor(winner), EventRef.Target(loser), EventRef.Third(take)]);
@@ -3327,4 +3327,9 @@ public sealed class Diplomacy
         if (a is null || b is null) return false;
         return InDependency(a, b);
     }
+
+    /// <summary>(1642) 講和で属国にする 3 か所（属国化・保護国・宗主の交代）の受け入れ＝侵略の屈服（<see cref="Subjugate"/>）と同じ 1 本の式
+    /// ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)。旗 <see cref="Coefficients.VassalAcceptByForce"/> 0＝旧の道（力の比を読まない＝常に受け入れる）。</summary>
+    internal bool VassalAcceptByForce(Power winner, Power target, Coefficients c)
+        => !(c.VassalAcceptByForce > 0) || ColonizeForce(winner, target, c) >= SubmitLine(target, c);
 }
