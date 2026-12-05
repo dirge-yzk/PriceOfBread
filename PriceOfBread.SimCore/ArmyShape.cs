@@ -31,13 +31,18 @@ public static class ArmyShape
             contactSum += contact[i];
         }
         double contactMean = contactSum / n;
-        for (int j = 0; j < n; j++)
+        // (1655) 組の敵意と投射は行 j ごとに並列（各行は自分の行の欄だけを書く・投射は歩の表を読むだけ）。表に無かった投射を表へ書くのは後の (j, i) の順の 1 本の糸。
+        var projV = new double[n * n];
+        var fresh = new bool[n * n];
+        dip.ForEachPair(n, c, j =>
+        {
             for (int i = 0; i < n; i++)
             {
                 if (i == j) continue;
                 double h = Hostility(dip, ps[i], ps[j], c);
                 if (fmH is not null) fmH[j * n + i] = h;
-                double proj = dip.Projection(ps[j], ps[i], c);
+                double proj = dip.ProjectionPeek(ps[j], ps[i], c, out bool stored);
+                projV[j * n + i] = proj; fresh[j * n + i] = !stored;
                 bool cross = dip.IsSeaCrossing(ps[j], ps[i]);
                 hrLand[j * n + i] = h * (border[j * n + i] + (cross ? 0 : proj));
                 hrCross[j * n + i] = cross ? h * proj : 0;
@@ -45,6 +50,10 @@ public static class ArmyShape
                 for (int b = 0; b < Basins.Count; b++) sea += ps[i].BasinPresence[b] * ps[j].BasinPresence[b];
                 hrSea[j * n + i] = h * sea * (contactMean > 0 ? contact[i] / contactMean : 1.0);
             }
+        });
+        for (int j = 0; j < n; j++)
+            for (int i = 0; i < n; i++)
+                if (i != j && fresh[j * n + i]) dip.ProjectionStore(ps[j], ps[i], projV[j * n + i]);
 
         for (int i = 0; i < n; i++) { ps[i].NeedLand = 0; ps[i].NeedSea = 0; }
         double maxColSum = 0;
