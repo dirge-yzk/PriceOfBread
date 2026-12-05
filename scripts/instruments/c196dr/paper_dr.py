@@ -60,6 +60,7 @@ def discE(dirp, s):
 
 
 def main():
+    sys.stdout.reconfigure(newline='\n')   # 出力を LF で書く（Windows の文字モードの CRLF にしない）
     if len(sys.argv) < 5:
         print(__doc__ or 'paper_dr.py <基線> <腕> <種の起点> <種の数>')
         sys.exit(2)
