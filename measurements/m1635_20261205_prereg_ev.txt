@@ -159,3 +159,25 @@
 試験：先端の木でフルスイートを 1 回（split_suite.sh・SKIPINS=1・問題が出たら POB_SPLIT=2）。
 壁時計：記録だけ（素の 1 種を A/B で 1 回ずつ・予言は差 1% 未満〈推〉）。
 入れない物：App・Display・Runner（今の型と欄は残す）・文の言い回しの直し・通知の画面・fd の持ち物・講和と従属の挙動・A054・zh の台帳の行。
+
+━━ 追記 1（2026-12-05・(1639) c192ev＝元の (1635)・波192・ORDER 上書き 12・試験を足す前に書いた） ━━
+目的：0 の㊵＝突然変異 M2c（書き手の行で Actor と Target を入れ替える）が EventRecordTests の 5 本で緑のまま（measurements/m1635_20261205/mutation.txt :48〜）を、機構の試験だけで塞ぐ。SimCore・App・Display・Runner は 0 行。恒等の線・旗なし・予言 0。
+材料：SimCore の書き手の文 68（Log.Add( ・Log.On?.Add( ・LogAdd( で EventForm. を持つ文・scripts/instruments/c191ev/roles_ev.py で抜いた）。役を 2 つ以上持つ文 48・1 つの文 20。
+役を 2 つ以上持つ型（文の単位・鍵は型の名・三項の文は型を | で並べる）：
+ Renamed DependencyDefected AllianceBroken Submitted WarDeclared SuzerainJoined CivilWarBegan|SecessionWar CallDeclinedCrisis|CallDeclinedHopeless AllyJoined|AllyJoinedChain AllyJoined（受ける口） CallRefused UnificationWar AllianceFormed InvadedAnnexed InvadedSubmitted InvasionResisted Mediated MediationRefused Battle IndependenceMediated CivilWarPartition WhitePeace IndependenceWon CivilWarCrushed|RevolutionWon Victory|VictoryColonies TreatyPortOpened TreatyPortShare Vassalized Protectorate RegimeImposed SuzeraintyTaken RegionCeded Bonanza Plantation CapitalMoved GovernmentFled RumpReturned Reabsorbed ReabsorbedAfterWar|ReunifiedByDemand|ReunifiedUnderRegime CapitalRising FactionRose RevoltSuppressed RevoltConceded SecessionRose UnregisteredLandmass RecipeOvertook ArtisansRuined Epidemic
+どちらで押さえるか：
+ (i) 盤面（試験の中で助走の済んだ世界から国をリテラルの id で選び、書き手の公開の口を呼び、新しい記録の参照の Actor.Id・Target.Id と名と文をリテラルの id と選んだ国の名で押さえる）：
+   WarDeclared（DeclareWar）・CallRefused（ResolveCallToArms の断る＝走りで出ない 24 の型の 1 つ）・AllyJoined の受ける口（ResolveCallToArms の受ける）・Renamed（RenameNation＝Actor と Target が同じ国で名が旧と新）。
+   残りの走りで出ない型のうち役を 2 つ以上持つ物（DependencyDefected SecessionWar AllyJoinedChain IndependenceMediated CivilWarPartition IndependenceWon Protectorate RumpReturned Reabsorbed ReunifiedUnderRegime CapitalMoved UnregisteredLandmass FactionRose SecessionRose ほか）は、書き手が戦争の解決・内戦・名乗り・政治の段の奥にあり、公開の口から盤面で 1 本だけ呼べない＝(ii) へ。
+ (ii) 表（第 2 層＝ソースを走査する番人）：68 の文の全てを〈型の名・参照の並び（工場の名と引数の字・空白を除く）・押さえ方（盤面／表）〉の表と多重集合で突き合わせる。表の行は 1 回ずつ当たる・表に無い文は赤・並びの順も見る。鍵は型の名（行番号は使わない）。表は書き手の文の今の字を写した物＝役の取り違えを固定する番人（役の意味は文の型の表 EventRecord.cs の {Actor}/{Target} の位置と照らして読んだ）。
+ 既存の 5 本の Assert は変えない・弱めない。
+突然変異の表（使い捨ての木 D:/PoB_work/c192ev_work/mut・scripts/instruments/c191ev/mut.py に足す）：
+ M2c  Diplomacy.cs WarDeclared の Actor(a)/Target(b) を入れ替え → (i) 開戦の盤面と (ii) 表の両方で赤（予言）。
+ M7   Politics.cs FactionRose の [Actor(w.SelfPower), Place(best.Region)] の並びを入れ替え → (ii) 表で赤（文の字は役で引くので変わらない＝(a)(b) は緑のまま・予言）。
+ M8   Diplomacy.cs Battle の Actor(winner)/Target(loser) を入れ替え（表で押さえる型）→ (ii) 表で赤（予言）。
+ M9   Diplomacy.cs CallRefused の Actor(player)/Target(call.Caller) を入れ替え → (i) 参戦要請の盤面と (ii) 表で赤（予言）。
+ 変えない木で足した試験は緑（予言）。
+㉘ の点検：足すのは試験だけ（EventRecordTests.cs）＝WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・DormantIdentityTests・IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・RetiredNameRosterTests の書き換え 0 の予言。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行は SimCore 0 行で変わらない。書いた試験は pob_filter fixed28 scan の束と EventRecordTests を隔離ビルドで回す（GoodIdGuardTests の前例 da9bed5cc）。
+試験の数：足す [Fact] 4 本（盤面 3・表 1）＝ev だけの木 3485＋4＝3489（予言）。合流の腕 Z の宣言は --tests-delta +5 から +9 へ（ev の分・main 3480 と比べて）。
+他の線との重なり：fd・zh はファイルを触らない（コミットを足さない）＝重なり 0。
+フルスイート：先端の木で 1 回（split_suite.sh・SKIPINS=1・問題が出たら POB_SPLIT=2）。塞げなかったら試験を足さず、フルスイートを回さず、枝の頭を e5f2583a2 のまま push する。
