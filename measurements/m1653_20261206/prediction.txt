@@ -1,0 +1,35 @@
+(1653) 合流（波195）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 a950365ce（origin/main）。入れる線：恒等 c195dv ffa7da2c8 (1652)・恒等 c195pe 501367182 (1651)・挙動 c195vc 8bf40f82d (1650)。
+
+[1] merge の順と衝突
+- 予言 → dv → pe（＝腕 Z の木・vc を入れない）→ vc（＝⓪・M・S11・素の 5 種の木）。
+- 衝突 0：触るファイルの重なりは Instruments.cs（pe :1723・vc :1629 と :1761＝別の塊）だけ。Simulation.cs は dv :2140 だけ（vc は 0 行）。Diplomacy.cs は pe だけ。
+- 消す名（★(773)）：dv が消す DiagStapleNetImport・LastPairFlow・TradeContactShare・IndustrialFrontier は origin/c195pe・origin/c195vc の SimCore・App・Display・Runner・Tests・Tests.Ui で基点と同じ 23 か所だけ＝新しい読み手 0（D:/PoB_work/c195m_work/names_*.txt）。
+- App・Display・Runner は 3 本とも 0 行。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3557・dv +0・pe +7・vc +5＝合わせた木 3569・腕 Z の木 3564（--tests-delta 7）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独）
+- 3569 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。時間 22〜35 分。
+- WriterRatchetTests の DiploHegemonScans は vc の木の 4491632 のまま（dv と pe は軌道を変えない）＝赤 0。GdpScans（9822099）も赤 0（dv の線の木で緑・40 四半期に州の移り無し）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・POB_PARCLOSE=1・木＝予言＋dv＋pe）
+- 宣言：--added-tables peaceva_s（pe [4]）・--tests-delta 7・--saveleak --ng --stage2。dv [4] は宣言なし。
+- 合流が腕の前に足す宣言：--cost-allow GDP：（.cost の件数の行〈GDP：州×生産者の和（取り直した分）〉＝CostLedger.GdpScans）。
+  理由：dv が消した TradeContactShare の塊は国ごとに NominalGdpPerMonth を読んでいた＝World.GdpPerMonth の getter が控えを取り直し、GdpScans を数え、Region.GdpOutputMemo を書く（反証役 v の中）。:778 の読みの後に ReabsorbNations・SpawnSecededNations が州を動かした四半期だけ、取り直しが 1 回減りうる。
+  予言：GdpScans の件数の行は〈一致〉か〈少し減る（相対 1e-4 未満）〉。推定の秒は ±0.01 秒の内。宣言した例外を使ったかを記録に書く。
+  計器の表 portch_s（RailBasisNoScan が GdpOutputMemo を読む）は一致の予言＝州の控えは州の生産者の和で、取り直しの時期がずれても同じ値（生産者と Output が動かない間）。違えば宣言の無い違い＝不一致として扱う（宣言を足さない）。
+- 判定：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1645 と名乗り行を除いて全行一致・計器の全表 1414＋peaceva_s・既知の揺れ 20 前後・NG 86 新 0 外 0。
+- 不一致なら台本の〈合流の腕の順〉② のとおり（M と S11 を捨てて、式や順を組み替えた恒等の線〔dv〕を外した木で 1 回だけ起こし直す）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・102 表＋equipden_s）・素の 5 種（E:）＝合わせた木（vc 旗 EquipFillPeaceNeed＝1）
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+- vc の事前登録 [8]（戦時の装備の充足の中央値 腕÷基線 ≥ 1.5）は、線の事前登録では門と名乗るが、段 ④〈世界での効きの割合は記録に置き、採否に使わない〉に当たる＝合流は記録の先頭に置く。[8] が落ちた時は、線の事前登録の〈外れたら採らない〉と段 ④ の食い違いを報告の先頭に名乗り、採否は段 ④ に従う〈AI の判断〉（(1645) の vs と同じ扱い）。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 216〜229 秒（M の基準 220.2・S11 220.1・vc の割り当て 0〜0.1 秒）。
+- 記録の予言：NG 70〜115・空洞化 1/10 未満 0〜3・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜1・英の国債の不履行 0〜3/10・ハーネス不合格 10/10。
+- [W]（paper_vc.py）：腕÷基線 1.5〜2.1（線の予言 0.48〜0.65）。戦時の行の装備の充足 ≥0.999 の割合：基線 0.0035 → 腕 0.15〜0.30（反証役 v2 の中の見積 23〜27%＝線の記録の 0.35% から約 70 倍・異常ではなく形の帰結として読む）。
+- [R1]〜[R5]：[R2] 列強を属国にした講和（基線 M 16・S11 9）は減る向き（数は予言しない）・清の兵の最大は動く向き不明・内戦は並べるだけ。
+- [R6]（合流が足す記録・scripts/instruments/m1653/r6_window.py）：徴募の窓（兵K(q)≥2×兵K(q-4)）の戦時の行で、兵K×即応度の (q)÷(q-4) の中央値は腕で上がる・1 未満の割合は腕で下がる（向きの予言・門ではない）。
+
+[6] 新しい基線（vc を採った時）m1653：INSRAW＝D:/PoB_work/keep_1653/base_ins（M の全表）・a11＝E:/PoB_work/keep_1653/a11（S11 の 103 表）・n1 は E:/PoB_work/keep_1645/n1 のまま。古い keep は床に届く見込み（D: 空き 132GB−35＝約 97GB＞68・E: 103−19＝約 84GB＞53）＝消さない。
