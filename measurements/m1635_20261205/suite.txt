@@ -1,0 +1,30 @@
+(1635) c191ev フルスイート（split_suite.sh・SKIPINS=1・5 本に分けた形・木 227e95035）
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 293 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    91、スキップ:     1、合計:    92、期間: 4 m 9 s - PriceOfBread.Tests.dll (net10.0) 壁 253 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 4 m 59 s - PriceOfBread.Tests.dll (net10.0) 壁 303 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   470、スキップ:     0、合計:   470、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 330 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2288、スキップ:     1、合計:  2290、期間: 11 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 700 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 700 秒
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない [20 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   230、スキップ:     0、合計:   230、期間: 1 m 36 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 11 m 26 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半�
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 92・合格 91・失敗 0・スキップ 1
+trx tests_I1.trx：合計 365・合格 365・失敗 0・スキップ 0
+trx tests_I2.trx：合計 470・合格 470・失敗 0・スキップ 0
+trx tests_R.trx：合計 2290・合格 2288・失敗 1・スキップ 1
+trx ui.trx：合計 230・合格 230・失敗 0・スキップ 0
+和：合計 3485・合格 3482・失敗 1・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3485・欠け（list−和）0・一致
+trx_sum rc=3
+
+赤 1 件の区分（㊴・試験のバグ・この線の新しい試験の字）：GoodIdGuardTests.数値の財idは書かない が EventRecordTests.cs:63 の無名の整数の配列 new[] { 0, 2 }（連鎖の段）を財の番号の直書きと見た。
+  直し＝for の数え（da9bed5cc・試験の字だけ・Assert と期待値は同じ・SimCore 0 行）。旧の盤面に番人を固定する形ではない（新しい試験の局所の書き方）。
+  回し直し：GoodIdGuardTests と EventRecordTests（失敗:     0、合格:    48、スキップ:     0、合計:    48、期間: 44 s ）。フルスイートの後の SimCore の差 0 行＝全体は回し直さない。
+テストの数：3480 → 3485（+5＝EventRecordTests の [Fact] 5 本・--list-tests と一致）・FullLength 7。
