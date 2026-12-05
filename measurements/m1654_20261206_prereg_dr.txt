@@ -1,0 +1,114 @@
+(1654) c196dr 事前登録（挙動・波196 の席①・3 回の規則の 1 回目）
+割譲・併合・返還・植民の直後に、州の解禁の表（Region.Discovered）を受け手の国の配列へ向け直す。口は Territory.Adopt の 1 か所・旗 DiscoveredFollowsOwner（既定 1・0＝今の道）。
+木：枝 c196dr（4e9165396 から）・worktree D:/PoB_work/wt_c196dr・作業 D:/PoB_work/c196dr_work。書いたモデル：Claude Opus 5.5。
+この担当は前半（①事前登録 ②計器と旗〔既定 0〕と機構の試験 ④突然変異 ⑤既定 1 のコミット）。フルスイートは後半の担当が回す。
+
+[1] 形の区分：入口（持ち主が変わる口で州の表の参照を受け手へ）。尾ではない。
+
+[2] 前の形との違い（(ii)）：1 回目。前の形は無い。見つけたのは (1647) c194pd（実装ログ (1649) の節）で、印 DiscStaleReaders と逐次の回しで〈国の順に依る読み〉だけを避けた（州の表が古いこと自体は直していない）。
+
+[3] §0 の読み（実装の前・grep の出力 measurements/m1654_20261206/s0_owners.txt）
+(3-1) 持ち主を書く口（SimCore・計器を除く）
+| 道 | 口 | 州の表の向け |
+| 割譲（講和の割譲・植民地格の複数割譲・統一の戦の割譲） | Diplomacy.cs:2976 CedeRegion→Territory.TransferRegion(Ceded)→:296 Adopt | 今は向けない（月の決算まで前の持ち主の配列） |
+| 内戦の再統合（返還） | MultiNationSim.cs:1000 TransferRegion(Returned)→Adopt | 今は向けない（消えた国の配列） |
+| 内戦の分離・新しい国の成立 | MultiNationSim.cs:345 TransferRegion(Seceded・to＝null＝Adopt を通らない)→:374 PrebuiltRegions→Simulation.cs:68 の新しい World→:399 rr.Discovered＝nw.Discovered | 既に向ける（この線は触れない） |
+| 植民（植民地の州化） | Simulation.cs:1346 PromoteColonyToRegion の Territory.Adopt | 今は null（Discovery.Known(null,…)＝偽＝全ての門が閉じる）のまま月の決算まで |
+| 独立（Rehome Sovereign） | Diplomacy.cs:484 Territory.Rehome＝州を移さない | 対象外 |
+| 首都の並べ替え | World.cs:1124 Regions.Remove/Insert＝同じ国の中 | 対象外 |
+| 開幕 | Simulation.cs:68 の地域の表（PrebuiltRegions が null の道） | 月の決算 Simulation.cs:1773 が最初の向けを持つ（残す） |
+- 統一と併合は別の口を使わない：Diplomacy.cs の CedeRegion の呼び手は :2723（植民地格の複数割譲）・:2939・:2966（CedeTerritory）の 3 つで、全て TransferRegion(Ceded) の 1 本。SimCore で Regions.Add は Territory.cs:351（Adopt）だけ・Regions.Remove は Territory.cs:268 と World.cs:1124 だけ。
+- 州の表を書く口：Simulation.cs:1773（月の決算）・MultiNationSim.cs:399（分離の建国）の 2 か所（World.Discovered の配列の差し替えは SimCore に無い＝要素だけ書く）。
+(3-2) 割譲から月の決算（:1773）までの間に古い表を読む読み手
+- 四半期の末の共有の段：Diplomacy.Step（:692・割譲）の後、同じ日の StepDiscoveries（:706）＝Discovery.WorldAdvLabor（Discovery.cs:76・:92 の Gate(r,p)）・Discovery.Step の Score（:410）と NaturalPrior（:608）を ForEachDiscoveryStep が国ごとに回す＝ここで印 DiscStaleReaders が立つ。ReabsorbNations（:871 の返還）はこの後＝返還の州は次の四半期の読み手が読む。
+- 次の四半期の最初の月の決算（MonthSettle の :1773）までの日々：AI の建設の判定（SelfPlay.cs:762・World.cs:1453・:1482・:2144・:2199）・FactoryEquipment の Gate・Colonial.Step（Colonial.cs:31）・Military.NavalFuelStep（:231）・Transport.BuyToward（:181）・AiRootSupply（:49）など Discovery.Gate／GoodGate の全て。EconomyStep.Run（:784 の冷凍・:727・:1060・:1300 ほか）は MonthSettle の :1943＝:1773 の後なので古い表を読まない。
+- 植民の州は同じ窓の間 null を読む（全ての門が閉じる）。
+(3-3) 植民の州（:1346）を向け直しに入れる：入れる（〈AI の推奨〉・持ち主の口を Adopt の 1 本にする）。null の窓（最長 1 か月）が閉じて、植民の州は作った時から国の表を読む。
+(3-4) 周辺の点検（読むだけ・触れない）：BilateralMarket.cs:62 は国の World.Discovered を読む（州の表ではない＝影響なし）。Transport.cs:380 RailBuyGate は WorldDiscovered ?? 国の Discovered＝州の表ではない（影響なし）。セーブ：Region.Discovered は欄のまま往復する（参照の共有は戻らない＝今と同じ・この線は変えない）。
+
+[4] 形（旗 1 本・既定 1・0＝今の道）
+- Territory.Adopt の to.Regions.Add の同じ行の末で、to.Coef.DiscoveredFollowsOwner＞0 の時 r.Discovered＝to.Discovered（参照・写しではない）。割譲・返還・植民の全てを 1 か所で覆う。分離（to＝null）は :399 のまま。
+- 旗は Coefficients.p06_rank_discovery.cs に 1 本（double・既定 1）。係数の純増は旗だけ。新しい状態は 0（向け直すのは既にある参照の欄）。
+- Simulation.cs:1773 は残す（開幕の最初の向け）。上限で削らない・二重にしない（同じ参照を早く入れるだけ＝月の決算は同じ参照を入れ直す）。
+- 印 DiscStaleReaders と逐次の回しは消さない（見張り）。
+
+[5] 式の端と単位（(iii)）：値ではなく参照の付け替え。0・負・分母 0 は無い。旗の値は〈＞0 で新〉の比較だけ（NaN は偽＝今の道）。to.Discovered は World の初期化子で必ず非 null。r.Discovered が null（植民）でも同じ代入。
+
+[6] 計器（恒等の計器・旗より前に単独のコミット・Instruments.On の時だけ）
+- 新しい表 discstale_s（新しいファイル Instruments/InstrumentsDiscStale.cs・置き場は ConditionalWeakTable DiscStaleAccs〔表を選ばない時は積まない〕）。呼びは MultiNationSim.ForEachDiscoveryStep の既存の行の末（行は増やさない）・書き出しは Instruments.Close の既存の行の末。
+- 計器は DiscStaleReaders を呼ばない（自分で全ての国の World.Discovered と州の r.Discovered を参照で突き合わせる）。
+- 列：kind（Q＝呼びごとの集計・R＝他国か消えた国の配列を指す州 1 つ）・call（計器が数える通しの呼びの番号）・quarterAbs（通しの四半期＝Tick÷90・暦の四半期ではない）・year・nation・region・pointsTo・nations・staleNations（印の国＝他の生きた国の配列を指す州を持つ国と指される国・配列を共有する国の和集合）・staleRegions（他の生きた国の配列を指す州）・deadRegions（どの生きた国の配列でもない非 null の州）・nullRegions・sharedNations。
+- 旗 0 で旧の規則（印が立つ）、旗 1 で新の規則（0）を同じ式で数える＝旗 0 で全行の値が今の木と一致（計器を足しただけ）。
+- InstrumentHookClosureTests：InlineData("DiscStale", "discstale_s") と ClosedAccs に DiscStaleAccs（(1649) の教訓②）。合流は --added-tables で確かめる。
+
+[7] 門（作者 2026-11-16 ①：止める線＋史実の桁＋単体の機構の試験）
+単体の機構の試験（新・PriceOfBread.Tests/DiscoveredFollowsOwnerTests.cs・盤面は試験の中で置く＝英仏 2 国の MultiNationSim〔DiplomacyFrozen〕で全ての州を自国の配列へ向けた後〔月の決算の後と同じ〕）：
+- T1：旗 1 で TransferRegion(Ceded) の直後、州の r.Discovered が受け手の World.Discovered と同じ参照・DiscStaleReaders が null。
+- T2：旗 1 で TransferRegion(Returned) でも T1 と同じ。
+- T3：旗 1 で PromoteColonyToRegion の直後、植民の州の r.Discovered が国の World.Discovered と同じ参照。
+- T0（旗 0 で赤の記録の番人）：旗 0 では割譲の直後に前の持ち主の配列を指したまま・DiscStaleReaders が両方の国に印＝T1 の条件が旗 0 で破れる。
+- T4（境界）：旗 1 でも分離（to＝null）は州の表に触れない（:399 の持ち物）。
+- W1（走査の番人）：SimCore（計器の外）の Regions.Add(・Regions.Insert(・Regions.Remove(・PrebuiltRegions =・TransferRegion(・Territory.Adopt( の件数をファイルごとに数え、[3] の表と一致（口が足されたら赤）。
+- I1（計器）：盤面に割譲の直後の州と消えた国の配列の州を手で置き、discstale_s の Q 行の staleNations・staleRegions・deadRegions・nullRegions が手で数えた値・DiscStaleReaders の印の数と一致。きれいな盤面では 0。
+止める線（合流の M と S11 が読む・この形をそのまま写す）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+史実の桁（10 倍）：触れる量は解禁の表の参照だけ＝この線で桁の量は動かない見込み（記録）。
+NG・国力・史実度・exact・near・補給崩壊・ヌル腕の幅との比べは記録だけ。
+
+[8] 狙いどおり働いたか（観測量・外れたら採らない）
+- 腕（M と S11 の 20 種）の discstale_s の Q 行で、印の国の延べ（staleNations の和）が 0 かつ他国の配列を指す州の延べ（staleRegions の和）が 0（paper_dr.py の [W 判定]〈通る〉）。表の無い種があれば〈判定できない＝通らない〉。
+- 旗 0（何もしない実装）で落ちることの紙の確かめ：基線と N1 には discstale_s が無い＝〈判定できない＝通らない〉（paper_base_n1.txt・paper_base_base.txt・paper_a11_a11.txt）。旗 0 の木で計器を開いた探り（種 1・300 四半期・表は discstale_s だけ・腕ではない）で延べが 0 より大きい＝〈通らない〉ことを、既定 1 のコミットの前に追記で書く（予言：m1647 の木の数え 76 と同じ桁）。
+- (iv) 基線の上界：口を通る州の移り（cederule_s の Ceded＋Returned）＝M の基線 10 種で 947＋25＝972・S11 の基線 896＋28＝924。印が立つのはこのうち割譲の四半期の判定の段に掛かる物だけ（m1647 の数えで種 1・300 四半期に延べ 76）。基線と N1 の組で門は空振りしない（両方とも〈通らない〉・1 組・1 点・記録）。
+
+[9] 予言（記録だけ・合流の M と S11 で paper_dr.py が読む）
+- 印の国の延べ：76（種 1・300 四半期・m1647）→0。M と S11 の 20 種でも 0。消えた国の配列を指す州（deadRegions）も 0 の見込み（返還の州も向け直す）。
+- 割譲を受けた国の発見の時期と、受けた州の産出の門の開き：割譲の四半期の判定と次の月の決算までの日々だけが変わる（受け手の表で読む）＝世界の軌道は割譲の月から先で変わる（解禁の出来事の件数 disc_s の E 行は並べるだけ）。植民の州は作った月から国の表で門が開く。
+- .cost：0〜0.05 秒の見込み（参照の代入 1 つ・計器は Instruments.On の時だけ）・上限 0.3 秒。
+
+[10] 突然変異ごとの門の表（㉚・腕の前・使い捨ての木 D:/PoB_work/c196dr_work で確かめて measurements/m1654_20261206/mutants.txt へ）
+| 突然変異 | 中身 | 赤になると予言する門 |
+| μ1 | Adopt の向け直しを外す（何もしない実装＝旗 0 と同じ道） | T1・T2・T3 |
+| μ2 | from の配列へ向ける（TransferRegion の Adopt の直後に r.Discovered＝from.Discovered） | T1・T2 |
+| μ3 | 植民の道だけ外す（Adopt の向け直しを r.Discovered が非 null の時だけ） | T3 |
+| μ4 | 計器が印を数えない（staleNations を 0 で書く） | I1 |
+| μ5 | 写しで向ける（to.Discovered の Clone） | T1・T2・T3 |
+| μ6 | 持ち主の口を足す（World.cs に Regions.Add の 2 本目） | W1 |
+見た結果は mutants.txt に 1 本ずつ書く（予言と食い違えば追記で名乗る）。
+
+[11] ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表：触れない。
+- `new MoneyStock(`：SimCore で 65＝変えない。
+- route_anchors.tsv（scripts/instruments/flow262/）：鍵は文の行（Territory.cs の MoveBetweenRegions・MultiNationSim.cs の PaySales ほか）＝触れない。Territory.cs・MultiNationSim.cs・Instruments.cs は既存の行の末に足すだけ＝行はずれない（[CallerLineNumber] の鍵も動かない）。
+- WriterRatchetTests の宣言の表：Region.Discovered の書き手の宣言は無い・.Rebase( の Territory.cs 1 件は変わらない。軌道の件数を写した宣言（★(749)）は割譲の月から先の軌道が変わるので動く見込み＝後半のフルスイートで動いたら ★(749) のとおり写し直して名乗る。
+- ValueCountRatchetTests・DerivedValueRatchetTests・UnitTypeTests：.Value・派生の値・単位の型を足さない＝変わらない。
+- FlagLifeTableTests：flag_life.tsv に DiscoveredFollowsOwner の行（旗 0 の段は既定 0・既定 1 の段で 1・点けた波 196・焼く期限 198）。
+- DormantIdentityTests：旗 0 の段で表に足し、既定 1 の段で外して注を残す。
+- InstrumentHookClosureTests：InlineData＋1・ClosedAccs＋1（DiscStaleAccs）。
+- 新しい走査の番人 W1 の件数（予言＝今の木の数え）：Regions.Add( Territory.cs 1・Regions.Insert( World.cs 1・Regions.Remove( Territory.cs 1 と World.cs 1・PrebuiltRegions = MultiNationSim.cs 1（初期化子の PrebuiltRegions = [..]）・TransferRegion( の呼び Diplomacy.cs 1 と MultiNationSim.cs 2・Territory.Adopt( Simulation.cs 1（Territory.cs の中の Adopt(to, r) 1）。
+
+[12] 旗 1 の木で旧の規則を固定する番人の grep（㉜）
+- 置き換える旧の規則：〈割譲・返還の後、月の決算まで州は前の持ち主（か消えた国）の表を読む〉〈植民の州は月の決算まで表が null〉。
+- grep `Discovered`（PriceOfBread.Tests の Assert の行）と `Adopt(`：旧の規則を固定する Assert は見つからない。EquipDiscoveryTests:41 は月の後の Assert.Same（新でも成り立つ）。BuildingGoodBundleTests:276・ColonialPopTests:172・:189 は試験の中で r.Discovered＝w.Discovered を置く（新の規則と同じ向け）。DiscoveryParallelTests P2 は手で置く盤面（Adopt を通らない）。NationgoodOutputEventTests:107 は Territory.Adopt(to, clone) を呼ぶ＝旗 1 で clone の表が受け手の配列へ向く（判定に触れるかは後半のフルスイートで読む・赤なら区分を名乗って直す）。
+- 軌道に依る試験が割譲の後の解禁の変化で動くことはある＝後半のフルスイートで読む。
+
+[13] 空洞化の判定の基準：[7] の止める線の文をそのまま使う（結果を見る前に固定）。
+
+[14] 計算量の割り当て：0〜0.05 秒（上限 0.3 秒）。名目の余り（M 約 28.3 秒・S11 約 26.3 秒）に収まる。dp・tp の線の割り当てと合わせても余りの内（この線の分は誤差の内）。
+
+[15] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま・旗 0 の器の段）
+--added-tables discstale_s
+--tests-delta +8
+（--grown-ok と --cost-allow は無し。+8＝DiscoveredFollowsOwnerTests 6 本〔T0〜T4・W1〕＋DiscStaleInstrumentTests 1 本〔I1〕＋InstrumentHookClosureTests の InlineData 1 件）
+この回の腕 Z は tp と dp の木で回す＝この線の旗 0 の器は Z に入らない。合流は M（旗 1）で読む。
+
+[16] 決まり
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- 線は ident と腕 B を回さない。門と止める線は合流の M と S11 だけが判定する。
+- 結果を見た後に採否の規則を変えない。⑭の枠：旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉に数える（1 回まで）。
+- 入れない物：印と逐次の回しの削除（後の波の恒等の線）・2 の⑯ (f)・Simulation.cs:1773 を消すこと・Diplomacy.cs・ArmyShape.cs・Model.cs・App・Display・Runner。
+- ㉞ 持ち主のファイルの重なり：dp（Diplomacy.cs・ArmyShape.cs・DiplomacyParallelTests.cs）・tp（Model.cs:496・PlayHarness.cs・SaveRoundTripTests.cs・PlayHarnessTests.cs）と重ならない。共有のファイルは自分の行だけ：DormantIdentityTests.cs（旗の表の 1 行）・Instruments.cs（Close の既存の行の末）・WriterRatchetTests.cs（★(749) の写しが要る時だけ）・flag_life.tsv（1 行）。
+
+[17] 紙の台本（合流が M と S11 にそのまま掛ける）
+- python -I -X utf8 scripts/instruments/c196dr/paper_dr.py <基線の生 ins> <腕の生 ins> <種の起点> <種の数>
+  M：<基線>＝D:/PoB_work/keep_1653/base_ins・種 1 10。S11：<基線>＝E:/PoB_work/keep_1653/a11・種 11 10。
+- 今の盤面で取った出力：measurements/m1654_20261206/paper_base_base.txt・paper_base_n1.txt（N1＝E:/PoB_work/keep_1653/n1）・paper_a11_a11.txt。どれも [W 判定]〈判定できない＝通らない〉。
+- §0 の grep：measurements/m1654_20261206/s0_owners.txt。

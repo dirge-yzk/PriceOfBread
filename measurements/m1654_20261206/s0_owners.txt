@@ -1,0 +1,21 @@
+(1654) §0 持ち主を書く口の grep（木 4e9165396・SimCore・計器 Instruments/ を除く）
+命令: grep -rn -E 'Regions\.(Add|Remove|Insert|RemoveAt|RemoveAll|AddRange|Clear)\(|PrebuiltRegions|TransferRegion\(|Adopt\(|Regions *= *new|\.Discovered *= ' PriceOfBread.SimCore --include=*.cs
+PriceOfBread.SimCore/Diplomacy.cs:2976:        Territory.TransferRegion(loser, ww, cede, Territory.Rehoming.Ceded, sameCore: loser.SelfPower is { } lsp0 && lsp0.Culture == winner.Culture);
+PriceOfBread.SimCore/MinimumWageFloor.cs:79:        h.Regions = new Region[n]; h.Lp = new int[n]; h.Cap = new double[n]; h.Price = new double[n];
+PriceOfBread.SimCore/MultiNationSim.cs:345:        foreach (var rr in regs) { var (rlMoved, shMoved) = Territory.TransferRegion(pw, null, rr, Territory.Rehoming.Seceded); railIn += rlMoved; shipIn += shMoved; }
+PriceOfBread.SimCore/MultiNationSim.cs:374:            NationConfig = cfg, PrebuiltRegions = [.. regs], Coef = pw.Coef,   // 係数は親インスタンスを共有（テスト/実験の書き込みが分裂しない）
+PriceOfBread.SimCore/MultiNationSim.cs:399:        foreach (var rr in regs) rr.Discovered = nw.Discovered;
+PriceOfBread.SimCore/MultiNationSim.cs:1000:        foreach (var rr in moving) Territory.TransferRegion(rw, pw, rr, Territory.Rehoming.Returned);
+PriceOfBread.SimCore/Scenario.cs:58:    public List<Region>? PrebuiltRegions { get; init; }
+PriceOfBread.SimCore/Simulation.cs:68:        var regions = scenario.PrebuiltRegions ?? scenario.Kind switch
+PriceOfBread.SimCore/Simulation.cs:122:        if (scenario.PrebuiltRegions is null) foreach (var r1 in regions) { r1.AnchorPopulation = r1.SumPopulation(); if (Catalog.AdminId < r1.Markets.Length) r1.AdminFill = 0.0; } 
+PriceOfBread.SimCore/Simulation.cs:124:        if (World.EthnicEnabled && scenario.PrebuiltRegions is null)
+PriceOfBread.SimCore/Simulation.cs:1346:        if (Catalog.AdminId < region.Markets.Length) region.AdminFill = 0.0; Territory.Adopt(w, region);   // AdminFill〔履歴 Simulation.cs#147〕
+PriceOfBread.SimCore/Simulation.cs:1773:                r.Discovered = World.Discovered;                         // ★発見の表の解禁（段2A）＝国の配列への参照（写しではない＝判定の四半期
+PriceOfBread.SimCore/Territory.cs:257:    internal static (double Rail, double Ship) TransferRegion(World from, World? to, Region r, Rehoming how, bool sameCore = false)
+PriceOfBread.SimCore/Territory.cs:268:        from.Regions.Remove(r);
+PriceOfBread.SimCore/Territory.cs:296:            Adopt(to, r);
+PriceOfBread.SimCore/Territory.cs:347:    internal static void Adopt(World to, Region r)
+PriceOfBread.SimCore/Territory.cs:351:        to.Regions.Add(r);
+PriceOfBread.SimCore/World.cs:1124:            Regions.Remove(capital); Regions.Insert(0, capital);   // World.Region(=Regions[0]) が首都＝Id0 と Regions[0] の乖離（首都の二重化）を防ぐ
+PriceOfBread.SimCore/World.cs:1211:        public readonly Region[] Regions = new Region[n];
