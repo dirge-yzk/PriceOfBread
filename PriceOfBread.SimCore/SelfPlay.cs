@@ -790,6 +790,7 @@ public sealed class UtilityAgent : INationAgent
         double buffer = FiscalBufferOf(w);
         double monthlyBuild = 0;
         var pendingRegion = new int[w.Regions.Count];
+        int Pending(Region rg1, Producer pr1) => Math.Max(0, pr1.StateTarget - World.StateUnits(pr1, w.Coef, rg1.SlotsPlaced));   // 国営の待ち（目標−棟）＝月の枠の数えと待ちの財の印で同じ式
         for (int ri0 = 0; ri0 < w.Regions.Count; ri0++)
         {
             var rg0 = w.Regions[ri0];
@@ -800,7 +801,7 @@ public sealed class UtilityAgent : INationAgent
                     monthlyBuild += Calendar.PerDayToPerMonth(pr0.ConstructionPayPerDay);
                     monthlyBuild += World.ConstructionMaterialPerMonth(rg0, pr0, w.Coef);
                 }
-                int pw = Math.Max(0, pr0.StateTarget - World.StateUnits(pr0, w.Coef, rg0.SlotsPlaced));
+                int pw = Pending(rg0, pr0);
                 if (pw > 0 && pr0.ConstructionLeft <= 0) { double e0 = NewFacilityOutlayPerMonth(w, rg0, pr0); monthlyBuild += e0 > 0 ? e0 : 0; }
                 pendingRegion[ri0] += pw;
             }
@@ -809,8 +810,13 @@ public sealed class UtilityAgent : INationAgent
         if (Instruments.On) Instruments.AiBuildEnter(w, outlayCap - monthlyBuild, buffer);
         if (monthlyBuild > outlayCap) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: false); return; }
         var bestGr = new int[w.Regions.Count]; var bestScoreR = new double[w.Regions.Count]; for (int i = 0; i < bestGr.Length; i++) bestGr[i] = -1;
+        // (1634) c191fd 旗 SlotWear（2 の⑯ の (d1)）：待ちのある州を丸ごと外さず、その州で待ちのある財だけを +1 棟の候補から外す（同じ財に二重に建てない・同じ州の他の財は選べる）。旗 0 は州ごと外す。
+        bool perGood = w.Coef.SlotWear > 0;
+        var pendGood = new bool[Catalog.Goods.Length];   // 今の州の待ちのある財（州ごとに作り直す）
+        bool Blocked(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length && pendGood[gid];
         void Consider(int cri, int gid, double sc)
         {
+            if (Blocked(cri, gid)) return;
             if (sc > bestScoreR[cri]) { bestScoreR[cri] = sc; bestGr[cri] = gid; }
         }
         int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
@@ -820,7 +826,12 @@ public sealed class UtilityAgent : INationAgent
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             var rg = w.Regions[ri];
-            if (pendingRegion[ri] > 0) continue;
+            if (pendingRegion[ri] > 0)
+            {
+                if (!perGood) continue;
+                System.Array.Clear(pendGood);
+                foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length && Pending(rg, pq) > 0) pendGood[pq.GoodId] = true;
+            }
             bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
@@ -849,7 +860,7 @@ public sealed class UtilityAgent : INationAgent
                         && rootSupply.Of(upstream))
                     {
                         double us = eff * (1.0 + (1.0 - minFill));
-                        if (oldGr is not null && us > oldScoreR![ri]) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
+                        if (oldGr is not null && us > oldScoreR![ri] && !Blocked(ri, starved)) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
                         if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
                         Consider(ri, starved, us);
                     }
@@ -857,7 +868,7 @@ public sealed class UtilityAgent : INationAgent
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
-                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri]) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
+                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri] && !Blocked(ri, pr.GoodId)) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
                 if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
                 Consider(ri, pr.GoodId, val.Score);
             }
