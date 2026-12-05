@@ -16,7 +16,7 @@ MUTS = {
     # μ2 計器の行を終わった順に書く（その四半期に最初に呼んだ世界の 1 本の溜めへ lock つきで足す）
     'mu2': [(IDN, "        IdnPending.GetOrCreateValue(w).Add(string.Join('\\t', cols));",
              "        lock (IdnPending) { if (_mu2W is null || _mu2Tick != w.Tick) { _mu2W = w; _mu2Tick = w.Tick; } IdnPending.GetOrCreateValue(_mu2W).Add(string.Join('\\t', cols)); }"),
-            (IDN, '    internal static void IdnObserve(', '    static World? _mu2W; static int _mu2Tick;\n    internal static void IdnObserve(')],
+            (IDN, '    internal static void IdnObserve(', '    static World? _mu2W; static long _mu2Tick;\n    internal static void IdnObserve(')],
     # μ3 ShareWorldDiscovered をループの中で国ごとに回す（ループの後の呼びは残す）
     'mu3': [(MNS, STEP, 'ForEachDiscoveryStep(i => { Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow?[i]), _coef); ShareWorldDiscovered(); });')],
     # μ3′ 同じ＋ループの後の呼びを消す
