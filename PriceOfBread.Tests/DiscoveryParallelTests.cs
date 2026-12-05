@@ -155,7 +155,7 @@ public class DiscoveryParallelTests
             sim.Nations[b].World.Regions[0].Discovered = sim.Nations[a].World.Discovered;
             int[] staleSet = [b, a];
             System.Array.Sort(staleSet);
-            foreach (int mode in new[] { 0, 1, 2, 3 })
+            foreach (int mode in Enumerable.Range(0, 4))   // 口 0〜3
             {
                 MultiNationSim.DiscMode = mode;
                 var order = new System.Collections.Concurrent.ConcurrentQueue<int>();
