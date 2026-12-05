@@ -493,7 +493,7 @@ public sealed class Diplomacy
         foreach (var q in Powers) if (q != p && (q.Name == newName || q.BaseName == newName)) return false;
         string old = p.Name;
         p.Name = newName;
-        Log.Add($"{_year} {old}が{newName}の成立を宣言した");
+        Log.On?.Add(EventForm.Renamed, _year, [EventRef.Of(EventRole.Actor, p, old), EventRef.Of(EventRole.Target, p, newName)]);
         return true;
     }
     public Power? Player => Powers.Find(p => p.IsPlayer);
@@ -1290,7 +1290,7 @@ public sealed class Diplomacy
             {
                 RemoveDependency(s, d);
                 AddTension(s, d, DefectionTensionResidue, TensionReason.Defection);   // 離反は遺恨を残す
-                Log.Add($"{_year} {d.Name}が{s.Name}への従属から離反（闘争度{Politics.AvgMassMilitancy(d.Nation):F2}・軍{d.Military:F1}＞抑え{hold:F1}）");   // 文言注意：「独立」は植民地独立の集計語＝使わない
+                Log.On?.Add(EventForm.DependencyDefected, _year, [EventRef.Actor(d), EventRef.Target(s)], Politics.AvgMassMilitancy(d.Nation), d.Military, hold);   // 文言注意：「独立」は植民地独立の集計語＝使わない
             }
         }
     }
@@ -1318,7 +1318,7 @@ public sealed class Diplomacy
                 if (HasAlliance(a, b) && Tension(a, b) > c.AllianceBreakTension)
                 {
                     _alliance.Remove(Key(a, b));
-                    Log.Add($"{_year} {a.Name}と{b.Name}の同盟が破棄（緊張{Tension(a, b):F0}）");
+                    Log.On?.Add(EventForm.AllianceBroken, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
                 }
             }
     }
@@ -1414,7 +1414,7 @@ public sealed class Diplomacy
                                     wn.Explain?.Add("Legitimacy", "屈服の屈辱(国内の怒り)", -actualCost);
                                     wn.Legitimacy -= actualCost;
                                 }
-                                Log.Add($"{_year} {weak.Name}が{strong.Name}に屈服（緊張緩和）");
+                                Log.On?.Add(EventForm.Submitted, _year, [EventRef.Actor(weak), EventRef.Target(strong)]);
                             }
                             else { if (ins) Instruments.WarTag(this, a, b, 1); StartWar(a, b, c); _warClock[k] = 0; atWar = WarKeySet(); }
                         }
@@ -1524,7 +1524,7 @@ public sealed class Diplomacy
         WarsStarted++;
         // 挙動には一切影響しない（書くだけ）。〔履歴 Diplomacy.cs#166〕
         _warCount[Key(a, b)] = _warCount.GetValueOrDefault(Key(a, b)) + 1;
-        Log.Add($"{_year} {a.Name}×{b.Name} 開戦（緊張{Tension(a, b):F0}）");
+        Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
         // 交戦の入口の1本（強制禁輸・同盟は「参加義務なし」＝敵への緊張が高い同盟国だけ参戦＝別の1v1戦争として・両陣営の同盟へ問う）
         AddBelligerent(new War { A = a, B = b }, c, depth: 0);
         // 従属の防衛＝宗主のみ参戦義務（ユーザー指示）。攻守どちらでも従属の宗主は無条件で従属側に参戦。
@@ -1551,7 +1551,7 @@ public sealed class Diplomacy
         if (suz is null || suz == enemy || suz.Nation is null || AtWar(suz, enemy) || InDependency(suz, enemy)) return;
         // 届かない/疲弊した宗主は属国を見殺しにする（A1の離反へ繋がる）。〔履歴 Diplomacy.cs#168〕
         if ((c.WarExitFromCapacity > 0 ? suz.Nation is { } swc && swc.InCivilWar : suz.WarExhaustion > c.WarWearyThreshold) || Projection(suz, enemy, c) < c.DefendProjectionMin) return;
-        Log.Add($"{_year} {suz.Name}が宗主として参戦→{enemy.Name}（{dependent.Name}を防衛）");
+        Log.On?.Add(EventForm.SuzerainJoined, _year, [EventRef.Actor(suz), EventRef.Target(enemy), EventRef.Third(dependent)]);
         if (Instruments.On) Instruments.WarTag(this, suz, enemy, 5); AddBelligerent(new War { A = suz, B = enemy }, c, depth: 1, visited: []);   // AddBelligerent〔履歴 Diplomacy.cs#169〕
     }
 
@@ -1563,7 +1563,7 @@ public sealed class Diplomacy
         if (AtWar(parent, rebel)) return;
         WarsStarted++;
         _warCount[Key(parent, rebel)] = _warCount.GetValueOrDefault(Key(parent, rebel)) + 1;
-        Log.Add(secession ? $"{_year} {rebel.Name}が{parent.Name}からの独立を宣言＝分離独立戦争" : $"{_year} {parent.Name}で内戦＝{rebel.Name}が地図の上に立った");
+        Log.Add(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, _year, [EventRef.Actor(rebel), EventRef.Target(parent)]);
         // 交戦の入口の1本（内戦中は敵対州間の交易が禁輸/密輸の既存機構に乗る＝doc §3 の④が自動になる・同盟は親側だけに問う）
         if (Instruments.On) Instruments.WarTag(this, parent, rebel, secession ? 10 : 6); AddBelligerent(new War { A = parent, B = rebel, CivilWarParent = parent, CivilWarPolity = rebelPolity, CivilWarSecession = secession }, c, depth: 0);
         // parent〔履歴 Diplomacy.cs#171〕
@@ -1624,7 +1624,7 @@ public sealed class Diplomacy
             {
                 // 断る帰結はプレイヤーと同一（要請元との緊張＝同盟の信義に傷）。★ここが対称性の要。
                 if (c.AllyRefusalTension > 0) AddTension(belligerent, ally, c.AllyRefusalTension, TensionReason.AllyRefusal);
-                Log.Add($"{_year} {ally.Name}が{belligerent.Name}の参戦要請を見送り（" + (hopeless ? "勝ち目がない" : "国難") + "）");
+                Log.Add(hopeless ? EventForm.CallDeclinedHopeless : EventForm.CallDeclinedCrisis, _year, [EventRef.Actor(ally), EventRef.Target(belligerent)]);
                 continue;
             }
             if (Tension(ally, enemy) < joinThreshold)
@@ -1639,7 +1639,7 @@ public sealed class Diplomacy
                 if (ally.PendingCallToArms is null) ally.PendingCallToArms = (belligerent, enemy);
                 continue;
             }
-            Log.Add($"{_year} {ally.Name}が同盟により参戦→{enemy.Name}" + (depth > 0 ? $"（連鎖{depth + 1}段目）" : ""));
+            Log.Add(depth > 0 ? EventForm.AllyJoinedChain : EventForm.AllyJoined, _year, [EventRef.Actor(ally), EventRef.Target(enemy)], depth + 1);
             if (Instruments.On) Instruments.WarTag(this, ally, enemy, 4); AddBelligerent(new War { A = ally, B = enemy }, c, depth + 1, visited);   // 機能5-④-1：参戦国の同盟へさらに伝播（既定2段・0で1段のみ＝旧）
         }
     }
@@ -1653,13 +1653,13 @@ public sealed class Diplomacy
         player.PendingCallToArms = null;
         if (join && !AtWar(player, call.Enemy))
         {
-            Log.Add($"{_year} {player.Name}が同盟により参戦→{call.Enemy.Name}");
+            Log.On?.Add(EventForm.AllyJoined, _year, [EventRef.Actor(player), EventRef.Target(call.Enemy)]);
             if (Instruments.On) Instruments.WarTag(this, player, call.Enemy, 8); AddBelligerent(new War { A = player, B = call.Enemy }, c, depth: 1, visited: []);   // AddBelligerent〔履歴 Diplomacy.cs#179〕
         }
         else if (!join && c.AllyRefusalTension > 0)
         {
             AddTension(call.Caller, player, c.AllyRefusalTension, TensionReason.AllyRefusal);
-            Log.Add($"{_year} {player.Name}が{call.Caller.Name}の参戦要請を拒否（同盟の信義に傷）");
+            Log.On?.Add(EventForm.CallRefused, _year, [EventRef.Actor(player), EventRef.Target(call.Caller)]);
         }
     }
 
@@ -1703,7 +1703,7 @@ public sealed class Diplomacy
             if (targets.Count == 0) continue;
             targets.Sort((x, y) => x.Military != y.Military ? x.Military.CompareTo(y.Military) : x.Id.CompareTo(y.Id));   // 最弱から・同値はId＝決定論の全順序
             foreach (var t in targets)
-                if (Formations.UnificationWarBlock(this, p, targets, t, c) == Formations.UnificationBlock.None && DeclareWar(p, t, c)) { Log.Add($"{_year} {p.Name}が統一の機運={rule.NewName}へ・必要州を求め{t.Name}に宣戦"); break; }
+                if (Formations.UnificationWarBlock(this, p, targets, t, c) == Formations.UnificationBlock.None && DeclareWar(p, t, c)) { Log.On?.Add(EventForm.UnificationWar, _year, [EventRef.Actor(p), EventRef.Target(t)], rule.NewName); break; }
         }
     }
 
@@ -1774,7 +1774,7 @@ public sealed class Diplomacy
                     {
                         _alliance.Add(Key(p, q));
                         allyCounts[p]++; allyCounts[q]++;
-                        Log.Add($"{_year} {p.Name}と{q.Name}が防衛同盟を締結");   // AI同盟もログへ（UIの事件ログに出す）
+                        Log.On?.Add(EventForm.AllianceFormed, _year, [EventRef.Actor(p), EventRef.Target(q)]);   // AI同盟もログへ（UIの事件ログに出す）
                     }
                 }
             }
@@ -2015,18 +2015,18 @@ public sealed class Diplomacy
                 // 接収した Colony は受け取りの1本（AcquireColony＝国を持つ受け手はその場で植民地格の州へ・不満は上で col.Militancy に置いた後＝Promote が現地農民の Militancy へ写す）。
                 foreach (var col in target.ColonyList) AcquireColony(great, col, c);
                 target.ColonyList.Clear();
-                Log.Add($"{_year} {great.Name}が{target.Name}を侵略（併合・植民地+{n}）");
+                Log.On?.Add(EventForm.InvadedAnnexed, _year, [EventRef.Actor(great), EventRef.Target(target)], n);
             }
             else
             {
                 SetDependency(great, target);
                 if (target.Nation is { } tw) foreach (var pop in tw.AllPops()) pop.Militancy = Math.Min(1, pop.Militancy + c.ColonizeAnnexMilitancy);   // A5：屈服した属国住民の遺恨＝離反圧（StepDependencyの離反判定に乗る）
-                Log.Add($"{_year} {target.Name}が{great.Name}に屈服し属国化（侵略）");
+                Log.On?.Add(EventForm.InvadedSubmitted, _year, [EventRef.Actor(target), EventRef.Target(great)]);
             }
             return true;
         }
         if (Instruments.On) Instruments.WarTag(this, great, target, 2); StartWar(great, target, c);   // 拒否＝戦争（既存の戦争解決に乗る。〔履歴 Diplomacy.cs#215〕
-        Log.Add($"{_year} {target.Name}が{great.Name}の侵略に抗して開戦");
+        Log.On?.Add(EventForm.InvasionResisted, _year, [EventRef.Actor(target), EventRef.Target(great)]);
         return false;
     }
 
@@ -2037,7 +2037,7 @@ public sealed class Diplomacy
     {
         if (receiver.Nation is { } rw)
         {
-            if (rw.Regions.Exists(r => r.Name == col.Name)) { AbsorbedColonies++; Log.Add($"{_year} {col.Name}は{receiver.Name}が既に州として保有＝住民は州へ"); }
+            if (rw.Regions.Exists(r => r.Name == col.Name)) { AbsorbedColonies++; Log.On?.Add(EventForm.ColonyAbsorbed, _year, [EventRef.Actor(receiver)], col.Name); }
             Simulation.PromoteColonyToRegion(rw, c, col, RegionTier.Colonial);
         }
         else receiver.ColonyList.Add(col);
@@ -2104,7 +2104,7 @@ public sealed class Diplomacy
             // 〔履歴 Diplomacy.cs#223〕
             _grudge.Remove(Key(war.A, war.B));
             war.ForcedPeace = true;     // 次の StepWars で講和処理へ落ちる（終戦経路は1本のまま＝記帳漏れが起きない）
-            Log.Add($"{_year} {greatPower.Name}の調停で{war.A.Name}と{war.B.Name}が矛を収めた");
+            Log.On?.Add(EventForm.Mediated, _year, [EventRef.Actor(war.A), EventRef.Target(war.B), EventRef.Third(greatPower)]);
         }
         else
         {
@@ -2117,7 +2117,7 @@ public sealed class Diplomacy
                 AddTension(greatPower, refuser, c.InterventionRivalTension, TensionReason.Mediation);   // 面子を潰された側との緊張（提案の代償は双方向）
                 if (!AtWar(greatPower, refuser))
                     { if (Instruments.On) Instruments.WarTag(this, greatPower, refuser, 9); DeclareWar(greatPower, refuser, c); }   // ★拒否＝参戦。〔履歴 Diplomacy.cs#225〕
-                Log.Add($"{_year} {refuser.Name}が{greatPower.Name}の調停を拒んだ");
+                Log.On?.Add(EventForm.MediationRefused, _year, [EventRef.Actor(refuser), EventRef.Target(greatPower)]);
             }
         }
     }
@@ -2393,7 +2393,7 @@ public sealed class Diplomacy
                 var winner = delta > 0 ? war.A : war.B;
                 var loser  = delta > 0 ? war.B : war.A;
                 // 小数 3 桁＝月次の増分は累積の戦勝点（講和ログ）より 1 桁小さい。
-                Log.Add($"{_year} {winner.Name}が{loser.Name}に{kind}で{grade}（戦勝点+{Math.Abs(delta):0.000}）");
+                Log.On?.Add(EventForm.Battle, _year, [EventRef.Actor(winner), EventRef.Target(loser)], kind, grade, Math.Abs(delta));
             }
 
             // 革命の圧力で線が下がる。〔履歴 Diplomacy.cs#256〕
@@ -2553,7 +2553,7 @@ public sealed class Diplomacy
         if (cwRebel is not null && war.CivilWarSecession && war.ForcedPeace)
         {
             ConfirmIndependence(cwParent!, cwRebel, c);
-            Log.Add($"{_year} {cwRebel.Name}の独立が確定（列強の調停・{cwParent!.Name}からの分離）");
+            Log.On?.Add(EventForm.IndependenceMediated, _year, [EventRef.Actor(cwRebel), EventRef.Target(cwParent!)]);
             return;
         }
         // 史実の政体の内戦はほぼ勝者で終わった   （カルリスタ戦争・太平天国・メキシコのレフォルマ戦争）＝分断が固まったのは両陣営が互いに届かない場合（中華民国1949＝台湾海峡）だけ。〔履歴 Diplomacy.cs#279〕
@@ -2561,7 +2561,7 @@ public sealed class Diplomacy
         bool blank = EndedWarRecord.VerdictOf(war.Score, regimeWar, c.WhitePeaceScore) == WarVerdict.Blank;   // blank〔履歴 Diplomacy.cs#280〕
         if (blank && cwRebel is not null)   // 内戦の白紙＝分断が固定（台湾・南北型の創発）
         {
-            Log.Add($"{_year} {cwParent!.Name}の内戦は膠着のまま終わった＝分断（{cwRebel.Name}が存続）");
+            Log.Add(EventForm.CivilWarPartition, _year, [EventRef.Actor(cwRebel), EventRef.Of(EventRole.Target, cwParent, cwParent!.Name)]);
             // 首都の分離独立が分断で固まった＝首都州は反乱国に残る＝政府の戦時の首都がそのまま首都（首都を返す記しを外す）。〔履歴 Diplomacy.cs#281〕
             if (cwParent.Nation is { } splitW)
             {
@@ -2576,7 +2576,7 @@ public sealed class Diplomacy
         }
         if (blank)   // 戦勝点が小さい＝白紙講和（得るものなし）。政体の内戦は上の注記どおり勝者の枝へ〔内戦の白紙は上の枝で終わっている〕
         {
-            Log.Add($"{_year} {war.A.Name}×{war.B.Name} 白紙講和（戦勝点{s:+0.00;-0.00}）");
+            Log.On?.Add(EventForm.WhitePeace, _year, [EventRef.Actor(war.A), EventRef.Target(war.B)], s);
             return;
         }
         Power winner = s > 0 ? war.A : war.B, loser = s > 0 ? war.B : war.A;
@@ -2589,7 +2589,7 @@ public sealed class Diplomacy
             {
                 // 親へ政体は敷かず、再併合もしない（残留緊張は通常の終戦が張る）。〔履歴 Diplomacy.cs#283〕
                 ConfirmIndependence(cwParent!, cwRebel, c);
-                Log.Add($"{_year} {cwRebel.Name}の独立が確定（{cwParent!.Name}が分離戦に敗北）");
+                Log.On?.Add(EventForm.IndependenceWon, _year, [EventRef.Actor(cwRebel), EventRef.Target(cwParent!)]);
                 // OutcomeShocks〔履歴 Diplomacy.cs#284〕
                 OutcomeShocks(c, winner.Nation, loser.Nation, absScore);
                 return;
@@ -2597,8 +2597,8 @@ public sealed class Diplomacy
             // 再併合＝州は全て親へ戻る（四半期末の MultiNationSim.ReabsorbNations）。反乱の勝ち＝親に CivilWarPolity を敷く（革命の成就）／同じ政体なら要求をのむ。
             PendingReintegrations.Add((cwParent!, cwRebel, rebelWon, war.CivilWarPolity));
             Log.Add(rebelWon
-                ? $"{_year} {cwParent!.Name}の内戦は{cwRebel.Name}の勝利＝革命の成就（政体change・再統合）"
-                : $"{_year} {cwParent!.Name}が内戦を鎮定＝{cwRebel.Name}を再併合");
+                ? EventForm.RevolutionWon
+                : EventForm.CivilWarCrushed, _year, [EventRef.Actor(cwRebel), EventRef.Target(cwParent!)]);
             // 国家として何かを失ったのは鎮定された反乱国の住民だけ（敗戦の怒り＝その州の住民が親へ持ち帰り、鎮圧の後始末が和らげる）。〔履歴 Diplomacy.cs#285〕
             OutcomeShocks(c, cwParent!.Nation, rebelWon ? null : cwRebel.Nation, absScore);
             return;
@@ -2739,7 +2739,7 @@ public sealed class Diplomacy
             Fiscal.BookForeignDebt(null, new MoneyStock(repBase - rep), lw, ww);
         }
         if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
-        Log.Add($"{_year} {winner.Name}が{loser.Name}に勝利（戦勝点{sa:0.00}）:{(captured > 0 ? $"植民地+{captured}[{string.Join("/", captNames)}]・" : "")}賠償{rep:F0}");   // Add〔履歴 Diplomacy.cs#310〕
+        Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, rep, captured, string.Join("/", captNames));   // Add〔履歴 Diplomacy.cs#310〕
 
         // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
         // 圧勝なら敗者の非首都州を1つ割譲（領土再編＝普仏戦争のアルザス・ロレーヌ）。
@@ -2761,14 +2761,14 @@ public sealed class Diplomacy
                 if (crushing && !ratifyRefused && tooFarToRule && Suzerain(loser) is null && dw.Regions.Count > 0)
                 {
                     // 持分は国力比で連続に風化する（TreatyPortLapse）。〔履歴 Diplomacy.cs#316〕
-                    Log.Add($"{_year} {winner.Name}が{loser.Name}に条約港を開かせた（賠償{rep:F0}・戦勝点{absScore:0.00}）");
+                    Log.On?.Add(EventForm.TreatyPortOpened, _year, [EventRef.Actor(winner), EventRef.Target(loser)], rep, absScore);
                     {
                         Region? port = null;
                         foreach (var r in dw.Regions)
                             if (r.IsPort && (port is null || r.PortCapacity > port.PortCapacity || (r.PortCapacity == port.PortCapacity && r.SumPopulation() > port.SumPopulation()))) port = r;
                         port ??= dw.Region;
                         Politics.AddForeignShare(port, winner.BaseName.Length > 0 ? winner.BaseName : winner.Name, c.ForeignRuleFromTreaty);
-                        Log.Add($"{_year} {port.Name}に{winner.Name}の持分+{c.ForeignRuleFromTreaty:P0}（外国区分）");
+                        Log.On?.Add(EventForm.TreatyPortShare, _year, [EventRef.Place(port), EventRef.Actor(winner)], c.ForeignRuleFromTreaty);
                     }
                     handled = true;
                 }
@@ -2778,7 +2778,7 @@ public sealed class Diplomacy
                     {
                         ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: false);   // 必要な土地＝境界州を割譲し、核（首都）は残して属国化＝間接統治（異民族/異教は直接統治が高コスト）
                         SetDependency(winner, loser);   // 異民族/異教＝間接統治の属国（金銭貢納・宗主のみ参戦義務）
-                        Log.Add($"{_year} {winner.Name}が{loser.Name}を属国化（統治コスト高・戦勝点{absScore:0.00}）");
+                        Log.On?.Add(EventForm.Vassalized, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
                         handled = true;
                     }
                     else
@@ -2787,7 +2787,7 @@ public sealed class Diplomacy
                         if (dw.Regions.Count <= 1)
                         {
                             SetDependency(winner, loser);
-                            Log.Add($"{_year} {winner.Name}が{loser.Name}を従属化（単州の同族国=併合不能のため保護国・戦勝点{absScore:0.00}）");
+                            Log.On?.Add(EventForm.Protectorate, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
                         }
                         else ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true);   // 同族＝安く併呑＝首都含む価値ある州を直接併合（属国化せず吸収）
                         handled = true;
@@ -2814,7 +2814,7 @@ public sealed class Diplomacy
                         dw.Legitimacy = Math.Min(dw.Legitimacy, c.ImposedRegimeLegitimacy);   // 銃剣の上の玉座＝正統性は低く始まる（復古の芽）
                         if (dw.Legitimacy != legBeforeImpose)   // legBeforeImpose〔履歴 Diplomacy.cs#321〕
                             dw.Explain?.Add("Legitimacy", "矯正講和(銃剣の上の玉座)", dw.Legitimacy - legBeforeImpose);
-                        Log.Add($"{_year} {winner.Name}が{loser.Name}の政体を矯正（矯正講和・戦勝点{absScore:0.00}）");
+                        Log.On?.Add(EventForm.RegimeImposed, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
                         if (impPre is not null) Instruments.ImpAfter(this, impPre, winner, loser, ww0, dw, absScore, crushing);   // Instruments〔履歴 Diplomacy.cs#322〕
                     }
                 }
@@ -2831,7 +2831,7 @@ public sealed class Diplomacy
                     if (take is not null)
                     {
                         SetDependency(winner, take);   // 宗主の交代（旧リンクは SetDependency が自動で外す）
-                        Log.Add($"{_year} {winner.Name}が{loser.Name}から{take.Name}の宗主権を引き継ぐ（圧勝の講和）");
+                        Log.On?.Add(EventForm.SuzeraintyTaken, _year, [EventRef.Actor(winner), EventRef.Target(loser), EventRef.Third(take)]);
                     }
                 }
                 // #15 復讐心（revanchism）：領土を奪われた国は恒久的な遺恨を抱く＝勝者への緊張を強く上げる（講和の後に再燃→失地回復戦＝仏1871→1914型）。〔履歴 Diplomacy.cs#324〕
@@ -2977,7 +2977,7 @@ public sealed class Diplomacy
         foreach (var p in cede.Pops) p.Militancy = Math.Min(1, p.Militancy + c.CededColonyMilitancy);   // 被征服の不満
         // 0〔履歴 Diplomacy.cs#341〕
         loser.LostRegionsCumulative += 1.0;
-        Log.Add($"{_year} {winner.Name}が{loserName}から{cede.Name}を州移転（領土再編）");
+        Log.On?.Add(EventForm.RegionCeded, _year, [EventRef.Actor(winner), EventRef.Of(EventRole.Target, loser.SelfPower, loserName), EventRef.Place(cede)]);
     }
 
     /// <summary>終戦の1本（講和 StepWars と国の除去 RemovePower が通る）＝記録・禁輸の解除・緊張の置き直し・戦争の削除。</summary>
