@@ -289,22 +289,22 @@ public sealed partial class InternationalMarket
     {
         int n = tc * gc;
         if (sc.A1St.Length < n + 1) sc.A1St = new int[n + 1];
-        var st = sc.A1St; Array.Clear(st, 0, n + 1);
-        int tot = 0;
-        for (int t = 0; t < tc; t++)
+        var st = sc.A1St; st[0] = 0;   // (1643) d7：州 t の欄 st[t*gc+1..t*gc+gc] は下の数えが州ごとに 0 へ戻す（全体を消すのと同じ値）
+        PrepRegions(tc, t =>   // (1643) 州ごとに数える（各州は自分の欄だけを書く）
         {
-            if (!tr[t].linked) continue;
-            foreach (var p in tr[t].r.Producers) if ((uint)p.GoodId < (uint)gc) { st[t * gc + p.GoodId + 1]++; tot++; }
-        }
+            Array.Clear(st, t * gc + 1, gc); if (!tr[t].linked) return;
+            foreach (var p in tr[t].r.Producers) if ((uint)p.GoodId < (uint)gc) st[t * gc + p.GoodId + 1]++;
+        });
         for (int i = 0; i < n; i++) st[i + 1] += st[i];
+        int tot = st[n];   // (1643) 繋がった州の、財の番号が範囲の中の生産者の数（今までの数えと同じ整数）
         if (sc.A1Pr.Length < tot) sc.A1Pr = new Producer[Math.Max(64, tot * 2)];
-        var pr = sc.A1Pr; var cur = new int[gc];
-        for (int t = 0; t < tc; t++)
+        var pr = sc.A1Pr;
+        PrepRegions(tc, t =>   // (1643) 州ごとに詰める（州 t の位置は累積の st[t*gc+g] から＝州の順と州の中の生産者の順のまま）
         {
-            if (!tr[t].linked) continue;
-            Array.Copy(st, t * gc, cur, 0, gc);
+            if (!tr[t].linked) return;
+            var cur = _a1Cur is { } cb && cb.Length >= gc ? cb : (_a1Cur = new int[gc]); Array.Copy(st, t * gc, cur, 0, gc);
             foreach (var p in tr[t].r.Producers) if ((uint)p.GoodId < (uint)gc) pr[cur[p.GoodId]++] = p;
-        }
+        });
         return tot;
     }
 
@@ -376,10 +376,10 @@ public sealed partial class InternationalMarket
         var suezOkN = ClearScratch.Fit(ref sc.SuezOkN, nn); var panOkN = ClearScratch.Fit(ref sc.PanOkN, nn);
         var railByRegN = ClearScratch.Fit(ref sc.RailByRegN, nn); var railTgtN = ClearScratch.Fit(ref sc.RailTgtN, nn);
         var railEvenN = ClearScratch.Fit(ref sc.RailEvenN, nn); var railPotN = ClearScratch.Fit(ref sc.RailPotN, nn);
-        ClearingSerial++;
-        for (int i = 0; i < nn; i++)
+        ClearingSerial++; var rowOff = PrepRowOffsets(nations, ref sc.Tr); tr = sc.Tr; tc = rowOff[nn]; var usesN = PrepUseLists(nn);
+        PrepNations(nations, RowsOf); PrepJoinRows(tr, tc, portStart, transitUses, usesN, nn); void RowsOf(int i)   // (1643) a：国 i の州の行は tr[rowOff[i]..] に書く（国ごとの糸）
         {
-            var W = nations[i].World;
+            int tcA = rowOff[i]; var usesA = usesN[i]; var W = nations[i].World;
             suezOkN[i] = suez is { IsOpen: true } && !Blocked(W, suez);
             panOkN[i] = pan is { IsOpen: true } && !Blocked(W, pan);
             natHostility[i] = dip is { } dH && W.SelfPower is { } spH ? dH.BasinHostility(spH) : new double[Basins.Count];
@@ -398,7 +398,7 @@ public sealed partial class InternationalMarket
                 double railToPort = byReg ? r.RailTrack + preRail * share : railCapNat * share;
                 double shipEff = shipCapNat * share;
                 if (firstClearingOfQuarter) { r.LastPortThroughput = 0; r.LastLandPartnerName = ""; r.LastLandPartnerFlow = 0; }
-                portStart[r] = r.LastPortThroughput;
+                // (1643) portStart（Dictionary）は PrepJoinRows が tr の順に入れる（糸に分けない）
                 var cc = Climate.CityCoord(r.Name);
                 double lat = cc.Lat, lon = cc.Lon, landKm = 0; bool linked = r.IsPort;
                 if (!r.IsPort && r.NearestPortName.Length > 0)
@@ -419,7 +419,7 @@ public sealed partial class InternationalMarket
                         if (pcT.Lat == 0 && pcT.Lon == 0) continue;
                         lat = pcT.Lat; lon = pcT.Lon; landKm = tKm; linked = true;
                         r.LastTransitPortName = tName;
-                        if (oi != i) transitUses.Add((i, oi, r));
+                        if (oi != i) usesA.Add((i, oi, r));
                         break;
                     }
                 }
@@ -434,8 +434,8 @@ public sealed partial class InternationalMarket
                 r.LastTransportCap = cap;
                 bool seaOk = linked;
                 if (c.LandRouteEnabled > 0 && (cc.Lat != 0 || cc.Lon != 0)) linked = true;
-                if (tc == tr.Length) { Array.Resize(ref sc.Tr, tr.Length * 2); tr = sc.Tr; }
-                tr[tc++] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
+                // (1643) tr の大きさは PrepRowOffsets が先に整える
+                tr[tcA++] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
             }
         }
         var seaNodeOf = ClearScratch.Fit(ref sc.SeaNodeOf, tc); var seaHalf = ClearScratch.Fit(ref sc.SeaHalf, tc);
@@ -523,29 +523,29 @@ public sealed partial class InternationalMarket
             }
             static void Drop(double[] tab, long[] sOld, long[] sNew, int k, int n)
             {
+                var chg = PrepRowList(ref _dropChg, n); int nc = 0;   // (1643) b4：変わった行の番号（番号の順）→ 行ごとに自分の行だけを書く
                 for (int a = 0; a < n; a++)
                 {
                     int o = a * k; bool same = true;
                     for (int q = 0; q < k; q++) if (sOld[o + q] != sNew[o + q]) { same = false; break; }
-                    if (same) continue;
-                    System.Array.Fill(tab, -1.0, a * n, n);
-                    for (int j = 0; j < n; j++) tab[j * n + a] = -1.0;
+                    if (!same) chg[nc++] = a;
                 }
+                DropRows(tab, null, chg, nc, chg, 0, n);   // 升 (a,j) は a か j が変わった時だけ −1（今までの行と列の塗りと同じ値）
             }
             static void DropKm(double[] tab, byte[] st, long[] sOld, long[] sNew, int k, int n)
             {
+                var chg = PrepRowList(ref _dropChg, n); int nc = 0; var gch = PrepRowList(ref _dropGeo, n); int ng = 0;   // (1643) b4：変わった行と、geo の変わった行
                 for (int a = 0; a < n; a++)
                 {
-                    int o = a * k;
-                    bool geo = sOld[o] == sNew[o] && sOld[o + 1] == sNew[o + 1] && sOld[o + 2] == sNew[o + 2] && sOld[o + 3] == sNew[o + 3] && sOld[o + 4] == sNew[o + 4] && sOld[o + 8] == sNew[o + 8] && sOld[o + 9] == sNew[o + 9];
+                    int o = a * k; bool geo = sOld[o] == sNew[o] && sOld[o + 1] == sNew[o + 1] && sOld[o + 2] == sNew[o + 2] && sOld[o + 3] == sNew[o + 3] && sOld[o + 4] == sNew[o + 4] && sOld[o + 8] == sNew[o + 8] && sOld[o + 9] == sNew[o + 9];
                     bool cost = sOld[o + 5] == sNew[o + 5] && sOld[o + 6] == sNew[o + 6] && sOld[o + 7] == sNew[o + 7];
                     if (geo && cost) continue;
-                    System.Array.Fill(tab, -1.0, a * n, n);
-                    for (int j = 0; j < n; j++) tab[j * n + a] = -1.0;
-                    if (geo) continue;
-                    System.Array.Clear(st, a * n, n);
-                    for (int j = 0; j < n; j++) st[j * n + a] = 0;
+                    chg[nc++] = a;
+                    if (!geo) gch[ng++] = a;
                 }
+                DropRows(tab, st, chg, nc, gch, ng, n);
+                // 升 (a,j) は a か j が変わった時だけ −1、geo が変わった時だけ st を 0（今までの行と列の塗りと同じ値）
+                // (1643) 行の数を今までと同じに保つ（:799 より後の呼び手の行を動かさない）
             }
             if (ks.Tc != tc)
             {
@@ -715,7 +715,7 @@ public sealed partial class InternationalMarket
         var payerOf = ClearScratch.FitZero(ref sc.PayerOf, tc);
         var budget = ClearScratch.FitZero(ref sc.Budget, tc);
         var bill = ClearScratch.FitZero(ref sc.Bill, tc);
-        for (int t2 = 0; t2 < tc; t2++)
+        PrepNations(nations, BudgetOf); void BudgetOf(int i) { for (int t2 = rowOff[i]; t2 < rowOff[i + 1]; t2++)   // (1643) c：国ごとに 1 本の糸（国の中は州の順＝Bank.Lend の和の順のまま）
         {
             var r2 = tr[t2].r; bool ins2 = Instruments.On;
             var w2 = nations[tr[t2].nation].World;
@@ -725,7 +725,7 @@ public sealed partial class InternationalMarket
             else if (r2.Pops.Count > 0) payerOf[t2] = r2.Pops;
             if (payerOf[t2] is { } pl) foreach (var p2 in pl) budget[t2] += Math.Max(0, p2.Savings.Value);
             if (bill[t2]) budget[t2] = double.PositiveInfinity; if (ins2) Instruments.CearnImportHead(r2);
-        }
+        } }
         var payHouse = ClearScratch.FitZero(ref sc.PayHouse, tc);
         var portOwner = ClearScratch.FitZero(ref sc.PortOwner, tc);
         var portRecv = ClearScratch.FitZero(ref sc.PortRecv, tc);
@@ -758,9 +758,9 @@ public sealed partial class InternationalMarket
         int rowStamp = 0;
         Region[] dealtTmp = ClearScratch.Fit(ref sc.DealtTmp, scopeK);
         if (!thin)
-            for (int i = 0; i < nn; i++)
+            PrepNations(nations, i => {   // (1643) d3：国ごと（市場ごとに定数を書くだけ）
                 foreach (var rC in nations[i].World.Regions)
-                    foreach (var mC in rC.Markets) { mC.ClearFailLp = 0; mC.ClearPartners = null; }
+                    foreach (var mC in rC.Markets) { mC.ClearFailLp = 0; mC.ClearPartners = null; } });
 
         var sellers = sc.Sellers;
         var buyers = sc.Buyers;
@@ -1309,5 +1309,100 @@ public sealed partial class InternationalMarket
             }
         }
         sc.Release(tc, nn, gc);
+    }
+
+    // ---- (1643) 清算の前準備の配り方（行の番号を前へずらさないよう、クラスの末に置く＝:799 より後の呼び手の行を鍵にする計器の表の鍵を変えない） ----
+
+    /// <summary>(1643) 清算の前準備（StepBilateral の財のループの前）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
+    /// 0＝番号順に逐次・1＝国ごと・州ごとに並列（既定）・2＝重い順を逆にして並列・3＝逆の順に逐次（順に依るかの検査）。環境変数 POB_PARPREP（0・1・2・3）。</summary>
+    internal static int PrepMode = System.Environment.GetEnvironmentVariable("POB_PARPREP") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
+    internal static long ParallelPrepCount;   // 並列の道を通った前準備の配りの回数（試験の対照＝SettlePrepParallelTests が読む・プロセスで 1 つ）
+    [System.ThreadStatic] private static int[]? _a1Cur;   // A1Index の州ごとの詰めの位置（糸ごと＝糸をまたいで共有しない）
+    [System.ThreadStatic] private static int[]? _dropChg, _dropGeo;   // b4 の変わった行の番号（呼ぶ糸の物）
+    [System.ThreadStatic] private static List<(int user, int owner, Region r)>[]? _usesN;   // a の国ごとの通過の行（呼ぶ糸の物・国の順につなぐ）
+
+    /// <summary>(1643) 並べてよいか：日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）に加え、口が 1 か 2。</summary>
+    private static bool PrepParallel() => PrepMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On;
+
+    /// <summary>(1643) 国ごとの仕事を配る。並列なら重い国（州の数の多い順・同じなら番号の順）から 1 国ずつ空いた糸へ（口 2 は逆の順）。
+    /// 各国の仕事は自分の国の欄・自分の州の行だけを書く＝配る順は結果に入らない。逐次の口は番号の順（口 3 は逆の順）。</summary>
+    private static void PrepNations(IReadOnlyList<Simulation> nations, Action<int> body)
+    {
+        int n = nations.Count;
+        if (n > 1 && PrepParallel())
+        {
+            var order = new int[n];
+            for (int i = 0; i < n; i++) order[i] = i;
+            Array.Sort(order, (a, b) => nations[b].World.Regions.Count != nations[a].World.Regions.Count ? nations[b].World.Regions.Count.CompareTo(nations[a].World.Regions.Count) : a.CompareTo(b));
+            if (PrepMode == 2) Array.Reverse(order);
+            var part = System.Collections.Concurrent.Partitioner.Create(order, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering);
+            PrepRun(() => System.Threading.Tasks.Parallel.ForEach(part, body));
+        }
+        else if (PrepMode == 3) for (int i = n - 1; i >= 0; i--) body(i);
+        else for (int i = 0; i < n; i++) body(i);
+    }
+
+    /// <summary>(1643) 州（または表の行）ごとの仕事を配る。各州の仕事は自分の欄・自分の行だけを書く。逐次の口は番号の順（口 3 は逆の順）。</summary>
+    private static void PrepRegions(int n, Action<int> body)
+    {
+        if (n > 1 && PrepParallel())
+        {
+            if (PrepMode == 2) PrepRun(() => System.Threading.Tasks.Parallel.For(0, n, k => body(n - 1 - k)));
+            else PrepRun(() => System.Threading.Tasks.Parallel.For(0, n, body));
+        }
+        else if (PrepMode == 3) for (int t = n - 1; t >= 0; t--) body(t);
+        else for (int t = 0; t < n; t++) body(t);
+    }
+
+    /// <summary>(1643) 並列の呼びを数え、糸の中の例外を 1 つなら包まずに投げ直す（逐次の道と同じ型の例外を呼び手へ返す）。</summary>
+    private static void PrepRun(Action run)
+    {
+        System.Threading.Interlocked.Increment(ref ParallelPrepCount);
+        try { run(); }
+        catch (AggregateException ae) when (ae.InnerExceptions.Count == 1) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ae.InnerExceptions[0]).Throw(); }
+    }
+
+    /// <summary>(1643) a：国 i の州の行の始まり（州の数の累積＝逐次で付く位置と同じ）。tr の大きさを先に整える（倍にしていく＝今までと同じ伸び方）。</summary>
+    private static int[] PrepRowOffsets(IReadOnlyList<Simulation> nations, ref TrEntry[] tr)
+    {
+        int n = nations.Count; var off = new int[n + 1];
+        for (int i = 0; i < n; i++) off[i + 1] = off[i] + nations[i].World.Regions.Count;
+        while (tr.Length < off[n]) Array.Resize(ref tr, Math.Max(16, tr.Length * 2));
+        return off;
+    }
+
+    /// <summary>(1643) a：国ごとの通過の行の入れ物（空にして返す）。</summary>
+    private static List<(int user, int owner, Region r)>[] PrepUseLists(int n)
+    {
+        var a = _usesN;
+        if (a is null || a.Length < n) _usesN = a = new List<(int user, int owner, Region r)>[n];
+        for (int i = 0; i < n; i++) (a[i] ??= []).Clear();
+        return a;
+    }
+
+    /// <summary>(1643) a の後：portStart を tr の順に入れ、通過の行を国の順につなぐ（今までの入れる順と同じ）。</summary>
+    private static void PrepJoinRows(TrEntry[] tr, int tc, Dictionary<Region, double> portStart, List<(int user, int owner, Region r)> uses, List<(int user, int owner, Region r)>[] usesN, int n)
+    {
+        for (int t = 0; t < tc; t++) portStart[tr[t].r] = tr[t].r.LastPortThroughput;
+        for (int i = 0; i < n; i++) uses.AddRange(usesN[i]);
+    }
+
+    /// <summary>(1643) b4：変わった行の番号の入れ物（呼ぶ糸の物）。</summary>
+    private static int[] PrepRowList(ref int[]? buf, int n) => buf is { } b && b.Length >= n ? b : (buf = new int[Math.Max(16, n)]);
+
+    /// <summary>(1643) b4：距離・危険の表の捨て。行 a ごとに自分の行だけを書く：a が変わった→行を全て −1（geo の変わりなら st も 0）／
+    /// 変わっていない→変わった列の升だけ −1（st も同じ）。升の最後の値は今までの〈変わった行と列を塗る〉と同じ（書くのは定数だけ）。</summary>
+    private static void DropRows(double[] tab, byte[]? st, int[] chg, int nc, int[] gch, int ng, int n)
+    {
+        if (nc == 0) return;
+        var isChg = new bool[n]; for (int q = 0; q < nc; q++) isChg[chg[q]] = true;
+        var isGeo = new bool[n]; for (int q = 0; q < ng; q++) isGeo[gch[q]] = true;
+        PrepRegions(n, a =>
+        {
+            int o = a * n;
+            if (isChg[a]) Array.Fill(tab, -1.0, o, n); else for (int q = 0; q < nc; q++) tab[o + chg[q]] = -1.0;
+            if (st is null) return;
+            if (isGeo[a]) Array.Clear(st, o, n); else for (int q = 0; q < ng; q++) st[o + gch[q]] = 0;
+        });
     }
 }
