@@ -2049,12 +2049,24 @@ public sealed class World
     /// <summary>その生産者の国営持分の**棟数**＝BuiltScale ÷ 1 棟の容量（<see cref="FactoryEquipment.UnitSeats"/>＝旗 0 は <see cref="Coefficients.FactoryBuildScale"/>・1棟＝建設1回の完成）。
     /// (1602) ① 州を渡せない静的な口は置き済みとみなす（世界の口 StateUnitsOf(p)・PrivateUnitsOf(p) は州の置き済みを引く）。</summary>
     public static int StateUnits(Producer p, Coefficients c) => StateUnits(p, c, true);
-    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed), FactoryEquipment.SeatUnits(p, c, placed));
-    /// <summary>(1602) 反証の中 1：席の道（seats）の棟は切り上げで数える＝接収・置きの比・休止の廃棄で生まれる 1 棟に満たない国営の持分も 1 棟として売れる（四捨五入だと 0 棟で投げ売りが空振りする）。旗 0 の道は四捨五入のまま。</summary>
-    private static int UnitCount(double x, double unit, bool seats)
+    internal static int StateUnits(Producer p, Coefficients c, bool placed) => UnitCount(p.BuiltScale, FactoryEquipment.UnitSeats(p, c, placed), FactoryEquipment.SeatUnits(p, c, placed) && !(c.SlotWear > 0));
+    /// <summary>(1602) 反証の中 1：席の道（seats）の棟は切り上げで数える＝接収・置きの比・休止の廃棄で生まれる 1 棟に満たない国営の持分も 1 棟として売れる（四捨五入だと 0 棟で投げ売りが空振りする）。旗 0 の道は四捨五入のまま。
+    /// (1630) 旗 SlotWear（席が傷む）の席の道も四捨五入＝傷んだ棟は半棟を割った時に建て直す（切り上げだと目標 1 の工場は 0 になるまで建て直されない）。1 棟に満たない持分の売りは <see cref="StateStep"/> が受け持つ。</summary>
+    private static int UnitCount(double x, double unit, bool ceil)
         => unit > 1e-9
-            ? (seats ? (int)Math.Ceiling(x / unit - 1e-9) : (int)Math.Round(x / unit, MidpointRounding.AwayFromZero))
+            ? (ceil ? (int)Math.Ceiling(x / unit - 1e-9) : (int)Math.Round(x / unit, MidpointRounding.AwayFromZero))
             : (x > 1e-9 ? 1 : 0);
+    /// <summary>(1630) 国営の目標の 1 歩の向き：+1＝建てる・−1＝1 棟売る・0＝動かない。旗 SlotWear の席の道は〈目標の席（目標×1 棟の席）に近づく時だけ動く〉＝差が動きの半分（建て＝1 棟・売り＝1 棟と持分の小さい方）より大きい時だけ。
+    /// 建てる側は棟（四捨五入）＜目標と同じ。売る側は 1 棟に満たない持分も目標 0 なら売る（(1602) の切り上げの理由を保つ）。それ以外の道は棟と目標の大小のまま。席が NaN なら比較が偽＝動かない。</summary>
+    private int StateStep(Producer p, Region r)
+    {
+        bool placed = r.SlotsPlaced;
+        if (!(Coef.SlotWear > 0) || !FactoryEquipment.SeatUnits(p, Coef, placed)) return Math.Sign(p.StateTarget - StateUnits(p, Coef, placed));
+        double u = FactoryEquipment.UnitSeats(p, Coef, placed), b = p.BuiltScale, e = p.StateTarget * u - b;
+        if (e > 0.5 * u) return 1;
+        if (-e > 0.5 * Math.Min(u, b)) return -1;
+        return 0;
+    }
     public int StateUnitsOf(Producer p) => StateUnits(p, Coef, PlacedOf(p));
     internal int StateUnitsOf(Producer p, Region r) => StateUnits(p, Coef, r.SlotsPlaced);
     /// <summary>(1602) 反証の低 6：州を渡さない世界の口（App・Display・Runner・計器）も、その生産者の州の置き済みを引く＝カウンター（州を渡す口）と同じ棟数（棟数の式を 2 つ持たない）。
@@ -2070,7 +2082,7 @@ public sealed class World
     /// 〔履歴 World.cs#294〕
     /// </summary>
     public static int PrivateUnits(Producer p, Coefficients c) => PrivateUnits(p, c, true);
-    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed), FactoryEquipment.SeatUnits(p, c, placed));
+    internal static int PrivateUnits(Producer p, Coefficients c, bool placed) => UnitCount(Math.Max(0, p.Scale - p.BuiltScale), FactoryEquipment.UnitSeats(p, c, placed), FactoryEquipment.SeatUnits(p, c, placed) && !(c.SlotWear > 0));
     public int PrivateUnitsOf(Producer p) => PrivateUnits(p, Coef, PlacedOf(p));
     internal int PrivateUnitsOf(Producer p, Region r) => PrivateUnits(p, Coef, r.SlotsPlaced);
 
@@ -2125,14 +2137,14 @@ public sealed class World
     /// 着工ゲートから組み立てて必ず表示する＝「下げたのに動かない」を無言にしない）。</summary>
     private bool StepStateTarget(int regionIndex, Producer p)
     {
-        int units = StateUnitsOf(p, Regions[regionIndex]);
-        if (p.StateTarget > units)
+        int step = StateStep(p, Regions[regionIndex]);
+        if (step > 0)
         {
             // 着工できない意志が残ると、未達の意志（pendingWill）が永久に州を止める（AI の着工・全国目標の展開）。〔履歴 World.cs#297〕
-            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = units; return false; }
+            if (!(Discovery.Gate(Regions[regionIndex], p) > 0)) { p.StateTarget = StateUnitsOf(p, Regions[regionIndex]); return false; }
             return p.ConstructionLeft <= 0 && BuildFactory(regionIndex, p.GoodId);
         }
-        if (p.StateTarget < units) return SellFactory(regionIndex, p.GoodId);
+        if (step < 0) return SellFactory(regionIndex, p.GoodId);
         return false;
     }
 
@@ -2155,7 +2167,7 @@ public sealed class World
             foreach (var p in r.Producers)
             {
                 if (anyNat && Nationalization.IsNationalized(p.GoodId, r.NationalizedMask)) Seize(r, p, suppress, capitalPower);
-                if (p.StateTarget != StateUnitsOf(p, r)) StepStateTarget(ri, p);
+                if (StateStep(p, r) != 0) StepStateTarget(ri, p);
                 // EconomyStep では既に1円も効いていない（subEff=0）＝挙動は不変で、残るのは**記録の嘘**だけ   （押していない補助金が払い下げの瞬間に復活する）。〔履歴 World.cs#298〕
                 if (p.SubsidyRate.Value > 0 && StateProfitShare(p) >= 1.0) p.SubsidyRate = default;
             }

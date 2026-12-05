@@ -82,7 +82,7 @@ internal static class FactoryEquipment
         return u > 1e-9 ? u : c.FactoryBuildScale;
     }
 
-    /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。</summary>
+    /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。(1630) 旗 SlotWear なら四捨五入。</summary>
     internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && c.FactorySlots > 0 && c.RecipeEquipment > 0 && Eligible(p);
 
     /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
@@ -159,7 +159,7 @@ internal static class FactoryEquipment
     internal static double SeatsOfBundles(Coefficients c, double bundles) => bundles / SlotBundleCount(c);
 
     /// <summary>(1606) ① 席の傷み・(1625) 国営の席も同じ率：Scale と BuiltScale を両方 (1−dep) 倍（器は持ち主に依らず傷む＝国営持分 BuiltScale÷Scale は保つ・BuiltScale≦Scale も保つ）。
-    /// 傷んで棟（切り上げ）が目標を下回った国営の工場は、既存の World.StepStateTargets が建て直す（置き換えの投資）。Scale が正でない・NaN の個体は触らない側。</summary>
+    /// 傷んで棟（(1630) 四捨五入＝半棟を割る）が目標を下回った国営の工場は、既存の World.StepStateTargets が建て直す（置き換えの投資）。Scale が正でない・NaN の個体は触らない側。</summary>
     internal static void WearSlots(Region r, double dep, long[]? cost)
     {
         var ps = r.Producers;
