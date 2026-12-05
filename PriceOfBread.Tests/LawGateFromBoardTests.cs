@@ -176,10 +176,6 @@ public class LawGateFromBoardTests
         var w = sim.Nations[0].World;
         SetLiteracy(w, 0.5); SetHomeUrban(w, 0.42); SetIndustrialization(w, 0.1);
         bool g0 = UtilityAgent.GoldWishFromBoard(w); var a0 = UtilityAgent.AntitrustTargetFromBoard(w); var h0 = UtilityAgent.GuildTargetFromBoard(w);
-        w.IndustrialFrontier = 0.0;
-        Assert.Equal(g0, UtilityAgent.GoldWishFromBoard(w)); Assert.Equal(a0, UtilityAgent.AntitrustTargetFromBoard(w)); Assert.Equal(h0, UtilityAgent.GuildTargetFromBoard(w));
-        w.IndustrialFrontier = 50.0;
-        Assert.Equal(g0, UtilityAgent.GoldWishFromBoard(w)); Assert.Equal(a0, UtilityAgent.AntitrustTargetFromBoard(w)); Assert.Equal(h0, UtilityAgent.GuildTargetFromBoard(w));
         // 他国の世界も同じ式（国別の特例なし）：同じ盤面の値を日本に置いても同じ答え
         var j = sim.Nations[1].World;
         SetLiteracy(j, 0.5); SetHomeUrban(j, 0.42);

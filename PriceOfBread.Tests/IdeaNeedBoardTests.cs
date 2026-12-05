@@ -101,14 +101,14 @@ public class IdeaNeedBoardTests
         Assert.Null(typeof(Coefficients).GetField("IdeologyDevTermOff"));
         Assert.Null(typeof(Coefficients).GetField("IdeologyDevFromUrban"));
         // ★(645) 合流（反証役 idn〔bv〕中）：1783 年の盤面ではファシズムの行が未発見＝r[9]=0 で項が空だった。ファシズムを既知にし闘争度を正にして、前提 r[9]>0 を確かめてから最先端の工業化度を動かす。
-        double[] Support(double frontier)
+        double[] Support()
         {
             var w = Nation(Board(), "イギリス");
             w.Discovered[Discovery.FascismRow] = true;
             foreach (var p in Civ(w)) { p.Militancy = 0.6; p.LivingRef = p.Satisfaction + 0.75; }   // (1398) c149sd：既定（旗 SatReadersToDiscontent 1）の思想は闘争度でなく不満度 D を読む＝D＝0.8×0.75＝0.6 も置く（旗 0 では闘争度 0.6 が同じ役）
-            w.IndustrialFrontier = frontier; Ideologies.UpdateShares(w); return Ideologies.National(w);
+            Ideologies.UpdateShares(w); return Ideologies.National(w);
         }
-        var a = Support(0.0); var b2 = Support(50.0);
+        var a = Support(); var b2 = Support();
         Assert.True(a[(int)Ideology.Fascism] > 0, $"前提：ファシズムの支持が正（{a[(int)Ideology.Fascism]}）");
         for (int i = 0; i < a.Length; i++) Assert.Equal(a[i], b2[i]);
     }

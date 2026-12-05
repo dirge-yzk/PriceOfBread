@@ -37,7 +37,7 @@ public sealed partial class InternationalMarket
         => System.Math.Max(0, 1.0 - c.IsolationExportWeight * System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
     private const int RolloverGuardMax = 400;
     public double[][]? PairFlowQ;
-    public double[][]? LastPairFlow;
+    // 〔(1652) LastPairFlow は読み手が無いので消した〕
     public double[]? DiscoveryGoodFlowQ;
     [System.NonSerialized] private int[][]? _discCarriers, _discRowsByCarrier;
     internal int[][] DiscoveryCarriers(IReadOnlyList<Simulation> nations, Coefficients c)
