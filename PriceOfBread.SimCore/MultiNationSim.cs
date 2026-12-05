@@ -262,7 +262,7 @@ public sealed class MultiNationSim
                             if (aliveR.Contains(capital))
                             {
                                 pw.SecedingRegion = capital;
-                                Diplomacy.Log.Add($"{pw.Year} {parentPw.Name}の政府は{pw.Regions[0].Name}へ移った（首都{capital.Name}は{rebelPw.Name}の手に）");
+                                Diplomacy.Log.On?.Add(EventForm.GovernmentFled, pw.Year, [EventRef.Actor(parentPw), EventRef.Place(pw.Regions[0]), EventRef.Place2(capital), EventRef.Target(rebelPw)]);
                             }
                             Diplomacy.DeclareCivilWar(parentPw, rebelPw, rebelPolity, _coef);
                         }
@@ -966,7 +966,7 @@ public sealed class MultiNationSim
                     Diplomacy.PendingReintegrations.Add((par2, rp2, false, pw2.Polity));
                     (peaceful ??= []).Add(rp2);
                     rw2.RumpParentName = "";   // 二重予約の防止
-                    Diplomacy.Log.Add($"{pw2.Year} {rp2.Name}は立ち行かず{par2.Name}へ平和的に復帰した");
+                    Diplomacy.Log.On?.Add(EventForm.RumpReturned, pw2.Year, [EventRef.Actor(rp2), EventRef.Target(par2)]);
                 }
             }
         if (Diplomacy.PendingReintegrations.Count == 0) return;
@@ -1043,7 +1043,7 @@ public sealed class MultiNationSim
         {
             rebelP.IsPlayer = false; parentP.IsPlayer = true;
             Nations[pi].SetAgent(new NullAgent());
-            Diplomacy.Log.Add($"{pw.Year} {rebelP.Name}は{parentP.Name}へ再併合された＝操作国は{parentP.Name}");
+            Diplomacy.Log.On?.Add(EventForm.Reabsorbed, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)]);
         }
         Diplomacy.RemovePower(rebelP, _coef);   // 反乱国が巻き込まれていた第三国との戦争も EndWar を通して終わる＝終戦の記録が残る
         CostLedger.AddInto(_costDeparted ??= new long[CostLedger.Count], Nations[ri].World.CostOrNull);   // 計算量の台帳：消える国の件数を受け皿へ（診断・軌道に触れない）
@@ -1052,10 +1052,10 @@ public sealed class MultiNationSim
         if (Market.PairFlowQ is { } pfq && ri < pfq.Length)
             Market.PairFlowQ = pfq.Where((_, a) => a != ri).Select(row => row.Where((_, b) => b != ri).ToArray()).ToArray();
         Diplomacy.Log.Add(!rebelWon
-            ? $"{pw.Year} {parentP.Name}が{rebelP.Name}を再併合＝内戦の傷跡だけが残った{spentName}"
+            ? EventForm.ReabsorbedAfterWar
             : rebelPolity != polityBefore
-            ? $"{pw.Year} {rebelP.Name}が{parentP.Name}を制した＝{PlayText.PolityRegimeJa(rebelPolity)}の下で再統一"
-            : $"{pw.Year} {rebelP.Name}の要求が通り{parentP.Name}へ再統一");
+            ? EventForm.ReunifiedUnderRegime
+            : EventForm.ReunifiedByDemand, pw.Year, [EventRef.Actor(rebelP), EventRef.Target(parentP)], spentName, PlayText.PolityRegimeJa(rebelPolity));
     }
 
     // 疫病の国家間伝播（B-4）：感染国（EpidemicActiveYears>0）から、近接（首都距離＝陸路）と交易接触（両国の交易開放度の積＝海路の港）で、未感染国へ年次で飛び火。
@@ -1150,7 +1150,7 @@ public sealed class MultiNationSim
                 }
             }
             // 「データが無い＝不発」を保証する安全弁。〔履歴 MultiNationSim.cs#125〕
-            if (cost > 1e-9 && cp.BuildProgress >= cost) { cp.IsOpen = true; Diplomacy.Log.Add($"{year} {cp.Name}が開通（{(cp.Owner is { } o ? o.Name + "が扼す" : "中立")}）"); }
+            if (cost > 1e-9 && cp.BuildProgress >= cost) { cp.IsOpen = true; Diplomacy.Log.On?.Add(cp.Owner is not null ? EventForm.CanalOpenedHeld : EventForm.CanalOpenedNeutral, year, [EventRef.Actor(cp.Owner)], cp.Name); }
         }
 
         // 通行料：開通済みの咽喉の利用国から扼者の国庫へ（迂回より安い＝使う方が得）。〔履歴 MultiNationSim.cs#126〕

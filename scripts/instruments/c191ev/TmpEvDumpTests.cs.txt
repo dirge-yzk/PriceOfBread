@@ -1,0 +1,27 @@
+using System;
+using System.IO;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+// (1635) 使い捨て：記録を入れた走りの出来事の記録の全行を書く（旧の木と新の木で突き合わせる・コミットしない）
+public class TmpEvDumpTests
+{
+    [Fact]
+    public void Dump()
+    {
+        string outDir = Environment.GetEnvironmentVariable("POB_EVDUMP") ?? throw new InvalidOperationException("POB_EVDUMP");
+        string seeds = Environment.GetEnvironmentVariable("POB_EVSEEDS") ?? "1,2";
+        int quarters = int.Parse(Environment.GetEnvironmentVariable("POB_EVQ") ?? "160");
+        foreach (var sd in seeds.Split(','))
+        {
+            ulong seed = ulong.Parse(sd);
+            var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+            foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+            sim.StartWarmup();
+            for (int q = 0; q < quarters; q++) sim.StepQuarter();
+            File.WriteAllLines(Path.Combine(outDir, $"log_s{seed}.txt"), sim.Diplomacy.Log.ToArray());
+            File.WriteAllText(Path.Combine(outDir, $"sum_s{seed}.txt"), $"lines={sim.Diplomacy.Log.Count} year={sim.Nations[0].World.Year}\n");
+        }
+    }
+}

@@ -75,7 +75,7 @@ public static class Factions
                     big.Rejections = System.Math.Max(big.Rejections, small.Rejections);
                     small.Cohesion = 0;
                     merged.Add(big); merged.Add(small);
-                    w.LogAdd($"{w.Year} {DisplayName(small)}が{DisplayName(big)}に合流した");
+                    w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));
                 }
         }
         if (Instruments.On) { Instruments.Facfloor2Observe(w); }   // facfloor2_s

@@ -68,7 +68,7 @@ public static class CrownParliament
             {
                 w.Crown = CrownForm.None;
                 Instruments.CrownSourceIfOn(w, 4);
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}の議会が王冠を廃した");
+                w.LogAdd(EventForm.CrownAbolished, w.Year, [EventRef.Actor(w.SelfPower)]);
             }
             if (w.Seizure == SeizureForm.None)
             {
@@ -85,9 +85,9 @@ public static class CrownParliament
                         if (fromBelow && mil >= tension / Diplomacy.TensionMax)
                         {
                             w.ParliamentControl = System.Math.Max(w.ParliamentControl, c.ConstitutionalControlFloor);
-                            w.LogAdd($"{w.Year} {w.SelfPower?.Name}の幕府が倒れ議会が開かれた");
+                            w.LogAdd(EventForm.ShogunateToParliament, w.Year, [EventRef.Actor(w.SelfPower)]);
                         }
-                        else w.LogAdd($"{w.Year} {w.SelfPower?.Name}の幕府が倒れ親政に復した");
+                        else w.LogAdd(EventForm.ShogunateToDirectRule, w.Year, [EventRef.Actor(w.SelfPower)]);
                     }
                 }
             }
@@ -100,7 +100,7 @@ public static class CrownParliament
                 w.RegimeTenureQuarters = 0;
                 w.Polity = derived;
                 Politics.RaiseFoundingInstitutions(w, allowRevoke: true);
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}の統治が変わった（{PlayText.PolityRegimeJa(derived)}）");
+                w.LogAdd(EventForm.GovernanceChanged, w.Year, [EventRef.Actor(w.SelfPower)], PlayText.PolityRegimeJa(derived));
             }
         }
 

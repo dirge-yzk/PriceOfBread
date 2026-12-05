@@ -90,7 +90,7 @@ public static class Privileges
             {
                 double anger = c.PrivilegeStripMilitancy * Strength(w, c, k);
                 foreach (var p in w.AllPops()) if (HeldBy(k, p.ClassId) && !p.IsSoldier) p.Militancy = System.Math.Min(1.0, p.Militancy + anger);
-                w.LogAdd($"{w.Year} {Names[k]}の剥離＝受益層の怒り+{anger:F2}");
+                w.LogAdd(EventForm.PrivilegeStripped, w.Year, [EventRef.Scope(w.SelfPower)], Names[k], anger);
             }
             w.PrivilegeLastActive[k] = active;
             if (w.PrivilegeHeldYears[k] < 0) w.PrivilegeHeldYears[k] = active ? c.DominanceMatureYears : 0;

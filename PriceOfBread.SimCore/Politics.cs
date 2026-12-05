@@ -367,7 +367,7 @@ public static class Politics
             if (RaiseRevolt(w, w.Regions[0], attractor))
             {
                 if (Instruments.On) Instruments.CoupRoute(w, 3);
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}の首都{w.Regions[0].Name}で蜂起＝政府は首都を出て戦う（内戦）");
+                w.LogAdd(EventForm.CapitalRising, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(w.Regions[0])]);
                 return;
             }
         }
@@ -527,13 +527,13 @@ public static class Politics
         if (RaiseRevolt(w, best.Region, target))
         {
             w.RevoltingFaction = best;
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が蜂起し{best.Region.Name}に拠って立った（内戦）");
+            w.LogAdd(EventForm.FactionRose, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(best.Region)], Factions.DisplayName(best));
             return;
         }
         bool won = FactionStrength(w, c, best) > coerce + LoyalistMilitia(w, c, best);
         w.LogAdd(won
-            ? $"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が蜂起し政府が屈した"
-            : $"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}の蜂起が鎮圧された");
+            ? EventForm.RevoltWon
+            : EventForm.RevoltCrushed, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
         SettleRevolt(w, c, won, target, best, best.Region.Pops);
     }
 
@@ -553,7 +553,7 @@ public static class Politics
             if (w.PendingFactionCrisis is { } prev && !ReferenceEquals(prev, best)) { prev.CrisisDemands = null; prev.CrisisDemandPos = null; }
             w.PendingFactionCrisis = best;
             RecordCrisisDemands(w, best);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が要求を掲げた（{w.PendingFactionCrisisDemands}）");
+            w.LogAdd(EventForm.DemandsRaised, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best), w.PendingFactionCrisisDemands);
             return;
         }
         int moved = CrisisDemandsMoved(w, best);
@@ -561,14 +561,14 @@ public static class Politics
         {
             best.Rejections = 0;
             RecordCrisisDemands(w, best);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(best)}の要求を法で受け入れた");
+            w.LogAdd(EventForm.DemandsLegislated, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
             return;
         }
         if (moved == 2)
         {
             best.Rejections += 1;
             RecordCrisisDemands(w, best);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(best)}へ別の軸で譲歩した（本丸の要求は通っていない）");
+            w.LogAdd(EventForm.ConcededOtherAxis, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
             return;
         }
         ClearFactionCrisis(w);
@@ -678,7 +678,7 @@ public static class Politics
         w.MandateSpentNew += spend;
         foreach (var p in f.Region.Pops) if (p.IsCommoner) p.Militancy *= c.ReformMilitancyRelief;
         Instruments.LawstepSideEnd(w, 4);
-        w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(f)}の要求をのんだ");
+        w.LogAdd(EventForm.DemandsAccepted, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(f));
     }
 
     internal static int ApplyDemand(World w, Coefficients c, PolicyAxis a, bool inc, int n)
@@ -796,12 +796,12 @@ public static class Politics
             double legBeforeRevolt = w.Legitimacy;
             w.Legitimacy = Math.Max(0, w.Legitimacy - c.RevoltSuppressLegitCost);
             w.Explain?.Add("Legitimacy", "一揆鎮圧の流血(ストック正統性への傷)", w.Legitimacy - legBeforeRevolt);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{worst.Name}の一揆を鎮圧（死者{dead:F0}）");
+            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], dead);
         }
         else
         {
             ConcedeToRevolt(w, c, worst);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{worst.Name}の一揆に譲歩");
+            w.LogAdd(EventForm.RevoltConceded, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)]);
         }
     }
 
@@ -954,7 +954,7 @@ public static class Politics
         {
             (w.PendingSecessionWars ??= []).AddRange(go);
             w.HadSecession = true;
-            foreach (var r3 in go) w.LogAdd($"{w.Year} {r3.Name}が{w.SelfPower?.Name}からの独立を求めて立った（分離独立戦争）");
+            foreach (var r3 in go) w.LogAdd(EventForm.SecessionRose, w.Year, [EventRef.Place(r3), EventRef.Actor(w.SelfPower)]);
         }
     }
 

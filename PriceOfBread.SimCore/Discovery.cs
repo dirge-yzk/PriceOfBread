@@ -793,7 +793,7 @@ public static class Discovery
             if (ro is not null) Instruments.DiscoveryEvent(w, row, terms[row], ro[row]);
             if (eo is not null && !double.IsNaN(eo[row])) Instruments.EngineerRow("E", w, row, eo[row], terms[row].Tech, false, terms[row].Need, ro![row]);
             if (eo is not null && !double.IsNaN(eo[row])) Instruments.ClockOpened(w, row, eo[row], view?.WorldAdvLabor ?? double.NaN);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name ?? w.Region.Name}が{Catalog.Discoveries[row].Name}を発見");
+            w.LogAdd(EventForm.Discovered, w.Year, [EventRef.ActorOf(w)], Catalog.Discoveries[row].Name);
         }
         if (book is not null && dem is not null)
             foreach (var r in w.Regions)
@@ -876,7 +876,7 @@ public static class Discovery
     {
         var site = Catalog.Sites[p.SiteRow];
         p.SiteFound = true;
-        string gname = Catalog.Goods[site.Good].Name, who = w.SelfPower?.Name ?? w.Region.Name;
+        string gname = Catalog.Goods[site.Good].Name;
         double siteCostDiv = System.Array.IndexOf(r.Resources, p.GoodId) < 0 ? Simulation.ResourceEndowment(p.GoodId) * c.ResourceEndowmentScale : 1.0;
         if (site.Kind == Catalog.SiteKind.Deposit)
         {
@@ -884,8 +884,8 @@ public static class Discovery
             if (p.Scale < 1.0) p.Scale = 1.0;
             if (r.MineralDepositInitial > 0)
                 r.MineralDeposit += c.BonanzaDepositYears * r.MineralDepositInitial / System.Math.Max(1e-9, c.DepositYearsAtBirth);
-            w.LogAdd($"{w.Year} {r.Name}で{gname}の大鉱脈が見つかった（{who}）");
+            w.LogAdd(EventForm.Bonanza, w.Year, [EventRef.Place(r), EventRef.ActorOf(w)], gname);
         }
-        else { Simulation.DivideCostByEndowment(p, siteCostDiv, c); w.LogAdd($"{w.Year} {r.Name}で{gname}の植林が始まった（{who}）"); }
+        else { Simulation.DivideCostByEndowment(p, siteCostDiv, c); w.LogAdd(EventForm.Plantation, w.Year, [EventRef.Place(r), EventRef.ActorOf(w)], gname); }
     }
 }

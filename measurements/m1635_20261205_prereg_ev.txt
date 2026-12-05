@@ -1,0 +1,183 @@
+(1635) c191ev 事前登録：出来事の記録に参照〈役・種類・id〉の可変の並びと文の型の表を持たせる（A055・恒等の線）
+枝 c191ev（origin/main 66e2cde5c から）・worktree D:/PoB_work/wt_c191ev・使い捨て D:/PoB_work/c191ev_work・隔離ビルド D:/PoB_work/c191ev_art
+形の種類：恒等（世界を変えない・今の文の字は 1 字も変えない）。尾でも入口でもない。
+書いたモデル：Claude Opus 5.5。この文は AI の推奨〈AI の推奨・確認待ち〉で、作者の言葉は「」の中だけ。
+台帳 A055（〈AI の推奨・確認待ち〉）・画面の側の要望 D:/PoB_work/spd_1128/a055_event_refs_ui_req_1205.md（5 項）。
+
+━━ [1] 恒等の線・予言 0 ━━
+- 世界（お金・人口・値段・計器の全表・.cost）は 1 ビットも変えない。予言：合流の腕 Z（段 2・全表・PRUNE=0・POB_PARCLOSE=1・fd を入れる前の木）で〈判定: 恒等〉。差の行 0。
+- 出来事の文（Diplomacy.Log の this[i]・World.PendingLog の各行）は今の $"…" と同じ字。予言：差 0。
+  腕 Z は lean（記録を切る）なので文の字は見ない＝文の字は下の (a) の試験と [3] の使い捨ての突き合わせ（旧の木と新の木で記録を入れた走りの全行）で見る。
+- 浮動小数の順序が変わる所：0 か所（算術の式は 1 つも書き換えない。値の引数は旧の穴の式をそのまま写す＝`depth + 1`・`Math.Abs(delta)` を含め式の字は同じ）。紙の台本の食い違いの数：0（書き換えた式が無い）。
+- 評価の時が変わる所（結果は変えない＝全て読むだけの式）：
+  * 旧の補間の入口（Log.Add($"…")＝記録を切ると穴の式を評価しない）は `Log.On?.Add(…)` へ＝記録を切ると参照も値の引数も評価しない（同じ）。
+  * 旧で文字列の連結か三項だった行（Diplomacy.cs:1566・1627・1642・2599〜2601、MultiNationSim.cs:1054〜1058）は旧も記録を切っても評価していた＝`Log.Add(…)`（評価する・文は作らない）。
+  * Diplomacy.cs:2564 は旧の補間の入口だったが `Log.Add(…)`（評価する）へ：次の行が cwParent を ! なしで読む＝null の流れの解析が旧の `cwParent!.Name` の参照外しに頼っていた。評価する式は cwRebel・cwParent の Id と Name の読みだけ。
+  * 三項の片側でだけ評価していた式を両側で評価する：MultiNationSim.cs:1058 の PlayText.PolityRegimeJa（switch だけの純関数）と spentName（既にある局所）・Fiscal.cs:301 の coverage と c.GoldCoverMin（局所と係数の読み）・Diplomacy.cs:2742 の string.Join("/", captNames)（captNames は常に new した List）。
+  * Discovery.cs:879 の局所 who を消し、887・889 で EventRef.ActorOf(w)（同じ式 w.SelfPower?.Name ?? w.Region.Name の読み）へ。
+  * World の溜め（PendingLog）は旧も常に文字列を作っていた＝今も常に記録を作る（記録を切った試合で文を作らない最適化はこの線に入れない＝評価の時を変えないため）。
+- セーブ：SaveGame は全欄を反射で書く＝旧も EventLog._items（文字列の並び）と World.PendingLog を書いていた。新は EventLog._records（EventRecord の並び）。名と型が変わる＝旧版との互換は要らない（作者の決まり）。同じ版の往復は (e) の試験と savetest。
+  指示の〈SaveGame は記録を保存しない（今と同じに保つ）〉は今の木と食い違う（今の木は保存している）＝今と同じ〈保存する〉に保つ。
+
+━━ [2] 足す物・消す物・残す物 ━━
+足す（新しいファイル PriceOfBread.SimCore/EventRecord.cs）：
+- EventKind（14：War・Peace・Alliance・Territory・Dependency・Independence・Unrest・Regime・Parliament・Finance・Economy・Discovery・Disaster・Other）＝画面が分類の絵を選ぶ鍵（少ない固定の一覧）。
+- EventRole（Actor・Target・Third・Place・Place2・Scope）。Scope は文に印の無い〈起きた国〉（Factions・Privileges・Simulation の州の行＝絞り込みのため）。
+- EventRefKind（Power・Region）・EventRef（役・種類・id・名＝出来事の時点の写し・FlagKey＝国の名＝App の FlagIcons.Of が引く鍵と同じ）。
+  州も名を持つ：Region.Id は国の中の番号で分離のたびに振り直る（MultiNationSim.cs:351）＝地図の座標の鍵は名（places.json の name）。指示の〈州は id だけ〉から外れる＝報告の先頭に名乗る。
+- EventRecord（Form・Kind・Year・Refs・Args・Text）・EventForm（型の鍵 78＝Plain＋77）・EventForms.Table（文の型の表 1 つ）。
+- EventLog に Records・On・Add(EventForm, year, refs, params args)・Add(EventRecord)・Clear（EventLogLine.cs の partial）。
+変える：EventLog の器（Diplomacy.cs:197〜207・行の数は同じ 11 行）＝List<string> _items → List<EventRecord> _records。this[i] は Records[i].Text。
+       World.PendingLog（World.cs:1077）＝List<string> → EventLog（名は同じ・IReadOnlyList<string>・Clear を持つ＝試験の読み手 l.Contains・Count(…)・Clear() はそのまま通る）。
+       World.LogAdd（World.cs:1089）＝LogAdd(string) → LogAdd(EventForm, year, refs, params args)。FlushLog（World.cs:1093）は記録を国の順のまま流す（pc の並列の締めの上）。
+消す：EventLog._items（読み手＝SaveGame の反射だけ）・World.LogAdd(string)（読み手：SimCore の書き手 29 行だけ・App/Runner/Display/Tests/scripts 0）・Discovery.cs:879 の局所 who。
+残す：EventLog.Add(string)（App GameViewModel.Popups.cs:90 が補間で書く＝Add(ref LogLine) に結び付く）・Add(ref LogLine)（Sq1594FastPathTests が機構を見張る）・IReadOnlyList<string>（App Refresh.cs:244・GameViewModel.cs:289、Runner PlayHarness.cs:96・:470、Program.cs:358〜:510 の Contains の数え）。
+読み手の grep（命令：git grep -n -E 'PendingLog|LogAdd\(|\.Log\b' -- PriceOfBread.App PriceOfBread.Runner PriceOfBread.Display PriceOfBread.Tests scripts measure.sh・Math.Log を除く）：
+  App 3 行（上の 3 つ）・Runner 12 行・Display 0・Tests 23 ファイル（どれも文字列としての読み＝l.Contains・Count・Clear・Enabled＝型を変えても字のまま通る）・scripts 2 ファイル（Enabled=false だけ）・POB_COEF の名 0・SaveGame の名の表 0（反射）。
+他の線との重なり（㉞）：
+- c191fd：World.cs :2040〜:2215・SelfPlay.cs・InstrumentsAiBuild.cs・Coefficients.p04_trade.cs。この線の World.cs の行は 1064・1077・1089・1093 だけ＝重ならない。SelfPlay.cs に書き手は無い（grep 0）。
+- c191zh：docs/機能の台帳.md の S22-H039・H041 の 2 行。この線は docs に触れない（実装ログ・00一覧も書かない＝合流が書く）。
+- WriterRatchetTests・DormantIdentityTests・Coefficients.cs・Instruments.cs：触らない。
+
+━━ 書き手の表（git grep -n -E 'Log\.Add\(|LogAdd\(' -- 'PriceOfBread.SimCore/*.cs'＝66e2cde5c で 71 行＝書き手 68 行＋EventLogLine.cs の注 1・World.cs の定義 2） ━━
+置き換えの台本：scripts/instruments/c191ev/spec_ev.py（行・旧の字・新の字）＋edit_log.py（1 行を 1 行で・各行の CR を保つ・バイトで読み書き）。表は table_ev.py が作る。
+列：ファイル:行・型の鍵・種類・呼び方（lazy＝Log.On?.Add・eager＝Log.Add・World＝LogAdd）・参照・値の引数・型の文
+ Diplomacy.cs:496｜Renamed｜Regime｜lazy(On?)｜refs=Of,Of｜args=-｜{Year} {Actor}が{Target}の成立を宣言した
+ Diplomacy.cs:1293｜DependencyDefected｜Dependency｜lazy(On?)｜refs=Actor,Target｜args=Politics.AvgMassMilitancy(d.Nation), d.Military, hold｜{Year} {Actor}が{Target}への従属から離反（闘争度{0:F2}・軍{1:F1}＞抑え{2:F1}）
+ Diplomacy.cs:1321｜AllianceBroken｜Alliance｜lazy(On?)｜refs=Actor,Target｜args=Tension(a, b)｜{Year} {Actor}と{Target}の同盟が破棄（緊張{0:F0}）
+ Diplomacy.cs:1417｜Submitted｜Dependency｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}に屈服（緊張緩和）
+ Diplomacy.cs:1527｜WarDeclared｜War｜lazy(On?)｜refs=Actor,Target｜args=Tension(a, b)｜{Year} {Actor}×{Target} 開戦（緊張{0:F0}）
+ Diplomacy.cs:1554｜SuzerainJoined｜War｜lazy(On?)｜refs=Actor,Target,Third｜args=-｜{Year} {Actor}が宗主として参戦→{Target}（{Third}を防衛）
+ Diplomacy.cs:1566｜SecessionWar｜Independence｜eager(Log.Add)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}からの独立を宣言＝分離独立戦争
+ Diplomacy.cs:1566｜CivilWarBegan｜War｜eager(Log.Add)｜refs=Actor,Target｜args=-｜{Year} {Target}で内戦＝{Actor}が地図の上に立った
+ Diplomacy.cs:1627｜CallDeclinedHopeless｜Alliance｜eager(Log.Add)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}の参戦要請を見送り（勝ち目がない）
+ Diplomacy.cs:1627｜CallDeclinedCrisis｜Alliance｜eager(Log.Add)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}の参戦要請を見送り（国難）
+ Diplomacy.cs:1642｜AllyJoinedChain｜War｜eager(Log.Add)｜refs=Actor,Target｜args=depth + 1｜{Year} {Actor}が同盟により参戦→{Target}（連鎖{0}段目）
+ Diplomacy.cs:1642｜AllyJoined｜War｜eager(Log.Add)｜refs=Actor,Target｜args=depth + 1｜{Year} {Actor}が同盟により参戦→{Target}
+ Diplomacy.cs:1656｜AllyJoined｜War｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}が同盟により参戦→{Target}
+ Diplomacy.cs:1662｜CallRefused｜Alliance｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}の参戦要請を拒否（同盟の信義に傷）
+ Diplomacy.cs:1706｜UnificationWar｜War｜lazy(On?)｜refs=Actor,Target｜args=rule.NewName｜{Year} {Actor}が統一の機運={0}へ・必要州を求め{Target}に宣戦
+ Diplomacy.cs:1777｜AllianceFormed｜Alliance｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}と{Target}が防衛同盟を締結
+ Diplomacy.cs:2018｜InvadedAnnexed｜Territory｜lazy(On?)｜refs=Actor,Target｜args=n｜{Year} {Actor}が{Target}を侵略（併合・植民地+{0}）
+ Diplomacy.cs:2024｜InvadedSubmitted｜Dependency｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}に屈服し属国化（侵略）
+ Diplomacy.cs:2029｜InvasionResisted｜War｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}の侵略に抗して開戦
+ Diplomacy.cs:2040｜ColonyAbsorbed｜Territory｜lazy(On?)｜refs=Actor｜args=col.Name｜{Year} {0}は{Actor}が既に州として保有＝住民は州へ
+ Diplomacy.cs:2107｜Mediated｜Peace｜lazy(On?)｜refs=Actor,Target,Third｜args=-｜{Year} {Third}の調停で{Actor}と{Target}が矛を収めた
+ Diplomacy.cs:2120｜MediationRefused｜War｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}が{Target}の調停を拒んだ
+ Diplomacy.cs:2396｜Battle｜War｜lazy(On?)｜refs=Actor,Target｜args=kind, grade, Math.Abs(delta)｜{Year} {Actor}が{Target}に{0}で{1}（戦勝点+{2:0.000}）
+ Diplomacy.cs:2556｜IndependenceMediated｜Independence｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}の独立が確定（列強の調停・{Target}からの分離）
+ Diplomacy.cs:2564｜CivilWarPartition｜Independence｜eager(Log.Add)｜refs=Actor,Of｜args=-｜{Year} {Target}の内戦は膠着のまま終わった＝分断（{Actor}が存続）
+ Diplomacy.cs:2579｜WhitePeace｜Peace｜lazy(On?)｜refs=Actor,Target｜args=s｜{Year} {Actor}×{Target} 白紙講和（戦勝点{0:+0.00;-0.00}）
+ Diplomacy.cs:2592｜IndependenceWon｜Independence｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}の独立が確定（{Target}が分離戦に敗北）
+ Diplomacy.cs:2600｜RevolutionWon｜Regime｜part｜refs=-｜args=-｜{Year} {Target}の内戦は{Actor}の勝利＝革命の成就（政体change・再統合）
+ Diplomacy.cs:2601｜CivilWarCrushed｜Peace｜part｜refs=Actor,Target｜args=-｜{Year} {Target}が内戦を鎮定＝{Actor}を再併合
+ Diplomacy.cs:2742｜VictoryColonies｜Peace｜lazy(On?)｜refs=Actor,Target｜args=sa, rep, captured, string.Join("/", captNames)｜{Year} {Actor}が{Target}に勝利（戦勝点{0:0.00}）:植民地+{2}[{3}]・賠償{1:F0}
+ Diplomacy.cs:2742｜Victory｜Peace｜lazy(On?)｜refs=Actor,Target｜args=sa, rep, captured, string.Join("/", captNames)｜{Year} {Actor}が{Target}に勝利（戦勝点{0:0.00}）:賠償{1:F0}
+ Diplomacy.cs:2764｜TreatyPortOpened｜Peace｜lazy(On?)｜refs=Actor,Target｜args=rep, absScore｜{Year} {Actor}が{Target}に条約港を開かせた（賠償{0:F0}・戦勝点{1:0.00}）
+ Diplomacy.cs:2771｜TreatyPortShare｜Territory｜lazy(On?)｜refs=Place,Actor｜args=c.ForeignRuleFromTreaty｜{Year} {Place}に{Actor}の持分+{0:P0}（外国区分）
+ Diplomacy.cs:2781｜Vassalized｜Dependency｜lazy(On?)｜refs=Actor,Target｜args=absScore｜{Year} {Actor}が{Target}を属国化（統治コスト高・戦勝点{0:0.00}）
+ Diplomacy.cs:2790｜Protectorate｜Dependency｜lazy(On?)｜refs=Actor,Target｜args=absScore｜{Year} {Actor}が{Target}を従属化（単州の同族国=併合不能のため保護国・戦勝点{0:0.00}）
+ Diplomacy.cs:2817｜RegimeImposed｜Regime｜lazy(On?)｜refs=Actor,Target｜args=absScore｜{Year} {Actor}が{Target}の政体を矯正（矯正講和・戦勝点{0:0.00}）
+ Diplomacy.cs:2834｜SuzeraintyTaken｜Dependency｜lazy(On?)｜refs=Actor,Target,Third｜args=-｜{Year} {Actor}が{Target}から{Third}の宗主権を引き継ぐ（圧勝の講和）
+ Diplomacy.cs:2980｜RegionCeded｜Territory｜lazy(On?)｜refs=Actor,Of,Place｜args=-｜{Year} {Actor}が{Target}から{Place}を州移転（領土再編）
+ World.cs:1064｜Epidemic｜Disaster｜World(LogAdd)｜refs=Place,Actor｜args=dead｜{Year} {Place}で疫病が流行（死者{0:F0}・{Actor}）
+ Discovery.cs:796｜Discovered｜Discovery｜World(LogAdd)｜refs=ActorOf｜args=Catalog.Discoveries[row].Name｜{Year} {Actor}が{0}を発見
+ Discovery.cs:887｜Bonanza｜Discovery｜World(LogAdd)｜refs=Place,ActorOf｜args=gname｜{Year} {Place}で{0}の大鉱脈が見つかった（{Actor}）
+ Discovery.cs:889｜Plantation｜Discovery｜World(LogAdd)｜refs=Place,ActorOf｜args=gname｜{Year} {Place}で{0}の植林が始まった（{Actor}）
+ Factions.cs:78｜FactionsMerged｜Unrest｜World(LogAdd)｜refs=Scope｜args=DisplayName(small), DisplayName(big)｜{Year} {0}が{1}に合流した
+ Fiscal.cs:134｜CurrencyReform｜Finance｜World(LogAdd)｜refs=Actor｜args=parity, burn｜{Year} {Actor}が通貨改革（新平価{0:F2}・焼却{1:F0}）
+ Fiscal.cs:301｜GoldSuspendedCover｜Finance｜World(LogAdd)｜refs=Actor｜args=coverage, c.GoldCoverMin｜{Year} {Actor}が兌換停止（金本位から強制離脱・正貨準備カバー率{0:P0}<{1:P0}）
+ Fiscal.cs:301｜GoldSuspendedFiscal｜Finance｜World(LogAdd)｜refs=Actor｜args=coverage, c.GoldCoverMin｜{Year} {Actor}が兌換停止（金本位から強制離脱・財政不足）
+ Formations.cs:296｜CapitalMoved｜Regime｜lazy(On?)｜refs=Actor,Place｜args=-｜{Year} {Actor}が{Place}へ遷都
+ MultiNationSim.cs:265｜GovernmentFled｜War｜lazy(On?)｜refs=Actor,Place,Place2,Target｜args=EventRef.Place2(capital), EventRef.Target(rebelPw)]｜{Year} {Actor}の政府は{Place}へ移った（首都{Place2}は{Target}の手に）
+ MultiNationSim.cs:969｜RumpReturned｜Territory｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}は立ち行かず{Target}へ平和的に復帰した
+ MultiNationSim.cs:1046｜Reabsorbed｜Territory｜lazy(On?)｜refs=Actor,Target｜args=-｜{Year} {Actor}は{Target}へ再併合された＝操作国は{Target}
+ MultiNationSim.cs:1055｜ReabsorbedAfterWar｜Territory｜part｜refs=-｜args=-｜{Year} {Target}が{Actor}を再併合＝内戦の傷跡だけが残った{0}
+ MultiNationSim.cs:1057｜ReunifiedUnderRegime｜Regime｜part｜refs=-｜args=-｜{Year} {Actor}が{Target}を制した＝{1}の下で再統一
+ MultiNationSim.cs:1058｜ReunifiedByDemand｜Territory｜part｜refs=Actor,Target｜args=spentName, PlayText.PolityRegimeJa(rebelPolity)｜{Year} {Actor}の要求が通り{Target}へ再統一
+ MultiNationSim.cs:1153｜CanalOpenedHeld｜Economy｜lazy(On?)｜refs=Actor｜args=cp.Name｜{Year} {0}が開通（{Actor}が扼す）
+ MultiNationSim.cs:1153｜CanalOpenedNeutral｜Economy｜lazy(On?)｜refs=Actor｜args=cp.Name｜{Year} {0}が開通（中立）
+ Parliament.cs:66｜NoConfidence｜Parliament｜World(LogAdd)｜refs=Actor｜args=-｜{Year} {Actor}で内閣不信任＝繰り上げ総選挙
+ Parliament.cs:217｜PartyFounded｜Parliament｜World(LogAdd)｜refs=Actor｜args=np.Name｜{Year} {Actor}で{0}が結党した
+ Parliament.cs:340｜ManifestoKept｜Parliament｜World(LogAdd)｜refs=Actor｜args=FactionSnapshot.DemandJa(w.ManifestoAxis, w.ManifestoIncrease)｜{Year} {Actor}の与党が公約を果たした（{0}）
+ CrownParliament.cs:71｜CrownAbolished｜Regime｜World(LogAdd)｜refs=Actor｜args=-｜{Year} {Actor}の議会が王冠を廃した
+ CrownParliament.cs:88｜ShogunateToParliament｜Regime｜World(LogAdd)｜refs=Actor｜args=-｜{Year} {Actor}の幕府が倒れ議会が開かれた
+ CrownParliament.cs:90｜ShogunateToDirectRule｜Regime｜World(LogAdd)｜refs=Actor｜args=-｜{Year} {Actor}の幕府が倒れ親政に復した
+ CrownParliament.cs:103｜GovernanceChanged｜Regime｜World(LogAdd)｜refs=Actor｜args=PlayText.PolityRegimeJa(derived)｜{Year} {Actor}の統治が変わった（{0}）
+ Politics.cs:370｜CapitalRising｜Unrest｜World(LogAdd)｜refs=Actor,Place｜args=-｜{Year} {Actor}の首都{Place}で蜂起＝政府は首都を出て戦う（内戦）
+ Politics.cs:530｜FactionRose｜Unrest｜World(LogAdd)｜refs=Actor,Place｜args=Factions.DisplayName(best)｜{Year} {Actor}で{0}が蜂起し{Place}に拠って立った（内戦）
+ Politics.cs:535｜RevoltWon｜Regime｜part｜refs=-｜args=-｜{Year} {Actor}で{0}が蜂起し政府が屈した
+ Politics.cs:536｜RevoltCrushed｜Unrest｜part｜refs=Actor｜args=Factions.DisplayName(best)｜{Year} {Actor}で{0}の蜂起が鎮圧された
+ Politics.cs:556｜DemandsRaised｜Unrest｜World(LogAdd)｜refs=Actor｜args=Factions.DisplayName(best), w.PendingFactionCrisisDemands｜{Year} {Actor}で{0}が要求を掲げた（{1}）
+ Politics.cs:564｜DemandsLegislated｜Regime｜World(LogAdd)｜refs=Actor｜args=Factions.DisplayName(best)｜{Year} {Actor}が{0}の要求を法で受け入れた
+ Politics.cs:571｜ConcededOtherAxis｜Regime｜World(LogAdd)｜refs=Actor｜args=Factions.DisplayName(best)｜{Year} {Actor}が{0}へ別の軸で譲歩した（本丸の要求は通っていない）
+ Politics.cs:681｜DemandsAccepted｜Regime｜World(LogAdd)｜refs=Actor｜args=Factions.DisplayName(f)｜{Year} {Actor}が{0}の要求をのんだ
+ Politics.cs:799｜RevoltSuppressed｜Unrest｜World(LogAdd)｜refs=Actor,Place｜args=dead｜{Year} {Actor}が{Place}の一揆を鎮圧（死者{0:F0}）
+ Politics.cs:804｜RevoltConceded｜Unrest｜World(LogAdd)｜refs=Actor,Place｜args=-｜{Year} {Actor}が{Place}の一揆に譲歩
+ Politics.cs:957｜SecessionRose｜Independence｜World(LogAdd)｜refs=Place,Actor｜args=-｜{Year} {Place}が{Actor}からの独立を求めて立った（分離独立戦争）
+ Privileges.cs:93｜PrivilegeStripped｜Regime｜World(LogAdd)｜refs=Scope｜args=Names[k], anger｜{Year} {0}の剥離＝受益層の怒り+{1:F2}
+ Simulation.cs:1344｜UnregisteredLandmass｜Other｜World(LogAdd)｜refs=Place,Scope｜args=-｜{Year} {Place}州はlandmass.json未登録＝IsPort=falseへ倒した（沈黙回避）
+ Simulation.cs:1619｜RecipeOvertook｜Economy｜World(LogAdd)｜refs=Place,Scope｜args=Catalog.Goods[g].Name, nn, oldName[g] ?? "旧製法"｜{Year} {Place}：{0}の{1}が{2}を上回った（旧設備の座礁）
+ Simulation.cs:1626｜ArtisansRuined｜Economy｜World(LogAdd)｜refs=Place,Scope｜args=Catalog.Goods[g].Name｜{Year} {Place}：{0}の職人が没落（工場化）
+ Simulation.cs:1654｜Famine｜Disaster｜World(LogAdd)｜refs=Actor｜args=World.HarvestFactor｜{Year} {Actor}が凶作に見舞われた（収穫{0:P0}）
+置き換えきれなかった行：0（6 の止める順は使わない）。
+
+━━ [3] 足す試験と、それぞれを赤にする突然変異 ━━
+新しい試験 PriceOfBread.Tests/EventRecordTests.cs（[Fact] 5 本・テストの数 +5）：
+ (a) 型の文は今の文と同じ：全ての型（77）について試験の中で国と州と値を置き、EventRecord.Make の文と、旧の $"…" をリテラルで写した文を突き合わせる。文化を 3 つ（不変・ja-JP・de-DE＝小数点がコンマ）で回す。期待値は旧の $"…" の写し（型の表から作らない＝同語反復にしない）。全ての型を 1 度は通したことを数で見る。
+ (b) 短い走り：種 1〜3 × 8 四半期（WorldData.Nations・UtilityAgent・記録を入れる）。Records.Count＝Count・Records[i].Text＝this[i]・参照の id が国と州の範囲の内・国の参照の名がその四半期の Power.Name（改名の型 Renamed を除く）・走りの後に全ての国の Name を書き換えても記録の名と文が変わらない。対照＝記録の行 10 以上・国の参照 10 以上。
+ (c) 走査の番人：SimCore（Instruments を含む）の .cs に `Log.Add($"` と `LogAdd($"` の直書きが無い。Log.Add( と LogAdd( の呼びは、文の終わり（;）までに EventForm. を含む（EventLog の定義のファイルを除く）。許す名簿は空。対照＝見た呼びの数 68 以上。
+ (d) 溜めと流し：PendingLog に 2 国から積んで FlushLog を国の順に呼ぶと、Diplomacy.Log の並びが〈国の順・国の中は積んだ順〉で記録と文が対応する。記録を切った EventLog では On が null で値の引数を評価しない（Probe の数 0）。
+ (e) セーブの往復：(b) と同じ走り（種 1・8 四半期）を SaveGame で書いて読み、全ての記録の Form・Kind・Year・参照（役・種類・id・名）・値・文が同じ。
+突然変異（使い捨ての木 D:/PoB_work/c191ev_work/mut_*・各々 1 か所）と赤になる見込みの試験：
+ M1 型の 1 字を変える（WarDeclared の〈開戦〉→〈閉戦〉）→ (a) 赤。
+ M2 表の印の Actor と Target を入れ替える（WarDeclared）→ (a) 赤。
+ M2c 書き手の行で Actor と Target を入れ替える（Diplomacy.cs:1527）→ 試験の (a) は型だけを見るので緑の見込み＝使い捨ての突き合わせ（下の [3']）が赤。穴として名乗る（書き手の行ごとの機構の試験は 68 行の盤面が要る＝この線では作らない）。
+ M3 国の名を参照の時でなく読む時に引く（EventRef が Power を持ち Name を読む時に引く）→ (b) の改名の検査が赤。
+ M4 FlushLog で記録を逆の順に流す → (d) 赤（[3'] も赤）。
+ M5 On が記録を切っても this を返す → (d) の Probe が赤。
+ M6 SimCore の書き手 1 行を旧の Log.Add($"…") に戻す → (c) 赤。
+ 生と trx と変えた行の差分を measurements/m1635_20261205/mutation.txt へ写す。
+[3'] 使い捨ての突き合わせ（腕 Z の代わりではない・文の字を見るため）：旧の木（66e2cde5c）と新の木で同じ使い捨ての試験（記録を入れた MultiNationSim・種 1・2・助走のあと 160 四半期＝1823 年ごろまで）を回し、Diplomacy.Log の全行と各国の PendingLog をファイルに書いて突き合わせる。予言：全行バイト一致・行の数 > 0。重い仕事は 2 本まで。出力の要約を measurements/m1635_20261205/difflog.txt へ。
+㉘ ソースを走査する番人の点検（書き換える件数の予言 ㉑＝0）：
+ - WriterRatchetTests の宣言の表：PendingLog・LogAdd・EventLog の行 0（grep 0）＝書き換え 0。
+ - ValueCountRatchetTests（`.Value` の数）：消す行・足す行に `.Value` 0＝変わらない。
+ - `new MoneyStock(` の件数：SimCore 63（変わらない）。
+ - 工業化度の読み手の許可表（IndustrializationReaderTests）：触る行に工業化度の読み 0。
+ - route_anchors.tsv の鍵の行：触るファイル（Fiscal 12・MultiNationSim 7・Politics 1・Simulation 6・World 3）の鍵は全て今の木で 1 本だけ当たり、触る行に当たる鍵 0（台本で確かめた）。
+ - DerivedValueRatchetTests・DormantIdentityTests・RetiredNameRosterTests・UnitTypeTests・InstrumentsTests：触る行に係数・休眠の器・廃止の名・単位の型・計器の口 0＝書き換え 0 の予言。
+ - [CallerLineNumber] の鍵：触る .cs は行の数を変えない（edit_log.py が行の数を確かめる）＝Diplomacy.cs の SetDependency の呼び元・World.cs の移し方の口の行はずれない。腕 Z の行の写しの宣言は要らない。
+
+━━ [4] 腕 Z の宣言（ident.sh の旗の字のまま・合流がそのまま渡す） ━━
+--tests-delta +5
+（--grown-ok・--added-tables・--cost-allow は無し＝表も .cost も変えない）
+合流の腕 Z で素の 5 種・計器つき 10 種が m1633 と名乗り行を除いて全行一致（計器の表の差 0・計器や表示の台帳に触らない）。
+
+━━ [5] 採否 ━━
+合流の腕 Z が〈判定: 恒等〉なら採る。そうでなければ線を外す。
+自前の ident・素の 5 種・計器つき 10 種は回さない（合流の腕 Z がまとめて判定する）。
+試験：先端の木でフルスイートを 1 回（split_suite.sh・SKIPINS=1・問題が出たら POB_SPLIT=2）。
+壁時計：記録だけ（素の 1 種を A/B で 1 回ずつ・予言は差 1% 未満〈推〉）。
+入れない物：App・Display・Runner（今の型と欄は残す）・文の言い回しの直し・通知の画面・fd の持ち物・講和と従属の挙動・A054・zh の台帳の行。
+
+━━ 追記 1（2026-12-05・(1639) c192ev＝元の (1635)・波192・ORDER 上書き 12・試験を足す前に書いた） ━━
+目的：0 の㊵＝突然変異 M2c（書き手の行で Actor と Target を入れ替える）が EventRecordTests の 5 本で緑のまま（measurements/m1635_20261205/mutation.txt :48〜）を、機構の試験だけで塞ぐ。SimCore・App・Display・Runner は 0 行。恒等の線・旗なし・予言 0。
+材料：SimCore の書き手の文 68（Log.Add( ・Log.On?.Add( ・LogAdd( で EventForm. を持つ文・scripts/instruments/c191ev/roles_ev.py で抜いた）。役を 2 つ以上持つ文 48・1 つの文 20。
+役を 2 つ以上持つ型（文の単位・鍵は型の名・三項の文は型を | で並べる）：
+ Renamed DependencyDefected AllianceBroken Submitted WarDeclared SuzerainJoined CivilWarBegan|SecessionWar CallDeclinedCrisis|CallDeclinedHopeless AllyJoined|AllyJoinedChain AllyJoined（受ける口） CallRefused UnificationWar AllianceFormed InvadedAnnexed InvadedSubmitted InvasionResisted Mediated MediationRefused Battle IndependenceMediated CivilWarPartition WhitePeace IndependenceWon CivilWarCrushed|RevolutionWon Victory|VictoryColonies TreatyPortOpened TreatyPortShare Vassalized Protectorate RegimeImposed SuzeraintyTaken RegionCeded Bonanza Plantation CapitalMoved GovernmentFled RumpReturned Reabsorbed ReabsorbedAfterWar|ReunifiedByDemand|ReunifiedUnderRegime CapitalRising FactionRose RevoltSuppressed RevoltConceded SecessionRose UnregisteredLandmass RecipeOvertook ArtisansRuined Epidemic
+どちらで押さえるか：
+ (i) 盤面（試験の中で助走の済んだ世界から国をリテラルの id で選び、書き手の公開の口を呼び、新しい記録の参照の Actor.Id・Target.Id と名と文をリテラルの id と選んだ国の名で押さえる）：
+   WarDeclared（DeclareWar）・CallRefused（ResolveCallToArms の断る＝走りで出ない 24 の型の 1 つ）・AllyJoined の受ける口（ResolveCallToArms の受ける）・Renamed（RenameNation＝Actor と Target が同じ国で名が旧と新）。
+   残りの走りで出ない型のうち役を 2 つ以上持つ物（DependencyDefected SecessionWar AllyJoinedChain IndependenceMediated CivilWarPartition IndependenceWon Protectorate RumpReturned Reabsorbed ReunifiedUnderRegime CapitalMoved UnregisteredLandmass FactionRose SecessionRose ほか）は、書き手が戦争の解決・内戦・名乗り・政治の段の奥にあり、公開の口から盤面で 1 本だけ呼べない＝(ii) へ。
+ (ii) 表（第 2 層＝ソースを走査する番人）：68 の文の全てを〈型の名・参照の並び（工場の名と引数の字・空白を除く）・押さえ方（盤面／表）〉の表と多重集合で突き合わせる。表の行は 1 回ずつ当たる・表に無い文は赤・並びの順も見る。鍵は型の名（行番号は使わない）。表は書き手の文の今の字を写した物＝役の取り違えを固定する番人（役の意味は文の型の表 EventRecord.cs の {Actor}/{Target} の位置と照らして読んだ）。
+ 既存の 5 本の Assert は変えない・弱めない。
+突然変異の表（使い捨ての木 D:/PoB_work/c192ev_work/mut・scripts/instruments/c191ev/mut.py に足す）：
+ M2c  Diplomacy.cs WarDeclared の Actor(a)/Target(b) を入れ替え → (i) 開戦の盤面と (ii) 表の両方で赤（予言）。
+ M7   Politics.cs FactionRose の [Actor(w.SelfPower), Place(best.Region)] の並びを入れ替え → (ii) 表で赤（文の字は役で引くので変わらない＝(a)(b) は緑のまま・予言）。
+ M8   Diplomacy.cs Battle の Actor(winner)/Target(loser) を入れ替え（表で押さえる型）→ (ii) 表で赤（予言）。
+ M9   Diplomacy.cs CallRefused の Actor(player)/Target(call.Caller) を入れ替え → (i) 参戦要請の盤面と (ii) 表で赤（予言）。
+ 変えない木で足した試験は緑（予言）。
+㉘ の点検：足すのは試験だけ（EventRecordTests.cs）＝WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・DormantIdentityTests・IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・RetiredNameRosterTests の書き換え 0 の予言。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行は SimCore 0 行で変わらない。書いた試験は pob_filter fixed28 scan の束と EventRecordTests を隔離ビルドで回す（GoodIdGuardTests の前例 da9bed5cc）。
+試験の数：足す [Fact] 4 本（盤面 3・表 1）＝ev だけの木 3485＋4＝3489（予言）。合流の腕 Z の宣言は --tests-delta +5 から +9 へ（ev の分・main 3480 と比べて）。
+他の線との重なり：fd・zh はファイルを触らない（コミットを足さない）＝重なり 0。
+フルスイート：先端の木で 1 回（split_suite.sh・SKIPINS=1・問題が出たら POB_SPLIT=2）。塞げなかったら試験を足さず、フルスイートを回さず、枝の頭を e5f2583a2 のまま push する。

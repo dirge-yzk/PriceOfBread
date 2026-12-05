@@ -131,7 +131,7 @@ public static class Fiscal
                 w.Explain?.Add("Legitimacy", "通貨改革(預金を焼いて記憶を消す)", w.Legitimacy - legBefore);
                 w.GoldParity = parity;
                 w.CurrencyReformCooldown = c.CurrencyReformCooldownMonths;
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}が通貨改革（新平価{parity:F2}・焼却{burn:F0}）");
+                w.LogAdd(EventForm.CurrencyReform, w.Year, [EventRef.Actor(w.SelfPower)], parity, burn);
             }
         }
 
@@ -298,7 +298,7 @@ public static class Fiscal
                     {
                         bool coverTrip = coverage < c.GoldCoverMin.Value;
                         w.GoldSuspensions++; if (coverTrip) w.GoldCoverSuspensions++;
-                        w.LogAdd($"{w.Year} {w.SelfPower?.Name}が兌換停止（金本位から強制離脱・{(coverTrip ? $"正貨準備カバー率{coverage:P0}<{c.GoldCoverMin:P0}" : "財政不足")}）");
+                        w.LogAdd(coverTrip ? EventForm.GoldSuspendedCover : EventForm.GoldSuspendedFiscal, w.Year, [EventRef.Actor(w.SelfPower)], coverage, c.GoldCoverMin);
                     }
                 }
             }

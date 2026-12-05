@@ -1061,7 +1061,7 @@ public sealed class World
         }
         // 記帳（人口の台帳・粗死亡の計器）は死の記帳の1本（KillPops）が州ごとに済ませた
         EpidemicActiveYears = c.EpidemicContagiousYears;   // 感染窓を立てる＝以後この国は感染源（伝播）
-        LogAdd($"{Year} {wr.Name}で疫病が流行（死者{dead:F0}・{SelfPower?.Name}）");
+        LogAdd(EventForm.Epidemic, Year, [EventRef.Place(wr), EventRef.Actor(SelfPower)], dead);
         return true;
     }
 
@@ -1074,7 +1074,7 @@ public sealed class World
     // 港がある州全てから出られてよい」）：国単位の海盆 Basin を削除。〔履歴 World.cs#190〕
     public Diplomacy? Diplomacy { get; internal set; }         // 国際社会（opt-in。null＝鎖国/単独）。多国では共有インスタンス
     // 月次決算スレッドは共有 Diplomacy.Log へ直接書かず（並列時にレース＋順序非決定）   ここへ積み、境界（逐次）で FlushLog が国順に写す＝ログ順の決定論を保つ。〔履歴 World.cs#191〕
-    public List<string> PendingLog = new();
+    public EventLog PendingLog = new();
     // MultiNationSim が四半期末に回収して   SpawnNation（分離独立と同じ建国路）＋内戦タグ付き開戦を行う。〔履歴 World.cs#192〕
     public List<Region>? PendingRebelRegions;
     public Polity PendingRebelPolity;
@@ -1086,11 +1086,11 @@ public sealed class World
     public double[] SpreadReach = new double[Discovery.SpreadRows.Length];
     public int RumpLowQuarters;
     public double PendingForeignBorrow;   // ★§1-4（Fiscal.cs の借入で外国の資本家の取り分があるときだけ書かれる）：今四半期の対外借入元本＝四半期末に他国資本家から対称控除される待ち行列
-    public void LogAdd(string s) => PendingLog.Add(s);
+    public void LogAdd(EventForm form, int year, EventRef[] refs, params object?[] args) => PendingLog.Add(form, year, refs, args);
     public void FlushLog()
     {
         if (PendingLog.Count == 0) return;
-        if (Diplomacy is { } d) foreach (var s in PendingLog) d.Log.Add(s);
+        if (Diplomacy is { } d) foreach (var r in PendingLog.Records) d.Log.Add(r);
         PendingLog.Clear();
     }
     // ⚠閉路禁止（doc 4-1）＝読み手（Transport の目標・AI の軍事費の段）は**前期に書かれた値**を読む（四半期末に書き、翌期に読む）。〔履歴 World.cs#196〕
