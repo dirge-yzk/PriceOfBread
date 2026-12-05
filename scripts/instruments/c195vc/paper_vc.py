@@ -6,8 +6,7 @@
 #   [R4] 清の兵K の最大と兵の人口比の最大（nation_s）・全ての国の兵の人口比の最大
 #   [R5] 内戦の件数（wars_s の civilWarFlag=1）
 import os, sys
-sys.stdout.reconfigure(newline='
-')   # 出力を LF に（Windows の文字モードの CRLF を避ける）
+sys.stdout.reconfigure(newline='\n')   # 出力を LF に（Windows の文字モードの CRLF を避ける）
 a = sys.argv[1:] + [None] * 4
 B, A = a[0], a[1]; s0 = int(a[2] or 1); ns = int(a[3] or 10)
 def rd(p):
