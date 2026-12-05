@@ -4,8 +4,9 @@
 #   S11：<基線>＝E:/PoB_work/keep_1653/a11・種 11 10
 # 読む表：discstale_s（この線の計器・発見の判定の段の頭で数える）・cederule_s（州の移り＝how 列）・disc_s（E 行＝解禁の出来事）。
 # 判定 [W]（狙いどおり働いたか・事前登録 [8]）：腕の全ての種で discstale_s があり（Q 行が 1 本以上）、
-#   Q 行の staleNations の延べが 0 かつ staleRegions の和が 0 なら〈通る〉。表の無い種が 1 つでもあれば〈判定できない＝通らない〉。
-# 記録だけ：deadRegions・nullRegions・州の移りの件数（上界）・解禁の出来事の件数。
+#   Q 行の staleNations の延べが 0 かつ staleRegions の和が 0 かつ nullRegions の延べが 0 なら〈通る〉（nullRegions は追記 [19] で門に足した＝植民の口の世界での確かめ）。
+#   表の無い種が 1 つでもあれば〈判定できない＝通らない〉。
+# 記録だけ：deadRegions（返還は判定の段の後に走り月の決算が先に向け直す＝旗 0 でも 0・弁別しない）・州の移りの件数（上界）・解禁の出来事の件数。
 import csv, os, sys
 
 
@@ -38,7 +39,7 @@ def stale(dirp, s):
     nr = [num(r.get('nullRegions')) for r in q]
     yrs = [int(num(r.get('year'))) for r in q if num(r.get('staleNations')) > 0]
     return dict(calls=len(q), nationsSum=sum(sn), quartersMarked=sum(1 for v in sn if v > 0), maxNations=max(sn) if sn else 0,
-                regionsSum=sum(sr), deadSum=sum(dr), nullLast=nr[-1] if nr else float('nan'),
+                regionsSum=sum(sr), deadSum=sum(dr), nullSum=sum(nr), nullCalls=sum(1 for v in nr if v > 0), nullLast=nr[-1] if nr else float('nan'),
                 years=(min(yrs), max(yrs)) if yrs else None, rRows=sum(1 for r in rs if r.get('kind') == 'R'))
 
 
@@ -90,7 +91,7 @@ def main():
                 print(f'  {tag} 種{s}: 表なし')
             else:
                 yr = f"{st['years'][0]}〜{st['years'][1]}" if st['years'] else '-'
-                print(f"  {tag} 種{s}: 呼び {st['calls']}・延べ {st['nationsSum']:.0f}・印の呼び {st['quartersMarked']}・最大 {st['maxNations']:.0f}・州 {st['regionsSum']:.0f}・消えた国 {st['deadSum']:.0f}・R {st['rRows']}・年 {yr}")
+                print(f"  {tag} 種{s}: 呼び {st['calls']}・延べ {st['nationsSum']:.0f}・印の呼び {st['quartersMarked']}・最大 {st['maxNations']:.0f}・州 {st['regionsSum']:.0f}・消えた国 {st['deadSum']:.0f}・null {st['nullSum']:.0f}（呼び {st['nullCalls']}）・R {st['rRows']}・年 {yr}")
     print('[3] 解禁の出来事（disc_s の E 行）の件数＝記録')
     for tag, d in (('基線', base), ('腕', arm)):
         v = [discE(d, s) for s in seeds]
@@ -101,7 +102,8 @@ def main():
     else:
         ns = sum(x['nationsSum'] for x in a)
         rg = sum(x['regionsSum'] for x in a)
-        verdict = ('通る' if ns == 0 and rg == 0 else '通らない') + f'（印の国の延べ {ns:.0f}・他国の配列を指す州の延べ {rg:.0f}）'
+        nl = sum(x['nullSum'] for x in a)
+        verdict = ('通る' if ns == 0 and rg == 0 and nl == 0 else '通らない') + f'（印の国の延べ {ns:.0f}・他国の配列を指す州の延べ {rg:.0f}・表が null の州の延べ {nl:.0f}）'
     print(f'[W 判定] 腕の印 0：{verdict}')
 
 
