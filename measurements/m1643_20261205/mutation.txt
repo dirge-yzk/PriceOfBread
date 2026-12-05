@@ -1,0 +1,48 @@
+m1643 突然変異（使い捨ての木 D:/PoB_work/c193pp_work/mu1〜mu6・元 f746893d4・台本 scripts/instruments/c193pp/mut.py と runmut.sh・runmut2.sh）
+μ | 変えた所 | P1（種 1・2）| P2 | どの門で赤か
+μ1 | c5 を州ごとの並列（PrepRegions）| 赤 2/2 | ― | 貨幣保存の不変条件（InvariantViolationException：基礎貨幣の乖離）＝走りの中で落ちる
+μ2 | 通過の行を国の糸の中から共有の並びへ終わった順に Add（lock）| 赤 2/2 | ― | 〈並列：国ごとの主な欄のビットが違う〉
+μ3 | 州の行の位置を共有の数え（Interlocked）＝終わった順につなぐ | 赤 2/2 | ― | 貨幣保存の不変条件（基礎貨幣の乖離）
+μ4 | _a1Cur の [ThreadStatic] を外す（糸で共有）| 赤 2/2 | ― | 〈並列：国ごとの主な欄のビットが違う〉
+μ5（追記）| DropRows の変わっていない行に変わった列を塗らない | 緑 2/2 | 赤 | P2〈口 0・n=2・変わった行 1：距離の表の升が塗りと違う〉＝P1 の 8 四半期は b4 を見分けない（P2 で埋めた）
+μ6（追記）| DropRows の st の geo の列を 0 にしない | 緑 2/2 | 赤 | P2〈口 0・n=2・geo の変わった行 1：st の升が塗りと違う〉
+
+生の抜き書き：
+== mu1（木 D:/PoB_work/c193pp_work/mu1・f746893d4 に scripts/instruments/c193pp/mut.py mu1）
+-        PrepNations(nations, BudgetOf); void BudgetOf(int i) { for (int t2 = rowOff[i]; t2 < rowOff[i + 1]; t2++)   // (1643) c：国ごとに 1 本の糸（国の中は州の順＝Bank.Lend の和の順のまま）
++        PrepRegions(tc, BudgetOf); void BudgetOf(int t2) { if (t2 >= 0)   // (1643) c：国ごとに 1 本の糸（国の中は州の順＝Bank.Lend の和の順のまま）
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 2) [31 s]
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 1) [20 s]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 52 s - PriceOfBread.Tests.dll (net10.0)
+   System.AggregateException : One or more errors occurred. (貨幣保存（基礎貨幣）：[マドリード・1783年] 基礎貨幣が想定 5418675.109869742（基準5414517.202416491＋累積貿�
+   System.AggregateException : One or more errors occurred. (貨幣保存（基礎貨幣）：[リスボン・1783年] 基礎貨幣が想定 1669830.8663135814（基準1664345.2458323836＋累積貿�
+   System.AggregateException : One or more errors occurred. (貨幣保存（基礎貨幣）：[マドリード・1783年] 基礎貨幣が想定 5418675.109869742（基準5414517.202416491＋累積貿�
+---- PriceOfBread.SimCore.InvariantViolationException : 貨幣保存（基礎貨幣）：[マドリード・1783年] 基礎貨幣が想定 5418675.109869742（基準5414517.202416491＋累積貿易-10
+== mu2（木 D:/PoB_work/c193pp_work/mu2・f746893d4 に scripts/instruments/c193pp/mut.py mu2）
+-                        if (oi != i) usesA.Add((i, oi, r));
++                        if (oi != i) lock (transitUses) transitUses.Add((i, oi, r));
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 2) [1 m 20 s]
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 1) [1 m 1 s]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 2 m 21 s - PriceOfBread.Tests.dll (net10.0)
+   並列：国ごとの主な欄のビットが違う（82849 と 82849 個）
+   並列：国ごとの主な欄のビットが違う（82849 と 82849 個）
+== mu3（木 D:/PoB_work/c193pp_work/mu3・f746893d4 に scripts/instruments/c193pp/mut.py mu3）
+-        ClearingSerial++; var rowOff = PrepRowOffsets(nations, ref sc.Tr); tr = sc.Tr; tc = rowOff[nn]; var usesN = PrepUseLists(nn);
++        ClearingSerial++; var rowOff = PrepRowOffsets(nations, ref sc.Tr); tr = sc.Tr; tc = rowOff[nn]; var usesN = PrepUseLists(nn); int[] mu3 = [0];
+-                tr[tcA++] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
++                tr[System.Threading.Interlocked.Increment(ref mu3[0]) - 1] = (i, r, lat, lon, landKm, natAccess, cap, linked, cc.Lat, cc.Lon, seaOk);
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 2) [35 s]
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 1) [17 s]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 52 s - PriceOfBread.Tests.dll (net10.0)
+   System.AggregateException : One or more errors occurred. (貨幣保存（基礎貨幣）：[リスボン・1783年] 基礎貨幣が想定 1722257.24004561（基準1646237.5437679878＋累積貿易6
+   System.AggregateException : One or more errors occurred. (貨幣保存（基礎貨幣）：[リスボン・1783年] 基礎貨幣が想定 1669830.866313581（基準1664345.2458323832＋累積貿易
+   System.AggregateException : One or more errors occurred. (貨幣保存（基礎貨幣）：[リスボン・1783年] 基礎貨幣が想定 1722257.24004561（基準1646237.5437679878＋累積貿易6
+---- PriceOfBread.SimCore.InvariantViolationException : 貨幣保存（基礎貨幣）：[リスボン・1783年] 基礎貨幣が想定 1722257.24004561（基準1646237.5437679878＋累積貿易68622.
+== mu4（木 D:/PoB_work/c193pp_work/mu4・f746893d4 に scripts/instruments/c193pp/mut.py mu4）
+-    [System.ThreadStatic] private static int[]? _a1Cur;   // A1Index の州ごとの詰めの位置（糸ごと＝糸をまたいで共有しない）
++    private static int[]? _a1Cur;   // A1Index の州ごとの詰めの位置（糸ごと＝糸をまたいで共有しない）
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 2) [1 m 6 s]
+  失敗 PriceOfBread.Tests.SettlePrepParallelTests.P1_前準備の並列と逆順は逐次と世界も記録も計器の全表も同じ(seed: 1) [59 s]
+失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 2 m 6 s - PriceOfBread.Tests.dll (net10.0)
+   並列：国ごとの主な欄のビットが違う（82849 と 82849 個）
+   並列：国ごとの主な欄のビットが違う（82849 と 82849 個）
