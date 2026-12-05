@@ -1,0 +1,90 @@
+m1647 事前登録（c194pd・仮番号 (1647)・基線 e046b3a77＝m1645・恒等の線＝締めの並列の続き A4＝発見の国ごとの判定と値段の歩みの並列）
+書いたモデル：Claude Opus 5.5。材料：D:/PoB_work/api_work/out_parread/par_read.md :80〜:86（判定 1.47 秒・値段の歩み 0.32 秒＝種 1・200 四半期の和・未試行）・laps.tsv :27〜:31。
+型：(1631) pc の MultiNationSim.DispatchHeavyFirst・CloseParallelTests／(1643) pp の BilateralMarket.PrepMode・SettlePrepParallelTests。
+
+[1] 種類：恒等。結果・計器の全表・出来事の記録を 1 ビットも変えない。予言（挙動の差）0。入口の整理（尾ではない）。
+  並べる物（2 か所）：
+    P＝MultiNationSim.cs:534 の AdvancePrice の国ごとのループ（obs[i] は国 i の欄だけを書く・worlds[i] は並列の前に同じ行で逐次に埋める）。
+    S＝MultiNationSim.cs:520 の Discovery.Step の国ごとのループ。
+  並べない物（今のまま）：:471 DiscoveryCarriers・:473〜:501 接触の表・:511 WorldAdvLabor（世界の和＝B4）・:517 ShareScores・
+    :535 WorldPrices（ループの後・国の順）・:521 ShareWorldDiscovered（ループの後・国の順）。
+  読む物と書く物の表（e046b3a77 で grep と読みで確かめた）：
+    AdvancePrice(w) が書く：w.Cost[DiscoveryPriceNations]・w.DiscoveryPrice（自国の配列・その場で歩む）。返す obs は国 i の欄だけ。
+      読む：w.Regions の州（Active・Markets の LastProduced/LastImport/LastExport/LastDemand/Price・LastTradePotential/LastTradeThrottle）・w.NominalOf・w.Coef・Catalog（読むだけ）。
+      初回だけ NaturalPrior→Gate(r,p)→r.Discovered（このループの中では誰も Discovered を書かない）。＝他国が書く物を読まない。
+    Discovery.Step(w) が書く：w.Discovered[行]・w.Cost[DiscoveryNations]・w.DiscoveryLossQ（null へ）・w.PendingLog（国ごとの EventLog）・w.LastDiscoveryView・
+      自国の州の生産者（OpenSite：SiteFound・Scale・Productivity・MarginalCost）・自国の州の MineralDeposit・
+      計器（Instruments.On の時だけ）：S(w).DiscRows・S(w).EngRows・S(w).ClockRows（WState＝世界ごと）・IdnPending(w)（世界ごと）。
+      ＝計器の行はもう国ごとに溜まり、四半期の末に sim.Nations の順で書き出される（DiscTable・EngineerTable・ClockTable・IdnTable）＝計器のファイルは触らない。
+      静的な数え：無し（Cost は国ごとの配列＝long の和は順に依らない）。
+    Discovery.Step(w)（Score・SiteTerms・ParentEngineersByRow を含む）が読む：w の州・POP・生産者・w.Discovered・w.DiscoveryPrice・w.SpreadReach・w.ScoreStanding・
+      w.SelfPower（Power の NeedLand・NavalPower・LandPotential＝外交が書く・このループでは誰も書かない）・w.Tariff と ForeignPortShare（自国の州の Rule を読むだけ）・
+      view（contacts[i]・market・worldAdv・scoreNow[i]＝ループの前に作り終えた物）・market.Landed（他国の DiscoveryPrice の配列と緯度経度を読む＝このループでは誰も書かない
+      ＝AdvancePrice はこのループの前に終わる）・Catalog（静的・読むだけ。_defaultRowOfGood の ??= は開幕で埋まり中身は決定論）・EventForms.Specs（静的・読むだけ）。
+    ★他国が書く物を読む所：Gate(r,p) は r.Discovered を読む。r.Discovered は月次の決算（Simulation.cs:1773）で持ち主の w.Discovered へ向け直す参照。
+      四半期の末の外交（:690 Diplomacy.Step×3）で州が割譲・併合されると、次の月の決算まで r.Discovered は前の持ち主の配列を指したまま（Territory.TransferRegion・Adopt は向け直さない）。
+      この四半期の StepDiscoveries の判定で、新しい持ち主 j の Score が前の持ち主 i の Discovered を読む＝今の逐次では i<j なら i のこの四半期の解禁が見え、i>j なら見えない＝国の順に依る。
+      ＝その組（読む国 j と書く国 i）は逐次のまま残す：並列の前に〈他の生きた国の Discovered を指す州を持つ国〉と〈指される国〉に印を付け（DiscStaleReaders）、
+        印の無い国だけを並列に回し、その後に印の付いた国を番号の順に逐次で回す。印の付いた国は印の無い国の書く物を読まず、印の無い国は印の付いた国の書く物を読まない
+        （印の無い国の州は自国か、消えた国の配列か null を指す＝このループで誰も書かない）＝印の付いた国どうしの順は番号の順のまま＝今の逐次と同じ結果。
+      二つの国が同じ Discovered の配列を持つ時も両方に印（今の木では起きない筈・番人で置く）。
+    ProjectionRuleMin の条件は要らない：Step と AdvancePrice は州の Rule を書かない（読むのは自国の州の Rule だけ＝このループで誰も書かない）。pc の条件は〈月の決算の頭で他国の州の Rule を書く〉ためで、ここには無い。
+    WorldDiscovered：Step と AdvancePrice のどちらも読まない（Discovery.cs で grep 0＝需要の門が読む）＝ShareWorldDiscovered はループの後のまま。
+  par の条件＝MultiNationSim.cs:649 の日次と同じ（POB_PAR≠0・国 2 以上・!Simulation.ConservationProbe・!TradeReachDiag.On）に加え、口が 1 か 2。
+  切り替えの口：MultiNationSim.DiscMode（internal static・係数でない）＝環境変数 POB_PARDISC（0 番号順の逐次／1 並列〔既定〕／2 重い順を逆にした並列／3 逆の国の順の逐次）。
+    口 3 の S は印の無い国を逆の順・印の付いた国はその後に番号の順（印の付いた国を逆にすると今と違う＝順に依る所はこの口でも動かさない）。
+    配りは pc の DispatchHeavyFirst を番号を渡す形（DispatchHeavyFirstAt）へ 1 本にまとめて使う（新しい配りの関数を別に作らない・pc の 2 か所の呼びはそのまま）。
+    重い順の鍵 _costDiscPrice・_costDiscStep は [System.NonSerialized]・初期化子なし（配る順だけ＝結果に入らない）。
+    数え：ParallelDiscCount（S を並列で回した四半期）・ParallelDiscPriceCount（P を並列で回した四半期）・DiscStaleNations（S で逐次へ回した国の延べ・記録）。
+  行の番号：:520 と :534 は〈1 行を 1 行に〉書き換える（〔履歴 MultiNationSim.cs#58〕の印はその行に残す）。新しい関数と欄はクラスの末（:1703 CloseAll の後）に置く
+    ＝:1709 以後（CostLedger ほか）の行は下へずれるが、そこに [CallerLineNumber] の呼びと route_anchors の鍵の行は無い（awk で Transfer(・PaySales・GiveGold・Instruments.・Carry( を探して 0 行）。
+  浮動小数の足す順が変わる所：0（紙の台本＝並べる 2 か所の書き込みは国の欄だけ・国をまたぐ和はループの後の逐次のまま〔WorldPrices・UnionInto〕・国の中の順は変えない）。
+    同じ盤面の旧と新の食い違いの数は番人（[3] P1）が数える＝0 でなければその箇所を外す。
+
+[2] 消す物と残す物
+  消す物：無し（名前を消さない・旗を足さない・係数に触れない・Coefficients・SaveGame の名の表は 0 行）。
+  足す物：MultiNationSim.cs のクラスの末（DiscMode・ParallelDiscCount・ParallelDiscPriceCount・DiscStaleNations・_costDiscPrice・_costDiscStep・DiscParallel・
+    DispatchHeavyFirstAt・ForEachDiscoveryPrice・ForEachDiscoveryStep・DiscStaleReaders）と PriceOfBread.Tests/DiscoveryParallelTests.cs（新）。
+  読み手の grep（e046b3a77・SimCore・Runner・App・Display・Tests・scripts・measure.sh・*.cfg）：POB_PARDISC・DiscMode・ParallelDiscCount・DiscFallback・DispatchHeavyFirstAt・_costDisc は 0 件（名の衝突なし）。
+    Discovery.Step の呼び手は MultiNationSim.cs:520 の他に単国の Simulation と試験（読むだけ・触れない）。AdvancePrice の呼び手は :534 だけ。
+    POB_COEF の名・SaveGame の名の表：触れない（足す口は係数ではない・静的・鍵の欄は NonSerialized）。
+  他の線との重なり：c194va（Diplomacy.cs・World.cs の CanInvade・Coefficients.p05・新しい計器のファイルと Instruments.cs の自分の行・WriterRatchetTests.cs・flag_life.tsv）・
+    c194mb（Politics.cs :199・:206・PoliticalQuantities.cs）＝持ち主のファイルは重ならない。この線が触るのは MultiNationSim.cs（:520・:534 の 2 行とクラスの末）・
+    DiscoveryParallelTests.cs（新）・measurements/m1647_*・scripts/instruments/c194pd/ だけ。Discovery.cs・Instruments*.cs は読むだけ（計器はもう国ごとに溜まる）。
+    va が Territory／Diplomacy の割譲の向け直しを変えても、この線の印は実際の参照を毎四半期に調べる＝va の変更に依らず正しい。
+
+[3] 足す試験と突然変異
+  番人 DiscoveryParallelTests（[Collection("Instruments")]・CloseParallelTests の型）：
+    P1（種 1）：開幕＋助走の後に 8 四半期（解禁が 1 件以上起きる長さ＝足りなければ四半期を延ばし、延ばした数を報告に書く）を口 0・1・2・3 で回し、
+      セーブの全バイトの SHA-256・国ごとの主な欄と Discovered の各行と DiscoveryPrice の各値の DoubleToInt64Bits・出来事の記録の全行・
+      計器を全て開いた時の全表のバイト（burscan_s・clock_s を除く＝壁の秒）が全て一致。
+      対照：口 0 で並列の道 0 回・口 1 と 2 で P と S の並列の道が 8 回以上・助走の後の解禁の延べ 1 以上・比べた表 100 本・1 万行以上・記録 10 行以上。
+    P2：印の述語（DiscStaleReaders）：試験の中で置いた盤面＝開幕の世界で null／国 b の州 1 つの Discovered を国 a の配列へ向けると印は {a, b} だけ／
+      消えた国の配列（どの国も持たない新しい配列）へ向けると null／null にすると null／国 c と国 d に同じ配列を持たせると印は {c, d} だけ。
+    P3：配り（ForEachDiscoveryStep）：P2 の盤面（印 {a, b}）で、本体が呼ばれた番号を記録する。口 0・1・2・3 の全てで各国がちょうど 1 回・
+      口 1・2・3 では印の付いた国が最後に番号の順で並ぶ・口 0 は 0..n−1 の順。印なしの盤面でも各国 1 回。
+  突然変異（使い捨ての木 D:/PoB_work/c194pd_work の写し・番人が赤になること・結果は measurements/m1647_20261205/mutation.txt）：
+    μ1 WorldPrices をループの中へ入れる（P の本体が自分の obs を書いた直後に WorldPrices を作り、最後に作った物を使う）→ 予言：P1 赤（作りかけの obs で例外か、市場の値が違う）。
+    μ2 計器の行を終わった順に書く（IdnObserve の行を、最初に呼んだ世界の 1 本の溜めへ lock つきで足す）→ 予言：P1 赤（idn_s の行の順）。
+    μ3 ShareWorldDiscovered をループの中で国ごとに回す（S の本体の後・ループの後の呼びは残す）→ 予言：緑＝等価の突然変異。
+      理由：UnionInto は全ての国の Discovered の OR（順に依らない）で、ループの後の呼びが最後に作り直す。ループの中の読み手は 0（Discovery.cs の WorldDiscovered の grep 0）。
+      ＝どの番人でも区別できない（穴ではない）。念のため μ3′（ループの後の呼びを消す）も回して記録する（予言：緑か稀な赤＝UnionInto の Clear の競り）。
+    μ4 obs を共有の 1 つにする（全ての国が 1 つの欄に書き、WorldPrices へは全ての国にその 1 つを渡す）→ 予言：P1 赤（口 0 は最後の国・口 1 と 2 は最後に終わった国）。
+    μ5 印を付けない（DiscStaleReaders が常に null）→ 予言：P2 赤・P3 赤。
+    μ6 読む国にだけ印を付ける（指される国に付けない）→ 予言：P2 赤。
+    μ7 印の付いた国を回さない（並列の後の逐次を消す）→ 予言：P3 赤。
+  ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+    OnDoubleReadScanTests：足す関数は Instruments.On を読まない＝変わらない。route_anchors.tsv の MultiNationSim.cs の 7 行は本文の文字列（行番号でない）＝触れない。
+    new MoneyStock( の件数：SimCore 63 のまま（足さない）。WriterRatchetTests の宣言の表：触れない（書く欄を増やさない）。工業化度の読み手の許可表：触れない。
+    SaveRoundTripTests の〈初期化子つきの NonSerialized〉：足す NonSerialized の欄は初期化子なし＝許可表に触れない。
+    ＝走査の番人の書き換え 0 件の予言。
+  同じ種を 3 回（種 1・200 四半期・計器あり〔9 国〕・口 1）：報告と全表の指紋（sha256）が 3 回とも一致（台本 scripts/instruments/c194pd/fp3.sh）。
+  壁時計（同じ機械・同じ時・同じビルドで POB_PARDISC=0〔A＝今の逐次と同じ道〕と既定 1〔B〕を交互）：種 1・200 四半期×3 組と、素の 5 種（SEEDS=5 measure.sh）×1 組。heavy_pd.run を書く。
+    予言（16 コアの手元の箱）：種 1・200 四半期で 0.8〜1.5 秒減る（判定と値段の歩み 約 1.8 秒→0.3〜1.0 秒）。4 コアの箱なら 0.5〜1.2 秒〈推〉。揺れが大きいので記録・門ではない。
+    印で逐次へ回る国（割譲のあった四半期の 2 国以上）の分だけ縮みは小さくなる。
+    .cost の推定（221 秒の物差し）は件数で数える＝変わらない（予言：.cost の件数 0 差）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：無し（--grown-ok・--added-tables・--cost-allow なし）。--tests-delta 3（DiscoveryParallelTests の P1〔種 1〕・P2・P3）。
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1645 と名乗り行を除いて全行一致〔計器の表の差の宣言なし・計器や表示の台帳に触れない〕。POB_PARDISC は既定 1（渡さなくても並列の道）。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉なら採る。番人の赤・突然変異が予言と違って緑のままで機構の試験を足しても赤にできない時は、その箇所を外して報告に回す。
