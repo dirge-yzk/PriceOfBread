@@ -24,3 +24,8 @@
 [4] 合流の腕 Z への宣言：素の 5 種・計器つき 10 種が m1645 と名乗り行を除いて全行一致。計器の表の差は無し（宣言は要らない）。--tests-delta は新しい試験の本数（予言＋3）。
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕 B は回さない。フルスイートを 1 回（split_suite.sh・SKIPINS=1）。
+
+[追記 2026-12-05・実装の後・結果の後の変更と名乗る]
+- 1 回目のフルスイートで 2 本赤：RetiredNameRosterTests（Satisfaction|SimCore|PoliticalQuantities.cs 1 行→3 行）と DerivedValueRatchetTests（Satisfaction の出力 12→14）。[3] の㉑〈書き換える件数 0〉の予言が外れた（新しい関数が p.Satisfaction を 2 行で読んだため）。
+- 直し（表を書き換えず実装を直す）：旧 MandateBase を SimCore から消し（Politics.cs からの読み手 0・基準は試験の中の写しへ移す）、新しい関数は p.Satisfaction を 1 行（double sv）で読む。PoliticalQuantities.cs の Satisfaction の読みの行は 1 のまま＝許可表・派生の表は書き換えない（㉑ の予言は 0 件のまま）。[2] の〈旧の口を残す〉は〈試験の中の写しへ〉に改める。
+- 反映した変更後に SimCore が変わるので、フルスイートを回し直す。

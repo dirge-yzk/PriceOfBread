@@ -19,10 +19,24 @@ public class PoliticsScanFusionTests
         return w;
     }
 
+    // 旧の MandateBase（(1648) の前の PoliticalQuantities.cs:15 の写し）＝比べる基準
+    private static (double share, double sat) OldMandateBase(World w)
+    {
+        double size = 0, illit = 0, sat = 0;
+        foreach (var p in w.AllPops())
+        {
+            size += p.Size;
+            double u = p.Size * (1.0 - p.Literacy);
+            illit += u;
+            sat += u * p.Satisfaction;
+        }
+        return (size > 1e-9 ? illit / size : 1.0, illit > 1e-9 ? sat / illit : -1);
+    }
+
     private static int Check(World w)
     {
         var f = PoliticalQuantities.ScanMeanSatAndMandateBase(w);
-        var (share, sat) = PoliticalQuantities.MandateBase(w);
+        var (share, sat) = OldMandateBase(w);
         Assert.Equal(BitConverter.DoubleToInt64Bits(NationalScore.MeanSatisfaction(w)), BitConverter.DoubleToInt64Bits(f.meanSat));
         Assert.Equal(BitConverter.DoubleToInt64Bits(share), BitConverter.DoubleToInt64Bits(f.share));
         Assert.Equal(BitConverter.DoubleToInt64Bits(sat), BitConverter.DoubleToInt64Bits(f.sat));
