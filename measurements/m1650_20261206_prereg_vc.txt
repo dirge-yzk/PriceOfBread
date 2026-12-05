@@ -1,0 +1,112 @@
+(1650) c195vc 事前登録（腕の前・実装の前に単独でコミット）
+線：挙動・2 の⑳＝台帳 A054 の 3 回目（3 回の規則の最後）・根の側。枝 c195vc（a950365ce から）・worktree D:/PoB_work/wt_c195vc・作業フォルダ D:/PoB_work/c195vc_work。
+書いたモデル：Claude Opus 5.5。基準：m1645（INSRAW D:/PoB_work/keep_1645/base_ins・ヌル腕 E:/PoB_work/keep_1645/n1）。
+
+[1] 形の区分：入口（戦時の国の〈装備の充足〉の読み方）。尾ではない。
+
+[2] 前の形との違い（(ii)）
+- 1 回目 (1642) vs：講和で属国にする受け入れを力の比へ（Diplomacy・入った）。
+- 2 回目 (1646) va：屈服線が敵の兵の頭数を読む（Diplomacy・採らず 0 コミット）。
+- 3 回目（この線）：Diplomacy は 0 行。敗者の Military が桁で落ちる根の側＝装備の充足の分母（EconomyStep.cs の 1 行）を直す。
+
+[3] §0 の読み（実装の前・道具 scripts/instruments/c195vc/s0_root.py・出力 measurements/m1650_20261206/s0_root.txt）
+3-1 SoldierSizeK の定義（World.cs:1419〜:1426）：国家会計の集合（AllPopsWithRegion）のうち IsSoldier の POP の Size の和。単位は千人（K）。兵の POP だけを数える（予備や徴募の母数は数えない）。
+3-2 清の兵の桁（史実の桁の記録・門ではない）：基線 10 種の清の兵K の最大 6.228e+04（6,228 万人）・兵の人口比の最大 0.116（paper_base_n1.txt [R4]）。史実の清の常備軍（八旗と緑営）はおよそ 80〜100 万人・人口比 0.3% 前後＝基線は人口比で約 40 倍＝史実の桁（10 倍）の外。原因は徴募の目標の割合（ConscriptionFraction 0.12 ほか）が人口に直に掛かる形＝下の (r3)。この線では直さない（次の線の候補として記録）。
+3-3 生の件数（基線の生＝keep_1645/base_ins・peaceva は va の短い腕 D:/PoB_work/c194va_work/out_va0_5/ins・種 1〜5・q＝month÷3・窓＝兵K(q) ≥ 2×兵K(q−4)）
+- 列強を属国にした講和 G：7 件（held_va の 8 件は朝鮮 1796 の講和の反転を含む数え方・この台本の G は path=peace・vassalMade=1・loseGreat=1）＝窓 5・窓の外 2。7 件とも戦時・7 件とも装備の充足＜兵の暮らしの充足（暮らしの中央値 0.365・装備の中央値 0.0287）。
+- 屈服の反転（兵の頭数で読むと屈服しない件）116 件：窓 33・窓の外 72・表に無い 11（held_va と同じ）。窓の外 72 件のうち戦時 40・平時 32。水準で装備の充足＜暮らしの充足 69/72（装備の中央値 0.223・暮らしの中央値 0.695）。窓 33 件は 33 件とも戦時・31/33 で装備＜暮らし。
+- (r2) 暮らしの充足の落ち（q−4 から q の −ln）：G 7 件で最大 0.28（1.3 倍の落ち）・7 件とも装備の落ちより小さい＝(r2) は主ではない（暮らしは頭数で薄まっていない）。
+- (r1) 戦時の倍率 warMult が装備の充足の分母（必要量）に掛かる：armsfill_s の 9 国で、弾薬の必要÷目標（弾薬は摩耗 1＝目標＝平時の必要）から warMult を出し、分母を平時の必要にした装備の充足（耐久品の寄与は want×持ち分＝÷warMult・消耗品は got のまま・other の財は両端）を同じ行で数えた：G 7 件の warMult 7.9〜27.7・新÷旧（下端）＝仏 1885 4.5・露 1926 3.0・仏 1934 4.9・オスマン 1828 9.1・清 1811 7.3・露 1814 8.1・清 1864 1.0（予算 0＝afford 0）。基線の戦時の行 14,816（9 国）で新÷旧の中央値 1.96（下端）・2 倍以上 7,258・装備の充足の中央値 旧 0.187→新 0.457。
+- 例：仏 1884〜85（種 2）：兵K 386→1,580・小銃の必要 251→24,960（99 倍＝兵 4.1 倍×warMult 24）・予算は 3,942→4,701 でほぼ同じ・小銃の持ち分 0.068・弾薬の got 453 は旧の必要 19,970 に対して 0.023、平時の必要 778 に対して 0.58。
+- (r3) 兵の人口比＞0.05：G 7 件のうち 6 件。清 1811・露 1814・清 1864 は分母を直しても装備の充足が 0.04 未満（予算が数千万人の兵に届かない）。
+3-4 主の根の名指し：(r1)。理由＝G 7 件のうち 6 件で、分母を平時の必要に直すだけで敗者の装備の充足が 3〜9 倍になり、講和の比（s0_read.txt の ratio 1.17〜2.39）が紙の上で 1 を割る（清 1864 だけは床 0.05 に掛かり変わらない）。(r2) は 7 件とも従。(r3) は清と露 1814 の深い原因として記録し、次の線の候補へ。
+3-5 窓の外の平時の 32 件は warMult が 1＝この線の形では変わらない（平時はビット一致＝[5]）。これらは平時に装備の乏しい小国の Military が小さいという〈正しい挙動〉で、A054 の狙いではない（va の反証役 pv の高の件）。窓の外の戦時 40 件は 9 国の外で warMult が表に無い＝この線の計器 equipden_s（[6]）が腕で数える。
+3-6 flip_window.py と flip_window.txt は使っていない（月の読みの誤り）。
+
+[4] 形（旗 1 本・既定 1・0＝今の道）
+- 旗 EquipFillPeaceNeed（Coefficients.p08_audit_soldiers.cs）。1＝国軍の装備の充足（Region.MilitaryEquipFill）の重みと分母を、兵 1 人あたりの平時の必要（MilitaryScalePeace×原単位）で読む。戦時の倍率 warMult は、武器庫の減り（ArmsFillContribution の warWear）と買う量（militaryDemand）にだけ効く（どちらも変えない）。
+- 変える所：EconomyStep.cs の装備の決済のループの `double want = region.MilitaryScale * milRates[b] * mul;` の 1 行（行は増やさない＝同じ行の中で旗の三項）。
+- 置き換える旧の規則：〈装備の充足＝Σ寄与÷Σ戦時の必要（MilitaryScale×原単位）〉。耐久品の寄与は want×持ち分なので、旧は耐久品の比を変えずに消耗品の got を warMult 倍の必要で割っていた＝分母の取り違え。
+- 上限で削らない（新しい Clamp・Min なし・EquipFill の既存の Clamp01 は今のまま）。係数の純増は旗 1 本だけ（数の係数は 0）。新しい状態 0。上位段（SettleTier の質の充足）・反乱勢力の充足・Military.Step・Diplomacy は変えない（上位段の分母も TierQty＝戦時の量だが、この線は §0 で名指した 1 か所だけ＝記録して次へ）。
+- 周辺の点検（読むだけ）：即応度の読み手は Diplomacy.cs:755（p.Military）・Government.cs:153（CoercionTarget＝国内の治安）・ArmyShape の ForcePotential（Military を経由）・AI の CanInvade と TryAiSubjugate（Military を読む）。戦時の即応度が上がる＝戦時の国の Military と国内の治安の力が上がる（どちらも記録）。
+- 確証：分母を平時の必要にする細部は AI が決めた形＝〈確証なし〉。作者の裁定の形ではない。
+
+[5] 式の端と単位（(iii)）
+- 単位：必要量は財の量／月。MilitaryScalePeace＝MilitaryUpkeepScale×兵K×share（首都州 1・他 0）≥ 0。
+- 平時（warMult＝1.0）：MilitaryScale＝(U×兵K×1.0)×share と MilitaryScalePeace＝(U×兵K)×share はビット一致＝旗 0 と 1 で全ての値がビット一致（試験 T3）。
+- 兵 0（MilitaryScalePeace＝0）：分母 0＝EquipFill の既存の枝で 1.0（旧も MilitaryScale＝0 で同じ 1.0）。
+- 負：入らない（兵K と係数は非負）。NaN：兵K が NaN なら旧も新も NaN（今と同じ・新しいガードは置かない）。
+- 消耗品の got が平時の必要を超えるとき、その財の寄与は 1 を超えうる＝合計の Clamp01（既存）で 1 に止まる。耐久品の持ち分は既存の Clamp01。
+
+[6] 計器（恒等の計器・旗より前に単独のコミット・Instruments.On の時だけ）
+- 新しい表 equipden_s（新しいファイル Instruments/InstrumentsEquipDen.cs・Instruments.cs は四半期の末と閉じの既存の 2 行の末に呼びを足すだけ＝行は増やさない）。
+- 行：首都州の MilitaryWarMultLast＞1（戦時の調達）の国×四半期（全ての国・選んだ国に限らない）。
+- 列：quarter（q＋通しの四半期＝Quarter の引数から・他の表に依らない）・year・nation・warMultRatio・soldierK・wantOldQty（Σ戦時の必要）・wantPeaceQty（Σ平時の必要）・durableHeldOldQty・durableHeldPeaceQty（耐久品の持ち分×必要＝計器が武器庫と目標から自分で数える）・consumedGotQty（消耗品の got＝エンジンの充足と今の旗の規則から引き出す）・engineEquipFillShare・equipFillOldShare・equipFillPeaceShare・fillClampedFlag・soldierWelfareShare・readinessShare・readinessOldShare・readinessPeaceShare・peaceNeedFlag。
+- 番人：同じ盤面の双子（旗 0 と旗 1）で、旗 0 の行の equipFillPeaceShare が旗 1 のエンジンの充足に、旗 1 の行の equipFillOldShare が旗 0 のエンジンの充足に一致（相対 1e-9）＝計器の新と旧はエンジンの外から当たる（T4）。単独で選んだ走りで quarter の列が 0 にならないこと（Quarter の引数を直に書く）。
+
+[7] 門（作者 2026-11-16 ①：止める線＋史実の桁＋単体の機構の試験）
+単体の機構の試験（新・PriceOfBread.Tests/EquipFillPeaceNeedTests.cs・盤面は試験の中で置く＝多国の盤面を 1 四半期進めた双子の首都州に、兵の 5 倍と戦時の倍率 W＝10 を MilitaryScalePeace と MilitaryScale と MilitaryWarMultLast に置く・武器庫と予算は双子で同じ・ArmsWarWearScale は試験の係数で 0＝摩耗の上乗せを外して分母だけを見る・Military は Diplomacy と同じ式の比＝兵の倍率×即応度〔暮らし・質・結束は双子で同じ＝前提で確かめる〕）：
+- T1：旗 1 では 5×即応度(後) ≥ 即応度(前)×(1−1e-9)（徴募の前を下回らない）。
+- T1z：旗 0 では 5×即応度(後) ＜ 即応度(前)（今の道が下回ることの記録の番人・前提＝前の消耗品の got＞0）。
+- T2（効きすぎの側）：武器庫 0・予算 0 の国は、旗 1 で徴募しても即応度(後) が 0 のまま・5×即応度(後) ≤ 即応度(前)。
+- T3：平時（warMult 1）は旗 0 と旗 1 で装備の充足と武器庫がビット一致。
+- T4：計器 equipden_s の双子の当て（[6]）。
+止める線（合流の M と S11 が読む・この形をそのまま写す）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+史実の桁（10 倍）：清の兵の人口比（3-2）は基線で既に外＝記録（この線が悪くしたかを [R4] で並べる）。
+NG・国力・史実度・exact・near・補給崩壊・ヌル腕の幅との比べは記録だけ。
+
+[8] 狙いどおり働いたか（観測量・外れたら採らない）
+- 戦時（stock_s の atWarFlag＝1・open と warm を除く）の国×行の装備の充足の中央値が、腕÷基線 ≥ 1.5（paper_vc.py の [W 判定]）。
+- 予言：基線 0.3181（10 種）→腕 0.45〜0.65（9 国の静的な紙で 旧 0.187→新 0.457＝2.45 倍・全ての国では消耗品の比が違うので幅）。
+- 旗 0（何もしない実装）の盤面で落ちることの紙の確かめ：基線と基線を同じ台本に掛けると腕÷基線 1.0＝〈通らない〉（paper_base_base.txt）。基線と N1 の組は 0.88＝〈通らない〉（paper_base_n1.txt）＝空振りしない（1 組・1 点・記録）。
+- 計器 equipden_s の戦時の行で 新÷旧 の中央値（[R1]）は記録（腕の盤面の同じ行の新と旧）。
+
+[9] 予言（記録だけ・合流の M と S11 で paper_vc.py が読む）
+- 列強を属国にした講和の件数（今 M 16・S11 9）：減る（紙の静的な当て：種 1〜5 の 7 件のうち 6 件の比が 1 を割る）。軌道が変わるので数は予言しない。
+- 属国の総数と宗主の交代の 10 年ごと（dep_s）・清の兵の最大と人口比（nation_s）・内戦の件数（wars_s）：並べるだけ。基線 10 種＝作った 611・宗主の交代 78・外した 43・清の兵K の最大 6.228e+04・内戦 43（paper_base_n1.txt）。
+- 国内の蜂起：戦時の即応度が上がる＝CoercionTarget が上がる＝戦時の蜂起は減る向き（記録）。
+- .cost：0〜0.1 秒の見込み（三項 1 つ・計器は Instruments.On の時だけ）・上限 0.5 秒。
+
+[10] 突然変異ごとの門の表（㉚・腕の前・使い捨ての木 D:/PoB_work/c195vc_work で確かめて measurements/m1650_20261206/mutants.txt へ）
+| 突然変異 | 中身 | 赤になると予言する門 |
+| μ0 | 旗 0（何もしない実装） | T1 |
+| μ1 | 旗 1 の枝で旧の分母（MilitaryScale）へ戻す | T1 |
+| μ2 | 薄めを 2 回（耐久品の持ち分を 2 乗＝頭数で 2 度割る） | T1 |
+| μ3 | 平時と戦時の目標を取り違える（ArmsFillContribution の目標に MilitaryScale を渡す） | T1 |
+| μ4 | 首都州でない州の充足を読む（Military.Step が w.Regions の末の州の MilitaryEquipFill を読む） | T2 |
+見た結果は mutants.txt に 1 本ずつ書く（予言と食い違えば追記で名乗る）。
+
+[11] ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表：触れない（工業化度を読まない）。
+- `new MoneyStock(`：SimCore で 63＝変えない。
+- route_anchors.tsv（scripts/instruments/flow262/）：EconomyStep.cs と Instruments.cs の鍵の行は無い＝変えない。EconomyStep.cs は同じ行の中の書き換え・Instruments.cs は既存の 2 行の末に足す＝行はずれない。
+- WriterRatchetTests の宣言の表：MilitaryEquipFill の書き手は 1 か所のまま。軌道の件数を写した宣言（★(749)）は戦時の軌道が変わるので動く見込み＝後半のフルスイートで動いたら ★(749) のとおり写し直して名乗る。
+- ValueCountRatchetTests（.Value の数）：SimCore の計器の外に .Value を足さない（旗は double の比較）＝変わらない。
+- FlagLifeTableTests：flag_life.tsv に EquipFillPeaceNeed の行を足す（旗 0 の段は既定 0・既定 1 の段で 1 へ）。
+- DormantIdentityTests：旗 0 の段で表に足し、既定 1 の段で外して注を残す。
+
+[12] 旗 1 の木で旧の規則を固定する番人の grep（㉜）
+- grep `MilitaryEquipFill|MilitaryReadiness`（PriceOfBread.Tests）：CollapsePeaceTests・DiscoveryScoreTests・EquipDiscoveryTests・InstrumentsTests・MilitarismBonusRemovalTests・MilitaryTests・NoContactWarExitTests・WarLuckZeroTests。
+- 戦時の分母を式で固定する Assert は見つからない（EquipDiscoveryTests は平時の盤面・EngineReadIdentityTests:175 と MilitaryTests:826 は TierQty と FleetOrder＝充足を読まない）。軌道に依る試験が戦時の即応度の変化で動くことはある＝後半のフルスイートで読む。
+
+[13] 空洞化の判定の基準：[7] の止める線の文をそのまま使う（結果を見る前に固定）。
+
+[14] 計算量の割り当て：0〜0.1 秒（上限 0.5 秒）。名目の余り（M 約 28.3 秒）に収まる。
+
+[15] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま・旗 0 の器の段）
+--added-tables equipden_s
+--tests-delta +5
+（--grown-ok と --cost-allow は無し）
+この回の腕 Z は dv と pe の木で回す＝この線の旗 0 の器は Z に入らない。合流は M（旗 1）で読む。
+
+[16] 決まり
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- この担当は前半：①事前登録 ②計器と旗（既定 0）と機構の試験 ④突然変異 ⑤既定 1 のコミットまで。フルスイートは回さない（後半の担当が腕の前の反証役の指摘を直した後に 1 回）。
+- 線は ident と腕 B を回さない。門と止める線は合流の M と S11 だけが判定する。
+- 結果を見た後に採否の規則を変えない。
+
+[17] 紙の台本（合流が M と S11 にそのまま掛ける）
+- python -I -X utf8 scripts/instruments/c195vc/paper_vc.py <基線の生 ins> <腕の生 ins> <種の起点> <種の数>
+  M：<基線>＝D:/PoB_work/keep_1645/base_ins・種 1 10。S11：<基線>＝E:/PoB_work/keep_1645/a11・種 11 10。
+- §0：python -I -X utf8 scripts/instruments/c195vc/s0_root.py <基線の生> <peaceva の生> [種の起点] [種の数]
+- 今の盤面で取った出力：measurements/m1650_20261206/s0_root.txt・paper_base_n1.txt・paper_base_base.txt。
