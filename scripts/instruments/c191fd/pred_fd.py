@@ -3,10 +3,11 @@
 #   fiscal_s の ledgerFactoryBuildPerMonth（20 年ごとの和）、aib_s の新しい列 pendRegionPickCount・pendRegionStartedCount（1900〜1949・列が無い生は nan）。
 # 使い方: python -I -X utf8 pred_fd.py arm=<ins> base=<ins> [side=M|S11] <種の起点> <種の終わり>
 #   読むのは nation_s・class_s・fslot_s・aib_s・fiscal_s だけ（S11 の a11 にもある表）。エンジンの関数は呼ばない。
-import csv, sys, statistics as st
+import csv, os, sys, statistics as st
 csv.field_size_limit(10**9)
 
 def rows(p):
+    if not os.path.exists(p): return   # (1634) 追記 3：表が無い生（N1 の fslot_s など）はその量を nan にして先へ進む
     with open(p, encoding='utf-8', newline='') as f:
         yield from csv.DictReader(f, delimiter='\t')
 
@@ -57,6 +58,7 @@ def seed(ins, s):
     d['grow'] = g1 / g0 if g0 > 0 else float('nan')
     S = d.get('scale1950', 0)
     d['stateShare1950'] = d.get('built1950', 0) / S if S > 0 else float('nan')
+    if S <= 0: d['stateReg1950'] = float('nan')
     d['seatPriv1950'] = S - d.get('built1950', 0)
     return d
 
