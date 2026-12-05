@@ -1,0 +1,35 @@
+(1656) c196tp 事前登録（波196・恒等・小物 2 つ）。実装の前に単独でコミットする。基線 m1653（合わせた木 bc181d7b5）。
+種類：恒等（挙動を変えない）。注とコメントだけの線ではない。
+
+[1] 恒等の線・予言 0
+ T8 Producer.HeadsLastMonth の [System.NonSerialized] を外す（Model.cs:496 の 1 行・行は動かさない）。走行中の世界は 1 ビットも変わらない（欄の読み書きは同じ・セーブの往復をしない腕では何も起きない）。
+   セーブする走行（savetest・試験）だけ、席の置き（FactoryEquipment.PlaceSlots）が読む頭数の控えが保たれる。
+ T7 PlayHarness.ApplyKeyValue（:220〜）だけ。selfplay・成績表は通らないコマンド（play）の中。SimCore の他の行・Display・App は 0 行。
+ 浮動小数の順序が変わる箇所：無し（式を触らない）。同じ盤面で旧と新の食い違いの数：0（紙の台本で数える対象の式が無い）。
+
+[2] 消す物と残す物
+ 消す物：Model.cs:496 の属性 [System.NonSerialized] だけ（internal double HeadsLastMonth は残す・名前と可視性も同じ）。
+ 残す物：欄・書き手 EconomyStep.cs:721・:875・:960・:964・読み手 FactoryEquipment.cs:44・:54・:65・InstrumentsFslot.cs:55・:57・UnionBargaining.cs・Instruments の他（Pricecost・Slotcmp・Subst）。
+ 読み手の grep（origin/main 4e9165396）：SimCore＝EconomyStep・FactoryEquipment・UnionBargaining・Instruments/{Fslot,Pricecost,Slotcmp,Subst}・Model／Runner・App・Display＝0／Tests＝FactorySlotLaborTests・FactorySlotTests（代入だけ）／
+   scripts＝c161pc0/mut.py・c183fs/{mut.py,paper_fs.py,probe_*.cs.txt}・sm7_620/mut_sm5.py・smu1/kappa.py（文字として書いてあるだけ・POB_COEF の名前でも SaveGame の名前の表でもない）／measurements の台本＝読み手 0。
+ T7 の追加：PlayHarness.cs の ApplyKeyValue の中、画面の名の道（LawCatalog.All の Name 一致）の後・反射の前に 1 つの分岐。
+   key が LawCatalog.All のどれかの Fields に入り（かつ Key とは別の欄＝今は SocialSecurityLaw だけ）EnumType を持つなら、val を enum へ読み（大小無視）、その序数を段（LevelBase を引いて Stages の範囲）として law.SetTarget(world.Policy, 序数) で置く。
+   範囲外・読めない値は ⚠。Key と同名の欄（Suffrage ほか）は今までの反射の道のまま（出力の文言も変わらない）。LawCatalog（Display）は読むだけで 0 行。
+ 他の線との重なり：dr＝Territory.cs・MultiNationSim.cs・p06 の旗・新しい計器／dp＝Diplomacy.cs・ArmyShape.cs・DiplomacyParallelTests.cs。tp の持ち物（Model.cs:496・PlayHarness.cs ApplyKeyValue・SaveRoundTripTests／新しい試験・PlayHarnessTests）とは重ならない。
+   WriterRatchetTests.cs は触らない予定（NonSerialized を数える番人は無い＝grep 済み）。
+
+[3] 足す試験と突然変異
+ (a) PriceOfBread.Tests/SaveRoundTripTests.cs：頭数の控えはセーブの往復で保たれ、席の置きの月が往復の有無で変わらない。
+   盤面＝英仏の 2 国・助走なし・州 1 つの SlotsPlaced=false・適格な工場に HeadsLastMonth>0。切れ目＝1 か月（30 日）の前に Save→Load した盤面と、切れ目なしの盤面を 1 か月進め、SaveGame.StateDiff の値の違い 0。
+   対照＝切れ目なしの側で PlaceSlots が走り SlotsPlaced=true になること（試験が空振りしない）。バイトでは比べない。
+   μ1：属性を戻す→赤（往復で控えが 0 になり席が置かれず SlotsPlaced が違う）。
+ (b) PriceOfBread.Tests.Ui/PlayHarnessTests.cs：`SocialSecurityLaw=WorkersComp` で SocialSecurityTarget が 1/3・不正な段は ⚠。期待は LawCatalog の段の数から作る（実装の式を写さない＝目標は 1/3 のリテラル）。
+   μ2：読み替えの分岐を外す→赤（反射は enum の欄だけ書き、目標は動かない）。
+ ソースを走査する番人の点検（㉘）：WriterRatchetTests の宣言の表・工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv は触らない（SimCore は属性 1 つを外すだけ）。
+   書き換える件数の予言（㉑）：0 件（既存の番人の許可表・件数は変えない）。FullLength・フルスイートの中で NonSerialized を数える試験は無い（grep 済み）。
+ SaveGame は欄ごとの型分岐が double を既に持つ＝新しい型の分岐は不要。savetest・leakhunt はフルスイートの中。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：宣言なし（--grown-ok・--added-tables・--cost-allow は要らない）。--tests-delta は +2（試験 2 本を足す・本数は合流が数える）。
+   素の 5 種・計器つき 10 種が m1653 と名乗り行を除いて全行一致。計器・表示の台帳には触れない。計算量：推定は変えない（.cost が一致）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕 B は回さない。フルスイートは split_suite.sh（SKIPINS=1）を 1 回。
