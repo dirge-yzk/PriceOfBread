@@ -1,0 +1,34 @@
+(1646) c194va 突然変異の表（使い捨ての木・旗の既定 1 のコミット 788680448・試験 SubmitLineReadsSoldiersTests・VassalAcceptByForceTests・InstrumentsPeaceVaTests）
+μ0 対照（変えない）	赤 0 本	成功!   -失敗:     0、合格:    21、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+μ1 比べの向きを逆（VassalAcceptByForce の ≧ を ＜）	赤 10 本	失敗!   -失敗:    14、合格:     7、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	InstrumentsPeaceVaTests.講和1件で1行が出て列が盤面と一致する(loserMilitary:
+  赤	SubmitLineReadsSoldiersTests.S1_崩壊の群で兵の多い敗者はMilitaryが落ちていても属国にならない
+  赤	SubmitLineReadsSoldiersTests.S2_兵の弱い敗者は属国になる
+  赤	SubmitLineReadsSoldiersTests.S4_宗主の交代は取る属国の兵の頭数を読む(dependentSoldiersK:
+  赤	SubmitLineReadsSoldiersTests.S5_1州の国の保護国も兵の頭数を読む
+  赤	VassalAcceptByForceTests.T1_勝者の届く力を兵が上回る敗者は属国にならず境界の割譲になる
+  赤	VassalAcceptByForceTests.T2_兵の弱い敗者は属国になる
+  赤	VassalAcceptByForceTests.T3_1州の国の保護国も同じ力の比(loserMilitary:
+  赤	VassalAcceptByForceTests.T4_宗主の交代も同じ力の比(dependentMilitary:
+  赤	VassalAcceptByForceTests.T6_投射が届かない分だけ受け入れが落ちる
+μ2 読む量を旧へ（新しい枝が Military）	赤 4 本	失敗!   -失敗:     4、合格:    17、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	SubmitLineReadsSoldiersTests.S1_崩壊の群で兵の多い敗者はMilitaryが落ちていても属国にならない
+  赤	SubmitLineReadsSoldiersTests.S3_屈服の道も兵の頭数を読む(soldiersK:
+  赤	SubmitLineReadsSoldiersTests.S4_宗主の交代は取る属国の兵の頭数を読む(dependentSoldiersK:
+  赤	SubmitLineReadsSoldiersTests.S5_1州の国の保護国も兵の頭数を読む
+μ3 Subjugate だけ旧の線	赤 1 本	失敗!   -失敗:     1、合格:    20、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	SubmitLineReadsSoldiersTests.S3_屈服の道も兵の頭数を読む(soldiersK:
+μ3b VassalAcceptByForce だけ旧の線	赤 3 本	失敗!   -失敗:     3、合格:    18、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	SubmitLineReadsSoldiersTests.S1_崩壊の群で兵の多い敗者はMilitaryが落ちていても属国にならない
+  赤	SubmitLineReadsSoldiersTests.S4_宗主の交代は取る属国の兵の頭数を読む(dependentSoldiersK:
+  赤	SubmitLineReadsSoldiersTests.S5_1州の国の保護国も兵の頭数を読む
+μ4 宗主の交代で取る属国でなく敗者を渡す	赤 2 本	失敗!   -失敗:     3、合格:    18、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	SubmitLineReadsSoldiersTests.S4_宗主の交代は取る属国の兵の頭数を読む(dependentSoldiersK:
+  赤	VassalAcceptByForceTests.T4_宗主の交代も同じ力の比(dependentMilitary:
+μ5 抽象標的も兵を読む（兵 0＝床）	赤 1 本	失敗!   -失敗:     1、合格:    20、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	SubmitLineReadsSoldiersTests.S6_抽象標的はMilitaryを読む(abstractMilitary:
+μT ㉜ の書き換えを外す（VassalAcceptByForceTests を e046b3a77 へ）	赤 4 本	失敗!   -失敗:     4、合格:    17、スキップ:     0、合計:    21、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  赤	VassalAcceptByForceTests.T1_勝者の届く力を兵が上回る敗者は属国にならず境界の割譲になる
+  赤	VassalAcceptByForceTests.T3_1州の国の保護国も同じ力の比(loserMilitary:
+  赤	VassalAcceptByForceTests.T4_宗主の交代も同じ力の比(dependentMilitary:
+  赤	VassalAcceptByForceTests.T6_投射が届かない分だけ受け入れが落ちる

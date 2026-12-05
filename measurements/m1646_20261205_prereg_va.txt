@@ -118,3 +118,12 @@
 [§0-14] 合流の腕 Z に渡す宣言（旗 0 の木＝計器と器のコミットまで）：--added-tables peaceva_s ／ --grown-ok なし ／ --cost-allow なし（計器は表を選んだ時だけ・旗 0 の SubmitLine は今の式）／
   --tests-delta +（InstrumentsPeaceVaTests 5 本＋SubmitLineReadsSoldiersTests の本数・器のコミットで数えて追記する）。
 [§0-15] 前半はここまで：器（旗 0）→突然変異→既定 1 のコミット。フルスイートは後半の担当。(i) 予言した赤・見た赤のまま合流へ出さない。
+
+==== [§0-16] 器と突然変異の記録（腕の前・後半の反証役へ）====
+  旗 0 で赤（器のコミット dfccd9128 の木・新しい機構の試験を既定 0 で回した）：S1・S3（兵 1e5）・S4（兵 1e5）・S5 の 4 本が旗を読む Assert（前提の後の行）で赤・前提の盤面（旗 0 明示）は全て緑。
+  突然変異（measurements/m1646_20261205/mutants.txt・台本 scripts/instruments/c194va/mutants.py・木 788680448 の使い捨ての worktree）：
+    μ0 対照 赤 0／μ1 赤 14（S3・S6 は緑＝予言どおり）／μ2 赤 4（S1・S3・S4・S5）／μ3 赤 1（S3）／μ3b 赤 3（S1・S4・S5）／μ4 赤 3（S4・T4）／μ5 赤 1（S6）／μT 赤 4（T1・T3・T4・T6＝㉜ の書き換えを外すと赤）。
+    全ての突然変異が少なくとも 1 本で赤（予言の表 [§0-7] と一致）。
+  書き換えた試験（㉜）：VassalAcceptByForceTests の T1〜T4・T6 の相手の強さの置き方（:49・:56・:68・:80・:86・:100・:106・:120 の 8 行を Strength の補助へ・補助を :40 の後に足した・Assert の文と閾値は不変）／
+    InstrumentsPeaceVaTests（この線の新しい試験）の盤面に兵の頭数を置く 2 行。
+  腕 Z に渡す宣言の追記：--tests-delta +14（InstrumentsPeaceVaTests 5〔Theory 2＋Fact 3〕＋SubmitLineReadsSoldiersTests 9〔Fact 3＋Theory 3×2〕）。
