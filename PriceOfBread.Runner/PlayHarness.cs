@@ -253,6 +253,16 @@ internal static class PlayHarness
                 law.SetTarget(world.Policy, law.LevelBase + stage);
                 return $"{key}: {before} → {law.StageName(law.Target(world))}";
             }
+            // (1656) T7：法の表の 2 欄の法（社会保障）の enum の欄 SocialSecurityLaw は、反射で enum を書いても目標（SocialSecurityTarget）が動かず効かない＝画面の段ボタンと同じ書き込み先（SetTarget）へ段で置く。
+            if (LawCatalog.All.FirstOrDefault(l => l.EnumType is not null && l.Fields.Length > 1 && Array.IndexOf(l.Fields, key) >= 0 && typeof(NationPolicy).GetField(key, BindingFlags.Public | BindingFlags.Instance)?.FieldType == l.EnumType) is { } fl)
+            {
+                if (!Enum.TryParse(fl.EnumType!, val, ignoreCase: true, out object? ev) || !Enum.IsDefined(fl.EnumType!, ev!)) return $"⚠段が読めない: {val}（{key}）";
+                int level = (int)ev!, st = level - fl.LevelBase;
+                if (st < 0 || st >= fl.Stages.Length) return $"⚠段が読めない: {val}（{key} の段：{string.Join("／", fl.Stages)}）";
+                string was = fl.StageName(fl.Target(world));
+                fl.SetTarget(world.Policy, level);
+                return $"{key}: {was} → {fl.StageName(fl.Target(world))}";
+            }
             var f = typeof(NationPolicy).GetField(key, BindingFlags.Public | BindingFlags.Instance);
             if (f is null) return $"⚠不明なレバー: {key}";
             object v;
