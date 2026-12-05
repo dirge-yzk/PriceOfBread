@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceOfBread.App.ViewModels"
+             xmlns:pages="using:PriceOfBread.App.Views.Pages"
+             x:Class="PriceOfBread.App.Views.Pages.ProductionHost"
+             x:DataType="vm:GameViewModel">
+    <!-- Views/Pages/ProductionHost.axaml ＝ 生産のページの入れ物（作者の指示 2026-12-05「今の形は残し、新たな形を試したい」）。
+         上の行の押し釦で、盤の形（供給の網・ProductionPage）と財の流れの形（ProductionFlowPage）を切り替える。どちらも同じ選び（ProdSelectedKey）を読む。 -->
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="4" Margin="6,4,6,0">
+            <Button Classes="mini" Classes.active="{Binding ProdBoardMode}" Content="供給の網" Command="{Binding ShowProdBoardCommand}"/>
+            <Button Classes="mini" Classes.active="{Binding ProdFlowMode}" Content="財の流れ" Command="{Binding ShowProdFlowCommand}"/>
+        </StackPanel>
+        <pages:ProductionPage Grid.Row="1" IsVisible="{Binding ProdBoardMode}"/>
+        <pages:ProductionFlowPage Grid.Row="1" IsVisible="{Binding ProdFlowMode}"/>
+    </Grid>
+</UserControl>

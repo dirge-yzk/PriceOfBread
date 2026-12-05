@@ -17,8 +17,14 @@ public sealed class LineChart : Control
     public static readonly StyledProperty<double> StrokeThicknessProperty = AvaloniaProperty.Register<LineChart, double>(nameof(StrokeThickness), 1.5);
     public static readonly StyledProperty<Func<double, string>?> LabelFormatProperty = AvaloniaProperty.Register<LineChart, Func<double, string>?>(nameof(LabelFormat));
     public static readonly StyledProperty<bool> ShowLabelsProperty = AvaloniaProperty.Register<LineChart, bool>(nameof(ShowLabels), true);
+    /// <summary>2 本目の線（同じ目盛りで重ねる＝財の国内価格と世界価格・2026-12-05）。null なら 1 本だけ。</summary>
+    public static readonly StyledProperty<IReadOnlyList<double>?> Values2Property = AvaloniaProperty.Register<LineChart, IReadOnlyList<double>?>(nameof(Values2));
+    public static readonly StyledProperty<IBrush?> Stroke2Property = AvaloniaProperty.Register<LineChart, IBrush?>(nameof(Stroke2));
 
-    static LineChart() => AffectsRender<LineChart>(ValuesProperty, StrokeProperty, StrokeThicknessProperty, LabelFormatProperty, ShowLabelsProperty);
+    static LineChart() => AffectsRender<LineChart>(ValuesProperty, StrokeProperty, StrokeThicknessProperty, LabelFormatProperty, ShowLabelsProperty, Values2Property, Stroke2Property);
+
+    public IReadOnlyList<double>? Values2 { get => GetValue(Values2Property); set => SetValue(Values2Property, value); }
+    public IBrush? Stroke2 { get => GetValue(Stroke2Property); set => SetValue(Stroke2Property, value); }
 
     public IReadOnlyList<double>? Values { get => GetValue(ValuesProperty); set => SetValue(ValuesProperty, value); }
     public IBrush? Stroke { get => GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
@@ -49,6 +55,8 @@ public sealed class LineChart : Control
         base.Render(context);
         if (Values is not { Count: > 0 } values || Stroke is not { } stroke) return;
         if (!Range(values, out double min, out double max)) return;
+        var values2 = Values2 is { Count: > 0 } v2 && Stroke2 is not null ? v2 : null;
+        if (values2 is not null && Range(values2, out double min2, out double max2)) { min = Math.Min(min, min2); max = Math.Max(max, max2); }
         double w = Bounds.Width, h = Bounds.Height;
         if (!(w > 4 && h > 4)) return;
         double padL = 0;
@@ -75,8 +83,13 @@ public sealed class LineChart : Control
             }
         }
         double x0 = padL + 1, x1 = w - 1, y0 = h - 2, y1 = 2;   // y0=最小の高さ・y1=最大の高さ
+        if (values2 is not null) DrawSeries(context, values2, new Pen(Stroke2!, StrokeThickness, lineJoin: PenLineJoin.Round), flat, min, span, x0, x1, y0, y1);   // 2 本目を先に＝1 本目（主）が上に乗る
+        DrawSeries(context, values, new Pen(stroke, StrokeThickness, lineJoin: PenLineJoin.Round), flat, min, span, x0, x1, y0, y1);
+    }
+
+    private static void DrawSeries(DrawingContext context, IReadOnlyList<double> values, Pen pen, bool flat, double min, double span, double x0, double x1, double y0, double y1)
+    {
         int n = values.Count;
-        var pen = new Pen(stroke, StrokeThickness, lineJoin: PenLineJoin.Round);
         if (flat)
         {
             // 値が変わっていない＝横 1 本（点が 1 つでも線が見える）

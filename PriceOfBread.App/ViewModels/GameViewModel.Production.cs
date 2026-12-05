@@ -218,7 +218,7 @@ public partial class GameViewModel
         //   変わるのは節点の枠/地色/沈み具合・辺の強調・右パネルの中身だけ＝そこだけ塗り直す。
         //   旧は選択のたびに RefreshProduction 全体（実測145〜284ms）を回していた。
         if (_nodeByGood is null || _sProd is null) { TimeIt($"財の選択 gid={gid}", RefreshProduction); return; }
-        TimeIt($"財の選択 gid={gid}", () => { ApplyProdSelection(); RefreshProdDetail(); });
+        TimeIt($"財の選択 gid={gid}", () => { ApplyProdSelection(); RefreshProdDetail(); RefreshProdFlow(); });
     }
 
     /// <summary>選択に依存する見た目だけを流す（節点＝地色・枠・沈み／辺＝色・太さ・不透明度・重なり）。
@@ -528,6 +528,7 @@ public partial class GameViewModel
         //     価格もシェアも実在する（数字を出す）。この unavail は**世界で誰も作れない**＝数字そのものが無い。
         var unavail = ProductionDiag.UnavailableGoods(_sim, _player.Coef);
         var all = ProductionTables.AllLines(_sim, _player, st, unavail);
+        _sAllLines = all;   // 流れの形（材料と加工先）が同じ 1 周から引く
 
         // ノード（ボタン＝品名＋世界価格との差。縦線の中は合計の棟数と稼働率。地色は tier で最初から明るく、選択で連鎖を強調）
         var blockedOf = new bool[n]; var inactiveOf = new bool[n];   // 選択だけの塗り直し（ApplyProdSelection）へ持ち越す集計の産物
@@ -602,6 +603,7 @@ public partial class GameViewModel
         _sProdRgo = prodRgo; _sProdFac = prodFac;
         _sUnavail = unavail;
         ApplyProdDetail(BuildProdDetail(prod, sold, exp, imp, subsRate, prodRgo, prodFac));
+        RefreshProdFlow();
     }
 
     // 保持した統計配列（RefreshProduction が更新）。日次の価格更新で詳細パネルだけ作り直すのに使う。
