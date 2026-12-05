@@ -1,0 +1,40 @@
+(1641) 合流（波192）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+measurements/m1637_20261205/prediction.txt を正とし、違う所（ev の試験の数・空き・n1 の道・枝の名）だけを直した写し。
+基点 bfcc0850b（origin/main・fetch で確かめた）。基線 m1633（M 222.4・S11 221.7・素 222.7 秒・NG ng1633_20261205 81 件）。INSRAW＝D:/PoB_work/keep_1633/base_ins・a11＝E:/PoB_work/keep_1633/a11・n1＝E:/PoB_work/keep_1633/n1。
+作ったフォルダ（この回）：D:/PoB_work/m1641_work・D:/PoB_work/wt_m1641（枝 m1641）。この後に作る物は記録に足す。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md は 16 本とも measurements/m1476_reads/ とバイトで同じ（cmp で 0 件の差）＝写さない。
+
+[0] 枝の確かめ
+- git merge-base --is-ancestor：e8a50ec8d→origin/c192zh・e5f2583a2→origin/c192ev・0e0cea66b→origin/c192fd は 3 本とも真。
+- zh と fd は足したコミット 0（頭は e8a50ec8d・0e0cea66b のまま）。ev は e5f2583a2 の上に 3 本（473ba698e・c1146b6be・70ed31f74＝試験 4 本と記録と台本だけ・SimCore 0 行）。
+
+[1] merge の順と衝突
+- 道具 c192zh（e8a50ec8d）→ 恒等 c192ev（70ed31f74）→〔ここが腕 Z の木〕→ 挙動 c192fd（0e0cea66b）。
+- 触るファイルの重なり：docs/機能の台帳.md だけ（zh＝S22-H039・H041 の 2 行・fd＝S06-31 の 1 行＝別の行）。衝突 0 と予言。
+- 消す名（★(773)）：ev が消す EventLog._items・World.LogAdd(string)・Discovery の局所 who。fd と zh の枝はこれらを新しく使っていない（66e2cde5c との差分の SimCore で Log・EventForm・EventRef を含む行 0）。
+- ev の表の試験（書き手の役の並び＝SimCore の出来事の書き手 68 文）は、fd の SimCore の差（SelfPlay.cs・InstrumentsAiBuild.cs）に出来事の書き手が無いので、合わせた木でも緑と予言。
+- App・Display・Runner は 3 本とも 0 行。
+
+[2] 試験の数
+- 腕 Z の木（zh・ev）：Category!=FullLength 3480＋9（ev の EventRecordTests 5＋4）＝3489・FullLength 7。
+- 合わせた木（zh・ev・fd）：3489＋6（fd の G1〜G5・I1）＝3495・FullLength 7。
+- ⓪：合わせた木の Tests は f389a9b88 と違う（EventRecordTests.cs に 4 本）＝回し直す。単独・SKIPINS=1・失敗 0 と予言。
+- 台帳の門（ledger_gate.py・合わせた木）：全ての門が通る（(1637) の記録のとおり）。
+
+[3] 腕 Z（恒等の判定・ev のただ 1 つの判定）
+- 木＝zh・ev を入れた後・fd を入れる前の merge のコミット（使い捨ての worktree・push しない）。
+- 段 2（--stage2）・PRUNE=0・POB_PARCLOSE=1。
+- 宣言：--tests-delta 9 --saveleak --ng --stage2（ev の報告〈+5 から +9 へ〉・zh は宣言なし・fd は腕 Z の外）。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1633 と名乗り行を除いて全行一致・計器の全表が基準とバイト一致（既知の揺れ KNOWN を除く）・.cost の件数の行と推定が一致・NG 81 新 0 外 0・試験 3489・FullLength 7・savetest・leakhunt。不一致なら M と S11 を捨て、ev を外した木（zh・fd）で腕 Z（段 2）と M を 1 回だけ起こし直す（台本 ②）。
+
+[4] 空きと腕の順（腕の前に決める）
+- 空き（shutil で測った・この予言の時点）D: 140.1GB・E: 109.7GB＝床（腕 Z D: 68GB・S11 E: 53GB・M D: 68〜70GB）に届く。
+- 順：⓪（単独）→ 腕 Z（D:）と S11（E:）を同時 → 腕 Z の判定の後にその生を消す → M（D:）と素の 5 種（E:）を同時。重い仕事の同時は 2 本まで（heavy_m1641<腕>.run を書く）。起こす直前に空きを測り直す。
+
+[5] 合わせた木の M（計器つき 10 種・D:）と S11（種 11〜20・102 表・E:）・素の 5 種
+- 保留にする物（作者のセッションの段⑤）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤（⓪）・推定の計算量＞248.5 秒。予言＝0。
+- 推定の計算量：M・S11・素とも 216〜229 秒。
+- fd の〈働いたか〉（judge_fd.py の W1・W2・W3）は記録（作者のセッションの段④⑤・m1637 の予言 [5] のまま）。採否＝保留の物が 0 で、⓪ の単体の機構の試験（G1〜G5・I1）が緑。W1 は当たりが五分より低い〈推〉・W2・W3 は当たり〈推〉。2 の⑯ はこの回で閉じる（3 回の規則・4 回目は組まない）。
+- 記録の段（採否に使わない・外れは記録の先頭）：空洞化 1/10 未満 0〜3 件（件ごとに基線の同じ種と州で振り分ける）・NG 70〜115 件・1 四半期 100 倍 0〜2・名目 GDP 0 の続き 0・ハーネス不合格 10/10・英の国債の不履行 0〜2/10。
+- 最終の採否は S11 で 1 回だけ（同じ保留の線）。
+- 読み手：scripts/instruments/m1641/read_m1641.sh（read_m1637.sh の写し・K＝E:/PoB_work/keep_1633〔n1〕・NGB＝ng1633_20261205:m1633・RM＝measurements/m1633_20261205）。回す前に K/n1 が在ることを ls で確かめる。
