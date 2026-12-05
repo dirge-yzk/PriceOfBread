@@ -1,0 +1,43 @@
+(1633) 合流（波190）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+基点 68d3d03dd（origin/main・fetch で確かめた）。基線 m1629（M 222.7・S11 222.6・素 223.1 秒・NG ng1629_20261205 93 件）。INSRAW＝D:/PoB_work/keep_1629/base_ins・a11＝E:/PoB_work/keep_1629/a11・n1＝E:/PoB_work/keep_1629/n1。
+作ったフォルダ（この回）：D:/PoB_work/m1633_work・D:/PoB_work/wt_m1633（枝 m1633＝push する木）。この後に作る物は記録に足す。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md は 16 本とも measurements/m1476_reads/ とバイトで同じ＝写さない。
+
+[1] merge の順と衝突
+- 恒等 c190pg（79daf21ec）→ 恒等 c190pc（0dd585302）→ 挙動 c190gd（fca041fcc）。
+- 触るファイルの重なり 0：pg＝measurements の 2 ファイルだけ・pc＝MultiNationSim.cs・Simulation.cs:1439・InstrumentsSatNeeds.cs・CloseParallelTests.cs・measurements・gd＝World.cs・FactoryEquipment.cs・InstrumentsFslot.cs・Coefficients.p04_trade.cs の注・試験 3 ファイル・docs/機能の台帳.md・measurements・scripts/instruments/c190gd。衝突 0 と予言。
+- 消す名（★(773)）：gd は FactorySlotTests の T12 の名を改めた（旧の名は main の古い記録 measurements/m1602 の写しだけ＝3 本の枝とも同じ数）。pc は private の補助を足しただけ（SatNeedsReset の本体を替えた・名は同じ）。pg は 0。
+- App・Display・Runner は 3 本とも 0 行。
+
+[2] 試験の数
+- 腕 Z の木（pg・pc）：Category!=FullLength 3471＋2（pc CloseParallelTests）＝3473・FullLength 7。
+- 合わせた木（pg・pc・gd）：3471＋2＋7（gd StateSeatGapTests G1〜G7）＝3480・FullLength 7。
+- ⓪ のフルスイート（合わせた木・単独・SKIPINS=1）は失敗 0 と予言（線ごとの先端で緑・触るファイルが重ならない）。
+
+[3] 腕 Z（恒等の判定・pc と pg のただ 1 つの判定）
+- 木＝pg・pc を入れた後・gd を入れる前の merge のコミット（使い捨ての木・push しない）。
+- 段 2 を強いる（--stage2）・PRUNE=0（全表 1411 本を INSRAW と比べる）・POB_PARCLOSE=1 を渡す（既定も 1＝並列の道を強いる）。
+- 宣言：--tests-delta 2 --saveleak --ng --stage2（pc の事前登録 [4]・pg は宣言なし・gd は腕 Z の外）。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1629 と名乗り行を除いて全行一致・計器の全表 1411 本（出来事の記録の表を含む）が基準とバイト一致（既知の揺れ KNOWN を除く）・.cost の件数の行と推定が一致・NG 93 新 0 外 0・試験 3473・FullLength 7・savetest・leakhunt。
+  - 外れうる所：pc の箱で見えた cearn_s・cpop_s・flow_s の行の並び（68d3d03dd で再現せず根は名指せていない）＝この 3 表が一致したかを名指して記録する。不一致なら pc を外す（台本 ②）。
+- 同じ種を 3 回回した指紋の一致（線の事前登録の確かめ）は pc の記録 measurements/m1631_20261205/race.txt にある（口 1 を 3 回と口 0 を 1 回・138 表）＝線を外す条件に当たらない。
+
+[4] 空きと腕の順（腕の前に決める）
+- 空き（shutil で測った）D: 91.7GB・E: 58.0GB。腕 Z 段 2 の生 約 33GB・M の全表 約 33GB・S11（102 表）約 18GB（keep_1629 の実測の桁）。
+- 順：⓪（単独・挙動の線がある回）→ 腕 Z（D:・段 2・PRUNE=0）と S11（E:）を同時（床：D: 33＋35＝68 ≦ 91.7・E: 18＋35＝53 ≦ 58.0）→ 腕 Z の判定の後にその生を消す → M（D:・33＋35＝68）→ 素の 5 種（E:）。重い仕事の同時は 2 本まで（作者のセッションの段② の全表の形）。
+- 腕 Z が不一致なら M と S11 は捨て、pc を外した木（pg・gd）で腕 Z と M を 1 回だけ起こし直す（台本 ②）。
+
+[5] 合わせた木の M（計器つき 10 種・D:）と S11（種 11〜20・102 表・E:）・素の 5 種
+- 保留にする物（作者のセッションの段⑤）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤（⓪）・推定の計算量＞248.5 秒。予言＝0（gd の計算量の予言 1 秒以内・pc は .cost の件数を変えない）。
+- 推定の計算量：M・S11・素とも 216〜229 秒。
+- 壁時計（記録）：pc の並列で M と S11 の壁は 1 割以上縮む〈推〉（pc の記録：計器つき 150→115 秒・素の 5 種 261.4→212.3 秒）。
+- 記録の段（採否に使わない・外れは記録の先頭）：
+  - 空洞化 1/10 未満 0〜3 件（件ごとに基線の同じ種と州で振り分ける）・1/4 未満は記録。
+  - NG 70〜115 件。1 四半期 100 倍 0〜2。名目 GDP 0 の続き 0。ハーネス不合格 10/10。英の国債の不履行 0〜2/10。
+  - gd の事前登録 §5 の P1〜P8（scripts/instruments/c190gd/pred_gd.py・帯は線のまま）。
+  - gd の追記 2 の〈狙いどおり働いたか〉の 3 つ（(1) P7・(2)・(3)）は、作者のセッションの段④（世界での効きの割合は記録・採否に使わない）により記録。線の推奨〈(1) が外れた時か (2) と (3) の両方が外れた時は採らない〉は適用しない（記録に並べる）。
+    - (2) と (3) の式と集め方はこのコミットで固定する（反証役 v の低・v2 の中）：scripts/instruments/m1633/gd_extra.py。(2)＝種ごとの (H−C)÷H の腕の中央値（基線に列なし）・(3)＝builtScaleSum の世界の和 1950 年の腕の中央値÷基線の中央値。
+    - (2) は反証役 v の中（目標 1 の工場は作りの上で stateUnderCeil に入らず、腕と基線を分けられない）により、判定の読みにも使わず記録だけ。
+    - 予言（記録）：(1) P7 −0.25〜0.25 の内・(2) 0.5 を超える〈推〉・(3) 1.0〜1.3。
+  - 反証役の頼みの記録（gd_extra.py・extra_sw.py の R4）：国営の着工・完成・売りの 10 年ごと（腕÷基線）・1783〜1799 年の売り・aib の returnFundingCount と startedCount 1900〜1949 年・国営の建設の支出 ledgerFactoryBuildPerMonth。予言：国営の着工は 1900 年以後で 1.0〜2.0 倍・AI の着工 0.8〜1.1 倍〈推〉。着工が基線の 2 倍を超えたら〈不況の廃棄から建て直す道〉を次の線へ回す（線の追記 2 のとおり・門にしない）。
+- 最終の採否は S11 で 1 回だけ（同じ保留の線）。
