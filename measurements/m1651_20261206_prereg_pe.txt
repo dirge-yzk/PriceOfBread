@@ -1,0 +1,51 @@
+(1651) c195pe 事前登録：peaceva_s の計器を直して入れる（恒等の線・計器だけ）
+土台：894315270（c194va の計器だけのコミット）を cherry-pick 済み（署名はそのまま）。直しは別のコミット。
+
+[1] 種類と予言
+- 恒等の線（計器だけ）。挙動を変えない・.cost の推定は変えない（予言 0 秒）。旗・係数は触らない。
+- 形：入口ではなく尾（計器の表の列の出どころを直す）。
+
+[2] 直す物と残す物（読み手の grep の結果）
+- 直す：InstrumentsPeaceVa.cs の month 列。今は (Tg.Cede || Tg.War) の時だけ CpStates.Month を読む＝peaceva_s だけを選ぶと 0。
+  出どころ CpMonth は Diplomacy.Step が渡す通しの月（_quarter*3+m・Simulation 側は MonthIndexOfTick）＝暦の月ではない。
+  四半期末の 3 回の歩は World.Tick が同じ＝盤面から月は引けない。よって歩の頭の呼び口が要る。
+  → 列の名を monthAbs（通しの月）へ改める（PeaceVaHeaderText）。出どころは PeaceVa 自身の置き場 PvMonths（ConditionalWeakTable・PvWanted の時だけ書く）。
+  → 呼び口 Instruments.PvMonth(this, month) を Diplomacy.cs の StepCore の既存の Instruments.On の枠（CpMonth と同じ行）の中の末に足す。
+    行は増やさず前へずらさない。Instruments.On の読みは足さない（OnDoubleReadScanTests）。
+    ★重なりの注：指示は Diplomacy.cs の 5 行の末だけだったが、Tg に依らない通しの月の出どころは歩の頭の呼び口しか無く
+    （CpMonth は InstrumentsCpeace.cs＝持ち物の外で Tg.Cede/Tg.War の門）、6 つ目の呼び口を同じ行の枠の中に足す〈AI の判断〉。
+    他の線（vc・dv）は Diplomacy.cs に触れない（持ち主の一覧）。
+- 他の列の Tg 依存の点検（PvFill・PvEnd・PvRep・PvAcc・PvSubjugate・PvPeaceBegin・PeaceVaTable の全列）：
+  列 | 出どころ | Tg に依るか
+  path/absScore/cgId/cgSize | 呼び口の引数・PvStates | 否
+  year | 最初の国の World.Year（d.Powers 走査） | 否（CpMonth の _year と同じ値だが、読まない）
+  month→monthAbs | 上記 | 依っていた→直す
+  winner/loser/winRank/loseRank/winGreat/loseGreat/winMil/loseMil/winLand/loseLand | NameOf・d.RankOf・IsGreatPower・Power の欄 | 否
+  winSoldK/loseSoldK | World.ComputeSoldierSizeK（素の和） | 否
+  loseReady/loseCohesion | World.MilitaryReadiness・ArmyShape.Cohesion | 否
+  proj/force/line/ratio/ratioS | ProjectionBypass 下の d.Projection・係数 | 否
+  rep/captured/vEntered/vAcc/regionsAtAcc/vassalMade/swapTaken/swapRatio/regimeImposed/regionsLost/treatyPortLike/submit | エンジンの引数と d の読み | 否
+  → 依る列は month だけ。
+- 残す：表を選ばない走りは何も積まない（PvWanted＝On && Wants）・5 つの呼び口の行の末の形・講和の式・旗。
+
+[3] 足す試験と突然変異
+- InstrumentsPeaceVaTests に 1 本：単独（peaceva_s だけ）で選んだ走りと全表の走りで peaceva_s のバイトが一致し、monthAbs が 0 でない行があり、
+  年と monthAbs の組が nation_s の年と一致する（年＝monthAbs÷12 の位置＝基準の年から数えて同じ年。試験は nation_s の year 列の集合から独立に比べる）。
+- InstrumentHookClosureTests：SelectedGroupIsByteIdenticalToFullRun の InlineData に ("PeaceVa/PeaceVa","peaceva_s") と ClosedAccs に PvMonths（と PvStates）。
+  走り（4 国・種 1791・10 四半期）で peaceva_s の行が出ない時は NoOutputInThisRun へ足す（走りで確かめる）。
+- 突然変異（使い捨ての木 D:/PoB_work/c195pe_work）：
+  μ1 月を Tg.Cede||Tg.War の枠へ戻す → 新しい 1 本（単独の走りで monthAbs が 0）で赤。
+  μ2 PvMonth の PvWanted の閉じを外し ClosedAccs から PvMonths を外す → UnselectedTables/OpenStoresAreExactlyTheNamedOnes で赤。
+     （ClosedAccs から外すだけでは緑＝名簿は検査を足す側＝この点は報告に正直に書く。閉じを外した時の赤は名簿に入れた時 UnselectedTablesAccumulateNothing、入れない時 OpenStores…）
+  μ3 年と月の組をずらす（monthAbs を month÷3 に取り違え）→ 新しい 1 本の年の組の比べで赤。
+- ソースを走査する番人の点検（㉘）：OnDoubleReadScanTests（On の読みを足さない）・WriterRatchetTests（宣言の表に peaceva_s の書き手が増えない＝
+  894315270 で既に入った物）。書き換える件数の予言＝0。フルスイートで確かめる。
+- 〈計器の列の名を改める＝peaceva_s は新しい表で基準に無い＞ので既存の読み手は無い（grep：SimCore・Tests のこの 2 ファイルだけ。scripts・measurements・Runner・App・Display は 0）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- 段 2・PRUNE=0・POB_PARCLOSE=1・--added-tables peaceva_s（素の 5 種と計器つき 10 種が m1645 と名乗り行を除いて全行一致・peaceva_s は新しい表）。
+- 腕 Z を全部の表で回す（計器の表を足すため）。
+- 持ち物：InstrumentsPeaceVa.cs・Instruments.cs（DepTable の行の末）・Diplomacy.cs（行の末の呼び口 5＋歩の頭 1）・InstrumentsPeaceVaTests.cs・InstrumentHookClosureTests.cs（InlineData と ClosedAccs の行だけ）。
+- 他の線との重なり：vc は Simulation.cs :1715〜:1730 ほか・dv は Simulation.cs :2140 ほか。pe と同じファイルは Simulation.cs では無し・Diplomacy.cs は pe だけ。重なり 0。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
