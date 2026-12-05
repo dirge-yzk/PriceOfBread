@@ -345,10 +345,10 @@ public class FactorySlotTests
         throw new Xunit.Sdk.XunitException($"着工できる州と財が無い（試した {tried}）");
     }
 
-    /// <summary>(1602) 反証の中 1 (ζ)：旗 1 の置き済みの州で、1 棟（建設 1 回の席＝試験が FactorySpec から独りで数える）に満たない国営の持分（接収の端数の型）は 1 棟と数えられ、
-    /// 目標 0 の動詞で売り切れる（四捨五入の 0 棟なら動詞が何もしない＝投げ売りが空振りする錠）。盤面：黒字・資本家の資金は十分・不満 0。</summary>
+    /// <summary>(1602) 反証の中 1 (ζ)：旗 1 の置き済みの州で、1 棟（建設 1 回の席＝試験が FactorySpec から独りで数える）に満たない国営の持分（接収の端数の型）は、
+    /// 目標 0 の動詞で売り切れる（売れないと投げ売りが空振りする錠）。(1630) c190gd：旗 SlotWear の席の道は棟を四捨五入で数える（0.3 棟は棟 0）・売りは World.StateStep が持分で決める（旧の切り上げで棟 1 と数える Assert を書き換えた）。盤面：黒字・資本家の資金は十分・不満 0。</summary>
     [Fact]
-    public void T12_旗1で1棟に満たない国営の持分も1棟と数え_目標0で売り切れる()
+    public void T12_旗1で1棟に満たない国営の持分も目標0で売り切れる()
     {
         var sim = Make(53, 1); var w = sim.World;
         sim.Run(1);
@@ -366,7 +366,7 @@ public class FactorySlotTests
                 p.BuiltScale = 0.3 * p.Scale;   // 盤面：接収の端数（1 棟に満たない国営の持分）
                 p.LastRevenue = 100; p.LastCost = 10; p.SmoothedMargin = 0.1;
                 var inv = r.Pops[r.InvestorPopIndex]; inv.SetSavings(1e12); inv.Militancy = 0;
-                Assert.Equal(1, World.StateUnits(p, w.Coef));
+                Assert.Equal(0, World.StateUnits(p, w.Coef));   // (1630) c190gd：旗 SlotWear の席の道は四捨五入＝0.3 棟は棟 0（旧の切り上げは 1）。売りは World.StateStep が持分で決める（事前登録 m1630 §7）
                 p.StateTarget = 1;
                 Assert.True(w.SetStateTarget(ri, g, 0), $"1 棟に満たない国営の持分を目標 0 で売れない（{w.CanSellFactory(ri, g).Reason}）");
                 Assert.Equal(0.0, p.BuiltScale);

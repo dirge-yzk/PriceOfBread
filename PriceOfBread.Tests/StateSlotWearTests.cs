@@ -67,8 +67,8 @@ public class StateSlotWearTests
         Assert.True(state.BuiltScale <= state.Scale * (1 + 1e-12), "国営だけの工場");
     }
 
-    /// <summary>G4：目標 3・国営の席＝3 棟（u＝UnitSeats）の盤面で WearSlots を月ごとに回すと、棟（切り上げ）は 134 か月目まで 3・135 か月目に 2（手計算：3×0.997^134＝2.0058・3×0.997^135＝1.9997）。
-    /// そこで StepStateTargets が着工し、完成の後の棟は 3・目標は 3 のまま（完成の行の max が目標を押し上げない）。国営の席が傷まない形は 135 か月目も 3＝赤・完成で目標を棟＋1 にする形は目標 4＝赤。</summary>
+    /// <summary>G4：目標 3・国営の席＝3 棟（u＝UnitSeats）の盤面で WearSlots を月ごとに回すと、棟（(1630) 四捨五入）は 60 か月目まで 3・61 か月目に 2（手計算：3×0.997^60＝2.50513・3×0.997^61＝2.49762）。(1630) c190gd で旧の切り上げ（134・135 か月）から書き換えた（事前登録 m1630 §7）。
+    /// そこで StepStateTargets が着工し、完成の後の棟は 3・目標は 3 のまま（完成の行の max が目標を押し上げない）。国営の席が傷まない形は 61 か月目も 3＝赤・切り上げの数え（(1630) μ1）は 61 か月目も 3＝赤・完成で目標を棟＋1 にする形は目標 4＝赤。</summary>
     [Fact]
     public void G4_傷んで棟が目標を下回ると既存の目標の駆動が建て直し完成の後も目標は上がらない()
     {
@@ -88,12 +88,12 @@ public class StateSlotWearTests
                 Assert.True(u > 1e-6, "1 棟の席 " + u);
                 p.BuiltScale = 3 * u; p.Scale = 3 * u + 1.0; p.StateTarget = 3;
                 Assert.Equal(3, w.StateUnitsOf(p, r));
-                for (int m = 1; m <= 134; m++) FactoryEquipment.WearSlots(r, 0.003, null);
+                for (int m = 1; m <= 60; m++) FactoryEquipment.WearSlots(r, 0.003, null);
                 Assert.Equal(3, w.StateUnitsOf(p, r));
                 FactoryEquipment.WearSlots(r, 0.003, null);
                 Assert.Equal(2, w.StateUnitsOf(p, r));
                 double b135 = p.BuiltScale;
-                Assert.True(Math.Abs(b135 / u - 1.99971) < 1e-4, "135 か月の国営の席（棟の単位）" + b135 / u);
+                Assert.True(Math.Abs(b135 / u - 2.49762) < 1e-4, "61 か月の国営の席（棟の単位）" + b135 / u);
                 w.StepStateTargets();
                 Assert.True(p.ConstructionLeft > 0, "棟が目標を下回ったのに建て直しが着工しない");
                 p.ConstructionLeft = 1e-12;   // 盤面：工事の残りを 1 日で終わる量に置く（進み方の式は読まない）
