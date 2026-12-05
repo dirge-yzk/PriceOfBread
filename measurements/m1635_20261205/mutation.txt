@@ -54,3 +54,36 @@
   行の数 旧 17963・M2c 17963・違う行 122＝赤
   < 1788 イギリス×ロシア 開戦（緊張200）
   > 1788 ロシア×イギリス 開戦（緊張200）
+
+━━ 追記（2026-12-05・(1639) c192ev＝元の (1635)・0 の㊵ を塞ぐ試験の突然変異） ━━
+使い捨ての木 D:/PoB_work/c192ev_work/mut（c1146b6be・試験を足した頭）・W=D:/PoB_work/c192ev_work bash scripts/instruments/c191ev/mut.sh M2c M7 M8 M9・EventRecordTests の 9 本
+変えない木（c1146b6be）：9 本とも緑（㉘ の束 fixed28・scan と合わせて 317 本・失敗 0）
+
+== M2c
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 40 s
+  赤：書き手の役の並びは型ごとの表と同じ
+  赤：盤面_開戦の記録は仕掛けた国がActorで相手がTarget
+  - Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
+  + Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(b), EventRef.Target(a)], Tension(a, b));
+
+== M7
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 41 s
+  赤：書き手の役の並びは型ごとの表と同じ
+  - w.LogAdd(EventForm.FactionRose, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(best.Region)], Factions.DisplayName(best));
+  + w.LogAdd(EventForm.FactionRose, w.Year, [EventRef.Place(best.Region), EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
+
+== M8
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 41 s
+  赤：書き手の役の並びは型ごとの表と同じ
+  - Log.On?.Add(EventForm.Battle, _year, [EventRef.Actor(winner), EventRef.Target(loser)], kind, grade, Math.Abs(delta));
+  + Log.On?.Add(EventForm.Battle, _year, [EventRef.Actor(loser), EventRef.Target(winner)], kind, grade, Math.Abs(delta));
+
+== M9
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 40 s
+  赤：盤面_参戦要請を断ると断った国がActorで要請した国がTarget_受けると敵がTarget
+  赤：書き手の役の並びは型ごとの表と同じ
+  - Log.On?.Add(EventForm.CallRefused, _year, [EventRef.Actor(player), EventRef.Target(call.Caller)]);
+  + Log.On?.Add(EventForm.CallRefused, _year, [EventRef.Actor(call.Caller), EventRef.Target(player)]);
+
+予言（事前登録の追記 1）との照合：M2c＝盤面の開戦と表で赤・M7＝表で赤・M8＝表で赤・M9＝盤面の参戦要請と表で赤＝4 つとも予言どおり。
+M7 は文の字を変えない（役で引く）＝表だけが拾う。M8 は走りで出る型だが盤面の口が無い＝表だけが拾う。
