@@ -15,13 +15,13 @@ public class DisplayCatalogTests
     [Fact]
     public void キーは生産がTab_残りのページが作者の優先度の列を前から順_地図にキーは無く_空きが残る()
     {
-        Assert.Equal("QERFZXCVG", PageKeys.Priority);   // W・A・S・D は地図のカメラ（2026-11-28 作者）
+        Assert.Equal("1234QERFZXCV", PageKeys.Priority);   // W・A・S・D は地図のカメラ（2026-11-28 作者）・数字の 1〜4 が先（2026-12-06 作者）
         var pages = Enum.GetValues<Page>();
         Assert.Equal(10, pages.Length);
         Assert.Equal('\0', PageKeys.Key(Page.Production));
         var lettered = PageKeys.HeaderOrder.Where(p => p != Page.Production).ToArray();   // 並びの順に前から
-        Assert.Equal("QERFZXCVG", new string(lettered.Select(PageKeys.Key).ToArray()));
-        Assert.Equal("", PageKeys.FreeKeys);   // 9 ページに 9 字＝空き無し
+        Assert.Equal("1234QERFZ", new string(lettered.Select(PageKeys.Key).ToArray()));
+        Assert.Equal("XCV", PageKeys.FreeKeys);   // 9 ページに 12 字＝X・C・V が空き
         // 重なりが無く、ページと空きで列が過不足なく埋まる
         string all = new string(lettered.Select(PageKeys.Key).ToArray()) + PageKeys.FreeKeys;
         Assert.Equal(PageKeys.Priority, all);
@@ -46,13 +46,13 @@ public class DisplayCatalogTests
         Assert.Null(PageKeys.PageOfKey('D'));
         Assert.Equal("生産", PageKeys.Name(Page.Production));
         Assert.Equal("Tab：生産", PageKeys.ButtonText(Page.Production));
-        Assert.Equal("Q：価格", PageKeys.ButtonText(Page.Market));
-        Assert.Equal("E：貿易", PageKeys.ButtonText(Page.Trade));
-        Assert.Equal("F：金融", PageKeys.ButtonText(Page.Finance));   // 並びの 5 番目（生産を除き 4 番目）＝優先度の列から F
+        Assert.Equal("1：価格", PageKeys.ButtonText(Page.Market));
+        Assert.Equal("2：貿易", PageKeys.ButtonText(Page.Trade));
+        Assert.Equal("4：金融", PageKeys.ButtonText(Page.Finance));   // 並びの 5 番目（生産を除き 4 番目）＝優先度の列から 4
         // 押し釦の並び（1 か所）：貿易は財の価格のすぐ右・全てのページが 1 度ずつ
         Assert.Equal(Page.Trade, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Market) + 1]);
         Assert.Equal(Page.Finance, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.FiscalMoney) + 1]);   // 金融は財政と貨幣のすぐ右
-        Assert.Equal("C：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から C
+        Assert.Equal("R：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から R
         Assert.Equal(Page.Rights, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.PoliticsLaw) + 1]);   // 政治と法のすぐ右
         Assert.Equal(Enum.GetValues<Page>().OrderBy(p => p).ToList(), PageKeys.HeaderOrder.OrderBy(p => p).ToList());
         Assert.True(DisplayNames.IsValid(PageKeys.MapName));

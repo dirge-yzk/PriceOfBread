@@ -280,7 +280,7 @@ public partial class GameViewModel : ViewModelBase
     private void SetSpeed(string s) { if (int.TryParse(s, out var v)) Speed = System.Math.Clamp(v, 1, 3); }   // ★2026-08-31：最高速(4=45日/秒)は廃止＝かくつくため（作者指示）
 
     /// <summary>速さの計器の扇を押した（2026-11-28）：0＝Stopp（止める）・1〜3＝その速さで進める（止まっていれば動かす）。
-    /// 旧の速度の箱（いまの速さの箱＝入り切り・別の箱＝選ぶだけ）は外した。キーの 1〜3 もここを通る（作者 2026-11-28：止まっている時に押せばその速さで動き出す）。スペースは入り切り。</summary>
+    /// 旧の速度の箱（いまの速さの箱＝入り切り・別の箱＝選ぶだけ）は外した。キーの F1〜F3 もここを通る（作者 2026-11-28：止まっている時に押せばその速さで動き出す・2026-12-06 数字の 1〜3 から F1〜F3 へ）。スペースは入り切り。</summary>
     public void OrderSpeed(int order)
     {
         if (order <= 0) { if (Playing) TogglePause(); return; }

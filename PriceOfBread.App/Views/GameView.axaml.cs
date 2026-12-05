@@ -130,10 +130,15 @@ public partial class GameView : UserControl
         if (DataContext is not ViewModels.GameViewModel vm) return;
         // モーダル（確認/Escメニュー/#106外交・戦争・国内危機ポップアップ）表示中はタブ・速度・停止系ショートカットを無視（Esc/F5/F9/F11は従来どおり）
         bool modal = vm.AnyPopupOpen;   // ★2026-08-24：VM側の1本と同じ集合（旧＝ここに列挙していて**選挙モーダルが漏れ**、公示中にスペースで時間が動いた）
-        // ページのキー（PageKeys.Priority の QERFZXCVG）と Tab。モーダル中は何もしない
-        char? letter = e.Key >= Key.A && e.Key <= Key.Z && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0 ? (char)('A' + (e.Key - Key.A)) : null;
+        // ページのキー（PageKeys.Priority の 1234QERFZXCV・数字は上の段とテンキーの両方）と Tab と速度（F1〜F3）。モーダル中は何もしない
+        bool plain = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0;
+        char? letter = !plain ? null
+            : e.Key is >= Key.A and <= Key.Z ? (char)('A' + (e.Key - Key.A))
+            : e.Key is >= Key.D0 and <= Key.D9 ? (char)('0' + (e.Key - Key.D0))
+            : e.Key is >= Key.NumPad0 and <= Key.NumPad9 ? (char)('0' + (e.Key - Key.NumPad0))
+            : null;
         bool isPriorityKey = letter is { } lc && PageKeys.Priority.Contains(lc);
-        if (modal && (e.Key is Key.Space or Key.Tab or (>= Key.D1 and <= Key.D3) or (>= Key.NumPad1 and <= Key.NumPad3) || isPriorityKey)) return;
+        if (modal && (e.Key is Key.Space or Key.Tab or (>= Key.F1 and <= Key.F3) || isPriorityKey)) return;
         // 押しっぱなしのリピート（毎秒30回）を捨てる。Avalonia 12 の KeyEventArgs にリピートの印は無いので、握ったキーを1つ覚えて同じキーの再入を捨てる
         //（Windowsのリピートは最後に押した1キーだけ＝覚えるのは1つで足りる）。これが無いと切り替え系（スペース＝停止/再開・ページと地図のキー・F11・Esc）は
         // 離した時の状態が押した長さ任せになり、F5/F9 は押している間ずっと保存/読込が走る。
@@ -156,14 +161,9 @@ public partial class GameView : UserControl
             FocusSink();
             e.Handled = true;
         }
-        else if (e.Key is >= Key.D1 and <= Key.D3)
+        else if (e.Key is >= Key.F1 and <= Key.F3)
         {
-            vm.OrderSpeed((int)e.Key - (int)Key.D0);   // 2026-11-28 作者：止まっている時も 1〜3 でその速さで動き出す（計器の扇を押すのと同じ）
-            e.Handled = true;
-        }
-        else if (e.Key is >= Key.NumPad1 and <= Key.NumPad3)
-        {
-            vm.OrderSpeed((int)e.Key - (int)Key.NumPad0);   // 2026-11-28 作者：止まっている時も 1〜3 でその速さで動き出す（計器の扇を押すのと同じ）
+            vm.OrderSpeed((int)e.Key - (int)Key.F1 + 1);   // 2026-12-06 作者「速度操作をF1、F2、F3に割り振り」。止まっている時も F1〜F3 でその速さで動き出す（計器の扇を押すのと同じ・2026-11-28）
             e.Handled = true;
         }
         // F11＝フルスクリーンの切替（開始時は全画面。ウィンドウへ戻す安全弁）
@@ -173,7 +173,7 @@ public partial class GameView : UserControl
             e.Handled = true;
         }
         // ページのキー（作者の指示 2026-10-23「QWERASDFZXCV の優先度で、順に埋める」・2026-11-04「生産は Tab・財価格が Q・地図のキーは無い」・2026-11-11「窓の開閉」）：
-        // 割り当ては本体の PageKeys が持つ（2026-11-28：Q 価格・E 貿易・R 収支・F 金融・Z POP・X 法律・C 政権・V 外交・G 発見。W・A・S・D は地図のカメラ）。
+        // 割り当ては本体の PageKeys が持つ（2026-12-06：1 価格・2 貿易・3 収支・4 金融・Q POP・E 法律・R 政権・F 外交・Z 発見。W・A・S・D は地図のカメラ）。
         // 浮かぶ窓の開閉の切り替え（開いていれば閉じ・閉じていれば開いて前へ）。空きのキーは何もしない。Tab（背景の生産と地図の切り替え）は上で処理する。
         else if (letter is { } ch && SlotInfo.OfKey(ch) is { } slot) { vm.OpenSlotCommand.Execute(slot); e.Handled = true; }
         else if (isPriorityKey) e.Handled = true;   // 空きのキー＝何も開かない（押下だけ握る）

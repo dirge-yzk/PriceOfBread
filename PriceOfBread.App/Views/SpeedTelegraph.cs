@@ -13,7 +13,7 @@ namespace PriceOfBread.App.Views;
 /// 機関の速力通信器（Maschinentelegraf）の半円の文字盤（Assets/Gauge/telegraph.png・1024×600・画像担当 Codex の依頼 06＝作者「半円の方が」「文字の向きを揃えて」）に、
 /// 握り付きのレバーをコードで描いて回す。軸＝絵の (512, 560)。扇（各 45°）の中央＝真上を 0° として Stopp −67.5°・Langsame Fahrt −22.5°（速さ 1）・
 /// Halbe Fahrt 22.5°（速さ 2）・Volle Fahrt 67.5°（速さ 3）。
-/// 扇を押す＝その速さで進める（Stopp＝止める）。キーの 1〜3・スペースは今までどおり（GameView）。
+/// 扇を押す＝その速さで進める（Stopp＝止める）。キーの F1〜F3（2026-12-06 作者）・スペース（GameView）。
 /// ⚠実際の速さの 2 本目の針は置かない：時計は tick の実経過で日を足す（GameViewModel.OnTick）ので、1 tick が 1 秒を超えない限り実際の速さ＝選んだ速さ＝針が重なるだけ。
 /// </summary>
 public sealed class SpeedTelegraph : Control

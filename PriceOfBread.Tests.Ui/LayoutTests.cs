@@ -31,13 +31,13 @@ public class LayoutTests
     }
 
     [Fact]
-    public void キーは生産がTab_残りは並びの順_Q価格_E貿易_R収支_F金融_Z_POP_X法律_C政権_V外交_G発見_地図にキーは無い_WASDはカメラ()
+    public void キーは生産がTab_残りは並びの順_1価格_2貿易_3収支_4金融_Q_POP_E法律_R政権_F外交_Z発見_地図にキーは無い_WASDはカメラ()
     {
-        Assert.Equal("QERFZXCVG", PageKeys.Priority);   // 2026-11-28：W・A・S・D は地図のカメラ
+        Assert.Equal("1234QERFZXCV", PageKeys.Priority);   // 2026-11-28：W・A・S・D は地図のカメラ・2026-12-06：数字の 1〜4 が先
         var expected = new (Slot Slot, char Key, string Name)[]
         {
-            (Slot.Market, 'Q', "価格"), (Slot.Trade, 'E', "貿易"), (Slot.FiscalMoney, 'R', "収支"), (Slot.Finance, 'F', "金融"),
-            (Slot.Population, 'Z', "POP"), (Slot.PoliticsLaw, 'X', "法律"), (Slot.Rights, 'C', "政権"), (Slot.DiplomacyWar, 'V', "外交"), (Slot.Discovery, 'G', "発見"),
+            (Slot.Market, '1', "価格"), (Slot.Trade, '2', "貿易"), (Slot.FiscalMoney, '3', "収支"), (Slot.Finance, '4', "金融"),
+            (Slot.Population, 'Q', "POP"), (Slot.PoliticsLaw, 'E', "法律"), (Slot.Rights, 'R', "政権"), (Slot.DiplomacyWar, 'F', "外交"), (Slot.Discovery, 'Z', "発見"),
         };
         Assert.Equal(12, SlotInfo.All.Count);
         Assert.Equal(10, SlotInfo.Pages.Count);   // 押し釦に並ぶのは 10 ページ（地図は釦もキーも持たない）
@@ -60,8 +60,9 @@ public class LayoutTests
         Assert.Equal("地図", SlotInfo.Name(Slot.Map));
         Assert.Null(SlotInfo.OfKey('\0'));   // 生産（Tab）と地図は文字のキーで引けない
         foreach (char cam in "WASD") Assert.Null(SlotInfo.OfKey(cam));   // W・A・S・D は地図のカメラ＝窓を開かない（2026-11-28）
-        Assert.Equal("", PageKeys.FreeKeys);   // 9 ページに 9 字
-        Assert.Null(SlotInfo.OfKey('1'));
+        Assert.Equal("XCV", PageKeys.FreeKeys);   // 9 ページに 12 字＝X・C・V が空き
+        Assert.Null(SlotInfo.OfKey('5'));   // 数字は 1〜4 だけ
+        Assert.Null(SlotInfo.OfKey('X'));   // 空きのキーは窓を開かない
     }
 
     [Fact]
@@ -79,16 +80,17 @@ public class LayoutTests
     }
 
     [Fact]
-    public void 価格のキーQは窓を開き_もう一度Qで閉じる_貿易はE()
+    public void 価格のキー1は窓を開き_もう一度1で閉じる_貿易は2_POPはQ()
     {
         var m = new LayoutModel();
-        var q = SlotInfo.OfKey('Q')!.Value;
-        Assert.Equal(Slot.Market, q);
-        m.Toggle(q);
+        var k1 = SlotInfo.OfKey('1')!.Value;
+        Assert.Equal(Slot.Market, k1);
+        m.Toggle(k1);
         Assert.True(m.IsShown(Slot.Market));
-        m.Toggle(SlotInfo.OfKey('q')!.Value);   // 表に文字の欄は無い＝キーは窓の開閉にそのまま届く
+        m.Toggle(SlotInfo.OfKey('1')!.Value);   // 表に文字の欄は無い＝キーは窓の開閉にそのまま届く
         Assert.False(m.IsShown(Slot.Market));
-        Assert.Equal(Slot.Trade, SlotInfo.OfKey('E'));
+        Assert.Equal(Slot.Trade, SlotInfo.OfKey('2'));
+        Assert.Equal(Slot.Population, SlotInfo.OfKey('q'));   // 小文字でも引ける
         Assert.Null(SlotInfo.OfKey('W'));   // W・A・S・D は地図のカメラ（2026-11-28）
     }
 
