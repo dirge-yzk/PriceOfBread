@@ -1436,7 +1436,7 @@ public sealed class Simulation
         if (!World.WarmupFrozen) World.Tick++;
     }
 
-    /// <summary>締め境界（月次決算・四半期末）。⚠多国では逐次で呼ぶ＝MonthSettle は共有（Diplomacy.Log 等）へ触る。</summary>
+    /// <summary>締め境界（月次決算・四半期末）。多国では MultiNationSim.CloseAll が月末に国ごとに並列で呼ぶ（(1631)・国をまたいで書かない＝出来事の記録は World.LogAdd で国ごとに溜め、締めの後に国の順で FlushLog）。</summary>
     public bool StepDayClose()
     {
         if (Calendar.IsMonthEndDay(_dayInQuarter)) { long tMs = StageTimer.Begin(); MonthSettle(); StageTimer.End(StageTimer.MonthSettle, tMs); }   // 月次：クリアリング・賃金/地代/税・労働再配分・移民・外交・人口

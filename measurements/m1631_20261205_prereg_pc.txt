@@ -1,0 +1,82 @@
+m1631 事前登録（c190pc・仮番号 (1631)・基線 68d3d03dd＝m1629・恒等の線＝高速化のフェーズA の A1・A2）
+書いたモデル：Claude Opus 5.5。〈腕の前の探り〉として、使い捨ての木で次を先に回した（腕ではない・門ではない・名乗る）：
+  探り1 種 1・60 四半期・計器は全ての国（139 表）：口 0・3・1・2 を比べた。報告は全て一致。違った表は burscan_s・clock_s（壁の秒＝既知の揺れ）と、並列の口だけで satneeds_s（下の [2] の根 R1）。
+  探り2 種 1・2・668 四半期・計器は M の 9 国（282 表）・satneeds の直しの後・探りの包み（下の Z）つき：口 0・3・1・2 の報告と全表が一致（burscan・clock を除く）。
+  ＝この事前登録はその後に書く（探りの結果を見た後）。門と予言は下に固定し、以後の腕（競り合い・壁時計・合流の腕 Z）の前にコミットする。
+
+[1] 種類：恒等。結果・計器の全表・出来事の記録を 1 ビットも変えない。予言（挙動の差）0。入口の整理（尾ではない）。
+  形：MultiNationSim.StepDay の締め（:664）を、月末の日だけ国ごとに並列にする（A1）。日次（:655）と締めは重い国から 1 国ずつ配る（A2・Partitioner の NoBuffering）。
+    重さの鍵＝前の回の国ごとの壁の刻み（同じなら州の数の多い順・番号の順）。配る順の鍵は各国の中の計算に触れない＝結果に入らない（セーブにも載せない＝[System.NonSerialized]・初期化子なし）。
+  par の条件＝今の条件（POB_PAR≠0・国 2 以上・!ConservationProbe・!TradeReachDiag.On）に加え、月末の日・口が 1 か 2・全ての国の Coef.ProjectionRuleMin＞1.0（≦1 なら逐次）。
+  切り替えの口：MultiNationSim.CloseMode（internal static・係数でない）＝環境変数 POB_PARCLOSE（0 番号順の逐次／1 並列〔既定〕／2 重い順を逆にした並列／3 逆の国の順の逐次）。
+    合流の腕 Z・M・S11 は POB_PARCLOSE=1 を渡せば並列の道を強いる（既定も 1）。
+  行の番号：MultiNationSim.cs の :647・:655・:659・:664 は 1 行を 1 行に置き換え、新しい補助はクラスの末（:1663 の後）に置く＝呼び手の行を鍵にする計器（flow_s・cearn_s・cpop_s・dep_s の callerLine）の鍵を動かさない。
+    InstrumentsSatNeeds.cs も行の数を変えない。Simulation.cs は :1439 の注の 1 行だけ。
+
+[2] 締め（MonthSettle・QuarterEnd・ProbeCheck）の中で国をまたいで書く物・読む物（grep の命令と行・68d3d03dd）と扱い
+  判定の道具 Z（探り・コミットしない・D:/PoB_work/c190pc_work/probe）：Simulation.StepDayClose の間だけ ThreadStatic に今の国を置き、
+    World.Transfer の頭（払い手か受け手の国が今の国でない）・World.CrossFx の頭・EventLog.Add（2 つの入口）・計器の Open が返す StreamWriter の WriteLine と Write を数えた。
+    結果（種 1・2・668 四半期・9 国・口 0）：Transfer 0・EventLog.Add 0・計器の表への直接の書き込み 0。CrossFx 1,402,850 は全て Transfer の中の片側 null（造幣など世界の外＝CrossFx の頭で amount を返す枝・台帳に積まない）＝国をまたぐ換算 0。
+  ・移民（国内・国家間）：国家間は MultiNationSim の四半期末の共有の段（MigrateBetween→MoveAbroad :1480〜・Pop.Carry :1492）＝締めの外。〈逐次に残す〉（触らない）。
+    国内の移住（Simulation の MonthSettle の PopDecision.Run）は自国の州の間だけ。〈国ごと〉。
+  ・外交：Diplomacy.Log の書き手は Diplomacy.cs・MultiNationSim.cs:265・969・1046・1054・1153・Formations.cs:296（`grep -rn 'Diplomacy\.Log\b\|\.Log\.Add(' --include=*.cs PriceOfBread.SimCore`）＝全て共有の段。
+    締めの中の記録は World.LogAdd→PendingLog（国ごと）→ :667 の FlushLog を国の順に。〈国ごとに溜めて国の順で書き出す〉（今の形のまま）。
+    戦争の一覧の書き手 Diplomacy.cs:1539（AddBelligerent）・:2996（RemoveAt）、内戦は MultiNationSim.cs:267・285 の DeclareCivilWar＝共有の段。締めは dip.Wars を読むだけ（Military.cs:116・Politics.cs:511・898）。〈読むだけ〉。
+    Power の欄の書き手（`grep -rnE '\.(Military|NavalShare|FleetGauge|CrewFill|NavalFuelMul|ArmySkillMul|NavySkillMul|NeedLand|NeedSea|NeedInternal|NeedMen|AirPower|GdpPerMonth|WarExhaustion|TradeWeight)\s*[-+*/]?=' ` から Diplomacy.cs・MultiNationSim.cs・Instruments を除く）＝ArmyShape.cs:49〜80 だけ（ArmyShape.Compute＝共有の段）。〈読むだけ〉。
+    _projStep（Diplomacy.cs:3225〜3233）は ProjectionRuleMin≦1.0 の時だけ他国の州の Rule を読む＝par の条件で逐次へ落とす。〈逐次に残す〉（≦1 のとき）。
+    Territory.cs:319 の SovereignColonialRegions-- は TransferRegion（割譲・分離＝共有の段）。〈逐次に残す〉。
+  ・清算・天候・疫病・世界の値段・乱数：Market.Step・天候の帯・疫病の伝播・世界の値（MultiNationSim.cs:709〜817）は共有の段。WorldGoodsPrices の書き手は MultiNationSim.cs:799 だけ。
+    乱数は Simulation の Rng と EpidemicRng（Simulation.cs:54・66＝国ごとの系列）だけを締めが引く。〈国ごと〉。為替の換算の台帳 CumulativeFxResidual の書き手（World.CrossFx・CapitalMarket.cs:208・BilateralMarket.cs:1275）は締めの中で国をまたいで呼ばれない（Z で 0）。
+  ・計器：表への書き込みは全て MultiNationSim を受け取る段（Instruments.Quarter・Phase・Close と、Habitlg・InheritIntent・MineCap・Rponset の File.AppendAllText）＝締めの外で国の順。締めの中は World・Region・Pop を鍵にした ConditionalWeakTable の入れ物へ溜める（Z で直接の書き込み 0）。
+    ThreadStatic（`grep -rn ThreadStatic --include=*.cs PriceOfBread.SimCore`＝48 行）の扱い：
+      R1（根・直す）InstrumentsSatNeeds.cs:17・18 satNeedsLastW／satNeedsLastAcc＝国ごとの入れ物の写し。四半期の表（SatNeedsTable :72）が入れ物を新しい物へ替え、写しを消すのは呼んだ糸（主の糸）だけ
+        ＝並列では他の糸の写しが古い入れ物を指し、次の四半期の月の足し込みが消える（探り1 の satneeds_s の違い 16 行・1784 年 4 期 清 dailyMet 5.12e9→1.72e9）。
+        直し：入れ物を替えずに Array.Clear で 0 に戻す（:45 の SatNeedsReset も同じ）＝写しが常に今の入れ物を指す。新しい入れ物の 0 と同じ値＝逐次の値は変わらない。
+      Instruments.cs:1027〜1029 _routeFile・_routeLine・_routeFrom・_routeTo：書き手は World.Transfer の頭（World.cs:577）と Pop.Blend の頭（Model.cs:238）だけ。読み手 Sav（Instruments.cs:1060〜）は経路つきの種類（Give・GiveIncome・Take・CarryOut・CarryIn）だけ読む。
+        その書き手は Pop.Distribute（World.cs:602 からだけ）・Pop.Take（World.cs:593 からだけ）・Pop.Carry（Model.cs:258 の Blend の中と MultiNationSim.cs:1492〔直前の :1487 の Blend が同じ糸で経路を置く〕）＝読む前に同じ糸・同じ呼びで必ず置かれる＝国から国への持ち越しを読まない。〈国ごと〉（直さない）。
+      InstrumentsCearn.cs:56 _cearnCat（World.Transfer の頭で置く）・:150 _cearnLastPath／Name（文字列の写し＝値は引数だけで決まる）・:189 _impRegion（清算＝共有の段）・:247 _estRepay（同じ呼びの中で置いて外す）。〈国ごと〉。
+      InstrumentsClsflow.cs:47〜54：ClsBegin で国の入れ物を置き ClsEnd で null・Mig と Urb は Begin と End の対＝同じ呼びの中。〈国ごと〉。
+      InstrumentsPopClose.cs:39（Simulation.cs:2196 で置き :2252 で null）・Meritocracy.cs:425・426（Step の頭で置き :292 で null）・CapitalMarket.cs:219（using の範囲）・InstrumentsImcap.cs:14・15（州が替われば引き直す）＝同じ呼びの中。〈国ごと〉。
+      InstrumentsDivhost・Hdroom・Invfin の糸ごとの溜め（CapitalMarket.Step の中＝共有の段・主の糸）。InstrumentsTransport.cs:48・49（清算）。〈逐次に残す〉。
+      Invfin._invfinEntries・Pricecost._pcEntries（試験の数え＝表に出ない）。BilateralMarket・EconomyStep・FactoryEquipment・Model・MarketFlow の作業の入れ物（糸ごとの使い捨て）。〈国ごと〉。
+    共有の辞書・静的な計数：`grep -rnP 'static readonly [^=;(]*(Dictionary|List<|HashSet|ConditionalWeakTable|Concurrent|\[\])' --include=*.cs PriceOfBread.SimCore`（244 行）のうち ConditionalWeakTable でない物は表と読みだけの写し。
+      書く物：InstrumentsTransport.cs:206 AreaCache（清算の計器）・TradeReachDiag.PairValue（TradeReachDiag.On なら par を切る）・SaveGame.cs:137 FieldCache（保存）＝締めの外。
+      静的な数え（`grep -rnP '^\s*(\[(System\.)?ThreadStatic\]\s*)?((internal|private|public|protected)\s+)*static\s+(?!readonly)' `）：InstrumentsCenter.CenterWorkCount・RpOnsetCount・RpSnapCount・RpTableCount・BuyShadow._tbEpoch＝MultiNationSim を受け取る段（締めの外）。BilateralMarket の Cnt*・Time*＝清算。PopScan.Checks・Opened は書き手なし。
+      StageTimer（StageTimer.cs:31〜45）は Interlocked＝順に依らない。MultiNationSim.TicksNations・TicksMarket も Interlocked。〈国ごと〉。
+    遅延の静的な表：Simulation.cs:621〜644（最後に配列を代入）・Catalog.cs:526（??=・同じ値）・PathGraph.cs:370〜375（lock）＝既に種の並列（RunMatches）で糸をまたいで使う形。〈読むだけ〉。
+  ・出来事の記録（PendingLog・通知・年表）：PendingLog（World.cs:1089〜1094・読むだけ）は国ごと。通知と年表は締めの外。〈国ごとに溜めて国の順〉。
+  ・StageTimer と静的な計数：上のとおり。〈国ごと〉（Interlocked）。
+  ・static の作業配列（readonly でも中身を書く物）：PathGraph.Added（構築の時だけ）・StageTimer の Ticks／Count（Interlocked）。締めの中で中身を書く静的な配列は無い。
+  持ち主の外（World.cs・Diplomacy.cs ほか）を直さないと分けられない共有の書き込み：見つからなかった（Z で 0・grep で 0）。
+
+  消す物：なし。残す物：:1439 の注（今の形に直す）・〔履歴 MultiNationSim.cs#71〕〔#73〕の注の行（字を今の形に直し、印は同じ行に残す）。
+  足す物（読み手の grep・SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF の名・SaveGame の名の表）：
+    MultiNationSim.CloseMode（読み手＝CloseAll・CloseParallelToday・StepDay の日次の配り・CloseParallelTests）・ParallelCloseCount（読み手＝CloseParallelTests）・
+    _costDaily・_costClose（NonSerialized・DispatchHeavyFirst だけ）・DispatchHeavyFirst・CloseParallelToday・CloseAll（private）。
+    POB_COEF の名・SaveGame の名の表・Runner・App・Display に足す物なし（係数でない・セーブに載らない）。環境変数 POB_PARCLOSE は MultiNationSim.cs だけが読む。
+  浮動小数の順序が変わる箇所：なし（国の中の計算の順は同じ・国をまたぐ和を締めの中で作らない）。同じ盤面で旧と新の比較の食い違いの数＝探り2 で 0（2 種×668 四半期×282 表＋報告）。
+  他の線との重なり：c190gd は World.cs・FactoryEquipment.cs・EconomyStep.cs・SelfPlay.cs・Coefficients.p04_trade.cs・InstrumentsFslot.cs＝この線は触らない（World.cs・Diplomacy.cs は読むだけ）。
+    c190pg は新しい試験 1 ファイルだけ。WriterRatchetTests.cs は触らない（予言の書き換え 0）。Instruments.cs は触らない（共通の書き口の直しは要らなかった＝表は既に国の順に書く）。
+
+[3] 足す試験：PriceOfBread.Tests/CloseParallelTests.cs（collection Instruments＝並列なし・口は試験の後に戻す）
+  P1（種 1・2・助走の後 8 四半期・61 国・計器は全ての国の全表）：口 0・1・2・3 で、セーブの全バイトの SHA-256・国ごとの主な欄の DoubleToInt64Bits・出来事の記録の全行・計器の全表のバイト（burscan_s・clock_s を除く＝壁の秒）が一致。
+    対照：口 0 で並列の道 0 回・口 1 と 2 で 24 回以上・表 100 本以上・1 万行以上・記録 10 行以上。
+  突然変異（使い捨ての木 D:/PoB_work/c190pc_work/mut*・出力は measurements/m1631_20261205/mutation.txt）と、赤になる門の予言：
+    μ0 R1 の直しを外す（satneeds の入れ物を替える旧の形）→ P1 の並列と逆順の並列で赤（satneeds_s）。逆順の逐次は緑のまま。
+    μ1 計器の行を溜めずに直接書く（PxMonth の行を国の入れ物でなく共有の 1 本の列へ足し、四半期の書き出しで最初の国がまとめて書く）→ P1 の並列・逆順の並列・逆順の逐次で赤（pxmonth_s）。
+    μ1b 出来事の記録を溜めずに直接書く（World.LogAdd を Diplomacy.Log.Add に）→ 締めの中の記録が 2 国以上ある四半期があれば赤。無ければ緑＝名乗って μ1 で代える。
+    μ2 書き出しを終わった国の順にする（計器の四半期の書き出しと FlushLog を、並列の締めの終わった順に回す）→ P1 の並列・逆順の並列で赤。
+    μ3 国の締めの中で共有の和を 1 つ直接足す（静的な double に国の人口を足し、国の欄 LastImmigration〔セーブに載る〕へ書く）→ 逆順の並列と逆順の逐次で赤（セーブ）。
+  ソースを走査する番人（㉘ の束・FIXED28_CLASSES）：SaveRoundTripTests〈初期化子つきの NonSerialized は許可表の物だけ〉に当たらない形（初期化子なし）。工業化度の読み手の許可表・`new MoneyStock(` の件数（SimCore 63）・
+    route_anchors.tsv（鍵はコードの字＝行の番号でない・触る行なし）・WriterRatchetTests の宣言の表（Pop.Carry( MultiNationSim.cs 1 ほか）に足す書き手なし。書き換える件数の予言（㉑）0。
+  競り合いの確かめ：同じ種（selfplay-batch 1 - 1 1 200・計器は全ての国の全表・口 1・全てのコア）を 3 回と、口 0 を 1 回。全表の指紋（表ごとの SHA-256）が 4 回とも一致（burscan_s・clock_s を除く）し、報告も一致。生は measurements/m1631_20261205/race.txt。
+  壁時計（同じ機械・同じ時に A＝68d3d03dd と B＝c190pc を交互に）：1 種（selfplay-batch 1 - 1 1 200・素）を A・B・A・B、素の 5 種（668 四半期）を A・B。各回に並んで走る heavy_*.run とコア数を記録。
+    予言：1 種は 2〜3 割縮む・5 種は 1〜2 割〈推〉。生は measurements/m1631_20261205/wall.txt。
+    既定の決め（[1] の 5）：1 種と 5 種の両方で B が A より速ければ〈常に並列〉。5 種で B が A より遅ければ〈同時の種がコアより少ない時だけ並列〉へ替える（腕の前の規則）。
+  フルスイート：先端の木で split_suite.sh（SKIPINS=1）を 1 回。
+
+[4] 宣言（ident.sh の旗の字）：--tests-delta 2（P1 の 2 種＝Category!=FullLength が 3471→3473）。--grown-ok・--added-tables・--cost-allow は使わない。
+  合流の腕 Z（段 2・全表・PRUNE=0・INSRAW 1411 本・gd の前の木・POB_PARCLOSE=1）で素の 5 種・計器つき 10 種が m1629 と名乗り行を除いて全行一致。.cost の件数の行は不変。
+  計器の表と表示の台帳には触らない（表の列も表の数も変えない）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。そうでなければ線を外す。

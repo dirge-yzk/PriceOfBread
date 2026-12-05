@@ -1,0 +1,35 @@
+# m1631 腕の前の探り（使い捨ての木・コミットしない包み Z と口 0・1・2・3）
+# 探り1：種 1・60 四半期・計器は全ての国（139 表）・68d3d03dd＋輪の並列（satneeds の直しの前）
+口3 対 口0：報告 一致・違う表 burscan_s1.tsv clock_s1.tsv 
+口1 対 口0：報告 一致・違う表 burscan_s1.tsv clock_s1.tsv satneeds_s1.tsv 
+口2 対 口0：報告 一致・違う表 burscan_s1.tsv clock_s1.tsv satneeds_s1.tsv 
+satneeds_s の違い（口1）：16 行・最初の行：
+< 1784	4	清	350198.33049473318	0.41511344023126312	0.91369782039326553	5119750139.2706642	12284532927.700722	148769548.40842882	148769548.4
+---
+> 1784	4	清	350198.33049473318	0.41511344023126312	0.91369782039326553	1717852496.4430847	4112651308.0394154	50543975.443873204	50543975.44
+# 探り2：種 1・2・668 四半期・計器は 9 国（282 表）・satneeds の直しの後・包み Z つき
+口0 wall=648647ms・heavy=heavy=heavy_pc.run,heavy_pc2.run,
+口3 wall=653847ms・heavy=heavy=heavy_pc.run,heavy_pc2.run,
+口1 wall=558543ms・heavy=heavy=heavy_pc.run,heavy_pc2.run,
+口2 wall=547775ms・heavy=heavy=heavy_pc.run,heavy_pc2.run,
+口3 対 口0：報告 一致・違う表（burscan・clock を除く）0 本
+口1 対 口0：報告 一致・違う表（burscan・clock を除く）0 本
+口2 対 口0：報告 一致・違う表（burscan・clock を除く）0 本
+包み Z の数え（口 0・種 1・2）：
+HIT	crossfx	1402850
+END
+（crossfx は全て Transfer の中の片側 null＝CrossFx の頭で amount を返す枝。transfer:〈国の外〉と log: と sink: の数え 0）
+# 包み Z の差分（probe の木と wt の差・コミットしない）
+-    /// <summary>締め境界（月次決算・四半期末）。多国では MultiNationSim.CloseAll が月末に国ごとに並列で呼ぶ（(1631)・国をまたいで書かない＝出来事の記録は World.LogAdd で国ごとに溜め、締めの後�
++    /// <summary>締め境界（月次決算・四半期末）。⚠多国では逐次で呼ぶ＝MonthSettle は共有（Diplomacy.Log 等）へ触る。</summary>
++    { var zp = ZProbe.Cur; ZProbe.Cur = World; try { return StepDayCloseZ(); } finally { ZProbe.Cur = zp; } }
++    bool StepDayCloseZ()
++        if (ZProbe.Cur is { } zc && ((from.W is not null && !ReferenceEquals(from.W, zc)) || (to.W is not null && !ReferenceEquals(to.W, zc)))) ZProbe.Hit("transfer:" + System.IO.Path.GetFileName(routeFile) + ":" + routeLine);
+-    {
++    { if (ZProbe.Cur is not null && !ReferenceEquals(from, to)) ZProbe.Hit("crossfx"); 
+-    public void Add([System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("")] ref LogLine line) { if (Enabled) _items.Add(line.Take()); }
++    public void Add([System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("")] ref LogLine line) { ZProbe.Hit("log:interp"); if (Enabled) _items.Add(line.Take()); }
+-    public void Add(string line) { if (Enabled) _items.Add(line); }
++    public void Add(string line) { ZProbe.Hit("log:str"); if (Enabled) _items.Add(line); }
+-        return new(System.IO.Path.Combine(Dir, $"{kind}_s{seed}.tsv"), false, new System.Text.UTF8Encoding(false), 1 << 16);
++        return new ZProbeWriter(System.IO.Path.Combine(Dir, $"{kind}_s{seed}.tsv"), kind);
