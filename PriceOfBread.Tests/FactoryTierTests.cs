@@ -32,6 +32,10 @@ public class FactoryTierTests
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         double base0 = sim.World.BaseMoney.Value;
         sim.Run(40);
+        // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅く、40 四半期では州 0 の着工の採算が床の下＝床の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存の検査は同じ
+        int extra = 0;
+        while (World.ConstructionAfford(sim.World, sim.World.Regions[0]) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
+        Assert.True(World.ConstructionAfford(sim.World, sim.World.Regions[0]) >= sim.World.Coef.FactoryStartAffordFloor, $"前提：建材の値段が着工の床の上に戻らない（{extra} 四半期）");
         Assert.True(sim.World.BuildFactory(0, Catalog.SteelId), "着工できない＝テスト前提の破れ");
         var ex = Record.Exception(() => sim.Run(60));   // §11.6（保存・非負・財収支）が全ティックで保持
         Assert.Null(ex);
@@ -48,6 +52,9 @@ public class FactoryTierTests
         var sim = new Simulation(Fr(2025, 1.0, 1_000_000), new NullAgent());   // 重工業の建設費は素材相場依存＝厚い国庫（既存の国営工場テストと同じ前提）
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         sim.Run(40);
+        // (1606) ㊴ 盤面の前提（軌道に依る）：〈平常の相場〉の時点まで進める（最大 20・旗 SlotWear 0 では 0 回）。判定の 3 点（価格だけで決まる・拒否は副作用を残さない・相場が戻れば着工できる）は同じ
+        int extra = 0;
+        while (World.ConstructionAfford(sim.World) < sim.World.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
         var w = sim.World;
         var r = w.Region;
         var c = w.Coef;
@@ -88,16 +95,22 @@ public class FactoryTierTests
         Assert.True(rA.StateSpent[(int)TreasuryCat.FactoryBuild] > rC.StateSpent[(int)TreasuryCat.FactoryBuild] + 1e-9, "材料費が国庫負担（StateSpent の工場建設の区分）になっていない");
     }
 
-    /// <summary>★施設の建設仕様の明示登録（LIST §0-9-C 段1・2026-09-12）：学校94＝軽工業／病院95＝重工業／大学136＝先端。
-    /// 値は既存タプルの再利用（新しい数字ゼロ）。役務は建てられない（Tier==Service を先に弾く）ので今はどの読み手もこの id で引かない＝恒等。</summary>
+    /// <summary>★役務（教育・医療・高等教育）は建てられない：国営の意志（SetStateTarget）・着工の可否（CanBuildFactory）・着工（BuildFactory）が Tier==Service を先に弾く。
+    /// 役務の建設仕様の登録の枝は届かないので (1497) で外した＝この試験は値を固定しない。</summary>
     [Fact]
-    public void 施設の建設仕様は既存の組を明示登録し役務は建てられないままである()
+    public void 役務の財は国営の意志も着工も受けず建てられないままである()
     {
-        Assert.Equal(("軽工業", 30_000.0, 4), Catalog.FactorySpec(Catalog.EducationId));
-        Assert.Equal(("重工業", 70_000.0, 8), Catalog.FactorySpec(Catalog.HealthcareId));
-        Assert.Equal(("先端", 180_000.0, 20), Catalog.FactorySpec(Catalog.HigherEducationId));
-        Assert.Equal(Catalog.FactorySpec(Catalog.SteelId), Catalog.FactorySpec(Catalog.HealthcareId));          // 病院＝鋼32と同じ組（既存タプルの再利用）
-        Assert.Equal(Catalog.FactorySpec(Catalog.ElectricityId), Catalog.FactorySpec(Catalog.HigherEducationId));   // 大学＝電力（発電所）と同じ組（★段1：発電機は機械へ畳んだ）
+        // (1497) 役務の 3 つの FactorySpec の枝は届かないので外した＝値の固定をやめ、国営の意志の入口（SetStateTarget）も役務を弾くことを見る。
+        var simT = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
+        int held = 0;
+        foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId })
+        {
+            var pT = World.FindFactory(simT.World.Regions[0], gid);
+            if (pT is not null) { pT.StateTarget = 2; held++; }   // 手で置いた意志＝門が無ければ 1 か 0 に書き換わる
+            Assert.False(simT.World.SetStateTarget(0, gid, 1));
+            if (pT is not null) { Assert.Equal(2, pT.StateTarget); Assert.True(pT.ConstructionLeft <= 0); }
+        }
+        Assert.True(held > 0, "前提：州 0 に役務の生産者が 1 つも無い＝意志が変わらない主張が空回りしている");
         var sim = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
         foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId })
         {

@@ -238,7 +238,7 @@ public class BuildingGoodBundleTests
             var w = sim.World; var r = CapitalRegion(w);
             r.Markets[Catalog.SteelId].Stock = 100; r.Markets[Catalog.MachineryId].Stock = 100; r.Markets[Catalog.CementId].Stock = 100; r.Markets[Catalog.LumberId].Stock = 100;
             r.Markets[Catalog.BuildingId].Stock = 50;
-            head = Math.Max(0, w.Coef.IndustryInvestRegionCap - r.TotalIndustrialization);
+            head = 1.0;   // (1572) 焼き込み：重みは手当だけ（余地を掛けない）
             Assert.True(head > 0);
             return w.StateInvestWeight(r);
         }

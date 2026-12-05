@@ -1,0 +1,53 @@
+# (1521) c169g7 突然変異の結果（台本 scripts/instruments/c169g7/mut.py・使い捨ての木 D:/PoB_work/wt_c169g7_mut・基点 621d11565・触れた試験のクラスだけ）
+# 1 回目（試験 80 本）：mu0〜mu6。mu1〜mu5 は事前登録 [3] の表のとおり赤。mu6（計器の影の子の重み）は緑＝穴。
+# mu1b は役割の器を伸ばさないので配列の外を読んで落ちる（赤 24 本＝狙いの TradeSkipC4dTests の 2 本を含む）。
+mu0	突然変異なし（対照）	-	rc=0	成功!   -失敗:     0、合格:    80、スキップ:     0、合計:    80、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+mu1	重みの道へ入らない（旧の旗 0 の式）	PriceOfBread.SimCore/EconomyStep.cs	rc=1	失敗!   -失敗:     1、合格:    79、スキップ:     0、合計:    80、期間: 46 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LaborWeightTests.T6_2か月目に動力を入れると工員だけが紙のbで伸び_農民は手のまま_技師は旧のまま
+mu1b	役割と m の塊を回さない	PriceOfBread.SimCore/EconomyStep.cs	rc=1	失敗!   -失敗:    24、合格:    56、スキップ:     0、合計:    80、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	ColonyPettyEntryTests.旗1でも職人と専門職の空の行き先は開かない
+	赤	ColonyPettyEntryTests.空の商人の行き先は旗1でだけ入る
+	赤	ColonyPettyEntryTests.空の行き先の流れは率の上限の内
+	赤	ColonyPettyEntryTests.錠Bが閉じていれば旗1でも空の商人は0のまま
+	赤	LaborWeightTests.T1_開幕の月は旗0と旗1で全ての生産者の能力が一致する(kind: France)
+	赤	LaborWeightTests.T1_開幕の月は旗0と旗1で全ての生産者の能力が一致する(kind: FullChain)
+	赤	LaborWeightTests.T6_2か月目に動力を入れると工員だけが紙のbで伸び_農民は手のまま_技師は旧のまま
+	赤	LandSaleTests.T11_実走の門
+	赤	LandShareTests.T10_cpopの地代の受け手の行は持ち分の受け手を数える
+	赤	LandShareTests.T7_データ無しの盤面で期待と実際は一致し送金も数える
+	赤	LandShareTests.T7b_欄ありの盤面で計器は写しと受け手を確かめる
+	赤	LandShareTests.T7c_欄の和のずれを拾う
+	赤	LandShareTests.T7d_欄を持つ州だけの列は欄の無い州を積まない
+	赤	LandShareTests.T7e_首都が植民地格の月は送金を期待へ足さない規則の列
+	赤	LandShareTests.T7f_期待と実際が合わない盤面で新しい規則の差の列は正になる
+	赤	LandShareTests.T9_cornintは持ち分の受け手で按分する
+	赤	LandsaleInstrumentTests.T5_実走の門
+	赤	LandsaleInstrumentTests.T6_貯蓄0の盤面でgo
+	赤	LandsaleInstrumentTests.T7_階級別の和
+	赤	PopulationInstrumentTests.戦死は窓ごとの差分で積まれ_窓の和が累計に合う
+	赤	PopulationInstrumentTests.走行で全ての国に行が出て_窓の和が台帳に合い_計器を出しても軌道は変わらない
+	赤	TradeSkipC4dTests.C4d_盤面の新しい列は配線されていて統制の差は0でsellrの丸めは合う
+	赤	TradeSkipC4dTests.台帳の労働の重みの走査は旗1で州の生産者の数だけ旗0で0(kind: France)
+	赤	TradeSkipC4dTests.台帳の労働の重みの走査は旗1で州の生産者の数だけ旗0で0(kind: FullChain)
+mu2	公売の Add を外す	PriceOfBread.SimCore/Fiscal.cs	rc=1	失敗!   -失敗:     3、合格:    77、スキップ:     0、合計:    80、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandSaleTests.T11_実走の門
+	赤	LandSaleTests.T12_払えた分と公売の代金で請求の全額
+	赤	LandSaleTests.T1_T10_旗0は何もしない_走査の税は変わらない
+mu3	空の商人の行き先の例外を外す	PriceOfBread.SimCore/Meritocracy.cs	rc=1	失敗!   -失敗:     3、合格:    77、スキップ:     0、合計:    80、期間: 38 s - PriceOfBread.Tests.dll (net10.0)
+	赤	ColonyPettyEntryTests.旗1でも職人と専門職の空の行き先は開かない
+	赤	ColonyPettyEntryTests.空の商人の行き先は旗1でだけ入る
+	赤	ColonyPettyEntryTests.空の行き先の流れは率の上限の内
+mu3b	例外を職人にも広げる	PriceOfBread.SimCore/Meritocracy.cs	rc=1	失敗!   -失敗:     1、合格:    79、スキップ:     0、合計:    80、期間: 39 s - PriceOfBread.Tests.dll (net10.0)
+	赤	ColonyPettyEntryTests.旗1でも職人と専門職の空の行き先は開かない
+mu4	遍在の財の述語を常に偽	PriceOfBread.SimCore/Catalog.cs	rc=1	失敗!   -失敗:     3、合格:    77、スキップ:     0、合計:    80、期間: 39 s - PriceOfBread.Tests.dll (net10.0)
+	赤	UbiquitousMineralTests.T2_旗1では非産地の3財は基準の1倍
+	赤	UbiquitousMineralTests.T5_植民地の昇格の州でも同じ
+	赤	UbiquitousMineralTests.T6_計器の級は同じ述語に従う
+mu5	旧の枝を戻す（足した 10 行のうち 2 行を配列から外す）	PriceOfBread.SimCore/Simulation.cs	rc=1	失敗!   -失敗:     2、合格:    78、スキップ:     0、合計:    80、期間: 37 s - PriceOfBread.Tests.dll (net10.0)
+	赤	ResourceRowsTests.T2_旗1では足した行が入り賦存が4倍か3点5倍
+	赤	ResourceRowsTests.T3_賦存の読み手と州の配列が同じ
+mu6	計器の影の子の重みを旧の道（ChildWorkFactor）へ	PriceOfBread.SimCore/Instruments/InstrumentsPop.cs	rc=0	成功!   -失敗:     0、合格:    80、スキップ:     0、合計:    80、期間: 30 s - PriceOfBread.Tests.dll (net10.0)
+# 2 回目（試験 81 本＝PopulationInstrumentTests に〈計器の影の子の重みは…〉を 1 本足した後）：mu0 は緑・mu6 は足した試験で赤。
+mu0	突然変異なし（対照）	-	rc=0	成功!   -失敗:     0、合格:    81、スキップ:     0、合計:    81、期間: 22 s - PriceOfBread.Tests.dll (net10.0)
+mu6	計器の影の子の重みを旧の道（ChildWorkFactor）へ	PriceOfBread.SimCore/Instruments/InstrumentsPop.cs	rc=1	失敗!   -失敗:     1、合格:    80、スキップ:     0、合計:    81、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
+	赤	PopulationInstrumentTests.計器の影の子の重みは手作業の035を読む_旧の05に張り付かない

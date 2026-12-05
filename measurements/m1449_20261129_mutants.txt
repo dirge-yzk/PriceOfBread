@@ -1,0 +1,7 @@
+M0 T1=Passed T2=Passed T3(law: Open, expect: Open)=Passed T3(law: Selective, expect: Closed)=Passed T4=Passed
+F0 T1=Failed T2=Failed T3(law: Open, expect: Open)=Failed T3(law: Selective, expect: Closed)=Passed T4=Failed
+M1 T1=Failed T2=Failed T3(law: Open, expect: Open)=Failed T3(law: Selective, expect: Closed)=Passed T4=Failed
+M2 T1=Passed T2=Passed T3(law: Open, expect: Open)=Passed T3(law: Selective, expect: Closed)=Failed T4=Passed
+M3 T1=Failed T2=Failed T3(law: Open, expect: Open)=Failed T3(law: Selective, expect: Closed)=Passed T4=Failed
+M4 T1=Failed T2=Failed T3(law: Open, expect: Open)=Failed T3(law: Selective, expect: Closed)=Passed T4=Failed
+done

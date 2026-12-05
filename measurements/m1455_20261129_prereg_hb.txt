@@ -1,0 +1,75 @@
+(1455) c157hb 事前登録：ha (1436) と ha2 (1443) の焼き込み＝旗 ReceiveCapByRoom・JobRoomSaturating・CrossBorderCapByRoom の旧の枝と AbsorbCap を消す（恒等の線）
+日付 2026-11-29・基点 7db965c3a（m1454）・木 D:/PoB_work/wt_c157hb・枝 c157hb・書いたモデル Fable 5.2
+出どころ：00一覧〈次の波（波157〜）〉0 の①。ha は m1439、ha2 は m1446 で採った（3 本とも既定 1.0）。材料 measurements/m1436_20261128_prereg_ha.txt・m1443_20261128_prereg_ha2.txt・m1443_20261128/・m1446_20261129/。
+
+[1] 種類
+- 恒等の線・予言 0。挙動を変えない。旗 3 本＞0（既定 1.0）で読まれない枝だけを消す。
+
+[2] 消す物と残す物（7db965c3a で grep した）
+消す名前（★(773)）
+- 欄 3 本：ReceiveCapByRoom・JobRoomSaturating・CrossBorderCapByRoom（Coefficients.p08_audit_soldiers.cs:81〜:83）。:80 ImmigrationReceiveCapPerQuarter は注だけ直す（値と型は変えない）。
+- Territory.AbsorbCap（Territory.cs:135〜:141）。読み手は旧の枝 2 か所（:88・:155）と HungerFlightTests.cs:42 だけ。
+- Territory.cs の旧の枝：ReceiveScale（:86〜:88 の三項の偽の側＝人口×AbsorbCap）・CrossBorderRecvCap（:153〜:155 の偽の側）・JobRoom（:171〜:172 の旗の if と旧の return）。
+  CrossBorderRecvCap の名と引数（Region, Coefficients, double lawCap）は変えない（c157sl と SelfPlay が呼ぶ）。
+- 計器 InstrumentsMigcap.cs：McAbsorb（:38〜:43・旧の枝だけが呼ぶ）・McRoom の旗の if と旧の return（:61〜:62）・domCap の偽の側（:135〜:137）・xbCap の偽の側（:197〜:199）。McLand（:21〜・読み手は McAbsorb の 1 か所だけ＝grep で確かめた）も消す。
+  McRoom の〈不足＞0 のガード〉（ha2 の v の低）：今の木の :56 に `!(LastShortage > 0)` で room を返す行が既にある。旗の枝を消すと、割り算に届くのは不足＞0 の時だけと 1 行で読める形になる（値は変えない）。列と表は変えない。
+- 試験：ReceiveCapRoomTests の T1z・T5z・T7z（旗 0 の旧の枝そのものを固定する番人・3 本）。
+残す物
+- ImmigrationAbsorbExponent（Coefficients.p04_trade.cs:101）：読み手 Territory.AbsorbFoodHousing と計器 McAbsorbFh が残る。
+- Territory.LandFactor：読み手 Territory.Opportunity（:103）・EconomyStep.cs:863・App の GameViewModel.Map.cs:724（読むだけ・触らない）が残る。LandDiminishExponent も同じ。
+- ReceiveRoom・JobRoom・AbsorbFoodHousing・CrossBorderRecvCap・ReceiveScale・ImmigrationReceiveCapPerQuarter（率 0.012 と指数 2.0 の値は触らない）。
+- MultiNationSim.cs:1427 の呼び（:1412 の注だけ直す）。ImmigrationPrefReadsRoomCap（mp の旗・sl の後の線）。
+読み手の grep（旗 3 本・AbsorbCap）
+- SimCore：Coefficients 4 行・Territory 10 行・MultiNationSim 1 行（注）・InstrumentsMigcap 5 行。Display 0。
+- App 0・Runner 0・XAML 0。SaveGame の名前の表 0（Coefficients はリフレクションで欄を書く＝欄が消えると保存の中身からも消える・同じ版の往復は savetest で読む・旧版の互換は要らない）。
+- Tests：ReceiveCapRoomTests 13 行・DormantIdentityTests :45〜:47 の注・HungerFlightTests:42・ImmigrationPrefRoomCapTests :98・:102・TerritoryTests :80・:82 の注・ConservationTests:461 の注（触らない）。
+- POB_COEF の名前と scripts：過去の線の台本だけ（c142ds/mut_ds.sh・c154ha/mut.sh・narrow.sh・c155ha2/mut.sh・narrow.sh・c156mp/mutants.sh・mutants2.sh・m1439/identz.sh・m1446/identz.sh・mut_t8.sh・r1086/capbind.py・r1346/fw_table.py・r1430/q1_west_cap.py）。直さない＝名指すだけ。この線の後の木では、消した欄の名を置き換えの鍵にする突然変異の台本と旗を 0 へ戻す identz.sh は動かない。
+- ident.cfg：注の 2 行（:9・:10）だけ。KNOWN・PRUNE_KEEP に名は無い。書き換えない。
+- measure.sh・batch.sh・ident.sh・tools：0。係数の表（world.json ほかの .json）0。
+- docs/history：Territory.cs.md :113・:203（AbsorbCap の節）・MultiNationSim.cs.md :1095。欄 3 本の節は無い。AbsorbCap の節に〈(1455) で削除〉を 1 行足す。
+他の線との重なり
+- c157sl：Coefficients.p08_audit_soldiers.cs :87 の直後の 1 行（この線は :80〜:83＝行は重ならないが、2 行消すので sl の行番号は 3 ずれる）。ImmigrationPrefRoomCapTests.cs はこの線が :98・:102 の 2 行だけを消す（sl は :95〜:105 の外）。SelfPlay.cs・PolicyPreferences.cs はこの線は触らない。DormantIdentityTests・WriterRatchetTests は自分の行だけ。
+- c157m3：ValueCountRatchetTests の数の行（SimCore・Instruments）を両方が下げうる＝合流が合わせた木で数え直す。
+- c157lg・c157zf：重なり 0。
+
+浮動小数の順序が変わる箇所：0
+- ReceiveScale・CrossBorderRecvCap は三項の真の側の式を字のまま残す（項の並びと括弧を変えない）。JobRoom は `heads * shortage / (output + shortage)` の return を字のまま残す。
+- 計器 McRoom・domCap・xbCap も真の側の式を字のまま残す。
+- 旗 1 では偽の側は評価されていない（三項・if）＝消しても演算の列は同じ。AbsorbCap は副作用が無い（州の読みだけ）。
+- 式を並べ替えないので、旧と新を数える紙の台本は書かない（比べる組が無い）。代わりに statediff（13 点）と ident の段 2 で読む。
+
+[3] 試験
+書き直す：ReceiveCapRoomTests.cs（14 本 → 12 本）。旗を比べない機構の試験へ。盤面は試験の中で置く。期待は試験が自分で書いた式（率×空き×住居²・頭数×不足÷(産出＋不足)）で作る。
+- 残す（旗を置く行だけ外す）：T1・T2・T3・T3b・T4・T5・T6・T7・T8。Board・JobBoard・JobBoard2・CrossBoard・CrossJobBoard の旗の引数を外す。
+- 消す：T1z・T5z・T7z（旗 0 と比べる番人＝旧の枝が無いと比べる相手が無い）。黙って消える性質＝〈旧の形は人口に比例〉〈旧の換算は産出 0 の近くで膨らむ〉の向き。新しい形の側は T1（人口が 100 倍でも同じ）・T5（頭数を超えない）・T7 が持つ。
+- 足す：T9〈同じ州で、越境の 1 四半期の受け取りは国内の 1 か月の受け取りの 3 倍＝どちらも 率×(農村の空き＋職の空き)×住居²〉。米の州 A に農村の空き 1.0 と職の空き（不足 5）の両方を置き、同じ作りの 2 枚の盤面で Territory.Step（国内）と MigrateBetweenNations（越境）の実際に移った量を読む。期待は試験の式。
+主張と試験
+- (a) 上限＝行き先の空き×率×(食×住居)^指数：T1・T2・T3・T3b・T7・T8・T9。
+- (b) 職の空き＝頭数×不足÷(産出＋不足)：T3b・T5・T6・T9。
+- (c) 越境と国内が同じ関数を読む：T8（土地の項を掛けない）・T9。
+他の試験
+- HungerFlightTests.cs:42：前提を AbsorbFoodHousing＞0 と ReceiveRoom＞0 へ（Assert の主張は変えない＝前提の行だけ）。
+- ImmigrationPrefRoomCapTests.cs :98・:102：欄の写しと前提の 2 行を消す（常に真）。
+- TerritoryTests.cs :80・:82・DormantIdentityTests.cs :45〜:47：注だけ。RetiredFields に 3 つの名を足す。
+突然変異（使い捨ての木 D:/PoB_work/wt_c157hb_mut・ReceiveCapRoomTests だけ回す）と赤になる試験（㉚）
+- μ1：CrossBorderRecvCap の AbsorbFoodHousing を、土地の項を含む式（×LandFactor^指数）へ戻す → T8 が赤（A の LandFactor＜0.95）。T7・T9 は緑（農村の空きがある州は LandFactor＝1）。
+- μ2：JobRoom の分母から不足を外す（output + shortage → output）→ T5・T3b・T9 が赤。
+- μ3：ReceiveScale の上限を別の式（率×行き先の人口×(食×住居)^指数）で数える → T1・T2・T3・T3b・T5・T9 が赤。
+㉘ 走査の番人（項 1〜4 の後・ident の前）：DormantIdentityTests・WriterRatchetTests・UnitTypeTests・IndustrializationReaderTests・ValueCountRatchetTests・DerivedValueRatchetTests・InstrumentsTests・InstrumentColumnTests・InstrumentHookClosureTests・ReceiveCapRoomTests・HungerFlightTests・ImmigrationPrefRoomCapTests・TerritoryTests・GoodIdGuardTests。
+- 点検：工業化度の読み手の許可表（IndustrializationReaderTests :26 Territory.cs 1）＝消す行に TotalIndustrialization の読みは無い＝1 のまま。`new MoneyStock(` 0 件の増減。route_anchors.tsv の鍵の行（:71 MoveBetweenRegions）は触らない。WriterRatchetTests の表（:198 .Rebase( Territory.cs 1）は動かない。
+㉑ 書き換える件数の予言
+- ValueCountRatchetTests：SimCore 751 → 750（Territory.cs:88 の `.Value` 1 か所が消える）。Instruments 418 のまま（消す行に .Value は無い）。番人は上限の形＝表を下げる。
+- WriterRatchetTests 0・DerivedValueRatchetTests 0。
+- DormantIdentityTests.RetiredFields に 3 つの名を足す。
+- 試験の数：−3（T1z・T5z・T7z）＋1（T9）＝--tests-delta -2。FullLength は 4 のまま。
+
+[4] 予言
+- 素の 5 種・計器つき 10 種の成績表が m1454 と名乗り行を除いて全行バイト一致。
+- 計器の表は全表が全行一致（宣言 0・migcap_s も列と値が同じ）。
+- .cost：件数の行の差 0。推定の秒は恒等（旗の読み 3 本ぶん減るだけ＝0〜負・測れない大きさ）。
+- savetest OK（最終行が〈savetest OK〉で始まり値の違い 0）。leakhunt 違反なし。statediff 一致。
+- ident は段 2（PRUNE=1・--work D:/PoB_work/ident_c157hb・約 30GB）。起こす直前に D: の空きを測り、35GB＋30GB に足りなければ待つ。
+
+[5] 採否
+- 〈判定: 恒等〉で宣言 0 なら採る。一致しなければ、その項を外して報告に回す。
+- 突然変異が予言のとおりに赤でなければ、試験を直してからやり直す（SimCore は触らない）。

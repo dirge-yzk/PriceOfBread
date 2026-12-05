@@ -1,0 +1,58 @@
+# (1513) c167pt 事前登録：役務（教育・医療・高等教育）の優先配分の順と、家事奉仕の比例の配給を手の算術で固定する単体の試験（試験だけ）
+# 基点 d71f08e97（main・基線 m1487）・木 D:/PoB_work/wt_c167pt・枝 c167pt・作業 D:/PoB_work/c167pt_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：00一覧〈次の波（波167〜）〉0 の④の後半・(1507) c166fb の申し送り（measurements/m1507_20261201_prereg_fb.txt :54＝DomesticServiceRationTests の 3 本目を消した）。
+# 作者「全て推奨で」で推奨を採った（AI の線・承認とは書かない）。
+
+[1] 線の種類
+- 恒等の線（試験だけ）。SimCore・App・Display・Runner は 0 行。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 浮動小数の順序が変わる箇所：無い（エンジンの式に触れない）＝紙の台本は要らない。
+- 試験の数：+4（Theory 3 行＋Fact 1 本・3474 → 3478・FullLength 4 のまま）。
+
+[2] 消す物と残す物・他の線との重なり
+- 消す物：無い。足すのは新しいファイル PriceOfBread.Tests/ServicePriorityOrderTests.cs の 1 つ。
+- 読むだけの今の形（d71f08e97 で grep）：EconomyStep.cs :1646 の条件（役務で BaseNeed＞0 か高等教育、かつ家事奉仕でない）・:1660 の rank のループ・:1670〜:1686 の買えた量と Fill の書き込み・
+  :1781〜 の比例の配給（else）・:14 ServiceRankCount 3・:2762 ServiceRank（大衆 0・近代の上層 1・他 2）。
+- 既存の試験：ServiceEconomyTests.cs:43〜:50（教育だけ・不等号）・DomesticServiceRationTests（英の開幕の盤面・所得の弾力つきの比）＝どちらも触れない。
+  医療と高等教育の順・手の算術の量・同じ細工の盤面での家事奉仕の比例は、今は固定されていない。
+- 他の線との重なり：無い。tf は EconomyStep.cs:2687・MarketFlow.cs:67・Coefficients.cs・InstrumentsBuyShadow.cs:91 と自分の試験。sm は PopDecision・Meritocracy・InstrumentsUrx・p03:48 と 5 つの試験ファイル。
+  cb は ClsflowInstrumentTests.cs。zl は台本だけ。ServicePriorityOrderTests.cs はどの線の持ち物にも無い名（main の PriceOfBread.Tests/ に同じ名のファイルは無い）。
+  tf の旗（在庫の目標の床）はこの試験の盤面に効かない見込み：EconomyStep.Run を 1 回だけ呼び、在庫の目標（TargetStock）と日次の値付け（MarketFlow）を通らない。:2687 は InventoryAdjust の側。
+  合流の木のフルスイートで赤になれば、合流が持ち主を tf と読める（この試験は EconomyStep.Run の 1 回の配りだけを読む）。
+
+[3] 足す試験と突然変異・走査の番人
+盤面（試験の中で置く・ServiceEconomyTests.EduRegion の呼び方＝細工の Region に EconomyStep.Run(r, coef) を 1 回）
+- Region：財は試す役務の 1 つだけ（Tier＝Service・WearRatePerMonth 0＝在庫が減らない）。生産者は置かない（供給＝市場の在庫だけ＝available を試験が直に決める）。
+- POP は 3 つ、並びは順位の逆（上流 → 中流 → 下層）：貴族（Closed・40 人）・技師（IsModernElite・60 人）・労働者（100 人）。貯蓄は厚く予算は拘束しない。
+- 値段 4・基準の値段 1・弾力 0.5 ＝ 値段の係数 (1/4)^0.5＝0.5（下限 0.4 の内）。買いたい量 D＝必要 N×0.5。
+- 必要 N（手の算術）：医療と家事奉仕＝BaseNeed×人数。教育＝EduPerChild×学齢の割合×人数（学齢の割合は盤面の POP の年齢の表から読む＝配りの結果ではない入力）。
+  高等教育＝HigherEduNeedPerEducated（試験が置く）×max(前月の就学 1, 識字)×識字×人数（識字は試験が置く）。
+- 在庫 A＝D_下層＋D_中流÷2。
+試験（期待値はエンジンの関数を呼ばず、上の手の算術から）
+- T1〜T3（Theory：教育・医療・高等教育）〈役務は下層から順に在庫を埋める〉
+  ① Fill：下層 0.5（＝D÷N）・中流 0.25（半分）・上流 0（1e-9 で比べる）。買えた量 PopBought も 下層 D・中流 D÷2・上流 0。
+  ② 売れた量 LastSold＝A・残りの在庫 0・買い手の支払いの和＝A×値段・売上（POP の受け取りの和）＝A×値段。
+  前提の Assert：上流の D＞0（上流が欲しがっていないから 0、ではない事）・A＜D の和。
+- T4（Fact）〈家事奉仕は同じ盤面で比例〉
+  ③ 3 階層の 買えた量÷D が全て A÷(D の和)。LastSold＝A。前提：下層の 買えた量＜D（優先配分なら下層は D を全て買える）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c167pt_mut・足したクラスだけ・台本 scripts/instruments/c167pt/mut.py・出力 measurements/m1513_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 4 本とも緑。
+- μ1：:1660 の rank のループを逆順（2 → 0）にする → T1・T2・T3 が赤（①：上流が先に埋まる）。T4 は緑。
+- μ2：:1646 の条件を教育と高等教育だけにする（医療が比例の配給へ落ちる）→ T2（医療）が赤。T1・T3・T4 は緑。
+- μ3：:1646 の `&& !(gi == Catalog.DomesticServiceId)` を外す（家事奉仕を優先配分へ戻す）→ T4 が赤。T1〜T3 は緑。
+- 予言と違う赤・緑が出たら、試験を直す前に mutation.txt へそのまま書く。緑のままの突然変異が出たら同じ線で試験を足す（★(790)）。
+走査の番人（㉘・㉑）
+- 書き換える番人：0 件（予言）。走査の番人は SimCore の .cs を読む（ValueScan.EngineFiles＝WriterRatchetTests.cs:35〜:39・:74〜:90 は Tests の下を数えない事を固定している）。
+- 新しいファイルに `new MoneyStock(` は書かない（貯蓄は SetSavings）。工業化度の読み手・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表・DormantIdentityTests の表に触れない（SimCore 0 行）。
+
+[4] 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）
+- --tests-delta +4
+- --grown-ok・--added-tables・--cost-allow・--rows-grown-ok：無い（計器と表示の台帳に触れない）。
+- 素の 5 種・計器つき 10 種が m1487（b5_20261201_m1487・b10_20261201_m1487_ins）と名乗り行を除いて全行一致の予言。
+
+[5] 採否
+- 門：突然変異が [3] の表のとおりに赤になる事・フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0・合流の腕 Z（段 2）が〈判定: 恒等〉。
+- 線は自前の ident と腕を回さない。
+
+[6] 入れない物
+- EconomyStep.cs の変更。0 の④の前半（WarLuckNeedsContact の記録の整理・home_break・wr の検算・CostLedger・rx の注・sd の試験の残り）＝次の波へ。
+- 義務教育の国費の枝と奨学金（既存の試験が持つ）。App・Display・Runner。

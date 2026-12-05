@@ -1,0 +1,6 @@
+# (1513) c167pt 突然変異の結果（台本 scripts/instruments/c167pt/mut.py・木 D:/PoB_work/wt_c167pt_mut）
+# 突然変異	回した数	赤の数	赤の名（; 区切り）
+mu0（突然変異なし（対照））	4	0	なし
+mu1（順位のループを逆順にする（2 → 0））	4	3	ServicePriorityOrderTests.役務は下層から順に在庫を埋める_下層は全量_中流は半分_上流は0(kind: &quot;医療&quot;); ServicePriorityOrderTests.役務は下層から順に在庫を埋める_下層は全量_中流は半分_上流は0(kind: &quot;教育&quot;); ServicePriorityOrderTests.役務は下層から順に在庫を埋める_下層は全量_中流は半分_上流は0(kind: &quot;高等教育&quot;)
+mu2（優先配分の条件を教育と高等教育だけにする（医療が外れる））	4	1	ServicePriorityOrderTests.役務は下層から順に在庫を埋める_下層は全量_中流は半分_上流は0(kind: &quot;医療&quot;)
+mu3（家事奉仕を優先配分へ戻す）	4	1	ServicePriorityOrderTests.家事奉仕は同じ盤面で買いたい量に比例して配る_3階層の割合が同じ

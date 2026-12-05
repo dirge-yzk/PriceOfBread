@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// ★(395) 恒等の線 ic2 の計器の番人（読むだけ・軌道に触れない）。
 /// ①州の分離の内訳 <c>secession_s</c>：組み直した圧力の差 pressureRebuildGapIndex は (1220) 以後は作りから 0（本体と同じ値を 1 回だけ求めて使う＝独立の突き合わせではない）・組み直した中央の保持力が本体の hold×共有分母に合う・
-///   連続する 2 四半期の行で、支配度の増分が行の marginIndex×DominanceSpeed に合う（本体が独立に書いた r.Dominance との突き合わせ＝行の中だけで閉じない）・
+///   連続する 2 四半期の行で、支配度の増分が行の marginIndex×DominanceIntegralSpeed に合う（本体が独立に書いた r.Dominance との突き合わせ＝行の中だけで閉じない）・
 ///   最後の四半期の行の支配度と関税利害が世界の Region.Dominance／TariffInterest に合う。
 /// ②労働の列を財ごとに：3 財の BoundDesired／BoundLoss／Need の和が既存の合算列に合い（同じ分類を財ごとに割っただけ）・plainLabor の市場の列が既存の労働力の列に合い・
 ///   最後の四半期の行が、番人の側で別の書き方（最小の配給率の財を直に探す）で数え直した値に合う。
@@ -64,7 +64,7 @@ public class SecessionLaborLawInstrumentTests
             Assert.Equal(Instruments.SecessionHeaderText.Split('\t'), h);
             Assert.All(rows, r => Assert.Equal(h.Length, r.Length));
             Assert.True(rows.Count > 100, $"行が少ない {rows.Count}＝CheckSecession の hook が呼ばれていない？");
-            double speed = sim.Nations[0].World.Coef.DominanceSpeed;
+            double speed = sim.Nations[0].World.Coef.DominanceIntegralSpeed.Value;
             int nonZeroPressure = 0, withMargin = 0;
             foreach (var r in rows)
             {
@@ -77,7 +77,7 @@ public class SecessionLaborLawInstrumentTests
                 if (Col(h, r, "marginIndex") != 0) withMargin++;
             }
             Assert.True(nonZeroPressure > 20, $"圧力が正の行が少ない {nonZeroPressure}（対照＝全て 0 なら列が空）");
-            // 連続する 2 四半期（同じ国・同じ州）：支配度の増分＝次の行の marginIndex × DominanceSpeed（クランプにかからない範囲）。本体が書いた r.Dominance の差との突き合わせ。
+            // 連続する 2 四半期（同じ国・同じ州）：支配度の増分＝次の行の marginIndex × DominanceIntegralSpeed（クランプにかからない範囲）。本体が書いた r.Dominance の差との突き合わせ。
             var byKey = rows.GroupBy(r => (Nation: r[Array.IndexOf(h, "nation")], Region: r[Array.IndexOf(h, "region")]))
                             .ToDictionary(g => g.Key, g => g.OrderBy(r => Col(h, r, "quarter")).ToList());
             int checkedPairs = 0; var pairSeries = new HashSet<(string Nation, string Region)>();
@@ -278,13 +278,13 @@ public class SecessionLaborLawInstrumentTests
         Assert.Equal(CostLedger.Count, CostLedger.Names.Length);
         Assert.Equal(CostLedger.Count, CostLedger.UnitMicros.Length);
         Assert.True(CostLedger.AiBureaucracyScans < CostLedger.Count);   // この行は表の中にある（★(417) 行が後ろに足されても赤にならない形へ＝複数の線が行を足すので合流のたびに直さない）
-        Assert.Equal(CostLedger.ClearingA1Invalidate + 1, CostLedger.Count);   // ★(1159) 最後の行は ClearingA1Invalidate（c114t1 が 44 を足した・★(749)）。旧：★(1144) 最後の行は ClearingA1Eval（c112t1 が 43 を足した・★(749)）。旧：   // ★(1097) 最後の行は ClearingKmRaw（42・距離の表の 2 行〔41・42〕を足した・★(749) の〈行を足す線はここを直す〉）。旧＝★(1072) 最後の行は DeadMarketMonth（40＝中身の無い物 ③・件数だけの 10 行〔31〜40〕を足した・★(749) の表の更新）／旧：LaborPowerScans + 1／★(1045) 最後の行は LaborPowerScans（30＝労働の重みの m の走査・★(749) の表の更新）／旧：ClearingSkipsLB（29）／★(491) 合流：最後の行を名指しする形へ戻した（反証役 hz4〔v〕中#1＝(490) の〈表の中にある〉は定数どうしで常に真＝(436) dq〔bv〕中#1 の裁定を黙って戻していた）＝★(679) 最後の行は NavalOrderScans（28＝海軍の発注の配り）・行を足す線は ここを直す／旧：25 は年齢の層の歩／旧：★(469) 24＝最低賃金の籠の走査／★(461) 23＝発見の世界の合計の巡回／★(436) 合流：最後の行を名指しする（緩めた主張は常に真で何も確かめない）
+        Assert.Equal(CostLedger.TransportBuyScans + 1, CostLedger.Count);   // ★(1485) 最後の行は TransportBuyScans（c161tb が 45 を足した・件数だけの行・★(764)）。旧：★(1159) 最後の行は ClearingA1Invalidate（c114t1 が 44 を足した・★(749)）。旧：★(1144) 最後の行は ClearingA1Eval（c112t1 が 43 を足した・★(749)）。旧：   // ★(1097) 最後の行は ClearingKmRaw（42・距離の表の 2 行〔41・42〕を足した・★(749) の〈行を足す線はここを直す〉）。旧＝★(1072) 最後の行は DeadMarketMonth（40＝中身の無い物 ③・件数だけの 10 行〔31〜40〕を足した・★(749) の表の更新）／旧：LaborPowerScans + 1／★(1045) 最後の行は LaborPowerScans（30＝労働の重みの m の走査・★(749) の表の更新）／旧：ClearingSkipsLB（29）／★(491) 合流：最後の行を名指しする形へ戻した（反証役 hz4〔v〕中#1＝(490) の〈表の中にある〉は定数どうしで常に真＝(436) dq〔bv〕中#1 の裁定を黙って戻していた）＝★(679) 最後の行は NavalOrderScans（28＝海軍の発注の配り）・行を足す線は ここを直す／旧：25 は年齢の層の歩／旧：★(469) 24＝最低賃金の籠の走査／★(461) 23＝発見の世界の合計の巡回／★(436) 合流：最後の行を名指しする（緩めた主張は常に真で何も確かめない）
         Assert.Equal(CostLedger.AiBureaucracyScanUnitMicros, CostLedger.UnitMicros[CostLedger.AiBureaucracyScans]);
-        var countOnlyRows = new HashSet<int> { CostLedger.ConsumeSkipZeroPop, CostLedger.ConsumeZeroPopIndep, CostLedger.DeadProdZeroPop, CostLedger.DeadProdBankrupt, CostLedger.DeadProdService, CostLedger.DeadProdRgo, CostLedger.DeadProdOther, CostLedger.ZeroPopMonth, CostLedger.ZeroPopEmptyMonth, CostLedger.DeadMarketMonth };   // ★(1080) 件数だけの 10 行〔31〜40〕を名で列挙（★(1072) は Take(31) で狭めた＝以後に足す単価つきの行が黙って検査の外に出た）
-        Assert.Equal(10, countOnlyRows.Count);
+        var countOnlyRows = new HashSet<int> { CostLedger.ConsumeSkipZeroPop, CostLedger.ConsumeZeroPopIndep, CostLedger.DeadProdZeroPop, CostLedger.DeadProdBankrupt, CostLedger.DeadProdService, CostLedger.DeadProdRgo, CostLedger.DeadProdOther, CostLedger.ZeroPopMonth, CostLedger.ZeroPopEmptyMonth, CostLedger.DeadMarketMonth, CostLedger.TransportBuyScans };   // ★(1485) c161tb が件数だけの行 TransportBuyScans〔45〕を名で足した（10→11・事前登録 m1485 の予言）。★(1080) 件数だけの 10 行〔31〜40〕を名で列挙（★(1072) は Take(31) で狭めた＝以後に足す単価つきの行が黙って検査の外に出た）
+        Assert.Equal(11, countOnlyRows.Count);
         Assert.All(countOnlyRows, r => Assert.True(CostLedger.UnitMicros[r] == 0.0, $"件数だけの行 {r} の単価が 0 でない（単価つきの行は集合に入れない）"));   // 単価 0 が設計（ZeroPopSkipTests が 0.0 を確かめる）
         var checkedRows = Enumerable.Range(0, CostLedger.Count).Where(r => !countOnlyRows.Contains(r)).ToList();
-        Assert.Equal(CostLedger.Count - 10, checkedRows.Count);   // 検査した行の数
+        Assert.Equal(CostLedger.Count - 11, checkedRows.Count);   // 検査した行の数
         Assert.True(checkedRows.Count >= 31, "単価つきの行が 31 本を割った（今日の単価つきの行は 0〜30 の 31 本＝下限）");   // 独立の下限（集合を広げて検査を縮める誤りを拾う・行を足す線は直さなくてよい）
         Assert.All(checkedRows, r => Assert.True(CostLedger.UnitMicros[r] > 0 && double.IsFinite(CostLedger.UnitMicros[r]), $"単価が 0 以下か有限でない行がある（行 {r}）"));
         var (dir, sim) = Run(8);

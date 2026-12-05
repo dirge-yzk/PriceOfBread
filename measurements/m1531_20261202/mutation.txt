@@ -1,0 +1,14 @@
+# (1531) c171gw 突然変異の結果（台本 scripts/instruments/c171gw/mut.py・使い捨ての木 D:/PoB_work/wt_c171gw_mut・基点 1df0f5bf4＝引数を外す前の木・新しい試験のクラス InstrumentLandBaseCopyTests の 3 本）
+# 事前登録 [3] の表のとおり：mu9b→G1・mu10→G2・mu10b→G2・mu11→G3 が赤。mu1（エンジンの式）は G1・G2 が赤（G3 は計器が自分の式で数えるので緑＝想定どおり）。
+mu0	突然変異なし（対照）	-	rc=0	成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu9b	計器 landsale の基数（2 つ目＝:281）を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsLandsale.cs	rc=1	失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+	赤	InstrumentLandBaseCopyTests.G1_公売の写しは地代に差分を足した基数で値段を出す
+mu10	計器 poppref の国の和の基数（:23）を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsPopPref.cs	rc=1	失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	InstrumentLandBaseCopyTests.G2_選好の写しは地代に差分を足した基数の割合で土地税の好みを出す
+mu10b	計器 poppref の POP の基数（:47）を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsPopPref.cs	rc=1	失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+	赤	InstrumentLandBaseCopyTests.G2_選好の写しは地代に差分を足した基数の割合で土地税の好みを出す
+mu11	計器 subst の基数（:302）を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsSubst.cs	rc=1	失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+	赤	InstrumentLandBaseCopyTests.G3_自給の写しは地代に差分を足した基数で土地税を出す
+mu1	Fiscal.LandTaxBase の差分の項を外す（記録）	PriceOfBread.SimCore/Fiscal.cs	rc=1	失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+	赤	InstrumentLandBaseCopyTests.G1_公売の写しは地代に差分を足した基数で値段を出す
+	赤	InstrumentLandBaseCopyTests.G2_選好の写しは地代に差分を足した基数の割合で土地税の好みを出す

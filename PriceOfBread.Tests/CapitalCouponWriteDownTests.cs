@@ -3,16 +3,15 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(815) 線 c14fl：旗 <see cref="Coefficients.CapitalCouponUnpaidWriteDown"/>（払えない利札で請求権を落とす）の番人＝機構と不変条件（保存）。
+/// <summary>★(815) 線 c14fl：払えない利札で請求権を落とす規則（旗 CapitalCouponUnpaidWriteDown と CapitalClaimCancelFromLedger は (1517) で焼き込み）の番人＝機構と不変条件（保存）。
 /// 盤面＝英仏の 2 国・仏が受け皿（外資の負債 F）・英が持ち主（対外資産 A＝F）・為替 1・逃避と新規の流れと国内の逃避は 0（利札だけ）。
 /// 期待は試験が置いた盤面の数から作る：請求＝率×F（率は試験が置く）・払い＝仏の投資家の貯蓄の減り（エンジンの局所の値を読まない別の経路）・未払い＝請求−払い。
 /// AI とプレイヤーの区別は無い（CapitalMarket.Step は World だけを読む）。
 /// 突然変異（使い捨ての木・measurements/m815_20261104/mutation_unit.txt）：落とさない（資産だけ）・2 倍・負債だけ・÷10。</summary>
 public class CapitalCouponWriteDownTests
 {
-    private static Coefficients Quiet(double flag, double rate) => new()
+    private static Coefficients Quiet(double rate) => new()
     {
-        CapitalCouponUnpaidWriteDown = flag,
         CapitalDividendRatePerQuarter = new RatePerQuarter(rate),
         CapitalFlightRatePerQuarter = new RatePerQuarter(0), CapitalDemandScale = 0,
         CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0),   // 利札だけ
@@ -46,7 +45,7 @@ public class CapitalCouponWriteDownTests
     public void 払える時は請求の全額が移り外資の負債と対外資産は落ちない()
     {
         // F＝貯蓄の 1 倍・率 0.02＝請求 0.02s（貯蓄に収まる）
-        var coef = Quiet(1, 0.02);
+        var coef = Quiet(0.02);
         var (_, _, fr) = Setup(coef);
         double s = CapitalMarket.InvestorSavings(fr);
         var (paid, dF, dA) = Run(coef, 1.0);
@@ -59,7 +58,7 @@ public class CapitalCouponWriteDownTests
     public void 払えない時は未払いと同じ額だけ外資の負債と持ち主の対外資産が減る()
     {
         // F＝貯蓄の 100 倍・率 0.02＝請求 2s＞貯蓄 s＝未払い＝2s−払い
-        var coef = Quiet(1, 0.02);
+        var coef = Quiet(0.02);
         var (_, _, fr) = Setup(coef);
         double s = CapitalMarket.InvestorSavings(fr);
         var (paid, dF, dA) = Run(coef, 100.0);
@@ -71,22 +70,10 @@ public class CapitalCouponWriteDownTests
     }
 
     [Fact]
-    public void 旗0では払えなくても外資の負債と対外資産は変わらない()
-    {
-        var coef = Quiet(0, 0.02);
-        var (_, _, fr) = Setup(coef);
-        double s = CapitalMarket.InvestorSavings(fr);
-        var (paid, dF, dA) = Run(coef, 100.0);
-        Assert.True(paid > 0 && paid < 2.0 * s, $"前提が崩れた：払い {paid} が (0, 請求 {2.0 * s}) の外");
-        Assert.True(Math.Abs(dF) <= 1e-9 * s, $"旗 0 で外資の負債が {dF} 落ちた");
-        Assert.True(Math.Abs(dA) <= 1e-9 * s, $"旗 0 で対外資産が {dA} 落ちた");
-    }
-
-    [Fact]
     public void 未払いが外資の負債より大きい時は外資の負債が0で止まり対外資産も同じ額だけ減る()
     {
         // 率 1.5（試験の盤面）・F＝貯蓄の 10 倍＝請求 15s・払い≦s＝未払い≧14s＞F＝落とす額は F で頭打ち
-        var coef = Quiet(1, 1.5);
+        var coef = Quiet(1.5);
         var (_, _, fr) = Setup(coef);
         double s = CapitalMarket.InvestorSavings(fr);
         var (paid, dF, dA) = Run(coef, 10.0);
@@ -116,13 +103,11 @@ public class CapitalCouponWriteDownTests
         return (before - CapitalMarket.InvestorSavings(fr), BigF - fr.ForeignCapitalIn.Value, SmallA - uk.CapitalAbroad.Value, fr.CreditRating);
     }
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 利札の落としが外資の負債に吸収された時_旗1は持ち主の対外資産も動かない(double ledger)
+    [Fact]
+    public void 利札の落としが外資の負債に吸収された時_旗1は持ち主の対外資産も動かない()
     {
-        // 未払い≈5（刻み 16 の半分より小さい）＝仏の外資の負債は 1 ビットも動かない。旗 0 は持ち主だけが未払いの額だけ落ちる（片側の書き込み）・旗 1 は両側とも 0。
-        var coef = Quiet(1, 0.0); coef.CapitalClaimCancelFromLedger = ledger;
+        // 未払い≈5（刻み 16 の半分より小さい）＝仏の外資の負債は 1 ビットも動かない。旧の規則（(1517) で消した旗 0）は持ち主だけが未払いの額だけ落ちた（片側の書き込み）・今は両側とも 0。
+        var coef = Quiet(0.0);
         var (sim, uk, fr) = Setup(coef);
         double s = CapitalMarket.InvestorSavings(fr);
         coef.CapitalDividendRatePerQuarter = new RatePerQuarter((s + 5.0) / BigF);
@@ -130,17 +115,15 @@ public class CapitalCouponWriteDownTests
         double unpaid = BigF * coef.CapitalDividendRatePerQuarter.Value - paid;
         Assert.True(unpaid > 1.0 && unpaid < 7.0, $"前提が崩れた：未払い {unpaid} が (1, 7) の外（吸収の盤面にならない）");
         Assert.True(dF == 0, $"前提が崩れた：仏の外資の負債が {dF} 動いた（吸収されていない）");
-        if (ledger > 0) Assert.True(dA == 0, $"旗 1：仏の負債が動かないのに英の対外資産が {dA} 落ちた（片側の書き込み）");
-        else Assert.True(Math.Abs(dA - unpaid) <= 1e-9, $"旗 0（旧）：英の対外資産の減り {dA} ≠ 未払い {unpaid}");
+        Assert.True(dA == 0, $"旗 1：仏の負債が動かないのに英の対外資産が {dA} 落ちた（片側の書き込み）");
+        Assert.True(Math.Abs(dA - unpaid) > 1.0, $"旧の規則の額（未払い {unpaid} をそのまま足す）と同じ減り {dA} が出た");
     }
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 利札の落としの端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ(double ledger)
+    [Fact]
+    public void 利札の落としの端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ()
     {
-        // 未払い≈50.3（刻み 16 の倍数でない）＝仏の外資の負債の減りは 48（丸め）。旗 1 は英の減りも同じ 48・旗 0 は未払いの 50.3。
-        var coef = Quiet(1, 0.0); coef.CapitalClaimCancelFromLedger = ledger;
+        // 未払い≈50.3（刻み 16 の倍数でない）＝仏の外資の負債の減りは 48（丸め）。英の減りも同じ 48（旧の規則は未払いの 50.3）。
+        var coef = Quiet(0.0);
         var (sim, uk, fr) = Setup(coef);
         double s = CapitalMarket.InvestorSavings(fr);
         coef.CapitalDividendRatePerQuarter = new RatePerQuarter((s + 50.3) / BigF);
@@ -148,17 +131,15 @@ public class CapitalCouponWriteDownTests
         double unpaid = BigF * coef.CapitalDividendRatePerQuarter.Value - paid;
         Assert.True(unpaid > 40 && unpaid < 60, $"前提が崩れた：未払い {unpaid} が (40, 60) の外");
         Assert.True(dF > 0 && Math.Abs(dF - unpaid) > 0.5, $"前提が崩れた：仏の負債の減り {dF} が未払い {unpaid} と丸めの外で同じ（端数の盤面にならない）");
-        if (ledger > 0) Assert.True(dA == dF, $"旗 1：英の対外資産の減り {dA} ≠ 仏の外資の負債の減り {dF}（両側が別の数）");
-        else Assert.True(Math.Abs(dA - unpaid) <= 1e-9, $"旗 0（旧）：英の対外資産の減り {dA} ≠ 未払い {unpaid}");
+        Assert.True(dA == dF, $"旗 1：英の対外資産の減り {dA} ≠ 仏の外資の負債の減り {dF}（両側が別の数）");
+        Assert.True(Math.Abs(dA - unpaid) > 0.5, $"旧の規則の額（未払い {unpaid} をそのまま足す）と同じ減り {dA} が出た");
     }
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 逃避の端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ(double ledger)
+    [Fact]
+    public void 逃避の端数が丸められた時_旗1は持ち主の減りが外資の負債の減りとビットで同じ()
     {
-        // 利札 0・逃避の額≈50.3（刻み 16 の倍数でない）。旗 1 は英の減り＝仏の外資の負債の減り・旗 0 は逃避の額。
-        var coef = Quiet(1, 0.0); coef.CapitalClaimCancelFromLedger = ledger;
+        // 利札 0・逃避の額≈50.3（刻み 16 の倍数でない）。英の減り＝仏の外資の負債の減り（旧の規則は逃避の額）。
+        var coef = Quiet(0.0);
         var (sim, uk, fr) = Setup(coef);
         double cr0 = fr.CreditRating;
         Assert.True(cr0 < 0.999, $"前提が崩れた：仏の信用 {cr0} が 1 に近い（逃避が起きない）");
@@ -167,8 +148,8 @@ public class CapitalCouponWriteDownTests
         double flight = Math.Min(BigF, BigF * coef.CapitalFlightRatePerQuarter.Value * (1.0 - cr));
         Assert.True(flight > 20 && flight < 100, $"前提が崩れた：逃避の額 {flight} が (20, 100) の外");
         Assert.True(dF > 0 && Math.Abs(dF - flight) > 0.5, $"前提が崩れた：仏の負債の減り {dF} が逃避の額 {flight} と丸めの外で同じ（端数の盤面にならない）");
-        if (ledger > 0) Assert.True(dA == dF, $"旗 1：英の対外資産の減り {dA} ≠ 仏の外資の負債の減り {dF}（両側が別の数）");
-        else Assert.True(Math.Abs(dA - flight) <= 1e-9, $"旗 0（旧）：英の対外資産の減り {dA} ≠ 逃避の額 {flight}");
+        Assert.True(dA == dF, $"旗 1：英の対外資産の減り {dA} ≠ 仏の外資の負債の減り {dF}（両側が別の数）");
+        Assert.True(Math.Abs(dA - flight) > 0.5, $"旧の規則の額（逃避の額 {flight} をそのまま足す）と同じ減り {dA} が出た");
     }
     [Fact]
     public void 旗1でも受け皿の側の外資の負債の減りは旧の規則の額から刻みの半分以内_利札も逃避も()
@@ -179,7 +160,7 @@ public class CapitalCouponWriteDownTests
         double half = (Math.BitIncrement(BigF) - BigF) / 2.0;
         Assert.Equal(8.0, half);   // 前提：BigF の刻みは 16
         // 利札：未払い≈50.3（旧の規則の額＝請求−払い）
-        var coef = Quiet(1, 0.0); coef.CapitalClaimCancelFromLedger = 1;
+        var coef = Quiet(0.0);
         var (sim, uk, fr) = Setup(coef);
         double s = CapitalMarket.InvestorSavings(fr);
         coef.CapitalDividendRatePerQuarter = new RatePerQuarter((s + 50.3) / BigF);
@@ -188,7 +169,7 @@ public class CapitalCouponWriteDownTests
         Assert.True(unpaid > 40 && unpaid < 60, $"前提が崩れた：未払い {unpaid} が (40, 60) の外");
         Assert.True(Math.Abs(dF - unpaid) <= half, $"旗 1：仏の外資の負債の減り {dF} が旧の規則の額 {unpaid} から刻みの半分 {half} を超えてずれた（受け皿の側が旧でない）");
         // 逃避：逃避の額≈50.3（旧の規則の額＝min(F, F×率×(1−信用))）
-        var coef2 = Quiet(1, 0.0); coef2.CapitalClaimCancelFromLedger = 1;
+        var coef2 = Quiet(0.0);
         var (sim2, uk2, fr2) = Setup(coef2);
         double cr0 = fr2.CreditRating;
         Assert.True(cr0 < 0.999, $"前提が崩れた：仏の信用 {cr0} が 1 に近い（逃避が起きない）");

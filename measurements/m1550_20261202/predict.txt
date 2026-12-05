@@ -1,0 +1,27 @@
+(1550) 合流（波173）の予言（merge の前にコミットする・結果を見る前に固定）
+書き手 Opus 5.5。基点 abace704e（origin/main と同じ・fetch で確かめた）。
+
+[0] 入れる線と順
+- 恒等と道具：c173ry 161524057 → c173zn b529c3bac → c173zj 8b188bd7e → c173zp 73c30a6c9 → 数の番人の取り直し（zn の名簿＝ry が消した行・filters.sh に RetiredNameRosterTests）＝腕 Z の木（wt_m1550z）。
+- 挙動：c173pd 80fb760ef → c173lk 1230df500 → c173un 6fbf02307 → 数の番人の取り直し（WriterRatchetTests・flag_life.tsv の UnificationV1Only と TradeBuyFillsStockGap の行・zj の v の中の 3 行の種類）＝合わせた木（⓪・M・S11）。
+- 消す名の grep（★(773)）：ry の TransportRevolutionMax と 37 表の名・zp の RouteKm を他の 6 本の差分の + 行で数えた＝0（files_*.txt・plus_*.txt）。
+- ファイルの重なり：ry と zn（IndustrializationReaderTests.cs・TechLevelRemovalTests.cs＝zn が許可表を名簿へ移し、ry が行を直す＝衝突の見込み〔zn の形を採り、ry の分は名簿の取り直しで写す〕）・ry と zp（Instruments.cs・InstrumentsTg.cs＝行は別の見込み・自動）・lk と un（DormantIdentityTests.cs＝:107 付近と :202・:277＝自動）。
+
+[1] 腕 Z（段 2・木 wt_m1550z・判定は main abace704e の ident）
+- 宣言：--removed-tables（ry の 37 名＝事前登録は〈36〉と書き 37 名を並べた）・--rewritten-tables migration_s・xmig_s（zp の check_routekm.py）・--tests-delta −127（ry −127・zn +1・zj +3・zp −4）・--saveleak・--ng。
+- 予言：素の 5 種と計器つき 10 種の成績表が m1533 と名乗り行を除いて全行一致。.cost の件数の行が一致（推定 236.8／229.3 秒のまま）。表は消した 37 名の外で、migration_s・xmig_s の routeKm の列の外はバイト一致＋既知の揺れ。NG 91（新 0・外 0）。試験 3349＋FullLength 4。
+- 記録（門ではない）：migration_s・xmig_s の routeKm の有限の行の数を基準と並べる（zp の v の中〈全て nan でも台本が通る〉を合流が自分で数える）。
+
+[2] 合わせた木の試験（⓪・split_suite.sh・SKIPINS=1・単独）
+- 試験の数：3349＋pd 6＋lk 5＋un 3＝3363（Tests 3132・Tests.Ui 231）＋FullLength 4。
+- 赤の予言：数の番人を ⓪ の前に取り直す＝赤 0。FiscalTests〈対外借入…〉は緑（pd の式が入る＝根の Model.cs:180 が直る）。WriterRatchetTests は wr.sh で合わせた木の実測へ取り直してから ⓪（★(749)）。
+
+[3] 挙動の線の門（M＝計器つき 10 種・S11＝種 11〜20・最終の採否は S11 で 1 回）
+- 単体の機構の試験（⓪）：pd T1〜T6・lk L1a・L1b・L2・CapSkip 7 件・un T1〜T3＝緑の予言。
+- un の狙い（un_read.py・FX＞0 かつ UX≧1）：届く予言（M・S11 とも）。史実の桁の線 Hw＜10 の予言（上界は 1.1〜1.2〈v2 の読み〉）。
+- 止める線：破綻 0・1 四半期 100 倍の〈それ以外〉0・1e10 倍 0・非有限 0・空洞化 1/10 未満の〈線が原因〉0・計算量 ＜248.5 秒の予言（M 225〜235・S11 228〜240〈lk ≦+2.5 秒・pd 0・un 0＝直・戦争が増える間接は読めない〉）。
+- 記録の段：名目 GDP 0 の続き・lk の rec_lk・rec_tf・1913 年の貿易÷GDP（an_trade186）・WriterRatchet の倒産の件数の増え（lk の v・v2）・英の国債の不履行・NG・㊳。
+
+[4] 外す時の形
+- 腕 Z が不一致：M と S11 を捨て、指示の ② のとおり 1 回だけ起こし直す（式や順を組み替えた恒等の線＝ry・zp を外した木）。
+- 挙動の門が落ちた時だけ旗の腕（lk・un は旗 0、pd は式のコミット 27532b3de・200140c20 の revert）で帰属を取る。

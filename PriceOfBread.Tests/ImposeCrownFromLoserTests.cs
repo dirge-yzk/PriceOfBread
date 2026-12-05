@@ -15,7 +15,7 @@ public class ImposeCrownFromLoserTests
     {
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.CollapsePeaceOneShare = 1;
         c.ColonyCaptureBudget = 0;
         c.ImposeCrownFromLoser = flag;
@@ -31,7 +31,7 @@ public class ImposeCrownFromLoserTests
         uk.WarExhaustion = 1.0;
         sim.Diplomacy.Wars.Add(new War { A = fr, B = uk, PushA = 1e12, PushB = 1 });
         if (second is not null) sim.Diplomacy.Wars.Add(new War { A = uk, B = es, PushA = 1, PushB = 3e12 });
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         return (sim, uk.Nation!);
     }
 

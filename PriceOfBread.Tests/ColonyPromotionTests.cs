@@ -146,7 +146,7 @@ public class ColonyPromotionTests
             var reg = name.Length > 0 ? pw.Regions.First(r => r.Name == name) : pw.Regions.First(r => r.Id != 0 && r.Tier == RegionTier.Core);
             var tier0 = reg.Tier;
             Assert.Equal(name.Length > 0 ? RegionTier.Colonial : RegionTier.Core, tier0);
-            bool Conserved() { var m = Metrics.Compute(sim); return m.TotalColonies + m.IndependentColonies + m.PromotedColonies + m.AbsorbedColonies == m.InitialColonies; }
+            bool Conserved() { var m = Metrics.Compute(sim); return m.TotalColonies + m.IndependentColonies + m.AbsorbedColonies == m.InitialColonies; }
             Assert.True(Conserved(), "前提が崩れた：開幕で植民地の保存が閉じない");
             pw.PendingSecessionWars = [reg];   // 分離独立の戦争（開戦時に建国）
             sim.StepQuarter();

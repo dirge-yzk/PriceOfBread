@@ -19,6 +19,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<int>> CrownSrcs = new();
     internal static void CrownSource(World w, int code)
     {
+        if (!Tg.Cede) return;   // (1329) 同上（CrownSrcs）
         if (CrownSrcs.TryGetValue(w, out var box)) box.Value = code; else CrownSrcs.Add(w, new System.Runtime.CompilerServices.StrongBox<int>(code));
     }
     /// <summary>On の判定を中で持つ版（同じ関数に呼び口が 2 本ある CrownParliament.Step 用＝呼び側で On を 2 回読まない）。</summary>
@@ -97,7 +98,7 @@ public static partial class Instruments
     {
         var r = new CrownRun { Start = start };
         double pc = start;
-        if (pc < 0) pc = CrownTarget(polityAtStep);   // :26 未捕捉の初期化
+        if (pc < 0) pc = CrownTarget(polityAtStep);   // ParliamentControl が負＝未捕捉の初期化（CrownTarget の値）
         double before = pc;
         if (c.SummonParliamentRate > 0 && c.SummonByInterestShare > 0)
         {
@@ -171,7 +172,7 @@ public static partial class Instruments
         if (prev is null) { row.Explain = 1; row.Run = new CrownRun { Start = double.NaN, Summon = double.NaN, Rollback = double.NaN, Term1 = double.NaN, Term2 = double.NaN, Term2p = double.NaN, End = double.NaN, ArmyPower = double.NaN }; return row; }
         row.RegimeEvent = w.RecentRegimeChanges - prev.Rrc > 0.5;
         row.Grant = w.ReformGrantCount > prev.Grants;
-        if (!row.PoliticsOn) row.Run = new CrownRun { Start = prev.Pc, End = prev.Pc, ArmyPower = double.NaN };   // Politics.cs:199 の早い return＝PC は動かない
+        if (!row.PoliticsOn) row.Run = new CrownRun { Start = prev.Pc, End = prev.Pc, ArmyPower = double.NaN };   // Politics.Step の PoliticsEnabled 偽の早い return＝PC は動かない
         else row.Run = CrownApply(row.X, c, prev.Pc, prev.Polity, prev.Crown, prev.Seizure, prev.Coop, prev.Army, row.X.CurPrev);
         if (!row.RegimeEvent)
         {
@@ -180,7 +181,7 @@ public static partial class Instruments
             row.Relabel = prev.Polity != w.Polity;
         }
         double end = row.Run.End;
-        if (row.ShogunateEnd && end < c.ConstitutionalControlFloor && row.PcNow == c.ConstitutionalControlFloor) { row.FloorHit = true; end = c.ConstitutionalControlFloor; }   // :159
+        if (row.ShogunateEnd && end < c.ConstitutionalControlFloor && row.PcNow == c.ConstitutionalControlFloor) { row.FloorHit = true; end = c.ConstitutionalControlFloor; }   // CrownParliament.cs の幕府の終わりの床 Max(ParliamentControl, ConstitutionalControlFloor) の写し
         row.Residual = row.PcNow - end;
         if (row.RegimeEvent && row.PoliticsOn)
         {
@@ -236,6 +237,7 @@ public static partial class Instruments
     /// <summary>四半期の末（<see cref="Quarter"/> の国ごとの段）：1 国の行を書き、次の四半期のために断面を置き直す（州が 0 の国は行を出さないが断面は置く）。</summary>
     static void CrownFold(MultiNationSim sim, ulong seed, World w, int q)
     {
+        if (!Tg.Cede) return;   // (1329) crownpc_s は Tg.Cede の群＝選ばれていなければ置き場（CrownPrevs・CrownSinks）を作らない＝入口を閉じる
         CrownPrevs.TryGetValue(w, out var prev);
         if (w.Regions.Count > 0)
         {

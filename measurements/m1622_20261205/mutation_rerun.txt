@@ -1,0 +1,18 @@
+(1627) 先頭：赤の表は m1622_20261205/mutation.txt と同じ（μA→VI4・μB→VI4・μC→VI5 が赤・失敗 1 合格 4）。違い無し。基線は緑 5/5。台本は scripts/instruments/c188vt/mut.py（A=μA・B=μB・C=μC）。trx は /d/PoB_work/c189mr_work/trx（InstrumentsViTests_*.trx）。
+== B0
+成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== A
+-        bool Out(int g) { var p = World.FindFactory(r, g); return p is null || !FactoryEquipment.Eligible(p); }
++        bool Out(int g) { var p = World.FindFactory(r, g); return false; }
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旗1では旧の選びは器の内で新の選びは器の外_器の外を数える [1 s]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== B
+-                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri]);
++                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], bestGr[ri], oldGr[ri]);
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI4_旗1では旧の選びは器の内で新の選びは器の外_器の外を数える [1 s]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== C
+-                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri]) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
++                if (oldGr is not null && ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr) && val.ScoreBeforeFill > oldScoreR![ri]) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
+  失敗 PriceOfBread.Tests.InstrumentsViTests.VI5_旗0では旧の選びに絞りが掛かると違いが出る盤面で違いは0 [20 ms]
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

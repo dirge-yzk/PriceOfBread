@@ -1,0 +1,10 @@
+(1559) c175sc 突然変異の結果（台本 scripts/instruments/c175sc/mut_sc.sh・mut_apply.py・使い捨ての木 D:/PoB_work/wt_c175sc_mut・trx は D:/PoB_work/c175sc_art_mut.res/<μ>.trx）
+試験：StateInvestCapOffTests の T0〜T3・ModernizeReturnAndScoreTests の書き換えた 1 本（M3＝既定の旗 1 を読む）。none は当てない木。
+事前登録 §6 の表と §14 の M3 の予言と全て一致（μ2 の M3 は③の段で赤）。
+木 6ab560c4d7b1a7e360f90d56ae077d91c137b959
+none M3:緑 T0:緑 T1:緑 T2:緑 T3:緑
+mu0 M3:赤 T0:緑 T1:赤 T2:赤 T3:赤
+mu1 M3:赤 T0:緑 T1:赤 T2:緑 T3:緑
+mu2 M3:赤 T0:緑 T1:赤 T2:赤 T3:緑
+mu3 M3:赤 T0:緑 T1:赤 T2:赤 T3:赤
+mu4 M3:緑 T0:緑 T1:緑 T2:緑 T3:赤

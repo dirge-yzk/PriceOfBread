@@ -53,7 +53,8 @@ public static partial class Instruments
         Span<double> n0 = stackalloc double[AgeLayout.MaxSlots]; n0 = n0[..nb];
         for (int k = 0; k < n0.Length; k++) n0[k] = p.Ages[k] * size0;
         a.PopMonths += size0; a.Births += births; a.DeathsNormal += deaths; a.FertileWomenMonths += size0 * p.AgeShare(15, 50, 1);
-        RdhDemo(births, deaths, 0);   // RdhDemo〔履歴 InstrumentsPop.cs#3〕
+        PopCloseDemoHere(births, deaths, 0);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#3〕
+        ClsDemo(w, p, births, deaths);   // (1496) clsflow_s
         for (int b = 0; b < nbands; b++) a.BandExposure[b] += n0[2 * b] + n0[2 * b + 1];
         if (deaths > 0)
         {
@@ -75,7 +76,8 @@ public static partial class Instruments
         for (int k = 0; k < n.Length; k++) n[k] = p.Ages[k] * p.Size;
         Pop.TakeWeighted(n, took, disasterW, d);
         a.DeathsFamine += d;
-        RdhDemo(0, 0, d);   // RdhDemo〔履歴 InstrumentsPop.cs#4〕
+        ClsFamine(w, p, d);   // (1502) clsflow_s
+        PopCloseDemoHere(0, 0, d);   // PopCloseDemoHere〔履歴 InstrumentsPop.cs#4〕
         for (int b = 0; b < Pop.Layout.Bands; b++) a.BandDeaths[b] += took[2 * b] + took[2 * b + 1];
     }
 
@@ -115,7 +117,7 @@ public static partial class Instruments
         double u1 = x.YAdult * PopChildBasketYears * 12;
         double v = (x.S10 * e + o - c) / c;
         double psi = (c - x.S10 * e - o) / u1;
-        double g = 1.0 / (1.0 + Math.Exp(-v));
+        double g = 1.0 / (1.0 + DetMath.Exp(-v));
         double ck = 1.0 - x.Knowledge * (1.0 - g);
         double a = x.YAdult / (x.Basket * (1.0 + PopTheta * x.Ns));
         double m = PopMMax * a / (1.0 + a);
@@ -145,11 +147,11 @@ public static partial class Instruments
     internal static double PopL60(double mu6, double mu7)
     {
         if (!(mu6 > 0) || !(mu7 > 0)) return double.NaN;
-        double s = Math.Exp(-10.0 * mu6);
+        double s = DetMath.Exp(-10.0 * mu6);
         return (1.0 - s) / mu6 + s / mu7;
     }
 
-    // ---------------------------------------------------------------- 四半期の末（Quarter から・CeFold の前） ----------------------------------------------------------------
+    // ---------------------------------------------------------------- 四半期の末（Quarter から・CeClear の前） ----------------------------------------------------------------
 
     sealed class PopCls
     {
@@ -161,9 +163,6 @@ public static partial class Instruments
     /// 旧の名前（deathsBand{b}K・mu{b}PerYear）はこの木では出ない。〔履歴 InstrumentsPop.cs#7〕
     /// </summary>
     internal static string PopBandTag(AgeLayout l, int b) => ((int)l.Lower[b]).ToString(System.Globalization.CultureInfo.InvariantCulture);
-    /// <summary>
-    /// 層 b の上端は新しい表 age_s の下端・上端で読む。〔履歴 InstrumentsPop.cs#8〕
-    /// </summary>
     static readonly string PopHeader = "scope\tquarter\tyear\tnationUid\tnation\tclassId\tclassName\tmonthsCount\t"
         + "popK\tpopMeanK\tshare0to14\tfertileWomenShare\tshare60plus\t"
         + "birthsK\tdeathsNormalK\tdeathsFamineK\tdeathsOtherK\twarDeadK\tcbrPerMille\tcdrPerMille\tcdrNormalPerMille\t"
@@ -183,12 +182,10 @@ public static partial class Instruments
         // ---- 四半期の末の断面（兵士以外の POP・稼働していない州も含む＝DemographicStep が回す集合と同じ）
         var cls = new PopCls[NC]; var names = new string?[NC];
         double popK = 0, w0014 = 0, wFert = 0, w60 = 0, oldSz = 0;
-        var lay = Pop.Layout; var bandStock = new double[lay.Bands];   // lay〔履歴 InstrumentsPop.cs#9〕
-        double aWork = 0, aOld65 = 0;
+        var lay = Pop.Layout;   // lay〔履歴 InstrumentsPop.cs#9〕
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
             if (p.IsSoldier) continue;
-            { var ag = p.Ages; double sz0 = p.Size; for (int b2 = 0; b2 < lay.Bands; b2++) bandStock[b2] += sz0 * (ag[2 * b2] + ag[2 * b2 + 1]); aWork += sz0 * p.AgeShare(15, 65); aOld65 += sz0 * p.AgeShare(65, double.PositiveInfinity); }
             int k = (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1;
             var cl = cls[k] ??= new PopCls(); names[k] ??= p.ClassName;
             double s = p.Size;
@@ -199,16 +196,16 @@ public static partial class Instruments
             double price = Catalog.EducationId < rg.Markets.Length ? rg.Markets[Catalog.EducationId].Price : double.NaN;
             cl.PriceW += sc * price; cl.PubW += sc * rg.CompulsoryEduFunding;
             double cw = s * p.AgeShare(10, 15); cl.ClrDen += cw; cl.ClrW += cw * p.ChildLaborRate.Value;
-            if (c.LaborWeightsByPower > 0) cl.ClrWW += cw * p.ChildLaborRate.Value * LwkChildWeight(p, c);   // LaborWeightsByPower〔履歴 InstrumentsPop.cs#10〕
+            cl.ClrWW += cw * p.ChildLaborRate.Value * LwkChildWeight(p, c);   // LaborWeightsByPower〔履歴 InstrumentsPop.cs#10〕
             cl.LitW += s * p.Literacy;
         }
         if (!(popK > 0)) { a.Clear(w); return; }   // 死んだ国（人口 0）は行を出さない
 
         // ---- 国全体の死の率（層別）・10 歳までの生存・60 歳以後の余命
         var mu = new double[lay.Bands]; for (int b = 0; b < mu.Length; b++) mu[b] = PopMu(a, b);
-        double s10 = Math.Exp(-PopS10Exponent(lay, mu));   // 率が NaN（人年 0）なら NaN。⚠8層は 10.0×μ0（旧と同じ）／11層は 1×μ0＋5×μ1＋4×μ2（10歳までの年数×その層の率）
+        double s10 = DetMath.Exp(-PopS10Exponent(lay, mu));   // 率が NaN（人年 0）なら NaN。⚠8層は 10.0×μ0（旧と同じ）／11層は 1×μ0＋5×μ1＋4×μ2（10歳までの年数×その層の率）
         double l60 = PopL60(mu[lay.OldBandA], mu[lay.OldBandB]);   // 8層で層 6・7（60〜69・70以上）／11層で層 9・10（61〜70・71以上＝60歳の1年ぶんのずれは限界）
-        // ---- 籠は ce_s の供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeFold が戻す前
+        // ---- 籠は供給後の籠（階級×国・EntryCtx が助走後の月に毎月積む）を読む。CeClear が戻す前
         var ceC = st.CeC;
         double nBasket = 0, nSize = 0;
         if (ceC is not null) for (int k = 0; k < NC; k++) { nBasket += ceC[k * CeK + CeSWant] + ceC[k * CeK + CeSWant + 1]; nSize += ceC[k * CeK + CeSize]; }
@@ -240,7 +237,7 @@ public static partial class Instruments
             pub[k] = cl.School > 0 ? cl.PubW / cl.School : double.NaN;
             nsArr[k] = cl.Women2049 > 0 ? cl.Kids / cl.Women2049 : double.NaN;
             litArr[k] = cl.LitW / cl.Size;
-            double childWork = c.LaborWeightsByPower > 0 && cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor;   // childWork〔履歴 InstrumentsPop.cs#11〕
+            double childWork = cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor;   // childWork〔履歴 InstrumentsPop.cs#11〕
             ins[k] = new PopShadowIn(yAdult, basket, childWork, clr, c.EduPerChild, price, nFill, pub[k], s10, l60, nsArr[k], pi, litArr[k]);
             outs[k] = PopShadow(ins[k]);
             aux[k * 5] = yAdult; aux[k * 5 + 1] = basket; aux[k * 5 + 2] = clr; aux[k * 5 + 3] = nFill; aux[k * 5 + 4] = litArr[k];
@@ -312,23 +309,7 @@ public static partial class Instruments
             sk.PopS.WriteLine(sb.ToString());
         }
 
-        // 旗（POB_AGE_BANDS）に依らず出す。〔履歴 InstrumentsPop.cs#12〕
-        sk.AgeS ??= Open("age", seed);
-        if (!sk.AgeSHeader) { sk.AgeS.WriteLine(AgeHeader); sk.AgeSHeader = true; }
-        string ahead(string scope) => string.Join('\t', scope, I(q), I(year), I(st.Uid), nation);
-        double bandSum = 0; foreach (var x in bandStock) bandSum += x;
-        for (int b = 0; b < lay.Bands; b++)
-        {
-            double upper = b < lay.Bands - 1 ? lay.Upper[b] : double.PositiveInfinity;
-            sk.AgeS.WriteLine(ahead("B") + '\t' + string.Join('\t', I(b), F(lay.Lower[b]), F(upper), F(bandStock[b]), F(a.BandExposure[b] / 12.0), F(a.BandDeaths[b]), F(b == 0 ? a.Births : 0.0), F(mu[b]))
-                + new string('\t', 9));
-        }
-        bool infantBand = lay.Width[0] == 1.0;
-        sk.AgeS.WriteLine(ahead("N") + new string('\t', 8) + '\t' + string.Join('\t', I(lay.Bands), F(popK), F(bandSum - popK), F(w0014 / popK), F(aWork / popK), F(w60 / popK), F(aOld65 / popK),
-            infantBand && a.Births > 0 ? F(a.BandDeaths[0] / a.Births) : "nan", infantBand ? F(bandStock[0] / popK) : "nan"));
         a.Clear(w);
     }
 
-    const string AgeHeader = "scope\tquarter\tyear\tnationUid\tnation\tbandIndex\tlowerAge\tupperAge\tcountK\tpersonYearsK\tdeathsK\tbirthsK\tmuPerYear\t"
-        + "bands\tpopK\tsumBandsMinusPopK\tshare0to14\twork15to64Share\told60plusShare\told65plusShare\tinfantDeathsPerBirth\tinfantShare";
 }

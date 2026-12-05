@@ -1,0 +1,17 @@
+D:\PoB_work\c170rc_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:08.73]     PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える [FAIL]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える [18 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "0"
+Actual:   "1"
+           ↑ (pos 0)
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 105
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+失敗!   -失敗:     1、合格:    64、スキップ:     0、合計:    65、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

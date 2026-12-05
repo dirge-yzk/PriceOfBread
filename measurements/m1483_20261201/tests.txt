@@ -1,0 +1,14 @@
+# (1483) c161pc0 試験の記録（2026-12-01）
+㉘ の固定の束＋閉じの番人＋OnDoubleReadScanTests＋InstrumentsTablesSelectTests＋InstrumentsPricecostTests（項 5 の木・試験 16 の直しの前）：
+成功!   -失敗:     0、合格:   288、スキップ:     1、合計:   289、期間: 31 m 12 s - PriceOfBread.Tests.dll (net10.0)
+rc=0 end=2026-12-01 05:33:30
+InstrumentsPricecostTests（試験 16 の直しの後・枝の頭の SimCore と同じ）：
+成功!   -失敗:     0、合格:    22、スキップ:     0、合計:    22、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+rc=0 end=2026-12-01 05:35:13
+--list-tests（枝の頭 ece798ff4 の木）：PriceOfBread.Tests の Category!=FullLength＝3227（うち InstrumentsPricecostTests 22・閉じの番人の束の行 1 を足して増えは 23）。基点の木の数はこの線では数えていない。ident.cfg:245 の 3436 との差 209 は Tests.Ui の分と見られる〈推〉＝フルスイートの list-tests の行で確かめる。
+㉘ の束の残りと閉じの番人（枝の頭 ea8ab92e4 の木・InstrumentsTests を除く 9 クラス）：
+成功!   -失敗:     0、合格:   228、スキップ:     1、合計:   229、期間: 5 m 52 s - PriceOfBread.Tests.dll (net10.0)
+rc=0 end=2026-12-01 05:56:10
+InstrumentsTests（同じ木）：
+成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 22 m 10 s - PriceOfBread.Tests.dll (net10.0)
+rc=0 end=2026-12-01 06:19:00

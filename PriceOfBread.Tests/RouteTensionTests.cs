@@ -30,7 +30,7 @@ public class RouteTensionTests
         // 他の全緊張チャネルを黙らせ、増分＝経路依存だけにする（会計の単離・ProtectorTests と同作法）
         c.ThreatTensionPerMonth = 0; c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0;
         c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-        c.LawTensionPerMonth = 0; c.ReligionTensionPerMonth = 0; c.ReligionAffinityRelief = 0;
+        c.LawTensionPerMonth = 0;
         c.OpiumBanTensionPerMonth = 0; c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0;
         c.ActionTensionStep = 0;   // ★2026-09-28 回8-1：AI の挑発も同じ動詞＝ならしが毎月動く（旧＝押した瞬間に入り切った）＝緊張の操作も黙らせる
         sim.StartWarmup();     // 扼者の解決（StepCanals）は助走中も通る
@@ -46,7 +46,7 @@ public class RouteTensionTests
         Assert.Same(ot, bosporus.Owner);                           // 扼者＝オスマン（host イスタンブールから解決）
         double before = sim.Diplomacy.Tension(ru, ot);
         c.RouteDependenceTensionPerMonth = 0.1;
-        sim.Diplomacy.Step(c, sim.Rng, 1);   // 月1（四半期境界でない＝AI/介入は不走行・緊張チャネルのみ）
+        sim.Diplomacy.Step(c, 1);   // 月1（四半期境界でない＝AI/介入は不走行・緊張チャネルのみ）
         // ⚠依存度は Step 後に読む＝同一ティック内で SyncBasinPresence（プレゼンス再同期）→ RouteTension の順に走るため、
         //   Step 前の値で検算すると同期分だけずれる（初回実走で実測：前0.139→使用値0.076）。
         double dep = ru.BasinPresence[(int)Basin.BlackSea];
@@ -57,7 +57,7 @@ public class RouteTensionTests
         // OFF側の対照（点火したまま0へ戻す＝ゲートの番人）：増分ゼロ
         c.RouteDependenceTensionPerMonth = 0;
         double before2 = sim.Diplomacy.Tension(ru, ot);
-        sim.Diplomacy.Step(c, sim.Rng, 2);
+        sim.Diplomacy.Step(c, 2);
         Assert.Equal(0.0, sim.Diplomacy.Tension(ru, ot) - before2, 12);
     }
 }

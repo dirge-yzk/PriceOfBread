@@ -1,0 +1,22 @@
+(1558) c175fi 突然変異の結果（使い捨ての木 D:/PoB_work/c175fi_work/mut・02e4fb7f3〔旗 0 の器＋試験〕・台本 D:/PoB_work/c175fi_work/mut.py と mutrun.sh・2026-12-03）
+回した試験：IndustrializationReaderTests の T1（扶養力は工業化度に依らず_出生率の工業化の項は旗1で外れる）と T2（旗1でも識字の項は出生率を下げる）
+突然変異なし（02e4fb7f3）：T1・T2 とも緑（同じ木で IndustrializationReader・DormantIdentity・FlagLifeTable・RetiredNameRoster の 22 本緑）
+
+| 突然変異 | T1 | T2 | 事前登録の紙の予言 |
+| μ1 旗を読まない | 赤（旗 1 の等式：期待 1.0570386731079195・実際 0.91627867310791944） | 緑 | T1 赤・T2 赤 → T2 は外れ（下の注） |
+| μ2 旗 1 で識字の項も 0 | 緑 | 赤（識字 0 と 0.9 が同じ 1.2048943531079195・差 0） | 一致 |
+| μ3 旗の向きを逆 | 赤（旗 0 の対照：工業化度 0 と 4 が同じ 1.0816943531079195） | 緑 | T1 赤・T2 赤 → T2 は外れ（下の注） |
+
+注（紙の予言の外れ・門は変えない）：T2 の μ1・μ3 で〈両方が床 0.5〉と予言したが、英国の開幕は landRoom による上げが約 0.205（識字 0 の出生率 1.2049）あり、
+  工業化度 4 を置くのは首都の州だけ（avgInd は州の人口の加重＝約 0.94 上がるだけ・工業化の項の差 0.141）＝床に届かず識字の差がそのまま残った。
+  T2 は識字の項の働き（μ2）を拾う門で、工業化の項の突然変異（μ1・μ3）は T1 が拾う＝各突然変異は少なくとも 1 本の門で赤。
+
+== mu1 の要約
+失敗 PriceOfBread.Tests.IndustrializationReaderTests.扶養力は工業化度に依らず_出生率の工業化の項は旗1で外れる [5 s]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+== mu2 の要約
+失敗 PriceOfBread.Tests.IndustrializationReaderTests.旗1でも識字の項は出生率を下げる [150 ms]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+== mu3 の要約
+失敗 PriceOfBread.Tests.IndustrializationReaderTests.扶養力は工業化度に依らず_出生率の工業化の項は旗1で外れる [2 s]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 2 s - PriceOfBread.Tests.dll (net10.0)

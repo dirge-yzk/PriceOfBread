@@ -1,0 +1,38 @@
+(1547) 線 c173zn 事前登録（2026-12-02・腕の前・最初のコミット）
+道具の線：廃止した名の名簿の番人。台帳 A025（作者 2026-12-02「（廃止した名前の名簿を番人に）即やります」）。署名＝Claude Sonnet 5.5（実際に書いたモデル）。
+
+[1] 恒等の線・予言 0
+- 世界は変わらない＝SimCore・Runner・App・Display のソースに 1 行も触れない。触るのは PriceOfBread.Tests だけ。
+- 成績表と計器の表は m1533 と一致（腕 Z は合流が回す）。自前の ident・腕は回さない。
+- 判定は合流の腕 Z（--tests-delta）。宣言：--tests-delta は +1（下の [3]）。--grown-ok・--added-tables・--cost-allow は無し。
+
+[2] 消す物と残す物
+消す（移す）：
+- TechLevelRemovalTests.cs の T0c（正規表現 Words・許可表 Allowed 8 行・Fact 技術水準を読む行の数はファイル別の許可表のとおり）。
+- IndustrializationReaderTests.cs の J1（正規表現 Words・許可表 Allowed 20 行・Fact 工業化度を読む行の数はファイル別の許可表のとおり）。
+残す：両ファイルの他の Fact（T0a・T0b・段1〜5・J2〜J11 ほか）。ScalarDeletionTests.cs は触らない。
+書き換える番人の許可表の行（件数の予言㉑）：SourceScanCoverageTests.cs の Guards 配列の 1 要素 TechLevelRemovalTests.cs を RetiredNameRosterTests.cs へ（T0c が消えて Display を読む走査は新しい名簿の番人へ移るため・走査の母集合の取りこぼしを見る番人＝機構の向き・大きさは主張しない・★(743) の〈許可表の行を書き換える〉例外）。
+読み手の grep（git grep abace704e・SimCore・Runner・App・Display・Tests・scripts・measurements）：
+- TechLevelRemovalTests・IndustrializationReaderTests の名を持つ物＝SourceScanCoverageTests.cs:16（上）・DormantIdentityTests.cs:57（注の語）・DiscoveryEngineerTests.cs:207・MilitarismBonusRemovalTests.cs:13（注の語）・scripts/instruments/suite/filters.sh の FIXED28_CLASSES（IndustrializationReaderTests はクラスのまま残る＝食い違いなし）・過去の台本 scripts/instruments/c111tf・c112tt・c118nc（過去の記録）。POB_COEF の名前解決・SaveGame の名前の表には関係しない（試験だけ）。
+- 名簿の 10 名の読み手の行の数は試験の許可表（RetiredNameRosterTests.Allowed）が正：SimCore・Runner は一致、App・Display は〈増えたら赤〉。
+他の線との重なり（㉞）：pd＝Model.cs・lk＝BilateralMarket.cs ほか・un＝Formations.cs ほか・ry＝Instruments の表と Runner（Runner の Satisfaction・TechLevel・Industrialization 等の行が減りうる）・zj・zp は表と Instruments.cs。いずれも持ち主のファイルは重ならない。ただし ry が計器のファイルを消すと名簿の許可表（Instruments/…）が〈減った〉で赤になり、lk・un・pd が名の行に触れても同じ＝この線は main の数で書き、合流が ry・pd・lk・un の後に許可表を 1 回だけ取り直す（申し送り済み）。uifix3 は App・Display の読み手を減らす＝App・Display は〈増えたら赤〉だけにした理由（減ったら赤だと他のセッションの合流を止めるため）。
+
+[3] 足す試験・突然変異・件数の予言
+名簿 RetiredNameRosterTests.cs（PriceOfBread.Tests）：名簿 10 名（TechLevel・WorldTechLevel・工業化度の系統・WarExhaustion・MilWar・Satisfaction・EffectiveCorruption・LastBlockadeRisk・EraFactor・Megaproject）・列＝名（正規表現）／裁定の日と出どころ／許可した所（名×プロジェクト×ファイルの行の数）。日が分からない EraFactor は〈不明〉と書く。
+- Fact 1：走査（SimCore・Runner は許可と一致＝増減とも赤・App・Display は増えたら赤・Tests は数えない・コメントと文字列の扱いは旧の 2 本と同じ＝最初の // 以降を除く・Coefficients.* は 1 つの持ち主）。
+- Fact 2：判定の関数の向き（厳しい側と緩い側）を合成の表で見る。
+- Fact 3：名簿の各行が日と出どころを持つ・許可表の名は名簿にある・行の重複なし。
+予言：許可表の行（名×プロジェクト×ファイル）は 86 行（旧の 2 本は 8＋20 行）。試験の数は 3 本増え 2 本減る＝Tests 3244→3245（正味 +1）・Tests.Ui 232 のまま・合計 3477。
+突然変異（使い捨ての木＝この worktree の中で変え、git checkout で戻す）と赤の予言：
+ M1 SimCore の任意のファイルに名を 1 行足す→Fact 1 が赤。
+ M2 App に名を 1 行足す→Fact 1 が赤。
+ M3 許可の行を 1 つ消す（SimCore の行）→Fact 1 が赤（その名×ファイルが〈増えた〉）。
+ M4 Judge の厳しい側と緩い側を入れ替える→Fact 2 が赤。
+ M5 SimCore の許可の数を 1 つ増やす→Fact 1 が赤（減った）。
+㉘ の束（ソースを走査する番人）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests と SourceScanCoverageTests・TechLevelRemovalTests・RetiredNameRosterTests。WriterRatchetTests の表・MoneyStock( の件数 64（SimCore 直下）・route_anchors.tsv は触らない（ソースを変えない）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+--tests-delta +1（この線の分）。素の 5 種・計器つき 10 種が m1533 と名乗り行を除いて全行一致。計器の表は触らない＝--added-tables・--removed-tables・--rewritten-tables は無し。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+入れない物：名を消す・名の読み手を直す・ScalarDeletionTests・App・Display・Runner のソース。

@@ -93,7 +93,7 @@ public static class Formations
         new FormationRule("大ネーデルラント", Tier: 2,
             BaseNames: ["ネーデルラント"], CultureIs: null, ReligionIs: null, ExcludeBaseNames: null,
             RequiredAll: ["アムステルダム", "ブリュッセル", "リール"],
-            AnyOfSet: ["ロッテルダム", "ハーグ", "ユトレヒト", "ケルン"], AnyOfMin: 2,
+            AnyOfSet: ["ロッテルダム", "ケルン"], AnyOfMin: 2,
             NewCapital: "アムステルダム"),
 
         new FormationRule("ユーゴスラビア", Tier: 2,
@@ -293,7 +293,7 @@ public static class Formations
                 if (newCap is not null && newCap.Id != 0)
                 {
                     w.SetCapital(newCap);
-                    d.Log.Add($"{w.Year} {power.Name}が{capName}へ都を移した");
+                    d.Log.On?.Add(EventForm.CapitalMoved, w.Year, [EventRef.Actor(power), EventRef.Place(newCap)]);
                 }
             }
         }
@@ -360,7 +360,7 @@ public static class Formations
         {
             if (q == p || q.Nation is null || q.FormationTier < r.Tier) continue;
             foreach (var f in Enumerate())
-                if (f.NewName == q.Name && (f.CultureIs ?? f.NewName) == key) return true;   // 段は外側の q.FormationTier ≥ r.Tier だけ（(1262)：名前は規則ごとに唯一で、成立の時に FormationTier＝その規則の段を同時に書く＝f.Tier ≥ r.Tier と同じ）
+                if (f.NewName == q.Name && (f.CultureIs ?? f.NewName) == key) return true;   // 名と札が同じ規則が他の国の今の名ならば成立済み（段は外側の q.FormationTier ≥ r.Tier で見る）
         }
         return false;
     }
@@ -392,13 +392,13 @@ public static class Formations
     public enum UnificationBlock { None, NotTarget, AtWar, Allied, Weary }
 
     /// <summary>(1195) この標的へ統一の宣戦ができるか（targets＝UnificationTargets の結果）。理由の文字列はプレイヤーの側だけが持つ。
-    /// (1230) 旗 B：攻め手の厭戦が WarWearyThreshold を超えたら Weary（他の入口と同じ述語・攻め手だけを読む）。</summary>
+    /// 攻め手が戦えない状態なら Weary（WarExitFromCapacity が 0 なら厭戦が WarWearyThreshold を超えた時・0 超なら内戦中）。</summary>
     public static UnificationBlock UnificationWarBlock(Diplomacy d, Power p, System.Collections.Generic.List<Power> targets, Power t, Coefficients c)
     {
         var b = !targets.Contains(t) ? UnificationBlock.NotTarget
               : d.IsAtWar(p, t) ? UnificationBlock.AtWar
               : d.HasAlliance(p, t) ? UnificationBlock.Allied
-              : c.UnificationWarWeary > 0 && p.WarExhaustion > c.WarWearyThreshold ? UnificationBlock.Weary
+              : c.UnificationWarWeary > 0 && (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
               : UnificationBlock.None;
         if (Instruments.On) Instruments.UnifWarEval(d, c, p, t, targets, (int)b);   // 計器（読むだけ）
         return b;

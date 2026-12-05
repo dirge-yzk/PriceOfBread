@@ -1,0 +1,89 @@
+(1635) c191ev 突然変異（使い捨ての木 D:/PoB_work/c191ev_work/mut・台本 mut.py と mut.sh は scripts/instruments/c191ev/ に写した）
+各行：名・赤になった試験（EventRecordTests の名）・失敗と合格の数・最初の失敗の文・変えた行
+
+== M1
+失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 46 s 
+  赤：失敗 PriceOfBread.Tests.EventRecordTests.型の文は型を入れる前の文と同じ [13 ms]
+  文：   Assert.Equal() Failure: Strings differ
+  -        (EventForm.WarDeclared, EventKind.War, "{Year} {Actor}×{Target} 開戦（緊張{0:F0}）"),
+  +        (EventForm.WarDeclared, EventKind.War, "{Year} {Actor}×{Target} 閉戦（緊張{0:F0}）"),
+
+== M2
+失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 42 s 
+  赤：失敗 PriceOfBread.Tests.EventRecordTests.型の文は型を入れる前の文と同じ [14 ms]
+  文：   Assert.Equal() Failure: Strings differ
+  -        (EventForm.WarDeclared, EventKind.War, "{Year} {Actor}×{Target} 開戦（緊張{0:F0}）"),
+  +        (EventForm.WarDeclared, EventKind.War, "{Year} {Target}×{Actor} 開戦（緊張{0:F0}）"),
+
+== M3
+失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 27 s 
+  赤：失敗 PriceOfBread.Tests.EventRecordTests.短い走りで記録と文が対応し参照は時点の名を写す [13 s]
+  文：   Assert.Equal() Failure: Collections differ
+  -    public readonly string? Name = name;
+  +    private readonly string? _name = name; public Power? P { get; init; } public string? Name => P is { } pp ? pp.Name : _name;
+  -    public static EventRef Of(EventRole role, Power? p) => p is null ? new(role, EventRefKind.Power, -1, null) : new(role, EventRefKind.Power, p.Id, p.Name);
+  +    public static EventRef Of(EventRole role, Power? p) => p is null ? new(role, EventRefKind.Power, -1, null) : new(role, EventRefKind.Power, p.Id, p.Name) { P = p };
+
+== M4
+失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 50 s 
+  赤：失敗 PriceOfBread.Tests.EventRecordTests.溜めは国の順に流れ記録を切ると値を評価しない [5 s]
+  文：   Assert.Equal() Failure: Collections differ
+  -        if (Diplomacy is { } d) foreach (var r in PendingLog.Records) d.Log.Add(r);
+  +        if (Diplomacy is { } d) foreach (var r in PendingLog.Records.Reverse()) d.Log.Add(r);
+
+== M5
+失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 44 s 
+  赤：失敗 PriceOfBread.Tests.EventRecordTests.溜めは国の順に流れ記録を切ると値を評価しない [6 s]
+  文：   Assert.Equal() Failure: Values differ
+  -    public EventLog? On => Enabled ? this : null;
+  +    public EventLog? On => this;
+
+== M6
+失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 43 s 
+  赤：失敗 PriceOfBread.Tests.EventRecordTests.SimCoreの書き手は型の口だけを通る [88 ms]
+  文：   型の口を通らない書き手：
+  -                                Log.On?.Add(EventForm.Submitted, _year, [EventRef.Actor(weak), EventRef.Target(strong)]);
+  +                                Log.Add($"{_year} {weak.Name}が{strong.Name}に屈服（緊張緩和）");
+
+== M2c
+失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 43 s 
+  -        Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
+  +        Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(b), EventRef.Target(a)], Tension(a, b));
+
+== M2c の使い捨ての突き合わせ（記録を入れた走り・種 1・160 四半期・旧の木 66e2cde5c と M2c の木）
+  行の数 旧 17963・M2c 17963・違う行 122＝赤
+  < 1788 イギリス×ロシア 開戦（緊張200）
+  > 1788 ロシア×イギリス 開戦（緊張200）
+
+━━ 追記（2026-12-05・(1639) c192ev＝元の (1635)・0 の㊵ を塞ぐ試験の突然変異） ━━
+使い捨ての木 D:/PoB_work/c192ev_work/mut（c1146b6be・試験を足した頭）・W=D:/PoB_work/c192ev_work bash scripts/instruments/c191ev/mut.sh M2c M7 M8 M9・EventRecordTests の 9 本
+変えない木（c1146b6be）：9 本とも緑（㉘ の束 fixed28・scan と合わせて 317 本・失敗 0）
+
+== M2c
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 40 s
+  赤：書き手の役の並びは型ごとの表と同じ
+  赤：盤面_開戦の記録は仕掛けた国がActorで相手がTarget
+  - Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(a), EventRef.Target(b)], Tension(a, b));
+  + Log.On?.Add(EventForm.WarDeclared, _year, [EventRef.Actor(b), EventRef.Target(a)], Tension(a, b));
+
+== M7
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 41 s
+  赤：書き手の役の並びは型ごとの表と同じ
+  - w.LogAdd(EventForm.FactionRose, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(best.Region)], Factions.DisplayName(best));
+  + w.LogAdd(EventForm.FactionRose, w.Year, [EventRef.Place(best.Region), EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
+
+== M8
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 41 s
+  赤：書き手の役の並びは型ごとの表と同じ
+  - Log.On?.Add(EventForm.Battle, _year, [EventRef.Actor(winner), EventRef.Target(loser)], kind, grade, Math.Abs(delta));
+  + Log.On?.Add(EventForm.Battle, _year, [EventRef.Actor(loser), EventRef.Target(winner)], kind, grade, Math.Abs(delta));
+
+== M9
+失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 40 s
+  赤：盤面_参戦要請を断ると断った国がActorで要請した国がTarget_受けると敵がTarget
+  赤：書き手の役の並びは型ごとの表と同じ
+  - Log.On?.Add(EventForm.CallRefused, _year, [EventRef.Actor(player), EventRef.Target(call.Caller)]);
+  + Log.On?.Add(EventForm.CallRefused, _year, [EventRef.Actor(call.Caller), EventRef.Target(player)]);
+
+予言（事前登録の追記 1）との照合：M2c＝盤面の開戦と表で赤・M7＝表で赤・M8＝表で赤・M9＝盤面の参戦要請と表で赤＝4 つとも予言どおり。
+M7 は文の字を変えない（役で引く）＝表だけが拾う。M8 は走りで出る型だが盤面の口が無い＝表だけが拾う。

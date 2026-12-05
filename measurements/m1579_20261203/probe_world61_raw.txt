@@ -1,0 +1,25 @@
+D:\PoB_work\c178zh_work\art2\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+D:\PoB_work\c178zh_work\art2\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.5)
+[xUnit.net 00:00:00.51]   Discovering: PriceOfBread.Tests
+[xUnit.net 00:00:00.90]   Discovered:  PriceOfBread.Tests
+[xUnit.net 00:00:00.92]   Starting:    PriceOfBread.Tests
+[xUnit.net 00:01:44.63]   Finished:    PriceOfBread.Tests
+  成功 PriceOfBread.Tests.ProbeZh.probe [1 m 43 s]
+  標準出力メッセージ:
+ Q20 18s spread=0.43 sat=0.420 wars=4 trade=25235.822 moved=113 kai=3 indep=0
+ Q40 31s spread=0.65 sat=0.455 wars=33 trade=42405.523 moved=112 kai=44 indep=0
+ Q60 40s spread=0.97 sat=0.497 wars=58 trade=56460.711 moved=98 kai=81 indep=0
+ Q80 49s spread=1.19 sat=0.424 wars=92 trade=73158.320 moved=96 kai=123 indep=0
+ Q100 59s spread=1.41 sat=0.329 wars=106 trade=61323.216 moved=96 kai=139 indep=0
+ Q120 68s spread=1.58 sat=0.316 wars=116 trade=79511.371 moved=92 kai=150 indep=0
+ Q160 85s spread=1.78 sat=0.366 wars=144 trade=83464.849 moved=93 kai=178 indep=0
+ Q200 102s spread=2.00 sat=0.459 wars=153 trade=88685.245 moved=97 kai=187 indep=0
+
+
+
+テストの実行に成功しました。
+テストの合計数: 1
+     成功: 1
+合計時間: 1.7706 分

@@ -151,8 +151,9 @@ public class PopulationInstrumentTests
         Instruments.Configure(dir, "フランス");
         try
         {
-            var sim = Make();
-            Instruments.Phase(sim, 1789UL, "open"); sim.StartWarmup(); Instruments.Phase(sim, 1789UL, "warm");
+            const ulong PSEED = 1791UL;   // ★(1569) c177s2 ㊴ 種の選び直し 1789→1791：前提〈窓 2 に実の戦死が無い〉は軌道に依る＝S2a のデータの木の種 1789 は窓 2〜4 に実の戦死 15 千人ずつ・種 1791 は基線とデータの両方の木で 6 窓とも 0（事前登録 m1569 §14・規則の検査は変えない）・(1610) c185s2 が今の木（基線 0f609d5cd とデータの木 f690b779a）で種 1791 が両方で緑・1789 がデータの木で赤を確かめて当て直した
+            var sim = Make(PSEED);
+            Instruments.Phase(sim, PSEED, "open"); sim.StartWarmup(); Instruments.Phase(sim, PSEED, "warm");
             var fr = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
             double inject0 = fr.WarDeadCumulative;
             try
@@ -162,11 +163,11 @@ public class PopulationInstrumentTests
                     sim.StepQuarter();
                     if (q == 1) fr.WarDeadCumulative += 7;   // 戦死の台帳へ直接足す（診断の欄・動学は読まない）＝窓ごとの差分で拾われるか
                     if (q == 3) fr.WarDeadCumulative += 3;
-                    Instruments.Quarter(sim, 1789UL, q);
+                    Instruments.Quarter(sim, PSEED, q);
                 }
             }
             finally { Instruments.Close(sim); }
-            var (h, rows) = Table(System.IO.Path.Combine(dir, "pop_s1789.tsv"));
+            var (h, rows) = Table(System.IO.Path.Combine(dir, "pop_s" + PSEED + ".tsv"));
             var mine = rows.Where(r => r[0] == "N" && r[4] == "フランス").ToList();
             Assert.Equal(6, mine.Count);
             double wantDead = fr.WarDeadCumulative - inject0;
@@ -179,7 +180,7 @@ public class PopulationInstrumentTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    private static MultiNationSim Make() => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], 1789UL, _ => new UtilityAgent());
+    private static MultiNationSim Make(ulong seed = 1789UL) => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], seed, _ => new UtilityAgent());
 
     private static List<long> Digest(MultiNationSim sim)
     {
@@ -283,43 +284,39 @@ public class PopulationInstrumentTests
             // C 行：影の列に値が入った行がある・流れの列は空
             Assert.True(cRows.Any(r => !double.IsNaN(Col(h, r, "vNoUtilityIndex"))), "C 行の影が全て NaN");
             Assert.All(cRows, r => Assert.True(double.IsNaN(Col(h, r, "birthsK")) && double.IsNaN(Col(h, r, "muFrom0PerYear"))));
-            // ★(478) age_s（層ごとの行 B と国の行 N）：層の和＝人口・層ごとの死の和と出生が pop_s の N 行と合う・8層では乳児の列は nan・集計の年齢の範囲は pop_s と同じ
-            var (ah, arows) = Table(System.IO.Path.Combine(dir, "age_s1789.tsv"));
-            Assert.All(arows, r => Assert.Equal(ah.Length, r.Length));
-            var aN = arows.Where(r => r[0] == "N").ToList(); var aB = arows.Where(r => r[0] == "B").ToList();
-            int nbands = Pop.Layout.Bands; var layout = Pop.Layout;
-            Assert.Equal(nRows.Count, aN.Count); Assert.Equal(nbands * aN.Count, aB.Count);
-            var popByKey = nRows.ToDictionary(r => (r[1], r[4]));
-            foreach (var r in aN)
-            {
-                var pr = popByKey[(r[1], r[4])];
-                Assert.Equal((double)nbands, Col(ah, r, "bands"));
-                double pk = Col(ah, r, "popK");
-                Assert.True(Math.Abs(Col(ah, r, "sumBandsMinusPopK")) <= 1e-9 * pk, $"層の和が人口に合わない {r[4]} q={r[1]}");
-                if (nbands == 8) Assert.True(double.IsNaN(Col(ah, r, "infantDeathsPerBirth")) && double.IsNaN(Col(ah, r, "infantShare")), "8層で乳児の列が nan でない");
-                else Assert.True(!double.IsNaN(Col(ah, r, "infantShare")) && Col(ah, r, "infantShare") > 0, "11層で乳児の割合が出ていない");
-                Assert.Equal(Col(h, pr, "share0to14"), Col(ah, r, "share0to14"), 9);
-                Assert.Equal(Col(h, pr, "share60plus"), Col(ah, r, "old60plusShare"), 9);
-                Assert.True(Col(ah, r, "work15to64Share") > 0.2 && Col(ah, r, "old65plusShare") >= 0);
-                Assert.True(Col(ah, r, "popK") > 0 && Math.Abs(Col(ah, r, "popK") - Col(h, pr, "popK")) <= 1e-9 * pk, "popK が pop_s と違う");
-            }
-            foreach (var g in aB.GroupBy(r => (r[1], r[4])))
-            {
-                var pr = popByKey[g.Key]; var bs = g.ToList();
-                Assert.Equal(nbands, bs.Count);
-                Assert.Equal(Enumerable.Range(0, nbands).Select(i => (double)i), bs.Select(r => Col(ah, r, "bandIndex")));
-                double dsum = bs.Sum(r => Col(ah, r, "deathsK")), dpop = Col(h, pr, "deathsNormalK") + Col(h, pr, "deathsFamineK");
-                Assert.True(Math.Abs(dsum - dpop) <= 1e-9 * Math.Max(1, dpop), $"層の死の和 {dsum} が pop_s の平常＋飢え {dpop} に合わない");
-                Assert.Equal(Col(h, pr, "birthsK"), Col(ah, bs[0], "birthsK"), 9);   // 出生は層 0 の行だけに載る
-                Assert.All(bs.Skip(1), r => Assert.Equal(0.0, Col(ah, r, "birthsK")));
-                for (int b = 0; b < nbands; b++)
-                {
-                    double m1 = Col(h, pr, "muFrom" + Instruments.PopBandTag(layout, b) + "PerYear"), m2 = Col(ah, bs[b], "muPerYear");
-                    Assert.True(double.IsNaN(m1) ? double.IsNaN(m2) : Math.Abs(m1 - m2) <= 1e-9, $"層 {b} の死の率が pop_s と違う {m1} {m2}");
-                }
-                Assert.Equal(0.0, Col(ah, bs[0], "lowerAge")); Assert.Equal(layout.Lower[nbands - 1], Col(ah, bs[nbands - 1], "lowerAge")); Assert.True(double.IsPositiveInfinity(Col(ah, bs[nbands - 1], "upperAge")));
-            }
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1521) 線 c169g7：影の子の重み（InstrumentsPop の childWork＝Σ(子×児童労働×計器の w_子)÷Σ(子×児童労働)）の番人。
+    /// 突然変異 μ6（影の子の重みを旧の道 ChildWorkFactor 0.5 へ戻す）が既存の試験で緑だった穴を塞ぐ。
+    /// 期待は手の数：childEarningsE＝稼ぎ×子の重み×児童労働の割合×(5 年×12)＝階級の行の列から子の重みを逆算し、手の重み 0.35〜機械の 1.0 の内で、0.5 より小さい行がある。</summary>
+    [Fact]
+    public void 計器の影の子の重みは手作業の035を読む_旧の05に張り付かない()
+    {
+        const ulong seed = 1521UL;
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_lwshadow1521_" + System.Guid.NewGuid().ToString("N"));
+        Instruments.Configure(dir, "*");
+        var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
+        try
+        {
+            for (int q = 0; q < 4; q++) { sim.StepQuarter(); Instruments.Quarter(sim, seed, q); }
+        }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, $"pop_s{seed}.tsv"), null);
+        int n = 0, below = 0;
+        foreach (var r in rows)
+        {
+            if (r["scope"] != "C") continue;   // 階級の行だけ（国の行は階級を人口で重みづけた平均＝列どうしの逆算が閉じない）
+            if (!double.TryParse(r["yAdultPerMonth"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double y)) continue;
+            if (!double.TryParse(r["childLaborRateShare"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double clr)) continue;
+            if (!double.TryParse(r["childEarningsE"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double e)) continue;
+            if (!(y > 1e-9) || !(clr > 1e-6) || !(e > 0)) continue;
+            double wChild = e / (y * clr * 60.0);
+            Assert.InRange(wChild, 0.35 - 1e-6, 1.0 + 1e-6);
+            n++; if (wChild < 0.5 - 1e-3) below++;
+        }
+        Assert.True(n >= 3, $"児童労働のある行が少ない（{n}）");
+        Assert.True(below >= 1, $"子の重みが 0.5 より小さい行が無い（{n} 行）＝手作業の重み 0.35 を読んでいない");
     }
 }

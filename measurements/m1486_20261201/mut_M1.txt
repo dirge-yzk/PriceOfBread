@@ -1,0 +1,8 @@
+# M1 基へ戻した=PriceOfBread.SimCore/world.json 木=f5b0ad1e412209e798aaaff16d64bdf1943825ee 2026-12-01 04:56:24
+rc=1 失敗!   -失敗:     5、合格:    23、スキップ:     0、合計:    28、期間: 37 s - PriceOfBread.Tests.dll (net10.0)
+Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T1_全ての国で1番目の州が参照表の都でIdは0_清は北京で国の座標は北京の座標
+Failed PriceOfBread.Tests.HistoricalReferenceTests.参照表はworldjsonの全国家と一対一
+Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: "ロシア", capital: "サンクトペテルブルク", oldCapital: "モスクワ")
+Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: "ビルマ", capital: "アマラプラ", oldCapital: "ラングーン")
+Failed PriceOfBread.Tests.CapitalMatchesReferenceTests.T2_都は国の座標の都でIdは0_国の座標はその都の座標(nation: "西山朝", capital: "フエ", oldCapital: "ハノイ")
+件数 {'Passed': 23, 'Failed': 5}

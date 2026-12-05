@@ -226,11 +226,13 @@
 ````
 
 ## L174 T `if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new Mone`
+- (1520) c169gr：行の最後の `flightTotal += flight * e[i];` を消した＝次の行が同じ条件で flightTotal を台帳の差から代入し直すので、書いて読まない足し算だった。行は残した。
 ````
 // 払えない分も債権ごと消える（C）＝下の還流で owner も同額減る＝Σ流入＝Σ対外保有の台帳整合（消えた請求権は金建てで数える）
 ````
 
 ## L175-176 W 直後 `if (c.CapitalClaimCancelFromLedger > 0 && flight > 1e-9) flightTotal = ftPreFlight + (fciP`
+- (1517) c168g6：焼き込み＝今の行は `if (flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];`（旗 CapitalClaimCancelFromLedger は消した＝常に台帳の差）。下の注は消す前の字。
 ````
 // ★(828) c66dw（旗 CapitalClaimCancelFromLedger が正のときだけ）：消えた請求権へ足す額を、逃避の額ではなく外資の負債が実際に減った額（台帳の差）にする＝持ち主の側と受け皿の側が同じ数。
 //   外資の負債が大きいと逃避の額の端数が double の引き算で丸められる（減った額≠逃避の額）＝旧は持ち主の側だけが端数の分だけずれて落ちた。旗 0 は 1 命令も通らない（上の行の足しのまま）。
@@ -247,6 +249,7 @@
 ````
 
 ## L181-184 W 直後 `if (c.CapitalCouponUnpaidWriteDown > 0) { double divWo = System.Math.Min(div - divPaid0, w`
+- (1517) c168g6：焼き込み＝今の行は `{ double divWo = …; flightTotal += (fciPreWo - w[i].ForeignCapitalIn.Value) * e[i]; … }`（旗 CapitalCouponUnpaidWriteDown と CapitalClaimCancelFromLedger は消した＝常に落とし、足す額は台帳の差）。下の注は消す前の字。
 ````
 // ★(815) c14fl（旗 CapitalCouponUnpaidWriteDown が正のときだけ）：払えなかった利札（請求−払えた額）は不履行＝その額だけ外資の負債を落とし（外資の負債で頭打ち）、
 //   逃避と同じく金建てで flightTotal へ足す＝下の還流の段で持ち主の対外資産も同じ額だけ減る（規則 C の 1 本の配り方・二国間台帳は持たない＝世界の総和で同じ額）。旗 0 は 1 命令も通らない。

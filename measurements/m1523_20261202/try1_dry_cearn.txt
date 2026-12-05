@@ -1,0 +1,11 @@
+cearn_s1.tsv False 0
+cearn_s2.tsv False 0
+cearn_s3.tsv False 0
+cearn_s4.tsv False 0
+cearn_s5.tsv False 0
+cearn_s6.tsv False 0
+cearn_s7.tsv False 0
+cearn_s8.tsv False 0
+cearn_s9.tsv False 0
+cearn_s10.tsv False 0
+通る 0 /10

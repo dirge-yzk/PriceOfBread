@@ -1,0 +1,12 @@
+# (1490) c162sx 項 1b：焼き込みの前の発火する盤面の確かめ（木＝707a48413 に T12 を足した木・旗の既定 1・Release・クラス ForcedExitEmptyPopSxTests）
+# 同じ盤面の両側：A の側・戦時＝T6（旗 1 で A へ 2.5）と T8（旗 0 で 0）／A の側・平時の解隊＝T9 の 1 と 0／B の側＝T10・T11（旗 1 で B へ 2.5）と T12 の 2 行（旗 0 で 0）
+# 出どころ：trx の testName と outcome を写した（9 行・失敗 0）
+Passed	T10_Aが無くBだけの州はBへ
+Passed	T11_閉じたAは行き先にならずBへ
+Passed	T12_旗0ではT10とT11の盤面で兵は動かない(closedA: False)
+Passed	T12_旗0ではT10とT11の盤面で兵は動かない(closedA: True)
+Passed	T6_住民0の州で兵の出口が徴募の階級Aの大きさ0のPOPへ開き人と貯蓄は保存
+Passed	T7_候補がある州は今と同じで大きさ0のAへ流れない
+Passed	T8_旗0ではT6の盤面で兵は動かない
+Passed	T9_平時の解隊の源でも旗1でAへ旗0で動かない(flag: 0)
+Passed	T9_平時の解隊の源でも旗1でAへ旗0で動かない(flag: 1)

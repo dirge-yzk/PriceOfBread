@@ -170,7 +170,7 @@ public class RailByRegionTests
         var r = uk.Regions.Find(x => x.Id != 0)!;
         double tr0 = r.RailTrack, uk0 = uk.RailCapacity, fr0 = fr.RailCapacity;
         Assert.True(tr0 > 0 && tr0 < uk0, "前提");
-        double sh = Transport.RegionShare(Transport.ShareBasis(uk, uk.Coef), r);
+        double sh = Transport.RegionShare(Transport.ShareBasis(uk), r);
         Assert.True(Math.Abs(tr0 - uk0 * sh) > 1e-6, $"前提が崩れた：州の線路 {tr0} が送り手の容量×取り分 {uk0 * sh} と同じ");
         Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
         Assert.Equal(tr0, r.RailTrack);

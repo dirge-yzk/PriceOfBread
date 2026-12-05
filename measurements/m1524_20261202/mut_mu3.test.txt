@@ -1,0 +1,53 @@
+D:\PoB_work\c170rc_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:07.03]     PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く [FAIL]
+  失敗 PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く [26 ms]
+  エラー メッセージ:
+   戦勝点 -0.27272727272266617 が −1.5×取り分＝-0.13636363636133314 でない
+  スタック トレース:
+     at PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\NoContactWarExitTests.cs:line 93
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:07.51]     PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く [FAIL]
+[xUnit.net 00:00:07.51]     PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [FAIL]
+[xUnit.net 00:00:07.55]     PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える [FAIL]
+[xUnit.net 00:00:07.56]     PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る [FAIL]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く [8 ms]
+  エラー メッセージ:
+   期待 0.75・実 1.5
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 57
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [5 ms]
+  エラー メッセージ:
+   期待 1.3500000000000001・実 1.5
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 69
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える [32 ms]
+  エラー メッセージ:
+   期待 0.75・実 1.5
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 104
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る [10 ms]
+  エラー メッセージ:
+   期待 1.3500000000000001・実 1.5
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 128
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+失敗!   -失敗:     5、合格:    60、スキップ:     0、合計:    65、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

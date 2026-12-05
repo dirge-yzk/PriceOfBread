@@ -1,0 +1,186 @@
+(1563) c176lk 事前登録（2026-12-03・挙動・輸入の錠の入口の段・旗 TradeBuyFillsStockGap・3 回の規則の 3 回目＝最後の席・先に 0 の⑰ を恒等のコミットで入れる）
+書いたモデル：Claude Opus 5.5（担当 c176lk 前半）。枝 c176lk（main 3383703e5 から）・worktree D:/PoB_work/wt_c176lk・作業 D:/PoB_work/c176lk_work・使い捨ての木 D:/PoB_work/wt_c176lk_mut・隔離ビルド D:/PoB_work/c176lk_art_mut。
+
+## 0. 名乗り
+- 3 回目（最後の席）。(1556) の c174lk は線が腕の前に止めた＝3 回目に数えていない。この回で外れたら 4 回目は回さない（3 回の規則）。
+- 裁きはこの回の上書き 1④：保留はクラッシュ・NaN・保存則・1e10 倍だけ。1 四半期 100 倍・空洞化・史実の桁の外れ・新しい国の名目 GDP 0 の続きは〈記録の先頭〉に書いて採る。
+  - (1550) の保留の理由（pd との組の空洞化 1 件・名目の稼ぎの急騰）は、今の決まりでは〈記録して採る〉型。
+- 形は〈入口〉（清算の買いの量の式・尾ではない）。
+- 指示と 00一覧から外れる所（先頭）：
+  1. 00一覧 2 の⑪ は〈同じ波に他の挙動の線を並べない〈推〉・先に 3 の⑯〉と書くが、この回の計画は ef（挙動）と同じ波に置き、3 の⑯ を待たない。計画の担当の決めに従う（この線では変えられない）。帰属は合流の M の 1 腕では lk と ef を分けられない＝保留の判定に要る時だけ帰属の腕（合流の判断）。
+  2. CapSkip の T5 の〈held の (a)(b)〉：held_c174lk に (a)(b) の名は §4 の〈決めた事＝(b)〉（止める）しか無い。T5 の形は (1544) G0-1 の形 甲〈写し XLp を旗に従わせる・T5 の判定の行と盤面は 1 字も変えない・旗 1 で物差しの値が 62.5→112.5〉と名乗る。
+  3. WriterRatchetTests の取り直し（形の 6）は前半では行わない（旗 1 の木の実測はフルスイートで出る＝後半の担当が ★(749) で自分の行だけ取り直す）。
+
+## 1. 前の形との違い（ii）
+- 式の字は 2 回目（(1544) c173lk の形 甲）と同じ 3 行（xpS・xPrice の 2 式）。
+- 違い ①0 の⑰ で 3 か所を 1 つの関数 InternationalMarket.BuyPriceQty へ集めてから旗を載せる（写しのずれの道を閉じる・held §7 の最後の推奨）。②盤面は m1562（pd・tf・gs・fi・sc の後）。③裁きは上書き 1④。根の特定は必須にしない。
+
+## 2. 形（コミットの順）
+1. この事前登録と紙の台本・紙の出力。
+2. 0 の⑰（恒等）：BilateralMarket.cs の 3 か所（main の :980 xpS・:1085・:1090 の xPrice）を `BuyPriceQty(Market m, double pow, double domQ)`＝`m.LastDemand * pow - (domQ + m.LastImport)` へ。
+   - 呼び：xpS は (m, Math.Pow(ratioS, twoEps), m.LastProduced)・A-1 の側は (m, powVal, a1Q)・他は (m, powVal, m.LastProduced)。xPriceOn の三項は外に残す。
+   - 字と足し引きの順は旧の 3 式のまま（掛け算 1・足し算 1・引き算 1・同じ順）＝旗 0 で今とビットで同じ〈推〉。Math.Pow は旧も新も掛け算の前に 1 回だけ評価する。
+   - 計器（InstrumentsCapskip.cs:40・InstrumentsTradeskip.cs:164・InstrumentsBuyShadow.cs）と試験の写し（CapSkipSellerPotentialTests.cs:48 の XLp・TradeClearingTests）は独立のまま残す。
+3. 器：Coefficients.p04_trade.cs の :106 の隣に `TradeBuyFillsStockGap = 0.0`。関数に bool gapOn を足し、旗 1 の時だけ `m.TargetStock + m.LastDemand * pow - domQ - m.Stock`（c173lk の b562834cf・ee5a98da1 の式）。
+   - 3 か所とも同じ旗（局所 gapOn・:767〜:771 の a1On の隣）。計器 BuyShadow・Capskip・Tradeskip の gapOn は c173lk の行を写す。DormantIdentityTests の器の行・flag_life.tsv の行（器・既定 0）。
+4. c173lk の残りの cherry-pick（131e72f4b の表の取り直しは飛ばす）：TradeBuyFillsStockGapTests（L1a×2・L1b×2・L2）・TradeClearingTests の写し・CapSkipSellerPotentialTests の XLp の旗・StartWarmupTests3 の桁の線・LaborInstrumentTests（Tests.Ui/LaborMarketFormTests.cs の liftOk と対照の件数の出力）・BuyShadow の注。ぶつかった所は関数へ写す。
+   - 新しい試験 BuyPriceQtyCopyTests（〈写し＝エンジン〉・旗 0・旗 1 の 2 件）：ClearingScopeTests.Board の盤面で買い手の市場の欄（需要・目標・在庫・産出・輸入）を試験の中で置き、エンジンの関数の値と、試験の中で組んだ写しの値をビットで比べる。産出の見込み domQ は LastProduced と別の値（A-1 の a1Q の代わり）でも比べる。旗 1 と旗 0 の値の差が〈目標−在庫＋輸入〉であることも Assert（空の試験にしない）。
+5. 突然変異（使い捨ての木）・結果を measurements/m1563_20261203/mutation.txt へ。
+6. 既定を 1 にする（DormantIdentityTests の器の行を外す・flag_life.tsv の行を 旗・点けた波 176・期限 178 へ）。ここで前半を止める。
+
+## 3. 式の端と単位（iii）
+- 単位：量（財の単位／月の流れ）。TargetStock≧0（需要に比例）・Stock≧0・LastDemand≧0・pow≧0。
+- 旗 1 で値が負（在庫が目標＋需要の項−産出を超える）→ 外の min・max(0) で X＝0（新しい上下限なし・両側）。
+- 需要 0：TargetStock も 0（需要に比例）→ −domQ−Stock≦0 → 0。
+- 分母：新しい割り算 0。NaN：欄が NaN なら xNeed が既に NaN＝新しい NaN の道 0。xPriceOn が偽なら 0 のまま（今と同じ）。
+- 在庫は清算で着いた量を含む＝旗 1 は輸入を 2 度引かない（引くのは在庫だけ）。
+
+## 4. 予言（両側・記録＝門にしない）
+- 植民地格の州の崩れ R1（rec_tf・稼ぎ 1/20 未満@q68・Colonial）：今の基線 M（keep_1562/base_ins）8。(1550) は 10→71。合流の M で 30〜100〈推〉。型＝植民地格の州の工場が開幕 8 四半期で投入を得られず止まる。
+- 名目の稼ぎの急騰の件数（boom2.py の名目＝c174lk/boom.py と同じ定義）：held の 66→173〜190（×2.6〜2.9）を写す。今の基線 M 67・S11（a11）42 → M 150〜200・S11 90〜130〈推〉。
+  - 州の値段の水準で割った件数（実質・held §7 の直し）：今の基線 M 75（S11 の a11 は cearn 表が無い＝n/a）。M 80〜220〈推・名目より比が小さい側を見込むが根拠は弱い〉。
+- R5（州の産出の 1 四半期 100 倍）：今の基線 M 7 → 15〜40〈推・held の 25→81〉。
+- 空洞化・1 四半期 100 倍・新しい国の名目 GDP 0 の続き（S11 の種 13 の型）は〈記録の先頭〉。
+- 在庫÷目標の帯（rec_lk 2b・国に作り手の居ない行・需要 1 以上）：今の基線 M で 0.8〜1.25 が 11,249・＜0.5 が 86,229 → 0.8〜1.25 が増え ＜0.5 が減る向き〈機構が狙いどおり働いたかの記録〉。
+- 保留にするのはクラッシュ・NaN・保存則・1e10 倍だけ。
+- 〈既にある大きな機構から出せないか〉：在庫の目標（TargetStock）と需要（LastDemand）と在庫（Stock）の既にある量だけを使う。新しい状態・係数・閾値は 0。
+
+## 5. 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（iv）
+- 台本（基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）：
+  - `python -I -X utf8 scripts/instruments/c176lk/rec_lk.py --base <基線> --arm <腕> --seeds 1-10 --out <ファイル>`（(1516) c168lk の写し）
+  - `python -I -X utf8 scripts/instruments/c176lk/rec_tf.py --base <基線> --arm <腕> --seeds 1-10 --out <ファイル>`（同）
+  - `python -I -X utf8 scripts/instruments/c176lk/boom2.py --base <基線> --arm <腕> --seeds 1-10 --out <ファイル>`（新・名目と実質の急騰の件数）
+- 今の盤面の出力（base＝E:/PoB_work/keep_1562/base_ins・arm＝E:/PoB_work/keep_1562/n1＝1 組・1 点・記録）：measurements/m1563_20261203/rec_lk_base_n1.txt・rec_tf_base_n1.txt・boom2_base_n1.txt・boom2_base_self.txt・boom2_a11_self.txt。
+  - 届く上界：国に作り手の居ない行で需要 1 以上 129,416 のうち在庫÷目標＜0.2 が 56,178（43.4%）。
+  - rec_tf の基線対 N1：R1 植民地 8 対 0・R5 7 対 4・英の Core の割譲 13 対 9・分離 0 対 1・新しい国 25 対 25。
+  - boom2：名目 基線 67 対 N1 50・実質 75 対 n/a（N1 に cearn 無し）。同じ生どうし（self）は全種で同じ数＝台本の空振りは無い。
+- 効きが無くても門が赤になるか：ならない（止める線は〈壊さない〉門＝旗 0 でも通る）。〈働いた〉は単体の試験（旗 0 で赤＝μ0）で示す。
+- 旗 0 で門が落ちることの確かめ（紙）：L2 は旗 0 で届いた月 0/24（(1516) D3）・L1a は旗 0 で目標の分 500×入手率が欠ける＝赤。実物は突然変異の μ0 で確かめる。
+- 〈それでも回す理由〉（㉗）：紙の台本は採否の門の破れを予言しない（予言は全て記録の側）。
+
+## 6. 門（作者 2026-11-16 の①の 3 種類だけ）
+- 単体の機構の試験（盤面は試験の中で置く）：TradeBuyFillsStockGapTests の L1a・L1b・L2（旗 0 で赤）・BuyPriceQtyCopyTests（写し＝エンジン・旗 0 と旗 1）・CapSkipSellerPotentialTests の T1〜T7（T5＝形 甲）。
+- 止める線と史実の桁の線は合流の M と S11 が裁く（線は腕を回さない・読まない）。
+- 門にしない（記録）：ヌル腕の幅・R1・R5・boom・帯の向き・NG・exact・near・史実の線。
+
+## 7. 突然変異ごとにどの門で赤か（㉚・腕の前・手の計算の予言）
+- 台本 scripts/instruments/c176lk/mut_lk.py（c173lk の写しを新しい関数へ取り直した）。使い捨ての木＝この線の試験のコミットの木に旗の既定を 1 に置いた物（コミットしない）。結果は measurements/m1563_20261203/mutation.txt。
+- 列：L＝TradeBuyFillsStockGapTests の 5 件・T1〜T7＝CapSkipSellerPotentialTests・C0／C1＝BuyPriceQtyCopyTests の旗 0／旗 1。〈推〉は手で詰め切っていない升。
+
+| μ | 中身 | L1a ×2 | L1b ×2 | L2 | T1 | T2 | T3 | T4 | T5 | T6 | T7 | C0 | C1 |
+| none | 形のまま（旗 1） | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ0 | エンジンの局所 gapOn を false（計器と写しは旗 1） | 赤 | 赤 | 赤 | 赤 | 緑 | 赤 | 赤 | 赤 | 緑 | 赤〈推・(1544) の実測〉 | 緑 | 緑 |
+| μ1 | 関数の旗 1 の式から目標−在庫の項を消す | 赤 | 赤 | 赤 | 緑 | 緑 | 緑 | 緑 | 赤 | 緑 | 赤〈推〉 | 緑 | 赤 |
+| μ2 | 関数の旗 1 の式で輸入も引く | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+| μ3 | 旧 :1090 の呼び（A-1 0 の側）だけ旗を false | a1=1 緑・a1=0 赤 | a1=1 緑・a1=0 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ4 | 旧 :980 の xpS の呼びだけ旗を false | 緑 | 緑 | 緑 | 赤 | 緑 | 赤 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ5 | 計器の写し InstrumentsCapskip.cs:40 だけ旧の式 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 |
+| μ6 | 関数の旗 1 の式で domQ の代わりに m.LastProduced（新） | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 緑 | 赤 |
+
+- μ4 の番人は T1・T3・T4（T5 だけでは拾えない）。μ5 は T3。μ6 は C1 だけ（L の盤面は買い手の産出 0＝a1Q＝LastProduced＝0 で区別できない＝C を足す理由）。
+- 同じ台本で LaborInstrumentTests を回す：lab1（旗 1・liftOk の直しあり）緑・lab0（POB_COEF=TradeBuyFillsStockGap=0）緑・labx（直しを外す）〈労働の値段の表は…〉の 1 件が赤〈(1544) の実測〉。
+- FiscalTests〈対外借入…〉（(1544) の fis1・fispd）は pd が main に入った（Model.cs:184 の cum÷total）ので回さない。
+
+## 8. 試験の書き換え（㊴・㉜）と ㉜ の grep（旗 1 の木で番人が旧の規則を固定していないか）
+- 置き換える旧の規則：xPrice と capskip の X_lp＝需要×冪−(産出＋輸入)。
+- grep（`2 \* eps|2\.0 \* eps|2 \* c\.PriceElasticity|xPrice|XLp|X_lp|xpS|CapSkipSellerPotential|TradeBuyFillsStockGap|BuyPriceQty`・Tests と Tests.Ui）の 10 ファイル：CapSkipSellerPotentialTests・DormantIdentityTests・InstrumentsTests・RouteKmTests・TargetStockByDemandTests・TradeClearingTests・TradeSkipC4dTests・TradeSkipC4Tests・TsregInstrumentTests・WriterRatchetTests。
+- 書き換える物（c173lk の写し）：CapSkipSellerPotentialTests.cs:48 の XLp（写しを旗に従わせる・判定と盤面は変えない）・TradeClearingTests の写し（同）・StartWarmupTests3（有限の正に上の端 ≦1.0 を足す＝強める側・桁の線）・LaborMarketFormTests の liftOk（㊴ の〈軌道に依る前提〉・(1544) G7 の写し・対照の件数 floorChecked≧2 かつ liftOk≧2）。
+- 後半のフルスイートの予言：赤は WriterRatchetTests の宣言の表の行だけ〈推〉（★(749) で自分の行だけ取り直す）。TradeSkipC4・C4d・TsregInstrumentTests・TargetStockByDemandTests は緑〈推・Repick は旗に従う写し〉。
+- (i)〈予言した赤・見た赤のまま合流へ出さない〉（c105mc・c117k1・c137k49・c134k49 の型）：後半のフルスイートで出た赤は全て線の中で直すか止める。合流へ赤を渡さない。
+
+## 9. ソースを走査する番人（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：BilateralMarket の行 0 → 0。
+- `new MoneyStock(` の件数（SimCore）：65 → 65。
+- route_anchors.tsv の BilateralMarket.cs の鍵の行（:6・:19〜:27・字で引く）：字は変えない＝0。新しい関数は RefGold の後の別の行に置く。
+- ValueCountRatchetTests：BilateralMarket の `.Value` 16 → 16。DerivedValueRatchetTests：0。
+- WriterRatchetTests の宣言の表：CostLedger を足さない＝行の追加 0。値の行は旗 1 の軌道で動く（後半）。
+- DormantIdentityTests：器の行 +1（器のコミット）→ 旗 1 のコミットで外す。FlagLifeTableTests：flag_life.tsv に 1 行（器→旗）。
+- 足す計器の列：0（新しい表 0・列 0・欄 0）。
+
+## 10. 計算量の割り当て（基準 m1562：M 229.2 秒・S11 230.8 秒・上限 248.5＝M の余り約 19.3 秒）
+- 0 の⑰：関数の呼び（JIT の内側へ展開される見込み）＝0 秒〈推〉。
+- 旗 1：(1544) G10 の写し＝≦+2.5 秒（成約の反復が増える側の上の端）。この波の他の挙動の線 ef の割り当ては ef の事前登録・合計は合流が確かめる。
+
+## 11. 持ち主の重なり（㉞）
+- ef：EconomyStep.cs・p02:41＝重なり 0。DormantIdentityTests／WriterRatchetTests／flag_life.tsv は同じファイルの別の行（ef は flag_life.tsv :32）。
+- lo：Catalog.cs・Simulation.cs・EconomyStep.cs:1815〜＝重なり 0。dx：delete_items.tsv の旗の無い 38 行の所（BilateralMarket.cs の行 S07-035〔:76〕・S07-036〔:14〕・S07-044〔:451〕は dx の持ち主の一覧に BilateralMarket.cs が無い＝触らない読み・もし dx が触るなら合流で解く）。zl：docs と Simulation.cs の注＝0。
+- 数の番人（WriterRatchetTests）の取り直しは lk と ef が同じ行を取り直す恐れ＝合流が ⓪ の前に合わせた木で実測する（教訓①）。
+
+## 12. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+- 挙動の線＝腕 Z の対象ではない。0 の⑰ と器（旗 0）は恒等〈推〉＝合流が旗 0（POB_COEF=TradeBuyFillsStockGap=0）で確かめるなら：`--tests-delta 7`（TradeBuyFillsStockGapTests 5・BuyPriceQtyCopyTests 2）・`--added-tables` なし・`--grown-ok` なし・`--cost-allow` なし。
+
+## 13. 周辺の点検（読むだけ・名と行）
+- 後半の報告に書く（SelfPlay.TryTradeBias・MarketFlow.cs:165・ImportPayerLive の読み手）。前半で読めた分は報告の next に書く。
+
+## 14. 写し：held_c174lk の §1〜§7（measurements/m1551_20261203/held_c174lk.txt・字のまま）
+## 1. 根の読み（S11・種 16 フォートウィリアム）
+台本：scripts/instruments/c174lk/fw.py・fw2.py。出力：fw16.txt・fw16_pdlk.txt・fw16_lkonly.txt。
+- 腕 pdlk（54a8dab3a）の持ち主の鎖（cederule_s16）：q144（1819）イギリス→アメリカ・q439（1893）アメリカ→日本。
+  基線 a11 と pdlk_lk0 は q226（1839）イギリス→スペイン。lk_pdoff は割譲なし。＝持ち主の軌道が腕ごとに違う。
+- ピーク（37.0 千人・q432）を作った物：アメリカの下での州の稼ぎの急騰。
+  - 稼ぎ earnedPerMonth：q120 1.69 → q240 46.5 → q420 242（基線の同じ四半期は 1.4〜13）。
+  - 産出（参照値）：q420 で工場 53.1＋採掘 50.4＝103。稼ぎは産出の 2.3 倍。
+  - 機会の指標 opportunityIndex：0.25 → 1.39（q408）。人口 9.1 → 37.0 千人。
+  - 州の間の移民の入り（migration_s16）は 40 四半期ごとに 0.4〜1.7 千人＝ピークの大半は移民の入り以外の増え（越境と自然増は分けていない）。
+- 流出の引き金：q439 の日本への割譲。
+  - 雇用の割合 employmentShare 0.94（q420）→ 0.56（q440）・稼ぎ 242 → 54（q460）。
+  - 出ていく移民：q440〜479 に 23.9 千人（行き先の上位：西部 3.1・ジャマイカ 2.2・蝦夷地 1.6・ウィンドワード諸島 1.6・北九州 1.5）。
+- lk だけの腕（S11_lk_pdoff_23adf1670）でも同じ州で稼ぎが急騰した：q560 2.79 → q610 296（産出は 72）。割譲が無いので流出は起きず、空洞化にならない。
+
+## 2. 稼ぎの急騰の型は lk に付いて出る（S11 の 10 種・読むだけ）
+台本：scripts/instruments/c174lk/boom.py（州×種＝12 四半期で稼ぎが 20 倍以上・稼ぎ＞産出（参照値）×3・人口 5 千人以上）。出力：boom.txt。
+| 腕 | 件数 |
+|---|---|
+| 基線 a11（pd） | 66 |
+| pdlk_lk0（pd・旗 0） | 66（基線と同じ集合） |
+| pdlk（pd＋lk） | 190 |
+| lk_pdoff（lk だけ） | 173 |
+＝lk を入れた 2 腕で 2.6〜2.9 倍。pd の有り無しには依らない。
+
+## 3. M の帰属（R1 の植民地格の崩れ・記録）
+台本：r1list.py・r1cmp.py・tl.py。出力：r1_M.txt・r1_M_agg.txt・tl_s3_chile.txt。
+- 基線 D:/PoB_work/keep_1550/base_ins と腕 D:/PoB_work/keep_1550_rej/M_pdlk_54a8dab3a。R1 は 10 → 71。腕だけの 67 州の内訳：スペインの植民地 46・ポルトガル 12・イギリス 8・ネーデルラント 1。持ち主は q0 と q68 で同じ。人口は減らない（空洞化ではない）。
+- 67 州の和：工場の産出（参照値）q24 785 → 0・q68 1,430 → 17.4。採掘 q68 5,150 → 268。主食の産出 q68 3,320 → 269。
+- 投入の充足 0.05 未満の生産者の割合 workerSinkShareEnd の和：q8 で 15.4 → 67（67 州のほぼ全てが 1）。基線は q8 から下がる＝植民地の工場が投入を得て動き出す。腕では最初の 2 年で投入を得られないまま止まる。
+- 腕の生は 11 表だけ（財ごとの表が無い）＝〈売り手の潜在量の膨らみの道（read_lk2 G6）〉か〈在庫の充填〉かは、この生では分けられない。読めたのは〈植民地の工場の投入が最初の 8 四半期で止まる〉まで。
+
+## 4. 決めた事＝(b)
+- 空洞化の 1 件の鎖は〈lk に付いて出る州の稼ぎの急騰（産出の 2〜4 倍の稼ぎ）→ 人口のピーク → 割譲（q439）→ 流出〉。
+- lk の持ち物の式（BilateralMarket.cs:981 の xpS・:1086・:1091 の xPrice）の中に、直せる誤りの行を名指せなかった。式は狙いどおり〈目標−在庫〉を埋めている。
+- 急騰は、買いの量が増えた後の下流（売り手の州の稼ぎが産出を大きく超える道）で起きている。割譲の後の流出も lk の外。
+- 甲′ を名指せないまま式を変えるのは推量の形になる。新しい係数・閾値・0 だけの例外・上下限の削りは足せない（作者 2026-11-16 ③）。
+- よって、コードのコミットをせずに線を止める。3 回目に数えない（席は残る）。
+
+## 5. 直す線の案〈AI の推奨〉
+- (1) 読む線〈州の稼ぎが産出を超える道〉：lk の木（載せ直した先端 c174lk）で、種 16 の 1 本だけを全ての計器つきで回す（S11 の種 16・約 4 分）。
+  - フォートウィリアムの q560〜620（lk だけの腕）か q160〜430（pdlk）で、稼ぎの内訳を読む（階級ごとの earned・財ごとの売り・在庫の売り崩し・州の値段÷参照値）。
+  - 問い：稼ぎは〈在庫の売り〉か〈値段の高さ〉か〈商人の差益〉か。
+- (2) M の R1：同じ木の M の 1 種（種 3・チリ）で、植民地の工場の投入の財ごとの充足と買いの量（t1buy・sellr・tradeskip）を q0〜q16 で読む。
+- (3) 根が売り手の側（Y・left＝在庫−目標）にあれば、lk の持ち物の外＝別の線で直してから lk の 3 回目を入れる。
+- 割譲の後の流出そのもの（雇用 0.94 → 0.56）は、lk の有り無しに依らない道の疑い〈推〉。数えていない。
+
+## 6. 周辺の点検（読むだけ）
+- 買い手の量の式の写し：BilateralMarket.cs:981（xpS）・:1086・:1091（xPrice）、計器 Instruments/InstrumentsCapskip.cs と InstrumentsTradeskip.cs（Repick に gapOn）・試験 CapSkipSellerPotentialTests.cs:48（XLp）。4 か所が手で同じ式を持つ。
+- R5 の型（州の産出の 1 四半期 100 倍）：rec_tf の R5 は基線 25 → 腕 81。§2 の稼ぎの急騰と同じ州に重なるかは数えていない。
+
+## 7. 追記 2026-12-03（後半・腕の前の反証役の点検を写す・結論は〈採らない〉のまま）
+- 後半は指示の 0 に従い、前半で止めた理由を写して〈採らない〉で終える。コード・事前登録・突然変異・フルスイートは無い。3 回目に数えない。
+- §4 の書き方の直し（反証役・中）：旗 0 の pdlk_lk0 の急騰は基線と同じ 66 件、lk だけの腕は 173 件＝急騰は lk の有無に付いている。よって〈根は lk の外〉ではなく〈根は lk の帰結の中にあり、式の行は名指せていない〉と読む。外かどうかは §5 の読む線の後に決める。
+- §1・§2 の比の直し（反証役・中）：earnedPerMonth は POP の稼ぎの名目の和（自国通貨）、産出は工場と採掘の参照値の和で主食・役務・値段の水準が入らない。割譲で通貨も替わる。〈稼ぎが産出の何倍〉は異常の印にならない。boom の 66→190・173 は〈名目の稼ぎの急騰の件数〉として記録に留める。次の読みでは稼ぎを州の値段の水準で割るか、産出を名目にして主食を足してから比べる。
+- §5 (2) の窓の直し（反証役・中）：r1_M_agg では q52 の稼ぎは基線 2,500・腕 2,450 でほぼ同じ。崩れは q52〜q68（488→112）で、投入の要らない採掘（3.05e3→268）と主食（2.29e3→269）も同じ時期に崩れる。R1 の判定は q68。読む窓を q48〜q72 へ広げ、採掘・主食・雇用・値段を工場の投入と並べる。q8 の工場の止まりは別の事象として分けて書く。
+- 試験の注意（反証役・低）：c174lk の先端は旗の既定が 1（5faeeee0b）で、WriterRatchetTests の表は (1550) のまま（131e72f4b を飛ばした）。0dcd84068 の〈取り直しの後は緑〉はこの木では成り立たない。入れ直す線で旗 1 の木の実測で取り直す。
+- 台本の注意（反証役・低）：fw16.txt の見出しは nation の列が抜けて 1 列ずれ、nation は 1 本目の腕の値だけ。本文の数は fw2 の出力に拠る。次に使う時は fw.py に nation の列と腕の順を足す。
+- 3 回目の前の推奨（反証役・低）：買い手の量の式の 4 か所の写し（§6）を、形を変える前に 1 つの関数へまとめ、計器と試験はそれを呼ぶ（c173lk の 18a7cfe58・4aea1c916 の写しのずれが前例）。恒等の道具の線として先に置くのを勧める。
+
+## 15. 追記 2026-12-03（(1563) 後半・腕の前の反証役の点検の反映・フルスイートの前・結果を見る前）
+書いたモデル：Claude Opus 5.5（担当 c176lk 後半）。反証役の指摘は 高 0・中 1・低 4。全てを次のとおり反映した（コードは変えない・試験は注と名だけ）。
+- 中（帰属）：(a) を選ぶ。§0 の 1 と §4 の予言（R1 30〜100・名目の急騰 M 150〜200・S11 90〜130・実質 80〜220・R5 15〜40・在庫÷目標の帯の向き）は〈lk＋ef（ElecFillIrreversibility 1→0）の和〉の予言と読み替える。この線は lk 単独の帰属をしないと名乗る。
+  - 理由：上書き 1④ では R1・急騰・R5 は保留にならない＝帰属は採否に響かない。予言は門でない記録。
+  - (b)（合わせた木で POB_COEF=TradeBuyFillsStockGap=0 の M・約 4 分×1 本・台本 3 本を〈ef だけの腕 対 合わせた木〉にも掛ける）は合流の判断に任せる。〈推〉lk は最後の席なので、余りがあれば (b) を回すと後の〈大枠の中で直す〉線の手がかりになる。
+- 低（出どころ）：§0 の上書き 1④ の出どころは作者 2026-12-03 の「それでよい。」（AI の案 4 点への答え）＝作者が止める線の扱いを改めた。生きた文書（00一覧の §0-2 か止める線の段）への転記は合流に頼む。
+- 低（写しの試験の名）：(a) を選ぶ。BuyPriceQtyCopyTests の名と注を〈関数の式の固定〉へ改めた（試験の件数・判定・盤面は変えない）。計器の写し 2 か所（InstrumentsTradeskip.Repick の xPrice・InstrumentsBuyShadow.T1AccDeal の ysh）は番人なしと名乗る。Capskip の写しのずれは T3（μ5）が拾う。計器の写しは採否の読みにだけ効き、エンジンの挙動には効かない。腕 Z の --tests-delta は 7 のまま。
+- 低（式の端）：§3 に次の 2 行を足す。
+  - ①旗 1 では〈目標−在庫〉の項に値段の因子 pow＝(rpT÷unitA)^2ε が掛からない。pow→0（着値が参照より大きく高い）でも〈目標−在庫−産出の見込み〉の分は買う。上限は LbSkip（着値≧州の値段なら飛ばす・BilateralMarket.cs の :1002・:1018 付近）と商人の予算だけ。L1a はこの盤面（州の値段が参照の約 8 倍）を緑の条件にしている＝狙いどおり〈推〉。
+  - ②ストックの差（目標−在庫）と月のフロー（需要×pow）を足す＝1 回の清算で差を全部埋める約束。これは xNeed（目標＋需要−産出−在庫）と同じ約束。
+- 低（史実の確証）：§4・§6 に次の 1 行を足す。州の値段が高い時に輸入で在庫の目標まで積み増す挙動の出典の候補は、1846〜47 年の欧州の不作の年に英仏が穀物の輸入を積み増した事例。分母となる年ごとの輸入と在庫の系列は手元に無い＝〈確証なし・記録〉と名乗る。上書き 1④ で史実の桁の外れは記録の側＝採否には響かない。
+- 結果の後の変更：無い（フルスイートも腕もこの追記の前に回していない）。

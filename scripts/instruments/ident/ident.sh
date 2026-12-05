@@ -9,7 +9,7 @@
 # 何を回すか（腕は同時に走る＝batch.sh の上限 POB_MAX_ARMS を守る）：
 #   a ＝ 素の 5 種            batch.sh prep→run ia 5            ─ 成績表 b5 を基準の素の 5 種と全行（名乗り行を除く）で突き合わせる
 #   b ＝ 計器つきの 10 種      INS=1 batch.sh run ib 10          ─ 成績表 b10・計器の表（約 380 本×10 種）・注視の表を基準と突き合わせる（計器の国は batch.sh の 9 国の既定）
-#   t ＝ テストの数            Tests をビルドして --list-tests   ─ Category!=FullLength と FullLength の数を基準と突き合わせる（(1206) 件数だけ＝赤の試験が有っても〈判定: 恒等〉は付く・赤の有無は ㉘ とフルスイートで見る）
+#   t ＝ テストの数            Tests をビルドして --list-tests   ─ Category!=FullLength と FullLength の数を基準と突き合わせる＋(1426) 分けた形（(spd1201) から filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 R・POB_SPLIT=2 で H＋R）の --list-tests の和・重複 0 を確かめる（(1206) 件数だけ＝赤の試験が有っても〈判定: 恒等〉は付く・赤の有無は ㉘ とフルスイートで見る）
 #   s ＝ savetest と leakhunt  （--saveleak を付けたときだけ）  ─ saveleak.sh：savetest OK と leakhunt の保存則違反なし
 # 測るのは --tree の木（既定＝この台本のある木）。回す道具（batch.sh・measure.sh は木の物）。基準は ident.cfg（--cfg で替える。合流で新しい基線を作ったら cfg を書き換える）。
 #
@@ -18,6 +18,7 @@
 #   --added-tables   <表の名前の頭,...>   腕にだけあってよい計器の表（足した計器）
 #   --grown-ok       <表の名前の頭,...>   列が末尾に増えてよい表（足した列）
 #   --rows-grown-ok  <表の名前の頭,...>   行が増えてよい表（基準の行〔共通の列〕が腕の行の順序つき部分列であること＝足した行だけが増える・(781)）
+#   --rewritten-tables <表の名前@検算の台本,...>  (1303) 表の中身が宣言どおり変わってよい表（台本〔基準の生・腕の生を受ける〕が 0 を返した表だけ・非 0 は不一致・台本は測る木の相対パスか絶対パス）
 #   --known-extra    <表:列[@列=値],...>  既知の揺れに足す表と列（cfg の KNOWN 以外。@列=値 はその値の行だけ。表ごとの揺れの本数を報告に出す）
 #   （flow_s は呼び出し位置 sourceFile・sourceLine を除いた行の多重集合で比べる＝並べ替え・移動は宣言なしで通る。2 つの呼び出し位置を 1 つに合わせると不一致＝その宣言はまだ無い）
 #   --tests-delta    <整数>               Category!=FullLength の数の増減（消したメンバーのテスト分だけ減ってよい＝負の数）
@@ -31,10 +32,17 @@ export PATH="/usr/bin:/c/Program Files/Git/usr/bin:/c/Program Files/Git/cmd:/c/P
 SP="${IDENT_SP:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"      # scripts/instruments/ident（実行中に台本を書き換えられても壊れないよう、start／run は台本を作業フォルダへ写してそれを走らせる＝写しからは IDENT_SP で元の場所を渡す）
 IS="$(cd "$SP/.." && pwd)"                               # scripts/instruments
 ROOT="$(cd "$SP/../../.." && pwd)"                       # この台本のある木
+# 測る木の SOURCE-HASH＝その木の measure.sh の式（--src-manifest）。無い木（埋め込みを数える前の古い木）はその木の旧式＝.cs・.json・.axaml・.csproj・.slnx の find をここで再現する
+tree_hash() {
+  local t="$1"
+  if grep -q -- '--src-manifest' "$t/measure.sh" 2>/dev/null; then bash "$t/measure.sh" --src-manifest "$t"
+  else ( cd "$t" && find . \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune            -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print | sort | xargs sha256sum ); fi | sha256sum | cut -c1-16
+}
 CMD="${1:-}"; LABEL="${2:-}"
 [ -n "$CMD" ] || { sed -n 2,30p "${BASH_SOURCE[0]}"; exit 2; }
 shift 2 2>/dev/null
 case "$CMD" in
+  treehash) tree_hash "$(cd "$LABEL" && pwd)"; exit $? ;;   # 確かめ用：ident.sh treehash <木>（tools/treehash_selftest.sh）
   _arm)   # 内部：腕 1 本（xargs -P から呼ぶ）  _arm <腕> <ラベル> <木> <作業フォルダ> <フラグ>
     ARM="$LABEL"; L="$1"; TREE="$2"; W="$3"; FLAGS="$4"
     M="$W/marks"; rm -f "$M/$ARM.done"
@@ -44,7 +52,7 @@ case "$CMD" in
       b) bash "$IS/batch.sh" prep ib "dir:$TREE" plain && { unset POB_INSTRUMENTS_TABLES; [ -s "$M/small.txt" ] && export POB_INSTRUMENTS_TABLES="$(cat "$M/small.txt")"; INS=1 bash "$IS/batch.sh" run ib 10; } ;;
       t) bash "$IS/batch.sh" prep it "dir:$TREE" plain && {
            T="$W/src_it"
-           : > "$W/tests_build.txt"; rm -f "$W/tests_list_nonfull.txt" "$W/tests_list_full.txt"
+           : > "$W/tests_build.txt"; rm -f "$W/tests_list_nonfull.txt" "$W/tests_list_full.txt" "$W"/tests_list_split_*.txt
            for P in PriceOfBread.Tests PriceOfBread.Tests.Ui; do   # (1111) 試験はエンジン用と画面用の 2 プロジェクト＝合計を数える（tests_list_*.txt へ両方を足す）
              dotnet build "$T/$P/$P.csproj" -c Release --artifacts-path "$W/art_it" --disable-build-servers >> "$W/tests_build.txt" 2>&1 || exit 1
            done
@@ -52,6 +60,14 @@ case "$CMD" in
              for f in "Category!=FullLength:nonfull" "Category=FullLength:full"; do   # 数えるのは ident_check.py（出力の tests_list_*.txt の 4 空白で始まる行）
                dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "${f%%:*}" >> "$W/tests_list_${f##*:}.txt" 2>&1
              done
+           done
+           # (1426) 試験を 2 本の dotnet test（重い組 H と残り R）に分けて流す形の数：H と R の --list-tests の和が Tests の Category!=FullLength と一致するかを ident_check.py が読む
+           . "$IS/suite/filters.sh"
+           P=PriceOfBread.Tests
+           # (spd1201) 分ける名は filters.sh の SPLIT_NAMES（既定 H1 H2 I1 I2 R・POB_SPLIT=2 で H と R）＝T と名ごとの --list-tests を書く（ident_check.py が和と重なりを読む）
+           dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "Category!=FullLength" > "$W/tests_list_split_T.txt" 2>&1
+           for n in $SPLIT_NAMES; do
+             dotnet test "$T/$P/$P.csproj" -c Release --no-build --artifacts-path "$W/art_it" --list-tests --filter "$(split_filter $n)" > "$W/tests_list_split_$n.txt" 2>&1
            done
          } ;;
       s) POB_WORK="$W" SAVELEAK_SRC="$TREE" bash "$IS/saveleak.sh" ;;
@@ -71,8 +87,8 @@ case "$CMD" in
     rm -rf "$W"/b5_ia_5.txt* "$W"/b10_ib_10.txt* "$W/mon_ib_10.txt" "$W/out_ia_5" "$W/out_ib_10" "$W"/tests_list_*.txt "$W/tests_build.txt" \
            "$W/savetest.txt" "$W/leakhunt.txt" "$W/saveleak.log" "$W/ng" "$W/marks/tree_hash.txt" "$W/prune_manifest.tsv" "$W/prune_deleted.txt" "$W/check_out.txt"
     # 測る木の SOURCE-HASH（measure.sh の src_manifest と同じ数え方＝写した後と同じ値）。check が腕 a・b のマニフェストと突き合わせる
-    ( cd "$TREE" && find . \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune \
-        -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print | sort | xargs sha256sum ) | sha256sum | cut -c1-16 > "$W/marks/tree_hash.txt"
+    #   ★2026-11-28：腕を回すのは測る木の measure.sh＝tree_hash も必ず**その木の式**で数える（ROOT の式は使わない）
+    tree_hash "$TREE" > "$W/marks/tree_hash.txt"
     # (1061) 判定の段：stage.py が基準のコミットとの差から決める（段 1 → 2 へ上げる --stage2 だけがある＝段 2 から 1 へ手で下げる口は無い）。段 1 の腕 b は SMALL の表だけを出す。
     CF0="${CFG:-$ROOT/scripts/instruments/ident/ident.cfg}"; SBASE=$(grep '^STAGE_BASE=' "$CF0" | head -1 | cut -d= -f2- | tr -d '\r')
     if [ -n "$SBASE" ]; then python -X utf8 -I "$SP/stage.py" "$TREE" "$SBASE" > "$W/marks/stage.txt" 2>&1; else printf '段=2\nSTAGE_BASE が cfg に無い\n' > "$W/marks/stage.txt"; fi
@@ -97,7 +113,7 @@ case "$CMD" in
       CF="${CFG:-$ROOT/scripts/instruments/ident/ident.cfg}"
       BASEINS=$(grep '^INSRAW=' "$CF" | head -1 | cut -d= -f2- | tr -d '\r')
       KP=$(grep '^KNOWN=' "$CF" | head -1 | cut -d= -f2- | tr ',' '\n' | cut -d: -f1 | tr '\n' ',')$(grep '^PRUNE_KEEP=' "$CF" | head -1 | cut -d= -f2- | tr -d '\r'),   # (1061) NG の読み手の 4 表は刈らない
-      i=0; while [ $i -lt ${#EXTRA[@]} ]; do case "${EXTRA[$i]}" in --added-tables|--grown-ok|--removed-tables|--rows-grown-ok|--known-extra) KP="$KP$(echo "${EXTRA[$((i+1))]}" | tr ',' '\n' | cut -d: -f1 | cut -d@ -f1 | tr '\n' ',')" ;; esac; i=$((i+1)); done
+      i=0; while [ $i -lt ${#EXTRA[@]} ]; do case "${EXTRA[$i]}" in --added-tables|--grown-ok|--removed-tables|--rows-grown-ok|--known-extra|--rewritten-tables) KP="$KP$(echo "${EXTRA[$((i+1))]}" | tr ',' '\n' | cut -d: -f1 | cut -d@ -f1 | tr '\n' ',')" ;; esac; i=$((i+1)); done
       SAVED=""; i=0; while [ $i -lt ${#EXTRA[@]} ]; do [ "${EXTRA[$i]}" = "--save" ] && SAVED="${EXTRA[$((i+1))]}_"; i=$((i+1)); done
       PRESPEC=$(grep '^PRESPEC=' "$CF" | head -1 | cut -d= -f2- | tr -d '\r'); [ -n "$PRESPEC" ] && PRESPEC="$ROOT/$PRESPEC"   # (1061) cfg の物（m1053 の決め打ちをやめた）
       # (1054) manifest は measurements/ident_<日付>_<ラベル>_manifest.tsv へ写す（--save が無ければ日付なし）。--allow は自分の作業フォルダの名だけ。

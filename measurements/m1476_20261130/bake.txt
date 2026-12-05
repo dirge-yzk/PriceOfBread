@@ -1,0 +1,3 @@
+(1476) 合わせた木 7d48deae0 で opening_bake.json を焼き直した（★(764)・hz4_490/bake.sh 種 1・上限 200・118 四半期で収束・54.9 秒）。
+inputHash a72b4243ee8bd775→0bf6d04e6e75ba33・sourceHash 267ca27521a7504a→999909f7226d896a・694 行のうち違う行 373（qc の州の入れ替えと pr の旗 1 の軌道と 11-22 以後の波の分）・CR 0。
+OpeningBakeEnabled は既定 0＝表を開かない＝成績表に効かない（M の成績表と線の腕の比べで確かめる）。

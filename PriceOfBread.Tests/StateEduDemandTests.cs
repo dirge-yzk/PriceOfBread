@@ -278,34 +278,3 @@ public class StateEduDemandTests
         Assert.Equal(BitConverter.DoubleToInt64Bits(high.Markets[e].LastDemand), BitConverter.DoubleToInt64Bits(low.Markets[e].LastDemand));
     }
 }
-
-/// <summary>(452) 計器 ed_s の〈国庫の買いたい分〉は供給が尽きた月の買いたい分を診断に書く。
-/// 計器を出す月は、診断の読み取りだけが増える＝購入・需要・支払いは計器なしとビットで同じ（読むだけ）。Instruments.On は全体の静的な旗なので別の収集（Instruments）で直列に回す。</summary>
-[Collection("Instruments")]
-public class StateEduDemandInstrumentTests
-{
-    [Fact]
-    public void 計器は供給が尽きた月の買いたい分を出す_力学は計器なしとビットで同じ()
-    {
-        int e = Catalog.EducationId;
-        var (plain, wp) = StateEduDemandTests.OneMonth(0.001);                          // 計器なし
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ed_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        try
-        {
-            var (a, wa) = StateEduDemandTests.OneMonth(0.001);                          // 計器あり
-            Assert.True(a.Markets[e].LastShortage > 0, "前提が崩れた：教育が不足していない");
-            Assert.Equal(0.0, StateEduDemandTests.StateSpentEdu(a));                    // 前提：供給が尽きて国庫は買えない
-            double expected = 0.5 * StateEduDemandTests.Need(wa, p => p.ClassId == PopClass.Peasant || p.ClassId == PopClass.Worker);
-            Assert.True(expected > 0);
-            Assert.Equal(expected, Instruments.EdDiagOf(a).Want, 9);                    // 買いたい分が診断に出る
-            Assert.Equal(0.0, Instruments.EdDiagOf(a).Take);
-            // 読むだけ：計器の有無で力学は変わらない
-            Assert.Equal(plain.Markets[e].LastDemand, a.Markets[e].LastDemand);
-            Assert.Equal(plain.Markets[e].LastSold, a.Markets[e].LastSold);
-            Assert.Equal(StateEduDemandTests.StateSpentEdu(plain), StateEduDemandTests.StateSpentEdu(a));
-            Assert.Equal(plain.CumEducationCost, a.CumEducationCost);
-        }
-        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
-    }
-}

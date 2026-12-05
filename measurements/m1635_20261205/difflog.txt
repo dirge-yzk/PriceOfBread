@@ -1,0 +1,18 @@
+(1635) c191ev 使い捨ての突き合わせ [3']（腕 Z の代わりではない・文の字を見る）
+台本：scripts/instruments/c191ev/dump.sh と TmpEvDumpTests.cs.txt（木に写してビルドし、記録を入れた MultiNationSim を回して Diplomacy.Log の全行を書く・コミットしない試験）
+旧の木 66e2cde5c・新の木 227e95035（c191ev の試験のコミット）・種 1 と 2・助走のあと 160 四半期（1823 年）
+  種 1：行 旧 17963・新 17963・sha256 旧 332d7726a52935aa・新 332d7726a52935aa・全行バイト一致
+  種 2：行 旧 17449・新 17449・sha256 旧 d3c98b69413e6cd2・新 d3c98b69413e6cd2・全行バイト一致
+型の被覆（cover_ev.py・新の 2 種の全行を型の文に当てた）：
+  行 35412・どの型にも当たらない行 0・当たった型 46/77
+  当たった型：Renamed=3 AllianceBroken=1072 Submitted=190 WarDeclared=241 SuzerainJoined=45 CivilWarBegan=1 CallDeclinedHopeless=582 CallDeclinedCrisis=91 AllyJoined=191 UnificationWar=46 AllianceFormed=1238 InvadedAnnexed=19 InvadedSubmitted=74 InvasionResisted=56 Mediated=11 MediationRefused=23 Battle=6584 WhitePeace=60 RevolutionWon=1 Victory=360 VictoryColonies=38 TreatyPortOpened=1 TreatyPortShare=1 Vassalized=3 RegimeImposed=15 SuzeraintyTaken=4 RegionCeded=63 GovernmentFled=1 ReunifiedByDemand=1 CanalOpenedHeld=2 Epidemic=700 Famine=395 Discovered=505 Bonanza=6 Plantation=6 RecipeOvertook=655 ArtisansRuined=1818 CurrencyReform=3 GoldSuspendedFiscal=4 FactionsMerged=20052 PartyFounded=34 ShogunateToDirectRule=2 GovernanceChanged=56 CapitalRising=1 RevoltSuppressed=157 RevoltConceded=1
+  当たらなかった型：DependencyDefected SecessionWar AllyJoinedChain CallRefused ColonyAbsorbed IndependenceMediated CivilWarPartition IndependenceWon CivilWarCrushed Protectorate RumpReturned Reabsorbed ReabsorbedAfterWar ReunifiedUnderRegime CanalOpenedNeutral CapitalMoved UnregisteredLandmass GoldSuspendedCover PrivilegeStripped NoConfidence ManifestoKept CrownAbolished ShogunateToParliament FactionRose RevoltWon RevoltCrushed DemandsRaised DemandsLegislated ConcededOtherAxis DemandsAccepted SecessionRose
+  当たらなかった型は試験 (a) の文の突き合わせだけ（書き手の行の参照と値の並べ方はこの突き合わせで見ていない）。
+
+追加の記録（事前登録の 160 四半期の後に足した・門ではない）：種 1 を 1950 年まで（668 四半期）旧の木と新の木で同時に回した
+  行 旧 53434・新 53434・全行バイト一致
+  行 53434・どの型にも当たらない行 0・当たった型 53/77
+  当たった型：Renamed=2 AllianceBroken=909 Submitted=740 WarDeclared=208 SuzerainJoined=44 CivilWarBegan=2 CallDeclinedHopeless=589 CallDeclinedCrisis=58 AllyJoined=174 UnificationWar=20 AllianceFormed=1001 InvadedAnnexed=21 InvadedSubmitted=44 InvasionResisted=33 Mediated=22 MediationRefused=28 Battle=6173 WhitePeace=71 RevolutionWon=1 CivilWarCrushed=1 Victory=285 VictoryColonies=69 TreatyPortOpened=2 TreatyPortShare=2 Vassalized=2 RegimeImposed=12 SuzeraintyTaken=5 RegionCeded=109 GovernmentFled=2 ReabsorbedAfterWar=1 ReunifiedByDemand=1 CanalOpenedHeld=2 Epidemic=1443 Famine=832 Discovered=1061 Bonanza=5 Plantation=3 RecipeOvertook=1394 ArtisansRuined=1055 CurrencyReform=1 GoldSuspendedFiscal=6 FactionsMerged=36375 PartyFounded=159 ShogunateToDirectRule=1 GovernanceChanged=203 CapitalRising=2 RevoltWon=4 DemandsRaised=13 DemandsLegislated=13 ConcededOtherAxis=10 DemandsAccepted=3 RevoltSuppressed=200 RevoltConceded=18
+  当たらなかった型：DependencyDefected SecessionWar AllyJoinedChain CallRefused ColonyAbsorbed IndependenceMediated CivilWarPartition IndependenceWon Protectorate RumpReturned Reabsorbed ReunifiedUnderRegime CanalOpenedNeutral CapitalMoved UnregisteredLandmass GoldSuspendedCover PrivilegeStripped NoConfidence ManifestoKept CrownAbolished ShogunateToParliament FactionRose RevoltCrushed SecessionRose
+  3 本（160 四半期の 2 種と 668 四半期の 1 種）の和で当たった型：行 88846・どの型にも当たらない行 0・当たった型 53/77
+壁時計（記録だけ・記録を入れた走り・種 1・668 四半期・旧と新を同じ時に並べて 1 回ずつ）：旧 3 分 47 秒・新 3 分 45 秒（試験の期間・ビルドを除く）＝差 −0.9%（予言の 1% 未満の内）。素の selfplay-batch の A/B は回していない（記録を入れた走りの方が文を作る道を全て通る）。

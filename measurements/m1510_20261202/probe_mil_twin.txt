@@ -1,0 +1,2 @@
+flag=1 seed=1793 warMult hi=3.86461 lo=1 pay 244.88/244.88 ceil 373262/373262
+flag=0 seed=1793 warMult hi=3.87313 lo=1 pay 244.206/244.206 ceil 371276/371276

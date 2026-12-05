@@ -43,7 +43,7 @@ public static partial class Instruments
             {
                 if (inp.GoodId != Catalog.LaborId) continue;
                 double qty = inp.QtyPerOutput;
-                if (s.BuysLabor) qty = qty * (1.0 - c.ElecLaborSave * s.ElecFill) * (1.0 - c.LaborSaveRate * r.Mechanization);
+                if (s.BuysLabor) qty = qty * (1.0 - c.ElecLaborSave * s.ElecFill);
                 num += s.Output * qty * power;
             }
         }

@@ -1,0 +1,76 @@
+# (1493) c163pn 事前登録：試験の口 Pop.SetSavingsForTest を試験の拡張 Board.SetSavings へ寄せて消す・Transport.ProcureNational を旗 RailProcureNational の焼き込みと一緒に消す・docs の旧の名 ApplyBakedSavings
+# 基点 a84423fc1（main・基線 m1487）・木 D:/PoB_work/wt_c163pn・枝 c163pn・作業 D:/PoB_work/c163pn_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：00一覧〈次の波（波163〜）〉0 の③④⑤（(1489) tr の申し送り）。前例 (1490) c162sx・(1485) c161tb・(1489) c162tr。
+
+[1] 線の種類
+- 恒等の線（区分 I＝読み手 0 の試験の口の削除・点火済みの旗の旧の枝の焼き込み）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 旗 RailProcureNational の既定は 1（Coefficients.p04_trade.cs:79）＝既定の道は今も国の中の買いに入る。消すのは bool の 1 項（nationalOn）だけで、計算の順と式は変えない。
+- 浮動小数の順序が変わる箇所：無い（`nationalOn &&` は bool の項・既定で真。SetSavingsForTest と Board.SetSavings はどちらも `_savings = new MoneyStock(v)` を 1 回書くだけ＝試験の盤面の値は同じ double）。
+- 発火する盤面（焼く前に示す）：RailProcureNationalTests の T1 は Theory の 2 行（flag 1 と 0）が同じ盤面で両側を持つ（旗 1＝A の線路が正・B の在庫が減る／旗 0＝A の線路 0・B の在庫が同じ）。
+  焼く前の木（a84423fc1）で RailProcureNationalTests と RailPairedBuyTests を回して緑を記録する（measurements/m1493_20261201/board_before.txt）。
+
+[2] 消す物と残す物
+消す名（★(773)）：SetSavingsForTest・ProcureNational（メソッドの名・ProcureNationalFrom と NationalSource は残る）・RailProcureNational
+項 ③ SetSavingsForTest
+- 宣言 PriceOfBread.SimCore/Model.cs:93（internal・`_savings = new MoneyStock(value)` の 1 行）→ 行ごと消す。
+- 読み手の grep（a84423fc1 の全域）：SimCore 0・Runner 0・App 0・Display 0・XAML 0・scripts 0。
+  Tests：10 ファイルの呼び（ClearingFillInstrumentTests 4・SecessionTreasuryShareTests 4・MerchInstrumentTests 3・ColonyPettyEntryTests 2・InvfinInstrumentTests 2 行 4 呼び・RefactorBundle1Tests 2・
+  InheritanceLawTests 1・Rs2LordOppositionTests 1・Rs3LordReverseGainTests 1・TreasLedgerInstrumentTests 1）と InstrumentsTests.cs:519 の注（呼びは無い）。
+  → 呼びの字 `.SetSavingsForTest(` を `.SetSavings(` に替える（寄せ先＝ConservationTests.cs:1013 の拡張 `Board.SetSavings(this Pop p, double v)`・反射で _savings に `new MoneyStock(v)` を書く＝同じ値）。引数は 1 字も変えない。
+  measurements：m1489 の事前登録と m1491/predict.txt の文だけ（記録・触れない）。SaveGame：メソッド＝欄でない（関係なし）。
+項 ④ ProcureNational と旗 RailProcureNational
+- 旗の宣言 Coefficients.p04_trade.cs:79 → 行ごと消す。読み手は Transport.cs:229 `bool nationalOn = c.RailProcureNational > 0;` の 1 本（:237・:285 で使う）。
+  → :229 を消し、:237 を `if (want - loc[k] > 1e-9)`、:285 を `if (q - buy > 1e-9)` にする（残りの字は同じ）。
+- Transport.cs:299〜:309 の ProcureNational（試験の口・エンジンの呼び手 0）→ 消す。機構の説明の注（:299〜:303）は ProcureNationalFrom の注へ移す（注だけ）。:343 ProcureNationalFrom を private → internal（中身は変えない）。
+- 読み手の grep：SimCore＝上の 2 か所と注（Instruments/InstrumentsTransport.cs:372 の注＝名を ProcureNationalFrom へ直す）。Runner 0・App 0・Display 0・XAML 0。
+  Tests＝RailProcureNationalTests.cs（旗を置く :97・:121・:146・:168、ProcureNational の呼び :130・:156・:183）・RailPairedBuyTests.cs:150・:233（前提の Assert の 1 項）・DormantIdentityTests.cs:35（注）・TrRailNationalPhiTests.cs:7（注だけ・持ち主の外＝触れない）。
+  scripts＝c150rp/mut_rp.py・paper_rp.py・m1411/identz.sh・cfg1411.py・r1437/q2_demand.py・q6_flag.py・ident.cfg の注（どれも閉じた回の台本と記録＝触れない。POB_COEF=RailProcureNational はもう通らない）。
+  route_anchors.tsv:16（鍵の行 `double got = InternationalMarket.Procure(w, src, gi, take, investor);`＝ProcureNationalFrom の中の残る行・字を変えない・注の列の〈ProcureNationalFrom〉もそのまま）。
+  measurements：manifest と過去の事前登録の字だけ（記録）。SaveGame：係数は名と型で書く＝欄が消えるだけ（旧版との互換は要らない・savetest は同じ版の往復）。
+項 ⑤ docs の旧の名 ApplyBakedSavings：docs/history/OpeningBake.cs.md:5・Instruments.cs.md:957・Model.cs.md:310（旧の注の写し＝写しの本文は変えず、今の名と行き先を書き足す）。
+残す物
+- BuyPaired・NationalSource・ProcureNationalFrom・LandMul の中身は 1 字も変えない（:237・:285 の条件から nationalOn の項を外すだけ）。Transport の他の旗・LandRouteEnabled は触れない。
+- 旧の口 ProcureNational の先頭の戻り（deficit ≦ 1e-9・LandRouteEnabled ≦ 0 で 0）はエンジンの道に無い（BuyPaired は q−buy＞1e-9 の時だけ呼び、NationalSource が LandRouteEnabled ≦ 0 で候補なしを返す）＝消しても軌道は同じ。
+- Board.SetSavings（ConservationTests.cs:1013）は触れない。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c163rb2：DormantIdentityTests.cs（RetiredFields の行＝両方が足す・合流が解く）・ValueCountRatchetTests.cs（pn は触れない予言＝下）。他は 0。
+- c163im（MarketFlow.cs・Coefficients.cs・WriterRatchetTests の ★(749) の行・DormantIdentityTests の旗の 1 行）：DormantIdentityTests の別の行だけ。
+- **持ち主の表の外で触る 1 行**：PriceOfBread.Tests/UnitTypeTests.cs:926 の `const int Declared = 66` → 65（下の ㉑・Model.cs:93 の `new MoneyStock(` が 1 件減る・Assert は等号＝直さないと赤）。rb2・im がこの行を動かす予言は指示に無い。
+
+[3] 試験の直しと突然変異・走査の番人
+項 ③：試験の Assert・盤面の値は変えない（呼びの字だけ）。足す試験は無い。
+項 ④ の試験の形（旗 1 の道で通る形）
+- RailProcureNationalTests：旗を置く 4 行を消す。T1 は Theory → Fact（0 の行を消す＝−1・名から〈旗0では買えない〉の字を外す・else の枝を消す）。
+  旗 0 の対照が持っていた主張〈この盤面では国の中の買いが無ければ A は買えない〉は、試験が自分で数える前提へ移す（前例 (1485) の G2）：
+  Step の前に、A の州の線路の財と機関車の在庫が 0・A の線路が 0・A でない州の投資家で貯蓄が正の者が 0 人（＝B の在庫を減らせるのは A の投資家だけ）を、試験が州を自分で数えて Assert する（エンジンの関数を呼ばない）。
+  〈国の中の買いが無ければ線路が 0 のまま〉こと自体は突然変異 μ1 で T1 が赤になることで示す。
+- T2・T3・T4 の `Transport.ProcureNational(…)` は、試験の中の補助 `Buy(…)`＝`Transport.ProcureNationalFrom(w, gi, deficit, investor, Transport.NationalSource(w, c, r, gi, target, basis))`（旧の口の中身の 1 行の写し）に替える。Assert の式とリテラルは変えない。
+- RailPairedBuyTests.cs:150・:233：`Assert.True(c.LandRouteEnabled > 0, …)`（旗の項だけ外す）。
+- --tests-delta の予言：−1（3457 → 3456・FullLength 4 のまま）。--list-tests で数えて報告に書く。
+突然変異（使い捨ての木 D:/PoB_work/wt_c163pn_mut・触れた試験のクラスだけ・台本 scripts/instruments/c163pn/mut.py・出力 measurements/m1493_20261201/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：BuyPaired の国の中の買い（:285 の行）を外す → T1 が赤（A の線路 0）。RailPairedBuyTests の国の中の買いを前提にする試験（:150・:233 の 2 本）も赤の見込み。
+  **指示の予言〈T1・T2 が赤〉との食い違い**：T2 は旧も新も買いの関数を直に呼ぶ（BuyPaired を通らない）＝紙の読みでは緑のまま。T2 の主張（在庫の保存・払い＝値段＋運賃・お金の保存）は μ1b で赤にする。
+- μ1b：ProcureNationalFrom の買いの後で売り手の在庫を戻す（`src.Markets[gi].Stock += got`・前例 c150rp の M3）→ T2 が赤（在庫の保存）。T3 も赤の見込み。
+- μ2：NationalSource の運賃つきの値段の比べを逆に（`unit < bestUnit` → `unit > bestUnit`）→ T3 が赤。
+- μ3：同じ国の条件を外す（NationalSource の候補の輪を全ての国の州へ・前例 c150rp の M4）→ T4 が赤。
+- μ4：試験の側で Board.SetSavings を何もしない形に → ③ で寄せた試験のうち SecessionTreasuryShareTests・MerchInstrumentTests に赤（名指し）。他の寄せた 8 クラスの赤と緑も表に写す（記録）。
+- μ5（足す前提の Assert が飾りでないこと）：試験の側で T1 の盤面の A に線路の財の在庫を置く → T1 の〈A の在庫 0〉の Assert が赤。
+- 予言と違う緑が出たら、同じ線で試験を足して赤を確かめる（★(790)）。
+走査の番人の点検（㉘）と件数の予言（㉑）
+- UnitTypeTests〈在庫のお金をdoubleから作る所の数は宣言のとおり〉：SimCore の `new MoneyStock(` 66 → 65（Model.cs 4 → 3）＝Declared を 65 に（★(764) の静的な件数の番人・書き換えはこの 1 行だけ）。
+- ValueCountRatchetTests："SimCore" 744 のまま（消す行に .Value の取り出しは無い＝Model.cs:93 0・Transport.cs:229 0・:305〜:309 0）＝**触れない**（指示の見込み〈rb2 と pn が両方動かす〉と違う＝pn の差は 0）。
+- 工業化度の読み手の許可表：触れない（0）。WriterRatchetTests の宣言の表：触れない（Savings の外の書き手 0 のまま・計数は変わらない予言）。
+- route_anchors.tsv：Transport.cs の鍵 7 本の字は変えない。:16〜:18 の 3 本は ProcureNationalFrom の中＝行が 12 行ほど上がるだけ・route_names.py で 1 回だけ当たることを確かめる。
+- DormantIdentityTests：RetiredFields に 1 名（RailProcureNational）を足す・:35 の注を〈(1493) で旗ごと削除〉へ・DormantZeroFields は触れない。
+- InstrumentsTests.cs:519 の注（書き手の一覧）を今の形へ（注だけ）。
+
+[4] 宣言（ident.sh の旗の字のまま・合流が腕 Z に渡す）
+- --tests-delta -1
+- --grown-ok・--added-tables・--removed-cols・--cost-allow は無し。
+- Transport.cs の行がずれる（:229 で 1 行・ProcureNational で 11 行ほど減る）＝経路の名に〈ファイル:行〉を写す表（cearn_s・cpop_s ほか route_names.py の読み手）は、ident_check.py の行の写しで違い 0 と宣言する（前例 m843・(1489)）。
+- 計器の表・表示の台帳には触れない（InstrumentsTransport.cs は注の 1 行だけ）。
+- 合流の腕 Z で素の 5 種・計器つき 10 種が m1487（b5_20261201_m1487・b10_20261201_m1487_ins）と名乗り行を除いて全行一致、全表が INSRAW（D:/PoB_work/keep_1491/base_ins）と一致の予言。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉で、突然変異が上の表のとおり赤、フルスイート（split_suite.sh・SKIPINS=1）が失敗 0、savetest OK、route_names.py の鍵が 1 回だけ当たるなら採る。
+- 線は自前の ident・腕を回さない。フルスイートは 1 回。

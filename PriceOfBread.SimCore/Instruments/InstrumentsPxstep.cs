@@ -79,13 +79,12 @@ public static partial class Instruments
     /// <summary>Quarter の呼び口（Instruments.cs の MerchTable の行に名だけ足す）。</summary>
     internal static void PxstepTable(MultiNationSim sim, ulong seed, int q) { if (!Tg.Pxstep) return; PxSinks.GetValue(sim, _ => new PxSink()).Seed = seed; PxFold(sim, seed, q, false); }
 
-    /// <summary>Close の呼び口：年の途中で終わった残りを書き、pxstep_s と cscx_s の書き手を閉じる。</summary>
+    /// <summary>Close の呼び口：年の途中で終わった残りを書き、pxstep_s の書き手を閉じる。</summary>
     static void PxstepClose(MultiNationSim sim)
     {
         if (!Tg.Pxstep) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         ulong seed = PxSinks.TryGetValue(sim, out var s0) ? s0.Seed : 0;
         PxFold(sim, seed, 0, true);
         if (PxSinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; }
-        CscxClose(sim);
     }
 }

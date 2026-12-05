@@ -7,13 +7,179 @@ internal static class FactoryEquipment
 
     internal static bool On(Coefficients c, bool warmFrozen) => c.RecipeEquipment > 0 && !warmFrozen;
 
-    internal static void Dismantle(Producer s, double builtBefore, World? ledger = null)
+    // === (1587) c180fv 旗 FactorySlots：工場の器（旗 1 の道・既定 0）。Scale＝席の数・能力＝席の労働÷素の l×倍率 ===
+
+    /// <summary>旗 1 で席の置きが済んだ州（置きの前の月は今の式のまま）。</summary>
+    internal static bool SlotsActive(Coefficients c, Region r) => SlotsActive(c, r.SlotsPlaced);
+    internal static bool SlotsActive(Coefficients c, bool placed) => c.FactorySlots > 0 && c.RecipeEquipment > 0 && placed;
+
+    /// <summary>労働の投入の素の量 l（電化で減る前）。電化は倍率と労働の買いの側で既に効くので、能力は素の l で割る（3 重にしない）。無ければ表の値。</summary>
+    internal static double RawLabor(Producer s)
     {
-        double drop = builtBefore - s.BuiltScale;
-        if (drop > 0) { s.Scale -= drop; if (ledger is not null && Instruments.On) Instruments.EquipmentDismantled(ledger, drop); }
+        foreach (var inp in s.Inputs) if (inp.GoodId == Catalog.LaborId && inp.QtyPerOutput > 0) return inp.QtyPerOutput;
+        return Catalog.LaborPerOutputOf(s.GoodId);
     }
 
-    internal static double Distribute(Region r, Coefficients c, double points, double indBefore, long[]? cost, World? ledger = null)
+    /// <summary>席の能力＝Scale×λ0÷l×boost（boost＝今の工場の倍率）。</summary>
+    internal static double SlotCapacity(Producer s, double boost) => s.Scale * Simulation.SlotLaborPerHead / RawLabor(s) * boost;
+
+    /// <summary>席 1 つの束の数 B＝SlotCapitalYears×席の年の付加価値÷(束の参照の費用×(1＋工賃の率))。席 1 つ＝月の労働 λ0→産出 λ0÷l→付加価値＝産出×(FactoryVa＋l×労働の参照価格)。</summary>
+    internal static double SlotBundleCount(Coefficients c)
+    {
+        double l = Catalog.LaborPerOutputOf(Catalog.LaborId);
+        double vaPerMonth = Simulation.SlotLaborPerHead / l * (Catalog.FactoryVa + l * Catalog.ServiceRefPrice(Catalog.LaborId));
+        double b = c.SlotCapitalYears * Calendar.PerMonthToPerYear(vaPerMonth) / (EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
+        return b > 1e-9 ? b : 1e-9;
+    }
+
+    /// <summary>席の置き（1 回）＝(1602) 頭数＞0 の工場は Scale←HeadsLastMonth×Productivity×l÷λ0 を直に代入（新旧の比を作らない）・倒産か門の閉じた工場は 0・
+    /// 眠っている工場（門が開き倒産でなく頭数 0）は取り分×州の換算 k（頭数から置いた席の和÷その工場の取り分の和）を直に代入（Renormalize しない）。
+    /// BuiltScale←置く前の国営の比×新しい Scale。国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す。頭数の立った工場が無い州は置かない（待つ）。</summary>
+    internal static void PlaceSlots(Region r, Coefficients c)
+    {
+        if (r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return;
+        double sumSeat = 0, sumShare = 0;
+        foreach (var s in r.Producers)
+        {
+            if (!Eligible(s) || s.Bankrupt || !(s.HeadsLastMonth > 0) || !(Discovery.Gate(r, s) > 0)) continue;
+            double ns = HeadSeats(s);
+            if (!(ns >= 0)) continue;
+            sumSeat += ns; sumShare += s.Scale;
+        }
+        if (!(sumSeat > 0)) return;
+        double k = sumShare > 1e-12 ? sumSeat / sumShare : 0.0;   // 取り分 1 あたりの席（州の換算）
+        foreach (var s in r.Producers)
+        {
+            if (!Eligible(s)) continue;
+            double ns = s.Bankrupt || !(Discovery.Gate(r, s) > 0) ? 0.0 : s.HeadsLastMonth > 0 ? HeadSeats(s) : s.Scale * k;
+            if (!(ns >= 0)) continue;
+            int units0 = World.StateUnits(s, c, false);
+            double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
+            s.Scale = ns;
+            if (s.BuiltScale > 1e-9) s.BuiltScale = ratio * ns;
+            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す
+        }
+        r.SlotsPlaced = true;
+    }
+
+    private static double HeadSeats(Producer s) => s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;
+
+    /// <summary>(1602) ② 旗 1 の頭数＝注入された人数＝席×稼働（産出÷能力・1 を超えない）＝席を超えない。能力 0・NaN は 0。</summary>
+    internal static double InjectedHeads(Producer s)
+    {
+        double u = s.Capacity > 0 ? s.Output / s.Capacity : 0.0;
+        double h = s.Scale * (u < 1.0 ? u : 1.0);
+        return h > 0 ? h : 0.0;
+    }
+
+    /// <summary>(1602) ① 1 棟の容量＝旗 1 の置き済みの州の工場では国営の建設 1 回の費用÷(B×束の参照の費用×(1＋工賃の率))＝民間の席と同じ値段の席。それ以外は FactoryBuildScale（旗 0 は今と同じ）。</summary>
+    internal static double UnitSeats(Producer p, Coefficients c, bool placed)
+    {
+        if (!SeatUnits(p, c, placed)) return c.FactoryBuildScale;
+        double u = c.SlotWear > 0
+            ? SeatsOfBundles(c, c.FactoryMaterialFrac.Value * Catalog.FactorySpec(p.GoodId).Cost / EconomyStep.BundleRef(c))   // (1606) ③ 民間と同じ〈建った束÷B〉（束＝国営の建設が買う材料の束の量＝AccumulateFactoryBuild の参照の量）
+            : Catalog.FactorySpec(p.GoodId).Cost / (SlotBundleCount(c) * EconomyStep.BundleRef(c) * (1.0 + c.ConstructionLaborWageFrac));
+        return u > 1e-9 ? u : c.FactoryBuildScale;
+    }
+
+    /// <summary>(1602) ① 棟を席の値段で数える道（旗 1・置き済み・Eligible）。この道の棟は切り上げで数える（World.StateUnits・PrivateUnits）。(1630) 旗 SlotWear なら四捨五入。</summary>
+    internal static bool SeatUnits(Producer p, Coefficients c, bool placed) => placed && c.FactorySlots > 0 && c.RecipeEquipment > 0 && Eligible(p);
+
+    /// <summary>席の増え＝建った束 built÷B を、SmoothedMargin の正の部分×投入の充足（(1614) 旗 BuildSeesVacancy なら×工場の埋まり）で配る。Renormalize はしない（和は保たれず増える）。重みの和が 0 なら候補に等分。戻り値＝配った席の合計。</summary>
+    internal static double DistributeSlots(Region r, Coefficients c, double built, long[]? cost)
+    {
+        if (!(built > 0)) return 0;
+        var ps = r.Producers;
+        var flags = Flags(ps.Count);
+        bool vac = SeesVacancy(c, r);
+        double sumW = 0; int nCand = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            flags[i] = 0;
+            if (!Eligible(s) || !(Discovery.Gate(r, s) > 0) || s.Bankrupt) continue;
+            flags[i] = 2; nCand++;
+            sumW += SlotWeight(s, vac);
+        }
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 3L * ps.Count;
+        if (nCand == 0) return 0;
+        double add = SeatsOfBundles(c, built);
+        if (!(add > 0)) return 0;
+        double given = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            if (flags[i] != 2) continue;
+            var s = ps[i];
+            double w = sumW > 1e-12 ? SlotWeight(s, vac) / sumW : 1.0 / nCand;
+            double d = add * w;
+            s.Scale += d; given += d;
+        }
+        return given;
+    }
+
+    private static double SlotWeight(Producer s, bool vac)
+    {
+        double m = s.SmoothedMargin;
+        double f = s.LastInputFill;
+        double w = m > 0 && f > 0 ? m * f : 0.0;   // 否定形の番＝NaN は 0 側へ倒す
+        if (vac) w *= FillOf(s);   // (1614) 新しい席は埋まった工場へ
+        return w;
+    }
+
+    /// <summary>(1614) 建設が工場の空きを見る道（旗 BuildSeesVacancy・旗 FactorySlots・置き済みの州）。</summary>
+    internal static bool SeesVacancy(Coefficients c, Region r) => c.BuildSeesVacancy > 0 && SlotsActive(c, r);
+
+    /// <summary>(1614) 工場の埋まり＝注入された人数÷席（＝稼働・席を超えない＝1 以下）。席が 0・NaN の工場は 1（空きの席が無い＝掛けない側）。席が正で能力 0 は 0。(1621) AI の +1 棟の点数では器の外の個体（RGO・採掘ほか＝棟が Scale）にも同じ 1 本を掛ける＝min(産出÷能力,1)（鉱脈の無い州の採掘は 0）。</summary>
+    internal static double FillOf(Producer s)
+    {
+        double sc = s.Scale;
+        if (!(sc > 0)) return 1.0;
+        double o = InjectedHeads(s) / sc;
+        return o >= 0 ? o : 1.0;   // 否定形でない比較＝NaN（席が無限など）は 1 側（掛けない）へ倒す
+    }
+
+    /// <summary>(1614) 州の埋まり o＝Σ注入された人数÷Σ席（席の配りの候補と同じ集合＝Eligible・門が開いた・倒産していない・席が正の工場。国営の席も含む）。席の和が 0 か NaN なら 1（掛けない側）。頭数は席を超えない＝o≦1 は式から出る。</summary>
+    internal static double Occupancy(Region r, long[]? cost)
+    {
+        var ps = r.Producers;
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
+        double sH = 0, sS = 0;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            if (!Eligible(s) || !(s.Scale > 0) || s.Bankrupt || !(Discovery.Gate(r, s) > 0)) continue;
+            sH += InjectedHeads(s); sS += s.Scale;
+        }
+        if (!(sS > 0)) return 1.0;
+        double o = sH / sS;
+        return o >= 0 ? o : 1.0;   // NaN は 1 側（掛けない）
+    }
+
+    /// <summary>(1606) ③ 建った束→席＝束÷B（民間の席の増えと国営の 1 棟の席の 1 本の式）。</summary>
+    internal static double SeatsOfBundles(Coefficients c, double bundles) => bundles / SlotBundleCount(c);
+
+    /// <summary>(1606) ① 席の傷み・(1625) 国営の席も同じ率：Scale と BuiltScale を両方 (1−dep) 倍（器は持ち主に依らず傷む＝国営持分 BuiltScale÷Scale は保つ・BuiltScale≦Scale も保つ）。
+    /// 傷んで棟（(1630) 四捨五入＝半棟を割る）が目標を下回った国営の工場は、既存の World.StepStateTargets が建て直す（置き換えの投資）。Scale が正でない・NaN の個体は触らない側。</summary>
+    internal static void WearSlots(Region r, double dep, long[]? cost)
+    {
+        var ps = r.Producers;
+        if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += ps.Count;
+        double k = 1.0 - dep;
+        for (int i = 0; i < ps.Count; i++)
+        {
+            var s = ps[i];
+            if (!Eligible(s)) continue;
+            if (s.Scale > 0) { s.Scale *= k; s.BuiltScale *= k; }
+        }
+    }
+
+    internal static void Dismantle(Producer s, double builtBefore)
+    {
+        double drop = builtBefore - s.BuiltScale;
+        if (drop > 0) s.Scale -= drop;
+    }
+
+    internal static double Distribute(Region r, Coefficients c, double points, double indBefore, long[]? cost)
     {
         if (!(points > 0)) return 0;
         var ps = r.Producers;
@@ -48,18 +214,17 @@ internal static class FactoryEquipment
             double d = add * w;
             s.Scale += d; given += d;
         }
-        if (!(pBefore > 1e-12))
-        {
-            if (ledger is not null) Instruments.EquipmentDistributed(ledger, 0.0, false, given);
-            return given;
-        }
-        double drift = Renormalize(ps, flags, pBefore, out double dScale, out bool shortfall);
-        if (ledger is not null) Instruments.EquipmentDistributed(ledger, drift, shortfall, given + dScale);
+        if (!(pBefore > 1e-12)) return given;
+        Renormalize(ps, flags, pBefore);
         return given;
     }
 
-    internal static void Retire(Region r, Producer s, long[]? cost, World? ledger = null)
+    internal static void Retire(Region r, Producer s, long[]? cost) => RetireMany(r, [s], cost);
+
+    /// <summary>(1575) S05-076 同じ州・同じ月の引退をまとめて 1 回で縮め直す（引退する全ての生産者を除いた残りへ、引退の分を 1 回で配る）。</summary>
+    internal static void RetireMany(Region r, List<Producer> retiring, long[]? cost)
     {
+        if (retiring.Count == 0) return;
         var ps = r.Producers;
         var flags = Flags(ps.Count);
         double pBefore = 0;
@@ -67,18 +232,21 @@ internal static class FactoryEquipment
         {
             var q = ps[i];
             flags[i] = 0;
-            if (ReferenceEquals(q, s) || !Eligible(q) || !(Discovery.Gate(r, q) > 0)) continue;
+            if (retiring.Contains(q) || !Eligible(q) || !(Discovery.Gate(r, q) > 0)) continue;
             double pr = q.Scale - q.BuiltScale; if (pr > 0) pBefore += pr;
             flags[i] = 1;
         }
         if (cost is not null) cost[CostLedger.RecipeEquipmentScans] += 2L * ps.Count;
-        double removed = s.Scale, freed = s.Scale - s.BuiltScale; if (freed < 0) freed = 0;
-        s.Scale = 0;
-        double drift = Renormalize(ps, flags, pBefore + freed, out double dScale, out bool shortfall);
-        if (ledger is not null) Instruments.EquipmentRetired(ledger, drift, shortfall, dScale - removed);
+        double freed = 0;
+        foreach (var s in retiring)
+        {
+            double f = s.Scale - s.BuiltScale; if (f > 0) freed += f;
+            s.Scale = 0;
+        }
+        Renormalize(ps, flags, pBefore + freed);
     }
 
-    private static double Renormalize(List<Producer> ps, byte[] flags, double target, out double dScale, out bool shortfall)
+    private static void Renormalize(List<Producer> ps, byte[] flags, double target)
     {
         double pMixed = 0, pPure = 0;
         for (int i = 0; i < ps.Count; i++)
@@ -90,19 +258,13 @@ internal static class FactoryEquipment
         }
         double need = target - pMixed;
         double k = pPure > 1e-12 && need > 0 ? need / pPure : 1.0;
-        dScale = 0;
         if (pPure > 1e-12 && k != 1.0)
             for (int i = 0; i < ps.Count; i++)
             {
                 if (flags[i] == 0) continue;
                 var s = ps[i];
-                if (!(s.BuiltScale > 1e-9) && s.Scale > 0) { double before = s.Scale; s.Scale *= k; dScale += s.Scale - before; }
+                if (!(s.BuiltScale > 1e-9) && s.Scale > 0) s.Scale *= k;
             }
-        double achieved = pMixed + (pPure > 1e-12 ? pPure * k : pPure);
-        double scale = target > 1e-9 ? target : 1e-9;
-        double drift = Math.Abs(achieved - target) / scale;
-        shortfall = drift > 1e-9;
-        return drift;
     }
 
     [ThreadStatic] private static byte[]? flagBuf;

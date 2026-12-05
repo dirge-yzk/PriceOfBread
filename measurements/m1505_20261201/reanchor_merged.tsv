@@ -1,0 +1,311 @@
+行	前	後	写し方	旧の木
+S16-04	World.cs:699:public bool InCivilWar	World.cs:700:public bool InCivilWar	写した	8a002081d
+S16-08	World.cs:1110:internal void SetCapital(Region capital)	World.cs:1111:internal void SetCapital(Region capital)	写した	8a002081d
+S16-08	World.cs:1125:Latitude = cc.Lat	World.cs:1126:Latitude = cc.Lat	写した	8a002081d
+S16-12	Politics.cs:494:RuptureWindowQuartersOnCrush	Politics.cs:494:RuptureWindowQuartersOnCrush	写せない	93fc4a967
+S16-15	MultiNationSim.cs:1252:反乱国の国債を統一後の国が引き継ぐ	MultiNationSim.cs:1252:反乱国の国債を統一後の国が引き継ぐ	写せない	1cd66aae5
+S16-17	Simulation.cs:1769:WarArmsDemandPerContact（MilitaryWarMultFromContact は消した＝(1281) c132kx）	Simulation.cs:1769:WarArmsDemandPerContact（MilitaryWarMultFromContact は消した＝(1281) c132kx）	どの木でも引けない	
+S16-21	Coefficients.cs:3000:FactionForgetQuarters	Coefficients.cs:3000:FactionForgetQuarters	写せない	50643fc55
+S16-31	Politics.cs:657:double strength = f.Size * f.AvgMilitancy * f.Cohesion * silenced	Politics.cs:657:double strength = f.Size * f.AvgMilitancy * f.Cohesion * silenced	写せない	93fc4a967
+S16-31	Politics.cs:653:c.ModernEliteSubCensusVoice	Politics.cs:653:c.ModernEliteSubCensusVoice	写せない	93fc4a967
+S16-38	Politics.cs:550:if (c.RevoltMilitiaRaise > 0)	Politics.cs:550:if (c.RevoltMilitiaRaise > 0)	写せない	93fc4a967
+S16-38	Diplomacy.cs:859:c.MilitiaCombatValue > 0	Diplomacy.cs:859:c.MilitiaCombatValue > 0	写せない	9b18137a2
+S16-40	Coefficients.cs:3020:RevoltAftermathOnWarPath	Coefficients.cs:3020:RevoltAftermathOnWarPath	写せない	50643fc55
+S16-48	Coefficients.cs:3065:RevoltCooldownRetire	Coefficients.cs:3065:RevoltCooldownRetire	写せない	50643fc55
+S15-03	Politics.cs:281:w.DefeatShock *= c.DefeatShockKeepPerQuarter	Politics.cs:281:w.DefeatShock *= c.DefeatShockKeepPerQuarter	写せない	93fc4a967
+S15-13	Politics.cs:199:double dmWar = -c.DynMandateWarWeight	Politics.cs:199:double dmWar = -c.DynMandateWarWeight	写せない	7a8babcdd
+S15-15	Coefficients.cs:3141:ClergyMediationPerCapita	Coefficients.cs:3141:ClergyMediationPerCapita	写せない	8591e092f
+S15-17	Politics.cs:269:double mandateFloor =	Politics.cs:269:double mandateFloor =	写せない	93fc4a967
+S15-17	Coefficients.cs:3106:RedefinedMandateFloor	Coefficients.cs:3106:RedefinedMandateFloor	写せない	50643fc55
+S15-17	Coefficients.cs:3107:RedefinedMandateNcMin	Coefficients.cs:3107:RedefinedMandateNcMin	写せない	50643fc55
+S15-21	Politics.cs:289:w.Coercion = w.BaseCoercion	Politics.cs:289:w.Coercion = w.BaseCoercion	写せない	93fc4a967
+S15-22	Politics.cs:286:double warDrain =	Politics.cs:286:double warDrain =	写せない	93fc4a967
+S15-22	Coefficients.cs:1748:WarRallyCoercion	Coefficients.cs:1748:WarRallyCoercion	写せない	50643fc55
+S15-22	Coefficients.cs:1749:WarRallyDecayPoint	Coefficients.cs:1749:WarRallyDecayPoint	写せない	50643fc55
+S15-27	Coefficients.cs:2854:BourgeoisCoupWeight	Coefficients.cs:2854:BourgeoisCoupWeight	写せない	50643fc55
+S15-35	Politics.cs:433:bool ratchet =	Politics.cs:433:bool ratchet =	写せない	93fc4a967
+S15-40	Politics.cs:399:RevolutionAwakensNation(w, c)	Politics.cs:399:RevolutionAwakensNation(w, c)	写せない	93fc4a967
+S15-40	Politics.cs:1147:Clamp01(v + c.RevolutionConsciousness	Politics.cs:1147:Clamp01(v + c.RevolutionConsciousness	写せない	93fc4a967
+S15-40	Coefficients.cs:1729:RevolutionConsciousness	Coefficients.cs:1729:RevolutionConsciousness	写せない	50643fc55
+S15-41	CrownParliament.cs:128:double conscriptTerm = c.NationBuildConscript	CrownParliament.cs:128:double conscriptTerm = c.NationBuildConscript	写せない	93fc4a967
+S15-41	CrownParliament.cs:132:double crisisMult = 1.0	CrownParliament.cs:132:double crisisMult = 1.0	写せない	93fc4a967
+S15-41	CrownParliament.cs:135:double lawCeil = w.EducationLaw switch	CrownParliament.cs:135:double lawCeil = w.EducationLaw switch	写せない	93fc4a967
+S15-41	CrownParliament.cs:141:double ncDrive = c.NationBuildAccumRate	CrownParliament.cs:141:double ncDrive = c.NationBuildAccumRate	写せない	93fc4a967
+S15-42	CrownParliament.cs:144:NationConsciousnessDerived	CrownParliament.cs:144:NationConsciousnessDerived	写せない	93fc4a967
+S15-42	CrownParliament.cs:192:NationConsciousnessDerived	CrownParliament.cs:192:NationConsciousnessDerived	写せない	93fc4a967
+S15-42	Coefficients.cs:3160:NationConsciousnessDerived	Coefficients.cs:3160:NationConsciousnessDerived	写せない	50643fc55
+S15-43	CrownParliament.cs:236:static double CivicOpenness(	CrownParliament.cs:236:static double CivicOpenness(	写せない	93fc4a967
+S15-43	CrownParliament.cs:137:double openness = CivicOpenness(w)	CrownParliament.cs:137:double openness = CivicOpenness(w)	写せない	93fc4a967
+S15-45	Politics.cs:400:if (IsSeizure(target)) w.RuptureWindowQuarters	Politics.cs:400:if (IsSeizure(target)) w.RuptureWindowQuarters	写せない	93fc4a967
+S15-45	Politics.cs:494:(int)c.RuptureWindowQuartersOnCrush)	Politics.cs:494:(int)c.RuptureWindowQuartersOnCrush)	写せない	93fc4a967
+S15-45	Politics.cs:121:if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--	Politics.cs:121:if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--	写せない	7a8babcdd
+S15-45	Government.cs:946:if (w.RuptureWindowQuarters > 0) return false	Government.cs:946:if (w.RuptureWindowQuarters > 0) return false	写せない	50643fc55
+S19-12	Government.cs:954:internal static bool ProtectedLaw(	Government.cs:954:internal static bool ProtectedLaw(	写せない	50643fc55
+S19-12	Coefficients.cs:1730:IrreversibleLaws	Coefficients.cs:1730:IrreversibleLaws	写せない	50643fc55
+S19-14	Politics.cs:400:if (IsSeizure(target)) w.RuptureWindowQuarters	Politics.cs:400:if (IsSeizure(target)) w.RuptureWindowQuarters	写せない	93fc4a967
+S19-14	Government.cs:946:if (w.RuptureWindowQuarters > 0) return false	Government.cs:946:if (w.RuptureWindowQuarters > 0) return false	写せない	50643fc55
+S19-16	Government.cs:835:bool ok = net > -MandateMargin(w, a, targetLevel) / costMul	Government.cs:835:bool ok = net > -MandateMargin(w, a, targetLevel) / costMul	写せない	50643fc55
+S19-23	Government.cs:957:PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)	Government.cs:957:PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)	写せない	50643fc55
+S19-31	Diplomacy.cs:3162:bool ratifyRefused =	Diplomacy.cs:3162:bool ratifyRefused =	どの木でも引けない	
+S19-42	World.cs:689:public bool PoliticalLockEnabled	World.cs:690:public bool PoliticalLockEnabled	写した	8a002081d
+S19-42	Government.cs:555:double net = w.PoliticalLockEnabled	Government.cs:555:double net = w.PoliticalLockEnabled	写せない	50643fc55
+S25-13	—（DefeatShockTensionRelief は消した＝(1154) c113sw）	—（DefeatShockTensionRelief は消した＝(1154) c113sw）	形が違う	
+S25-13	—（DefeatShockProtectMin は消した＝(1154) c113sw）	—（DefeatShockProtectMin は消した＝(1154) c113sw）	形が違う	
+S25-17	Coefficients.p04_trade.cs:100:AntiHegemonAllianceChance	Coefficients.p04_trade.cs:100:AntiHegemonAllianceChance	写せない	7a8babcdd
+S25-42	Diplomacy.cs:1285:CountDependents	Diplomacy.cs:1285:CountDependents	写せない	326e284ee
+S25-51	Diplomacy.cs:1285:CountDependents	Diplomacy.cs:1285:CountDependents	写せない	326e284ee
+S25-53	—（DefeatedShock は消した＝(1154) c113sw）	—（DefeatedShock は消した＝(1154) c113sw）	形が違う	
+S25-55	World.cs:1820:CanInvade	World.cs:1821:CanInvade	写した	8a002081d
+S25-55	World.cs:1851:Invade	World.cs:1852:Invade	写した	8a002081d
+S25-55	World.cs:1857:ExpansionCostFor	World.cs:1858:ExpansionCostFor	写した	8a002081d
+S25-57	Coefficients.p05_port_insurance.cs:31:AiColonizeChance	Coefficients.p05_port_insurance.cs:31:AiColonizeChance	写せない	95e671e3f
+S25-57	Coefficients.p06_rank_discovery.cs:70:HegemonRestraintFloor	Coefficients.p06_rank_discovery.cs:70:HegemonRestraintFloor	写せない	93fc4a967
+S25-59	Coefficients.p09_kingship_tax.cs:71:UnificationAiPursueChance	Coefficients.p09_kingship_tax.cs:71:UnificationAiPursueChance	写せない	93fc4a967
+S25-59	Coefficients.p09_kingship_tax.cs:72:UnificationAiCooldownYears	Coefficients.p09_kingship_tax.cs:72:UnificationAiCooldownYears	写せない	93fc4a967
+S25-59	Coefficients.p09_kingship_tax.cs:73:UnificationAiWarGapYears	Coefficients.p09_kingship_tax.cs:73:UnificationAiWarGapYears	写せない	93fc4a967
+S25-72	Coefficients.p06_rank_discovery.cs:100:SubmitProbabilistic	Coefficients.p06_rank_discovery.cs:100:SubmitProbabilistic	写せない	8846c6a0f
+S23-H006	World.cs:1095:SecurityThreat	World.cs:1096:SecurityThreat	写した	8a002081d
+S23-H013	Coefficients.p10_ai_silver_overrides.cs:11:NationBuildMobilizationWeight	Coefficients.p10_ai_silver_overrides.cs:11:NationBuildMobilizationWeight	写せない	93fc4a967
+S23-H013	Coefficients.p07_wiring_prewarm.cs:106:SkillMobilizationRelief	Coefficients.p07_wiring_prewarm.cs:106:SkillMobilizationRelief	写せない	ef7db3cc8
+S23-H018	World.cs:98:ConscriptionPreWar	World.cs:99:ConscriptionPreWar	写した	8a002081d
+S23-H024	Simulation.cs:1769:WarArmsDemandPerContact（MilitaryWarMult・WarMobilizationDepth は (1289) で消した）	Simulation.cs:1769:WarArmsDemandPerContact（MilitaryWarMult・WarMobilizationDepth は (1289) で消した）	どの木でも引けない	
+S23-H032	Coefficients.p04_trade.cs:28:MilitaryProcurePriceGateScale	Coefficients.p04_trade.cs:28:MilitaryProcurePriceGateScale	写せない	50e0b5c93
+S23-H038	Coefficients.p08_audit_soldiers.cs:19:MilitarismStrengthBonus	Coefficients.p08_audit_soldiers.cs:19:MilitarismStrengthBonus	写せない	7a8babcdd
+S23-H038	ArmyShape.cs:179:MilitarismStrengthBonus	ArmyShape.cs:179:MilitarismStrengthBonus	写せない	8a2c8655c
+S23-X01	Coefficients.p08_audit_soldiers.cs:17:GarrisonProcurement	Coefficients.p08_audit_soldiers.cs:17:GarrisonProcurement	写せない	50e0b5c93
+S23-X01	Military.cs:168:GarrisonProcurement	Military.cs:168:GarrisonProcurement	写せない	50e0b5c93
+S18-08	World.cs:474:ElectionBribePovertyWeight	World.cs:475:ElectionBribePovertyWeight	写した	8a002081d
+S18-13	Parliament.cs:128:墓標	Parliament.cs:128:墓標	写せない	1cd66aae5
+S18-14	Parliament.cs:128:墓標	Parliament.cs:128:墓標	写せない	1cd66aae5
+S18-15	Parliament.cs:128:墓標	Parliament.cs:128:墓標	写せない	1cd66aae5
+S18-16	Parliament.cs:131:NonElectedSkipsPlatform	Parliament.cs:131:NonElectedSkipsPlatform	写せない	1cd66aae5
+S18-18	Parliament.cs:13:Bloc	Parliament.cs:13:Bloc	写せない	1cd66aae5
+S18-30	InterestGroups.cs:12:PettyInterestGate	InterestGroups.cs:12:PettyInterestGate	写せない	1cd66aae5
+S14-H003	Politics.cs:175:warWeariness	Politics.cs:175:warWeariness	写せない	7a8babcdd
+S14-H003	Politics.cs:171:WarWearinessMilitancy	Politics.cs:171:WarWearinessMilitancy	写せない	7a8babcdd
+S14-H005	FactionSnapshot.cs:67:Math.Max(DiscontentOf(w, p, coord, lawGap), p.Militancy)	FactionSnapshot.cs:67:Math.Max(DiscontentOf(w, p, coord, lawGap), p.Militancy)	写せない	b8c0944c4
+S14-H010	Politics.cs:544:DesperationMilitancyOverride	Politics.cs:544:DesperationMilitancyOverride	写せない	1cd66aae5
+S14-H011	Politics.cs:544:DesperationLayerBlend	Politics.cs:544:DesperationLayerBlend	写せない	1cd66aae5
+S14-H013	Coefficients.p02_borrow_polity_epidemic.cs:225:UnemploymentMilitancy	Coefficients.p02_borrow_polity_epidemic.cs:225:UnemploymentMilitancy	写せない	1cd66aae5
+S14-H016	Coefficients.cs:258:FamineAbsoluteMilitancy	Coefficients.cs:258:FamineAbsoluteMilitancy	写せない	1cd66aae5
+S14-H022	Coefficients.p08_audit_soldiers.cs:107:NationalismFromConsciousness	Coefficients.p08_audit_soldiers.cs:107:NationalismFromConsciousness	写せない	1cd66aae5
+S14-H023	Ideology.cs:34:DepressionSocialism	Ideology.cs:34:DepressionSocialism	写せない	1cd66aae5
+S14-H033	InterestGroups.cs:12:PettyInterestGate	InterestGroups.cs:12:PettyInterestGate	写せない	1cd66aae5
+S08-H016	InternationalMarket.cs:114:FreightRevolution	InternationalMarket.cs:114:FreightRevolution	写せない	3118ad60b
+S08-H019	World.cs:1070:LastBlockadeRisk	World.cs:1071:LastBlockadeRisk	写した	8a002081d
+S08-39	World.cs:1070:LastBlockadeRisk	World.cs:1071:LastBlockadeRisk	写した	8a002081d
+S02-H001b	Simulation.cs:1436:bool spanStart = _dayInQuarter % hFlow == 0	Simulation.cs:1436:bool spanStart = _dayInQuarter % hFlow == 0	写せない	091604c81
+S02-H002a	MarketFlow.cs:67:m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)	MarketFlow.cs:67:m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)	写せない	ef7db3cc8
+S02-H004a	Model.cs:675:WarScareTension > c.RivalTensionThreshold	Model.cs:675:WarScareTension > c.RivalTensionThreshold	写せない	ef7db3cc8
+S02-H004a	Model.cs:679:c.StockpilePanicWeight * scare	Model.cs:679:c.StockpilePanicWeight * scare	写せない	ef7db3cc8
+S02-H004a	Simulation.cs:1734:warScareTensionNat	Simulation.cs:1734:warScareTensionNat	写せない	ef7db3cc8
+S02-H004a	Simulation.cs:1815:r.WarScareTension = warScareTensionNat	Simulation.cs:1815:r.WarScareTension = warScareTensionNat	写せない	ef7db3cc8
+S02-H004b	MarketFlow.cs:67:region.StockpileFactor(gi, coef)	MarketFlow.cs:67:region.StockpileFactor(gi, coef)	写せない	ef7db3cc8
+S02-H006a	MarketFlow.cs:394:double soft = t / System.Math.Pow	MarketFlow.cs:394:double soft = t / System.Math.Pow	写せない	b8c0944c4
+S02-H010	World.cs:1694:Coef.UnionBargaining > 0 ? 1.0 : LaborUnion switch	World.cs:1695:Coef.UnionBargaining > 0 ? 1.0 : LaborUnion switch	写した	8a002081d
+S01-H015	—（硝石丘の枝と NiterBedEnabled・NiterBedProductivity は消した＝(1175) c116cl）	—（硝石丘の枝と NiterBedEnabled・NiterBedProductivity は消した＝(1175) c116cl）	形が違う	
+S10-H002d	Simulation.cs:2208:baseline * 0.3	Simulation.cs:2208:baseline * 0.3	写せない	ef7db3cc8
+S10-H004	Simulation.cs:2125:HealthcareEducationGate	Simulation.cs:2125:HealthcareEducationGate	写せない	ef7db3cc8
+S10-H024a	World.cs:980:PopulationDelta -= dead	World.cs:981:PopulationDelta -= dead	写した	8a002081d
+S10-H025a	World.cs:906:EpidemicOnsetProbability	World.cs:907:EpidemicOnsetProbability	写した	8a002081d
+S10-H025a	World.cs:921:SumUrbanPopulation	World.cs:922:SumUrbanPopulation	写した	8a002081d
+S10-H025b	World.cs:1006:DrawByUrbanPopulation	World.cs:1007:DrawByUrbanPopulation	写した	8a002081d
+S10-H025b	World.cs:947:IsUrban	World.cs:948:IsUrban	写した	8a002081d
+S10-H025c	World.cs:942:SanitationMortalityReduction	World.cs:943:SanitationMortalityReduction	写した	8a002081d
+S10-H025d	World.cs:961:KillPops	World.cs:962:KillPops	写した	8a002081d
+S10-H026	World.cs:920:EpidemicOnsetSanitationWeight	World.cs:921:EpidemicOnsetSanitationWeight	写した	8a002081d
+S10-H027	World.cs:953:EpidemicVulnConcentration	World.cs:954:EpidemicVulnConcentration	写した	8a002081d
+S10-H028a	World.cs:1054:EpidemicIntraCountrySpread	World.cs:1055:EpidemicIntraCountrySpread	写した	8a002081d
+S10-H029	World.cs:945:DisasterAgeMortalityExcess	World.cs:946:DisasterAgeMortalityExcess	写した	8a002081d
+S10-H031a	Military.cs:264:AgeShare(20, draftHi, 0)	Military.cs:269:AgeShare(20, draftHi, 0)	写した	8a002081d
+S10-H031a	Military.cs:272:AgeShare(16, 60, 0)	Military.cs:277:AgeShare(16, 60, 0)	写した	8a002081d
+S10-H031b	Military.cs:249:ConscriptGrievanceRate	Military.cs:254:ConscriptGrievanceRate	写した	8a002081d
+S10-H039b	CrownParliament.cs:122:RadioFill	CrownParliament.cs:122:RadioFill	写せない	93fc4a967
+S10-H045	World.cs:1622:ModernizationToHigherEdu	World.cs:1623:ModernizationToHigherEdu	写した	8a002081d
+S11-H003d	—（EduReachFromAdmin は消した＝(1281) c132kx）	—（EduReachFromAdmin は消した＝(1281) c132kx）	形が違う	
+S11-H005b	—（TeacherQualityWeight は消した＝(1281) c132kx）	—（TeacherQualityWeight は消した＝(1281) c132kx）	形が違う	
+S11-H008a	Government.cs:468:internal static bool ProtectedLaw	Government.cs:468:internal static bool ProtectedLaw	写せない	ba55339c7
+S11-H008a	Coefficients.p06_rank_discovery.cs:34:IrreversibleLaws	Coefficients.p06_rank_discovery.cs:34:IrreversibleLaws	写せない	93fc4a967
+S11-H008b	Simulation.cs:1724:World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation	Simulation.cs:1724:World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation	写せない	091604c81
+S11-H008c	Government.cs:475:internal static double ReversalCostMul	Government.cs:475:internal static double ReversalCostMul	写せない	ba55339c7
+S11-H014b	TechEducation.cs:65:w.TechLevel += adoptRate * (catchupTarget - w.TechLevel)	TechEducation.cs:65:w.TechLevel += adoptRate * (catchupTarget - w.TechLevel)	写せない	b8c0944c4
+S11-H014h	World.cs:1705:return (1.0 + Math.Min(TechLevel, TechProdDiminishKnee)	World.cs:1706:return (1.0 + Math.Min(TechLevel, TechProdDiminishKnee)	写した	8a002081d
+S11-H014i	InternationalMarket.cs:114:FreightRevolution	InternationalMarket.cs:114:FreightRevolution	写せない	3118ad60b
+S11-H014i	BilateralMarket.cs:673:FreightRevolution	BilateralMarket.cs:673:FreightRevolution	写せない	9f39a4469
+S12-H005b	Meritocracy.cs:122:if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)	Meritocracy.cs:122:if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)	写せない	8846c6a0f
+S12-H005b	Coefficients.p10_ai_silver_overrides.cs:29:GuildMobilityDrag	Coefficients.p10_ai_silver_overrides.cs:29:GuildMobilityDrag	写せない	93fc4a967
+S12-H006b	Meritocracy.cs:345:if (c.JobPoolTemperature > 0)	Meritocracy.cs:345:if (c.JobPoolTemperature > 0)	写せない	c68e09bfb
+S12-H006d	Meritocracy.cs:330:private static double UrbanHeadroom(	Meritocracy.cs:330:private static double UrbanHeadroom(	写せない	326e284ee
+S12-H006d	Meritocracy.cs:337:return double.PositiveInfinity	Meritocracy.cs:337:return double.PositiveInfinity	写せない	326e284ee
+S12-H007	Meritocracy.cs:137:JobSearchLiteracyOff	Meritocracy.cs:137:JobSearchLiteracyOff	写せない	0f6c02bac
+S12-H007	Meritocracy.cs:138:JobSearchLiteracyWeight	Meritocracy.cs:138:JobSearchLiteracyWeight	写せない	0f6c02bac
+S12-H007	Coefficients.p03_debt_money.cs:51:JobSearchLiteracyOff	Coefficients.p03_debt_money.cs:51:JobSearchLiteracyOff	写せない	0f6c02bac
+S12-H009	EconomyStep.cs:2519:if (coef.ServiceUnemployment > 0)	EconomyStep.cs:2519:if (coef.ServiceUnemployment > 0)	写せない	326e284ee
+S12-H009	EconomyStep.cs:2528:sp.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(coef.ServiceUnemployment * unsold))	EconomyStep.cs:2528:sp.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(coef.ServiceUnemployment * unsold))	写せない	326e284ee
+S12-H009	Coefficients.p03_debt_money.cs:50:ServiceUnemployment	Coefficients.p03_debt_money.cs:50:ServiceUnemployment	写せない	201369a94
+S12-H016a	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx）	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx）	形が違う	
+S12-H016b	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx）	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx）	形が違う	
+S21-18	World.cs:849:BondPrice	World.cs:850:BondPrice	写した	8a002081d
+S21-20	—（DevaluationCapReliefExp は消した＝(1281) c132kx）	—（DevaluationCapReliefExp は消した＝(1281) c132kx）	形が違う	
+S21-21	World.cs:1336:FiatInflationWeight	World.cs:1337:FiatInflationWeight	写した	8a002081d
+S21-32	World.cs:865:HadSovereignDefault	World.cs:866:HadSovereignDefault	写した	8a002081d
+S21-35	World.cs:863:InsolvencyMonths	World.cs:864:InsolvencyMonths	写した	8a002081d
+S06-06	World.cs:762:private void Pay(	World.cs:763:private void Pay(	写した	8a002081d
+S06-06	World.cs:572:Transfer(	World.cs:573:Transfer(	写した	8a002081d
+S06-08	World.cs:1308:UpdatePriceLevel	World.cs:1309:UpdatePriceLevel	写した	8a002081d
+S06-08	World.cs:1331:double cyclical	World.cs:1332:double cyclical	写した	8a002081d
+S06-09	World.cs:1339:PriceLevelFloor	World.cs:1340:PriceLevelFloor	写した	8a002081d
+S06-10	World.cs:1340:CostPriceLevel	World.cs:1341:CostPriceLevel	写した	8a002081d
+S06-12	World.cs:1162:GdpPerMonth	World.cs:1163:GdpPerMonth	写した	8a002081d
+S06-12	World.cs:1193:GoodTier.Service	World.cs:1194:GoodTier.Service	写した	8a002081d
+S06-12	World.cs:1194:RefPrice	World.cs:1195:RefPrice	写した	8a002081d
+S06-13	World.cs:1268:NominalGdpPerMonth	World.cs:1269:NominalGdpPerMonth	写した	8a002081d
+S06-13	World.cs:1268:NominalOf	World.cs:1269:NominalOf	写した	8a002081d
+S06-14	Diplomacy.cs:1257:d.GdpPerMonth	Diplomacy.cs:1257:d.GdpPerMonth	どの木でも引けない	
+S06-15	World.cs:1240:GdpDrawdown	World.cs:1241:GdpDrawdown	写した	8a002081d
+S06-15	World.cs:1250:GdpTrendSmoothing	World.cs:1251:GdpTrendSmoothing	写した	8a002081d
+S06-15	World.cs:1252:GdpPeakDecay	World.cs:1253:GdpPeakDecay	写した	8a002081d
+S06-18	World.cs:1696:StrikeProductionHit	World.cs:1697:StrikeProductionHit	写した	8a002081d
+S06-18	World.cs:1700:StrikeMilitancyThreshold	World.cs:1701:StrikeMilitancyThreshold	写した	8a002081d
+S06-18	World.cs:1701:union *=	World.cs:1702:union *=	写した	8a002081d
+S06-21	EconomyStep.cs:866:DevelopmentMemory > 0 && !indOff	EconomyStep.cs:866:DevelopmentMemory > 0 && !indOff	写せない	cf68cbb66
+S06-21	EconomyStep.cs:869:DevelopmentPeak	EconomyStep.cs:869:DevelopmentPeak	写せない	cf68cbb66
+S06-30	World.cs:722:ExportsByGood	World.cs:723:ExportsByGood	写した	8a002081d
+S06-30	World.cs:723:ImportsByGood	World.cs:724:ImportsByGood	写した	8a002081d
+S06-30	World.cs:720:ImportFromByGood	World.cs:721:ImportFromByGood	写した	8a002081d
+S13-05	SelfPlay.cs:528:ImmigrationRestrictionPrefScale	SelfPlay.cs:528:ImmigrationRestrictionPrefScale	写せない	7a8babcdd
+S13-29	MultiNationSim.cs:1410:Territory.Holding	MultiNationSim.cs:1410:Territory.Holding	写せない	d7fa61107
+S13-45	World.cs:1619:ModernizationToRecruit	World.cs:1620:ModernizationToRecruit	写した	8a002081d
+S13-45	World.cs:1620:RecruitBudget	World.cs:1621:RecruitBudget	写した	8a002081d
+S13-50	World.cs:753:SpecialistExitBan	World.cs:754:SpecialistExitBan	写した	8a002081d
+S26-40	—（消した＝(1251) c127kc・★(1254)）	—（消した＝(1251) c127kc・★(1254)）	形が違う	
+S26-41	—（ColonialResources・ColonialAccess・ColonialAccess() は消した＝(1251) c127kc）	—（ColonialResources・ColonialAccess・ColonialAccess() は消した＝(1251) c127kc）	形が違う	
+S28-07	Coefficients.p02_borrow_polity_epidemic.cs:72:CropDiseaseChance	Coefficients.p02_borrow_polity_epidemic.cs:72:CropDiseaseChance	写せない	df5a88af9
+S28-07	Coefficients.p02_borrow_polity_epidemic.cs:73:CropDiseaseSeverity	Coefficients.p02_borrow_polity_epidemic.cs:73:CropDiseaseSeverity	写せない	df5a88af9
+S28-07	Coefficients.p02_borrow_polity_epidemic.cs:74:CropDiseaseRecovery	Coefficients.p02_borrow_polity_epidemic.cs:74:CropDiseaseRecovery	写せない	df5a88af9
+S28-07	Simulation.cs:1698:CropDiseaseChance	Simulation.cs:1698:CropDiseaseChance	写せない	0e1b9e8bd
+S28-07	Catalog.cs:218:IsDiseaseProneCrop	Catalog.cs:218:IsDiseaseProneCrop	写せない	b8c0944c4
+S28-11	World.cs:906:EpidemicOnsetProbability	World.cs:907:EpidemicOnsetProbability	写した	8a002081d
+S28-11	World.cs:920:EpidemicOnsetSanitationWeight	World.cs:921:EpidemicOnsetSanitationWeight	写した	8a002081d
+S28-12	World.cs:942:SanitationMortalityReduction	World.cs:943:SanitationMortalityReduction	写した	8a002081d
+S28-13	World.cs:953:EpidemicVulnConcentration	World.cs:954:EpidemicVulnConcentration	写した	8a002081d
+S28-13	World.cs:961:KillPops	World.cs:962:KillPops	写した	8a002081d
+S28-14	World.cs:1054:EpidemicIntraCountrySpread	World.cs:1055:EpidemicIntraCountrySpread	写した	8a002081d
+S28-30	Simulation.cs:55:HarvestRng	Simulation.cs:55:HarvestRng	写せない	b8c0944c4
+S03-H021	Coefficients.cs:2835:ScarceCountsIncludeColonies	Coefficients.cs:2835:ScarceCountsIncludeColonies	写せない	50643fc55
+S03-H021	Coefficients.cs:1344:ScarceMineralGate	Coefficients.cs:1344:ScarceMineralGate	写せない	50643fc55
+S04-H001	Coefficients.cs:559:OldLaborFactor	Coefficients.cs:559:OldLaborFactor	写せない	8591e092f
+S04-H007	Coefficients.cs:2474:PanicBuyWeight	Coefficients.cs:2474:PanicBuyWeight	写せない	50643fc55
+S04-H015	Coefficients.cs:2076:HousingMigrationFriction	Coefficients.cs:2076:HousingMigrationFriction	写せない	50643fc55
+S04-H015	Coefficients.cs:2074:HousingNeedPerUrban	Coefficients.cs:2074:HousingNeedPerUrban	写せない	50643fc55
+S04-H015	Coefficients.cs:2075:HousingUrbanThreshold	Coefficients.cs:2075:HousingUrbanThreshold	写せない	8591e092f
+S05-H009	EconomyStep.cs:1099:ConsRail	EconomyStep.cs:1099:ConsRail	写せない	cf68cbb66
+S05-H009	EconomyStep.cs:2089:railGot	EconomyStep.cs:2089:railGot	写せない	326e284ee
+S05-H010	World.cs:1647:StateInvestEligible	World.cs:1648:StateInvestEligible	写した	8a002081d
+S05-H016	World.cs:1473:BuildFactory	World.cs:1474:BuildFactory	写した	8a002081d
+S05-H016	World.cs:1552:Transfer	World.cs:1553:Transfer	写した	8a002081d
+S05-H017	EconomyStep.cs:2637:MilitaryProcurePriceGateScale	EconomyStep.cs:2637:MilitaryProcurePriceGateScale	写せない	03d192514
+S05-H019	Military.cs:168:GarrisonProcurement	Military.cs:168:GarrisonProcurement	写せない	50e0b5c93
+S05-H023	World.cs:2126:seize	World.cs:2127:seize	写した	8a002081d
+S05-H023	World.cs:2194:take	World.cs:2195:take	写した	8a002081d
+S05-H023	World.cs:1989:SoeSaleMilitancyCeil	World.cs:1990:SoeSaleMilitancyCeil	写した	8a002081d
+S05-H028	EconomyStep.cs:823:ColonialResources	EconomyStep.cs:823:ColonialResources	写せない	cf68cbb66
+S05-29	EconomyStep.cs:1099:ConsRail	EconomyStep.cs:1099:ConsRail	写せない	cf68cbb66
+S05-31	EconomyStep.cs:823:ColonialResources	EconomyStep.cs:823:ColonialResources	写せない	cf68cbb66
+S09-H020	Coefficients.cs:2710:TradeWeightBase	Coefficients.cs:2710:TradeWeightBase	写せない	8591e092f
+S27-H006	Coefficients.p10_ai_silver_overrides.cs:63:SecessionConsciousnessWeight	Coefficients.p10_ai_silver_overrides.cs:63:SecessionConsciousnessWeight	写せない	c590d21ba
+S27-H011	—（消した＝(956) c85hs・SimCore の grep 0）	—（消した＝(956) c85hs・SimCore の grep 0）	形が違う	
+S27-H012	Politics.cs:962:DominanceSpeed	Politics.cs:962:DominanceSpeed	写せない	93fc4a967
+S27-H021	Coefficients.p10_ai_silver_overrides.cs:63:SecessionConsciousnessWeight	Coefficients.p10_ai_silver_overrides.cs:63:SecessionConsciousnessWeight	写せない	c590d21ba
+S27-H032	—（武力の解錠の器は消した＝(551) gc1・ForceUnlock の grep 0）	—（武力の解錠の器は消した＝(551) gc1・ForceUnlock の grep 0）	形が違う	
+S27-H036	World.cs:1834:RequiresQuinine	World.cs:1835:RequiresQuinine	写した	8a002081d
+S27-H040	World.cs:1907:AddProximityTension	World.cs:1908:AddProximityTension	写した	8a002081d
+S27-H041	Coefficients.p05_port_insurance.cs:31:AiColonizeChance	Coefficients.p05_port_insurance.cs:31:AiColonizeChance	写せない	95e671e3f
+S27-H041	Coefficients.p06_rank_discovery.cs:70:HegemonRestraintFloor	Coefficients.p06_rank_discovery.cs:70:HegemonRestraintFloor	写せない	93fc4a967
+S27-H057	—（消した＝(1081) c103dm）	—（消した＝(1081) c103dm）	形が違う	
+S17-H019	World.cs:646:Explain	World.cs:647:Explain	写した	8a002081d
+S17-H028	Coefficients.cs:2838:CoalitionClosenessFloor	Coefficients.cs:2838:CoalitionClosenessFloor	写せない	50643fc55
+S18-H008	Coefficients.cs:1784:ManifestoCreditDecay	Coefficients.cs:1784:ManifestoCreditDecay	写せない	50643fc55
+S18-H023	Coefficients.cs:2852:LaborMilitancyConcession	Coefficients.cs:2852:LaborMilitancyConcession	写せない	50643fc55
+S18-H025	Coefficients.cs:2851:PensionOldWeight	Coefficients.cs:2851:PensionOldWeight	写せない	50643fc55
+S20-H020	World.cs:1510:StepConstruction	World.cs:1511:StepConstruction	写した	8a002081d
+S22-H007	—（MintBuysAtMarket は既定 1.0 を焼き込んで消した＝(1168) c115sb）	—（MintBuysAtMarket は既定 1.0 を焼き込んで消した＝(1168) c115sb）	形が違う	
+S22-H036	World.cs:1366:exFx.Reset("ExchangeRateTarget")	World.cs:1367:exFx.Reset("ExchangeRateTarget")	写した	8a002081d
+S22-H043	—（CoercionUpkeepRate の grep 0＝(135) で消した）	—（CoercionUpkeepRate の grep 0＝(135) で消した）	形が違う	
+S22-H044	—（BondRateDebtQuad の grep 0＝(96) で消した）	—（BondRateDebtQuad の grep 0＝(96) で消した）	形が違う	
+S22-H047	—（CreditDemandDriven の grep 0＝(82) で消した）	—（CreditDemandDriven の grep 0＝(82) で消した）	形が違う	
+S22-H049	—（FiscalQuarterlyGating の grep 0）	—（FiscalQuarterlyGating の grep 0）	形が違う	
+S22-H050	—（MintFloorRespectsReserve の SimCore の grep 0＝(210) で器ごと消した）	—（MintFloorRespectsReserve の SimCore の grep 0＝(210) で器ごと消した）	形が違う	
+S22-H052	—（SilverParityFromRatio は既定 1.0 を焼き込んで消した＝(1168) c115sb）	—（SilverParityFromRatio は既定 1.0 を焼き込んで消した＝(1168) c115sb）	形が違う	
+S23-H006	World.cs:1095:SecurityThreat	World.cs:1096:SecurityThreat	写した	8a002081d
+S23-H013	Coefficients.cs:3281:NationBuildMobilizationWeight	Coefficients.cs:3281:NationBuildMobilizationWeight	写せない	50643fc55
+S23-H013	Coefficients.cs:2229:SkillMobilizationRelief	Coefficients.cs:2229:SkillMobilizationRelief	写せない	50643fc55
+S23-H018	World.cs:98:ConscriptionPreWar	World.cs:99:ConscriptionPreWar	写した	8a002081d
+S23-H020	Coefficients.cs:2776:PeacetimeConscriptGrievance	Coefficients.cs:2776:PeacetimeConscriptGrievance	写せない	50643fc55
+S23-H032	Coefficients.cs:1116:MilitaryProcurePriceGateScale	Coefficients.cs:1116:MilitaryProcurePriceGateScale	写せない	50643fc55
+S23-H038	Coefficients.cs:2496:MilitarismStrengthBonus	Coefficients.cs:2496:MilitarismStrengthBonus	写せない	50643fc55
+S24-H011	World.cs:1714:WarFever	World.cs:1715:WarFever	写した	8a002081d
+S24-H012	World.cs:1735:TickExpansionWill	World.cs:1736:TickExpansionWill	写した	8a002081d
+S24-H013	World.cs:1726:MilitaryBudgetShare	World.cs:1727:MilitaryBudgetShare	写した	8a002081d
+S24-H014	World.cs:1801:InvadeMilitaryFactor	World.cs:1802:InvadeMilitaryFactor	写した	8a002081d
+S24-H016	World.cs:1825:InvadeShipReq	World.cs:1826:InvadeShipReq	写した	8a002081d
+S24-H016	World.cs:1833:InvCannedId	World.cs:1834:InvCannedId	写した	8a002081d
+S24-H017	Coefficients.p09_kingship_tax.cs:72:UnificationAiCooldownYears	Coefficients.p09_kingship_tax.cs:72:UnificationAiCooldownYears	写せない	93fc4a967
+S24-H017	Coefficients.p09_kingship_tax.cs:71:UnificationAiPursueChance	Coefficients.p09_kingship_tax.cs:71:UnificationAiPursueChance	写せない	93fc4a967
+S24-H017	Coefficients.p09_kingship_tax.cs:73:UnificationAiWarGapYears	Coefficients.p09_kingship_tax.cs:73:UnificationAiWarGapYears	写せない	93fc4a967
+S24-H020	Coefficients.p04_trade.cs:122:WarLuck	Coefficients.p04_trade.cs:122:WarLuck	写せない	7a8babcdd
+S24-H020	Diplomacy.cs:2360:luck	Diplomacy.cs:2360:luck	写せない	7f1d76a1f
+S24-H021	Diplomacy.cs:2365:luck	Diplomacy.cs:2365:luck	写せない	7f1d76a1f
+S24-H036	Coefficients.p02_borrow_polity_epidemic.cs:95:WarWearinessMilitancy	Coefficients.p02_borrow_polity_epidemic.cs:95:WarWearinessMilitancy	写せない	df5a88af9
+S24-H036	Politics.cs:171:WarWearinessMilitancy	Politics.cs:171:WarWearinessMilitancy	写せない	7a8babcdd
+S24-H037	Coefficients.p06_rank_discovery.cs:45:WarRallyCoercion	Coefficients.p06_rank_discovery.cs:45:WarRallyCoercion	写せない	93fc4a967
+S24-H037	Coefficients.p06_rank_discovery.cs:46:WarRallyDecayPoint	Coefficients.p06_rank_discovery.cs:46:WarRallyDecayPoint	写せない	93fc4a967
+S24-H037	Politics.cs:287:WarRallyCoercion	Politics.cs:287:WarRallyCoercion	写せない	93fc4a967
+S24-H057	Diplomacy.cs:1285:CountDependents	Diplomacy.cs:1285:CountDependents	写せない	326e284ee
+S24-H072	Coefficients.p08_audit_soldiers.cs:17:GarrisonProcurement	Coefficients.p08_audit_soldiers.cs:17:GarrisonProcurement	写せない	50e0b5c93
+S24-H073	Military.cs:219:NavalFuelPerGauge	Military.cs:221:NavalFuelPerGauge	写した	8a002081d
+S24-H074	Coefficients.p06_rank_discovery.cs:100:SubmitProbabilistic	Coefficients.p06_rank_discovery.cs:100:SubmitProbabilistic	写せない	8846c6a0f
+S24-H074	Diplomacy.cs:1387:SubmitProbabilistic	Diplomacy.cs:1387:SubmitProbabilistic	写せない	93fc4a967
+S24-H079	Coefficients.p09_kingship_tax.cs:47:MilitiaCombatValue	Coefficients.p09_kingship_tax.cs:47:MilitiaCombatValue	写せない	37d4ebfa1
+S24-H079	Diplomacy.cs:785:MilitiaCombatValue	Diplomacy.cs:785:MilitiaCombatValue	写せない	37d4ebfa1
+S29-H074	World.cs:646:Explain	World.cs:647:Explain	写した	8a002081d
+S04-P01	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx）	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx）	形が違う	
+S03-08	EconomyStep.cs:1141:ProfitFactor(s, price, mc, coef)	EconomyStep.cs:1141:ProfitFactor(s, price, mc, coef)	写せない	7bb40c772
+S03-08	EconomyStep.cs:1147:coef.SupplyAdjustSpeed	EconomyStep.cs:1147:coef.SupplyAdjustSpeed	写せない	7bb40c772
+S03-09	EconomyStep.cs:1146:InventoryAdjust(region, s.GoodId, coef)	EconomyStep.cs:1146:InventoryAdjust(region, s.GoodId, coef)	写せない	7bb40c772
+S03-14	EconomyStep.cs:1160:coef.TargetStockFloor	EconomyStep.cs:1160:coef.TargetStockFloor	写せない	7bb40c772
+S03-19	EconomyStep.cs:2521:coef.GridKeepPerMonth	EconomyStep.cs:2521:coef.GridKeepPerMonth	写せない	7bb40c772
+S03-26	EconomyStep.cs:982:coef.DevelopmentMemory > 0 && !indOff	EconomyStep.cs:982:coef.DevelopmentMemory > 0 && !indOff	写せない	7bb40c772
+S03-31	Coefficients.p10_ai_silver_overrides.cs:290:RentScarcityElasticity	Coefficients.p10_ai_silver_overrides.cs:290:RentScarcityElasticity	写せない	1cd66aae5
+S03-32	EconomyStep.cs:1055:harvestMul *= ch[s.GoodId]	EconomyStep.cs:1055:harvestMul *= ch[s.GoodId]	写せない	7bb40c772
+S03-34	Simulation.cs:738:c.ScarceMineralGate	Simulation.cs:738:c.ScarceMineralGate	写せない	23aa9d11a
+S03-34	Simulation.cs:739:c.ScarceCountsIncludeColonies	Simulation.cs:739:c.ScarceCountsIncludeColonies	写せない	23aa9d11a
+S04-06	Politics.cs:557:RevoltMilitiaRaise	Politics.cs:557:RevoltMilitiaRaise	写せない	93fc4a967
+S04-10	—（StapleDemandRebalance は消した＝(1281) c132kx）	—（StapleDemandRebalance は消した＝(1281) c132kx）	形が違う	
+S04-10	EconomyStep.cs:1905:fdNorm	EconomyStep.cs:1905:fdNorm	写せない	7bb40c772
+S04-24	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx）	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx）	形が違う	
+S04-33	—（EduReachFromAdmin は消した＝(1281) c132kx）	—（EduReachFromAdmin は消した＝(1281) c132kx）	形が違う	
+S04-47	CrownParliament.cs:122:RadioFill	CrownParliament.cs:122:RadioFill	写せない	93fc4a967
+S09-05	BilateralMarket.cs:812:IsolationExportFactor	BilateralMarket.cs:812:IsolationExportFactor	写せない	9f39a4469
+S09-17	BilateralMarket.cs:813:LeakFraction	BilateralMarket.cs:813:LeakFraction	写せない	9f39a4469
+S09-24	World.cs:1070:LastBlockadeRisk	World.cs:1071:LastBlockadeRisk	写した	8a002081d
+S09-28	Simulation.cs:2548:TradeAccess	Simulation.cs:2548:TradeAccess	写せない	93fc4a967
+S09-38	Program.cs:724:transportdump	Program.cs:724:transportdump	どの木でも引けない	
+S09-38	Program.cs:2781:transprobe	Program.cs:2781:transprobe	どの木でも引けない	
+S09-38	Program.cs:435:transportsplit	Program.cs:435:transportsplit	どの木でも引けない	
+S09-39	Program.cs:3090:seagraph	Program.cs:3090:seagraph	どの木でも引けない	
+S09-39	Program.cs:3314:landgraph	Program.cs:3314:landgraph	どの木でも引けない	
+S09-39	Program.cs:3202:landaudit	Program.cs:3202:landaudit	どの木でも引けない	
+S09-40	Program.cs:2961:reachprobe	Program.cs:2961:reachprobe	どの木でも引けない	
+S09-40	Program.cs:2518:pairprobe	Program.cs:2518:pairprobe	どの木でも引けない	
+S09-41	Program.cs:1274:tradeprobe	Program.cs:1274:tradeprobe	どの木でも引けない	
+S09-41	Program.cs:1311:tradewhy	Program.cs:1311:tradewhy	どの木でも引けない	
+S09-41	Program.cs:2488:tariffprobe	Program.cs:2488:tariffprobe	どの木でも引けない	
+S09-42	Program.cs:535:timeprobe	Program.cs:535:timeprobe	どの木でも引けない	
+S29-09	OpeningBake.cs:188:sim.RebaselineInvariants	OpeningBake.cs:188:sim.RebaselineInvariants	ファイルが木に無い	
+S29-28	World.cs:1244:public Share GdpPcDrawdown	World.cs:1245:public Share GdpPcDrawdown	写した	8a002081d
+S29-82	Simulation.cs:60:Simulation.Probe と Runner の drift	Simulation.cs:60:Simulation.Probe と Runner の drift	写せない	1cd66aae5
+S29-83	MechanismProbe.cs:19:Eval＝「その機構を試した回数」	MechanismProbe.cs:19:Eval＝「その機構を試した回数」	写せない	1cd66aae5
+S29-89	World.cs:646:public ExplainLedger? Explain	World.cs:647:public ExplainLedger? Explain	写した	8a002081d
+S29-90	Coefficients.p10_ai_silver_overrides.cs:371:PopBudgetRelax（POP	Coefficients.p10_ai_silver_overrides.cs:371:PopBudgetRelax（POP	写せない	1cd66aae5
+S29-94	SaveGame.cs:85:再帰深度	SaveGame.cs:85:再帰深度	写せない	1cd66aae5

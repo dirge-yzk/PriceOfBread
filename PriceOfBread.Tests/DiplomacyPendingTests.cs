@@ -30,7 +30,7 @@ public class DiplomacyPendingTests
         russia.PendingCallToArms = (third, foe);    // 同じ戦争を逆向きに指す（順不同で一致する）
         foe.PendingCallToArms = (russia, me);       // 続く戦争を指す
 
-        dip.Step(c, sim.Rng, 1);
+        dip.Step(c, 1);
 
         // ⚠失敗の表示で国の対象グラフを書き出させない（待ちの組をそのまま Assert に渡すと表示の再帰でテストホストが落ちる）＝真偽で渡す
         Assert.False(dip.Wars.Contains(ending), "前提が崩れた：戦争が終わっていない（終えなければ検査になっていない）");
@@ -39,7 +39,7 @@ public class DiplomacyPendingTests
         Assert.True(russia.PendingCallToArms is null, "終えた戦争を逆向きに指す参戦要請の待ちが残っている");
         Assert.True(foe.PendingCallToArms is { } kept && kept.Caller == russia && kept.Enemy == me, "続いている戦争の待ちが消えた");
         // 続いている戦争の待ちは月を進めても残る
-        foreach (int m in NonQuarterMonths) dip.Step(c, sim.Rng, m);
+        foreach (int m in NonQuarterMonths) dip.Step(c, m);
         Assert.True(dip.Wars.Contains(lasting), "前提が崩れた：続くはずの戦争が月を進めて終わった");
         Assert.True(foe.PendingCallToArms is not null, "続いている戦争の待ちが月を進めて消えた");
     }
@@ -62,7 +62,7 @@ public class DiplomacyPendingTests
         Assert.True(dip.Tension(me, cold) < c.WarDeclareTension, "前提が崩れた：開幕の緊張が水準を下回っていない");
         me.PendingWar = cold;
         // 四半期の末（3・6・9・12 月）を含めて 1 年歩んでも、置き換える相手が居なければ待ちはそのまま（AI の組は時計が満ちた月に即開戦する＝プレイヤーだけが免れる道を作らない）
-        for (int m = 1; m <= 12; m++) dip.Step(c, sim.Rng, m);
+        for (int m = 1; m <= 12; m++) dip.Step(c, m);
         Assert.True(me.PendingWar == cold, "根拠の門が閉じただけで最後通牒の待ちが消えた（答えずに待ちが消える道がある）");
     }
 
@@ -77,14 +77,14 @@ public class DiplomacyPendingTests
         me.PendingWar = cold;
         for (int i = 0; i < c.WarTriggerMonths - 1; i++)
         {
-            Hold(dip, me, hot, c); dip.Step(c, sim.Rng, NonQuarterMonths[i]);
+            Hold(dip, me, hot, c); dip.Step(c, NonQuarterMonths[i]);
             Assert.True(me.PendingWar == cold, "時計が満ちる前に待ちが置き換わった");   // 時計が満ちるまでは何も動かない
         }
-        Hold(dip, me, hot, c); dip.Step(c, sim.Rng, NonQuarterMonths[c.WarTriggerMonths - 1]);
+        Hold(dip, me, hot, c); dip.Step(c, NonQuarterMonths[c.WarTriggerMonths - 1]);
         Assert.True(me.PendingWar == hot, "門が開いて時計が満ちたのに、根拠の消えた待ちが枡を塞いだまま（塞がれの解消）");
         Assert.False(dip.IsAtWar(me, hot));   // 最後通牒＝プレイヤーの組は宣戦でなく待ちになる
         // 置き換わった待ちは、門が開いているあいだ歩んでも残る
-        Hold(dip, me, hot, c); dip.Step(c, sim.Rng, 1);
+        Hold(dip, me, hot, c); dip.Step(c, 1);
         Assert.True(me.PendingWar == hot, "門が開いている最後通牒の待ちが歩みで動いた");
     }
 
@@ -95,7 +95,7 @@ public class DiplomacyPendingTests
         var simA = Board(); var dipA = simA.Diplomacy; var cA = simA.Coef;
         var meA = simA.Nations[1].World.SelfPower!; var brA = simA.Nations[0].World.SelfPower!;
         meA.IsPlayer = true;
-        for (int i = 0; i < cA.WarTriggerMonths; i++) { Hold(dipA, meA, brA, cA); dipA.Step(cA, simA.Rng, NonQuarterMonths[i]); }
+        for (int i = 0; i < cA.WarTriggerMonths; i++) { Hold(dipA, meA, brA, cA); dipA.Step(cA, NonQuarterMonths[i]); }
         Assert.True(meA.PendingWar == brA, "前提が崩れた：空の枡にイギリスの最後通牒が積まれない（この盤面ではイギリスの組の門が開かない）");
 
         // 本体：枡にはイギリス（門が開いている）。ロシアの門も開いて時計が満ちるが、有効な待ちは取られない（組の走査はイギリスの組が先・ロシアの組が後＝後の組が上書きする実装なら赤になる）
@@ -106,7 +106,7 @@ public class DiplomacyPendingTests
         for (int i = 0; i < c.WarTriggerMonths + 2; i++)
         {
             Hold(dip, me, ru, c); Hold(dip, me, br, c);
-            dip.Step(c, sim.Rng, i < NonQuarterMonths.Length ? NonQuarterMonths[i] : 1);
+            dip.Step(c, i < NonQuarterMonths.Length ? NonQuarterMonths[i] : 1);
         }
         Assert.True(me.PendingWar == br, "根拠のある（門が開いている）最後通牒の待ちが別の組に取られた");
     }
@@ -122,7 +122,7 @@ public class DiplomacyPendingTests
         dip.AddTension(me, hot, 190, TensionReason.Threat);
         double cold = dip.Tension(a, b);
         Assert.True(cold < c.WarDeclareTension, "前提が崩れた：AI どうしの組の緊張が水準を下回っていない");
-        dip.Step(c, sim.Rng, 1);   // AI どうしの組（英×仏）の門は閉じている＝プレイヤーの待ち（プロイセン×ロシア）には触れない
+        dip.Step(c, 1);   // AI どうしの組（英×仏）の門は閉じている＝プレイヤーの待ち（プロイセン×ロシア）には触れない
         Assert.True(me.PendingWar == hot, "AI どうしの組の走査でプレイヤーの有効な待ちが動いた");
         Assert.True(a.PendingWar is null && b.PendingWar is null && hot.PendingWar is null, "AI の国に最後通牒の待ちが積まれた");
     }

@@ -26,7 +26,7 @@ internal static class LandSale
 
     static int SlotPop(Region r, Producer s, int k)
     {
-        int j = k switch { 0 => s.OwnerPopIndex, 1 => r.ClergyPopIndex, 2 => s.LaborPopIndex, 3 => r.InvestorPopIndex, _ => -1 };
+        int j = EconomyStep.LandShareRecipient(r, s, k);   // 受け手の規則は 1 本（範囲の外の枠は持ち主へ寄せる）。それでも範囲の外なら -1
         return j >= 0 && j < r.Pops.Count ? j : -1;
     }
 
@@ -49,7 +49,7 @@ internal static class LandSale
         foreach (int j in buyers) { var pj = r.Pops[j]; double sj = System.Math.Max(0, pj.Savings.Value); sumS += sj; sumSpb += sj * Privileges.TaxAssessment(w, c, pj, crownShare); }
         if (!(sumS > 0)) return 0;
         var seller = r.Pops[i];
-        double net = seller.LandRentPerMonth.Value - tau * Fiscal.LandTaxBase(c, seller).Value * (sumSpb / sumS);
+        double net = seller.LandRentPerMonth.Value - tau * Fiscal.LandTaxBase(seller).Value * (sumSpb / sumS);
         if (!(net > 0) || !(rate > 0)) return 0;
         double price = Calendar.PerMonthToPerYear(net) / rate;
         double phi = v / price;

@@ -1,0 +1,61 @@
+# (1527) c170zi 事前登録：ident_check の経路の写しの規則に〈行の字が変わっても同じ動かす呼びが残る行は、同じ字の経路を許す〉を足す
+# 基点 dbdb39002（main・基線 m1515）・木 D:/PoB_work/wt_c170zi・枝 c170zi・作業 D:/PoB_work/c170zi_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：00一覧〈次の波（波170〜）〉0 の⑥ の根の直し・measurements/m1523_20261202/held_gr.txt の (b)。
+
+[0] 指示との外れ（先頭に書く）
+- 呼びの種類と字の対応は 1 対 1 ではない。経路の 3 つ目の欄は貯蓄の書き手の種類（take・give・giveIncome・carryIn・carryOut ほか）で、行番号を渡す入口は 6 本（TakeGold・GiveGold・PaySales・Procure・Transfer・Blend）。
+  表は〈種類 → その種類を書きうる入口の集合〉で持つ。基準の生（E:/PoB_work/keep_1523/base_ins の cearn_s1 と cpop_s1 の頭 150 万行・経路 66 種・木 8a4b3b99b）で数えた対応をそのまま写す：
+    take＝Transfer・TakeGold・PaySales・Procure／give＝Transfer・GiveGold／giveIncome＝Transfer・PaySales・Procure／carryIn・carryOut＝Blend。
+  表に無い種類（settle・rebase・regionOut・regionIn）は許さない（今までどおり不一致）。66 種の経路の行は全て入口の呼びがちょうど 1 本だった。
+- 既にある試験 c67id/cearn_rule_test.py は main でも終了コード 1（実データの門が読む keep_826・keep_832 が消えている＝GATEFAIL REAL_MISSING）。使い捨ての木の 11 件は全て期待どおり。前と後で同じ出力であることを門にする（赤を緑へ読み替えない）。
+- m852/test_cearn_grown852.py の元の入力（keep_845・ef637d89・76b7ac7b）も生が無い。今の生で回す：基準の表 keep_1523/base_ins/cearn_s1.tsv・基準 8a4b3b99b・測る木 65ee1d43c（Simulation.cs の行が 23 行ずれる組）。前と後を同じ引数で回す。
+- cpop_s は同じ関数を通る（route_cols だけ違う）＝同じ許しが cpop_s にも効く。別の規則は足さない。
+
+[1] 線の種類
+- 道具の線（台本だけ）＝z の線の形。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- .cs 0 行・試験（C#）0 行・ident.cfg と ident.sh 0 行。浮動小数の順序が変わる箇所：無い。
+- フルスイート・ident・腕は回さない。回すのは台本の試験と走査の番人（pob_filter scan・隔離ビルド D:/PoB_work/c170zi_work/scan/art）。
+- この合流の腕 Z は main の ident_check で判定する。この線の許しは次の合流から効く（判定の道具を、自分が入る合流で使わない）。
+
+[2] 触る物・項ごとに 1 コミット
+1. この事前登録。
+2. scripts/instruments/ident/ident_check.py：_cearn_map（同じ番号の書き換えの行の組を控える）・新しい _cearn_sameline・_cearn_same_rows の〈同じ字〉の枝・呼び手 2 か所の札（許した欄が 1 以上の時だけ字を足す）。
+   今の形：同じ字の経路でも、基準の木のその行が写せない（字が変わった・動いた）なら不一致。
+   新しい形：同じ字の経路 F.cs:L:種類:… で、次の全てが成り立つ時だけ許す。
+     (i)   difflib の書き換えの塊（replace）が基準の側と測る木の側で同じ行数で、同じ番号から始まる＝基準の L 行と測る木の L 行が位置で組になる。
+     (ii)  2 本の行のコードの字（_code_key＝行末の注を除く）から拾った入口の呼び（上の 6 本の名＋開き括弧）の多重集合が同じで、空でない。
+     (iii) その多重集合に、経路の種類が書きうる入口が 1 本以上ある（[0] の表）。
+     (iv)  どちらの行も _KEY_SKIP（/*・逐語・生・補間の文字列）を含まない（字句を 1 行で読み切れない行は保守の側）。
+   保守の側は崩さない：行が別の番号へ動いた（写像で L→L′≠L）・行が消えた・塊の行数が違う・呼びが別の入口へ変わった・呼びの数が変わった・呼びが無い、は今までどおり不一致。
+   違う字の経路（行が動いた＝写して比べる枝）は触らない。字が変わり、かつ番号も動いた行は今までどおり不一致（申し送り）。
+   戻り値の形（一致か・写した欄・増えた列）は変えない（試験が差し替える形を保つ）。許した欄の数は CEARN['sameline'] に置き、札に〈同じ行の中の直し N 欄〉と足す。
+   読み手（dbdb39002 の grep・cearn_same_but_location／_cearn_same_rows／_cearn_map／_cearn_remap）：scripts/instruments の 12 本（ident_check.py・c67id/cearn_rule_test.py・c70gt/test_ident_display853.py・c82it/cearn_known_test.py・m1116 の 3 本・m1523/dry_cearn.py・m852 の 2 本・m933 の 2 本）。SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame に読み手は無い（Python の台本）。
+3. 新しい試験 scripts/instruments/c170zi/test_cearn_sameline.py（使い捨ての git の木と小さな cearn_s の 2 表を試験の中で置く）。
+4. 記録 measurements/m1527_20261202.txt と m1527_20261202/（前と後の試験の出力・mutation.txt・scan）。
+- 他の線との重なり：無い。ident_check.py を持つのはこの線だけ（rc＝Diplomacy ほか・vd＝Simulation.cs :2300〜:2315 ほか・g8＝p02 ほか）。
+
+[3] 足す試験と突然変異
+- 試験の件（期待値は盤面から手で書く＝道具の関数から作らない）
+  (a)  同じ入口の呼び（TakeGold 1 本）を残して同じ行の別の文を消した → 一致（写した欄 0・sameline 欄 ＞0）
+  (a2) 同じ形で、別のファイルの行ずれ（写して一致）と同じ表に同居 → 一致（held_gr の組み合わせ）
+  (b)  呼びを別の入口へ変えた（TakeGold → GiveGold）→ 不一致
+  (c)  呼びの数が変わった（TakeGold 1 本 → 2 本）→ 不一致
+  (d)  字が変わり、行も別の番号へ動いた（上に 1 行足した）→ 不一致（保守の側）
+  (e)  呼びは同じだが経路の種類が書けない入口（種類 carryIn の経路の行に TakeGold）→ 不一致
+  (f)  入口の呼びが無い行の字だけが変わった行を指す同じ字の経路 → 不一致
+  (g)  行末の注の中にだけ呼びが残る（コードの呼びは消えた）→ 不一致
+- 突然変異（使い捨ての写しの ident_check.py に当てる・どの件で赤かを先に書く）
+  μ1 許しを〈行の字が変われば常に許す〉へ広げる → (b)(c)(e)(f)(g) が赤（(b) が要）
+  μ2 許しを外す → (a)(a2) が赤
+  μ3 呼びの数の比べを外す（集合で比べる）→ (c) が赤
+  μ4 種類と入口の表の確かめを外す → (e) が赤
+  μ5 同じ番号の組の条件を外す（塊の中の位置だけで組む）→ (d) が赤
+- 走査の番人（㉘）：.cs に触れない＝工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表はどれも動かない。書き換える件数の予言（㉑）0。
+
+[4] 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）
+- --tests-delta 0。--grown-ok・--added-tables・--cost-allow は無し。
+- 素の 5 種・計器つき 10 種が m1515 と名乗り行を除いて全行一致。計器や表示の台帳には触れない。
+
+[5] 門
+- 新しい試験が GATEOK。既にある 3 本（c67id・c82it・m852）と m1116/codekey_test.py の出力が前と後で同じ。突然変異が [3] の表のとおりに赤。
+- 走査の番人が緑。合流の腕 Z が〈判定: 恒等〉なら採る。

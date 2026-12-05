@@ -209,8 +209,6 @@ public class GoodIdGuardTests
     [
         ("PriceOfBread.SimCore/Simulation.cs", "home.Markets[0]", 1, "Snapshot の既定（玩具の世界の食料＝0）。実世界では直後の主食探しが上書きする（監査 G03#4 の是正済み）"),
         ("PriceOfBread.SimCore/Simulation.cs", "home.Markets[1]", 1, "TurnSnapshot.ManufPrice＝読み手の無い欄（玩具の世界の工業品＝1・実世界では石炭を読む）＝死んだ欄（00一覧 00-R2 の報告に記録）"),
-        ("PriceOfBread.Runner/Program.cs", "new[] { 8, 40, 120, 240, 400 }", 1, "診断の掃引に使う四半期の並び（財ではない）"),
-        ("PriceOfBread.Runner/Program.cs", "watch = [5, 2, 6, 3, 4, 1]", 1, "chaintrace＝連鎖の玩具の世界（ScenarioKind.ProductionChain）の財の番号（木5・木材2・鉄鉱石6・鉄3・鉄鋼4・家具1）＝Catalog の財の番号ではない"),
     ];
 
     /// <summary>玩具の世界（Simulation.cs の「◆玩具の世界ここから／ここまで」の間＝単一州の最小シナリオ）の中だけで許す物。財の番号がシナリオの中だけの番号で、Catalog の財の番号ではない。
@@ -343,7 +341,7 @@ public class GoodIdGuardTests
         ("辞書・組の初期化子 { n, \"名前\" }", new Regex(@"(?:\{|(?<![\w)\]>])\()\s*\d+\s*,\s*""""")),   // 直前が識別子の ( は呼び出し（MkPop(0, "貴族", …) など＝階級の番号）であって組ではない
         ("GoodDef の直書き new(n, \"名前\"", new Regex(@"\bnew\s*\(\s*\d+\s*,\s*""""")),
         ("財を引数に取る呼び出し", new Regex(@"\b(?:BuildFactory|CanBuildFactory|CanSellFactory|SellFactory|FindFactory|SetStateTarget|SetSubsidyRate|SetSubsidy|CanSubsidize|OutputOf|PaySales|GoodOf)\([^,()]*,\s*\d+\s*[,)]")),
-        ("財を引数に取る呼び出し（先頭）", new Regex(@"\b(?:SelectProdGood|SetFactoryTarget|NationFactoryUnits|WeatherExposure|IsMineral|IsColonial|RgoBoosterGoods|RgoFacilityName|WearRatePerMonthOf|DurabilityOf|UseOf|TransportWeight|FactorySpec|ServiceRefPrice|AdvLaborPerOutput|IsRefrigerable|IsScarceMineral|TradeBiasOf)\(\s*\d+\s*[,)]")),
+        ("財を引数に取る呼び出し（先頭）", new Regex(@"\b(?:SelectProdGood|SetFactoryTarget|NationFactoryUnits|WeatherExposure|IsMineral|IsColonial|RgoBoosterGoods|RgoFacilityName|WearRatePerMonthOf|DurabilityOf|UseOf|TransportWeight|FactorySpec|ServiceRefPrice|AdvLaborPerOutput|LaborPerOutputOf|FarmLaborPerOutputOf|IsRefrigerable|IsScarceMineral|TradeBiasOf)\(\s*\d+\s*[,)]")),
         ("名前つき引数 good: n", new Regex(@"\b(?:goodId|good|gid|goodIdx)\s*:\s*\d+\b")),
         ("無名の整数の配列", new Regex(@"\bnew\s*(?:int)?\s*\[\s*\]\s*\{\s*\d+\s*(?:,\s*\d+\s*)*\}")),
         ("foreach (… in [整数の並び])", new Regex(@"\bin\s+\[\s*\d+\s*(?:,\s*\d+\s*)*\]")),

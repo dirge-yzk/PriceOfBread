@@ -52,11 +52,13 @@
 `````
 
 ## §10　形=trail　元の行=198-198　次のメンバー=LaborWeightsByPower
+- (1521) c169g7：焼き込み＝今の行は `cl.ClrWW += …;`（旗 LaborWeightsByPower の条件を消した）。下の注は消す前の字。
 `````text
 // ★(1037) 子の実効の重み（旗 0 は読まない）
 `````
 
 ## §11　形=trail　元の行=239-239　次のメンバー=childWork
+- (1521) c169g7：焼き込み＝今の行は `double childWork = cl.ClrW > 0 ? cl.ClrWW / cl.ClrW : c.ChildWorkFactor;`（旗の条件を消した・分母 0 の側の ChildWorkFactor は残る）。下の注は消す前の字。
 `````text
 // ★(1037) 旗 0 は ChildWorkFactor をそのまま（pop_s は全行一致）・旗が正は階級の子の実効の重み
 `````

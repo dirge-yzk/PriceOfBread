@@ -1,0 +1,7 @@
+(1505) 合流（波165）の置き場（2026-12-01・書き手 Opus 5.5）
+- INSRAW＝D:/PoB_work/keep_1505/base_ins（採る木 31c0f40fa の腕 Z2 の計器つき 10 種の全表 1900 本・clsflow_s は末尾 4 列つき・keepsum は measurements/m1505_20261201/keepsum_insraw1505.tsv・35GB）。
+- KEEPNULL＝E:/PoB_work/keep_1487（n1・a11・95 表＝measurements/m1487_20261201/s11_tables.txt）のまま。
+- 基準の成績表（B5・B10INS・MON・NG_BASE）は m1487 のまま。
+- 保留の線 c165lk の腕の生＝E:/PoB_work/keep_1505_rej/lkM_ins（M・種 1〜10・全表 1900 本）・lkS11_ins（S11・種 11〜20・100 表 993 本）。要約は keepsum_rej_lkM_ins.tsv・keepsum_rej_lkS11_ins.tsv。成績表と読みは measurements/m1505_20261201/rej_lk/。
+- 腕 Z（lk の旗 0 を含む木 e12626599）の全表の生は keepsum（keepsum_z_lkflag0_ins.tsv）の後に消した。
+- 古い keep：D:/PoB_work/keep_1495・D:/PoB_work/keep_1500・E:/PoB_work/keep_1482_rej・E:/PoB_work/keep_1487 は残した（消すのは作者のセッション）。

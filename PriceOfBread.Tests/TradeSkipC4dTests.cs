@@ -41,19 +41,19 @@ public class TradeSkipC4dTests
         var a = Acc();
         a.GoodBegin(0);   // Repick は売り手の表を読まない（Scan が売り手の表を引くので表は空）
         a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0, null);
-        // r＝4（rpT＝4・unitA＝1）：xPrice＝100·4−20＝380・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175（access 1）
+        // r＝4（rpT＝4・unitA＝1）：xPrice＝10＋100·4−20−15＝375（(1577) 旗 TradeBuyFillsStockGap の焼き込みで TS−S の項が入った）・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175（access 1）
         a.Repick(Mk(10, 100, 20, 0, 15), 1.0, 2.0, 2.0, 1.0, 1.0, Eps);
         Assert.Equal(1, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(1, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(75.0, a.D[4]); Assert.Equal(175.0, a.D[5]);
-        // r＝0.5（unitA＝8）・S＝5：xPrice＝100·0.5−20＝30・xNeed＝85・xNeedB＝10＋70.71−25＝55.7 → どちらも 30（統制の行・差 0）
+        // r＝0.5（unitA＝8）・S＝5：xPrice＝10＋100·0.5−20−5＝35・xNeed＝85・xNeedB＝10＋70.71−25＝55.7 → どちらも 35（統制の行・差 0）
         a.Repick(Mk(10, 100, 20, 0, 5), 1.0, 2.0, 2.0, 1.0, 8.0, Eps);
         Assert.Equal(2, At(a, Instruments.TsCol.RpIter));
         Assert.Equal(1, At(a, Instruments.TsCol.RpDiff));
         Assert.Equal(1, At(a, Instruments.TsCol.RpCtrl));
         Assert.Equal(0, At(a, Instruments.TsCol.RpCtrlDiff));
-        Assert.Equal(75.0 + 30.0, a.D[4], 9); Assert.Equal(175.0 + 30.0, a.D[5], 9);
+        Assert.Equal(75.0 + 35.0, a.D[4], 9); Assert.Equal(175.0 + 35.0, a.D[5], 9);
         // r＝4 で S−I＜TS（S＝5）：xNeed＝85・xNeedB＝185 → 差あり。r＞1 なので統制の行に数えない（M5＝r≦1 の判定を外す突然変異を T2 で赤にする）
         a.Repick(Mk(10, 100, 20, 0, 5), 1.0, 2.0, 2.0, 1.0, 1.0, Eps);
         Assert.Equal(3, At(a, Instruments.TsCol.RpIter));
@@ -137,7 +137,7 @@ public class TradeSkipC4dTests
             Assert.True(xo >= 0 && xb >= 0);
 
             var sl = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"sellr_s{Seed}.tsv"));
-            var sh = sl[0].Split('\t'); Assert.Equal("rentRMul", sh[^1]);
+            var sh = sl[0].Split('\t'); foreach (var hn in new[] { "rentR", "rentRMul", "price", "inputPricePerUnit" }) Assert.True(Array.IndexOf(sh, hn) >= 0, "列が無い " + hn);   // (1392) 列は位置でなく列名で引く
             int ri = Array.IndexOf(sh, "rentR"), mi = Array.IndexOf(sh, "rentRMul"); int neg = 0, n = 0;
             foreach (var l in sl.Skip(1))
             {
@@ -167,16 +167,15 @@ public class TradeSkipC4dTests
     [InlineData(ScenarioKind.FullChain)]
     public void 台帳の労働の重みの走査は旗1で州の生産者の数だけ旗0で0(ScenarioKind kind)
     {
-        long Cost(double flag, out int producers)
+        long Cost(out int producers)
         {
-            var c = new Coefficients { LaborWeightsByPower = flag };
+            var c = new Coefficients();   // (1521) 旗 LaborWeightsByPower は焼き込んだ＝走査は常に回る
             var s = new Simulation(new Scenario { Seed = 1, Kind = kind, Coef = c }, new NullAgent());
             producers = 0; foreach (var r in s.World.Regions) producers += r.Producers.Count;
             for (int d = 0; d < 30; d++) s.StepDay();
             return s.World.Cost[CostLedger.LaborPowerScans];
         }
-        Assert.Equal(0L, Cost(0, out _));
-        long n = Cost(1, out int total);
+        long n = Cost(out int total);
         Assert.True(total > 0);
         Assert.Equal((long)total, n);
     }

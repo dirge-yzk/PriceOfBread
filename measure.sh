@@ -25,6 +25,23 @@ set -u
 export PYTHONUTF8=1                 # このハーネスから呼ぶ補助スクリプト（将来含む）が黙って化けないように
 export DOTNET_CLI_UI_LANGUAGE=ja    # dotnet の診断メッセージを固定（環境差でログの語が変わらない）
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+# ★2026-11-28（指紋の穴ふさぎ）：SOURCE-HASH の元＝ソースの種類（.cs・.json・.axaml・.csproj・.slnx）＋**csproj の EmbeddedResource が指す実体**
+#   （landmask.bin・landmask_land.bin など＝今まで指紋の外にあり、1 バイト変えても SOURCE-HASH が動かなかった）。埋め込みの道は csproj から読む＝将来増やしても漏れない。
+#   引数＝木の根（既定＝この台本のある木）。--src-manifest <木> で単独に呼べる（ident.sh の測る木の指紋・tools/srchash_selftest.sh が使う）。
+src_manifest() {
+  local d="${1:-$SRC_DIR}"
+  ( cd "$d" || exit 1
+    PR=( \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune )
+    { find . "${PR[@]}" -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print
+      find . "${PR[@]}" -o -type f -name '*.csproj' -print | while IFS= read -r cp; do
+        cdir="$(dirname "$cp")"
+        grep -E '<EmbeddedResource[[:space:]]' "$cp" | grep -oE 'Include="[^"]+"' | cut -d'"' -f2 | tr '\134' '/' | while IFS= read -r inc; do
+          compgen -G "$cdir/$inc" 2>/dev/null || true
+        done
+      done | grep -v -E '/(bin|obj)/'
+    } | while IFS= read -r f; do [ -f "$f" ] && echo "$f"; done | sort -u | xargs sha256sum )
+}
+if [ "${1:-}" = "--src-manifest" ]; then src_manifest "${2:-$SRC_DIR}"; exit $?; fi
 OUT="${1:?出力パスを指定してください}"; shift
 # ★2026-09-30（高速化の段 S4）：探索の腕は5種・採否を決める1本は10種。selfplay-batch の種の数は Runner の引数か SEEDS（既定10）で渡す
 #   （旧＝種の数を書かないと Runner の既定の30種）。⚠ 引数と SEEDS が食い違えば止める＝10種と5種の帯を取り違えない。
@@ -54,10 +71,6 @@ fi
 #   使わない＝RUN_TESTS=1（テストは回す）・POB_TIME（時間を印字＝揺れる）・selfplay-batch 以外。⚠置き場は自分で片付ける（計器つきの1本は 4GB 前後・作業フォルダとハードリンクで共有）。
 CACHE_KEY=""
 CACHE_DIR="${MEASURE_CACHE_DIR:-/d/PoB_work/measure_cache}"
-src_manifest() {   # 作業ツリーから SOURCE-HASH の元を作る（写した後と同じ値＝除く名前を prune する・SNAP_REUSE と共用）
-  ( cd "$SRC_DIR" && find . \( -name bin -o -name obj -o -name docs -o -name dist -o -name .vs -o -name .git -o -name measurements -o -name uishot \) -prune \
-      -o -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) -print | sort | xargs sha256sum )
-}
 if [ "${MEASURE_CACHE:-0}" = "1" ] && [ "${1:-}" = "selfplay-batch" ] && [ "${RUN_TESTS:-0}" != "1" ] && [ -z "${POB_TIME:-}" ]; then
   CHASH=$(src_manifest | sha256sum | cut -c1-16)
   CINPUTS=$( cd "$SRC_DIR" && find PriceOfBread.SimCore PriceOfBread.Runner \( -name bin -o -name obj \) -prune -o -type f -print | sort | xargs sha256sum | sha256sum | cut -c1-16 )
@@ -100,6 +113,90 @@ SNAP_OWNED=0
 if [ -z "${SNAP_DIR:-}" ]; then SNAP_OWNED=1; fi
 SNAP="${SNAP_DIR:-${TMPDIR:-/c/Users/$USERNAME/AppData/Local/Temp}/claude/pob-measure-snap-$$}"
 
+# ★2026-11-28（snap の錠）：SNAP_DIR を渡された走り（呼び手のもの）は、snap ごとの錠 "$SNAP.lock"（mkdir の成否で取る＝原子的）で守る。
+#   旧＝2本が同時に .built_hash の無い snap を見ると両方が rm -rf して写す／走っている腕の写しを別の木の 1 本が rm -rf していた。
+#   錠の中身＝hash（取った木の指紋）・owner（作った走りの PID）・users/<PID>（今この snap を使っている走り＝生きている物だけ数える）・ready（複製とビルドが終わった印）。
+#   錠が取れないとき：①使っている走りが全て死んでいる＝古い錠＝片づけて取り直す（片づけた旨を 1 行出す）②指紋が違い使い手が生きている＝**黙って消さず拒む**（終了コード 1）
+#   ③指紋が同じ＝ready を待って写しとビルドを使い回す（SNAP_REUSE の印は要らない＝待った走りは必ず使い回す）。作った走りが ready 前に死んだら、先に mkdir rebuild に勝った 1 本が作り直す。
+#   終わるとき（正常も異常も EXIT）：自分の users を消し、生きた使い手が残らなければ錠を消す。写し本体は消さない（呼び手のもの）。
+#   RUN_TESTS=1 は .built_hash を書かない（スライスの全体ビルド）＝同じ snap を生きた別の走りが使っている間は共有せず拒む。
+#   待ちは SNAP_LOCK_WAIT_S（既定 3600 秒）まで・間隔は SNAP_LOCK_POLL_S（既定 2 秒）。
+SNAP_LOCK=""; SNAP_ROLE=""
+snap_pause() { powershell.exe -NoProfile -Command "Start-Sleep -Milliseconds $(( ${1:-2} * 1000 ))" > /dev/null 2>&1 || true; }
+snap_lock_live_users() { local f n=0; for f in "$SNAP_LOCK"/users/*; do [ -e "$f" ] || continue; if kill -0 "$(basename "$f")" 2>/dev/null; then n=$((n+1)); fi; done; echo "$n"; }
+# ★2026-11-28（錠の窓を閉じる）：錠の状態を変える所（作る・古い錠の片づけ・待ち手の登録と指紋の読み・終わりの解放）は、短く持つ門 "$SNAP.gate"（mkdir）の中で行う＝
+#   〈使い手 0 を見た〉と〈片づけ〉の間・〈登録〉と〈解放〉の間に他の走りが入れない。待ち（ready を待つ・ビルドの間）は門の外。門の持ち主が死んだ（約 10 回待っても動かない）ときだけ
+#   mv で別の名へ動かして外す（動かした物の持ち主の PID が見た死んだ PID と違えば＝生きた門を動かした＝戻す）。snap_hook は確かめ用（POB_SNAP_HOOK=<名> で POB_SNAP_HOOK_S 秒止まる）。
+snap_hook() { if [ "${POB_SNAP_HOOK:-}" = "$1" ]; then snap_pause "${POB_SNAP_HOOK_S:-3}"; fi; }
+SNAP_GATE_HELD=0
+snap_gate_enter() {
+  local g="$SNAP.gate" n=0 ne=0 gw=0 p gcap="${SNAP_GATE_WAIT_S:-600}"
+  while :; do
+    if mkdir "$g" 2>/dev/null; then echo "$$" > "$g/pid"; SNAP_GATE_HELD=1; snap_hook gate; return 0; fi
+    p=$(cat "$g/pid" 2>/dev/null); n=$((n+1)); gw=$((gw+1))
+    if [ -z "$p" ]; then ne=$((ne+1)); else ne=0; fi   # 空の pid＝書きかけの門かもしれない＝死んだとは見ず、続けて 3 回空のときだけ古いと見る
+    if { [ -n "$p" ] && [ "$n" -ge 10 ] && ! kill -0 "$p" 2>/dev/null; } || [ "$ne" -ge 3 ]; then
+      if mv "$g" "$g.dead.$$" 2>/dev/null; then
+        if [ "$(cat "$g.dead.$$/pid" 2>/dev/null)" = "$p" ]; then rm -rf "$g.dead.$$"; echo "[snap 錠] 古い門を片づけた（持ち主 PID ${p:-なし}＝死んでいる）"
+        elif [ ! -e "$g" ]; then mv "$g.dead.$$" "$g" 2>/dev/null; else rm -rf "$g.dead.$$"; fi
+      fi
+      n=0; ne=0
+    fi
+    if [ "$gw" -ge "$gcap" ]; then echo "!! snap の門が ${gcap} 秒開かない＝止める（$g・持ち主 PID ${p:-なし}）"; exit 1; fi
+    snap_pause 1
+  done
+}
+snap_gate_leave() { if [ "$SNAP_GATE_HELD" = "1" ]; then SNAP_GATE_HELD=0; [ "$(cat "$SNAP.gate/pid" 2>/dev/null)" = "$$" ] && rm -rf "$SNAP.gate"; fi; return 0; }
+snap_lock_release() {
+  [ -n "$SNAP_LOCK" ] || { snap_gate_leave; return 0; }
+  [ "$SNAP_GATE_HELD" = "1" ] || snap_gate_enter
+  rm -f "$SNAP_LOCK/users/$$" 2>/dev/null
+  snap_hook release
+  if [ "$(snap_lock_live_users)" = "0" ]; then rm -rf "$SNAP_LOCK" 2>/dev/null; fi
+  snap_gate_leave
+}
+snap_lock_acquire() {
+  local lock="$SNAP.lock" lh h waited=0 cap="${SNAP_LOCK_WAIT_S:-3600}" poll="${SNAP_LOCK_POLL_S:-2}"
+  lh=$(src_manifest | sha256sum | cut -c1-16)
+  mkdir -p "$(dirname "$SNAP")" || exit 1
+  while :; do
+    snap_gate_enter
+    SNAP_LOCK="$lock"
+    if [ -d "$lock" ] && { [ ! -f "$lock/hash" ] || [ "$(snap_lock_live_users)" = "0" ]; }; then   # 古い錠（使い手が全員死んでいる／hash を書く前に死んだ）＝門の中で片づける
+      snap_hook cleanup
+      echo "[snap 錠] 古い錠を片づけた（$lock・持ち主 PID $(cat "$lock/owner" 2>/dev/null)・指紋 $(cat "$lock/hash" 2>/dev/null)＝生きた使い手なし）"
+      mv "$lock" "$lock.dead.$$" 2>/dev/null; rm -rf "$lock.dead.$$"
+    fi
+    if mkdir "$lock" 2>/dev/null; then
+      mkdir "$lock/users"; echo "$lh" > "$lock/hash"; echo "$$" > "$lock/owner"; echo "$$" > "$lock/users/$$"
+      SNAP_ROLE=creator; snap_gate_leave; return 0
+    fi
+    h=$(cat "$lock/hash" 2>/dev/null)
+    if [ "$h" != "$lh" ]; then
+      SNAP_LOCK=""; snap_gate_leave
+      echo "!! snap が別の木で使用中＝拒む（$SNAP・使用中の指紋 $h・この走りの指紋 $lh・持ち主 PID $(cat "$lock/owner" 2>/dev/null)）。別の SNAP_DIR を渡すか、使い手の終了を待つ"; exit 1
+    fi
+    if [ "${RUN_TESTS:-0}" = "1" ]; then SNAP_LOCK=""; snap_gate_leave; echo "!! RUN_TESTS=1 は生きた別の走りが使っている snap を共有できない＝拒む（$SNAP）"; exit 1; fi
+    # 同じ指紋＝門の中で使い手に加わる（指紋は登録の後に読み直さない＝門の中で読んだ物が今の錠）。ready は門の外で待つ
+    snap_hook register
+    mkdir -p "$lock/users"; echo "$$" > "$lock/users/$$"; snap_gate_leave
+    echo "[snap 錠] 同じ木（$lh）の走りが作っている＝作り終わりを待って使い回す（$SNAP）"
+    while :; do
+      if [ -f "$lock/ready" ] && [ "$(cat "$SNAP/.built_hash" 2>/dev/null)" = "$lh" ]; then SNAP_REUSE=1; SNAP_ROLE=waiter; return 0; fi
+      if [ -f "$lock/ready" ]; then echo "!! 作り終わった snap に同じ指紋の印が無い（テスト込みの全体ビルド）＝使い回せない・拒む（$SNAP）"; exit 1; fi
+      if ! kill -0 "$(cat "$lock/owner" 2>/dev/null)" 2>/dev/null; then   # 作った走りが ready 前に死んだ＝1 本だけが作り直す
+        snap_hook afterready
+        if mkdir "$lock/rebuild" 2>/dev/null; then
+          if [ -f "$lock/ready" ]; then rmdir "$lock/rebuild" 2>/dev/null; continue; fi   # 役を取った後・消す前に ready を読み直す（作り手が置いて終わった直後なら使い回す）
+          echo "[snap 錠] 作った走りが作り終わる前に死んだ＝この走りが作り直す"; SNAP_ROLE=creator; echo "$$" > "$lock/owner"; return 0; fi
+      fi
+      if [ "$waited" -ge "$cap" ]; then echo "!! snap の作り終わりを ${cap} 秒待ったが来ない＝止める（$SNAP）"; exit 1; fi
+      snap_pause "$poll"; waited=$((waited+poll))
+    done
+  done
+}
+if [ "$SNAP_OWNED" = "0" ]; then trap snap_lock_release EXIT; snap_lock_acquire; fi
+
 # ★2026-10-17（開発の高速化）：SNAP_REUSE=1 と SNAP_DIR＝同じ木の写しとビルドを使い回す。作業ツリーから直接求めた SOURCE-HASH（写した後と同じ値になる
 #   ＝除く名前を prune する）が、その写しのビルドの印 .built_hash と同じで、Runner の dll があれば、複製とビルドを飛ばす（隔離は保つ＝測るのは写しの dll）。
 #   MEASURE_BUILD_ONLY=1＝複製とビルドだけして終わる（同じ木で成績表を2本同時に回すとき：先にこれで1回ビルドし、2本を SNAP_REUSE=1 で起こす）。
@@ -125,8 +222,7 @@ tar -cf - -C "$SRC_DIR" --exclude=bin --exclude=obj --exclude=docs --exclude=dis
   | tar -xf - -C "$SNAP" || exit 1
 
 echo "[2/4] ソースのマニフェストを作成"
-( cd "$SNAP" && find . -type f \( -name '*.cs' -o -name '*.json' -o -name '*.axaml' -o -name '*.csproj' -o -name '*.slnx' \) \
-    -not -path './obj/*' -not -path './bin/*' | sort | xargs sha256sum ) > "$OUT.manifest.tmp" || exit 1
+src_manifest "$SNAP" > "$OUT.manifest.tmp" || exit 1
 HASH=$(sha256sum < "$OUT.manifest.tmp" | cut -c1-16)
 { echo "SOURCE-HASH: $HASH"; echo "FILES: $(wc -l < "$OUT.manifest.tmp")"; echo "RUN: $*$RUN_NOTE"; echo "---"; cat "$OUT.manifest.tmp"; } > "$OUT.manifest"
 rm -f "$OUT.manifest.tmp"
@@ -140,6 +236,7 @@ BUILD_TARGET="$SNAP/PriceOfBread.slnx"
 [ "${PIPESTATUS[0]}" = "0" ] || { echo "!! ビルド失敗＝測定を中止"; exit 1; }
 [ "${RUN_TESTS:-0}" = "1" ] || echo "$HASH" > "$SNAP/.built_hash"   # SNAP_REUSE の印（Runner だけのビルドのとき）
 fi
+[ "$SNAP_ROLE" = "creator" ] && [ -n "$SNAP_LOCK" ] && touch "$SNAP_LOCK/ready"   # 複製とビルドが終わった印（待っている同じ木の走りが使い回しに入る）
 if [ "${MEASURE_BUILD_ONLY:-0}" = "1" ]; then echo "      MEASURE_BUILD_ONLY：複製とビルドだけで終える（$SNAP・SOURCE-HASH=$HASH）"; exit 0; fi
 
 # テストも隔離側で回す（--test を付けたとき）。作業ツリーで dotnet test を叩くと testhost が

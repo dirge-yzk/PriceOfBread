@@ -234,21 +234,10 @@ public static class PopTables
         return [(RuleStateName, dom), (RuleLocalName, loc), (RuleForeignName, foreign), (RuleUngovernedName, ungov)];
     }
 
-    /// <summary>州の主食の作柄＝州の収穫係数×緯度帯の天候×主食の作物の健全度（主食ごとの実産出で重みづけ）。主食の産出が無い州は天候だけ。</summary>
-    private static double CropFill(Region rg)
-    {
-        double outSum = 0, healthSum = 0;
-        foreach (var g in rg.Goods)
-        {
-            if (g.Tier != GoodTier.Staple) continue;
-            double o = rg.Markets[g.Id].LastProduced;
-            if (!(o > 0)) continue;
-            outSum += o; healthSum += o * (rg.CropHealth is { } ch && g.Id < ch.Length ? ch[g.Id] : 1.0);
-        }
-        return rg.HarvestFactor * rg.WeatherBandFactor * (outSum > 0 ? healthSum / outSum : 1.0);
-    }
+    /// <summary>州の主食の作柄＝州の収穫係数×緯度帯の天候（作物の病気は本体から消えた＝main (1413)）。</summary>
+    private static double CropFill(Region rg) => rg.HarvestFactor * rg.WeatherBandFactor;
 
-    /// <summary>国の作柄（豊凶×緯度帯の天候×主食の作物の健全度）。州ごとに持つ値ではなく国の値の写しなので、州の表の列にせず国の 1 行で出す＝人口で重みづけた州の平均。</summary>
+    /// <summary>国の作柄（豊凶×緯度帯の天候）。州ごとに持つ値ではなく国の値の写しなので、州の表の列にせず国の 1 行で出す＝人口で重みづけた州の平均。</summary>
     public static double NationCropFill(World w)
     {
         double sum = 0, size = 0;

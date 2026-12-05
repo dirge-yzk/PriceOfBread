@@ -10,10 +10,8 @@ public static class Fiscal
     {
         if (!w.FiscalEnabled) return;
         double payRate = w.FiscalFundingRatio.Value;
-        bool underLimit = w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+        bool underLimit = InterestUnderLimit(w, c);
         double gdp = w.GdpPerMonth.Value, nominalGdp = w.NominalOf(gdp);
-
-
 
         double revenue = 0;
         Instruments.LandsaleStep(w);
@@ -44,7 +42,7 @@ public static class Fiscal
             double tax = asd.Total;
             double kInc = asd.Income, kProg = asd.Progressive, kPoll = asd.Poll, kLand = asd.Land;
             if (c.PrivilegeLedgerEnabled > 0 && privBase < 1.0)
-                Privileges.Record(w, Privileges.TaxExemption, (w.TaxRate.Value * Math.Max(0, p.LastEarnedPerMonth.Value) * consent + w.LandTax * Math.Max(0, LandTaxBase(c, p).Value)) * (1.0 - privBase));
+                Privileges.Record(w, Privileges.TaxExemption, (w.TaxRate.Value * Math.Max(0, p.LastEarnedPerMonth.Value) * consent + w.LandTax * Math.Max(0, LandTaxBase(p).Value)) * (1.0 - privBase));
             double cut = 0; Pop? lord = null;
             {
                 double full = tax;
@@ -55,7 +53,7 @@ public static class Fiscal
             double claims = tax + cut + tithe;
             if (!(claims > 0)) continue;
             double rp = PayRate(p, claims);
-            if (rp < 1.0 && kLand > 0 && c.LandShareTaxSale > 0) (landSales ??= []).Add((pi, kLand * ruleMul[pi] * (1.0 - rp)));
+            if (rp < 1.0 && kLand > 0) (landSales ??= []).Add((pi, kLand * ruleMul[pi] * (1.0 - rp)));
             tax *= rp; cut *= rp; tithe *= rp;
             { double f = ruleMul[pi] * rp; paidInc += kInc * f; paidProg += kProg * f; paidPoll += kPoll * f; paidLand += kLand * f; }
             if (lord is not null && cut > 0)
@@ -98,7 +96,7 @@ public static class Fiscal
         if (Instruments.On) Instruments.Revenue(w, revenue, indirectRevenue);
         w.LastRevenuePerMonth = new MoneyPerMonth(budgetBase); w.LastInterestPerMonth = new MoneyPerMonth(interest);
         w.LastAdminClaimPerMonth = new MoneyPerMonth(adminClaim);
-        w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : w.FiscalCapacityPerMonth.Value + c.FiscalCapacitySmoothing * (surplus - w.FiscalCapacityPerMonth.Value));
+        w.FiscalCapacityPerMonth = new MoneyPerMonth(w.FiscalCapacityPerMonth.Value < 1e-9 ? surplus : PoliticalQuantities.Toward(w.FiscalCapacityPerMonth.Value, surplus, c.FiscalCapacitySmoothing));
 
 
         if (w.CurrencyReformCooldown > 0) w.CurrencyReformCooldown--;
@@ -133,7 +131,7 @@ public static class Fiscal
                 w.Explain?.Add("Legitimacy", "通貨改革(預金を焼いて記憶を消す)", w.Legitimacy - legBefore);
                 w.GoldParity = parity;
                 w.CurrencyReformCooldown = c.CurrencyReformCooldownMonths;
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}が通貨改革（新平価{parity:F2}・焼却{burn:F0}）");
+                w.LogAdd(EventForm.CurrencyReform, w.Year, [EventRef.Actor(w.SelfPower)], parity, burn);
             }
         }
 
@@ -168,10 +166,13 @@ public static class Fiscal
         if (w.GovDebt.Value > 1e-9 && payRate >= 1 && spare > 0 && !w.WarmupFrozen)
         {
             double floorRepay = Math.Min(w.GovDebt.Value * c.BondRepayFracPerMonth.Value, spare);
-            double excess = w.Treasury.Value - UtilityAgent.OpulenceLineOf(w);
-            if (!(excess > 0)) excess = 0;
-            double repay = Math.Min(w.GovDebt.Value, Math.Min(spare, Math.Max(floorRepay, excess)));
-            if (Instruments.On) Instruments.FsxRepay(w, floorRepay, repay, excess);
+            double repay = Math.Min(w.GovDebt.Value, floorRepay);   // 返済は床（残高×BondRepayFracPerMonth・余剰で頭打ち）だけ。豊かさの線の上の余りでは返さない（余りは国庫に残り減税と歳出の読み手へ）
+            if (Instruments.On)   // 計器の fsx_s の excessWouldSum 専用（旧の規則なら余りで返した額＝計器の列として残す・計器の無い走りでは求めない）
+            {
+                double excess = w.Treasury.Value - UtilityAgent.OpulenceLineOf(w);
+                if (!(excess > 0)) excess = 0;
+                Instruments.FsxRepay(w, floorRepay, repay, excess);
+            }
             double shareNow = PoliticalQuantities.Clamp01(w.ForeignDebt / w.GovDebt);
             double frForeign = repay * shareNow;
             MoneyStock domBefore = w.GovDebt - w.ForeignDebt;
@@ -190,7 +191,7 @@ public static class Fiscal
         }
 
         if (w.BorrowCooldownMonths > 0) w.BorrowCooldownMonths--;
-        // (1284) owes＝不履行の導火線の述語（払えない月・国債あり・利払いが上限の外・助走でない）。旗 ArrearsOnePredicate＞0 は本位の停止の門も同じ述語で、累計と判定の前に置く（C1＋C2）。
+        // owes＝不履行の導火線の述語（払えない月・国債あり・利払いが上限の外・助走でない）。旗 ArrearsOnePredicate＞0 は本位の停止の門も同じ述語で、累計と判定の前に置く（C1＋C2）。
         bool owes = payRate < 1 && w.GovDebt.Value > 1e-9 && !underLimit && !w.WarmupFrozen;
         bool onePredicate = c.ArrearsOnePredicate > 0;
         Instruments.ArrearsMonth(w, c, spare, unopenedRoom);   // 計器（読むだけ）：arrears_s
@@ -210,30 +211,6 @@ public static class Fiscal
         RatioToGdpYear dGdp = gdpDenom > 1e-9 ? Calendar.ToGdpYear(w.GovDebt, gdpPerYear) : (w.GovDebt.Value > 0 ? DebtToGdpYearUnbounded : default);
         if (!(dGdp <= DebtToGdpYearUnbounded)) dGdp = DebtToGdpYearUnbounded;
         if (!onePredicate) MetallicStandardGate(w, c, w.FiscalFundingRatio.Value < c.GoldSuspendMinFundingRatio, broken);
-        // 本位の停止と復帰の門。fundingTrip＝停止の財政の項（旗 0＝r＜GoldSuspendMinFundingRatio・旗 ArrearsOnePredicate＞0＝owes）。法と正貨カバーの項は共通。
-        static void MetallicStandardGate(World w, Coefficients c, bool fundingTrip, bool broken)
-        {
-        if (w.MonetaryEnabled)
-        {
-            double coverage = w.BroadMoney.Value > 1e-9 ? w.BaseMoney / w.BroadMoney : 1.0;
-            if (w.OnGoldStandard)
-            {
-                if (!w.MetallicStandardLaw || fundingTrip || coverage < c.GoldCoverMin.Value)
-                {
-                    w.OnGoldStandard = false; w.GoldStandardSuspendedInCrisis = w.MetallicStandardLaw;
-                    if (w.GoldStandardSuspendedInCrisis)
-                    {
-                        bool coverTrip = coverage < c.GoldCoverMin.Value;
-                        w.GoldSuspensions++; if (coverTrip) w.GoldCoverSuspensions++;
-                        w.LogAdd($"{w.Year} {w.SelfPower?.Name}が兌換停止（金本位から強制離脱・{(coverTrip ? $"正貨準備カバー率{coverage:P0}<{c.GoldCoverMin:P0}" : "財政不足")}）");
-                    }
-                }
-            }
-            else if (w.MetallicStandardLaw && w.FiscalFundingRatio >= c.GoldStandardMinFunding
-                     && coverage >= c.GoldCoverMin.Value * c.GoldRejoinCoverMargin && !broken)
-            { w.OnGoldStandard = true; w.GoldStandardSuspendedInCrisis = false; }
-        }
-        }
         double fisher = Math.Max(c.FisherDeflationFloor, w.ExpectedInflationPerYear.Value) * c.FisherInflationWeight;
         double convDiscount = 1.0 - w.Convertibility * (1.0 - c.GoldStandardRateDiscount);
         double devalSpeed = devalued > 0 ? (gdpDenom > 1e-9 ? Calendar.PerMonthToPerYear(devalued) / gdpDenom : DebtRatioUnbounded) : 0;
@@ -272,27 +249,28 @@ public static class Fiscal
         }
         else w.LastWelfareCostPerMonth = new MoneyPerMonth(0);
 
-        double pensionLevel = w.Pension switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
+        double pensionLevel = InternationalMarket.CornFactor(w.Pension);
         if (pensionLevel > 1e-9)
         {
-            double oldSize = 0; foreach (var p in pops) oldSize += p.Size * p.AgeShare(60, double.PositiveInfinity);
+            // (1575) S06-096 高齢の割合（AgeShare）を 1 回の走査で：高齢の人口の和と、年金の受け手の一覧と重みを同じ環で作る（州の順に足す）
+            var elderly = new List<Pop>(); var elderW = new List<double>();
+            double oldSize = 0, elderSize = 0, reachW = 0;
+            foreach (var rg in w.Regions)
+            {
+                double reach = Politics.RuleReach(rg);
+                foreach (var p in rg.Pops)
+                {
+                    double os = p.AgeShare(60, double.PositiveInfinity);
+                    oldSize += p.Size * os;
+                    if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
+                }
+            }
             double pensionReq = c.PensionCostRatePerMonth * pensionLevel * oldSize;
             double pensionClaim = Math.Min(pensionReq, (c.WelfareRevenueShare * w.FiscalCapacityPerMonth).Value);
             double pensionCost = pensionClaim * payRate;
             w.LastPensionCostPerMonth = new MoneyPerMonth(pensionClaim);
             if (pensionCost > 0)
             {
-                var elderly = new List<Pop>(); var elderW = new List<double>();
-                double elderSize = 0, reachW = 0;
-                foreach (var rg in w.Regions)
-                {
-                    double reach = Politics.RuleReach(rg);
-                    foreach (var p in rg.Pops)
-                    {
-                        double os = p.AgeShare(60, double.PositiveInfinity);
-                        if (os > 1e-9) { elderly.Add(p); elderW.Add(p.Size * os * reach); elderSize += p.Size * os; reachW += p.Size * os * reach; }
-                    }
-                }
                 double reached = elderSize > 1e-9 ? pensionCost * (reachW / elderSize) : 0;
                 if (Instruments.On && reachW > 1e-9)
                 {
@@ -303,6 +281,31 @@ public static class Fiscal
             }
         }
         else w.LastPensionCostPerMonth = new MoneyPerMonth(0);
+    }
+
+        // 本位の停止と復帰の門。fundingTrip＝停止の財政の項（旗 0＝r＜GoldSuspendMinFundingRatio・旗 ArrearsOnePredicate＞0＝owes）。法と正貨カバーの項は共通。
+    private static void MetallicStandardGate(World w, Coefficients c, bool fundingTrip, bool broken)
+    {
+        if (w.MonetaryEnabled)
+        {
+            double coverage = w.SpecieCoverRatio();
+            if (w.OnGoldStandard)
+            {
+                if (!w.MetallicStandardLaw || fundingTrip || coverage < c.GoldCoverMin.Value)
+                {
+                    w.OnGoldStandard = false; w.GoldStandardSuspendedInCrisis = w.MetallicStandardLaw;
+                    if (w.GoldStandardSuspendedInCrisis)
+                    {
+                        bool coverTrip = coverage < c.GoldCoverMin.Value;
+                        w.GoldSuspensions++; if (coverTrip) w.GoldCoverSuspensions++;
+                        w.LogAdd(coverTrip ? EventForm.GoldSuspendedCover : EventForm.GoldSuspendedFiscal, w.Year, [EventRef.Actor(w.SelfPower)], coverage, c.GoldCoverMin);
+                    }
+                }
+            }
+            else if (w.MetallicStandardLaw && w.FiscalFundingRatio >= c.GoldStandardMinFunding
+                     && coverage >= c.GoldCoverMin.Value * c.GoldRejoinCoverMargin && !broken)
+            { w.OnGoldStandard = true; w.GoldStandardSuspendedInCrisis = false; }
+        }
     }
 
     internal static double AdminDistanceMul(World w, Region r)
@@ -335,8 +338,11 @@ public static class Fiscal
         return b;
     }
 
+    private static bool InterestUnderLimit(World w, Coefficients c)
+        => w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+
     internal static bool BorrowGateOpen(World w, Coefficients c)
-        => !(w.BorrowCooldownMonths > 0) && !w.WarmupFrozen && w.LastInterestPerMonth < c.MaxInterestShareOfRevenue * w.LastRevenuePerMonth;
+        => !(w.BorrowCooldownMonths > 0) && !w.WarmupFrozen && InterestUnderLimit(w, c);
 
     internal static double DevaluationAllowed(double room, double cap)
         => !(cap > 0) || !(room > cap) ? Math.Min(room, cap) : room;
@@ -361,9 +367,8 @@ public static class Fiscal
         if (!(shortfall > 0) || !BorrowGateOpen(w, c)) return 0;
         double nominalGdp = w.NominalGdpPerMonth.Value;
         double borrowWant = Math.Min(BorrowTicket(nominalGdp, c), shortfall);
-        var capitalists = new List<Pop>();
-        foreach (var (_, p) in w.AllPopsWithRegion()) if (CapitalMarket.IsInvestor(p)) capitalists.Add(p);
-        double capSavings = 0; foreach (var p in capitalists) capSavings += Math.Max(0, p.Savings.Value);
+        var capitalists = CapitalMarket.Investors(w);
+        double capSavings = CapitalMarket.InvestorSavings(w);
         double openness = w.CapitalControlLaw ? PoliticalQuantities.Clamp01(c.CapitalControlOpenness.Value) : 1.0;
         double domesticPool = capSavings * c.BondAppetite.Value;
         double foreignPool = openness * c.ForeignBondCapacity.Value * Math.Max(0, nominalGdp) * Math.Clamp(c.BondBaseRatePerYear.Value / Math.Max(1e-9, w.GovBondRatePerYear.Value), 0, ForeignBondYieldRatioCap);
@@ -439,13 +444,13 @@ public static class Fiscal
         { kProg = progressiveRate * Math.Max(0, p.LastEarnedPerMonth.Value) * consent; tax += kProg; }
         if (pollRate > 1e-9 && p.IsCommoner)
         { kPoll = c.PollTaxRate * pollRate * p.Size; tax += kPoll; }
-        var landBase = LandTaxBase(c, p);
+        var landBase = LandTaxBase(p);
         if (landRate > 1e-9 && landBase.Value > 0)
         { kLand = (landRate * landBase * privBase).Value; tax += kLand; }
         return new TaxAssessed(privBase, consent, kInc, kProg, kPoll, kLand, tax);
     }
 
-    internal static MoneyPerMonth LandTaxBase(Coefficients c, Pop p) => c.LandTaxFixedBasis > 0 ? p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth : p.LandRentPerMonth;
+    internal static MoneyPerMonth LandTaxBase(Pop p) => p.LandRentPerMonth + p.LandTaxBasisAdjPerMonth;
 
     internal readonly record struct TaxAssessed(double PrivBase, double Consent, double Income, double Progressive, double Poll, double Land, double Total);
 
@@ -499,7 +504,7 @@ public static class Fiscal
         holderNation.ForeignBondClaims += h * issuer.FxRate / holderNation.FxRate;
     }
 
-    /// <summary>(1250) 不履行の累計に積むその月の未払い（月の請求の割合）。旧＝1−r。旗 ArrearsBeyondOpenedRoom＞0 で金本位でない月は、
+    /// <summary>不履行の累計に積むその月の未払い（月の請求の割合）。旗 ArrearsBeyondOpenedRoom＞0 で金本位でない月は、
     /// 払えない額（−spare＝切り下げの後）のうち、兌換の遅れでまだ開いていない切り下げの余地（unopenedRoom＝deficit−余地）の分を数えない
     /// ＝1−r に (1−unopenedRoom÷払えない額) を掛ける（＝余地−切り下げ額 の分だけ）。unopenedRoom 0 は旧と同じ値。負は 0・NaN は旧の 1−r。</summary>
     internal static double ArrearsOfMonth(World w, Coefficients c, double payRate, double spare, double unopenedRoom)

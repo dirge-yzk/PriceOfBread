@@ -1,0 +1,8 @@
+(1487) 外した恒等の線 c161pc0 (1483)（値段と費用の手術の段 S0 の計器 5 表）の記録（2026-12-01・書き手 Opus 5.5）
+- 枝の頭：origin/c161pc0＝643cd5cedb7d80dc41aa76c1059a08c675004d02（push 済み・枝は消さない）。
+- 当たった止める線：機構のテストの赤（ソースを走査する番人 2 本）。合わせた木 63a597145（pc0・ob・tb・cp）のフルスイート（split_suite.sh・SKIPINS=1）で見つけた。線は自前のフルスイートを回していなかった（線の報告の pending・反証役 v の中の指摘）。
+  1. ScalarDeletionTests〈稼働中の州の判定_RegionStateを読む行は許可表の外に無い〉（I2 の組）：Region.State を読む行が許可表の外＝PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs 1 行・PriceOfBread.Tests/InstrumentsPricecostTests.cs 2 行。番人の文＝本番の州は常に稼働中で判定は恒真。
+  2. GoodIdGuardTests〈数値の財idは書かない〉（R の組）：財の番号を数字で書いた箇所 2 件＝InstrumentsPricecostTests.cs:498〔無名の整数の配列 new[] { 1790, 1850, 1880, 1913, 1950 }〕ほか 1 件（2 件目の場所は出力の切れで読めていない・1 回目の trx は作り直しで消した＝線が split_suite.sh で読み直す）。
+- 合流が直さない理由：エンジンの .cs（Instruments/ を含む）と線の試験は線の担当の持ち物（合流は衝突の解消だけ）。
+- 直しの推奨（次の波・恒等の線・同じ枝から）：①InstrumentsPricecost.cs の Region.State の読みを外す（恒真の判定）か、要るなら理由つきで ScalarDeletionTests の許可表へ。試験の 2 行も同じ。②試験の年の配列を名前つきの定数か int[] の宣言へ移し、番人の型（無名の整数の配列）に当たらない形へ。③線の中で split_suite.sh を 1 回回してから合流へ。宣言は線の追記 1 のまま（--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak）。
+- 生：この線は腕を回していない＝生は無い。記録 measurements/m1487_20261201/suite_with_pc0_63a597145.txt。

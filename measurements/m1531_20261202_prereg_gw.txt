@@ -1,0 +1,71 @@
+# (1531) c171gw 事前登録：計器の写しの番人（〈地代＋差分〉を読む 4 か所）と、g8 の読まない引数 4 本を外す
+# 基点 bf82e04e3（main・基線 m1528）・木 D:/PoB_work/wt_c171gw・枝 c171gw・作業 D:/PoB_work/c171gw_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：00一覧〈次の波（波171〜）〉0 の⑥・measurements/m1526_20261202/mutation.txt の :4・:60〜:63（mu9b・mu10・mu10b・mu11 が緑のまま）・前例 ★(790)。
+
+[1] 線の種類
+- 恒等の線（区分 I＝読み手 0 の引数の削除と、試験の追加）。予言 0＝成績表と全ての表が m1528 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 浮動小数の式の順序が変わる箇所は 0（呼びの引数の並びから 1 個を消すだけ・式の本体は 1 字も変えない）。紙の台本は起こさない。
+- SimCore の行を動かさない：全て同じ行の中で直す＝行の数の差 0（(1523) の教訓①）。
+- 経路の名（cearn_s・cpop_s の〈ファイル:行:種類〉）に出る行は 0 本：基線の生 D:/PoB_work/keep_1528/base_ins の cearn_s・cpop_s（種 1・5）で
+  EconomyStep.cs:2299・InternationalMarket.cs:63・Simulation.cs:1552・:1553・World.cs:1961・:1972・:2145・LandSale.cs:52・Fiscal.cs:47・:444・PolicyPreferences.cs:142 を引いて全て 0 件。
+  どの行にも金を動かす入口の呼び（TakeGold・GiveGold・PaySales・Procure・World.Transfer・Pop.Blend）は無い＝zi の許しは使わない見込み。
+  route_anchors.tsv（80 行）に LandTaxBase・StateProfitShare・LsSlots・LsW の字は 0 件。
+
+[2] 消す物と残す物
+消す物（引数だけ・1 本 1 コミット）
+- a. Fiscal.LandTaxBase(Coefficients c, Pop p) の c（Fiscal.cs:450・本体は p の 2 欄の和＝c を読まない）
+  呼び手（SimCore 6）：Fiscal.cs:47・:444・LandSale.cs:52・PolicyPreferences.cs:142・InstrumentsPopPref.cs:23・:47
+  呼び手（Tests 4）：LandTaxFixedBasisTests.cs:88・:167・:182・LandTaxPhiTests.cs:48
+- b. World.StateProfitShare(Producer p, Region r, Coefficients c) の c（World.cs:1942・本体が c を読まないことを実装の時に確かめ、読んでいたらこの項は外して名乗る）
+  呼び手（SimCore 7）：EconomyStep.cs:2299・InternationalMarket.cs:63・Simulation.cs:1552・:1553・World.cs:1961・:1972・:2145
+  呼び手（Tests 6）：LandShareCrownTests.cs:79・:82・:85・StateFactoryTests.cs:470・:493・:546
+- c. Instruments.LsSlots(World w, double[] ls) の w（InstrumentsLandshare.cs:39）
+  呼び手（SimCore 9）：InstrumentsCearn.cs:689・InstrumentsCorncf.cs:108・InstrumentsCornint.cs:53・:68・:96・InstrumentsLandshare.cs:165・:177・:182・:214
+- d. Instruments.LsW(World w, double[] ls, int k) の w（InstrumentsLandshare.cs:40）
+  呼び手（SimCore 4）：InstrumentsLandshare.cs:165・:177・:182・:214
+読み手の grep（bf82e04e3・*.cs の全域）：Runner・App・Display に呼び手 0。scripts の古い突然変異の台本（c170g8/mut.py・c82lt・c85lt・c88cs・c90sl・c91sl・m177）は旧の字を模様に持つ閉じた線の記録＝直さない。
+POB_COEF の名・SaveGame の名の表に関わらない（関数の引数だけ）。CorncfInstrumentTests.T15（InstrumentsCorncf.cs が `StateProfitShare(`・`LandTaxBase(` の字を含まない番人）は変わらない。
+残す物：関数の本体の式・戻りの型・名前。計器の写しの式（InstrumentsLandsale.cs:281・InstrumentsSubst.cs:302）は 1 字も変えない。
+指示の一覧に無かった行（grep で見つけて名乗る）：Fiscal.cs:47・InstrumentsLandshare.cs:214（SimCore）・上の Tests の 10 行。
+- Tests の 10 行は呼びの引数の並びから `w.Coef`／`w1.Coef` を消すだけ（コンパイルを通すための直し）。Assert の文・期待の値・盤面・母集合は変えない。
+  README ★(743) の ①〜④ の字には無い型＝報告の先頭に名乗る（引数を外す指示から必ず出る直し・期待の値は同じ double）。
+他の線との重なり
+- bm：InternationalMarket.cs:78〜:83 は読むだけ＝:63 と重ならない。InstrumentsCearn.cs は bm が billBlocked の書き手の行・こちらは :689 の行の中だけ。p10 は触らない。
+- vd：Simulation.cs:2300〜:2315＝こちらは :1552・:1553 の行の中だけ（行数は変えない＝vd の行は動かない）。
+- zb：docs/機能の台帳.md は触らない。WriterRatchetTests・DormantIdentityTests は触らない。
+- App・Display・Runner は 0 行。
+
+[3] 足す試験と突然変異
+足す試験：PriceOfBread.Tests/InstrumentLandBaseCopyTests.cs（新しいファイル・[Collection("Instruments")]・3 本）
+- G1 landsale の写し（InstrumentsLandsale.cs:281）：公売を直接回す盤面（英の 1 州・売り手の地代 100・差分 50・τ 0.1・金利 0.05・買い手の貯蓄は値段より十分に大きい・未払いは値段より大きい）
+  ＝手の値段 12×(100−0.1×150)÷0.05＝20400。エンジンの実際の移りと計器の写しがどちらも 20400（地代だけなら 21600）。
+- G2 poppref の写し（InstrumentsPopPref.cs:23・:47）：1 国を 1 四半期進めた後、試験が 1 つの POP にだけ大きい差分を置いてから計器の四半期の入口を呼ぶ。
+  表 poppref_s の LandTax の軸の meanPi が、試験が〈地代＋差分〉で数えた値と一致。対照：地代だけで数えた値とは違う。
+  差分を 1 つの POP にだけ置く理由＝国の和（:23）と POP の基数（:47）を両方とも地代へ戻す形でも値が変わる盤面にする（一様な倍だと割合が同じで見えない）。
+- G3 subst の写し（InstrumentsSubst.cs:302）：SubstInstrumentTests.Run の before の口で、自給の基数が正の POP に地代と差分を置き、土地税の率を置く。
+  表 subst_s の s3LandTaxPeasantInst が、試験が手で足した 率×Σ(地代＋差分) と一致。対照：調べた州の数の下限と、地代だけの和との差。
+期待の値は試験が置いた数から手で数える（Fiscal.LandTaxBase を呼ばない＝同語反復にしない）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c171gw_mut・新しい試験のクラスだけ・台本 scripts/instruments/c171gw/mut.py・出力 measurements/m1531_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし → 緑 3。
+- mu9b（InstrumentsLandsale.cs:281 を地代へ）→ G1 が赤。
+- mu10（InstrumentsPopPref.cs:23 の国の和を地代へ）→ G2 が赤。
+- mu10b（InstrumentsPopPref.cs:47 の POP の基数を地代へ）→ G2 が赤。
+- mu11（InstrumentsSubst.cs:302 を地代へ）→ G3 が赤。
+- mu1（Fiscal.cs:450 の差分の項を外す）→ G1（エンジンの実際の移り）と G2 が赤（記録・(1526) で既に 11 本が赤）。
+緑が残ったら、同じ線で試験を直して赤を確かめる（★(790)）。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+- 工業化度の読み手の許可表：触れない。`new MoneyStock(` の件数：SimCore に足さない＝0（試験のファイルは走査の外かを実装の時に確かめる）。
+- route_anchors.tsv の鍵の行：触れない（上の grep）。WriterRatchetTests の宣言の表：触れない（処理を足さない）。
+- 書き換える番人の件数の予言：0。
+テストの数の予言：+3（3471 → 3474＝Tests 3239 → 3242・Tests.Ui 232）・FullLength 4 のまま。
+
+[4] 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）
+- --tests-delta 3
+- --grown-ok なし・--added-tables なし・--cost-allow なし・--removed-tables なし。
+- 計器の表・列は足さない・消さない。計器のファイルは引数の並びだけを直す＝腕 Z は全部の表で m1528 と比べる。
+- 素の 5 種・計器つき 10 種が m1528（b5_20261202_m1528・b10_20261202_m1528_ins）と名乗り行を除いて全行一致。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。
+- 線の中の門：突然変異が上の表のとおりに赤・フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0。
+- 引数 4 本は、線の時間が 60 分を超えるなら外さず〈次の波〉へ残して名乗る（試験と突然変異が先）。

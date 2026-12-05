@@ -90,6 +90,9 @@ public class MilitaryTests
         sc.Coef.InitialArsenalMonths = 0;
         var sim = new Simulation(sc, new NullAgent());
         var r = sim.World.Region;
+        // (1602) 盤面の前提（㊴・軌道に依る前提）：開幕の小銃の市場の在庫（約 197）が 12 四半期のうちに尽きる事に依っていた（旗 1 では需要の軌道が違い q11 に 49 残る＝値段が費用の下のまま）。この試験が見るのはレシピの注入と投入の足り方で、開幕の在庫ではない＝在庫を 0 に置く
+        r.Markets[Catalog.RifleId].Stock = 0;
+        Assert.Equal(0.0, r.Markets[Catalog.RifleId].Stock);
         var musket = Assert.Single(r.Producers, p => p.GoodId == Catalog.RifleId && p.RecipeName == "マスケット");
         var castGun = Assert.Single(r.Producers, p => p.GoodId == Catalog.ArtilleryId && p.RecipeName == "鋳鉄砲");
         foreach (var p in new[] { musket, castGun })
@@ -255,8 +258,8 @@ public class MilitaryTests
         int[] goods = [Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId];
         var m = w.Region.Markets;
         foreach (int g in goods) m[g].Stock = 1e6;
-        var st0 = new double[goods.Length]; var ex0 = new double[goods.Length]; var px = new double[goods.Length];
-        for (int k = 0; k < goods.Length; k++) { st0[k] = m[goods[k]].Stock; ex0[k] = m[goods[k]].LastExport; px[k] = System.Math.Max(m[goods[k]].Price, 1e-9); }
+        var st0 = new double[goods.Length]; var sd0 = new double[goods.Length]; var px = new double[goods.Length];
+        for (int k = 0; k < goods.Length; k++) { st0[k] = m[goods[k]].Stock; sd0[k] = m[goods[k]].LastSold; px[k] = System.Math.Max(m[goods[k]].Price, 1e-9); }
         double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];
         Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵攻できない（{why}）");
 
@@ -266,7 +269,7 @@ public class MilitaryTests
         for (int k = 0; k < goods.Length; k++)
         {
             double u = st0[k] - m[goods[k]].Stock;
-            Assert.Equal(u, m[goods[k]].LastExport - ex0[k], 6);   // 市場から出た量＝財の出入りの台帳に載った量
+            Assert.Equal(u, m[goods[k]].LastSold - sd0[k], 6);   // 市場から出た量＝財の出入りの台帳に載った量（(1336)(1357) 旗 StateProcureAsSold 1：国家の購入は販売の側＝旧は LastExport）
             used += u; paid += u * px[k];
         }
         Assert.True(used > 0, "前提が崩れた：物資を1つも消費していない");
@@ -663,7 +666,7 @@ public class MilitaryTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("日本")], seed: 1789, coef: new Coefficients());
         foreach (var n in sim.Nations) Assert.True(n.World.SelfPower!.FleetGauge == 0, "前提が崩れた：構築の時に艦隊がある");
         foreach (var n in sim.Nations) n.World.LastRevenuePerMonth = new MoneyPerMonth(1e12);   // ★(231) 艦の目標は払える側で切る＝この試験の主張（開幕の艦隊は必要量の比で播く）を見るために予算を拘束させない
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, 1);
+        sim.Diplomacy.Step(sim.Coef, 1);
         int seeded = 0;
         foreach (var n in sim.Nations)
         {
@@ -773,14 +776,14 @@ public class MilitaryTests
         var sim = new MultiNationSim([OpeningFixture.Named("イギリス"), OpeningFixture.Named("フランス")], seed: 1789, coef: new Coefficients());   // ★(332) 国庫・国債は絶対額（助走なしの器）
         var c = sim.Coef;
         c.NavalAttritionRatePerMonth = new RatePerMonth(0);   // 交戦の艦隊摩耗を外す（艦の在庫を変えるもう1つの入力）
-        sim.Diplomacy.Step(c, sim.Rng, 1);   // 開幕の同期＝艦の播種
+        sim.Diplomacy.Step(c, 1);   // 開幕の同期＝艦の播種
         var w = sim.Nations[0].World; var uk = w.SelfPower!;
         Assert.True(uk.FleetGauge > 0 && uk.NavalPower > 0, "前提が崩れた：英に艦が無い");
         double naval0 = uk.NavalPower, mil0 = uk.Military;
         // ① 陸の質と即応度
         w.Region.MilitaryQualityFill = 1.0; w.Region.MilitaryTier3Fill = 1.0;
         w.MilitaryReadiness = w.MilitaryReadiness * 0.25;
-        sim.Diplomacy.Step(c, sim.Rng, 2);
+        sim.Diplomacy.Step(c, 2);
         Assert.NotEqual(mil0, uk.Military);   // 前提＝軍の総合ゲージは動いた
         Assert.Equal(naval0, uk.NavalPower);  // 海軍力は動かない
         // ② 段の効き
@@ -788,11 +791,11 @@ public class MilitaryTests
         int ki = System.Array.IndexOf(c.FleetGoodIds, Catalog.IroncladId), kd = System.Array.IndexOf(c.FleetGoodIds, Catalog.DreadnoughtId), kw = System.Array.IndexOf(c.FleetGoodIds, Catalog.WarshipId);
         double g0 = uk.FleetGauge, share0 = uk.NavalShare.Value;
         w.Regions[0].FleetUnits![ki] += 1.0;
-        sim.Diplomacy.Step(c, sim.Rng, 4);
+        sim.Diplomacy.Step(c, 4);
         Assert.Equal((Catalog.RefPrices[Catalog.IroncladId] * (1 + c.MilitaryQualityBonus)) / denom, uk.FleetGauge - g0, 9);
         double g1 = uk.FleetGauge;
         w.Regions[0].FleetUnits![kd] += 1.0;
-        sim.Diplomacy.Step(c, sim.Rng, 5);
+        sim.Diplomacy.Step(c, 5);
         Assert.Equal((Catalog.RefPrices[Catalog.DreadnoughtId] * (1 + c.MilitaryQualityBonus + c.MilitaryTier3Bonus)) / denom, uk.FleetGauge - g1, 9);
         // ③ 乗員は隻数×1隻の乗員（2隻足した分＝帆船の軍艦2隻と同じ）
         double perHull = EconomyStep.FleetCrewPerHull(w.Regions[0], w.Coef, denom);
@@ -898,11 +901,11 @@ public class MilitaryTests
         var dip = sim.Diplomacy; var c = sim.Coef;
         var fr = sim.Nations[0].World.SelfPower!; var es = sim.Nations[1].World.SelfPower!; var jp = sim.Nations[2].World.SelfPower!;
         c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0; c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-        c.LawTensionPerMonth = 0; c.ReligionTensionPerMonth = 0; c.ReligionAffinityRelief = 0; c.OpiumBanTensionPerMonth = 0;
+        c.LawTensionPerMonth = 0; c.OpiumBanTensionPerMonth = 0;
         c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0; c.ActionTensionStep = 0; c.RouteDependenceTensionPerMonth = 0;
         Ally152(dip, fr, es);
         double fe0 = dip.Tension(fr, es), fj0 = dip.Tension(fr, jp), ej0 = dip.Tension(es, jp);
-        dip.Step(c, sim.Rng, 1);   // 四半期の境でない月＝AI・調停は走らない
+        dip.Step(c, 1);   // 四半期の境でない月＝AI・調停は走らない
         Assert.Equal(fe0, dip.Tension(fr, es));
         Assert.True(dip.Tension(fr, jp) + dip.Tension(es, jp) > fj0 + ej0, "前提が崩れた：脅威の緊張がどの組にも立たない（脅威を持つ国が無い）");
     }
@@ -1056,11 +1059,11 @@ public class MilitaryTests
             var dip = sim.Diplomacy; var c = sim.Coef;
             var fr = sim.Nations[0].World.SelfPower!; var es = sim.Nations[1].World.SelfPower!;
             c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0; c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-            c.LawTensionPerMonth = 0; c.ReligionTensionPerMonth = 0; c.ReligionAffinityRelief = 0; c.OpiumBanTensionPerMonth = 0;
+            c.LawTensionPerMonth = 0; c.OpiumBanTensionPerMonth = 0;
             c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0; c.ActionTensionStep = 0; c.RouteDependenceTensionPerMonth = 0;
             if (mountain) foreach (var r in sim.Nations[0].World.Regions) r.Terrain = Terrain.Mountain;
             double t0 = dip.Tension(fr, es);
-            dip.Step(c, sim.Rng, 1);   // 四半期の境でない月＝AI・調停は走らない
+            dip.Step(c, 1);   // 四半期の境でない月＝AI・調停は走らない
             return dip.Tension(fr, es) - t0;
         }
         double flat = Rise(false), mount = Rise(true);
@@ -2012,7 +2015,7 @@ public class MilitaryTests
     {
         (double ceil, double pay, double warMult) Twin(double kappa)
         {
-            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1793);   // ★(1510) c167tf ㊴ 種の選び直し 1789→1793：前提〈交戦の接触がある〉は上陸の判定（種と軌道に依る）で揺れる＝種 1793 は旗 TargetStockByDemand 0 と 1 の両方で成り立つ（事前登録 m1510 §16）
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
             sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });

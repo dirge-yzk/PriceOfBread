@@ -1,0 +1,23 @@
+(1535) c172r2 事前登録（恒等：注と高速化・Diplomacy.cs ほか 8 ファイル）　2026-12-02　書いたモデル：Sonnet 5.5
+種類：入口（リファクタ・挙動の線 0）。注とコメントだけの区分＋〈計算を消すだけ〉の区分。
+
+[1] 恒等の線・予言 0
+- 素の 5 種・計器つき 10 種の成績表・計器の全表は m1533 と名乗り行を除いて全行一致。.cost の件数も一致。試験の数の増減 0。
+- 既知の揺れに出る表：cearn_s・cpop_s の経路の行番号・flow_s の位置・dep_s の callerLine のみ（注の削除で Diplomacy.cs・Fiscal.cs の行番号が動く。出る表は最大 4 枚）。
+- 自前の恒等の判定は回さない（合流の腕 Z が判定）。
+
+[2] 消す物と残す物
+- 消す：消えた旗・前の式・番号の札を語る注（ident_line.tsv の C 行のうち、持つ 8 ファイルの確・推の行）。
+- 残す（触れない）：delete_items.tsv の基点の前後 3 行（Diplomacy 2310・2337・EmptyPopEstate 9 の注は外した）・Diplomacy 174・717・2229・Model.cs:180〜181・Diplomacy.cs:718〜:740。
+- 〔履歴〕の印の数（前→後）：Diplomacy.cs 361→361・他 7 ファイル 0→0。印だけが残る行は `// 〔履歴 …〕` の 1 行にした（印は動かさない）。
+- 印のため動かせなかった行（報告へ）：Diplomacy.cs:482（抽象勢力は常に弱小＝移す先 ComputeRanks）・:1983（禁輸の経緯＝RaiseTension へ移す）の移動は見送り。
+- 文字列の中の語（Log の文）は直さない：Diplomacy.cs:2592 の〈政体change〉は出力の文字列＝ idents でなく成績表に出るので外す。
+- 位置の鍵の呼びの行：Diplomacy.cs 13 行・Fiscal.cs 12 行・EmptyPopEstate.cs 1 行（grep の TakeGold・GiveGold・PaySales・Procure・Transfer・Blend・SetDependency・RemoveDependency）。行末の注だけを触る。コードの字句は変えない。
+- 台帳の錨：注にしか名が無かった識別子は ReligionTension・SuezDetourKm・CS1718 の 3 つ。docs/機能の台帳.md :404 は〈ReligionTension〉を含む行＝合流が取り直す。
+- 読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）：注だけの変更で名・係数・欄は 0 件変わる。
+
+[3] 足す試験：無し（注のコミットは試験を足さない）。突然変異：無し。
+- ソースを走査する番人の点検（㉘）：注だけの変更でも、走査する番人が注の字を読む物があれば赤になりうる。走らせるのは束だけ（IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests）＝フルスイートの中。書き換える件数の予言 0。
+
+[4] 腕 Z への宣言（ident.sh の旗の字のまま）：--tests-delta 0・--added-tables なし・--grown-ok なし・--cost-allow なし。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。高速化の項は 1 項 1 コミット。式の形（②）と足す順を変えない。浮動小数の順序が変わる箇所は無い（変わる物は入れない）。

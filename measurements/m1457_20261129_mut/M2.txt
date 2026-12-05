@@ -1,0 +1,5 @@
+ PriceOfBread.SimCore/Transport.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う [140 ms]
+  失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T1_旗1で未発見の国は機関車を輸入して接触が立ち線路が敷かれ_旗0では需要も接触も線路も0(flag: 0) [323 ms]
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 5 s - PriceOfBread.Tests.dll (net10.0)

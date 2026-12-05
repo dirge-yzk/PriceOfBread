@@ -1,0 +1,10 @@
+(1530) c171vd ㊴ の直し（TradeInstrumentTests.G4・試験だけ・SimCore 0 行）の確かめ（後半の担当・2026-12-02）
+直し：1 回目の ecbe56171 の試験の差分を cherry-pick -n で写した（m1525 の記録のファイルは写していない）・注に (1530) の 1 行を足した
+台本：D:/PoB_work/c171vd_work/g4fix.sh・隔離ビルド D:/PoB_work/c171vd_work/fix_art（突然変異は fix_art_mut）・Release
+  # g4fix HEAD=905ca0ed2 2026-12-02 14:07:20
+  flag1 rc=0 成功!   -失敗:     0、合格:    11、スキップ:     0、合計:    11、期間: 30 s - PriceOfBread.Tests.dll (net10.0)
+  flag0 rc=0 成功!   -失敗:     0、合格:    11、スキップ:     0、合計:    11、期間: 30 s - PriceOfBread.Tests.dll (net10.0)
+  mut(G4Seed=1789) flag1 rc=1 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+    失敗 PriceOfBread.Tests.TradeInstrumentTests.G4_越境の量と平均の値段の積は額と10倍以内 [10 s]
+     中央値 3.572644456252926
+フルスイートの赤（種 1789・旗 1）の中央値 3.572644456252926 と突然変異の値が同じ＝突然変異は元の赤を再現した

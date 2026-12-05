@@ -718,6 +718,7 @@
 ````
 
 ## L330-331 W 直後 `public static bool IsUbiquitousMineral(int id, Coefficients c)`
+- (1521) c169g7：焼き込み＝今の形は `IsUbiquitousMineral(int id) => id is LimestoneId or SilicaSandId or ClayId;`（旗 UbiquitousMineralExempt と引数 c は消した）。下の注は消す前の字。
 ````
 /// <summary>★(1020) c95ub 遍在の財（石灰石・珪砂・粘土）＝どこでも採れる鉱物。旗 <see cref="Coefficients.UbiquitousMineralExempt"/> が正のときだけ真
 /// （非産地の 0.4 を受けない＝播種の 2 か所〔本国の州・植民地の昇格〕と計器 recipeout_s の級がこの 1 本を呼ぶ）。旗 0（と NaN）では常に偽。</summary>

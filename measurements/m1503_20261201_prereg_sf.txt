@@ -1,0 +1,51 @@
+# (1503) c165sf 事前登録：World.SetFactoryTarget が役務の財（GoodTier.Service）を受け付けない 1 行・FactoryTierTests の試験の名と注を今の主張へ
+# 基点 eadf860bc（main・基線 m1487）・木 D:/PoB_work/wt_c165sf・枝 c165sf・作業 D:/PoB_work/c165sf_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：00一覧〈次の波（波165〜）〉0 の②＝(1497) c164sg の申し送り（SetStateTarget と同じ式で SetFactoryTarget も役務を弾く）。作者「全て推奨でよい」で推奨を採った。
+
+[1] 線の種類
+- 恒等の線（区分 I＝届かない入口の門）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 新しい係数 0・新しい状態 0・消す欄と関数 0（消す名：無し）。
+- 浮動小数の順序が変わる箇所：無い（足すのは bool の早い戻り 1 行）。
+
+[1-2] 届かない証し（eadf860bc の全域の grep）
+- SetFactoryTarget（World.cs:63）の呼び手：SimCore 0（SelfPlay も UtilityAgent も呼ばない）。App GameViewModel.Production.cs:1289・Runner PlayHarness.cs:734（動詞 !target＝人が財を名指す）・試験（FactoryCounterTests.cs:58・:85・:96＝鋼／StateFactoryTests.cs:362・:376・:403・:416・:431＝鋼・:619＝門が閉じた生産者／RootSupplyTests.cs:180／SteelMarketAiTests.cs:320／Tests.Ui PlayHarnessTests.cs:170〜＝鉄）。
+- → 成績表の腕（SelfPlay の道）では GoodFactoryTarget は長さ 0 のまま＝StepFactoryTargets は World.cs:2155 で戻る＝足す行は腕で 1 回も走らない。
+- GoodFactoryTarget の読み手：World.cs:57 FactoryTargetOf（読み手＝World.cs:2079 FactoryCounter の分母・Runner PlayHarness.cs:736 の字・試験）と :2155〜:2159 StepFactoryTargets（州の SetStateTarget へ配る＝役務は :2099 で既に false）。
+- 腕の外で挙動が変わる所（狙い）：App と Runner が役務の財で呼ぶと、旧は GoodFactoryTarget[役務] に目標が残り、FactoryCounter の分母（Planned）だけが増えて、棟は :2099 で 1 つも立たなかった。新は目標を置かない＝分母も増えない。
+- 試験の呼び手で財が役務になりうる物：RootSupplyTests.cs:180（候補＝FacilityBuildScore の対象）・StateFactoryTests.cs:619・SteelMarketAiTests.cs:320 はハーネスが選ぶ財＝フルスイートで確かめる（赤なら理由を読んで報告・主張は書き換えない）。
+
+[2] 触る物と残す物
+- World.cs SetFactoryTarget（:63〜:70）：範囲の検査（:65）の次に 1 行 `if (Catalog.Goods[goodId].Tier == GoodTier.Service) return;`（BuildFactory :1476・SetStateTarget :2099 と同じ比べ。範囲は :65 が先に見ているので比べだけ）。:62 の summary に役務を受けないことを短く足す。
+- FactoryTierTests.cs:91〜:94：summary と試験の名を今の主張（役務の登録の枝は無く、SetStateTarget・CanBuildFactory・BuildFactory が役務を弾く）へ。Assert は 1 字も変えない。
+- 読み手の grep（消す名は無い。試験の名を変えるのでその名の読み手）：〈明示登録し〉の字＝FactoryTierTests.cs:94 だけを見込む（コミットの前に全域を grep して結果を追記する）。
+- SimCore の他・Runner・App・Display・XAML・scripts・measurements の台本・POB_COEF の名・SaveGame の名の表：触れない（GoodFactoryTarget の欄の名と型は同じ＝セーブの形は同じ）。
+- 残す物（〈次の波〉5 の束へ）：App の役務の行のカウンター（Production.cs:1277・:1289）・Runner PlayHarness.cs:588・:734（役務を名指すと〈分母 n→n〉の字になる＝字の直しは束で）。兵力の財（番号 88）・InfraFill の画面。
+- docs/history/World.cs.md：注に履歴の番号を足さない＝触れない見込み。
+- 他の線との重なり（指示の持ち主の表）：c165lk（BilateralMarket・p04・Tradeskip・BuyShadow・TradeBuyFillsStockGapTests・TradeClearingTests・CapSkipSellerPotentialTests）・c165cg（Clsflow・InstrumentsPop・Military・ClsflowInstrumentTests）・c165zd（docs・InstrumentsDiscontent の注・台本）＝ファイルの重なり 0。
+
+[3] 試験と突然変異・走査の番人
+- 足す：FactoryCounterTests.cs の末尾に 1 本〈役務の財には全国工場目標が置かれない〉。盤面＝Warm の世界で、教育・医療・高等教育（Catalog の名つきの 3 つの番号＝式の Tier からは引かない）に SetFactoryTarget(…, 3) を呼ぶ → FactoryTargetOf は 0・GoodFactoryTarget は空のまま（:49 と同じ厳密な恒等）・FactoryCounter の Planned は呼ぶ前と同じ。対照＝同じ 3 を鋼に置くと FactoryTargetOf(鋼) は 3（呼びが空回りでない）。配列を確保した後にもう一度役務で呼んでも 0 のまま。
+- 書き換え：FactoryTierTests.cs:91〜:94 の summary と名だけ（区分＝名前と注の直し・Assert と母集合は同じ）。
+- 突然変異の表（㉚・使い捨ての木 D:/PoB_work/wt_c165sf_mut・触れた 2 クラス FactoryCounterTests・FactoryTierTests だけ）
+  μ1 足した行を外す → 赤：足した 1 本（FactoryTargetOf が 3）。FactoryTierTests は緑の見込み（SetStateTarget の門は別の行）。
+  μ2 比べを GoodTier.Producer にする → 赤：足した 1 本。鋼の対照は鋼の段が Intermediate なので、対照の行でなく役務の行で赤になる見込み。FactoryCounterTests の他の試験（鋼）は緑の見込み。
+  結果は measurements/m1503_20261201/mutation.txt。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表（IndustrializationReaderTests.cs:26 の World.cs 7）＝足す行は読まない＝変わらない。`new MoneyStock(` の件数＝変わらない。route_anchors.tsv に SetFactoryTarget の字は無い（grep 0）。WriterRatchetTests の宣言の表＝書き手を足さない＝変わらない。GoodIdGuardTests.cs:346 の〈財を引数に取る呼び出し（先頭）〉は SetFactoryTarget( の後の裸の整数を拾う＝足す試験は Catalog の名で呼ぶ＝当たらない。
+- 書き換える件数の予言（㉑）：走査の番人の書き換え 0 件。
+
+[4] 宣言（ident.sh の旗の字のまま）
+--tests-delta 1
+（--grown-ok・--added-tables・--removed-cols・--cost-allow は無し。計器と表示の台帳に触れない。）
+合流の腕 Z で素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉（測った種で一致）で、突然変異が表のとおりで、フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0・savetest OK なら採る。
+- 線は自前の恒等の判定も腕も回さない。
+
+[追記・コミットの前の grep]
+- 試験の名〈施設の建設仕様は既存の組を明示登録し…〉の字：コードは FactoryTierTests.cs:94 だけ。scripts と docs は 0。measurements の古い記録（m798・m1254〜m1294 の list・m1497 の mutation.txt）にあるが、過ぎた回の写しで読み手ではない＝触れない。
+
+[結果の追記・2026-12-01]
+- 突然変異：μ0 緑・μ1 と μ2 は足した 1 本だけが赤＝[3] の表のとおり（measurements/m1503_20261201/mutation.txt）。
+- フルスイート 1 回（split_suite.sh・SKIPINS=1・HEAD 791e33bd3）：和 3467・失敗 0・スキップ 2・--list-tests と一致・FullLength 4 緑・savetest OK・leakhunt 完走（measurements/m1503_20261201/suite.txt）。[1-2] の〈財が役務になりうる試験の呼び手〉の赤は無かった。
+- 走査の番人の書き換え 0 件＝予言のとおり。docs/history/World.cs.md は触れていない。

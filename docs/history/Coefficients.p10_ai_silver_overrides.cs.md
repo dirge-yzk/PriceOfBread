@@ -151,12 +151,14 @@
 ## TakeFloorPositive
 - コード行 14・元の行 98・派生 いいえ
 - 行の写し：`    public double TakeFloorPositive = 1.0;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0 と係数なし＝額の床 1e-12）を消した。Pop.Take（重み null の枝）は額が正なら動かす。保有の床（＞1e-9）は残る。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(984) c89dd で 1 に点火（旗 0 の器は ident c89ddz〈判定: 恒等〉）。⑬ 塵の債務（AI の案・確証なし・事前登録 measurements/m984_20261109_prereg_dd.txt）：> 0 のとき Pop.Take（重み null の枝）の額の床を〈動かす額が正なら動かす〉（!(take > 0)）にする。0＝今の形（!(take > 1e-12)）。保有の床（held ＞1e-9）は両方の旗で残す。読むのは払い手の国の係数（World.Transfer が渡す）。
 ````
 
 ## LandShareCrownSlot
+- (1526) c170g8：焼き込み＝係数の行を消した（RetiredFields）。長さ 5 の欄の 5 個目（国家の枠）は常に国営持分へ足し、私の 4 枠を 1−c で割る。下は消す前の字。
 - コード行 15・元の行 99・派生 いいえ
 - 行の写し：`    public double LandShareCrownSlot = 1.0;`
 - 行末の注（CR -）：
@@ -167,6 +169,7 @@
 ## LandShareTaxSale
 - コード行 16・元の行 100・派生 いいえ
 - 行の写し：`    public double LandShareTaxSale = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝公売を立てない）を消した。土地税の払えない分は常に LandSale.Resolve へ回る。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(997) c91sl で 1 に点火（2 回目の腕・事前登録 measurements/m997_20261109_prereg_sl.txt・(991) の腕は門 G-L3 の写しの誤りで採らなかった・旗 0 の器は ident c90slz〈判定: 恒等〉）。土地の持ち分 B-1 段 1〜2（AI の案・確証なし・事前登録 measurements/m991_20261109_prereg_sl.txt）：> 0 のとき、土地税を払えない地代の受け手の持ち分を公売する（LandSale.Resolve・値段＝純の地代×12÷国債金利・買い手は同じ RGO の他の枠の受け手の貯蓄の割合・代金は国庫 OtherIn・法の門は農奴解放≠なし）。0＝今の形（1 ビットも変わらない）
@@ -175,6 +178,7 @@
 ## ColonyPettyEntryEmptyTarget
 - コード行 17・元の行 101・派生 いいえ
 - 行の写し：`    public double ColonyPettyEntryEmptyTarget = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝空の行き先を全て飛ばす）を消した。小営業の入口は空の商人の行き先を飛ばさない。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(1014) c94pe で 1 に点火（旗 0 の器は ident c94pez〈判定: 恒等〉・腕 B は事前登録の門で読む）。（AI の案・確証なし・事前登録 measurements/m1014_20261110_prereg_pe.txt）：> 0 のとき Meritocracy の小営業の入口 ①* で、人数 ≦1e-9 の商人の行き先を飛ばさない（空の行き先の魅力は流通の取り分÷1e-9＝率の上限 1 で頭打ち）。職人の行き先と他の段の同じ形は触らない。格で分けない。0＝今の形（空の行き先は飛ばす）
@@ -183,6 +187,7 @@
 ## UbiquitousMineralExempt
 - コード行 18・元の行 102・派生 いいえ
 - 行の写し：`    public double UbiquitousMineralExempt = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝遍在の財も非産地の 0.4）を消した。石灰石・珪砂・粘土は常に非産地の 0.4 の外。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(1020) c95ub で 1 に点火（旗 0 の器は ident c95ubz〈判定: 恒等〉・腕 B は事前登録の門で読む）。段0″b（AI の案・確証なし・事前登録 measurements/m1020_20261110_prereg_ub.txt）：> 0 のとき遍在の財（石灰石・珪砂・粘土＝Catalog.IsUbiquitousMineral）の RGO は非産地でも 0.4（Simulation.ResourceScarcity）を受けない（主食の StapleSelfSufficient と同じ扱い）。0＝今の形。
@@ -191,6 +196,7 @@
 ## ResourceRowsFix
 - コード行 19・元の行 103・派生 いいえ
 - 行の写し：`    public double ResourceRowsFix = 1.0;`
+- (1521) c169g7：焼き込み＝旗と旧の道（0＝足した 10 行を州の配列から外す）を消した。world.json の配列を常にそのまま使う。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(1025) c96rd で 1 に点火（旗 0 の器は ident c96rdz〈判定: 恒等〉・腕 B は事前登録の門で読む）。段0″a 資源のデータ（AI の案・確証なし・事前登録 measurements/m1025_20261110_prereg_rd.txt）：> 0 のとき world.json の州の resources に足した史実の産地の 10 行（Simulation.ResourceRowsAdded）を州の構築で使う。0＝その行を外す＝足す前の world.json と同じ配列（番人 ResourceRowsTests）
@@ -199,6 +205,7 @@
 ## EmptyPopEstate
 - コード行 20・元の行 104・派生 いいえ
 - 行の写し：`    public double EmptyPopEstate = 1.0;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0＝何もしない）を消した。人の居ない POP の在庫は常に相続へ回す。入れ子の EmptyPopDebtFirst は休眠のまま。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(848) c69eh（2026-11-05 に 1 で点火・0 に戻せば何もしない）：> 0 のとき毎月、人数 ≦1e-12 で在庫が正の POP の在庫を同じ州の人数 ＞1e-12 の POP へ人数の比で移す（EmptyPopEstate.Step・相続の段の前・確証なし・事前登録 measurements/m848_20261105_prereg_eh.txt）。0＝何もしない
@@ -863,3 +870,6 @@
 
 ## (1282) c132g2 で削除
 - MinimumWageAiFromFloor（旧 1.0）・ModernizationBudgetSoftCap（旧 1.0）。旗の焼き込み（MinimumWageTargetFromBoard・MinimumWageTargetChosen も消した）。
+
+## (1447) c156rb で削除
+- RailLocoNeedsDiscovery（旧 1.0・(1130) c110lo）・RailLocoGateWorld（旧 1.0・(1152) c113lc）：EconomyStep の機関車の門 locoGate の旗。(1442) c155ri で門の掛かる枝が読まれなくなり、枝と locoGate ごと消した（恒等の線）。鉄道の石炭の門 railCoalGate と Transport の railGate は残る。

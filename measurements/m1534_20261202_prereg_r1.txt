@@ -1,0 +1,31 @@
+(1534) c172r1 事前登録（波172・注と高速化・Simulation.cs と Politics.cs が持ち主）
+署名：Claude Sonnet 5.5（実際に書いたモデル）
+
+[1] 種類：恒等の線（予言 0＝挙動 0）。自前の恒等は回さない＝合流の腕 Z が判定する。
+  予言：素の 5 種・計器つき 10 種の成績表と計器の全表は m1533 と一致・.cost の件数も一致・試験の数の増減 0。
+  既知の揺れに出るのは cearn_s・cpop_s の経路の行番号・flow_s の位置・dep_s の callerLine だけ
+  （注の行の増減で行番号が動くため。出る表の数＝この 4 表）。
+
+[2] 触る物
+  注のコミット：Simulation.cs・Politics.cs（ident_line.tsv の区分 C の行。字句の並びは前後で同じ）。
+  高速化のコミット（1 項）：Simulation.cs StepDay の州のループの外へ地代上限 RentCap 2 本の式を出す（式の形・値は同じ・州に依らない）。
+    覆う試験：Hz8IdentityTests・LandShareCrownTests ほか FarmRentCap を読む試験（式を誤ると赤）。
+  〔履歴〕の印の数（前→後）：Simulation.cs 338→338・Politics.cs 0→0・他 4 ファイル 触れない（順と集合も同じ）。
+  位置の鍵の呼びの行：行末の注にも触れていない（改名・移動 0）。
+  触れなかった行（区分 C だが他の線の前後 3 行・rx の名の行・印の順が崩れる物）：
+    Simulation.cs:29・:193・:474・:512〜513・:847・:1332・:1589・:2086・:2329・:2490・:696（〔履歴〕の印が絡む・動かさない）・字下げ直し 5 件・:2158・:2339
+    Politics.cs:88・:621・:881（delete_items の基点の前後 3 行）
+  入れなかった P 行：PolicyPreferences.cs:213（Profile へ新しい欄を足す＝入れない物）・:232（rx が消す名）・
+    Simulation.cs:1677・:1692（作業用の欄を足す）。
+  他の線との重なり：Simulation.cs の rx の名の行（RuleInit・LaborProductivity・TurnSnapshot ほか）の前後 3 行を避けた。
+    HistoricalReference.cs・TechEducation.cs・NearSort.cs・PolicyPreferences.cs は 0 行（直す注が無い／rx の行だけ）。
+
+[3] 足す試験：無し（注と式の移動だけ）。突然変異：無し。
+  ソースを走査する番人（㉘）の点検：注の文字を読む番人が無いかを FullSuite で確かめる。件数の番人の予言＝書き換え 0。
+  名が注にしか無い台帳の錨（docs/機能の台帳.md）：MandateReligiousCircuit・FamineAbsoluteMilitancy・InlandPortDistanceDecay・NiterBedEnabled
+  （各 1 件・消した注が SimCore 内で唯一の言及だった物）。合流が取り直す。
+  浮動小数の順序が変わる箇所：無し（RentCap の 2 本は Math.Min の引数のまま・旧と新で同じ式）。
+
+[4] 合流の腕 Z へ：--tests-delta 0・--added-tables なし・--grown-ok なし・--cost-allow なし。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

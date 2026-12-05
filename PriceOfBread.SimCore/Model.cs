@@ -90,7 +90,6 @@ public sealed class Pop
     public double Size;
     public MoneyStock Savings { get => _savings; init => _savings = value; }
     private MoneyStock _savings;
-    internal void ApplyBakedSavings(double value) => _savings = new MoneyStock(value);
     public MoneyStock Debt;
     public MoneyStock BondHoldings;
     public double Satisfaction = 1.0;
@@ -166,27 +165,33 @@ public sealed class Pop
         if (Instruments.On) { Instruments.Sav(from, Instruments.SavKind.CarryOut, -savings.Value); Instruments.Sav(to, Instruments.SavKind.CarryIn, savingsIn.Value); Instruments.CearnCarryDebt(to, debtIn.Value); }
     }
 
-    internal static double Distribute(List<Pop> pops, double amount, List<double>? weights = null, bool income = false)
+    internal static double Distribute(List<Pop> pops, double amount, List<double>? weights = null, bool income = false, double totalKnown = double.NaN)
     {
         if (!(Math.Abs(amount) > 0)) return 0;
         if (pops.Count == 0) return amount;
         if (PopWindow.Verify) PopWindow.GuardWrite("按分");
+        if (weights is not null && weights.Count != pops.Count) throw new InvariantViolationException("按分：重みの数が受け手の数と違う（累計が額に届かず貨幣が消える）");
         double total = 0;
-        if (weights is null) foreach (var p in pops) total += p.Size;
+        if (!double.IsNaN(totalKnown) && !PopWindow.Verify) total = totalKnown;   // (1575) S01-055 呼び手（World.Transfer）が同じ並び・同じ順で求めた和
+        else if (weights is null) foreach (var p in pops) total += p.Size;
         else foreach (var x in weights) total += x;
         if (!(total > 1e-9)) return amount;
-        double done = 0;
+        // (1543) 取り分＝重みの累計の割合の差。累計は total と同じ順に足す＝最後は比 1 で upTo＝amount（配り切る）。
+        // 累計は減らない＝取り分の符号は amount と同じ・重み 0 はちょうど 0（旧の〈最後だけ amount−done〉は端数で符号が反転した）。
+        double cum = 0, prev = 0;
         for (int i = 0; i < pops.Count; i++)
         {
-            double share = i < pops.Count - 1 ? amount * ((weights is null ? pops[i].Size : weights[i]) / total) : amount - done;
+            cum += weights is null ? pops[i].Size : weights[i];
+            double upTo = amount * (cum / total);
+            double share = upTo - prev;
+            prev = upTo;
             pops[i]._savings += new MoneyStock(share); if (income) pops[i].EarnedPerMonth += new MoneyPerMonth(share);
             if (Instruments.On) Instruments.Sav(pops[i], income ? Instruments.SavKind.GiveIncome : Instruments.SavKind.Give, share);
-            done += share;
         }
         return 0;
     }
 
-    internal static double Take(List<Pop> payers, double amount, List<double>? weights = null, List<double>? taken = null, double heldKnown = double.NaN, Coefficients? coef = null)
+    internal static double Take(List<Pop> payers, double amount, List<double>? weights = null, List<double>? taken = null, double heldKnown = double.NaN)
     {
         double moved = 0;
         if (weights is null)
@@ -199,7 +204,7 @@ public sealed class Pop
                 if (!double.IsNaN(heldKnown)) PopWindow.Check("払い手の保有の合計", heldKnown, held);
             }
             double take = Math.Min(amount, held);
-            if (!(take > (coef is not null && coef.TakeFloorPositive > 0 ? 0 : 1e-12)) || !(held > 1e-9)) return 0;
+            if (!(take > 0) || !(held > 1e-9)) return 0;
             if (PopWindow.Verify) PopWindow.GuardWrite("取り立て");
             foreach (var p in payers) { double s = take * (Math.Max(0, p._savings.Value) / held); p._savings -= new MoneyStock(s); moved += s; taken?.Add(s); if (Instruments.On) Instruments.Sav(p, Instruments.SavKind.Take, -s); }
             return moved;
@@ -343,6 +348,22 @@ public sealed class Pop
         for (int b = 0; b < l.Bands; b++)
         {
             double ov = l.Overlap(b, lo, hi);
+            if (ov > 0) s += ov * (sex < 0 ? a[2 * b] + a[2 * b + 1] : a[2 * b + sex]);
+        }
+        return s;
+    }
+
+    /// <summary>定数の（下限・上限）の組の読み口＝<see cref="AgeShareOf(double[], double, double, int)"/> と同じ重み（表の写し）を同じ順で足し、0 の層を同じ条件で飛ばす＝同じビット。</summary>
+    /// <remarks>名前を <c>AgeShare</c> の多重定義にしない＝定数の 0 はどの列挙型へも暗黙に変わるので、<c>AgeShare(0, 15)</c> が（組・性）の版に横取りされる。</remarks>
+    internal double AgeShareSpan(AgeSpan span, int sex = -1) => AgeShareOfSpan(Ages, span, sex);
+
+    internal static double AgeShareOfSpan(double[] a, AgeSpan span, int sex)
+    {
+        var w = AgeLayout.OfLength(a.Length).SpanWeight[(int)span];
+        double s = 0;
+        for (int b = 0; b < w.Length; b++)
+        {
+            double ov = w[b];
             if (ov > 0) s += ov * (sex < 0 ? a[2 * b] + a[2 * b + 1] : a[2 * b + sex]);
         }
         return s;
@@ -602,6 +623,9 @@ public enum ThrottleBinding { None, Shipping, Rail, Port }
 
 public sealed class Region
 {
+    /// <summary>(1575) S11-051 財→売り手の候補の生産者（Producers の並び・PaySales が引く）。生産者の数か四半期が変われば作り直す。セーブに載らない。</summary>
+    [System.NonSerialized] internal List<Producer>?[]? SellerIdx;
+    [System.NonSerialized] internal int SellerIdxCount, SellerIdxStamp;
     public byte[]? RecipeTransitionFlags;
     public int Id;
     public string Name = "";
@@ -668,9 +692,9 @@ public sealed class Region
     public double ContrabandProductionFactor = 1.0;
     public int NationalizedMask;
     public double SeizureChill;
-    public double Mechanization;
     public double OldVintageCapital;
-    public double DevelopmentPeak;
+    /// <summary>(1587) 旗 FactorySlots の席の置きを済ませたか。助走の後（か助走の無い世界の最初の月の後）に 1 回だけ置く＝済みを Scale や頭数の値から言い切れないので欄に持つ（セーブに載る）。</summary>
+    public bool SlotsPlaced;
     public double StrandedVintage;
     public double TotalIndustrialization => Industrialization + OldVintageCapital;
     public double ProductiveIndustrialization => Industrialization + OldVintageCapital - StrandedVintage;
@@ -696,7 +720,6 @@ public sealed class Region
     public double SocialSecurity;
     public double HarvestFactor = 1.0;
     public double LastSubsistenceOutput;
-    public double[]? CropHealth;
     public double WeatherBandFactor = 1.0;
     public double FoodFill = 1.0;
     public double MineralDepositInitial = -1.0;
@@ -748,9 +771,9 @@ public sealed class Region
     [System.NonSerialized] internal Producer[]? StateSites;
     [System.NonSerialized] internal bool SitesDirty;
     [System.NonSerialized] internal long GdpVersion;
-    /// <summary>(1137) 旗 RailNeedByOutput＝1 のとき World.GdpPerMonth の取り直しの輪だけが書く州の産出の値（作業領域・セーブに載らない）。読むのは Transport.RailNeedShare だけ。</summary>
+    /// <summary>旗 RailNeedByOutput＝1 のとき World.GdpPerMonth の取り直しの輪だけが書く州の産出の値（作業領域・セーブに載らない）。読むのは Transport.RailNeedShare だけ。</summary>
     [System.NonSerialized] internal double GdpOutputMemo;
-    /// <summary>州の生産の名目の価値（役務を除く・Output×RefPrice の和）＝割譲の選びの GDP（(1137) で Diplomacy から移した・式は同じ）。</summary>
+    /// <summary>州の生産の名目の価値（役務を除く・Output×RefPrice の和）＝割譲の選びの GDP。</summary>
     internal double OutputRefValue()
     {
         double g = 0;

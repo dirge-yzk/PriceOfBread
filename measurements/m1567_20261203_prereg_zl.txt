@@ -1,0 +1,14 @@
+(1567) c176zl 事前登録（道具：台帳と注の小物）・木 3383703e5
+注とコメントだけの線＝ident・フルスイートは回さない。ビルドと 28 の束（走査の番人）だけ回す。
+[1] 恒等の線・予言 0（世界は変わらない・SimCore は注だけ＝IL が同じ）。浮動小数の順序が変わる箇所 0。
+[2] 直す物（台帳と注のみ・消す物なし）
+  1. docs/機能の台帳.md:51 S23 の状態 未確かめ → (1074) で確かめた
+  2. :1204 S26-40 の印を名つきへ＝ColonialResources・ColonialAccess は消した＝(1251) c127kc・47e2c4fa1（6fd179094 では名が木から消えない＝名は 47e2c4fa1 で消えた・6fd179094 は枝を消したコミットとして状態の欄に残す）
+  3. :983 S12-H006d の印 〈return double.PositiveInfinity〉→ 固有の行 〈if (!r.CapitalEnabled) return double.PositiveInfinity〉（門 1c の記録 1 件を消す・SimCore の注の外に同じ字 0 を grep で確かめた）
+  4. scripts/instruments/c169zg/ledger_gate.py・readers.py：呼び手は c171zb の写しの注（字の参照）だけ＝readers.py は台帳の注が名指す道具＝残して先頭に〈台帳の門は c171zb を使う〉の注を足す
+  5. Simulation.cs:2291 付近 StepMineralDeposits の宣言の注に DesiredOutput（注だけ）
+  読み手の grep：c169zg の呼び手＝台帳の注（readers.py 名指し）・c171zb の注・measurements/m1522 の台本。SimCore/Runner/App/Display/Tests からは 0。
+  他の線との重なり：lo は Simulation.cs のレシピの行・別の行（:2291 付近は zl だけ）。台帳は他の線が触らない。
+[3] 足す試験なし（台帳の門 ledger_gate.py と gate_selftest.py が試験の役）。ソースを走査する番人の書き換え 0 件の予言。
+[4] 腕 Z 宣言：宣言なし（素の 5 種・計器つき 10 種が m1562 と名乗り行を除いて全行一致）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

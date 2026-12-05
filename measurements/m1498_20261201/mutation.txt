@@ -1,0 +1,18 @@
+(1498) c164dm 突然変異の記録（使い捨ての木 D:/PoB_work/wt_c164dm_mut・線の頭 f65c75e22・DiscontentReaderTests だけ）
+台本：scripts/instruments/c164dm/mut_all.sh・mut.py
+結果：none＝緑（9 本）／μ1（蜂起の門の比べを 0.3 に）＝赤 1 本（facCohGateCount の Assert が 2 を期待して 3）＝事前登録 [3] の予言どおり。
+読み：消した列の主張〈結束 0.5 は蜂起の門の下〉は、隣の列 facCohGateCount の Assert が守っている＝試験は足さない。
+読む台本の試し：an2_stop.py を、keep_1495/base_ins の種 1 の dcont_s から列 facCohMutCount を抜いた写し（36→35 列・14700 行）に当てて rc=0（〈≧0.3 の居る行 0〉と出る）。
+以下は台本の出力そのまま（文字コードだけ直した）。
+# (1498) c164dm 突然変異 木=D:/PoB_work/wt_c164dm_mut HEAD=f65c75e22 2026-12-01 16:51:52
+# 回す試験：FullyQualifiedName~DiscontentReaderTests
+## none
+成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+当てた mu1 置き換え 1 か所
+## mu1
+  失敗 PriceOfBread.Tests.DiscontentReaderTests.計器dcont_sは不満度が闘争度を上回る盤面で不満度の分と運動体の門の列に合う [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   3
+失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+# 終わり 2026-12-01 16:53:27 木の差=0

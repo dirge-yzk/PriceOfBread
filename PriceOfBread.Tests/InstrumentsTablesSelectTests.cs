@@ -14,7 +14,7 @@ public class InstrumentsTablesSelectTests
     private const ulong Seed = 1789UL;
     // Open を通らず File.WriteAllText で書く表（選びの外・prereg [2]）
     private static readonly string[] Bypass = ["habitlg_s", "inheritintent_s", "inheritpar_s"];
-    private static readonly string[] Cut = ["prodcap_s", "sellr_s", "subst_s", "cpop_s", "cearn_s", "cgrp_s"];
+    private static readonly string[] Cut = ["prodcap_s", "sellr_s", "subst_s", "cpop_s", "cearn_s"];
 
     private static string Run(string? sel, int quarters = 12)
     {

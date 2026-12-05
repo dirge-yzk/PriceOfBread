@@ -164,16 +164,16 @@ public class LandSaleTests
     [Fact]
     public void T1_T10_旗0は何もしない_走査の税は変わらない()
     {
-        (double Tax, double Land, double Other, double[] Ls) Run(double flag)
+        (double Tax, double Land, double Other, double[] Ls) Run(bool saleOpen)
         {
             var (w, r, s, _) = Board([0.7, 0.1, 0.15, 0.05], 0, 1e6, 1e6, 1e6);
-            w.Coef.LandShareTaxSale = flag;
+            if (!saleOpen) w.SerfEmancipation = ReformLevel.None;   // (1521) 旗は焼き込んだ＝対照は公売の立たない盤面（農奴解放なし＝LandSale.Resolve が戻る）
             w.FiscalFundingRatio = new Share(1);
             double t0 = w.TreasuryLedger[(int)TreasuryCat.Tax], o0 = w.TreasuryLedger[(int)TreasuryCat.OtherIn];
             Fiscal.Step(w, w.Coef);
             return (w.TreasuryLedger[(int)TreasuryCat.Tax] - t0, w.LastTaxLandPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.OtherIn] - o0, (double[])s.LandShares!.Clone());
         }
-        var off = Run(0); var on = Run(1);
+        var off = Run(false); var on = Run(true);
         Assert.Equal([0.7, 0.1, 0.15, 0.05], off.Ls);
         Assert.Equal(0.0, off.Other, 15);
         Assert.True(on.Other > 0, "旗 1 は公売の代金が国庫へ入る");
@@ -192,7 +192,7 @@ public class LandSaleTests
             var (w, r, _, _) = Board([0.7, 0.1, 0.15, 0.05], sellerSavings, 1e6, 1e6, 1e6);
             foreach (var rr in w.Regions) foreach (var p in rr.Pops) if (!ReferenceEquals(p, r.Pops[0])) { p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); }
             r.Pops[0].LastEarnedPerMonth = new MoneyPerMonth(0);
-            w.Coef.LandShareTaxSale = 1; w.FiscalFundingRatio = new Share(1);
+            w.FiscalFundingRatio = new Share(1);
             double o0 = w.TreasuryLedger[(int)TreasuryCat.OtherIn];
             Fiscal.Step(w, w.Coef);
             return (w.LastTaxLandPerMonth.Value, w.TreasuryLedger[(int)TreasuryCat.OtherIn] - o0);
@@ -208,14 +208,14 @@ public class LandSaleTests
 
     private static string Begin() { string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_landsale991_" + Guid.NewGuid().ToString("N")); Instruments.Configure(dir, "*"); return dir; }
 
-    private static List<Dictionary<string, string>> RunIns(double flag, int quarters = 3)
+    private static List<Dictionary<string, string>> RunIns(int quarters = 3)
     {
         string dir = Begin();
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: Seed) { DiplomacyFrozen = true };
         try
         {
             sim.StartWarmup(quartersOverride: 1);
-            foreach (var n in sim.Nations) { n.World.LandTax = 0.3; n.World.Coef.LandShareTaxSale = flag; }
+            foreach (var n in sim.Nations) n.World.LandTax = 0.3;
             for (int q = 0; q < quarters; q++)
             {
                 for (int d = 0; d < Calendar.DaysPerQuarter; d++) { foreach (var n in sim.Nations) foreach (var r in n.World.Regions) Drain(n.World, r); sim.StepDay(); }   // 毎日抜く＝月の徴税の時点で持ち主は払えない
@@ -240,7 +240,7 @@ public class LandSaleTests
     [Fact]
     public void T11_実走の門()
     {
-        var on = RunIns(1);
+        var on = RunIns();
         Assert.NotEmpty(on);
         double D(Dictionary<string, string> r, string c) => SubstInstrumentTests.D(r, c);
         foreach (var r in on)
@@ -253,8 +253,5 @@ public class LandSaleTests
         Assert.True(on.Sum(r => D(r, "saleBuyerNonInvestorCount")) > 0, "投資家でない買い手がいる" + string.Join(";", on.Select(r => r["saleEventCount"] + "/" + r["saleBuyerCount"] + "/" + r["saleBuyerNonInvestorCount"] + "/" + r["saleActualPaidPerQuarter"] + "/" + r["buyerCountSum"])));
         double drop = on.Sum(r => D(r, "saleHeldDropSum")), phi = on.Sum(r => D(r, "salePhiSum"));
         Assert.InRange(drop / phi, 0.9, 1 + 1e-9);
-        var off = RunIns(0);
-        Assert.Equal(0.0, off.Sum(r => D(r, "saleActualPaidPerQuarter")));
-        Assert.Equal(0.0, off.Sum(r => D(r, "saleEventCount")));
     }
 }

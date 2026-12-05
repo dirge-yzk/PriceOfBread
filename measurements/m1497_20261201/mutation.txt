@@ -1,0 +1,13 @@
+# (1497) c164sg 突然変異 HEAD=a7a031a9b 2026-12-01 16:52:09
+mu0 変えない rc=0 成功!   -失敗:     0、合格:    32、スキップ:     0、合計:    32、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu1 役務の行を外す rc=1 失敗!   -失敗:     2、合格:    30、スキップ:     0、合計:    32、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+PriceOfBread.Tests.FactoryTierTests.施設の建設仕様は既存の組を明示登録し役務は建てられないままである [FAIL]
+PriceOfBread.Tests.StateFactoryTests.役務の財には国営の意志が立たない [FAIL]
+mu2 比べを GoodTier.Producer へ rc=1 失敗!   -失敗:     3、合格:    29、スキップ:     0、合計:    32、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+PriceOfBread.Tests.FactoryTierTests.施設の建設仕様は既存の組を明示登録し役務は建てられないままである [FAIL]
+PriceOfBread.Tests.StateFactoryTests.役務の財には国営の意志が立たない [FAIL]
+PriceOfBread.Tests.StateFactoryTests.閉じた旧レシピの持分があっても着工と意志は開いた後継に付く [FAIL]
+END
+# 読み：μ0 緑（32 本）。μ1 は表のとおり 2 本が赤。μ2 は表の 2 本に加えて StateFactoryTests の〈閉じた旧レシピ…〉が赤（その盤面の財の段が Producer）。
+# 鋼の試験（StateFactoryTests.cs:62・:85・:91）は μ2 で緑のまま＝鋼の段は Intermediate（事前登録 [3] の予言どおり・指示の文〈鋼の試験が赤〉とは食い違う）。
+# 台本 scripts/instruments/c164sg/mut_sg.sh・mut_apply.py。使い捨ての木 D:/PoB_work/wt_c164sg_mut（HEAD a7a031a9b から）。

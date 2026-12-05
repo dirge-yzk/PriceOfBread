@@ -1,0 +1,22 @@
+161
+(True, True, False, True, True) 96
+(True, True, False, True, False) 16
+(True, False, True, True, True) 38
+(True, False, False, True, False) 11
+  (True, True, False, True, True) S16-12 —（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082）
+  (True, True, False, True, True) S16-21 —（FactionForgetQuarters は消した＝(747)・d89628066）
+  (True, True, False, True, True) S16-40 —（RevoltAftermathOnWarPath は消した＝2026-09-28・ac7dbe0d1）
+  (True, True, False, True, True) S16-48 —（RevoltCooldownRetire は消した＝(102)・1c188cc27）
+  (True, True, False, True, False) S16-17 —（MilitaryWarMultFromContact は消した＝(1281) c132kx）
+  (True, True, False, True, False) S25-13 —（DefeatShockTensionRelief は消した＝(1154) c113sw）
+  (True, True, False, True, False) S25-13 —（DefeatShockProtectMin は消した＝(1154) c113sw）
+  (True, True, False, True, False) S25-53 —（DefeatedShock は消した＝(1154) c113sw）
+  (True, False, True, True, True) S16-38 —（〈if (c.RevoltMilitiaRaise > 0)〉の行は消えた＝(1338) c140dz・82d8b2d79）
+  (True, False, True, True, True) S16-38 —（〈c.MilitiaCombatValue > 0〉の行は消えた＝(1338) c140dz・82d8b2d79）
+  (True, False, True, True, True) S15-13 —（〈double dmWar = -c.DynMandateWarWeight〉の行は消えた＝(1371) c145rv・2048af4a9）
+  (True, False, True, True, True) S15-17 —（〈double mandateFloor =〉の行は消えた＝(1193) c119nd・41d0540c4）
+  (True, False, False, True, False) S23-H024 —（MilitaryWarMult・WarMobilizationDepth は (1289) で消した）
+  (True, False, False, True, False) S26-40 —（消した＝(1251) c127kc・★(1254)）
+  (True, False, False, True, False) S27-H011 —（消した＝(956) c85hs・SimCore の grep 0）
+  (True, False, False, True, False) S27-H057 —（消した＝(1081) c103dm）
+sha 45 bad []

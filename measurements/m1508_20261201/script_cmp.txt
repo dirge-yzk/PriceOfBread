@@ -1,0 +1,17 @@
+# (1508) c166za 項 1 の確かめ：(1504) の〈近くへ写した〉58 本のうち戻せた 57 本を (1504) の前の錨へ戻した台帳の写しに、旧の台本と新しい台本を回した（木 8aa3c9c39＋事前登録）
+[旧 c165zd/reanchor165.py]
+旧の木の候補 153 本
+写し方 {'写せない': 182, 'どの木でも引けない': 16, '近くへ写した': 58, '形が違う': 25, 'ファイルが木に無い': 1}
+錨の列の外が変わった行 0
+[新 c166za/reanchor166.py]
+旧の木の候補 153 本
+写し方 {'写せない': 188, 'どの木でも引けない': 16, '近くへ写した': 52, '形が違う': 25, 'ファイルが木に無い': 1}
+錨の列の外が変わった行 0
+[食い違う錨＝7 本（6 本が〈写せない〉へ・1 本がコードの行へ）]
+S06-02	EconomyStep.cs:2519:ServiceUnemployment	旧:EconomyStep.cs:2432:ServiceUnemployment（近くへ写した）	新:EconomyStep.cs:2519:ServiceUnemployment（写せない）
+S13-07	Territory.cs:124:AbsorbCap	旧:Territory.cs:86:AbsorbCap（近くへ写した）	新:Territory.cs:124:AbsorbCap（写せない）
+S13-39	MultiNationSim.cs:1397:ImmigrationReceiveCapPerQuarter	旧:MultiNationSim.cs:1409:ImmigrationReceiveCapPerQuarter（近くへ写した）	新:MultiNationSim.cs:1397:ImmigrationReceiveCapPerQuarter（写せない）
+S13-41	Territory.cs:70:EraFactor	旧:Territory.cs:71:EraFactor（近くへ写した）	新:Territory.cs:70:EraFactor（写せない）
+S27-H001	Coefficients.p08_audit_soldiers.cs:110:DominanceSpeed	旧:Coefficients.p08_audit_soldiers.cs:106:DominanceSpeed（近くへ写した）	新:Coefficients.p08_audit_soldiers.cs:110:DominanceSpeed（写せない）
+S27-H009	Coefficients.p08_audit_soldiers.cs:110:DominanceSpeed	旧:Coefficients.p08_audit_soldiers.cs:106:DominanceSpeed（近くへ写した）	新:Coefficients.p08_audit_soldiers.cs:110:DominanceSpeed（写せない）
+S22-H002	Fiscal.cs:214:GoldSuspendMinFundingRatio	旧:Fiscal.cs:216:GoldSuspendMinFundingRatio（近くへ写した）	新:Fiscal.cs:215:GoldSuspendMinFundingRatio（近くへ写した）

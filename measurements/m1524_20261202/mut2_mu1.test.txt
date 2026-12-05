@@ -1,0 +1,89 @@
+D:\PoB_work\c170rc_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:04.69]     PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く [FAIL]
+[xUnit.net 00:00:04.81]     PriceOfBread.Tests.ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2 [FAIL]
+  失敗 PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く [29 ms]
+  エラー メッセージ:
+   戦勝点 -0.27272727272266617 が −1.5×取り分＝-0.13636363636133314 でない
+  スタック トレース:
+     at PriceOfBread.Tests.NoContactWarExitTests.T3_接触ありの崩壊は今の取り分の式のまま続く() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\NoContactWarExitTests.cs:line 93
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2 [33 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 12 decimal places
+Expected: 1.5 (rounded from 1.5)
+Actual:   3 (rounded from 3)
+  スタック トレース:
+     at PriceOfBread.Tests.ImposeAndCrownSourceTests.<>c.<壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2>b__5_0() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeAndCrownSourceTests.cs:line 63
+   at PriceOfBread.Tests.ImposeAndCrownSourceTests.WithInstruments[T](Func`1 f) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeAndCrownSourceTests.cs:line 20
+   at PriceOfBread.Tests.ImposeAndCrownSourceTests.壊滅級の勝利で矯正講和が起きると1行が前後の値つきで書かれ王冠の書き手は2() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ImposeAndCrownSourceTests.cs:line 45
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.92]     PriceOfBread.Tests.ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(flag: 0) [FAIL]
+  失敗 PriceOfBread.Tests.ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(flag: 0) [14 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "1"
+Actual:   "0"
+           ↑ (pos 0)
+  スタック トレース:
+     at PriceOfBread.Tests.ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(Double flag) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\ForcedPeaceBlankTests.cs:line 177
+   at InvokeStub_ForcedPeaceBlankTests.計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.06]     PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く [FAIL]
+[xUnit.net 00:00:05.07]     PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [FAIL]
+[xUnit.net 00:00:05.08]     PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える [FAIL]
+[xUnit.net 00:00:05.09]     PriceOfBread.Tests.CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない [FAIL]
+[xUnit.net 00:00:05.10]     PriceOfBread.Tests.CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5 [FAIL]
+[xUnit.net 00:00:05.11]     PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る [FAIL]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く [7 ms]
+  エラー メッセージ:
+   期待 0.75・実 1.5
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 57
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [12 ms]
+  エラー メッセージ:
+   期待 1.3500000000000001・実 2.7000000000000002
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 69
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える [13 ms]
+  エラー メッセージ:
+   期待 0.75・実 1.5
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 115
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない [9 ms]
+  エラー メッセージ:
+   崩壊の書き換えが NaN を戦勝点に入れた（NaN）
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 91
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5 [8 ms]
+  エラー メッセージ:
+   期待 1.5・実 3
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L3_負け手がほとんど押していない崩壊は満額1_5() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 81
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る [8 ms]
+  エラー メッセージ:
+   期待 1.3500000000000001・実 2.7000000000000002
+  スタック トレース:
+     at PriceOfBread.Tests.CollapseReachTests.Near(Double want, Double got, Double rel) in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 39
+   at PriceOfBread.Tests.CollapseReachTests.L5_計器cpmedの書き換えの一致はエンジンと同じ旗の届きで見る() in D:\PoB_work\wt_c170rc_mut\PriceOfBread.Tests\CollapseReachTests.cs:line 139
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+失敗!   -失敗:     9、合格:    57、スキップ:     0、合計:    66、期間: 4 s - PriceOfBread.Tests.dll (net10.0)

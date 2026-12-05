@@ -13,7 +13,7 @@ public static partial class Instruments
     internal static readonly string[] WarReasons = ["", "外交なし", "自国", "弱小国が標的", "既に従属", "従属関係", "奪う領土なし", "交戦中", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食(缶詰)が不足"];
     internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "weak", "dependent", "suzerainOf", "noLand", "atWar", "maxDep", "will", "mil", "ship", "sea", "canned", "other"];
 
-    /// <summary>影の評価の門の番号（0＝全て通った）。World.cs:2190〜:2205 の順。</summary>
+    /// <summary>影の評価の門の番号（0＝全て通った）。World.CanInvade の門の順。</summary>
     internal static readonly string[] WarShadowGates = ["pass", "dependent", "suzerainOf", "noLand", "atWar", "maxDep", "will", "mil", "ship", "sea", "canned"];
     internal static readonly string[] WarShadowReasons = ["", "既に従属", "従属関係", "奪う領土なし", "交戦中", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食(缶詰)が不足"];
 
@@ -40,6 +40,8 @@ public static partial class Instruments
         public bool HavePrev;
     }
 
+    sealed class WarEndBox { public int Verdict; public double RebelTreasury; }
+
     sealed class WarPairAcc { public double MaxT; public int Ge140, Gt100, Gate, Starts, Submits, Peace, Secession; }
 
     sealed class WarSt
@@ -52,6 +54,7 @@ public static partial class Instruments
         public readonly Dictionary<int, WarEntryAcc> Entry = new();
         public readonly Dictionary<long, WarPairAcc> Pair = new();
         public int PairsSampled;
+        public readonly System.Runtime.CompilerServices.ConditionalWeakTable<War, WarEndBox> Ends = new();   // (1330) wars_s の末尾 2 列＝終戦の判定と反乱国の国庫（終戦の 1 本 EndWar が On のときだけ書く）
         public int[] Band = new int[6];
         public int QSubmits, QPeace, QSecession;
         public readonly int[] QStarts = new int[WarCodeNames.Length];
@@ -92,6 +95,17 @@ public static partial class Instruments
         acc.Starts++;
     }
     internal static void WarNoteInvade(Diplomacy d) { if (!Tg.War) return; WarOf(d).InvadeQ.Add(WarOf(d).NextQ); }
+    /// <summary>(1330) 終戦の 1 本（EndWar）が EndedWars へ追記した直後（Instruments.On のときだけ）：判定（WarVerdict の整数＝0 白紙・1 A 勝ち・2 B 勝ち）と、内戦なら反乱国（B）の国庫を、終わりの月の値で写す。外国戦は nan。</summary>
+    internal static void WarNoteEnd(Diplomacy d, War war)
+    {
+        if (!Tg.War) return;
+        if (d.EndedWars.Count == 0) return;
+        var rebel = war.CivilWarParent is null ? null : war.A == war.CivilWarParent ? war.B : war.A;   // ResolvePeace の cwRebel と同じ読み（反乱国は A にも B にも立つ）
+        double tr = rebel?.Nation is { } rn ? rn.Treasury.Value : double.NaN;
+        WarOf(d).Ends.AddOrUpdate(war, new WarEndBox { Verdict = (int)d.EndedWars[^1].Verdict, RebelTreasury = tr });
+    }
+    /// <summary>wars_s の末尾 2 列（verdictCode・rebelTreasuryEnd）。終わっていない戦争は -1 と nan。</summary>
+    static string WarEndCols(Diplomacy d, War war) => WarOf(d).Ends.TryGetValue(war, out var b) ? WI(b.Verdict) + "	" + F(b.RebelTreasury) : "-1	nan";
     internal static string WarPolityCols(Diplomacy d, int i) { var st = WarOf(d); return i < st.WarPolity.Count ? st.WarPolity[i] : "-"+"	"+"-"; }
     static string WarMetaCols(Diplomacy d, int i)
     {
@@ -123,6 +137,7 @@ public static partial class Instruments
     /// <summary>外交の月の歩の頭（または四半期の末）：全ての組の緊張を読む。四半期の最初の月（month%3==0）の頭は前の四半期の末なので読まない。</summary>
     internal static void WarPairSample(Diplomacy d, Coefficients c, int month, bool endOfQuarter)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない（計器の開閉で表の埋まる時点を変えない）
         if (!Tg.War) return;
         if (!endOfQuarter && month % Calendar.MonthsPerQuarter == 0) return;
         var st = WarOf(d);
@@ -210,7 +225,7 @@ public static partial class Instruments
     }
 
     // ---------------------------------------------------------------- 影の評価 ----------------------------------------------------------------
-    /// <summary>World.CanInvade の :2190 以降の門を同じ順で純関数として評価する（弱小国の門は飛ばす）。最初に落ちた門の番号（0＝全て通った）。</summary>
+    /// <summary>World.CanInvade の弱小国の門より後の門を同じ順で純関数として評価する（弱小国の門は飛ばす）。最初に落ちた門の番号（0＝全て通った）。</summary>
     internal static int WarShadowGate(World gw, Diplomacy d, Coefficients c, Power self, Power t)
     {
         if (d.Suzerain(t) is not null) return 1;
@@ -235,9 +250,10 @@ public static partial class Instruments
         return WarReasons.Length;   // other
     }
 
-    /// <summary>TryAiSubjugate の CanInvade の評価 1 件（Diplomacy.cs:2021 の同じ行から）。reason＝CanInvade の戻りの理由（通れば空）。</summary>
+    /// <summary>TryAiSubjugate の CanInvade の評価 1 件（Diplomacy.TryAiSubjugate の CanInvade の呼びと同じ行から）。reason＝CanInvade の戻りの理由（通れば空）。</summary>
     internal static void WarEval(Diplomacy d, Coefficients c, Power great, Power target, string reason)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない（計器の開閉で表の埋まる時点を変えない）
         if (!Tg.War) return;
         if (great.Nation is not { } gw) return;
         var st = WarOf(d);
@@ -279,6 +295,7 @@ public static partial class Instruments
 
     static void WarCallSnapshot(WarEntryAcc acc, Diplomacy d, Coefficients c, World gw, Power great)
     {
+        using var projBypass = new Diplomacy.ProjectionBypass(d);   // (1575) 計器は外交の歩の Projection の表を通さない
         double trad = InterestGroups.Blocs(gw).Traditional;
         double soldiers = 0, total = 0;
         foreach (var p in gw.AllPops()) { total += p.Size; if (p.IsSoldier) soldiers += p.Size; }

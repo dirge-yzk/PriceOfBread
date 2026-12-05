@@ -151,7 +151,8 @@ public class DiscoveryEngineerTests
 
     /// <summary>T4：本体の <see cref="Discovery.ParentEngineers"/> を、開幕の英の盤面で門の開いた高度労働力の雇い手（生産者の財）の集合に1ずつ置いた配列で呼ぶ＝親の産業（行の財か置き換える財・代表のレシピの労働でない投入の財）に雇い手が1つでも居る行は A＞0 になる。
     /// 開幕に雇い手が親の産業に居ない行は、別の発見が先に要る連鎖（名簿 <see cref="NeedsEarlierDiscovery"/>）として手書きで固定する（名簿の外で A＝0 の行が出たら赤・名簿の行が A＞0 になっても赤＝名簿が古い）。
-    /// ⚠壊し方＝本体の ParentEngineers が投入の財を親に入れない → 機関車（置き換える物が財でない）などで赤。T4 が守るのは〈親の定義が構造として A＞0 になりうる〉ことだけで、〈発見の前に A が正になる〉ことは census が見る。</summary>
+    /// ⚠壊し方＝本体の ParentEngineers が投入の財を親に入れない → 機関車（置き換える物が財でない）などで赤。T4 が守るのは〈親の定義が構造として A＞0 になりうる〉ことだけで、〈発見の前に A が正になる〉ことは census が見る。
+    /// (1311) c136kb：製法の行は例外なく英に代表の生産者を持つ（(1305) の名簿 RemovedDuplicateRows＝「石油灯油」は発見の行ごと消した＝代表の生産者の無い製法の行が 1 本でもあれば赤）。</summary>
     private static readonly string[] NeedsEarlierDiscovery = ["電動機", "化学兵器", "合成ゴム"];   // ★2026-10-23 (493)：化学兵器（塩＋電力）と合成ゴム（カーバイド＝石灰石＋石炭＋電力）は化学薬品でなく電力を材料にした＝電力の工場が先に要る連鎖へ移った（機構の意味は変えない・名簿の追随）   // 電力の工場（石炭火力・石油火力の発見）が先に要る＝census でも A＝0（6/6 件）の既知の連鎖
 
     [Fact]
@@ -163,45 +164,41 @@ public class DiscoveryEngineerTests
         foreach (var rg in w.Regions) foreach (var p in rg.Producers)
             if (AdvQty(p) > 0 && Discovery.Gate(rg, p) > 0 && p.GoodId >= 0 && p.GoodId < eng.Length) eng[p.GoodId] = 1;
         var zero = new List<string>();
+        int checkedRows = 0;
         for (int row = 0; row < Catalog.Discoveries.Length; row++)
         {
             var d = Catalog.Discoveries[row];
             if (Discovery.IsSpread(d.Field)) continue;
             var rp = w.Regions.SelectMany(rg => rg.Producers).FirstOrDefault(p => p.DiscoveryRow == row);
             Assert.True(rp is not null, $"{d.Name}：イギリスに代表の生産者が居ない");
+            checkedRows++;
             if (!(Discovery.ParentEngineers(row, rp!, eng) > 0)) zero.Add(d.Name);
         }
+        Assert.True(checkedRows > 40, $"検査した製法の行が少なすぎる（{checkedRows}）");
         Assert.Equal(NeedsEarlierDiscovery.OrderBy(x => x), zero.OrderBy(x => x));
     }
 
-    /// <summary>T3（(824) c65id で今の既定の盤面へ移した）：技師の旗 DiscoveryEngineerHalfPerMonth が 0 のとき、製法の行の技術力は今の式そのもの（70×min(1, 技術水準÷難易度)を超えず、技術水準で増える）。
-    /// 制度と思想の行は技術水準を読まない（既定＝旗 TechThresholdOff の焼き込み前から 1）：特許（d＝0）は 70・d＞0 の社会主義は 70×本国の識字÷基準 0.5（識字は手で置く：本国 0.25・植民地 1.0 → 35）。
-    /// 技術水準を 0 から 100 まで動かしても制度と思想の行は動かない。⚠壊し方＝旗0でも技師の式を使う／製法の行の比を固定する → 製法の行が技術水準で動かず赤（陽性の対照 hi＞lo）。
-    /// ⚠この試験は〈制度と思想の行に技術水準の比を戻す〉では赤にならない（(824) の突然変異 Mu1・Mu10 で緑＝measurements/m824_20261104_mutation.txt：既定の盤面では識字の上書き〔Discovery.cs〕が d＞0 の行を覆い、特許は d＝0 で比が 1 になる）。その番人は TechLevelRemovalTests（段2b の TechRatioOf）と InstitutionAnchorTests。</summary>
+    /// <summary>(1316) c137sm 項 2＝発見の採点の〈代表の生産者が居ない製法の行〉の道：1 本の製法の行（英に代表の生産者が居る・未発見）の生産者を英の盤面から全て外すと、その行の Terms は default（技術・必要・伝わり全て 0）になる
+    /// （Discovery.cs の `if (!spread && rp is null) continue;`）。対照：外す前は Tech＞0。⚠壊し方＝そのガードを外す（Mv）→ 代表の無い行の `rp!` で例外 → 赤。
+    /// 使う盤面は試験の中で作り直す（共有の BoardOff を書き換えない）。</summary>
     [Fact]
-    public void 旗0は製法の行が技術水準の式のまま_制度と思想の行は技術水準を読まない()
+    public void 代表の生産者が居ない製法の行の項は何も書かれない()
     {
-        var sim = BoardOff.Value;
-        var w = Nation(sim, "フランス");
-        double saved = w.TechLevel;
-        var savedLit = new List<(Pop P, double L)>();
-        foreach (var r in w.Regions) foreach (var p in r.Pops) { savedLit.Add((p, p.Literacy)); p.Literacy = r.Tier == RegionTier.Colonial ? 1.0 : 0.25; }
-        try
+        var sim = Board(0);
+        var w = Nation(sim, "イギリス");
+        int row = -1;
+        for (int r = 0; r < Catalog.Discoveries.Length && row < 0; r++)
         {
-            int patent = Discovery.PatentRow, soc = Discovery.SocialismRow, bess = Row("転炉鋼");
-            foreach (double tl in new[] { 0.0, 0.5, 1.5, 100.0 })
-            {
-                w.TechLevel = tl;
-                var t = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true);
-                Assert.Equal(Discovery.TermMax, t[patent].Tech, 9);                 // d＝0 の行は識字にも技術水準にも依らず満点
-                Assert.Equal(Discovery.TermMax * 0.5, t[soc].Tech, 9);              // 70×(0.25÷0.5)＝35（技術水準が 0 でも 100 でも同じ）
-                Assert.True(t[bess].Tech <= Discovery.TermMax * System.Math.Min(1.0, tl / Discovery.Difficulty(bess, w.Coef)) + 1e-9, "転炉鋼の技術力が 70×比 を超えた");
-            }
-            w.TechLevel = 0.0; double lo = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true)[bess].Tech;
-            w.TechLevel = 100.0; double hi = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true)[bess].Tech;
-            Assert.True(hi > lo, "旗0で技術水準が製法の行の技術力に効いていない");
+            if (Discovery.IsSpread(Catalog.Discoveries[r].Field) || Discovery.Known(w.Discovered, r)) continue;
+            if (w.Regions.SelectMany(rg => rg.Producers).Any(p => p.DiscoveryRow == r)) row = r;
         }
-        finally { w.TechLevel = saved; foreach (var (p, l) in savedLit) p.Literacy = l; }
+        Assert.True(row >= 0, "前提：英に代表の生産者が居る未発見の製法の行が無い");
+        var before = Discovery.Evaluate(w, null, w.Coef)[row];
+        Assert.True(before.Tech > 0, $"対照：外す前の技術の項が 0（{Catalog.Discoveries[row].Name}）");
+        int removed = 0;
+        foreach (var rg in w.Regions) removed += rg.Producers.RemoveAll(p => p.DiscoveryRow == row);
+        Assert.True(removed >= 1, "前提：外した生産者が 0");
+        Assert.Equal(default(Discovery.Terms), Discovery.Evaluate(w, null, w.Coef)[row]);
     }
 
     /// <summary>旗が正のとき、製法・新製品・新兵器の行と産地の技術力は技術水準を読まない（技術水準を 0 にしても 100 にしても同じ）。制度と思想の行も読まない（(824) c65id で今の既定の盤面へ移した：旗 TechThresholdOff が 1 で比は識字から作る）。
@@ -243,12 +240,8 @@ public class DiscoveryEngineerTests
             sw.TechLevel = 100.0; var s1 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
             Assert.Equal(s0.Tech, s1.Tech);
             Assert.True(s1.Tech >= 0 && s1.Tech <= Discovery.TermMax);
-            sw.Coef.DiscoveryEngineerHalfPerMonth = 0;   // 旗0では技術水準が効く（今の式）
-            sw.TechLevel = 0.0; var o0 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
-            sw.TechLevel = 100.0; var o1 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
-            Assert.True(o1.Tech > o0.Tech, "旗0で産地の技術力が技術水準を読んでいない");
         }
-        finally { sw.TechLevel = savedS; sw.Coef.DiscoveryEngineerHalfPerMonth = TestHalf; }
+        finally { sw.TechLevel = savedS; }
     }
 
     /// <summary>T6：合成染料の行（添字は既存の行の末尾）。旗0は全ての国が開幕で解禁済み（旧＝行が無く常に作れた）・旗が正は見つかるまで作れない（門が0）。</summary>
@@ -281,9 +274,9 @@ public class DiscoveryEngineerTests
         finally { w.Coef.DiscoveryEngineerHalfPerMonth = savedHalf; w.Discovered[dye] = savedKnown; }
     }
 
-    /// <summary>T5：発見の技術力が技術水準を読むコード行は Discovery.cs の自分の 2 か所だけ（表の比と産地の比＝どちらも旗が正なら読まない）。
+    /// <summary>T5：発見の技術力が技術水準を読むコード行は Discovery.cs に 0 本（(1553) で表の比と産地の比の死んだ 2 枝を消した＝旧は 2 か所・名は旧のまま）。
     /// 全体の本数は固定しない（別の線が読み手を消すため・<c>NationalScore.Tech</c> は (456) で消えた）。コメントの言及は数えない。
-    /// ⚠壊し方＝Discovery.cs に 3 か所目の <c>w.TechLevel</c> を足す → 赤。</summary>
+    /// ⚠壊し方＝Discovery.cs に <c>w.TechLevel</c> を読む行を足す → 赤。</summary>
     [Fact]
     public void 発見の技術力が技術水準を読むのは自分の2か所だけ()
     {
@@ -295,6 +288,6 @@ public class DiscoveryEngineerTests
             if (c >= 0) code = code[..c];
             if (rx.IsMatch(code)) n++;
         }
-        Assert.True(n == 2, $"Discovery.cs の w.TechLevel を読むコード行が {n} 本（宣言 2＝表の比と産地の比）。技術力の出所を増やさないこと（作者 2026-10-16）。");
+        Assert.True(n == 0, $"Discovery.cs の w.TechLevel を読むコード行が {n} 本（宣言 0＝(1553) で死んだ 2 枝を消した）。技術力の出所を増やさないこと（作者 2026-10-16）。");
     }
 }

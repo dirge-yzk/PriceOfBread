@@ -1,0 +1,6 @@
+HEAD=e2500c144 2026-12-02 00:31:13
+D:\PoB_work\m1509_work\scan\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:   284、スキップ:     0、合計:   284、期間: 3 m 8 s - PriceOfBread.Tests.dll (net10.0)
+scan rc=0 2026-12-02 00:34:38

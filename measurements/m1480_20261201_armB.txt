@@ -1,0 +1,47 @@
+(1480) c160sx 後半の記録（腕の前の反証の反映・腕 B の直前のフルスイート・腕 B・読み）2026-11-30〜12-01
+書いた担当＝後半の担当（Claude Opus 5.5）。前半の記録は m1480_20261130_prereg_sx.txt・_identz.txt・_mut_sx.txt・_mut_an_h2.txt・_flag1.txt。
+
+== 1. 腕の前の反証役の点検（高 0・中 0・低 3）の反映 ==
+- 低 3 件は事前登録の §11 の追記と T7 の注で反映した（コミット c628ceb1d・SimCore 0 行・〈形の変え直し〉に数えない）。
+- 低 2 の数え（兵の条件を外した版・scripts/instruments/c160sx/count_cpop_any.py）：keep_1476/base_ins で 0（兵あり 0・兵なし 0）。
+- Meritocracy.cs:325 の注の〈鏡写し〉の字は直していない（SimCore の注 1 行のために ㉘ の束をやり直さない）＝合流か次の波の小物。
+
+== 2. 腕 B の直前のフルスイート（SKIPINS=1・split_suite.sh）==
+- 木＝c628ceb1d（腕 B を回した木 728558f00 との差は scripts/instruments/c160sx/ の読み手 2 本だけ＝git diff --stat c628ceb1d 728558f00 -- PriceOfBread.SimCore は 0 行）。
+- 起動 2026-11-30 22:59:36・終わり 23:41:45。同時に走っていた重い仕事は他の線の 1 本（heavy_c160tw.run）。
+- list-tests：Tests(Category!=FullLength) 3196（H 135＋R 3061）・Tests.Ui 232・和 3428・FullLength 4。trx の数と一致（欠け 0・重複 0）。
+- 結果：Tests H 134 合格・1 スキップ／R 3060 合格・1 スキップ／Ui 232 合格／FullLength 4 合格。失敗 0。
+  スキップの名（元から Skip の物）：InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun・TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する。
+- savetest：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉・値の違い 0・順だけ 0。
+- leakhunt：完走（seed=1789・200 四半期・保存則違反なし）・人口と基礎貨幣の説明できない増減 0。
+- 写し：m1480_20261201_readB/suite.txt・trx_sum.txt。
+
+== 3. 腕 B（INS=1・計器つき 10 種・旗 1 の木 728558f00）==
+- `POB_WORK=E:/PoB_work/c160sx_work POB_INSTRUMENTS_NATIONS=清,ロシア,オスマン,フランス,イギリス,プロイセン,オーストリア,日本,アメリカ INS=1 bash scripts/instruments/batch.sh run c160sxB 10`
+- 起こす前の空き：D: 91GB・E: 137GB（35GB＋約 12GB を超える）。走り 2026-11-30 23:41:56〜12-01 00:04:02。
+- 生：E:/PoB_work/c160sx_work/out_c160sxB_10/ins（1840 表）＝合流の判断まで消さない。
+
+== 4. 主の判定（scripts/instruments/c160sx/cmp_armb.py＝ident_check.py の比べの関数）==
+- 計器つき 10 種の成績表 b10_c160sxB_10 と b10_20261130_m1476_ins：全行バイト一致（181 行・名乗り行を除く）。
+- .cost：件数の行 45 本・推定 223.4 秒・種ごとの忠実度 10 行が一致。
+- 注視の表：タグの行以外が一致（4176 行）。
+- 計器の表：基準 1840 本・腕 1840 本＝バイト一致 1800＋既知の揺れ 40（burscan_s:seconds×10・clock_s:worldTotalPerMonth×10・flow_s:呼び出し位置だけ×10・cearn_s:経路の行番号だけ×10）・宣言の無い違い 0。
+  cearn_s の 10 本は Meritocracy.cs:477→:493（分岐の 16 行で行が下がった）だけ＝腕 Z の 40 本と同じ形。
+  （1 回目の読みは cearn の行の写しを入れ忘れて〈宣言の無い違い 10〉と出た＝読み手の不具合。ident_check.py:727 と同じ CEARN.update を足して読み直した。値の違いは経路の列の行番号だけで、他の列の違いは 0〔cearn_s1 で数えた〕。）
+- ＝腕 B は基線 m1476 と全行一致。予言（§2-3）のとおり。
+- 発火の数え：count_fire.py（兵＞1 人かつ住民＜1 人）0・count_cpop_any.py（大衆≦1e-6K かつ他＞1e-6K）0。
+- 空洞化の門は働きの証拠にならない（発火 0 で自明に緑）。働きは盤面の試験 T6〜T11 と突然変異 μ8〜μ13・μ10b で示した（前半）。
+- 旗 1 の出力が旗 0 と違う行の数：成績表 0 行・計器の表 0 本（既知の揺れの他）。
+
+== 5. 止める線と記録 ==
+- 空洞化（an_h2.py -v4 -res）：住民のピークの 1/10 未満 0 件・1/4 未満 4 件（例外の州は外 1/10 0・1/4 1）。今の列（populationK）も 1/10 未満 0・1/4 未満 4（飢え 1・戦争 1・移民 2）＝基線と同じ。
+- 1 四半期に 100 倍以上・1e10 倍以上（stoplines906.sh・stoplines1330.sh を腕・基準・ヌル腕で同じ台本で数え直した）：
+  腕 B：pxmonth の 3 か月比の最大 1.111（100 倍 0・1e10 倍 0）・priceLevel の四半期比 100 倍 0・名目 GDP の四半期比 100 倍 0（建国の直後 0・それ以外 0）・非有限 0。
+  基準 keep_1476/base_ins：同じ（0・0）。ヌル腕 keep_1476/n1：同じ（0・0）。
+- 政府の人口が 1 四半期で 1/10 未満か 10 倍以上（㊳・popjump1017.py）：腕 B 5 行・3 組（全てオマーン）／基準 5 行・3 組／N1 4 行・4 組。
+- 名目 GDP 0 の続き（gdp_zero10.py）：腕 0・基準 0。
+- 開幕の 1000 倍以上（plvl_seeds.py）：0（価格水準の最大 5.03 ラヘジ 1950・四半期の比の最大 1.46）。
+- 英の国債の不履行：不履行のあった種 1/10（種 7）＝基準 1/10・N1 4/10。
+- NG（ng.sh・基準 rd:measurements/ng1476_20261130:m1476）：NG 87＝基準 87・新しい 0・外れた 0（記録）。
+- 計算量：推定 223.4 秒（基準と同じ・上限 248.5 秒）＝予言 0 秒のとおり。
+- 写し：m1480_20261201_readB/（読みの出力・成績表と .cost と .manifest と注視の表・base_recount・n1_recount）。

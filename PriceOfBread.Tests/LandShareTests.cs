@@ -420,44 +420,6 @@ public class LandShareTests
         Assert.Null(Instruments.LsNormalize([0, 0, 0, 0]));
     }
 
-    /// <summary>T9：cornint_s の持ち分化（欄ありのフランス＋イギリス）。国内の地代は財ごとの按分と按分できない分の和がブロックの地代の和に合い（ブロック 1＝市民の地主の枠の受け手の投資家も所有の RGO で按分される＝按分できない分はほぼ 0）、
-    /// 輸出の地代も市民の枠の受け手のブロック 1 に立つ（null の今は持ち主の貴族＝ブロック 0 だけ）。</summary>
-    [Fact]
-    public void T9_cornintは持ち分の受け手で按分する()
-    {
-        const ulong seed = 1794UL;
-        string dir = RunIns([With("フランス", Fr), WorldData.ByName("イギリス")], 2, seed);
-        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, $"cornint_s{seed}.tsv"), null).Where(r => r["nation"] == "フランス" && r["quarter"] == "1").ToList();
-        Assert.Single(rows);
-        var row = rows[0];
-        for (int b = 0; b < 3; b++)
-        {
-            double dom = D(row, "rentDomPerMonth" + b), parts = D(row, "rentGrainDomPerMonth" + b) + D(row, "rentOtherDomPerMonth" + b) + D(row, "rentDomUnattrPerMonth" + b);
-            Assert.True(System.Math.Abs(parts - dom) <= 1e-9 * System.Math.Max(1, dom), $"ブロック {b} の按分の和 {parts} が地代 {dom} と違う");
-        }
-        double dom1 = D(row, "rentDomPerMonth1");
-        Assert.True(dom1 > 0, "試験の前提：ブロック 1 の地代が 0");
-        Assert.True(D(row, "rentDomUnattrPerMonth1") <= 0.01 * dom1, $"ブロック 1 の地代が所有の RGO で按分されない {row["rentDomUnattrPerMonth1"]} / {dom1}");
-        // 輸出の層：同じ種の 2 本（軌道は同じ）で、最後の四半期の表の直前にだけ欄を置いた側は、非賦存の貴族の RGO の輸出の地代が枠ごとの層へ割れる
-        //   ＝市民の枠（ブロック 1）の増分と農民の枠（ブロック 2）の増分は 0.2：0.4、層の和は同じ。
-        static void Mark(MultiNationSim sim)
-        {
-            foreach (var r in sim.Nations[0].World.Regions)
-                if (r.Tier != RegionTier.Colonial)
-                    foreach (var s in r.Producers)
-                        if (s.IsRgo && System.Array.IndexOf(r.Resources, s.GoodId) < 0 && r.Pops[s.OwnerPopIndex].ClassId == PopClass.Noble) s.LandShares = (double[])Fr.Clone();
-        }
-        string dA = RunIns([With("フランス", null), WorldData.ByName("イギリス")], 2, seed);
-        string dB = RunIns([With("フランス", null), WorldData.ByName("イギリス")], 2, seed, beforeLast: Mark);
-        Dictionary<string, string> Fr1(string d) => SubstInstrumentTests.Rows(System.IO.Path.Combine(d, $"cornint_s{seed}.tsv"), null).Single(r => r["nation"] == "フランス" && r["quarter"] == "1");
-        var a = Fr1(dA); var bb = Fr1(dB);
-        double d1 = D(bb, "rentExpPerMonth1") - D(a, "rentExpPerMonth1"), d2 = D(bb, "rentExpPerMonth2") - D(a, "rentExpPerMonth2");
-        double tA = D(a, "rentExpPerMonth0") + D(a, "rentExpPerMonth1") + D(a, "rentExpPerMonth2"), tB = D(bb, "rentExpPerMonth0") + D(bb, "rentExpPerMonth1") + D(bb, "rentExpPerMonth2");
-        Assert.True(d1 > 0, $"輸出の地代が市民の枠の受け手（ブロック 1）へ割れない（増分 {d1}）");
-        Assert.True(System.Math.Abs(d2 - 2 * d1) <= 1e-6 * d2, $"農民の枠の増分 {d2} が市民の枠の増分 {d1} の 2 倍でない");
-        Assert.True(System.Math.Abs(tA - tB) <= 1e-6 * tA, $"輸出の地代の層の和が欄で変わった {tA} {tB}");
-    }
-
     /// <summary>T10：cpop_s（植民地格の州の POP の行）の地代の受け手の行は持ち分の受け手を数える（試験がスペインの植民地格の州の 1 本の RGO に欄 (0.5,0.5,0,0) を置く）＝聖職者の行 1・売上×0.5。</summary>
     [Fact]
     public void T10_cpopの地代の受け手の行は持ち分の受け手を数える()
@@ -467,7 +429,7 @@ public class LandShareTests
         var rev = new Dictionary<Region, double>();
         string dir = RunIns([WorldData.ByName("イギリス"), WorldData.ByName("スペイン")], 1, seed, setup: sim =>
         {
-            sim.Nations[1].World.Coef.LandShareTaxSale = 0;   // ★(991) 盤面の取り直し（★(743) の軌道に依る前提）：この試験は置いた持ち分が走る間ずっと動かない前提＝公売（旗 LandShareTaxSale）が持ち分を動かすのでスペインだけ切る。公売の番人は LandSaleTests
+            { var w1 = sim.Nations[1].World; w1.SerfEmancipation = ReformLevel.None; w1.Policy.SerfEmancipation = ReformLevel.None; }   // (1521) 旗 LandShareTaxSale は焼き込んだ＝農奴解放なし（法と方針の両方・LandSale.Resolve が戻る＝公売が立たない）で切る。★(991) 盤面の取り直し（★(743) の軌道に依る前提）：この試験は置いた持ち分が走る間ずっと動かない前提＝公売（旗 LandShareTaxSale）が持ち分を動かすのでスペインだけ切る。公売の番人は LandSaleTests
             foreach (var r in sim.Nations[1].World.Regions.Where(r => r.Tier == RegionTier.Colonial && r.ClergyPopIndex >= 0 && r.ClergyPopIndex < r.Pops.Count))
             {
                 if (r.Producers.Any(q => q.OwnerPopIndex == r.ClergyPopIndex && q.LaborPopIndex != r.ClergyPopIndex)) continue;   // 聖職者が元から持ち主の行がある州は外す

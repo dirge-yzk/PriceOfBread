@@ -1,0 +1,33 @@
+(1446) 合流（波155）の予言＝merge の前にコミットする（書き手 Opus 5.5・2026-11-29）
+基点：origin/main b7795acdb1（(1439) の合流の頭・作者のコミットは無い）。
+入れる順：恒等 c155ms2（f20d3ff0d・〈判定: 恒等〉・宣言 armsfill_s:militarismMul）→ 恒等 c155lk2（c8ebdb6c4・〈判定: 恒等（段 1）〉）→ 挙動 c155ri（0d3e5e756・旗 RailInfraViaTransport 1）→ 挙動 c155ha2（9cc965c7d・旗 JobRoomSaturating・CrossBorderCapByRoom 1）。
+重なるファイル（予言）：
+- PriceOfBread.Tests/DormantIdentityTests.cs：ms2 と lk2 が RetiredFields の先頭に 1 行ずつ（衝突の見込み＝両方の行を残す）・ri :43 の注・ha2 :44〜:45 の注（隣り合う＝衝突の見込み＝両方を残す）・lk2 :272。
+- PriceOfBread.Tests/WriterRatchetTests.cs：ri と ha2 が :427 DeadProdBankrupt・:544 DiploHegemonScans を別の値に（衝突＝どちらかを置いて、合わせた木の絞った試験の実測で ★(749) の取り直しを 1 回だけ）。
+- Diplomacy.cs：ms2 :779〜:782・lk2 :2172〜・:2318〜:2371＝重ならない。Coefficients.p04_trade.cs：lk2 :119・ri :72＝重ならない。Coefficients.p08_audit_soldiers.cs：ms2 :18（1 行消す）・ha2 :82〜:85＝重ならない（自動で合う）。MultiNationSim.cs：lk2 :32・ha2 :1412〜＝重ならない。
+- ValueCountRatchetTests：どの線も触っていない（ms2・lk2 の報告）＝合わせた木の絞った試験で緑の見込み。
+消す名前（★(773)）：ms2 の MilitarismStrengthBonus・militarismMul・Quality の 3 つ目の要素、lk2 の WarLuck・Hash01 は、他の 3 本の枝の差分の足した行に読み手 0（grep 済み）。ha2 の ReceiveRoom・JobRoom の引数の追加は、他の枝に 1 引数の呼び手 0（grep 済み）。合流はエンジンの .cs を直さない。
+
+[1] 腕 Z（合わせた木から挙動の旗 3 本を 0 へ戻した使い捨ての木＝RailInfraViaTransport 0・JobRoomSaturating 0・CrossBorderCapByRoom 0・ident 段 2・全表・PRUNE=1）
+- 予言：〈判定: 恒等〉。素の 5 種（b5_20261128_m1439）と計器つき 10 種（b10_20261128_m1439_ins）が名乗り行を除いて全行バイト一致。.cost の件数の行と推定（223.1／223.9 秒）が一致。
+- 宣言：--removed-cols armsfill_s:militarismMul（ms2）・--tests-delta 11（ri +6〔3374−3368〕・ha2 +5〔3373−3368〕・ms2 0・lk2 0）。足した表 0・足した列 0。
+- 既知の揺れ：cfg の KNOWN の範囲。lk2 で Diplomacy.cs の行が動く＝dep_s:callerLine（KNOWN）。宣言の無い違いは 0。
+- 外れたら：外れた表の書き手から恒等の線を 1 本ずつ外した木で帰属を決める（ms2・lk2 は各の ident で〈判定: 恒等〉＝外れの見込みは低い）。
+
+[2] 合わせた木 M（旗 1・計器つき 10 種・全表・種 1〜10）・S11（種 11〜20・keep_1439/a11 の 93 表）・p5（素の 5 種）
+止める線の段（採否）：
+- 破綻 0・1 四半期 100 倍の〈それ以外〉0（stop906・stop1330・基準とヌル腕は measurements/m1439_20261128/readM・readS11 の stop906.txt・stop1330.txt と readN1・readN2 の同じ名を写す＝同じ keep_1439）・1e10 倍 0・非有限 0。
+- 空洞化 1/10 未満で〈線が原因〉0 件（件ごとに keep_1439/base_ins・a11 の同じ種の同じ州が 1/4 未満かを表に書く）。名目 GDP 0 の続き 0。
+- 推定の計算量：M 218〜224 秒（ri −3.6・ha2 −0.4〈推〉・足し算にならない）≦248.5。
+- 機構の試験の赤 0。WriterRatchetTests の :427・:544 は ri と ha2 が別の値で取り直した＝合わせた木の絞った試験で 1〜2 行が赤〈推〉＝★(749) で合わせた木の実測へ 1 回だけ取り直す（軌道の件数を写しただけの番人）。他の行も ±10% を越えれば同じ扱い。
+- 線の門（事前登録の数をそのまま・M と S11 で同じ門・S11 の基準は keep_1439/a11 の同じ種）：
+  ri（m1442_20261128_prereg_ri.txt）：G1 1913 年の RailTrack の 10 種の和 ≧ 基線の 1/10（予言 0.70〜0.90 倍）・G2 英・普・露・仏の 1913 年の線路（10 種の平均×1.14498 km）が史実の 1/10〜10 倍（米は基線で帯の外＝記録）。予言：英 2.5〜4.5・露 1.0〜2.0・仏 1.0〜2.0・**普 0.05〜0.40＝下端の 0.1 を割る恐れがある**（線の腕 B 0.142・7/10 種が 0＝2 種だけで支える・v2 の中）。
+  ha2（m1443_20261128_prereg_ha2.txt）：種ごとに国内の移民の和と越境の移民の和が基線の同じ種の 1/10 以上（予言 国内 0.5〜1.3・越境 0.3〜1.1）。
+- 門が 1 つでも落ちたら ㉞ のアブレーション＝〈ri だけ〉は旗 JobRoomSaturating・CrossBorderCapByRoom を 0 にした木（恒等の線が恒等なら ri の腕 B と同じ見込み）・〈ha2 だけ〉は RailInfraViaTransport を 0 にした木（ha2 の腕 B と同じ見込み）。落ちる組は後から入れた側（ha2）を外す。
+記録の段（採否に使わない）：
+- 成績表：M は m1439 と 230〜330 行違う〈推〉・nullgate〈雑音の内〉・NG 新 15〜30・外 10〜20。
+- 戦争 7000〜9000・最後まで続いた戦争 10〜40・英の国債の不履行 0〜3/10・空洞化 1/4 未満 0〜4・開幕の 1000 倍 0・㊳ の型 3〜8 行。
+- ri の観測量（同じ盤面の新÷旧は線の試験 T1〜T4 で示す・腕の上の railspend_s の 0 は旗の枝の中の計器＝仕組みの上の値〔ri の v の中〕）。機関車の発見の年の中央（railspend_s の discEnd・v2 の中）：M 1843〜1852〈推〉（基線 1835）。
+- ha2：越境の上限が律速した行は基線の 2〜3 倍〈推〉。
+[3] 恒等の線の残り：ms2・lk2 は [1] の腕 Z で合わせた木の恒等を確かめる。
+[4] 合流の試験だけの足し（ha2 の v・v2 の中〈M4 が緑＝越境の土地の二重読みを守る試験が無い〉）：ReceiveCapRoomTests に越境の行き先を職の空きだけにした試験 T8 を 1 本足す（試験だけ・SimCore 0 行）。予言：旗 1 で緑・M4（越境で AbsorbFoodHousing を AbsorbCap へ戻す）を使い捨ての木で入れると赤。試験の数は合わせた木で 3380（腕 Z の木は T8 の前＝3379）。

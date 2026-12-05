@@ -1,0 +1,16 @@
+m1623 事前登録（c188ca・仮番号 (1623)・基線 f0dca3e69・恒等の線＝高速化のフェーズA）
+[1] 種類：恒等。結果を 1 ビットも変えない。予言（挙動の差）0。入口の整理（尾ではない）。
+[2] 項と鍵
+  S08-050 PathGraph.BuildEdges（PathGraph.cs の BuildEdges の中だけ）
+    鍵：対 (i,j) を呼んだ引数の順のまま（i と j を入れ替えた値は流用しない）。Nodes は静的に不変。
+    内容：距離 DistanceKm(i,j) を n*n の局所の表へ 1 回ずつ（セル i*n+j）・Crosses* の判定（Barrier→Wall→Water の短絡の順は同じ）と迂回 km を局所の表へ 1 回ずつ。
+    静的な状態は足さない。足す順・比べの順・並べ替えの同点の割り方は変えない。
+    浮動小数の順序が変わる箇所：なし（同じ関数を同じ引数で呼んだ値の写しだけ）。
+    減る秒の予言：起動ごとに約 0.4〜0.6 秒（作者の読み 0.659 秒の大半＝全ての対の DistanceKm と Crosses* を while のたびに求め直していた分）。試験のプロセスごとにも同じだけ。
+  S12-030 InterestGroups.Blocs・S11-054 Ideologies.National：まず使い捨ての木で窓の中と外の呼びの数を数える。窓の中が少なければ〈外す〉と名乗りコミットしない（鍵＝開いている PopWindow の実体＋窓の中で動くスカラーの全て、を名指せない時も外す）。
+[3] 試験：PriceOfBread.Tests/PathGraphBuildEdgesIdentityTests.cs（変更の前の木 f0dca3e69 で取った辺の件数 1084・km のビットの XOR 59619694248790258・和 3779315020387256660・並びのハッシュ 4104154320975868146 をリテラルで固定）。
+  突然変異：(a) 距離の使い回しで i と j を入れ替えた値を流用する（dist[j*n+i]）→ 赤の予想（そうならなければ名乗る）。
+  ソースを走査する番人：この線は SimCore の定数・MoneyStock・Coefficients に触れない。WriterRatchetTests の宣言の表の変更の予言 0。
+  他の線との重なり：c188vb は SelfPlay.cs・FactoryEquipment.cs・その試験、c188vt は InstrumentsViTests.cs だけ＝重ならない。
+[4] 合流の腕 Z で素の 5 種・計器つき 10 種が m1620 と名乗り行を除いて全行一致、.cost の件数の行は不変（件数を変える項は外す）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

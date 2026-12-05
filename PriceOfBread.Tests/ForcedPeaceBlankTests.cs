@@ -17,7 +17,7 @@ public class ForcedPeaceBlankTests
         var c = sim.Coef;
         c.ForcedPeaceBlankOverCollapse = flag;
         c.CollapsePeaceOneShare = 1;
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.TreatyPortWinnerDistanceKm = 0;          // 条約港の倍率（遠い勝者）を外す
         c.ConcertReparationRestraint = 0;          // 会議の削りを外す
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取は見ない
@@ -35,7 +35,7 @@ public class ForcedPeaceBlankTests
 
     private static double Led(Power p) => p.Nation!.TreasuryLedger[(int)TreasuryCat.WarCost];
     private static void Close(double want, double got) => Assert.True(System.Math.Abs(want - got) <= 1e-9 * System.Math.Max(1.0, System.Math.Abs(want)), $"期待 {want:G17}・実 {got:G17}");
-    private static void Step(MultiNationSim sim) => sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);   // 四半期の AI・調停が走らない月
+    private static void Step(MultiNationSim sim) => sim.Diplomacy.Step(sim.Coef, month: 61);   // 四半期の AI・調停が走らない月
 
     [Fact]
     public void 旗0は調停の戦争も崩壊で上書きされ賠償を払う()
@@ -84,7 +84,7 @@ public class ForcedPeaceBlankTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン", "ロシア" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.ForcedPeaceBlankOverCollapse = 1; c.CollapsePeaceOneShare = 1;
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.TreatyPortWinnerDistanceKm = 0; c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!; var ru = sim.Nations[3].World.SelfPower!;
         foreach (var p in new[] { fr, uk, es, ru }) p.WarExhaustion = 0;
@@ -136,49 +136,5 @@ public class ForcedPeaceBlankTests
         Assert.Equal(s0, s1);
         Assert.Equal(g0, g1);
         Assert.True(g0 > 0, "前提が崩れた：賠償が動いていない");
-    }
-
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 計器cpmed_sは調停の戦争の講和を1行に書き旗1は移った額が0で反実仮想が旗0の払いに一致する(double flag)
-    {
-        var (sim, fr, uk, _, _, _) = Board(flag);
-        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_cpmed_" + System.Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        try
-        {
-            Step(sim);
-            Assert.Empty(sim.Diplomacy.Wars);
-            var rows = Instruments.CmRowsPending(sim.Diplomacy);
-            Assert.Single(rows);
-            var h = Instruments.CpmedHeaderText.Split('\t');
-            var r = rows[0].Split('\t');
-            Assert.Equal(h.Length, r.Length);
-            string Col(string n) { int i = System.Array.IndexOf(h, n); Assert.True(i >= 0, "列が無い " + n); return r[i]; }
-            double Num(string n) => double.Parse(Col(n), System.Globalization.CultureInfo.InvariantCulture);
-            double pay = 0.2 * uk.GdpPerMonth.Value * uk.Nation!.FiscalFundingRatio.Value;   // 旧の規則の満額（戦勝点 1）
-            Assert.Equal("1", Col("forcedFlag"));
-            Assert.Equal("0", Col("civilFlag"));
-            Assert.Equal("1", Col("collapsedIterFlag"));
-            Close(pay, Num("repWouldOldIndex"));    // 反実仮想は旗に依らない
-            if (flag > 0)
-            {
-                Assert.Equal("0", Col("hitFlag"));
-                Assert.Equal("1", Col("blankFlag"));
-                Assert.Equal("0", Col("overwriteMatchFlag"));
-                Assert.Equal(0.0, Num("repMovedIndex"));
-                Assert.Equal(0.0, Num("ledgerAbsIndex"));
-            }
-            else
-            {
-                Assert.Equal("1", Col("hitFlag"));
-                Assert.Equal("0", Col("blankFlag"));
-                Assert.Equal("1", Col("overwriteMatchFlag"));
-                Close(pay, Num("repMovedIndex"));
-                Assert.True(Num("ledgerAbsIndex") > 0, "台帳が動いていない");
-            }
-        }
-        finally { Instruments.Configure(null, null); }
     }
 }

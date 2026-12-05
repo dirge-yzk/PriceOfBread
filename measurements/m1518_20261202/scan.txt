@@ -1,0 +1,6 @@
+HEAD=27a87d558 2026-12-02 04:46:59
+D:\PoB_work\c168zk_work\art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:   284、スキップ:     0、合計:   284、期間: 4 m 45 s - PriceOfBread.Tests.dll (net10.0)
+scan rc=0 2026-12-02 04:51:58

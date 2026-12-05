@@ -1,0 +1,15 @@
+(1506) c166cu 記録（恒等の線・clsflow_s に農村と都市の移りの 2 列・T14 を各行の残り 0 へ）2026-12-01・担当 Fable 5.2
+- 作ったフォルダ：D:/PoB_work/wt_c166cu（残す＝合流が読む）・D:/PoB_work/wt_c166cu_mut（突然変異の使い捨ての木・外した）・D:/PoB_work/c166cu_work（作業・報告の前に消した）。
+- 足した物：clsflow_s の末尾に ruralUrbanInK・ruralUrbanOutK（ClsCols 35→37・表は 41 列→43 列）。口は Simulation.cs MonthSettle の :2025（ClsUrbBegin(r)）と :2026（ClsUrbEnd(World)）＝同じ行の中に書き足した（Simulation.cs の行の数は 2639 のまま・Instruments.On の読みは 1 回のまま）。PopDecision.cs は 0 行。
+- 消した物：0。残した物：既にある列と試験 14 本（T14 だけ書き換え）。
+- 数えないまま残した物：Territory.MoveBetweenRegions（同じ階級の州の間）・技師と研究者の越境・戦死・内戦の駐屯の残留・州の割譲と建国（事前登録 [2]）。
+- 足した試験：PriceOfBread.Tests/ClsflowInstrumentTests.cs の T15〈農村から都市への移りは農村の行の出と都市の行の入りに入る〉・T16〈都市から農村への戻りは都市の行の出と農村の行の入りに入る〉と補助 RunPair。
+- 書き換えた試験：T14〈実走の大きさの差は列の和と合う〉＝農民と労働者の〈国×四半期の対の和 0（1e-5）〉を外し、flows に ruralUrbanInK−ruralUrbanOutK を足して他の階級と同じ〈各行の残り 0〉（閾値 1e-6×max(1, 大きさ) は元のまま）。対照：照らした行の下限 (quarters−1)×2×3→×5・〈残りの絶対値の和＞1e-3〉→〈農民と労働者の行の移りの純の絶対値の和＞1e-3〉。区分は ★(743) の ①〜④ でなく、この線の題（事前登録 [3]）。
+- T14 の結果：英仏・4 四半期で農民と労働者の各行が閉じた（cg が対の和で読んでいた残りは、農村と都市の移りだけだった）。
+- 突然変異（mutation.txt）：μ0 緑 16/16・μ1 T15 T16 T14 赤・μ2 T14 赤（T15 T16 は緑＝事前登録のとおり）・μ3 T16 T14 赤・μ4 T15 T16 T14 赤。
+- フルスイート 1 回（split_suite.sh・SKIPINS=1・木 46b6c12c4・suite_cu.txt）：H1 37/37・H2 101/102（スキップ 1）・I1 440/440・I2 519/519・R 2145/2146（スキップ 1）・Tests.Ui 232/232・FullLength 4/4・失敗 0。和 3476＝--list-tests 3476（3474＋2）。スキップ 2 本は main にもある Skip の字（InstrumentHookClosureTests・TechInstitutionTests）。savetest OK・leakhunt 完走（保存則違反なし）。分けた 5 本の壁 504 秒・起こしてから終わりまで 28 分 13 秒。
+- フルスイートの後の SimCore の差：0 行（回し直しは要らない）。
+- テストの数の差：＋2。増えた行と減った行：InstrumentsClsflow.cs ＋30 −2・Simulation.cs ＋2 −2・ClsflowInstrumentTests.cs ＋72 −9。
+- 宣言（合流の腕 Z へ）：--grown-ok clsflow_s・--tests-delta 2。行がずれる経路の名は無い。
+- 事前登録との違い：ClsUrbEnd の引数から Region を外した（追記 1・口を書く前）。μ3 で T14 も赤になった（事前登録は T16 だけを書いた）。
+- 腕の枠で待った時間 0。生：線は腕を回していない。覗いた回数 0・前面の待ち 9 回（クラス 1・突然変異 1・フルスイート 7）・hook に止められた回数 0。

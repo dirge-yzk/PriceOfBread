@@ -1,0 +1,34 @@
+(1556) 合流（波174）の予言（合流の前にコミット・書き手 Opus 5.5）
+基点 a6f53df4e（main＝origin/main・fetch で確かめた）。
+
+[0] 入れる線
+- 恒等：c174ia 933ede00c（tests -4）・c174dg d3b9dd803（-2）・c174it f106a860c（-28）
+- 道具：c174zp 9a1b8277c（-3・計器の列 migration_s・xmig_s の routeKm の中身だけが変わる）
+- 挙動：c174lk は線が〈採らない〉で終えた（コードのコミットなし・3 回目に数えない）。
+  枝ごとは合わせない（旗 TradeBuyFillsStockGap 既定 1 の載せ直し 19 本を含むため）。
+  記録と台本の 3 本だけを cherry-pick する：9e050736b・979a867f7・b0e7bdb68。
+- よって挙動の線は 0 本＝M と S11 は起こさない・基線は m1550 のまま。
+
+[1] 衝突の見込み
+- it×zp：InstrumentsRulePower.cs の RpSnapshot の入口（:96〜:98）と InstrumentsTg.cs の Rk の行の隣。
+  解き方：入口は `if (!Tg.Rk && !Tg.RouteKm) return;`（zp の形）、Wants の列は zp の形から reach_s・rulepoweralloc_s を除く、Tg は it の Rk の行と zp の RouteKm の行を両方残す。
+- 数の番人（RetiredNameRosterTests・DormantIdentityTests・flag_life.tsv・TechLevelRemovalTests）は各線の行を合わせ、⓪ で赤なら合流が最後に取り直す（番人を写しただけ）。
+
+[2] ⓪ 合わせた木のフルスイート（腕 Z と同時に起こす・挙動の線が無い回）
+- 予言：Tests 3092＋Tests.Ui 230＝3322 が --list-tests と一致・失敗 0・FullLength 4・savetest OK・leakhunt 違反 0。
+- 外れうる所：RetiredNameRosterTests の許可表（同じファイルの行を ia・it が別々に数えた＝EconomyStep.cs の Industrialization の行）。赤なら番人を写すだけで直す。
+
+[3] 腕 Z（段 2・PRUNE=0・判定の道具は main a6f53df4e の ident）
+- 宣言：--removed-tables ce_s,silverwt_s,portlm_s,cpmed_s,eq_s,eqr_s,money_s,reach_s,age_s,urx_s,trbin_s,sbr_s,sbrreg_s,cgrp_s,rulepoweralloc_s,rdh_s
+        --rewritten-tables migration_s@scripts/instruments/c174zp/check_routekm.py,xmig_s@scripts/instruments/c174zp/check_routekm.py
+        --tests-delta -37（ia -4・dg -2・it -28・zp -3）--saveleak --ng --stage2
+- 予言：〈判定: 恒等〉。素の 5 種・計器つき 10 種の成績表が m1550（b5_20261203_m1550・b10_20261203_m1550_ins）と名乗り行を除いて全行一致。
+  計器の表は 16 表が消え、migration_s・xmig_s は台本が 0、他は全てバイト一致。.cost 一致。NG は ng1550_20261203 と同じ集合（新 0・外 0）。
+- 外れうる所（先に名乗る）：dg の po の削除（Discovery.SiteTerms に null を渡す）で計器つきの腕だけがずれる道（dg の v の低 3〈推〉）。
+  ずれたら指示の ② のとおり、式や順を組み替えた恒等の線を外した木で腕 Z を 1 回だけ回し直す。
+- 腕 Z の前に zp の台本を基準の生 D:/PoB_work/keep_1550/base_ins（基準どうし）へ当てる（(1550) の教訓 ①）。
+
+[4] 止める線と記録
+- 挙動の線が無いので止める線の段は無い（腕 Z の恒等がただ 1 つの判定）。
+- 計算量の推定は m1550 と同じ（M 232.7・S11 231.3・素 234.4 秒）。
+- 生：PRUNE=0 の腕 Z の計器つき 10 種の全表を D:/PoB_work/keep_1556/base_ins へ（新しい INSRAW）。KEEPNULL は E:/PoB_work/keep_1550 のまま。

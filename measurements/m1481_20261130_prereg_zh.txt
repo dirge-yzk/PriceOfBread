@@ -1,0 +1,74 @@
+(1481) 道具の線 c160zh 事前登録（2026-11-30・波160・z の線）
+基点 479b5c4ac59d9da1be750aac96531c729121a5da（main＝origin/main）・worktree D:/PoB_work/wt_c160zh・作業フォルダ D:/PoB_work/c160zh_work
+書いたモデル：Claude Fable 5.2
+
+[1] 種類
+- 道具の線（z の線）。シミュの結果を変えない。予言 0。
+- 触るのは scripts/instruments/tools/prune_selftest.py・tools/filters_selftest.sh・tools/filters_selftest.txt・suite/filters.sh（:17 の行だけ）・suite/split_suite.sh（:24 の行だけ）・この事前登録と出力の写し（measurements/m1481_*）だけ。
+- SimCore・Tests・App・Display・Runner・Tests.Ui は 0 行。tools/prune.py・ident.cfg・ident.sh・measure.sh・nullgate.py・線の古い台本は 0 行。
+- 出どころ：00一覧〈次の波（波160〜）〉0 の⑥の zs の小物・実装ログ (1476) の c159zs の v の低 4 のうち 3 つ（〈署名の名〉は入れる物が無い＝コミットの署名は書いたモデルの名で書く）。
+
+[2] 中身（項ごとに 1 コミット）
+ 項 1. prune_selftest.py：飛ばす条件を頭で 1 回・EBASE が無い道の ME は一時の根で
+ - 今の形の読み：e_skip() は呼ぶたびに EROOT と EBASE を見直す。EBASE（E:/PoB_work）が無い機械で ME が実物の組を作ると makedirs が EBASE ごと作り、
+   場面の終わりの番人〈飛ばす条件なのに EWORK がある〉の e_skip() が偽へ変わって黙る＝ME が〈緑のまま（穴）〉＝終了コード 1（偽の赤）。同時に E: に根を作ってしまう。
+ - 直し a：飛ばす条件を台本の頭で 1 回だけ決めて E_SKIP に置く。e_skip() はその値を返す。
+ - 直し b：ME は、EBASE が無い時は EBASE と EWORK を一時の根（D:/PoB_work/c101sel_work/me_ebase＝selftest の使い捨ての置き場の下）へ差し替えて回す。本物の EBASE は作らない。
+   回の後に〈本物の EBASE ができていない〉を見る（できていれば赤）。差し替えの根は回の前に無い時だけ使い、回の後に消す。EBASE が有る道（EROOT だけが無い）は今のまま本物の EWORK で回す。
+ - 〈飛ばした〉の文は変えない。
+ - 口を 1 つ足す：POB_SELFTEST_EBASE=<無いフォルダ>＝EBASE が無い機械の道を、E: がある機械で回す（EWORK はその下・POB_SELFTEST_EROOT を渡さなければ EROOT も同じ＝本物の機械と同じ形）。
+   既にあるフォルダを渡したら 2 で拒む（そこで実物の組を回さない）。
+ 項 2. split_suite.sh:24：㊴ の束の --list-tests が 0 なら STOP
+ - :20 と同じ形＝同じ行で数を LI に取り、suite.txt に〈㊴ の束 list-tests=…〉を書き、0 なら STOP を書いて 1 で終わる（1 本も回さずに緑と書かない）。SKIPINS=1 の道は変えない。
+ 項 3. filters.sh:17：INS_PATTERNS の末尾に DiscoveryContactMechanism
+ - 理由：(1475) で ㊴ の束が Category!=FullLength になり、InstrumentsTests の〈接触の内訳は…記帳される〉（FullLength）が外れた。代わりの機構の試験 DiscoveryContactMechanismTests は名に Instrument を含まず束に入っていない。
+ - 数の予言（基点の木の隔離ビルド D:/PoB_work/c160zh_work/art＝既にある成果物が D: と E: に無かったので 1 回だけ建てた・この線は Tests に 0 行）：
+   基点の filters_selftest の段 2＝ins 813（手書きの字そのまま 814）・scan 283（284）・fixed28 159（160）。
+   〈FullyQualifiedName~DiscoveryContactMechanism〉は 1 本・FullLength 0 本（list-tests で数えた・クラスは DiscoveryContactMechanismTests の 1 つだけ＝class の grep・[Fact] 1）。
+   ＝ins 813→814（+1）・手書きの字そのまま 814→815。scan 283・fixed28 159 は変わらない。
+ - 宣言：呼び手 m1462・m1470・m1476 の narrow.sh〈pob_filter … ins〉の束も 1 本増える（narrow.sh は同じクラスを自分でも足している＝当たる集合は同じ）。
+ 項 4. filters_selftest.txt の頭の注を今の形へ
+ - (1469) の行の〈hand_scan は 018ae8931 の split_suite.sh:20 にあった字〉は (1475) の後は hand_scan_old の事。頭の行の〈hand_ の行は 7db965c3a の手書きの束〉も古い。鍵ごとの今の中身を書く形へ直す（期待の行は項 3 の分だけ変わる）。
+ - 項 3 に合わせて：ins と hand_ins を 8 個の字へ・e0ce3b159 の split_suite.sh:24 の 7 個の字は hand_ins_old へ（split_suite.sh に残っていないことをどちらの字でも見る）・hand_ins_delta＝1（数の予言）。
+
+ 読み手の grep（基点）
+ - INS_PATTERNS・pob_filter ins：suite/filters.sh・suite/split_suite.sh:24・tools/filters_selftest.sh・m1462/narrow.sh・m1470/narrow.sh・m1476/narrow.sh。SimCore・Runner・App・Display・Tests からの読み手は 0。
+ - e_skip・EBASE・EROOT・POB_SELFTEST_EROOT：tools/prune_selftest.py だけ。
+ - POB_COEF の名・SaveGame の名の表：当たらない。
+ 他の線との重なり：無い（tw・lw・im・sx の持ち主の一覧に scripts/instruments/suite・tools と measurements/m1481_* は無い）。
+
+[3] 足す確かめと突然変異（selftest の中・1 本ずつどこで赤になるか）
+ filters_selftest.sh
+ - 段 3 の空回しに〈㊴ の束の list-tests が 0〉を足す（指示の μ1＝㊴ の束の結果を空にする → STOP の行・終了コード 1・㊴ の本番の呼び 0 回・走査の束は 2 回とも済み）。
+   数 1 の空回しの期待は、㊴ の束の字が届く呼び 1 回→2 回（list-tests と本番）。
+ - μ12 ㊴ の束 0 の STOP を消す → 段 3〈㊴ の束 0 の空回しで STOP しない〉が赤。
+ - μ13（指示の μ3）INS_PATTERNS から DiscoveryContactMechanism を落とす → 段 1 の字（ins）が赤・ART がある時は段 2〈関数≠手書き〉と〈古い 7 個の字からの増えが hand_ins_delta でない〉が赤。
+ - 既にある μ1（SecessionTreasuryShare を落とす）・μ11（㊴ の本番の --filter の引用符）は差し替え先の字を今の行へ合わせて残す。μ3〜μ10 はそのまま。
+ prune_selftest.py（POB_SELFTEST_EBASE を渡した回でだけ回す＝本物の E: に根を作らせない）
+ - MS1（指示の μ2）EBASE が無い道で差し替えを外す → 回の後に〈EWORK の根ができた〉が赤。
+ - MS2 差し替えを外し、飛ばす条件を毎回見直す形へ戻す（＝(1475) の形）→ ME が〈緑のまま（穴）〉＝偽の赤が戻る。selftest はそれを〈赤を確認〉と読む。
+ - 宣言（指示の文から外れる所）：直し a が入った後は、差し替えだけを外しても偽の赤〈緑のまま（穴）〉は戻らない（番人は鳴る）。戻るのは a と b の両方を外した MS2。
+   MS1 を拾うのは新しい番人〈本物の EBASE ができた〉。飛ばす条件を毎回見直す形だけへ戻す（差し替えは残す）突然変異は、ME の結果を変えない見込み＝回さない（穴として名乗る）。
+ ソースを走査する番人（㉘）・書き換える件数（㉑）：Tests と SimCore に触れないので当たらない。件数の書き換えは 0。
+ 浮動小数の順序が変わる箇所：無い（エンジンに触れない）。
+
+[4]〜[5] の置き換え（z の線の形）
+ - 回さない：ident・フルスイート・savetest・leakhunt・素の 5 種・計器つき 10 種。重い仕事の席は使わない。
+ - 回す命令（出力を measurements/m1481_20261130_selftest_zh.txt へ写す）
+   1. ART=D:/PoB_work/c160zh_work/art bash scripts/instruments/tools/filters_selftest.sh
+   2. python -X utf8 -I scripts/instruments/tools/prune_selftest.py                                   （EBASE が有る道・実物の組を回す）
+   2b. POB_SELFTEST_EROOT=D:/PoB_work/c160zh_work/no_such_e python -X utf8 -I …/prune_selftest.py      （EBASE が有る道・飛ばす・ME は本物の EWORK）
+   2c. POB_SELFTEST_EBASE=D:/PoB_work/c160zh_work/no_such_base python -X utf8 -I …/prune_selftest.py   （EBASE が無い道・ME は一時の根・MS1・MS2）
+   3. bash scripts/instruments/tools/srchash_selftest.sh・treehash_selftest.sh・snaplock_selftest.sh を回し、出力を同じ名の .txt と比べる
+   4. git diff --stat origin/main..c160zh -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.App PriceOfBread.Runner PriceOfBread.Tests.Ui が空
+   5. bash measure.sh --src-manifest . の sha256 が基点の木（最初のコミットの前にこの worktree で取った 5287eec200b6…）と同じ
+   6. bash -n split_suite.sh・filters.sh・filters_selftest.sh
+ - 予言：1〜3 は全て期待どおり（正しい実装は緑・突然変異は全て赤・既にある 3 本は .txt と一致＝基点で 472・685・1013 バイト）。
+   段 2 の数は ins 814（そのまま 815）・scan 283（284）・fixed28 159（160）・古い 7 個の字からの増え 1。
+   2b は〈飛ばした〉1 行・M1〜M14 と ME が赤・終了コード 0。2c は〈飛ばした〉1 行・M1〜M14・ME・MS1・MS2 が赤・終了コード 0。
+   2〜2c の後に E:/PoB_work/c101sel_work・D:/PoB_work/c101sel_work・D:/PoB_work/c160zh_work/no_such_base が無い。4 は 0 行。5 は同じ（SOURCE-HASH は変わらない）。
+ - 外れたら：その変更を外して報告に回す。
+
+[6] 合流への申し送り（先に書く）
+ - split_suite.sh の新しい STOP と INS_PATTERNS は、合流のフルスイート（SKIPINS=0 の時）で suite.txt の〈㊴ の束 list-tests=〉が 814＋合流の木で増えた分かを見てから使う。SKIPINS=1 の回では新しい行は通らない。
+ - 入れない物：ident.sh の既定に --ng・SOURCE-HASH の式・SKIPINS の既定・線の担当の ㉘ の束を pob_filter fixed28 scan にする件・nullgate.py・ident.cfg。

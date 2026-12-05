@@ -1,0 +1,42 @@
+(1572) c177fb 事前登録（この線の最初のコミット）
+恒等：波175 の 2 旗の焼き込み（FertilityIndTermOff・StateInvestCapOff＝台帳 A016 の段 5・6）＋World.StateProfitShare の読まない引数 r（00一覧 0 の①）
+枝 c177fb（8d52a04c8 から）・worktree D:/PoB_work/wt_c177fb・作業 D:/PoB_work/c177fb_work・書いたモデル Claude Sonnet 5.5
+〈作者「全て推奨で」で推奨を採った〉。形の種類：尾でも入口でもない＝死んだ側の枝の削除（既定 1 で旧の道は死んでいる）。
+
+== [1] 恒等の線・予言 0 ==
+- 世界は変わらない。旗 1 の側だけを残した式は旗 1 の今の式とビットで同じ。
+  出生率：`... - 0.0` を消す（x - 0.0 は IEEE で x と同じビット・x が NaN でも同じ）。
+  国営の投資：head＝1.0 固定なので、最後の `head * Math.Max(0, units)` は `Math.Max(0, units)`（1.0×x は x とビットで同じ・NaN も NaN）。`head <= 0` の早い戻りは 1.0 では通らない＝消す。範囲外の枝は 1.0 を返す（今と同じ値）。
+  適格：`(true || ...)` は短絡で今と同じ＝条件を消す。
+- 浮動小数の順序が変わる箇所：無い（足し算・掛け算の順は動かさない）。紙の台本で旧と新の食い違いを数える：式は恒等式のみ（-0.0 と 1.0×）＝食い違い 0 の予言。
+  ただし avgInd の計算は avgInd・actN・indPopSum・indPopWeight・indPopWeighted のみが読み手＝消してよい（読み手が出生の項だけ・下の grep）。rpop は衛生の加重が読む＝残す。r.TotalIndustrialization の呼びは副作用の無い読み（プロパティ）＝消しても状態は動かない。
+- StateProfitShare(Producer p, Region r)：r を読まない（本体は p.BuiltScale・p.Scale・p.LandShares だけ）。引数を消すのは呼びの付け替えだけ＝値は同じ。
+- 腕：--tests-delta の予言＝テスト数の差は ΔT（消す行：T0・旗 0 の対照 2 本程度・数は完走後に実測を記録へ）。旗・係数の名の経路（POB_COEF）は FertilityIncomeSlope・FertilityIndTermOff・StateInvestCapOff・IndustryInvestRegionCap の 4 つ＝合流の腕 Z の宣言は無し（計器の表は触らない）。
+- cearn_s・cpop_s など〔ファイル:行〕を鍵に持つ計器の経路：Simulation.cs・World.cs・EconomyStep.cs の行が動く。[CallerLineNumber] の鍵が変わる口は、Simulation.cs :1548〜:1549 が Instruments.Claim を呼ぶ行（鍵あり得る）。行の数を変える所は :2070〜:2102（出生の段の上）と :2150。:1548 は上流で変わらない（2070 より前）が、Simulation.cs の :2070 以降に [CallerLineNumber] の口があれば鍵がずれる＝ident_check.py の行の写し（前例 m843）で違い 0 と宣言する。実測は線の中で grep（記録へ）。
+
+== [2] 消す物と残す物 ==
+消す（読み手の grep＝SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）：
+- FertilityIncomeSlope（p02:61）・FertilityIndTermOff（p02:62）：読み手＝Simulation.cs:2150 だけ。Runner・App・Display 0。scripts は c175fi（過去の台本・名の写し）と ind4/step0.py（棚卸しの許可表の正規表現＝過去の読み）。SaveGame は Coefficients の欄を保存しない（係数は POB_COEF／シナリオ）。試験：IndustrializationReaderTests:132〜:136（旗の代入）。
+- avgInd・actN・indPopSum・indPopWeight・indPopWeighted（Simulation.cs:2070〜:2102）：読み手＝:2150 の出生の項だけ（:2130 は注）。扶養力の工業化の項は消えている（J8 の T1 が扶養力＝工業化度に依らないを守る）＝残す理由が無い。
+- StateInvestCapOff（p08:136）・IndustryInvestRegionCap（p08:135）：読み手＝World.cs:1647・:1654〜:1655。試験：StateInvestCapOffTests・BuildingGoodBundleTests:241・ModernizeReturnAndScoreTests:105〜:107・IndustrializationReaderTests:115。App・Display・Runner 0。
+- StateProfitShare の引数 r：呼び手 SimCore 5 か所（EconomyStep:2256・InternationalMarket:63・Simulation:1548〜:1549・World:1960・:1971・:2144）＋試験（LandShareCrownTests:79・:82・:85・StateFactoryTests:470・:493・:546）＝全て呼びの付け替え。App・Display・Runner 0。scripts の過去の台本の名の写しは触らない。
+残す：TotalIndustrialization（他の読み手＝許可表）・ModernizeReturnShare・StateInvestEligible・StateInvestWeight の本体。
+他の線との重なり：Simulation.cs は s2（レシピ）・fb（この線）で行が別。World.cs・EconomyStep.cs :2256 は呼びの 1 語だけ（eb は :1855〜:1903）。p02 は eb が :41〜:42・fb が :61〜:62。DormantIdentityTests・RetiredNameRosterTests・flag_life.tsv・機能の台帳.md は自分の行だけ。
+
+== [3] 足す試験と突然変異 ==
+番人を今の盤面へ移す（旗 0 の行を消す・旗 1 の主張は残す）：
+- IndustrializationReaderTests J8：出生率が工業化度で動かない（旗 1 の主張）を旗なしで残す＝CapacityAt の旗の引数を消す。旗 0 の対照（f4 < f0）の行は消す。
+- StateInvestCapOffTests：T1（工業化度 0 と 9 で適格と重みが同じ）・T2・T3 の旗 1 の側を旗なしで残す。T0 と T3 の旗 0 の部分を消す。
+突然変異（使い捨ての木・結果は measurements/m1572_20261203/mutation.txt）：
+- μ1：出生率に工業化の項を戻す（`- 0.15 * 工業化度`）＝J8 の T1 が赤。
+- μ2：適格に上限 5 を戻す（`&& r.TotalIndustrialization < 5.0`）＝StateInvestCapOffTests の T1 が赤。
+- μ3：重みに余地を戻す（head＝max(0, 5−工業化度)）＝T1 が赤。
+- ソースを走査する番人（㉘）：RetiredNameRosterTests の Industrialization の行（Simulation.cs 14→?・World.cs 7→?）の数が変わる（avgInd・indPopSum・indPopWeight・IndustryInvestRegionCap の消えた分）。件数の予言は消した行の grep で数え、直し後に実測と突き合わせる（予言は記録へ）。WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests は Simulation.cs の行の数が変わっても件数が変わらない想定（表の取り直しが出れば ★(749)・★(764) の範囲）。
+- RetiredFields へ FertilityIncomeSlope・FertilityIndTermOff・StateInvestCapOff・IndustryInvestRegionCap を足す（旗ごと消した記録）。
+
+== [4] 合流の腕 Z の宣言 ==
+素の 5 種・計器つき 10 種が m1568 と名乗り行を除いて全行バイト一致。宣言＝--tests-delta（上の ΔT）。--grown-ok・--added-tables・--cost-allow は無し。計器の列を足さない。
+
+== [5] 採る条件 ==
+合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは先端の木で 1 回（split_suite.sh・SKIPINS=1）・失敗 0。
+旗の既定の食い違い：台帳・flag_life とも 2 旗は既定 1 で一致。

@@ -379,12 +379,14 @@
 `````
 
 ## §54　形=doc3　元の行=807-808　次のメンバー=ResourceRowsAdded
+- (1521) c169g7：焼き込み＝表 ResourceRowsAdded は旧の枝（旗 ResourceRowsFix 0）と一緒に消した（world.json の 10 行は残る・試験は手の表を読む）。下の注は消す前の字。
 `````text
     /// <summary>★(1025) c96rd 段0″a 資源のデータ：world.json の州の resources に足した史実の産地の行（確度〈中〉かつ州の対応を確かめた 10 行・事前登録 measurements/m1025_20261110_prereg_rd.txt §1）。
     /// 足した行は各州の配列の末尾＝旗 0 で外すと足す前の並びに戻る。</summary>
 `````
 
 ## §55　形=doc3　元の行=816-817　次のメンバー=ProvinceResources
+- (1521) c169g7：焼き込み＝関数 ProvinceResources は消した（旗 1 では受けた配列をそのまま返していた）。BuildProvince は world.json の配列を直に使う。下の注は消す前の字。
 `````text
     /// <summary>★(1025) 州の賦存の配列を決める 1 か所（BuildProvince だけが呼ぶ）。旗 <see cref="Coefficients.ResourceRowsFix"/> が正なら world.json の配列のまま、
     /// 0（NaN も）なら <see cref="ResourceRowsAdded"/> の行を外した配列（並びは元のまま・外す行の無い州は元の配列）。州の Region.Resources はこの配列＝全ての読み手が同じ配列を見る。</summary>
@@ -396,6 +398,7 @@
 `````
 
 ## §57　形=trail　元の行=830-830　次のメンバー=resources
+- (1521) c169g7：焼き込み＝呼び口の行 `resources = ProvinceResources(city, resources, coef);` は消した。下の注は消す前の字。
 `````text
 // ★(1025) 足した史実の産地の行を旗で入れる・外す 1 か所
 `````
@@ -569,6 +572,7 @@
 `````
 
 ## §83　形=trail　元の行=996-996　次のメンバー=LandShareCrownSlot
+- (1526) c170g8：焼き込み＝今の行は `(ls0.Length == 5 ? 4 : ls0.Length)`（旗 LandShareCrownSlot は消した＝長さ 5 の欄は常に国家の枠を種に置かない）。下の注は消す前の字。
 `````text
 // ★(895) 枠ごとに 種×割合（null＝今の持ち主に種のまま）・★(978) 旗 1 かつ長さ 5 は国家の枠（5 個目）を種に置かない＝私の枠は種×ls[k]（国営持分の前の種×(1−c)×ls[k]÷(1−c)）
 `````
@@ -2124,6 +2128,8 @@
     /// 発見が在庫を補充する＝産出の大きな伸びは**新しい鉱脈**の仕事（加州1848・ランド1886）＝史実の形（★(148)：産地の発見 Discovery.OpenSite が補充する）。</summary>
 `````
 
+（(1530) c171vd・3 回の規則の 2 回目）初回捕捉の式を〈捕捉の月の州の鉱物の DesiredOutput（能力×採算＝寄せる前の目標の月率）の和の年率×DepositYearsAtBirth〉へ直した（旗 DepositInitFromCapacity・0＝旧の式）。旧の注：`// 初回捕捉：この州の初期鉱脈＝現在の年率×DepositYearsAtBirth`。直した理由：後から開く州は寄せの式の途中の小さい月（目標の SupplyAdjustSpeed 倍）で鉱脈が決まり、100 年分でなく約 15 年分になっていた（材料 sweep_zero_1202 の B-3）。1 回目 (1525) は能力 Capacity の和で、開幕の州の鉱脈を中央で約 5 倍にする較正し直しを含み、史実の桁の線（R4Y の銀 1900/1850）で保留した。この形は開幕の州（産出が目標に寄り切った月に捕捉）で旧とほぼ同じ量になる。事前登録 measurements/m1530_20261202_prereg_vd2.txt。
+
 ## §317　形=full　元の行=2882-2884　次のメンバー=DepletionFromExtraction
 `````text
         // ⚠多国シム限定（2026-08-14の是正）：発見イベント（在庫の補充）は Diplomacy 非null 限定なのに、排水だけ全世界で効かせると
@@ -2361,4 +2367,9 @@
     // 扶養力の床（capacity = Math.Max(baseline * 0.3, capacity)）＝錨の 0.3 倍を割る扶養力を床で持ち上げていた。(1192) c119kf で消した（設計思想⑧＝天井・床で削らない）。
     // 消す前の測り：anchor_s（m1184 の計器つき 10 種・147,395 行・四半期の標本の月だけ）で床が効いた行は 0・扶養力÷(0.3×錨) の最小 1.306（扶養力が 0 か非有限の 39 行は床の外）。
     // 後ろの否定形の門（!(capacity > 1e-9) は NaN も飛ばす側）は残した。番人は CapacityAnchorTests の 扶養力が錨の床を割る盤面では床で持ち上げず生の値に従う。
+`````
+
+## §348　形=doc3　元の行=1223-1223　次のメンバー=ClassLiteracy（AddAdvancedProducers の中・(1311) c136kb で「石油灯油」のレシピと旗 LampOilPetroleumDupOff を消した時の注）
+`````text
+        // 石油灯油＝ケロシン（灯油68の近代レシピ・発見の表の1850年代＝1859ドレーク油井〜）：原油を精製。原油(安価RGO)は鯨油/魚油(漁獲)より安い＝onset後にコストで勝ち鯨油を駆逐（史実：ケロシンが捕鯨を終わらせた）。原油RGOも DefaultRecipeOnset(10)=0.6 でゲート＝早期に湧かないので原油の価格スパイクも起きない。
 `````

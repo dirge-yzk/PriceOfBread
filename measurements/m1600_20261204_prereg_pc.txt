@@ -1,0 +1,34 @@
+m1600 事前登録（線 c182pc・(1600)・恒等・0 の㉗）2026-12-04
+基線 m1597（07e6e0d15）。種類＝恒等（結果を変えない）。浮動小数の順序が変わる箇所＝無し（整数の欄の削除だけ）。
+
+[1] 恒等の線・予言 0
+- 力学は読まない欄 Diplomacy.PromotedColonies（書き手 0 本・読み手＝検査の台帳と試験だけ）を消す。世界は変わらない。
+- 合流の腕 Z で素の 5 種・計器つき 10 種が m1597 と名乗り行を除いて全行一致。
+- --tests-delta 0（試験の本数は変えない・Assert の項を減らすだけ）。
+
+[2] 消す物と残す物
+- 消す: Diplomacy.cs:307 欄 PromotedColonies（〔履歴 Diplomacy.cs#50〕の印だけを残す＝同じ形の前例 Diplomacy.cs:17 の `// 名〔履歴 …#n〕`）
+- 消す: Territory.cs:319 の else の --（Core の時の SovereignColonialRegions-- は残す）
+- 消す: Validation.cs:29 引数・:129 渡し・:165 の項と文言の〈昇格〉
+- 消す: MultiNationSim.cs:146〜148 の注（欄が無くなる）
+- 試験: ColonyConservationWarTests（record L の Promoted 欄と Assert の項）・ColonyPromotionTests:149 の項・MultiNationTests:311（ログ〈州へ昇格〉の数）と :317 の項
+- 残す: SovereignColonialRegions・AbsorbedColonies（意味を変えない）・Diplomacy.cs:483 の ++。
+- 読み手の grep（07e6e0d15・docs 以外）: SimCore＝Diplomacy:307・Territory:319・Validation:29/129/165・MultiNationSim:146（注）／Runner・App・Display＝0／Tests＝ColonyConservationWarTests・ColonyPromotionTests:149・MultiNationTests:317／scripts＝c181cw/mutate.py（mu3＝閉じた線の台本・読むだけ）／POB_COEF の名前＝0（係数でない）／SaveGame＝リフレクションで全欄（欄を消すと名前が減るだけ・同じ版の往復で確かめる＝フルスイートの savetest）／measurements の台本＝0／成績表 b10_20261204_m1597_ins に〈植民地の保存〉の字は 0 件。
+- 〈州へ昇格〉のログの書き手: SimCore を grep して 0 本（試験だけが数える）→ 式から外す。
+
+else（tierLeft≠Core）に届く道の紙の読み（RegionTier は Core・Integrated・Colonial の 3 つ）
+- backToColony＝Returned かつ TierInParent==Colonial かつ今の格≠Colonial。else に届くには tierLeft==Integrated かつ TierInParent==Colonial が要る。
+- r.Tier を書く所は Territory.cs:234（Ceded・Colonial でなければ Integrated）・:245（Returned）・:249（Sovereign→Core）の 3 つだけ（grep で確かめた）。TierInParent を書く所は :236（Ceded→null）・:240（Seceded→今の格）・:246（Returned→null）。
+- Ceded の後の Returned: Ceded は TierInParent←null＝backToColony 偽。届かない。
+- Seceded: TierInParent←今の格。Integrated で出れば TierInParent==Integrated（偽）。Colonial で出れば格は Colonial のまま＝tierLeft==Colonial で backToColony 偽（r.Tier != Colonial を満たさない）。Seceded の後に格を Integrated にできるのは Ceded だけで、Ceded は TierInParent を null にする。届かない。
+- 独立 :483 の後: Sovereign で格は Core。tierLeft==Core＝if 側（SovereignColonialRegions--）。:483 は Colonial の時だけ ++ するので、Colonial で出た州だけが TierInParent==Colonial を持ち得る＝対になる。Integrated で出た州は ++ されず TierInParent==Integrated なので backToColony 偽＝保存の式は崩れない。
+- 結論: else は届かない（死んだ枝）。形 2（届かない場合）を採る。
+
+[3] 足す試験と突然変異
+- 足す試験: 無し（式がまだ働くことは既存の ColonyConservationWarTests 4 本が見る）。
+- 突然変異（使い捨ての木）: mu1＝Diplomacy.cs:483 の ++ を消す→ColonyConservationWarTests が赤。mu2＝Territory の Core の時の -- を消す→同じく赤の見込み（無ければ記録）。結果は measurements/m1600_20261204/mutation.txt。
+- ㉘ ソースを走査する番人の点検: 廃止の名簿（RetiredNameRosterTests）へ PromotedColonies を足すか→足さない（名簿は作者の裁定の日と出どころが要る廃止名・これは AI の掃除で裁定が無い）。他の番人（WriterRatchet・InstrumentHookClosure・route_anchors）に PromotedColonies の鍵は無い（grep 0）。ソースを走査する件数の番人の書き換え予言（㉑）＝0 件。
+- 重なり: fs＝Coefficients.p04・FactoryEquipment・EconomyStep／ip＝Instruments/ ＝ファイルは重ならない（Diplomacy.cs は :307 だけ・Territory.cs は :317〜:320 だけ）。
+
+[4] 合流の腕 Z 宣言（ident.sh の字のまま）: --tests-delta 0
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。

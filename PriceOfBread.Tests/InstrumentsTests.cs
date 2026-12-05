@@ -456,13 +456,11 @@ public class InstrumentsTests
     {
         // ★(1277) c131pf 試験だけの直し（㊴・区分＝軌道に依る前提）：越境の口の対照（totalCross＞0）は〈4 国 40 四半期で越境が起きる〉という軌道の前提に依る＝旗 CapSkipSellerPotential 1 の木で種 1789 は越境 0 になった。
         //   規則の検査（①〜④と対照の Assert の文と閾値）は変えず、越境が起きる種を前から順に選ぶ（試した種の全てで①〜④を確かめる）。口の写しが漏れればどの種でも 0＝赤のまま。
-        double totalCross = 0; int tried = 0;
-        foreach (ulong seed in new ulong[] { 1789UL, 1790UL, 1791UL, 1792UL })
-        {
-            tried++;
-            totalCross = RegionAndMigrationTables(seed);
-            if (totalCross > 0) break;
-        }
+        double totalCross = 0;
+        // ★(1404) 合流（pm・rn の旗 1 を重ねた木）：1789〜1792 の全てで越境 0（軌道に依る前提・(1277) と同じ型）＝試す種を 1800 まで延ばした（規則の検査・対照の Assert の文と閾値は変えない）。
+        // ★(1408) 項 9：種の選びを補助 SeedPick.FirstWhere へ（選ばれる種は同じ＝1789〜1800 を前から順・越境が立つ最初の種で止まる・Assert の文と閾値は変えない）
+        // ★(1423) c152ms 試験だけの直し（㊴・区分＝軌道に依る前提・(1277)(1404) と同じ型）：旗 MilitarismStrengthBonus 1.0 の木（欄は (1440) で削除）で 1789〜1800 の全てで越境 0＝試す種を 1830 まで延ばした（規則の検査・対照の Assert の文と閾値は変えない・旗 0 の選ばれる種は同じ）
+        var (_, tried) = SeedPick.FirstWhere(1789UL, 1830UL, seed => (totalCross = RegionAndMigrationTables(seed)) > 0);
         Assert.True(tried >= 1, "種を 1 つも試していない");
         Assert.True(totalCross > 0, "越境の移民が1件も写っていない（MultiNationSim.MoveMigrants の口の写しの漏れか、盤面で越境が起きていない）");
     }
@@ -518,7 +516,7 @@ public class InstrumentsTests
     /// <summary>
     /// (262) 貯蓄の書き手の台帳（<c>flow_s</c>）の番人：階級ごとの貯蓄の在庫の四半期の差（<c>class_s</c>＝POP の貯蓄を直接足した在庫）が、
     /// 台帳の書き手の和（Settle・Give・GiveIncome・Take・CarryIn・CarryOut・Rebase）に閉じる。2つは別の経路（在庫の直接の和／書き手の隣の記帳）＝書き手を1本記帳し忘れると開く。
-    /// 何もしない番人は必ず緑になる＝書き手の種類ごとに〈1度は立つ〉を対照にする。台帳が Pop の書き手の隣だけで閉じる根拠は、<c>_savings</c> の書き手が Pop の中の6本だけ（★(490) ほかに旗つきの 7 本目 <c>ApplyBakedSavings</c>＝焼き込みの読み込み・旗 0 では呼ばれない）（コンパイラの番人・段4g）。
+    /// 何もしない番人は必ず緑になる＝書き手の種類ごとに〈1度は立つ〉を対照にする。台帳が Pop の書き手の隣だけで閉じる根拠は、<c>_savings</c> の書き手が Pop の中の6本だけ（試験が盤面を置く口は SimCore に無い＝試験の拡張 <c>Board.SetSavings</c> が反射で書く。★(490) の 7 本目＝開幕の焼き込みの読み込みは (1484) で機構ごと消え、残った試験の口は (1493) で消した）（コンパイラの番人・段4g）。
     /// 閉じない残りが小さい（階級の流れの絶対値の和の 1e-9 相対）のは、POP が途中で作られない・開幕の貯蓄の置き直し（旧 ScaleSavings・2026-10-16 に機構ごと削除）が無く助走の前に貯蓄を動かす書き手が無い、ことも見ている。
     /// </summary>
     [Fact]
@@ -617,9 +615,9 @@ public class InstrumentsTests
                 foreach (var r in w.Regions) foreach (var q in r.Producers) Assert.False(q.BuiltScale > 1e-9, "組む前から国営の持分がある＝期待値が崩れる");
                 rr!.Discovered![old!.RetiredByRow] = true;   // 後継の発見＝旧レシピの門が閉じる
                 rr.Producers.Remove(old); rr.Producers.Insert(rr.Producers.IndexOf(succ!), old);   // 輪は一覧の順に見る＝旧が先
-                double fbs = w.Coef.FactoryBuildScale;
-                old.BuiltScale = 3 * fbs; old.StateTarget = 3;
-                succ!.BuiltScale = 1 * fbs; succ.StateTarget = 1;
+                // (1602) 盤面の前提（㉜・旧の単位 1 棟＝FactoryBuildScale に依る）：1 棟＝その州の 1 棟の席（旗 1 の置き済みの州では建設 1 回の席・旗 0 は FactoryBuildScale）
+                old.BuiltScale = 3 * FactoryEquipment.UnitSeats(old, w.Coef, rr.SlotsPlaced); old.StateTarget = 3;
+                succ!.BuiltScale = 1 * FactoryEquipment.UnitSeats(succ, w.Coef, rr.SlotsPlaced); succ.StateTarget = 1;
                 succ.LastRevenue = 10_000; succ.LastCost = 1_000; succ.SmoothedMargin = 0.2;   // 後継は黒字＝売れる
                 rr.Pops[rr.InvestorPopIndex].SetSavings(1e9);
                 w.FiscalFundingRatio = new Share(0.0);   // 財政逼迫 1
@@ -995,10 +993,10 @@ public class InstrumentsTests
     }
 
     // ===== (271) 線K：国の個体の番号・消費の予算の拘束・建設の投資枠・国債のプール・与信の上限・運河の開通の四半期・TakeGold／GiveGold の呼び手の位置 =====
-    /// <summary>消費の予算の拘束（<c>consume…</c>）は、同じ盤面で <c>BudgetBindDiag</c> が数えた行数・切られた行数・希望額・需要額に合う（⚠(272) 反証役 v#4：同じ行で同じ desired・demand を受け同じ述語 <c>demand &lt; desired - 1e-12</c> で数える写し＝述語そのものの誤りは両側に同じく入るので見えない。この番人が独立に確かめるのは四半期の和・0への戻し・月の数での割り算＝時間の窓。<c>BudgetBindDiag</c> は On の間は各国の日次を逐次へ倒す診断）。
+    /// <summary>消費の予算の拘束（<c>consume…</c>）は、表の中で整合する（切られた行≦行数・切られた額は 0〜希望額・割合＝行数の比・(1553) で旧の診断との突き合わせは消した）（表の中の整合だけ。四半期の和・0への戻し・月の数での割り算は下の <c>消費の予算の拘束の列は…注入量と合う</c> が手で置いた盤面で見る）。
     /// 国の個体の番号 <c>nationUid</c> は同じ国で四半期をまたいで不変・同じ四半期の国どうしで異なる。国債のプールの列は <c>fiscal_s</c> の月ごとの行（<c>borrowBinder</c>・各プール）の和に合う。
     /// 各 …BoundCount ≤ …JudgedCount。<c>TakeGold</c>／<c>GiveGold</c> の呼び手の位置（<c>flow_s</c> の <c>sourceLine</c>）は定義の行（ソースの本文から探す）に潰れない。
-    /// 突然変異＝<c>demand &lt; desired - 1e-12</c> を <c>&lt;=</c> に／<c>Uid</c> の採番を毎四半期にする／<c>TakeGold</c> の <c>routeLine</c> の受け渡しを外す、で赤。</summary>
+    /// 突然変異＝<c>Uid</c> の採番を毎四半期にする／<c>TakeGold</c> の <c>routeLine</c> の受け渡しを外す、で赤（<c>demand &lt; desired - 1e-12</c> の述語の突然変異はこの番人では確かめていない＝述語は計器とエンジンの両側に同じ形で入る）。</summary>
     [Fact]
     public void 線Kの列が別の経路と合い国の個体の番号は安定し呼び手の位置は定義に潰れない()
     {
@@ -1007,16 +1005,14 @@ public class InstrumentsTests
         {
             var sim = Make();
             Instruments.Configure(dir, "*");
-            BudgetBindDiag.On = true;
             try
             {
                 Instruments.Phase(sim, 1789UL, "open");
                 sim.StartWarmup();
                 Instruments.Phase(sim, 1789UL, "warm");
-                BudgetBindDiag.Begin();   // 助走の月は計器が数えない（warm の断面で0へ戻す）＝診断の側も助走の後から数える
                 for (int q = 0; q < Quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); }
             }
-            finally { Instruments.Close(sim); BudgetBindDiag.On = false; Instruments.Configure(null, null); }
+            finally { Instruments.Close(sim); Instruments.Configure(null, null); }
 
             var (nh, nr) = Table(System.IO.Path.Combine(dir, "nation_s1789.tsv"));
             var (fh, fr) = Table(System.IO.Path.Combine(dir, "fiscal_s1789.tsv"));
@@ -1038,23 +1034,21 @@ public class InstrumentsTests
                 Assert.True(uids.Count == 1, $"同じ国の個体の番号が四半期ごとに変わる {name}（{string.Join(",", uids)}）");
             }
 
-            // ---- 消費の予算の拘束（BudgetBindDiag と別の実装）
+            // ---- 消費の予算の拘束（表の中の整合＝切られた行は行の一部・切られた額は希望額を超えない・割合は行数の比）
             int worldsChecked = 0, valuesChecked = 0; double boundSeen = 0, rowsSeen = 0;
             foreach (var n in sim.Nations)
             {
                 var w = n.World; string name = Instruments.NameOf(w);
                 var mine = nr.Where(r => r[nationCol] == name).ToList();
-                if (mine.Count == 0 || !BudgetBindDiag.ByWorld.TryGetValue(w, out var a)) continue;
+                if (mine.Count == 0) continue;
                 string uid = mine[^1][uidCol];
                 mine = mine.Where(r => r[uidCol] == uid).ToList();
                 double rows = mine.Sum(r => Col(nh, r, "consumeRowsCount")), bound = mine.Sum(r => Col(nh, r, "consumeBudgetBoundRowsCount"));
                 double des = mine.Sum(r => Col(nh, r, "consumeDesiredValuePerMonth")) * Calendar.MonthsPerQuarter, cut = mine.Sum(r => Col(nh, r, "consumeCutValuePerMonth")) * Calendar.MonthsPerQuarter;
-                Assert.Equal(a[BudgetBindDiag.Rows], rows);
-                Assert.Equal(a[BudgetBindDiag.BoundRows], bound);
+                Assert.True(bound <= rows, $"切られた行が行数を超える {name}（{bound} 対 {rows}）");
                 if (!double.IsNaN(des + cut))   // 途中で建国された国の最初の四半期は月の数が0＝月の平均が NaN（行数の突き合わせだけ）
                 {
-                    Assert.True(Math.Abs(des - a[BudgetBindDiag.DesiredVal]) <= 1e-9 * Math.Max(1.0, des), $"希望額 {name}（{des:G10} 対 {a[BudgetBindDiag.DesiredVal]:G10}）");
-                    Assert.True(Math.Abs(cut - (a[BudgetBindDiag.DesiredVal] - a[BudgetBindDiag.DemandVal])) <= 1e-9 * Math.Max(1.0, des), $"切られた額 {name}");
+                    Assert.True(cut >= -1e-9 * Math.Max(1.0, des) && cut <= des * (1 + 1e-9) + 1e-9, $"切られた額が 0〜希望額の外 {name}（{cut:G10} 対 {des:G10}）");
                     valuesChecked++;
                 }
                 boundSeen += bound; rowsSeen += rows; worldsChecked++;
@@ -1071,6 +1065,8 @@ public class InstrumentsTests
                 double cj = Col(nh, r, "creditJudgedDaysCount"), cr2 = Col(nh, r, "creditRepayableBoundDaysCount");
                 Assert.True(cb <= cd && bf <= bb && bb <= bj && cr2 <= cj, "拘束の数が判定の数を超える");
                 double share = Col(nh, r, "consumeBudgetBoundRowShare"); Assert.True(double.IsNaN(share) || (share >= 0 && share <= 1));
+                double cRows = Col(nh, r, "consumeRowsCount"), cBound = Col(nh, r, "consumeBudgetBoundRowsCount");
+                if (cRows > 0 && !double.IsNaN(share)) Assert.True(Math.Abs(share - cBound / cRows) <= 1e-9, "切られた行の割合が行数の比と合わない");
                 conDes += cd; crDays += cj;
             }
             Assert.True(conDes > 0 && crDays > 0, $"対照：建設の希望 {conDes}・与信の判定の日数 {crDays} のどれかが0＝計器が働いていない");   // 借入の判定はこの盤面では門が閉じた月しか無い（0）＝プールの列は次の手で組んだ盤面の番人が見る
@@ -1106,7 +1102,68 @@ public class InstrumentsTests
             Assert.DoesNotContain(takeDef, capLines);
             for (int k = 0; k <= 12; k++) Assert.DoesNotContain(giveDef + k, capLines);   // GiveGold の本体（中の2つの Transfer の行を含む）
         }
-        finally { BudgetBindDiag.On = false; BudgetBindDiag.ByWorld.Clear(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1560) 消費の予算の拘束の列を、時間の窓（四半期の和・0への戻し・月の数での割り算）だけ独立に確かめる。
+    /// 同じ種を 2 回回し、2 回目だけ四半期 1 の <c>StepQuarter</c> の後・<c>Quarter</c> の前に <c>Instruments.ConsumeMonth</c> を手で 2 回呼ぶ（行 5・切れた 2・希望 300・需要 100／行 7・切れた 1・希望 50・需要 50）。
+    /// 計器は読むだけで軌道を変えない＝2 回の走行の差は注入した分だけ。期待値は手の数（行 +12・切れた +3・希望の和 350・切られた額の和 200 を月の数 3 で割る）で、計器の式から作らない。
+    /// 次の四半期の行は 2 回で同じ（注入が 0 へ戻って持ち越されない）。突然変異＝0 へ戻す行を消す／和を代入に／月の数での割り算を外す、で赤。</summary>
+    [Fact]
+    public void 消費の予算の拘束の列は四半期の和と0への戻しと月の数の割り算で手で置いた注入量と合う()
+    {
+        List<string[]> RunRows(bool inject, out string[] header)
+        {
+            string dir = NewDir();
+            try
+            {
+                var sim = Make();
+                Instruments.Configure(dir, "*");
+                try
+                {
+                    Instruments.Phase(sim, 1789UL, "open");
+                    sim.StartWarmup();
+                    Instruments.Phase(sim, 1789UL, "warm");
+                    for (int q = 0; q < 3; q++)
+                    {
+                        sim.StepQuarter();
+                        if (inject && q == 1)
+                        {
+                            var w = sim.Nations[0].World;
+                            Instruments.ConsumeMonth(w, 5, 2, 300.0, 100.0);
+                            Instruments.ConsumeMonth(w, 7, 1, 50.0, 50.0);
+                        }
+                        Instruments.Quarter(sim, 1789UL, q);
+                    }
+                }
+                finally { Instruments.Close(sim); Instruments.Configure(null, null); }
+                var (h, rows) = Table(System.IO.Path.Combine(dir, "nation_s1789.tsv"));
+                header = h;
+                return rows;
+            }
+            finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+        var plain = RunRows(false, out var ph); var inj = RunRows(true, out var ih);
+        string[] Pick(List<string[]> rows, string[] h, int q) => rows.Single(r => Col(h, r, "quarter") == q && Col(h, r, "nationIndex") == 0);
+        var a1 = Pick(plain, ph, 1); var b1 = Pick(inj, ih, 1);
+        Assert.True(Col(ph, a1, "consumeRowsCount") > 0, "対照：注入なしの走行の四半期 1 に消費の行が 0＝差が注入の分かを見られない");
+        // 四半期の和：行と切れた行の差は手で数えた 12・3
+        Assert.Equal(12.0, Col(ih, b1, "consumeRowsCount") - Col(ph, a1, "consumeRowsCount"));
+        Assert.Equal(3.0, Col(ih, b1, "consumeBudgetBoundRowsCount") - Col(ph, a1, "consumeBudgetBoundRowsCount"));
+        // 月の数での割り算：月ごとの列 × 四半期の月の数 ＝ 手で足した額（希望 300+50＝350・切られた (300−100)+(50−50)＝200）
+        double months = Calendar.MonthsPerQuarter;
+        double dDes = (Col(ih, b1, "consumeDesiredValuePerMonth") - Col(ph, a1, "consumeDesiredValuePerMonth")) * months;
+        double dCut = (Col(ih, b1, "consumeCutValuePerMonth") - Col(ph, a1, "consumeCutValuePerMonth")) * months;
+        double tol = 1e-9 * Math.Max(1.0, Math.Abs(Col(ih, b1, "consumeDesiredValuePerMonth")) * months);
+        Assert.True(Math.Abs(dDes - 350.0) <= Math.Max(tol, 1e-6), $"希望額の和の差 {dDes:G10}（手の数 350）");
+        Assert.True(Math.Abs(dCut - 200.0) <= Math.Max(tol, 1e-6), $"切られた額の和の差 {dCut:G10}（手の数 200）");
+        // 0 への戻し：注入は次の四半期へ持ち越されない（行・切れた行・額の列が 2 回の走行で同じ）
+        var a2 = Pick(plain, ph, 2); var b2 = Pick(inj, ih, 2);
+        Assert.True(Col(ph, a2, "consumeRowsCount") > 0, "対照：四半期 2 に消費の行が 0");
+        foreach (var c in new[] { "consumeRowsCount", "consumeBudgetBoundRowsCount", "consumeDesiredValuePerMonth", "consumeCutValuePerMonth" })
+            Assert.Equal(Col(ph, a2, c), Col(ih, b2, c));
+        // 注入の前の四半期も同じ（注入が過去へ漏れない）
+        Assert.Equal(Col(ph, Pick(plain, ph, 0), "consumeRowsCount"), Col(ih, Pick(inj, ih, 0), "consumeRowsCount"));
     }
 
     /// <summary>運河の開通の四半期（<c>canal_s</c>）：途中（四半期 5 の末の前）にスエズを開通させると、その四半期の番号が出る（パナマは開通しないので <c>-1</c>）。
@@ -1626,7 +1683,7 @@ public class InstrumentsTests
     // ★(405) 旗の焼き込みで盤面の軌道が変わり（着工の門が全ての試験の盤面で開いた）、種 1789 では場面 T に飢え（代価≦b）の段の法が立たなくなった＝この番人だけ種を替えて、全ての場面が空洞でない盤面を選んだ（探した種：1790 と 1793 は緑・1791 と 1792 は場面 T が空洞＝実装ログ (405)）。
     // ★(418) 日用品の自給の点火で軌道がまた動き、1790 では場面 T の飢えの照合が空洞になった（飢え 0・構造 8）＝1791・1792 も空洞・1793 で全ての場面が空洞でない（種の選び直しは (405) と同じ作法）。
     // ★(423) AiLawGateFromBoard の点火〔既定 3〕で軌道がまた動き、1793 では場面 T の飢えの照合が空洞になった（飢え 0・構造 7）＝1796 も空洞（飢え 0・構造 6）・1794 と 1795 で全ての場面が空洞でない（種の選び直しは (405)(418) と同じ作法・探した種：1793 空洞・1794 緑・1795 緑・1796 空洞）。
-    // ★(433) 家事奉仕の買い手の点火〔DomesticServiceMarketRation 1・指数 2〕で軌道がまた動き、1794 では場面 T の飢えの照合が空洞になった（飢え 0・構造 5）＝1795（構造 8）・1796（構造 4）・1798（構造 5）・1800（構造 6）も空洞・1797 と 1799 で全ての場面が空洞でない（種の選び直しは (405)(418)(423) と同じ作法）。
+    // ★(433) 家事奉仕の買い手の点火〔DomesticServiceMarketRation 1（(1507) で焼き込み）・指数 2〕で軌道がまた動き、1794 では場面 T の飢えの照合が空洞になった（飢え 0・構造 5）＝1795（構造 8）・1796（構造 4）・1798（構造 5）・1800（構造 6）も空洞・1797 と 1799 で全ての場面が空洞でない（種の選び直しは (405)(418)(423) と同じ作法）。
     // ★(431) 不満度の二量分離の点火〔ParticipationDiscontent 既定 1・闘争度の目標から生活の項を外す〕で軌道がまた動き、1794 では場面 T の飢えの照合が空洞になった（飢え 0・構造 8）＝1795（構造 6）・1796（構造 8）も空洞・1797 で全ての場面が空洞でない（種の選び直し。旧の既定へ固定して赤を避けない）。
     // ★(449) 国力の物差しの点火〔ScoreFromWorldShare 既定 1〕で軌道がまた動き、1797 では場面 T の飢えの照合が空洞になった（飢え 0・構造 6）＝1798（構造 7）も空洞・1799 で全ての場面が空洞でない（種の選び直し。旧の既定へ固定して赤を避けない）。
     // ★(478) 年齢の層の既定を作者の11層へ倒して軌道がまた動き、1799 では場面 T の飢えの照合が空洞になった（飢え 0・構造 9）＝1800（構造 8）・1801（構造 10）も空洞・1802 で全ての場面が空洞でない（種の選び直し〔(449) までと同じ手順〕・機構の主張は同じ）。
@@ -1740,18 +1797,16 @@ public class InstrumentsTests
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>★(280) 線X：物価の更新の鎖の表（<c>money_s</c>）が <see cref="World.UpdatePriceLevel"/> の式を再現する・最後の行の物価が盤面と一致する。
-    /// 期待値は表の列どうしの関係（趨勢の1歩・趨勢比・物価の1歩）と盤面の物価から作る（計器の中の式を写さない）。何もしない番人にならないよう、更新の行・紙幣増発もクランプもない行の数を数えて下限を課す。
+    /// <summary>★(280) 線X：物価の月ごとの表（<c>pxmonth_s</c>）と財ごとの表（<c>pxgoods_s</c>）が行を書く（更新の鎖の表 <c>money_s</c> は (1554) で消した）。
     /// 月ごとの表（<c>pxmonth_s</c>）は助走の月を含み、財ごとの表（<c>pxgoods_s</c>）は主食・日用品・専売の群を含む。
-    /// ⚠壊し方＝更新の行の物価の前後を取り違える（連鎖の連続が崩れて赤）。</summary>
+    /// </summary>
     [Fact]
-    public void 物価の鎖の表は更新の式を再現する()
+    public void 物価の月ごとの表と財ごとの表は行を書く()
     {
         string dir = NewDir();
         try
         {
             var sim = new MultiNationSim([.. WorldData.Nations()], 1789UL, _ => new UtilityAgent());
-            var uk = sim.Nations.First(n => n.World.SelfPower?.BaseName == "イギリス").World;
             Instruments.Configure(dir, "イギリス");
             try
             {
@@ -1761,27 +1816,6 @@ public class InstrumentsTests
                 for (int q = 0; q < 2; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); }
             }
             finally { Instruments.Close(sim); Instruments.Configure(null, null); }
-
-            var (h, rows) = Table(System.IO.Path.Combine(dir, "money_s1789.tsv"));
-            Assert.All(rows, r => Assert.Equal(h.Length, r.Length));
-            int iEv = Array.IndexOf(h, "event"), iT = Array.IndexOf(h, "time");
-            var upd = rows.Where(r => r[iEv] == "update").ToList();
-            Assert.True(upd.Count >= 5, $"更新の行が少ない（{upd.Count}）");
-            double sens = uk.Coef.MonetaryPriceSensitivity, speed = uk.Coef.MonetaryTrendSpeed; int plain = 0; double prevAfter = double.NaN;
-            foreach (var r in upd)
-            {
-                double ratio = Col(h, r, "moneyToGdpMonths"), t0 = Col(h, r, "moTrendBeforeMonths"), t1 = Col(h, r, "moTrendAfterMonths"), cyc = Col(h, r, "cyclicalRatio");
-                double pb = Col(h, r, "priceLevelBeforeIndex"), pe = Col(h, r, "priceLevelAfterEmaIndex"), pf = Col(h, r, "priceLevelAfterFiatIndex"), pa = Col(h, r, "priceLevelAfterIndex");
-                AssertNear(t0 + speed * (ratio - t0), t1);                  // 趨勢の1歩
-                AssertNear(ratio / t1, cyc);                                // 趨勢比
-                AssertNear(pb + sens * (cyc - pb), pe);                     // 物価の1歩（紙幣増発の前）
-                if (pf == pe && pa == pf) plain++;
-                if (!double.IsNaN(prevAfter)) AssertNear(prevAfter, pb);   // 連鎖の連続（前の更新の後＝今の更新の前）
-                prevAfter = pa;
-            }
-            Assert.True(plain >= 3, $"紙幣増発もクランプもない更新の行が少ない（{plain}）＝物価の1歩を測れていない");
-            AssertNear(uk.PriceLevel, prevAfter);                           // 最後の行の物価＝盤面
-            Assert.Contains(rows, r => r[iT] == "w0" && r[iEv] == "first");
 
             var (mh, mr) = Table(System.IO.Path.Combine(dir, "pxmonth_s1789.tsv"));
             Assert.All(mr, r => Assert.Equal(mh.Length, r.Length));
@@ -1910,7 +1944,7 @@ public class InstrumentsTests
             double limit;
             try
             {
-                var sim = Make(noLandData: true);   // ★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
+                var sim = Make(seed: 1790UL, noLandData: true);   // (1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
                 Assert.Equal("イギリス", Instruments.NameOf(sim.Nations[2].World));   // (976) B9 名指しの添字が英を指す前提
                 sim.Nations[2].World.Coef.MaxInterestShareOfRevenue = new Share(LimitUnderTest);   // 英の限界を 0.60 に動かす（国ごと別インスタンス）＝英の利払い÷歳入はこの盤面で 0.35〜1.0 を動く＝限界の両側の月と反転が実際に現れる（0.67 よりは下＝仏の線 ≦ 限界 の不変条件を保つ）
                 limit = sim.Nations[2].World.Coef.MaxInterestShareOfRevenue.Value;
@@ -2107,14 +2141,6 @@ public class InstrumentsTests
             }
             Assert.True(judgedSeen > 0, "対照：建設を判定した州×月が1度も無い");
             Assert.True(plannedSeen > 0, "対照：建設を計画した（枠と採算の門を通った）四半期が1度も無い");
-
-            // ---- 家事奉仕の市場
-            var (vh, vr) = Table(System.IO.Path.Combine(dir, "svc_s1789.tsv"));
-            Assert.All(vr, r => Assert.Equal(vh.Length, r.Length));
-            Assert.True(vr.Count >= Quarters, $"家事奉仕の行が少ない（{vr.Count}）");
-            Assert.All(vr, r => Assert.Equal("フランス", r[Array.IndexOf(vh, "nation")]));
-            Assert.Contains(vr, r => Col(vh, r, "servantK") > 0);
-            Assert.All(vr, r => Assert.True(Col(vh, r, "soldPerMonth") <= Col(vh, r, "producedPerMonth") * (1 + 1e-9) + 1e-9, "売れた量が産出を超える"));
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
@@ -2383,10 +2409,11 @@ public class InstrumentsTests
     /// 突然変異＝<c>BilateralMarket.AccumulateDiscovery</c> の呼びを述語の外へ出す（買い手が解禁済みの行にも記帳が出る）、で赤。
     /// </summary>
     [Fact]
+    [Trait("Category", "FullLength")]   // (1420) 450 四半期の版は FullLength へ（中身は不変）。軌道に依らない機構の試験は DiscoveryContactMechanismTests
     public void 接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される()
     {
         var openNames = new HashSet<string>();   // ★(420) 開幕に居る国の名（構築時の名 BaseName＝計器の国名と同じ。分離・建国で生まれた国を見分ける）
-        ulong DSEED = 1796UL;   // ★(694) 合流（urb2＋navf5 を重ねた木）：1795 は接触の内訳の行が 3＝前提の 5 に届かない＝1796 で成立（1794・1797〜1800 も成立・種の選び直しは (604)(613) と同じ作法・規則の検査は変えない）。   // ★(613) 線 tl：技術水準の削除で軌道が動き、1794・1797・1798 は接触の内訳の行が前提の 5 に届かない＝1795 で成立（種の選び直しは (604) と同じ作法）。   // ★(604) 線 tt：通商条約の廃止で軌道が動き、1791 は接触の内訳の行が 3 本（前提の 5 に届かない）＝1792（4 本）・1793（1 本）・1795（3 本）も届かず 1794 で成立（種の選び直しは (555) と同じ作法）   // ★(555) 線 fb2：1790→1791（建設の束が鋼を買わなくなり鋼の市場が転炉鋼の前に痩せて機関車の解禁が遅れ、種 1790 の 160 四半期には運び手の取引の行が 2 しか出ない。種 1791・1792・1793 は 160 四半期で緑・1789・1794・1795 は赤だった＝軌道の運。(418)(461) と同じ型の差し替え）   // ★(418) 日用品の自給の点火で種 1789 の 60 四半期には越境の運び手の取引が1件も出ず接触の内訳の表が無い〔境の上の番人＝(393) で 6 行だった〕＝種を 1790 へ（1791・1792 も出ない）。規則の検査は行ごと
+        ulong DSEED = 1797UL;   // ★(1510) c167tf ㊴ 種の選び直し 1796→1797：旗 TargetStockByDemand 1 の種 1796 は接触の内訳の行が 2（前提 5）＝1797 は旗 0（POB_COEF）と旗 1 の両方で緑（事前登録 m1510 §16）。 // ★(694) 合流（urb2＋navf5 を重ねた木）：1795 は接触の内訳の行が 3＝前提の 5 に届かない＝1796 で成立（1794・1797〜1800 も成立・種の選び直しは (604)(613) と同じ作法・規則の検査は変えない）。   // ★(613) 線 tl：技術水準の削除で軌道が動き、1794・1797・1798 は接触の内訳の行が前提の 5 に届かない＝1795 で成立（種の選び直しは (604) と同じ作法）。   // ★(604) 線 tt：通商条約の廃止で軌道が動き、1791 は接触の内訳の行が 3 本（前提の 5 に届かない）＝1792（4 本）・1793（1 本）・1795（3 本）も届かず 1794 で成立（種の選び直しは (555) と同じ作法）   // ★(555) 線 fb2：1790→1791（建設の束が鋼を買わなくなり鋼の市場が転炉鋼の前に痩せて機関車の解禁が遅れ、種 1790 の 160 四半期には運び手の取引の行が 2 しか出ない。種 1791・1792・1793 は 160 四半期で緑・1789・1794・1795 は赤だった＝軌道の運。(418)(461) と同じ型の差し替え）   // ★(418) 日用品の自給の点火で種 1789 の 60 四半期には越境の運び手の取引が1件も出ず接触の内訳の表が無い〔境の上の番人＝(393) で 6 行だった〕＝種を 1790 へ（1791・1792 も出ない）。規則の検査は行ごと
         string dir = NewDir();
         try
         {

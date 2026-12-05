@@ -15,11 +15,14 @@ public class InstrumentHookClosureTests
 {
     private const int Quarters = 10;
 
-    private static MultiNationSim Make()
+    /// <summary>(1610) c185s2 ㊴ 種の選び直し：全表の走りと選んだ表の走り（Run）の盤面の種 1789→1791（表の名の印 s1789 はそのまま）。前提〈この 10 四半期で疫病が 1 度は当たり epi_s が出る〉は軌道に依る＝S2a のデータの木の種 1789 は当たらない・種 1791 は基線の木とデータの木の両方でクラスの全てが緑（measurements/m1610_20261204/seed_probe.txt）。</summary>
+    private const ulong RunSeed = 1791UL;
+
+    private static MultiNationSim Make(ulong seed = 1789UL)
     {
         var uk = NationConfig.Britain().ShallowClone(); uk.OpeningStateMonopolyTier = 0;
         NationConfig[] cfgs = [NationConfig.France(), NationConfig.Prussia(), uk, NationConfig.Austria()];
-        return new MultiNationSim(cfgs, 1789UL, _ => new UtilityAgent());
+        return new MultiNationSim(cfgs, seed, _ => new UtilityAgent());
     }
 
     /// <summary>計器の static 欄のうち、辞書・ConditionalWeakTable・リストの合計の件数（選ばない表の累積が溜まっていないかの数え）。</summary>
@@ -33,27 +36,29 @@ public class InstrumentHookClosureTests
             if (v is null || v is string) continue;
             int n = 0;
             var t = v.GetType();
-            if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(System.Runtime.CompilerServices.ConditionalWeakTable<,>)) { foreach (var _ in (IEnumerable)v) n++; }
-            else if (v is ICollection c) n = c.Count;
+            if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(System.Runtime.CompilerServices.ConditionalWeakTable<,>)) continue;   // (1322) ConditionalWeakTable は件数の増えでなく〈基準に無かった鍵の数〉で数える（CwtKeys）
+            if (v is ICollection c) n = c.Count;
             if (n > 0) d[f.Name] = n;
         }
         return d;
     }
 
-    private static int StateCount()
+    /// <summary>(1322) ConditionalWeakTable の欄ごとの今ある鍵の集合（参照で比べる）。前の走りの州・国が走りの途中で回収されて件数の増えが 0 に見える（試験の順に依る誤りの赤）を避けるため、走りの前の鍵の集合を控え、走りの後に〈控えに無かった鍵の数〉を数える。</summary>
+    private static Dictionary<string, HashSet<object>> CwtKeys()
     {
-        int n = 0;
+        var d = new Dictionary<string, HashSet<object>>();
         foreach (var f in typeof(Instruments).GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public))
         {
             if (f.IsLiteral) continue;
             var v = f.GetValue(null);
-            if (v is null || v is string) continue;
+            if (v is null) continue;
             var t = v.GetType();
-            if (t.IsGenericType && t.GetGenericTypeDefinition() == typeof(System.Runtime.CompilerServices.ConditionalWeakTable<,>))
-            { foreach (var _ in (IEnumerable)v) n++; }
-            else if (v is ICollection c) n += c.Count;
+            if (!(t.IsGenericType && t.GetGenericTypeDefinition() == typeof(System.Runtime.CompilerServices.ConditionalWeakTable<,>))) continue;
+            var set = new HashSet<object>(ReferenceEqualityComparer.Instance);
+            foreach (var kv in (IEnumerable)v) { var k = kv.GetType().GetProperty("Key")!.GetValue(kv); if (k is not null) set.Add(k); }
+            d[f.Name] = set;
         }
-        return n;
+        return d;
     }
 
     internal sealed record RunOut(string Dir, int State, Dictionary<string, int> Fields);
@@ -64,8 +69,8 @@ public class InstrumentHookClosureTests
         Instruments.SelectTables(tablesCsv);
         Instruments.Configure(dir, "*");
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
-        int baseState = StateCount(); var baseFields = FieldCounts();
-        var sim = Make();
+        var baseFields = FieldCounts(); var baseKeys = CwtKeys();
+        var sim = Make(RunSeed);
         try
         {
             Instruments.Phase(sim, 1789UL, "open");
@@ -83,8 +88,13 @@ public class InstrumentHookClosureTests
                 sim.StepQuarter();
                 Instruments.Quarter(sim, 1789UL, q);
             }
-            int state = StateCount() - baseState;
             var fields = FieldCounts().Where(kv => kv.Value > baseFields.GetValueOrDefault(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value - baseFields.GetValueOrDefault(kv.Key));
+            foreach (var kv in CwtKeys())
+            {
+                int added = kv.Value.Count(k => !baseKeys.GetValueOrDefault(kv.Key, new HashSet<object>()).Contains(k));
+                if (added > 0) fields[kv.Key] = added;
+            }
+            int state = fields.Values.Sum();
             Instruments.Close(sim);
             return new RunOut(dir, state, fields);
         }
@@ -124,46 +134,36 @@ public class InstrumentHookClosureTests
     }
 
     // 組＝共有する状態を持つ file の束（束ごとに 1 つの bool）。表の名は書く表（Open の鍵）。
-    private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "Lwk/Rdh", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose"];
+    private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose"];
 
     [Theory]
-        [InlineData("Basisx/Basisx", "basisx_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Basisx/Corncf", "corncf_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Basisx/Cornint", "cornint_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Basisx/Landsale", "landsale_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Basisx/Landshare", "landshare_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Basisx/Lordstat", "lordstat_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("BuyShadow/BuyShadow", "s4cost_s,s7staple_s,t1buy_s,tb_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
+        [InlineData("BuyShadow/BuyShadow", "s4cost_s,t1buy_s,tb_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/MineCap", "minecap_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Nationgood", "nationgood_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Prodcap", "prodcap_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Recipeout", "recipeout_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("BuyShadow/Sellr", "sellr_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("BuyShadow/Tradeskip", "tradeskip_s,tskpair_s,tskshadow_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
+        [InlineData("BuyShadow/Tradeskip", "tradeskip_s,tskshadow_s,tsreg_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Cede", "cederule_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Center", "center_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Cpeace", "cpeace_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Cede/Cpmed", "cpmed_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
+        [InlineData("Cede/Wexit", "wexit_s")]   // (1399) 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Dep", "dep_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Impose", "imp_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Cede/PopPref", "poppref_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Rule", "rule_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Cede/Unif", "formation2_s,tensionwhy_s,unifwar_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Lwk/Lwk", "lwk_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Lwk/Rdh", "rdh_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("PopClose/PopClose", "popclose_s")]   // (1261) 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Mintcap/Mintcap", "mintcap_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Mintcap/Mintreg", "mintreg_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Portch/Portch", "portch_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Portch/Portlm", "portlm_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Pxstep/Pxstep", "pxstep_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Pxstep/Scope", "csc_s,cscx_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Rk/Rk", "reach_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Rk/Rponset", "rponset_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Rk/RulePower", "reach_s,rponset_s,rulepeace_s,rulepower_s,rulepoweralloc_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
+        [InlineData("Rk/RulePower", "rponset_s,rulepeace_s,rulepower_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Rk/Score", "score_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("Silverst/Silverst", "silverst_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
-        [InlineData("Silverst/SilverWeight", "silverwt_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("War/Wars", "wars_s")]   // (1268) 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("War/Invade", "invade_s")]   // (1268) 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
         [InlineData("War/Warpair", "warpair_s")]   // (1268) 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
@@ -172,50 +172,52 @@ public class InstrumentHookClosureTests
         [InlineData("AiBuild", "aib_s")]
         [InlineData("Anchor", "anchor_s")]
         [InlineData("Arms", "armsfill_s")]
-        [InlineData("Basisx", "basisx_s,cearn_s,cgrp_s,corncf_s,cornint_s,cpop_s,landbase_s,landbasereg_s,landfix_s,landsale_s,landshare_s,lordstat_s")]
-        [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,s7staple_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trbin_s,trnation_s,trrail_s,trroute_s,trstat_s,tskpair_s,tskshadow_s")]
-        [InlineData("Cede", "cederule_s,center_s,cpeace_s,cpmed_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,poppref_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s")]
+        [InlineData("Basisx", "cearn_s,cpop_s,landsale_s,landshare_s")]
+        [InlineData("BuyShadow", "minecap_s,nationgood_s,prodcap_s,recipeout_s,s4cost_s,sellr_s,t1buy_s,tb_s,tradeskip_s,trnation_s,trrail_s,trroute_s,trstat_s,tskshadow_s,tsreg_s")]
+        [InlineData("Cede", "cederule_s,center_s,cpeace_s,crownpc_s,dep_s,formation2_s,ideology_s,imp_s,monai_s,mongood_s,monlaw_s,parlseat_s,rule_s,tensionwhy_s,unifwar_s,warband_s,warentry_s,warpair_s,wexit_s")]
         [InlineData("Cess", "cess_s,cessp_s")]
-        [InlineData("Chem", "chem_s,chemgood_s")]
-        [InlineData("Civwar", "cwmult_s")]
         [InlineData("Clock", "clock_s")]
-        [InlineData("Cpwd", "cpwd_s,cpwdft_s,cpworld_s")]
         [InlineData("Dipcool", "dipcool_s")]
         [InlineData("Discontent", "dcont_s")]
         [InlineData("Divhost", "divhost_s")]
-        [InlineData("Ed", "ed_s")]
-        [InlineData("Equipment", "eq_s,eqr_s")]
-        [InlineData("Fb", "fb_s")]
         [InlineData("Fd", "fd_s")]
-        [InlineData("House", "house_s")]
         [InlineData("Idn", "idn_s")]
-        [InlineData("Ivf", "ivf_s")]
         [InlineData("LawGate", "lawgate_s")]
         [InlineData("Lw", "labor_s")]
-        [InlineData("Lwk", "age_s,lwk_s,pop_s,rdh_s,urx_s,urxpd_s,urxrt_s")]
+        [InlineData("Lwk", "lwk_s,pop_s,urxpd_s,urxrt_s")]
         [InlineData("Mintcap", "mintcap_s,mintreg_s")]
-        [InlineData("Pay", "pay_s")]
         [InlineData("PopClose", "popclose_s")]
         [InlineData("Paysale", "paysale2_s")]
-        [InlineData("Portch", "portch_s,portlm_s")]
-        [InlineData("Prdf", "prdf_s")]
-        [InlineData("Prds", "prds_s")]
-        [InlineData("Pxstep", "csc_s,cscx_s,pxstep_s")]
-        [InlineData("RailSpend", "railspend_s")]
-        [InlineData("Rk", "nation_s,reach_s,rponset_s,rulepeace_s,rulepower_s,rulepoweralloc_s,score_s")]
+        [InlineData("Portch", "portch_s")]
+        [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
+        [InlineData("Hdroom", "hdroom_s")]   // (1581)
+        [InlineData("Rk", "nation_s,rponset_s,rulepeace_s,rulepower_s,score_s")]
         [InlineData("SatNeeds", "satneeds_s")]
-        [InlineData("Sb", "sbr_s,sbrreg_s,sbu_s")]
+        [InlineData("Sb", "sbu_s")]
         [InlineData("Scalars", "scalars_s")]
         [InlineData("Sf", "sf_s")]
-        [InlineData("SilverParity", "silverpar_s")]
-        [InlineData("Silverst", "silverst_s,silverwt_s")]
+        [InlineData("Silverst", "silverst_s")]
         [InlineData("SoldierVac", "soldiervac_s")]
         [InlineData("Subst", "subst_s")]
         [InlineData("TreatyPort", "tport_s")]
         [InlineData("U4", "consf_s")]
-        [InlineData("Wp", "wp_s")]
         [InlineData("War", "invade_s,warband_s,warentry_s,warpair_s,warpolity_s,wars_s")]   // (1268) 束
         [InlineData("Habitlg", "habitlg_s")]   // (1268) 束
+        [InlineData("Capskip", "capskip_s")]   // (1337) 束（(1329) c139sm で足した Tg.Capskip の群）
+        [InlineData("Pc", "pband_s,pclear_s,pcost_s,ppower_s,pstaple_s")]   // (1483) 束（Tg.Pc の群＝月と清算の置き場を分け合う 5 表）
+        [InlineData("Invfin", "invfin_s,invfinr_s")]   // (1478) 束（Tg.Invfin の群）
+        [InlineData("Invfin/Invfin", "invfin_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
+        [InlineData("Invfin/Invfinr", "invfinr_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
+        [InlineData("Coup", "coupgate_s")]   // (1599) 束（Tg.Coup）
+        [InlineData("Rnd", "rnd_s")]   // (1599) 束（Tg.Rnd）
+        [InlineData("Arrears", "arrears_s")]   // (1599) 束（Tg.Arrears）
+        [InlineData("Lrlock", "lrlock_s")]   // (1603) 束（Tg.Lrlock）
+        [InlineData("Epi", "epi_s")]   // (1603) 束（Tg.Epi）
+        [InlineData("Burscan", "burscan_s")]   // (1603) 束（Tg.Burscan）
+        [InlineData("Class", "class_s")]   // (1603) 束（Tg.Class）
+        [InlineData("Stock", "stock_s")]   // (1603) 束（Tg.Stock）
+        [InlineData("Fiscal", "fiscal_s")]   // (1603) 束（Tg.Fiscal）
+        [InlineData("Slotcmp", "slotcmp_s")]   // (1607) 束（Tg.Slotcmp）
     public void SelectedGroupIsByteIdenticalToFullRun(string group, string csv)
     {
         var full = Full.Value;
@@ -238,18 +240,248 @@ public class InstrumentHookClosureTests
     }
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
-    private static readonly string[] ClosedAccs = ["AibAccs", "EqAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "CscAccs", "PopCloseAccs", "SoldierVacAccs", "IvfAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "EdDiags"];
+    private static readonly string[] ClosedAccs = ["SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
+
+    /// <summary>(1322) 四半期の末に表を書いて置き場を空にする物（全表の走りの末でも 0＝〈全表で溜まる〉の対照は取れない）。選ばない走りで溜まっていないことだけを見る。外すと入口の閉じ（HabitLgStep）を外したとき赤になる。</summary>
+    private static readonly string[] ClearedAtQuarterEnd = ["HabitlgAccs"];
 
     [Fact]
     public void UnselectedTablesAccumulateNothing()
     {
         var full = Full.Value;
         var sel = Run("nation_s");
-        var missing = ClosedAccs.Where(f => full.Fields.GetValueOrDefault(f) == 0).ToList();
+        var missing = ClosedAccs.Where(f => !ClearedAtQuarterEnd.Contains(f) && full.Fields.GetValueOrDefault(f) == 0).ToList();
         Assert.True(missing.Count == 0, "対照：全表の走りで溜まらない置き場がある " + string.Join(",", missing));
         var leaked = ClosedAccs.Where(f => sel.Fields.GetValueOrDefault(f) > 0).ToList();
         Assert.True(leaked.Count == 0, "選ばない表の積算が溜まっている（入口の閉じが効いていない）：" + string.Join(",", leaked));
         try { System.IO.Directory.Delete(sel.Dir, true); } catch { }
+    }
+
+    /// <summary>(1322) 置き場を数える：nation_s だけを選ぶ走りでも溜まる置き場は、名簿（OpenStores＝入口を閉じていない置き場）か ClosedAccs に入っていなければ赤。
+    /// 新しい置き場が閉じられないまま足されたら赤＝閉じる（ClosedAccs へ）か、閉じない理由を書いて名簿へ足す（走る試験の順で現れる置き場もあるため、名簿の物が現れないことは赤にしない）。</summary>
+    private static readonly string[] OpenStores = ["ConAccs", "Dips", "Flows", "InheritBorns", "InheritOwnStarts", "InheritRegs", "InheritSinks", "MerchBufs", "MerchSinks", "MerchSteps", "MonSinks", "MonWs", "PopOwner", "PortAccs", "RailAccs", "Sinks", "StartGates", "States", "TrAccs", "UrxPpStates", "UrxRtStates", "UrxStates", "WarPushes", "AreaCache", "_monLawNames"];   // (1329) 今ある 25 の置き場（(1322) の 44 から CpStates・CmStates・BxNats・BxRegs・CkSinks・CkWorlds・CrownPrevs・CrownSinks・CrownSrcs・FdDiags・HabitlgSinks の 11 本を閉じた）＝入口を閉じていない置き場の名簿。新しい置き場が足されると赤・閉じたら名簿から外す。
+    // 閉じていない理由（1 行）：Sinks・States・PopOwner・Flows・StartGates・Dips・ConAccs・PortAccs・RailAccs・TrAccs＝nation_s ほか全ての表が共有する土台の置き場（閉じる＝計器の土台の作り直し）／Inherit*・Merch*・Mon*・Urx*・WarPushes＝表ごとの入口の門（Tg）がまだ無い（00一覧 0 の① に残す）／AreaCache・_monLawNames＝この走りでは現れない（走る試験の順で現れる）
+
+    [Fact]
+    public void OpenStoresAreExactlyTheNamedOnes()
+    {
+        var sel = Run("nation_s");
+        var unnamed = sel.Fields.Keys.Where(f => !ClosedAccs.Contains(f) && !OpenStores.Contains(f)).OrderBy(f => f, StringComparer.Ordinal).ToList();
+        Assert.True(unnamed.Count == 0, "nation_s だけの走りで溜まる置き場が名簿に無い（閉じるか名簿へ足す）：" + string.Join(",", unnamed));
+        try { System.IO.Directory.Delete(sel.Dir, true); } catch { }
+    }
+
+    /// <summary>(1322) 入口を直に呼ぶ番人：HabitLgStep（habitlg_s）と NgRegionMoved（nationgood_s）は、走りでは置き場が四半期の末に空になる・州の移りが無い、のため件数では閉じの外れを拾えない
+    /// （突然変異で外しても全表の走りの比べが緑だった）。表を選ばないで呼んだ州の鍵が置き場に残らないことを見る（対照：選ぶと鍵が入る）。</summary>
+    [Fact]
+    public void DirectEntriesLeaveNoKeyWhenTheirTableIsNotSelected()
+    {
+        var sim = Make(); var w = sim.Nations[0].World; var r = w.Regions[0];
+        Assert.NotNull(w.Diplomacy);
+        bool Has(string field, object key)
+        {
+            var v = typeof(Instruments).GetField(field, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(null)!;
+            foreach (var kv in (IEnumerable)v) if (ReferenceEquals(kv.GetType().GetProperty("Key")!.GetValue(kv), key)) return true;
+            return false;
+        }
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihd_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.HabitLgStep(r, w.Coef, 1.0); Instruments.NgRegionMoved(w, r);
+            Assert.False(Has("HabitlgAccs", r), "habitlg_s を選ばないのに HabitLgStep が置き場へ積んだ（入口の閉じが外れている）");
+            Assert.False(Has("NgEvs", w.Diplomacy!), "nationgood_s を選ばないのに NgRegionMoved が置き場へ積んだ（入口の閉じが外れている）");
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("habitlg_s,nationgood_s"); Instruments.Configure(dir, "*");
+            Instruments.HabitLgStep(r, w.Coef, 1.0); Instruments.NgRegionMoved(w, r);
+            Assert.True(Has("HabitlgAccs", r), "対照：habitlg_s を選ぶと HabitLgStep が積まない（試験の前提が崩れた）");
+            Assert.True(Has("NgEvs", w.Diplomacy!), "対照：nationgood_s を選ぶと NgRegionMoved が積まない（試験の前提が崩れた）");
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1337) c140nt 入口を直に呼ぶ番人：Tg.Capskip の 3 つの門（CapSkip・CapSkipDedup・CapskipTable）は、4 国・種 1789 の走りでは容量で飛ばした売り手が出ず、件数では外れを拾えない
+    /// （(1329) の突然変異 M5 は CapSkip と CapSkipDedup の門を一緒に外しただけで、Dedup だけ・CapskipTable だけは未確認だった）。表を選ばないで呼んだ国・シムの鍵が置き場に残らないことを見る（対照：選ぶと鍵が入る）。</summary>
+    [Fact]
+    public void CapskipDirectEntriesLeaveNoKeyWhenTheirTableIsNotSelected()
+    {
+        var sim = Make(); var w = sim.Nations[0].World; var r = w.Regions[0];
+        var table = typeof(Instruments).GetMethod("CapskipTable", BindingFlags.Static | BindingFlags.NonPublic)!;
+        bool Has(string field, object key)
+        {
+            var v = typeof(Instruments).GetField(field, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.GetValue(null)!;
+            foreach (var kv in (IEnumerable)v) if (ReferenceEquals(kv.GetType().GetProperty("Key")!.GetValue(kv), key)) return true;
+            return false;
+        }
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihc_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            // 1) CapSkipDedup だけ：CkWorlds に国の鍵が入るか
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.CapSkipDedup(w, 0, 1.0, 1.0);
+            Assert.False(Has("CkWorlds", w), "capskip_s を選ばないのに CapSkipDedup が置き場へ積んだ（Dedup の入口の閉じが外れている）");
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("capskip_s"); Instruments.Configure(dir, "*");
+            Instruments.CapSkipDedup(w, 0, 1.0, 1.0);
+            Assert.True(Has("CkWorlds", w), "対照：capskip_s を選ぶと CapSkipDedup が積まない（試験の前提が崩れた）");
+            Instruments.Configure(null, null);
+            // 2) CapSkip だけ（別の国で）：Dedup の門を通らない入口
+            var w2 = sim.Nations[1].World; var r2 = w2.Regions[0];
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.CapSkip(w2, 0, r2.Markets[0], r2.Markets[0], r2, 1.0, 1.0, true, 0.0);
+            Assert.False(Has("CkWorlds", w2), "capskip_s を選ばないのに CapSkip が置き場へ積んだ（CapSkip の入口の閉じが外れている）");
+            Instruments.Configure(null, null);
+            // 3) CapskipTable だけ：CkSinks にシムの鍵が入るか
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            table.Invoke(null, [sim, 1789UL, 0]);
+            Assert.False(Has("CkSinks", sim), "capskip_s を選ばないのに CapskipTable が置き場へ積んだ（Table の入口の閉じが外れている）");
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("capskip_s"); Instruments.Configure(dir, "*");
+            table.Invoke(null, [sim, 1789UL, 0]);
+            Assert.True(Has("CkSinks", sim), "対照：capskip_s を選ぶと CapskipTable が積まない（試験の前提が崩れた）");
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1322) Nationgood 群（nationgood_s）は 4 国・種 1789 の走りでは年の間隔（NgEveryYears＝10）のため出力が無い＝NoOutputInThisRun で比べられなかった。間隔を 1 年にして、出力が出る走りで全表の走りと選んだ表のバイトを比べる。</summary>
+    [Fact]
+    public void NationgoodGroupWithOutputIsByteIdenticalToFullRun()
+    {
+        int saved = Instruments.NgEveryYears;
+        Instruments.NgEveryYears = 1;
+        try
+        {
+            var full = Run(null); var sel = Run("nationgood_s");
+            string a = Path(full, "nationgood_s"), b = Path(sel, "nationgood_s");
+            Assert.True(System.IO.File.Exists(a) && System.IO.File.Exists(b), "対照：nationgood_s が出ない走り（間隔を 1 年にしても出力が無い）");
+            Assert.True(new System.IO.FileInfo(a).Length > 200, "対照：nationgood_s が見出しだけ");
+            Assert.True(Bytes(a).AsSpan().SequenceEqual(Bytes(b)), "nationgood_s：選んだ表のバイトが全表の走りと一致しない " + FirstDiff(a, b));
+            Assert.True(sel.State <= full.State, "選ばない表の積算が全表の走りより多い");
+            try { System.IO.Directory.Delete(full.Dir, true); System.IO.Directory.Delete(sel.Dir, true); } catch { }
+        }
+        finally { Instruments.NgEveryYears = saved; }
+    }
+
+    /// <summary>(1599) c182ip 入口を直に呼ぶ番人：coupgate_s・rnd_s・arrears_s を選ばなければ、CoupGate は行を組まず、RndFold は表を開かず、ArrearsMonth は置き場を作らない
+    /// （選ぶと組む・開く・作る＝対照）。期待値は同じ入口を表を選んだ設定で呼んだ結果＝門を外すと選ばない側が赤になる。</summary>
+    [Fact]
+    public void CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected()
+    {
+        var sim = Make(); var w = sim.Nations[0].World;
+        var bf = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+        var sinkOf = typeof(Instruments).GetMethod("SinkOf", bf)!; var rndFold = typeof(Instruments).GetMethod("RndFold", bf)!;
+        object RndSink(string csv, string dir)
+        {
+            Instruments.SelectTables(csv); Instruments.Configure(dir, "*");
+            var sk = sinkOf.Invoke(null, [sim, 1789UL])!;
+            rndFold.Invoke(null, [sk, 1789UL, w, 0]);
+            return sk;
+        }
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihp_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            // coupgate_s
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.CoupGate(w, Polity.Republic, 0.1, 0.2, 0.5, 0.3, 1.0, 1.0);
+            Assert.False(Instruments.CoupRowPending(w), "coupgate_s を選ばないのに CoupGate が行を組んだ（入口の閉じが外れている）");
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("coupgate_s"); Instruments.Configure(dir, "*");
+            Instruments.CoupGate(w, Polity.Republic, 0.1, 0.2, 0.5, 0.3, 1.0, 1.0);
+            Assert.True(Instruments.CoupRowPending(w), "対照：coupgate_s を選ぶと CoupGate が行を組まない（試験の前提が崩れた）");
+            Instruments.Configure(null, null);
+            // arrears_s（On の読みは入口の中の 1 回）
+            var w2 = sim.Nations[1].World;
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0);
+            Assert.Null(Instruments.ArrearsPeek(w2));
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("arrears_s"); Instruments.Configure(dir, "*");
+            Instruments.ArrearsMonth(w2, w2.Coef, 0.0, 0.0);
+            Assert.NotNull(Instruments.ArrearsPeek(w2));   // 対照：選ぶと置き場ができる
+            Instruments.Configure(null, null);
+            // rnd_s
+            var f = sinkOf.ReturnType.GetField("Rnd")!;
+            Assert.Null(f.GetValue(RndSink("nation_s", dir)));
+            Instruments.Configure(null, null);
+            Assert.NotNull(f.GetValue(RndSink("rnd_s", dir)));   // 対照：選ぶと表を開く
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1599) wexit_s の入口：cederule_s だけを選ぶ（Tg.Cede は真・Tg.Wexit は偽）走りで WexitRow が行の置き場（WxStates）を作らない。対照：全表の走りでは作る。</summary>
+    [Fact]
+    public void WexitRowKeepsNoStateWhenOnlyAnotherCedeTableIsSelected()
+    {
+        var full = Full.Value; var sel = Run("cederule_s");
+        Assert.True(full.Fields.GetValueOrDefault("WxStates") > 0, "対照：全表の走りで WxStates が空（戦争が起きない・前提が崩れた）");
+        Assert.True(sel.Fields.GetValueOrDefault("WxStates") == 0, "wexit_s を選ばないのに WexitRow が置き場を作った（Tg.Wexit の閉じが外れている）");
+        try { System.IO.Directory.Delete(sel.Dir, true); } catch { }
+    }
+
+    /// <summary>(1603) c183ig 入口を直に呼ぶ番人：lrlock_s・class_s・stock_s を選ばなければ LrlockFold・ClassRows・StockRow は書き手を開かない（選ぶと開く＝対照）。
+    /// epi_s・burscan_s を選ばなければ EpidemicHit は行を溜めず BurTime は積算しない。fiscal_s を選ばなければ月の財政の行を組まない。突然変異（Tg の門を外す）で選ばない側が赤になる。</summary>
+    [Fact]
+    public void LrlockClassStockEpiBurscanFiscalBuildNothingWhenTheirTableIsNotSelected()
+    {
+        var sim = Make(); var w = sim.Nations[0].World;
+        var bf = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+        var I = typeof(Instruments);
+        var sinkOf = I.GetMethod("SinkOf", bf)!; var sOf = I.GetMethod("S", bf)!;
+        var lrFold = I.GetMethod("LrlockFold", bf)!; var classRows = I.GetMethod("ClassRows", bf)!; var stockRow = I.GetMethod("StockRow", bf)!;
+        var skType = sinkOf.ReturnType;
+        object? Sink(string csv, string dir, Action<object> call, string field)
+        {
+            Instruments.SelectTables(csv); Instruments.Configure(dir, "*");
+            var sk = sinkOf.Invoke(null, [sim, 1789UL])!;
+            call(sk);
+            var v = skType.GetField(field)!.GetValue(sk);
+            Instruments.Configure(null, null);
+            return v;
+        }
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihq_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            void Lr(object sk) => lrFold.Invoke(null, [sk, 1789UL, w, 0]);
+            void Cl(object sk) => classRows.Invoke(null, [sk, 1789UL, "open", w, sOf.Invoke(null, [w])!, false]);
+            void St(object sk) => stockRow.Invoke(null, [sk, 1789UL, "open", w, false]);
+            Assert.Null(Sink("nation_s", dir, Lr, "Lrlock")); Assert.NotNull(Sink("lrlock_s", dir, Lr, "Lrlock"));
+            Assert.Null(Sink("nation_s", dir, Cl, "Class")); Assert.NotNull(Sink("class_s", dir, Cl, "Class"));
+            Assert.Null(Sink("nation_s", dir, St, "Stock")); Assert.NotNull(Sink("stock_s", dir, St, "Stock"));
+            // epi_s・burscan_s：入口を直に呼ぶ
+            var reg = w.Regions[0];
+            Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
+            Instruments.EpidemicHit(w, reg, 0, 0.1, 0.2, 0.1, 100.0, 1.0); Instruments.BurTime(w, 5);
+            Assert.False(Instruments.EpiRowsPending(w), "epi_s を選ばないのに EpidemicHit が行を溜めた（Tg.Epi の閉じが外れている）");
+            Assert.Equal(0, Instruments.BurCallsOf(w));
+            Instruments.Configure(null, null);
+            Instruments.SelectTables("epi_s,burscan_s"); Instruments.Configure(dir, "*");
+            Instruments.EpidemicHit(w, reg, 0, 0.1, 0.2, 0.1, 100.0, 1.0); Instruments.BurTime(w, 5);
+            Assert.True(Instruments.EpiRowsPending(w), "対照：epi_s を選ぶと EpidemicHit が行を溜めない");
+            Assert.Equal(1, Instruments.BurCallsOf(w));
+        }
+        finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+    }
+
+    /// <summary>(1603) fiscal_s の入口：nation_s だけを選ぶ走りで 1 四半期進めても月の財政の行（st.Rows）は溜まらない。対照：fiscal_s を選ぶと溜まる。</summary>
+    [Fact]
+    public void FiscalMonthRowsAreNotBuiltWhenNotSelected()
+    {
+        int Pending(string csv)
+        {
+            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ihf_" + Guid.NewGuid().ToString("N"));
+            Instruments.SelectTables(csv); Instruments.Configure(dir, "*");
+            try
+            {
+                var sim = Make();
+                Instruments.Phase(sim, 1789UL, "open"); sim.StartWarmup(); Instruments.Phase(sim, 1789UL, "warm");
+                sim.StepQuarter();
+                int n = 0; foreach (var nat in sim.Nations) n += Instruments.FiscalRowsPending(nat.World);
+                return n;
+            }
+            finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+        Assert.True(Pending("fiscal_s") > 0, "対照：fiscal_s を選んでも月の行が溜まらない（試験の前提が崩れた）");
+        Assert.Equal(0, Pending("nation_s"));
     }
 
     /// <summary>全ての表を 1 本ずつ単独で選ぶ（環境変数 POB_IH_EXHAUSTIVE=1 のときだけ・約 5 分）。束に入れ損ねた共有する状態をここで拾う。</summary>

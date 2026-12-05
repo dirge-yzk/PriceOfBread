@@ -1,0 +1,11 @@
+# predict_vd2 base=D:/PoB_work/keep_1528/base_ins probe=D:/PoB_work/c171vd_work/probe_full seeds=1..10 mode=des
+CHECK	probeRows=3370	notInProbe=0	captureQuarterMismatch=0	newInitZero(delay)=0
+K	open	n=3033	k>1:1516	k<1:1517	k=1:0	p10=0.5465	median=1	p90=1.749	min=0.003988	max=7.454	weightedByOldInit=1.009
+K	later	n=337	k>1:212	k<1:125	k=1:0	p10=0.2828	median=1.393	p90=6.61	min=0.02332	max=251.7	weightedByOldInit=2.261
+R4Y	base	Ag1850=827528	Ag1900=863146	Ag1940=723534	Au1850=468305	Au1900=510585	Au1940=579212	Ag1900/1850=1.043	Ag1940/1900=0.8383	Au1900/1850=1.09	Au1940/1900=1.134
+R4Y	pred	Ag1850=866809	Ag1900=930275	Ag1940=740960	Au1850=560747	Au1900=628503	Au1940=631296	Ag1900/1850=1.073	Ag1940/1900=0.7965	Au1900/1850=1.121	Au1940/1900=1.004
+LINE	Ag1900/1850	pred=1.073	inside=[0.6,70]	in
+LINE	Au1900/1850	pred=1.121	inside=[0.4,70]	in
+LINE	Au1940/1900	pred=1.004	inside=[0.3,30]	in
+LINE	Ag1940/1900	pred=0.7965	inside=[0.15,15]	in
+LINES_OUT	0

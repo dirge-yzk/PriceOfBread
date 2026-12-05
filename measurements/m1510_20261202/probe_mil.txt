@@ -1,0 +1,12 @@
+flag=0 seed=1789 milA=0.530166 milB=0.118225 landA=0.494911 landB=0.10574 lbh=True lbhBA=True projAB=0.628657 projBA=0.337561
+flag=0 seed=1790 milA=0.47526 milB=0.119594 landA=0.446529 landB=0.105461 lbh=False lbhBA=False projAB=0.56895 projBA=0.397269
+flag=0 seed=1791 milA=0.479074 milB=0.117093 landA=0.450681 landB=0.106437 lbh=False lbhBA=False projAB=0.623402 projBA=0.342817
+flag=0 seed=1792 milA=0.478273 milB=0.117115 landA=0.449805 landB=0.106432 lbh=False lbhBA=False projAB=0.624073 projBA=0.342146
+flag=0 seed=1793 milA=0.518071 milB=0.117865 landA=0.484606 landB=0.106143 lbh=True lbhBA=True projAB=0.632327 projBA=0.333891
+flag=0 seed=1794 milA=0.52935 milB=0.118007 landA=0.494351 landB=0.10601 lbh=True lbhBA=True projAB=0.63525 projBA=0.330969
+flag=1 seed=1789 milA=0.530249 milB=0.120803 landA=0.49493 landB=0.107676 lbh=False lbhBA=False projAB=0.622599 projBA=0.34362
+flag=1 seed=1790 milA=0.475159 milB=0.118706 landA=0.446461 landB=0.105611 lbh=False lbhBA=False projAB=0.584803 projBA=0.381415
+flag=1 seed=1791 milA=0.478868 milB=0.116839 landA=0.450497 landB=0.106197 lbh=False lbhBA=False projAB=0.623055 projBA=0.343163
+flag=1 seed=1792 milA=0.478079 milB=0.116864 landA=0.449632 landB=0.106196 lbh=False lbhBA=False projAB=0.623746 projBA=0.342473
+flag=1 seed=1793 milA=0.518606 milB=0.117738 landA=0.484946 landB=0.105974 lbh=True lbhBA=True projAB=0.632444 projBA=0.333775
+flag=1 seed=1794 milA=0.52943 milB=0.117316 landA=0.49438 landB=0.105488 lbh=True lbhBA=True projAB=0.637288 projBA=0.32893

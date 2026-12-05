@@ -1,0 +1,22 @@
+# (1485) c161tb 突然変異　木 5868fe6b8
+mu0（元の木）的の試験の全部 rc=0 赤 0　成功!   -失敗:     0、合格:    15、スキップ:     0、合計:    15、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+mu1 的 T1_・T2_・線路の門の写し：rc=1 赤 3＝期待どおり全て赤　失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+    失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T2_世界に発見済みの国が無ければ在庫と貯蓄があっても買わず_対照の世界の和で買う [164 ms]
+    失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T1_未発見の国は機関車を輸入して接触が立ち線路が敷かれる [380 ms]
+    失敗 PriceOfBread.Tests.TransportInstrumentTests.線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る [7 s]
+mu2 的 G1_・G3_：rc=1 赤 7＝期待どおり全て赤　失敗!   -失敗:     7、合格:     3、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+    失敗 PriceOfBread.Tests.RailPairedBuyTests.G3_機関車の在庫だけでは線路を足さず_在庫は減らない [1 s]
+    失敗 PriceOfBread.Tests.RailPairedBuyTests.G4n_州に在庫が無く同じ国の他の州にあれば国の中から両方xを買う [245 ms]
+    失敗 PriceOfBread.Tests.RailPairedBuyTests.G5_自国が発見済みでもG4と同じ [315 ms]
+    失敗 PriceOfBread.Tests.RailPairedBuyTests.G1_線路の財の在庫だけでは線路を足さず_在庫は減らず_需要は両方の財に同じ量で立つ [62 ms]
+    失敗 PriceOfBread.Tests.RailPairedBuyTests.G7_貯蓄で縛られたら両方の値段の和で割った量を両方に買う [70 ms]
+mu3 的 計算量の台帳の輸送の買いの巡回：rc=1 赤 1＝期待どおり全て赤　失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+    失敗 PriceOfBread.Tests.RailPairedBuyTests.計算量の台帳の輸送の買いの巡回は買いに進んだ州と財の数だけ増える [71 ms]
+mu4 的 portch_sの陸の倍率：rc=1 赤 1＝期待どおり全て赤　失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+    失敗 PriceOfBread.Tests.TransportInstrumentTests.portch_sの陸の倍率は州の線路の率を読み_自国の発見では下がらない [10 s]
+# 検算の台本 portch_check.py の確かめ（台本の CR の扱いを直した後に chk だけ回し直した・表は 1 回目の mu0 と mu4 の物）
+chk-0 基準（μ4 の木）対 腕（元の木）：rc=0（期待 0）宣言どおり：行 22・変わった行 12・(d) 線路 0 で突き合わせ 15・線路ありで突き合わせ 0・突き合わせなし 7
+chk-b：壊した行 あり・rc=1（期待 1）(b) 行 2 の列 gcKm が違う（宣言の外）
+chk-c：壊した行 あり・rc=1（期待 1）(c) 行 2：2 列の倍率が違う 旧の港 4.800000000000001・使う港 9.600000000000001
+chk-d：壊した行 あり・rc=1（期待 1）(d) 行 3：線路 0 の州の倍率 2.4000000000000004 が馬の倍率 4.800000000000001 と違う
+chk-real 基準の生 対 基準の生（旧の式のまま）portch_s1.tsv：rc=1（期待 1＝(d)）(d) 行 3347：線路 0 の州の倍率 3.0 が馬の倍率 12.0 と違う

@@ -1,0 +1,11 @@
+   前提が崩れた：勢力が 1 つも無い
+     at PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない() in D:\PoB_work\c183fs_work\wt_old\PriceOfBread.Tests\RandomOnlyClimateEpidemicTests.cs:line 91
+   株式会社を見つけた国の工業化の投資が速くならない（0.0014635600137961058→0.0014635600137961058）
+     at PriceOfBread.Tests.DiscoveryScoreTests.制度は発見の2値を読む_特許は革新を株式会社は投資を速める() in D:\PoB_work\c183fs_work\wt_old\PriceOfBread.Tests\DiscoveryScoreTests.cs:line 1179
+   法の段に届いたのに賃金保持が上がらない（0.490）
+     at PriceOfBread.Tests.GenderTests.女性財産権法は労働供給を増やす() in D:\PoB_work\c183fs_work\wt_old\PriceOfBread.Tests\GenderTests.cs:line 40
+   教育の生産が崩壊した（11.1）＝就学需要に教師の供給が応えていない
+     at PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない() in D:\PoB_work\c183fs_work\wt_old\PriceOfBread.Tests\MobilityTests.cs:line 111
+   フランス 四半期 3 階級 1：大きさの差 120.13842776685124 ≠ 列の和 120.31851498027996
+     at PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う() in D:\PoB_work\c183fs_work\wt_old\PriceOfBread.Tests\ClsflowInstrumentTests.cs:line 517
+失敗!   -失敗:     5、合格:    76、スキップ:     0、合計:    81、期間: 25 s - PriceOfBread.Tests.dll (net10.0)

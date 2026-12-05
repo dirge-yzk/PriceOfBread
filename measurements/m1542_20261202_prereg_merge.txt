@@ -1,0 +1,24 @@
+(1542) 合流（波172・リファクタだけ）の予言＝腕の前のコミット。書き手 Opus 5.5。基点 d0b565c855c1。
+
+[0] 入れる線と外す線（合わせる前に決めた）
+- 入れる：c172r1 (1534)・c172r2 (1535)・c172r3 (1536)・c172r4 (1537)・c172r5 (1538)・c172rx (1539) の ① だけ・c172rd (1541)。
+- 外す（保留）：
+  - c172ry (1540) の全て（origin/c172ry 80b947329）。反証役の〈中〜高〉が晴れない＝LordstatD1aTests の D1a_1〜3 は表を読まない機構の試験で、表と一緒に消えた（★(743) は機構の Assert を消さない）。ScalarDeletionTests の復活止めの Assert.Null 2 本も消えた（中）。係数 TransportRevolutionMax を計画（次の波）より先に消した（中）。失敗 0 のフルスイートが 1 回も無い・試験の直しと SimCore の変更が 1 コミット（㊴）。合流は線の試験を直さない＝線ごと保留。
+  - c172rx の eb24709ff（旗 ImportPayerLive を旗ごと消す）。事前登録 [2]〈この回は ① だけ〉の外（★(778)）・delete_items.tsv S07-016 に〈作者へ聞く・確認待ち〉〈保留の枝の後〉（保留の c168lk〔輸入の錠〕の後）。merge の後に revert で外す。
+- 消す名の grep（★(773)）：rx ① が消す 9 名（LastBlockadeRisk・CommerceRaidPrize・CollectPrize・StepMarineInsurance・WarExhaustionBlockade・PrizeCargoShare・PrizeMoneyRatePerMonth・RationingBlockadeRelief・InsurancePayoutFrac）を、他の線の差分の + 行で数える＝合わせる前に 0 を確かめる。
+
+[1] 合わせた木で動く物（予言）
+- 衝突：r5×rx（Coefficients.p06_rank_discovery.cs の PrizeMoneyRatePerMonth の行＝rx の削除を採る）・r2×rx（Diplomacy.cs の StepWars の注の行と CommerceRaidPrize の呼び＝r2 の注を残し、呼びは消す）。ほかは自動。
+- 行番号：注の削りで SimCore の行が動く＝dep_s の callerLine（KNOWN）・flow_s の呼び出し位置（宣言なしで通る）・cearn_s・cpop_s の経路の〈:行〉（BASE_COMMIT からの写し）。
+- 数の番人：route_anchors.tsv の 2 行（拿捕の Transfer・保険金の Transfer）が消したコードを指す＝合流の ① で外す（InstrumentsTests の赤 1 本が緑へ）。他の番人（DormantIdentityTests の数・WriterRatchetTests・UnitTypeTests・GoodIdGuardTests・filters.sh）は取り直し 0 行。
+- 試験の数：Tests の Category!=FullLength 3246 → 3244（rx ① の −2）・Tests.Ui 232・FullLength 4。
+
+[2] 止める線の段（どれかなら止めて報告の先頭）
+- ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1）：失敗 0・欠け 0・FullLength 4/4・savetest OK・leakhunt 違反 0。赤なら持ち主の線を外して回し直す。
+- 腕 Z（main d0b565c85 の ident.sh・ラベル m1542z・段 2・PRUNE=0・宣言 --saveleak --ng --stage2 --tests-delta -2）：素の 5 種と計器つき 10 種が m1533 と名乗り行を除いて全行一致・.cost の件数一致・NG は ng1533 と同じ集合（新 0・外 0）＝〈判定: 恒等〉。不一致なら線ごと・区分ごとのコミットを先端から外す（推：高速化の 3 項 41ca8295d・e9a811039・fa438f665 を先に）。
+- 床：腕 Z の段 2 は D: に〈35GB＋約 37GB〉。
+
+[3] 記録の段（採否に使わない）
+- 推定の計算量（.cost）は m1533 と同じ（恒等）。
+- 刈らない生（PRUNE=0）は D:/PoB_work/keep_1542/base_ins へ移し、ident.cfg の INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL を新しい木へ。KEEPNULL は D:/PoB_work/keep_1533 のまま（a11・n1＝この回は S11 と N1 を回さない）。
+- 台帳の門（c169zg・c171zb の ledger_gate.py）で錨を取り直す。NG の基準を腕 Z の出力で取り直す（ng1542_20261202）。

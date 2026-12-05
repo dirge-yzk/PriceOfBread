@@ -113,7 +113,7 @@ public class AdminServesRuleTests
             var sim = France();
             var w = sim.World;
             w.Policy.AdminSpendingTarget = spend; w.AdminSpending = spend;
-            sim.Run(8);
+            sim.Run(4);   // (1606) ㊴ 盤面の前提（軌道に依る）：この盤面（NullAgent の仏の開幕）は行政費 0.5 でも紙の値段の跳ねで充足が 0 へ縮む（四半期 8 で旗 SlotWear 0 は 0.0022・1 は 0.00078＝前提の 1e-3 の際）。前提が両方で成り立つ四半期 4（0.0148）で読む＝規則の検査は同じ
             double d = 1.0 - w.Coef.PrivilegeTaxDiscount.Value, pop = 0, fill = 0, now = 0, old = 0;
             foreach (var r in w.Regions)
             {

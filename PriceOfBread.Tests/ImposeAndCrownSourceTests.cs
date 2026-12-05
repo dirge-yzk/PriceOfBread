@@ -26,7 +26,7 @@ public class ImposeAndCrownSourceTests
     {
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.CollapsePeaceOneShare = 1;               // 厭戦の崩壊の講和は満額 1.5（CpeaceColumnsTests と同じ盤面）
         c.ColonyCaptureBudget = 0;
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
@@ -35,7 +35,7 @@ public class ImposeAndCrownSourceTests
         int polB = (int)uk.Nation!.Polity, crB = (int)uk.Nation!.Crown; double legB = uk.Nation!.Legitimacy;
         sim.Diplomacy.Wars.Add(new War { A = fr, B = uk, PushA = 3e12, PushB = 1 });
         sim.Diplomacy.Wars.Add(new War { A = uk, B = es, PushA = 1, PushB = 1e12 });
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         return (sim, fr, uk, Instruments.ImpRowsPending(sim.Diplomacy), polB, crB, legB);
     }
 
@@ -106,7 +106,7 @@ public class ImposeAndCrownSourceTests
             var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "日本" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
             var fr = sim.Nations[0].World; var jp = sim.Nations[1].World; var c = sim.Coef;
             Assert.Equal(0, Instruments.CrownSourceOf(fr));                                   // 開幕（構築）
-            Politics.ExecuteRegimeChange(fr, c, Polity.Republic, violent: false);
+            Politics.ExecuteRegimeChange(fr, c, Polity.Republic);
             Assert.Equal(1, Instruments.CrownSourceOf(fr));                                   // Transition 系
             Politics.SettleRevolt(fr, c, true, Polity.ConstitutionalMonarchy, null, System.Array.Empty<Pop>());
             Assert.Equal(3, Instruments.CrownSourceOf(fr));                                   // 蜂起の決着

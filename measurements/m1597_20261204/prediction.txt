@@ -1,0 +1,32 @@
+(1597) 合流（波181）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+基点 7b7895aab（main＝origin/main・fetch で確かめた）。基線 m1585（M 225.2・S11 224.9・素 225.8 秒・NG ng1585_20261204 97 件）。
+
+[1] merge の順と衝突
+- 恒等 c181ft（cf1a6b93d）→ c181cw（661cf86f8）→ c181sq（3bd617f94）→ 道具 c181zs（4ba90032b）→ 挙動 c181im（a6e4ea831・旗 PriceSupplyCapWithExport 1・3 回目＝最後）。
+- 衝突は 0 と予言（5 本の触るファイルの名簿に重なりが無い＝git diff --name-only を並べて uniq -d が空）。
+- 消す名（★(773)）：im が消す行（MarketFlow.cs の supply の 1 行・Instruments.cs の 2 行の末尾）と sq が消す行（EventLog の宣言の行・FranchiseVoice の 2 行・ideoRaw の確保の行）は名を消さない。ft が改めた試験の名（ラチェット_倍率と操業規模と技術水準の側の書き手は増えない）は他の 4 本の差分の + 行に 0 件。
+- zs（道具）：SimCore・App・Display・Runner・Tests の 5 つが 0 行（scripts と measurements だけ）。
+- App・Display・Runner は 5 本とも 0 行。
+
+[2] 試験の数
+- 合わせた木：Category!=FullLength 3384 +5（ft）+4（cw）+2（sq）+0（zs）+4（im）＝3399（Tests 3169・Tests.Ui 230）・FullLength 7。
+- ⓪ のフルスイート（合わせた木・旗 1）は失敗 0 と予言。WriterRatchetTests の im の 4 行（ConstructionSeen 2427・ClearingFills 26650882・ClearingSkipsLB 35990075・DiploHegemonScans 3987332）は im の旗 1 の木の実測。ft・cw・zs は軌道を変えない。sq は恒等で件数を数える処理に触れない（WriterRatchetTests の該当の口は InterestGroups・Parliament・EventLog に無い）＝合わせた木でも同じ値で緑と予言。
+- 外れうる所：sq の Diplomacy.cs の EventLog の partial（行は動かない）・im の StateProcureLedgerTests の盤面の直し（持ち主の表の外・㊴ の手順）。
+
+[3] 腕 Z（恒等の判定・段 2）
+- 木＝5 本を合わせ、im の旗 PriceSupplyCapWithExport（Coefficients.cs:27）を 0 にした木（detached・push しない）。
+- 宣言：--added-tables imcap_s（im の器）--tests-delta 15（ft +5・cw +4・sq +2・zs 0・im +4）--saveleak --ng --stage2
+- 予言：〈判定: 恒等〉（素の 5 種・計器つき 10 種が m1585 と名乗り行を除いて全行一致・.cost の件数と推定が一致・NG 97 新 0 外 0）。
+  - 外れうる所：sq の S05-072（記録を切った試合で補間文字列を組まない）が埋め込みの式の副作用を持つ場合（線の v は副作用なしと読んだ）。sq の FranchiseVoice の和の順（線の v は同じ順と読んだ）。
+
+[4] 合わせた木の M（計器つき 10 種）と S11（種 11〜20）・素の 5 種
+- 保留にする物（作者のセッションの段⑤＝上書き 1④）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤。予言＝0。当たれば im の題は採らずに閉じる（3 回目＝最後）。
+- 記録の段（採否に使わない）：1 四半期 100 倍・空洞化（an_h2.py -v4・規則 A2・振り分けの基準は 1/10 未満の件ごとに基準の同じ種で同じ州が 1/4 未満なら〈元からの弱さ〉＝種 1〜10 は D:/PoB_work/keep_1591/base_ins・種 11〜20 は D:/PoB_work/keep_1585/a11）・史実の桁・名目 GDP 0 の続き・NG・越境の量の減り。
+- im の事前登録 §7 の写し（記録・点の予言＝門にしない）：imcap_s の新≠旧の行は輸出のある行の 0.40〜0.75・Σ新÷Σ旧 1.001〜1.010（どちらも M の中の比＝反証役の低 2）・記録 A の中央 0.90〜1.05・記録 C（越境の輸入の世界の和）0.95〜1.20・パリとリヨンの米÷パンの高い山の種の数 基線±3。読み手 scripts/instruments/c181im/read_im4.sh。
+- 推定の計算量：M 225.2＋（im の清算の件数の増え 0〜+3.0 秒〔v2 の低＝ClearingFills +5.4% を単価に掛けた見込み〕・計器 imcap_s 0〜+1.0 秒）＝225.2〜229.5 秒・S11 224.9 から同じ幅・素 225.8〜229.0 秒。上限 248.5 の内。sq の減る秒は推定（件数×単価）に出ない＝0。ft・cw・zs は 0。
+- 英の国債の不履行の種の数を m1585（M 2/10・S11 0/10）と並べる。
+
+[5] 腕の並び
+- ⓪（合わせた木・旗 1・単独）→ 腕 Z と M を同時 → S11（腕 Z の判定の後）→ 素の 5 種。重い仕事は同時に 2 本まで。
+- 置き場：腕 Z＝D:/PoB_work/ident_m1597z（段 2・約 30GB）・M と素＝E:/PoB_work/m1597d_work・S11＝D:/PoB_work/m1597s_work。起こす前に〈35GB＋量〉を測る（D: 96GB・E: 95GB）。
+- 採ったら新しい基線 m1597：INSRAW＝E:/PoB_work/keep_1597/base_ins（M の全表）・a11＝D:/PoB_work/keep_1597/a11（S11）・n1 は D:/PoB_work/keep_1585/n1 のまま（移さない）。採らなければ基線は m1585 のまま・腕の生は keep_1597_rej へ。

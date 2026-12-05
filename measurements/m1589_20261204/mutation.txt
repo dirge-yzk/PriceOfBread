@@ -1,0 +1,10 @@
+m1589 突然変異の記録（波180・c180sp）  署名: Claude Sonnet 5.5
+Hegemon のキャッシュは入れていない＝覇権の入れ替わりの試験と、古い Hegemon を使う突然変異は無し（未着手・理由は事前登録 [2]）。
+入れた 5 項は全て〈計算を消すだけ〉で、結果を変える突然変異で赤にできる機構の試験は足していない（旧の形へ戻した木は新と同じ値＝赤にならない。穴を名乗る）。
+恒等の働き（飛ばした所に副作用が無いこと）は読みで示した：
+ a Military.cs 州の輪の頭の continue：飛ばした foreach は soldier・poolA・poolB の局所だけに書く。
+ b CrownParliament.cs EnumSpan：Enum.GetValues<T>().Length は型の定数。
+ c Diplomacy.cs 割譲の距離：cessReach あり→直後の CessionTarget が out cost で上書き。飛ばした CityCoord・SeaDistanceKm は純関数。
+ d World.cs TickExpansionWill：Blocs は POP の富と兵の割合の読み手。WarFever の中の読み手（MaxTension・AvgMassMilitancy ほか）は書かない。ExpansionWill は Blocs の入力に無い。
+ e Diplomacy.cs OpiumTension：輸出国の判定は b.ColonyList・b.Nation.Regions・係数の読み手。AddTension は緊張の表だけに書く。
+合否は合流の腕 Z（素の 5 種・計器つき 10 種が m1585 と全行一致）。

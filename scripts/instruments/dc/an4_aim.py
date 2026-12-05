@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+# (1583) 注：dcont_s の partOldK・clusterCountOld・clusterAvgMilOldIndex・milSumOldK は (1583) 以後の生には無い。この台本は (1580) 以前の生（a11 など）でだけ動く。
 """(431) 線 dq の〈機構が狙いどおり働いたか〉の読み手：計器の表 dcont_s<種>.tsv から事前登録 [4] の T1〜T3 を式のとおりに出す（読むだけ）。
 使い方：python an4_aim.py <腕 B の計器の出力フォルダ（…/ins）> [<腕 A の…/ins>]
   1 つ渡す＝その腕（B）の T1〜T3。2 つ渡す＝B（先）と A（後）を並べる（A では T3 は対照＝0 でないのが正しい）。

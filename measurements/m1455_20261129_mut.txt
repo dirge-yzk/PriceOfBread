@@ -1,0 +1,8 @@
+(1455) c157hb 突然変異の結果（使い捨ての木 D:/PoB_work/wt_c157hb_mut＝項 1〜4 の後の木・ReceiveCapRoomTests の 10 本だけ・台本 scripts/instruments/c157hb/mut.sh・mut.py）
+変異なし：10 本とも緑（絞った試験 373 本・失敗 0・スキップ 1 の中）。
+μ1 越境の (食×住居)^指数 に土地の項を戻す：赤 1（T8）・緑 9。予言＝T8 が赤・T7・T9 は緑＝予言のとおり。
+μ2 職の空きの分母から不足を外す：赤 4（T3b・T5・T8・T9）・緑 6。予言＝T5・T3b・T9 が赤＝予言の 3 本は赤。T8 の赤は予言に書いていなかった（T8 も職の空きを試験の式〔÷(産出＋不足)〕で組む＝越境の上限が上へ外れる）。
+μ3 国内の上限を 率×行き先の人口×(食×住居)^指数 で数える：赤 6（T1・T2・T3・T3b・T5・T9）・緑 4（T4・T6・T7・T8）。予言のとおり。
+事前登録の訂正：[3] の〈ReceiveCapRoomTests.cs（14 本 → 12 本）〉は数え違い＝12 本 → 10 本（T1z・T5z・T7z を消し T9 を足す＝−2 は同じ）。
+走査の番人（㉘・項 1〜4 を当てた木）：DormantIdentityTests・WriterRatchetTests・UnitTypeTests・IndustrializationReaderTests・ValueCountRatchetTests・DerivedValueRatchetTests・InstrumentsTests・InstrumentColumnTests・InstrumentHookClosureTests・ReceiveCapRoomTests・HungerFlightTests・ImmigrationPrefRoomCapTests・TerritoryTests・GoodIdGuardTests・ConservationTests＝373 本・失敗 0・スキップ 1（30 分 7 秒）。
+ValueCountRatchetTests：SimCore の表 751 → 750 で緑（上限の形）。

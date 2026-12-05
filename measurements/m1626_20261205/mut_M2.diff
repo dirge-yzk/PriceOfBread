@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Politics.cs b/PriceOfBread.SimCore/Politics.cs
+index cd6caa6be..696cfffaa 100644
+--- a/PriceOfBread.SimCore/Politics.cs
++++ b/PriceOfBread.SimCore/Politics.cs
+@@ -148,7 +148,7 @@ public static class Politics
+         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
+         double[] regimeCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+         bool clergyModeled = false; double clergySize = 0;
+-        foreach (var milReg in w.Regions)
++        foreach (var milReg in System.Linq.Enumerable.Reverse(w.Regions))
+         {
+         double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg)) : 1.0;   // 州ごとに 1 回（州の POP の中核度と規模は環の中で書かれない）
+         foreach (var p in milReg.Pops)

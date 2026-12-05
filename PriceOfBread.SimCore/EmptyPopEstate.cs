@@ -6,7 +6,7 @@ internal static class EmptyPopEstate
     internal static void Step(World w) { Core(w); if (Instruments.On) Instruments.EstateAfter(w); } private static void Core(World w)
     {
         if (Instruments.On) Instruments.EstateDue(w);
-        if (!(w.Coef.EmptyPopEstate > 0)) return;
+        // 人の居ない POP の在庫は常に相続へ回す（旗は焼き込み）
         foreach (var r in w.Regions)
         {
             List<Pop>? payers = null; List<double>? held = null;

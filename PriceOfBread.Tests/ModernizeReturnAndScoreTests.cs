@@ -100,23 +100,28 @@ public class ModernizeReturnAndScoreTests
     }
 
     [Fact]
-    public void 適格の州が無ければ信号は0で_重みは上限までの余地と手当で決まる()
+    public void 適格の州が無ければ信号は0で_重みは手当だけで決まる()
     {
-        var w = Neutral(Four(), 0, 5.0);   // 全州が州の上限 5.0 に達している
+        // (1559) c175sc ㉜ の書き換え・(1572) 焼き込み：国営の投資は州の上限 5.0 で外さず、重みは建設の束の手当だけ（番人は StateInvestCapOffTests）。
+        var w = Neutral(Four(), 0, 5.0);   // 全州が旧の州の上限 5.0（信号 0）
+        var act = w.Regions.Where(x => x.CapitalEnabled && x.InvestorPopIndex >= 0).ToList();
+        int n = act.Count;
+        Assert.True(n >= 2, "前提が崩れた：資本区画つきの活きた州が 2 つ要る");
+        // 適格の州が無い（投資家の層を外す）なら 0
+        var inv = act.Select(x => x.InvestorPopIndex).ToList();
+        foreach (var r in act) r.InvestorPopIndex = -1;
         Assert.Equal(0.0, w.ModernizeReturnShare());
-        var act = w.Regions.Where(x => x.CapitalEnabled && x.InvestorPopIndex >= 0).Take(2).ToList();
-        Assert.True(act.Count == 2, "前提が崩れた：資本区画つきの活きた州が 2 つ要る");
+        for (int i = 0; i < n; i++) act[i].InvestorPopIndex = inv[i];
         foreach (var r in act) EqualStock(w, r);
-        act[0].Industrialization = 0.0;   // 信号 0.41666…（techProd＝1）・余地 5.0
-        act[1].Industrialization = 1.0;   // 信号 0（ハードルを割る）・余地 4.0
-        // 重み 5u と 4u（u は同じ手当）→ (5×0.416666…＋4×0)÷9
-        Assert.Equal(5.0 * 0.41666666666666663 / 9.0, w.ModernizeReturnShare(), 12);
-        // 片方の手当を 0 にすると重みは 0（その州には注がない）→ 残りの州の値
+        act[0].Industrialization = 0.0;   // 信号 0.41666…（techProd＝1）
+        // 残りの州（act[1] を含む）は旧の上限 5.0（信号 0）でも適格で、同じ手当 u の重みで分母に入る → 0.41666…÷n（旧の規則なら act[0] だけ＝0.41666…）
+        Assert.Equal(0.41666666666666663 / n, w.ModernizeReturnShare(), 12);
+        // 5.0 の州 act[1] の手当を 0 にすると重みは 0（その州には注がない）→ 0.41666…÷(n−1)
         foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) act[1].Markets[m].Stock = 0;
-        Assert.Equal(0.41666666666666663, w.ModernizeReturnShare(), 12);
-        // どの州も手当が 0（重みが全て 0）なら均等平均（等分の枝と同じ規則）→ (0.41666…＋0)÷2
-        foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) act[0].Markets[m].Stock = 0;
-        Assert.Equal(0.41666666666666663 / 2.0, w.ModernizeReturnShare(), 12);
+        Assert.Equal(0.41666666666666663 / (n - 1), w.ModernizeReturnShare(), 12);
+        // どの州も手当が 0（重みが全て 0）なら均等平均（等分の枝と同じ規則）→ 0.41666…÷n
+        foreach (var r in act) foreach (var m in new[] { w.Coef.SteelGoodId, w.Coef.MachineGoodId, w.Coef.CementGoodId, w.Coef.LumberGoodId }) r.Markets[m].Stock = 0;
+        Assert.Equal(0.41666666666666663 / n, w.ModernizeReturnShare(), 12);
     }
 
     // ================= M2 AI とプレイヤーの対称 =================
@@ -275,7 +280,7 @@ public class ModernizeReturnAndScoreTests
         sim.Run(1);
         var d = sim.Diplomacy;
         var c = sim.Nations[0].World.Coef;
-        c.TreatyPortLapseRatio = new Share(0.5); c.DominanceSpeed = 0.5;
+        c.TreatyPortLapseRatio = new Share(0.5); c.TreatyPortFadeSpeed = FractionPerQuarter.FromQuarter(0.5);
         // 最強の列強以外の国の州に外国持分を積む
         var ws = sim.Nations.ConvertAll(n => n.World);
         var sc = NationalScore.Scores(ws);

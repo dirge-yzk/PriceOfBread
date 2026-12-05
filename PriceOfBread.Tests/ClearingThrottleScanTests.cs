@@ -11,9 +11,8 @@ namespace PriceOfBread.Tests;
 /// ClearingIdleThrottledScan（(ii)）＝買い手の州が前の四半期の最初の清算で律速だった行は番でなくても走査する。
 /// ClearingIdlePotentialReweight（①）＝番の標本として走査した行の潜在量を N 倍で記帳する（両端・(ii) が起こした行は重み 1）。
 /// どちらも 2026-10-19 (434) に既定 1 で点火（0 が差し戻し口＝点火前と 1 ビットも違わない）。ここは機構が働いていること（ゲート緑の嘘を避ける）を見る。期待値は N=1 の最初の清算で成約する買い手の集合と、係数 N の側から書く（計器の計算とは別の出所）。
-/// 潜在量の読みは計器（<c>Instruments.ScopeGetThr</c>）を入れ替えるので Instruments の収集に入れる。
+/// ★(1577) c178tb：計器の積算の口は消した＝潜在量は買い手の州の <c>LastTradePotential</c> をエンジンから直に読み、飛ばした行は成約した買い手の集合の差で数える。
 /// ⚠突然変異（測った）：律速の条件を落とす／NaN を律速から外す／重みを落とす／重みを買い手側だけにする／(ii) の起こした行にも重みを掛ける／旗 0 でも N 倍にする。</summary>
-[Collection("Instruments")]
 public class ClearingThrottleScanTests
 {
     private const int N = 4;
@@ -96,45 +95,40 @@ public class ClearingThrottleScanTests
     // ============================================================================================
     // ① 番の標本の行の潜在量は N 倍（両端）・(ii) が起こした行は重み 1
 
-    private static (long thrRows, long skippedThr, long skipped, (long ThrRows, long Fills, long ThrFills, double ThrQty, double PotRaw, double PotAdded, double ThrPotRaw) c0,
-        (long ThrRows, long Fills, long ThrFills, double ThrQty, double PotRaw, double PotAdded, double ThrPotRaw) c1, double sumRegionPotential) Run(int quarter, double wake, double reweight, Func<int, double> throttle)
+    private sealed record PotRun(double[] Pot, double Sum);
+
+    /// <summary>最初の清算の後の、買い手の州ごとの潜在量（<c>LastTradePotential</c>）と全ての州の和。盤面は 0 から始まる＝買い手の行は全て種類 1（前の月の輸入が無い）。</summary>
+    private static PotRun Run(int quarter, double wake, double reweight, Func<int, double> throttle)
     {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_clt_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        try
-        {
-            var (sim, g, _, buyers) = ClearingScopeTests.Board(3, c => { c.ClearingIdleSearchQuarters = N; c.ClearingIdleThrottledScan = wake; c.ClearingIdlePotentialReweight = reweight; });
-            ClearingScopeTests.SetCalendar(sim, 1800, quarter);
-            for (int i = 0; i < buyers.Count; i++) buyers[i].LastTradeThrottle = throttle(i);
-            // 買い手以外の州（他の財の行を持つ）の律速率は 1 のまま＝旗 1 でも起こされない
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-            double sum = 0; foreach (var n in sim.Nations) foreach (var r in n.World.Regions) sum += r.LastTradePotential;
-            var sk = Instruments.ScopeGet(sim, 4);
-            var c0 = Instruments.ScopeGetThr(sim, 0); var c1 = Instruments.ScopeGetThr(sim, 1); var c4 = Instruments.ScopeGetThr(sim, 4);
-            return (c1.ThrRows, c4.ThrRows, sk.Rows, c0, c1, sum);
-        }
-        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        var (sim, _, _, buyers) = ClearingScopeTests.Board(3, c => { c.ClearingIdleSearchQuarters = N; c.ClearingIdleThrottledScan = wake; c.ClearingIdlePotentialReweight = reweight; });
+        ClearingScopeTests.SetCalendar(sim, 1800, quarter);
+        for (int i = 0; i < buyers.Count; i++) buyers[i].LastTradeThrottle = throttle(i);
+        // 買い手以外の州（他の財の行を持つ）の律速率は 1 のまま＝旗 1 でも起こされない
+        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
+        double sum = 0; foreach (var n in sim.Nations) foreach (var r in n.World.Regions) sum += r.LastTradePotential;
+        return new PotRun(buyers.Select(r => r.LastTradePotential).ToArray(), sum);
     }
 
-    /// <summary>番の標本の行（種類 1）が走査され、潜在量を足している四半期を探す（位相は行ごとに散る＝4 つの四半期のうち少なくとも 1 つで居る）。</summary>
+    private static void Near(double expect, double actual, string what)
+        => Assert.True(Math.Abs(expect - actual) <= 1e-9 * (1 + Math.Abs(expect)), $"{what}：期待 {expect:R}／実際 {actual:R}");
+
+    /// <summary>番の標本の行が走査され、潜在量を足している四半期を探す（位相は行ごとに散る＝4 つの四半期のうち少なくとも 1 つで居る）。</summary>
     private static int QuarterWithSampleRows()
     {
         for (int q = 1; q <= N; q++)
-        {
-            var r = Run(q, 0.0, 0.0, _ => 1.0);
-            if (r.c1.PotRaw > 1e-9) return q;
-        }
+            if (Run(q, 0.0, 0.0, _ => 1.0).Pot.Any(p => p > 1e-9)) return q;
         throw new Exception("番の標本の行が潜在量を足している四半期が無い（盤面の前提の破れ）");
     }
 
     [Fact]
-    public void 旗0では素の量と足した量が一致し最初の清算の潜在量は元のまま()
+    public void 旗0では律速でも重みは掛からず潜在量は律速の率に依らない()
     {
         int q = QuarterWithSampleRows();
-        var r = Run(q, 0.0, 0.0, _ => 0.5);   // 旗 0＝律速でも重みは掛からない
-        Assert.True(r.c1.PotRaw > 1e-9 && r.c0.PotRaw >= 0);
-        Assert.Equal(r.c1.PotRaw, r.c1.PotAdded, 9);
-        Assert.Equal(r.c0.PotRaw, r.c0.PotAdded, 9);
+        var calm = Run(q, 0.0, 0.0, _ => 1.0);
+        var thr = Run(q, 0.0, 0.0, _ => 0.5);   // 旗 0＝律速でも重みは掛からない
+        Assert.True(calm.Pot.Count(p => p > 1e-9) >= 1 && calm.Sum > 1e-9, "潜在量が記帳されていない（盤面の前提の破れ）");
+        for (int i = 0; i < calm.Pot.Length; i++) Near(calm.Pot[i], thr.Pot[i], $"買い手 {i} の潜在量");
+        Near(calm.Sum, thr.Sum, "全ての州の潜在量の和");
     }
 
     [Fact]
@@ -143,14 +137,11 @@ public class ClearingThrottleScanTests
         int q = QuarterWithSampleRows();
         var off = Run(q, 0.0, 0.0, _ => 1.0);
         var on = Run(q, 0.0, 1.0, _ => 1.0);
-        // 旗が成約の経路を変えない（同じ組が成約する）＝素の量は同じ
-        Assert.Equal(off.c1.PotRaw, on.c1.PotRaw, 9);
-        Assert.Equal(off.c0.PotRaw, on.c0.PotRaw, 9);
-        // 番の標本の行（種類 1）は N 倍・最初から起きている行（種類 0）は重み 1
-        Assert.Equal(N * off.c1.PotRaw, on.c1.PotAdded, 9);
-        Assert.Equal(off.c0.PotRaw, on.c0.PotAdded, 9);
-        // 両端：全ての州の潜在量の和の増分＝2×(N−1)×(種類 1 の素の量)（買い手の州と売り手の州に同じ重み）。期待値は係数 N と旗 0 の走りの素の量から
-        Assert.Equal(2.0 * (N - 1) * off.c1.PotRaw, on.sumRegionPotential - off.sumRegionPotential, 6);
+        int rows = 0;
+        for (int i = 0; i < off.Pot.Length; i++) { Near(N * off.Pot[i], on.Pot[i], $"買い手 {i}＝番の標本の行は N 倍"); if (off.Pot[i] > 1e-9) rows++; }
+        Assert.True(rows >= 1, "番の標本の行が無い（盤面の前提の破れ）");
+        // 両端：全ての州の潜在量の和も N 倍（買い手の州と売り手の州に同じ重み・他の行は潜在量を足さない盤面）
+        Near(N * off.Sum, on.Sum, "全ての州の潜在量の和＝買い手と売り手の両端が N 倍");
     }
 
     [Fact]
@@ -160,26 +151,31 @@ public class ClearingThrottleScanTests
         var all = NoSleep();
         var thrSet = all.OrderBy(i => i).Where((_, k) => k % 2 == 0).ToHashSet();
         Func<int, double> half = i => thrSet.Contains(i) ? 0.5 : 1.0;
-        var r = Run(q, 1.0, 1.0, half);
-        Assert.True(r.c1.ThrRows > 0, "律速の州の行が走査されていない（盤面の前提の破れ）");
-        Assert.True(r.c1.ThrPotRaw > 1e-9, "律速の州の行が潜在量を足していない（盤面の前提の破れ）");
-        // 種類 1 の足した量＝律速の州の行（重み 1）＋律速でない番の行（重み N）
-        double expect = r.c1.ThrPotRaw + N * (r.c1.PotRaw - r.c1.ThrPotRaw);
-        Assert.Equal(expect, r.c1.PotAdded, 9);
+        var off = Run(q, 1.0, 0.0, half);
+        var on = Run(q, 1.0, 1.0, half);
+        int thrRows = 0, sampleRows = 0;
+        for (int i = 0; i < off.Pot.Length; i++)
+        {
+            if (thrSet.Contains(i)) { Near(off.Pot[i], on.Pot[i], $"買い手 {i}＝律速の州が起こした行は重み 1"); if (off.Pot[i] > 1e-9) thrRows++; }
+            else { Near(N * off.Pot[i], on.Pot[i], $"買い手 {i}＝律速でない番の行は N 倍"); if (off.Pot[i] > 1e-9) sampleRows++; }
+        }
+        Assert.True(thrRows >= 1, "律速の州の行が潜在量を足していない（盤面の前提の破れ）");
         // 全ての買い手が律速なら重みは全て 1
-        var allThr = Run(q, 1.0, 1.0, _ => 0.5);
-        Assert.Equal(allThr.c1.PotRaw, allThr.c1.PotAdded, 9);
+        var allOff = Run(q, 1.0, 0.0, _ => 0.5); var allOn = Run(q, 1.0, 1.0, _ => 0.5);
+        for (int i = 0; i < allOff.Pot.Length; i++) Near(allOff.Pot[i], allOn.Pot[i], $"買い手 {i}＝全て律速なら重み 1");
+        Near(allOff.Sum, allOn.Sum, "全て律速なら和も同じ");
     }
 
     [Fact]
-    public void 計器は飛ばした行のうち律速の州の行を数える()
+    public void 飛ばした行は旗1で律速の州の分だけ減る()
     {
-        var off1 = Run(1, 0.0, 0.0, _ => 0.5);   // 旗 0＝全ての買い手の州が律速でも飛ばす
-        Assert.True(off1.skipped > 0, "番でなくて飛ばした行が無い（盤面の前提の破れ）");
-        Assert.True(off1.skippedThr > 0 && off1.skippedThr <= off1.skipped);
-        var none = Run(1, 0.0, 0.0, _ => 1.0);
-        Assert.True(none.skippedThr < off1.skippedThr, "律速の州を増やしても飛ばした行の律速の内訳が増えない");
-        var wake = Run(1, 1.0, 0.0, _ => 0.5);   // 旗 1＝律速の州の行は起こされる＝飛ばす行が減る
-        Assert.True(wake.skipped < off1.skipped, "旗 1 で律速の州の行が起こされず飛ばす行が減らない");
+        var all = NoSleep();
+        var off1 = Traded(1, 0.5, 0.0);   // 旗 0＝全ての買い手の州が律速でも飛ばす
+        int skippedOff = all.Count - off1.Count;
+        Assert.True(skippedOff > 0, "番でなくて飛ばした行が無い（盤面の前提の破れ）");
+        var calm = Traded(1, 1.0, 1.0);   // 旗 1 でも律速でない州の行は飛ばす＝旗 0 と同じ
+        Assert.Equal(skippedOff, all.Count - calm.Count);
+        var wake = Traded(1, 0.5, 1.0);   // 旗 1＝律速の州の行は起こされる＝飛ばす行が減る
+        Assert.True(all.Count - wake.Count < skippedOff, "旗 1 で律速の州の行が起こされず飛ばす行が減らない");
     }
 }

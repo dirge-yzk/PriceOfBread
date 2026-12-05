@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/FactoryEquipment.cs b/PriceOfBread.SimCore/FactoryEquipment.cs
+index 0fc78d2fc..fcd0369b9 100644
+--- a/PriceOfBread.SimCore/FactoryEquipment.cs
++++ b/PriceOfBread.SimCore/FactoryEquipment.cs
+@@ -169,7 +169,7 @@ internal static class FactoryEquipment
+         {
+             var s = ps[i];
+             if (!Eligible(s)) continue;
+-            if (s.Scale > 0) { s.Scale *= k; s.BuiltScale *= k; }
++            if (s.Scale > 0) { double pr = s.Scale - s.BuiltScale; if (pr > 0) s.Scale = s.BuiltScale + pr * k; s.BuiltScale *= k; }
+         }
+     }
+ 

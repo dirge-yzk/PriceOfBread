@@ -216,6 +216,7 @@
 ````
 
 ## MilitarismStrengthBonus
+- (1440) c155ms2（2026-11-28）：段 2＝欄を消した（(1423) で既定 1.0・恒等の線）。ArmyShape.Quality の Militarism の要素と armsfill_s の militarismMul 列も消した。
 - コード行 18・元の行 124・派生 いいえ
 - 行の写し：`    public double MilitarismStrengthBonus = 1.3;`
 - 行末の注（CR -）：
@@ -324,6 +325,7 @@
 ## OpiumAddictionLogistic
 - コード行 30・元の行 151・派生 いいえ
 - 行の写し：`    public double OpiumAddictionLogistic = 1;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0＝線形の更新）を消した。依存の更新は常に形 H（成長の項に 1 − 在庫/上限）。HabitProfile.Logistic も消した。下の注は消す前の字。
 - 行頭の注（CR -・最終行の改行 有）：
 ````text
     // 【墓標2026-11-04 (830)・旗の焼き込み】OpiumAddictionCapOff（(771) c6op 段1・既定 0＝蓋 OpiumAddictionCap・正で蓋なし＝d=+∞）を消した＝d は常に OpiumAddictionCap。形 H の下で旗を正にすると d=+∞ で (1−在庫/d)=1 になり形 H が黙って消える罠を持っていた（(820)(826)）。
@@ -444,6 +446,7 @@
 ## DomesticServiceMarketRation
 - コード行 41・元の行 200・派生 はい
 - 行の写し：`    public double DomesticServiceMarketRation = 1;`
+- (1507) c166fb：焼き込み＝旗と旧の道（0＝家事奉仕も優先配分）を消した。家事奉仕は常に比例の配給で、満足度の重みは 0。下の注は消す前の字。
 - 行頭の注（CR -・最終行の改行 有）：
 ````text
     // ★(433) 線 sb：家事奉仕を役務の優先配分（大衆→近代エリート→その他の順に在庫を埋める＝教育・医療のための〈下層優先〉）から外し、他の財と同じ比例の配給に通す（0／1）。
@@ -471,6 +474,7 @@
 ````text
 // 経18（係数化・中立）：インフラ保守1単位あたりの機関車(車両更新)消費率。既定0.5=旧直書きと同値
 ````
+- (1447) c156rb（2026-11-29）：欄を消した。(1442) c155ri の旗 RailInfraViaTransport 1 で保守の機関車の枝が読まれなくなった（恒等の線）。
 
 ## MaintAdvLaborRate
 - コード行 43・元の行 210・派生 いいえ
@@ -1360,3 +1364,6 @@
 
 ## (1282) c132g2 で削除
 - SovietTaxProfile（旧 1.0）・ConsciousnessFromSchoolingStock（旧 1.0）。旗の焼き込み（後者は g＝1＝ストックそのもの）。
+
+## (1490) c162sx で削除
+- ForcedExitToEmptyRecruitPop（旧 1.0）：(1480) c160sx の旗。旗の焼き込み＝社会移動の forced の残りは、全ての階級に大きさ＞0 の候補が無い時、州の徴募の階級 A の POP（無ければ B）を大きさ 0 でも行き先にする（Meritocracy.RouteViaPool）。2026-11-30 に 1（腕 B の木）だった。世界での発火は (1482) の種 1〜20 と N1 で 0＝不具合の直しの道として残す。番人 ForcedExitEmptyPopSxTests。

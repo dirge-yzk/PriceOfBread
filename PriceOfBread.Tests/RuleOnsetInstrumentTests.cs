@@ -184,7 +184,7 @@ public class RuleOnsetInstrumentTests
         double mBar = crowdSize > 1e-9 ? crowdMil / crowdSize : 0, interm = Privileges.IntermediaryDegree(w);
         double orderOld = Math.Clamp(w.PublicOrder, 0, 1);
         var pre = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => (double[])r.Rule.Clone(), ReferenceEqualityComparer.Instance as IEqualityComparer<Region>);
-        var pred = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => Instruments.RuleOldStep(pre[r], Instruments.RuleTargetRaw(w, c, r, c.RuleOrderByRegion > 0, orderOld, rawOrder, mBar, interm), c.DominanceSpeed), RefCmp());
+        var pred = w.Regions.Where(r => r.Rule.Length == 4).ToDictionary(r => r, r => Instruments.RuleOldStep(pre[r], Instruments.RuleTargetRaw(w, c, r, c.RuleOrderByRegion > 0, orderOld, rawOrder, mBar, interm), c.RuleRelaxSpeed), RefCmp());
         Politics.CheckSecession(w, c, PoliticalQuantities.EffectiveCoerce(w, c));
         int n = 0; double worst = 0;
         foreach (var r in w.Regions.Where(r => r.Rule.Length == 4)) { n++; for (int k = 0; k < 4; k++) worst = Math.Max(worst, Math.Abs(pred[r][k] - r.Rule[k])); }
@@ -202,7 +202,7 @@ public class RuleOnsetInstrumentTests
         var t = Instruments.RuleOldTarget(0.6, 0.5, 0.3, 0.5, 0.1);
         Assert.Equal(new[] { 0.55, 0.15, 0.1, 0.2 }, t.Select(x => Math.Round(x, 12)).ToArray());
         // 1 歩：[1,0,0,0] から速度 0.025（和は 1 のまま＝割らない）
-        var s = Instruments.RuleOldStep([1, 0, 0, 0], t, 0.025);
+        var s = Instruments.RuleOldStep([1, 0, 0, 0], t, FractionPerQuarter.FromQuarter(0.025));
         Assert.Equal(new[] { 0.98875, 0.00375, 0.0025, 0.005 }, s.Select(x => Math.Round(x, 12)).ToArray());
         // 和が 1 を超える目標は割って取り分にする：state 0・local 0.6・foreign 0.7・ungov 0 → 0.6/1.3・0.7/1.3
         var n = Instruments.RuleNormalize([0, 0.6, 0.7, 0]);
@@ -232,20 +232,4 @@ public class RuleOnsetInstrumentTests
         a.Clear(); Assert.Equal(0.0, a.PaidRailForeign);
     }
 
-    [Fact]
-    public void F1_CfForeignPortは旗が正なら植民地格の港を数えない()
-    {
-        var sim = Board();
-        var w = sim.Diplomacy.Powers.First(p => p.Nation is { } && p.Name.Contains("イギリス")).Nation!;
-        Assert.All(w.Regions, r => Assert.DoesNotContain(r.ForeignShares, x => x > 0));
-        var col = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
-        var core = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Core && r.SumPopulation() > 0);
-        Politics.AddForeignShare(col, "テスト国", 0.5); Politics.AddForeignShare(core, "テスト国", 0.25);
-        double allPop = w.Regions.Where(r => r.IsPort && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
-        double homePop = w.Regions.Where(r => r.IsPort && r.Tier != RegionTier.Colonial && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
-        w.Coef.TreatyPortHomeOnly = 0;
-        Assert.Equal((col.SumPopulation() * 0.5 + core.SumPopulation() * 0.25) / allPop, Instruments.CfForeignPort(w), 12);
-        w.Coef.TreatyPortHomeOnly = 1;
-        Assert.Equal(core.SumPopulation() * 0.25 / homePop, Instruments.CfForeignPort(w), 12);
-    }
 }

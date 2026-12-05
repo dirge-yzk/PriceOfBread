@@ -55,6 +55,11 @@ public class StateFactoryTests
     {
         var sim = Warm(2025);
         var w = sim.World;
+        // (1606) ㊴ 盤面の前提（軌道に依る）：着工の採算の床（FactoryStartAffordFloor）を州の建材の値段が上回る時点で目標を上げる。旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅く、
+        // 40 四半期では床の下（0.137＜0.15）＝その時点まで四半期を進める（旗 0 では 40 四半期で床の上＝0 回）。規則の検査（意志は記録・同じ日に湧かない・着工・完成で追いつく）は変えない。
+        int extra = 0;
+        while (World.ConstructionAfford(w, w.Regions[0]) < w.Coef.FactoryStartAffordFloor && extra < 20) { sim.Run(1); extra++; }
+        Assert.True(World.ConstructionAfford(w, w.Regions[0]) >= w.Coef.FactoryStartAffordFloor, $"前提：建材の値段が着工の床の上に戻らない（{extra} 四半期）");
         var p = Steel(w.Regions[0]);
         Assert.Equal(0, p.StateTarget);
         Assert.Equal(0, World.StateUnits(p, w.Coef));
@@ -76,7 +81,8 @@ public class StateFactoryTests
         var w = sim.World;
         var p = Steel(w.Regions[0]);
         // 2棟の国営持分を直に置く（建設の時間を待たずに「複数棟から1棟だけ売る」枝を単離する）
-        p.BuiltScale = 2 * w.Coef.FactoryBuildScale;
+        // (1602) 盤面の前提（㉜・旧の単位 1 棟＝FactoryBuildScale に依る）：1 棟＝その州の 1 棟の席（旗 1 の置き済みの州では建設 1 回の席・旗 0 は FactoryBuildScale）
+        p.BuiltScale = 2 * FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[0].SlotsPlaced);
         p.StateTarget = 2;
         p.LastRevenue = 10_000; p.LastCost = 1_000; p.SmoothedMargin = 0.2;   // 黒字（売却の前提）
         w.Regions[0].Pops[w.Regions[0].InvestorPopIndex].SetSavings(1e9);        // 資本家は買える
@@ -260,10 +266,13 @@ public class StateFactoryTests
         static Simulation Make(ulong seed, double subsidy, bool stateOwned)
         {
             var s = Warm(seed);
+            // (1602) 盤面の前提（㉜・旧の規則〈Scale は ScaleMax で上が止まる〉に依る）：旗 1 の置き済みの州の工場の Scale は席（人の単位・ScaleMax を超える）で、建設が席を足して伸びる。
+            //   ＝その工場では国営持分を席そのものに置き、建設が席を足さない盤面（SlotCapitalYears 1e12）で走行中ずっと stateFrac=1 を保つ。旗 0 の道（ScaleMax）は今のまま。
+            if (s.World.Coef.FactorySlots > 0) s.World.Coef.SlotCapitalYears = 1e12;
             foreach (var r in s.World.Regions)
                 foreach (var p in r.Producers)
                 {
-                    if (stateOwned) { p.BuiltScale = s.World.Coef.ScaleMax; p.StateTarget = World.StateUnits(p, s.World.Coef); }
+                    if (stateOwned) { p.BuiltScale = FactoryEquipment.SeatUnits(p, s.World.Coef, r.SlotsPlaced) ? p.Scale : s.World.Coef.ScaleMax; p.StateTarget = World.StateUnits(p, s.World.Coef); }
                     p.SubsidyRate = new Share(subsidy);
                 }
             s.Run(4);
@@ -411,7 +420,7 @@ public class StateFactoryTests
         var sim = Warm(2043);
         var w = sim.World;
         var p = Steel(w.Regions[0]);
-        p.BuiltScale = w.Coef.FactoryBuildScale * 2;          // 国営2棟が既に建っている
+        p.BuiltScale = FactoryEquipment.UnitSeats(p, w.Coef, w.Regions[0].SlotsPlaced) * 2;          // 国営2棟が既に建っている（(1602) 1 棟＝その州の 1 棟の席・㉜）
         p.StateTarget = World.StateUnits(p, w.Coef);
         w.SetFactoryTarget(Catalog.SteelId, 1);                            // 全国目標を現在より下へ
         w.StepStateTargets();
@@ -467,7 +476,7 @@ public class StateFactoryTests
         p.Output = 1.0;
         if (!(p.Scale > 1e-6)) p.Scale = 1.0;
         p.BuiltScale = 0.5 * p.Scale;                                         // 国営持分 1/2
-        double f = World.StateProfitShare(p, r, w.Coef);
+        double f = World.StateProfitShare(p);
         Assert.True(Math.Abs(f - 0.5) < 1e-12, $"前提が崩れた：国営持分が 1/2 でない（{f}）");
         double amount = 1000.0;
         // ★段3-1（2026-09-29・C4）：輸出代金は④の持分（地代のうち国営持分→国庫・残りの地代→持ち主・賃金→労働）で分け、所得（Earned）も同じ額で書く
@@ -490,7 +499,7 @@ public class StateFactoryTests
         {
             if (!q.IsRgo || q.OwnerPopIndex < 0 || q.LaborPopIndex < 0 || q.OwnerPopIndex == q.LaborPopIndex || q.OwnerPopIndex >= r.Pops.Count || q.LaborPopIndex >= r.Pops.Count) continue;
             double rq = EconomyStep.RentShareOf(q, r, w.Coef);
-            if (rq > 0.01 && rq < 0.99 && World.StateProfitShare(q, r, w.Coef) == 0) { rg = q; break; }
+            if (rq > 0.01 && rq < 0.99 && World.StateProfitShare(q) == 0) { rg = q; break; }
         }
         Assert.True(rg is not null, "前提が崩れた：地代の取り分が 0〜1 の民営の RGO が無い");
         foreach (var q in r.Producers) if (q.GoodId == rg!.GoodId) q.Output = 0;
@@ -543,7 +552,7 @@ public class StateFactoryTests
         p!.Output = 1.0;
         if (!(p.Scale > 1e-6)) p.Scale = 1.0;
         p.BuiltScale = 0.5 * p.Scale;
-        double f = World.StateProfitShare(p, r, w.Coef);
+        double f = World.StateProfitShare(p);
         Assert.True(Math.Abs(f - 0.5) < 1e-12, $"前提が崩れた：国営持分が 1/2 でない（{f}）");
         var m = r.Markets[ag];
         double parity = Catalog.RefPrices[ag];
@@ -650,5 +659,29 @@ public class StateFactoryTests
         Assert.Equal(before, old.StateTarget);                // 旧レシピに意志も工事も立たない
         Assert.True(old.ConstructionLeft <= 0);
         Assert.Equal(1, succ!.StateTarget);                   // 意志は後継に立つ
+    }
+
+    /// <summary>(1497) 役務の財（学校・病院・労働ほか）は工場として建てられない＝国営の意志の入口も同じ式で弾く。
+    /// 手で意志 2 を置いてから 1 を頼む＝門が無い実装は発見の門が開いていれば 1、閉じていれば 0 に書き換えるので、どちらでも赤になる。</summary>
+    [Fact]
+    public void 役務の財には国営の意志が立たない()
+    {
+        var w = Warm(2025).World;
+        var r = w.Regions[0];
+        int checkedGoods = 0;
+        foreach (var g in Catalog.Goods)
+        {
+            if (g.Tier != GoodTier.Service) continue;
+            var p = World.FindFactory(r, g.Id);
+            if (p is null) continue;
+            checkedGoods++;
+            p.StateTarget = 2;
+            Assert.False(w.SetStateTarget(0, g.Id, 1), $"{g.Name}：役務の財に国営の意志の入口が開いている");
+            Assert.Equal(2, p.StateTarget);                   // 意志は呼ぶ前のまま
+            Assert.True(p.ConstructionLeft <= 0, $"{g.Name}：役務の財に工事が立った");
+            Assert.False(w.BuildFactory(0, g.Id));
+        }
+        Assert.True(checkedGoods >= 1, "対照：州 0 に役務の生産者が無い＝ハーネスが空回りしている");
+        Assert.True(w.SetStateTarget(0, Catalog.SteelId, 1) || Steel(r).StateTarget == 1, "役務でない財（鋼）まで弾いている");
     }
 }

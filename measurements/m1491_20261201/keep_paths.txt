@@ -1,0 +1,5 @@
+(1491) 合流（波162）の置き場（2026-12-01・書き手 Opus 5.5）
+- INSRAW＝D:/PoB_work/keep_1491/base_ins（合わせた木 7b24bf26f の腕 Z の計器つき 10 種の全表 1890 本・keepsum は measurements/m1491_20261201/keepsum_insraw1491.tsv）。
+- KEEPNULL＝E:/PoB_work/keep_1487（n1・a11・95 表＝measurements/m1487_20261201/s11_tables.txt）のまま。
+- 基準の成績表（B5・B10INS・MON・NG_BASE）は m1487 のまま。
+- 古い keep：D:/PoB_work/keep_1487（旧の INSRAW）・E:/PoB_work/keep_1487（KEEPNULL）・E:/PoB_work/keep_1482_rej（保留の c160im の生）は残した（消すのは作者のセッション）。

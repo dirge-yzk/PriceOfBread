@@ -1,0 +1,44 @@
+# m1560 事前登録（c175rt・(1560)）恒等：計器と診断を消して失った検査を、試験の中の盤面で書き直す（0 の⑬⑭⑮・試験だけ）
+署名：Sonnet 5.5（実際に書いたモデル）。基は main b137cc01b・枝 c175rt。作者 2026-11-30「全て推奨で」で推奨を採った（承認と書かない）。
+
+[1] 種類：恒等の線（挙動 0・予言 0）。試験だけ（SimCore は SilverstAgg の欄を消す時だけ別コミット）。注とコメントだけの線ではない。
+  浮動小数の順序が変わる箇所：無し（エンジンの式に触れない）。
+  予言：世界は変わらない。成績表（m1550cr・m1550_ins）と全ての計器の表は m1550cr／INSRAW とバイトで一致。silverst_s の列も変わらない。
+
+[2] 消す物と残す物
+  消す：TransportInstrumentTests.cs の inNat（:135 の宣言と :140 の足し込み＝書くだけで読み手 0）。
+  消す：注に残る BudgetBindDiag の言い方と、確かめていない突然変異の主張（InstrumentsTests.cs:996〜 の注）。
+  直す：越境の印の番人（旧 ★(427)/(962)）＝trbin_s が消えたので trroute_s だけで書き直す（州を 2 回移す対照は残す）。
+  SilverstAgg（InstrumentsSilverst.cs:30）の欄：本番で読まれない欄の扱いは [7] へ（grep の結果を追記して決める）。
+  触らない：money_s の式の再現と cpmed_s（消えたまま＝it の [7] の列挙のまま）・位置の鍵の行（TakeGold・GiveGold ほか）。
+  読み手の点検：書き直す試験は表を読む側だけ。SimCore の読み手・Runner・App・Display・scripts・POB_COEF の名前・SaveGame の名前はどれも触れない。
+  他の線との重なり：gs＝EconomyStep.cs・fi＝Simulation.cs・sc＝World.cs・zf＝scripts/instruments の束の名と旗の寿命の表。rt の持ち物は InstrumentsTests（:996〜）・TransportInstrumentTests（:120〜:160）・SilverstInstrumentTests・RouteKmTests・InstrumentsSilverst.cs の 4 ファイルで、どれも他の線の持ち物に無い。重ならない。
+
+[3] 足す試験と、それぞれを赤にする突然変異（盤面は試験の中で置く）
+  ⑬ InstrumentsTests：消費の予算の拘束の列は、同じ種を 2 回回し 2 回目だけ ConsumeMonth を手で 2 回呼ぶ（行 5・切れた 2・希望 300・需要 100／行 7・切れた 1・希望 50・需要 50）。
+     行の差が手で数えた 12・3・和（希望 350・切られた 200 を月の数 3 で割った値）と一致し、次の四半期の行は 2 回の走行で同じ（0 へ戻る）。
+     突然変異：(a) 0 へ戻す行（Instruments.cs の CnRows の 0 代入）を消す→次の四半期の差が 12 になり赤。(b) ConsumeMonth の += を = に→和が合わず赤。(c) 月の数での割り算を外す→割った値が合わず赤。
+  ⑭-1 TransportInstrumentTests：越境の印の番人を trroute_s だけで。州を 2 回移す（q==5・13）。移す前の年は元の持ち主・最後の年は移した先の国名が経路の行に出ること、年の中で国の組が割れる対照。
+     突然変異：TrPair の鍵から成約時の国名を外す→割れる対照が赤。経路の行の国名を移す前の名で固定する→最後の年の国名で赤。
+  ⑭-2 SilverstInstrumentTests：silverwt の 2 本。旗 2＝SilverstEnd の A′（RelRef）が World.SilverGoldRatio と一致し w1・等重みとも違う。旗 0＝等しい重みを試験が自分で組んだ値と一致。値 1＝値 2。
+     突然変異：SilverMinWeight を w1（需要の片側）に→旗 2 で赤。旗 0 の枝を A′ にする→旗 0 で赤。値 1 の枝を w1 にする→値 1＝値 2 で赤。
+  ⑮ RouteKmTests：基点 a6f53df4e の Geo.RouteKm を使い捨ての木へ戻し RouteText を RouteKm.Km にする（(1555) 事前登録 M1 の形）。今の試験が赤か緑かを m1555 の mutations.txt に追記。緑なら、写しの値を PairKmCore から独立に組み直す Assert を足して赤を確かめる。
+  ソースを走査する番人（㉘）の点検：書き換える件数 0 の予言（試験の中の字面は IndustrializationReaderTests・RetiredNameRosterTests・WriterRatchetTests の走査の母集合に新しい読み手を足さない。書く前後で grep して追記する）。
+  --tests-delta の予言：+3〜+5（⑬ +1・⑭-1 ±0〔書き直し〕・⑭-2 +2〜3・⑮ 0〜+1）。実績は [7] に追記。
+
+[4] 合流の腕 Z へ：--tests-delta <実績>。--grown-ok・--added-tables・--cost-allow は無し。成績表と全ての計器の表は m1550cr／INSRAW とバイトで一致の予言。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[6] 追記の置き場（日付つき）：実績・突然変異の結果・SilverstAgg の扱いはここの下に追記する。
+
+[6] 実績の追記 2026-12-03（署名 Sonnet 5.5・恒等の線なので腕は回さない）
+  足した試験：InstrumentsTests.cs 消費の予算の拘束の列は四半期の和と0への戻しと月の数の割り算で手で置いた注入量と合う（+1）／TransportInstrumentTests.cs 経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる（+1・旧の越境の番人は (1554) で消えていたので書き直しでなく足し）／SilverstInstrumentTests.cs OnTheBoard に旗2の注入…・旗0は等しい重みの値と一致し_値1は値2と同じAプライムになる（+2）／RouteKmTests は M1 の形で既に赤＝足さない（0）。
+  突然変異：measurements/m1560_20261203/mutation.txt（⑬ 3 本・⑭-1 2 本・⑭-2 3 本・⑮ 1 本＝全て赤）・m1555 の mutations.txt に M1' を追記。
+  --tests-delta：+4（基線 3322 → 3326・Tests 3096＋Tests.Ui 230・FullLength 4 は変わらない・予言の +3〜+5 の内）。--list-tests の数 3326・欠け 0。
+  SimCore：SilverstAgg の読み手の無い欄（ZeroRef・ZeroVal・W1Sum・RelVal・RelMax・MaxShare*・One*・Enter{Equal,W1,Ref,Val,Max}・OneAg*）と、その計算（maxW・oneW・enterW・oneAgW・第 4 の票 WMax）を消した（残す：N・EnterCount・LeaveCount・RelW1・RelRef＝試験が読む）。silverst_s は同じ種・6 四半期（旗 2）で変更前とバイト一致（cmp）。消した欄の読み手は SimCore・Tests・Runner・App・Display に 0（grep）。
+  実測の注意（⑭-1）：経路の行の年の見出しは、州を移した年と翌年で旧い持ち主の行と新しい持ち主の行が混ざる（移した年の翌年に旧い持ち主の行 33 行）＝番人は〈y＞移した年＋1〉で新しい持ち主を要求する。混ざる理由（行の年の見出しと窓のずれか、計器の持ち主の読みの遅れか）は読んでいない＝申し送り。
+  フルスイート（木 a5dc300a7・split_suite.sh SKIPINS=1 SKIPSCAN=0・5 本分け）：失敗 0（㉘ 282 緑・Tests 3096・Tests.Ui 230・FullLength 4・スキップ 2〔InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun・TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する〕）・savetest OK・leakhunt 完走。結果は measurements/m1560_20261203/suite.txt。
+  ソースを走査する番人の許可表の件数：書き換え 0（フルスイートの走査の束で緑）。
+  増減：SimCore 1 ファイル＋5／−25・Tests 4 ファイル（InstrumentsTests・TransportInstrumentTests・SilverstInstrumentTests は足し・直し・RouteKmTests は 0）。
+  作ったフォルダ：D:/PoB_work/c175rt_work・D:/PoB_work/c175rt_art・使い捨ての変更は木の中で戻した（コミットなし）。

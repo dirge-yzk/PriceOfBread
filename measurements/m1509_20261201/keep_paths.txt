@@ -1,0 +1,6 @@
+(1509) 合流（波166）の置き場（2026-12-02・書き手 Opus 5.5）
+- INSRAW＝D:/PoB_work/keep_1509/base_ins（合わせた木 baef08e55 の腕 Z〔ident m1509z・段 2・PRUNE=0〕の計器つき 10 種の全表 1900 本・clsflow_s は 43 列〔末尾 ruralUrbanInK・ruralUrbanOutK〕・pinit_s は moTrendInitNeedsGdpFlag の列なし・keepsum は measurements/m1509_20261201/keepsum_insraw1509.tsv・36.7GB）。D: を選んだ理由＝空きが D: 約 148GB・E: 約 56GB。
+- KEEPNULL＝E:/PoB_work/keep_1487（n1・a11・95 表＝measurements/m1487_20261201/s11_tables.txt）のまま。
+- 基準の成績表（B5・B10INS・MON・NG_BASE）は m1487 のまま。
+- 採らなかった腕の生：無し（挙動の線 0 本・keep_1509_rej は作っていない）。
+- 古い keep：D:/PoB_work/keep_1505・E:/PoB_work/keep_1482_rej・E:/PoB_work/keep_1487・E:/PoB_work/keep_1505_rej は残した（消すのは作者のセッション）。

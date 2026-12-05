@@ -1,0 +1,7 @@
+通る：腕の名乗りが取れた（新 5b0f76967441dbce・旧 6cfdc4197b409410）かつ新旧で違う（.bin を数えるかの差）
+通る：木=new・ROOT の measure=new：tree_hash 5b0f76967441dbce ＝ 腕 5b0f76967441dbce
+通る：木=new・ROOT の measure=old：tree_hash 5b0f76967441dbce ＝ 腕 5b0f76967441dbce
+通る：木=old・ROOT の measure=new：tree_hash 6cfdc4197b409410 ＝ 腕 6cfdc4197b409410
+通る：木=old・ROOT の measure=old：tree_hash 6cfdc4197b409410 ＝ 腕 6cfdc4197b409410
+通る：参考：直す前の式は 古い木×新しい ROOT で腕と食い違う（式 5b0f76967441dbce・腕 6cfdc4197b409410）
+treehash_selftest：全部通った

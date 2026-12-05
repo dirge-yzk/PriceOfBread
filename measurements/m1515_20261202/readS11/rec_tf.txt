@@ -1,0 +1,60 @@
+# rec_tf base=E:/PoB_work/keep_1487/a11 arm=E:/PoB_work/m1515_work/out_S11_10_s11/ins seeds=11-20	base	arm	arm/base
+R0 州の数（開幕の人口10千人以上）	Colonial	690	690	1
+R1 稼ぎ1/20未満@q68	Colonial	3	7	2.333
+R2 産出1/20未満@q68	Colonial	0	1	inf
+R0 州の数（開幕の人口10千人以上）	Core	2270	2270	1
+R1 稼ぎ1/20未満@q68	Core	0	0	1
+R2 産出1/20未満@q68	Core	0	0	1
+R0 州の数（開幕の人口10千人以上）	Integrated	0	0	1
+R1 稼ぎ1/20未満@q68	Integrated	0	0	1
+R2 産出1/20未満@q68	Integrated	0	0	1
+R3 分離の発火 goFlag	*	0	2	inf
+R4 新しい国	*	37	33	0.8919
+R4 新しい国で60四半期内に1人あたり実質GDP<0.5	*	0	1	inf
+R5 州の産出の1四半期100倍	*	4	11	2.75
+R6 英の Core の州の割譲 件数	*	12	5	0.4167
+R6 英の Core の州の割譲 種の数	*	6	3	0.5
+R6 英の Core＋Integrated の割譲 件数	*	23	18	0.7826
+R6 英の Core＋Integrated の割譲 種の数	*	9	7	0.7778
+R7 pcost lock	パーム油	None	54	n/a
+R7 pcost lock	サトウキビ	None	343	n/a
+R7 pcost lock	アヘン	None	887	n/a
+R7 pcost lock	茶	None	58	n/a
+R7 pcost lock	コーヒー	None	58	n/a
+R7 pcost lock	他	None	2645	n/a
+R7 pcost dem0	パーム油	None	109	n/a
+R7 pcost dem0	サトウキビ	None	717	n/a
+R7 pcost dem0	アヘン	None	0	n/a
+R7 pcost dem0	茶	None	0	n/a
+R7 pcost dem0	コーヒー	None	0	n/a
+R7 pcost dem0	他	None	2783	n/a
+R7 pcost small	パーム油	None	233	n/a
+R7 pcost small	サトウキビ	None	1187	n/a
+R7 pcost small	アヘン	None	3361	n/a
+R7 pcost small	茶	None	214	n/a
+R7 pcost small	コーヒー	None	207	n/a
+R7 pcost small	他	None	13634	n/a
+R7 pcost short	*	None	57590	n/a
+R7 pcost dem1	*	None	133259	n/a
+R8 需要<1の国の行の越境の輸入 和	*	5316.352017876953	2704.1119788963856	0.5086
+R8 需要<1の国の行の越境の輸入 行の数	*	12317	11770	0.9556
+W sellr rows	*	8312764	8222459	0.9891
+W sellr skip	*	2064369	2036522	0.9865
+W sellr dlt1	*	1418868	1403420	0.9891
+W sellr dlt1_t01	*	0	1175896	inf
+W sellr dlt1_tge1	*	1418868	170121	0.1199
+W sellr dlt1_eqold	*	1242279	54	4.347e-05
+W sellr dlt1_eqnew	*	25	33527	1341
+W sellr dlt1_r03	*	116208	967451	8.325
+W sellr dge1	*	6893896	6819039	0.9891
+W sellr dge1_r03	*	6123208	6025135	0.984
+W sellr dlt1_s0	*	341301	411626	1.206
+W sellr dlt1_s01	*	630990	657126	1.041
+W sellr d0p	*	165570	165384	0.9989
+W sellr d0p_t0	*	0	24119	inf
+W 規則 base	旧 max(1,需要) と一致÷需要<1 の行=0.8755	新 需要 と一致÷需要<1 の行=0.0000
+W2 base	需要<1 の行で |目標-需要|<=0.3*需要 の割合=0.0819	物差し 需要>=1 の行の同じ割合=0.8882
+W 割合 base	目標<1 の行÷需要<1 の行=0.0000	0<目標<1 の行÷需要<1 の行=0.0000	目標≧1 の行÷需要<1 の行=1.0000	需要<1e-9・産出正で目標<1e-9の割合=0.0000
+W 規則 arm	旧 max(1,需要) と一致÷需要<1 の行=0.0000	新 需要 と一致÷需要<1 の行=0.0239
+W2 arm	需要<1 の行で |目標-需要|<=0.3*需要 の割合=0.6894	物差し 需要>=1 の行の同じ割合=0.8836
+W 割合 arm	目標<1 の行÷需要<1 の行=0.8788	0<目標<1 の行÷需要<1 の行=0.8379	目標≧1 の行÷需要<1 の行=0.1212	需要<1e-9・産出正で目標<1e-9の割合=0.1458

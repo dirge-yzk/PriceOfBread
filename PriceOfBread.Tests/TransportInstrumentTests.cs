@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// ★(380) 輸送の段0 の計器（<c>trbin_s</c>・<c>trroute_s</c>・<c>trnation_s</c>・<c>trstat_s</c>・読むだけ）の番人。
+/// ★(380) 輸送の段0 の計器（<c>trroute_s</c>・<c>trnation_s</c>・<c>trstat_s</c>・読むだけ）の番人。
 /// ①運賃の払い手と受け手が閉じる：買い手の国が払った運賃の和（成約の位置で足した）＝世界の船腹の比で受け取った運賃の和（清算の終わりの位置で足した）＝別の経路で同じ量を数える。
 /// ②分解が閉じる：経路ごとに〈海脚＋陸脚の換算 km ＝ 運賃の計算に使われた換算 km〉・〈運賃＝荷の値打ち×運賃率×換算 km÷1万 km〉（係数 FreightRatePer10Mm は Z の行から）・
 ///   〈運賃の陸脚の分÷運賃＝陸脚の換算 km ÷ 換算 km〉（陸直行は全部が陸脚）。期待値は列の別の組み合わせから書く（同じ式の写しにしない）。
@@ -54,74 +54,16 @@ public class TransportInstrumentTests
         return (dir, sim, () => { Instruments.TrSnapEveryYears = snap; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } });
     }
 
-    /// <summary>
-    /// ★(427) 越境の印の閉じ方（<c>trroute</c> の売り手の国と買い手の国が違う組の運賃の和 ＝ <c>trbin</c> の越境の印が 1 の運賃の和・年ごと）を、<b>外交を止めずに</b>見る。
-    /// 年の途中で州の持ち主が替わる（戦争の割譲・内戦）と、旧の経路の行は国名を初見の成約で固定して越境の印は成約ごとだったので 0.006〜0.03% ずれた（(393)(416) は番人の側で外交を止めて隠した）。
-    /// 計器の根（経路の行の鍵に成約時の売り手と買い手の国名を含める）を直した＝この番人は政治を止めない。対照＝同じ州の組が年の中で別の国の組として 2 行以上出る年がある（持ち主の替わりが実際に起きた）。
-    /// </summary>
     [Fact]
-    public void 越境の印は年の途中で州の持ち主が替わっても経路の行と帯の行で閉じる()
-    {
-        // ★(962) 盤面を置く：年の途中（q==5・q==13）でイギリスの本土格の州（首都以外・人口の大きい順）をフランスへ移す＝持ち主が替わる事象を試験が起こす（外交の割譲が起きるかに頼らない・期間を延ばさない）。
-        var moved = new List<string>();
-        var (dir, sim, restore) = Run(60, isolate: false, afterStep: (s, q) =>
-        {
-            if (q != 5 && q != 13) return;
-            var uk = s.Nations.Single(n => n.World.SelfPower?.BaseName == "イギリス" || n.World.SelfPower?.Name == "イギリス").World;
-            var fr = s.Nations.Single(n => n.World.SelfPower?.BaseName == "フランス" || n.World.SelfPower?.Name == "フランス").World;
-            var pick = uk.Regions.Where(r => r.Id != 0 && r.Tier == RegionTier.Core).OrderByDescending(r => r.SumPopulation()).First();
-            moved.Add(pick.Name);
-            Territory.TransferRegion(uk, fr, pick, Territory.Rehoming.Ceded);
-        });
-        try
-        {
-            string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
-            var (bh, br) = Table(P("trbin"));
-            var (rh, rr) = Table(P("trroute"));
-            var crossPair = new Dictionary<string, double>(); var crossBin = new Dictionary<string, double>(); var domPair = new Dictionary<string, double>(); var domBin = new Dictionary<string, double>();
-            var seenKeys = new Dictionary<(string, string, string), HashSet<(string, string)>>(); bool split = false;
-            foreach (var r in rr)
-            {
-                if (Str(rh, r, "sellerRegion").StartsWith("(")) Assert.Fail("上位 3000 組の外の行が出た＝4 国の試験では起きないはず");
-                string y = Str(rh, r, "year"); double f = Col(rh, r, "freightGoldPerYear");
-                string sn = Str(rh, r, "sellerNation"), bn = Str(rh, r, "buyerNation");
-                if (sn != bn) crossPair[y] = crossPair.GetValueOrDefault(y) + f; else domPair[y] = domPair.GetValueOrDefault(y) + f;
-                var k = (y, Str(rh, r, "sellerRegion"), Str(rh, r, "buyerRegion"));
-                if (!seenKeys.TryGetValue(k, out var set)) seenKeys[k] = set = new();
-                set.Add((sn, bn)); if (set.Count > 1) split = true;
-            }
-            foreach (var r in br)
-            {
-                string y = Str(bh, r, "year"); double f = Col(bh, r, "freightGoldPerYear");
-                if ((int)Col(bh, r, "crossBorderFlag") == 1) crossBin[y] = crossBin.GetValueOrDefault(y) + f; else domBin[y] = domBin.GetValueOrDefault(y) + f;
-            }
-            Assert.True(crossPair.Count >= 5 && domPair.Count >= 5);
-            foreach (var y in crossPair.Keys) Near(crossPair[y], crossBin.GetValueOrDefault(y), 1e-9);
-            foreach (var y in domPair.Keys) Near(domPair[y], domBin.GetValueOrDefault(y), 1e-9);
-            Assert.True(split, "年の中で持ち主が替わった州の組が 1 つも無い（対照）＝この盤面はずれの根を踏んでいない");
-            // ★(962) 移した州ごとに、その州の鍵が年の中で 2 つ以上の国の組を持つ（1 州に頼らない）
-            Assert.Equal(2, moved.Distinct().Count());
-            foreach (var m in moved.Distinct())
-            {
-                var keys = seenKeys.Where(kv => (kv.Key.Item2 == m || kv.Key.Item3 == m) && kv.Value.Count > 1).ToList();
-                Assert.True(keys.Count > 0, $"移した州 {m} の経路の鍵が年の中で国の組を替えていない（対照）");
-            }
-        }
-        finally { restore(); }
-    }
-
-    [Fact]
-    public void 運賃の払い手と受け手が別の経路で閉じ_分解と帯が列の別の組み合わせと合う()
+    public void 運賃の払い手と受け手が別の経路で閉じ_分解が列の別の組み合わせと合う()
     {
         var (dir, sim, restore) = Run();
         try
         {
             string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
-            var (bh, br) = Table(P("trbin"));
             var (rh, rr) = Table(P("trroute"));
             var (nh, nr) = Table(P("trnation"));
             var (sh, sr) = Table(P("trstat"));
-            Assert.All(br, r => Assert.Equal(bh.Length, r.Length));
             Assert.All(rr, r => Assert.Equal(rh.Length, r.Length));
             Assert.All(nr, r => Assert.Equal(nh.Length, r.Length));
             Assert.All(sr, r => Assert.Equal(sh.Length, r.Length));
@@ -143,38 +85,6 @@ public class TransportInstrumentTests
             // 陸脚の運賃（世界の船の持ち主へ行った分）が正＝§2-7 の不具合の大きさ
             foreach (var r in nr) landAll += Col(nh, r, "freightPaidLandPartGoldPerYear");
             Assert.True(landAll > 0, "陸脚の運賃が 0＝陸脚の分け方が空");
-
-            // ---- ③ 帯：陸脚＋海脚＝合計・運賃の2つの分け方・距離の帯の中の平均の実 km
-            double[] lo = [0, 50, 150, 400, 1000, 2500, 6000, 12000], hi = [50, 150, 400, 1000, 2500, 6000, 12000, double.PositiveInfinity];   // テスト自身の持つ境
-            int landRows = 0, seaRows = 0, crossRows = 0, domRows = 0, bands = 0; var bandSeen = new HashSet<int>();
-            foreach (var r in br)
-            {
-                int route = (int)Col(bh, r, "routeCode"), cross = (int)Col(bh, r, "crossBorderFlag"), db = (int)Col(bh, r, "distanceBandCode");
-                double w = Col(bh, r, "weightUnitsPerYear"), real = Col(bh, r, "weightKmRealPerYear"), rl = Col(bh, r, "weightKmLandRealPerYear"), rs = Col(bh, r, "weightKmSeaRealPerYear");
-                Near(real, rl + rs, 1e-9);
-                Near(Col(bh, r, "weightKmEqPerYear"), Col(bh, r, "weightKmEqLandPerYear") + Col(bh, r, "weightKmEqSeaPerYear"), 1e-9);
-                Near(Col(bh, r, "freightGoldPerYear"), Col(bh, r, "freightLandPartGoldPerYear") + Col(bh, r, "freightSeaPartGoldPerYear"), 1e-9);
-                // (385) 陸脚の売り手側＋買い手側 ＝ 元の陸脚の列（実 km・換算 km・運賃）
-                Near(rl, Col(bh, r, "weightKmRealLandSellerSidePerYear") + Col(bh, r, "weightKmRealLandBuyerSidePerYear"), 1e-9);
-                Near(Col(bh, r, "weightKmEqLandPerYear"), Col(bh, r, "weightKmEqLandSellerSidePerYear") + Col(bh, r, "weightKmEqLandBuyerSidePerYear"), 1e-9);
-                Near(Col(bh, r, "freightLandPartGoldPerYear"), Col(bh, r, "freightLandSellerSidePartGoldPerYear") + Col(bh, r, "freightLandBuyerSidePartGoldPerYear"), 1e-9);
-                if (route == 0)
-                {   // 陸直行＝海脚が無く運賃は全部が陸脚
-                    Assert.Equal(0.0, rs, 9); Assert.Equal(0.0, Col(bh, r, "weightKmEqSeaPerYear"), 9); Near(Col(bh, r, "freightGoldPerYear"), Col(bh, r, "freightLandPartGoldPerYear"), 1e-9); landRows++;
-                }
-                else { Assert.True(rs > 0, "海経由の行の海脚が 0"); seaRows++; }
-                if (cross == 1) crossRows++; else domRows++;
-                if (w > 0)
-                {
-                    double mean = real / w;
-                    Assert.True(mean >= lo[db] * (1 - 1e-9) && mean < hi[db] * (1 + 1e-9), $"帯 {db} の重さ加重の平均の実 km {mean} が帯 [{lo[db]}, {hi[db]}) の外");
-                    bandSeen.Add(db);
-                }
-            }
-            bands = bandSeen.Count;
-            Assert.True(landRows > 0 && seaRows > 0, $"陸直行の行 {landRows}・海経由の行 {seaRows}（対照＝両方が要る）");
-            Assert.True(crossRows > 0 && domRows > 0, $"越境の行 {crossRows}・国内の行 {domRows}（対照＝両方が要る）");
-            Assert.True(bands >= 3, $"距離の帯が {bands} 種しか出ていない");
 
             // ---- ② 経路ごと：分解が運賃の計算に使われた換算 km に合う・運賃＝値打ち×率×換算 km÷1万 km・陸脚の分の比
             double rate = 0, norm = 0;
@@ -216,41 +126,21 @@ public class TransportInstrumentTests
                 Assert.True(eqLand + 1e-9 >= Col(rh, r, "realLandKm") * 0.15 * Math.Min(Col(rh, r, "landSeaRatioSeller"), Col(rh, r, "landSeaRatioBuyer")) * (1 - 1e-9) || Col(rh, r, "realLandKm") == 0);
                 checkedPairs++;
             }
-            // 越境の印：経路の行の売り手の国と買い手の国が違う組の運賃の和 ＝ 距離の帯の行の越境の印が 1 の運賃の和（年ごと・別のファイルの別の列から）
-            var crossPair = new Dictionary<string, double>(); var crossBin = new Dictionary<string, double>(); var domPair = new Dictionary<string, double>(); var domBin = new Dictionary<string, double>();
-            foreach (var r in rr)
-            {
-                if (Str(rh, r, "sellerRegion").StartsWith("(")) { Assert.Fail("上位 3000 組の外の行が出た＝4 国の試験では起きないはず（越境の突き合わせの前提が崩れた）"); }
-                string y = Str(rh, r, "year"); double f = Col(rh, r, "freightGoldPerYear");
-                if (Str(rh, r, "sellerNation") != Str(rh, r, "buyerNation")) crossPair[y] = crossPair.GetValueOrDefault(y) + f; else domPair[y] = domPair.GetValueOrDefault(y) + f;
-            }
-            foreach (var r in br)
-            {
-                string y = Str(bh, r, "year"); double f = Col(bh, r, "freightGoldPerYear");
-                if ((int)Col(bh, r, "crossBorderFlag") == 1) crossBin[y] = crossBin.GetValueOrDefault(y) + f; else domBin[y] = domBin.GetValueOrDefault(y) + f;
-            }
-            Assert.True(crossPair.Count >= 5 && domPair.Count >= 5);
-            foreach (var y in crossPair.Keys) Near(crossPair[y], crossBin.GetValueOrDefault(y), 1e-6);
-            foreach (var y in domPair.Keys) Near(domPair[y], domBin.GetValueOrDefault(y), 1e-6);
             Assert.True(checkedPairs >= 50, $"経路の行が少ない {checkedPairs}");
             Assert.True(singleDealPairs > 0, "成約が 1 件の海経由の組が 1 つも無い＝比の assert が空回り（対照）");
             Assert.True(landPairs > 0 && seaPairs > 0 && withLandLeg > 0, $"陸直行 {landPairs}・海経由 {seaPairs}・陸脚の運賃が正 {withLandLeg}");
             Assert.True(crossSellerLeg > 0, "越境の海経由で売り手側の陸脚の運賃が正の組が 1 つも無い（対照）");
 
             // ---- ⑥ (385) 国の表：国の中の陸脚の運賃（売り手側は売り手の国・買い手側は買い手の国）の和 ＝ 帯の表の陸脚の運賃の和（別のファイル・年ごと）。戻る額は国の中の陸脚の運賃・受け取った運賃を超えない。
-            var inNat = new Dictionary<string, double>(); var landBin = new Dictionary<string, double>(); double toOwnAll = 0, inAll = 0, recvAll = 0;
+            double toOwnAll = 0, inAll = 0, recvAll = 0;
             foreach (var r in nr)
             {
-                string y = Str(nh, r, "year");
                 double sIn = Col(nh, r, "freightLandSellerSideInNationGoldPerYear"), bIn = Col(nh, r, "freightLandBuyerSideInNationGoldPerYear"), own = Col(nh, r, "freightLandInNationToOwnCarriersGoldPerYear");
-                inNat[y] = inNat.GetValueOrDefault(y) + sIn + bIn;
                 Assert.True(own <= sIn + bIn + 1e-9 * Math.Max(1.0, sIn + bIn), "戻る額が国の中の陸脚の運賃を超えた");
                 Assert.True(own <= Col(nh, r, "freightReceivedGoldPerYear") * (1 + 1e-9) + 1e-12, "戻る額が受け取った運賃を超えた（戻る額は受け取りの一部のはず）");
                 Assert.True(Col(nh, r, "freightPaidLandPartDomesticGoldPerYear") <= sIn + bIn + 1e-9 * Math.Max(1.0, sIn + bIn), "国内の成約の陸脚の運賃は国の中の陸脚の運賃に含まれる");
                 toOwnAll += own; inAll += sIn + bIn; recvAll += Col(nh, r, "freightReceivedGoldPerYear");
             }
-            foreach (var r in br) landBin[Str(bh, r, "year")] = landBin.GetValueOrDefault(Str(bh, r, "year")) + Col(bh, r, "freightLandPartGoldPerYear");
-            foreach (var y in inNat.Keys) Near(landBin.GetValueOrDefault(y), inNat[y], 1e-6);
             Assert.True(toOwnAll > 0 && toOwnAll < inAll, $"戻る額 {toOwnAll}・国の中の陸脚の運賃 {inAll}（4 国の試験では 0 < 戻る額 < 国の中の運賃）");
             Assert.True(toOwnAll < recvAll, "戻る額は受け取った運賃の和より小さい");
             // 国ごと：〈戻る額÷国の中の陸脚の運賃〉は、その国の船腹の比（受け取った運賃÷世界の受け取り）の時間平均に近い＝売り手側にも買い手側にも〈その国自身の〉比を掛けた証拠
@@ -274,6 +164,66 @@ public class TransportInstrumentTests
             }
             Assert.True(shareChecked >= 2, "船腹の比が 3% 以上で陸脚の運賃のある国が 2 つ未満＝比の突き合わせが空: " + string.Join(" ／ ", shareMsg));
             Assert.True(shareOff == 0, "戻る額÷国の中の陸脚の運賃が、その国の船腹の比から外れた国がある：" + string.Join(" ／ ", shareMsg));
+        }
+        finally { restore(); }
+    }
+
+    /// <summary>
+    /// ★(427)(962) 越境の印の番人を (1560) で <c>trroute_s</c> だけで書き直した（帯の表 <c>trbin_s</c> は (1554) で消えたので、帯の越境の印との和の突き合わせはできない）。
+    /// 経路の行の鍵は成約時の売り手と買い手の国名を含む＝年の途中で州の持ち主が替わっても、旧い持ち主の組と新しい持ち主の組が別の行になる。
+    /// 盤面は試験の中で置く：年の途中（q==5・q==13）でイギリスの本土格の州（首都以外・人口の大きい順）をフランスへ移す。外交の割譲に頼らない。
+    /// 確かめる物＝①移した州の経路の行の国名が、移した年より前はイギリス・移した年の翌年の次（y＞移した年＋1）以後はフランス（持ち主の替わりに追随する・行の年の見出しは移した年と翌年で旧い持ち主と新しい持ち主の行が混ざる＝実測で移した年＋1 に旧い持ち主の行が 33 行残った）②移した州の鍵が年の中で国の組を 2 つ以上持つ（対照）
+    /// ③同じ（年・売り手の州・買い手の州・売り手の国・買い手の国）の行が重ならない（鍵に国名を含める）④越境と国内の行が両方あり、行の運賃は正で有限。
+    /// 突然変異＝<c>TrPair</c> の鍵から成約時の国名を外す→②③が赤／行の国名を持ち主の替わりの前の名で固定する→①が赤。
+    /// </summary>
+    [Fact]
+    public void 経路の行の国名は年の途中で州の持ち主が替わっても持ち主の替わりに追随し鍵は国の組で割れる()
+    {
+        var moved = new List<(string Region, int Year)>();
+        string ukName = "", frName = "";
+        var (dir, sim, restore) = Run(60, isolate: false, afterStep: (s, q) =>
+        {
+            if (q != 5 && q != 13) return;
+            var uk = s.Nations.Single(n => n.World.SelfPower?.BaseName == "イギリス" || n.World.SelfPower?.Name == "イギリス").World;
+            var fr = s.Nations.Single(n => n.World.SelfPower?.BaseName == "フランス" || n.World.SelfPower?.Name == "フランス").World;
+            ukName = Instruments.NameOf(uk); frName = Instruments.NameOf(fr);
+            var pick = uk.Regions.Where(r => r.Id != 0 && r.Tier == RegionTier.Core).OrderByDescending(r => r.SumPopulation()).First();
+            moved.Add((pick.Name, uk.Year));
+            Territory.TransferRegion(uk, fr, pick, Territory.Rehoming.Ceded);
+        });
+        try
+        {
+            var (rh, rr) = Table(System.IO.Path.Combine(dir, "trroute_s1789.tsv"));
+            Assert.Equal(2, moved.Select(m => m.Region).Distinct().Count());
+            var seenKeys = new Dictionary<(string, string, string), HashSet<(string, string)>>();
+            var rowKeys = new HashSet<(string, string, string, string, string)>();
+            int cross = 0, dom = 0, before = 0, after = 0;
+            foreach (var r in rr)
+            {
+                string sr = Str(rh, r, "sellerRegion"), br = Str(rh, r, "buyerRegion"), sn = Str(rh, r, "sellerNation"), bn = Str(rh, r, "buyerNation");
+                Assert.False(sr.StartsWith("("), "上位 3000 組の外の行が出た＝4 国の試験では起きないはず");
+                int y = int.Parse(Str(rh, r, "year"), System.Globalization.CultureInfo.InvariantCulture);
+                double f = Col(rh, r, "freightGoldPerYear"); Assert.True(f > 0 && f < double.PositiveInfinity, "経路の行の運賃が正で有限でない");
+                if (sn != bn) cross++; else dom++;
+                var k = (Str(rh, r, "year"), sr, br);
+                if (!seenKeys.TryGetValue(k, out var set)) seenKeys[k] = set = new();
+                set.Add((sn, bn));
+                Assert.True(rowKeys.Add((Str(rh, r, "year"), sr, br, sn, bn)), $"同じ鍵の行が重なった {k} {sn}→{bn}");   // ③
+                foreach (var (m, my) in moved)
+                {
+                    if (sr != m && br != m) continue;
+                    string side = sr == m ? sn : bn;
+                    if (y < my) { Assert.True(side == ukName, $"移す前の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {ukName}）"); before++; }
+                    else if (y > my + 1) { Assert.True(side == frName, $"移した後の年 {y}（移した年 {my}）の {m} の国名が {side}（期待 {frName}）"); after++; }
+                }
+            }
+            Assert.True(cross > 0 && dom > 0, $"越境 {cross}・国内 {dom}＝どちらかの行が無い（対照）");
+            Assert.True(before > 0 && after > 0, $"移した州の経路の行が移す前 {before}・移した後 {after}＝持ち主の替わりへの追随を見ていない（対照）");   // ①
+            foreach (var m in moved.Select(x => x.Region).Distinct())   // ②
+            {
+                var keys = seenKeys.Where(kv => (kv.Key.Item2 == m || kv.Key.Item3 == m) && kv.Value.Count > 1).ToList();
+                Assert.True(keys.Count > 0, $"移した州 {m} の経路の鍵が年の中で国の組を替えていない（対照）");
+            }
         }
         finally { restore(); }
     }
@@ -319,7 +269,7 @@ public class TransportInstrumentTests
         {
             double lat = 90.0 - (yi + 0.5) * step;
             if (lat < latMin || lat > latMax) continue;
-            double cosLat = Math.Cos(lat * Math.PI / 180.0);
+            double cosLat = DetMath.Cos(lat * Math.PI / 180.0);   // (1618) エンジンの TrAreas と同じ関数（参照の実装の盤面を揃える）
             double cellKm2 = step * kmPerDeg * step * kmPerDeg * cosLat;
             for (int xi = 0; xi < nx; xi++)
             {
@@ -524,5 +474,234 @@ public class TransportInstrumentTests
         sim.StartWarmup();
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         Assert.False(Instruments.TrAccExists(sim), "計器を切っているのに蓄えが作られた＝hook が On の外で走っている");
+    }
+
+    /// <summary>
+    /// (1477) c160tw：trrail_s の門の写し（needEnd・needUsedShareEnd・gnOutViol）はエンジンの買う門（Transport.RailBuyGate＝旗 RailBuyGateWorld）を読む。
+    /// 盤面：最初の四半期の後から、仏の機関車の行を未発見・英を発見済みに置く（世界の和は発見済み）。旗 1＝仏の行に needEnd＞0・敷きの月のある行の gnOutViol の和 0。
+    /// trnation_s の railGateFlag（自国）と railGateWorldFlag（エンジンの門）・年の終わりの在庫の列は、試験が盤面から自分で数える。
+    /// (1485) c161tb：旗 RailBuyGateWorld を焼き込んだ＝旗 0 の行（仏の needEnd は全て 0）は消した。
+    /// </summary>
+    [Fact]
+    public void 線路の門の写しはエンジンの買う門を読み_自国が未発見でも世界が発見済みなら需要が出る()
+    {
+        int loco = Discovery.LocomotiveRow;
+        void Force(MultiNationSim s, int q)
+        {
+            foreach (var n in s.Nations)
+            {
+                n.World.Discovered[loco] = Instruments.NameOf(n.World) == "イギリス";
+                if (n.World.WorldDiscovered is { } wd) wd[loco] = true;
+            }
+        }
+        var (dir, sim, restore) = Run(quarters: 4, afterStep: Force);
+        try
+        {
+            string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
+            // 突然変異 μ3 の材料（scripts/instruments/c160tw/mut.py）：口 POB_TW_KEEP があれば、旗 1 の盤面の 2 表を判定の前に写す（無ければ何もしない）
+            if (Environment.GetEnvironmentVariable("POB_TW_KEEP") is { Length: > 0 } keep)
+            {
+                System.IO.Directory.CreateDirectory(keep);
+                foreach (string f in new[] { "trrail", "trnation" }) System.IO.File.Copy(P(f), System.IO.Path.Combine(keep, f + "_s1789.tsv"), true);
+            }
+            var (rh, rr) = Table(P("trrail"));
+            var (nh, nr) = Table(P("trnation"));
+            int lastYear = rr.Max(r => (int)Col(rh, r, "year"));
+            var fr = rr.Where(r => Str(rh, r, "nation") == "フランス" && (int)Col(rh, r, "year") == lastYear).ToList();
+            Assert.True(fr.Count > 3, $"対照：仏の行が少ない（{fr.Count}）");
+            var frW = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
+            Assert.False(frW.Discovered[loco]);
+            double needSum = fr.Sum(r => Col(rh, r, "needEnd"));
+            var nrow = nr.Single(r => Str(nh, r, "nation") == "フランス" && (int)Col(nh, r, "year") == lastYear);
+            var urow = nr.Single(r => Str(nh, r, "nation") == "イギリス" && (int)Col(nh, r, "year") == lastYear);
+            Assert.Equal("0", Str(nh, nrow, "railGateFlag"));
+            Assert.Equal("1", Str(nh, urow, "railGateFlag"));
+            Assert.True(needSum > 0, "自国が未発見・世界が発見済みの仏の needEnd が全て 0（門の写しが自国の発見を読んでいる）");
+            var laid = fr.Where(r => Col(rh, r, "monthsCount") > 0).ToList();
+            Assert.True(laid.Count > 0, "対照：仏に敷きの月のある州が無い（エンジンの門が開いていない）");
+            Assert.Equal(0.0, laid.Sum(r => Col(rh, r, "gnOutViol")));
+            Assert.Contains(laid, r => double.IsFinite(Col(rh, r, "needUsedShareEnd")) && Col(rh, r, "needUsedShareEnd") > 0);
+            Assert.Equal("1", Str(nh, nrow, "railGateWorldFlag"));
+            Assert.Equal("1", Str(nh, urow, "railGateWorldFlag"));
+            // 年の終わりの在庫の列＝走らせた後の盤面の州の在庫の和（試験が自分で足す）
+            var c = frW.Coef; double sr = 0, sl = 0;
+            foreach (var r in frW.Regions) { sr += r.Markets[c.RailGoodId].Stock; sl += r.Markets[c.LocoGoodId].Stock; }
+            Near(sr, Col(nh, nrow, "railGoodStockEnd")); Near(sl, Col(nh, nrow, "locoStockEnd"));
+            Assert.True(sr + sl > 0, "対照：仏の線路の財と機関車の在庫が 0");
+            Assert.All(nr, r => { Assert.True(Col(nh, r, "railGoodProducedQtyPerYear") >= 0); Assert.True(Col(nh, r, "locoImportQtyPerYear") >= 0); });
+            Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd" }, nh[^5..]);
+        }
+        finally { restore(); }
+    }
+
+    /// <summary>
+    /// (1489) c162tr：門の写し 3 か所（trnation_s の railGateWorldFlag・trrail_s の needEnd・RailMonth の目標）は、世界の発見の和も未発見なら閉じる。
+    /// (1485) で旗 0 の行を消した後、写しを "1" に固定しても全ての試験が緑だった穴の番人。事前登録 measurements/m1489_20261201_prereg_tr.txt。
+    /// 盤面：毎四半期の後に全ての国の機関車の行を未発見に置き、世界の和の行を worldKnows に置く（偽＝門は閉じる・真＝対照）。期待は置いた盤面の字で、計器の関数を呼び直さない。
+    /// RailMonth の目標は外から読めない＝走らせた後の盤面で作り、need 0 の Pre を呼んで NeedUsedShare（目標 0 なら NaN・目標＞0 なら 0）と gnOutViol を読む。
+    /// 突然変異 μ1・μ2・μ2b（scripts/instruments/c162tr/mut.py）：写しを開いた側に固定 → 赤。
+    /// </summary>
+    [Fact]
+    public void 線路の門の写しは世界の和も未発見なら閉じ_対照の世界の和が発見済みなら開く()
+    {
+        int loco = Discovery.LocomotiveRow;
+        foreach (bool worldKnows in new[] { false, true })
+        {
+            void Force(MultiNationSim s, int q)
+            {
+                foreach (var n in s.Nations)
+                {
+                    n.World.Discovered[loco] = false;
+                    if (n.World.WorldDiscovered is { } wd) wd[loco] = worldKnows;
+                }
+            }
+            var (dir, sim, restore) = Run(quarters: 4, afterStep: Force);
+            try
+            {
+                string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
+                var (rh, rr) = Table(P("trrail"));
+                var (nh, nr) = Table(P("trnation"));
+                int lastYear = rr.Max(r => (int)Col(rh, r, "year"));
+                var rail = rr.Where(r => (int)Col(rh, r, "year") == lastYear).ToList();
+                var nat = nr.Where(r => (int)Col(nh, r, "year") == lastYear).ToList();
+                Assert.True(nat.Count >= 4 && rail.Count > 12, $"対照：行が少ない（国 {nat.Count}・州 {rail.Count}）");
+                foreach (var n in sim.Nations) { Assert.False(n.World.Discovered[loco]); Assert.NotNull(n.World.WorldDiscovered); Assert.Equal(worldKnows, n.World.WorldDiscovered![loco]); }
+                Assert.All(nat, r => Assert.Equal("0", Str(nh, r, "railGateFlag")));   // 自国の発見は両方の盤面で未発見
+                Assert.All(nat, r => Assert.Equal(worldKnows ? "1" : "0", Str(nh, r, "railGateWorldFlag")));
+                double needSum = rail.Sum(r => Col(rh, r, "needEnd"));
+                if (worldKnows) Assert.True(needSum > 0, "対照：世界の和が発見済みなのに needEnd が全て 0");
+                else Assert.All(rail, r => Assert.Equal(0.0, Col(rh, r, "needEnd")));
+                var frW = sim.Nations.First(n => Instruments.NameOf(n.World) == "フランス").World;
+                var rm = new Instruments.RailMonth(frW, frW.Coef);
+                long viol = 0; int seen = 0;
+                foreach (var r in frW.Regions)
+                {
+                    var a = Instruments.RailOf(r); a.Clear();
+                    rm.Pre(r, 0.0);
+                    Assert.True(a.Months == 1, "対照：Pre が走っていない");
+                    if (worldKnows) Assert.Equal(0.0, a.NeedUsedShare);
+                    else Assert.True(double.IsNaN(a.NeedUsedShare), $"世界の和も未発見なのに RailMonth の目標が正（NeedUsedShare {a.NeedUsedShare:R}・州 {r.Name}）");
+                    viol += a.GnOutViol; seen++;
+                    a.Clear();
+                }
+                Assert.True(seen > 3, $"対照：仏の州が少ない（{seen}）");
+                if (worldKnows) Assert.True(viol > 0, "対照：目標が正なら need 0 は〈目標×産出の比〉と合わない州がある");
+                else Assert.Equal(0L, viol);
+            }
+            finally { restore(); }
+        }
+    }
+
+    /// <summary>
+    /// (1485) c161tb：portch_s の陸の倍率（fareLandNewIndex÷landKmNew）は、既定（旗 RailByRegion＞0）では清算と同じ州の線路の率 φ を読む（自国の発見の門は読まない）。
+    /// 盤面：年の終わりの四半期の書き出しの前に、仏の機関車の行を未発見・英を発見済みに置き、仏の内陸の 1 州（水の地形でない）に線路を need より十分多く置き、他の全ての州の線路を 0 に置く。
+    /// 期待は試験が係数から自分で数える：線路 0 の州＝馬の地形の費用（水は水の費用）×LandSeaCostRatio（英の州も＝発見済みでも線路が無ければ馬）・
+    /// 線路を置いた州＝線路の地形の費用×RailCostFraction×LandSeaCostRatio（自国が未発見でも線路があれば線路の率）。2 列（旧の港・使う港）は同じ倍率。
+    /// 突然変異 μ4（scripts/instruments/c161tb/mut.py）：写しを旧の式（自国の発見）へ戻す → 赤。口 POB_TB_KEEP があれば表を判定の前に写す（検算の台本の材料）。
+    /// </summary>
+    [Fact]
+    public void portch_sの陸の倍率は州の線路の率を読み_自国の発見では下がらない()
+    {
+        int loco = Discovery.LocomotiveRow;
+        string? railed = null;
+        void Force(MultiNationSim s, int q)
+        {
+            if (q != 3) return;
+            foreach (var n in s.Nations)
+            {
+                var w = n.World; string nat = Instruments.NameOf(w);
+                w.Discovered[loco] = nat == "イギリス";
+                foreach (var r in w.Regions) r.RailTrack = 0;
+                if (nat != "フランス") continue;
+                foreach (var r in w.Regions)
+                {
+                    if (r.IsPort || r.Terrain == Terrain.WaterMajor || r.Terrain == Terrain.WaterMinor) continue;
+                    var cc = Climate.CityCoord(r.Name);
+                    if (cc.Lat == 0 && cc.Lon == 0) continue;
+                    railed = r.Name; r.RailTrack = 1e15; break;
+                }
+            }
+        }
+        static double Horse(Coefficients c, Region r)
+        {
+            int ti = (int)r.Terrain;
+            if (r.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) return c.TerrainWaterMajorCost;
+            if (r.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) return c.TerrainWaterMinorCost;
+            return c.TerrainHorseCost[ti];
+        }
+        var (dir, sim, restore) = Run(quarters: 4, afterStep: Force);
+        try
+        {
+            string P(string f) => System.IO.Path.Combine(dir, f + "_s1789.tsv");
+            if (Environment.GetEnvironmentVariable("POB_TB_KEEP") is { Length: > 0 } keep)
+            {
+                System.IO.Directory.CreateDirectory(keep);
+                foreach (string f in new[] { "portch", "trrail", "trnation" }) System.IO.File.Copy(P(f), System.IO.Path.Combine(keep, f + "_s1789.tsv"), true);
+            }
+            Assert.NotNull(railed);
+            var (h, rows) = Table(P("portch"));
+            int lastYear = rows.Max(r => (int)Col(h, r, "year"));
+            int zeroFr = 0, zeroUk = 0, railedRows = 0;
+            foreach (var row in rows.Where(r => (int)Col(h, r, "year") == lastYear))
+            {
+                string nat = Str(h, row, "nation");
+                if (nat != "フランス" && nat != "イギリス") continue;
+                var w = sim.Nations.First(n => Instruments.NameOf(n.World) == nat).World; var c = w.Coef;
+                var reg = w.Regions.First(x => x.Name == Str(h, row, "region"));
+                double km = Col(h, row, "landKmNew");
+                if (!(km > 0) || !double.IsFinite(km)) continue;
+                double k = Col(h, row, "fareLandNewIndex") / km;
+                if (nat == "フランス" && reg.Name == railed)
+                {
+                    Assert.False(w.Discovered[loco]);
+                    Near(c.TerrainRailCost[(int)reg.Terrain] * c.RailCostFraction * c.LandSeaCostRatio, k);
+                    railedRows++;
+                }
+                else
+                {
+                    Assert.Equal(0.0, reg.RailTrack);
+                    Near(Horse(c, reg) * c.LandSeaCostRatio, k);
+                    if (nat == "イギリス") { Assert.True(w.Discovered[loco]); zeroUk++; } else zeroFr++;
+                }
+                double kmOld = Col(h, row, "landKmOld");
+                if (kmOld > 0 && double.IsFinite(kmOld)) Near(k, Col(h, row, "fareLandOldIndex") / kmOld);
+            }
+            Assert.Equal(1, railedRows);
+            Assert.True(zeroFr >= 2 && zeroUk >= 2, $"対照：線路 0 の州の行が少ない（仏 {zeroFr}・英 {zeroUk}）");
+        }
+        finally { restore(); }
+    }
+
+    /// <summary>(1477) railGoodProducedQtyPerYear の蓄え＝月の輸送の段の頭で読んだ、国の全ての州の線路の財の LastProduced の和（手で置いた値・2 か月ぶん）。</summary>
+    [Fact]
+    public void 線路の財の産出の蓄えは月の頭の州の欄の和を月ごとに足す()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var w = sim.Nations[0].World; var c = w.Coef;
+        Assert.True(w.Regions.Count >= 2);
+        foreach (var r in w.Regions) r.Markets[c.RailGoodId].LastProduced = 0;
+        w.Regions[0].Markets[c.RailGoodId].LastProduced = 3; w.Regions[1].Markets[c.RailGoodId].LastProduced = 4;
+        w.Regions[0].Markets[c.LocoGoodId].LastProduced = 100;   // 別の財は数えない
+        Assert.Equal(0.0, Instruments.RailGoodProducedAcc(w));
+        Instruments.RailMonthBegin(w, c);
+        w.Regions[1].Markets[c.RailGoodId].LastProduced = 10;
+        Instruments.RailMonthBegin(w, c);
+        Assert.Equal(3.0 + 4.0 + 3.0 + 10.0, Instruments.RailGoodProducedAcc(w), 12);
+    }
+
+    /// <summary>(1477) locoImportQtyPerYear の蓄え＝越境の機関車の成約の量だけ（国内の機関車・越境の別の財は数えない）。成約の受け口を手で 3 回呼ぶ。</summary>
+    [Fact]
+    public void 機関車の輸入の蓄えは越境の機関車の成約の量だけを足す()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
+        var uk = sim.Nations[0].World; var fr = sim.Nations[1].World; var c = fr.Coef;
+        var rt = default(Instruments.TrRoute);
+        string name = Instruments.NameOf(fr);
+        Assert.Equal(0.0, Instruments.LocoImportAcc(sim.Market, name));
+        Instruments.TradeDeal(sim.Market, fr, uk, uk.Regions[0], fr.Regions[0], 1.0, 5.0, 10.0, 0.0, rt, true, 0.0, 0.0, c.LocoGoodId);    // 越境の機関車
+        Instruments.TradeDeal(sim.Market, fr, fr, fr.Regions[1], fr.Regions[0], 1.0, 7.0, 10.0, 0.0, rt, false, 0.0, 0.0, c.LocoGoodId);   // 国内の機関車
+        Instruments.TradeDeal(sim.Market, fr, uk, uk.Regions[0], fr.Regions[0], 1.0, 9.0, 10.0, 0.0, rt, true, 0.0, 0.0, c.RailGoodId);    // 越境の線路の財
+        Assert.Equal(5.0, Instruments.LocoImportAcc(sim.Market, name), 12);
+        Assert.Equal(0.0, Instruments.LocoImportAcc(sim.Market, Instruments.NameOf(uk)), 12);
     }
 }

@@ -1,0 +1,32 @@
+(1562) 合流（波175）の予言（merge の前にコミットする）
+書き手 Claude Opus 5.5。基点 b137cc01b（origin/main と同じ・fetch で確かめた）。基線 m1550（成績表 b5_20261203_m1550cr・b10_20261203_m1550cr_ins・b10s11_20261203_m1550_ins〔CR が抜けている＝CR を除いて比べる〕・NG ng1550_20261203 90 件）。
+作ったフォルダ：D:/PoB_work/m1562_work・D:/PoB_work/wt_m1562（枝 m1562＝push する木）。この後に作る予定：D:/PoB_work/wt_m1562z（腕 Z の木・detached）・D:/PoB_work/ident_m1562z・E:/PoB_work/m1562e_work（M と S11）・新しい keep（採ったとき）keep_1562。
+
+[0] 入れる順と merge
+- 恒等の線 c175rt（95e9e3c8f・tests +4）→ 道具の線 c175zf（6ea55ce82・tests +1）→ 挙動の線 c175gs（393cd6ad5・+3）→ c175fi（4fbe220e5・+1）→ c175sc（6814ab27a・+4）。
+- 予言する衝突：WriterRatchetTests.cs :427（DeadProdBankrupt）と :544（DiploHegemonScans）＝fi（1306・2777012）と sc（1354・3368724）が同じ行を書いた＝どちらの値も採らず、合わせた木の実測で 1 回だけ取り直す（★(749)・軌道の件数の写し）。flag_life.tsv の末尾（gs・fi・sc・zf）と DormantIdentityTests（fi :185・sc :195）は字の衝突が出うる＝両方の行を残す。p02（gs :42・fi :61）は衝突しない見込み。
+- 消す名前（★(773)）：rt の SilverstAgg・SilverstRec の欄（WMax ほか）と試験の局所 inNat・gs の局所 gs→gridShare の改名を、他の 4 本の差分の + 行で数えた＝コードの行で 0（docs の字だけ）。
+- 合流の数の番人の取り直し：WriterRatchetTests の 2 行（上）・flag_life.py --missing（zf の口）で表に無い行が出るか＝予言 0 行（3 本の挙動の線が自分の旗の行を足した）。zf の v の低〈LoanSpreadPerYear が表の外〉は記録だけ（RatePerYear は zf の母集合の外）。
+
+[1] 腕 Z（恒等の判定・ただ 1 つ）
+- 木：⓪ の木に、挙動の線の 3 つの旗（GridShareIntoElecFill・FertilityIndTermOff・StateInvestCapOff）を 0 にする 1 コミットを足した木（push しない・detached）。
+- 宣言：--tests-delta +13（rt +4・zf +1・gs +3・fi +1・sc +4）--saveleak --ng --stage2（rt が計器のファイル InstrumentsSilverst.cs に触る＝段 2）。--added-tables・--grown-ok・--removed-tables・--cost-allow・--rewritten-tables は無し（5 本とも無しと宣言）。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種の成績表が m1550cr と全行一致（名乗り行を除く）・.cost の件数の行が一致・計器の表 1410 本が INSRAW（D:/PoB_work/keep_1556/base_ins）とバイト一致＋既知の揺れ・注視の表の一致・NG 90（新 0・外 0）・Category!=FullLength 3335（3322＋13）・FullLength 4・savetest OK・leakhunt 違反 0。
+- 外れうる所：rt の silverst_s（線は同じ種・6 四半期で 118 表 cmp 一致と名乗った＝全期間は未確かめ）・sc の旗 0 の式の並び（false||x＝同じ順の読み）・gs の改名（同じ値・同じ順）。
+
+[2] ⓪ 合わせた木のフルスイート（旗 1・挙動の線がある＝単独で回す）
+- 予言：Tests 3105（3092＋13）＋Tests.Ui 230＝3335 が --list-tests と一致・失敗 0（WriterRatchet の 2 行を取り直した後）・スキップ 2（前からの名）・FullLength 4/4・savetest OK・leakhunt 違反 0。
+- 赤が出うる所：3 本の挙動を合わせて軌道が変わる試験（出生の数を読む試験・ChooseStance を呼ぶ試験・FullLength）。赤なら持ち主の線を決めて外す（合流は線のコードと試験を直さない）。
+
+[3] M（計器つき 10 種・旗 1 の合わせた木）と S11（種 11〜20・100 表）
+止める線の段（採否に使う）：
+- 破綻 0/10（M・S11）・1 四半期に 100 倍の〈それ以外〉0・1e10 倍 0・非有限 0・空洞化 1/10 未満の〈線が原因〉0（an_h2.py -v4・規則 A2・基線の同じ種で同じ州が 1/4 未満なら〈元からの弱さ〉＝種 1〜10 は D:/PoB_work/keep_1556/base_ins・種 11〜20 は E:/PoB_work/keep_1550/a11）。
+- 推定の計算量：M 228〜240 秒・S11 226〜240 秒の予言（m1550 の M 232.7・S11 231.3・3 本とも約 0 秒の見積もり・fi は出生が上がり人の回転が増える〈推〉）＝248.5 秒以下。
+- 単体の機構の試験：gs T1〜T3・fi T1 T2・sc T0〜T3 と書き換えた M3＝⓪ で赤 0。
+- 史実の桁の線（10 倍）：fi の粗出生は工業化した帯で ×1.2〜×1.7〈紙・上振れ側〉＝10 倍に届かない予言。
+記録の段（採否に使わない）：
+- gs（read_gs.py・M は基線の capinv で gs＜1 の国×年・S11 は capinv が無い＝1887 年以後で基線の電化率が正の国×年）：腕÷基線の電化率は 1 未満へ寄る（錠と月の揺れで下側に寄りうる）。v2 の低：日本・朝鮮・モロッコ・ハイデラバードを名指しで読む。
+- fi（compare.py・基線 keep_1556/base_ins と M／a11 と S11）：工業化度の帯 1 以上で粗出生の比＞1（紙 ×1.25〜×1.64）・死も同じだけ上がる・帯 0 付近は 1 に近い。英と独の諸邦の 1841〜50 年の粗出生を記録。v2 の中：州と階級の間の移りで空洞化が両側に動きうる＝空洞化の件は基線の同じ州を並べて読む。
+- sc（paper_sc.py）：R1 0.99〜1.00 の予言（N1 の幅 0.757〜1.329 より小さい＝記録）。
+- 成績表の行の違い・NG の新と外・英の国債の不履行の種の数（m1550：M 2/10・S11 2/10）・価格水準の最大・㊳・戦争の最長・home_break。
+- 3 本の挙動を同時に入れるので、成績表の違いの帰属は分けない（門が落ちた時だけ 1 本ずつ旗 0 の腕）。

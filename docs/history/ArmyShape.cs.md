@@ -301,11 +301,13 @@
 ````
 
 ## L297 T `double techQuality = 1.0;`
+- (1456) c157m3（2026-11-29）：この行と Quality の Tech の要素を消した（Quality は結束の因子だけを double で返す Cohesion へ改めた・×1.0 を抜くだけ＝恒等の線）。
 ````
 // ★(613) 段3（旗 TechMultipliersOff は (843) で焼き込み）：技術水準を掛けない（兵器の発見と装備の在庫が質を持つ）
 ````
 
 ## L299-300 W 直後 `double militarism = 1.0 + (c.MilitarismStrengthBonus - 1.0) * PoliticalQuantities.ArmyProf`
+- (1440) c155ms2（2026-11-28）：この行と Quality の Militarism の要素を消した（返り値は Tech と Cohesion の 2 つ組・恒等の線）。
 ````
 // ①軍の練度（2026-08-18・親軍法の撤去）＝識字×組織（専門官僚制・鉄道）×勤務年数。旧＝親軍法ONで一律1.3の段差。
 // 露は皆兵＋巨額でも低質（識字と下士官層の不在）・英は志願長期勤務で最高＝法でなく実物量が質を作る。

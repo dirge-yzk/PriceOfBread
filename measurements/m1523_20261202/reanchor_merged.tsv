@@ -1,0 +1,438 @@
+行	前	後	写し方	旧の木
+S16-12	—（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082）	—（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082）	形が違う	
+S16-16	Simulation.cs:1439:r.CivilWarActive = World.InCivilWar	Simulation.cs:1416:r.CivilWarActive = World.InCivilWar	写した	18f19e0a5
+S16-17	Simulation.cs:1747:WarArmsDemandPerContact	Simulation.cs:1724:WarArmsDemandPerContact	写した	18f19e0a5
+S16-17	—（MilitaryWarMultFromContact は消した＝(1281) c132kx・e15efcad7）	—（MilitaryWarMultFromContact は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S16-21	—（FactionForgetQuarters は消した＝(747)・d89628066）	—（FactionForgetQuarters は消した＝(747)・d89628066）	形が違う	
+S16-22	PriceOfBread.Tests/DormantIdentityTests.cs:434:LoyalistHeresyBoost	PriceOfBread.Tests/DormantIdentityTests.cs:439:LoyalistHeresyBoost	写した	18f19e0a5
+S16-38	—（〈if (c.RevoltMilitiaRaise > 0)〉の行は消えた＝(1338) c140dz・82d8b2d79）	—（〈if (c.RevoltMilitiaRaise > 0)〉の行は消えた＝(1338) c140dz・82d8b2d79）	形が違う	
+S16-38	—（〈c.MilitiaCombatValue > 0〉の行は消えた＝(1338) c140dz・82d8b2d79）	—（〈c.MilitiaCombatValue > 0〉の行は消えた＝(1338) c140dz・82d8b2d79）	形が違う	
+S16-40	—（RevoltAftermathOnWarPath は消した＝2026-09-28・ac7dbe0d1）	—（RevoltAftermathOnWarPath は消した＝2026-09-28・ac7dbe0d1）	形が違う	
+S16-48	—（RevoltCooldownRetire は消した＝(102)・1c188cc27）	—（RevoltCooldownRetire は消した＝(102)・1c188cc27）	形が違う	
+S15-13	—（〈double dmWar = -c.DynMandateWarWeight〉の行は消えた＝(1371) c145rv・2048af4a9）	—（〈double dmWar = -c.DynMandateWarWeight〉の行は消えた＝(1371) c145rv・2048af4a9）	形が違う	
+S15-17	—（〈double mandateFloor =〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double mandateFloor =〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-17	—（RedefinedMandateFloor は消した＝(1193) c119nd・41d0540c4）	—（RedefinedMandateFloor は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S15-17	—（RedefinedMandateNcMin は消した＝(1193) c119nd・41d0540c4）	—（RedefinedMandateNcMin は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S15-22	—（〈double warDrain =〉の行は消えた＝(1385) c147wb・eaeb218a4）	—（〈double warDrain =〉の行は消えた＝(1385) c147wb・eaeb218a4）	形が違う	
+S15-22	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S15-22	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S15-40	—（〈RevolutionAwakensNation(w, c)〉の行は消えた＝(1193) c119nd・f426eb3ff）	—（〈RevolutionAwakensNation(w, c)〉の行は消えた＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-40	—（〈Clamp01(v + c.RevolutionConsciousness〉の行は消えた＝(1193) c119nd・f426eb3ff）	—（〈Clamp01(v + c.RevolutionConsciousness〉の行は消えた＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-40	—（RevolutionConsciousness は消した＝(1193) c119nd・f426eb3ff）	—（RevolutionConsciousness は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-41	—（〈double conscriptTerm = c.NationBuildConscript〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double conscriptTerm = c.NationBuildConscript〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-41	—（〈double crisisMult = 1.0〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double crisisMult = 1.0〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-41	—（〈double lawCeil = w.EducationLaw switch〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double lawCeil = w.EducationLaw switch〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-41	—（〈double ncDrive = c.NationBuildAccumRate〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double ncDrive = c.NationBuildAccumRate〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-42	—（NationConsciousnessDerived は消した＝(1193) c119nd・f426eb3ff）	—（NationConsciousnessDerived は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-43	—（〈static double CivicOpenness(〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈static double CivicOpenness(〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-43	—（〈double openness = CivicOpenness(w)〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double openness = CivicOpenness(w)〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-45	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S15-45	—（〈(int)c.RuptureWindowQuartersOnCrush)〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈(int)c.RuptureWindowQuartersOnCrush)〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S15-45	—（〈if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S15-45	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-12	—（〈internal static bool ProtectedLaw(〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈internal static bool ProtectedLaw(〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-12	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	形が違う	
+S19-14	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S19-14	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-23	—（〈PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-26	Coefficients.p10_ai_silver_overrides.cs:51:MonetaryPeerPullScale	Coefficients.p10_ai_silver_overrides.cs:47:MonetaryPeerPullScale	写した	18f19e0a5
+S19-30	Coefficients.p10_ai_silver_overrides.cs:23:GuildLawGate	Coefficients.p10_ai_silver_overrides.cs:19:GuildLawGate	写した	18f19e0a5
+S19-43	DormantIdentityTests.cs:358:"IncumbencyBias"	DormantIdentityTests.cs:363:"IncumbencyBias"	写した	18f19e0a5
+S25-13	—（DefeatShockTensionRelief は消した＝(1154) c113sw・ae099e680）	—（DefeatShockTensionRelief は消した＝(1154) c113sw・ae099e680）	形が違う	
+S25-13	—（DefeatShockProtectMin は消した＝(1154) c113sw・ae099e680）	—（DefeatShockProtectMin は消した＝(1154) c113sw・ae099e680）	形が違う	
+S25-17	—（AntiHegemonAllianceChance は消した＝(1413) c151rb・06d46846b）	—（AntiHegemonAllianceChance は消した＝(1413) c151rb・06d46846b）	形が違う	
+S25-53	—（DefeatedShock は消した＝(1154) c113sw・ae099e680）	—（DefeatedShock は消した＝(1154) c113sw・ae099e680）	形が違う	
+S25-57	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	形が違う	
+S25-57	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	形が違う	
+S25-59	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S25-59	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S25-59	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S25-63	Coefficients.p02_borrow_polity_epidemic.cs:102:TariffRetaliation	Coefficients.p02_borrow_polity_epidemic.cs:101:TariffRetaliation	写した	18f19e0a5
+S25-63	Coefficients.p02_borrow_polity_epidemic.cs:103:TariffReactionMax	Coefficients.p02_borrow_polity_epidemic.cs:102:TariffReactionMax	写した	18f19e0a5
+S25-64	PriceOfBread.Tests/DormantIdentityTests.cs:390:TradeTreatyEnabled	PriceOfBread.Tests/DormantIdentityTests.cs:395:TradeTreatyEnabled	写した	18f19e0a5
+S25-72	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	形が違う	
+S25-74	PriceOfBread.Tests/DormantIdentityTests.cs:353:WarStartPoliticsScale	PriceOfBread.Tests/DormantIdentityTests.cs:358:WarStartPoliticsScale	写した	18f19e0a5
+S23-H013	—（NationBuildMobilizationWeight は消した＝(1193) c119nd・f426eb3ff）	—（NationBuildMobilizationWeight は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S23-H013	—（SkillMobilizationRelief は消した＝(1193) c119nd・f426eb3ff）	—（SkillMobilizationRelief は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S23-H020	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	形が違う	
+S23-H024	Simulation.cs:1747:WarArmsDemandPerContact	Simulation.cs:1724:WarArmsDemandPerContact	写した	18f19e0a5
+S23-H024	—（MilitaryWarMult・WarMobilizationDepth は消した＝(1289) c133cl・263fd8066）	—（MilitaryWarMult・WarMobilizationDepth は消した＝(1289) c133cl・263fd8066）	形が違う	
+S23-H032	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	形が違う	
+S23-H034	Coefficients.p10_ai_silver_overrides.cs:73:AirFuelRate	Coefficients.p10_ai_silver_overrides.cs:69:AirFuelRate	写した	18f19e0a5
+S23-H034	Coefficients.p10_ai_silver_overrides.cs:74:MotorFuelRate	Coefficients.p10_ai_silver_overrides.cs:70:MotorFuelRate	写した	18f19e0a5
+S23-H038	—（MilitarismStrengthBonus は消した＝(1440) c155ms2・4048e1f6e）	—（MilitarismStrengthBonus は消した＝(1440) c155ms2・4048e1f6e）	形が違う	
+S23-X01	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	形が違う	
+S23-X02	Coefficients.p10_ai_silver_overrides.cs:69:NavalFuelPerGauge	Coefficients.p10_ai_silver_overrides.cs:65:NavalFuelPerGauge	写した	18f19e0a5
+S18-16	—（NonElectedSkipsPlatform は消した＝(61)・eb6065633）	—（NonElectedSkipsPlatform は消した＝(61)・eb6065633）	形が違う	
+S18-30	—（PettyInterestGate は消した＝(271)・1909541da）	—（PettyInterestGate は消した＝(271)・1909541da）	形が違う	
+S14-H003	—（warWeariness は消した＝(1385) c147wb・eaeb218a4）	—（warWeariness は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S14-H003	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S14-H010	—（DesperationMilitancyOverride は消した＝(271)・1909541da）	—（DesperationMilitancyOverride は消した＝(271)・1909541da）	形が違う	
+S14-H011	—（DesperationLayerBlend は消した＝(271)・1909541da）	—（DesperationLayerBlend は消した＝(271)・1909541da）	形が違う	
+S14-H013	docs/history/Coefficients.p02_borrow_polity_epidemic.cs.md:696:UnemploymentMilitancy	docs/history/Coefficients.p02_borrow_polity_epidemic.cs.md:697:UnemploymentMilitancy	写した	18f19e0a5
+S14-H022	—（NationalismFromConsciousness は消した＝(551)・17e26ccd7）	—（NationalismFromConsciousness は消した＝(551)・17e26ccd7）	形が違う	
+S14-H023	—（DepressionSocialism は消した＝(384)・0296e0dac）	—（DepressionSocialism は消した＝(384)・0296e0dac）	形が違う	
+S14-H033	—（PettyInterestGate は消した＝(271)・1909541da）	—（PettyInterestGate は消した＝(271)・1909541da）	形が違う	
+S08-H006	Coefficients.p10_ai_silver_overrides.cs:81:SeaStitchLeadBudgetMult	Coefficients.p10_ai_silver_overrides.cs:77:SeaStitchLeadBudgetMult	写した	18f19e0a5
+S08-H016	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	形が違う	
+S08-H018	Coefficients.p02_borrow_polity_epidemic.cs:100:MerchantTradeMargin	Coefficients.p02_borrow_polity_epidemic.cs:99:MerchantTradeMargin	写した	18f19e0a5
+S08-H032	Coefficients.p10_ai_silver_overrides.cs:55:EraFactor	Coefficients.p10_ai_silver_overrides.cs:51:EraFactor	写した	18f19e0a5
+S02-H001a	Coefficients.p02_borrow_polity_epidemic.cs:90:PriceOnlyStepDays	Coefficients.p02_borrow_polity_epidemic.cs:89:PriceOnlyStepDays	写した	18f19e0a5
+S02-H001a	Simulation.cs:1425:PriceOnlyStepDays	Simulation.cs:1402:PriceOnlyStepDays	写した	18f19e0a5
+S02-H001a	Simulation.cs:1440:MarketFlow.StepDay(r, World.Coef, hPrice	Simulation.cs:1417:MarketFlow.StepDay(r, World.Coef, hPrice	写した	18f19e0a5
+S02-H001b	Simulation.cs:1429:bool spanStart = Calendar.IsSpanStartDay(_dayInQuarter, hFlow)	Simulation.cs:1406:bool spanStart = Calendar.IsSpanStartDay(_dayInQuarter, hFlow)	写した	18f19e0a5
+S02-H001b	Simulation.cs:1443:World.StepConstruction(hFlow)	Simulation.cs:1420:World.StepConstruction(hFlow)	写した	18f19e0a5
+S02-H002a	—（〈m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（〈WarScareTension > c.RivalTensionThreshold〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈WarScareTension > c.RivalTensionThreshold〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（〈c.StockpilePanicWeight * scare〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈c.StockpilePanicWeight * scare〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（warScareTensionNat は消した＝(1185) c118hc・f7fa654ac）	—（warScareTensionNat は消した＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（〈r.WarScareTension = warScareTensionNat〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈r.WarScareTension = warScareTensionNat〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004b	—（〈region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H008a	Coefficients.p02_borrow_polity_epidemic.cs:87:ReservationWageFallPerDay	Coefficients.p02_borrow_polity_epidemic.cs:86:ReservationWageFallPerDay	写した	18f19e0a5
+S01-H009	Simulation.cs:1071:AddSodaAsh("ルブラン法"	Simulation.cs:1048:AddSodaAsh("ルブラン法"	写した	18f19e0a5
+S01-H009	Simulation.cs:1072:AddSodaAsh("ソルベー法"	Simulation.cs:1049:AddSodaAsh("ソルベー法"	写した	18f19e0a5
+S01-H010	Simulation.cs:1106:RecipeName = "蒸気機関"	Simulation.cs:1083:RecipeName = "蒸気機関"	写した	18f19e0a5
+S01-H010	Simulation.cs:1108:RecipeName = "電動"	Simulation.cs:1085:RecipeName = "電動"	写した	18f19e0a5
+S01-H010	Simulation.cs:1104:RecipeName = "畜力"	Simulation.cs:1081:RecipeName = "畜力"	写した	18f19e0a5
+S01-H010	Simulation.cs:1111:RecipeName = "水車"	Simulation.cs:1088:RecipeName = "水車"	写した	18f19e0a5
+S01-H011	Simulation.cs:1086:GoodId = gid, RecipeName = "職人"	Simulation.cs:1063:GoodId = gid, RecipeName = "職人"	写した	18f19e0a5
+S01-H012a	Simulation.cs:953:RecipeName = "坩堝鋼"	Simulation.cs:930:RecipeName = "坩堝鋼"	写した	18f19e0a5
+S01-H012b	Simulation.cs:957:RecipeName = "錬鉄レール"	Simulation.cs:934:RecipeName = "錬鉄レール"	写した	18f19e0a5
+S01-H013	Simulation.cs:1052:RecipeName = "黄鉄鉱法"	Simulation.cs:1029:RecipeName = "黄鉄鉱法"	写した	18f19e0a5
+S01-H014	Simulation.cs:1194:RecipeName = "堆肥"	Simulation.cs:1171:RecipeName = "堆肥"	写した	18f19e0a5
+S01-H015	—（硝石丘の枝と NiterBedEnabled・NiterBedProductivity は消した＝(1175) c116cl・87fb383da）	—（硝石丘の枝と NiterBedEnabled・NiterBedProductivity は消した＝(1175) c116cl・87fb383da）	形が違う	
+S01-H016	Simulation.cs:1040:RecipeName = "冷蔵の加工肉"	Simulation.cs:1017:RecipeName = "冷蔵の加工肉"	写した	18f19e0a5
+S01-H017	Simulation.cs:1151:RecipeName = "蒸気タービン"	Simulation.cs:1128:RecipeName = "蒸気タービン"	写した	18f19e0a5
+S01-H018	Simulation.cs:912:d.Id == Catalog.CrudeOilId	Simulation.cs:889:d.Id == Catalog.CrudeOilId	写した	18f19e0a5
+S01-H018	Simulation.cs:913:coef.OilMachineryInput	Simulation.cs:890:coef.OilMachineryInput	写した	18f19e0a5
+S01-H019	Simulation.cs:1029:RecipeName = "石油ケロシン"	Simulation.cs:1006:RecipeName = "石油ケロシン"	写した	18f19e0a5
+S01-H020	Simulation.cs:972:RecipeName = "マスケット"	Simulation.cs:949:RecipeName = "マスケット"	写した	18f19e0a5
+S01-H020	Simulation.cs:980:RecipeName = "鋳鉄砲"	Simulation.cs:957:RecipeName = "鋳鉄砲"	写した	18f19e0a5
+S10-H001a	Simulation.cs:777:ResearcherFrac	Simulation.cs:754:ResearcherFrac	写した	18f19e0a5
+S10-H001b	Simulation.cs:2231:StepAges(p.Size, 0, 0, mortW)	Simulation.cs:2208:StepAges(p.Size, 0, 0, mortW)	写した	18f19e0a5
+S10-H002a	Simulation.cs:2182:PopGrowthRatePerMonth	Simulation.cs:2159:PopGrowthRatePerMonth	写した	18f19e0a5
+S10-H002b	Simulation.cs:2078:AnchorPopulation	Simulation.cs:2055:AnchorPopulation	写した	18f19e0a5
+S10-H002c	Simulation.cs:2210:recovering ? 0 : totalBirths - net	Simulation.cs:2187:recovering ? 0 : totalBirths - net	写した	18f19e0a5
+S10-H002d	—（〈baseline * 0.3〉の行は消えた＝(1192) c119kf・3da984507）	—（〈baseline * 0.3〉の行は消えた＝(1192) c119kf・3da984507）	形が違う	
+S10-H003a	Simulation.cs:2161:HealthcareCapacityBonus	Simulation.cs:2138:HealthcareCapacityBonus	写した	18f19e0a5
+S10-H003a	Simulation.cs:2162:UrbanCapacityPenalty	Simulation.cs:2139:UrbanCapacityPenalty	写した	18f19e0a5
+S10-H003a	Simulation.cs:2163:WorkHoursCapacity	Simulation.cs:2140:WorkHoursCapacity	写した	18f19e0a5
+S10-H003b	Simulation.cs:2161:c.HealthcareCapacityBonus	Simulation.cs:2138:c.HealthcareCapacityBonus	写した	18f19e0a5
+S10-H003c	Simulation.cs:2161:HealthFillCapacityBonus	Simulation.cs:2138:HealthFillCapacityBonus	写した	18f19e0a5
+S10-H003d	Simulation.cs:2314:OverworkHealthSlope	Simulation.cs:2291:OverworkHealthSlope	写した	18f19e0a5
+S10-H003d	Simulation.cs:2315:OverworkMortalityWeight	Simulation.cs:2292:OverworkMortalityWeight	写した	18f19e0a5
+S10-H003e	Simulation.cs:2162:FoodCapacityWeight	Simulation.cs:2139:FoodCapacityWeight	写した	18f19e0a5
+S10-H003e	Simulation.cs:2146:CapacityFromFoodOutput	Simulation.cs:2123:CapacityFromFoodOutput	写した	18f19e0a5
+S10-H004	—（HealthcareEducationGate は消した＝(1227) c124kb・fa35f0ffe）	—（HealthcareEducationGate は消した＝(1227) c124kb・fa35f0ffe）	形が違う	
+S10-H004	Simulation.cs:2086:DoctorHealthcareSubstitute	Simulation.cs:2063:DoctorHealthcareSubstitute	写した	18f19e0a5
+S10-H041	Simulation.cs:2084:HealthcareRealGate	Simulation.cs:2061:HealthcareRealGate	写した	18f19e0a5
+S10-H005	Simulation.cs:2131:indPopWeighted	Simulation.cs:2108:indPopWeighted	写した	18f19e0a5
+S10-H006	Simulation.cs:2146:CapacityFromFoodOutput	Simulation.cs:2123:CapacityFromFoodOutput	写した	18f19e0a5
+S10-H006	Simulation.cs:2144:FoodOutputAnchorProduction	Simulation.cs:2121:FoodOutputAnchorProduction	写した	18f19e0a5
+S10-H006	Simulation.cs:2127:LastSubsistenceOutput	Simulation.cs:2104:LastSubsistenceOutput	写した	18f19e0a5
+S10-H007	Simulation.cs:2137:FoodAnchorNetImport	Simulation.cs:2114:FoodAnchorNetImport	写した	18f19e0a5
+S10-H007	Simulation.cs:2120:PrevImport	Simulation.cs:2097:PrevImport	写した	18f19e0a5
+S10-H008	Simulation.cs:2153:LandAnchorCapacityWeight	Simulation.cs:2130:LandAnchorCapacityWeight	写した	18f19e0a5
+S10-H009	Simulation.cs:2157:LandRoomFertilityWeight	Simulation.cs:2134:LandRoomFertilityWeight	写した	18f19e0a5
+S10-H009	Simulation.cs:2159:LandRoomFertilityCap	Simulation.cs:2136:LandRoomFertilityCap	写した	18f19e0a5
+S10-H010a	Simulation.cs:2180:FertilityLitSlope	Simulation.cs:2157:FertilityLitSlope	写した	18f19e0a5
+S10-H010a	Simulation.cs:2180:FertilityIncomeSlope	Simulation.cs:2157:FertilityIncomeSlope	写した	18f19e0a5
+S10-H010a	Simulation.cs:2173:MotherLiteracyRatio	Simulation.cs:2150:MotherLiteracyRatio	写した	18f19e0a5
+S10-H010b	Simulation.cs:2176:WomenEduLitBonus	Simulation.cs:2153:WomenEduLitBonus	写した	18f19e0a5
+S10-H011	PriceOfBread.Tests/DormantIdentityTests.cs:370:FertilityEquilibriumWeight	PriceOfBread.Tests/DormantIdentityTests.cs:375:FertilityEquilibriumWeight	写した	18f19e0a5
+S10-H012	PriceOfBread.Tests/DormantIdentityTests.cs:370:FertilityLandDivisionSlope	PriceOfBread.Tests/DormantIdentityTests.cs:375:FertilityLandDivisionSlope	写した	18f19e0a5
+S10-H013	PriceOfBread.Tests/DormantIdentityTests.cs:370:FertilityIncomeSurvivalGate	PriceOfBread.Tests/DormantIdentityTests.cs:375:FertilityIncomeSurvivalGate	写した	18f19e0a5
+S10-H014a	Simulation.cs:2053:Math.Min(f, m)	Simulation.cs:2030:Math.Min(f, m)	写した	18f19e0a5
+S10-H014a	Simulation.cs:2049:FertilePool	Simulation.cs:2026:FertilePool	写した	18f19e0a5
+S10-H014b	Simulation.cs:2061:p.Size * fertile / init	Simulation.cs:2038:p.Size * fertile / init	写した	18f19e0a5
+S10-H014c	Simulation.cs:2227:regKey[ri] / massBirthKey	Simulation.cs:2204:regKey[ri] / massBirthKey	写した	18f19e0a5
+S10-H015	PriceOfBread.Tests/DormantIdentityTests.cs:421:FertileAbsoluteBlend	PriceOfBread.Tests/DormantIdentityTests.cs:426:FertileAbsoluteBlend	写した	18f19e0a5
+S10-H016	Simulation.cs:2262:FamineExcessMortality	Simulation.cs:2239:FamineExcessMortality	写した	18f19e0a5
+S10-H017	Simulation.cs:2247:deathRate * dw	Simulation.cs:2224:deathRate * dw	写した	18f19e0a5
+S10-H017	Simulation.cs:2193:AgeMortalityIndex	Simulation.cs:2170:AgeMortalityIndex	写した	18f19e0a5
+S10-H018	Simulation.cs:2261:FamineDeathFillFloor	Simulation.cs:2238:FamineDeathFillFloor	写した	18f19e0a5
+S10-H019	Simulation.cs:2098:FoodFillSmoothing	Simulation.cs:2075:FoodFillSmoothing	写した	18f19e0a5
+S10-H019	Simulation.cs:2297:FoodFillSmoothing	Simulation.cs:2274:FoodFillSmoothing	写した	18f19e0a5
+S10-H019	Simulation.cs:2144:FoodRatioProductionSmoothed	Simulation.cs:2121:FoodRatioProductionSmoothed	写した	18f19e0a5
+S10-H020	Simulation.cs:2290:SmoothRegionalFoodFill	Simulation.cs:2267:SmoothRegionalFoodFill	写した	18f19e0a5
+S10-H024a	Simulation.cs:2283:PopulationDelta	Simulation.cs:2260:PopulationDelta	写した	18f19e0a5
+S10-H029	Simulation.cs:2221:DisasterAgeMortalityExcess	Simulation.cs:2198:DisasterAgeMortalityExcess	写した	18f19e0a5
+S10-H030a	Simulation.cs:1695:WomenWageRetention	Simulation.cs:1672:WomenWageRetention	写した	18f19e0a5
+S10-H030b	Simulation.cs:1701:ChildLaborLegal	Simulation.cs:1678:ChildLaborLegal	写した	18f19e0a5
+S10-H030c	Coefficients.p02_borrow_polity_epidemic.cs:50:LaborWeightsByPower	Coefficients.p02_borrow_polity_epidemic.cs:50:LaborWeightsByPower	写せない	18f19e0a5
+S10-H030e	Simulation.cs:1695:WomenRightsFollowSpeed	Simulation.cs:1672:WomenRightsFollowSpeed	写した	18f19e0a5
+S10-H030e	Simulation.cs:1701:WomenRightsFollowSpeed	Simulation.cs:1678:WomenRightsFollowSpeed	写した	18f19e0a5
+S10-H035c	Simulation.cs:1784:InsuranceCoverageMax	Simulation.cs:1761:InsuranceCoverageMax	写した	18f19e0a5
+S10-H038	PriceOfBread.Tests/DormantIdentityTests.cs:345:EnclosureRate	PriceOfBread.Tests/DormantIdentityTests.cs:350:EnclosureRate	写した	18f19e0a5
+S10-H039b	—（CrownParliament.cs の RadioFill の読み手は消した＝(1193) c119nd・41d0540c4）	—（CrownParliament.cs の RadioFill の読み手は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S10-H040	Simulation.cs:2182:PopGrowthRatePerMonth	Simulation.cs:2159:PopGrowthRatePerMonth	写した	18f19e0a5
+S10-H040	Simulation.cs:2206:fertility	Simulation.cs:2183:fertility	写した	18f19e0a5
+S10-H042	docs/history/Coefficients.p02_borrow_polity_epidemic.cs.md:696:UnemploymentMilitancy	docs/history/Coefficients.p02_borrow_polity_epidemic.cs.md:697:UnemploymentMilitancy	写した	18f19e0a5
+S10-H045	Simulation.cs:777:ResearcherFrac	Simulation.cs:754:ResearcherFrac	写した	18f19e0a5
+S10-H046	PriceOfBread.Tests/DormantIdentityTests.cs:371:EducationGateUsesEma	PriceOfBread.Tests/DormantIdentityTests.cs:376:EducationGateUsesEma	写した	18f19e0a5
+S10-H047	PriceOfBread.Tests/DormantIdentityTests.cs:371:NewbornLiteracyDilution	PriceOfBread.Tests/DormantIdentityTests.cs:376:NewbornLiteracyDilution	写した	18f19e0a5
+S11-H001a	Coefficients.p02_borrow_polity_epidemic.cs:58:EduPerChild	Coefficients.p02_borrow_polity_epidemic.cs:57:EduPerChild	写した	18f19e0a5
+S11-H002a	Simulation.cs:1819:else if (World.EducationLaw == EducationLaw.Religious	Simulation.cs:1796:else if (World.EducationLaw == EducationLaw.Religious	写した	18f19e0a5
+S11-H002b	Simulation.cs:1826:else if (World.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory	Simulation.cs:1803:else if (World.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory	写した	18f19e0a5
+S11-H002b	Simulation.cs:1833:else ep.Productivity = 0	Simulation.cs:1810:else ep.Productivity = 0	写した	18f19e0a5
+S11-H003a	Simulation.cs:1802:r.CompulsoryEduFunding = (World.EducationLaw == EducationLaw.Compulsory	Simulation.cs:1779:r.CompulsoryEduFunding = (World.EducationLaw == EducationLaw.Compulsory	写した	18f19e0a5
+S11-H003b	Simulation.cs:1803:World.Coef.PublicEduFundingShare.Value * World.EducationSpending	Simulation.cs:1780:World.Coef.PublicEduFundingShare.Value * World.EducationSpending	写した	18f19e0a5
+S11-H004	Simulation.cs:1966:r.CompulsoryEduFunding *= payRate	Simulation.cs:1943:r.CompulsoryEduFunding *= payRate	写した	18f19e0a5
+S11-H003c	Simulation.cs:1804:* Politics.RuleReach(r)	Simulation.cs:1781:* Politics.RuleReach(r)	写した	18f19e0a5
+S11-H003d	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S11-H005a	Simulation.cs:1115:coef is { EduProducersCoexist: > 0 }	Simulation.cs:1092:coef is { EduProducersCoexist: > 0 }	写した	18f19e0a5
+S11-H005a	Simulation.cs:1810:World.Coef.EduProducersCoexist > 0	Simulation.cs:1787:World.Coef.EduProducersCoexist > 0	写した	18f19e0a5
+S11-H005b	—（TeacherQualityWeight は消した＝(1281) c132kx・e15efcad7）	—（TeacherQualityWeight は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S11-H007a	Simulation.cs:1690:double enforce = Politics.StateReach(World, World.Coef)	Simulation.cs:1667:double enforce = Politics.StateReach(World, World.Coef)	写した	18f19e0a5
+S11-H007a	Simulation.cs:1692:World.WorkHoursValue = PoliticalQuantities.Toward	Simulation.cs:1669:World.WorkHoursValue = PoliticalQuantities.Toward	写した	18f19e0a5
+S11-H007b	Simulation.cs:1692:hoursTarget < World.WorkHoursValue ? enforce : 1.0	Simulation.cs:1669:hoursTarget < World.WorkHoursValue ? enforce : 1.0	写した	18f19e0a5
+S11-H008a	—（〈internal static bool ProtectedLaw〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈internal static bool ProtectedLaw〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H008a	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H008b	—（〈World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H008c	—（〈internal static double ReversalCostMul〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈internal static double ReversalCostMul〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H009b	Coefficients.p02_borrow_polity_epidemic.cs:55:FemaleLitFloor	Coefficients.p02_borrow_polity_epidemic.cs:54:FemaleLitFloor	写した	18f19e0a5
+S11-H014h	Simulation.cs:1968:double techProd = World.TechProductivity(r)	Simulation.cs:1945:double techProd = World.TechProductivity(r)	写した	18f19e0a5
+S11-H014i	Coefficients.p10_ai_silver_overrides.cs:55:EraFactor	Coefficients.p10_ai_silver_overrides.cs:51:EraFactor	写した	18f19e0a5
+S11-H014i	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	形が違う	
+S11-H012	DormantIdentityTests.cs:373:"AbsorptionIncomeWeight"	DormantIdentityTests.cs:378:"AbsorptionIncomeWeight"	写した	18f19e0a5
+S11-H013	DormantIdentityTests.cs:374:"AdoptExpertiseWeight"	DormantIdentityTests.cs:379:"AdoptExpertiseWeight"	写した	18f19e0a5
+S12-H002	DormantIdentityTests.cs:371:"MeritModernityFromClosed"	DormantIdentityTests.cs:376:"MeritModernityFromClosed"	写した	18f19e0a5
+S12-H004	Meritocracy.cs:102:ColonyPettyEntryEmptyTarget	Meritocracy.cs:102:ColonyPettyEntryEmptyTarget	写せない	18f19e0a5
+S12-H005b	—（〈if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)〉の行は消えた＝(1227) c124kb・60795d175）	—（〈if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)〉の行は消えた＝(1227) c124kb・60795d175）	形が違う	
+S12-H005b	—（GuildMobilityDrag は消した＝(1227) c124kb・60795d175）	—（GuildMobilityDrag は消した＝(1227) c124kb・60795d175）	形が違う	
+S12-H005b	Coefficients.p10_ai_silver_overrides.cs:23:GuildLawGate	Coefficients.p10_ai_silver_overrides.cs:19:GuildLawGate	写した	18f19e0a5
+S12-H006b	—（〈if (c.JobPoolTemperature > 0)〉の行は消えた＝(1200)・3dfeffdc1）	—（〈if (c.JobPoolTemperature > 0)〉の行は消えた＝(1200)・3dfeffdc1）	形が違う	
+S12-H006d	—（〈private static double UrbanHeadroom(〉の行は消えた＝(1207) c121uh・47d6f1ab5）	—（〈private static double UrbanHeadroom(〉の行は消えた＝(1207) c121uh・47d6f1ab5）	形が違う	
+S12-H006d	—（〈return double.PositiveInfinity〉の行は消えた＝(1207) c121uh・47d6f1ab5）	—（〈return double.PositiveInfinity〉の行は消えた＝(1207) c121uh・47d6f1ab5）	形が違う	
+S12-H007	—（JobSearchLiteracyOff は消した＝(1276) c131k15・6e4674319）	—（JobSearchLiteracyOff は消した＝(1276) c131k15・6e4674319）	形が違う	
+S12-H007	—（JobSearchLiteracyWeight は消した＝(1276) c131k15・6e4674319）	—（JobSearchLiteracyWeight は消した＝(1276) c131k15・6e4674319）	形が違う	
+S12-H009	—（〈if (coef.ServiceUnemployment > 0)〉の行は消えた＝(1263)・d79b4d9d2）	—（〈if (coef.ServiceUnemployment > 0)〉の行は消えた＝(1263)・d79b4d9d2）	形が違う	
+S12-H009	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	形が違う	
+S12-H010a	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	形が違う	
+S12-H010a	Simulation.cs:2021:double serfFree = 1.0 - Privileges.SeigneurialDegree(World)	Simulation.cs:1998:double serfFree = 1.0 - Privileges.SeigneurialDegree(World)	写した	18f19e0a5
+S12-H010b	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	形が違う	
+S12-H014a	Coefficients.p02_borrow_polity_epidemic.cs:113:CapitalRiseThreshold	Coefficients.p02_borrow_polity_epidemic.cs:112:CapitalRiseThreshold	写した	18f19e0a5
+S12-H014a	Coefficients.p02_borrow_polity_epidemic.cs:114:CapitalRiseRatePerQuarter	Coefficients.p02_borrow_polity_epidemic.cs:113:CapitalRiseRatePerQuarter	写した	18f19e0a5
+S12-H014b	Coefficients.p02_borrow_polity_epidemic.cs:115:UpperFallThreshold	Coefficients.p02_borrow_polity_epidemic.cs:114:UpperFallThreshold	写した	18f19e0a5
+S12-H014b	Coefficients.p02_borrow_polity_epidemic.cs:116:UpperFallRatePerQuarter	Coefficients.p02_borrow_polity_epidemic.cs:115:UpperFallRatePerQuarter	写した	18f19e0a5
+S12-H014c	Coefficients.p02_borrow_polity_epidemic.cs:94:ClergyFloorShare	Coefficients.p02_borrow_polity_epidemic.cs:93:ClergyFloorShare	写した	18f19e0a5
+S12-H014d	Coefficients.p02_borrow_polity_epidemic.cs:119:InsolventThreshold	Coefficients.p02_borrow_polity_epidemic.cs:118:InsolventThreshold	写した	18f19e0a5
+S12-H014d	Coefficients.p02_borrow_polity_epidemic.cs:120:BankruptcyFallRatePerQuarter	Coefficients.p02_borrow_polity_epidemic.cs:119:BankruptcyFallRatePerQuarter	写した	18f19e0a5
+S12-H014f	Coefficients.p02_borrow_polity_epidemic.cs:117:MiddleFallThreshold	Coefficients.p02_borrow_polity_epidemic.cs:116:MiddleFallThreshold	写した	18f19e0a5
+S12-H014f	Coefficients.p02_borrow_polity_epidemic.cs:118:MiddleFallRatePerQuarter	Coefficients.p02_borrow_polity_epidemic.cs:117:MiddleFallRatePerQuarter	写した	18f19e0a5
+S12-H016a	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S12-H016b	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S12-H020	DormantIdentityTests.cs:344:"CohortGateK"	DormantIdentityTests.cs:349:"CohortGateK"	写した	18f19e0a5
+S12-H021	DormantIdentityTests.cs:346:"RuralPromotionRate"	DormantIdentityTests.cs:351:"RuralPromotionRate"	写した	18f19e0a5
+S21-01	Simulation.cs:1908:Fiscal.Borrow	Simulation.cs:1885:Fiscal.Borrow	写した	18f19e0a5
+S21-03	Simulation.cs:1908:Fiscal.Borrow	Simulation.cs:1885:Fiscal.Borrow	写した	18f19e0a5
+S21-03	Simulation.cs:1911:double deficit	Simulation.cs:1888:double deficit	写した	18f19e0a5
+S21-03	Simulation.cs:1919:devalueRoom	Simulation.cs:1896:devalueRoom	写した	18f19e0a5
+S21-19	Simulation.cs:1919:devalueRoom	Simulation.cs:1896:devalueRoom	写した	18f19e0a5
+S21-19	Simulation.cs:1919:devalueRoom	Simulation.cs:1896:devalueRoom	写した	18f19e0a5
+S21-19	Simulation.cs:1949:payable += devalue	Simulation.cs:1926:payable += devalue	写した	18f19e0a5
+S21-20	—（DevaluationCapReliefExp は消した＝(1281) c132kx・e15efcad7）	—（DevaluationCapReliefExp は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S21-20	Simulation.cs:1926:DevaluationCapFracPerMonth	Simulation.cs:1903:DevaluationCapFracPerMonth	写した	18f19e0a5
+S21-21	Simulation.cs:1933:FiatIssueFrac	Simulation.cs:1910:FiatIssueFrac	写した	18f19e0a5
+S21-21	Simulation.cs:1941:Outside.Fiat	Simulation.cs:1918:Outside.Fiat	写した	18f19e0a5
+S21-34	—（CapitalCouponUnpaidWriteDown は消した＝(1517) c168g6・dab49ca0e）	—（CapitalCouponUnpaidWriteDown は消した＝(1517) c168g6・dab49ca0e）	形が違う	
+S06-02	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	形が違う	
+S06-04	—（CrimeSatPenalty は消した＝(384)・0296e0dac）	—（CrimeSatPenalty は消した＝(384)・0296e0dac）	形が違う	
+S06-05	Simulation.cs:2039:CheckInvariants	Simulation.cs:2016:CheckInvariants	写した	18f19e0a5
+S06-11	Simulation.cs:1559:RegionalPriceLevelWeight	Simulation.cs:1536:RegionalPriceLevelWeight	写した	18f19e0a5
+S06-11	Simulation.cs:1434:r.LocalPriceMultiplier	Simulation.cs:1411:r.LocalPriceMultiplier	写した	18f19e0a5
+S06-17	Simulation.cs:1439:r.CivilWarActive	Simulation.cs:1416:r.CivilWarActive	写した	18f19e0a5
+S06-19	Simulation.cs:1979:DepressionScrapRate	Simulation.cs:1956:DepressionScrapRate	写した	18f19e0a5
+S06-19	Simulation.cs:1980:r.Industrialization *= scrapKeep	Simulation.cs:1957:r.Industrialization *= scrapKeep	写した	18f19e0a5
+S06-19	Simulation.cs:1981:r.OldVintageCapital *= scrapKeep	Simulation.cs:1958:r.OldVintageCapital *= scrapKeep	写した	18f19e0a5
+S06-20	Simulation.cs:1988:fp.BuiltScale *= scrapKeep	Simulation.cs:1965:fp.BuiltScale *= scrapKeep	写した	18f19e0a5
+S06-20	Simulation.cs:1989:FactoryEquipment.Dismantle	Simulation.cs:1966:FactoryEquipment.Dismantle	写した	18f19e0a5
+S06-21	—（〈DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	—（〈DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	形が違う	
+S06-21	—（DevelopmentPeak は消した＝(1484) c161ob・8069ce4a4）	—（DevelopmentPeak は消した＝(1484) c161ob・8069ce4a4）	形が違う	
+S06-22	Simulation.cs:1977:WarmupFrozen	Simulation.cs:1954:WarmupFrozen	写した	18f19e0a5
+S06-24	Simulation.cs:1434:r.PriceLevel	Simulation.cs:1411:r.PriceLevel	写した	18f19e0a5
+S06-24	Simulation.cs:1435:r.FarmRentCap	Simulation.cs:1412:r.FarmRentCap	写した	18f19e0a5
+S06-24	Simulation.cs:1436:r.CrowdingPremium	Simulation.cs:1413:r.CrowdingPremium	写した	18f19e0a5
+S06-24	Simulation.cs:1437:r.FinancialHeat	Simulation.cs:1414:r.FinancialHeat	写した	18f19e0a5
+S06-24	Simulation.cs:1439:r.CivilWarActive	Simulation.cs:1416:r.CivilWarActive	写した	18f19e0a5
+S06-25	Simulation.cs:1783:r.SocialSecurity	Simulation.cs:1760:r.SocialSecurity	写した	18f19e0a5
+S06-25	Simulation.cs:1798:r.HarvestFactor	Simulation.cs:1775:r.HarvestFactor	写した	18f19e0a5
+S06-25	Simulation.cs:1805:r.EducationSpending	Simulation.cs:1782:r.EducationSpending	写した	18f19e0a5
+S06-26	DormantIdentityTests.cs:372:DomesticMarkupMax	DormantIdentityTests.cs:377:DomesticMarkupMax	写した	18f19e0a5
+S13-07	—（AbsorbCap は消した＝(1455) c157hb・c7af77010）	—（AbsorbCap は消した＝(1455) c157hb・c7af77010）	形が違う	
+S13-12	Coefficients.p02_borrow_polity_epidemic.cs:70:FamineMigrationFillGate	Coefficients.p02_borrow_polity_epidemic.cs:69:FamineMigrationFillGate	写した	18f19e0a5
+S13-13	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	形が違う	
+S13-29	—（MultiNationSim.cs の Territory.Holding の読み手は消した＝(1335) c140hf・e042ab55d）	—（MultiNationSim.cs の Territory.Holding の読み手は消した＝(1335) c140hf・e042ab55d）	形が違う	
+S13-41	Coefficients.p10_ai_silver_overrides.cs:55:EraFactor	Coefficients.p10_ai_silver_overrides.cs:51:EraFactor	写した	18f19e0a5
+S13-41	Coefficients.p10_ai_silver_overrides.cs:53:EraMigrationScale	Coefficients.p10_ai_silver_overrides.cs:49:EraMigrationScale	写した	18f19e0a5
+S26-04	Simulation.cs:1298:natives	Simulation.cs:1275:natives	写した	18f19e0a5
+S26-04	Simulation.cs:1312:MkPop	Simulation.cs:1289:MkPop	写した	18f19e0a5
+S26-04	Simulation.cs:1361:ArableLand	Simulation.cs:1338:ArableLand	写した	18f19e0a5
+S26-04	Simulation.cs:1371:Stock	Simulation.cs:1348:Stock	写した	18f19e0a5
+S26-05	Simulation.cs:1272:IsColonial	Simulation.cs:1249:IsColonial	写した	18f19e0a5
+S26-05	Simulation.cs:1287:ScarceEndowment	Simulation.cs:1264:ScarceEndowment	写した	18f19e0a5
+S26-05	Simulation.cs:1345:AddAdvancedProducers	Simulation.cs:1322:AddAdvancedProducers	写した	18f19e0a5
+S26-06	Simulation.cs:1359:Places.CultureOf	Simulation.cs:1336:Places.CultureOf	写した	18f19e0a5
+S26-07	Simulation.cs:1291:PlantationRentShare	Simulation.cs:1268:PlantationRentShare	写した	18f19e0a5
+S26-10	Simulation.cs:1352:CoastalOf	Simulation.cs:1329:CoastalOf	写した	18f19e0a5
+S26-11	Simulation.cs:820:RegionTier.Core	Simulation.cs:797:RegionTier.Core	写した	18f19e0a5
+S26-11	Simulation.cs:1353:Tier	Simulation.cs:1330:Tier	写した	18f19e0a5
+S26-12	Simulation.cs:814:AddAlternateRecipes	Simulation.cs:791:AddAlternateRecipes	写した	18f19e0a5
+S26-12	Simulation.cs:1348:AddAlternateRecipes	Simulation.cs:1325:AddAlternateRecipes	写した	18f19e0a5
+S26-28	Simulation.cs:1272:IsColonial	Simulation.cs:1249:IsColonial	写した	18f19e0a5
+S26-37	Coefficients.p02_borrow_polity_epidemic.cs:97:ColonyPromotionMinPop	Coefficients.p02_borrow_polity_epidemic.cs:96:ColonyPromotionMinPop	写した	18f19e0a5
+S26-40	—（植民地財を代金なしに補充する枝 は消した＝(1251) c127kc・★(1254)・6fd179094）	—（植民地財を代金なしに補充する枝 は消した＝(1251) c127kc・★(1254)・6fd179094）	形が違う	
+S26-41	—（ColonialResources・ColonialAccess・ColonialAccess() は消した＝(1251) c127kc・47e2c4fa1）	—（ColonialResources・ColonialAccess・ColonialAccess() は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S26-V01	Simulation.cs:1359:Places.CultureOf	Simulation.cs:1336:Places.CultureOf	写した	18f19e0a5
+S28-01	Simulation.cs:1671:Rng.NextDouble	Simulation.cs:1648:Rng.NextDouble	写した	18f19e0a5
+S28-01	Simulation.cs:1798:HarvestFactor	Simulation.cs:1775:HarvestFactor	写した	18f19e0a5
+S28-03	Simulation.cs:1676:rho * (_prevHarvestFactor	Simulation.cs:1653:rho * (_prevHarvestFactor	写した	18f19e0a5
+S28-04	Coefficients.p02_borrow_polity_epidemic.cs:72:WeatherBandVariation	Coefficients.p02_borrow_polity_epidemic.cs:71:WeatherBandVariation	写した	18f19e0a5
+S28-04	Coefficients.p02_borrow_polity_epidemic.cs:73:WeatherBandSize	Coefficients.p02_borrow_polity_epidemic.cs:72:WeatherBandSize	写した	18f19e0a5
+S28-07	—（CropDiseaseChance は消した＝(1413) c151rb・e3493b74d）	—（CropDiseaseChance は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-07	—（CropDiseaseSeverity は消した＝(1413) c151rb・e3493b74d）	—（CropDiseaseSeverity は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-07	—（CropDiseaseRecovery は消した＝(1413) c151rb・e3493b74d）	—（CropDiseaseRecovery は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-07	—（IsDiseaseProneCrop は消した＝(1413) c151rb・e3493b74d）	—（IsDiseaseProneCrop は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-09	Simulation.cs:2098:FoodFillSmoothing	Simulation.cs:2075:FoodFillSmoothing	写した	18f19e0a5
+S28-09	Simulation.cs:2297:FoodFillSmoothing	Simulation.cs:2274:FoodFillSmoothing	写した	18f19e0a5
+S28-16	Simulation.cs:763:StapleSelfSufficient	Simulation.cs:740:StapleSelfSufficient	近くへ写した	18f19e0a5
+S28-17	Simulation.cs:736:RiceSuitable	Simulation.cs:713:RiceSuitable	写した	18f19e0a5
+S28-18	Simulation.cs:738:CottonSuitable	Simulation.cs:715:CottonSuitable	写した	18f19e0a5
+S28-19	Simulation.cs:731:IsColonial	Simulation.cs:708:IsColonial	写した	18f19e0a5
+S28-20	Simulation.cs:727:ProvinceResources	Simulation.cs:727:ProvinceResources	写せない	18f19e0a5
+S28-23	Simulation.cs:2124:arableSum	Simulation.cs:2101:arableSum	写した	18f19e0a5
+S28-24	Coefficients.p10_ai_silver_overrides.cs:37:DepositYearsAtBirth	Coefficients.p10_ai_silver_overrides.cs:33:DepositYearsAtBirth	写した	18f19e0a5
+S28-24	Coefficients.p10_ai_silver_overrides.cs:38:DepositGradeKnee	Coefficients.p10_ai_silver_overrides.cs:34:DepositGradeKnee	写した	18f19e0a5
+S28-24	Coefficients.p10_ai_silver_overrides.cs:39:DepositGradeFloor	Coefficients.p10_ai_silver_overrides.cs:35:DepositGradeFloor	写した	18f19e0a5
+S28-24	Simulation.cs:2333:DepositYearsAtBirth	Simulation.cs:2310:DepositYearsAtBirth	写した	18f19e0a5
+S28-24	Simulation.cs:2328:IsMineral	Simulation.cs:2305:IsMineral	写した	18f19e0a5
+S28-25	Coefficients.p10_ai_silver_overrides.cs:40:BonanzaDepositYears	Coefficients.p10_ai_silver_overrides.cs:36:BonanzaDepositYears	写した	18f19e0a5
+S28-28	Coefficients.p10_ai_silver_overrides.cs:44:RgoScaleSpeedFactor	Coefficients.p10_ai_silver_overrides.cs:40:RgoScaleSpeedFactor	写した	18f19e0a5
+S28-28	DormantIdentityTests.cs:327:MineralScaleCap	DormantIdentityTests.cs:332:MineralScaleCap	写した	18f19e0a5
+S28-30	—（HarvestRng は消した＝(1413) c151rb・e3493b74d）	—（HarvestRng は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S03-H020	Coefficients.p10_ai_silver_overrides.cs:40:BonanzaDepositYears	Coefficients.p10_ai_silver_overrides.cs:36:BonanzaDepositYears	写した	18f19e0a5
+S03-H020	Coefficients.p10_ai_silver_overrides.cs:39:DepositGradeFloor	Coefficients.p10_ai_silver_overrides.cs:35:DepositGradeFloor	写した	18f19e0a5
+S03-H020	Coefficients.p10_ai_silver_overrides.cs:38:DepositGradeKnee	Coefficients.p10_ai_silver_overrides.cs:34:DepositGradeKnee	写した	18f19e0a5
+S03-H020	Coefficients.p10_ai_silver_overrides.cs:37:DepositYearsAtBirth	Coefficients.p10_ai_silver_overrides.cs:33:DepositYearsAtBirth	写した	18f19e0a5
+S03-H021	—（ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	—（ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	形が違う	
+S03-H021	—（ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	—（ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	形が違う	
+S04-H001	Coefficients.p02_borrow_polity_epidemic.cs:56:OldLaborFactor	Coefficients.p02_borrow_polity_epidemic.cs:55:OldLaborFactor	写した	18f19e0a5
+S04-H003	Coefficients.p02_borrow_polity_epidemic.cs:85:DailyNeedWeight	Coefficients.p02_borrow_polity_epidemic.cs:84:DailyNeedWeight	写した	18f19e0a5
+S04-H003	Coefficients.p02_borrow_polity_epidemic.cs:86:LuxuryNeedWeight	Coefficients.p02_borrow_polity_epidemic.cs:85:LuxuryNeedWeight	写した	18f19e0a5
+S04-H011	Coefficients.p02_borrow_polity_epidemic.cs:58:EduPerChild	Coefficients.p02_borrow_polity_epidemic.cs:57:EduPerChild	写した	18f19e0a5
+S04-H013	Coefficients.p10_ai_silver_overrides.cs:24:GuildRentPremium	Coefficients.p10_ai_silver_overrides.cs:20:GuildRentPremium	写した	18f19e0a5
+S04-H013	Coefficients.p02_borrow_polity_epidemic.cs:99:MerchantMargin	Coefficients.p02_borrow_polity_epidemic.cs:98:MerchantMargin	写した	18f19e0a5
+S05-H009	—（ConsRail は消した＝(1447) c156rb・945132112）	—（ConsRail は消した＝(1447) c156rb・945132112）	形が違う	
+S05-H009	—（railGot は消した＝(1447) c156rb・3a3fea70b）	—（railGot は消した＝(1447) c156rb・3a3fea70b）	形が違う	
+S05-H017	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	形が違う	
+S05-H018	Simulation.cs:755:PlantationRentShare	Simulation.cs:732:PlantationRentShare	写した	18f19e0a5
+S05-H018	Simulation.cs:1289:PlantationRentShare	Simulation.cs:1266:PlantationRentShare	写した	18f19e0a5
+S05-H019	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	形が違う	
+S05-H020	Simulation.cs:1895:claims	Simulation.cs:1872:claims	写した	18f19e0a5
+S05-H025	Simulation.cs:1988:MothballFrac	Simulation.cs:1965:MothballFrac	写した	18f19e0a5
+S05-H028	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S05-29	—（ConsRail は消した＝(1447) c156rb・945132112）	—（ConsRail は消した＝(1447) c156rb・945132112）	形が違う	
+S05-31	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S09-H005	Coefficients.p02_borrow_polity_epidemic.cs:103:TariffReactionMax	Coefficients.p02_borrow_polity_epidemic.cs:102:TariffReactionMax	写した	18f19e0a5
+S09-H005	Coefficients.p02_borrow_polity_epidemic.cs:102:TariffRetaliation	Coefficients.p02_borrow_polity_epidemic.cs:101:TariffRetaliation	写した	18f19e0a5
+S09-H006	DormantIdentityTests.cs:390:TradeTreatyEnabled	DormantIdentityTests.cs:395:TradeTreatyEnabled	写した	18f19e0a5
+S09-H035	Coefficients.p10_ai_silver_overrides.cs:72:ShipFuelRate	Coefficients.p10_ai_silver_overrides.cs:68:ShipFuelRate	写した	18f19e0a5
+S27-H001	—（DominanceSpeed は消した＝(1408)・6484740ab）	—（DominanceSpeed は消した＝(1408)・6484740ab）	形が違う	
+S27-H002	Coefficients.p02_borrow_polity_epidemic.cs:97:ColonyPromotionMinPop	Coefficients.p02_borrow_polity_epidemic.cs:96:ColonyPromotionMinPop	写した	18f19e0a5
+S27-H006	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S27-H009	—（DominanceSpeed は消した＝(1408)・6484740ab）	—（DominanceSpeed は消した＝(1408)・6484740ab）	形が違う	
+S27-H011	—（HeldSince は消した＝(956) c85hs・82ff1811a）	—（HeldSince は消した＝(956) c85hs・82ff1811a）	形が違う	
+S27-H012	—（DominanceSpeed は消した＝(1408)・6484740ab）	—（DominanceSpeed は消した＝(1408)・6484740ab）	形が違う	
+S27-H016	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	形が違う	
+S27-H021	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S27-H031	Coefficients.p10_ai_silver_overrides.cs:63:RumpGdpFractionOfParent	Coefficients.p10_ai_silver_overrides.cs:59:RumpGdpFractionOfParent	写した	18f19e0a5
+S27-H032	—（武力の解錠の器 ForceUnlock は消した＝(551) gc1・17e26ccd7）	—（武力の解錠の器 ForceUnlock は消した＝(551) gc1・17e26ccd7）	形が違う	
+S27-H036	Coefficients.p02_borrow_polity_epidemic.cs:75:EpidemicSeverity	Coefficients.p02_borrow_polity_epidemic.cs:74:EpidemicSeverity	写した	18f19e0a5
+S27-H041	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	形が違う	
+S27-H041	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	形が違う	
+S27-H057	—（FormationLegitimacyBoost は消した＝(1081) c103dm・3f165ac0d）	—（FormationLegitimacyBoost は消した＝(1081) c103dm・3f165ac0d）	形が違う	
+S17-H001	Coefficients.p10_ai_silver_overrides.cs:31:ConstitutionalControlExit	Coefficients.p10_ai_silver_overrides.cs:27:ConstitutionalControlExit	写した	18f19e0a5
+S17-H001	Coefficients.p10_ai_silver_overrides.cs:30:ConstitutionalControlFloor	Coefficients.p10_ai_silver_overrides.cs:26:ConstitutionalControlFloor	写した	18f19e0a5
+S17-H025	Coefficients.p10_ai_silver_overrides.cs:30:ConstitutionalControlFloor	Coefficients.p10_ai_silver_overrides.cs:26:ConstitutionalControlFloor	写した	18f19e0a5
+S17-H031	Coefficients.p10_ai_silver_overrides.cs:31:ConstitutionalControlExit	Coefficients.p10_ai_silver_overrides.cs:27:ConstitutionalControlExit	写した	18f19e0a5
+S18-H021	Coefficients.p10_ai_silver_overrides.cs:62:ParliamentStreetSupersede	Coefficients.p10_ai_silver_overrides.cs:58:ParliamentStreetSupersede	写した	18f19e0a5
+S20-H005	Coefficients.p02_borrow_polity_epidemic.cs:106:PollTaxRate	Coefficients.p02_borrow_polity_epidemic.cs:105:PollTaxRate	写した	18f19e0a5
+S20-H013	Coefficients.p10_ai_silver_overrides.cs:43:OversightFactorScale	Coefficients.p10_ai_silver_overrides.cs:39:OversightFactorScale	写した	18f19e0a5
+S20-H013	Coefficients.p10_ai_silver_overrides.cs:42:OversightMeritExam	Coefficients.p10_ai_silver_overrides.cs:38:OversightMeritExam	写した	18f19e0a5
+S20-H013	Coefficients.p10_ai_silver_overrides.cs:41:OversightPressCensored	Coefficients.p10_ai_silver_overrides.cs:37:OversightPressCensored	写した	18f19e0a5
+S22-H004	—（ConvertibilityCoverageBand は消した＝(1507) c166fb・4b40db3d9）	—（ConvertibilityCoverageBand は消した＝(1507) c166fb・4b40db3d9）	形が違う	
+S22-H006	Simulation.cs:2348:MintGold	Simulation.cs:2325:MintGold	写した	18f19e0a5
+S22-H006	Simulation.cs:2398:MintFloorBuyRatePerMonth	Simulation.cs:2375:MintFloorBuyRatePerMonth	写した	18f19e0a5
+S22-H006	Coefficients.p10_ai_silver_overrides.cs:45:MintFloorBuyRatePerMonth	Coefficients.p10_ai_silver_overrides.cs:41:MintFloorBuyRatePerMonth	写した	18f19e0a5
+S22-H006	Coefficients.p10_ai_silver_overrides.cs:58:MintReserveTargetWeight	Coefficients.p10_ai_silver_overrides.cs:54:MintReserveTargetWeight	写した	18f19e0a5
+S22-H007	—（MintBuysAtMarket は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	—（MintBuysAtMarket は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	形が違う	
+S22-H008	Simulation.cs:2418:LastDemand	Simulation.cs:2395:LastDemand	写した	18f19e0a5
+S22-H009	Simulation.cs:2429:SellDemonetizedReserves	Simulation.cs:2406:SellDemonetizedReserves	写した	18f19e0a5
+S22-H009	Simulation.cs:2442:SellReserve	Simulation.cs:2419:SellReserve	写した	18f19e0a5
+S22-H009	Coefficients.p10_ai_silver_overrides.cs:46:MintReserveSellRatePerMonth	Coefficients.p10_ai_silver_overrides.cs:42:MintReserveSellRatePerMonth	写した	18f19e0a5
+S22-H010	Simulation.cs:2407:impShare	Simulation.cs:2384:impShare	写した	18f19e0a5
+S22-H010	Simulation.cs:2408:PaySales	Simulation.cs:2385:PaySales	写した	18f19e0a5
+S22-H011	Coefficients.p10_ai_silver_overrides.cs:59:TrilemmaRateResponse	Coefficients.p10_ai_silver_overrides.cs:55:TrilemmaRateResponse	写した	18f19e0a5
+S22-H012	Coefficients.p10_ai_silver_overrides.cs:34:CapitalControlOpenness	Coefficients.p10_ai_silver_overrides.cs:30:CapitalControlOpenness	写した	18f19e0a5
+S22-H043	—（CoercionUpkeepRate は消した＝(135)・62eea7e46）	—（CoercionUpkeepRate は消した＝(135)・62eea7e46）	形が違う	
+S22-H044	—（BondRateDebtQuad は消した＝(96)・d90c45cda）	—（BondRateDebtQuad は消した＝(96)・d90c45cda）	形が違う	
+S22-H047	—（CreditDemandDriven は消した＝(82)・8ab4dec44）	—（CreditDemandDriven は消した＝(82)・8ab4dec44）	形が違う	
+S22-H049	—（FiscalQuarterlyGating は消した＝㊿ 恒等の整理 2026-09-26・07922f056）	—（FiscalQuarterlyGating は消した＝㊿ 恒等の整理 2026-09-26・07922f056）	形が違う	
+S22-H050	—（MintFloorRespectsReserve は消した＝(210)・コミットの件名は (208)・97f8f69c8）	—（MintFloorRespectsReserve は消した＝(210)・コミットの件名は (208)・97f8f69c8）	形が違う	
+S22-H051	Coefficients.p10_ai_silver_overrides.cs:49:MintParitySells	Coefficients.p10_ai_silver_overrides.cs:45:MintParitySells	写した	18f19e0a5
+S22-H052	—（SilverParityFromRatio は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	—（SilverParityFromRatio は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	形が違う	
+S24-H016	Coefficients.p02_borrow_polity_epidemic.cs:75:EpidemicSeverity	Coefficients.p02_borrow_polity_epidemic.cs:74:EpidemicSeverity	写した	18f19e0a5
+S24-H017	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S24-H017	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S24-H017	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S24-H020	—（WarLuck は消した＝(1441) c155lk2・3b62ed966）	—（WarLuck は消した＝(1441) c155lk2・3b62ed966）	形が違う	
+S24-H020	—（luck は消した＝(1441) c155lk2・1b26b13fe）	—（luck は消した＝(1441) c155lk2・1b26b13fe）	形が違う	
+S24-H021	—（luck は消した＝(1441) c155lk2・1b26b13fe）	—（luck は消した＝(1441) c155lk2・1b26b13fe）	形が違う	
+S24-H036	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S24-H037	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S24-H037	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S24-H038	Coefficients.p02_borrow_polity_epidemic.cs:82:EpidemicWarTransmit	Coefficients.p02_borrow_polity_epidemic.cs:81:EpidemicWarTransmit	写した	18f19e0a5
+S24-H049	Simulation.cs:1266:PromoteColonyToRegion	Simulation.cs:1243:PromoteColonyToRegion	写した	18f19e0a5
+S24-H072	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	形が違う	
+S24-H073	Coefficients.p10_ai_silver_overrides.cs:70:EraNavalFuel	Coefficients.p10_ai_silver_overrides.cs:66:EraNavalFuel	写した	18f19e0a5
+S24-H073	Coefficients.p10_ai_silver_overrides.cs:69:NavalFuelFillSmoothing	Coefficients.p10_ai_silver_overrides.cs:65:NavalFuelFillSmoothing	写した	18f19e0a5
+S24-H073	Coefficients.p10_ai_silver_overrides.cs:69:NavalFuelPerGauge	Coefficients.p10_ai_silver_overrides.cs:65:NavalFuelPerGauge	写した	18f19e0a5
+S24-H073	Coefficients.p10_ai_silver_overrides.cs:68:NavalFuelSortieFloor	Coefficients.p10_ai_silver_overrides.cs:64:NavalFuelSortieFloor	写した	18f19e0a5
+S24-H074	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	形が違う	
+S24-H079	—（MilitiaCombatValue は消した＝(1338) c140dz・82d8b2d79）	—（MilitiaCombatValue は消した＝(1338) c140dz・82d8b2d79）	形が違う	
+S04-P01	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S05-P01	Simulation.cs:857:LandOwnershipShares	Simulation.cs:834:LandOwnershipShares	写した	18f19e0a5
+S20-P02	Simulation.cs:1837:AdminBudget	Simulation.cs:1814:AdminBudget	写した	18f19e0a5
+S03-26	—（〈coef.DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	—（〈coef.DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	形が違う	
+S03-31	—（RentScarcityElasticity は消した＝(541)・7aae87762）	—（RentScarcityElasticity は消した＝(541)・7aae87762）	形が違う	
+S03-32	—（〈harvestMul *= ch[s.GoodId]〉の行は消えた＝(1413) c151rb・e3493b74d）	—（〈harvestMul *= ch[s.GoodId]〉の行は消えた＝(1413) c151rb・e3493b74d）	形が違う	
+S03-33	Simulation.cs:2336:r.MineralDeposit = System.Math.Max	Simulation.cs:2313:r.MineralDeposit = System.Math.Max	写した	18f19e0a5
+S03-33	Simulation.cs:2339:double grade	Simulation.cs:2316:double grade	写した	18f19e0a5
+S03-34	—（c.ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	—（c.ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	形が違う	
+S03-34	—（c.ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	—（c.ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	形が違う	
+S03-37	Simulation.cs:1976:World.Coef.WarLivestockRequisition	Simulation.cs:1953:World.Coef.WarLivestockRequisition	写した	18f19e0a5
+S03-39	Simulation.cs:1439:r.CivilWarActive	Simulation.cs:1416:r.CivilWarActive	写した	18f19e0a5
+S04-06	—（RevoltMilitiaRaise は消した＝(1338) c140dz・82d8b2d79）	—（RevoltMilitiaRaise は消した＝(1338) c140dz・82d8b2d79）	形が違う	
+S04-10	—（StapleDemandRebalance は消した＝(1281) c132kx・e15efcad7）	—（StapleDemandRebalance は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-10	—（fdNorm は消した＝(1281) c132kx・e15efcad7）	—（fdNorm は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-24	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-33	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-38	Simulation.cs:1709:CartelBanRent	Simulation.cs:1686:CartelBanRent	写した	18f19e0a5
+S04-40	Simulation.cs:1784:InsuranceCoverageMax	Simulation.cs:1761:InsuranceCoverageMax	写した	18f19e0a5
+S04-47	—（CrownParliament.cs の RadioFill の読み手は消した＝(1193) c119nd・41d0540c4）	—（CrownParliament.cs の RadioFill の読み手は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S04-49	—（OpiumAddictionLogistic は消した＝(1517) c168g6・dab49ca0e）	—（OpiumAddictionLogistic は消した＝(1517) c168g6・dab49ca0e）	形が違う	
+S09-04	Simulation.cs:1871:World.Tariff < 0	Simulation.cs:1848:World.Tariff < 0	写した	18f19e0a5
+S09-06	Coefficients.p02_borrow_polity_epidemic.cs:102:TariffRetaliation	Coefficients.p02_borrow_polity_epidemic.cs:101:TariffRetaliation	写した	18f19e0a5
+S09-06	Coefficients.p02_borrow_polity_epidemic.cs:103:TariffReactionMax	Coefficients.p02_borrow_polity_epidemic.cs:102:TariffReactionMax	写した	18f19e0a5
+S09-07	DormantIdentityTests.cs:390:TradeTreatyEnabled	DormantIdentityTests.cs:395:TradeTreatyEnabled	写した	18f19e0a5
+S09-28	—（Simulation.cs の TradeAccess の読み手は消した＝(1251) c127kc・47e2c4fa1）	—（Simulation.cs の TradeAccess の読み手は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S09-34	Simulation.cs:1873:TradeBiasStrength	Simulation.cs:1850:TradeBiasStrength	写した	18f19e0a5
+S09-45	Coefficients.p10_ai_silver_overrides.cs:72:ShipFuelRate	Coefficients.p10_ai_silver_overrides.cs:68:ShipFuelRate	写した	18f19e0a5
+S09-46	DormantIdentityTests.cs:369:TransportPotentialWeight	DormantIdentityTests.cs:374:TransportPotentialWeight	写した	18f19e0a5
+S29-03	Simulation.cs:2039:CheckInvariants()	Simulation.cs:2016:CheckInvariants()	写した	18f19e0a5
+S29-09	—（sim.RebaselineInvariants は消した＝(1484) c161ob・8069ce4a4）	—（sim.RebaselineInvariants は消した＝(1484) c161ob・8069ce4a4）	形が違う	
+S29-74	Coefficients.p10_ai_silver_overrides.cs:89:GetEnvironmentVariable("POB_COEF")	Coefficients.p10_ai_silver_overrides.cs:85:GetEnvironmentVariable("POB_COEF")	写した	18f19e0a5
+S29-74	Coefficients.p10_ai_silver_overrides.cs:128:public static string OverrideSummary	Coefficients.p10_ai_silver_overrides.cs:124:public static string OverrideSummary	写した	18f19e0a5
+S29-78	DormantIdentityTests.cs:475:public void 既定ゼロの係数は休眠表か台帳のどちらかに載っている	DormantIdentityTests.cs:480:public void 既定ゼロの係数は休眠表か台帳のどちらかに載っている	写した	18f19e0a5
+S29-81	Simulation.cs:1478:public static bool ConservationProbe	Simulation.cs:1455:public static bool ConservationProbe	写した	18f19e0a5
+S29-90	docs/history/Coefficients.p10_ai_silver_overrides.cs.md:826:PopBudgetRelax（POP	docs/history/Coefficients.p10_ai_silver_overrides.cs.md:830:PopBudgetRelax（POP	写した	18f19e0a5

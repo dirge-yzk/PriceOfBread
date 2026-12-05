@@ -1,0 +1,38 @@
+S16-38	82d8b2d79	1	0	if (c.RevoltMilitiaRaise > 0)
+S16-38	82d8b2d79	1	0	c.MilitiaCombatValue > 0
+S15-13	2048af4a9	1	0	double dmWar = -c.DynMandateWarWeight
+S15-17	41d0540c4	1	0	double mandateFloor =
+S15-22	eaeb218a4	1	0	double warDrain =
+S15-40	f426eb3ff	1	0	RevolutionAwakensNation(w, c)
+S15-40	f426eb3ff	1	0	Clamp01(v + c.RevolutionConsciousness
+S15-41	41d0540c4	1	0	double conscriptTerm = c.NationBuildConscript
+S15-41	41d0540c4	1	0	double crisisMult = 1.0
+S15-41	41d0540c4	1	0	double lawCeil = w.EducationLaw switch
+S15-41	41d0540c4	1	0	double ncDrive = c.NationBuildAccumRate
+S15-43	41d0540c4	1	0	static double CivicOpenness(
+S15-43	41d0540c4	1	0	double openness = CivicOpenness(w)
+S15-45	28ea73082	1	0	if (IsSeizure(target)) w.RuptureWindowQuarters
+S15-45	28ea73082	2	0	(int)c.RuptureWindowQuartersOnCrush)
+S15-45	28ea73082	1	0	if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--
+S15-45	656d63ab1	1	0	if (w.RuptureWindowQuarters > 0) return false
+S19-12	656d63ab1	1	0	internal static bool ProtectedLaw(
+S19-14	28ea73082	1	0	if (IsSeizure(target)) w.RuptureWindowQuarters
+S19-14	656d63ab1	1	0	if (w.RuptureWindowQuarters > 0) return false
+S19-23	656d63ab1	1	0	PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)
+S02-H002a	f7fa654ac	1	0	m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStoc
+S02-H004a	f7fa654ac	1	0	WarScareTension > c.RivalTensionThreshold
+S02-H004a	f7fa654ac	1	0	c.StockpilePanicWeight * scare
+S02-H004a	f7fa654ac	1	0	r.WarScareTension = warScareTensionNat
+S02-H004b	f7fa654ac	1	0	region.StockpileFactor(gi, coef)
+S10-H002d	3da984507	1	0	baseline * 0.3
+S11-H008a	656d63ab1	1	0	internal static bool ProtectedLaw
+S11-H008b	656d63ab1	1	0	World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation
+S11-H008c	656d63ab1	1	0	internal static double ReversalCostMul
+S12-H005b	60795d175	1	0	if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)
+S12-H006b	3dfeffdc1	1	0	if (c.JobPoolTemperature > 0)
+S12-H006d	47d6f1ab5	1	0	private static double UrbanHeadroom(
+S12-H006d	47d6f1ab5	4	1	return double.PositiveInfinity
+S12-H009	d79b4d9d2	1	0	if (coef.ServiceUnemployment > 0)
+S06-21	95121f9db	1	0	DevelopmentMemory > 0 && !indOff
+S03-26	95121f9db	1	0	coef.DevelopmentMemory > 0 && !indOff
+S03-32	e3493b74d	1	0	harvestMul *= ch[s.GoodId]

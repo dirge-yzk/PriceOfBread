@@ -15,7 +15,7 @@ public static class Privileges
     public static double EstateDegree(World w) => EstateDegreeFor(w.Bureaucracy);
     public static double EstateDegreeFor(BureaucracyLaw b) => b switch { BureaucracyLaw.Spoils => 1.0, BureaucracyLaw.MeritExam => 0.5, _ => 0.0 };
     public static double LandReformDegreeFor(ReformLevel lr) => lr switch { ReformLevel.None => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
-    public static double SeigneurialDegree(World w) => w.SerfEmancipation switch { ReformLevel.None => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
+    public static double SeigneurialDegree(World w) => LandReformDegreeFor(w.SerfEmancipation);
     public static double IntermediaryDegree(World w) => IntermediaryDegreeFor(w.Bureaucracy, w.LandReform);
     public static double IntermediaryDegreeFor(BureaucracyLaw b, ReformLevel lr) => System.Math.Max(EstateDegreeFor(b), LandReformDegreeFor(lr));
     public static double GuildDegree(World w) => w.Guild switch { GuildLaw.Full => 1.0, GuildLaw.Limited => 0.5, _ => 0.0 };
@@ -90,7 +90,7 @@ public static class Privileges
             {
                 double anger = c.PrivilegeStripMilitancy * Strength(w, c, k);
                 foreach (var p in w.AllPops()) if (HeldBy(k, p.ClassId) && !p.IsSoldier) p.Militancy = System.Math.Min(1.0, p.Militancy + anger);
-                w.LogAdd($"{w.Year} {Names[k]}の剥離＝受益層の怒り+{anger:F2}");
+                w.LogAdd(EventForm.PrivilegeStripped, w.Year, [EventRef.Scope(w.SelfPower)], Names[k], anger);
             }
             w.PrivilegeLastActive[k] = active;
             if (w.PrivilegeHeldYears[k] < 0) w.PrivilegeHeldYears[k] = active ? c.DominanceMatureYears : 0;

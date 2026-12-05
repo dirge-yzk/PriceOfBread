@@ -1,0 +1,10 @@
+ PriceOfBread.SimCore/Transport.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+G2 Failed
+G6 Passed
+G3 Passed
+G5 Failed
+G4n Failed
+G4 Failed
+G1 Passed
+G7 Failed

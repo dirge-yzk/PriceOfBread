@@ -89,51 +89,64 @@ public class PolicyPoliticsTests
         var w = sim.World; var c = w.Coef;
 
         p.Satisfaction = 0.95; p.LivingRef = 0.5;                      // 生活水準が参照点を上回る＝失望が負（体制への支持）
-        Assert.True(Politics.LivingWant(p, c) < 0, "前提が崩れた：失望が負になっていない（LivingRefWeight を確認）");
+        Assert.True(Politics.LivingWant(p) < 0, "前提が崩れた：失望が負になっていない（LivingRefWeight を確認）");
         Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));     // 下側＝0（負のまま下流のガードへ流さない）
 
         p.Satisfaction = 0.0; p.LivingRef = 1.0; c.WantWeight = 2.0;   // 失望が満額で重みが1超＝素の和は1を超える
-        Assert.True(c.WantWeight * Politics.LivingWant(p, c) > 1.0, "前提が崩れた：素の和が1を超えていない");
+        Assert.True(c.WantWeight * Politics.LivingWant(p) > 1.0, "前提が崩れた：素の和が1を超えていない");
         Assert.Equal(1.0, Politics.Discontent(w, c, p, coord, 0));     // 上側＝1
     }
 
     [Fact]
-    public void 不満度の物差しは既定で旧経路であり切替で法の隔たりを読む()   // 段1-3＝モードフラグ1本（既定0＝旧の政治的距離）
+    public void 不満度は既定で法の隔たりも物差しの切替も読まない_旧の経路の切替は対照()   // 段1-3＝モードフラグ1本（DiscontentLawGap 既定0）。(1398) c149sd 点火で既定の不満度は D＝Clamp01(W×Pos(R−s))＝声の項（法の隔たり）を読まない＝旧の番人を新しい規則へ書き換えた（㉜ の改め）
     {
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
-        Assert.Equal(0.0, new Coefficients().DiscontentLawGap);        // ★既定は旧経路（点火したら本アサートも直す＝表が休眠の一覧）
+        Assert.Equal(0.0, new Coefficients().DiscontentLawGap);
+        Assert.Equal(1.0, new Coefficients().SatReadersToDiscontent);  // ★既定は不満度の読み手＝D（(1398) で点火）
+        double living = System.Math.Clamp(c.WantWeight * Politics.LivingWant(p), 0, 1);
+        Assert.Equal(0.8 * 0.1, living, 12);                           // 手計算：0.8×失望 0.1
 
-        // 既定＝法の隔たりの引数を**一切読まない**（0でも1でも同じ値）＝4軸座標の距離のまま
+        // 既定＝物差しの切替（DiscontentLawGap）が 0 でも 1 でも、法の隔たりの引数が 0 でも 1 でも、生活の失望だけ
+        foreach (double lg in new[] { 0.0, 1.0 })
+        {
+            c.DiscontentLawGap = lg;
+            Assert.Equal(living, Politics.Discontent(w, c, p, coord, 0.0));
+            Assert.Equal(living, Politics.Discontent(w, c, p, coord, 1.0));
+        }
+
+        // 対照＝旧の経路（旗 0・焼き込みまで残る枝）：既定の物差しは隔たりの引数を読まず、切替で LawGap を読む＝この盤面は法の項に感度を持つ
+        c.SatReadersToDiscontent = 0; c.DiscontentLawGap = 0;
         Assert.Equal(Politics.Discontent(w, c, p, coord, 0.0), Politics.Discontent(w, c, p, coord, 1.0));
-
-        c.DiscontentLawGap = 1.0;                                      // 切替＝物差しだけが LawGap へ
+        c.DiscontentLawGap = 1.0;
         double zero = Politics.Discontent(w, c, p, coord, 0.0);
         double full = Politics.Discontent(w, c, p, coord, 1.0);
         Assert.True(full > zero, $"切替後も法の隔たりを読んでいない（{zero} ⇔ {full}）");
-        // 隔たり0＝生活の失望だけが残る（前2因子 wEdu×(1−発言権) は残したまま物差しだけが0になる）
-        Assert.Equal(System.Math.Clamp(c.WantWeight * Politics.LivingWant(p, c), 0, 1), zero);
+        Assert.Equal(living, zero);
     }
 
     [Fact]
-    public void 紙の参政権は不満度を宥めきれない()   // 1934拡張E5の是正が不満度側でも生きている（専制が選挙なしで参政権を発行しても満額は鎮まらない）
+    public void 紙の参政権は声の項を宥めきれない_既定の不満度は声を読まない()   // 1934拡張E5の是正（専制が選挙なしで参政権を発行しても満額は鎮まらない）。(1398) c149sd：既定の不満度は声の項を抜いた＝宥めの順は闘争度が読む声の項（DiscontentRaw の政治の項＝MilVoice と同じ PoliticalTerm）で見る（㉜ の改め）
     {
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
+        const double dist = 1.0;                                       // 政治の隔たりを固定（4軸距離の変化と混ぜない）
 
-        // ⚠政体は座標も動かすので、**同じ coord を渡して**発言権の実在だけを変える（4軸距離の変化と混ぜない）
+        // ⚠政体は座標も動かすので、**同じ距離を渡して**発言権の実在だけを変える
         w.Polity = Polity.Republic; w.SecretBallot = SecretBallotLaw.Secret;
-        double secret = Politics.Discontent(w, c, p, coord, 0);
+        double secret = Politics.DiscontentRaw(w, c, p, dist), dSecret = Politics.Discontent(w, c, p, coord, 0);
         w.SecretBallot = SecretBallotLaw.Open;
-        double open = Politics.Discontent(w, c, p, coord, 0);
+        double open = Politics.DiscontentRaw(w, c, p, dist), dOpen = Politics.Discontent(w, c, p, coord, 0);
         w.Polity = Polity.Absolutist;                                  // 非議会政体＝票はあるが選挙が実在しない
-        double paper = Politics.Discontent(w, c, p, coord, 0);
+        double paper = Politics.DiscontentRaw(w, c, p, dist), dPaper = Politics.Discontent(w, c, p, coord, 0);
 
         Assert.True(open > secret, $"公開投票が秘密投票より宥まっている（公開 {open} ≦ 秘密 {secret}）");
         Assert.True(paper > open, $"非議会政体の紙の参政権が公開投票より宥まっている（紙 {paper} ≦ 公開 {open}）");
         // ⚠非議会政体では投票法は**読まれない**（reality は政体で決まる）＝ここを「秘密なら宥まる」と書くと空洞の検査になる
         w.SecretBallot = SecretBallotLaw.Secret;
-        Assert.Equal(paper, Politics.Discontent(w, c, p, coord, 0));
+        Assert.Equal(paper, Politics.DiscontentRaw(w, c, p, dist));
+        // 既定の不満度（旗 1）は声を読まない＝3 つの盤面で同じ・生活の失望だけ（手計算 0.8×0.1）
+        Assert.Equal(0.8 * 0.1, dSecret, 12); Assert.Equal(dSecret, dOpen); Assert.Equal(dSecret, dPaper);
     }
 
     // ==== 満足度の母集団＝闘争度・不満度と同じ述語（2026-09-25）==========================================================
@@ -259,36 +272,37 @@ public class PolicyPoliticsTests
     private static (double Size, double MilSum) 参加の総和(World w)
     {
         double size = 0, mil = 0;
-        foreach (var cl in FactionSnapshot.ComputeClusters(w)) { size += cl.Size; mil += cl.MilSum; }
+        foreach (var cl in FactionSnapshot.ComputeClusters(w, false, null)) { size += cl.Size; mil += cl.MilSum; }
         return (size, mil);
     }
 
     [Fact]
     public void 段3_点火すると参加は重みになり閾値が消える()   // (b) 蜂起の門と「運動に数えられる下限」の取り違えの解消
     {
-        var (w, pop) = 参加の盤面(militancy: 0.30, drop: 0);   // 不満度0＝参加は闘争度そのもの
+        // (1398) c149sd：既定の参加は不満度 D だけ＝盤面は不満度 0.3（0.8×失望 0.375）・闘争度 0.3（旧の盤面〈不満度 0・闘争度 0.3〉は旧の規則の max に依った＝㉜ の改めで盤面を新しい規則へ）
+        var (w, pop) = 参加の盤面(militancy: 0.30, drop: 0.375);
         var (size, milSum) = 参加の総和(w);
         Assert.Equal(0.30 * pop, size, 6);      // 閾値の下でも**0.3人分**が運動に数えられる（旧は0人）
         Assert.Equal(0.30, milSum / size, 9);   // 参加加重の平均闘争度＝この腕では闘争度そのもの
     }
 
     [Fact]
-    public void 段3_参加は不満度で決まり闘争度が上書きする()   // (c) 裁定1＝動力は不満度・闘争度は上書き（max）
+    public void 段3_参加は不満度だけで決まり闘争度は上書きしない()   // (c) 旧の裁定1〈動力は不満度・闘争度は上書き（max）〉を (1371) c145rv の旗 SatReadersToDiscontent が〈参加は D だけ〉へ置き換え、(1398) c149sd で点火＝旧の番人を新しい規則へ書き換えた（㉜ の改め）
     {
         // 腕1＝生活が落ちた（失望0.4→不満度 0.8×0.4=0.32）が闘争度は低い（0.20）＝**不満度が参加を決める**
         var (w1, pop1) = 参加の盤面(militancy: 0.20, drop: 0.4);
         var p1 = w1.Regions[0].Pops[0];
         double d1 = Politics.Discontent(w1, w1.Coef, p1, PoliticalQuantities.DriftedPolityCoord(w1.Polity, w1.Suffrage, w1.Coef), 0);
-        Assert.True(d1 > 0.20, $"前提が崩れた：不満度が闘争度を上回っていない（{d1:F3}）");
+        Assert.Equal(0.8 * 0.4, d1, 12);                               // 手計算
         Assert.Equal(d1 * pop1, 参加の総和(w1).Size, 6);
 
-        // 腕2＝同じ盤面で闘争度だけを上げる（0.20→0.80）＝**闘争度が上書きする**（生活は1ミリも変えていない）
+        // 腕2＝同じ盤面で闘争度だけを上げる（0.20→0.80）＝**闘争度は上書きしない**（生活は1ミリも変えていない＝参加は腕1と同じ D）
         var (w2, pop2) = 参加の盤面(militancy: 0.80, drop: 0.4);
-        Assert.Equal(0.80 * pop2, 参加の総和(w2).Size, 6);
+        Assert.Equal(d1 * pop2, 参加の総和(w2).Size, 6);
 
-        // 記憶を持たない側＝盤面（参照点）を戻せば参加もその場で戻る（ストックなら戻らない）
+        // 記憶を持たない側＝盤面（参照点）を戻せば参加もその場で戻る（ストックなら戻らない）＝D 0＝参加 0（闘争度 0.20 は残っても数えない）
         foreach (var r in w1.Regions) foreach (var p in r.Pops) p.LivingRef = p.Satisfaction;
-        Assert.Equal(0.20 * pop1, 参加の総和(w1).Size, 6);
+        Assert.Equal(0.0, 参加の総和(w1).Size, 6);
     }
 
     [Fact]
@@ -300,7 +314,7 @@ public class PolicyPoliticsTests
             var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
             sim.Run(8);
             var w = sim.World; var c = w.Coef;
-            c.MilitancySpeed = 0; c.ConsciousnessSpeed = 0;
+            c.MilitancySpeed = FractionPerQuarter.FromQuarter(0); c.ConsciousnessSpeed = 0;
             c.UnionMobilization = 0;   // 改革派側の加算＝radical には入らないが、盤面の他の書き込みを増やさないため閉じる
             Assert.True(c.DesperationConsciousnessGate >= 1.0, "前提が崩れた：意識ゲートが休眠＝閉じる対象が無い");
             double sz = 0;
@@ -1203,12 +1217,18 @@ public class PolicyPoliticsTests
         Assert.Equal(0.0, after - before);   // Government.cs の闘争度の書き手は Grievance 1本（呼び手は §13 後退の怒りだけ）＝法の変更では1度も走らない
     }
 
-    [Fact]
-    public void 実税が重い世界ほど生活が苦しく闘争度が高い()   // (f) 裁定C3 の鎖の番人（実税→可処分所得→充足→生活苦→闘争度）
-        => TaxChainCheck();   // (687) の物差しのまま変えない
+    // ★(1310) c136tc 恒等（試験だけ・SimCore の差 0 行）：鎖の終わりの指標を闘争度から不満度へ（★(702) の物差しの直し・★(743) の ①〜④ の外と名乗る）。
+    //   古い裁定 C3 の〈生活苦→闘争度〉を推奨で上書きする形（作者 2026-11-20「全て推奨で」で推奨を採った）。理由（(1306)）：生活苦は闘争度に入らず不満度だけが持つ（Politics.cs の DiscontentTerms の生活の項）＝
+    //   旧の dMil>0 は WantWeight=0・LivingRefSpeed=1・WantWeight=−0.8 の突然変異でも緑のまま（鎖の最後の環を見ていない）。(a) 閾値つきの dDisc を採り、(b) 参加の述語の差>0 は闘争度の項が支配して同じ突然変異で緑のため採らない（紙の表は measurements/m1310_*）。
+    //   行の 2 本目＝投資の外挿の重み 0（K49 の形）の盤面でも同じ主張。
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 実税が重い世界ほど生活が苦しく不満度が高い(bool 外挿の重み0)   // (f) 裁定C3 の鎖の番人（実税→可処分所得→充足→生活苦→不満度）
+        => TaxChainCheck(外挿の重み0 ? 0.0 : (double?)null);
 
 
-    private static void TaxChainCheck()
+    internal static void TaxChainCheck(double? investExtrapolationWeight = null, System.Action<Coefficients>? tweak = null)
     {
         // ★盤面の直し（2026-10-01 段2A・主張は同じ）：充足と闘争度は60四半期目の1点ではなく**後半20四半期の平均**で比べる。
         //   人頭税の目標は35四半期ほどで効き始め（前半は軽税と重税で充足が同じ）、1点の値は四半期の揺れ（±0.02）に埋もれる＝段2A で発見していない財
@@ -1222,10 +1242,12 @@ public class PolicyPoliticsTests
         //   直し＝助走（20・60・100 四半期）の後に税を段差で入れ、直後 20 四半期の平均を 3 つの助走で足して比べる（差の合計）。軽税＝0・重税＝0.6（旧と同じ）。
         //   診断の数（重税−軽税の合計・実装ログ (327)）：新しい基数＝充足 −0.0034・闘争度 +0.0775／旧の基数＝充足 −0.0273・闘争度 +0.0189。向きは両方とも鎖のとおり。
         //   新しい基数では税→充足の差が約 1/8 に薄い【推】（納税は貯蓄で頭打ち〔Fiscal.cs の r_p〕で、窃盗の流れが消えた世界の大衆の貯蓄が薄いため・未検証）＝薄い差の向きの番人。
-        (double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass) Run(double pollTax, int warmup)
+        (double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass, double[] DiscByClass) Run(double pollTax, int warmup)
         {
             var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
             var w = sim.World;
+            if (investExtrapolationWeight is double iew) w.Coef.InvestExtrapolationWeight = iew;   // ★(1310) G2：K49 の形（既定 0）の盤面
+            tweak?.Invoke(w.Coef);   // ★(1310) 突然変異の台本（scripts/instruments/c136tc/C136Mut.cs）だけが渡す・試験の本体は渡さない
             w.Coef.AusterityStartDebt = new RatioToGdpYear(99);   // 緊縮の逆進フロアを隔離＝「選んだ税率」だけを対照にする（旧クリップが低税側を押し上げると対照が壊れる）
             // 開幕の国債（仏1783＝world.json の govDebt）を消す＝国債の流れを隔離（2026-09-30 (135)）：連合維持費を撤去した後は、軽税の世界が国債を払えず不履行
             //   （大衆の暴動・信用の凍結）へ・重税の世界は利子を資本家へ払う＝税の差でなく国債の差が充足を動かし、鎖の向きが逆に見えた（充足 0.1068→0.1084）。
@@ -1233,30 +1255,31 @@ public class PolicyPoliticsTests
             sim.Run(warmup);   // 税は入れない（同じ軌道＝2 つの世界はここまで 1 ビットも違わない）
             w.PollTax = pollTax; w.Policy.PollTaxTarget = pollTax;
             double satAvg = 0, milAvg = 0, paidAvg = 0, savAvg = 0; int k = 0;
-            var milC = new double[64]; var sizeC = new double[64];   // ★(687) 階級ごとの闘争度×規模と規模（20 四半期の和）＝構成を固定して差を取る材料
+            var milC = new double[64]; var sizeC = new double[64]; var discC = new double[64];   // ★(687) 階級ごとの闘争度×規模と規模（20 四半期の和）＝構成を固定して差を取る材料
             for (int q = 0; q < 20; q++)
             {
                 sim.Run(1);
+                var dCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, w.Coef); var dLawGap = w.Coef.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];   // ★(1310) 不満度は FactionSnapshot.DiscontentOf の入口（座標と法の隔たり）で取る
                 double sat = 0, mil = 0, size = 0, sav = 0;
-                foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
+                foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p, dCoord, dLawGap) * p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
                 satAvg += sat / System.Math.Max(1e-9, size); milAvg += mil / System.Math.Max(1e-9, size); paidAvg += w.LastTaxPollPerMonth.Value; savAvg += sav; k++;
             }
-            return (w.PollTax, satAvg / k, milAvg / k, paidAvg / k, savAvg / k, milC, sizeC);
+            return (w.PollTax, satAvg / k, milAvg / k, paidAvg / k, savAvg / k, milC, sizeC, discC);
         }
         // ★(687) 闘争度の差は〈軽税の世界の階級の規模〉で重みを固定して取る（階級ごとの平均の差の規模加重）。
         //   旧の差＝世界ごとの全体の平均の差は、階級の構成の違い（重税の世界で階級の人数が変わる）と、軽税の世界で既に闘争度が 1 近くに張り付く階級（都市の労働者）が混ざる。
         //   UrbanCapOff の点火で都市の労働者が増え（助走 60 では軽税の側でも 0.97）、全体の平均の差が構成の違いに隠れて 3 つの助走の合計 −0.0037 になった（診断：構成を固定した差は +0.0091・旗 0 では +0.135＝向きは鎖のとおりだが約 1/15 に薄い）。
-        static double FixedWeightMilDiff((double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass) light, (double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass) heavy)
+        static double FixedWeightMilDiff((double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass, double[] DiscByClass) light, (double Tax, double Sat, double Mil, double Paid, double MassSav, double[] MilByClass, double[] SizeByClass, double[] DiscByClass) heavy, bool disc = false)   // ★(1310) disc＝不満度の差（階級ごとの不満度×規模・重みは同じ式）
         {
-            double num = 0, den = 0;
+            double num = 0, den = 0; var lv = disc ? light.DiscByClass : light.MilByClass; var hv = disc ? heavy.DiscByClass : heavy.MilByClass;
             for (int c = 0; c < light.SizeByClass.Length; c++)
             {
                 if (!(light.SizeByClass[c] > 0) || !(heavy.SizeByClass[c] > 0)) continue;
-                num += light.SizeByClass[c] * (heavy.MilByClass[c] / heavy.SizeByClass[c] - light.MilByClass[c] / light.SizeByClass[c]); den += light.SizeByClass[c];
+                num += light.SizeByClass[c] * (hv[c] / heavy.SizeByClass[c] - lv[c] / light.SizeByClass[c]); den += light.SizeByClass[c];
             }
             return den > 0 ? num / den : 0.0;
         }
-        double dSat = 0, dMil = 0, dSav = 0; string diagSteps = "";
+        double dSat = 0, dMil = 0, dSav = 0, dDisc = 0; string diagSteps = "";
         for (int step = 0; step < 3; step++)   // 助走＝20・60・100 四半期（整数の配列は財の番号の直書きの番人に当たる＝足し算で書く）
         {
             int warmup = 20 + 40 * step;
@@ -1264,7 +1287,7 @@ public class PolicyPoliticsTests
             var heavy = Run(0.6, warmup);
             Assert.True(heavy.Tax > light.Tax + 0.1, $"前提が崩れた：税率が重くなっていない（{light.Tax:F3}→{heavy.Tax:F3}・助走 {warmup}）");
             Assert.True(heavy.Paid > light.Paid + 1.0, $"前提が崩れた：人頭税が実際に取れていない（月の徴収 {light.Paid:F1}→{heavy.Paid:F1}・助走 {warmup}）");   // ★(524) 反証役 sb bv 中#2：heavy.Tax は税率＝実際の徴収（LastTaxPollPerMonth）を前提に足した
-            dSat += heavy.Sat - light.Sat; dMil += FixedWeightMilDiff(light, heavy); diagSteps += $" [助走{warmup}: 充足{heavy.Sat - light.Sat:F4} 闘争度{FixedWeightMilDiff(light, heavy):F4}（全体の平均の差 {heavy.Mil - light.Mil:F4}） 貯蓄比{(heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav):F4}]";
+            dSat += heavy.Sat - light.Sat; dMil += FixedWeightMilDiff(light, heavy); dDisc += FixedWeightMilDiff(light, heavy, disc: true); diagSteps += $" [助走{warmup}: 充足{heavy.Sat - light.Sat:F4} 闘争度{FixedWeightMilDiff(light, heavy):F4}（全体の平均の差 {heavy.Mil - light.Mil:F4}） 貯蓄比{(heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav):F4}]";
             dSav += (heavy.MassSav - light.MassSav) / System.Math.Max(1e-9, light.MassSav);
         }
         // ★(524) 合流：鎖の中段を〈実税→可処分所得〉＝大衆の貯蓄の相対の差（3 つの助走の和）で見る形へ書き直した（結果を見た後の書き直し＝名乗る）。
@@ -1281,7 +1304,8 @@ public class PolicyPoliticsTests
         //   重税の充足の差が 3 つの助走の合計で +0.0020（旗 0 は 5 つの助走の診断で −0.0311）。闘争度の向きは強く残る（合計 +0.23／旗 0 は +0.13）＝鎖の末端（実税→闘争度）は生きている。
         //   充足の差は〈税が取りきれる余力〉に依る創発の大きさで、機構の有無ではない（テストの層＝機構と創発）。差は失敗の文言の数で見る。
         Assert.True(dSav < 0, $"重税なのに大衆の貯蓄が減らない（3 つの助走の相対の差の合計 {dSav:F4}・充足の差の合計 {dSat:F4}＝記録）＝C3の鎖（実税→可処分所得）が切れている");
-        Assert.True(dMil > 0, $"重税なのに闘争度が上がらない（3 つの助走の差の合計 {dMil:F4}）＝C3の鎖が切れている{diagSteps}");
+        // ★(1310) 鎖の終わりは不満度（闘争度の差 dMil は記録）。閾値 0.25 は AI の案・結果の後の閾値（Politics.cs の生活の項〈参照点が遅れて追う〉の観測の比 0.53〜0.55 の約半分・確証なし）。
+        Assert.True(dDisc > 0.25 * -dSat, $"重税なのに不満度が上がらない（3 つの助走の差の合計 {dDisc:F4}・充足の差 {dSat:F4}・闘争度の差 {dMil:F4}＝記録）＝C3の鎖（生活苦→不満度）が切れている{diagSteps}");
         Assert.True(dSat < 0, $"重税なのに充足が下がらない（3 つの助走の差の合計 {dSat:F4}）＝C3の鎖（可処分所得→充足）が切れている");   // ★(533) 強い形へ戻した（下の注）
     }
 
@@ -1849,6 +1873,37 @@ public class PolicyPoliticsTests
         }
     }
 
+    // 旧の式（(145) までの ComputeDemands の本体そのもの）
+    private static List<FactionSnapshot.Demand> Legacy(World w, int bloc, bool lawsOnly, bool absDecrease = false, PolicyAxis? only = null)
+    {
+        var list = new List<FactionSnapshot.Demand>();
+        foreach (var axis in FactionSnapshot.Axes)
+        {
+            if (axis == PolicyAxis.NationalizationAll) continue;
+            if (only is { } oa && axis != oa) continue;
+            if (lawsOnly && FactionSnapshot.IsInstantAxis(axis)) continue;
+            var (trad, modern, mass, _) = PolicyPreferences.Stance(w, axis, increasing: true);
+            double prefInc = bloc == 0 ? trad : bloc == 1 ? modern : mass;
+            bool increase = prefInc >= 0;
+            double strength = Math.Abs(prefInc);
+            // (558) 農奴解放・土地改革の旧支配層の減らす向きの強さは進める向きの符号反転でなく、減らす向きの Stance の成分（Pref(…, false)×(−1)）が持つ。
+            // 他の軸では減らす向きの成分の絶対値＝進める向きの成分の絶対値（Pref×sign の定義）なので、この読みは旧の式と同じ列を返す。
+            if (!increase)
+            {
+                var (tDec, mDec, sDec, _) = PolicyPreferences.Stance(w, axis, increasing: false);
+                double dec = bloc == 0 ? tDec : bloc == 1 ? mDec : sDec;
+                // (1329) 減らす向きの強さ＝望む段にいる（減らす向きの成分が負）なら 0＝max(0,·)。旧の写しは |·| で、段に依る軸（参政権の近代エリート・相続・本位の銀）の望む段で食い違う。DirectionAware の旧支配層は |·| のまま（エンジンの AxisScore と同じ分け方）。
+                strength = absDecrease || PolicyPreferences.DirectionAware(w, axis, bloc) ? Math.Abs(dec) : Math.Max(0, dec);
+            }
+            double score = strength * FactionSnapshot.Headroom(w, axis, increase);
+            score /= 1.0 + PolicyPreferences.OpposingPower(w, axis, increase, PolicyPreferences.Build(w));
+            if (score > FactionSnapshot.MinDemandScore) list.Add(new FactionSnapshot.Demand(axis, increase, score));
+        }
+        list.Sort((x, y) => { int cmp = y.Score.CompareTo(x.Score); return cmp != 0 ? cmp : x.Axis.CompareTo(y.Axis); });
+        if (list.Count > FactionSnapshot.TopK) list.RemoveRange(FactionSnapshot.TopK, list.Count - FactionSnapshot.TopK);
+        return list;
+    }
+
     /// <summary>★立場の土台を分け合う読み口（2026-10-01 (146) 計算量の予算・恒等）：要求の順位（<see cref="FactionSnapshot.ComputeDemands"/>＝
     /// <see cref="PolicyPreferences.Build"/> を1回・自分のブロックの選好だけを読む）は、旧の式（軸ごとに Stance の成分・小営業の立場・反対の力を
     /// 呼ぶたびに Build して照会して並べる）と同じ列を返す。
@@ -1862,33 +1917,6 @@ public class PolicyPoliticsTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new UtilityAgent());
         sim.Run(40);
         var w = sim.World;
-        // 旧の式（(145) までの ComputeDemands の本体そのもの）
-        static List<FactionSnapshot.Demand> Legacy(World w, int bloc, bool lawsOnly)
-        {
-            var list = new List<FactionSnapshot.Demand>();
-            foreach (var axis in FactionSnapshot.Axes)
-            {
-                if (axis == PolicyAxis.NationalizationAll) continue;
-                if (lawsOnly && FactionSnapshot.IsInstantAxis(axis)) continue;
-                var (trad, modern, mass, _) = PolicyPreferences.Stance(w, axis, increasing: true);
-                double prefInc = bloc == 0 ? trad : bloc == 1 ? modern : mass;
-                bool increase = prefInc >= 0;
-                double strength = Math.Abs(prefInc);
-                // (558) 農奴解放・土地改革の旧支配層の減らす向きの強さは進める向きの符号反転でなく、減らす向きの Stance の成分（Pref(…, false)×(−1)）が持つ。
-                // 他の軸では減らす向きの成分の絶対値＝進める向きの成分の絶対値（Pref×sign の定義）なので、この読みは旧の式と同じ列を返す。
-                if (!increase)
-                {
-                    var (tDec, mDec, sDec, _) = PolicyPreferences.Stance(w, axis, increasing: false);
-                    strength = Math.Abs(bloc == 0 ? tDec : bloc == 1 ? mDec : sDec);
-                }
-                double score = strength * FactionSnapshot.Headroom(w, axis, increase);
-                score /= 1.0 + PolicyPreferences.OpposingPower(w, axis, increase, PolicyPreferences.Build(w));
-                if (score > FactionSnapshot.MinDemandScore) list.Add(new FactionSnapshot.Demand(axis, increase, score));
-            }
-            list.Sort((x, y) => { int cmp = y.Score.CompareTo(x.Score); return cmp != 0 ? cmp : x.Axis.CompareTo(y.Axis); });
-            if (list.Count > FactionSnapshot.TopK) list.RemoveRange(FactionSnapshot.TopK, list.Count - FactionSnapshot.TopK);
-            return list;
-        }
         int filled = 0, legislatures = 0;
         void Check()
         {
@@ -1906,5 +1934,27 @@ public class PolicyPoliticsTests
         Check();
         Assert.True(legislatures >= 1, "前提が崩れた：議会のある盤面を1度も通っていない（議会の項を通らない）");
         Assert.True(filled >= 8, $"前提が崩れた：要求の立つブロックが {filled}（比べる中身が無い）");
+    }
+
+    /// <summary>(1329) 旧の写し Legacy の減らす向きの強さは max(0,·)（エンジンの AxisScore と同じ）。段に依る軸（参政権の近代エリート）の望む段（Census＝進める向きを望まず、1 段下からの上げも望まない）で
+    /// |·| の写しは強さ 1 の要求を立てるがエンジンは立てない＝|·| の写しは赤になる盤面を置く（突然変異＝Legacy の max を |·| へ戻す）。</summary>
+    [Fact]
+    public void 旧の写しの減らす向きは望む段で0でありabsの写しは食い違う盤面がある()
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new UtilityAgent());
+        sim.Run(4);
+        var w = sim.World;
+        w.Suffrage = Suffrage.Census;
+        var e = PolicyPreferences.Build(w);
+        Assert.True(PolicyPreferences.Pref(PolicyAxis.Suffrage, 1, e, w) < 0, "前提：近代エリートは進める向きを望まない");
+        Assert.True(PolicyPreferences.Pref(PolicyAxis.Suffrage, 1, e, w, false) > 0, "前提：1 段下からの上げは望む＝後退も望まない");
+        Assert.True(w.Coef.LawPrefSinglePeaked > 0, "前提：旗 LawPrefSinglePeaked 1");
+        double engine = FactionSnapshot.AxisScore(w, PolicyAxis.Suffrage, 1, e, out bool inc);
+        Assert.False(inc);
+        Assert.True(engine <= FactionSnapshot.MinDemandScore, "エンジン：望む段の減らす向きは要求を立てない");
+        Assert.Empty(Legacy(w, 1, false, only: PolicyAxis.Suffrage));
+        Assert.Single(Legacy(w, 1, false, absDecrease: true, only: PolicyAxis.Suffrage));   // 対照：|·| の写しは強さ 1 の要求を立てる＝突然変異で赤になる盤面
+        foreach (bool lawsOnly in new[] { false, true })
+            Assert.Equal(Legacy(w, 1, lawsOnly), FactionSnapshot.ComputeDemands(w, 1, lawsOnly));
     }
 }

@@ -1,0 +1,7 @@
+行ID	旧の錨	新の錨（9c2b4c61a の grep）
+S02-H002c	MarketFlow.cs:257:double eD = demandRaw * System.Math.Pow(dev, -e)	MarketFlow.cs:262:double eD = demandRaw * DetMath.Pow(dev, -e)
+S02-H006b	MarketFlow.cs:360:double p = rp * System.Math.Exp(L * (t + eh))	MarketFlow.cs:365:double p = rp * DetMath.Exp(L * (t + eh))
+S02-H011b	MarketFlow.cs:42:double lnFloorWage = -System.Math.Log(coef.WageClampMin)	MarketFlow.cs:42:double lnFloorWage = -DetMath.Log(coef.WageClampMin)
+S01-H004d	Discovery.cs:690:System.Math.Log(ratio)	Discovery.cs:655:DetMath.Log(ratio)
+S01-H007b	Discovery.cs:923:s = x > 1.0 ? System.Math.Log(x) : 0	Discovery.cs:868:s = x > 1.0 ? DetMath.Log(x) : 0
+S12-H006b	Meritocracy.cs:389:share[i] = Math.Exp(	Meritocracy.cs:384:share[i] = DetMath.Exp(

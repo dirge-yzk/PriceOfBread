@@ -13,7 +13,7 @@ namespace PriceOfBread.Tests;
 [Collection("Instruments")]
 public class TradeInstrumentTests
 {
-    private static MultiNationSim Make(bool still = false) => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], 1789UL, still ? null : _ => new UtilityAgent());   // still＝AI を置かない（関税を盤面で固定する試験）
+    private static MultiNationSim Make(bool still = false, ulong seed = 1789UL) => new([NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain(), NationConfig.Austria()], seed, still ? null : _ => new UtilityAgent());   // still＝AI を置かない（関税を盤面で固定する試験）
     private const ulong Seed = 1789UL;
 
     private sealed class Tab
@@ -23,27 +23,27 @@ public class TradeInstrumentTests
         public double D(string[] r, string n) { var s = r[I(n)]; return s == "nan" ? double.NaN : double.Parse(s, System.Globalization.CultureInfo.InvariantCulture); }
         public string S(string[] r, string n) => r[I(n)];
     }
-    private static Tab Read(string dir, string kind)
+    private static Tab Read(string dir, string kind, ulong seed = Seed)
     {
-        var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"{kind}_s{Seed}.tsv"));
+        var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"{kind}_s{seed}.tsv"));
         return new Tab { H = lines[0].Split('\t'), R = lines.Skip(1).Select(l => l.Split('\t')).ToList() };
     }
 
     /// <summary>quarters 四半期回す（q%4==3 の四半期の終わりごとに afterQuarterEnd）。年ごとに調べる（NgEveryYears＝1）。</summary>
-    private static (string dir, MultiNationSim sim, Action restore) Run(int quarters, Action<MultiNationSim>? before = null, Action<MultiNationSim, int>? afterStep = null, bool instrumentsOn = true, bool still = false, int every = 1)
+    private static (string dir, MultiNationSim sim, Action restore) Run(int quarters, Action<MultiNationSim>? before = null, Action<MultiNationSim, int>? afterStep = null, bool instrumentsOn = true, bool still = false, int every = 1, ulong seed = Seed)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_tg_" + Guid.NewGuid().ToString("N"));
         if (instrumentsOn) Instruments.Configure(dir, "*"); else Instruments.Configure(null, null);
         int every0 = Instruments.NgEveryYears; Instruments.NgEveryYears = every;
-        var sim = Make(still);
+        var sim = Make(still, seed);
         foreach (var n in sim.Nations) n.World.Coef.CivilWarLandslideRatio = 0;
         sim.DiplomacyFrozen = true;
         before?.Invoke(sim);
-        if (instrumentsOn) Instruments.Phase(sim, Seed, "open");
+        if (instrumentsOn) Instruments.Phase(sim, seed, "open");
         sim.StartWarmup();
-        if (instrumentsOn) Instruments.Phase(sim, Seed, "warm");
+        if (instrumentsOn) Instruments.Phase(sim, seed, "warm");
         before?.Invoke(sim);
-        try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); afterStep?.Invoke(sim, q); if (instrumentsOn) Instruments.Quarter(sim, Seed, q); before?.Invoke(sim); } }
+        try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); afterStep?.Invoke(sim, q); if (instrumentsOn) Instruments.Quarter(sim, seed, q); before?.Invoke(sim); } }
         finally { if (instrumentsOn) Instruments.Close(sim); }
         return (dir, sim, () => { Instruments.NgEveryYears = every0; Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } });
     }
@@ -120,20 +120,25 @@ public class TradeInstrumentTests
     }
 
     /// <summary>G4：量×平均の値段と額の桁（単位の取り違えを拾う）。</summary>
+    // (1525) c170vd ㊴〈軌道に依る前提〉：この盤面の中央値は 7 種の平均で 3.00（種 1789〜1795・旗 DepositInitFromCapacity 0 と 1 の両方）＝閾値 3 が分布の真ん中にあり種で半々に赤。
+    //   盤面の種だけを旗 0 と旗 1 の両方で前提が成り立つ 1795 へ（2.427・2.510）。Assert の文と閾値は変えない（measurements/m1525_20261202_prereg_vd.txt §13・g4_seeds.txt＝枝 c170vd）。
+    //   (1530) c171vd：1 回目の直し ecbe56171 の試験の差分を写した（旗 0・旗 1 とも緑・種 1789 へ戻すと赤＝measurements/m1530_20261202/g4_fix.txt）。
+    private const ulong G4Seed = 1795UL;
     [Fact]
     public void G4_越境の量と平均の値段の積は額と10倍以内()
     {
-        var (dir, sim, restore) = Run(24);
+        var (dir, sim, restore) = Run(24, seed: G4Seed);
         try
         {
-            var t = Read(dir, "nationgood"); var ratios = new List<double>();
+            var t = Read(dir, "nationgood", G4Seed); var ratios = new List<double>(); var goods = new HashSet<string>();
             foreach (var r in t.R)
             {
                 double q = t.D(r, "crossImportQty"), p = t.D(r, "priceMeanGold"), v = t.D(r, "crossImportValue");
                 if (!(q > 0) || !(v > 0) || !(p > 0)) continue;
-                ratios.Add(q * p / v);
+                ratios.Add(q * p / v); goods.Add(t.S(r, "good"));
             }
             ratios.Sort(); int n = ratios.Count;
+            Assert.True(goods.Count >= 30, "対照：正の行の財が 30 以上ある（種 1795 で 64〜65・種 1789 で 62）（" + goods.Count + "）");
             Assert.True(n >= 80, "対照：正の行が 80 以上ある（盤面 24 四半期で 159・(1185) c118hc で 8→80＝盤面が痩せて閾値だけ通る穴を塞ぐ）（" + n + "）");
             // 行ごとの比は州の平均の値段と売り手の積出し価格の差で外れる行がある（試験の盤面で 25.6 倍の行が 1 本・結果を見た後の形＝事前登録の追記）＝単位の取り違えは全行を同じ向きにずらす
             // （量の代わりに額を積むと比は値段そのもの＝中央値 10 超）。中央値が 0.3〜3 と、7 割以上の行が 10 倍以内で見る。

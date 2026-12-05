@@ -1,0 +1,9 @@
+(1540) c172ry を保留（merge しない）＝(1542) 合流で外した。
+枝の頭：origin/c172ry 80b947329（80b9473295d1b573c2bcbd54193cd2d0d31786ce）・出発 d0b565c855c1・12 コミット。
+当たった物：試験（反証役 v の〈中〜高〉が晴れない）。合流は線のコードと試験を直さない＝線ごと外した。
+- 中〜高：LordstatD1aTests の D1a_1〜3 は lordstat_s を読まない機構の試験（Privileges の閉じた数・旗 0 の Pref のビット一致・PopWindow の窓）で、表と一緒に消えた＝★(743)（機構の Assert を消さない）に当たる。
+- 中：ScalarDeletionTests の復活止めの Assert.Null 2 本（UtilityAgent.EffectiveIndCeiling・IndustrializationCeiling）が modsig の行と一緒に消えた。
+- 中：係数 TransportRevolutionMax を計画（次の波）より先に消した（c52928c0b）・その後にフルスイートを回していない・試験の直しと SimCore の変更が 1 コミット（㊴）。失敗 0 のフルスイートが 1 回も無い（3348 本のうち失敗 6）。
+- 中：事前登録 [2] の〈動詞の grep の追記を削除の前のコミットに〉が無い・許可表の件数の予言が無い（㉑）。
+- 中：r5 と 3 か所で衝突（Factions.cs:83・Ideology.cs:28〜29・Coefficients.p06:80）。
+次に入れる形（推奨）：線の担当が D1a_1〜3 と Assert.Null 2 本を戻し（試験だけのコミット）、TransportRevolutionMax の行を戻し、先端の木でフルスイート（失敗 0）を回してから、次の合流で入れる。宣言は --removed-tables の 36 表・--tests-delta は戻した後の数。

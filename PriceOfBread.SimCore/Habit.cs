@@ -1,6 +1,6 @@
 ﻿namespace PriceOfBread.SimCore;
 
-public readonly record struct HabitProfile(bool Forms, double Growth, double Decay, double Cap, double LaborPenalty, double MiseryScale, bool Logistic = false)
+public readonly record struct HabitProfile(bool Forms, double Growth, double Decay, double Cap, double LaborPenalty, double MiseryScale)
 {
     public bool Active => Forms && Growth > 0;
 }
@@ -9,14 +9,14 @@ public static class Habit
 {
     public static HabitProfile Of(Coefficients c, int goodId) =>
         goodId == c.OpiumGoodId
-            ? new HabitProfile(true, c.OpiumAddictionGrowth, c.OpiumAddictionDecay, c.OpiumAddictionCap, c.OpiumLaborPenalty, c.OpiumMiseryScale, c.OpiumAddictionLogistic > 0)
+            ? new HabitProfile(true, c.OpiumAddictionGrowth, c.OpiumAddictionDecay, c.OpiumAddictionCap, c.OpiumLaborPenalty, c.OpiumMiseryScale)
             : default;
 
     public static double StockOf(Region region, in HabitProfile h) => h.Forms ? region.OpiumAddiction : 0;
 
     public static double NextStock(in HabitProfile h, double stock, double perCapita) =>
-        PoliticalQuantities.ClampOr(h.Logistic ? stock + h.Growth * perCapita * (1 - stock / h.Cap) - h.Decay * stock
-                                               : stock + h.Growth * perCapita - h.Decay * stock, 0, h.Cap, 0);
+        PoliticalQuantities.ClampOr(stock + h.Growth * perCapita * (1 - stock / h.Cap) - h.Decay * stock,
+                                    0, h.Cap, 0);
 
     public static double LaborFactor(Coefficients c, Region region)
     {

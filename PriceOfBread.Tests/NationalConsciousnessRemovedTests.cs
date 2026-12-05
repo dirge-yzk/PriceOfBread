@@ -75,7 +75,7 @@ public class NationalConsciousnessRemovedTests
         var w = sim.World;
         w.Legitimacy = 0.4;
         foreach (var p in w.AllPops()) { p.Militancy = 0.2; p.Consciousness = 0.3; }
-        Politics.ExecuteRegimeChange(w, w.Coef, Polity.Republic, violent: true);
+        Politics.ExecuteRegimeChange(w, w.Coef, Polity.Republic);
         double mil = 0, con = 0;
         foreach (var p in w.AllPops()) { mil += p.Militancy * p.Size; con += p.Consciousness * p.Size; }
         return [w.Legitimacy, mil, con, (double)(int)w.Polity];

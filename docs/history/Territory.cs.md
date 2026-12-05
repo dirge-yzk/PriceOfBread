@@ -201,6 +201,7 @@
 ````
 
 ## L189-202 W 直後 `internal static double AbsorbCap(Region? r, Coefficients c)`
+（(1455) c157hb で AbsorbCap を削除＝ha (1436)・ha2 (1443) の焼き込み。受け入れの能力は Territory.AbsorbFoodHousing〔(食×住居)^指数〕、土地は空きの量 Territory.ReceiveRoom が読む。旗 ReceiveCapByRoom・JobRoomSaturating・CrossBorderCapByRoom も同じ線で削除。）
 ````
 /// <summary>★受入能力（2026-08-12・作者裁定③「移民が殺到→移民求心力が落ちる→適切な水準に落ち着く」）。
 ///

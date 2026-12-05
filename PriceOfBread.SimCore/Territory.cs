@@ -5,6 +5,37 @@ public static class Territory
     private const double MaxMigrationFraction = 0.2;
     internal const double OpportunityFactorFloor = 0.1;
 
+    /// <summary>(1575) S10-048 国ごとの州の間の距離の表（州の並び×州の並び・まだ求めていない組は NaN）。州の並びが変われば作り直す。
+    /// 国（World）に弱く結び付けて持つ＝セーブに載らない・ロードの後は作り直す。値は Geo.DistanceKm の同じ式。</summary>
+    internal sealed class RegionKmTable
+    {
+        internal Region[] Regs = [];
+        internal double[] Km = [];
+    }
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, RegionKmTable> KmTables = new();
+
+    internal static RegionKmTable KmTableFor(World w, List<Region> active)
+    {
+        var t = KmTables.GetValue(w, static _ => new RegionKmTable());
+        bool same = t.Regs.Length == active.Count;
+        for (int i = 0; same && i < active.Count; i++) same = ReferenceEquals(t.Regs[i], active[i]);
+        if (!same)
+        {
+            int k = active.Count;
+            t.Regs = active.ToArray();
+            t.Km = new double[k * k];
+            System.Array.Fill(t.Km, double.NaN);
+        }
+        return t;
+    }
+
+    internal static double PairKm(RegionKmTable t, int s, int d, double[] lat, double[] lon)
+    {
+        ref double slot = ref t.Km[s * t.Regs.Length + d];
+        if (double.IsNaN(slot)) slot = Geo.DistanceKm(lat[s], lon[s], lat[d], lon[d]);
+        return slot;
+    }
+
     public static void Step(World w, Coefficients c)
     {
         var active = new List<Region>();
@@ -12,19 +43,20 @@ public static class Territory
         int k = active.Count;
         if (k < 2) return;
 
-        var opp = new double[k]; var stay = new double[k]; var lat = new double[k]; var lon = new double[k]; var classes = new int[k];
+        var opp = new double[k]; var dv = new double[k]; var stay = new double[k]; var lat = new double[k]; var lon = new double[k]; var classes = new int[k];
         for (int i = 0; i < k; i++)
         {
             var r = active[i];
             opp[i] = OppChecked(r, c);
-            stay[i] = opp[i] * Holding(r, c);
+            dv[i] = c.DestFoodSymmetric > 0 ? MoveValue(r, opp[i]) : opp[i];   // (1349) 旗 DestFoodSymmetric 1＝行き先の値打ちに残る値打ちと同じ食の充足（MoveValue）・0＝機会のまま
+            stay[i] = c.DomesticStayFoodFill > 0 ? StayValue(r, opp[i], c) : opp[i] * Holding(r, c);   // (1335) 旗 DomesticStayFoodFill 1＝越境と同じ残る値打ち（StayValue）・0＝食の項なし
             (lat[i], lon[i]) = Places.Coord(r.Name);
             foreach (var p in r.Pops) if (!p.IsSoldier) classes[i] |= 1 << p.ClassId;
         }
+        var kmT = KmTableFor(w, active);   // (1575) S10-048 州の間の距離は国ごとの表から引く（州の並びが変われば作り直す）
         var plan = new List<(int S, int D, double F)>();
         var inflow = new double[k];
         var gap = new double[k];
-        double tech = w.WorldTechLevel;
         var size0 = new double[k][];
         long seenPairs = 0;
         for (int s = 0; s < k; s++)
@@ -35,11 +67,11 @@ public static class Territory
             for (int d = 0; d < k; d++)
             {
                 gap[d] = 0;
-                if (d == s || !double.IsFinite(opp[d])) continue;
-                double g = opp[d] - stay[s] - c.TransportFriction;
+                if (d == s || !double.IsFinite(dv[d])) continue;
+                double g = dv[d] - stay[s] - c.TransportFriction;
                 if (!(g > 0)) continue;
-                double km = Geo.DistanceKm(lat[s], lon[s], lat[d], lon[d]);
-                g -= EntryFrictionTerm(km, tech, c);
+                double km = PairKm(kmT, s, d, lat, lon);   // (1575) S10-048
+                g -= EntryFrictionTerm(km, c);
                 if (!(g > 0)) continue;
                 gap[d] = g; wSum += g;
                 if (g > gMax) gMax = g;
@@ -66,11 +98,11 @@ public static class Territory
         }
     }
 
-    internal static double MigrationDecay(double km, double worldTech, Coefficients c)
-        => c.MigrationDistanceScale > 0 ? 1.0 / (1.0 + km / (c.MigrationDistanceScale * c.EraFactor(worldTech, c.EraMigrationScale))) : 1.0;
+    internal static double MigrationDecay(double km, Coefficients c)
+        => c.MigrationDistanceScale > 0 ? 1.0 / (1.0 + km / c.MigrationDistanceScale) : 1.0;   // (1408) 項 6：時代の伸縮の因子 EraFactor（常に 1.0）を外した
 
-    internal static double EntryFrictionTerm(double km, double worldTech, Coefficients c)
-        => c.MigrationDistanceScale > 0 ? c.TransportFriction * km / (c.MigrationDistanceScale * c.EraFactor(worldTech, c.EraMigrationScale)) : 0.0;
+    internal static double EntryFrictionTerm(double km, Coefficients c)
+        => c.MigrationDistanceScale > 0 ? c.TransportFriction * km / c.MigrationDistanceScale : 0.0;
 
     private static double Movable(Region src, int dstClasses)
     {
@@ -82,7 +114,7 @@ public static class Territory
 
     private static double ReceiveScale(Region dst, double planned, Coefficients c)
     {
-        double cap = (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * dst.SumPopulation() * AbsorbCap(dst, c)).Value;
+        double cap = (Calendar.PerQuarterToPerMonth(c.ImmigrationReceiveCapPerQuarter) * ReceiveRoom(dst, c) * AbsorbFoodHousing(dst, c)).Value;   // 行き先の空き×率×(食×住居)^指数
         return planned <= cap ? 1.0 : cap > 0 ? cap / planned : 0.0;
     }
 
@@ -111,22 +143,60 @@ public static class Territory
     {
         if (r.ArableLand >= 1e8) return 1.0;
         double ratio = r.ArableLand / Math.Max(1.0, ruralLabor);
-        return Math.Min(1.0, Math.Pow(ratio, c.LandDiminishExponent));
+        return Math.Min(1.0, DetMath.Pow(ratio, c.LandDiminishExponent));
     }
 
     internal static double Holding(Region r, Coefficients c)
     {
         if (r.ArableLand >= 1e8) return 1.0;
         double ratio = r.ArableLand / Math.Max(1.0, r.SumRuralPopulation());
-        return Math.Pow(Math.Max(1.0, ratio), c.LandDiminishExponent);
+        return DetMath.Pow(Math.Max(1.0, ratio), c.LandDiminishExponent);
     }
 
-    internal static double AbsorbCap(Region? r, Coefficients c)
+    /// <summary>(1335) c140hf：出る州の残る値打ち＝機会×残る人の土地の持ち分×食の充足（越境の送出 MultiNationSim.StepMigration と国内の Step〔旗 DomesticStayFoodFill 1〕が呼ぶ 1 本）。</summary>
+    internal static double StayValue(Region r, Coefficients c) => StayValue(r, Opportunity(r, c), c);
+
+    internal static double StayValue(Region r, double opportunity, Coefficients c) => opportunity * Holding(r, c) * r.FoodFill;
+
+    /// <summary>(1349) c142ds：行き先の値打ち＝機会×食の充足（残る値打ち StayValue と同じ食の項・持ち分は掛けない）。国内の Step と越境の MultiNationSim.MigrateBetweenNations が旗 DestFoodSymmetric 1 で呼ぶ 1 本。</summary>
+    internal static double MoveValue(Region r, double opportunity) => opportunity * r.FoodFill;
+
+    /// <summary>(1436) c154ha：受け入れの上限の〈量〉＝行き先の空き（千人）＝農村の空き max(0, 耕地−農村)＋職の空き。耕地 ≥1e8 は土地の制約なし（LandFactor と同じ切り）。
+    /// 国内（ReceiveScale）と越境（CrossBorderRecvCap）が呼ぶ 1 本。</summary>
+    internal static double ReceiveRoom(Region r, Coefficients c)
+        => (r.ArableLand >= 1e8 ? r.ArableLand : Math.Max(0.0, r.ArableLand - r.SumRuralPopulation())) + JobRoom(r, c);
+
+    /// <summary>(1449) 越境の 1 州の受け入れの上限（千人/四半期）＝率×行き先の空き×法の率×(食×住居)^指数（国内の ReceiveScale と同じ空きと同じ (食×住居)^指数・(1443)）。
+    /// 読み手＝MultiNationSim.MigrateBetweenNations（州の上限）と SelfPlay の移民制限法の締める段の目標（法の率 1 の上限の州の和・(1458)）。</summary>
+    internal static double CrossBorderRecvCap(Region r, Coefficients c, double lawCap)
     {
-        if (r is null || !(c.ImmigrationAbsorbExponent > 0)) return 1.0;
-        double slack = PoliticalQuantities.Clamp01(r.FoodFill) * PoliticalQuantities.Clamp01(r.HousingFill) * LandFactor(r, r.SumRuralPopulation(), c);
+        double capRate = c.ImmigrationReceiveCapPerQuarter.Value;
+        return capRate * ReceiveRoom(r, c) * lawCap * AbsorbFoodHousing(r, c);
+    }
+
+    /// <summary>(1436) 職の空き（千人）＝一般の労働の市場の前の清算の足りない量（LastShortage・労働の単位）を頭数へ換えた物。
+    /// ＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数・(1443)）。</summary>
+    internal static double JobRoom(Region r, Coefficients c)
+    {
+        if (Catalog.LaborId >= r.Markets.Length) return 0.0;
+        double shortage = r.Markets[Catalog.LaborId].LastShortage;
+        if (!(shortage > 0)) return 0.0;
+        double heads = 0, output = 0;
+        foreach (var s in r.Producers)
+        {
+            if (s.GoodId != Catalog.LaborId || s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count) continue;
+            heads += r.Pops[s.LaborPopIndex].Size; output += s.Output;
+        }
+        return heads * shortage / (output + shortage);   // (1443) 不足＞0＝分母は正
+    }
+
+    /// <summary>(1436) 受け入れの能力＝(食×住居)^指数（土地は空きの量 ReceiveRoom が読む＝同じ原因を 2 回読まない）。</summary>
+    internal static double AbsorbFoodHousing(Region r, Coefficients c)
+    {
+        if (!(c.ImmigrationAbsorbExponent > 0)) return 1.0;
+        double slack = PoliticalQuantities.Clamp01(r.FoodFill) * PoliticalQuantities.Clamp01(r.HousingFill);
         if (!(slack > 0)) return 0;
-        return Math.Pow(slack, c.ImmigrationAbsorbExponent);
+        return DetMath.Pow(slack, c.ImmigrationAbsorbExponent);
     }
 
     private static void MoveRegion(Region src, Region dst, double fraction, double[] size0, Coefficients c)
@@ -190,7 +260,7 @@ public static class Territory
         MoneyStock S = r.SumSavings(), D = default; double P = r.SumPopulation();
         foreach (var p in r.Pops) D += p.Debt;
         MoneyStock B = S - D;
-        double sh = Transport.RegionShare(Transport.ShareBasis(from, from.Coef), r);
+        double sh = Transport.RegionShare(Transport.ShareBasis(from), r);
         if (!(sh > 0)) sh = 0;
         double rail = Transport.TakeRailForMove(from, r, sh);
         double ship = from.ShipCapacity * sh;
@@ -210,7 +280,7 @@ public static class Territory
         }
         from.CumulativeTradeFlow -= B; from.PopulationDelta -= P;
         if (Instruments.On) Instruments.InheritIntentBefore(from, r, how);
-        foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.StateUnits(pr, from.Coef)); pr.FrozenLandRentPerMonth = null; }
+        foreach (var pr in r.Producers) { pr.StateTarget = DroppedStateTarget(pr.StateTarget, World.StateUnits(pr, from.Coef, r.SlotsPlaced)); pr.FrozenLandRentPerMonth = null; }
         if (Instruments.On) Instruments.InheritIntentAfter(from, r);
         MoneyStock Din = D, Bin = B;
         if (to is not null && to.FxRate != from.FxRate)
@@ -229,7 +299,7 @@ public static class Territory
             to.CumulativeTradeFlow += Bin; to.PopulationDelta += P;
             Transport.Receive(to, rail, ship, from.ShipSteamShare.Value);
         }
-        if (wasCapital && NextCapital(from) is { } cap) from.SetCapital(cap);
+        if (wasCapital) { var cap = NextCapital(from); Instruments.CapColPickIfOn(from); if (cap is not null) from.SetCapital(cap); Instruments.CapColSetIfOn(from); }   // (1304) c135nc capcol_s の受け口
         bool backToColony = how == Rehoming.Returned && r.TierInParent == RegionTier.Colonial && r.Tier != RegionTier.Colonial;
         RegionTier tierLeft = r.Tier;
         Rehome(r, how, sameCore);
@@ -246,18 +316,29 @@ public static class Territory
         r.NavalBudget = 0; r.NavalOrder = null;
         if (backToColony && to?.Diplomacy is { } dg)
         {
-            if (tierLeft == RegionTier.Core) dg.SovereignColonialRegions--; else dg.PromotedColonies--;
+            if (tierLeft == RegionTier.Core) dg.SovereignColonialRegions--;
         }
         return (rail, ship);
     }
 
     internal static Region? NextCapital(World from, IReadOnlyList<Region>? leaving = null)
     {
+        // (1304) c135nc 旗 NextCapitalHomeFirst 1：leaving の外に本国格（Core・Integrated）の州が 1 つでもあれば、その中から選ぶ（無ければ今と同じ全ての州）
+        // (1332) c139nc 旗 NextCapitalCoreFirst 1：leaving の外で最も高い格（Core＞Integrated＞Colonial＝Model.cs の RegionTier の並び）の州だけから選ぶ＝homeOnly の分岐を置き換える（0＝上の形のまま）
+        bool coreFirst = from.Coef.NextCapitalCoreFirst > 0;
+        bool homeOnly = false; RegionTier top = RegionTier.Colonial;
+        if (coreFirst)
+        {
+            foreach (var q in from.Regions) if (!(leaving is not null && leaving.Contains(q)) && q.Tier < top) top = q.Tier;
+        }
+        else if (from.Coef.NextCapitalHomeFirst > 0)
+            foreach (var q in from.Regions) if (q.Tier != RegionTier.Colonial && !(leaving is not null && leaving.Contains(q))) { homeOnly = true; break; }
         Region? cap = null; double capBest = double.MinValue;
         foreach (var q in from.Regions)
         {
             if ((leaving is not null && leaving.Contains(q))) continue;
-            double g = 0; foreach (var s in q.Producers) { var good = q.GoodOf(s.GoodId); if (good is null || good.Tier == GoodTier.Service) continue; g += s.Output * good.RefPrice; }
+            if (coreFirst ? q.Tier != top : (homeOnly && q.Tier == RegionTier.Colonial)) continue;
+            double g = q.OutputRefValue();   // (1392) 州の産出の参照価値＝Region.OutputRefValue（同じ式・同じ順）
             if (g > capBest || (g == capBest && (cap is null || q.Id < cap.Id))) { capBest = g; cap = q; }
         }
         return cap;

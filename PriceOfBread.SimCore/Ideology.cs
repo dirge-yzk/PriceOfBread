@@ -23,10 +23,9 @@ public static class Ideologies
         double royalPatronage = PowerShares.StatePatronage(w);
         double privLoss = w.Coef.ReactionFromLoss > 0 ? 1.0 - PowerShares.PrivilegeIntact(w) : 0;
         if (!(privLoss >= 0 && privLoss <= 1)) privLoss = 0;
-        var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w, true);
+        var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w);
         int dSeen = 0;
-        var prds = Instruments.On ? Instruments.PrdsBegin(w, eraSoc, eraComm, dCoord, dLawGap) : null;
-        var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // (1230) 表が無い（四半期の末の締めの外）＝f＝0＝今の式
+        var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
         Region? splitRegion = null; double fCult = 0;
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
@@ -34,7 +33,7 @@ public static class Ideologies
             dSeen++;
             double disc = FactionSnapshot.DiscontentOf(w, p, dCoord, dLawGap);
             double rich = BaseWeights(p, r, meanWealth, w.Coef);
-            double cons = p.Consciousness, mil = p.Militancy;
+            double cons = p.Consciousness, mil = w.Coef.SatReadersToDiscontent > 0 ? disc : p.Militancy;   // 旗 1＝思想は D だけ（闘争度を読まない）
             if (disc > mil) mil = disc;
             double conserv = PoliticalQuantities.Clamp01(rich / 2.0);
             double prog = 1.0 - conserv;
@@ -69,19 +68,16 @@ public static class Ideologies
                 double royalSupply = p.Closed ? royalPrivilege : (p.IsModernElite ? royalPatronage : 0);
                 if (royalSupply > 0) r[10] += cons * royalSupply;
             }
-            var shadow = prds is null ? default : Instruments.PrdsShadow(prds, r, mil);
             Normalize(r);
-            if (prds is not null) Instruments.PrdsAdd(prds, p, r, mil, shadow.T, shadow.ShadowAxis, shadow.SumRaw);
         }
-        if (prds is not null) Instruments.PrdsEnd(prds);
         w.Cost[CostLedger.ParticipationPops] += dSeen;
     }
 
-    // (1230) 文化の分断の度合い f の表（世界で 1 枚・文化の札→f）。MultiNationSim.StepDay が四半期の末の締めの直前に作り、締めの直後に消す＝セーブの点をまたがない（状態ではない・盤面から導く）。
+    // 文化の分断の度合い f の表（世界で 1 枚・文化の札→f）。MultiNationSim.StepDay が四半期の末の締めの直前に作り、締めの直後に消す＝セーブの点をまたがない（状態ではない・盤面から導く）。
     //   国ごとに同じ辞書を引く（国の無い盤面の試験でも World から引ける）。
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<string, double>> CultureSplit = new();
 
-    /// <summary>f(X)＝1−M_X÷W_X。W_X＝世界の文化 X の人口（州の札・POP の大きさの和）。M_X＝X の人口が最大の 1 国の X の人口（主の文化を問わない＝(1249) 形 A′・1 国だけが持つ文化は f＝0）。
+    /// <summary>f(X)＝1−M_X÷W_X。W_X＝世界の文化 X の人口（州の札・POP の大きさの和）。M_X＝X の人口が最大の 1 国の X の人口（主の文化を問わない＝1 国だけが持つ文化は f＝0）。
     /// 札が空の州と人口 0 の州は数えない（表に無い札＝f＝0）。どの国の旗も 0 なら何もしない（false）。</summary>
     internal static bool BuildCultureSplit(IReadOnlyList<World> worlds)
     {
@@ -102,7 +98,7 @@ public static class Ideologies
                 own[r.Culture] = own.GetValueOrDefault(r.Culture) + pop;
                 total[r.Culture] = total.GetValueOrDefault(r.Culture) + pop;
             }
-            foreach (var kv in own) if (kv.Value > largest.GetValueOrDefault(kv.Key)) largest[kv.Key] = kv.Value;   // (1249) 形 A′：主の文化を問わない
+            foreach (var kv in own) if (kv.Value > largest.GetValueOrDefault(kv.Key)) largest[kv.Key] = kv.Value;   // 主の文化を問わない
         }
         var f = new Dictionary<string, double>(total.Count);
         foreach (var kv in total) f[kv.Key] = 1.0 - largest.GetValueOrDefault(kv.Key) / kv.Value;
@@ -111,9 +107,6 @@ public static class Ideologies
     }
 
     internal static void ClearCultureSplit(IReadOnlyList<World> worlds) { foreach (var w in worlds) CultureSplit.Remove(w); }
-
-    /// <summary>試験の盤面用：表を手で置く（null で消す）。</summary>
-    internal static void SetCultureSplit(World w, Dictionary<string, double>? table) { if (table is null) CultureSplit.Remove(w); else CultureSplit.AddOrUpdate(w, table); }
 
     /// <summary>表の f（表が無い・札が表に無い＝NaN）。</summary>
     internal static double CultureSplitOf(World w, string culture) => CultureSplit.TryGetValue(w, out var t) && t.TryGetValue(culture, out double f) ? f : double.NaN;
@@ -228,8 +221,6 @@ public static class Ideologies
 
     public static double[] National(World w) => Aggregate(w, w.AllPops());
 
-    public static double[] Regional(World w, Region r) => Aggregate(w, r.Pops);
-
     public static double[] Soldiers(World w, out double totalWeight) => Aggregate(w, SoldierPops(w), out totalWeight);
 
     private static IEnumerable<Pop> SoldierPops(World w)
@@ -267,16 +258,7 @@ public static class Ideologies
     public static double[] IdealPoint(double[] shares)
     {
         var pt = new double[4];
-        double tot = 0;
-        for (int k = 0; k < Count; k++)
-        {
-            double s = shares[k];
-            if (s <= 0) continue;
-            var co = IdeologyCoord[k];
-            for (int i = 0; i < 4; i++) pt[i] += s * co[i];
-            tot += s;
-        }
-        if (tot > 1e-9) for (int i = 0; i < 4; i++) pt[i] /= tot;
+        IdealPointInto(shares, pt);
         return pt;
     }
 
@@ -300,4 +282,20 @@ public static class Ideologies
     }
 
     public static double Support(double[] agg, Polity pol, double affinitySlope) => SupportAt(agg, PolityCoord[(int)pol], affinitySlope);
+
+    /// <summary>IdealPoint と同じ値を呼び手の入れ物 pt（長さ 4 以上）へ書く口（割り当てなし・足す順と割りは IdealPoint と同じ）。</summary>
+    public static void IdealPointInto(double[] shares, Span<double> pt)
+    {
+        pt.Slice(0, 4).Clear();
+        double tot = 0;
+        for (int k = 0; k < Count; k++)
+        {
+            double s = shares[k];
+            if (s <= 0) continue;
+            var co = IdeologyCoord[k];
+            for (int i = 0; i < 4; i++) pt[i] += s * co[i];
+            tot += s;
+        }
+        if (tot > 1e-9) for (int i = 0; i < 4; i++) pt[i] /= tot;
+    }
 }

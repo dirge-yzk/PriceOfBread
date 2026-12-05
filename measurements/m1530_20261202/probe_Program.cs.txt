@@ -1,0 +1,35 @@
+// (1530) c171vd 使い捨ての probe：捕捉の月（日ごとに見る）の州の鉱物の産出・DesiredOutput・Capacity の和を記録する（旗 0＝今の木）。
+using PriceOfBread.SimCore;
+int s0 = int.Parse(args[0]), ns = int.Parse(args[1]), Q = int.Parse(args[2]); string outDir = args[3];
+Directory.CreateDirectory(outDir);
+Parallel.For(0, ns, new ParallelOptions { MaxDegreeOfParallelism = ns }, i =>
+{
+    ulong seed = (ulong)(s0 + i);
+    var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+    foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+    sim.StartWarmup();
+    var seen = new HashSet<Region>(ReferenceEqualityComparer.Instance);
+    using var o = new StreamWriter(Path.Combine(outDir, $"cap_s{seed}.tsv"));
+    o.WriteLine("seed\tq\tday\tyear\tnation\tregion\tinitOld\tfirstOut\tsumOut\tsumDes\tsumCap\tsumCapProd\tnMin\tnOutPos\tnDesPos");
+    for (int q = 0; q < Q; q++)
+        for (int d = 0; d < Calendar.DaysPerQuarter; d++)
+        {
+            sim.StepDay();
+            foreach (var n in sim.Nations) foreach (var r in n.World.Regions)
+            {
+                if (!(r.MineralDepositInitial > 0) || seen.Contains(r)) continue;
+                seen.Add(r);
+                double so = 0, sd = 0, sc = 0, scp = 0; int nm = 0, no = 0, nd = 0;
+                foreach (var p in r.Producers) if (Catalog.IsMineral(p.GoodId))
+                {
+                    nm++; so += p.Output; if (p.Output > 0) no++;
+                    if (p.DesiredOutput > 0) { sd += p.DesiredOutput; nd++; }
+                    if (p.Capacity > 0) { sc += p.Capacity; if (p.Output > 0) scp += p.Capacity; }
+                }
+                double first = r.MineralDepositInitial / (12.0 * n.World.Coef.DepositYearsAtBirth);
+                o.WriteLine($"{seed}\t{q}\t{d}\t{n.World.Year}\t{n.World.SelfPower?.Name ?? n.World.Region.Name}\t{r.Name}\t{r.MineralDepositInitial:R}\t{first:R}\t{so:R}\t{sd:R}\t{sc:R}\t{scp:R}\t{nm}\t{no}\t{nd}");
+            }
+        }
+    o.Flush();
+});
+Console.WriteLine("done");

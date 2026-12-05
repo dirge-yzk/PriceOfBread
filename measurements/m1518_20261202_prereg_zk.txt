@@ -1,0 +1,70 @@
+# (1518) c168zk 事前登録：台帳の錨の 27 本の印に SHA を足す・線の生の片付けの順の 1 行・概要 :2096 の座標
+# 基点 7b44d2a12（main・基線 m1515）・木 D:/PoB_work/wt_c168zk・枝 c168zk・作業 D:/PoB_work/c168zk_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：00一覧〈次の波（波168〜）〉0 の①（(1514) zl の推奨）・④（(1511) cb の v の中）・⑤（sm の申し送り）。
+
+[0] 指示との外れ（先頭に書く）
+- 門 2・6・8・9 の行の直しは入れない＝〈次の波〉0 へ運ぶ。7b44d2a12 の出力（measurements/m1515_20261202/lc_after.txt）が名指した行を読んだ結果：
+  - 門 8：S23-H001〜H044 の 42 行が 2 本ずつある。2 本は同じ字でない（:548〜 は文書の粒を割った行・:1728〜 は見出しの粒の行＝名・文書・錨・判定が違う）。
+    どちらを残すかは判定の列と根拠の列の読みになる＝機械の直しでない。
+  - 門 6：S22-H039・S22-H041 は表示の行で錨が無い。錨を置くなら App の行＝この線は App を読み手として数えない。
+  - 門 9：〈消す〉の 6 行（S27-H001・H015・H058・S22-H014・H017・H023）に読み手の数を書くには、名ごとに全域の grep が要る。
+  - 門 2：S17-H014・S20-H024・S23-H032 は型か根拠の欠け＝根拠の列を書く仕事。
+  - どれも判定・根拠・直しの列に触れる。指示の〈60 分を超えるなら運ぶ〉に当たると読んだ。よって台本の全体の終了コードは 1 のまま（門 1 だけが通る）。
+- 概要 :2096 の `Colonial.cs:173,181` は直す先が無い。Colonial.cs は今 122 行で、入植の側が農奴解放の梯子を読む行は 727c700fb（2026-10-18・恒等の削除）で消えている。
+  座標は梯子の値の出どころ `Simulation.cs:2021,2026` へ替える。同じ項の本文〈植民地格の州への入植も同じ梯子で絞られる〉は古いが、本文はこの線の持ち物の外＝申し送り。
+
+[1] 線の種類
+- 道具の線（docs と台本だけ）＝z の線の形。注とコメントだけの線と同じ扱い。予言 0＝成績表と全ての表が m1515 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- .cs 0 行・試験 0 行。浮動小数の順序が変わる箇所：無い（式に触れない）。
+- フルスイート・ident・腕は回さない。回すのは台本（ledger_check・remover）と走査の番人（pob_filter scan・隔離ビルド D:/PoB_work/c168zk_work/art）。
+
+[2] 触る物（7b44d2a12 で数えた）・項ごとに 1 コミット
+1. docs/機能の台帳.md：錨の列の 27 本の印（25 行）。形を〈—（名 は消した＝(番号) 線・短い SHA）〉に揃える。判定・根拠・直しの列は 0 字。
+   - SHA の引き方：scripts/instruments/c168zk/remover.py（(1508) propose.py の remover の型の写し）＝ git log -S<名> -- PriceOfBread.SimCore を新しい順にたどり、
+     親の木で注の外に名があった最初のコミット＝注の外の字が消えたコミット。件名の番号が印の番号と合うかを目で確かめる。
+   - 腕の前に引いた結果（名 → SHA・件名の番号）：
+     MilitaryWarMultFromContact・EduReachFromAdmin・TeacherQualityWeight・MerchantArtisanCapitalRise・DevaluationCapReliefExp・SubsistenceNoBoughtTech・StapleDemandRebalance → e15efcad7（(1281) c132kx）
+     DefeatShockTensionRelief・DefeatShockProtectMin・DefeatedShock → ae099e680（(1154)）
+     MilitaryWarMult・WarMobilizationDepth → 263fd8066（(1289) c133cl 項 C）
+     NiterBedEnabled・NiterBedProductivity → 87fb383da（(1175) c116cl）
+     ColonialResources・ColonialAccess → 47e2c4fa1（(1251) c127kc 項 3）／S26-40 の多国の枝 → 6fd179094（(1251) c127kc 項 2＝件名で引いた）
+     HeldSince → 82ff1811a（(956) c85hs）／ForceUnlock → 17e26ccd7（(551) gc1）／FormationLegitimacyBoost → 3f165ac0d（(1081) c103dm）
+     MintBuysAtMarket・SilverParityFromRatio → 074f81278（(1168) c115sb）
+     CoercionUpkeepRate → 62eea7e46（(135)）／BondRateDebtQuad → d90c45cda（(96)）／CreditDemandDriven → 8ab4dec44（(82)）
+     FiscalQuarterlyGating → 07922f056（㊿ 恒等の整理・2026-09-26＝印に番号が無かった）
+     MintFloorRespectsReserve → 97f8f69c8（件名は (208)・印は (210)＝(217) で番号を振り直した前の件名。印の番号は変えず、件名の番号を並べて書く）
+   - 名が今も SimCore の注の外に残る 2 件（印は変えない・記録に書く）：MilitaryWarMult は別の名 MilitaryWarMultLast の一部として 4 行。
+     StapleDemandRebalance は MultiNationSim.cs:1716 の説明の文字列に 1 行（旗の読みは無い）。
+2. measurements/m1518_20261202.txt と measurements/m1518_20261202/（ledger_check の前と後・remover の出力・突然変異・走査の番人の写し）。
+3. docs/README_線の担当.md：〈計器と読み手の道具〉の節の末尾に 1 行（線の生の片付けの順・〈なぜ〉と〈消す条件〉つき）。
+4. docs/ゲーム概要と実装機能.md:2096：座標だけ（`PopDecision.cs:56-59 / Colonial.cs:173,181` → `PopDecision.cs:73-74 / Simulation.cs:2021,2026`）。
+5. scripts/instruments/c168zk/remover.py（新・読むだけ）。r1245 と c167zl の台本は変えない。
+
+読み手の grep（7b44d2a12）
+- 3 つの docs の名（機能の台帳・README_線の担当・ゲーム概要と実装機能）を読む物：scripts/instruments の台本だけ（c106dc・c108sm・c165zd・c166za・c167zl・m10xx〜 の docs*.py・ledger*・reanchor*）。
+  SimCore・Runner・App・Display・Tests・Tests.Ui に読み手 0。POB_COEF の名・SaveGame の名の表に関係なし。
+- reanchor166.py は file:line:名 の形の錨だけを動かす＝〈—（〉の印は動かさない（合流が回し直しても印は残る）。
+
+他の線との重なり（持ち主のファイル）
+- lk＝BilateralMarket・p04_trade・計器 2 本・試験・docs/history・概要の〈清算の買い〉の行。g6＝CapitalMarket・Habit・Model・EmptyPopEstate・計器 3 本・p03・p08・p10・試験・docs/history・概要の 5 本の変数の行。
+- 重なるファイルは docs/ゲーム概要と実装機能.md の 1 本（zk は :2096 の 1 行だけ・lk と g6 は別の行）＝合流で行が重ならない見込み。台帳と README_線の担当は zk だけ。
+- lk と g6 が SimCore の行をずらすと、概要 :2096 の座標（PopDecision・Simulation）は動かない見込み（どちらの線も 2 つのファイルに触れない）。
+  台帳の file:line:名 の錨は動きうる＝合流が採る木で c166za/reanchor166.py を回し直し、その後に c167zl/ledger_check.py を回す（(1509)(1515) と同じ）。
+
+[3] 足す試験と突然変異と走査の番人
+- 足す試験 0（.cs に触れない）。テストの数の差 0。
+- 門（腕の前に固定）：c167zl/ledger_check.py を線の頭の木で回し、1 行目が〈引けない錨 0・消した印 164〉（137＋27）・〈門ごと〉の行が〈門1 通る〉。
+  錨の数 2783・行 1606・錨のある行 1443 は変わらない（形が違う 11 本は前も錨に数えていない）。門 2・6・8・9 は落ちたまま（[0]）。
+- 何もしない実装で落ちること：7b44d2a12 の台帳で〈引けない錨 27・門1 落ちる〉（前の出力＝m1515 の lc_after.txt と同じ字）。
+- 突然変異（使い捨ての台帳の写し D:/PoB_work/c168zk_work/mut/ で回す・木は変えない）と、赤になる門：
+  μ1：足した SHA の 1 本を存在しない物（0000000）にする → 門 1 が落ちる・〈印のコミットが引けない〉が 1。
+  μ2：印の 1 本の頭〈—（〉を外す → 門 1 が落ちる・〈形が違う〉が 1。
+  μ3：印の 1 本から〈・SHA〉を外す → 門 1 が落ちる・〈印にコミットが無い〉が 1。
+- 走査の番人（㉘）の点検：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表のどれにも触れない（.cs 0 行）。書き換える件数の予言 0。
+  pob_filter scan を線の頭の木で 1 回（台本 scripts/instruments/m1509/scan.sh をそのまま呼ぶ）。予言：失敗 0。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字）
+- --tests-delta 0。--grown-ok・--added-tables・--cost-allow は無し。計器と表示の台帳に触れない。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。門 1 が通らなければ、通らない印を外して記録に書く。

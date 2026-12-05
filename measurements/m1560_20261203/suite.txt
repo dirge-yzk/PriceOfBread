@@ -1,0 +1,28 @@
+# (1426) split suite 木=/d/PoB_work/wt_c175rt HEAD=a5dc300a7 2026-12-03 10:50:08
+list-tests Tests(Category!=FullLength)=3096 分け: H1=38 H2=79 I1=366 I2=471 R=2142 分けの和=3096 Tests.Ui=230 和=3326 FullLength=4
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 7 m 25 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 6 m 14 s - PriceOfBread.Tests.dll (net10.0) 壁 378 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    78、スキップ:     1、合計:    79、期間: 4 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 274 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   366、スキップ:     0、合計:   366、期間: 5 m 39 s - PriceOfBread.Tests.dll (net10.0) 壁 344 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   471、スキップ:     0、合計:   471、期間: 6 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 373 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2141、スキップ:     1、合計:  2142、期間: 7 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 453 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 453 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   230、スキップ:     0、合計:   230、期間: 1 m 25 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 14 m 21 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 79・合格 78・失敗 0・スキップ 1
+trx tests_I1.trx：合計 366・合格 366・失敗 0・スキップ 0
+trx tests_I2.trx：合計 471・合格 471・失敗 0・スキップ 0
+trx tests_R.trx：合計 2142・合格 2141・失敗 0・スキップ 1
+trx ui.trx：合計 230・合格 230・失敗 0・スキップ 0
+和：合計 3326・合格 3324・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3326・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-03 11:26:41

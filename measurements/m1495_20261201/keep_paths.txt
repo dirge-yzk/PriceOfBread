@@ -1,0 +1,6 @@
+(1495) 合流（波163）の置き場（2026-12-01・書き手 Opus 5.5）
+- INSRAW＝D:/PoB_work/keep_1495/base_ins（合わせた木 ba73bdfca の腕 Z の計器つき 10 種の全表 1890 本・dcont_s は factionsMutatedCount の列なし・keepsum は measurements/m1495_20261201/keepsum_insraw1495.tsv・35.7GB）。
+- KEEPNULL＝E:/PoB_work/keep_1487（n1・a11・95 表＝measurements/m1487_20261201/s11_tables.txt）のまま。n1・a11 の dcont_s は旧の列 factionsMutatedCount つき＝次に N1 と a11 を作る合流で消える。
+- 基準の成績表（B5・B10INS・MON・NG_BASE）は m1487 のまま。
+- 保留の c163im の生：無し（腕を回していない）。線の突然変異と紙の生は D:/PoB_work/c163im_work に残る（線の担当の物・合流は消していない）。
+- 古い keep：D:/PoB_work/keep_1491（旧の INSRAW）・E:/PoB_work/keep_1487（KEEPNULL）・E:/PoB_work/keep_1482_rej（1 回目の c160im の生）は残した（消すのは作者のセッション）。

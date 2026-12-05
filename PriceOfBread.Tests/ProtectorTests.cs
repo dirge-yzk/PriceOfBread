@@ -45,12 +45,12 @@ public class ProtectorTests(ITestOutputHelper output)
         // 他の全緊張チャネルを黙らせ、緊張の増分＝同宗教保護だけにする（会計の単離）
         c.ThreatTensionPerMonth = 0; c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0;
         c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-        c.LawTensionPerMonth = 0; c.ReligionTensionPerMonth = 0; c.ReligionAffinityRelief = 0;
+        c.LawTensionPerMonth = 0;
         c.OpiumBanTensionPerMonth = 0; c.TensionDecay = 0;
         c.ProtectorTensionPerMonth = 0.02;   // 休眠側の設計値で点火
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!; var g3 = sim.Nations[2].World.SelfPower!;
         double tAB0 = sim.Diplomacy.Tension(a, b), tAC0 = sim.Diplomacy.Tension(a, g3), tBC0 = sim.Diplomacy.Tension(b, g3);
-        sim.Diplomacy.Step(c, sim.Rng, 1);   // 月1＝四半期境界でない（AI/介入/編成は不走行）。宗教同期→緊張チャネルが同ティックで走る
+        sim.Diplomacy.Step(c, 1);   // 月1＝四半期境界でない（AI/介入/編成は不走行）。宗教同期→緊張チャネルが同ティックで走る
         // grievance の式：Bの活性州のうち religion==religion(A) の人口比（religion(A)≠religion(B) が前提ガード）
         double gab = Diplomacy.ProtectorGrievance(a, b);
         Assert.Equal(0.3, gab, 12);                                    // 300/(300+700)
@@ -68,7 +68,7 @@ public class ProtectorTests(ITestOutputHelper output)
     {
         var sim = Synthetic();
         var c = sim.Coef;
-        sim.Diplomacy.Step(c, sim.Rng, 1);   // 宗教ラベルの同期
+        sim.Diplomacy.Step(c, 1);   // 宗教ラベルの同期
         var g = sim.Nations[0].World.SelfPower!;    // 介入者＝正教国A
         var tus = sim.Nations[1].World.SelfPower!; var gen = sim.Nations[2].World.SelfPower!;
         g.Military = 4; gen.Military = 5; tus.Military = 1;   // 動機の基礎値を正に固定（軍ゲージは表示同期値＝直接置いてよい）
@@ -87,7 +87,7 @@ public class ProtectorTests(ITestOutputHelper output)
     public void 実世界では露オスマン級の保護利害が上位に立つ()
     {
         var sim = new MultiNationSim(WorldData.Nations(), 1789UL);
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, 1);   // 宗教ラベル同期のみ（1783年開始盤面の構造をそのまま読む）
+        sim.Diplomacy.Step(sim.Coef, 1);   // 宗教ラベル同期のみ（1783年開始盤面の構造をそのまま読む）
         var rows = new List<(double g, string a, string b)>();
         foreach (var pa in sim.Diplomacy.Powers)
             foreach (var pb in sim.Diplomacy.Powers)

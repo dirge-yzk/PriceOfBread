@@ -15,7 +15,7 @@ public static partial class Instruments
     {
         public readonly List<string> Rows = [];
         public readonly HashSet<Region> Prev = new(ReferenceEqualityComparer.Instance);
-        public bool HavePrev;
+        public bool HavePrev; public int Seq;
     }
     static readonly ConditionalWeakTable<MultiNationSim, SilverstSink> SilverstSinks = new();
 
@@ -23,20 +23,16 @@ public static partial class Instruments
     {
         public Region R = null!; public string Nation = ""; public int Law;
         public double PAg, PAu, DAg, DAu, ProdAg, ProdAu, StockAg, StockAu, MintAg, MintAu; public int MintMonthsAg, MintMonthsAu;
-        public double W1, WRef, WVal, WMax; public bool InScan;
+        public double W1, WRef, WVal; public bool InScan;
     }
 
-    /// <summary>1 注入ぶんの自走査の集計（silverwt_s の末尾の列になる）。</summary>
+    /// <summary>1 注入ぶんの自走査の集計（(1560) 読み手のある欄だけ残した＝試験が読む件数と、w1 版・薄い側の額の版〔A′〕の rel）。</summary>
     internal sealed class SilverstAgg
     {
-        public int N, EnterCount, LeaveCount, ZeroRef, ZeroVal;
-        public double W1Sum, RelW1, RelRef, RelVal, RelMax;
-        public double MaxShareRef, MaxShareVal, MaxShareMax, OneRef, OneVal, OneMax;
-        public double EnterEqual, EnterW1, EnterRef, EnterVal, EnterMax;
-        public double OneAgEqual, OneAgW1, OneAgRef, OneAgMax;   // OneAgMax〔履歴 InstrumentsSilverst.cs#2〕
+        public int N, EnterCount, LeaveCount;
+        public double RelW1, RelRef;
     }
 
-    internal const string SilverstWeightTailHeader = "\trelMinRefIndex\trelMinValIndex\trelMaxRefIndex\tminRefMaxShare\tminValMaxShare\tmaxRefMaxShare\tminRefOneSidedShare\tminValOneSidedShare\tmaxRefOneSidedShare\tenterShareEqual\tenterShareW1\tenterShareMinRef\tenterShareMinVal\tenterShareMaxRef\tenterCount\tleaveCount\tminRefZeroCount\tminValZeroCount\tselfStateCount\tselfW1Sum\tselfRelW1Index\tstateCountDiff\tw1SumDiff\trelW1ReadDiff";
 
     /// <summary>票の 1 辺（非有限・非正は 0＝否定形で倒す）。</summary>
     static double SilverSide(double v) => v > 0 && v < double.PositiveInfinity ? v : 0.0;
@@ -55,22 +51,33 @@ public static partial class Instruments
         if (metal == Catalog.SilverId) { a.Ag += qty; a.MonthsAg++; } else { a.Au += qty; a.MonthsAu++; }
     }
 
-    static double SilverstRel(double lnSum, double wSum, double refRatio) => wSum > 0 && refRatio > 1e-9 ? Math.Exp(lnSum / wSum) / refRatio : double.NaN;
+    static string SilverstR(double v) => double.IsNaN(v) ? "nan" : double.IsPositiveInfinity(v) ? "inf" : double.IsNegativeInfinity(v) ? "-inf" : v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>注入の直後（助走の注入も含む）：自走査して silverst_s の行を溜める（注入ごとに seq が 1 進む）。</summary>
+    internal static void SilverstStep(MultiNationSim sim, bool frozen)
+    {
+        if (!Tg.Silverst) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        var sk = SilverstSinks.GetValue(sim, _ => new SilverstSink());
+        sk.Seq++;
+        if (sim.Nations.Count == 0) return;
+        SilverstEnd(sim, frozen, sk.Seq);
+    }
+
+    static double SilverstRel(double lnSum, double wSum, double refRatio) => wSum > 0 && refRatio > 1e-9 ? DetMath.Exp(lnSum / wSum) / refRatio : double.NaN;
     static double SilverstShare(double part, double wSum) => wSum > 0 ? part / wSum : double.NaN;
 
-    /// <summary>注入の直後：計器が自分で全州を走査し、silverst_s の行を溜め、silverwt_s へ足す列の集計を返す。</summary>
+    /// <summary>注入の直後：計器が自分で全州を走査し、silverst_s の行を溜め、集計を返す。</summary>
     internal static SilverstAgg SilverstEnd(MultiNationSim sim, bool frozen, int seq)
     {
         var sk = SilverstSinks.GetValue(sim, _ => new SilverstSink());
         var ag = new SilverstAgg();
         double refAg = Catalog.RefPrices[Catalog.SilverId], refAu = Catalog.RefPrices[Catalog.GoldOreId];
         double refRatio = refAu > 1e-9 ? refAg / refAu : double.NaN;
-        double lnRefRatio = refRatio > 1e-9 ? Math.Log(refRatio) : double.NaN;
+        double lnRefRatio = refRatio > 1e-9 ? DetMath.Log(refRatio) : double.NaN;
         int year = sim.Nations.Count > 0 ? sim.Nations[0].World.Year : 0;
         var scanned = new List<SilverstRec>(); var entered = new List<SilverstRec>(); var left = new List<SilverstRec>();
-        // 形ごとの累積（0＝w1・1＝A′・2＝A・3＝max 版）
-        var sumW = new double[4]; var sumWLn = new double[4]; var maxW = new double[4]; var oneW = new double[4]; var enterW = new double[4];
-        var oneAgW = new double[4]; int oneAgCount = 0;   // oneAgW〔履歴 InstrumentsSilverst.cs#4〕
+        // 形ごとの累積（0＝w1・1＝A′・2＝A）
+        var sumW = new double[3]; var sumWLn = new double[3];
         foreach (var n in sim.Nations)
         {
             var w = n.World; string nat = NameOf(w); int law = (int)w.MonetaryLaw;
@@ -95,43 +102,26 @@ public static partial class Instruments
                 rec.W1 = SilverSide(rec.DAu);
                 rec.WRef = SilverMinWeight(rec.DAg * refAg, rec.DAu * refAu);
                 rec.WVal = SilverMinWeight(rec.PAg * rec.DAg, rec.PAu * rec.DAu);
-                rec.WMax = Math.Max(SilverSide(rec.DAg * refAg), SilverSide(rec.DAu * refAu));
                 if (!inScan) { if (wasIn) left.Add(rec); continue; }
                 scanned.Add(rec);
                 bool isEnter = sk.HavePrev && !wasIn;
                 if (isEnter) entered.Add(rec);
-                double ln = Math.Log(rec.PAg / rec.PAu);
-                bool oneSided = rec.DAu < 0.01 * rec.ProdAu;
-                bool oneSidedAg = rec.DAg < 0.01 * rec.ProdAg;   // oneSidedAg〔履歴 InstrumentsSilverst.cs#5〕
-                if (oneSidedAg) oneAgCount++;
-                var ws = new[] { rec.W1, rec.WRef, rec.WVal, rec.WMax };
-                for (int f = 0; f < 4; f++)
+                double ln = DetMath.Log(rec.PAg / rec.PAu);
+                var ws = new[] { rec.W1, rec.WRef, rec.WVal };
+                for (int f = 0; f < 3; f++)
                 {
-                    sumW[f] += ws[f]; sumWLn[f] += ws[f] * ln; maxW[f] = Math.Max(maxW[f], ws[f]);
-                    if (oneSided) oneW[f] += ws[f];
-                    if (oneSidedAg) oneAgW[f] += ws[f];
-                    if (isEnter) enterW[f] += ws[f];
+                    sumW[f] += ws[f]; sumWLn[f] += ws[f] * ln;
                 }
             }
         }
         ag.N = scanned.Count; ag.EnterCount = entered.Count; ag.LeaveCount = left.Count;
-        foreach (var s in scanned) { if (!(s.WRef > 0)) ag.ZeroRef++; if (!(s.WVal > 0)) ag.ZeroVal++; }
-        ag.W1Sum = sumW[0];
         ag.RelW1 = SilverstRel(sumWLn[0], sumW[0], refRatio); ag.RelRef = SilverstRel(sumWLn[1], sumW[1], refRatio);
-        ag.RelVal = SilverstRel(sumWLn[2], sumW[2], refRatio); ag.RelMax = SilverstRel(sumWLn[3], sumW[3], refRatio);
-        ag.MaxShareRef = SilverstShare(maxW[1], sumW[1]); ag.MaxShareVal = SilverstShare(maxW[2], sumW[2]); ag.MaxShareMax = SilverstShare(maxW[3], sumW[3]);
-        ag.OneRef = SilverstShare(oneW[1], sumW[1]); ag.OneVal = SilverstShare(oneW[2], sumW[2]); ag.OneMax = SilverstShare(oneW[3], sumW[3]);
-        ag.EnterEqual = sk.HavePrev && ag.N > 0 ? (double)ag.EnterCount / ag.N : double.NaN;
-        ag.EnterW1 = sk.HavePrev ? SilverstShare(enterW[0], sumW[0]) : double.NaN; ag.EnterRef = sk.HavePrev ? SilverstShare(enterW[1], sumW[1]) : double.NaN;
-        ag.EnterVal = sk.HavePrev ? SilverstShare(enterW[2], sumW[2]) : double.NaN; ag.EnterMax = sk.HavePrev ? SilverstShare(enterW[3], sumW[3]) : double.NaN;
-        ag.OneAgEqual = ag.N > 0 ? (double)oneAgCount / ag.N : double.NaN; ag.OneAgW1 = SilverstShare(oneAgW[0], sumW[0]);   // OneAgEqual〔履歴 InstrumentsSilverst.cs#6〕
-        ag.OneAgRef = SilverstShare(oneAgW[1], sumW[1]); ag.OneAgMax = SilverstShare(oneAgW[3], sumW[3]);
 
-        string R(double v) => SilverWeightR(v);
+        string R(double v) => SilverstR(v);
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         void Row(string kind, int rank, SilverstRec x, bool shares)
         {
-            double lnRel = x.PAg > 0 && x.PAu > 0 && x.PAg < double.PositiveInfinity && x.PAu < double.PositiveInfinity ? Math.Log(x.PAg / x.PAu) - lnRefRatio : double.NaN;
+            double lnRel = x.PAg > 0 && x.PAu > 0 && x.PAg < double.PositiveInfinity && x.PAu < double.PositiveInfinity ? DetMath.Log(x.PAg / x.PAu) - lnRefRatio : double.NaN;
             sk.Rows.Add(string.Join('\t', I(seq), frozen ? "1" : "0", I(year), kind, I(rank), x.Nation, x.R.Name, I(x.Law),
                 R(x.PAg), R(x.PAu), R(lnRel), R(x.DAg), R(x.DAu), R(x.ProdAg), R(x.ProdAu), R(x.StockAg), R(x.StockAu),
                 R(x.MintAg), R(x.MintAu), I(x.MintMonthsAg), I(x.MintMonthsAu), R(x.W1), R(x.WRef), R(x.WVal),

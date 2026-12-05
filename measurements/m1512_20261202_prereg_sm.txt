@@ -1,0 +1,76 @@
+# (1512) c167sm 事前登録：古い旗の群 3 の残り SerfMobilityGate を焼き込む（旗と旧の道を消す・入れ子の SerfGateCoversPool は休眠のまま残す）
+# 基点 d71f08e97（main・基線 m1487）・木 D:/PoB_work/wt_c167sm・枝 c167sm・作業 D:/PoB_work/c167sm_work・書いたモデル Fable 5.2・2026-12-02
+# 出どころ：ORDER の注〈古くなった旗の始末〉の①（作者 2026-11-12「推奨で進めて」）・00一覧〈次の波（波167〜）〉0 の③。前例 (1507) c166fb・(1490) c162sx。
+
+[1] 線の種類
+- 恒等の線（区分 I＝点火済みの旗の旧の枝の焼き込み）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- SerfMobilityGate の既定は 1.0（p03:48・2026-08-16 から）。混ぜ (1.0−G)＋G×s は G＝1.0 で (1.0−1.0)＋1.0×s＝0.0＋s＝s。
+  s＝1.0−Privileges.SeigneurialDegree（法の梯子＝なし 0.0・限定 0.5・全面 1.0）。Simulation.cs:2021 と Meritocracy.cs:316 だけが作る。
+- 浮動小数の式が変わる箇所は 3 つ（どれも同じ混ぜ）：PopDecision.cs:74・Meritocracy.cs:317・InstrumentsUrx.cs:161 と :226。
+  紙の台本 scripts/instruments/c167sm/paper_sm.py（出力 measurements/m1512_20261202/paper.txt）：
+  梯子の 3 点・試験の字 0.25・広い点 200005 点で、混ぜのビットの食い違い 0、流れ×混ぜ（流れ 46 本）の食い違い 0。計器の印 f＜1.0 の食い違い 0。
+  NaN は旧も新も NaN。門の条件 `flow > 0 && G > 0` と `flow > 0` は 5 点で食い違い 0。プールの門の真理値表 4 点で食い違い 0。
+  **食い違う点は s＝−0.0 の 1 つ**（旧 0.0＋(−0.0)＝＋0.0・新 −0.0＝符号だけ）。1.0−x は最近接の丸めで −0.0 を返さない（x＝1.0 で ＋0.0）＝エンジンの道では出ない。
+  試験が渡す字は 1.0 と 0.25 だけ（grep）。この 1 点は外す理由にしない（s の出どころが 2 か所の 1.0−梯子 に限られる）。
+- 行の数：PopDecision.cs・Meritocracy.cs・InstrumentsUrx.cs・Simulation.cs は同じ行の中で直す＝行ずれ 0（(1509) の教訓①）。p03 は −1 行。
+
+[2] 消す物と残す物
+消す名（★(773)）：SerfMobilityGate（係数 1 本）。計器の列は足さず消さない。
+- 宣言 Coefficients.p03_debt_money.cs:48 → 行ごと消す。
+- PopDecision.cs:73〜:74 → `if (flow > 0)`／`flow *= serfFree;`（flow＞0 の門は残す＝都市→農村は自由）。
+- Meritocracy.cs:314・:317 → `if (c.SerfGateCoversPool > 0 && !src.IsUrban)`／`flow *= serfFreePool;`（:316 と :318 は 1 字も変えない）。
+- InstrumentsUrx.cs:159・:161 → `if (flow > 0)`／`double f = serfFree;`（印 `if (f < 1.0) serf = true;` と `flow *= f;` は同じ）。:226 → `if (f > 0) f *= serfFree;`。
+- Simulation.cs:2020 の注から〈SerfMobilityGate>0のとき〉を外す（注だけ）。
+- 読み手の grep（d71f08e97 の全域）：SimCore＝上の 4 ファイル 8 行と Simulation.cs:2020 の注。Runner 0・App 0・Display 0・XAML 0。
+  Tests＝RdhInstrumentTests.cs:33・UrbanFlowRealTests.cs:261・:264・UrxInstrumentTests.cs:56・:68・AiFirstWaveTests.cs:485（注）。
+  scripts＝c13ib/edit_urban_a3.py:16（閉じた回の台本の字＝触れない）。ident・suite の台本 0。POB_COEF の名＝今の台本に 0（名はもう通らない）。
+  measurements＝過去の台帳の写しと記録の字だけ。SaveGame＝係数は名と型で書く＝欄が消えるだけ（savetest は同じ版の往復）。
+  docs＝概要 :2097（直す）・docs/history の p03 :292・PopDecision.cs.md :83・Meritocracy.cs.md :481（1 行ずつ足す）・InstrumentsUrx.cs.md は該当の字 0＝触れない。
+  台帳 docs/機能の台帳.md の錨 4 行（S12-H010a・S12-H010b・S12-H011・S13-13＝p03:48 と PopDecision.cs:73・:74 と Meritocracy.cs:314 の字）は za・合流の持ち物＝触れない・合流が採る木で取り直す。
+残す物
+- SerfGateCoversPool（p03:47・既定 0.0・DormantZeroFields の名簿）は点火も削除もしない。Meritocracy.cs:314 の門に残る。
+- UrbanFlowReal・社会移動の式・FamineMigrationFillGate・Privileges.SeigneurialDegree・PopDecision.Run の引数 serfFree（既定 1.0）は触れない。
+他の線との重なり（指示の持ち主の表を読んだ）
+- c167tf（MarketFlow.cs:67・EconomyStep.cs:2687・Coefficients.cs・InstrumentsBuyShadow.cs:91・概要の在庫の目標の行）：ファイルの重なりは概要 1 本＝別の節（sm は :2097 の 1 行）。
+- c167cb（ClsflowInstrumentTests.cs）・c167pt（ServicePriorityOrderTests.cs）・c167zl（台本）：0。
+- **持ち主の表の外で触る所（2 か所・先に名乗る）**：
+  ① 新しい試験のファイル PriceOfBread.Tests/SerfGatePoolTests.cs（下の [3]・Meritocracy.cs:317 を直すのに、その行を通る試験が 1 本も無い）。
+  ② PriceOfBread.Tests/EmptyUrbanValueTests.cs の末尾に [Fact] を 1 本足す（InstrumentsUrx.cs:226 の写しを通る試験が全て serfFree 1.0・盤面の関数がそのファイルの中）。既存の行は 1 字も変えない。
+  どちらも他の線の持ち主の表に無い。
+
+[3] 試験の直しと突然変異・走査の番人
+移し方（★(826)② の型）
+- RdhInstrumentTests.cs:33 `c.SerfMobilityGate = 0;` を消す。この試験は RdhPd を全て serfFree 1.0 で呼ぶ（:48・:49・:64・:72・:90）＝門は 1.0 倍＝手の算術は同じ。行は注〈農奴の門は serfFree 1.0 で開く〉に置き換える（行の数は同じ）。
+- UrbanFlowRealTests.cs:261・:264 の `c.SerfMobilityGate = 1.0;`・`c2.SerfMobilityGate = 1.0;` を消す（既定と同じ値を置くだけの行）。Assert〈0.25×open〉は同じ。
+- UrxInstrumentTests.cs:56 の `tweak: c => c.SerfMobilityGate = 1.0` と :68 の `c3.SerfMobilityGate = 1.0;` を消す。〈農奴の門が絞る〉（serfFree 0.25）と〈農奴の門の印〉の Assert は同じ。
+- AiFirstWaveTests.cs:485 の注の〈SerfMobilityGate〉の字を外す（注だけ）。DormantIdentityTests：RetiredFields に 1 名を足す。DormantZeroFields と :88 は変えない。
+足す試験（+3）
+- SerfGatePoolTests.cs（新しいファイル・2 本）：盤面は試験の中で置く（英仏の英の首都・1 四半期の後・SoldierVacancyFromZeroTests と同じ置き方・送り手は農民＝農村）。RouteViaPool を直に呼ぶ。
+  P1〈プールの門を点けると農村発の流れは梯子の分だけ絞られる〉：SerfGateCoversPool＝1・農奴解放＝限定（梯子 0.5）で流れ F を送った結果が、門を消した盤面（SerfGateCoversPool＝0）で 0.5×F を手で渡した結果と同じ（農民の減りが 9 桁で一致）。
+    前提の Assert：農民は農村・門を消した盤面で F と 0.5×F の農民の減りが違う（＝流れが結果に効く盤面）・減り＞0。農奴解放＝なし（梯子 0）は農民の減り 0。全面（梯子 1）は門を消した盤面の F と同じ。
+    期待値は門を消した道に手で 0.5 を掛けた流れを渡して作る＝門の式を通らない。
+  P2〈既定ではプールの門は閉じている〉：SerfGateCoversPool＝0（既定）なら農奴解放＝なしでも農民の減りは全面と同じ（＞0）。
+- EmptyUrbanValueTests.cs（+1）〈計器U0_農奴の門が閉じた月は案の流れを読まない〉：都市 0・g＞0 の盤面で UrxPd を serfFree 0.0 で 2 か月呼ぶ＝Stuck 0。対照：同じ盤面を serfFree 1.0 で 2 か月＝Stuck 1。
+- --tests-delta の予言：+3（3474 → 3477・FullLength 4 のまま）。
+突然変異（使い捨ての木 D:/PoB_work/wt_c167sm_mut・触れた試験のクラスだけ・台本 scripts/instruments/c167sm/mut.py・出力 measurements/m1512_20261202/mutation.txt）と赤になる試験（㉚）
+- μ0：突然変異なし（対照）→ 全て緑。
+- μ1：PopDecision の `flow *= serfFree;` を外す → UrxInstrumentTests〈駆動の写しは本物のPopDecisionの前後の差と一致する〉・UrbanFlowRealTests〈旗1でも農奴の門と飢えの門は残る〉が赤。
+- μ2：計器の写し UrxPdDrive だけ門を外す（`double f = serfFree;` → `double f = 1.0;`＝旧の G＝0）→ UrxInstrumentTests の上の 1 本と〈駆動の写しは天井と門の印を正しく立てる〉が赤。
+- μ3：計器の写し UrxMkt の FlowOf だけ門を外す（`if (f > 0) f *= serfFree;` を消す）→ EmptyUrbanValueTests の足した 1 本が赤。
+- μ4：Meritocracy の `flow *= serfFreePool;` を外す → SerfGatePoolTests の P1 が赤。
+- μ5：Meritocracy の門から SerfGateCoversPool の項を外す（常に掛ける）→ SerfGatePoolTests の P2 が赤。
+- 予言と違う緑が出たら、同じ線で試験を足して赤を確かめる（★(790)）。
+走査の番人の点検（㉘）と件数の予言（㉑）
+- ValueCountRatchetTests：消す字と足す字に `.Value` の取り出しは無い＝変わらない。UnitTypeTests `new MoneyStock(`：触れない＝変わらない。Coefficients の double の欄は 1 本減る（型つきの欄の数えは単位の型だけ）。
+- 工業化度の読み手の許可表・WriterRatchetTests の宣言の表：書き手の行を足さず消さない＝変わらない。
+- route_anchors.tsv（80 行）：PopDecision.cs と Meritocracy.cs の鍵は :73・:74 の `Pop.Blend(...)` の 2 本＝触れる行ではない。両ファイルとも行ずれ 0。
+- DormantIdentityTests：RetiredFields に 1 名。書き換える件数の番人は 0 本の予言。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- `--tests-delta 3`。--grown-ok・--added-tables・--cost-allow は無し。
+- 素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器の表は urxpd_s・urx の表も含めて差 0 の予言（計器の台帳・表示の台帳には触れない）。
+- 経路の名の行ずれ：PopDecision.cs・Meritocracy.cs とも 0 行＝ident_check.py の行の写しで違い 0 の予言。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告に回す。
+- 線の門：突然変異が上の表のとおりに赤・フルスイート 1 回（split_suite.sh・SKIPINS=1）が失敗 0・savetest OK。線は ident と腕を回さない。

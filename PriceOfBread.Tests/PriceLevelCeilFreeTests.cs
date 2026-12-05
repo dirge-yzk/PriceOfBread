@@ -108,10 +108,10 @@ public class PriceLevelCeilFreeTests
         Assert.True(maxP > 100.0, $"紙幣増発を24四半期続けても P が桁で伸びない（最大 {maxP}）＝この番人がハイパーインフレの領域を通っていない");
     }
 
-    /// <summary>★(582) 物価の天井・床に触れた行の表 <c>pclamp_s</c>（全ての国・まばら）は、挙げていない国からも出て、挙げた国の物価の表 <c>money_s</c> と食い違わない。
-    /// 観測の線（<see cref="Instruments.PxObserveCeil"/>）を低く（0.6）置いて助走の物価を触れさせる。期待値は別の表（money_s の増発の後の P）から作る＝同じ出所にしない。</summary>
+    /// <summary>★(582) 物価の天井・床に触れた行の表 <c>pclamp_s</c>（全ての国・まばら）は、挙げていない国からも出る（挙げた国の物価の表 <c>money_s</c> との突き合わせは (1554) で表を消したので外した）。
+    /// 観測の線（<see cref="Instruments.PxObserveCeil"/>）を低く（0.6）置いて助走の物価を触れさせる。</summary>
     [Fact]
-    public void 天井と床に触れた行は全ての国から出て_挙げた国の物価の表と一致する()
+    public void 天井と床に触れた行は全ての国から出る()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pclamp_" + Guid.NewGuid().ToString("N"));
         double saved = Instruments.PxObserveCeil;
@@ -141,14 +141,6 @@ public class PriceLevelCeilFreeTests
                 if (r[iKind] == "ceil") Assert.True(v > 0.6, $"ceil の行の AfterFiat {v} が観測の線 0.6 以下");
                 else { Assert.Equal("floor", r[iKind]); Assert.True(v < 0.4, $"floor の行の AfterFiat {v} が床 0.4 以上"); }
             });
-
-            // 挙げた国の物価の表（別の書き手）と突き合わせる：イギリスの更新の行のうち AfterFiat が観測の線を越えた行の時刻の集合が一致する。
-            var mo = Read(System.IO.Path.Combine(dir, "money_s1789.tsv"));
-            var mh = mo[0]; int mT = Array.IndexOf(mh, "time"), mEv = Array.IndexOf(mh, "event"), mF = Array.IndexOf(mh, "priceLevelAfterFiatIndex");
-            var fromMoney = mo.Skip(1).Where(r => r[mEv] == "update" && double.Parse(r[mF], System.Globalization.CultureInfo.InvariantCulture) > 0.6).Select(r => r[mT]).OrderBy(x => x).ToList();
-            var fromClamp = prow.Where(r => r[iNat] == "イギリス" && r[iKind] == "ceil").Select(r => r[iT]).OrderBy(x => x).ToList();
-            Assert.Equal(fromMoney, fromClamp);
-            Assert.True(fromMoney.Count > 0, "イギリスが観測の線 0.6 に一度も触れない＝突き合わせが空振り");
         }
         finally { Instruments.PxObserveCeil = saved; try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

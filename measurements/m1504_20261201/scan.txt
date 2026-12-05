@@ -1,0 +1,7 @@
+HEAD=8a002081d 2026-12-01 19:04:10
+build ok 警告 38 エラー 0
+filter=Category!=FullLength&(FullyQualifiedName~IndustrializationReaderTests|FullyQualifiedName~UnitTypeTests|FullyQualifiedName~InstrumentsTests|FullyQualifiedName~WriterRatchetTests|FullyQualifiedName~DormantIdentityTests|FullyQualifiedName~TechLevelRemovalTests|FullyQualifiedName~OnDoubleReadScanTests|FullyQualifiedName~NextCapitalHomeFirstTests|FullyQualifiedName~TerritoryTests|FullyQualifiedName~RevoltIgnitionTests|FullyQualifiedName~GoodIdGuardTests|FullyQualifiedName~ScalarDeletionTests)
+scan rc=0
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+成功!   -失敗:     0、合格:   284、スキップ:     0、合計:   284、期間: 6 m 46 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:   284、スキップ:     0、合計:   284、期間: 6 m 46 s - PriceOfBread.Tests.dll (net10.0)

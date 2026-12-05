@@ -1,7 +1,7 @@
 # (728) 恒等の判定（測った種で一致）の突き合わせ（読むだけ）。ident.sh check から呼ぶ。使い方は ident.sh の先頭。
 #   python -I ident_check.py <ラベル> --root <木> [--work <作業フォルダ>] [--cfg <設定>] [--tree <測った木>] [--save <日付>] [宣言...] [--saveleak] [--ng]
 # 判定の規則：宣言の無い違いは全て〈不一致〉。基準の生が無い・出力が無いなど突き合わせられない所は〈未了〉（恒等とは言わない）。
-import sys, os, re, csv, hashlib, shutil, subprocess, datetime, difflib
+import sys, os, re, csv, hashlib, shutil, subprocess, datetime, difflib, glob
 from collections import Counter
 from itertools import zip_longest
 from concurrent.futures import ThreadPoolExecutor
@@ -38,7 +38,7 @@ def ok(s):
 
 
 def parse_args(argv):
-    a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [],
+    a = {'label': argv[0], 'removed': [], 'added': [], 'grown': [], 'rows_grown': [], 'removed_cols': [], 'known_extra': [], 'cost_allow': [], 'rewritten': [],
          'tests_delta': 0, 'saveleak': False, 'ng': False, 'save': None, 'work': None, 'cfg': None, 'tree': None, 'root': None}
     i = 1
     while i < len(argv):
@@ -56,6 +56,7 @@ def parse_args(argv):
         elif k == '--grown-ok': a['grown'] = [x for x in v.split(',') if x]
         elif k == '--rows-grown-ok': a['rows_grown'] = [x for x in v.split(',') if x]
         elif k == '--removed-cols': a['removed_cols'] = [x for x in v.split(',') if x]   # (786) 表:列（基準にある列を腕で消してよい＝消した計器の列）
+        elif k == '--rewritten-tables': a['rewritten'] = [x for x in v.split(',') if x]   # (1303) 表@検算の台本（表の中身が宣言どおり変わった・台本が 0 を返した時だけ基準と違ってよい）
         elif k == '--known-extra': a['known_extra'] = [x for x in v.split(',') if x]
         elif k == '--cost-allow': a['cost_allow'] = [x for x in v.split(',') if x]
         elif k == '--tests-delta': a['tests_delta'] = int(v)
@@ -329,9 +330,16 @@ def _cearn_map(name):   # ファイル名 → {基準の行: 測る木の行}（
         return None
     la = [_code_key(x.rstrip(b'\r')) for x in a.split(b'\n')]   # (1116) 行の一致は行末の注を除いたコードの字（_code_key）
     lb = [_code_key(x.rstrip(b'\r')) for x in bb.split(b'\n')]
-    for blk in difflib.SequenceMatcher(None, la, lb, autojunk=False).get_matching_blocks():
+    sm = difflib.SequenceMatcher(None, la, lb, autojunk=False)
+    for blk in sm.get_matching_blocks():
         for k in range(blk.size):
             m[blk.a + k + 1] = blk.b + k + 1
+    pair = {}   # (1527) c170zi：同じ番号の書き換えの行の組 {行: (基準の行の字, 測る木の行の字)}＝書き換えの塊が両側で同じ行数・同じ番号から始まる時だけ（行が動いた塊は組まない＝保守の側）
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'replace' and i2 - i1 == j2 - j1 and i1 == j1:
+            for k in range(i2 - i1):
+                pair[i1 + k + 1] = (la[i1 + k], lb[j1 + k])
+    c['maps'][(name, 'sameline')] = pair
     c['maps'][name] = m
     return m
 
@@ -349,6 +357,39 @@ def _cearn_remap(s):   # 基準の経路の名の〈:行〉を測る木の行へ
     return f'{fn}:{m[ln]}{rest}'
 
 
+# (1527) c170zi：経路の 3 つ目の欄（貯蓄の書き手の種類）→ その種類を書きうる入口の呼び（行番号を渡す 6 本＝TakeGold・GiveGold・PaySales・Procure・World.Transfer・Pop.Blend）。
+#   基準の生（keep_1523/base_ins の cearn_s1・cpop_s1 の経路 66 種・木 8a4b3b99b）で数えた対応の写し。表に無い種類（settle・rebase・regionOut・regionIn）は許さない。入口を足した時はここへ足す（足すまでは不一致＝保守の側）。
+SAMELINE_CALLS = {
+    'take': ('Transfer', 'TakeGold', 'PaySales', 'Procure'),
+    'give': ('Transfer', 'GiveGold'),
+    'giveIncome': ('Transfer', 'PaySales', 'Procure'),
+    'carryIn': ('Blend',),
+    'carryOut': ('Blend',),
+}
+_CALL_RE = re.compile(rb'\b(TakeGold|GiveGold|PaySales|Procure|Transfer|Blend)\s*\(')
+
+
+def _cearn_sameline(s):   # (1527) c170zi：同じ字の経路 s が指す基準の行は写せない（字が変わった）が、測る木の同じ番号の行に同じ動かす呼びが同じ数だけ残っているか
+    # (1523) の held_gr の型＝経路の行の中から、動かす呼びでない文だけを消した恒等の直し（CapitalMarket.cs:107 の flightTotal）。経路の名はその行の入口の呼びを指す＝呼びが同じ数だけ残れば同じ呼びを指す。
+    # 許すのは：同じ番号の書き換えの組がある・両方の行が字句を 1 行で読み切れる・入口の呼びの多重集合が同じで空でない・経路の種類を書きうる入口がその中にある、の全部が成り立つ時だけ。他は今までどおり不一致。
+    c = CEARN
+    key = ('sameline?', s)
+    if key in c['maps']:
+        return c['maps'][key]
+    ok = False
+    mo = _ROUTE_RE.match(s)
+    if mo:
+        fn, ln, rest = mo.group(1), int(mo.group(2)), mo.group(3)
+        m = _cearn_map(fn)
+        pr = (c['maps'].get((fn, 'sameline')) or {}).get(ln) if m is not None and ln not in m else None
+        kind = rest.split(':')[1] if rest.startswith(':') and len(rest) > 1 else ''
+        if pr and not any(t in x for x in pr for t in _KEY_SKIP):
+            ca, cb = sorted(_CALL_RE.findall(pr[0])), sorted(_CALL_RE.findall(pr[1]))
+            ok = bool(ca) and ca == cb and any(x.decode('ascii') in SAMELINE_CALLS.get(kind, ()) for x in ca)
+    c['maps'][key] = ok
+    return ok
+
+
 def cearn_same_but_location(pa, pb, allow_grown=False, route_cols=CEARN_ROUTE_COLS):   # 経路の列の〈:行〉を写せば全行が一致するか（経路の外の列はバイトで一致が要る）。(一致か, 写して一致した欄の数, 腕で末尾に増えた列)
     # (852) allow_grown＝--grown-ok に cearn_s がある＝腕の見出しが基準の見出しを頭に含み末尾に列が増えた形も、基準の列（頭の n 列）を同じ規則で比べる（増えた列は比べない＝宣言の増減に数える）。
     #   列の追加と金を動かすファイルの行の移動が同じ木に入ると、旧の形は見出しの不一致で写像を走らせず〈宣言の無い違い〉にしていた（(848) c69eh §9 の道具の限界）。
@@ -362,6 +403,8 @@ def cearn_same_but_location(pa, pb, allow_grown=False, route_cols=CEARN_ROUTE_CO
 
 
 def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
+    CEARN['sameline'] = 0   # (1527) 同じ字のまま許した〈同じ行の中の直し〉の欄の数（呼び手が札へ併記する）
+    nsl = 0
     CEARN['actual'] = []   # (963) 宣言の列のうち実際に値が違った列（呼び出しの後に cmp_ins が札へ併記する）
     act = set()
     h0, hb = next(ra, None), next(rb, None)
@@ -390,7 +433,9 @@ def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
             if i in rc:
                 if xa[i] == xb[i]:
                     if _cearn_remap(xa[i]) != xa[i]:   # 同じ字でも基準の行が動いた（または消えた）行を指す＝別の呼び出しの行を指している
-                        return False, 0, []
+                        if not _cearn_sameline(xa[i]):   # (1527) c170zi：字が変わった行でも、同じ番号の行に同じ動かす呼びが同じ数だけ残る時だけ許す
+                            return False, 0, []
+                        nsl += 1
                     continue
                 if _cearn_remap(xa[i]) != xb[i]:
                     return False, 0, []
@@ -410,13 +455,15 @@ def _cearn_same_rows(ra, rb, allow_grown, route_cols, kmap):
                 act.add(h[i])
     if kdiff and moved == 0:
         return False, 0, []
+    CEARN['sameline'] = nsl
     CEARN['actual'] = sorted(act)
     return True, moved, extra
 
 
-def _actual():   # (963) 直前の cearn_same_but_location で実際に違った宣言の列（無ければ空）
+def _actual():   # (963) 直前の cearn_same_but_location で実際に違った宣言の列（無ければ空）。(1527) 同じ行の中の直しを許した欄があればその数も併記する（無ければ今までの札と同じ字）
     a = CEARN.get('actual') or []
-    return '（実際に違った列 ' + ','.join(a) + '）' if a else ''
+    n = CEARN.get('sameline') or 0
+    return ('（実際に違った列 ' + ','.join(a) + '）' if a else '') + (f'（同じ行の中の直しを許した {n} 欄）' if n else '')
 
 
 def _decl(known, t):   # (949) 既知の揺れの札に、その表の宣言の列の名を併記する（宣言が無ければ空＝今までの札と同じ）
@@ -445,7 +492,25 @@ def pruned_ok(new, base, fa, have):
     return ok
 
 
-def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols=(), only=None, bypass=()):
+def _rw_abs(x, tree, root):   # (1303) 表@台本 の台本のパスを、測った木（無ければ根）の下の物へ
+    t, s = x.split('@', 1) if '@' in x else (x, '')
+    if s and not os.path.isabs(s) and not re.match(r'^[a-zA-Z]:', s):
+        s = J(tree, s) if os.path.isfile(J(tree, s)) else J(root, s)
+    return t + '@' + s
+
+
+def run_rewritten(script, pa, pb):
+    """(1303) 検算の台本を基準の生と腕の生で走らせる。返す物＝（rc, 台本の最初の出力の行）。台本が無い・起動できない＝rc 99。"""
+    if not os.path.isfile(script): return 99, '台本が無い ' + script
+    try:
+        r = subprocess.run([sys.executable, '-X', 'utf8', '-I', script, pa, pb], capture_output=True, text=True, encoding='utf-8', timeout=900)
+    except Exception as e:
+        return 99, '起動できない ' + str(e)[:80]
+    ls = [x for x in r.stdout.splitlines() if x.strip()]
+    return r.returncode, (ls[0] if ls else '')
+
+
+def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols=(), only=None, bypass=(), rewritten=()):
     say(f'[計器の表] 腕 {new}  対  基準 {base}' + (f'  ※段 1＝集合 {len(only)} 表だけ' if only is not None else ''))
     if not os.path.isdir(new):
         miss('計器の出力フォルダが無い'); return
@@ -481,10 +546,17 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
     bad_missing = [f for f in missing if not pref(f, removed)]
     bad_only = [f for f in only if not pref(f, added)]
     known_hit, grown_hit, real, rows_hit, cols_hit = [], [], [], [], []
+    RW = dict(x.split('@', 1) for x in rewritten if '@' in x)   # (1303) 表の名前（arrears_s）→ 台本のパス
+    rw_hit = []
     for f in diffs:
         if not f.endswith('.tsv'):
             real.append((f, ['NONTSV'])); continue
         t = table_of(f)
+        if t in RW:   # (1303) --rewritten-tables：台本が 0 を返した時だけ基準と違ってよい（他の表・宣言の無い時は通らない）
+            rc, msg = run_rewritten(RW[t], J(base, f), J(new, f))
+            if rc == 0:
+                rw_hit.append((f, msg)); continue
+            real.append((f, [f'検算の台本が非 0（rc={rc}）：{msg}'])); continue
         if t == 'flow_s' and flow_same_but_location(J(base, f), J(new, f)):
             known_hit.append((f, ['呼び出し位置だけ' + _decl(known, 'flow_s')])); continue
         if t == 'cearn_s':
@@ -526,7 +598,8 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
     # (853) 表示の内訳：共通の表を 1 つの区分にだけ数える（優先＝宣言の無い違い・列が増えた・行が増えた・列が消えた・既知の揺れ）。判定（bad_missing・bad_only・real）には触れない。
     gf, rf, cf, kf = ({f for f, _ in x} for x in (grown_hit, rows_hit, cols_hit, known_hit))
     realf = {f for f, _ in real}
-    part = Counter('real' if f in realf else 'grown' if f in gf else 'rows' if f in rf else 'cols' if f in cf else 'known' if f in kf else 'other' for f in diffs)
+    rwf = {f for f, _ in rw_hit}
+    part = Counter('real' if f in realf else 'grown' if f in gf else 'rows' if f in rf else 'cols' if f in cf else 'known' if f in kf else 'rw' if f in rwf else 'other' for f in diffs)
     say(f'  基準 {len(fa)} 本・腕 {len(fb)} 本・バイト一致 {same} 本')
     if missing:
         say(f'  基準にあって腕に無い {len(missing)} 本（うち宣言 {len(missing) - len(bad_missing)}）')
@@ -536,6 +609,8 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
         say(f'  列が増えた表（--grown-ok の宣言）{len(grown_hit)} 本：' + '・'.join(f'{f}+{len(e)}列' for f, e in grown_hit[:6]))
     if rows_hit:
         say(f'  行が増えた表（--rows-grown-ok の宣言・基準の行は順序つき部分列として全て残る）{len(rows_hit)} 本・増えた行 {sum(n for _, n in rows_hit)}：' + '・'.join(f'{table_of(f)}+{n}' for f, n in rows_hit[:6]))
+    if rw_hit:   # (1303)
+        say(f'  表の中身が宣言どおり変わった表（--rewritten-tables・検算の台本が 0）{len(rw_hit)} 本：' + '・'.join(f'{f}［{m}］' for f, m in rw_hit[:3]))
     if cols_hit:
         say(f'  列が消えた表（--removed-cols の宣言・残りの列は全行バイト一致）{len(cols_hit)} 本：' + '・'.join(sorted(set(table_of(f) + ':' + ','.join(c) for f, c in cols_hit))))
     if known_hit:
@@ -554,10 +629,10 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
         for f, d in real[:10]:
             say(f'      {f}	{d[:6]}')
     if not (bad_missing or bad_only or real):
-        ok(f'計器の表は恒等（バイト一致 {same}・既知の揺れ {part["known"]}・宣言された増減 {len(missing) - len(bad_missing) + len(only) - len(bad_only) + part["grown"] + part["rows"] + part["cols"]}）')
+        ok(f'計器の表は恒等（バイト一致 {same}・既知の揺れ {part["known"]}・宣言された増減 {len(missing) - len(bad_missing) + len(only) - len(bad_only) + part["grown"] + part["rows"] + part["cols"]}）' + (f'・検算の台本で通った表 {part["rw"]}' if part['rw'] else ''))
     # (853) 内訳の和＝共通の表の数（表示だけ・合わなければ注意の行を出す）
     tot = same + sum(part.values())
-    say(f'  内訳：共通の表 {len(both)} 本＝バイト一致 {same}＋既知の揺れ {part["known"]}＋列が増えた {part["grown"]}＋行が増えた {part["rows"]}＋列が消えた {part["cols"]}＋宣言の無い違い {part["real"]}＋その他 {part["other"]}（和 {tot}）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ〕の最初の区分にだけ数える'
+    say(f'  内訳：共通の表 {len(both)} 本＝バイト一致 {same}＋既知の揺れ {part["known"]}＋列が増えた {part["grown"]}＋行が増えた {part["rows"]}＋列が消えた {part["cols"]}＋検算の台本で通った表 {part["rw"]}＋宣言の無い違い {part["real"]}＋その他 {part["other"]}（和 {tot}）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える'
         + ('' if tot == len(both) else '　※和が合わない'))
 
 
@@ -599,6 +674,25 @@ def cmp_tests(W, cfg, delta):
         ok(f'Category!=FullLength {nf}（基準 {bn}' + (f'{delta:+d} を宣言' if delta else '') + f'）・FullLength {fu}（基準 {bf}）')
     else:
         fail(f'テストの数：Category!=FullLength {nf}（基準 {bn}・宣言 {delta:+d}）・FullLength {fu}（基準 {bf}）')
+    # (1426) 2 本に分けた形（重い組 H と残り R）の --list-tests：H と R の名は重ならず、和が Tests の Category!=FullLength と一致する（出力が無い木＝分けない形の古い run は読み飛ばす）
+    # (spd1201) 名は H と R の 2 つに限らない（filters.sh の SPLIT_NAMES＝既定 H1 H2 I1 I2 R）＝T 以外の tests_list_split_*.txt を全て部分として読む
+    #   重なり＝2 つ以上の部分に出る名（1 つの部分の中の同じ名は数えない＝旧の set の交わりと同じ考え）。和＝部分の行の数の和が T の行の数と一致。
+    names = {}
+    for pth in sorted(glob.glob(J(W, 'tests_list_split_*.txt'))):
+        k = os.path.basename(pth)[len('tests_list_split_'):-len('.txt')]
+        names[k] = [l.strip() for l in open(pth, encoding='utf-8', errors='replace') if re.match(r'^ {4}\S', l)]
+    parts = {k: v for k, v in names.items() if k != 'T'}
+    if 'T' in names and len(parts) >= 2:
+        t_ = names['T']
+        where = Counter(n for v in parts.values() for n in set(v))
+        both = sum(1 for c in where.values() if c > 1)
+        total = sum(len(v) for v in parts.values())
+        empty = sorted(k for k, v in parts.items() if not v)
+        desc = '＋'.join(f'{k} {len(v)}' for k, v in sorted(parts.items()))
+        if not empty and both == 0 and total == len(t_):
+            ok(f'分けた形：{desc}＝{total}（Tests の Category!=FullLength {len(t_)}・重なり 0）')
+        else:
+            fail(f'分けた形：{desc}＝{total}≠{len(t_)} か空の組 {empty} か重なり {both}＝filters.sh の split_filter を確かめる（scripts/instruments/suite/filters.sh）')
 
 
 # ---------- 6 savetest と leakhunt ----------
@@ -608,10 +702,14 @@ def cmp_saveleak(W):
     if not (os.path.exists(s) and os.path.exists(l)):
         miss('savetest か leakhunt の出力が無い'); return
     ts, tl = open(s, encoding='utf-8', errors='replace').read(), open(l, encoding='utf-8', errors='replace').read()
-    if 'savetest OK' in ts:
+    # (1380) 最終行が 'savetest OK' で始まる時だけ OK（途中の行に OK が混ざっても通さない）。'値の違い' が 0 でない行があれば不一致。
+    tl_lines = [x for x in ts.splitlines() if x.strip()]
+    last = tl_lines[-1] if tl_lines else ''
+    bad_vals = [x for x in tl_lines if '値の違い' in x and not re.search(r'値の違い 0・', x)]
+    if last.startswith('savetest OK') and not bad_vals:
         ok('savetest OK')
     else:
-        fail('savetest が OK でない')
+        fail('savetest 不一致（最終行が savetest OK で始まらないか、値の違いが 0 でない）：' + last[:60])
     if '保存則違反なし' in tl and '人口 0四半期' in tl and '基礎貨幣 0四半期' in tl:
         ok('leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0')
     else:
@@ -681,7 +779,7 @@ def main():
     CEARN.update(root=root, base=cfg.get('BASE_COMMIT') or None, tree=tree)   # (835) cearn_s の経路の列の規則（BASE_COMMIT が無ければ使わない）
     say(f'測った木：{tree}（HEAD {sh_out(["git", "-C", tree, "rev-parse", "--short", "HEAD"])}・未コミット {len(sh_out(["git", "-C", tree, "status", "--porcelain"]).splitlines())} 本）')
     say(f'基準の設定：{cfgp}')
-    say('宣言：' + (' '.join(f'{k}={v}' for k, v in a.items() if k in ('removed', 'added', 'grown', 'rows_grown', 'removed_cols', 'known_extra', 'cost_allow') and v) + (f' tests_delta={a["tests_delta"]}' if a['tests_delta'] else '') or 'なし'))
+    say('宣言：' + (' '.join(f'{k}={v}' for k, v in a.items() if k in ('removed', 'added', 'grown', 'rows_grown', 'removed_cols', 'known_extra', 'cost_allow', 'rewritten') and v) + (f' tests_delta={a["tests_delta"]}' if a['tests_delta'] else '') or 'なし'))
     for ar in ('a', 'b', 't', 's'):
         if ar in arms:
             dp = J(W, 'marks', ar + '.done')
@@ -716,12 +814,15 @@ def main():
         say('SOURCE-HASH（素の 5 種）' + first_line(pa + '.manifest', 'SOURCE-HASH'))
         cmp_report('素の 5 種', pa, base('B5'))
         cmp_cost('素の 5 種の .cost', pa + '.cost', base('B5') + '.cost', a['cost_allow'])
+    if STAGE == 2 and 'b' not in arms:   # (1434) 腕 b が無い＝計器の表を見ていない（--no-ins の走りが〈恒等〉と出さない）
+        miss('段 2 で腕 b〔計器つき 10 種〕の出力が無い＝計器の表を見ていない')
     if 'b' in arms:
         say('SOURCE-HASH（計器つき 10 種）' + first_line(pb + '.manifest', 'SOURCE-HASH'))
         cmp_report('計器つき 10 種', pb, base('B10INS'))
         cmp_cost('計器つき 10 種の .cost', pb + '.cost', base('B10INS') + '.cost', a['cost_allow'])
         cmp_ins(J(W, 'out_ib_10', 'ins'), cfg['INSRAW'], known, a['removed'], a['added'], a['grown'], a['rows_grown'], a['removed_cols'],
-                only=set(x for x in cfg.get('SMALL', '').split(',') if x) if STAGE == 1 else None, bypass=tuple(x for x in cfg.get('BYPASS', '').split(',') if x))
+                only=set(x for x in cfg.get('SMALL', '').split(',') if x) if STAGE == 1 else None, bypass=tuple(x for x in cfg.get('BYPASS', '').split(',') if x),
+                rewritten=tuple(_rw_abs(x, tree, root) for x in a['rewritten']))
         cmp_mon(J(W, 'mon_ib_10.txt'), base('MON'))
         if a['ng']:
             run_ng(W, {**cfg}, root)

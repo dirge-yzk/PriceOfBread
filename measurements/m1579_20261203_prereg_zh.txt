@@ -1,0 +1,45 @@
+(1579) c178zh 事前登録（道具：重い試験の整理の 1 段目）　日付 2026-12-03　木 0dd7e6fcf から枝 c178zh
+形＝道具（試験だけ・SimCore 0 行・App/Display/Runner 0 行）。作者「高速化は優先的にしていこう」（12-03）・台帳 A039。名乗り＝〈注とコメントだけ〉ではなく試験のコードを変えるので、フルスイートを 1 回回す。
+
+[1] 恒等の線・予言 0
+  - SimCore・Runner・App・Display は 0 行。世界は変わらない＝合流の腕 Z で素の 5 種・計器つき 10 種が m1568 と名乗り行を除き全行一致。
+  - 浮動小数の順序が変わる箇所は無い（試験の盤面と読み方だけ）。
+
+[2] 前の時間（main 0dd7e6fcf・split_suite.sh SKIPINS=1・trx つき・生は D:/PoB_work/c178zh_work/before）
+  - 分けた 5 本の壁：H1 366・H2 272・I1 348・I2 390・R 479 秒（分けた組の壁 479 秒＝R が決める）。Tests.Ui 約 2 分・FullLength は後ろに順に続く。
+  - R の中の 10 秒以上の上位（秒は並列の競合を含む壁）：StateDigestToolTests.自己試験 413・MultiNationTests.マクロ層 403・MultiNationTests3.緊張 365・TreasuryLedgerTests.多国で台帳 306・ExplainTests 220・
+    NationModelTests.七国家 155・MultiNationTests2.決定論 153・ConservationTests.家計の与信 153・StartWarmupTests2 資本 147・StartWarmupTests 長さ 146・TechInstitution 2 本 141/131・MultiNationTests2 四国 129・
+    MultiNationTests4.国際市場の決定論 114・StartWarmupTests4.決定論 113。10 秒以上は全体で 102 本。
+  - 既に共有済みの物（読むだけで再度は触らない）：StartWarmupShared 4 つ・ConservationTests の WorldRun・MultiNationShared.Shared400/SharedWorld。
+
+[3] 3 つの扱い（試験ごと・見込みの秒は単独で測った値か紙の数え）
+  A 共有する
+    (A1) StateDigestToolTests.自己試験：基準の走行（助走つき 61 カ国 1 四半期）を 4 回→1 回にして 3 つの比べが読む。走行は 6 本→4 本（基準 1・同じ木の 2 回目 1・係数を動かした 2）。
+         独立の 2 回目は〈同じ木は一致〉の比べに必要なので残す。見込み＝走行 2/6 減＝約 −33%（約 −135 秒の競合込み壁）。主張・閾値・係数は変えない。
+    (A2) TreasuryLedgerTests（多国で台帳・主要な区分）と MultiNationTests（マクロ層）・MultiNationTests3（緊張）：同じ盤面（61 カ国・種 1789・UtilityAgent・StepQuarter）を 1 本の MultiNationShared.SharedWorld に寄せる
+         （旧は 200 四半期と 120 四半期の 2 本を別々に回していた）。40 四半期目の台帳の写しと開幕の国庫を同じ走行が持つ。
+  B 盤面を縮める
+    (B1) その共有の走行を 200→80 四半期（単独 102→49 秒）。紙の台本＝同じ盤面を四半期ごとに読んだ表 measurements/m1579_20261203/probe_world61.txt（本日・main の木）。
+         選んだ規則＝〈5 つの主張が全て線を余裕をもって満たす最小の区切りのうち、満足度の谷（Q100〜120＝0.33・0.32）より前〉。80 四半期目＝工業化の差 1.19（線 0.20）・満足度の平均 0.424（線 0.24）・開戦の行 123・戦い中 92（線 1）・交易量 73158（線 0.01）・動いた世界価格 96（線 10）。
+         台帳の試験は 120→80 四半期（検査した国の数 40 超の下限は同じ・開戦は 20 四半期目から出ている）。閾値と主張の文は変えない。
+         失う物＝81 四半期目以降の崩壊（マクロ層の健全性）と 81〜120 の台帳の食い違いは、この 2 本では拾えない（帯・FullLength の ConservationTests・savetest が長い軌道を見る）。
+  C FullLength へ移す（同じ process の中で同じ種を 2 回回して比べるだけの決定論の試験・同じ事を腕 Z と savetest が別の経路で確かめている）
+    (C1) MultiNationTests2.同一シードで多国シミュは決定論的（153）  (C2) StartWarmupTests4.助走は決定論的で助走後の本編も再現する（113）  (C3) MultiNationTests4.国際市場ありでも決定論的（114）
+    FullLength の段は split_suite.sh の最後に順に回る（分けた組・Ui の後）が、同じ段のクラスは並列＝段の壁は InstrumentsTests の長い 1 本（約 700 秒）が決める。足す 3 本は各 1〜2 分で別のクラス＝壁は増えない見込み（前後の suite.txt で確かめる）。
+  やらない物（理由）：TechInstitutionTests 2 本（400 四半期×別の盤面〔英を固定するか否か〕で共有できず、四半期を縮めると〈追いつけない〉の主張が変わる）・ExplainTests（80 四半期を進めてから書き換える＝共有できない・縮める根拠が紙で出ない）・
+    NationModelTests.七国家・StartWarmup の Theory（四半期の数がデータ）・MultiNationTests2 四国 100 年（名が 100 年）。次の段へ。
+
+[4] 共有の番人と数の予言
+  - 新しい試験の番人＝PriceOfBread.Tests/SharedRunGuard.cs：共有の走行（Shared400・SharedWorld・StartWarmupShared 4 つ）を作った直後に指紋（日数・各国の貨幣・国庫・基礎貨幣・正統性・州の数・外交の記録の長さ・戦争の数・世界価格）を取り、
+    全ての試験が終わった後（xunit の組み立ての終わりの直前＝TestFramework 属性）に取り直して比べる。食い違えば〈Test Assembly Cleanup Failure〉で赤（rc≠0）。
+  - 突然変異 μ1：共有の走行を 1 本の試験が 1 日進める → 個々は緑でも後始末が赤になる。結果は measurements/m1579_20261203/mutation.txt（済み）。μ0（書き換えなし）は緑（同 4 クラス 22 本 rc=0）。
+  - 試験の数の予言：Category!=FullLength（Tests）3110→3107（−3）・Tests.Ui 230・合計 3340→3337。FullLength 4→7。新しい試験メソッドは 0（番人は後始末）。
+    宣言＝--tests-delta -3（TESTS_NONFULL は 3340→3337・TESTS_FULL 4→7 は合流が ident.cfg を直す）。名の一覧は移した 3 本を除いて前と同じ（名は変えない）。
+  - ソースを走査する番人の点検（㉘）：試験のコードを変える。走査の番人の束（IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests・RetiredNameRosterTests・GoodIdGuardTests）は
+    Tests プロジェクトの .cs を読む物があるので、新しい SharedRunGuard.cs（名前空間 PriceOfBread.Tests・`new MoneyStock(` 0 件）が許可表・件数に当たらないかをフルスイートの走査の束が見る。書き換える件数の予言＝0（SimCore の行は変えない）。
+  - 書き換える試験の行（README ★(743)）：盤面を縮める 2 本（SharedWorld 200→80・台帳 120→80）と、走行の共有（StateDigest の 6→4・Treasury の走行の共有）。主張・閾値・期待の値は変えない。区分＝盤面（コメントに理由）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（宣言 --tests-delta -3）。自前の ident は回さない。
+  他の線との重なり：試験のファイルは MultiNationTests・StartWarmupTests・StateDigestToolTests・TreasuryLedgerTests と新しい SharedRunGuard.cs だけ。hs・im・tb・dl が触る試験の行（WriterRatchetTests・DormantIdentityTests・ConservationTests の ShareBasis・取引の試験）と重ならない。
+    filters.sh は触らない（H の組の行を変えない）。
+読み手の grep（Tests/scripts/measurements の中の SharedWorld・Shared400・Run1789・Shared1789）：Run1789・Shared1789 は TreasuryLedgerTests だけ（消す）・SharedWorld・Shared400 は MultiNationTests.cs 内と TreasuryLedgerTests。他の物は読まない。

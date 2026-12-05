@@ -20,7 +20,7 @@ public class RuleSharesFormTests
 
     private static void Settle(World w, int quarters)
     {
-        for (int i = 0; i < quarters; i++) Politics.CheckSecession(w, w.Coef, 0.0);   // 区分は DominanceSpeed(0.025/四半期) で目標へ寄る＝300 回で残差 5e-4 倍
+        for (int i = 0; i < quarters; i++) Politics.CheckSecession(w, w.Coef, 0.0);   // 区分は RuleRelaxSpeed(0.025/四半期) で目標へ寄る＝300 回で残差 5e-4 倍
     }
 
     // ===== D1 ① 在地の目標は農奴解放の法に依らず、仲介者の権利の残高（官僚制度法と土地改革の max）で決まる =====
@@ -104,7 +104,7 @@ public class RuleSharesFormTests
     [Fact]
     public void D2_1四半期だけ踏むと無統治の区分は到達の目標へ寄り支配度の低さでは増えない()
     {
-        // 1 四半期だけ踏む＝区分は目標へ DominanceSpeed(0.025) だけ寄る。マルセイユ（到達 0.93813）の無統治の目標 0.5×(1−0.93813)＝0.030935 → 0.025×0.030935＝約 0.00077。
+        // 1 四半期だけ踏む＝区分は目標へ RuleRelaxSpeed(0.025) だけ寄る。マルセイユ（到達 0.93813）の無統治の目標 0.5×(1−0.93813)＝0.030935 → 0.025×0.030935＝約 0.00077。
         // 旧の目標（支配度 0.2 を読む形）なら 0.5×(1−0.2)＝0.4 → 約 0.0098 だった（突然変異「無統治を支配度へ戻す」で赤）。
         var sim = France(c => c.RuleOrderByRegion = 0);   // ★(856) 旗 0 の経路の番人（★(832) ① の (a)・旗 1 の同じ主張は RuleOrderP1Tests の P1_7）
         var w = sim.World;
@@ -169,7 +169,7 @@ public class RuleSharesFormTests
         diplo.TreatyPortLapse(c, 2);
         Assert.Equal(0.5, port.ForeignShares[0], 12);
         diplo.TreatyPortLapse(c, 3);
-        Assert.Equal(0.5 * (1.0 - 0.025), port.ForeignShares[0], 9);   // 最強の列強＝国力比が線以上＝DominanceSpeed 0.025 の 1 回分
+        Assert.Equal(0.5 * (1.0 - 0.025), port.ForeignShares[0], 9);   // 最強の列強＝国力比が線以上＝TreatyPortFadeSpeed 0.025 の 1 回分
         diplo.TreatyPortLapse(c, 4);
         Assert.Equal(0.5 * (1.0 - 0.025), port.ForeignShares[0], 9);   // 次の月は動かない
     }
@@ -315,16 +315,18 @@ public class RuleSharesFormTests
     [Fact]
     public void D6_女性の賃金保持の追従の速さが国家の区分に比例し行政効率に依らない()
     {
-        Assert.Equal(0.15, new Coefficients().WomenRightsFollowSpeed, 12);   // 前提（既定の追従の速さ）。期待値は手計算のリテラル＝1−(1−0.15×到達)^3（月次の追従が 3 回）
+        Assert.Equal(0.15, new Coefficients().WomenRightsFollowSpeed.Value, 12);   // 前提（既定の追従の速さ）。期待値は手計算のリテラル＝1−(1−0.15×到達)^3（月次の追従が 3 回）
         foreach (var (reach, want) in new[] { (0.2, 0.087327), (1.0, 0.385875) })
         {
             var sim = France(_ => { });
             var w = sim.World;
             foreach (var r in w.Regions) r.Rule = [reach, 1.0 - reach, 0.0, 0.0];
             w.WomenRights = WomenRightsLaw.Property;
+            w.Policy.WomenRights = WomenRightsLaw.Property;   // (1344) 盤面の置き忘れの直し：目標も財産権に置く（旧は法の不可逆が段を保っていた＝目標が下にあると後退が通る）
             w.WomenWageRetention = 0.0;
             // ★(408)(419) 追従の速さ∝R0×充足。充足 AdminFill は月次で動く＝1 日ごとに全州を 1 に置き直して 1 四半期（月次の追従 3 回）を踏む（充足が満額の式の literal）
             for (int d = 0; d < Calendar.DaysPerQuarter; d++) { foreach (var r in w.Regions) r.AdminFill = 1.0; sim.StepDay(); }
+            Assert.Equal(WomenRightsLaw.Property, w.WomenRights);   // (1344) 前提：1 四半期の間、法は財産権の段のまま（追従の目標 1 の盤面）
             Assert.Equal(want, w.WomenWageRetention, 9);
         }
     }

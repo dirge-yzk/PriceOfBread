@@ -3,13 +3,11 @@ namespace PriceOfBread.SimCore;
 
 // 貿易の置き換え T0a の計器（読むだけ・力学の値を書かない・乱数を引かない・エンジンに欄を足さない）。事前登録 measurements/m1124_20261114_prereg_t0.txt。
 //   s4cost_s  ＝国×年：単位費用の 3 項（自己費用×為替・品位の分・投入）・為替の偏りの釘づけ・労働の財の値段と需要の 10 年の伸び（歯止めの判断の入力）。
-//   s7staple_s＝国×四半期：主食 7 財（Tier＝Staple と GrainChain）の輸入÷需要・不足÷需要・交戦の印。
 // 式は事前登録の文から独立に書く（ProfitFactor・InventoryAdjust・SupplyTargetAt を呼ばない）＝BsPHat・BsCostParts。
 public static partial class Instruments
 {
     internal const string S4costHeaderText = "year\tq\tnation\tfxRate\tpriceLevel\tcostPriceLevel\tproducers\toutputValueGold\tselfFxCostSum\tgradeFxCostSum\tinputFxCostSum\tunitCostFxSumEngine\t"
         + "fxBiasObs\tfxBiasPinnedShare\tfxBiasMeanRaw\ttradeFlowSum\tlaborPriceGold\tlaborDemandQty\tlaborPriceGrowth10y\tlaborDemandGrowth10y";
-    internal const string S7stapleHeaderText = "year\tq\tnation\tgoods\timportQty\tdemandQty\tshortageQty\timportOverDemand\tshortageOverDemand\tatWar";
 
     sealed class BsW
     {
@@ -18,24 +16,11 @@ public static partial class Instruments
         public readonly Dictionary<int, (double Price, double Demand)> Hist = new();
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, BsW> BsWs = new();
-    sealed class BsSink { public System.IO.StreamWriter? W4, W7; }
+    sealed class BsSink { public System.IO.StreamWriter? W4; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, BsSink> BsSinks = new();
 
-    /// <summary>主食 7 財（Tier＝Staple と GrainChain＝corncf_s と同じ括り）の財の番号。</summary>
-    static int[]? _bsStaples;
-    internal static int[] BsStaples
-    {
-        get
-        {
-            if (_bsStaples is { } s) return s;
-            var l = new List<int>();
-            for (int g = 0; g < Catalog.Goods.Length; g++) if (Catalog.Goods[g].Tier == GoodTier.Staple || Catalog.Goods[g].GrainChain) l.Add(g);
-            return _bsStaples = l.ToArray();
-        }
-    }
-
     /// <summary>為替の偏り（World.UpdatePriceLevel の bias の中身）を四半期ごとに再計算する（PriceStep の呼びから＝偏りの前の同じ盤面）。
-    /// 偏りはエンジンの局所変数で読めない＝再構成（貿易収支＝累積の差・政策金利・物価水準・実質 GDP の公式を、ここで書き直す）。</summary>
+    /// 偏りはエンジンの局所変数で読めない＝再構成（貿易収支＝累積の差・物価水準・実質 GDP の公式を、ここで書き直す・(1464) で政策金利の項を式と一緒に外した）。</summary>
     internal static void BsBiasRead(World w, double gdp)
     {
         if (!Tg.BuyShadow) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
@@ -44,7 +29,7 @@ public static partial class Instruments
         double flow = w.CumulativeTradeFlow.Value, bal = flow - a.PrevFlow; a.PrevFlow = flow;
         if (w.WarmupFrozen) return;   // 助走の呼びは年の行に混ぜない（起点だけ進める）
         var c = w.Coef;
-        double raw = bal / System.Math.Max(1.0, gdp * w.PriceLevel) * c.ExchangeTradeAdjust + c.PolicyRateFxWeight * w.InterestRate;
+        double raw = bal / System.Math.Max(1.0, gdp * w.PriceLevel) * c.ExchangeTradeAdjust;
         a.Obs++; a.RawSum += raw; a.FlowSum += bal;
         if (System.Math.Abs(raw) >= 0.2) a.Pinned++;
     }
@@ -63,7 +48,7 @@ public static partial class Instruments
         foreach (var inp in s.Inputs)
         {
             double qty = inp.QtyPerOutput;
-            if (inp.GoodId == Catalog.LaborId && s.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill) * (1.0 - c.LaborSaveRate * r.Mechanization);
+            if (inp.GoodId == Catalog.LaborId && s.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill);
             inputs += r.Markets[inp.GoodId].Price * qty;
         }
         return (own, grade, inputs);
@@ -88,7 +73,7 @@ public static partial class Instruments
         if (c.InventoryAdjustGain > 0)
         {
             var mk = r.Markets[s.GoodId];
-            double desired = System.Math.Max(c.TargetStockFloor, c.DesiredInventoryCover * mk.LastDemand);
+            double desired = c.TargetStockByDemand > 0 ? c.DesiredInventoryCover * mk.LastDemand : System.Math.Max(c.TargetStockFloor, c.DesiredInventoryCover * mk.LastDemand);   // (1510) EconomyStep.InventoryAdjust の写し（同じ旗）
             adj = System.Math.Max(0.0, 1.0 + c.InventoryAdjustGain * ((desired - mk.Stock) / (desired + mk.Stock + 1e-9)));
         }
         target *= adj;
@@ -109,8 +94,8 @@ public static partial class Instruments
     static void BuyShadowTable(MultiNationSim sim, ulong seed, int q)
     {
         if (!Tg.BuyShadow) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
-        bool w4 = Wants("s4cost_s"), w7 = Wants("s7staple_s");
-        if ((!w4 && !w7) || sim.Nations.Count == 0) return;
+        bool w4 = Wants("s4cost_s");
+        if (!w4 || sim.Nations.Count == 0) return;
         int yearLabel = sim.Nations[0].World.Year;
         var sk = BsSinks.GetValue(sim, _ => new BsSink());
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -144,29 +129,9 @@ public static partial class Instruments
                 a.Obs = 0; a.Pinned = 0; a.RawSum = 0; a.FlowSum = 0;
             }
         }
-        if (w7 && NgAccs.TryGetValue(sim.Market, out var ng) && ng.Any)
-        {
-            if (sk.W7 is null) { sk.W7 = Open("s7staple", seed); sk.W7.WriteLine(S7stapleHeaderText); }
-            var rowWorlds = new List<World>(ng.Worlds);
-            foreach (var n in sim.Nations) if (!ng.Idx.ContainsKey(n.World)) rowWorlds.Add(n.World);
-            var st = BsStaples;
-            foreach (var w in rowWorlds)
-            {
-                int ci = ng.Idx.TryGetValue(w, out var ix0) ? ix0 : -1;
-                double imp = 0, dem = 0, sh = 0; int gn = 0;
-                foreach (int g in st)
-                {
-                    if (g >= ng.Gc) continue;
-                    gn++;
-                    if (ci >= 0) imp += ng.ImpQ[ci * ng.Gc + g];
-                    foreach (var r in w.Regions) if (g < r.Markets.Length) { dem += r.Markets[g].LastDemand; sh += r.Markets[g].LastShortage; }
-                }
-                sk.W7.WriteLine(string.Join('\t', I(yearLabel), I(q), NameOf(w), I(gn), F(imp), F(dem), F(sh), dem > 0 ? FR(imp / dem) : "nan", dem > 0 ? FR(sh / dem) : "nan", w.AtWarNow ? "1" : "0"));
-            }
-        }
     }
 
-    static void BuyShadowClose(MultiNationSim sim) { if (BsSinks.TryGetValue(sim, out var sk)) { sk.W4?.Dispose(); sk.W4 = null; sk.W7?.Dispose(); sk.W7 = null; } }
+    static void BuyShadowClose(MultiNationSim sim) { if (BsSinks.TryGetValue(sim, out var sk)) { sk.W4?.Dispose(); sk.W4 = null; } }
 }
 
 // ---- T0b（(1131)）：U1〈成約ごとの上界の越え〉と S2′〈行の門の 6 区分〉。事前登録 measurements/m1131_20261114_prereg_tb.txt。
@@ -233,7 +198,7 @@ public static partial class Instruments
         double um = lp, hm = headPrice * lbMulMin;
         if (!double.IsNaN(hm) && hm < um) um = hm;
         if (!(rpT > 1e-9) || !(um > 1e-9) || double.IsInfinity(um)) return (false, false, false, false, false, xOld, double.NaN, double.NaN);
-        double root = System.Math.Pow(rpT / um, c.PriceElasticity);
+        double root = DetMath.Pow(rpT / um, c.PriceElasticity);
         double ubBb = ts + d * root - p - s, ubA1 = ubBb; bool ev = false;
         bool b0 = ubBb > 0;
         if (!b0) { double q = System.Math.Min(p, TbPHatSum(r, g, c, w, um / fx)); ubA1 = ts + d * root - q - s; ev = true; }
@@ -245,7 +210,7 @@ public static partial class Instruments
     {
         double u = System.Math.Min(unitA, lp);
         if (!(rpT > 1e-9) || !(u > 1e-9) || double.IsInfinity(u)) return (false, double.NaN, double.NaN, double.NaN);
-        double root = System.Math.Pow(rpT / u, c.PriceElasticity);
+        double root = DetMath.Pow(rpT / u, c.PriceElasticity);
         double q = System.Math.Min(m.LastProduced, TbPHatSum(r, g, c, w, u / fx));
         double ub = m.TargetStock + m.LastDemand * root - q;
         double eAbs = m.Stock - ub, den = System.Math.Max(m.LastDemand, m.TargetStock);
@@ -378,14 +343,14 @@ public static partial class Instruments
     internal sealed class T1RowAcc
     {
         public bool Open; public T1N? N;
-        public double P, D, TS, S0, I0, Tol;
+        public double P, D, TS, S0, Tol;
         public int Deals, DealsX; public double Y, YX, E, EX;
         public bool AnyEng, AnyIns; public double MinQEng, MinQIns, YshMax, YshMin, YA1InsMax;
     }
 
-    internal static void T1AccBegin(T1RowAcc r, T1N n, double p, double d, double ts, double s0, double i0)
+    internal static void T1AccBegin(T1RowAcc r, T1N n, double p, double d, double ts, double s0)
     {
-        r.Open = true; r.N = n; r.P = p; r.D = d; r.TS = ts; r.S0 = s0; r.I0 = i0;
+        r.Open = true; r.N = n; r.P = p; r.D = d; r.TS = ts; r.S0 = s0;
         r.Tol = T1TolRel * System.Math.Max(p, d) + T1TolAbs;
         r.Deals = 0; r.DealsX = 0; r.Y = 0; r.YX = 0; r.E = 0; r.EX = 0; r.AnyEng = false; r.AnyIns = false;
         r.MinQEng = double.PositiveInfinity; r.MinQIns = double.PositiveInfinity;
@@ -393,20 +358,20 @@ public static partial class Instruments
     }
 
     /// <summary>成約 1 本。qEng＝エンジンの Q（旗 0 は NaN）・qIns＝計器の Q（作れない成約は NaN）・pow2e＝(rpT÷unitA)^{2ε}・rootE＝(rpT÷u′)^ε（作れない成約は NaN）。
-    /// 影の天井 Y_sh＝min(D·pow2e − P − I0, TS + D·max(1, rootE) − P − S0)・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
+    /// 影の天井 Y_sh＝min(TS + D·pow2e − P − S0, TS + D·max(1, rootE) − P − S0)（第 1 項はエンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）・影を越えた量 e＝qA − max(0, Y_sh − y)（access を掛けない・許し以下は 0）。</summary>
     internal static void T1AccDeal(T1RowAcc r, double qA, bool cross, double qEng, double qIns, double pow2e, double rootE)
     {
         if (!r.Open || r.N is null) return;
         double y = r.Y;
         if (!double.IsNaN(pow2e) && !double.IsNaN(rootE))
         {
-            double ysh = System.Math.Min(r.D * pow2e - r.P - r.I0, r.TS + r.D * System.Math.Max(1.0, rootE) - r.P - r.S0);
+            double ysh = System.Math.Min(r.TS + r.D * pow2e - r.P - r.S0, r.TS + r.D * System.Math.Max(1.0, rootE) - r.P - r.S0);
             if (double.IsFinite(ysh)) { if (ysh > r.YshMax) r.YshMax = ysh; if (ysh < r.YshMin) r.YshMin = ysh; }
             double e = qA - System.Math.Max(0.0, ysh - y);
             if (e > r.Tol) { r.E += e; if (cross) r.EX += e; }
             if (!double.IsNaN(qIns))
             {
-                double ya1 = System.Math.Min(r.D * pow2e - qIns - r.I0, r.TS + r.D * rootE - qIns - r.S0);
+                double ya1 = System.Math.Min(r.TS + r.D * pow2e - qIns - r.S0, r.TS + r.D * rootE - qIns - r.S0);
                 if (ya1 > r.YA1InsMax) r.YA1InsMax = ya1;
             }
         }
@@ -486,7 +451,7 @@ public static partial class Instruments
         var st = T1States.GetValue(mk, _ => new T1State());
         var a = T1NOf(st, w); var c = w.Coef;
         double ts = m.TargetStock, d = m.LastDemand, p = m.LastProduced, s = m.Stock, q = p;
-        T1AccFlush(st.Acc); T1AccBegin(st.Acc, a, p, d, ts, s, m.LastImport);   // (1172) 前の行を閉じて今の行を開く（成約の前の値）
+        T1AccFlush(st.Acc); T1AccBegin(st.Acc, a, p, d, ts, s);   // (1172) 前の行を閉じて今の行を開く（成約の前の値）
         bool oldSkip = !(ts + d - p - s > 0);
         a.Rows++; if (oldSkip) a.OldSkip++;
         bool small = d < c.TargetStockFloor; if (small) a.SmallD++;
@@ -498,7 +463,7 @@ public static partial class Instruments
         if (!(rpT > 1e-9) || !(um > 1e-9) || double.IsInfinity(um)) { a.Uncl++; instSkip = oldSkip; }
         else
         {
-            double root = System.Math.Pow(rpT / um, c.PriceElasticity);
+            double root = DetMath.Pow(rpT / um, c.PriceElasticity);
             double ubBb = ts + d * root - p - s, ubA1 = ubBb;
             if (!(ubBb > 0))
             {
@@ -512,8 +477,8 @@ public static partial class Instruments
             if (oldSkip && !(ubBb > 0) && ubA1 > 0)
             {
                 st.CurPop = true; a.PopA++; if (small) a.PopASmallD++;
-                double pxUb = d * System.Math.Pow(rpT / um, 2.0 * c.PriceElasticity) - (q + m.LastImport);
-                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦D×(rpT÷u_min)^{2ε}−(Q(u_min)＋I)）
+                double pxUb = ts + d * DetMath.Pow(rpT / um, 2.0 * c.PriceElasticity) - q - s;   // (1516) TS＋D×(rpT÷u_min)^{2ε}−Q−S
+                if (pxUb > 0) a.PopAPx++;   // 値段の側の上界も正（成約の必要条件＝xPrice≦TS＋D×(rpT÷u_min)^{2ε}−Q(u_min)−S）
                 double hA = System.Math.Min(ubA1, pxUb); if (hA > 0) a.ExcessQtyInsPopA += hA;   // (1172) ρ_ins の popA の行の上側（越境と国内に分けない）
             }
             st.CurUMin = um;   // (1159) 下界の番人 uBelowMin が成約ごとに読む
@@ -552,10 +517,10 @@ public static partial class Instruments
         if (!double.IsNaN(st.CurUMin) && u < st.CurUMin * (1.0 - T1TolRel)) a.UBelowMin++;   // (1159) 行の門の主張〈u_min≦どの成約の u′〉の番人
         bool accOk = ReferenceEquals(st.Acc.N, a);   // (1172) 今の行の束がこの国の行か（行の門の呼びを経ない成約は束ねない）
         if (!(rpT > 1e-9) || !(u > 1e-9) || double.IsInfinity(u)) { a.U1Unok++; if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, double.NaN, double.NaN, double.NaN); return; }
-        double root = System.Math.Pow(rpT / u, c.PriceElasticity);
+        double root = DetMath.Pow(rpT / u, c.PriceElasticity);
         double ph = T1PHat(r, g, c, u / fx);
         double q = System.Math.Min(m.LastProduced, ph); if (!(q >= 0)) q = m.LastProduced;
-        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? System.Math.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root);   // (1172)
+        if (accOk) T1AccDeal(st.Acc, qA, cross, engQ, q, unitA > 1e-9 ? DetMath.Pow(rpT / unitA, 2.0 * c.PriceElasticity) : double.NaN, root);   // (1172)
         if (!double.IsNaN(engQ)) { a.SelfN++; if (q != engQ) { a.SelfDiff++; double rel = System.Math.Abs(q - engQ) / System.Math.Max(1e-300, System.Math.Abs(engQ)); if (rel > a.SelfMaxRel) a.SelfMaxRel = rel; } }
         double ub = m.TargetStock + m.LastDemand * root - q;
         double eAbs = m.Stock - ub, den = System.Math.Max(m.LastDemand, m.TargetStock);

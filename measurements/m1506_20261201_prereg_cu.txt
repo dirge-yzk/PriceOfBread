@@ -1,0 +1,72 @@
+(1506) c166cu 事前登録：恒等の線・計器 clsflow_s に農村と都市の移りの 2 列（ruralUrbanInK・ruralUrbanOutK）と、T14 を〈対の和 0〉から〈各行の残り 0〉へ
+2026-12-01・枝 c166cu（main 8aa3c9c39 から）・担当 Fable 5.2・波166〈次の波〉0 の①
+材料：measurements/m1502_20261201/record_1502.txt :7〜:8・measurements/m1502_20261201_prereg_cg.txt :66〜:68（cg の T14 が見つけた事＝clsflow_s は PopDecision.Move を数えない）
+作者「全て推奨で」で推奨を採った形（AI の設計・確証を名乗らない）。
+
+[1] 恒等の線・予言 0
+- エンジンの値を 1 つも変えない。計器は Instruments.On の時だけ数える。力学の値を書かない・乱数を引かない・セーブに載せない（置き場は既にある ConditionalWeakTable と、足す ThreadStatic の欄）。
+- 予言：成績表（10 種・5 種・計器つき 10 種）と既存の全ての表が基線 m1487 と一致し、clsflow_s の末尾に 2 列が足されるだけ（既にある 41 列〔見出し 6＋値 35〕の値は同じ・moveInK と moveOutK も同じ）。行の数も同じ見込み（行は〈大きさが 0 でないか、どれかの列が 0 でない階級〉＝新しい 2 列だけが 0 でなく大きさが 0 の階級は、Move が出し手の Size＞1e-9 を要るので出ない見込み。出たら腕 Z が拾う＝その時は --rows-grown-ok を足さずに報告する）。
+- .cost の推定の差は 0（CostLedger に触れない）。
+- 浮動小数の順序が変わる箇所：0（エンジンの式に触れない。足すのは計器の呼びだけ）。
+- 〈既にある大きな機構から出せないか〉：InstrumentsUrx（urx 系の表）の都市への純は国ごとの合計で、階級の行に無い。pop_s は POP の大きさだけで道を分けない。だから足すのは clsflow_s の列だけ（新しい表・新しいシミュの状態は作らない）。
+
+[2] 足す物・消す物・残す物
+足す列（clsflow_s の見出しの末尾・この順・単位は千人・助走中は数えない・どちらも正の量）：
+  ruralUrbanInK   州の中の農村と都市の移り（PopDecision.Run の Move＝Pop.Blend）の、受け手の POP の大きさの増え。受け手の階級の行。
+  ruralUrbanOutK  同じ移りの、出し手の POP の大きさの減り。出し手の階級の行。
+  向き：農村→都市（flow＞0）なら出し手＝農村の POP・受け手＝都市の POP。都市→農村（flow＜0＝UrbanFlowReal の負の枝と、飢えの門 FamineGateReturnsRural の戻り）なら逆の行に入る。
+  量は計器が自分で取る（PopDecision.Run の前後の、MigrationPair の 2 つの POP の Size の差）。向きは計器が Size の差の符号から自分で決める（エンジンの flow を受け取らない）。
+  添字：ClsRuralUrbanIn 35・ClsRuralUrbanOut 36・ClsCols 35→37。
+口の置き場（決めた形＝推奨の形）：Simulation.cs の MonthSettle の PopDecision.Run の前後。PopDecision.cs には触れない（Run に World の引数を足さない＝試験の呼び手 9 か所を変えない）。
+  :2025 `if (Instruments.On) Instruments.RdhPd(World, r, serfFree);` → `bool insPd = Instruments.On; if (insPd) { Instruments.RdhPd(World, r, serfFree); Instruments.ClsUrbBegin(r); }`
+  :2026 `PopDecision.Run(r, World.Coef, serfFree);` → 同じ行の後ろに `if (insPd) Instruments.ClsUrbEnd(World, r);`
+  行を足さない（2 行とも同じ行の中で書き足す）＝Simulation.cs の行番号は 1 行も動かない＝経路の名（ファイル:行）を持つ表（cearn_s ほか）は動かない＝行の写しの宣言は要らない。
+  Instruments.On の読みは今の :2025 の 1 回を局所の bool に受けて前後で使う＝MonthSettle の読みの数は 18 のまま（OnDoubleReadScanTests）。前と後が同じ読みになる（番人の狙いの向き）。
+  InstrumentsClsflow.cs：見出しに 2 列・添字 2 つ・ThreadStatic の欄（対の 2 つの POP と前の Size）・ClsUrbBegin(Region)・ClsUrbEnd(World, Region)。ClsMoveBegin／End は使わない（moveInK・moveOutK・ageBand0to14MovedK に足さない）。
+  ClsUrbBegin は Wants("clsflow_s") を読み、選ばれていなければ対を取らない。ClsUrbEnd は ClsMilEnd と同じく Wants と WarmupFrozen を読む。頭の注の〈数えない物〉を直す。
+消す物：0。残す物：既にある列と 14 本の試験（T14 だけ下の [3] のとおり書き換える）。
+数えないまま残す物（理由を 1 行ずつ）：
+  Territory.MoveBetweenRegions（Simulation.cs:1334・Territory.cs:180）：同じ階級の州の間の移りで、国×階級の大きさを変えない。書き手が持ち主のファイルの外。
+  技師と研究者の越境：書き手が持ち主のファイルの外（T14 は 2 国の対の和で読むまま）。
+  戦死・戦傷：書き手が持ち主のファイルの外（外交を止めた T14 の盤面では 0）。
+  内戦の駐屯の兵の残留（MultiNationSim.cs:307）・州の割譲と建国：持ち主のファイルの外。
+読み手の grep（clsflow・ClsCols・ClsflowHeaderText・ruralUrban・ClsUrb）：SimCore は Instruments.cs（表の登録 :1986・:2046）・InstrumentsClsflow.cs・InstrumentsPop.cs・Meritocracy.cs・Military.cs・MultiNationSim.cs（口）だけ。Runner・App・Display 0 件。Tests は ClsflowInstrumentTests.cs だけ。scripts は ident/ident.cfg（注）・m1500/identz.sh・m1505/identz.sh・identz2.sh（腕 Z の宣言の字）・c165cg/mut.py（閉じた線の台本）。measurements は keepsum の表 3 本（記録）。POB_COEF の名・SaveGame の名の表：係数もセーブの欄も足さない＝0。ruralUrban・ClsUrb の名は今の木に 0 件（衝突なし）。
+PopDecision.Run の呼び手：SimCore は Simulation.cs:2026 の 1 か所だけ（他は試験 9 か所＝計器の口を通らない＝今のまま）。
+他の線との重なり：fb（World.cs・EconomyStep.cs・Instruments.cs :1695・Coefficients.p03・p08・試験・概要 :4185）・za（台帳・概要 :2917〜:2930・p09 :41・台本）と持ち主のファイルは重ならない（この時点で m1507・m1508 の事前登録は main に無い＝指示の持ち主の表で読んだ）。Instruments.cs・Coefficients.cs・DormantIdentityTests.cs・WriterRatchetTests.cs には触れない。docs/history は書かない（長い注を移さない＝履歴の札は足さない）。
+
+[3] 足す試験と書き換える試験（PriceOfBread.Tests/ClsflowInstrumentTests.cs・2 本を足して 16 本・盤面は試験の中で置く）
+ 口の呼び方：T15・T16 は Simulation.cs と同じ並び（ClsUrbBegin(r) → PopDecision.Run → ClsUrbEnd(w, r)）を試験が自分で呼ぶ。Simulation の呼び手そのものは T14（実走）が見る。
+ T15 農村→都市だけ：英の最初の〈農村と都市の対がある州〉で、農村の現金 0.10・自給 0・都市の現金 0.60・食べ物の充足は両方 0.95（飢えの門の外）に置く。期待は試験が国の階級ごとの大きさの前後の差から取る（計器の蓄えを使わない）。
+   農村の POP の階級の行の ruralUrbanOutK＝その階級の減り（＞1e-6）・都市の POP の階級の行の ruralUrbanInK＝その階級の増え・0 でない升はこの 2 つだけ（moveInK・moveOutK・逆向きの升・他の道の列は全て 0）。
+ T16 都市→農村（飢えの門の負の枝）：旗 FamineGateReturnsRural 1・住居の費用 0（HousingNeedPerUrban 0）・農村の現金 0.10＋自給 1.00・都市の現金 0.60・都市の充足 0.5・農村 0.95。
+   手の算術：g＝2×(0.60−1.10)÷1.70・動く量＝Mobility×|g|×都市の POP の前の大きさ。都市の階級の減りがこの手の値と合う（相対 1e-9）。都市の階級の行の ruralUrbanOutK＝減り・農村の階級の行の ruralUrbanInK＝増え・0 でない升はこの 2 つだけ。
+ T14 の書き換え（試験の書き換えとして名乗る・README ★(743) の区分でなく、この線の題そのもの＝指示の形 3 の③）：
+   前：農民と労働者は残り（大きさの差−列の和）を国×四半期で足して 0（1e-5）・対照〈残りの絶対値の和＞1e-3〉。
+   後：flows に ruralUrbanInK−ruralUrbanOutK を足し、農民と労働者も他の階級と同じ〈各行の残り 0〉（閾値は既にある 1e-6×max(1, 大きさ) のまま）。対照は〈農民と労働者の行の |ruralUrbanInK−ruralUrbanOutK| の和＞1e-3〉（列が実走で動いている）と、照らした行の下限を (quarters−1)×2×3 から (quarters−1)×2×5 へ（農民と労働者の 2 行が入る分）。
+   技師と研究者の越境の対・徴募の Σ入り＝Σ出は字を変えない。
+   紙の予言：cg の記録（record_1502 :7）で対の和は 1e-5 の内＝農民と労働者の残りは農村と都市の移りだけ＝新しい 2 列を足せば各行が閉じる見込み。閉じなければ（他の数えない書き手が農民か労働者にある）、閾値を緩めず、赤のまま報告する。
+突然変異ごとの赤（使い捨ての木 D:/PoB_work/wt_c166cu_mut・このクラスだけ・結果は measurements/m1506_20261201/mutation.txt・台本は scripts/instruments/c166cu/）：
+ μ1 In と Out の札を入れ替える → T15 と T16 が赤（T14 も赤の見込み）。
+ μ2 Simulation.cs の ClsUrbEnd の呼びを外す → T14 が赤。T15・T16 は口を試験が自分で呼ぶので緑のまま（指示の〈①も赤〉とは違う＝口を Simulation.cs に置く形を採ったため。①を赤にする役は μ4）。
+ μ3 負の枝を数えない（出し手が農村の時だけ足す） → T16 が赤（T15 は緑）。
+ μ4 ClsUrbEnd の足し込みを空にする（口は呼ばれるが何も足さない） → T15・T16・T14 が赤。
+ μ0（何も変えない）は 16 本が緑。
+ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+- OnDoubleReadScanTests：Simulation.cs::MonthSettle#0 は 18 のまま（上の局所の bool）。書き換える件数の予言 0。
+- 工業化度の読み手の許可表：読みを足さない＝0。`new MoneyStock(`：足さない＝0。
+- route_anchors.tsv（80 行）：Simulation.cs の鍵は World.Transfer・PaySales の行（:11・:65〜:69）＝:2025・:2026 は鍵の行でない・行番号も動かない。
+- WriterRatchetTests の宣言の表：書き手も CostLedger も足さない＝予言 0（計器が切れている時に件数は増えない＝MigrationPair を呼ぶのは計器が入っている時だけ）。InstrumentHookClosureTests：群を足さない。
+書き換える既存の試験：T14 の 1 本（上の形）。他は 0 本の予言。
+
+[4] 宣言（ident.sh の旗の字のまま・合流の腕 Z へ）
+ --grown-ok clsflow_s
+ --tests-delta 2
+合流の腕 Z（段 2・全表）で、素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器の表の差は clsflow_s の末尾の 2 列だけ（INSRAW＝D:/PoB_work/keep_1505/base_ins の clsflow_s の 41 列と頭が一致）。行がずれる経路の名：0（Simulation.cs に行を足さない）。--cost-allow・--added-tables は要らない。
+
+[5] 採否
+合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。線は自前の ident と腕を回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。
+入れない物：社会移動の式・UrbanFlowReal（F1）・SerfMobilityGate・clsflow_s をヌル腕と S11 の名簿へ足すこと・fb と za の持ち主のファイル・PopDecision.cs・App・Display・Runner。
+
+追記 1（2026-12-01・口を書く前・試験を回す前の形の直し）
+- ClsUrbEnd の引数は World だけにする（[2] の ClsUrbEnd(World, Region) から Region を外す）。対の 2 つの POP は ClsUrbBegin が ThreadStatic に置くので、後の口は州を読まない＝使わない引数を作らない。Simulation.cs :2026 の字は `if (insPd) Instruments.ClsUrbEnd(World);`。
+- T15・T16 の盤面は 1 本の補助（RunPair）で置く：英仏 2 国の英の、対の 2 つの POP が 1 千人を超える最初の州。住居の費用 0（HousingNeedPerUrban 0）と旗 FamineGateReturnsRural 1 は両方の盤面に置く（T15 は充足 0.95 で門の外）。

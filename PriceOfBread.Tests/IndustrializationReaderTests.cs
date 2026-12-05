@@ -11,51 +11,7 @@ public class IndustrializationReaderTests
 {
     private static Simulation Britain(ulong seed = 41) => new(NationConfig.Britain().ToScenario(seed), new NullAgent());
 
-    // ---- J1 読み手の許可表（ラチェット）----------------------------------------------------------------------------
-    // SimCore の非コメント行（// 以降を除く）で、工業化度の語を読む行の数のファイル別の許可表。増えたら赤＝新しい読み手を足さない（盤面の量を読む）。
-    // 減らしたときは表を直す（下の「減った」も赤＝表が嘘にならない）。〈済〉の削除（賃金の天井・独占の解体・冷蔵の傾斜）は 0 行。旗の枝の中の旧の式は残る。
-    private static readonly Regex Words = new(
-        @"\b(TotalIndustrialization|ProductiveIndustrialization|MeanIndustrialization|IndustrialFrontier|UrbanIndSmoothed|OldVintageCapital|StrandedVintage|IndustryInvestRegionCap|avgInd|indPopSum|indPopWeight)\b|\.Industrialization\b|\bIndustrialization\s*=|\bcfg\.Industrialization\b|\bc\.Industrialization\b",
-        RegexOptions.Compiled);
-
-    private static readonly (string File, int Lines)[] Allowed =
-    [
-        ("CapitalMarket.cs", 1), ("Coefficients.cs", 1), ("Diplomacy.cs", 1), ("Discovery.cs", 1), ("EconomyStep.cs", 8),
-        ("Instruments.cs", 1), ("InstrumentsCapacity.cs", 1), ("InstrumentsEquipment.cs", 2), ("InstrumentsLawGate.cs", 1), ("InstrumentsModernize.cs", 1), ("InstrumentsScore.cs", 1),
-        ("Model.cs", 4), ("MultiNationSim.cs", 2), ("NationBrief.cs", 1), ("NationConfig.cs", 1), ("OpeningBake.cs", 3),
-        ("SelfPlay.cs", 3), ("Simulation.cs", 14), ("Territory.cs", 1), ("Validation.cs", 2), ("World.cs", 7),
-    ];
-
-    [Fact]
-    public void 工業化度を読む行の数はファイル別の許可表のとおり()
-    {
-        string dir = Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore");
-        var counts = new SortedDictionary<string, int>();
-        foreach (var f in InstrumentsPlacementTests.TopAndInstruments(dir))
-        {
-            int n = 0;
-            foreach (var line in File.ReadAllLines(f))
-            {
-                int c = line.IndexOf("//", StringComparison.Ordinal);
-                string code = c >= 0 ? line[..c] : line;
-                if (Words.IsMatch(code)) n++;
-            }
-            string key = Path.GetFileName(f);
-            if (key.StartsWith("Coefficients.")) key = "Coefficients.cs";   // (1106) 係数の部品は 1 つの持ち主として数える
-            if (n > 0) counts[key] = counts.GetValueOrDefault(key) + n;
-        }
-        var allowed = Allowed.ToDictionary(x => x.File, x => x.Lines);
-        var bad = new List<string>();
-        foreach (var (file, n) in counts)
-        {
-            int a = allowed.GetValueOrDefault(file);
-            if (n > a) bad.Add($"{file}: {n} 行（許可 {a}）＝増えた。工業化度を読まず盤面の量を読むこと");
-            else if (n < a) bad.Add($"{file}: {n} 行（許可 {a}）＝減った。許可表を直すこと");
-        }
-        foreach (var (file, a) in allowed) if (!counts.ContainsKey(file)) bad.Add($"{file}: 0 行（許可 {a}）＝減った。許可表を直すこと");
-        Assert.True(bad.Count == 0, string.Join("\n", bad));
-    }
-
+    // ---- J1 読み手の許可表は (1547) で RetiredNameRosterTests（廃止した名の名簿）へ移した。
     [Fact]
     public void 削除した係数は戻っていない_旗は全て既定0()
     {
@@ -72,7 +28,7 @@ public class IndustrializationReaderTests
 
     private static readonly string[] Flags =
     [
-        "CapitalHeadroomFromReturn",   // (667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
+        // ★CapitalHeadroomFromReturn（(1581) c179hr 段 7）は 1 で点火し、(1588) c180hb で旗ごと焼き込んだ（RetiredFields）＝番人は J6 と CapitalHeadroomReturnTests。(667) 疫病の衛生・信用の深さ・開幕の交易・扶養力の旗 4 本は既定 1 で採り旧の枝ごと削除した（下の J2・J5・J7・J8 は旗なしの番人）
     ];
 
     // ---- J9 対称：旗を読む行が IsPlayer を読まない ---------------------------------------------------------------------
@@ -128,8 +84,8 @@ public class IndustrializationReaderTests
         var inv = w.Region.Pops[w.Region.InvestorPopIndex];
         inv.LastEarnedPerMonth = new MoneyPerMonth(1e30);
         w.Explain = new ExplainLedger();
-        double gold = w.Bank!.Gold.Value;
         Credit.Step(w, w.Coef);
+        double gold = w.Bank!.Gold.Value;   // (1398) c149sd：Step が頭で書き直した準備（上限が読む値）を Step の後に読む＝旧は前の Step の準備を読んでいた（信頼が動く盤面で時点がずれる・旗 SatReadersToDiscontent 1 で表に出た試験のバグ）
         return (w.Explain.Get("CreditTarget")[0].Delta, gold, w.OnGoldStandard);
     }
 
@@ -145,18 +101,17 @@ public class IndustrializationReaderTests
 
     // ---- J6 外資の余地 ------------------------------------------------------------------------------------------------
     [Fact]
-    public void 外資の余地_旗1は設備の収益の持ち分_旗0は目標から工業化度を引く旧の式()
+    public void 外資の余地は設備の収益の持ち分で_国の平均の工業化度を読まない()
     {
         var w = Britain().World; var c = w.Coef; var r = w.Region;
         r.Industrialization = 1.5; r.OldVintageCapital = 0.5;   // 総量 2.0（州が 1 つの世界で平均＝2.0）
         double mean = w.MeanIndustrialization;
-        Assert.Equal(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 12);                 // 旗 0＝旧（手計算：目標 4.0）
-        c.CapitalHeadroomFromReturn = 1;
-        Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 旗 1＝別の関数 ModernizeReturnShare の直読み
-        // 旗 1 の向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
+        Assert.Equal(c.CapitalIndTarget * w.ModernizeReturnShare(), CapitalMarket.Headroom(c, w), 12);   // 別の関数 ModernizeReturnShare の直読み
+        Assert.NotEqual(Math.Max(0, 4.0 - mean), CapitalMarket.Headroom(c, w), 6);   // 消した旧の式（手計算：目標 4.0−国の平均）とは別物
+        // 向き：州の資本の在庫が増えると設備の収益が飽和して余地が下がる（間接の読み＝直読みは無い）
         r.Industrialization = 0.0; r.OldVintageCapital = 0;
         double hLow = CapitalMarket.Headroom(c, w);
-        r.Industrialization = c.IndustryInvestRegionCap + 1.0;
+        r.Industrialization = 6.0;
         double hCap = CapitalMarket.Headroom(c, w);
         Assert.True(hCap >= 0 && hLow > hCap, $"余地は州の資本の在庫が増えると下がる（設備の収益の飽和）: 低 {hLow} 上限超 {hCap}");
     }
@@ -173,21 +128,32 @@ public class IndustrializationReaderTests
     }
 
     // ---- J8 扶養力 ---------------------------------------------------------------------------------------------------
-    private static (double Capacity, double Fertility) CapacityAt(double ind)
+    // (1558) c175fi・(1572) c177fb：出生率の工業化の項は焼き込み済み（旗は消えた）。T1・T2 は旗なしの番人（事前登録 measurements/m1558_20261203_prereg_fi.txt・m1572_20261203_prereg_fb.txt）。lit＜0 は識字を触らない。
+    private static (double Capacity, double Fertility) CapacityAt(double ind, double lit = -1)
     {
         var sim = Britain(); var w = sim.World; var r = w.Region;
         r.Industrialization = ind; r.OldVintageCapital = 0; r.StrandedVintage = 0;
+        if (lit >= 0) foreach (var p in w.AllPops()) p.Literacy = lit;
         sim.DemographicStep();
         return (w.DiagCapacity, w.DiagFertility);
     }
 
     [Fact]
-    public void 扶養力は工業化度に依らず_出生率だけが工業化度で動く()
+    public void 扶養力は工業化度に依らず_出生率の工業化の項は旗1で外れる()
     {
         var (c0, f0) = CapacityAt(0.0); var (c4, f4) = CapacityAt(4.0);
         Assert.True(c0 > 0);
         Assert.Equal(c0, c4, 9);                                                   // 扶養力は工業化度の 2 項を持たない
-        Assert.True(f4 < f0, $"陽性対照：出生の項（FertilityIncomeSlope×avgInd）は残る（工業化度 0:{f0}・4:{f4}）");
+        Assert.Equal(f0, f4, 12);                                                  // 工業化度は出生率に効かない（(1572) 焼き込み後の番人）
+        Assert.True(f0 > 0, "前提が崩れた：出生率が 0");
+    }
+
+    [Fact]
+    public void 旗1でも識字の項は出生率を下げる()
+    {
+        var (_, fLow) = CapacityAt(4.0, lit: 0.0); var (_, fHigh) = CapacityAt(4.0, lit: 0.9);
+        double d = fLow - fHigh;   // 手計算：0.55×(0.9×女性識字の係数−0.1)・係数は 0.6〜1.0 の間＝[0.242, 0.440]
+        Assert.True(d >= 0.242 - 1e-9 && d <= 0.440 + 1e-9, $"識字の項の幅が手計算の外（識字 0:{fLow}・0.9:{fHigh}・差 {d}）");
     }
 
     // ---- J11 表示：最終の表の物差し ---------------------------------------------------------------------------------

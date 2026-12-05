@@ -1,0 +1,2 @@
+FactionForgetQuarters	0	d89628066	2026-11-01	(747) c-11 群11 国内勢力の忘却の時計を外す：不在の運動は結束が 0.05 未満で忘れる（欄 FactionState.AbsentQuarters を消す・波52 の 72ca108f を cherr
+StapleDemandRebalance	1	e15efcad7	2026-11-22	(1281) c132kx 恒等の一掃：8 名（K08・K09・K14・K18・K23・K25・K29・K52）の旗の枝を消し焼き込む＋残した道の試験

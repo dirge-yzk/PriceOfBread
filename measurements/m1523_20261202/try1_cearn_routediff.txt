@@ -1,0 +1,8 @@
+rows 118386 non-route cell diffs 0
+102139 | Simulation.cs:2408:giveIncome:M -> Simulation.cs:2385:giveIncome:M
+9002 | Simulation.cs:1938:take:T -> Simulation.cs:1915:take:T
+5309 | Simulation.cs:2487:give:C -> Simulation.cs:2464:give:C
+2020 | Simulation.cs:2280:take:T -> Simulation.cs:2257:take:T
+213 | Simulation.cs:2410:giveIncome:M -> Simulation.cs:2387:giveIncome:M
+148 | Simulation.cs:2451:take:M -> Simulation.cs:2428:take:M
+distinct pairs 6

@@ -1,0 +1,10 @@
+# (1489) c162tr 突然変異 木 HEAD=78ffd1a90
+対照（置き換えなし）	失敗 0・合格 26	緑（予言 緑）	
+μ1 trnation_s の写しを "1" に固定	失敗 1・合格 0	赤（予言 赤）	PriceOfBread.Tests.TransportInstrumentTests.線路の門の写しは世界の和も未発見なら閉じ_対照の世界の和が発見済みなら開く
+μ2 RailMonth の門を true に固定	失敗 1・合格 0	赤（予言 赤）	PriceOfBread.Tests.TransportInstrumentTests.線路の門の写しは世界の和も未発見なら閉じ_対照の世界の和が発見済みなら開く
+μ2b TrRailRows の門を true に固定	失敗 1・合格 0	赤（予言 赤）	PriceOfBread.Tests.TransportInstrumentTests.線路の門の写しは世界の和も未発見なら閉じ_対照の世界の和が発見済みなら開く
+μ3 畳みの rail と船を入れ替える	失敗 2・合格 23	赤（予言 赤）	PriceOfBread.Tests.FuelOperatingCostTests.船の選択_積んだ容量は単位の容量どおりで代金は生産者の持ち主へ保存される PriceOfBread.Tests.RailByRegionTests.G3_運賃の線路の分は払われ計器の分と合い_取り分の無い国へ行かない
+結果: 予言のとおり
+# 読み：μ1・μ2・μ2b は足した Fact が赤（μ1 は (1487) の v の中 1 で全ての試験が緑だった穴）。μ3 はクラスは予言のとおり（RailByRegionTests・FuelOperatingCostTests）。
+#   RailByRegionTests の中で赤になったのは事前登録で名指した〈旗0では…〉でなく G3〈運賃の線路の分は払われ…〉＝〈旗0では…〉は入れ替えると船の買いが RailCapacity に入って :49 が通る（名指しの外れ・クラスの予言は当たり）。
+#   台本 scripts/instruments/c162tr/mut.py・木 D:/PoB_work/wt_c162tr_mut（使い捨て）・1 回目は失敗した試験の名を拾えず、名を拾う正規表現を直して回し直した（赤と緑は 2 回とも同じ）。

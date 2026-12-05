@@ -217,6 +217,7 @@
 ````
 
 ## L165 T `if (t.Size <= Eps && !(c.ColonyPettyEntryEmptyTarget > 0 && idx == r.MerchantPopIndex)) co`
+- (1521) c169g7：焼き込み＝今の行は `if (t.Size <= Eps && idx != r.MerchantPopIndex) continue;`（旗 ColonyPettyEntryEmptyTarget は消した＝空の商人の行き先は常に飛ばさない）。下の注は消す前の字。
 ````
 // ★(1014) 旗 > 0 で空の商人の行き先だけ飛ばさない（0・NaN＝旧の条件そのもの）
 ````
@@ -479,6 +480,7 @@
 ````
 
 ## L417-419 W 直後 `if (c.SerfGateCoversPool > 0 && c.SerfMobilityGate > 0 && !src.IsUrban)`
+- (1512) c167sm：焼き込み＝今の行は `if (c.SerfGateCoversPool > 0 && !src.IsUrban)`／`flow *= serfFreePool;`（旗 SerfMobilityGate は消した・SerfGateCoversPool は休眠のまま）。
 ````
 // ★C-03（2026-09-03）：農奴は「職探し」でも都市へは出られない（移動証明・人格的隷属）。
 //   ⚠PopDecision の都市化 softmax と**同じ式・同じ梯子**を、同じ向き（農村発）にだけ掛ける。
@@ -707,4 +709,5 @@
 // 2026-11-18 c121uh：UrbanHeadroom（CapitalEnabled の州で、組の農村と都市の大きさの和が Eps 以下なら 0・他は +∞）を削除。
 // FillJobs の ref urbanHeadroom 引数・農村から都市への Min と引き算の行も消した（+∞ との Min は値を変えない）。
 // 消した木で素の 5 種が基準と全行一致（ident c121uhz・段 1）。J4 の 2 本の試験は旧の規則を固定する型として墓標にした（★(743)）。
+// 2026-12-01 (1490) c162sx：RouteViaPool の forced の残りの枝から旗 ForcedExitToEmptyRecruitPop の条件を消した（既定 1 の道だけ・枝の中身は同じ）。
 ````

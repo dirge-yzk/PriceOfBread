@@ -1,0 +1,109 @@
+(1477) c160tw 事前登録（恒等の線・波160・書き手 Claude Fable 5.2・2026-11-30・腕と試験の前の最初のコミット）
+基準：main 479b5c4ac・成績表 m1476（M b10_20261130_m1476_ins・素 b5_20261130_m1476）・INSRAW D:/PoB_work/keep_1476/base_ins。
+出どころ：00一覧〈次の波（波160〜）〉0 の④と⑥の pr の低・measurements/m1457_20261129_armB/v_corrections.txt の 2 と 4・measurements/m1468_20261130/record_1468.txt :68〜:74。
+作者の言葉は引かない（この線の形は全て AI の案＝作者 2026-11-30「全て推奨で」で推奨を採った）。
+
+[1] 種類と予言
+- 恒等の線。世界（エンジンの状態・乱数・係数の値）は 1 ビットも変えない。旗の既定は変えない。
+- 予言：成績表（素の 5 種・計器つき 10 種）と、trrail_s・trnation_s 以外の全ての計器の表が m1476 と名乗り行を除いて全行バイト一致。
+- trnation_s：既存の 15 列は全行バイト一致。末尾に 5 列が増える（--grown-ok）。行の数は変わらない。
+- trrail_s：変わる列は門の写しを読む 3 列だけ＝needEnd・needUsedShareEnd・gnOutViol（下の [2] の grep）。他の列と行の数と並びは同じ。
+  変わる行は〈自国が機関車を未発見で、世界の和は発見済み〉の国×年だけ（旗 RailBuyGateWorld＝1 の基準の木）。
+  向き：needEnd は基準 0 → 腕は正。needUsedShareEnd は基準 nan → 腕は数。gnOutViol は腕＜基準。
+- .cost：件数の行が 1 本増える（単価 0＝推定に入らない）。推定の計算量の予言は +0 秒（字が同じ）。他の件数の行は同じ。
+- flow_s・cearn_s の呼び出しの位置：Transport.cs と MultiNationSim.cs の移しの呼びの行番号は動かさない（Transport.cs は行を足さず、関数はファイルの末尾に置く・.cost の数えは既存の行の後ろに書く・MultiNationSim.cs の足し行は CostLedger の中＝最後の移しの呼びより後）。
+
+[2] 触る物・残す物（479b5c4ac で grep した）
+項 1（門の口）
+- Transport.cs:15 の式 Discovery.RailTransport(c.RailBuyGateWorld > 0 ? w.WorldDiscovered ?? w.Discovered : w.Discovered) を
+  internal static bool Transport.RailBuyGate(World w, Coefficients c) へ出す（式の字は同じ・:15 は RailBuyGate(w, c) ? 1.0 : 0.0）。浮動小数の計算の順は変わらない（bool の式だけ）。
+- 計器の写し 2 か所を同じ関数へ：InstrumentsTransport.cs:448（RailMonth の構築子の gate → Target → :461 NeedUsedShare・:463 GnOutViol）と :622（年の行の gate → :629 needG）。
+- 門を読む列の grep（InstrumentsTransport.cs の gate・Target の読み手）：needEnd（:629）・needUsedShareEnd（:461）・gnOutViol（:462〜:463）の 3 列だけ。
+  phiEnd（:629 の RailInsPhi(r.RailTrack, tg * share)）・PhiPrev・:585 の清算の側の Target（門なし）・RailNatCols（門なし）は門を読まない＝変わらない。
+- 教訓①〈計器はエンジンの関数を呼ばない〉との関係：この門だけは写しが旗の点火（(1457)）で黙って古くなった実績がある＝門の bool だけはエンジンの関数を読む。目標と取り分（RailInsTarget・RailInsOutShares・RailInsShare）は計器の自前の式のまま。
+- 残す物（持ち主の外・報告に回す）：InstrumentsPortch.cs:46 と BilateralMarket.cs:449 の Discovery.RailTransport(w.Discovered)（別の門＝清算と港の側・触れない）・EconomyStep.cs:1063 の railCoalGate・World.cs:191 Railways。
+- trnation_s の既存の列 railGateFlag（:160・自国の発見）は字を変えない。
+項 2（trnation_s の末尾 5 列）
+- railGateWorldFlag＝年の終わりの Transport.RailBuyGate(w, w.Coef)（国が見つからない行は nan）。
+- railGoodProducedQtyPerYear＝月の輸送の段の頭（Instruments.RailMonthBegin＝Transport.Step の Instruments.On の中の既存の呼び）で読んだ、国の全ての州の線路の財の Market.LastProduced の和の年の和（EconomyStep がその月に書いた欄を写すだけ）。
+- locoImportQtyPerYear＝既存の受け口 Instruments.TradeDeal（清算の成約・Instruments.On の中）で、越境（cross）かつ財が買い手の国の LocoGoodId の成約の qty の年の和（受け口の引数を写すだけ）。
+- railGoodStockEnd・locoStockEnd＝年の終わりの国の全ての州の Market.Stock の和。
+- 新しい受け口の呼びはエンジンに足さない（InstrumentHookClosureTests の表は変わらない見込み）。助走の後の TrClear と年の書き出しで蓄えを 0 へ戻す。エンジンの欄は足さない（セーブに触れない）。
+- 持ち主の範囲の外の行に触れる：InstrumentsTransport.cs の TrNat の欄（:39 の近く）・TradeDeal の買い手の行（:88 の近く・1 行）・TrClear（:110）・見出し TrNatHeader（:128）。他の線はこのファイルに触れない。
+項 3（.cost の数え）
+- CostLedger に 1 行足す：TransportBuyScans＝45・Count 45→46・Names〈輸送：船と線路の買いの巡回（州×財×月・(1477)）〉・UnitMicros 0（単価は測っていない＝推定に入れない）。
+- 数える所：Transport.BuyToward の州の輪で、買い手の POP を取った行（:172 var investor = …）の後ろに w.Cost[CostLedger.TransportBuyScans] += goods.Length;（計算に触れない）。
+- 読み手の grep：CostLedger.Count／Names／UnitMicros は Runner/Program.cs:6051〜:6057（.cost の書き出し＝名前の配列を回すだけ・Runner は 0 行）・試験 AgeLedgerTests・DiscontentReaderTests・DiscoveryClockTests（長さの一致）・WriterRatchetTests の宣言の表（行ごとの InlineData）。
+- 宣言：--cost-allow 輸送：（ident_check.py の cmp_cost は名前の頭で読む・新しい行は基準に無い＝この宣言で通る・推定の字は同じ）。合わなければ項 3 を外して報告に回す。
+項 4（route_anchors.tsv）
+- 足す鍵 4 本（どれも Transport.cs の中で 1 本だけの字・新しい行に置く・既存の行は変えない）：
+  BuyPaired の州の買い（pr の新しい Procure の呼び）・ProcureNationalFrom の Procure・同じ関数の運賃の World.Transfer 2 本（売り手の州の鉄道の分・国の商人の分）。
+- 確かめ：scripts/instruments/flow262/route_names.py の resolve() が止まらない・InstrumentsTests の鍵の番人（㉘ の束）。
+項 5（試験）＝ [3]
+入れない物：pr の効率化 2 つ・RailPairedBuy と lg の焼き込み・BuyToward の式・φ・EconomyStep・S11 の名簿・App・Display・Runner。
+他の線との重なり：InstrumentsTransport.cs・Transport.cs・MultiNationSim.cs・route_anchors.tsv は他の 4 線の持ち主に無い。共有の行＝WriterRatchetTests（★(749) の行）・ValueCountRatchetTests（数の行）＝合流が解く。
+
+[3] 足す試験と突然変異（紙の表・腕の前）
+- T1 TransportInstrumentTests〈門の写しは世界の発見の和を読む〉（Theory・旗 1 と 0 の 2 行）：仏普英墺・Instruments.On・4 四半期。最初の四半期の後から、仏の機関車の行を未発見・英を発見済み・世界の和を発見済みに置く。
+  旗 1：仏の trrail_s の行に needEnd＞0 があり、monthsCount＞0 の行の gnOutViol の和が 0・needUsedShareEnd が有限の行がある。trnation_s の仏の行は railGateFlag 0・railGateWorldFlag 1。
+  旗 0：仏の needEnd は全て 0・railGateWorldFlag 0。
+  railGoodStockEnd・locoStockEnd は、走らせた後の盤面の州の在庫の和（試験が自分で足す）と合う。
+- T2 TransportInstrumentTests〈線路の財の産出の年の和は月の頭の欄の和〉：盤面に LastProduced を手で置き、RailMonthBegin を 2 回呼んで、蓄えが手で書いた和。
+- T3 TransportInstrumentTests〈機関車の輸入は越境の機関車の成約だけ〉：TradeDeal を手で 3 回（越境の機関車・国内の機関車・越境の別の財）呼び、蓄えが越境の機関車の qty だけ。
+- T4 RailPairedBuyTests G4n2〈貯蓄が州と国の中の 2 区分にまたがる〉：A の線路の財 0.5x（値段 1.5）・B に両方 100x（値段 1.0）・A の投資家の貯蓄＝x′＝0.8x を買う額（運賃の率は試験が地形の表と道の距離から手で組む）。
+  買えた量＝0.8x（A の線路の財 0.5x＋B の線路の財 0.3x・B の機関車 0.8x）・線路＝2×0.8x×TransportCapPerUnit÷地形・払った額＝量×値段（運賃つき）＝貯蓄の全部。
+- T5 .cost の数え：TransportBuyScans は Transport.Step の 1 回で〈投資家が居て買いに進んだ州×財の数〉だけ増える（試験が州を自分で数える）。WriterRatchetTests の宣言の表に行を 1 本足す（★(749) 新しい計数・1 種 40 四半期の実測を写す）。
+- RailBuyGateWorldTests の頭の注の M4 の行を今の盤面（2 回目の Step の前に線路の財を各州 1e4 置く）へ直す（Assert は変えない・注だけ）。
+- InstrumentColumnTests：trrail の末尾 22 列の行は変えない（trrail に列は足さない）。trnation の末尾 5 列の名の行を足す。
+突然変異（使い捨ての木 D:/PoB_work/wt_c160tw_mut・出力は measurements/m1477_20261130_mut/）
+  μ1 RailMonth の構築子と年の行の gate を自国の発見へ戻す → T1（旗 1）が赤（needEnd が全て 0）。
+  μ2 railGateWorldFlag を旗を見ない 1 にする → T1（旗 0）が赤。
+  μ3 門を読まない列を 1 つ変えた生を検算の台本に食わせる → 台本が 1 を返す（基準の側＝μ1 の木の T1 の盤面の trrail・腕の側＝今の木の同じ盤面の trrail で 0 を返すことも確かめる）。
+  μ4 BuyPaired が国の中の在庫（natQ）を見ない → T4 が赤。
+  μ5 TradeDeal の cross の条件を外す → T3 が赤。
+  μ6 .cost の数えを消す → T5 が赤。
+走査の番人の点検（㉘）と書き換える件数の予言（㉑）
+- IndustrializationReaderTests：工業化度の読み手は足さない＝0。UnitTypeTests（new MoneyStock(）：足さない＝0。
+- ValueCountRatchetTests の Instruments 423：計器のコードに .Value の取り出しを足さない＝0 の予言。
+- route_anchors.tsv：鍵の行 +4（既存の行は変えない）。
+- WriterRatchetTests：宣言の表に TransportBuyScans の行 +1（★(749)）。他の行は軌道が同じ＝変えない。
+- InstrumentHookClosureTests：受け口の呼びを足さない＝表は変えない。DormantIdentityTests：旗も係数も足さない＝0。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+  --rewritten-tables trrail_s@scripts/instruments/c160tw/trrail_check.py --grown-ok trnation_s --cost-allow 輸送： --tests-delta <試験を書いた後に追記する>
+- 検算の台本 trrail_check.py <基準の表> <腕の表>：0 を返すのは次の全てが成り立つ時だけ。
+  (a) 見出しと行の数と鍵（year・nation・region）の並びが同じ。
+  (b) needEnd・needUsedShareEnd・gnOutViol 以外の全ての列がバイトで同じ。
+  (c) needEnd が違う行は基準が 0。needUsedShareEnd が違う行は基準が nan。gnOutViol が違う行は腕＜基準。
+  (d) needEnd が違う行で、同じフォルダの trnation_s に同じ国×年の行があれば、基準の railGateFlag が 0 で腕の railGateWorldFlag が 1。
+  記録（判定に使わない）：変わった行の数・国の数・腕の gnOutViol の和・前の年の railGateFlag が 1 だった国×年で変わった行の数（発見は四半期の終わり＝年の途中で発見した年は月の列が変わりうる）。
+- 計器の表に触れる＝腕 Z は全部の表で回す。
+
+[5] 採否
+- 合流の腕 Z が〈判定: 恒等〉（宣言の外の違い 0）・突然変異が表のとおり赤・㉘ の固定の束と足した試験とフルスイート（SKIPINS=1）が緑・savetest OK なら入れる。
+- 自前の ident は回さない（合流の腕 Z が判定する）。
+
+[追記 1]（2026-11-30・試験を書いた後・フルスイートと突然変異の前）
+- --tests-delta 7（RailPairedBuyTests +2〔G4n2・計算量の台帳〕・TransportInstrumentTests +4〔門の写しの Theory 2 行・産出の蓄え・輸入の蓄え〕・WriterRatchetTests の表 +1 行）。
+  腕 Z の宣言：--rewritten-tables trrail_s@scripts/instruments/c160tw/trrail_check.py --grown-ok trnation_s --cost-allow 輸送： --tests-delta 7
+- 項 2 の形の直し（㉘ の束の InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes が赤＝新しい置き場 RailNatAccs が名簿に無い）：
+  線路の財の産出の蓄えを新しい置き場でなく既存の RailAcc（州ごと・RailAccs）の欄 RailProducedYr に置いた（名簿の試験は持ち主の外＝触れない）。
+  年の途中で持ち主が替わった州の分は年の終わりの持ち主の国に数える（診断の列・記録）。
+- T4（G4n2）の B の側の読みの直し：A の後に回る州（代金を受けた B の投資家ほか）も B の在庫を対で買う＝B の減りは〈A の分以上・機関車の減り−線路の財の減り＝0.5x〉で読み、
+  A が買った量は A の線路から読む（事前登録の〈B の線路の財 0.3x・B の機関車 0.8x〉の等号は盤面の読み違い）。A の側の Assert（線路＝2×0.8x・払い＝量×運賃つきの値段・貯蓄の全部）は事前登録のまま。
+- WriterRatchetTests の表：TransportBuyScans 109,922（1 種 40 四半期の実測・★(749)）。
+- μ3 の材料：T1 の旗 1 の盤面の 2 表を、口 POB_TW_KEEP がある時だけ写す（試験の判定は変えない）。
+- docs/history：〔履歴〕の印を足していない＝触れない。docs の〈処理の刻みの表〉（docs/ゲーム概要と実装機能.md）は持ち主の外＝合流へ申し送る。
+
+[追記 2]（2026-11-30・1 回目のフルスイートの後・腕 Z の前）
+- 項 3（.cost の数え）を外した＝次の波へ回す。1 回目のフルスイート（木 1a0b167b6・SKIPINS=1）で赤 2：
+  ZeroPopSkipTests.新しい件数の行は台帳の三つの表がそろい…（:21）・SecessionLaborLawInstrumentTests.計算量の台帳のAIの官僚制度の走査の行は…（:281・:283〜:289）。
+  どちらも〈最後の行は ClearingA1Invalidate〉を固定し、後者は〈単価 0 の行は名で挙げた 10 本だけ・他の全ての行は単価＞0〉を固定する。
+  単価 0 の行を足すには持ち主の外の番人の件数（10→11）と字を書き換える＝この事前登録の [2] の grep が見落とした読み手で、予言に無い（★(764) の条件に合わない）。
+  指示の〈合わなければこの項は次へ回し、報告に書く〉のとおり、SimCore の 2 ファイルを git revert で戻し、T5 と WriterRatchetTests の行と μ6 を消した。
+- 宣言の改め：--cost-allow を消す。--tests-delta 5（RailPairedBuyTests +1〔G4n2〕・TransportInstrumentTests +4）。
+  腕 Z の宣言：--rewritten-tables trrail_s@scripts/instruments/c160tw/trrail_check.py --grown-ok trnation_s --tests-delta 5
+- .cost の予言：件数の行も推定も基準と同じ（数えを足さない）。
+- フルスイートは SimCore を戻した木で回し直す（回し直しの条件＝フルスイートの後に SimCore が変わった）。
+- 次の波への形（材料）：単価を小さな計り台で測って単価＞0 の行にするか、件数だけの行の集合（SecessionLaborLawInstrumentTests の countOnlyRows）に名で足して 10→11 を予言に書く。
+  どちらも ZeroPopSkipTests:21 と SecessionLaborLawInstrumentTests:281 の〈最後の行〉の字を直す。数えの 1 行は Transport.cs:172 の行の後ろ（w.Cost[…] += goods.Length・行を足さない）。1 種 40 四半期の実測は 109,922 件。

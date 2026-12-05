@@ -1,0 +1,41 @@
+(1492) c163rb2 突然変異と紙の台本の記録　2026-12-01
+台本：scripts/instruments/c163rb2/mut.py・mut_all.sh（使い捨ての木 D:/PoB_work/wt_c163rb2_mut・線の頭 731ebb2fa）
+予言どおり：μ1→F1 赤・μ2→F2 赤（FactionFloorRegionTests.TA も赤）・μ3→T3 と FactionFloorRegionTests 6 本・DiscontentReaderTests 1 本・F1 が赤・μ4→T3 赤（表の比べ）・μ5→T3 赤（欄の Assert）。変異なしは 72 本 失敗 0。
+紙（浮動小数）：x*1.0 と x のビットの食い違い 0 / 1000007（乱数 100 万個＋0・-0・±無限大・NaN・最小の非正規数・最大値／python・種 1492）＝消した掛け算 2 か所（Factions.cs の結束の伸び・Politics.cs の郷勇）は旧≠新の行 0。
+---- 生（mut_all.sh の出力）----
+# (1492) c163rb2 突然変異 木=D:/PoB_work/wt_c163rb2_mut HEAD=731ebb2fa 2026-12-01 14:44:06
+# 回す試験：FullyQualifiedName~FactionResidualTests|FullyQualifiedName~RandomOnlyClimateEpidemicTests|FullyQualifiedName~RevoltIgnitionTests|FullyQualifiedName~DiscontentReaderTests|FullyQualifiedName~FactionFloorRegionTests
+## none
+成功!   -失敗:     0、合格:    72、スキップ:     0、合計:    72、期間: 29 s - PriceOfBread.Tests.dll (net10.0)
+applied mu1 PriceOfBread.SimCore/Factions.cs
+## mu1
+  失敗 PriceOfBread.Tests.FactionResidualTests.F1_合流は同じBlocの運動どうしだけ [3 s]
+失敗!   -失敗:     1、合格:    71、スキップ:     0、合計:    72、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
+applied mu2 PriceOfBread.SimCore/Politics.cs
+## mu2
+  失敗 PriceOfBread.Tests.FactionResidualTests.F2_郷勇の量は重みと頭数と思想の距離だけで決まる [2 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.TA_参政権も政治意識もない不満の高い大衆は旗1で勢力から蜂起に至る [52 ms]
+失敗!   -失敗:     2、合格:    70、スキップ:     0、合計:    72、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+applied mu3 PriceOfBread.SimCore/Factions.cs
+## mu3
+  失敗 PriceOfBread.Tests.FactionResidualTests.F1_合流は同じBlocの運動どうしだけ [2 s]
+  失敗 PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない [516 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.TA_参政権も政治意識もない不満の高い大衆は旗1で勢力から蜂起に至る [57 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T3_作った組は同じStepの中で見えないと読まれない [55 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.計器_facfloor2は同じ盤面で3つの足切りと強さの頭数を数える [48 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T1_国の1パーセント未満でも州の人口の1パーセント以上の組は旗1で勢力になる [56 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.TA対照_闘争度0の大衆は旗1でも強さ0で蜂起しない_闘争度の段はこの線の外 [48 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T5_旗1では不満度を半分にしても強さが変わらず_闘争度を半分にすると4分の1 [44 ms]
+  失敗 PriceOfBread.Tests.DiscontentReaderTests.計算量の台帳の参加の述語の行は旗0で0_旗1で問うたPOPの数に合う [68 ms]
+失敗!   -失敗:     9、合格:    63、スキップ:     0、合計:    72、期間: 19 s - PriceOfBread.Tests.dll (net10.0)
+applied mu4 PriceOfBread.SimCore/Factions.cs
+## mu4
+  失敗 PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない [576 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.計器_facfloor2は同じ盤面で3つの足切りと強さの頭数を数える [49 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T5_旗1では不満度を半分にしても強さが変わらず_闘争度を半分にすると4分の1 [229 ms]
+失敗!   -失敗:     3、合格:    69、スキップ:     0、合計:    72、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+applied mu5 PriceOfBread.SimCore/World.cs
+## mu5
+  失敗 PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない [478 ms]
+失敗!   -失敗:     1、合格:    71、スキップ:     0、合計:    72、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+# 終わり 2026-12-01 14:47:53 木の差=0

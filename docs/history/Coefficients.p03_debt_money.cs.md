@@ -292,6 +292,7 @@
 ## SerfMobilityGate
 - コード行 42・元の行 109・派生 いいえ
 - 行の写し：`    public double SerfMobilityGate = 1.0;`
+- (1512) c167sm：焼き込み＝旗と旧の道（0＝門なし）を消した。農村→都市の流れは常に serfFree（農奴解放の梯子）を掛ける。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // 【点火1.0・2026-08-16＝S級梯子r3単独37/70/58】rank3：農奴の移動不能＝都市化フロー（PopDecision 農村→都市方向のみ）に (1−これ)+これ×serfFree を乗算（serfFree=農奴解放 None:0/Limited:0.5/Full:1＝Colonial.cs入植と同じ梯子）。都市→農村は自由＝非対称。露普の都市化が解放後に始まる順序が法から出る。地域間移民(Territory系)への配線は次段（§10記録）
@@ -674,6 +675,7 @@
 ## MoTrendInitNeedsGdp
 - コード行 90・元の行 238・派生 いいえ
 - 行の写し：`    public double MoTrendInitNeedsGdp = 1.0;`
+- (1507) c166fb：焼き込み＝旗と旧の道（旗 0）を消した。World.UpdatePriceLevel は実質 GDP が正の四半期にだけ趨勢の基準を置く。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // ★(972) c87mt (D) で 1 に点火（AI の案・確証なし・事前登録 measurements/m972_20261108_prereg_mt.txt）：> 0 のとき World.UpdatePriceLevel は実質 GDP が正でない四半期に M/Y の趨勢の基準を置かない（0＝今の形・番人 MoTrendInitTests）
@@ -747,6 +749,7 @@
 ## ConvertibilityCoverageBand
 - コード行 100・元の行 257・派生 いいえ
 - 行の写し：`    public double ConvertibilityCoverageBand = 1.0;`
+- (1507) c166fb：焼き込み＝旗と旧の道（0＝加入なら目標 1.0）を消した。World.UpdatePriceLevel の兌換の目標は常に 1.0＋(full−1.0)。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // 金利doc B5（2026-07-30・点火）：兌換目標を bool でなく**正貨カバー率の連続関数**へ（バンドは既存係数から導出＝lo=GoldCoverMin×GoldRejoinCoverMargin=0.325／hi=lo×(1+GoldCoverCreditRestraint)=0.4875）。加入していても準備が薄れれば兌換が目減りする＝金本位期でも物価/為替/国債金利のチャネルが死なない。0で旧bool（加入=1.0）へ縮退＝厳密恒等
@@ -828,6 +831,7 @@
 ## CapitalCouponUnpaidWriteDown
 - コード行 119・元の行 293・派生 いいえ
 - 行の写し：`    public double CapitalCouponUnpaidWriteDown = 1;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0＝払えない利札で請求権を落とさない）を消した。払えなかった利札の分だけ外資の負債と持ち主の対外資産を常に落とす。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // (815) c14fl：払えない利札で請求権を落とす旗（既定 1＝(819)(826) で点火・0＝旧の規則 C〔払えない利札は積まず、請求権も落とさない〕）＝正で、払えなかった利札（請求−払えた額）の分だけ外資の負債を落とし（外資の負債で頭打ち）、同じ額を金建てで逃避の消えた請求権へ足す＝還流の段で持ち主の対外資産も同じ額だけ減る（逃避の規則 C と同じ配り方・新しい係数なし）。確証なし（AI の推奨）・事前登録 measurements/m815_20261104_prereg_fl.txt
@@ -836,6 +840,7 @@
 ## CapitalClaimCancelFromLedger
 - コード行 120・元の行 294・派生 いいえ
 - 行の写し：`    public double CapitalClaimCancelFromLedger = 1;`
+- (1517) c168g6：焼き込み＝旗と旧の道（0＝逃避の額・落とした額をそのまま足す）を消した。消えた請求権の額は常に外資の負債の台帳の差。下の注は消す前の字。
 - 行末の注（CR -）：
 ````text
 // (828) c66dw：消えた請求権の額（逃避と払えない利札の落とし＝持ち主の対外資産を減らす額）を、外資の負債が実際に減った額（落とす前−落とした後の台帳の差）で書く旗（既定 1＝線 c66dw の腕 B の木・0＝旧＝逃避の額・落とした額 divWo をそのまま足す）。正で両側が同じ数（double の引き算の丸め・1e-9 級の吸収で持ち主の側だけが落ちる片側の書き込みを閉じる）・新しい係数なし・新しい状態なし。確証なし（AI の推奨）・事前登録 measurements/m828_20261104_prereg_dw.txt

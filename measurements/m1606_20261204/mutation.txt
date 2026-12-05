@@ -1,0 +1,52 @@
+mu0_変えない	成功!   -失敗:     0、合格:    84、スキップ:     0、合計:    84、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+mu1_傷みを戻す	失敗!   -失敗:     8、合格:    76、スキップ:     0、合計:    84、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryEquipmentTests.倒産しても設備を消さず労働配分の重みは0_再参入でも据え置き
+  赤 FactoryEquipmentTests.倒産の遷移で設備が消えない_深い赤字の個体は倒産しても_Scale_を保つ
+  赤 FactoryEquipmentTests.動いている世界で門が閉じた個体の設備は同じ州へ戻る_民間の持分の合計は退場で動かない
+  赤 FactoryEquipmentTests.旗1で購入も完成も廃棄も無ければ設備は動かない_自由な伸びは働かない
+  赤 FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から民間の席の傷みを引いた量
+  赤 FactorySlotLinkTests.ii_1か月で民間の席は傷みの率で減り国営の席は減らない
+  赤 FactorySlotLinkTests.γ_頭数0で席0に置いた工場も利幅が正なら次の月に席を得て能力が正になる
+  赤 FactorySlotTests.T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない
+mu2_1棟を旧の式へ	失敗!   -失敗:     3、合格:    81、スキップ:     0、合計:    84、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる
+  赤 FactorySlotTests.T10_旗1の置き済みの州で国営の目標の動詞の1が1棟の席を建てる_棟数はカウンターと同じ
+  赤 FactorySlotTests.T5β_国営の1棟の席は同じ建った束の民間の席の増えと同じ式
+mu3_既定を0へ	失敗!   -失敗:    12、合格:    72、スキップ:     0、合計:    84、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryEquipmentTests.倒産しても設備を消さず労働配分の重みは0_再参入でも据え置き
+  赤 FactoryEquipmentTests.倒産の遷移で設備が消えない_深い赤字の個体は倒産しても_Scale_を保つ
+  赤 FactoryEquipmentTests.動いている世界で門が閉じた個体の設備は同じ州へ戻る_民間の持分の合計は退場で動かない
+  赤 FactoryEquipmentTests.国家の工場の完成は適格な個体の設備にも足される_旗0は床が引き上げる
+  赤 FactoryEquipmentTests.旗1で購入も完成も廃棄も無ければ設備は動かない_自由な伸びは働かない
+  赤 FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から民間の席の傷みを引いた量
+  赤 FactorySlotLinkTests.ii_1か月で民間の席は傷みの率で減り国営の席は減らない
+  赤 FactorySlotLinkTests.γ_頭数0で席0に置いた工場も利幅が正なら次の月に席を得て能力が正になる
+  赤 FactorySlotTests.T10_旗1の置き済みの州で国営の目標の動詞の1が1棟の席を建てる_棟数はカウンターと同じ
+  赤 FactorySlotTests.T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない
+  赤 FactorySlotTests.T5β_国営の1棟の席は同じ建った束の民間の席の増えと同じ式
+  赤 FactorySlotTests.旗SlotWearは既定1
+mu4_国営の席も傷める	失敗!   -失敗:     2、合格:    82、スキップ:     0、合計:    84、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactorySlotLinkTests.ii_1か月で民間の席は傷みの率で減り国営の席は減らない
+  赤 FactorySlotTests.T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない
+mu5_率を3倍	失敗!   -失敗:     9、合格:    75、スキップ:     0、合計:    84、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactoryEquipmentTests.倒産しても設備を消さず労働配分の重みは0_再参入でも据え置き
+  赤 FactoryEquipmentTests.倒産の遷移で設備が消えない_深い赤字の個体は倒産しても_Scale_を保つ
+  赤 FactoryEquipmentTests.動いている世界で門が閉じた個体の設備は同じ州へ戻る_民間の持分の合計は退場で動かない
+  赤 FactoryEquipmentTests.旗1で購入も完成も廃棄も無ければ設備は動かない_自由な伸びは働かない
+  赤 FactorySlotLinkTests.i_席の総和の増えは建った束をBで割った量から民間の席の傷みを引いた量
+  赤 FactorySlotLinkTests.ii_1か月で民間の席は傷みの率で減り国営の席は減らない
+  赤 FactorySlotLinkTests.γ_頭数0で席0に置いた工場も利幅が正なら次の月に席を得て能力が正になる
+  赤 FactorySlotTests.T4_α_建設が席を足さない盤面で12か月回すと民間の席は傷みの率で減り国営の席は減らない
+  赤 StateFactoryTests.カウンターは意志であって実現ではない
+mu6_能力を層の式へ	失敗!   -失敗:     2、合格:    82、スキップ:     0、合計:    84、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+  赤 FactorySlotLinkTests.iii_工場は割り当ての重みの輪の外_席や頭数で同じ層の他の生産者の能力は動かない
+  赤 FactorySlotLinkTests.γ_層が席より多い盤面で頭数は席を超えず産出は席の能力で止まり層を2倍にしても能力は同じ
+mu7_盤面の前提の直しを外す	失敗!   -失敗:     1、合格:    83、スキップ:     0、合計:    84、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+  赤 StateFactoryTests.カウンターは意志であって実現ではない
+# (1606) 後半の追記：㊴ の直し（a65f9b8d2）を外した形＝木 c62e42fda そのもの（旗 1）。フルスイート D:/PoB_work/c184sb_work/suite（trx/tests_R.trx）で赤を確かめた（別の使い捨ての木は作っていない）。直した木 ad2f7bad4 で同じ 4 本は緑（D:/PoB_work/c184sb_work/trx/fix1.trx）。
+mu8_四半期の進めを外す（FactoryTier 2 本・France 1 本）	木 c62e42fda のフルスイート：赤 3
+  赤 FactoryTierTests.工場建設のフル走行で基礎貨幣を保存する（着工できない＝テスト前提の破れ）
+  赤 FactoryTierTests.建材が高すぎる間は着工できない（平常の相場で採算が半減点を割っている＝テスト前提の破れ）
+  赤 FranceTests.国営工場の建設と売却で基礎貨幣を保存し民営化される（国営工場（鋼）を着工できない）
+mu9_G3_を四半期8へ戻す	木 c62e42fda のフルスイート：赤 1
+  赤 AdminServesRuleTests.G3_行政費を0にした国は国庫に届く割合が旧の式より下がる（前提が崩れた：行政費 0.5 の充足が 0 と変わらない（0.0007757837900371199））

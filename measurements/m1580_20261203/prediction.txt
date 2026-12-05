@@ -1,0 +1,34 @@
+(1580) 合流（波178）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+基点 0dd7e6fcf（main＝origin/main・fetch で確かめた）。基線 m1568（M 223.8・S11 224.1・素 222.8 秒・NG ng1568_20261203 91 件）。
+
+[1] merge の順と衝突
+- 恒等 c178tb（837656ec9）→ c178dl（fe8f4bb97）→ c178zh（509afa8e9）→ 挙動 c178im（d906a844b）→ c178hs（9136d7329）。
+  im を hs より先にする＝腕 Z の木を〈im まで＋im の旗 2 本を 0〉で作れるため（hs は旗なし＝腕 Z の木から外す）。
+- 衝突は 2 か所（git merge-tree で数えた）：
+  ① DormantIdentityTests.cs の RetiredFields の頭（tb の TradeBuyFillsStockGap と dl の 2 名）＝両方を残す。
+  ② WriterRatchetTests.cs の計算量の表（im と hs が同じ行を取り直した）＝合わせた木の実測（1 種 40 四半期）で取り直す（★(749)）。
+- 消す名（★(773)）を他の 4 本の差分の + 行で数えた：TradeBuyFillsStockGap は im・hs の WriterRatchet の注と im の事前登録の文だけ・gapOn は dl の事前登録の文だけ・ShareBasis は zh の事前登録の文だけ＝コードの読み手 0。
+- App・Display・Runner は 5 本とも 0 行。
+
+[2] 試験の数
+- 合わせた木：Category!=FullLength 3340 −1（tb）+1（dl）−3（zh）+12（im）+10（hs）＝3359・FullLength 4→7（zh）。
+- ⓪ のフルスイートは失敗 0 と予言（線ごとに緑・重なりは試験の値の行だけ）。外れる見込みのある所＝WriterRatchetTests の行（取り直しで閉じる）。
+
+[3] 腕 Z（恒等の判定・段 2・PRUNE=0）
+- 木＝tb・dl・zh・im を合わせ、im の旗 PriceSupplyImportOnce・PriceDemandExportOnce を 0 にした木（hs は旗が無いので入れない・push しない）。
+- 宣言：--removed-cols devcap_s:reliefExp,rnd_s:cropDiseasedCount,rnd_s:cropHealthMinShare,femp_s:oldStruct
+         --known-extra ppower_s:electricityBoostEstQty,ppower_s:electricityResidualQty（dl の宣言〈--rewritten-tables ppower_s〉は検算の台本が無い＝列を名指す既知の揺れで渡す）
+         --tests-delta +9（tb −1・dl +1・zh −3・im +12）・ident.cfg の TESTS_FULL を 7 へ（zh）・--saveleak --ng --stage2
+- 予言：〈判定: 恒等〉（素の 5 種・計器つき 10 種が m1568 と名乗り行を除いて全行一致・.cost 一致・NG 91 新 0 外 0）。
+  im の旗 0 の木は今の式と同じ足す順（線と反証役の読み・測っていない）＝ここで初めて測る。
+
+[4] 合わせた木の M（計器つき 10 種）と S11（種 11〜20）
+- 止める線（保留にする物・上書き 1④）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤。予言＝0。
+- 記録の段（採否に使わない・先頭に書く物）：1 四半期 100 倍・空洞化（an_h2.py -v4・規則 A2）・史実の桁・名目 GDP 0 の続き・NG。
+  - im：パーム油の越境の輸入が 1/10 未満へ（3 区間とも 0.00〜0.30）・8 財の値の比 1.00〜1.60・越境の輸入の世界の和 0.70〜0.95（m1576 の予言の写し・ヌルの幅と重なる）。
+  - hs：初めの 12 か月の総人口と名目 GDP は基線と相対 1e-6 に収まらない（S08-047・S02-051・S06-087 が最初の月から値を変える）。
+- 推定の計算量：M 223.8＋（hs −1.5〜+1.0）＋（im 0〜+3.0）＝222.3〜227.8 秒・S11 224.1 から同じ幅＝222.6〜228.1 秒。上限 248.5 の内。
+- 2 本の挙動の線が同じ波＝合わせた木の M で門が落ちた時だけ 1 本ずつ外した腕を回す（予言＝回さない）。
+
+[5] 新しい基線
+- M と S11 が保留の線 0 なら 2 本とも採る＝新しい基線 m1580（keep_1580 は E: を先に・base_ins＝M の全表・a11＝S11）・NG ng1580・ident.cfg を書き換える。

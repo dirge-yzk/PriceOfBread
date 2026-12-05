@@ -1,0 +1,13 @@
+# m1631 壁時計（同じ機械・同じ時に A＝68d3d03dd と B＝c190pc 1a5a9feb3 を交互に・素＝計器なし・16 コア・Windows・Release・dotnet の起動を含む）
+# 1 種＝selfplay-batch 1 - 1 1 200・5 種＝selfplay-batch 5（668 四半期）。heavy＝走っていた heavy_*.run（自分の印だけ＝他の線の重い仕事なし）
+s1_1_A	mode=1 N=1 sb=1 q=200 nat=- rc=1 wall=61293ms start=2026-12-05 09:59:16 cores=16 heavy=heavy_pc.run,
+s1_2_B	mode=1 N=1 sb=1 q=200 nat=- rc=1 wall=48835ms start=2026-12-05 10:00:17 cores=16 heavy=heavy_pc.run,
+s1_3_A	mode=1 N=1 sb=1 q=200 nat=- rc=1 wall=60911ms start=2026-12-05 10:01:07 cores=16 heavy=heavy_pc.run,
+s1_4_B	mode=1 N=1 sb=1 q=200 nat=- rc=1 wall=48241ms start=2026-12-05 10:02:08 cores=16 heavy=heavy_pc.run,
+b5_A	mode=1 N=5 sb=1 q=0 nat=- rc=1 wall=261386ms start=2026-12-05 10:02:57 cores=16 heavy=heavy_pc.run,
+b5_B	mode=1 N=5 sb=1 q=0 nat=- rc=1 wall=212314ms start=2026-12-05 10:07:18 cores=16 heavy=heavy_pc.run,
+報告：s1 の A と B・A と A・b5 の A と B は全行一致（cmp）。
+1 種：A 61.3・60.9 秒→B 48.8・48.2 秒（平均 61.1→48.5＝−20.6%）。予言 2〜3 割＝下の端。
+5 種：A 261.4 秒→B 212.3 秒（−18.8%）。予言 1〜2 割＝上の端。
+既定の決め（事前登録の規則）：1 種と 5 種の両方で B が速い＝〈常に並列〉（POB_PARCLOSE の既定 1）。
+（mode= の欄は B だけが読む＝A の木は POB_PARCLOSE を読まない）

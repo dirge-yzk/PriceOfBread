@@ -26,15 +26,13 @@ public class RevoltIgnitionTests
         if (!ov.Contains("CoercionMax", StringComparison.Ordinal)) Assert.Equal(2000.0, c.CoercionMax);   // R1と同時に水準も是正（旧4000）
         if (!ov.Contains("FactionRevoltLocalCoerce", StringComparison.Ordinal)) Assert.Equal(0.5, c.FactionRevoltLocalCoerce);
         // ★段2（設計メモ §7-3・作者裁定2026-09-09）で確定した4値＝史実から逆算した数（勘で置いていない）。うっかり動いたらここが赤になる。
-        if (!ov.Contains("MilitancySpeed", StringComparison.Ordinal)) Assert.Equal(0.30, c.MilitancySpeed);
+        if (!ov.Contains("MilitancySpeed", StringComparison.Ordinal)) Assert.Equal(0.30, c.MilitancySpeed.Value);
         if (!ov.Contains("RegionalRevoltThreshold", StringComparison.Ordinal)) Assert.Equal(0.50, c.RegionalRevoltThreshold);
-        if (!ov.Contains("WarWearinessMilitancy", StringComparison.Ordinal)) Assert.Equal(0.35, c.WarWearinessMilitancy);
         if (!ov.Contains("RegionalRevoltStrength", StringComparison.Ordinal)) Assert.Equal(0.5, c.RegionalRevoltStrength);
         // ★構造条件（設計メモ §7-3）：σ が門を下回っていないと、平穏な州が1四半期の欠乏で一揆を起こす＝作者裁定「一瞬の飢餓では起きない」が破れる。
-        Assert.True(c.MilitancySpeed < c.RegionalRevoltThreshold, "構造条件 σ < 門 が破れた＝1四半期の欠乏で一揆が発火する");
-        Assert.True(1.0 - Math.Pow(1.0 - c.MilitancySpeed, 2) > c.RegionalRevoltThreshold, "2四半期でも門に届かない＝「半年の飢餓で大量の反乱軍」が表せない");
-        // ★満期の厭戦（0.9）が単独では門に届かない＝ナポレオン戦争級の長期戦でも戦争だけでは全土蜂起しない（飢餓が足されて初めて越える）。
-        Assert.True(0.9 * c.WarWearinessMilitancy < c.RegionalRevoltThreshold, "厭戦だけで門を越える＝1.5年超の全戦争が全土蜂起になる");
+        Assert.True(c.MilitancySpeed.Value < c.RegionalRevoltThreshold, "構造条件 σ < 門 が破れた＝1四半期の欠乏で一揆が発火する");
+        Assert.True(1.0 - Math.Pow(1.0 - c.MilitancySpeed.Value, 2) > c.RegionalRevoltThreshold, "2四半期でも門に届かない＝「半年の飢餓で大量の反乱軍」が表せない");
+        // (1385) c147wb：厭戦の項（WarWearinessMilitancy）は焼き込みで消えた＝〈満期の厭戦が単独で門に届かない〉の 2 行は旧の係数を固定する番人だった＝消した（厭戦は闘争度の目標に入らない）。
     }
 
     [Fact]
@@ -110,11 +108,11 @@ public class RevoltIgnitionTests
         // 食料は平常 1.0 から充足 0.10 へ落ちた＝落ち込み 0.90（2四半期目も慣れで 0.873）≫ 起点+1/利得＝駆動1.0＝targetは他項に依らずクランプで 1.0。
         Assert.True(c.FamineDropOnset + 1.0 / c.FamineDriveGain < 0.85, "前提：落ち込み0.85で飽和しない係数（盤面の置き方を見直す）");
         Politics.Step(w, c);
-        Assert.Equal(c.MilitancySpeed, noble.Militancy, 9);                       // 1四半期＝σ
+        Assert.Equal(c.MilitancySpeed.Value, noble.Militancy, 9);                       // 1四半期＝σ
         Assert.True(noble.Militancy < c.RegionalRevoltThreshold, $"1四半期の欠乏で門を越えた（{noble.Militancy:F3}）＝作者裁定が破れる");
         Assert.Equal(1.0 + c.LivingRefSpeed * (0.10 - 1.0), noble.FoodRef, 12);   // 平常は駆動の【後】に慣れの速度で寄る（同一ティック内で閉じない）
         Politics.Step(w, c);
-        Assert.Equal(1.0 - Math.Pow(1.0 - c.MilitancySpeed, 2), noble.Militancy, 9);   // 2四半期＝1−(1−σ)²
+        Assert.Equal(1.0 - Math.Pow(1.0 - c.MilitancySpeed.Value, 2), noble.Militancy, 9);   // 2四半期＝1−(1−σ)²
         Assert.True(noble.Militancy > c.RegionalRevoltThreshold, $"2四半期の欠乏でも門に届かない（{noble.Militancy:F3}）");
         Assert.Equal(1.0, noble.MilFamine);   // 飽和帯＝駆動1.0（診断の内訳も同じ値）
         // ★起点の番人：落ち込みが起点より小さい pop には飢餓の駆動が**厳密に0**（平時の揺れの9割）。
@@ -124,7 +122,7 @@ public class RevoltIgnitionTests
         Politics.Step(w, c);
         Assert.Equal(0.0, noble.MilFamine);
         // 闘争度の移動は**飢餓以外の3項だけ**（内訳の代入4本は target と同じ値・(551) で生活水準の項 MilLiving を削除）＝σ×(政治+厭戦+民族)。飢餓が1ビットでも入れば等式が破れる。
-        Assert.Equal(c.MilitancySpeed * (noble.MilVoice + noble.MilWar + noble.MilNation), noble.Militancy, 9);
+        Assert.Equal(c.MilitancySpeed.Value * (noble.MilVoice + noble.MilWar + noble.MilNation), noble.Militancy, 9);
         foreach (var p in w.AllPops()) { p.Militancy = 0; p.FoodRef = 0.9; p.FoodMet = 0.9 - ramp; }
         Politics.Step(w, c);
         Assert.Equal(0.5, noble.MilFamine, 9);   // 斜路＝線形（クランプ前）＝門0.50に達する落ち込みで駆動ちょうど0.5
@@ -253,8 +251,7 @@ public class RevoltIgnitionTests
         var f = new FactionState
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
-            Size = 1e12, AvgMilitancy = 1.0, Cohesion = 1.0,   // 結束1.0＝1四半期の不在減衰(0.10)後も闘争閾値0.8を上回る
-            Mutated = true, MutantName = "幽霊の旗",   // 旗＝忘却と変異ロールの側の量（★段2で強度からは組織核ごと消えた）
+            Size = 1e12, FightHeads = 1e12, AvgMilitancy = 1.0, Cohesion = 1.0,   // 結束1.0＝1四半期の不在減衰(0.10)後も闘争閾値0.8を上回る
             Rejections = 3.0,   // 通知の四半期には動かない（動けば「決着の枝を踏んだ」＝物差しの汚れ）
         };
         w.Factions.Add(f);
@@ -268,7 +265,7 @@ public class RevoltIgnitionTests
         sim.Run(20);
         var w = sim.World;
         Assert.True(w.Regions.Count > 1, "前提が崩れた：非首都州がない");
-        Assert.True(w.FactionRng is not null, "前提が崩れた：F3bが遮蔽されている");
+        Assert.True(w.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");
         var own = 巨大な運動を差し込む(w, w.Regions[1]);
         Assert.True(Politics.FactionStrength(w, w.Coef, own) > Politics.LocalizedHold(w, w.Coef, own.Region, PoliticalQuantities.EffectiveCoerce(w, w.Coef)) + Politics.LoyalistMilitia(w, w.Coef, own),
             "前提が崩れた：差し込んだ運動が保持力を超えていない");
@@ -303,8 +300,8 @@ public class RevoltIgnitionTests
         sim.Run(20); other.Run(20);
         var w = sim.World; var c = w.Coef;
         Assert.True(c.FactionMergeRangeKm > 0, "前提が崩れた：合流が休眠＝この番人は空洞（doc の『0で休眠』は陳腐化）");
-        var mine = new FactionState { Region = w.Regions[1], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 100, AvgMilitancy = 0.5, Cohesion = 0.4 };
-        var ghost = new FactionState { Region = other.World.Regions[1], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 100_000, AvgMilitancy = 0.5, Cohesion = 0.9 };
+        var mine = new FactionState { Region = w.Regions[1], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 100, FightHeads = 100, AvgMilitancy = 0.5, Cohesion = 0.4 };
+        var ghost = new FactionState { Region = other.World.Regions[1], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 100_000, FightHeads = 100_000, AvgMilitancy = 0.5, Cohesion = 0.9 };
         w.Factions.Add(mine); w.Factions.Add(ghost);
         string ghostRegionName = ghost.Region.Name;
         Factions.Step(w, c);
@@ -317,7 +314,7 @@ public class RevoltIgnitionTests
     // ★段2＝鎮圧の後始末（F3b蜂起doc §3-4・作者裁定②＝A・2026-09-08）。
     //   内戦一元化の主経路（War で戦う）の再併合サイト（MultiNationSim.ReabsorbNations）には後始末が1行も無かった＝鎮圧されても運動は結束満額のまま残り、
     //   同じ旗が翌期また立つ。★2026-09-28（処理の一元化 段2 束2）：休眠の係数 RevoltAftermathOnWarPath を削除し、旧経路の鎮圧の行（Politics.SettleRevolt）を
-    //   常に通す＝運動の燃え尽き・断裂の窓・**反乱していた州（返還州）の住民だけ**の闘争度の緩和（作者裁定 d）。正統性の減算は旧経路の鎮圧の行に無い＝持ち込まない。
+    //   常に通す＝運動の燃え尽き・（断裂の窓は (1387) で削除）・**反乱していた州（返還州）の住民だけ**の闘争度の緩和（作者裁定 d）。正統性の減算は旧経路の鎮圧の行に無い＝持ち込まない。
     //   ⚠実経路（F3b点火→建国→戦争→講和）は稀＝**再併合の予約を直接置き、四半期の他の流れを挟まずに再併合の1段だけを踏む**（FiscalTests の再併合の貸借と同じ流儀）
     //     ＝機構の検査であって創発の主張ではない。
     // ============================================================================================
@@ -332,11 +329,11 @@ public class RevoltIgnitionTests
         var c = sim.Coef;
         var spent = new FactionState   // 内乱の主体＝本拠州が反乱国の州（親が武力で決着させた運動・結束は闘争閾値0.8を大きく超えたまま）
         {
-            Region = rw.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0,
+            Region = rw.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, FightHeads = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0,
         };
         pw.Factions.Add(spent);
         pw.RevoltingFaction = spent;
-        pw.Legitimacy = 0.5; pw.RuptureWindowQuarters = 0;
+        pw.Legitimacy = 0.5;
         var returning = new System.Collections.Generic.List<Region>(rw.Regions);   // 返還される州（＝闘争度の緩和の対象）
         var home = new System.Collections.Generic.List<Region>(pw.Regions);        // 親の元からの州（＝緩和しない・作者裁定 d）
         foreach (var r in returning) foreach (var p in r.Pops) p.Militancy = 0.5;
@@ -347,7 +344,6 @@ public class RevoltIgnitionTests
         Assert.Null(pw.RevoltingFaction);
         foreach (var r in returning) foreach (var p in r.Pops) Assert.Equal(0.5 * c.ReformMilitancyRelief, p.Militancy, 12);   // 返還州だけが静まる
         foreach (var r in home) foreach (var p in r.Pops) Assert.Equal(0.4, p.Militancy, 12);                                  // 親の元からの州は触らない
-        Assert.Equal((int)c.RuptureWindowQuartersOnCrush, pw.RuptureWindowQuarters);   // 反動の窓（1849年）
         Assert.Equal(0.5, pw.Legitimacy);             // 正統性は削らない（旧経路の鎮圧の行に無い）
     }
 
@@ -368,9 +364,10 @@ public class RevoltIgnitionTests
         var coef = new Coefficients { FactionOverwhelmFactor = 1e9, WarDeclareTension = 1e9 };
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()],
                                      seed: 1789, coef: coef);
+        sim.StartWarmup();   // (1602) 盤面の前提（㊴・助走なし）：ゲームと同じ助走（旧の割り当て）の終わりで席を置く（助走なしの置きでは最初の月の頭数が席に凍り GDP が 0.14 落ちて恐慌項が開く）
         sim.Run(8);
         var pw = sim.Nations[0].World;
-        Assert.True(pw.FactionRng is not null, "前提が崩れた：F3bが遮蔽されている");
+        Assert.True(pw.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");
         if (civilWar) sim.Diplomacy.DeclareCivilWar(pw.SelfPower!, sim.Nations[1].World.SelfPower!, pw.Polity, coef);   // 反乱国が地図の上に立った状態
         Assert.False(sim.Diplomacy.Wars.Exists(w => (w.A == pw.SelfPower || w.B == pw.SelfPower) && w.CivilWarParent is null), "前提が崩れた：助走の間に外征が立った＝内戦だけの腕にならない");
         if (addExternalWar) sim.Diplomacy.Wars.Add(new War { A = pw.SelfPower!, B = sim.Nations[2].World.SelfPower! });   // 対照＝外征（内戦タグなし）
@@ -412,19 +409,18 @@ public class RevoltIgnitionTests
         foreach (var r in sim.World.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);
         sim.Run(20);
         var w = sim.World;
-        Assert.True(w.Regions.Count > 1 && w.FactionRng is not null, "前提が崩れた：F3bが遮蔽されている");
+        Assert.True(w.Regions.Count > 1 && w.ParliamentEnabled, "前提が崩れた：F3bが遮蔽されている");
         Assert.True(w.Suffrage < Suffrage.AdultMale, $"前提が崩れた：大衆の発言権が開いている（{w.Suffrage}）＝(1−発言権)=0 で強度が消える");
         var home = w.Regions[1];
         // ★段2：州の絶望＝RegionRevoltHeat＝**州平均闘争度そのもの**（欠乏因子との積はやめた）。
         // ⚠σが 0.03→0.30 になったので、注入した闘争度が Politics.Step の**同一ティック内**で大きく動く（旧はσが小さく事実上不動だった）。
         //   この番人は**点火の門**を測るものであってσを測るものではないので、σを0にピンして盤面を凍結する＝較正値から独立させる。
-        w.Coef.MilitancySpeed = 0;
+        w.Coef.MilitancySpeed = FractionPerQuarter.FromQuarter(0);
         foreach (var p in home.Pops) { p.Militancy = regionMilitancy; p.Satisfaction = 0; p.Consciousness = 0; }
         var f = new FactionState
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
-            Size = 1.0, AvgMilitancy = fight, Cohesion = 1.0,
-            Mutated = true, MutantName = "旗を掲げた運動",
+            Size = 1.0, FightHeads = 1.0, AvgMilitancy = fight, Cohesion = 1.0,
             Rejections = rejections,
         };
         w.Factions.Add(f);
@@ -515,8 +511,7 @@ public class RevoltIgnitionTests
         FactionState Make(int bloc) => new()
         {
             Region = w.Regions[1], Bloc = bloc, Ideo = (int)Ideology.Communism,
-            Size = 1000, AvgMilitancy = 1.0, Cohesion = 1.0,
-            Mutated = true, MutantName = "旗を掲げた運動",
+            Size = 1000, FightHeads = 1000, AvgMilitancy = 1.0, Cohesion = 1.0,
         };
         var mass = Make(2); var oldRuling = Make(0);
         const double floor = 0.2;
@@ -551,151 +546,6 @@ public class RevoltIgnitionTests
     //   ⚠ON経路の係数は w.Coef（単国 Simulation ではこれが Politics.Step へ渡る当のインスタンス）／
     //     建国路（MultiNationSim.SpawnNation）は sim 側の _coef を読むので **コンストラクタの coef:** で渡す。
     // ============================================================================================
-    private static (World W, FactionState F) 段5_蜂起させる(double militiaRaise, int bloc = 2, double voiceFloor = 0, double theta = 0.5, Action<Region>? tune = null)
-    {
-        var (w, f) = 段4_絶望した州に小さな運動を置く(regionMilitancy: 0.6, fight: 1.0, rejections: 3.0);
-        f.Bloc = bloc;
-        w.Coef.RevoltIgnitionIntensity = theta;
-        w.Coef.RevoltVoiceFloor = voiceFloor;
-        w.Coef.FactionCohesionDecay = 0;        // 不在減衰を凍結（通知→評価の2四半期で結束が門を割らない）
-        w.Coef.RegionalRevoltThreshold = 0;     // F1 遮蔽（同じ州の熱で F1 が先に燃えると共有クールダウンが F3b の評価を止める）
-        w.Coef.RevoltMilitiaRaise = militiaRaise;
-        // ★2026-09-28（処理の一元化 段2 束3）：単国の世界の蜂起は地図の上に立てられない＝即時の決着（旧＝旧経路の内戦 ProcessCivilWar）。
-        //   小さな運動は負ける＝本拠州に鎮圧の後始末（闘争度×ReformMilitancyRelief）が掛かる＝この番人が測る「民兵を立てた後の闘争度」が書き換わる。
-        //   民兵の札だけを測るので後始末の緩和を1（据え置き）にピンする（後始末そのものは WarThemeTests の番人が見る）。
-        w.Coef.ReformMilitancyRelief = 1.0;
-        tune?.Invoke(f.Region);
-        // ★要求は法の経路（2026-09-11点火）：1四半期目＝通知（誰も法の目標を置かない＝NullAgent）→翌評価で要求が通っていない＝蜂起
-        Politics.Step(w, w.Coef);
-        Assert.Same(f, w.PendingFactionCrisis);
-        Politics.Step(w, w.Coef);
-        Assert.True(w.FactionRevolts > 0, $"前提が崩れた：蜂起が点火していない（bloc {bloc}／床 {voiceFloor}／θ {theta}）");
-        return (w, f);
-    }
-
-    [Fact]
-    public void 段5_係数0では民兵の札が1枚も立たない()   // (i) 恒等
-    {
-        // ⚠既定が0であること自体は DormantIdentityTests の DormantZeroFields が唯一の宣言（ここで二重に書かない）。
-        //   ここが見るのは「0のとき機構が本当に何もしないか」＝蜂起は起きたのに札が1枚も立たないこと。
-        var (w, _) = 段5_蜂起させる(militiaRaise: 0);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, p.MilitiaShare.Value);   // 蜂起は起きたのに札は1枚も立たない＝読み手（労働・戦力・死の配分）は全て素通り
-    }
-
-    [Fact]
-    public void 段5_不満度の高いブロックほど民兵率が高い()   // (ii)
-    {
-        Pop? angry = null, calm = null, soldier = null;
-        var (w, f) = 段5_蜂起させる(militiaRaise: 0.5, tune: home =>
-        {
-            foreach (var p in home.Pops)
-            {
-                if (p.IsSoldier) { soldier = p; p.Militancy = 1.0; continue; }   // 常備軍＝民兵ではない（闘争度は最大にして対照を作る）
-                if (p.ClassId == PopClass.Peasant) { angry = p; p.Militancy = 0.8; }        // 農民＝大衆ブロック
-                else if (p.ClassId == PopClass.Worker) { calm = p; p.Militancy = 0.2; }    // 都市労働者＝同じブロック・**不満だけが違う**
-            }
-        });
-        Assert.True(angry is not null && calm is not null && soldier is not null, "前提が崩れた：農民/都市労働者/兵士のPOPが揃っていない");
-        // 式そのもの＝min(1, 係数×そのPOPの闘争度)。⚠闘争度は Politics.Step の中で target へ寄るので**Step後の値**で照合する
-        //   （民兵を立てた後に闘争度を書き換える経路はこの枝に無い）。
-        Assert.Equal(Math.Min(1.0, 0.5 * angry!.Militancy), angry.MilitiaShare.Value, 9);
-        Assert.Equal(Math.Min(1.0, 0.5 * calm!.Militancy), calm.MilitiaShare.Value, 9);
-        Assert.True(angry.MilitiaShare > calm.MilitiaShare, $"不満の順序が民兵率の順序になっていない（怒 {angry.MilitiaShare:F3} ≤ 静 {calm.MilitiaShare:F3}）");
-        Assert.Equal(0.0, soldier!.MilitiaShare.Value);   // 兵士POPは民兵にならない（寝返りは建国路の別機構）
-        foreach (var p in f.Region.Pops) if (p.IsModernElite && !p.IsSoldier) Assert.Equal(0.0, p.MilitiaShare.Value);   // 別ブロック（近代エリート）は立たない＝旗が違う
-    }
-
-    [Fact]
-    public void 段5_反動の蜂起では有産の側に民兵が立つ()   // (ii) 階級の禁止規則が無いことの対照＝旧支配層の運動（ヴァンデ1793・カルリスタ1833・西南戦争1877）
-    {
-        Pop? noble = null;
-        // 旧支配層は (1−発言権)≡0＝裁定1の床が無いと武装できない＝床を敷いた世界で測る（θ は床0.5×結束0.9＝0.45 の下）。
-        var (w, f) = 段5_蜂起させる(militiaRaise: 0.5, bloc: 0, voiceFloor: 0.5, theta: 0.4, tune: home =>
-        {
-            foreach (var p in home.Pops) if (p.Closed && !p.IsSoldier) { noble = p; break; }
-        });
-        Assert.True(noble is not null, "前提が崩れた：本拠州に閉鎖階級（貴族・聖職）のPOPがいない");
-        Assert.True(noble!.MilitiaShare.Value > 0, "旧支配層の蜂起で有産の民兵が1人も立たない＝階級の禁止規則が入り込んでいる");
-        // 大衆が立たないのは**階級で禁じたから**ではなく、この運動のブロックでないから（旗が違う）
-        foreach (var p in f.Region.Pops) if (!p.Closed && !p.IsModernElite && !p.IsSoldier) Assert.Equal(0.0, p.MilitiaShare.Value);
-    }
-
-    [Fact]
-    public void 段5_戦争の終わりで民兵率が0へ戻る()   // (iii) タイマーではなく状態で剥がす
-    {
-        var (w, f) = 段5_蜂起させる(militiaRaise: 0.5);
-        double raised = 0; foreach (var p in f.Region.Pops) raised = Math.Max(raised, p.MilitiaShare.Value);
-        Assert.True(raised > 0, "前提が崩れた：民兵が1人も立っていない");
-        // 内戦の状態＝この国を親とする内戦タグの戦争（World.InCivilWar の1本）。★2026-09-28：旧＝旧経路の内戦（CivilWarYears）が立った
-        //   ＝その経路は削除・単国の世界の蜂起は即時の決着＝戦争の形の内戦の状態を盤面に置いて「状態で剥がす」を測る。
-        var dip = new Diplomacy();
-        var me = new Power { Name = "政府", Nation = w };
-        w.Diplomacy = dip; w.SelfPower = me;
-        dip.Wars.Add(new War { A = me, B = new Power { Name = "反乱" }, CivilWarParent = me });
-        Assert.True(w.InCivilWar, "前提が崩れた：内戦の状態になっていない");
-
-        Politics.Step(w, w.Coef);   // 内戦中の四半期＝剥がれない（時間で消していないことの対照）
-        double still = 0; foreach (var p in f.Region.Pops) still = Math.Max(still, p.MilitiaShare.Value);
-        Assert.True(still > 0, "内戦中に民兵の札が剥がれた＝戦争という状態でなく時間で剥がしている");
-
-        // 戦争の終わり（再併合・独立の確定・白紙分断のどれで終わっても同じ状態＝内戦でなくなる）
-        dip.Wars.Clear(); w.RevoltingFaction = null; w.PendingRebelRegions = null;
-        Politics.Step(w, w.Coef);
-        foreach (var p in w.AllPops()) Assert.Equal(0.0, p.MilitiaShare.Value);   // 武器を置いて畑と工場へ戻る＝労働供給がその瞬間に回復する
-    }
-
-    [Fact]
-    public void 段5_民兵は札であって人も金も動かさない()   // (iv) 保存
-    {
-        var (offW, _) = 段5_蜂起させる(militiaRaise: 0);
-        var (onW, _) = 段5_蜂起させる(militiaRaise: 0.5);
-        double raised = 0; foreach (var p in onW.AllPops()) raised += p.MilitiaShare.Value;
-        Assert.True(raised > 0, "前提が崩れた：ON腕で民兵が立っていない");
-        // 2腕の違いは札だけ＝同じ四半期の人口も貨幣も1ビットも違わない（民兵は人を作らない・移さない）
-        Assert.Equal(offW.TotalPopulation, onW.TotalPopulation, 9);
-        Assert.Equal(offW.BaseMoney.Value, onW.BaseMoney.Value, 9);
-    }
-
-    [Fact]
-    public void 段5_死は増えず配分だけが民兵へ寄る()   // 裁定3＝死は既存の経路を通す（新しい死の経路を作らない）
-    {
-        // 同じ州・同じブロックの2つのPOPを「武器を取った側」と「家にいた側」に分け、戦場の民間人死（Diplomacy の戦争の民間人死）の配分だけを見る。
-        // ★2026-09-28（処理の一元化 段2 束3）：旧＝旧経路の内戦の民間人死（ProcessCivilWar・CivilWarCivilianToll）で測った＝その経路は削除
-        //   ＝内戦は全て戦争の形＝蜂起した国の民間人も対外戦争と同じ1本（WarCivilianToll×劣勢×接触）で死ぬ＝その1本の配分の重みを測る。
-        //   ⚠総数では比べない：a は Power.Military（民兵の戦力）にも入る＝押しと戦死が動く。見るのは配分の重みそのもの＝同じ月の2つのPOPの死亡率の比
-        //   （重み 1+a×民兵率＝武装1.0 と 非武装0.0 で比は 1+a）。総死者を配り直すだけ＝重みは Σ で正規化（Diplomacy の戦場の民間人死）。
-        static (double ArmedRate, double HomeRate, double CivDead) 戦場の1か月(double a)
-        {
-            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
-            sim.Coef.WarDeclareTension = 1e9;   // 自発的な宣戦を止める（戦線は手で1本だけ立てる）
-            sim.Run(20);
-            sim.Coef.SeaInvasionControlMin = 0; // 上陸ゲートを恒等値へ（この盤面が測るのは死の配分で、上陸の可否ではない＝WarThemeTests.OneFront と同じ）
-            sim.Coef.MilitiaCombatValue = a;
-            // ★(169) 測りの桁の守り（番人の線は変えない）：この盤面の戦場の接触は小さく（月の死亡率 約3e-8）、POP の規模の引き算の丸め（1e-16÷率）が比を 6e-9 ずらした
-            //   （(169) で英の開幕の蒸気機関〔データ〕が盤面を変えた）。率を100倍にして比を丸めの外で読む＝重みの比（1+a）は率の大きさに依らない。
-            sim.Coef.WarCivilianToll *= 100;
-            var fr = sim.Nations[0].World; var br = sim.Nations[1].World;
-            Pop? armed = null, athome = null;
-            foreach (var p in fr.Regions[1].Pops)
-            {
-                if (p.IsSoldier) continue;
-                if (p.ClassId == PopClass.Peasant) { armed = p; p.MilitiaShare = new Share(1.0); }
-                else if (p.ClassId == PopClass.Worker) { athome = p; p.MilitiaShare = new Share(0.0); }
-            }
-            Assert.True(armed is not null && athome is not null && armed.Size > 1e-6 && athome.Size > 1e-6, "前提が崩れた：2つのPOPが揃っていない");
-            var war = new War { A = fr.SelfPower!, B = br.SelfPower!, Score = -0.5 };   // A＝劣勢＝戦場になる側
-            sim.Diplomacy.Wars.Add(war);
-            double a0 = armed!.Size, h0 = athome!.Size;
-            sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 60);
-            return ((a0 - armed.Size) / a0, (h0 - athome.Size) / h0, war.CivDeadA);
-        }
-        var off = 戦場の1か月(0);
-        var on = 戦場の1か月(0.5);
-        Assert.True(off.CivDead > 0 && on.CivDead > 0, "前提が崩れた：戦場の民間人死が走らない帯にいる");
-        Assert.Equal(1.0, off.ArmedRate / off.HomeRate, 9);   // a=0＝重みは全員1＝民兵率に関わらず同じ死亡率
-        Assert.Equal(1.5, on.ArmedRate / on.HomeRate, 9);     // ★a=0.5＝武器を取った層は 1+0.5×1.0 倍の率で死ぬ（配り直しただけ＝Σ重みで割る）
-    }
-
     // 建国路（MultiNationSim.SpawnNation）を実経路で踏む（民兵の札と戦力。守備兵は闘争度0.5＝半分が寝返る＝両腕とも同じ）。⚠人口・貨幣の保存は Simulation の月次 CheckInvariants が
     //   この StepQuarter の中で見張っている（建国は S/P 確定と PopulationDelta の間に1命令も入れてはいけない帯＝doc §7-3）。
     private static (double RebelSoldiers, double ParentSoldiers, double RebelMilitary, double HomeLabor) 段5_反乱国家を建てる(
@@ -899,16 +749,6 @@ public class RevoltIgnitionTests
         Assert.True(sec!.ArmsStock is { Count: 0 }, "建国の首都の武器庫が開いた空で来ていない");
     }
 
-    [Fact]
-    public void 段5_民兵は兵数かける係数だけ戦力になる()   // (iv) 係数a
-    {
-        var off = 段5_反乱国家を建てる(new Coefficients(), militiaShare: 0.3, quarters: 2, frozen: false);
-        var on = 段5_反乱国家を建てる(new Coefficients { MilitiaCombatValue = 0.5 }, militiaShare: 0.3, quarters: 2, frozen: false);
-        Assert.True(off.RebelMilitary > 0, "前提が崩れた：反乱国の戦力が算出されていない（外交の同期が回っていない）");
-        Assert.True(on.RebelMilitary > off.RebelMilitary,
-            $"民兵が戦力に入っていない（a=0.5 {on.RebelMilitary:F2} ≤ a=0 {off.RebelMilitary:F2}）＝札が戦争システムへ届いていない");
-    }
-
     // ============================================================================================
     // ★段6＝クールダウンの畳み込み（F3b蜂起doc §6・2026-09-08）＝**2026-09-29 点火**（作者裁定「蜂起の共有クールダウンは撤去＝根拠のない待ち」）。
     //   旧＝RevoltCooldownQuarters（4四半期の固定タイマー）で「同一国で年に何度も燃えない」を作っていた＝物理でない待ち行列
@@ -942,7 +782,7 @@ public class RevoltIgnitionTests
     {
         var (w, _) = 段6_危機の寸前を作る();
         w.Factions.Clear();              // F3bを外し、F1だけを見る
-        w.Coef.MilitancySpeed = 0;       // 盤面を凍結＝熱は2四半期とも門の上（測るのは待ちの有無だけ）
+        w.Coef.MilitancySpeed = FractionPerQuarter.FromQuarter(0);       // 盤面を凍結＝熱は2四半期とも門の上（測るのは待ちの有無だけ）
         var hungry = 段6_飢えた州を作る(w, 1);
         Politics.Step(w, w.Coef);
         Assert.Contains(w.PendingLog, l => l.Contains("一揆") && l.Contains(hungry.Name));   // 対照＝1四半期目に燃えた
@@ -957,7 +797,7 @@ public class RevoltIgnitionTests
     {
         // 旧＝F1 が燃えると共有のタイマーが4四半期閉じ、F3b の選定ループに入れなかった（結束のある運動の86四半期のうち60四半期）。
         var (w, f) = 段6_危機の寸前を作る();
-        w.Coef.MilitancySpeed = 0;
+        w.Coef.MilitancySpeed = FractionPerQuarter.FromQuarter(0);
         foreach (var r in w.Regions) if (r != f.Region) foreach (var p in r.Pops) p.Militancy = 0;
         foreach (var p in f.Region.Pops) p.Militancy = 1.0;   // 運動の本拠が門の上＝同じ四半期に F1 も燃える
         Politics.Step(w, w.Coef);
@@ -1073,13 +913,14 @@ public class RevoltIgnitionTests
         }
         Assert.True(payer is not null && payer.Size > 1e-9, "前提が崩れた：首都州に大衆POPが無い");
         payer!.Militancy = 0.9;
+        payer.LivingRef = payer.Satisfaction + 1.125;   // (1398) c149sd の写し（(1435) c154sd）：既定（旗 SatReadersToDiscontent 1）の参加は不満度 D だけ＝D＝0.8×1.125＝0.9 も置く（旗 0 では闘争度 0.9 が同じ役）
         // 参加者の財布を厚くする＝**州の他POPの貯蓄の半分を移す**（金を湧かせない＝貨幣保存の番人が黙ったまま通しで走れる）
         double pool = 0;
         foreach (var p in r.Pops) if (!ReferenceEquals(p, payer) && p.Savings.Value > 0) { pool += p.Savings.Value * 0.5; p.SetSavings(p.Savings.Value * (0.5)); }
         payer.SetSavings(payer.Savings.Value + (pool));
         Assert.True(payer.Savings.Value > 1e3, $"前提が崩れた：参加者の財布が薄い（{payer.Savings:F1}）");
         var (bloc, ideo) = FactionSnapshot.BlocIdeo(payer);
-        var f = new FactionState { Region = r, Bloc = bloc, Ideo = ideo, Size = payer.Size, AvgMilitancy = 0.9, Cohesion = 1.0 };
+        var f = new FactionState { Region = r, Bloc = bloc, Ideo = ideo, Size = payer.Size, FightHeads = payer.Size, AvgMilitancy = 0.9, Cohesion = 1.0 };
         w.Factions.Add(f);
         return (sim, f, payer);
     }
@@ -1096,7 +937,7 @@ public class RevoltIgnitionTests
         // 第5因子は掛からない＝EquipFill をどう振っても4因子の積そのもの（ビット恒等）。大衆は男子普選前＝発言権0＝(1−0)=1.0
         f.EquipFill = 0.25;
         Assert.True(w.Suffrage < Suffrage.AdultMale, "前提が崩れた：この時点で男子普選に達している");
-        Assert.Equal(f.Size * f.AvgMilitancy * f.Cohesion * 1.0, Politics.FactionStrength(w, c, f));
+        Assert.Equal(f.FightHeads * f.AvgMilitancy * f.Cohesion * 1.0, Politics.FactionStrength(w, c, f));
         // 法は選好に現れない（＝綱領・要求・戦線のどこにも載らない）し、目標を置いても施行経路が動かない
         var (trad, modern, mass, net) = PolicyPreferences.Stance(w, PolicyAxis.CivilianArms, increasing: true);
         Assert.True(trad == 0 && modern == 0 && mass == 0 && net == 0, $"休眠中に民間の武器購入の法が選好に現れた（{trad}/{modern}/{mass}）");
@@ -1126,7 +967,7 @@ public class RevoltIgnitionTests
         Assert.True(f.EquipFill > 0 && f.EquipFill < 1, $"装備充足 {f.EquipFill:F3} が (0,1) に無い＝新しい運動は丸腰から数年かけて武装するはず");
         // 第5因子が掛かる（国軍の即応度×装備充足と同じ物差し）
         Assert.True(w.Suffrage < Suffrage.AdultMale);
-        Assert.Equal(f.Size * f.AvgMilitancy * f.Cohesion * 1.0 * f.EquipFill, Politics.FactionStrength(w, c, f), 12);
+        Assert.Equal(f.FightHeads * f.AvgMilitancy * f.Cohesion * 1.0 * f.EquipFill, Politics.FactionStrength(w, c, f), 12);
 
         // 通しで1年走らせても貨幣保存の番人（Simulation の月次 CheckInvariants）が黙っている＋買い続けた武器庫が育つ（別の世界＝直接 Run の帳簿と混ぜない）
         // ★(1020) c95ub：遍在の財の旗で軌道が動き、種 42 は期末が 1 四半期目を 0.05% 下回る端になった（47・50 も同じ・買い付けの累計は同じ大きさ）＝種 43 で成立（(613) と同じ作法・measurements/m1020_20261110/probe_arms.tsv）。
@@ -1136,7 +977,17 @@ public class RevoltIgnitionTests
         //   階層3分割の後の世界ではさらに参加者のイデオロギーの argmax が1四半期目に隣の主軸へ移って f2 の鍵から外れた
         //   （買い物は同じ州に自然に立った同じ束の運動へ付き、その武器庫は1年で 40→193 と育っていた＝機構は動いていて、外れていたのは器の同一性だけ）。
         var shares0 = (double[])payer2.IdeologyShares.Clone();
-        void HoldMembership() { payer2.Militancy = 0.9; System.Array.Copy(shares0, payer2.IdeologyShares, shares0.Length); }
+        // ★(1614) c186vb ㊴（軌道に依る前提）：建設が工場の空きを見る旗 BuildSeesVacancy 1 の世界では、首都州の小銃の市場が四半期の終わりに空（在庫 0・種 42〜80 の全て）で、
+        //   買い付けが供給で縛られ、摩耗を下回った（1 年の武器庫 0.93〜0.94 倍・measurements/m1614_20261204/probe_arms.txt）。「買い続けた」の前提に〈売り物がある〉を足して明示で保つ
+        //   ＝毎四半期の頭に小銃の市場の在庫を 300 以上にする（物を足すだけで貨幣は足さない＝売り手への支払いは参加者の貯蓄から・貨幣保存の番人は黙ったまま）。Assert の文と閾値は変えない。
+        int heldQ = 0;
+        void HoldMembership()
+        {
+            payer2.Militancy = 0.9; System.Array.Copy(shares0, payer2.IdeologyShares, shares0.Length);
+            var mk = sim2.World.Region.Markets[rifle];
+            if (mk.Stock < 300) mk.Stock = 300;
+            heldQ++;
+        }
         HoldMembership();
         sim2.Run(1);
         Assert.NotNull(f2.ArmsStock);
@@ -1145,6 +996,7 @@ public class RevoltIgnitionTests
         int boughtQ = 0;
         for (int q = 0; q < 4; q++) { double sp = sim2.World.RebelArmsSpent; HoldMembership(); sim2.Run(1); if (sim2.World.RebelArmsSpent > sp) boughtQ++; }
         Assert.True(boughtQ >= 4, $"買い続けた前提が崩れた：買い付けが増えた四半期 {boughtQ}／4");
+        Assert.True(heldQ >= 5, $"売り物を保った四半期 {heldQ}／5（対照の件数）");
         Assert.True(f2.ArmsStock[rifle] > stock1, $"1年買い続けても武器庫が増えない（{stock1:F3} → {f2.ArmsStock[rifle]:F3}）");
         Assert.True(sim2.World.RebelArmsSpent > 0);
     }
@@ -1215,7 +1067,7 @@ public class RevoltIgnitionTests
         var w = sim.World; var c = w.Coef;
         Assert.True(w.Regions.Count > 2, "前提が崩れた：非首都州が2つ以上ない");
         if (strengthScale > 0) c.RegionalRevoltStrength = strengthScale;
-        c.MilitancySpeed = 0;   // 盤面を凍結＝闘争度は F1 の枝でしか動かない（測るのは選択と緩和だけ）
+        c.MilitancySpeed = FractionPerQuarter.FromQuarter(0);   // 盤面を凍結＝闘争度は F1 の枝でしか動かない（測るのは選択と緩和だけ）
         w.Factions.Clear(); w.PendingRebelRegions = null;
         foreach (var r in w.Regions) foreach (var p in r.Pops) p.Militancy = 0;
         var micro = w.Regions[1]; var big = w.Regions[2];
@@ -1264,7 +1116,7 @@ public class RevoltIgnitionTests
         Assert.Equal(wX.TotalPopulation, wY.TotalPopulation, 6);
         var c = wX.Coef;
         foreach (var (w, _) in new[] { (wX, rX), (wY, rY), (wZ, rZ) }) Politics.CheckSecession(w, w.Coef, 0.0);
-        double s = c.DominanceSpeed, h = wX.SecessionHold;   // 標的の州が最悪の州（他の州は闘争度0）＝その州に届く引き留め
+        double s = c.DominanceIntegralSpeed.Value, h = wX.SecessionHold;   // 標的の州が最悪の州（他の州は闘争度0）＝その州に届く引き留め
         double pX = h - (rX.Dominance - 0.5) / s, pY = h - (rY.Dominance - 0.5) / s;
         Assert.True(pX > h, $"前提が崩れた：大衆のいる州が離れる向きでない（圧力 {pX:F4}・引き留め {h:F4}）");
         double nX = Politics.RegionCrowd(rX), nY = Politics.RegionCrowd(rY), n0 = c.ColonyPromotionMinPop;
@@ -1490,7 +1342,7 @@ public class RevoltIgnitionTests
         wa.SelfPower!.IsPlayer = true;   // 片方だけプレイヤーの印（UI と同じ）
         foreach (var w in new[] { wa, wb })
         {
-            var f = new FactionState { Region = w.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0, Rejections = 3.0 };
+            var f = new FactionState { Region = w.Regions[0], Bloc = 2, Ideo = (int)Ideology.Communism, Size = 1.0, FightHeads = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0, Rejections = 3.0 };
             w.Factions.Add(f); w.PendingFactionCrisis = f;   // 同じ危機の札（通知）
             // ★(82) で置いた潤沢の減税の明示ピン（OpulenceTaxRelief=0）は (85) で外した＝反射が門（GateAllLawTargets）の前へ移り、
             //   縮めた税の目標も危機の要求と同じ門を通る＝ピンなしでこの番人が緑であること自体が対称の証拠（(82) は門の後の倍率が段3→2 を置いて赤だった）。
@@ -1552,7 +1404,7 @@ public class RevoltIgnitionTests
         Assert.True(ok, $"前提が崩れた：段 {axis} は政治ロックを外しても置けない（{why}）");
         int law0 = F1LawLevel(w, axis); double spent = w.MandateSpent; double pos0 = FactionSnapshot.AxisPosition(w, axis); var polity0 = w.Polity;
         var before = LawVector(w);
-        w.Coef.MilitancySpeed = 0;   // ストックの追従を止める＝緩和のインパルスだけを見る
+        w.Coef.MilitancySpeed = FractionPerQuarter.FromQuarter(0);   // ストックの追従を止める＝緩和のインパルスだけを見る
         var mil0 = Array.ConvertAll(w.Regions[2].Pops.ToArray(), q => q.Militancy);
         Politics.Step(w, w.Coef);
         Assert.Equal(polity0, w.Polity);
@@ -1653,7 +1505,7 @@ public class RevoltIgnitionTests
         foreach (var w in new[] { wa, wb })
         {
             var c = w.Coef;
-            c.MilitancySpeed = 0; c.RegionalRevoltStrength = 1e9;   // 勢い≫保持＝譲歩枝
+            c.MilitancySpeed = FractionPerQuarter.FromQuarter(0); c.RegionalRevoltStrength = 1e9;   // 勢い≫保持＝譲歩枝
             w.Factions.Clear(); w.PendingRebelRegions = null;
             foreach (var r in w.Regions) foreach (var p in r.Pops) p.Militancy = 0;
             foreach (var p in w.Regions[1].Pops) p.Militancy = 0.9;   // 同じ州の同じ一揆

@@ -22,7 +22,7 @@ public class CpeaceColumnsTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.CollapsePeaceOneShare = 1;
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
+        c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.TreatyPortWinnerDistanceKm = 100;        // 条約港の倍率（遠い勝者）を立てる
         c.ConcertReparationRestraint = 0;          // 会議の削りは外す（repCut＝0）
         c.ColonyCaptureBudget = 0;
@@ -38,7 +38,7 @@ public class CpeaceColumnsTests
         try
         {
             Assert.Equal(2.5, c.TreatyPortReparationMult);    // 前提：条約港の倍率は 2.5
-            sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);   // 四半期の AI・調停が走らない月
+            sim.Diplomacy.Step(sim.Coef, month: 61);   // 四半期の AI・調停が走らない月
             double gdp = uk.GdpPerMonth.Value, r = uk.Nation!.FiscalFundingRatio.Value;   // 歩の中で同期された後の値（CollapsePeaceTests.Run と同じ）
             Assert.Empty(sim.Diplomacy.Wars);                    // 前提：2 本とも崩壊の講和で終わった
             var rows = Instruments.CpRowsPending(sim.Diplomacy);

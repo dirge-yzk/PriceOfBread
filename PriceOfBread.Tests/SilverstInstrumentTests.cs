@@ -3,8 +3,8 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(823) 線 c65sv：計器 silverst_s（銀の平価の注入の州の表・読むだけ）と silverwt_s へ足した反実仮想・自走査の列の番人。
-/// 機構の試験＝薄い側の額の純関数の手の値／実盤面で計器が自分で読んだ市場とエンジンが渡した値がビット一致／手で組んだ盤面で入った・出た州と上位の並びと造幣の取り込み。
+/// <summary>★(823) 線 c65sv：計器 silverst_s（銀の平価の注入の州の表・読むだけ）の番人（silverwt_s は (1554) で消した）。
+/// 機構の試験＝薄い側の額の純関数の手の値／実盤面の上位の並び／手で組んだ盤面で入った・出た州と上位の並びと造幣の取り込み。
 /// ⚠突然変異＝min を max に→U1 が赤／自走査が金鉱を銀の市場から読む・前の州の市場を読む→U2 が赤／入った・出たの取り違え・上位を昇順・前の集合を更新しない→U3 が赤／取り込みを 0 に戻さない・金属の取り違え→U4 が赤。</summary>
 public class SilverstInstrumentTests
 {
@@ -39,7 +39,7 @@ public class SilverstInstrumentTests
     [Collection("Instruments")]
     public class OnTheBoard
     {
-        static (List<Dictionary<string, string>> wt, List<Dictionary<string, string>> st) Quarters(double flag, int quarters)
+        static List<Dictionary<string, string>> Quarters(double flag, int quarters)
         {
             string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sst_" + Guid.NewGuid().ToString("N"));
             Instruments.Configure(dir, "*");
@@ -48,39 +48,78 @@ public class SilverstInstrumentTests
                 var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients { SilverParityDemandWeighted = flag });
                 try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); } }
                 finally { Instruments.Close(sim); }
-                return (Rows(System.IO.Path.Combine(dir, "silverwt_s1789.tsv")), Rows(System.IO.Path.Combine(dir, "silverst_s1789.tsv")));
+                return Rows(System.IO.Path.Combine(dir, "silverst_s1789.tsv"));
             }
             finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        }
+
+        /// <summary>(1560) 銀の平価の注入（<c>World.SilverGoldRatio</c>）を、計器の自走査の返す A′（<c>SilverstEnd</c> の <c>RelRef</c>・薄い側の額の票）と、試験が自分で組んだ等しい重みの値で確かめる。
+        /// 四半期を回した直後の市場は注入の時点から動かない前提（実測で一致を確かめている＝食い違えば赤）。旗 0＝等しい重み・旗 1＝旗 2＝A′。
+        /// （旧の silverwt_s の突き合わせ〔(1554) で表ごと消した〕の独立な部分＝エンジンの票と自走査の突き合わせの書き直し）。</summary>
+        static List<(double Ratio, double RelRef, double RelW1, double Equal)> Injections(double flag, int quarters = 3)
+        {
+            var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients { SilverParityDemandWeighted = flag });
+            var list = new List<(double, double, double, double)>();
+            double refAg = Catalog.RefPrices[Catalog.SilverId], refAu = Catalog.RefPrices[Catalog.GoldOreId];
+            for (int q = 0; q < quarters; q++)
+            {
+                sim.StepQuarter();
+                double ratio = sim.Nations[0].World.SilverGoldRatio;
+                Assert.All(sim.Nations, n => Assert.Equal(ratio, n.World.SilverGoldRatio));   // 全ての国が同じ比を受ける
+                var agg = Instruments.SilverstEnd(sim, false, 900 + q);
+                double lnSum = 0; int cnt = 0;   // 等しい重み＝live な州の価格比の対数の平均（試験が自分で選ぶ）
+                foreach (var r in sim.Nations.SelectMany(n => n.World.Regions).Where(Live))
+                { lnSum += Math.Log(r.Markets[Catalog.SilverId].Price / r.Markets[Catalog.GoldOreId].Price); cnt++; }
+                Assert.True(cnt >= 3, "前提が崩れた：生きた州が 3 つ無い");
+                list.Add((ratio, agg.RelRef, agg.RelW1, Math.Exp(lnSum / cnt) / (refAg / refAu)));
+            }
+            return list;
+        }
+        static bool Close(double a, double b, double tol = 1e-12) => Math.Abs(a / b - 1) <= tol;
+
+        [Fact]
+        public void 旗2の注入は計器の自走査のAプライムと一致し_w1とも等しい重みとも違う()
+        {
+            var on = Injections(2.0);
+            bool differs = false;
+            foreach (var (ratio, relRef, relW1, equal) in on)
+            {
+                Assert.True(Close(ratio, relRef), $"旗 2：注入 {ratio:R} と自走査の A′ {relRef:R}");
+                if (Math.Abs(ratio / relW1 - 1) > 1e-6 && Math.Abs(ratio / equal - 1) > 1e-6) differs = true;
+            }
+            Assert.True(differs, "前提が崩れた：この盤面では A′ が w1 か等しい重みと同じで、試験が値 2 とほかを区別しない");
+        }
+
+        [Fact]
+        public void 旗0は等しい重みの値と一致し_値1は値2と同じAプライムになる()
+        {
+            var off = Injections(0.0); var one = Injections(1.0); var two = Injections(2.0);
+            bool aDiffersFromEqual = false, notW1 = false;
+            for (int i = 0; i < off.Count; i++)
+            {
+                Assert.True(Close(off[i].Ratio, off[i].Equal), $"旗 0：注入 {off[i].Ratio:R} と等しい重み {off[i].Equal:R}");
+                Assert.Equal(two[i].Ratio, one[i].Ratio);                          // 値 1 と値 2 は全ビット同じ（w1 の枝は無い）
+                Assert.True(Close(one[i].Ratio, one[i].RelRef), $"値 1：注入 {one[i].Ratio:R} と A′ {one[i].RelRef:R}");
+                if (Math.Abs(one[i].Ratio / off[i].Ratio - 1) > 1e-6) aDiffersFromEqual = true;
+                if (Math.Abs(one[i].Ratio / one[i].RelW1 - 1) > 1e-6) notW1 = true;
+            }
+            Assert.True(aDiffersFromEqual, "前提が崩れた：旗 0 と値 1 の注入が同じで、旗の効きを区別していない");
+            Assert.True(notW1, "前提が崩れた：値 1 の注入が w1 の rel と同じで、w1 の枝が消えたことを確かめていない");
         }
 
         [Theory]
         [InlineData(0.0)]
         [InlineData(1.0)]
-        public void 計器が自分で読んだ市場はエンジンが渡した値とビット一致し_上位の票と入った出た州の数が別の道の値と合う(double flag)
+        public void 上位の票の並びと最初の注入の行が別の道の値と合う(double flag)
         {
-            var (wt, st) = Quarters(flag, 3);
-            Assert.Equal(3, wt.Count);
-            foreach (var r in wt)
+            var st = Quarters(flag, 3);
+            Assert.Contains(st, x => D(x, "seq") == 3 && x["kind"] == "T1" && x["rank"] == "1");
+            Assert.True(st.Select(x => D(x, "seq")).Distinct().Count() == 3, "前提が崩れた：3 回の注入の行が揃わない");
+            Assert.DoesNotContain(st, x => D(x, "seq") == 1 && (x["kind"] == "E" || x["kind"] == "L"));   // 最初の注入は前の集合が無い
+            foreach (var x in st.Where(x => x["kind"] == "T1" && x["rank"] == "1"))
             {
-                Assert.True(D(r, "stateCount") > 0, "前提が崩れた：走査に入る州が無い");
-                Assert.Equal(0.0, D(r, "stateCountDiff"));
-                Assert.Equal(0.0, D(r, "w1SumDiff"));
-                Assert.Equal(0.0, D(r, "relW1ReadDiff"));
-                Assert.Equal(D(r, "stateCount"), D(r, "selfStateCount"));
-                Assert.False(double.IsNaN(D(r, "relMinRefIndex")) || double.IsNaN(D(r, "relMinValIndex")) || double.IsNaN(D(r, "relMaxRefIndex")));
-                double seq = D(r, "seq");
-                var top = st.Where(x => D(x, "seq") == seq && x["kind"] == "T1" && x["rank"] == "1").ToList();
-                Assert.Single(top);
-                double share = D(top[0], "w1Share");
+                double share = D(x, "w1Share");
                 Assert.True(share > 0 && share <= 1, "T1 の 1 位の票の割合が (0,1] の外");
-                Assert.True(Math.Abs(share - D(r, "w1MaxShare")) <= 1e-12, $"別の道の 1 州の最大の票の割合が合わない：行 {share} と silverwt_s {D(r, "w1MaxShare")}");
-                Assert.Equal(D(r, "enterCount"), (double)st.Count(x => D(x, "seq") == seq && x["kind"] == "E"));
-                Assert.Equal(D(r, "leaveCount"), (double)st.Count(x => D(x, "seq") == seq && x["kind"] == "L"));
-                if (seq == 1)
-                {
-                    Assert.True(double.IsNaN(D(r, "enterShareMinRef")));
-                    Assert.DoesNotContain(st, x => D(x, "seq") == 1 && (x["kind"] == "E" || x["kind"] == "L"));
-                }
             }
             foreach (var g in st.Where(s => s["kind"] == "T1" || s["kind"] == "TR" || s["kind"] == "TV").GroupBy(s => (seq: s["seq"], kind: s["kind"])))
             {

@@ -1,0 +1,48 @@
+(1561) c175zf 事前登録（波175・道具の線 zf・key が z で始まる＝z の線の形）。コミット前に書く。署名：Claude Sonnet 5.5
+基線 b137cc01b。この線は SimCore・App・Display・Runner・ident.cfg に触れない。自前の ident・フルスイート前の腕は回さない（合流の腕 Z が判定）。
+
+[1] 恒等の線・世界の予言＝変わらない（SimCore の .cs の差 0 行）。腕 Z で〈判定: 恒等〉を期待。--tests-delta を使う（試験の数が増える）。
+
+[2] 触る物と読み手
+ ⑪ scripts/instruments/suite/filters.sh :15 FIXED28_CLASSES と :16 SCAN_CLASSES の末尾へ RetiredNameRosterTests を足す（旧 J1・T0c は両方の束で回っていた）。
+    読み手：pob_filter（split_suite.sh・ident.sh・filters_selftest.sh）。クラス名は PriceOfBread.Tests/RetiredNameRosterTests.cs:10 で実在。
+    filters_selftest.txt の fixed28・scan・fixed28+scan・hand_fixed28・hand_scan の字を手で合わせる（filters.sh から作らない）。hand_scan_old は古い 10 クラスの字なので触れない。
+    filters_selftest.sh の μ3 の差し替え先の字だけ、末尾が変わるので合わせる。
+    予言（㉑）：RetiredNameRosterTests の試験は 3 本（Fact 3・Theory なし）→ fixed28 の束・scan の束の --list-tests はそれぞれ +3。他の束（ins）は変わらない。
+ ⑫ PriceOfBread.Tests/FlagLifeTableTests.cs と scripts/instruments/flags/flag_life.py・flag_life.tsv
+    母集合の読み方を DormantIdentityTests（:495 の TryToDouble＝double・int・IUnitValue を値で読む）と同じ型の読みにそろえ、
+    今の〈public double で既定がちょうど 0 か 1〉を〈public の double・int・bool・Share で既定がちょうど 0 か 1〉へ広げる（bool は false=0・true=1）。
+    他の単位の型（RatePerYear など）は広げない（作者の指示は int・bool・Share の旗）。
+    作り手：D:/PoB_work/c173zj_work に build_tsv.py は無く、origin/c173zj の木にも表を作る台本は無い（flag_life.py は読むだけ）＝flag_life.py に
+      --missing <Coefficients のフォルダ> の口を足す（C# の宣言の行を正規表現で読み、表に無い行を種類つきで出す・--append で表の末尾へ書く）。
+    種類の規則（〈点けた向き〉で決める・結果を見る前にここで固定）：
+      既定 0（点けていない向き）→ 器。
+      既定 1（点けた向き）→ bool は 旗。int・Share は 重み。ただし int が 0/1 の枝の条件に使われる物は旗＝上書きの口 --as 名=旗 で個別に宣言する（今回は FleetContactPerGdp だけ・ArmyShape.cs:25 の == 1 の枝）。
+      旗の点けた波・期限は不明（git の履歴を掘らない・既存の旗の行の形 不明/不明 のまま・形の試験は不明＝不明を許している）。
+    予言：増える行は 11 行（grep で数えた宣言：bool 1・int 4・Share 6）。内訳＝
+      器 5：ResearcherFrac・ScholarshipTopStage・TradeCheapSellSubsidy・InterestCapitalization・PrivilegeFromCrownShare（既定 0）
+      旗 2：FactoryBankruptcyEnabled（bool・既定 true）・FleetContactPerGdp（int・既定 1・上書き）
+      重み 4：AntiHegemonExtraAlliances・SoldierRecruitClassA（int・既定 1）・CurrencyReformForgiveShare・NationalizationStateShare（Share・既定 1）
+      表は 172 行 → 183 行（ヘッダを除く行は 172 → 183）。flag_life.py --wave の旗の数は 62 → 64（不明が +2）。
+      反射で数えた集合が 11 行と違えば、違いを名指して記録し、その線の中で足すか外すかを事前登録の追記に書く。
+    挙動の線 3 本（gs・fi・sc）が足す double の旗の行には触れない（合流が最後に表を取り直す）。
+
+ 重なり：他の線の持ち主ファイルと重ならない（gs＝EconomyStep.cs・fi＝Simulation.cs・sc＝World.cs・rt＝試験の 4 本）。flag_life.tsv は自分の行の追記だけ・挙動の線は別の行を末尾に足す＝末尾の追記どうしの合流の衝突は合流が解く。
+ grep（読み手）：FlagLifeTableTests は flag_life.tsv と flag_life.py だけを読む。DormantIdentityTests・WriterRatchetTests は表を読まない。SaveGame・POB_COEF・Runner は表に触れない。
+
+[3] 足す試験と突然変異
+ FlagLifeTableTests に 1 本：母集合の読み方の機構の試験（盤面を試験の中で置く＝表の写しから int・Share・bool の行を 1 行ずつ外した表で不足に出る・旗 0＝広げる前の読み方〔double だけ〕では赤）。
+ 既存の 3 本は広げた母集合で読む（Assert の文と閾値は変えない・読む欄が広がるだけ）。件数は 3 → 4。
+ 突然変異（使い捨ての木・結果は measurements/m1561_20261203/mutations.txt）：
+   M1 母集合から bool を落とす → 新しい試験が赤
+   M2 母集合から Share を落とす → 赤
+   M3 母集合から int を落とす → 赤
+   M4 表の FleetContactPerGdp の行を外す → 既存の〈既定が 0 か 1 の欄は全て表にある〉が赤
+   M5 filters.sh から RetiredNameRosterTests を外す → filters_selftest.sh が赤（μ の別に直接）
+ ソースを走査する番人の点検（㉘）：この線は番人の許可表・件数を持つ走査の番人の対象の .cs（SimCore）に触れない。FlagLifeTableTests は走査でなく反射で読む。
+
+[4] 合流の腕 Z で素の 5 種・計器つき 10 種が m1550 と名乗り行を除いて全行一致（SimCore の差 0 行）。宣言は --tests-delta（Tests が +1・FlagLifeTableTests）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+追記 2026-12-03（結果を見る前の数え直し）：[2] の宣言の内訳の字の誤り＝int 4・Share 6 と書いたが、正しくは bool 1・int 5・Share 5（合計 11 は同じ・重み 4＝int 2・Share 2・器 5＝int 2・Share 3・旗 2＝bool 1・int 1）。行の予言は変えない。
+結果（実測）：flag_life.py --missing は 11 行（予言どおり・名も種類も一致）。突然変異 M1〜M4 は赤（measurements/m1561_20261203/mutations.txt）。M5 は filters_selftest.sh が〈期待と違う行がある〉で赤。

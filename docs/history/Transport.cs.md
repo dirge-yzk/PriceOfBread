@@ -308,3 +308,15 @@
 // 汽船の割合（容量加重）の分子
 ````
 
+
+## (1485) c161tb
+- RailBuyGate の引数 c を外した（旗 RailBuyGateWorld の焼き込み）。BuyToward の州の線路の枝は旗 RailPairedBuy を読まない（焼き込み）。財ごとの道の中の byReg の枝は届かない（次の波で消す候補）。
+- 計算量の台帳の数え CostLedger.TransportBuyScans（件数だけ・単価 0）を BuyToward の州の輪に足した。LandMul を internal にした（計器 portch_s が読む）。
+
+## (1489) c162tr
+- BuyToward の財ごとの道（船と RailByRegion 0 の線路）から、届かない byReg の行を消した：Procured の呼び・国の中の買い（ProcureNational の呼びと NatPre・NatPost）・州の線路へ足す側・Post の呼び・局所 boughtUnits と stk0・pr0。届かない理由＝州の線路は上の BuyPaired で買って continue する。
+- ProcureNational はエンジンの呼び手が無くなった＝試験の口として残した（呼び手は RailProcureNationalTests だけ・中身は NationalSource と ProcureNationalFrom の 1 行）。旗 RailProcureNational は BuyPaired が読む（焼き込みは別の題）。
+
+## (1493) c163pn
+- 旗 RailProcureNational（旧 1.0・(1407) c150rp・Coefficients.p04_trade.cs）を焼き込んで消した：BuyPaired の局所 nationalOn を外し、州の在庫で足りない分は必ず同じ国の他の州から買う（NationalSource と ProcureNationalFrom）。2026-11-27 に 1（腕 B の木）だった。
+- 試験の口 ProcureNational（エンジンの呼び手 0）を消した。機構の説明の注は ProcureNationalFrom へ移し、ProcureNationalFrom を internal にした（試験が NationalSource と並べて直に呼ぶ・中身は同じ）。番人 RailProcureNationalTests（T1 の旗 0 の対照は試験が自分で数える前提へ）。

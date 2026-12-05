@@ -15,7 +15,7 @@ public class NutritionTests
         // goods.json の nutrition 列＝加工肉63/干物64のみ1.0（dumpgoods再生成2026-08-31）
         Assert.Equal(1.0, Catalog.Goods[Catalog.PreservedMeatId].Nutrition);
         Assert.Equal(1.0, Catalog.Goods[Catalog.DriedFishId].Nutrition);
-        Assert.True(Catalog.Goods[Catalog.BreadId].Nutrition < 0, "主食（パン）はTier由来＝-1のはず（データで上書きしない）");
+        Assert.Equal(1.0, Catalog.Goods[Catalog.BreadId].Nutrition);   // (1565) 主食 5 財は Nutrition 1.0（腹の口・×1.0 で恒等）
         // 再配分率＝データ導出（0.22/1.10=0.2）
         Assert.Equal(0.2, Catalog.AnimalNutritionNeedRatio, 2);
     }
@@ -30,7 +30,7 @@ public class NutritionTests
         static (double breadD, double meatD) Probe(double gate, bool meatSpike)
         {
             var sim = new Simulation(NationConfig.France().ToScenario(41), new NullAgent());
-            sim.Run(20);
+            double fs = sim.World.Coef.FactorySlots; sim.World.Coef.FactorySlots = 0; sim.Run(20); sim.World.Coef.FactorySlots = fs;   // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝盤面を作る四半期を旧の割り当て（旗 0）で回し、旗を戻す（旗 1 では助走なしの置きで最初の月の頭数が席に凍り、GDP と食が細る＝この試験の前提が崩れる）（試す 1 か月は旗 1＝その月の頭で置く）
             sim.World.Coef.FoodIncludesAnimalProtein = gate;
             var r = sim.World.Region;
             if (meatSpike) r.Markets[meat].Price *= 5.0;   // 肉だけ高騰（パンの価格は不変）

@@ -1,0 +1,17 @@
+[A] convTarget：盤面 600012 点・旧 1.0+(full-1.0)*1.0 と 新 1.0+(full-1.0) のビットの食い違い 0
+[A] 参考（入れない形）：full へ畳んだ形とのビットの食い違い 217000（0 でない＝畳まない）
+[B] 真理値表（趨勢・GDP・旧・新）
+    trend=0.0 gdp=nan 旧=False 新=False
+    trend=0.0 gdp=inf 旧=True 新=True
+    trend=0.0 gdp=-inf 旧=False 新=False
+    trend=0.0 gdp=0.0 旧=False 新=False
+    trend=0.0 gdp=-0.0 旧=False 新=False
+    trend=0.0 gdp=-1.0 旧=False 新=False
+    trend=0.0 gdp=1e-09 旧=False 新=False
+    trend=0.0 gdp=1.0000000000000003e-09 旧=True 新=True
+    trend=0.0 gdp=9.999999999999999e-10 旧=False 新=False
+    trend=0.0 gdp=1e-12 旧=False 新=False
+    trend=0.0 gdp=1.0 旧=True 新=True
+    trend=0.0 gdp=1000000000000.0 旧=True 新=True
+[B] 盤面 72 点・食い違い 0（NaN の GDP は旧も新も置かない側）
+[C] 盤面 8 点・食い違い 0（bool の項だけ＝浮動小数の式は 1 字も変えない）

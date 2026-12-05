@@ -1,0 +1,18 @@
+# (1579) 同じ負荷の中で旧の木（0dd7e6fcf）と新の木（c178zh）を同時に回した対照（4 クラス 22 本ずつ・フィルタ＝StateDigestToolTests・MultiNationTests・MultiNationTests3・TreasuryLedgerTests）
+== before
+成功!   -失敗:     0、合格:    22、スキップ:     0、合計:    22、期間: 2 m 32 s - PriceOfBread.Tests.d
+  133.1 before Pass PriceOfBread.Tests.MultiNationTests.マクロ層の健全性が回帰しない
+  124.3 before Pass PriceOfBread.Tests.StateDigestToolTests.自己試験_同じ木は一致し_係数を動かした木は群の�
+  107.9 before Pass PriceOfBread.Tests.MultiNationTests3.緊張は戦争を生み講和で植民地と賠償が動く
+   88.2 before Pass PriceOfBread.Tests.TreasuryLedgerTests.多国でも全ての国で台帳の合計は国庫の変化に一致�
+   30.1 before Pass PriceOfBread.Tests.MultiNationTests3.戦闘ログは日付が二重にならない書式で出る
+   14.6 before Pass PriceOfBread.Tests.MultiNationTests3.国際市場で交易が成立し世界価格が初期値から動く
+== after
+成功!   -失敗:     0、合格:    22、スキップ:     0、合計:    22、期間: 1 m 19 s - PriceOfBread.Tests.d
+   79.4 after Pass PriceOfBread.Tests.StateDigestToolTests.自己試験_同じ木は一致し_係数を動かした木は群の名
+   56.7 after Pass PriceOfBread.Tests.MultiNationTests.マクロ層の健全性が回帰しない
+   49.1 after Pass PriceOfBread.Tests.TreasuryLedgerTests.多国でも全ての国で台帳の合計は国庫の変化に一致す
+   32.6 after Pass PriceOfBread.Tests.MultiNationTests3.緊張は戦争を生み講和で植民地と賠償が動く
+   27.5 after Pass PriceOfBread.Tests.MultiNationTests3.戦闘ログは日付が二重にならない書式で出る
+   19.8 after Pass PriceOfBread.Tests.MultiNationTests3.国際市場で交易が成立し世界価格が初期値から動く
+# 全体の前後（フルスイート・SKIPINS=1）：前の分けた組の壁 H1 366・H2 272・I1 348・I2 390・R 479・FullLength 18 分 52 秒（全体 約 37 分）／後は他の線の試験が同時に走り機械が約 2 倍に遅れた（触っていない H1・H2・I1・I2 も 763・624・767・812 秒）＝壁の絶対値は比べられない。FullLength は 7 本で 18 分 2 秒（前 4 本で 18 分 52 秒＝増えず）。

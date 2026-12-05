@@ -1,0 +1,3 @@
+# (1610) ㊴ 種の選び直しの後の赤だったクラスの回し直し（木＝種の直しのコミット・art c185s2_art）
+成功!   -失敗:     0、合格:   129、スキップ:     1、合計:   130、期間: 4 m 30 s - PriceOfBread.Tests.d
+束：Category!=FullLength&(InstrumentsTests.|InstrumentHookClosureTests.)

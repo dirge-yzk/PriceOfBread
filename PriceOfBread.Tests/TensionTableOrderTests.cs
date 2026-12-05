@@ -31,7 +31,7 @@ public class TensionTableOrderTests
         Assert.Equal(new[] { KeyOf(fresh[0].a, fresh[0].b), KeyOf(fresh[1].a, fresh[1].b), KeyOf(fresh[2].a, fresh[2].b) }, keys.GetRange(n0, 3).ToArray());
         Assert.Equal(4.0, d.Tension(fresh[0].a, fresh[0].b));
         // 1か月の外交の歩（減衰を含む）の後も、それまでの鍵の並びは同じ（新しい鍵は後ろに足されるだけ）
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, 1);
+        sim.Diplomacy.Step(sim.Coef, 1);
         var after = d.TensionKeysInOrder();
         Assert.True(after.Count >= keys.Count);
         Assert.Equal(keys.ToArray(), after.GetRange(0, keys.Count).ToArray());

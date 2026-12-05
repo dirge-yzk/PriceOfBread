@@ -1,0 +1,41 @@
+# (1499) c164zr 記録：rb2・pn の残りの小物（道具の線＝注と docs と閉じた台本だけ）
+# 基点 256ad647f・木 D:/PoB_work/wt_c164zr・枝 c164zr・書いたモデル Fable 5.2・2026-12-01・事前登録 measurements/m1499_20261201_prereg_zr.txt（cf7593981）
+
+[予言と結果]
+- エンジンの .cs（SimCore・App・Display・Runner）の差：予言 0 行・結果 0 行（git diff --stat 256ad647f HEAD で 0）。
+- 試験の .cs の差：予言 注 1 行・結果 TrRailNationalPhiTests.cs:7 の 1 行（+1 −1）。試験の数の差 0（3458＋FullLength 4）。
+- 書き換えた番人の件数：予言 0・結果 0。足した試験 0・突然変異 無し。足した計器の列 0。
+- 台帳の確かめ（r900/ledger_check.py <木> HEAD）：〈引けない錨〉2312→2309（予言どおり S16-22 の 3 本）・錨 2929→2927。門は基点で既に落ちる（錨の座標が古い）＝門にしていない。
+- 自前の ident と腕は回していない。恒等の判定は合流の腕 Z（宣言 --tests-delta 0）。
+
+[コミット]
+- cf7593981 事前登録
+- ba086b5ab 項 1：docs/機能の台帳.md :92・:132（行は残して〈消した〉の印・コミット f4f12c12d）・docs/ゲーム概要と実装機能.md :2980
+- 67a3f48c3 項 2：TrRailNationalPhiTests.cs:7 の注・docs/history/Coefficients.p04_trade.cs.md（末尾に (1493) の節）・docs/history/Politics.cs.md（末尾に (1492) の追記）
+- fa2a2e8d0 項 3：c150rp/mut_rp.py:2・m1411/identz.sh:2・r1437/q6_flag.py:1 に閉じた回の注・r886/s16_stats.py:25 を r.get へ
+
+[フルスイート]（1 回・split_suite.sh・SKIPINS=1・木 fa2a2e8d0・写し measurements/m1499_20261201/suite.txt）
+- list-tests：Tests(Category!=FullLength)=3226（H1=37 H2=102 I1=440 I2=519 R=2128）・Tests.Ui=232・和 3458・FullLength 4。
+- H1 失敗 0・合格 37／H2 失敗 0・合格 101・スキップ 1／I1 失敗 0・合格 440／I2 失敗 0・合格 519／R 失敗 0・合格 2127・スキップ 1／Tests.Ui 失敗 0・合格 232／FullLength 失敗 0・合格 4。
+- 和：合計 3458・合格 3456・失敗 0・スキップ 2（基線 (1495) の ⓪ と同じ 2 本）。重複 0・欠け 0。
+- savetest OK（最大相対差 0.0E+000）・leakhunt 完走（保存則違反なし）。
+- 壁：分けた 5 本 619 秒・全体 約 28.5 分（16:51:57〜17:20:22）。
+
+[s16_stats.py の確かめ]（読むだけ・1 回・60 秒の内）
+- `python -X utf8 scripts/instruments/r886/s16_stats.py D:/PoB_work/keep_1495/base_ins` が rc=0（直す前は列 factionsMutatedCount が無くて KeyError で落ちる形）。出力 19 行＝measurements/m1499_20261201/s16_stats_keep1495.txt。変異の行は 0。
+
+[残した物と理由]
+- 台帳の 2 行：消さない（台帳の決まり＝消した機構も行で残す）。
+- 閉じた台本 3 本：消さない（measurements の事前登録と m1437 の report.txt が名を引く）。本文は通らない字のまま＝頭の注で名乗る。
+- 履歴の写し（docs/history の上の行）：書き換えない。
+
+[持ち主の外で見つけた残り（申し送り）]
+- docs/ゲーム概要と実装機能.md :2977 の見出しの文〈異端の大反乱ほど、有産層が体制側で義勇軍を組む〉＝今の式は思想の距離だけ（:2980 に印を書いた・見出しの文は触れていない）。
+- World.cs:656 の診断の数 FactionMutations：書き手は SimCore・App・Tests で 0 件・読み手は Runner/Program.cs:3964＝〈次の波〉5 の束へ。
+- docs/history/Coefficients.p09_kingship_tax.cs.md に LoyalistHeresyBoost の字が 0 件（削除の行が無い）。
+- 台帳の錨 2309 本が引けない（座標が古い＝reanchor の台本で取り直す線）。項 1 で足した錨 DormantIdentityTests.cs:424 は、合流で RetiredFields の行が動けばずれる。
+
+[数]
+- 増えた行と減った行（事前登録と記録を除く）：+15 −5（10 ファイル）。
+- 腕の枠で待った時間 0・覗いた回数 2（suite.txt の途中の行）・前面の待ち 8 回・hook に止められた回数 0。
+- 作ったフォルダ：D:/PoB_work/wt_c164zr・D:/PoB_work/c164zr_work（報告の前に c164zr_work を消す）。生は無い。

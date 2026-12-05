@@ -1,0 +1,49 @@
+(1461) c157zf selftest の出力（木 D:/PoB_work/wt_c157zf・HEAD cb36d28aa・2026-11-29 13:42:33）
+== 1. ART=D:/PoB_work/c157zf_work/art bash scripts/instruments/tools/filters_selftest.sh
+通る：段 1 字が期待と一致（8 行）
+記録：hand_scan の字は split_suite.sh に今もある
+記録：hand_ins の字は split_suite.sh に今もある
+通る：段 2 fixed28 関数 122＝手書き（FullLength を外した形）122・手書きの字そのまま 122（差 0＝FullLength）
+通る：段 2 scan 関数 225＝手書き（FullLength を外した形）225・手書きの字そのまま 226（差 1＝FullLength）
+通る：段 2 ins 関数 806＝手書き（FullLength を外した形）806・手書きの字そのまま 807（差 1＝FullLength）
+通る：段 2 足し方 fixed28|ConservationTests＝155＝122＋33（ConservationTests の FullLength 3 本を含む）
+μ3 fixed28 から 1 クラス落とす：赤を確認（段 1）← fixed28 fixed28+scan 
+μ3 fixed28 から 1 クラス落とす：赤を確認（段 2）← 関数 104≠手書き 122
+μ4 返す字から Category!=FullLength を外す：赤を確認（段 1）← fixed28 fixed28+scan ins scan 
+μ5 HEAVY_CLASSES から 1 つ落とす（FILTER_H・FILTER_R の番）：赤を確認（段 1）← FILTER_H FILTER_R 
+結果：全て期待どおり
+rc=0
+== 2. python -X utf8 -I scripts/instruments/tools/prune_selftest.py（正しい実装と突然変異の行だけ・全文は作業フォルダの prune_selftest.out）
+正しい実装：緑
+M1 判定の前に刈る：赤を確認（3 件）← G：判定が「判定: 未了」なのに消えた
+M2 不一致でも刈る：赤を確認（3 件）← G：判定が「判定: 不一致」なのに消えた
+M3 LF にそろえた sha1 で消す：赤を確認（4 件）← M3：行末だけ違う表（生は違う）が消えた
+M4 揺れの表を消す：赤を確認（2 件）← M4：揺れ・宣言の表が消えた
+M5 /d/ の形・リンクの拒みを外す：赤を確認（6 件）← G3：ジャンクション経由が /d/PoB_work/c101sel_work/selftest/jt/ins の形で拒まれず消えた
+M6 --copy-to を落とす：赤を確認（1 件）← M6：manifest の写し（--copy-to）が無いか違う
+M7 --allow を省いて通す：赤を確認（5 件）← M7：--allow が無い呼びが拒まれない（rc=0）
+M8 E: の keep_*・wt_* を許す（μ1）：赤を確認（6 件）← E：guard が /e/PoB_work/c101sel_work/keep_x/out/ins を通した
+M9 E:/PoB_archive を根に足す（μ2）：赤を確認（4 件）← E：guard が /e/PoB_archive/c101sel_work/out/ins を通した
+rc=0
+== 3. bash scripts/instruments/tools/srchash_selftest.sh（出力を srchash_selftest.txt と比べる）
+rc=0 行 7 赤の行 0 .txt と 一致
+== 3. bash scripts/instruments/tools/treehash_selftest.sh（出力を treehash_selftest.txt と比べる）
+rc=0 行 7 赤の行 0 .txt と 一致
+== 3. bash scripts/instruments/tools/snaplock_selftest.sh（出力を snaplock_selftest.txt と比べる）
+rc=0 行 12 赤の行 0 .txt と 一致
+== 4. git diff --stat origin/main..HEAD -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.App PriceOfBread.Runner PriceOfBread.Tests.Ui
+行数 0
+ measurements/m1461_20261129_prereg_zf.txt      | 59 ++++++++++++++++++++
+ scripts/instruments/suite/filters.sh           | 20 +++++++
+ scripts/instruments/tools/filters_selftest.sh  | 75 ++++++++++++++++++++++++++
+ scripts/instruments/tools/filters_selftest.txt | 12 +++++
+ scripts/instruments/tools/prune.py             | 17 +++---
+ scripts/instruments/tools/prune_selftest.py    | 41 ++++++++++++--
+ 6 files changed, 214 insertions(+), 10 deletions(-)
+== 5. bash measure.sh --src-manifest . | sha256sum（この木と基点 7db965c3a の main の木）
+この木 3e8f4b094529b61f
+main   7db965c3a 2feb6d948706dfde
+   5 の読み：main の作業ツリーの値が違うのは、未追跡の bgm-preview/ の .json 2 本が数えに入るため（2 つの一覧の diff はその 2 行だけ）。その 2 行を除いた main の値＝3e8f4b094529b61f＝この木と同じ。この線が足した .sh・.py・.txt は一覧に 1 行も無い。
+== 6. GoodIdGuardTests（この木を走査・基点の木のビルド）
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+成功!   -失敗:     0、合格:    43、スキップ:     0、合計:    43、期間: 25 s - PriceOfBread.Tests.dll (net10.0)

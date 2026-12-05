@@ -1,0 +1,40 @@
+=== 恒等の判定（測った種で一致） m1446z（2026-11-29 04:02:45）===
+測った木：D:/PoB_work/wt_m1446z（HEAD 3781797cb・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m1446z/scripts/instruments/ident/ident.cfg
+宣言：removed_cols=['armsfill_s:militarismMul'] tests_delta=11
+腕 a：rc=0 end=2026-11-29 03:48:09
+腕 b：rc=0 end=2026-11-29 04:02:45
+腕 t：rc=0 end=2026-11-29 03:35:48
+腕 s：rc=0 end=2026-11-29 03:48:12
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：09d2c8887d3e956a
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: 09d2c8887d3e956a
+[素の 5 種] b5_ia_5.txt 対 b5_20261128_m1439
+  ○ 全行バイト一致（180 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261128_m1439.cost
+  ○ 件数の行 45 本・推定 223.1 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: 09d2c8887d3e956a
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261128_m1439_ins
+  ○ 全行バイト一致（180 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261128_m1439_ins.cost
+  ○ 件数の行 45 本・推定 223.9 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m1446z/out_ib_10/ins  対  基準 D:/PoB_work/keep_1439/base_ins
+  基準 1829 本・腕 1829 本・バイト一致 1769 本
+  列が消えた表（--removed-cols の宣言・残りの列は全行バイト一致）10 本：armsfill_s:militarismMul
+  既知の揺れの列だけが違う表 50 本：burscan_s:seconds×10・cearn_s:経路の行番号だけ（写して一致 3395 欄）×1・cearn_s:経路の行番号だけ（写して一致 3615 欄）×1・cearn_s:経路の行番号だけ（写して一致 3640 欄）×1・cearn_s:経路の行番号だけ（写して一致 3670 欄）×1・cearn_s:経路の行番号だけ（写して一致 4266 欄）×1・cearn_s:経路の行番号だけ（写して一致 4288 欄）×1・cearn_s:経路の行番号だけ（写して一致 4680 欄）×1・cearn_s:経路の行番号だけ（写して一致 4863 欄）×1・cearn_s:経路の行番号だけ（写して一致 5220 欄）×1・cearn_s:経路の行番号だけ（写して一致 5629 欄）×1・clock_s:worldTotalPerMonth@kind=C×10・dep_s:callerLine×10・flow_s:呼び出し位置だけ×10
+  ○ 計器の表は恒等（バイト一致 1769・既知の揺れ 50・宣言された増減 10）
+  内訳：共通の表 1829 本＝バイト一致 1769＋既知の揺れ 50＋列が増えた 0＋行が増えた 0＋列が消えた 10＋検算の台本で通った表 0＋宣言の無い違い 0＋その他 0（和 1829）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261128_m1439.txt（タグの行を除く）
+  ○ タグの行以外が一致（5019 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 81 件・新しい 0・外れた 0（基準 rd:D:/PoB_work/wt_m1446z/measurements/ng1439_20261128:m1439）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3379（基準 3368+11 を宣言）・FullLength 4（基準 4）
+  ○ 分けた形：H 136＋R 3011＝3147（Tests の Category!=FullLength 3147・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等

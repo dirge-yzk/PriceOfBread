@@ -26,7 +26,6 @@ public sealed record SimMetrics(
     double TradeVolume,
     int WorldPricesMoved,
     int IndependentColonies = 0,
-    int PromotedColonies = 0,
     int AbsorbedColonies = 0,
     int InitialColonies = -1,
     IReadOnlyList<string>? DeadEndNames = null)
@@ -34,7 +33,7 @@ public sealed record SimMetrics(
     public double MeanMidFrac => Nations.Count > 0 ? Nations.Average(n => n.PriceMidFrac) : 0;
     public double WorstMidFrac => Nations.Count > 0 ? Nations.Min(n => n.PriceMidFrac) : 0;
     public double MeanSat => Nations.Count > 0 ? Nations.Average(n => n.MeanSatisfaction) : 0;
-    // (1209) 満足度・最小国の判定の値＝直近 Validation.SatRecentQuarters 四半期の平均（SatRecentMean・SelfPlay が作る）。
+    // 満足度・最小国の判定の値＝直近 Validation.SatRecentQuarters 四半期の平均（SatRecentMean・SelfPlay が作る）。
     //   平均が無い国（窓を作らない経路＝Runner の Metrics.Compute 直・試験）は最後の一点（MeanSatisfaction）。
     public static double JudgedSat(NationMetrics n) => !(n.SatRecentMean >= 0) ? n.MeanSatisfaction : n.SatRecentMean;
 
@@ -98,7 +97,7 @@ public static class Metrics
                 w.UrbanShare, popS > 0 ? litS / popS : 0,
                 w.TotalPopulation, w.Treasury.Value, w.SelfPower?.Colonies ?? 0,
                 (w.SelfPower?.SpawnedDuringPlay ?? false) || Validation.IsWarMauledRump(w) || !(popS > 0),
-                Validation.ActiveRegionCount(w), w.FoundingActiveProvinces, w.Region.FoodFill, popS));
+                w.Regions.Count, w.FoundingActiveProvinces, w.Region.FoodFill, popS));
         }
         int deadEnd = 0;
         var deadEndNames = new List<string>();
@@ -126,7 +125,7 @@ public static class Metrics
             if (Math.Abs(sim.Market.Price[g] / init - 1.0) > PriceMovedThreshold) moved++;
         }
         return new SimMetrics(sim.Year, nations, deadEnd, indSpread, wars, totalCol, tradeVol, moved,
-            sim.Diplomacy.SovereignColonialRegions, sim.Diplomacy.PromotedColonies, sim.Diplomacy.AbsorbedColonies, sim.Diplomacy.InitialColonyCount, deadEndNames);
+            sim.Diplomacy.SovereignColonialRegions, sim.Diplomacy.AbsorbedColonies, sim.Diplomacy.InitialColonyCount, deadEndNames);
     }
 }
 
@@ -162,18 +161,13 @@ public static class Validation
         Truth("交易が成立", m.TradeVolume > 0.01, m.TradeVolume.ToString("F2"));
         Higher("世界価格の発見", m.WorldPricesMoved, 11, 5, "F0");
         if (m.InitialColonies >= 0)
-            Truth("植民地の保存", m.TotalColonies + m.IndependentColonies + m.PromotedColonies + m.AbsorbedColonies == m.InitialColonies, $"{m.TotalColonies}+独立{m.IndependentColonies}+昇格{m.PromotedColonies}+吸収{m.AbsorbedColonies}＝初期{m.InitialColonies}");
+            Truth("植民地の保存", m.TotalColonies + m.IndependentColonies + m.AbsorbedColonies == m.InitialColonies, $"{m.TotalColonies}+独立{m.IndependentColonies}+吸収{m.AbsorbedColonies}＝初期{m.InitialColonies}");
         return checks;
     }
 
     public static int Count(IEnumerable<Check> checks, Verdict v)
     {
         int c = 0; foreach (var ch in checks) if (ch.Verdict == v) c++; return c;
-    }
-
-    internal static int ActiveRegionCount(World w)
-    {
-        return w.Regions.Count;
     }
 
     internal static bool IsWarMauledRump(World w)

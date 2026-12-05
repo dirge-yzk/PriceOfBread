@@ -87,3 +87,11 @@
 /// ⚠ これが無いと「最初からその文化の州を過半持っている国」が開幕1ヶ月で改名する（清・オスマン等）。</summary>
 ````
 
+
+## (1463) c158fe 2026-11-30 名簿と始めの持ち数を Table へ焼いた
+````
+// CultureRealm の行が 文化・名・大名・都・Cities（文化の州の名簿＝world.json の並びの順）・InitialHeld（始めにその文化の州を持つ国と数）を持つ。
+// 起動のたびに WorldData.Nations() を回していた BuildByCulture・BuildInitialHeld と、国の名＋U+0001＋文化の鍵の辞書 InitialHeld は消した。
+// world.json の州の並び・文化の札・国の名を変えたら Table を焼き直す（番人 Tests/CultureRealmTableTests.cs の T1〜T3 が赤になる）。
+// HasGained は表の 5 文化だけを数える（呼び手 Formations.Qualifies が渡すのは CultureOrigin＝表の文化だけ）。
+````

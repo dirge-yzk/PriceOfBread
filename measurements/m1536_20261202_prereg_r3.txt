@@ -1,0 +1,28 @@
+m1536 事前登録（c172r3・(1536)・仮番号）　注とコメントだけ＋高速化 1 項（恒等・挙動の線 0）　署名: Claude Sonnet 5.5
+出発 d0b565c85（(1533) の合流・波171）／枝 c172r3／worktree D:/PoB_work/wt_c172r3／作業 D:/PoB_work/c172r3_work
+
+[1] 恒等の線・予言 0
+  素の 5 種と計器つき 10 種の成績表・計器の全表は m1533 と一致（名乗り行の SOURCE-HASH を除く）。.cost の件数も一致。試験の数の増減 0（3478＋FullLength 4）。
+  既知の揺れに出る表：cearn_s・cpop_s の経路の行番号・flow_s の位置・dep_s の callerLine だけ（この線は位置の鍵を持つ呼びの行に触れない＝行は動かないが、
+  EconomyStep.cs・BilateralMarket.cs は行数が変わる＝呼びの行番号が動く表は上の 4 表の経路の行だけ＝4 表）。
+
+[2] 消す物と残す物
+  区分 注：EconomyStep.cs・BilateralMarket.cs・Meritocracy.cs・Credit.cs・Formations.cs・PathGraph.cs（空行の連なり）の注を削る。
+    ident_line.tsv の C 行のうち、delete_items.tsv の基点の前後 3 行に入る物（EconomyStep.cs:144〜150・595〜603・617〜623・808〜843・2349〜2366・2628、
+    BilateralMarket.cs:449、Meritocracy.cs:90・126）は rx の持ち場＝触らない（自分の試しの直しを一度入れて外した）。
+    EconomyStep.cs:694・1017・2489〜2491（引数の改名）は禁止の印＝触らない。:1104 は U の 2 連の if と一緒＝触らない。
+    Places.cs・MechanismProbe.cs は行が無い。Formations.cs の UnificationV1 の枝は触らない。
+    〔履歴〕の印：EconomyStep.cs 371 → 371（集合と順が同じ）・他のファイル 0 → 0。
+    台帳の錨（docs/機能の台帳.md の ファイル:行:名）：名が注にしか無い錨 0・消えた名 0（EconomyStep 174・BilateralMarket 34・Meritocracy 13・Credit 8・PathGraph 6・Formations 5・Places 1・MechanismProbe 1 の名を数えた）。
+    行番号の錨は行数が変わるので合流が取り直す。
+  区分 高速化（1 項）：EconomyStep.cs OrderTier が TierQty を費用と発注で 2 度引く所を 1 度に（スタックの配列・欄もキャッシュも足さない）。
+    式の形は変えない＝費用は TierCost と同じ和・同じ順・発注は tierQ×tAfford×PriceAfford（元と同じ括りの順）。
+    覆う試験：MilitaryTests・EquipDiscoveryTests・EngineReadIdentityTests（TierCost／MilitaryProcurementNeed を読む）。
+  入れない（理由）：作業配列やキャッシュを足す高速化＝EconomyStep.cs:263 の DiscoveredRates・:749 の所得の控え・BilateralMarket.cs:361・:759（新しい欄・RefPrice が動く世界で順が変わりうる）、
+    EconomyStep.cs:973 の生産者の走査の統合（診断の台帳の件数と周の順が絡む・秒の測りが要る）。Meritocracy.cs:128（rx）。
+
+[3] 足す試験：無し／突然変異：無し（試験を足さない）。ソースを走査する番人の点検（㉘）：許可表・件数に触れる行の変更 0（件数の予言 0）。
+
+[4] 合流の腕 Z の宣言：--tests-delta 0・--added-tables 無し・--cost-allow 無し・--grown-ok 無し。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所：無し（OrderTier は同じ値を同じ順に足す）。

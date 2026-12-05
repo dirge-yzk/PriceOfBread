@@ -86,6 +86,7 @@
 `````
 
 ## §11　形=doc3　元の行=103-103　次のメンバー=LandTaxBasisFixed
+- (1526) c170g8：旗 LandTaxFixedBasis は焼き込み＝EconomyStep.PayOwnerRent はこの欄だけを門に読む。
 `````text
     /// <summary>★(937) 土地税の算定の基準が定額の国（world.json の landTaxBasis＝"Fixed"・データ）。読むのは旗 LandTaxFixedBasis＞0 の EconomyStep.PayOwnerRent だけ。建国の国は false（構築のデータが無い＝収穫比例）。</summary>
 `````
@@ -732,6 +733,8 @@
 `````text
 // F3：変異の独立RNG系列（主系列・豊凶・疫病と分離＝較正/決定論に非干渉。null=較正/最小世界＝不発） ／★(337) AiRng＝AI の専売の段の確率の押し上げの専用乱数（同型・実在国のみ・Coef.MonopolyBurdenPushMode＞0 のときだけ引く＝0 では消費しない）
 `````
+
+(1492) 追記：World.FactionRng は (1492) c163rb2 で消した（null かどうかだけが読まれていた＝述語は ParliamentEnabled）。
 
 ## §104　形=trail　元の行=816-816　次のメンバー=RebelArmsSpent
 `````text
@@ -1939,6 +1942,7 @@
 `````
 
 ## §284　形=trail　元の行=2350-2350　次のメンバー=LandShareCrownSlot
+- (1526) c170g8：焼き込み＝今の行は `if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];`（旗 LandShareCrownSlot は消した・引数 c は残した）。下の注は消す前の字。(1531) c171gw：読まない引数 c を外した＝今の形は `StateProfitShare(Producer p, Region r)`（呼び手 7 か所は同じ行の中で直した・式は同じ字）。計器の `LsSlots`・`LsW` の読まない引数 w も同じ線で外した（InstrumentsLandshare.cs:39・:40）。
 `````text
 // ★(978) B-2b：国家の枠（王領・国有地）は国営持分（国有化の下限の後）
 `````
@@ -2137,3 +2141,15 @@
 
 ## (1282) c132g2 で削除
 - 旗 ModernizationBudgetSoftCap の読み手（旧の min(demand, half) の枝）。
+
+## (1484) c161ob で削除
+- `World.BakeRun`（`OpeningBake.RunOptions?`・NonSerialized・§14 の注）。開幕の焼き込みの機構ごと消した（記録は docs/history/OpeningBake.cs.md の頭）。読み手 3 か所（EconomyStep.cs の warmFrozen・Simulation.cs の社会移動と州の中の階級遷移）は BakeRun が null の時の式へ畳んだ。
+
+## (1484) c161ob：LastImmigrationDemand を既存の状態から導けない理由
+- `World.LastImmigrationDemand`（(1449)・越境の計画の流入・千人/四半期）は、四半期の終わりに `MultiNationSim.MigrateBetweenNations` が全ての国の州の対（送り出しの州×行き先の州×階級）を巡って足した量で、受け入れの上限で縮める前の値は、移した後の盤面（人口・`LastImmigration`＝縮めた後の実際の流入＋技師の招聘）に残らない。読み手（次の四半期の SelfPlay の移民制限法の締める条件）が作り直すには、人が移る前の盤面で対の巡回をもう 1 回要る＝導けない。セーブに載っている（自動プロパティの裏の欄を `SaveGame.FieldsOf` が拾う）ことは `ImmigrationDemandSaveObTests` が番をする。
+
+## (1507) c166fb（旗 MoTrendInitNeedsGdp の焼き込み）
+- 旗 MoTrendInitNeedsGdp（旧 1.0・(972) c87mt で点火・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の趨勢の基準の条件は `_moTrend <= 1e-9 && gdp > 1e-9`（旧 `_moTrend <= 1e-9 && !(旗 > 0 && !(gdp > 1e-9))` の旗 1 の側と同じ真理値・NaN の GDP は置かない側）。§216 の注の〈旗〉〈既定 0＝旧〉は当時の字。番人 MoTrendInitTests。
+
+## (1507) c166fb（旗 ConvertibilityCoverageBand の焼き込み）
+- 旗 ConvertibilityCoverageBand（旧 1.0・2026-07-30 から・Coefficients.p03_debt_money.cs）を焼き込んで消した：UpdatePriceLevel の条件から `c.ConvertibilityCoverageBand > 0` の項を外し、兌換の目標は `1.0 + (full - 1.0)`（旧 `1.0 + (full - 1.0) * 旗`・x×1.0 は x そのもの＝ビットは同じ。full へは畳まない）。§215 の注の〈ConvertibilityCoverageBand = 0 で旧 bool に縮退〉は当時の字。番人 ConvertibilityCoverageTests。

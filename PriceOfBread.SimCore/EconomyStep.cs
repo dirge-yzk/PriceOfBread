@@ -13,7 +13,7 @@ public static class EconomyStep
     internal const double InsuranceCoverageCap = 0.95;        // 健康保険の最大給付率（自己負担の下限＝5%）。internal＝ProductionDiag が買い手価格の分解で同じ上限を読む（値の写しを作らない）
     private const int ServiceRankCount = 3;                   // 役務の購入優先順位の階層数（下層/中流/上流＝ServiceRank の 0/1/2）
 
-    // Array.Clear のゼロ化は new と同値＝ビット恒等。〔履歴 EconomyStep.cs#1〕
+    // 〔履歴 EconomyStep.cs#1〕
     /// <summary>★(spt2) 州ごとの前の月の消費の順（財の Id の列と数）＝NearSort の作業領域（セーブに載らない・無くても同じ結果）。州のクラスに欄を足さない（ConditionalWeakTable＝州が消えれば一緒に消える）。</summary>
     private sealed class ConsumePrevBox { public int[]? Keys; public int N; }
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, ConsumePrevBox> ConsumePrev = new();
@@ -24,11 +24,13 @@ public static class EconomyStep
                         Ration = [], EffDemand = [], EffRation = [], ClearPrice = [], Revenue = [];
         public int[] ProducerCount = [];
         public double[] InputCost = [], ProdW = [], ElecNeed = [], SteamNeed = [], EffNeed = [];
+        public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
+        public double[] GateOf = [];   // 生産者ごとの発見の門（Run の頭で全要素を書き、その Run の中だけで読む＝月をまたいで持たない・発見の段の後に古い値を残さない）
         public byte[] Sleep = [];   // Sleep〔履歴 EconomyStep.cs#3〕
         public double[] LaborTotalW = [];
-        public double[] TrickleOwner = [];  // 同上の作業配列（持ち主POPごとの発注額の和→充足率）
+        public double[] TrickleOwner = [];  // 作業配列（持ち主POPごとの発注額の和→充足率）
         public int[] LaborCount = [];
         public double[] LastSupply = [];   // LastSupply〔履歴 EconomyStep.cs#4〕
         public byte[] LwRole = [];         // LwRole〔履歴 EconomyStep.cs#5〕
@@ -41,12 +43,12 @@ public static class EconomyStep
         public double[] StapleSubst = [], StapleSelf = [];          // StapleSubst〔履歴 EconomyStep.cs#8〕
     }
     /// <summary>
-    /// 主食の交差弾力の冪＝(主食の幾何平均 ÷ 自分の値段比)^CrossElasticity（旧は消費の財のループの中の 2 行。〔履歴 EconomyStep.cs#10〕
+    /// 主食の交差弾力の冪＝(主食の幾何平均 ÷ 自分の値段比)^CrossElasticity。〔履歴 EconomyStep.cs#10〕
     /// </summary>
     private static double CrossSubstitution(double usePrice, double refPrice, double stapleMeanRatio, double crossElasticity)
     {
         double ownRatio = usePrice / Math.Max(refPrice, Eps);
-        return Math.Pow(stapleMeanRatio / Math.Max(ownRatio, Eps), crossElasticity);   // 基準(幾何平均)より安ければ需要↑・高ければ↓＝平均の財は不変＝総需要は概ね保たれ配分のみ動く
+        return DetMath.Pow(stapleMeanRatio / Math.Max(ownRatio, Eps), crossElasticity);   // 基準(幾何平均)より安ければ需要↑・高ければ↓＝平均の財は不変＝総需要は概ね保たれ配分のみ動く
     }
 
     /// <summary>
@@ -63,7 +65,7 @@ public static class EconomyStep
         int lp = -1; double cap = 0;
         foreach (var s in region.Producers)
         {
-            if (s.GoodId != Catalog.FarmLaborId || s.RecipeName.Length != 0 || s.Inputs.Count != 0 || s.Bankrupt) continue;
+            if (s.GoodId != Catalog.FarmLaborId || !IsHumanLaborSupply(s) || s.Bankrupt) continue;   // (1392) 人力の絞り込みは IsHumanLaborSupply と 1 本
             if (lp < 0) lp = s.LaborPopIndex;
             if (s.Capacity > 0) cap += s.Capacity;
         }
@@ -141,12 +143,11 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// 主食の自給の収穫係数＝市場向けRGOと同じ三重積（州の収穫係数×緯度帯天候×その主食の作物の健全度×土地係数）。〔履歴 EconomyStep.cs#19〕
+    /// 主食の自給の収穫係数＝州の収穫係数×緯度帯天候×その主食の作物の健全度×土地係数（市場向けRGOの産出が受ける戦争の損害〔WarFarmOutputDamage〕は自給には掛からない・意図かは未確認）。〔履歴 EconomyStep.cs#19〕
     /// </summary>
     private static double StapleHarvestFactor(Region region, int gi, double regionLandFactor)
     {
-        double crop = region.CropHealth is { } ch && gi < ch.Length ? ch[gi] : 1.0;   // 主食id(=gi)の作物健全度（病虫害）
-        return region.HarvestFactor * region.WeatherBandFactor * crop * regionLandFactor;   // 市場向けと同じ収穫係数
+        return region.HarvestFactor * region.WeatherBandFactor * regionLandFactor;   // 市場向けと同じ収穫係数
     }
 
     /// <summary>
@@ -174,7 +175,7 @@ public static class EconomyStep
             double f = StapleHarvestFactor(region, id, regionLandFactor);
             self[id] = shortfall ? (double.IsFinite(f) ? Math.Max(0.0, f) : 1.0) : 1.0;   // 追記 2：豊作も凶作も対称（自給の産出 sub＝必要量×自給率×収穫係数 と同じ向き）。非有限は 1（旧）へ倒れる
             subst[id] = CrossSubstitution(Math.Max(region.Markets[id].Price, Eps), g.RefPrice, stapleMeanRatio, coef.CrossElasticity);
-            double e = (g.BaseNeed + Habit.StockOf(region, Habit.Of(coef, id))) * demandGate[id];   // 消費の財のループの effBaseNeed と同じ式（主食に医薬・住居・動物性の補正は無い）
+            double e = (g.BaseNeed + Habit.StockOf(region, Habit.Of(coef, id))) * demandGate[id];   // 消費の財のループの effBaseNeed と同じ式（ただし FoodIncludesAnimalProtein>0 なら消費側の主食だけ動物性の補正が掛かる・既定0で一致。医薬・住居の補正は無い）
             if (fdd is not null)
             {
                 eSum += e; hSum += e * f; hwSum += e * StapleHarvestFactor(region, id, 1.0);
@@ -226,7 +227,9 @@ public static class EconomyStep
         {
             s.InputCost = new double[np]; s.ProdW = new double[np]; s.ElecNeed = new double[np];
             s.SteamNeed = new double[np]; s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
+            s.McOf = new double[np];   // (1575) S08-047
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
+            s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
         }
         else
         {
@@ -240,7 +243,7 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// ── 漂いの正体 ────────────────────────────────────────────────────────────── 旧Kの分母に **NavalShare・技術品質・即応度・戦時倍率** が入っていた。〔履歴 EconomyStep.cs#25〕
+    /// 艦隊のゲージ→建造費の換算の分母。〔履歴 EconomyStep.cs#25〕
     /// </summary>
     internal static double FleetGaugeDenominator(Region region, Coefficients coef)
     {
@@ -449,7 +452,7 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// 引数 capital・fleetCost は App が渡すので署名は残してあり、今は読まない）。〔履歴 EconomyStep.cs#40〕
+    /// 引数 capital・fleetCost は App が渡すので署名に残してあり、今は読まない。〔履歴 EconomyStep.cs#40〕
     /// </summary>
     internal static double FleetAfford(World world, Coefficients coef, Region capital, double fleetCost)
     {
@@ -535,7 +538,7 @@ public static class EconomyStep
     internal static double EquipFill(double equipWant, double equipGot)
         => equipWant > Eps ? PoliticalQuantities.Clamp01(equipGot / equipWant) : 1.0;
 
-    /// 予算の上限式がフロー基準のままだと、発注だけがストック基準になって **在庫を積み上げる原資が構造的に足りない**（実測：ストック版の方が装備が少なくなった）。〔履歴 EconomyStep.cs#50〕
+    /// <summary>装備の 1 段（goods×rates）を買う費用＝Σ TierQty×値段（durable＝ストック基準）。〔履歴 EconomyStep.cs#50〕</summary>
     internal static double TierCost(Region region, Coefficients coef, int[] goods, double[] rates, bool durable)   // TierCost〔履歴 EconomyStep.cs#51〕
     {
         double cost = 0;
@@ -562,7 +565,7 @@ public static class EconomyStep
     internal static double ArmsOnHand(Region region, int gid, double target)
         => region.ArmsStock is { } held ? ArmsHeld(held, gid, target, false) : target;   // 武器庫が一度も開いていない＝開幕の軍（ArmsHeld）
 
-    // 艦は海軍の調達（FleetOrder＝目標の艦隊と在庫の差・海軍の予算 Region.NavalBudget）で買い、陸の装備の段は艦を買わない（LandMul）。〔履歴 EconomyStep.cs#55〕
+    // 〔履歴 EconomyStep.cs#55〕
 
     /// <summary>
     /// 〔履歴 EconomyStep.cs#56〕
@@ -607,7 +610,7 @@ public static class EconomyStep
         double distM = region.MerchantPopIndex >= 0 && !isService ? coef.MerchantMargin : 0;
         double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap)
                       : gi == Catalog.HigherEducationId ? ScholarshipCover(region, coef) : 0;   // ScholarshipCover〔履歴 EconomyStep.cs#61〕
-        // タスクC（独占レント）：塩(6)の王室専売・茶(74)の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。近代化(Industrialization)で解体＝自由化の創発代理。徴収は決済（qty確定時）で保有popへ。MonopolyRentPremium=0.15 点火（resentment側 MonopolyResentmentMilitancy=0 は差し戻し休眠）。0で恒等。
+        // 塩の王室専売・茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
         double monRent = gi == Catalog.SaltId || gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
         double guildRent = guildShare is not null && gi >= 0 && gi < guildShare.Length ? coef.GuildRentPremium * guildDeg * guildShare[gi] : 0;
         return (stateMonop, distM, monRent, guildRent, insure);
@@ -636,10 +639,9 @@ public static class EconomyStep
     /// </summary>
     internal static void PayOwnerRent(World? world, Region region, Producer s, double rent, Coefficients coef)
     {
-        if (Instruments.On && world is not null && s.IsRgo) Instruments.LandbaseRgoRent(world, region, s, rent);   // LandbaseRgoRent〔履歴 EconomyStep.cs#66〕
         // その後は〈凍結×持ち分−今の地代の正の部分〉を受け手の差分へ積む。〔履歴 EconomyStep.cs#67〕
         double? fz = null;
-        if (coef.LandTaxFixedBasis > 0 && world is not null && world.LandTaxBasisFixed && s.IsRgo)
+        if (world is not null && world.LandTaxBasisFixed && s.IsRgo)
         {
             if (world.WarmupFrozen && !Colonial.AbsenteeRgo(region, s))
                 s.FrozenLandRentPerMonth = rent > 0 ? new MoneyPerMonth(rent) : null;
@@ -648,7 +650,7 @@ public static class EconomyStep
             fz = s.FrozenLandRentPerMonth?.Value;
         }
         var ls = s.LandShares;
-        bool crown = coef.LandShareCrownSlot > 0 && ls is { Length: 5 };   // crown〔履歴 EconomyStep.cs#69〕
+        bool crown = ls is { Length: 5 };   // crown〔履歴 EconomyStep.cs#69〕
         for (int k = 0, nk = ls is null ? 1 : crown ? 4 : ls.Length; k < nk; k++)
         {
             if (ls is not null && !(ls[k] > 0)) continue;   // 割合が 0（と NaN）の枠は並べない
@@ -670,7 +672,7 @@ public static class EconomyStep
     {
         if (pr.LandShares is { } ls && !Colonial.AbsenteeRgo(rr, pr))
         {
-            bool crown = w.Coef.LandShareCrownSlot > 0 && ls.Length == 5;   // crown〔履歴 EconomyStep.cs#72〕
+            bool crown = ls.Length == 5;   // crown〔履歴 EconomyStep.cs#72〕
             for (int k = 0, nk = crown ? 4 : ls.Length; k < nk; k++)
                 if (ls[k] > 0) { to.Add(rr.Pops[LandShareRecipient(rr, pr, k)]); wt.Add(crown ? rent * (ls[k] / (1.0 - ls[4])) : rent * ls[k]); }
             return;
@@ -700,17 +702,20 @@ public static class EconomyStep
         // 計算量の台帳（診断・この国の台帳）：生産者×月・POP×月（月次決算の残り＝財政・犯罪・軍事・人口ほかは POP に比例）。world＝null（単国の直呼び）は数えない。
         long[]? costL = world?.Cost;
         bool cap = region.CapitalEnabled && coef.MachineGoodId < ng && coef.CementGoodId < ng;
-        // 問題は開始時の振動なので」）。〔履歴 EconomyStep.cs#77〕
-        bool warmFrozen = world?.WarmupFrozen == true && world.BakeRun?.ThawCapacity != true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
-        bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 助走は旧の規則）〔履歴 EconomyStep.cs#79〕
-        bool indOff = coef.IndustrializationOff > 0;           // indOff〔履歴 EconomyStep.cs#80〕
+        // 〔履歴 EconomyStep.cs#77〕
+        bool warmFrozen = world?.WarmupFrozen == true;   // warmFrozen〔履歴 EconomyStep.cs#78〕
+        bool eqOn = FactoryEquipment.On(coef, warmFrozen);   // 〔履歴 EconomyStep.cs#79〕
+        if (eqOn && coef.FactorySlots > 0) FactoryEquipment.PlaceSlots(region, coef);   // (1587) 旗 FactorySlots：助走の無い世界の席の置き（置き済みなら何もしない）
+        bool slotsOn = eqOn && FactoryEquipment.SlotsActive(coef, region);   // (1587)
         var scratch = RentScratch(ng, np, region.Pops.Count);
         // 目覚めた月は眠りの間に止めた平滑の量を極限へ追いつかせる。〔履歴 EconomyStep.cs#81〕
         var sleep = scratch.Sleep;
+        var gateOf = scratch.GateOf;
         int nRun = 0;
         for (int pi = 0; pi < np; pi++)
         {
             var s = region.Producers[pi];
+            gateOf[pi] = Discovery.Gate(region, s);   // 発見の門を Run の中で 1 回だけ計算（純関数・入力＝生産者の行の番号と産地の発見と国の発見の表は Run の中で書かれない）＝財の解禁と供給の輪が同じ値を読む
             byte z = SleepState(region, s, coef);
             sleep[pi] = z;
             if (z == 1) { s.LastRevenue = 0; s.LastCost = 0; s.HeadsLastMonth = 0; continue; }   // ★(519→524) 頭数の控えも 0（能力の式を通らない月）〔履歴 EconomyStep.cs#82〕
@@ -719,7 +724,7 @@ public static class EconomyStep
         }
         if (costL is not null) { costL[CostLedger.ProducerMonths] += nRun; costL[CostLedger.MonthlyPops] += region.Pops.Count; costL[CostLedger.AgeBandExtraPops] += (long)region.Pops.Count * (Pop.Layout.Bands - 8); }   // AgeBandExtraPops〔履歴 EconomyStep.cs#83〕
         var goodGate = scratch.GoodGate;
-        Discovery.GoodGates(region, goodGate, ng, region.Discovered);   // ★財の解禁（段2A＝レシピの解禁の最大・生産者の居ない財は既定のレシピの行）＝電化・効率化材（作るか・使うかの国の判断）
+        Discovery.GoodGates(region, goodGate, ng, region.Discovered, gateOf);   // ★財の解禁（段2A＝レシピの解禁の最大・生産者の居ない財は既定のレシピの行）＝電化・効率化材（作るか・使うかの国の判断）
         var demandGate = scratch.DemandGate;
         Discovery.GoodGates(region, demandGate, ng, world?.WorldDiscovered ?? region.Discovered);   // ★需要の門＝世界の解禁の和（どこかの国が作れる財は輸入で手に入る）・単独の世界は国の解禁
         var produced = scratch.Produced;
@@ -751,9 +756,9 @@ public static class EconomyStep
         }
         foreach (var p in region.Pops)
         {
-            // ⚠この行は複数文が並ぶ＝行途中にコメントを挿すと以降が全部コメントアウトされる（実際に踏んで平均充足0＝31テスト赤）〔履歴 EconomyStep.cs#88〕
+            // ⚠下の p.PaidPerMonth の行は複数文が並ぶ＝行途中にコメントを挿さない。〔履歴 EconomyStep.cs#88〕
             p.LastEarnedPerMonth = p.EarnedPerMonth;
-            p.LastEducationFill = p.EducationFill;   // ★段②：前月の就学を写す（財ループが EducationFill を潰す前＝処理順に依存しない。読み手が居なければ書くだけ＝恒等）
+            p.LastEducationFill = p.EducationFill;   // ★段②：前月の就学を写す（財ループが EducationFill を潰す前＝処理順に依存しない）
             p.PaidPerMonth = new MoneyPerMonth(0); p.EarnedPerMonth = new MoneyPerMonth(0); p.LandRentPerMonth = new MoneyPerMonth(0); p.LandTaxBasisAdjPerMonth = new MoneyPerMonth(0); p.IndustrialRentPerMonth = new MoneyPerMonth(0); p.RemainingBudget = p.Savings.Value; p.NeedMet = 0; p.NeedTotal = 0; p.FoodMet = 0; p.FoodNeed = 0;
             p.SubsistenceValuePerMonth = new MoneyPerMonth(0);   // SubsistenceValuePerMonth〔履歴 EconomyStep.cs#89〕
         }
@@ -770,16 +775,11 @@ public static class EconomyStep
         }
         // 投資家は投資枠（貯蓄の IndInvestmentFrac）を消費予算から控除＝消費と投資が同じ貯蓄を二重に使わない（貯蓄が負にならない）。
         if (cap && region.InvestorPopIndex >= 0)
-            region.Pops[region.InvestorPopIndex].RemainingBudget *= 1.0 - coef.IndInvestmentFrac.Value;
-        // budgetStartDiag〔履歴 EconomyStep.cs#91〕
-        double budgetStartDiag = 0;
+            region.Pops[region.InvestorPopIndex].RemainingBudget = coef.IndInvestmentFrac.Remaining(region.Pops[region.InvestorPopIndex].RemainingBudget);   // (1392) 残りの割合は型の Remaining（x×(1−割合) と同じビット）
         bool insOn = Instruments.On && world is not null;   // insOn〔履歴 EconomyStep.cs#92〕
         long insRows = 0, insBound = 0; double insDesired = 0, insDemand = 0;
         double[]? insSpend = insOn ? Instruments.SpendBuf(world!) : null;   // insSpend〔履歴 EconomyStep.cs#93〕
         var insEnt = insOn ? Instruments.EntryBegin(world!, region) : null;   // 助走の月は null〔履歴 EconomyStep.cs#94〕
-        var insInp = insOn ? Instruments.InpBegin(world!, region, ng, goodGate, demandGate, producerCount) : null;   // insInp〔履歴 EconomyStep.cs#95〕
-        if (insOn) Instruments.HigherPaidBegin(region);   // HigherPaidBegin〔履歴 EconomyStep.cs#96〕
-        if (BudgetBindDiag.On) foreach (var p in region.Pops) budgetStartDiag += Math.Max(0, p.RemainingBudget);
         // だぶつきの恒久滞留を防ぐ。〔履歴 EconomyStep.cs#97〕
         double refrigeration = coef.RefrigerationEffect > 0 && Discovery.Refrigeration(region.Discovered)
             ? 1.0 : 0;   // 0〔履歴 EconomyStep.cs#98〕
@@ -796,7 +796,7 @@ public static class EconomyStep
             }
         foreach (var m in region.Markets)
         {
-            m.PrevImport = m.LastImport; m.PrevExport = m.LastExport;   // ★S2台帳衛生：ゼロ化前に前清算値を写す（読み手が居なければ書くだけ＝恒等）
+            m.PrevImport = m.LastImport; m.PrevExport = m.LastExport;   // ゼロ化前に前清算値を写す
             m.PrevStock = m.Stock; m.LastImport = 0; m.LastExport = 0;
             m.LastProduced = 0; m.LastSold = 0; m.LastShortage = 0;
             m.PopBought = null;   // 純記帳（項目6）＝popの購入は今月の台帳と同じ寿命。書き直されるのは③の取引のとき
@@ -821,6 +821,7 @@ public static class EconomyStep
             if (sleep[pi] == 2) s.LaborWeight = rentR * sellR;   // LaborWeight〔履歴 EconomyStep.cs#105〕
             else s.LaborWeight = PoliticalQuantities.Toward(s.LaborWeight, rentR * sellR, coef.SupplyAdjustSpeed);
             if (eqOn && s.Bankrupt && FactoryEquipment.Eligible(s)) { prodW[pi] = 0; continue; }   // FactoryEquipment〔履歴 EconomyStep.cs#106〕
+            if (slotsOn && FactoryEquipment.Eligible(s)) { prodW[pi] = 0; continue; }   // (1587) 旗 FactorySlots：工場は席の労働で能力が決まる＝割り当ての重みの輪の外
             prodW[pi] = s.LaborWeight * s.Scale;
             if (Catalog.IsLaborGood(s.GoodId)) continue;   // 労働力・高度労働力の生産者は配分競争の外（階級全体が役務を算出し、工場が市場で買う）
             laborTotalW[s.LaborPopIndex] += prodW[pi];
@@ -829,25 +830,12 @@ public static class EconomyStep
         // 凍結は**両側**でなければ「1783年のまま」にならない。〔履歴 EconomyStep.cs#107〕
         if (cap && !warmFrozen)
         {
-            // 史実の資本は設備が失われても「体化された技術・熟練・制度」が残り、再建と維持が速い（独日の戦後復興）＝ ピークから離れるほど物理減価を緩め、0へ漸近させる（資本を注入しない＝保存則・単調性に非接触）。〔履歴 EconomyStep.cs#108〕
+            // 減価は一定率。〔履歴 EconomyStep.cs#108〕
             double dep = coef.IndDepreciation;
-            if (coef.DevelopmentMemory > 0 && !indOff)   // DevelopmentMemory〔履歴 EconomyStep.cs#109〕
-            {
-                double totNow = region.Industrialization + region.OldVintageCapital;
-                if (totNow > region.DevelopmentPeak) region.DevelopmentPeak = totNow;
-                if (region.DevelopmentPeak > 1e-9)
-                    dep *= 1.0 - coef.DevelopmentMemory * (1.0 - PoliticalQuantities.Clamp01(totNow / region.DevelopmentPeak));
-            }
             region.Industrialization *= 1.0 - dep;
             region.OldVintageCapital *= 1.0 - dep;   // dep〔履歴 EconomyStep.cs#110〕
+            if (coef.SlotWear > 0 && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.WearSlots(region, dep, costL);   // (1606) ① 旗 SlotWear：席（(1625) 国営の席も）を工業化度と同じ率で傷める（旗 0＝(1602) ⑤ の席は減価しない）
         }
-        double effInd = region.ProductiveIndustrialization;   // 生産性チャネル＝座礁控除後（休眠時はIndustrializationに恒等）
-        // 機械化度（技術的失業 no-labor-saving-tech-unemployment の駆動）：稼働資本の飽和カーブ∈[0,1)。LaborSaveRate=0で0固定＝EffectiveQtyで未使用＝中立。座礁した旧世代は稼働しない＝控除後を読む。
-        region.Mechanization = coef.LaborSaveRate > 0 && !indOff ? Colonial.OutputCurve(effInd, coef.LaborSaveIndHalf) : 0.0;   // Mechanization〔履歴 EconomyStep.cs#111〕
-        // 工業化由来の生産性は逓減（飽和カーブ）。固定上限を持たずに頭打ちになるので、上限を外しても発散しない。
-        double indMult = cap && !indOff   // indMult〔履歴 EconomyStep.cs#112〕
-            ? 1.0 + coef.IndProductivityGain * effInd / IndSaturation(effInd, coef)
-            : 1.0;
 
         // 主食(Staple)の good.Id ルックアップ（豊作/不作は主食RGO産出と自給にのみ効く）。役務(Service)も同様に索引。
         var isStaple = scratch.IsStaple;
@@ -866,11 +854,10 @@ public static class EconomyStep
         foreach (var p in region.Pops) { totalPop += p.Size; if (p.IsUrban) urbanPop += p.Size; else ruralPop += p.Size; }
         regionLandFactor = Territory.LandFactor(region, ruralPop, coef);
 
-        // 旗 0 は回さない。〔履歴 EconomyStep.cs#113〕
-        bool lwOn = coef.LaborWeightsByPower > 0;
+        // 労働の重み：州の役割と動力の割合 m を数える。〔履歴 EconomyStep.cs#113〕
         double mPow = 0.0;
         byte[] lwRole = scratch.LwRole;
-        if (lwOn)
+        // 役割の器を POP の数まで伸ばし、役割と m を数える。
         {
             if (lwRole.Length < npops) scratch.LwRole = lwRole = new byte[npops];
             LaborRoles(region, lwRole);
@@ -879,6 +866,7 @@ public static class EconomyStep
         if (insOn) Instruments.LwkRegion(region, coef);   // Instruments〔履歴 EconomyStep.cs#115〕
 
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
+        var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         bool t1Copy = coef.TradeBuyBySupplyCurve > 0 || insOn;   // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         for (int pi = 0; pi < np; pi++)
         {
@@ -901,17 +889,15 @@ public static class EconomyStep
             double harvestSev = isStaple[s.GoodId] ? 1.0 : Catalog.WeatherExposure(s.GoodId);
             double effHarvest = region.HarvestFactor * region.WeatherBandFactor;   // 国の局地天候×緯度帯（気候帯）の天候＝積算（欧州一帯の凶作が国の不作に重なる）。単一国は帯=1.0で中立
             double harvestMul = fieldLike && harvestSev > 0 ? 1.0 + (effHarvest - 1.0) * harvestSev : 1.0;
-            // 作物固有の病虫害（胴枯れ）：その作物の健全度を産出に乗じる。天候(harvestMul)とは独立にロールされ**積算**＝両者の悪い目が重なれば栽培州の産出はほぼ0（アイルランド大飢饉型）。
-            if (region.CropHealth is { } ch && s.GoodId < ch.Length) harvestMul *= ch[s.GoodId];
             double mineralMul = Catalog.IsMineral(s.GoodId) ? region.MineralGradeFactor : 1.0;   // mineralMul〔履歴 EconomyStep.cs#119〕
             // 役務（教育・医療・行政・高度労働力）＝労働集約のまま＝倍率に乗らない（ボーモルのコスト病）。〔履歴 EconomyStep.cs#120〕
-            bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）＝工業化(indMult)でのみ伸びる
+            bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）
             bool baumol = isService[s.GoodId] && !isLabor;
             // 下の産出スナップが「未発明か」を**この同じ値**で判定する＝能力の式と判定式が食い違わない。〔履歴 EconomyStep.cs#121〕
-            double gate = Discovery.Gate(region, s);   // 発見の門（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
+            double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
             double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0)   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
-                : isLabor ? indMult * gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
-                : productivityMultiplier * region.ProductivityBonus * indMult * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
+                : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
+                : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
                   * gate;        // 工場は蒸気(SteamFill)→電化(ElecFill)、RGOは効率化材(EffFill)で増産。RGOはSteam/Elec=0、工場はEff=0なので各々の分だけ乗る
             // 飢饉・食料充足・扶養力の丁寧な機構に 戦争が一切影響しなかった欠落を閉じる（戦争→飢饉→闘争度→政変の連鎖）。〔履歴 EconomyStep.cs#123〕
             if (s.IsRgo && region.LastWarIntensity > 1e-12)
@@ -920,29 +906,29 @@ public static class EconomyStep
                 if (gdw.Tier == GoodTier.Staple || s.GoodId == Catalog.LivestockId)
                     boost *= System.Math.Max(0.0, 1.0 - (s.GoodId == Catalog.LivestockId ? coef.WarLivestockOutputDamage : coef.WarFarmOutputDamage) * region.LastWarIntensity);
             }
-            // 残るのは闇栽培＝ Simulation が四半期ごとに州の行政充足率から設定した ContrabandProductionFactor（禁止していない州は 1.0＝この行は不発＝厳密恒等）。〔履歴 EconomyStep.cs#124〕
+            // 残るのは闇栽培＝ Simulation が州の行政充足率から設定した ContrabandProductionFactor（禁止していない州は 1.0）。〔履歴 EconomyStep.cs#124〕
             if (s.GoodId == coef.OpiumGoodId && region.ContrabandProductionFactor < 1.0) boost *= region.ContrabandProductionFactor;
             // 労働財（労働力・農業/高度労働力）の供給＝働ける人口：成人（男性＋女性×参加率）＋児童労働（許可時・半人前）。
-            // 基準（子供3割・女性参加0.4・児童労働許可）で正規化＝既定は等倍。徴兵・戦死で男が減ると締まり（失われた世代）、
+            // 各人口の初回の労働供給 InitialWork を基準に正規化＝各人口の出発点に対する相対変化。徴兵・戦死で男が減ると締まり（失われた世代）、
             // 女性財産権法で緩み（+2割）、**児童労働の禁止は実物の供給ショック**（−2割超）→賃金上昇＝成人労働者は禁止に賛成する政治。
             if (isLabor || s.GoodId == Catalog.AdvLaborId)
             {
                 var lpop = region.Pops[lp];
                 // 起点合わせは要らない＝下の InitialWork の正規化が t=0 を等倍にする（設計書 §4-1）。〔履歴 EconomyStep.cs#125〕
                 double part = LaborSupply.FemaleParticipation(region, coef, lastSupply[lp]);
-                // 高度労働力だけを売る POP と旗 0 は旧の式を逐語。〔履歴 EconomyStep.cs#126〕
-                bool lwW = lwOn && (lwRole[lp] & 3) != 0;
+                // lwW の POP は下で WeightedWork で数える。〔履歴 EconomyStep.cs#126〕
+                bool lwW = (lwRole[lp] & 3) != 0;
                 double adults = 0.0;
                 if (!lwW)
                 {
-                    adults = lpop.AgeShare(15, 65, 0) + lpop.AgeShare(15, 65, 1) * part
-                           + coef.OldLaborFactor * (lpop.AgeShare(65, double.PositiveInfinity, 0) + lpop.AgeShare(65, double.PositiveInfinity, 1) * part);
+                    adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part
+                           + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part);
                     adults *= Habit.LaborFactor(coef, region);   // LaborFactor〔履歴 EconomyStep.cs#127〕
                 }
                 // 倍率排除④：女性参加・児童労働を時間配分から創発（家計困窮×賃金保持×就学）。較正harness（学校なし・retention=0）では旧式に恒等一致。
                 lpop.ChildLaborRate = new Share(LaborSupply.ChildLaborRate(lpop, region, coef, lastSupply[lp]));   // 子供の労働時間割合（識字側＝TechEducationも同式を参照）
                 double work = lwW ? WeightedWork(lpop, region, coef, part, (lwRole[lp] & 1) != 0 ? mPow : 0.0)
-                    : adults + lpop.AgeShare(10, 15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
+                    : adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * coef.ChildWorkFactor * lpop.ChildLaborRate.Value;
                 // 倍率排除②：旧 work/0.64（標準構成を等倍化する正規化定数）を「各popの初期労働供給 work0」基準へ一般化。
                 // 初回（t=0）の work を基準に捕捉＝各popが自分の出発点に対する相対変化（女性財産権法・児童労働禁止・戦死）で効く。標準構成は work0=0.64 で旧挙動と一致＝較正中立。
                 if (lpop.InitialWork < 0) lpop.InitialWork = work;
@@ -968,10 +954,15 @@ public static class EconomyStep
                 double u = s.Output / demand;
                 boost *= 1.0 + coef.ScaleEconomyGain * u / (u + coef.ScaleEconomyHalf);
             }
+            if (slotsOn && FactoryEquipment.Eligible(s)) { s.Capacity = FactoryEquipment.SlotCapacity(s, boost); }   // (1587) 旗 FactorySlots：席の能力（素の l で割る）・頭数は産出の目標の後（(1602) ②）
+            else {
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
             s.HeadsLastMonth = region.Pops[lp].Size * fraction;   // ★(519→524) 能力の式の頭数（Size×fraction）の控え＝書くだけ（線 sm の欄と書き手だけを持ち込んだ・能力の式は触らない）。読み手は旗 UnionBargaining が正のときの UnionBargaining の前走査と上乗せだけ
+            }
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
+            mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
+            if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             if (t1Copy) { s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc; }   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
             produced[s.GoodId] += s.Output;
@@ -1002,7 +993,6 @@ public static class EconomyStep
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
         double railCoalGate = 0;         // railCoalGate〔履歴 EconomyStep.cs#140〕
-        double locoGate = 1.0;           // (1130) 機関車の発見の門（旗 RailLocoNeedsDiscovery＞0 かつ未発見なら 0・線路には掛けない）
         double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
         // 経17：資本家建設束のうち先月から繰越した資材（律速で使い残した非律速成分）を今月適用した量（good.Id添字）。〔履歴 EconomyStep.cs#142〕
         double[]? conCarryApplied = null;
@@ -1011,17 +1001,12 @@ public static class EconomyStep
         if (cap && region.InvestorPopIndex >= 0)
         {
             bundle = BundleOf(region, coef);
-            if (Instruments.On && world is not null) Instruments.IvfChoice(world, region, bundle.IsBuilding);   // Instruments〔履歴 EconomyStep.cs#143〕
             double costPerUnit = bundle.Cost(region);   // 建設の資材の束の費用（K の1本）
             double cP = Math.Max(region.Markets[coef.CementGoodId].Price, Eps);   // インフラ保守の単価（下の maintCostPerUnit）
-            // 経4：建設1単位に付随する鉄道・機関車（下段の鉄道インフラ需要で construction 比例に消費）も本来は予算の律速に入る。〔履歴 EconomyStep.cs#144〕
-            if (coef.RailLocoNeedsDiscovery > 0 && !Discovery.RailTransport(coef.RailLocoGateWorld > 0 ? world?.WorldDiscovered ?? region.Discovered : region.Discovered)) locoGate = 0.0;   // (1130) 需要・予算の単価・決済の機関車の 6 か所が読む・(1152) 旗 RailLocoGateWorld＞0 は世界の発見の和（:741 の需要の門と同じ読み方）
             double buildCostPerUnit = costPerUnit;
-            if (coef.RailGoodId < ng && coef.LocoGoodId < ng)
-                buildCostPerUnit += coef.ConsRail * Math.Max(region.Markets[coef.RailGoodId].Price, Eps)
-                              + coef.ConsLoco * locoGate * Math.Max(region.Markets[coef.LocoGoodId].Price, Eps);
-            // ── 実測（powertrace・1800年）───────────────────────────────────────   投資家の**所得**はGDPの約20%＝妥当（英17,198 / GDP86,742）。〔履歴 EconomyStep.cs#145〕
-            double budget = coef.IndInvestmentFrac.Value * Math.Max(0, region.Pops[region.InvestorPopIndex].Savings.Value);
+            // 〔履歴 EconomyStep.cs#145〕
+            double budget = coef.IndInvestmentFrac.Close(Math.Max(0, region.Pops[region.InvestorPopIndex].Savings.Value));   // (1408) 項 5：型のまま読む（旧 .Value*）
+            if (Instruments.On && world is not null) Instruments.InvfinBudget(world, region, budget);   // (1472) invfinr_s
             // 無補償で工場を取られた資本家は次の投資を控える。〔履歴 EconomyStep.cs#146〕
             if (region.SeizureChill > 0) budget *= Math.Max(0, 1.0 - region.SeizureChill);
             // 収益駆動の投資：工業化の限界収益（飽和カーブの傾き＝逓減）が資本コストを上回る限り投資する。〔履歴 EconomyStep.cs#147〕
@@ -1036,9 +1021,10 @@ public static class EconomyStep
             if (coef.PrivateAbsorptionBlend > 0 && world is not null)
             {
                 double pabs = coef.CapitalCreditFloor + (1.0 - coef.CapitalCreditFloor) * TechEducation.AbsorptionOf(world, coef);
-                privateAbsorb = 1.0 + (pabs - 1.0) * coef.PrivateAbsorptionBlend;
+                privateAbsorb = 1.0 + (pabs - 1.0);
                 desiredGrowth *= privateAbsorb;
             }
+            if (FactoryEquipment.SeesVacancy(coef, region)) desiredGrowth *= FactoryEquipment.Occupancy(region, costL);   // (1614) 旗 BuildSeesVacancy：望みを州の埋まり o（Σ注入された人数÷Σ席・o≦1 は式から）で縮める
             privateIndPerConstruction = PrivateIndPerConstruction(region, coef);   // privateIndPerConstruction〔履歴 EconomyStep.cs#151〕
             construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
             if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
@@ -1061,21 +1047,13 @@ public static class EconomyStep
             // 式・順序は抽出前と同一＝ CapitalEnabled=true の州ではビット恒等。〔履歴 EconomyStep.cs#157〕
             AccumulateFactoryBuild(region, coef, bundle, investDemand, ref factoryBuildUnits, world);
             bool railLoco = coef.RailGoodId < ng && coef.LocoGoodId < ng;
-            // 鉄道インフラ：工業化に伴い敷設（線路・機関車を消費）。死蔵解消＋資本財段へ波及（機関車←蒸気機関←機械部品）
-            if (railLoco)
-            {
-                investDemand[coef.RailGoodId] += coef.ConsRail * construction;
-                investDemand[coef.LocoGoodId] += coef.ConsLoco * locoGate * construction;
-            }
             // インフラ保守：敷設済みインフラは工業化水準に比例して毎期保守材を食う（成長が止まっても消費先が持続＝死蔵解消）。
             // 建設で使った残りの投資予算で賄える分だけに制限＝投資家の資金繰りを超えない（貯蓄が負にならない）。
-            double railP = railLoco ? Math.Max(region.Markets[coef.RailGoodId].Price, Eps) : 0;
-            double locoP = railLoco ? Math.Max(region.Markets[coef.LocoGoodId].Price, Eps) : 0;
-            double maintCostPerUnit = cP + railP + coef.MaintLocoRate * locoGate * locoP;   // 経18：機関車の更新頻度（耐久財＝低頻度。既定0.5＝旧直書きと同値・中立）
+            double maintCostPerUnit = cP;   // 線路と機関車の保守は Transport の敷きと TransportDecay の 1 本
             // AdvLaborId〔履歴 EconomyStep.cs#158〕
             if (Catalog.AdvLaborId < ng)
                 maintCostPerUnit += coef.MaintAdvLaborRate * Math.Max(region.Markets[Catalog.AdvLaborId].Price, Eps)
-                                   + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);   // 経18：運行要員の係数化（既定0.4/0.3＝旧直書きと同値・中立）
+                                   + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);   // 運行要員の係数化
             // 投資予算の律速にも同項＝上の運行要員費と同じ作法。〔履歴 EconomyStep.cs#159〕
             if (coef.RailCoalRate > 0 && railLoco && Catalog.CoalId < ng)
             {
@@ -1088,16 +1066,14 @@ public static class EconomyStep
             investDemand[coef.CementGoodId] += maintenance;                          // 構造物（建屋・橋梁）の保守
             if (railLoco)
             {
-                investDemand[coef.RailGoodId] += maintenance;                        // 軌道の保守（摩耗が大きい）
-                investDemand[coef.LocoGoodId] += maintenance * coef.MaintLocoRate * locoGate;   // 車両の更新（耐久財＝低頻度。経18：既定0.5＝旧直書きと同値・中立）
                 if (railCoalGate > 0) investDemand[Catalog.CoalId] += maintenance * coef.RailCoalRate * railCoalGate;   // railCoalGate〔履歴 EconomyStep.cs#161〕
             }
             // 鉄道・船舶の運行要員：機関士・保線技師（高度労働力）＋火夫・荷役（労働力）。
             // インフラが本格稼働するほど技師の需要が立ち、その価値が上がる（教育→技師の供給と噛み合う）。
             if (Catalog.AdvLaborId < ng)
             {
-                investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;   // 経18：既定0.4＝旧直書きと同値・中立
-                investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;         // 経18：既定0.3＝旧直書きと同値・中立
+                investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;
+                investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;
             }
             // 送電網の敷設：前期の電力需要が送電容量を超えていれば投資家が増設（電化のインフラ投資）。残予算の範囲で。
             // 既設の送電網は経年で朽ちる＝置換の定常需要を持つ（電化した国では送電網の需要が消えない）。
@@ -1105,7 +1081,7 @@ public static class EconomyStep
             {
                 double gridP = Math.Max(region.Markets[Catalog.GridId].Price, Eps);
                 double gridBudget = Math.Max(0, budget - construction * buildCostPerUnit - maintenance * maintCostPerUnit);
-                double gridWant = coef.GridBuildRate * Math.Max(0, region.LastElecWant - region.GridCapacity) + coef.GridReplaceRate * region.GridCapacity;   // 経18：送電網の置換需要（既定0.002＝旧直書きと同値・中立。劣化は 1−GridReplaceRate＝同じ率の 1 本。(1255)）
+                double gridWant = coef.GridBuildRate * Math.Max(0, region.LastElecWant - region.GridCapacity) + coef.GridReplaceRate * region.GridCapacity;   // 送電網の置換需要（劣化は 1−GridReplaceRate＝同じ率の 1 本）
                 gridBuild = Math.Min(gridWant, gridBudget / gridP);
                 investDemand[Catalog.GridId] += gridBuild;
             }
@@ -1159,11 +1135,17 @@ public static class EconomyStep
             // ★段2a：見積もりは**実際に発注する量**（不足分）で立てる。〔履歴 EconomyStep.cs#170〕
             double OrderTier(int[] goods, double[] rates, double remainingBudget)
             {
-                double cost = TierCost(region, coef, goods, rates, true);
+                Span<double> tierQ = goods.Length <= 16 ? stackalloc double[goods.Length] : new double[goods.Length];   // 量は 1 度だけ引く（費用と発注で同じ値）
+                double cost = 0;
+                for (int b = 0; b < goods.Length; b++)
+                {
+                    tierQ[b] = TierQty(region, coef, goods[b], rates[b], true, LandMul(coef, goods[b]));
+                    cost += tierQ[b] * region.Markets[goods[b]].Price;   // TierCost と同じ和・同じ順
+                }
                 double tAfford = cost > Eps ? Math.Min(1.0, remainingBudget / cost) : 0.0;
                 // Length〔履歴 EconomyStep.cs#171〕
                 for (int b = 0; b < goods.Length; b++)
-                    militaryDemand[goods[b]] += TierQty(region, coef, goods[b], rates[b], true, LandMul(coef, goods[b])) * tAfford * PriceAfford(goods[b]);
+                    militaryDemand[goods[b]] += tierQ[b] * tAfford * PriceAfford(goods[b]);
                 return cost * tAfford;
             }
 
@@ -1240,7 +1222,6 @@ public static class EconomyStep
                     payers.Add((p, cash));
                 }
                 if (size <= 1e-9) continue;   // 今月は参加者なし＝買わず武器庫も触らない（運動の不在は四半期の Factions.Step が扱う）
-                MechanismProbe.Eval(MechanismProbe.Site.RebelArmsPurchase);
                 double scale = coef.MilitaryUpkeepScale * size;
                 double[] rates = DiscoveredRates(region, coef, coef.MilitaryGoods, coef.MilitaryRates);
                 double estCost = 0;
@@ -1273,10 +1254,10 @@ public static class EconomyStep
             }
         }
 
-        // これは全て同じ計算式でよい」）。〔履歴 EconomyStep.cs#177〕
+        // 〔履歴 EconomyStep.cs#177〕
         double PriceAfford(int gid) => StatePriceAfford(region, coef, gid);   // PriceAfford〔履歴 EconomyStep.cs#178〕
 
-        // 行政調達（軍事費の行政版）：国家が官僚の算出する「行政」を買う。予算不足や官僚不足＝AdminFill<1＝汚職（税収が漏れる）。
+        // 行政調達（軍事費の行政版）：国家が官僚の算出する「行政」を買う。予算不足や官僚不足＝AdminFill<1。
         double adminNeed = 0, adminWant = 0, adminMul = 1.0;
         bool adminProc = region.BureaucratPopIndex >= 0 && Catalog.AdminId < ng;
         if (adminProc)
@@ -1300,7 +1281,7 @@ public static class EconomyStep
             militaryDemand[Catalog.InfrastructureId] += infraWant;   // 国家需要（行政・軍需と同じ経路）
         }
 
-        // 電化インフラ調達（上位インフラ・上下水道と同型）：国家が「電化インフラ」を行政費で買う。充足＝満足度＋衛生追加＋送電容量↑。
+        // 電化インフラ調達（上位インフラ・上下水道と同型）：国家が「電化インフラ」を行政費で買う。充足＝衛生追加＋送電容量↑。
         double elecInfraNeed = 0, elecInfraWant = 0;
         bool elecInfraProc = HasProducerOf(region, Catalog.ElecInfraId, ng);
         if (elecInfraProc)
@@ -1318,7 +1299,7 @@ public static class EconomyStep
         bool energyOn = coef.EnergyPerOutput > 0 && Catalog.CoalId < ng;   // #9 石炭動力を持つ世界か（石炭good非搭載の最小テスト経済では inputNeed[CoalId] が範囲外になるので必須ガード＝電化の elecOn と同型）
         bool steamOn = energyOn && Discovery.SteamPower(region.Discovered);   // steamOn〔履歴 EconomyStep.cs#184〕
         var elecNeed = scratch.ElecNeed;
-        var steamNeed = scratch.SteamNeed;  // 蒸気動力化した工場の石炭（燃料）購入量。電化分は電力が代替（(1−ElecFill)）。蒸気機関を発見した国（steamOn）でのみ立つ（旧：全機械化工場が無条件で焚いていた＝時代錯誤を是正）
+        var steamNeed = scratch.SteamNeed;  // 蒸気動力化した工場の石炭（燃料）購入量。電化分は電力が代替（(1−ElecFill)）。蒸気機関を発見した国（steamOn）でのみ立つ
         var effNeed = scratch.EffNeed;      // RGO効率化材の購入量
         var effChosen = scratch.EffChosen;  // 今期その産者が選んだ効率化材の good.Id（候補から最安を選択。-1＝買わない）
         for (int i = 0; i < np; i++) effChosen[i] = -1;
@@ -1401,6 +1382,7 @@ public static class EconomyStep
         if (energyOn)
             for (int pi = 0; pi < np; pi++) inputNeed[Catalog.CoalId] += steamNeed[pi];
         // 送電容量で頭打ち：容量を超える電力は工場に届かない＝電化には送電網への投資が要る（§拡張・地域内インフラ）。
+        double gridShare = 1.0;   // (1557) c175gs 州の送電の比（容量÷望み・削らない月は 1）＝下の電化率の目標が読む
         if (elecOn)
         {
             double elecWant = 0;
@@ -1410,8 +1392,8 @@ public static class EconomyStep
             double effGrid = region.GridCapacity * (1.0 + coef.ElecInfraGridBoost * region.ElecInfraFill);
             if (elecWant > effGrid && elecWant > Eps)
             {
-                double gs = effGrid / elecWant;
-                for (int pi = 0; pi < np; pi++) elecNeed[pi] *= gs;
+                gridShare = effGrid / elecWant;
+                for (int pi = 0; pi < np; pi++) elecNeed[pi] *= gridShare;
             }
             for (int pi = 0; pi < np; pi++) inputNeed[Catalog.ElectricityId] += elecNeed[pi];
         }
@@ -1451,8 +1433,8 @@ public static class EconomyStep
         double stapleLogSum = 0; int stapleN = 0;
         foreach (var g in region.Goods)
             if ((g.Tier == GoodTier.Staple || (coef.FoodIncludesAnimalProtein > 0 && g.Nutrition > 0)) && g.RefPrice > Eps)   // ★塊1段1b：食卓に動物性タンパクも並ぶ（ゲート0＝主食のみ＝恒等）
-            { stapleLogSum += Math.Log(Math.Max(region.Markets[g.Id].Price, Eps) / g.RefPrice); stapleN++; }
-        double stapleMeanRatio = stapleN > 0 ? Math.Exp(stapleLogSum / stapleN) : 1.0;
+            { stapleLogSum += DetMath.Log(Math.Max(region.Markets[g.Id].Price, Eps) / g.RefPrice); stapleN++; }
+        double stapleMeanRatio = stapleN > 0 ? DetMath.Exp(stapleLogSum / stapleN) : 1.0;
         // 否定形で Size・世界の値・物価が正でない／r が非有限・非正は中立（1）へ倒す（資本家の Earned は粗利潤で負になりうる）。〔履歴 EconomyStep.cs#195〕
         double[]? incomeFactorOfPop = null;
         if (earnedBeforeThisMonth is not null)
@@ -1464,7 +1446,7 @@ public static class EconomyStep
             {
                 var ipop = region.Pops[ip];
                 double r = earnedBeforeThisMonth[ip] / priceLevel / ipop.Size / worldY;
-                incomeFactorOfPop[ip] = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && r > 0 && double.IsFinite(r) ? Math.Pow(r, coef.LuxuryIncomeElasticity) : 1.0;
+                incomeFactorOfPop[ip] = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && r > 0 && double.IsFinite(r) ? DetMath.Pow(r, coef.LuxuryIncomeElasticity) : 1.0;
                 if (Instruments.On)
                 {
                     bool valid = ipop.Size > 0 && worldY > 0 && priceLevel > 0 && double.IsFinite(r);
@@ -1493,7 +1475,7 @@ public static class EconomyStep
             if (costL is not null && fdLedger) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
         }
         // 飛ばす側でも GoodNeed・GoodDemand には +0 を書く（財ごとの作業欄＝飛ばすと前の財の値が残る）。〔履歴 EconomyStep.cs#202〕
-        bool skipZeroPop = !insOn && insSpend is null && insEnt is null && fdd is null && !BudgetBindDiag.On;
+        bool skipZeroPop = !insOn && insSpend is null && insEnt is null && fdd is null;
         long skippedZero = 0;
         int consumedGoods = 0;   // POP のループを回した財（必要の無い財を除く）＝計算量の台帳の「消費：POP×財」（財のループの後にまとめて足す）
         for (int coi = 0; coi < ngoods; coi++)
@@ -1547,7 +1529,7 @@ public static class EconomyStep
                 double elasMax = good.Tier switch { GoodTier.Daily => coef.DemandElasticityMaxDaily, GoodTier.Luxury => coef.DemandElasticityMaxLuxury, _ => coef.PriceFactorMax };
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
                 double elasEff = staple ? 0.0 : good.Elasticity;
-                double selfFactor = Math.Pow(good.RefPrice / buyerPrice, elasEff);
+                double selfFactor = DetMath.Pow(good.RefPrice / buyerPrice, elasEff);
                 if ((staple || foodNonStaple) && coef.CrossElasticity > 0 && stapleN > 1)
                 {
                     double subst = CrossSubstitution(usePrice, good.RefPrice, stapleMeanRatio, coef.CrossElasticity);
@@ -1557,7 +1539,7 @@ public static class EconomyStep
                     priceFactor = Math.Clamp(selfFactor, coef.PriceFactorMin, elasMax);
             }
             if (!needless) consumedGoods++;
-            if (insEnt is not null && !needless) insEnt.GoodBegin(gi, staple || foodNonStaple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // foodNonStaple〔履歴 EconomyStep.cs#212〕
+            if (insEnt is not null && !needless) insEnt.GoodBegin(staple || foodNonStaple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // foodNonStaple〔履歴 EconomyStep.cs#212〕
             int pIdx = -1;   // 阿片の困窮ゲートが前月の補給の充足（lastSupply）を引く添字
             bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi] && !habit.Forms) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
             if (!needless)
@@ -1567,7 +1549,7 @@ public static class EconomyStep
                 if (skipZeroPop && p.Size == 0.0) { p.GoodNeed = 0; p.GoodDemand = 0; skippedZero++; continue; }   // skipZeroPop〔履歴 EconomyStep.cs#214〕
                 p.GoodNeed = effBaseNeed * p.Size;
                 if (housingGood && !p.IsUrban) p.GoodNeed = 0;   // housingGood〔履歴 EconomyStep.cs#215〕
-                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShare(5, 15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
+                if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
                 // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
                 if (gi == Catalog.HigherEducationId) p.GoodNeed = coef.HigherEduNeedPerEducated * Math.Max(p.LastEducationFill, p.Literacy) * p.Literacy * p.Size;
                 if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
@@ -1580,8 +1562,8 @@ public static class EconomyStep
                 {
                     double desired = marketNeed * priceFactor;
                     if (fdd is not null && staple) { fdd.MarketNeed += marketNeed; fdd.Desired += desired; fdd.DesiredOld += p.GoodNeed * (1.0 - p.SubsistenceShare) * priceFactor; }   // SubsistenceShare〔履歴 EconomyStep.cs#221〕
-                    if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? Math.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
-                    // 既定0=スキップ=bit恒等。〔履歴 EconomyStep.cs#223〕
+                    if (incomeElasticGood) desired *= gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent != 1.0 ? DetMath.Pow(incomeFactorOfPop![pIdx], coef.DomesticServiceIncomeFactorExponent) : incomeFactorOfPop![pIdx];   // DomesticServiceIncomeFactorExponent〔履歴 EconomyStep.cs#222〕
+                    // 〔履歴 EconomyStep.cs#223〕
                     if (coef.PanicBuyWeight > 0 && staple)
                     {
                         var pm = region.Markets[gi];
@@ -1610,10 +1592,8 @@ public static class EconomyStep
                     double affordable = p.RemainingBudget / buyerPrice;   // 税込みの実効価格で買える量
                     if (!(affordable > 0)) affordable = 0;   // affordable〔履歴 EconomyStep.cs#226〕
                     demand = Math.Min(desired, affordable);
-                    if (BudgetBindDiag.On) BudgetBindDiag.Row(world, staple ? 0 : good.Tier == GoodTier.Daily ? 1 : 2, !good.NonTradeable && !good.IsColonial, desired, demand, buyerPrice);
                     if (insOn) { insRows++; if (demand < desired - 1e-12) insBound++; insDesired += desired * buyerPrice; insDemand += demand * buyerPrice; }
-                    if (insEnt is not null) insEnt.Want(pIdx, marketNeed * priceFactor, desired, demand, buyerPrice);   // priceFactor〔履歴 EconomyStep.cs#227〕
-                    if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyWant(region, p, marketNeed * priceFactor, desired, demand);   // DomesticServiceId〔履歴 EconomyStep.cs#228〕
+                    if (insEnt is not null) insEnt.Want(pIdx, desired);   // priceFactor〔履歴 EconomyStep.cs#227〕
                 }
                 p.GoodDemand = demand;
                 popDemand += demand;
@@ -1622,11 +1602,9 @@ public static class EconomyStep
             // コア需要（消費・工場投入・建設投資・軍需）＝通常の比例配給。〔履歴 EconomyStep.cs#229〕
             double coreDemand = popDemand + inputNeed[gi] + investDemand[gi] + militaryDemand[gi] + rebelDemand[gi]   // coreDemand〔履歴 EconomyStep.cs#230〕
                               + inputTrickle[gi];
-            if (BudgetBindDiag.On) BudgetBindDiag.Compose(world, popDemand * usePrice, inputNeed[gi] * usePrice, investDemand[gi] * usePrice, (militaryDemand[gi] + rebelDemand[gi]) * usePrice);
             double available = m.Stock + produced[gi];
             double coreSold = coreDemand > 1e-12 ? Math.Min(available, coreDemand) : 0;
             ration[gi] = coreDemand > 1e-12 ? coreSold / coreDemand : 0;
-            if (insInp is not null) insInp.Good(gi, available, coreDemand, popDemand, inputNeed[gi] + inputTrickle[gi], investDemand[gi], militaryDemand[gi] + rebelDemand[gi]);   // militaryDemand〔履歴 EconomyStep.cs#231〕
             if (gi == coef.SoapGoodId) region.SoapFill = ration[gi];   // 石鹸の消費充足＝衛生(公衆衛生)へ（疫病ブロックで sanitation に加算）
             // 1934拡張E3：新聞/ラジオの per-pop 充足（予算×配給で実際に読めた率）。国民意識（CrownParliament）と政治意識（Politics）が読む。
             if (gi == Catalog.NewspaperId)
@@ -1647,7 +1625,6 @@ public static class EconomyStep
             if (habit.Forms)
             {
                 double perCapita = totalPop > Eps ? sold / totalPop : 0;
-                if (insOn) Instruments.HabitSold(region, sold);   // Instruments〔履歴 EconomyStep.cs#233〕
                 if (insOn && !world!.WarmupFrozen) Instruments.HabitLgStep(region, coef, perCapita);   // WarmupFrozen〔履歴 EconomyStep.cs#234〕
                 region.OpiumAddiction = Habit.NextStock(habit, region.OpiumAddiction, perCapita);   // d＝0.2 でも労働−最大20%・満足−最大10%〔履歴 EconomyStep.cs#235〕
             }
@@ -1661,10 +1638,8 @@ public static class EconomyStep
                 else Array.Clear(popBought);
             }
             else m.PopBought = null;
-            // ★段③：高等教育も役務の優先配分へ通す（BaseNeed=0 なので条件に明示的に足す）。⚠理由は2つ——
-            //   (a)**充足度（Satisfaction）に数えない**のが正しい（大学に行けたことを生活水準に足すのは「支出の直接バフ」＝思想に反する）。
-            //   (b)国庫の肩代わり（義務教育）と同じ場所に置ける＝`remaining`（popが買った残り）がそこにしか無い。
-            if (isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId) && !(gi == Catalog.DomesticServiceId && coef.DomesticServiceMarketRation > 0))   // DomesticServiceMarketRation〔履歴 EconomyStep.cs#237〕
+            // 高等教育も役務の優先配分へ通す（BaseNeed=0 なので条件に明示的に足す）。充足度（Satisfaction）には数えない。
+            if (isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId) && !(gi == Catalog.DomesticServiceId))   // 家事奉仕は比例の配給（下の else）へ〔履歴 EconomyStep.cs#237〕
             {
                 // === 役務（教育・医療）の優先配分 ===
                 // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く余剰が高等教育（専門職への転職資格）。
@@ -1690,15 +1665,12 @@ public static class EconomyStep
                         if (ServiceRank(p) != rank) continue;
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
-                        if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyGot(region, p, qty);   // DomesticServiceId〔履歴 EconomyStep.cs#238〕
                         double pay = qty * m.Price;
                         // insure は高等教育の財でだけ正になりうる（医薬品は役務の優先配分を通らない）。〔履歴 EconomyStep.cs#239〕
                         double subsidy = 0;
                         if (insure > 0 && gi == Catalog.HigherEducationId) { subsidy = pay * insure; pay -= subsidy; region.StateSpent[(int)TreasuryCat.Education] += subsidy; region.CumEducationCost += subsidy; }   // 診断の累積（UI の教育費の行・計器 educationBuyPerMonth）にも国庫の負担分を載せる
                         p.PaidPerMonth += new MoneyPerMonth(pay);
-                        if (insOn && gi == Catalog.HigherEducationId) Instruments.HigherPaid(region, pay + subsidy, subsidy);   // HigherEducationId〔履歴 EconomyStep.cs#240〕
                         if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay + subsidy);   // Instruments〔履歴 EconomyStep.cs#241〕
-                        insEnt?.PayService(p.ClassId, qty, pay);   // PayService〔履歴 EconomyStep.cs#242〕
                         p.RemainingBudget -= pay;
                         revenue[gi] += subsidy > 0 ? pay + subsidy : pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。奨学金の負担分も売上（買い手の自己負担＋国庫の負担）
                         double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 1.0;
@@ -1710,13 +1682,6 @@ public static class EconomyStep
                     sold += take;
                 }
                 // 義務教育：popが買えなかった必要量を**教育費スライダーの割合だけ**国庫が買い与える＝全民就学・ただし多大な財政コスト（教師給与を国家が払う）。〔履歴 EconomyStep.cs#243〕
-                if (insOn && gi == Catalog.EducationId)
-                {
-                    double nd = 0, pv = 0;
-                    foreach (var p in region.Pops) if (!p.IsSoldier && p.GoodNeed > Eps) { nd += p.GoodNeed; pv += p.GoodDemand; }
-                    Instruments.EdBegin(region, nd, pv, available);   // EdBegin〔履歴 EconomyStep.cs#244〕
-                }
-                if (insOn && gi == Catalog.HigherEducationId) Instruments.HigherEdSet(region, 0, 0);   // HigherEducationId〔履歴 EconomyStep.cs#245〕
                 if (gi == Catalog.EducationId && region.CompulsoryEduFunding > Eps)
                 {
                     double unmet = 0;
@@ -1726,8 +1691,8 @@ public static class EconomyStep
                     }
                     else
                     {
-                        foreach (var p in region.Pops) if (!p.IsSoldier && p.GoodNeed > Eps) unmet += Math.Max(0, p.GoodNeed - p.GoodDemand);   // 旗 1 で供給が尽きた月：予算の足りなさ（insOn だけの旗 0 は計器のためだけに読む＝購入も需要への加算も無い）
-                        if (costL is not null) costL[CostLedger.ConsumePopGoods] += region.Pops.Count;   // 計算量の台帳（診断）：尽きた月の POP の 1 周（旗 0 は入らない＝0 件・計器だけの読みも数えない）
+                        foreach (var p in region.Pops) if (!p.IsSoldier && p.GoodNeed > Eps) unmet += Math.Max(0, p.GoodNeed - p.GoodDemand);   // 供給が尽きた月：予算の足りなさ
+                        if (costL is not null) costL[CostLedger.ConsumePopGoods] += region.Pops.Count;   // 計算量の台帳（診断）：尽きた月の POP の 1 周
                     }
                     // 財源率（教育費スライダー：満額1.0＝全民就学・半分＝半数就学）も行政の届きも**天井にだけ**効く。〔履歴 EconomyStep.cs#246〕
                     double want = unmet * region.CompulsoryEduFunding;   // 国庫の買いたい分（旧の take の式から Math.Min(remaining, …) を外した中身）
@@ -1752,7 +1717,6 @@ public static class EconomyStep
                         m.LastDemand += take;             // 国家購入も需要として記録（次期の労働配分の重み）
                     }
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // 供給が足りる月は want == boughtQty で 0 を足さない）〔履歴 EconomyStep.cs#247〕
-                    if (insOn) Instruments.EdSet(region, want, boughtQty);   // Instruments〔履歴 EconomyStep.cs#248〕
                 }
                 // ★段③：近代化投資の学費補助。〔履歴 EconomyStep.cs#249〕
                 if (gi == Catalog.HigherEducationId && region.HigherEduFunding > Eps && m.Price > Eps)   // HigherEducationId〔履歴 EconomyStep.cs#250〕
@@ -1764,7 +1728,7 @@ public static class EconomyStep
                     }
                     else
                     {
-                        foreach (var p in region.Pops) if (p.GoodNeed > Eps) unmet += Math.Max(0, p.GoodNeed - p.GoodDemand);   // 旗 1 で供給が尽きた月：予算の足りなさ（民間の買いたい分は popDemand に載っている）。insOn だけの旗 0 は計器のためだけに読む
+                        foreach (var p in region.Pops) if (p.GoodNeed > Eps) unmet += Math.Max(0, p.GoodNeed - p.GoodDemand);   // 供給が尽きた月：予算の足りなさ（民間の買いたい分は popDemand に載っている）
                         if (costL is not null) costL[CostLedger.ConsumePopGoods] += region.Pops.Count;   // 計算量の台帳（診断）
                     }
                     double want = Math.Min(unmet, region.HigherEduFunding / m.Price);   // 国庫の買いたい分（予算の天井つき）
@@ -1788,20 +1752,17 @@ public static class EconomyStep
                         m.LastDemand += take;
                     }
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // LastDemand〔履歴 EconomyStep.cs#251〕
-                    if (insOn) Instruments.HigherEdSet(region, want, boughtQty);   // Instruments〔履歴 EconomyStep.cs#252〕
                 }
                 ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : 0;
-                if (insInp is not null) insInp.SvcMark(gi);   // SvcMark〔履歴 EconomyStep.cs#253〕
             }
             else
             {
                 // 需要の階層（エンゲルの法則）：「空腹」と「紅茶がない」を同じ台帳で数えない。〔履歴 EconomyStep.cs#254〕
                 bool foodTier = staple || foodNonStaple;
-                double needW = foodTier || (gi == Catalog.DomesticServiceId && coef.DomesticServiceMarketRation > 0) ? 0.0 : good.Tier switch { GoodTier.Daily => coef.DailyNeedWeight, GoodTier.Luxury => coef.LuxuryNeedWeight, _ => 1.0 };
+                double needW = foodTier || gi == Catalog.DomesticServiceId ? 0.0 : good.Tier switch { GoodTier.Daily => coef.DailyNeedWeight, GoodTier.Luxury => coef.LuxuryNeedWeight, _ => 1.0 };
                 // 必要の無い財（上の needless）＝どの POP も買う量0・必要0＝このループは支払い・売上・国庫・台帳へ +0.0 を足し（各欄は月初に +0 から積む＝−0 にならない）、
                 //   0 の特権の取り分を捨て（Privileges.Record は正の額だけ）、充足の台帳（GoodNeed>Eps）に入らない＝回さない（作業欄は前の財の値＝読まない）。
                 int insI = -1;   // insI〔履歴 EconomyStep.cs#255〕
-                if (insEnt is not null && !needless) insEnt.PayBegin();
                 if (!needless)
                 for (int fdI = 0; fdI < region.Pops.Count; fdI++)   // region〔履歴 EconomyStep.cs#256〕
                 {
@@ -1810,14 +1771,13 @@ public static class EconomyStep
                     double qty = p.GoodDemand * ration[gi];
                     if (insEnt is not null) insI++;
                     if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：この財を実際に買ったのは誰か＝階級別の量
-                    if (insEnt is not null && gi == Catalog.DomesticServiceId) Instruments.SvcBuyGot(region, p, qty);   // DomesticServiceId〔履歴 EconomyStep.cs#258〕
                     // 経13：補助のベースを基礎価格(m.Price)から税・流通込み総額へ揃える（buyerPrice の (1-insure) と整合）。〔履歴 EconomyStep.cs#259〕
                     double insureBase = m.Price * (1.0 + (stateMonop + distM));
                     double subsidy = qty * insureBase * insure;   // 健康保険(#3)：医薬品の購入費の insure 割合を国家が肩代わり（insure>0 は医薬品のみ）
                     double pay = qty * m.Price * (1 + stateMonop + distM + monRent + guildRent) - subsidy;  // 専売＋流通マージン＋独占レント＋同業組合の上乗せ込み − 国家負担分＝popの実支払い
                     p.PaidPerMonth += new MoneyPerMonth(pay);
                     if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, qty * m.Price, qty * m.Price * (stateMonop + (monRent > 0 && !(gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count) ? monRent : 0)));   // InvestorPopIndex〔履歴 EconomyStep.cs#260〕
-                    if (insEnt is not null) insEnt.Pay(insI, qty, pay, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
+                    if (insEnt is not null) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
                     p.RemainingBudget -= pay;
                     // ⚠無いと「パン代が浮いて布を買う」＝飢饉の月に満足度が上がる符号反転（隔離プローブで 0.20→1.00）。〔履歴 EconomyStep.cs#262〕
                     if (foodTier)
@@ -1825,7 +1785,6 @@ public static class EconomyStep
                         double unfilled = p.GoodDemand - qty;
                         if (unfilled > 0) p.RemainingBudget -= unfilled * m.Price * (1 + stateMonop + distM + monRent + guildRent) - unfilled * insureBase * insure;
                     }
-                    if (insEnt is not null && foodTier && p.GoodDemand - qty > 0) insEnt.Unfilled(insI, (p.GoodDemand - qty) * m.Price * (1 + stateMonop + distM + monRent + guildRent) - (p.GoodDemand - qty) * insureBase * insure);   // GoodDemand〔履歴 EconomyStep.cs#263〕
                     revenue[gi] += qty * m.Price;             // 消費者の支払い（税・マージン抜き）を売上へ（実支払いベース＝保存の要）
                     region.StateSpent[(int)TreasuryCat.Welfare] += subsidy;             // 国家の医療費負担（国庫→生産者＝保存。pop が払わない分を国庫が補填）
                     region.StateSpent[(int)TreasuryCat.StateMonopoly] -= qty * m.Price * stateMonop;   // 専売は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent で精算＝保存）
@@ -1866,13 +1825,12 @@ public static class EconomyStep
                             if (fdLedger) { double raw = sub + qty; if (raw > p.GoodNeed) fdOvf[fdI] += raw - p.GoodNeed; else fdDfc[fdI] += p.GoodNeed - raw; }
                             if (fdd is not null) { fdd.Demand += p.GoodDemand; fdd.Sub += sub; }   // GoodDemand〔履歴 EconomyStep.cs#268〕
                         }
-                        if (staple) { p.FoodMet += met; p.FoodNeed += p.GoodNeed; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth((sub > p.GoodNeed ? p.GoodNeed : sub) * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
+                        if (staple) { p.FoodMet += met * good.Nutrition; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth((sub > p.GoodNeed ? p.GoodNeed : sub) * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
                         else if (foodNonStaple) { p.FoodMet += met * good.Nutrition; p.FoodNeed += p.GoodNeed * good.Nutrition; }   // ★塊1段1b：動物性タンパクも食料（食卓の17%が消えたらFoodFillが動く）。〔履歴 EconomyStep.cs#270〕
                     }
                 }
             }
 
-            if (insEnt is not null && !needless) insEnt.GoodEnd(!(isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId)));   // HigherEducationId〔履歴 EconomyStep.cs#271〕
             m.Stock = Math.Max(0, available - sold);   // 優先配分の浮動小数点残差で極微の負になりうる（−1e−15）。非負へクランプ
             m.LastProduced = produced[gi];
             m.LastSold = sold;
@@ -1903,13 +1861,6 @@ public static class EconomyStep
         if (costL is not null) costL[CostLedger.ConsumePopGoods] += (long)consumedGoods * region.Pops.Count;   // 計算量の台帳（診断）：消費で見た POP×財（必要の無い財を除く）
         if (insOn) Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand);   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
         insEnt?.Finish();   // Finish〔履歴 EconomyStep.cs#277〕
-        // 予算が binding なら 0 に張り付く。〔履歴 EconomyStep.cs#278〕
-        if (BudgetBindDiag.On)
-        {
-            double bLeft = 0, bPaid = 0;
-            foreach (var p in region.Pops) { bLeft += Math.Max(0, p.RemainingBudget); bPaid += p.PaidPerMonth.Value; }
-            BudgetBindDiag.Budget(world, budgetStartDiag, bLeft, bPaid);
-        }
 
         // === 工場の投入支払い：同じ額を「投入費」と「投入財の売上」へ計上（相殺＝厳密保存）===
         for (int pi = 0; pi < np; pi++)
@@ -1918,9 +1869,8 @@ public static class EconomyStep
             var s = region.Producers[pi];
             if (s.Output == 0 && s.DesiredOutput == 0)
             {   // ★(spi) 休んだ生産者（上の投入の段で飛ばした個体と同じ条件＝この 2 つの段の間に産出と作りたい量は書かれない）＝代金は全て 0（量が 0）・
-                //   電力・石炭・効率化材の量も 0＝下の 3 つの充足の平滑は目標 0 へ同じ式で寄せる（状態はこの 3 つと投入費だけ）。
-                double elecStep0 = coef.FillInertia * (0 - s.ElecFill);
-                if (elecStep0 < 0) elecStep0 *= 1.0 - coef.ElecFillIrreversibility;
+                //   電力・石炭・効率化材の量も 0＝下の 3 つの充足の平滑は目標 0 へ同じ式で寄せる（状態はこの 3 つと投入費だけ・(1564) 電化率も目標 0 へ下がる・(1571) 錠の係数は焼き込みで消した）。
+                double elecStep0 = coef.FillInertia.Close(0 - s.ElecFill);
                 s.ElecFill += elecStep0;
                 s.SteamFill = PoliticalQuantities.Toward(s.SteamFill, 0, coef.FillInertia);
                 s.EffFill = PoliticalQuantities.Toward(s.EffFill, 0, coef.FillInertia);
@@ -1957,10 +1907,10 @@ public static class EconomyStep
                 ic += epay;
                 revenue[Catalog.CoalId] += epay;
             }
-            double fillTarget = elecNeed[pi] > 0 ? ration[Catalog.ElectricityId] : 0;
-            // ElecFillIrreversibility=1.0 点火＝電化率は下がらない（0で旧恒等）。〔履歴 EconomyStep.cs#284〕
-            double elecStep = coef.FillInertia * (fillTarget - s.ElecFill);
-            if (elecStep < 0) elecStep *= 1.0 - coef.ElecFillIrreversibility;
+            // (1557) c175gs 目標は配給率×送電の比（払った電力の割合＝容量 0 の州は比 0 で目標 0）。(1571) 旗 GridShareIntoElecFill は焼き込みで消した
+            double fillTarget = elecNeed[pi] > 0 ? ration[Catalog.ElectricityId] * gridShare : 0;
+            // (1564) c176ef 電化率は目標へ上にも下にも寄る（下がらない旧の錠は (1571) で係数ごと消した）。〔履歴 EconomyStep.cs#284〕
+            double elecStep = coef.FillInertia.Close(fillTarget - s.ElecFill);
             s.ElecFill += elecStep;   // 電化はゆっくり進み・剥がれる（設備の慣性）
             double steamFillTarget = steamNeed[pi] > 0 ? ration[Catalog.CoalId] : 0;
             s.SteamFill = PoliticalQuantities.Toward(s.SteamFill, steamFillTarget, coef.FillInertia);   // 蒸気動力もゆっくり進み・剥がれる（電化と同型の設備慣性）
@@ -1987,7 +1937,7 @@ public static class EconomyStep
             double mGot = Math.Max(0, bundle.Q1 * construction - mApp) * ration[mg];
             double cGot = Math.Max(0, bundle.Q2 * construction - cApp) * ration[cg];
             double lGot = Math.Max(0, bundle.Q3 * construction - lApp) * ration[lg];
-            // 経17：手持ち繰越(今月控除して充当した分)を各成分に足し戻して built を測る＝手持ち資材が工業化に結実（過小計上と繰越の暴走を防ぐ）。充当0なら加算0＝旧恒等。
+            // 経17：手持ち繰越(今月控除して充当した分)を各成分に足し戻して built を測る＝手持ち資材が工業化に結実（過小計上と繰越の暴走を防ぐ）。充当0なら加算0。
             double sEff = sGot + sApp;
             double mEff = mGot + mApp;
             double cEff = cGot + cApp;
@@ -2009,7 +1959,6 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.Construction), cost, built, cost);
             if (insOn) Instruments.ConstructionFill(world!, construction, built, ration[sg], ration[mg], ration[cg], ration[lg], conLaborUnits > 0 && Catalog.LaborId < ng ? ration[Catalog.LaborId] : 1.0);   // ConstructionFill〔履歴 EconomyStep.cs#289〕
             if (insOn) Instruments.ConsRegionPaid(world!, region, built, cost);   // ConsRegionPaid〔履歴 EconomyStep.cs#290〕
-            if (insOn) Instruments.IvfConstruction(world!, region, ration[sg], ration[mg], ration[cg], ration[lg]);   // IvfConstruction〔履歴 EconomyStep.cs#291〕
             revenue[sg] += sGot * clearPrice[sg];
             revenue[mg] += mGot * clearPrice[mg];
             revenue[cg] += cGot * clearPrice[cg];
@@ -2020,7 +1969,8 @@ public static class EconomyStep
             double privateIndGain = built * privateIndPerConstruction;   // privateIndGain〔履歴 EconomyStep.cs#292〕
             if (!warmFrozen)
             {
-                if (eqOn) { double eqInst = FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL, insOn ? world : null); if (insOn) Instruments.EquipmentBought(world!, region, privateIndGain, eqInst); }   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
+                if (eqOn && FactoryEquipment.SlotsActive(coef, region)) FactoryEquipment.DistributeSlots(region, coef, built, costL);   // (1587) 旗 FactorySlots：席の増え＝建った束÷B（Renormalize しない）
+                else if (eqOn) FactoryEquipment.Distribute(region, coef, privateIndGain, region.TotalIndustrialization, costL);   // TotalIndustrialization〔履歴 EconomyStep.cs#293〕
                 region.Industrialization += privateIndGain;
                 region.CumPrivateIndustrialization += privateIndGain;   // privateIndGain〔履歴 EconomyStep.cs#294〕
             }
@@ -2037,23 +1987,12 @@ public static class EconomyStep
                     KeepMaterial(lg, lEff, bundle.Q3);
                 }
             }
-            // 鉄道インフラの決済：投資家が線路・機関車を買って敷設（消費＝死蔵解消・投資家→生産者で保存）
-            if (coef.RailGoodId < ng && coef.LocoGoodId < ng)
-            {
-                double railGot = coef.ConsRail * construction * ration[coef.RailGoodId];
-                double locoGot = coef.ConsLoco * locoGate * construction * ration[coef.LocoGoodId];
-                region.Pops[region.InvestorPopIndex].PaidPerMonth += new MoneyPerMonth(railGot * clearPrice[coef.RailGoodId] + locoGot * clearPrice[coef.LocoGoodId]);
-                if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.ConstructionRail), railGot * clearPrice[coef.RailGoodId] + locoGot * clearPrice[coef.LocoGoodId], 0, railGot * clearPrice[coef.RailGoodId] + locoGot * clearPrice[coef.LocoGoodId]);   // InvestorPopIndex〔履歴 EconomyStep.cs#297〕
-                revenue[coef.RailGoodId] += railGot * clearPrice[coef.RailGoodId];
-                revenue[coef.LocoGoodId] += locoGot * clearPrice[coef.LocoGoodId];
-                if (insOn) Instruments.RailSpendAdd(world!, region, false, railGot, clearPrice[coef.RailGoodId], locoGot, clearPrice[coef.LocoGoodId]);   // (1130) railspend_s
-            }
         }
 
-        // ★予約のゼロ化は**無条件**（上のブロックの中に置かない）。〔履歴 EconomyStep.cs#298〕
-        region.HigherEduFunding = 0;   // ★段③：同上（無条件・買えた分だけ StateSpent 済み＝残額は国庫に残る＝空振り返金）
+        // 予約のゼロ化は無条件。〔履歴 EconomyStep.cs#298〕
+        region.HigherEduFunding = 0;   // 同上（買えた分だけ StateSpent 済み＝残りは国庫に残る）
 
-        // プレイヤーの手動工場建設の材料決済：着工中の工場へ材料束（鉄・機械・セメント・木材）を流す。
+        // 着工中の工場へ建設の資材の束を流す。材料費は国庫。
         // 完成は労働力（StepConstruction の日次工賃で BuiltScale を積む）＝ここでは材料の消費と国庫支払いのみ（工業化度は積まない）。
         if (factoryBuildUnits > 0)   // factoryBuildUnits〔履歴 EconomyStep.cs#299〕
         {
@@ -2070,26 +2009,17 @@ public static class EconomyStep
             revenue[lg] += lGot * clearPrice[lg];
         }
 
-        // インフラ保守の決済：投資家が保守材（セメント・線路・機関車）＋運行要員（高度労働力・労働力）を買う
+        // インフラ保守の決済：投資家が保守材（セメント）＋運行要員（高度労働力・労働力）を買う
         // （敷設後の維持費。建設の有無に関わらず＝定常でも消費先が持続）。
         if (maintenance > 0)
         {
             double cemQ = maintenance * ration[coef.CementGoodId];
             double cost = cemQ * clearPrice[coef.CementGoodId];
             revenue[coef.CementGoodId] += cemQ * clearPrice[coef.CementGoodId];
-            if (coef.RailGoodId < ng && coef.LocoGoodId < ng)
-            {
-                double railQ = maintenance                    * ration[coef.RailGoodId];
-                double locoQ = maintenance * coef.MaintLocoRate * locoGate * ration[coef.LocoGoodId];   // 経18：既定0.5＝旧直書きと同値・中立
-                cost += railQ * clearPrice[coef.RailGoodId] + locoQ * clearPrice[coef.LocoGoodId];
-                revenue[coef.RailGoodId] += railQ * clearPrice[coef.RailGoodId];
-                revenue[coef.LocoGoodId] += locoQ * clearPrice[coef.LocoGoodId];
-                if (insOn) Instruments.RailSpendAdd(world!, region, true, railQ, clearPrice[coef.RailGoodId], locoQ, clearPrice[coef.LocoGoodId]);   // (1130) railspend_s
-            }
             if (Catalog.AdvLaborId < ng)
             {
-                double advQ = maintenance * coef.MaintAdvLaborRate * ration[Catalog.AdvLaborId];   // 経18：既定0.4＝旧直書きと同値・中立
-                double labQ = maintenance * coef.MaintLaborRate    * ration[Catalog.LaborId];      // 経18：既定0.3＝旧直書きと同値・中立
+                double advQ = maintenance * coef.MaintAdvLaborRate * ration[Catalog.AdvLaborId];
+                double labQ = maintenance * coef.MaintLaborRate    * ration[Catalog.LaborId];
                 cost += advQ * clearPrice[Catalog.AdvLaborId] + labQ * clearPrice[Catalog.LaborId];
                 revenue[Catalog.AdvLaborId] += advQ * clearPrice[Catalog.AdvLaborId];   // 機関士・保線技師（技師の収入）
                 revenue[Catalog.LaborId] += labQ * clearPrice[Catalog.LaborId];         // 火夫・荷役（労働者の収入）
@@ -2115,7 +2045,7 @@ public static class EconomyStep
             if (!warmFrozen) region.GridCapacity += gridQ;   // ★助走：送電網も買って払うが容量にはしない（能力の凍結）
         }
         // ⚠助走中は劣化も止める（劣化は 1−GridReplaceRate＝置換需要率と 1 本。(1255) で残存率の係数 GridKeepPerMonth を消した）。
-        if (!warmFrozen) region.GridCapacity *= 1.0 - coef.GridReplaceRate;   // 送電網の経年劣化（維持＝再敷設が要る。(1255)：1.0−0.002 は旧 GridKeepPerMonth 0.998 とビット一致）
+        if (!warmFrozen) region.GridCapacity *= 1.0 - coef.GridReplaceRate;   // 送電網の経年劣化（維持＝再敷設が要る）
 
         // 買えた艦は下の決済で積む（劣化→積み増し＝旧 FleetStock と同じ順）。〔履歴 EconomyStep.cs#303〕
         if (region.FleetUnits is { } fleetUnits)
@@ -2126,7 +2056,7 @@ public static class EconomyStep
         if (milProc)
         {
             double equipWant = 0, equipGot = 0;
-            // （旧の旗 0＝耐久品の枝に入らずフローだけの枝は消した）。〔履歴 EconomyStep.cs#304〕
+            // 〔履歴 EconomyStep.cs#304〕
             bool opening = region.ArmsStock is null;   // 武器庫が一度も開いていない＝1783年の開幕の軍（ArmsHeld＝この月だけ未初期化を目標と読む・上位段と tier3 も同じ月の同じ値）
             region.ArmsStock ??= new Dictionary<int, double>();
             for (int b = 0; b < coef.MilitaryGoods.Length; b++)
@@ -2149,7 +2079,7 @@ public static class EconomyStep
                 equipGot += ArmsFillContribution(region, coef, coef.MilitaryGoods, b, want, got, milRates[b], region.MilitaryScalePeace, mul, region.ArmsStock, opening);
             }
             region.MilitaryEquipFill = EquipFill(equipWant, equipGot);
-            // ⚠equipWant/equipGot（装備充足の分母分子）には入れない＝純消費（既定0＝不実行）。〔履歴 EconomyStep.cs#308〕
+            // ⚠equipWant/equipGot（装備充足の分母分子）には入れない＝純消費。〔履歴 EconomyStep.cs#308〕
             if (motorFuelWant > 0 && Catalog.CrudeOilId < ng)
             {
                 double mfGot = motorFuelWant * ration[Catalog.CrudeOilId];
@@ -2208,7 +2138,7 @@ public static class EconomyStep
                     region.StateSpent[(int)TreasuryCat.Army] += pay;
                 }
                 region.MilitaryAirFill = aWant > Eps ? PoliticalQuantities.Clamp01(aGot / aWant) : 0.0;
-                // ⚠aWant（分母）には一切触れない＝既定0（airFuelWant=0）で分岐ごと不実行＝厳密恒等。〔履歴 EconomyStep.cs#311〕
+                // ⚠aWant（分母）には一切触れない。〔履歴 EconomyStep.cs#311〕
                 if (airFuelWant > 0 && airFuelNeed > Eps && Catalog.CrudeOilId < ng)
                 {
                     double afGot = airFuelWant * ration[Catalog.CrudeOilId];
@@ -2254,11 +2184,10 @@ public static class EconomyStep
                     charged += x;
                 }
                 world.RebelArmsSpent += pay;
-                if (pay > 0) MechanismProbe.Hit(MechanismProbe.Site.RebelArmsPurchase);
             }
         }
 
-        // 行政の決済：国家が買った行政の支払い（→官僚の売上・国庫→官僚で保存）。充足率＝汚職の度合い（Fiscal が税収の漏れに使う）。
+        // 行政の決済：国家が買った行政の支払い（→官僚の売上・国庫→官僚で保存）。充足率＝行政の充足（Fiscal が税収の漏れに使う）。
         if (adminProc)
         {
             double got = SettleStateProcure(region, adminWant, ration[Catalog.AdminId], clearPrice[Catalog.AdminId], adminMul, revenue, Catalog.AdminId);   // 単価×距離の割増（上の予算の見積もりと同じ）
@@ -2272,7 +2201,7 @@ public static class EconomyStep
             region.InfraFill = StateProcureFill(got, infraNeed, 1.0);
         }
 
-        // 電化インフラの決済（上下水道と同型）：充足率を保存（満足度＋衛生＋送電容量の便益に使う）。施設の無い世界は ElecInfraFill=0＝便益なし。
+        // 電化インフラの決済（上下水道と同型）：充足率を保存（衛生＋送電容量の便益に使う）。施設の無い世界は ElecInfraFill=0＝便益なし。
         if (elecInfraProc)
         {
             double got = SettleStateProcure(region, elecInfraWant, ration[Catalog.ElecInfraId], clearPrice[Catalog.ElecInfraId], 1.0, revenue, Catalog.ElecInfraId);
@@ -2304,7 +2233,6 @@ public static class EconomyStep
             }
             s.LastInputFill = fill;
             s.LastMaterialFill = mfill;
-            if (insInp is not null) insInp.Factory(s, ration);   // Factory〔履歴 EconomyStep.cs#322〕
         }
 
         // #6（B-A2）：輸入の消費分は国内生産者でなく商人（輸入の捌き手）へ＝「輸入穀物の代金が国内農民の懐に入る」歪みの除去。〔履歴 EconomyStep.cs#323〕
@@ -2328,6 +2256,7 @@ public static class EconomyStep
         bool ubOn = coef.UnionBargaining > 0 && world is not null && world.LaborUnion != LaborUnionLaw.Illegal;
         UnionBargaining.Ctx ub = default;
         if (ubOn) { ub = UnionBargaining.Prepare(world!, region, np, sleep, produced, producerCount, revenue, inputCost, insOn); if (insOn) Instruments.SbRegionMonth(world!, in ub); }
+        List<Producer>? retiring = null;   // (1575) S05-076 同じ月の引退（環の後に FactoryEquipment.RetireMany で 1 回）
         for (int pi = 0; pi < np; pi++)
         {
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#328〕
@@ -2337,7 +2266,7 @@ public static class EconomyStep
             double producerRevenue = revenue[gi] * share;
             double valueAdded = producerRevenue - inputCost[pi];
             // 赤字（負の付加価値）は所有者＝資本が負う。〔履歴 EconomyStep.cs#329〕
-            double stateFrac = World.StateProfitShare(s, region, coef);
+            double stateFrac = World.StateProfitShare(s);
             double rent, wages;
             // subRate〔履歴 EconomyStep.cs#330〕
             double subRate = s.SubsidyRate.Value * payRate;
@@ -2351,7 +2280,6 @@ public static class EconomyStep
             {
                 double rentShare = RentShareOf(s, region, coef);   // ★段3-1：輸出代金と輸送財の代金（InternationalMarket.PaySales）も同じ1本を読む
                 rent = rentShare * valueAdded; wages = valueAdded - rent;
-                if (insOn && s.IsRgo) Instruments.SbRgo(world!, region, s, valueAdded, rent, wages, ruralPop, producerRevenue, inputCost[pi]);   // producerRevenue〔履歴 EconomyStep.cs#333〕
                 if (ubOn)
                 {   // 合計は付加価値のまま。〔履歴 EconomyStep.cs#334〕
                     double ubRent0 = rent, ubWages0 = wages;
@@ -2384,7 +2312,7 @@ public static class EconomyStep
             s.LastRevenue = producerRevenue; s.LastCost = inputCost[pi] + wages;   // 工場別の収入・支出（損益＝収入−支出。UI表示用）
 
             // 操業規模の更新（参入退出）：採算（価格 vs 限界費用）で伸縮。採算良→拡張（労働を集める）・採算悪→縮小（≒閉鎖・労働を手放す）。
-            double mc = MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（自己費用×自己費用の物価水準＋投入費）
+            double mc = pi < mcOf.Length && !double.IsNaN(mcOf[pi]) ? mcOf[pi] : MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（(1575) S08-047 ①で求めた値を使う＝間で ElecFill などが動いても求め直さない）
             double margin = mc > Eps ? (clearPrice[gi] - mc) / mc : 0;
             // 補助金は赤字を国庫が肩代わり（上の赤字分岐の StateSpent）＝採算が実質 break-even。〔履歴 EconomyStep.cs#340〕
             if (subEff > Eps && margin < 0) margin *= 1.0 - subEff;   // 率ぶんだけ損失を緩和（満額=採算0の底上げ＝旧ONと同値・部分率は深い赤字なら倒産もありうる）。レバー2の実効率＝国庫負担と操業維持が同じ率で細る（整合）
@@ -2409,7 +2337,7 @@ public static class EconomyStep
             if (Catalog.Goods[gi].Tier != GoodTier.Service
                 && !(Discovery.Gate(region, s) > 0))   // 否定形＝NaN も「作れない」側へ倒す
             {
-                if (eqS && s.Scale > 0) FactoryEquipment.Retire(region, s, costL, insOn ? world : null);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕
+                if (eqS && s.Scale > 0) (retiring ??= []).Add(s);   // FactoryEquipment〔履歴 EconomyStep.cs#347〕・(1575) S05-076 引退は環の後にまとめて 1 回
                 else s.Scale = 0;
             }
 
@@ -2419,7 +2347,8 @@ public static class EconomyStep
             if (s.Bankrupt)
             {
                 // 倒産中：採算回復 or 品薄（需要>供給＝数量ベース）なら操業再開。コブウェブで価格が希少性を反映しなくても数量で再開＝死のスパイラル防止・恐慌からの回復。
-                bool shortage = region.Markets[gi].LastDemand > region.Markets[gi].LastProduced + region.Markets[gi].Stock;
+                var rm = region.Markets[gi];
+                bool shortage = rm.LastShortage > 0;   // (1378)(1386) 同じ月の清算の足りない量（需要−前の在庫−今月の産出の正の部分）＝前の在庫で満たした月は品薄でない・NaN は品薄でない側
                 if (margin > coef.FactoryReentryMargin || shortage) { s.Bankrupt = false; s.SmoothedMargin = 0; if (!eqS) s.Scale = coef.FactoryReentryScale; }   // FactoryReentryMargin〔履歴 EconomyStep.cs#349〕
             }
             // 免除は退出できない慢性赤字（肥料/甜菜糖/精密工作機械等＝倒産マージン割れで約200万生産者・月）の損失を資本家の負債（LossFinanced）へ垂れ流していた。〔履歴 EconomyStep.cs#350〕
@@ -2429,6 +2358,7 @@ public static class EconomyStep
                 s.Bankrupt = true; if (!eqS) s.Scale = 0;   // 慢性赤字→倒産（操業停止・労働を黒字財へ解放）。〔履歴 EconomyStep.cs#351〕
             }
         }
+        if (retiring is not null) FactoryEquipment.RetireMany(region, retiring, costL);   // (1575) S05-076 同じ月の引退をまとめて 1 回で縮め直す
 
         // 生産者のいない財の売上：#6（B-A2）と同型に商人（輸入の捌き手）へ＝国内移転で保存。〔履歴 EconomyStep.cs#352〕
         for (int gi = 0; gi < ng; gi++)
@@ -2450,8 +2380,7 @@ public static class EconomyStep
 
         // Producers〔履歴 EconomyStep.cs#355〕
 
-        // 失業＝自分の労働（労働力/農業/高度）の売れ残り率。職の喪失は所得の算術を超えて怒りを生む（Politics が参照。
-        // 賃金の下方硬直と対＝不況は価格でなく雇用量で調整される→失業が立つ→社会保障がこれを和らげる＝福祉の意味）。
+        // 失業＝自分の労働（労働力/農業/高度）の売れ残りの率（Politics が参照）。
         foreach (var s in region.Producers)
             if (Catalog.IsLaborGood(s.GoodId)
                 && s.LaborPopIndex >= 0 && s.LaborPopIndex < region.Pops.Count)
@@ -2459,8 +2388,7 @@ public static class EconomyStep
                 var m = region.Markets[s.GoodId];
                 var lpop = region.Pops[s.LaborPopIndex];
                 double unsold = m.LastProduced > Eps ? 1.0 - m.LastSold / m.LastProduced : 0;
-                // 農業労働は自給分（自作＝市場外の雇用）を失業から除く：高自給の貧農の自作を「失業」と数えない
-                // （主食消費は §EconomyStep で自給ぶんを FoodMet に計上済み＝労働側もこれと整合）。工場労働は全量が市場労働＝従来どおり。
+                // 農業労働は自給分（自作＝市場外の雇用）を失業から除く。工場労働は全量が市場労働。
                 if (s.GoodId == Catalog.FarmLaborId)
                 {
                     if (coef.SubsistenceStage2 > 0 && lpop.SubsistenceBasisKind == SubsistenceBasisKind.Productivity) unsold = FarmUnemploymentStage2(region, coef, lpop);   // FarmUnemploymentStage2〔履歴 EconomyStep.cs#356〕
@@ -2499,7 +2427,7 @@ public static class EconomyStep
         // 工事は r の分だけ進む（World.StepConstruction）＝材料も r の分だけ＝同じ1本の率。〔履歴 EconomyStep.cs#360〕
         double payRate = world?.FiscalFundingRatio.Value ?? 1.0;
         double costPerUnit = bundle.Cost(region);   // 建設の資材の束の費用（K の1本・呼び手が決めた組）
-            // プレイヤーの工場建設（特定財）：建設中の生産者は材料を建設期間で徐々に消費（工賃はStepConstructionで日次・国庫）。
+        // プレイヤーの工場建設（特定財）：建設中の生産者は材料を建設期間で徐々に消費（工賃はStepConstructionで日次・国庫）。
         // 素材の必要「量」は参照価格で較正した固定量＝実支払い（下段）は現在の市場価格×量なので、鋼などが高い時期は建設費も上がる（真の素材価格依存）。
         double costPerUnitRef = BundleRef(coef);
         double buildAfford = coef.FactoryBuildProgress(costPerUnit, costPerUnitRef, region.PriceLevel);              // buildAfford〔履歴 EconomyStep.cs#361〕
@@ -2568,7 +2496,7 @@ public static class EconomyStep
             => Slots == 2 ? Q0 * Math.Max(r.Markets[G0].Price, Eps) + Q1 * Math.Max(r.Markets[G1].Price, Eps)
              : Q0 * Math.Max(r.Markets[G0].Price, Eps) + Q1 * Math.Max(r.Markets[G1].Price, Eps)
              + Q2 * Math.Max(r.Markets[G2].Price, Eps) + Q3 * Math.Max(r.Markets[G3].Price, Eps);
-        /// <summary>リービッヒの律速＝組が何単位ぶん賄えるか（枠ごとの 量÷必要量 の最小）。4 枠の式は旧の built／units の式そのもの（分母の床 <paramref name="floor"/>＝呼び手の 1e-9）。2 枠は前の 2 枠だけ。</summary>
+        /// <summary>リービッヒの律速＝組が何単位ぶん賄えるか（枠ごとの 量÷必要量 の最小）（分母の床 <paramref name="floor"/>＝呼び手の 1e-9）。2 枠は前の 2 枠だけ。</summary>
         public double Units(double e0, double e1, double e2, double e3, double floor)
             => Slots == 2 ? Math.Min(e0 / Math.Max(floor, Q0), e1 / Math.Max(floor, Q1))
              : Math.Min(Math.Min(e0 / Math.Max(floor, Q0), e1 / Math.Max(floor, Q1)), Math.Min(e2 / Math.Max(floor, Q2), e3 / Math.Max(floor, Q3)));
@@ -2597,7 +2525,7 @@ public static class EconomyStep
         return a > 0 && a <= 1 ? 1.0 - 1.0 * (1.0 - a) : 1.0;   // ゲート比で連続に混合（満額適用＝1.0）
     }
 
-    // x×1.0 は浮動小数でも x と同じ。〔履歴 EconomyStep.cs#371〕
+    // 〔履歴 EconomyStep.cs#371〕
 
     /// <summary>州の生産者に財 <paramref name="gid"/> の作り手が居るか（財の範囲外は居ない）。</summary>
     internal static bool HasProducerOf(Region region, int gid, int ng)
@@ -2629,7 +2557,7 @@ public static class EconomyStep
         => need > Eps ? PoliticalQuantities.Clamp01(got / need) : whenNoNeed;
 
     /// <summary>
-    /// IndCapitalOutputYears（κ）＝0 なら IndPerConstruction（1 束＝0.01・州の大きさに依らない＝今まで）。〔履歴 EconomyStep.cs#372〕
+    /// IndCapitalOutputYears（κ）＝0 なら IndPerConstruction（1 束＝0.01・州の大きさに依らない）。〔履歴 EconomyStep.cs#372〕
     /// </summary>
     internal static double PrivateIndPerConstruction(Region region, Coefficients coef)
     {
@@ -2649,7 +2577,7 @@ public static class EconomyStep
             + c.ConsCement * Catalog.RefPrices[c.CementGoodId] + c.ConsLumber * Catalog.RefPrices[c.LumberGoodId];
 
     /// <summary>経17：建設束の1資材について、手持ち繰越(carry)を want まで充当し、新規需要は不足分だけ investDemand へ積む。
-    /// 充当量を applied[gid] に記録（決済で built に足し戻す）し、手持ち carry からは充当分を差し引く（消費）。係数0（呼び出されない）で全経路0＝中立。</summary>
+    /// 充当量を applied[gid] に記録（決済で built に足し戻す）し、手持ち carry からは充当分を差し引く（消費）。</summary>
     private static void AddConsWithCarry(double[] investDemand, double[] applied, double[] carry, int gid, double want)
     {
         double use = System.Math.Min(carry[gid], want);   // 手持ちで賄える分（≤want・≤手持ち）
@@ -2674,7 +2602,7 @@ public static class EconomyStep
         profitFactor = ProfitFactor(s, price, mc, coef);   // profitFactor〔履歴 EconomyStep.cs#133〕
         // target〔履歴 EconomyStep.cs#134〕
         double target = s.Capacity * s.LastInputFill * profitFactor;   // 実産出目標＝能力×投入充足×採算（従来と同一）
-        // メッツラー在庫循環（no-inventory-cycle・InventoryAdjustGain=0.1 で点火済み）：望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り産出目標に加減。0で項が消え旧恒等。
+        // メッツラー在庫循環：望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り産出目標に加減。
         double invAdj = InventoryAdjust(region, s.GoodId, coef);
         target *= invAdj;
         double output = PoliticalQuantities.Toward(s.Output, target, coef.SupplyAdjustSpeed);
@@ -2718,13 +2646,13 @@ public static class EconomyStep
     internal static bool IsHumanLaborSupply(Producer s)
         => (s.GoodId == Catalog.LaborId || s.GoodId == Catalog.FarmLaborId) && s.RecipeName.Length == 0 && s.Inputs.Count == 0;
 
-    /// <summary>メッツラー在庫循環の産出目標への乗数（no-inventory-cycle・InventoryAdjustGain=0.1 で点火済み）＝望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り、不足で1より上・過剰で下。
+    /// <summary>メッツラー在庫循環の産出目標への乗数＝望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り、不足で1より上・過剰で下。
     /// InventoryAdjustGain が0以下なら1（項が消える）。①供給の産出目標と生産の診断（ProductionDiag.ExplainUtilization）が同じ1本を読む。</summary>
     internal static double InventoryAdjust(Region region, int goodId, Coefficients coef)
     {
         if (!(coef.InventoryAdjustGain > 0)) return 1.0;
         var im = region.Markets[goodId];
-        double desiredInv = System.Math.Max(coef.TargetStockFloor, coef.DesiredInventoryCover * im.LastDemand);
+        double desiredInv = coef.TargetStockByDemand > 0 ? coef.DesiredInventoryCover * im.LastDemand : System.Math.Max(coef.TargetStockFloor, coef.DesiredInventoryCover * im.LastDemand);   // (1510) 旗 TargetStockByDemand（MarketFlow の目標と同じ旗）
         double invGap = (desiredInv - im.Stock) / (desiredInv + im.Stock + Eps);   // 不足で+・過剰で−・有界
         return System.Math.Max(0.0, 1.0 + coef.InventoryAdjustGain * invGap);
     }
@@ -2784,17 +2712,17 @@ public static class EconomyStep
     {
         double wF = coef.FemaleHandLaborWeight + (1.0 - coef.FemaleHandLaborWeight) * m;
         double wC = coef.ChildHandLaborWeight + (1.0 - coef.ChildHandLaborWeight) * m;
-        double adults = lpop.AgeShare(15, 65, 0) + lpop.AgeShare(15, 65, 1) * part * wF
-                      + coef.OldLaborFactor * (lpop.AgeShare(65, double.PositiveInfinity, 0) + lpop.AgeShare(65, double.PositiveInfinity, 1) * part * wF);
+        double adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part * wF
+                      + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part * wF);
         adults *= Habit.LaborFactor(coef, region);
-        return adults + lpop.AgeShare(10, 15) * wC * lpop.ChildLaborRate.Value;
+        return adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
     }
 
     /// <summary>投入の有効係数：電化した工場は労働力の投入が減る（機械化＝電力が人手を節約する）。他の投入は不変。
     /// internal＝ProductionDiag が生産コストの内訳を**同じ式**で並べる（InputCostPerUnit と同じ理由）。<paramref name="home"/>＝生産者の所属州。</summary>
     internal static double EffectiveQty(Producer s, Region home, Input inp, Coefficients c) =>
         inp.GoodId == Catalog.LaborId && s.BuysLabor
-            ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill) * (1.0 - c.LaborSaveRate * home.Mechanization)   // 電化＋工業化由来の機械化で労働投入↓。〔履歴 EconomyStep.cs#380〕
+            ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill)   // 電化で労働投入↓。〔履歴 EconomyStep.cs#380〕
             : inp.QtyPerOutput;
 
     /// <summary>役務（教育・医療）の購入優先順位：0=下層（農民・労働者）→ 1=中流（近代エリート）→ 2=上流・閉鎖階級・兵士。

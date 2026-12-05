@@ -1,0 +1,9 @@
+# (1494) c163im 突然変異（2026-12-01・使い捨ての木 D:/PoB_work/wt_c163im_mut＝旗 0 の器のコミット 3dd265d86・台本 scripts/instruments/c160im/mut.sh・PriceSupplyImportOnceImTests だけ）
+# 生：D:/PoB_work/c163im_work/mut/mu?.txt・mu?.trx・mu?.log（合流の判断まで残す）。突然変異を外した木（3dd265d86）では 9 本とも緑（D:/PoB_work/c163im_work/trx/vessel_3dd265d86.trx）。
+突然変異                                                T1  T2  T3  T4  T5  T6  T7  T8  T9
+μ1 旗 1 の枝を今の式に戻す                          赤  赤  緑  緑  赤  緑  緑  緑  緑
+μ2 旗 1 を Max(P+I, Min(S, D))                         緑  緑  緑  緑  緑  緑  赤  緑  赤
+μ3 :69 の flowIn から LastImport を外す               赤  赤  赤  緑  赤  赤  緑  緑  緑
+μ4 旗 1 から Stock を外す Max(flowIn, Min(P, D))     緑  赤  緑  赤  緑  緑  赤  緑  赤
+μ5 旗を読まない（いつも新しい形）                    赤  赤  緑  緑  赤  赤  緑  緑  緑
+予言（事前登録 m1494_20261201_prereg_im.txt の表）と全てのセルで一致。どの突然変異も 2 本以上の試験で赤。T8（着荷が月おき・壊さない側の番人）はどの突然変異でも緑＝1 回目と同じ。

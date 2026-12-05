@@ -9,7 +9,7 @@ public static partial class Instruments
 {
     // ---- 数えの閾値（C# の 1 か所・列名に埋める＝読み手が見出しから取り出して照合する）
     internal const double MonShortTh = 0.5, MonStockMonthsTh = 24.0, MonPxHi = 20.0, MonPxLo = 0.05, MonPxHiB1 = 50.0, MonPxLoB1 = 0.02, MonFloorRel = 0.01;
-    static string MonN(double v) => v.ToString("R", Inv.InvariantCulture);
+    static string MonN(double v) => v.ToString(Inv.InvariantCulture);   // 見出しの閾値の字＝既定の書式（最短の往復・python の repr と同じ字＝an_mon.py の fmtn が照らす）。G17 にすると 0.05 が 0.050000000000000003 になり読み手が止まる
     internal static string MonGoodHeader =>
         "nationUid\tnationIndex\tnation\tgoodName\taliveYears\tactiveYears\tpxYears\t"
         + $"shortYears_ge{MonN(MonShortTh)}\tglutYears_ge{MonN(MonStockMonthsTh)}\tnoProdYears_floorRel{MonN(MonFloorRel)}\t"
@@ -225,7 +225,7 @@ public static partial class Instruments
         var laws = Government.LevelLaws; var pol = w.Policy;
         var cols = new List<string>(7 + 3 * laws.Length)
         {
-            I(q), I(w.Year), I(st.Uid), I(index), NameOf(w), I((int)w.Polity), F(w.LastBlockadeRisk),
+            I(q), I(w.Year), I(st.Uid), I(index), NameOf(w), I((int)w.Polity), F(0.0),
         };
         for (int i = 0; i < laws.Length; i++) if (MonGateColumn(laws[i])) cols.Add(laws[i].Open is null || laws[i].Open!(w) ? "1" : "0");
         for (int i = 0; i < laws.Length; i++) cols.Add(I(laws[i].Get(w)));

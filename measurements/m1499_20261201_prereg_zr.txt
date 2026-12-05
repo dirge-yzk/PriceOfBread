@@ -1,0 +1,47 @@
+# (1499) c164zr 事前登録：rb2・pn の残りの小物（台帳と概要の変異と LoyalistHeresyBoost の行・試験の注 1 行・docs/history の 2 ファイル・閉じた台本 3 本の頭の注・s16_stats.py の読み方）
+# 基点 256ad647f（main・基線 m1487）・木 D:/PoB_work/wt_c164zr・枝 c164zr・作業 D:/PoB_work/c164zr_work・書いたモデル Fable 5.2・2026-12-01
+# 出どころ：00一覧〈次の波（波164〜）〉0 の②・実装ログ (1495)・rb2 の事前登録 measurements/m1492_20261201_prereg_rb2.txt :32。
+
+[1] 線の種類
+- 道具の線（注と docs と閉じた台本だけ）。予言 0＝成績表と全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- エンジンの .cs（SimCore・App・Display・Runner）の差は 0 行。試験の .cs の差は注 1 行（TrRailNationalPhiTests.cs:7）。Assert・盤面・試験の数は変えない。
+- 浮動小数の順序が変わる箇所：無い（式に触れない）。
+- 線の指示の門のとおり、フルスイートを 1 回回す（split_suite.sh・SKIPINS=1）。理由＝GoodIdGuardTests.cs:559 が scripts の .py を全て走査する（触る .py 3 本が母集合に入る）。自前の ident と腕は回さない。
+
+[2] 直す物と残す物（256ad647f で grep した）
+1. docs/機能の台帳.md :92（S16-22 変異〈千年王国の旗〉）：行は消さない。錨の列を〈—（…は消した＝…）〉の形（:87・:411 の前例）へ、判定を〈消した〉へ、根拠にコミット f4f12c12d（線 c163rb2 の頭・欄を消したのは 7b86b5a13）を書く。12 列のまま。
+   - 今の木の事実：Factions.cs に FactionMutationCrisisFloor・FactionMutationRate・MutantCohesionFloor の字は 0 件（ledger_check.py の〈引けない〉3 本＝D:/PoB_work/c164zr_work/ledger_before.txt :43〜:45）。変異のさいころは (1413) で消え、欄 Mutated・MutantName と係数 LoyalistHeresyBoost は (1492) で消えた。
+2. docs/機能の台帳.md :132（§2-1 の〈変異 FactionState.Mutated〉）：行は消さない。書き手を〈—（欄ごと消した＝(1492) c163rb2・f4f12c12d）〉、書き手の数を 0 にする。4 列のまま。
+3. docs/ゲーム概要と実装機能.md :2980：変数の行から 異端への増し(LoyalistHeresyBoost)=1.0 を外し、〈(1492) c163rb2 で消した〉の印を同じ行に書く（今の式＝Politics.cs:663 `size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor)`）。:2977 の見出しの文〈異端の大反乱ほど〉は持ち主の外＝触れずに申し送る。
+4. PriceOfBread.Tests/TrRailNationalPhiTests.cs:7 の注〈ProcureNational の呼び〉→〈ProcureNationalFrom の呼び〉（Transport.cs:335 の今の名）。
+5. docs/history/Coefficients.p04_trade.cs.md：末尾に〈(1493) c163pn で削除〉の節と RailProcureNational（旧 1.0）の 1 行（前例＝同じファイルの (1485) の節・中身は docs/history/Transport.cs.md:321 と同じ事実）。
+6. docs/history/Politics.cs.md：末尾に〈(1492) c163rb2 の追記〉の節（L876 の `w.FactionRng is null` は今 `!w.ParliamentEnabled`・郷勇の式の `f.Mutated ? 1.0 + c.LoyalistHeresyBoost : 1.0` の項は消えた）。rb2 の事前登録 :32 が書くと言って書かなかった行（v の低 1）。履歴の写し（上の行）は書き換えない。
+7. 閉じた台本 3 本：scripts/instruments/c150rp/mut_rp.py・m1411/identz.sh・r1437/q6_flag.py の頭に〈閉じた回の台本・旗 RailProcureNational は (1493) c163pn で消えた＝今の木では通らない〉の注を 1 行。消さない（推奨は注だけ・measurements の記録 m1437 の report.txt と事前登録が名を引く）。本文は変えない。
+   - mut_rp.py は 1 行目が `# -*- coding` ＝注は 2 行目に置く。identz.sh は 1 行目が `#!`＝注は 2 行目に置く。
+8. scripts/instruments/r886/s16_stats.py:25：`int(r['factionsMutatedCount'])` を `int(r.get('factionsMutatedCount') or 0)` へ（v の低 2・新しい生〔keep_1495/base_ins〕は列が無い＝旧の生は同じ値・新しい生は 0）。出力の表の形は変えない。
+9. 記録 measurements/m1499_20261201.txt。
+
+読み手の grep（256ad647f）
+- RailProcureNational：SimCore 0・Runner 0・App 0・Display 0・Tests は RailProcureNationalTests の名と注だけ・scripts は上の 3 本・POB_COEF の名としては上の 3 本だけ・SaveGame の名の表 0。
+- LoyalistHeresyBoost・Mutated・MutantName・FactionRng：SimCore 0（rb2 で消えた）。残りは docs と上の行。
+- factionsMutatedCount：scripts は r886/s16_stats.py:25 と dc/・r1417/ の台本（後ろは線 c164dm の物＝触れない）。
+- s16_stats.py・mut_rp.py・identz.sh・q6_flag.py を呼ぶ道具：0（引くのは measurements の過去の事前登録と記録だけ）。
+- 見つけた残り（持ち主の外＝申し送るだけ）：World.cs:656 の診断の数 FactionMutations（書き手は SimCore・App・Tests の grep で 0 件・読み手は Runner/Program.cs:3964＝5 の束）・InstrumentsDiscontent.cs:13 の注（線 c164dm の物）・docs/history/Coefficients.p09_kingship_tax.cs.md に LoyalistHeresyBoost の字は 0 件（削除の行が無い＝持ち主の外）。
+
+他の線との重なり（㉞・この回の持ち主の表から）
+- c164cf＝Instruments と Meritocracy.cs・MultiNationSim.cs の呼びの行／c164sg＝World.cs・Catalog.cs・docs/history/World.cs.md・Catalog.cs.md／c164dm＝InstrumentsDiscontent.cs・docs/history/InstrumentsDiscontent.cs.md・scripts/instruments/dc/・r1417/。
+- この線のファイル（上の 1〜9）と同じファイルは 0 本。Politics.cs.md はこの線だけ、InstrumentsDiscontent.cs.md は dm だけ。
+
+[3] 足す試験と突然変異・走査の番人（㉘・㉑）
+- 足す試験：0 本（式・機構・計器に触れない）。突然変異：無い。
+- 走査の番人の点検：工業化度の読み手の許可表・`new MoneyStock(` の件数・WriterRatchetTests の宣言の表は SimCore を読む＝差 0 行で動かない。route_anchors.tsv にこの線のファイルの鍵は 0 行。GoodIdGuardTests〈道具のPythonは財の番号を数字で書かない〉は触る .py 3 本を読む＝足す字は注と r.get で、財の番号の数字を足さない。
+- 書き換える件数の予言（㉑）：0 件。試験の数の差 0。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- --tests-delta 0
+- --grown-ok・--added-tables・--removed-cols・--cost-allow は無し。計器と表示の台帳には触れない。
+- 素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。
+
+[5] 採否
+- フルスイートが失敗 0 で、合流の腕 Z が〈判定: 恒等〉なら採る。
+- 台帳の確かめ（r900/ledger_check.py）は基点で既に落ちる（引けない錨 2312 本＝錨の座標が古い）＝門にしない。直しの前後で〈引けない〉の本数だけ記録する（予言：S16-22 の 3 本が減って 2309）。

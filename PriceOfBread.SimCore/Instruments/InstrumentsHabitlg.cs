@@ -13,7 +13,7 @@ public static partial class Instruments
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, HabitlgAcc> HabitlgAccs = new();
     // HabitcapR〔履歴 InstrumentsHabitlg.cs#2〕
-    static string HabitcapR(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string HabitcapR(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
     sealed class HabitcapSink { public bool Started; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, HabitcapSink> HabitlgSinks = new();
 
@@ -80,6 +80,7 @@ public static partial class Instruments
     /// <summary>四半期の末（<see cref="Quarter"/>）：最後の月の遷移を今の在庫で閉じ、蓄えた州の行を追記し、蓄えを捨てる。</summary>
     static void HabitlgTable(MultiNationSim sim, ulong seed, int q)
     {
+        if (!Tg.Habitlg) return;   // (1329) 書く表が選ばれていなければ置き場（HabitlgSinks）を作らない＝入口を閉じる
         var sk = HabitlgSinks.GetValue(sim, _ => new HabitcapSink());
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var sb = new System.Text.StringBuilder();
@@ -92,7 +93,7 @@ public static partial class Instruments
                 if (!HabitlgAccs.TryGetValue(r, out var a)) continue;
                 if (a.HasPrev && a.PrevCoef is not null) HabitLgTrans(a, a.PrevCoef, a.PrevS, a.PrevPc, r.OpiumAddiction);
                 if (a.Seen)
-                    sb.Append(string.Join('	', q.ToString(inv), w.Year.ToString(inv), i.ToString(inv), NameOf(w), r.Name, a.Months.ToString(inv), HabitcapR(w.Coef.OpiumAddictionLogistic),
+                    sb.Append(string.Join('	', q.ToString(inv), w.Year.ToString(inv), i.ToString(inv), NameOf(w), r.Name, a.Months.ToString(inv), "1",
                         HabitcapR(a.Months > 0 ? a.PcSum / a.Months : 0), HabitcapR(a.Months > 0 ? a.PcMin : 0), HabitcapR(a.PcMax), HabitcapR(r.OpiumAddiction), HabitcapR(a.StockMax),
                         HabitcapR(a.OldLast), HabitcapR(a.LogLast), a.Trans.ToString(inv), a.OldMis.ToString(inv), a.LogMis.ToString(inv), a.Viol.ToString(inv), HabitcapR(a.ViolMax),
                         a.Pin.ToString(inv), a.Floor.ToString(inv), a.OverD.ToString(inv))).Append('\n');

@@ -1,0 +1,36 @@
+(1635) c191ev 記録（A055・恒等・書いたモデル Claude Opus 5.5）
+枝 c191ev（66e2cde5c から）・事前登録 measurements/m1635_20261205_prereg_ev.txt（最初のコミット 635eb69fb）
+
+作ったフォルダ：D:/PoB_work/wt_c191ev（worktree）・D:/PoB_work/c191ev_work（使い捨て：old・new・mut の worktree〔片付けで外した〕・dump_*・mutrun・suite）・D:/PoB_work/c191ev_art（隔離ビルド）
+
+入れた物（SimCore だけ・App・Display・Runner は 0 行）：
+- 新しい EventRecord.cs：EventKind（14）・EventRole（Actor・Target・Third・Place・Place2・Scope）・EventRefKind（Power・Region）・EventRef（役・種類・id・時点の名・FlagKey）・EventRecord（Form・Kind・Year・Refs・Args・Text）・EventForm（78＝Plain＋77）・EventForms.Table（文の型の表 1 か所）。
+- EventLog：List<EventRecord>（this[i]＝Records[i].Text）・On・Add(型, 年, 参照, 値)・Add(記録)・Clear。World.PendingLog を EventLog に。FlushLog は記録を国の順のまま流す。
+- 書き手 68 行（Diplomacy 33・MultiNationSim 5・Formations 1・World 1・Politics 10・CrownParliament 4・Parliament 3・Discovery 3・Factions 1・Fiscal 2・Privileges 1・Simulation 4）を型の口へ。置き換えきれなかった行 0。
+消した物：EventLog._items（読み手は SaveGame の反射だけ）・World.LogAdd(string)（読み手は SimCore の書き手だけ）・Discovery.cs:879 の局所 who。
+残した物と理由：EventLog.Add(string) と補間の入口 Add(ref LogLine)（App GameViewModel.Popups.cs:90 が書く・Sq1594FastPathTests が見張る）・IReadOnlyList<string>（App・Runner の読み手）・World.PendingLog の名（試験 23 ファイルが文字列として読む）。
+
+行の数：触った .cs は EventLogLine.cs（+10）と新しい EventRecord.cs（258）の他は行の数が同じ（[CallerLineNumber] の鍵はずれない）。
+増えた行と減った行（66e2cde5c..先端・SimCore と Tests）：15 files changed, 685 insertions(+), 84 deletions(-)。
+指示から外れた所：
+- 州の参照も名を持つ（Region.Id は国の中の番号で分離のたびに振り直る＝座標の鍵は places.json の名）。
+- 役 Scope を足した（文に国の印の無い 5 型＝FactionsMerged・PrivilegeStripped・RecipeOvertook・ArtisansRuined・UnregisteredLandmass に〈起きた国〉を持たせる＝画面の絞り込みのため）。
+- 植民地（Colony）と運河・党派・党・発見・財の名は参照でなく値の引数（種類は Power と Region だけ）。
+- Diplomacy.cs:2564 は旧の補間の入口だったが Log.Add（記録を切っても評価する）に：次の行の null の流れの解析のため（読むだけの式）。
+- SaveGame：指示の〈記録を保存しない〉は今の木と食い違う（今の木は反射で EventLog を保存している）＝今と同じ〈保存する〉に保った。
+
+足した試験（PriceOfBread.Tests/EventRecordTests.cs・[Fact] 5 本）：
+ :22 型の文は型を入れる前の文と同じ（a）・:170 短い走りで記録と文が対応し参照は時点の名を写す（b）・:235 SimCoreの書き手は型の口だけを通る（c）・:275 溜めは国の順に流れ記録を切ると値を評価しない（d）・:310 記録はセーブの往復で同じ（e）
+ (a) は事前登録の〈文化 3 つ〉を〈今の文化と不変の文化〉に直した：試験は InvariantGlobalization で回る（ja-JP を作ると CultureNotFoundException）＝初回の赤（試験の書き方の誤り・結果を見る前の形の直し・コミット前）。対照の件数の下限は 2×80（実数 170）。
+ (c) の許す名簿の鍵を〈Log.Add(r)〉に直した（正規表現が d. の後から当たる）＝コミット前。
+突然変異（measurements/m1635_20261205/mutation.txt）：M1 型の 1 字→(a) 赤・M2 表の印の入れ替え→(a) 赤・M3 名を読む時に引く→(b) 赤・M4 FlushLog を逆順→(d) 赤・M5 On が切っても this→(d) 赤・M6 書き手を $"…" に戻す→(c) 赤・M2c 書き手の行で Actor と Target を入れ替え→試験は緑（穴＝予言どおり）・使い捨ての突き合わせで 122 行違う＝赤。
+使い捨ての突き合わせ（measurements/m1635_20261205/difflog.txt）：記録を入れた走りの全行が旧の木と新の木でバイト一致（種 1・2 の 160 四半期・種 1 の 668 四半期・計 88846 行）。型の被覆 53/77（残り 24 型は試験 (a) の文の突き合わせだけ）。
+
+試験の結果（measurements/m1635_20261205/suite.txt）：フルスイート 1 回（split_suite.sh・SKIPINS=1・5 本に分けた形のまま問題なし）。和 3485（合格 3482・失敗 1・スキップ 2）・--list-tests 3485 と一致・FullLength 7/7・Tests.Ui 230/230・savetest OK・leakhunt 完走（保存則違反なし）。
+ 赤 1 件＝GoodIdGuardTests.数値の財idは書かない（この線の新しい試験の new[] { 0, 2 } を財の番号の直書きと見た）＝試験のバグ（㊴）・試験の字だけ直した（da9bed5cc）・赤だったクラスと新しい試験を回し直して 48/48。
+テストの数の差：+5（3480→3485）＝事前登録の --tests-delta +5 と一致。番人の書き換え 0（㉑ の予言 0 と一致）。
+
+腕の枠で待った時間：0（腕 Z・素の 5 種・計器つき 10 種は回していない＝合流の腕 Z が判定する）。
+重い仕事：フルスイート 1・使い捨ての突き合わせ 5 本（旧 2・新 2・M2c 1）・突然変異 7（同時は 2 本まで）。
+生のパス：D:/PoB_work/c191ev_work/dump_old・dump_new・dump_m2c・dump_old_full・dump_new_full（記録の全行）・mutrun（突然変異の出力と trx）・suite（trx と suite.txt）。合流の判断まで残す。
+覗いた回数：1（走っているフルスイートのフォルダを ls で 1 回）。前面の待ち（waitmark）：9 回（うち 240 秒切れ 3 回）。hook に止められた回数：0。

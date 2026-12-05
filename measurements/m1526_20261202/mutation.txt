@@ -1,0 +1,72 @@
+# (1526) c170g8 突然変異の結果（台本 scripts/instruments/c170g8/mut.py・使い捨ての木 D:/PoB_work/wt_c170g8_mut・基点 5747ad163・触れた試験のクラスと計器の試験のクラス 12 個＝133 本）
+# エンジンの 7 本（mu1〜mu7）は全て赤＝事前登録 [3] の表の試験を含む（表より多く赤になった試験は下の行のとおり）。
+#   指示の 4 本：mu1（Fiscal.cs:450 の差分の項）・mu2（EconomyStep.cs:643 の凍結の枝）・mu3（:652 の crown）・mu4（World.cs:1945 の国家の枠）＝全て赤。
+# 計器の 10 本：mu8・mu9・mu12・mu13・mu13b は赤。**mu9b・mu10・mu10b・mu11 は緑＝穴**（計器の写しの 4 か所：InstrumentsLandsale.cs:281・InstrumentsPopPref.cs:23・:47・InstrumentsSubst.cs:302）。
+#   穴は埋めていない。4 か所は旗 1 の枝の字をそのまま残した計器の写しで、合流の腕 Z（計器つき 10 種の全ての表を m1515 と比べる）が値の違いを見る。試験を足す線は申し送り。
+mu0	突然変異なし（対照）	-	rc=0	成功!   -失敗:     0、合格:   133、スキップ:     0、合計:   133、期間: 34 s - PriceOfBread.Tests.dll (net10.0)
+mu1	Fiscal.LandTaxBase の差分の項を外す（旧の旗 0 の式）	PriceOfBread.SimCore/Fiscal.cs	rc=1	失敗!   -失敗:    11、合格:   122、スキップ:     0、合計:   133、期間: 1 m 1 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandTaxFixedBasisTests.T10_選好の土地税の基数は凍結の差だけ大きい
+	赤	LandTaxFixedBasisTests.T14_自給のある州でも基数は凍結と持ち分だけ
+	赤	LandTaxFixedBasisTests.T2_凍結の後は基数が凍結の値と持ち分
+	赤	LandTaxFixedBasisTests.T3_地代が0の月も定額を請求する
+	赤	LandTaxFixedBasisTests.T8_予想も同じ基数を読む
+	赤	LandTaxFixedBasisTests.T9_特権台帳も同じ基数を読む
+	赤	LandTaxPhiTests.インフレの下で比例へ戻すと請求が上がる
+	赤	LandTaxPhiTests.四半期の途中のセーブの往復で請求が一致する
+	赤	LandfixInstrumentTests.I2_旗1で凍結の事象と照合が通る
+	赤	LandsaleInstrumentTests.T5_実走の門
+	赤	LandsaleInstrumentTests.T6_貯蓄0の盤面でgo
+mu2	PayOwnerRent の凍結の枝を外す	PriceOfBread.SimCore/EconomyStep.cs	rc=1	失敗!   -失敗:    20、合格:   113、スキップ:     0、合計:   133、期間: 55 s - PriceOfBread.Tests.dll (net10.0)
+	赤	BasisxInstrumentTests.T10_出て戻った州の写しは生き返らない(inQuarter: False)
+	赤	BasisxInstrumentTests.T10_出て戻った州の写しは生き返らない(inQuarter: True)
+	赤	BasisxInstrumentTests.T5_合成の盤面_凍結あり
+	赤	BasisxInstrumentTests.T8_実走の整合
+	赤	LandShareCrownTests.T_S10_凍結の差分も同じ重みを読む
+	赤	LandTaxFixedBasisTests.T10_選好の土地税の基数は凍結の差だけ大きい
+	赤	LandTaxFixedBasisTests.T11_凍結の欄はセーブで往復する
+	赤	LandTaxFixedBasisTests.T12_助走の月ごとに上書きし正でなければ凍結なし
+	赤	LandTaxFixedBasisTests.T14_自給のある州でも基数は凍結と持ち分だけ
+	赤	LandTaxFixedBasisTests.T1_凍結の月は地代そのものを凍結し差分は0
+	赤	LandTaxFixedBasisTests.T2_凍結の後は基数が凍結の値と持ち分
+	赤	LandTaxFixedBasisTests.T3_地代が0の月も定額を請求する
+	赤	LandTaxFixedBasisTests.T7_割譲で凍結は消える
+	赤	LandTaxFixedBasisTests.T8_予想も同じ基数を読む
+	赤	LandTaxFixedBasisTests.T9_特権台帳も同じ基数を読む
+	赤	LandTaxPhiTests.インフレの下で比例へ戻すと請求が上がる
+	赤	LandTaxPhiTests.四半期の途中のセーブの往復で請求が一致する
+	赤	LandfixInstrumentTests.I2_旗1で凍結の事象と照合が通る
+	赤	LandfixInstrumentTests.I4_出て戻った州の写しは生き返らない
+	赤	LandfixInstrumentTests.I5_同じ四半期の中で出て戻った州の写しは生き返らない
+mu3	PayOwnerRent の crown を偽に（5 個目を持ち主へ寄せる旧の道）	PriceOfBread.SimCore/EconomyStep.cs	rc=1	失敗!   -失敗:     3、合格:   130、スキップ:     0、合計:   133、期間: 53 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandShareCrownTests.T_S10_凍結の差分も同じ重みを読む
+	赤	LandShareCrownTests.T_S11_門の規則は旗1で通り旗0で落ちる
+	赤	LandShareCrownTests.T_S2_国内の地代は旗1で私の4枠を1マイナスcで割り旗0では5個目が持ち主へ寄る
+mu4	StateProfitShare の国家の枠の足しを外す	PriceOfBread.SimCore/World.cs	rc=1	失敗!   -失敗:     3、合格:   130、スキップ:     0、合計:   133、期間: 56 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandShareCrownTests.T_S11_門の規則は旗1で通り旗0で落ちる
+	赤	LandShareCrownTests.T_S1_国営持分は旗1でfに国家の枠を足し旗0では足さない
+	赤	LandShareCrownTests.T_S3_輸出の代金の国家の枠は国庫へ入り私の枠は地代掛けるls
+mu5	AddRentRecipients の crown を偽に	PriceOfBread.SimCore/EconomyStep.cs	rc=1	失敗!   -失敗:     2、合格:   131、スキップ:     0、合計:   133、期間: 58 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandShareCrownTests.T_S2b_輸出の受け手の並びは旗1で4組
+	赤	LandShareCrownTests.T_S3_輸出の代金の国家の枠は国庫へ入り私の枠は地代掛けるls
+mu6	構築の地代の種の枠の数を旧の道へ	PriceOfBread.SimCore/Simulation.cs	rc=1	失敗!   -失敗:     1、合格:   132、スキップ:     0、合計:   133、期間: 58 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandShareCrownTests.T_S6_構築の地代の種は旗1で国家の枠を置かず私の枠は種掛けるls
+mu7	選好の土台の土地税の基数を地代へ	PriceOfBread.SimCore/PolicyPreferences.cs	rc=1	失敗!   -失敗:     1、合格:   132、スキップ:     0、合計:   133、期間: 40 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandTaxFixedBasisTests.T10_選好の土地税の基数は凍結の差だけ大きい
+mu8	計器 landbase の on を偽に	PriceOfBread.SimCore/Instruments/InstrumentsLandbase.cs	rc=1	失敗!   -失敗:     1、合格:   132、スキップ:     0、合計:   133、期間: 38 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandfixInstrumentTests.I2_旗1で凍結の事象と照合が通る
+mu9	計器 landsale の基数（1 つ目＝:145）を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsLandsale.cs	rc=1	失敗!   -失敗:     2、合格:   131、スキップ:     0、合計:   133、期間: 29 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandsaleInstrumentTests.T5_実走の門
+	赤	LandsaleInstrumentTests.T6_貯蓄0の盤面でgo
+mu9b	計器 landsale の基数（2 つ目＝:281）を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsLandsale.cs	rc=0	成功!   -失敗:     0、合格:   133、スキップ:     0、合計:   133、期間: 28 s - PriceOfBread.Tests.dll (net10.0)
+mu10	計器 poppref の国の和の基数を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsPopPref.cs	rc=0	成功!   -失敗:     0、合格:   133、スキップ:     0、合計:   133、期間: 27 s - PriceOfBread.Tests.dll (net10.0)
+mu10b	計器 poppref の POP の基数を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsPopPref.cs	rc=0	成功!   -失敗:     0、合格:   133、スキップ:     0、合計:   133、期間: 27 s - PriceOfBread.Tests.dll (net10.0)
+mu11	計器 subst の基数を地代へ	PriceOfBread.SimCore/Instruments/InstrumentsSubst.cs	rc=0	成功!   -失敗:     0、合格:   133、スキップ:     0、合計:   133、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
+mu12	計器 corncf の国家の枠を数えない	PriceOfBread.SimCore/Instruments/InstrumentsCorncf.cs	rc=1	失敗!   -失敗:     2、合格:   131、スキップ:     0、合計:   133、期間: 33 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CorncfInstrumentTests.T19_国家の枠の割合
+	赤	CorncfInstrumentTests.T6p_国家の枠は旗1で外す
+mu13	計器 landshare の枠の数を旧の道へ	PriceOfBread.SimCore/Instruments/InstrumentsLandshare.cs	rc=1	失敗!   -失敗:     3、合格:   130、スキップ:     0、合計:   133、期間: 31 s - PriceOfBread.Tests.dll (net10.0)
+	赤	CorncfInstrumentTests.T19_国家の枠の割合
+	赤	CorncfInstrumentTests.T6p_国家の枠は旗1で外す
+	赤	LandShareCrownTests.T_S11_門の規則は旗1で通り旗0で落ちる
+mu13b	計器 landshare の枠の重みを旧の道へ	PriceOfBread.SimCore/Instruments/InstrumentsLandshare.cs	rc=1	失敗!   -失敗:     1、合格:   132、スキップ:     0、合計:   133、期間: 27 s - PriceOfBread.Tests.dll (net10.0)
+	赤	LandShareCrownTests.T_S11_門の規則は旗1で通り旗0で落ちる

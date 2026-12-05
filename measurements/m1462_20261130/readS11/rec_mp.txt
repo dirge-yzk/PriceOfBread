@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_m1462\scripts\instruments\m1454\mp_gate_r.py", line 51, in <module>
+    yb, lb, xb, ub, sb = read(B, s)
+                         ^^^^^^^^^^
+  File "D:\PoB_work\wt_m1462\scripts\instruments\m1454\mp_gate_r.py", line 23, in read
+    for ix, r in rows(f'{D}/xmig_s{s}.tsv'):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_m1462\scripts\instruments\m1454\mp_gate_r.py", line 12, in rows
+    with open(p, encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:/PoB_work/keep_1454/a11/xmig_s11.tsv'

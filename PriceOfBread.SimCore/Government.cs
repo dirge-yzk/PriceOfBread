@@ -71,10 +71,8 @@ public static class Government
             Enact: (w, p, t) =>
             {
                 int before = w.CivilianArmsBan ? 1 : 0;
-                if (before != t) MechanismProbe.Eval(MechanismProbe.Site.CivilianArmsLaw);
                 int after = StepLevel(before, t, w, PolicyAxis.CivilianArms);
                 w.CivilianArmsBan = after == 1;
-                if (after != before) MechanismProbe.Hit(MechanismProbe.Site.CivilianArmsLaw);
             }),
         new(PolicyAxis.OpiumPossession, w => (int)w.OpiumPossession, (w, v) => w.OpiumPossession = (ReformLevel)v, (w, p) => (int)p.OpiumPossession, 2, Stage: 2),
         new(PolicyAxis.OpiumExport, w => w.OpiumExportBan ? 1 : 0, (w, v) => w.OpiumExportBan = v == 1, (w, p) => p.OpiumExportBan ? 1 : 0, 1),
@@ -118,7 +116,7 @@ public static class Government
         {
             int fronts = CountOpenFronts(w, p);
             if (Instruments.On) Instruments.PushFronts(w, fronts);
-            if (fronts > 1) w.PoliticalPushBudget = Math.Pow(1.0 / fronts, c.PoliticalBudgetGate);
+            if (fronts > 1) w.PoliticalPushBudget = DetMath.Pow(1.0 / fronts, c.PoliticalBudgetGate);
         }
 
         w.PoliticalCapitalMax = PoliticalQuantities.PoliticalCapitalMax(w);
@@ -137,38 +135,39 @@ public static class Government
         }
 
         int stepIdx = -1;
-        if (Instruments.On) Instruments.StockAtLevelHead(w);
+        if (Instruments.On) { Instruments.StockAtLevelHead(w); Instruments.LawstepHead(w); }
         foreach (var law in LevelLaws)
         {
             stepIdx++;
-            if (Instruments.On) Instruments.LevelBegin(w, stepIdx);
+            if (Instruments.On) { Instruments.LevelBegin(w, stepIdx); Instruments.LawstepBegin(w, law); }
             if (law.Open != null && !law.Open(w)) continue;
             int target = law.Target(w, p);
             if (law.Enact != null) law.Enact(w, p, target);
             else law.Set(w, StepLevel(law.Get(w), target, w, law.Axis));
         }
 
-        foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis));
-        if (c.LandTaxPhiMove > 0) MoveLandTaxPhi(w, c, w.LandTaxBasisPhi);
+        var prefShare = new PrefShare();   // (1575) S06-098 率の法の Move の列で PolicyPreferences.Build を 1 回（:401 の shared の形・Step をまたいで持ち越さない）
+        foreach (var law in RateLaws) law.Set(w, Move(law.Get(w), Q4(law.Axis, law.Target(p)), c, w, law.Axis, share: prefShare));
+        if (c.LandTaxPhiMove > 0) MoveLandTaxPhi(w, c, w.LandTaxBasisPhi, prefShare);
         if (w.CoercionFollowsForce)
             p.CoercionTarget = CoercionTargetFromForce(w.SoldierSizeK() * w.MilitaryReadiness * c.CoercionPerSoldier, c);
-        w.BaseCoercion      = Move(w.BaseCoercion,      p.CoercionTarget,          c, w, PolicyAxis.Coercion, c.CoercionMax, mandate: !w.CoercionFollowsForce);
+        w.BaseCoercion      = Move(w.BaseCoercion,      p.CoercionTarget,          c, w, PolicyAxis.Coercion, c.CoercionMax, mandate: !w.CoercionFollowsForce, share: prefShare);
         double milArmyQ = Q5(p.ArmyUpkeepTarget), milNavyQ = Q5(p.NavyUpkeepTarget);
         double milRawTotal = milArmyQ + milNavyQ;
         double milTotalTarget = MilitaryTotalTarget(w, p);
         double milFrom = w.MilitarySpending.Value, milHigh = (MilitaryLawStages - 1) / (double)MilitaryLawStages;
         if (!WarStageOpen(w) && !(milFrom <= milHigh)) milFrom = milHigh;
         if (Instruments.On && !(milFrom == w.MilitarySpending.Value)) Instruments.MilitaryExpiry(w);
-        double milTotal = Move(milFrom, milTotalTarget, c, w, PolicyAxis.Coercion, fullPush: WarStageOpen(w));
+        double milTotal = Move(milFrom, milTotalTarget, c, w, PolicyAxis.Coercion, fullPush: WarStageOpen(w), share: prefShare);
         double navRawA = p.ArmyUpkeepTarget, navRawN = p.NavyUpkeepTarget;
         double navShareTarget = navRawA + navRawN > 1e-9 ? navRawN / (navRawA + navRawN) : w.NavalSpendShare.Value;
         w.SetMilitarySpending(new Share(milTotal), new Share(navShareTarget));
         if (MilitaryStage(milRawTotal) > MilitaryStage(milTotalTarget)) p.MilitarySpendingTarget = milTotalTarget;
-        w.Tariff            = Move(w.Tariff,            TariffTargetFloored(p, w, c), c, w, PolicyAxis.Tariff);
+        w.Tariff            = Move(w.Tariff,            TariffTargetFloored(p, w, c), c, w, PolicyAxis.Tariff, share: prefShare);
         double rateTarget = Q5(PoliticalQuantities.Clamp01(p.InterestRateTarget));
         if (w.OnGoldStandard && !w.CapitalControlLaw && w.GoldStandardLaw)
         {
-            double coverage = w.BroadMoney.Value > 1e-9 ? w.BaseMoney / w.BroadMoney : 1.0;
+            double coverage = w.SpecieCoverRatio();
             double coverTarget = c.GoldCoverMin.Value * c.GoldRejoinCoverMargin;
             double gap = coverTarget > 1e-9 ? (coverTarget - coverage) / coverTarget : 0;
             gap = Math.Clamp(gap, -1, 1);
@@ -178,7 +177,7 @@ public static class Government
         w.InterestRate = PoliticalQuantities.Toward(w.InterestRate, rateTarget, c.PolicyBaseSpeed);
         w.AdminSpending = PoliticalQuantities.Toward(w.AdminSpending, Q5(PoliticalQuantities.Clamp01(p.AdminSpendingTarget)), c.PolicyBaseSpeed);
 
-        if (Instruments.On) Instruments.StockAtStepEnd(w);
+        if (Instruments.On) { Instruments.StockAtStepEnd(w); Instruments.LawstepEnd(w); }
         w.AusterityIntensity = austerity;
     }
 
@@ -257,15 +256,26 @@ public static class Government
         return n;
     }
 
-    private static bool MandateGate(World w, PolicyAxis a, bool increasing, int targetLevel, double costMul = 1.0)
+    /// <summary>委任の門の判定を 1 本に（画面の予告 CanStep と実行の MandateGate が同じ式）。副作用なし。
+    /// 1＝余白で止まる・2＝政治資本が足りず止まる・3＝費用なしで通る・4＝政治資本を払って通る。</summary>
+    private static int MandateVerdict(World w, PolicyAxis a, bool increasing, int targetLevel, out double net, out double cost)
     {
-        double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing) : 1.0;
-        if (!(net > -MandateMargin(w, a, targetLevel) / costMul)) { if (Instruments.On) Instruments.GateResult(w, 1, net); return false; }
+        net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing) : 1.0;
+        cost = 0;
+        if (!(net > -MandateMargin(w, a, targetLevel))) return 1;
+        if (!(net < 0)) return 3;
+        cost = -net * w.Coef.MandateSpendRate;
+        return PoliticalCapitalAffords(w, cost) ? 4 : 2;
+    }
+
+    private static bool MandateGate(World w, PolicyAxis a, bool increasing, int targetLevel)
+    {
+        int v = MandateVerdict(w, a, increasing, targetLevel, out double net, out double cost);
+        if (v == 1) { if (Instruments.On) Instruments.GateResult(w, 1, net); return false; }
         if (net < 0)
         {
-            double cost = -net * w.Coef.MandateSpendRate * costMul;
             if (Instruments.On) Instruments.Priced(w, cost);
-            if (!PoliticalCapitalAffords(w, cost)) { if (Instruments.On) { Instruments.GateResult(w, 2, net); Instruments.RfBlocked(w, true, cost); } return false; }
+            if (v == 2) { if (Instruments.On) { Instruments.GateResult(w, 2, net); Instruments.RfBlocked(w, true, cost); } return false; }
             if (Instruments.On) Instruments.WallPass(w, cost, true, a);
             Spend(w, cost);
         }
@@ -279,16 +289,12 @@ public static class Government
         double power = w.Coef.MandateOverStockLegitPower;
         if (!(power > 0)) return false;
         double avail = w.Legitimacy - w.MandateSpentNew;
-        return w.MandateSpent <= 0 && avail > 0 && cost <= Math.Pow(avail, power);
+        return w.MandateSpent <= 0 && avail > 0 && cost <= DetMath.Pow(avail, power);
     }
 
 
     public static bool CanStep(World w, PolicyAxis a, bool increasing)
-    {
-        double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing) : 1.0;
-        if (!(net > -MandateMargin(w, a, NextStage(w, a, increasing)))) return false;
-        return !(net < 0) || PoliticalCapitalAffords(w, -net * w.Coef.MandateSpendRate * ReversalCostMul(w, a, Regressive(a, increasing)));
-    }
+        => MandateVerdict(w, a, increasing, NextStage(w, a, increasing), out _, out _) >= 3;
 
     internal static bool UniversalConscriptionOpen(World w) => Privileges.SeigneurialDegree(w) <= 0;
 
@@ -392,11 +398,10 @@ public static class Government
             if (!pok) return (false, 0, preq);
         }
         if (BlockedByIrreversibility(w, a, Regressive(a, increasing)))
-            return (false, 0, a is PolicyAxis.ShorterHours or PolicyAxis.ChildLabor ? "戦時のみ緩和可" : "後退不能（支持層が確立済み）");
+            return (false, 0, "後退不能（支持層が確立済み）");
         double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing, shared ??= PolicyPreferences.Build(w)) : 1.0;
-        double costMul = ReversalCostMul(w, a, Regressive(a, increasing));
-        double cost = net < 0 ? -net * w.Coef.MandateSpendRate * costMul : 0;
-        bool ok = net > -MandateMargin(w, a, targetLevel) / costMul;
+        double cost = net < 0 ? -net * w.Coef.MandateSpendRate : 0;
+        bool ok = net > -MandateMargin(w, a, targetLevel);
         if (ok && net < 0 && !PoliticalCapitalAffords(w, cost)) return (false, cost, w.Coef.MandateOverStockLegitPower > 0 && w.MandateSpent <= 0 && cost > w.PoliticalCapitalMax ? ReasonNoLegitimacy : ReasonNoCapitalStock);
         return (ok, cost, ok ? "" : ReasonNoMandate);
     }
@@ -417,23 +422,27 @@ public static class Government
         w.MandateSpentNew += amount;
     }
 
-    internal static void MoveLandTaxPhi(World w, Coefficients c, double target)
+    internal static void MoveLandTaxPhi(World w, Coefficients c, double target, PrefShare? share = null)
     {
         if (w.WarmupFrozen) return;
-        w.LandTaxBasisPhi = Move(w.LandTaxBasisPhi, target, c, w, PolicyAxis.LandTax, mandate: true);
+        w.LandTaxBasisPhi = Move(w.LandTaxBasisPhi, target, c, w, PolicyAxis.LandTax, mandate: true, share: share);
     }
 
-    private static double Move(double cur, double target, Coefficients c, World w, PolicyAxis a, double spendScale = 1.0, bool mandate = true, bool fullPush = false)
+    /// <summary>(1575) S06-098 Government.Step の 1 回の Move の列が共有する PolicyPreferences の表（最初の Move で作る・列の中で法が動いても作り直さない・Step ごとに新しい器）。セーブに載らない。</summary>
+    internal sealed class PrefShare { internal PolicyPreferences.Profile? Profile; }
+    internal static PolicyPreferences.Profile PrefFor(World w, PrefShare? share) => share is null ? PolicyPreferences.Build(w) : share.Profile ??= PolicyPreferences.Build(w);
+
+    private static double Move(double cur, double target, Coefficients c, World w, PolicyAxis a, double spendScale = 1.0, bool mandate = true, bool fullPush = false, PrefShare? share = null)
     {
         bool milProbe = Instruments.On && a == PolicyAxis.Coercion && spendScale == 1.0;
         if (Math.Abs(target - cur) < 1e-12) { if (milProbe) Instruments.MilitaryMove(w, cur, target, double.NaN, double.NaN, double.NaN, 0, default, false); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 0, cur, target, cur, double.NaN, double.NaN); return cur; }
         bool increasing = target > cur;
-        var e = PolicyPreferences.Build(w);
+        var e = PrefFor(w, share);   // (1575) S06-098
         double net = w.PoliticalLockEnabled ? PolicyPreferences.NetSupport(w, a, increasing, e) : 1.0;
         if (!(net > -(mandate ? MandateMargin(w, a, -1) : 0))) { if (milProbe) Instruments.MilitaryMove(w, cur, target, net, double.NaN, double.NaN, 1, e, increasing); if (Instruments.On) Instruments.MoveResult(w, a, spendScale, 1, cur, target, cur, net, double.NaN); return cur; }
         double resist = PolicyPreferences.OpposingPower(w, a, increasing, e);
         if (w.Coef.ParliamentBudgetVeto > 0 && (a == PolicyAxis.IncomeTax
-            || a is PolicyAxis.PollTax or PolicyAxis.LandTax or PolicyAxis.ProgressiveTax))   // [PORT:P6] 予算闘争→法ゲートの抵抗への加算（★専売は Move を持たない＝2026-09-20 に腕を削除。門は World.SetStateMonopolyOn 側の GateInfo）
+            || a is PolicyAxis.PollTax or PolicyAxis.LandTax or PolicyAxis.ProgressiveTax))   // 予算闘争→法ゲートの抵抗への加算（★専売は Move を持たない。門は World.SetStateMonopolyOn 側の GateInfo）
             resist += w.Coef.ParliamentBudgetVeto * Math.Max(0, w.ParliamentControl) * Math.Max(0, -w.CoopParliamentCrown);
         double speed = c.PolicyBaseSpeed / (1.0 + c.PolicyResistanceWeight * resist) * (mandate && !fullPush ? w.PoliticalPushBudget : 1.0);
         double next = cur + speed * (target - cur);
@@ -457,34 +466,12 @@ public static class Government
     internal static bool BlockedByIrreversibility(World w, PolicyAxis a, bool regressive)
     {
         if (!regressive) return false;
-        var c = w.Coef;
-        if (a is PolicyAxis.SerfEmancipation or PolicyAxis.LandReform) return true;
-        if (c.IrreversibleLaws <= 0) return false;
-        if (w.RuptureWindowQuarters > 0) return false;
-        if (!ProtectedLaw(w, a)) return false;
-        return c.IrreversibleLaws >= 1.0;
-    }
-
-    internal static bool ProtectedLaw(World w, PolicyAxis a) => a switch
-    {
-        PolicyAxis.Suffrage or PolicyAxis.WomenRights or PolicyAxis.SocialSecurity or PolicyAxis.ColonialSuffrage or PolicyAxis.MigrantNativeSuffrage => true,
-        PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w),
-        _ => false,
-    };
-
-    internal static double ReversalCostMul(World w, PolicyAxis a, bool regressive)
-    {
-        var c = w.Coef;
-        if (!regressive || !(c.IrreversibleLaws > 0) || c.IrreversibleLaws >= 1.0 || w.RuptureWindowQuarters > 0 || !ProtectedLaw(w, a)) return 1.0;
-        if (a is PolicyAxis.SerfEmancipation or PolicyAxis.LandReform) return 1.0;
-        return 1.0 / (1.0 - c.IrreversibleLaws);
+        return a is PolicyAxis.SerfEmancipation or PolicyAxis.LandReform;
     }
 
     internal static bool AtWar(World w)
     {
-        if (w.Diplomacy is not { } dip || w.SelfPower is not { } sp) return false;
-        foreach (var war in dip.Wars) if (war.A == sp || war.B == sp) return true;
-        return false;
+        return w.AtWarNow;   // World.AtWarNow と同じ（Diplomacy.AtWarAny）
     }
 
     private static int StepLevel(int ci, int ti, World w, PolicyAxis a)
@@ -494,7 +481,7 @@ public static class Government
         bool regressive = Regressive(a, increasing);
         if (BlockedByIrreversibility(w, a, regressive)) { if (Instruments.On) Instruments.LevelResult(w, 5, ci, ti, ci); return ci; }
         if (increasing && !LawPrereq(w, a, ci + 1, w.Coef).Ok) { if (Instruments.On) Instruments.LevelResult(w, 6, ci, ti, ci); return ci; }
-        if (MandateGate(w, a, increasing, ci + (increasing ? 1 : -1), ReversalCostMul(w, a, regressive)))
+        if (MandateGate(w, a, increasing, ci + (increasing ? 1 : -1)))
         {
             if (Instruments.On) Instruments.LevelResult(w, -1, ci, ti, ci + (increasing ? 1 : -1));
             return ci + (increasing ? 1 : -1);

@@ -1,0 +1,11 @@
+(1601) 合流（波182）で保留にした線（merge しない・枝は origin に残す）
+
+線：c182fs (1598) 挙動・旗 FactorySlots の既定を 1・1 回目（台帳 A050）
+枝の頭：origin/c182fs 10bd96d68（旗 1 のコミット 2c48fc259・フルスイートの木 1e146e528）
+当たった物：試験（線の担当が旗 1 の木のフルスイートで止めた・合流は腕を回していない）
+  - 合計 3401・合格 3378・失敗 21・スキップ 2・FullLength 7/7 緑・savetest OK・leakhunt 違反 0（measurements/m1598_20261204/suite_flag1.txt）
+  - 機構の試験の赤（作者のセッションの段⑤の保留の線）：群 2（StateFactoryTests 3・FactoryCounterTests・RootSupplyTests＝棟と席の 2 つの単位）・群 4 の DiscoveryScoreTests（株式会社の有無で工業化の増えが同じ）・群 3（WeaponParallelTests・MilitaryTests・PhantomProductionTests＝席 0 の工場が戻らない〈反証役 v・v2 の中〉）
+  - 原因が読めない赤：群 4 の GenderTests・MobilityTests・RandomOnlyClimateEpidemicTests・群 5 の ClsflowInstrumentTests
+  - 群 1：WriterRatchetTests の軌道の件数の行 8 本（取り直していない）
+3 回の規則：試験の赤で外した回＝数えない。2 回目は上流を読む線か設計書を経て〈計画〉にする（線の担当の推奨①〜⑤・反証役 v・v2 の中を〈次の波〉へ起票）。
+生（合流の判断まで残した物・線の持ち物）：D:/PoB_work/c182fs_work/run1/ins・mut・suite/trx。

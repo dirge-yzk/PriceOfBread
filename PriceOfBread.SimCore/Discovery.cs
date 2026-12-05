@@ -153,7 +153,7 @@ public static class Discovery
         return k >= 0 && k < nat.Length && nat[k] > 0 ? nat[k] : 0.0;
     }
 
-    private static double SpreadNeed(int row, World w, double maxInd, double workerMil, double colonialShare, double popMil, ref double crisis, in IdeaBoard b, Coefficients c)
+    private static double SpreadNeed(int row, World w, double maxInd, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
     {
         double s;
         if (row == PatentRow) s = w.EliteCore;
@@ -161,52 +161,18 @@ public static class Discovery
         else if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;
-        else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = c.SpreadNeedFascismDecline > 0 ? FasStrength(crisis, popMil, b) : crisis * popMil; }
+        else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = c.SpreadNeedFascismDecline > 0 ? FasStrength(crisis, popMil, decline) : crisis * popMil; }
         else s = 0;
         return PoliticalQuantities.Pos(s);
     }
 
-    internal readonly record struct IdeaBoard(double WageShare, double WageUnmet, double OwnerTake, double Decline, double WorkerMil, double ColonialShare, double PopMil, double WorkerSupplyFill);
-
-    internal static double ComStrength(in IdeaBoard b) => b.OwnerTake * b.WageShare;
-    internal static double FasStrength(double crisis, double popMil, in IdeaBoard b) => crisis * popMil * b.Decline;
+    internal static double FasStrength(double crisis, double popMil, double decline) => crisis * popMil * decline;
 
     internal static double ScoreDecline(double standing, double? now)
     {
         if (now is not { } n || !(standing > 0) || !(n >= 0)) return 0.0;
         double d = (standing - n) / standing;
         return PoliticalQuantities.Clamp01(d);
-    }
-
-    internal static IdeaBoard IdeaBoardOf(World w, double? scoreNow)
-    {
-        double popSum = 0, wage = 0, unmet = 0, fillW = 0, rent = 0, workerEarned = 0, workerMilSum = 0, colonialPop = 0, milSum = 0, workerPop = 0;
-        foreach (var r in w.Regions)
-        {
-            bool colonial = r.Tier == RegionTier.Colonial;
-            foreach (var p in r.Pops)
-            {
-                if (p.IsSoldier || !(p.Size > 0)) continue;
-                popSum += p.Size;
-                if (p.Militancy > 0) { milSum += p.Size * p.Militancy; if (p.ClassId == PopClass.Worker) workerMilSum += p.Size * p.Militancy; }
-                if (colonial) colonialPop += p.Size;
-                double ir = p.IndustrialRentPerMonth.Value;
-                if (ir > 0) rent += ir;
-                if (p.ClassId != PopClass.Worker) continue;
-                workerPop += p.Size;
-                double sub = p.SubsistenceBasisKind == SubsistenceBasisKind.Productivity ? p.SubsistenceShare : p.SubsistenceBasis; sub = PoliticalQuantities.Clamp01(sub);
-                double dep = p.Size * (1.0 - sub);
-                double fill = p.SupplyFill;
-                wage += dep; unmet += dep * (1.0 - fill); fillW += p.Size * fill;
-                double e = p.EarnedPerMonth.Value;
-                if (e > 0) workerEarned += e;
-            }
-        }
-        double wageShare = popSum > 1e-12 ? wage / popSum : 0, wageUnmet = popSum > 1e-12 ? unmet / popSum : 0;
-        double pie = rent + workerEarned, take = pie > 1e-12 ? rent / pie : 0;
-        return new IdeaBoard(wageShare, wageUnmet, take, ScoreDecline(w.ScoreStanding, scoreNow),
-            popSum > 1e-12 ? workerMilSum / popSum : 0, popSum > 1e-12 ? colonialPop / popSum : 0, popSum > 1e-12 ? milSum / popSum : 0,
-            workerPop > 1e-12 ? fillW / workerPop : double.NaN);
     }
 
     public static double Gate(Region r, Producer p) => Gate(r, p, r.Discovered);
@@ -229,14 +195,17 @@ public static class Discovery
         return PoliticalQuantities.Clamp01(best);
     }
 
-    public static void GoodGates(Region r, double[] into, int n, bool[]? known)
+    /// <summary><paramref name="gateOf"/>＝生産者の並びの順の <c>Gate(r, 生産者, known)</c> の値（呼び手が同じ <paramref name="known"/> で計算したもの）。null は中で計算する。</summary>
+    public static void GoodGates(Region r, double[] into, int n, bool[]? known, double[]? gateOf = null)
     {
         for (int g = 0; g < n; g++) into[g] = -1;
-        foreach (var pr in r.Producers)
+        var prs = r.Producers;
+        for (int pi = 0; pi < prs.Count; pi++)
         {
+            var pr = prs[pi];
             int g = pr.GoodId;
             if (g < 0 || g >= n || Unfound(pr)) continue;
-            double x = Gate(r, pr, known);
+            double x = gateOf is null ? Gate(r, pr, known) : gateOf[pi];
             if (x > into[g]) into[g] = x;
         }
         for (int g = 0; g < n; g++)
@@ -267,12 +236,11 @@ public static class Discovery
         private readonly double[]?[] _s;
         private readonly double[][] _x;
         private readonly double[][] _wt;
-        public double Freight { get; }
         public double[] Average { get; }
 
-        internal WorldMarket(World?[] worlds, double[]?[] smoothed, double[][] inst, double[][] weight, double freight)
+        internal WorldMarket(World?[] worlds, double[]?[] smoothed, double[][] inst, double[][] weight)
         {
-            _w = worlds; _s = smoothed; _x = inst; _wt = weight; Freight = freight;
+            _w = worlds; _s = smoothed; _x = inst; _wt = weight;
             int ng = Catalog.Goods.Length;
             var num = new double[ng]; var den = new double[ng];
             for (int i = 0; i < _s.Length; i++)
@@ -294,7 +262,7 @@ public static class Discovery
         {
             var x = new double[px.Length]; var wt = new double[px.Length];
             for (int g = 0; g < px.Length; g++) { x[g] = px[g] >= 0 ? px[g] : NoPrice; wt[g] = 1.0; }
-            return new WorldMarket([null], [px], [x], [wt], 1.0);
+            return new WorldMarket([null], [px], [x], [wt]);
         }
 
         internal double Landed(int g, World buyer, double duty, double[] km)
@@ -316,7 +284,7 @@ public static class Discovery
                         d = ReferenceEquals(seller, buyer) ? 0 : Geo.DistanceKm(buyer.Latitude, buyer.Longitude, seller.Latitude, seller.Longitude);
                         if (i < km.Length) km[i] = d;
                     }
-                    fac = 1.0 + c.TransportMargin * (1.0 + d / Diplomacy.DistanceNormKm) * Freight + duty;
+                    fac = 1.0 + c.TransportMargin * (1.0 + d / Diplomacy.DistanceNormKm) + duty;
                 }
                 else fac = 1.0;
                 num += wt * s[g] * fac; den += wt;
@@ -486,7 +454,7 @@ public static class Discovery
         }
         double workerMil = popSum > 1e-12 ? workerMilSum / popSum : 0, colonialShare = popSum > 1e-12 ? colonialPop / popSum : 0, popMil = popSum > 1e-12 ? milSum / popSum : 0;
         double crisis = double.NaN;
-        IdeaBoard board = c.SpreadNeedFascismDecline > 0 ? IdeaBoardOf(w, view?.ScoreNow) : default;
+        double decline = c.SpreadNeedFascismDecline > 0 ? ScoreDecline(w.ScoreStanding, view?.ScoreNow) : 0.0;   // (1578) 板の他の 7 欄は計器だけが読む＝Instruments.IdeaBoardOf へ移した
         double spreadLit = double.NaN;
         var reach = w.SpreadReach;
         for (int row = 0; row < nr; row++)
@@ -500,7 +468,7 @@ public static class Discovery
             bool spread = IsSpread(d.Field);
             var rp = rep[row];
             if (!spread && rp is null) continue;
-            double ratio = TechRatioOf(w, row, spread, engOn, c);
+            double ratio = 1.0;
             if (spread && c.SpreadLiteracyFull.Value > 0 && d.Decade > Catalog.DiscoveryBaseDecade)
             {
                 if (double.IsNaN(spreadLit)) spreadLit = PoliticalQuantities.AvgLiteracy(w, coreOnly: true);
@@ -508,7 +476,7 @@ public static class Discovery
             }
             if (spread)
             {
-                double sNeed = SpreadNeed(row, w, maxInd, workerMil, colonialShare, popMil, ref crisis, in board, c);
+                double sNeed = SpreadNeed(row, w, maxInd, workerMil, colonialShare, popMil, ref crisis, decline, c);
                 double hNeed = NeedHalf(d.Field, c);
                 int slot = SpreadSlot(row);
                 double xr = reach is not null && slot >= 0 && slot < reach.Length ? reach[slot] : 0;
@@ -536,7 +504,7 @@ public static class Discovery
             {
                 case DiscoveryField.Process:
                 case DiscoveryField.Product:
-                    if (d.Replaces == Catalog.LandFreight && double.IsNaN(railCost)) railCost = RailCostIndex(w, book, rp!, market?.Freight ?? 1.0);
+                    if (d.Replaces == Catalog.LandFreight && double.IsNaN(railCost)) railCost = RailCostIndex(w, book, rp!);
                     s = ReplacedStrength(row, rp!, book, dem, railCost, out double vRep, out double vCost);
                     if (ratioOut is not null && row < ratioOut.Length) ratioOut[row] = (vRep, vCost);
                     half = NeedHalf(d.Field, c);
@@ -654,12 +622,12 @@ public static class Discovery
         return res;
     }
 
-    internal static WorldMarket WorldPrices(IReadOnlyList<World> worlds, IReadOnlyList<(double[] Inst, double[] Sold)> obs, double freight = 1.0)
+    internal static WorldMarket WorldPrices(IReadOnlyList<World> worlds, IReadOnlyList<(double[] Inst, double[] Sold)> obs)
     {
         int n = System.Math.Min(worlds.Count, obs.Count);
         var ws = new World?[n]; var ss = new double[]?[n]; var xs = new double[n][]; var wts = new double[n][];
         for (int i = 0; i < n; i++) { ws[i] = worlds[i]; ss[i] = worlds[i].DiscoveryPrice; xs[i] = obs[i].Inst; wts[i] = obs[i].Sold; }
-        return new WorldMarket(ws, ss, xs, wts, freight);
+        return new WorldMarket(ws, ss, xs, wts);
     }
 
     private static double Saturate(double s, double half) => s > 0 && half > 0 ? TermMax * s / (s + half) : 0;
@@ -684,7 +652,7 @@ public static class Discovery
         }
         if (!(v > 0) || !(cost > 0)) return 0;
         double ratio = v / cost;
-        return ratio > 1.0 ? System.Math.Log(ratio) : 0;
+        return ratio > 1.0 ? DetMath.Log(ratio) : 0;
     }
 
     private sealed class PriceBook(double[] real, bool[] alive, WorldMarket? market, List<Producer>?[] recipes, double selfScale, World buyer, double duty)
@@ -737,14 +705,14 @@ public static class Discovery
         d.Field == DiscoveryField.Product && d.Replaces >= 0 && d.Good >= 0 && Catalog.RefPrices[d.Replaces] > 0
             ? Catalog.RefPrices[d.Good] / Catalog.RefPrices[d.Replaces] : 1.0).ToArray();
 
-    private static double RailCostIndex(World w, PriceBook book, Producer loco, double freight)
+    private static double RailCostIndex(World w, PriceBook book, Producer loco)
     {
         var c = w.Coef;
         double f = PoliticalQuantities.Clamp01(c.RailCostFraction);
         double pRail = book.Of(c.RailGoodId), pLoco = book.Cost(loco);
         if (!(pRail >= 0) || !(pLoco >= 0) || !(c.TransportCapPerUnit > 0)) return NoPrice;
         double capital = c.TransportDecay * (pRail + pLoco) / (2.0 * c.TransportCapPerUnit);
-        double horseUnit = c.TransportMargin * c.LandSeaCostRatio * (freight > 0 ? freight : 1.0) / Diplomacy.DistanceNormKm;
+        double horseUnit = c.TransportMargin * c.LandSeaCostRatio / Diplomacy.DistanceNormKm;
         double pot = 0, sum = 0;
         foreach (var r in w.Regions)
         {
@@ -771,8 +739,8 @@ public static class Discovery
         double e = c.PriceElasticity > 0 ? 1.0 / (2.0 * c.PriceElasticity) : 1.0;
         double served = LandFreightServed(w);
         if (!(served > 0)) return cap;
-        double p = System.Math.Pow(1.0 / served, e);
-        double lnCap = System.Math.Log(cap);
+        double p = DetMath.Pow(1.0 / served, e);
+        double lnCap = DetMath.Log(cap);
         return MarketFlow.SoftBandLn(p, 1.0, lnCap, lnCap, c.SoftBandSharpness);
     }
 
@@ -825,7 +793,7 @@ public static class Discovery
             if (ro is not null) Instruments.DiscoveryEvent(w, row, terms[row], ro[row]);
             if (eo is not null && !double.IsNaN(eo[row])) Instruments.EngineerRow("E", w, row, eo[row], terms[row].Tech, false, terms[row].Need, ro![row]);
             if (eo is not null && !double.IsNaN(eo[row])) Instruments.ClockOpened(w, row, eo[row], view?.WorldAdvLabor ?? double.NaN);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name ?? w.Region.Name}が{Catalog.Discoveries[row].Name}を発見");
+            w.LogAdd(EventForm.Discovered, w.Year, [EventRef.ActorOf(w)], Catalog.Discoveries[row].Name);
         }
         if (book is not null && dem is not null)
             foreach (var r in w.Regions)
@@ -834,10 +802,8 @@ public static class Discovery
                 foreach (var p in r.Producers)
                 {
                     if (!Unfound(p)) continue;
-                    double[]? po = insOn ? new double[3] : null;
-                    var tm = SiteTerms(w, r, p, c, book, dem, po);
+                    var tm = SiteTerms(w, r, p, c, book, dem, null);
                     if (!(tm.Score >= GateScore)) continue;
-                    if (po is not null) Instruments.SiteOpened(w, r, p, tm, po);
                     OpenSite(w, r, p, c);
                 }
             }
@@ -876,28 +842,10 @@ public static class Discovery
         }
     }
 
-    internal static double TechRatioOf(World w, int row, bool spread, bool engOn, Coefficients c)
-    {
-        double ratio = 1.0;
-        if (!spread && !engOn)
-        {
-            double diff = Difficulty(row, c);
-            ratio = !(diff > 0) ? 1.0 : w.TechLevel / diff;
-            ratio = PoliticalQuantities.Clamp01(ratio);
-        }
-        return ratio;
-    }
-
     private static Terms SiteTerms(World w, Region r, Producer p, Coefficients c, PriceBook book, double[] dem, double[]? partsOut)
     {
         var site = Catalog.Sites[p.SiteRow];
         double ratio = 1.0;
-        if (!(c.DiscoveryEngineerHalfPerMonth > 0))
-        {
-            double diff = DifficultyOf(site.Decade, c);
-            ratio = !(diff > 0) ? 1.0 : w.TechLevel / diff;
-            ratio = PoliticalQuantities.Clamp01(ratio);
-        }
         double people = 0;
         foreach (var q in r.Pops)
         {
@@ -917,7 +865,7 @@ public static class Discovery
         if (used)
         {
             double x = v > 0 && cost > 0 ? v / cost : 0;
-            s = x > 1.0 ? System.Math.Log(x) : 0;
+            s = x > 1.0 ? DetMath.Log(x) : 0;
         }
         if (partsOut is { Length: >= 3 }) { partsOut[0] = people; partsOut[1] = v; partsOut[2] = cost; }
         return new Terms(TermMax * ratio * thick, Saturate(s, c.DiscoveryNeedHalfSite), 0);
@@ -928,7 +876,7 @@ public static class Discovery
     {
         var site = Catalog.Sites[p.SiteRow];
         p.SiteFound = true;
-        string gname = Catalog.Goods[site.Good].Name, who = w.SelfPower?.Name ?? w.Region.Name;
+        string gname = Catalog.Goods[site.Good].Name;
         double siteCostDiv = System.Array.IndexOf(r.Resources, p.GoodId) < 0 ? Simulation.ResourceEndowment(p.GoodId) * c.ResourceEndowmentScale : 1.0;
         if (site.Kind == Catalog.SiteKind.Deposit)
         {
@@ -936,8 +884,8 @@ public static class Discovery
             if (p.Scale < 1.0) p.Scale = 1.0;
             if (r.MineralDepositInitial > 0)
                 r.MineralDeposit += c.BonanzaDepositYears * r.MineralDepositInitial / System.Math.Max(1e-9, c.DepositYearsAtBirth);
-            w.LogAdd($"{w.Year} {r.Name}で{gname}の大鉱脈が見つかった（{who}）");
+            w.LogAdd(EventForm.Bonanza, w.Year, [EventRef.Place(r), EventRef.ActorOf(w)], gname);
         }
-        else { Simulation.DivideCostByEndowment(p, siteCostDiv, c); w.LogAdd($"{w.Year} {r.Name}で{gname}の植林が始まった（{who}）"); }
+        else { Simulation.DivideCostByEndowment(p, siteCostDiv, c); w.LogAdd(EventForm.Plantation, w.Year, [EventRef.Place(r), EventRef.ActorOf(w)], gname); }
     }
 }

@@ -1,0 +1,471 @@
+# paper_vd base=D:/PoB_work/keep_1528/base_ins arm=E:/PoB_work/m1533e_work/out_M_10/ins seeds=1..10
+seed	side	group	n	earlyFloor20q	floorRegionYears	lastDepFracMean	lastDep<0.1	reachedKnee	prodAg	prodAu	mintAg	mintAu
+1	base	open	306	3	36558	0.00052317	306	306	1.60263e+07	7.10262e+06	2.96204e+07	3.15917e+06
+1	base	later	31	1	220	0.787886	3	5	329109	2.06261e+06	601875	5.53314e+06
+1	base	never	0	0	0	nan	0	0	0	0	0	0
+1	arm	open	306	4	36732	0.000533114	305	306	1.72441e+07	7.45339e+06	3.42297e+07	4.18447e+06
+1	arm	later	31	0	315	0.709575	3	7	1.72194e+06	534518	3.74171e+06	1.05547e+06
+1	arm	never	0	0	0	nan	0	0	0	0	0	0
+1	base_minecap	totOut=6.03852e+07	y1850:out=311016,floorShare=0.8853,gradeLt1Share=0.9848,depFracW=0.02524	y1900:out=432417,floorShare=0.9832,gradeLt1Share=0.9929,depFracW=0.006829	y1949:out=643347,floorShare=0.9554,gradeLt1Share=0.9779,depFracW=0.02733
+1	arm_minecap	totOut=6.57995e+07	y1850:out=513539,floorShare=0.6642,gradeLt1Share=0.9738,depFracW=0.08702	y1900:out=452383,floorShare=0.9611,gradeLt1Share=0.9731,depFracW=0.02506	y1949:out=496949,floorShare=0.938,gradeLt1Share=0.9529,depFracW=0.04196
+2	base	open	305	3	37175	0.000979301	304	305	1.51898e+07	6.49999e+06	2.80959e+07	1.86188e+06
+2	base	later	32	2	541	0.467105	11	17	1.00747e+06	532879	1.95262e+06	952674
+2	base	never	0	0	0	nan	0	0	0	0	0	0
+2	arm	open	305	1	37580	0.000657507	304	305	1.59269e+07	6.6529e+06	2.96695e+07	1.70454e+06
+2	arm	later	32	2	329	0.647545	4	11	730007	861252	1.19551e+06	1.78059e+06
+2	arm	never	0	0	0	nan	0	0	0	0	0	0
+2	base_minecap	totOut=6.62728e+07	y1850:out=421073,floorShare=0.9362,gradeLt1Share=0.9585,depFracW=0.03762	y1900:out=499069,floorShare=0.9678,gradeLt1Share=0.981,depFracW=0.01693	y1949:out=447483,floorShare=0.9836,gradeLt1Share=0.9971,depFracW=0.005457
+2	arm_minecap	totOut=6.75249e+07	y1850:out=485663,floorShare=0.8334,gradeLt1Share=0.9625,depFracW=0.04809	y1900:out=557826,floorShare=0.9672,gradeLt1Share=0.9713,depFracW=0.02249	y1949:out=431931,floorShare=0.9428,gradeLt1Share=0.9646,depFracW=0.0377
+3	base	open	300	3	36085	0.000479993	300	300	1.5007e+07	6.22731e+06	2.85356e+07	1.79914e+06
+3	base	later	37	6	1100	0.448752	12	19	1.90938e+06	907977	4.13642e+06	1.74141e+06
+3	base	never	0	0	0	nan	0	0	0	0	0	0
+3	arm	open	300	2	36811	0	300	300	1.24834e+07	6.68938e+06	2.0791e+07	1.96301e+06
+3	arm	later	37	5	1087	0.461144	11	22	960564	972667	1.40067e+06	2.08555e+06
+3	arm	never	0	0	0	nan	0	0	0	0	0	0
+3	base_minecap	totOut=7.33941e+07	y1850:out=367619,floorShare=0.9377,gradeLt1Share=0.9666,depFracW=0.03129	y1900:out=505817,floorShare=0.9557,gradeLt1Share=0.9778,depFracW=0.02425	y1949:out=692989,floorShare=0.9708,gradeLt1Share=0.9928,depFracW=0.009245
+3	arm_minecap	totOut=7.13405e+07	y1850:out=457732,floorShare=0.9098,gradeLt1Share=0.9555,depFracW=0.04246	y1900:out=552713,floorShare=0.9618,gradeLt1Share=0.9723,depFracW=0.0239	y1949:out=502934,floorShare=0.9541,gradeLt1Share=0.9805,depFracW=0.02322
+4	base	open	304	3	36833	0.00271738	301	304	1.57968e+07	6.99469e+06	3.0774e+07	2.6146e+06
+4	base	later	33	3	522	0.461974	9	19	1.34427e+06	344515	2.69055e+06	303440
+4	base	never	0	0	0	nan	0	0	0	0	0	0
+4	arm	open	304	2	37031	0.00389767	302	303	1.37563e+07	5.94762e+06	2.52224e+07	1.57208e+06
+4	arm	later	33	3	460	0.402171	8	21	1.12256e+06	1.01035e+06	2.28325e+06	2.09359e+06
+4	arm	never	0	0	0	nan	0	0	0	0	0	0
+4	base_minecap	totOut=6.68076e+07	y1850:out=390859,floorShare=0.9389,gradeLt1Share=0.9628,depFracW=0.03297	y1900:out=469152,floorShare=0.9664,gradeLt1Share=0.9796,depFracW=0.02513	y1949:out=467425,floorShare=0.9483,gradeLt1Share=0.9886,depFracW=0.0177
+4	arm_minecap	totOut=7.04091e+07	y1850:out=440195,floorShare=0.8852,gradeLt1Share=0.9567,depFracW=0.04445	y1900:out=592095,floorShare=0.9551,gradeLt1Share=0.9681,depFracW=0.02372	y1949:out=382503,floorShare=0.9551,gradeLt1Share=0.9898,depFracW=0.01496
+5	base	open	304	2	37098	0.00133132	303	304	1.31589e+07	6.26575e+06	2.27967e+07	1.73442e+06
+5	base	later	33	3	926	0.496311	13	14	1.0703e+06	358332	2.15726e+06	469454
+5	base	never	0	0	0	nan	0	0	0	0	0	0
+5	arm	open	304	2	37438	0.000839781	302	304	1.3311e+07	7.66231e+06	2.2335e+07	4.96148e+06
+5	arm	later	33	1	649	0.478979	7	17	1.1053e+06	665987	1.88154e+06	894609
+5	arm	never	0	0	0	nan	0	0	0	0	0	0
+5	base_minecap	totOut=7.67569e+07	y1850:out=481688,floorShare=0.9382,gradeLt1Share=0.9534,depFracW=0.04295	y1900:out=630111,floorShare=0.9815,gradeLt1Share=0.9941,depFracW=0.007181	y1949:out=486253,floorShare=0.9771,gradeLt1Share=0.9813,depFracW=0.01546
+5	arm_minecap	totOut=7.00354e+07	y1850:out=465041,floorShare=0.9092,gradeLt1Share=0.9641,depFracW=0.04038	y1900:out=524992,floorShare=0.9691,gradeLt1Share=0.9765,depFracW=0.02174	y1949:out=410871,floorShare=0.9536,gradeLt1Share=0.9788,depFracW=0.02146
+6	base	open	303	4	37211	0.00169146	302	303	1.397e+07	7.3689e+06	2.49e+07	4.38518e+06
+6	base	later	34	3	796	0.394421	13	19	1.12443e+06	1.41324e+06	2.2269e+06	3.57352e+06
+6	base	never	0	0	0	nan	0	0	0	0	0	0
+6	arm	open	303	3	37134	0.000238263	303	303	1.44976e+07	6.74518e+06	2.64359e+07	2.64644e+06
+6	arm	later	34	2	676	0.497362	7	15	1.34827e+06	990668	2.53085e+06	2.11301e+06
+6	arm	never	0	0	0	nan	0	0	0	0	0	0
+6	base_minecap	totOut=6.70166e+07	y1850:out=460573,floorShare=0.9247,gradeLt1Share=0.9507,depFracW=0.0515	y1900:out=520592,floorShare=0.9639,gradeLt1Share=0.9825,depFracW=0.01806	y1949:out=381226,floorShare=0.976,gradeLt1Share=0.9958,depFracW=0.007699
+6	arm_minecap	totOut=6.65599e+07	y1850:out=433498,floorShare=0.8788,gradeLt1Share=0.9433,depFracW=0.06343	y1900:out=473754,floorShare=0.9643,gradeLt1Share=0.9721,depFracW=0.02065	y1949:out=379484,floorShare=0.9397,gradeLt1Share=0.9667,depFracW=0.03235
+7	base	open	305	4	35879	0.00706684	300	303	1.88321e+07	7.01003e+06	3.94569e+07	3.59093e+06
+7	base	later	32	2	456	0.760742	4	8	1.29873e+06	405406	2.72996e+06	760432
+7	base	never	0	0	0	nan	0	0	0	0	0	0
+7	arm	open	305	2	35625	0.00634055	300	303	3.60379e+07	5.66563e+06	9.23602e+07	2.49066e+06
+7	arm	later	4	1	394	0	4	4	70454.3	393235	93832.1	1.11544e+06
+7	arm	never	0	0	0	nan	0	0	0	0	0	0
+7	base_minecap	totOut=6.82793e+07	y1850:out=291828,floorShare=0.9257,gradeLt1Share=0.9886,depFracW=0.02679	y1900:out=561734,floorShare=0.9938,gradeLt1Share=0.9949,depFracW=0.004749	y1949:out=729886,floorShare=0.9691,gradeLt1Share=0.991,depFracW=0.01547
+7	arm_minecap	totOut=4.76284e+07	y1850:out=276463,floorShare=0.6281,gradeLt1Share=0.9709,depFracW=0.06049	y1900:out=364934,floorShare=0.9634,gradeLt1Share=1,depFracW=0.01183	y1949:out=253004,floorShare=1,gradeLt1Share=1,depFracW=9.241e-07
+8	base	open	303	6	37154	0.000658719	302	303	1.48033e+07	6.34823e+06	2.71158e+07	1.38309e+06
+8	base	later	34	4	904	0.53446	11	14	1.11862e+06	450718	2.02537e+06	560463
+8	base	never	0	0	0	nan	0	0	0	0	0	0
+8	arm	open	303	1	37068	0	303	303	1.59111e+07	7.25329e+06	3.04182e+07	3.49671e+06
+8	arm	later	34	3	804	0.332599	12	24	2.41454e+06	570473	5.34953e+06	708170
+8	arm	never	0	0	0	nan	0	0	0	0	0	0
+8	base_minecap	totOut=9.10181e+07	y1850:out=698591,floorShare=0.9754,gradeLt1Share=0.9881,depFracW=0.01238	y1900:out=669494,floorShare=0.9608,gradeLt1Share=0.9909,depFracW=0.01605	y1949:out=677835,floorShare=0.9837,gradeLt1Share=0.9865,depFracW=0.008964
+8	arm_minecap	totOut=7.01213e+07	y1850:out=436968,floorShare=0.7983,gradeLt1Share=0.9598,depFracW=0.06225	y1900:out=529558,floorShare=0.9587,gradeLt1Share=0.9629,depFracW=0.02977	y1949:out=503496,floorShare=0.9499,gradeLt1Share=0.981,depFracW=0.02243
+9	base	open	301	4	36125	0.00165395	300	301	1.70859e+07	6.27772e+06	3.42756e+07	2.01138e+06
+9	base	later	36	5	1083	0.395945	13	21	802172	440664	1.35613e+06	398420
+9	base	never	0	0	0	nan	0	0	0	0	0	0
+9	arm	open	301	2	35566	0.00345331	300	300	1.98438e+07	6.69999e+06	4.03502e+07	1.31144e+06
+9	arm	later	8	1	1103	0	8	8	44970.6	246748	47485.8	632795
+9	arm	never	0	0	0	nan	0	0	0	0	0	0
+9	base_minecap	totOut=6.85932e+07	y1850:out=483533,floorShare=0.9389,gradeLt1Share=0.9609,depFracW=0.03975	y1900:out=522964,floorShare=0.964,gradeLt1Share=0.9896,depFracW=0.01704	y1949:out=453694,floorShare=0.9792,gradeLt1Share=0.9932,depFracW=0.007924
+9	arm_minecap	totOut=4.71064e+07	y1850:out=278080,floorShare=0.6899,gradeLt1Share=0.9746,depFracW=0.04412	y1900:out=313600,floorShare=0.9849,gradeLt1Share=0.999,depFracW=0.00193	y1949:out=330617,floorShare=1,gradeLt1Share=1,depFracW=5.647e-08
+10	base	open	302	4	37008	0	302	302	1.51612e+07	6.66871e+06	2.88914e+07	2.88148e+06
+10	base	later	35	6	1197	0.364557	17	21	908296	1.74937e+06	1.52599e+06	4.31375e+06
+10	base	never	0	0	0	nan	0	0	0	0	0	0
+10	arm	open	302	2	35112	0.00443034	300	301	3.45849e+07	6.11033e+06	8.59229e+07	2.04749e+06
+10	arm	later	7	1	834	0	7	7	77640.8	81267.5	125435	205575
+10	arm	never	0	0	0	nan	0	0	0	0	0	0
+10	base_minecap	totOut=6.90279e+07	y1850:out=476683,floorShare=0.9415,gradeLt1Share=0.9684,depFracW=0.03253	y1900:out=544552,floorShare=0.9346,gradeLt1Share=0.9883,depFracW=0.02191	y1949:out=431398,floorShare=0.9819,gradeLt1Share=0.9932,depFracW=0.008322
+10	arm_minecap	totOut=4.43303e+07	y1850:out=260905,floorShare=0.7644,gradeLt1Share=0.9869,depFracW=0.04806	y1900:out=222198,floorShare=0.992,gradeLt1Share=1,depFracW=0.001218	y1949:out=373141,floorShare=0.9997,gradeLt1Share=0.9998,depFracW=0.0001629
+# 合計（種の和）
+TOTAL	all	lt1_1900	base=5.289e+06	arm=4.4761e+06	arm/base=0.8463
+TOTAL	all	lt1_1949	base=5.35331e+06	arm=3.98153e+06	arm/base=0.7438
+TOTAL	all	mineOut	base=7.07552e+08	arm=6.20856e+08	arm/base=0.8775
+TOTAL	all	out1900	base=5.3559e+06	arm=4.58405e+06	arm/base=0.8559
+TOTAL	all	out1949	base=5.41154e+06	arm=4.06493e+06	arm/base=0.7512
+TOTAL	later	agp	base=1.09128e+07	arm=9.59625e+06	arm/base=0.8794
+TOTAL	later	agq	base=2.14031e+07	arm=1.86498e+07	arm/base=0.8714
+TOTAL	later	aup	base=8.6657e+06	arm=6.32717e+06	arm/base=0.7301
+TOTAL	later	auq	base=1.86067e+07	arm=1.26848e+07	arm/base=0.6817
+TOTAL	later	early	base=35	arm=19	arm/base=0.5429
+TOTAL	later	flooryr	base=7745	arm=6651	arm/base=0.8587
+TOTAL	later	knee	base=157	arm=136	arm/base=0.8662
+TOTAL	later	low	base=106	arm=71	arm/base=0.6698
+TOTAL	later	n	base=337	arm=253	arm/base=0.7507
+TOTAL	never	agp	base=0	arm=0	arm/base=nan
+TOTAL	never	agq	base=0	arm=0	arm/base=nan
+TOTAL	never	aup	base=0	arm=0	arm/base=nan
+TOTAL	never	auq	base=0	arm=0	arm/base=nan
+TOTAL	never	early	base=0	arm=0	arm/base=nan
+TOTAL	never	flooryr	base=0	arm=0	arm/base=nan
+TOTAL	never	knee	base=0	arm=0	arm/base=nan
+TOTAL	never	low	base=0	arm=0	arm/base=nan
+TOTAL	never	n	base=0	arm=0	arm/base=nan
+TOTAL	open	agp	base=1.55031e+08	arm=1.93597e+08	arm/base=1.249
+TOTAL	open	agq	base=2.94462e+08	arm=4.07735e+08	arm/base=1.385
+TOTAL	open	aup	base=6.6764e+07	arm=6.688e+07	arm/base=1.002
+TOTAL	open	auq	base=2.54213e+07	arm=2.63783e+07	arm/base=1.038
+TOTAL	open	early	base=36	arm=21	arm/base=0.5833
+TOTAL	open	flooryr	base=367126	arm=366097	arm/base=0.9972
+TOTAL	open	knee	base=3031	arm=3028	arm/base=0.999
+TOTAL	open	low	base=3020	arm=3019	arm/base=0.9997
+TOTAL	open	n	base=3033	arm=3033	arm/base=1
+GRADELT1	base	1900	share=0.9875
+GRADELT1	base	1949	share=0.9892
+GRADELT1	arm	1900	share=0.9765
+GRADELT1	arm	1949	share=0.9795
+R4Y	base	Ag1850=827528	Ag1900=863146	Ag1940=723534	Au1850=468305	Au1900=510585	Au1940=579212	Ag1900/1850=1.043	Ag1940/1900=0.8383	Au1900/1850=1.09	Au1940/1900=1.134
+R4Y	arm	Ag1850=1.17326e+06	Ag1900=1.05928e+06	Ag1940=1.45222e+06	Au1850=540609	Au1900=434836	Au1940=492131	Ag1900/1850=0.9029	Ag1940/1900=1.371	Au1900/1850=0.8043	Au1940/1900=1.132
+K	open	n=3033	k>1:1516	k<1:1517	k=1:0	min=0.003988	median=1	max=7.454	fBase0=0
+K	later	n=34	k>1:22	k<1:12	k=1:0	min=0.02369	median=6.061	max=17.79	fBase0=0	推定
+KOUT	captureQuarterMismatch=219	capturedOneSideOnly=84
+KTOP	8	カナダ	later	k=17.7895
+KTOP	3	カナダ	later	k=11.1884
+KTOP	5	パース	later	k=10.7923
+KTOP	9	ジャマイカ	later	k=7.84644
+KTOP	3	ジャマイカ	open	k=7.45435
+KTOP	3	パース	open	k=7.03976
+KTOP	9	カナダ	later	k=7.01615
+KTOP	9	バンクーバー	open	k=7.01264
+KTOP	9	アデレード	open	k=7.01179
+KTOP	2	フォートウィリアム	open	k=7.00934
+LATER	1	ポンディシェリ	capYear=1783	baseFloorYear=1788	armFloorYear=1792	k=6.06061
+LATER	1	琉球	capYear=1784	baseFloorYear=1919	armFloorYear=1928	k=0.736985
+LATER	1	オーストラリア	capYear=1799	baseFloorYear=none	armFloorYear=1815	k=nan
+LATER	1	マレー	capYear=1799	baseFloorYear=1923	armFloorYear=none	k=nan
+LATER	1	ポートモレスビー	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	トンブクトゥ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	シンゲッティ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ムルズク	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	タマンラセット	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	アベシェ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ドンゴラ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	センナール	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ファショダ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ボルネオ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	パナマ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	アクモラ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ヤウンデ	capYear=1912	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	アルタ=カリフォルニア	capYear=1913	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	バンダアチェ	capYear=1913	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ウォルビスベイ	capYear=1913	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	南アフリカ	capYear=1914	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	マノクワリ	capYear=1914	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ダーバン	capYear=1914	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	カンパラ	capYear=1914	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ソルトレークシティ	capYear=1914	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ウジジ	capYear=1914	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	クルマン	capYear=1915	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	キサンガニ	capYear=1915	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ブラワヨ	capYear=1915	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	オークランド	capYear=1916	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	1	ダニーデン	capYear=1916	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	琉球	capYear=1784	baseFloorYear=1926	armFloorYear=1900	k=0.733458
+LATER	2	カナダ	capYear=1790	baseFloorYear=1791	armFloorYear=1795	k=nan
+LATER	2	オーストラリア	capYear=1794	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ボルネオ	capYear=1799	baseFloorYear=1940	armFloorYear=none	k=nan
+LATER	2	ポートモレスビー	capYear=1804	baseFloorYear=1918	armFloorYear=none	k=nan
+LATER	2	マノクワリ	capYear=1804	baseFloorYear=1926	armFloorYear=none	k=nan
+LATER	2	マレー	capYear=1804	baseFloorYear=1939	armFloorYear=none	k=nan
+LATER	2	アクモラ	capYear=1805	baseFloorYear=1896	armFloorYear=none	k=nan
+LATER	2	バンダアチェ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ドンゴラ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	センナール	capYear=1805	baseFloorYear=1938	armFloorYear=none	k=nan
+LATER	2	ファショダ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	オークランド	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ダニーデン	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	アルタ=カリフォルニア	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ソルトレークシティ	capYear=1808	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	カンパラ	capYear=1809	baseFloorYear=1928	armFloorYear=none	k=nan
+LATER	2	ウジジ	capYear=1809	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	トンブクトゥ	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	シンゲッティ	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ムルズク	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	タマンラセット	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	アベシェ	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	キサンガニ	capYear=1811	baseFloorYear=1888	armFloorYear=none	k=nan
+LATER	2	ブラワヨ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	パナマ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	南アフリカ	capYear=1812	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ダーバン	capYear=1812	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	クルマン	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ウォルビスベイ	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	ヤウンデ	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	2	マルティニーク	capYear=1819	baseFloorYear=1819	armFloorYear=1826	k=nan
+LATER	3	マスカリン諸島	capYear=1783	baseFloorYear=1791	armFloorYear=1795	k=6.06061
+LATER	3	ポンディシェリ	capYear=1783	baseFloorYear=1788	armFloorYear=1790	k=6.06061
+LATER	3	カナダ	capYear=1783	baseFloorYear=1784	armFloorYear=1784	k=11.1884
+LATER	3	琉球	capYear=1784	baseFloorYear=1945	armFloorYear=1894	k=0.727289
+LATER	3	小アンティル	capYear=1792	baseFloorYear=1793	armFloorYear=1792	k=nan
+LATER	3	オーストラリア	capYear=1793	baseFloorYear=1934	armFloorYear=none	k=nan
+LATER	3	ポートモレスビー	capYear=1798	baseFloorYear=1945	armFloorYear=none	k=nan
+LATER	3	マノクワリ	capYear=1798	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	マレー	capYear=1801	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	アクモラ	capYear=1801	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ボルネオ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	バンダアチェ	capYear=1802	baseFloorYear=none	armFloorYear=1941	k=nan
+LATER	3	トンブクトゥ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	シンゲッティ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ムルズク	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	タマンラセット	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	アベシェ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ドンゴラ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	センナール	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ファショダ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	カンパラ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	アルタ=カリフォルニア	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	オークランド	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ダニーデン	capYear=1805	baseFloorYear=none	armFloorYear=1947	k=nan
+LATER	3	ソルトレークシティ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ウジジ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	キサンガニ	capYear=1806	baseFloorYear=1902	armFloorYear=none	k=nan
+LATER	3	ブラワヨ	capYear=1806	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	南アフリカ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ダーバン	capYear=1808	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	クルマン	capYear=1809	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	パナマ	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ヤウンデ	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	ウォルビスベイ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	3	マルティニーク	capYear=1821	baseFloorYear=1822	armFloorYear=1823	k=nan
+LATER	3	南部サン=ドマング	capYear=1822	baseFloorYear=1823	armFloorYear=1823	k=nan
+LATER	3	北部サン=ドマング	capYear=1822	baseFloorYear=1823	armFloorYear=1824	k=nan
+LATER	4	琉球	capYear=1784	baseFloorYear=1938	armFloorYear=1916	k=0.727804
+LATER	4	カナダ	capYear=1791	baseFloorYear=1793	armFloorYear=1795	k=nan
+LATER	4	オーストラリア	capYear=1793	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ボルネオ	capYear=1796	baseFloorYear=1914	armFloorYear=1949	k=nan
+LATER	4	ポートモレスビー	capYear=1801	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	マノクワリ	capYear=1801	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	マレー	capYear=1801	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	アクモラ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ドンゴラ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	センナール	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ファショダ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	バンダアチェ	capYear=1802	baseFloorYear=none	armFloorYear=1948	k=nan
+LATER	4	オークランド	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ダニーデン	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	アルタ=カリフォルニア	capYear=1805	baseFloorYear=none	armFloorYear=1948	k=nan
+LATER	4	ソルトレークシティ	capYear=1806	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	カンパラ	capYear=1806	baseFloorYear=1945	armFloorYear=none	k=nan
+LATER	4	トンブクトゥ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	シンゲッティ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ムルズク	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	タマンラセット	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	アベシェ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ウジジ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	キサンガニ	capYear=1807	baseFloorYear=1898	armFloorYear=none	k=nan
+LATER	4	ブラワヨ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	南アフリカ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	パナマ	capYear=1812	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ダーバン	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	クルマン	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ウォルビスベイ	capYear=1814	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	ヤウンデ	capYear=1814	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	4	マルティニーク	capYear=1817	baseFloorYear=1818	armFloorYear=1818	k=nan
+LATER	4	南部サン=ドマング	capYear=1822	baseFloorYear=1822	armFloorYear=1816	k=nan
+LATER	5	パース	capYear=1783	baseFloorYear=1787	armFloorYear=1794	k=10.7923
+LATER	5	ポンディシェリ	capYear=1784	baseFloorYear=1789	armFloorYear=1791	k=6.37687
+LATER	5	琉球	capYear=1784	baseFloorYear=1932	armFloorYear=1941	k=0.720734
+LATER	5	カナダ	capYear=1789	baseFloorYear=1790	armFloorYear=1794	k=nan
+LATER	5	ポートモレスビー	capYear=1799	baseFloorYear=1892	armFloorYear=none	k=nan
+LATER	5	マノクワリ	capYear=1799	baseFloorYear=1919	armFloorYear=none	k=nan
+LATER	5	オーストラリア	capYear=1799	baseFloorYear=1801	armFloorYear=1803	k=nan
+LATER	5	マレー	capYear=1804	baseFloorYear=1908	armFloorYear=none	k=nan
+LATER	5	アクモラ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ドンゴラ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	センナール	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ファショダ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ボルネオ	capYear=1804	baseFloorYear=1878	armFloorYear=none	k=nan
+LATER	5	トンブクトゥ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	シンゲッティ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ムルズク	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	タマンラセット	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	アベシェ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	バンダアチェ	capYear=1805	baseFloorYear=1924	armFloorYear=none	k=nan
+LATER	5	オークランド	capYear=1806	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ダニーデン	capYear=1806	baseFloorYear=none	armFloorYear=1928	k=nan
+LATER	5	カンパラ	capYear=1806	baseFloorYear=1931	armFloorYear=none	k=nan
+LATER	5	アルタ=カリフォルニア	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ウジジ	capYear=1807	baseFloorYear=1923	armFloorYear=none	k=nan
+LATER	5	ソルトレークシティ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	キサンガニ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ブラワヨ	capYear=1808	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	南アフリカ	capYear=1808	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	パナマ	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ダーバン	capYear=1810	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	クルマン	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ウォルビスベイ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	5	ヤウンデ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ポンディシェリ	capYear=1783	baseFloorYear=1787	armFloorYear=1789	k=6.4126
+LATER	6	セネガル	capYear=1783	baseFloorYear=1794	armFloorYear=1800	k=6.06061
+LATER	6	琉球	capYear=1784	baseFloorYear=1921	armFloorYear=1910	k=0.743977
+LATER	6	ジャマイカ	capYear=1793	baseFloorYear=1795	armFloorYear=1796	k=nan
+LATER	6	オーストラリア	capYear=1793	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	小アンティル	capYear=1794	baseFloorYear=1794	armFloorYear=1789	k=nan
+LATER	6	ボルネオ	capYear=1798	baseFloorYear=1925	armFloorYear=none	k=nan
+LATER	6	マレー	capYear=1799	baseFloorYear=1912	armFloorYear=none	k=nan
+LATER	6	アクモラ	capYear=1799	baseFloorYear=1948	armFloorYear=none	k=nan
+LATER	6	ポートモレスビー	capYear=1799	baseFloorYear=1925	armFloorYear=none	k=nan
+LATER	6	マノクワリ	capYear=1799	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ドンゴラ	capYear=1800	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	センナール	capYear=1800	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ファショダ	capYear=1800	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	バンダアチェ	capYear=1801	baseFloorYear=1948	armFloorYear=none	k=nan
+LATER	6	オークランド	capYear=1801	baseFloorYear=none	armFloorYear=none	k=0.379791
+LATER	6	ダニーデン	capYear=1801	baseFloorYear=none	armFloorYear=1940	k=0.023688
+LATER	6	アルタ=カリフォルニア	capYear=1802	baseFloorYear=none	armFloorYear=none	k=1.03598
+LATER	6	ソルトレークシティ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	カンパラ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ウジジ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	キサンガニ	capYear=1804	baseFloorYear=1933	armFloorYear=none	k=nan
+LATER	6	トンブクトゥ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	シンゲッティ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ムルズク	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	タマンラセット	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	アベシェ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ブラワヨ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	南アフリカ	capYear=1805	baseFloorYear=1922	armFloorYear=none	k=nan
+LATER	6	パナマ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ダーバン	capYear=1806	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	クルマン	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	6	ヤウンデ	capYear=1808	baseFloorYear=none	armFloorYear=none	k=2.28915
+LATER	6	ウォルビスベイ	capYear=1809	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	琉球	capYear=1784	baseFloorYear=1943	armFloorYear=1947	k=0.704048
+LATER	7	カナダ	capYear=1789	baseFloorYear=1790	armFloorYear=1794	k=1.78455
+LATER	7	ジャマイカ	capYear=1789	baseFloorYear=1791	armFloorYear=1793	k=nan
+LATER	7	ポートモレスビー	capYear=1799	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	マノクワリ	capYear=1799	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	オーストラリア	capYear=1815	baseFloorYear=1820	armFloorYear=1872	k=nan
+LATER	7	マレー	capYear=1872	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	トンブクトゥ	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	シンゲッティ	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ムルズク	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	タマンラセット	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	アベシェ	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ドンゴラ	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	センナール	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ファショダ	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	アクモラ	capYear=1873	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	カンパラ	capYear=1874	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ウジジ	capYear=1874	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	バンダアチェ	capYear=1874	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ボルネオ	capYear=1875	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	オークランド	capYear=1879	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ダニーデン	capYear=1879	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	アルタ=カリフォルニア	capYear=1879	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ヤウンデ	capYear=1880	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ソルトレークシティ	capYear=1882	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ウォルビスベイ	capYear=1882	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	キサンガニ	capYear=1888	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ブラワヨ	capYear=1889	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	南アフリカ	capYear=1891	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	ダーバン	capYear=1893	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	クルマン	capYear=1896	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	7	パナマ	capYear=1896	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	エドモントン	capYear=1783	baseFloorYear=1806	armFloorYear=1803	k=6.94349
+LATER	8	琉球	capYear=1784	baseFloorYear=1922	armFloorYear=1892	k=0.732021
+LATER	8	カナダ	capYear=1789	baseFloorYear=1792	armFloorYear=1794	k=17.7895
+LATER	8	ポートモレスビー	capYear=1798	baseFloorYear=1894	armFloorYear=none	k=nan
+LATER	8	マノクワリ	capYear=1798	baseFloorYear=1939	armFloorYear=none	k=nan
+LATER	8	マレー	capYear=1798	baseFloorYear=1915	armFloorYear=none	k=nan
+LATER	8	オーストラリア	capYear=1801	baseFloorYear=1802	armFloorYear=1826	k=nan
+LATER	8	アクモラ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=2.77765
+LATER	8	トンブクトゥ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	シンゲッティ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	ムルズク	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	タマンラセット	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	アベシェ	capYear=1802	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	ドンゴラ	capYear=1803	baseFloorYear=none	armFloorYear=1937	k=nan
+LATER	8	センナール	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	ファショダ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	ボルネオ	capYear=1804	baseFloorYear=1894	armFloorYear=none	k=nan
+LATER	8	ヤウンデ	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	バンダアチェ	capYear=1805	baseFloorYear=1946	armFloorYear=1947	k=nan
+LATER	8	ウォルビスベイ	capYear=1806	baseFloorYear=none	armFloorYear=1936	k=nan
+LATER	8	アルタ=カリフォルニア	capYear=1808	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	カンパラ	capYear=1808	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	ソルトレークシティ	capYear=1809	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	オークランド	capYear=1812	baseFloorYear=none	armFloorYear=1946	k=nan
+LATER	8	ダニーデン	capYear=1812	baseFloorYear=none	armFloorYear=1929	k=nan
+LATER	8	ウジジ	capYear=1814	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	キサンガニ	capYear=1814	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	南部サン=ドマング	capYear=1815	baseFloorYear=1815	armFloorYear=1817	k=nan
+LATER	8	ブラワヨ	capYear=1815	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	パナマ	capYear=1815	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	南アフリカ	capYear=1816	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	ダーバン	capYear=1816	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	クルマン	capYear=1817	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	8	北部サン=ドマング	capYear=1820	baseFloorYear=1821	armFloorYear=1819	k=nan
+LATER	9	マルティニーク	capYear=1783	baseFloorYear=1785	armFloorYear=1788	k=6.44141
+LATER	9	マスカリン諸島	capYear=1783	baseFloorYear=1790	armFloorYear=1797	k=6.06061
+LATER	9	ポンディシェリ	capYear=1783	baseFloorYear=1787	armFloorYear=1789	k=6.38905
+LATER	9	南部サン=ドマング	capYear=1783	baseFloorYear=1788	armFloorYear=1789	k=6.06061
+LATER	9	琉球	capYear=1784	baseFloorYear=1913	armFloorYear=1941	k=0.727597
+LATER	9	カナダ	capYear=1788	baseFloorYear=1790	armFloorYear=1796	k=7.01615
+LATER	9	ジャマイカ	capYear=1788	baseFloorYear=1792	armFloorYear=1795	k=7.84644
+LATER	9	オーストラリア	capYear=1795	baseFloorYear=none	armFloorYear=1802	k=nan
+LATER	9	マレー	capYear=1797	baseFloorYear=1917	armFloorYear=none	k=nan
+LATER	9	アクモラ	capYear=1819	baseFloorYear=1932	armFloorYear=none	k=nan
+LATER	9	ポートモレスビー	capYear=1819	baseFloorYear=1947	armFloorYear=none	k=nan
+LATER	9	マノクワリ	capYear=1819	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ボルネオ	capYear=1820	baseFloorYear=1933	armFloorYear=none	k=nan
+LATER	9	ドンゴラ	capYear=1820	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	センナール	capYear=1820	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ファショダ	capYear=1820	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	バンダアチェ	capYear=1821	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	トンブクトゥ	capYear=1826	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	シンゲッティ	capYear=1826	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ムルズク	capYear=1826	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	タマンラセット	capYear=1826	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	アベシェ	capYear=1826	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	カンパラ	capYear=1826	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	オークランド	capYear=1827	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ダニーデン	capYear=1827	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	アルタ=カリフォルニア	capYear=1827	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ウジジ	capYear=1827	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	キサンガニ	capYear=1827	baseFloorYear=1943	armFloorYear=none	k=nan
+LATER	9	ブラワヨ	capYear=1827	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	南アフリカ	capYear=1829	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ソルトレークシティ	capYear=1832	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	パナマ	capYear=1832	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ダーバン	capYear=1834	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	クルマン	capYear=1839	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ヤウンデ	capYear=1839	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	9	ウォルビスベイ	capYear=1841	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	マスカリン諸島	capYear=1783	baseFloorYear=1787	armFloorYear=1791	k=6.43653
+LATER	10	南部サン=ドマング	capYear=1783	baseFloorYear=1788	armFloorYear=1789	k=6.06061
+LATER	10	琉球	capYear=1784	baseFloorYear=1919	armFloorYear=1940	k=0.715289
+LATER	10	カナダ	capYear=1791	baseFloorYear=1792	armFloorYear=1794	k=nan
+LATER	10	ジャマイカ	capYear=1793	baseFloorYear=1794	armFloorYear=1798	k=nan
+LATER	10	オーストラリア	capYear=1799	baseFloorYear=1800	armFloorYear=1813	k=nan
+LATER	10	マレー	capYear=1801	baseFloorYear=1917	armFloorYear=none	k=nan
+LATER	10	アクモラ	capYear=1801	baseFloorYear=1941	armFloorYear=none	k=nan
+LATER	10	ポートモレスビー	capYear=1801	baseFloorYear=1934	armFloorYear=none	k=nan
+LATER	10	マノクワリ	capYear=1801	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ドンゴラ	capYear=1803	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	センナール	capYear=1803	baseFloorYear=1937	armFloorYear=none	k=nan
+LATER	10	ファショダ	capYear=1803	baseFloorYear=1935	armFloorYear=none	k=nan
+LATER	10	ボルネオ	capYear=1803	baseFloorYear=1907	armFloorYear=none	k=nan
+LATER	10	バンダアチェ	capYear=1804	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	アルタ=カリフォルニア	capYear=1805	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	オークランド	capYear=1806	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ダニーデン	capYear=1806	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ソルトレークシティ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	カンパラ	capYear=1807	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ウジジ	capYear=1809	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	トンブクトゥ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	シンゲッティ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ムルズク	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	タマンラセット	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	アベシェ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ヤウンデ	capYear=1811	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	キサンガニ	capYear=1811	baseFloorYear=1881	armFloorYear=none	k=nan
+LATER	10	ブラワヨ	capYear=1812	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	南アフリカ	capYear=1812	baseFloorYear=1902	armFloorYear=none	k=nan
+LATER	10	パナマ	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ウォルビスベイ	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ダーバン	capYear=1813	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	クルマン	capYear=1814	baseFloorYear=none	armFloorYear=none	k=nan
+LATER	10	ポンディシェリ	capYear=1818	baseFloorYear=1819	armFloorYear=1891	k=nan

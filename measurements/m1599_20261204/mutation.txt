@@ -1,0 +1,9 @@
+(1599) c182ip 突然変異（使い捨ての木 D:/PoB_work/c182ip_work/mut・隔離ビルド c182ip_mutart）。足した門を 1 本ずつ外す。
+M1=InstrumentsCoup.cs CoupGate の Tg.Coup を外す／M2=InstrumentsRnd.cs RndFold の Tg.Rnd を外す／M3=ArrearsMonth の Tg.Arrears を外す（Wants も無し）／M4=WexitRow の Tg.Wexit を外す
+試験 2 本：CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected（Coup・Arrears・Rnd）・WexitRowKeepsNoStateWhenOnlyAnotherCedeTableIsSelected（Wexit）
+結果（各行＝赤の試験は 1 本・もう 1 本は緑）：
+M1 rc=1 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:
+M2 rc=1 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:
+M3 rc=1 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:
+M4 rc=1 失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:
+M1 赤＝Coup 試験（coupgate_s を選ばないのに CoupGate が行を組んだ）／M2 赤＝Coup/Rnd/Arrears 試験（Rnd の Assert.Null）／M3 赤＝同（Arrears の Assert.Null）／M4 赤＝Wexit 試験（WxStates）。元の木では 2 本とも緑（下の通し）

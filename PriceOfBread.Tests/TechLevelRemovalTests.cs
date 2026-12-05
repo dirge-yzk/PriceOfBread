@@ -9,53 +9,7 @@ namespace PriceOfBread.Tests;
 /// 段0（死んだ枝と計器・報告の〈技術〉の削除）で入れた。段1〜6 で読み手が減るたびに許可表を直す（増えたら赤・減ったら表を直す）。</summary>
 public class TechLevelRemovalTests
 {
-    // ---- T0c 読み手の許可表（ラチェット）-----------------------------------------------------------------------------
-    // SimCore と Runner の非コメント行（// 以降を除く）で、World の技術水準（TechLevel・WorldTechLevel）を読む・書く行の数のファイル別の許可表。
-    // 段0 の後に残るのは 挙動に関わる読み手（段1〜5）と書き手（段6）と、旧の枝（D2・段6）と画面（Display・段6）。
-    // 増えたら赤＝新しい読み手を足さない（盤面の量か発見を読む）。減らしたときは表を直す（減ったも赤＝表が嘘にならない）。段6 の後は空。
-    private static readonly Regex Words = new(@"\b(World)?TechLevel\b", RegexOptions.Compiled);
-
-    private static readonly (string Dir, string File, int Lines)[] Allowed =
-    [
-        ("PriceOfBread.SimCore", "BilateralMarket.cs", 1),   // (843) c68ui：ArmyShape.cs・Diplomacy.cs・DiscoveryTables.cs・FiscalTables.cs・Megaprojects.cs（3→0）・PlayHarness.cs の行は段6 の旗の焼き込みで技術水準を読む行が無くなった（許可表の行を消す・MultiNationSim.cs 9→8・World.cs 5→4）
-        ("PriceOfBread.SimCore", "Discovery.cs", 2),
-        ("PriceOfBread.SimCore", "InstrumentsScalars.cs", 1), ("PriceOfBread.SimCore", "InstrumentsDsc.cs", 1), // (727) 計器 dsc2_s の N 行の techLevel の列（記録・POB_INSTRUMENTS_DSC=1 のときだけ・段0′ の再生の B）
-        ("PriceOfBread.SimCore", "Military.cs", 1), ("PriceOfBread.SimCore", "MultiNationSim.cs", 8),
-        ("PriceOfBread.SimCore", "TechEducation.cs", 8), ("PriceOfBread.SimCore", "Territory.cs", 1),
-        ("PriceOfBread.SimCore", "World.cs", 3),   // (1160) c114sr D-r2：4→3（World.cs:1956 の EraFactor(WorldTechLevel, EraTensionRange) の行を消した）
-        ("PriceOfBread.Runner", "Program.cs", 2),
-    ];
-
-    [Fact]
-    public void 技術水準を読む行の数はファイル別の許可表のとおり()
-    {
-        string root = GoodIdGuardTests.RepoRoot();
-        var counts = new SortedDictionary<string, int>();
-        foreach (var dir in new[] { "PriceOfBread.SimCore", "PriceOfBread.Display", "PriceOfBread.Runner" })
-            foreach (var f in Directory.GetFiles(Path.Combine(root, dir), "*.cs", SearchOption.AllDirectories))
-            {
-                string rel = f.Replace('\\', '/');
-                if (rel.Contains("/obj/") || rel.Contains("/bin/")) continue;
-                int n = 0;
-                foreach (var line in File.ReadAllLines(f))
-                {
-                    int c = line.IndexOf("//", StringComparison.Ordinal);
-                    string code = c >= 0 ? line[..c] : line;
-                    if (Words.IsMatch(code)) n++;
-                }
-                if (n > 0) counts[dir + "|" + Path.GetFileName(f)] = n;
-            }
-        var allowed = Allowed.ToDictionary(x => x.Dir + "|" + x.File, x => x.Lines);
-        var bad = new List<string>();
-        foreach (var (key, n) in counts)
-        {
-            int a = allowed.GetValueOrDefault(key);
-            if (n > a) bad.Add($"{key}: {n} 行（許可 {a}）＝増えた。技術水準を読まず盤面の量か発見を読むこと");
-            else if (n < a) bad.Add($"{key}: {n} 行（許可 {a}）＝減った。許可表を直すこと");
-        }
-        foreach (var (key, a) in allowed) if (!counts.ContainsKey(key)) bad.Add($"{key}: 0 行（許可 {a}）＝減った。許可表を直すこと");
-        Assert.True(bad.Count == 0, string.Join("\n", bad));
-    }
+    // ---- T0c 読み手の許可表は (1547) で RetiredNameRosterTests（廃止した名の名簿）へ移した。
 
     // ---- T0a 計器の列に技術水準が無い ---------------------------------------------------------------------------------
     // 計器（INS=1 のときだけ出る生の表）の見出しと値に、技術水準の列 techLevel・techLevelIndex を戻さない。techLevelMean（投資の収益の技術の項＝別の量）は対象外。
@@ -103,16 +57,19 @@ public class TechLevelRemovalTests
     // ---- 段3 倍率の削除（旗 TechMultipliersOff）の番人 ------------------------------------------------------------------
     private static Simulation Britain(ulong seed = 41) => new(NationConfig.Britain().ToScenario(seed), new NullAgent());
 
-    /// <summary>軍の質の技術の因子は技術水準に依らず 1（旗 TechMultipliersOff は (843) で焼き込み。旗 0 の陽性対照は旗とともに消した）。
+    /// <summary>軍の質に技術の因子が無い＝(1456) で Tech の要素（常に 1.0）を消し、軍の質は結束の因子 1 つ（double）。技術水準を動かしても値がビットで同じ。
     /// 突然変異＝技術水準の因子を戻す→赤。</summary>
     [Fact]
     public void 段3_軍の質の技術の因子は旗が正なら技術水準に依らず1()
     {
         var w = Britain().World; var c = w.Coef;
+        Assert.Equal(typeof(double), typeof(ArmyShape).GetMethod("Cohesion", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.ReturnType);   // 組（Tech, Cohesion）でない
+        w.TechLevel = 1.0; double q0 = ArmyShape.Cohesion(w, c);
+        Assert.True(q0 > 0, $"盤面の前提：軍の質 {q0} が正でない");
         foreach (double t in new[] { 0.0, 0.25, 1.0, 5.0, double.NaN })
         {
             w.TechLevel = t;
-            Assert.Equal(1.0, ArmyShape.Quality(w, c).Tech);
+            Assert.Equal(System.BitConverter.DoubleToInt64Bits(q0), System.BitConverter.DoubleToInt64Bits(ArmyShape.Cohesion(w, c)));
         }
     }
 
@@ -204,17 +161,6 @@ public class TechLevelRemovalTests
         Assert.Equal(WomenRightsLaw.Suffrage, w3.Policy.WomenRights);
     }
 
-    /// <summary>制度と思想の行の技術の比は 1（技術水準 0 でも点数が立つ）。製法の行は技術水準を読む（技師の旗が立たない比の式）。突然変異＝制度と思想の行に技術水準の比を戻す→赤。</summary>
-    [Fact]
-    public void 段2b_制度と思想の行の技術の比は1()
-    {
-        int idea = Discovery.SocialismRow;   // 十年が 1830 年＝技術水準 0 だと比 0
-        int proc = Catalog.DiscoveryRowNamed("転炉鋼");
-        var w = Britain().World; var c = w.Coef; w.TechLevel = 0.0;
-        Assert.Equal(1.0, Discovery.TechRatioOf(w, idea, true, false, c));
-        Assert.Equal(0.0, Discovery.TechRatioOf(w, proc, false, false, c));   // 製法の行は技術水準を読む
-    }
-
     // ---- 段4 時代係数・運賃革命の削除（旗 EraOff）------------------------------------------------------------------------
     /// <summary>k が何でも 1.0・運賃革命も 1.0（旗 EraOff は (843) で焼き込み。旗 0 の陽性対照は旗とともに消した）。突然変異＝ランプの式を戻す→赤。</summary>
     [Fact]
@@ -223,7 +169,6 @@ public class TechLevelRemovalTests
         var c = new Coefficients();
         double hi = c.TransportRevolutionOnset + c.TransportRevolutionSpan + 1.0;
         foreach (double k in new[] { 1.0, -0.5, 3.0 }) Assert.Equal(1.0, c.EraFactor(hi, k));
-        Assert.Equal(1.0, InternationalMarket.FreightRevolution(hi, c));
     }
 
     // ---- 段5 技術の括弧（旗 TechProductivityBracketOff）-----------------------------------------------------------------

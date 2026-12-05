@@ -1,0 +1,18 @@
+m1611 事前登録 dz（恒等・(1611)・基線 0f609d5cd）
+[1] 恒等の線・予言 0。結果を変える物は無い（可視性を狭める・別名を外すだけ）。
+[2] 消す物と残す物（0f609d5cd で grep し直した）
+ 入れる
+  S04-031 NearSort.cs:5・:35 MoveFactor と Insertion を private に。呼び手は TryReorder だけ。読み手: SimCore 0（外）・Tests は TryReorder のみ（NearSortTests:25,100）・Runner/App/Display 0・scripts 0。ビットは同じ（可視性だけ）。
+  S06-036 Validation.cs:173 ActiveRegionCount を消し :100 を w.Regions.Count へ。同じ int の値。呼び手は :100 だけ。Tests・Runner・App・Display・scripts 0。足す順は変わらない。
+ 入れない（grep し直して）
+  S01-020 RegionOnsetSanitation：World.cs:992 の注に〔履歴 World.cs#181〕の印がある＝消すと印も消える（S01-006 と同じ理由）。残す。
+  S09-002 1 引数の StepStanding(World)：0f609d5cd に既に無い（SelfPlay.cs:13 は 2 引数のみ）。済み。
+  S09-011 StepLawToward の使わない引数 p：既に無い（:209 の引数に p が無い）。済み。
+  S09-009 rootSupply.Blocker：SelfPlay.cs:829 が既に .Blocker と書く・World.cs 側に残る書き直しも無い。済み。
+[3] 足す試験：無い（可視性と同値の置き換え）。突然変異：なし。ソースを走査する番人（㉘）は書き換えない・件数の予言 0。
+ 廃止の名簿：消す名は ActiveRegionCount だけ。名簿の番人に入れる行は要らない（台帳の記述に名が無いことを grep で確認）。
+ [CallerLineNumber]：Validation.cs の行が 1 つずれる箇所があれば腕 Z の既知の揺れ。
+ 台帳の門 ledger_gate.py：錨が消える名は ActiveRegionCount（機能の台帳に 0 行）＝引けない錨 0 の見込み。
+ --tests-delta 0
+[4] 合流の腕 Z で素の 5 種・計器つき 10 種が m1609 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

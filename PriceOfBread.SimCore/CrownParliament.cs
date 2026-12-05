@@ -27,7 +27,7 @@ public static class CrownParliament
         if (c.SummonParliamentRate > 0 && w.Crown != CrownForm.None && w.CoopParliamentCrown < -0.5 && w.Legitimacy > CrownRollbackLegitimacyMin && w.ArmyAllegiance > CrownRollbackArmyAllegianceMin)
             w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.SummonParliamentRate);
 
-        bool hasLegislature = w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic;
+        bool hasLegislature = PolicyPreferences.HasLegislature(w.Polity);
         if (hasLegislature && w.ParliamentEnabled)
         {
             double classAffinity = w.Crown != CrownForm.None ? w.PartySeats[0] - w.PartySeats[2] : 0.0;
@@ -68,7 +68,7 @@ public static class CrownParliament
             {
                 w.Crown = CrownForm.None;
                 Instruments.CrownSourceIfOn(w, 4);
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}の議会が王冠を廃した");
+                w.LogAdd(EventForm.CrownAbolished, w.Year, [EventRef.Actor(w.SelfPower)]);
             }
             if (w.Seizure == SeizureForm.None)
             {
@@ -85,9 +85,9 @@ public static class CrownParliament
                         if (fromBelow && mil >= tension / Diplomacy.TensionMax)
                         {
                             w.ParliamentControl = System.Math.Max(w.ParliamentControl, c.ConstitutionalControlFloor);
-                            w.LogAdd($"{w.Year} {w.SelfPower?.Name}の幕府が倒れ議会が開かれた");
+                            w.LogAdd(EventForm.ShogunateToParliament, w.Year, [EventRef.Actor(w.SelfPower)]);
                         }
-                        else w.LogAdd($"{w.Year} {w.SelfPower?.Name}の幕府が倒れ親政に復した");
+                        else w.LogAdd(EventForm.ShogunateToDirectRule, w.Year, [EventRef.Actor(w.SelfPower)]);
                     }
                 }
             }
@@ -99,8 +99,8 @@ public static class CrownParliament
             {
                 w.RegimeTenureQuarters = 0;
                 w.Polity = derived;
-                Politics.RaiseFoundingInstitutions(w, allowRevoke: true, c);
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}の統治が変わった（{PlayText.PolityRegimeJa(derived)}）");
+                Politics.RaiseFoundingInstitutions(w, allowRevoke: true);
+                w.LogAdd(EventForm.GovernanceChanged, w.Year, [EventRef.Actor(w.SelfPower)], PlayText.PolityRegimeJa(derived));
             }
         }
 
@@ -156,7 +156,7 @@ public static class CrownParliament
             case SeizureForm.Proletarian: return Polity.ProletarianDictatorship;
             case SeizureForm.Bourgeois: return Polity.BourgeoisDictatorship;
         }
-        double floor = w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic
+        double floor = PolicyPreferences.HasLegislature(w.Polity)
             ? c.ConstitutionalControlExit : c.ConstitutionalControlFloor;
         if (w.ParliamentControl >= floor)
             return w.Crown == CrownForm.None ? Polity.Republic : Polity.ConstitutionalMonarchy;
@@ -196,13 +196,18 @@ public static class CrownParliament
         return size > 1e-9 ? sum / size : 0.0;
     }
 
+    private static class EnumSpan<T> where T : struct, System.Enum
+    {
+        internal static readonly int Range = System.Enum.GetValues<T>().Length - 1;
+    }
+
     private static double PolicyDistance(World w)
     {
         var p = w.Policy;
         double sum = 0; int n = 0;
         void Enum2<T>(T cur, T tgt) where T : struct, System.Enum
         {
-            int range = System.Enum.GetValues<T>().Length - 1;
+            int range = EnumSpan<T>.Range;   // (1589) S11-053 列挙の幅は型ごとに 1 回
             if (range <= 0) return;
             sum += System.Math.Abs(System.Convert.ToInt32(tgt) - System.Convert.ToInt32(cur)) / (double)range; n++;
         }

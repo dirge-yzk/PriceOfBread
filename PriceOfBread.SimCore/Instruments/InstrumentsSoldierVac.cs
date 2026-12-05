@@ -8,9 +8,6 @@ namespace PriceOfBread.SimCore;
 //   （単価は計器が州の POP を自分で回して組む＝Military.RecruitWage を呼ばない）。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。
 public static partial class Instruments
 {
-    // (1214) 末尾 6 列の名＝旧 drawCons*／drawVol* を意味へ揃えた（列の並び・値は同じ）。drawWar*＝戦時の強制（Military.DrawFromPool の conscription＝atWar 真）・
-    //   drawPeace*＝平時の徴募（徴兵法が Selective 以上の国だけが Military.Step の `if (!lawConscripts) continue;` を通って引く・atWar 偽）。(1206) の旧名は意味が逆に読めた（反証役 v）。
-    //   soldiervac_s を名前で読む台本（scripts/instruments/c115sv・m1171）はこの 6 列を読まない。古い生（m1206 以前）の列名は drawCons*／drawVol*。
     internal const string SoldierVacHeaderText = "year\tq\tnation\tlawCode\tatWarFlag\tregions\tzeroStart\tzeroVac\tzeroVacColonial\tzeroFilled"
         + "\tfillZeroK\tvacZeroK\toverfillZeroK\tfillPosK\toverfillPosK\teqN\teqSumLogLast\teqMaxAbsLogLast\teqSumLogNow\teqMaxAbsLogNow"
         + "\tseatPayRate\teqSumLogK\teqMaxAbsLogK"
@@ -83,8 +80,8 @@ public static partial class Instruments
         double fNow = SoldierVacUnit(r, w.Coef, false, keep) * w.Coef.SoldierPayMult * rate;
         if (!(fLast > 0) || !(fNow > 0)) return;
         double fK = SoldierVacUnit(r, w.Coef, true, keep) * w.Coef.SoldierPayMult * a.K;
-        if (fK > 0) { double lK = System.Math.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
-        double lL = System.Math.Log(fLast / actual), lN = System.Math.Log(fNow / actual);
+        if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
+        double lL = DetMath.Log(fLast / actual), lN = DetMath.Log(fNow / actual);
         a.EqN++; a.EqSumLast += lL; a.EqSumNow += lN;
         if (System.Math.Abs(lL) > a.EqMaxLast) a.EqMaxLast = System.Math.Abs(lL);
         if (System.Math.Abs(lN) > a.EqMaxNow) a.EqMaxNow = System.Math.Abs(lN);

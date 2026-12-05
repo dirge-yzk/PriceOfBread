@@ -29,13 +29,19 @@ public class GenderTests
         var baseline = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent());
         var reformed = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent());
         reformed.World.Policy.WomenRights = WomenRightsLaw.Property;   // 旧支配層の抵抗を近代エリート＋大衆が押し切る（英1870年法）
-        baseline.Run(120);
-        reformed.Run(120);
+        // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走（StartWarmupQuarters）の終わりの頭数で席を置く＝この盤面も最初の StartWarmupQuarters 四半期を旧の割り当て（旗 0）で回し、その後は旗 1 で置いて回す（合計の四半期は同じ）
+        int warm = baseline.World.Coef.StartWarmupQuarters;
+        foreach (var s in new[] { baseline, reformed }) { double f = s.World.Coef.FactorySlots; s.World.Coef.FactorySlots = 0; s.Run(warm); s.World.Coef.FactorySlots = f; }
+        Assert.True(warm > 0 && warm < 120 && !baseline.World.Region.SlotsPlaced);
+        baseline.Run(120 - warm);
+        reformed.Run(120 - warm);
         Assert.True(reformed.World.WomenPropertyLaw, "イギリスで女性財産権の段に到達しない");
         // 法→参加率の配線を直接検証（0.4→0.7＝労働供給の能力+2割）。
         // ※産出・賃金の均衡比較は120四半期の軌道分岐（政治・産業構成の違い）に埋もれて脆いため、機構の検証に留める。
         //   ★(383) 浸透は法の浸透の門で追従する（旧は移動平均）＝120 四半期では 0.7 の手前（0.692）にいることがある。★(399) 門〔LawEnforcementAdminGate〕は削除済み＝浸透は活きている州の人口で重みづけた国家の区分で読む（(402)）。配線は〈基線 0.4 を明らかに超え 0.7 を越えない〉で見る。
-        Assert.InRange(reformed.World.Region.FemaleParticipation, 0.5, 0.7 + 1e-9);   // ★(408) 追従は法の浸透×官僚の役務の充足で進む（(408) の行政費の返り・旗は (419) で焼き込み）＝120 四半期では 0.6 前後（旧 0.69）。0.4 から確かに上がる配線の確認に留める
+        // ★(1356) c143k59・(1379) 旗を焼いた後：構造の参加率は法の段に依らず FemalePartBase の 1 本（財産権法の段の項を消した・旧は InRange(0.5, 0.7)）。法→賃金保持の配線（困窮の項と母の識字が読む）は残る。
+        Assert.Equal(0.4, reformed.World.Region.FemaleParticipation, 2);
+        Assert.True(reformed.World.WomenWageRetention > 0.5, $"法の段に届いたのに賃金保持が上がらない（{reformed.World.WomenWageRetention:F3}）");
         Assert.Equal(0.4, baseline.World.Region.FemaleParticipation, 2);
     }
 
@@ -57,15 +63,14 @@ public class GenderTests
     {
         // 旧＝Government.Step が「目標が Universal で女性の権利が選挙権未満なら目標を AdultMale へ書き換える」1行を持っていた。
         //   登る側は LawPrereq（case Suffrage）が既に塞いでいるので、その1行の固有の産物は**降りる側だけ**＝
-        //   断裂の窓（内戦・クーデタの直後は不可逆が解除される）に女性の権利が剥がれた国で、誰も選んでいない参政権の降格が黙って起きた。
+        //   内戦・クーデタの直後（断裂の窓は (1387) で削除した＝当時の事象の記録）に女性の権利が剥がれた国で、誰も選んでいない参政権の降格が黙って起きた。
         // 新＝目標はそのまま渡す＝現行＝目標で StepEnum が即 return（前提は登る側の門が持つ）。
         var w = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent()).World;
         w.PoliticalLockEnabled = false;                  // 純支持ではなく「目標の書き換え」だけを測る
         w.Suffrage = Suffrage.Universal;                 // 既に男女普通選挙が成立している国
         w.Policy.Suffrage = Suffrage.Universal;          // 誰も降格を選んでいない
-        w.WomenRights = WomenRightsLaw.Education;        // 反動が女性の権利を選挙権未満へ剥がした（内戦の譲歩・断裂の窓）
+        w.WomenRights = WomenRightsLaw.Education;        // 反動が女性の権利を選挙権未満へ剥がした（内戦の譲歩）
         w.Policy.WomenRights = WomenRightsLaw.Education;
-        w.RuptureWindowQuarters = 8;                     // 窓が開いている＝不可逆は後退を止めない
         Assert.False(w.WomenSuffrage, "前提が崩れた：女性の権利が選挙権のまま＝降格の経路を測れない");
         for (int q = 0; q < 8; q++) Government.Step(w, w.Coef);
         Assert.Equal(Suffrage.Universal, w.Suffrage);            // 黙って降格しない
@@ -96,14 +101,19 @@ public class GenderTests
     }
 
     [Fact]
-    public void 女性の権利は梯子を降りない()   // ★統合法：制度は撤回されない（旧＝教育権だけ撤回可という非対称があった）
-    {
+    public void 女性の権利の後退は全ての段で普通の法の門だけ()   // ★統合法：段ごとの非対称を作らない（旧＝教育権だけ撤回可という非対称があった）。
+    {   // (1344) c141lr 旧の番人〈梯子を降りない＝不可逆〉を新しい規則へ書き換え（㉜ の改め）：守られた法の不可逆を外した後は、3 段とも同じ普通の門（MandateGate の費用 1 倍）だけで後退が決まる。
         var w = new Simulation(NationConfig.Britain().ToScenario(67), new NullAgent()).World;
         foreach (var stage in new[] { WomenRightsLaw.Property, WomenRightsLaw.Education, WomenRightsLaw.Suffrage })
         {
             w.WomenRights = stage;
+            w.PoliticalLockEnabled = true;
+            var (_, _, reasonLocked) = Government.GateInfo(w, PolicyAxis.WomenRights, increasing: false, targetLevel: (int)stage - 1);
+            Assert.NotEqual("後退不能（支持層が確立済み）", reasonLocked);   // 規則で塞がない（政治の門の理由か空だけ）
+            Assert.False(Government.BlockedByIrreversibility(w, PolicyAxis.WomenRights, regressive: true), $"{stage} の段が不可逆で塞がれる");
+            w.PoliticalLockEnabled = false;                                 // 純支持 1＝政治の門は通る盤面
             var (ok, _, reason) = Government.GateInfo(w, PolicyAxis.WomenRights, increasing: false, targetLevel: (int)stage - 1);
-            Assert.False(ok, $"{stage} の段から後退できてしまう（{reason}）");
+            Assert.True(ok, $"{stage} の段から後退できない（{reason}）");
         }
     }
 

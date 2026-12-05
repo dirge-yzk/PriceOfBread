@@ -5,7 +5,7 @@
   ⑥⑵ 反乱・内戦の頻度の桁（2 本・どちらか当たりで当たり）：
       (a) 運動体の蜂起 factionRevoltsCum（種×国の最大の和）＝A の 5 種と B の同じ 5 種を対にして B÷A が 0.5 未満か 2 超。
       (b) 内戦のある国×四半期（nation_s の civilWarMonths＞0）＝B の 10 種の種あたりと m412_ins の 10 種の種あたりの比が 0.5 未満か 2 超。
-  記録：頭数の分解（partOldK→partMilK→partNewK）・運動体の MilSum（milSumOld/Mil/NewK）・運動体の数・結束の門の通過（facCohGateCount・facCohMutCount・facStrongCount・strengthRatioMaxIndex）。
+  記録：頭数の分解（partOldK→partMilK→partNewK）・運動体の MilSum（milSumOld/Mil/NewK）・運動体の数・結束の門の通過（facCohGateCount・facStrongCount・strengthRatioMaxIndex。facCohMutCount は (1498) で消えた列＝古い生にあれば読み、無ければ 0）。
 採否の最終判定は報告（確証の区分×バランス破壊）。この読み手は数字を出すだけ。
 """
 import csv, glob, sys, statistics as st
@@ -53,7 +53,7 @@ def civil_rows(rows):
 
 
 def col_sum(rows, k):
-    return sum(v for v in (fl(r[k]) for r in rows) if v == v)
+    return sum(v for v in (fl(r.get(k, 'nan')) for r in rows) if v == v)   # (1583) partOldK・milSumOldK は消えた＝無い生では 0
 
 
 def p(a, q):
@@ -73,14 +73,17 @@ def arm_summary(tag, dc_rows):
     so, sm, sn = col_sum(q, 'milSumOldK'), col_sum(q, 'milSumMilK'), col_sum(q, 'milSumNewK')
     print('   運動体の MilSum の和 旧 %.0f → 闘争度だけ %.0f（×%.2f）→ 不満度も %.0f（×%.3f）' % (so, sm, sm / so if so else float('nan'), sn, sn / sm if sm else float('nan')))
     print('   運動体の数（足切り後）の平均 旧 %.2f・闘争度だけ %.2f・新 %.2f'
-          % (st.mean([fl(r['clusterCountOld']) for r in q] or [0]), st.mean([fl(r['clusterCountMil']) for r in q] or [0]), st.mean([fl(r['clusterCountNew']) for r in q] or [0])))
+          % (st.mean([fl(r.get('clusterCountOld', 'nan')) for r in q] or [0]), st.mean([fl(r['clusterCountMil']) for r in q] or [0]), st.mean([fl(r['clusterCountNew']) for r in q] or [0])))
     g = [fl(r['facCohGateCount']) for r in q]
-    m3 = [fl(r['facCohMutCount']) for r in q]
+    # (1504) 消えた列（facCohMutCount は (1498)・factionsMutatedCount は (1492)）は古い生だけにある＝列が無い生では 0 でなく〈列なし〉と出す（行が 1 本も無い時は前と同じ 0）
+    no_m3 = bool(dc_rows) and 'facCohMutCount' not in dc_rows[0]
+    no_mut = bool(dc_rows) and 'factionsMutatedCount' not in dc_rows[0]
+    m3 = [fl(r.get('facCohMutCount', 0)) for r in q]
     sg = [fl(r['facStrongCount']) for r in q]
     rr = [fl(r['strengthRatioMaxIndex']) for r in q]
-    print('   結束の門 ≧0.8 の運動体が居る行 %d（延べ %d）・≧0.3 の居る行 %d（延べ %d）・戦力が保持力＋郷勇を超える運動体の居る行 %d（延べ %d）・戦力比の最大 p99 %.2f max %.2f'
-          % (sum(1 for v in g if v > 0), sum(g), sum(1 for v in m3 if v > 0), sum(m3), sum(1 for v in sg if v > 0), sum(sg), p(rr, .99), max(rr or [0])))
-    print('   永続した運動体の変異 max %.0f・結束 max %.3f' % (max([fl(r['factionsMutatedCount']) for r in q] or [0]), max([fl(r['factionsMaxCohesionIndex']) for r in q] or [0])))
+    print('   結束の門 ≧0.8 の運動体が居る行 %d（延べ %d）・≧0.3 の居る行 %s・戦力が保持力＋郷勇を超える運動体の居る行 %d（延べ %d）・戦力比の最大 p99 %.2f max %.2f'
+          % (sum(1 for v in g if v > 0), sum(g), '列なし' if no_m3 else '%d（延べ %d）' % (sum(1 for v in m3 if v > 0), sum(m3)), sum(1 for v in sg if v > 0), sum(sg), p(rr, .99), max(rr or [0])))
+    print('   永続した運動体の変異 max %s・結束 max %.3f' % ('列なし' if no_mut else '%.0f' % max([fl(r.get('factionsMutatedCount', 0)) for r in q] or [0]), max([fl(r['factionsMaxCohesionIndex']) for r in q] or [0])))
 
 
 if __name__ == '__main__':

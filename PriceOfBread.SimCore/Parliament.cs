@@ -18,7 +18,7 @@ public static class Parliament
 
     public static void Step(World w, Coefficients c)
     {
-        bool ins = Instruments.On;   // (1118) 計器の門は 1 回だけ読む（OnDoubleReadScanTests）
+        bool ins = Instruments.On;   // 計器の門
         if (ins) Instruments.ParlHead(w);
         if (!w.ParliamentEnabled || !w.PoliticsEnabled || w.InCivilWar) return;
 
@@ -33,21 +33,21 @@ public static class Parliament
 
         // (1118) 旗が正：席が空の選挙政体で思想がまだ無い（開幕の四半期 0）なら、議会の前に思想を 1 回出す（得票が保守 100% へ退避しない）
         bool gapless = c.ParliamentSeatsWithoutGap > 0;
-        if (gapless && w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic
+        if (gapless && PolicyPreferences.HasLegislature(w.Polity)
             && w.PartySeats[0] + w.PartySeats[1] + w.PartySeats[2] < 1e-9 && !HasIdeology(w))
             Ideologies.UpdateShares(w);
         if (ins) Instruments.ParlPreVotes(w);
         ComputeVotes(w, c);
         bool seatsEmpty = w.PartySeats[0] + w.PartySeats[1] + w.PartySeats[2] < 1e-9;
         if (seatsEmpty && (gapless ? HasIdeology(w) : w.QuartersSinceElection >= 1)
-            && w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic)
+            && PolicyPreferences.HasLegislature(w.Polity))
         {
             SnapshotSeats(w);
             w.GoverningParty = (int)Winner(w);
         }
         w.QuartersSinceElection++;
 
-        bool hasElections = w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic;
+        bool hasElections = PolicyPreferences.HasLegislature(w.Polity);
         if (hasElections)
         {
             w.QuartersWithElections++;
@@ -63,7 +63,7 @@ public static class Parliament
             if (w.QuartersSinceElection >= c.ElectionIntervalQuarters || noConfidence)
             {
                 if (noConfidence && w.QuartersSinceElection < c.ElectionIntervalQuarters)
-                    w.LogAdd($"{w.Year} {w.SelfPower?.Name}で内閣が不信任され、繰り上げ総選挙になった");
+                    w.LogAdd(EventForm.NoConfidence, w.Year, [EventRef.Actor(w.SelfPower)]);
                 w.GoverningParty = (int)Winner(w);
                 w.QuartersSinceElection = 0;
                 w.ElectionsHeld++;
@@ -85,7 +85,7 @@ public static class Parliament
 
     public static void Dissolve(World w)
     {
-        if (w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic && w.ParliamentEnabled)
+        if (PolicyPreferences.HasLegislature(w.Polity) && w.ParliamentEnabled)
             w.QuartersSinceElection = w.Coef.ElectionIntervalQuarters;
     }
 
@@ -139,7 +139,7 @@ public static class Parliament
         double pushMul = 1.0 + w.ElectionPushStrength * c.ElectionPushScale;
         double cons = 0, lib = 0, soc = 0;
         bool dynamic = w.Parties.Count > 3;
-        var ideoRaw = new double[Ideologies.Count];
+        var ideoRaw = dynamic ? new double[Ideologies.Count] : [];   // 読むのも書くのも dynamic の中だけ
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
             double voters = p.Size * InterestGroups.SeatVoice(w, rg, p, eff);
@@ -169,7 +169,7 @@ public static class Parliament
         if (c.ElectoralDistortion > 0)
         {
             double e = 1.0 + c.ElectoralDistortion;
-            double d0 = System.Math.Pow(v0, e), d1 = System.Math.Pow(v1, e), d2 = System.Math.Pow(v2, e);
+            double d0 = DetMath.Pow(v0, e), d1 = DetMath.Pow(v1, e), d2 = DetMath.Pow(v2, e);
             double dt = d0 + d1 + d2; if (dt < 1e-9) dt = 1;
             v0 = d0 / dt; v1 = d1 / dt; v2 = d2 / dt;
         }
@@ -214,16 +214,14 @@ public static class Parliament
                 Family = PoliticalQuantities.FamilyOf(f.Ideo), Ideo = f.Ideo,
             };
             w.Parties.Add(np);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{np.Name}が結党した");
+            w.LogAdd(EventForm.PartyFounded, w.Year, [EventRef.Actor(w.SelfPower)], np.Name);
         }
     }
 
     private static bool Qualifies(World w, Coefficients c, FactionState f)
     {
         if (f.Cohesion < c.PartyFormCohesion) return false;
-        double voice = f.Bloc == 0 ? 1.0
-                     : f.Bloc == 1 ? (w.Suffrage >= Suffrage.Census ? 1.0 : c.ModernEliteSubCensusVoice)
-                     : (w.Suffrage >= Suffrage.AdultMale ? 1.0 : 0.0);
+        double voice = f.Bloc == 0 ? 1.0 : InterestGroups.SuffrageGate(w.Suffrage, f.Bloc == 1, c);
         return voice > 0;
     }
 
@@ -332,14 +330,14 @@ public static class Parliament
 
     private static void StepManifesto(World w, Coefficients c)
     {
-        if (c.ManifestoCreditDecay > 0 && w.ManifestoCredit > 0) w.ManifestoCredit *= 1.0 - c.ManifestoCreditDecay;
+        if (c.ManifestoCreditDecay.Value > 0 && w.ManifestoCredit > 0) w.ManifestoCredit = c.ManifestoCreditDecay.Remaining(w.ManifestoCredit);
         if (w.ManifestoIdeology < 0 || w.ManifestoDone) return;
         double moved = FactionSnapshot.AxisPosition(w, w.ManifestoAxis) - w.ManifestoBaseline;
         if (!w.ManifestoIncrease) moved = -moved;
         if (!(moved >= c.ManifestoFulfillMove.Value)) return;
         w.ManifestoDone = true;
         w.ManifestoCredit += c.ManifestoFulfillCredit;
-        w.LogAdd($"{w.Year} {w.SelfPower?.Name}の与党が公約を果たした（{FactionSnapshot.DemandJa(w.ManifestoAxis, w.ManifestoIncrease)}）");
+        w.LogAdd(EventForm.ManifestoKept, w.Year, [EventRef.Actor(w.SelfPower)], FactionSnapshot.DemandJa(w.ManifestoAxis, w.ManifestoIncrease));
     }
 
     internal static ElectionEvent BuildElectionEvent(World w, Coefficients c)

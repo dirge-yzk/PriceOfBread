@@ -1,0 +1,30 @@
+(1541) c172rd 事前登録（腕の前・2026-12-02・書いたモデル Sonnet 5.5）
+種類：恒等（リポジトリと docs の整理・.cs 0 行・.csproj 0 行・ident.cfg 0 行）。基準 d0b565c85（main）。
+
+[1] 恒等の線・予言 0
+ - 挙動に触れない（.cs・.csproj・ident.cfg の差 0 行）。腕は回さない（判定は合流の腕 Z）。
+ - 宣言（ident.sh の旗の字のまま）：--tests-delta 0 ／ --grown-ok なし ／ --added-tables なし ／ --cost-allow なし。
+   計器の表・列は増減しない（計器の台帳に触れない）。
+ - 注とコメントだけの線ではない（ファイルの削除と docs の直し）＝ ㉘ の束は .cs が 0 行なので回さない。
+   フルスイート（split_suite.sh・SKIPINS=1）を先端で 1 回。
+
+[2] 消す物と残す物（予言・台本 D:/PoB_work/c172rd_work/plan.py の出力）
+ 区分 2：*.trx 327 本（423 MB）を git rm・.gitignore に *.trx と bgm-preview/*.wav を足す・bgm-preview/the-bread-ledger-1783-loop.wav を git rm --cached・追跡されている *.log 3 本（measurements/m1373_20261126/suite/）を git rm --cached。
+ 区分 3：measurements の最上位 14488 件のうち、名指されない 9976 件（21064 本・約 612 MB）を git rm。残す 4512 件。
+   残す規則＝①keep_paths_r7.txt の道（前方一致）②名に m1480 以上の番号（m<番号>・ng<番号>_）を持つ物
+            ③読み手に名を引かれる物＝PriceOfBread.*（.cs .xaml .csproj）・measure.sh・goods.json・README.md・docs の README／線の担当／機能の台帳／ゲーム概要と実装機能／CURRENT／CURRENT_書庫・00一覧の 842・926・1021 行・ident.cfg・残す台本が、名（拡張子つきと無し）の字で引く物。
+   読み手の grep の範囲＝SimCore・Runner・App・Display・Tests・Tests.Ui・scripts（残す台本）・docs（上の生きた文書）。POB_COEF の名前と SaveGame の名前は measurements の道を引かない。
+ 区分 4：scripts/instruments の線ごとの写し 217 フォルダ・871 本（約 3.9 MB）＋ X2-019〜021：plan.tsv・rename_plan.tsv・scripts/recalib_search.py・scripts/docs_relabel.py・instruments 直下の古い 4 本（an_fiscal242.py・cmp_band.py・cow_all.txt・mk_table_m241.py）。
+   残す台本は名の字の推移（残す台本の本文が引く名）で 752 フォルダ。tools・ident・suite・m1533・c169zg・c170zi・c171*・r900・c107ha・brk693・gaud_682・hol・m808・m1487・m1528・c170vd・flow262・m208・c160im・c163im・c165lk・c168lk・batch.sh・go.sh・ng.sh・rd.sh・instr.py・tests.sh・saveleak.sh は名指しで残す。
+ 区分 5：docs は keep_delete.tsv の〈消す〉336 本（約 26.4 MB）を git rm。名指しの直しは、残る文書の行に出る消した文書の名の字へ〈（削除済み・履歴にある）〉を足すだけ（行は消さない・00一覧の 842・926・1021 行は壊さない）。.cs の注の名指し（試験・Coefficients ほか）は .cs 0 行のため直さず報告に列挙。
+ 区分 6：ledger.tsv の B と R の 324 行を docs/機能の台帳.md の新しい節（潜在的な不具合と直し忘れ・2026-12-02 の洗い出し）へ 12 列で写す・確度の列を運ぶ・判定は〈未確かめ〉・〈既知の不具合〉と断定しない。
+ 区分 7：docs/README.md と README_線の担当.md の古い門の決まり（両側の門・ヌル腕の幅の外かで読む・大きさの門）を〈作者 2026-11-16 の決まり〉①へ書き直す（削るのを先に）。
+ 他の線との重なり：r1〜r5・rx・ry は .cs・Tests・Runner だけ。rd が触るのは measurements・scripts・docs・根のファイルだけ＝重ならない。ただし rx・ry の消した名を 00一覧が名指す行は合流が扱う。
+ GoodIdGuardTests の scripts の .py の本数：前 3082 → 後 2282（予言・100 を超える）。PyAllowed の行 instruments/m208/inj_s208.py は残す（消すと許可表が古い行になって赤）。
+ 実行時に読まれる物（InstrumentsTests.cs:1300 route_anchors.tsv・PlayHarnessTests.cs:996 操作カード.md）は残す。
+
+[3] 足す試験：無し（.cs 0 行）。突然変異：無し。ソースを走査する番人の点検（㉘）：.cs が 0 行なので走査する源が変わらない＝書き換える件数 0（㉑）。番人のうち scripts を走るのは GoodIdGuardTests の道具のPython（上の本数と許可表）。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1533 と名乗り行を除いて全行一致（--tests-delta 0）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。測った種で一致と名乗る（証明とは書かない）。浮動小数の順序が変わる箇所：無し（.cs 0 行）。

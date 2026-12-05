@@ -78,7 +78,7 @@ public class WarThemeTests
         var sim = new MultiNationSim(FourNations(), seed: 1789);
         var c = sim.Coef;
         sim.Run(120);
-        sim.Diplomacy.Step(c, sim.Rng, month: 1);   // 同期（四半期の境でない月）
+        sim.Diplomacy.Step(c, month: 1);   // 同期（四半期の境でない月）
         int withFleet = 0;
         foreach (var n in sim.Nations)
         {
@@ -138,7 +138,7 @@ public class WarThemeTests
     {
         var (sim, war, fr, br) = OneFront(new Coefficients().WarCivilianToll);
         double frDead0 = fr.WarDeadCumulative, brDead0 = br.WarDeadCumulative;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 60);
+        sim.Diplomacy.Step(sim.Coef, month: 60);
         Assert.Single(sim.Diplomacy.Wars);   // 前提が崩れた：戦線が1本でないと按分の分母が変わる
         Assert.True(war.CivDeadA > 0, $"前提が崩れた：民間人の死が走っていない（接触も劣勢も立っていない・CivDeadA={war.CivDeadA:F9}）");
         // 戦争別台帳（兵士+将校）＋（民間人）＝この国の今月の戦争死の全て。足りなければ①の再発、超えれば二重計上。
@@ -184,7 +184,7 @@ public class WarThemeTests
         //   ＝経済悪化を総額 GdpDrawdown で測る突然変異なら econ＞係数×pc0 で必ず赤（確かめた＝赤）。主張（下の2本）は変えない。
         Assert.True(fr.GdpDrawdown.Value > pc0 + 0.002 && fr.GdpDrawdown.Value > twin.GdpDrawdown.Value, $"前提が崩れた：割譲で総額の落ち込みが立っていない（総額 {fr.GdpDrawdown:G6}・双子の総額 {twin.GdpDrawdown:G6}・双子の1人あたり {pc0:G6}）");
         fr.Explain = new ExplainLedger();
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 60);
+        sim.Diplomacy.Step(sim.Coef, month: 60);
         double econ = double.NaN;
         foreach (var term in fr.Explain.Get("Exhaustion")) if (term.Reason == "経済悪化") econ = term.Delta;
         Assert.False(double.IsNaN(econ), "前提が崩れた：厭戦の内訳に経済悪化の項がない（戦争が回っていない）");
@@ -209,7 +209,7 @@ public class WarThemeTests
         Assert.True(sFr > 0 && sBr > 0 && sFr != sBr, $"前提が崩れた：両国の兵士の割合（仏 {sFr:G6}・英 {sBr:G6}）");
         Assert.True(sFr < full && sBr < full, $"前提が崩れた：割合が総動員の上限以上＝旧の値と見分けられない（仏 {sFr:G6}・英 {sBr:G6}）");
         fr.Explain = new ExplainLedger(); br.Explain = new ExplainLedger();
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         foreach (var (w, s) in new[] { (fr, sFr), (br, sBr) })
         {
             double b = double.NaN, clamp = double.NaN;
@@ -242,7 +242,7 @@ public class WarThemeTests
         foreach (var pp in br.AllPops()) if (pp.IsSoldier) { sol += pp.Size; pp.Size = 0; }
         Assert.True(sol > 0, "前提が崩れた：英に兵士がいない（0にする前）");
         br.Explain = new ExplainLedger();
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 61);
+        sim.Diplomacy.Step(sim.Coef, month: 61);
         double b = double.NaN;
         foreach (var t in br.Explain!.Get("Exhaustion")) if (t.Reason == "基礎の消耗") b = t.Delta;
         Assert.False(double.IsNaN(b), "前提が崩れた：英の厭戦の内訳に基礎の項がない（戦争が回っていない）");
@@ -258,7 +258,7 @@ public class WarThemeTests
     {
         var (sim, war, fr, _) = OneFront(new Coefficients().WarCivilianToll, fronts: 2);
         double frDead0 = fr.WarDeadCumulative;
-        sim.Diplomacy.Step(sim.Coef, sim.Rng, month: 60);
+        sim.Diplomacy.Step(sim.Coef, month: 60);
         Assert.Equal(2, sim.Diplomacy.Wars.Count);   // 前提が崩れた：フランスの戦線が2本でないと分母を測れない
         var war2 = sim.Diplomacy.Wars[1];
         Assert.True(war.CivDeadA > 0, $"前提が崩れた：民間人の死が走っていない（CivDeadA={war.CivDeadA:F9}）");
@@ -271,9 +271,9 @@ public class WarThemeTests
     public void 民間人の死は兵士の戦死の台帳へ足し込まない()
     {
         var (s0, w0, _, _) = OneFront(0.0);                                  // 腕①＝民間人の死なし
-        s0.Diplomacy.Step(s0.Coef, s0.Rng, month: 60);
+        s0.Diplomacy.Step(s0.Coef, month: 60);
         var (s1, w1, _, _) = OneFront(new Coefficients().WarCivilianToll);   // 腕②＝既定
-        s1.Diplomacy.Step(s1.Coef, s1.Rng, month: 60);
+        s1.Diplomacy.Step(s1.Coef, month: 60);
         Assert.Equal(0.0, w0.CivDeadA);
         Assert.True(w1.CivDeadA > 0, "前提が崩れた：既定の腕で民間人が死んでいない");
         Assert.Equal(w0.DeadA, w1.DeadA, 12);   // 兵士+将校の欄は民間の有無で1ビットも動かない＝2つの量は別々に配られている
@@ -428,7 +428,7 @@ public class WarThemeTests
         double h0 = Hulls(fr);
         Assert.True(h0 > 0, "前提が崩れた：仏に艦が無い");
         fr.DiscoveryLossQ = null; br.DiscoveryLossQ = null;
-        sim.Diplomacy.Step(c, sim.Rng, month: 60);   // 外交の1か月＝同期（艦隊摩耗）と戦争（戦死）を本物の呼び手で
+        sim.Diplomacy.Step(c, month: 60);   // 外交の1か月＝同期（艦隊摩耗）と戦争（戦死）を本物の呼び手で
         double frac = 1.0 - Hulls(fr) / h0;   // 外交の1か月は艦を買わない・劣化させない（どちらも EconomyStep）＝隻数の減りは摩耗だけ
         Assert.True(frac > 0, $"前提が崩れた：仏の艦隊摩耗が走っていない（隻数 {h0:G6}→{Hulls(fr):G6}）");
         Assert.NotNull(fr.DiscoveryLossQ);
@@ -456,13 +456,13 @@ public class WarThemeTests
         Assert.True(sim.Diplomacy.Wars.Count == 0 && sim.Nations.Count == 3 && !sim.Nations.Exists(n => n.World.InCivilWar), "前提が崩れた：内戦か戦争が終わらない");
         foreach (var n in sim.Nations) n.World.SelfPower!.WarExhaustion = 0;   // 前の戦争・内戦の厭戦が残ると開いた月に講和する（OneFront と同じ作法＝測る押しの外の量を0から）
         c.SeaInvasionControlMin = 0; // 上陸ゲートを恒等へ（測るのは押しの通り道で、上陸の可否ではない）
-        c.WarLuck = 0; c.TrenchDefenseWeight = 0;
+        c.TrenchDefenseWeight = 0;
         var fr = sim.Nations[0].World.SelfPower!; var br = sim.Nations[1].World.SelfPower!; var am = sim.Nations[2].World.SelfPower!;
         var w1 = new War { A = fr, B = br }; var w2 = new War { A = fr, B = am };
         sim.Diplomacy.Wars.Add(w1); sim.Diplomacy.Wars.Add(w2);
         var hits = new System.Collections.Generic.List<(double force, double soldiers)>();
         sim.Diplomacy.CasualtyProbe = (f, s) => hits.Add((f, s));
-        sim.Diplomacy.Step(c, sim.Rng, month: 61);   // 四半期の AI・調停が走らない月
+        sim.Diplomacy.Step(c, month: 61);   // 四半期の AI・調停が走らない月
         Assert.Equal(2, sim.Diplomacy.Wars.Count);   // 前提が崩れた：戦線が講和で消えた
         Assert.True(w1.PushA > 0 && w2.PushA > 0 && w1.PushB > 0 && w2.PushB > 0, $"前提が崩れた：押しが立っていない（{w1.PushA:G6}/{w1.PushB:G6}/{w2.PushA:G6}/{w2.PushB:G6}）");
         Assert.True(Math.Abs(w1.PushA - w2.PushA) > 1e-6 * w1.PushA, "前提が崩れた：2本の戦線の押しが同じ（添字の取り違えを測れない）");
@@ -489,31 +489,30 @@ public class WarThemeTests
         {
             var (s, w, _, _) = OneFront(new Coefficients().WarCivilianToll);
             w.Score = 0;
-            s.Coef.WarLuck = 0; s.Coef.TrenchDefenseWeight = trench; s.Coef.SeaInvasionControlMin = seaMin;
+            s.Coef.TrenchDefenseWeight = trench; s.Coef.SeaInvasionControlMin = seaMin;
             return (s, w);
         }
         // ① 割合の式・大きさ
         var (s1, w1) = Board(0, 0);
-        s1.Diplomacy.Step(s1.Coef, s1.Rng, month: 61);
+        s1.Diplomacy.Step(s1.Coef, month: 61);
         Assert.Single(s1.Diplomacy.Wars);   // 前提が崩れた：戦線が講和で消えた
         double a1 = w1.PushA, b1 = w1.PushB;
         Assert.True(a1 > 0 && b1 > 0 && Math.Abs(a1 - b1) > 1e-9 * (a1 + b1), $"前提が崩れた：押しが立っていないか同じ（{a1:G6}/{b1:G6}）");
-        double want1 = s1.Coef.WarPushSpeed * (a1 - b1) / (a1 + b1);
+        double want1 = s1.Coef.WarPushSpeed.Value * (a1 - b1) / (a1 + b1);
         Assert.True(Math.Abs(w1.Score - want1) <= 1e-12 + 1e-9 * Math.Abs(want1), $"戦勝点の動き {w1.Score:G17} が WarPushSpeed×(押しA−押しB)÷(押しA＋押しB)＝{want1:G17} でない");
-        Assert.True(Math.Abs(w1.Score) <= s1.Coef.WarPushSpeed, $"月の動き {w1.Score:G17} が WarPushSpeed を超えた＝割合でなく差で測っている");
+        Assert.True(Math.Abs(w1.Score) <= s1.Coef.WarPushSpeed.Value, $"月の動き {w1.Score:G17} が WarPushSpeed を超えた＝割合でなく差で測っている");
         // ② 塹壕：英の首都の機関銃を満たす＝仏の押しだけが削られる。割合は削った後の押しで取る
         var (s2, w2) = Board(0.5, 0);
         w2.B.Nation!.Region.MilitaryQualityFill = 1.0; w2.A.Nation!.Region.MilitaryTier3Fill = 0.0;
-        s2.Diplomacy.Step(s2.Coef, s2.Rng, month: 61);
+        s2.Diplomacy.Step(s2.Coef, month: 61);
         Assert.Single(s2.Diplomacy.Wars);
         double a2 = w2.PushA, b2 = w2.PushB;
         Assert.True(a2 < a1 * (1 - 1e-6), $"前提が崩れた：塹壕が仏の押しを削っていない（{a1:G6}→{a2:G6}）");
-        double want2 = s2.Coef.WarPushSpeed * (a2 - b2) / (a2 + b2);
+        double want2 = s2.Coef.WarPushSpeed.Value * (a2 - b2) / (a2 + b2);
         Assert.True(Math.Abs(w2.Score - want2) <= 1e-12 + 1e-9 * Math.Abs(want2), $"塹壕の後の割合で動いていない（実 {w2.Score:G17}・期待 {want2:G17}）");
-        // ③ 両者とも上陸できない（制海権の閾値を超えた値＝どちらも渡れない）＝押し0・運0（接触を要する）＝戦勝点は動かず NaN も出ない
+        // ③ 両者とも上陸できない（制海権の閾値を超えた値＝どちらも渡れない）＝押し0・点0（接触を要する）＝戦勝点は動かず NaN も出ない
         var (s3, w3) = Board(0, 1.01);
-        s3.Coef.WarLuck = 0.12;
-        s3.Diplomacy.Step(s3.Coef, s3.Rng, month: 61);
+        s3.Diplomacy.Step(s3.Coef, month: 61);
         Assert.Single(s3.Diplomacy.Wars);
         Assert.Equal(0.0, w3.PushA); Assert.Equal(0.0, w3.PushB);
         Assert.Equal(0.0, w3.Score);
@@ -1062,12 +1061,12 @@ public class WarThemeTests
         var sim = Board("フランス", "イギリス");
         var fr = sim.Nations[0].World;
         var home = fr.Regions[1];
-        var mv = new FactionState { Region = home, Bloc = 2, Ideo = (int)Ideology.Socialism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0, Mutated = true, MutantName = "パンと土地の同盟" };
+        var mv = new FactionState { Region = home, Bloc = 2, Ideo = (int)Ideology.Socialism, Size = 1.0, AvgMilitancy = 1.0, Cohesion = 1.0 };
         fr.Factions.Add(mv); fr.RevoltingFaction = mv;
         fr.PendingRebelRegions = [home]; fr.PendingRebelPolity = fr.Polity;   // 同じ政体＝要求戦
         sim.StepQuarter();
         var rebel = sim.Nations[^1].World.SelfPower!;
-        Assert.Equal("パンと土地の同盟・フランス", rebel.Name);
+        Assert.Equal(home.Name + "の社会主義の大衆運動・フランス", rebel.Name);   // (1492) 変異の名の欄は消した＝普通の名（州の名＋思想＋層）が頭に付く
         Assert.Equal("フランス", SecessionNames.WarName(fr.SelfPower!, sim.Diplomacy.Wars));   // 要求戦＝政府側は頭書きを付けない（政体をめぐる内戦ではない）
 
         // 分離独立戦争＝SecessionNames の史実の国名（対応表）
@@ -1099,10 +1098,9 @@ public class WarThemeTests
         (War war, double led, double exh) Arm(double r)
         {
             var (s, w, fr, _) = OneFront(new Coefficients().WarCivilianToll);
-            s.Coef.WarLuck = 0;
             fr.FiscalFundingRatio = new Share(r);
             double led0 = fr.TreasuryLedger[(int)TreasuryCat.WarCost], ex0 = w.A.WarExhaustion;
-            s.Diplomacy.Step(s.Coef, s.Rng, month: 61);   // 四半期の AI・調停が走らない月
+            s.Diplomacy.Step(s.Coef, month: 61);   // 四半期の AI・調停が走らない月
             Assert.Single(s.Diplomacy.Wars);   // 前提が崩れた：戦線が講和で消えた
             return (w, fr.TreasuryLedger[(int)TreasuryCat.WarCost] - led0, w.A.WarExhaustion - ex0);
         }
@@ -1114,50 +1112,6 @@ public class WarThemeTests
         Assert.True(want > 0, "前提が崩れた：財政の厭戦の係数が0");
         Assert.True(poor.exh < 1 - 1e-9, "前提が崩れた：厭戦が上限に張り付いた");
         Assert.True(Math.Abs(poor.exh - full.exh - want) <= 1e-12, $"財政の厭戦の差 {poor.exh - full.exh:G17} ≠ 係数×(1−r) {want:G17}");
-    }
-
-    /// <summary>★拿捕（C11）：私人の積荷の損得は私人の間で＝敵の商人（積荷と船の持ち主）が払い、拿捕した側の兵士（兵力の生産者の④の賃金）が受け取る。
-    /// 両国の国庫は動かず、両国の台帳（CumulativeTradeFlow）は動いた額で対になる。盤面＝仏英の1戦線の双子（拿捕の率 0.004 と 0）＝英が制海権を握り仏の海運が危険に晒された盤面。
-    /// ⚠突然変異「国庫から国庫へ（旧）」で赤。</summary>
-    [Fact]
-    public void 拿捕は敵の商人が払い拿捕した兵士が受け取る()
-    {
-        (World fr, World br, double[] fs, double[] bs, double ft, double bt, double ff, double bf) Arm(double rate)
-        {
-            var (s, _, fr, br) = OneFront(new Coefficients().WarCivilianToll);
-            s.Coef.PrizeMoneyRatePerMonth = new RatePerMonth(rate);
-            fr.LastBlockadeRisk = 0.5;
-            fr.SelfPower!.Military = 0; fr.SelfPower!.FleetGauge = 0;   // 仏の海軍0＝英が制海権を握る（拿捕の門＝制海権＞0.5）
-            typeof(Diplomacy).GetMethod("CollectPrize", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
-                .Invoke(s.Diplomacy, [br.SelfPower!, fr.SelfPower!, s.Coef]);
-            static double[] Sav(World w) { var l = new System.Collections.Generic.List<double>(); foreach (var r in w.Regions) foreach (var p in r.Pops) l.Add(p.Savings.Value); return [.. l]; }
-            return (fr, br, Sav(fr), Sav(br), fr.Treasury.Value, br.Treasury.Value, fr.CumulativeTradeFlow.Value, br.CumulativeTradeFlow.Value);
-        }
-        var zero = Arm(0.0); var arm = Arm(new Coefficients().PrizeMoneyRatePerMonth.Value);
-        var merchants = new System.Collections.Generic.HashSet<Pop>();
-        foreach (var r in arm.fr.Regions) if (r.MerchantPopIndex >= 0) merchants.Add(r.Pops[r.MerchantPopIndex]);
-        var soldiers = new System.Collections.Generic.HashSet<Pop>();
-        foreach (var r in arm.br.Regions) if (r.SoldierPopIndex >= 0 && r.Pops[r.SoldierPopIndex].Size > 1e-9) soldiers.Add(r.Pops[r.SoldierPopIndex]);   // ★(145) 拿捕の受け手＝兵士POP（旧＝兵力の生産者の労働 POP＝同じ兵士POP・兵力の市場は削除）
-        Assert.NotEmpty(soldiers);
-        double paid = 0, got = 0; int i = 0;
-        foreach (var r in arm.fr.Regions) foreach (var p in r.Pops)
-        {
-            double d = arm.fs[i] - zero.fs[i++];
-            if (merchants.Contains(p)) paid -= d; else Assert.True(d == 0, $"仏の商人でない POP の貯蓄が {d} 動いた");
-        }
-        i = 0;
-        foreach (var r in arm.br.Regions) foreach (var p in r.Pops)
-        {
-            double d = arm.bs[i] - zero.bs[i++];
-            if (soldiers.Contains(p)) got += d; else Assert.True(d == 0, $"英の兵士でない POP の貯蓄が {d} 動いた");
-        }
-        Assert.True(zero.ft == arm.ft && zero.bt == arm.bt, $"国庫が動いた（仏 {arm.ft - zero.ft}・英 {arm.bt - zero.bt}）＝私人の積荷の損得を国庫どうしで払っている");
-        Assert.True(paid > 0, "前提が崩れた：拿捕が立っていない（制海権・危険・取扱高）");
-        double tol = 1e-9 * Math.Max(1.0, paid);
-        // ★段3-3（2026-09-30）：国境をまたぐ払いは為替で換算（移し方の1本）＝英の兵士は仏の商人の払いの金の値打ちを英の通貨で受け取る・各国の台帳は各自の通貨
-        double conv = arm.fr.FxRate / arm.br.FxRate;
-        Assert.True(Math.Abs(got - paid * conv) <= tol, $"英の兵士の受け取り {got} ≠ 仏の商人の払いの金の値打ち {paid * conv}");
-        Assert.True(Math.Abs(zero.ff - arm.ff - paid) <= tol && Math.Abs(arm.bf - zero.bf - got) <= tol, "両国の台帳が動いた額で対になっていない");
     }
 
     /// <summary>★死の記帳の1本（2026-09-30 処理の一元化 段4e J・<c>World.KillPops</c>）：総数を重みの比で配り、規模を超えては殺さず、実際に減った人数を

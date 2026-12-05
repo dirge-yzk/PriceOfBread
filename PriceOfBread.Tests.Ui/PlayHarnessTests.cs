@@ -489,18 +489,19 @@ public class PlayHarnessTests
             var ideal = Ideologies.IdealPoint(p.IdeologyShares);
             double pd2 = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - regime[i]; pd2 += x * x; }
             double gap = Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p)) * Math.Sqrt(pd2) * 0.5;
-            double wantLiving = c.WantWeight * Politics.LivingWant(p, c), wantVoice = c.PoliticalDistanceWeight * gap;
+            double wantLiving = c.WantWeight * Politics.LivingWant(p), wantVoice = c.PoliticalDistanceWeight * gap;
             double raw = Politics.DiscontentRaw(w, c, p, Math.Sqrt(pd2) * 0.5);
             Assert.Equal(wantLiving + wantVoice, raw);
             double d = Politics.Discontent(w, c, p, regime, 0);
-            Assert.Equal(!(raw > 0) ? 0 : raw > 1 ? 1 : raw, d);
+            // (1398) c149sd：既定（旗 SatReadersToDiscontent 1）の不満度は声の項を抜いた D＝Clamp01(W×Pos(R−s))＝前クランプの和（旧の経路）は上の DiscontentRaw で残す（㉜ の改め）
+            Assert.Equal(!(wantLiving > 0) ? 0 : wantLiving > 1 ? 1 : wantLiving, d);
         }
         Assert.True(n > 50, "前提が崩れた：POP が少ない");
         // 物差しを法の隔たりに替えると距離は lawGap そのもの
         var p0 = w.AllPops().First(p => Politics.EffectiveVoice(w, c, p) < 1);
         p0.Consciousness = 0.6; p0.Literacy = 0.5;   // 開幕は意識が 0 に近い＝距離の項が効く盤面を置く（等号が 0＝0 の空振りにならない）
         double v2 = Politics.DiscontentRaw(w, c, p0, 0.4);
-        Assert.Equal(c.WantWeight * Politics.LivingWant(p0, c) + c.PoliticalDistanceWeight * (Math.Min(p0.Consciousness, p0.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p0)) * 0.4), v2);
+        Assert.Equal(c.WantWeight * Politics.LivingWant(p0) + c.PoliticalDistanceWeight * (Math.Min(p0.Consciousness, p0.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p0)) * 0.4), v2);
     }
 
     [Fact]
@@ -829,19 +830,6 @@ public class PlayHarnessTests
         Assert.Contains("SelfPlayMatch.InDepression(", play); Assert.Contains("SelfPlayMatch.DepressionWord(", play);
         foreach (string stale in new[] { "DepressionExitDrawdown", "DepressionSevereDrawdown", "> DepressionDrawdown" })
         { Assert.DoesNotContain(stale, news); Assert.DoesNotContain(stale, vm); }
-    }
-
-    [Fact]
-    public void pendprobeの門は本体のWarGateOpenを呼ぶ_4つの門の組み直しが残っていない_P3の古い待ちの塞がれは2四半期続けての数も出す()
-    {
-        // (440) 反証役 dp〔bv〕記録#9：本体の判定（Diplomacy.WarGateOpen）と計器の判定が 2 本あった＝片方だけ直ると計器が嘘をつく。計器は本体の 1 本を呼ぶ。
-        string root = GoodIdGuardTests.RepoRoot();
-        string probe = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "PriceOfBread.Runner", "PendingProbe.cs"));
-        Assert.Contains("d.WarGateOpen(a, b, c)", probe);
-        Assert.DoesNotContain("c.WarDeclareTension && !d.IsAtWar", probe);                 // 緊張・交戦・厭戦・従属・到達を組み直した式が残っていない
-        Assert.Contains("blockedStaleTwo", probe);                                         // P3(b) の 2 四半期続けての数（過渡の 1 四半期か残るかを分ける）
-        string dip = System.IO.File.ReadAllText(System.IO.Path.Combine(root, "PriceOfBread.SimCore", "Diplomacy.cs"));
-        Assert.Contains("internal bool WarGateOpen(Power a, Power b, Coefficients c", dip);   // Runner から呼べる（InternalsVisibleTo）。★(spdip) 末尾に既定 null の引数（交戦中の組の集合）を足した＝閉じ括弧の手前まで見る（d.WarGateOpen(a, b, c) の呼び方は同じ）
     }
 
     // ===== (607) 報告に足した数と状態（工場・失業・最後通牒の中身）と、参戦要請の答え方・操作カード =====

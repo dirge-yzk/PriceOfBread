@@ -26,6 +26,25 @@ public sealed partial class InternationalMarket
     }
 
 
+    /// <summary>(1575) S11-051 州の財ごとの売り手の候補（GoodId が同じ生産者・Producers の並び）。生産者の数か四半期が変われば作り直す（州の欄・セーブに載らない）。
+    /// 財の番号が表の外なら全ての生産者を返す（旧の走査のまま）。</summary>
+    internal static List<Producer> SellerCandidates(Region rr, int goodId, World w)
+    {
+        var ps = rr.Producers;
+        int ng = Catalog.Goods.Length;
+        if (goodId < 0 || goodId >= ng) return ps;
+        int stamp = w.Year * 4 + w.Quarter;
+        var idx = rr.SellerIdx;
+        if (idx is null || idx.Length != ng || rr.SellerIdxCount != ps.Count || rr.SellerIdxStamp != stamp)
+        {
+            idx = new List<Producer>?[ng];
+            foreach (var pr in ps) if (pr.GoodId >= 0 && pr.GoodId < ng) (idx[pr.GoodId] ??= []).Add(pr);
+            rr.SellerIdx = idx; rr.SellerIdxCount = ps.Count; rr.SellerIdxStamp = stamp;
+        }
+        return idx[goodId] ?? NoProducers;
+    }
+    private static readonly List<Producer> NoProducers = [];
+
     internal static double PaySales((World? W, List<Pop>? Pops) from, Region? r, int goodId, double amount, World w, TreasuryCat cat = TreasuryCat.OtherIn, bool minted = false, [System.Runtime.CompilerServices.CallerFilePath] string routeFile = "", [System.Runtime.CompilerServices.CallerLineNumber] int routeLine = 0)
     {
         if (!(amount > 0)) return 0;
@@ -36,7 +55,7 @@ public sealed partial class InternationalMarket
         for (int ri = 0; ri < nr; ri++)
         {
             var rr = r ?? w.Regions[ri];
-            foreach (var pr in rr.Producers)
+            foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051 州×財の売り手の候補の一覧から引く（売る条件は毎回確かめる）
                 if (Sells(pr, rr, goodId)) totalOut += Math.Max(0, pr.Output);
         }
         var to = new List<Pop>(); List<double>? wt = null;
@@ -47,20 +66,20 @@ public sealed partial class InternationalMarket
             for (int ri = 0; ri < nr; ri++)
             {
                 var rr = r ?? w.Regions[ri];
-                    foreach (var pr in rr.Producers)
+                    foreach (var pr in SellerCandidates(rr, goodId, w))   // (1575) S11-051
                 {
                     if (!Sells(pr, rr, goodId)) continue;
                     double amt = amount * (Math.Max(0, pr.Output) / totalOut);
                     if (!(amt > 0)) continue;
-                    bool insOn = Instruments.On;   // (1228) 計器の旗の読みを 1 本に（OnDoubleReadScanTests の表の 4 のまま）
+                    bool insOn = Instruments.On;
                     if (coef.UnionBargaining > 0 && insOn) Instruments.SbExport(w, amt, pr.BuysLabor && !pr.IsRgo);
                     double rent = EconomyStep.RentShareOf(pr, rr, coef) * amt;
                     double wages = amt - rent;
-                    // (1228) 記帳：代金を生産者の帳へ（売上に amt・費用に賃金の分＝損益の増えは地代〔国の取り分を含む〕）。お金の移しは下のまま。
+                    // 記帳：代金を生産者の帳へ（売上に amt・費用に賃金の分＝損益の増えは地代〔国の取り分を含む〕）。お金の移しは下のまま。
                     double revBefore = pr.LastRevenue, costBefore = pr.LastCost;
                     if (coef.PaySalesToProducerBook > 0 && wages >= 0) { pr.LastRevenue += amt; pr.LastCost += wages; }
                     if (insOn) Instruments.PaysaleAlloc(w, pr, amt, wages, revBefore, costBefore, minted, from.W is null && from.Pops is null);
-                    double sc =rent * World.StateProfitShare(pr, rr, coef);
+                    double sc =rent * World.StateProfitShare(pr);
                     if (sc > 0) { stateCut += sc; rent -= sc; }
                     if (rent > 0)
                     {
@@ -103,8 +122,9 @@ public sealed partial class InternationalMarket
         if (buyer is not null && pay > buyer.Savings.Value) { pay = Math.Max(0, buyer.Savings.Value); buy = pay / m.Price; }
         if (buy <= 1e-9) return 0;
         m.Stock -= buy;
-        if (buyer is null) m.LastExport += buy;
+        if (buyer is null && !(w.Coef.StateProcureAsSold > 0)) m.LastExport += buy;   // 国家の購入（buyer null）も国内の買い手と同じく LastSold へ（値段の式の需要を 2 回数えない）
         else m.LastSold += buy;
+        if (buyer is null) Instruments.StProcIfOn(w, want, buy, m.Price);   // stproc_s の受け口（中で Instruments.On を読む）
         PaySales(buyer is null ? (w, null) : (w, [buyer]), r, g, pay, w, cat, routeFile: routeFile, routeLine: routeLine);
         return buy;
     }
@@ -115,8 +135,5 @@ public sealed partial class InternationalMarket
     internal static double CornFactor(ReformLevel lv) => lv switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
 
     internal static double TariffRate(World w, Coefficients c) => Math.Clamp(w.Tariff * TreatyPortTariffScale(w), c.TariffFloor, 1);
-
-    internal static double FreightRevolution(double frontierTech, Coefficients c)
-        => 1.0;
 
 }

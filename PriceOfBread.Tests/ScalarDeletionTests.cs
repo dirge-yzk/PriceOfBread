@@ -7,8 +7,8 @@ namespace PriceOfBread.Tests;
 /// <summary>(373)(377) 政治のスカラーの削除の番人。事前登録 measurements/ps_20261016_prereg.txt・実装ログ (373)(377)。
 /// 制度疲労（(373)）は物理削除した＝名前で復活を禁じる（期待値は本体の式から作らない）。採らなかった旗 2 本と World の Diag 3 欄も main に入れない＝名前で禁じる。
 /// 汚職の政治の 2 項（天命の汚職の項・腐敗→正統性の侵食）は (377) で消して測ったが止める線（移民による州の空洞化）に当たり戻した＝作者に聞く Q1 と一緒。戻した 2 項が働くことを対照つきで確かめる。
-/// 厭戦の 2 項（闘争度の目標項 WarWearinessMilitancy・天命の戦争の項 DynMandateWarWeight）は残す＝外すと戦争→内政の経路が消える（(377) の読み）。
-/// それが黙って消えないように、厭戦のストックを直に置いて〈闘争度の目標項が 0 でない〉〈天命が下がる〉を対照つきで確かめる（何もしない機構が緑にならない）。
+/// 厭戦の 2 項（闘争度の目標項 WarWearinessMilitancy・天命の戦争の項 DynMandateWarWeight）は (1377) c146wy の点火（旗 WarWearyPoliticsCut 既定 1＝厭戦の段 1）で外した＝戦争→内政は実際の道（死傷・封鎖・戦費・徴兵）が運ぶ。
+/// (1385) c147wb：旗は焼き込んだ＝旗 0 の対照の行は消えた（旧の規則そのものを固定していた）。以下は旗 1 の側＝今の規則：厭戦のストックを直に置いても MilWar は 0・天命は厭戦 0 と同じ（厭戦のストックが残っている前提を Assert で確かめる）。
 /// 突然変異で赤になる箇所：削除した名前の復活・Politics の warWeariness／dmWar の項を外す・dmGraft／corruptionErosion の項を外す。</summary>
 [Collection("Instruments")]
 public class ScalarDeletionTests
@@ -102,13 +102,9 @@ public class ScalarDeletionTests
     public void 恒等の削除_2026_10_27_AIの旧の近代化の腕は復活しない()
     {
         const System.Reflection.BindingFlags AllStatic = All | System.Reflection.BindingFlags.Static;
-        // (591) 恒等の線 gc5：旗 AiModernizeFromReturn の旧の腕〔段 0〜2〕・包絡の関数・modsig の旧の列を名前で禁じる（期待値は削除の一覧を手で写した物で、本体の式から作らない）。係数の名前は DormantIdentityTests.RetiredFields。
+        // (591) 恒等の線 gc5：旗 AiModernizeFromReturn の旧の腕〔段 0〜2〕・包絡の関数を名前で禁じる（modsig の列の行は表 modsig_s と一緒に消えた＝(1546)）（期待値は削除の一覧を手で写した物で、本体の式から作らない）。係数の名前は DormantIdentityTests.RetiredFields。
         Assert.Null(typeof(UtilityAgent).GetMethod("EffectiveIndCeiling", AllStatic));                                     // 包絡 max(2.5, α×世界前線)
         Assert.Null(typeof(UtilityAgent).GetField("IndustrializationCeiling", AllStatic));                                   // 定数 2.5（旧の後発判定と包絡の下限）
-        foreach (var col in new[] { "indCeilingOld", "indGapOld", "flagLevel" })
-            Assert.DoesNotContain(col, Instruments.ModSigHeaderText.Split('	'));                                      // modsig の旧の列
-        Assert.Contains("returnShare", Instruments.ModSigHeaderText.Split('	'));                                      // 残す列
-        Assert.Contains("industrialFrontier", Instruments.ModSigHeaderText.Split('	'));                              // World.IndustrialFrontier の配りは Ideology が読む＝残す
     }
 
     [Fact]
@@ -233,13 +229,13 @@ public class ScalarDeletionTests
     }
 
     [Fact]
-    public void 厭戦の2項は残る_闘争度の目標項と天命の戦争の項が働く()
+    public void 厭戦の2項は外れている()
     {
         // 厭戦のストックを直に置く（戦争を待たない）。Politics.Step は四半期に 1 回＝Run(1) で通る。対照＝同じ盤面で厭戦 0。
         MultiNationSim Armed(double exhaustion)
         {
             var sim = Board();
-            foreach (var n in sim.Nations) n.World.SelfPower!.WarExhaustion = exhaustion;
+            foreach (var n in sim.Nations) { n.World.SelfPower!.WarExhaustion = exhaustion; }
             sim.Run(1);
             return sim;
         }
@@ -247,12 +243,17 @@ public class ScalarDeletionTests
         var calm = Armed(0.0);
         var tired = Armed(0.6);
         Assert.Equal(0.0, MilWarMax(calm));
-        Assert.True(MilWarMax(tired) > 0.0, "厭戦 0.6 で闘争度の目標項 MilWar が 0＝厭戦→闘争度の経路が消えている");
+        Assert.True(tired.Nations.All(n => n.World.SelfPower!.WarExhaustion > 0), "前提：厭戦のストックが残っている");
+        Assert.Equal(0.0, MilWarMax(tired));   // 厭戦→闘争度の目標項は外れた
+        // (1393) c148po 項 13：MilWar は書き手の無い欄＝0 の Assert だけでは項が戻っても気づけない。闘争度そのもの（人口加重の合計）が calm と tired で一致することも見る。
+        double MilTotal(MultiNationSim sim) => sim.Nations.Sum(n => n.World.AllPops().Sum(p => p.Militancy * p.Size));
+        Assert.True(MilTotal(calm) > 0, "前提：闘争度の合計が 0 でない（0 どうしの一致で緑にならない）");
+        Assert.Equal(MilTotal(calm), MilTotal(tired));   // 厭戦のストックの有無で闘争度が動かない
         foreach (var name in new[] { "清", "ロシア" })
         {
             double m0 = calm.Nations.First(n => n.World.SelfPower!.Name == name).World.DynasticMandate;
             double m1 = tired.Nations.First(n => n.World.SelfPower!.Name == name).World.DynasticMandate;
-            Assert.True(m1 < m0, $"{name}：厭戦 0.6 で天命が下がらない（{m0}→{m1}）＝天命の戦争の項が消えている");
+            Assert.True(m1 == m0, $"{name}：天命が厭戦で動いた（{m0}→{m1}）＝天命の戦争の項が残っている");
         }
     }
 }

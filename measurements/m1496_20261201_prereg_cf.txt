@@ -1,0 +1,74 @@
+(1496) c164cf 事前登録：恒等の線・計器 clsflow_s（国×階級×四半期の出生・死・社会移動の道ごとの人数・押し込み・移民の出入り）
+2026-12-01・枝 c164cf（main 256ad647f から）・担当 Fable 5.2・波164〈次の波〉0 の①
+材料：measurements/m1460_20261130/record_1460.txt :65〜（表の素案）・:38〜:58（資本家の入口と出口・〈数えられない〉と書いた所）
+作者「全て推奨でよい。」で推奨を採った形（AI の設計・確証を名乗らない）。
+
+[1] 恒等の線・予言 0
+- エンジンの値を 1 つも変えない。計器は Instruments.On の時だけ数える。力学の値を書かない・乱数を引かない・セーブに載せない（置き場は ConditionalWeakTable と ThreadStatic）。
+- 予言：成績表（10 種・5 種・計器つき 10 種）と既存の全ての表が基線 m1487 と一致し、新しい表 clsflow_s（種ごとに 1 本＝10 本）だけが増える。.cost の推定は一致（計算量の台帳 CostLedger に触れない）。
+- 浮動小数の順序が変わる箇所：0（エンジンの式に触れない。足すのは計器の呼びと `bool ins = Instruments.On;` の読みだけ）。
+
+[2] 表の設計（列と口）
+表 clsflow_s：行＝国×階級（Pop.ClassId）×四半期。その四半期に大きさも流れも 0 の階級は行を書かない。単位は千人（Pop.Size の単位）。助走中（WarmupFrozen）は数えない。
+見出し（この順）：
+  quarter year nation classId className sizeK birthsK deathsK moveInK moveOutK
+  dischargeOutK promoOutK pettyOutK artisanDeclineOutK jobSearchOutK clergyJoinOutK clergyExitOutK riseOutK
+  riseFromMiddleK riseFromMerchantK riseFromArtisanK
+  fallOutK fallPlacedUpperK fallPlacedMiddleK fallForcedMiddleK fallForcedLowerK fallEmptyRegionK
+  midFallOutK midFallPlacedMiddleK midFallPlacedLowerK midFallForcedK midFallEmptyRegionK
+  forcedDestFarmerK forcedDestWorkerK migrationInK migrationOutK ageBand0to14MovedK
+列の意味：
+- sizeK：表を書く時点（四半期の末）の国の合計。
+- birthsK・deathsK：DemoPop（兵士以外の POP・平常の死）の引数を階級に足す。飢えの超過死亡（DemoFamine）・戦死・兵の POP は入らない。
+- moveInK・moveOutK：社会移動（Meritocracy.Step）の全ての移りの、受け手の大きさの増え・出し手の大きさの減り（Move と兵の席の MoveCohort の前後の Size の差を計器が取る）。
+- 〜OutK（道ごと・出し手の階級の行）：除隊（:67）・普通の昇格（:97）・小営業の入口（:105）・職人の衰退（:122）・職探し（:139）・聖職の入り（:149）と出（:163）・資本家への昇格（:174・:187）。moveOutK＝道ごとの和＋fallOutK＋midFallOutK。
+- riseFrom*K（受け手＝資本家の行）：資本家の増えを出どころで分ける（中流の的 :174・商人 :187 pi=0・職人 :187 pi=1）。
+- fall*K（出し手の行・上の層の転落 :219〜:227）：fallOutK＝全部。内訳は RouteViaPool の段＝FillJobs 同じ階級（PlacedUpper）・FillJobs 1 つ下（PlacedMiddle）・席を読まない押し込み（:310〜:323）で中流へ（ForcedMiddle）・中流に候補が無く下の層へ（ForcedLower）・住民 0 の州の行き先（:325〜・EmptyRegion）。JobSearchRate が 0 の時の直の Move は fallOutK だけ。
+- midFall*K（出し手の行・中流の転落 :241・商人 :256・職人 :272）：PlacedMiddle（FillJobs 同じ階級）・PlacedLower（FillJobs 1 つ下・兵の席を含む）・Forced（押し込みで下の層へ）・EmptyRegion。
+- forcedDestFarmerK・forcedDestWorkerK（出し手の行）：押し込み（上の層と中流の両方）の受け手が農民（ClassId 1）・労働者（ClassId 2）だった分。
+- migrationInK・migrationOutK：MoveMigrants（大衆の越境の移民）の受け手の増え・出し手の減り。技師・研究者の越境（別の入口）は入らない。
+- ageBand0to14MovedK（出し手の行）：社会移動の移りで出し手から減った 0〜14 歳の人数（AgeShare(0,15)×Size の前後の差）。
+素案から変えた所：素案の 17 列は全て数えられる（外す列 0）。保存を表だけで読めるよう sizeK・moveInK・moveOutK・道ごとの〜OutK 8 列・fallForcedLowerK・midFallPlacedMiddleK・midFallEmptyRegionK を足した。fallPlacedMiddleK ほかの定義は上のとおり。
+数えない物（表の外・理由）：徴兵と動員（Military・Simulation の MoveCohort）・飢えと戦の死・州の割譲と建国・技師の越境＝この線の持ち主のファイルの外。sizeK の四半期の差から上の列を引いた残りがそれに当たる。
+
+口（エンジンの側に足す行・全て計器の呼びか On の読み）：
+- InstrumentsPop.cs DemoPop の中：ClsDemo(w, p, births, deaths) 1 行。
+- Meritocracy.cs：Step の頭に ClsBegin(w)・末に ClsEnd()。道の札 ClsRoute(札) を各の道の前（14 か所前後・全て `if (ins)`）。RouteViaPool に `bool ins = Instruments.On;` と段の札 ClsStage 4 か所。Move と MoveToJob（兵の席の枝）に `bool ins = Instruments.On;` と移りの前後の ClsMoveBegin／ClsMoveEnd。
+  指示の〈`if (ins)` の呼びの行だけ〉から外れる所：private の 3 関数に `bool ins = Instruments.On;` の読みを 1 行ずつ足す（OnDoubleReadScanTests＝1 関数に On の読み 2 回以上は赤、のため）。
+- MultiNationSim.cs MoveMigrants の中：指示の〈1 行〉でなく 2 行（MoveAbroad の前後・ClsMigBegin／ClsMigEnd）。理由＝エンジンの局所変数 moved を受け取らず、前後の Size の差を計器が取るため（教訓①）。MoveMigrants は既に On を 1 回読むので、2 行は On を読まずに呼び、関数の中で On を読む（LawstepSideBegin と同じ形）。
+- Instruments.cs：ClsflowTable と ClsflowClose の登録の 2 行。InstrumentsTg.cs には触れない（入口は On と Wants("clsflow_s") を直に読む）。
+消す物：0。
+読み手の grep（clsflow）：SimCore・Runner・App・Display・Tests・scripts の *.cs・*.py・*.sh に 0 件＝名の衝突なし。
+Meritocracy.cs の行がずれる経路の名：基準の生で Meritocracy.cs を名に持つのは :493（Move の中の Pop.Blend）だけで、cearn_s と flow_s に出る（cpop_s は 0 件）。Pop.Blend の行の字は変えない＝ident_check.py の行の写し（cearn_s・cpop_s）と呼び出し位置だけの規則（flow_s）で違い 0 と宣言する（前例 m843）。route_anchors.tsv :74 の鍵の行はそのまま（鍵の行に書き足さない）。
+他の線との重なり：sg（World.cs・Catalog.cs）・dm（InstrumentsDiscontent.cs）・zr（docs と台本）と持ち主のファイルは重ならない。Instruments.cs は表の登録の 2 行だけ。
+
+[3] 足す試験（PriceOfBread.Tests/ClsflowInstrumentTests.cs・7 本・盤面は試験の中で置く・期待は試験が Size の差から自分で取る）
+ T1 社会移動の保存：Meritocracy.Step の前後で、階級ごとの Δ大きさ＝moveInK−moveOutK・ΣmoveIn＝ΣmoveOut・moveOutK＝道ごとの和・fallOutK＝内訳の和。流れが正の階級の数の対照つき。
+ T2 押し込みだけが働く盤面（受け手の失業率 1＝空き 0）：fallForcedMiddleK＋fallForcedLowerK＝資本家の減り＞0・fallPlaced*＝0。
+ T3 FillJobs で置ける盤面（失業率 0）：fallPlacedUpperK＋fallPlacedMiddleK＞0・押し込みは T2 より小さい・内訳の和＝資本家の減り。
+ T4 出生と死：DemoPop を手の値（出生 3・死 1）で呼び、その POP の階級の行だけに 3 と 1・他の階級は 0。
+ T5 移民：MoveMigrants の前後の Size の差＝出し手の国の migrationOutK・受け手の国の migrationInK（労働者の行だけ）。
+ T6 On が偽：同じ盤面で積算が空・Meritocracy.Step の後の全 POP の Size が On の時とビットで同じ。
+ T7 実走（2 国・4 四半期）：見出しの一致・(quarter,nation,classId) が一意・最後の四半期の sizeK＝試験が数えた国の合計・行の数の対照。
+ 表では州を畳んで国×階級で持つ＝保存の試験は国×階級で読む（指示の〈州×階級〉は 1 つの国の全ての州の和として読んだ）。
+突然変異ごとの赤（使い捨ての木・このクラスだけ・結果は measurements/m1496_20261201/mutation.txt）：
+ μ1 押し込みの段の札を FillJobs の札にする → T2 が赤。
+ μ2 Move の数えを 2 度にする → T1 が赤。
+ μ3 DemoPop の出生を隣の階級に足す → T4 が赤。
+ μ4 MoveMigrants の口を外す → T5 が赤。
+ソースを走査する番人の点検（㉘）：
+- OnDoubleReadScanTests：Meritocracy.cs の関数・MoveMigrants・DemoPop は許可表に無い＝足した後も 1 関数 1 回の読みに収める。書き換える件数の予言 0。
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：MultiNationSim.cs 2 のまま（読みを足さない）。
+- `new MoneyStock(`：Meritocracy.cs 0・MultiNationSim.cs 3 のまま。
+- route_anchors.tsv :74（Meritocracy.cs の Pop.Blend の行）：行の字を変えない。
+- WriterRatchetTests の宣言の表：書き手も CostLedger も足さない＝予言 0。InstrumentHookClosureTests：Tg の群を足さない＝名簿の行は足さない。
+書き換える既存の試験：0 本の予言。
+
+[4] 宣言（ident.sh の旗の字のまま・合流の腕 Z へ）
+ --added-tables clsflow_s
+ --tests-delta 7
+合流の腕 Z（段 2・全表）で、素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。計器の表の差は clsflow_s の追加だけ（cearn_s・flow_s の Meritocracy.cs の行番号は行の写しで一致）。
+
+[5] 採否
+合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。線は自前の ident と腕を回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。
+入れない物：社会移動の式の直し（record_1460 の案 3）・教育法の目標（案 1・2）・S11 とヌル腕の名簿への clsflow_s の追加・World.cs・Catalog.cs・InstrumentsDiscontent.cs・App・Display・Runner。

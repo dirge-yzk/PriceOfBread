@@ -1,0 +1,16 @@
+== mu0
+成功!   -失敗:     0、合格:    42、スキップ:     0、合計:    42、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== mu1
+  失敗 PriceOfBread.Tests.IndustrializationReaderTests.扶養力は工業化度に依らず_出生率の工業化の項は旗1で外れる [18 ms]
+失敗!   -失敗:     1、合格:    41、スキップ:     0、合計:    42、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== mu2
+  失敗 PriceOfBread.Tests.StateInvestCapOffTests.T1_旗1では工業化度0と9の州で適格と重みが同じ [1 s]
+  失敗 PriceOfBread.Tests.ModernizeReturnAndScoreTests.適格の州が無ければ信号は0で_重みは手当だけで決まる [11 ms]
+失敗!   -失敗:     2、合格:    40、スキップ:     0、合計:    42、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== mu3
+  失敗 PriceOfBread.Tests.StateInvestCapOffTests.T1_旗1では工業化度0と9の州で適格と重みが同じ [973 ms]
+  失敗 PriceOfBread.Tests.StateInvestCapOffTests.T2_旗1では束の在庫を動かすと重みが動く [1 ms]
+  失敗 PriceOfBread.Tests.BuildingGoodBundleTests.国庫の投資の重みは選んだ組の在庫で決まる [2 ms]
+  失敗 PriceOfBread.Tests.ModernizeReturnAndScoreTests.適格の州が無ければ信号は0で_重みは手当だけで決まる [13 ms]
+失敗!   -失敗:     4、合格:    38、スキップ:     0、合計:    42、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+done

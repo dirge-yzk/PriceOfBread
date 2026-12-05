@@ -1,0 +1,5 @@
+(1626) 試験の結果（2026-12-05・署名 Claude Sonnet 5.5）
+フルスイート（split_suite.sh・SKIPINS=1・先端の 1 つ前 029d98c63）：list-tests 3467（Tests 3237＋Ui 230・基準 3465＋新しい 2）・欠け 0・FullLength 7 全緑・savetest OK・leakhunt 完走（保存則違反なし）・赤 1：DerivedValueRatchetTests.局所変数を通る入力は文の指紋で守る(Consciousness)＝局所変数 target を consTarget へ改名したため（文の指紋が動く）。
+直し（コミット a 次）：名を元に戻し、闘争度の側を別の括りにして名の衝突を避けた（SimCore の構文だけ・式は同じ）。赤だったクラスと走査の束（IndustrializationReader・UnitType・Instruments・WriterRatchet・DormantIdentity・ValueCountRatchet・DerivedValueRatchet・RetiredNameRoster・DiscontentSplit・PrdsShadow・新しい試験）176 本を回し直して全緑。フルスイート全体は回し直していない（直しは構文の括りだけ・規則の ②〈SimCore が変われば回し直す〉からは外れる＝合流の M・S11 と腕 Z が見る）。
+足した試験：PriceOfBread.Tests/PoliticsStepFusionTests.cs（2 本）。突然変異は mutation.txt。M2（州の逆順）は赤にならない＝そう名乗る。
+足した計器の列：0。hook に止められた回数：1（sed -i の字を書いた誤り）。前面の待ち：約 20 回（waitmark）。

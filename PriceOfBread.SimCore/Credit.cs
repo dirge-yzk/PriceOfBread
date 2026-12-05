@@ -4,7 +4,7 @@ public static class Credit
 {
     private const double HeatClampMax = 1.5;
 
-    public static void Step(World w, Coefficients c, (double NominalGdp, double AvgSat)? month = null, int days = 1)
+    public static void Step(World w, Coefficients c, (double NominalGdp, double SatOrD)? month = null, int days = 1)
     {
         var bank = w.Bank;
         if (bank is null) return;
@@ -13,7 +13,10 @@ public static class Credit
         double hoardRatio = !double.IsFinite(hoardRaw) ? c.CurrencyHoldingRatio.Value : hoardRaw < 0 ? 0 : hoardRaw;   // 上限は置かない（設計思想⑧）・非有限は既定の退蔵率へ（否定形）
         bank.Gold = new MoneyStock(Math.Max(0, w.BaseMoney.Value) * (1.0 - hoardRatio));
 
-        double avgSat = month?.AvgSat ?? NationalScore.MeanSatisfaction(w);
+        // 信任の不安＝大衆の層の不満度の平均（旗 SatReadersToDiscontent が 0 の時は max(0, ConfidencePivot−満足度)）
+        bool dBar = c.SatReadersToDiscontent > 0;
+        double avgSat = month?.SatOrD ?? (dBar ? Politics.AvgMassDiscontent(w) : NationalScore.MeanSatisfaction(w));
+        double unrest = dBar ? avgSat : Math.Max(0, c.ConfidencePivot - avgSat);
         List<Pop>? popsLazy = null;
         List<Pop> Pops()
         {
@@ -28,7 +31,7 @@ public static class Credit
         double debtDeflation = w.MonetaryEnabled ? c.DebtDeflationWeight * Math.Max(0, (-w.ExpectedInflationPerYear).Value) * bank.Heat : 0;
         double bondLoss = w.FiscalEnabled ? c.BondLossConfWeight * Math.Max(0, 1.0 - w.BondPrice) * PoliticalQuantities.Clamp01(Calendar.ToGdpYear(w.GovDebt, new MoneyPerYear(Math.Max(1.0, Calendar.PerMonthToPerYear(month?.NominalGdp ?? w.NominalGdpPerMonth.Value)))).Value) : 0;
         double overheatFragility = c.OverheatFragility * Math.Max(0, bank.Heat - c.OverheatFragilityThreshold);
-        double targetConf = PoliticalQuantities.Clamp01(1.0 - c.PanicSensitivity * Math.Max(0, c.ConfidencePivot - avgSat) - c.DrawdownPanic * w.GdpDrawdown.Value - fiscalDefault - debtDeflation - bondLoss - overheatFragility);
+        double targetConf = PoliticalQuantities.Clamp01(1.0 - c.PanicSensitivity * unrest - c.DrawdownPanic * w.GdpDrawdown.Value - fiscalDefault - debtDeflation - bondLoss - overheatFragility);
         double div = Calendar.DaysPerMonth;
         double spd = (targetConf < bank.Confidence ? c.PanicSpeed : c.ConfidenceSpeed) / div;
         if (days > 1) spd = Calendar.OverSteps(spd, days);
@@ -48,9 +51,9 @@ public static class Credit
         double repayable = double.PositiveInfinity;
         if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count)
             repayable = Calendar.PerMonthToPerYear(Math.Max(0, home.Pops[home.InvestorPopIndex].LastEarnedPerMonth.Value)) * c.CreditRepayableYears;
-        if (Instruments.On) Instruments.CreditCap(w, maxLoans, repayable, days);
+        if (Instruments.On) { Instruments.CreditCap(w, maxLoans, repayable, days); Instruments.InvfinCredit(w, 0); }
         if (repayable < maxLoans) maxLoans = repayable;
-        double run = PoliticalQuantities.ClampOr(c.BankRunSensitivity * Math.Max(0, c.ConfidencePivot - avgSat), 0, c.BankRunMax.Value, 0);
+        double run = PoliticalQuantities.ClampOr(c.BankRunSensitivity * unrest, 0, c.BankRunMax.Value, 0);
         bool crisis = bank.Heat > c.LolrHeatTrigger || w.GdpDrawdown.Value > c.LolrDrawdownTrigger.Value;
         if (crisis && w.FiscalFundingRatio > c.LolrMinFunding) run *= 1.0 - c.LolrStrength.Value;
         double lolrBoost = crisis && w.FiscalFundingRatio > c.LolrMinFunding ? c.LolrReserveBoost : 0;
@@ -88,6 +91,7 @@ public static class Credit
             else if (lent < 0) World.Transfer((w, pops), (null, null, null), -lent, outside: World.Outside.Credit);
         }
 
+        if (Instruments.On) Instruments.InvfinCredit(w, 1);
         double loanRate = w.LoanRatePerYear.Value;
         if (loanRate > 1e-12 && bank.Loans.Value > 1e-9)
         {
@@ -109,6 +113,7 @@ public static class Credit
             }
             double unpaidInterest = interestDue - paid;
             double capitalized = c.InterestCapitalization.Value > 0 && unpaidInterest > 1e-12 ? c.InterestCapitalization.Value * unpaidInterest : 0;
+            if (Instruments.On) Instruments.InvfinInterest(w, paid, capitalized);
             if (paid > 0 || capitalized > 0)
             {
                 var pops = Pops();

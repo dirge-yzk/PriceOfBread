@@ -1,0 +1,19 @@
+(1627) 先頭：期待と同じ。M1 緑・M2 緑・M3 赤（失敗 1）。差は無い。基線（突然変異なし）は緑 1/1。使い捨ての木 mutwt・コミットしない・trx は /d/PoB_work/c189mr_work/trx（PathGraphBuildEdgesIdentityTests_*.trx）。
+台本 scripts/instruments/c188ca/mut.py・手順 scripts/instruments/c189mr/run_mut.sh。M1 は :182 と :205 の 2 行。
+== B0
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== M1
+-                    double km2 = dist[i * n + j];
++                    double km2 = dist[j * n + i];
+-                        double km2 = dist[i * n + j];
++                        double km2 = dist[j * n + i];
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 717 ms - PriceOfBread.Tests.dll (net10.0)
+== M2
+-            int ix = i * n + j;
++            int ix = j * n + i;
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 899 ms - PriceOfBread.Tests.dll (net10.0)
+== M3
+-                blockPath[ix] = bl ? 0 : pk;
++                blockPath[ix] = 0;
+  失敗 PriceOfBread.Tests.PathGraphBuildEdgesIdentityTests.辺の表が変更の前の木と同じビット [646 ms]
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 658 ms - PriceOfBread.Tests.dll (net10.0)

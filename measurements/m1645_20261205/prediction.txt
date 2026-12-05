@@ -1,0 +1,46 @@
+(1645) 合流（波193）の予言（merge と腕の前にコミットする・書き手 Opus 5.5）
+基点 5b34f66c3（origin/main・fetch で確かめた）。基線 m1641（M 220.3・S11 221.3・素 221.1 秒・NG ng1641_20261205 86 件）。
+INSRAW＝D:/PoB_work/keep_1641/base_ins（1413 本）・a11＝E:/PoB_work/keep_1641/a11（1012 本）・n1＝E:/PoB_work/keep_1633/n1。
+作ったフォルダ（この回）：D:/PoB_work/m1645_work・D:/PoB_work/wt_m1645（枝 m1645）。この後に作る物は記録に足す。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md は 16 本とも measurements/m1476_reads/ とバイトで同じ（cmp で差 0）＝写さない。
+空き（shutil・この予言の時点）：D: 104.9GB・E: 90.7GB。
+
+[0] 枝の確かめ
+- 3 本とも merge-base は 5b34f66c3。c193pt 048ea2b17（4 本）・c193pp 8b9b3b355（8 本）・c193vs 4eeba29df（7 本）。
+- 触るファイルの重なり：0（pt＝Ideology.cs・Politics.cs・IdealPointSpanTests.cs／pp＝BilateralMarket.cs・SettlePrepParallelTests.cs／vs＝Diplomacy.cs・p05・DormantIdentityTests.cs・VassalAcceptByForceTests.cs・flags/flag_life.tsv）。measurements と scripts は線ごとの別の名。
+- 消す名（★(773)）：3 本とも SimCore の消した行の識別子は、それぞれの枝の SimCore・App・Display・Runner・Tests・Tests.Ui に全て残る（消える名 0）。
+- App・Display・Runner は 3 本とも 0 行。
+
+[1] merge の順と衝突
+- 恒等 c193pt → 恒等 c193pp →〔ここが腕 Z の木〕→ 挙動 c193vs。衝突 0 と予言。
+
+[2] 試験の数（Category!=FullLength は Tests と Tests.Ui の和）
+- 腕 Z の木（pt・pp）：3495＋46（pt）＋3（pp の P1 2・P2 1）＝3544・FullLength 7。
+- 合わせた木（pt・pp・vs）：3544＋7（vs）＝3551・FullLength 7。
+- ⓪：合わせた木で単独に回す（挙動の線がある回＝腕 Z と同時にしない）・SKIPINS=1・失敗 0・savetest OK・leakhunt 違反 0 と予言。
+
+[3] 腕 Z（恒等の判定・pt と pp のただ 1 つの判定）
+- 木＝pt・pp を入れた後・vs を入れる前の merge のコミット（使い捨ての worktree・push しない）。
+- 段 2（--stage2）・PRUNE=0・POB_PARCLOSE=1（締めの並列の道を強いて通す）・POB_PARPREP は既定 1（pp の前準備の並列の道を通る）。
+- 宣言：--tests-delta 49 --saveleak --ng --stage2（pt は宣言なし・+46／pp は --grown-ok・--added-tables・--cost-allow なし・+3）。
+- 予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1641 と名乗り行を除いて全行一致・計器の全表が基準とバイト一致（既知の揺れ KNOWN を除く）・.cost の件数の行と推定が一致・NG 86 新 0 外 0・試験 3544・FullLength 7・savetest・leakhunt。
+- 不一致なら M と S11 を捨て、式や順を組み替えた恒等の線（pp と pt）を外した木（vs だけ）で M を起こし、腕 Z は起こし直さない（恒等の線が無いため）。どの線が原因かはこの合流で探さない。
+
+[4] 空きと腕の順（腕の前に決める）
+- 床：腕 Z〔D:〕35＋約 33GB・S11〔E:〕35＋約 17GB・M〔D:〕35＋約 33GB＝今の空きで届く（keep は消さない見込み）。
+- 順：⓪（単独）→ 腕 Z（D:）と S11（E:）を同時 → 腕 Z の判定の後にその生を消す → M（D:）と素の 5 種（E:）を同時。重い仕事の同時は 2 本まで（heavy_m1645<腕>.run）。起こす直前に空きを測り直す。
+- M と S11 と素は batch.sh prep <腕> commit:<合わせた木> plain の後に（INS=1）batch.sh run。
+
+[5] 合わせた木の M（計器つき 10 種）・S11（種 11〜20・102 表の名簿 measurements/m1613_20261204/s11_tables.txt）・素の 5 種
+- 保留にする物（上書き 1④・作者のセッションの段⑤）：クラッシュ・非有限・保存則・1e10 倍・機構の試験の赤（⓪）。予言＝0。
+- 推定の計算量：M・S11・素とも 216〜229 秒（上限 248.5）。pp は .cost の件数の行を変えない（線の素の 5 種で A と B が 221.1 で同じ）・vs は 0〜0.5 秒。
+- vs の機構の試験（VassalAcceptByForceTests 7 件）は ⓪ で緑。採否＝保留の物が 0 で、⓪ が緑。
+- vs の予言（記録・採否に使わない・線の事前登録 [14] のまま・dep_decade.py で読む）：講和で列強を属国にした件数 M 19→2 以下・属国化の席 34→10 以下・宗主の交代 113→90〜113・列強どうしの属国の数は減る・属国の総数（基線 756.4）は減るか同じ・列強の数 7.0 のまま。
+- 記録の段（採否に使わない・外れは記録の先頭）：空洞化 1/10 未満 0〜3 件（件ごとに基線の同じ種と州で振り分ける＝種 1〜10 は keep_1641/base_ins・種 11〜20 は keep_1641/a11）・NG 70〜115 件・1 四半期 100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0・ハーネス不合格 10/10・英の国債の不履行 0〜3/10。
+- 最終の採否は S11 で 1 回だけ（同じ保留の線）。
+- 読み手：scripts/instruments/m1645/read_m1645.sh（read_m1641.sh の写し・K＝E:/PoB_work/keep_1633〔n1〕・NGB＝ng1641_20261205:m1641・RM＝measurements/m1641_20261205）。回す前に K/n1 が在ることを ls で確かめる。
+
+[6] 新しい基線（採れば）
+- m1645：成績表 b10_20261205_m1645_ins・b10s11_20261205_m1645_ins・b5_20261205_m1645・mon_20261205_m1645.txt・NG ng1645_20261205。
+- keep_1645：base_ins は D:（M の全表）・a11 は E:（S11 の 102 表）。n1 は E:/PoB_work/keep_1633/n1 のまま。
+- ident.cfg：INSRAW＝D:/PoB_work/keep_1645/base_ins・BASE_COMMIT と STAGE_BASE＝合わせた木・TESTS_NONFULL 3551・NG_BASE ng1645_20261205。

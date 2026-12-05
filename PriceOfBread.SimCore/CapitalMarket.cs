@@ -8,13 +8,20 @@ public static class CapitalMarket
     private const double BondConfMin = 0.2;
 
     internal static double Headroom(Coefficients c, World w)
-        => c.CapitalHeadroomFromReturn > 0 ? c.CapitalIndTarget * w.ModernizeReturnShare()
-                                           : System.Math.Max(0, c.CapitalIndTarget - w.MeanIndustrialization);
+        => c.CapitalIndTarget * w.ModernizeReturnShare();
 
     public static void Step(IReadOnlyList<Simulation> nations, Coefficients c)
     {
+        if (nations.Count < 2) return;
+        var ws = new World[nations.Count];
+        for (int i = 0; i < ws.Length; i++) ws[i] = nations[i].World;
+        using var stage = new InvestorStage(ws);   // (1575) S11-050 段の頭で国ごとの投資家の一覧を 1 回作る（段の中の TakeGold・GiveGold・InvestorSavings が引く）
+        StepCore(nations, c);
+    }
+
+    private static void StepCore(IReadOnlyList<Simulation> nations, Coefficients c)
+    {
         int n = nations.Count;
-        if (n < 2) return;
         var w = new World[n];
         double[]? probeD = null;
         void ProbeSnap()
@@ -49,24 +56,23 @@ public static class CapitalMarket
             double bondSpread = System.Math.Max(0, (w[i].GovBondRatePerYear - c.BondBaseRatePerYear).Value);
             double bondConf = System.Math.Clamp(1.0 - c.BondYieldFlightWeight * bondSpread, BondConfMin, 1.0);
             double fxCredit = System.Math.Clamp(w[i].ExchangeRate, c.ExchangeRateFloor, 1.0);
-            double cr = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio)
-                      * (c.OffGoldCapitalPenalty + (1.0 - c.OffGoldCapitalPenalty) * w[i].Convertibility)
-                      * fxCredit
-                      * bondConf;
+            double debtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
+            double goldTerm = c.OffGoldCapitalPenalty + (1.0 - c.OffGoldCapitalPenalty) * w[i].Convertibility;
+            double cr = debtTerm * goldTerm * fxCredit * bondConf;
             cred[i] = cr;
             w[i].CreditRating = cr;
-            w[i].CreditDebtTerm = PoliticalQuantities.Clamp01(1.0 - debtR / c.DebtDistressRatio);
-            w[i].CreditGoldTerm = c.OffGoldCapitalPenalty + (1.0 - c.OffGoldCapitalPenalty) * w[i].Convertibility;
+            w[i].CreditDebtTerm = debtTerm;
+            w[i].CreditGoldTerm = goldTerm;
             w[i].CreditFxTerm = fxCredit;
             w[i].CreditBondTerm = bondConf;
             double headroom = Headroom(c, w[i]);
             double abs = c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * TechEducation.AbsorptionOf(w[i], c);
             headroom *= 1.0 + (abs - 1.0);
-            ret[i] = headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr) + c.PolicyRateCapitalDraw * w[i].InterestRate * cr;
+            ret[i] = headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr) + c.PolicyRateCapitalDraw * w[i].InterestRate * cr; Instruments.HdroomRecord(nations, c, i, abs, c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr, c.PolicyRateCapitalDraw * w[i].InterestRate * cr, headroom, ret[i]);
             if (w[i].Explain is { } exCap)
             {
                 exCap.Reset("CapitalReturn");
-                exCap.Add("CapitalReturn", "工業化の伸びしろ（信用でゲート）", headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr));
+                exCap.Add("CapitalReturn", "設備の収益の持ち分（信用でゲート）", headroom * (c.CapitalCreditFloor + (1.0 - c.CapitalCreditFloor) * cr));
                 exCap.Add("CapitalReturn", "政策金利（高金利通貨への資本移動）", c.PolicyRateCapitalDraw * w[i].InterestRate * cr);
             }
         }
@@ -81,12 +87,14 @@ public static class CapitalMarket
             if (c.CapitalDomesticFlightRatePerQuarter.Value > 0 && ngdp[i] > 1e-9)
             {
                 double distrust = PoliticalQuantities.Clamp01(w[i].CumulativeDevaluation / ngdp[i] - c.CapitalFlightDistrustThreshold);
+                if (Instruments.On) Instruments.InvfinDistrust(nations, i, distrust);
                 double credSum = 0;
                 if (distrust > 0)
                     for (int h = 0; h < n; h++) if (h != i) credSum += cred[h] * System.Math.Max(0, ngdp[h]) * e[h];
                 if (credSum > 1e-9)
                 {
                     double want = c.CapitalDomesticFlightRatePerQuarter.Value * distrust * InvestorSavings(w[i]);
+                    if (Instruments.On) Instruments.InvfinWant(nations, i, want);
                     double got = TakeGold(w[i], want);
                     w[i].CapitalAbroad += new MoneyStock(got);
                     fx -= got;
@@ -100,19 +108,19 @@ public static class CapitalMarket
                     }
                 }
             }
-            if (Instruments.On) Instruments.CpwdMark(nations, i, 0, flightTotal);
+            if (Instruments.On) Instruments.InvfinMark(nations, i, 1);
             double flight = System.Math.Min(w[i].ForeignCapitalIn.Value, (w[i].ForeignCapitalIn * c.CapitalFlightRatePerQuarter.Value * (1.0 - cred[i])).Value);
             double fciPreFlight = w[i].ForeignCapitalIn.Value, ftPreFlight = flightTotal;
-            if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); flightTotal += flight * e[i]; }
-            if (c.CapitalClaimCancelFromLedger > 0 && flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];
-            if (Instruments.On) Instruments.CpwdMark(nations, i, 1, flightTotal);
+            if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); }
+            if (flight > 1e-9) flightTotal = ftPreFlight + (fciPreFlight - w[i].ForeignCapitalIn.Value) * e[i];
+            if (Instruments.On) Instruments.InvfinMark(nations, i, 2);
             double divFci0 = w[i].ForeignCapitalIn.Value, divSav0 = Instruments.On ? InvestorSavings(w[i]) : 0; double div = c.CapitalDividendFromHostRent > 0 ? HostRentDividend(w[i]) : (w[i].ForeignCapitalIn * c.CapitalDividendRatePerQuarter.Value).Value;
             double divPaid0 = 0; if (div > 1e-9) { divPaid0 = TakeGold(w[i], div); taken[i] += divPaid0; } if (Instruments.On) Instruments.DivhostRecord(nations, i, e[i], divFci0, divSav0, div, divPaid0);
-            if (c.CapitalCouponUnpaidWriteDown > 0) { double divWo = System.Math.Min(div - divPaid0, w[i].ForeignCapitalIn.Value); if (divWo > 1e-9) { double fciPreWo = w[i].ForeignCapitalIn.Value; w[i].ForeignCapitalIn -= new MoneyStock(divWo); flightTotal += (c.CapitalClaimCancelFromLedger > 0 ? fciPreWo - w[i].ForeignCapitalIn.Value : divWo) * e[i]; } }
-            if (Instruments.On) Instruments.CpwdRow(nations, i, divPaid0, flightTotal);
+            { double divWo = System.Math.Min(div - divPaid0, w[i].ForeignCapitalIn.Value); if (divWo > 1e-9) { double fciPreWo = w[i].ForeignCapitalIn.Value; w[i].ForeignCapitalIn -= new MoneyStock(divWo); flightTotal += (fciPreWo - w[i].ForeignCapitalIn.Value) * e[i]; } }
+            if (Instruments.On) Instruments.InvfinMark(nations, i, 3);
         }
         ProbeDiff("逃避配当");
-        if (Instruments.On) Instruments.CpwdOwner(nations, 0);
+        if (Instruments.On) Instruments.InvfinStage(nations, 0);
         double abroadSum = 0, backTotal = 0, takenSum = 0; for (int i = 0; i < n; i++) { abroadSum += (w[i].CapitalAbroad * e[i]).Value; backTotal += taken[i] * e[i]; takenSum += taken[i]; }
         if (abroadSum > 1e-9 && backTotal + flightTotal > 1e-9)
         {
@@ -129,7 +137,7 @@ public static class CapitalMarket
         else if (takenSum > 1e-9)
             for (int i = 0; i < n; i++)
                 if (taken[i] > 0) GiveGold(w[i], taken[i]);
-        if (Instruments.On) Instruments.CpwdOwner(nations, 1);
+        if (Instruments.On) Instruments.InvfinStage(nations, 1);
         ProbeDiff("還流");
 
         var demand = new double[n]; var supply = new double[n];
@@ -170,7 +178,7 @@ public static class CapitalMarket
                 }
         }
         ProbeDiff("新規フロー");
-        if (Instruments.On) Instruments.CpwdEnd(nations);
+        if (Instruments.On) Instruments.InvfinStage(nations, 2);
 
         double intPool = 0, intPaid = 0;
         for (int i = 0; i < n; i++) { intPool += w[i].ForeignIntPaidThisQuarter * e[i]; intPaid += w[i].ForeignIntPaidThisQuarter; w[i].ForeignIntPaidThisQuarter = 0; }
@@ -198,6 +206,7 @@ public static class CapitalMarket
             }
         }
         if (w[0].Diplomacy is { } dip) dip.CumulativeFxResidual += fx;
+        if (Instruments.On) Instruments.InvfinStage(nations, 3);
         ProbeDiff("外債利払い");
     }
 
@@ -205,7 +214,28 @@ public static class CapitalMarket
     internal static bool IsInvestor(Pop p)
         => !p.IsSoldier && p.IsModernElite;
 
+    /// <summary>(1575) S11-050 資本市場の段（<see cref="Step"/> の 1 回）の投資家の一覧＝段の頭で国ごとに 1 回作る。段の外は null（毎回数える）。
+    /// スレッドごと（並列の国の歩から呼ばれる GiveGold は段の一覧を見ない）。セーブに載らない。</summary>
+    [System.ThreadStatic] private static Dictionary<World, List<Pop>>? _stageInvestors;
+
+    /// <summary>(1575) 段の一覧の器（using で閉じると前の値へ戻す）。段をまたいで一覧を持ち越さない＝次の段の頭で作り直す。</summary>
+    internal readonly struct InvestorStage : System.IDisposable
+    {
+        private readonly Dictionary<World, List<Pop>>? _prev;
+        internal InvestorStage(World[] worlds)
+        {
+            _prev = _stageInvestors;
+            var d = new Dictionary<World, List<Pop>>(worlds.Length, ReferenceEqualityComparer.Instance);
+            foreach (var w in worlds) d[w] = BuildInvestors(w);
+            _stageInvestors = d;
+        }
+        public void Dispose() => _stageInvestors = _prev;
+    }
+
     internal static List<Pop> Investors(World w)
+        => _stageInvestors is { } st && st.TryGetValue(w, out var l) ? l : BuildInvestors(w);
+
+    private static List<Pop> BuildInvestors(World w)
     {
         var pops = new List<Pop>();
         foreach (var (_, p) in w.AllPopsWithRegion()) if (IsInvestor(p)) pops.Add(p);
@@ -215,6 +245,7 @@ public static class CapitalMarket
     internal static double InvestorSavings(World w)
     {
         double s = 0;
+        if (_stageInvestors is { } st && st.TryGetValue(w, out var l)) { foreach (var p in l) s += System.Math.Max(0, p.Savings.Value); return s; }   // (1575) 貯蓄の和は毎回足し直す（一覧だけ使い回す・同じ順）
         foreach (var (_, p) in w.AllPopsWithRegion()) if (IsInvestor(p)) s += System.Math.Max(0, p.Savings.Value);
         return s;
     }

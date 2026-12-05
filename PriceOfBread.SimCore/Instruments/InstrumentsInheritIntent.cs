@@ -32,7 +32,7 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, InheritBorn> InheritBorns = new();
     sealed class InheritSink { public bool Started, ParStarted; public ulong Seed; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, InheritSink> InheritSinks = new();
-    static string InheritR(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+    static string InheritR(double v) => v.ToString("G17", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>移しの規則を当てる前（<c>Territory.TransferRegion</c>・読むだけ）：移る州の StateTarget＞0 の生産者ごとに、旧の値と新の値（純関数）・今の棟数・工事中の残り日数・旧の意志の月の工費の見込みを蓄える。</summary>
     internal static void InheritIntentBefore(World from, Region r, Territory.Rehoming how)

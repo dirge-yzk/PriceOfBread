@@ -1,0 +1,62 @@
+(1440) 線 c155ms2 事前登録：ms の段 2＝軍国主義の倍率 MilitarismStrengthBonus（既定 1.0）の欄・ArmyShape.Quality の Militarism の要素・armsfill_s の militarismMul 列を消す
+日付 2026-11-28・基点 b7795acdb1（m1439）・担当のモデル Fable 5.2・書いたのは ident とコードの変更の前。
+
+[1] 種類
+- 恒等の線・予言 0（挙動を変えない）。出発は 00一覧〈次の波（波155〜）〉0 の③。段 1 は (1423) c152ms（既定 1.3→1.0・m1425 で採った）。
+- 作者 2026-11-11 の問い 10 の A＝消す、の段 2。
+
+[2] 消す物と残す物（b7795acdb1 で grep した）
+消す名前（★(773)）
+- Coefficients.MilitarismStrengthBonus（Coefficients.p08_audit_soldiers.cs:18・double・既定 1.0）
+- ArmyShape.Quality の返り値の 3 つ目 Militarism（ArmyShape.cs:175〜:181・:179 の式）
+- 計器 armsfill_s の列 militarismMul（Instruments/InstrumentsArms.cs:18 の見出し・:103 の式の写し・:106 の F(militarism)）
+呼び手の表（SimCore）
+- ArmyShape.cs:78〜:79  q = qTech * qCohesion * qMilitarism → qTech * qCohesion
+- ArmyShape.cs:165〜:166 (t * co * mi) → (t * co)
+- Diplomacy.cs:779・:781 … * cohesion * militarism * techQuality → … * cohesion * techQuality
+- Instruments/InstrumentsFm.cs:104 qt * qc * qm → qt * qc
+- Instruments/InstrumentsArms.cs:103 式の写し（欄を読む 2 つ目の所）
+読み手の grep（MilitarismStrengthBonus・militarismMul・.Militarism・Quality( ）
+- SimCore：上の 6 か所だけ。HistoricalReference.cs:74 の s.Militarism は別物（軍国度の軸）＝触らない。
+- Runner：Program.cs:5691 の st.Militarism は別物（同上）。欄・列の読み手は 0。App・Display：0。
+- Tests：MilitarismBonusRemovalTests.cs（:44 が Quality(w,c).Militarism）・InstrumentsArmsTests.cs:96（列 militarismMul）・InstrumentsTests.cs:462（注だけ）・WriterRatchetTests.cs（注の中だけ＝触らない）。InstrumentColumnTests.cs に armsfill_s の名簿は無い。
+- POB_COEF の名前：今の台本で MilitarismStrengthBonus を渡す物は 0。SaveGame：Coefficients の欄はリフレクションで名前と型＝欄が消えるだけ（旧版との互換は要らない）。
+- scripts の過去の線の台本（直さない＝名指すだけ）：c152ms/ms_gate.py・c152ms/mut.sh・c152ms/seedfix.sh・c152ms/narrow.sh・c152ms/newold.py・m1425/ms_gate_r.py・m1425/identz.sh・m1425/cfg1425.py・m1425/narrow.sh・r1074/anchors.py:49・r1074/build_tsv.py:107。この線の後の木では ms_gate.py・ms_gate_r.py・mut.sh・seedfix.sh は動かない（列と欄が無い）。
+- armsfill_s を読む台本（c113lc/gc0.py・c116hd/hd.py・c152ms/newold.py・r1127/freq.py・r1127/mk_ledger.py・m1103/m1178/m1191 の cfg と docs）は列を名前で引く＝位置で読む物は 0 → 列は消す（F(1.0) で残す形は採らない）。
+- docs：docs/機能の台帳.md:582・:1765（S23-H038 の錨）と docs/CURRENT.md:18 は持ち主の外＝合流へ申し送る。docs/history は ArmyShape.cs.md と Coefficients.p08_audit_soldiers.cs.md に 1 行ずつ足す。
+残す物
+- PoliticalQuantities.ArmyProfessionalism（:61）＝HistoricalReferenceTests.cs:109 と Runner Program.cs:5747 が読む。SimCore の読み手は 0 になる（名を〈次の波〉5 の束へ報告する）。
+- Power.NeedMen（ArmyShape.cs:81）＝Runner が読む。Quality の Tech の要素（常に 1.0）＝別の線の候補として名だけ報告する。
+- docs/history/PoliticalQuantities.cs.md:104 の注（cref が消えた欄を指す）＝ソースの側の注（PoliticalQuantities.cs）は持ち主の外＝報告する。
+他の線との重なり
+- c155lk2：Diplomacy.cs（:2172〜・:2327〜・:2374〜＝離れた行）・DormantIdentityTests.RetiredFields（同じ名簿に 1 行ずつ＝合流で両方の行を残す）・ValueCountRatchetTests（この線は .Value を増やさず減らさない＝数の行に触らない見込み）。
+- c155ha2：Coefficients.p08_audit_soldiers.cs（:82〜:83＝離れた行）。c155ri：重なり 0。
+
+浮動小数の順序が変わる所（掛ける順は変えない＝因子 1.0 を 1 つ抜くだけ）
+- 旧の militarism は 1.0 + (1.0 − 1.0) × 練度＝練度が有限なら必ず 1.0。練度は Clamp01(識字)×組織[0,1]×勤務の長さ（Clamp01 は NaN を 0 にする）＝有限。
+- 形 A（ArmyShape:79・:165・InstrumentsFm:104）(t*co)*mi → t*co。形 B（Diplomacy:781）((x*co)*mi)*t → (x*co)*t。左結合の順は同じ。
+- 紙の台本 scripts/instruments/c155ms2/fp_paper.py：有限の練度で 形 A の食い違い 0・形 B の食い違い 0（比べた組 52813200・0・−0・非正規化数・最大・無限大・NaN の x を含む）。
+
+[3] 足す試験と突然変異・走査の番人
+- MilitarismBonusRemovalTests を機構の試験へ書き直す（試験の数は 3 のまま＝--tests-delta 0）
+  - T1：Quality の返り値の要素は Tech と Cohesion の 2 つだけ（型の引数の数と名）＝Militarism の復活で赤（コンパイルではなく試験で読む＝リフレクション）。
+  - T2：兵数が同じで練度 0 と 1 の盤面の p.Military・p.LandPower・ArmyShape.ForcePotential が等しい。
+  - T3：練度 0 と練度 1 の両方の盤面で、戦力＝兵数÷SoldiersPerMilitary×即応度×装備の質×結束（試験の中で組む・練度を読まない）。
+- 突然変異（使い捨ての木 D:/PoB_work/wt_c155ms2_mut・足した試験と InstrumentsArmsTests だけ回す）と赤になる試験
+  - μ1：Diplomacy の積に ×(1+0.3×練度) を戻す → T2 が赤（T3 も練度 1 の側で赤）。
+  - μ2：Diplomacy の積に ×練度 を掛ける → T3 が赤（T2 は兵が居ない前提で赤）。
+  - μ3：InstrumentsArmsTests の積から cohesionMul を落とす → その試験が赤（積の番人がまだ働くことの確かめ）。
+  - μ4（足す）：ArmyShape.ForcePotential の積に ×(1+0.3×練度) を戻す → T2 が赤。
+- ㉘ 走査の番人の点検（腕の前に回す）：DormantIdentityTests・WriterRatchetTests・UnitTypeTests・IndustrializationReaderTests・ValueCountRatchetTests・DerivedValueRatchetTests・InstrumentsTests・InstrumentHookClosureTests。
+  - 工業化度の読み手の許可表：触る行に読み手は無い（件数は変わらない）。new MoneyStock( の件数：変わらない。route_anchors.tsv の鍵の行：触らない。WriterRatchetTests の宣言の表：書き換え 0。
+- ㉑ 書き換える件数の予言：ValueCountRatchetTests 0（.Value の数は SimCore 751・Instruments 418 のまま）。DormantIdentityTests.RetiredFields に MilitarismStrengthBonus を 1 行足す（〈消したメンバーの名簿〉）。InstrumentsArmsTests.cs:96 の積から militarismMul を抜く（消した列を読む所だけ・Assert の文と閾値は変えない）。
+
+[4] 予言
+- 素の 5 種・計器つき 10 種の成績表は m1439 と名乗り行を除いて全行一致。
+- 計器の表の差は armsfill_s の militarismMul 列が消えるだけ（基準の列は全行 1）＝宣言 --removed-cols armsfill_s:militarismMul。fm_s の qualityIndex は全行一致。
+- .cost の差 0。試験の数の差 0（--tests-delta 0）。savetest OK（値の違い 0）。
+- ident は段 2（PRUNE=1・--work D:/PoB_work/ident_c155ms2・約 30GB）。起こす直前に D: の空き〈35GB＋30GB〉を測る。
+
+[5] 採否
+- 〈判定: 恒等〉で、宣言が militarismMul の列だけで、savetest OK で、突然変異が上の表のとおりに赤なら採る。一致しなければ、その変更を外して報告に回す。
+- 項ごとに 1 コミット：項 1＝Quality を 2 つ組へ・項 2＝militarismMul 列・項 3＝欄・項 4＝試験の書き直し。

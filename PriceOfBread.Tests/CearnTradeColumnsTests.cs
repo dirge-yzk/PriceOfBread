@@ -94,12 +94,11 @@ public class CearnTradeColumnsTests
     [Fact]
     public void 旧の規則の予算はkind2と3でも旗に依らず手で数えた値_書き出しの行を通して()
     {
-        foreach (double flag in new[] { 0.0, 1.0 })
         {
             string dir = NewDir(); Instruments.Configure(dir, "*");
             try
             {
-                var sim = Two(); sim.Coef.ImportPayerLive = flag;
+                var sim = Two();
                 var w = sim.Nations[0].World; Instruments.Begin(w);
                 var rs = w.Regions.Where(x => x.MerchantPopIndex >= 0 && x.Pops.Count(p => p.Size > 1e-12) >= 2).Take(2).ToList();
                 var r2 = rs[0]; var r3 = rs[1];
@@ -211,16 +210,14 @@ public class CearnTradeColumnsTests
     }
 
     /// <summary>エンジンを通す：人の居ない商人（人数 0）が払い手になる旗 0 では最初の帯が正・旗 1 では 0（人の居る POP の帯だけ）。3 列の和 = importPaidPerQuarter。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 旗0は人の居ない商人の帯が正_旗1は0_三列の和は払った額(double flag)
+    [Fact]
+    public void 旗0は人の居ない商人の帯が正_旗1は0_三列の和は払った額()
     {
         string dir = NewDir(); Instruments.Configure(dir, "*");
         try
         {
             var sim = new MultiNationSim([WorldData.ByName("ジェノヴァ"), WorldData.ByName("トスカーナ")], seed: 1789) { DiplomacyFrozen = true };
-            sim.Coef.ClearingIdleSearchQuarters = 1; sim.Coef.ImportPayerLive = flag;
+            sim.Coef.ClearingIdleSearchQuarters = 1;
             var gd = sim.Nations[0].World.Region.Goods
                 .First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain && Array.IndexOf(sim.Coef.MilitaryExportGoods, g.Id) < 0);
             double wp = sim.Market.Price[gd.Id];
@@ -244,8 +241,7 @@ public class CearnTradeColumnsTests
             Assert.True(buyer.Markets[gd.Id].LastImport > 1e-9, "前提が崩れた：買い手の州が輸入していない");
             Assert.True(a.ImpPaid > 0, "前提が崩れた：払いが記録されていない");
             Assert.Equal(a.ImpPaid, a.ImpPaidBand.Sum(), 9);
-            if (flag == 0.0) { Assert.True(a.ImpPaidBand[0] > 0, "旗 0：人の居ない商人が払う＝最初の帯が正"); Assert.Equal(a.ImpPaid, a.ImpPaidBand[0], 9); }
-            else { Assert.Equal(0.0, a.ImpPaidBand[0]); Assert.True(a.ImpPaidBand[2] > 0, "旗 1：人の居る POP が払う＝最後の帯が正"); }
+            Assert.True(a.ImpPaidBand[0] > 0, "人の居ない商人が払う＝最初の帯が正"); Assert.Equal(a.ImpPaid, a.ImpPaidBand[0], 9);
         }
         finally { Done(dir); }
     }

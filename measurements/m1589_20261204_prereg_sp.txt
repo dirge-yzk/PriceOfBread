@@ -1,0 +1,40 @@
+m1589 事前登録（波180・線 c180sp・(1589)・恒等：高速化の残り）  2026-12-04  署名: Claude Sonnet 5.5
+基点 b81d295fb。種類＝恒等（計算を消すだけ）。予言 0（結果の変化なし）。
+
+[1] 恒等の線・予言 0
+ 合否＝合流の腕 Z で素の 5 種・計器つき 10 種が m1585 と名乗り行を除いて全行一致（判定: 恒等）。自前の ident は回さない。
+ 浮動小数の和の順を変える物・乱数・辞書の列挙の順に依る物は入れない。紙の台本で旧と新の食い違い 0（下の理由）。
+
+[2] 消す物と残す物（読み手は SimCore のみ・内部の private／局所。Runner・App・Display・Tests・scripts・POB_COEF・SaveGame の名前に出ない物だけを触る）
+ 入れる（見込みの小さい順でなく、安全な順に 1 行 1 コミット）
+  a. S10-051 Military.cs:133〜156 lawConscripts が偽なら州の輪の頭で continue
+     理由＝輪の中の POP の走査は局所の値（soldier・poolA・poolB）だけを作り、副作用なし。旧は走査の後に同じ continue。
+     見込み 0.1〜0.3 秒（徴兵の法が無い国×州×月）。
+  b. S11-053 CrownParliament.cs:205 列挙の幅を型ごとに 1 回（静的な総称クラス）
+     理由＝Enum.GetValues<T>().Length は定数。整数の足し算の順は不変。見込み 0.1 秒。
+  c. S06-093 Diplomacy.cs:2695〜2705 cessReach がある時は旧の費用の式と距離の項を飛ばす
+     理由＝直後の CessionTarget が out cost で上書きする。飛ばす所は純関数（CityCoord・SeaDistanceKm）。見込み 小。
+  d. S01-060 World.cs:1715・:1741 Blocs を TickExpansionWill で 1 回だけ取る（WarFever の公開の口は残す）
+     理由＝WarFever の間で POP は変わらない（読むだけ）。同じ値。見込み ごく小。
+  e. S05-073 Diplomacy.cs:1327〜1349 輸出国の判定を b ごとに 1 回（外の輪の前）
+     理由＝純関数（b.ColonyList・b.Nation.Regions・係数）。AddTension の副作用は判定の後。見込み 小。
+ 入れない（未着手・理由）
+  S05-069/S05-077 Hegemon・Colonies：呼ぶ間に Military 等が動く＝無効化の読みが要る。.cost の DiploHegemonScans が動く。次の回の設計つき。
+  S05-072 Log.Add 31 か所：行数が多く 1 行 1 コミットの時間に収まらない（未着手）。
+  S05-071 交戦の組の集合：開戦の後に作り直す要る（:1407）＝読みが要る（未着手）。
+  S06-091・S06-090：足す順・走査の順が絡む（未着手）。
+  S06-097 Fiscal BondHolders：:145 と :180 の間で BondHoldings が動く（Transfer・unpaid の増額）＝非恒等の恐れ＝外す。
+  S10-049 Territory SumRuralPopulation：MoveRegion が間で POP を動かす＝外す。
+  S10-053 Parliament・S12-031 InterestGroups・S04-048/049 PolicyPreferences・S09-054 Transport・S06-099 Government・S01-058/059 World：時間の許す分だけ。残りは未着手。
+ 他の線との重なり：fm＝Instruments*.cs と InstrumentsFslot.cs／fv＝EconomyStep・FactoryEquipment・MultiNationSim・p04／hb＝CapitalMarket・p03・p06・InstrumentsHdroom。
+  c180sp の触る物は Military.cs・CrownParliament.cs・Diplomacy.cs・World.cs の行のみ＝重ならない（grep で確かめた）。
+
+[3] 足す試験と突然変異
+ ・Hegemon のキャッシュは入れない＝覇権の入れ替わりの試験は足さない。
+ ・突然変異（使い捨ての木）：a の continue を外す（旧の形）＝恒等の木と同じ値＝赤にならない（計算を消すだけの変更は緑のまま・名乗る）。
+   代わりに「飛ばす所が副作用を持たない」ことを紙の台本で読む（上の理由）。measurements/m1589_20261204/mutation.txt に記録。
+ ・WriterRatchetTests：DiploHegemonScans は触らない（Hegemon を触らない）。件数の行は動かない予言。取り直しは 0 行。
+ ・ソースを走査する番人（㉘）：許可表に触れない（新しい MoneyStock は 0・工業化度の読み手 0・route_anchors の鍵の行は触らない）。
+
+[4] 腕 Z の宣言：なし（--grown-ok・--added-tables・--cost-allow・--tests-delta は 0）。.cost の件数の行は動かない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

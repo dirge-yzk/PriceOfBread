@@ -1,0 +1,42 @@
+(1571) c177eb 事前登録（波177・恒等の線）＝電化の 2 旗の焼き込み（ElecFillIrreversibility・GridShareIntoElecFill）＋0 の⑱（ElecFillLockOffTests に T5）
+書いた日 2026-12-03・枝 c177eb（8d52a04c8 から）・worktree D:/PoB_work/wt_c177eb・作業 D:/PoB_work/c177eb_work
+型：2026-11-04 の技術の旗の裁定〈番人を今の盤面へ移してから焼き込む〉。2 本を 1 線で焼く理由＝EconomyStep.cs:1899〜:1902 を 2 度触らないため（推奨・(1568) の推奨③）。flag_life では ElecFillIrreversibility の期限は 178 だがこの波で焼く。
+裁定の台帳 A017。台帳の行：S03-17・洗-S10-057・洗-PB-002・S03-H009。
+
+[1] 恒等の線・予言 0
+- 世界は変わらない。×(1−0)＝×1.0 は浮動小数でビットが同じ。三項の旗 1 の側だけを残した式 ration×gridShare は今の式と同じ演算。
+- 浮動小数の順序が変わる箇所：無い（掛け算の 1 倍の削除と、三項の死んだ枝の削除だけ）。紙の台本の食い違い数＝0 の見込み（旧と新の式は同じ入力で同じ演算列）。
+- 焼く前に錠の効きを数える計器は置かない（錠が消えると数える物が無い）。
+- 形：〈尾〉でも〈入口〉でもない。結果を変えない整理。
+
+[2] 消す物と残す物
+消す：
+- Coefficients.p02_borrow_polity_epidemic.cs:41 ElecFillIrreversibility・:42 GridShareIntoElecFill（係数 2 本）
+- EconomyStep.cs:1861 `if (elecStep0 < 0) elecStep0 *= ...`・:1902 `if (elecStep < 0) elecStep *= ...`・:1899 の三項の旧の枝・:1900 の注の旗の字
+- DormantIdentityTests.cs:268（ZeroDefaultLedger の ElecFillIrreversibility）・flag_life.tsv:32〜:33
+- GridShareIntoElecFillTests の旗 0 の行（T2 の旗 0 の対照・T3 の旗 0・Want の旗 0 は試験が自分で容量∞の盤面を回す形へ）
+残す：EconomyStep.cs:1372〜:1383 の gridShare（読み手は :1899 の目標と elecNeed の削り）・FillInertia・T1〜T4 の機構の試験（係数を持たない形へ）。
+読み手の grep（8d52a04c8・ElecFillIrreversibility|GridShareIntoElecFill）：
+- SimCore：p02:41・:42・EconomyStep.cs:1861・:1899・:1900（注）・:1902。Runner・App・Display：0。
+- Tests：DormantIdentityTests:268・ElecFillLockOffTests（:6 注・:18 代入）・GridShareIntoElecFillTests（:6 注・:21 代入）。
+- scripts：flags/flag_life.tsv:32〜:33・ident/ident.cfg（注の文字列だけ）・c175gs/mut_apply.py・mut_gs.sh・c176ef/mutate.py・elec_lock_read.py（閉じた線の台本＝読むだけの記録・触らない）。
+- measurements：m1557・m1564 の記録（触らない）。POB_COEF の名前：台本の使用 0。SaveGame：係数は World.Coef をリフレクションで保存する欄＝名前が消えるだけ（旧版との互換は要らない）。
+- docs：ゲーム概要と実装機能.md:821（変数の列挙）・機能の台帳.md の S03-17（:2059）・洗-S10-057（:2346）・洗-PB-002（:2347）・S03-H009（:1283）。docs/history は〔履歴〕の節＝触らない。
+他の線との重なり（grep）：c177fb は EconomyStep.cs:2256 の呼びと p02:61〜:62 だけ・c177s2 と c177ir は EconomyStep.cs を持たない。p02 は :41〜:42 だけ触る。DormantIdentityTests・RetiredFields・flag_life.tsv・機能の台帳は自分の行だけ（RetiredFields は末尾へ足す）。
+
+[3] 足す試験と突然変異・㉘ ・㉑
+- ElecFillLockOffTests：T1・T2 を係数を持たない形へ（lockOverride を消す・既定で電化率が下がる）。T3（係数 0 と 1 でビット同じ）は係数が消えるので、旧の番人が守っていた性質〈目標が上なら電化率が上がる（下がらない）〉を、目標が上の盤面で電化率が起点より大きく目標を超えない、の形へ書き換える（Assert は FillInertia と起点から直接）。T4 は係数を持たない形のまま。
+- 0 の⑱ T5：CheapElecBoard で電力を解禁し、電化率 0.8・電力の値 1e30（採算の外で目標 0）を置き、0.8×(1−FillInertia) まで下がることを確かめる（解禁済みで目標 0 の時にも錠が無い）。T1 の注と m1564 §5 の〈採算の外〉は〈未解禁で目標 0〉へ直す（電力の財が未解禁の盤面と解禁済みの盤面を分ける）。
+- GridShareIntoElecFillTests：旗 0 の行を消す。旗 1 の主張（T1 容量が望みの 1 割・T3 容量 0・T2 の容量が望み以上）は今の盤面で残す。
+突然変異（使い捨ての木・結果は measurements/m1571_20261203/mutation.txt）：
+ μ1 :1902 に錠（負の歩みを 0 倍）を戻す＝T1 赤（T4 も赤の見込み）
+ μ2 :1861 に錠を戻す＝T2 赤
+ μ3 錠を〈解禁済みで目標 0 の時だけ〉戻す＝T5 だけが赤
+ μ4 目標を ration のまま（送電の比を外す）＝GridShareIntoElecFillTests T1・T3 が赤
+ μ5 T3 の書き換え：目標が上でも電化率が動かない（歩みに 0 を掛ける）＝書き換えた T3 が赤
+ソースを走査する番人の点検（㉘）：係数名・EconomyStep の行を数える番人（WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・DormantIdentityTests・IndustrializationReaderTests）が数える式は、この線で消す式の中に無い見込み。書き換える件数の予言（㉑）＝DormantIdentityTests の表の行 −1（ElecFillIrreversibility）・RetiredFields +2・テストの本数 +1（T5）−0（旗 0 の行は Fact の中の行で本数は変わらない）＝--tests-delta は +1。フルスイートで確かめる。
+旗 0 で赤になる門：焼くので旗 0 は無い。μ1〜μ5 が門の持ち主。
+
+[4] 合流の腕 Z への宣言
+- --tests-delta 1（T5 の分・3352→3353）。--grown-ok・--added-tables・--cost-allow は無し。計器や表示の台帳には触れない＝腕 Z は全部の表で回す。素の 5 種・計器つき 10 種が m1568 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。ずれたらこの変更を外して報告に回す。線は ident・腕 B を回さない（フルスイートだけ）。

@@ -1,0 +1,53 @@
+=== 恒等の判定（測った種で一致） m1550z（2026-12-03 00:06:26）===
+測った木：D:/PoB_work/wt_m1550z（HEAD 64ff89c67・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m1550id/scripts/instruments/ident/ident.cfg
+宣言：removed=['inpb_s', 'inpf_s', 'house_s', 'lawgate2_s', 'ivf_s', 'ed_s', 'cwmult_s', 'modsig_s', 'basisx_s', 'cornint_s', 'corncf_s', 'lordstat_s', 'landbase_s', 'landbasereg_s', 'landfix_s', 'prds_s', 'prdf_s', 'chem_s', 'chemgood_s', 'fb_s', 'wp_s', 'silverpar_s', 'poppref_s', 'dsc2_s', 'cpwd_s', 'cpworld_s', 'cpwdft_s', 'pfix_s', 'pjump_s', 'opium_s', 'site_s', 'metal_s', 'metalnat_s', 'burblock_s', 'pay_s', 'svc_s', 'svcbuy_s'] rewritten=['migration_s@scripts/instruments/c173zp/check_routekm.py', 'xmig_s@scripts/instruments/c173zp/check_routekm.py'] tests_delta=-127
+腕 a：rc=0 end=2026-12-02 23:51:55
+腕 b：rc=0 end=2026-12-03 00:06:26
+腕 t：rc=0 end=2026-12-02 23:33:25
+腕 s：rc=0 end=2026-12-02 23:50:08
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：a14bb67cd8135c61
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: a14bb67cd8135c61
+[素の 5 種] b5_ia_5.txt 対 b5_20261202_m1533
+  ○ 全行バイト一致（179 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261202_m1533.cost
+  ○ 件数の行 46 本・推定 236.8 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: a14bb67cd8135c61
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261202_m1533_ins
+  ○ 全行バイト一致（182 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261202_m1533_ins.cost
+  ○ 件数の行 46 本・推定 229.3 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m1550z/out_ib_10/ins  対  基準 D:/PoB_work/keep_1542/base_ins
+  基準 1900 本・腕 1560 本・バイト一致 1480 本
+  基準にあって腕に無い 340 本（うち宣言 340）
+  表の中身が宣言どおり変わった表（--rewritten-tables・検算の台本が 0）10 本：migration_s1.tsv［一致 行 57480・routeKm 有限 55285］・migration_s10.tsv［一致 行 64235・routeKm 有限 61146］・migration_s2.tsv［一致 行 48110・routeKm 有限 46531］
+  既知の揺れの列だけが違う表 60 本：burscan_s:seconds×10・cearn_s:経路の行番号だけ（写して一致 14864 欄）×1・cearn_s:経路の行番号だけ（写して一致 16906 欄）×1・cearn_s:経路の行番号だけ（写して一致 18691 欄）×1・cearn_s:経路の行番号だけ（写して一致 18893 欄）×1・cearn_s:経路の行番号だけ（写して一致 19128 欄）×1・cearn_s:経路の行番号だけ（写して一致 19352 欄）×1・cearn_s:経路の行番号だけ（写して一致 20333 欄）×1・cearn_s:経路の行番号だけ（写して一致 21871 欄）×1・cearn_s:経路の行番号だけ（写して一致 21971 欄）×1・cearn_s:経路の行番号だけ（写して一致 22063 欄）×1・clock_s:worldTotalPerMonth@kind=C×10・cpop_s:経路の行番号だけ（写して一致 186457 欄）×1・cpop_s:経路の行番号だけ（写して一致 189136 欄）×1・cpop_s:経路の行番号だけ（写して一致 193619 欄）×1・cpop_s:経路の行番号だけ（写して一致 218505 欄）×1・cpop_s:経路の行番号だけ（写して一致 235061 欄）×1・cpop_s:経路の行番号だけ（写して一致 236668 欄）×1・cpop_s:経路の行番号だけ（写して一致 245512 欄）×1・cpop_s:経路の行番号だけ（写して一致 248939 欄）×1・cpop_s:経路の行番号だけ（写して一致 251371 欄）×1・cpop_s:経路の行番号だけ（写して一致 252873 欄）×1・dep_s:callerLine×10・flow_s:呼び出し位置だけ×10
+  ✗ 不一致：計器の表：宣言の無い違い 10 本
+      xmig_s1.tsv	['検算の台本が非 0（rc=1）：13998 行の routeKm 1012.400271 が大圏 2066.763211 を下回る']
+      xmig_s10.tsv	['検算の台本が非 0（rc=1）：34862 行の routeKm 2610.91983 が大圏 5366.767082 を下回る']
+      xmig_s2.tsv	['検算の台本が非 0（rc=1）：8320 行の routeKm 6525.811113 が大圏 6555.57486 を下回る']
+      xmig_s3.tsv	['検算の台本が非 0（rc=1）：15810 行の routeKm 981.2033497 が大圏 1053.428853 を下回る']
+      xmig_s4.tsv	['検算の台本が非 0（rc=1）：32986 行の routeKm 3734.397385 が大圏 6417.589151 を下回る']
+      xmig_s5.tsv	['検算の台本が非 0（rc=1）：8365 行の routeKm 6821.548993 が大圏 10586.33782 を下回る']
+      xmig_s6.tsv	['検算の台本が非 0（rc=1）：3928 行の routeKm 6700.092044 が大圏 10454.64723 を下回る']
+      xmig_s7.tsv	['検算の台本が非 0（rc=1）：34385 行の routeKm 4027.386814 が大圏 6182.54779 を下回る']
+      xmig_s8.tsv	['検算の台本が非 0（rc=1）：30207 行の routeKm 6525.811113 が大圏 6555.57486 を下回る']
+      xmig_s9.tsv	['検算の台本が非 0（rc=1）：15222 行の routeKm 6525.811113 が大圏 6555.57486 を下回る']
+  内訳：共通の表 1560 本＝バイト一致 1480＋既知の揺れ 60＋列が増えた 0＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 10＋宣言の無い違い 10＋その他 0（和 1560）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261202_m1533.txt（タグの行を除く）
+  ○ タグの行以外が一致（4247 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 91 件・新しい 0・外れた 0（基準 rd:D:/PoB_work/wt_m1550id/measurements/ng1542_20261202:m1542）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3349（基準 3476-127 を宣言）・FullLength 4（基準 4）
+  ○ 分けた形：H1 37＋H2 85＋I1 369＋I2 478＋R 2149＝3118（Tests の Category!=FullLength 3118・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+不一致の理由 1 件：
+  - 計器の表：宣言の無い違い 10 本
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 不一致

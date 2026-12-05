@@ -1,0 +1,17 @@
+(1595) c181cw 事前登録（恒等の線・試験だけ）2026-12-04　署名：Claude Sonnet 5.5
+[1] 種類と予言：恒等の線。SimCore は 0 行（git diff --stat 7b7895aab -- PriceOfBread.SimCore が 0 行）。世界は変わらない。
+    宣言：--tests-delta（足す試験 4 本）。腕 Z は合流が回す（自前の ident は回さない）。
+[2] 消す物：無し。残す物：全て。足す物：PriceOfBread.Tests/ColonyConservationWarTests.cs（新）・MultiNationTests.cs :299 の注へ 1 句。
+    読み手の grep：SimCore の AcquireColony 呼び手＝Diplomacy.cs:2011・:2669・MultiNationSim.cs:1025／出口の書き手＝Diplomacy.cs:483（独立 ++）・:2035（吸収 ++）・Territory.cs:319（減らし）。
+    PromotedColonies の書き手（++）は 0 本（Territory.cs:319 の -- と宣言だけ）＝昇格の出口は動かない。式の欠けの候補として報告の先頭へ名乗る。SimCore は直さない。
+    POB_COEF・SaveGame に新しい名は無い（試験だけ）。
+    他の線との重なり：im・ft・sq・zs のファイルに触れない。sq が Colonies をキャッシュした場合は本試験が合わせた木の番人。
+[3] 足す試験と突然変異（使い捨ての木で SimCore だけを変える・結果は measurements/m1595_20261204/mutation.txt）
+    T1 講和で植民地格の州が移る：合計不変・出口 0・式が閉じる　／ μ2'：Territory.cs の移転で植民地格の格付けを落とす型は対象外（下に μ4'）
+    T2 抽象標的の受け取り（AcquireColony の else でない枝）：合計不変　／ μ4'：Diplomacy.cs:2036 の PromoteColonyToRegion を消す → T2 赤
+    T3 吸収：吸収 +1・合計 −1　／ μ1：Diplomacy.cs:2035 の AbsorbedColonies++ を消す → T3 赤
+    T4 独立と再併合：独立 +1・合計 −1、戻ると両方戻る　／ μ2：Diplomacy.cs:483 の ++ を消す → T4 赤　／ μ3：Territory.cs:319 の SovereignColonialRegions-- を消す → T4 赤
+    μ4（昇格の ++ を消す）は ++ が無いので作れない＝代わりに μ4' を置く。
+    番人の点検（㉘）：ソースを走査する番人の件数は変えない（Tests に新しい .cs を足すだけ・WriterRatchet・InstrumentsTests の走査の母集合は SimCore）。書き換える件数の予言＝0。
+[4] 腕 Z の宣言：--tests-delta（その他の宣言は無し）。素の 5 種・計器つき 10 種が m1585 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

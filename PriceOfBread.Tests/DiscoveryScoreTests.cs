@@ -454,16 +454,15 @@ public class DiscoveryScoreTests
         var cw = w.Coef;
         double km = Geo.DistanceKm(w.Latitude, w.Longitude, fr.Latitude, fr.Longitude);
         Assert.True(km > 100, $"前提が崩れた（英仏の距離 {km}）");
-        double freight = 0.8;   // 運賃革命の倍率（任意の値を渡す）
         double duty = System.Math.Max(0, InternationalMarket.TariffRate(w, cw));
-        double LandedFactor(double d) => 1.0 + cw.TransportMargin * (1.0 + d / 10_000.0) * freight + duty;
+        double LandedFactor(double d) => 1.0 + cw.TransportMargin * (1.0 + d / 10_000.0) + duty;
         Discovery.WorldMarket MarketOf(double wl)
         {
             var sp = Enumerable.Repeat(Discovery.NoPrice, ng + 1).ToArray(); sp[gl] = wl;
             fr.DiscoveryPrice = sp;
             var xa = Enumerable.Repeat(Discovery.NoPrice, ng + 1).ToArray(); var xb = (double[])xa.Clone(); xb[gl] = wl;
             var one = Enumerable.Repeat(1.0, ng).ToArray();
-            return Discovery.WorldPrices([w, fr], [(xa, one), (xb, one)], freight);
+            return Discovery.WorldPrices([w, fr], [(xa, one), (xb, one)]);
         }
         double NeedAt(double? worldLumber)
         {
@@ -595,8 +594,6 @@ public class DiscoveryScoreTests
         var expect = Discovery.WorldPrices(worlds, obs).Average;
         Assert.Equal(expect.Length, view!.Market!.Average.Length);
         for (int g = 0; g < expect.Length; g++) Assert.Equal(expect[g], view.Market.Average[g], 9);
-        double frontier = worlds.Max(x => x.TechLevel);
-        Assert.Equal(InternationalMarket.FreightRevolution(frontier, sim.Nations[0].World.Coef), view.Market.Freight, 12);
         // (843) 旗 EraOff の焼き込みで運賃革命の倍率は常に 1（倍率が 1 でない盤面の配線の確かめは旗 0 の枝とともに消した）
         Assert.Contains(expect, v => v >= 0);
     }
@@ -1022,7 +1019,7 @@ public class DiscoveryScoreTests
             foreach (var r in w.Regions) r.LastTradeThrottle = 1.0;
             port.LastTradeThrottle = 0; w.FiscalFundingRatio = new Share(1.0);
             port.Pops[port.InvestorPopIndex].SetSavings(1e7);
-            double after = port.PortCapacity * (1 - sim.Coef.PortDecay);
+            double after = port.PortCapacity * (1 - sim.Coef.PortDecay.Value);
             typeof(MultiNationSim).GetMethod("StepPorts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(sim, null);
             return port.PortCapacity - after;
         }
@@ -1170,7 +1167,10 @@ public class DiscoveryScoreTests
         Assert.True(tOn > tOff * 1.0001, $"特許を見つけた国の技術の伸びが速くならない（{tOff}→{tOn}）");
         double Ind(bool js)
         {
-            var s = Grown(); var w = s.World; var r = w.Region;
+            // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝Grown の 8 四半期を旧の割り当て（旗 0）で回し、試す 1 か月は旗 1（その月の頭で置く）
+            var s = new Simulation(new Scenario { Seed = 21, Kind = ScenarioKind.France }, new NullAgent()); var w = s.World; var r = w.Region;
+            double fs = w.Coef.FactorySlots; w.Coef.FactorySlots = 0; s.Run(8); w.Coef.FactorySlots = fs;
+            Assert.False(r.SlotsPlaced);
             w.Discovered[Discovery.JointStockRow] = js;
             r.Pops[r.InvestorPopIndex].SetSavings(1e9);
             double i0 = r.Industrialization;

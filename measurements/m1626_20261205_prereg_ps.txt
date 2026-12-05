@@ -1,0 +1,40 @@
+(1626) 線 c189ps 事前登録（恒等・高速化 S03-038・Politics.Step の POP の走査）  2026-12-05
+基準 origin/main 9c2b4c61a（m1624）。署名 Claude Sonnet 5.5。
+
+[1] 恒等の線・予言 0
+ 結果は 1 ビットも変えない。減る秒の予言（1 種・200 四半期）：0.1〜0.3 秒（S03-038 の 1.082 秒の 1 割〜3 割〈推〉）。.cost の件数は変わらない（計算量の台帳は走査の回数を数えない＝Step の呼び数と州・POP の件数は同じ）。
+ 形：環の融合と、1 州で変わらない値を環の外へ出すこと（式の形・掛ける順・Clamp・Toward の引数は 1 文字も変えない）。新しい静的な状態・キャッシュ・係数は置かない。
+
+[2] Step の中の POP の走査（9c2b4c61a の行）
+ 走査A :148  AllPops  読む Literacy・NewsFill・Consciousness・MilitiaShare・SchoolingConvStock・係数  書く MilitiaShare・Consciousness・SchoolingConvStock
+ 走査B :162  州×POP  読む LivingRef・Satisfaction・FoodNeed/Met・FoodRef・IdeologyShares・Consciousness（自分の）・Literacy・Closed・Ages・CoreEthnicShare  書く LivingRef・FoodRef・MilVoice・MilNation・MilFamine・Militancy
+   :174 RegionAvgSuffrageInclusion(w, 州) を POP ごとに呼ぶ＝州の中の POP を毎回走査（民族有効のときだけ）
+ UpdateShares（Ideology.cs・触れない）  内部で AllPops 2 回
+ 走査C :302 MeasureMobilization（Diplomacy.cs:1571 と試験 PrdsShadowTests からも呼ばれる＝本体は残す）
+ 走査D NationalScore.MeanSatisfaction（SelfPlay.cs・他の呼び手あり＝残す）
+ 走査E PoliticalQuantities.MandateBase（PoliticalQuantities.cs・触れない）
+ 走査F :224 聖職の AllPops（Step の中）
+ 計器の口 :352〜:391 は [CallerLineNumber] を鍵に持つか確かめる（持てば行ずれ＝合流の腕 Z の宣言に〈ident_check.py の行の写しで違い 0〉）。
+
+ まとめる組：
+ (a) 走査A＋走査B → 州×POP の 1 本の環（POP ごとに〈意識の更新→闘争度の更新〉の順）。
+     同じ値の理由：AllPops の順＝州の並び×州の POP の並び＝走査 B と同じ（PopScan の定義）。B が読む他の POP の欄は CoreEthnicShare・IsSoldier・Size（州の平均）だけで A は書かない。B が読む自分の意識は A が先に書いた値＝旧と同じ。A が読む欄（Literacy・NewsFill・MilitiaShare・SchoolingConvStock）は B が書かない。momentum は環の前で 1 回（旧と同じ）。
+ (b) 州の民族の包摂（1.0−Clamp01(RegionAvgSuffrageInclusion)）を州ごとに 1 回（民族有効の時だけ）。
+     同じ値の理由：式は州の POP の CoreEthnicShare と Size と IsSoldier だけを読み、環の中でそれらは書かれない＝POP ごとに呼んでも同値の純関数。掛ける式 minorityMil *= (…) は同じ。
+ (c) 聖職の和（走査F）を (a) の環の中で足す。同じ値の理由：和は ClassId==Clergy の Size だけ・足す順は同じ POP の順・Size と ClassId は UpdateShares・MeasureMobilization・MandateBase・MeanSatisfaction が書かない（grep：Ideology*.cs に .Size= ・ClassId= は無い）。
+ 外す組：走査C・D・E（他の呼び手が本体を使う・または触れないファイル）＝まとめない。UpdateShares の内側。
+ 浮動小数の順序が変わる箇所：無い（足す順＝同じ POP の順・各 POP の演算順も同じ）。紙の台本で旧と新の食い違いの数を数える＝0（試験の盤面 104 POP×2 四半期で全ビット一致を見る）。
+
+[3] 足す試験と突然変異
+ 試験 PriceOfBread.Tests/PoliticsStepFusionTests.cs（新・1 本）：仏の開幕の州と POP（104）に通し番号から決めた値を書く（民族有効・LivingRef/FoodRef の −1 を混ぜる）→ Step を 2 四半期 → 全 POP の意識・闘争度・MilVoice・MilNation・MilFamine・LivingRef・FoodRef・IdeologyShares と w.MeanSatisfactionPol・DynasticMandate・ReformistPower・RadicalPower の DoubleToInt64Bits の XOR と和を、変更の前の木で取ったリテラルと比べる。
+   期待（変更の前の木）：POP 104・XOR 22201231709988281・和 -3344643892882560757。
+ 突然変異（使い捨ての木 D:/PoB_work/c189ps_work・変更の後の木から）：
+   M1 融合した環で意識の更新を闘争度の後へ回す → 赤の見込み（Militancy が旧の意識を読む）
+   M2 聖職の和を州の逆順で足す → 赤にならない見込み（聖職の和は Size の整数に近い和・順で変わるか不明）＝赤にならなければそう名乗る
+   M3 融合で 1 つの POP を 2 度数える（聖職の和）→ 聖職がある盤面でだけ DynasticMandate が動く＝赤の見込み（無ければ名乗る）
+ ソースを走査する番人の点検（㉘）：Politics.cs の行を書き換える＝WriterRatchetTests の宣言の表・InstrumentsTests・ValueCountRatchetTests・DerivedValueRatchetTests は行番号・件数を見るか確かめる。書き換える件数の予言（㉑）：0（式を変えない・欄の書き手と読み手の件数は変わらない）。
+ 他の線との重なり：sw は FactoryEquipment.cs・Coefficients.p04・World.cs の 3 行・試験 FactorySlotTests＝Politics.cs に触れない。mr・zl は measurements と docs のみ。重なり無し。
+
+[4] 合流の腕 Z の宣言：--tests-delta +1（新しい試験 1 本）。素の 5 種・計器つき 10 種が m1624 と名乗り行を除いて全行一致。[CallerLineNumber] の鍵の行ずれが出れば ident_check.py の行の写しで違い 0 を宣言。
+[5] 腕 Z が〈判定: 恒等〉なら採る。一致しなければ線を外す。
+壁時計の比べ：selfplay-batch 1 種（524 四半期）を origin/main の木と ps の木で A・B・A・B・A・B（2 回ずつ）。生と比は measurements/m1626_20261205/。

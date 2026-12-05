@@ -308,6 +308,7 @@
 ````
 
 ## L137-138 W 直後 `internal void ApplyBakedSavings(double value) => _savings = new MoneyStock(value);`
+（今は無い名：(1489) で `SetSavingsForTest` へ改名・(1493) で消した＝試験は拡張 `Board.SetSavings` で盤面を置く。下は旧の注の記録。）
 ````
 /// <summary>★(490) 貯蓄の書き手の 7 本目：開幕の焼き込みの読み込み（<see cref="OpeningBake.Apply"/>）だけが呼ぶ。旗 <c>OpeningBakeEnabled</c> が 0 では呼ばれない。貯蓄が変わるので基礎貨幣の基準線は呼び手が取り直す。
 /// 計器の貯蓄の台帳（<c>Instruments.Sav</c>）には載らない＝計器つき×旗 1 の組は flow_s の貯蓄の台帳が焼き込みの書き込みを知らない（旗は倒さない・採るときに SavKind を足す）。</summary>
@@ -714,6 +715,7 @@
 ````
 
 ## L340-346 W 直後 `internal static double Take(List<Pop> payers, double amount, List<double>? weights = null,`
+- (1520) c169gr：引数 `Coefficients? coef = null` を消した（(1517) が床を `take > 0` に焼いた後、本体に読み手が無かった）。呼び手 World.cs の移し方の 1 行も `from.W!.Coef` を渡さない。
 ````
 /// <summary>★移し方の1本の払い手の側（2026-09-30 段4g＝World.Transfer から Pop へ移した＝貯蓄の書き手を Pop の中へ）。戻り値＝動いた額（引いた額の和）。
 /// <paramref name="weights"/>＝null なら**貯蓄の保有の比**（d5）：取る額＝min(額, Σmax(0,貯蓄))・各自＝取る額×max(0,貯蓄)÷Σ（旧の式のまま）。
@@ -725,6 +727,7 @@
 ````
 
 ## L360 T `if (!(take > (coef is not null && coef.TakeFloorPositive > 0 ? 0 : 1e-12)) || !(held > 1e-`
+- (1517) c168g6：焼き込み＝今の行は `if (!(take > 0) || !(held > 1e-9)) return 0;`（旗 TakeFloorPositive は消した・係数なしの呼びも同じ規則＝引数 coef の読み手は 0）。下の注は消す前の字。
 ````
 // ★(984) 旗 TakeFloorPositive＞0：動かす額が正なら動かす（0＜額≦1e-12 の塵の債務も返る）・旗 0／coef null＝今の床 1e-12・保有の床は両方で同じ
 ````
@@ -2172,3 +2175,9 @@
 
 ## Region.WarScareTension・Region.StockpileFactor（(1185) c118hc で削除）
 - 戦時備蓄の欄と式。(1184) で係数が 0 になり常に 1.0 を返していたため削除（恒等）。旧の式は docs/history/Coefficients.p07_wiring_prewarm.cs.md の StockpilePanicWeight の節に写した。
+
+## (1489) c162tr
+- `Pop.ApplyBakedSavings` を `SetSavingsForTest` へ改名した（中身は同じ 1 行）。★(490) の〈貯蓄の書き手の 7 本目＝開幕の焼き込みの読み込み〉は (1484) で機構ごと消えた＝エンジンの呼び手は無く、試験が盤面を置く口だけ（呼び手は試験 10 ファイル 23 か所）。上の L137-138 の注は旧の姿の記録。
+
+## (1493) c163pn
+- 試験の口 `Pop.SetSavingsForTest`（旧の名 `ApplyBakedSavings`）を消した。呼び手は試験だけだった（10 ファイル 23 か所）＝試験の拡張 `Board.SetSavings`（PriceOfBread.Tests/ConservationTests.cs・反射で `_savings` に書く）へ寄せた。上の L137-138 の節と (1489) の節は旧の姿の記録。

@@ -1,0 +1,69 @@
+(1489) c162tr 事前登録（恒等の線・波162・基準 m1487・出発 1edbb40d4）
+担当 Claude Fable 5.2。書いた時点＝コードを 1 行も変える前（このファイルが枝の最初のコミット）。
+
+[0] 指示から外れる所（先頭）
+- ⑦ の呼び手の数が指示と違う：指示は〈呼び手は ClearingFillInstrumentTests.cs:135〜:137 だけ〉。1edbb40d4 の grep では Pop.ApplyBakedSavings の呼び手は試験 12 ファイル 25 か所
+  （ClearingFillInstrumentTests 4・ColonyPettyEntryTests 2・InheritanceLawTests 1・InvfinInstrumentTests 2・MerchInstrumentTests 3・RefactorBundle1Tests 2・Rs2LordOppositionTests 1・
+  Rs3LordReverseGainTests 1・SecessionTreasuryShareTests 4・TreasLedgerInstrumentTests 1＝grep -o の数）。SimCore・Runner・App・Display の呼び手は 0。
+  推奨で進める形：改名は全ての呼び手を同じコミットで機械的に置き換える（名の字だけ・引数と順は同じ）。持ち主の表の外の試験 11 ファイルに触れる＝そのコミットは最後に 1 本で置き、
+  合流が外せる形にする（外すと ②③ と docs の文だけが残る）。他の線の持ち主（pc0・sx）のファイルに ApplyBakedSavings の字は無い（origin/c161pc0 を grep・0 件）。
+- 指示の〈docs/機能の台帳.md の opening_bake の行〉：grep で 0 件＝触らない。
+
+[1] 恒等の線・予言 0
+- 成績表（素の 5 種・計器つき 10 種）と計器の全ての表が m1487 と名乗り行を除いて全行バイト一致。.cost の差 0。
+- 浮動小数の順序が変わる箇所：無い（③ は届かない枝の削除と、if/else の畳みだけ＝式は 1 字も変えない。⑦ は名の字だけ）。
+- Transport.cs の行がずれる（③ で 3 行ほど減る）＝経路の名に〈ファイル:行〉を写す表（cearn_s・cpop_s ほか route_names.py の読み手）は、
+  ident_check.py の行の写しで違い 0 と宣言する（前例 m843）。
+
+[2] 消す物と残す物
+(②) 足すだけ（試験 1 本・SimCore 0 行）。
+(③) Transport.cs BuyToward（:133〜:224）
+  消す：:213 `if (byReg) rm?.Procured(...)`・:214 `if (byReg && c.RailProcureNational > 0 && …) {…ProcureNational…}`・:217 の byReg の側・:222 `if (byReg) rm?.Post(r, boughtUnits);`・
+        使われなくなる局所 boughtUnits（:158 の宣言）と、Procured だけが読む stk0・pr0（:211〜:212）。
+  届かない理由：:175 `if (byReg) { …BuyPaired…; continue; }` より後は byReg＝偽（byReg は関数の頭で 1 回決まる局所・途中で書かない）。
+  畳む：:217〜:218 を `if (rail) w.RailCapacity += add; else w.ShipCapacity += add;`（byReg＝偽の下で論理が同じ）。
+  残す：ProcureNational（:311・呼び手は RailProcureNationalTests.cs:130・:156・:183 だけになる＝注に〈試験の口〉と書く）・BuyPaired と ProcureNationalFrom・
+        RailMonth.Procured／NatPre／NatPost（Instruments の .cs は pc0 の物＝触らない。呼び手は試験 InstrumentColumnTests:116 ほかと BuyPaired の中）。
+  読み手の grep：ProcureNational＝SimCore は Transport.cs:214 だけ・Runner 0・App 0・Display 0・scripts 0・POB_COEF の名でない・SaveGame の名でない（メソッド）。
+  route_anchors.tsv:1 本目（Transport.cs の `double buy = InternationalMarket.Procure(w, r, gi, want, investor);`）は残る行＝鍵は 1 回だけ当たる（消した後に route_names.py で確かめる）。注の列だけ直す。
+(⑦) Model.cs:93 `internal void ApplyBakedSavings(double value)` → `SetSavingsForTest`（中身は同じ 1 行）。
+  読み手の grep：SimCore 0・Runner 0・App 0・Display 0・Tests 12 ファイル 25 か所・scripts は過去の台本 hz4_490/mut_490.py:15 だけ（消えた機構の台本＝触らない）・
+  measurements は過去の記録だけ・SaveGame はフィールドだけを触る（メソッドの名は表に無い）・POB_COEF の名でない。
+  注：InstrumentsTests.cs:519 の書き手の一覧・docs/history/Model.cs.md・docs/README.md :167・:195・:202 の opening_bake の文に〈(1484) で機構ごと消した〉の 1 句。
+他の線との重なり：pc0（Instruments の .cs・BilateralMarket.cs・InstrumentHookClosureTests ほか）・sx（Meritocracy.cs ほか）と同じファイルは無い。docs/README.md は tr だけ。
+  WriterRatchetTests は触らない見込み（下の [3]）。
+
+[3] 足す試験と突然変異・走査の番人（㉘）・件数の予言（㉑）
+足す試験（1 本）：TransportInstrumentTests〈線路の門の写しは世界の和も未発見なら閉じ_対照の世界の和が発見済みなら開く〉。
+  盤面：4 国・4 四半期。毎四半期の後に全ての国の機関車の行を未発見に置き、世界の和の行を worldKnows（偽・真の 2 回）に置く。
+  主張（偽の側）：trnation_s の railGateWorldFlag が全ての国で "0"（:630）・trrail_s の needEnd が全ての行で 0（:645）・
+    走らせた後の盤面で RailMonth を作り Pre(r, 0) を呼ぶと NeedUsedShare が NaN で GnOutViol が 0（:460＝Target 0）。
+  対照（真の側）：同じ盤面で railGateWorldFlag "1"・needEnd の和＞0・Pre(r, 0) の NeedUsedShare が 0（有限＝Target＞0）。期待は試験が置いた盤面の字（"0"／"1"・0／正）で、計器の関数を呼び直さない。
+突然変異（使い捨ての木 D:/PoB_work/c162tr_work/mut・触れた試験のクラスだけ）と赤になる門：
+  μ1 :630 の写しを "1" に固定 → 足した Fact の〈railGateWorldFlag "0"〉が赤（今の木の全ての試験では緑＝(1487) の v の中 1 の穴）。
+  μ2 :460 の門を true に固定 → 足した Fact の〈NeedUsedShare が NaN〉が赤。
+  μ2b :645 の門を true に固定 → 足した Fact の〈needEnd 0〉が赤。
+  μ3 ③ の畳みで rail と船を入れ替える（`if (rail) w.ShipCapacity += add; else w.RailCapacity += add;`）→ RailByRegionTests〈旗0では州の線路を書いても敷きは国の容量へ_州の線路は動かない〉
+     （:49 RailCapacity＞0）と FuelOperatingCostTests（:252 買った汽船の容量＝ShipCapacity）が赤。
+走査の番人の点検：
+  - WriterRatchetTests ★(749) の計算量の宣言の表：エンジンの巡回を変えない（届かない枝だけ）＝書き換え 0 件の予言。ソースを走査して Transport.cs の字を数える行があれば ㉘ の束で出る＝出たらその行だけ写して報告。
+  - UnitTypeTests の `new MoneyStock(` の件数（Declared 66）：改名で件数は同じ＝変化 0。
+  - 工業化度の読み手の許可表：触れない。route_anchors.tsv：鍵の行は残る・新しいコードを鍵の行に足さない。
+  - DormantIdentityTests・ValueCountRatchetTests（SimCore 744）：値の数を変えない（リテラルを足さない・消す行のリテラル 1e-9 が 1 つ減る場合は ㉘ で出る＝出たら数だけ写して報告・予言は 744→743 か変化 0）。
+  書き換える番人の件数の予言：0〜1 件（ValueCountRatchetTests の SimCore の数だけ・合流が pc0 の行と合わせる）。
+
+[4] 宣言（ident.sh の旗の字のまま・合流の腕 Z へ）
+  --tests-delta +1
+  （--grown-ok・--added-tables・--cost-allow は無し。Transport.cs の行のずれは ident_check.py の行の写しで違い 0。）
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1487 と名乗り行を除いて全行一致。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉で、突然変異が上の表のとおり赤、㉘ の束・足した試験・フルスイート（split_suite.sh・SKIPINS=1）が失敗 0、savetest OK、route_names.py の鍵が 1 回だけ当たるなら採る。
+    一致しなければ、その項のコミットを外して報告に回す（項ごとに 1 コミット）。自前の ident は回さない。
+
+[追記 2026-12-01・⑦ のコミットの時点・結果の後の変更ではない＝数の数え直しだけ]
+- [0] の呼び手の数〈12 ファイル 25 か所〉は grep -o の数で、注の 2 か所（InstrumentsTests.cs:519 の書き手の一覧・UnitTypeTests.cs:926 の件数の経緯）を含んでいた。
+  呼びは試験 10 ファイル 23 か所（ClearingFillInstrumentTests 4・ColonyPettyEntryTests 2・InheritanceLawTests 1・InvfinInstrumentTests 4・MerchInstrumentTests 3・RefactorBundle1Tests 2・
+  Rs2LordOppositionTests 1・Rs3LordReverseGainTests 1・SecessionTreasuryShareTests 4・TreasLedgerInstrumentTests 1）＝持ち主の表の外は 9 ファイル。UnitTypeTests.cs:926 の注は ★(490) の件数の経緯＝触らない。
+- 試験の側に同じ働きの拡張 ConservationTests.cs:1013 `SetSavings(this Pop, double)`（リフレクション）がある＝SimCore の口を消して呼び手をそちらへ寄せる形は、この線に入れない（申し送り）。
+- ③ で局所 `var m = r.Markets[gi];` も消した（stk0・pr0 だけが読んでいた・添え字は上の行で範囲を確かめた後＝副作用なし）。
+- ㉘ の束（fixed28）は ③ の後・⑦ の後とも 失敗 0＝ValueCountRatchetTests の SimCore の数は変わらなかった（書き換え 0 件）。

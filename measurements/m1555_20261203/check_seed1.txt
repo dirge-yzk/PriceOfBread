@@ -1,0 +1,12 @@
+== migration_s1（基準 /d/PoB_work/keep_1550/base_ins/migration_s1.tsv・腕 /d/PoB_work/c174zp_work/out_zp1_1/ins/migration_s1.tsv）
+一致 行 48643・有限 47289・nan 0・inf 1354・大圏割れ 0（記録だけ）・非 nan の割合 1.000000（基準 1.000000）・有限の割合 0.972165
+rc=0
+== xmig_s1（基準 /d/PoB_work/keep_1550/base_ins/xmig_s1.tsv・腕 /d/PoB_work/c174zp_work/out_zp1_1/ins/xmig_s1.tsv）
+一致 行 44794・有限 44140・nan 0・inf 654・大圏割れ 30（記録だけ）・非 nan の割合 1.000000（基準 1.000000）・有限の割合 0.985400
+rc=0
+== わざと壊した写し（実物の xmig_s1 の 1 行の 1 列を壊す）
+1001 行・列 movedKPerQuarter が違う 0.1850950932 と 0.18509509321
+rc=1
+== わざと壊した写し（実物の xmig_s1 の routeKm を全て nan にする）
+有限の routeKm が 0 行＝全て nan か inf 行 44794・有限 0・nan 44794・inf 0・大圏割れ 0（記録だけ）・非 nan の割合 0.000000（基準 1.000000）・有限の割合 0.000000
+rc=1

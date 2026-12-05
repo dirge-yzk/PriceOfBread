@@ -1,0 +1,182 @@
+事前登録 (1483) c161pc0＝値段と費用の手術の段 S0（恒等の計器の線・予言 0）
+基点 4c1bfd9a4・枝 c161pc0・worktree D:/PoB_work/wt_c161pc0・2026-12-01。
+下は D:/PoB_work/spd_1128/design_pricecost_v5_1130.md の付録 A（:525〜:670）の写し。写す時に直した字：3421→3436・3444→3459・ident.cfg:241→:245・名簿 m1476_20261130→m1482_20261201（基点の字 479b5c4ac は付録 A の中に無かった＝この頭の行に 4c1bfd9a4 と書く）。
+結果を見た後に直す所と、実装の前に決める所は末尾の〈追記〉に足す。
+
+## 付録 A　S0 の線の事前登録（恒等の計器の線・次の波の恒等の席にそのまま入れる文）〈AI の推奨・確認待ち〉
+
+形は (1472) の事前登録（measurements/m1472_20261130_prereg_fin.txt）と同じ 5 節。席に入れる時は、この付録をそのまま `measurements/m<番号>_<日付>_prereg_pc0.txt` に写し、枝の最初のコミットにする。結果を見た後に直す所は〈追記〉として末尾に足す。
+
+### [1] 線の種類
+
+- 恒等の線・名は `pc0`（枝の名は波の番号を付けて c<波>pc0）。エンジンの値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない・旗も係数も足さない。
+- 入れない物：動力・S3・S2a の中身。挙動の線は 1 本も含まない。
+- 浮動小数の順序が変わる箇所：0（エンジンの式の行は 1 字も変えない。足すのは計器の呼びだけ）。
+- ヌル腕は使わない（門は腕 Z の一致だけ）。
+
+### [2] 足す表・受け口・登録
+
+**足す表（5 本・全ての国）**
+
+- **書く年**（腕の前に固定・反証 中 1）：pcost_s・pband_s・pclear_s・pstaple_s は、**10 で割り切れる年と 1913 年の年末**だけ書く（1790・1800・…・1950 年と 1913 年＝18 回。1850・1880 年は 10 で割り切れる）。nationgood_s の前例（InstrumentsNationgood.cs:10〜:12〈確かめた〉）と同じ形で、`internal static int PcEveryYears = 10;` と `PcYear(year) => year % PcEveryYears == 0 || year == 1913` を持つ（番人だけが 1 にする）。ppower_s は毎年。
+- **書かない行**：pcost_s・pband_s・pclear_s は、〈需要 0 かつ 生産者 0 かつ 清算の行 0〉の国×財を書かない。
+- **溜めの戻し**：月と清算の溜めは、書く年でも書かない年でも、毎年の年末に 0 へ戻す。＝書く年の行は、その年の 12 か月の和。
+
+
+1. **pcost_s**（国×財×書く年の年末）：year・nation・good・regionsWithProducer・regionsNoProducer・regionsNoLanded・demandQty・exportQty・capFillSum（Σ能力×投入充足・倒産を外す）・unitCostCapW（重み＝能力×投入充足・国の通貨の名目）・unitCostCapWGold（同じ値の金建て・nationgood_s と同じ換算）・selfPartCapW・laborPartCapW・inputPartCapW（名目）・priceDemW・refTimesPlDemW（名目）・lnPriceOverCostP10／P50／P90（州をまたぐ・需要の重み・自然対数）・uP50・uP90（u＝(需要＋輸出)÷Σ能力×投入充足・無次元）・stockOverTargetP50・restStockOverTargetP50（f(u)・無次元）・pivotShiftedDemW（寄せた形の支点・名目）・srcProdQty（その国のその財の LastProduced の州の和＝S3 の売り手の重み W）・srcPriceProdWGold（産地の州の値を LastProduced で重み付けした平均×その国の為替＝S3 の売り手の値 G・金建て・srcProdQty が 0 なら空）・landedRegionP50（S3 と同じ純関数・金建て・下の式）・lnPriceOverLandedRegionP10／P90・landedNationReal（今の国×財の着値・**実質**・下の作り方）・bestDelP50（清算の最良の着値・金建て・値のある行だけ）・lnPriceOverBestDelP10／P90・bestDelRows・bestDelNoneRows・bestDelNarrowRows。
+   - **landedRegion の式**（州 r・国 b・金建て）：Σ_i(W_i×G_i×k_ri)÷Σ_i W_i。W_i と G_i は全ての国の srcProdQty と srcPriceProdWGold。k_ri＝1＋運びの率×(1＋距離(r の座標, 国 i の座標)÷基準)＋関税_b×〔i≠b〕。lnPriceOverLandedRegion＝ln(州の値×国 b の為替÷landedRegion)。分位は、生産者の居ない州（Σ能力×投入充足＝0）を需要で重み付けて取る。W_i が全て 0 の財は regionsNoLanded に数える。DiscoveryPrice は読まない。
+   - **landedNationReal の作り方**（世界を書かない・反証 中 2）：国ごとに `Discovery.InstantRealPrices(w)`（Disc:400）で瞬時の値を取り、重みは計器が盤面から LastProduced の和で作り、`Discovery.WorldPrices`（Disc:660）で束ね、`Landed`（Disc:303）を、関税を Disc:469 と同じ `Max(0, TariffRate)` にして呼ぶ。読む DiscoveryPrice は年末の盤面にある物。`AdvancePrice` と `AdvanceDiscoveryPrices` は呼ばない（DiscoveryPrice と計算量の台帳を書くため）。単位が実質なので、金建ての列とは比べず、並べるだけ。
+   - **bestDel の 3 つの数**：bestDelRows＝値のある行。bestDelNoneRows＝地元より安く届く売り手が居なかった行（bestA＜0・値は無し）。bestDelNarrowRows＝狭い走査のまま成約した行（値は狭い走査の中の最良）。値は、下界が地元の値を越えた所で走査を打ち切った後の最小（BM:995〜:996）で、行の頭で飛ぶ行（必要なし・順番待ち・予算 0・薄い清算の枠切れ・BM:862〜:921〈反証の読みから〉）は来ない。＝**打ち切りつきの条件つきの値**、と報告に名指す。
+2. **pstaple_s**（州×書く年の年末）：year・nation・region・isPort・popK・パン・米・野菜・ジャガイモ・トウモロコシの値（名目）と在庫÷目標・腹の候補 0／1／3 ごとの〈腹あたりの最安の値・その財・R・腹の必要の和・市場の必要 M〉・麦と小麦粉の値と単位費用（名目）。
+3. **ppower_s**（国×年末・毎年）：year・nation・労働の財のレシピ 5 本（人力・畜力・蒸気・電動・水車）ごとの outQty・capQty・capHeads（Σ HeadsLastMonth）・usedHeads（Σ HeadsLastMonth×産出÷能力・**能力 0 の行は 0 と数える**）・scaleSum・laborWeightSum／headsSum（労働の POP の頭数の和）・capHeadsOverHeads（5 本の capHeads の和÷headsSum）・usedHeadsOverHeads（同じく usedHeads）／shadowShareSteam・shadowShareElec（動力 1 の式の f の影・頭数の重みの平均・計器が独りで作る）・shadowUsedSteam・shadowUsedElec（a の影）・m1ShadowHeadsW（＝shadowUsedSteam＋shadowUsedElec・**案 1 の m の影**）／powerShareHeadsW（今の m・頭数の重みの平均・E:2723 の関数を呼ぶ・年末に呼ぶので〈次の月の m〉）／workNowSum・workCase1Sum・workCase2Sum（労働の POP の 頭数×働きの重みの和。m に、今の m・案 1 の m の影・0 を入れた 3 本。式は E:2742〜:2750 を計器の中に写し、E:938 と同じく役の印の立つ POP にだけ m を渡す。試験 18 でエンジンと突き合わせる）／電力・石炭・肥料・飼料・漁船・工具・火薬ごとの demandQty・recipeInputQty（Σ産出×レシピの量）・laborRecipeInputQty・boostEstQty・residualQty（＝demandQty−recipeInputQty−laborRecipeInputQty−boostEstQty・定義）。
+4. **pband_s**（国×財×書く年の年末・その年の 12 か月に溜めた物）：year・nation・good・regionMonths（動く州×助走でない月の実数）・bandHitMonths（帯の内側の位置の絶対値が 0.5 を超えた州×月）・signFlipMonths（月ごとの値の変化の符号が前の月の変化と逆の州×月）・lnPriceOverRefPlP10／P50／P90・shortageQtyYear（月の LastShortage の和）・demandQtyYear（月の需要の和）。
+5. **pclear_s**（国×財×書く年の年末・その年の清算ごとに溜めた物）：year・nation・good・rows・capOutRows・budgetBoundRows・shortageQtyInCapOutRows。既にある capskip_s に同じ列があれば足さない。その時は表を 4 本に減らし、[4] の宣言から pclear を外す（実装の前に capskip_s の見出しを開いて決め、追記に書く）。
+
+**受け口（エンジンの側に足す行は BilateralMarket.cs だけ）**
+- 年末の表：Ins:1954 の周りの四半期の表の並びに `PricecostTable(sim, seed, q)` の 1 行（清算の後・逐次）。閉じ：Ins:2057 の周りに `PricecostClose(sim)` の 1 行。
+- 月：**Ins の MonthClose（Ins:1543・月の決算の終わり・逐次）の頭の並び（Ins:1545〜:1550）に `PcMonth(w)` の 1 行**。入口は `if (!Tg.Pc) return;`、次に助走の月（`w.WarmupFrozen`）を数えずに戻る（MonthClose 自身の戻り Ins:1553 より前に置くので、自分で見る・反証 低 5）。値は日 29 にしか動かないので、締めの後に読む値はその月の値。帯の位置・参照×物価・品切れ・需要は、計器が盤面から自分で読む。値の式（並列の相）の中には受け口を置かない。
+- 清算：BM:926 の既にある局所の真偽 `insOnC`（`Instruments.On` の読み〈確かめた〉）の中で、`Instruments.PcLanded(…, bestA, bestDelA, restrict, 入り直すか)` を呼ぶ。**置く行は BM:1039 の `keepBest = false;` の後・BM:1040 の `if (bestA < 0 || !(lp > bestDelA))` の前**（反証 中 6）。
+  - 〈入り直すか〉は BM:1040 と :1042 の条件を `insOnC` の中でもう 1 度読んだ真偽（`restrict` かつ 枠と予算が残り かつ 成約の門が閉じている）。エンジンの局所の値は書かない。
+  - 1 つの行（買い手の州×財）につき、**入り直しにならない最初の 1 回**だけを数える。入り直した行は、入り直した後の最初の 1 回。
+  - 数え方：bestA＜0 → bestDelNoneRows（値は取らない。bestDelA は double.MaxValue のままなので分位に入れない）。bestA≧0 かつ restrict が真 → bestDelNarrowRows と値。それ以外 → bestDelRows と値。
+  - 枠切れと予算で決まった行の数えも、同じ `insOnC` の中。`Instruments.On` の新しい読みは足さない。
+- 計器が切れている時に通る行は、既にある `insOnC` の真偽の読みだけ。
+
+**登録（今の木の形に合わせる）**
+- 表の組の旗：InstrumentsTg.cs に `internal static bool Pc = true;` と、Refresh の中の `Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");`。5 本は月と清算の置き場を分け合うので 1 つの旗に束ねる。受け口と表の入口の 1 行目は `if (!Tg.Pc) return;`。
+  - (1472) の invfin は旗を持たず Wants を直に読んだ（InstrumentsTg.cs が持ち主の外だったため）。この線は清算の行の環の中から呼ぶので、呼びごとに集合を引かない旗の形を採る。同じ波で InstrumentsTg.cs の持ち主が別に居る時だけ、invfin の形（`static bool PcWanted()`）に替え、追記に書く。
+- 置き場（3 つ・どれも ConditionalWeakTable・並列の相では触らない）：`PcMonthAccs`（鍵＝州・前の月の値と変化の符号・月の数え・品切れと需要の和）・`PcClearAccs`（鍵＝国の World・清算の数え）・`PcSinks`（鍵＝MultiNationSim・書き手）。年末に書いた後は、鍵を残して中の数を 0 に戻す（前の月の値は残す）。ThreadStatic は受け口に入った回数 `_pcEntries` だけ（月の締めも清算も逐次なので、試験のスレッドから読める）。
+- 閉じの番人：ClosedAccs に `PcMonthAccs`・`PcClearAccs`・`PcSinks` を足す。束の行に `[InlineData("Pc", "pband_s,pclear_s,pcost_s,ppower_s,pstaple_s")]` を 1 行足す（試験の数が 1 増える）。10 四半期の走りは 1790 年末を含む見込み（§10）なので、書く年を間引いても表は出る。出ない表があれば NoOutputInThisRun でなく、束の行の表の並びから外して追記に書く。全表の走りで `PcClearAccs` が溜まらない時は、ClosedAccs から外し（入れたままだと UnselectedTablesAccumulateNothing の対照が赤・閉じの番人 :250〜:262〈反証の読みから〉）、受け口を直に呼ぶ番人 1 本に任せる（反証 低 2）。
+- 件数の番人の予言：OnDoubleReadScanTests の Allowed は 0（`Instruments.On` の読みを足さない）。ValueCountRatchetTests の "Instruments"（今 423）は、型の外への取り出しを名前つきの小さい関数に集め、増えた数を追記 1 で確定する。WriterRatchetTests・DormantIdentityTests は 0（書き手・旗・係数・World の欄を足さない）。
+- 行番号の動き：BilateralMarket.cs に行を足すので、flow_s の呼び出し位置と cearn_s・cpop_s の経路の行番号が動く。ident の比べ（flow_s は多重集合・行番号は写し）で読む物で、宣言は要らない〈(1472) の前例〉。route_anchors.tsv の鍵の行には触らない（実装の時に grep で確かめる）。
+- 計器のための新しいエンジンの欄：0。読むエンジンの欄のうちセーブに載らない物は HeadsLastMonth（Model.cs:491）だけ。年末に読むので、その月の締めが書いた値（戻した直後の年末でも、締めの後なので同じ）。
+- 持ち主の表の外に触る所（報告の先頭に名乗る）：InstrumentsTg.cs・閉じの番人・ValueCountRatchetTests の数。
+- 試験の組：InstrumentsPricecostTests に `[Collection("Instruments")]` を付ける（計器の静的な Dir・On・PcEveryYears を触るので、並列で競合する）。表は Instruments の Open を通して開く（通さないと InstrumentsTablesSelectTests の〈選ばない表のファイルは 0 本〉が赤〈反証の読みから〉）。
+
+**触るファイル**
+
+| ファイル | 何をするか |
+|---|---|
+| PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs（新しい部分クラス） | 表 5 本の見出しの定数・月と清算の受け口・年末の集計と書き出し・閉じ |
+| PriceOfBread.SimCore/Instruments/Instruments.cs | MonthClose・四半期の表の並び・閉じに 1 行ずつ |
+| PriceOfBread.SimCore/Instruments/InstrumentsTg.cs | 旗 Pc の 2 行 |
+| PriceOfBread.SimCore/BilateralMarket.cs | `insOnC` の中の呼び（最良の着値・枠切れと予算の行） |
+| PriceOfBread.Tests/InstrumentsPricecostTests.cs（新しい） | [3] の試験 |
+| PriceOfBread.Tests/InstrumentHookClosureTests.cs・ValueCountRatchetTests.cs | 名簿・束の行・数 |
+
+### [3] 試験・突然変異・走査の番人
+
+足す試験（盤面は試験の中で置く・期待値は盤面に置いた数から手で作る）。数え方は ident.sh の `--list-tests`（[Theory] は行ごとに 1 件）。
+
+| # | 形 | 試験（1〜2 州の盤面） | 赤にする突然変異（盤面の条件つき＝同値にならない） |
+|---|---|---|---|
+| 1 | Fact | 単位費用：自己費用と投入 2 つの生産者 2 本。片方は産出 0・能力あり・費用が違う。unitCostCapW が手の計算に一致 | 重みを産出に替える → 産出 0 の生産者が抜けて赤 |
+| 2 | Fact | 費用の 3 つの分（自己・労働・材料）の和が単位費用に一致。労働の財を投入に持つ盤面 | 労働の財を材料の側にも数える → 赤 |
+| 3 | Fact | 物価：州の物価 1.7・費用の物価 2.0 の盤面。費用の物価を 4.0 にすると自己の分だけ 2 倍・投入の分は不変 | 単位費用に州の物価を掛ける → 1.7 倍で赤／費用の物価の代わりに州の物価を読む → 自己の分が動かず赤 |
+| 4 | Fact | **エンジンと突き合わせ**：計器の単位費用が EconomyStep.SupplyTargetAt の mc の出口（E:2631〜:2632）と相対 1e-12 で一致。エンジンを呼ぶのは試験の側だけ。**盤面の前提**（1 つでも欠けると突然変異が同値）：鉱物の財・労働の財を投入に持つ・BuysLabor が真・州の Mechanization が正・係数 ElecLaborSave と LaborSaveRate が正・電化の充足 0.6・品位 0.8・州の倍 1.3 | 計器から省人の因子を落とす → 赤／品位を落とす → 赤／州の倍を落とす → 赤 |
+| 5 | Theory 2 行 | f(u)：u＝0.2 で 0.70、u＝1 で 0.15（小数 2 桁）。輸出が正の盤面 | 輸出を u から外す → 赤 |
+| 6 | Fact | 寄せた形の支点＝c×(1＋SupplySlope×(需要＋輸出＋腐り)÷Σ能力×投入充足)。腐りが正の盤面 | 腐りを落とす → 赤 |
+| 7 | Fact | 腹あたりの最安：候補 1 で 野菜 0.3・パン 1.2・米 1.0 の盤面。腹あたりは 3.75・1.2・1.0 で、最安は米 | Nutrition で割らない → 野菜になって赤 |
+| 8 | Fact | 月の積み：値の変化を 上・下・上 と 3 回置いて反転 2。品切れを 1・2・3 と置いて和 6 | 反転を前の前の月の変化と比べる → 0 で赤／品切れを年末の値だけ読む → 3 で赤 |
+| 9 | Fact | 頭：人力と蒸気の 2 本が眠らない盤面で EconomyStep を 1 月回し、capHeadsOverHeads＝2（今の重なりが見える）。usedHeadsOverHeads＝Σ 頭×産出÷能力÷頭数。発見前の機械のレシピ（能力 0・産出 0）を 1 本足し、usedHeads が 0 で NaN でない | 頭を POP ごとに 1 度だけ数える → 1 で赤／能力 0 の守りを外す → NaN で赤 |
+| 10 | Fact | 需要の内訳：盤面に置いた産出とレシピの量から手で作った recipeInputQty・laborRecipeInputQty・boostEstQty と、各列が一致。和（demandQty＝…＋residualQty）は定義なので比べない | 労働の財のレシピの投入を 2 度足す → laborRecipeInputQty が 2 倍で赤／工場のレシピの投入を落とす → recipeInputQty で赤 |
+| 11 | Fact | 切れている時：同じ盤面を On と切れた時で回し、切れた時は `_pcEntries`＝0・置き場が空・**名指した欄**（全ての州の 値・在庫・LastProduced・能力・投入充足）のビットが On の時と同じ。World 全体は比べない（今の木には On で変わりうる所がある＝E:878・MNS:507〈反証の読みから〉）。対照：On の時は `_pcEntries`＞0 | 清算の呼びを `insOnC` の外へ出す → 赤 |
+| 12 | Fact | 走査：BilateralMarket.cs の `Instruments.Pc` を含む行は全て `insOnC`（か `Instruments.On`）の if の中。InstrumentsPricecost.cs に `AdvancePrice` と `AdvanceDiscoveryPrices` の字が無い | 清算の呼びを外へ出す → 赤／計器の中で AdvancePrice を呼ぶ → 赤 |
+| 13 | Fact | 州の着値の有無と往復：どの国にも産出の無い財は regionsNoLanded に数え、1 国でも産出があれば数えない。セーブして戻した世界で landedRegion がビットで同じ。DiscoveryPrice を null にした世界でも同じ | 重みをセーブに載らない欄（T1OutPrev）から読む → 戻した後に着値なしで赤／値を DiscoveryPrice から読む → null で赤 |
+| 14 | Fact | 最良の着値：①狭い走査から外れて入り直した行で、数えは 1・値は入り直した後の物。②地元より安い売り手の居ない行は bestDelNoneRows に 1 で、分位に入らない。③狭い走査のまま成約した行は bestDelNarrowRows に 1。盤面が組めなければ、受け口を直に呼ぶ形（閉じの番人の CapskipDirectEntries の前例） | 呼びごとに数える → 2 で赤／値の無い行を値として入れる → 分位が double.MaxValue で赤 |
+| 15 | Fact | 倒産：倒産の生産者だけ費用が違い、古い能力が残る盤面で、capFillSum と unitCostCapW が倒産を読まない | 倒産の除きを外す → 赤 |
+| 16 | Fact | 通し：4 国・6 四半期・`PcEveryYears = 1`（終わりに 10 へ戻す）で 5 表が出る・見出しが定数と同じ・pband_s の regionMonths＝動く州×助走でない月の実数（盤面から数える。助走の月を含む盤面） | PcMonth を MonthClose から外す → 0 で赤／助走の月を数える → 多くて赤 |
+| 17 | Fact | 表の選び：5 表を 1 本ずつ選んで Refresh し、どれでも Tg.Pc が真。5 表のどれも選ばないと偽 | Refresh の行から 1 本を落とす → その 1 本だけを選んだ時に偽で赤 |
+| 18 | Fact | 働きの重み：役の印の立つ POP と立たない POP を 1 つずつ・m＝0.3 の盤面で、計器の写しが EconomyStep.WeightedWork（E:2742）と相対 1e-12 で一致。workCase2Sum は m＝0 の値に一致 | 子の重みを落とす → 赤／役の印を見ない → 印の立たない POP で赤 |
+| 19 | Fact | 今の国×財の着値：landedNationReal を作る前後で、全ての国の DiscoveryPrice のビットと計算量の台帳（DiscoveryPriceNations）が同じ。値は、同じ盤面で Disc:303 を試験の側から直に呼んだ値と一致 | 計器の中で AdvancePrice を呼ぶ → 台帳が進んで赤 |
+| 20 | Fact | 州の着値の式：2 国・為替 1.0 と 0.5・産地の州 2 つ（値と産出が違う）・居ない州 1 つ・関税が正の盤面で、landedRegion（金建て）が手の計算（産出の重みの平均×為替×k）に一致。居ない州の値を 10 倍にしても動かない。自国の売り手の k に関税が入らない | 重みを需要に替える → 赤／為替を落とす → 赤／自国にも関税を掛ける → 赤 |
+| 21 | Fact | 書く年：PcYear が 1790・1850・1880・1913・1950 で真、1789・1791・1914 で偽。年末の口を直に 2 年分呼び、書かない年の後も月の溜めが 0 に戻っている | 1913 を落とす → 赤／書かない年に溜めを戻さない → 次の年の和が 24 か月分で赤 |
+
+- 何もしない実装（呼びが空）→ 試験 1・16 が赤。
+- 閉じの突然変異：`PcMonth` の頭の `if (!Tg.Pc) return;` を外す → 閉じの番人の UnselectedTablesAccumulateNothing が赤。Refresh の `Pc = …` を `Pc = false` に替える → 束の行（Pc）が表なしで赤。v4 の〈Refresh の行から 1 本を落とす → 束の行が赤〉は取り下げる：束の行は 5 表を一度に選ぶので、残りの 4 本で真のまま緑（拾うのは POB_IH_EXHAUSTIVE=1 の単独の走査だけ）。この突然変異は試験 17 が赤にする（反証 中 3）。
+- 突然変異は使い捨ての写しで腕の前に確かめ、結果を measurements/m<番号>_<日付>/mutation.txt に残す。予言の外の赤が出たら追記に書く。
+- 試験の数：Fact 20（試験 1〜4・6〜21）＋Theory の行 2（試験 5）＝22。束の行 1 を足して **23**。実装の後に `--list-tests` で数え直し、追記 1 で確定する（試験 14 を直に呼ぶ形にしても 1 件のまま。清算の置き場が閉じの番人の走りで溜まらない時は、直に呼ぶ番人が 1 本増えて 24。その時は追記 1 で `--tests-delta` を書き直す）。
+
+### [4] 合流の腕 Z への宣言と予言（ident.sh の旗の字のまま・ident.sh:18〜:30〈確かめた〉）
+
+- 宣言：`--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak`
+  - 表の名は頭の字で渡す（(1476) の腕 Z は `--added-tables invfin,invfinr`）。同じ頭で始まる既にある表は無い（pclamp_s・pop_s・popclose_s・port_s・prodcap_s とは頭が違う〈確かめた・Tg の表の名から〉）。
+  - `--grown-ok`・`--cost-allow`・`--removed-tables`・`--rows-grown-ok` は無し。capskip_s に列を足す形にした時だけ `--grown-ok capskip` を足し、pclear を外す。
+  - 今の試験の数は 3436（Category!=FullLength・ident.cfg:245 の TESTS_NONFULL〈確かめた〉）。腕 Z の後は 3459。
+- 計器に触る線なので、腕 Z は全ての表で回す（段 2）。自前の ident は回さない（(1472) の前例）。
+- **予言**（腕の前に固定。外れたら〈外れた〉と記録し、同じ腕で物差しを替えない。定義や式から真になる物は入れていない）：
+- **主要 8 国**は、この事前登録では 英・仏・普・墺・露・米・日・清 に固定する（国の特例ではなく、読む行の名簿）。
+
+| # | 表・列 | 単位 | 予言 |
+|---|---|---|---|
+| 1 | 腕 Z | — | 〈判定: 恒等〉。素の 5 種と計器つき 10 種の成績表が基線と全行一致。既にある表は宣言の外の違い 0。計器なしの .cost は全ての項で一致。savetest OK・leakhunt 違反 0 |
+| 2 | pcost_s・unitCostCapWGold・米・清と日・1850 年・10 種の中央 | 金建て（nationgood_s と同じ換算） | 0.2〜0.4（recipeout の 0.283 と read_ricebread_1130 §1-2 の値 0.25〜0.39 から〈推〉。§1-2 の単位が金建てでなければ、腕の前に追記で直す） |
+| 3 | pcost_s・lnPriceOverCostP50・パン・仏・1850 年・10 種の中央 | 自然対数（無次元） | 0.2〜0.35（取り分が値の 0.20〜0.26〈前の読みから〉＝値÷費用 1.25〜1.35） |
+| 4 | pcost_s・regionsNoLanded÷州の数・主食 6 財・1850 年・世界 | 割合 | **記録だけ**（1850 年に主食の売り手が世界に居ない事はほぼ無く、ほぼ必ず真・反証 低 6） |
+| 5 | pstaple_s・R（候補 0）・仏の港の州・1850 年 | 無次元 | 種 1 で 1.16〜1.68。日の需要の重みの R は 10 種の中央で 2.5〜4 |
+| 6 | pstaple_s・腹あたりの最安の財・1850 年・世界 | 州の数の割合 | **記録だけ**（参照の値の桁の違いから、データでほぼ必ず真・反証 低 6） |
+| 7 | ppower_s・蒸気と電動の outQty÷5 本の outQty の和・英・1913 年 | 量の比 | 0.01〜0.03 |
+| 8 | ppower_s・usedHeadsOverHeads・主要 8 国・1913 年・10 種の中央 | 無次元 | 0.9〜1.1〈推〉 |
+| 9 | ppower_s・shadowShareSteam＋shadowShareElec・1913 年 | 頭の割合 | 英が清より大きい〈推〉 |
+| 10 | ppower_s・電力の residualQty÷demandQty・世界の和・1913 年 | 量の比 | 0.5 以上〈推〉 |
+| 11 | pband_s・bandHitMonths÷regionMonths・主食 6 財・世界・全ての年 | 州×月の割合 | 0.1 未満〈推〉 |
+| 12 | pband_s・shortageQtyYear÷demandQtyYear・主食 6 財・世界・平時の年の中央 | 量の比 | 0.05 未満〈推〉 |
+| 13 | ppower_s・powerShareHeadsW・主要 8 国・1913 年の中央 | 無次元 | **記録だけ**（物差しに使わない・反証 高 2） |
+| 14 | ppower_s・workCase1Sum÷workNowSum と workCase2Sum÷workNowSum・主要 8 国の和・1850・1880・1913 年 | 無次元 | **記録だけ**（1 以下になるのは式からほぼ真。動力 3 が労働の供給を動かす幅の見込み） |
+| 15 | pcost_s・landedRegionP50÷（capFillSum で重み付けた世界の unitCostCapWGold）・主食 6 財の中央・1850 年・10 種の中央 | 無次元 | 1.2〜2.5〈推〉（今の値÷費用 1.25〜1.35 に運びの倍 1.2〜1.5 を掛けた帯） |
+| 16 | pcost_s・bestDelNoneRows÷（3 つの数の和）・主食 6 財・世界・1850 年 | 行の割合 | **記録だけ**（bestDelP50 を読む時の偏りの大きさ） |
+
+- **物差し**（S0 の表から後の段の形を決める規則・表を見る前に固定）：
+  - 物差し 1（支点の形）：**消した**。S3 の 1 回目は旗 1 だけ。
+  - 物差し 2（生産者の居ない州の形）：**消した**。記録だけ（pcost_s の lnPriceOverLandedRegion と lnPriceOverBestDel の p10・p90 を並べて報告に書く）。
+  - 物差し 3（腹のデータ）：v3 のまま。候補 1 と候補 3 で、腹あたりの最安の財が野菜である州の需要の重み・腹の必要の和・市場の必要 M の今との比を並べる。値を選ぶ規則は置かない（出典の数で決める）。表は、腹の必要の和を 1.10 に保つか量の必要を保つかの選びにだけ使う：開幕の年の M の今との比が 1 に近い方を採る。
+  - 物差し 4（機械化の割合 m・反証 高 2）：**S0 の表では決めない**。S0 は powerShareHeadsW（今の m）・m1ShadowHeadsW（案 1 の m の影）・働きの量の 3 つの和を記録するだけ。動力 1 と動力 2 の前の盤面では機械のレシピの頭が小さく、ここで選ぶと必ず〈消す〉に倒れる〈推〉。規則は今ここで固定し、読む盤面だけを後へ置く：
+    - 読む盤面：**動力 2 を採った後の基線**と、その N1 の ppower_s（下の申し送りで N1 に入る）。動力 3 の腕の前。
+    - 量：Q4＝workCase1Sum÷workCase2Sum（主要 8 国と 10 種をまとめた和の比・1850・1880・1913 年のそれぞれ）。案 1 の m が女と子の働きを〈消した形〉からどれだけ足すかを、案 1 の m そのもので測る。
+    - 幅：W4＝workNowSum の N1 と基線の比（§3 の共通の W の形・同じ 3 つの年の最大）。
+    - 規則：3 つの年の全てで Q4＜1＋2×(W4−1) なら案 2（重みの旗ごと消す）。1 つの年でも越えれば案 1（出し直す）。
+    - 式からは決まらない：Q4 は、動力 2 の後に機械のレシピが取る頭の割合で決まり、賃金と燃料の値の比で国ごとに違う。
+    - 動力 1 を採った後は、案 1 の m の影は実の a_i の和と同じ式になる（動力 1 の機構の試験で突き合わせる）。
+- **申し送り**（合流の仕事）：次に新しい基線を作る合流で、ヌル腕と種 11〜20 の表の名簿（今は measurements/m1482_20261201/s11_tables.txt）へ pcost_s・pband_s・pstaple_s・ppower_s・pclear_s を足す。S3 の止める線が N1 の同じ表を読む。この線は名簿に触らない。
+- 行の見込み（1 種・上限〈推〉・財と州の数は実装の時に数える）：pcost_s・pband_s・pclear_s は 国 61×財 約 100〜130×18 回≒11〜14 万行（書かない行を除くと減る）。毎年だった v4 の約 100 万行の 1/9。pstaple_s は 州×18 回。ppower_s は 国 61×約 160 年≒1 万行。腕 Z の 10 種で pcost_s は 110〜140 万行。書く年はこれで固定し、腕の後に替えない。
+
+### [5] 採否と段取り
+
+- 採る条件：合流の腕 Z が〈判定: 恒等〉・宣言の外の違い 0・突然変異が [3] の表のとおり赤・savetest OK・計器なしの .cost の差 0。
+- 止める線：腕 Z が恒等でない・試験の赤・計器なしの .cost の差。計器つきの時間は記録だけ。
+- 段取り：
+  1. この事前登録をコミット → 計器と試験を小さなコミットで → 突然変異 → 追記 1（試験の数・件数の番人の数・pclear_s か capskip_s か）。
+  2. 合流が、合わせた木で腕 Z を回す（上の宣言）。
+  3. 〈判定: 恒等〉なら採る。腕 Z の生から、予言 2・3・5・7〜12・15 と物差し 3 を表にして報告に書く。記録の行（4・6・13・14・16）と、物差し 4 が後で読む 3 つの和も並べる。
+- 他の線との重なり：S1 の線は MarketFlow.cs:70 だけを触り、この線は MarketFlow.cs に触れない。BilateralMarket.cs は `insOnC` の中に行を足すだけ。S1 が同じ波で入る時は、S1 の後の基線で表を取り直し、予言と物差しはその表で読む。
+
+### 追記 1（2026-12-01・実装と突然変異の後・合流の腕 Z の前）
+
+**反証役**：この担当には反証役を起こす道具が無く、事前登録の直後の Opus の読みは回っていない。下は実装の中で担当が自分で見つけた食い違いだけ。合流か作者のセッションが反証役に読ませる時は、この追記ごと渡す。
+
+**確定した数**
+- 試験の数：23（InstrumentsPricecostTests の Fact 20＋Theory の行 2、閉じの番人の束の行 1）。Category!=FullLength は 3436→3459。
+- pclear_s：capskip_s の見出し（quarter・year・nation・good・skips・skipsPricedOut・offerWeight・shadowAllWeight・shadowWeight・addedWeight・dedupWeight・dedupBaseWeight）に rows・capOutRows・budgetBoundRows に当たる列は無い → 表は 5 本のまま。
+- 宣言：`--added-tables pcost,pstaple,ppower,pband,pclear --tests-delta 23 --saveleak`（--saveleak は ident.sh:82 の字のまま）。--grown-ok・--cost-allow・--removed-tables は無し。
+- 件数の番人：ValueCountRatchetTests の "Instruments" 423→424（子の労働の割合の取り出し 1 か所）。OnDoubleReadScanTests 0。WriterRatchetTests・DormantIdentityTests 0。ClosedAccs に PcMonthAccs・PcClearAccs・PrcSinks。
+- ㉘ の点検：工業化度の読み手の許可表＝触れない（計器は Region.Mechanization を省人の式で 1 か所読む・IndustrializationReaderTests は緑）。`new MoneyStock(` は 0 件。route_anchors.tsv は鍵の行が清算の送金の行だけで、足した 2 行は当たらない。WriterRatchetTests の宣言の表は触れない。
+- 主要 8 国（読む行の名簿）：イギリス・フランス・プロイセン・オーストリア・ロシア・アメリカ・日本・清（world.json の名・batch.sh の計器の 9 国からオスマンを除いた 8 つ）。表は全ての国を書く。
+- 突然変異：36 本とも赤（measurements/m1483_20261201/mutation.txt）。
+
+**付録 A から外れた所・実装で決めた所**
+1. 置き場の名：PcSinks は prodcap_s が既に使っている → この線の書き手は `PrcSinks`。
+2. 清算の受け口の引数：`PcLanded(買い手の World, 財, guard, scopeFell, bestA, bestDelA, lp, restrict, 入り直すか)`。行の最初を知るために、エンジンの局所 guard（行の環の回数）と scopeFell（入り直した後か）を読む（書かない）。数えるのは〈1 回目で入り直さない〉か〈1 回目が入り直しだった後の 2 回目〉だけ。lp は ln(買い手の値÷最良の着値) のため。
+3. 行の出口：`if (insOnC) Instruments.PcRowExit(...)` を、行の環の後（`ts.Exit(tsWhy)` の次の行・基点の BM:1187 の後）に 1 行足した。**持ち主の行の範囲（:926〜:1040）の外**。枠切れ（TsExit.CapMid）と予算（TsExit.Budget）は環を抜けた後でしか分からないため。tb の行（:447〜:450）とは離れている。Instruments.On の新しい読みは 0。
+4. 年の印：nationgood_s と同じく、年末の四半期の計器の呼びの時点の World.Year。暦は StepQuarter の中で先に進むので、**印 Y の行は Y−1 年の 12 か月の和と Y 年の頭の盤面**。18 回（1790〜1950 と 1913）は付録 A のまま。予言の〈1850 年〉〈1913 年〉は印で読む。
+5. 計器が呼ぶエンジンの関数（〈借りる 4 つ〉の外・どれも盤面の読み口で世界を書かない）：Discovery.Gate（発見の門）・LaborSupply.FemaleParticipation・Habit.LaborFactor・Pop.AgeShareSpan・Climate.CityCoord・Geo.DistanceKm・InternationalMarket.TariffRate。単位費用・有効な量・採算・f(u)・支点・州の着値・腹・働きの重みは計器が自分で書いた。
+6. ppower_s の財は 9 つ：電力・石炭・肥料・飼料・帆船・鉄・火薬・ダイナマイト・馬。付録 A の〈漁船・工具〉は今のカタログに無く、効率化材の実際の買い先（Catalog.RgoBoosterGoods）は 帆船・鉄・ダイナマイト・肥料・馬・飼料。boostEstQty は見込み：電力＝電化の充足が正の生産者の 産出×ElecPerOutput、石炭＝蒸気の充足が正の生産者の 産出×EnergyPerOutput×(1−電化の充足)、効率化材＝EffFill が正の生産者の 産出×EffPerOutput を、候補のうち年末の値が最安の財に付ける（エンジンが選んだ財は盤面に残らない）。
+7. pband_s：regionMonths は〈State が Active の州×助走でない月〉で、財によらない。帯の位置は財の式（ln(値÷(参照×物価))÷帯の幅）を全ての財に当てた（労働と役務の財は別の式で動くので、その行は記録としてだけ読む）。lnPriceOverRefPl の分位は州×月の重みなし。
+8. pcost_s：州をまたぐ分位は需要の重み（重みの和が 0 なら nan）。bestDel の分位は行の重みなしで、値は float で溜める。腐りは Market.SpoiledLastYear÷12。landedRegion の自国の売り手の距離は〈州の座標→自国の座標〉（Places に無い州は国の座標）。regionsNoLanded は〈生産者の居ない州〉のうち売り手が世界に 1 国も居ない物。
+9. pstaple_s：腹の必要の和＝Σ BaseNeed×Nutrition（主食 5 財）。市場の必要 M＝Σ 前の月の需要×Nutrition。R＝腹あたりの パン÷米。候補 3 は野菜の Nutrition を 0 と置く。
+10. ppower_s の影：人力 v＝生産性×値。機械は蒸気と電動だけ（畜力と水車は動力 0 で消える前提で影に入れない）。使われた割合＝f×LastInputFill×採算。
+11. 書かない行：pband_s は〈年の需要 0 かつ 今の需要 0 かつ 生産者 0 かつ 清算の行 0〉、pclear_s は清算の行 0 の国×財を書かない。
+12. 試験の形の差：試験 9 は EconomyStep を回さず、頭数の控えを盤面に置く。試験 13 の往復は実の 2 国の世界（1 四半期）。試験 14 は受け口を直に呼ぶ。試験 16 の助走は手組みの世界で直に。試験 21 は年末の口を直に 2 年分呼ぶ。
+13. 計器つきの量：年末の口は、書く年に 州×国の距離と 国×財の行を作る。計器つきの秒は記録だけ（腕 Z の .cost で読む）。
+
+### 追記 2（2026-12-01）
+- この線は (1487) の合流で外れ（走査の番人 2 本の赤・measurements/m1487_20261201/held_pc0.txt）、波162 の枝 c162pc0（基点 1edbb40d4）へ載せ直した。追記 2 の本文と、その後の結果（追記 3）は measurements/m1488_20261201_prereg_pc0.txt。

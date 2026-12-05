@@ -1,5 +1,8 @@
 namespace PriceOfBread.SimCore;
 
+/// <summary>年齢の割合の読み口のうち、（下限・上限）が定数の組。重みの表（<see cref="AgeLayout.SpanWeight"/>）の添字。</summary>
+internal enum AgeSpan { Work15To65, Old65Up, Child10To15, School5To15 }
+
 public sealed class AgeLayout
 {
     public const int MaxBands = 11;
@@ -16,12 +19,31 @@ public sealed class AgeLayout
     public readonly double AdultAge;
     public readonly int SoldierBandA, SoldierBandB;
     public readonly int OldBandA, OldBandB;
+    /// <summary>定数の（下限・上限）の組ごとの層の重み＝<see cref="Overlap"/> が同じ引数で返す値の写し（割り付けごとに 1 度だけ作る定数・セーブに載らない）。引数が動く読み口は表を使わず Overlap を呼ぶ。</summary>
+    internal readonly double[][] SpanWeight;
+    internal const int SpanCount = 4;
+
+    internal static (double Lo, double Hi) SpanBounds(AgeSpan span) => span switch
+    {
+        AgeSpan.Work15To65 => (15, 65),
+        AgeSpan.Old65Up => (65, double.PositiveInfinity),
+        AgeSpan.Child10To15 => (10, 15),
+        AgeSpan.School5To15 => (5, 15),
+        _ => throw new ArgumentOutOfRangeException(nameof(span)),
+    };
 
     private AgeLayout(double[] lower, double[] width, double[] pyramid, int adultFirstBand, int entryBand, double adultAge, int soldierA, int soldierB, int oldA, int oldB)
     {
         Bands = lower.Length; Lower = lower; Width = width; Pyramid = pyramid;
         Upper = new double[Bands]; MonthsPerBand = new double[Bands];
         for (int b = 0; b < Bands - 1; b++) { Upper[b] = lower[b] + width[b]; MonthsPerBand[b] = width[b] * 12.0; }
+        SpanWeight = new double[SpanCount][];
+        for (int k = 0; k < SpanCount; k++)
+        {
+            var (lo, hi) = SpanBounds((AgeSpan)k);
+            var w = SpanWeight[k] = new double[Bands];
+            for (int b = 0; b < Bands; b++) w[b] = Overlap(b, lo, hi);
+        }
         AdultFirstBand = adultFirstBand; EntryBand = entryBand; AdultAge = adultAge; SoldierBandA = soldierA; SoldierBandB = soldierB; OldBandA = oldA; OldBandB = oldB;
     }
 

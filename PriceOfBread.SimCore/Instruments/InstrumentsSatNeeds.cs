@@ -42,7 +42,7 @@ public static partial class Instruments
     /// <summary>試験用：貯めた分子・分母の写しと、貯めの白紙化。</summary>
     internal static (double[] Met, double[] Total) SatNeedsSnapshot(World w)
         => SatNeedsAccs.TryGetValue(w, out var a) ? ((double[])a.Met.Clone(), (double[])a.Total.Clone()) : (new double[3], new double[3]);
-    internal static void SatNeedsReset(World w) { SatNeedsAccs.AddOrUpdate(w, new SatNeedsAcc()); satNeedsLastW = null; satNeedsLastAcc = null; }
+    internal static void SatNeedsReset(World w) { var a = SatNeedsAccs.GetValue(w, _ => new SatNeedsAcc()); System.Array.Clear(a.Met); System.Array.Clear(a.Total); System.Array.Clear(a.Want); satNeedsLastW = null; satNeedsLastAcc = null; }   // (1631) 入れ物を替えない
 
     static void SatNeedsTable(MultiNationSim sim, ulong seed, int q)
     {
@@ -69,7 +69,7 @@ public static partial class Instruments
             sb.Append('\t').Append(tAll > 1e-9 ? FR(mAll / tAll) : "nan");
             sb.Append('\t').Append(FR(a.Want[1]));   // (1214) 嗜好品の欲しい量（末尾の列）
             sk.W.WriteLine(sb.ToString());
-            SatNeedsAccs.AddOrUpdate(w, new SatNeedsAcc());
+            System.Array.Clear(a.Met); System.Array.Clear(a.Total); System.Array.Clear(a.Want);   // (1631) 入れ物を替えずに 0 へ＝他の糸の ThreadStatic の写し（satNeedsLastAcc）が古い入れ物へ足さない
         }
         satNeedsLastW = null; satNeedsLastAcc = null;
     }

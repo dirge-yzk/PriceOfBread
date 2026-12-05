@@ -7,9 +7,8 @@ public sealed class FactionState
     public int Ideo;
     public double Size;
     public double AvgMilitancy;
+    public double FightHeads;   // 戦う頭数 Σ_{p∈組} N_p M_p（π を掛けない・Factions.Step が書く・旗 FactionStrengthByMilitancy 1 の強さが読む）
     public double Cohesion;
-    public bool Mutated;
-    public string MutantName = "";
     public double Rejections;
     public double EquipFill = 1.0;
     public Dictionary<int, double>? ArmsStock;
@@ -19,59 +18,40 @@ public sealed class FactionState
 
 public static class Factions
 {
-    private static readonly string[] MutantStems = ["太平", "千年", "救世", "光明", "天命", "新生", "浄化", "黎明", "再臨", "弥勒"];
-    private static readonly string[] MutantSuffixes = ["会", "団", "軍", "同盟"];
 
-    private const double MutationCohesionGate = 0.3;
     private const double ForgetCohesionFloor = 0.05;
 
     public static void Step(World w, Coefficients c)
     {
-        if (!w.ParliamentEnabled || w.FactionRng is null) return;
+        if (!w.ParliamentEnabled) return;
         double totalPop = w.TotalPopulation;
         if (totalPop <= 1e-9) return;
 
-        var observed = FactionSnapshot.ComputeClusters(w, countCost: true);
+        var extras = new List<(double Fight, double FightSq, double RegionPop)>();
+        var observed = FactionSnapshot.ComputeClusters(w, true, extras);
         var consciousnessByBloc = new double?[PolicyPreferences.BlocCount];
-        foreach (var (reg, bloc, ideo, size, milSum) in observed)
+        // (1575) S11-052 勢力を（州・組・思想）の辞書で引く（同じ鍵が 2 つなら並びの先の物＝旧の走査と同じ）。見えた鍵の集合も同じ環で作る
+        var byKey = new Dictionary<(Region, int, int), FactionState>(w.Factions.Count);
+        foreach (var f in w.Factions) byKey.TryAdd((f.Region, f.Bloc, f.Ideo), f);
+        var seenKeys = new HashSet<(Region, int, int)>();
+        for (int ci = 0; ci < observed.Count; ci++)
         {
-            if (size < FactionSnapshot.MinSizeFraction * totalPop) continue;
-            FactionState? st = null;
-            foreach (var f in w.Factions) if (ReferenceEquals(f.Region, reg) && f.Bloc == bloc && f.Ideo == ideo) { st = f; break; }
-            if (st is null) { st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); }
+            var (reg, bloc, ideo, size, milSum) = observed[ci];
+            double floor = FactionSnapshot.Floor(w, extras[ci].RegionPop, totalPop);
+            if (size >= floor) seenKeys.Add((reg, bloc, ideo));
+            if (size < floor) continue;
+            if (!byKey.TryGetValue((reg, bloc, ideo), out var st)) { st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); byKey[(reg, bloc, ideo)] = st; }
             st.Size = size; st.AvgMilitancy = milSum / size;
+            double fight = extras[ci].Fight; st.FightHeads = fight;
+            if (c.FactionStrengthByMilitancy > 0) st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // 旗 1＝闘争度の重みの平均
             double consc = consciousnessByBloc[bloc] ??= BlocConsciousness(w, bloc);
-            double growth = c.FactionCohesionGrowth * (0.5 + consc) * (st.Mutated ? 2.0 : 1.0);
+            double growth = c.FactionCohesionGrowth * (0.5 + consc);
             st.Cohesion = PoliticalQuantities.Clamp01(PoliticalQuantities.Toward(st.Cohesion, 1.0, growth));
-            if (!st.Mutated && st.Cohesion >= MutationCohesionGate)
-            {
-                double crisis = System.Math.Max(1.0 - reg.FoodFill, w.DefeatShock);
-                if (c.FactionRejectionMutation > 0)
-                    crisis = System.Math.Max(crisis, System.Math.Min(1.0, c.FactionRejectionMutation * st.Rejections));
-                if (crisis > c.FactionMutationCrisisFloor)
-                {
-                    ulong u = w.FactionRng.NextULong();
-                    double roll = (u & 0xFFFF_FFFF) / (double)uint.MaxValue;
-                    if (roll < c.FactionMutationRate * crisis)
-                    {
-                        st.Mutated = true;
-                        int stem = (int)((u >> 32) % (ulong)MutantStems.Length);
-                        int suf = (int)((u >> 48) % (ulong)MutantSuffixes.Length);
-                        st.MutantName = $"{reg.Name}の{MutantStems[stem]}{MutantSuffixes[suf]}";
-                        st.Cohesion = System.Math.Max(st.Cohesion, c.MutantCohesionFloor);
-                        w.FactionMutations++;
-                        w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{st.MutantName}が旗を掲げた");
-                    }
-                }
-            }
         }
         for (int i = w.Factions.Count - 1; i >= 0; i--)
         {
             var f = w.Factions[i];
-            bool seen = false;
-            foreach (var (reg, bloc, ideo, size, _) in observed)
-                if (ReferenceEquals(f.Region, reg) && f.Bloc == bloc && f.Ideo == ideo && size >= FactionSnapshot.MinSizeFraction * totalPop) { seen = true; break; }
-            if (seen) continue;
+            if (seenKeys.Contains((f.Region, f.Bloc, f.Ideo))) continue;   // (1575) S11-052 見えた鍵の集合で引く
             f.Cohesion *= 1.0 - c.FactionCohesionDecay;
             if (f.Cohesion < ForgetCohesionFloor) w.Factions.RemoveAt(i);
         }
@@ -86,7 +66,7 @@ public static class Factions
                 {
                     var a = ordered[i2]; var b = ordered[j2];
                     if (merged.Contains(a) || merged.Contains(b)) continue;
-                    if (a.Bloc != b.Bloc || a.Ideo != b.Ideo || a.Mutated != b.Mutated || ReferenceEquals(a.Region, b.Region)) continue;
+                    if (a.Bloc != b.Bloc || a.Ideo != b.Ideo || ReferenceEquals(a.Region, b.Region)) continue;
                     var ca = Climate.CityCoord(a.Region.Name); var cb = Climate.CityCoord(b.Region.Name);
                     if ((ca.Lat == 0 && ca.Lon == 0) || (cb.Lat == 0 && cb.Lon == 0)) continue;
                     if (Geo.DistanceKm(ca.Lat, ca.Lon, cb.Lat, cb.Lon) > c.FactionMergeRangeKm) continue;
@@ -95,14 +75,14 @@ public static class Factions
                     big.Rejections = System.Math.Max(big.Rejections, small.Rejections);
                     small.Cohesion = 0;
                     merged.Add(big); merged.Add(small);
-                    w.LogAdd($"{w.Year} {DisplayName(small)}が{DisplayName(big)}に合流した");
+                    w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));
                 }
         }
-        if (Instruments.On) Instruments.PrdfObserve(w, observed, totalPop);
+        if (Instruments.On) { Instruments.Facfloor2Observe(w); }   // facfloor2_s
     }
 
     public static string DisplayName(FactionState f) =>
-        f.Mutated ? f.MutantName : $"{f.Region.Name}の{FactionSnapshot.IdeologyJa((Ideology)f.Ideo)}{FactionSnapshot.BlocJa(f.Bloc)}";
+        $"{f.Region.Name}の{FactionSnapshot.IdeologyJa((Ideology)f.Ideo)}{FactionSnapshot.BlocJa(f.Bloc)}";
 
     private static double BlocConsciousness(World w, int bloc)
     {

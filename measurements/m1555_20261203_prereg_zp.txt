@@ -1,0 +1,74 @@
+(1555) c174zp 事前登録（腕の前・2026-12-03・書いたモデル Sonnet 5.5）
+種類：道具（計器の距離の入口の付け替えと、読み手を失った RouteKm の削除）の 2 回目。基準 a6f53df4e（main＝(1550) の合流）。
+裁定の台帳 A004（作者 2026-12-02〈距離の関数が 2 本〉〈これは修正〉）。1 回目は枝 origin/c173zp 73c30a6c9（事前登録 m1549_20261202_prereg_zp.txt＝枝 c173zp の中・保留の記録 measurements/m1550_20261202/held_c173zp.txt）。
+この事前登録は m1549 の事前登録への日付つきの追記の形＝[1]〜[5] の骨は m1549 のまま、下の「改め」で置き換える所だけを書く。
+
+[0] 改め（2026-12-03・保留の原因と v の中 3 件への答え）
+ 保留の原因：腕 Z の 1 回目で、検算の台本の条件〈xmig_s の routeKm ≧ 大圏〉が破れた（xmig_s 883,668 行・有限 883,624・nan 44・routeKm＜大圏 2,580 行）。エンジンは恒等で、外れは台本の条件と列の意味。
+ 改め 1（列の意味）：routeKm は〈清算と同じ費用の距離＝PairKmCore の値〉＝陸の道は (道の距離＋両端の接ぎ足し)×½×(両端の 地形の費用×陸の倍率 の和)・海の道は海路の距離＋両端の陸の部分×地形×陸の倍率 の小さい方の換算の km。実際の km ではない。
+   列の名は変えない（routeKm）。意味はこの事前登録と、検算の台本の頭の注と、RouteText の注に書く。
+   大圏を下回る行がありうる理由（推：確かめるのは [6]）＝①陸の倍率〈線路の比〉が 1 未満の州の費用は大圏より小さい換算 ②港・節点どうしの道で州の重心どうしでない ③名前の重なる州は写しでは別の添え字。対応の誤り（州の取り違え）なら直す。
+ 改め 2（検算の台本 scripts/instruments/c174zp/check_routekm.py・m1549 の台本の書き直し）：
+   (a) 行の数・見出し・routeKm 以外の全ての列が全行で文字列まで一致する。
+   (b) routeKm は数か nan・inf・-inf。有限の値は負でない。〈大圏以上〉の条件は外す（大圏を下回る行の数は名乗るだけで失敗にしない）。
+   (c) 〈両方の州が清算の写しにある〉行の集まり S（routeKm が nan でない行の端点の州の集まり）に対し、nan の行は両端のどちらかが S の外にある（写しにある州の組が nan になっていたら失敗）。
+   (d) 穴を塞ぐ：腕の有限の行が 0 なら失敗。腕の有限の行の割合が基準（旧の Pick）の有限の割合の 99% 未満でも失敗（全て nan・ほぼ nan で通らない）。
+   (e) nan の行の数・inf の行の数・大圏割れの行の数・有限の行の数を必ず 1 行で名乗る。
+   台本の自己試験（selftest.py）：正常 0・routeKm 以外の 1 欄の破壊 1・行の欠け 1・全て nan 1・写しにある組が nan 1・大圏割れの有限の行は 0（外した条件）。
+ 改め 3（移した試験 M1）：RouteText に旧の経路の選び方〈港は国を問わず最寄り・地形と線路を読まない〉を戻す突然変異が赤になること。
+   前回の緑の理由は線の中で読む（[6]）。赤にならなければ、写しの値を試験の中で PairKmCore から独立に組み直して突き合わせる Assert を足す。
+   試験の〈大圏以上〉の Assert（migration_s の mbelow==0・xmig_s の rk≥gc）は列の意味の改めで外し、大圏割れの行の数は記録だけにする（機構の向きを主張しない）。突き合わせの Near（写しの Get と一致）と対照の下限（有限 ≧20・≧5・xmig の行 ≧10・陸直行 ≧1）は残す。
+   区分：試験の書き換えは〈列の意味の改め〉に従う物＝Assert の外し 2 件を verdict に〈ファイル:行・前と後〉で列挙する。
+
+[1] 恒等の線・予言 0（世界は変わらない）
+ - 世界は変わらない。成績表（M・S11・素）と全ての表は m1550 と一致。違いは migration_s と xmig_s の routeKm の列だけ。
+ - 合流の腕 Z へ渡す宣言（ident.sh の旗の字のまま）：--rewritten-tables migration_s@scripts/instruments/c174zp/check_routekm.py,xmig_s@scripts/instruments/c174zp/check_routekm.py
+   --tests-delta は合流が数える（予言は [3]）／--grown-ok なし／--added-tables なし／--cost-allow なし。列の数は変わらない（migration_s 5・xmig_s 8）。
+ - 変わる行：routeKm の値だけ・行の数と順は変わらない。見込み（m1550 の腕 Z の 1 回目の数を写す＝10 種）：xmig_s 883,668 行・nan 約 44（0.005%）・inf 0・大圏割れ 約 2,580（0.3%）。migration_s の nan は 1% 未満の見込み〈推〉。
+ - .cost の件数：変わらない（計器の仕事は推定の計算量に入らない）。
+ - 計器が切れている時（POB_INSTRUMENTS なし・または migration_s・xmig_s・rulepower_s ほかが選ばれていない時）は RpSnapCount が増えない。
+ - 旧と新の差（浮動小数の順序）：PairKmCore の式は触らず呼ぶだけ＝順序の変わる箇所なし（紙で数えた件数 0）。
+ - 計器の旗：Tg.RouteKm（InstrumentsTg.cs・Tg の束と同じ形＝欄の宣言＋Reset の行 `RouteKm = Wants("migration_s") || Wants("xmig_s")`）。RpSnapshot の頭は `if (!Tg.Rk && !Tg.RouteKm) return;`。
+
+[2] 消す物と残す物（a6f53df4e の grep）
+ 消す：Geo.cs の internal static class RouteKm 全部（Tab・Build・SeaTab・Count・IndexOf・NameOf・IsPort・PortOf・Leg・GreatCircle・Land・SeaBetweenPorts・SeaViaPort・Km・IsLand・Pick・CfgOf）。
+  読み手の grep（-w RouteKm）：SimCore＝Geo.cs（宣言）と Instruments.cs:2059・:2060・:2089・:2100・:2108（この線で付け替える）／Runner 0・App 0・Display 0・Tests.Ui 0／Tests＝RouteKmTests.cs だけ／scripts 0／measurements＝m762 の事前登録と m1550 の predict の文面だけ（読み手でない）。
+  POB_COEF の名前解決・SaveGame の欄に RouteKm の名は無い（static class・欄なし）。
+ 消す試験（RouteKm の表そのものだけを見る物）：RouteKmTests の 4 本（自分への距離は 0・陸と海の選び方・海路の部品・州の表の網羅）。表と一緒に消す＝機構の試験を黙って消さない（名と理由を verdict に列挙）。
+ 残す：Geo.DistanceKm・SeaDistanceKm・ColonyCoord・PathGraph・PairKmCore・Places。
+ 他の線との重なり（持ち主の一覧の grep）：Instruments.cs は it と共有（it は別の表の行・zp は RouteText と移民の 2 表の行だけ＝行は重ならない）／InstrumentsRulePower.cs は it と共有（it は rulepoweralloc_s の :17・:341 付近・zp は RpSnapshot の頭の 2 行だけ）／InstrumentsTg.cs は it が別の行を消す見込み（zp は RouteKm の 2 行だけ）／RouteKmTests.cs と Geo.cs は zp だけ。
+
+[3] 足す試験・突然変異・番人の点検
+ 移す試験：RouteKmTests の 1 本（陸路は貿易の経路の表と一致し・migration_s の routeKm は写しと合い・xmig_s は区域の越境の量と閉じる）。
+ 突然変異：M1 RouteText に旧の経路の選び方を戻す→ 写しとの突き合わせで赤。M2 写しの条件から migration_s を外す→ 有限の行が無く赤。M3 写しの引きの a・b を取り違える／清算に入っていない州を nan でなく 0 にする→ 赤。M4（台本）routeKm 以外の 1 列を壊す・全て nan にする→ 台本が非 0。
+ ソースを走査する番人：WriterRatchetTests・InstrumentsTests・OnDoubleReadScanTests・UnitTypeTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests・IndustrializationReaderTests はフルスイートで回る。書き換える件数の予言＝0 件（Instruments.cs の On の読みを増やさない・宣言の表の行は変わらない・赤なら名と値を報告して取り直しは合流）。
+  点検（grep）：工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は触れない。
+ 試験の数の見込み：−4（RouteKm の自己整合の 4 本を消す・移す 1 本は据え置き）。
+
+[4] 線の中の当て（合流の教訓 ①）
+ 腕の前に、台本を基準の生 D:/PoB_work/keep_1550/base_ins の種 1（migration_s1.tsv・xmig_s1.tsv）の自分自身へ当てて 0 を確かめ（自己試験）、
+ 計器つき・種 1・表 2 本の短い走り 1 回（D:/PoB_work/c174zp_work・heavy_zp.run）の生に当てて 0 を確かめる。壊した写しで非 0 を確かめる。結果は measurements/m1555_20261203/check_seed1.txt。
+ 走りの木の計算量は m1550 の 1 種の分と同じ（計器の仕事は推定に入らない）。使う量：D: に 35GB＋量（種 1 の生は小さい）・1 本だけ回す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉で、migration_s・xmig_s が --rewritten-tables で通り、他の全てが m1550 と一致すれば採る。合流は腕 Z の前に台本を基準の生へもう 1 回当てる。
+ 腕・ident・自前の恒等は回さない。フルスイートを先端で 1 回（split_suite.sh・SKIPINS=1・問題が出たら POB_SPLIT=2）。実装ログと 00一覧は書かない（合流が書く）。
+
+[6] 追記（2026-12-03・線の中の当ての後・書いたモデル Sonnet 5.5）＝結果を見た後の変更と名乗る
+ 種 1 の計器つきの短い走り（計器の表 migration_s・xmig_s・D:/PoB_work/c174zp_work/out_zp1_1/ins）を基準 D:/PoB_work/keep_1550/base_ins の種 1 と比べた（measurements/m1555_20261203/check_seed1.txt）。
+ ・行の数・routeKm 以外の全ての列：全行一致（migration_s 48,643 行・xmig_s 44,794 行）。nan は 0 行。
+ ・[1] の予言〈inf 0〉は誤り：inf は migration_s 1,354 行（2.8%）・xmig_s 654 行（1.5%）。清算に道が無い組（PairKmCore が海も陸も通れず +inf・極北・島の州＝バロー・ペトロパヴロフスク・フォートユーコン・アルハンゲリスクなど）の正当な値。
+   m1550 の腕 Z の 1 回目の〈有限 883,624・nan 44〉の〈有限〉は inf を含む〈nan でない〉の意味と読む〈推〉。
+   改め 2 (d) を直す（結果を見た後の変更）：〈有限の割合が基準の 99% 未満〉を〈nan でない行の割合が基準の 99% 未満〉と〈有限の行の割合が 0.5 未満〉の 2 本に分ける。0.5 は全て inf・ほぼ inf を落とすだけの下限（種 1 は 0.972・0.985）。
+   直す理由は予言の誤り（inf を有限に数えた）で、世界・表の中身は変わらない。台本の自己試験に全て inf・2/3 inf を足した（どちらも非 0）。
+ ・大圏割れ：migration_s 0 行（座標が無い列は無し・migration_s は greatCircleKm 列が無いので数えない）・xmig_s 30 行（0.07%）。比の最小 0.47・中央 0.65・最大 0.995・四半期は 251 以降（1845 年以降・中央 657）・組の国は 清→マラータ同盟 19 ほか。
+   理由（推）：陸の道は (道の距離＋接ぎ足し)×½×(両端の 地形の費用×陸の倍率の和)＝線路の充足した州の倍率が 1 を下回る分だけ大圏より短い換算になる・長い大陸の道（清）に集まり、線路の時代にだけ出る。州の取り違え（対応の誤り）の兆しは無い（名前の組は表の別の列の国と合う）。
+ ・台本は基準の自分自身に 0・この走りの生に 0・実物の 1 列を壊した写しで 1・routeKm を全て nan にした写しで 1。
+
+[7] 結果（2026-12-03・線の中・書いたモデル Sonnet 5.5）
+ ・フルスイート（split_suite.sh・SKIPINS=1・5 本同時・問題なし＝POB_SPLIT=2 は使わず）木 4c875ba71：Tests(Category!=FullLength) 3125（H1 37・H2 85・I1 370・I2 478・R 2155）失敗 0・Tests.Ui 231 失敗 0・FullLength 4 失敗 0・list-tests 3356 と一致（欠け 0）・savetest OK・leakhunt 完走。スキップ 2 は既存（InstrumentHookClosureTests・TechInstitutionTests）。記録 measurements/m1555_20261203/suite.txt。
+ ・試験の数：Tests 3128→3125（−3＝RouteKm の自己整合 4 本を消し・RouteKmText の単体 1 本を足した）。[3] の見込み −4 に対し −3（足した 1 本の分・予言の外れは足した試験のせい）。合流の --tests-delta は −3。
+ ・突然変異（measurements/m1555_20261203/mutations.txt）：M1 大圏×1.2 に差し替え＝赤・M2 写しを引かない＝赤・M3 写しの外の州の組を 0 にする＝赤（RouteKmText の単体の試験を足す前は緑＝試験の世界の全ての州が写しにあるため・足して赤）・M4 引きの添え字をずらす＝赤。
+   前回の M1 が緑だった理由は読めなかった（今回は同じ形の差し替えで赤）。
+ ・ソースを走査する番人：フルスイートの中の WriterRatchetTests・InstrumentsTests・OnDoubleReadScanTests ほか全て緑・取り直し 0 件（予言どおり）。
+ ・Instruments.cs に足した行：RouteKmText（3 行）・注 1 行・RouteText の差し替え。InstrumentsRulePower.cs は RpSnapshot の頭の 2 行・InstrumentsTg.cs は 2 行。
+

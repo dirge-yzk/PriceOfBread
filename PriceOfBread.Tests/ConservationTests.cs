@@ -219,7 +219,7 @@ public class ConservationTests
         k2 = 0; foreach (var q in uk.Regions) { ++k2; q.RailTrack = 400.0 * k2 * k2 / kk; }
         foreach (var q in fr.Regions) q.RailTrack = 0;
         var r = uk.Regions.Find(x => x.Id != 0)!;
-        var b = Transport.ShareBasis(uk, uk.Coef);
+        var b = Transport.ShareBasis(uk);
         double sh = Transport.RegionShare(b, r);
         Assert.True(sh > 0 && sh < 1, $"前提が崩れた：取り分が 0..1 の内側でない（{sh}）");
         var rest = new System.Collections.Generic.Dictionary<Region, double>();
@@ -233,14 +233,14 @@ public class ConservationTests
         Assert.Equal(tr0, fr.RailCapacity, 9);   // ★(1097) 移った州の線路がそのまま移る（§0-2 ★(1096) ①で書き換えた・旧＝送り手の容量×取り分 400×sh〔(118) の推奨の規則〕）
         Assert.Equal(tr0, r.RailTrack);
         Assert.Equal(0.5 * 1000.0 * sh / (200.0 + 1000.0 * sh), fr.ShipSteamShare.Value, 12);
-        var b2 = Transport.ShareBasis(uk, uk.Coef);
+        var b2 = Transport.ShareBasis(uk);
         foreach (var (q, before) in rest) Assert.Equal(before, uk.ShipCapacity * Transport.RegionShare(b2, q), 9);   // 残る州の容量は前と同じ
 
         // 建国：新しい国は出ていく州の取り分の容量を持って生まれる
         double ship0 = uk.ShipCapacity, rail0 = uk.RailCapacity;
         var sec = uk.Regions.Find(x => x.Id != 0 && x != r)!;
         double secT0 = sec.RailTrack;   // ★(1097) 建国で出ていく州の線路
-        double sh2 = Transport.RegionShare(Transport.ShareBasis(uk, uk.Coef), sec);
+        double sh2 = Transport.RegionShare(Transport.ShareBasis(uk), sec);
         int n0 = sim.Nations.Count;
         uk.PendingSecessionWars = [sec];
         sim.SpawnSecededNations();
@@ -458,7 +458,7 @@ public class ConservationTests
             Assert.True(o > 0, $"前提が崩れた：{r.Name} の機会が0");
             r.ProductivityBonus *= target / o;
             Assert.True(r.FoodFill >= 0.5, $"前提が崩れた：{r.Name} の食料充足 {r.FoodFill}（米の州が出ない条件）");
-            before[r] = (Mass(r), c.ImmigrationReceiveCapPerQuarter.Value * r.SumPopulation() * Territory.AbsorbCap(r, c));   // 開放＝法の率1
+            before[r] = (Mass(r), c.ImmigrationReceiveCapPerQuarter.Value * Territory.ReceiveRoom(r, c) * Territory.AbsorbFoodHousing(r, c));   // 開放＝法の率1・(1443) 旗 CrossBorderCapByRoom 1＝州の上限は率×行き先の空き×(食×住居)^指数（旧＝率×人口×AbsorbCap）
         }
         Assert.Equal(ImmigrationLaw.Open, us.ImmigrationRestriction);
         sim.MigrateBetweenNations();
@@ -688,7 +688,7 @@ public class ConservationTests
         double expect = 0; foreach (var (_, s0) in deposed) expect += System.Math.Max(0, s0) * c.RevolutionTerror;
         Assert.True(expect > 0, "前提：失脚する層に貯蓄が無い");
         double t0 = w.Treasury.Value, d0 = D(w);
-        Politics.ExecuteRegimeChange(w, c, Polity.Republic, violent: false);
+        Politics.ExecuteRegimeChange(w, c, Polity.Republic);
         double tol = 1e-9 * System.Math.Max(1.0, expect + System.Math.Abs(d0));
         foreach (var (p, s0) in deposed)
             Assert.True(System.Math.Abs(p.Savings.Value - (s0 - System.Math.Max(0, s0) * c.RevolutionTerror)) <= tol, $"失脚した {p.ClassName} の貯蓄 {s0}→{p.Savings}（没収の割合 {c.RevolutionTerror} と違う）");
@@ -902,7 +902,7 @@ public class ConservationTests
         Assert.Equal(full.spent * 0.5, half.spent, 6);   // 支払い率の分だけ（量を減らす）
     }
 
-    /// <summary>★(293) 港の州の混雑を解くのに要る建設費 <see cref="MultiNationSim.PortCapitalNeed"/>（計器 port_s の needMoneyAtQuarterEnd・挙動は読まない）。
+    /// <summary>★(293) 港の州の混雑を解くのに要る建設費 <see cref="Instruments.PortCapitalNeed"/>（計器 port_s の needMoneyAtQuarterEnd・挙動は読まない）。
     /// 係数は明示（目標 0.9・容量→取扱高 2.0・建設費 40）・律速率 0.4・潜在量 1000・減耗で失った容量 4。
     /// **期待は手で打った数**（関数の式を写さない）：目標へ上げる不足 (0.9−0.4)×1000＝500 を容量 1 単位が 2 だけ足すので 250 単位＋減耗の補填 4＝254 単位×40＝10160。
     /// 混雑していない（律速率 0.95）なら不足は負で減耗の 4 を超える＝0・潜在量 0 なら減耗の補填だけ 4×40＝160・律速率 NaN と容量→取扱高 0 は 0。
@@ -912,11 +912,11 @@ public class ConservationTests
     {
         var c = new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 2.0, PortBuildCostPerUnit = 40.0 };
         static Region R(double throttle, double potential) => new Region { LastTradeThrottle = throttle, LastTradePotential = potential };
-        Assert.Equal(10160.0, MultiNationSim.PortCapitalNeed(R(0.4, 1000), c, 4), 9);
-        Assert.Equal(0.0, MultiNationSim.PortCapitalNeed(R(0.95, 1000), c, 4), 9);
-        Assert.Equal(160.0, MultiNationSim.PortCapitalNeed(R(0.4, 0), c, 4), 9);
-        Assert.Equal(0.0, MultiNationSim.PortCapitalNeed(R(double.NaN, 1000), c, 4), 9);
-        Assert.Equal(0.0, MultiNationSim.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0, PortBuildCostPerUnit = 40.0 }, 4), 9);
+        Assert.Equal(10160.0, Instruments.PortCapitalNeed(R(0.4, 1000), c, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.95, 1000), c, 4), 9);
+        Assert.Equal(160.0, Instruments.PortCapitalNeed(R(0.4, 0), c, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(double.NaN, 1000), c, 4), 9);
+        Assert.Equal(0.0, Instruments.PortCapitalNeed(R(0.4, 1000), new Coefficients { PortCongestionTarget = 0.9, PortCapToThroughput = 0, PortBuildCostPerUnit = 40.0 }, 4), 9);
     }
 
     /// <summary>★(223) 国家の港建設の請求は四半期の締め月の請求（払える額と比べて国家の支払い率 r を決める）に入る＝貢納・招聘の支度金・外資の利回りと同じ位置。請求に入れないと

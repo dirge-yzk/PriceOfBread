@@ -4,12 +4,12 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class Coefficients
 {
-    // ===== 2026-07-24設計群（7doc）＝点火状況は各行参照 =====
+    // ===== 補助・金本位・政体の押し付け・輸送・疫病・軍需・海軍・清算 =====
     public double SubsidySoftBudgetDecay = 0.4;        // 2026-07-24点火試験（レバー1＝恒久依存で最大4割の非効率）
     public RatePerMonth SubsidyDependenceRatePerMonth = new(0.007);       // 依存ストックの月次増分（+0.02/四半期相当）
     public double AiDevelopmentalSubsidy = 0.0;   // 債務の重さは利子の請求が大きくなることで国家の支払い率 r に出る＝補助は補助率×r の1本（EconomyStep の④）
     public Share BondRateRepresentationDiscount = new(0.1);   // 議会統制力の連続量へ改修して再点火（旧・政体ラベル二値0.2は2026-07-25差し戻し＝DebtGdp年換算フリップで再挑戦解禁の記録どおり）
-    public double GoldRejoinCoverMargin = 1.3;      // 1.0=現行恒等（シュミットトリガー＝境界チャタリング防止）
+    public double GoldRejoinCoverMargin = 1.3;      // 再加盟のカバー率の余裕（シュミットトリガー＝境界チャタリング防止）
     public double GoldCoverCreditRestraint = 0.5;   // 金本位国のカバー率防衛＝coverageが床(GoldCoverMin×(1+これ))未満で与信上限を比例縮小（1890年代バンクレート防衛の与信面＝兌換を守るため信用を絞る・与信↓→BroadMoney↓→coverage回復の負帰還）
     public double CivilWarEconomyDisruption = 0.2;  // 内戦中の実効生産性×(1−これ)（流通麻痺・徴発・戦場化・労働の逃散）
     public double WarCivilianToll = 0.002;          // 戦争が本当に恐ろしくなる（厭戦→革命の実体＝餓死）
@@ -22,7 +22,7 @@ public sealed partial class Coefficients
     public double TariffInterestPrefWeight = 0.3;   // 州関税利害（競争力）の国平均を近代エリートの関税選好へ加算＝後発工業国の保護主義（米国システム/独1879）
     public double TariffStateRevenueWeight = 0.08;   // 国家の歳入要求を関税軸へ（旧・専売の腕と同型＝19世紀最大の歳入源）
     public double EpidemicOnsetSanitationWeight = 0.4;   // 疫病の発生率×(1−これ×最過密州の衛生整備度)＝衛生インフラが流行の発生自体を止める（従来は死亡率側のみ）
-    public double HealthcareRealGate = 0.5;   // 0=第3項なし（現行）
+    public double HealthcareRealGate = 0.5;   // 0=第3項なし
     public double CrimePushWeight = 6.0;   // 犯罪率への押しの重み（犯罪率の上限は CrimeBase 0.01×(1＋CrimeUrbanWeight 0.6)＝0.016 しかない）
     public double DisasterAgeMortalityExcess = 0.4;   // 災害死（疫病・飢えの超過死亡）の年齢の重み＝0〜9 と 60以上の1人あたりの死に (1＋これ)（2026-09-30 段4e 後半＝年齢の層・Pop.DisasterWeights＝POP の間と POP の中の1本）
     public double ExternalPressureInlandFactor = 0.5; // 接7：内陸国（活動州に港なし）の外圧係数＝黒船は海から来る（陸伝いの外圧は弱い）
@@ -54,11 +54,11 @@ public sealed partial class Coefficients
     public double ElecInfraGridBoost = 0.5;       // 電化インフラ充足が送電容量(GridCapacity)を底上げする割合（夜間操業の工場電化を後押し＝既存の電化ブーストを増幅）
     public double ChildLaborLiteracyPenalty = 0.6; // 児童労働を禁止すると識字成長 ×(1＋これ)（子供が工場でなく学校へ）＝出力と教育のトレードオフ
 
-    // --- POP動詞3種（2026-07-19ユーザー裁定・設計doc「POP動詞設計」）。全て中立恒等＝動詞を使わない限り不走行 ---
+    // --- POP動詞 ---
     public double ConscriptGrievanceRate = 0.05;      // 戦時の強制徴兵（徴兵法≥選抜の国・総動員はその深さを上げる）で徴兵された階級の闘争度加算×徴兵率＝E5徴兵法の一般効果
 
     // --- 軍需調達（国家が軍需財を消費＝死蔵解消。財源は国庫→生産者で保存。戦時増＝武器需要ブーム）---
-    public int[] MilitaryGoods = [Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId, Catalog.SteamshipId, Catalog.HorseId, Catalog.AutomobileId];   // 裸の127をHorseIdへ＋自動車132を輜重へ（馬と併存＝WWIも馬匹依存だが自動車が食い込む。DemandOnset1.50到達後の晩期のみ実需） // 小銃・弾薬・火砲・軍艦・汽船・馬・自動車
+    public int[] MilitaryGoods = [Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId, Catalog.SteamshipId, Catalog.HorseId, Catalog.AutomobileId];   // 裸の127をHorseIdへ＋自動車132を輜重へ（馬と併存＝WWIも馬匹依存だが自動車が食い込む。晩期のみ実需（旧の DemandOnset1 は削除済み）） // 小銃・弾薬・火砲・軍艦・汽船・馬・自動車
     public double[] MilitaryRates = [1.0, 0.8, 0.4, 0.15, 0.2, 0.1, 0.02]; // 各軍需財の消費比率
     public double[] MilitaryWearRatesPerMonth = [0.02, 1.0, 0.02, 0.02, 0.02, 1.0, 0.02];   // 必要量＝汽船1003／小銃5013／火砲2005／軍艦501 に対し買えたのは 汽船0.0／小銃32.7／火砲13.9／軍艦6.4＝装備充足0〜1%
     public double MilitaryUpkeepScale = 0.18 / Military.WorkingMenStdShare;                 // 兵士1人あたりの平時軍需消費スケール（0.12→0.18＝戦争が減っても常備軍の調達で火薬/鉛/帆船の連鎖を維持＝死蔵防止）
@@ -85,12 +85,12 @@ public sealed partial class Coefficients
     // --- 1934拡張E2（2026-07-19）：空軍装備＝tier3の更なる残余予算で調達する第4tier。財の解禁(onset1.0=1910s)前は生産ゼロ→Fill0＝空の概念ごと不走行＝厳密恒等 ---
     public int[] MilitaryAirGoods = [Catalog.MilitaryAircraftId, Catalog.ChemicalWeaponId];         // 飛行機（偵察/輸送）・戦闘機・化学兵器
     public double[] MilitaryAirRates = [0.05, 0.02];   // 各空軍財の消費比率（tier3級の少量＝最晩期の高価な装備）
-    public double AirControlPushWeight = 0.3;                // 制空の押し合い補正＝aPush×(1−これ/2＋これ×AirControl)
-    public double AirCasualtyWeight = 0.3;                   // 制空劣勢側の戦死増幅＝cas×(1＋これ×(2×(1−AirControl)−1)クランプ正)
-    public double WarExhaustionAirRaid = 0.03;               // 空襲の厭戦（封鎖と同型）＝これ×(1−AirControl)×敵AirPower実在ゲート
+    public double AirControlPushWeight = 0.3;                // 制空の押し合い補正＝aPush×(1−これ/2＋これ×制空 AirCtl)
+    public double AirCasualtyWeight = 0.3;                   // 制空劣勢側の戦死増幅＝cas×(1＋これ×(2×(1−制空 AirCtl)−1)クランプ正)
+    public double WarExhaustionAirRaid = 0.03;               // 空襲の厭戦（封鎖と同型）＝これ×(1−制空 AirCtl)×敵AirPower実在ゲート
     public double ChemExhaustionWeight = 0.04;               // 化学兵器の泥沼＝相互保有 min(自Fill,敵Fill)×これ を双方の厭戦へ（イーペルの相互報復）
 
-    // --- B-1 海軍力・制海権・距離（§B 軍事リアリティ）。海軍は新スライダーを足さず Power.Military（陸海合算）から地理で創発分離 ---
+    // --- B-1 海軍力・制海権・距離（§B 軍事リアリティ） ---
     public double SkillUpkeepThreshold = 0.5;      // 平時にこの維持費を超えると熟練度が育ち、下回ると錆びる（作者仕様「50%以上で増加、以下で減衰」）
     public double SkillGainRate = 0.02;            // 熟練度の四半期あたり獲得率（閾値超過分×これ）
     public double SkillWarGain = 0.05;             // 戦争中（内戦含む）の四半期あたり獲得率＝実戦は訓練に勝る
@@ -98,7 +98,7 @@ public sealed partial class Coefficients
     public double SkillCombatMax = 0.5;            // 熟練度1.0での戦力倍率の上乗せ＝最大1.5倍（2026-08-04・作者の問い「最大2倍は史実的に適切か」への判断）
     public Share WartimeUpkeepFloor = new(0.8);        // 戦時の維持費の下限＝現在値のこの割合を下回れない（戦争中に軍を解散できない）
     public double SkillTensionWeight = 0.5;        // 熟練度が生む緊張＝軍隊規模に乗算する形（作者指示）
-    public RatePerMonth NavalAttritionRatePerMonth = new(0.05);      // 月次の摩耗率＝これ×(自分の展開海盆での敵支配度)＝その月に沈む艦の割合（(189) 艦の在庫を財ごとに同じ割合で沈める・旧＝海軍シェアを削り床 NavalShareMin）
+    public RatePerMonth NavalAttritionRatePerMonth = new(0.05);      // 月次の摩耗率＝これ×(自分の展開海盆での敵支配度)＝その月に沈む艦の割合（(189) 艦の在庫を財ごとに同じ割合で沈める・旧＝海軍シェアを削る方式・床は削除済み）
     public double AttentionHostilityFloor = 0.15;  // 平時（緊張0）でも残る敵意＝「無政府状態では武力は武力」
     public double AttentionTensionHalf = 40.0;     // 敵意が半分に達する緊張
     public double AllyAttentionDiscount = 0.7;     // 宗主と属国の間の敵意の割引（3割だけ向ける）＝作者裁定 2026-09-29 の5「属国は仮想敵国ほどではないが、脅威を与える」（ArmyShape.Hostility・脅威の緊張が同じ1本）
@@ -117,13 +117,12 @@ public sealed partial class Coefficients
     public int StartWarmupQuarters = 20;        // 助走の長さ（四半期）
     public int StartWarmupTechIterations = 8;  // 技術の助走の反復回数（旧 GameViewModel のハードコード8）
 
-    public int MonopolyBurdenPushMode = 1;   // MonopolyBurdenPushMode＝AI が専売の段を広げる判定に、払えていて r＝1 のままでも利払いが重い間（借入の門が閉じ国庫を食う間）の動きを足す
 
 
-    public double ClearingIdleSearchQuarters = 4;   // ClearingIdleSearchQuarters（②・N）：前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
-    public double ClearingPartnerScope = 4;   // ClearingPartnerScope（①・K）：四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買い、
-    public double ClearingIdleThrottledScan = 1;   // 番でない眠る行は潜在量の加算（BilateralMarket の potNew）の手前で飛ばされる＝LastTradePotential は番の行が見た分だけに過小に記帳され
-    public double ClearingIdlePotentialReweight = 1;
+    public double ClearingIdleSearchQuarters = 4;   // 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
+    public double ClearingPartnerScope = 4;   // 四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買う
+    public double ClearingIdleThrottledScan = 1;   // 番でない眠る行も LastTradeThrottle が 1 未満なら起こして売り手を探す（>0 で有効）
+    public double ClearingIdlePotentialReweight = 1;   // 番の行の潜在量を N 倍に数える（>0 で有効）
 
     public const int GameQuarters = 668;                     // ゲーム全期間＝四半期数（1783/01/01→1950/01/01＝167年・1950延長2026-09-21作者裁定＝旧604（1934拡張2026-07-19）から+64四半期。selfplay/プローブの正準の長さ）
     public const int FidelityQuarters = 524;                 // 史実忠実度の主指標の断面＝Q524（1914年1月1日＝1913年の締め）

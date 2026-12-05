@@ -1,0 +1,50 @@
+(1634) c191fd 突然変異の結果（使い捨ての木 D:/PoB_work/c191fd_work/mut＝19fc675d3・台本 scripts/instruments/c191fd/mut.py・成果物 D:/PoB_work/c191fd_work/mut_art）
+回し方：python -I -X utf8 scripts/instruments/c191fd/mut.py D:/PoB_work/c191fd_work/mut D:/PoB_work/c191fd_work/mut_art D:/PoB_work/c191fd_work/mut_out
+絞り：StatePendingBuildTests|StateSeatGapTests|BuildSeesVacancyTests|InstrumentsViTests（25 本）。trx とログの生は D:/PoB_work/c191fd_work/mut_out（trx は .gitignore の外へ出さない＝コミットしない・合流の判断まで残す）。
+予言（事前登録 §4）との突き合わせ：
+| 変異 | 予言の赤 | 見た赤 | 当たり |
+| μ0（base） | なし | なし | 当たり |
+| μ1 いつも州丸ごと | G1・I1 | G1・G2・I1 | 外れ（G2 も赤＝州ごと外れると B も +0 になり G2 の B＝+1 が落ちる・予言の見落とし） |
+| μ2 待ちの財を外さない | G2 | G2 | 当たり |
+| μ3 予約を外す | G4 | G4 | 当たり |
+| μ4 旗の分岐を逆に | G1・G5 | G1・G2・G5・I1 | 外れ（G2・I1 も赤＝μ1 と同じ理由と、I1 の旗 1 の選びが 0 になる） |
+| μ5 計器の選びを数えない | I1 | I1 | 当たり |
+緑のまま残った変異：なし。G3 は全ての変異で緑（この線の変えに依らない＝gd の G1 を壊さない側の番人）。
+
+== base
+試験 25 本・赤 0
+== mu1
+PriceOfBread.SimCore/SelfPlay.cs
+- if (!perGood) continue;
++ continue;（1 か所）
+試験 25 本・赤 3
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G1_待ちのある州でも待ちの無い財Bを選ぶ（Failed）
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G2_待ちの財A自身は点数が高くても候補に入らない（Failed）
+  赤 PriceOfBread.Tests.StatePendingBuildTests.I1_計器は待ちのある州の選びを旗1で1つ旗0で0と数える（Failed）
+== mu2
+PriceOfBread.SimCore/SelfPlay.cs
+-             if (Blocked(cri, gid)) return;
++ （1 か所）
+試験 25 本・赤 1
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G2_待ちの財A自身は点数が高くても候補に入らない（Failed）
+== mu3
+PriceOfBread.SimCore/SelfPlay.cs
+- monthlyBuild += e0 > 0 ? e0 : 0;
++ monthlyBuild += 0;（1 か所）
+試験 25 本・赤 1
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G4_待ちの予約とBの見込みの和が月の枠を超えればBは着工しない（Failed）
+== mu4
+PriceOfBread.SimCore/SelfPlay.cs
+- bool perGood = w.Coef.SlotWear > 0;
++ bool perGood = !(w.Coef.SlotWear > 0);（1 か所）
+試験 25 本・赤 4
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G1_待ちのある州でも待ちの無い財Bを選ぶ（Failed）
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G2_待ちの財A自身は点数が高くても候補に入らない（Failed）
+  赤 PriceOfBread.Tests.StatePendingBuildTests.G5_旗0は待ちのある州を丸ごと外す（Failed）
+  赤 PriceOfBread.Tests.StatePendingBuildTests.I1_計器は待ちのある州の選びを旗1で1つ旗0で0と数える（Failed）
+== mu5
+PriceOfBread.SimCore/Instruments/InstrumentsAiBuild.cs
+- if (pendingRegion && newGid >= 0) { a.PendPick++;
++ if (pendingRegion && newGid >= 0) {（1 か所）
+試験 25 本・赤 1
+  赤 PriceOfBread.Tests.StatePendingBuildTests.I1_計器は待ちのある州の選びを旗1で1つ旗0で0と数える（Failed）

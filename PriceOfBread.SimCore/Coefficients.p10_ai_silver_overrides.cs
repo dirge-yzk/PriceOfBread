@@ -4,29 +4,22 @@ namespace PriceOfBread.SimCore;
 
 public sealed partial class Coefficients
 {
-    // ==== 鋼市場AI側 2026-08-16（docs/202608/20260816_鋼市場診断_部分完了.md 修正#1〜#5・実装節＝同docの末尾）====
+    // ==== ファシズム・特権・内戦・ギルドの係数 ====
 
 
-    public double FascismGate = 0.5;                   // 主フラグ：0でファシズムのイデオロギーシェアが常に0＝恒等／>0で創発の強さ（eraFasc×mil×(反動+ナショ)に乗る＝(640) で dev を消した）
+    public double FascismGate = 0.5;                   // 0でファシズムのイデオロギーシェアが常に0／>0で創発の強さ（eraFasc×mil×(反動+ナショ)に乗る）
     // --- 国家アイデンティティ（変名・formable・2026-07-12・点火済み2026-07-27）---
 
-    public double PrivilegeLedgerEnabled = 0.0;   // 0＝決着は従来の二値（挑戦力 > 治安維持力+民兵 で反乱勝利）＝厳密恒等／1＝州が陣営を選び、両陣営が州を保持したまま拮抗すれば国が2つに割れる
+    public double PrivilegeLedgerEnabled = 0.0;   // 0＝決着は二値（挑戦力 > 治安維持力+民兵 で反乱勝利）／1＝州が陣営を選び、両陣営が州を保持したまま拮抗すれば国が2つに割れる
     public double PrivilegeStripMilitancy = 0.0;   // 0＝加算なし（恒等）
     public double PrivilegeMonopolyInLedger = 0.0;   // 0＝記帳なし＝恒等
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
-    public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない（旗 EmptyPopEstate ＞0 のときだけ読む）
-    public double TakeFloorPositive = 1.0;   // ⑬ 塵の債務（AI の案・確証なし・事前登録 measurements/m984_20261109_prereg_dd.txt）
-    public double LandShareCrownSlot = 1.0;   // 土地の持ち分 B-2b 案 S1（AI の案・確証なし・事前登録 measurements/m978_20261109_prereg_cs.txt）：> 0 かつ Producer.LandShares の長さ 5 のとき
-    public double LandShareTaxSale = 1.0;   // 土地の持ち分 B-1 段 1〜2（AI の案・確証なし・事前登録 measurements/m991_20261109_prereg_sl.txt）：> 0 のとき
-    public double ColonyPettyEntryEmptyTarget = 1.0;   // （AI の案・確証なし・事前登録 measurements/m1014_20261110_prereg_pe.txt）：> 0 のとき Meritocracy の小営業の入口 ①* で
-    public double UbiquitousMineralExempt = 1.0;   // 段0″b（AI の案・確証なし・事前登録 measurements/m1020_20261110_prereg_ub.txt）：> 0 のとき遍在の財
-    public double ResourceRowsFix = 1.0;   // 段0″a 資源のデータ（AI の案・確証なし・事前登録 measurements/m1025_20261110_prereg_rd.txt）
-    public double EmptyPopEstate = 1.0;   // 0＝何もしない
+    public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない
     public double GuildLawGate = 0.0;   // 主ゲート＝法が動く（Government/AI目標/要求経路/UI）
     public double GuildRentPremium = 0.0;   // 取り分＝職人の自営レシピの財への上乗せ（買い手価格×これ×法の度合×職人の供給シェア＝消費者→職人・台帳へ）
     // ==== 内戦を戦争に一元化（docs/202608/20260827_内戦を戦争に一元化する_部分完了.md・2026-08-30実装）＝主フラグ点火済み（FactionJoinMilitancy は段2で削除＝下記）====
-    public double FactionRejectionMutation = 0.5;   // 0＝拒否カウンタは積むだけ＝読み手なし＝厳密恒等
-    public double FactionMergeRangeKm = 800.0;   // 0＝1命令も走らない＝厳密恒等
+    public double FactionRejectionMutation = 0.5;   // 拒否カウンタの重み（Politics の蜂起の不満の項）
+    public double FactionMergeRangeKm = 800.0;   // 勢力の合流の距離の上限（0＝合流しない）
     public Share FactionMergeCohesionGain = new(0.5);   // 合流時に勝者へ継ぎ足す結束の割合（FactionMergeRangeKm>0のときのみ読む）
     // --- 王権議会P2＝ラベル導出化（2026-07-11・点火済み）---
     public double ConstitutionalControlFloor = 0.45;   // 立憲化の床：ParliamentControl≥これで立憲/共和ラベル（下賜0.3<床＝弱い議会ではラベル不変＝プロイセン/明治型の自然点）
@@ -36,10 +29,10 @@ public sealed partial class Coefficients
     public Share CapitalControlOpenness = new(0.25);       // 規制下の資本開放度
     public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷名目GDP)に掛ける倍率
     // ==== 銀本位と大デフレ（2026-08-13・docs/202608/20260812_銀本位と大デフレ.REVERTED_部分完了.md）====
-    public double DepositYearsAtBirth = 100.0;    // 初期鉱脈の大きさ＝開始時の産出率で掘り続けて何年分か（3倍掘れば33年で膝に届く）
+    public double DepositYearsAtBirth = 100.0;    // 初期鉱脈の大きさ＝捕捉の月の DesiredOutput（能力×採算）の年率で掘り続けて何年分か（旗 DepositInitFromCapacity 0＝その月の産出の年率・3倍掘れば33年で膝に届く）
     public Share DepositGradeKnee = new(0.5);         // 残量がこの割合を切ると品位が線形に低下し始める（浅い高品位層が尽きる点）
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）
-    public double BonanzaDepositYears = 60.0;     // 大鉱床の発見が州の鉱脈に足す量（初期率換算の年数・産地の発見 Discovery.OpenSite）
+    public double BonanzaDepositYears = 60.0;     // 大鉱床の発見が州の鉱脈に足す量（初めの量の年率換算の年数＝初めの量×これ÷DepositYearsAtBirth・産地の発見 Discovery.OpenSite）
     public double OversightPressCensored = 0.4;   // 検閲付き報道の監視力（自由報道=1.0・国家報道のみ=0.0）
     public double OversightMeritExam = 0.6;       // 科挙型（資格任用）の監視力（専門官僚=1.0・猟官=0.0）
     public double OversightFactorScale = 1.0;   // 1.0＝旧とビット恒等（press自由1.0→noisy-or飽和→汚職0）
@@ -52,7 +45,6 @@ public sealed partial class Coefficients
     public double MintBuysAtCapital = 0.0;   // (1180) 器（B-1′ の段 B′-0）＝造幣の買いを首都の州の市場だけに立てる（Simulation.MintGold の州の繰り返し）。0＝全ての州＝厳密恒等
     public double MonetaryPeerPullScale = 5.0;   //【点火5.0・2026-08-21 銀本位ラウンド（上の墓標参照）】
     // ==== 距離定数の時代関数化（掃討doc 第2波・2026-08-13）====
-    public double EraEpidemicRange = 1.0;        // 疫病の伝播距離（1817年コレラは陸路で数年・1892年は数週間）
     public double EraMigrationScale = 1.0;       // 移民の距離減衰（大西洋横断が6週間→6日）
 
     public double EraFactor(double worldTech, double k) => 1.0;   // 前線技術のランプに沿って距離定数を伸縮させる
@@ -72,8 +64,6 @@ public sealed partial class Coefficients
     public double NavalFuelFillSmoothing = 0.25; // NavalFuelPerGauge>0のときのみ読み書き
     public double EraNavalFuel = 0.0;           // 既定0でEraFactor=1.0＝恒等
     public double RailCoalRate = 0.22;          // 導出＝0.25×(0.4×高度労働0.8+0.3×労働0.5)/石炭0.54
-    public double RailLocoNeedsDiscovery = 1.0; // (1130) c110lo 旗（2026-11-14 点火）：1＝機関車の需要・予算の単価・決済に機関車の発見の門（線路は掛けない）・0＝旧
-    public double RailLocoGateWorld = 1.0;      // (1152) c113lc 旗（2026-11-15 既定 1・腕 B の木）：1＝機関車の門（RailLocoNeedsDiscovery）を世界の発見の和 World.WorldDiscovered で読む・0＝自国の発見
     public double ShipFuelRate = 0.0016;        // 点火2026-09-27（回4-3 の再挑戦）
     public double AirFuelRate = 0.045;          // 充足は MilitaryAirFill に乗算合成（新フィールドなし）
     public double MotorFuelRate = 0.05;         // 車両は耐久財・燃料は毎月→機体比の論法で0.02×2〜3
@@ -82,7 +72,6 @@ public sealed partial class Coefficients
     public double FactionRevoltLocalCoerce = 0.5;   // F3b点火の単位整合＝左辺FactionStrength（州×ブロック×主軸クラスタ規模）vs 右辺全国coerce の按分ブレンド（0..1）
 
     // ==== 海ノード吸着の是正 2026-08-16（docs/202608/20260816_海ノード吸着の是正_完了.md・実装時は休眠＝既定0で厳密ビット恒等／★点火梯子で0.5へ点火済み・live）====
-    public double ImportPayerLive = 0;   // 0＝今の形（商人の POP があれば人数を見ずにその 1 POP・1 ビットも変わらない）
     public double SeaStitchLeadBudgetMult = 0.5;   // 港から海までの実測の出港距離×これ、を超えた先の陸は横断とみなす（0＝無制限に免除・旧規則）
 
 

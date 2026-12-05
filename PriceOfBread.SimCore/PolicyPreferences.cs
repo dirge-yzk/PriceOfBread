@@ -55,8 +55,20 @@ public static class PolicyPreferences
         public readonly double[] LandBase;
         public readonly double ClergyToIncome0;
         public readonly double CutRhoToIncome0;
-        public Profile(double[] pw, double[] we, double[] re, double[] inc, double[] po, double[] old, double sr, double nominalGdp, double lordRentToIncome, double[] landBase, double clergyToIncome0 = 0.0, double cutRhoToIncome0 = 0.0)
-        { Power = pw; Wealth = we; Rent = re; Income = inc; Poll = po; Old = old; StateRevenue = sr; NominalGdp = nominalGdp; LordRentToIncome = lordRentToIncome; LandBase = landBase; ClergyToIncome0 = clergyToIncome0; CutRhoToIncome0 = cutRhoToIncome0; }
+        private readonly MilCell? _mil;   // (1604) S04-048 大衆の闘争度の平均＝Profile の寿命の中で最初に読まれた時に 1 回だけ求める作業の値（セーブに載せない・Build ごとに作り直す）
+        public Profile(double[] pw, double[] we, double[] re, double[] inc, double[] po, double[] old, double sr, double nominalGdp, double lordRentToIncome, double[] landBase, double clergyToIncome0 = 0.0, double cutRhoToIncome0 = 0.0, MilCell? mil = null)
+        { Power = pw; Wealth = we; Rent = re; Income = inc; Poll = po; Old = old; StateRevenue = sr; NominalGdp = nominalGdp; LordRentToIncome = lordRentToIncome; LandBase = landBase; ClergyToIncome0 = clergyToIncome0; CutRhoToIncome0 = cutRhoToIncome0; _mil = mil; }
+        public double MassMilitancy(World w) => _mil is { } m ? m.Get(w) : Politics.AvgMassMilitancy(w);
+    }
+
+    internal sealed class MilCell
+    {
+        private double _v; private bool _has;
+        internal double Get(World w)
+        {
+            if (!_has) { _v = Politics.AvgMassMilitancy(w); _has = true; }
+            return _v;
+        }
     }
 
     internal static double AvgUnemployment(World w)
@@ -85,7 +97,7 @@ public static class PolicyPreferences
         double stress = w.FiscalEnabled
             ? PoliticalQuantities.Clamp01((1.0 - w.FiscalFundingRatio.Value) + (ngdp > 1e-9 ? System.Math.Min(1.0, Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(new MoneyPerMonth(ngdp))).Value) : 0))
             : 0;
-        return new Profile(power, wealth, rent, income, poll, old, 0.5 + stress, ngdp, lordRentToIncome, landBase, clergyToIncome0, cutRhoToIncome0);
+        return new Profile(power, wealth, rent, income, poll, old, 0.5 + stress, ngdp, lordRentToIncome, landBase, clergyToIncome0, cutRhoToIncome0, new MilCell());
     }
 
     internal static double IntermediaryKeepShare(World w)
@@ -139,7 +151,7 @@ public static class PolicyPreferences
             double sv = System.Math.Max(0, p.Savings.Value);
             o.Wealth[b] += sv; o.Tw += sv;
             double rn = System.Math.Max(0, p.LandRentPerMonth.Value); o.Rent[b] += rn; o.Tr += rn;
-            double lb = w.Coef.LandTaxFixedBasis > 0 ? System.Math.Max(0, Fiscal.LandTaxBase(w.Coef, p).Value) : rn; o.LandBase[b] += lb; o.Tl += lb;
+            double lb = System.Math.Max(0, Fiscal.LandTaxBase(p).Value); o.LandBase[b] += lb; o.Tl += lb;
             double inc = System.Math.Max(0, p.EarnedPerMonth.Value); o.Income[b] += inc; o.Ti += inc;
             if (b == 0 && p.ClassId == PopClass.Clergy) o.ClergyInc0 += inc;
             if (p.IsCommoner) { o.Poll[b] += p.Size; o.Tp += p.Size; }
@@ -177,9 +189,10 @@ public static class PolicyPreferences
 
     private static ReformLevel Step(ReformLevel lv, bool back) => back ? (lv == ReformLevel.None ? ReformLevel.None : lv - 1) : (lv == ReformLevel.Full ? ReformLevel.Full : lv + 1);
 
-    internal static double InheritanceStepSize(World w)
+    /// <summary>相続の段の 1 段上げの率の差。back＝(1323) 後退の向き＝1 段下の段からの 1 段（段 k−1→k の率の差）。</summary>
+    internal static double InheritanceStepSize(World w, bool back = false)
     {
-        int cur = (int)w.Inheritance, top = (int)InheritanceLaw.All;
+        int cur = (int)w.Inheritance - (back && w.Inheritance > InheritanceLaw.None ? 1 : 0), top = (int)InheritanceLaw.All;
         return cur < top ? Government.InheritanceRate((InheritanceLaw)(cur + 1)) - Government.InheritanceRate((InheritanceLaw)cur)
                          : Government.InheritanceRate(InheritanceLaw.All) - Government.InheritanceRate(InheritanceLaw.High);
     }
@@ -190,6 +203,7 @@ public static class PolicyPreferences
     internal static double Pref(PolicyAxis a, int b, in Profile e, World w, bool increasing = true)
     {
         bool trad = b == 0, modern = b == 1, mass = b == 2;
+        bool back = !increasing && w.Coef.LawPrefSinglePeaked > 0;   // (1323) 後退＝1 段下の段からの 1 段上げの好みの反転（段に依る項だけ 1 段下で読む）
         switch (a)
         {
             case PolicyAxis.IncomeTax:
@@ -227,11 +241,11 @@ public static class PolicyPreferences
             case PolicyAxis.CornLaws:
                 return w.Coef.RentProtectionWeightCoef * e.Rent[b] - (trad ? 0 : 1.0);
             case PolicyAxis.LaborUnion:
-                double unionConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, Politics.AvgMassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double unionConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
                 return mass ? 1.0 : -0.5 + unionConc;
             case PolicyAxis.ShorterHours:
             case PolicyAxis.ChildLabor:
-                double hoursConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, Politics.AvgMassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
+                double hoursConc = w.Coef.LaborMilitancyConcession * System.Math.Max(0, e.MassMilitancy(w) - w.Coef.RiotMilitancyThreshold);
                 return mass ? -1.0 : modern ? 1.0 - hoursConc : 0;
             case PolicyAxis.Coercion:
             case PolicyAxis.ConscriptionLaw:
@@ -265,7 +279,7 @@ public static class PolicyPreferences
             case PolicyAxis.MinimumWage:
                 return mass ? 1.0 : modern ? -1.0 : -0.5;
             case PolicyAxis.Inheritance:
-                return (mass ? 1.0 : 0.0) - BurdenScale * InheritanceStepSize(w) * e.Wealth[b];
+                return (mass ? 1.0 : 0.0) - BurdenScale * InheritanceStepSize(w, back) * e.Wealth[b];
             case PolicyAxis.WartimeRationing:
                 return trad ? 0.5 : modern ? -0.5 : 0;
             case PolicyAxis.MilitaryExport:
@@ -296,14 +310,15 @@ public static class PolicyPreferences
                 double bloc = capW + proW;
                 return bloc > 1e-9 ? banPressure * (capW - proW) / bloc : 0;
             case PolicyAxis.MonetaryStandard:
+                var monLaw = back && w.MonetaryLaw > MonetaryStandardLaw.Fiat ? w.MonetaryLaw - 1 : w.MonetaryLaw;   // (1323)
                 double silverDrop = 0;
-                if (w.MonetaryLaw == MonetaryStandardLaw.Silver)
+                if (monLaw == MonetaryStandardLaw.Silver)
                 {
                     silverDrop = PoliticalQuantities.Clamp01(1.0 - w.SilverGoldRatio);
                     if (!(silverDrop >= 0 && silverDrop <= 1)) silverDrop = 0;
                 }
                 double peerPull = 0;
-                if (w.Coef.MonetaryPeerPullScale > 0 && w.MonetaryLaw == MonetaryStandardLaw.Silver)
+                if (w.Coef.MonetaryPeerPullScale > 0 && monLaw == MonetaryStandardLaw.Silver)
                 {
                     peerPull = w.Coef.MonetaryPeerPullScale * Math.Abs(1.0 - w.SilverGoldRatio) * w.TradeGoldPull;
                     if (!(peerPull >= -w.Coef.MonetaryPeerPullScale && peerPull <= w.Coef.MonetaryPeerPullScale)) peerPull = 0;
@@ -323,9 +338,10 @@ public static class PolicyPreferences
             case PolicyAxis.MigrantNativeSuffrage:
                 return trad ? -1.0 : modern ? 1.0 : 0;
             case PolicyAxis.Suffrage:
-                double threat = Politics.AvgMassMilitancy(w) * w.Coef.SuffrageConcession;
+                double threat = e.MassMilitancy(w) * w.Coef.SuffrageConcession;
+                var suf = back && a == PolicyAxis.Suffrage && w.Suffrage > Suffrage.None ? w.Suffrage - 1 : w.Suffrage;   // (1323) ColonialSuffrage は自分の段を読まない
                 return trad ? -1.0 + threat
-                     : modern ? (w.Suffrage < Suffrage.Census ? 1.0 : -1.0 + threat)
+                     : modern ? (suf < Suffrage.Census ? 1.0 : -1.0 + threat)
                      : 1.0;
             default: return 0;
         }
@@ -469,6 +485,7 @@ public static class PolicyPreferences
                 double s = System.Math.Abs(pref);
                 if (!(s > 0)) continue;
                 wsum[b] += s;
+                if (pref < 0 && w.Coef.LawPrefSinglePeaked > 0 && !(Pref(a, b, e, w, false) < 0)) continue;   // (1323) 後退も望まない＝望む段にいる＝隔たり 0
                 gap[b] += s * FactionSnapshot.Headroom(w, a, pref >= 0);
             }
         }

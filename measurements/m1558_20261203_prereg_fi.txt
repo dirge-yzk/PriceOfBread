@@ -1,0 +1,157 @@
+(1558) c175fi 事前登録（挙動・出生の工業化の項を消す・技術水準と工業化度の廃止の段 5・1 回目）2026-12-03
+枝 c175fi（b137cc01b54cbdbc9087c5f9fbd224326307f1e7 から）・worktree D:/PoB_work/wt_c175fi・作業 D:/PoB_work/c175fi_work
+書いた担当：Claude Opus 5.5（前半＝形の①〜④と⑤の旗の既定を 1 にするコミットまで・フルスイートは後半の担当）
+
+== 0. 形の種類 ==
+- 〈入口〉の形（出生率の式の 1 項を全ての国×月で外す・尾の事象を狙う門ではない）。
+- 出発：裁定の台帳 A016（作者 2026-12-02「技術水準と工業化度は根深いので、廃止の段を設ける。どちらもやる」＋5 問は推奨＝段 5〜7 は挙動）。
+  作者 2026-10-16「技術水準・工業化度・制度疲労ですが、これらは「盤面から導く形に置換」ではなく、これらは既に経済側に機能しているので、
+  それを集計してバフ/デバフを与えるのは全て二重計上という判断です。」＝作者が〈消す〉と裁定した形＝確証あり（バランスでは止めない・ヌル腕を読まない）。
+  材料 D:/PoB_work/spd_1128/design_abolish_techind_1202.md :65（消す・置き換えない・本当の道は 9-2）・:101（腕の見込み）・:172（繋ぎに都市の割合を読ませる案は取らない）
+  ＝〈作者「全て推奨で」で推奨を採った〉。
+- 3 回の規則では 1 回目（前の形は無い＝(ii) は該当なし）。
+
+== 1. 形 ==
+- 持ち主：PriceOfBread.SimCore/Simulation.cs の :2152 の fertility の式の行だけ（:2072〜:2104 の avgInd の集計は触らない）。
+  Coefficients.p02_borrow_polity_epidemic.cs の :60（FertilityIncomeSlope）の隣に旗の行を 1 行。
+- 旗 FertilityIndTermOff（double・既定 0 の器 → 既定 1 の順にコミット）。
+  旗 > 0 で `− FertilityIncomeSlope×avgInd` の項を 0 にする。式は
+  `c.FertilityBase + landFertBoost − c.FertilityLitSlope×max(0, femaleLit − Onset) − (c.FertilityIndTermOff > 0 ? 0.0 : c.FertilityIncomeSlope×avgInd)`
+  ＝旗 0 は同じ演算を同じ順で行う（括弧は引く項の値を変えない）＝ビットで同じ〈予言〉。旗 1 は x − 0.0＝x。
+- 置き換えはしない（都市の割合などの繋ぎは足さない）。識字の項 FertilityLitSlope は 9-2 まで残す。新しい状態・係数・閾値は無し（旗 1 本だけ）。
+- 旗 1 の道で avgInd の集計（:2072〜:2104 の avgInd・actN・indPopSum・indPopWeight・indPopWeighted）と FertilityIncomeSlope は読み手を失う。
+  旗 0 の道がまだ読むので今は残す。焼き込みの段 9 で旗ごと一緒に消す（この行で名乗る）。
+- 旗を読む行は IsPlayer を読まない（AI とプレイヤーは同じ式＝IndustrializationReaderTests J9 の型）。国ごとの特例なし。
+
+== 2. 予言（結果の前に固定）==
+- 純増の式は同じ（:2154 net はロジスティックで fertility を読まない）＝総人口は直には動かない。
+- 工業化した国で粗出生（pop_s の birthsK）が上がり、残差の死（総死＝出生−純増・:2178 以下）も同じだけ上がる。
+- 年齢の形は若い側へ動く（出生は 0 歳へ入り、残差の死は死の年齢の重みで配る）。労働力・識字の層の入れ替わり・ReplacementRate が動く
+  （向きは両側で書く＝若い層の比が上がる国では労働力の比は下がりうるし、10 年後には上がりうる）。総人口も年齢の形を通して間接に動きうる（両側）。
+- 床 0.5 に当たる国：新の式は識字の項だけ（最大 0.55×(1−0.1)＝0.495）＝新が床に当たる国×四半期は 0〈紙〉。旧が床の国は上がりが小さい（0.15×工業化度より小さい）。
+- 上限（Base＋landFertBoost）は引く項が両方 ≧0 なので旧も新も切れない（工業化度 <0 の時だけ旧が上限で切れる＝基線の生で 0 件）。
+- 大きさ（紙の台本 scripts/instruments/c175fi/paper.py・出力 measurements/m1558_20261203/paper_out.txt）：
+  基線の生 D:/PoB_work/keep_1556/base_ins（種 1〜10）で、世界の粗出生の比（新÷旧の見込み・30 年区切り）
+    1783〜 ×1.052・1813〜 ×1.205・1843〜 ×1.400・1873〜 ×1.438・1903〜 ×1.342・1933〜 ×1.231
+    （出生で重みを付けた工業化度 0.31・1.05・1.84・1.94・1.53・1.09）。国×四半期で新÷旧の最大 1.96。旧が床 0.5 の国×四半期 25,163/146,981。
+  N1（E:/PoB_work/keep_1550/n1）も同じ形（×1.053〜×1.465）＝記録。
+  名乗るずれ：工業化度は計器の industrializationMean（四半期の書き出しの時点・World.MeanIndustrialization）で、エンジンの avgInd（月の段の中の集計）と
+  時点と足し算の順が違う。女性識字は reform_s の literacyShare（兵士を除く）×(0.6＋0.4×femp_s の retention)＝エンジンの litSum は兵士を含む。
+  女子教育法の割増と landRoom は生に列が無い＝0 と置いた。国の平均しか無い（州の加重とのずれは無い＝エンジンも国の 1 本の avgInd）。
+  ＝〈粗出生は 4 割の桁で上がる〉は狙いどおりの観測量（工業化度で出生を下げていた項が消えた）で、史実の差は記録。
+- 計算量 ±0 秒（1 か月×1 国に比べ 1 回。avgInd の集計のループは旗 1 でも回る＝段 9 で消す）。M の余り約 15.8 秒から使わない。
+- 計器の列は足さない（足した列 0）。
+- 試験の数：Tests 3092→3093（IndustrializationReaderTests の J8 を T1 に書き換え〔1 本のまま〕・T2 を新しく 1 本）・Tests.Ui 230 のまま・計 3322→3323・FullLength 4 のまま。
+
+== 3. (iii) 式の端と単位 ==
+- 旗：> 0 で項を外す（0.5 などの中間の値も外す側＝旗は 0／1 だけを置く）。NaN の旗は `> 0` が偽＝旧の式（今のまま）。
+- avgInd が 0（工業化していない・actN 0）：項は 0＝旧と新は同じ。avgInd が NaN：旧は ClampOr が床 0.5 へ落とす・新は avgInd を読まない（NaN が出生へ入らない）。
+- avgInd が負（TotalIndustrialization は 0 以上＝基線の生で 0 件）：旧は上限で切れる・新は影響なし。
+- 単位：fertility は粗出生率（年率）に掛ける無次元の倍率（:2178）＝旧と同じ。分母 0 は無い（項は掛け算だけ）。
+
+== 4. 門（作者 2026-11-16 の①）==
+- 単体の機構の試験（IndustrializationReaderTests.cs:132〜:146 を書き換えて返す・盤面は試験の中で置く・英国の開幕の盤面で DemographicStep を 1 回）：
+  T1（旧の J8 の書き換え）：扶養力は工業化度 0 と 4 で同じ（旧の性質を残す）。旗 0 では出生率が工業化度 4 で下がる（陽性の対照＝旗 0 で赤の向き）。
+      旗 1 では工業化度 0 と 4 の DiagFertility が同じ（許し 1e-12）。
+  T2（新）：旗 1・工業化度 4 で、全ての POP の識字を 0 と 0.9 に置くと、出生率の差（低−高）が手計算の幅 [0.55×(0.9×0.6−0.1), 0.55×(0.9−0.1)]＝[0.242, 0.440] に入る
+      （識字の項は残る＝陽性の対照。幅は女性識字の係数 0.6〜1.0 の両端から手で出した＝エンジンの関数を呼ばない）。
+- 〈何もしない実装〉（旗を読まない＝今の形）で T1 の旗 1 の等式が赤〈紙：英国の開幕の f0 は床より上（今の J8 が f4＜f0 で緑）＝旗 0 の f4＝max(0.5, f0−0.6)＜f0〉。
+- 止める線（人口の 100 倍・空洞化ほか）と史実の桁の線は合流の M と S11 が裁く（この線は腕を回さない）。
+
+== 5. 突然変異ごとの門の赤と緑（㉚・紙の予言）==
+| 突然変異 | T1 扶養力 | T1 旗 0 の対照 | T1 旗 1 の等式 | T2 |
+| μ1 旗を読まない（項を常に引く） | 緑 | 緑 | 赤 | 赤（工業化度 4 で 0.6 を引く＝識字 0 も 0.9 も床 0.5＝差 0〈landRoom 0 の英国〉） |
+| μ2 旗 1 で識字の項も 0 にする | 緑 | 緑 | 緑 | 赤（差 0） |
+| μ3 旗の向きを逆にする（旗 0 で外し旗 1 で引く） | 緑 | 赤 | 赤 | 赤（μ1 と同じ） |
+- 使い捨ての木 D:/PoB_work/c175fi_work/mut（git worktree）で IndustrializationReaderTests だけを回し、結果を measurements/m1558_20261203/mutation.txt に残す。
+
+== 6. (iv) 基線の生で狙いの量 ==
+- 狙いの量（工業化度で下がっていた出生率の戻り）の上界：上の 2. の表（世界の粗出生 ×1.05〜×1.44・国×四半期の最大 ×1.96）。
+- 〈基線と N1〉の組での門の当て：門は単体の試験だけ＝生を読む門が無い＝該当なし（記録）。効きが無い形（μ1）は T1 で赤〈紙〉。
+
+== 7. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）==
+- RetiredNameRosterTests の許可表（"Industrialization", "SimCore", "Simulation.cs", 14）：:2152 の行は既に avgInd を含む＝旗の読みを同じ行に置けば 14 のまま〈予言〉。
+  新しい行に avgInd を書かない（Coefficients の注にも avgInd の字を書かない＝Coefficients.* は SimCore の 1 つの持ち主で数える）。
+- IndustrializationReaderTests の Flags（:31）：ind4 の束の旗＝この旗は入れない（既定 1 にするので〈全て既定 0〉の番人に入らない）。J9（旗と IsPlayer が同じ行に無い）は Flags だけを見る。
+- DormantIdentityTests：器のコミットで DormantZeroFields に 1 行足す（:184 EmptyPopDebtFirst の次）・既定 1 のコミットでその行を外し ★ の注に替える（前例の型）。
+  〈係数は全て本体のどこかで読まれる〉は Simulation.cs:2152 が読む。
+- flag_life.tsv：器で `FertilityIndTermOff	0	器	-	-	-`、既定 1 で `FertilityIndTermOff	1	旗	175	177	c175fi (1558)`（FertilityBase の行の次＝末尾の衝突を避ける）。
+- TechLevelRemovalTests・WriterRatchetTests・ValueCountRatchetTests・DerivedValueRatchetTests・UnitTypeTests：Fertility・avgInd・DiagFertility を名で持たない（grep 0）＝変わらない〈予言〉。
+- `new MoneyStock(`：触らない＝変わらない。route_anchors.tsv：Simulation.cs の鍵の行（:11・:63・:64）は出生の式と別＝変わらない。
+- ㉜ 旗 1 の木で旧の規則を固定する番人の grep（FertilityIncomeSlope・avgInd・DiagFertility を Tests で）：IndustrializationReaderTests.cs:146 の 1 本だけ
+  ＝〈旧の規則（工業化度で出生が下がる）を固定する番人〉＝この線で T1 へ書き換える（扶養力の性質は残す・旗 0 の対照として旧の向きも残す）。
+- 当たりうる試験（出生の数を読む・赤の予言はしない）：ClsflowInstrumentTests・CohortPhase3Tests・ConservationTests・DemographyBirthWeightTests・FamineTests・
+  GenderTests・PopCloseInstrumentTests・PopulationInstrumentTests・FullLength 4 本（史実の桁＝記録）。英国などの開幕の盤面は工業化度が 0 でない国で旗 1 の 1 か月目から軌道が変わる。
+
+== 8. 止める線（この回の形をそのまま写す）==
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・
+  空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・この線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・
+  推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。NG と国力・史実度は記録。
+  名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+- 作者が〈消す〉と裁定した形＝NG の判定でもヌル腕を読まない。粗出生・年齢の形・総人口の史実との差は記録。
+- 計算量の割り当て：±0 秒。
+- 〈機構が狙いどおり働いたか〉の観測量：工業化度の高い国×年で粗出生が旧より上がり（paper.py を M の生と基線の生に掛けて読む）、
+  工業化度 0 付近の国（1783〜の区切り）ではほぼ動かないこと。外れたら（工業化した国で粗出生が上がらない）採らない。
+
+== 9. 合流の腕 Z に渡す宣言 ==
+- 器のコミット（旗 0）は恒等〈予言〉：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta +1（Tests 3092→3093）。
+- 既定 1 のコミットからは挙動の線＝腕 Z の外（合流の M と S11）。
+
+== 10. 周辺の点検（読むだけ・直さない・別の線へ）==
+- avgInd の他の読み手：Simulation.cs の :2152 だけ（grep・扶養力の工業化の項は CapacityIndTermsOff の焼き込みで消えた）。:2132 の注〈出生の項は avgInd のまま〉は段 9 で直す（この線の行の外）。
+- 9-2 の出生の設計（docs/202610/20261015/20261015_人口の作り替え_出生と死亡_設計.md）：:261 出生の倍率の束（FertilityIncomeSlope を含む）は段 C で子の価値の形へ・
+  :369〈出生の倍率の工業化の項はこの doc の段 2 で消える＝先に消すならその線で 0 へ〉＝この線はその〈先に消す〉に当たる・:410 子の正味の価値 v。重なりは無い（9-2 は FertilityIncomeSlope を読まない新しい道）。
+- DiagFertility の読み手：World.cs:407（宣言）・IndustrializationReaderTests（試験）だけ。App・Display・Runner・計器の読み手は 0。
+- scripts/instruments/ind4/step0.py:48・:50 は記録（触らない）。
+
+== 11. 入れない物 ==
+- FertilityLitSlope・扶養力 K（9-2）。avgInd の集計の削除（段 9）。EconomyStep.cs と World.cs（gs・sc の持ち物）。p02:41 の付近（gs）。
+- IndustrializationReaderTests.cs:115（sc の行）・:31 の Flags。App・Display・Runner。
+
+== 12. (i) 予言した赤・見た赤のまま合流へ出さない ==
+- 予言した赤（IndustrializationReaderTests の J8 の f4＜f0＝旗 1 で赤）はこの線で T1 へ書き換えてから出す。フルスイートで見た赤も、後半の担当が直してから合流へ出す
+  （c105mc・c117k1・c137k49・c134k49 の型にしない）。
+
+== 13. 他の線との重なり（㉞）==
+- gs：EconomyStep.cs・p02 の :41 の隣・GridShareIntoElecFillTests。sc：World.cs・p08・IndustrializationReaderTests.cs:115・BuildingGoodBundleTests。rt：InstrumentsTests ほか。zf：filters.sh・flag_life.py・FlagLifeTableTests。
+- 同じファイルで行が別：p02（gs :41・fi :60 の次）・IndustrializationReaderTests（sc :115・fi :132〜:146）・DormantIdentityTests・flag_life.tsv（各線の行）。重なる行 0〈予言〉。
+
+== ★2026-12-03 追記（器と試験と突然変異のコミットの後・前半の担当・門は変えない）==
+- 器 4115d0a5a・試験 02e4fb7f3。突然変異の結果 measurements/m1558_20261203/mutation.txt：μ1→T1 赤・μ2→T2 赤・μ3→T1 赤（旗 0 の対照）。
+- 紙の予言の外れ（記録）：μ1・μ3 で T2 も赤と予言したが緑。英国の開幕は landRoom の上げ約 0.205・工業化度 4 は首都の州だけ（avgInd の上がり約 0.94）＝床に届かない。
+  T2 の働きは識字の項（μ2）を拾うことで、工業化の項の突然変異は T1 が拾う＝門は変えない（結果の後に門を変えていない）。
+- 盤面の実測（突然変異の出力から）：英国の開幕で旗 0 の出生率 工業化度 0（首都）1.0570・4（首都）0.9163／旗 1 は 1.0570 の側（T1 緑）。
+- 試験の書き換え（★(743)・㉜ の改め）：IndustrializationReaderTests.cs J8 の `f4 < f0`（旧の規則の番人）を T1 の旗 0 の対照へ移し、旗 1 の等式と T2 を足した（試験の数 +1）。
+
+== ★2026-12-03 追記 2（後半の担当・腕の前の反証役の指摘の反映・フルスイートの前・M の結果の前・門は変えない）==
+- 中（観測の読み手）：§8 の〈paper.py を M の生と基線の生に掛けて読む〉を取り消す。paper.py は 1 つの生の birthsK に式の新÷旧を掛ける予言の台本で、
+  M の生（既に新の式の世界）に掛けると上がりを二重に掛け、上がらなかった時も外れとして出ない。
+  読み手は scripts/instruments/c175fi/compare.py（引数＝基線の生・腕の生・種の起点・種の終わり・名乗り）。同じ種・国・四半期で突き合わせ、
+  基線の factory_s の industrializationMean の帯（<0.25・0.25-1・1-2・>=2）×30 年区切りで、腕÷基線の粗出生（ΣbirthsK÷ΣpopMeanK）・死の率・人口の比を出し、
+  paper.py の予言（紙の比）を同じ帯で隣に並べる（比べ先＝門ではない）。非有限の行は数えて外す。エンジンの関数は呼ばない。
+  - 自己点検（M の結果の前・旗 0 どうしの対）：基線どうしで 23 行の全てが ×1.0000（measurements/m1558_20261203/compare_self.txt）。
+    基線対 N1（旧の式どうし）で出生の比 ×0.93〜×1.03・帯 1-2 と >=2 は ×0.976〜×1.031（measurements/m1558_20261203/compare_n1.txt＝記録）。
+    紙の比（帯 1-2 で ×1.25〜×1.36・>=2 で ×1.52〜×1.64）とは離れる＝旗 0 の対で〈上がった〉と出さない。
+  - 合流の呼び方：`PYTHONIOENCODING=utf-8 python scripts/instruments/c175fi/compare.py D:/PoB_work/keep_1556/base_ins <M の生> 1 10 M`（S11 は種 11〜20 と a11 の生）。
+- 低（自明に近い線）：§8 の観測量〈工業化した国で粗出生が上がる〉は〈配線の確認（自明に近い）〉と名乗る。新の出生率は旧以上が式から決まる（引く項は 0 以上）。
+  外れうるのは軌道が分かれて massBirthWeight などが大きく動く時だけ。機構の働きは T1・T2 と突然変異（mutation.txt）が示す。
+  ＝採否は止める線と T1・T2 で決まる。§8 の〈外れたら採らない〉は門にしない（符号だけの門・ヌル腕の幅の門を置かない＝作者 2026-11-16）。
+  compare.py の出力は記録として並べる（帯 1 以上で出生の比が 1 を下回れば配線を疑って報告する）。
+  予言済みの〈残差の死が出生と同じだけ上がる・総人口は直には動かない〉も記録の観測として、compare.py の死の比と人口の比の列で並べる。門は足さない。
+- 低（確証の欄の出典〈推〉）：作者 2026-10-16 は設計の裁定。史実の側の出典として次を足す〈推・頁は確かめていない〉。
+  Coale & Watkins (eds.) 1986『The Decline of Fertility in Europe』（Princeton European Fertility Project）＝欧州の出生の転換の時期は工業化・都市化と弱くしか結びつかない。
+  分母：イングランドとウェールズの 1841〜1850 年の粗出生 約 33‰・ドイツの 1840 年代 約 36‰（Mitchell『International Historical Statistics: Europe』）。
+  旧の式は 25,163/146,981 の国×四半期で床 0.5 に当たり、出生率をおよそ半分に下げていた＝除去は史実へ近づく向き〈推〉。
+  compare.py が英国と独の諸邦（プロイセン・バイエルン・ザクセン・ヴュルテンベルク・ハノーファー・ライン諸邦）の 1841〜1850 年の粗出生を出す
+  （基線 40.6‰・72.0‰＝この世界の粗出生は残差の死と組の総出生＝史実の値とは定義がずれる＝記録）。
+- 低（上界の向き）：§2・§6 の名乗るずれに足す。paper.py は上限を BASE=1 に固定し landRoom を 0 と置く。
+  空き土地のある国（例：アメリカ 1843〜 ×1.70）では旧の値が実際より床に近く出て、比が上振れする＝紙の上界は過大側。
+- 変えない物：門（T1・T2）・突然変異の表・止める線・計算量 ±0 秒・腕 Z の宣言（--tests-delta +1）・試験の数。
+
+== ★2026-12-03 追記 3（後半の担当・フルスイートの後・試験だけの直し・SimCore は 0 行）==
+- フルスイート（木 dfe97841b・D:/PoB_work/c175fi_work/suite/suite.txt）：和 3323・合格 3319・失敗 2・スキップ 2・--list-tests 3323 と一致・FullLength 4/4・savetest OK・leakhunt 保存則違反なし。
+- 赤 2 件は WriterRatchetTests〈計算量の見た件数は宣言した表を超えない〉の item 11（DiploHegemonScans 3785612→実測 2777012・−26.6%）と item 34（DeadProdBankrupt 1264→実測 1306・+3.3%）。
+  ＝★(749) の計算量の宣言の表（軌道の件数を写しただけの番人＝機構の向きと大きさを主張しない）＝旗 1 の木の実測で自分の行だけを取り直す（波47 の雛形の例外）。
+  §7 の〈WriterRatchetTests は変わらない〉は名の grep だけで出した予言で、外れた（軌道が変わると件数の表は動く）＝記録。
+  計算量は item 11 が下がり、item 34 の +42 件（1 種 40 四半期）は ±0 秒の桁＝割り当ての ±0 秒は変えない。
+- 直した後は赤だったクラス（WriterRatchetTests）だけを回し直す（㉜ の改め・SimCore は 0 行）。

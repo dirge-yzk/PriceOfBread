@@ -1,0 +1,14 @@
+(1590) 線 zp 事前登録（道具の線・作者 2026-11-30「全て推奨で」で推奨を採った）
+[1] 注とコメントだけの線＝.cs は 0 行・世界は変わらない・予言 0（ident とフルスイートは回さない。ビルドと走査の番人の束だけ）。
+    見込み：1 項 5〜10 分・2 項 10〜15 分。
+[2] 消す物と残す物
+    - scripts/instruments/dc/an1_dcont.py:56 の注が partNewMax=max(col('partNewK')), まで飲み込み show() が KeyError。注を前の行へ移し式を戻す（式の字は変えない）。
+      読み手：scripts/instruments/dc の他の台本は触らない。この台本は引数の生のフォルダだけを読む（SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame から参照なし）。
+    - docs/機能の台帳.md:774 S02-H003 の錨を今の MarketFlow.cs:72 の字へ。行の説明に (1479)(1576) の stockSide を 1 句。働く／働かないの判定は変えない。
+    - 他の線との重なり：fm/fv/hb/sp は台帳の自分の行だけ・この線は :774 だけ。an1_dcont.py は他の線に持ち主なし。
+[3] 足す試験なし（道具の線）。ソースを走査する番人は .cs 0 行・台帳の行の字だけなので書き換える件数の予言は 0。
+    門：(a) an1_dcont.py が E:/PoB_work/keep_1585/base_ins と D:/PoB_work/keep_1585/n1（partOldK を持つ古い生）の両方で落ちない
+        (b) ledger_gate.py の門 1 の落ちが 1→0（門 6 は元から落ちている）
+        (c) 直す前は KeyError で落ちることを確かめる（旗 0 相当の確認）。
+[4] 合流：.cs 0 行なので IL の比べで確かめる。腕 Z は他の線の宣言に従う。
+[5] 腕 Z が〈判定: 恒等〉なら採る。

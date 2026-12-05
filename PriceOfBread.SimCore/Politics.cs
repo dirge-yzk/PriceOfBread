@@ -45,17 +45,17 @@ public static class Politics
         _ => 0.1,
     };
 
-    internal static double SchoolingConversion(Pop p, double convertNow, Coefficients c)
+    internal static double SchoolingConversion(Pop p, double convertNow)
     {
         double stock = p.SchoolingConvStock;
         if (stock < 0) stock = convertNow;
         stock = p.GenerationalMix(stock, convertNow, Calendar.MonthsPerQuarter);
         p.SchoolingConvStock = stock;
-        return stock;   // 旧の混ぜ (1−g)×今＋g×ストック は g＝1 でストックそのもの（2026-11-22 (1282)）
+        return stock;   // ストックそのもの
     }
 
 
-    internal static double LivingWant(Pop p, Coefficients c)
+    internal static double LivingWant(Pop p)
     {
         double refv = p.LivingRef < 0 ? p.Satisfaction : p.LivingRef;
         return refv - p.Satisfaction;
@@ -75,7 +75,7 @@ public static class Politics
     {
         double effVoice = InterestGroups.FranchiseVoice(p, w.Suffrage, c);
         {
-            double reality = w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic
+            double reality = PolicyPreferences.HasLegislature(w.Polity)
                 ? (w.SecretBallot == SecretBallotLaw.Secret ? 1.0 : c.OpenBallotReality)
                 : c.PaperFranchiseReality;
             effVoice *= reality;
@@ -85,13 +85,18 @@ public static class Politics
 
     internal static double Discontent(World w, Coefficients c, Pop p, double[] regimeCoord, double lawGap)
     {
+        if (c.SatReadersToDiscontent > 0)   // (1371) 旗 1＝D＝Clamp01(WantWeight×Pos(R−s))・声の項を抜く（案 D1）
+        {
+            double want = LivingWant(p);
+            return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
+        }
         double distance = c.DiscontentLawGap > 0 ? lawGap : AxisDistance(p, regimeCoord);
         double d = DiscontentRaw(w, c, p, distance);
         return PoliticalQuantities.Clamp01(d);
     }
 
     private static (double Living, double Voice) DiscontentTerms(World w, Coefficients c, Pop p, double distance)
-        => (c.WantWeight * LivingWant(p, c), PoliticalTerm(w, c, p, distance));
+        => (c.WantWeight * LivingWant(p), PoliticalTerm(w, c, p, distance));
 
     private static double PoliticalTerm(World w, Coefficients c, Pop p, double distance)
         => c.PoliticalDistanceWeight * LawDistance(w, c, p, distance);
@@ -104,7 +109,7 @@ public static class Politics
 
     private static double AxisDistance(Pop p, double[] regimeCoord)
     {
-        double[] ideal = Ideologies.IdealPoint(p.IdeologyShares);
+        Span<double> ideal = stackalloc double[4]; Ideologies.IdealPointInto(p.IdeologyShares, ideal);
         double pd2 = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - regimeCoord[i]; pd2 += x * x; }
         return Math.Sqrt(pd2) * 0.5;
     }
@@ -112,11 +117,17 @@ public static class Politics
     private static double LawDistance(World w, Coefficients c, Pop p, double distance)
         => Math.Min(p.Consciousness, p.Literacy) * (1.0 - EffectiveVoice(w, c, p)) * distance;
 
+    /// <summary>保持力 Coercion の式（Step が毎四半期 w.Coercion へ書く）。
+    /// BaseCoercion × 正統性 × 支払い率（厭戦も戦時も読まない）。</summary>
+    internal static double CoercionNow(World w, Coefficients c)
+    {
+        return w.BaseCoercion * w.Legitimacy * w.FiscalFundingRatio.Value;
+    }
+
     public static void Step(World w, Coefficients c)
     {
         if (!w.PoliticsEnabled) return;
 
-        if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--;
         if (w.LostRegionsCumulative > 1e-9)
             w.LostRegionsCumulative *= 1.0 - w.ReplacementRate(Calendar.MonthsPerQuarter);
 
@@ -135,24 +146,24 @@ public static class Politics
         double momentum = PoliticalQuantities.Clamp01((w.ReformistPower + w.RadicalPower) / Math.Max(1, PoliticalQuantities.EffectiveCoerce(w, c)) * c.BandwagonSensitivity);
 
         bool inRevolt = w.InCivilWar || w.RevoltingFaction is not null || w.PendingRebelRegions is not null;
-        foreach (var p in w.AllPops())
+        double[] regimeCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+        bool clergyModeled = false; double clergySize = 0;
+        foreach (var milReg in w.Regions)
+        {
+        double inclusionLeft = w.EthnicEnabled ? 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg)) : 1.0;   // 州ごとに 1 回（州の POP の中核度と規模は環の中で書かれない）
+        foreach (var p in milReg.Pops)
+        {
         {
             if (p.MilitiaShare.Value > 0 && !inRevolt) p.MilitiaShare = default;
             double urban = p.IsUrban ? c.UrbanConsciousnessBoost : 1.0;
-            double convert = SchoolingConversion(p, convertNow, c);
+            double convert = SchoolingConversion(p, convertNow);
             double bandwagon = c.BandwagonWeight * momentum * (1.0 - p.Literacy);
             double newsReach = c.NewsConsciousnessFloor + (1.0 - c.NewsConsciousnessFloor) * p.NewsFill;
             double press = 0.75 + 0.5 * PressFreedom(w.Censorship) * newsReach;
-            // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。時定数17年の遅い変数＝速い興奮は闘争度(P1)の仕事
+            // [PORT:P2] 意識targetへの寄与＝識字×教育変換×都市化＋便乗、×報道（新聞/検閲）。遅い変数＝速い興奮は闘争度(P1)の仕事
             double target = PoliticalQuantities.Clamp01((p.Literacy * convert * urban + bandwagon) * press);
             p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
         }
-
-        double warWeariness = w.SelfPower?.WarExhaustion ?? 0;
-        double[] regimeCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-        foreach (var milReg in w.Regions)
-        {
-        foreach (var p in milReg.Pops)
         {
             if (p.LivingRef < 0) p.LivingRef = p.Satisfaction;
             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
@@ -160,23 +171,24 @@ public static class Politics
             double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
             double minorityMil = w.EthnicEnabled ? c.MinorityMilitancy * (1.0 - p.CoreEthnicShare.Value) : 0;
             if (w.EthnicEnabled)
-                minorityMil *= 1.0 - PoliticalQuantities.Clamp01(RegionAvgSuffrageInclusion(w, milReg));
-            // [PORT:P1] ★段2＝飢餓の駆動項（設計メモ §7-3・作者裁定2026-09-09）。⚠旧 FamineAbsoluteMilitancy=0.04 は2四半期で闘争度を 0.0024 しか動かせず
+                minorityMil *= inclusionLeft;
+            // [PORT:P1] 飢餓の駆動項（設計メモ §7-3）。
             double famineMil = FamineDrive(p, c);
-            // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／厭戦／飢餓の**4本**（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
+            // [PORT:P1] 闘争度targetへの寄与（加算項）＝法（政治）の隔たり／民族／飢餓の 3 本（生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)）。新規機構はこのポートに独立加算で接続する。
             {
                 p.MilVoice = voice;
-                p.MilWar = c.WarWearinessMilitancy * warWeariness;
                 p.MilNation = minorityMil;
                 p.MilFamine = famineMil;
             }
-            double sum = voice + minorityMil + c.WarWearinessMilitancy * warWeariness + famineMil;
+            double sum = voice + minorityMil + famineMil;
             double target = PoliticalQuantities.Clamp01(sum);
             p.Militancy = PoliticalQuantities.Toward(p.Militancy, target, c.MilitancySpeed);
             if (c.LivingRefSpeed > 0)
                 p.LivingRef = PoliticalQuantities.Toward(p.LivingRef, p.Satisfaction, c.LivingRefSpeed);
             if (c.LivingRefSpeed > 0 && foodFill >= 0)
                 p.FoodRef = PoliticalQuantities.Toward(p.FoodRef, foodFill, c.LivingRefSpeed);
+        }
+            if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
         }
         }
 
@@ -188,14 +200,13 @@ public static class Politics
 
 
         double dynErodeMul = 1.0, dynRegenMul = 1.0;
-        {
+        {   // 天命：Step の先頭の `!w.PoliticsEnabled` の早い return の後ろ＝政治が止まっている国では DynasticMandate は動かない
             if (w.DynasticMandate < 0) w.DynasticMandate = 0.5;
             double dmPrev = w.DynasticMandate;
             var (uneduShare, uneduSatAvg) = PoliticalQuantities.MandateBase(w);
             double dmSat = c.DynMandateSatWeight * ((uneduSatAvg >= 0 ? uneduSatAvg : w.MeanSatisfactionPol) - c.DynMandateSatPivot) / (1.0 - c.DynMandateSatPivot);
             double dmFood = c.DynMandateFoodWeight * Math.Min(0, w.FoodFill - c.DynMandateFoodAnchor);
-            double dmWar = -c.DynMandateWarWeight * (w.SelfPower?.WarExhaustion ?? 0);
-            double dynPerf = dmSat + dmFood + dmWar;
+            double dynPerf = dmSat + dmFood;
             double dmTarget = PoliticalQuantities.Clamp01(0.5 + dynPerf);
             w.DynasticMandate = PoliticalQuantities.Toward(w.DynasticMandate, dmTarget, c.DynMandateEmaRate);
             if (w.Explain != null)
@@ -206,15 +217,12 @@ public static class Politics
                 w.Explain.Add("DynasticMandate", "中立への回帰", r * (0.5 - dmPrev));
                 w.Explain.Add("DynasticMandate", "未教育層の満足(天命の母数)", r * dmSat);
                 w.Explain.Add("DynasticMandate", "飢えの評価", r * dmFood);
-                w.Explain.Add("DynasticMandate", "戦争疲弊の評価", r * dmWar);
                 double dmClamp = r * ((dmTarget - 0.5) - dynPerf);
                 if (dmClamp != 0) w.Explain.Add("DynasticMandate", "評価の飽和", dmClamp);
             }
             double dynE = (w.DynasticMandate - 0.5) * 2.0 * uneduShare;
-            {   // 天命の宗教媒介（旗 MandateReligiousCircuit は 2026-11-22 (1282) に焼き込み）
+            {   // 天命の宗教媒介
                 double lawOpen = w.StateReligion switch { StateReligionLaw.InnerFreedom => 0.85, StateReligionLaw.ReligiousFreedom => 0.7, StateReligionLaw.StateAtheism => 0.0, _ => 1.0 };
-                bool clergyModeled = false; double clergySize = 0;
-                foreach (var p in w.AllPops()) if (p.ClassId == PopClass.Clergy) { clergyModeled = true; clergySize += p.Size; }
                 double illit = uneduShare * w.TotalPopulation;
                 double capacity = clergyModeled && illit > 1e-9 ? Math.Min(1.0, clergySize / (illit * c.ClergyMediationPerCapita)) : 1.0;
                 dynE *= 1.0 - (1.0 - lawOpen * capacity);
@@ -242,7 +250,7 @@ public static class Politics
                 erosion += constErode;
                 w.Explain?.Add("Legitimacy", "議会の反王党派議席(立憲君主の形骸化)", -constErode);
             }
-            if (w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic && maxSeat > c.PartyDominanceThreshold.Value && w.MeanSatisfactionPol < c.DominanceInstabilitySatisfaction)
+            if (PolicyPreferences.HasLegislature(w.Polity) && maxSeat > c.PartyDominanceThreshold.Value && w.MeanSatisfactionPol < c.DominanceInstabilitySatisfaction)
             {
                 double domErode = c.DominanceLegitimacyErosion * (maxSeat - c.PartyDominanceThreshold.Value) / (1 - c.PartyDominanceThreshold.Value) * dynErodeMul;
                 erosion += domErode;
@@ -255,29 +263,26 @@ public static class Politics
         leg -= mandateClaim;
         w.Explain?.Add("Legitimacy", "マンデート行使(政治資本で反対を押し切る)", -mandateClaim);
         w.MandateSpentNew = 0;
-        double refill = PoliticalQuantities.PoliticalCapitalRefill(w, c);
+        double refill = w.PoliticalCapitalMax / Math.Max(1e-9, c.MandateRefillQuarters) * PoliticalQuantities.PoliticalCapitalRate(w);
+        if (!(refill > 0)) refill = 0;
         w.MandateSpent = Math.Max(0, w.MandateSpent - refill);
         double legClamped = PoliticalQuantities.Clamp01(leg);
         if (w.Explain != null && legClamped != leg)
             w.Explain.Add("Legitimacy", legClamped > leg ? "下限クランプ(0未満を切上げ)" : "上限クランプ(1超を切下げ)", legClamped - leg);
         w.Legitimacy = legClamped;
         double orderFloor = 1.0 - hope;
-        double legFloor = orderFloor * (1.0 - PoliticalQuantities.Clamp01(w.DefeatShock));   // (1193) 信任帝政の床（立憲君主×王冠×国民意識×天命）は分岐ごと消した＝床は秩序の受け入れだけ
+        double legFloor = orderFloor * (1.0 - PoliticalQuantities.Clamp01(w.DefeatShock));   // 床は秩序の受け入れだけ
         if (w.Legitimacy < legFloor)
         {
             w.Explain?.Add("Legitimacy", "政変続きへの失望(秩序の受け入れ)", legFloor - w.Legitimacy);
             w.Legitimacy = legFloor;
         }
         bool eroding = w.Legitimacy < legStart;
-        w.DefeatShock *= c.DefeatShockKeepPerQuarter;
-        w.VictoryShock *= c.DefeatShockKeepPerQuarter;
+        w.DefeatShock = c.DefeatShockDecayPerQuarter.Remaining(w.DefeatShock);
+        w.VictoryShock = c.DefeatShockDecayPerQuarter.Remaining(w.VictoryShock);
         w.FamineMemory = w.FamineMemory * c.FamineMemoryKeepPerQuarter + Math.Max(0, c.DynMandateFoodAnchor - w.FoodFill);
 
-        double warExh = w.SelfPower?.WarExhaustion ?? 0;
-        double warDrain = 1.0
-            + (Government.AtWar(w) ? c.WarRallyCoercion * Math.Max(0, 1.0 - warExh / Math.Max(1e-9, c.WarRallyDecayPoint)) : 0)
-            - c.WarCoercionDrain * warExh;   // [PORT:P5] 戦時ドレイン→保持力の乗数（軍は内外を兼ねる一つの武力）
-        w.Coercion = w.BaseCoercion * w.Legitimacy * w.FiscalFundingRatio.Value * warDrain;
+        w.Coercion = CoercionNow(w, c);
         double coerce = PoliticalQuantities.EffectiveCoerce(w, c);
 
         Factions.Step(w, c);
@@ -294,8 +299,6 @@ public static class Politics
     }
 
     internal static double UnionLegality(LaborUnionLaw law) => law switch { LaborUnionLaw.Tolerated => 1.0, LaborUnionLaw.Controlled => 0.5, _ => 0.0 };
-
-    internal static double UnionRepression(LaborUnionLaw law) => 1.0 - UnionLegality(law);
 
     internal static (double Hope, double ConscSum, double SizeSum) MeasureMobilization(World w, Coefficients c)
     {
@@ -328,7 +331,7 @@ public static class Politics
         var agg = Ideologies.National(w);
         double[] curCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
         double bourgeoisCoup = 0;
-        if (c.BourgeoisCoupWeight > 0 && w.ParliamentEnabled && w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic
+        if (c.BourgeoisCoupWeight > 0 && w.ParliamentEnabled && PolicyPreferences.HasLegislature(w.Polity)
             && w.MeanSatisfactionPol < c.DominanceInstabilitySatisfaction)
         {
             var (_, modernPower, _) = InterestGroups.Blocs(w);
@@ -364,7 +367,7 @@ public static class Politics
             if (RaiseRevolt(w, w.Regions[0], attractor))
             {
                 if (Instruments.On) Instruments.CoupRoute(w, 3);
-                w.LogAdd($"{w.Year} {w.SelfPower?.Name}の首都{w.Regions[0].Name}で蜂起が起き、内戦になった");
+                w.LogAdd(EventForm.CapitalRising, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(w.Regions[0])]);
                 return;
             }
         }
@@ -377,21 +380,17 @@ public static class Politics
         }
         if (reformFromAbove) { if (Instruments.On) Instruments.CoupRoute(w, 4); return; }
         if (Instruments.On) Instruments.CoupRoute(w, 5, violent);
-        ExecuteRegimeChange(w, c, attractor, violent);
+        ExecuteRegimeChange(w, c, attractor);
     }
 
     private static bool IsSeizure(Polity p) => p is Polity.BourgeoisDictatorship or Polity.ProletarianDictatorship
                                                  or Polity.MilitaryDictatorship or Polity.Anarchy;
 
-    internal static void ExecuteRegimeChange(World w, Coefficients c, Polity target, bool violent)
+    internal static void ExecuteRegimeChange(World w, Coefficients c, Polity target)
     {
-        if (violent)
-        {
-            if (IsSeizure(target)) w.RuptureWindowQuarters = Math.Max(w.RuptureWindowQuarters, (int)c.RuptureWindowQuartersOnCrush);
-        }
         CrownParliament.ApplyRegime(w, c, target);
         if (Instruments.On) Instruments.CrownSource(w, 1);
-        RaiseFoundingInstitutions(w, allowRevoke: true, c);
+        RaiseFoundingInstitutions(w, allowRevoke: true);
         if (target is Polity.ProletarianDictatorship or Polity.Anarchy) Fiscal.RepudiateDebt(w, c);
         var (dt, dm, dmass) = Dispossessed(target);
         ResolveRevolt(w, c, dt, dm, dmass);
@@ -408,35 +407,23 @@ public static class Politics
         }
     }
 
-    public static void RaiseFoundingInstitutions(World w, bool allowRevoke = false, Coefficients? c = null)
+    public static void RaiseFoundingInstitutions(World w, bool allowRevoke = false)
     {
         var sufTarget = PolitySuffrage(w.Polity);
         var pressTarget = FoundingPress(w.Polity);
-        if (allowRevoke && c is not null)
+        if (allowRevoke)
         {
             int su = (int)w.Suffrage, pr = (int)w.Censorship;
             sufTarget = (Suffrage)Math.Clamp((int)sufTarget, su - 1, su + 1);
             pressTarget = (CensorshipLaw)Math.Clamp((int)pressTarget, pr - 1, pr + 1);
         }
-        if (allowRevoke)
+        // 片方向の錠（Max の上げだけ）。改定を許す呼び出しで反動の政体のときだけ、目標へそのまま置く（A2-06＝2 つの枝の同じ 6 行を 1 本へ）
+        if (allowRevoke && IsReactionaryPolity(w.Polity))
         {
-            bool ratchet = c is not null && !IsReactionaryPolity(w.Polity);
-            if (ratchet)
-            {
-                var sufFloorL = (Suffrage)Math.Max((int)w.Suffrage, (int)sufTarget);
-                w.Suffrage = sufFloorL;
-                w.Policy.Suffrage = (Suffrage)Math.Max((int)w.Policy.Suffrage, (int)sufFloorL);
-                var pressFloorL = (CensorshipLaw)Math.Max((int)w.Censorship, (int)pressTarget);
-                w.Censorship = pressFloorL;
-                w.Policy.Censorship = (CensorshipLaw)Math.Max((int)w.Policy.Censorship, (int)pressFloorL);
-            }
-            else
-            {
-                w.Suffrage = sufTarget;
-                w.Policy.Suffrage = sufTarget;
-                w.Censorship = pressTarget;
-                w.Policy.Censorship = pressTarget;
-            }
+            w.Suffrage = sufTarget;
+            w.Policy.Suffrage = sufTarget;
+            w.Censorship = pressTarget;
+            w.Policy.Censorship = pressTarget;
         }
         else
         {
@@ -449,7 +436,7 @@ public static class Politics
         }
     }
 
-    private static bool IsReactionaryPolity(Polity p) => p is not (Polity.ConstitutionalMonarchy or Polity.Republic);
+    private static bool IsReactionaryPolity(Polity p) => !PolicyPreferences.HasLegislature(p);
 
     private static (bool trad, bool modern, bool mass) Dispossessed(Polity target) => target switch
     {
@@ -475,13 +462,12 @@ public static class Politics
     {
         if (rebelWon)
         {
-            if (target != w.Polity) { ExecuteRegimeChange(w, c, target, violent: true); if (Instruments.On) Instruments.CrownSource(w, 3); }
+            if (target != w.Polity) { ExecuteRegimeChange(w, c, target); if (Instruments.On) Instruments.CrownSource(w, 3); }
             else if (movement is not null) ConcedeToFaction(w, c, movement);
         }
         else
         {
             foreach (var p in rebels) p.Militancy *= c.ReformMilitancyRelief;
-            w.RuptureWindowQuarters = Math.Max(w.RuptureWindowQuarters, (int)c.RuptureWindowQuartersOnCrush);
         }
         SpendRevolt(w, movement);
     }
@@ -495,7 +481,7 @@ public static class Politics
 
     private static void CheckFactionRevolt(World w, Coefficients c, double coerce)
     {
-        if (w.FactionRng is null) return;
+        if (!w.ParliamentEnabled) return;   // 勢力の段の述語（NationConfig の有無）
         if (w.InCivilWar || w.PendingRebelRegions is not null) return;
         FactionState? best = null; double bestStrength = 0, bestDespair = 0;
         foreach (var f in w.Factions)
@@ -537,30 +523,17 @@ public static class Politics
     {
         w.FactionRevolts++;
         best.Rejections += 1;
-        if (c.RevoltMilitiaRaise > 0)
-        {
-            foreach (var p in best.Region.Pops)
-            {
-                if (p.IsSoldier) continue;
-                int pb = PolicyPreferences.BlocOf(p);
-                if (pb != best.Bloc) continue;
-                double share = Math.Min(1.0, c.RevoltMilitiaRaise * p.Militancy);
-                if (!(share > p.MilitiaShare.Value)) continue;
-                p.MilitiaShare = new Share(share);
-            }
-        }
         Polity target = NearestPolity(best.Ideo);
-        if (Instruments.On) Instruments.PrdfRevolt(w, (int)target);
         if (RaiseRevolt(w, best.Region, target))
         {
             w.RevoltingFaction = best;
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が蜂起し、{best.Region.Name}に拠って内戦を始めた");
+            w.LogAdd(EventForm.FactionRose, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(best.Region)], Factions.DisplayName(best));
             return;
         }
         bool won = FactionStrength(w, c, best) > coerce + LoyalistMilitia(w, c, best);
         w.LogAdd(won
-            ? $"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が蜂起し政府が屈した"
-            : $"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}の蜂起が鎮圧された");
+            ? EventForm.RevoltWon
+            : EventForm.RevoltCrushed, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
         SettleRevolt(w, c, won, target, best, best.Region.Pops);
     }
 
@@ -580,31 +553,25 @@ public static class Politics
             if (w.PendingFactionCrisis is { } prev && !ReferenceEquals(prev, best)) { prev.CrisisDemands = null; prev.CrisisDemandPos = null; }
             w.PendingFactionCrisis = best;
             RecordCrisisDemands(w, best);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}で{Factions.DisplayName(best)}が要求を掲げた（{w.PendingFactionCrisisDemands}）");
+            w.LogAdd(EventForm.DemandsRaised, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best), w.PendingFactionCrisisDemands);
             return;
         }
-        MechanismProbe.Eval(MechanismProbe.Site.FactionConcede);
-        MechanismProbe.Eval(MechanismProbe.Site.FactionCompensate);
-        MechanismProbe.Eval(MechanismProbe.Site.FactionRevolt);
         int moved = CrisisDemandsMoved(w, best);
         if (moved == 1)
         {
             best.Rejections = 0;
             RecordCrisisDemands(w, best);
-            MechanismProbe.Hit(MechanismProbe.Site.FactionConcede);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(best)}の要求を法で受け入れた");
+            w.LogAdd(EventForm.DemandsLegislated, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
             return;
         }
         if (moved == 2)
         {
             best.Rejections += 1;
             RecordCrisisDemands(w, best);
-            MechanismProbe.Hit(MechanismProbe.Site.FactionCompensate);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(best)}へ別の軸で譲歩した（本丸の要求は通っていない）");
+            w.LogAdd(EventForm.ConcededOtherAxis, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
             return;
         }
         ClearFactionCrisis(w);
-        MechanismProbe.Hit(MechanismProbe.Site.FactionRevolt);
         TriggerFactionRevolt(w, c, best, coerce);
     }
 
@@ -639,12 +606,11 @@ public static class Politics
 
     public static double FactionStrength(World w, Coefficients c, FactionState f)
     {
-        double voice = f.Bloc == 0 ? 1.0
-                     : f.Bloc == 1 ? (w.Suffrage >= Suffrage.Census ? 1.0 : c.ModernEliteSubCensusVoice)
-                     : (w.Suffrage >= Suffrage.AdultMale ? 1.0 : 0.0);
+        double voice = f.Bloc == 0 ? 1.0 : InterestGroups.SuffrageGate(w.Suffrage, f.Bloc == 1, c);
         double silenced = 1.0 - voice;
         if (!(silenced >= c.RevoltVoiceFloor)) silenced = c.RevoltVoiceFloor;
-        double strength = f.Size * f.AvgMilitancy * f.Cohesion * silenced;
+        double heads = c.FactionStrengthByMilitancy > 0 ? f.FightHeads : f.Size;   // (1435) 旗 1＝戦う頭数 Σ N M（AvgMilitancy は Σ N M²÷Σ N M）
+        double strength = heads * f.AvgMilitancy * f.Cohesion * silenced;
         if (c.RebelArmsMarketEnabled > 0) strength *= f.EquipFill;
         return strength;
     }
@@ -682,10 +648,10 @@ public static class Politics
         {
             if (b == f.Bloc || size[b] <= 1e-9) continue;
             for (int i = 0; i < Ideologies.Count; i++) shares[b][i] /= size[b];
-            var ideal = Ideologies.IdealPoint(shares[b]);
+            Span<double> ideal = stackalloc double[4]; Ideologies.IdealPointInto(shares[b], ideal);
             double d = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - fCoord[i]; d += x * x; }
             double dist = Math.Sqrt(d);
-            militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor) * (f.Mutated ? 1.0 + c.LoyalistHeresyBoost : 1.0);
+            militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor);
         }
         return c.LoyalistMilitiaWeight * militia;
     }
@@ -702,6 +668,7 @@ public static class Politics
     private static void ConcedeToFaction(World w, Coefficients c, FactionState f)
     {
         var demands = FactionSnapshot.ComputeDemands(w, f.Bloc);
+        Instruments.LawstepSideBegin(w);   // 計器 lawstep_s（On は関数の中で読む）
         int steps = 0;
         for (int i = 0; i < demands.Count; i++)
             steps += ApplyDemand(w, c, demands[i].Axis, demands[i].Increase, i == 0 ? c.FactionConcessionSteps : 1);
@@ -710,7 +677,8 @@ public static class Politics
         w.MandateSpent += spend;
         w.MandateSpentNew += spend;
         foreach (var p in f.Region.Pops) if (p.IsCommoner) p.Militancy *= c.ReformMilitancyRelief;
-        w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{Factions.DisplayName(f)}の要求をのんだ");
+        Instruments.LawstepSideEnd(w, 4);
+        w.LogAdd(EventForm.DemandsAccepted, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(f));
     }
 
     internal static int ApplyDemand(World w, Coefficients c, PolicyAxis a, bool inc, int n)
@@ -828,12 +796,12 @@ public static class Politics
             double legBeforeRevolt = w.Legitimacy;
             w.Legitimacy = Math.Max(0, w.Legitimacy - c.RevoltSuppressLegitCost);
             w.Explain?.Add("Legitimacy", "一揆鎮圧の流血(ストック正統性への傷)", w.Legitimacy - legBeforeRevolt);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{worst.Name}の一揆を鎮圧（死者{dead:F0}）");
+            w.LogAdd(EventForm.RevoltSuppressed, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)], dead);
         }
         else
         {
             ConcedeToRevolt(w, c, worst);
-            w.LogAdd($"{w.Year} {w.SelfPower?.Name}が{worst.Name}の一揆に譲歩");
+            w.LogAdd(EventForm.RevoltConceded, w.Year, [EventRef.Actor(w.SelfPower), EventRef.Place(worst)]);
         }
     }
 
@@ -852,11 +820,11 @@ public static class Politics
         Parliament.TargetDemand(w, axis, inc);
     }
 
-    /// <summary>(1220) 分離の圧の項ごとの値。Pressure が CheckSecession の圧そのもの（計器 secession_s の内訳もこの値）。</summary>
+    /// <summary>分離の圧の項ごとの値。Pressure が CheckSecession の圧そのもの（計器 secession_s・rulepower_s の内訳もこの値）。</summary>
     internal readonly record struct SecParts(double Pressure, double TariffTerm, double EthnicTerm, double SuffrageFactor, double CrowdFactor, double CrowdK,
         double CultureDistance, double Militancy, double CoreShare, double Inclusion);
 
-    /// <summary>(1214)(1220) 州 r の分離の圧＝|関税の姿勢−州の関税の利害|×州の闘争度×尺度×(1＋文化の重み×文化の距離)（＋民族の加法項）×(1−選挙権の包含)×群衆÷(群衆＋最小人口) の項ごとの値。
+    /// <summary>州 r の分離の圧＝|関税の姿勢−州の関税の利害|×州の闘争度×尺度×(1＋文化の重み×文化の距離)（＋民族の加法項）×(1−選挙権の包含)×群衆÷(群衆＋最小人口) の項ごとの値。
     /// CheckSecession の中の式をそのまま出した純関数（演算の順は同じ）。tariffInterest は呼び手が渡す（エンジンは直前に RegionTariffInterest を代入した値・計器は前の四半期のエンジンの値）。</summary>
     internal static SecParts SecessionParts(World w, Coefficients c, Region r, Region cap, double stance, double tariffInterest)
     {
@@ -909,7 +877,7 @@ public static class Politics
                 if (!(rc.Lat == 0 && rc.Lon == 0))
                 {
                     double km = Geo.DistanceKm(w.Latitude, w.Longitude, rc.Lat, rc.Lon);
-                    if (km > 0 && double.IsFinite(km)) proj = 1.0 / (1.0 + c.DistanceWarDecay * km / Diplomacy.DistanceNormKm);
+                    if (km > 0 && double.IsFinite(km)) proj = 1.0 / Fiscal.AdminDistanceMulOfKm(km, c.DistanceWarDecay);
                 }
                 double eff = hold * (1.0 + c.SecessionHoldProjection * (proj - 1.0));
                 double margin = pressure - eff;
@@ -923,6 +891,7 @@ public static class Politics
             }
             if (pressure > c.SecessionThreshold) restive++;
         }
+        double sharedDivDom = 1.0;
         if (c.SecessionHoldSharedArmy > 0)
         {
             int civilFronts = 0;
@@ -930,13 +899,12 @@ public static class Politics
                 foreach (var war in dipCw.Wars) if (war.CivilWarParent == spCw) civilFronts++;
             if (civilFronts == 0 && w.RevoltingFaction is { } rfCw && w.Regions.Contains(rfCw.Region)) civilFronts = 1;
             restive += civilFronts;
-            double sharedDiv = 1.0 + c.SecessionHoldSharedArmy * System.Math.Max(0, restive - 1);
-            hold /= sharedDiv; worstEffHold /= sharedDiv;
+            sharedDivDom = 1.0 + c.SecessionHoldSharedArmy * System.Math.Max(0, restive - 1);
+            hold /= sharedDivDom; worstEffHold /= sharedDivDom;
         }
-        double sharedDivDom = c.SecessionHoldSharedArmy > 0 ? 1.0 + c.SecessionHoldSharedArmy * System.Math.Max(0, restive - 1) : 1.0;
         foreach (var (r2, h2, p2) in margins)
         {
-            double d = r2.Dominance + (h2 / sharedDivDom - p2) * c.DominanceSpeed;
+            double d = r2.Dominance + c.DominanceIntegralSpeed.Close(h2 / sharedDivDom - p2);
             if (!(d > 0)) d = 0; else if (d > 1) d = 1;
             r2.Dominance = d;
         }
@@ -968,7 +936,7 @@ public static class Politics
                 double tState = System.Math.Max(0, 1.0 - tLocal - tForeign - tUngov);
                 double[] t = [tState, tLocal, tForeign, tUngov];
                 double sum = 0;
-                for (int k = 0; k < 4; k++) { double v = r4.Rule[k] + (t[k] - r4.Rule[k]) * c.DominanceSpeed; if (!(v > 0)) v = 0; r4.Rule[k] = v; sum += v; }
+                for (int k = 0; k < 4; k++) { double v = r4.Rule[k] + c.RuleRelaxSpeed.Close(t[k] - r4.Rule[k]); if (!(v > 0)) v = 0; r4.Rule[k] = v; sum += v; }
                 if (sum > 1e-9) for (int k = 0; k < 4; k++) r4.Rule[k] /= sum; else r4.Rule[0] = 1.0;
                 if (r4.RuleStateLastYear != w.Year && r4.RuleStateYears.Length > 0)
                 {
@@ -986,7 +954,7 @@ public static class Politics
         {
             (w.PendingSecessionWars ??= []).AddRange(go);
             w.HadSecession = true;
-            foreach (var r3 in go) w.LogAdd($"{w.Year} {r3.Name}が{w.SelfPower?.Name}からの独立を求めて立った（分離独立戦争）");
+            foreach (var r3 in go) w.LogAdd(EventForm.SecessionRose, w.Year, [EventRef.Place(r3), EventRef.Actor(w.SelfPower)]);
         }
     }
 
@@ -1049,7 +1017,7 @@ public static class Politics
         if (rc.Lat == 0 && rc.Lon == 0) return 1.0;
         double km = Geo.DistanceKm(w.Latitude, w.Longitude, rc.Lat, rc.Lon);
         if (!(km > 0) || !double.IsFinite(km)) return 1.0;
-        double v = 1.0 / (1.0 + c.DistanceWarDecay * km / Diplomacy.DistanceNormKm);
+        double v = 1.0 / Fiscal.AdminDistanceMulOfKm(km, c.DistanceWarDecay);
         return !(v > 0 && v <= 1.0) ? 1.0 : v;
     }
 
@@ -1071,7 +1039,7 @@ public static class Politics
         foreach (var r in w.Regions)
         {
             if (!r.IsPort) continue;
-            if (w.Coef.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) continue;   // (1138) 旗 1＝植民地格の港を本国の関税の母集合に入れない（旗 0 は短絡＝旧の行）
+            if (w.Coef.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) continue;   // 植民地格の港を本国の関税の母集合に入れない
             double pop = r.SumPopulation();
             if (!(pop > 0)) continue;
             num += pop * ForeignShareSum(r); den += pop;
@@ -1084,7 +1052,7 @@ public static class Politics
         double line = 0.5 * c.ForeignRuleFromTreaty;
         if (!(line > 0)) return false;
         foreach (var r in w.Regions)
-            if (r.IsPort && !(c.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) && ForeignShareSum(r) >= line) return true;   // (1138) 旗 1＝植民地格の港では立たない
+            if (r.IsPort && !(c.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) && ForeignShareSum(r) >= line) return true;   // 植民地格の港では立たない
         return false;
     }
 
@@ -1139,6 +1107,14 @@ public static class Politics
 
     public static double RevolutionPressure(World w)
         => PoliticalQuantities.ChallengeRatio(w.ReformistPower + w.RadicalPower, PoliticalQuantities.EffectiveCoerce(w, w.Coef));
+
+    /// <summary>戦争を続ける力（保存しない純関数）＝強制力÷(強制力＋挑戦)。挑戦も強制も無い国は 1（国内で崩れる物が無い）・NaN も 1。旗 WarExitFromCapacity が 1 の枝だけが読む。</summary>
+    public static double WarCapacity(World w)
+    {
+        double cc = PoliticalQuantities.EffectiveCoerce(w, w.Coef), xx = w.ReformistPower + w.RadicalPower;
+        double den = cc + xx;
+        return !(den > 0) ? 1.0 : cc / den;
+    }
 
     public static double GiniIndex(World w)
     {

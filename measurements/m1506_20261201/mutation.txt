@@ -1,0 +1,18 @@
+# (1506) c166cu 突然変異 木=46eb5c41f 2026-12-01 23:09:00
+mu0 rc=0 成功!   -失敗:     0、合格:    16、スキップ:     0、合計:    16、期間: 6
+mu1 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 5
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+mu2 rc=1 失敗!   -失敗:     1、合格:    15、スキップ:     0、合計:    16、期間: 6
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+mu3 rc=1 失敗!   -失敗:     2、合格:    14、スキップ:     0、合計:    16、期間: 6
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+mu4 rc=1 失敗!   -失敗:     3、合格:    13、スキップ:     0、合計:    16、期間: 5
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.農村から都市への移りは農村の行の出と都市の行の
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.実走の大きさの差は列の和と合う [1 s]
+  失敗 PriceOfBread.Tests.ClsflowInstrumentTests.都市から農村への戻りは都市の行の出と農村の行の
+# 読み：μ0 緑 16/16。μ1（In と Out の札の入れ替え）T15・T16・T14 赤。μ2（Simulation.cs の ClsUrbEnd の呼びを外す）T14 赤・T15 と T16 は口を自分で呼ぶので緑（事前登録のとおり）。
+# μ3（負の枝を数えない）T16 と T14 赤（T14 の赤は事前登録に書いていない＝実走の英仏の 4 四半期に都市→農村の月がある）・T15 緑。μ4（足し込みを空に）T15・T16・T14 赤。
+# 台本 scripts/instruments/c166cu/mut_all.sh・mut.py。使い捨ての木 D:/PoB_work/wt_c166cu_mut（46eb5c41f）。

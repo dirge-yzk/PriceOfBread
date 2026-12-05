@@ -48,7 +48,7 @@ public static partial class Instruments
                 var (lat, lon) = Climate.CityCoord(r.Name);
                 if (lat == 0 && lon == 0 && w.Regions.Count > 0) (lat, lon) = Climate.CityCoord(w.Regions[0].Name);
                 if (lat == 0 && lon == 0) { cls = "U"; rule = double.NaN; }
-                else if (!Climate.StapleSelfSufficient(g, lat, lon) && !Catalog.IsUbiquitousMineral(g, c)) { cls = "N"; rule = RoScarcity * c.ResourceScarcityScale; }
+                else if (!Climate.StapleSelfSufficient(g, lat, lon) && !Catalog.IsUbiquitousMineral(g)) { cls = "N"; rule = RoScarcity * c.ResourceScarcityScale; }
                 else { cls = "S"; rule = 1.0; }
             }
         }
@@ -65,7 +65,7 @@ public static partial class Instruments
         foreach (var inp in p.Inputs)
         {
             double qty = inp.QtyPerOutput;
-            if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill) * (1.0 - c.LaborSaveRate * r.Mechanization);
+            if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill);
             double price = inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0;
             inputs += price * qty;
         }
@@ -74,7 +74,7 @@ public static partial class Instruments
         if (rule > 1.0)
         {
             double expo = System.Math.Max(0.0, 1.0 - c.EndowmentCostFollowsAbundance);   // 旗 1 の盤面は播種で割ってある＝二重に割らない
-            selfAb = self / System.Math.Pow(rule, expo);
+            selfAb = self / DetMath.Pow(rule, expo);
         }
         double costDiv = 1.0;   // costDiv〔履歴 InstrumentsRecipeout.cs#2〕
         if (eligible && (cls == "E" || cls == "X") && Simulation.ResourceEndowment(g) * c.ResourceEndowmentScale > 1.0 && !(cls == "X" && !inRes0 && !p.SiteFound)) costDiv = Simulation.ResourceEndowment(g) * c.ResourceEndowmentScale;
@@ -82,7 +82,7 @@ public static partial class Instruments
         if (costDiv > 1.0)
         {
             double dividedNow = cls == "X" && !inRes0 && !p.SiteFound ? 0.0 : c.EndowmentCostFollowsAbundance;   // 旗の盤面で既に割ってある分は二重に割らない
-            selfBp = self / System.Math.Pow(costDiv, System.Math.Max(0.0, 1.0 - dividedNow));
+            selfBp = self / DetMath.Pow(costDiv, System.Math.Max(0.0, 1.0 - dividedNow));
         }
         return new RoProd(cls, rule, endow, mc, self, selfAb + inputs, selfBp + inputs);
     }

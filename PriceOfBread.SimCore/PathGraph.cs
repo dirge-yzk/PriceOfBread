@@ -9,22 +9,19 @@ public static class PathGraph
     private static readonly (string A, string B)[] IsthmusPairs = [("africa", "eurasia")];
     private static readonly Coefficients GeoCoef = new();
 
-
-
-
     private const int BarrierSamples = 9;
 
     private static (double X, double Y, double Z) Unit(double lat, double lon)
     {
         double la = lat * System.Math.PI / 180.0, lo = lon * System.Math.PI / 180.0;
-        double c = System.Math.Cos(la);
-        return (c * System.Math.Cos(lo), c * System.Math.Sin(lo), System.Math.Sin(la));
+        double c = DetMath.Cos(la);
+        return (c * DetMath.Cos(lo), c * DetMath.Sin(lo), DetMath.Sin(la));
     }
 
     private static double ArcKm((double X, double Y, double Z) a, (double X, double Y, double Z) b)
     {
         double d = a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-        return 6371.0 * System.Math.Acos(d > 1 ? 1 : d < -1 ? -1 : d);
+        return 6371.0 * DetMath.Acos(d > 1 ? 1 : d < -1 ? -1 : d);
     }
 
     private static bool ArcInteriorNear(double pLat, double pLon, double aLat, double aLon, double bLat, double bLon, double limitKm)
@@ -34,11 +31,11 @@ public static class PathGraph
         {
             double f = t / (double)(BarrierSamples + 1);
             double dot = a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-            double om = System.Math.Acos(dot > 1 ? 1 : dot < -1 ? -1 : dot);
-            double s = System.Math.Sin(om);
+            double om = DetMath.Acos(dot > 1 ? 1 : dot < -1 ? -1 : dot);
+            double s = DetMath.Sin(om);
             double w1, w2;
             if (s < 1e-9) { w1 = 1 - f; w2 = f; }
-            else { w1 = System.Math.Sin((1 - f) * om) / s; w2 = System.Math.Sin(f * om) / s; }
+            else { w1 = DetMath.Sin((1 - f) * om) / s; w2 = DetMath.Sin(f * om) / s; }
             var q = (X: a.X * w1 + b.X * w2, Y: a.Y * w1 + b.Y * w2, Z: a.Z * w1 + b.Z * w2);
             double n = System.Math.Sqrt(q.X * q.X + q.Y * q.Y + q.Z * q.Z);
             if (n < 1e-12) continue;
@@ -47,7 +44,6 @@ public static class PathGraph
         }
         return false;
     }
-
 
     public sealed record Node(string Name, string Kind, double Lat, double Lon);
     public readonly record struct Edge(int A, int B, double Km);
@@ -93,7 +89,6 @@ public static class PathGraph
         public int Fix { get; set; }
     }
 
-
     private static bool IsthmusLinked(string la, string lb, Node ni, Node nj)
     {
         bool pairOk = false;
@@ -114,13 +109,33 @@ public static class PathGraph
         var detourKm = new Dictionary<(int, int), double>();
         var accepted = new HashSet<int>[n];
         for (int i = 0; i < n; i++) accepted[i] = new HashSet<int>();
+        // 対ごとの距離と横切りの判定を 1 回ずつにする（呼んだ引数の順のまま・値は同じ）。この関数の中だけの局所の表。
+        var dist = new double[n * n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                if (j != i) dist[i * n + j] = Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon);
+        var blockState = new sbyte[n * n];
+        var blockPath = new double[n * n];
+        bool Blocked(int i, int j, out double pathKm)
+        {
+            int ix = i * n + j;
+            if (blockState[ix] == 0)
+            {
+                double pk = 0;
+                bool bl = CrossesBarrier(i, j) || CrossesWall(i, j) || CrossesWater(i, j, out pk);
+                blockState[ix] = (sbyte)(bl ? 1 : 2);
+                blockPath[ix] = bl ? 0 : pk;
+            }
+            pathKm = blockPath[ix];
+            return blockState[ix] == 1;
+        }
         for (int i = 0; i < n; i++)
         {
             var cand = new List<(double Km, int J)>(n - 1);
             for (int j = 0; j < n; j++)
             {
                 if (j == i) continue;
-                cand.Add((Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon), j));
+                cand.Add((dist[i * n + j], j));
             }
             cand.Sort((a, b) => { int c0 = a.Km.CompareTo(b.Km); return c0 != 0 ? c0 : a.J.CompareTo(b.J); });
             double radius = double.PositiveInfinity;
@@ -141,8 +156,7 @@ public static class PathGraph
                 if ((Nodes[i].Kind == "pass" || Nodes[j].Kind == "pass") && !(km <= radius)) continue;
                 if (Nodes[i].Kind == "barrier" || Nodes[j].Kind == "barrier") continue;
                 if (landmassOf[i] != landmassOf[j] && !IsthmusLinked(landmassOf[i], landmassOf[j], Nodes[i], Nodes[j])) continue;
-                if (CrossesBarrier(i, j)) continue;
-                if (CrossesWall(i, j) || CrossesWater(i, j, out double pkm)) continue;
+                if (Blocked(i, j, out double pkm)) continue;
                 if (pkm > km) detourKm[(System.Math.Min(i, j), System.Math.Max(i, j))] = pkm;
                 if (!(Added[j] && !Added[i])) taken++;
                 accepted[i].Add(j);
@@ -165,9 +179,9 @@ public static class PathGraph
                 {
                     if (j == i || Nodes[j].Kind == "barrier") continue;
                     if (landmassOf[i] != landmassOf[j] && !IsthmusLinked(landmassOf[i], landmassOf[j], Nodes[i], Nodes[j])) continue;
-                    double km2 = Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon);
+                    double km2 = dist[i * n + j];
                     if (!(km2 < bestKm)) continue;
-                    if (CrossesBarrier(i, j) || CrossesWall(i, j) || CrossesWater(i, j, out double pkm2)) continue;
+                    if (Blocked(i, j, out double pkm2)) continue;
                     if (pkm2 > km2) detourKm[(System.Math.Min(i, j), System.Math.Max(i, j))] = pkm2;
                     best = j; bestKm = km2;
                 }
@@ -188,9 +202,9 @@ public static class PathGraph
                         if (Nodes[j].Kind is not ("state" or "colony")) continue;
                         if (landmassOf[i] != landmassOf[j]) continue;
                         if (Find(i) == Find(j)) continue;
-                        double km2 = Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon);
+                        double km2 = dist[i * n + j];
                         if (!(km2 < bkm)) continue;
-                        if (CrossesBarrier(i, j) || CrossesWall(i, j) || CrossesWater(i, j, out double pkm3)) continue;
+                        if (Blocked(i, j, out double pkm3)) continue;
                         if (pkm3 > km2) detourKm[(System.Math.Min(i, j), System.Math.Max(i, j))] = pkm3;
                         bi = i; bj = j; bkm = km2;
                     }
@@ -203,14 +217,13 @@ public static class PathGraph
         var edges = new List<Edge>(want.Count);
         foreach (var (a, b) in want)
         {
-            double km = detourKm.TryGetValue((a, b), out var dkm) ? dkm : Geo.DistanceKm(Nodes[a].Lat, Nodes[a].Lon, Nodes[b].Lat, Nodes[b].Lon);
+            double km = detourKm.TryGetValue((a, b), out var dkm) ? dkm : dist[a * n + b];
             if (Nodes[a].Kind == "pass" || Nodes[b].Kind == "pass") km *= PassCostMult;
             edges.Add(new Edge(a, b, km));
         }
         edges.Sort((x, y) => { int c0 = x.A.CompareTo(y.A); return c0 != 0 ? c0 : x.B.CompareTo(y.B); });
         return [.. edges];
     }
-
 
     private static bool LocalMountain(int k, int e)
         => Geo.DistanceKm(Nodes[k].Lat, Nodes[k].Lon, Nodes[e].Lat, Nodes[e].Lon) < BarrierClearanceKm;
@@ -221,10 +234,10 @@ public static class PathGraph
     {
         var a = Unit(lat1, lon1); var b = Unit(lat2, lon2);
         double dot = Math.Clamp(a.X * b.X + a.Y * b.Y + a.Z * b.Z, -1, 1);
-        double w = Math.Acos(dot); if (w < 1e-12) return (lat1, lon1);
-        double sa = Math.Sin((1 - t) * w) / Math.Sin(w), sb = Math.Sin(t * w) / Math.Sin(w);
+        double w = DetMath.Acos(dot); if (w < 1e-12) return (lat1, lon1);
+        double sa = DetMath.Sin((1 - t) * w) / DetMath.Sin(w), sb = DetMath.Sin(t * w) / DetMath.Sin(w);
         double x = sa * a.X + sb * b.X, y = sa * a.Y + sb * b.Y, z = sa * a.Z + sb * b.Z;
-        return (Math.Atan2(z, Math.Sqrt(x * x + y * y)) * 180 / Math.PI, Math.Atan2(y, x) * 180 / Math.PI);
+        return (DetMath.Atan2(z, Math.Sqrt(x * x + y * y)) * 180 / Math.PI, DetMath.Atan2(y, x) * 180 / Math.PI);
     }
 
     private static bool ArcCrossesWater(double lat1, double lon1, double lat2, double lon2)
@@ -253,14 +266,14 @@ public static class PathGraph
         var ua = Unit(a.Lat, a.Lon); var ub = Unit(b.Lat, b.Lon);
         var m = Norm((ua.X + ub.X, ua.Y + ub.Y, ua.Z + ub.Z));
         var n = Norm(Cross3(ua, ub));
-        double half = Math.Acos(Math.Clamp(ua.X * ub.X + ua.Y * ub.Y + ua.Z * ub.Z, -1, 1)) / 2;
+        double half = DetMath.Acos(Math.Clamp(ua.X * ub.X + ua.Y * ub.Y + ua.Z * ub.Z, -1, 1)) / 2;
         double best = double.PositiveInfinity;
         foreach (double f in new[] { 0.5, 1.0 })
             foreach (int sign in new[] { 1, -1 })
             {
                 double th = sign * f * half;
-                var w = Norm((m.X * Math.Cos(th) + n.X * Math.Sin(th), m.Y * Math.Cos(th) + n.Y * Math.Sin(th), m.Z * Math.Cos(th) + n.Z * Math.Sin(th)));
-                double wlat = Math.Atan2(w.Z, Math.Sqrt(w.X * w.X + w.Y * w.Y)) * 180 / Math.PI, wlon = Math.Atan2(w.Y, w.X) * 180 / Math.PI;
+                var w = Norm((m.X * DetMath.Cos(th) + n.X * DetMath.Sin(th), m.Y * DetMath.Cos(th) + n.Y * DetMath.Sin(th), m.Z * DetMath.Cos(th) + n.Z * DetMath.Sin(th)));
+                double wlat = DetMath.Atan2(w.Z, Math.Sqrt(w.X * w.X + w.Y * w.Y)) * 180 / Math.PI, wlon = DetMath.Atan2(w.Y, w.X) * 180 / Math.PI;
                 if (!LandOrCoast(wlat, wlon)) continue;
                 if (ArcCrossesWater(a.Lat, a.Lon, wlat, wlon) || ArcCrossesWater(wlat, wlon, b.Lat, b.Lon)) continue;
                 double km = ArcKm(ua, w) + ArcKm(w, ub);
@@ -298,7 +311,7 @@ public static class PathGraph
     {
         static (double X, double Y, double Z) Cross((double X, double Y, double Z) u, (double X, double Y, double Z) v) => (u.Y * v.Z - u.Z * v.Y, u.Z * v.X - u.X * v.Z, u.X * v.Y - u.Y * v.X);
         static double Dot((double X, double Y, double Z) u, (double X, double Y, double Z) v) => u.X * v.X + u.Y * v.Y + u.Z * v.Z;
-        static double Ang((double X, double Y, double Z) u, (double X, double Y, double Z) v) => Math.Acos(Math.Clamp(Dot(u, v), -1, 1));
+        static double Ang((double X, double Y, double Z) u, (double X, double Y, double Z) v) => DetMath.Acos(Math.Clamp(Dot(u, v), -1, 1));
         p = (0, 0, 0);
         var t = Cross(Cross(a, b), Cross(c, d)); double L = Math.Sqrt(Dot(t, t));
         if (!(L > 1e-12)) return false;
@@ -316,38 +329,6 @@ public static class PathGraph
         foreach (var (wi, wj) in Walls)
             if (ArcsCross(ua, ub, Unit(Nodes[wi].Lat, Nodes[wi].Lon), Unit(Nodes[wj].Lat, Nodes[wj].Lon), out _)) return true;
         return false;
-    }
-
-    public static bool EdgeCrossesWater(int i, int j, out double pathKm) => CrossesWater(i, j, out pathKm);
-
-    public static List<string> ExplainCandidates(string name, int k)
-    {
-        var outp = new List<string>();
-        int i = Array.FindIndex(Nodes, n => n.Name == name);
-        if (i < 0) { outp.Add($"{name}: ノードに無い"); return outp; }
-        var landmassOf = new string[Nodes.Length];
-        for (int x = 0; x < Nodes.Length; x++) landmassOf[x] = Landmass.Of(Nodes[x].Lat, Nodes[x].Lon);
-        var cand = new List<(double Km, int J)>();
-        for (int j = 0; j < Nodes.Length; j++) if (j != i && Nodes[j].Kind != "barrier") cand.Add((Geo.DistanceKm(Nodes[i].Lat, Nodes[i].Lon, Nodes[j].Lat, Nodes[j].Lon), j));
-        cand.Sort((a, b) => a.Km.CompareTo(b.Km));
-        var has = new HashSet<int>();
-        foreach (var e in Edges) { if (e.A == i) has.Add(e.B); else if (e.B == i) has.Add(e.A); }
-        outp.Add($"{name}（{Nodes[i].Kind}・陸塊 {landmassOf[i]}・{Nodes[i].Lat:F2},{Nodes[i].Lon:F2}）の近傍 {k} 件：");
-        foreach (var (km, j) in cand.Take(k))
-        {
-            string why = has.Contains(j) ? "辺あり" : "";
-            if (why.Length == 0)
-            {
-                if (landmassOf[i] != landmassOf[j] && !IsthmusLinked(landmassOf[i], landmassOf[j], Nodes[i], Nodes[j])) why = $"別陸塊({landmassOf[j]})";
-                else if (CrossesBarrier(i, j)) why = "バリア点";
-                else if (CrossesWall(i, j)) why = "壁の線分";
-                else if (CrossesWater(i, j, out _)) why = "水（迂回なし）";
-                else why = "張れる（k近傍に入らず／峠の相互条件）";
-            }
-            else if (CrossesWater(i, j, out var pk) == false && pk > km + 1) why += $"（沿岸迂回 {pk:F0}km）";
-            outp.Add($"  - {Nodes[j].Name}（{Nodes[j].Kind}）{km:F0}km　{why}");
-        }
-        return outp;
     }
 
     private static bool CrossesBarrier(int i, int j)

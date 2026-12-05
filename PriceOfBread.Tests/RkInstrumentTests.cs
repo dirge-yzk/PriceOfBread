@@ -88,61 +88,6 @@ public class RkInstrumentTests
         Assert.Equal(1.0, Instruments.RulePowerReach(0), 12);
         Assert.True(Instruments.RulePowerReach(2 * n) < Instruments.RulePowerReach(n));   // 費用↑で ρ↓
         Assert.Equal(0.0, Instruments.RulePowerReach(double.NaN), 12);                   // 非有限の距離は届かない
-        Assert.Equal(1.0 / 3.0, Instruments.WarDecayReach(n, 2.0), 12);                  // 1÷(1＋2×1)
-        Assert.Equal(0.5, Instruments.WarDecayReach(n, 1.0), 12);
-        Assert.True(Instruments.WarDecayReach(2 * n, 1.0) < Instruments.WarDecayReach(n, 1.0));
-        Assert.Equal(0.0, Instruments.WarDecayReach(double.NaN, 1.0), 12);
-        Assert.Equal(0.0, Instruments.WarDecayReach(n, double.NaN), 12);
-    }
-
-    [Fact]
-    public void R7_線路の伸びた州でnoRailKmは動かずownerKmは清算の値のまま下がる()
-    {
-        try
-        {
-            var (sim, dir) = Run("reach_s", "*", 4, true);
-            var snap = Instruments.RpSnapOf(sim.Diplomacy); Assert.NotNull(snap);
-            var w = sim.Nations[0].World; var c = w.Coef;
-            int capIx = snap!.Idx[w.Regions[0]];
-            var land = new double[snap.Tc]; System.Array.Fill(land, c.LandSeaCostRatio);
-            var dst = w.Regions.Skip(1).Select(r => snap.Idx[r]).ToArray(); Assert.True(dst.Length > 0, "対照：州が無い");
-            var no0 = new double[dst.Length]; var own0 = new double[dst.Length];
-            for (int k = 0; k < dst.Length; k++)
-            {
-                var (a, o) = Instruments.ReachKm(snap, capIx, dst[k], c, land); no0[k] = a; own0[k] = o;
-                Assert.Equal(snap.Get(capIx, dst[k]), o, 12);                          // 清算の値そのもの（線路を重ねない）
-            }
-            // (1262) c129sb rk の低 4：線路 0 の対（首都も相手も RailTrack 0）では noRail＝owner＝清算が terrCost に入れた値が HorseCostOf と一致する。HorseCostOf の値の誤り（地形の費用・大河と小川の上書き）で割れる。
-            var dstRegions = w.Regions.Skip(1).ToList(); int noRailPairs = 0;
-            for (int k = 0; k < dst.Length; k++)
-            {
-                if (w.Regions[0].RailTrack > 0 || dstRegions[k].RailTrack > 0) continue;
-                Assert.Equal(own0[k], no0[k], 9);
-                noRailPairs++;
-            }
-            Assert.True(noRailPairs > 0, "対照：線路 0 の対が 1 つも無い");
-            for (int i = 0; i < snap.TerrCost.Length; i++) snap.TerrCost[i] *= 0.5;   // 線路が伸びた（terrCost が下がった）盤面
-            snap.Km = null;
-            int lowered = 0;
-            for (int k = 0; k < dst.Length; k++)
-            {
-                var (a, o) = Instruments.ReachKm(snap, capIx, dst[k], c, land);
-                Assert.Equal(no0[k], a, 12);                                           // 線路なしの距離は動かない
-                Assert.True(o <= own0[k] + 1e-9, "線路で距離が伸びた");
-                if (o < own0[k] - 1e-9) lowered++;
-            }
-            Assert.True(lowered > 0, "対照：terrCost を下げても ownerKm が動かない州が無い");
-            var h = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"reach_s{Seed}.tsv"));
-            var hd = h[0].Split('\t'); int ro = Array.IndexOf(hd, "rhoOwner"), ok = Array.IndexOf(hd, "ownerKm");
-            Assert.True(h.Length > 1, "対照：行が無い");
-            foreach (var l in h.Skip(1))
-            {
-                var x = l.Split('\t'); Assert.Equal(hd.Length, x.Length);
-                Assert.Equal(Instruments.RulePowerReach(D(x[ok])), D(x[ro]), 6);   // rhoOwner＝ownerKm の届き（線路をもう一度掛けない）
-            }
-            try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
-        }
-        finally { Reset(); }
     }
 
     [Fact]
@@ -150,9 +95,9 @@ public class RkInstrumentTests
     {
         try
         {
-            var (_, dir) = Run("nation_s,reach_s,rulepeace_s,paysale2_s", "*", 4, true);
+            var (_, dir) = Run("nation_s,rulepeace_s,paysale2_s", "*", 4, true);
             int seen = 0;
-            foreach (var t in new[] { "nation_s", "reach_s", "rulepeace_s", "paysale2_s" })
+            foreach (var t in new[] { "nation_s", "rulepeace_s", "paysale2_s" })
             {
                 var f = System.IO.Path.Combine(dir, $"{t}{Seed}.tsv");
                 if (!System.IO.File.Exists(f)) { Assert.True(t == "rulepeace_s", "表が出ない：" + t); continue; }   // 講和の表は外交を止めた盤面では出ない
@@ -161,7 +106,7 @@ public class RkInstrumentTests
                 foreach (var l in ln) Assert.Equal(hc, l.Split('\t').Length);
                 seen++;
             }
-            Assert.True(seen >= 3);
+            Assert.True(seen >= 2);
             try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
         }
         finally { Reset(); }
@@ -172,23 +117,12 @@ public class RkInstrumentTests
     {
         try
         {
-            long s0 = Instruments.RpSnapCount, t0 = Instruments.RpTableCount, r0 = Instruments.ReachRowCount;
+            long s0 = Instruments.RpSnapCount, t0 = Instruments.RpTableCount;
             Run(null, null, 4, false);
-            Assert.Equal(s0, Instruments.RpSnapCount); Assert.Equal(t0, Instruments.RpTableCount); Assert.Equal(r0, Instruments.ReachRowCount);
-            var (_, dir) = Run("reach_s", "*", 4, true);
+            Assert.Equal(s0, Instruments.RpSnapCount); Assert.Equal(t0, Instruments.RpTableCount);
+            var (_, dir) = Run("rulepower_s", "*", 4, true);
             Assert.True(Instruments.RpSnapCount > s0, "対照：入れた時に複写が増えない");
-            Assert.True(Instruments.ReachRowCount > r0, "対照：入れた時に届きの行が増えない");
-            var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"reach_s{Seed}.tsv"));
-            var h = lines[0].Split('\t'); Assert.Equal(Instruments.ReachHeaderText.Split('\t'), h);
-            int rn = Array.IndexOf(h, "rhoNoRail"), ro = Array.IndexOf(h, "rhoOwner");
-            int n = 0;
-            foreach (var l in lines.Skip(1))
-            {
-                var c = l.Split('\t'); double a = D(c[rn]), b = D(c[ro]);
-                Assert.True(a >= 0 && a <= 1 && b >= 0 && b <= 1, l);
-                n++;
-            }
-            Assert.True(n > 0, "対照：行が無い");
+            Assert.True(Instruments.RpTableCount > t0, "対照：入れた時に表の仕事が増えない");
             try { System.IO.Directory.Delete(dir, true); } catch (System.IO.IOException) { }
         }
         finally { Reset(); }

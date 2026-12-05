@@ -152,7 +152,7 @@ public class FiscalTests
     private static World QuietBritain()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        sim.Run(1);
+        double fs = sim.World.Coef.FactorySlots; sim.World.Coef.FactorySlots = 0; sim.Run(1); sim.World.Coef.FactorySlots = fs;   // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝盤面を作る四半期を旧の割り当て（旗 0）で回し、旗を戻す（旗 1 では助走なしの置きで最初の月の頭数が席に凍り、GDP と食が細る＝この試験の前提が崩れる）
         var w = sim.World;
         w.TaxRate = new Share(0); w.PollTax = 0; w.LandTax = 0; w.ProgressiveTax = 0;   // 歳入0＝汚職の漏れも0
         w.SocialSecurity = 0; w.Pension = ReformLevel.None;                    // 福祉・年金（借入スタックの出費上限に依存＝双子で食い違う）を止める
@@ -480,18 +480,24 @@ public class FiscalTests
     }
 
     [Fact]
-    public void 国債台帳_台帳導入前のセーブは読込時に起票される()
+    public void 国債台帳_同じ版のセーブの往復で保有が保たれ台帳が閉じている()
     {
+        // (1322) 旧の番人〈台帳導入前のセーブは読込時に起票される〉を、作者の裁定〈セーブ互換は設計思想ではない・同じ版の往復だけ〉で、同じ版の往復の番人へ書き換えた（★(743) の ①〜④ でも ★(866) の Theory 化でもない）。
         var sim1 = new MultiNationSim([OpeningFixture.Named("イギリス"), OpeningFixture.Named("フランス")], 1789, _ => new NullAgent());   // ★(332) 開幕の国債を絶対額で持つ盤面
         var fr1 = sim1.Nations[1].World;
         Assert.True(fr1.GovDebt.Value > 0, "前提が崩れた：仏に初期国債がない");
-        foreach (var r in fr1.Regions) foreach (var p in r.Pops) p.BondHoldings = new MoneyStock(0);   // 台帳導入前のセーブ（保有は既定値0で読まれる）を模す
+        double held1 = HeldOf(fr1);
+        Assert.True(held1 > 0, "前提が崩れた：仏の国内債に持ち主が起票されていない");
+        var perPop1 = fr1.Regions.SelectMany(r => r.Pops).Select(p => p.BondHoldings.Value).ToArray();
         using var ms = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms);
         ms.Position = 0;
         var sim2 = SaveGame.Load(ms);
         var fr2 = sim2.Nations[1].World;
-        Assert.True(HeldOf(fr2) > 0, "旧セーブの国内債に持ち主が起票されていない");
+        var perPop2 = fr2.Regions.SelectMany(r => r.Pops).Select(p => p.BondHoldings.Value).ToArray();
+        Assert.Equal(perPop1.Length, perPop2.Length);
+        for (int i = 0; i < perPop1.Length; i++) Assert.Equal(perPop1[i], perPop2[i]);   // 保有は POP ごとに保存される＝読込で起票し直さない
+        Assert.Equal(held1, HeldOf(fr2));
         new BondLedger().Check(fr2);
         new BondLedger().Check(sim2.Nations[0].World);
         sim2.StepQuarter();   // 読み込んだ世界が月次の検査を通って進む（セーブ破れでない）
@@ -608,17 +614,16 @@ public class FiscalTests
     //   ②配当と逃避の払いが投資家で足りないと全POPから取った（流入は投資家へだけ入る＝分子と分母の非対称）＝受け皿の大衆の貨幣が国外へ抜けた。
     // =====================================================================================================
 
-    [Theory]
-    [InlineData(0.0)]   // 旗 CapitalCouponUnpaidWriteDown 0＝2026-09-27 の規則 C のまま（払えない配当は積まない＝負債の減りは逃避の額ちょうど）
-    [InlineData(1.0)]   // ★(819) c65fl：規則 C の拡張（払えない利札も不履行＝払えなかった利札の分だけ請求権を落とす）＝負債の減り＝逃避＋min(未払いの利札, 残りの外資の負債)
-    public void 外資の配当と逃避は投資家までしか払わない_払えない逃避は債権ごと消える(double writeDown)
+    // ★(819) c65fl：規則 C の拡張（払えない利札も不履行＝払えなかった利札の分だけ請求権を落とす）＝負債の減り＝逃避＋min(未払いの利札, 残りの外資の負債)
+    [Fact]
+    public void 外資の配当と逃避は投資家までしか払わない_払えない逃避は債権ごと消える()
     {
         // 外資の流入・逃避の受け皿・新規の資本移動は、どれも投資家の貯蓄へだけ入る（GiveGold の toInvestors）。流出も投資家まで＝
         // 投資家が尽きても農民・労働者の貯蓄は国外へ出ない。
         // ★2026-09-27（C）：払えない逃避は不履行＝債権ごと消える（受入国の負債と持ち主の対外資産が同じ額だけ減る・貨幣は払えた額しか動かない）。
         //   旧＝負債は払えた額しか減らず、払えなかった元本が毎四半期もう一度の逃避と配当を請求され続けた。払えない配当は積まない（同じ規則）。
         // 国際金融の外資以外の流れ（新規の資本移動・国内資本の逃避・外債の元利）を止め、仏の外資の負債を投資家の貯蓄の千倍にする（持ち主は英）。
-        var coef = new Coefficients { CapitalDividendFromHostRent = 0, CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0), CapitalCouponUnpaidWriteDown = writeDown };   // ★(801) 旗 0 を明示（この試験は旧の形の払い＝率×外資の負債を確かめる）。外債の元利は構築直後で空（新規の起債も利払いも無い）
+        var coef = new Coefficients { CapitalDividendFromHostRent = 0, CapitalDemandScale = 0, CapitalDomesticFlightRatePerQuarter = new RatePerQuarter(0) };   // ★(801) 旗 0 を明示（この試験は旧の形の払い＝率×外資の負債を確かめる）。外債の元利は構築直後で空（新規の起債も利払いも無い）
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France(), NationConfig.Prussia()], 1789, _ => new NullAgent(), coef) { DiplomacyFrozen = true };
         var br = sim.Nations[0].World; var fr = sim.Nations[1].World; var pr = sim.Nations[2].World;
         var all = new[] { br, fr, pr };
@@ -650,10 +655,10 @@ public class FiscalTests
         //     払えない配当は積まない＝負債の減りは逃避の額ちょうど。持ち主の対外資産も同じ額だけ減る（請求権の両側を同時に）。
         double flight = Math.Min(fci0, fci0 * coef.CapitalFlightRatePerQuarter.Value * (1.0 - fr.CreditRating)), tolC = 1e-9 * Math.Max(1.0, fci0);
         Assert.True(flight > 2 * paid, $"前提が崩れた：逃避 {flight} の大半が払える（払えた額 {paid}）");
-        // ★(819) c65fl 旗 1（規則 C の拡張）：逃避だけで投資家が払い切る（上の前提）＝利札は 1 も払えない＝未払いの利札＝率×逃避の後の外資の負債（試験が係数から書く・エンジンの局所の値を読まない）。
-        //   その分だけ請求権も落ちる（外資の負債で頭打ち）。旗 0 は落とさない＝期待は逃避の額ちょうど（旧の等式のまま）。
-        double unpaidCoupon = writeDown > 0 ? Math.Min((fci0 - flight) * coef.CapitalDividendRatePerQuarter.Value, fci0 - flight) : 0.0;
-        if (writeDown > 0) Assert.True(unpaidCoupon > 1e6 * tolC, $"前提が崩れた：未払いの利札 {unpaidCoupon} が許しの幅 {tolC} に埋もれる（落とさない実装が通る）");
+        // ★(819) c65fl（規則 C の拡張）：逃避だけで投資家が払い切る（上の前提）＝利札は 1 も払えない＝未払いの利札＝率×逃避の後の外資の負債（試験が係数から書く・エンジンの局所の値を読まない）。
+        //   その分だけ請求権も落ちる（外資の負債で頭打ち）。落とさない旧の道（期待＝逃避の額ちょうど）は (1517) で旗ごと消えた。
+        double unpaidCoupon = Math.Min((fci0 - flight) * coef.CapitalDividendRatePerQuarter.Value, fci0 - flight);
+        Assert.True(unpaidCoupon > 1e6 * tolC, $"前提が崩れた：未払いの利札 {unpaidCoupon} が許しの幅 {tolC} に埋もれる（落とさない実装が通る）");
         double expectDrop = flight + unpaidCoupon;
         Assert.True(Math.Abs(fci0 - fr.ForeignCapitalIn.Value - expectDrop) <= tolC, $"仏の負債の減り {fci0 - fr.ForeignCapitalIn.Value} ≠ 逃避の額 {flight}＋未払いの利札の落とし {unpaidCoupon}（払えなかった元本が債権のまま残る／未払いの配当が積まれた／落としの額の誤り）");
         double dFci = 0, dCa = 0;
@@ -887,7 +892,8 @@ public class FiscalTests
         {
             var w = Board(years, false);
             w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝基礎金利÷国債の金利＝0.5
-            Credit.Step(w, w.Coef, (w.NominalGdpPerMonth.Value, 1.0));
+            // 月の写しの 2 つ目＝不穏 0 の値：旗 SatReadersToDiscontent 1 は D̄＝0・旗 0 は満足度 1（(1398) c149sd：組の意味が旗で替わる＝旧は満足度 1 を固定していた）
+            Credit.Step(w, w.Coef, (w.NominalGdpPerMonth.Value, w.Coef.SatReadersToDiscontent > 0 ? 0.0 : 1.0));
             return w.Bank!.Confidence;
         }
         var c = new Coefficients();

@@ -1,0 +1,50 @@
+# (1504) c165zd の記録：rb2・dm・zr の残りの字・台帳の引けない錨の取り直し・an2_stop と s16_stats の〈列なし〉
+# 基点 eadf860bc・枝 c165zd・木 D:/PoB_work/wt_c165zd・書いたモデル Fable 5.2・2026-12-01・事前登録 measurements/m1504_20261201_prereg_zd.txt（最初のコミット 7706664e3）
+
+[結果] できた。道具の線（注と docs と台本だけ）。恒等の判定は合流の腕 Z（宣言 --tests-delta 0・他の旗は無し）。
+
+[コミット]（項ごと）
+- 7706664e3 事前登録
+- 8432dd10b 項 1：概要 :2978〜:2979 の郷勇の節を今の式（Politics.cs:663・思想の距離だけ）へ・docs/history/Coefficients.p09_kingship_tax.cs.md の末尾に LoyalistHeresyBoost の削除の節
+- 3fe5a7aab 項 2：台帳 S16-20・S16-23・S16-24・S16-36 の変異の字（行は消さない・12 列のまま）
+- 8a002081d 項 3：台帳の錨の取り直し（scripts/instruments/c165zd/reanchor165.py）
+- 03c3d95e1 項 4：an2_stop.py・s16_stats.py の〈列なし〉
+- 項 5：この記録
+
+[計画との外れ]
+- InstrumentsDiscontent.cs の頭の注は触っていない。eadf860bc の SimCore に MutationCohesionGate と〈変異〉の字は InstrumentsDiscontent.cs に 0 件（(1498) c164dm が消した後）＝直す字が無い。docs/history/InstrumentsDiscontent.cs.md も触っていない（:22 は履歴の逐語の写し・:32 は (1500) の合流が今の形を書いた行）。＝.cs の差は 0 ファイル。
+- 台帳 S16-23 は字だけでなく判定も変えた：〈働く〉→〈働かない〉。変異の引き金の読み手（旧 Factions.cs:50）が消え、拒否の累計 Rejections の読み手は Politics.cs:501 の怨嗟の項だけで、重み RevoltGrievanceWeight の既定が 0.0（DormantZeroFields の休眠の器）。AI の読み（ソースだけ・確証なし＝合流と作者のセッションが読み直せる）。最後に確かめたコミットを eadf860bc、12 列目を〈残す〉にした。
+- 引けない錨の出発の数は 2309 でなく 2325（(1500) の合流でずれた分）。項 2 の後は 2319。
+
+[項 3：錨の取り直し]（r900/ledger_check.py . HEAD で数えた・前 lc_before.txt・後 lc_after.txt）
+- 錨 2927 本のうち引けない錨：2319 → 224。動かした錨 2095 本（行は 1137 行）。
+- 写し方（measurements/m1504_20261201/reanchor165.tsv・1 行＝1 本）：写した 1805（git diff の塊の外＝同じ中身の行）・部品へ写した 194（Coefficients.cs→部品）・近くへ写した 58（±80 行で名を含む一番近い行）・同じ字の行へ写した 38。
+- 動かさなかった 224 本：写せない 182（旧の木では引けるが今の木に写す先が無い＝消えた式や名）・どの木でも引けない 16・形が違う 25・ファイルが木に無い 1。
+- 旧の木の候補 151 本（台帳を触ったコミット 109＋〈最後に確かめたコミット〉の列）。錨ごとに、その錨が引ける一番新しい木を旧の木にした。
+- 行の数 1606・12 列・錨の列の外の差 0 行（台本の数え）。名は変えていない。
+- 限り：〈近くへ写した〉58 本と、短い名（同じファイルに何度も出る名）の錨は、別の出現の行を指しうる（目では確かめていない）。ledger_check の門 1 は 224 本でまだ落ちる＝門にしていない。残りの 224 本は行ごとに読んで錨を書き直すか〈—〉にする仕事（系統は S15 28・S24 17・S09 16・S23 13・S12 13 ほか）。
+- 合流の後：他の線（BilateralMarket.cs・Military.cs・World.cs ほか）で行がずれたら、同じ台本を合流の木で回し直せる（`python -X utf8 scripts/instruments/c165zd/reanchor165.py <repo> HEAD docs/機能の台帳.md <出力> <記録.tsv>`・約 2 分）。
+
+[項 4：〈列なし〉]（measurements/m1504_20261201/colnone_diff.txt）
+- 旧の生 E:/PoB_work/keep_1487/n1（列つき）：前と後の出力は全行一致（an2_stop 19 行・s16_stats 17 行）。
+- 新しい生 D:/PoB_work/keep_1500/base_ins（列なし）：差は〈列なし〉の字の行だけ（an2_stop 4 行＝≧0.3 の居る行と変異 max が A・B の 2 回・s16_stats 1 行＝q_mutated>0）。
+- 行が 1 本も無い生では前と同じ 0（列の有無が読めない）。生は読んだだけ。
+
+[確かめ]
+- .cs の git diff（eadf860bc..HEAD）：0 ファイル＝コメントと空の行を除いた残り 0 行。SimCore・App・Display・Runner・Tests の差 0 行。
+- ビルド（PriceOfBread.Tests・Release・隔離 D:/PoB_work/c165zd_work/art）：エラー 0。
+- 走査の番人（pob_filter scan・12 クラス）：合格 284・失敗 0・スキップ 0（6 分 46 秒・木は 8a002081d＋項 4 の作業ツリー＝03c3d95e1 と同じ中身）。measurements/m1504_20261201/scan.txt。
+- フルスイート・ident・腕は回していない（事前登録 [1]）。足した試験 0・突然変異 無し・テストの数の差 0・走査の番人の書き換え 0 件（予言どおり）。
+- 重い仕事の枠：ビルドと走査の束を起こした時、heavy_c165cg.run・heavy_c165sf.run が立っていた。束は重い仕事に数えずに起こした（枠の印は立てていない）。
+
+[申し送り]（持ち主の外＝触っていない）
+- docs/ゲーム概要と実装機能.md :2917〜:2930（〈国内勢力の永続化と変異〉〈要求を拒み続けると変異の引き金〉の節の文と変数の行）＝変異が消えた後の形へ。
+- Coefficients.p09_kingship_tax.cs:41 の注〈変異ロールと同じ飽和の書き方〉と、係数の名 FactionRejectionMutation（Coefficients.p10_ai_silver_overrides.cs:28）＝改名は恒等の線。
+- 台帳の引けない錨の残り 224 本。
+- Runner の Program.cs を指す台帳の錨（S09-38・S09-39 の transportdump ほか）は引けないまま＝〈次の波〉5 の束。
+
+[数]
+- 増えた行と減った行（eadf860bc..HEAD・この記録の前）：docs 1146＋／1143−（台帳 1141／1141）・scripts 185＋／6−・measurements は記録だけ。
+- 作ったフォルダ：D:/PoB_work/wt_c165zd・D:/PoB_work/c165zd_work（終わりに消す）。
+- 腕の枠で待った時間 0 秒。前面の待ち（waitmark）4 回。覗いた回数 0。hook に止められた回数 0。
+- 使い捨ての台本の写し：measurements/m1504_20261201/rows165.py（項 2 の欄の直し）。

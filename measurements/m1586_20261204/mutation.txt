@@ -1,0 +1,5 @@
+(1586) c180fm fslot_s の突然変異（使い捨てではなく作業木で書き換えて git checkout で戻した・結果は dotnet test --filter InstrumentsFslotTests）
+元の木：4 本 合格 0 失敗
+μ1 netMean に gross を書く（(gross-hurdle)/months → gross/months）：赤 2（T1_T2・T5）
+μ2 Wants の門を外す（FslotTerms・FslotPaid の先頭の 2 行を削除）：赤 1（T4）
+μ3 slotsIfPlaced の l を実効の l に替える（模擬＝l を 0.5 倍して使う）：赤 1（T3）

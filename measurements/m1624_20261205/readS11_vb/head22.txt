@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\PoB_work\wt_m1624\scripts\instruments\c188vb\head22.py", line 52, in <module>
+    per = [seed(ins, s) for s in range(sb, se + 1)]
+           ^^^^^^^^^^^^
+  File "D:\PoB_work\wt_m1624\scripts\instruments\c188vb\head22.py", line 27, in seed
+    cf = firstq(f'{ins}/consf_s{s}.tsv', fcf, CF)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\PoB_work\wt_m1624\scripts\instruments\c188vb\head22.py", line 11, in firstq
+    with open(path, encoding='utf-8', newline='') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'E:/PoB_work/m1624s_work/out_m1624s_10_s11/ins/consf_s11.tsv'

@@ -1,0 +1,10 @@
+事前登録 (1636) c191zh 道具：0 の㊳（注とコメントだけではなく docs だけの線＝台帳の 2 行）
+[1] 恒等の線ではなく道具の線。ソースは 0 行。予言 0（SimCore・Tests・App・Display・Runner の差分 0 行）。
+[2] 触る物：docs/機能の台帳.md の S22-H039・S22-H041 の 2 行の錨の列と読み手の列だけ。判定と理由の列は変えない。
+    錨 H039＝FiscalTables.cs:281:貸出金利;FiscalTables.cs:250:LoanRateVisible
+    錨 H041＝FiscalTables.cs:283:家計債務;FiscalTables.cs:282:損失の負債化の累計;FiscalTables.cs:252:HouseholdLoanVisible
+    読み手＝どちらも FiscalTables.cs。消す物なし。他の線との重なり＝fd・ev は台帳の別の行（S06・自分の行）で重ならない。
+[3] 足す試験なし（ソースなし）。番人の点検・書き換え件数の予言＝0。
+[4] 腕 Z は不要（docs だけ）。合流の ⓪ で見る。
+[5] 合否＝scripts/instruments/c171zb/ledger_gate.py を直した台帳と 66e2cde5c の木で回し、門 6 が通る・他の門（1・1b・1c・2・4・5・7・8・9）が落ちない。
+    記録の側（S04-P04・P05 ほか）は触らない（確かめた系統の外）。

@@ -10,7 +10,12 @@ MultiNationSim.cs	double paidCap = InternationalMarket.PaySales((w, [ip]), r, Ca
 MultiNationSim.cs	double paidState = InternationalMarket.PaySales((w, null), r, Catalog.LaborId, cState, w, TreasuryCat.OtherOut);	港の建設の工賃・国家ルート(国庫→労働の持分・PaySales)	
 Simulation.cs	double paid = InternationalMarket.PaySales((null, null), r, metal, want - impPart, World, minted: true);	造幣の床の金属の買い入れ(造幣局→生産者の持分・PaySales)	
 Transport.cs	InternationalMarket.Procure(w, r, fuelG, want, buyer);	汽船の燃料の買い付け(商人→生産者の持分・Procure)	
-Transport.cs	double buy = InternationalMarket.Procure(w, r, gi, want, investor);	船と線路の買い付け(投資家→生産者の持分・Procure)	
+Transport.cs	double buy = InternationalMarket.Procure(w, r, gi, want, investor);	船と線路の買い付け(投資家→生産者の持分・Procure)	(1489) ここへ届くのは船と RailByRegion 0 の線路だけ（州の線路は下の〈線路の対の買い付け〉の行）
+# ★(1477) c160tw：(1407) の国の中の買いと (1473) の対の買いの呼び（鍵が無かった＝flow_s の経路が名前なしで出ていた）
+Transport.cs	if (req > 1e-9) { m.LastDemand += want - req; buy = InternationalMarket.Procure(w, r, gi, req, investor); }	線路の対の買い付け・州の在庫(投資家→生産者の持分・Procure)	(1473) BuyPaired
+Transport.cs	double got = InternationalMarket.Procure(w, src, gi, take, investor);	線路の国の中の買い付け・他の州の在庫(投資家→売り手の州の生産者の持分・Procure)	(1407) ProcureNationalFrom
+Transport.cs	World.Transfer((w, [investor]), (w, srcInv, null), toSrcRail, income: true);	線路の国の中の買い付けの運賃・売り手の州の鉄道の分(投資家→売り手の州の投資家)	(1407)
+Transport.cs	World.Transfer((w, [investor]), (w, carriers, null), rest, income: true);	線路の国の中の買い付けの運賃・残り(投資家→国の商人)	(1407)
 BilateralMarket.cs	comm = World.Transfer((null, null), (wS, [merchComm], null), revX[t] * c.MerchantTradeMargin.Value, TreasuryCat.OtherIn, income: true);	商人の交易マージン(世界の外→商人)	
 BilateralMarket.cs	World.Transfer((null, null), (nations[i].World, shipOwners[i], null), amt, TreasuryCat.OtherIn, income: true);	船主の運賃(世界の外→船主)	
 BilateralMarket.cs	if (portRecv[t] > 0 && portOwner[t] is { } po) World.Transfer((null, null), (nations[tr[t].nation].World, [po], null), portRecv[t], TreasuryCat.OtherIn, income: true);	港の所有者の収入(世界の外→港主)	
@@ -23,7 +28,7 @@ BilateralMarket.cs	World.Transfer((nations[k.U].World, null), (nations[k.O].Worl
 # ★(271) TakeGold(:306)／GiveGold(:312〜) も呼び手の位置を Transfer へ渡す＝旧の3行(306・317・318)は4つの機構が潰れていた。呼び手ごとに名前を付けた（位置は (271) の木）
 CapitalMarket.cs	double got = TakeGold(w[i], want);	国内資本の逃避(投資家→国境の外・不信の国だけ)	
 CapitalMarket.cs	GiveGold(w[h], k);	国内資本の逃避の受け皿(国境の外→受け皿国の投資家)	
-CapitalMarket.cs	if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); flightTotal += flight * e[i]; }	外資の逃避(受け入れ国の投資家→国境の外)	
+CapitalMarket.cs	if (flight > 1e-9) { taken[i] += TakeGold(w[i], flight); w[i].ForeignCapitalIn -= new MoneyStock(flight); }	外資の逃避(受け入れ国の投資家→国境の外)	
 CapitalMarket.cs	double divPaid0 = 0; if (div > 1e-9) { divPaid0 = TakeGold(w[i], div); taken[i] += divPaid0; } if (Instruments.On) Instruments.DivhostRecord(nations, i, e[i], divFci0, divSav0, div, divPaid0);	外資への配当(受け入れ国の投資家→国境の外)	
 CapitalMarket.cs	GiveGold(w[i], k);	外資の逃避と配当の還流(国境の外→債権国の投資家)	
 CapitalMarket.cs	if (taken[i] > 0) GiveGold(w[i], taken[i]);	還流の返金(対外保有が無い期＝抜いた国の投資家へ)	
@@ -40,7 +45,6 @@ Credit.cs	if (paid > 0) World.Transfer((w, borrower is not null ? [borrower] : p
 Credit.cs	if (capitalized > 0) World.Transfer((null, null), (w, pops, weights), capitalized, outside: World.Outside.Credit);	銀行利潤の繰り入れ(新規与信→預金者)	
 Bank.cs	? World.Transfer((null, null), (w, [p], [1.0]), amount, outside: World.Outside.HouseholdCredit)	家計の与信・貸し(銀行→POP)	
 Bank.cs	: -World.Transfer((w, [p]), (null, null, null), -amount, outside: World.Outside.HouseholdCredit);	家計の与信・返済(POP→銀行)	
-Diplomacy.cs	World.Transfer((vw, merchants), (rw, captors, null), prizeRaw, TreasuryCat.OtherIn, income: true, outside: World.Outside.Border);	通商破壊の拿捕品(商人→拿捕した側)	
 Fiscal.cs	double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);	封建貢租(納税者→貴族)	
 Fiscal.cs	revenue = World.Transfer((w, taxPayers), (w, null, null), revenue, TreasuryCat.Tax, fromWeights: taxClaim);	税(納税者→国庫)	
 Fiscal.cs	if (clergy is not null && titheCollected > 0) titheCollected = World.Transfer((w, tithePayers), (w, clergy, null), titheCollected, income: true, fromWeights: titheClaim);	十分の一税(大衆→聖職者)	
@@ -53,7 +57,6 @@ Fiscal.cs	World.Transfer((w, null), (w, masses, null), welfareCost, TreasuryCat.
 Fiscal.cs	World.Transfer((w, null), (w, elderly, elderW), reached, TreasuryCat.Pension);	年金(国庫→高齢者)	
 Fiscal.cs	domesticMoved = World.Transfer((w, capitalists), (w, null, null), domesticPortion, TreasuryCat.Borrow, taken: paid);	国債の国内購入(資本家→国庫)	
 Fiscal.cs	World.Transfer((null, null), (w, null, null), foreignPortion, TreasuryCat.Borrow);	国債の海外購入	
-MultiNationSim.cs	World.Transfer((w, merchants), (w, merchants, exposure), _coef.InsurancePayoutFrac.Value * throughput * risk);	海上保険の保険金(商人→被害の商人)	
 MultiNationSim.cs	dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);	招聘の支度金(国庫→到着した人)	
 MultiNationSim.cs	double k = World.Transfer((lw, lenders[li]), (null, null, null), oweGold * (heldBy[li] / lendTotal) / lw.FxRate);	外国債務の返済(貸し手のPOP→国境の外)	
 Politics.cs	if (seizedPops is not null) World.Transfer((w, seizedPops), (w, masses, null), confiscated, TreasuryCat.OtherIn, fromWeights: seizedAmt);	革命の没収(没収された側→大衆)	

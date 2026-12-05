@@ -1,0 +1,16 @@
+# ㉑ 探針：MultiNationTests の SharedWorld と同じ盤面（WorldData.Nations()・種 1789・UtilityAgent）。before＝開幕の植民地の総数・after＝その四半期目の総数。植民地は 668 四半期目まで 110 のまま・独立・昇格・吸収は 0（植民地の保存の式は空で通る）。regionOwnerChanged＝開幕から持ち主の国が替わった本国格の州の数。
+before=110
+Q20 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=1 州移転=0 割譲=0 開戦=4
+Q40 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=7 州移転=6 割譲=0 開戦=39
+Q60 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=8 州移転=8 割譲=0 開戦=76
+Q80 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=8 州移転=8 割譲=0 開戦=99
+Q100 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=17 州移転=17 割譲=0 開戦=115
+Q120 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=23 州移転=24 割譲=0 開戦=135
+Q160 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=24 州移転=25 割譲=0 開戦=139
+Q200 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=26 州移転=27 割譲=0 開戦=148
+# 同じ盤面の別の走行（同じ種・決定論）300〜668 四半期
+before=110
+Q300 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=30 州移転=33 割譲=0 開戦=188
+Q400 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=55 州移転=60 割譲=0 開戦=309
+Q500 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=86 州移転=80 割譲=0 開戦=402
+Q668 after=110 indep=0 promotedLog=0 promoted=0 absorbed=0 regionOwnerChanged=93 州移転=94 割譲=0 開戦=475

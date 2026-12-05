@@ -20,7 +20,7 @@ namespace PriceOfBread.Tests;
 public class UnitTypeTests
 {
     /// <summary>専用の値型の一覧（新しい型を足したらここへ。Units.cs の型と一致することを下で確かめる）。</summary>
-    private static readonly Type[] UnitTypes = [typeof(RatePerYear), typeof(RatePerMonth), typeof(RatePerQuarter), typeof(MoneyPerMonth), typeof(MoneyPerYear), typeof(MoneyStock), typeof(RealGdpPerMonth), typeof(Share), typeof(RatioToGdpYear)];
+    private static readonly Type[] UnitTypes = [typeof(RatePerYear), typeof(RatePerMonth), typeof(RatePerQuarter), typeof(MoneyPerMonth), typeof(MoneyPerYear), typeof(MoneyStock), typeof(RealGdpPerMonth), typeof(Share), typeof(RatioToGdpYear), typeof(FractionPerMonth), typeof(FractionPerQuarter)];
 
     [Fact]
     public void 型の一覧は宣言された専用の値型の全部である()
@@ -89,6 +89,38 @@ public class UnitTypeTests
         Assert.NotNull(typeof(Calendar).GetMethod("PerQuarterToPerMonth", [typeof(RatePerQuarter)]));
     }
 
+    /// <summary>(1363) 期間あたりの割合の型：同じ周期の入口は宣言のビットのまま・違う周期は累乗で換算（流れの率の割り算とは別）。
+    /// ⚠突然変異：M1 FractionPerMonthToPerQuarter を割り算（×3）にして累乗の検査が赤。M2 FromQuarter の中で月を経由して戻して（FractionPerQuarter.FromQuarter を FromMonth(FractionPerMonth.FromQuarter(x))）ビットの検査が赤。
+    /// M3 Calendar の外に型をまたぐ換算を足して「型をまたぐ換算はCalendarの中にしか無い」が赤。</summary>
+    [Fact]
+    public void 期間あたりの割合は同じ周期なら宣言のビットを返し違う周期は累乗で換算する()
+    {
+        double[] xs = [0.0, 0.008, 0.015, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.30, 0.34, 1.0 / 3.0, 0.5, 1.0];
+        foreach (var x in xs)
+        {
+            Assert.Equal(BitConverter.DoubleToInt64Bits(x), BitConverter.DoubleToInt64Bits(FractionPerQuarter.FromQuarter(x).Value));
+            Assert.Equal(BitConverter.DoubleToInt64Bits(x), BitConverter.DoubleToInt64Bits(FractionPerMonth.FromMonth(x).Value));
+            // 違う周期＝累乗：3 か月続けて同じ割合で動かすと 1 四半期の割合になる（流れの率なら x/3 だが、割合は 1−(1−x)^3）
+            double q = FractionPerQuarter.FromMonth(x).Value;
+            Assert.Equal(1.0 - (1.0 - x) * (1.0 - x) * (1.0 - x), q, 12);
+            double m = FractionPerMonth.FromQuarter(x).Value;
+            Assert.Equal((1.0 - m) * (1.0 - m) * (1.0 - m), 1.0 - x, 12);
+            if (x is > 0 and < 1) { Assert.NotEqual(x / 3.0, m, 9); Assert.NotEqual(x * 3.0, q, 9); }
+        }
+        // 宣言の表：係数の宣言の既定値＝入口へ渡した数のビット（月の係数は月で・四半期の係数は四半期で読む）
+        var c = new Coefficients();
+        Assert.Equal(BitConverter.DoubleToInt64Bits(0.30), BitConverter.DoubleToInt64Bits(c.MilitancySpeed.Value));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(0.15), BitConverter.DoubleToInt64Bits(c.WomenRightsFollowSpeed.Value));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(0.25), BitConverter.DoubleToInt64Bits(c.FillInertia.Value));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(0.008), BitConverter.DoubleToInt64Bits(c.PortDecay.Value));
+        // 読みの形：寄る・残る・埋める分が double の式とビットで同じ
+        double k = 0.30, x0 = 0.123456789, t0 = 0.9;
+        Assert.Equal(BitConverter.DoubleToInt64Bits(x0 + k * (t0 - x0)), BitConverter.DoubleToInt64Bits(PoliticalQuantities.Toward(x0, t0, FractionPerQuarter.FromQuarter(k))));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(x0 + k * (t0 - x0)), BitConverter.DoubleToInt64Bits(PoliticalQuantities.Toward(x0, t0, FractionPerMonth.FromMonth(k))));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(x0 * (1.0 - k)), BitConverter.DoubleToInt64Bits(FractionPerQuarter.FromQuarter(k).Remaining(x0)));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(k * (t0 - x0)), BitConverter.DoubleToInt64Bits(FractionPerMonth.FromMonth(k).Close(t0 - x0)));
+    }
+
     /// <summary>量の宣言と型の表（double に戻したら赤）。World のプロパティ・Coefficients のフィールド。</summary>
     private static readonly (Type Owner, string Member, Type Expect)[] Declared =
     [
@@ -101,7 +133,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "OpulenceSpendRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRolloverFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "BondRepayFracPerMonth", typeof(RatePerMonth)),
-        (typeof(Coefficients), "PrizeMoneyRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "SubsidyDependenceRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "SoldierMigrationRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "MintFloorBuyRatePerMonth", typeof(RatePerMonth)),
@@ -198,7 +229,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "GreatPowerScoreFraction", typeof(Share)),
         (typeof(Coefficients), "MinorPowerScoreFraction", typeof(Share)),
         (typeof(Coefficients), "ReparationGdpFraction", typeof(Share)),
-        (typeof(Coefficients), "PrizeCargoShare", typeof(Share)),
         (typeof(Coefficients), "WarExhaustionRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "WarCasualtyRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "WarCasualtyCapPerMonth", typeof(RatePerMonth)),
@@ -259,7 +289,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CatchupFractionAdvanced", typeof(Share)),
         (typeof(Coefficients), "TransitTollShare", typeof(Share)),
         (typeof(Coefficients), "RevoltSuppressDeadFrac", typeof(Share)),
-        (typeof(Coefficients), "InsurancePayoutFrac", typeof(Share)),
         (typeof(Coefficients), "RecruitMaxFracOfSource", typeof(RatePerQuarter)),   // ★(344) 1四半期に1国から抜ける上限
         // ★(344) 反証役 y9〔v〕低＝`StockpileOtherFrac`（優先財の重み 1.0 に対する相対の重み＝倍率）は double へ戻した（(343) の分類〈倍率は移さない〉に合わせる）
         (typeof(Coefficients), "SerfCashShareFloor", typeof(Share)),
@@ -268,7 +297,7 @@ public class UnitTypeTests
         (typeof(Coefficients), "PlantationRentShare", typeof(Share)),
         // ★(355) 割合の型の残り その10＝EconomyStep を読み手に持つ物（アヘンの線が済んだので）と、閾値・上限・取り分・床の係数 21 本（Share 20・RatePerMonth 1〔IndInvestmentFrac＝毎月の予算が貯蓄の在庫に掛かる月率〕）。
         (typeof(Coefficients), "ReignitionDemandFrac", typeof(Share)),
-        (typeof(Coefficients), "IndInvestmentFrac", typeof(RatePerMonth)),
+        (typeof(Coefficients), "IndInvestmentFrac", typeof(FractionPerMonth)),   // (1392) B05：残りの割合（1−x）に使う＝月あたりの割合の型（Remaining を持つ）へ
         (typeof(Coefficients), "FactoryMaterialFrac", typeof(Share)),
         (typeof(Coefficients), "ResearcherFrac", typeof(Share)),
         (typeof(Coefficients), "NationalizationStateShare", typeof(Share)),
@@ -282,11 +311,23 @@ public class UnitTypeTests
         (typeof(Coefficients), "EpidemicSeverity", typeof(Share)),
         (typeof(Coefficients), "SmugglingMax", typeof(Share)),
         (typeof(Coefficients), "WartimeUpkeepFloor", typeof(Share)),
-        (typeof(Coefficients), "HegemonRestraintFloor", typeof(Share)),
         (typeof(Coefficients), "FactionMergeCohesionGain", typeof(Share)),
         (typeof(Coefficients), "CanalInvestReturns", typeof(Share)),
         (typeof(Coefficients), "ModernizationToRecruit", typeof(Share)),
         (typeof(Coefficients), "MerchantTradeMargin", typeof(Share)),
+        // (1363) 期間あたりの割合（累乗で換算）の型：宣言した周期のまま読む速さ・減衰・平滑の係数。流れの率（RatePer*）は割り算で換算する別の型。
+        (typeof(Coefficients), "MilitancySpeed", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "GdpPeakDecay", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "ExchangeRateSpeed", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "TradeValueSmoothing", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "MonetaryTrendSpeed", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "GdpTrendSmoothing", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "ManifestoCreditDecay", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "PortDecay", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "ConvertibilityRiseSpeed", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "ConvertibilityDropSpeed", typeof(FractionPerQuarter)),
+        (typeof(Coefficients), "WomenRightsFollowSpeed", typeof(FractionPerMonth)),
+        (typeof(Coefficients), "FillInertia", typeof(FractionPerMonth)),
     ];
 
     [Fact]
@@ -550,7 +591,7 @@ public class UnitTypeTests
         (string Name, Type Type)[] fields =
         [
             ("TreatyPortLapseRatio", typeof(Share)), ("GreatPowerScoreFraction", typeof(Share)), ("MinorPowerScoreFraction", typeof(Share)),
-            ("ReparationGdpFraction", typeof(Share)), ("PrizeCargoShare", typeof(Share)), ("WarExhaustionRatePerMonth", typeof(RatePerMonth)),
+            ("ReparationGdpFraction", typeof(Share)), ("WarExhaustionRatePerMonth", typeof(RatePerMonth)),
             ("WarCasualtyRatePerMonth", typeof(RatePerMonth)), ("WarCasualtyCapPerMonth", typeof(RatePerMonth)),
         ];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
@@ -698,7 +739,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで投資と取り分と率の係数の欄が残る()
     {
-        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "CatchupFraction", "CatchupFractionAdvanced", "TransitTollShare", "RevoltSuppressDeadFrac", "InsurancePayoutFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
+        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "CatchupFraction", "CatchupFractionAdvanced", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)
@@ -724,7 +765,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで閾値と取り分と床の係数の欄が残る()
     {
-        string[] names = ["ReignitionDemandFrac", "IndInvestmentFrac", "FactoryMaterialFrac", "ResearcherFrac", "NationalizationStateShare", "PartyDominanceThreshold", "LandReformRentCap", "SerfEmancipationRentCap", "FactoryMothballCap", "DepositGradeKnee", "ManifestoFulfillMove", "FascismCrisisLeftRef", "EpidemicSeverity", "SmugglingMax", "WartimeUpkeepFloor", "HegemonRestraintFloor", "FactionMergeCohesionGain", "CanalInvestReturns", "ModernizationToRecruit", "MerchantTradeMargin"];
+        string[] names = ["ReignitionDemandFrac", "IndInvestmentFrac", "FactoryMaterialFrac", "ResearcherFrac", "NationalizationStateShare", "PartyDominanceThreshold", "LandReformRentCap", "SerfEmancipationRentCap", "FactoryMothballCap", "DepositGradeKnee", "ManifestoFulfillMove", "FascismCrisisLeftRef", "EpidemicSeverity", "SmugglingMax", "WartimeUpkeepFloor", "FactionMergeCohesionGain", "CanalInvestReturns", "ModernizationToRecruit", "MerchantTradeMargin"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)
@@ -879,7 +920,7 @@ public class UnitTypeTests
     [Fact]
     public void 在庫のお金をdoubleから作る所の数は宣言のとおり()
     {
-        const int Declared = 66;   // (815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
+        const int Declared = 65;   // (1493) c163pn：66→65＝Model.cs の試験の口 Pop.SetSavingsForTest を消した 1 件（試験は拡張 Board.SetSavings で盤面を置く）。(815)：65→66＝CapitalMarket.cs の払えない利札の落とし〔旗 CapitalCouponUnpaidWriteDown が正のとき、未払いの額（double の取引の額）を外資の負債から引くとき在庫の型に包む 1 件＝(256) の〈外資の逃避で減る負債 1〉と同じ種類・月の流れの決算ではない〕 → (799)：64→65＝Fiscal.cs の CurrencyMemoryBroken〔累積の切下げ（World.CumulativeDevaluation は double の累積）を年GDP 比の述語へ渡すとき在庫の型に包む 1 件＝在庫の値を作る所であって月の流れの決算ではない。Fiscal の改革の門と SelfPlay の AI の意思の旧の直書き 2 か所を 1 本にした〕 → ★(490)：63→64＝Model.cs の Pop.ApplyBakedSavings〔開幕の焼き込みの読み込みが貯蓄の値を表の数から作る 1 件＝残高の設定であって月の流れの決算ではない。旗 OpeningBakeEnabled が 0 では呼ばれない〕 → (375)：64→63＝Model.cs の Pop.RebaseSavingsTo(double)〔(273) の置き直しの貯蓄を MoneyStock にする1件〕を置き直しのモードと一緒に削除した → (273)：63→64 → 2026-10-11 (251)：48＝Simulation 30・Fiscal 6・Model 6・World 3・MultiNationSim 3 → (252)：54＝Simulation 32・Fiscal 8・Model 3・World 6・MultiNationSim 2・Bank 1・Diplomacy 2 → (256)：63＝CapitalMarket 8・Credit 1・MultiNationSim 3・World 5 が変わった（下）
         //   増えた理由（(252) の+6＝どれも double の流れ・取引の額・換算の結果を在庫の型へ入れる継ぎ目で、月の流れの決算ではない）：
         //   Bank 1＝家計の貸しと返しの動いた額を個人債務へ（Bank.Lend）／Diplomacy 2＝払えなかった貢納と賠償を対外債へ記帳する額（Fiscal.BookForeignDebt の引数が在庫の型になり呼び手が包む）／
         //   Fiscal +2＝減債で減る対外債（Math.Max の結果）・起債で資本家が払った額の保有（(251) の GovDebt 側の1件は対外債の側と共有して増やしていない・BookForeignDebt の引数は型になり −1）／

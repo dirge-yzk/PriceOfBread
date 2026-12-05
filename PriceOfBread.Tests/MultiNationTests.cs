@@ -23,12 +23,20 @@ internal static class MultiNationShared
         public readonly double[] Base0;
         public readonly int ColoniesBefore;   // 清を含む全勢力（列強は清からも奪うため sim 国だけでは増える）
         public readonly System.Exception? Error;
-        public FourNations400(int quarters = 400, bool world = false)
+        public readonly System.Collections.Generic.Dictionary<string, double> Start = new();   // (1579) 開幕の国庫（国名→値・61 カ国の盤面だけ）＝TreasuryLedgerTests が読む
+        public double[] Ledger40 = [];   // (1579) 40 四半期目の国 0 の台帳の写し（61 カ国の盤面だけ）
+        public FourNations400(int quarters = 400, bool world = false)   // 既定の 400 は 4 カ国の盤面（Shared400）の長さ。61 カ国の盤面（SharedWorld）は 80 を渡す
         {
             Sim = world ? new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent()) : new MultiNationSim(FourNations(), seed: 1789);
             Base0 = [.. Sim.Nations.Select(n => n.World.BaseMoney.Value)];
             ColoniesBefore = Sim.Diplomacy.Powers.Sum(p => p.Colonies);
-            Error = Record.Exception(() => Sim.Run(quarters));   // §11.6 が全国・全ティックで保持（戦費還流・賠償の対外移転を含む）
+            if (world) foreach (var n in Sim.Nations) Start[n.World.SelfPower!.Name] = n.World.Treasury.Value;
+            Error = Record.Exception(() =>
+            {
+                if (world && quarters >= 40) { Sim.Run(40); Ledger40 = (double[])Sim.Nations[0].World.TreasuryLedger.Clone(); Sim.Run(quarters - 40); }
+                else Sim.Run(quarters);
+            });   // §11.6 が全国・全ティックで保持（戦費還流・賠償の対外移転を含む）
+            SharedRunGuard.Register(world ? "MultiNationTests.SharedWorld" : "MultiNationTests.Shared400", Sim);   // (1579) 共有の走行の番人（全ての試験の後に指紋を比べる）
         }
     }
     internal static readonly System.Lazy<FourNations400> Shared400 = new(() => new FourNations400());
@@ -40,10 +48,14 @@ internal static class MultiNationShared
     //   ＝4カ国の全長で開戦0・満足度の平均 0.238（旧 0.508）・400四半期で 0.224（旧 0.347）。旧は社会主義の門が世界の発展度で1790年代に全ての国で開いていた
     //   （双子の試走＝社会主義だけを開幕から開くと米は共和のまま・満足度 0.368）＝4カ国の閉じた世界は思想の発見の担い手（技術の高い小国・伝える国）を持たない盤面になった。
     //   ＝「戦争と講和を通した植民地の保存」と「マクロ層の健全性」は61カ国の世界（帯と同じ国の集合・種 1789）で確かめる（61カ国の400四半期＝満足度の平均 0.537・開戦 611）。
-    //   四半期は200（1833年）＝61カ国の1試合は4カ国の約15倍の重さ＝フルスイートの時間を抑える（⚠ (154)：時間は単独で測っていない＝数を外した）。
+    //   四半期は 200（1833年）→(1579) c178zh で 80（1803年）へ＝61カ国の1試合は4カ国の約15倍の重さ＝フルスイートの時間を抑える（⚠ (154)：時間は単独で測っていない＝数を外した）。
     //   ⚠ (154) 反証役の指摘：盤面は国の集合（4→61カ国）と AI（UtilityAgent・旧の2本は AI なし）の2つが変わった。合わせた木の200四半期＝満足度の平均 0.457・工業化の差 4.29・開戦 141
     //   （閾値 0.24・0.20・1）。4カ国の閉じた世界の停滞（社会主義を誰も見つけない）は作者への確認（政体の引力）の回で4カ国の盤面へ戻すかを決める（00一覧）。
-    internal static readonly System.Lazy<FourNations400> SharedWorld = new(() => new FourNations400(200, world: true));
+    internal static readonly System.Lazy<FourNations400> SharedWorld = new(() => new FourNations400(80, world: true));
+    // ★(1579) c178zh（盤面だけ・主張と閾値は同じ）：61 カ国の世界を 200→80 四半期へ（単独で 102→49 秒・同じ国の集合・種 1789・AI）。
+    //   紙の台本＝同じ盤面を四半期ごとに読んだ表（measurements/m1579_20261203/probe_world61.txt）の 80 四半期目：工業化の差 1.19（線 0.20）・満足度の平均 0.424（線 0.24）・開戦 123 行・戦い中 92（線 1）・
+    //   交易量 73158（線 0.01）・動いた世界価格 96（線 10）＝5 つの主張のどれも 20 四半期目から線を満たす。開戦は 20 四半期目に既にある。植民地の保存の式（初期＝保有＋独立＋昇格＋吸収）は、この走行では 80 四半期目も 668 四半期目も 110＝110＋0＋0＋0（探針 measurements/m1582_20261203/probe_colonies.txt：独立・昇格・吸収は 0・戦争で動くのは本国格の州〔80 四半期目で 8 州・668 四半期目で 94 州〕で植民地の数は動かない）＝この式は空で通る。式が閉じることは ColonyPromotionTests の往復と Validation〔植民地の保存〕が見る。4 つの出口を戦争と講和で実際に通す盤面は ColonyConservationWarTests。
+    //   失う物＝81〜200 四半期の崩壊は拾えない（長い軌道の健全性は帯と FullLength が見る）。
 }
 
 public class MultiNationTests
@@ -189,70 +201,6 @@ public class MultiNationTests
 
 }
 
-/// <summary>★(775) 計器 silverpar_s（銀の平価の自己参照・読むだけ）の番人。
-/// ①旗 1：注入された平価 usedParityIndex が、計器が自分で生きた市場の対数平均から取り直した relRecomputedIndex と一致（1e-9）し、newParityIndex とも一致＝注入と計器が独立な式で同じ量
-///   （片方の符号・平均の取り方・死んだ市場の算入が壊れると食い違う）／旗 0：usedParityIndex が旧の統計 oldRawIndex と一致（旧の経路そのまま）。
-/// ②非空虚：3 四半期 × 3 法の行が出て、銀本位国の数が正の行がある／計器が on でも軌道（E・注入された平価）が変わらない。</summary>
-[Collection("Instruments")]
-public class SilverParityInstrumentTests
-{
-    private static List<Dictionary<string, string>> Rows(string path)
-    {
-        var lines = System.IO.File.ReadAllLines(path);
-        var h = lines[0].Split('	');
-        return lines.Skip(1).Select(l => { var p = l.Split('	'); var d = new Dictionary<string, string>(); for (int i = 0; i < h.Length; i++) d[h[i]] = p[i]; return d; }).ToList();
-    }
-    private static double D(Dictionary<string, string> r, string k) => r[k] switch { "nan" => double.NaN, var s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture) };
-
-    [Fact]
-    public void 平価の計器は注入と独立な式で同じ平価を取り直す()
-    {
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sp_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*");
-        try
-        {
-            var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients { SilverParityDemandWeighted = 0.0 });   // ★(834) 旗 0 の経路の番人（旗を明示）＝relRecomputedIndex は等重みの取り直し
-            try { for (int q = 0; q < 3; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q); } }
-            finally { Instruments.Close(sim); }
-            var rows = Rows(System.IO.Path.Combine(dir, "silverpar_s1789.tsv"));
-            Assert.Equal(9, rows.Count);
-            Assert.Equal(new[] { "S", "G", "F" }, rows.Take(3).Select(r => r["law"]).ToArray());
-            int withSilver = 0;
-            foreach (var r in rows)
-            {
-                Assert.Equal(1.0, D(r, "ratioOkFlag"));
-                Assert.True(Math.Abs(D(r, "usedParityIndex") - D(r, "relRecomputedIndex")) <= 1e-9, $"注入 {r["usedParityIndex"]} と計器の取り直し {r["relRecomputedIndex"]} が合わない");
-                Assert.True(Math.Abs(D(r, "usedParityIndex") - D(r, "newParityIndex")) <= 1e-12);
-                Assert.True(D(r, "relRecomputedIndex") > 0 && D(r, "wAgShare") is >= 0 and <= 1);
-                if (r["law"] == "S" && D(r, "nationCount") > 0) withSilver++;
-            }
-            Assert.True(withSilver > 0, "銀本位国が 1 つも無い（計器の法の振り分けが空振り）");
-        }
-        finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
-    }
-
-    [Fact]
-    public void 平価の計器は軌道を変えない()
-    {
-        double[] Run(bool ins)
-        {
-            string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sp2_" + Guid.NewGuid().ToString("N"));
-            if (ins) Instruments.Configure(dir, "*");
-            try
-            {
-                var sim = new MultiNationSim(MultiNationShared.FourNations(), seed: 1789, coef: new Coefficients());
-                try { for (int q = 0; q < 3; q++) { sim.StepQuarter(); if (ins) Instruments.Quarter(sim, 1789UL, q); } }
-                finally { if (ins) Instruments.Close(sim); }
-                return sim.Nations.SelectMany(n => new[] { n.World.ExchangeRate, n.World.WorldSilverPrice, n.World.SilverGoldRatio }).ToArray();
-            }
-            finally { if (ins) { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } } }
-        }
-        var a = Run(false); var b = Run(true);
-        Assert.Equal(a.Length, b.Length);
-        for (int i = 0; i < a.Length; i++) Assert.Equal(BitConverter.DoubleToInt64Bits(a[i]), BitConverter.DoubleToInt64Bits(b[i]));
-    }
-}
-
 /// <summary>★2026-10-17（開発の高速化）：xUnit はクラスごとに並列＝重い番人をクラスへ分けた（中身は変えない）。</summary>
 public class MultiNationTests2
 {
@@ -280,7 +228,10 @@ public class MultiNationTests2
     // （旧テスト「賠償は国家間で相殺し世界全体の基礎貨幣は貿易流入の総和だけ動く」は 2026-09-26 に削除＝各国の恒等式の和で、
     //   国ごとの番人が緑なら必ず緑になる恒真の検査だった（fis-21）。世界の合計の番人は ConservationTests（片側記帳を見る形）へ置き換えた）
 
+    // (1579) c178zh：同じ process の中で同じ種を 2 回回して比べるだけの決定論の試験＝FullLength へ移した。同じ事は合流の腕 Z（素の 5 種・計器つき 10 種を基準の成績表とバイト比較）と savetest（同じ版の往復）が
+    //   別の経路で確かめている。FullLength の段は他の全ての組の後に走るが、段の壁は InstrumentsTests の長い 1 本が決める（同じ段のクラスは並列）＝壁は増えない。
     [Fact]
+    [Trait("Category", "FullLength")]
     public void 同一シードで多国シミュは決定論的()
     {
         var a = new MultiNationSim(FourNations(), seed: 42);
@@ -345,7 +296,7 @@ public class MultiNationTests3
     [Fact]
     public void 緊張は戦争を生み講和で植民地と賠償が動く()
     {
-        var run = SharedWorld.Value;   // ★(149)：盤面を全長へ→★(152)：61カ国の世界の200四半期へ（SharedWorld の注記）
+        var run = SharedWorld.Value;   // ★(149)：盤面を全長へ→★(152)：61カ国の世界へ→(1579) 80 四半期（SharedWorld の注記・植民地の保存の式はこの走行では空で通る＝注記を参照）
         Assert.Null(run.Error);
         var sim = run.Sim;
         int coloniesBefore = run.ColoniesBefore;
@@ -357,13 +308,12 @@ public class MultiNationTests3
         //   ＝ログの「独立」の行数（分離独立の建国・独立戦争の行も数える近似）でなく、Validation と同じ台帳で数える。
         int independents = sim.Diplomacy.SovereignColonialRegions;
         int logIndependents = sim.Diplomacy.Log.Count(l => l.Contains("独立"));
-        int promoted = sim.Diplomacy.Log.Count(l => l.Contains("州へ昇格"));   // 植民地州昇格（2026-08-09）＝植民地が本国州になる出口（消滅でなく編入）
         // ★第4の出口（J-006・2026-09-05＝Validation の「植民地の保存」と同じ式）：同名の州を既に持つ国へ渡った Colony は消滅（領土は州として保有）。
         //   回B（2026-09-22）の軌道で初めて踏んだ（1834 日本が蝦夷地を侵略→「蝦夷地は日本が既に州として保有＝植民地オブジェクトは消滅」）＝番人の式の欠け。
         int absorbed = sim.Diplomacy.AbsorbedColonies;
         int coloniesAfter = sim.Diplomacy.Powers.Sum(p => p.Colonies);
-        Assert.True(coloniesBefore == coloniesAfter + independents + promoted + absorbed,
-            $"植民地の保存：初期{coloniesBefore} ≠ 保有{coloniesAfter}＋独立{independents}（本土化した州 {sim.Diplomacy.SovereignColonialRegions}／ログの「独立」{logIndependents}行）＋昇格{promoted}（台帳 {sim.Diplomacy.PromotedColonies}）＋吸収{absorbed}");
+        Assert.True(coloniesBefore == coloniesAfter + independents + absorbed,
+            $"植民地の保存：初期{coloniesBefore} ≠ 保有{coloniesAfter}＋独立{independents}（本土化した州 {sim.Diplomacy.SovereignColonialRegions}／ログの「独立」{logIndependents}行）＋吸収{absorbed}");
     }
 
     /// <summary>★戦闘ログの書式の番人（2026-08-10・作者指定「yyyy/mm/dd『イギリスがポルトガルに陸戦で快勝（戦勝点+n）』」）。
@@ -443,7 +393,10 @@ public class MultiNationTests4
         }
     }
 
+    // (1579) c178zh：同じ process の中で同じ種を 2 回回して比べるだけの決定論の試験＝FullLength へ移した。同じ事は合流の腕 Z（素の 5 種・計器つき 10 種を基準の成績表とバイト比較）と savetest（同じ版の往復）が
+    //   別の経路で確かめている。FullLength の段は他の全ての組の後に走るが、段の壁は InstrumentsTests の長い 1 本が決める（同じ段のクラスは並列）＝壁は増えない。
     [Fact]
+    [Trait("Category", "FullLength")]
     public void 国際市場ありでも決定論的()
     {
         var a = new MultiNationSim(FourNations(), seed: 99);

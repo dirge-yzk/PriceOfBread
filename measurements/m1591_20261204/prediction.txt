@@ -1,0 +1,19 @@
+(1591) 合流（波180）の予言（merge の前にコミットする・2026-12-04・書き手 Opus 5.5）
+
+[0] 入れる線と外す線（予言の時点の決め）
+  入れる：恒等 c180fm (1586) b581820dd・c180fv (1587) e7cf6d2d0・c180hb (1588) 59857c39a・c180sp (1589) 8309fb32c・道具 c180zp (1590) cf1d51782。
+  外す：無し（反証役の〈高〉は 5 本とも 0）。
+  ＝挙動の線 0 本の合流。M・S11 は起こさない。基線は m1585 のまま。
+  名乗り（先頭）：
+    - fv の FactoryEquipmentTests.cs:492 のラチェットの上限 14→17 は ★(764) の外（事前登録の予言は書き換え 0 件）。合流は採る（上書き 1④＝保留はクラッシュ・NaN・保存則・1e10 倍だけ・旗 1 の道の Scale の書き手 3 行は設計 design_factory_slots_1203.md の器そのもの）。事前登録の外れとして記録の先頭に書く。
+    - hb の RetiredNameRosterTests.cs の許可表の CapitalMarket.cs の行を消した件は予言の外（正しい向き・名簿の正規表現に当たる行が 0）。合わせた木の ⓪ で RetiredNameRosterTests が緑かを確かめて記録する。
+    - zp は事前登録で〈注とコメントだけ〉と名乗ったが、git diff -w から注と空の行を除いた残りは an1_dcont.py の 1 行（partNewMax=max(col('partNewK')),＝注に飲まれていた式を戻す）。指示書の区分は〈道具〉＝SimCore・App・Display・Runner・Tests の 5 つが 0 行で判定する（0 行を確かめた）＝入れる。
+[1] 合わせた木で動く物：世界は動かない（恒等の線・旗 FactorySlots は既定 0）。計器の表 fslot_s が増える（計器つきの腕だけ）。hdroom_s の列 flag が消える。
+[2] 衝突の予言：0。2 本以上の線が触るファイルは 4 本（DormantIdentityTests.cs＝fv :21／hb :58 と RetiredFields・RetiredNameRosterTests.cs＝fm :52 の後／hb :47・flag_life.tsv＝fv 末尾／hb :102・docs/機能の台帳.md＝fv の S06-31 の行／zp :774）で、行が離れている。
+  消す名（★(773)）：CapitalHeadroomFromReturn・LiveFlags・hdroom_s の列 flag（hb）＝fm・fv・sp・zp の差分の + 行に 0 件（merge の前に数えた）。
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・腕 Z と同時）：Category!=FullLength 3384（3372 +4〔fm〕+9〔fv〕−1〔hb〕+0〔sp〕+0〔zp〕）・--list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+[4] 腕 Z（段 2・PRUNE=0・全表の生を D:/PoB_work/keep_1591/base_ins へ）：宣言 --added-tables fslot_s --removed-cols hdroom_s:flag --tests-delta 12 --saveleak --ng --stage2。
+  予言：〈判定: 恒等〉＝素の 5 種・計器つき 10 種が m1585（b5_20261204_m1585・b10_20261204_m1585_ins）と名乗り行を除いて全行バイト一致・.cost の件数の行と推定が一致・NG の集合が m1585 と同じ（新 0・外 0）・計器の表は宣言の物を除きバイト一致か既知の揺れ。
+  外れうる所：fv の EconomyStep.cs の行の移り（cearn_s・cpop_s の経路の行番号＝ident_check の写像で通る見込み）・sp の Diplomacy.cs・World.cs の行の移り（flow_s は呼び出し位置を除いて比べる）。fm の fslot_s は計器つきの腕だけ（計算量の .cost の推定は素の腕で同じ見込み・計器つきは件数の行が変わらない見込み）。
+[5] 止める線の段：挙動の線が無い＝無し（不一致なら式や順を組み替えた恒等の線〔sp・hb・fv〕を外した木で 1 回だけ起こし直す）。記録の段：無し（M・S11 を起こさない）。
+[6] 採った後：基線は m1585 のまま。ident.cfg の INSRAW を D:/PoB_work/keep_1591/base_ins・BASE_COMMIT と STAGE_BASE を腕 Z の木・TESTS_NONFULL 3384（TESTS_FULL 7 のまま）へ。読み手の台本は scripts/instruments/m1591/read_m1591.sh（m1585 の写し・K＝D:/PoB_work/keep_1585・NGB＝ng1585_20261204:m1585・RM＝measurements/m1585_20261204）。

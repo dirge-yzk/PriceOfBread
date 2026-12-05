@@ -424,6 +424,7 @@
 ````
 
 ## L201 T `double lb = w.Coef.LandTaxFixedBasis > 0 ? System.Math.Max(0, Fiscal.LandTaxBase(w.Coef, p`
+- (1526) c170g8：焼き込み＝今の行は `double lb = System.Math.Max(0, Fiscal.LandTaxBase(w.Coef, p).Value);`（旗 LandTaxFixedBasis は消した）。下の注は消す前の字。
 ````
 // ★(937) 土地税の基数（旗 0 は rn と同じ値）
 ````

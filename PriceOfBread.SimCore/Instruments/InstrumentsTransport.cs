@@ -16,18 +16,6 @@ public static partial class Instruments
         public double RealLandSellerKm, RealLandBuyerKm, EqLandSeller, EqLandBuyer;
     }
 
-    /// <summary>距離の帯の境（実の km の合計）。帯 0＝50 未満 … 帯 7＝12000 以上。計器の定数。</summary>
-    internal static readonly double[] TrDistEdges = [50, 150, 400, 1000, 2500, 6000, 12000];
-    /// <summary>財の重さの帯の境（輸送重量）。0.4・1.0・2.5・3.0・6.0 の 5 値の中間。計器の定数。</summary>
-    internal static readonly double[] TrWeightEdges = [0.7, 1.5, 2.75, 4.5];
-    static int TrBand(double[] edges, double x) { int b = 0; while (b < edges.Length && x >= edges[b]) b++; return b; }
-
-    sealed class TrBin
-    {
-        public long Deals;
-        public double Value, Weight, WKmReal, WKmLandReal, WKmSeaReal, WKmEq, WKmEqLand, WKmEqSea, Freight, FreightLand, FreightSea;
-        public double FreightLandSeller, FreightLandBuyer, WKmRealLandSeller, WKmRealLandBuyer, WKmEqLandSeller, WKmEqLandBuyer;   // WKmEqLandBuyer〔履歴 InstrumentsTransport.cs#3〕
-    }
     sealed class TrPair
     {
         public string SellerNation = "", BuyerNation = "";
@@ -40,19 +28,21 @@ public static partial class Instruments
     {
         public double Paid, PaidLand, PaidDomestic, PaidLandDomestic, Received, WKmReal;
         public double LandSellerSideIn, LandBuyerSideIn, LandInToOwnCarriers;   // LandInToOwnCarriers〔履歴 InstrumentsTransport.cs#5〕
+        public double LocoImport;   // (1477) 越境の機関車の成約の量（買い手の国・年の和）
     }
-    /// <summary>距離の帯×重さの帯×（陸／海）×（国内／越境）の組の数＝帯の表の長さ（鍵は <see cref="TradeDeal"/> の key）。</summary>
-    const int TrBinCount = 2 * 2 * 8 * 5;
+    /// <summary>(1477) 国の線路の財の産出の蓄え＝今その国にある州の RailAcc.RailProducedYr の和（月の輸送の段の頭で Market.LastProduced を写した年の和・新しい置き場は作らない）。
+    /// 年の途中で持ち主が替わった州の分は、年の終わりの持ち主の国に数える。年の書き出しと助走の後に 0 へ戻す。</summary>
+    internal static double RailGoodProducedAcc(World w) { double s = 0; foreach (var r in w.Regions) if (RailAccs.TryGetValue(r, out var x)) s += x.RailProducedYr; return s; }
+    /// <summary>(1477) 番人用：国の越境の機関車の成約の量の蓄え（行が無ければ 0）。</summary>
+    internal static double LocoImportAcc(InternationalMarket m, string nation) => TrAccs.TryGetValue(m, out var a) && a.Nats.TryGetValue(nation, out var n) ? n.LocoImport : 0.0;
     sealed class TrAcc
     {
-        public readonly TrBin?[] Bins = new TrBin?[TrBinCount];   // 書き出しは鍵の順（旧の OrderBy と同じ）〔履歴 InstrumentsTransport.cs#6〕
-        public int BinsUsed;
         public readonly Dictionary<(Region S, Region B, string SN, string BN), TrPair> Pairs = new();   // Pairs〔履歴 InstrumentsTransport.cs#7〕
         public readonly Dictionary<string, TrNat> Nats = new();
         public int FoldedQuarters;
         // 名前の文字列が同じ物のときだけ使う＝外れれば表を引く（結果は同じ）〔履歴 InstrumentsTransport.cs#8〕
         public string? LastBName, LastSName; public TrNat? LastB, LastS;
-        public void Clear() { Array.Clear(Bins); BinsUsed = 0; Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
+        public void Clear() { Pairs.Clear(); Nats.Clear(); LastBName = LastSName = null; LastB = LastS = null; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<InternationalMarket, TrAcc> TrAccs = new();
     [ThreadStatic] static InternationalMarket? trLastM;   // trLastM〔履歴 InstrumentsTransport.cs#9〕
@@ -75,18 +65,11 @@ public static partial class Instruments
         double frLand = eq > 0 ? freight * rt.EqLand / eq : 0.0;
         double frLandS = eq > 0 ? freight * rt.EqLandSeller / eq : 0.0, frLandB = eq > 0 ? freight * rt.EqLandBuyer / eq : 0.0;   // frLandS〔履歴 InstrumentsTransport.cs#11〕
         double realKm = rt.RealSeaKm + rt.RealLandKm;
-        int key = (((rt.Sea ? 1 : 0) * 2 + (cross ? 1 : 0)) * (TrDistEdges.Length + 1) + TrBand(TrDistEdges, realKm)) * (TrWeightEdges.Length + 1) + TrBand(TrWeightEdges, weight);
-        var b = a.Bins[key];
-        if (b is null) { a.Bins[key] = b = new TrBin(); a.BinsUsed++; }
-        b.Deals++; b.Value += value; b.Weight += w;
-        b.WKmReal += w * realKm; b.WKmLandReal += w * rt.RealLandKm; b.WKmSeaReal += w * rt.RealSeaKm;
-        b.WKmEq += w * eq; b.WKmEqLand += w * rt.EqLand; b.WKmEqSea += w * rt.EqSea;
-        b.Freight += freight; b.FreightLand += frLand; b.FreightSea += freight - frLand;
-        b.FreightLandSeller += frLandS; b.FreightLandBuyer += frLandB; b.WKmRealLandSeller += w * rt.RealLandSellerKm; b.WKmRealLandBuyer += w * rt.RealLandBuyerKm; b.WKmEqLandSeller += w * rt.EqLandSeller; b.WKmEqLandBuyer += w * rt.EqLandBuyer;
         string bName = NameOf(buyer);
         var nb = ReferenceEquals(bName, a.LastBName) && a.LastB is not null ? a.LastB : (a.LastB = TrNatOf(a, a.LastBName = bName));
         nb.Paid += freight; nb.PaidLand += frLand; nb.WKmReal += w * realKm;
         if (!cross) { nb.PaidDomestic += freight; nb.PaidLandDomestic += frLand; }
+        else if (good == buyer.Coef.LocoGoodId) nb.LocoImport += qty;   // (1477)
         string sName = NameOf(seller);
         var ns = ReferenceEquals(sName, a.LastSName) && a.LastS is not null ? a.LastS : (a.LastS = TrNatOf(a, a.LastSName = sName));   // 戻る額＝その国の船腹の比（清算の運賃の配りと同じ値）〔履歴 InstrumentsTransport.cs#12〕
         ns.LandSellerSideIn += frLandS; ns.LandInToOwnCarriers += frLandS * shipShareSeller;
@@ -107,21 +90,20 @@ public static partial class Instruments
     internal static bool TrAccExists(MultiNationSim sim) => TrAccs.TryGetValue(sim.Market, out _);
 
     /// <summary>助走の直後：助走の月の成約を数えない。</summary>
-    internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); }
+    internal static void TrClear(MultiNationSim sim) { if (TrAccs.TryGetValue(sim.Market, out var a)) a.Clear(); RailNatClear(sim); }
+    static void RailNatClear(MultiNationSim sim) { foreach (var n in sim.Nations) foreach (var r in n.World.Regions) if (RailAccs.TryGetValue(r, out var x)) x.RailProducedYr = 0; }
 
     // ---------------------------------------------------------------- 書き出し（Quarter の末尾から） ----------------------------------------------------------------
 
     /// <summary>経路の行と州の断面の行を出す年の間隔（年の数字がこの数の倍数の年の終わり）。既定 10。番人だけが 1 にする。</summary>
     internal static int TrSnapEveryYears = 10;
 
-    const string TrBinHeader = "year\trouteCode\tcrossBorderFlag\tdistanceBandCode\tweightBandCode\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tweightKmRealPerYear\tweightKmLandRealPerYear\tweightKmSeaRealPerYear\t"
-        + "weightKmEqPerYear\tweightKmEqLandPerYear\tweightKmEqSeaPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tfreightSeaPartGoldPerYear\t"
-        + "freightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tweightKmRealLandSellerSidePerYear\tweightKmRealLandBuyerSidePerYear\tweightKmEqLandSellerSidePerYear\tweightKmEqLandBuyerSidePerYear";
     const string TrRouteHeader = "year\tsellerRegion\tbuyerRegion\tsellerNation\tbuyerNation\tsellerTerrainCode\tbuyerTerrainCode\trouteCode\trealSeaKm\trealLandKm\teqSeaKm\teqLandKm\teqBookKm\tterrainCostSeller\tterrainCostBuyer\t"
         + "landSeaRatioSeller\tlandSeaRatioBuyer\tdealsCountPerYear\tvalueGoldPerYear\tweightUnitsPerYear\tfreightGoldPerYear\tfreightLandPartGoldPerYear\tvalueSeaRouteGoldPerYear\tvalueTimesEqBookKmGoldPerYear\tvalueTimesEqSeaKmGoldPerYear\tvalueTimesEqLandKmGoldPerYear\t"
         + "realLandSellerSideKm\trealLandBuyerSideKm\teqLandSellerSideKm\teqLandBuyerSideKm\tfreightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tvalueTimesEqLandSellerSideKmGoldPerYear\tvalueTimesEqLandBuyerSideKmGoldPerYear";
     const string TrNatHeader = "year\tnation\trailGateFlag\tfreightPaidGoldPerYear\tfreightPaidLandPartGoldPerYear\tfreightPaidDomesticGoldPerYear\tfreightPaidLandPartDomesticGoldPerYear\tfreightReceivedGoldPerYear\tweightKmRealPerYear\t"
-        + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare\trailTargetNoThreatIndex";
+        + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare\trailTargetNoThreatIndex"
+        + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd";   // (1477)
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -142,24 +124,16 @@ public static partial class Instruments
     {
         var a = TrOf(sim.Market);
         int year = sim.Nations[0].World.Year;
-        sk.TrBin ??= Open("trbin", seed); sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed); sk.TrStat ??= Open("trstat", seed);
-        if (!sk.TrHeader) { sk.TrBin.WriteLine(TrBinHeader); sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
-        for (int k = 0; k < a.Bins.Length; k++)
-        {
-            var b = a.Bins[k]; if (b is null) continue;
-            int nw = TrWeightEdges.Length + 1, nd = TrDistEdges.Length + 1;
-            int wb = k % nw, db = k / nw % nd, cross = k / (nw * nd) % 2, sea = k / (nw * nd * 2);
-            sk.TrBin.WriteLine(string.Join('\t', TrI(year), TrI(sea), TrI(cross), TrI(db), TrI(wb), b.Deals.ToString(System.Globalization.CultureInfo.InvariantCulture), F(b.Value), F(b.Weight), F(b.WKmReal), F(b.WKmLandReal), F(b.WKmSeaReal),
-                F(b.WKmEq), F(b.WKmEqLand), F(b.WKmEqSea), F(b.Freight), F(b.FreightLand), F(b.FreightSea),
-                F(b.FreightLandSeller), F(b.FreightLandBuyer), F(b.WKmRealLandSeller), F(b.WKmRealLandBuyer), F(b.WKmEqLandSeller), F(b.WKmEqLandBuyer)));
-        }
+        sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed); sk.TrStat ??= Open("trstat", seed);
+        if (!sk.TrHeader) { sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
         foreach (var kv in a.Nats.OrderBy(k => k.Key, StringComparer.Ordinal))
         {
             var n = kv.Value; World? w = null;
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
-                F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w)));
+                F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n)));
         }
+        RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
         {
             var top = a.Pairs.OrderByDescending(k => k.Value.Value).ThenBy(k => k.Key.S.Name, StringComparer.Ordinal).ThenBy(k => k.Key.B.Name, StringComparer.Ordinal).ThenBy(k => k.Key.SN, StringComparer.Ordinal).ThenBy(k => k.Key.BN, StringComparer.Ordinal).ToList();
@@ -188,15 +162,15 @@ public static partial class Instruments
     static void TransportClose(Sink sk, MultiNationSim sim)
     {
         if (!TrAccs.TryGetValue(sim.Market, out var a)) return;
-        if (a.BinsUsed > 0 || a.Nats.Count > 0) FlushTransport(sk, sk.Seed, sim);
+        if (a.Nats.Count > 0) FlushTransport(sk, sk.Seed, sim);
     }
 
     // ---------------------------------------------------------------- 静的な表（面積・係数） ----------------------------------------------------------------
 
     static void TrStatFirst(Sink sk, ulong seed, MultiNationSim sim)
     {
-        sk.TrStat ??= Open("trstat", seed); sk.TrBin ??= Open("trbin", seed); sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed);
-        if (!sk.TrHeader) { sk.TrBin.WriteLine(TrBinHeader); sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
+        sk.TrStat ??= Open("trstat", seed); sk.TrRoute ??= Open("trroute", seed); sk.TrNat ??= Open("trnation", seed);
+        if (!sk.TrHeader) { sk.TrRoute.WriteLine(TrRouteHeader); sk.TrNat.WriteLine(TrNatHeader); sk.TrStat.WriteLine(TrStatHeader); sk.TrHeader = true; }
         int year = sim.Nations[0].World.Year;
         TrAreaRows(sk, sim, year);
         var c = sim.Nations[0].World.Coef;
@@ -259,7 +233,7 @@ public static partial class Instruments
         {
             double lat = 90.0 - (yi + 0.5) * cellDeg;
             if (lat < TrAreaLatMin || lat > TrAreaLatMax) continue;
-            double cosLat = Math.Cos(lat * Math.PI / 180.0);
+            double cosLat = DetMath.Cos(lat * Math.PI / 180.0);
             double cellKm2 = cellDeg * KmPerDeg * cellDeg * KmPerDeg * cosLat;
             int lo0 = 0, hi0 = nu;   // 緯度が lat 以上の最初の位置
             while (lo0 < hi0) { int mid = (lo0 + hi0) >> 1; if (oLat[mid] < lat) lo0 = mid + 1; else hi0 = mid; }
@@ -356,11 +330,18 @@ public static partial class Instruments
         public double Bought, LaidTerr, DecayLoss, WarLoss, InsRail, PaidRail, PaidRailForeign;
         public long Months, G2Rows, G2Viol, G7Excess, G7Fell, G7Lock, G7Hold12, G1ZeroSides, G1ZeroViol, G1Jump, G1PosSides, G1FormulaViol, G3NoShare, G4Moves, G4Viol;
         public double PrevPost = double.NaN, RunStartE, PreDecay, TPre, NeedPre;   // 年をまたいで持つ（Clear で消さない）
+        public double RailProducedYr;   // (1477) その州の線路の財の LastProduced の月の和（Clear で消さない＝trnation_s の年の書き出しと助走の後に 0）
         public double MoveBefore = double.NaN;   // (1125) 割譲・分離・返還の時点の州の線路＝受け手の次の月の輸送の頭で読み直す（G4）。年をまたいで持つ
         public int RunLen;
+        // (1414) c151wr 項 8：国の中の買い（ProcureNationalFrom の呼び）を受け手の州の前の年の φ（年の終わりに計器が読んだ値・年をまたいで持つ）で 3 つに分けて数える。Clear で 0（PhiPrev だけ年をまたぐ）
+        public double PhiPrev = double.NaN;
+        public long[] NatCalls = new long[3]; public double[] NatWant = new double[3], NatGot = new double[3]; public int NatBucket = -1;
+        public long NatNoSellerStock, NatSavZeroLow; public double NatSavSumLow;
+        public double ProcWant, ProcGot; public long ProcStockZero, ProcSavBind;   // (1386) 敷きの調達の want・買えた量・在庫 0 で 0 の財×月・貯蓄で削った財×月（Clear で 0）
         public double NeedUsedShare = double.NaN;   // (1137) その年の最後の敷きの月にエンジンが使った need÷計器の目標（Clear で nan）
+        public double GotRail, GotLoco, Paired, UnpRail, UnpLoco;   // (1473) c159pr 州×月の買いの頭と終わりの間に国の全ての州で減った線路の財と機関車の在庫（計器が自分で数える）・その小さい方（対）と残り（Clear で 0）
         public long GnOutViol, G1FormulaOutViol;    // (1137) 計器が自分で組んだ〈産出の比〉の need・φ の混ぜの式と、エンジンの need・倍率が合わない月・側の数
-        public void Clear() { Bought = LaidTerr = DecayLoss = WarLoss = InsRail = PaidRail = PaidRailForeign = 0; Months = G2Rows = G2Viol = G7Excess = G7Fell = G7Lock = G7Hold12 = G1ZeroSides = G1ZeroViol = G1Jump = G1PosSides = G1FormulaViol = G3NoShare = G4Moves = G4Viol = 0; NeedUsedShare = double.NaN; GnOutViol = G1FormulaOutViol = 0; }
+        public void Clear() { Bought = LaidTerr = DecayLoss = WarLoss = InsRail = PaidRail = PaidRailForeign = 0; Months = G2Rows = G2Viol = G7Excess = G7Fell = G7Lock = G7Hold12 = G1ZeroSides = G1ZeroViol = G1Jump = G1PosSides = G1FormulaViol = G3NoShare = G4Moves = G4Viol = 0; NeedUsedShare = double.NaN; GnOutViol = G1FormulaOutViol = 0; ProcWant = ProcGot = 0; ProcStockZero = ProcSavBind = 0; System.Array.Clear(NatCalls); System.Array.Clear(NatWant); System.Array.Clear(NatGot); NatNoSellerStock = NatSavZeroLow = 0; NatSavSumLow = 0; NatBucket = -1; GotRail = GotLoco = Paired = UnpRail = UnpLoco = 0; }
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, RailAcc> RailAccs = new();
     internal static RailAcc RailOf(Region r) => RailAccs.GetValue(r, _ => new RailAcc());
@@ -416,6 +397,7 @@ public static partial class Instruments
     /// <summary>月の輸送の段の頭（Transport.Step・減耗の前）。旗 0 の国は null（敷きの門は旗 1 の道だけ）。</summary>
     internal static RailMonth? RailMonthBegin(World w, Coefficients c)
     {
+        { int g = c.RailGoodId; foreach (var r in w.Regions) if (g >= 0 && g < r.Markets.Length) RailOf(r).RailProducedYr += r.Markets[g].LastProduced; }   // (1477) trnation_s の railGoodProducedQtyPerYear
         if (!(c.RailByRegion > 0)) return null;
         var m = new RailMonth(w, c);
         foreach (var r in w.Regions)
@@ -434,14 +416,18 @@ public static partial class Instruments
     internal sealed class RailMonth
     {
         readonly World W; readonly Coefficients C; readonly double Target;
+        readonly double[] SnapRail, SnapLoco;   // (1473) Pre で読んだ国の全ての州の線路の財と機関車の在庫（Post で差を取る）
         readonly Dictionary<Region, double> OutShare;   // (1137) 月の頭（生産の後・敷きの前）に計器が自分で組んだ産出の比
         internal RailMonth(World w, Coefficients c)
         {
             W = w; C = c;
-            bool gate = Discovery.LocomotiveRow < w.Discovered.Length && w.Discovered[Discovery.LocomotiveRow];
+            bool gate = Transport.RailBuyGate(w);   // (1477) 門の bool だけはエンジンの関数を読む
             Target = gate ? RailInsTarget(w, c, true) : 0.0;
             OutShare = RailInsOutShares(w);
+            SnapRail = new double[w.Regions.Count]; SnapLoco = new double[w.Regions.Count];
         }
+        /// <summary>(1473) 州 b の財 g の在庫（市場の無い州は 0）。</summary>
+        static double StockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
         /// <summary>敷きの前（減耗の後・買う前）：州の線路と、エンジンが使った need を読む（G7 の〈実際の側〉＝エンジンの need・(1137)。旗 0 では旧の計器の need とビットで同じ）。
         /// gnOutViol：エンジンの need が〈計器の目標×計器の産出の比〉と相対 1e-9 で合わない月（計器は旗を見ない）。</summary>
         internal void Pre(Region r, double need)
@@ -452,11 +438,50 @@ public static partial class Instruments
             double want = Target * (OutShare.TryGetValue(r, out double so) ? so : double.NaN);
             if (!(Math.Abs(need - want) <= 1e-9 * Math.Abs(want))) a.GnOutViol++;
             a.DecayLoss += a.PreDecay - a.TPre; a.Months++;
+            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; SnapRail[i] = StockOf(b, C.RailGoodId); SnapLoco[i] = StockOf(b, C.LocoGoodId); }   // (1473)
+        }
+        /// <summary>(1386) 敷きの調達 1 回（州×財）：want・買えた量・呼ぶ前の在庫と値段と買い手の貯蓄を、BuyToward が持つ値のまま受け取る（計器は Procure を呼び直さない）。
+        /// 在庫 0（または値段 0）で Procure が 0 を返す財×月・買えた量が min(在庫,want) に届かない（＝貯蓄で削った）財×月を、計器の定義で数える。</summary>
+        internal void Procured(Region r, double want, double bought, double stockBefore, double priceBefore)
+        {
+            var a = RailOf(r);
+            a.ProcWant += want; a.ProcGot += bought;
+            if (stockBefore <= 1e-9 || priceBefore <= 1e-9) a.ProcStockZero++;
+            else if (bought < Math.Min(stockBefore, want) * (1.0 - 1e-12)) a.ProcSavBind++;   // 在庫と値段が立つ側で、買えた量が min(在庫,want) に届かない＝貯蓄で削った月（Procure が削るのは貯蓄だけ）
+        }
+        /// <summary>(1414) 国の中の買いの前（州×財）：受け手の前の年の φ で束を選び（nan は φ＜0.05 の束＝開幕の最初の年）、呼びの数と want を足す。
+        /// 売り手の候補（同じ国の他の州で在庫と値段が立つ州）が 1 つも無い財×月、罠の州（φ＜0.05）の投資家の貯蓄を、計器が自分で読む（エンジンの欄・関数は使わない）。</summary>
+        internal void NatPre(World w, Region r, int gi, double want, Pop investor)
+        {
+            var a = RailOf(r);
+            double phi = a.PhiPrev;
+            int k = !(phi >= 0.05) ? 0 : phi < 0.2 ? 1 : 2;
+            a.NatBucket = k; a.NatCalls[k]++; a.NatWant[k] += want;
+            bool any = false;
+            foreach (var b in w.Regions)
+            {
+                if (ReferenceEquals(b, r) || gi >= b.Markets.Length) continue;
+                var mb = b.Markets[gi];
+                if (mb.Stock > 1e-9 && mb.Price > 1e-9) { any = true; break; }
+            }
+            if (!any) a.NatNoSellerStock++;
+            if (k == 0) { double sv = investor.Savings.Value; a.NatSavSumLow += sv; if (!(sv > 1e-9)) a.NatSavZeroLow++; }
+        }
+        /// <summary>(1414) 国の中の買いの後：買えた量を NatPre が選んだ束へ足す。</summary>
+        internal void NatPost(Region r, double got)
+        {
+            var a = RailOf(r);
+            if (a.NatBucket >= 0) a.NatGot[a.NatBucket] += got;
+            a.NatBucket = -1;
         }
         /// <summary>敷きの後：G2（ΔT×地形＝買えた単位×CapPerUnit）・G7（need を超える州の月の積み）。</summary>
         internal void Post(Region r, double boughtUnits)
         {
             var a = RailOf(r);
+            double gR = 0, gL = 0;   // (1473) Pre からの在庫の減り（州ごとの差の和）＝この州の買いが国の中で買えた量
+            for (int i = 0; i < W.Regions.Count; i++) { var b = W.Regions[i]; gR += SnapRail[i] - StockOf(b, C.RailGoodId); gL += SnapLoco[i] - StockOf(b, C.LocoGoodId); }
+            double pq = Math.Min(gR, gL);
+            a.GotRail += gR; a.GotLoco += gL; a.Paired += pq; a.UnpRail += gR - pq; a.UnpLoco += gL - pq;
             double tPost = r.RailTrack, dT = tPost - a.TPre;
             double terr = 1.0;
             if (C.RailLayTerrain > 0) { int ti = (int)r.Terrain; terr = ti < C.TerrainRailCost.Length ? C.TerrainRailCost[ti] : 1.0; if (!(terr > 0)) terr = 1.0; }
@@ -559,8 +584,19 @@ public static partial class Instruments
         return F(tg) + "\t" + F(tg > 0 ? w.RailCapacity / tg : double.NaN) + "\t" + F(tn);
     }
 
+    /// <summary>(1477) trnation_s の末尾 5 列：railGateWorldFlag（エンジンの買う門＝Transport.RailBuyGate）・railGoodProducedQtyPerYear（月の頭の LastProduced の和の年の和）・
+    /// locoImportQtyPerYear（越境の機関車の成約の量）・railGoodStockEnd・locoStockEnd（年の終わりの国の全ての州の在庫の和）。国が見つからない行は nan。</summary>
+    static string RailNatGoodCols(World? w, TrNat n)
+    {
+        if (w is null) return "nan\tnan\t" + F(n.LocoImport) + "\tnan\tnan";
+        var c = w.Coef; double sr = 0, sl = 0;
+        foreach (var r in w.Regions) { sr += RailStockOf(r, c.RailGoodId); sl += RailStockOf(r, c.LocoGoodId); }
+        return (Transport.RailBuyGate(w) ? "1" : "0") + "\t" + F(RailGoodProducedAcc(w)) + "\t" + F(n.LocoImport) + "\t" + F(sr) + "\t" + F(sl);
+    }
+    static double RailStockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
+
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
-        + "g7ExcessRows\tg7FellRows\tg7LockRows\tg7Hold12Rows\tg1ZeroSides\tg1ZeroViol\tg1JumpRows\tg1PosSides\tg1FormulaViol\trailFreightInsGoldPerYear\trailFreightPaidGoldPerYear\tg3NoShareRows\tg4Moves\tg4Viol\tneedOutShareEnd\tneedUsedShareEnd\tgnOutViol\tg1FormulaOutViol\trailFreightForeignPaidGoldPerYear";
+        + "g7ExcessRows\tg7FellRows\tg7LockRows\tg7Hold12Rows\tg1ZeroSides\tg1ZeroViol\tg1JumpRows\tg1PosSides\tg1FormulaViol\trailFreightInsGoldPerYear\trailFreightPaidGoldPerYear\tg3NoShareRows\tg4Moves\tg4Viol\tneedOutShareEnd\tneedUsedShareEnd\tgnOutViol\tg1FormulaOutViol\trailFreightForeignPaidGoldPerYear\tprocureWantUnitsPerYear\tprocureStockZeroGoodMonths\tprocureSavingsBindGoodMonths\tprocureGotUnitsPerYear\ttPreEnd\tnatCallsPhiLow\tnatCallsPhiMid\tnatCallsPhiHigh\tnatWantPhiLow\tnatWantPhiMid\tnatWantPhiHigh\tnatGotPhiLow\tnatGotPhiMid\tnatGotPhiHigh\tnatNoSellerStockGoodMonths\tnatInvestorSavingsSumPhiLow\tnatInvestorSavingsZeroCallsPhiLow\tprocureGotRailUnitsPerYear\tprocureGotLocoUnitsPerYear\tpairedUnitsPerYear\tunpairedRailUnitsPerYear\tunpairedLocoUnitsPerYear";
 
     /// <summary>年の終わり：全ての国の全ての州の行（州の線路・計器の need と φ・門の数）。旗 0 の世界でも書く（線路は 0・G1 の T＝0 の側の数）。</summary>
     static void TrRailRows(Sink sk, MultiNationSim sim, int year)
@@ -570,7 +606,7 @@ public static partial class Instruments
         {
             var w = n.World; var c = w.Coef; string nation = NameOf(w);
             if (w.Regions.Count == 0) continue;
-            bool gate = Discovery.LocomotiveRow < w.Discovered.Length && w.Discovered[Discovery.LocomotiveRow];
+            bool gate = Transport.RailBuyGate(w);   // (1477)
             double tg = RailInsTarget(w, c, true);
             var outSh = RailInsOutShares(w);   // (1137) 年の終わりの計器の産出の比
             foreach (var r in w.Regions)
@@ -581,10 +617,85 @@ public static partial class Instruments
                 sk.TrRail.WriteLine(string.Join('\t', TrI(year), nation, r.Name, TrI((int)r.Terrain), RailInsWater(r, c) ? "1" : "0", F(r.RailTrack), F(needG), F(RailInsPhi(r.RailTrack, tg * share)),
                     L(a.Months), F(a.Bought), F(a.LaidTerr), L(a.G2Rows), L(a.G2Viol), F(a.DecayLoss), F(a.WarLoss),
                     L(a.G7Excess), L(a.G7Fell), L(a.G7Lock), L(a.G7Hold12), L(a.G1ZeroSides), L(a.G1ZeroViol), L(a.G1Jump), L(a.G1PosSides), L(a.G1FormulaViol), F(a.InsRail), F(a.PaidRail), L(a.G3NoShare), L(a.G4Moves), L(a.G4Viol),
-                    F(outSh[r]), F(a.NeedUsedShare), L(a.GnOutViol), L(a.G1FormulaOutViol), F(a.PaidRailForeign)));
+                    F(outSh[r]), F(a.NeedUsedShare), L(a.GnOutViol), L(a.G1FormulaOutViol), F(a.PaidRailForeign), F(a.ProcWant), L(a.ProcStockZero), L(a.ProcSavBind), F(a.ProcGot), F(a.TPre),
+                    L(a.NatCalls[0]), L(a.NatCalls[1]), L(a.NatCalls[2]), F(a.NatWant[0]), F(a.NatWant[1]), F(a.NatWant[2]), F(a.NatGot[0]), F(a.NatGot[1]), F(a.NatGot[2]), L(a.NatNoSellerStock), F(a.NatSavSumLow), L(a.NatSavZeroLow), F(a.GotRail), F(a.GotLoco), F(a.Paired), F(a.UnpRail), F(a.UnpLoco)));
+                a.PhiPrev = RailInsPhi(r.RailTrack, tg * share);   // 年の終わりの φ＝次の年の国の中の買いの束を決める
                 a.Clear();
             }
         }
     }
+    /// <summary>(1386) region_s の末尾 7 列の見出し（RegionProdHeaderText の後）。</summary>
+    internal const string RegionExtraHeaderText = "transportCapEnd\ttradeThrottleEnd\tregionShareEnd\tworkerSinkShareEnd\tstapleImportPerMonth\tstapleProducedPerMonth\tgdpOutputShareEnd";
+
+    /// <summary>(1392) workerSinkShareEnd の閾＝投入の充足 LastInputFill がこれ未満の生産者を吸い込みと数える（0.05＝c147bb の定義のまま）。</summary>
+    internal const double WorkerSinkFillThreshold = 0.05;
+
+    /// <summary>(1392) 吸い込みの母集合から外す生産者＝労働の財（IsLaborGood）と、設備つきで倒産した生産者（倒産は操業停止で Output 0・投入の充足の値が残るだけ）。
+    /// 設備つき＝BuysLabor かつ RGO でなく財の段が役務でない（FactoryEquipment.Eligible と同じ条件を計器が自分で書く）。</summary>
+    internal static bool WorkerSinkExcluded(Producer s)
+        => Catalog.IsLaborGood(s.GoodId)
+           || (s.Bankrupt && s.BuysLabor && !s.IsRgo && s.GoodId >= 0 && s.GoodId < Catalog.Goods.Length && Catalog.Goods[s.GoodId].Tier != GoodTier.Service);
+
+    /// <summary>(1386・1392 で母集合を直した) 州の工場労働者（BuysLabor の生産者の LaborPopIndex の最多の POP・同数なら番号の小さい側）に乗る生産者の LaborWeight×Scale の和のうち、LastInputFill＜WorkerSinkFillThreshold の生産者の分の割合。
+    /// 労働の財と設備つきの倒産の生産者は数えない。乗る重みが 0 以下なら nan。計器が自分で数える（エンジンの関数は呼ばない）。</summary>
+    internal static double WorkerSinkShare(Region r)
+    {
+        var cnt = new Dictionary<int, int>();
+        foreach (var s in r.Producers) if (s.BuysLabor && !WorkerSinkExcluded(s)) cnt[s.LaborPopIndex] = cnt.TryGetValue(s.LaborPopIndex, out int k) ? k + 1 : 1;
+        if (cnt.Count == 0) return double.NaN;
+        int best = -1, bestN = 0;
+        foreach (var (key, num) in cnt) if (num > bestN || (num == bestN && key < best)) { best = key; bestN = num; }
+        double tot = 0, sink = 0;
+        foreach (var s in r.Producers)
+        {
+            if (s.LaborPopIndex != best || WorkerSinkExcluded(s)) continue;
+            double wgt = s.LaborWeight * s.Scale;
+            tot += wgt; if (s.LastInputFill < WorkerSinkFillThreshold) sink += wgt;
+        }
+        return tot > 0 ? sink / tot : double.NaN;
+    }
+
+    /// <summary>(1386) 主食（財の段が Staple）の州の輸入と産出の和（月あたり＝PrevImport・LastProduced）。</summary>
+    internal static (double Import, double Produced) StapleFlows(Region r)
+    {
+        double imp = 0, prod = 0;
+        for (int g = 0; g < Catalog.Goods.Length && g < r.Markets.Length; g++)
+        {
+            if (Catalog.Goods[g].Tier != GoodTier.Staple) continue;
+            imp += r.Markets[g].PrevImport; prod += r.Markets[g].LastProduced;
+        }
+        return (imp, prod);
+    }
+
+    /// <summary>(1386) 州の産出（役務でない財の Output×RefPrice）の和。国の州の和で割る分子と分母に同じ関数を使う。</summary>
+    internal static double RegionOutputRef(Region r)
+    {
+        double y = 0;
+        foreach (var s in r.Producers) { var g = r.GoodOf(s.GoodId); if (g is null || g.Tier == GoodTier.Service) continue; y += s.Output * g.RefPrice; }
+        return y;
+    }
+
+    /// <summary>(1386) region_s の末尾 7 列（州ごとの値を tab で連ねた文字列）。regionShareEnd は国ごとに ShareBasis を 1 回だけ作る。gdpOutputShareEnd は w.GdpPerMonth を呼ばない（台帳と控えを動かさない）。</summary>
+    internal static Dictionary<Region, string> RegionExtraRows(World w)
+    {
+        var res = new Dictionary<Region, string>(w.Regions.Count, ReferenceEqualityComparer.Instance);
+        var basis = Transport.ShareBasis(w);
+        double tot = 0; var outs = new double[w.Regions.Count];
+        for (int i = 0; i < outs.Length; i++) { outs[i] = RegionOutputRef(w.Regions[i]); tot += outs[i]; }
+        for (int i = 0; i < outs.Length; i++)
+        {
+            var r = w.Regions[i]; var (imp, prod) = StapleFlows(r);
+            res[r] = string.Join('\t', F(r.LastTransportCap), F(r.LastTradeThrottle), F(Transport.RegionShare(basis, r)), F(WorkerSinkShare(r)), F(imp), F(prod), F(tot > 1e-9 ? outs[i] / tot : double.NaN));
+        }
+        return res;
+    }
     static string L(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>港の州の混雑を解くのに要る建設費（計器の側の式・本体は読まない）。</summary>
+    internal static double PortCapitalNeed(Region r, Coefficients c, double lostCapacity)
+    {
+        if (!(c.PortCapToThroughput > 0)) return 0;
+        double units = (c.PortCongestionTarget - r.LastTradeThrottle) * r.LastTradePotential / c.PortCapToThroughput + lostCapacity;
+        return units > 0 ? units * c.PortBuildCostPerUnit : 0;   // 否定形＝NaN は払わない
+    }
 }

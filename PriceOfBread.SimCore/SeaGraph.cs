@@ -4,15 +4,12 @@ public static class SeaGraph
 {
     public const int K = 3;
     public const double LandRejectKm = 420.0;
-    public const double SeaRescueKm = 150.0;
     private const int CrossSamples = 9;
 
     public sealed record Node(string Name, double Lat, double Lon, Basin Basin);
     public readonly record struct Edge(int A, int B, double Km, string? ChokeId);
 
     public static readonly Node[] Nodes = LoadNodes();
-    private static readonly (double Lat, double Lon)[] InlandPoints = BuildInland();
-    private static readonly (double Lat, double Lon)[] CoastalPoints = BuildCoastal();
     private static readonly HashSet<(int, int)> PassageEdgeKeys = new();
     public static readonly Edge[] Edges = BuildEdges();
 
@@ -42,24 +39,6 @@ public static class SeaGraph
 
     private sealed class SeaRow { public string Name { get; set; } = ""; public double Lat { get; set; } public double Lon { get; set; } public string Basin { get; set; } = "Atlantic"; }
     private sealed class PassageRow { public string Name { get; set; } = ""; public string A { get; set; } = ""; public string B { get; set; } = ""; public double InternalKm { get; set; } public string? ChokeId { get; set; } }
-
-    private static (double, double)[] BuildInland()
-    {
-        var list = new List<(double, double)>();
-        foreach (var p in Landmass.PointsAll)
-            if (p.Kind is "state" or "colony" && !p.Coastal) list.Add((p.Lat, p.Lon));
-        foreach (var n in PathGraph.Nodes)
-            if (n.Kind == "barrier") list.Add((n.Lat, n.Lon));
-        return [.. list];
-    }
-
-    private static (double, double)[] BuildCoastal()
-    {
-        var list = new List<(double, double)>();
-        foreach (var p in Landmass.PointsAll)
-            if (p.Kind is "state" or "colony" && p.Coastal) list.Add((p.Lat, p.Lon));
-        return [.. list];
-    }
 
     private static bool CrossesLand(int a, int b)
     {
@@ -100,31 +79,6 @@ public static class SeaGraph
         for (int c = t; c >= 0; c = prev[c]) { seq.Add(Nodes[c].Name); if (c == s) break; }
         seq.Reverse();
         return (dist[t], string.Join("→", seq));
-    }
-
-    public static (string A, string B, double Km, double WorstMarginKm, bool RescueExempt)[] LandClearanceReport()
-    {
-        var outp = new List<(string, string, double, double, bool)>();
-        foreach (var e in Edges)
-        {
-            double la = Nodes[e.A].Lat, lo = Nodes[e.A].Lon, lb = Nodes[e.B].Lat, lob = Nodes[e.B].Lon;
-            double dlon = lob - lo;
-            if (dlon > 180) dlon -= 360; else if (dlon < -180) dlon += 360;
-            double worst = double.PositiveInfinity;
-            for (int s = 1; s <= CrossSamples; s++)
-            {
-                double t = s / (double)(CrossSamples + 1);
-                double slat = la + (lb - la) * t, slon = lo + dlon * t;
-                double dIn = double.MaxValue, dCo = double.MaxValue;
-                foreach (var (plat, plon) in InlandPoints) { double d = Geo.DistanceKm(slat, slon, plat, plon); if (d < dIn) dIn = d; }
-                foreach (var (plat, plon) in CoastalPoints) { double d = Geo.DistanceKm(slat, slon, plat, plon); if (d < dCo) dCo = d; }
-                double margin = dCo - dIn;
-                if (margin < worst) worst = margin;
-            }
-            double rawKm = Geo.DistanceKm(la, lo, lb, lob);
-            outp.Add((Nodes[e.A].Name, Nodes[e.B].Name, rawKm, worst, rawKm <= 2 * SeaRescueKm));
-        }
-        return [.. outp];
     }
 
     private static Edge[] BuildEdges()
@@ -356,9 +310,7 @@ public static class SeaGraph
         int cfg = (suezOpen ? 2 : 0) + (panamaOpen ? 1 : 0);
         var key = (s, t, cfg);
         if (RouteBasinCache.TryGetValue(key, out var cached)) return cached;
-        int n = Nodes.Length;
-        var dist = new double[n]; var prev = new int[n];
-        Dijkstra(Adjacency(suezOpen, panamaOpen), s, dist, prev);
+        var (dist, prev) = SourceTree(s, suezOpen, panamaOpen);   // (1575) S10-054 出発点×運河の組ごとに 1 回のダイクストラ（行き先ごとに回さない）
         var byBasin = new double[Basins.Count];
         if (!double.IsPositiveInfinity(dist[t]))
             for (int cur = t; prev[cur] != -1; cur = prev[cur])
@@ -370,6 +322,20 @@ public static class SeaGraph
             }
         RouteBasinCache[key] = byBasin;
         return byBasin;
+    }
+
+    /// <summary>(1575) S10-054 出発点 s・運河の組ごとの最短路の木（距離と一つ前の節）。鍵に運河の組を含む＝運河が開けば別の木。木は読むだけ（書き換えない）。</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(int, int), (double[] Dist, int[] Prev)> SourceTreeCache = new();
+    internal static (double[] Dist, int[] Prev) SourceTree(int s, bool suezOpen, bool panamaOpen)
+    {
+        int cfg = (suezOpen ? 2 : 0) + (panamaOpen ? 1 : 0);
+        return SourceTreeCache.GetOrAdd((s, cfg), _ =>
+        {
+            int n = Nodes.Length;
+            var dist = new double[n]; var prev = new int[n];
+            Dijkstra(Adjacency(suezOpen, panamaOpen), s, dist, prev);
+            return (dist, prev);
+        });
     }
 
     public static List<string> RoutePath(double lat1, double lon1, double lat2, double lon2, bool suezOpen, bool panamaOpen)

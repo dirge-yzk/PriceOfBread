@@ -1,0 +1,161 @@
+(1473) 線 c159pr 挙動：Transport.BuyToward の線路の枝で、線路の財と機関車を対で買う（先に両方の買える量を見て小さい方へ揃える・片方だけで線路を足さない）（旗 RailPairedBuy・既定 0 の器→1）の事前登録（2026-11-30・Claude Opus 5.5・腕の前に最初のコミット）
+
+■ 出発と回数
+  00一覧〈次の波（波159〜）〉2 の②・tg (1468) の根 (b)・§0-2 ★(1470) Q2 は推奨で進める（作者「全て推奨で」で推奨を採った）＝馬車軌道の割引は残さない・開幕の在庫は触らない。
+  材料：measurements/m1468_20261130/record_1468.txt（問い 2・5 (b)・6）・同じ所の v_corrections.txt（低 1〜4）・measurements/m1457_20261129_armB/v_corrections.txt（needEnd・gnOutViol は未発見の国で使わない）。
+  3 回の規則の 1 回目（前の形は無い＝(ii) の〈前の形との違い〉は無し）。形は〈入口〉（買う量の上限を対にする・want の式・門・φ は今のまま）。
+  形は AI の案・確証なし（作者の裁定の形ではない）。
+
+■ 今の形と変える行（e0ce3b159 で grep）
+  Transport.cs:15〜:16 railGate（RailBuyGateWorld 1）と BuyToward(…, [RailGoodId, LocoGoodId], …)。:133〜:215 BuyToward。:162 wantCap・:169 perGood＝wantCap÷TransportCapPerUnit×地形÷goods.Length。
+  財ごとに :202 Procure（州の在庫）→ 足りなければ :206〜:207 ProcureNational（同じ国の他の州・運賃つき）。どちらも投資家の貯蓄を減らす。:209〜:210 で add を出し r.RailTrack += add÷terrLay＝片方の財だけでも線路が足される。
+  置き換える旧の規則：〈線路の枝は財ごとに別々に買い、買えた 1 単位は財を問わず線路を TransportCapPerUnit÷地形 だけ足す〉。
+  旗 1（rail×RailByRegion の枝だけ・船の枝は触らない）：
+    1. 財 k（線路・機関車）ごとに買える量を買わずに見る：州の在庫 loc_k（在庫＞1e-9 かつ値段＞1e-9 の時の在庫・Procure の門と同じ）・国の中の候補 nat_k（RailProcureNational＞0 で loc_k＜want の時だけ・ProcureNational と同じ候補の選び＝運賃つきの値段が一番安い 1 州の在庫）。
+    2. x0＝min(want, loc_線路＋nat_線路, loc_機関車＋nat_機関車)。
+    3. 貯蓄 S＝max(0, 投資家の貯蓄)。費用 C(x)＝Σ_k [州の値段_k×min(x, loc_k)＋運賃つきの値段_k×max(0, x−loc_k)]（区分ごとに線形・折れ目は loc_k）。C(x0)≦S なら x＝x0、超えれば C(x)＝S を区分の中で解く。
+    4. 両方の財を x ずつ買う（線路の財を先に・機関車は min(x, 線路の財の買えた量) を買う＝丸めで機関車が線路の財を超えない）。州の在庫→国の中の順は今のまま。
+    5. 増しは今の式のまま（財ごとに buy×TransportCapPerUnit÷terrLay を線路の財・機関車の順に足す）＝両方を x ずつ買った時の旧の式と同じ値。線路は 2 財を買い終えてから足す（国の中の候補の運賃の φ を買いの途中で変えない）。
+    6. 需要の記帳：州の市場の LastDemand は財ごとに want のまま（今の Procure(want) と同じ）＝足りない側（多くは機関車）の需要を消さない（消すと未発見の国の機関車の輸入の鎖が止まる＝RailBuyGateWorldTests の T1 の鎖）。国の中の売り手の州の LastDemand は今のとおり買う量（take）。
+    余りは市場の在庫に残す（買った後に売り戻さない・消費しない）。新しい係数と状態は 0（1 対 1 は今の want の式にある）。未発見の国と発見済みの国を分けない（G5）。例外の例外を作らない。
+  出す純関数（恒等の口）：Transport.NationalSource（ProcureNational の候補の選びの巡回をそのまま出す）・ProcureNationalFrom（選んだ候補から買う後半）・Budget（max(0, 貯蓄)）。ProcureNational はこの 3 つを同じ順で呼ぶ＝旗 0 でビットが同じ（同じ式・同じ順）。
+  InternationalMarket.cs は触らない（Procure の量の側は州の在庫と値段の 2 行の門＝Transport の中で同じ門を書く・Procure は呼ぶだけ）。
+  欄：Coefficients.p04_trade.cs の RailProcureNational の次に RailPairedBuy＝0.0（double・係数のリテラルの書き換え 0）。セーブの欄は増えない（係数は World.Coef＝保存の対象外の型を足さない）。
+
+■ 式の端と単位（iii）
+  旗＞0 で対の形・0・負・NaN（〈＞0〉が偽）は今の形。want≦1e-9 は今と同じく州を飛ばす（:180 の門）。
+  片方の財の買える量が 0（在庫 0・値段 0・国の中に候補なし）→ x＝0 → 両方とも買わない・線路 0・需要は want で記帳。
+  S＝0 → x＝0。運賃つきの値段は値段×(1＋運賃の率)＞0（候補は値段＞1e-9 だけ）＝C の傾きは正。C(x0)＞S の解きで分母（区分の両端の費用の差）が 0 になるのは区分の長さ 0 の時だけ＝その時は区分の左端へ。
+  単位：x と want は財の単位（線路の財・機関車とも 1 単位）・C と S はお金（州の通貨）・増しは容量（単位×TransportCapPerUnit÷地形）。
+  国の中で払う運賃のうち買い手の州の鉄道の分は買い手に残る（ProcureNational の toOwnRail）＝C は払う額の上界＝貯蓄で足りなくなることはない（丸めの分は 4. の min で機関車の側を縛る）。
+
+■ 前提（紙・今の盤面 E:/PoB_work/keep_1462/base_ins＝m1462・旗 0）
+  台本 scripts/instruments/c159pr/paper_pr.py・出力 measurements/m1473_20261130_paper/paper_M.txt・paper_n1.txt。財の比は record_1468 の summary_share_base.txt（写しの月の供給の比〈推〉）。
+  1. f0（自国が機関車を未発見）の線路は減る。対にできる割合〈推〉＝2×min(線路の財の比, 機関車の比)：
+       年     f0 今の和   見込み（×割合）     f1 今の和    見込み
+       1820   7.80e5      3.64e5（×0.47）    6.17e5     5.49e5（×0.89）
+       1850   6.09e5      2.97e5（×0.49）    7.58e5     7.28e5（×0.96）
+       1913   3.60e5      1.19e5（×0.33）    1.07e6     9.40e5（×0.88）
+     ＝f0 は今の 2〜5 割〈推〉（v_corrections 低 1 の 3〜6 割より少し低い＝写しの月の比で読んだ・州ごとの偏りがあればさらに低い）。f1 は 0.9 前後〈推〉。世界の和（1 種あたり）：1820 1.40e6→約 0.91e6・1850 1.37e6→約 1.03e6・1913 1.43e6→約 1.06e6〈推〉。
+     機関車の需要は今と同じ want で立つ＝機関車の輸入の量はほぼ同じか少し増える〈推〉。線路の財は f0 で売れ残り、f0 の線路の財の在庫と値段の下げが出る〈推〉。
+  2. 普の 1913 年：10 種とも線路＞0（M 0/10・N1 0/10 が 0）。普は 8/10 種で自国が発見済み（f1）＝0〜1/10〈推〉。
+  3. ro（2 の⑤）への申し送り：RailTrack が減る分、ro の需要（線路の保守の石炭）が減る＝ro の 2 回目の前提が変わる（記録）。
+  4. 段 0 の見込みは〈悪くする〉ではない（止める線へ向かう道は線路の和の減りと f0 の線路の財の売れ残りだけ＝値段の桁の暴走の道は見えない）＝腕を回す。
+
+■ 周辺の点検（grep・この線では触らない）
+  ProcureNational（Transport.cs:225〜）：候補の選びと買いを NationalSource と ProcureNationalFrom に分けるだけ（恒等）。Transport.Target（:27〜）・RailNeedShare・railGate（:15）・RailPhi（:52）・LandMul は触らない。
+  φ（BilateralMarket.cs:431〜:446・Transport.RailPhi の読み手）：発見を読まない＝触らない。線路の摩耗（Transport.Step の頭の減耗・WearRail）は触らない。
+  railCoalGate（EconomyStep.cs:1062〜:1071・:2055）は ro の物＝触らない。InstrumentsTransport.cs の :446（gnOutViol の門の写し）・:612（年の終わりの gate の写し）・needEnd・trnation_s の列は 0 の④（波160）の物＝触らない。
+  route_anchors.tsv（scripts/instruments/flow262/）の Transport の鍵は :12・:13 の文＝鍵の行（`double buy = InternationalMarket.Procure(w, r, gi, want, investor);`）は旗 0 の道にそのまま残す。旗 1 の新しい Procure の呼びは別の文の行（鍵は足さない＝flow_s の経路の名が付かない呼びが 1 つ増える〈旗 1 の木だけ〉・合流へ申し送る）。
+
+■ 門（作者 2026-11-16 ①）
+  止める線：破綻（クラッシュ・NaN・保存則・savetest・leakhunt・進行不能）・1 四半期 100 倍以上の〈それ以外〉（建国の直後の型＝系列の最初の行から 4 四半期以内と〈政府の人口が 1 四半期で 1/10 未満か 10 倍以上〉はヌル腕の件数と並べる・基準とヌル腕を同じ台本で数え直す）・1e10 倍以上・空洞化 1/10 未満で線が原因の物・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+  空洞化の判定の基準（結果の前に写す）：python scripts/instruments/hol/an_h2.py <出力>/ins -v4（例外の規則 A2＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州・主要国の州は例外にしない）。ピークの 1/10 未満は原因を問わず数え、その線が原因と読めた件だけ止める＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めず記録の先頭へ（E:/PoB_work/keep_1462/base_ins で読む）。
+  史実の桁の線：HistoricalReference.cs に線路・機関車の行は無い（grep "rail|loco|線路|機関車" で 0 件）＝〈置かない〉と結果の前に名乗る。
+  名目 GDP が 0 のまま 4 四半期以上（gdp_zero10.py）は記録の段の先頭。開幕の 1000 倍以上は記録。NG（ng.sh・基準 rd:measurements/ng1462_20261130:m1462）は記録。
+
+  機構の試験（新しい PriceOfBread.Tests/RailPairedBuyTests.cs・盤面は試験の中で置き、本番の Transport.Step を通る）
+    盤面：単独の仏（MultiNationSim・seed 1789・外交の凍結・1 四半期回した後）。RailByRegion＝1・RailPairedBuy＝1（旗 0 の対照は明示）・自国は未発見（Discovered[機関車]＝false）・世界の和は発見済み（WorldDiscovered[機関車]＝true）。
+      ShipCapacity＝1e18（船の枝が買わない）・ShipFuelRate＝0。国の全ての州の線路の財と機関車の在庫 0・線路 0・投資家の貯蓄 0。
+      買い手の州 A＝港でない・投資家と商人が別の POP で商人の頭数＞0・座標あり・産出＞0。A の線路の財と機関車の生産者の産出を 0（代金は商人へ＝投資家の貯蓄の減り＝払った額）。A の投資家の貯蓄 1e9。
+      x＝1e-3 単位。前提（対照の盤面）：両方の在庫を 1e7 にした同じ盤面で A が買う量（＝want）が 10x を超える。
+    G1：A に線路の財の在庫だけ（1e7・機関車 0）→ 増し 0・線路の財の在庫は減らない・機関車と線路の財の LastDemand の増えが同じで＞0（需要は want のまま）。旗 0 は増し＞0＝赤。
+    G2：A に両方 1e7（同じ量）→ 増し＞0 で、旗 0 の同じ盤面の増しと相対 1e-12 で同じ。
+    G3：A に機関車だけ（1e7）→ 増し 0・機関車の在庫は減らない。
+    G4：A に線路の財 2x・機関車 x（値段 1.5・2.5）・want＞10x → 増し＝2x×TransportCapPerUnit÷地形（相対 1e-12）・線路の財の在庫の減り＝x（余り x が残る）・機関車の在庫 0・投資家の貯蓄の減り＝x×(1.5＋2.5)（相対 1e-9）。
+    G4n：A の在庫 0・同じ国の州 B（A と陸の道でつながる・座標あり）に線路の財 2x・機関車 x → A の増し＝2x×TransportCapPerUnit÷地形(A)・B の線路の財の在庫 x・機関車 0（ProcureNational を通る）。
+    G5：G4 の盤面で自国が発見済み（Discovered[機関車]＝true）→ G4 と同じ。
+    G6（計器）：Instruments.RailMonth を直接組む。Pre の後に A の線路の財の在庫を 3・別の州 B の機関車の在庫を 1 減らし Post → procureGotRail 3・procureGotLoco 1・paired 1・unpairedRail 2・unpairedLoco 0（期待は手のリテラル）。
+    G7（貯蓄）：A に両方 100（値段 1.5・2.5・want＜100）・投資家の貯蓄＝x×(1.5＋2.5) → 増し＝2x×TransportCapPerUnit÷地形・両方の在庫の減り x・貯蓄の残り 0（相対 1e-9）＝〈貯蓄÷両方の値段の和〉。
+    （追記・腕の前・器のコミットの前：G7 と M10 を足した＝貯蓄の解きを門で縛る試験が G1〜G6 に無かった。試験の数は 8 本。）
+    旗 0 で落ちることの確かめ（紙の台本）：G1・G3・G4・G4n・G5 は旗 0 の今の式で増し＞0 か 3x 分＝赤（下の M0）。G2 は旗 0 と同じ値を主張する＝旗 0 で緑（対の形が今の形を壊さないことの門）。
+  突然変異（使い捨ての木 D:/PoB_work/wt_c159pr_mut・腕の前・出力 measurements/m1473_20261130_mut/・台本 scripts/instruments/c159pr/mut.sh）
+    突然変異                                            G1  G2  G3  G4  G4n G5  G6  G7
+    M0 旗を読まない（いつも今の財ごとの形）              赤  緑  赤  赤  赤  赤  緑  赤
+    M1 小さい方を大きい方に（x0 の min を max に）       赤  緑  赤  赤  赤  赤  緑  緑
+    M2 いつも 0 を返す（x＝0）                          緑  赤  緑  赤  赤  赤  緑  赤
+    M3 小さい方を和に（財ごとに min(want, 買える量)）    赤  緑  赤  赤  赤  赤  緑  赤
+    M4 余りを消費する（買った後に線路の財の在庫を 0）    緑  赤  緑  赤  緑  赤  緑  赤
+    M5 門を自国の発見へ戻す（railGate＝w.Discovered）   赤  赤  緑  赤  赤  緑  緑  赤
+    M6 1 対 1 を外す（機関車を x/2 だけ買う）           緑  赤  緑  赤  赤  赤  緑  赤
+    M7 国の中の買える量を見ない（nat_k＝0）             緑  緑  緑  緑  赤  緑  緑  緑
+    M8 需要を x だけ記帳する（買えない時の需要を q に）   赤  緑  緑  緑  緑  緑  緑  緑
+    M9 計器の unpaired を 0 に（対の分を見ない）         緑  緑  緑  緑  緑  緑  赤  緑
+    M10 貯蓄を 2 倍に見る（貯蓄の解きの誤り）            緑  緑  緑  緑  緑  緑  緑  赤
+    （M1：G7 は両方の在庫が同じ 100＝max でも同じ＝緑。M1・M3 の G4n は国の中の候補の量で 3x 分＝赤。）
+    （M4 は州の在庫から買えた時だけ、買った後に線路の財の州の在庫を 0 にする＝G1 は買わない＝緑。G2 に〈線路の財と機関車の在庫の減りが同じ〉の Assert を置く＝M4・M6 で赤。G4n は B の在庫を消さない＝緑。）
+    （M5：未発見の盤面は目標 0＝需要も立たない＝G1 の需要の Assert で赤。G5 は自国が発見済み＝緑。M2：G1・G3 は 0 を主張する＝緑。M8：G1 の需要の Assert で赤。）
+    項を消した突然変異と元の形の差が雑音の内なら〈働いていない〉＝門が緑でも採る理由にしない（㉚）。
+
+  腕 B の機構の観測量（門・狙いの数字＝機構が働いたか）：腕 B の生の trrail_s で、旗 1 の全ての州×年の unpairedRailUnitsPerYear＋unpairedLocoUnitsPerYear の和 ≦ 1e-6×(procureGotRail＋procureGotLoco の和)。
+    （iv）基線と N1（旗 0）にはこの列が無い＝紙の見込みで f0 の対にならない割合 0.51〜0.82・f1 0.004〜0.49〈推〉＝効きが無ければ門は赤（基線と N1 の組で 1 組・1 点＝記録・門の数をこれだけで決めない）。旗 0 の腕 Z の生で同じ列を数えて記録に書く（旗 0 の生で unpaired＞0 を確かめる）。
+    狙いの量の上界：f0 の州×年で procureGotRail と procureGotLoco の小さい方が線路を足せる上界＝増しの上界は今の 2×min（上の表）。
+
+■ ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+  束（scripts/instruments/suite/filters.sh の FIXED28_CLASSES）：DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests。
+  工業化度の読み手の許可表：触れない＝件数 0 の変化。new MoneyStock( の件数：足さない＝0。route_anchors.tsv：鍵の行を変えない＝0（鍵の文は旗 0 の道に 1 本のまま）。
+  WriterRatchetTests の宣言の表：Transport の書き手（Savings・Treasury ほか）を増やさない（移しは Procure と World.Transfer の今の呼びだけ）＝旗 0 で 0。
+  ValueCountRatchetTests：SimCore の .Value は ProcureNational の 1 か所（investor.Savings.Value）を Budget へ移すだけ＝750 のまま。Instruments は 418 のまま（計器は在庫の double だけを読む）。
+  DormantIdentityTests.DormantZeroFields：旗の名 RailPairedBuy を 1 行足す（器のコミット）→ 既定を 1 にするコミットで外し、注の行へ。
+  InstrumentColumnTests.Tables：trrail_s の末尾の見出しの Assert（Tail 17）が列を 5 本足して赤＝器のコミットで末尾 22 へ書き換える（見出しの名前を足すだけ・行の列の数＝見出しの列の数の Assert は変えない・㉜の〈置き換える旧の規則〉ではなく列の写しの書き換え）。
+  ㉑ 旗 1 の木：WriterRatchetTests の ★(749) の軌道の件数の写し（InlineData(CostLedger.…)）は 1 種 40 四半期の軌道が変われば変わりうる〈推〉＝赤なら★(749) の〈軌道の件数を写しただけの番人〉として取り直し、verdict に列挙。
+
+■ 旗 1 の木でフルスイートの番人が旧の規則を固定していないか（㉜ の grep）
+  grep "RailGoodId|LocoGoodId|RailId|LocomotiveId|Transport.Step|BuyToward" PriceOfBread.Tests：
+    RailBuyGateWorldTests.T1(flag:1)：2 回目の Transport.Step の前に仏の線路の財の在庫を 0 にし〈輸入した機関車だけで線路が立つ〉を主張する＝旧の規則そのもの＝旗 1 で赤の予言。
+      書き換え（㉜ の改め）：2 回目の Step の前に線路の財の在庫を各州に 1e7 置く（0 にしない）。Assert〈線路＞0〉と〈線路＞0 なら機関車の在庫が減っている〉は残す。足す Assert：線路の財の在庫の減り＝機関車の在庫の減り（相対 1e-9・対の形）。
+      守っていた性質（輸入した機関車の在庫を買って線路が立つ・接触）は残る。書き換えを外す突然変異＝旗 1 の木で元の T1（線路の財 0）を当てる → 赤。
+    RailByRegionTests（LayBoard：両方 1e6・貯蓄 1e9）・RailProcureNationalTests（Stock が両方の財に同じ量）・RailInfraTransportTests.T3（両方 1e6）・DiscoveryScoreTests:995（両方 1e6）・FuelOperatingCostTests:420（両方 1e6）：両方が同じ量で足りる盤面＝旗 1 でも同じ値＝緑の予言。
+    RailInfraTransportTests.T2（発見の前は買わない）・RailNeedByOutputTests・TransportInstrumentTests・TrRailNationalPhiTests：買いの量の形を主張しない＝緑の予言。
+    InstrumentColumnTests.RailMonthProcured：Procured を直接呼ぶ＝緑。InstrumentHookClosureTests（表を 1 つずつ選んでも全体と同じ）：計器は読むだけ＝緑。
+  一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを同じ線で調べる。原因が読めない赤だけ止める。
+
+■ 計算量の割り当て
+  旗 1：州ごとに 2 財の州の在庫の読み（定数）・州の在庫が want に足りない財だけ国の中の候補の巡回（国の州の数）を 1 回（今の ProcureNational の呼びと同じ条件の近く・候補は買いにそのまま渡す＝巡回を 2 回しない）。+0.3 秒〈推〉（m1462 の素 226.4 秒・上限 248.5 秒・余り約 22 秒）。
+  計器（計器つきの腕だけ）：州ごとに国の全ての州の 2 財の在庫を Pre と Post で読む（国の州の数の 2 乗・月）。.cost の推定（素の腕）には入らない。
+  2 秒以下＝1 本の腕で門にしない（合流の木の累計で読む）。
+
+■ 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+  --grown-ok trrail --tests-delta 8
+  （足す表 0・消す表 0・.cost の件数の行の変化 0＝--cost-allow なし。足す試験は RailPairedBuyTests の 8 本〔G1〜G5・G4n・G6・G7〕・Category!=FullLength）
+
+■ 記録（門にしない）
+  世界の線路の和（1810・1820・1830・1850・1880・1913・1950）・f0 と f1 の線路（paper_pr.py を腕 B の生で）・procureGotRail・procureGotLoco・paired・unpaired の f0・f1 の和・機関車の輸入（nationgood_s）・φ＞0 の州の数・普の 1913 年に線路 0 の種。
+  同じ盤面の新÷旧（腕 B÷基線）・ヌル腕 N1 の幅と並べる（記録だけ・作者 2026-11-16）・旗 1 の出力が旗 0 と違う行の数・NG・開幕の 1000 倍以上・英の国債の不履行の種の数・名目 GDP 0 の続き・.cost。
+
+■ 決まり
+  (i) 予言した赤・見た赤のまま腕 B を起こさない（c105mc・c117k1・c137k49・c134k49 の型）。
+  (ii) 1 回目＝前の形は無い。
+  (iii) 上の〈式の端と単位〉。
+  (iv) 上の〈腕 B の機構の観測量〉の段。
+  旗 1 の出力を見た後のエンジンの変更は全て〈形の変え直し〉（枠 1 回）。結果の後に門・母集合・閾値を変えない。
+  この担当は前半（事前登録→旗 0 の器→㉘→腕 Z の判定→突然変異→旗 1→㉘ の束と ㉜ の一覧と savetest と leakhunt）まで。フルスイートと腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
+  腕 B（後半）：INS=1 bash scripts/instruments/batch.sh run c159prB 10・--work D:/PoB_work/c159pr_work・POB_INSTRUMENTS_NATIONS は README の 9 国・表は trrail,trnation,goods,pxgoods,nationgood,prodcap,nation,region,disc で約 3GB〈推〉＋止める線の読みに要る表（pxmonth・pop など）・起こす直前に 38GB 以上を測る。
+
+■ 追記（2026-11-30・旗 0 の器 085a7f925 の後・旗 1 の前＝旗 1 の出力は見ていない）
+  腕 Z（ident.sh run c159prz --tree wt_c159pr --grown-ok trrail --tests-delta 8・HEAD 085a7f925）：判定: 恒等（測った種で一致）。素の 5 種 181 行・計器つき 10 種 184 行が全行バイト一致・.cost 推定 226.4 秒／223.5 秒で一致・計器の表 1822 本＝バイト一致 1762＋既知の揺れ 50＋列が増えた trrail 10・注視の表一致・試験 3411（3403＋8）＋FullLength 4。出力 measurements/m1473_20261130_paper/identz_check_out.txt。
+  (iv) 旗 0 の生（腕 Z の trrail_s の新しい 5 列）で門を当てた（gate_pr.py・measurements/m1473_20261130_paper/gate_z_flag0.txt）：unpaired の和 5.35e6÷got の和 2.10e7＝0.254＞1e-6＝門は赤（効きが無ければ赤）。
+    f0 の unpaired の割合 0.38〜0.69（1820 年代 0.685）・f1 0.03〜0.30。対にできた割合（paired×2÷got）は f0 で 0.31〜0.62＝紙の見込み（写しの月の比で 0.28〜0.49）と同じ桁（州ごとの偏りの分だけ低い年がある）。これは記録（門の数を変えない）。
+  突然変異（使い捨ての木 wt_c159pr_mut＝085a7f925・measurements/m1473_20261130_mut/M0〜M10.txt）：表の 88 マスのうち予言と違ったのは 2 マス。
+    M1×G3：予言 赤・見た 緑。理由＝後の財は前の財の買えた量で縛る段（cap）が、線路の財が 0 の盤面で M1 の誤りを覆う（機関車は線路の財の買えた量 0 を超えて買わない）。M1 は G1・G4・G4n・G5 で赤＝門は落ちる。予言の誤り（門は変えない）。
+    M5×G5：予言 緑・見た 赤（〈前提：A の want 0〉）。区分＝試験のバグ（前提の対照の盤面の取り違え：G5〔自国が発見済み〕の前提の want を未発見の盤面で取っていた＝M5 では未発見の盤面の目標が 0）。
+      直し（試験だけ・SimCore 0 行）：前提の want を試験と同じ自国の発見の盤面で取る（WantOf(ownKnows)）。Assert の文と閾値は変えない。旧の盤面に番人を固定する形には当たらない（前提の対照を試験の盤面へ揃えるだけ）。
+      直した後に M5 を旗 1 の木で当て直す（予言 G5 緑）。
+
+■ 追記 2（2026-11-30・旗 1 のコミット 077b9af29 の後・腕 B の前＝前半の終わり）
+  ㉘ の束＋計器の試験（FullyQualifiedName~Instrument）＋㉜ の一覧（RailPairedBuy・RailByRegion・RailProcureNational・RailBuyGateWorld・TrRailNationalPhi・RailNeedByOutput・RailInfraTransport・DiscoveryScore・FuelOperatingCost・DiscoveryContactMechanism）を旗 1 の木で 1 回：
+    733 件のうち 成功 732・失敗 0・スキップ 1（InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun＝属性で飛ばす既存の 1 件）。27 分 35 秒。trx は D:/PoB_work/c159pr_work/t1a.trx（要約 measurements/m1473_20261130_mut2/t1a_outcomes.txt）。
+    予言どおり：旧の規則を固定する RailBuyGateWorldTests.T1(flag:1) は同じコミットで書き換え済み＝緑。WriterRatchetTests の ★(749) の軌道の件数の写しは赤にならなかった（取り直し 0）。
+  書き換えを外す突然変異 MT（旗 1 の木・T1 を 568f0e19a の形へ戻す）：T1(flag:1) 赤〈旗 1：線路が敷かれない 需要 17.33・輸入 0.926・線路 0〉・T1(flag:0)・T2・T3 緑（measurements/m1473_20261130_mut2/MT.txt）。
+  M5 の当て直し（G5 の前提の直しの後・旗 1 の木）：G1・G2・G4・G4n・G7 赤／G3・G5・G6 緑＝予言の行と一致（M5b.txt）。
+  savetest（旗 1 の木）：最終行〈savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）〉。leakhunt：〈完走（seed=1789・200四半期・保存則違反なし）〉・世界の台帳の説明できない増減 0（measurements/m1473_20261130_mut2/savetest.txt・leakhunt.txt）。
+  前半はここまで。フルスイートと腕 B は後半の担当（腕の前の反証役の指摘を直した後）。
+
+■ 追記 3（2026-11-30・腕の前の反証役〔opus〕の点検の反映・腕 B の前＝旗 1 の出力は見ていない・SimCore 0 行）
+  中 1（f0・f1 の分けの出どころ）：腕 B の門と記録は gate_pr.py に 3 つ目の引数を渡さず、腕 B 自身の trnation_s の railGateFlag で分ける（`python scripts/instruments/c159pr/gate_pr.py <腕B>/ins B`）。基線の f の分けで腕 B の行を割らない。paper_pr.py も腕 B の生だけで読む。門の数（unpaired の和≦1e-6×got の和）は変えない。
+  低 2（procureSavingsBindGoodMonths と natWant*）：旗 1 では、対にするために州の在庫より少なく買った財×月が ProcSavBind に入り、NatPre に渡る量が want−buy から q−buy に変わる＝列の意味が〈貯蓄か対で縛った〉に混ざる。門に効かない＝直さない。記録と合流への申し送りに書く。
+  低 3（需要を want のまま記帳）：形は変えない。腕 B の記録に f0 の線路の財（RailGoodId）の在庫と値段の年代の推移（基線÷腕 B）と、在庫が開幕の 1000 倍以上の国×年の数を足す（記録・門ではない）。
+  低 4（2 区分以上の貯蓄の解きの試験）：腕 B の前には足さない（器の形を変えると腕 Z からやり直し）。次の形の変え直しか合流で、G4n の盤面で貯蓄が縛る試験を 1 本足すことを申し送る。
+  低 5（NG の基準）：NG は記録。基準は今の基線の盤面 m1462（rd:measurements/ng1462_20261130:m1462・ident.cfg の NG_BASE）を使う。指示の本文の m797 は 1462 までの基線の書き換えで古い盤面＝記録として m797 でも併記できれば併記する。
+  低 6（計算量）：効率化（機関車を先に見る・x≦1e-9 で残りの巡回を飛ばす・n＝2 の配列を局所変数に）は恒等を保てるが、器の形を変える＝腕 Z のやり直しが要る。この線では入れず、合流か次の回へ申し送る（作者 2026-11-16 ⑦の提案）。
+  反映は形の変え直しに数えない（SimCore 0 行）。この追記のコミットの木で、腕 B の直前のフルスイートを 1 回回す。

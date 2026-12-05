@@ -1,0 +1,131 @@
+flag=1 q=0 placed=True sc=6.648 hd=0 out=0 cap=87.48 m=-0.022 fill=0.111 bk=False gate=1 price=1.978 dem=0.1118 stock=196.9
+flag=1 q=1 placed=True sc=6.648 hd=0 out=0 cap=88.82 m=-0.0718 fill=0.43 bk=False gate=1 price=1.686 dem=0 stock=192.7
+flag=1 q=2 placed=True sc=6.648 hd=0 out=0 cap=90.15 m=-0.116 fill=0.386 bk=False gate=1 price=1.686 dem=0 stock=189.9
+flag=1 q=3 placed=True sc=6.648 hd=0 out=0 cap=91.47 m=-0.149 fill=0.444 bk=False gate=1 price=1.686 dem=0 stock=187
+flag=1 q=4 placed=True sc=6.648 hd=0 out=0 cap=92.79 m=-0.172 fill=0.471 bk=False gate=1 price=1.686 dem=0 stock=184.2
+flag=1 q=5 placed=True sc=6.648 hd=0 out=0 cap=94.11 m=-0.192 fill=0.426 bk=False gate=1 price=1.446 dem=2.514 stock=176.3
+flag=1 q=6 placed=True sc=6.648 hd=0 out=0 cap=95.43 m=-0.221 fill=0.496 bk=False gate=1 price=1.241 dem=7.922 stock=155.3
+flag=1 q=7 placed=True sc=6.648 hd=0 out=0 cap=96.75 m=-0.245 fill=0.48 bk=False gate=1 price=1.125 dem=6.534 stock=131.5
+flag=1 q=8 placed=True sc=6.648 hd=0 out=0 cap=98.07 m=-0.268 fill=0.514 bk=False gate=1 price=1.043 dem=5.64 stock=110.3
+flag=1 q=9 placed=True sc=6.648 hd=0 out=0 cap=99.39 m=-0.295 fill=0.535 bk=False gate=1 price=0.9832 dem=6.635 stock=88.81
+flag=1 q=10 placed=True sc=6.648 hd=0 out=0 cap=100.7 m=-0.322 fill=0.556 bk=False gate=1 price=0.9425 dem=6.379 stock=68.45
+flag=1 q=11 placed=True sc=6.648 hd=0 out=0 cap=102 m=-0.345 fill=0.592 bk=False gate=1 price=0.9135 dem=6.144 stock=49.09
+  鉄/ sc=6.906 hd=2.71 out=56.64 cap=143.5 m=0.291 fill=0.769 bk=False gate=1
+  鋼/ sc=0 hd=0 out=0 cap=0 m=-5.1E-18 fill=0.651 bk=False gate=0
+  銅/ sc=5.707 hd=1.298 out=27.95 cap=122.9 m=-0.102 fill=0.769 bk=False gate=1
+  鉛/ sc=5.707 hd=0 out=0 cap=87.59 m=-0.261 fill=0 bk=False gate=1
+  セメント/ sc=6.276 hd=0 out=0 cap=96.32 m=-0.16 fill=0.769 bk=False gate=1
+  ガラス/ sc=5.939 hd=3.401 out=73.95 cap=128.6 m=0.127 fill=0.962 bk=False gate=1
+  硫酸/ sc=5.23 hd=1.086 out=23.16 cap=111.5 m=0.0172 fill=0.769 bk=False gate=1
+  火薬/ sc=5.196 hd=0 out=0 cap=79.85 m=-0.334 fill=0.962 bk=False gate=1
+  製材/ sc=9.93 hd=8.295 out=175.1 cap=204.2 m=1.25 fill=0.962 bk=False gate=1
+  綿布/ sc=5.552 hd=0 out=0 cap=104.1 m=0.219 fill=0 bk=False gate=1
+  帆布/ sc=5.741 hd=3.08 out=67.22 cap=125 m=0.142 fill=0.375 bk=False gate=1
+  羊毛/ sc=6.809 hd=4.958 out=108.2 cap=147.5 m=0.235 fill=0.962 bk=False gate=1
+  毛織物/ sc=6.301 hd=5.337 out=115 cap=134.3 m=0.329 fill=0.962 bk=False gate=1
+  絹織物/ sc=5.226 hd=3.209 out=69.54 cap=112.6 m=0.142 fill=0.962 bk=False gate=1
+  革/ sc=9.188 hd=7.386 out=160.9 cap=195.4 m=1.04 fill=0.962 bk=False gate=1
+  小麦粉/ sc=8.998 hd=7.847 out=166.5 cap=187.5 m=0.788 fill=0.962 bk=False gate=1
+  肉/ sc=9.367 hd=6.752 out=147.8 cap=201.1 m=0.862 fill=0.962 bk=False gate=1
+  砂糖/ sc=6.29 hd=0 out=0 cap=99.07 m=-0.176 fill=0 bk=False gate=1
+  ゴム/ sc=0 hd=0 out=0 cap=0 m=2.85E-18 fill=0 bk=False gate=0
+  機械/ sc=4.028 hd=0.8921 out=18.6 cap=84.01 m=-0.0182 fill=0.415 bk=False gate=1
+  蒸気機関/ sc=3.994 hd=0.3455 out=5.303 cap=61.29 m=-0.154 fill=0.769 bk=False gate=1
+  線路/ sc=5.135 hd=0 out=0 cap=78.8 m=-0.565 fill=0.415 bk=False gate=1
+  衣料/ sc=5.157 hd=0 out=0 cap=80.19 m=-0.171 fill=0 bk=False gate=1
+  高級衣料/ sc=9.195 hd=5.471 out=117.2 cap=193.8 m=1.43 fill=0.638 bk=False gate=1
+  家具/ sc=5.093 hd=1.072 out=21.15 cap=100.2 m=0.118 fill=0.592 bk=False gate=1
+  高級家具/ sc=7.783 hd=3.686 out=77.88 cap=161.4 m=1.41 fill=0.592 bk=False gate=1
+  紙/ sc=0 hd=0 out=0 cap=0 m=-4.63E-18 fill=0 bk=False gate=0
+  パン/ sc=17.03 hd=9.893 out=199.6 cap=333.3 m=3.6 fill=0.649 bk=False gate=1
+  加工肉/ sc=5.678 hd=2.341 out=47.04 cap=113.7 m=0.195 fill=0.372 bk=False gate=1
+  干物/ sc=6.53 hd=4.168 out=85.66 cap=133.7 m=0.311 fill=0.372 bk=False gate=1
+  缶詰/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  ビール/ sc=7.052 hd=5.309 out=109 cap=143 m=0.418 fill=0.962 bk=False gate=1
+  ワイン/ sc=11.65 hd=7.984 out=171.1 cap=241.2 m=1.89 fill=0.962 bk=False gate=1
+  灯油/ sc=10.1 hd=8.398 out=181.1 cap=212 m=1.28 fill=0.962 bk=False gate=1
+  煙草/ sc=10.37 hd=8.675 out=189.4 cap=221.1 m=1.16 fill=0.962 bk=False gate=1
+  革製品/ sc=5.347 hd=1.92 out=38.76 cap=107.6 m=0.172 fill=0.638 bk=False gate=1
+  陶磁器/ sc=5.997 hd=3.176 out=64.6 cap=120.9 m=0.267 fill=0.962 bk=False gate=1
+  石鹸/ sc=5.44 hd=0.05411 out=1.056 cap=106.1 m=-0.0314 fill=0 bk=False gate=1
+  チョコレート/ sc=4.672 hd=0.06286 out=1.23 cap=91.44 m=0.32 fill=0 bk=False gate=1
+  防水布/ sc=5.023 hd=0.09887 out=1.94 cap=98.59 m=0.5 fill=0 bk=False gate=1
+  医薬品/ sc=10.96 hd=7.855 out=168.2 cap=226.3 m=1.84 fill=0.962 bk=False gate=1
+  キニーネ/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  電化製品/ sc=0 hd=0 out=0 cap=0 m=-3.53E-18 fill=0 bk=False gate=0
+  火砲/ sc=0 hd=0 out=0 cap=0 m=0.0708 fill=0 bk=False gate=0
+  小銃/ sc=0 hd=0 out=0 cap=0 m=0.0457 fill=0 bk=False gate=0
+  弾薬/ sc=4.287 hd=0 out=0 cap=65.88 m=-0.142 fill=0 bk=False gate=1
+  帆船/ sc=3.994 hd=0.1688 out=4.023 cap=95.16 m=-0.181 fill=0.592 bk=False gate=1
+  汽船/ sc=0 hd=0 out=0 cap=0 m=0 fill=1 bk=False gate=0
+  軍艦/ sc=3.484 hd=0 out=0 cap=53.54 m=-0.511 fill=0 bk=False gate=1
+  電力/ sc=0 hd=0 out=0 cap=0 m=0 fill=0.651 bk=False gate=0
+  機関車/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  宝飾/ sc=9.358 hd=6.107 out=131.3 cap=194.2 m=1.56 fill=0.962 bk=False gate=1
+  時計/ sc=9.43 hd=6.505 out=140.8 cap=196.8 m=1.62 fill=0.962 bk=False gate=1
+  楽器/ sc=4.475 hd=0.3533 out=7.097 cap=89.88 m=0.202 fill=0 bk=False gate=1
+  送電網/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  蒸留酒/ sc=6.378 hd=3.178 out=65.96 cap=131.1 m=0.308 fill=0.962 bk=False gate=1
+  機関銃/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  装甲艦/ sc=0 hd=0 out=0 cap=0 m=2.85E-18 fill=0 bk=False gate=0
+  チーズ/ sc=6.615 hd=3.857 out=80.6 cap=136.6 m=0.373 fill=0.962 bk=False gate=1
+  肥料/ sc=0 hd=0 out=0 cap=0 m=0 fill=1 bk=False gate=0
+  飼料/ sc=6.507 hd=1.763 out=36.79 cap=135.5 m=0.0671 fill=0.962 bk=False gate=1
+  書籍/ sc=7.566 hd=0.3705 out=7.558 cap=154.3 m=0.0801 fill=0.178 bk=False gate=1
+  ガス/ sc=0 hd=0 out=0 cap=0 m=-4.27E-18 fill=0.651 bk=False gate=0
+  戦車/ sc=0 hd=0 out=0 cap=0 m=3.07E-18 fill=0 bk=False gate=0
+  弩級戦艦/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  内燃機関/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  住居/ sc=4.168 hd=1.332 out=28.42 cap=88.09 m=0.308 fill=0.592 bk=False gate=1
+  馬/ sc=6.926 hd=4.28 out=94.88 cap=151.1 m=0.534 fill=0.962 bk=False gate=1
+  ダイナマイト/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  自転車/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  軍用機/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  自動車/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  化学兵器/ sc=0 hd=0 out=0 cap=0 m=0 fill=0 bk=False gate=0
+  新聞/ sc=5.53 hd=0.5394 out=11.01 cap=112.6 m=0.197 fill=0.178 bk=False gate=1
+  ラジオ/ sc=0 hd=0 out=0 cap=0 m=-3.9E-18 fill=0 bk=False gate=0
+  冷蔵庫/ sc=0 hd=0 out=0 cap=0 m=0 fill=0.651 bk=False gate=0
+  ソーダ灰/ sc=5.448 hd=3.818 out=83.74 cap=118.9 m=0.152 fill=0.962 bk=False gate=1
+  建造物/ sc=6.942 hd=3.859 out=77.42 cap=138.3 m=0.405 fill=0.592 bk=False gate=1
+  電力/石油火力 sc=0 hd=0 out=0 cap=0 m=-0.0117 fill=0 bk=False gate=0
+  電力/水力発電 sc=0 hd=0 out=0 cap=0 m=-0.013 fill=1 bk=False gate=0
+  電力/蒸気タービン sc=0 hd=0 out=0 cap=0 m=-0.000886 fill=0.651 bk=False gate=0
+  缶詰/魚の缶詰 sc=0 hd=0 out=0 cap=0 m=0.000407 fill=0 bk=False gate=0
+  砂糖/甜菜糖 sc=0 hd=0 out=0 cap=0 m=-0.0122 fill=0.248 bk=False gate=0
+  石鹸/獣脂石鹸 sc=8.259 hd=5.678 out=121.1 cap=174 m=0.487 fill=0.962 bk=False gate=1
+  肥料/ハーバーボッシュ sc=0 hd=0 out=0 cap=0 m=-0.00148 fill=0 bk=False gate=0
+  染料/合成染料 sc=0 hd=0 out=0 cap=0 m=-0.0131 fill=0 bk=False gate=0
+  衣料/毛織衣料 sc=8.866 hd=7.025 out=143.3 cap=178.1 m=0.75 fill=0.849 bk=False gate=1
+  蒸留酒/ジャガイモ蒸留酒 sc=1.741 hd=0.673 out=13.36 cap=34.01 m=0.349 fill=0.692 bk=False gate=1
+  飼料/トウモロコシ飼料 sc=6.533 hd=0.7482 out=15 cap=130.7 m=0.0623 fill=0.962 bk=False gate=1
+  蒸留酒/米酒 sc=5.42 hd=0 out=0 cap=83.18 m=-0.524 fill=0 bk=False gate=1
+  肥料/グアノ肥料 sc=13 hd=0.05569 out=1.086 cap=253.6 m=-0.366 fill=0 bk=False gate=1
+  肥料/堆肥 sc=2.703 hd=1.539 out=30.57 cap=52.51 m=0.305 fill=0.962 bk=False gate=1
+  紙/ぼろ布製紙 sc=23.2 hd=1.156 out=23.34 cap=468.5 m=0.197 fill=0 bk=False gate=1
+  キニーネ/樹皮の粉末 sc=6.704 hd=0 out=0 cap=112.3 m=-0.157 fill=0 bk=False gate=1
+  鉄/木炭製鉄 sc=7.28 hd=3.02 out=63.04 cap=150.5 m=0.339 fill=0.962 bk=False gate=1
+  銅/木炭製銅 sc=2.94 hd=0.6738 out=13.9 cap=60.66 m=-0.11 fill=0.962 bk=False gate=1
+  鉛/木炭製鉛 sc=2.94 hd=0 out=0 cap=45.17 m=-0.266 fill=0 bk=False gate=1
+  革/クロムなめし sc=0 hd=0 out=0 cap=0 m=0.00148 fill=0 bk=False gate=0
+  火薬/無煙火薬 sc=0 hd=0 out=0 cap=0 m=0.00171 fill=0 bk=False gate=0
+  衣料/亜麻衣料 sc=8.172 hd=6.233 out=126.4 cap=160.3 m=1.3 fill=0.866 bk=False gate=1
+  絹織物/人絹 sc=0 hd=0 out=0 cap=0 m=-0.00771 fill=0 bk=False gate=0
+  住居/鉄筋コンクリート sc=0 hd=0 out=0 cap=0 m=-0.00517 fill=0 bk=False gate=0
+  ゴム/合成ゴム sc=0 hd=0 out=0 cap=0 m=-0.0022 fill=0 bk=False gate=0
+  鋼/坩堝鋼 sc=6.648 hd=0.5862 out=11.7 cap=132.7 m=-0.238 fill=0.769 bk=False gate=1
+  線路/錬鉄レール sc=15.63 hd=0 out=0 cap=239.9 m=-0.568 fill=0.962 bk=False gate=1
+  小銃/マスケット sc=6.648 hd=0 out=0 cap=102 m=-0.345 fill=0.592 bk=False gate=1
+  火砲/鋳鉄砲 sc=83.09 hd=0 out=0 cap=1486 m=-0.426 fill=0.592 bk=False gate=1
+  蒸気機関/鋳鉄の機関 sc=2.764 hd=0.3235 out=5.247 cap=44.84 m=-0.23 fill=0.769 bk=False gate=1
+  機械/鋳鉄の機械 sc=6.648 hd=1.088 out=22.8 cap=139.3 m=-0.103 fill=0.962 bk=False gate=1
+  建造物/煉瓦造 sc=7.645 hd=4.04 out=81.14 cap=150.9 m=1.06 fill=0.592 bk=False gate=1
+  建造物/鋳鉄の骨組み sc=0 hd=0 out=0 cap=0 m=0.00198 fill=0.651 bk=False gate=0
+  建造物/鋼の骨組み sc=0 hd=0 out=0 cap=0 m=0.00362 fill=0 bk=False gate=0
+  建造物/鉄筋コンクリート造 sc=0 hd=0 out=0 cap=0 m=0.00515 fill=0 bk=False gate=0
+  灯油/石油ケロシン sc=0 hd=0 out=0 cap=0 m=0.0068 fill=0 bk=False gate=0
+  加工肉/冷蔵の加工肉 sc=7.04 hd=0.7459 out=14.7 cap=138.7 m=0.00196 fill=0 bk=False gate=1
+  硫酸/黄鉄鉱法 sc=0 hd=0 out=0 cap=0 m=-0.00306 fill=0 bk=False gate=0
+  ソーダ灰/ルブラン法 sc=0 hd=0 out=0 cap=0 m=0.00462 fill=0.651 bk=False gate=0
+  ソーダ灰/ソルベー法 sc=0 hd=0 out=0 cap=0 m=0.0118 fill=0.651 bk=False gate=0
+  ソーダ灰/電解 sc=0 hd=0 out=0 cap=0 m=0.00776 fill=0 bk=False gate=0

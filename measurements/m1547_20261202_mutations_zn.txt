@@ -1,0 +1,26 @@
+=== M1 SimCore に名を足す
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [348 ms]
+   MilWar|SimCore|Agents.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 400 ms - PriceOfBread.Tests.dll (net10.0)
+=== M2 App に名を足す
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [458 ms]
+   MilWar|App|App.axaml.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 493 ms - PriceOfBread.Tests.dll (net10.0)
+=== M3 許可の行を消す
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [350 ms]
+   TechLevel|SimCore|Discovery.cs: 2 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 397 ms - PriceOfBread.Tests.dll (net10.0)
+=== M4 厳しい側と緩い側を入れ替える
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.判定は_SimCoreとRunnerは増減とも赤_AppとDisplayは増えたときだけ赤 [9 ms]
+   Assert.Single() Failure: The collection was empty
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 380 ms - PriceOfBread.Tests.dll (net10.0)
+=== M5 許可の数を増やす
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [355 ms]
+   TechLevel|SimCore|Discovery.cs: 2 行（許可 3）＝減った。許可表を直すこと
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 421 ms - PriceOfBread.Tests.dll (net10.0)
+=== 戻し確認

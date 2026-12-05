@@ -49,7 +49,7 @@ public class FlagBake1282Tests
         foreach (var p in w.AllPops()) { pop = p; break; }
         Assert.NotNull(pop);
         pop!.SchoolingConvStock = 0.30;   // 履歴は 0.30・今の法の変換係数は 1.0＝世代の入れ替わりの分だけ今へ寄る
-        double r = Politics.SchoolingConversion(pop, 1.0, w.Coef);
+        double r = Politics.SchoolingConversion(pop, 1.0);
         Assert.Equal(pop.SchoolingConvStock, r);              // 返すのはストックそのもの（今の係数と混ぜない）
         Assert.True(r > 0.30 && r < 1.0, $"ストック {r} が履歴 0.30 と今 1.0 の間にない（世代の入れ替わりで寄っていない）");
     }

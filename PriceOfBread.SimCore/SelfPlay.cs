@@ -9,7 +9,6 @@ public static class NationalScore
 
     public static double Standing(World w) => double.IsNaN(w.ScoreStanding) ? Of(w) : w.ScoreStanding;
 
-    public static void StepStanding(World w) => StepStanding(w, Of(w));
 
     internal static void StepStanding(World w, double now)
     {
@@ -207,7 +206,7 @@ public sealed class UtilityAgent : INationAgent
     private const double CornAgrarianKeep = 0.15;
     private const double EmancipationRentRoom = 0.05;
 
-    private static void StepLawToward(World w, NationPolicy p, PolicyAxis axis, int cur, int want, int max, System.Action<int> set)
+    private static void StepLawToward(World w, PolicyAxis axis, int cur, int want, int max, System.Action<int> set)
     {
         want = System.Math.Clamp(want, 0, max);
         if (want == cur) return;
@@ -278,7 +277,7 @@ public sealed class UtilityAgent : INationAgent
 
     internal static void BureaucracyFollowsWants(World w, NationPolicy p, ref PolicyPreferences.Profile? shared)
     {
-        int wantMask = 0, blockMask = 0, feasMask = 0; var need = w.Bureaucracy; var applyNeed = w.Bureaucracy; var burIn = p.Bureaucracy; var coef = w.Coef;
+        var applyNeed = w.Bureaucracy; var coef = w.Coef;
         PolicyPreferences.Profile? sh = shared;
         void Scan(PolicyAxis axis, int cur, int tgt)
         {
@@ -287,23 +286,17 @@ public sealed class UtilityAgent : INationAgent
             bool okNow = Government.LawPrereq(w, axis, next, coef).Ok;
             if (okNow && w.Bureaucracy == BureaucracyLaw.Spoils) return;
             if (Government.LawPrereq(w, axis, next, coef, BureaucracyLaw.Spoils).Ok || !Government.LawPrereq(w, axis, next, coef, BureaucracyLaw.Professional).Ok) return;
-            int bit = axis switch { PolicyAxis.SocialSecurity => 1, PolicyAxis.Antitrust => 2, PolicyAxis.Nationalization => 4, PolicyAxis.NationalizationAll => 8, PolicyAxis.ProgressiveTax => 16, _ => 32 };
-            wantMask |= bit;
             if (okNow) return;
-            blockMask |= bit;
             var lawNeed = w.Bureaucracy;
             for (var level = w.Bureaucracy + 1; level <= BureaucracyLaw.Professional; level++)
                 if (Government.LawPrereq(w, axis, next, coef, level).Ok) { lawNeed = level; break; }
-            if (lawNeed > need) need = lawNeed;
             bool feasible = Government.GateInfo(w, axis, true, next, ref sh, lawNeed).Ok;
-            if (feasible) feasMask |= bit;
             if (feasible && lawNeed > applyNeed) applyNeed = lawNeed;
         }
         foreach (var law in Government.LevelLaws) Scan(law.Axis, law.Get(w), law.Target(w, p));
         foreach (var law in Government.RateLaws) Scan(law.Axis, Government.TaxStage(law.Axis, law.Get(w)), Government.TaxStage(law.Axis, law.Target(p)));
         shared = sh;
         if (applyNeed > w.Bureaucracy && p.Bureaucracy < applyNeed) p.Bureaucracy = applyNeed;
-        if (Instruments.On && (wantMask != 0 || p.Bureaucracy != w.Bureaucracy)) Instruments.BurObserve(w, burIn, p.Bureaucracy, wantMask, blockMask, feasMask, blockMask != 0 ? (int)need : -1);
     }
 
 
@@ -370,25 +363,6 @@ public sealed class UtilityAgent : INationAgent
         return excess > 0 ? excess / interest : 0.0;
     }
 
-    internal static double MonopolyPushProbabilityOf(World w)
-    {
-        double b = InterestBurdenStressOf(w);
-        if (!(b > 0)) return 0.0;
-        double buffer = FiscalBufferOf(w), treasury = w.Treasury.Value;
-        double reserve = treasury > 0 ? treasury : 0.0;
-        return b * (buffer / (buffer + reserve));
-    }
-
-    internal static bool MonopolyPushDraw(World w, out double p, out double u)
-    {
-        p = double.NaN; u = double.NaN;
-        if (w.Coef.MonopolyBurdenPushMode <= 0 || w.AiRng is not { } rng) return false;
-        p = MonopolyPushProbabilityOf(w);
-        if (!(p > 0)) return false;
-        u = rng.NextDouble();
-        return u < p;
-    }
-
     internal static double SecurityShare(World w, bool army = false)
     {
         double t = army ? w.SecurityThreatArmy : w.SecurityThreat, own = w.SecurityThreatOwnMass;
@@ -422,12 +396,17 @@ public sealed class UtilityAgent : INationAgent
 
     private static Stance ChooseStance(World w) => ChooseStance(w, out _);
 
+    /// <summary>AI の不穏。旗 SatReadersToDiscontent 1＝大衆の層の不満度の平均 D̄（Politics.AvgMassDiscontent）／旗 0＝max(0, 0.62−満足度)。
+    /// ChooseStance と社会保障の床の 2 か所が同じ関数を呼ぶ。</summary>
+    internal static double UnrestOf(World w, double sat)
+        => w.Coef.SatReadersToDiscontent > 0 ? Politics.AvgMassDiscontent(w) : Math.Max(0, UnrestSatisfactionThreshold - sat);
+
     internal static Stance ChooseStance(World w, out StanceBreakdown bd)
     {
         var doctrine = DoctrineFrom(w);
         double sat = NationalScore.MeanSatisfaction(w);
         double indRoom = IndustrializationRoomTarget * w.ModernizeReturnShare();
-        double unrest = Math.Max(0, UnrestSatisfactionThreshold - sat);
+        double unrest = UnrestOf(w, sat);
         double fiscalNeed = FiscalStressOf(w);
 
         double famine = Math.Max(0, 1.0 - w.FoodFill);
@@ -488,7 +467,7 @@ public sealed class UtilityAgent : INationAgent
 
     internal static void DecideModernLaws(World w, NationPolicy p, Stance s)
     {
-        bool atWar = w.Diplomacy is { } dip && w.SelfPower is { } sp && dip.Wars.Any(war => war.A == sp || war.B == sp);
+        bool atWar = w.Diplomacy is { } dip && w.SelfPower is { } sp && dip.AtWarAny(sp);
         p.WartimeRationing = atWar;
         p.MilitaryExportBan = atWar || s == Stance.Militarize;
         if (w.Coef.RebelArmsMarketEnabled > 0) p.CivilianArmsBan = w.Suffrage < Suffrage.AdultMale;
@@ -517,17 +496,29 @@ public sealed class UtilityAgent : INationAgent
             p.NationalizeRailways = p.NationalizeElectricity = true;
 
         {
-            double inflowRate = w.TotalPopulation > 1e-9 ? System.Math.Max(0, w.LastImmigration) / w.TotalPopulation : 0;
-            double unemployment = PolicyPreferences.AvgUnemployment(w);
-            double pressure = w.Coef.ImmigrationRestrictionPrefScale * inflowRate * (1.0 + unemployment);
-            if (!(pressure >= 0)) pressure = 0;
             int immWant = (int)p.ImmigrationRestriction;
-            if (w.ImmigrationRestriction != ImmigrationLaw.Closed
-                && pressure > w.Coef.ImmigrationRestrictionPrefScale * w.Coef.ImmigrationReceiveCapPerQuarter.Value
-                              * (w.ImmigrationRestriction == ImmigrationLaw.Open ? 1.0 : w.Coef.ImmigrationSelectiveFrac.Value))
-                immWant = System.Math.Max(immWant, (int)w.ImmigrationRestriction + 1);
+            // (1449) 締める条件の左辺＝この四半期の越境の計画の流入 D（上限で縮める前・World.LastImmigrationDemand・MultiNationSim.MigrateBetweenNations が毎四半期に書く）。
+            //   縮める前の量を読む＝実際に移った量は作りの上で上限の和を超えない・技師の招聘は上限を通らないので入れない。
+            //   (1＋失業) は掛けない＝上限の職の空き（JobRoom）が同じ労働の市場の過不足を読む（思想⑨）。両辺とも千人/四半期。
+            double inflow = w.LastImmigrationDemand;
+            if (w.ImmigrationRestriction != ImmigrationLaw.Closed && inflow > 0 && double.IsFinite(inflow))
+            {
+                // (1458) 段の目標＝法の率 1 の越境の上限の州の和 R（Territory.CrossBorderRecvCap・今の法に依らない＝Selective が立った次の四半期に同じ D で Closed へ連ならない）と D を比べる。
+                //   D≦R は Open・D×選別の率≦R は Selective・他は Closed。目標は下げない（作者裁定 F5 2026-09-28：開くのは資本の要求か外圧だけ）。
+                double capOpen = 0;
+                foreach (var r in w.Regions)
+                {
+                    double rc = Territory.CrossBorderRecvCap(r, w.Coef, 1.0);
+                    if (rc > 0) capOpen += rc;   // NaN の上限は 0 の側へ（移民の段の fail-closed と同じ向き）
+                    if (capOpen >= inflow) break;   // Open が決まったら打ち切る（比べだけ）
+                }
+                int lawTarget = capOpen >= inflow ? (int)ImmigrationLaw.Open
+                              : new Share(capOpen / inflow) >= w.Coef.ImmigrationSelectiveFrac ? (int)ImmigrationLaw.Selective   // R÷D（上限で入れられる割合）を型のまま比べる
+                              : (int)ImmigrationLaw.Closed;
+                immWant = System.Math.Max(immWant, lawTarget);
+            }
             if (w.UnequalTreatyInForce) immWant = (int)ImmigrationLaw.Open;
-            StepLawToward(w, p, PolicyAxis.ImmigrationRestriction, (int)p.ImmigrationRestriction, immWant, (int)ImmigrationLaw.Closed,
+            StepLawToward(w, PolicyAxis.ImmigrationRestriction, (int)p.ImmigrationRestriction, immWant, (int)ImmigrationLaw.Closed,
                 v => p.ImmigrationRestriction = (ImmigrationLaw)v);
 
             if (w.Polity != Polity.ProletarianDictatorship)
@@ -539,7 +530,7 @@ public sealed class UtilityAgent : INationAgent
                     _ => (int)p.StateReligion,
                 };
                 relWant = System.Math.Max(relWant, System.Math.Min((int)p.StateReligion, (int)StateReligionLaw.ReligiousFreedom));
-                StepLawToward(w, p, PolicyAxis.StateReligion, (int)p.StateReligion, relWant, (int)StateReligionLaw.ReligiousFreedom,
+                StepLawToward(w, PolicyAxis.StateReligion, (int)p.StateReligion, relWant, (int)StateReligionLaw.ReligiousFreedom,
                     v => p.StateReligion = (StateReligionLaw)v);
             }
         }
@@ -642,19 +633,10 @@ public sealed class UtilityAgent : INationAgent
     {
         bool goldWish = GoldWishFromBoard(w);
         w.Policy.MonetaryTarget = goldWish ? 2 : 1;
-        {
-            double cover = w.BroadMoney.Value > 1e-9 ? w.BaseMoney / w.BroadMoney : 1.0;
-            w.Policy.CapitalControlTarget = cover < w.Coef.GoldCoverMin.Value;
-        }
+        w.Policy.CapitalControlTarget = w.SpecieCoverRatio() < w.Coef.GoldCoverMin.Value;
         if (w.SelfPower is { } mSelf && w.Diplomacy is { } mDip)
         {
-            bool mAtWar = false;
-            foreach (var war in mDip.Wars)
-            {
-                Power? foe = war.A == mSelf ? war.B : war.B == mSelf ? war.A : null;
-                if (foe is null) continue;
-                mAtWar = true;
-            }
+            bool mAtWar = mDip.AtWarAny(mSelf);
             double mLosing = 0;
             double mScale = mAtWar ? mDip.WarScale(mSelf, w.Coef, out mLosing) : 0;
             if (!mAtWar) w.Mobilized = false;
@@ -701,7 +683,7 @@ public sealed class UtilityAgent : INationAgent
         for (int g = 0; g < imp.Length; g++)
         {
             double cur = imp[g], prev = ema[g];
-            ema[g] = prev + w.Coef.AiTariffEmaRate * (cur - prev);
+            ema[g] = PoliticalQuantities.Toward(prev, cur, w.Coef.AiTariffEmaRate);
             if (surge) continue;
             if (!(cur > floor)) continue;
             if (!(prev > 1e-9)) continue;
@@ -769,7 +751,7 @@ public sealed class UtilityAgent : INationAgent
     private const double TradeBiasShortageRatio = 0.5;
     private const double TradeBiasGlutRatio = 2.0;
 
-    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened);
+    public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）
 
     public static FacilityBuildValue FacilityBuildScore(World w, Region rg, Producer pr) => FacilityBuildScore(w, rg, pr, null);
 
@@ -795,7 +777,10 @@ public sealed class UtilityAgent : INationAgent
         }
         rs ??= new RootSupply(w);
         if (!rs.Of(pr)) return new(double.NaN, eff, worldOpened);
-        return new(eff * (1.0 + FacilityBuildIdleWeight * idle), eff, worldOpened);
+        double score = eff * (1.0 + FacilityBuildIdleWeight * idle);
+        double scoreBeforeFill = score;
+        if (eff > 0 && FactoryEquipment.SeesVacancy(w.Coef, rg)) score *= FactoryEquipment.FillOf(pr);   // (1614) 旗 BuildSeesVacancy：正の点数に埋まりを掛ける（AI の +1 棟と全国目標の州の選び＝国営の完成はこの選びで決まる）・(1621) 器の外の個体にも同じ埋まりを掛ける＝比べの尺をそろえる
+        return new(score, eff, worldOpened, scoreBeforeFill);
     }
 
     private static void TryBuildFacility(World w)
@@ -805,6 +790,7 @@ public sealed class UtilityAgent : INationAgent
         double buffer = FiscalBufferOf(w);
         double monthlyBuild = 0;
         var pendingRegion = new int[w.Regions.Count];
+        int Pending(Region rg1, Producer pr1) => Math.Max(0, pr1.StateTarget - World.StateUnits(pr1, w.Coef, rg1.SlotsPlaced));   // 国営の待ち（目標−棟）＝月の枠の数えと待ちの財の印で同じ式
         for (int ri0 = 0; ri0 < w.Regions.Count; ri0++)
         {
             var rg0 = w.Regions[ri0];
@@ -815,7 +801,7 @@ public sealed class UtilityAgent : INationAgent
                     monthlyBuild += Calendar.PerDayToPerMonth(pr0.ConstructionPayPerDay);
                     monthlyBuild += World.ConstructionMaterialPerMonth(rg0, pr0, w.Coef);
                 }
-                int pw = Math.Max(0, pr0.StateTarget - World.StateUnits(pr0, w.Coef));
+                int pw = Pending(rg0, pr0);
                 if (pw > 0 && pr0.ConstructionLeft <= 0) { double e0 = NewFacilityOutlayPerMonth(w, rg0, pr0); monthlyBuild += e0 > 0 ? e0 : 0; }
                 pendingRegion[ri0] += pw;
             }
@@ -824,16 +810,29 @@ public sealed class UtilityAgent : INationAgent
         if (Instruments.On) Instruments.AiBuildEnter(w, outlayCap - monthlyBuild, buffer);
         if (monthlyBuild > outlayCap) { if (Instruments.On) Instruments.AiBuildReturn(w, funding: false); return; }
         var bestGr = new int[w.Regions.Count]; var bestScoreR = new double[w.Regions.Count]; for (int i = 0; i < bestGr.Length; i++) bestGr[i] = -1;
+        // (1634) c191fd 旗 SlotWear（2 の⑯ の (d1)）：待ちのある州を丸ごと外さず、その州で待ちのある財だけを +1 棟の候補から外す（同じ財に二重に建てない・同じ州の他の財は選べる）。旗 0 は州ごと外す。
+        bool perGood = w.Coef.SlotWear > 0;
+        var pendGood = new bool[Catalog.Goods.Length];   // 今の州の待ちのある財（州ごとに作り直す）
+        bool Blocked(int bri, int gid) => pendingRegion[bri] > 0 && gid >= 0 && gid < pendGood.Length && pendGood[gid];
         void Consider(int cri, int gid, double sc)
         {
+            if (Blocked(cri, gid)) return;
             if (sc > bestScoreR[cri]) { bestScoreR[cri] = sc; bestGr[cri] = gid; }
         }
+        int[]? oldGr = null; double[]? oldScoreR = null;   // 計器 aib_s の旧の選び（埋まりを掛ける前の点数・FindFactory の絞りなし）＝Instruments.On の時だけ・世界へは返さない
+        if (Instruments.On) { oldGr = new int[w.Regions.Count]; oldScoreR = new double[w.Regions.Count]; for (int i = 0; i < oldGr.Length; i++) oldGr[i] = -1; }
         var firstOf = new Producer?[Catalog.Goods.Length];
         var rootSupply = new RootSupply(w);
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             var rg = w.Regions[ri];
-            if (pendingRegion[ri] > 0) continue;
+            if (pendingRegion[ri] > 0)
+            {
+                if (!perGood) continue;
+                System.Array.Clear(pendGood);
+                foreach (var pq in rg.Producers) if (pq.GoodId >= 0 && pq.GoodId < pendGood.Length && Pending(rg, pq) > 0) pendGood[pq.GoodId] = true;
+            }
+            bool vac = FactoryEquipment.SeesVacancy(w.Coef, rg);   // (1614) 旗 BuildSeesVacancy：上流の口の点数も建てる先の埋まりで縮め、財の点数は建てる先の個体（FindFactory）の点数に限る
             System.Array.Clear(firstOf);
             foreach (var pr in rg.Producers)
             {
@@ -844,7 +843,7 @@ public sealed class UtilityAgent : INationAgent
                 var val = FacilityBuildScore(w, rg, pr, rootSupply);
                 if (double.IsNaN(val.Score))
                 {
-                    if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply is { } rsx ? rsx.Blocker : -1);
+                    if (Instruments.On && val.Excess > FacilityBuildMinMargin) Instruments.AiBuildRootDropped(w, pr.GoodId, rootSupply.Blocker);
                     continue;
                 }
                 double eff = val.Excess;
@@ -859,18 +858,26 @@ public sealed class UtilityAgent : INationAgent
                         && Catalog.Goods[starved].Tier != GoodTier.Service
                         && World.FindFactory(rg, starved) is { ConstructionLeft: <= 0, Bankrupt: false } upstream && Discovery.Gate(rg, upstream) > 0
                         && rootSupply.Of(upstream))
-                        Consider(ri, starved, eff * (1.0 + (1.0 - minFill)));
+                    {
+                        double us = eff * (1.0 + (1.0 - minFill));
+                        if (oldGr is not null && us > oldScoreR![ri] && !Blocked(ri, starved)) { oldScoreR[ri] = us; oldGr[ri] = starved; }   // 旧の選び＝掛ける前の us
+                        if (vac) us *= FactoryEquipment.FillOf(upstream);   // (1614) 上流の口も建てる先（upstream）の埋まりで縮める＝本線と同じ尺・(1621) 器の外の上流も同じ埋まりで
+                        Consider(ri, starved, us);
+                    }
                 }
                 if (!(eff > FacilityBuildMinMargin)) continue;
                 if (!worldOpened && !(pr.SmoothedMargin > 0)) continue;
                 if (Instruments.On && Catalog.FactorySpec(pr.GoodId).Cost > buffer) Instruments.AiBuildOverCap(w, pr.GoodId);
+                if (oldGr is not null && val.ScoreBeforeFill > oldScoreR![ri] && !Blocked(ri, pr.GoodId)) { oldScoreR[ri] = val.ScoreBeforeFill; oldGr[ri] = pr.GoodId; }   // 旧の選び＝掛ける前の点数・絞りの前
+                if (vac && !ReferenceEquals(World.FindFactory(rg, pr.GoodId), pr)) continue;   // (1614) 棟は FindFactory の個体に載る＝その個体の点数（埋まり）だけが財を選ぶ
                 Consider(ri, pr.GoodId, val.Score);
             }
         }
-        if (Instruments.On)
+        if (oldGr is not null)   // 計器の読み（確保した時の On のまま＝On の読みを増やさず、途中で On が変わっても確保と使用がずれない）
         {
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
+                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri], pendingRegion[ri] > 0);
                 if (bestGr[ri] < 0) continue;
                 var bq = World.FindFactory(w.Regions[ri], bestGr[ri]);
                 Instruments.AiBuildBest(w, bestGr[ri], bq is not null && !rootSupply.Of(bq));
@@ -884,8 +891,8 @@ public sealed class UtilityAgent : INationAgent
             if (bp is null) continue;
             double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp);
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
-            w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef) + 1);
-            if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer);
+            w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced) + 1);
+            if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0);
             if (bp.ConstructionLeft > 0)
             {
                 monthlyBuild += Calendar.PerDayToPerMonth(bp.ConstructionPayPerDay);
@@ -963,7 +970,7 @@ public sealed class UtilityAgent : INationAgent
                 p.EducationSpendingTarget = Math.Max(p.EducationSpendingTarget, 0.4);
                 p.Censorship = CensorshipLaw.StatePressOnly;
                 p.LaborUnion = LaborUnionLaw.Illegal;
-                if (w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic && DoctrineFrom(w) == Doctrine.Militarist)
+                if (PolicyPreferences.HasLegislature(w.Polity) && DoctrineFrom(w) == Doctrine.Militarist)
                     p.Suffrage = Suffrage.Census;
                 break;
         }
@@ -982,7 +989,7 @@ public sealed class UtilityAgent : INationAgent
 
         {
             double satNow = NationalScore.MeanSatisfaction(w);
-            double unrestNow = Math.Max(0, UnrestSatisfactionThreshold - satNow);
+            double unrestNow = UnrestOf(w, satNow);
             double ssFloor = Math.Min(1.0, UnrestSSPressure * unrestNow / UnrestSatisfactionThreshold);
             if (ssFloor > p.SocialSecurityTarget) p.SocialSecurityTarget = ssFloor;
         }
@@ -991,7 +998,7 @@ public sealed class UtilityAgent : INationAgent
             p.Suffrage = Suffrage.AdultMale;
 
         if (w.ParliamentEnabled && w.PoliticsEnabled && !w.InCivilWar
-            && w.Polity is Polity.ConstitutionalMonarchy or Polity.Republic)
+            && PolicyPreferences.HasLegislature(w.Polity))
         {
             if (w.GoverningParty == (int)Parliament.Party.Liberal)
             {
@@ -1031,11 +1038,8 @@ public sealed class UtilityAgent : INationAgent
         if (!w.WarmupFrozen)
         {
             int curTier = w.StateMonopolyTier;
-            bool push = false; double pushP = double.NaN, pushU = double.NaN;
-            if (!(fiscalStress > 0)) push = MonopolyPushDraw(w, out pushP, out pushU);
-            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), pushP, pushU, push);
+            if (Instruments.On) Instruments.MonopolyPush(w, InterestBurdenStressOf(w), double.NaN, double.NaN, false);   // p・u は NaN・当たりは 0 を書く
             if (fiscalStress > 0) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);
-            else if (push) stateMonopTier = Math.Max(stateMonopTier, curTier + 1);
             else if (w.Treasury.Value > FiscalBufferOf(w)) stateMonopTier = Math.Max(stateMonopTier, curTier - 1);
             else stateMonopTier = Math.Max(stateMonopTier, curTier);
         }
@@ -1049,7 +1053,7 @@ public sealed class UtilityAgent : INationAgent
             bool famine = !(w.FoodFill >= w.Coef.DynMandateFoodAnchor);
             int cornWant = famine || w.UrbanShare > CornUrbanRepeal ? 0
                          : w.UrbanShare < CornAgrarianKeep ? 2 : (int)p.CornLaws;
-            StepLawToward(w, p, PolicyAxis.CornLaws, (int)p.CornLaws, cornWant, 2, v => p.CornLaws = (ReformLevel)v);
+            StepLawToward(w, PolicyAxis.CornLaws, (int)p.CornLaws, cornWant, 2, v => p.CornLaws = (ReformLevel)v);
 
             double rentRoom = 0; int rentN = 0;
             foreach (var rg in w.Regions)
@@ -1062,9 +1066,9 @@ public sealed class UtilityAgent : INationAgent
                 }
             }
             double room = rentN > 0 ? rentRoom / rentN : 0;
-            StepLawToward(w, p, PolicyAxis.SerfEmancipation, (int)p.SerfEmancipation, (int)p.SerfEmancipation + 1, 2, v => p.SerfEmancipation = (ReformLevel)v);
+            StepLawToward(w, PolicyAxis.SerfEmancipation, (int)p.SerfEmancipation, (int)p.SerfEmancipation + 1, 2, v => p.SerfEmancipation = (ReformLevel)v);
             if (room > EmancipationRentRoom || famine)
-                StepLawToward(w, p, PolicyAxis.LandReform, (int)p.LandReform, (int)p.LandReform + 1, 2, v => p.LandReform = (ReformLevel)v);
+                StepLawToward(w, PolicyAxis.LandReform, (int)p.LandReform, (int)p.LandReform + 1, 2, v => p.LandReform = (ReformLevel)v);
         }
 
         if (w.Coef.OpiumAddictionGrowth > 0)
@@ -1096,7 +1100,6 @@ public sealed class UtilityAgent : INationAgent
             double easeInd = 1 - fiscalStress;
             double retShare = w.ModernizeReturnShare();
             double indGap = retShare;
-            if (Instruments.On) Instruments.ModernizeSignal(w, s, indGap);
             w.ModernizationFrac = indGap * easeInd * s switch
             {
                 Stance.Industrialize => IndustrializeInvestFrac,
@@ -1149,7 +1152,7 @@ public sealed class UtilityAgent : INationAgent
                         if (pr.BuiltScale > 1e-9 && w.CanSellFactory(ri, pr.GoodId).Ok)
                         {
                             if (Instruments.On) Instruments.FireSaleFired(w, rg, pr);
-                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.StateUnits(pr, w.Coef) - 1)); sold = true; break;
+                            w.SetStateTarget(ri, pr.GoodId, Math.Max(0, World.StateUnits(pr, w.Coef, rg.SlotsPlaced) - 1)); sold = true; break;
                         }
                     }
                     if (sold) break;
@@ -1300,7 +1303,7 @@ public static class SelfPlayMatch
                     growth,
                     HomeProvinceCount(w),
                     w.SelfPower?.NavalPower ?? 0, w.SelfPower?.LandPower ?? 0, EconomyStep.FleetPowerValue(w),
-                    ((w.ExportsByGood?.Sum() ?? 0) + (w.ImportsByGood?.Sum() ?? 0)) * w.Coef.ClearingsPerYear / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value),
+                    TradeOverGdp(w),
                     PoliticalQuantities.MilitaryPush(w), PoliticalQuantities.CivilianValve(w),
                     PoliticalQuantities.AppointmentAtCourt(w), w.Legitimacy,
                     PowerAffinity.PolityFromShares(w),
@@ -1329,8 +1332,8 @@ public static class SelfPlayMatch
         var isMajor = new bool[sim.Nations.Count];
         for (int i = 0; i < sim.Nations.Count; i++)
             isMajor[i] = sim.Nations[i].World.SelfPower is { } mp && majorSet.Contains(mp.BaseName.Length > 0 ? mp.BaseName : mp.Name);
-        const double depEnter = DepressionEnterDrawdown, depExit = DepressionExitDrawdown, warmupQ = 12, overheatMark = 0.55, harvestMark = 0.12;
-        const double lossRateSmooth = 0.18, monthsPerQuarter = 3.0;
+        const double warmupQ = 12, overheatMark = 0.55, harvestMark = 0.12;
+        const double lossRateSmooth = 0.18;
 
         try
         {
@@ -1363,7 +1366,7 @@ public static class SelfPlayMatch
                     if (Validation.LawOutOfRange(w) is { } bad) anomalies.Add($"Q{q + 1} {w.Region.Name}: 法の値が定義域外（{bad}）");
                     double dLoss = System.Math.Max(0, w.LossFinanced - prevLoss[i]);
                     prevLoss[i] = w.LossFinanced;
-                    double outQ = (w.NominalGdpPerMonth * monthsPerQuarter).Value;
+                    double outQ = (w.NominalGdpPerMonth * Calendar.MonthsPerQuarter).Value;
                     worldOutThis += outQ;
                     if (q >= warmupQ)
                     {
@@ -1399,18 +1402,18 @@ public static class SelfPlayMatch
                                 majorMaxDrawdown = ddPc;
                                 majorDdNote = $"{w.SelfPower?.Name ?? w.Region.Name}・Q{q + 1}{(w.AtWarNow ? "・戦時" : "")}";
                             }
-                            if (!inMajorDep[i] && ddPc > depEnter) { inMajorDep[i] = true; majorDepressionEpisodes++; }
-                            else if (inMajorDep[i] && ddPc < depExit) inMajorDep[i] = false;
+                            if (!inMajorDep[i] && ddPc > DepressionEnterDrawdown) { inMajorDep[i] = true; majorDepressionEpisodes++; }
+                            else if (inMajorDep[i] && ddPc < DepressionExitDrawdown) inMajorDep[i] = false;
                         }
                         heatPeak[i] = Math.Max(w.FinancialHeat, heatPeak[i] * HeatPeakDecay);
                         harvestBad[i] = Math.Max(1.0 - w.HarvestFactor, harvestBad[i] * HarvestBadDecay);
-                        if (!inDepression[i] && dd > depEnter)
+                        if (!inDepression[i] && dd > DepressionEnterDrawdown)
                         {
                             inDepression[i] = true; depressionEpisodes++;
                             if (heatPeak[i] > overheatMark) overheatDepressions++;
                             if (harvestBad[i] > harvestMark) harvestDepressions++;
                         }
-                        else if (inDepression[i] && dd < depExit) inDepression[i] = false;
+                        else if (inDepression[i] && dd < DepressionExitDrawdown) inDepression[i] = false;
                     }
                     else { gdpTrend[i] = w.GdpPerMonth.Value; gdpPeak[i] = w.GdpPerMonth.Value; double pc0 = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value; gdpPcTrend[i] = pc0; gdpPcPeak[i] = pc0; }
                 }
@@ -1531,12 +1534,18 @@ public static class SelfPlayMatch
         {
             var w = nation.World; var p = w.SelfPower; if (p is null) continue;
             if (System.Array.IndexOf(TradeGdpMajorNames, p.BaseName.Length > 0 ? p.BaseName : p.Name) < 0) continue;
-            double ex = 0, im = 0;
-            if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
-            if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
-            sum += (ex + im) * w.Coef.ClearingsPerYear / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value); n++;
+            sum += TradeOverGdp(w); n++;
         }
         return n > 0 ? sum / n : 0;
+    }
+
+    /// <summary>(1578) 貿易÷名目 GDP＝（輸出の和＋輸入の和）×年の清算の回数÷名目 GDP（年）。和は前から順に足す。</summary>
+    private static double TradeOverGdp(World w)
+    {
+        double ex = 0, im = 0;
+        if (w.ExportsByGood is { } eg) foreach (var v in eg) ex += v;
+        if (w.ImportsByGood is { } ig) foreach (var v in ig) im += v;
+        return (ex + im) * w.Coef.ClearingsPerYear / System.Math.Max(1.0, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value);
     }
 
     private const int JumpRankSteps = 10;

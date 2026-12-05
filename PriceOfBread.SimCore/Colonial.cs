@@ -4,8 +4,6 @@ public static class Colonial
 {
     internal const double OilViableProductionFrac = 0.25;
 
-    public static double OutputCurve(double dev, double half) => dev <= 0 ? 0 : dev / (dev + half);
-
     public static void Step(World w, Coefficients c)
     {
         int colonies = w.SelfPower?.Colonies ?? 0;
@@ -29,13 +27,12 @@ public static class Colonial
             double pw = cr.SumPopulation() / colUnitPop;
             AccumUpkeep(ccr.Lat, ccr.Lon, pw);
         }
-        const double era = 1.0;   // 時代係数は恒等 1（Coefficients.EraFactor は 1.0 を返す＝係数 EraColonyCoal は (1154) で削除）
         double steam = w.ShipSteamShare.Value;
-        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(r, c.ShipTier2GoodId) / era;
+        double steamMult = c.ShipTier2CapMult * Discovery.GoodGate(r, c.ShipTier2GoodId);
         if (steamMult > 1.0) shipBurden *= (1.0 - steam) + steam / steamMult;
         w.ColonialShipBurden = shipBurden;
         w.LastColonialUpkeepPerMonth = new MoneyPerMonth(0);
-        double coalWant = c.ShipFuelRate * era * steam * OccupiedShipCapacity(w);
+        double coalWant = c.ShipFuelRate * steam * OccupiedShipCapacity(w);
         var (fuelG, fuelWant) = ChooseFuelGood(r, c, coalWant);
         BuyUpkeepGood(w, r, fuelG, fuelWant);
         if (c.ColonialUnrestHomeWeight > 1e-9)
@@ -47,11 +44,9 @@ public static class Colonial
                     var (mn, md) = Politics.RegionMilitancy(cr);
                     if (md > 1e-9) { colMilSum += mn; colPopSum += md; }
                 }
-            MechanismProbe.Eval(MechanismProbe.Site.AntiImperialOpinion);
             if (colPopSum > 1e-9)
             {
                 double homePressure = c.ColonialUnrestHomeWeight * (colMilSum / colPopSum) * Math.Min(1.0, colonies / Math.Max(1.0, c.ColoniesForFullColonial));
-                if (homePressure > 1e-9) MechanismProbe.Hit(MechanismProbe.Site.AntiImperialOpinion);
                 if (homePressure > 1e-9)
                     foreach (var pop in w.AllPops()) if (Politics.IsMassPop(pop)) pop.Militancy = Math.Min(1, pop.Militancy + homePressure);
             }
