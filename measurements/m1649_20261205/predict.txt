@@ -1,0 +1,42 @@
+(1649) 合流（波194）の予言（腕と merge の前にコミットする）
+書き手 Opus 5.5・基点 e046b3a77（origin/main）・基線 m1645
+
+[1] 入れる線と入れない線
+- 入れる：c194mb 4cf295cc9（恒等・(1648)）・c194pd 95bd8c4df（恒等・並列・(1647)）。merge の順 mb→pd。
+- 入れない：c194va（(1646)・挙動）＝0 コミット。
+  - 旗 SubmitLineReadsSoldiers は線が〈採らない〉で終えた（腕の前の反証役 pv の高が晴れない）。
+  - 計器だけのコミット 894315270（peaceva_s）も入れない〈AI の判断〉。線の推奨〈入れる〉と食い違う。
+    理由：反証役 v2 の中〈peaceva_s を単独で選ぶと month 列が 0＝選んだ表と全表の走りが一致しない（(1256) の約束の破れ）〉は計器の .cs の直しで、合流はエンジンの .cs を直さない。直した計器を根の線が持ち込む形を次の波へ送る。
+  - 反証役 v・v2 の高（flip_window.py の四半期の取り違え＝month は通しの月）は記録の誤りで、線の採否は変わらない（旗は採らない）。正しい数（G 8 件のうち窓 5）を次の波の材料として申し送る。
+- 挙動の線が 0 本＝M と S11 は起こさない。基線は m1645 のまま。ヌル腕は読まない。
+
+[2] merge の衝突
+- 0 件の予言（mb＝PoliticalQuantities.cs・Politics.cs・新しい試験 1 ファイル・measurements/m1648_*／pd＝MultiNationSim.cs・新しい試験 1 ファイル・measurements/m1647_*・scripts/instruments/c194pd/＝重なり 0）。
+- 消える名（★(773)）：mb が消す PoliticalQuantities.MandateBase は、origin/c194pd・origin/c194va のコードで新しい読み手 0（基点からある Politics.cs:206 だけ＝mb が置き換える行）。App の GameViewModel.Header.cs:78 のコメントに名が残る（コメントだけ・ビルドに響かない）。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・木＝pd を入れた merge）
+- Tests（Category!=FullLength）3327＋Tests.Ui 230＝3557（m1645 の 3551＋mb 3＋pd 3）が --list-tests と一致。
+- 失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- 時間は 22〜29 分の見込み（pd の P1 が約 2 分足す）。
+
+[4] 腕 Z（ident・段 2〔--stage2〕・PRUNE=0・POB_PARCLOSE=1・POB_PARDISC は渡さない＝既定 1 の並列・POB_PARPREP も既定）
+- 宣言：--tests-delta 6 --saveleak --ng --stage2（mb +3・pd +3・--added-tables・--grown-ok・--cost-allow は無し）。
+- 予言：〈判定: 恒等〉（測った種で一致）。
+  - 素の 5 種・計器つき 10 種の成績表が m1645 と名乗り行を除いて全行バイト一致。
+  - .cost の件数の行と推定（素 219.8・計器つき 220.2 秒）が一致。
+  - 計器の全表 1414 本＝バイト一致＋既知の揺れ（burscan_s・clock_s）・宣言の無い違い 0。
+  - 注視の表がタグの行を除いて一致。NG 86 件・新しい 0・外れた 0。
+  - 試験 3557・FullLength 7・savetest・leakhunt OK。
+- ⓪ と腕 Z は同時に起こす（挙動の線の無い回）。⓪ が赤なら腕 Z を捨てる。
+
+[5] 止める線の段・記録の段
+- 止める線の段：挙動の線が無い＝読まない（不一致なら恒等の線を外す＝台本の②）。
+- 記録の段：無し。
+
+[6] 後のフルスイート
+- push する頭と ⓪ の木の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui の差 0 行の予言（合流が足すのは measurements・ident.cfg・docs だけ）＝回さない。走査の番人（scan）は最後の頭で回す。
+
+[7] ident.cfg（判定が恒等の時）
+- TESTS_NONFULL 3551→3557・STAGE_BASE を ⓪ の木へ。B5・B10INS・MON・INSRAW・NG_BASE・BASE_COMMIT（INSRAW を出した木 fcf03ae72）は m1645 のまま。
+
+[8] 作者のセッションの記録 D:/PoB_work/spd_1128/read_*_1130*.md（16 本）は measurements/m1476_reads/ の同じ名の 16 本と git のハッシュが全て一致＝写さない。
