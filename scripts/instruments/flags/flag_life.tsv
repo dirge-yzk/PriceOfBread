@@ -185,3 +185,4 @@ FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs
 SlotWear	1	旗	184	186	(1606) c184sb
 BuildSeesVacancy	1	旗	186	188	(1614) c186vb
 VassalAcceptByForce	1	旗	193	195	(1642) c193vs
+SubmitLineReadsSoldiers	0	旗	194	196	(1646) c194va

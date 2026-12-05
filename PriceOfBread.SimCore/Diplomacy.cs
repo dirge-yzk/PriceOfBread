@@ -2044,10 +2044,10 @@ public sealed class Diplomacy
     }
 
     /// <summary>
-    /// 屈服線＝標的を屈服させるのに要る実効戦力（軍事ゲージ×Coefficients.ColonizeSubmitRatio・無防備な標的の床つき）。〔履歴 Diplomacy.cs#217〕
+    /// 屈服線＝標的を屈服させるのに要る実効戦力（標的の強さ×Coefficients.ColonizeSubmitRatio・無防備な標的の床つき）。(1646) 強さ＝旗 SubmitLineReadsSoldiers 1 で国の標的は兵の頭数（兵 K÷SoldiersPerMilitary＝総動員で落ちない）・0 か抽象標的は Military。〔履歴 Diplomacy.cs#217〕
     /// </summary>
     public double SubmitLine(Power target, Coefficients c)
-        => c.ColonizeSubmitRatio * Math.Max(c.ColonizeSubmitFloorMilitary, target.Military);
+        => c.ColonizeSubmitRatio * Math.Max(c.ColonizeSubmitFloorMilitary, c.SubmitLineReadsSoldiers > 0 && target.Nation is { } tw ? tw.SoldierSizeK() / c.SoldiersPerMilitary : target.Military);
 
     /// <summary>侵略の実効戦力（ゲート・AI標的選好・UI表示・実行の共通式）：陸軍力×投射（距離減衰・制海権）×遠征技術ゲート。<see cref="SubmitLine"/> 以上で屈服。</summary>
     public double ColonizeForce(Power great, Power target, Coefficients c)
