@@ -62,5 +62,6 @@ public sealed partial class Coefficients
     public RatePerMonth WarCasualtyRatePerMonth = new(0.002 / Military.WorkingMenStdShare);   // 戦死（上限前）＝兵士POP×（接触÷自軍の Military）×これ/月＝自軍のうち実際にぶつかった兵の、月の死亡率（無次元）
     public RatePerMonth WarCasualtyCapPerMonth = new(0.04);   // 戦死の月の上限
     public Share OfficerCasualtyShare = new(0.06);    // B-1：戦死の一部が士官＝伝統支配層(貴族)にも及ぶ割合＝WarFeverを煽る貴族も血を流す（士官は少数なので小・上限は貴族の5%/月）
+    public double VassalAcceptByForce = 1;   // (1642) 1＝講和で属国にする 3 か所（属国化・保護国・宗主の交代）の受け入れを侵略の屈服と同じ力の比（ColonizeForce≧SubmitLine）で決める・0＝旧（戦勝点と統治コストだけ）
 
 }
