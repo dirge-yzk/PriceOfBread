@@ -12,6 +12,8 @@
 #   それより大きい行を Protectorate（同じ木の中で行の順は変わらない）。
 import sys, os, collections
 
+VLINE, PLINE = 2780, 2789   # ResolvePeace の属国化・保護国の SetDependency の行（基線 5b34f66c3 と枝 c193vs で同じ）
+
 def load_rank(path):
     """(year, q) -> {nation: rank} を tensionwhy から作る（両側の列を使う）。"""
     rk = collections.defaultdict(dict)
@@ -55,9 +57,9 @@ def one_seed(d, s):
             rows.append(p)
     # 表は種類ごとに書かれる（解除の行が後ろにまとまる）＝月で並べ直す（同じ月の中は書いた順・末尾の行〔kind 2〕は最後）
     rows = [r for _, r in sorted(enumerate(rows), key=lambda t: (int(t[1][ix['kindCode']]) == 2, int(t[1][ix['month']]), t[0]))]
-    peace_lines = sorted({int(p[ix['callerLine']]) for p in rows
-                          if p[ix['callerMember']] == 'ResolvePeace' and p[ix['priorSuzerainOfDependent']] == ''})
-    vline = peace_lines[0] if peace_lines else -1
+    # 反証役の低の指摘で直した：種ごとの最小の行でなく、基線と腕で同じ固定の 2 行（Diplomacy.cs の属国化 :2780・保護国 :2789）で分ける
+    # （腕で属国化が 0 の種に保護国の行を属国化と数える取り違えを避ける・pt と pp は Diplomacy.cs を触らない＝行はずれない）
+    vline = VLINE
     links = {}   # dependent -> suzerain
     mism = 0
     path_n = collections.Counter(); path_gp = collections.Counter(); path_nm = collections.Counter()
@@ -84,10 +86,12 @@ def one_seed(d, s):
             if mem == 'ResolvePeace':
                 if p[ix['priorSuzerainOfDependent']] != '':
                     path = 'Taken'
-                elif int(p[ix['callerLine']]) == vline:
+                elif int(p[ix['callerLine']]) == VLINE:
                     path = 'Vassalized'
-                else:
+                elif int(p[ix['callerLine']]) == PLINE:
                     path = 'Protectorate'
+                else:
+                    path = 'ResolvePeaceOther'
             elif mem == 'Subjugate':
                 path = 'Subjugate'
             elif mem == 'SeedDependencies':
