@@ -330,4 +330,218 @@ public class EventRecordTests
         Assert.Equal(Dump(w.PendingLog), Dump(back.Nations[0].World.PendingLog));
         Assert.Equal(1, back.Nations[0].World.PendingLog.Count);
     }
+
+    // (1639) c192ev：0 の㊵（M2c＝書き手の行で Actor と Target を入れ替えても緑のまま）を塞ぐ。事前登録 measurements/m1635_20261205_prereg_ev.txt の追記 1。
+    // (i) 盤面：助走の済んだ世界から国をリテラルの id で選び、書き手の公開の口を呼び、新しい記録の参照の役と id と名と文を押さえる。
+    private static EventRecord NewOne(EventLog log, int start, EventForm f)
+    {
+        var got = Enumerable.Range(start, log.Count - start).Select(i => log.Records[i]).Where(r => r.Form == f).ToList();
+        Assert.True(got.Count >= 1, $"前提：{f} の記録が出た");
+        return got[0];
+    }
+
+    private static EventRef RoleOf(EventRecord r, EventRole role) => r.Refs.Single(e => e.Role == role);
+
+    [Fact]
+    public void 盤面_開戦の記録は仕掛けた国がActorで相手がTarget()
+    {
+        var sim = NewRun(1);
+        var d = sim.Diplomacy;
+        var a = d.Powers.Single(p => p.Id == 0);
+        var b = d.Powers.Single(p => p.Id == 1);
+        string an = a.Name, bn = b.Name;
+        Assert.NotEqual(an, bn);
+        int start = d.Log.Count;
+        Assert.True(d.DeclareWar(a, b, sim.Coef), "前提：id 0 が id 1 へ宣戦できる盤面");
+        var r = NewOne(d.Log, start, EventForm.WarDeclared);
+        Assert.Equal(0, RoleOf(r, EventRole.Actor).Id);
+        Assert.Equal(1, RoleOf(r, EventRole.Target).Id);
+        Assert.Equal(an, RoleOf(r, EventRole.Actor).Name);
+        Assert.Equal(bn, RoleOf(r, EventRole.Target).Name);
+        Assert.Equal(2, r.Refs.Length);
+        Assert.Contains($"{an}×{bn} 開戦", r.Text);
+        // 向きを逆にした宣戦（別の組）でも役は呼んだ向きのまま
+        var c2 = d.Powers.Single(p => p.Id == 2);
+        string cn = c2.Name;
+        start = d.Log.Count;
+        Assert.True(d.DeclareWar(c2, a, sim.Coef), "前提：id 2 が id 0 へ宣戦できる盤面");
+        r = NewOne(d.Log, start, EventForm.WarDeclared);
+        Assert.Equal(2, RoleOf(r, EventRole.Actor).Id);
+        Assert.Equal(0, RoleOf(r, EventRole.Target).Id);
+        Assert.Contains($"{cn}×{an} 開戦", r.Text);
+    }
+
+    [Fact]
+    public void 盤面_参戦要請を断ると断った国がActorで要請した国がTarget_受けると敵がTarget()
+    {
+        var sim = NewRun(1);
+        var d = sim.Diplomacy;
+        Assert.True(sim.Coef.AllyRefusalTension > 0, "前提：断ると記録が出る係数");
+        var player = d.Powers.Single(p => p.Id == 3);
+        var caller = d.Powers.Single(p => p.Id == 4);
+        var enemy = d.Powers.Single(p => p.Id == 5);
+        Assert.False(d.AtWarAny(player), "前提：受ける側はまだ戦っていない");
+        player.PendingCallToArms = (caller, enemy);
+        int start = d.Log.Count;
+        d.ResolveCallToArms(player, false, sim.Coef);
+        var r = NewOne(d.Log, start, EventForm.CallRefused);
+        Assert.Equal(3, RoleOf(r, EventRole.Actor).Id);
+        Assert.Equal(4, RoleOf(r, EventRole.Target).Id);
+        Assert.Equal(2, r.Refs.Length);
+        Assert.StartsWith($"{r.Year} {player.Name}が{caller.Name}の参戦要請を拒否", r.Text);
+        player.PendingCallToArms = (caller, enemy);
+        start = d.Log.Count;
+        d.ResolveCallToArms(player, true, sim.Coef);
+        r = NewOne(d.Log, start, EventForm.AllyJoined);
+        Assert.Equal(3, RoleOf(r, EventRole.Actor).Id);
+        Assert.Equal(5, RoleOf(r, EventRole.Target).Id);
+        Assert.StartsWith($"{r.Year} {player.Name}が同盟により参戦→{enemy.Name}", r.Text);
+    }
+
+    [Fact]
+    public void 盤面_改名の記録はActorが旧名でTargetが新名で同じ国()
+    {
+        var sim = NewRun(1);
+        var d = sim.Diplomacy;
+        var p = d.Powers.Single(q => q.Id == 6);
+        string old = p.Name;
+        int start = d.Log.Count;
+        Assert.True(d.RenameNation(p, "試験の新国"), "前提：名乗れる名");
+        var r = NewOne(d.Log, start, EventForm.Renamed);
+        Assert.Equal(6, RoleOf(r, EventRole.Actor).Id);
+        Assert.Equal(6, RoleOf(r, EventRole.Target).Id);
+        Assert.Equal(old, RoleOf(r, EventRole.Actor).Name);
+        Assert.Equal("試験の新国", RoleOf(r, EventRole.Target).Name);
+        Assert.Equal($"{r.Year} {old}が試験の新国の成立を宣言した", r.Text);
+    }
+
+    // (ii) 表：SimCore の書き手の文（型の口を通る 68 文）の〈型の名・参照の並び〉を写した表。鍵は型の名（三項の文は型の名を順に | で並べる）・行番号は使わない。
+    // 押さえ方：盤面＝上の盤面の試験でも押さえる／表＝この表だけで押さえる（書き手が戦争の解決・内戦・名乗り・政治の段の奥にあり公開の口から 1 本で呼べない）。
+    // 役の意味は EventRecord.cs の型の文の {Actor}/{Target}/{Third}/{Place} の位置と照らして写した。役を入れ替えた文・並びを入れ替えた文はこの表に当たらず赤。
+    private static readonly (string Forms, string Refs, string How)[] WriterRoles =
+    [
+        ("CrownAbolished", "Actor(w.SelfPower)", "表"),
+        ("ShogunateToParliament", "Actor(w.SelfPower)", "表"),
+        ("ShogunateToDirectRule", "Actor(w.SelfPower)", "表"),
+        ("GovernanceChanged", "Actor(w.SelfPower)", "表"),
+        ("Renamed", "Of(EventRole.Actor,p,old),Of(EventRole.Target,p,newName)", "盤面"),
+        ("DependencyDefected", "Actor(d),Target(s)", "表"),
+        ("AllianceBroken", "Actor(a),Target(b)", "表"),
+        ("Submitted", "Actor(weak),Target(strong)", "表"),
+        ("WarDeclared", "Actor(a),Target(b)", "盤面"),
+        ("SuzerainJoined", "Actor(suz),Target(enemy),Third(dependent)", "表"),
+        ("CivilWarBegan|SecessionWar", "Actor(rebel),Target(parent)", "表"),
+        ("CallDeclinedCrisis|CallDeclinedHopeless", "Actor(ally),Target(belligerent)", "表"),
+        ("AllyJoined|AllyJoinedChain", "Actor(ally),Target(enemy)", "表"),
+        ("AllyJoined", "Actor(player),Target(call.Enemy)", "盤面"),
+        ("CallRefused", "Actor(player),Target(call.Caller)", "盤面"),
+        ("UnificationWar", "Actor(p),Target(t)", "表"),
+        ("AllianceFormed", "Actor(p),Target(q)", "表"),
+        ("InvadedAnnexed", "Actor(great),Target(target)", "表"),
+        ("InvadedSubmitted", "Actor(target),Target(great)", "表"),
+        ("InvasionResisted", "Actor(target),Target(great)", "表"),
+        ("ColonyAbsorbed", "Actor(receiver)", "表"),
+        ("Mediated", "Actor(war.A),Target(war.B),Third(greatPower)", "表"),
+        ("MediationRefused", "Actor(refuser),Target(greatPower)", "表"),
+        ("Battle", "Actor(winner),Target(loser)", "表"),
+        ("IndependenceMediated", "Actor(cwRebel),Target(cwParent!)", "表"),
+        ("CivilWarPartition", "Actor(cwRebel),Of(EventRole.Target,cwParent,cwParent!.Name)", "表"),
+        ("WhitePeace", "Actor(war.A),Target(war.B)", "表"),
+        ("IndependenceWon", "Actor(cwRebel),Target(cwParent!)", "表"),
+        ("CivilWarCrushed|RevolutionWon", "Actor(cwRebel),Target(cwParent!)", "表"),
+        ("Victory|VictoryColonies", "Actor(winner),Target(loser)", "表"),
+        ("TreatyPortOpened", "Actor(winner),Target(loser)", "表"),
+        ("TreatyPortShare", "Place(port),Actor(winner)", "表"),
+        ("Vassalized", "Actor(winner),Target(loser)", "表"),
+        ("Protectorate", "Actor(winner),Target(loser)", "表"),
+        ("RegimeImposed", "Actor(winner),Target(loser)", "表"),
+        ("SuzeraintyTaken", "Actor(winner),Target(loser),Third(take)", "表"),
+        ("RegionCeded", "Actor(winner),Of(EventRole.Target,loser.SelfPower,loserName),Place(cede)", "表"),
+        ("Discovered", "ActorOf(w)", "表"),
+        ("Bonanza", "Place(r),ActorOf(w)", "表"),
+        ("Plantation", "Place(r),ActorOf(w)", "表"),
+        ("FactionsMerged", "Scope(w.SelfPower)", "表"),
+        ("CurrencyReform", "Actor(w.SelfPower)", "表"),
+        ("GoldSuspendedCover|GoldSuspendedFiscal", "Actor(w.SelfPower)", "表"),
+        ("CapitalMoved", "Actor(power),Place(newCap)", "表"),
+        ("GovernmentFled", "Actor(parentPw),Place(pw.Regions[0]),Place2(capital),Target(rebelPw)", "表"),
+        ("RumpReturned", "Actor(rp2),Target(par2)", "表"),
+        ("Reabsorbed", "Actor(rebelP),Target(parentP)", "表"),
+        ("ReabsorbedAfterWar|ReunifiedByDemand|ReunifiedUnderRegime", "Actor(rebelP),Target(parentP)", "表"),
+        ("CanalOpenedHeld|CanalOpenedNeutral", "Actor(cp.Owner)", "表"),
+        ("NoConfidence", "Actor(w.SelfPower)", "表"),
+        ("PartyFounded", "Actor(w.SelfPower)", "表"),
+        ("ManifestoKept", "Actor(w.SelfPower)", "表"),
+        ("CapitalRising", "Actor(w.SelfPower),Place(w.Regions[0])", "表"),
+        ("FactionRose", "Actor(w.SelfPower),Place(best.Region)", "表"),
+        ("RevoltCrushed|RevoltWon", "Actor(w.SelfPower)", "表"),
+        ("DemandsRaised", "Actor(w.SelfPower)", "表"),
+        ("DemandsLegislated", "Actor(w.SelfPower)", "表"),
+        ("ConcededOtherAxis", "Actor(w.SelfPower)", "表"),
+        ("DemandsAccepted", "Actor(w.SelfPower)", "表"),
+        ("RevoltSuppressed", "Actor(w.SelfPower),Place(worst)", "表"),
+        ("RevoltConceded", "Actor(w.SelfPower),Place(worst)", "表"),
+        ("SecessionRose", "Place(r3),Actor(w.SelfPower)", "表"),
+        ("PrivilegeStripped", "Scope(w.SelfPower)", "表"),
+        ("UnregisteredLandmass", "Place(region),Scope(w.SelfPower)", "表"),
+        ("RecipeOvertook", "Place(r),Scope(World.SelfPower)", "表"),
+        ("ArtisansRuined", "Place(r),Scope(World.SelfPower)", "表"),
+        ("Famine", "Actor(World.SelfPower)", "表"),
+        ("Epidemic", "Place(wr),Actor(SelfPower)", "表"),
+    ];
+
+    private static string RefsOf(string stmt)
+    {
+        var parts = new List<string>();
+        foreach (Match m in Regex.Matches(stmt, @"EventRef\.(\w+)\("))
+        {
+            int i = m.Index + m.Length, depth = 1, j = i;
+            while (depth > 0) { char ch = stmt[j]; if (ch == '(') depth++; else if (ch == ')') depth--; j++; }
+            parts.Add($"{m.Groups[1].Value}({Regex.Replace(stmt[i..(j - 1)], @"\s+", "")})");
+        }
+        return string.Join(",", parts);
+    }
+
+    [Fact]
+    public void 書き手の役の並びは型ごとの表と同じ()
+    {
+        var call = new Regex(@"(?<![A-Za-z0-9_])(Log\.(On\?\.)?Add\(|LogAdd\()");
+        var hit = new int[WriterRoles.Length];
+        var bad = new List<string>();
+        int stmts = 0, multi = 0;
+        string dir = Path.Combine(RepoRoot(), "PriceOfBread.SimCore");
+        var files = Directory.EnumerateFiles(dir, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar) && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)).ToList();
+        Assert.True(files.Count > 50, "前提：SimCore の .cs を見つけた");
+        foreach (var f in files)
+        {
+            var lines = File.ReadAllLines(f).Select(l => { int k = l.IndexOf("//", StringComparison.Ordinal); return k < 0 ? l : l[..k]; }).ToArray();
+            string code = string.Join("\n", lines);
+            foreach (Match m in call.Matches(code))
+            {
+                int end = code.IndexOf(';', m.Index);
+                string stmt = code[m.Index..(end < 0 ? code.Length : end)];
+                if (!stmt.Contains("EventForm.", StringComparison.Ordinal)) continue;
+                stmts++;
+                string forms = string.Join("|", Regex.Matches(stmt, @"EventForm\.(\w+)").Select(x => x.Groups[1].Value).Distinct().OrderBy(x => x, StringComparer.Ordinal));
+                string refs = RefsOf(stmt);
+                if (refs.Count(ch => ch == '(') >= 2) multi++;
+                int k = -1;
+                for (int i = 0; i < WriterRoles.Length && k < 0; i++) if (hit[i] == 0 && WriterRoles[i].Forms == forms && WriterRoles[i].Refs == refs) k = i;
+                if (k < 0) { bad.Add($"{Path.GetFileName(f)}：{forms}｜{refs}"); continue; }
+                hit[k]++;
+            }
+        }
+        Assert.True(bad.Count == 0, "表に無い書き手の役の並び（役か並びの入れ替え・表の写しの漏れ）：\n" + string.Join("\n", bad));
+        var unhit = WriterRoles.Where((e, i) => hit[i] != 1).Select(e => $"{e.Forms}｜{e.Refs}").ToList();
+        Assert.True(unhit.Count == 0, "書き手に当たらない表の行：\n" + string.Join("\n", unhit));
+        Assert.Equal(WriterRoles.Length, stmts);
+        Assert.True(multi >= 48, $"対照：役を 2 つ以上持つ書き手の文が {multi}（48 未満）");
+        // 押さえ方の名乗り：型の名の全て（Plain を除く）が表のどこかの行に出る・盤面と名乗った行は 4 つ
+        var named = WriterRoles.SelectMany(e => e.Forms.Split('|')).ToHashSet();
+        var missing = Enum.GetValues<EventForm>().Where(x => x != EventForm.Plain && !named.Contains(x.ToString())).ToList();
+        Assert.True(missing.Count == 0, "表に名乗りの無い型：" + string.Join(",", missing));
+        Assert.Equal(4, WriterRoles.Count(e => e.How == "盤面"));
+        Assert.All(WriterRoles, e => Assert.Contains(e.How, new[] { "盤面", "表" }));
+    }
 }
