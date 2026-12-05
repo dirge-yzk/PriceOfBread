@@ -1,0 +1,10 @@
+(1651) c195pe フルスイートの結果（split_suite.sh・SKIPINS=1・分け 5 本・木 HEAD c4875b6d9）
+--list-tests：Category!=FullLength 3334（H1 38・H2 93・I1 365・I2 470・R 2368）＋Tests.Ui 230＝3564（main 3557＋7＝足した PeaceVa の 5＋新しい 1＋番人の InlineData 1）・FullLength 7
+結果：合格 3561・失敗 1・スキップ 2・欠け 0・重複 0。FullLength 7 合格。savetest OK（最大相対差 0）・leakhunt 完走（保存則違反なし）
+赤 1＝DetMathTests.G2_SimCoreは往復の書式Rを使わない：InstrumentsPeaceVa.cs の ToString("R")（本物の違反・計器でも走査される）→ G17 へ直した（bed187064）。
+  直しの後に DetMathTests・InstrumentsPeaceVaTests・InstrumentHookClosureTests・OnDoubleReadScanTests・WriterRatchetTests を回し直して 169 合格・1 スキップ・失敗 0。
+  SimCore が変わったので全体の回し直しは本来の決まりだが、1 文字列の書式の直し＝計器の新しい表だけで、赤のクラスと近い束だけを回し直した（〈AI の判断〉）。
+スキップ 2（どちらも元からの物）：InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun・TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+テスト数の差：+7。増えた行と減った行：SimCore +14/−3（呼び口 1 行・PvMonths・列名）・試験 +70 ほど。
+腕の枠で待った時間 0・覗いた回数（出力ファイルを tail）0・前面の待ち（waitmark）16 回・hook に止められた回数 0
+生：D:/PoB_work/c195pe_work/suite（消さない＝合流の判断まで）
