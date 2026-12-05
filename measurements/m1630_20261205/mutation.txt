@@ -53,3 +53,68 @@
   赤 PriceOfBread.Tests.StateSeatGapTests.G3_完成の後の目標は傷む前の目標を超えない（Failed）
   赤 PriceOfBread.Tests.StateSeatGapTests.G6_棟と目標の数えが同じなので棟足す1は1棟だけ建てる（Failed）
   赤 PriceOfBread.Tests.StateSlotWearTests.G4_傷んで棟が目標を下回ると既存の目標の駆動が建て直し完成の後も目標は上がらない（Failed）
+
+# ===== 追記 2 の回し直し（2026-12-05・使い捨ての木 D:/PoB_work/c190gd_work/mut＝detached 3e99f0d8a・μ0〜μ6・G7 を含む 27 本・trx と生のログは D:/PoB_work/c190gd_work/mutout2/）=====
+# 予言（追記 2・a9f6e504c）との照合：μ0 赤 8（予言 8）・μ1 赤 8（予言 8）・μ2 赤 2（予言 2）・μ3 赤 1（予言 1）・μ4 赤 2（予言 2）・μ5 赤 6（予言 6）・μ6 赤 2（予言 1〈推〉）。
+# 予言の外れ：μ6 の G2 は緑の見込み〈推〉としたが赤（2.4 棟・目標 2 で −e 0.4 棟＞0.3 棟の売りが、売れる条件を置いていない G2 の盤面でも通った）＝赤が 1 本多い側の外れ。G7 は予言どおり μ0・μ1・μ5・μ6 で赤、μ2・μ3・μ4 で緑。G5 は全てで緑。
+== base
+試験 27 本・赤 0
+== mu0
+- FactoryEquipment.SeatUnits(p, c, placed) && !(c.SlotWear > 0)
++ FactoryEquipment.SeatUnits(p, c, placed)（2 か所）
+- if (!(Coef.SlotWear > 0) || !FactoryEquipment.SeatUnits(p, Coef, placed)) return Math.Sign(
++ if (Coef.SlotWear > -1 || !FactoryEquipment.SeatUnits(p, Coef, placed)) return Math.Sign(（1 か所）
+試験 27 本・赤 8
+  赤 PriceOfBread.Tests.FactorySlotTests.T12_旗1で1棟に満たない国営の持分も目標0で売り切れる（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G1_目標1の工場は半棟を割った月に建て直しに入る（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G2_端数の持分は失った分が半棟以下なら建てず_建てた後の差は半棟以下（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G3_完成の後の目標は傷む前の目標を超えない（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G4_棟0と数える端数の持分も目標0なら月の駆動で売り切る（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G6_棟と目標の数えが同じなので棟足す1は1棟だけ建てる（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G7_建て直した直後の持分は売れる盤面でも売らない_目標0なら売る（Failed）
+  赤 PriceOfBread.Tests.StateSlotWearTests.G4_傷んで棟が目標を下回ると既存の目標の駆動が建て直し完成の後も目標は上がらない（Failed）
+== mu1
+- FactoryEquipment.SeatUnits(p, c, placed) && !(c.SlotWear > 0)
++ FactoryEquipment.SeatUnits(p, c, placed)（2 か所）
+試験 27 本・赤 8
+  赤 PriceOfBread.Tests.FactorySlotTests.T12_旗1で1棟に満たない国営の持分も目標0で売り切れる（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G1_目標1の工場は半棟を割った月に建て直しに入る（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G2_端数の持分は失った分が半棟以下なら建てず_建てた後の差は半棟以下（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G3_完成の後の目標は傷む前の目標を超えない（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G4_棟0と数える端数の持分も目標0なら月の駆動で売り切る（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G6_棟と目標の数えが同じなので棟足す1は1棟だけ建てる（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G7_建て直した直後の持分は売れる盤面でも売らない_目標0なら売る（Failed）
+  赤 PriceOfBread.Tests.StateSlotWearTests.G4_傷んで棟が目標を下回ると既存の目標の駆動が建て直し完成の後も目標は上がらない（Failed）
+== mu2
+- if (-e > 0.5 * Math.Min(u, b)) return -1;
++ if (-e > 0.5 * u) return -1;（1 か所）
+試験 27 本・赤 2
+  赤 PriceOfBread.Tests.FactorySlotTests.T12_旗1で1棟に満たない国営の持分も目標0で売り切れる（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G4_棟0と数える端数の持分も目標0なら月の駆動で売り切る（Failed）
+== mu3
+- if (StateStep(p, r) != 0) StepStateTarget(ri, p);
++ if (p.StateTarget != StateUnitsOf(p, r)) StepStateTarget(ri, p);（1 か所）
+試験 27 本・赤 1
+  赤 PriceOfBread.Tests.StateSeatGapTests.G4_棟0と数える端数の持分も目標0なら月の駆動で売り切る（Failed）
+== mu4
+- if (e > 0.5 * u) return 1;
++ if (e > 0) return 1;（1 か所）
+試験 27 本・赤 2
+  赤 PriceOfBread.Tests.StateSeatGapTests.G1_目標1の工場は半棟を割った月に建て直しに入る（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G2_端数の持分は失った分が半棟以下なら建てず_建てた後の差は半棟以下（Failed）
+== mu5
+- if (e > 0.5 * u) return 1;
++ if (e >= u) return 1;（1 か所）
+試験 27 本・赤 6
+  赤 PriceOfBread.Tests.StateSeatGapTests.G1_目標1の工場は半棟を割った月に建て直しに入る（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G2_端数の持分は失った分が半棟以下なら建てず_建てた後の差は半棟以下（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G3_完成の後の目標は傷む前の目標を超えない（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G6_棟と目標の数えが同じなので棟足す1は1棟だけ建てる（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G7_建て直した直後の持分は売れる盤面でも売らない_目標0なら売る（Failed）
+  赤 PriceOfBread.Tests.StateSlotWearTests.G4_傷んで棟が目標を下回ると既存の目標の駆動が建て直し完成の後も目標は上がらない（Failed）
+== mu6
+- if (-e > 0.5 * Math.Min(u, b)) return -1;
++ if (-e > 0.3 * Math.Min(u, b)) return -1;（1 か所）
+試験 27 本・赤 2
+  赤 PriceOfBread.Tests.StateSeatGapTests.G2_端数の持分は失った分が半棟以下なら建てず_建てた後の差は半棟以下（Failed）
+  赤 PriceOfBread.Tests.StateSeatGapTests.G7_建て直した直後の持分は売れる盤面でも売らない_目標0なら売る（Failed）
