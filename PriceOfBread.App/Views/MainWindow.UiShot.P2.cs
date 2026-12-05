@@ -17,7 +17,7 @@ public partial class MainWindow
 {
     private async Task ShootPagesFiscalPopulationDiscovery(string dir, GameViewModel gvm, GameView gameView, LayoutModel lay)
     {
-        foreach (var slot in new[] { Slot.Finance, Slot.FiscalMoney, Slot.Population, Slot.Discovery })
+        foreach (var slot in new[] { Slot.Finance, Slot.FiscalMoney, Slot.Population, Slot.ProvinceList, Slot.Discovery })
         {
             lay.Reset(); UiShotWindows.OpenFull(gameView, lay, slot);
             await Task.Delay(1300);

@@ -22,6 +22,7 @@ public static class PageSizes
         Slot.Finance => FinancePage.Plan,
         Slot.FiscalMoney => FiscalMoneyPage.Plan,
         Slot.Population => PopulationPage.Plan,
+        Slot.ProvinceList => ProvinceListPage.Plan,
         Slot.PoliticsLaw => PoliticsLawPage.Table,
         Slot.DiplomacyWar => DiplomacyWarPage.Table,
         Slot.Discovery => DiscoveryPage.Plan,
@@ -37,6 +38,7 @@ public static class PageSizes
         Slot.FiscalMoney => 513,    // 支出と収入（段の押し釦 約 236 を持つ表）
         Slot.Finance => 513,        // 金融の表（段の押し釦 約 236 を持つ＝最も広い列）。国債と外資信用の表は右の列で約 316（比は ColumnWeights）
         Slot.Population => 610,     // 階級の表（列が多い）
+        Slot.ProvinceList => 520,   // 州の表の自然な幅 約 490＋欄の枠（490 では横の流しが出た）
         Slot.Discovery => 580,      // 技術（名前と棒だけの表が 2 つ並び＝各 約 270・間 8・欄の枠 16）が最も広い列・政府と思想と産地は右の列（比は ColumnWeights）
         Slot.DiplomacyWar => 580,   // 国の一覧が最も広い列（ColumnWeights の左）。表の自然な幅 約 540（順位・国旗と国名・関係・緊張・宣戦布告）に余りを少し＝作者指示 2026-11-23「外交タブに余剰スペース」で 666 から詰めた。右の列（約 475）が ColumnMinWidth を割らないよう比も 1.22:1 に
         _ => 530,                   // 法の表と選んだ法・政権

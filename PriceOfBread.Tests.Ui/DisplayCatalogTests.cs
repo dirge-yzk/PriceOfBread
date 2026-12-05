@@ -17,11 +17,11 @@ public class DisplayCatalogTests
     {
         Assert.Equal("1234QERFZXCV", PageKeys.Priority);   // W・A・S・D は地図のカメラ（2026-11-28 作者）・数字の 1〜4 が先（2026-12-06 作者）
         var pages = Enum.GetValues<Page>();
-        Assert.Equal(10, pages.Length);
+        Assert.Equal(11, pages.Length);   // 州の一覧を人口から分けた（2026-12-05 作者の指摘 15）
         Assert.Equal('\0', PageKeys.Key(Page.Production));
         var lettered = PageKeys.HeaderOrder.Where(p => p != Page.Production).ToArray();   // 並びの順に前から
-        Assert.Equal("1234QERFZ", new string(lettered.Select(PageKeys.Key).ToArray()));
-        Assert.Equal("XCV", PageKeys.FreeKeys);   // 9 ページに 12 字＝X・C・V が空き
+        Assert.Equal("1234QERFZX", new string(lettered.Select(PageKeys.Key).ToArray()));
+        Assert.Equal("CV", PageKeys.FreeKeys);   // 10 ページに 12 字＝C・V が空き
         // 重なりが無く、ページと空きで列が過不足なく埋まる
         string all = new string(lettered.Select(PageKeys.Key).ToArray()) + PageKeys.FreeKeys;
         Assert.Equal(PageKeys.Priority, all);
@@ -52,7 +52,9 @@ public class DisplayCatalogTests
         // 押し釦の並び（1 か所）：貿易は財の価格のすぐ右・全てのページが 1 度ずつ
         Assert.Equal(Page.Trade, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Market) + 1]);
         Assert.Equal(Page.Finance, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.FiscalMoney) + 1]);   // 金融は財政と貨幣のすぐ右
-        Assert.Equal("R：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から R
+        Assert.Equal("F：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から F
+        Assert.Equal("E：州の一覧", PageKeys.ButtonText(Page.ProvinceList));   // POP のすぐ右
+        Assert.Equal(Page.ProvinceList, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Population) + 1]);
         Assert.Equal(Page.Rights, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.PoliticsLaw) + 1]);   // 政治と法のすぐ右
         Assert.Equal(Enum.GetValues<Page>().OrderBy(p => p).ToList(), PageKeys.HeaderOrder.OrderBy(p => p).ToList());
         Assert.True(DisplayNames.IsValid(PageKeys.MapName));

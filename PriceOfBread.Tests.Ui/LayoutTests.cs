@@ -31,16 +31,17 @@ public class LayoutTests
     }
 
     [Fact]
-    public void キーは生産がTab_残りは並びの順_1価格_2貿易_3収支_4金融_Q_POP_E法律_R政権_F外交_Z発見_地図にキーは無い_WASDはカメラ()
+    public void キーは生産がTab_残りは並びの順_1価格_2貿易_3収支_4金融_Q_POP_E州の一覧_R法律_F政権_Z外交_X発見_地図にキーは無い_WASDはカメラ()
     {
         Assert.Equal("1234QERFZXCV", PageKeys.Priority);   // 2026-11-28：W・A・S・D は地図のカメラ・2026-12-06：数字の 1〜4 が先
         var expected = new (Slot Slot, char Key, string Name)[]
         {
             (Slot.Market, '1', "価格"), (Slot.Trade, '2', "貿易"), (Slot.FiscalMoney, '3', "収支"), (Slot.Finance, '4', "金融"),
-            (Slot.Population, 'Q', "POP"), (Slot.PoliticsLaw, 'E', "法律"), (Slot.Rights, 'R', "政権"), (Slot.DiplomacyWar, 'F', "外交"), (Slot.Discovery, 'Z', "発見"),
+            (Slot.Population, 'Q', "POP"), (Slot.ProvinceList, 'E', "州の一覧"), (Slot.PoliticsLaw, 'R', "法律"), (Slot.Rights, 'F', "政権"),
+            (Slot.DiplomacyWar, 'Z', "外交"), (Slot.Discovery, 'X', "発見"),
         };
-        Assert.Equal(12, SlotInfo.All.Count);
-        Assert.Equal(10, SlotInfo.Pages.Count);   // 押し釦に並ぶのは 10 ページ（地図は釦もキーも持たない）
+        Assert.Equal(13, SlotInfo.All.Count);
+        Assert.Equal(11, SlotInfo.Pages.Count);   // 押し釦に並ぶのは 11 ページ（地図は釦もキーも持たない）
         Assert.Equal(Slot.Trade, SlotInfo.Pages[SlotInfo.Pages.ToList().IndexOf(Slot.Market) + 1]);   // 貿易は財の価格のすぐ右
         Assert.Equal(Slot.Finance, SlotInfo.Pages[SlotInfo.Pages.ToList().IndexOf(Slot.FiscalMoney) + 1]);   // 金融は財政と貨幣のすぐ右
         Assert.DoesNotContain(Slot.Map, SlotInfo.Pages);
@@ -60,9 +61,9 @@ public class LayoutTests
         Assert.Equal("地図", SlotInfo.Name(Slot.Map));
         Assert.Null(SlotInfo.OfKey('\0'));   // 生産（Tab）と地図は文字のキーで引けない
         foreach (char cam in "WASD") Assert.Null(SlotInfo.OfKey(cam));   // W・A・S・D は地図のカメラ＝窓を開かない（2026-11-28）
-        Assert.Equal("XCV", PageKeys.FreeKeys);   // 9 ページに 12 字＝X・C・V が空き
+        Assert.Equal("CV", PageKeys.FreeKeys);   // 10 ページに 12 字＝C・V が空き
         Assert.Null(SlotInfo.OfKey('5'));   // 数字は 1〜4 だけ
-        Assert.Null(SlotInfo.OfKey('X'));   // 空きのキーは窓を開かない
+        Assert.Null(SlotInfo.OfKey('C'));   // 空きのキーは窓を開かない
     }
 
     [Fact]

@@ -30,6 +30,7 @@ public static class PageFactory
         Slot.Rights => new RightsPage(),
         Slot.FiscalMoney => new FiscalMoneyPage(),
         Slot.Population => new PopulationPage(),
+        Slot.ProvinceList => new ProvinceListPage(),
         Slot.PoliticsLaw => new PoliticsLawPage(),
         Slot.DiplomacyWar => new DiplomacyWarPage(),
         Slot.Discovery => new DiscoveryPage(),

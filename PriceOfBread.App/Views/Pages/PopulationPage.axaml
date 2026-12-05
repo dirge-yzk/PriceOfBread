@@ -10,9 +10,6 @@
         <ctl:Section Key="classes" Title="階級" Scrolls="False">
             <ctl:TableView Snapshot="{Binding ClassTable}" InnerScroll="True" ScrollX="True"/>
         </ctl:Section>
-        <ctl:Section Key="regions" Title="州の表" Scrolls="False">
-            <ctl:TableView Snapshot="{Binding RegionTable}" InnerScroll="True" ScrollX="True"/>
-        </ctl:Section>
         <ctl:Section Key="age" Title="年齢の層">
             <StackPanel Spacing="4">
                 <ctl:AgeBars Data="{Binding AgePyramid}"/>

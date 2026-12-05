@@ -74,6 +74,7 @@ public partial class GameViewModel
             case Slot.Market or Slot.Trade: RefreshTrade(); break;
             case Slot.FiscalMoney or Slot.Finance: UpdateForecast(); break;
             case Slot.Population: RefreshPopulation(); break;
+            case Slot.ProvinceList: RefreshProvinceList(); break;
             case Slot.DiplomacyWar: RefreshFactions(); break;
             case Slot.Discovery: RefreshDiscovery(); break;
         }

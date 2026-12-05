@@ -298,7 +298,8 @@ public partial class GameViewModel
 
         UpdateForecast();   // 予算予想（支出/収入・実効%・予想額）＝毎tickも更新されるがRefresh時にも即時反映
 
-        RefreshPopulation();   // 人口のページ（階級・州・宗教・文化・年齢の層・出生と死）。階級の集約と増減の矢印の差分は見えているかに依らず毎月採る（GameViewModel.Pop.cs）
+        RefreshPopulation();   // 人口のページ（階級・宗教・文化・年齢の層・出生と死）。階級の集約と増減の矢印の差分は見えているかに依らず毎月採る（GameViewModel.Pop.cs）
+        RefreshProvinceList();   // 州の一覧の窓（見えている時だけ）
         BuildParliament();    // 議会の実体（議席・得票・支持基盤・2026-08-04）
 
         // 利益団体（旧支配層/近代エリート/大衆の政治勢力＝富×参政権。POP由来＝政治の主役・革命の駆動）

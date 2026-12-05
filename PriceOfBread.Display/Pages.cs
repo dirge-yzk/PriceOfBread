@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore.Display;
 
 /// <summary>画面の 9 ページ（設計 docs/202610/20261023 §3）。表示の目録は文字と読み口だけを持つ＝盤面に書かない・状態を持たない・計算の順序も係数も持たない
 /// （<see cref="PlayText"/> と同じ立場＝シムの軌道に触れない）。</summary>
-public enum Page { Production, Market, FiscalMoney, Population, PoliticsLaw, DiplomacyWar, Discovery, Trade, Finance, Rights }
+public enum Page { Production, Market, FiscalMoney, Population, PoliticsLaw, DiplomacyWar, Discovery, Trade, Finance, Rights, ProvinceList }
 
 /// <summary>ページの切り替えキー。生産は Tab（地図との切り替え・作者の指示 2026-11-04）・残りのページは優先度の列 <see cref="Priority"/>（作者の指示 2026-10-23
 /// 「QWERASDFZXCV の優先度で、順に埋める」・2026-12-06「1,2,3,4,q,e,r,f,z,x,c,v にキーを割り当てよう」）を前から、<see cref="HeaderOrder"/> の並びの順に割り当てる（生産を除く。W・A・S・D は地図のカメラ・速度は F1〜F3）。
@@ -27,6 +27,7 @@ public static class PageKeys
         Page.PoliticsLaw => "法律",
         Page.DiplomacyWar => "外交",
         Page.Discovery => "発見",
+        Page.ProvinceList => "州の一覧",   // 人口から分けた州の表（2026-12-05 作者の指摘 15・2026-12-06 キーの割り当て）。窓「州」（地図で指す州）とは別
         _ => "",
     };
 
@@ -34,7 +35,7 @@ public static class PageKeys
     public static IReadOnlyList<Page> HeaderOrder { get; } =
     [
         Page.Production, Page.Market, Page.Trade, Page.FiscalMoney, Page.Finance,
-        Page.Population, Page.PoliticsLaw, Page.Rights, Page.DiplomacyWar, Page.Discovery,
+        Page.Population, Page.ProvinceList, Page.PoliticsLaw, Page.Rights, Page.DiplomacyWar, Page.Discovery,
     ];
 
     /// <summary>地図の名前。</summary>

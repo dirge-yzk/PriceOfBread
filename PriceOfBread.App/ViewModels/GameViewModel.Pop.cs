@@ -15,6 +15,8 @@ public partial class GameViewModel
 {
     /// <summary>人口のページが見えているか（配置から導く）。</summary>
     public bool PopulationShown => Layout.IsShown(Slot.Population);
+    /// <summary>州の一覧の窓が見えているか（人口から分けた州の表・2026-12-05 作者の指摘 15）。</summary>
+    public bool ProvinceListShown => Layout.IsShown(Slot.ProvinceList);
 
     // ---- 表（本体の目録が行と列を渡す）----
     [ObservableProperty] private TableSnapshot _classTable = TableSnapshot.Empty;
@@ -97,6 +99,13 @@ public partial class GameViewModel
 
     /// <summary>人口の更新（月・四半期の Refresh と、人口のページが見えた瞬間）。階級の集約と増減の矢印の差分は、見えているかに依らず毎月採る
     /// （採らないと見えた時の矢印が古い基準に対する差になる）。他の表と線は見えている時だけ組む。</summary>
+    /// <summary>州の一覧の窓の表（見えている時だけ作る）。見えた瞬間と毎月の Refresh が呼ぶ。</summary>
+    private void RefreshProvinceList()
+    {
+        if (!ProvinceListShown) return;
+        RegionTable = TableSnapshot.From(PopTables.Regions.Read(_sim, _player));
+    }
+
     private void RefreshPopulation()
     {
         int stamp = _player.Year * Calendar.QuartersPerYear + _player.Quarter;
@@ -117,7 +126,6 @@ public partial class GameViewModel
         foreach (var t in PopulationTerms()) body += (body.Length == 0 ? "" : "\n") + t.Text;
         string? sizeTip = body.Length == 0 ? null : $"人口　{Fmt.PopFmt(_player.TotalPopulation)}\n" + body;
         ClassTable = TableSnapshot.From(data).WithColumnTip("size", sizeTip);
-        RegionTable = TableSnapshot.From(PopTables.Regions.Read(_sim, _player));
         ReligionTable = TableSnapshot.From(PopTables.Religion.Read(_sim, _player));
         CultureTable = TableSnapshot.From(PopTables.Culture.Read(_sim, _player));
         AgePyramid = PopTables.Pyramid(_player);

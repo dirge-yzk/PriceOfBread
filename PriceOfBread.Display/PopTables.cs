@@ -259,7 +259,7 @@ public static class PopTables
     }
 
     /// <summary>州の表（人口・失業者・主食と住居の充足・支配度の 4 区分・港の容量）。</summary>
-    public static Table<RegionLine> Regions { get; } = new("pop.regions", "州の表", Page.Population, (_, w) => RegionLines(w), l => l.Name, l => l.Name,
+    public static Table<RegionLine> Regions { get; } = new("pop.regions", "州の表", Page.ProvinceList, (_, w) => RegionLines(w), l => l.Name, l => l.Name,
     [
         Col.Text<RegionLine>("name", "州名", l => l.Name),
         Col.Number<RegionLine>("population", "人口", Unit.People, l => l.Population),

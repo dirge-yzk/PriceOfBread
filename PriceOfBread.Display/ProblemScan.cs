@@ -141,7 +141,7 @@ public static class ProblemScan
         {
             double short_ = 1.0 - l.FoodFill;
             if (!(short_ > 0) || !(l.Population > 0)) continue;
-            o.Add(new ProblemItem(ProblemKind.RegionHunger, "hunger|" + l.Name, l.Name, Math.Min(1.0, short_), Unit.Share, Page.Population, "pop.regions", l.Name, "", l.Population * Math.Min(1.0, short_), Unit.People, Math.Min(1.0, short_)));
+            o.Add(new ProblemItem(ProblemKind.RegionHunger, "hunger|" + l.Name, l.Name, Math.Min(1.0, short_), Unit.Share, Page.ProvinceList, "pop.regions", l.Name, "", l.Population * Math.Min(1.0, short_), Unit.People, Math.Min(1.0, short_)));
         }
     }
 
