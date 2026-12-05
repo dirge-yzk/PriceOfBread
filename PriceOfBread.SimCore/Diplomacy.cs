@@ -953,7 +953,7 @@ public sealed class Diplomacy
     private void ThreatTension(Coefficients c)
     {
         if (!ThreatAverages(c, out double avgG, out double avgC, out double avgM)) return;
-        List<Power>? ps = null; double[]? border = null; Dictionary<Power, int>? at = null; HashSet<long>? atWar = null;   // 国境の表は脅威を持つ国が1つでもあれば1回だけ（ArmyShape.Borders＝理想の軍隊の形と同じ1本）
+        List<Power>? ps = null; double[]? border = null; Dictionary<Power, int>? at = null; HashSet<long>? atWar = null; List<(Power Big, double Threat, int Bi)>? bigs = null;   // 国境の表は脅威を持つ国が1つでもあれば1回だけ（ArmyShape.Borders＝理想の軍隊の形と同じ1本）
         foreach (var big in Powers)
             if (big.Nation is not null)
             {
@@ -971,25 +971,25 @@ public sealed class Diplomacy
                 }
                 int bi = at![big], n = ps!.Count;
                 Cost[CostLedger.ThreatReachPairs] += n - 1;   // 計算量の台帳（診断）：脅威の届き方は脅威を持つ国×国（自国を除く・交戦中の組も数える＝上限）
-                foreach (var other in Powers)
-                    if (other.Nation is not null && other != big && !atWar!.Contains(Key(big, other)))
-                    {
-                        double reach = ThreatReach(big, other, border[bi * n + at[other]], c);
-                        if (reach > 0) AddTension(big, other, c.ThreatTensionPerMonth * threat * reach, TensionReason.Threat);
-                    }
+                // (1655) 組の段（届き方＝ThreatReach と同じ式）は、脅威を持つ国を全て並べた後にクラスの末の ThreatReachAll で回す＝届き方を組ごとに並列で配列へ求め、
+                //   歩の Projection の表へ書くのと緊張へ足すのは今の組の順（脅威を持つ国の順×Powers の順）で 1 本の糸。
+                //   脅威の値・国境の表・交戦の組・届き方は緊張を読まない＝緊張へ足す前に全て求めても同じ値。
+                //   行の数は旧の組のループと同じ（この行より後の [CallerLineNumber] の鍵を動かさない）。
+                (bigs ??= []).Add((big, threat, bi));
             }
+        if (bigs is not null) ThreatReachAll(bigs, ps!, at!, border!, atWar!, c);
     }
 
     /// <summary>
     /// 合わせて、同盟国は計上しないというギミックもあると良いか。〔履歴 Diplomacy.cs#132〕
     /// </summary>
     internal double ThreatReach(Power big, Power other, double borderWeight, Coefficients c)   // internal＝番人テスト用（InternalsVisibleTo）
+        => HasAlliance(big, other) ? 0 : ThreatReachOf(big, other, borderWeight + Projection(big, other, c), c);
+    /// <summary>(1655) 届き方の式の 1 本（<see cref="ThreatReach"/> と組の段 <see cref="ThreatReachAll"/>）。r＝国境の重み＋投射。</summary>
+    private double ThreatReachOf(Power big, Power other, double r, Coefficients c)
     {
-        if (HasAlliance(big, other)) return 0;
-        double r = borderWeight + Projection(big, other, c);
         double w = r > 0 ? r / (1.0 + r) : 0;
-        if (IsDependentOf(big, other) || IsDependentOf(other, big)) w *= 1.0 - c.AllyAttentionDiscount;
-        return w;
+        return IsDependentOf(big, other) || IsDependentOf(other, big) ? w * (1.0 - c.AllyAttentionDiscount) : w;
     }
 
     // 覇権の脅威超過＝経済規模(GDP)＋植民地帝国＋**軍事**の平均超過分（従属込み）。〔履歴 Diplomacy.cs#133〕
@@ -3332,4 +3332,72 @@ public sealed class Diplomacy
     /// ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)。旗 <see cref="Coefficients.VassalAcceptByForce"/> 0＝旧の道（力の比を読まない＝常に受け入れる）。</summary>
     internal bool VassalAcceptByForce(Power winner, Power target, Coefficients c)
         => !(c.VassalAcceptByForce > 0) || ColonizeForce(winner, target, c) >= SubmitLine(target, c);
+
+    // ---- (1655) 外交の国の組を読むだけの計算の配り方（締めの並列 A5）。行の番号を前へずらさないよう、クラスの末に置く ----
+
+    /// <summary>(1655) 国の組を読むだけの計算（脅威の届き方・軍の形の敵意と投射）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
+    /// 0＝組の順に逐次・1＝並列（既定）・2＝並べる順を逆にした並列・3＝逆の組の順に逐次（順に依るかの検査）。環境変数 POB_PARDIP（0・1・2・3）。</summary>
+    internal static int PairMode = System.Environment.GetEnvironmentVariable("POB_PARDIP") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
+    [System.NonSerialized] internal long ParallelPairCount;   // 並列の道を通った回数（試験の対照＝DiplomacyParallelTests が読む・外交ごと・セーブに載らない）
+
+    /// <summary>(1655) 並べてよいか：口が 1 か 2・日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）・
+    /// <see cref="Coefficients.ProjectionRuleMin"/>＞1（≦1 なら投射が他国の州の Rule を読む＝組の順の逐次へ落とす）。</summary>
+    private bool PairParallel(Coefficients c) => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On && c.ProjectionRuleMin > 1.0;
+
+    /// <summary>(1655) 組の仕事 body(0..m−1) を口のとおりに回す。body は読むだけで、自分の番号の欄だけを書く（表・緊張・台帳・計器・ログへは書かない）。
+    /// <see cref="Coefficients.ProjectionRuleMin"/>≦1 なら口に関わらず組の順の逐次。</summary>
+    internal void ForEachPair(int m, Coefficients c, Action<int> body)
+    {
+        if (m <= 0) return;
+        if (PairParallel(c))
+        {
+            if (PairMode == 2) System.Threading.Tasks.Parallel.For(0, m, k => body(m - 1 - k));
+            else System.Threading.Tasks.Parallel.For(0, m, body);
+            ParallelPairCount++;
+        }
+        else if (PairMode == 3 && c.ProjectionRuleMin > 1.0) for (int k = m - 1; k >= 0; k--) body(k);
+        else for (int k = 0; k < m; k++) body(k);
+    }
+
+    /// <summary>(1655) <see cref="Projection"/> の読むだけの形：歩の表に鍵があればその値（stored＝true）・無ければ求める（表へは書かない）。並列の中から呼ぶ。</summary>
+    internal double ProjectionPeek(Power x, Power y, Coefficients c, out bool stored)
+    {
+        if (_projStep is { } pc && pc.TryGetValue(DirKey(x, y), out double pv)) { stored = true; return pv; }
+        stored = false;
+        return ProjectionCore(x, y, c);
+    }
+
+    /// <summary>(1655) 並列の後に 1 本の糸で、<see cref="Projection"/> が表へ書くのと同じ鍵・値を書く（歩の外＝表が null なら書かない）。</summary>
+    internal void ProjectionStore(Power x, Power y, double v)
+    {
+        if (_projStep is { } pc) pc[DirKey(x, y)] = v;
+    }
+
+    /// <summary>(1655) <see cref="ThreatTension"/> の組の段：組（脅威を持つ国の順×Powers の順・旧のループと同じ条件）の届き方を並列で配列へ求め、
+    /// 表に無かった投射を表へ書くのと緊張へ足すのは今の組の順で 1 本の糸。</summary>
+    private void ThreatReachAll(List<(Power Big, double Threat, int Bi)> bigs, List<Power> ps, Dictionary<Power, int> at, double[] border, HashSet<long> atWar, Coefficients c)
+    {
+        int n = ps.Count;
+        var pairs = new List<(Power Big, Power Other, double Threat, double Border)>();
+        foreach (var (big, threat, bi) in bigs)
+            foreach (var other in Powers)
+                if (other.Nation is not null && other != big && !atWar.Contains(Key(big, other)))
+                    pairs.Add((big, other, threat, border[bi * n + at[other]]));
+        int m = pairs.Count;
+        var reach = new double[m]; var proj = new double[m]; var fresh = new bool[m];
+        ForEachPair(m, c, k =>
+        {
+            var (big, other, _, bw) = pairs[k];
+            if (HasAlliance(big, other)) return;   // ThreatReach と同じ：同盟は 0・投射を引かない（表へ書かない）
+            double pv = ProjectionPeek(big, other, c, out bool stored);
+            proj[k] = pv; fresh[k] = !stored;
+            reach[k] = ThreatReachOf(big, other, bw + pv, c);
+        });
+        for (int k = 0; k < m; k++)
+        {
+            var (big, other, threat, _) = pairs[k];
+            if (fresh[k]) ProjectionStore(big, other, proj[k]);
+            if (reach[k] > 0) AddTension(big, other, c.ThreatTensionPerMonth * threat * reach[k], TensionReason.Threat);
+        }
+    }
 }
