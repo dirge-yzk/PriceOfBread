@@ -138,6 +138,6 @@ public sealed partial class Coefficients
     public double FrozenTensionDecayRate = 0.2;   // 開戦不能ペアの≥100緊張に課す月次減衰
     public double FiscalExhaustionWarWeariness = 0.05;   // 外13：財政破綻の厭戦寄与＝(1-payRatio)にこの係数を掛けてWarExhaustionに月次加算（国庫枯渇＝戦費調達限界が講和事由に）
     public double ConquestColonyMilitancy = 1.5;   // 1.5＝武力奪取(0.45)＞無血併合(0.3)の序列＝アルジェリア型の抵抗
-    public double EquipFillPeaceNeed = 0;   // (1650) c195vc 旗：1＝国軍の装備の充足（Region.MilitaryEquipFill）の重みと分母を平時の必要（MilitaryScalePeace×原単位）で読む＝戦時の倍率は武器庫の減りと買う量だけに効く・0＝今の道（戦時の必要 MilitaryScale で割る）
+    public double EquipFillPeaceNeed = 1;   // (1650) c195vc 旗：1＝国軍の装備の充足（Region.MilitaryEquipFill）の重みと分母を平時の必要（MilitaryScalePeace×原単位）で読む＝戦時の倍率は武器庫の減りと買う量だけに効く・0＝今の道（戦時の必要 MilitaryScale で割る）
 
 }

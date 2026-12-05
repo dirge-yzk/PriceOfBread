@@ -34,7 +34,7 @@ public class DormantIdentityTests
         // ★RailPairedBuy（(1473) c159pr 線路の財と機関車を対で買う）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝G2 の旗 0 の対照は試験が自分で数える式へ移し、番人は RailPairedBuyTests。
         // ★PriceSupplyImportOnce・PriceDemandExportOnce（(1479) c160im・(1494) c163im・(1576) c178im 値の式で着いた輸入と出た輸出を 1 度だけ数える）は 2026-12-03 に 1 で 2 回目の腕の木へ＝この表から外した（旗 0 の経路の番人は PriceSupplyImportOnceImTests の T6〔今の式の値を書き込んだ〕・T10〜T12 の旗 0 の側と突然変異 μ5・μ6）。
         // ★BuildSeesVacancy（(1614) c186vb 建設が工場の空きを見る）は 2026-12-04 に 1 へ＝この表から外した（旗 0 の経路の番人は BuildSeesVacancyTests の V2〔旗 0 と同じ値の側〕と V1・V3〔旗 0 の対照〕）。
-        "EquipFillPeaceNeed",          // (1650) c195vc：国軍の装備の充足の分母を平時の必要へ＝0 で今の道（戦時の必要で割る）・1 ビットも変わらない（番人 EquipFillPeaceNeedTests）
+        // ★EquipFillPeaceNeed（(1650) c195vc 国軍の装備の充足の分母を平時の必要へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は EquipFillPeaceNeedTests の T1z と T3）。
         "CessionUnified",              // ★(723) 線 ces2：講和の割譲の 4 経路を 1 本の判定（陸の隣接か港の州で上陸の門）と講和 1 回に 1 本の予算へ（設計 20261031_割譲の候補と費用_設計.md 段2）＝0 で今の 4 経路・1 ビットも変わらない。旗 1 の腕は波51 以後（番人 CessionUnifiedTests）
         // ★VassalAcceptByForce（(1642) c193vs 講和で属国にする受け入れを屈服と同じ力の比へ）は 2026-12-05 に 1 へ＝この表から外した（旗 0 の経路の番人は VassalAcceptByForceTests の前提の盤面）。
         // ★RailByRegion（(1097) c105rr 支配の力の段 R・州の線路）は 2026-11-13 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は RailByRegionTests の旗 0 の 2 本）。
