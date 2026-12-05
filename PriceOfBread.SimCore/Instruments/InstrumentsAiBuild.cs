@@ -5,12 +5,15 @@ public static partial class Instruments
 {
     internal const string AibHeaderText = "quarter\tyear\tnation\tcalls\treturnFundingCount\treturnRoomCount\troomEntryPerMonthMean\tbufferEntryMean\ttreasuryEntryStock\t"
         + "overCostCapCandidateCount\tstartedCount\tstartedOverCapCount\trefusedCount\tskipRoomCount\tstartedOutlayPerMonth\tstartedByCategory\tstartedGoods\toverCapGoods\tskippedGoods\t"
-        + "warshipScaleSum\tsailingShipScaleSum\tartilleryScaleSum\trifleScaleSum\tsteelScaleSum\twarshipBuiltSum\tsailingShipBuiltSum\tartilleryBuiltSum\trifleBuiltSum\twarshipBuildingCount\tsailingShipBuildingCount\tartilleryBuildingCount\trifleBuildingCount	bestRegionCount	bestRootDeadCount	rootDroppedCount	bestRootDeadGoods	rootDroppedGoods	rootDroppedBlockers	builtUnits	builtIdleUnits	builtIdleGoods	pickRegions	pickDiff	oldOutside	newOutside";
+        + "warshipScaleSum\tsailingShipScaleSum\tartilleryScaleSum\trifleScaleSum\tsteelScaleSum\twarshipBuiltSum\tsailingShipBuiltSum\tartilleryBuiltSum\trifleBuiltSum\twarshipBuildingCount\tsailingShipBuildingCount\tartilleryBuildingCount\trifleBuildingCount	bestRegionCount	bestRootDeadCount	rootDroppedCount	bestRootDeadGoods	rootDroppedGoods	rootDroppedBlockers	builtUnits	builtIdleUnits	builtIdleGoods	pickRegions	pickDiff	oldOutside	newOutside\tpendRegionSum\tpendBuildingCount\tpendGateClosedCount\tpendAffordLowCount\tpendTreasuryLowCount\tpendIdleOtherCount\tpendIdleOutlayPerMonth\tbuildingOutlayPerMonth\tpendRegionPickCount\tpendRegionStartedCount\tpendRegionPickGoods";
 
     sealed class AibAcc
     {
         public int Calls, ReturnFunding, ReturnRoom, OverCap, Started, StartedOverCap, Refused, SkipRoom, BestN, BestDead, RootDropped, PickRegions, PickDiff, OldOutside, NewOutside;   // Pick*＝旧の選び（埋まりを掛けない点数の最大）と新の選び（今の bestGr）の州ごとの比べ。RootDropped〔履歴 InstrumentsAiBuild.cs#2〕
         public double RoomSum, BufferSum, TreasuryEntry, StartedOutlay;
+        public int PendRegions, PendBuilding, PendGate, PendAfford, PendTreasury, PendOther, PendPick, PendStarted;   // (1634) c191fd 国営の待ち（目標＞棟）の入口の断面と、待ちのある州の選びと着工
+        public double PendIdleOutlay, BuildingOutlay;
+        public readonly SortedDictionary<string, int> PendPickGoods = new(StringComparer.Ordinal);
         public readonly SortedDictionary<string, int> ByCategory = new(StringComparer.Ordinal), StartedGoods = new(StringComparer.Ordinal), OverCapGoods = new(StringComparer.Ordinal), SkippedGoods = new(StringComparer.Ordinal),
             BestDeadGoods = new(StringComparer.Ordinal), DroppedGoods = new(StringComparer.Ordinal), DroppedBlockers = new(StringComparer.Ordinal);   // BestDeadGoods〔履歴 InstrumentsAiBuild.cs#3〕
     }
@@ -22,6 +25,26 @@ public static partial class Instruments
         if (!Tg.AiBuild) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         var a = AibAccs.GetOrCreateValue(w);
         a.Calls++; a.RoomSum += room; a.BufferSum += buffer; a.TreasuryEntry = w.Treasury.Value;
+        // (1634) c191fd 入口の国営の待ちを世界から自分で数える（エンジンの局所変数を受け取らない）。待ち＝StateTarget＞棟（州の置き済みで数える）。
+        // 工事中でない待ちは着工できない理由を BuildFactory の門の順（Discovery.Gate・建材・初日の工賃）で 1 つに分ける。読むだけ。
+        foreach (var r in w.Regions)
+        {
+            bool any = false;
+            foreach (var p in r.Producers)
+            {
+                if (p.ConstructionLeft > 0) a.BuildingOutlay += Calendar.PerDayToPerMonth(p.ConstructionPayPerDay) + World.ConstructionMaterialPerMonth(r, p, w.Coef);
+                if (!(p.StateTarget > World.StateUnits(p, w.Coef, r.SlotsPlaced))) continue;
+                any = true;
+                if (p.ConstructionLeft > 0) { a.PendBuilding++; continue; }
+                double e0 = UtilityAgent.NewFacilityOutlayPerMonth(w, r, p);
+                if (e0 > 0) a.PendIdleOutlay += e0;
+                if (!(Discovery.Gate(r, p) > 0)) a.PendGate++;
+                else if (World.ConstructionAfford(w, r) < w.Coef.FactoryStartAffordFloor) a.PendAfford++;
+                else if (p.GoodId >= 0 && w.Treasury.Value < World.FactoryPayPerDay(p.GoodId, w.Coef, out _)) a.PendTreasury++;
+                else a.PendOther++;
+            }
+            if (any) a.PendRegions++;
+        }
     }
     /// <summary>門で戻った回（funding＝支払い率 r＜1・そうでなければ月の出費の余地が無い）。funding の回は Enter の前に戻る＝ここで calls に足す。</summary>
     internal static void AiBuildReturn(World w, bool funding)
@@ -54,15 +77,22 @@ public static partial class Instruments
         a.BestDead++; string n = Catalog.Goods[goodId].Name; a.BestDeadGoods.TryGetValue(n, out var c); a.BestDeadGoods[n] = c + 1;
     }
     /// <summary>州ごとの +1 棟の選び：旧（埋まりを掛ける前の点数の最大の財）と新（今の選び）。-1＝選びなし。器の外＝棟の載る個体（FindFactory）が無いか Eligible でない。旗 0 では旧＝新（違いは 0）。</summary>
-    internal static void AiBuildPick(World w, Region r, int oldGid, int newGid)
+    internal static void AiBuildPick(World w, Region r, int oldGid, int newGid, bool pendingRegion)
     {
         if (!Tg.AiBuild) return;
         var a = AibAccs.GetOrCreateValue(w);
         a.PickRegions++;
+        if (pendingRegion && newGid >= 0) { a.PendPick++; string pn = Catalog.Goods[newGid].Name; a.PendPickGoods.TryGetValue(pn, out var pc); a.PendPickGoods[pn] = pc + 1; }   // (1634) 待ちのある州の選び（旗 0 は州ごと飛ばす＝0）
         if (oldGid != newGid) a.PickDiff++;
         bool Out(int g) { var p = World.FindFactory(r, g); return p is null || !FactoryEquipment.Eligible(p); }
         if (oldGid >= 0 && Out(oldGid)) a.OldOutside++;
         if (newGid >= 0 && Out(newGid)) a.NewOutside++;
+    }
+    /// <summary>(1634) 試験用：今積まれている国営の待ちの断面（pendRegionSum・pendRegionPickCount・pendRegionStartedCount・pendIdleOutlayPerMonth）。</summary>
+    internal static (int Regions, int Pick, int Started, double IdleOutlay) AibPendOf(World w)
+    {
+        var a = AibAccs.GetOrCreateValue(w);
+        return (a.PendRegions, a.PendPick, a.PendStarted, a.PendIdleOutlay);
     }
     /// <summary>試験用：今積まれている旧と新の選びの比べ（pickRegions・pickDiff・oldOutside・newOutside）。</summary>
     internal static (int Regions, int Diff, int OldOutside, int NewOutside) AibPickOf(World w)
@@ -81,11 +111,12 @@ public static partial class Instruments
         string b = blockerGood >= 0 && blockerGood < Catalog.Goods.Length ? Catalog.Goods[blockerGood].Name : "-"; a.DroppedBlockers.TryGetValue(b, out var c2); a.DroppedBlockers[b] = c2 + 1;   // 行き止まりの財（根が無い原因）
     }
     /// <summary>州の最良を SetStateTarget で押した結果：<paramref name="started"/>＝着工した（ConstructionLeft ＞ 0）・そうでなければ拒まれて意志が残った。</summary>
-    internal static void AiBuildTried(World w, int goodId, double est, bool started, bool overCostCap)
+    internal static void AiBuildTried(World w, int goodId, double est, bool started, bool overCostCap, bool pendingRegion)
     {
         if (!Tg.AiBuild) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         var a = AibAccs.GetOrCreateValue(w);
         if (!started) { a.Refused++; return; }
+        if (pendingRegion) a.PendStarted++;   // (1634) 待ちのある州の着工
         a.Started++; if (overCostCap) a.StartedOverCap++; a.StartedOutlay += est > 0 ? est : 0;
         string n = Catalog.Goods[goodId].Name; a.StartedGoods.TryGetValue(n, out var c); a.StartedGoods[n] = c + 1;
         string cat = Catalog.FactorySpec(goodId).Category; a.ByCategory.TryGetValue(cat, out var k); a.ByCategory[cat] = k + 1;
@@ -100,6 +131,7 @@ public static partial class Instruments
             var a = AibAccs.GetOrCreateValue(n.World);
             a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = a.PickRegions = a.PickDiff = a.OldOutside = a.NewOutside = 0;
             a.RoomSum = a.BufferSum = a.TreasuryEntry = a.StartedOutlay = 0;
+            a.PendRegions = a.PendBuilding = a.PendGate = a.PendAfford = a.PendTreasury = a.PendOther = a.PendPick = a.PendStarted = 0; a.PendIdleOutlay = a.BuildingOutlay = 0; a.PendPickGoods.Clear();
             a.ByCategory.Clear(); a.StartedGoods.Clear(); a.OverCapGoods.Clear(); a.SkippedGoods.Clear(); a.BestDeadGoods.Clear(); a.DroppedGoods.Clear(); a.DroppedBlockers.Clear();
         }
     }
@@ -136,9 +168,12 @@ public static partial class Instruments
             I(a.OverCap), I(a.Started), I(a.StartedOverCap), I(a.Refused), I(a.SkipRoom), F(a.StartedOutlay), Join(a.ByCategory), Join(a.StartedGoods), Join(a.OverCapGoods), Join(a.SkippedGoods),
             F(wsS), F(shS), F(arS), F(rfS), F(stS), F(wsB), F(shB), F(arB), F(rfB), I(wsN), I(shN), I(arN), I(rfN),
             I(a.BestN), I(a.BestDead), I(a.RootDropped), Join(a.BestDeadGoods), Join(a.DroppedGoods), Join(a.DroppedBlockers),
-            I(builtU), I(builtIdleU), Join(builtIdleGoods), I(a.PickRegions), I(a.PickDiff), I(a.OldOutside), I(a.NewOutside)));
+            I(builtU), I(builtIdleU), Join(builtIdleGoods), I(a.PickRegions), I(a.PickDiff), I(a.OldOutside), I(a.NewOutside),
+            I(a.PendRegions), I(a.PendBuilding), I(a.PendGate), I(a.PendAfford), I(a.PendTreasury), I(a.PendOther), F(a.PendIdleOutlay), F(a.BuildingOutlay),
+            I(a.PendPick), I(a.PendStarted), Join(a.PendPickGoods)));
         a.Calls = a.ReturnFunding = a.ReturnRoom = a.OverCap = a.Started = a.StartedOverCap = a.Refused = a.SkipRoom = a.BestN = a.BestDead = a.RootDropped = a.PickRegions = a.PickDiff = a.OldOutside = a.NewOutside = 0;
         a.RoomSum = a.BufferSum = a.TreasuryEntry = a.StartedOutlay = 0;
+        a.PendRegions = a.PendBuilding = a.PendGate = a.PendAfford = a.PendTreasury = a.PendOther = a.PendPick = a.PendStarted = 0; a.PendIdleOutlay = a.BuildingOutlay = 0; a.PendPickGoods.Clear();
         a.ByCategory.Clear(); a.StartedGoods.Clear(); a.OverCapGoods.Clear(); a.SkippedGoods.Clear(); a.BestDeadGoods.Clear(); a.DroppedGoods.Clear(); a.DroppedBlockers.Clear();
     }
 }

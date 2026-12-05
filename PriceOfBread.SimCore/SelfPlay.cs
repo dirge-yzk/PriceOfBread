@@ -866,7 +866,7 @@ public sealed class UtilityAgent : INationAgent
         {
             for (int ri = 0; ri < w.Regions.Count; ri++)
             {
-                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri]);
+                if (oldGr[ri] >= 0 || bestGr[ri] >= 0) Instruments.AiBuildPick(w, w.Regions[ri], oldGr[ri], bestGr[ri], pendingRegion[ri] > 0);
                 if (bestGr[ri] < 0) continue;
                 var bq = World.FindFactory(w.Regions[ri], bestGr[ri]);
                 Instruments.AiBuildBest(w, bestGr[ri], bq is not null && !rootSupply.Of(bq));
@@ -881,7 +881,7 @@ public sealed class UtilityAgent : INationAgent
             double est = NewFacilityOutlayPerMonth(w, w.Regions[ri], bp);
             if (!(monthlyBuild + est <= outlayCap)) { if (Instruments.On) Instruments.AiBuildSkipRoom(w, bestGr[ri]); continue; }
             w.SetStateTarget(ri, bestGr[ri], World.StateUnits(bp, w.Coef, w.Regions[ri].SlotsPlaced) + 1);
-            if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer);
+            if (Instruments.On) Instruments.AiBuildTried(w, bp.GoodId, est, bp.ConstructionLeft > 0, Catalog.FactorySpec(bp.GoodId).Cost > buffer, pendingRegion[ri] > 0);
             if (bp.ConstructionLeft > 0)
             {
                 monthlyBuild += Calendar.PerDayToPerMonth(bp.ConstructionPayPerDay);
