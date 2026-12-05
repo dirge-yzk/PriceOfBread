@@ -116,7 +116,8 @@ public partial class GameView : UserControl
 
     private void FocusRow(Control page, ViewModels.FocusRequest r, int attempt)
     {
-        var tv = page.GetVisualDescendants().OfType<Controls.TableView>().FirstOrDefault(t => t.Snapshot?.Key == r.TableKey);
+        // 見えている表だけ（生産は盤の形と財の流れの形が同じ財の表を持ち、片方は隠れている・2026-12-05）
+        var tv = page.GetVisualDescendants().OfType<Controls.TableView>().FirstOrDefault(t => t.Snapshot?.Key == r.TableKey && t.IsEffectivelyVisible);
         if (tv?.FocusRow(r.RowKey) == true) return;
         if (attempt < 4) Dispatcher.UIThread.Post(() => FocusRow(page, r, attempt + 1), DispatcherPriority.Background);
     }

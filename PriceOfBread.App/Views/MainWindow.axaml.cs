@@ -541,10 +541,19 @@ public partial class MainWindow : Window
             {
                 int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
                 if (gid < 0) { BootLog.Write($"uishot: 財の流れ {gname} が目録に無い"); continue; }
-                gvm.SelectProdGoodKeep(gid);
+                gvm.SelectProdGoodIfNew(gid);
                 await Task.Delay(800);
                 BootLog.Write($"uishot: 財の流れ[{gname}] 選び={gvm.ProdSelectedGood} 材料{gvm.ProdFlowMaterials.Rows.Count}行 加工先{gvm.ProdFlowUses.Rows.Count}行");
                 Capture(dir, $"{k++:D2}_生産_財の流れ_{tag}.png");
+            }
+            // 流れの形のまま問題の一覧から財の表へ飛ぶ＝見えている方の表（左の財の表）に目印が着くか
+            {
+                int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
+                gvm.OpenAndFocus(PriceOfBread.SimCore.Display.Page.Production, "production.goods", coal.ToString(), "");
+                await Task.Delay(900);
+                var shown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.TableView>().Where(t => t.Snapshot?.Key == "production.goods").Select(t => $"{(t.IsEffectivelyVisible ? "見える" : "隠れた")}:{t.FocusedKey ?? "なし"}");
+                BootLog.Write($"uishot: 財の流れで飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 表の目印 {string.Join(" ", shown)}");
+                Capture(dir, $"{k++:D2}_生産_財の流れ_問題から飛んだ.png");
             }
             gvm.ShowProdBoardCommand.Execute(null);
             await Task.Delay(900);

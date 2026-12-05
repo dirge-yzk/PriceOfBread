@@ -23,7 +23,7 @@ public partial class ProductionFlowPage : UserControl
     {
         int gid = ProductionFlow.GoodOfKey(key);   // 国民がそのまま買う行（鍵 pop）は財ではない＝−1
         if (DataContext is not GameViewModel vm || gid < 0) return;
-        vm.SelectProdGoodKeep(gid);
+        vm.SelectProdGoodIfNew(gid);   // 押し直しで外さない
         GoodsTable.FocusRow(gid.ToString());
     }
 }

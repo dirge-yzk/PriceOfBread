@@ -53,13 +53,6 @@ public partial class GameViewModel
     /// <summary>財の表の 1 周（RefreshProduction が作る）＝材料と加工先の行がその財の値を引く。</summary>
     private System.Collections.Generic.IReadOnlyList<GoodLine>? _sAllLines;
 
-    /// <summary>財を選ぶ（押し直しで外さない）＝流れの形の表の行・材料・加工先から別の財へ移る時。</summary>
-    public void SelectProdGoodKeep(int gid)
-    {
-        if (gid < 0 || gid == _prodSelGood) return;
-        SelectProdGood(gid);
-    }
-
     /// <summary>流れの形の右側を作り直す（流れの形が見えている時だけ）。</summary>
     public void RefreshProdFlow()
     {
