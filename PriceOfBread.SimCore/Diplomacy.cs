@@ -813,7 +813,7 @@ public sealed class Diplomacy
     private void StepCore(Coefficients c, int month)
     {
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
-        if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
+        if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); Instruments.PvMonth(this, month); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
         // opening〔履歴 Diplomacy.cs#115〕
         long lapD = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝何もしない）
         bool opening = true;   // opening〔履歴 Diplomacy.cs#116〕

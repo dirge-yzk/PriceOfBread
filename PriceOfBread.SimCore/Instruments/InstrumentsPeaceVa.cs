@@ -6,7 +6,7 @@ namespace PriceOfBread.SimCore;
 // 兵の数は World.ComputeSoldierSizeK（走査の控えを埋めない素の和）。
 public static partial class Instruments
 {
-    internal const string PeaceVaHeaderText = "path\tyear\tmonth\twinner\tloser\twinGreat\tloseGreat\twinRank\tloseRank\twinMil\tloseMil\twinLand\tloseLand\twinSoldK\tloseSoldK\tloseReady\tloseCohesion\tproj\tforce\tline\tratio\tratioS\tabsScore\tcrushing\tcgId\tcgSize\trepAmount\tcaptured\tvEntered\tvAcc\tregionsAtAcc\tvassalMade\tswapTaken\tswapRatio\tregimeImposed\tregionsLost\ttreatyPortLike\tsubmit";
+    internal const string PeaceVaHeaderText = "path\tyear\tmonthAbs\twinner\tloser\twinGreat\tloseGreat\twinRank\tloseRank\twinMil\tloseMil\twinLand\tloseLand\twinSoldK\tloseSoldK\tloseReady\tloseCohesion\tproj\tforce\tline\tratio\tratioS\tabsScore\tcrushing\tcgId\tcgSize\trepAmount\tcaptured\tvEntered\tvAcc\tregionsAtAcc\tvassalMade\tswapTaken\tswapRatio\tregimeImposed\tregionsLost\ttreatyPortLike\tsubmit";
 
     /// <summary>1 件の行（講和は H1〜H4 で埋める・屈服は 1 回で埋める）。</summary>
     internal sealed class PvRec
@@ -30,6 +30,14 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, PvState> PvStates = new();
 
     static bool PvWanted() => On && Wants("peaceva_s");
+
+    // (1651) 通しの月（外交の歩が渡す月の索引＝_quarter×3＋m）。他の表の選び（Tg.Cede・Tg.War）に依らない自前の置き場（表を選ばない走りは何も積まない）。暦の月ではない＝列の名は monthAbs。
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, System.Runtime.CompilerServices.StrongBox<int>> PvMonths = new();
+    internal static void PvMonth(Diplomacy d, int monthAbs)
+    {
+        if (!PvWanted()) return;
+        PvMonths.GetValue(d, _ => new System.Runtime.CompilerServices.StrongBox<int>()).Value = monthAbs;
+    }
 
     /// <summary>勝者（届ける側）と相手（受ける側）の力の比の列を計器の式で埋める。</summary>
     static void PvFill(PvRec r, Diplomacy d, Coefficients c, Power winner, Power loser)
@@ -56,7 +64,7 @@ public static partial class Instruments
         int y = 0;
         foreach (var p in d.Powers) if (p.Nation is { } pw) { y = pw.Year; break; }
         r.Year = y;
-        r.Month = (Tg.Cede || Tg.War) && CpStates.TryGetValue(d, out var cps) ? cps.Month : 0;
+        r.Month = PvMonths.TryGetValue(d, out var pvm) ? pvm.Value : 0;
     }
 
     /// <summary>H1：ResolvePeace の国どうしの講和の頭（内戦と白紙の後）。</summary>
