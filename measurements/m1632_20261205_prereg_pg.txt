@@ -1,0 +1,12 @@
+m1632 事前登録 pg（(1632) 恒等・0 の㊲）  署名 Sonnet 5.5
+[1] 恒等の線。予言 0。SimCore 0 行・試験 0 本・走査の番人の件数の変化 0。
+[2] 消す物 0・残す物 全て。他の線との重なり 0（持ち主は measurements/m1632_*・scripts/instruments/c190pg/ だけ）。
+[3] 紙の読み（PathGraph.cs 68d3d03dd）
+  Blocked(i,j) の鍵 ix=i*n+j は blockState・blockPath の 2 か所の読み書きだけに使う（:120〜:130・他に ix の使い道なし）。
+  M2（ix=j*n+i）は添字の転置で全単射＝呼び (i,j) と (j,i) は別の席のまま・席ごとの中身も同じ関数の値。
+  よって Blocked の対称（Blocked(i,j)=Blocked(j,i)）が成り立つかどうかに関わらず、M2 は同値の突然変異（観測できる差が無い）。
+  対称の紙の読み（参考・M2 には効かない）：CrossesWall・CrossesBarrier は i,j の入れ替えで弧の向きだけが変わる（ArcsCross・ArcInteriorNear）。
+  CrossesWater は経由点 4 つの集合が同じで best は最小＝順に依らないが、Slerp の標本点と ArcCrossesWater の水の連続の数えは向きでビットが変わりうる＝対称と言い切れない〈推〉。
+  足す試験 0 本（M2 を赤にする盤面は存在しない）。突然変異 M1・M2・M3 の表は m1623 の生の再掲（M1 緑・M2 緑〔同値〕・M3 赤）。
+[4] 合流の腕 Z：宣言なし（--tests-delta 0）。素の 5 種・計器つき 10 種が m1629 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（記録だけの線）。
