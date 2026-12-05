@@ -37,6 +37,17 @@ public class VassalAcceptByForceTests
     }
 
     static Power P(MultiNationSim sim, string name) => sim.Nations.First(n => n.World.SelfPower!.Name == name).World.SelfPower!;
+
+    /// <summary>(1646) c194va ㉜ の書き換え（事前登録 measurements/m1646_20261205_prereg_va.txt [§0-11]）：相手の強さを Military と兵の頭数（兵 K＝強さ×SoldiersPerMilitary）の両方で置く
+    /// ＝屈服線が Military を読む旗 SubmitLineReadsSoldiers 0 でも兵の頭数を読む 1 でも同じ強さ（守っていた性質＝強い相手は属国にならない・弱い相手はなる・投射の分だけ落ちる、は残す）。</summary>
+    static void Strength(MultiNationSim sim, string name, double gauge)
+    {
+        var p = P(sim, name); p.Military = gauge;
+        bool first = true;
+        foreach (var pop in p.Nation!.AllPops())
+            if (pop.IsSoldier) { pop.Size = first ? gauge * sim.Coef.SoldiersPerMilitary : 0; first = false; }
+        Assert.False(first, $"前提が崩れた：{name} に兵の POP が無い");
+    }
     static World W(MultiNationSim sim, string name) => P(sim, name).Nation!;
     static void Crush(MultiNationSim sim, string winner, string loser)
         => sim.Diplomacy.ResolvePeace(sim.Coef, new War { A = P(sim, winner), B = P(sim, loser), Score = 1.5 });   // 1.4 以上＝壊滅（属国化の線）
@@ -46,14 +57,14 @@ public class VassalAcceptByForceTests
     {
         // 前提：旗 0（旧の道）では同じ盤面で属国になり、1 州を割譲する（属国化の席に届いている）
         var old = Board(0);
-        P(old, "スペイン").Military = Strong;
+        Strength(old, "スペイン", Strong);
         int oldRegions = W(old, "スペイン").Regions.Count;
         Crush(old, "フランス", "スペイン");
         Assert.Same(P(old, "フランス"), old.Diplomacy.Suzerain(P(old, "スペイン")));
         Assert.Equal(oldRegions - 1, W(old, "スペイン").Regions.Count);
 
         var sim = Board(null);
-        P(sim, "スペイン").Military = Strong;
+        Strength(sim, "スペイン", Strong);
         int regions = W(sim, "スペイン").Regions.Count, frRegions = W(sim, "フランス").Regions.Count;
         Crush(sim, "フランス", "スペイン");
         Assert.Null(sim.Diplomacy.Suzerain(P(sim, "スペイン")));
@@ -65,7 +76,7 @@ public class VassalAcceptByForceTests
     public void T2_兵の弱い敗者は属国になる()
     {
         var sim = Board(null);
-        P(sim, "スペイン").Military = Weak;
+        Strength(sim, "スペイン", Weak);
         Crush(sim, "フランス", "スペイン");
         Assert.Same(P(sim, "フランス"), sim.Diplomacy.Suzerain(P(sim, "スペイン")));
     }
@@ -77,13 +88,13 @@ public class VassalAcceptByForceTests
     {
         // 前提：旗 0 では兵の量によらず保護国になる（保護国の席に届いている）
         var old = Board(0);
-        P(old, "ザクセン").Military = loserMilitary;
+        Strength(old, "ザクセン", loserMilitary);
         Assert.Single(W(old, "ザクセン").Regions);
         Crush(old, "プロイセン", "ザクセン");
         Assert.Same(P(old, "プロイセン"), old.Diplomacy.Suzerain(P(old, "ザクセン")));
 
         var sim = Board(null);
-        P(sim, "ザクセン").Military = loserMilitary;
+        Strength(sim, "ザクセン", loserMilitary);
         Crush(sim, "プロイセン", "ザクセン");
         if (expectProtectorate) Assert.Same(P(sim, "プロイセン"), sim.Diplomacy.Suzerain(P(sim, "ザクセン")));
         else Assert.Null(sim.Diplomacy.Suzerain(P(sim, "ザクセン")));
@@ -97,13 +108,13 @@ public class VassalAcceptByForceTests
     {
         // 盤面：西の属国ザクセン。西は強い（旗 1 では西そのものは属国にならない）。仏が西を壊滅させる。
         var old = Board(0);
-        P(old, "スペイン").Military = Strong; P(old, "ザクセン").Military = dependentMilitary;
+        Strength(old, "スペイン", Strong); Strength(old, "ザクセン", dependentMilitary);
         old.Diplomacy.SetDependency(P(old, "スペイン"), P(old, "ザクセン"));
         Crush(old, "フランス", "スペイン");
         Assert.Same(P(old, "フランス"), old.Diplomacy.Suzerain(P(old, "ザクセン")));   // 前提：旧の道では兵の量によらず宗主が替わる
 
         var sim = Board(null);
-        P(sim, "スペイン").Military = Strong; P(sim, "ザクセン").Military = dependentMilitary;
+        Strength(sim, "スペイン", Strong); Strength(sim, "ザクセン", dependentMilitary);
         sim.Diplomacy.SetDependency(P(sim, "スペイン"), P(sim, "ザクセン"));
         Crush(sim, "フランス", "スペイン");
         Assert.Same(expectTaken ? P(sim, "フランス") : P(sim, "スペイン"), sim.Diplomacy.Suzerain(P(sim, "ザクセン")));
@@ -117,7 +128,7 @@ public class VassalAcceptByForceTests
         var fr = P(sim, "フランス"); var es = P(sim, "スペイン");
         double p = Math.Max(0.05, sim.Diplomacy.Projection(fr, es, sim.Coef));
         Assert.True(p < 0.9, $"前提が崩れた：仏→西の投射 {p}");
-        es.Military = fr.LandPower * (1 + p) / 2 / sim.Coef.ColonizeSubmitRatio;   // 屈服線＝比×敵の軍＝陸軍力×(1+p)/2
+        Strength(sim, "スペイン", fr.LandPower * (1 + p) / 2 / sim.Coef.ColonizeSubmitRatio);   // 屈服線＝比×敵の軍＝陸軍力×(1+p)/2
         Assert.True(es.Military > sim.Coef.ColonizeSubmitFloorMilitary);
         Crush(sim, "フランス", "スペイン");
         Assert.Null(sim.Diplomacy.Suzerain(es));

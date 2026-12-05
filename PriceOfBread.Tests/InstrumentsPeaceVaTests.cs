@@ -48,6 +48,8 @@ public class InstrumentsPeaceVaTests
         {
             var s = Board();
             var sp = P(s, "スペイン"); sp.Military = loserMilitary;
+            bool first = true;   // (1646) 兵の頭数も同じ強さに置く（屈服線が兵の頭数を読む旗 SubmitLineReadsSoldiers 1 でも Military の 0 でも同じ盤面）
+            foreach (var pop in sp.Nation!.AllPops()) if (pop.IsSoldier) { pop.Size = first ? loserMilitary * s.Coef.SoldiersPerMilitary : 0; first = false; }
             int rb = sp.Nation!.Regions.Count; double sk = SoldK(sp.Nation!); var pb = sp.Nation!.Polity;
             s.Diplomacy.ResolvePeace(s.Coef, new War { A = P(s, "フランス"), B = sp, Score = 1.5 });
             return (Instruments.PvRowsPending(s.Diplomacy), s, rb, sk, pb);
