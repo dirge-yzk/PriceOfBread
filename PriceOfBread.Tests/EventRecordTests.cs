@@ -60,7 +60,7 @@ public class EventRecordTests
                     C(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, [a, b], [], secession ? $"{Y} {A.Name}が{B.Name}からの独立を宣言＝分離独立戦争" : $"{Y} {B.Name}で内戦＝{A.Name}が地図の上に立った");
                 foreach (bool hopeless in new[] { true, false })
                     C(hopeless ? EventForm.CallDeclinedHopeless : EventForm.CallDeclinedCrisis, [a, b], [], $"{Y} {A.Name}が{B.Name}の参戦要請を見送り（" + (hopeless ? "勝ち目がない" : "国難") + "）");
-                foreach (int depth in new[] { 0, 2 })
+                for (int depth = 0; depth <= 2; depth += 2)
                     C(depth > 0 ? EventForm.AllyJoinedChain : EventForm.AllyJoined, [a, b], [depth + 1], $"{Y} {A.Name}が同盟により参戦→{B.Name}" + (depth > 0 ? $"（連鎖{depth + 1}段目）" : ""));
                 C(EventForm.CallRefused, [a, b], [], $"{Y} {A.Name}が{B.Name}の参戦要請を拒否（同盟の信義に傷）");
                 C(EventForm.UnificationWar, [a, b], [s2], $"{Y} {A.Name}が統一の機運={s2}へ・必要州を求め{B.Name}に宣戦");
