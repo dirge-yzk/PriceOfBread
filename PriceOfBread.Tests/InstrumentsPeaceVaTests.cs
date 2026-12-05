@@ -124,4 +124,65 @@ public class InstrumentsPeaceVaTests
         });
         Assert.Empty(rows);
     }
+
+    /// <summary>(1651) c195pe 月の列は他の表の選びに依らない：peaceva_s だけを選んだ走りと全表の走りで表のバイトが一致し、monthAbs が 0 でない行があり、
+    /// 年と通しの月の組が nation_s の年（四半期ごとの年）と一致する。盤面は試験の中で置く（4 国・種 1791・助走の後に 6 四半期歩き、2 つの場面で講和と屈服を直に起こす）。</summary>
+    [Fact]
+    public void 月の列は単独で選んでも全表の走りと一致し通しの月で年と組になる()
+    {
+        string Run(string? tables, out string dir)
+        {
+            dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_pvm_" + Guid.NewGuid().ToString("N"));
+            Instruments.SelectTables(tables); Instruments.Configure(dir, "*");
+            var uk = NationConfig.Britain().ShallowClone(); uk.OpeningStateMonopolyTier = 0;
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia(), uk, NationConfig.Austria()], 1791UL, _ => new UtilityAgent());
+            try
+            {
+                Instruments.Phase(sim, 1789UL, "open"); sim.StartWarmup(); Instruments.Phase(sim, 1789UL, "warm");
+                for (int q = 0; q < 6; q++)
+                {
+                    sim.StepQuarter(); Instruments.Quarter(sim, 1789UL, q);
+                    if (q == 1 || q == 4)
+                    {
+                        var d = sim.Diplomacy;
+                        var fr = d.Powers.Find(p => p.BaseName == "フランス")!; var pr = d.Powers.Find(p => p.BaseName == "プロイセン")!;
+                        d.ResolvePeace(sim.Coef, new War { A = fr, B = pr, Score = 1.5 });
+                        d.Subjugate(fr, d.Powers.Find(p => p.BaseName == "オーストリア")!, sim.Coef);
+                    }
+                }
+                Instruments.Close(sim);
+                return dir;
+            }
+            finally { Instruments.Configure(null, null); Instruments.SelectTables(null); }
+        }
+        string d1 = "", d2 = "";
+        try
+        {
+            Run("peaceva_s", out d1); Run(null, out d2);
+            string a = System.IO.Path.Combine(d1, "peaceva_s1789.tsv"), b = System.IO.Path.Combine(d2, "peaceva_s1789.tsv");
+            Assert.True(System.IO.File.Exists(a) && System.IO.File.Exists(b), "対照：単独の走りと全表の走りの両方で peaceva_s が出る");
+            Assert.True(System.IO.File.ReadAllBytes(a).AsSpan().SequenceEqual(System.IO.File.ReadAllBytes(b)), "単独で選んだ peaceva_s のバイトが全表の走りと一致しない（月の出どころが他の表の選びに依っている）");
+            var lines = System.IO.File.ReadAllLines(a);
+            Assert.Equal(string.Join('	', Hdr), lines[0]);
+            var rows = lines.Skip(1).ToList();
+            Assert.True(rows.Count >= 4, $"対照：講和 2 件と屈服 2 件の行が出る（{rows.Count} 行）");
+            Assert.All(rows, r => Assert.True(int.Parse(Col(r, "monthAbs")) > 0, "monthAbs が 0＝通しの月が入っていない"));
+            // 年と通しの月の組：通しの月 ÷12 は 1783 年からの年数ではなく走りの始まりからの月＝年は monthAbs の 12 か月ごとに 1 つ進む。nation_s の年の列から独立に作った 〈四半期 q の年〉と比べる。
+            var nat = System.IO.File.ReadAllLines(System.IO.Path.Combine(d2, "nation_s1789.tsv"));
+            var nh = nat[0].Split('	'); int iy = Array.IndexOf(nh, "year"), iq = Array.IndexOf(nh, "quarter");
+            Assert.True(iy >= 0 && iq >= 0, "nation_s に year・quarter の列が無い");
+            var yearOfQuarter = nat.Skip(1).Select(l => l.Split('	')).GroupBy(f => int.Parse(f[iq])).ToDictionary(g => g.Key, g => int.Parse(g.First()[iy]));
+            foreach (var r in rows)
+            {
+                int ma = int.Parse(Col(r, "monthAbs")), yr = int.Parse(Col(r, "year"));
+                int q = ma / Calendar.MonthsPerQuarter;   // 通しの月＝四半期×3＋m
+                Assert.True(yearOfQuarter.TryGetValue(q, out int ny), $"nation_s に四半期 {q} が無い（monthAbs={ma}）");
+                Assert.Equal(ny, yr);
+            }
+        }
+        finally
+        {
+            foreach (var d in new[] { d1, d2 }) try { if (d.Length > 0) System.IO.Directory.Delete(d, true); } catch { }
+        }
+    }
 }
