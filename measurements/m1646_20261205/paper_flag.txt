@@ -1,0 +1,53 @@
+[0] 生 D:/PoB_work/c194va_work/out_va0_5/ins・種 1〜5・SoldiersPerMilitary 69.25・比 3・床 0.05
+屈服 新で屈服	230
+屈服 旧で屈服	346
+屈服 旧の計器の列と式の一致	603
+屈服の行	603
+講和 属国化の席	39
+講和 席 列強 新で受け入れ	0
+講和 席 列強 旧で属国	7
+講和 席 列強の敗者	15
+講和 席 新の受け入れ	0
+講和 席 旧の受け入れ	17
+講和 席 旧の計器の式とエンジンの vAcc の一致	39
+[旧で属国・新で受け入れない] 130 件
+  1	1788	subjugate	オスマン→ペルシャ
+  1	1791	subjugate	オスマン→教皇領
+  1	1791	subjugate	ライン諸邦→ネーデルラント
+  1	1792	subjugate	プロイセン→ザクセン
+  1	1792	subjugate	フランス→ポルトガル
+  1	1792	subjugate	両シチリア→サルデーニャ＝ピエモンテ
+  1	1792	subjugate	アワド→ビルマ
+  1	1793	subjugate	フランス→ライン諸邦
+  1	1793	subjugate	ソコト→オヨ帝国
+  1	1793	subjugate	オーストリア→モロッコ
+  1	1794	subjugate	朝鮮→アフガニスタン
+  1	1795	subjugate	アワド→マイソール
+  1	1795	subjugate	プロイセン→両シチリア
+  1	1797	subjugate	ソコト→ボルヌ帝国
+  1	1797	peace	ソコト→ダホメ王国
+  1	1798	subjugate	アメリカ→コンゴ王国
+  1	1800	subjugate	アルジェ摂政国→アシャンティ王国
+  1	1811	peace	アワド→清
+  1	1818	subjugate	ソコト→アルジェ摂政国
+  1	1818	subjugate	フランス→立憲王政ロシア
+  1	1822	subjugate	マラータ同盟→エチオピア
+  1	1823	subjugate	ロシア→スペイン
+  1	1848	subjugate	日本→マダガスカル
+  1	1858	peace	オスマン→ポーランド
+  1	1863	subjugate	オスマン→ハイデラバード
+  1	1879	peace	イギリス→デンマーク
+  1	1938	subjugate	日本→コンスタンティーヌの自由主義の大衆運動・アルジェ摂政国
+  2	1789	subjugate	オスマン→ペルシャ
+  2	1790	subjugate	フランス→スイス
+  2	1790	subjugate	マラータ同盟→マイソール
+  2	1791	subjugate	オーストリア→教皇領
+  2	1791	subjugate	ライン諸邦→ネーデルラント
+  2	1792	subjugate	プロイセン→ライン諸邦
+  2	1792	subjugate	シク連邦→アフガニスタン
+  2	1793	subjugate	ソコト→オヨ帝国
+  2	1793	subjugate	朝鮮→ビルマ
+  2	1793	subjugate	フランス→サルデーニャ＝ピエモンテ
+  2	1794	subjugate	ハイデラバード→ポルトガル
+  2	1796	peace	フランス→プロイセン
+  2	1796	subjugate	ハイデラバード→ネパール

@@ -50,3 +50,71 @@
 
 [6] この担当は前半（作者のセッション 2026-11-28）：形の①〜④と⑤の旗の既定を 1 にするコミットまで。フルスイートは回さない（後半の担当）。
   (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+==== [§0] 頭の読みの結果と形（短い腕の後・実装の前に追記・書き手 Claude Opus 5.5）====
+[§0-1] 短い腕：計器のコミット 894315270 の木・素の 5 種（種 1〜5）・INS=1・表 peaceva_s,dep_s,cpeace_s,imp_s。生 D:/PoB_work/c194va_work/out_va0_5/ins（manifest SOURCE-HASH 3c94dd16e27529ff）。
+  計器が軌道を変えないことの確かめ：dep_s・cpeace_s・imp_s の種 1〜5 が keep_1645/base_ins の同じ表とバイトで一致（15/15）。
+  台本：scripts/instruments/c194va/s0_read.py（[4] の規則）・paper_va.py（紙の台本）・armsfill_g.py（G の敗者の装備の充足）。
+  出力：measurements/m1646_20261205/s0_read.txt・paper_flag.txt・armsfill_g.txt。
+[§0-2] 数（5 種）：講和の行 4145・屈服の行 603。新しい属国の線 N 295＝屈服 242・宗主の交代 39・属国化 13・保護国 1（屈服の道の割合 0.82）。
+  列強を属国にした講和 G 7（全て属国化の席）。(a)＝門を通ったが兵の比 ratioS＜1：7/7（うち崩壊の群 5）。
+  (b)＝列強の敗者・比＜1・属国にせず：矯正講和 8・本国の割譲 32・賠償 577（記録）。
+  G の ratio 中央値 2.07（1.17〜8.78）・ratioS 中央値 0.041（0.0014〜0.11）・敗者の即応度 中央値 0.013（3e-6〜0.05）。
+  [判定（[4] の規則①）] 主の根＝(a)。
+[§0-3] 根の中身（armsfill_g.txt）：G の敗者は講和の前の 1 年に兵を 5〜20 倍に徴募し、装備の充足が兵の増え以上に落ちる＝兵×装備の充足（装備のある兵）そのものが減る。
+  例：フランス 1884→85 兵 386→1832 千・装備の充足 0.96→0.037・装備のある兵 371→68 千／ロシア 1813 兵 316→3560 千・装備のある兵 157→10 千／清 1863→64 兵 2919→55,650 千・装備のある兵 375→0.6 千。
+  ＝Military（兵÷SoldiersPerMilitary×即応度×質×結束）は総動員で桁で落ち、SubmitLine はその落ちた値を読む。小国の勝者の届く力（数百千の兵）でも 3 倍の線を越える。
+  より根の側（申し送り・この線では直さない＝持ち物の外）：総動員で装備の充足が 1÷兵より速く落ちる（装備のある兵が徴募で減る）＝Military.cs と武器の調達の段。波195 以後の候補として報告に書く。
+[§0-4] 形（推奨の向き (a) のとおり）：旗 SubmitLineReadsSoldiers（Coefficients.p05_port_insurance.cs・VassalAcceptByForce の次の行・既定 0→1）。
+  Diplomacy.SubmitLine（:2049〜:2050 をその場で書き換え・行の数は同じ）＝ColonizeSubmitRatio×max(ColonizeSubmitFloorMilitary, 強さ)。
+  強さ＝旗 1 かつ国を持つ標的：標的の World.SoldierSizeK()÷SoldiersPerMilitary（兵の頭数の量＝総動員で落ちない）／旗 0 か抽象標的（POP が無い）：今の Military。
+  侵略の屈服（Subjugate）・講和の 3 か所（VassalAcceptByForce）・AI の標的の好み（ColonizeWillCost）・画面の要る余剰戦力が同じ 1 本を読む（既にそう＝呼び手は触らない）。
+  勝者の届く力（ColonizeForce）は変えない。上限で削らない・係数の純増 0（旗 1 本だけ）・新しい状態 0・最後の 1 州のガード・条約港・離反の式・MaxDependents は触らない。
+  〈確証なし〉：敗者の力を兵の頭数で読むこと（即応度・質・結束を外す）は AI の選んだ形。勝者の側も兵の頭数にそろえる対称の形（ratioS）は、紙で属国化の席 17→7・国の屈服 242→253 だが、
+  勝者の質（近代の小さな軍の届く力）を消す＝この線では採らず記録（形の対案として報告へ）。
+[§0-5] 式の端と単位（iii）：兵 0 → 強さ 0 → 床 0.05 → 線 0.15（今の Military 0 と同じ）。兵の和が NaN → Math.Max が NaN → 線 NaN → force≧NaN は偽＝受け入れない（今の Military NaN と同じ向き）。
+  負の兵は無い。SoldiersPerMilitary は係数の正の定数（分母 0 にならない）。単位：兵 K（千人）÷（千人／ゲージ 1）＝ゲージ（Military と同じ次元）。
+[§0-6] 門（両側・単体の機構の試験・新 SubmitLineReadsSoldiersTests・盤面は試験の中で置く・期待値は盤面のリテラルと試験が数えた兵から作る）
+  S1 崩壊の群の盤面：敗者の Military 1（総動員で落ちた形）・敗者の兵 1e5 千（勝者の届く力 900×投射 を桁で上回る）・CollapseGroup を渡して壊滅（1.5）→ 旗の既定で属国にならない（旗 0 を明示した前提の盤面では属国になる）。
+  S2 兵の弱い小国（効きすぎの側）：敗者の Military 1・兵 1 千 → 旗の既定で属国になる。
+  S3 屈服の道：標的の Military 1・兵 1e5 千 → 旗の既定で屈服せず戦争（旗 0 の前提では屈服）。兵 1 千 → 屈服。
+  S4 宗主の交代：敗者の属国の兵 1e5 千・Military 1 → 旗の既定で宗主は替わらない（旗 0 の前提では替わる）。
+  S5 保護国（1 州の国）：兵 1e5 千・Military 1 → 旗の既定で保護国にならない（旗 0 の前提ではなる）。
+  S6 抽象標的は Military のまま：POP の無い標的の Military 1e6 → 屈服しない・Military 0 → 屈服（旗の既定で）。
+  旗 0 で赤：S1・S3（兵 1e5 の側）・S4・S5 は既定を読む＝既定 0 の木では赤（器のコミットの木で確かめて記録）。
+[§0-7] 突然変異の表（㉚・使い捨ての木 D:/PoB_work/c194va_work/mut_*・旗の既定 1 の木で・予言）
+  μ1 比べの向きを逆（VassalAcceptByForce の ≧ を ＜）：S1・S2・S4・S5 が赤（S3・S6 は Subjugate の式＝緑の予言）。
+  μ2 読む量を旧へ（新しい枝が target.Military を返す）：S1・S3（1e5 側）・S4・S5 が赤。
+  μ3 1 か所だけ旧の道（Subjugate だけ旧の線 ColonizeSubmitRatio×max(床, Military) を読む）：S3 が赤。
+  μ3b 1 か所だけ旧の道（VassalAcceptByForce だけ旧の線）：S1・S4・S5 が赤。
+  μ4 相手を取り違える（宗主の交代の受け入れに取る属国でなく敗者を渡す）：S4 が赤。
+  μ5 抽象標的も兵を読む（Nation の確かめを外し、抽象は兵 0＝床）：S6 が赤。
+  出力は measurements/m1646_20261205/mutants.txt にコミットする。
+[§0-8] 紙の台本の予言（paper_flag.txt・短い腕の生＝今の main の盤面・旗 1 の形を当てた物・記録だけ）
+  講和の属国化の席 39 件：旧の受け入れ 17 → 新 0（列強の敗者 15 件：旧で属国 7 → 新 0）。屈服の行 603：旧で屈服 346（国 242・抽象 104）→ 新 230（国 126・抽象 104）。
+  計器の式とエンジンの一致：屈服 603/603・属国化の席の vAcc 39/39。宗主の交代は取る属国の兵の列が無い＝予言しない。
+  合流の M と S11 での予言（記録・門にしない）：講和で列強を属国にした件 M 16・S11 9 → どちらも 2 以下。属国化の席 M 26 → 5 以下。属国の総数（10 年ごとの合計）は減る。
+  屈服の拒否は戦争になる＝侵略の戦争が増える向き（AI の好み adv も下がるので増えは屈服の減り 116 件/5 種より小さい見込み）。
+  〈効きすぎの恐れ〉（反証役へ名乗る）：講和の属国化の席は世界ではほぼ出なくなる（17→0/5 種）。席そのものは兵の少ない敗者で開く（S2）。
+[§0-9] 基線の生で届く上界と N1（iv）：狙いの量（G）は 5 種で 7→0 が上界（紙）。門は単体の機構の試験＝〈基線と N1〉の組に当てる門は無い（keep_1645/base_ins と keep_1645/n1 に peaceva_s は無い）。
+  記録の読みは合流が dep_decade.py（c193vs・行 2780/2789 はこの線でずれない）を M・S11 と基線に掛け、s0_read.py を腕の peaceva_s に掛ける。
+[§0-10] ソースを走査する番人（㉘）と変わる件数（㉑）
+  - OnDoubleReadScanTests：ResolvePeace の Instruments.On の読み 5 のまま・Subjugate 1 のまま（計器の呼び口は On を読まない）＝0。
+  - InstrumentsPlacementTests：SimCore/Instruments/ の計器が +1 本（下限 86 の番人＝緑のまま）。
+  - WriterRatchetTests の宣言の表：エンジンの状態へ書く行を足さない（SubmitLine は読むだけ・計器は Instruments の下で数えない）＝0 の予言。動いたら ★(749) で写す。
+  - DormantIdentityTests：器のコミットで DormantZeroFields に SubmitLineReadsSoldiers を 1 行足し、既定を 1 にするコミットで外す（★の注の行を残す）。
+  - FlagLifeTableTests：flag_life.tsv に SubmitLineReadsSoldiers の行を足す（点けた波 194・焼く期限 196）。
+  - new MoneyStock( の件数：Diplomacy.cs で 2 のまま＝0。route_anchors.tsv（flow262）：Diplomacy の鍵の行なし＝0。工業化度の読み手の許可表：触れない＝0。
+  - InstrumentHookClosureTests：peaceva_s は群の表に足さない（入口は Wants の 1 本・nation_s だけの走りで PvStates は空＝OpenStores の名簿は動かない予言）。
+[§0-11] 旧の規則を固定する試験（㉜・grep 'SubmitLine\|\.Military = ' と従属を読む試験から）
+  - VassalAcceptByForceTests T1・T3（Strong の行）・T4・T6：敗者の強さを Military だけで置く＝旗 1 で赤の予言。直し：敗者の強さを〈Military と兵の頭数の両方〉で置く（守っていた性質＝強い敗者は属国にならない・弱い敗者はなる・投射の分だけ落ちる、は残す）。
+  - 赤になりうる（前提の盤面が国の標的の Military で屈服を決める）：PlayHarnessTests（Tests.Ui）の侵略の 2 本・DiplomacyPendingTests（抽象標的＝影響なしの予言）・
+    ExpeditionQuinineTests・MilitaryTests・ReuseCacheGuardTests・WarInstrumentTests・RandomOnlyClimateEpidemicTests（従属を読む）＝後半のフルスイートで確かめる。
+[§0-12] 計算量：SubmitLine が国の標的で POP の兵を数える（外交の歩は PopSums の窓の外＝毎回の走査・標的は主に Minor の小さな国）。
+  呼びの数は AI の標的選び（CanInvade の余剰戦力の門）で月に千件級の見込み＝推定 +0.05〜0.3 秒・上限 0.5 秒（名目の余り 約 28.3 秒の内）。計器は普段 0。
+[§0-13] 止める線（この回の形を写す・結果を見る前）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後は系列の最初の行から 4 四半期以内をヌル腕と並べる）・
+  1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・この線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら元からの弱さ）・推定の計算量 ＞248.5 秒・
+  機構のテストの赤（ソースを走査する番人を含む）。NG・国力・史実度は記録。名目 GDP 0 が 4 四半期以上（人口 1 万以上）は記録の段の先頭。
+[§0-14] 合流の腕 Z に渡す宣言（旗 0 の木＝計器と器のコミットまで）：--added-tables peaceva_s ／ --grown-ok なし ／ --cost-allow なし（計器は表を選んだ時だけ・旗 0 の SubmitLine は今の式）／
+  --tests-delta +（InstrumentsPeaceVaTests 5 本＋SubmitLineReadsSoldiersTests の本数・器のコミットで数えて追記する）。
+[§0-15] 前半はここまで：器（旗 0）→突然変異→既定 1 のコミット。フルスイートは後半の担当。(i) 予言した赤・見た赤のまま合流へ出さない。
