@@ -1,0 +1,96 @@
+m1655 事前登録（c196dp・仮番号 (1655)・基線 4e9165396＝m1653〔合わせた木 bc181d7b5〕・恒等の線＝締めの並列の最後 A5＝外交の国の組を読むだけの計算の並列）
+書いたモデル：Claude Opus 5.5。材料：D:/PoB_work/api_work/out_parread/par_read.md :88〜:95（A5・未試行）・:31・:52（ProjectionRuleMin の注意）・laps.tsv :20（外交 3.56 秒）。
+型：(1631) pc の MultiNationSim.CloseMode・DispatchHeavyFirstAt／(1647) pd の DiscMode・DiscoveryParallelTests／(1643) pp の BilateralMarket.PrepMode。
+
+[0] 腕の前の読み（§0）
+  §0-3 今の段の時間（4e9165396・Release・16 コア・種 1・200 四半期・POB_TIME=1・使い捨ての計り＝D:/PoB_work/c196dp_work/tp・計りの写しはコミットしない）：
+    外交の全体 4.10 秒（600 回）。外交:緊張の各本 1.27＝ThreatTension 0.60・IdeologyTension 0.20・AffinityTensions 0.42・OpiumTension 0.04・RouteTension 0.01。
+    外交:漂流・軍の形 0.95＝DriftTension 0.28・ArmyShape.Compute 0.67（四半期に 1 回＝200 回）。外交:AI ほか 1.09（順のまま）。
+  §0-1 対象のループの読む物と書く物（4e9165396 で読みと grep で確かめた）：
+    (a) ThreatTension の組のループ（Diplomacy.cs:974〜:979）：組 (big, other) ごとに ThreatReach＝HasAlliance（_alliance を読む）→ Projection（歩の表 _projStep を読み、無ければ
+        ProjectionCore を求めて表へ書く）→ IsDependentOf（_dependency を読む）。その後 AddTension（_tension・_tensionWhy を書く）。
+        ProjectionCore が読む物：国の緯度経度・ColonyList・Chokepoints と Wars（ChokeOpenFor→AtWar）・NavalPower（getter＝欄の積・副作用なし）・SeaGraph の距離の表
+        （静的・lock つきの遅延の作り・ConcurrentDictionary の控え＝鍵は量子化した座標で値は決定論）・Landmass.Of（ConcurrentDictionary の控え・決定論）。
+        ProjectionRuleMin≦1 の時だけ OriginNations→DependentsOf と他国の州の Rule・Climate.CityCoord・PathGraph.LandDistanceKm を読む。
+        ＝組の値（届き方と投射）は緊張を読まない。脅威の値（ThreatExcess＝GdpPerMonth の欄・ColonyMass・Military・DependentsOf）・国境の表（Borders）・交戦の組（WarKeySet）も緊張を読まない
+        ＝全ての組の値を、緊張へ足す前に求めても同じ値。書く物は _projStep（遅延の控え）と _tension・_tensionWhy。CostLedger（ThreatReachPairs の +=）は脅威を持つ国ごと＝組のループの外。
+        計器・ログ：無し（Instruments.・Log の呼び 0）。
+    (b) ArmyShape.Compute の n×n のループ（ArmyShape.cs:34〜:48）：Hostility（HasAlliance・Tension＝_tension を読む・IsDependentOf）・Projection（(a) と同じ＝表へ書く）・
+        IsSeaCrossing（TargetPoint・Landmass.Same＝読むだけ）・BasinPresence（SyncPowers が歩の頭で書いた欄）・contact（ループの前に作る）。
+        書く物：hrLand・hrCross・hrSea・fmH（計器の配列）の行 j の欄だけ＋ _projStep。行をまたぐ和（NeedLand・NeedSea の +=・maxColSum）は後の別のループ＝逐次のまま。
+    (c) DriftTension（Diplomacy.cs:3279〜）：鍵ごとの読み（_tension・CannotDeclareWar→Powers.Find×2・_grudge）は高緊張の鍵だけで、時間の大半は入れ物の書き（ref の slot・CoolWhy の
+        _tensionWhy の配列の縮め）＝書く物が主。読むだけの所を並べても、書く時に鍵を引き直す分で縮まない〈紙の読み〉＝並べない。
+    (d) AffinityTensions（Diplomacy.cs:1149〜）：組のループは文字列の比べと AddTensionKeyed（辞書の書き）が 1 組に 2〜4 回＝書く物が主＝並べない。
+        国ごとの前の和は RegionPopsThisStep（遅延の控え _regPopStep を外れた時に書く getter・(1653) の教訓①）を読む＝並べない。
+    (e) IdeologyTension・OpiumTension・RouteTension：組の値は定数か文字列の比べで、時間は AddTension の書き＝並べない。
+    ＝並べるのは (a) と (b) の 2 か所だけ（書く物があるループは並べない＝書く物は全て並列の後に今の組の順で 1 本の糸）。
+  §0-2 ProjectionRuleMin（既定 1.1・Coefficients.p08_audit_soldiers.cs:117）≦1 の時は、渡された係数（Diplomacy.Step の c）で逐次へ落ちる（口に関わらず組の順の逐次）。
+  getter の副作用の点検（(1653) の教訓①）：並列の中で呼ぶ物＝HasAlliance・Tension・IsDependentOf・ProjectionCore（ChokeOpenFor・AtWar・SeaControl・NavalPower・TargetPoint・
+    Geo.SeaDistanceKm〔SeaGraph の NearestCache・DistCache＝並べても同じ値の控え・既に日次の並列が使う〕・IsSeaCrossing〔Landmass.OfMemo〕）。
+    控えを書く getter（Projection の _projStep・SyncGdp の _syncGdp・RegionPopsThisStep の _regPopStep）は並列の中で呼ばない。CostLedger の += は並列の中に置かない。
+
+[1] 種類：恒等。結果・計器の全表・出来事の記録を 1 ビットも変えない。予言（挙動の差）0。入口の整理（尾ではない）。
+  形：
+    (a) ThreatTension（:953〜:981）は脅威の値を国の順に求め（今のまま・国境の表と交戦の組も今のとおり最初の脅威の国で 1 回）、脅威を持つ国の並びを作るだけにする。
+        組の段はクラスの末の ThreatReachAll：組 (脅威を持つ国の順×Powers の順・今と同じ条件で絞る) の並びを作り、組ごとに〈同盟なら 0・Projection は引かない〉
+        〈それ以外は ProjectionPeek（表にあればその値・無ければ ProjectionCore・表へは書かない）＋届き方の式〉を並列で配列へ求める。
+        その後、組の順で 1 本の糸：表に無かった組だけ表へ書き（Projection が書くのと同じ鍵・値・順）、届き方＞0 なら AddTension（同じ式 c.ThreatTensionPerMonth * threat * reach）。
+        ThreatReach（:986〜:993・番人テストの入口）は同じ式の 1 本（ThreatReachOf）を呼ぶ形に〈8 行を 8 行に〉書き換える（w *= 1−d を w * (1−d) に＝同じ 1 回の掛け算）。
+    (b) ArmyShape.Compute の n×n のループを行 j ごとに並列にする（Projection は ProjectionPeek・各行は自分の行の欄だけを書く）。
+        ループの後に (j, i) の順で 1 本の糸：表に無かった組だけ表へ書く。後のループ（NeedLand 他）は今のまま。
+  口：Diplomacy.PairMode（internal static・係数でない）＝環境変数 POB_PARDIP（0 組の順の逐次／1 並列〔既定〕／2 並べる順を逆にした並列／3 逆の組の順の逐次）。
+    並べてよいか＝口が 1 か 2・MultiNationSim.ParallelDays（POB_PAR≠0）・!Simulation.ConservationProbe・!TradeReachDiag.On・c.ProjectionRuleMin＞1。
+    ProjectionRuleMin≦1 の時は口 3 でも組の順の逐次。計器が開いていても並列の道を通る（計器の条件を置かない）。
+    数え：Diplomacy.ParallelPairCount（[System.NonSerialized]・初期化子なし・Diplomacy ごと＝試験の対照・並列の道を通った回数）。
+    MultiNationSim.cs は触らない（口は Diplomacy.cs の中）。新しい係数 0・新しい状態 0（数えは診断・セーブに載らない）。
+  行の番号：Diplomacy.cs の :953〜:981 と :986〜:993 は〈行の数を変えずに〉書き換える。新しい関数と欄は Diplomacy クラスの末（:3333 VassalAcceptByForce の後）に置く
+    ＝:994 以後の行は動かない（:994 以後に [CallerLineNumber] の呼びが 8 行ある＝SetDependency・RemoveDependency・Transfer ほか＝鍵を変えない）。
+    ArmyShape.cs は [CallerLineNumber] の呼びと route_anchors.tsv の鍵の行が 0（grep）＝行がずれてよい。
+  浮動小数の足す順が変わる所：0（紙の台本＝組の値は組ごとに 1 か所で、式と項の順は今のまま・緊張へ足すのと表へ書くのは今の組の順・行をまたぐ和は逐次のまま）。
+    同じ盤面の旧と新の食い違いの数は番人（[3] P1・P4）と合流の腕 Z が数える＝0 でなければその箇所を外す。
+
+[2] 消す物と残す物
+  消す物：無し（名前を消さない・旗を足さない・係数に触れない・Coefficients・SaveGame の名の表は 0 行）。
+  足す物：Diplomacy.cs のクラスの末（PairMode・ParallelPairCount・PairParallel・ForEachPair・ProjectionPeek・ProjectionStore・ThreatReachAll）と :988 の ThreatReachOf、
+    PriceOfBread.Tests/DiplomacyParallelTests.cs（新）、scripts/instruments/c196dp/（指紋の 3 回・壁時計・突然変異の台本）、measurements/m1655_20261206/（結果）。
+  読み手の grep（4e9165396・PriceOfBread.*・scripts・measure.sh の *.cs・*.sh・*.py・*.cfg・*.axaml・*.tsv）：PairMode・POB_PARDIP・ParallelPairCount・ForEachPair・PairParallel・
+    ProjectionPeek・ProjectionStore・ThreatReachAll・ThreatReachOf・DiplomacyParallelTests は 0 件（名の衝突なし）。
+    ThreatReach の呼び手：Diplomacy.cs:977（この線で ThreatReachAll へ）と PriceOfBread.Tests/MilitaryTests.cs:697〜:705（触れない・式は同じ）。
+    ArmyShape.Compute の呼び手：Diplomacy.cs:867（四半期）・:879（OpeningNavalShares）と試験（触れない）。
+    POB_COEF の名・SaveGame の名の表：触れない（口は係数ではない・静的・数えの欄は NonSerialized）。
+  他の線との重なり：c196dr（Territory.cs・MultiNationSim.cs・Coefficients.p06・Instruments/・DiscoveryParallelTests.cs・InstrumentHookClosureTests.cs・WriterRatchetTests.cs・flag_life.tsv）・
+    c196tp（Model.cs:496・PlayHarness.cs・SaveRoundTripTests.cs・PlayHarnessTests.cs）＝持ち主のファイルは重ならない。この線が触るのは Diplomacy.cs・ArmyShape.cs・
+    DiplomacyParallelTests.cs（新）・measurements/m1655_*・scripts/instruments/c196dp/ だけ。WriterRatchetTests.cs は触らない予定。
+    dr の割譲の向け直しは州の Discovered を書く＝この線の読む物（緊張・同盟・従属・投射）に入らない。
+
+[3] 足す試験と突然変異
+  番人 DiplomacyParallelTests（[Collection("Instruments")]・DiscoveryParallelTests の型）：
+    P1（種 1）：開幕＋助走の後に 8 四半期を口 0・1・2・3 で回し、セーブの全バイトの SHA-256・国ごとの主な欄と全ての組の緊張と Power の NeedLand・NeedSea・NeedMen の
+      DoubleToInt64Bits・出来事の記録の全行・計器を全て開いた時の全表のバイト（burscan_s・clock_s を除く＝壁の秒）が全て一致。
+      対照：口 0 と 3 で並列の道 0 回・口 1 と 2 で並列の道が 8×3（脅威）＋8（軍の形）＝32 回以上・比べた表 100 本・1 万行以上・記録 10 行以上・緊張の組 100 以上。
+    P2（種 1）：同じ種を口 1 で 3 回回して P1 と同じ物が 3 回とも一致（同じ種で指紋が一致）。
+    P3：試験の中で置いた盤面（開幕の世界・係数 ProjectionRuleMin＝1.0 と既定 1.1）で ArmyShape.Compute と ThreatTension（反射で呼ぶ）を口 1 で回す：
+      1.0 では並列の数え 0・1.1 では 2 以上。1.0 の口 0 と口 1 の結果（NeedLand・NeedSea・緊張・歩の表）が一致。
+    P4：試験の中で置いた盤面（開幕の世界・ProjectionStep を試験の中で開く）で ArmyShape.Compute と ThreatTension を口 0・1・2・3 で回し、
+      歩の表の鍵と値の並び（辞書の列挙の順）・全ての Power の NeedLand・NeedSea・緊張の全ての組・内訳の台帳が一致。対照：表に書かれた鍵が 100 以上・緊張の組 10 以上。
+      加えて：ProjectionPeek は表へ書かない（呼ぶ前と後で件数が同じ）・ProjectionStore の後の Projection は Store した値を返す。
+  突然変異（使い捨ての木 D:/PoB_work/c196dp_work の写し・番人が赤になること・結果は measurements/m1655_20261206/mutation.txt）：
+    μ1 _projStep を並列で書く（並列の中で ProjectionPeek の代わりに Projection を呼ぶ）→ 予言：P4 赤（口 2・3 で表の鍵の並びが逆になる）・P1 は赤か緑（競りの稀さ）。
+    μ2 足す順を並列の終わりの順にする（並列の中で組の番号を ConcurrentQueue へ入れ、1 本の糸はその順で表へ書き AddTension）→ 予言：P4 赤（口 2・3 で表の鍵の並び）。
+    μ3 遅延の控えの getter を並列の中で呼ぶ（ThreatReachAll の並列の中で SyncGdp(other, other.Nation) と RegionPopsThisStep(other.Nation) を呼んで捨てる）→ 予言：緑＝等価の突然変異。
+      理由：歩の頭の SyncPowers が同じ窓で両方の控えを埋めた後＝並列の中では読むだけ（同じ値を返す）。区別できない（穴ではない）と名乗る。
+    μ4 ProjectionRuleMin の分岐を外す（PairParallel から c.ProjectionRuleMin＞1 を消す）→ 予言：P3 赤。
+    μ5 ProjectionPeek が表に鍵が無い時に書く（Projection と同じ）→ 予言：P4 赤（Peek の後に件数が増える）。
+  ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+    工業化度の読み手の許可表：触れない（工業化度を読まない）。new MoneyStock( の件数：SimCore 63 のまま。route_anchors.tsv：Diplomacy.cs・ArmyShape.cs の鍵の行 0。
+    WriterRatchetTests の宣言の表：触れない（Diplomacy.cs・ArmyShape.cs・_projStep・AddTension の宣言の行 0）。SaveRoundTripTests の初期化子つきの NonSerialized：足す欄は初期化子なし。
+    ＝走査の番人の書き換え 0 件の予言。
+  同じ種を 3 回（種 1・200 四半期・計器あり〔9 国〕・口 1）：報告と全表の指紋（sha256）が 3 回とも一致（台本 scripts/instruments/c196dp/fp3.sh）。
+  壁時計（同じ機械・同じ時・同じビルドで POB_PARDIP=0〔A＝組の順の逐次〕と既定 1〔B〕を交互）：種 1・200 四半期×3 組。heavy_dp.run を書く。
+    予言（16 コアの手元の箱）：外交の全体 4.1 秒→3.0〜3.5 秒（脅威 0.60→0.1〜0.3・軍の形 0.67→0.2〜0.4〈推〉）。壁の秒は 0.5〜1.2 秒減る〈推〉。揺れが大きいので記録・門ではない。
+    .cost の推定（221 秒の物差し）は件数で数える＝変わらない（予言：.cost の件数 0 差）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：無し（--grown-ok・--added-tables・--cost-allow なし）。--tests-delta 4（DiplomacyParallelTests の P1〔種 1〕・P2〔種 1〕・P3・P4）。
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1653 と名乗り行を除いて全行一致〔計器の表の差の宣言なし・計器や表示の台帳に触れない〕。POB_PARDIP は既定 1（渡さなくても並列の道・腕 Z は POB_PARDIP=1 を強いる）。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉なら採る。番人の赤・突然変異が予言と違って緑のままで機構の試験を足しても赤にできない時は、その箇所を外して報告に回す。
