@@ -138,7 +138,7 @@ public static partial class Instruments
         foreach (var r in st.Recs) if (r.CgId > 0) size[r.CgId] = size.GetValueOrDefault(r.CgId) + 1;
         var ic = System.Globalization.CultureInfo.InvariantCulture;
         string I(int v) => v.ToString(ic);
-        string F(double v) => v.ToString("R", ic);
+        string F(double v) => v.ToString("G17", ic);
         string B(bool v) => v ? "1" : "0";
         foreach (var r in st.Recs)
             rows.Add(string.Join('\t', r.Path, I(r.Year), I(r.Month), r.Winner, r.Loser, B(r.WinGreat), B(r.LoseGreat), r.WinRank, r.LoseRank,
