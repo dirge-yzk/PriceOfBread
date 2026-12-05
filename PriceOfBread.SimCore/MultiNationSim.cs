@@ -652,7 +652,7 @@ public sealed class MultiNationSim
         StageTimer.End(StageTimer.Open, tOpen);
         long tDaily = StageTimer.Begin();
         if (par)
-            System.Threading.Tasks.Parallel.For(0, Nations.Count, i => TimedDaily(Nations[i]));
+            DispatchHeavyFirst(ref _costDaily, reverse: CloseMode == 2, TimedDaily);   // (1631) A2：重い国から 1 国ずつ配る（配る順は結果に入らない）
         else
             foreach (var sim in Nations) TimedDaily(sim);    // 各国の鼓動（価格形成＝旬の最終日だけ・建設・信用）
         StageTimer.End(StageTimer.DailyWall, tDaily);   // 壁の時間は並列の呼びだけ（逐次の世界の所得の配り・文化の分断の表は含めない）
@@ -1659,6 +1659,29 @@ public sealed class MultiNationSim
         double worldPerCapita = populationSum > 0 ? incomeSum / populationSum : 0;
         foreach (var nation in Nations) nation.World.WorldRealIncomePerCapitaPerMonth = worldPerCapita;
         Cost[CostLedger.LuxuryRatioPops] += pops;
+    }
+
+    // ---- (1631) 締めと日次の配り方（行の番号を前へずらさないよう、クラスの末に置く＝呼び手の行を鍵にする計器の表の鍵を変えない） ----
+
+    /// <summary>(1631) 月末の締め（MonthSettle・QuarterEnd）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
+    /// 0＝国の番号順に逐次・1＝国ごとに並列（既定）・2＝重い順を逆にして並列・3＝逆の国の順に逐次（順に依るかの検査）。環境変数 POB_PARCLOSE（0・1・2・3）。</summary>
+    internal static int CloseMode = System.Environment.GetEnvironmentVariable("POB_PARCLOSE") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
+    [System.NonSerialized] private long[]? _costDaily, _costClose;   // 前の回の国ごとの壁の刻み（配る順だけに使う＝結果に入らない・セーブに載せない＝読み込みの後は null から数え直す）
+
+    /// <summary>(1631) 国を重い順（前の回の国ごとの刻みの大きい順・同じなら州の数の多い順・番号の順）に並べ、1 国ずつ空いた糸へ配る（範囲で切らない）。
+    /// 並べ方は各国の中の計算に触れない＝配る順の鍵は結果に入らない。<paramref name="reverse"/>＝並べた順を逆にする（試験の口）。</summary>
+    private void DispatchHeavyFirst(ref long[]? last, bool reverse, Action<Simulation> body)
+    {
+        int n = Nations.Count;
+        if (last is null || last.Length != n) last = new long[n];
+        var cost = last;
+        var order = new int[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        Array.Sort(order, (a, b) => cost[b] != cost[a] ? cost[b].CompareTo(cost[a])
+            : Nations[b].World.Regions.Count != Nations[a].World.Regions.Count ? Nations[b].World.Regions.Count.CompareTo(Nations[a].World.Regions.Count) : a.CompareTo(b));
+        if (reverse) Array.Reverse(order);
+        var part = System.Collections.Concurrent.Partitioner.Create(order, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering);
+        System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(Nations[i]); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; });
     }
 }
 
