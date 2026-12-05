@@ -94,4 +94,45 @@ public class SettlePrepParallelTests
         Same(seq, rpar, "逆順の並列");
         Same(seq, rseq, "逆の順の逐次");
     }
+
+    /// <summary>(1643) b4 の機構の試験：距離・危険の表の捨て（DropRows＝行ごとに自分の行だけを書く）が、今までの〈変わった行と列を −1 で塗る・geo の変わった行と列の st を 0〉と
+    /// 同じ表を作る。盤面（表の値・変わった行・geo の変わった行）は試験の中で置き、期待は試験が自分で塗る（エンジンの関数を呼ばない）。口 0・1・2・3 の全てで比べる。</summary>
+    [Fact]
+    public void P2_表の捨ては行と列を塗るのと同じ升を同じ値にする()
+    {
+        var m = typeof(InternationalMarket).GetMethod("DropRows", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        int mode0 = InternationalMarket.PrepMode;
+        try
+        {
+            var rnd = new Random(1643);
+            int boards = 0, cellsChanged = 0;
+            foreach (int n in new[] { 1, 2, 7, 37, 130 })
+                for (int rep = 0; rep < 6; rep++)
+                {
+                    var tab0 = new double[n * n]; var st0 = new byte[n * n];
+                    for (int x = 0; x < n * n; x++) { tab0[x] = rnd.NextDouble() * 1000; st0[x] = (byte)(1 + rnd.Next(3)); }
+                    var chg = new List<int>(); var geo = new List<int>();
+                    for (int a = 0; a < n; a++) if (rnd.NextDouble() < (rep == 0 ? 0.0 : rep == 5 ? 1.0 : 0.15)) { chg.Add(a); if (rnd.NextDouble() < 0.5) geo.Add(a); }
+                    // 期待：今までの塗り（変わった行 a ごとに行と列を −1・geo の変わった行と列の st を 0）
+                    var tabE = (double[])tab0.Clone(); var stE = (byte[])st0.Clone();
+                    foreach (int a in chg) for (int j = 0; j < n; j++) { tabE[a * n + j] = -1.0; tabE[j * n + a] = -1.0; }
+                    foreach (int a in geo) for (int j = 0; j < n; j++) { stE[a * n + j] = 0; stE[j * n + a] = 0; }
+                    for (int x = 0; x < n * n; x++) if (tabE[x] != tab0[x] || stE[x] != st0[x]) cellsChanged++;
+                    foreach (int mode in new[] { 0, 1, 2, 3 })
+                    {
+                        InternationalMarket.PrepMode = mode;
+                        var tab = (double[])tab0.Clone(); var st = (byte[])st0.Clone(); var tabR = (double[])tab0.Clone();
+                        m.Invoke(null, [tab, st, chg.ToArray(), chg.Count, geo.ToArray(), geo.Count, n]);
+                        m.Invoke(null, [tabR, null, chg.ToArray(), chg.Count, chg.ToArray(), 0, n]);   // 危険の表（st なし）の形
+                        Assert.True(tab.SequenceEqual(tabE), $"口 {mode}・n={n}・変わった行 {chg.Count}：距離の表の升が塗りと違う");
+                        Assert.True(st.SequenceEqual(stE), $"口 {mode}・n={n}・geo の変わった行 {geo.Count}：st の升が塗りと違う");
+                        Assert.True(tabR.SequenceEqual(tabE), $"口 {mode}・n={n}：st なしの形で表の升が塗りと違う");
+                        boards++;
+                    }
+                }
+            // 対照：盤面を回した数と、塗りで値の変わる升の数（何もしない実装で通らないこと）
+            Assert.True(boards == 5 * 6 * 4 && cellsChanged >= 1000, $"前提が崩れた：盤面 {boards}・塗りで変わる升 {cellsChanged}");
+        }
+        finally { InternationalMarket.PrepMode = mode0; }
+    }
 }
