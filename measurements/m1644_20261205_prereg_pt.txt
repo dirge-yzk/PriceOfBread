@@ -1,0 +1,23 @@
+m1644 事前登録（c193pt・仮番号 (1644)・基線 5b34f66c3＝m1641・恒等の線＝0 の㊴ Politics の残りの走査）
+書いたモデル：Claude Sonnet 5.5
+
+[1] 種類：恒等。結果・計器の全表を 1 ビットも変えない。予言（計算量の差）0 秒（.cost は変えない）。形は入口の整理（割り当ての削減）。
+  形：Ideology.cs の末に IdealPointInto(double[] shares, Span<double> pt) を足す。IdealPoint(double[]) は new double[4] を作って Into を呼ぶ形に直して残す（読み手が試験 3 本と InstrumentsCenter.cs:96 と Politics.cs:621・:636 にある）。
+  Politics.cs：AxisDistance（:112・POP ごと）と LoyalistMilitia の :651 を、1 行を 1 行に置き換えて Span<double> ideal = stackalloc double[4] と Into の呼びにする。行の数は動かない＝[CallerLineNumber] の鍵は動かさない。
+  足す順（k 昇順・i 昇順で pt[i]+=s*co[i]）・tot の和・tot>1e-9 の時の pt[i]/=tot は旧と同じ。入れ物は先頭で Clear する（stackalloc の初期値に頼らない）。
+  並列の糸から呼ばれるので共有の静的な入れ物は使わない（stackalloc は糸ごと）。
+  浮動小数の順序が変わる箇所：なし。旧と新の比較の食い違いの数（紙の台本）＝0（式は逐語の写し・足す順も同じ）。
+
+[2] 消す物と残す物
+  消す物：なし（IdealPoint の本体の式は Into へ移る）。
+  残す物：IdealPoint(double[])（Ideology.cs:258）。読み手 grep（IdealPoint）：SimCore＝Politics.cs:112・:621・:636・:651・Instruments/InstrumentsCenter.cs:96／Tests＝DiscontentReaderTests:77・DiscontentSplitTests:82・FactionResidualTests:89／Runner・App・Display＝0／scripts＝scripts/instruments/r1094/readers.py:17（名の表）／measurements＝台本の記録のみ。POB_COEF の名前・SaveGame の名前＝関係なし（関数）。
+  MandateBase・MeanSatisfaction の走査はまとめない（00一覧に残す）。
+  他の線との重なり：vs＝Diplomacy.cs・Coefficients.p05・VassalAcceptByForceTests・WriterRatchetTests／pp＝BilateralMarket.cs・SettlePrepParallelTests。Politics.cs・Ideology.cs・IdealPointSpanTests.cs は pt だけ＝重ならない。
+
+[3] 足す試験と突然変異
+  PriceOfBread.Tests/IdealPointSpanTests.cs（新）：旧の式を試験の中に写した期待値（IdealPoint 自身を期待値にしない）と Into・IdealPoint を DoubleToInt64Bits で比べる。入力＝全て 0・1 つだけ 1（11 通り）・合計 1e-10（12 通り）・負を含む・普通の分布 20 通り。割り当て試験＝Into は 1000 回で 0 バイト・IdealPoint は 32 バイト以上/回。
+  突然変異（measurements/m1644_20261205_mutation.txt）：足す順を逆にする→赤 20・tot の割りを外す→赤 12・Clear を外す→赤 45。いずれも赤。
+  ソースを走査する番人（㉘）の点検：IdealPoint の名前・Politics.cs の行を数える番人は無い見込み。書き換える件数の予言＝0。route_anchors.tsv の鍵の行は動かさない（行の数が同じ）。フルスイートで確かめる。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1641 と名乗り行を除いて全行一致。宣言は無し（計器・表示の台帳に触れない）。腕 Z は pp の並列の口を強いる設定（POB_PARCLOSE=1）で回る。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の恒等の判定は回さない。

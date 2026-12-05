@@ -109,7 +109,7 @@ public static class Politics
 
     private static double AxisDistance(Pop p, double[] regimeCoord)
     {
-        double[] ideal = Ideologies.IdealPoint(p.IdeologyShares);
+        Span<double> ideal = stackalloc double[4]; Ideologies.IdealPointInto(p.IdeologyShares, ideal);
         double pd2 = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - regimeCoord[i]; pd2 += x * x; }
         return Math.Sqrt(pd2) * 0.5;
     }
@@ -648,7 +648,7 @@ public static class Politics
         {
             if (b == f.Bloc || size[b] <= 1e-9) continue;
             for (int i = 0; i < Ideologies.Count; i++) shares[b][i] /= size[b];
-            var ideal = Ideologies.IdealPoint(shares[b]);
+            Span<double> ideal = stackalloc double[4]; Ideologies.IdealPointInto(shares[b], ideal);
             double d = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - fCoord[i]; d += x * x; }
             double dist = Math.Sqrt(d);
             militia += size[b] * Math.Max(0, dist - c.LoyalistDistanceFloor);

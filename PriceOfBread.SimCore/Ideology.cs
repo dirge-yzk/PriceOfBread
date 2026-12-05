@@ -258,16 +258,7 @@ public static class Ideologies
     public static double[] IdealPoint(double[] shares)
     {
         var pt = new double[4];
-        double tot = 0;
-        for (int k = 0; k < Count; k++)
-        {
-            double s = shares[k];
-            if (s <= 0) continue;
-            var co = IdeologyCoord[k];
-            for (int i = 0; i < 4; i++) pt[i] += s * co[i];
-            tot += s;
-        }
-        if (tot > 1e-9) for (int i = 0; i < 4; i++) pt[i] /= tot;
+        IdealPointInto(shares, pt);
         return pt;
     }
 
@@ -291,4 +282,20 @@ public static class Ideologies
     }
 
     public static double Support(double[] agg, Polity pol, double affinitySlope) => SupportAt(agg, PolityCoord[(int)pol], affinitySlope);
+
+    /// <summary>IdealPoint と同じ値を呼び手の入れ物 pt（長さ 4 以上）へ書く口（割り当てなし・足す順と割りは IdealPoint と同じ）。</summary>
+    public static void IdealPointInto(double[] shares, Span<double> pt)
+    {
+        pt.Slice(0, 4).Clear();
+        double tot = 0;
+        for (int k = 0; k < Count; k++)
+        {
+            double s = shares[k];
+            if (s <= 0) continue;
+            var co = IdeologyCoord[k];
+            for (int i = 0; i < 4; i++) pt[i] += s * co[i];
+            tot += s;
+        }
+        if (tot > 1e-9) for (int i = 0; i < 4; i++) pt[i] /= tot;
+    }
 }
