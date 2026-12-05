@@ -134,11 +134,9 @@ public class ModernizeReturnAndScoreTests
     [Fact]
     public void 信号は設備の収益だけで_世界前線に依らない()
     {
-        // 信号は設備の収益だけ。前線（IndustrialFrontier）を読まない＝前線が 0 でも 50 でも同じ率（(591) で旧の包絡 max(2.5, α×前線) の腕を消した）。
+        // 信号は設備の収益だけ。前線の欄は消した（(1652)）＝信号は設備の収益だけで決まる（(591) で旧の包絡 max(2.5, α×前線) の腕を消した）。
         var w1 = Neutral(Four(), 0, 0.5);
-        w1.IndustrialFrontier = 0; double a1 = UtilityAgent.AutoModernizationFrac(w1, 0);
-        w1.IndustrialFrontier = 50; double b1 = UtilityAgent.AutoModernizationFrac(w1, 0);
-        Assert.Equal(a1, b1);
+        double a1 = UtilityAgent.AutoModernizationFrac(w1, 0);
         Assert.True(a1 > 0, "前提が崩れた：I＝0.5・技術 0 で信号が立たない");
         // I＝0.5・techProd＝1：sat＝1.2・gross＝1.2÷1.44＝0.8333…・信号＝1−0.7÷0.8333…＝0.16 → 率＝0.16×(1−0)×ModernizeInvestFrac
         Assert.Equal(0.16 * 0.08, a1, 9);   // ModernizeInvestFrac＝0.08（近代化スタンスの率〔SelfPlay の定数〕）

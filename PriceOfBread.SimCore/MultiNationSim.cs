@@ -720,9 +720,9 @@ public sealed class MultiNationSim
                 w.ExternalPressure = gap * (coastal ? 1.0 : _coef.ExternalPressureInlandFactor);
             }
             // indFrontier〔履歴 MultiNationSim.cs#87〕
-            double indFrontier = 0;
-            foreach (var n in Nations) indFrontier = Math.Max(indFrontier, n.World.MeanIndustrialization);
-            foreach (var n in Nations) n.World.IndustrialFrontier = indFrontier;
+            // 〔(1652) 使わなくなった工業化度の前線の計算は消した（行の数を保つ注）〕
+            //
+            //
             // World は国際市場を見られないので、   ここで各国へ配る（IndustrialFrontier と同型の共有スカラー）。〔履歴 MultiNationSim.cs#88〕
             if (Catalog.SilverId < Market.Price.Count)
             {
@@ -918,18 +918,18 @@ public sealed class MultiNationSim
         double worldFlow = 0;
         for (int a0 = 0; a0 < n; a0++) for (int b0 = 0; b0 < n; b0++) worldFlow += pf[a0][b0];
         // 世界シェアだと経済の大きさに比例して清が最大になる（実測 6.8〜7.5）＝接触は量でなく強度。〔履歴 MultiNationSim.cs#107〕
-        {
-            double worldGdp = 0; for (int a1 = 0; a1 < n; a1++) worldGdp += System.Math.Max(0, Nations[a1].World.NominalGdpPerMonth.Value);
-            double worldIntensity = worldGdp > 1e-9 ? 2.0 * worldFlow / worldGdp : 0;
-            for (int a1 = 0; a1 < n; a1++)
-            {
-                double own = 0; for (int b1 = 0; b1 < n; b1++) if (b1 != a1) own += pf[a1][b1] + pf[b1][a1];
-                double gdp = Nations[a1].World.NominalGdpPerMonth.Value;
-                double v = worldIntensity > 1e-12 && gdp > 1e-9 ? (own / gdp) / worldIntensity : 0;
-                Nations[a1].World.TradeContactShare = !(v >= 0) ? 0 : v;
-            }
-        }
-        if (!(worldFlow > 1e-9)) { Market.LastPairFlow = pf; Market.PairFlowQ = null; return; }   // 消費（テレメトリ退避＝次四半期は再確保）
+        // 〔(1652) 接触度 TradeContactShare の計算（worldGdp と own の和）は読み手が無いので消した（行の数を保つ注）〕
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        if (!(worldFlow > 1e-9)) { Market.PairFlowQ = null; return; }   // 消費（テレメトリ退避＝次四半期は再確保）
         for (int b = 0; b < n; b++)
         {
             var wB = Nations[b].World;
@@ -944,7 +944,7 @@ public sealed class MultiNationSim
                     if (ra[k] > 0) rb[k] = System.Math.Min(1.0, rb[k] + link * ra[k]);
             }
         }
-        Market.LastPairFlow = pf; Market.PairFlowQ = null;   // 四半期消費（行列はテレメトリへスワップ退避＝pairprobeが読む・次四半期は再確保）
+        Market.PairFlowQ = null;   // 四半期消費（行列はテレメトリへスワップ退避＝pairprobeが読む・次四半期は再確保）
     }
 
     internal void ReabsorbNations()   // internal＝番人（FiscalTests の再併合の貸借）が四半期の他の流れを挟まずにこの1段だけを踏む

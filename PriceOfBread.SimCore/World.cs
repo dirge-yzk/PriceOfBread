@@ -173,8 +173,8 @@ public sealed class World
     // DiagPay〔履歴 World.cs#41〕
     [System.NonSerialized] internal double[]? DiagPay;
     // TradeContactShare〔履歴 World.cs#42〕
-    public double TradeContactShare { get; internal set; } = 1.0;     // 接触度＝自国のペア貿易の世界シェア÷平均（平均1.0・鎖国0）。MultiNationSim が四半期に書く。単国＝1.0
-    public double IndustrialFrontier { get; internal set; } // 政16：世界最先端の工業化度＝各国MeanIndustrializationの最大。〔履歴 World.cs#43〕
+    // 〔(1652) TradeContactShare の欄は読み手が無いので消した〕
+    // IndustrialFrontier〔履歴 World.cs#43〕
     public double Elite { get; internal set; }        // エリート水準（識字×世俗度）。技術を駆動（教育2段階の到達点）
     // 植民地格の州を除いた同じ式。〔履歴 World.cs#44〕
     public double EliteCore { get; internal set; }
@@ -404,7 +404,7 @@ public sealed class World
     // 戦死は WarDeadCumulative。〔履歴 World.cs#75〕
     public double DiagBirths, DiagDeaths;
     // 純記帳＝力学は読まない）：   出生率倍率・空き土地ブースト・主食純輸入（生産アンカー分子）・出生死亡の累積＝「英が増えず仏が増える」の因子分解用。〔履歴 World.cs#76〕
-    public double DiagFertility, DiagLandRoom, DiagStapleNetImport;
+    public double DiagFertility, DiagLandRoom;
     public double Tariff { get; internal set; }          // 関税（現在値）
     public double TariffRetaliationBias { get; internal set; }   // 外交層(Diplomacy)が月次算出する関税目標への加算偏倚(±・報復=＋/相互低減=−)。Governmentが関税目標へ足す。既定0＝現行。多国かつTariffRetaliation>0でのみ非0
     public double AusterityIntensity { get; internal set; }   // 債務緊縮の強度（0..1・債務/GDP由来）。〔履歴 World.cs#77〕
