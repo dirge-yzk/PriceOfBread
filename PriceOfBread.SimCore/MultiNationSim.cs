@@ -644,7 +644,7 @@ public sealed class MultiNationSim
     /// <summary>1日進める（UIの日次描画用）。各国を1日進め、四半期末に共有層をまとめて発火。四半期が締まった日に true を返す。</summary>
     public bool StepDay()
     {
-        // 相1 Open（四半期首）＝逐次　→　相2 Daily（価格形成・建設・信用＝実測74%）＝**並列**　→　相3 Close（月次決算・四半期末）＝逐次。〔履歴 MultiNationSim.cs#71〕
+        // 相1 Open（四半期首）＝逐次　→　相2 Daily（価格形成・建設・信用＝実測74%）＝**並列**　→　相3 Close（月次決算・四半期末）＝(1631) 月末は国ごとに並列。〔履歴 MultiNationSim.cs#71〕
         long t0 = TimeOn ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
         bool par = ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;   // par〔履歴 MultiNationSim.cs#72〕
         long tOpen = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝0 を返すだけ）
@@ -656,12 +656,12 @@ public sealed class MultiNationSim
         else
             foreach (var sim in Nations) TimedDaily(sim);    // 各国の鼓動（価格形成＝旬の最終日だけ・建設・信用）
         StageTimer.End(StageTimer.DailyWall, tDaily);   // 壁の時間は並列の呼びだけ（逐次の世界の所得の配り・文化の分断の表は含めない）
-        // 締め境界＝**常に逐次**。〔履歴 MultiNationSim.cs#73〕
+        // 締めの前の世界の段（世界の所得の配り・文化の分断の表）は逐次。〔履歴 MultiNationSim.cs#73〕
         if (_coef.LuxuryIncomeElasticity > 0 && Calendar.IsMonthEndDay(_dayInQuarter)) DistributeWorldRealIncome();   // ε＝0 は走らない〔履歴 MultiNationSim.cs#74〕
         List<World>? splitWorlds = null;   // (1230) 文化の分断 f の表（世界で 1 枚）＝四半期の末の締め（QuarterEnd の思想の更新）の直前に盤面から作り、締めの直後に消す
         if (Calendar.IsQuarterEndDay(_dayInQuarter)) { var ws = Nations.ConvertAll(n => n.World); if (Ideologies.BuildCultureSplit(ws)) splitWorlds = ws; }
         long tClose = StageTimer.Begin();
-        foreach (var sim in Nations) sim.StepDayClose();
+        CloseAll(par);   // (1631) A1：月末の締めは国ごとに並列（国をまたいで書かない・計器の行と記録は国ごとに溜めて国の順に書き出す＝事前登録 m1631）
         StageTimer.End(StageTimer.Close, tClose);
         if (splitWorlds is not null) Ideologies.ClearCultureSplit(splitWorlds);
         foreach (var sim in Nations) sim.World.FlushLog();      // 国順フラッシュ＝共有ログの順序を旧・直接書きと一致させる
@@ -1666,6 +1666,7 @@ public sealed class MultiNationSim
     /// <summary>(1631) 月末の締め（MonthSettle・QuarterEnd）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
     /// 0＝国の番号順に逐次・1＝国ごとに並列（既定）・2＝重い順を逆にして並列・3＝逆の国の順に逐次（順に依るかの検査）。環境変数 POB_PARCLOSE（0・1・2・3）。</summary>
     internal static int CloseMode = System.Environment.GetEnvironmentVariable("POB_PARCLOSE") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
+    internal static long ParallelCloseCount;   // 並列の道を通った月末の締めの回数（試験の対照＝CloseParallelTests が読む・プロセスで 1 つ）
     [System.NonSerialized] private long[]? _costDaily, _costClose;   // 前の回の国ごとの壁の刻み（配る順だけに使う＝結果に入らない・セーブに載せない＝読み込みの後は null から数え直す）
 
     /// <summary>(1631) 国を重い順（前の回の国ごとの刻みの大きい順・同じなら州の数の多い順・番号の順）に並べ、1 国ずつ空いた糸へ配る（範囲で切らない）。
@@ -1682,6 +1683,23 @@ public sealed class MultiNationSim
         if (reverse) Array.Reverse(order);
         var part = System.Collections.Concurrent.Partitioner.Create(order, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering);
         System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(Nations[i]); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; });
+    }
+
+    /// <summary>(1631) 今日の締めを国ごとに並列にするか：月末の日（月末でない日の締めは日を進めるだけ）・口が 1 か 2・日次の並列の条件 <paramref name="par"/>・
+    /// 全ての国の <see cref="Coefficients.ProjectionRuleMin"/>＞1（≦1 なら戦争中の国が月の決算の頭で他国の州の Rule を読む＝国の順に依る・Diplomacy.ProjectionStep）。</summary>
+    private bool CloseParallelToday(bool par)
+    {
+        if (!par || CloseMode is not (1 or 2) || !Calendar.IsMonthEndDay(_dayInQuarter)) return false;
+        foreach (var s in Nations) if (!(s.World.Coef.ProjectionRuleMin > 1.0)) return false;
+        return true;
+    }
+
+    /// <summary>(1631) 締めを口のとおりに回す（並列・逆順の逐次・番号順の逐次）。並列でも計器の行と出来事の記録は国ごとに溜まり、締めの後に国の順で書き出す。</summary>
+    private void CloseAll(bool par)
+    {
+        if (CloseParallelToday(par)) { DispatchHeavyFirst(ref _costClose, reverse: CloseMode == 2, s => s.StepDayClose()); System.Threading.Interlocked.Increment(ref ParallelCloseCount); }
+        else if (CloseMode == 3) for (int i = Nations.Count - 1; i >= 0; i--) Nations[i].StepDayClose();
+        else foreach (var sim in Nations) sim.StepDayClose();
     }
 }
 
