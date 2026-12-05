@@ -1,0 +1,5 @@
+m1643 同じ種を 3 回（種 1・200 四半期・計器 9 国・POB_PARPREP=1・木 f746893d4・台本 scripts/instruments/c193pp/fp3.sh）
+回 1 報告 sha256 09ec74da211ff7150ca7509ffda5fc42f67a6623a617b882fce7d3c7ccd4a4c3  表 138 本（burscan_s・clock_s を除く）の sha256 の一覧の sha256 fc01c363d957ecc7d8e72947475b84a73e4fd743e0a7444f4973165f17d70c6b
+回 2 報告 sha256 09ec74da211ff7150ca7509ffda5fc42f67a6623a617b882fce7d3c7ccd4a4c3  表 138 本（burscan_s・clock_s を除く）の sha256 の一覧の sha256 fc01c363d957ecc7d8e72947475b84a73e4fd743e0a7444f4973165f17d70c6b
+回 3 報告 sha256 09ec74da211ff7150ca7509ffda5fc42f67a6623a617b882fce7d3c7ccd4a4c3  表 138 本（burscan_s・clock_s を除く）の sha256 の一覧の sha256 fc01c363d957ecc7d8e72947475b84a73e4fd743e0a7444f4973165f17d70c6b
+判定：3 回とも一致

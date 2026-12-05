@@ -1,0 +1,70 @@
+m1643 事前登録（c193pp・仮番号 (1643)・基線 5b34f66c3＝m1641・恒等の線＝締めの並列の続き A3＝清算の前準備）
+書いたモデル：Claude Opus 5.5。〈腕の前の探り〉として、使い捨ての木 D:/PoB_work/c193pp_work/lt（基線＋laps.patch の BilateralMarket と Laps.cs だけ＋細かい刻み 17 本）で
+  種 1・200 四半期を 1 回回した（16 コアの手元の箱・腕ではない・門ではない）。前準備の段ごとの壁の秒（660 回の和）：
+    a 州の一覧（国ごと）0.526／b1 海の点 0.031／b2 地形 0.020／b3 陸の点 0.035／b4 距離の表の捨て（Drop・DropKm）0.197／b5 lb 0.010
+    c1 impTop 0.039／c2 expByGood 0.008／c3 計器の頭 0.002／c4 船主 0.033／c5 返済・予算 0.203
+    d1 港 0.009／d2 保険 0.017／d3 前の清算の印の消し 0.142／d4 名の順位 0.004／d5 名の hash 0.005／d6 財の順 0.009／d7 A1Index 2.054
+  ＝和 約 3.35 秒。d の主は A1Index（d の 92%）。生は D:/PoB_work/c193pp_work/laps1.tsv。
+
+[1] 種類：恒等。結果・計器の全表・出来事の記録を 1 ビットも変えない。予言（挙動の差）0。入口の整理（尾ではない）。
+  並べる物（5 か所・逐次で計 3.12 秒）：
+    a（0.53）：国ごとに 1 本の糸。国 i の州の行は tr[rowOff[i] .. rowOff[i+1]) に書く（rowOff＝州の数の累積＝今の逐次で付く位置と同じ）。
+       transitUses は国ごとの入れ物に溜めて国の順につなぐ。portStart（Dictionary）は並列の後に tr の順で逐次に入れる（入れる順も今と同じ）。
+    b4（0.20）：Drop・DropKm を〈各行が自分の行だけを書く〉形へ：先に行ごとの変わった印を数え（読むだけ）、次に行 a ごとに
+       〈a が変わった→行を全て −1（DropKm の geo の変わりなら st も 0）／変わっていない→変わった列 j の升だけ −1（st も同じ）〉。
+       升 (a,j) の最後の値は今と同じ（−1 になるのは a か j が変わった時だけ・書くのは定数だけ）。
+    c5（0.20）：国ごとに 1 本の糸。国の中は州の順・POP の順のまま（Bank.Lend の家計の貸しの和・計器の SavLedger の和の足す順は今と同じ）。
+    d3（0.14）：国ごと（市場ごとに定数を書くだけ）。
+    d7（2.05）：A1Index を州ごと 2 段に：州 t の数えは st[t*gc+1 .. t*gc+gc] だけを書く（0 へ戻してから数える＝全体を消すのと同じ値）→ 累積は逐次 →
+       州 t の詰めは pr[st[t*gc+g] ..] の自分の区間だけ（州の中の生産者の順のまま）。tot＝st[n]（今の tot と同じ整数）。糸ごとの作業の入れ物は [ThreadStatic] _a1Cur。
+  並べない物（理由）：b1・b2・b3・b5・c1〜c4・d1・d2・d4〜d6（各 0.04 秒未満＝並列の呼びの費用と同じ桁）。b2 は国の railPotN を州の順に書く＝国の中で順に依る（触れない）。
+  par の条件＝MultiNationSim の日次と同じ（POB_PAR≠0・国 2 以上・!Simulation.ConservationProbe・!TradeReachDiag.On）に加え、口が 1 か 2。
+  切り替えの口：InternationalMarket.PrepMode（internal static・係数でない）＝環境変数 POB_PARPREP（0 番号順の逐次／1 並列〔既定〕／2 重い順を逆にした並列／3 逆の順の逐次）。
+    重い順＝国は州の数の多い順（同じなら番号の順）・州は番号の順（2 は逆）。配る順は各国・各州の中の計算に触れない＝結果に入らない。
+    並列の道を通った回数 InternationalMarket.ParallelPrepCount（試験の対照）。
+  行の番号：BilateralMarket.cs の :288〜:798 は〈行の数を変えない〉で書き換える（1 行を 1 行に・局所関数の頭を for の行に置く）。新しい補助（PrepNations・PrepRegions・
+    口・数え・_a1Cur）はクラスの末（:1312 の後）に置く＝:799 より後の World.Transfer・PaySales の呼び手の行（flow_s・cearn_s・cpop_s の経路の行番号）を動かさない。
+  浮動小数の足す順が変わる所：0（紙の台本＝上の 5 か所の書き込みは a・d3・b4・d7 が定数か整数か州ごとの欄・c5 は国の中の順のまま・国をまたぐ和は無い
+    〔Bank.Lend→World.Transfer は受け手が世界の外＝CrossFx は amount を返す枝・Book は払い手の国の Bank だけ〕）。同じ盤面の旧と新の食い違いの数は番人（[3]）が数える＝0 でなければその箇所を外す。
+
+[2] 消す物と残す物
+  消す物：無し（名前を消さない・旗を足さない・係数に触れない・Coefficients・SaveGame の名の表は 0 行）。
+  足す物：BilateralMarket.cs のクラスの末の口（PrepMode・ParallelPrepCount・PrepNations・PrepRegions・PrepParallel・_a1Cur）と PriceOfBread.Tests/SettlePrepParallelTests.cs（新）。
+  読み手の grep（5b34f66c3）：A1Index の呼び手は BilateralMarket.cs:796 だけ（SimCore・Runner・App・Display・Tests・scripts の grep で他に 0）。
+    _clearScratch・_kmScratch は StepBilateral の頭で取る（呼ぶ糸の物）＝並列の糸の中では読まない（行の入れ物 tr・sc の配列は呼ぶ糸で用意して糸へ渡す）。
+    POB_COEF の名・SaveGame の名の表：触れない（足す口は係数ではない・セーブに載らない静的）。
+  他の線との重なり：c193vs（Diplomacy.cs の講和の段・Coefficients.p05・VassalAcceptByForceTests.cs・WriterRatchetTests.cs）・c193pt（Ideology.cs・Politics.cs・IdealPointSpanTests.cs）
+    ＝持ち主のファイルは重ならない。この線が触るのは BilateralMarket.cs・SettlePrepParallelTests.cs（新）・measurements/m1643_*・scripts/instruments/c193pp/ だけ。
+    MultiNationSim.cs は読むだけ（ParallelDays・型の写し）。
+
+[3] 足す試験と突然変異
+  番人 SettlePrepParallelTests（CloseParallelTests の型・[Collection("Instruments")]）：種 1・2・8 四半期を口 0・1・2・3 で回し、
+    セーブの全バイトの SHA-256・国ごとの主な欄の DoubleToInt64Bits・出来事の記録の全行・計器を全て開いた時の全表のバイト（burscan_s・clock_s を除く＝壁の秒）が全て一致。
+    対照：口 0 で並列の道 0 回・口 1 と 2 で 8 四半期×3 清算×5 か所以上・比べた表 100 本・1 万行以上・記録 10 行以上。
+  突然変異（使い捨ての木 D:/PoB_work/c193pp_work の写し・番人が赤になること・門ごとの表は measurements/m1643_20261205/mutation.txt）：
+    μ1 c5 を州ごとの並列にする（国の中の Bank.Lend の和の順が崩れる）→ 予言：セーブか主な欄か計器の表で赤（赤にならなければ穴を名乗り、番人に家計の借りを置いた盤面の試験を足す）。
+    μ2 計器の行を終わった順に書く：この線の並列の本体は計器の行を共有の表へ直接書かない（計器の蓄えは州ごとの CearnAccs・国ごとの SavLedger＝糸の中の順は今のまま）。
+       そこで〈国をまたいで 1 本に並ぶ行〉の transitUses（通行料の移し＝flow_s の経路の行の順）を、国の糸の中から共有の並びへ終わった順に Add する（lock つき）→ 予言：赤。
+       緑なら：番人の盤面で国をまたぐ通過の行が 0 かを数えて名乗り、通過の行を置いた盤面の試験を足して赤を確かめる。
+    μ3 a を終わった順につなぐ（国の行の位置を共有の数えで取る）→ 予言：赤（tr の順が清算の全てに入る）。
+    μ4 _a1Cur の [ThreadStatic] を外す（糸で共有）→ 予言：赤（A1 の一覧が壊れる）。
+  ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+    OnDoubleReadScanTests の BilateralMarket.cs::StepBilateral#0＝12（Instruments.On の読み）＝変えない（c5 の ins2 の読みは 1 のまま・新しい口は On を読まない）＝書き換え 0。
+    CalendarTests の BilateralMarket.cs＝1（通し四半期）＝変えない。route_anchors.tsv の BilateralMarket の 10 行は全て :799 より後の本文＝触れない。
+    new MoneyStock( の件数：BilateralMarket.cs 0 のまま。WriterRatchetTests の宣言の表：触れない（書く欄は増やさない）。工業化度の読み手の許可表：触れない。
+    ＝走査の番人の書き換え 0 件の予言。
+  同じ種を 3 回（種 1・200 四半期・計器あり〔9 国〕・口 1）：報告と全表の指紋（sha256）が 3 回とも一致。
+  壁時計（同じ機械・同じ時・A＝基線 5b34f66c3／B＝線・交互）：種 1・200 四半期×3 組と、素の 5 種（SEEDS=5 measure.sh）×1 組。heavy_pp.run を書く。
+    予言（16 コアの手元の箱）：種 1・200 四半期で前準備 約 3.1 → 0.4〜0.9 秒＝1 回あたり 1.5〜2.6 秒減る（揺れが大きいので記録・門ではない）。4 コアの箱なら 1〜2 秒〈推〉。
+    .cost の推定（221 秒の物差し）は件数で数える＝変わらない（予言：.cost の件数 0 差）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：無し（--grown-ok・--added-tables・--cost-allow なし）。--tests-delta 2（SettlePrepParallelTests の 2 件＝種 1・2）。
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1641 と名乗り行を除いて全行一致〔計器の表の差の宣言なし・計器や表示の台帳に触れない〕。POB_PARPREP は既定 1（渡さなくても並列の道）。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉なら採る。番人の赤・突然変異が緑のままで機構の試験を足しても赤にできない時は、その箇所を外して報告に回す。
+
+★追記（2026-12-05・μ1〜μ4 の結果の後・合流の腕 Z の前）：b4（距離・危険の表の捨て）を突く突然変異が [3] に無かった＝番人 P1 の 8 四半期で b4 が働いたかを名乗れない。
+  そこで b4 の機構の試験を足す：SettlePrepParallelTests.P2（DropRows を反射で呼び、試験の中で置いた盤面〔n＝1・2・7・37・130・変わった行の率 0・15%・全て〕で、
+  試験が自分で塗った〈変わった行と列を −1・geo の変わった行と列の st を 0〉と全ての升が同じこと・口 0・1・2・3・対照＝盤面 120・塗りで変わる升 1000 以上）。
+  突然変異 μ5（変わっていない行に変わった列を塗らない）・μ6（st の geo の列を 0 にしない）→ 予言：P2 が赤（P1 の赤・緑は記録）。
+  [4] の宣言を改める：--tests-delta 3（P1 の種 1・2 と P2）。門・恒等の判定・採否の規則は変えない。
