@@ -53,6 +53,20 @@ public class EquipFillPeaceNeedTests
             foreach (int g in r.ArmsStock!.Keys.ToList()) r.ArmsStock[g] = 0.0;
             r.MilitaryBudget = 0.0; r.MilitaryBudgetCeiling = 0.0;
         }
+        else
+        {
+            // 軍の予算は試験が置く（双子で同じ）＝徴募の前の平時の必要を 2 回買える額（試験が市場の値段から自分で数える）。
+            // 開幕の盤面は予算 0 の国がある＝消耗品を買わない盤面では分母の違いが見えない（突然変異 μ0 が緑だった・事前登録の追記 [18]）。
+            double cost = 0;
+            for (int b = 0; b < c.MilitaryGoods.Length; b++)
+            {
+                int g = c.MilitaryGoods[b];
+                if (Array.IndexOf(c.FleetGoodIds, g) >= 0) continue;
+                cost += r.MilitaryScalePeace * c.MilitaryRates[b] * Discovery.GoodGate(r, g) * r.Markets[g].Price;
+            }
+            Assert.True(cost > 0, "前提：平時の装備の必要額が 0");
+            r.MilitaryBudget = 2.0 * cost; r.MilitaryBudgetCeiling = 2.0 * cost;
+        }
         double peace = r.MilitaryScalePeace;
         r.MilitaryScalePeace = peace * k;
         r.MilitaryScale = peace * k * wm;
@@ -83,7 +97,7 @@ public class EquipFillPeaceNeedTests
             $"旗 1：徴募の後の Military が前を下回った（前 {before.Readiness:G6}・後 {K}×{after.Readiness:G6}）");
     }
 
-    /// <summary>T1z：旗 0（今の道）＝戦時の倍率が消耗品の分母に掛かり、同じ盤面で Military が徴募の前を下回る（今の道の記録の番人）。</summary>
+    /// <summary>T1z：旗 0（今の道）＝戦時の倍率が消耗品の分母に掛かり、同じ盤面で Military が徴募の前の 9 割を下回る（今の道の記録の番人）。</summary>
     [Fact]
     public void 旗0では戦時の倍率で徴募の後のMilitaryが前を下回る()
     {
@@ -91,7 +105,7 @@ public class EquipFillPeaceNeedTests
         var after = Run(0, K, W, empty: false);
         SameQuality(before, after);
         Assert.True(before.Readiness > 0, "前提：徴募の前の即応度が 0");
-        Assert.True(K * after.Readiness < before.Readiness,
+        Assert.True(K * after.Readiness < 0.9 * before.Readiness,
             $"旗 0：徴募の後の Military が前を下回らない（前 {before.Readiness:G6}・後 {K}×{after.Readiness:G6}）＝消耗品を買っていない盤面の疑い");
     }
 
