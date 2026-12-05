@@ -1,0 +1,7 @@
+m1647 同じ種を 3 回（種 1・200 四半期・計器あり 9 国・口 1・台本 scripts/instruments/c194pd/fp3.sh・ビルド 9e2a3cc23）
+報告の sha256：
+f6de355bd37bb563fe6d523fed77ec97c88466a1c55128a08bfd4c9414f1af8d
+f6de355bd37bb563fe6d523fed77ec97c88466a1c55128a08bfd4c9414f1af8d
+f6de355bd37bb563fe6d523fed77ec97c88466a1c55128a08bfd4c9414f1af8d
+計器の表（burscan_s・clock_s を除く）138 本の sha256 の一覧：fp1=fp2=fp3（cmp で一致）
+表の一覧の sha256：e75dc987d556bd22847e3cb1ecbf9efdf81c36f610bf5fddc96eb8dc984761b4
