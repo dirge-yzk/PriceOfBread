@@ -33,3 +33,11 @@
    素の 5 種・計器つき 10 種が m1653 と名乗り行を除いて全行一致。計器・表示の台帳には触れない。計算量：推定は変えない（.cost が一致）。
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕 B は回さない。フルスイートは split_suite.sh（SKIPINS=1）を 1 回。
+
+[追記 実装の形との一致（結果の前・腕は無い）]
+ T7 の分岐の条件は〈Key とは別の欄〉でなく、〈法の表の 2 欄以上の法で EnumType を持ち、key がその Fields に入り、NationPolicy の欄 key の型が EnumType と同じ〉。
+   理由：社会保障の法は Key＝SocialSecurityLaw と目標の欄 SocialSecurityTarget の 2 欄で、enum の欄が Key 自身だった（Key と別の欄の条件では効かない＝最初の試験が赤で分かった）。
+   今この条件に当たる法は社会保障だけ（阿片は EnumType なし・他は 1 欄）。1 欄の法の enum の欄は今までの反射の道のまま。
+[突然変異の結果（紙でなく実測・使い捨ての木で戻して確認済み）]
+ μ1 Model.cs に [System.NonSerialized] を戻す→頭数の控えは往復で保たれる 試験が赤（Expected [..25..] / Actual [..0..]）。往復の直後の等しさの Assert で赤＝StateDiff の Assert の手前。
+ μ2 PlayHarness の分岐を if (false && ...) に→SocialSecurityLaw 読み替えの試験が赤（SocialSecurityTarget 期待 1/3・実際 0）。
