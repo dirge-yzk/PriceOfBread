@@ -106,7 +106,7 @@ public class SettlePrepParallelTests
         {
             var rnd = new Random(1643);
             int boards = 0, cellsChanged = 0;
-            foreach (int n in new[] { 1, 2, 7, 37, 130 })
+            for (int n = 1; n < 200; n = n * 3 + 1)   // 1・4・13・40・121
                 for (int rep = 0; rep < 6; rep++)
                 {
                     var tab0 = new double[n * n]; var st0 = new byte[n * n];
@@ -118,7 +118,7 @@ public class SettlePrepParallelTests
                     foreach (int a in chg) for (int j = 0; j < n; j++) { tabE[a * n + j] = -1.0; tabE[j * n + a] = -1.0; }
                     foreach (int a in geo) for (int j = 0; j < n; j++) { stE[a * n + j] = 0; stE[j * n + a] = 0; }
                     for (int x = 0; x < n * n; x++) if (tabE[x] != tab0[x] || stE[x] != st0[x]) cellsChanged++;
-                    foreach (int mode in new[] { 0, 1, 2, 3 })
+                    for (int mode = 0; mode < 4; mode++)
                     {
                         InternationalMarket.PrepMode = mode;
                         var tab = (double[])tab0.Clone(); var st = (byte[])st0.Clone(); var tabR = (double[])tab0.Clone();
