@@ -195,16 +195,16 @@ public sealed class Megaproject
 }
 
 /// <summary>外交ログ（年表）。Enabled=false（バッチ自己対戦の lean モード）では Add が何もしない＝並列試合の割当/保持を削減。
-/// 開戦数の集計は Diplomacy.WarsStarted カウンタが担う（Validation はログを走査しない）。UI/単発 selfplay は既定 true＝従来どおり。</summary>
+/// 開戦数の集計は Diplomacy.WarsStarted カウンタが担う（Validation はログを走査しない）。UI/単発 selfplay は既定 true＝従来どおり。行は型つきの記録（<see cref="EventRecord"/>・(1635)）で、this[i] はその文。</summary>
 public sealed partial class EventLog : IReadOnlyList<string>
 {
-    private readonly List<string> _items = [];
+    private readonly List<EventRecord> _records = [];
     public bool Enabled = true;
-    public void Add(string line) { if (Enabled) _items.Add(line); }
-    public int Count => _items.Count;
-    public string this[int index] => _items[index];
-    public IEnumerator<string> GetEnumerator() => _items.GetEnumerator();
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => _items.GetEnumerator();
+    public void Add(string line) { if (Enabled) _records.Add(EventRecord.Plain(line)); }
+    public int Count => _records.Count;
+    public string this[int index] => _records[index].Text;
+    public IEnumerator<string> GetEnumerator() { foreach (var r in _records) yield return r.Text; }
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
 /// <summary>
