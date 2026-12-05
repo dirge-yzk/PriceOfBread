@@ -1,0 +1,13 @@
+m1631 記録（c190pc・(1631)・恒等の線・書いたモデル Claude Opus 5.5）
+作ったフォルダ：D:/PoB_work/wt_c190pc（worktree）・D:/PoB_work/c190pc_work（ex＝探り1・full＝探り2・probe＝包み Z の木・mut＝突然変異の木・A＝68d3d03dd の写し・race・wall・suite・各 art・scr＝台本）・D:/PoB_work/c190pc_art（B のビルド）。
+消した物（コード）：なし。残した物：〔履歴 MultiNationSim.cs#71〕〔#73〕の印（同じ行・字だけ今の形に）・Simulation.cs:1439 の注（今の形に直した）。
+足した物：MultiNationSim.cs:655（日次を DispatchHeavyFirst へ）・:664（CloseAll）・:1663〜1703（CloseMode・ParallelCloseCount・_costDaily／_costClose〔NonSerialized・初期化子なし〕・DispatchHeavyFirst・CloseParallelToday・CloseAll）。
+  InstrumentsSatNeeds.cs:45・:72（入れ物を替えずに Array.Clear＝根 R1）。PriceOfBread.Tests/CloseParallelTests.cs（P1・種 1・2＝2 本）。
+増えた行 144・減った行 7（SimCore と Tests）。テストの数 3471→3473（+2）＋FullLength 7（変わらず）。計器の列と表：足さない。
+試験の結果：先端の木 1a5a9feb3 で split_suite.sh（SKIPINS=1・SKIPSCAN=0）：㉘ 走査の番人 286 本 失敗 0・Tests 3243＋Tests.Ui 230＝3473（list-tests と一致・欠け 0）合格 3471 失敗 0 スキップ 2（前からの 2 本）・FullLength 7 合格・savetest OK（最大相対差 0）・leakhunt 完走（保存則違反なし）＝suite.txt。
+突然変異：μ0・μ1・μ1b・μ2・μ3 の全てで P1 が赤・μなしで緑＝mutation.txt（予言の外れ 1：μ3 の最初の門は並列だった）。
+競り合い：口 1 を 3 回と口 0 を 1 回＝報告と 138 表（burscan・clock を除く）の指紋が全て一致＝race.txt。
+壁時計：1 種 61.1→48.5 秒（−20.6%）・素の 5 種 261.4→212.3 秒（−18.8%）＝既定は〈常に並列〉＝wall.txt。計器つき（全ての国・1 種・200 四半期・突然変異の試験と同時）：並列 115 秒・逐次 150 秒。
+腕の枠で待った時間：0（batch.sh の腕は回さない）。前面の待ち（waitmark）約 23 回・覗き 3 回・hook に止められた回数 0。
+生のパス（合流の判断まで残す・大きい ins は inshash だけ残して消す）：D:/PoB_work/c190pc_work/full（探り2・2 種×4 口）・race・wall・mut_*.txt・mut_*.trx（trx は .gitignore の対象＝コミットしない）。
+合流への申し送り：腕 Z は POB_PARCLOSE=1（既定も 1）で並列の道を通る。宣言は --tests-delta 2 だけ。.cost の件数の行は変わらない（国の中の計算は同じ）。

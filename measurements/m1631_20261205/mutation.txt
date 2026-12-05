@@ -1,0 +1,135 @@
+# m1631 突然変異（使い捨ての木 D:/PoB_work/c190pc_work/mut＝1a5a9feb3 の写し・ZMUT で 1 つ選ぶ・同じビルド）。CloseParallelTests（P1・種 1・2）だけを回した。trx は D:/PoB_work/c190pc_work/mut_*.trx（.gitignore で trx は載せない）。
+# 予言（事前登録 [3]）と結果。P1 は 並列→逆順の並列→逆の国の順の逐次 の順に比べ、最初の不一致で止まる＝下の〈赤の門〉は最初に落ちた比べ。
+ZMUT=none rc=0 成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 1 m 50 s - PriceOfBread.Tests.dll (net10.0)
+ZMUT=0 rc=1 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 1 m 50 s - PriceOfBread.Tests.dll (net10.0)
+ZMUT=1 rc=1 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 1 m 50 s - PriceOfBread.Tests.dll (net10.0)
+ZMUT=1b rc=1 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 1 m 45 s - PriceOfBread.Tests.dll (net10.0)
+ZMUT=2 rc=1 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 1 m 42 s - PriceOfBread.Tests.dll (net10.0)
+ZMUT=3 rc=1 失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 1 m 39 s - PriceOfBread.Tests.dll (net10.0)
+μなし：緑（対照）。
+μ0 R1 の直しを外す：赤（並列・satneeds_s1・s2）＝予言どおり（並列で赤）。
+μ1 計器の行を共有の列へ直接足す（pxmonth_s）：赤（並列・pxmonth_s1・s2）＝予言どおり（最初の門は並列）。
+μ1b 出来事の記録を溜めずに直接書く：赤（並列・セーブの全バイト＝Diplomacy.Log はセーブに載る）＝締めの中の記録が 2 国以上の四半期があった（予言の〈緑なら名乗る〉に当たらない）。
+μ2 書き出しを終わった国の順に（FlushLog と計器の四半期の書き出し）：赤（並列・セーブの全バイト）＝予言どおり。
+μ3 締めの中で共有の和を直接足す（RebelArmsSpent へ）：赤（並列・セーブの全バイト）。予言は〈逆順の並列と逆順の逐次で赤〉＝最初の門は並列だった（予言の外れ＝並列の配る順が番号の順でないため並列でも和の順が変わる・門の向きは同じ）。
+--- ZMUT=none の失敗の文
+--- ZMUT=0 の失敗の文
+   並列：計器の表が違う 1 本：satneeds_s2.tsv
+   並列：計器の表が違う 1 本：satneeds_s1.tsv
+--- ZMUT=1 の失敗の文
+   並列：計器の表が違う 1 本：pxmonth_s2.tsv
+   並列：計器の表が違う 1 本：pxmonth_s1.tsv
+--- ZMUT=1b の失敗の文
+   並列：セーブの全バイトが違う
+   並列：セーブの全バイトが違う
+--- ZMUT=2 の失敗の文
+   並列：セーブの全バイトが違う
+   並列：セーブの全バイトが違う
+--- ZMUT=3 の失敗の文
+   並列：セーブの全バイトが違う
+   並列：セーブの全バイトが違う
+# 変えた行の差分（wt との差・ZMut.cs は新しいファイル）
+--- /d/PoB_work/wt_c190pc/PriceOfBread.SimCore/Instruments/InstrumentsSatNeeds.cs	2026-12-05 09:05:34.988690700 +0900
++++ PriceOfBread.SimCore/Instruments/InstrumentsSatNeeds.cs	2026-12-05 09:35:00.372484400 +0900
+@@ -69,7 +69,7 @@
+             sb.Append('\t').Append(tAll > 1e-9 ? FR(mAll / tAll) : "nan");
+             sb.Append('\t').Append(FR(a.Want[1]));   // (1214) 嗜好品の欲しい量（末尾の列）
+             sk.W.WriteLine(sb.ToString());
+-            System.Array.Clear(a.Met); System.Array.Clear(a.Total); System.Array.Clear(a.Want);   // (1631) 入れ物を替えずに 0 へ＝他の糸の ThreadStatic の写し（satNeedsLastAcc）が古い入れ物へ足さない
++            if (ZMut.K == "0") SatNeedsAccs.AddOrUpdate(w, new SatNeedsAcc()); else { System.Array.Clear(a.Met); System.Array.Clear(a.Total); System.Array.Clear(a.Want); }   // (1631) 入れ物を替えずに 0 へ＝他の糸の ThreadStatic の写し（satNeedsLastAcc）が古い入れ物へ足さない
+         }
+         satNeedsLastW = null; satNeedsLastAcc = null;
+     }
+--- /d/PoB_work/wt_c190pc/PriceOfBread.SimCore/Instruments/Instruments.cs	2026-12-05 08:56:00.691626800 +0900
++++ PriceOfBread.SimCore/Instruments/Instruments.cs	2026-12-05 09:36:04.136469600 +0900
+@@ -1474,7 +1474,7 @@
+         for (int c = 0; c < PxCols(w); c++) C("earnedPerMonthClass" + PxI(c), earn[c]);
+         for (int c = 0; c < PxCols(w); c++) C("paidPerMonthClass" + PxI(c), paid[c]);
+         st.PxMonthHdr ??= string.Join('\t', cols.Select(x => x.Name));
+-        st.PxMonthRows.Add(string.Join('\t', cols.Select(x => x.Value)));
++        if (ZMut.K == "1") { lock (ZMut.PxShared) ZMut.PxShared.Add(string.Join('\t', cols.Select(x => x.Value))); } else st.PxMonthRows.Add(string.Join('\t', cols.Select(x => x.Value)));
+     }
+ 
+     /// <summary>
+@@ -1535,6 +1535,7 @@
+     /// </summary>
+     static void FlushPx(Sink sk, ulong seed, WState st)
+     {
++        if (ZMut.K == "1" && ZMut.PxShared.Count > 0 && st.PxMonthHdr is not null) { st.PxMonthRows.AddRange(ZMut.PxShared); ZMut.PxShared.Clear(); }
+         if (st.PxGoodsRows.Count > 0)
+         {
+             sk.PxGoods ??= Open("pxgoods", seed);
+@@ -1607,7 +1608,7 @@
+         string time = "q" + q.ToString(System.Globalization.CultureInfo.InvariantCulture);
+         for (int i = 0; i < sim.Nations.Count; i++)
+         {
+-            var w = sim.Nations[i].World; var st = S(w);
++            var w = sim.Nations[ZMut.Order(i, sim.Nations.Count)].World; var st = S(w);
+             bool picked = IsPicked(w, st);
+             if (st.Rows.Count > 0)
+             {
+--- /d/PoB_work/wt_c190pc/PriceOfBread.SimCore/World.cs	2026-12-05 08:56:00.733330100 +0900
++++ PriceOfBread.SimCore/World.cs	2026-12-05 09:36:04.022915500 +0900
+@@ -1086,7 +1086,7 @@
+     public double[] SpreadReach = new double[Discovery.SpreadRows.Length];
+     public int RumpLowQuarters;
+     public double PendingForeignBorrow;   // ★§1-4（Fiscal.cs の借入で外国の資本家の取り分があるときだけ書かれる）：今四半期の対外借入元本＝四半期末に他国資本家から対称控除される待ち行列
+-    public void LogAdd(string s) => PendingLog.Add(s);
++    public void LogAdd(string s) { if (ZMut.K == "1b" && Diplomacy is { } zd) { lock (zd.Log) zd.Log.Add(s); } else PendingLog.Add(s); }
+     public void FlushLog()
+     {
+         if (PendingLog.Count == 0) return;
+--- /d/PoB_work/wt_c190pc/PriceOfBread.SimCore/MultiNationSim.cs	2026-12-05 09:33:12.580359000 +0900
++++ PriceOfBread.SimCore/MultiNationSim.cs	2026-12-05 09:36:16.918569300 +0900
+@@ -661,10 +661,10 @@
+         List<World>? splitWorlds = null;   // (1230) 文化の分断 f の表（世界で 1 枚）＝四半期の末の締め（QuarterEnd の思想の更新）の直前に盤面から作り、締めの直後に消す
+         if (Calendar.IsQuarterEndDay(_dayInQuarter)) { var ws = Nations.ConvertAll(n => n.World); if (Ideologies.BuildCultureSplit(ws)) splitWorlds = ws; }
+         long tClose = StageTimer.Begin();
+-        CloseAll(par);   // (1631) A1：月末の締めは国ごとに並列（国をまたいで書かない・計器の行と記録は国ごとに溜めて国の順に書き出す＝事前登録 m1631）
++        ZMut.SharedSum = 0; CloseAll(par);   // (1631) A1：月末の締めは国ごとに並列（国をまたいで書かない・計器の行と記録は国ごとに溜めて国の順に書き出す＝事前登録 m1631）
+         StageTimer.End(StageTimer.Close, tClose);
+         if (splitWorlds is not null) Ideologies.ClearCultureSplit(splitWorlds);
+-        foreach (var sim in Nations) sim.World.FlushLog();      // 国順フラッシュ＝共有ログの順序を旧・直接書きと一致させる
++        for (int zi = 0; zi < Nations.Count; zi++) Nations[ZMut.Order(zi, Nations.Count)].World.FlushLog();      // 国順フラッシュ＝共有ログの順序を旧・直接書きと一致させる
+         if (TimeOn) System.Threading.Interlocked.Add(ref TicksNations, System.Diagnostics.Stopwatch.GetTimestamp() - t0);
+ 
+         bool quarterDone = Calendar.IsQuarterEndDay(_dayInQuarter);
+@@ -1682,7 +1682,7 @@
+             : Nations[b].World.Regions.Count != Nations[a].World.Regions.Count ? Nations[b].World.Regions.Count.CompareTo(Nations[a].World.Regions.Count) : a.CompareTo(b));
+         if (reverse) Array.Reverse(order);
+         var part = System.Collections.Concurrent.Partitioner.Create(order, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering);
+-        System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(Nations[i]); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; });
++        System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(Nations[i]); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; ZMut.Finish.Enqueue(i); });
+     }
+ 
+     /// <summary>(1631) 今日の締めを国ごとに並列にするか：月末の日（月末でない日の締めは日を進めるだけ）・口が 1 か 2・日次の並列の条件 <paramref name="par"/>・
+@@ -1697,7 +1697,7 @@
+     /// <summary>(1631) 締めを口のとおりに回す（並列・逆順の逐次・番号順の逐次）。並列でも計器の行と出来事の記録は国ごとに溜まり、締めの後に国の順で書き出す。</summary>
+     private void CloseAll(bool par)
+     {
+-        if (CloseParallelToday(par)) { DispatchHeavyFirst(ref _costClose, reverse: CloseMode == 2, s => s.StepDayClose()); System.Threading.Interlocked.Increment(ref ParallelCloseCount); }
++        if (CloseParallelToday(par)) { ZMut.Finish.Clear(); DispatchHeavyFirst(ref _costClose, reverse: CloseMode == 2, s => s.StepDayClose()); ZMut.LastFinish = [.. ZMut.Finish]; System.Threading.Interlocked.Increment(ref ParallelCloseCount); }
+         else if (CloseMode == 3) for (int i = Nations.Count - 1; i >= 0; i--) Nations[i].StepDayClose();
+         else foreach (var sim in Nations) sim.StepDayClose();
+     }
+--- /d/PoB_work/wt_c190pc/PriceOfBread.SimCore/Simulation.cs	2026-12-05 09:29:27.425674500 +0900
++++ PriceOfBread.SimCore/Simulation.cs	2026-12-05 09:36:04.150233700 +0900
+@@ -1439,6 +1439,7 @@
+     /// <summary>締め境界（月次決算・四半期末）。多国では MultiNationSim.CloseAll が月末に国ごとに並列で呼ぶ（(1631)・国をまたいで書かない＝出来事の記録は World.LogAdd で国ごとに溜め、締めの後に国の順で FlushLog）。</summary>
+     public bool StepDayClose()
+     {
++        if (ZMut.K == "3" && Calendar.IsMonthEndDay(_dayInQuarter)) { ZMut.SharedSum += World.TotalPopulation; World.RebelArmsSpent += ZMut.SharedSum * 1e-12; }
+         if (Calendar.IsMonthEndDay(_dayInQuarter)) { long tMs = StageTimer.Begin(); MonthSettle(); StageTimer.End(StageTimer.MonthSettle, tMs); }   // 月次：クリアリング・賃金/地代/税・労働再配分・移民・外交・人口
+ 
+         bool quarterDone = Calendar.IsQuarterEndDay(_dayInQuarter);
+namespace PriceOfBread.SimCore;
+// 使い捨ての突然変異の口（c190pc・コミットしない）：環境変数 ZMUT で 1 つ選ぶ。
+internal static class ZMut
+{
+    internal static readonly string K = System.Environment.GetEnvironmentVariable("ZMUT") ?? "";
+    internal static readonly System.Collections.Generic.List<string> PxShared = new();
+    internal static int[] LastFinish = [];
+    internal static readonly System.Collections.Concurrent.ConcurrentQueue<int> Finish = new();
+    internal static double SharedSum;
+    internal static int Order(int i, int n) => K == "2" && LastFinish.Length == n ? LastFinish[i] : i;
+}
