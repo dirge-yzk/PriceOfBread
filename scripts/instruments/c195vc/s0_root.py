@@ -5,6 +5,8 @@
 #   装備の新の読み（分母を平時の必要へ）は armsfill_s の 9 国だけ計算できる：warMult＝ammoWant÷ammoTarget（弾薬は摩耗 1＝目標＝平時の必要）。
 #   耐久品の寄与は want×held÷target＝新は ÷warMult・消耗品は got のまま。other の財は耐久か消耗かが表に無い＝両端を出す。
 import os, sys, math
+sys.stdout.reconfigure(newline='
+')   # 出力を LF に（Windows の文字モードの CRLF を避ける）
 a = sys.argv[1:] + [None] * 8
 bi, pv = a[0], a[1]; s0 = int(a[2] or 1); ns = int(a[3] or 5); spm = float(a[4] or 69.25); R = float(a[5] or 3); FL = float(a[6] or 0.05); K = float(a[7] or 2)
 def rd(p):
