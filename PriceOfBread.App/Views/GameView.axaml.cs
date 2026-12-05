@@ -173,7 +173,7 @@ public partial class GameView : UserControl
             e.Handled = true;
         }
         // ページのキー（作者の指示 2026-10-23「QWERASDFZXCV の優先度で、順に埋める」・2026-11-04「生産は Tab・財価格が Q・地図のキーは無い」・2026-11-11「窓の開閉」）：
-        // 割り当ては本体の PageKeys が持つ（2026-12-06：1 価格・2 貿易・3 収支・4 金融・Q POP・E 法律・R 政権・F 外交・Z 発見。W・A・S・D は地図のカメラ）。
+        // 割り当ては本体の PageKeys が持つ（2026-12-06：1 価格・2 貿易・3 収支・4 金融・Q POP・E 州の一覧・R 法律・F 政権・Z 外交・X 発見・空きは C・V。W・A・S・D は地図のカメラ）。
         // 浮かぶ窓の開閉の切り替え（開いていれば閉じ・閉じていれば開いて前へ）。空きのキーは何もしない。Tab（背景の生産と地図の切り替え）は上で処理する。
         else if (letter is { } ch && SlotInfo.OfKey(ch) is { } slot) { vm.OpenSlotCommand.Execute(slot); e.Handled = true; }
         else if (isPriorityKey) e.Handled = true;   // 空きのキー＝何も開かない（押下だけ握る）
