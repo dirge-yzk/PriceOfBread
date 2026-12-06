@@ -86,7 +86,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double LivingRefSpeed = 0.03;              // 参照点が今の生活水準へ寄る四半期速度（半減期≒6年＝「暮らしの慣れ」）
     public FractionPerQuarter MilitancySpeed = FractionPerQuarter.FromQuarter(0.30);              // 闘争度（ストック）の追従速度σ＝半減期5.8か月
     public int ElectionIntervalQuarters = 16;         // 議会選挙の間隔（四半期）
-    public double ParliamentSeatsWithoutGap = 1;      // 1＝開院の条件を思想の有無へ（空席の四半期を閉じる）・0＝選挙の後 1 四半期から開院
     public Share PartyDominanceThreshold = new(0.6);      // 一党支配と見なす議席シェアの閾値（これ超で多元性が崩れ始める）
     public double DominanceLegitimacyErosion = 0.05;  // 一党支配が正統性を削る強さ（支配＝多元的正統性の喪失→権威主義へ漂流）
     public double DominanceInstabilitySatisfaction = 0.43;   // 大衆の満足度がこれ未満の時だけ一党支配が正統性を削る
