@@ -1,0 +1,53 @@
+(1680) 合流（波201）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 4ce6a5d02（origin/main・fetch で確かめた）。入れる線：恒等 c201tm 830380af4 (1679)・恒等 c201fc 4205ce3f8 (1677)・恒等（並列）c201pu d6094b7e1 (1678)・挙動 c201cd ca6195e90 (1676・旗なし・A058 束 5・3 回の規則の 1 回目)。
+挙動は 1 本（上書き 9・作者のセッションの段 ⑦）。基線は m1675（M 216.5・S11 218.7・素 216.6・NG 88・テスト 3640＋FullLength 7）。
+
+[1] merge の順と衝突（git merge-tree で 4 本の 6 組を確かめた＝衝突 0）
+- 予言 → tm → fc → pu（＝腕 Z の木・cd を入れない）→ cd（旗なし）。
+- 同じファイルを触るが衝突しない：docs/機能の台帳.md（fc S04-21・S04-28／cd §2e-1・S23-H010・S23-H015）・RetiredNameRosterTests.cs（fc は DeletedFc1677 を足す／cd は Military.cs の WarExhaustion の行を消す）。他のファイルは 1 本の線だけ。
+- 消す名（★(773)）：fc の 7 旗（StapleLedgerSum・HarvestShortfallToMarket・RecipeCostFollowsProductivity・ClearingIdleThrottledScan・ClearingIdlePotentialReweight・LordReligionStake・LordIntermediaryStake）・pu の ForEachPair の引数 c・cd の 5 欄の SimCore の読み手（欄は残る）。
+  他の線の枝の足した行に 0 件（git diff の + 行を grep）。
+- 段 ⑧：fc の束は 7 本（DiscoveryCarrierDownstream は線が外した）。RetiredNameRosterTests の DeletedFc1677 と flag_life.tsv の消えた 7 行が同じ 7 本・DiscoveryCarrierDownstream は flag_life.tsv に残る＝合う。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗は束に無い。
+- App・Display・EventRecord.cs は 4 本とも 0 行。Runner は tm の PlayHarness.cs・PlayFacts.cs だけ（段 ⑥・tm に許された所・PlayFacts.cs の :198〜:201 は名指した行の外＝反証役 tm の v の低）。
+- 署名：4 本とも全てのコミットに Co-Authored-By の行あり（tm 5・fc 7＝Sonnet 5.5／pu 4・cd 7＝Opus 5.5）。件名と本文に〈証明〉の字 0。
+- 並列の線 pu：同じ種を 3 回回した指紋の一致あり（measurements/m1678_20261207/repcmp.txt＝新のビルド B1〜B3・種 1・200 四半期・POB_PARDIP 1 が旧の A1 と全行一致）＝外さない。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3640（Tests 3399・Tests.Ui 241）・tm +2（Tests.Ui）・fc −2（Tests）・pu +1（Tests）・cd +6（Tests）＝合わせた木 3647（Tests 3404・Tests.Ui 243）。腕 Z の木 3641（--tests-delta 1）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3647 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- WriterRatchetTests：cd の線のフルスイートで緑（写し無し）＝tm・fc・pu は軌道を変えない恒等＝cd 単独の木と同じ軌道＝緑の予言。赤なら合わせた木で取り直す（★(749)）。
+- 機構の試験：cd の ConscriptDepthRemovalTests 6 本と書き換えた試験・fc の移した番人・pu の P6・tm の 2 本と T19＝全て緑の予言。
+- 時間 24〜40 分（線の実測 tm 約 38 分・fc 約 36 分・pu 約 30 分・cd 約 24 分・(1675) の ⓪ は 30.9 分）。29 分を超えたら数える（(1675) が 1 回目＝2 波続けて超えたら絞った試験を先の形へ戻す）。
+- 赤が出たら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak --ng・木＝予言＋tm＋fc＋pu）
+- 宣言：--tests-delta 1（tm +2・fc −2・pu +1）・--cost-allow 主食の台帳と配り直し。他の宣言なし（--grown-ok・--added-tables・--rows-grown-ok なし）。cd（+6）は腕 Z の外。
+- **--cost-allow は事前登録の外の宣言（合流が足した・先頭に名乗る）**：fc は MultiNationSim.cs:1766 の CostLedger.Names の文字列から旗名を消した＝.cost の件数の行の鍵が変わる（反証役 fc の v の高）。
+  名を変えただけなら件数は同じ＝合流は腕 Z の後、素の 5 種と計器つき 10 種の .cost で〈新の名の行の件数・係数・秒〉が〈基準の旧の名の行〉と同じ字かを台本で確かめる（m1680/costrow.py）。違えば恒等でない＝fc を外す。
+- 判定の予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1675 と名乗り行を除いて全行一致・.cost は例外 1 本のほか件数の行と推定（216.6・216.5 秒）が一致・計器の全表＝既知の揺れのほかバイト一致・NG 88 件 新 0・外 0。
+- [CallerLineNumber] の鍵：tm は SimCore 0 行・pu は鍵の口の後ろ（Diplomacy.cs :3320 より後・鍵の口 :400・:416）＝ずれ 0。fc は EconomyStep.cs・Simulation.cs・InstrumentsFd.cs の行が減る＝鍵が動く表は既知の揺れの内（fc の事前登録）。
+- 不一致なら台本の〈合流の腕の順〉②（M と S11 を捨て、式や順を組み替えた恒等の線を外した木で 1 回だけ起こし直す・2 回目も不一致なら入れる線 0・基線 m1675 のまま）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（cd は旗なし）
+- 起こす順（作者のセッションの段 ②）：⓪ → 腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時。
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。
+  1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続き・国の数の跳ねは記録の先頭に書いて採る。門は単体の機構の試験（⓪）と止める線だけ。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 208〜232 秒（基準 M 216.5・S11 218.7・素 216.6・cd の割り当て 0 秒〔上限 0.1〕＝軌道で ±8 秒）。
+- 軌道：cd は戦時の徴募の目標を全ての戦争で変える＝成績表の行は大半が変わる（100 行以上／約 180）。
+- cd の読み（記録・paper_cd.py＝腕の生と基準の生の両方・read_m1680.sh）：[P0] 皆兵の行の lawFactorRatio は全て 1.0（2.5 の行 0）・[P1] (a) の皆兵の器で止まる割合 0.15〜0.30（基線 0.235）・
+  [P2] 兵÷人口の中央の皆兵と選抜の差が基線（M 0.67pt・S11 0.73pt）より縮む（0.3pt 以下〈推〉）・[P3] 列強の最大は 0.07〜0.11 から下がる（総動員の頂＝人口の約 6.2%〈推〉）・[P5] 中央は 4% を超えない〈推〉・[P4] 戦争の数の向きは予言しない。
+- 合わせて（記録）：NG 70〜120・空洞化 1/10 未満 0〜3（件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く）・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜3 区間・ハーネス不合格 10/10・英の国債の不履行 M 0〜2/10・S11 0〜2/10（基準 M 0・S11 0）・
+  同じ名の建ち直し（rebirth.py）と国の数（natcount.py）を基線と並べる（基線 M 86・S11 12＝M の種 4 の輪が残るかは予言しない）。
+
+[6] 新しい基線（cd を採った時）m1680：INSRAW＝D:/PoB_work/keep_1680/base_ins（M の全表）・a11＝E:/PoB_work/keep_1680/a11（S11 の 107 表）・n1 は E:/PoB_work/keep_1671/n1 のまま（読み手の K は keep_1671）。
+  空き（df）D: 約 88GB・E: 約 82GB。腕 Z（約 34GB・判定の後に消す）と M（約 33GB＝keep_1680 へ移す）・S11（約 20GB）＝終わりに D: 約 55GB・E: 約 60GB の予言＝D: は次の合流の床（68GB）に届かない
+  ＝新しい keep の keepsum を確かめた後、段 ② のとおり D:/PoB_work/keep_1671/base_ins（33GB・古い基線の生）だけを消す（E:/PoB_work/keep_1671/n1 と a11・keep_1550_rej・keep_1675 は消さない）。E: は床に届く＝消さない。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 〈高〉：fc の v の高 1（.cost の行の名）＝上の [4] の宣言と件数の確かめで晴らす（線のコードは直さない）。確かめが落ちたら fc を外す。他の線の高は 0。
+- 〈中〉：fc の v の中（ClearingThrottleScanTests の〈両端の和が N 倍〉の Assert が消え、〈重みを買い手側だけにする〉突然変異が緑のはず）＝試験の穴で設計の欠陥ではない・恒等の判定に効かない＝fc は外さない・〈次の波〉に番号つきの行として起票（両端の Assert を戻す・突然変異で赤）。
+  cd の pv の中 1（App の表示が旧の式＝皆兵の国で約 2.5 倍）＝App は 0 行の回＝5-9 の行に 5 欄の名と表示がずれる期間を書く。
+  cd の pv の中 2（戦時の深さが総動員と軍事費の段だけ＝限定戦争の兵の割合）＝線が注を直し [P5] を足した・設計の問題として〈次の波〉に番号つきの行で起票（M と S11 の [P5] と史実の分母を並べて読む）。
+- tm・pu：中なし（低だけ＝記録）。cd の v・v2：低だけ（記録）。
