@@ -38,7 +38,6 @@ LordReligionStake	1	旗	99	101	01701aca8 (1048)
 LordIntermediaryStake	1	旗	99	101	01701aca8 (1048)
 LandTaxPhiMove	0	器	-	-	-
 PopDebtDriven	0	器	-	-	-
-PopDebtLossShare	0	重み	-	-	-
 DebtRepayFrac	0	重み	-	-	-
 DebtRuinRatio	0	重み	-	-	-
 HouseholdCreditMonths	0	重み	-	-	-

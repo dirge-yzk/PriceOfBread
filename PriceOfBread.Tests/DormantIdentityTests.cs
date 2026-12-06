@@ -266,7 +266,7 @@ public class DormantIdentityTests
         // ★D-35 の反射走査が拾った「初期化子なし」の宣言（`public double X;`）＝静的なテキスト検索では見えない4本。
         //   いずれも休眠中の POP個人債務（主フラグ `PopDebtDriven`）の**下位パラメータ**＝主フラグを点火するときに値が入る。
         //   ⚠主フラグではないので休眠表には置かない（休眠表は「これ1本で機構が入り切りする器」の一覧である）。
-        "PopDebtLossShare", "DebtRepayFrac", "DebtRuinRatio",
+        "DebtRepayFrac", "DebtRuinRatio",
         "HouseholdCreditMonths",
         "AiDevelopmentalSubsidy",   // AiMobilization は 2026-09-20 に係数ごと削除（段の点火で総動員のAI分岐が常時 live）・AiCrisisBorrow は 2026-09-28 に係数ごと削除（借入の自動化で予約の列が消えた）
         // BondRateDebtQuad は 2026-09-29 に係数ごと削除（国債の金利を史実から出し直した＝債務の二次項は英の債務比2.5 の史実と合わない）
