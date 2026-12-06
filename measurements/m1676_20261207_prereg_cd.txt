@@ -1,0 +1,139 @@
+(1676) c201cd 事前登録：A058 束 5 徴兵の深さの倍率を消す（深さの重み 3 本・床・皆兵の法の倍率を Military.Step の式から外す）
+挙動の線・旗なし（削除の線）・3 回の規則の 1 回目・〈AI の推奨・確認待ち〉。枝 c201cd（4ce6a5d02 から）・worktree D:/PoB_work/wt_c201cd・作業 D:/PoB_work/c201cd_work。
+書いたモデル：Claude Opus 5.5。基準 m1675（M 216.5・S11 218.7・素 216.6 秒・上限 248.5・NG 88・テスト 3640＋FullLength 7）。
+
+[0] 上書きの名乗り（作者 2026-11-16 ⑤）
+- 台帳 §2e-1（docs/機能の台帳.md:598）の〈高〉と 00一覧 §0-2 ★(1078) ② は〈皆兵の倍率 UniversalConscriptionFactor を消す候補から外す＝作者に聞く物〉としていた。
+  ORDER〈波201 の席〉① がこれを上書きし、この線で皆兵の倍率も SimCore の式から消す（作者「全て推奨で」で推奨を採った）。
+- 元の材料：D:/PoB_work/spare_1205/mult_1206/findings.md §2 の順 5〈増幅だけ・深さは総動員のレバーと床だけになる〉・survivors.tsv:36〜:38（ConscriptionEnemyRatioWeight・ConscriptionExhaustionWeight・ConscriptionFrontStep〈生きて効いている〉）・
+  measurements/m1658_20261206_prereg_rc.txt [4]（目標＝max(席, min(器, 割合×法の倍率×母数))）。
+
+[1] 形の区分：入口（戦時の徴募の目標そのもの＝兵を引く前の量）。尾ではない。
+
+[2] 前の形との違い（(ii)）：1 回目。前の形は無い。
+
+[3] §0 の読み（実装の前・紙の台本 scripts/instruments/c201cd/paper_cd.py）
+  出力：measurements/m1676_20261207/s0_paper_M.txt（D:/PoB_work/keep_1675/base_ins 種 1〜10）・s0_paper_S11.txt（E:/PoB_work/keep_1675/a11 種 11〜20）。
+  呼び方：python -I -X utf8 scripts/instruments/c201cd/paper_cd.py <生> <種の起点> <種の終点>（合流は M と S11 にそのまま掛ける）。
+  規則：cur_lo＝今の式の深さ 0（0.02×法の倍率・総動員なら 0.22×法の倍率）・cur_hi＝今の式の深さ 1（0.12×法の倍率・総動員なら 0.22×法の倍率）・
+        (a)＝0.12（総動員なら 0.22）・法の倍率なし・(b)＝0.02（総動員なら 0.22）・法の倍率なし。目標＝max(席, min(器, 割合×母数))。
+  基線 M（戦時・徴兵の法あり・人口 10 千以上の国×四半期：選抜 11,019・皆兵 23,734）
+    目標が器で止まる割合  cur_lo 選抜 0.154・皆兵 0.406 ／ cur_hi 選抜 0.238・皆兵 0.677 ／ (a) 選抜 0.238・皆兵 0.235 ／ (b) 選抜 0.154・皆兵 0.152
+    目標÷人口の中央       cur_lo 選抜 0.73%・皆兵 0.99% ／ cur_hi 選抜 2.03%・皆兵 3.68% ／ (a) 選抜 2.03%・皆兵 2.00% ／ (b) 選抜 0.73%・皆兵 0.80%
+    実際の兵÷人口の中央（戦時）：選抜 1.63%・皆兵 2.30%
+  基線 S11（選抜 11,596・皆兵 23,303）
+    器で止まる割合 (a) 選抜 0.222・皆兵 0.225 ／ (b) 選抜 0.132・皆兵 0.143 ／ cur_hi 皆兵 0.634
+    目標÷人口の中央 (a) 選抜 2.01%・皆兵 2.03% ／ (b) 選抜 0.71%・皆兵 0.84% ／ 実際 選抜 1.58%・皆兵 2.31%
+  選んだ形：(a)〈推奨〉。理由：
+    ① (b) の割合 0.02 は平時の席の上限 MaxSoldierFraction 0.04 より小さい＝目標 max(席, min(器, 0.02×母数)) は常に席（席＝min(器, 0.04×母数) ≥ min(器, 0.02×母数)）。
+       ＝(b) では総動員しない戦争の徴募の目標が平時と同じになり、〈戦時の徴募〉が速さ（ConscriptionRatePerMonth 0.15 と平時 0.08）の差だけになる。戦時の徴募の機構が死ぬ形は採らない。
+    ② (a) では深さの代わりを器（給与と装備を払える数＝WarSeat の min）が持つ：皆兵の行で器で止まる割合は cur_hi 0.677→(a) 0.235（法の倍率 2.5 が器に当たっていた分が消える）。
+       選抜の行は cur_hi と同じ（0.238）＝選抜で今より増えるのは深さが 1 未満だった行だけ。
+  基線の今の形の深さは生から読めない（戦線の数・敵の比・厭戦の列が conscripttgt_s に無い）＝今の目標は cur_lo と cur_hi の間としか言えない（実際の兵÷人口の中央 選抜 1.63%・皆兵 2.30% はその間）。
+
+[3-2] 皆兵と選抜の差が何で残るか（§0 頭の読み 2）
+  消した後の目標の割合の項は選抜と皆兵で同じ（0.12×母数・総動員 0.22×母数）。母数 RegionManpower は男 16〜60 歳で法に依らない（Military.cs:79〜:88・RecruitMen）。残る差：
+  - 引ける年齢の端 DraftAgeHi（Military.cs:282：皆兵 50・選抜 40）＝MoveCohort の 1 回の上限 from.Size×AgeShare(20, draftHi) と、移る層の年齢の形（Pop.Blend の draftLo/Hi）。
+    1 か月の引き＝0.15×(目標−兵) は池の 20〜40 歳の割合より桁で小さい＝上限が効く盤面は稀〈推〉＝兵の数の差はほぼ消え、年齢の形の差が残る。
+  - 法の段そのもの：志願は徴募しない（lawConscripts）・SelfPlay.cs:474〜:477 で総動員なら法を最上段（皆兵の門が開いていれば皆兵）へ上げる＝段の差は総動員の 0.22 と年齢の端だけに効く。
+  - Government の法の門（皆兵の門＝身分の特権が無い時だけ）と兵の手当（徴兵制は選抜と皆兵で同じ手当）。
+  台帳 §2e-1 の〈交戦中の兵÷人口の中央 皆兵 3.33%・選抜 1.24%〉（keep_1069）の数え直し＝m1675 の基線 M で 皆兵 2.30%・選抜 1.63%（S11 2.31%・1.58%）。
+  予言（記録）：M で皆兵の中央は下がり（2.30%→2.0% の近く）、選抜の中央は上がる（1.63%→2.0% の近く）＝両者の差は今の 0.67pt から 0.3pt 以下へ縮む〈推〉。
+
+[4] 形（旗なし・既定の道を書き換える）
+  Military.Step（4ce6a5d02 の :113〜:160）：
+  - :115〜:130 の深さの塊（戦線の数・敵の陸軍の和・厭戦・frontDepth・ratioDepth・depth・床の式）を消す。conscriptFrac＝c.ConscriptionFraction.Value のまま。
+  - :131 の総動員 conscriptFrac＝Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value) は残す（atWar && w.Mobilized）。
+  - :138 MoveToVacantSeats に渡す warFrac＝atWar && lawConscripts ? conscriptFrac : NaN（法の倍率を外す）。
+  - :158 の lawFrac を消し、:159 の WarSeat の割合の項を conscriptFrac * manpower にする。WarSeat・Math.Max の形・足す順は変えない。
+  - 新しい係数・床・上限・状態は 0。旗は置かない。
+  係数の欄（Coefficients.p08_audit_soldiers.cs:79 UniversalConscriptionFactor・:89 ConscriptionFloorFraction・:90〜:92 重み 3 本）：
+  - App が読む（GameViewModel.Politics.cs:717〜:734 の旧の式の写し・GameViewModel.Header.cs:94）＝消すと App が建たない＝欄は残し、注〈(1676) SimCore の読み手 0・App の 5-9 で消す〉を書く。
+  - SimCore・Tests・Runner の読み手は全て外す（SimCore：Military.cs:126・:128・:129・:138・:158・計器 InstrumentsConscriptTgt.cs:64／Tests：ConscriptTargetByEnvelopeTests:73・:79・:116・:149・MilitaryTests:60・WarExitFromCapacityTests:315・:318／Runner：0）。
+  - 例外：UnitTypeTests.cs:219・:556 の ConscriptionFloorFraction の型と往復の番人は残す＝欄が残る間は欄の型とセーブの往復を守る物（読み手ではなく欄の番人）・5-9 で欄と一緒に消す。
+  - scripts：c197rc/paper_rc.py:11 の LAWF 2.5 は (1658) の記録の台本（旧の生を読む）＝持ち物の外・触れない。この線の読み手は c201cd/paper_cd.py（旧の倍率は基線の生の上界と下界を組むためだけに持つ）。c197rc/mutants.py の置き換えの文字は (1658) の記録＝この木では当たらなくなる（読むだけ・記録）。
+  - 廃止の名簿の番人（RetiredNameRosterTests）に名を足さない：欄が SimCore（Coefficients.p08）に残る＝〈SimCore は増減とも赤〉の許可表に宣言の行を足すことになり、名簿の〈廃止した名〉の意味と食い違う。5-9 で欄を消す回に足す。
+  - 00一覧の 5-9 に足す名（合流が写す）：UniversalConscriptionFactor・ConscriptionFloorFraction・ConscriptionExhaustionWeight・ConscriptionFrontStep・ConscriptionEnemyRatioWeight（App の写しを今の式へ寄せた後、欄を消す）。
+  計器 conscripttgt_s（InstrumentsConscriptTgt.cs:64〜:65）：
+  - lawF＝徴兵の法あり（選抜・皆兵）1.0・志願 0.0（皆兵 2.5 を外す）。frac の行（:65）は今も深さを読まない頂＝消した後の実際の割合と同じ＝変えない。
+  - 列の名 lawFactorRatio は残す。出どころの変更：(1676) 以後は皆兵でも 1.0（paper_cd.py の [P0] がこの列で旧と新の生を見分ける）。oldWarTargetK・newWarTargetK は (1658) の〈器の有無〉の旧と新のまま（法の倍率なし）。
+  - 深さの旧の規則を同じ盤面で数える列は足さない（教訓①からの外れ）：深さの入力の読み手を SimCore に残すことになる＝この線が消す物。旧の規則の上界と下界（cur_hi・cur_lo）は paper_cd.py が同じ行から組む。
+
+[5] 式の端と単位（(iii)）
+  - conscriptFrac は Share（0..1）：ConscriptionFraction 0.12・総動員で max(…, 0.22)。負と NaN は入らない（係数の既定・POB_COEF で外から負を渡すと割合の項が負＝WarSeat の Max(席, …) で席に倒れる＝今と同じ）。
+  - manpower 0 の州：割合の項 0＝目標は席（今と同じ）。natManpower 0：器の按分は 0（:159 の三項・今と同じ）。分母を足さない。
+  - 器が NaN か +∞（試験が器を渡さない呼び）：WarSeat の比べ〈器＜割合の項〉で割合の項へ倒れる（今と同じ）。
+  - 単位：割合×母数（千人）＝目標（千人）。法の倍率（無次元）が消えるだけ。
+
+[6] getter の副作用と [CallerLineNumber] の鍵（§0 頭の読み 4）
+  - 消す式が読む物：w.Diplomacy・w.SelfPower（World の欄）・dip.Wars（List の欄）・war.A／B（欄）・Power.LandPower（Military×(1−NavalShare)×ArmySkillMul の式＝純）・Power.WarExhaustion（欄）・c の欄。
+    控えの取り直し・CostLedger の += ・別の控えの書きは 0（(1653) の教訓①）。
+  - Military.cs に [CallerLineNumber] の口（GiveGold・PaySales・Procure・TakeGold）の呼びは 0＝行が減っても計器の表の鍵はずれない（宣言する鍵のずれ 0）。InstrumentsConscriptTgt.cs は行の数を変えない。
+  - route_anchors.tsv の Military.cs の鍵の行（Pop.Blend(… draftHi: draftHi);）は触れない。
+
+[7] 門（作者 2026-11-16 ①：止める線＋史実の桁＋単体の機構の試験）
+  単体の機構の試験（新しいクラス PriceOfBread.Tests/ConscriptDepthRemovalTests.cs・盤面は試験の中で置く・期待は試験が自分で組む＝EstablishmentOf と WarSeat を呼ばない）：
+  ① 戦線の数（戦争 1 本→3 本）・敵の陸軍の比（敵の ArmySkillMul 1→100）・厭戦（0→0.95）を変えても、州ごとの兵（Step の後）がビットで同じ（旧の形で赤）。
+  ② 皆兵と選抜で Step の後の州ごとの兵が同じ（割合の項が同じ・目標の差は 0）＋ Military.DraftAgeHi が 50 と 40（残る差は年齢の端）。旧の形で赤（皆兵 2.5 倍）。
+  ③ 器が割合の項より大きい盤面（1 人の費用を 1e-4 倍）：州ごとの兵＝前＋率×(0.12×母数−前)（相対 1e-9）。器が小さい盤面（軍事費 0.2）：器＜割合の項の州で 兵＝前＋率×(器−前)。旧の形で赤（深さと法の倍率）・器の min を外すと小さい盤面で赤。
+  ④ 総動員：器が大きい盤面で 兵＝前＋率×(0.22×母数−前)。平和（atWar false）：目標は席（前＋平時の率×(席−前)・席＝min(器, 0.04×母数)の按分）。
+  兵を州の母数に比例して置く（前＝0.01×母数）＝MoveToVacantSeats が動かさない盤面（前提の Assert で超過 0 を確かめる）。
+  止める線（合流の M と S11）：破綻・発散・空洞化（[13]）・計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。史実の桁は記録。
+
+[8] 狙いどおり働いたか（観測量・合流の M と S11 で paper_cd.py が読む＝記録）
+  - [P0] 皆兵の行の lawFactorRatio が全て 1.0（旧の 2.5 の行 0）。
+  - [P1] の (a) の行と cur_hi の行の皆兵の〈器で止まる割合〉：M の生では (a) の値が 0.2 前後（基線 0.235・S11 0.225）・cur_hi（法の倍率 2.5 で組んだ値）より明らかに小さい。
+  - [P2] 実際の兵÷人口の中央の皆兵と選抜の差が基線（M 0.67pt・S11 0.73pt）より縮む。外れたら〈働いていない〉を疑い、反証役に読ませる（記録・門ではない）。
+
+[9] 予言（記録だけ・合流の M と S11 で読む）
+  - 兵÷人口の最大（paper_cd.py [P3]・基線 M：清 0.0495・プロイセン 0.1008・イギリス 0.1087・プロイセン 1910 年代 10.08%／S11：清 0.0405）。
+    清（多くの四半期が皆兵〈推〉）は下がる側〈推〉。指示文の〈清 M 0.067・S11 0.066・プロイセン 1910 年代 0.98%〉は m1661 の t18split の数え方の値＝この台本の数え方では上の値（記録）。
+  - 皆兵と選抜の中央（[3-2] の予言）。
+  - 戦争の数（[P4]・基線 M 10,157・S11 10,590）・戦死の和（M 147,154 千人・S11 140,684 千人）：向きは予言しない（選抜の国は兵が増え、皆兵の国は減る＝相殺）。
+  - NG（基準 rd:measurements/ng797_20261103:m797・m1675 は 88 件）・空洞化 1/4 未満の件数・1 四半期 100 倍・国の数と建ち直し（scripts/instruments/m1675/rebirth.py・natcount.py）。
+  - .cost：0 秒の見込み（消す式は国×月に 1 回・戦争の数だけの走査が消える）・上限 0.1 秒。
+
+[10] 突然変異ごとの門の表（㉚・腕の前・使い捨ての木 D:/PoB_work/c201cd_work/mut で確かめて measurements/m1676_20261207/mutants.txt へ）
+  μ0 何もしない実装（4ce6a5d02 の Military.cs のまま）：① 赤・② 赤・③ 赤（大きい盤面）・④ 赤（総動員×皆兵）
+  μ1 法の倍率 2.5 を戻す（:159 と :138 に皆兵なら UniversalConscriptionFactor を掛ける）：② 赤・③ は皆兵の盤面で赤
+  μ2 FrontStep の項を戻す（深さ＝床＋(割合−床)×Clamp01(FrontStep×(戦線−1))）：① 赤
+  μ3 WarSeat の min(器) を外す（:159 の目標＝max(席, 割合×母数)）：③ の器が小さい盤面で赤（既存の ConscriptTargetByEnvelopeTests T1・T6 も赤）
+  全ての突然変異で、少なくとも 1 本が赤であること。緑が残れば同じ線で試験を足す（★(790)）。
+
+[11] ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+  - RetiredNameRosterTests：("WarExhaustion", "SimCore", "Military.cs", 1) の行が 0 になる（:125 の厭戦の読みを消す）＝許可表の行を消す（〈番人を写しただけ〉・行 1 本・Military.cs の WarExhaustion 1→0）。
+    この行の持ち主は fc（足すだけ）と重なる＝合流で解く前提で触る行を報告に書く。
+  - IndustrializationReaderTests の許可表：Military.cs の行なし＝変わらない。`new MoneyStock(` の件数：Military.cs 0＝変わらない。
+  - route_anchors.tsv（scripts/instruments/flow262/）：Military.cs の鍵の行 1 本（Pop.Blend）＝触れない。
+  - WriterRatchetTests の宣言の表：Military.cs の行なし。軌道の件数の行（1 種 40 四半期の覇権の判定ほか）は戦争の軌道が動けば動く＝★(749) の写し（後半のフルスイートで見る）。
+  - DormantIdentityTests:417 の ConscriptionScalesWithWar（別の旗の名）＝触れない。InstrumentsTests・ValueCountRatchetTests・DerivedValueRatchetTests：徴兵の深さの名なし。
+
+[12] 旗 1 の木で旧の規則を固定する番人の grep（㉜・置き換える旧の規則＝深さの 3 項・床・皆兵の倍率）
+  - WarExitFromCapacityTests.cs:328 戦時の徴兵の深さは旗1で厭戦を読まない（旗 0 で厭戦が深さを上げる＝旧の規則の番人）→ 新の規則の試験へ書き換える：両方の旗で厭戦が兵の増えを変えない（WarExitFromCapacity の旗に依らない）。:315 の重みの置き換えと :318 の前提の法の倍率を外す。
+  - ConscriptTargetByEnvelopeTests.cs:73 WarFracLow＝0.22×2.5 → 0.22（MobilizationConscriptFrac）・:79 前提・:116 lawF・:149 top（法の倍率を外す）＝前提の量の書き換え（Assert の文と閾値は変えない）。T1・T3・T5 の前提〈旧の規則なら器を超える州〉が 0.22 で成り立つかは試験で確かめる（成り立たなければ ★(826) ② の型で盤面の軍事費を下げ、追記で名乗る）。
+  - MilitaryTests.cs:60〜:61 選抜以上の徴兵制は総動員で徴兵が深まる：前提の法の倍率を外す。
+  - NationalConsciousnessRemovedTests T2_戦時の徴兵は旧の重み0の値と同じ：戦争の無い atWar の盤面＝旧の深さ 0→割合 0.02→総動員で 0.22（選抜）＝新でも 0.22＝値は変わらない見込み（変われば ★(764) の値の写し）。
+  - UnitTypeTests:219・:556：欄の型と往復の番人＝残す（[4]）。
+  一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを調べて同じ線で直す。
+
+[13] 空洞化の判定の基準（結果を見る前に固定）：ピークの 1/10 未満・例外の規則 A2（scripts/instruments/hol/an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満）以外・主要国の州は例外にしない・
+  その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）。an_h2.py <出力>/ins -v4。
+
+[14] 計算量の割り当て：0 秒（上限 0.1 秒）。名目の余り（M 約 32.0 秒）に収まる。
+
+[15] 合流の腕 Z に渡す宣言：この線は挙動の線＝腕 Z の木（tm・fc・pu）に入らない＝渡す旗の字は無い（--grown-ok・--added-tables・--cost-allow は無し）。
+  試験の数の差（合流のフルスイートの --tests-delta の足し）は後半のフルスイートの後に追記する（新しいクラス ConscriptDepthRemovalTests の本数＋書き換えで増減した本数）。
+
+[16] 決まり
+  - (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+  - 世界の数で〈外れたら採らない〉の門を書かない（[8][9] は記録）。挙動の採否は合流の M と S11。
+  - 線は ident と腕 B を回さない。前半はフルスイートを回さない（後半が反証役の指摘を直した後に 1 回）。
+  - (iv) 基線の生で狙いの量が届く上界：(a) の目標÷人口は 0.12×母数÷人口（男 16〜60 歳の割合 約 0.28＝約 3.3%）・総動員 0.22×（約 6.1%）が上界。
+    効きが無くても門が赤になるか：門は単体の試験＝何もしない実装（μ0）で赤になることを使い捨ての木で確かめる。〈基線と N1〉の組の当て：N1（E:/PoB_work/keep_1671/n1・keep_1487/n1）に conscripttgt_s が無い＝組めない（記録）。
+  - 持ち物の重なり（㉞）：RetiredNameRosterTests.cs（fc が足すだけ・この線は WarExhaustion の Military.cs の行を消すだけ）・WriterRatchetTests.cs（★(749) の写しだけ・全ての線）。他の線（fc・pu・tm）の持ち物と他に重なりなし（Military.cs・Coefficients.p08・InstrumentsConscriptTgt.cs・ConscriptTargetByEnvelopeTests・MilitaryTests・WarExitFromCapacityTests は他の線の一覧に無い）。
+  - 入れない物：ConscriptTargetByEnvelope の焼き込み・MobilizationConscriptFrac・SelfPlay の総動員の規則・3 の㉕ の根・App・Display・Runner（PlayFacts.cs:216 は tm）・fc・pu・tm の持ち物。
+
+[17] 周辺の点検（読むだけ・記録）
+  - SelfPlay.cs:474〜:477：総動員なら法を最上段（皆兵の門が開いていれば皆兵・閉じていれば選抜）へ上げる道。消した後、皆兵へ上げることは兵の目標を変えない（年齢の端だけ）＝AI が総動員で皆兵へ上げる理由は年齢の端と法の門の側の効果だけになる〈推〉（記録・この線は触れない）。
+  - 厭戦の読み手：Military.cs:125 を消すと SimCore の WarExhaustion の読み手は Diplomacy・Formations・MultiNationSim と計器だけ（RetiredNameRosterTests の表で 1 行減る）。WarExitFromCapacity の旗 0 の道の 1 枝が消える。
+  - 清の兵÷人口の残る根（3 の㉕）：清の行は皆兵が多い〈推〉＝法の倍率 2.5 が器に当たる前の割合の項を押し上げていた分は消える。残る根（器そのものの大きさ＝歳入と軍事費）は 3 の㉕ の読みへ（触れない）。
