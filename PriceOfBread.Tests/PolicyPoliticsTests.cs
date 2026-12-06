@@ -195,22 +195,24 @@ public class PolicyPoliticsTests
     }
 
     [Fact]
-    public void 銀行の平穏線は大衆の満足度だけを読む()
+    public void 銀行の信頼は満足度も大衆の不満度も読まない()
     {
+        // (1663) 信頼の目標から不満度（旗 0 は平穏線を割った満足度の不足幅）の項を消した（台帳 A058）＝旧の〈大衆の満足度だけを読む〉は〈どの層の満足度も読まない〉へ。
         // 同じ種・同じ手数で作った盤面は決定論で同一＝違いは置いた満足度だけ。Credit.Step を1回（1日）だけ回して信頼を比べる。
-        static double Confidence(double massBase, double others)
+        static (double Conf, double DBar) Confidence(double massBase, double others)
         {
             var (_, w) = MixedClassBoard(massBase, others);
             Assert.NotNull(w.Bank);
+            double dBar = Politics.AvgMassDiscontent(w);
             Credit.Step(w, w.Coef);
-            return w.Bank!.Confidence;
+            return (w.Bank!.Confidence, dBar);
         }
-        Assert.True(0.2 + 0.2 < new Coefficients().ConfidencePivot, "前提が崩れた：盤面の大衆（0.2〜0.4）が平穏線を割っていない");
-        double lowFull = Confidence(0.2, 1.0);   // 大衆は平穏線の下・大衆以外は満点
-        double lowZero = Confidence(0.2, 0.0);   // 大衆は同じ・大衆以外を0へ
-        double high = Confidence(0.7, 0.0);      // 大衆だけを平穏線の上へ
-        Assert.Equal(lowFull, lowZero);          // 大衆以外を満点から0へ動かしても信頼は1ビットも動かない（旧＝全POPの手書きの複製を読んでいた）
-        Assert.True(high > lowFull, $"空洞：大衆の満足度を平穏線の上へ上げても信頼が上がらない（{lowFull} → {high}）");
+        var lowFull = Confidence(0.2, 1.0);   // 大衆は低い・大衆以外は満点
+        var lowZero = Confidence(0.2, 0.0);   // 大衆は同じ・大衆以外を0へ
+        var high = Confidence(0.7, 0.0);      // 大衆だけを上へ
+        Assert.True(lowFull.DBar > high.DBar + 1e-3, $"前提が崩れた：大衆の満足度を上げても不満度の平均が下がらない盤面（{lowFull.DBar} → {high.DBar}）＝旧の式なら信頼が動く盤面でない");
+        Assert.Equal(lowFull.Conf, lowZero.Conf);   // 大衆以外を満点から0へ動かしても信頼は1ビットも動かない（残る性質）
+        Assert.Equal(lowFull.Conf, high.Conf);      // 大衆の満足度（と不満度の平均）を動かしても信頼は1ビットも動かない（旧＝平穏線を割った不足幅で信頼が下がった）
     }
 
     [Fact]

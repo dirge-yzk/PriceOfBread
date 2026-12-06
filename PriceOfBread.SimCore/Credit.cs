@@ -4,7 +4,7 @@ public static class Credit
 {
     private const double HeatClampMax = 1.5;
 
-    public static void Step(World w, Coefficients c, (double NominalGdp, double SatOrD)? month = null, int days = 1)
+    public static void Step(World w, Coefficients c, double? monthNominalGdp = null, int days = 1)
     {
         var bank = w.Bank;
         if (bank is null) return;
@@ -13,10 +13,6 @@ public static class Credit
         double hoardRatio = !double.IsFinite(hoardRaw) ? c.CurrencyHoldingRatio.Value : hoardRaw < 0 ? 0 : hoardRaw;   // 上限は置かない（設計思想⑧）・非有限は既定の退蔵率へ（否定形）
         bank.Gold = new MoneyStock(Math.Max(0, w.BaseMoney.Value) * (1.0 - hoardRatio));
 
-        // 信任の不安＝大衆の層の不満度の平均（旗 SatReadersToDiscontent が 0 の時は max(0, ConfidencePivot−満足度)）
-        bool dBar = c.SatReadersToDiscontent > 0;
-        double avgSat = month?.SatOrD ?? (dBar ? Politics.AvgMassDiscontent(w) : NationalScore.MeanSatisfaction(w));
-        double unrest = dBar ? avgSat : Math.Max(0, c.ConfidencePivot - avgSat);
         List<Pop>? popsLazy = null;
         List<Pop> Pops()
         {
@@ -27,11 +23,9 @@ public static class Credit
             }
             return popsLazy;
         }
-        double fiscalDefault = w.FiscalEnabled ? c.FiscalDefaultPanic * Math.Max(0, 1.0 - w.FiscalFundingRatio.Value) : 0;
-        double debtDeflation = w.MonetaryEnabled ? c.DebtDeflationWeight * Math.Max(0, (-w.ExpectedInflationPerYear).Value) * bank.Heat : 0;
-        double bondLoss = w.FiscalEnabled ? c.BondLossConfWeight * Math.Max(0, 1.0 - w.BondPrice) * PoliticalQuantities.Clamp01(Calendar.ToGdpYear(w.GovDebt, new MoneyPerYear(Math.Max(1.0, Calendar.PerMonthToPerYear(month?.NominalGdp ?? w.NominalGdpPerMonth.Value)))).Value) : 0;
+        double bondLoss = w.FiscalEnabled ? c.BondLossConfWeight * Math.Max(0, 1.0 - w.BondPrice) * PoliticalQuantities.Clamp01(Calendar.ToGdpYear(w.GovDebt, new MoneyPerYear(Math.Max(1.0, Calendar.PerMonthToPerYear(monthNominalGdp ?? w.NominalGdpPerMonth.Value)))).Value) : 0;
         double overheatFragility = c.OverheatFragility * Math.Max(0, bank.Heat - c.OverheatFragilityThreshold);
-        double targetConf = PoliticalQuantities.Clamp01(1.0 - c.PanicSensitivity * unrest - c.DrawdownPanic * w.GdpDrawdown.Value - fiscalDefault - debtDeflation - bondLoss - overheatFragility);
+        double targetConf = PoliticalQuantities.Clamp01(1.0 - bondLoss - overheatFragility);   // 目標を下げるのは国債の評価損と過熱の脆さだけ（(1663) 不満度・景気後退・財政の不足・負債デフレの倍率は消した＝台帳 A058）
         double div = Calendar.DaysPerMonth;
         double spd = (targetConf < bank.Confidence ? c.PanicSpeed : c.ConfidenceSpeed) / div;
         if (days > 1) spd = Calendar.OverSteps(spd, days);
@@ -53,11 +47,9 @@ public static class Credit
             repayable = Calendar.PerMonthToPerYear(Math.Max(0, home.Pops[home.InvestorPopIndex].LastEarnedPerMonth.Value)) * c.CreditRepayableYears;
         if (Instruments.On) { Instruments.CreditCap(w, maxLoans, repayable, days); Instruments.InvfinCredit(w, 0); }
         if (repayable < maxLoans) maxLoans = repayable;
-        double run = PoliticalQuantities.ClampOr(c.BankRunSensitivity * unrest, 0, c.BankRunMax.Value, 0);
-        bool crisis = bank.Heat > c.LolrHeatTrigger || w.GdpDrawdown.Value > c.LolrDrawdownTrigger.Value;
-        if (crisis && w.FiscalFundingRatio > c.LolrMinFunding) run *= 1.0 - c.LolrStrength.Value;
+        bool crisis = bank.Heat > c.LolrHeatTrigger;   // 最後の貸し手が立つのは与信の過熱だけ
         double lolrBoost = crisis && w.FiscalFundingRatio > c.LolrMinFunding ? c.LolrReserveBoost : 0;
-        double effMaxLoans = maxLoans * (1.0 - run) * (1.0 + lolrBoost);
+        double effMaxLoans = maxLoans * (1.0 + lolrBoost);
         if (repayable < effMaxLoans) effMaxLoans = repayable;
         bank.Heat = maxLoans > 1e-9 ? PoliticalQuantities.ClampOr(bank.Loans.Value / maxLoans, 0, HeatClampMax, 0) : 0;
         double targetLoans = effMaxLoans * confL * appetite;
@@ -65,7 +57,7 @@ public static class Credit
         {
             exCredit.Reset("CreditTarget");
             exCredit.Add("CreditTarget", "与信の上限（準備×信用乗数と返せる額の小さい方）", maxLoans);
-            exCredit.Add("CreditTarget", "銀行取り付けと最後の貸し手", effMaxLoans - maxLoans);
+            exCredit.Add("CreditTarget", "最後の貸し手の準備拡張", effMaxLoans - maxLoans);
             exCredit.Add("CreditTarget", "銀行の信頼（ミンスキー）", effMaxLoans * confL - effMaxLoans);
             exCredit.Add("CreditTarget", "政策金利（貸出意欲）", targetLoans - effMaxLoans * confL);
         }

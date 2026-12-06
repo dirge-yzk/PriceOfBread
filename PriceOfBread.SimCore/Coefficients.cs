@@ -132,7 +132,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double RiotMilitancyThreshold = 0.5;  // 群衆が暴動＝革命的脅威になる闘争度の閾値（これ以下は蜂起しない＝平穏な抑圧は留まる）
     public double DesperationChallengeWeight = 1.0; // 閾値超の怒り（窮乏）が radical 挑戦力に寄与する強さ（意識非依存＝飢えた群衆そのもの）
     public double DesperationConsciousnessGate = 1.0;   // DesperationChallengeWeightの補償とセットで有効化
-    public double FiscalDefaultPanic = 0.8;      // 財政破綻（連合を養えない＝債務不履行）が信用を崩す強さ＝経済悪化の段階（信用収縮→恐慌→不満→政治）
     // --- 国債（赤字の借金。国内＝資本家の余剰貯蓄でクラウディングアウト／海外＝開放度依存。焦げ付き→経済悪化、対外不履行→介入）---
     public Share BondAppetite = new(0.15);           // 資本家の余剰貯蓄のうち国債購入に回る割合（工場投資と食い合う＝クラウディングアウト）
     public Share ForeignBondCapacity = new(0.05);    // 海外債は対外資本流入（保存＝BaseMoney+CumulativeTradeFlow同時）
