@@ -54,7 +54,7 @@ public static partial class Instruments
         }
         double endow = eligible && cls != "F" && g >= 0 && g < Catalog.Goods.Length ? p.Productivity / (Catalog.Goods[g].Productivity * RoFullChainScale) : double.NaN;
         // 自己費用（参照価格の単位→州の名目）。鉱物の RGO は品位の枝つき。
-        double self = p.MarginalCost * w.CostPriceLevel * r.LocalPriceMultiplier;
+        double self = p.MarginalCost * w.CostPriceLevel;
         if (c.MineralCostFollowsGrade > 0 && p.IsRgo && Catalog.IsMineral(g))
         {
             double gm = r.MineralGradeFactor;

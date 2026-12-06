@@ -3,6 +3,7 @@
 対象＝zero_all.tsv の set=base で longestRunQ>=40 の州（事前登録の 12 州）。窓 W_in＝runStartYear〜runEndYear・W_pre＝その 10 年前〜前の年・W＝W_pre∪W_in。
 出力：forms.tsv（州ごとの量と形）・contrast.tsv（同じ国・種・年の床の植民地の凍っていない州との対照）・routes.tsv（州ごとの outTop1Route の多い順）・summary.txt。
 """
+# (1668) 以後の生の cearn_s には列 localPriceMultiplier・localPriceAtFloorFlag が無い（州の物価の乗数を消した）＝この台本は (822) の時点の生だけを読む。
 import sys, os, math, collections, statistics
 def fl(x):
     try: return float(x)

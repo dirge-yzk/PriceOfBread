@@ -116,11 +116,11 @@ tail('PriceOfBread.SimCore/Discovery.cs', TAIL)
 
 # 四半期首（AI の判断の前・後・施行の直前・施行の後）
 edit(root, 'PriceOfBread.SimCore/Simulation.cs', [
-    ('        _agent.DecideQuarter(World);\n        UpdateRegionalPriceLevels();',
+    ('        _agent.DecideQuarter(World);\n        UpdateWagePremiums();',
      '        if (Cnl193Diag.On && World.SelfPower is not null) Cnl193Diag.Pre(World);   // [計器の写しだけ]\n'
      '        _agent.DecideQuarter(World);\n'
      '        if (Cnl193Diag.On && World.SelfPower is not null) Cnl193Diag.Mid(World);   // [計器の写しだけ]\n'
-     '        UpdateRegionalPriceLevels();'),
+     '        UpdateWagePremiums();'),
     ('        Government.Step(World, World.Coef);   // 政策を反映（法整備＝即時／スライダー＝利益集団の力で律速して漸進）\n    }\n',
      '        if (Cnl193Diag.On && World.SelfPower is not null) Cnl193Diag.Gate(World);   // [計器の写しだけ]\n'
      '        Government.Step(World, World.Coef);   // 政策を反映（法整備＝即時／スライダー＝利益集団の力で律速して漸進）\n'

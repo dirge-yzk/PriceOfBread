@@ -203,23 +203,4 @@ public class FamineTests
         Assert.True(totalSize > 0, "人口が消えた");
         Assert.InRange(oldSize / totalSize, 0.03, 0.2);   // 天井なしで溜まりすぎず・加齢で消えもしない（前近代〜転換期の 60歳以上＝5〜15%）
     }
-
-    [Fact]
-    public void 地域物価_複数州の実国では州ごとに物価水準が乖離する()   // ②集計粒度：地域別の貨幣的物価水準
-    {
-        var sim = new Simulation(NationConfig.France().ToScenario(7), new NullAgent());
-        sim.Run(40);   // 10年
-        var mults = new System.Collections.Generic.List<double>();
-        foreach (var r in sim.World.Regions) mults.Add(r.LocalPriceMultiplier);
-        Assert.True(mults.Count >= 2, "複数州の前提が崩れた（実国が単一州）");
-        double max = mults[0], min = mults[0];
-        foreach (var m in mults) { if (m > max) max = m; if (m < min) min = m; }
-        // 現金の厚みの差で州ごとの物価乗数が一律1.0でなく乖離する（金融中心は高・辺境は低）。
-        // 閾値0.02→0.01（B6・2026-07-19）：新財（馬等）の生産者が全州に立ち地方州へ薄く所得を配る＝乖離幅が0.021→0.015へ縮んだ
-        // （機構は生存・地方産業が現金格差を狭める実在の経済効果）。ゼロ乖離（機構死）は引き続き検出する。
-        // 閾値0.01→0.005（2026-09-26 ㊽ 国内価格の旬次化）：乖離幅そのものは1本の軌道の水準＝刻み h（PriceFlowStepDays）を
-        //   1/2/3/5/6/10/15 と振ると 0.0103/0.0100/0.0105/0.0099/0.0121/0.0104/0.0109 と非単調に散る（旧来の日次 h=1 でも縁から2.5%）。
-        //   番人が見るべきは機構死＝全州が一律1.0（RegionalPriceLevelWeight=0 で乖離0＝この閾値でも赤）で、水準は帯が見る。
-        Assert.True(max - min > 0.005, $"州ごとの物価水準が乖離していない（{min:F3}〜{max:F3}）＝地域別物価が効いていない");
-    }
 }

@@ -120,7 +120,7 @@ public class InstrumentsFslotTests
                 var f = ln.Split('\t'); Assert.Equal(h.Length, f.Length);
                 if (f[mi] == "0") continue;
                 double g = double.Parse(f[gi], System.Globalization.CultureInfo.InvariantCulture), hu = double.Parse(f[hi], System.Globalization.CultureInfo.InvariantCulture), n = double.Parse(f[ni], System.Globalization.CultureInfo.InvariantCulture);
-                Assert.Equal(g - hu, n, 6); checkedRows++;
+                Assert.Equal(g - hu, n, 1e-6); checkedRows++;   // (1668) c199rp 小数 6 桁へ丸めて比べる形は丸めの境（0.4592775）で 3e-10 の差を赤にした＝同じ尺度の差の許しへ
             }
             Assert.True(checkedRows > 10, "調べた行 " + checkedRows);
         }

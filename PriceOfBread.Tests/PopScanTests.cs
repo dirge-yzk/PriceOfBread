@@ -231,93 +231,74 @@ public class PopScanTests
         Assert.Equal(n, off.Pops.Count); Assert.Null(off.ScopeInc); Assert.Equal(n, off.RuleMul.Count); Assert.Equal(n, off.RuleCut.Count); Assert.Equal(n, off.RuleLord.Count);
     }
 
-    /// <summary>州の価格水準の 1 周の求め方＝旧の 2 周の式（この試験に写した）とビット一致。州ごとに貯蓄と所得の厚みを変える。</summary>
+    /// <summary>州の賃金の割増の 1 周の求め方＝旧の 2 周の式（この試験に写した）とビット一致。州ごとに貯蓄と所得の厚みを変える。
+    /// (1668) 州の物価の乗数を消した＝期待値は賃金の割増（WagePremium）だけ。所得と人口の国の和の足す順は旧と同じ。</summary>
     [Fact]
-    public void 州の価格水準の1周の求め方は旧の2周とビット一致()
+    public void 州の賃金の割増の1周の求め方は旧の2周とビット一致()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(2);
         var w = sim.World;
-        w.Coef.RegionalPriceLevelWeight = 0.3;
         Assert.True(w.Regions.Count >= 4);
         for (int i = 0; i < w.Regions.Count; i++)
             foreach (var p in w.Regions[i].Pops) { p.SetSavings(p.Savings.Value * (1.0 + 0.37 * i) + 0.1 * i); p.EarnedPerMonth = new MoneyPerMonth(p.EarnedPerMonth.Value * (1.0 + 0.21 * i) + 0.3); }
-        var c = w.Coef;
         var prevPrem = w.Regions.Select(r => r.WagePremium).ToArray();
         // ── 旧の 2 周の式（写し） ──
-        double natSav = 0, natEarn = 0, natPop = 0, mainSav = 0, mainEarn = 0, mainPop = 0;
+        double natEarn = 0, natPop = 0, mainEarn = 0, mainPop = 0;
         foreach (var r in w.Regions)
         {
-            double rs = 0, re = 0, rz = 0;
-            foreach (var p in r.Pops) { natSav += p.Savings.Value; natEarn += p.EarnedPerMonth.Value; natPop += p.Size; rs += p.Savings.Value; re += p.EarnedPerMonth.Value; rz += p.Size; }
-            if (r.Tier != RegionTier.Colonial) { mainSav += rs; mainEarn += re; mainPop += rz; }
+            double re = 0, rz = 0;
+            foreach (var p in r.Pops) { natEarn += p.EarnedPerMonth.Value; natPop += p.Size; re += p.EarnedPerMonth.Value; rz += p.Size; }
+            if (r.Tier != RegionTier.Colonial) { mainEarn += re; mainPop += rz; }
         }
-        if (mainPop > 1e-9) { natSav = mainSav; natEarn = mainEarn; natPop = mainPop; }   // ★(811) 国平均は植民地の格の州を除く（旗 RegionalPriceBaseExcludesColonies の焼き込み・IvfInitialValuesTests が手の式で見る）
-        double natPerCap = natPop > 1e-9 ? natSav / natPop : 0, natEarnPerCap = natPop > 1e-9 ? natEarn / natPop : 0;
-        var expMult = new double[w.Regions.Count]; var expPrem = new double[w.Regions.Count];
+        if (mainPop > 1e-9) { natEarn = mainEarn; natPop = mainPop; }   // ★(811) 国平均は植民地の格の州を除く（旗 RegionalPriceBaseExcludesColonies の焼き込み・IvfInitialValuesTests が手の式で見る）
+        double natEarnPerCap = natPop > 1e-9 ? natEarn / natPop : 0;
+        var expPrem = new double[w.Regions.Count];
         for (int i = 0; i < w.Regions.Count; i++)
         {
             var r = w.Regions[i];
-            double rSav = 0, rEarn = 0, rPop = 0;
-            foreach (var p in r.Pops) { rSav += p.Savings.Value; rEarn += p.EarnedPerMonth.Value; rPop += p.Size; }
-            double mult = 1.0;
-            if (c.RegionalPriceLevelWeight > 0 && natPerCap > 1e-9 && rPop > 1e-9)
-            {
-                double rPerCap = rSav / rPop;
-                mult = !(rPerCap > 0) ? c.RegionalPriceLevelMin : Math.Clamp(Math.Pow(rPerCap / natPerCap, c.RegionalPriceLevelWeight), c.RegionalPriceLevelMin, c.RegionalPriceLevelMax);
-            }
-            expMult[i] = mult;
+            double rEarn = 0, rPop = 0;
+            foreach (var p in r.Pops) { rEarn += p.EarnedPerMonth.Value; rPop += p.Size; }
             double prem = natEarnPerCap > 1e-9 && rPop > 1e-9 ? Math.Clamp(rEarn / rPop / natEarnPerCap, 0.25, 4.0) : 1.0;
             expPrem[i] = 0.75 * prevPrem[i] + 0.25 * prem;
         }
-        sim.UpdateRegionalPriceLevels();
+        sim.UpdateWagePremiums();
         for (int i = 0; i < w.Regions.Count; i++)
-        {
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(expMult[i]), System.BitConverter.DoubleToInt64Bits(w.Regions[i].LocalPriceMultiplier));
             Assert.Equal(System.BitConverter.DoubleToInt64Bits(expPrem[i]), System.BitConverter.DoubleToInt64Bits(w.Regions[i].WagePremium));
-        }
-        Assert.True(expMult.Distinct().Count() > 1, "前提が崩れた：州の乗数が全部同じ");
+        Assert.True(expPrem.Distinct().Count() > 1, "前提が崩れた：州の賃金の割増が全部同じ");
     }
 
-    /// <summary>(817) c14id 全ての州が植民地格の国は、国平均（1 人あたりの貯蓄と所得）を全ての州で取る＝本土の州が無い（人口 0）ときの退避の枝（Simulation.UpdateRegionalPriceLevels の mainPop≦1e-9）。
+    /// <summary>(817) c14id 全ての州が植民地格の国は、国平均（1 人あたりの所得）を全ての州で取る＝本土の州が無い（人口 0）ときの退避の枝（Simulation.UpdateWagePremiums の mainPop≦1e-9）。
     /// (811) で旗 RegionalPriceBaseExcludesColonies を焼き込んだ後、上の旧の 2 周の式との一致の試験は英国の盤面（本土の州がある）だけになり、この退避の枝のビット一致の番人が消えた。
-    /// 期待値は手の式（全ての州の全ての POP から国平均・州の乗数 Clamp(Pow(比, 重み))・賃金のプレミアムの 0.75／0.25 の混ぜ）。退避の枝を外すと国平均が 0 になり全ての州の乗数が 1 になる＝赤。</summary>
+    /// 期待値は手の式（全ての州の全ての POP から国平均・賃金のプレミアムの 0.75／0.25 の混ぜ）。退避の枝を外すと国平均が 0 になり全ての州の割増の入力が 1 になる＝赤。
+    /// (1668) 州の物価の乗数を消した＝期待値は賃金の割増だけ。</summary>
     [Fact]
     public void 全ての州が植民地格の国は国平均を全ての州で取る()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(2);
         var w = sim.World;
-        w.Coef.RegionalPriceLevelWeight = 0.3;
         Assert.True(w.Regions.Count >= 4);
         foreach (var r in w.Regions) r.Tier = RegionTier.Colonial;   // 本土の州が 1 つも無い国
         for (int i = 0; i < w.Regions.Count; i++)
             foreach (var p in w.Regions[i].Pops) { p.SetSavings(p.Savings.Value * (1.0 + 0.37 * i) + 0.1 * i); p.EarnedPerMonth = new MoneyPerMonth(p.EarnedPerMonth.Value * (1.0 + 0.21 * i) + 0.3); }
-        var c = w.Coef;
         var prevPrem = w.Regions.Select(r => r.WagePremium).ToArray();
-        double natSav = 0, natEarn = 0, natPop = 0;   // 全ての州の全ての POP
-        foreach (var r in w.Regions) foreach (var p in r.Pops) { natSav += p.Savings.Value; natEarn += p.EarnedPerMonth.Value; natPop += p.Size; }
-        Assert.True(natPop > 1e-9 && natSav > 0, "前提が崩れた：国に人口か貯蓄が無い");
-        double natPerCap = natSav / natPop, natEarnPerCap = natEarn / natPop;
-        var expMult = new double[w.Regions.Count]; var expPrem = new double[w.Regions.Count];
+        double natEarn = 0, natPop = 0;   // 全ての州の全ての POP
+        foreach (var r in w.Regions) foreach (var p in r.Pops) { natEarn += p.EarnedPerMonth.Value; natPop += p.Size; }
+        Assert.True(natPop > 1e-9 && natEarn > 0, "前提が崩れた：国に人口か所得が無い");
+        double natEarnPerCap = natEarn / natPop;
+        var expPrem = new double[w.Regions.Count];
         for (int i = 0; i < w.Regions.Count; i++)
         {
-            double rSav = 0, rEarn = 0, rPop = 0;
-            foreach (var p in w.Regions[i].Pops) { rSav += p.Savings.Value; rEarn += p.EarnedPerMonth.Value; rPop += p.Size; }
-            double mult = 1.0;
-            if (natPerCap > 1e-9 && rPop > 1e-9)
-                mult = !(rSav / rPop > 0) ? c.RegionalPriceLevelMin : Math.Clamp(Math.Pow(rSav / rPop / natPerCap, c.RegionalPriceLevelWeight), c.RegionalPriceLevelMin, c.RegionalPriceLevelMax);
-            expMult[i] = mult;
+            double rEarn = 0, rPop = 0;
+            foreach (var p in w.Regions[i].Pops) { rEarn += p.EarnedPerMonth.Value; rPop += p.Size; }
             double prem = natEarnPerCap > 1e-9 && rPop > 1e-9 ? Math.Clamp(rEarn / rPop / natEarnPerCap, 0.25, 4.0) : 1.0;
             expPrem[i] = 0.75 * prevPrem[i] + 0.25 * prem;
         }
-        Assert.True(expMult.Distinct().Count() > 1, "前提が崩れた：州の乗数が全部同じ");
-        sim.UpdateRegionalPriceLevels();
+        Assert.True(expPrem.Distinct().Count() > 1, "前提が崩れた：州の賃金の割増が全部同じ");
+        sim.UpdateWagePremiums();
         for (int i = 0; i < w.Regions.Count; i++)
-        {
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(expMult[i]), System.BitConverter.DoubleToInt64Bits(w.Regions[i].LocalPriceMultiplier));
             Assert.Equal(System.BitConverter.DoubleToInt64Bits(expPrem[i]), System.BitConverter.DoubleToInt64Bits(w.Regions[i].WagePremium));
-        }
     }
 
     /// <summary>払い手の保有の合計を渡す移し方は、渡さない移し方（Take が自分で数える）とビット一致。保有の合計は試験の素のループで求める（同じ順・同じ max(0,·)）。</summary>

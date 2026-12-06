@@ -1,0 +1,19 @@
+== base: E:/PoB_work/keep_1661/n1
+seed	nq	nqSpread>1	shareSpread	floorShare	ceilShare	popFloorShare	popCeilShare	natRangeMed	flipDown	flipUp	cmp	wageRatioMed	staplePxSpreadMed	jump100	stapleBeatOwn	stapleRows
+1	MISSING
+2	MISSING
+3	MISSING
+4	MISSING
+5	MISSING
+6	MISSING
+7	MISSING
+8	MISSING
+9	MISSING
+10	MISSING
+SUM	nq=0	nqSpread=0	shareSpread=nan
+SUM	P2・P3 は乗数の列が無い生（腕）では出さない
+SUM	R1 wageRatioMed=nan	wageRatioP90=nan	n=0
+SUM	R2 staplePxSpreadMed=nan	P90=nan	n=0
+SUM	R3 jump100=0
+SUM	R4 stapleBeatOwn=0	stapleRows=0	share=nan
+TARGET P1 (基線を腕と見なした旗 0 の確かめ) shareSpread=nan -> 読めない（cearn_s が無い）

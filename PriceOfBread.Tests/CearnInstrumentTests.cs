@@ -118,15 +118,13 @@ public class CearnInstrumentTests
         finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>T3：床の印と 1 人あたりの比（試験が州の POP から自分で数える）。</summary>
+    /// <summary>T3：1 人あたりの比（試験が州の POP から自分で数える）。(1668) 州の物価の乗数と床の印の列を消した。</summary>
     [Fact]
     public void 床の印と一人あたりの貯蓄の比()
     {
         var sim = Two(1790UL);
         var w = sim.Nations[0].World;
         var r0 = w.Regions[0]; var r1 = w.Regions[1];
-        r0.LocalPriceMultiplier = w.Coef.RegionalPriceLevelMin;
-        r1.LocalPriceMultiplier = 1.0;
         double ns = 0, np = 0;
         foreach (var r in w.Regions) foreach (var p in r.Pops) { ns += p.Savings.Value; np += p.Size; }
         double nat = ns / np;
@@ -138,8 +136,6 @@ public class CearnInstrumentTests
         Assert.Equal(main, gotMain, 12);
         Assert.Equal(nat, gotAll, 12);
         var s0 = Instruments.CearnSnapshot(w, r0, nat, main); var s1 = Instruments.CearnSnapshot(w, r1, nat, main);
-        Assert.Equal(1, s0.AtFloor);
-        Assert.Equal(0, s1.AtFloor);
         double want0 = r0.Pops.Sum(p => p.Savings.Value) / r0.Pops.Sum(p => p.Size) / nat;
         Assert.True(want0 > 0);
         Assert.Equal(want0, s0.SavPerCapOverNation, 12);

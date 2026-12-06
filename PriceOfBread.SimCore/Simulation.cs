@@ -1406,7 +1406,7 @@ public sealed class Simulation
         var farmRentCap = new Share(System.Math.Min(RentCap(World.LandReform, World.Coef.LandReformRentCap.Value), RentCap(World.SerfEmancipation, World.Coef.SerfEmancipationRentCap.Value)));   // 地代上限＝土地改革/農奴解放の段階で（限定的＝なしと全面の中間）。
         foreach (var r in World.Regions)
             {
-                r.PriceLevel = World.PriceLevel * r.LocalPriceMultiplier;   // 国家物価×地域乗数＝地域別の物価水準（金融中心は高・辺境は低）。1州なら乗数1＝較正中立
+                r.PriceLevel = World.PriceLevel;   // (1668) 州の物価＝国の物価（州の乗数を消した・州の値段の差は州の需給 MarketFlow が作る）
                 r.FarmRentCap = farmRentCap;   // 元の地代がこれ未満なら効かない
                 r.CrowdingPremium = System.Math.Max(0, (World.GovBondRatePerYear - World.Coef.BondBaseRatePerYear).Value);   // 政府借入の金利プレミアム→民間投資ハードルへ（クラウディングアウト。金本位の信用国は GovBondRatePerYear が低く弱い＝条件付き）
                 r.FinancialHeat = World.FinancialHeat;   // FinancialHeat〔履歴 Simulation.cs#156〕
@@ -1479,7 +1479,7 @@ public sealed class Simulation
             else UtilityAgent.SetNavalUpkeepShare(World);
         }
         if (Instruments.On) Instruments.MonAiBefore(World); _agent.DecideQuarter(World); if (Instruments.On) Instruments.MonAiAfter(World);   // DecideQuarter〔履歴 Simulation.cs#168〕
-        UpdateRegionalPriceLevels();           // 地域別の貨幣的物価乗数（地域物価・名目賃金の格差）を四半期ごとに更新。日次の StepDay が r.PriceLevel に適用
+        UpdateWagePremiums();           // 州の労働価格プレミアム（1 人あたり月次所得の対国平均比・四半期 EMA）を四半期ごとに更新
         Parliament.Step(World, World.Coef);   // 議会・選挙（段5）：得票・選挙・議席。〔履歴 Simulation.cs#169〕
         // 窓の中の 2 段が書くのは国の欄・州の欄・法の欄・闘争度ほか。〔履歴 Simulation.cs#170〕
         World.PopSums = new PopWindow();
@@ -1492,48 +1492,35 @@ public sealed class Simulation
         if (Instruments.On) Instruments.AfterGovernment(World);   // 計器（読むだけ）：戦時段の解禁・軍事費の段の目標と施行（四半期の頭）
     }
 
-    /// <summary>地域別の貨幣的物価水準の乗数（②集計粒度）：各州の1人あたり貯蓄（手元現金の厚み）が国平均からどれだけ乖離するかで、
-    /// 国家物価水準（World.PriceLevel）を上下させる。現金の厚い金融中心州は物価・名目賃金が高く、現金の乏しい辺境州は低い
-    /// （19世紀の地域物価/賃金の格差・辺境のデフレ）。1州なら州=国平均で乗数1.0＝較正中立。日次の MarketFlow が r.PriceLevel として価格帯/参照価格アンカーに使う。</summary>
-    internal void UpdateRegionalPriceLevels()   // internal＝番人テスト（InvariantTests 現金が尽きた州…）が直接呼ぶ。可視性だけの変更
+    /// <summary>州の労働価格プレミアム（キュー3・金発見移民）＝州の1人あたり月次所得の対国平均比（本土の州の平均・本土の州が無ければ全ての州）。
+    /// (1668) 州の物価の乗数（1 人あたり貯蓄の比の 0.3 乗を 0.7〜1.45 で切る）を消した＝州の値段の差は州の需給（MarketFlow）だけが作る。</summary>
+    internal void UpdateWagePremiums()   // internal＝番人テスト（InvariantTests・PopScanTests・IvfInitialValuesTests）が直接呼ぶ
     {
-        var c = World.Coef;
-        bool priceOn = c.RegionalPriceLevelWeight > 0;   // 無効＝全州一律（従来挙動・較正中立）。労働価格プレミアムの簿記は常に更新（使用は OpportunityWageWeight でゲート）
-        // 各和の足し込みの順は旧と同じ＝1 ビットも変わらない（国の和は州ごとの和の合計ではない＝足し方が違う）。〔履歴 Simulation.cs#171〕
-        double natSav = 0, natEarn = 0, natPop = 0;
+        // 各和の足し込みの順は旧と同じ＝所得と人口の和は 1 ビットも変わらない（国の和は州ごとの和の合計ではない＝足し方が違う）。〔履歴 Simulation.cs#171〕
+        double natEarn = 0, natPop = 0;
         // 本土の州が無い（人口 0）ときは全ての州。〔履歴 Simulation.cs#172〕
-        double mainSav = 0, mainEarn = 0, mainPop = 0;
-        var regSums = new double[World.Regions.Count * 3];
+        double mainEarn = 0, mainPop = 0;
+        var regSums = new double[World.Regions.Count * 2];
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
             var r = World.Regions[ri];
-            double rSav = 0, rEarn = 0, rPop = 0;
+            double rEarn = 0, rPop = 0;
             foreach (var p in r.Pops)
             {
-                double sv = p.Savings.Value, ea = p.EarnedPerMonth.Value, sz = p.Size;
-                natSav += sv; natEarn += ea; natPop += sz;
-                rSav += sv; rEarn += ea; rPop += sz;
+                double ea = p.EarnedPerMonth.Value, sz = p.Size;
+                natEarn += ea; natPop += sz;
+                rEarn += ea; rPop += sz;
             }
-            regSums[ri * 3] = rSav; regSums[ri * 3 + 1] = rEarn; regSums[ri * 3 + 2] = rPop;
-            if (r.Tier != RegionTier.Colonial) { mainSav += rSav; mainEarn += rEarn; mainPop += rPop; }
+            regSums[ri * 2] = rEarn; regSums[ri * 2 + 1] = rPop;
+            if (r.Tier != RegionTier.Colonial) { mainEarn += rEarn; mainPop += rPop; }
         }
-        if (mainPop > 1e-9) { natSav = mainSav; natEarn = mainEarn; natPop = mainPop; }
-        double natPerCap = natPop > 1e-9 ? natSav / natPop : 0;
+        if (mainPop > 1e-9) { natEarn = mainEarn; natPop = mainPop; }
         double natEarnPerCap = natPop > 1e-9 ? natEarn / natPop : 0;   // 国平均の1人あたり月次所得（QuarterStart時点＝共有層〔戦死・移民・国際市場・資本市場の受け取り〕が直前の月の決算の後に書いた分を含む）
         for (int ri = 0; ri < World.Regions.Count; ri++)
         {
             var r = World.Regions[ri];
-            double rSav = regSums[ri * 3], rEarn = regSums[ri * 3 + 1], rPop = regSums[ri * 3 + 2];
-            double mult = 1.0;
-            if (priceOn && natPerCap > 1e-9 && rPop > 1e-9)
-            {
-                double rPerCap = rSav / rPop;   // 州の1人あたり貯蓄（手元現金の厚み）
-                // 退避値は分母の意味から決まる＝現金ゼロの州は「国平均に対して最も薄い」＝辺境デフレの底（RegionalPriceLevelMin）。〔履歴 Simulation.cs#173〕
-                mult = !(rPerCap > 0)
-                    ? c.RegionalPriceLevelMin
-                    : Math.Clamp(DetMath.Pow(rPerCap / natPerCap, c.RegionalPriceLevelWeight), c.RegionalPriceLevelMin, c.RegionalPriceLevelMax);
-            }
-            r.LocalPriceMultiplier = mult;   // 1州なら rPerCap==natPerCap で比1→乗数1＝較正中立
+            double rEarn = regSums[ri * 2], rPop = regSums[ri * 2 + 1];
+            // (1668) 旧の州の物価の乗数（現金ゼロの州の退避の底を含む）は乗数ごと消した。〔履歴 Simulation.cs#173〕
             // 労働価格プレミアム（キュー3・金発見移民）＝州の1人あたり月次所得の対国平均比。[0.25,4]クランプ＋四半期EMA（月次ノイズの平滑）。1州なら比1→1.0＝較正中立
             double prem = natEarnPerCap > 1e-9 && rPop > 1e-9 ? Math.Clamp(rEarn / rPop / natEarnPerCap, 0.25, 4.0) : 1.0;
             r.WagePremium = 0.75 * r.WagePremium + 0.25 * prem;

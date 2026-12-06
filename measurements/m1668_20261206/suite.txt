@@ -1,0 +1,41 @@
+# (1426) split suite 木=/d/PoB_work/wt_c199rp HEAD=b957f7ed5 2026-12-06 20:41:02
+list-tests Tests(Category!=FullLength)=3382 分け: H1=38 H2=94 I1=364 I2=470 R=2416 分けの和=3382 Tests.Ui=231 和=3613 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=1 失敗!   -失敗:     1、合格:    37、スキップ:     0、合計:    38、期間: 6 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 371 秒
+Tests H2 rc=1 失敗!   -失敗:     1、合格:    92、スキップ:     1、合計:    94、期間: 4 m 51 s - PriceOfBread.Tests.dll (net10.0) 壁 297 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   364、スキップ:     0、合計:   364、期間: 6 m 9 s - PriceOfBread.Tests.dll (net10.0) 壁 376 秒
+Tests I2 rc=1 失敗!   -失敗:     3、合格:   467、スキップ:     0、合計:   470、期間: 6 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 392 秒
+Tests R rc=1 失敗!   -失敗:     3、合格:  2412、スキップ:     1、合計:  2416、期間: 15 m 37 s - PriceOfBread.Tests.dll (net10.0) 壁 944 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 944 秒
+  失敗 PriceOfBread.Tests.InstrumentsTests.借入の門の周りの列が試合の月ごとの行から組み直した数に合う [6 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Arrears", csv: "arrears_s") [2 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2305) [1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3678028) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1868) [< 1 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [328 ms]
+  失敗 PriceOfBread.Tests.DetMathTests.G1_SimCoreはOSの数学の関数を呼ばない [251 ms]
+  失敗 PriceOfBread.Tests.InstrumentsFslotTests.T5_対照_全表の走りで行が出て行ごとにnetがgrossひくhurdle [876 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   231、スキップ:     0、合計:   231、期間: 1 m 15 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 9 m 36 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 37・失敗 1・スキップ 0
+trx tests_H2.trx：合計 94・合格 92・失敗 1・スキップ 1
+trx tests_I1.trx：合計 364・合格 364・失敗 0・スキップ 0
+trx tests_I2.trx：合計 470・合格 467・失敗 3・スキップ 0
+trx tests_R.trx：合計 2416・合格 2412・失敗 3・スキップ 1
+trx ui.trx：合計 231・合格 231・失敗 0・スキップ 0
+和：合計 3613・合格 3603・失敗 8・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.DetMathTests.G1_SimCoreはOSの数学の関数を呼ばない;PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Arrears", csv: "arrears_s");PriceOfBread.Tests.InstrumentsFslotTests.T5_対照_全表の走りで行が出て行ごとにnetがgrossひくhurdle;PriceOfBread.Tests.InstrumentsTests.借入の門の周りの列が試合の月ごとの行から組み直した数に合う;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3678028);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 2305);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 1868)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3613・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-06 21:16:18
+
+# 赤だったクラスだけの回し直し（試験だけの直しの後・SimCore は b957f7ed5 から 0 行）
+start 2026-12-06 21:32:49 HEAD=7fa5ae478
+list-tests=210
+branch rc=0 成功!   -失敗:     0、合格:   209、スキップ:     1、合計:   210、期間: 10 m 6 s - PriceOfBre
+base0 IT 1793 rc=0 成功!   -失敗:     0、合格:     2、スキップ:     0、合計:     2、期間: 10 s - PriceOfBread.T
+end 2026-12-06 21:43:36

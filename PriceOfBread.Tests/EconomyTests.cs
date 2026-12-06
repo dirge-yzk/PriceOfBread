@@ -328,7 +328,7 @@ public class EconomyTests
         //   速さ・床・天井の値は手の値（係数から組まない）＝係数を読み替える誤りがここで赤になる。
         static double Target(World w, Region r, Producer p)
         {
-            double mc = p.MarginalCost * w.CostPriceLevel * r.LocalPriceMultiplier;
+            double mc = p.MarginalCost * w.CostPriceLevel;
             if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGradeFactor > 1e-9) mc /= r.MineralGradeFactor;
             foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
             double price = r.Markets[p.GoodId].Price;
@@ -374,7 +374,7 @@ public class EconomyTests
         //   旗 1：1.5 ＜ 規模 ≦ 1.5＋速さ×(3.0−1.5)＝1.51875（速さ 0.05×0.25・天井 3.0 は手の値）。旗 0：規模 ≦ 1.5（天井 1.5）。
         static double Mc(World w, Region r, Producer p)
         {
-            double mc = p.MarginalCost * w.CostPriceLevel * r.LocalPriceMultiplier;
+            double mc = p.MarginalCost * w.CostPriceLevel;
             if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGradeFactor > 1e-9) mc /= r.MineralGradeFactor;
             foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
             return mc;
@@ -469,8 +469,8 @@ public class EconomyTests
         }
     }
 
-    /// <summary>★2026-09-27 (73)：自己費用は価格と同じ単位＝自己費用の物価水準（<see cref="World.CostPriceLevel"/>＝P の遅い趨勢）×州の乗数で伸縮する。
-    /// 自己費用の物価水準を2倍にすると、全ての生産者（RGO・工場・役務・労働）の自己費用もちょうど2倍。1.0（乗数1）では MarginalCost（参照価格の単位）そのもの。
+    /// <summary>★2026-09-27 (73)：自己費用は価格と同じ単位＝自己費用の物価水準（<see cref="World.CostPriceLevel"/>＝P の遅い趨勢）で伸縮する（(1668) 州の乗数は消した）。
+    /// 自己費用の物価水準を2倍にすると、全ての生産者（RGO・工場・役務・労働）の自己費用もちょうど2倍。1.0 では MarginalCost（参照価格の単位）そのもの。
     /// 物価水準 P（州の写しも国の値も）は読まない＝費用は P の循環に先行しない。鉱脈の器（MineralCostFollowsGrade）を点けても同じ規則（割る前に掛かる）。
     /// ×2 は浮動小数点で厳密＝完全一致で比べる。</summary>
     [Fact]
@@ -486,7 +486,7 @@ public class EconomyTests
             Assert.Contains(all, x => x.p.IsRgo && Catalog.IsMineral(x.p.GoodId));
             foreach (var (region, p) in all)
             {
-                region.LocalPriceMultiplier = 1.0; w.CostPriceLevel = 1.0;
+                w.CostPriceLevel = 1.0;
                 region.PriceLevel = 3.0; w.PriceLevel = 0.5;   // 物価水準 P は読まない
                 double one = EconomyStep.MineralSelfCost(p, region, coef, w);
                 if (!(coef.MineralCostFollowsGrade > 0 && p.IsRgo && Catalog.IsMineral(p.GoodId)))
@@ -497,8 +497,6 @@ public class EconomyTests
                 double hi = EconomyStep.MineralSelfCost(p, region, coef, w);
                 Assert.True(hi == 2.0 * lo,
                     $"{Catalog.Goods[p.GoodId].Name}（{(p.IsRgo ? "RGO" : "非RGO")}・{p.RecipeName}）：自己費用の物価 0.6→1.2 で自己費用が {lo}→{hi}（2倍でない）");
-                region.LocalPriceMultiplier = 2.0;   // 州の乗数（州の物価水準と同じ写し方）も同じく掛かる
-                Assert.True(EconomyStep.MineralSelfCost(p, region, coef, w) == 2.0 * hi, $"{Catalog.Goods[p.GoodId].Name}：州の乗数2で2倍でない");
             }
         }
     }

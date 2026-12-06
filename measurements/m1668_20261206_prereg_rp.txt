@@ -1,0 +1,162 @@
+(1668) c199rp 事前登録（挙動の線・旗なしの削除・3 回の規則の 1 回目）
+形の種類：入口（州の物価の乗数を消す＝全ての州×四半期に効く。尾ではない）。
+書いた者：Claude Opus 5.5（線の担当・前半）。日付 2026-12-06。木の起点 d0e6bf479（origin/main）。
+
+== 0. 何をするか ==
+A058 の束 20（D:/PoB_work/spare_1205/mult_1206/findings.md:77・plan.md:15）：州の物価の乗数の 3 本
+RegionalPriceLevelWeight 0.3・RegionalPriceLevelMin 0.7（床）・RegionalPriceLevelMax 1.45（天井）と、使わなくなる欄 Region.LocalPriceMultiplier を名ごと消す。
+州の値段の差は州の需給（MarketFlow）だけが作る。旗は置かない（削除の線）。状態・床・上限・倍率は足さない。
+作者 2026-10-16「全てのバフ・デバフ(特に倍率を変更するもの）は全て削除したいです。」と台帳 A058（固定の倍率の一掃）の当てはめ＝消す形は作者の裁定の形（確証あり）。
+置き換えの細部（州の物価＝国の物価・WagePremium は残す・関数名を UpdateWagePremiums に）は AI が決めた〈AI の推奨・確認待ち〉。
+(ii) 前の形との違い：この束の 1 回目（前の形なし）。
+
+== 1. §0-1 名の表（d0e6bf479 で git grep・measurements の古い記録と docs/history は除く）==
+RegionalPriceLevelWeight・Min・Max・LocalPriceMultiplier：
+  SimCore 16 行：Coefficients.p03_debt_money.cs:95〜97（定義 3）・Model.cs:655（欄）・Simulation.cs:1409（r.PriceLevel＝国×乗数）・:1501・:1531・:1533・:1534・:1536（UpdateRegionalPriceLevels の中）・
+    EconomyStep.cs:2665（自己費用 own）・計器 InstrumentsBuyShadow.cs:40・InstrumentsCearn.cs:302〜303（lpm と atFloor）・InstrumentsPricecost.cs:151・InstrumentsRecipeout.cs:57。
+  Runner・App・Display：0 行。
+  Tests 24 行：CearnInstrumentTests:128〜129・EconomyTests:331・377・489・500・FamineTests:213・222・InstrumentsPricecostTests:105・InvariantTests:76・98・99・108・
+    IvfInitialValuesTests:102・105・MineCapInstrumentTests:60・PopScanTests:241・264・267・276・291・309・318・RecipeoutInstrumentTests:230。
+  台本：scripts/instruments/c65ce/mut822.py:11（M4＝atFloor の行）・c65ce/r822_read.py:69（注）・c161pc0/mut.py:26（持ち物の外・閉じた線の突然変異＝記録）。
+  docs：docs/機能の台帳.md:1080（S06-10 の文）・:1081（S06-11 の錨）・docs/ゲーム概要と実装機能.md:1145（持ち物の外＝記録・合流へ）。
+関数名 UpdateRegionalPriceLevels：Simulation.cs:1482（呼び）・:1498（定義）・InvariantTests:96・IvfInitialValuesTests:104・133（と :77 の注）・PopScanTests:273・315・scripts/instruments/m199/inj_cnl199.py:119・123。
+cearn_s の列 localPriceMultiplier・localPriceAtFloorFlag を名で読む台本：c65ce/r822_read.py:62・102・r822_velocity.py:32・r822_paperU.py:21（持ち物）・
+  c66cg/r829_measure.py:19・r931/read931a.py:111〜121・read931c.py:69・r965/read965b.py:60（持ち物の外・どれも閉じた線の古い生を読む台本＝古い生では今も動く・記録）。
+
+== 2. §0-2 乗数の分布（基線の生 D:/PoB_work/keep_1666/base_ins・種 1〜10・cearn_s・紙の台本 scripts/instruments/c199rp/paper_rp.py）==
+州×四半期（popK>0）のうち 床 0.7 に張り付き 27.83%（人口の重み 6.72%）・天井 1.45 0.79%（人口の重み 0.11%）。
+国×四半期（州 2 つ以上）の乗数の幅（max−min）：中央値 0.064・p90 0.479。
+国×四半期で州の物価（regionPriceLevel）が州の間で違う割合：1.00000（253,998 件の全て）。
+出力：measurements/m1668_20261206/paper_base.txt。
+
+== 3. §0-3 流れの口の和（自己費用と値段の比べの向きが乗数 1 で変わる数・紙）==
+比べ＝主食と上位 3 財の州×四半期×財 8,779,015 件。値段と自己費用（MC×費用の物価×乗数）の大小が乗数を 1 にすると入れ替わる件：
+  down（乗数<1＝辺境：値段>旧の自己費用 かつ 値段≦新の自己費用＝採算→不採算）752,957 件（8.58%）・
+  up（乗数>1＝金融中心：不採算→採算）5,765 件（0.07%）。
+読み：口は 2 本＝(a) 自己費用の own（EconomyStep.cs:2665・供給の採算）と (b) 州の物価 r.PriceLevel（MarketFlow.cs:77 の役務と労働の参照値と賃金の天井・EconomyStep.cs:2433・2522・2568 の建設と投資の参照・World.cs:1507・1535・1581・BilateralMarket.cs:20 の参照の金・SelfPlay.cs:763）。
+  (a) だけを数えると辺境の 8.6% が不採算へ倒れる。(b) は同じ向き（辺境の参照値と賃金の天井が 0.7 倍→1 倍へ上がる）＝値段も上がるので、実際に倒れる数は上の 752,957 より少ない（上界）。
+  金融中心の側（up）は小さい（天井に張り付くのは 0.79%）。世界の数の予言は向きだけ（辺境の名目の値段と賃金が上がり、辺境の生産者の採算は一時に下がる）。
+主食で値段≦自己費用の州×四半期（R4・記録）：基線 81,775／2,200,786（3.72%）。
+
+== 4. §0-4 消した後に読み手が無くなる値（全て同じコミットで消す）==
+UpdateRegionalPriceLevels の中：natSav・mainSav・rSav・regSums の 1 本目（貯蓄の和）・natPerCap・priceOn・mult・var c（係数の読み）。所得と人口の和（WagePremium の分）は今の足す順のまま残す（natEarn・natPop の足し込みの順は同じ＝WagePremium のビットは同じ盤面で変わらない）。
+計器 cearn_s：列 localPriceMultiplier・localPriceAtFloorFlag と CearnSnap の Lpm・AtFloor。belowSelfCostShare の比べは MC×費用の物価（乗数を掛けない）へ。
+r.PriceLevel：消した後は毎日 World.PriceLevel と同じ値（x×1.0 を書かない）。読み手がエンジン約 13・計器約 10 あるので欄は残す（推奨）。新しい状態ではない（前からある欄）。
+〔履歴 Simulation.cs#173〕の印は、注の中に残す（消さない）。
+
+== 5. §0-5 getter の副作用 ==
+LocalPriceMultiplier・r.PriceLevel・WagePremium は欄（getter なし）。係数 3 本も欄。World.PriceLevel は自動プロパティ（internal set）で副作用なし。消して順序の変わる getter は無い。
+
+== 6. §0-6 周辺の点検（読むだけ・記録）==
+WagePremium の Clamp(0.25, 4.0) と EMA 0.75／0.25 は固定の床・天井と混ぜの重み＝A058 の別の束の候補（名指すだけ・この線は触らない）。
+Simulation.cs:1409 と同じ段の CrowdingPremium の Math.Max(0, …) も記録だけ。
+
+== 7. 門（作者 2026-11-16 の①＝止める線＋史実の桁＋単体の機構の試験）==
+止める線（合流の M と S11 が読む・この線は読まない）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1e10 倍・推定の計算量 ＞248.5 秒・機構の試験の赤（ソースを走査する番人を含む）。
+  1 四半期に 100 倍（★(826)①・建国の直後の型はヌル腕の件数と並べる）・空洞化・史実の桁の外れは記録の先頭。
+空洞化の基準（この回の止める線の形をそのまま写す）：ピークの 1/10 未満・規則 A2（scripts/instruments/hol/an_h2.py の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・world.json の開幕の人口 20 千人未満＝7 州）の外・主要国の州は例外にしない・
+  an_h2.py -v4・その線が原因と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）。
+単体の機構の試験（盤面は試験の中で置く・旧の木で赤・突然変異で赤）：
+  T1 InvariantTests〈現金の厚さが違う州でも州の物価は国の物価と同じ〉：英の世界で 1 州の現金を 0（丸めの負の残差つき）・別の 1 州を 10 倍に置き、UpdateWagePremiums の後に 1 日進めて、全ての州で r.PriceLevel のビット＝World.PriceLevel のビット。
+     有限性（州の物価・値段・在庫・貯蓄・国庫）の番人は旧の試験から残す。旧の木（乗数あり）では現金 0 の州が 0.7 倍＝赤。
+  T2 PopScanTests の 2 本と IvfInitialValuesTests〈賃金の割増の国平均も植民地を外す〉：WagePremium が州の 1 人あたり所得÷本土の平均（[0.25,4]・0.75／0.25 の混ぜ）で動くことを手の式とビットで比べる（今どおり）。
+狙いの観測量（P1・記録の先頭に置き、外れたら採らない＝正しい挙動の規律 2026-10-19）：
+  腕の cearn_s で、国×四半期（州 2 つ以上）のうち regionPriceLevel が州の間で違う割合 ＜0.001（国の境が動いた日の縁を許す）。基線 1.00000＝旗 0（何もしない実装）で落ちることを紙で確かめた。
+  (iv) 基線と N1 の組：基線 1.00000（落ちる）・N1（E:/PoB_work/keep_1661/n1）は cearn_s の表が無い（940 表）＝組は作れない（記録・門の数はこれで決めない）。上界は 0（州の物価を国の物価にそのまま写す）。
+紙の台本の呼び方（合流がそのまま M と S11 に掛ける）：
+  python -X utf8 -I scripts/instruments/c199rp/paper_rp.py <基線の生> <腕の生> --seeds 1-10 --out <出力>   （S11 は --seeds 11-20）
+  末の行 TARGET P1 が OK か NG か。乗数の列が無い生（腕）では P2・P3 を出さない。
+
+== 8. 突然変異ごとの赤の表（㉚・使い捨ての木 D:/PoB_work/c199rp_work/mut で全て赤になること）==
+  μ1 乗数を戻す（Simulation.cs の r.PriceLevel＝World.PriceLevel × (州の 1 人あたり貯蓄÷国の平均)^0.3 を [0.7,1.45] で切った値）→ T1 赤・P1 赤（紙の台本で腕の幅が 1 へ戻る）。
+  μ2 WagePremium の更新を消す（r.WagePremium = … の行を消す）→ T2（PopScanTests の 2 本・IvfInitialValuesTests の賃金の割増）赤。T1 は緑（州の物価を見ない）。
+  μ3 自己費用へ州の物価の比を掛ける（EconomyStep.cs:2665 の own に region.PriceLevel÷World.PriceLevel を掛ける）→ EconomyTests〈自己費用は自己費用の物価水準で伸縮する〉赤（州の物価 3.0・国 0.5 の盤面で MarginalCost と違う）・T04 赤。
+結果は measurements/m1668_20261206/mut.txt にコミットする。
+
+== 9. 置き換える旧の規則と、それを固定する試験（㉜ の改め・作者 2026-11-19）==
+旧の規則：州の物価＝国の物価×Clamp((州の 1 人あたり貯蓄÷本土の平均)^0.3, 0.7, 1.45)・自己費用に同じ乗数を掛ける。
+固定する試験と直し方（Assert の性質で新しい規則でも成り立つ物は残す）：
+  FamineTests〈地域物価_複数州の実国では州ごとに物価水準が乖離する〉→ 消す（消した機構の主張だけ）。
+  IvfInitialValuesTests〈国平均から植民地を外すと本土の物価の乗数が1へ寄り_植民地は下限のまま〉→ 消す（消した機構の主張だけ）。〈賃金の割増の国平均も植民地を外す〉は呼び名だけ直す。
+  InvariantTests〈現金が尽きた州の物価乗数はNaNにならない〉→ T1 へ書き換える（有限性の番人は残す・床 0.7 の Assert は消す）。
+  PopScanTests の 2 本 → 乗数の期待値と Assert を消し、WagePremium のビット一致は残す。前提の Assert〈州の乗数が全部同じでない〉は〈割増が全部同じでない〉へ（同じ盤面の前提）。
+  CearnInstrumentTests〈床の印と一人あたりの貯蓄の比〉→ 乗数の置き方と AtFloor の Assert を消す（1 人あたりの比の Assert は残す）。
+  EconomyTests〈自己費用は自己費用の物価水準で伸縮する〉→ 州の乗数 2 で 2 倍の Assert を消す（州の物価 P を読まない Assert と費用の物価の 2 倍は残す）。:331・:377 の手の式の乗数を消す。
+  InstrumentsPricecostTests T04 → 乗数 1.3 の置き方と手の式の 1.3 を消す。MineCapInstrumentTests:60・RecipeoutInstrumentTests:230 → 手の式の乗数を消す。
+  RetiredNameRosterTests → 名簿に DeletedRp1668（RegionalPriceLevelWeight・Min・Max・LocalPriceMultiplier）を足す（許可の行は 0）。
+㉜ の grep：Tests の 4 名の読み手は上の 24 行で全て。他に旧の規則を固定する番人は無い（WriterRatchet・ValueCountRatchet・DerivedValueRatchet・UnitType・DormantIdentity・IndustrializationReader・InstrumentsTests に名は無い）。
+
+== 10. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）==
+RetiredNameRosterTests：名簿 13→14 行（DeletedRp1668）・SimCore の該当 0 行。
+WriterRatchetTests の宣言の表：Simulation.cs・EconomyStep.cs・計器の書き手の数は変わらない（貯蓄・国庫・在庫の書き手に触れない）＝0 件の変化。
+工業化度の読み手の許可表・`new MoneyStock(` の件数・scripts/instruments/flow262/route_anchors.tsv の鍵の行（Simulation.cs と EconomyStep.cs の行は無い）：変化 0。
+CalendarTests の Simulation.cs 2・FsxTests の FiatPressureOfLedger 1・GoodIdGuardTests の Simulation.cs の許可 2：触らない行＝変化 0。
+cearn の見出し：CearnHeaderText を写して比べる試験（CearnInstrumentTests:20・CearnTradeColumnsTests・EmptyPop*・BillBlockedColumnsTests の末尾）は定数で比べる＝列 2 本の削除で赤にならない。
+[CallerLineNumber] の鍵のずれ（宣言）：Simulation.cs の旧 :1537 以後 −13 行・Model.cs の旧 :656 以後 −1 行・Coefficients.p03_debt_money.cs の旧 :98 以後 −3 行・InstrumentsCearn.cs の旧 :304 以後 −1 行。
+  cearn_s の経路の列（File:Line の鍵）と計器の鍵の表がずれる＝挙動の線なので記録。
+
+== 11. 計算量 ==
+使う量：0 以下（四半期に州ごとの Pow 1 回と貯蓄の和を消す）。上限 0.1 秒（推定の余り 約 26.5 秒の内）。.cost は減るか 0。
+
+== 12. 合流の腕 Z に渡す宣言 ==
+なし（挙動の線＝腕 Z の木〈sr と dt〉に入らない）。合流の M と S11 の表の比べに：cearn_s から列 localPriceMultiplier・localPriceAtFloorFlag が消える（--added-tables なし・--grown-ok なし・--cost-allow なし・--tests-delta は下）。
+試験の数の予言（--tests-delta の材料）：消す 2 本（FamineTests 1・IvfInitialValuesTests 1）・足す 0 本（T1 は書き換え）＝3615→3613。FullLength 7 本は変わらない。
+
+== 13. 予言（合流の M と S11 で読む・記録だけ）==
+R1 辺境州と金融中心州の 1 人あたり名目所得の比：基線 中央値 1.127・p90 2.303 → 下がる（0.95〜1.13）。
+空洞化 1/4 未満：M 0・S11 7 から → M 0〜2・S11 5〜10。
+R2 同じ国・同じ主食の州の主食の値段の幅：基線 中央値 1.265・p90 2.835 → 下がる（1.10〜1.27）。
+R3 主食の値段の 1 四半期 100 倍：基線 0 → 0。止める線の 1 四半期 100 倍（政府の人口）：基線 M 0 → 0。
+R4 主食で値段≦自己費用の州×四半期：基線 3.72% → 上がる（3.7〜10%・上界は §3 の down の割合）。
+.cost：減るか 0（上限 +0.1 秒）。
+P1：腕 ＜0.001（狙い・外れたら採らない）。
+
+== 14. 決まりの写し ==
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+(iii) 式の端と単位：州の物価＝国の物価（無次元の物価水準）。国の物価が 0・負・NaN の時は World.UpdatePriceLevel の床（PriceLevelFloor）と非有限の戻しがそのまま効く（掛け算を消すので新しい端は無い）。
+  WagePremium の端は今どおり（州の人口 0 か国の 1 人あたり所得 0 で 1.0）。分母 0 の新しい割り算は無い。
+㉗ 紙の台本が門の破れを予言したか：P1 は腕で 0 を予言（破れの予言なし）。
+フルスイートは前半では回さない（後半の担当が反証役の指摘を直した後に 1 回）。線は ident と腕 B を回さない。
+重なり（㉞）：c199ce（Diplomacy.cs・p04・InstrumentsWexit）・c199dt（Diplomacy.cs・p08・MultiNationSim.cs・DiplomacyParallelTests ほか）・c199sr（Coefficients.cs・Politics.cs・SelfPlay.cs ほか）と持ち物は重ならない。
+  共有は RetiredNameRosterTests.cs（足すだけ）・docs/機能の台帳.md（S06-10・S06-11 の行だけ）・WriterRatchetTests.cs（触らない予言）。
+
+== 15. 腕の前の反証役の点検への応え（後半・2026-12-06・フルスイートの前・結果を見る前）==
+反証役の指摘は 4 件で、全て低。高と中は無い。形と門の数は変えない。
+(低1) P1 は作りの上で自明（r.PriceLevel の書き手は 1 か所で World.PriceLevel を写す）。
+  応え：門の形は変えない。合流の記録では P1 の OK を〈削除が入った確かめ〉と書き、〈効きが出た〉とは書かない。
+  §0 の主張〈州の値段の差は州の需給（MarketFlow）だけが作る〉に当たるのは R2（主食の値段の州の間の幅）。R2 の中央値が 1.02 以下（州の差がほぼ消えた）なら記録の先頭に置く（記録・門ではない）。
+(低2) コミットした paper_n1.txt は古い版の台本の出力だった（末の行が shareSpread=nan -> NG）。
+  応え：今の台本で出し直した（末の行は〈読めない（cearn_s が無い）〉）。改行も LF にそろえた。判定のブロックは §7 のまま。
+(低3) Region.PriceLevel は World.PriceLevel を写すだけの欄になった（国の境が動いた日は次の StepDay まで前の持ち主の値が残る）。
+  応え：読み手が約 13 あるので、この線では残す（新しい状態ではない）。読み手を World.PriceLevel（州の持ち主の国）へ寄せて欄を消す件を、A058 の後の線の候補として申し送りに名指しする。
+  docs/ゲーム概要と実装機能.md:1145 の係数 3 本の名と scripts/instruments/c161pc0/mut.py:26 は持ち物の外＝合流で直すか記録のまま。
+(低4) μ2 で IvfInitialValuesTests の賃金の割増は緑（盤面の所得が全て 1.0）。
+  応え：μ2 は PopScanTests の 2 本で赤なので機構の番人は欠けていない。記録のまま。盤面に所得の差をつける直しは後の線の候補。
+
+== 16. フルスイートの赤 8 本の区分（後半・直す前に書く・㉜ の改めと ㊴）==
+回した木：b957f7ed5（SimCore は ed97b12bc と同じ）。D:/PoB_work/c199rp_work/suite（SKIPINS=1・2026-12-06 20:41〜21:16）。
+合計 3613（--list-tests 3613・欠け 0）＝§11 の予言 3615→3613 のとおり。合格 3603・失敗 8・スキップ 2。Tests.Ui 231 と FullLength 7 は緑。savetest・leakhunt は OK。
+§9 の一覧（旧の規則を固定する番人）に無い赤だけが出た。どれも〈周りの壊れ〉ではなく、軌道か件数の写しの赤と読む。SimCore は直さない。
+ (a) WriterRatchetTests 計算量の宣言の表の 3 行（ConstructionSeen 2305→2068・ClaimProducers 1868→1629・DiploHegemonScans 3678028→2763564）：★(749) 軌道の件数の写し。この木の実測へ 1 回だけ取り直す（処理の形は同じ・書き手は足さない）。
+ (b) DetMathTests.G1 の対照の件数〈DetMath の呼び 148 以上〉が 147：この線が UpdateRegionalPriceLevels の DetMath.Pow を 1 本消した分。静的な件数の番人＝下限を 147 へ写す（走査の検査〈OS の数学の関数 0 件〉は変えない）。
+     §10 ㉑ の〈件数の番人の変化 0〉の予言は外れた（予言の外れとして名乗る＝この番人を予言の grep から漏らした）。
+ (c) NationalConsciousnessRemovedTests.T2_戦時の徴兵 の値の番人 208.557449925863→208.56360584780404：仏英 1 四半期の軌道の値を写した番人（(1193) の恒等の写し）。州の物価が 1 四半期目から変わるので値が動く＝★(764) の値の番人の写しとして取り直す。前提と対照の Assert（兵の数 >0・戦時の徴兵が立つ）は変えない。
+ (d) InstrumentsTests〈借入の門の周りの列…〉の対照〈英の限界の縁の反転が 1 度も無い〉：軌道に依る前提（英の利払い÷歳入が限界 0.60 の両側を動く）。種 1790 では 0.65〜0.83 で限界の上だけ。
+     (1610) c185s2 と同じ型の種の選び直し（前提が成り立つ種へ・Assert の文と閾値と限界 0.60 は変えない・表の名の印 s1789 はそのまま）。
+ (e) InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(Arrears) の対照〈比べた表が 0 本〉：軌道に依る前提（この 10 四半期で滞納が 1 度は出て arrears_s が書かれる）。
+     (1610) と同じ型の種の選び直し（RunSeed 1791→前提が全ての群で成り立つ種）。NoOutputInThisRun の名簿には足さない（対照を弱めない）。
+ (f) InstrumentsFslotTests.T5 の Assert.Equal(g − hu, n, 6)：表の 7 桁の値どうしの差を小数 6 桁へ丸めて比べる形が、丸めの境（0.4592775）で 3e-10 の差を 1e-6 の違いに見せた。
+     精度の比べ方の試験のバグ＝同じ尺度の許し 1e-6 の差の比べ Assert.Equal(g − hu, n, 1e-6) へ（調べた行の数の下限は今のまま）。
+旧の盤面に番人を固定する形に当たらない理由：(a)(b)(c) は件数と値の写しで機構の向きと大きさを主張しない。(d)(e) は規則の検査を変えず種だけを前提の成り立つ所へ移す。(f) は丸めの境の誤りだけを直す。
+選んだ種は基線の木（d0e6bf479）とこの木の両方で緑を確かめる（(1610) の型）。直しを外す突然変異は、この木で赤（この表のとおり）。
+直しは試験だけの別のコミット。直した後は赤だったクラスだけを回し直す（SimCore 0 行）。
+
+== 17. 赤の直しの結果（後半・結果の後の変更を名乗る）==
+(d) 種 1791・1792 も英の比が限界の上だけ。種 1793 はこの木と基線の木（d0e6bf479）の両方で緑＝種を 1793 へ。
+(e) 結果の後の変更：§16 の〈種の選び直し〉は通らなかった。種 1791〜1796 のどれでも、この盤面（仏普英墺・10 四半期）で滞納が出ない（種 1795 は Epi も出ない）。
+    種では直らないので、§16 の〈名簿に足さない〉を改め、Arrears を NoOutputInThisRun に足した。表が出るようになれば同じ試験の Assert〈表が出るようになった〉が赤で外させる。
+    この群の母集合は減った（比べる表 0 本）。arrears_s の行の算術は ArrearsOnePredicateTests.T6、選ばない時の入口は CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected が見る。
+    この木で〈仏普英墺の最初の 10 四半期に滞納の月が無い〉ことは軌道の変化として記録の先頭の候補に送る（合流の M で読む・止める線ではない）。
+    基線の木ではこの直しは赤になる（基線では表が出る）。旗の無い削除の線なので、旗 0 の木は無い＝〈旗 0 と旗 1 の両方で緑〉は当てられない。(c) の値の番人も同じ。
+直しを外す突然変異：直す前のフルスイート（b957f7ed5）の赤 8 本がそれに当たる（measurements/m1668_20261206/suite.txt）。
+回し直し：赤だったクラス 6 つ（210 本）＝合格 209・スキップ 1（EveryTableAloneIsByteIdenticalToFullRun＝前から Skip）・失敗 0。種の探しは measurements/m1668_20261206/seed_probe.txt。

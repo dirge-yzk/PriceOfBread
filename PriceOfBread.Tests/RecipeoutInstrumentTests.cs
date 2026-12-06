@@ -227,7 +227,7 @@ public class RecipeoutInstrumentTests
         {
             var c = w.Coef;
             var x = Instruments.RoRead(w, r, p);
-            double self = p.MarginalCost * w.CostPriceLevel * r.LocalPriceMultiplier;
+            double self = p.MarginalCost * w.CostPriceLevel;
             double inputs = 0;
             foreach (var inp in p.Inputs)
             {

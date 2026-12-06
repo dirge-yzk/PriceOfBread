@@ -1,0 +1,9 @@
+mutant	why	result	nFailed	failedTests	summary
+mu1	乗数を戻す（州の物価＝国×Clamp((州の1人あたり貯蓄÷国)^0.3,0.7,1.45)）	赤	1	PriceOfBread.Tests.InvariantTests.現金の厚さが違う州でも州の物価は国の物価と同じ	失敗!   -失敗:     1、合格:    91、スキップ:     0、合計:    92、期間: 21 s - PriceOfBread.Tests.dll (net10.0)
+mu2	WagePremium の更新を消す	赤	2	PriceOfBread.Tests.PopScanTests.全ての州が植民地格の国は国平均を全ての州で取る ; PriceOfBread.Tests.PopScanTests.州の賃金の割増の1周の求め方は旧の2周とビット一致	失敗!   -失敗:     2、合格:    90、スキップ:     0、合計:    92、期間: 21 s - PriceOfBread.Tests.dll (net10.0)
+mu3	自己費用へ州の物価÷国の物価を掛ける	赤	1	PriceOfBread.Tests.EconomyTests.自己費用は自己費用の物価水準で伸縮する_価格と同じ単位	失敗!   -失敗:     1、合格:    91、スキップ:     0、合計:    92、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
+# 木：使い捨ての worktree D:/PoB_work/c199rp_work/mut（ed97b12bc の後の 321a40c03）・ビルド D:/PoB_work/c199rp_work/mut_art・台本 scripts/instruments/c199rp/mut_rp.py
+# 全ての変異が少なくとも 1 本の機構の試験で赤。
+# 事前登録の予言との違い（記録）：μ2 で IvfInitialValuesTests〈賃金の割増の国平均も植民地を外す〉は緑（盤面の割増が 1.0 で始まり期待値も 1.0＝更新を消しても同じ値）。赤は PopScanTests の 2 本。
+# 事前登録の予言との違い（記録）：μ3 で InstrumentsPricecostTests T04 は緑（盤面の州の物価と国の物価がどちらも 1.0＝比が 1）。赤は EconomyTests の 1 本。
+# μ1 の P1（紙の台本）：μ1 は基線と同じ規則＝基線の生で P1 は shareSpread 1.00000 で NG（measurements/m1668_20261206/paper_base.txt の末行）。
