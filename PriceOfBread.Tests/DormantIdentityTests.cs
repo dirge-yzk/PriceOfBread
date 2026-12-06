@@ -109,7 +109,6 @@ public class DormantIdentityTests
         // ★SoldierToVacantSeat（(1271) c130gs 席を超える州の兵を空席の州へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は SoldierToVacantSeatTests の T3）。
         // ★ForcedExitToEmptyRecruitPop（(1480) c160sx 住民 0 の州の兵の出口）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した。(1490) で旗ごと削除（RetiredFields）＝旗 0 の番人（T8・T9 の旗 0 の行）は消し、〈枝が無ければ行き先が無い〉は試験が自分で数える前提へ移した。番人は ForcedExitEmptyPopSxTests。
         "MintBuysAtCapital",            // ★器（(1180) c117b0 B-1′ 段 B′-0）＝造幣の買いを首都の州の市場だけに（Simulation.MintGold）。0＝全ての州＝厳密恒等
-        "ProjectionUsesLand",           //支配度doc §14b＝陸路の起点（ProjectionRuleMin=1.1 が主ゲート＝既定で集合={首都}）
         // ★BuildingGoodBundle（(550)(555) 工場の建屋の財・建設の束の 2 枠）は 2026-10-25 (555) 線 fb2 で既定 1 へ**点火**＝この表から外した。
         // ★MusketRecipeEnabled（前期の軍需レシピ）は 2026-09-27 回2-1 で**点火**（旗ごと削除）＝この表から外した。
         "SilverRushEnabled",            // 銀の後期産地＝シルバーラッシュ（0＝解禁も富鉱化もしない）
@@ -222,9 +221,6 @@ public class DormantIdentityTests
             Assert.True(f is not null, $"休眠係数「{name}」が Coefficients に無い（改名したら本テストの表も直す）");
             Assert.True(f!.FieldType != typeof(int) && UnitValues.TryToDouble(f.GetValue(c), out double d) && d == 1.0, $"scale型の休眠係数「{name}」の既定が1.0でない（点火したなら表から外す）");   // ★(250) 取り出しは橋の1本（double・専用の値型。int は従来どおり対象外）
         }
-        // ★2026-09-26（fis-27・dorm-52）：投射の起点を州の支配へ広げる旗は「到達しない値」（>1.0）で休眠＝支配の国家区分 Rule[0] は1を超えない。
-        //   点火（≦1.0）は dorm-09（支配の4区分）の後＝回6-4。値が1のちょうど上なので上の表（==1.0）にも既定ゼロの表にも載らない＝ここで見る。
-        Assert.True(c.ProjectionRuleMin > 1.0, $"休眠の ProjectionRuleMin が {c.ProjectionRuleMin}＝到達する値（点火したなら本テストからも外す）");
         // 機構の恒等＝既定の FactoryBuildProgress は FactoryBuildAfford そのもの（ビット同値・参照束の物差しも名目のまま）
         foreach (var (now, rf, pl) in new[] { (1.0, 1.0, 1.0), (3.7, 1.2, 1.4), (0.2, 5.0, 0.7), (12.0, 2.0, 3.0) })
             Assert.Equal(c.FactoryBuildAfford(now, rf), c.FactoryBuildProgress(now, rf, pl));

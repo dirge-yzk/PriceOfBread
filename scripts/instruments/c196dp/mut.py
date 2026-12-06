@@ -1,3 +1,4 @@
+# ★(1669) c199dt：μ4 が当てる字（PairParallel の `c.ProjectionRuleMin > 1.0`）は係数ごと消した＝μ4 は今の木には当たらない（記録として残す・(1585) の前例）。
 # (1655) c196dp の突然変異（使い捨ての木に当てる）。呼び方：python -I -X utf8 mut.py <木> <μ の名>
 # 木は git checkout で元に戻してから当てる（mut.sh が戻す）。置き換えはバイトで読み書きし、1 か所だけ当たることを確かめる（Diplomacy.cs は CRLF・ArmyShape.cs は LF）。
 import sys

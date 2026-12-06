@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1655) c196dp：外交の国の組を読むだけの計算（脅威の届き方・軍の形の敵意と投射）を組ごとに並列にしても、世界・出来事の記録・計器の全表・歩の投射の表の並びが
-/// 1 ビットも変わらないことの番人。P1＝口 0・1・2・3 で全てを突き合わせる。P2＝同じ種を口 1 で 3 回。P3＝ProjectionRuleMin≦1 で逐次へ落ちる。
+/// 1 ビットも変わらないことの番人。P1＝口 0・1・2・3 で全てを突き合わせる。P2＝同じ種を口 1 で 3 回。（P3＝ProjectionRuleMin≦1 で逐次へ落ちる は (1669) で係数ごと消した）
 /// P4＝試験の中で置いた盤面で、表へ書く順と緊張へ足す順が組の順のまま（口ごとの辞書の並び）・ProjectionPeek は表へ書かない。
 /// 配りの口（<see cref="Diplomacy.PairMode"/>）と計器の口は静的＝他のどの試験とも並べない collection に置き、試験の後に戻す。
 /// </summary>
@@ -129,13 +129,13 @@ public class DiplomacyParallelTests
 
     /// <summary>盤面：開幕の世界で外交を 1 歩（四半期の頭の月＝軍の形も回る）進めて Power を同期した後、試験の中で歩の投射の表を開き、
     /// 脅威の届き方（ThreatTension）と軍の形（ArmyShape.Compute）を口 <paramref name="mode"/> で回す。返す物＝表の鍵と値の並び・Power の必要・緊張の表と内訳・並列の数え。</summary>
-    private static (List<long> Table, List<long> Digest, long Parallel, int TableCount, int Tensions, int TensionsChanged) Board(int mode, double ruleMin)
+    private static (List<long> Table, List<long> Digest, long Parallel, int TableCount, int Tensions, int TensionsChanged) Board(int mode)
     {
         int mode0 = Diplomacy.PairMode;
         try
         {
             Diplomacy.PairMode = mode;
-            var coef = new Coefficients { ProjectionRuleMin = ruleMin };
+            var coef = new Coefficients();
             var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new UtilityAgent(), coef);
             var dip = sim.Diplomacy;
             dip.Step(coef, 0);
@@ -164,30 +164,15 @@ public class DiplomacyParallelTests
     }
 
     [Fact]
-    public void P3_ProjectionRuleMinが1以下なら口に関わらず組の順の逐次()
-    {
-        var on = Board(1, 1.1);
-        Assert.True(on.Parallel >= 2, $"前提が崩れた：既定の ProjectionRuleMin で並列の道が {on.Parallel} 回（2 未満）");
-        var low1 = Board(1, 1.0);
-        var low2 = Board(2, 1.0);
-        var low0 = Board(0, 1.0);
-        Assert.Equal(0, low1.Parallel);
-        Assert.Equal(0, low2.Parallel);
-        Assert.True(low0.TableCount >= 100, $"前提が崩れた：表の鍵が {low0.TableCount}（100 未満）");
-        Assert.True(low0.Table.SequenceEqual(low1.Table) && low0.Table.SequenceEqual(low2.Table), "ProjectionRuleMin≦1 の口 1・2 の歩の表が口 0 と違う");
-        Assert.True(low0.Digest.SequenceEqual(low1.Digest) && low0.Digest.SequenceEqual(low2.Digest), "ProjectionRuleMin≦1 の口 1・2 の必要か緊張が口 0 と違う");
-    }
-
-    [Fact]
     public void P4_表へ書く順と緊張へ足す順は口に依らず組の順()
     {
-        var seq = Board(0, 1.1);
+        var seq = Board(0);
         Assert.True(seq.TableCount >= 100, $"前提が崩れた：表の鍵が {seq.TableCount}（100 未満）");
         Assert.True(seq.Tensions >= 10 && seq.TensionsChanged >= 10, $"前提が崩れた：緊張の組 {seq.Tensions}・脅威の段で動いた値 {seq.TensionsChanged}（10 未満）");
         Assert.Equal(0, seq.Parallel);
         foreach (int mode in Enumerable.Range(1, 3))
         {
-            var b = Board(mode, 1.1);
+            var b = Board(mode);
             Assert.True(seq.Table.SequenceEqual(b.Table), $"口 {mode}：歩の投射の表の鍵と値の並びが口 0 と違う（{seq.Table.Count / 2} と {b.Table.Count / 2} 鍵）");
             Assert.True(seq.Digest.SequenceEqual(b.Digest), $"口 {mode}：Power の必要か緊張の表と内訳（並びを含む）が口 0 と違う");
         }
