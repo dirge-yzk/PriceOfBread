@@ -192,6 +192,33 @@ internal static class PlayFacts
     }
 
     /// <summary>(1665) T11：総動員が入っているのに徴兵の法が志願で、総動員が徴募に効かない時の 1 行（Military の徴募は Selective 以上でだけ動く）。</summary>
+    /// <summary>(1674) T18 0〜1 に丸める（NaN は呼び手が先に弾く）。</summary>
+    internal static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
+
+    /// <summary>(1674) T13 小数 3 桁（負のゼロを出さない）。</summary>
+    internal static string Fixed3(double v) => (Math.Round(v, 3) + 0.0).ToString("0.000;-0.000;0.000", CultureInfo.InvariantCulture);
+
+    /// <summary>(1674) T13 追い風の内訳＝絶対値の大きい上位 top 項（3 桁・符号つき）と、残りの和を〈他 n 項〉で添える（内訳の和＝合計に合わせる）。</summary>
+    internal static string BreakdownText(IEnumerable<(string Who, double Weight)> items, int top = 4)
+    {
+        var all = items.Where(x => Math.Abs(x.Weight) > 1e-9).OrderByDescending(x => Math.Abs(x.Weight)).ToList();
+        var parts = all.Take(top).Select(x => $"{x.Who}{(Math.Round(x.Weight, 3) + 0.0).ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture)}").ToList();
+        if (all.Count > top) parts.Add($"他 {all.Count - top} 項 {(Math.Round(all.Skip(top).Sum(x => x.Weight), 3) + 0.0).ToString("+0.000;-0.000;0.000", CultureInfo.InvariantCulture)}");
+        return string.Join(" / ", parts);
+    }
+
+    /// <summary>(1674) T15 自国が持つ州の数＋植民地の数（侵略の前後の差＝受け取った物）。</summary>
+    internal static int HeldTerritory(World w) => w.Regions.Count + (w.SelfPower?.ColonyList.Count ?? 0);
+
+    /// <summary>(1674) T19 戦時の徴募の目標の器（経済の側の定員）と人口の側の上限・器が小さい側なら〈器で止まっている〉。</summary>
+    internal static string WarSeatNote(World w)
+    {
+        double econ = Military.EconLimitOf(w, w.Coef);
+        Military.EstablishmentOf(w, w.Coef, out double natMan);
+        double man = w.Coef.MaxSoldierFraction.Value * natMan;
+        return $"徴募の器（経済の側の定員）： {econ:N0} 人　人口の側の上限 {man:N0} 人{(econ < man ? "　★器で止まっている" : "")}";
+    }
+
     internal static string MobilizeNote(World w)
         => w.Mobilized && w.ConscriptionLaw < ConscriptionLaw.Selective ? "★総動員は入っているが徴兵の法が志願＝徴募に効かない" : "";
 }
