@@ -195,6 +195,11 @@ internal static class PlayFacts
     /// <summary>(1674) T18 0〜1 に丸める（NaN は呼び手が先に弾く）。</summary>
     internal static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
 
+    /// <summary>(1679) T18 NationPolicy の double 欄の範囲の上端（下端は 0）。尺度が 0〜1 でない欄だけ表に持つ＝CoercionTarget は Government が 0〜CoercionMax で読む（CoercionTargetFromForce・Move の spendScale）。他の欄（税・社会保障・教育・行政・関税・利率）は Q4・Q5・Clamp01 で 0〜1。</summary>
+    internal static double LeverTop(World w, string key) => key == nameof(NationPolicy.CoercionTarget) ? w.Coef.CoercionMax : 1.0;
+
+    internal static double ClampTo(double v, double top) => v < 0 ? 0 : v > top ? top : v;
+
     /// <summary>(1674) T13 小数 3 桁（負のゼロを出さない）。</summary>
     internal static string Fixed3(double v) => (Math.Round(v, 3) + 0.0).ToString("0.000;-0.000;0.000", CultureInfo.InvariantCulture);
 
@@ -210,13 +215,13 @@ internal static class PlayFacts
     /// <summary>(1674) T15 自国が持つ州の数＋植民地の数（侵略の前後の差＝受け取った物）。</summary>
     internal static int HeldTerritory(World w) => w.Regions.Count + (w.SelfPower?.ColonyList.Count ?? 0);
 
-    /// <summary>(1674) T19 戦時の徴募の目標の器（経済の側の定員）と人口の側の上限・器が小さい側なら〈器で止まっている〉。</summary>
+    /// <summary>(1674) T19・(1679) 平時の定員の器（経済の側の定員 econLimit）と、人口の側の上限（MaxSoldierFraction×国の人口の担い手）を別々の事実として出す。戦時の徴募の目標とは並べて比べない＝EstablishmentOf の econLimit は平時の定員の器。</summary>
     internal static string WarSeatNote(World w)
     {
         double econ = Military.EconLimitOf(w, w.Coef);
         Military.EstablishmentOf(w, w.Coef, out double natMan);
         double man = w.Coef.MaxSoldierFraction.Value * natMan;
-        return $"徴募の器（経済の側の定員）： {econ:N0} 人　人口の側の上限 {man:N0} 人{(econ < man ? "　★器で止まっている" : "")}";
+        return $"平時の定員の器（経済の側）： {econ:N0} 人　人口の側の上限 {man:N0} 人";
     }
 
     internal static string MobilizeNote(World w)

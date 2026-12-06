@@ -107,7 +107,7 @@ public class PlayHarnessTp1674Tests
 
     // ---- T19 ----
     [Fact]
-    public void T19_報告の器の行は戦時の徴募の器と一致する()
+    public void T19_報告の器の行は平時の定員の器と一致し_戦時の徴募の目標と比べない()
     {
         var (sim, w, _, _) = Board();
         sim.StepQuarter();
@@ -115,6 +115,54 @@ public class PlayHarnessTp1674Tests
         Assert.Equal(econ, Military.EconLimitOf(w, w.Coef));
         string line = PlayFacts.WarSeatNote(w);
         Assert.Contains($"{econ:N0} 人", line);
-        Assert.Equal(econ < w.Coef.MaxSoldierFraction.Value * nat, line.Contains("器で止まっている"));
+        Assert.StartsWith("平時の定員の器", line);                       // (1679) 戦時の徴募の器と言わず・器と人口の上限を比べる印も付けない
+        Assert.DoesNotContain("徴募", line); Assert.DoesNotContain("器で止まっている", line);
+        Assert.Contains($"{w.Coef.MaxSoldierFraction.Value * nat:N0} 人", line);
+    }
+
+    // ---- (1679) T18 欄ごとの範囲 ----
+    [Fact]
+    public void T18_CoercionTargetは0からCoercionMaxで丸める_他の欄は0から1のまま()
+    {
+        var (_, w, _, _) = Board();
+        double max = w.Coef.CoercionMax;
+        Assert.Equal(2000.0, max);                                                  // 前提：尺度は 2000（試験の中で固定して見る）
+        string r80 = PlayHarness.ApplyKeyValue(w, "CoercionTarget=80");
+        Assert.Equal(80.0, w.Policy.CoercionTarget, 12);                            // 80 は 1 に丸めない
+        Assert.DoesNotContain("丸めた", r80); Assert.DoesNotContain("⚠", r80);
+        string r3000 = PlayHarness.ApplyKeyValue(w, "CoercionTarget=3000");
+        Assert.Equal(2000.0, w.Policy.CoercionTarget, 12);
+        Assert.Contains("要求 3000 は 0〜2000 に丸めた", r3000);
+        string rneg = PlayHarness.ApplyKeyValue(w, "CoercionTarget=-5");
+        Assert.Equal(0.0, w.Policy.CoercionTarget, 12); Assert.Contains("0〜2000 に丸めた", rneg);
+        w.Policy.CoercionTarget = 123;
+        Assert.StartsWith("⚠", PlayHarness.ApplyKeyValue(w, "CoercionTarget=NaN"));
+        Assert.Equal(123.0, w.Policy.CoercionTarget, 12);                           // NaN は置かない
+        string rtax = PlayHarness.ApplyKeyValue(w, "IncomeTaxTarget=80");          // 0〜1 の欄は今のまま
+        Assert.Equal(1.0, w.Policy.IncomeTaxTarget, 12); Assert.Contains("0〜1 に丸めた", rtax);
+    }
+
+    // ---- (1679) T15 同じ名の端 ----
+    [Fact]
+    public void T15_狙い先は標的の植民地の名で引く_自国に同じ名の植民地があっても標的の物を狙う()
+    {
+        var (sim, w, me, _) = Board();
+        var abs = sim.Diplomacy.Powers.FirstOrDefault(p => p.Nation is null && p.ColonyList.Count > 0 && sim.Diplomacy.RankOf(p) == PowerRank.Minor);
+        Assert.NotNull(abs);
+        var theirs = abs!.ColonyList[0];
+        string dup = theirs.Name;
+        var mine = new Colony { Name = dup };                                       // 同じ名の植民地が自国と標的の両方にある盤面（開幕の英国は植民地を持たない＝試験の中で置く）
+        me.ColonyList.Add(mine);
+        Assert.Contains(me.ColonyList, c => c.Name == dup);
+        me.Military = 1000; abs.Military = 0; w.ExpansionWill = w.Coef.ExpansionWillCap;
+        if (!w.CanInvade(abs, out string why)) { Assert.Fail($"前提が崩れた：挑めない盤面（{why}）"); }
+        bool mineFlag = mine.PlayerInterest;
+        string r = PlayHarness.RunVerb(w, $"!invade {abs.Name} {dup}");
+        Assert.Contains($"狙い先 {dup}", r);
+        Assert.True(theirs.PlayerInterest || r.Contains("併合した") || r.Contains("屈服させた") || r.Contains("開戦"));
+        Assert.Equal(mineFlag, mine.PlayerInterest);                                // 自国の同じ名の物は狙いの印を受けない
+        var (sim2, w2, _, _) = Board();
+        string r2 = PlayHarness.RunVerb(w2, $"!invade {sim2.Diplomacy.Powers.First(p => p.Nation is null && p.ColonyList.Count > 0).Name} 無い名");
+        Assert.StartsWith("⚠", r2);
     }
 }

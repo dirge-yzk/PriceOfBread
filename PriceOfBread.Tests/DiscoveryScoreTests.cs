@@ -1342,7 +1342,7 @@ public class DiscoveryScoreTests
     [Fact]
     public void 判定は一過性の値段の跳ねでは開かない()
     {
-        // (1673) 平滑化した値段の始め方（旗 DiscoveryPriceInitFromCost）は焼き込んだ。この盤面は SiteMarket が平滑化した値段を掘る費用に直に置く＝始め方に依らない。
+        // (1673) 平滑化した値段の始め方（旗 DiscoveryPriceInitFromCost）は焼き込んだ。平滑化した値段の始めの値は旗の経路でなく、次の行が全ての財を瞬間の値段へ明示して置く＝この盤面は始め方の既定に依らない（始めの値を置き直す行がその根拠）。
         var sim = Board();
         var (w, r, p) = Site(sim, "ルイジアナの硫黄");
         w.DiscoveryPrice = (double[])Discovery.InstantRealPrices(w).Clone();   // (1673) 旧の始め方（平滑化した値段＝最初の観測そのもの）の盤面を今の既定の上に置く＝全ての財の平滑化した値段を瞬間の値段に揃える（判定の主張の行は変えない）
