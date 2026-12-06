@@ -346,11 +346,13 @@ public class CreditTests
     {
         var w = Board(Rich, 0);
         w.Bank!.Heat = 0.5; w.Bank.Confidence = 1.0;
+        w.FiscalFundingRatio = new Share(1.0);                 // 財政の不足 0（旧の財政の不足の項も 0）
+        w.ExpectedInflationPerYear = new RatePerYear(0.0);   // 期待デフレ 0（旧の負債デフレの項も 0）
         return w;
     }
 
     /// <summary>G1：大衆の不満度 0.8・景気後退 0.5・財政の充足 0.2・期待デフレ −10%/年を置いても、Credit.Step 1 日の後の信頼・与信の残高・過熱度・説明 API の全行が対照とビットで同じ。
-    /// ⚠突然変異 μ1（不安の項を戻す）・μ2（取り付けを戻す）で赤。</summary>
+    /// ⚠突然変異 μ1（不安の項を戻す）・μ2（取り付けを戻す）・μ6（財政の不足の項を戻す）・μ7（負債デフレの項を戻す）・μ8（景気後退の項を戻す）で赤。</summary>
     [Fact]
     public void 不満度と景気後退と財政の不足と期待デフレでは信頼も与信も動かない()
     {
@@ -358,6 +360,9 @@ public class CreditTests
         Assert.True(Politics.AvgMassDiscontent(b) >= 0.79, $"前提が崩れた：大衆の不満度の平均が高くない（{Politics.AvgMassDiscontent(b)}）");
         Assert.True(Politics.AvgMassDiscontent(a) < 0.5, $"前提が崩れた：対照の不満度が高い（{Politics.AvgMassDiscontent(a)}）");
         Assert.True(b.GdpDrawdown.Value >= 0.49 && a.GdpDrawdown.Value < 0.10, $"前提が崩れた：景気後退が置けていない（{a.GdpDrawdown.Value}／{b.GdpDrawdown.Value}）");
+        Assert.True(a.FiscalEnabled && a.MonetaryEnabled, "前提が崩れた：財政か貨幣が切れていて、旧の財政の不足と負債デフレの項が盤面で効かない");
+        Assert.True(a.FiscalFundingRatio.Value == 1.0 && b.FiscalFundingRatio.Value <= 0.2, $"前提が崩れた：財政の充足の差が置けていない（{a.FiscalFundingRatio.Value}／{b.FiscalFundingRatio.Value}）");
+        Assert.True(a.ExpectedInflationPerYear.Value == 0.0 && b.ExpectedInflationPerYear.Value <= -0.1, $"前提が崩れた：期待デフレの差が置けていない（{a.ExpectedInflationPerYear.Value}／{b.ExpectedInflationPerYear.Value}）");
         PriceOfBread.SimCore.Credit.Step(a, a.Coef);
         PriceOfBread.SimCore.Credit.Step(b, b.Coef);
         Assert.Equal(a.Bank!.Confidence, b.Bank!.Confidence);

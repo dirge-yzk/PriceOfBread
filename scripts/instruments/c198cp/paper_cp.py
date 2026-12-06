@@ -132,6 +132,7 @@ def main(argv):
     if util_all:
         print("与信の使用率 loans÷与信の上限 分位 p10/p50/p90: "
               f"{q(util_all,0.1):.4f} {q(util_all,0.5):.4f} {q(util_all,0.9):.4f}（n={len(util_all)}）")
+        print(f"与信の使用率 0.9 超の国×四半期の割合 {sum(1 for x in util_all if x > 0.9) / len(util_all):.4f}（最後の貸し手が立ったまま降りない錠の見張り・記録）")
     if dbar_all:
         panic = [min(1.0, OLD_PANIC * x) for x in dbar_all]
         run = [min(OLD_RUN_MAX, max(0.0, OLD_RUN_SENS * x)) for x in dbar_all]

@@ -28,6 +28,9 @@ run() {  # $1=名
     m2) apply m2 'double effMaxLoans = maxLoans * (1.0 + lolrBoost);' 'double effMaxLoans = maxLoans * (1.0 - Math.Min(0.5, 1.16 * Politics.AvgMassDiscontent(w))) * (1.0 + lolrBoost);' ;;
     m3) apply m3 'bool crisis = bank.Heat > c.LolrHeatTrigger;' 'bool crisis = false;' ;;
     m4) apply m4 'bool crisis = bank.Heat > c.LolrHeatTrigger;' 'bool crisis = bank.Heat > c.LolrHeatTrigger || w.GdpDrawdown.Value > 0.10;' ;;
+    m6) apply m6 'double targetConf = PoliticalQuantities.Clamp01(1.0 - bondLoss - overheatFragility);' 'double targetConf = PoliticalQuantities.Clamp01(1.0 - (w.FiscalEnabled ? 0.8 * Math.Max(0, 1.0 - w.FiscalFundingRatio.Value) : 0) - bondLoss - overheatFragility);' ;;
+    m7) apply m7 'double targetConf = PoliticalQuantities.Clamp01(1.0 - bondLoss - overheatFragility);' 'double targetConf = PoliticalQuantities.Clamp01(1.0 - (w.MonetaryEnabled ? 4.0 * Math.Max(0, (-w.ExpectedInflationPerYear).Value) * bank.Heat : 0) - bondLoss - overheatFragility);' ;;
+    m8) apply m8 'double targetConf = PoliticalQuantities.Clamp01(1.0 - bondLoss - overheatFragility);' 'double targetConf = PoliticalQuantities.Clamp01(1.0 - 3.0 * w.GdpDrawdown.Value - bondLoss - overheatFragility);' ;;
     m5) apply m5 'double overheatFragility = c.OverheatFragility * Math.Max(0, bank.Heat - c.OverheatFragilityThreshold);' 'double overheatFragility = 0;' ;;
   esac
   if ! dotnet build "$TREE/PriceOfBread.Tests/PriceOfBread.Tests.csproj" -c Release --artifacts-path "$ART" -v q -nologo > "$OUT/mutation_$1.build.txt" 2>&1; then
@@ -37,7 +40,8 @@ run() {  # $1=名
   grep -E '^\s+(Passed|Failed|成功|失敗) ' "$OUT/mutation_$1.raw.txt" | sed -E 's/^\s+//; s/ \[[^]]*\]$//' | sort > "$OUT/mutation_$1.txt"
   { echo "== $1"; cat "$OUT/mutation_$1.txt"; } >> "$OUT/mutation_table.txt"
 }
-: > "$OUT/mutation_table.txt"
-for m in m0 m1 m2 m3 m4 m5; do run "$m"; done
+: >> "$OUT/mutation_table.txt"
+MUTS="${MUTS:-m0 m1 m2 m3 m4 m5}"   # 後半の追記（2026-12-06）：MUTS="m0 m6 m7 m8" で G1 の盤面の直しの後に回す
+for m in $MUTS; do run "$m"; done
 git -C "$TREE" checkout -q -- PriceOfBread.SimCore/Credit.cs
 echo done
