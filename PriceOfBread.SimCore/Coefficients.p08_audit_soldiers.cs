@@ -139,5 +139,6 @@ public sealed partial class Coefficients
     public double FiscalExhaustionWarWeariness = 0.05;   // 外13：財政破綻の厭戦寄与＝(1-payRatio)にこの係数を掛けてWarExhaustionに月次加算（国庫枯渇＝戦費調達限界が講和事由に）
     public double ConquestColonyMilitancy = 1.5;   // 1.5＝武力奪取(0.45)＞無血併合(0.3)の序列＝アルジェリア型の抵抗
     public double EquipFillPeaceNeed = 1;   // (1650) c195vc 旗：1＝国軍の装備の充足（Region.MilitaryEquipFill）の重みと分母を平時の必要（MilitaryScalePeace×原単位）で読む＝戦時の倍率は武器庫の減りと買う量だけに効く・0＝今の道（戦時の必要 MilitaryScale で割る）
+    public double ConscriptTargetByEnvelope = 1;   // (1658) c197rc 旗：1＝戦時の徴募の目標（Military.Step の州の目標と MoveToVacantSeats の州の席）を max(席, min(器, 割合×法の倍率×母数)) へ＝器（EnvelopeOf÷1 人の費用＝EstablishmentOf の経済の側）で押さえる（Military.WarSeat）。0＝今の道（max(席, 割合×法の倍率×母数)＝給与と装備を払えるかを見ない）
 
 }

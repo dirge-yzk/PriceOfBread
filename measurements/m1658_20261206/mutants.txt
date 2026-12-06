@@ -1,0 +1,13 @@
+(1658) c197rc 突然変異ごとの門の赤と緑（事前登録 measurements/m1658_20261206_prereg_rc.txt [10]・㉚）
+木：使い捨ての worktree D:/PoB_work/c197rc_work/mt（31ab33009 の写し・μ ごとに git checkout -- . で戻して当てる）。
+呼び方：bash scripts/instruments/c197rc/mutants.sh D:/PoB_work/c197rc_work/mt <出力の表>（当て方は scripts/instruments/c197rc/mutants.py）。
+試験：ConscriptTargetByEnvelopeTests の 7 件（T1・T2・T3・T4×2・T5・I1・盤面で旗 1 を明示）。生の表：measurements/m1658_20261206/mutants_raw.tsv。
+| μ | 中身 | 予言した赤 | 見た赤 | 合う |
+| none | 当てない（対照） | 無し | 無し（7 件とも緑） | 合う |
+| μ0 | 旗を読まない（何もしない実装） | T1・T3・T5 | T1・T3・T5 | 合う |
+| μ1 | :159 だけを今の式に戻す | T1・T5 | T1・T3・T5 | 赤が 1 つ多い（T3：州 A の兵が移った後に徴募が旧の割合の項まで引き直す＝A の兵が減らない。予言の漏れ・門の向きは同じ） |
+| μ2 | :192 だけを今の式に戻す | T3 | T3 | 合う |
+| μ3 | 器から戦時の借入の段を外す | T5 | T5 | 合う |
+| μ4 | 皆兵の倍率を落とす（旗 1 の :159） | T2 | T2 | 合う |
+| μ5 | 計器の 1 人の費用から装備の項を落とす | I1 | I1 | 合う |
+緑のままの突然変異：無し。旗 0 で赤（μ0）：T1・T3・T5。T2・T4 は今と同じことの番人（旗 0 でも緑）。
