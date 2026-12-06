@@ -1,0 +1,145 @@
+mutant	test	outcome
+none	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 0)	Passed
+none	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 0)	Passed
+none	T1_接触なしで崩壊の側がいれば1か月で白紙の講和	Passed
+none	E3_届きが小さい崩壊はその月に白紙で講和する	Passed
+none	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 1)	Passed
+none	E5_累計の押しが1e_12以下の崩壊の戦争は点が白紙でなくても矯正講和の群に入らない	Passed
+none	E2_A側の崩壊はB側の勝ちで講和する	Passed
+none	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0)	Passed
+none	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 1)	Passed
+none	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1)	Passed
+none	T4_計器wexitの末尾の7列は厭戦と累計の押しと書き換えの後の戦勝点	Passed
+none	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0)	Passed
+none	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1)	Passed
+none	E1_片側の崩壊は届き0_4でもその月に勝ち手の勝ちで講和する	Passed
+none	L2_押し9対1の崩壊は戦勝点1_35で講和する	Passed
+none	E7_崩壊で終えた講和のお金と州は移るだけ	Passed
+none	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 0)	Passed
+none	T2_接触なしでも崩壊の側がいなければ続く	Passed
+none	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 0)	Passed
+none	E1z_旗0では同じ盤面の戦争は続き戦勝点は上書きの値	Passed
+none	E6_両側の崩壊の戦争の負け手は前走査と歩で一致し同じ負け手の群に入る	Passed
+none	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 1)	Passed
+none	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 1)	Passed
+none	L3_負け手がほとんど押していない崩壊は満額1_5	Passed
+m0	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 0)	Passed
+m0	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 1)	Failed
+m0	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 1)	Passed
+m0	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1)	Failed
+m0	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 0)	Passed
+m0	E2_A側の崩壊はB側の勝ちで講和する	Failed
+m0	L2_押し9対1の崩壊は戦勝点1_35で講和する	Passed
+m0	T1_接触なしで崩壊の側がいれば1か月で白紙の講和	Passed
+m0	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 1)	Failed
+m0	T2_接触なしでも崩壊の側がいなければ続く	Passed
+m0	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 0)	Failed
+m0	E1z_旗0では同じ盤面の戦争は続き戦勝点は上書きの値	Passed
+m0	T4_計器wexitの末尾の7列は厭戦と累計の押しと書き換えの後の戦勝点	Passed
+m0	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1)	Failed
+m0	E7_崩壊で終えた講和のお金と州は移るだけ	Failed
+m0	L3_負け手がほとんど押していない崩壊は満額1_5	Passed
+m0	E3_届きが小さい崩壊はその月に白紙で講和する	Failed
+m0	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0)	Passed
+m0	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0)	Passed
+m0	E6_両側の崩壊の戦争の負け手は前走査と歩で一致し同じ負け手の群に入る	Passed
+m0	E5_累計の押しが1e_12以下の崩壊の戦争は点が白紙でなくても矯正講和の群に入らない	Passed
+m0	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 1)	Failed
+m0	E1_片側の崩壊は届き0_4でもその月に勝ち手の勝ちで講和する	Failed
+m0	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 0)	Passed
+m1	E5_累計の押しが1e_12以下の崩壊の戦争は点が白紙でなくても矯正講和の群に入らない	Passed
+m1	E2_A側の崩壊はB側の勝ちで講和する	Passed
+m1	E3_届きが小さい崩壊はその月に白紙で講和する	Failed
+m1	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 1)	Passed
+m1	T1_接触なしで崩壊の側がいれば1か月で白紙の講和	Passed
+m1	L2_押し9対1の崩壊は戦勝点1_35で講和する	Passed
+m1	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1)	Failed
+m1	T4_計器wexitの末尾の7列は厭戦と累計の押しと書き換えの後の戦勝点	Passed
+m1	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 0)	Passed
+m1	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 1)	Passed
+m1	T2_接触なしでも崩壊の側がいなければ続く	Passed
+m1	E1_片側の崩壊は届き0_4でもその月に勝ち手の勝ちで講和する	Failed
+m1	L3_負け手がほとんど押していない崩壊は満額1_5	Passed
+m1	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 1)	Failed
+m1	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0)	Passed
+m1	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1)	Failed
+m1	E1z_旗0では同じ盤面の戦争は続き戦勝点は上書きの値	Passed
+m1	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 0)	Passed
+m1	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 1)	Passed
+m1	E7_崩壊で終えた講和のお金と州は移るだけ	Failed
+m1	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 0)	Passed
+m1	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 0)	Passed
+m1	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0)	Passed
+m1	E6_両側の崩壊の戦争の負け手は前走査と歩で一致し同じ負け手の群に入る	Passed
+m2	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1)	Failed
+m2	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 1)	Passed
+m2	T4_計器wexitの末尾の7列は厭戦と累計の押しと書き換えの後の戦勝点	Passed
+m2	E6_両側の崩壊の戦争の負け手は前走査と歩で一致し同じ負け手の群に入る	Passed
+m2	E1_片側の崩壊は届き0_4でもその月に勝ち手の勝ちで講和する	Failed
+m2	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0)	Passed
+m2	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1)	Passed
+m2	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0)	Passed
+m2	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 0)	Passed
+m2	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 1)	Failed
+m2	E1z_旗0では同じ盤面の戦争は続き戦勝点は上書きの値	Passed
+m2	E5_累計の押しが1e_12以下の崩壊の戦争は点が白紙でなくても矯正講和の群に入らない	Passed
+m2	E2_A側の崩壊はB側の勝ちで講和する	Failed
+m2	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 0)	Passed
+m2	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 1)	Passed
+m2	E7_崩壊で終えた講和のお金と州は移るだけ	Failed
+m2	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 1)	Failed
+m2	T1_接触なしで崩壊の側がいれば1か月で白紙の講和	Passed
+m2	L3_負け手がほとんど押していない崩壊は満額1_5	Passed
+m2	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 0)	Passed
+m2	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 0)	Passed
+m2	E3_届きが小さい崩壊はその月に白紙で講和する	Failed
+m2	T2_接触なしでも崩壊の側がいなければ続く	Passed
+m2	L2_押し9対1の崩壊は戦勝点1_35で講和する	Passed
+m3	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 0)	Passed
+m3	E2_A側の崩壊はB側の勝ちで講和する	Passed
+m3	E5_累計の押しが1e_12以下の崩壊の戦争は点が白紙でなくても矯正講和の群に入らない	Failed
+m3	E3_届きが小さい崩壊はその月に白紙で講和する	Passed
+m3	E1_片側の崩壊は届き0_4でもその月に勝ち手の勝ちで講和する	Passed
+m3	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 1)	Passed
+m3	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 0)	Passed
+m3	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 1)	Passed
+m3	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 1)	Passed
+m3	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1)	Passed
+m3	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0)	Passed
+m3	E1z_旗0では同じ盤面の戦争は続き戦勝点は上書きの値	Passed
+m3	E7_崩壊で終えた講和のお金と州は移るだけ	Passed
+m3	L2_押し9対1の崩壊は戦勝点1_35で講和する	Passed
+m3	T1_接触なしで崩壊の側がいれば1か月で白紙の講和	Passed
+m3	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 0)	Passed
+m3	T4_計器wexitの末尾の7列は厭戦と累計の押しと書き換えの後の戦勝点	Passed
+m3	L3_負け手がほとんど押していない崩壊は満額1_5	Passed
+m3	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 1)	Passed
+m3	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1)	Passed
+m3	T2_接触なしでも崩壊の側がいなければ続く	Passed
+m3	E6_両側の崩壊の戦争の負け手は前走査と歩で一致し同じ負け手の群に入る	Passed
+m3	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0)	Passed
+m3	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 0)	Passed
+m4	E6_両側の崩壊の戦争の負け手は前走査と歩で一致し同じ負け手の群に入る	Failed
+m4	E1z_旗0では同じ盤面の戦争は続き戦勝点は上書きの値	Passed
+m4	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 1)	Passed
+m4	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1)	Passed
+m4	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 1)	Passed
+m4	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1)	Passed
+m4	T2_接触なしでも崩壊の側がいなければ続く	Passed
+m4	E5_累計の押しが1e_12以下の崩壊の戦争は点が白紙でなくても矯正講和の群に入らない	Passed
+m4	E2_A側の崩壊はB側の勝ちで講和する	Passed
+m4	L3_負け手がほとんど押していない崩壊は満額1_5	Passed
+m4	E7_崩壊で終えた講和のお金と州は移るだけ	Passed
+m4	E4_接触なしの崩壊は旗NoContactCollapseBlankに依らず白紙で終わる(noContactFlag: 0)	Passed
+m4	T1_接触なしで崩壊の側がいれば1か月で白紙の講和	Passed
+m4	T4_計器wexitの末尾の7列は厭戦と累計の押しと書き換えの後の戦勝点	Passed
+m4	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 1)	Passed
+m4	E1_片側の崩壊は届き0_4でもその月に勝ち手の勝ちで講和する	Passed
+m4	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 1)	Passed
+m4	T1z_旗0では同じ盤面の戦争が続き戦勝点は0(endsFlag: 0)	Passed
+m4	L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(endsFlag: 0)	Passed
+m4	L2_押し9対1の崩壊は戦勝点1_35で講和する	Passed
+m4	L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0)	Passed
+m4	L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0)	Passed
+m4	T3_接触ありの崩壊は今の取り分の式のまま続く(endsFlag: 0)	Passed
+m4	E3_届きが小さい崩壊はその月に白紙で講和する	Passed

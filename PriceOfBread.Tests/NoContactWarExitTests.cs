@@ -48,15 +48,18 @@ public class NoContactWarExitTests
         Assert.Equal(0.0, rec.Score);
     }
 
-    [Fact]
-    public void T1z_旗0では同じ盤面の戦争が続き戦勝点は0()
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1.0)]
+    public void T1z_旗0では同じ盤面の戦争が続き戦勝点は0(double endsFlag)   // (1667) c199ce ㉜ の改め：旗 CollapseEndsWar 1 の行は崩壊の項で終わる（戦勝点 0 のまま）
     {
         var (sim, war, fr, uk) = Board(0);
+        sim.Coef.CollapseEndsWar = endsFlag;
         NoContact(fr, uk);
         fr.WarExhaustion = 1.0;
         sim.Diplomacy.Step(sim.Coef, month: 61);
         Assert.True(war.PushA + war.PushB == 0, "前提が崩れた：押しが立った");
-        Assert.Contains(war, sim.Diplomacy.Wars);
+        Assert.Equal(endsFlag == 0, sim.Diplomacy.Wars.Contains(war));
         Assert.Equal(0.0, war.Score);
     }
 
@@ -72,8 +75,10 @@ public class NoContactWarExitTests
         Assert.Equal(3, war.Months);
     }
 
-    [Fact]
-    public void T3_接触ありの崩壊は今の取り分の式のまま続く()
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1.0)]
+    public void T3_接触ありの崩壊は今の取り分の式のまま続く(double endsFlag)   // (1667) c199ce ㉜ の改め：旗 CollapseEndsWar 1 の行はその月にこの点で講和する
     {
         // 押しの比を盤面で置く：探りの盤面で 1 か月の押しを読み、英の即応度を押しの比で下げる（押しは戦力に比例・戦力は即応度に比例）＝英の押し÷仏の押し≈0.1。
         var (ps, pw, pfr, puk) = Board(1);
@@ -81,6 +86,7 @@ public class NoContactWarExitTests
         double ca = pw.PushA, cb = pw.PushB;
         Assert.True(ca > 0 && cb > 0, $"前提が崩れた：探りの盤面で押しが立っていない（{ca:G6}/{cb:G6}）");
         var (sim, war, fr, uk) = Board(1);
+        sim.Coef.CollapseEndsWar = endsFlag;
         uk.Nation!.MilitaryReadiness *= 0.1 * ca / cb;
         fr.WarExhaustion = 1.0;   // 仏が崩壊の側＝英が勝ち側（勝ち側の押し＝PushB）
         sim.Diplomacy.Step(sim.Coef, month: 61);
@@ -89,7 +95,7 @@ public class NoContactWarExitTests
         double want = -1.5 * reach;
         Assert.True(Math.Abs(want) < 1.0, $"前提が崩れた：書き換えの後の戦勝点が決定的の線に届く（{want:G6}）");
         Assert.True(uk.WarExhaustion < 0.5, $"前提が崩れた：英の厭戦が疲れ果ての線の付近（{uk.WarExhaustion:G6}）");
-        Assert.Contains(war, sim.Diplomacy.Wars);
+        Assert.Equal(endsFlag == 0, sim.Diplomacy.Wars.Contains(war));
         Assert.True(Math.Abs(war.Score - want) <= 1e-12 * Math.Max(1.0, Math.Abs(want)), $"戦勝点 {war.Score:G17} が −1.5×取り分＝{want:G17} でない");
     }
 

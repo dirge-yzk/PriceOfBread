@@ -48,15 +48,18 @@ public class CollapseReachTests
     /// <summary>勝ち手の累計の押しの割合（試験の中で書いた式・本体を呼ばない）×1.5。</summary>
     private static double Expect(War war) => 1.5 * war.PushA / (war.PushA + war.PushB + 1e-12);
 
-    [Fact]
-    public void L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず戦争は続く()
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1.0)]
+    public void L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(double endsFlag)   // (1667) c199ce ㉜ の改め：旗 CollapseEndsWar の 2 行
     {
         var (sim, war) = Board(Big, Big);
+        sim.Coef.CollapseEndsWar = endsFlag;
         Step(sim);
         Settled(war, Big, Big);
         Near(0.75, war.Score, 1e-6);                  // 旧の規則（2 倍と Clamp01）は 1.5
         Near(Expect(war), war.Score, 1e-12);
-        Assert.Contains(war, sim.Diplomacy.Wars);     // 0.75＜1＝崩壊の講和に入らない
+        Assert.Equal(endsFlag == 0, sim.Diplomacy.Wars.Contains(war));     // 0.75＜1＝旗 0 は崩壊の講和に入らない・旗 1 は崩壊の項で終わる
     }
 
     [Fact]
@@ -82,24 +85,30 @@ public class CollapseReachTests
         Near(Expect(war), war.Score, 1e-12);
     }
 
-    [Fact]
-    public void L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない()
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1.0)]
+    public void L6_累計の押しがNaNでも崩壊の書き換えは戦勝点にNaNを入れない(double endsFlag)   // (1667) c199ce ㉜ の改め：旗 CollapseEndsWar の 2 行
     {
-        var (sim, war) = Board(double.NaN, Big);      // 腕の前の反証役の指摘 2：旗 1 の枝も 0〜1 に切る（旗 0 の Clamp01 と同じく NaN を 0 に吸う）
+        var (sim, war) = Board(double.NaN, Big);
+        sim.Coef.CollapseEndsWar = endsFlag;      // 腕の前の反証役の指摘 2：旗 1 の枝も 0〜1 に切る（旗 0 の Clamp01 と同じく NaN を 0 に吸う）
         Step(sim);
         Assert.True(double.IsNaN(war.PushA), "前提が崩れた：仏の累計の押しが NaN でなくなった");
         Assert.False(double.IsNaN(war.Score), $"崩壊の書き換えが NaN を戦勝点に入れた（{war.Score}）");
         Assert.Equal(0.0, war.Score);                 // 届き 0＝書き換えの後の戦勝点 0（旧の規則でも同じ）
-        Assert.Contains(war, sim.Diplomacy.Wars);     // 0＜1＝決定的に届かない
+        Assert.Equal(endsFlag == 0, sim.Diplomacy.Wars.Contains(war));     // 0＜1＝決定的に届かない（旗 1 は崩壊の項で白紙の講和）
     }
 
-    [Fact]
-    public void L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える()
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1.0)]
+    public void L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(double endsFlag)   // (1667) c199ce ㉜ の改め：旗 CollapseEndsWar の 2 行
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_rc_" + System.Guid.NewGuid().ToString("N"));
         Instruments.SelectTables("wexit_s");
         Instruments.Configure(dir, "*");
         var (sim, war) = Board(Big, Big);
+        sim.Coef.CollapseEndsWar = endsFlag;
         try { Instruments.Phase(sim, Seed, "open"); Step(sim); }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); Instruments.SelectTables(null); }
         var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"wexit_s{Seed}.tsv"));
@@ -115,6 +124,6 @@ public class CollapseReachTests
         Near(0.75, imp, 1e-6);
         Assert.Equal("0", Col("oldDecisiveFlag"));    // 計器の写し＝0.75＜1
         Assert.Equal(System.Math.Abs(imp) >= 1.0 ? "1" : "0", Col("oldDecisiveFlag"));   // 計器の写しとエンジンの値の判定が一致
-        Assert.Contains(war, sim.Diplomacy.Wars);
+        Assert.Equal(endsFlag == 0, sim.Diplomacy.Wars.Contains(war));
     }
 }
