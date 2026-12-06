@@ -24,5 +24,4 @@ internal static class Improvement
         return (uint)g < (uint)Catalog.Goods.Length ? Catalog.Goods[g].Name + "/既定" : "?";
     }
 
-    internal static double BracketOf(double techLevel) => 1.0 + System.Math.Min(techLevel, 2.0) + System.Math.Max(0.0, techLevel - 2.0) * 0.3;
 }
