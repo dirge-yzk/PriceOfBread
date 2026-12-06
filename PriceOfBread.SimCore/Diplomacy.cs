@@ -3279,6 +3279,9 @@ public sealed class Diplomacy
     private void DriftTension(Coefficients c)
     {
         var dcPre = Instruments.On ? Instruments.DipcoolBefore(this, c, _tension, _dependency) : null;   // (1145) 計器 dipcool_s（読むだけ）
+        // (1669) 番号から国を引く表＝Powers.Find と同じ（同じ番号なら先の国・無い番号は null）。この中で Powers は変わらない。
+        var byId = new Dictionary<int, Power>(Powers.Count);
+        foreach (var p in Powers) byId.TryAdd(p.Id, p);
         var keys = new List<long>(_tension.Keys);
         foreach (var k in keys)
         {
@@ -3306,7 +3309,7 @@ public sealed class Diplomacy
             double Repl(int id)
             {
                 if (repl.TryGetValue(id, out var v0)) return v0;
-                var pw = Powers.Find(x => x.Id == id);
+                var pw = byId.GetValueOrDefault(id);
                 double r = pw?.Nation is { } nw ? nw.ReplacementRate(1) : Pop.StdReplacementRate(1);
                 repl[id] = r; return r;
             }
@@ -3317,15 +3320,15 @@ public sealed class Diplomacy
                 if (v < 1e-4) _grudge.Remove(gk); else _grudge[gk] = v;   // 十分薄れたら消す（辞書の有界化）
             }
         }
-    }
 
-    // 外11：緊張キーの2国が「開戦経路を永久に塞がれている」か＝従属関係（TriggerWars の恒久ガード）。
-    private bool CannotDeclareWar(long key)
-    {
-        int hi = (int)(key >> 32), lo = (int)(uint)key;   // Key() は小Id<<32 | 大Id（uintマスク）
-        Power? a = Powers.Find(p => p.Id == hi), b = Powers.Find(p => p.Id == lo);
-        if (a is null || b is null) return false;
-        return InDependency(a, b);
+        // 外11：緊張キーの2国が「開戦経路を永久に塞がれている」か＝従属関係（TriggerWars の恒久ガード）。
+        bool CannotDeclareWar(long key)
+        {
+            int hi = (int)(key >> 32), lo = (int)(uint)key;   // Key() は小Id<<32 | 大Id（uintマスク）
+            Power? a = byId.GetValueOrDefault(hi), b = byId.GetValueOrDefault(lo);
+            if (a is null || b is null) return false;
+            return InDependency(a, b);
+        }
     }
 
     /// <summary>(1642) 講和で属国にする 3 か所（属国化・保護国・宗主の交代）の受け入れ＝侵略の屈服（<see cref="Subjugate"/>）と同じ 1 本の式
