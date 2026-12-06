@@ -1,0 +1,148 @@
+# paper_rm.py 基線=E:/PoB_work/keep_1661/n1 腕=- 種=1-10
+## 基線：国の階級の貯蓄（class_s の sizeK・savingsStock・年の最後の行・種の中央）
+国	年	貴族/単位	聖職者/単位	全体の平均/単位	閉じた上流を除く平均/単位	全体÷除く	資本家/単位	資本家の数(sizeK)
+日本	1783	3111	2708	511.6	366.5	1.396	4783	1322
+日本	1800	3375	1659	433.4	293.9	1.473	5297	1682
+日本	1830	4450	162.5	359.4	243.1	1.461	2968	3067
+日本	1860	6846	676.3	298.5	130.8	2.297	1113	5412
+日本	1880	8787	5597	240.3	24.16	10.01	152.5	3193
+日本	1900	9699	9936	254.8	10.97	24.27	71.99	210.8
+日本	1930	1.387e+04	7536	303.2	7.698	42.04	60	20.89
+日本	1949	1.643e+04	4677	343.1	5.513	65.33	43.03	12.43
+フランス	1783	3468	2211	518.1	474.7	1.092	4180	2308
+フランス	1800	5501	2583	554.9	486.7	1.14	4917	2487
+フランス	1830	8175	1826	540.4	454.1	1.196	3026	3814
+フランス	1860	1.459e+04	1431	458.2	340.2	1.353	1375	5599
+フランス	1880	2.13e+04	1163	343.2	187.9	1.96	339.9	6778
+フランス	1900	2.318e+04	704.3	211	16.94	11.7	64.68	1315
+フランス	1930	2.721e+04	248.1	217.5	10.3	18.65	61.96	48.34
+フランス	1949	3.061e+04	197.4	231.8	7.445	34.1	54.55	2.628
+イギリス	1783	5110	3982	260.7	242.9	1.073	3658	2251
+イギリス	1800	1.126e+04	5391	242	208.2	1.161	3655	2608
+イギリス	1830	2.546e+04	4091	293.7	226.9	1.308	2364	3408
+イギリス	1860	4.673e+04	2406	376.9	258.9	1.48	1671	4964
+イギリス	1880	6.665e+04	1298	298.9	149.5	1.778	814.9	4821
+イギリス	1900	5.233e+04	547.6	180.3	66.61	2.305	494.9	2938
+イギリス	1930	4.589e+04	481.4	177.8	37.02	3.21	70.09	1871
+イギリス	1949	4.865e+04	605.7	196.2	48.5	4.709	65.23	1250
+清	1783	3118	2872	358.2	242.7	1.475	1.262e+04	2024
+清	1800	3331	1746	304.1	192.8	1.571	2.299e+04	2715
+清	1830	3929	135.6	249.8	167.8	1.489	1.321e+04	5721
+清	1860	5272	153	269.8	148.6	1.925	6292	1.079e+04
+清	1880	6073	4102	423.1	257.4	1.7	6717	1.692e+04
+清	1900	7606	3.392e+04	440.4	227.9	1.951	4236	2.588e+04
+清	1930	1.037e+04	7.551e+05	413.8	177.1	2.632	1897	3.762e+04
+清	1949	1.209e+04	4.931e+06	418.6	107.6	4.027	878	4.323e+04
+## 基線：首都州（merch_s の avgPerCap・cons_s の投資家〔1823 年まで〕・種の中央）
+州	年	州の平均/単位(avgPerCap)	旧の破産の線の資産の項(0.1×0.7×平均)	資本家/単位(cons)	資本家の年所得/単位(cons)	資本家÷旧の破産の線(cons の年だけ)
+江戸	1783	nan	nan	nan	nan	nan
+江戸	1800	nan	nan	nan	nan	nan
+江戸	1830	nan	nan	nan	nan	nan
+江戸	1860	nan	nan	nan	nan	nan
+江戸	1880	nan	nan	nan	nan	nan
+江戸	1900	nan	nan	nan	nan	nan
+江戸	1930	nan	nan	nan	nan	nan
+江戸	1949	nan	nan	nan	nan	nan
+パリ	1783	nan	nan	nan	nan	nan
+パリ	1800	nan	nan	nan	nan	nan
+パリ	1830	nan	nan	nan	nan	nan
+パリ	1860	nan	nan	nan	nan	nan
+パリ	1880	nan	nan	nan	nan	nan
+パリ	1900	nan	nan	nan	nan	nan
+パリ	1930	nan	nan	nan	nan	nan
+パリ	1949	nan	nan	nan	nan	nan
+ロンドン	1783	nan	nan	nan	nan	nan
+ロンドン	1800	nan	nan	nan	nan	nan
+ロンドン	1830	nan	nan	nan	nan	nan
+ロンドン	1860	nan	nan	nan	nan	nan
+ロンドン	1880	nan	nan	nan	nan	nan
+ロンドン	1900	nan	nan	nan	nan	nan
+ロンドン	1930	nan	nan	nan	nan	nan
+ロンドン	1949	nan	nan	nan	nan	nan
+北京	1783	nan	nan	nan	nan	nan
+北京	1800	nan	nan	nan	nan	nan
+北京	1830	nan	nan	nan	nan	nan
+北京	1860	nan	nan	nan	nan	nan
+北京	1880	nan	nan	nan	nan	nan
+北京	1900	nan	nan	nan	nan	nan
+北京	1930	nan	nan	nan	nan	nan
+北京	1949	nan	nan	nan	nan	nan
+## 基線：新しい列（merch_s の末尾 14 列）が無い＝旗の器の前の木の生（記録なし）
+## 予言の記録：1949 年の資本家の数（sizeK・種の中央）と上流の転落の全期間の和（clsflow fallOutK・種の中央）
+国	資本家 基線	資本家 腕	腕÷基線	貴族の転落 基線	腕	聖職者の転落 基線	腕	資本家の転落 基線	腕
+アシャンティ王国	1.797e-09	nan	nan	nan	nan	nan	nan	nan	nan
+アフガニスタン	2.141e-09	nan	nan	nan	nan	nan	nan	nan	nan
+アボメイの自由主義の大衆運動・ダホメ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+アメリカ	167.1	nan	nan	nan	nan	nan	nan	nan	nan
+アラビア	1.45e-09	nan	nan	nan	nan	nan	nan	nan	nan
+アルジェ摂政国	1.901e-09	nan	nan	nan	nan	nan	nan	nan	nan
+アワド	7.149e-10	nan	nan	nan	nan	nan	nan	nan	nan
+イエメン	8.579e-10	nan	nan	nan	nan	nan	nan	nan	nan
+イギリス	1250	nan	nan	nan	nan	nan	nan	nan	nan
+エチオピア	8.269e-11	nan	nan	nan	nan	nan	nan	nan	nan
+オスマン	0.2164	nan	nan	nan	nan	nan	nan	nan	nan
+オマーン	2.181e-06	nan	nan	nan	nan	nan	nan	nan	nan
+オヨ帝国	9.599e-11	nan	nan	nan	nan	nan	nan	nan	nan
+オーストリア	0.008336	nan	nan	nan	nan	nan	nan	nan	nan
+カンボジア	1.13e-10	nan	nan	nan	nan	nan	nan	nan	nan
+クマシの自由主義の大衆運動・アシャンティ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+コンゴ王国	3.394e-10	nan	nan	nan	nan	nan	nan	nan	nan
+コーカンド	1.485e-10	nan	nan	nan	nan	nan	nan	nan	nan
+サルデーニャ＝ピエモンテ	2.046e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ザクセン	1.734e-10	nan	nan	nan	nan	nan	nan	nan	nan
+シク連邦	2.364e-10	nan	nan	nan	nan	nan	nan	nan	nan
+シャム	1.552e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ジェノヴァ	130.6	nan	nan	nan	nan	nan	nan	nan	nan
+スイス	1.647e-10	nan	nan	nan	nan	nan	nan	nan	nan
+スウェーデン	1.853e-09	nan	nan	nan	nan	nan	nan	nan	nan
+スペイン	95.9	nan	nan	nan	nan	nan	nan	nan	nan
+ソコト	1.459e-09	nan	nan	nan	nan	nan	nan	nan	nan
+ダホメ王国	2.431e-10	nan	nan	nan	nan	nan	nan	nan	nan
+デリー	4.466e-11	nan	nan	nan	nan	nan	nan	nan	nan
+デンマーク	9.843e-05	nan	nan	nan	nan	nan	nan	nan	nan
+トスカーナ	1.356e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ネパール	2.817e-11	nan	nan	nan	nan	nan	nan	nan	nan
+ネーデルラント	503.4	nan	nan	nan	nan	nan	nan	nan	nan
+ハイデラバード	2.519e-09	nan	nan	nan	nan	nan	nan	nan	nan
+ハノーファー	4.334e-11	nan	nan	nan	nan	nan	nan	nan	nan
+ハワイ王国	9.851e-12	nan	nan	nan	nan	nan	nan	nan	nan
+バイエルン	8.234e-11	nan	nan	nan	nan	nan	nan	nan	nan
+ヒヴァ	6.569e-11	nan	nan	nan	nan	nan	nan	nan	nan
+ビルマ	1.698e-09	nan	nan	nan	nan	nan	nan	nan	nan
+フランス	2.628	nan	nan	nan	nan	nan	nan	nan	nan
+ブハラ	1.11e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ブラワヨ王国	0	nan	nan	nan	nan	nan	nan	nan	nan
+プロイセン	4.471e-06	nan	nan	nan	nan	nan	nan	nan	nan
+ペルシャ	2.748e-09	nan	nan	nan	nan	nan	nan	nan	nan
+ボルヌ帝国	8.165e-11	nan	nan	nan	nan	nan	nan	nan	nan
+ポルトガル	0.0001885	nan	nan	nan	nan	nan	nan	nan	nan
+ポーランド	3.395e-08	nan	nan	nan	nan	nan	nan	nan	nan
+マイソール	9.815e-10	nan	nan	nan	nan	nan	nan	nan	nan
+マダガスカル	1.463e-09	nan	nan	nan	nan	nan	nan	nan	nan
+マラータ同盟	2.714	nan	nan	nan	nan	nan	nan	nan	nan
+モロッコ	5.286e-08	nan	nan	nan	nan	nan	nan	nan	nan
+ライン諸邦	1.122e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ラオス	1.727e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ラヘジ	1.524e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ロシア	0.9569	nan	nan	nan	nan	nan	nan	nan	nan
+ンバンザ=コンゴの自由主義の大衆運動・コンゴ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+ヴェネツィア	1.874e-10	nan	nan	nan	nan	nan	nan	nan	nan
+ヴュルテンベルク	9.848e-11	nan	nan	nan	nan	nan	nan	nan	nan
+両シチリア	1.982e-09	nan	nan	nan	nan	nan	nan	nan	nan
+共和制ダホメ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+教皇領	22.15	nan	nan	nan	nan	nan	nan	nan	nan
+日本	12.43	nan	nan	nan	nan	nan	nan	nan	nan
+朝鮮	4.456e-09	nan	nan	nan	nan	nan	nan	nan	nan
+清	4.323e+04	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政イエメン	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政オマーン	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政コンゴ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政ダホメ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政デンマーク	2.007e-10	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政ペルシャ	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政マイソール	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政マラーター	nan	nan	nan	nan	nan	nan	nan	nan	nan
+立憲王政ロシア	nan	nan	nan	nan	nan	nan	nan	nan	nan
+第2立憲王政デンマーク	nan	nan	nan	nan	nan	nan	nan	nan	nan
+西山朝	5.37e-09	nan	nan	nan	nan	nan	nan	nan	nan
+阮氏	1.167e-10	nan	nan	nan	nan	nan	nan	nan	nan

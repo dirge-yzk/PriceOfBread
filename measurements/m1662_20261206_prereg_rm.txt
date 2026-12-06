@@ -1,0 +1,131 @@
+(1662) c198rm 事前登録：R14 社会移動の昇格と転落の物差し（アンカー）から閉じた上流（貴族・聖職者）を外す（旗 1 本・3 回の規則の 1 回目）
+書いた日 2026-12-06・枝 c198rm（10fcbabd6 から）・worktree D:/PoB_work/wt_c198rm・作業フォルダ D:/PoB_work/c198rm_work
+この担当は前半（①事前登録 ②計器と旗〔既定 0〕と機構の試験 ④突然変異 ⑤既定 1 のコミット）。フルスイートは後半の担当が、腕の前の反証役の指摘を直した後に回す。
+形の種類：〈入口〉（社会移動の物差しの入口＝州の平均の母集合を替える）。尾ではない。
+
+[1] 置き換える旧の規則と、それを固定する試験（㉜）
+- 旧の規則：Meritocracy.Step の fallAvg（:30）＝州の全ての POP（貴族・聖職者を含む）の Σmax(0,貯蓄)÷Σ人数。FallAnchor（:495〜:501）はこれを (1−f)×fallAvg＋f×年所得/人 に混ぜる（f＝FallAnchorReform 0.3）。
+  fallAvg の読み手は 7 か所：昇格 :178・:188（CapitalRiseThreshold 8×アンカー）、上流の転落 :216（UpperFallThreshold 0.8・破産 InsolventThreshold 0.10→BankruptcyFallRatePerQuarter 0.15）、中流の転落 :243・:257・:274。
+- 旧の規則を名で読む試験の grep（FallAnchorReform・CapitalRiseThreshold・InsolventThreshold・UpperFallThreshold・BankruptcyFallRate・MiddleFallThreshold・15 行）＝measurements/m1662_20261206/grep_oldrule.txt
+  - MobilityTests.cs 9 行（蓄財した中層が資本家に昇格する :36〜:79・転落物差し改革で所得に見合う資産の貴族は没落しない :208〜:230・:250 は率を 0 に置くだけ）
+  - ClsflowInstrumentTests.cs 2 行（:270 率を 0・:356 昇格の閾値 0）・FiscalTests.cs 1 行（:377 率を 0）・UnitTypeTests.cs 3 行（型の表）
+  - 平均を試験の中で全 POP から数え直すのは MobilityTests の 2 本（:31〜:34・:221〜:228）。どちらも前提の Assert（:41・:230）は試験の側の全 POP の平均で書かれ、旗 1 でも前提は成り立つ見込み（下の [11]）。
+- 旧の規則そのもの（全 POP の平均がアンカー）を Assert で固定する番人は見当たらない。赤が出たら ㉜ の改め（新しい規則の試験へ書き換え）か ★(826) ② の Theory 化の型で後半の担当が直して名乗る。
+
+[2] 形（推奨のまま）
+- Meritocracy.Step の州の最初の foreach（:23〜:27）の中で、!p.Closed の POP の頭数 openPop と Σmax(0,貯蓄) openAsset を足す（同じ foreach・足す順は POP の並び＝totalSav と同じ）。
+- 旗 FallAnchorCommonerMean ＞ 0 かつ openPop ＞ Eps なら fallAvg ＝ openAsset÷openPop。openPop ≦ Eps（平民 0 の州）は今の avgPerCap（NaN の退避）。旗 0 は今の式のまま（1 ビットも変わらない）。
+- 昇格（:178・:188）も転落（:216・:243・:257・:274）も FallAnchor の同じ引数 fallAvg を読むので、両方が同時に揃う。avgPerCap の他の読み手は変えない（[3]-2）。
+- 旗は 1 本：Coefficients.p02_borrow_polity_epidemic.cs の :113（BankruptcyFallRatePerQuarter）の次の行に public double FallAnchorCommonerMean（②で既定 0・⑤で既定 1）。
+- 状態は 0（新しい欄なし）。上限と下限で削らない。係数の純増は旗 1 本だけ。国ごとの特例なし。
+- 行のずれ：Meritocracy.cs は行を足さない（:21 の空行に局所変数・:26 の行の末尾に足し算・:30 の式を置き換える）＝[CallerLineNumber] の鍵は動かない。p02 は :114 に 1 行足す（閉じ括弧が 1 行下がるだけ・この部品に CallerLineNumber の口は無い）。
+
+[3] §0 頭の読み（実装の前・基線の生 D:/PoB_work/keep_1661/base_ins・台本 scripts/instruments/c198rm/paper_rm.py）
+出力の全文：measurements/m1662_20261206/paper_base.txt（N1＝E:/PoB_work/keep_1661/n1 は paper_n1.txt・S11＝E:/PoB_work/keep_1661/a11 種 11〜20 は paper_a11.txt）。値は Size の 1 単位（＝千人の代表）あたり・種の中央。
+3-1 首都州と国の数（出どころの列）
+- 国の階級（class_s の sizeK・savingsStock・年の最後の行）：貴族の貯蓄/単位・全体の平均・閉じた上流を除く平均
+  日本 1783：貴族 3065・全体 511・除く 368（比 1.39）→ 1880：9791・263・44（6.2）→ 1949：12730・300・5.5（55）
+  フランス 1783：3435・515・472（1.09）→ 1949：39420・256・11.5（22）
+  イギリス 1783：5052・260・242（1.07）→ 1949：292500・190・19.7（7.3）
+  清 1783：3111・358・243（1.48）→ 1949：11450・255・6.0（46）
+  ＝19 世紀の後半から、全体の平均はほぼ貴族の溜め込みで決まり、平民の平均の 7〜55 倍になる。N1 も同じ形（日本 1949：全体 343・除く 5.5・比 65）。
+- 首都州の平均（merch_s の avgPerCap＝今の fallAvg と同じ式）：江戸 536→389（1783→1949）・パリ 560→358・ロンドン 781→1105・北京 388→412。旧の破産の線の資産の項（0.1×0.7×平均）：江戸 27・パリ 25・ロンドン 77・北京 29（1949）。
+- 資本家の貯蓄/単位と破産の線の比（cons_s の investorSizeK・investorSavingsStock・investorEarnedPerMonth＝州の行は 1823 年まで）：江戸 1783 117 倍・1800 169 倍、パリ 101・119、ロンドン 64・66、北京 192・564。1823 年より後の州の資本家の列は基線の生に無い（cpop_s は植民地格の州だけ）。
+  国の資本家の貯蓄/単位（class_s）：日本 4817（1783）→ 349（1880）→ 38.6（1900）・フランス 4138 → 275（1900）→ 64（1930）・イギリス 3664 → 78.8（1930）・清 12630 → 296（1930）
+  ＝首都州の旧の破産の線（資産の項だけで 25〜77・所得の項が足される）に、20 世紀の資本家の貯蓄/単位が届く・割る。
+- 資本家の人数の軌道（class_s の classId 3 の sizeK）：日本 1325 → 6358（1860）→ 38（1900）→ 17（1949）・フランス 2311 → 10400（1880）→ 10（1949）・イギリス 2251 → 5533（1860）→ 878（1949）・清 2025 → 37460（1930）→ 6565（1949）。1949 年に 1e-8 以下の国が多数（paper_base.txt の末の表）。
+- 州の貴族の貯蓄/単位と州の平民の平均は基線の生に列が無い＝②で merch_s の末尾に列を足す（[6]）。合流の M と S11 で同じ台本が首都州の旧と新を並べる。
+3-2 avgPerCap の他の読み手（変えない）
+- :67・:122・:140 RouteViaPool（→ FillJobs → JobGate :464 の小営業の入口の錠）・:89〜:90 小営業の入口・:143〜:158 聖職者の引き寄せと離脱・:170・:199・:237・:253・:270 の区画の門（avgPerCap ＞ Eps）。
+- 決めたこと：変えるのは fallAvg だけ。区画の門と小営業の入口の錠は全 POP の平均のまま（区画の門は 0 か正かだけを見る・小営業の入口の錠に貴族が入る件は記録へ回す＝別の線の材料）。
+3-3 Closed と IsCommoner（Model.cs :101・:107）
+- Closed は Simulation.cs の MkPop の closed: true（:744 貴族 classId 0・:745 聖職者 classId 6・:1277・:1283 の器・:491〜:492 の古い盤面）だけ＝貴族と聖職者だけが Closed。
+- IsCommoner ＝ !Closed && !IsSoldier。この線は推奨のとおり !Closed で数える＝兵（IsSoldier）と資本家（modernElite）と犯罪者は平民の平均に入る。兵と資本家を外さない理由：資本家を外すと、資本家が貧しくなるほど平均との差が開く自己参照が残る（μ3 と対の形）・兵は人数を持つ平民の層で、外すと新しい例外になる（作者 11-16 ③）。
+3-4 周辺の点検（読むだけ・記録）
+- 副の輪：売れない建造物の工場が材料を買い続け、赤字を持ち主の資本家が全額かぶる。休止 FactoryMothball は EconomyStep.cs:2326 の s.BuiltScale ＞ Eps かつ !IsRgo かつ役務でない工場だけ。建造物を買う予算は EconomyStep.cs:1008 の IndInvestmentFrac×資本家の貯蓄。この線は触れない（予言と記録だけ・EconomyStep.cs は持ち主の外）。
+- 資本家の支払いが稼ぎを上回る件（材料の findings.md :146）も触れない。
+
+[4] 式の端と単位（iii）
+- 単位：fallAvg は貯蓄÷人数（お金/Size の単位）。旧と同じ次元。
+- 0：平民の貯蓄が全て 0 なら fallAvg＝0 → アンカー＝f×年所得/人だけ（f＝0.3）。FallAnchorReform＝0 なら アンカー 0 → 転落の線 0 で誰も転落せず、昇格の線 0 で資産が正の対象は全て昇格の候補（率 1%/四半期）。これは今の式で州の全体の平均が 0 の時と同じ端。
+- 負：Σmax(0,·) で負の貯蓄は 0 に数える（totalSav と同じ）。
+- 分母 0：openPop ≦ Eps は今の avgPerCap（退避）。total ≦ Eps の州はこれまでどおり :28 で飛ばす。
+- 1：旗は ＞0 を読む（0/1 以外の値は 1 と同じ）。
+
+[5] 門（単体の機構の試験・盤面は試験の中で置く・新しい試験クラス PriceOfBread.Tests/FallAnchorCommonerMeanTests.cs）
+盤面：イギリスの単州（NationConfig.Britain().ToScenario(41)・NullAgent）を 8 四半期回した後、試験の中で貯蓄を置く：平民（!Closed）は 1 単位あたり 10、資本家は 30、閉じた上流（貴族・聖職者）には州の平民の平均の 200 倍×州の総人数ぶんを人数で配る（全体の平均が平民の平均の約 200 倍）。資本家（と T2 の商人）の稼ぎ（EarnedPerMonth・LastEarnedPerMonth）は 0（アンカーの所得の項を消して読みやすくする）。同じ種の双子の世界で旗 1 と旗 0 を並べる。
+- T1 転落（資本家が破産の率に入らない）：昇格の率 CapitalRiseRatePerQuarter＝0。Meritocracy.Step を 1 回。
+  前提（試験の側で数える）：資本家の貯蓄/単位 ＜ InsolventThreshold×(1−f)×全体の平均（旧の破産の線の下）かつ ＞ UpperFallThreshold×(1−f)×平民の平均（新の転落の線の上）。
+  門：旗 1 で 資本家の人数の後÷前 ≧ 0.99（下限）。対照の双子：旗 0 で 後÷前 ≦ 0.95（盤面が旧の規則で破産の率に入ることの確かめ＝上限）。
+- T2 昇格（資本家のアンカーが平民の平均から出る）：転落の率 3 本（UpperFall・BankruptcyFall・MiddleFall）＝0。商人の貯蓄/単位＝300（稼ぎ 0）。
+  前提：300 ＞ CapitalRiseThreshold×(1−f)×平民の平均 かつ 300 ＜ CapitalRiseThreshold×(1−f)×全体の平均。
+  門：旗 1 で 商人の減り ≧ 0.5×CapitalRiseRatePerQuarter×商人の人数（下限）。対照：旗 0 で 商人の減り ≦ 0.1×CapitalRiseRatePerQuarter×商人の人数（上限）。
+- T3 平民 0 の州（NaN の退避）：!Closed の POP の人数を全て 0 に置き、貴族と聖職者の貯蓄/単位を等しく置き稼ぎ 0。旗 1 で Meritocracy.Step を 1 回。
+  門：全ての POP の Size と貯蓄が有限・貴族の人数の後÷前 ≧ 1−1e-9（退避のアンカー＝0.7×自分たちの平均 → 転落の線の上）。T3 は旗 0 でも緑（旗 0 は今の式）＝何もしない実装の確かめは T1・T2 が担う（μ0）。
+- 数の根：T1 の 0.99 と 0.95 の間に、旧の規則の破産の流れ（0.15×深さ ≧ 0.15×0.7＝0.105）と新の規則の流れ（0）が入る。T2 の 0.5 と 0.1 の間に、昇格の率 1 回ぶん（1.0×率）と 0 が入る。
+
+[6] 計器（旗 0 で全行バイト一致の恒等の計器・エンジンの関数を呼ばない・読む州を計器が自分で選ぶ）
+- merch_s（InstrumentsMerch.cs・社会移動の直前の口 MerchEnter＝同じ盤面）の末尾に 14 列を足す：closedK・closedSavPerCap・openK・openAvgPerCap・capitalistK・capitalistSavPerCap・capAnchorOld・capAnchorNew・capBelowFallOld・capBelowFallNew・capInsolventOld・capInsolventNew・riseEligibleOld・riseEligibleNew
+  旧＝全 POP の平均・新＝!Closed の平均（平民 0 なら全 POP の平均）。アンカー＝FallAnchorReform ≦0 なら平均・＞0 なら (1−f)×平均＋f×資本家の年所得/人（計器の中で書き直す・Meritocracy の関数を呼ばない）。riseEligible＝昇格の候補（技師・教師・官僚・医者・研究者・商人・職人の席のうち人数 ＞ Eps）で 貯蓄/人 ＞ CapitalRiseThreshold×アンカー の POP の数。計器は旗を読まない（旧と新を毎回両方数える）。
+- InstrumentsMerch.cs は持ち主の一覧に無いファイル（教訓 ① の計器のため）。他の 3 線の持ち主の一覧に無い（mx は InstrumentsSb.cs:58 だけ）＝重ならない。報告の先頭に名乗る。
+
+[7] 突然変異の表（㉚・使い捨ての木 D:/PoB_work/c198rm_work/mut・台本 scripts/instruments/c198rm/mutants.sh と mutants.py・出力 measurements/m1662_20261206/mutants.tsv）
+| μ | 当てる形 | T1 | T2 | T3 |
+| none | 当てない | 緑 | 緑 | 緑 |
+| μ0 | 旗を読まない（fallAvg は常に今の式＝何もしない実装・旗 0 と同じ） | 赤 | 赤 | 緑 |
+| μ1 | 昇格（:178・:188）だけ今の平均に戻す | 緑 | 赤 | 緑 |
+| μ2 | 転落（:216・:243・:257・:274）だけ今の平均に戻す | 赤 | 緑 | 緑 |
+| μ3 | Closed でなく資本家を外して平均を取る（貴族は残る） | 赤 | 赤 | 緑 |
+| μ4 | 平民 0 の州の退避を外す（openAsset÷openPop＝0÷0＝NaN） | 緑 | 緑 | 赤 |
+どの μ も少なくとも 1 本の門で赤。緑のままの μ が出たら、穴を名乗るだけで終わらせず同じ線で機構の試験を足してその μ で赤を確かめる（★(790)）。
+
+[8] 予言（合流の M と S11 で読む・記録だけ・門ではない）＝台本 paper_rm.py <基線の生> <腕の生> [--seeds 11-20]
+- 1950 年の資本家の人数（class_s・M の種の中央）：日本・フランスで基線（17・10 sizeK）の 10 倍以上へ増える向き。1e-8 以下の国の数は減る向き。〈確証なし〉の量（AI が置いた予言）。
+- 首都州の資本家の破産の線の下の州×四半期（merch_s の capInsolventOld と capInsolventNew の和）：新 ≦ 旧の 1/2。
+- 昇格に届く POP（riseEligibleNew÷riseEligibleOld）：1 より大きい。
+- 貴族の転落の全期間の和（clsflow_s fallOutK・classId 0）：基線でほぼ 0（日本 0・米 0.12）＝腕でも 0 に近い（アンカーが下がるので増えない）。聖職者・資本家の転落は減る向き。
+- 空洞化 1/4 未満の州：基線 M 2・S11 2 → 腕は分からない（記録）。
+- 首都州の建造物の需要と都市の割合：R14 の型（江戸の建造物の市場の消滅）が和らぐ向き。読む列は合流が選ぶ（記録）。
+- 計算量：.cost は 0 秒の見込み（Meritocracy の州の foreach に足し算 2 つ・比較 1 つ）・上限 0.1 秒。計器（merch_s の 14 列）は計器つきの腕だけの量。
+
+[9] 止める線（この回の形をそのまま写す・結果を見る前）
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。NG と国力・史実度は記録。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+採否は合流の M（計器つき 10 種）と S11 が決める。線は ident と腕 B を回さず、門と止める線を読まない。
+
+[10] ソースを走査する番人の点検（㉘）と件数の予言（㉑）・重なり（㉞）
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：Meritocracy・InstrumentsMerch は載っていない＝この線は工業化度を読まない・件数 0 の変化。
+- new MoneyStock( の件数：Meritocracy.cs 0・InstrumentsMerch.cs 0 → 足さない（0 の変化）。
+- route_anchors.tsv（scripts/instruments/flow262/）：Meritocracy.cs の鍵は :72 の 1 行（Pop.Blend の行）＝触れない・新しいコードは鍵の行に書き足さない。
+- WriterRatchetTests の宣言の表：Meritocracy・Merch の行は無い。足すのは局所変数だけ（欄の書き手 0）＝ValueScan の数は変わらない見込み。CostLedger の件数の行（DiploHegemonScans ほか）は旗 1 の軌道で動くことがある＝動いたら後半の担当が ★(749) のとおり写して名乗る（件数は予言しない・軌道の件数の写しの番人）。
+- ValueCountRatchetTests・DerivedValueRatchetTests・UnitTypeTests・InstrumentsTests・DormantIdentityTests：
+  DormantIdentityTests.DormantZeroFields に旗の名を ②で 1 行足し、⑤で外して注を 1 行残す（c197rc の型）。UnitTypeTests の名の表は触れない（旗は double の 0/1）。件数の変化は FlagLifeTableTests の表の 1 行（scripts/instruments/flags/flag_life.tsv の末尾に FallAnchorCommonerMean・点けた波 198・焼く期限 200）。
+- フルスイートの番人が旧の規則を固定していないかの grep（㉜）：[1] のとおり 15 行・固定する Assert なし。
+- 重なり（㉞・他の 3 線の持ち主の一覧と比べた）：
+  - Coefficients.p02_borrow_polity_epidemic.cs：mx が :22〜:23 を消す（この線は :114 に 1 行足す＝離れている）。
+  - DormantIdentityTests.cs：全ての線が自分の行だけ（この線は :203 の次に 1 行・mx は DiscoveredFollowsOwner の行ほか）。
+  - flag_life.tsv：mx が DiscoveredFollowsOwner の行を消す・この線は末尾に 1 行足す＝末尾の隣り合う行で衝突しうる（合流で両方を残す形に解く）。
+  - WriterRatchetTests.cs：★(749) の写しだけ（後半で動いた時だけ）。
+  - InstrumentsMerch.cs・Meritocracy.cs・FallAnchorCommonerMeanTests.cs・MobilityTests.cs：他の線は触れない。
+
+[11] 赤の予言（i）と前提の Assert
+- 予言した赤：旗 1 の木で MobilityTests の 2 本は緑の見込み（:41 と :230 の前提は試験の側の全 POP の平均で書かれ、旗 1 のアンカーはそれより小さい＝昇格の側は届きやすく、改革 1.0 の側は f＝1 で平均の項が消える。OFF 側（f＝0）は平民の平均がアンカー＝イギリスの単州で全体÷平民 ≒1.1 の差で転落圏に残る見込み）。
+  FullLength と史実の桁の試験の赤は記録（止める線でない）。CostLedger の件数の写しは [10]。
+- 〈予言した赤・見た赤のまま合流へ出さない〉：後半の担当が見た赤は全て、試験のバグ（★(743) の区分・㊴）か旧の規則の番人（㉜ の改め）か周りの壊れかを名乗って同じ線で直してから合流へ出す。原因が読めない赤は止める（c105mc・c117k1・c137k49・c134k49 の型を繰り返さない）。
+
+[12] 3 回の規則（ii）と基線で届く上界（iv）
+- (ii) この線は 1 回目（前の形なし）。
+- (iv) 基線の生で狙いの量が届く上界（記録・1 組 1 点）：狙いの量は〈首都州の資本家が破産の線の下に入る州×四半期〉の減り。基線の国の数で、旧の破産の線の資産の項（0.07×全体の平均）と新の線（0.07×平民の平均）の比は日本 1949 で 55・フランス 22・イギリス 7.3・清 46 ＝新の線は旧の 1/7〜1/55。基線の 20 世紀の資本家の貯蓄/単位（39〜296）は新の線（0.07×5.5〜19.7＝0.4〜1.4）を大きく上回る＝届く上界はほぼ全ての州×四半期が破産の線の上に出る形。
+  効きが無くても門が赤になるか：門は単体の機構の試験（盤面を試験の中で置く）＝基線と N1 の生では当てられない。N1 の国の数（paper_n1.txt）でも全体÷平民の比は日本 1949 で 65・イギリス 4.7＝基線と同じ向き＝この読みは種の揺れでは消えない（記録）。
+
+[13] 計算量の割り当て
+- 推定の余り 約 27.5 秒（M 221.0・上限 248.5）。この線の割り当ては 0.1 秒（見込み 0 秒）。cp・mx・tq は消す線か文の線＝足す量 0 の見込み。
+
+[14] 合流の腕 Z に渡す宣言（旗 0 の器の木＝②のコミットの木で、ident.sh の旗の字のまま）
+- --grown-ok merch_s（末尾に 14 列）
+- --tests-delta +3（FallAnchorCommonerMeanTests の T1〜T3）
+- --added-tables なし・--cost-allow なし（旗 0 で Meritocracy の足し算は旗の下に置く＝件数の行は動かない見込み）
+- 旗 0 で既存の表（merch_s の既存の列を含む）は全行バイト一致の見込み。
+
+[15] 後半の担当への申し送り
+- ⑤ の既定 1 のコミットの木で、腕の前の反証役の指摘を直した後にフルスイートを 1 回（split_suite.sh・SKIPINS=1・--logger trx・合計を --list-tests と突き合わせる）。
+- 赤の扱いは [11]。WriterRatchet の件数の写しは ★(749) のとおり名乗る。
