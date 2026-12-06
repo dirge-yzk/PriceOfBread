@@ -86,7 +86,7 @@ internal static class PlayFacts
         var o = dip.WarOutlook(sp, foe, w.Coef);
         double tNow = dip.Tension(sp, foe), legCost = Math.Min(w.Coef.AISubmitLegitCost, w.Legitimacy);
         return $"争点 {(issues.Count == 0 ? "なし" : string.Join(" ", issues.Take(4).Select(x => $"{x.Name} {x.V:F0}")))}／緊張 {tNow:F0}→受諾後 {w.Coef.ConcedeTensionTarget:F0}／受諾で正統性 −{legCost:F2}／"
-             + $"戦力の指数 自軍 陸{o.MyLand:N0} 海{o.MyNaval:N0} 空{o.MyAir:N0}・{foe.Name} 陸{o.EnLand:N0} 海{o.EnNaval:N0} 空{o.EnAir:N0}／勝勢 {o.WinShare:P0}";
+             + $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{foe.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {o.WinShare:P0}";
     }
 
     /// <summary>参戦要請の中身：自軍と敵の戦力・断ったときの緊張の上乗せ（App のポップアップと同じ係数）。</summary>
@@ -94,7 +94,7 @@ internal static class PlayFacts
     {
         if (w.Diplomacy is not { } dip) return "";
         var o = dip.WarOutlook(sp, enemy, w.Coef);
-        return $"戦力の指数 自軍 陸{o.MyLand:N0} 海{o.MyNaval:N0} 空{o.MyAir:N0}・{enemy.Name} 陸{o.EnLand:N0} 海{o.EnNaval:N0} 空{o.EnAir:N0}／勝勢 {o.WinShare:P0}／断ると {caller.Name} との緊張 +{w.Coef.AllyRefusalTension:F0}";
+        return $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{enemy.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {o.WinShare:P0}／断ると {caller.Name} との緊張 +{w.Coef.AllyRefusalTension:F0}";
     }
 
     /// <summary>待っている問いの中身の節（最後通牒・参戦要請があるときだけ）。</summary>
