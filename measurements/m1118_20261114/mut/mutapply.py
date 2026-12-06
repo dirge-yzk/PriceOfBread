@@ -1,3 +1,4 @@
+# (1673) 注：旗 NonElectiveSeatsEmpty・ParliamentSeatsWithoutGap は (1673) c200fb で焼き込んで消した＝この台本は旧の木（旗のある時）に当てる記録で、今の木には当たらない（(1585) の前例）。
 # (1118) c108ps 突然変異を写しの木の Parliament.cs に当てる（バイトで読み書き・旧がちょうど 1 回ある時だけ）。呼び方：python mutapply.py <M1..M7> <木の根>
 import sys, os
 M = {

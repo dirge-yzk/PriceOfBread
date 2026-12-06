@@ -5,7 +5,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1099) c105gp 旗 NonElectiveSeatsEmpty の機構の番人（台帳 S18-31・推奨 (a)）。
+/// (1099) c105gp（(1673) で旗を焼き込んだ）非選挙の政体で議席を空にする機構の番人（台帳 S18-31・推奨 (a)）。
 /// 主張＝①非選挙の政体は議席を持たない（和 0）②非選挙から選挙の政体へ移ったら、最初の選挙より前に、開院で与党＝議席の第一党
 /// ③選挙の政体が続く間、与党が替わるのは選挙の四半期（総選挙の数が増えた四半期）だけ。
 /// 期待値は試験の中で議席から直に取る（Parliament の Winner・RulingParty を呼ばない＝同じ出所から作らない）。
@@ -13,10 +13,9 @@ namespace PriceOfBread.Tests;
 /// </summary>
 public class NonElectiveSeatsTests
 {
-    private static World Board(double flag)
+    private static World Board()
     {
         var sim = new Simulation(NationConfig.France().ToScenario(29), new NullAgent());
-        sim.World.Coef.NonElectiveSeatsEmpty = flag;
         sim.StepQuarter(); sim.StepQuarter();
         var w = sim.World;
         Assert.True(w.ParliamentEnabled && w.PoliticsEnabled, "前提：議会が動く世界");
@@ -45,7 +44,7 @@ public class NonElectiveSeatsTests
     [Fact]
     public void 非選挙の政体では議席の和が0()
     {
-        var w = Board(1);
+        var w = Board();
         w.PartySeats[0] = 0.5; w.PartySeats[1] = 0.3; w.PartySeats[2] = 0.2;   // 前の議席が残っている盤面（選挙の政体から転げた国）
         Parliament.Step(w, w.Coef);
         Assert.Equal(0.0, w.PartySeats[0]);
@@ -57,7 +56,7 @@ public class NonElectiveSeatsTests
     [Fact]
     public void 非選挙から立憲へ移ると最初の選挙の前に与党は議席の第一党()
     {
-        var w = Board(1);
+        var w = Board();
         Parliament.Step(w, w.Coef);
         Assert.Equal(0.0, SeatSum(w));
         Assert.Equal(0, w.GoverningParty);   // 非選挙の与党＝政体の札（保守）
@@ -74,7 +73,7 @@ public class NonElectiveSeatsTests
     [Fact]
     public void 選挙の政体が続く間は選挙の四半期の他に与党が替わらない()
     {
-        var w = Board(1);
+        var w = Board();
         Parliament.Step(w, w.Coef);
         w.Polity = Polity.ConstitutionalMonarchy;
         for (int k = 0; k < 2; k++) Parliament.Step(w, w.Coef);
@@ -102,17 +101,5 @@ public class NonElectiveSeatsTests
             }
         }
         Assert.True(changes >= 1, "対照：選挙で与党が替わる四半期がある");
-    }
-
-    [Fact]
-    public void 旗0では非選挙の議席は得票の写しで移行の後の与党は政体の札のまま()
-    {
-        var w = Board(0);
-        Parliament.Step(w, w.Coef);
-        Assert.True(SeatSum(w) > 0.5, "旗 0＝非選挙の政体でも議席は毎期の得票の写し（今のまま）");
-        w.Polity = Polity.ConstitutionalMonarchy;
-        for (int k = 0; k < 2; k++) Parliament.Step(w, w.Coef);
-        Assert.Equal(1, SeatFirst(w));
-        Assert.Equal(0, w.GoverningParty);   // 旗 0 の型＝議席の第一党と与党が食い違う（S18-31 の元の形）
     }
 }

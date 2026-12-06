@@ -516,8 +516,8 @@ public sealed class MultiNationSim
                     if (Calendar.QuarterIndexOfTick(Nations[0].World.Tick) % 8 == 0) Instruments.ClockSample(this, worldAdv.Value, _clockTicks, _clockVisits);   // QuarterIndexOfTick〔履歴 MultiNationSim.cs#57〕
                 }
             }
-            double[]? scoreNow = _coef.SpreadNeedFascismDecline > 0 || Instruments.On ? NationalScore.ShareScores(Nations.ConvertAll(s => s.World)) : null;
-            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow?[i]), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
+            double[] scoreNow = NationalScore.ShareScores(Nations.ConvertAll(s => s.World));
+            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow[i]), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
             ShareWorldDiscovered();
         }
         foreach (var sim in Nations) { sim.World.DiscoveryImportQ = null; sim.World.DiscoveryLossQ = null; }   // DiscoveryImportQ〔履歴 MultiNationSim.cs#59〕

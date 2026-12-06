@@ -7,9 +7,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1230) c124nr・(1249) c127nr 民族主義の根と統一の宣戦（事前登録 measurements/m1249_20261120_prereg_nr.txt の [3]）。
-/// 旗 A <see cref="Coefficients.NationalismFromDispersion"/>：自由主義の意識の項 2.5×意識×進歩を州の札の f＝1−M_X÷世界の X で自由主義（1−f）と民族主義（f）へ分ける。
+/// 旗 A <c>NationalismFromDispersion</c>：自由主義の意識の項 2.5×意識×進歩を州の札の f＝1−M_X÷世界の X で自由主義（1−f）と民族主義（f）へ分ける。
 ///   (1249) 形 A′：M_X＝X の人口が最大の 1 国の X（主の文化を問わない）＝1 国だけが持つ文化は f＝0。
-/// 旗 B <see cref="Coefficients.UnificationWarWeary"/>：攻め手の厭戦＞WarWearyThreshold なら統一の宣戦を塞ぐ（AI とプレイヤーが同じ判定）。
+/// 旗 B <c>UnificationWarWeary</c>：攻め手の厭戦＞WarWearyThreshold なら統一の宣戦を塞ぐ（AI とプレイヤーが同じ判定）。
 /// 期待の f は試験が POP の大きさを自分で足して作る（本体の関数から作らない）。盤面は試験の中で置く。</summary>
 public class NationalismUnificationTests
 {
@@ -25,7 +25,6 @@ public class NationalismUnificationTests
 
     private static double RegionPop(Region r) { double s = 0; foreach (var p in r.Pops) s += p.Size; return s; }
 
-    private static void SetFlag(World w, double v) => w.Coef.NationalismFromDispersion = v;
 
     private sealed record Board(MultiNationSim Sim, World A, World B, World C, Region ZRegion, Region EmptyRegion);
 
@@ -64,10 +63,10 @@ public class NationalismUnificationTests
         var ws = new[] { bd.A, bd.B, bd.C };
         between?.Invoke();   // 盤面の移しは両方の旗で同じにする（旗 0 の側も移した後の盤面で回す）
         var start = ws.Select(Shares).ToArray();   // 不満度の入力が前の取り分を読む＝両方の旗を同じ前の取り分から始める
-        foreach (var w in ws) { SetFlag(w, 0); Ideologies.UpdateShares(w); }
+        Ideologies.ClearCultureSplit(ws);   // (1673) 旗 0 の腕＝表を作らない（表が無い＝f 0＝旧の式）
+        foreach (var w in ws) Ideologies.UpdateShares(w);
         var off = ws.Select(Shares).ToArray(); var natOff = ws.Select(w => Ideologies.National(w)).ToArray();
         for (int k = 0; k < ws.Length; k++) { int i = 0; foreach (var p in ws[k].AllPops()) Array.Copy(start[k][i++], p.IdeologyShares, Ideologies.Count); }
-        foreach (var w in ws) SetFlag(w, 1);
         Assert.True(Ideologies.BuildCultureSplit(ws), "旗 1 で表を作る");
         foreach (var w in ws) Ideologies.UpdateShares(w);
         var on = ws.Select(Shares).ToArray(); var natOn = ws.Select(w => Ideologies.National(w)).ToArray();
@@ -80,7 +79,6 @@ public class NationalismUnificationTests
     {
         var bd = MakeBoard();
         var ws = new[] { bd.A, bd.B, bd.C };
-        foreach (var w in ws) SetFlag(w, 1);
         Assert.True(Ideologies.BuildCultureSplit(ws));
         double xa = 0, xb = 0;
         foreach (var r in bd.A.Regions) if (r.Culture == X) xa += RegionPop(r);
@@ -162,32 +160,33 @@ public class NationalismUnificationTests
     [Fact]
     public void T3_実の経路_四半期の末に表を作り締めの後に消す()
     {
-        double Run1(double flag, out double afterTable)
-        {
-            var sim = Sim();
-            foreach (var n in sim.Nations) SetFlag(n.World, flag);
-            sim.StepQuarter();
-            var pr = Nation(sim, "プロイセン");
-            afterTable = Ideologies.CultureSplitOf(pr, pr.SelfPower!.Culture);
-            return Ideologies.National(pr)[Nat];
-        }
-        double n0 = Run1(0, out double t0), n1 = Run1(1, out double t1);
-        Assert.True(n1 > n0 + 1e-9, $"プロイセンの国の民族主義：旗 0 {n0}・旗 1 {n1}");
-        Assert.True(double.IsNaN(t0) && double.IsNaN(t1), $"StepQuarter の後に表が残っている（{t0}・{t1}）");
+        // (1673) 旗 0 の腕＝同じ盤面の写し（セーブ→ロード）で全ての州の札を空にする（札が空の州は表に無い＝f 0＝旧の式）。四半期の末の 1 日前から 1 日だけ進めて比べる。
+        var sim = Sim();
+        sim.StepQuarter();
+        for (int d = 0; d < 179; d++) sim.StepDay();
+        using var ms = new System.IO.MemoryStream();
+        SaveGame.Save(sim, ms);
+        ms.Position = 0;
+        var simOff = SaveGame.Load(ms);
+        foreach (var n in simOff.Nations) foreach (var rg in n.World.Regions) rg.Culture = "";
+        sim.StepDay(); simOff.StepDay();
+        var pr = Nation(sim, "プロイセン"); var prOff = Nation(simOff, "プロイセン");
+        double t1 = Ideologies.CultureSplitOf(pr, pr.SelfPower!.Culture);
+        double n1 = Ideologies.National(pr)[Nat], n0 = Ideologies.National(prOff)[Nat];
+        Assert.True(n1 > n0 + 1e-9, $"プロイセンの国の民族主義：表なし {n0}・表あり {n1}（四半期の末に表を作る経路が働いていない）");
+        Assert.True(double.IsNaN(t1), $"締めの後に表が残っている（{t1}）");
     }
 
     [Fact]
     public void T4_四半期の途中のセーブの後も同じ表が導ける()
     {
         var sim1 = Sim();
-        foreach (var n in sim1.Nations) SetFlag(n.World, 1);
         sim1.StepQuarter();
         for (int d = 0; d < 45; d++) sim1.StepDay();
         using var ms = new System.IO.MemoryStream();
         SaveGame.Save(sim1, ms);
         ms.Position = 0;
         var sim2 = SaveGame.Load(ms);
-        for (int i = 0; i < sim2.Nations.Count; i++) Assert.Equal(1.0, sim2.Nations[i].World.Coef.NationalismFromDispersion);
         for (int d = 0; d < 135; d++) { sim1.StepDay(); sim2.StepDay(); }   // 四半期の末を 1 回またぐ
         int rows = 0;
         for (int i = 0; i < sim1.Nations.Count; i++)
@@ -222,14 +221,13 @@ public class NationalismUnificationTests
 
     private static readonly string[] German = ["ライン諸邦", "ヴュルテンベルク", "バイエルン", "ザクセン", "ハノーファー", "プロイセン"];
 
-    private static (MultiNationSim sim, Power rhine, Coefficients c, List<Power> targets) WarBoard(double flag, double exA, double exT = 0)
+    private static (MultiNationSim sim, Power rhine, Coefficients c, List<Power> targets) WarBoard(double exA, double exT = 0)
     {
         var sim = new MultiNationSim([.. WorldData.Nations().Where(n => German.Contains(n.Name))], 7UL, _ => new NullAgent());
-        var c = new Coefficients { UnificationNatioShare = new Share(0.0), UnificationWarWeary = flag };
+        var c = new Coefficients { UnificationNatioShare = new Share(0.0) };
         var rhine = sim.Diplomacy.Powers.First(p => p.BaseName == "ライン諸邦");
         foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != rhine;
         rhine.Nation!.Coef.UnificationNatioShare = new Share(0.0);
-        rhine.Nation!.Coef.UnificationWarWeary = flag;   // プレイヤーの動詞は自国の係数を読む
         var rule = Formations.UnificationCandidate(sim.Diplomacy, rhine, rhine.Nation!, c);
         Assert.NotNull(rule);   // 盤面の前提＝候補が立つ
         var targets = Formations.UnificationTargets(sim.Diplomacy, rhine, rule!);
@@ -239,9 +237,9 @@ public class NationalismUnificationTests
         return (sim, rhine, c, targets);
     }
 
-    private static int Declared(double flag, double exA, double exT = 0)
+    private static int Declared(double exA, double exT = 0)
     {
-        var (sim, rhine, c, targets) = WarBoard(flag, exA, exT);
+        var (sim, rhine, c, targets) = WarBoard(exA, exT);
         Assert.DoesNotContain(targets, t => sim.Diplomacy.IsAtWar(rhine, t));
         sim.Diplomacy.TryUnificationWars(c);
         return targets.Count(t => sim.Diplomacy.IsAtWar(rhine, t));
@@ -250,30 +248,28 @@ public class NationalismUnificationTests
     [Fact]
     public void TL1_攻め手の厭戦が閾値を超えるとAIもプレイヤーも宣戦しない()
     {
-        Assert.True(Declared(0, 0.6) >= 1, "旗 0：厭戦 0.6 でも宣戦する（今の形）");
-        Assert.Equal(0, Declared(1, 0.6));
-        int a0 = Declared(0, 0.4), a1 = Declared(1, 0.4);
-        Assert.True(a0 >= 1, $"対照：厭戦 0.4 の旗 0 で宣戦 {a0}");
-        Assert.Equal(a0, a1);   // 閾値の下では旗で変わらない
+        Assert.Equal(0, Declared(0.6));
+        int a1 = Declared(0.4);
+        Assert.True(a1 >= 1, $"対照：厭戦 0.4（閾値の下）で宣戦 {a1}");
         // プレイヤーの動詞（同じ判定）
-        var (_, r1, _, t1) = WarBoard(1, 0.6);
+        var (_, r1, _, t1) = WarBoard(0.6);
         Assert.False(r1.Nation!.CanUnificationWar(t1[0], out string why1));
         Assert.Equal("厭戦", why1);
-        var (_, r0, _, t0) = WarBoard(0, 0.6);
-        Assert.True(r0.Nation!.CanUnificationWar(t0[0], out string why0), $"旗 0 のプレイヤーは厭戦 0.6 でも宣戦できる（理由 {why0}）");
+        var (_, r0, _, t0) = WarBoard(0.4);
+        Assert.True(r0.Nation!.CanUnificationWar(t0[0], out string why0), $"閾値の下の厭戦 0.4 のプレイヤーは宣戦できる（理由 {why0}）");
     }
 
     [Fact]
     public void TL2_標的の厭戦では塞がない()
     {
-        Assert.True(Declared(1, 0.0, 0.9) >= 1, "攻め手の厭戦 0・標的 0.9：旗 1 でも宣戦する");
+        Assert.True(Declared(0.0, 0.9) >= 1, "攻め手の厭戦 0・標的 0.9：旗 1 でも宣戦する");
     }
 
     [Fact]
     public void TL3_閾値ちょうどは塞がない()
     {
         double thr = new Coefficients().WarWearyThreshold;
-        Assert.True(Declared(1, thr) >= 1, $"攻め手の厭戦がちょうど {thr}：塞がない（他の入口と同じ >）");
+        Assert.True(Declared(thr) >= 1, $"攻め手の厭戦がちょうど {thr}：塞がない（他の入口と同じ >）");
     }
 
     // ---- (1249) 形 A′：M_X＝X の人口が最大の 1 国（主の文化を問わない） ----
@@ -310,7 +306,6 @@ public class NationalismUnificationTests
     private static double[] BuildAndRead(Board bd, params string[] cultures)
     {
         var ws = new[] { bd.A, bd.B, bd.C };
-        foreach (var w in ws) SetFlag(w, 1);
         Assert.True(Ideologies.BuildCultureSplit(ws), "旗 1 で表を作る");
         var f = cultures.Select(x => Ideologies.CultureSplitOf(bd.A, x)).ToArray();
         Ideologies.ClearCultureSplit(ws);
@@ -376,7 +371,7 @@ public class NationalismUnificationInstrumentTests
     private const ulong Seed = 7UL;
 
     [Fact]
-    public void TI_旗0の盤面で旧と新の判定を並べて書く()
+    public void TI_同じ盤面で旧と新の判定を並べて書く()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_unif_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
@@ -385,8 +380,7 @@ public class NationalismUnificationInstrumentTests
         int nTargets;
         try
         {
-            var c = new Coefficients { UnificationNatioShare = new Share(0.0), UnificationWarWeary = 0 };   // 旗 B は 0（今の形）＝既定に依らず盤面で置く（(1230) 点火の後の直し）
-            Assert.Equal(0.0, c.UnificationWarWeary);   // 対照：この盤面は旗 0
+            var c = new Coefficients { UnificationNatioShare = new Share(0.0) };   // (1673) 旗 UnificationWarWeary は焼き込んだ＝エンジンの判定は新の規則
             var rhine = sim.Diplomacy.Powers.First(p => p.BaseName == "ライン諸邦");
             foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != rhine;
             var rule = Formations.UnificationCandidate(sim.Diplomacy, rhine, rhine.Nation!, c);
@@ -407,11 +401,11 @@ public class NationalismUnificationInstrumentTests
         foreach (var x in rows)
         {
             Assert.Equal(h.Length, x.Length);
-            Assert.Equal(x[io], x[ie]);   // 旗 0＝エンジンの判定は旧の規則
+            Assert.Equal(x[inew], x[ie]);   // エンジンの判定は新の規則
             Assert.Equal(0.6, double.Parse(x[ix], System.Globalization.CultureInfo.InvariantCulture));   // (1618) 計器の書式は G17＝字でなく数で比べる
             Assert.Equal(x[io] == "0" ? "4" : x[io], x[inew]);   // 新の規則＝旧が通す所を厭戦で塞ぐ
         }
-        Assert.Contains(rows, x => x[io] == "0" && x[inew] == "4");   // 旗 0 で宣戦した評価を新の規則は塞ぐ
+        Assert.Contains(rows, x => x[io] == "0" && x[inew] == "4");   // 旧の規則が宣戦する評価を新の規則（エンジン）は塞ぐ
         var f = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, $"formation2_s{Seed}.tsv"));
         var fh = f[0].Split('\t');
         Assert.Equal(Instruments.Formation2HeaderText.Split('\t'), fh);

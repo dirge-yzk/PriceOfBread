@@ -343,7 +343,7 @@ public static class Formations
             if (c.UnificationV1Only > 0 && System.Array.IndexOf(UnificationV1, r.NewName) < 0) continue;
             if (r.Tier <= p.FormationTier) continue;
             if (!IdentityEligible(p, r)) continue;
-            if (c.UnificationSkipFormed > 0 && FormedElsewhere(d, p, r)) continue;   // (1258) 同じ統一がもう成立した規則は候補にしない
+            if (FormedElsewhere(d, p, r)) continue;   // (1258) 同じ統一がもう成立した規則は候補にしない
             if (Qualifies(d, p, r, c)) continue;
             if (best is null || r.Tier < best.Tier) best = r;
         }
@@ -398,7 +398,7 @@ public static class Formations
         var b = !targets.Contains(t) ? UnificationBlock.NotTarget
               : d.IsAtWar(p, t) ? UnificationBlock.AtWar
               : d.HasAlliance(p, t) ? UnificationBlock.Allied
-              : c.UnificationWarWeary > 0 && (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
+              : (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
               : UnificationBlock.None;
         if (Instruments.On) Instruments.UnifWarEval(d, c, p, t, targets, (int)b);   // 計器（読むだけ）
         return b;

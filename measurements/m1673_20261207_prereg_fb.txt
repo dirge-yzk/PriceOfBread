@@ -1,0 +1,61 @@
+(1673) c200fb 事前登録：期限を過ぎた旗の焼き込みの束 1（8 本）＋0 の㊻ Arrears の選び出しの一致の番人の空振り（恒等・腕の前に単独でコミット）
+基点＝2bf1afb28（(1671) の合流）・基準＝m1671（合わせた木 eb1943ae0・SOURCE-HASH 1990146f245f9b2e）・枝 c200fb・木 D:/PoB_work/wt_c200fb・作業 D:/PoB_work/c200fb_work
+
+[1] 恒等の線（予言 0）
+- 種類＝恒等（旗の焼き込み）。8 本とも既定 1・期限が波 200 より前（flag_life.tsv）。結果を変えない＝旗 1 の道だけ残し、旗 0 の道と定義を消す。
+- .cost 0 秒の予言（実行の経路は旗 1 のまま・分岐が減るだけ）。
+- 〈測った種で一致〉と名乗る。恒等の判定は合流の腕 Z（線は ident を回さない）。
+- 旗を 0 に外から置く台本が残らないこと：POB_COEF・Coefficients の初期化子で 0 を置くのは下の [2] の試験と古い突然変異の台本・古い腕の記録（measurements の m1103 など）だけ。
+  現行の scripts（ident.cfg・batch.sh・measure.sh・split_suite.sh・suite の束）に 8 本の名を POB_COEF へ渡す行は無い（git grep で確認）。
+  古い台本（c101vs/mutate.py・c122nr・c124nr・c127nr/mut_nr.py・c128uf/mut_uf.py・measurements/m1118_20261114/mut）は頭に注を書いて残す（(1585) の前例）。
+- 外す旗：CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組・pl と同じ所の旗・支配の力と割譲の旗・ConscriptTargetByEnvelope・期限が不明の旗（指示の【旗を選んだ理由】）。
+
+[2] 消す物と残す物（2bf1afb28 で git grep -w した結果）
+読み手の表（SimCore・Runner・App・Display・Tests・scripts・台帳）。Runner・App・Display の読み手は 8 本とも 0。SaveGame は係数をリフレクションで全欄書く＝欄が減るだけ（旧版の互換は要らない）。POB_COEF の名前解決は欄の名＝消すと外から渡すと例外（現行の台本に無い）。
+1 NonElectiveSeatsEmpty  定義 Coefficients.cs:89／読み手 Parliament.cs:79（else SnapshotSeats を消す）／試験 NonElectiveSeatsTests（Board の引数・旗 0 の 1 本）・ParliamentSeatsWithoutGapTests:71（注だけ）・DormantIdentityTests:150（注）
+2 ParliamentSeatsWithoutGap  定義 Coefficients.cs:90／読み手 Parliament.cs:35（gapless の局所を消し HasIdeology の枝だけ残す）／試験 ParliamentSeatsWithoutGapTests（旗の引数と旗 0 の対照）・InstrumentsArmsTests:17（注）・DormantIdentityTests:151（注）
+3 NationalismFromDispersion  定義 p09_kingship_tax.cs:60／読み手 Ideology.cs:28・:85（表の有無で f が決まる＝旗の外し）／試験 NationalismUnificationTests（SetFlag・Run の旗 0 の腕・T3・T4）
+4 UnificationWarWeary  定義 p09:61／読み手 Formations.cs:401（旗 1 の式の WarExitFromCapacity の項は残す）／試験 NationalismUnificationTests（WarBoard・TL1〜TL3・TI）・WarExitFromCapacityTests:229
+5 UnificationSkipFormed  定義 p09:62／読み手 Formations.cs:346／試験 UnificationSkipFormedTests
+6 SpreadNeedFascismDecline  定義 p08_audit_soldiers.cs:131／読み手 Discovery.cs:164・:457・MultiNationSim.cs:519（|| Instruments.On の門は常に計算になる＝無条件に計算）／試験 IdeaNeedBoardTests
+7 DiscoveryPriceInitFromCost  定義 p06_rank_discovery.cs:95／読み手 Discovery.cs:581／試験 DiscoveryScoreTests:1345〜1420 の旗 0 の盤面
+8 DependencyCycleBreak  定義 p05_port_insurance.cs:58／読み手 Diplomacy.cs:404（Nation が null の宗主は旗の比較が偽＝今の枝に入らない＝〈Nation が null でない〉の門を残す＝恒等）／試験 DependencyCycleTests
+台帳 docs/機能の台帳.md：S25-V01 の錨 Coefficients.p05_port_insurance.cs:58:DependencyCycleBreak を外す。S18-11・S18-31・:2022 の旗の名は文の中だけ（錨ではない・経緯の文なので残す）。
+flag_life.tsv：8 行を外す（旗の名簿）。ident.cfg の名は基準の注の行だけ（直さない）。DormantIdentityTests と WriterRatchetTests に 8 本の名の非コメント行は無い（注だけ）。
+実装ログの番号と 00一覧は書かない（合流が書く）。
+他の線との重なり（c200pl・c200tp の持ち主の表と照らした）：
+- 重なる持ち物ファイル＝Coefficients 系の定義行（pl は Coefficients を触らない）・DormantIdentityTests.cs・WriterRatchetTests.cs（全ての線が自分の行だけ）。
+- Diplomacy.cs は :404 の 1 行だけ（行数を変えない＝[CallerLineNumber] の鍵を動かさない）。MultiNationSim.cs は :519 の 1 行だけ（行数を変えない）。
+- Simulation.cs・SelfPlay.cs・Model.cs・MarketFlow.cs・EconomyStep.cs・BilateralMarket.cs・World.cs・Instruments は 0 行。App・Display・Runner・EventRecord.cs は 0 行。
+[CallerLineNumber] の鍵のずれ：宣言＝ずれない（CallerLineNumber の関数の呼びを持つ Diplomacy.cs と MultiNationSim.cs は行数を変えない。Parliament.cs・Ideology.cs・Formations.cs・Discovery.cs に CallerLineNumber の関数の呼びは 0）。
+getter の副作用の点検（(1657) の教訓①）：8 本とも public double の欄（getter は無い）。読むだけで、書き手は試験だけ。点検済み。
+浮動小数の順序が変わる箇所：無し（分岐の除去だけ・式は触らない）。旧と新の比較の食い違いの数を紙で数える対象は 0 箇所。
+
+[3] 足す試験と突然変異・ソースを走査する番人（㉘）と書き換える件数の予言（㉑）
+足す試験：
+- RetiredNameRosterTests に名簿の行 DeletedFb1673（8 名）を足す（許可表は足さない＝SimCore・Runner・App・Display の非コメント行に 0）。
+- InstrumentHookClosureTests：Arrears を選ぶ群の一致を、滞納が必ず出る盤面（MaxInterestShareOfRevenue を各国の係数へ直に 0 に差す・種 RunSeed 固定）で 1 本足す（Run に盤面の前処理の引数を足す）。比べた表が 1 本以上・全表の走りと選んだ走りのバイト一致。出るなら NoOutputInThisRun から Arrears を外す。
+既存の機構の試験は、旗 0 の対照を消し、旗 1 の主張（Assert の式）は残す。旗 0 の番人を今の盤面へ移す：NationalismFromDispersion の旗 0 の腕＝表を作らない（表が無い＝f 0＝旧の式）に置き換えて同じ主張を残す。UnificationWarWeary の TI は〈エンジンの判定＝新の規則〉に直す（計器は旧と新を独立に数えるまま）。
+突然変異（使い捨ての木 D:/PoB_work/c200fb_work 以下・全て赤を確かめる・出力は measurements/m1673_20261207_mut_fb.txt）：
+ M1 名の 1 つ（例 UnificationSkipFormed）を SimCore の非コメント行へ書き戻す → RetiredNameRosterTests 赤（M1b：名簿の行から 1 名を抜いて書き戻した木は走査が名を持たず緑＝(1670) の M2b と同じ予言どおり。指示の〈名簿から 1 名を抜く〉は M1b の形では赤にならない＝名乗る）
+ M2 DependencyCycleBreak の焼き込み先を壊す（Diplomacy.cs:404 の輪を切る枝を消す）→ DependencyCycleTests 赤
+ M3 Parliament.cs の非選挙の枝の議席を空にする行を SnapshotSeats に戻す → NonElectiveSeatsTests 赤
+ M4 UnificationWarWeary の塞ぎを外す（Formations.cs:401 を false）→ NationalismUnificationTests（TL1）赤
+ M5 UnificationSkipFormed の continue を外す → UnificationSkipFormedTests 赤
+ M6 SpreadNeedFascismDecline の FasStrength を crisis*popMil に戻す（Discovery.cs:164）→ IdeaNeedBoardTests 赤
+ M7 DiscoveryPriceInitFromCost の初期化（Discovery.cs:581 の NaturalPrior）を外す → DiscoveryScoreTests 赤
+ M8 Parliament.cs の開院の条件を旧（QuartersSinceElection≥1）に戻す → ParliamentSeatsWithoutGapTests 赤
+ M9 NationalismFromDispersion の表を作らない（MultiNationSim.cs:662 の BuildCultureSplit を呼ばない）→ NationalismUnificationTests（T3）赤
+ μ2（㊻）Instruments の arrears の入口の閉じ（Tg.Arrears 偽なら作らない）を外す → 足した試験が赤（選ばない走りに表が出る）
+ μ3（㊻）足した試験から滞納を出す係数を外す → 比べた表 0 で赤
+走査の番人（㉘ の束）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests。件数の予言＝書き換える件数 0（DormantIdentityTests・WriterRatchetTests は 8 本の名の非コメント行を持たない）。RetiredNameRosterTests は名簿に行を足す（許可表は変えない）。係数の欄が 8 本減る：件数の番人があれば取り直す（減る件数 8 を予言として書く）。
+工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表：触らない（grep で 8 本の名が無いことを確かめた）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：
+ 腕 Z＝段 2・全表・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak。素の 5 種・計器つき 10 種が m1671 と名乗り行を除いて全行一致。
+ --tests-delta：Category!=FullLength の本数が減る（旗 0 の番人の 1 本以上を消す・足す本数 1＝㊻）。実測を報告に書く。
+ --grown-ok・--added-tables・--cost-allow は 0（表も計器も足さない・.cost 0 秒）。
+ 台帳に触る＝S25-V01 の錨の行だけ。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。バイト一致しない旗は調整せず束から外して報告する。
+作者の引用：「全て推奨で」（2026-11-30）で推奨を採った＝AI の推奨・承認ではない。

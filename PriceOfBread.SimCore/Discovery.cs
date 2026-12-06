@@ -161,7 +161,7 @@ public static class Discovery
         else if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;
-        else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = c.SpreadNeedFascismDecline > 0 ? FasStrength(crisis, popMil, decline) : crisis * popMil; }
+        else if (row == FascismRow) { if (double.IsNaN(crisis)) crisis = Ideologies.FascismCrisis(w); s = FasStrength(crisis, popMil, decline); }
         else s = 0;
         return PoliticalQuantities.Pos(s);
     }
@@ -454,7 +454,7 @@ public static class Discovery
         }
         double workerMil = popSum > 1e-12 ? workerMilSum / popSum : 0, colonialShare = popSum > 1e-12 ? colonialPop / popSum : 0, popMil = popSum > 1e-12 ? milSum / popSum : 0;
         double crisis = double.NaN;
-        double decline = c.SpreadNeedFascismDecline > 0 ? ScoreDecline(w.ScoreStanding, view?.ScoreNow) : 0.0;   // (1578) 板の他の 7 欄は計器だけが読む＝Instruments.IdeaBoardOf へ移した
+        double decline = ScoreDecline(w.ScoreStanding, view?.ScoreNow);   // (1578) 板の他の 7 欄は計器だけが読む＝Instruments.IdeaBoardOf へ移した
         double spreadLit = double.NaN;
         var reach = w.SpreadReach;
         for (int row = 0; row < nr; row++)
@@ -578,13 +578,10 @@ public static class Discovery
         if (s is null || s.Length != x.Length)
         {
             var s0 = (double[])x.Clone();
-            if (c.DiscoveryPriceInitFromCost > 0)
-            {
-                var nat = NaturalPrior(w, ng);
-                double a0 = PriceSmoothingQ(c);
-                for (int g = 0; g < x.Length; g++)
-                    if (x[g] >= 0 && nat[g] >= 0) s0[g] = nat[g] + a0 * (x[g] - nat[g]);
-            }
+            var nat = NaturalPrior(w, ng);
+            double a0 = PriceSmoothingQ(c);
+            for (int g = 0; g < x.Length; g++)
+                if (x[g] >= 0 && nat[g] >= 0) s0[g] = nat[g] + a0 * (x[g] - nat[g]);
             w.DiscoveryPrice = s0;
             return (x, prod);
         }

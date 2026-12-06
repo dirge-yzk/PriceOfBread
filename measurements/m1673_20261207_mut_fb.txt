@@ -1,0 +1,43 @@
+(1673) c200fb 突然変異の結果（台本 scripts/instruments/c200fb/mut_fb.py・各 1 本ずつ使い捨ての木 D:/PoB_work/c200fb_work/mt で回した・試験は変異に当たるクラスだけ）
+期待：M1・M2・M3・M4・M5・M6・M7・M8・M9・mu2・mu3 は赤／M1b（名簿の行を抜いた木で名を書き戻す）は緑＝名簿の行を抜く変異は走査が名を持たないため見えない（予言どおり・指示の〈名簿から 1 名を抜く〉は赤にならない＝名乗る）
+取り直しの経緯（結果の後の変更ではなく台本と試験の不具合の直し）：
+ ① 初回は名簿の正規表現の  が制御文字になっていて M1 が緑だった（(1670) の M2 と同じ罠）→正規表現を直した（試験だけ）。
+ ② 初回は NationalismUnificationTests の T3 が弱く（旗 0 の腕を失った後 n1＞1e-9 だけ）M9 が緑だった→T3 を〈同じ盤面の写しで札を空にした対照〉と比べる形に直し、M9 は赤（取り直し・木 3a91586ff）。
+ ③ 台本が取り出した字の更新時刻を古いままにして差分ビルドが再コンパイルを飛ばし、M1 が緑のままだった→更新時刻をそろえて取り直し（M1 と M1b・木 15e1636f7）。
+--- M1・M1b（取り直し・木 15e1636f7）
+M1 名を書き戻す［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+M1b 名簿の行から UnificationSkipFormed を抜いて書き戻す（予言＝緑）［RetiredNameRosterTests］ 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+--- M2〜M8・mu2・mu3（初回・木 8d8716318）
+M2 輪を切る枝を消す［DependencyCycleTests］ 失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.DependencyCycleTests.T1_2国の輪は勝者の宗主のリンクだけを切る [1 s]
+  失敗 PriceOfBread.Tests.DependencyCycleTests.T5_計器は呼び1件に1行で輪の印と実際に切れたリンクと輪の数を書く [59 ms]
+  失敗 PriceOfBread.Tests.DependencyCycleTests.T2_3国の輪は勝者の宗主のリンクだけを切り鎖の上のリンクは残る [23 ms]
+M3 非選挙の議席を空にしない［NonElectiveSeatsTests］ 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.NonElectiveSeatsTests.選挙の政体が続く間は選挙の四半期の他に与党が替わらない [2 s]
+  失敗 PriceOfBread.Tests.NonElectiveSeatsTests.非選挙の政体では議席の和が0 [111 ms]
+  失敗 PriceOfBread.Tests.NonElectiveSeatsTests.非選挙から立憲へ移ると最初の選挙の前に与党は議席の第一党 [95 ms]
+M4 厭戦の塞ぎを外す［NationalismUnificationTests］ 失敗!   -失敗:     1、合格:    12、スキップ:     0、合計:    13、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.NationalismUnificationTests.TL1_攻め手の厭戦が閾値を超えるとAIもプレイヤーも宣戦しない [18 ms]
+M5 成立済みの規則を候補から外さない［UnificationSkipFormedTests］ 失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.UnificationSkipFormedTests.T1_他の国がドイツ帝国を名乗ると資格のある邦の候補が消える_誰も名乗らなければ残る [8 ms]
+  失敗 PriceOfBread.Tests.UnificationSkipFormedTests.T4_プレイヤーの動詞とAIの宣戦も同じ判定を通る [4 ms]
+  失敗 PriceOfBread.Tests.UnificationSkipFormedTests.T5_名前だけが同じで成立の段が無い国は成立した国と数えない_段の条件を消すと赤 [3 ms]
+M6 ファシズムの落ち込みを掛けない［IdeaNeedBoardTests］ 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.IdeaNeedBoardTests.ファシズムは危機かけ闘争度かけ国力の落ち込み_在庫が無ければ0_今が在庫以上なら0 [868 ms]
+M7 値段の始めを自然価格にしない［DiscoveryScoreTests］ 失敗!   -失敗:     1、合格:    40、スキップ:     0、合計:    41、期間: 26 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.自然価格から始めると最初の平滑化した値段が自然価格と同じ率の観測で閉じる [381 ms]
+M8 開院の条件を旧へ［ParliamentSeatsWithoutGapTests］ 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ParliamentSeatsWithoutGapTests.開幕の選挙政体は四半期0に席が座り_保守の退避ではなく_与党は席の第一党 [2 s]
+  失敗 PriceOfBread.Tests.ParliamentSeatsWithoutGapTests.非選挙から選挙の政体へ移った次の1回で席が座り_与党は席の第一党 [104 ms]
+  失敗 PriceOfBread.Tests.ParliamentSeatsWithoutGapTests.議会の中の思想の1回は思想が無い時だけ走る [17 ms]
+mu2 入口の閉じを外す［InstrumentHookClosureTests］ 失敗!   -失敗:     2、合格:    91、スキップ:     1、合計:    94、期間: 3 m 21 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes [1 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected [8 ms]
+mu3 滞納を出す係数（クーポン）を外す［InstrumentHookClosureTests］ 失敗!   -失敗:     3、合格:    90、スキップ:     1、合計:    94、期間: 2 m 50 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Arrears", csv: "arrears_s") [4 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes [1 s]
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected [9 ms]
+--- M9（取り直し・木 3a91586ff）
+M9 文化の分断の表を作らない［NationalismUnificationTests］ 失敗!   -失敗:     1、合格:    12、スキップ:     0、合計:    13、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.NationalismUnificationTests.T3_実の経路_四半期の末に表を作り締めの後に消す [1 s]

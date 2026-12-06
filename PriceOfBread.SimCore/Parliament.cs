@@ -31,15 +31,14 @@ public static class Parliament
         SyncDynamicParties(w, c);
         StepManifesto(w, c);
 
-        // (1118) 旗が正：席が空の選挙政体で思想がまだ無い（開幕の四半期 0）なら、議会の前に思想を 1 回出す（得票が保守 100% へ退避しない）
-        bool gapless = c.ParliamentSeatsWithoutGap > 0;
-        if (gapless && PolicyPreferences.HasLegislature(w.Polity)
+        // (1118) 席が空の選挙政体で思想がまだ無い（開幕の四半期 0）なら、議会の前に思想を 1 回出す（得票が保守 100% へ退避しない）
+        if (PolicyPreferences.HasLegislature(w.Polity)
             && w.PartySeats[0] + w.PartySeats[1] + w.PartySeats[2] < 1e-9 && !HasIdeology(w))
             Ideologies.UpdateShares(w);
         if (ins) Instruments.ParlPreVotes(w);
         ComputeVotes(w, c);
         bool seatsEmpty = w.PartySeats[0] + w.PartySeats[1] + w.PartySeats[2] < 1e-9;
-        if (seatsEmpty && (gapless ? HasIdeology(w) : w.QuartersSinceElection >= 1)
+        if (seatsEmpty && HasIdeology(w)
             && PolicyPreferences.HasLegislature(w.Polity))
         {
             SnapshotSeats(w);
@@ -76,8 +75,7 @@ public static class Parliament
             w.GoverningParty = (int)RulingParty(w.Polity);
             w.QuartersSinceElection = 0;
             w.ElectionPushIdeology = -1; w.ElectionPushStrength = 0; w.PendingElection = null;
-            if (c.NonElectiveSeatsEmpty > 0) { w.PartySeats[0] = 0; w.PartySeats[1] = 0; w.PartySeats[2] = 0; }
-            else SnapshotSeats(w);
+            w.PartySeats[0] = 0; w.PartySeats[1] = 0; w.PartySeats[2] = 0;
         }
 
         w.GoverningPartyName = GoverningPartyOf(w)?.Name ?? "";

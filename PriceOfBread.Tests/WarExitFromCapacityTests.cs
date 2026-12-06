@@ -226,7 +226,7 @@ public class WarExitFromCapacityTests
     private static Formations.UnificationBlock UnifBlock(double flag, double exhaustion, bool civil)
     {
         var sim = Make(flag, "フランス", "イギリス", "プロイセン");
-        var c = sim.Coef; c.UnificationWarWeary = 1;
+        var c = sim.Coef;
         var p = sim.Nations[0].World.SelfPower!; var t = sim.Nations[1].World.SelfPower!; var rebel = sim.Nations[2].World.SelfPower!;
         if (civil) sim.Diplomacy.Wars.Add(new War { A = p, B = rebel, CivilWarParent = rebel });
         Assert.Equal(civil, p.Nation!.InCivilWar);

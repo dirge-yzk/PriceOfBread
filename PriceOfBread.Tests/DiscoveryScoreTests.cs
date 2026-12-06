@@ -1342,10 +1342,10 @@ public class DiscoveryScoreTests
     [Fact]
     public void 判定は一過性の値段の跳ねでは開かない()
     {
-        // ★(388) 既定が DiscoveryPriceInitFromCost＝1 になった。この盤面の前提は〈平滑化した値段が最初の観測そのもの〉（掘る費用の投入の値段が瞬間と平滑で同じ）＝旧の始め方（0）に固定する。
-        //   Q12 の主張（判定は平滑化した値段を読む）は始め方に依らない＝下の主張の行は変えない。
-        var sim = Board(coef: new Coefficients { DiscoveryPriceInitFromCost = 0 });
+        // (1673) 平滑化した値段の始め方（旗 DiscoveryPriceInitFromCost）は焼き込んだ。この盤面は SiteMarket が平滑化した値段を掘る費用に直に置く＝始め方に依らない。
+        var sim = Board();
         var (w, r, p) = Site(sim, "ルイジアナの硫黄");
+        w.DiscoveryPrice = (double[])Discovery.InstantRealPrices(w).Clone();   // (1673) 旧の始め方（平滑化した値段＝最初の観測そのもの）の盤面を今の既定の上に置く＝全ての財の平滑化した値段を瞬間の値段に揃える（判定の主張の行は変えない）
         var c = w.Coef; int g = Catalog.Sites[p.SiteRow].Good;
         foreach (var q in r.Pops) q.CoreEthnicShare = new Share(1);
         var b = SiteParts(w, r, p);
@@ -1388,26 +1388,13 @@ public class DiscoveryScoreTests
         return double.NaN;
     }
 
-    /// <summary>係数0（旧・★(388) 前の既定）では、履歴の無い国の最初の平滑化した値段は最初の観測の瞬間の値そのもの＝旧と同じ（恒等）。
-    /// 係数が正なら、最初の値は自然価格（投入の無い財は手で出せる）から始まり最初の観測が他の四半期と同じ率 a で入る＝ s ＝ n ＋ a×(x − n)・n＝自己費用×自己費用の物価水準÷物価水準（労働力＝人力・石炭）。
+    /// <summary>履歴の無い国の最初の平滑化した値段は、最初の値は自然価格（投入の無い財は手で出せる）から始まり最初の観測が他の四半期と同じ率 a で入る＝ s ＝ n ＋ a×(x − n)・n＝自己費用×自己費用の物価水準÷物価水準（労働力＝人力・石炭）。
     /// 関係で書く：n は (s − a×x)÷(1 − a) で逆算でき、手で出した自然価格と一致する・s は n と x の間にある。前提の確かめ＝自然価格が瞬間の値と違う国が十分あること（何もしない機構が緑にならない）。
     /// ⚠壊し方＝自然価格を使わず瞬間の値で始める・最初の観測を入れない（s＝n）・率を変える・世界の平均を先入観にする → 赤。</summary>
     [Fact]
     public void 自然価格から始めると最初の平滑化した値段が自然価格と同じ率の観測で閉じる()
     {
-        // 係数 0＝旧と同じ（瞬間の値そのもの）。★(388) 既定が 1 になったので 0 を明示する
-        var sim0 = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent(), new Coefficients { DiscoveryPriceInitFromCost = 0 });
-        sim0.StepQuarter();
-        int exact = 0;
-        foreach (var n in sim0.Nations)
-        {
-            var w = n.World; var x = Discovery.InstantRealPrices(w); var s = w.DiscoveryPrice!;
-            for (int g = 0; g < x.Length; g++) if (x[g] >= 0) { Assert.Equal(x[g], s[g], 12); exact++; }
-        }
-        Assert.True(exact > 1000, $"前提が崩れた（既定の盤面の観測が少ない {exact}）");
-
-        // 係数が正
-        var coef = new Coefficients { DiscoveryPriceInitFromCost = 1 };
+        var coef = new Coefficients();
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent(), coef);
         foreach (var n in sim.Nations) n.World.CostPriceLevel = 1.3;   // 自己費用の物価水準が物価水準と違う盤面（助走の無い盤面は 1 のまま＝掛け忘れが見えない）
         sim.StepQuarter();

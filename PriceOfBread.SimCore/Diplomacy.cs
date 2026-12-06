@@ -401,7 +401,7 @@ public sealed class Diplomacy
     {
         if (suzerain == dependent) return;
         var depPre = Instruments.On ? Instruments.DepBefore(this, suzerain, dependent) : null;   // depPre〔履歴 Diplomacy.cs#76〕
-        if (suzerain.Nation?.Coef.DependencyCycleBreak > 0)
+        if (suzerain.Nation is not null)   // (1673) 国を持たない抽象の宗主は輪を切らない（旗 DependencyCycleBreak は焼き込んだ）
         {
             var up = Suzerain(suzerain);
             for (int step = 0, cap = Powers.Count; up is not null && step < cap; step++, up = Suzerain(up))
