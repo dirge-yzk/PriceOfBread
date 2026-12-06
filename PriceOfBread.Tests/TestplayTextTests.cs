@@ -20,7 +20,7 @@ public class TestplayTextTests
         foreach (var n in sim.Nations) n.TelemetryEnabled = false;
         sim.StepQuarter();
         var w = sim.Nations[0].World;
-        var r = w.Regions.Find(x => x.State == RegionState.Active)!;
+        var r = w.Regions.Find(x => x.Producers.Count > 0)!;
         r.Producers.RemoveAll(p => p.GoodId == g);
         r.Producers.Add(new Producer { GoodId = g, RecipeName = "", Productivity = 1, Output = 10, Scale = 1 });
         r.Producers.Add(new Producer { GoodId = g, RecipeName = "旧式", Productivity = 1, Output = 1, Scale = 1 });
