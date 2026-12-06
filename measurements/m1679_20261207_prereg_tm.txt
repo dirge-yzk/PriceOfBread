@@ -1,0 +1,43 @@
+(1679) c201tm 事前登録（実装の前に単独でコミット）　恒等の線：0 の㊼（㊻ の突然変異の取り直し）＋0 の㊽（T18 の丸めの範囲・T15 と T19 の端）
+木：4ce6a5d02　枝：c201tm　作業フォルダ：D:/PoB_work/c201tm_work
+
+[1] 恒等の線・予言 0
+ - 変えるのは Runner（PlayHarness.cs・PlayFacts.cs の名指した行）と試験（InstrumentHookClosureTests・DiscoveryScoreTests の注・PlayHarnessTp1674Tests）だけ。SimCore は 0 行。selfplay の世界は Runner を通らない（SelfPlay・MultiNationSim は PlayHarness を呼ばない＝grep で ApplyKeyValue の呼び手は PlayHarness.cs:85・:202 と試験だけ）ので、世界のバイトは動かない。
+ - 浮動小数の順序が変わる箇所：無い（丸めは比較だけ・計算の順序は SimCore に無い）。紙の台本の食い違い 0。
+ - .cost は 0 秒の予言。テストの数：+2（T18 の欄ごとの範囲・T15 の同じ名の端）。
+
+[2] 消す物と残す物
+ - 消す：PlayHarness.cs:283〜 の NationPolicy double 欄の丸めの Clamp01 の固定（0〜1）。PlayFacts.WarSeatNote の〈徴募の器〉の字と〈★器で止まっている〉の比べ。
+ - 残す：PlayFacts.Clamp01（:196・World 直下の ModernizationFrac の枝 :236 が使う＝ModernizationFrac は World.cs:1069 で 0..1）。MilitarySpendingTarget の枝（NationPolicy の setter が Clamp01）。ArmyUpkeepTarget・NavyUpkeepTarget の拒み。
+ - 足す：PlayFacts.LeverTop(World, key)・PlayFacts.ClampTo。
+ - 欄ごとの範囲の表（NationPolicy の double 欄・読み手の行は 4ce6a5d02）
+   IncomeTaxTarget・PollTaxTarget・LandTaxTarget・ProgressiveTaxTarget・EducationSpendingTarget：0〜1（Government.cs:97〜:101 の RateLaws → Q4 → TaxStage が Q5 を TaxLawTop で割り 0〜TaxLawStages に丸める）
+   SocialSecurityTarget：0〜1（Government.cs:47 Q5×SocialSecurityMaxLevel を 0〜最大段に丸める）
+   AdminSpendingTarget：0〜1（Government.cs:178 Clamp01）
+   TariffTarget：0〜1（Government.cs:166 TariffTargetFloored の ClampOr(…,floor,1,…)）
+   InterestRateTarget：0〜1（Government.cs:167 Clamp01）
+   CoercionTarget：0〜CoercionMax（Coefficients.p03_debt_money.cs:77＝2000・Government.cs:24 CoercionTargetFromForce・:154 Move の spendScale・Politics.cs:709 が v×CoercionMax で書く・SelfPlay.cs:914 の 400・:962 の 4000 は 2000 の漸近の外で置かれる前提の値）
+   ArmyUpkeepTarget・NavyUpkeepTarget：置けない（既存の拒み）。MilitarySpendingTarget：0〜1（setter の Clamp01）
+   World 直下：ModernizationFrac 0〜1（:233〜:238 の枝は今のまま＝LeverTop を使わない・表を共有しない理由＝NationPolicy の欄でなく World の欄で 0〜1 しか無い）
+ - 読み手（grep・SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame）：ApplyKeyValue の呼び手は PlayHarness.cs:85・:202・Tests.Ui の PlayHarnessTests.cs・PlayHarnessTp1674Tests.cs だけ。LeverTop・ClampTo は新しい名で他に無い。WarSeatNote の呼び手は PlayHarness.cs:355 と PlayHarnessTp1674Tests.cs:116 だけ。〈徴募の器〉〈器で止まっている〉の字は Runner と同じ試験の 1 本以外に無い（docs と measurements の台本にも無い）。POB_COEF・SaveGame に触れない。
+ - Tests.Ui の文の期待：PlayHarnessTp1674Tests の T18（丸めた・⚠）は 0〜1 の欄だけを見る＝文は「0〜1 に丸めた」のまま変わらない。PlayHarnessTests.cs:432・:444・:773 は別の動詞（!bias・Military）で文は変えない。TestplayTextTests は存在しない。
+ - 他の線との重なり：c201cd・c201fc・c201pu の持ち物（Military.cs・Coefficients の各 p 部・Diplomacy.cs・DiscoveryScoreTests の旗の行）とファイル・行が重ならない。DiscoveryScoreTests は :1345 の注 1 行だけ（fc は :1340〜:1350 の外）。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c201tm_work/mt・台本 scripts/instruments/c201tm/mut_tm.py・㉚）
+ 試験
+  PlayHarnessTp1674Tests.T18_CoercionTargetは0からCoercionMaxで丸める_他の欄は0から1のまま：80→80（丸めない）・3000→2000＋〈0〜2000 に丸めた〉・-5→0・NaN→⚠で置かない・IncomeTaxTarget=80→1。
+  PlayHarnessTp1674Tests.T15_狙い先は標的の植民地の名で引く_…：自国の植民地を標的の植民地と同じ名にした盤面で `!invade 標的 名` ＝標的の物に狙いの印が付き自国の物は付かない／標的に無い名は ⚠。
+  T19 の試験：〈平時の定員の器〉で始まり〈徴募〉〈器で止まっている〉を含まない（旧の assert を書き換え＝自分の線の 1 本・Assert の対象を旧の比べから新の文へ）。
+  InstrumentHookClosureTests：Arrears の行の突然変異 mu4（下）を足しても試験は書き換えない（行 :110・:119・:152・:228・:240〜:242 は読むだけ）。
+ 突然変異（全て赤の予言）
+  μ1 LeverTop を常に 1.0 にする → T18_CoercionTarget… が赤
+  μ2 CoercionTarget の上端を 1 にする（key==CoercionTarget → 1.0）→ 同じ試験が赤
+  μ3 T15 の狙い先を自国の ColonyList から引く → T15_狙い先は… が赤
+  μ4 WarSeatNote に〈器で止まっている〉の比べを戻す → T19 が赤
+  mu3（取り直し）15e1636f7 以降の台本で mu3 を単独に入れる（mu2 を同居させない）→ 予言：SelectedGroupIsByteIdenticalToFullRun(Arrears) だけが赤（OpenStoresAreExactlyTheNamedOnes と CoupRndArrears… は緑）。外れたら実際を記録。
+  mu4（㊼ の新）ArrearsMonth の `bool warm = w.WarmupFrozen;` を `bool warm = w.WarmupFrozen || !Wants("coupgate_s");` にする（arrears_s の中身が他の表の選択に依る）→ 予言：SelectedGroupIsByteIdenticalToFullRun(Arrears) が赤。
+  DiscoveryScoreTests.cs:1345 の注：旗 DiscoveryPriceInitFromCost を焼いた後の盤面は :1346 が瞬間の値段を明示して置く＝〈始め方に依らない〉は事実に合わない言い方なので直す（注だけ）。
+ ソースを走査する番人の点検（㉘）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests の許可表は SimCore に触れない＝書き換え 0 件の予言。Runner の LeverTop は UnitValues 型の欄に触れない。`new MoneyStock(` の件数は変わらない。route_anchors の鍵の行・WriterRatchetTests の宣言の表に触れない。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1675 と名乗り行を除いて全行一致。宣言は無し（--grown-ok・--added-tables・--cost-allow なし・--tests-delta +2 の見込み）。計器の表と台帳に触れない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕 B は回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。
