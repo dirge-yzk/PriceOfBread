@@ -109,4 +109,5 @@ public sealed partial class Coefficients
     public RatePerQuarter MiddleFallRatePerQuarter = new(0.03);         // 中流→下層の四半期転落率
     public double InsolventThreshold = 0.10;     // 貯蓄/人 が 平均×これ 未満＝事実上の破産（信用延命中）とみなす
     public RatePerQuarter BankruptcyFallRatePerQuarter = new(0.15);     // 破産した所有者（資本家・職人）の四半期転落率（緩やか転落より速く抜ける＝ゾンビ延命を断つ。0.25は江戸を常勝化させた疑い→0.15へ緩和）
+    public double FallAnchorCommonerMean = 1;    // (1662) c198rm 旗：昇格と転落のアンカーの州の平均を閉じた上流（貴族・聖職者）を除く POP の平均にする（0＝全ての POP の平均＝今の形・平民 0 の州は今の平均）
 }

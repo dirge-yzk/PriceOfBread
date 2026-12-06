@@ -7,12 +7,12 @@ public static partial class Instruments
     internal const string MerchHeaderText = "quarter\tyear\tnation\tregion\ttier\tpopK\tmerchantK\tartisanK\tworkerK\tmerchantEmpty\tartisanEmpty\t"
         + "avgPerCap\tworkerSavPerCap\tmeritActive\tlockBOpen\tlockABlockedMerchant\tlockABlockedArtisan\t"
         + "merchEarnedPerCap\tworkerIncomePerCap\temptyMerchantEarnedPerMonth\tmerchantDebt\tpromotionPremium"
-        + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut";   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
+        + "\tmerchSavPerCapAtGate\tmerchFallGateIn\tmerchPettyIn\tartisanPettyIn\tmerchCapRiseOut\tmerchFallOut\tartisanFallOut" + RmAnchorHeader;   // tmerchSavPerCapAtGate〔履歴 InstrumentsMerch.cs#2〕
 
     /// <summary>空の判定の閾値（エンジンの Meritocracy.Eps と同じ値の写し・係数ではない）。</summary>
     internal const double MerchEps = 1e-9;
 
-    sealed class MerchBuf { public readonly List<string> Rows = new(); public readonly List<MerchStepAcc> Steps = new(); }
+    sealed class MerchBuf { public readonly List<string> Rows = new(); public readonly List<MerchStepAcc> Steps = new(); public readonly List<string> Tails = new(); }
 
     /// <summary>
     /// 道の量は実際に移った人数（移す前後の POP の Size の差）。〔履歴 InstrumentsMerch.cs#3〕
@@ -82,12 +82,61 @@ public static partial class Instruments
             mEmpty ? mEarn : double.NaN, merchant?.Debt.Value ?? 0);
     }
 
+    /// <summary>(1662) c198rm：merch_s の末尾の 14 列（社会移動のアンカーの旧〔全 POP の平均〕と新〔閉じた上流＝貴族・聖職者を除く平均〕）。</summary>
+    internal const string RmAnchorHeader = "\tclosedK\tclosedSavPerCap\topenK\topenAvgPerCap\tcapitalistK\tcapitalistSavPerCap\tcapAnchorOld\tcapAnchorNew"
+        + "\tcapBelowFallOld\tcapBelowFallNew\tcapInsolventOld\tcapInsolventNew\triseEligibleOld\triseEligibleNew";
+
+    /// <summary>
+    /// (1662) c198rm：同じ盤面（社会移動の直前）で旧と新の物差しを両方数える（旗を読まない・Meritocracy の関数を呼ばない・読むのは州の POP だけ）。
+    /// 新の平均は平民（!Closed）の人数が 0 なら全 POP の平均。アンカー＝FallAnchorReform ≦0 なら平均・＞0 なら (1−f)×平均＋f×その POP の年所得÷人数。
+    /// riseEligible＝昇格の候補の席（技師・教師・官僚・医者・研究者・商人・職人）のうち 貯蓄/人 ＞ CapitalRiseThreshold×アンカー の POP の数。
+    /// </summary>
+    internal static string RmAnchorTail(Region r, Coefficients c)
+    {
+        double total = 0, sav = 0, cK = 0, cSav = 0, oK = 0, oSav = 0;
+        foreach (var p in r.Pops)
+        {
+            double s = System.Math.Max(0, p.Savings.Value);
+            total += p.Size; sav += s;
+            if (p.Closed) { cK += p.Size; cSav += s; } else { oK += p.Size; oSav += s; }
+        }
+        double avg = total > MerchEps ? sav / total : double.NaN;
+        double open = oK > MerchEps ? oSav / oK : avg;
+        double f = c.FallAnchorReform;
+        double Anchor(double mean, Pop p) => f <= 0 ? mean
+            : (1.0 - f) * mean + f * (Calendar.PerMonthToPerYear(System.Math.Max(0, System.Math.Max(p.EarnedPerMonth.Value, p.LastEarnedPerMonth.Value))) / System.Math.Max(MerchEps, p.Size));
+        Pop? cap = r.InvestorPopIndex >= 0 && r.InvestorPopIndex < r.Pops.Count ? r.Pops[r.InvestorPopIndex] : null;
+        double capK = cap?.Size ?? 0;
+        bool hasCap = cap is not null && capK > MerchEps;
+        double capPc = hasCap ? cap!.Savings.Value / capK : double.NaN;
+        double aOld = hasCap ? Anchor(avg, cap!) : double.NaN, aNew = hasCap ? Anchor(open, cap!) : double.NaN;
+        int riseOld = 0, riseNew = 0;
+        if (cap is not null && avg > MerchEps)
+        {
+            System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
+            foreach (int i in seats)
+            {
+                if (i < 0 || i >= r.Pops.Count) continue;
+                var t = r.Pops[i];
+                if (!(t.Size > MerchEps)) continue;
+                double pc = t.Savings.Value / t.Size;
+                if (pc > c.CapitalRiseThreshold * Anchor(avg, t)) riseOld++;
+                if (pc > c.CapitalRiseThreshold * Anchor(open, t)) riseNew++;
+            }
+        }
+        string B(bool v) => v ? "1" : "0";
+        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return string.Join("\t", F(cK), F(cK > MerchEps ? cSav / cK : double.NaN), F(oK), F(oK > MerchEps ? oSav / oK : double.NaN), F(capK), F(capPc), F(aOld), F(aNew),
+            B(hasCap && capPc < c.UpperFallThreshold * aOld), B(hasCap && capPc < c.UpperFallThreshold * aNew),
+            B(hasCap && capPc < c.InsolventThreshold * aOld), B(hasCap && capPc < c.InsolventThreshold * aNew), I(riseOld), I(riseNew));
+    }
+
     /// <summary>社会移動の区間の前（<see cref="Simulation"/>）：この国の全ての州の行を置く（直近の 1 四半期ぶんだけ・次の呼びで置き換える）。助走中は何もしない。</summary>
     internal static void MerchEnter(World w)
     {
         if (!On || w.WarmupFrozen) return;
         var buf = MerchBufs.GetValue(w, _ => new MerchBuf());
-        buf.Rows.Clear(); buf.Steps.Clear();
+        buf.Rows.Clear(); buf.Steps.Clear(); buf.Tails.Clear();
         string nation = NameOf(w); double pettyRate = w.Coef.PettyEntryRatePerQuarter.Value, premium = w.Coef.PromotionPremium;
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         string B(bool v) => v ? "1" : "0";
@@ -98,6 +147,7 @@ public static partial class Instruments
             buf.Rows.Add(string.Join("\t", I(w.Year), nation, r.Name, r.Tier.ToString(), F(m.PopK), F(m.MerchantK), F(m.ArtisanK), F(m.WorkerK), B(m.MerchantEmpty), B(m.ArtisanEmpty),
                 F(m.AvgPerCap), F(m.WorkerSavPerCap), B(m.MeritActive), B(m.LockBOpen), B(m.LockBOpen && m.MerchantEmpty), B(m.LockBOpen && m.ArtisanEmpty),
                 F(m.MerchEarnedPerCap), F(m.WorkerIncomePerCap), F(m.EmptyMerchantEarned), F(m.MerchantDebt), F(premium)));
+            buf.Tails.Add(RmAnchorTail(r, w.Coef));   // (1662) c198rm
         }
     }
 
@@ -117,9 +167,10 @@ public static partial class Instruments
                 sk.W.Write(qs); sk.W.Write('\t'); sk.W.Write(buf.Rows[i]);
                 sk.W.Write('\t'); sk.W.Write(F(st.SavPerCap)); sk.W.Write('\t'); sk.W.Write(F(st.GateIn));
                 foreach (double v in st.Route) { sk.W.Write('\t'); sk.W.Write(F(v)); }
+                sk.W.Write('\t'); sk.W.Write(buf.Tails[i]);   // (1662) c198rm
                 sk.W.WriteLine();
             }
-            buf.Rows.Clear(); buf.Steps.Clear();
+            buf.Rows.Clear(); buf.Steps.Clear(); buf.Tails.Clear();
         }
     }
 
