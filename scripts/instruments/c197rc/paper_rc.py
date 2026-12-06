@@ -10,6 +10,7 @@ import csv, os, sys, statistics
 
 LAWF = {0: 0.0, 1: 1.0, 2: 2.5}     # 徴兵の法の倍率（志願 0＝徴募しない・選抜 1・皆兵 UniversalConscriptionFactor 2.5）
 FMIN, FMAX, FMOB, MAXSOLD = 0.02, 0.12, 0.22, 0.04
+TOL = 0.01                           # [18] の許し（相対 1%）＝四半期の末の器の小さな揺れを数えない
 FOCUS = ['清', 'イギリス', 'プロイセン', 'フランス']
 
 
@@ -34,7 +35,7 @@ def med(a):
 
 def read(d, s0, s1):
     acc = {}
-    tgt = {'rows': 0, 'warRows': 0, 'bind': 0, 'over': 0, 'oldGtNew': 0, 'nat': {}}
+    tgt = {'rows': 0, 'warRows': 0, 'bind': 0, 'over': 0, 'oldGtNew': 0, 'nat': {}, 'bindLaw': 0, 'leak': 0, 'leakNat': {}}
     qing = [0.0, 0.0]
     allmax = 0.0
     for s in range(s0, s1 + 1):
@@ -89,6 +90,7 @@ def read(d, s0, s1):
                     e['equip'].append(fl(t['capitalEquipFillShare']))
         ct = rd(os.path.join(d, 'conscripttgt_s%d.tsv' % s))
         if ct is not None:
+            ck = {(r['quarter'], r['nation']): r for r in ct}
             for r in ct:
                 tgt['rows'] += 1
                 if r['atWarFlag'] != '1':
@@ -106,6 +108,19 @@ def read(d, s0, s1):
                         tgt['nat'][k][1].append(sold / new)
                 if econ is not None and sold is not None and sold > max(econ, fl(r['seatsK']) or 0) * (1 + 1e-9):
                     tgt['over'] += 1
+                # [18] の数え方（事前登録の追記 [18]・反証役の高の直し）：分母＝徴兵の法あり（lawCode≥1）かつ器＜旧の頂（bind）の戦時の行。
+                # 分子＝そのうち、兵が前の四半期より増えた（×(1＋TOL)）かつ 兵＞max(器, 席) の上界×(1＋TOL)。上界の器と席は、この四半期と前の四半期の大きい方
+                # （四半期の中で器が下がっただけの行を数えない）。戦時は兵が減る道が無い（除隊は平時だけ）＝器の上に残った兵は数えず、器を超えて引いた行だけを数える。
+                if r['lawCode'] != '0' and econ is not None and old is not None and econ < old:
+                    tgt['bindLaw'] += 1
+                    pr = ck.get((str(int(r['quarter']) - 1), r['nation']))
+                    if pr is not None and sold is not None:
+                        ps, pe, pz = fl(pr['soldierK']), fl(pr['econLimitK']), fl(pr['seatsK'])
+                        hi = max(econ, pe or 0, fl(r['seatsK']) or 0, pz or 0)
+                        if ps is not None and sold > ps * (1 + TOL) and sold > hi * (1 + TOL):
+                            tgt['leak'] += 1
+                            k = r['nation'] if r['nation'] in FOCUS else '他'
+                            tgt['leakNat'][k] = tgt['leakNat'].get(k, 0) + 1
     return acc, tgt, qing, allmax
 
 
@@ -125,6 +140,10 @@ def show(label, d, s0, s1):
     if tgt['rows']:
         print('  [T] conscripttgt_s 行 %d・戦時 %d・器が割合の項より小さい（econ＜旧の頂）%d・旧の頂＞新の頂 %d・兵＞max(器, 席) %d'
               % (tgt['rows'], tgt['warRows'], tgt['bind'], tgt['oldGtNew'], tgt['over']))
+        print('  [T18] 門（[18]）：徴兵の法ありの bind %d・器を超えて兵が増えた行 %d（%.2f%%）＝門〈1%% 以下〉は %s・国の内訳 %s'
+              % (tgt['bindLaw'], tgt['leak'], 100.0 * tgt['leak'] / max(1, tgt['bindLaw']),
+                 '通る' if tgt['bindLaw'] > 0 and tgt['leak'] <= 0.01 * tgt['bindLaw'] else '落ちる',
+                 ' '.join('%s %d' % (k, v) for k, v in sorted(tgt['leakNat'].items()))))
         for k in FOCUS + ['他']:
             a, b = tgt['nat'].get(k, ([], []))
             print('  [T] %s 徴兵の法ありの戦時の行 %d・器÷旧の頂 中央 %.3f・器＜旧の頂の割合 %.2f・兵÷新の頂 中央 %.2f 最大 %.3g'
