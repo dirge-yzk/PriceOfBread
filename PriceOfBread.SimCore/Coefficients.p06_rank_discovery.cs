@@ -101,7 +101,6 @@ public sealed partial class Coefficients
     public double DiscoveryClockRampWidth = 0.1;    // DiscoveryClockWorldPerMonth が正のときだけ読む
     public double DiscoveryOwnHalfPerMonth = 12.5677;     // 単位は W0 と同じ
     public double RecipeEquipment = 1;              // 0＝旧の規則（操業規模 Scale は利幅を目標にただで伸び縮みする）＝厳密恒等
-    public double UnionBargaining = 1;   // 1＝今（0＝組合の産出の乗数 0.95／0.98 が残り、工場の付加価値は全て持ち主）
     public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
     public double DiscoveredFollowsOwner = 1;   // (1654) c196dr 旗：1＝持ち主が変わる口（Territory.Adopt）で州の解禁の表（Region.Discovered）を受け手の国の配列へ向け直す（割譲・返還・植民）・0＝今の道（月の決算まで前の持ち主の配列か null）
     public double DepositInitFromCapacity = 1;      // (1530) c171vd 鉱脈の初めの量を捕捉の月の州の鉱物の DesiredOutput（能力×採算）の和の年率×DepositYearsAtBirth で決める（0＝その月の産出の年率＝旧の式）
