@@ -328,4 +328,85 @@ public class CreditTests
         }
         Assert.True(down == 1 && up == 1, $"前提が崩れた：崩れる側と育つ側の両方を通っていない（下 {down}・上 {up}）");
     }
+
+    // ── (1663) 信用の恐慌の倍率 7 本を名ごと消した（台帳 A058 束 4・作者 2026-12-06「固定倍率は全て消す予定だが、まだ残っている？見つけ次第、消してください」）。
+    //    信頼の目標を下げるのは国債の評価損と過熱の脆さだけ・最後の貸し手は与信の過熱だけで立つ・取り付けで実効の上限は縮まない。盤面は英 41 を 1 四半期温めた世界（Board）。
+    //    事前登録 measurements/m1663_20261206_prereg_cp.txt の G1〜G3。
+    private static World Stressed(double funding)
+    {
+        var w = Board(Rich, 0);
+        w.Bank!.Heat = 0.5; w.Bank.Confidence = 1.0;   // 発動線 0.9 と過熱の閾値 1.0 の下
+        foreach (var p in w.AllPops()) p.LivingRef = p.Satisfaction + 1.0;   // D＝Clamp01(0.8×1)＝0.8（旧の式なら不安の項 2.5×0.8＝2＝目標は 0 へ切れた）
+        typeof(World).GetProperty("GdpPeak")!.SetValue(w, 2.0 * w.GdpTrend);   // 景気後退 0.5（旧の式なら 3×0.5＝1.5・最後の貸し手の旧の発動線 0.10 も越える）
+        w.FiscalFundingRatio = new Share(funding);
+        w.ExpectedInflationPerYear = new RatePerYear(-0.1);   // 期待デフレ（旧の負債デフレの項 4×0.1×0.5＝0.2）
+        return w;
+    }
+    private static World Calm()
+    {
+        var w = Board(Rich, 0);
+        w.Bank!.Heat = 0.5; w.Bank.Confidence = 1.0;
+        return w;
+    }
+
+    /// <summary>G1：大衆の不満度 0.8・景気後退 0.5・財政の充足 0.2・期待デフレ −10%/年を置いても、Credit.Step 1 日の後の信頼・与信の残高・過熱度・説明 API の全行が対照とビットで同じ。
+    /// ⚠突然変異 μ1（不安の項を戻す）・μ2（取り付けを戻す）で赤。</summary>
+    [Fact]
+    public void 不満度と景気後退と財政の不足と期待デフレでは信頼も与信も動かない()
+    {
+        var a = Calm(); var b = Stressed(0.2);
+        Assert.True(Politics.AvgMassDiscontent(b) >= 0.79, $"前提が崩れた：大衆の不満度の平均が高くない（{Politics.AvgMassDiscontent(b)}）");
+        Assert.True(Politics.AvgMassDiscontent(a) < 0.5, $"前提が崩れた：対照の不満度が高い（{Politics.AvgMassDiscontent(a)}）");
+        Assert.True(b.GdpDrawdown.Value >= 0.49 && a.GdpDrawdown.Value < 0.10, $"前提が崩れた：景気後退が置けていない（{a.GdpDrawdown.Value}／{b.GdpDrawdown.Value}）");
+        PriceOfBread.SimCore.Credit.Step(a, a.Coef);
+        PriceOfBread.SimCore.Credit.Step(b, b.Coef);
+        Assert.Equal(a.Bank!.Confidence, b.Bank!.Confidence);
+        Assert.Equal(a.Bank.Loans.Value, b.Bank.Loans.Value);
+        Assert.Equal(a.Bank.Heat, b.Bank.Heat);
+        var ta = a.Explain!.Get("CreditTarget"); var tb = b.Explain!.Get("CreditTarget");
+        Assert.Equal(4, ta.Count);
+        Assert.Equal(ta.Count, tb.Count);
+        for (int i = 0; i < ta.Count; i++) Assert.Equal(ta[i].Delta, tb[i].Delta);
+    }
+
+    /// <summary>G2：信頼の目標は過熱の脆さと国債の評価損では今どおり下がる（手計算のリテラル・1 日＝崩れる速さ 0.20÷30）。
+    /// (a) 過熱度 1.3・国債の価格 1 → 目標 1−1.1×(1.3−1)＝0.67 (b) 過熱度 0・国債の金利＝基礎×2（価格 0.5）・国債＝年の名目 GDP の 3 倍（比は 1 で切る）→ 目標 1−0.5×0.5×1＝0.75。
+    /// ⚠突然変異 μ5（過熱の脆さを消す）で (a) が赤。</summary>
+    [Fact]
+    public void 過熱の脆さと国債の評価損では信頼の目標が今どおり下がる()
+    {
+        var c = new Coefficients();
+        Assert.Equal(1.1, c.OverheatFragility); Assert.Equal(1.0, c.OverheatFragilityThreshold); Assert.Equal(0.5, c.BondLossConfWeight); Assert.Equal(0.20, c.PanicSpeed);   // 手計算のリテラルの前提
+        var wa = Board(Rich, 0);
+        wa.Bank!.Heat = 1.3; wa.Bank.Confidence = 1.0;
+        wa.GovBondRatePerYear = wa.Coef.BondBaseRatePerYear;   // 国債の価格 1＝評価損 0
+        PriceOfBread.SimCore.Credit.Step(wa, wa.Coef);
+        double expectA = 1.0 + (0.20 / 30) * ((1.0 - 1.1 * (1.3 - 1.0)) - 1.0);
+        Assert.True(Math.Abs(wa.Bank.Confidence - expectA) <= 1e-12, $"過熱の脆さで信頼が手計算どおりに下がらない（{wa.Bank.Confidence} 対 {expectA}）");
+        var wb = Board(Rich, 0);
+        wb.Bank!.Heat = 0; wb.Bank.Confidence = 1.0;
+        wb.GovBondRatePerYear = 2 * wb.Coef.BondBaseRatePerYear;
+        wb.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(3 * wb.NominalGdpPerMonth).Value);
+        PriceOfBread.SimCore.Credit.Step(wb, wb.Coef);
+        double expectB = 1.0 + (0.20 / 30) * ((1.0 - 0.5 * 0.5 * 1.0) - 1.0);
+        Assert.True(Math.Abs(wb.Bank.Confidence - expectB) <= 1e-12, $"国債の評価損で信頼が手計算どおりに下がらない（{wb.Bank.Confidence} 対 {expectB}）");
+    }
+
+    /// <summary>G3：与信の実効の上限。危機でない盤面（過熱度 0.5・景気後退 0.5・不満度 0.8・財政 1）では実効＝上限（準備×乗数と返せる額の小さい方）にビットで等しい
+    /// ＝取り付けで縮まず、景気後退だけでは最後の貸し手が立たない。危機（過熱度＝発動線＋0.5・財政 1）では実効＝上限×(1＋LolrReserveBoost)・返せる額の盤面では返せる額を越えない。
+    /// ⚠突然変異 μ2（取り付けを戻す）・μ3（過熱の門を外す）・μ4（景気後退の門を戻す）で赤。</summary>
+    [Fact]
+    public void 与信の実効の上限は取り付けで縮まず最後の貸し手は過熱だけで立つ()
+    {
+        var calm = Day(Stressed(1.0));
+        Assert.True(calm.Cap > 0, $"前提が崩れた：与信の上限が 0（{calm.Cap}）");
+        Assert.Equal(calm.Cap, calm.EffCap);
+        static World Crisis(double inc) { var w = Board(inc, 0); w.Bank!.Heat = w.Coef.LolrHeatTrigger + 0.5; w.FiscalFundingRatio = new Share(1); return w; }
+        var cr = Day(Crisis(Rich));
+        Assert.Equal(cr.Cap * (1.0 + new Coefficients().LolrReserveBoost), cr.EffCap);
+        double repay = cr.Cap / 10;
+        var crPoor = Day(Crisis(repay / years));
+        Assert.True(crPoor.EffCap <= repay * (1 + 1e-12), $"最後の貸し手の準備拡張で実効の上限が返せる額を越えた（{crPoor.EffCap} ＞ {repay}）");
+        Assert.True(crPoor.EffCap >= repay * (1 - 1e-12), $"前提が崩れた：返せる額の盤面で実効の上限が返せる額に届かない（{crPoor.EffCap} 対 {repay}）");
+    }
 }
