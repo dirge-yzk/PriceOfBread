@@ -63,7 +63,7 @@ public class InstrumentHookClosureTests
 
     internal sealed record RunOut(string Dir, int State, Dictionary<string, int> Fields);
 
-    internal static RunOut Run(string? tablesCsv)
+    internal static RunOut Run(string? tablesCsv, Action<MultiNationSim>? prep = null)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ih_" + Guid.NewGuid().ToString("N"));
         Instruments.SelectTables(tablesCsv);
@@ -71,6 +71,7 @@ public class InstrumentHookClosureTests
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
         var baseFields = FieldCounts(); var baseKeys = CwtKeys();
         var sim = Make(RunSeed);
+        prep?.Invoke(sim);
         try
         {
             Instruments.Phase(sim, 1789UL, "open");
@@ -103,6 +104,15 @@ public class InstrumentHookClosureTests
 
     private static readonly Lazy<RunOut> Full = new(() => Run(null));
 
+    /// <summary>(1673) 0 の㊻：滞納が必ず出る盤面＝利払いの上限（MaxInterestShareOfRevenue）を各国の係数へ直に 0 にする＝借入の上限の内の月が無く、払えない月（払いの率＜1・国債あり）は不履行の導火線の述語が真になる。
+    /// 種は RunSeed に固定（この盤面の既定の上限 0.67 では種 1791〜1796 のどれでも滞納が出ない＝measurements/m1668_20261206/seed_probe.txt）。</summary>
+    private static void ArrearsBoard(MultiNationSim sim)
+    {
+        foreach (var n in sim.Nations) n.World.Coef.MaxInterestShareOfRevenue = new Share(0.0);
+    }
+
+    private static readonly Lazy<RunOut> ArrearsFull = new(() => Run(null, ArrearsBoard));
+
     private static byte[] Bytes(string p)
     {
         using var fs = new System.IO.FileStream(p, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite);
@@ -134,7 +144,7 @@ public class InstrumentHookClosureTests
     }
 
     // 組＝共有する状態を持つ file の束（束ごとに 1 つの bool）。表の名は書く表（Open の鍵）。
-    private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose", "Arrears"];   // (1668) c199rp Arrears を足した：州の物価の乗数を消した木では、この盤面の 10 四半期で滞納が種 1791〜1796 のどれでも出ない（measurements/m1668_20261206/seed_probe.txt）＝前提が軌道で崩れた。表が出るようになれば下の Assert が赤で名簿から外させる。arrears_s の行の算術は ArrearsOnePredicateTests.T6・選ばない時の入口は CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected が見る
+    private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose"];   // (1673) Arrears は名簿から外した＝滞納が必ず出る盤面（ArrearsBoard）で比べる（(1668) c199rp は既定の盤面で滞納が出ず名簿に入れていた）。arrears_s の行の算術は ArrearsOnePredicateTests.T6・選ばない時の入口は CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected が見る
 
     [Theory]
         [InlineData("Basisx/Landsale", "landsale_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）
@@ -222,8 +232,9 @@ public class InstrumentHookClosureTests
         [InlineData("DiscStale", "discstale_s")]   // (1654) c196dr 束（DiscStaleAccs＝発見の判定の段の頭の数え）
     public void SelectedGroupIsByteIdenticalToFullRun(string group, string csv)
     {
-        var full = Full.Value;
-        var sel = Run(csv);
+        bool arrears = group == "Arrears";   // (1673) 0 の㊻：Arrears は滞納が必ず出る盤面（ArrearsBoard）で全表の走りと比べる
+        var full = arrears ? ArrearsFull.Value : Full.Value;
+        var sel = Run(csv, arrears ? ArrearsBoard : null);
         int compared = 0;
         foreach (var t in csv.Split(','))
         {
