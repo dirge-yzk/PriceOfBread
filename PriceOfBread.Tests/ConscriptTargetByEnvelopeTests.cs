@@ -102,6 +102,38 @@ public class ConscriptTargetByEnvelopeTests
         Assert.True(grew > 0, "器の下の州で兵が 1 つも増えない（徴募が止まった）");
     }
 
+    /// <summary>(1658) T6：器が小さい盤面では総動員でも器を超えて兵を取らない（選抜と皆兵の両方）。MilitaryTests の総動員の深さの番人（器が大きい盤面）の対。
+    /// 事前登録 measurements/m1658_20261206_prereg_rc.txt [19]。旗 0（μ0）で赤。</summary>
+    [Theory]
+    [InlineData(ConscriptionLaw.Selective)]
+    [InlineData(ConscriptionLaw.Universal)]
+    public void T6_器が小さい国は総動員でも器を超えない(ConscriptionLaw law)
+    {
+        var b = War(1, NationConfig.France(), NationConfig.Britain(), 0.2);
+        b.W.ConscriptionLaw = law;
+        SetSoldiers(b.W, _ => 0.01);
+        var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
+        double lawF = law == ConscriptionLaw.Universal ? b.C.UniversalConscriptionFactor : 1.0;
+        double frac = b.C.MobilizationConscriptFrac.Value * lawF;   // 総動員の割合の項の下界（深さ 0 でも総動員はこれ以上）
+        double rate = b.C.ConscriptionRatePerMonth.Value;
+        var before = Sizes(b.W);
+        int oldOver = 0;
+        for (int i = 0; i < before.Length; i++)
+            if (!double.IsNaN(before[i]) && sh.Man[i] > 0 && before[i] + rate * (frac * sh.Man[i] - before[i]) > sh.Econ[i] * 1.01) oldOver++;
+        Assert.True(oldOver > 0, $"前提が崩れた：旧の規則でも器を超える州が無い（器の国の和 {sh.EconNat:G6}・母数 {sh.NatMan:G6}）");
+        Military.Step(b.W, b.C, atWar: true);
+        var after = Sizes(b.W);
+        int grew = 0;
+        for (int i = 0; i < after.Length; i++)
+        {
+            if (double.IsNaN(before[i])) continue;
+            double cap = System.Math.Max(before[i], sh.Econ[i]);
+            Assert.True(after[i] <= cap * (1 + 1e-9) + 1e-12, $"{law} 州 {b.W.Regions[i].Name}：兵 {before[i]:G6}→{after[i]:G6} が器 {sh.Econ[i]:G6} を超えた");
+            if (after[i] > before[i] + 1e-12) grew++;
+        }
+        Assert.True(grew > 0, $"{law}：器の下の州で兵が 1 つも増えない（徴募が止まった）");
+    }
+
     [Fact]
     public void T2_器が大きい国は今と同じ割合の目標に届く()
     {
