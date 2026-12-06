@@ -280,11 +280,12 @@ internal static class PlayHarness
             else return $"⚠扱えない型: {key}（{f.FieldType.Name}）";
             object old = f.GetValue(world.Policy)!;
             string rounded = "";
-            if (v is double dv)   // (1674) T18 目標の欄は Government が 0〜1 で読む＝NaN・Infinity は置かず・外は丸める
+            if (v is double dv)   // (1674) T18 目標の欄は Government・SelfPlay が読む範囲で丸める＝NaN・Infinity は置かず・外は丸める（(1679) 欄ごとの範囲は PlayFacts.LeverTop＝CoercionTarget だけが 0〜CoercionMax・他の欄は 0〜1）
             {
-                if (!double.IsFinite(dv)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";
-                double cl = PlayFacts.Clamp01(dv);
-                if (cl != dv) rounded = $"（要求 {val} は 0〜1 に丸めた）";
+                double top = PlayFacts.LeverTop(world, key);
+                if (!double.IsFinite(dv)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜{top}）";
+                double cl = PlayFacts.ClampTo(dv, top);
+                if (cl != dv) rounded = $"（要求 {val} は 0〜{top} に丸めた）";
                 v = cl;
             }
             f.SetValue(world.Policy, v);
