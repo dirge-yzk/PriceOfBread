@@ -80,7 +80,6 @@ public sealed partial class Coefficients
     public double DebtDeflationWeight = 4.0;  // フィッシャー民間負債デフレ：デフレ率×レバレッジ(Heat)→信頼目標の下げ（実質債務増→債務者破産→さらにデフレの渦）
 
     // --- 国庫・財政（§9-F／§6.2・段4b）---
-    public double WarCoercionDrain = 0.15;    // 治安維持力と軍事のリンク(A)：軍は内外を兼ねる一つの武力＝戦時は前線に取られ国内の治安維持力が下がる
     public double CoercionPerSoldier = 5.0 / Military.WorkingMenStdShare;   // 装備された軍だけが治安維持力を持つ＝武器を買えぬ軍は即応度0→治安維持力0→革命
     public double CoercionMax = 2000;   // 装備された大軍でも2000で漸近（CoercionSoftCap）
 
