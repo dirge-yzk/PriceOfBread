@@ -1,0 +1,162 @@
+(1663) c198cp 事前登録：A058 束 4＝信用の恐慌の倍率 7 本を名ごと消す（旗なし・挙動の線・3 回の規則の 1 回目）
+書いた日 2026-12-06・木 10fcbabd6（main＝origin/main）・枝 c198cp・worktree D:/PoB_work/wt_c198cp・作業フォルダ D:/PoB_work/c198cp_work
+形の区分：入口（信頼の目標と与信の実効の上限の入口から、増幅の項を抜く）。尾ではない。
+出どころ：台帳 A058（作者 2026-12-06「固定倍率は全て消す予定だが、まだ残っている？見つけ次第、消してください」）・D:/PoB_work/spare_1205/mult_1206/findings.md の束 4・plan.md:15。
+作者が「消す」と裁定した形＝確証あり＝バランスでは止めない・ヌル腕は読まない（NG の判定に使わない）。
+
+== (i) 予言した赤・見た赤のまま合流へ出さない ==
+線のフルスイート（後半の担当）で赤が出たら、合流へ出す前にこの線で直す（c105mc・c117k1・c137k49・c134k49 の型を繰り返さない）。原因の読めない赤だけは止めて報告する。
+
+== (ii) 前の形との違い ==
+1 回目（前の形なし）。
+
+== §0-1 名の grep（10fcbabd6・SimCore・Tests・Tests.Ui・Runner・App・Display・scripts の *.py *.sh・measurements の *.py *.sh・*.json・measure.sh）==
+生の出力：D:/PoB_work/c198cp_work/grep0.txt（55 行）
+- PanicSensitivity：p03:61 定義・Credit.cs:34・CreditTests.cs:315
+- DrawdownPanic：p03:62・Credit.cs:34
+- DebtDeflationWeight：p03:81・Credit.cs:31・CreditTests.cs:314
+- BankRunSensitivity：p03:67・Credit.cs:56
+- BankRunMax：p03:68・Credit.cs:56・UnitTypeTests.cs:265・:662（表の 20 番目）
+- FiscalDefaultPanic：Coefficients.cs:135・Credit.cs:30
+- LolrDrawdownTrigger：p03:70・Credit.cs:57・UnitTypeTests.cs:280・:716
+- ConfidencePivot：p03:65・Credit.cs:16（注）・:19・CreditTests.cs:315・:316（注）・PolicyPoliticsTests.cs:208
+- LolrStrength：p03:73・Credit.cs:58・UnitTypeTests.cs:266・:662（表の 22 番目）
+- SatOrD：Credit.cs:7・:18・Simulation.cs:1388・:1422・SatReadersToDiscontentTests.cs:163・:165・:177
+- CreditMonth：Simulation.cs:1388・:1425・:1426・World.cs:1854（Remove＝残す）・SatReadersToDiscontentTests.cs:163・:174・:176
+- Runner・App・Display・Tests.Ui・scripts と measurements の台本・ident.cfg・flag_life.tsv：0（measurements の古い reanchor*.tsv の記録だけに名が出る＝読み手ではない）
+- Bank.cs・CapitalMarket.cs・Fiscal.cs：0
+
+== §0-2 消した後に読み手が無くなる値（この線で消す）==
+- unrest・avgSat・dBar（Credit.cs:17〜:19）＝読み手は PanicSensitivity と BankRunSensitivity の 2 つだけ
+- 月の写しの SatOrD（Simulation.cs:1428 の Politics.AvgMassDiscontent／NationalScore.MeanSatisfaction の毎月の計算）＝CreditMonth の箱は名目 GDP 1 つだけにする（ConditionalWeakTable<World, StrongBox<double>>）
+- Credit.Step の引数 (double NominalGdp, double SatOrD)? → double? monthNominalGdp
+- fiscalDefault・debtDeflation（Credit.cs:30〜:31）
+- run（Credit.cs:56・:58）と LolrStrength（run が常に 0 になるので読み手が無い）
+- ConfidencePivot（旗 0 の側の unrest だけが読む）
+- 説明 API の 2 行目の名を「銀行取り付けと最後の貸し手」から〈最後の貸し手の準備拡張〉へ（行の数と順は同じ＝CreditTests の t[1] の読みは同じ）
+- p03:66 の節の注〈B-3 金融危機：銀行取り付け・最後の貸し手・民間負債デフレ伝播〉を今の意味へ（注 1 行）
+残す物：旗 SatReadersToDiscontent（Coefficients.cs:104）の定義と他の読み手（Politics.cs:88 ほか）・Politics.AvgMassDiscontent（Politics の他の読み手が使う）・World.GdpDrawdown（発見・闘争ほかが読む）・LolrHeatTrigger・LolrMinFunding・LolrReserveBoost・HoardPanicWeight・Fiscal.cs:204 の不履行の時の Confidence=0（不履行の出来事そのもの＝倍率でない）。
+
+== §0-3 getter の副作用の点検（(1657) の教訓①）==
+- Politics.AvgMassDiscontent（Politics.cs:1153）：DriftedPolityCoord（配列の複製と Toward だけ）・旗 1 の Discontent（LivingWant と Clamp01 だけ）・DiscontentLawGap 既定 0＝LawGap（PolicyPreferences.Build＝PopSums の写しを作る）は呼ばれない。欄・控え・計器・計算量の台帳（World.Cost）に書かない＝副作用なし。
+- NationalScore.MeanSatisfaction（旗 0 の側）：読むだけ。
+- World.NominalGdpPerMonth（World.cs:1270）：NominalOf(GdpPerMonth)＝読むだけ・残す（国債の評価損の分母）。
+- 消す式の残り（w.FiscalFundingRatio・w.ExpectedInflationPerYear・w.GdpDrawdown・bank.Heat）は自動の値か欄の読みだけ＝副作用なし。
+＝消しても他の状態は 1 ビットも動かない（動くのは信頼と与信の軌道だけ）。
+
+== §0-4 今の盤面（D:/PoB_work/keep_1661/base_ins・m1661 の 10 種）の紙 ==
+台本：scripts/instruments/c198cp/paper_cp.py（エンジンの関数を呼ばない・生の表だけを読む・旧の係数のリテラルを台本が自分で持つ）
+呼び方：python -I -X utf8 scripts/instruments/c198cp/paper_cp.py <生のフォルダ> [--seeds 11-20] [--report <成績表の本文>]
+  合流は M に <出力>/ins、S11 に <出力>/ins --seeds 11-20 をそのまま掛ける。
+出力：measurements/m1663_20261206/paper_base_m1661.txt（基線）・paper_n1_m1487.txt（ヌル腕＝記録だけ）
+- 信用の収縮（与信の残高が前の四半期から 10% 超減った国×四半期）：基線 21217／408302（種あたり 1817〜2468）・25% 超 411。n1 9339・84。
+- 与信の残高の中央 29166（p90 189333）。n1 45734。
+- 与信の使用率 loans÷min(準備×乗数, 返せる額) の分位 p10/p50/p90＝0.052／0.480／1.347（信頼そのものは計器に無い＝この使用率を信頼×貸出意欲×(1−取り付け) の観測量として読む）。
+- 大衆の不満度の平均 D̄（dcont）の分位 p10/p50/p90＝0／0.0167／0.113。
+- 旧の式なら掛かっていた不安の項 2.5×D̄：p50 0.042・p90 0.283（新は 0）。
+- 旧の取り付け min(0.5, 1.16×D̄)：p50 0.019・p90 0.131・上限 0.5 に張り付く国×四半期 0.02%・0.05 超 30.4%（新は 0）。
+- 国債の不履行：英は 1/10 種（種 3）・不履行のあった国の数の中央 1.5。
+- 成績表の恐慌統計：平均最大ドローダウン 92.5%・平均恐慌回数 93.5・大国 8 のエピソード 13.2/試合・原因 信用過熱先行 93%。
+（景気後退 GdpDrawdown・財政の充足率 1−FiscalFundingRatio・期待デフレ×Heat の項は計器に無い＝旧の DrawdownPanic・FiscalDefaultPanic・DebtDeflationWeight の大きさは紙で出せない＝記録に〈出せない〉と書く）
+
+== §0-5 周辺の点検（読むだけ）==
+HoardPanicWeight（Credit.cs:12）：退蔵率＝CurrencyHoldingRatio×(1＋HoardPanicWeight×(1−信頼))。この線で信頼の目標が上がる（引く項が減る）→信頼が上がる→退蔵が減る→準備（bank.Gold）が増える→与信の上限（準備×(乗数−1)）が上がる向き。触れない（束の外）。
+
+== 形（実装）==
+Credit.Step：
+- targetConf＝Clamp01(1 − bondLoss − overheatFragility)（足す順は今の式から 4 項を抜いた順のまま）
+- crisis＝bank.Heat > LolrHeatTrigger だけ・lolrBoost は今どおり（crisis かつ FiscalFundingRatio > LolrMinFunding で LolrReserveBoost）
+- effMaxLoans＝maxLoans×(1＋lolrBoost)（取り付けの (1−run) を抜く）・返せる額の上限は今どおり
+- 引数は (World, Coefficients, double? monthNominalGdp = null, int days = 1)
+Simulation.cs:1388・:1422〜:1428：箱は名目 GDP 1 つ・毎月の AvgMassDiscontent を消す（行の数は変えない＝Simulation.cs の [CallerLineNumber] の鍵を動かさない）
+Coefficients：p03 :61・:62・:65・:67・:68・:70・:73 の行を消す・:81 は行を詰めずに注 1 行へ置き換える（mx の :84 と近い）・Coefficients.cs:135 を消す
+旗は置かない（作者が「消す」と裁定した倍率＝名ごと消す）。旗 0 の器も置かない＝腕 Z に渡す宣言は無い（下）。
+
+== [CallerLineNumber] の鍵の宣言 ==
+- Credit.cs：消す 8 行（:16〜:19・:30〜:31・:56・:58）より後の World.Transfer（route_anchors.tsv の Credit.cs の 6 本＝与信の貸しと回収・利払い・繰り入れ）の行の鍵が 8 行上へずれる＝計器の表（flow ほか）の鍵の行の数字が変わる（挙動の線なので M の比べでは記録）。
+- Simulation.cs・Coefficients の部品：行の数を変えない（p03 は行を消すが [CallerLineNumber] の呼び手は無い）。
+
+== 置き換える旧の規則とそれを固定する試験（㉜ の grep）==
+旧の規則：信頼の目標が大衆の不満度（旗 0 は満足度の平穏線割れ）・景気後退・財政の不足・負債デフレで下がる／取り付けが実効の準備を縮める／景気後退だけでも最後の貸し手が立つ。
+固定する試験（grep：ConfidencePivot・PanicSensitivity・SatOrD・CreditMonth・Credit.Step を呼んで信頼を比べる試験）：
+1. PolicyPoliticsTests.銀行の平穏線は大衆の満足度だけを読む（:197〜:214）＝:208 の前提と :213 の〈大衆の満足度を上げると信頼が上がる〉が旧の規則→新の規則（満足度をどう動かしても信頼は 1 ビットも動かない）へ書き換える。:212 の〈大衆以外を動かしても動かない〉は残る性質として残す。
+2. SatReadersToDiscontentTests.T7（:126〜:136）＝信任が D̄ に従う・旗 0 は満足に従う→新の規則（旗 1・旗 0 の両方で D̄ と満足度を変えても信頼は同じ）へ書き換える。前提〈a＜1〉は国債の評価損で動く盤面かを見る形へ。
+3. SatReadersToDiscontentTests.T8 の信任の 3 行（:156〜:160）＝旧の式の信任が下がる→新の規則（旗 0 と旗 1 で信任が同じ）へ。D と不穏の Assert（:144〜:155）は残す。
+4. SatReadersToDiscontentTests.T9 と CreditMonthSatOrD（:163〜:184）＝消した月の写しの SatOrD だけを主張＝消す（消された機構の主張だけの試験）。
+5. CreditTests.信用の旬次は目標が動かない盤面で日次をh回まわした信頼と一致する（:303〜:331）＝目標を動かない 0.75 に置くつまみ（ConfidencePivot・PanicSensitivity・DebtDeflationWeight・LivingRef）が消える→同じ 0.75 を国債の評価損（国債の金利＝基礎金利×2＝価格 0.5・国債＝年の名目 GDP の 3 倍＝比 1 で切る）で置く盤面へ（★(826) ② の型＝前提の盤面だけ・Assert の文と閾値は同じ）。
+6. FiscalTests ③（:891〜:897）の Credit.Step の呼び方（組→名目 GDP 1 つ）＝引数の形だけ。
+7. UnitTypeTests の名の行（:265・:266・:280・:662 の 2 項・:716 の 1 項）＝消した欄の名を表から外す（消したメンバーのテストを消す）。
+一覧に無い赤が出たら〈試験のバグ〉か〈周りの壊れ〉かを調べて同じ線で直す。
+
+== 門（単体の機構の試験・CreditTests.cs に足す・盤面は試験の中で置く）==
+英 41 を 1 四半期温めた盤面（CreditTests.Board）。
+G1 不満度が高く GDP が収縮し財政が足りず期待デフレでも、信頼の目標が下がらない：
+  対照の盤面と、D̄＝0.8（全 POP の LivingRef＝満足度＋1）・GdpDrawdown＝0.5（GdpPeak と GdpTrend を反射で置く）・FiscalFundingRatio＝0.2・期待インフレ −0.1/年・Heat 0.5（発動線 0.9 と過熱の閾値 1.0 の下）を置いた盤面で、Credit.Step 1 日の後の信頼・与信の残高・説明 API の全行がビットで同じ。前提の Assert：D̄≥0.79・GdpDrawdown≥0.49（旧の式なら目標は 0 へ切れる大きさ）。
+G2 過熱と国債の評価損では今どおり下がる（手計算のリテラル）：
+  (a) Heat 1.3・国債の価格 1（評価損 0）→目標 1−1.1×0.3＝0.67・1 日の信頼＝1＋(0.20/30)×(0.67−1)
+  (b) Heat 0・国債の金利＝基礎×2（価格 0.5）・国債＝年の名目 GDP の 3 倍（比は 1 で切る）→目標 1−0.5×0.5×1＝0.75・1 日の信頼＝1＋(0.20/30)×(0.75−1)
+  （許し 1e-12）
+G3 与信の実効の上限：危機でない盤面（Heat 0.5・景気後退 0.5・D̄ 0.8）では実効の上限＝準備×(乗数−1) と返せる額の小さい方にビットで等しい（取り付けで縮まない・景気後退だけでは最後の貸し手が立たない）。危機（Heat＝発動線＋0.5・財政 1）では実効＝上限×(1＋LolrReserveBoost)（返せる額が効かない所得の盤面）・返せる額の盤面では返せる額を越えない。
+
+突然変異（使い捨ての木・D:/PoB_work/c198cp_work/mut・出力は measurements/m1663_20261206/mutation_*.txt）と、どの門で赤か（㉚・予言）：
+| 突然変異 | G1 | G2 | G3 |
+| μ1 不安の項を戻す（targetConf から 2.5×Politics.AvgMassDiscontent(w) を引く） | 赤 | 緑 | 緑 |
+| μ2 取り付けを戻す（effMaxLoans に (1−min(0.5, 1.16×D̄)) を掛ける） | 赤（説明 API の行と残高） | 緑 | 赤 |
+| μ3 Heat の門を外す（crisis＝false） | 緑 | 緑 | 赤 |
+| μ4 景気後退の門を戻す（crisis に GdpDrawdown>0.10 を足す） | 赤（説明 API の 2 行目） | 緑 | 赤 |
+| μ5 過熱の脆さを消す（overheatFragility＝0） | 緑 | 赤（a） | 緑 |
+μ1・μ2・μ4 を全て戻した木が今の main（旗 0 にあたる何もしない実装）＝G1 と G3 が赤＝門は何もしない実装で落ちる。
+
+== 予言（合流の M と S11 で読む・全て記録・門ではない）==
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）0。
+- 信用の収縮（10% 超）：基線 21217 → 0.5〜0.95 倍（不安と取り付けと景気後退の 3 つの引き金が消える＝過熱と国債の評価損と不履行の Confidence=0 だけが残る）。25% 超 411 → 減る。
+- 与信の使用率の中央 0.480 → 上がる（0.50〜0.75）・与信の残高の中央 29166 → 上がる（1.0〜1.6 倍）。退蔵率は計器に無い＝使用率と残高で読む。
+- 英の国債の不履行：M 1/10 → 0〜2/10（記録）。
+- 成績表の恐慌統計（平均恐慌回数 93.5・最大ドローダウン 92.5%）：向きは読めない（与信が増えて過熱の道が太る側と、信用の崩れが浅くなる側がある）＝0.7〜1.3 倍の外なら記録の先頭へ。
+- 計算量：推定（.cost）は変わらない（信用：国×旬の件数は同じ・単価は台帳の定数）。実測の CPU は毎月の AvgMassDiscontent（国×月 約 12.7 万回×大衆の POP 約 70）が消えて 1 試合 0.1〜0.3 秒減る見込み＝揺れの内。使う量 0 秒（余り 約 27.5 秒のまま）。
+
+== 止める線（この回の形をそのまま写す・結果を見る前）==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1e10 倍以上・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。1 四半期に 100 倍・空洞化・史実の桁は記録の先頭に書いて採る（この回の基準）。空洞化の判定の基準（記録の読み方）：州の人口がピークの 1/10 未満・規則 A2（an_h2.py -v4 の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 2 万人未満の 7 州）の外・主要国の州は例外にしない・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。名目 GDP 0 が 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+NG・exact・near・史実の線・国力は記録。〈狙いどおり働いた〉は G1〜G3（単体の機構の試験）で示す。
+
+== (iii) 式の端と単位 ==
+- 信頼の目標＝Clamp01(1−bondLoss−overheat)：bondLoss＝BondLossConfWeight×max(0, 1−BondPrice)×Clamp01(国債÷年の名目 GDP)∈[0, 0.5]（BondPrice は基礎金利÷国債の金利・金利 0 なら 1）・名目 GDP は max(1, …) で分母 0 なし。overheat＝1.1×max(0, Heat−1)・Heat∈[0, 1.5]＝最大 0.55。目標の下限は 1−0.5−0.55＜0 → Clamp01 で 0。NaN は Clamp01 で 0（!(x>0)）。
+- 消える ClampOr（run の NaN の落とし先）：unrest が無くなり NaN の入口も無い。
+- 実効の上限＝maxLoans×(1＋lolrBoost)：lolrBoost∈{0, 0.5}・maxLoans≥0（金≥0）・分母なし。
+- 単位：信頼と目標は無次元 0..1・Heat は残高÷上限（無次元）・maxLoans は MoneyStock の値。
+
+== (iv) 基線の生で狙いの量が届く上界・効きが無くても門が赤になるか ==
+門は単体の機構の試験だけ＝盤面は試験の中＝基線の生と N1 で門の空振りは起きない（生を読まない）。何もしない実装（今の main）では G1 と G3 が赤（μ1・μ2・μ4 の表）。
+紙の記録の上界：旧の不安の項は p90 で 0.28・取り付けは p90 で 0.13＝消すと信頼の目標が国×四半期の 1 割で 0.28 以上上がる上界（GdpDrawdown 等は計器に無く出せない）。基線と N1 の組（1 組・1 点・記録）：収縮 10% 超 21217 対 9339・使用率の中央 0.480 対 0.499・英の不履行 1/10 対 2/10。門の数はこれで決めない。
+
+== ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）==
+- RetiredNameRosterTests：名簿に 1 行足す（DeletedCp1663＝9 本の名を 1 つの Regex で）・SimCore・Runner・App・Display の出現 0＝許可表に行を足さない。
+- ValueCountRatchetTests：SimCore の .Value は 744 → 737（Credit.cs の消す行の .Value 7 か所＝FiscalFundingRatio・ExpectedInflationPerYear・GdpDrawdown×2・BankRunMax・LolrDrawdownTrigger・LolrStrength）。判定は〈表以下〉＝緑のまま。表の数（744）はこの線の持ち物でない＝下げない（合流へ申し送り）。
+- DormantIdentityTests（宣言だけの係数）：消す 9 本は宣言ごと消える・残る係数で読み手が 1 回になる物なし＝変わらない。
+- FlagLifeTableTests：旗の表に名なし＝変わらない。
+- WriterRatchetTests：書き手の表に触れる行なし・計算量の宣言 CostLedger.CreditSpans 34146 は件数が同じ＝変わらない（★(749) の写しは要らない見込み）。
+- IndustrializationReaderTests：Credit.cs は工業化度を読まない＝許可表は変わらない。
+- `new MoneyStock(` の件数：Credit.cs:14 の 1 か所は残る＝変わらない。
+- route_anchors.tsv：鍵は行の文＝Credit.cs の 6 本の文は変えない。
+- UnitTypeTests の宣言の表（:255〜）：消した 3 本の行を外す＝件数の Assert は無い。
+
+== 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep（㉜）==
+上の〈固定する試験〉1〜7。ほかに CreditTests.cs:38（信頼＞0.5＝上がる向きは緑のまま）・CreditHoardGuardTests（信頼を直に置く＝変わらない）・FiscalTests:712（取り付けの門＝準備が割れたら兌換を止める＝Fiscal.cs の門で Credit の run と別物＝変わらない）。
+
+== 合流の腕 Z に渡す宣言 ==
+なし（旗も旗 0 の器も無い挙動の線＝腕 Z の木〔tq＋mx〕に入らない）。挙動の判定は合流の M と S11。
+ident.sh の旗の字で書くと：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta は M の木で数える（この線：足す試験 3〔G1〜G3〕・消す試験 1〔T9〕＝Tests の非 FullLength で＋2 の見込み）。
+
+== 計算量の割り当て ==
+0 秒（推定は変わらない・実測は 0.1〜0.3 秒減る見込み）。
+
+== 重なり（㉞）==
+- Coefficients.p03_debt_money.cs：mx が :9・:84（:81 は行を詰めずに置き換える＝:82〜:83 が間に残る）。
+- Simulation.cs：mx が :259〜:275・:744〜:745・:2466〜:2467／この線は :1388・:1422・:1427〜:1428（行の数は同じ）＝重ならない。
+- RetiredNameRosterTests.cs：mx も名簿の末に足す＝同じ場所に足す＝合流で両方の行を残す。
+- UnitTypeTests.cs：この線は :265・:266・:280・:662・:716 の名だけ。
+- Coefficients.cs：この線は :135 だけ（rm は p02・mx は Coefficients.cs に行なし）。
+- App・Display・Runner・EventRecord.cs：0 行。
+
+== 前半の担当の段 ==
+① この事前登録（単独のコミット）② 計器と旗は無し（旗を置かない線・計器の列も足さない＝紙は既存の表 mintcap・nation・dcont を読む）③ 実装と試験の書き換えと門の試験 ④ 突然変異（使い捨ての木）⑤ フルスイートは後半の担当（腕の前の反証役の指摘を直した後）。
