@@ -30,6 +30,7 @@ public class RetiredNameRosterTests
         ("DeletedSr1670", new Regex(@"\b(SatReadersToDiscontent|DiscontentRaw|DiscontentTerms)\b", RegexOptions.Compiled), "2026-12-06", "00一覧 0 の㊹・(1670) c199sr 旗 SatReadersToDiscontent の焼き込み（旗 0 の道と、その道だけが読む DiscontentRaw・DiscontentTerms を消した）"),
         ("DeletedDt1669", new Regex(@"\b(ProjectionRuleMin|ProjectionUsesLand|OriginNations)\b", RegexOptions.Compiled), "2026-12-06", "0 の㊷・機能の台帳 S27-H015〈消す（設計 §7〈消す（C′）〉）〉＝投射の起点の休眠の枝（届かない値 1.1）とその門（外交の組の並列・国の締めの並列）・作者「全て推奨で」で推奨を採った (1669)"),
         ("DeletedFb1673", new Regex(@"\b(NonElectiveSeatsEmpty|ParliamentSeatsWithoutGap|NationalismFromDispersion|UnificationWarWeary|UnificationSkipFormed|SpreadNeedFascismDecline|DiscoveryPriceInitFromCost|DependencyCycleBreak)\b", RegexOptions.Compiled), "2026-12-07", "00一覧 0 の㊻・(1673) c200fb 期限を過ぎた旗 8 本の焼き込み（旗 0 の道と定義を消した）・作者 2026-11-30「全て推奨で」で推奨を採った"),
+        ("DeletedFc1677", new Regex(@"(StapleLedgerSum|HarvestShortfallToMarket|RecipeCostFollowsProductivity|ClearingIdleThrottledScan|ClearingIdlePotentialReweight|LordReligionStake|LordIntermediaryStake)", RegexOptions.Compiled), "2026-12-07", "00一覧 0 の㊻の続き・(1677) c201fc 期限を過ぎた旗の焼き込みの束 2（旗 0 の道と定義を消した）・作者 2026-11-30「全て推奨で」で推奨を採った"),
         ("DeletedRp1668", new Regex(@"\b(RegionalPriceLevelWeight|RegionalPriceLevelMin|RegionalPriceLevelMax|LocalPriceMultiplier)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率」の束 20（州の物価の乗数 3 本と欄 Region.LocalPriceMultiplier）・作者 2026-10-16「全てのバフ・デバフ(特に倍率を変更するもの）は全て削除したいです。」(1668)"),
     ];
 
