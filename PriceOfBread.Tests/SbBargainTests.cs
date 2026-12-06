@@ -29,32 +29,33 @@ public class SbBargainTests
         w.Factions.Add(new FactionState { Region = r, Bloc = 2, Ideo = 0, Size = mass, AvgMilitancy = militancy, Cohesion = coh });
     }
 
-    private static double[] Month(Simulation sim, LaborUnionLaw law, Suffrage suff, double union)
+    private static double[] Month(Simulation sim, LaborUnionLaw law, Suffrage suff)
     {
         var w = sim.World; var r = w.Region;
         w.LaborUnion = law; w.Suffrage = suff;
-        w.Coef.UnionBargaining = union;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         var e = new double[r.Pops.Count * 2];
         for (int i = 0; i < r.Pops.Count; i++) { e[2 * i] = r.Pops[i].EarnedPerMonth.Value; e[2 * i + 1] = r.Pops[i].LandRentPerMonth.Value; }
         return e;
     }
 
-    private static (double[] Off, double[] On) Twin(LaborUnionLaw law, Suffrage suff, double coh, double mil, double union, Action<Simulation>? prep = null)
+    private static (double[] Off, double[] On) Twin(LaborUnionLaw law, Suffrage suff, double coh, double mil, Action<Simulation>? prep = null)
     {
         var off = Warm(); var on = Warm();
-        foreach (var s in new[] { off, on }) { Organize(s, coh, mil); prep?.Invoke(s); }
-        var a = Month(off, law, suff, 0);
-        var b = Month(on, law, suff, union);
+        // (1664) 旗 UnionBargaining を焼き込んだので、〈交渉の取り分が無い側〉は結束 0 の運動体（κ＝0＝取り分の対象が無い）で置く。罷業の力に効く militancy は両側で同じ。
+        Organize(off, 0.0, mil); Organize(on, coh, mil);
+        foreach (var s in new[] { off, on }) prep?.Invoke(s);
+        var a = Month(off, law, suff);
+        var b = Month(on, law, suff);
         return (a, b);
     }
 
     private static double Total(double[] e) { double t = 0; for (int i = 0; i < e.Length; i += 2) t += e[i]; return t; }
 
     [Fact]
-    public void 禁止の国では運動体が強くても所得の分け方は旗0と全く同じ()   // U1
+    public void 禁止の国では運動体が強くても所得の分け方は運動体が無い場合と全く同じ()   // U1
     {
-        var (off, on) = Twin(LaborUnionLaw.Illegal, Suffrage.Universal, 1.0, 0.5, 1);
+        var (off, on) = Twin(LaborUnionLaw.Illegal, Suffrage.Universal, 1.0, 0.5);
         Assert.Equal(off.Length, on.Length);
         for (int i = 0; i < off.Length; i++) Assert.Equal(BitConverter.DoubleToInt64Bits(off[i]), BitConverter.DoubleToInt64Bits(on[i]));
     }
@@ -62,7 +63,7 @@ public class SbBargainTests
     [Fact]
     public void 容認の国では持ち主の取り分が減って労働者へ移り所得の合計は変わらない()   // U2・U3
     {
-        var (off, on) = Twin(LaborUnionLaw.Tolerated, Suffrage.Universal, 1.0, 0.5, 1);
+        var (off, on) = Twin(LaborUnionLaw.Tolerated, Suffrage.Universal, 1.0, 0.5);
         var w = Warm().World;
         int lp = -1, op = -1;
         foreach (var p in w.Region.Producers) if (p.BuysLabor && !p.IsRgo) { lp = p.LaborPopIndex; op = p.OwnerPopIndex; break; }
@@ -77,12 +78,12 @@ public class SbBargainTests
     [Fact]
     public void 統制は罷業の力が無く票があるときだけ正で容認より小さい()   // U5
     {
-        var (offC0, onC0) = Twin(LaborUnionLaw.Controlled, Suffrage.None, 1.0, 0.5, 1);
+        var (offC0, onC0) = Twin(LaborUnionLaw.Controlled, Suffrage.None, 1.0, 0.5);
         Assert.Equal(Total(offC0), Total(onC0), 6);
-        // 票が無い統制の国：V_w＝0（罷業の力は容認だけ）→ β＝0 → 所得は旗 0 と同じ
+        // 票が無い統制の国：V_w＝0（罷業の力は容認だけ）→ β＝0 → 所得は運動体が無い場合と同じ
         for (int i = 0; i < offC0.Length; i++) Assert.Equal(BitConverter.DoubleToInt64Bits(offC0[i]), BitConverter.DoubleToInt64Bits(onC0[i]));
-        var (offC, onC) = Twin(LaborUnionLaw.Controlled, Suffrage.Universal, 1.0, 0.5, 1);
-        var (offT, onT) = Twin(LaborUnionLaw.Tolerated, Suffrage.Universal, 1.0, 0.5, 1);
+        var (offC, onC) = Twin(LaborUnionLaw.Controlled, Suffrage.Universal, 1.0, 0.5);
+        var (offT, onT) = Twin(LaborUnionLaw.Tolerated, Suffrage.Universal, 1.0, 0.5);
         var w = Warm().World;
         int lp = -1;
         foreach (var p in w.Region.Producers) if (p.BuysLabor && !p.IsRgo) { lp = p.LaborPopIndex; break; }
@@ -92,25 +93,22 @@ public class SbBargainTests
     }
 
     [Fact]
-    public void 組合の産出の乗数は旗が正のとき1_0で罷業の乗数だけが残る()   // U6
+    public void 組合の産出の乗数は無く罷業の乗数だけが残る()   // U6
     {
         var sim = Warm(); var w = sim.World; var r = w.Region;
         w.Coef.StrikeProductionHit = 0;   // 罷業の乗数を切って組合の乗数だけを見る
-        w.LaborUnion = LaborUnionLaw.Illegal; w.Coef.UnionBargaining = 0;
+        w.LaborUnion = LaborUnionLaw.Illegal;
         double ill = w.TechProductivity(r);
         w.LaborUnion = LaborUnionLaw.Tolerated;
-        double tolOff = w.TechProductivity(r);
-        Assert.Equal(ill * w.Coef.LaborUnionToleratedOutputMul, tolOff, 12);   // 旗 0＝今の乗数
-        w.Coef.UnionBargaining = 1;
         double tolOn = w.TechProductivity(r);
-        Assert.Equal(ill, tolOn, 12);                                           // 旗 1＝乗数なし
+        Assert.Equal(ill, tolOn, 12);                                           // 組合の産出の乗数は無い（(1664) で消した）
         w.LaborUnion = LaborUnionLaw.Controlled;
         Assert.Equal(ill, w.TechProductivity(r), 12);
-        // 罷業の乗数は残る（旗 1 でも消えない）
+        // 罷業の乗数は残る（組合の産出の乗数を消しても消えない）
         w.Coef.StrikeProductionHit = 0.5; w.Coef.StrikeMilitancyThreshold = 0.0;
         foreach (var p in r.Pops) p.Militancy = 0.8;
         w.LaborUnion = LaborUnionLaw.Tolerated;
-        Assert.True(w.TechProductivity(r) < ill - 1e-9, "旗 1 で罷業の乗数まで消えている");
+        Assert.True(w.TechProductivity(r) < ill - 1e-9, "罷業の乗数まで消えている");
     }
 
     [Fact]
@@ -232,7 +230,6 @@ public class SbBargainTests
     {
         var w = sim.World; var r = w.Region;
         w.LaborUnion = LaborUnionLaw.Illegal; w.Suffrage = Suffrage.None;
-        w.Coef.UnionBargaining = 0;
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         var e = new double[r.Pops.Count * 2];
         for (int i = 0; i < r.Pops.Count; i++) { e[2 * i] = r.Pops[i].EarnedPerMonth.Value; e[2 * i + 1] = r.Pops[i].LandRentPerMonth.Value; }

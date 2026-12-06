@@ -38,7 +38,6 @@ LordReligionStake	1	旗	99	101	01701aca8 (1048)
 LordIntermediaryStake	1	旗	99	101	01701aca8 (1048)
 LandTaxPhiMove	0	器	-	-	-
 PopDebtDriven	0	器	-	-	-
-PopDebtLossShare	0	重み	-	-	-
 DebtRepayFrac	0	重み	-	-	-
 DebtRuinRatio	0	重み	-	-	-
 HouseholdCreditMonths	0	重み	-	-	-
@@ -55,7 +54,6 @@ CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-
 ResourceEndowmentScale	1	重み	-	-	-
 PrivateAbsorptionBlend	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-ClosedWealthMultiple	1	重み	-	-	-
 IndCapitalOutputYears	1	重み	-	-	-
 FoodIncludesAnimalProtein	0	重み	-	-	-
 StapleLedgerSum	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
@@ -98,7 +96,6 @@ FoodAnchorNetImport	1	重み	-	-	-
 DiscoveryPriceInitFromCost	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 DiscoveryCarrierDownstream	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-UnionBargaining	1	旗	32	34	2d37146ca (524) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 UrbanFlowReal	0	器	-	-	-
 DepositInitFromCapacity	1	旗	171	173	6717eebe1 (1530)
 DiffusionWeight	1	重み	-	-	-
@@ -186,5 +183,4 @@ SlotWear	1	旗	184	186	(1606) c184sb
 BuildSeesVacancy	1	旗	186	188	(1614) c186vb
 VassalAcceptByForce	1	旗	193	195	(1642) c193vs
 EquipFillPeaceNeed	1	旗	195	197	(1650) c195vc
-DiscoveredFollowsOwner	1	旗	196	198	(1654) c196dr
 ConscriptTargetByEnvelope	1	旗	197	199	(1658) c197rc

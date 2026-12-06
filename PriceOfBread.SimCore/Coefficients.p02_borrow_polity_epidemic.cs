@@ -19,8 +19,6 @@ public sealed partial class Coefficients
     public double CriminalClassEnabled = 0.0;   // 犯罪者 POP の器の主フラグ（0 で犯罪者 POP を並べない・>0 で州の Pops の末尾に規模 0 の犯罪者 POP を足す）
     public double StrikeProductionHit = 0.25;     // 本国の労働争議減産（no-graduated-unrest-stages）：組合容認かつ高闘争地域でstrikeIntensity×これ だけ操業停止
     public double StrikeMilitancyThreshold = 0.5; // ストライキ開始の地域平均闘争度の中間閾値（革命未満の争議段）
-    public double LaborUnionToleratedOutputMul = 0.95;  // 労働組合(容認)の工場出力乗数＝賃上げ/ストで▲5%（資本が反対する理由）
-    public double LaborUnionControlledOutputMul = 0.98;  // 労働組合(統制)の工場出力乗数＝御用組合で▲2%
     // === テーマF（政治・近代化回路）===
     // --- 政府・政策（介入レバー。スライダーは利益集団の力で律速して漸進）---
     public double PolicyBaseSpeed = 0.12;        // スライダーが目標へ寄る基本速さ（四半期）

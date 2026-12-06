@@ -55,7 +55,7 @@ public static partial class Instruments
         if (!(w.TotalPopulation > 0)) return;
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var a = SbAccs.GetValue(w, _ => new SbAcc());
-        if (c.UnionBargaining > 0)
+        // (1664) 旗 UnionBargaining は焼き込んだ（常に書く・行数を保つ＝[CallerLineNumber] の鍵）
         {
             sk.SbU ??= Open("sbu", seed);
             if (!sk.SbUHeader) { sk.SbU.WriteLine(SbUHeaderText); sk.SbUHeader = true; }

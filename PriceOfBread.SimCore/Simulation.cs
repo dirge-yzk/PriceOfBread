@@ -741,8 +741,8 @@ public sealed class Simulation
 
         // 貴族は頭数が少ない（英108K vs 資本家2,100K）。〔履歴 Simulation.cs#65〕
         var lit = ClassLiteracy(cfg, coef);   // lit〔履歴 Simulation.cs#66〕
-        var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000 * coef.ClosedWealthMultiple, closed: true);
-        var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000 * coef.ClosedWealthMultiple, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
+        var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000, closed: true);
+        var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
         var peasant      = MkPop(1, "農民",       false, cfg.Peasant * share,      lit[2], 200,  subs: cfg.PeasantSubsistence);
         var worker       = MkPop(2, "工場労働者", true,  cfg.Worker * share,       lit[3], 300);
         var bourgeois    = MkPop(3, "資本家",     true,  cfg.Bourgeois * share,    lit[4], 3200, modern: true);
@@ -2463,8 +2463,8 @@ public sealed class Simulation
                     (one ??= new List<Pop>(1)).Clear(); one.Add(p);
                     World.Transfer((null, null), (World, one, unit ??= [1.0]), need, outside: World.Outside.Credit);
                     World.LossFinanced += need; // 可視化：損失の負債化を累積記録
-                    // PopDebtLossShare は「消えた赤字のうち個人が背負う割合」＝有限責任の度合い（1.0で無限責任）。〔履歴 Simulation.cs#338〕
-                    if (World.Coef.PopDebtDriven > 0) p.Debt += new MoneyStock(need * World.Coef.PopDebtLossShare);
+                    // 消えた赤字のうち個人が背負う割合（分担率 PopDebtLossShare・既定 0＝休眠の枝で p.Debt に 0 を足すだけ）は (1664) で消した。〔履歴 Simulation.cs#338〕
+                    // 主旗 PopDebtDriven の下で個人へ負債を回す形は、旗を点ける時に分担率の置き方から決め直す（行数はここで保つ＝[CallerLineNumber] の鍵）。
                 }
         // ★E6：負の分だけ与信を償却（基礎貨幣は償却の額だけ上がり、非常発行が同じ額だけ台帳に積まれる＝保存量は動かない）。
         //   ⚠NaN は比較が偽＝何もしない（否定形の門）。償却の後の基礎貨幣＝0（与信が足りれば）か国庫の負の分（与信を全部消しても残る分）。

@@ -1,0 +1,43 @@
+# (1664) c198mx 突然変異の結果（台本 scripts/instruments/c198mx/mut.sh・木 D:/PoB_work/c198mx_work/mt）
+# 予言どおり：mu0 全て緑・mu1 名簿の番人が赤・mu1b（名簿の正規表現から名を抜く）緑＝名簿が見張りの本体・mu2 名簿の番人が赤・mu3 SbBargainTests の組合の乗数の試験が赤・mu4 DiscoveredFollowsOwnerTests T1〜T3・W1 と DiscoveryParallelTests P3 が赤
+# 途中で名簿の正規表現の語境界（\b）が制御文字になっていた誤りを、この突然変異の緑（mu1・mu2 が緑のまま）で見つけて直した（コミット済み）。
+RESULT mu0 赤：なし ｜ 成功!   -失敗:     0、合格:    22、スキップ:     0、合計:    22、期間: 1 m - PriceOfBread.Tests.dll (net10.0)
+当てた：mu1：PriceOfBread.SimCore/Coefficients.p04_trade.cs
+RESULT mu1 赤：なし ｜ 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 m - PriceOfBread.Tests.dll (net10.0)
+当てた：mu1b：PriceOfBread.SimCore/Coefficients.p04_trade.cs
+当てた：mu1b：PriceOfBread.Tests/RetiredNameRosterTests.cs
+RESULT mu1b 赤：なし ｜ 成功!   -失敗:     0、合格:    22、スキップ:     0、合計:    22、期間: 59 s - PriceOfBread.Tests.dll (net10.0)
+当てた：mu2：PriceOfBread.SimCore/MultiNationSim.cs
+RESULT mu2 赤：なし ｜ 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 m - PriceOfBread.Tests.dll (net10.0)
+当てた：mu3：PriceOfBread.SimCore/World.cs
+RESULT mu3 赤：なし ｜ 失敗!   -失敗:     1、合格:    21、スキップ:     0、合計:    22、期間: 1 m - PriceOfBread.Tests.dll (net10.0)
+当てた：mu4：PriceOfBread.SimCore/Territory.cs
+RESULT mu4 赤：なし ｜ 失敗!   -失敗:     5、合格:    17、スキップ:     0、合計:    22、期間: 1 m - PriceOfBread.Tests.dll (net10.0)
+== mu1 赤い試験
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [FAIL]
+== mu2 赤い試験
+RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [FAIL]
+== mu3 赤い試験
+SbBargainTests.組合の産出の乗数は無く罷業の乗数だけが残る [FAIL]
+== mu4 赤い試験
+DiscoveredFollowsOwnerTests.T2_旗1の返還の直後に州の表は受け手の配列を指し印が無い [FAIL]
+DiscoveredFollowsOwnerTests.W1_持ち主と州の表を書く口の件数が事前登録の表と一致する [FAIL]
+DiscoveredFollowsOwnerTests.T3_旗1の植民の州は作った時から国の配列を指す [FAIL]
+DiscoveredFollowsOwnerTests.T1_旗1の割譲の直後に州の表は受け手の配列を指し印が無い [FAIL]
+DiscoveryParallelTests.P3_旗1なら割譲と返還と植民の後も自国の配列だけを指し並列の道を通る [FAIL]
+
+# フルスイート（SKIPINS=1・HEAD b0de30634・SimCore はその後 0 行）
+list-tests Tests(Category!=FullLength)=3370 分け: H1=38 H2=94 I1=365 I2=470 R=2403 分けの和=3370 Tests.Ui=231 和=3601 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 6 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 390 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 15 s - PriceOfBread.Tests.dll (net10.0) 壁 320 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   365、スキップ:     0、合計:   365、期間: 6 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 386 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   470、スキップ:     0、合計:   470、期間: 6 m 46 s - PriceOfBread.Tests.dll (net10.0) 壁 411 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2402、スキップ:     1、合計:  2403、期間: 24 m 10 s - PriceOfBread.Tests.dll (net10.0) 壁 1456 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1456 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   231、スキップ:     0、合計:   231、期間: 1 m 34 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 11 m 38 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+--list-tests の数 3601・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-06 17:22:10

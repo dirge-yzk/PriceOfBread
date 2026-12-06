@@ -248,7 +248,7 @@ if (args.Length > 0 && args[0] == "politics-ablation")
     ulong paSeed = args.Length > 1 && ulong.TryParse(args[1], out var pas) ? pas : 1UL;
     string[] paFlags = [
         "RegimeTrackRecordWeight",
-        "ReformAnticipationWeight", "WarCoercionDrain",   // PushedLawGrievance は 2026-09-20 に係数ごと削除（段の点火）・DynasticMandateEnabled／RedefinedMandateEnabled／ReformFromAboveEnabled は 2026-09-26 に旗ごと焼き込み（x-01）
+        "ReformAnticipationWeight",   // PushedLawGrievance は 2026-09-20 に係数ごと削除（段の点火）・DynasticMandateEnabled／RedefinedMandateEnabled／ReformFromAboveEnabled は 2026-09-26 に旗ごと焼き込み（x-01）
     ];
     int PaRun(string? flag)
     {

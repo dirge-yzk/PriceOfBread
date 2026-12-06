@@ -121,39 +121,7 @@ public class DiscoveryParallelTests
         return (q.ToArray(), MultiNationSim.ParallelDiscCount - c0);
     }
 
-    /// <summary>(1659) c197ds：旗 DiscoveredFollowsOwner が 0 の国が 1 つでもあれば、口（0〜3）に関わらず全ての国を番号の順に呼び手の糸で 1 回ずつ回し、並列の数えは増えない。
-    /// 盤面は試験の中で置く（全ての州を自国の配列へ向けた後に 1 国だけ旗 0）。対照：同じ盤面で旗を 1 へ戻すと口 1 は並列の道を通る。</summary>
-    [Fact]
-    public void P2_旗0の国が1つでもあれば口に関わらず番号の順の逐次で並列の道を通らない()
-    {
-        int mode0 = MultiNationSim.DiscMode;
-        try
-        {
-            var sim = Board();
-            int n = sim.Nations.Count;
-            Assert.True(n >= 6, $"前提が崩れた：国が {n}（6 未満）");
-            foreach (var nn in sim.Nations) foreach (var r in nn.World.Regions) r.Discovered = nn.World.Discovered;   // 月の決算の後と同じ＝全ての州が自国の配列
-            int z = 3;
-            sim.Nations[z].World.Coef.DiscoveredFollowsOwner = 0;
-            int ones = sim.Nations.Count(nn => nn.World.Coef.DiscoveredFollowsOwner > 0);
-            Assert.True(ones >= n - 1 && ones >= 1, $"前提が崩れた：旗 1 の国が {ones}（係数が国ごとでない＝1 国だけ旗 0 の盤面にならない）");
-            int tid = Environment.CurrentManagedThreadId;
-            foreach (int mode in Enumerable.Range(0, 4))   // 口 0〜3
-            {
-                var (seen, par) = Dispatch(sim, mode);
-                Assert.True(par == 0, $"口 {mode}：旗 0 の国があるのに並列の道を {par} 回通った");
-                Assert.True(seen.Select(s => s.Nation).SequenceEqual(Enumerable.Range(0, n)), $"口 {mode}：番号の順の 1 回ずつでない（{string.Join(",", seen.Select(s => s.Nation).Take(12))}…・{seen.Length} 回・国 {n}）");
-                Assert.True(seen.All(s => s.Thread == tid), $"口 {mode}：呼び手の糸の外で回った");
-            }
-            sim.Nations[z].World.Coef.DiscoveredFollowsOwner = 1;
-            var (all, par1) = Dispatch(sim, 1);
-            Assert.True(par1 == 1, $"対照：旗を 1 へ戻した盤面で口 1 の並列の数えが {par1}（1 でない）");
-            Assert.True(all.Length == n && all.Select(s => s.Nation).OrderBy(i => i).SequenceEqual(Enumerable.Range(0, n)), "対照：各国ちょうど 1 回でない");
-        }
-        finally { MultiNationSim.DiscMode = mode0; }
-    }
-
-    /// <summary>(1659) c197ds：旗 1（既定）なら割譲・返還・植民（持ち主が変わる口）の後も、全ての州は自国の配列か null を指し（試験の側の印の述語が null）、
+    /// <summary>(1659) c197ds・(1664) 旗を焼き込んだ後：割譲・返還・植民（持ち主が変わる口）の後も、全ての州は自国の配列か null を指し（試験の側の印の述語が null）、
     /// 口 1・2 は並列の道を 1 回通って各国ちょうど 1 回・口 0 は番号の順・口 3 は逆の番号の順。盤面は試験の中で起こす。</summary>
     [Fact]
     public void P3_旗1なら割譲と返還と植民の後も自国の配列だけを指し並列の道を通る()
@@ -164,7 +132,6 @@ public class DiscoveryParallelTests
             var sim = Board();
             int n = sim.Nations.Count;
             Assert.True(n >= 6, $"前提が崩れた：国が {n}（6 未満）");
-            Assert.True(sim.Nations.All(nn => nn.World.Coef.DiscoveredFollowsOwner > 0), "前提が崩れた：既定の旗が 1 でない");
             foreach (var nn in sim.Nations) foreach (var r in nn.World.Regions) r.Discovered = nn.World.Discovered;
             World wa = sim.Nations[1].World, wb = sim.Nations[4].World, wc = sim.Nations[2].World;
             static Region Pick(World w, Region? not) => w.Regions.Where(x => x.Id != 0 && x.Tier == RegionTier.Core && x != not).First();

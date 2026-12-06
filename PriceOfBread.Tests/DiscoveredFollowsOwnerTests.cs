@@ -7,16 +7,15 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1654) c196dr 旗 DiscoveredFollowsOwner：持ち主が変わる口（<see cref="Territory.Adopt"/>）で州の解禁の表（Region.Discovered）を受け手の国の配列へ向け直す。
 /// 盤面は試験の中で置く（英仏 2 国・全ての州を自国の配列へ向けた後＝月の決算の後と同じ）。事前登録 measurements/m1654_20261206_prereg_dr.txt [7]。
-/// T1〜T3＝旗 1 の働き（割譲・返還・植民）・T0＝旗 0 で T1 の条件が破れる記録の番人・T4＝分離（to＝null）は触れない境界・W1＝持ち主を書く口の走査の番人。
+/// T1〜T3＝働き（割譲・返還・植民）・(1664) 旗は焼き込んだ（旗 0 の番人 T0 は消した）・T4＝分離（to＝null）は触れない境界・W1＝持ち主を書く口の走査の番人。
 /// </summary>
 public class DiscoveredFollowsOwnerTests
 {
-    static (MultiNationSim Sim, World Uk, World Fr) Setup(double flag)
+    static (MultiNationSim Sim, World Uk, World Fr) Setup()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         foreach (var n in sim.Nations)
         {
-            n.World.Coef.DiscoveredFollowsOwner = flag;
             foreach (var r in n.World.Regions) r.Discovered = n.World.Discovered;   // 月の決算の後と同じ＝全ての州が自国の配列
         }
         Assert.Null(StaleReaders(sim));
@@ -58,7 +57,7 @@ public class DiscoveredFollowsOwnerTests
     [Fact]
     public void T1_旗1の割譲の直後に州の表は受け手の配列を指し印が無い()
     {
-        var (sim, uk, fr) = Setup(1);
+        var (sim, uk, fr) = Setup();
         var r = Pick(uk);
         Assert.Same(uk.Discovered, r.Discovered);
         Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
@@ -70,7 +69,7 @@ public class DiscoveredFollowsOwnerTests
     [Fact]
     public void T2_旗1の返還の直後に州の表は受け手の配列を指し印が無い()
     {
-        var (sim, uk, fr) = Setup(1);
+        var (sim, uk, fr) = Setup();
         var r = Pick(fr);
         Territory.TransferRegion(fr, uk, r, Territory.Rehoming.Returned);
         Assert.Contains(r, uk.Regions);
@@ -81,32 +80,18 @@ public class DiscoveredFollowsOwnerTests
     [Fact]
     public void T3_旗1の植民の州は作った時から国の配列を指す()
     {
-        var (sim, uk, _) = Setup(1);
+        var (sim, uk, _) = Setup();
         var reg = Colony(uk);
         Assert.Contains(reg, uk.Regions);
         Assert.Same(uk.Discovered, reg.Discovered);
         Assert.Null(StaleReaders(sim));
     }
 
-    /// <summary>旗 0（今の道）：割譲の直後は前の持ち主の配列を指したまま＝両方の国に印・植民の州は null＝T1 と T3 の条件が旗 0 で破れる。</summary>
-    [Fact]
-    public void T0_旗0の割譲は前の持ち主の配列を指したまま印が付き植民の州はnull()
-    {
-        var (sim, uk, fr) = Setup(0);
-        var r = Pick(uk);
-        Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
-        Assert.Contains(r, fr.Regions);
-        Assert.Same(uk.Discovered, r.Discovered);
-        Assert.Equal(new[] { 0, 1 }, Flags(StaleReaders(sim)));
-        var reg = Colony(uk);
-        Assert.Null(reg.Discovered);
-    }
-
     /// <summary>境界：旗 1 でも分離（to＝null）は Adopt を通らない＝州の表に触れない（建国の向けは MultiNationSim の分離の建国が持つ）。</summary>
     [Fact]
     public void T4_旗1でも分離は州の表に触れない()
     {
-        var (_, uk, _) = Setup(1);
+        var (_, uk, _) = Setup();
         var r = Pick(uk);
         Territory.TransferRegion(uk, null, r, Territory.Rehoming.Seceded);
         Assert.DoesNotContain(r, uk.Regions);

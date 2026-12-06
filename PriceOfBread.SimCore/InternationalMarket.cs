@@ -72,7 +72,7 @@ public sealed partial class InternationalMarket
                     double amt = amount * (Math.Max(0, pr.Output) / totalOut);
                     if (!(amt > 0)) continue;
                     bool insOn = Instruments.On;
-                    if (coef.UnionBargaining > 0 && insOn) Instruments.SbExport(w, amt, pr.BuysLabor && !pr.IsRgo);
+                    if (insOn) Instruments.SbExport(w, amt, pr.BuysLabor && !pr.IsRgo);
                     double rent = EconomyStep.RentShareOf(pr, rr, coef) * amt;
                     double wages = amt - rent;
                     // 記帳：代金を生産者の帳へ（売上に amt・費用に賃金の分＝損益の増えは地代〔国の取り分を含む〕）。お金の移しは下のまま。

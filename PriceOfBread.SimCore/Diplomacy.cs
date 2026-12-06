@@ -23,7 +23,7 @@ public sealed class Power
     // 海軍力＝艦の強さのゲージ（FleetGauge）×燃料×乗員の充足×海の熟練＝陸軍の即応度と陸の質（Military の乗数）は掛けない。〔履歴 Diplomacy.cs#5〕
     public double FleetGauge;     // 艦の強さのゲージ（Diplomacy が毎月同期。Σ財ごとの隻数×建造費×段の乗数〔EconomyStep.FleetUnitPower〕÷換算分母）
     public double CrewFill = 1.0; // Diplomacy が毎月同期〔履歴 Diplomacy.cs#6〕
-    // Diplomacy の同期が NavalFuelPerGauge>0 のときだけ書く（World.NavalFuelFillEma を下限フロア付き線形で写す）＝既定は1.0のまま。〔履歴 Diplomacy.cs#7〕
+    // Diplomacy の同期が NavalFuelPerGauge>0 のときだけ書く（World.NavalFuelFillEma をそのまま写す・(1664) で出撃の床を消した）＝既定は1.0のまま。〔履歴 Diplomacy.cs#7〕
     public double NavalFuelMul = 1.0;
     public double NavalPower => _fleetDriven
         ? FleetGauge * NavalFuelMul * CrewFill * NavySkillMul   // 艦×燃料×乗員の充足×海の熟練＝「戦艦ありき」かつ「乗員なしでは動かない」（陸軍の即応度と陸の質を掛けない）
@@ -764,8 +764,8 @@ public sealed class Diplomacy
             {
                 double ff = nw.NavalFuelFillEma;
                 if (!(ff >= 0 && ff <= 1)) ff = 1.0;   // 否定形＝NaNは中立へ（Clampは NaN を消さない）
-                double floor = PoliticalQuantities.Clamp01(c.NavalFuelSortieFloor);
-                p.NavalFuelMul = floor + (1.0 - floor) * ff;
+                // (1664) 出撃の床（NavalFuelSortieFloor＝0.4）は消した＝燃料の充足 ff がそのまま乗数（行数はここで保つ＝[CallerLineNumber] の鍵）
+                p.NavalFuelMul = ff;
             }
             // 建艦（海軍の調達＝目標の艦隊と在庫の差を海軍の予算の中で買う）で年単位でしか戻らない＝トラファルガー後の制海権固定が出る。〔履歴 Diplomacy.cs#109〕
             if (c.NavalAttritionRatePerMonth.Value > 0 && p._fleetDriven && p.FleetGauge > 0)

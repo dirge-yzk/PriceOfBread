@@ -1690,7 +1690,7 @@ public sealed class World
         double whOut = DetMath.Pow(WorkHoursValue / WorkHours.Unlimited.Hours(), Coef.LaborFatigueExp)
                      * Math.Max(0.0, 1.0 - Coef.LaborFatiguePenalty * Math.Max(0.0, WorkHoursValue - WorkHours.Twelve.Hours()));   // Max〔履歴 World.cs#263〕
         // union〔履歴 World.cs#264〕
-        double union = Coef.UnionBargaining > 0 ? 1.0 : LaborUnion switch { LaborUnionLaw.Tolerated => Coef.LaborUnionToleratedOutputMul, LaborUnionLaw.Controlled => Coef.LaborUnionControlledOutputMul, _ => 1.0 };   // 労働組合容認＝賃上げ/ストで工場出力↓（資本が反対する理由。不満緩和は別途）
+        double union = 1.0;   // 組合の産出の乗数は消した（(1664)・交渉の取り分 UnionBargaining が代わりを務める）＝罷業の乗数だけが掛かる
         // no-graduated-unrest-stages：本国の労働争議＝減産の土台。〔履歴 World.cs#265〕
         if (Coef.StrikeProductionHit > 0 && LaborUnion != LaborUnionLaw.Illegal)
         {

@@ -35,7 +35,7 @@ public class DormantIdentityTests
         // ★PriceSupplyImportOnce・PriceDemandExportOnce（(1479) c160im・(1494) c163im・(1576) c178im 値の式で着いた輸入と出た輸出を 1 度だけ数える）は 2026-12-03 に 1 で 2 回目の腕の木へ＝この表から外した（旗 0 の経路の番人は PriceSupplyImportOnceImTests の T6〔今の式の値を書き込んだ〕・T10〜T12 の旗 0 の側と突然変異 μ5・μ6）。
         // ★BuildSeesVacancy（(1614) c186vb 建設が工場の空きを見る）は 2026-12-04 に 1 へ＝この表から外した（旗 0 の経路の番人は BuildSeesVacancyTests の V2〔旗 0 と同じ値の側〕と V1・V3〔旗 0 の対照〕）。
         // ★EquipFillPeaceNeed（(1650) c195vc 国軍の装備の充足の分母を平時の必要へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は EquipFillPeaceNeedTests の T1z と T3）。
-        // ★DiscoveredFollowsOwner（(1654) c196dr 持ち主が変わる口で州の解禁の表を受け手の配列へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は DiscoveredFollowsOwnerTests の T0）。
+        // ★DiscoveredFollowsOwner（(1654) c196dr 持ち主が変わる口で州の解禁の表を受け手の配列へ）は 2026-12-06 に 1 へ＝この表から外した（旗は (1664) で焼き込んだ＝旗 0 の経路の番人 T0 は消した・番人は DiscoveredFollowsOwnerTests の T1〜T4）。
         "CessionUnified",              // ★(723) 線 ces2：講和の割譲の 4 経路を 1 本の判定（陸の隣接か港の州で上陸の門）と講和 1 回に 1 本の予算へ（設計 20261031_割譲の候補と費用_設計.md 段2）＝0 で今の 4 経路・1 ビットも変わらない。旗 1 の腕は波51 以後（番人 CessionUnifiedTests）
         // ★VassalAcceptByForce（(1642) c193vs 講和で属国にする受け入れを屈服と同じ力の比へ）は 2026-12-05 に 1 へ＝この表から外した（旗 0 の経路の番人は VassalAcceptByForceTests の前提の盤面）。
         // ★RailByRegion（(1097) c105rr 支配の力の段 R・州の線路）は 2026-11-13 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は RailByRegionTests の旗 0 の 2 本）。
@@ -266,7 +266,7 @@ public class DormantIdentityTests
         // ★D-35 の反射走査が拾った「初期化子なし」の宣言（`public double X;`）＝静的なテキスト検索では見えない4本。
         //   いずれも休眠中の POP個人債務（主フラグ `PopDebtDriven`）の**下位パラメータ**＝主フラグを点火するときに値が入る。
         //   ⚠主フラグではないので休眠表には置かない（休眠表は「これ1本で機構が入り切りする器」の一覧である）。
-        "PopDebtLossShare", "DebtRepayFrac", "DebtRuinRatio",
+        "DebtRepayFrac", "DebtRuinRatio",
         "HouseholdCreditMonths",
         "AiDevelopmentalSubsidy",   // AiMobilization は 2026-09-20 に係数ごと削除（段の点火で総動員のAI分岐が常時 live）・AiCrisisBorrow は 2026-09-28 に係数ごと削除（借入の自動化で予約の列が消えた）
         // BondRateDebtQuad は 2026-09-29 に係数ごと削除（国債の金利を史実から出し直した＝債務の二次項は英の債務比2.5 の史実と合わない）
@@ -482,13 +482,11 @@ public class DormantIdentityTests
             foreach (System.Text.RegularExpressions.Match m in word.Matches(GoodIdGuardTests.StripCode(File.ReadAllText(f))))
                 counts[m.Value] = counts.GetValueOrDefault(m.Value) + 1;
         }
-        // (1393) c148po 項 13：WarCoercionDrain の除外は、Runner が名前の文字列として今も持っている間だけ（Runner が名前を落としたら除外は失効して赤になる）
-        bool runnerKeepsWarCoercionDrain = GoodIdGuardTests.CsFiles().Any(x => x.Rel.StartsWith("PriceOfBread.Runner/", StringComparison.Ordinal) && File.ReadAllText(x.Full).Contains("\"WarCoercionDrain\""));
         var unread = new System.Collections.Generic.List<string>();
         foreach (var fld in typeof(Coefficients).GetFields())
         {
             if (!fld.IsPublic || fld.IsStatic) continue;
-            if (counts.GetValueOrDefault(fld.Name) <= 1 && !(fld.Name == "WarCoercionDrain" && runnerKeepsWarCoercionDrain)) unread.Add(fld.Name);   // 1回＝宣言だけ。(1385) c147wb：WarCoercionDrain は Runner/Program.cs:3710（politics-ablation の名の表・文字列の読み）だけが読む＝Runner は 5 の束の持ち物＝束 5 が表の行と係数を一緒に消す（それまでの許可表の 1 行）
+            if (counts.GetValueOrDefault(fld.Name) <= 1) unread.Add(fld.Name);   // 1回＝宣言だけ。(1664) WarCoercionDrain の除外は、Runner の名の文字列ごと消えた
         }
         Assert.True(unread.Count == 0,
             $"読み手のない係数 {string.Join(", ", unread)}。使わないなら削除する（記録は墓標のコメントと docs へ）。休眠の器なら読む枝を置くこと");
