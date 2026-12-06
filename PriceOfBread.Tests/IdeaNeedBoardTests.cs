@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>★(640) 線 idn：思想の必要性を盤面の量から読む旗の番人（機構と不変条件）。事前登録 measurements/idn640_20261028_prereg.txt の [5]。
-/// 旗 <see cref="Coefficients.SpreadNeedFascismDecline"/>（★(640) 採用：ファシズムの落ち込みは既定 1・発展度の旗 IdeologyDevTermOff は読み手ごと消した・社会主義と共産主義の盤面の旗は (798) で消した）。
+/// 旗 <c>SpreadNeedFascismDecline</c>（★(640) 採用：ファシズムの落ち込みは既定 1・発展度の旗 IdeologyDevTermOff は読み手ごと消した・社会主義と共産主義の盤面の旗は (798) で消した）。
 /// 期待値は本体の関数から作らない：兵士でない POP と工場労働者の人数・充足・取り分は盤面の POP を数えて手で組む。
 /// ⚠壊し方（突然変異で赤を確かめる）＝不足を 1−fill でなく fill にする／兵士を分母に入れる／落ち込みの符号を逆にする／在庫 NaN を通す／旗 0 でも新しい式を読む／取り分の分母に賃金を入れない。</summary>
 public class IdeaNeedBoardTests
@@ -42,12 +42,10 @@ public class IdeaNeedBoardTests
     private static double WorkerOverCiv(World w) => Workers(w).Sum(p => p.Size) / Civ(w).Sum(p => p.Size);
 
     [Fact]
-    public void 旗0は今の式_社会主義と共産主義は工場労働者の人数かけ闘争度で同じ量_ファシズムは危機かけ闘争度()
+    public void 社会主義と共産主義は工場労働者の人数かけ闘争度で同じ量()
     {
         var w = Nation(Board(), "イギリス");
         SetBoard(w, fill: 0.6, mil: 0.5);
-        Assert.Equal(1.0, w.Coef.SpreadNeedFascismDecline);   // 既定＝ファシズムの落ち込みは点火済み（1）。社会主義と共産主義の盤面の旗は (798) で消した
-        w.Coef.SpreadNeedFascismDecline = 0;   // この試験は旗 0（落ち込みを掛けない旧の式）の経路
         double wc = WorkerOverCiv(w); Assert.True(wc > 0);
         var t = Terms(w);
         double old = Sat(0.5 * wc, w.Coef);
@@ -66,10 +64,6 @@ public class IdeaNeedBoardTests
         Assert.True(crisis > 0, "前提：危機が正");
         int fas = Discovery.FascismRow;
         w.ScoreStanding = 50;
-        w.Coef.SpreadNeedFascismDecline = 0;
-        // 旗 0：落ち込みを掛けない（今の式 危機×人々の闘争度＝0.5）
-        Assert.Equal(Sat(crisis * 0.5, w.Coef), Terms(w, new Discovery.WorldView(null, ScoreNow: 40.0))[fas].Need, 9);
-        w.Coef.SpreadNeedFascismDecline = 1;
         Assert.Equal(Sat(crisis * 0.5 * 0.2, w.Coef), Terms(w, new Discovery.WorldView(null, ScoreNow: 40.0))[fas].Need, 9);   // (50−40)÷50
         Assert.Equal(0.0, Terms(w, new Discovery.WorldView(null, ScoreNow: 50.0))[fas].Need);       // 今が在庫と同じ＝落ち込み 0
         Assert.Equal(0.0, Terms(w, new Discovery.WorldView(null, ScoreNow: 70.0))[fas].Need);       // 今が在庫より上＝0（符号を逆にしない）

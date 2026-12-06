@@ -92,7 +92,6 @@ public sealed partial class Coefficients
     public double DiscoveryNeedHalfWeapon = 0.75;   // 新兵器の必要性の半分点＝強度（その分野の脅威の割合〔必要量÷(必要量＋自国の陸軍力・海軍力)〕＋交戦中のその分野の損耗の強さ）がこの値で半分
     public double DiscoveryNeedHalfProduct = 0.4;   // 新製品の必要性の半分点＝強度（(165)＝ln(代替する既存の財〔表の Replaces〕の平滑化した値段×換算の比÷新しい財を作る費用)・機関車は陸の輸送の値段÷鉄道の輸送の費用）がこの値で35
     public double DiscoveryContactHalf = 0.05;      // 伝わりの半分点＝接触（その行を解禁済みの国から買った運び手の財の額÷世界のその財の取引額＋呼んだ技師÷自国の専門職）がこの値で35
-    public double DiscoveryPriceInitFromCost = 1;   // 0＝前提を読まない旧は git の履歴から戻せる
     public double DiscoveryCarrierDownstream = 1;   // 0より大きいと、発見の行の伝わりの運び手の財に、その運び手を投入に持つ取引できる資本財（1代だけ）を足す
     public double DiscoveryNeedHalfSite = 0.04;     // 産地の発見（大鉱床・植林＝Catalog.Sites）の必要性の半分点＝強度がこの値で35
     public double DiscoverySiteFindHalfPop = 10;     // 産地の見つける力の人の半分点（1単位=1000人）＝技術力＝70×min(1, 技術水準÷難易度)×N÷(N＋これ)（N＝鉱床は入植者〔中核民族の人数〕・植林は住民）

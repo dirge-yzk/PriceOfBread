@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(1064) 線 c101vs：宗主と属国の輪を切る旗 <see cref="Coefficients.DependencyCycleBreak"/> の機構の番人と計器 <c>dep_s</c> の番人。
+/// <summary>★(1064) 線 c101vs：宗主と属国の輪を切る旗 <c>DependencyCycleBreak</c> の機構の番人と計器 <c>dep_s</c> の番人。
 /// 期待値は試験が自分で張った盤面のリンクの有無（<see cref="Diplomacy.IsDependentOf"/> の素の値）＝計器の表もエンジンの鎖のたどり（Suzerain）も期待の側に使わない。
 /// 突然変異（measurements/m1064_20261112_mutation.txt）：M1 鎖をたどらない（直接の宗主だけ）→T2 赤／M2 属国の側の鎖のリンクを切る→T2 赤／M3 打ち切りを外す→T4 赤（時間切れ）／
 /// M4 旗を読まない→T1・T2 赤／M5 輪の印が無くても宗主の宗主を切る→T3 赤。</summary>

@@ -7,9 +7,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1230) c124nr・(1249) c127nr 民族主義の根と統一の宣戦（事前登録 measurements/m1249_20261120_prereg_nr.txt の [3]）。
-/// 旗 A <see cref="Coefficients.NationalismFromDispersion"/>：自由主義の意識の項 2.5×意識×進歩を州の札の f＝1−M_X÷世界の X で自由主義（1−f）と民族主義（f）へ分ける。
+/// 旗 A <c>NationalismFromDispersion</c>：自由主義の意識の項 2.5×意識×進歩を州の札の f＝1−M_X÷世界の X で自由主義（1−f）と民族主義（f）へ分ける。
 ///   (1249) 形 A′：M_X＝X の人口が最大の 1 国の X（主の文化を問わない）＝1 国だけが持つ文化は f＝0。
-/// 旗 B <see cref="Coefficients.UnificationWarWeary"/>：攻め手の厭戦＞WarWearyThreshold なら統一の宣戦を塞ぐ（AI とプレイヤーが同じ判定）。
+/// 旗 B <c>UnificationWarWeary</c>：攻め手の厭戦＞WarWearyThreshold なら統一の宣戦を塞ぐ（AI とプレイヤーが同じ判定）。
 /// 期待の f は試験が POP の大きさを自分で足して作る（本体の関数から作らない）。盤面は試験の中で置く。</summary>
 public class NationalismUnificationTests
 {
