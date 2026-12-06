@@ -1,0 +1,37 @@
+== base: E:/PoB_work/keep_1666/a11
+seed	nq	nqSpread>1	shareSpread	floorShare	ceilShare	popFloorShare	popCeilShare	natRangeMed	flipDown	flipUp	cmp	wageRatioMed	staplePxSpreadMed	jump100	stapleBeatOwn	stapleRows
+11	MISSING
+12	MISSING
+13	MISSING
+14	MISSING
+15	MISSING
+16	MISSING
+17	MISSING
+18	MISSING
+19	MISSING
+20	MISSING
+SUM	nq=0	nqSpread=0	shareSpread=nan
+SUM	P2・P3 は乗数の列が無い生（腕）では出さない
+SUM	R1 wageRatioMed=nan	wageRatioP90=nan	n=0
+SUM	R2 staplePxSpreadMed=nan	P90=nan	n=0
+SUM	R3 jump100=0
+SUM	R4 stapleBeatOwn=0	stapleRows=0	share=nan
+== arm: E:/PoB_work/m1671s_work/out_m1671s_10_s11/ins
+seed	nq	nqSpread>1	shareSpread	floorShare	ceilShare	popFloorShare	popCeilShare	natRangeMed	flipDown	flipUp	cmp	wageRatioMed	staplePxSpreadMed	jump100	stapleBeatOwn	stapleRows
+11	MISSING
+12	MISSING
+13	MISSING
+14	MISSING
+15	MISSING
+16	MISSING
+17	MISSING
+18	MISSING
+19	MISSING
+20	MISSING
+SUM	nq=0	nqSpread=0	shareSpread=nan
+SUM	P2・P3 は乗数の列が無い生（腕）では出さない
+SUM	R1 wageRatioMed=nan	wageRatioP90=nan	n=0
+SUM	R2 staplePxSpreadMed=nan	P90=nan	n=0
+SUM	R3 jump100=0
+SUM	R4 stapleBeatOwn=0	stapleRows=0	share=nan
+TARGET P1 arm shareSpread=nan (<0.001 で働いた) base=nan -> 読めない（cearn_s が無い）
