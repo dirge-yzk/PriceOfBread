@@ -1,0 +1,23 @@
+(1665) c198tq 事前登録（実装の前・単独コミット）  基線 10fcbabd6 / m1661
+[1] 恒等の線。世界の数は変えない（Runner の play の報告の文と、SimCore の Policy・Government・Diplomacy の読みだけ）。予言: 成績表 3 枚は m1661 と名乗り行を除いて全行一致。形は〈入口〉（報告の文）。
+    旗は置かない・係数は足さない・浮動小数の順序が変わる箇所は 0（報告の文の表示だけ・エンジンの式は 1 行も触れない）。
+    文の表（EventRecord.cs）・計器の表に触れない＝腕 Z の表の差の宣言は無し。
+[1-§0] 実装前の決定
+  §0-1 出来事の文と報告を表に書く計器: grep で PlayHarness.cs・PlayFacts.cs の文字列を表に書く計器は 0（Instruments/ は Runner を読まない）。
+  §0-2 T10 の〈誰の挑発か〉: TensionBreakdown は組の鍵ごとの理由別の合計で、挑発の出し手は持たない（ならしの鍵 _tensionRamp は一時の物で、AddTensionKeyed に渡る時は組の鍵に畳まれる）。出来事の記録にも出し手は載らない＝読めない。書かずに報告する。新しい状態は作らない。TensionReasonJa は変えない。
+  §0-3 T12（LastDiscoveryView）: 読み手は Display/DiscoveryTables.cs:30（触れない）。直す道は Load で欄を書く形しか無く、世界をまたぐ WorldView の再構成になり Load 後の判定の入力（Discovery.cs:815・:830 は欄を読む）を変えうる＝恒等でない恐れ。T12 は外して報告する。
+  §0-4 負のゼロ: .NET 10 で実測（D:/PoB_work/c198tq_work/nz.cs）。-0.0・-0.3・-0.4 は F0 で〈-0〉、3 節の書式 "0;-0;0" では〈0〉。-0.6 は〈-1〉。→ 争点は 3 節 "0;-0;0" で整形し、整形後が〈0〉の項は並べない。
+[2] 消す物と残す物（コードは足すだけ・消す物なし。読み手の grep の結果＝足す名は新しい internal の補助のみで、SimCore・App・Display・SaveGame・POB_COEF に新しい名は 0）
+  足す（PlayFacts.cs の末尾・既存行は前へずらさない）: RecentEvents・KinLine・GateTextDown・EducationNote・MobilizeNote。
+  PlayHarness.cs: 呼ぶ行の差し替えだけ（:329 付近の教育費の警告・:338 の総動員の行・:373 の次の一歩・:452 付近の外交の節・:479 の直近の出来事）。行を足す所は文を同じ行に載せるか、節の末に足す＝既存の行番号は :373 以降が数行ずれうる（[CallerLineNumber] の口は Runner に無い＝計器の鍵に効かない）。
+  Tests: PriceOfBread.Tests.csproj に PlayFacts.cs を Compile Include で写す 1 行・新しい試験 TestplayReportTests.cs。
+  他の線との重なり: rm=Meritocracy.cs 等・cp=Credit.cs 等・mx=Program.cs:251 等＝本線は Runner の 2 ファイルと Tests の新ファイルと csproj 1 行だけ＝重ならない。uifix3news の PlayHarness の行は触らない（:373・:329・:338 は文の差し替えのみ。重なるなら合流で解く）。
+[3] 足す試験（全て PriceOfBread.Tests/TestplayReportTests.cs）と突然変異
+  T6a 自国の名を含む行が世界の行より先に出る（40 行の外へ押し流された自国の行も出る）／T6b 宗主と属国の名が 1 行で出る／T6c 弱める向きの門が最下段で〈最下段〉・それ以外で GateInfo の文を出す
+  T9  目標 0.1 で〈0 段〉の文が出る・目標 0.5 では出ない・目標 0 では出ない／今の値が 0 でも置いた目標が 0.5 なら 0 段の文は出ない
+  T10 -0.3 と 0 の項で〈-0〉と〈 0〉の項が出ない（値 0 の項は並ばない）
+  T11 志願＋総動員で文が出る・選抜では出ない・総動員でなければ出ない
+  μ1: T10 の書式を F0 に戻す→ T10 赤。 μ2: T9 の条件を今の値 w.EducationSpending に戻す→ T9 赤。 μ3: T6a の自国の行を後ろへ→ T6a 赤。 μ4: T11 の条件を Volunteer 以外へ→ T11 赤。
+  ソースを走査する番人（㉘）: RetiredNameRosterTests の PlayHarness.cs の行（WarExhaustion 1・MilWar 1・Satisfaction 2・Megaproject 1）の件数は不変と予言（足す文にこれらの語を使わない）。書き換える件数 0。TestplayTextTests.T2（Runner の 3 節の書式の件数 2）は PlayHarness.cs の 3 節の書式の数を 2 のまま保つ（足す書式は PlayFacts.cs に置く）。
+[4] 合流の腕 Z の宣言: 素の 5 種・計器つき 10 種が m1661 と名乗り行を除いて全行一致。宣言は無し（--grown-ok・--added-tables・--cost-allow 不要・--tests-delta は足した試験の本数）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは 1 回。

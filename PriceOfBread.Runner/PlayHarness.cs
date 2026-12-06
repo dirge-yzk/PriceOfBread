@@ -333,10 +333,10 @@ internal static class PlayHarness
             double effNum = 0, effPop = 0;
             foreach (var r in w.Regions) { double rp = r.SumPopulation(); effNum += rp * r.CompulsoryEduFunding; effPop += rp; }
             double effNation = effPop > 1e-9 ? effNum / effPop : 0;
-            sb.AppendLine($"実効の教育費（国庫が教育を買う率・法と支配度と払い率を通した後）： 国（人口加重） {effNation:P1}　首都州 {w.Region.CompulsoryEduFunding:P1}　目標 {w.EducationSpending:P0}　教育法 {w.EducationLaw}"
-                + (w.EducationSpending > 0.005 && effNation < 0.0005 ? "　★目標を払っているつもりで実効 0" : ""));
+            sb.AppendLine($"実効の教育費（国庫が教育を買う率・法と支配度と払い率を通した後）： 国（人口加重） {effNation:P1}　首都州 {w.Region.CompulsoryEduFunding:P1}　目標 {w.Policy.EducationSpendingTarget:P0}　教育法 {w.EducationLaw}" + PlayFacts.EducationNote(w, effNation));
         }
         sb.AppendLine($"★近代化投資 {w.ModernizationFrac:P0}（今四半期の予算 {w.ModernizationBudget():N0}）　総動員 {w.Mobilized}");
+        if (PlayFacts.MobilizeNote(w) is { Length: > 0 } mobNote) sb.AppendLine(mobNote);   // (1665) T11
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
         sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
@@ -370,7 +370,7 @@ internal static class PlayHarness
             var br = PolicyPreferences.SupportBreakdown(w, ax, true)
                         .Where(x => Math.Abs(x.Weight) > 1e-9)
                         .OrderByDescending(x => Math.Abs(x.Weight)).Take(4);
-            sb.AppendLine($"  {ax,-18} 強化 {up,7:F3}　［{string.Join(" / ", br.Select(x => $"{x.Who}{x.Weight:+0.00;-0.00;0.00}"))}］　次の一歩 {GateText(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
+            sb.AppendLine($"  {ax,-18} 強化 {up,7:F3}　［{string.Join(" / ", br.Select(x => $"{x.Who}{x.Weight:+0.00;-0.00;0.00}"))}］　次の一歩 {GateText(w, ax)}　弱める {PlayFacts.GateTextDown(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
         }
 
         sb.AppendLine();
@@ -449,6 +449,7 @@ internal static class PlayHarness
         var others = dip.Powers.Where(p => !ReferenceEquals(p, sp)).ToList();
         foreach (var o in others.OrderByDescending(o => dip.Tension(sp, o)).Take(8))
             sb.AppendLine($"  {o.Name,-14} 緊張 {dip.Tension(sp, o),6:F1}　{(dip.IsAtWar(sp, o) ? "★交戦中" : "")}");
+        sb.AppendLine($"  {PlayFacts.KinLine(dip, sp)}");   // (1665) T6b
         if (sp.PendingWar is { } pw) sb.AppendLine($"  ⚠★最後通牒の待ち： {pw.Name}（要求を受け入れる／開戦）");
         if (sp.PendingCallToArms is { } ca) sb.AppendLine($"  ⚠★参戦要請の待ち： {ca.Caller.Name} が {ca.Enemy.Name} と交戦（受ける／断る）");
 
@@ -478,7 +479,7 @@ internal static class PlayHarness
         sb.AppendLine();
         sb.AppendLine("---- 直近の出来事 ----");
         var log = sim.Diplomacy.Log;
-        for (int i = Math.Max(logStart, log.Count - 40); i < log.Count; i++) sb.AppendLine($"  {log[i]}");
+        foreach (string ev in PlayFacts.RecentEvents(log, logStart, sp.Name)) sb.AppendLine(ev);   // (1665) T6a
 
         if (applied.Count > 0)
         {
