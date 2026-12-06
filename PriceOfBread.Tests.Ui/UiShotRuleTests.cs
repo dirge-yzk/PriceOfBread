@@ -53,7 +53,7 @@ public class UiShotRuleTests
     [Fact]
     public void LockedButProduced_Hit_And_Miss()
     {
-        CellView Bar(bool known) => new("", 0, known ? new BarCell([(100, DiscoveryTables.KnownInk)], 100) : new BarCell([(40.0, "#2F6EA5"), (10.0, "#A8862B")], 100));
+        CellView Bar(bool known) => new("", 0, known ? new BarCell([(100, DiscoveryTables.KnownInk)], 100) : new BarCell([(40.0, DiscoveryTables.TechInk), (10.0, DiscoveryTables.NeedInk)], 100));
         TableSnapshot Disc(bool known) => Tab("discovery.rows", "技術", [C("名前"), C("解禁")], ("ガス灯", null, [T("ガス灯"), Bar(known)]));
         var social = Tab("discovery.social", "政府と思想", [C("名前"), C("解禁")]);
         TableSnapshot Goods(double q) => Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("移出量", Unit.Quantity), C("移入量", Unit.Quantity)],
@@ -95,7 +95,7 @@ public class UiShotRuleTests
     public void LockedButProduced_ProcessRowIsNotTheGood()
     {
         // 発見の「蒸気機関」は工場の原動機の製法（既にある労働力の作り方）＝同じ名前の財「蒸気機関」（機械）の解禁ではない
-        CellView Lock() => new("", 0, new BarCell([(40.0, "#2F6EA5")], 100));
+        CellView Lock() => new("", 0, new BarCell([(40.0, DiscoveryTables.TechInk)], 100));
         var disc = Tab("discovery.rows", "技術", [C("名前"), C("解禁")], ("蒸気機関", null, [T("蒸気機関"), Lock()]), ("ガス灯", null, [T("ガス灯"), Lock()]));
         var social = Tab("discovery.social", "政府と思想", [C("名前"), C("解禁")]);
         var goods = Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("移出量", Unit.Quantity), C("移入量", Unit.Quantity)],
