@@ -160,13 +160,21 @@ public class NationalismUnificationTests
     [Fact]
     public void T3_実の経路_四半期の末に表を作り締めの後に消す()
     {
+        // (1673) 旗 0 の腕＝同じ盤面の写し（セーブ→ロード）で全ての州の札を空にする（札が空の州は表に無い＝f 0＝旧の式）。四半期の末の 1 日前から 1 日だけ進めて比べる。
         var sim = Sim();
         sim.StepQuarter();
-        var pr = Nation(sim, "プロイセン");
+        for (int d = 0; d < 179; d++) sim.StepDay();
+        using var ms = new System.IO.MemoryStream();
+        SaveGame.Save(sim, ms);
+        ms.Position = 0;
+        var simOff = SaveGame.Load(ms);
+        foreach (var n in simOff.Nations) foreach (var rg in n.World.Regions) rg.Culture = "";
+        sim.StepDay(); simOff.StepDay();
+        var pr = Nation(sim, "プロイセン"); var prOff = Nation(simOff, "プロイセン");
         double t1 = Ideologies.CultureSplitOf(pr, pr.SelfPower!.Culture);
-        double n1 = Ideologies.National(pr)[Nat];
-        Assert.True(n1 > 1e-9, $"プロイセンの国の民族主義 {n1}（表を作る経路が働いていない）");
-        Assert.True(double.IsNaN(t1), $"StepQuarter の後に表が残っている（{t1}）");
+        double n1 = Ideologies.National(pr)[Nat], n0 = Ideologies.National(prOff)[Nat];
+        Assert.True(n1 > n0 + 1e-9, $"プロイセンの国の民族主義：表なし {n0}・表あり {n1}（四半期の末に表を作る経路が働いていない）");
+        Assert.True(double.IsNaN(t1), $"締めの後に表が残っている（{t1}）");
     }
 
     [Fact]
