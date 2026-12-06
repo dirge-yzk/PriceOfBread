@@ -12,7 +12,7 @@ if name in('M1',): sub('PriceOfBread.SimCore/FactionSnapshot.cs','return Discont
 if name in('M2','M2b'): sub('PriceOfBread.SimCore/Politics.cs','    internal static double EffectiveVoice(','    internal static double DiscontentRaw(World w, Coefficients c, Pop p, double distance) => 0;\r\n\r\n    internal static double EffectiveVoice(')
 if name=='M2b':
     p=T+'/PriceOfBread.Tests/RetiredNameRosterTests.cs'; L=open(p,'rb').read().split(b'\n'); L=[l for l in L if b'"DeletedSr1670"' not in l]; open(p,'wb').write(b'\n'.join(L))
-if name=='M3': sub('PriceOfBread.SimCore/Ideology.cs','mil = disc;   // 思想は D だけ','mil = p.Militancy;')
+if name=='M3': sub('PriceOfBread.SimCore/Ideology.cs','mil = disc;   // 思想は D だけ','mil = p.Militancy;   //')
 if name=='M4': sub('PriceOfBread.SimCore/SelfPlay.cs','        => Politics.AvgMassDiscontent(w);','        => Math.Max(0, UnrestSatisfactionThreshold - sat);')
 PY
 }
