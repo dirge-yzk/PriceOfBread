@@ -1,0 +1,35 @@
+(1677) c201fc 突然変異の結果（木＝562678b73・scripts/instruments/c201fc/mut_fc.py）
+mu1 名を 1 つ SimCore へ書き戻す［RetiredNameRosterTests］ 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu2a 台帳の丸めの許容を外す（移した T1・T2c の主張）［FoodLedgerTests］ 失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.FoodLedgerTests.T2c_締めの量_過分と不足の小さい方_丸めの許容以下の不足と正でない過分は足さない_手の数字 [67 ms]
+mu2b 律速の州の行を起こさない［ClearingThrottleScanTests］ 失敗!   -失敗:     5、合格:     2、スキップ:     0、合計:     7、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ClearingThrottleScanTests.飛ばした行は律速の州の分だけ減る [3 s]
+  失敗 PriceOfBread.Tests.ClearingThrottleScanTests.律速の州の番でない行は走査され律速でない州では飛ばされる [106 ms]
+  失敗 PriceOfBread.Tests.ClearingThrottleScanTests.律速率が数でない州も走査する側へ倒れる [125 ms]
+  失敗 PriceOfBread.Tests.ClearingThrottleScanTests.律速の州だけが起こされる [150 ms]
+  失敗 PriceOfBread.Tests.ClearingThrottleScanTests.律速の州が起こした行は重み1のまま [171 ms]
+mu2c 番の標本の行の重みを落とす［ClearingThrottleScanTests］ 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ClearingThrottleScanTests.番の標本の行はN倍で記帳され番でない行は潜在量を足さず両端の和が合う [115 ms]
+mu3a 地主の利害の枝（仲介の取り分）を外す［LordStakeD1bD2Tests］ 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.LordStakeD1bD2Tests.D2_土地改革は仲介の取り分の入力が0の値に仲介の取り分の損と得だけを足す [447 ms]
+mu3b 国教を向きのある軸から外す［LordStakeD1bD2Tests］ 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.LordStakeD1bD2Tests.D1b_国教の反対は失う十分の一税の度合いと聖職者の所得の割合で手の式と合う [5 s]
+mu3c 地主の利害の枝（国教）を外す［LordStakeD1bD2Tests］ 失敗!   -失敗:     2、合格:     3、スキップ:     0、合計:     5、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.LordStakeD1bD2Tests.D1b_国教の反対は失う十分の一税の度合いと聖職者の所得の割合で手の式と合う [4 s]
+  失敗 PriceOfBread.Tests.LordStakeD1bD2Tests.D1b_要求の順位は旧支配層の国教を戻す要求の強さを得から取り直す [369 ms]
+mu4 動力の自己費用を生産性の比で割らない［RecipeCostTests］ 失敗!   -失敗:     5、合格:     0、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RecipeCostTests.賦存の高い州でも動力の比は表のとおり_資源の州の基準レシピの賦存に影響されない [2 s]
+  失敗 PriceOfBread.Tests.RecipeCostTests.動力のレシピの自己費用は生産性の比で割られ_手で書いた表と一致する [4 ms]
+  失敗 PriceOfBread.Tests.RecipeCostTests.器は投入と生産性を触らない [9 ms]
+  失敗 PriceOfBread.Tests.RecipeCostTests.器が動かすのは労働力の動力レシピだけ_人力と一次産品と工場の別レシピと職人と基準の無い財は動かない [3 ms]
+  失敗 PriceOfBread.Tests.RecipeCostTests.共有世界の植民地格の州も蒸気の動力の自己費用が畳まれる_PromoteColonyToRegion_の経路 [241 ms]
+mu5 凶作の不足を市場へ回さない［FoodLedgerTests］ 失敗!   -失敗:     2、合格:     9、スキップ:     0、合計:    11、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.FoodLedgerTests.T4_凶作で市場の主食の需要が増え_豊作で減り_平年では旧の式と変わらない [2 s]
+  失敗 PriceOfBread.Tests.FoodLedgerTests.T3_保存_市場に出す必要量の和は独立に組んだ期待と一致_挟みは残る [4 ms]
+
+取り直し（結果の後の変更ではなく試験の不具合の直し）：mu1 は初回は緑だった＝名簿の正規表現の単語の境界の字が制御文字（0x08）になっていたため（(1673) の取り直しと同じ罠）。正規表現を直した木 cde3d04fa で取り直して赤：
+mu1 名を 1 つ SimCore へ書き戻す［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 940 ms - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [904 ms]
+
+穴の記録：mu2a（台帳の丸めの許容を外す）は FoodLedgerTests の T2c（手の数字）が赤・T1（盤面を通す）は緑のまま。T1 の盤面では 1 ulp の足し込みが FoodMet の丸めに吸われて Carry が 0 のまま＝T1 は許容を見張れない。許容は T2c が固定する。
+予言どおり：mu1・mu2a・mu2b・mu2c・mu3a・mu3b・mu3c・mu4・mu5 の全てが赤（mu2a は T2c が赤）。
