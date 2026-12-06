@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1670) 注：旗 SatReadersToDiscontent は焼き込んで消えた＝M2・M3 の置換の元の行は今の木に無い（古い突然変異の台本として残す）。
 # (1385) c147wb 突然変異（事前登録 [3]）：bash mut_wb.sh <コミット> <出力フォルダ（D:/…）>
 #   μ1a 闘争度の厭戦の項を戻す・μ1b 保持力の戦時の乗数を戻す・μ1c 天命の厭戦の項を戻す・μ2 D̄ を満足へ戻す（旗 1 でも旧の式）・μ3 Credit の旗の判定を外す（常に D̄）
 REV=${1:?}; OUT=${2:?}; R=D:/PoB_work/wt_c147wb; W=D:/PoB_work/c147wb_work/mut

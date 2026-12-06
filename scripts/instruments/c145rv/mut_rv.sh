@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1670) 注：旗 SatReadersToDiscontent は焼き込んで消えた＝この台本の M4〜M6 は今の木では当たらない（古い突然変異の台本として残す）。
 # (1371) c145rv 突然変異（事前登録 [3] の表）：bash mut_rv.sh <コミット> <出力フォルダ（D:/…）>
 #   コミットを git archive で使い捨ての木へ出し、μ ごとに旗の分岐を 1 か所だけ false にして戻し、新しい試験 2 クラスを回す（旗は盤面で置く）。
 REV=${1:?}; OUT=${2:?}; R=D:/PoB_work/wt_c145rv; W=D:/PoB_work/c145rv_work/mut
