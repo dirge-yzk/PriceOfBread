@@ -82,10 +82,10 @@ internal static class PlayFacts
             int i = issues.FindIndex(x => x.Name == nm);
             if (i >= 0) issues[i] = (nm, issues[i].V + value); else issues.Add((nm, value));
         }
-        issues = issues.OrderByDescending(x => x.V).ToList();
+        issues = issues.Where(x => IssueValue(x.V) != "0").OrderByDescending(x => x.V).ToList();   // (1665) T10：整形後に 0 になる項（-0・0）は並べない
         var o = dip.WarOutlook(sp, foe, w.Coef);
         double tNow = dip.Tension(sp, foe), legCost = Math.Min(w.Coef.AISubmitLegitCost, w.Legitimacy);
-        return $"争点 {(issues.Count == 0 ? "なし" : string.Join(" ", issues.Take(4).Select(x => $"{x.Name} {x.V:F0}")))}／緊張 {tNow:F0}→受諾後 {w.Coef.ConcedeTensionTarget:F0}／受諾で正統性 −{legCost:F2}／"
+        return $"争点 {(issues.Count == 0 ? "なし" : string.Join(" ", issues.Take(4).Select(x => $"{x.Name} {IssueValue(x.V)}")))}／緊張 {tNow:F0}→受諾後 {w.Coef.ConcedeTensionTarget:F0}／受諾で正統性 −{legCost:F2}／"
              + $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{foe.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {o.WinShare:P0}";
     }
 
@@ -143,4 +143,55 @@ internal static class PlayFacts
         }
         return lines.Count == 0 ? (null, "⚠書式: `!answer 最後通牒=… 参戦要請=… 総選挙=…`（1 つ以上）") : (lines, null);
     }
+
+    /// <summary>(1665) T10：争点の値の整形。3 節の書式で負のゼロ（-0.3 など）を〈0〉にする（.NET 10 で F0 は〈-0〉）。</summary>
+    internal static string IssueValue(double v) => v.ToString("0;-0;0", CultureInfo.InvariantCulture);
+
+    /// <summary>(1665) T6a：直近の出来事。自国の名を含む行（開戦・属国化が世界の 40 行に押し流される）を先に、その後に世界の最後の行。</summary>
+    internal static List<string> RecentEvents(IReadOnlyList<string> log, int logStart, string name, int worldMax = 40, int ownMax = 15)
+    {
+        var own = new List<string>();
+        for (int i = log.Count - 1; i >= Math.Max(0, logStart) && own.Count < ownMax; i--)
+            if (name.Length > 0 && log[i].Contains(name, StringComparison.Ordinal)) own.Add($"  {log[i]}");
+        own.Reverse();
+        var lines = new List<string>();
+        if (own.Count > 0) { lines.Add($"自国（{name}）を含む行："); lines.AddRange(own); lines.Add("世界の最後の行："); }
+        for (int i = Math.Max(logStart, log.Count - worldMax); i < log.Count; i++) lines.Add($"  {log[i]}");
+        return lines;
+    }
+
+    /// <summary>(1665) T6b：自国の宗主と属国の名を 1 行で。</summary>
+    internal static string KinLine(Diplomacy dip, Power sp)
+    {
+        string suz = dip.Suzerain(sp)?.Name ?? "なし";
+        var deps = dip.DependentsOf(sp).Select(d => d.Name).ToList();
+        return $"宗主 {suz}　属国 {(deps.Count == 0 ? "なし" : string.Join(" ", deps))}";
+    }
+
+    /// <summary>(1665) T6c：政治の軸の次の一歩（弱める向き）の門。強める向きの <c>PlayHarness.GateText</c> と同じ文言の形（PlayText.NextStepLine）。</summary>
+    internal static string GateTextDown(World w, PolicyAxis ax)
+    {
+        try
+        {
+            int next = Government.NextStage(w, ax, false);
+            if (next < 0) return "最下段";
+            var (ok, cost, reason) = Government.GateInfo(w, ax, false, next);
+            return PlayText.NextStepLine(ok, cost, reason);
+        }
+        catch (Exception ex) { return $"⚠照会できず（{ex.GetType().Name}）"; }
+    }
+
+    /// <summary>(1665) T9：教育費の警告。置いた目標（Policy.EducationSpendingTarget）で読む。実効 0 の注と、置いた目標が 3 段の 0 段に丸まる注。</summary>
+    internal static string EducationNote(World w, double effNation)
+    {
+        double target = w.Policy.EducationSpendingTarget;
+        string s = "";
+        if (target > 0.005 && effNation < 0.0005) s += "　★目標を払っているつもりで実効 0";
+        if (target > 0.005 && Government.TaxStage(PolicyAxis.EducationSpending, target) == 0) s += $"　★置いた目標 {target:P0} は 3 段の 0 段に丸まる";
+        return s;
+    }
+
+    /// <summary>(1665) T11：総動員が入っているのに徴兵の法が志願で、総動員が徴募に効かない時の 1 行（Military の徴募は Selective 以上でだけ動く）。</summary>
+    internal static string MobilizeNote(World w)
+        => w.Mobilized && w.ConscriptionLaw < ConscriptionLaw.Selective ? "★総動員は入っているが徴兵の法が志願＝徴募に効かない" : "";
 }
