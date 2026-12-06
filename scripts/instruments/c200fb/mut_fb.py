@@ -28,6 +28,10 @@ def fresh():
     os.makedirs(tree)
     r = sh(f'git -C {REPO} archive {commit} | tar -x -C {tree}')
     assert r.returncode == 0, r.stderr
+    import time
+    now = time.time()
+    for dp, dn, fn in os.walk(tree):   # 取り出した字の更新時刻をそろえて今にする（古い時刻だと差分ビルドが再コンパイルを飛ばす）
+        for x in fn: os.utime(os.path.join(dp, x), (now, now))
 def edit(path, old, new):
     p = f'{tree}/{path}'; d = open(p, 'rb').read(); crlf = CR in d
     o = old.encode('utf8'); n = new.encode('utf8')
