@@ -16,7 +16,7 @@ M = {
  'M5': (SC + 'Formations.cs', 'if (FormedElsewhere(d, p, r)) continue;', 'if (false && FormedElsewhere(d, p, r)) continue;', 'UnificationSkipFormedTests', '成立済みの規則を候補から外さない'),
  'M6': (SC + 'Discovery.cs', 's = FasStrength(crisis, popMil, decline); }', 's = crisis * popMil; }', 'IdeaNeedBoardTests', 'ファシズムの落ち込みを掛けない'),
  'M7': (SC + 'Discovery.cs', 'if (x[g] >= 0 && nat[g] >= 0) s0[g] = nat[g] + a0 * (x[g] - nat[g]);', 'if (false && x[g] >= 0 && nat[g] >= 0) s0[g] = nat[g] + a0 * (x[g] - nat[g]);', 'DiscoveryScoreTests', '値段の始めを自然価格にしない'),
- 'M8': (PARL, 'if (seatsEmpty && (HasIdeology(w)', 'if (seatsEmpty && (w.QuartersSinceElection >= 1', 'ParliamentSeatsWithoutGapTests', '開院の条件を旧へ'),
+ 'M8': (PARL, 'if (seatsEmpty && HasIdeology(w)', 'if (seatsEmpty && w.QuartersSinceElection >= 1', 'ParliamentSeatsWithoutGapTests', '開院の条件を旧へ'),
  'M9': (SC + 'MultiNationSim.cs', 'if (Ideologies.BuildCultureSplit(ws)) splitWorlds = ws;', 'if (false && Ideologies.BuildCultureSplit(ws)) splitWorlds = ws;', 'NationalismUnificationTests', '文化の分断の表を作らない'),
  'mu2': (SC + 'Instruments/InstrumentsArrears.cs', 'if (!On || !Tg.Arrears) return;', 'if (!On) return;', 'InstrumentHookClosureTests', '入口の閉じを外す'),
  'mu3': (TS + 'InstrumentHookClosureTests.cs', 'n.World.GovAvgCouponPerYear = new RatePerYear(3.0);', '', 'InstrumentHookClosureTests', '滞納を出す係数（クーポン）を外す'),
@@ -33,7 +33,7 @@ def edit(path, old, new):
     o = old.encode('utf8'); n = new.encode('utf8')
     if crlf: o = o.replace(LF, CR); n = n.replace(LF, CR)
     assert d.count(o) == 1, (path, d.count(o), old[:50]); open(p, 'wb').write(d.replace(o, n))
-res = []
+open(out, 'w', encoding='utf8').write(f'(1673) c200fb 突然変異の結果（木＝{commit}・scripts/instruments/c200fb/mut_fb.py）' + chr(10))
 for name, (path, old, new, cls, what) in M.items():
     if only and name not in only: continue
     fresh()   # 変異ごとに木を作り直す（隔離ビルドの置き場は共有＝差分ビルド）
@@ -46,9 +46,6 @@ for name, (path, old, new, cls, what) in M.items():
     lines = sh(cmd).stdout.decode('utf8', 'replace').splitlines()
     summ = [l.strip() for l in lines if re.search(r'(失敗!|成功!|Failed!|Passed!|error )', l)][:3]
     fails = [l.strip()[:200] for l in lines if re.match(r'\s*(失敗|Failed) PriceOfBread', l)][:8]
-    res.append((name, what, cls, summ, fails))
-with open(out, 'w', encoding='utf8') as f:
-    f.write(f'(1673) c200fb 突然変異の結果（木＝{commit}・scripts/instruments/c200fb/mut_fb.py）\n')
-    for name, what, cls, summ, fails in res:
-        f.write(f'{name} {what}［{cls}］ {" / ".join(summ)}\n')
-        for l in fails: f.write('  ' + l + '\n')
+    with open(out, 'a', encoding='utf8') as f:   # 1 本ごとに追記（途中で落ちても残す）
+        f.write(f'{name} {what}［{cls}］ ' + ' / '.join(summ) + chr(10))
+        for l in fails: f.write('  ' + l + chr(10))
