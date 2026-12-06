@@ -20,7 +20,7 @@ public sealed partial class Coefficients
     public double SoldierVacancyFromZero = 1;               // (1166) 旗：大きさ 0 の兵士の POP を、空きがあれば社会移動の職の行き先にする（所得は Meritocracy.EmptySeatIncome）。0＝旧の形（大きさ 0 の兵の席は候補にならない）
     public RatePerMonth SoldierMigrationRatePerMonth = new(0.08);             // 平時の徴募/離職速度（月次）
     public double SoldierToVacantSeat = 1;                  // (1271) 旗：同じ国の中で兵が席を超える州の〈超過×SoldierMigrationRatePerMonth〉を空席の州へ空席の比で移す（Military.MoveToVacantSeats）。0＝旧の形（席を超える兵を他の州へ移さない）
-    public Share ConscriptionFraction = new(0.12);            // 戦時の徴兵上限＝働き盛りの男のこの割合まで兵士化（人口の約3.3%＝ナポレオン戦争の頂点 4〜6% の桁・行き過ぎは経済に打撃）
+    public Share ConscriptionFraction = new(0.12);            // 戦時の徴募の割合＝働き盛りの男のこの割合まで兵士化（(1676) 深さ・床・法の倍率を掛けない・器で押さえる＝Military.WarSeat・人口の約3.3%＝ナポレオン戦争の頂点 4〜6% の桁・行き過ぎは経済に打撃）
     public RatePerMonth ConscriptionRatePerMonth = new(0.15);               // 戦時の動員速度（平時より速い）
 
     // --- 軍事／武力解錠（§6.1／§A-8・段4e）---
@@ -76,7 +76,7 @@ public sealed partial class Coefficients
     public double CrossBorderOppGapThreshold = 0.5;   // 州機会gapの発火閾値
     public double MigrationDistanceScale = 10000.0;   // >0で距離を読む＝州の座標の間の距離を読む
     public RatePerQuarter ImmigrationReceiveCapPerQuarter = new(0.012);   // 受け入れの上限の率（/四半期）：国内（÷3 で 1 か月）は 率×行き先の空き×(食×住居)^指数・越境は 率×法の率×行き先の空き×(食×住居)^指数。経緯は実装ログ (1436)(1443)(1455)
-    public double UniversalConscriptionFactor = 2.5;   // 国民皆兵の徴兵の倍率
+    public double UniversalConscriptionFactor = 2.5;   // (1676) SimCore の読み手 0（App の GameViewModel の旧の式の写しだけが読む）・App の 5-9 で消す。旧：国民皆兵の徴兵の倍率
     public double MonetaryPrefScale = 20.0;
     public double ImmigrationRestrictionPrefScale = 40.0;
     public double SpecialistExitBanPrefScale = 0.0;   // 技術者流出禁止法の選好の物差し
@@ -86,10 +86,10 @@ public sealed partial class Coefficients
     public double TradeWeightGdpSlope = 0.10;   // 外1：動的TradeWeightの相対取扱高シェア(世界平均1)への傾き（同上。#17較正）
     public double CanalTollTrafficRate = 0.02;   // 外6：取扱高あたり通行料率
     public Share CanalInvestReturns = new(0.5);   // 外7：運河建設拠出国へ通行料を持分比で配当する割合(0..1)＋交戦中の拠出停止
-    public Share ConscriptionFloorFraction = new(0.02);   // 限定戦争の徴兵下限（depth=0の徴兵率＝働き盛りの男の割合）
-    public double ConscriptionExhaustionWeight = 1.0;   // 外12：厭戦(WarExhaustion)→動員深度の重み（同上）
-    public double ConscriptionFrontStep = 0.34;   // 外12：追加戦線1本あたりの動員深度増分（単一戦線=0で恒等。同上）
-    public double ConscriptionEnemyRatioWeight = 1.0;   // 外12：敵陸軍優勢(比>1)→動員深度の重み（同上）
+    public Share ConscriptionFloorFraction = new(0.02);   // (1676) SimCore の読み手 0（App の旧の式の写しだけ）・App の 5-9 で消す。旧：限定戦争の徴兵下限（深さ 0 の徴兵率）
+    public double ConscriptionExhaustionWeight = 1.0;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：厭戦→動員深度の重み
+    public double ConscriptionFrontStep = 0.34;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：追加戦線 1 本あたりの動員深度の増分
+    public double ConscriptionEnemyRatioWeight = 1.0;   // (1676) SimCore の読み手 0（App の写しだけ）・5-9 で消す。旧：敵陸軍の優勢（比＞1）→動員深度の重み
 
     // === リアリティ監査 2026-07-02 Wave4（政治・制度・外交の機構）===
     public double LegitimacyRegenRate = 0.1;    // 政1：正統性ストックの四半期再生率

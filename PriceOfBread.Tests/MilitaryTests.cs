@@ -57,8 +57,7 @@ public class MilitaryTests
             Assert.True(w.Coef.ConscriptGrievanceRate > 0, "前提が崩れた：徴兵遺恨の係数が0＝この番人は無意味");
             Assert.True(w.Coef.MobilizationConscriptFrac.Value > w.Coef.ConscriptionFraction.Value, "前提が崩れた：総動員の深さが通常戦時の深さを超えない＝この番人は無意味");
             Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);
-            double lawF = law == ConscriptionLaw.Universal ? w.Coef.UniversalConscriptionFactor : 1.0;
-            Assert.True(econ > w.Coef.MobilizationConscriptFrac.Value * lawF * nat * 1.01, $"前提が崩れた：器 {econ:G6} が総動員の割合の項 {w.Coef.MobilizationConscriptFrac.Value * lawF * nat:G6} を押さえる＝深さが見えない盤面");
+            Assert.True(econ > w.Coef.MobilizationConscriptFrac.Value * nat * 1.01, $"前提が崩れた：器 {econ:G6} が総動員の割合の項 {w.Coef.MobilizationConscriptFrac.Value * nat:G6} を押さえる＝深さが見えない盤面");   // (1676) 法の倍率を消した
             Military.Step(w, w.Coef, atWar: true);
             return (Soldiers(w), PoolMilitancy(w));
         }

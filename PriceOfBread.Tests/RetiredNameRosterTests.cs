@@ -79,7 +79,6 @@ public class RetiredNameRosterTests
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsUnif.cs", 3),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsWexit.cs", 5),
-        ("WarExhaustion", "SimCore", "Military.cs", 1),
         ("WarExhaustion", "SimCore", "MultiNationSim.cs", 1),
         ("WarExhaustion", "Runner", "PlayHarness.cs", 1),
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Politics.cs", 1),
