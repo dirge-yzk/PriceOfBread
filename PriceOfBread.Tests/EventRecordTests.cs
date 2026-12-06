@@ -75,9 +75,9 @@ public class EventRecordTests
                 C(EventForm.IndependenceMediated, [a, b], [], $"{Y} {A.Name}の独立が確定（列強の調停・{B.Name}からの分離）");
                 C(EventForm.CivilWarPartition, [a, b], [], $"{Y} {B.Name}の内戦は膠着のまま終わった＝分断（{A.Name}が存続）");
                 foreach (double s in new[] { d1, d2 })
-                    C(EventForm.WhitePeace, [a, b], [s], $"{Y} {A.Name}×{B.Name} 白紙講和（戦勝点{s:+0.00;-0.00}）");
+                    C(EventForm.WhitePeace, [a, b], [s], $"{Y} {A.Name}×{B.Name} 白紙講和（戦勝点{s:+0.00;-0.00;0.00}）");
                 C(EventForm.IndependenceWon, [a, b], [], $"{Y} {A.Name}の独立が確定（{B.Name}が分離戦に敗北）");
-                C(EventForm.RevolutionWon, [a, b], [], $"{Y} {B.Name}の内戦は{A.Name}の勝利＝革命の成就（政体change・再統合）");
+                C(EventForm.RevolutionWon, [a, b], [], $"{Y} {B.Name}の内戦は{A.Name}の勝利＝革命の成就（政体の交代・再統合）");
                 C(EventForm.CivilWarCrushed, [a, b], [], $"{Y} {B.Name}が内戦を鎮定＝{A.Name}を再併合");
                 foreach (var captNames in new[] { new List<string>(), new List<string> { "甲", "乙" } })
                 {

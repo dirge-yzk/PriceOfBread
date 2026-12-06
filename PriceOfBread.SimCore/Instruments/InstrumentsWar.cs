@@ -10,7 +10,7 @@ public static partial class Instruments
     internal static bool WarIsJoin(int code) => code is 4 or 5 or 8;
 
     /// <summary>CanInvade の理由の文字列（World.cs の文字列そのまま）。添字＝件数の列。末尾の other は未知の文字列。</summary>
-    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "弱小国が標的", "既に従属", "従属関係", "奪う領土なし", "交戦中", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食(缶詰)が不足"];
+    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "標的が弱小国でない", "既に従属", "従属関係", "奪う領土なし", "交戦中", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食(缶詰)が不足"];
     internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "weak", "dependent", "suzerainOf", "noLand", "atWar", "maxDep", "will", "mil", "ship", "sea", "canned", "other"];
 
     /// <summary>影の評価の門の番号（0＝全て通った）。World.CanInvade の門の順。</summary>
@@ -278,9 +278,9 @@ public static partial class Instruments
             WarOkPair(acc.CurLand, acc.CurB, acc.CurNeed, newNeed, out bool nOk, out bool oOk);
             acc.SumNewNeed += newNeed; if (nOk) acc.NewOk++; if (oOk) acc.OldOk++; if (nOk && !oOk) acc.NewOnly++;
         }
-        if (tens > 0) { acc.TauPos++; if (reason == "弱小国が標的") acc.TauPosWeak++; double tau = System.Math.Min(1.0, tens / c.WarDeclareTension); acc.SumTau2 += tau * tau; }
+        if (tens > 0) { acc.TauPos++; if (reason == "標的が弱小国でない") acc.TauPosWeak++; double tau = System.Math.Min(1.0, tens / c.WarDeclareTension); acc.SumTau2 += tau * tau; }
         if (d.RankOf(target) != PowerRank.Minor) acc.TgtNonMinor++;
-        if (reason == "弱小国が標的")
+        if (reason == "標的が弱小国でない")
         {
             if (gw.ExpansionWill < gw.InvadeWillCost(target)) acc.CrossWeakWill++;   // InvadeWillCost〔履歴 InstrumentsWar.cs#8〕
             int gate = WarShadowGate(gw, d, c, great, target);

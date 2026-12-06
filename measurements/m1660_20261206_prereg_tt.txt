@@ -1,0 +1,39 @@
+(1660) c197tt 事前登録（恒等の線・テストプレイの T1〜T5・年表の文と数の書式）
+基準 origin/main 48996e560。署名 Claude Sonnet 5.5。
+
+[1] 恒等の線。予言＝世界の数の変化 0（成績表の行の違い 0・名乗り行の SOURCE-HASH を除く）。
+    変わるのは出来事の文・報告の文だけ。計算量は変えない。行は前へずらさない（置換は同じ行の中だけ）。
+
+[2] 変える物（名前・ファイル:行）と読み手
+ T1 Simulation.cs:1609 newName の ??=：空の製法名を発見の行の名（Catalog.Discoveries[pr.DiscoveryRow].Name）へ。
+    null にならない（旧も新も非 null を入れる＝:1617 の flags[g]|=1 の時は不変）。DiscoveryRow>=0 はこの枝の条件で保証。
+    読み手：:1619 の LogAdd だけ。
+ T2 書式 +0.00;-0.00 → +0.00;-0.00;0.00（3 か所）：EventRecord.cs:139・PlayHarness.cs:373・:906。EventRecordTests.cs:78 の期待値。
+    .NET 10 での実測（probe）：-0.001／-0.0／-0.004 は旧書式で -+0.00、F2 と 0.00 は -0.00。
+    3 節の +0.00;-0.00;0.00 は -0.001・-0.0・±0.004 が 0.00、0.005 が +0.01、-0.005 が -0.01。1 節だけでは直らない。
+    scripts/instruments/c191ev/spec_ev.py は過去の変換台本（読み手でない）。
+ T3 World.cs:1795 reason 弱小国が標的 → 標的が弱小国でない。InstrumentsWar.cs:13・:281・:283、WarInstrumentTests.cs の 5 か所、
+    scripts/instruments/c97ws/mutate.py（過去の突然変異の台本・触れない）。
+    WarReasons は文字列を番号へ引く（InstrumentsWar.cs:249）＝書く表は番号のまま＝計器の表は変わらない。reason の文字列を書く表は無い（grep 済み）。
+ T4 EventRecord.cs:141 政体change → 政体の交代、EventRecordTests.cs:80。
+ T5 PlayFacts.cs:89・:97 の戦力の指数 N0 → F2（6 項×2 か所）。
+    読み手：Tests.Ui/PlayHarnessTests.cs に戦力の指数の固定は無い（grep 済み）。
+ SaveGame・POB_COEF・係数：触れない。
+
+ 他の線との重なり：rc は Military.cs・Coefficients.p08・MilitaryTests、ds は MultiNationSim.cs・Disc 系の試験、
+ tt は上記の行だけ。WriterRatchetTests・Coefficients.cs・Instruments.cs は触れない。重なり 0。
+
+[3] 足す試験（PriceOfBread.Tests/TestplayTextTests.cs）と突然変異
+ T1_空の名の工場が上回る文は新製法の名を持つ ← μ1：:1609 の直しを外す（??= pr.RecipeName に戻す）で赤。
+ T2_符号つきの書式は丸めて零の値に符号を付けない（6 値）← μ2：PlayHarness.cs の 2 か所のうち 1 か所だけ旧書式へ戻す／EventRecord.cs:139 を旧へ戻す。どちらも赤。
+ T3_侵略の拒否の理由の文は条件と合う ← μ3：World.cs:1795 を旧文へ。赤。
+ T4_革命の文は政体の交代 ← μ4：EventRecord.cs:141 を旧文へ。赤。
+ 固定を直す：EventRecordTests.cs:78・:80、WarInstrumentTests.cs の文字列（★(743) の文字列の追随）。
+ ソースを走査する番人（㉘）：文字列の変更だけで、件数・許可表は変わらない。書き換える件数の予言＝0。
+ Tests.Ui/FmtTests.cs は触れない。そこが赤なら止めて報告。
+ 浮動小数の順序が変わる箇所：無し（書式だけ）。旧と新の比較の食い違い 0。
+
+[4] 合流の腕 Z 宣言：--tests-delta は +新しい試験の本数（Fact 3＋Theory 6＝9 ケース・クラス 1）。計器と表は変わらない（--added-tables なし・--grown-ok なし）。
+    素の 5 種・計器つき 10 種は m1657 と名乗り行を除いて全行一致の予言。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。自前の ident は回さない。
