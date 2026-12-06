@@ -1,0 +1,7 @@
+失敗 PriceOfBread.Tests.CreditTests.不満度と景気後退と財政の不足と期待デフレでは信頼も与信も動かない
+失敗 PriceOfBread.Tests.CreditTests.与信の実効の上限は取り付けで縮まず最後の貸し手は過熱だけで立つ
+成功 PriceOfBread.Tests.CreditTests.信用の旬次は目標が動かない盤面で日次をh回まわした信頼と一致する
+成功 PriceOfBread.Tests.CreditTests.過熱の脆さと国債の評価損では信頼の目標が今どおり下がる
+成功 PriceOfBread.Tests.PolicyPoliticsTests.銀行の信頼は満足度も大衆の不満度も読まない
+成功 PriceOfBread.Tests.SatReadersToDiscontentTests.T7_信任はD平均にも満足にも従わない_旗0と旗1で同じ
+成功 PriceOfBread.Tests.SatReadersToDiscontentTests.T8_満足は低いがRがs以下ならDと不穏が0_旧の式なら不穏が正

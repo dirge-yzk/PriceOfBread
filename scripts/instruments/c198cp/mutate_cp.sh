@@ -34,7 +34,7 @@ run() {  # $1=名
     echo "$1 ビルドの失敗" >> "$OUT/mutation_table.txt"; return
   fi
   dotnet test "$TREE/PriceOfBread.Tests/PriceOfBread.Tests.csproj" -c Release --artifacts-path "$ART" --no-build --filter "$FILTER" --logger "console;verbosity=normal" > "$OUT/mutation_$1.raw.txt" 2>&1
-  grep -E '^\s+(Passed|Failed) ' "$OUT/mutation_$1.raw.txt" | sed -E 's/^\s+//; s/ \[[^]]*\]$//' | sort > "$OUT/mutation_$1.txt"
+  grep -E '^\s+(Passed|Failed|成功|失敗) ' "$OUT/mutation_$1.raw.txt" | sed -E 's/^\s+//; s/ \[[^]]*\]$//' | sort > "$OUT/mutation_$1.txt"
   { echo "== $1"; cat "$OUT/mutation_$1.txt"; } >> "$OUT/mutation_table.txt"
 }
 : > "$OUT/mutation_table.txt"
