@@ -1,0 +1,50 @@
+mutant	test	outcome
+none	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Passed
+none	T5_器は戦時の借入の段を含む	Passed
+none	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+none	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+none	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Passed
+none	T2_器が大きい国は今と同じ割合の目標に届く	Passed
+none	T1_器が小さい国は戦時でも器を超えて兵を取らない	Passed
+m0	T1_器が小さい国は戦時でも器を超えて兵を取らない	Failed
+m0	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Passed
+m0	T5_器は戦時の借入の段を含む	Failed
+m0	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+m0	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+m0	T2_器が大きい国は今と同じ割合の目標に届く	Passed
+m0	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Failed
+m1	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Failed
+m1	T1_器が小さい国は戦時でも器を超えて兵を取らない	Failed
+m1	T5_器は戦時の借入の段を含む	Failed
+m1	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Passed
+m1	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+m1	T2_器が大きい国は今と同じ割合の目標に届く	Passed
+m1	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+m2	T2_器が大きい国は今と同じ割合の目標に届く	Passed
+m2	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+m2	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Failed
+m2	T1_器が小さい国は戦時でも器を超えて兵を取らない	Passed
+m2	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Passed
+m2	T5_器は戦時の借入の段を含む	Passed
+m2	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+m3	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Passed
+m3	T5_器は戦時の借入の段を含む	Failed
+m3	T1_器が小さい国は戦時でも器を超えて兵を取らない	Passed
+m3	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+m3	T2_器が大きい国は今と同じ割合の目標に届く	Passed
+m3	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Passed
+m3	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+m4	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+m4	T5_器は戦時の借入の段を含む	Passed
+m4	T1_器が小さい国は戦時でも器を超えて兵を取らない	Passed
+m4	T2_器が大きい国は今と同じ割合の目標に届く	Failed
+m4	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+m4	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Passed
+m4	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Passed
+m5	T3_州の席も同じ口で器から決まり器を超える州から兵が動く	Passed
+m5	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: False, law: Universal)	Passed
+m5	T4_平時と志願の法の戦時は旗で兵も席も変わらない(atWar: True, law: Volunteer)	Passed
+m5	T2_器が大きい国は今と同じ割合の目標に届く	Passed
+m5	T5_器は戦時の借入の段を含む	Passed
+m5	T1_器が小さい国は戦時でも器を超えて兵を取らない	Passed
+m5	I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ	Failed
