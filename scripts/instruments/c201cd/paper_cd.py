@@ -48,6 +48,14 @@ def main():
     n = {1: 0, 2: 0}
     actual = {1: [], 2: []}
     src = {'lawF1_univ': 0, 'lawF25_univ': 0}
+    # [P5]（反証役の中 2 の記録）：総動員でない戦時で、(a) の形で器が止めない行（目標＝0.12×母数の側）の数と、その行の実際の 兵÷人口
+    p5n = {1: 0, 2: 0}
+    p5free = {1: 0, 2: 0}
+    p5act = {1: [], 2: []}
+    # [P6]（反証役の低 4 の記録）：戦時に徴兵の法を皆兵（段 2）へ上げた件数（総動員の四半期かどうかで分ける）と、その前後の闘争度
+    p6 = {'mob': 0, 'nomob': 0}
+    p6dmil = []
+    p6ddis = []
     mx = {}
     prus10 = 0.0
     wars = civil = 0
@@ -102,6 +110,28 @@ def main():
                 share[k][law].append(t / pop)
                 if econ < fr[k] * man:
                     bind[k][law] += 1
+            if not mob:
+                p5n[law] += 1
+                if not (econ < FMAX * man):
+                    p5free[law] += 1
+                    if sold is not None:
+                        p5act[law].append(sold / pop)
+        mobq = {(r['quarter'], r['nation']) for r in ct if r['mobilizedFlag'] == '1'}
+        dc = {(r['quarter'], r['nation']): r for r in (rd(os.path.join(d, 'dcont_s%d.tsv' % s)) or [])}
+        for r in rd(os.path.join(d, 'lawstep_s%d.tsv' % s)) or []:
+            if r['axis'] != 'ConscriptionLaw' or r['toStage'] != '2' or r['fromStage'] == '2' or r['atWarFlag'] != '1':
+                continue
+            p6['mob' if (r['quarter'], r['nation']) in mobq else 'nomob'] += 1
+            q0 = r['quarter']
+            q4 = str(int(q0) + 4)
+            a0, a4 = dc.get((q0, r['nation'])), dc.get((q4, r['nation']))
+            if a0 and a4:
+                m0, m4 = fl(a0['militancyMeanShare']), fl(a4['militancyMeanShare'])
+                d0, d4 = fl(a0['discontentMeanShare']), fl(a4['discontentMeanShare'])
+                if m0 is not None and m4 is not None:
+                    p6dmil.append(m4 - m0)
+                if d0 is not None and d4 is not None:
+                    p6ddis.append(d4 - d0)
         w = rd(os.path.join(d, 'wars_s%d.tsv' % s)) or []
         wars += len(w)
         for r in w:
@@ -119,6 +149,10 @@ def main():
     print('[P2] 実際の 兵÷人口 の中央（戦時・この生）：選抜 %.4f%%・皆兵 %.4f%%' % (100 * med(actual[1]), 100 * med(actual[2])))
     print('[P3] 兵÷人口の最大（全期間・人口 10 千以上）：' + '・'.join('%s %.4f' % (k, mx[k]) for k in POWERS if k in mx) + '／プロイセン 1910 年代 %.4f%%' % (100 * prus10))
     print('[P4] 戦争 %d 本（内戦 %d）・戦死の和 %.0f 千人' % (wars, civil, dead))
+    print('[P5] 総動員でない戦時（選抜 %d・皆兵 %d 行）で (a) の器が止めない割合：選抜 %.4f・皆兵 %.4f ／ その行の実際の 兵÷人口 の中央：選抜 %.4f%%・皆兵 %.4f%%' % (
+        p5n[1], p5n[2], p5free[1] / max(1, p5n[1]), p5free[2] / max(1, p5n[2]), 100 * med(p5act[1]), 100 * med(p5act[2])))
+    print('[P6] 戦時に徴兵の法を皆兵へ上げた件数：総動員の四半期 %d・それ以外 %d ／ 4 四半期後の差の中央（dcont）：闘争度 %+.5f・不満度 %+.5f（組 %d）' % (
+        p6['mob'], p6['nomob'], med(p6dmil), med(p6ddis), len(p6dmil)))
 
 
 if __name__ == '__main__':
