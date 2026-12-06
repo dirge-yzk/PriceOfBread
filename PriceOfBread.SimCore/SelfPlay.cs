@@ -396,10 +396,10 @@ public sealed class UtilityAgent : INationAgent
 
     private static Stance ChooseStance(World w) => ChooseStance(w, out _);
 
-    /// <summary>AI の不穏。旗 SatReadersToDiscontent 1＝大衆の層の不満度の平均 D̄（Politics.AvgMassDiscontent）／旗 0＝max(0, 0.62−満足度)。
+    /// <summary>AI の不穏＝大衆の層の不満度の平均 D̄（Politics.AvgMassDiscontent）。
     /// ChooseStance と社会保障の床の 2 か所が同じ関数を呼ぶ。</summary>
     internal static double UnrestOf(World w, double sat)
-        => w.Coef.SatReadersToDiscontent > 0 ? Politics.AvgMassDiscontent(w) : Math.Max(0, UnrestSatisfactionThreshold - sat);
+        => Politics.AvgMassDiscontent(w);
 
     internal static Stance ChooseStance(World w, out StanceBreakdown bd)
     {

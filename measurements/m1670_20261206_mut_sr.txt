@@ -1,0 +1,23 @@
+(1670) c199sr 突然変異の結果（scripts/instruments/c199sr/mut_sr.sh・木＝c199sr の HEAD 657fc8668・絞った 5 クラス 34 本）
+期待：M1・M2・M3・M4 赤／M2b（名簿の行を抜いた木で書き戻す）は緑＝名簿の行を抜く変異は走査が名を持たないため見えない（予言どおり）
+M1 失敗!   -失敗:     7、合格:    27、スキップ:     0、�
+M2 失敗!   -失敗:     1、合格:    33、スキップ:     0、�
+M2b 成功!   -失敗:     0、合格:    34、スキップ:     0、�
+M3 失敗!   -失敗:     1、合格:    33、スキップ:     0、�
+M4 失敗!   -失敗:     2、合格:    32、スキップ:     0、�
+-- M1 の赤
+  失敗 PriceOfBread.Tests.SatReadersToDiscontentTests.T2a_参加が闘争度に依らない [269 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T3_作った組は同じStepの中で見えないと読まれない [172 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.計器_facfloor2は同じ盤面で3つの足切りと強さの頭数を数える [130 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T2_全ての不満度を百万分の一にすると旗1では勢力ができない [109 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T1_国の1パーセント未満でも州の人口の1パーセント以上の組は旗1で勢力�
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T5_旗1では不満度を半分にしても強さが変わらず_闘争度を半分にすると4�
+  失敗 PriceOfBread.Tests.DiscontentReaderTests.参加の頭数は不満度の高いPOPと低いPOPで連続に分かれ_闘争度は読まない [1
+-- M2 の赤
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [517 ms]
+-- M3 の赤
+  失敗 PriceOfBread.Tests.SatReadersToDiscontentTests.T2b_思想の更新が闘争度に依らない [257 ms]
+-- M4 の赤
+  失敗 PriceOfBread.Tests.SatReadersToDiscontentTests.T6_AIの不穏は満足が同じでDが違う2国でD平均に比例する [250 ms]
+  失敗 PriceOfBread.Tests.SatReadersToDiscontentTests.T8_満足は低いがRがs以下ならDと不穏が0_旧の式なら不穏が正 [121 ms]
+-- 初回の実行で名簿の正規表現に制御文字が入っていて M2 が緑になった（直して取り直した・657fc8668）

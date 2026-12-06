@@ -30,7 +30,6 @@ public static partial class Instruments
     {
         var c = w.Coef;
         var (coord, gap) = FactionSnapshot.MembershipContext(w);   // 不満度 D の文脈（組の回りと同じ値）
-        bool dOnly = c.SatReadersToDiscontent > 0;   // エンジンの参加の規則（旗 1＝D・旗 0＝max(D, 闘争度)）
         var cells = new Dictionary<(int Region, int Bloc, int Ideo), Facfloor2Cell>();
         var regionPop = new Dictionary<int, double>();
         double popK = 0, part = 0, target = 0, minRegion = double.PositiveInfinity;
@@ -58,7 +57,7 @@ public static partial class Instruments
                 popK += n;
                 double d = FactionSnapshot.DiscontentOf(w, p, coord, gap);
                 double m = p.Militancy;
-                double eng = dOnly ? d : Math.Max(d, m);
+                double eng = d;
                 double v = Math.Clamp(InterestGroups.FranchiseVoice(p, w.Suffrage, c), 0.0, 1.0);
                 double cons = Math.Clamp(p.Consciousness, 0.0, 1.0);
                 double tgt = n * Math.Max(0.0, d) * (1.0 - v) * (1.0 - cons);

@@ -6,8 +6,8 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// ★(431) 線 dq（不満度の二量分離・00-DISC の続き）の番人。機構と不変条件だけ（創発の主張＝狙いの数字は成績表と計器が見る）。事前登録 measurements/dq_20261019_prereg.txt [6]。
 /// 2026-10-19 に点火（旗 DiscontentSplit は焼き込んで削除）。新しい既定の主張：
-/// ①不満度の本体 DiscontentRaw はクランプしない（負の生活の失望が負のまま）・Discontent はそれを [0,1] に切る。
-/// ②Step の内訳：生活の項は闘争度の目標に入らない（Pop.MilLiving の欄は (551) で削除）・MilVoice＝DiscontentRaw−生活の項（手計算）・闘争度は生活の失望の符号と大きさに依らない。
+/// ①不満度 Discontent は [0,1] に切る（負の生活の失望は 0・正は 0.8×落差）。(1670) で DiscontentRaw（クランプしない本体）は旗ごと消えた。
+/// ②Step の内訳：生活の項は闘争度の目標に入らない（Pop.MilLiving の欄は (551) で削除）・MilVoice＝法の項の手計算（0.25×min(意識,識字)×(1−発言権)×4 軸の距離÷2）・闘争度は生活の失望の符号と大きさに依らない。
 /// ③好景気の負の失望が飢餓の怒りを打ち消さない。④思想の更新の入力が max(不満度, 闘争度)（不満度の大きい POP は闘争度をその値に置いた世界と同じシェア・更新の前の理想点で測る・不満度が上がれば闘争度が同じでもシェアが動く）。
 /// ⑤計算量の台帳：思想の更新の分が載る。
 /// 期待値はテストの側の手計算のリテラル（WantWeight＝0.8・落差 0.25 など）で、本体と同じ式から作らない。
@@ -37,39 +37,42 @@ public class DiscontentSplitTests
     }
 
     [Fact]
-    public void 不満度の本体は負の生活の失望を切らず_不満度はそれを0へ切る()
+    public void 不満度は負の生活の失望を0へ切り正の失望は0_8倍で返す()
     {
-        var w = Board(drop: -0.25);   // 参照点 0.25 ＜ 満足度 0.5＝成長期＝生活の失望は −0.25
-        var c = w.Coef;
-        var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-        int n = 0;
-        foreach (var p in ActivePops(w))
+        foreach (var (drop, expect) in new[] { (-0.25, 0.0), (0.25, 0.2) })   // 参照点＜満足度（成長期）は 0・参照点＞満足度は手計算 0.8×0.25
         {
-            n++;
-            Assert.Equal(-0.2, Politics.DiscontentRaw(w, c, p, 0.0), 12);   // 手計算＝0.8×(−0.25)（意識 0＝法の項 0）
-            Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));       // 不満度は [0,1] に切る
+            var w = Board(drop);
+            var c = w.Coef;
+            var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+            int n = 0;
+            foreach (var p in ActivePops(w))
+            {
+                n++;
+                Assert.Equal(expect, Politics.Discontent(w, c, p, coord, 0), 12);
+            }
+            Assert.True(n > 50, $"比べた POP が少ない {n}");
         }
-        Assert.True(n > 50, $"比べた POP が少ない {n}");
     }
 
     [Fact]
-    public void Stepの内訳は生活の項が0で法の項が不満度の本体から生活の項を引いた値に等しい()
+    public void Stepの内訳は生活の項が0で法の項が手計算の政治の項に等しい()
     {
         // 意識を高くして法の項も立てる（正の落差と負の落差の両方の盤面）。別々に作った2つの同一の盤面の一方を Step して内訳を取り、
-        // もう一方で更新前に DiscontentRaw を取る（4 軸の距離÷2 はテストの側の手計算）。MilVoice＝DiscontentRaw−0.8×落差（手計算のリテラル）。
+        // もう一方で更新前に法の項を手計算する（4 軸の距離÷2・0.25×min(意識,識字)×(1−発言権) はテストの側の書き方）。MilVoice＝その値（生活の項 0.8×落差は目標に入らない＝落差に依らない）。
         foreach (double drop in new[] { 0.25, -0.25 })
         {
             World Make() { var w = Board(drop); foreach (var p in ActivePops(w)) { p.Consciousness = 0.9; p.Literacy = 0.9; } return w; }
             var wa = Make(); var wb = Make();
             var coord = PoliticalQuantities.DriftedPolityCoord(wa.Polity, wa.Suffrage, wa.Coef);
-            var raw = ActivePops(wa).Select(p => Politics.DiscontentRaw(wa, wa.Coef, p, Math.Sqrt(Distance2(p, coord)) / 2.0)).ToList();
+            Assert.Equal(0.25, wa.Coef.PoliticalDistanceWeight);   // 手計算のリテラルの前提
+            var raw = ActivePops(wa).Select(p => 0.25 * Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(wa, wa.Coef, p)) * (Math.Sqrt(Distance2(p, coord)) / 2.0)).ToList();
             Politics.Step(wb, wb.Coef);
             var pops = ActivePops(wb).ToList();
             Assert.Equal(raw.Count, pops.Count);
             int voiced = 0;
             for (int i = 0; i < pops.Count; i++)
             {
-                Assert.Equal(raw[i] - 0.8 * drop, pops[i].MilVoice, 12);               // 法の項＝不満度の本体−生活の項（WantWeight×落差の手計算）
+                Assert.Equal(raw[i], pops[i].MilVoice, 12);                            // 法の項の手計算（生活の項は入らない＝落差 ±0.25 で同じ）
                 if (pops[i].MilVoice > 0) voiced++;
             }
             Assert.True(pops.Count > 50, $"比べた POP が少ない {pops.Count}");
@@ -150,14 +153,12 @@ public class DiscontentSplitTests
         // 意識・識字を 0.9 にして法の項（理想点に依る）を立てる。世界 X で更新の前に参加の述語と同じ呼び（DiscontentOf）で POP ごとの不満度 d を取り、
         // 同じ盤面 R の闘争度を max(d, 闘争度) に置く。更新後のシェアがビット一致なら、思想の入力は更新の前の理想点で測っている
         // （BaseWeights が r＝IdeologyShares を 0 クリアして上書きした後で読むと理想点が途中の値になり、一致しない）。
-        // (1398) c149sd：既定（旗 SatReadersToDiscontent 1）の不満度は法の項（理想点）を読まない＝既定では全ての POP の d が生活の項 0.4 だけ（理想点に依らない）で、
-        //   闘争度を変えた R とシェアがビット一致（思想は D だけを読む）。理想点の時点の番人は旧の経路（旗 0・焼き込みまで残る枝）の対照として残す（㉜ の改め）。
-        foreach (double flag in new[] { 1.0, 0.0 })
+        // (1398) c149sd：不満度は法の項（理想点）を読まない＝全ての POP の d が生活の項 0.4 だけ（理想点に依らない）で、
+        //   闘争度を変えた R とシェアがビット一致（思想は D だけを読む）。(1670) 旗 0（理想点の時点の対照）は旗ごと消えた。
         {
             World Make()
             {
                 var w = Board(drop: 0.5, militancy: 0.1);
-                w.Coef.SatReadersToDiscontent = flag;
                 foreach (var r in w.Regions) foreach (var p in r.Pops) { p.Consciousness = 0.9; p.Literacy = 0.9; }
                 return w;
             }
@@ -174,11 +175,11 @@ public class DiscontentSplitTests
                 if (Math.Abs(d - 0.8 * 0.5) <= 1e-12) livingOnly++;
                 pr[i].Militancy = Math.Max(d, px[i].Militancy);
             }
-            if (flag > 0) Assert.Equal(px.Count, livingOnly);   // 既定：法の項なし（全ての POP が生活の項だけ）
-            else Assert.True(lawVoiced > 50, $"法の項が立った POP が少ない {lawVoiced}＝この番人は理想点を見ていない");
+            Assert.Equal(px.Count, livingOnly);   // 法の項なし（全ての POP が生活の項だけ）
+            Assert.Equal(0, lawVoiced);
             Ideologies.UpdateShares(wX); Ideologies.UpdateShares(wR);
             for (int i = 0; i < px.Count; i++)
-                Assert.True(px[i].IdeologyShares.SequenceEqual(pr[i].IdeologyShares), $"旗 {flag}：POP {i} のシェアが違う");
+                Assert.True(px[i].IdeologyShares.SequenceEqual(pr[i].IdeologyShares), $"POP {i} のシェアが違う");
         }
     }
 

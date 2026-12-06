@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1670) 注：旗 SatReadersToDiscontent は焼き込んで消えた（SatReadersToDiscontentTests のクラスは旗なしで残る）。
 # (1435) c154sd ㉜ の改めの絞った試験（旗 1 の木・腕 B の前）：差分で変えた名（FactionFloorByRegion・FactionStrengthByMilitancy・SatReadersToDiscontent・FightHeads・
 #   FactionStrength・MinSizeFraction・AvgMilitancy・ComputeClusters・PrdsCount・facfloor2_s）を Tests/ で grep して当たったクラス＋㉘ の束＋㊴ の計器の束＋FullLength＋Tests.Ui の 3 クラス＋savetest・leakhunt。
 #   bash narrow.sh <作業フォルダ（D:/…）> <名>   結果は <作業フォルダ>/narrow_<名>.txt

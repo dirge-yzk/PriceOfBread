@@ -15,7 +15,6 @@ NonElectiveSeatsEmpty	1	旗	105	107	7451d1eee (1099)
 ParliamentSeatsWithoutGap	1	旗	108	110	279c5d10c (1118)
 CornLawImportPenalty	1	重み	-	-	-
 DiscontentLawGap	0	器	-	-	-
-SatReadersToDiscontent	1	旗	154	156	9548b54ff (1435)
 FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)
 FactionStrengthByMilitancy	1	旗	154	156	9548b54ff (1435)
 SuffrageConcession	1	重み	-	-	-

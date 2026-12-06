@@ -101,7 +101,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double WantWeight = 0.8;                   // 不満(1-充足)の闘争度寄与（満たされた階級は穏健＝改革派）
     public double PoliticalDistanceWeight = 0.25;     // 政治の空間モデル：意識×dist(POPの理想点, 現政体座標) の闘争度寄与（旧 VoiceWeight＝参政権ギャップの一般化＝4軸全体の乖離）
     public double DiscontentLawGap = 0.0;   // 0＝不満度の距離を政体座標との距離で測る・0 超＝法の隔たり（PolicyPreferences.LawGap）で測る
-    public double SatReadersToDiscontent = 1.0;   // 1＝不満度 D＝Clamp01(WantWeight×Pos(R−s))で声の項を抜き、参加と思想は D だけを読む・0＝声の項を含む式
     public double FactionFloorByRegion = 1.0;   // 0＝勢力の足切り MinSizeFraction×国の人口・1＝MinSizeFraction×組の州の人口
     public double FactionStrengthByMilitancy = 1.0;   // 0＝強さ Size×AvgMilitancy×結束×声の無さ・1＝FightHeads〔Σ N M〕×AvgMilitancy〔Σ N M²÷Σ N M〕×結束×声の無さ
     public double FiscalStressBufferMonths = 5.0;     // 国庫の緩衝の月数（利払い＋行政＋軍の請求×これ）
