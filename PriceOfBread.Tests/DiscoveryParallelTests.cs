@@ -178,7 +178,7 @@ public class DiscoveryParallelTests
             Assert.Same(wa.Discovered, returned.Discovered);
             Assert.Same(wc.Discovered, colony.Discovered);
             Assert.Null(DiscoveredFollowsOwnerTests.StaleReaders(sim));
-            foreach (int mode in new[] { 1, 2 })
+            foreach (int mode in Enumerable.Range(1, 2))   // 口 1・2
             {
                 var (seen, par) = Dispatch(sim, mode);
                 Assert.True(par == 1, $"口 {mode}：並列の数えが {par}（1 でない）");
