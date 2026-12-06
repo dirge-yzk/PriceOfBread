@@ -652,7 +652,6 @@ public sealed class Region
     public bool NationHasPort;
     public double CrimeRate;
     public double PriceLevel = 1.0;
-    public double LocalPriceMultiplier = 1.0;
     public double WagePremium = 1.0;
     public Share FarmRentCap = new Share(1.0);
     public double CrowdingPremium = 0;

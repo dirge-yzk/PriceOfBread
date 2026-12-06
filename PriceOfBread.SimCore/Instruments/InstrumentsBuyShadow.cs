@@ -37,7 +37,7 @@ public static partial class Instruments
     /// <summary>単位費用の 3 項（州の名目・為替を掛ける前）：自己費用（品位の前）・品位の分・投入。和＝MineralSelfCost＋InputCostPerUnit。エンジンの関数を呼ばない。</summary>
     internal static (double Self, double Grade, double Inputs) BsCostParts(Producer s, Region r, Coefficients c, World? w)
     {
-        double own = s.MarginalCost * (w?.CostPriceLevel ?? 1.0) * r.LocalPriceMultiplier;
+        double own = s.MarginalCost * (w?.CostPriceLevel ?? 1.0);
         double grade = 0.0;
         if (c.MineralCostFollowsGrade > 0 && s.IsRgo && Catalog.IsMineral(s.GoodId))
         {

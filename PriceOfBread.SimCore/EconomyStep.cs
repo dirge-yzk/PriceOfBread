@@ -2662,7 +2662,7 @@ public static class EconomyStep
     /// </summary>
     internal static double MineralSelfCost(Producer s, Region region, Coefficients coef, World? world)
     {
-        double own = s.MarginalCost * (world?.CostPriceLevel ?? 1.0) * region.LocalPriceMultiplier;   // ①参照価格の単位→州の名目（自己費用の物価水準）
+        double own = s.MarginalCost * (world?.CostPriceLevel ?? 1.0);   // ①参照価格の単位→名目（自己費用の物価水準・(1668) 州の乗数を消した）
         if (!(coef.MineralCostFollowsGrade > 0) || !s.IsRgo || !Catalog.IsMineral(s.GoodId)) return own;
         double gm = region.MineralGradeFactor;
         if (!(gm > Eps)) return own;   // 否定形＝NaN/非正の倍率は割らない側へ倒す（Clamp は NaN を消さない）

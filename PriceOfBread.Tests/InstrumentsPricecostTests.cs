@@ -102,14 +102,14 @@ public class InstrumentsPricecostTests
         var p = new Producer { GoodId = Catalog.CoalId, IsRgo = true, BuysLabor = true, Capacity = 10, LastInputFill = 1, Output = 5, MarginalCost = 0.4, ElecFill = 0.6,
             Inputs = [new Input(Catalog.LaborId, 0.5), new Input(Catalog.IronId, 0.1)] };
         Assert.True(Catalog.IsMineral(p.GoodId), "盤面の前提：鉱物の財");
-        var r = Reg("a", p); r.MineralGradeFactor = 0.8; r.LocalPriceMultiplier = 1.3;
+        var r = Reg("a", p); r.MineralGradeFactor = 0.8;
         r.Markets[Catalog.LaborId].Price = 0.9; r.Markets[Catalog.IronId].Price = 2.5; r.Markets[Catalog.CoalId].Price = 3.0;
         var w = Wd(c, r); w.CostPriceLevel = 1.6;
         EconomyStep.SupplyTargetAt(p, r, c, w, false, 1.0, out _, out double mcEngine, out _);
         double mc = Instruments.PcUnitCost(p, r, w, c, out double self, out double labor, out _);
         Near(mcEngine, mc, 1e-12, "単位費用（エンジンの mc の出口）");
-        // 手の計算：自己＝0.4×1.6×1.3÷0.8・労働＝0.9×0.5×(1−0.4×0.6)
-        Near(0.4 * 1.6 * 1.3 / 0.8, self, 1e-12, "自己の分（品位と州の倍）");
+        // 手の計算：自己＝0.4×1.6÷0.8・労働＝0.9×0.5×(1−0.4×0.6)
+        Near(0.4 * 1.6 / 0.8, self, 1e-12, "自己の分（品位）");
         Near(0.9 * 0.5 * (1 - c.ElecLaborSave * 0.6), labor, 1e-12, "労働の分（省人）");
     }
 

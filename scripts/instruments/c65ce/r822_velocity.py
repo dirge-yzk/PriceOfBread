@@ -1,6 +1,7 @@
 """(822) 記録（門ではない・事前登録の後に足した）：凍結の窓 W_in の〈お金の回り〉＝四半期の市場の所得の側 inMarket÷州の貯蓄 savings の中央と、
 同じ持ち主・同じ種・同じ年の植民地格で床に当たり凍っていない州の中央を並べる。お金が抜けて凍ったのか（貯蓄が痩せる）・お金が有るのに回らないのか（貯蓄が残り回りが 0）を分ける。
 使い方: python -I r822_velocity.py <cearn の生> <zero_all.tsv> <出力.tsv>"""
+# (1668) 以後の生の cearn_s には列 localPriceMultiplier・localPriceAtFloorFlag が無い（州の物価の乗数を消した）＝この台本は (822) の時点の生だけを読む。
 import sys, os, statistics, collections
 def fl(x):
     try: return float(x)

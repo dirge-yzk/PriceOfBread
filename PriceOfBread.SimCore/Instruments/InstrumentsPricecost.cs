@@ -148,7 +148,7 @@ public static partial class Instruments
     /// <summary>単位費用（州の名目）＝自己費用（MarginalCost×費用の物価×州の倍・鉱物の RGO は品位で割る）＋Σ 投入の州の値×有効な量。3 つの分＝自己・労働の財の投入・他の投入。</summary>
     internal static double PcUnitCost(Producer s, Region r, World? w, Coefficients c, out double self, out double labor, out double input)
     {
-        self = s.MarginalCost * (w?.CostPriceLevel ?? 1.0) * r.LocalPriceMultiplier;
+        self = s.MarginalCost * (w?.CostPriceLevel ?? 1.0);
         if (c.MineralCostFollowsGrade > 0 && s.IsRgo && Catalog.IsMineral(s.GoodId) && r.MineralGradeFactor > 1e-9) self /= r.MineralGradeFactor;
         labor = 0; input = 0;
         foreach (var inp in s.Inputs)

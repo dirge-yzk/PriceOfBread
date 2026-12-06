@@ -57,7 +57,7 @@ public class MineCapInstrumentTests
                     if (!p.IsRgo || !Catalog.IsMineral(p.GoodId) || p.GoodId >= r.Markets.Length) continue;
                     var m = list[k++];
                     Assert.Equal(p.GoodId, m.Good);
-                    double mc = p.MarginalCost * w.CostPriceLevel * r.LocalPriceMultiplier;
+                    double mc = p.MarginalCost * w.CostPriceLevel;
                     if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGradeFactor > 1e-9) mc /= r.MineralGradeFactor;
                     foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
                     double price = r.Markets[p.GoodId].Price;

@@ -8,7 +8,8 @@ MUT = [
     ('M1', 'Instruments.cs', 'CearnSav(p, kind, delta);', '/* M1 */'),
     ('M2', 'InstrumentsCearn.cs', 'a.Flow[(int)CearnCol.OutMarket] += earned - delta;', 'a.Flow[(int)CearnCol.OutMarket] += 0;'),
     ('M3', 'InstrumentsCearn.cs', "cat == TreasuryCat.Tax ? CearnCol.OutTax : cat == TreasuryCat.Borrow ? CearnCol.OutBond", "cat == TreasuryCat.Tax ? CearnCol.OutBond : cat == TreasuryCat.Borrow ? CearnCol.OutTax"),
-    ('M4', 'InstrumentsCearn.cs', 'int atFloor = lpm <= c.RegionalPriceLevelMin + 1e-9 ? 1 : 0;', 'int atFloor = lpm > c.RegionalPriceLevelMin + 1e-9 ? 1 : 0;'),
+    # (1668) M4 は退いた＝列 localPriceAtFloorFlag と州の物価の乗数を消した（元の行は無い）。
+    # ('M4', 'InstrumentsCearn.cs', 'int atFloor = lpm <= c.RegionalPriceLevelMin + 1e-9 ? 1 : 0;', 'int atFloor = lpm > c.RegionalPriceLevelMin + 1e-9 ? 1 : 0;'),
     ('M5', 'InstrumentsCearn.cs', 'foreach (var r in w.Regions)\n        {\n            var a = CearnAccs.GetValue(r, _ => new CearnAcc());\n            bool fresh',
            'for (int ri = 0; ri < w.Regions.Count; ri++)\n        {\n            var r = w.Regions[ri]; var a = CearnAccs.GetValue(w.Regions[(ri + 1) % w.Regions.Count], _ => new CearnAcc());\n            bool fresh'),
     ('M6', 'InstrumentsCearn.cs', 'fileName == "Fiscal.cs" ? CearnCol.OutDues : fileName == "Colonial.cs" ? CearnCol.OutColonialRent', 'fileName == "Fiscal.cs" ? CearnCol.OutColonialRent : fileName == "Colonial.cs" ? CearnCol.OutDues'),

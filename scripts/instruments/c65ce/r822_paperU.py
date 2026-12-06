@@ -1,6 +1,7 @@
 """(822) 記録（門ではない）：形 U の紙の予言＝人頭税の請求に物差しを掛けたら請求がいくつ倍になるか（請求の重みの平均）。
 物差し A＝costPriceLevel×localPriceMultiplier（事前登録の素案の物差し）・B＝regionPriceLevel（記録として並べる）。格ごと（本国格＝Core と Integrated・植民地格）・凍結の行（frozenFlag＝1）は別。
 使い方: python -I r822_paperU.py <cearn の生> <出力.tsv>"""
+# (1668) 以後の生の cearn_s には列 localPriceMultiplier・localPriceAtFloorFlag が無い（州の物価の乗数を消した）＝この台本は (822) の時点の生だけを読む。
 import sys, os, collections
 def fl(x):
     try: return float(x)

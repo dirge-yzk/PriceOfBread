@@ -74,46 +74,12 @@ public class IvfInitialValuesTests
 
     // ---------------------------------------------------------------- F1：国平均から植民地を外す
 
-    /// <summary>植民地の格の州を持つ英の世界（開幕の多国の世界＝本土 5 州＋植民地）。旗は国の係数に直に差す（UpdateRegionalPriceLevels は呼ぶ時点の World.Coef を読む）。</summary>
+    /// <summary>植民地の格の州を持つ英の世界（開幕の多国の世界＝本土 5 州＋植民地）。旗は国の係数に直に差す（UpdateWagePremiums は呼ぶ時点の World.Coef を読む）。</summary>
     private static (Simulation Uk, List<Region> Active) UkWithColonies()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 83) { DiplomacyFrozen = true };
         var uk = sim.Nations.First(n => n.World.SelfPower!.Name == "イギリス");
         return (uk, uk.World.Regions.ToList());
-    }
-
-    [Fact]
-    public void 国平均から植民地を外すと本土の物価の乗数が1へ寄り_植民地は下限のまま()
-    {
-        var (uk, act) = UkWithColonies();
-        var w = uk.World;
-        // 本土の州は豊かに・植民地は貧しく（英の開幕の形＝本土の 1 人あたり貯蓄が植民地の十数倍）
-        foreach (var r in act) foreach (var p in r.Pops) p.SetSavings(p.Size * (r.Tier == RegionTier.Colonial ? 0.2 : 3.0));
-        Assert.Contains(act, r => r.Tier == RegionTier.Colonial);   // 前提：植民地の格の州が在る
-        Assert.Contains(act, r => r.Tier != RegionTier.Colonial);
-        double sa = 0, pa = 0, sm = 0, pm = 0;
-        foreach (var r in act)
-        {
-            double sav = r.Pops.Sum(p => p.Savings.Value), pop = r.Pops.Sum(p => p.Size);
-            sa += sav; pa += pop; if (r.Tier != RegionTier.Colonial) { sm += sav; pm += pop; }
-        }
-        double all = sa / pa, main = sm / pm;
-        Assert.True(main > all * 1.2, "前提が崩れた：本土の 1 人あたり貯蓄が国の全体の平均より十分に高い形になっていない");
-        double wgt = w.Coef.RegionalPriceLevelWeight, lo = w.Coef.RegionalPriceLevelMin, hi = w.Coef.RegionalPriceLevelMax;
-
-        uk.UpdateRegionalPriceLevels();
-        var m1 = act.Select(r => r.LocalPriceMultiplier).ToArray();
-        // ★(811) 旗 RegionalPriceBaseExcludesColonies の焼き込み：旧の形（全ての州の平均）は手の式で出す（エンジンに旗 0 の走りは無い）
-        double Old(int i) => Math.Clamp(Math.Pow(act[i].Pops.Sum(p => p.Savings.Value) / act[i].Pops.Sum(p => p.Size) / all, wgt), lo, hi);
-        for (int i = 0; i < act.Count; i++)
-        {
-            double perCap = act[i].Pops.Sum(p => p.Savings.Value) / act[i].Pops.Sum(p => p.Size);
-            Assert.Equal(Math.Clamp(Math.Pow(perCap / main, wgt), lo, hi), m1[i], 12);   // 本土の州の平均
-            if (act[i].Tier == RegionTier.Colonial) Assert.True(m1[i] <= Old(i) + 1e-12);   // 植民地の乗数は全ての州の平均より上がらない（下限に座るかは開幕の盤面の性質＝記録 R10・門にしない）
-        }
-        int cap = act.FindIndex(r => r.Tier != RegionTier.Colonial);
-        Assert.True(Math.Abs(m1[cap] - 1.0) < Math.Abs(Old(cap) - 1.0), "本土の州の乗数が全ての州の平均より 1 に近づかない");
-        Assert.True(Math.Abs(m1[cap] - 1.0) < 0.05, $"本土の州の乗数が 1 に届かない（{m1[cap]}）");   // 3/3.0 の本土同士＝比 1
     }
 
     [Fact]
@@ -130,7 +96,7 @@ public class IvfInitialValuesTests
         var cap = act.First(r => r.Tier != RegionTier.Colonial);
         double perCap = cap.Pops.Sum(p => p.EarnedPerMonth.Value) / cap.Pops.Sum(p => p.Size);
         foreach (var r in act) r.WagePremium = 1.0;
-        uk.UpdateRegionalPriceLevels();
+        uk.UpdateWagePremiums();
         double p1 = cap.WagePremium;
         double e0 = 0.75 * 1.0 + 0.25 * Math.Clamp(perCap / (ea / pa), 0.25, 4.0);   // 旧の形（全ての州の平均）の手の式
         double e1 = 0.75 * 1.0 + 0.25 * Math.Clamp(perCap / (em / pm), 0.25, 4.0);
