@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # (1671) 合流の読み手：m1666/read_m1666.sh の写し（既定の道を今の基線へ直した＝K＝E:/PoB_work/keep_1661〔n1 は今ここ〕・NGB＝ng1666_20261206:m1666・RM＝measurements/m1666_20261206）＋末に ce の紙 paper_ce.py（事前登録 measurements/m1667_20261206_prereg_ce.txt）と合流の P1 の読み直し p1fix_ce.py・rp の紙 paper_rp.py（measurements/m1668_20261206_prereg_rp.txt・S11 の生には cearn_s が無い＝読めない）を腕と基準の生に掛ける（どれも記録・門は単体の機構の試験と止める線）。
+#   (1674) 頭で CARD と BCARD の在るかを確かめ、無ければ 4 で止まる（雛形の頭の注・写す時もこの確かめを残す）。
 #   使い方: bash read_m1671.sh <ins（D:/ か E:/ の形）> <成績表（D:/ の形・無ければ -）> <基準の成績表（measurements/ の名）> <基準の生（D:/ か E:/ の形）> <タグ> <出力フォルダ（D:/ の形）> <種の起点 1|11>
 #   既定の道：K＝E:/PoB_work/keep_1661（n1）・NGB＝ng1666_20261206:m1666・RM＝measurements/m1666_20261206（readM・readS11 の stop906・stop1330 を基準として写す）。
 #   ヌル腕の止める線の数は measurements/m1487_20261201/readN1 の stop906.txt・stop1330.txt を写す（台本は同じ版）。
@@ -10,6 +11,9 @@ INS=${1:?ins}; CARD=${2:?成績表}; BCARD=${3:?基準の成績表}; BASE=${4:?�
 K=${K:-E:/PoB_work/keep_1661}
 NGB=${NGB:-ng1666_20261206:m1666}
 SE=$((SB+9))
+# (1674) 成績表の引数の確かめ：CARD（- 以外）の成績表と measurements/$BCARD が在るか先に ls で確かめ、無ければ 4 で止める（(1657)・(1666) で 2 度取り違えた）。合流はこの雛形を写す＝この確かめも写す。
+if [ "$CARD" != "-" ]; then ls "$CARD" > /dev/null 2>&1 || { echo "成績表が無い: $CARD"; exit 4; }; fi
+ls "$R/measurements/$BCARD" > /dev/null 2>&1 || { echo "基準の成績表が無い: measurements/$BCARD"; exit 4; }
 mkdir -p "$OUT"
 echo "args INS=$INS CARD=$CARD BCARD=$BCARD BASE=$BASE TAG=$TAG OUT=$OUT SB=$SB K=$K NGB=$NGB $(date '+%F %T')" > "$OUT/args.txt"
 cat "$OUT/args.txt"
