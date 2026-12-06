@@ -137,3 +137,16 @@
   - SelfPlay.cs:474〜:477：総動員なら法を最上段（皆兵の門が開いていれば皆兵・閉じていれば選抜）へ上げる道。消した後、皆兵へ上げることは兵の目標を変えない（年齢の端だけ）＝AI が総動員で皆兵へ上げる理由は年齢の端と法の門の側の効果だけになる〈推〉（記録・この線は触れない）。
   - 厭戦の読み手：Military.cs:125 を消すと SimCore の WarExhaustion の読み手は Diplomacy・Formations・MultiNationSim と計器だけ（RetiredNameRosterTests の表で 1 行減る）。WarExitFromCapacity の旗 0 の道の 1 枝が消える。
   - 清の兵÷人口の残る根（3 の㉕）：清の行は皆兵が多い〈推〉＝法の倍率 2.5 が器に当たる前の割合の項を押し上げていた分は消える。残る根（器そのものの大きさ＝歳入と軍事費）は 3 の㉕ の読みへ（触れない）。
+
+[18] 追記（旗 1 に当たる木 c2c6aa493 で門の試験と書き換えた試験の下見を回した後・腕の前・門と数は変えない・直す前に書く）
+  下見：ConscriptDepthRemovalTests・ConscriptTargetByEnvelopeTests・WarExitFromCapacityTests・RetiredNameRosterTests・NationalConsciousnessRemovedTests・CaInstruments1206Tests・MilitaryTests の総動員の 1 本＝57 本・赤 2（D:/PoB_work/c201cd_work/t1.log）。
+  新しい門 T1〜T4（6 本）は緑。NationalConsciousnessRemovedTests T2 は緑（[12] の予言どおり値は変わらない）。
+  - ConscriptTargetByEnvelopeTests.T2_器が大きい国は今と同じ割合の目標に届く（:159 の対照〈戦時の割合の項が席を超えて取った州 ≥1〉が赤）
+    区分：㉜（旧の規則＝法の倍率 2.5 に依った対照）。1 か月の引き 0.15×(0.22×母数−0.01) は席 0.04×母数×1.01 に届かない（旧は 0.55 で届いた）。
+    直し：両方の盤面（旗 0 と旗 1）で Military.Step を 2 回にする（2 か月目に 0.15×(0.22−0.033)＋0.033≒0.061×母数＞0.0404×母数）。Assert の文と閾値は変えない。
+    旧の盤面に番人を固定する形に当たらない理由：盤面は新の規則で戦時の道を通ったことを見る形のまま・旗 ConscriptTargetByEnvelope の 0 と 1 の一致の Assert も同じ。
+  - ConscriptTargetByEnvelopeTests.T5_器は戦時の借入の段を含む（:216 の前提〈器（借入あり）＜割合の項の下界〉が赤：器 1107.52＞0.22×母数 1022.79）
+    区分：㉜（旧の規則＝下界 0.55 に依った前提）。直し：盤面の 1 人の費用を 2 倍にする（SoldierPayMult と MilitaryUpkeepScale を 2 倍＝器の両方〈借入あり・なし〉がちょうど半分・比は同じ）。
+    期待は試験の Shares が同じ c から組む＝検査（器が借入の段を読む・器を超えない）は変えない。
+    旧の盤面に番人を固定する形に当たらない理由：法の倍率に依らず、前提〈器＜割合の項〉が成り立つ盤面へ移すだけ。
+  直しを外す突然変異（直しの前の木 c2c6aa493）で赤＝上の下見そのもの。直した後は赤だった 2 本のクラスを回し直す（SimCore は 0 行）。
