@@ -27,6 +27,7 @@ public class RetiredNameRosterTests
         ("DeletedDx1566", new Regex(@"\b(UnionRepression|FloorOf|OpenForces)\b", RegexOptions.Compiled), "2026-12-03", "台帳 A019・A024（世界を変えない物は一回で修正・使わなくなった値は消す）(1566)"),
         ("DeletedMx1664", new Regex(@"\b(PopDebtLossShare|NavalFuelSortieFloor|ClosedWealthMultiple|WarCoercionDrain|LaborUnionToleratedOutputMul|LaborUnionControlledOutputMul|BracketOf|DiscFollowsOwnerAll|DiscoveredFollowsOwner)\b|\b(?:coef|Coef|c)\.UnionBargaining\b|\bdouble UnionBargaining\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058・0 の㊸（休眠と 1.0 の倍率の名を消す・旗 UnionBargaining と DiscoveredFollowsOwner を焼き込む・作者「全て推奨で」で推奨を採った）(1664)"),
         ("DeletedCp1663", new Regex(@"\b(PanicSensitivity|DrawdownPanic|DebtDeflationWeight|BankRunSensitivity|BankRunMax|FiscalDefaultPanic|LolrDrawdownTrigger|ConfidencePivot|LolrStrength)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率は全て消す予定だが、まだ残っている？見つけ次第、消してください」＝束 4 信用の恐慌の倍率 7 本と読み手が無くなった 2 本 (1663)"),
+        ("DeletedDt1669", new Regex(@"(ProjectionRuleMin|ProjectionUsesLand|OriginNations)", RegexOptions.Compiled), "2026-12-06", "0 の㊷・機能の台帳 S27-H015〈消す（設計 §7〈消す（C′）〉）〉＝投射の起点の休眠の枝（届かない値 1.1）とその門（外交の組の並列・国の締めの並列）・作者「全て推奨で」で推奨を採った (1669)"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

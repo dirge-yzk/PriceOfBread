@@ -3242,31 +3242,11 @@ public sealed class Diplomacy
         bool suezOpen = ChokeOpenFor(SuezId, x), panamaOpen = ChokeOpenFor(PanamaId, x);
         double km = Geo.SeaDistanceKm(xw.Latitude, xw.Longitude, tlat, tlon, suezOpen, panamaOpen);   // km〔履歴 Diplomacy.cs#357〕
         // ジブラルタル/マルタ/アデン/シンガポール/香港の鎖が射程になる。〔履歴 Diplomacy.cs#358〕
-        if (c.ProjectionRuleMin <= 1.0)
-        {
-            foreach (var origin in OriginNations(x))
-                foreach (var r in origin.Regions)
-                {
-                    if (r.Rule.Length != 4 || !(r.Rule[0] >= c.ProjectionRuleMin)) continue;
-                    if (!r.IsPort && !(c.ProjectionUsesLand > 0)) continue;
-                    var cc = Climate.CityCoord(r.Name);
-                    if (cc.Lat == 0 && cc.Lon == 0) continue;   // 座標未登録＝起点にしない
-                    double d = r.IsPort ? Geo.SeaDistanceKm(cc.Lat, cc.Lon, tlat, tlon, suezOpen, panamaOpen) : double.PositiveInfinity;
-                    if (c.ProjectionUsesLand > 0) { double dl = PathGraph.LandDistanceKm(cc.Lat, cc.Lon, tlat, tlon); if (dl < d) d = dl; }
-                    if (d < km) km = d;
-                }
-        }
+        // (1669) 起点を自国と従属国の港州へ広げる休眠の枝（ProjectionRuleMin 1.1＝届かない値・ProjectionUsesLand 0）は消した＝起点は首都だけ。
         double decay = 1.0 / (1.0 + c.DistanceWarDecay * km / DistanceNormKm);
         if (IsSeaCrossing(x, y))
             decay *= SeaControl(x, y);   // 海越え＝制海権の分だけ陸軍を揚陸できる（0..1）。制海権を握れぬ内陸国は海外へ戦力を届けられない
         return decay;
-    }
-
-    /// <summary>§14 投射の起点になる国＝自国と従属国（World を持つものだけ）。</summary>
-    private IEnumerable<World> OriginNations(Power x)
-    {
-        if (x.Nation is { } xw) yield return xw;
-        foreach (var d in DependentsOf(x)) if (d.Nation is { } dw) yield return dw;
     }
 
     /// <summary><see cref="DriftTension"/> の冷ます書き込み＝<see cref="CoolTensionTo"/> と同じ（入れ物は鍵 k の既にある入れ物・old＝その値）。</summary>
@@ -3343,22 +3323,22 @@ public sealed class Diplomacy
     internal static int PairMode = System.Environment.GetEnvironmentVariable("POB_PARDIP") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
     [System.NonSerialized] internal long ParallelPairCount;   // 並列の道を通った回数（試験の対照＝DiplomacyParallelTests が読む・外交ごと・セーブに載らない）
 
-    /// <summary>(1655) 並べてよいか：口が 1 か 2・日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）・
-    /// <see cref="Coefficients.ProjectionRuleMin"/>＞1（≦1 なら投射が他国の州の Rule を読む＝組の順の逐次へ落とす）。</summary>
-    private bool PairParallel(Coefficients c) => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On && c.ProjectionRuleMin > 1.0;
+    /// <summary>(1655) 並べてよいか：口が 1 か 2・日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）。
+    /// (1669) 投射の起点の休眠の枝（他国の州の Rule を読む）を消したので、係数の条件は無い。</summary>
+    private static bool PairParallel() => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On;
 
     /// <summary>(1655) 組の仕事 body(0..m−1) を口のとおりに回す。body は読むだけで、自分の番号の欄だけを書く（表・緊張・台帳・計器・ログへは書かない）。
-    /// <see cref="Coefficients.ProjectionRuleMin"/>≦1 なら口に関わらず組の順の逐次。</summary>
+    /// <paramref name="c"/> は (1669) から読まない（呼び手 2 か所の字を保つ）。</summary>
     internal void ForEachPair(int m, Coefficients c, Action<int> body)
     {
         if (m <= 0) return;
-        if (PairParallel(c))
+        if (PairParallel())
         {
             if (PairMode == 2) System.Threading.Tasks.Parallel.For(0, m, k => body(m - 1 - k));
             else System.Threading.Tasks.Parallel.For(0, m, body);
             ParallelPairCount++;
         }
-        else if (PairMode == 3 && c.ProjectionRuleMin > 1.0) for (int k = m - 1; k >= 0; k--) body(k);
+        else if (PairMode == 3) for (int k = m - 1; k >= 0; k--) body(k);
         else for (int k = 0; k < m; k++) body(k);
     }
 

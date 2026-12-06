@@ -1688,12 +1688,11 @@ public sealed class MultiNationSim
         System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(i); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; });
     }
 
-    /// <summary>(1631) 今日の締めを国ごとに並列にするか：月末の日（月末でない日の締めは日を進めるだけ）・口が 1 か 2・日次の並列の条件 <paramref name="par"/>・
-    /// 全ての国の <see cref="Coefficients.ProjectionRuleMin"/>＞1（≦1 なら戦争中の国が月の決算の頭で他国の州の Rule を読む＝国の順に依る・Diplomacy.ProjectionStep）。</summary>
+    /// <summary>(1631) 今日の締めを国ごとに並列にするか：月末の日（月末でない日の締めは日を進めるだけ）・口が 1 か 2・日次の並列の条件 <paramref name="par"/>。
+    /// (1669) 投射の起点の休眠の枝（他国の州の Rule を読む）を消したので、国の係数の条件は無い。</summary>
     private bool CloseParallelToday(bool par)
     {
         if (!par || CloseMode is not (1 or 2) || !Calendar.IsMonthEndDay(_dayInQuarter)) return false;
-        foreach (var s in Nations) if (!(s.World.Coef.ProjectionRuleMin > 1.0)) return false;
         return true;
     }
 

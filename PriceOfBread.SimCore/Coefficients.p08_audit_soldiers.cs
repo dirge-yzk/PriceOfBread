@@ -114,8 +114,6 @@ public sealed partial class Coefficients
     public double NextCapitalCoreFirst = 1.0;   // (1332) c139nc 2026-11-24 点火（腕 B の木）：1＝首都の付け替え（Territory.NextCapital）の候補を leaving の外で最も高い格（Core＞Integrated＞Colonial）の州だけにする（NextCapitalHomeFirst の分岐を置き換える）・0＝今（NextCapitalHomeFirst の形）
     public double ForeignRuleFromTreaty = 0.5;   // RuleRelaxSpeed で目標へ寄せる
     public double TreatyPortHomeOnly = 1;        // (1138) c111tp 2026-11-14 点火：1＝条約港の読み手（ForeignPortShare・TreatyPortInForce）が植民地格の港を数えない・0＝旧（全ての港）
-    public double ProjectionRuleMin = 1.1;   // 1.1（到達不能）＝{首都}＝旧＝厳密恒等
-    public double ProjectionUsesLand = 0.0;   // §14b：非港州も陸路距離（PathGraph）で起点にする（露の中央アジア・シベリア＝鉄道の延伸が投射になる）
 
     public double NoblePrivilegeWeight = 2.0;   // 特権身分の加算（伝統に＋これ・反動に＋これ/2）＝旧分岐の伝統4/反動2と地代依存度2×1+0.5 の差を埋める尺度（旧と同等の合計から出発）
 

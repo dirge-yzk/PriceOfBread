@@ -130,7 +130,6 @@ MajorityLabelTierOrder	1	旗	133	135	01d2e25da (1290)
 NextCapitalHomeFirst	1	旗	135	137	0e1b9e8bd (1304)
 NextCapitalCoreFirst	1	旗	139	141	20d8707f4 (1332)
 TreatyPortHomeOnly	1	旗	111	113	4a4175367 (1138)
-ProjectionUsesLand	0	器	-	-	-
 CompostLivestockInput	1	重み	-	-	-
 ModernizationCostGdpShare	1	重み	-	-	-
 SpreadNeedFascismDecline	1	旗	41	43	20cd9fd27 (640)
