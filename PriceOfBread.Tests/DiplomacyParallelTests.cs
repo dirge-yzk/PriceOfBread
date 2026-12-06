@@ -211,4 +211,65 @@ public class DiplomacyParallelTests
             Assert.Equal(0.123, dip.Projection(ps[0], ps[2], c));
         }
     }
+
+    /// <summary>(1659) c197ds ㊶：並列の組の段（ThreatReachAll・ArmyShape.Compute の ForEachPair の中）は、遅延の控えを書く getter（SyncGdp・RegionPopsThisStep）を呼ばない。
+    /// 盤面：開幕の世界で外交を 1 歩進めた後、反射で州の人口の和の控え（_regPopStep）を空の辞書で開き、四半期の窓（BeginQuarterSyncWindow）を開けて、
+    /// 口 1 で脅威の届き方（ThreatTension）と軍の形を回す。控えの件数 0 のまま・どの Power の _syncGdpWindow も窓の番号にならない。
+    /// 対照：両方の段が並列の道を通った・同じ盤面で getter を 1 本の糸から呼ぶと控えが埋まる（見る欄が正しい）。(1655) の突然変異 μ3 を赤にする番人。</summary>
+    [Fact]
+    public void P5_並列の組の段は控えを書くgetterを呼ばない()
+    {
+        int mode0 = Diplomacy.PairMode;
+        try
+        {
+            Diplomacy.PairMode = 1;
+            var coef = new Coefficients();
+            var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new UtilityAgent(), coef);
+            var dip = sim.Diplomacy;
+            dip.Step(coef, 0);
+            var fRp = typeof(Diplomacy).GetField("_regPopStep", NP)!;
+            var fWin = typeof(Diplomacy).GetField("_syncWindow", NP)!;
+            Assert.Null(fRp.GetValue(dip));   // 歩の外＝控えは閉じている
+            var ps = dip.Powers.Where(p => p.Nation is not null).ToList();
+            Assert.True(ps.Count >= 10, $"前提が崩れた：経済を持つ国が {ps.Count}（10 未満）");
+            var rp = new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);
+            int win;
+            long threatPar, armyPar;
+            fRp.SetValue(dip, rp);
+            dip.BeginQuarterSyncWindow();
+            try
+            {
+                win = (int)fWin.GetValue(dip)!;
+                Assert.True(win > 0 && ps.All(p => p._syncGdpWindow != win), $"前提が崩れた：窓 {win}・既に窓の番号の国がある");
+                using (new Diplomacy.ProjectionStep(dip))
+                {
+                    long c0 = dip.ParallelPairCount;
+                    typeof(Diplomacy).GetMethod("ThreatTension", NP)!.Invoke(dip, [coef]);
+                    threatPar = dip.ParallelPairCount - c0;
+                    long c1 = dip.ParallelPairCount;
+                    ArmyShape.Compute(dip, coef);
+                    armyPar = dip.ParallelPairCount - c1;
+                }
+            }
+            finally { dip.EndQuarterSyncWindow(); fRp.SetValue(dip, null); }
+            Assert.True(threatPar >= 1 && armyPar >= 1, $"前提が崩れた：並列の道を通った回数 脅威 {threatPar}・軍の形 {armyPar}（1 未満）");
+            Assert.True(rp.Count == 0, $"並列の組の段が州の人口の和の控えを {rp.Count} 国ぶん書いた");
+            int touched = ps.Count(p => p._syncGdpWindow == win);
+            Assert.True(touched == 0, $"並列の組の段が GDP の控えの窓を {touched} 国ぶん書いた");
+
+            // 対照：同じ盤面で getter を 1 本の糸から呼ぶと、同じ欄が埋まる
+            var rp2 = new Dictionary<World, (Region[] Regs, double[] Pop)>(ReferenceEqualityComparer.Instance);
+            fRp.SetValue(dip, rp2);
+            dip.BeginQuarterSyncWindow();
+            try
+            {
+                int win2 = (int)fWin.GetValue(dip)!;
+                dip.RegionPopsThisStep(ps[0].Nation!);
+                typeof(Diplomacy).GetMethod("SyncGdp", NP)!.Invoke(dip, [ps[0], ps[0].Nation!]);
+                Assert.True(rp2.Count == 1 && ps[0]._syncGdpWindow == win2, $"対照：1 本の糸の getter で控えが埋まらない（{rp2.Count}・{ps[0]._syncGdpWindow}・窓 {win2}）");
+            }
+            finally { dip.EndQuarterSyncWindow(); fRp.SetValue(dip, null); }
+        }
+        finally { Diplomacy.PairMode = mode0; }
+    }
 }
