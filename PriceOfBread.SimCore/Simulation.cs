@@ -741,8 +741,8 @@ public sealed class Simulation
 
         // 貴族は頭数が少ない（英108K vs 資本家2,100K）。〔履歴 Simulation.cs#65〕
         var lit = ClassLiteracy(cfg, coef);   // lit〔履歴 Simulation.cs#66〕
-        var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000 * coef.ClosedWealthMultiple, closed: true);
-        var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000 * coef.ClosedWealthMultiple, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
+        var nobility     = MkPop(0, "貴族",       false, cfg.Nobility * (1 - cfg.ClergyFrac) * share, lit[0],  3000, closed: true);
+        var clergy       = MkPop(6, "聖職者",     false, cfg.Nobility * cfg.ClergyFrac * share,       lit[1], 3000, closed: true);   // 宗教学校の教育を算出（世俗化＝公教育で収入を失い没落）。教会領も土地＝貴族と同じ倍率
         var peasant      = MkPop(1, "農民",       false, cfg.Peasant * share,      lit[2], 200,  subs: cfg.PeasantSubsistence);
         var worker       = MkPop(2, "工場労働者", true,  cfg.Worker * share,       lit[3], 300);
         var bourgeois    = MkPop(3, "資本家",     true,  cfg.Bourgeois * share,    lit[4], 3200, modern: true);

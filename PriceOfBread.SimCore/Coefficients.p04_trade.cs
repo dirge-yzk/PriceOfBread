@@ -13,7 +13,6 @@ public sealed partial class Coefficients
     public Share DepressionScrapThreshold = new(0.20);  // これ未満のドローダウンでは資本廃棄なし（通常の景気循環では工場は壊さない・大恐慌のみ）
     public double LandedPowerCapitalization = 8000;   // 土地は政治力ではあるが流動的な購買力ではない
     public double PrivateAbsorptionBlend = 1.0;   // 0 超で民間の投資の伸びに技師と情報流通の吸収の因子を掛ける（TechEducation.AbsorptionOf）
-    public double ClosedWealthMultiple = 1.0;     // 貴族・聖職の富の倍率
     public double[] LiteracyOddsByClass = [0.85 / 0.15, 0.80 / 0.20, 0.08 / 0.92, 0.25 / 0.75, 0.60 / 0.40, 0.80 / 0.20, 0.85 / 0.15, 0.70 / 0.30, 0.45 / 0.55, 0.30 / 0.70];   // 階級ごとの識字のオッズ t/(1−t)（t＝0.85/0.80/0.08/0.25/0.60/0.80/0.85/0.70/0.45/0.30）
     public FractionPerMonth IndInvestmentFrac = new(0.05);       // 投資家（資本家）が貯蓄からこの割合まで投資に回せる（affordability 上限）
     public double IndInvestmentSpeed = 0.012;     // 投資の速さ（純収益→建設需要への換算）

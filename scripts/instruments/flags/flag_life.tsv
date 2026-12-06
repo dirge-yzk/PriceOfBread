@@ -55,7 +55,6 @@ CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-
 ResourceEndowmentScale	1	重み	-	-	-
 PrivateAbsorptionBlend	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-ClosedWealthMultiple	1	重み	-	-	-
 IndCapitalOutputYears	1	重み	-	-	-
 FoodIncludesAnimalProtein	0	重み	-	-	-
 StapleLedgerSum	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
