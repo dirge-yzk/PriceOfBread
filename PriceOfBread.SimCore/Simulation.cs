@@ -1478,7 +1478,7 @@ public sealed class Simulation
             // AI は DecideQuarter の中で同じ関数を通る＝ここは同じ関数を同じ引数で呼ぶだけ（割り振りの式はどこにも書き写さない）。〔履歴 Simulation.cs#167〕
             else UtilityAgent.SetNavalUpkeepShare(World);
         }
-        if (Instruments.On) Instruments.MonAiBefore(World); _agent.DecideQuarter(World); if (Instruments.On) Instruments.MonAiAfter(World);   // DecideQuarter〔履歴 Simulation.cs#168〕
+        if (Instruments.On) Instruments.MonAiBefore(World); if (World.SelfPower is { } mobSelf && World.Diplomacy is { } mobDip && !mobDip.AtWarAny(mobSelf)) World.Mobilized = false; /* (1674) T17 平和なら総動員を戻す＝AI の SelfPlay.cs:642 と同じ述語・プレイヤーの国にも効く */ _agent.DecideQuarter(World); if (Instruments.On) Instruments.MonAiAfter(World);   // DecideQuarter〔履歴 Simulation.cs#168〕
         UpdateWagePremiums();           // 州の労働価格プレミアム（1 人あたり月次所得の対国平均比・四半期 EMA）を四半期ごとに更新
         Parliament.Step(World, World.Coef);   // 議会・選挙（段5）：得票・選挙・議席。〔履歴 Simulation.cs#169〕
         // 窓の中の 2 段が書くのは国の欄・州の欄・法の欄・闘争度ほか。〔履歴 Simulation.cs#170〕

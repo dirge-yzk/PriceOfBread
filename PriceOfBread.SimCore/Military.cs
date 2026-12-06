@@ -298,4 +298,7 @@ public static class Military
 
     /// <summary>(1658) c197rc 4 引数の内部の口（器を受け取らない呼び手＝試験）。本体は 5 引数（器 econLimit を out で返す）。</summary>
     internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion) => EstablishmentOf(w, c, out natManpower, manByRegion, out _);
+
+    /// <summary>(1674) T19 読むだけ：戦時の徴募の目標の器（経済の側の定員 econLimit）。状態は変えない＝EstablishmentOf の out を返すだけ。</summary>
+    public static double EconLimitOf(World w, Coefficients c) { EstablishmentOf(w, c, out _, null, out double econLimit); return econLimit; }
 }
