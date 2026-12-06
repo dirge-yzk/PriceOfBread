@@ -1,3 +1,4 @@
+# 注（c201fc (1677)）：旗 LordReligionStake・LordIntermediaryStake は焼き込み済み＝この台本の置き換えの先（w.Coef.Lord…Stake）はもう無く、使えない。突然変異の記録として残す。
 # (1039) 突然変異の台本：mut.py <名前>  ＝ 壊す → 狙いの試験だけ走らせる → 出力を measurements/ へ → 元へ戻す（git checkout）
 import subprocess, sys, pathlib
 R = pathlib.Path('D:/PoB_work/wt_c98da')

@@ -11,13 +11,11 @@ public class LordstatD1aTests
     // (1546) 表 lordstat_s は消した（c173ry）。表を読む D1a_4〜D1a_7 は消え、表を読まない機構の試験 D1a_1〜3 だけ残す。
     private const ulong Seed = 1792UL;
 
-    /// <summary><paramref name="flags"/>＝旗 LordReligionStake・LordIntermediaryStake を全ての国の係数に置く値（null＝既定のまま）。(1048) 旗 0 の経路を見る試験は 0 を明示する。</summary>
-    private static (string Dir, MultiNationSim Sim) Run(int quarters, Action<MultiNationSim>? beforeLast = null, double? flags = null)
+    private static (string Dir, MultiNationSim Sim) Run(int quarters, Action<MultiNationSim>? beforeLast = null)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_lordstat1a_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed) { DiplomacyFrozen = true };
-        if (flags is { } fl) foreach (var n in sim.Nations) { n.World.Coef.LordReligionStake = fl; n.World.Coef.LordIntermediaryStake = fl; }
         try
         {
             for (int q = 0; q < quarters; q++) { sim.StepQuarter(); if (q == quarters - 1) beforeLast?.Invoke(sim); Instruments.Quarter(sim, Seed, q); }
@@ -52,24 +50,27 @@ public class LordstatD1aTests
         { w.StateReligion = s; Assert.Equal(Privileges.TitheDegreeFor(s, w.Coef), Privileges.TitheDegree(w, w.Coef)); }
     }
 
-    /// <summary>D1a-2：旗 2 本は既定 1（(1048)）。旗 0 の経路の番人（盤面の係数に 0 を置く）＝国教と官僚制度の旧支配層の Pref は −1.0 そのもの（ビット単位）・DirectionAware は偽・近代と大衆は +1。</summary>
+    /// <summary>D1a-2：旗 2 本（LordReligionStake・LordIntermediaryStake）は c201fc で焼き込み。旧の旗 0 の経路の番人は、失う物が無い盤面（国教＝無神論の国・仲介の度合い 0＝専門官僚＋全面の土地改革）へ移した＝国教と官僚制度の旧支配層の Pref は −1.0 そのもの（ビット単位）・DirectionAware は真。</summary>
     [Fact]
-    public void D1a_2_旗0の経路の番人()
+    public void D1a_2_失う物が無い盤面の底の番人()
     {
-        var c = new Coefficients();
-        Assert.Equal(1.0, c.LordReligionStake); Assert.Equal(1.0, c.LordIntermediaryStake);   // (1048) 既定 1・旗 0 の経路は下の盤面で 0 を明示して見る
-        var (_, sim) = Run(2, flags: 0.0);
+        var (_, sim) = Run(2);
+        int seen = 0;
         foreach (var n in sim.Nations)
         {
-            var w = n.World; var e = PolicyPreferences.Build(w);
+            var w = n.World;
+            w.StateReligion = StateReligionLaw.StateAtheism; w.Bureaucracy = BureaucracyLaw.Professional; w.LandReform = ReformLevel.Full;   // 度合い 0＝失う物が無い
+            var e = PolicyPreferences.Build(w);
             foreach (var a in new[] { PolicyAxis.StateReligion, PolicyAxis.Bureaucracy })
             {
                 Assert.Equal(BitConverter.DoubleToInt64Bits(-1.0), BitConverter.DoubleToInt64Bits(PolicyPreferences.Pref(a, 0, e, w, true)));
                 Assert.Equal(BitConverter.DoubleToInt64Bits(-1.0), BitConverter.DoubleToInt64Bits(PolicyPreferences.Pref(a, 0, e, w, false)));
                 Assert.Equal(1.0, PolicyPreferences.Pref(a, 1, e, w, true)); Assert.Equal(1.0, PolicyPreferences.Pref(a, 2, e, w, true));
-                Assert.False(PolicyPreferences.DirectionAware(w, a, 0));
+                Assert.True(PolicyPreferences.DirectionAware(w, a, 0));
+                seen++;
             }
         }
+        Assert.True(seen >= 4, $"対象の国×軸が少ない {seen}");
     }
 
     /// <summary>D1a-3（M8）：窓の中で Build を取っても、窓の外で求め直しても、聖職者の所得の割合は 1 ビットも違わない（窓の写し Copy と番人 CheckSame にも同じ和）。割合は試験が POP から組んだ聖職者÷旧支配層の和とも合う。

@@ -1,3 +1,4 @@
+# 注（c201fc (1677)）：旗 LordReligionStake・LordIntermediaryStake は焼き込み済み＝この台本の置き換えの先（w.Coef.Lord…Stake）はもう無く、使えない。突然変異の記録として残す。
 # (1048) c99db 突然変異（㉚）：使い捨ての木で 1 本ずつ変異を入れ、器と機構の試験を回して赤の試験の名を残す（腕は回さない）。
 #   python scripts/instruments/c99db/mut_db.py <コミット> <出力ファイル>
 #   木＝D:/PoB_work/c99db_work/mut/src（git archive）・ビルド＝--artifacts-path D:/PoB_work/c99db_work/mut/art。

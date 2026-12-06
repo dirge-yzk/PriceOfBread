@@ -96,8 +96,6 @@ public sealed partial class Coefficients
 
     // --- 税制の拡張 ---
     public double PollTaxRate = 0.15;            // 人頭税スライダー1.0時の1人あたり月額（労働者の月収2〜3に対し約5〜7%＝重い）
-    public double LordReligionStake = 1;
-    public double LordIntermediaryStake = 1;     // c98da 器・(1048) c99db 本体・既定 1＝地主の政治 D-2 の旗（0＝官僚制度の専門化への旧支配層の反対は札 −1・土地改革は LordStake のまま。>0＝仲介の取り分の損〔得〕を足す）
     public double LandTaxPhiMove = 0.0;   // 0＝φ* は world.json の landTaxBasis のまま（恒等）
     public double AdminNeedPerPop = 0.04;        // 人口1単位あたりの行政の必要量
     // --- 社会移動（昇格・転落）：閾値は地域の1人あたり平均貯蓄に対する倍率＝経済規模で自動スケール ---
