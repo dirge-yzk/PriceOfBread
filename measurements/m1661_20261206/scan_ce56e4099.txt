@@ -1,0 +1,5 @@
+# (1661) 最後の頭の走査の番人 木=ce56e4099 2026-12-06 15:50:02
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+成功!   -失敗:     0、合格:   286、スキップ:     0、合計:   286、期間: 3 m 7 s - PriceOfBread.Tests.dll (net10.0)
+壁 208 秒
+台帳の門（scripts/instruments/c171zb/ledger_gate.py D:/PoB_work/wt_m1661 ce56e4099 docs/機能の台帳.md）rc=0：門 1・1b・1c・2・4〜9 とも通る（S25-81 の錨 Coefficients.p08_audit_soldiers.cs:142・Military.cs:295 を含む）
