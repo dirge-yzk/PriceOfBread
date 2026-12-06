@@ -1,0 +1,114 @@
+(1672) c200pl 事前登録（波200・挙動・2 の㉖ 州の物価の写しの遅れ・旗なし・3 回の規則の 1 回目）
+枝 c200pl（2bf1afb28 から）・worktree D:/PoB_work/wt_c200pl・作業 D:/PoB_work/c200pl_work・書いたモデル Claude Opus 5.5
+形の種類：〈入口〉（州が物価を読む口そのものの直し・尾の門は置かない）。〈AI の推奨・確認待ち〉。
+
+== §0 頭の読み（2bf1afb28 で grep・実装の前）
+
+[0-1] 読み手の表（Region の .PriceLevel を読む口と、持ち主の物価が届く道）
+  エンジン
+  - MarketFlow.cs:77 StepDay（口 :33）… 呼び手 Simulation.cs:1415（日次・World が手元）。窓の外（写しの直後）。
+  - EconomyStep.cs:2433 AccumulateFactoryBuild（world は null 可）・:2522 StatePriceAfford・:2568 PrivateIndPerConstruction … 月の決算 MonthSettle（日次の写しの後・同じ日）。窓の外。
+      StatePriceAfford の呼び手：EconomyStep.cs:1258・Colonial.cs:110（月の決算）・**App GameViewModel.Politics.cs:492（Region と Coefficients だけを渡す）**。
+  - BilateralMarket.cs:20 RefGold（呼び :921・:941・:1002・:1077・:1081）と :1092 ts.Repick（計器）… 国際の清算。月末 1・2 は窓の外。**四半期の末の清算は窓 (b)（締めの UpdatePriceLevel の後）と窓 (a)（同じ四半期の末の外交の割譲の後）の中**。
+  - World.cs:1507 ConstructionMaterialPerMonth・:1535 StepConstruction の buildAfford（日次・写しの後）・:1581 ConstructionAfford。
+      AI（QuarterStart の DecideQuarter：SelfPlay.cs:763 FacilityBuildScore・:802/:899/:908 ConstructionMaterialPerMonth・World.cs:1455/:1485 ConstructionAfford）は **次の日の StepDayOpen＝日次の写しより前**＝窓 (a)(b) の中。
+  - ProductionDiag.cs:25 ExplainPrice（App の画面と Tests.Ui だけ）。
+  計器（Instruments.Quarter＝四半期を回した後＝窓 (a)(b) の中）
+  - Instruments.cs:1436・:1516・InstrumentsCapskip.cs:36（清算の中）・InstrumentsCearn.cs:331（列 regionPriceLevel）・InstrumentsLw.cs:64・:123〜:129・InstrumentsMon.cs:82・InstrumentsPricecost.cs:95・:336。
+  外
+  - App：GameViewModel.Politics.cs:492（StatePriceAfford(r, c, g)）・Production.cs:690（ConstructionAfford(_player)）・:838（ExplainPrice）。**計画の〈App 0 件〉は .PriceLevel の字だけの grep＝関数を通した読み手が 1 か所ある**。
+  - Runner：PlayHarness.cs:403 ConstructionAfford(w)（World あり）。
+  - Tests.Ui：LaborMarketFormTests.cs:111・:337・:555・:574・:629（r.PriceLevel を読む）・ProductionDiagTests（ExplainPrice）。
+  - Tests：r.PriceLevel を書く＝InstrumentsMonTests:114・InstrumentsPricecostTests:85・PrivateInvestmentScaleTests:38〜:54・EconomyTests:490。World.PriceLevel を書く試験は 10 本（DomesticServiceRation・Habit・LuxuryIncome・LuxuryRatioDiag・Military・ModernizeReturn・PriceLevelCeilFree・EconomyTests:516 ほか）。
+  - scripts：列 regionPriceLevel を読むのは scripts/instruments/m1671/rpspread.py と c199rp/paper_rp.py（ほかの PriceLevel の字は閉じた線の突然変異の台本）。measure.sh・batch.sh は 0 件。
+  - docs/機能の台帳.md：S06-11（Simulation.cs:1409:r.PriceLevel = World.PriceLevel）・S06-24（Simulation.cs:1409:r.PriceLevel）。
+
+[0-2] 日次の写しに入らない州：World.Regions の全ての州は毎日写す（活きているかを問わない）。州が国の表に入る口は 2 つだけ（grep：World.cs:13 の World の作り・Territory.cs:351 Adopt）。
+  入った直後から次の日の写しまで前の値が残る州＝①割譲・返還（Adopt・前の持ち主の値）②植民で作った州（Adopt・既定の 1.0）③分離の建国（SpawnNation が PrebuiltRegions で新しい World を作る・親の値のまま／新しい国の物価は既定の 1.0）。
+  紙の数：(1671) の rpspread.py を同じ生（10 種）に掛けると minority 994 行＝前の四半期は別の国 699・前の四半期に行が無い 290・同じ国のまま 5。
+  〈行が無い〉は四半期の途中で作った植民の州が既定の 1.0 のまま計器に出た行（種 1 で四半期 0 の外に 29 行・例 清の琉球 q4・ポートモレスビー q89＝値 1・国の物価 0.85）。
+  （(1671) の〈境の動いた州 989 行〉は 699＋290 の和＝植民の州を含む。）plwin.py の lagNew（種ごとに 337）はこれと開幕の四半期 0 の行の和。
+
+[0-3] 窓の数（台本 scripts/instruments/c200pl/plwin.py・生 D:/PoB_work/keep_1671/base_ins＝m1671 の M・cearn_s の regionPriceLevel と nation_s の priceLevel を同じ四半期で比べる）
+  種の組 1（1〜5）：rows 1101811・minority 502・lagAll 1099420・lagMoved 369・lagSame 1097366・lagNew 1685・国×四半期 203795 のうち物価が動いた 202645
+  種の組 2（6〜10）：rows 1101943・minority 492・lagAll 1099240・lagMoved 354・lagSame 1097201・lagNew 1685・国×四半期 203764 のうち物価が動いた 202730
+  → minority の和 994＝(1671) の M の 994 と一致。
+  → **窓 (b) が主＝州×四半期の 99.8% は計器の時点で締めの前の物価を持つ**（四半期の末の清算と次の四半期首の AI が締めの前の物価を読む）。窓 (a)（境の動いた州）は 723 行。
+  → 古い値と新しい値の差の大きさ（nation_s の国の物価の四半期の変化 |log(P/P前)|）：組 1 中央値 0.0063・p90 0.019・p99 0.044・最大 0.263／組 2 中央値 0.0062・p90 0.019・p99 0.043・最大 0.225。
+  流れの口（窓 (a)(b) で古い値を読む呼び・コードの順）：
+    四半期の末の日：日次の写し（P 旧）→ MarketFlow（一致）→ 月の決算 EconomyStep（一致）→ QuarterEnd :1565 UpdatePriceLevel（P 新）＝**窓 (b) の始まり** → Snapshot → 共有層：外交×3（割譲＝**窓 (a) の始まり**）→ Market.Step（RefGold ×5 の口・ts.Repick）→ 港・移民 → Instruments.Quarter（計器 8 本）
+    → 次の日：StepDayOpen → QuarterStart（AI DecideQuarter：FacilityBuildScore・ConstructionAfford・ConstructionMaterialPerMonth／Government.Step）→ StepDayDaily の写し＝**両方の窓の終わり**。
+  （n1 の生 E:/PoB_work/keep_1671/n1 と a11 は cearn_s を持たない＝基線と N1 の組の数は出せない＝記録。）
+
+[0-4] getter の副作用：Region.PriceLevel は素の欄・World.PriceLevel は自動の性質（getter に処理なし）。読み手に getter の中で状態を変える物は無い（ProductionDiag の RebuiltMarketPrice は純）。
+
+[0-5] 周辺の点検（読むだけ・記録）
+  - WagePremium：Simulation.cs:1525 Math.Clamp(比, 0.25, 4.0)・:1526 0.75×前＋0.25×新の EMA（四半期首）＝A058 の別の束の候補として名指すだけ。
+  - LuxuryIncomeTests:58 は World.PriceLevel＝NaN の国を世界の所得の配り（DistributeWorldRealIncome）の分子と分母から外すことを見る＝Region の欄は読まない＝この線と無関係。
+  - 分離の建国：新しい国の World.PriceLevel は既定の 1.0（親の物価を継がない）＝今の形の不連続（この線では直さない・記録）。
+
+== 形（推奨の形 A が通らない理由と、形 B）
+
+形 A（欄を消す）が通らない読み手：**App GameViewModel.Politics.cs:492 の EconomyStep.StatePriceAfford(r, c, g)**。
+  州と係数だけを渡す口で、持ち主の物価を受ける道が無い。欄を消すと App のコードを直さないと建たない。この回は App 0 行（範囲の決まり）。
+  加えて Tests.Ui の 5 か所が r.PriceLevel を読む（持ち主の表に無い試験の計画）。
+  → 指示どおり形 B を採る。形 A は App に触れてよい線（画面の束など）で、StatePriceAfford に物価を渡す形へ替えるときに改めて起こす〈AI の推奨〉。
+
+形 B（欄は残す・州の写しを「持ち主の国の物価」と常に同じにする）
+  前の値が残る口は 2 種類だけ（[0-2]・[0-3]）：国の物価が変わる時（エンジンでは World.UpdatePriceLevel の中だけ＝grep：World.cs:1335・:1338・:1341）と、州の持ち主が替わる時（World の作り・Adopt）。
+  書き手（4 か所・どれも代入＝足し込みではない）：
+  W1 Simulation.cs:1409 日次の写し（今のまま・行を変えない）
+  W2 Simulation.cs:1565 の同じ行の後ろ：締めの UpdatePriceLevel の直後に全ての州へ写す（窓 (b) を閉じる）
+  W3 Territory.cs:351 Adopt の同じ行の後ろ：r.PriceLevel = to.PriceLevel（割譲・返還・植民の全ての口＝(1654) の r.Discovered と同じ所・窓 (a) を閉じる）
+  W4 MultiNationSim.cs:399 分離の建国の同じ行：州の表を新しい国へ向ける所で r.PriceLevel = nw.PriceLevel も写す（(1654) の rr.Discovered と同じ所）
+  二重の写しにならない根拠：W2〜W4 は値が変わる口ごとに 1 回だけ写す。W1 はエンジンの走りでは同じ値を書き直すだけ（W2〜W4 の後は既に一致）＝足し込みでないので二重計上は起きない。W1 を残す理由＝試験の盤面が World.PriceLevel を直に書いてから日を回す形（10 本）を今と同じ値で通すため。
+  計画の書き手 3 か所（日次・Rehome・:1565）からの違い：分離の建国（to＝null）は Adopt を通らない＝W4 が要る（(1654) の Discovered と同じ 2 か所）。Rehome でなく Adopt に置く（Rehome は受け手の国を知らない）。
+  行番号は動かさない（W2〜W4 は既にある行の後ろに足す）＝[CallerLineNumber] の鍵のずれは 0。
+  式の端：代入だけ。UpdatePriceLevel は P を床 0.4 以上か前の値（有限）にする＝NaN は写らない（試験の盤面が NaN を直に書く時だけ・今の W1 と同じ）。0・負・分母 0 の扱いは読み手の Math.Max(…, Eps) のまま。
+  状態は 0（新しい欄なし）。新しい床・上限・倍率なし。旗なし（指示どおり削除の線の代わりの直しの線＝旗を置かない）。
+  読み手（MarketFlow・RefGold・EconomyStep・World・SelfPlay・ProductionDiag・計器）は 1 行も変えない。
+  名の削除なし＝廃止の名簿に足さない。反射で欄の無いことを見る試験は形 A の物＝作らない。
+
+== 門（単体の機構の試験・盤面は試験の中で置く）PriceOfBread.Tests/RegionPriceLevelOwnerTests.cs
+  T1 割譲：英仏（DiplomacyFrozen）・仏の物価 2.0・全ての州を自国の物価へ写した盤面で、英の州を割譲した直後に州の物価＝2.0、かつ StatePriceAfford が仏の対照の州と同じ値・割譲の前の値と違う（前提：読み手が物価で変わる）。
+  T2 返還：仏→英・英の物価 0.5 で同じ。
+  T3 植民：英の物価 2.0 で作った植民の州は作った時から 2.0（既定の 1.0 でない）。
+  T4 分離：英の物価 2.0・州を写した盤面で SpawnNation（反射）→ 移った州の物価＝新しい国の物価（前提：新しい国の物価≠2.0）。
+  T5 締め：英仏を四半期ずつ回し、四半期の後に全ての国の全ての州の物価＝国の物価（前提：国の物価が動いた四半期が 1 つ以上・最大 8 四半期）。
+  T6 日次：T5 の後に 1 日回し、全ての州の物価＝国の物価（前提：1.0 でない国が 1 つ以上）。
+  期待の出所：試験が置いた物価（2.0・0.5）と対照の州＝エンジンの式を期待にしない。旧の木（2bf1afb28）では T1〜T5 が赤（T6 は緑）。
+  突然変異（使い捨ての木 D:/PoB_work/c200pl_work/mut・出力は measurements/m1672_20261207_mut_pl.txt）
+    | 突然変異 | 中身 | 赤になる門（予言） |
+    | μ1′（計画の μ3〈割譲の前の国の物価〉） | W3 を消す（Adopt で写さない） | T1・T2・T3 |
+    | μ2（計画の μ2〈MarketFlow に 1.0〉） | W1 の写しを 1.0 にする | T6 |
+    | μ3′ | W3 の写しを 1.0 にする（受け手を見ない） | T1・T2・T3 |
+    | μ4 | W2 を消す | T5 |
+    | μ5 | W4 を消す | T4 |
+    計画の μ1（RefGold に買い手の国の物価）は形 B では当てる行が無い（RefGold は州の欄を読むだけで、この線は RefGold を変えない）＝表から外す。
+  予言（合流の M と S11 で読む・記録だけ・採否に使わない）
+    - plwin.py の minority：基線 994 → 0、lagAll：基線 2,198,660 → 0（計器は四半期を回した後＝W2 の後に読む）。台本の呼び方：
+      python -I -X utf8 scripts/instruments/c200pl/plwin.py <基線の生> <種,…> <腕の生> <種の起点の差>（M は D:/PoB_work/keep_1671/base_ins 1,…,10 <M の ins> 0・S11 は基線の生に cearn が無い＝腕だけを数える：第 1 引数に腕を渡す）
+      旗 0（今の木）の盤面で〈0〉の予言は外れる（994・2.2M）＝紙で確かめた。
+    - 世界の変化は小さい見込み〈推〉：古い値と新しい値の差は中央値 0.6%・p99 4.4%（[0-3]）＝四半期の末の清算の参照価格と四半期首の AI の建設の採点だけが動く。軌道はカオスで全体が分かれる（記録）。
+    - 境の動いた州の値段・1 四半期 100 倍・空洞化 1/4 未満（M 1・S11 6 から）は記録。
+    - 計算量：W2 は国×四半期に州の数の代入＝推定 0 秒・上限 0.1 秒（余り 約 29.9 秒の内）。
+  (iv) 基線と N1 の組：N1 の生に cearn が無い＝組で門を当てられない（記録）。
+
+== 止める線（この回の形をそのまま写す・結果を見る前）
+  合流の M と S11：クラッシュ・非有限・保存則・1e10 倍の発散・機構の試験の赤（ソースを走査する番人を含む）＝止める。
+  1 四半期 100 倍と空洞化（ピークの 1/10 未満・規則 A2・an_h2.py -v4・この線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）は記録の先頭に書いて採る（上書き 1④）。
+  計算量 ＞248.5 秒は止める。NG・国力・史実度は記録。名目 GDP 0 の 4 四半期（gdp_zero10.py）は記録の先頭。
+
+== 試験と番人の点検
+  (i) 予言した赤・見た赤のまま合流へ出さない。
+  (ii) 1 回目（前の形なし）。
+  ㉘ ソースを走査する番人：WriterRatchetTests の宣言の表に PriceLevel の行は無い・DormantIdentityTests は ConvertibilityCoverageBand・MoTrendInitNeedsGdp の名だけ（触れない）・工業化度の読み手の許可表に触れない・new MoneyStock( は SimCore で 62 件（変わらない）・route_anchors.tsv に W1〜W4 の行は無い（行も動かない）。変わる件数の予言（㉑）＝0。
+  DiscoveredFollowsOwnerTests.W1（持ち主を書く口の件数）は Territory.TransferRegion( と Adopt の件数を見る＝この線は呼びを足さない＝0。
+  ㉜ 旧の規則を固定する試験の grep：〈締めの後の州の物価＝締めの前の国の物価〉〈割譲の後も前の持ち主の物価〉を Assert する試験は見つからない（r.PriceLevel を読む Tests の 4 本は試験が自分で書いた値を読む・Tests.Ui の 5 か所は計器と同じ欄を同じ時に読む＝両方が新しい値になる）。赤が出たら ㊴ の区分で名乗る。
+  WriterRatchetTests：動く見込みなし。
+  合流の腕 Z に渡す宣言：この線は挙動の線＝腕 Z の木（tp＋fb）に入らない。ident.sh の旗の字：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta +6（試験 3628→3634）。
+  計器の列の値の出どころの変化（宣言）：regionPriceLevel（cearn_s）と Instruments.Quarter で州の物価を読む 7 本（Instruments.cs:1436・:1516・Lw・Mon・Pricecost・Capskip は清算の中）は、締めの後の国の物価を読むようになる。列は足さない・消さない。
+  docs/機能の台帳.md：S06-11・S06-24 の錨に W2〜W4 を足す（行番号は変わらない）。
+
+== 範囲の外へ出る所（名乗り）
+  Simulation.cs:1565（持ち主の行は :1405〜:1416 だけ）・Territory.cs:351（形 B の Rehome の代わりに Adopt）・MultiNationSim.cs:399（持ち主の表に無い・fb は :519）。どれも既にある行の後ろに足すだけ。tp の Simulation.cs の行と fb の MultiNationSim.cs:519 と重ならない。
