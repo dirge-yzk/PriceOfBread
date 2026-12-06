@@ -1,0 +1,52 @@
+(1675) 合流（波200）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 2bf1afb28（origin/main）。入れる線：恒等 c200tp a734b618a (1674)・恒等 c200fb 04ba00b69 (1673)・挙動 c200pl af801dc04 (1672・旗なし・2 の㉖・1 回目)。
+挙動は 1 本（上書き 9・作者のセッションの段 ⑦）。基線は m1671（M 218.6・S11 218.5・素 218.7・NG 93）。
+
+[1] merge の順と衝突（git merge-tree で 3 組を確かめた＝衝突 0）
+- 予言 → tp → fb（＝腕 Z の木・pl を入れない）→ pl（旗なし）。
+- 同じファイルを触るが衝突しない：Simulation.cs（tp :1481 の同じ行の中／pl :1565 の行末）・MultiNationSim.cs（fb :519／pl :399 の行末）・docs/機能の台帳.md（fb S25-V01／pl S06-24）。
+  WriterRatchetTests.cs・Instruments.cs・InstrumentsArms.cs は pl だけ。RetiredNameRosterTests.cs・flag_life.tsv・DormantIdentityTests.cs は fb だけ。
+- 消す名（★(773)）：fb の 8 旗（NonElectiveSeatsEmpty・ParliamentSeatsWithoutGap・NationalismFromDispersion・UnificationWarWeary・UnificationSkipFormed・SpreadNeedFascismDecline・DiscoveryPriceInitFromCost・DependencyCycleBreak）。
+  tp と pl の枝の足した行に 0 件（git diff の + 行を grep）。tp・pl は名を消さない。
+- App・Display・EventRecord.cs は 3 本とも 0 行。Runner は tp の PlayHarness.cs（+21／−5）・PlayFacts.cs（+27）だけ（段 ⑥ で許された所）。
+- 署名：3 本とも全てのコミットに Co-Authored-By の行あり（tp 5・fb 16・pl 10）。件名と本文に〈証明〉の字 0。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3628・tp +10（Tests.Ui PlayHarnessTp1674Tests）・fb −4・pl +6＝合わせた木 3640（Tests 3399・Tests.Ui 241）。腕 Z の木 3634（--tests-delta 6）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3640 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- WriterRatchetTests：pl の値（DeadProdBankrupt 707・DiploHegemonScans 3214072）のまま緑の予言（tp・fb は軌道を変えない恒等＝pl 単独の木と同じ軌道）。赤なら合わせた木で取り直す（★(749)）。
+- 機構の試験：pl の RegionPriceLevelOwnerTests T1〜T6・tp の PlayHarnessTp1674Tests 10 本・fb の 8 本の書き換えた試験と InstrumentHookClosureTests の Arrears の行＝全て緑の予言。
+- 時間 24〜45 分（線の実測 tp 約 49 分・fb 約 45 分・pl 31〜45 分・いずれも他の重い仕事と同時の回あり・(1671) の ⓪ は 23.6 分）。29 分を超えたら数える（(1671) は超えない）。
+- 赤が出たら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak --ng・木＝予言＋tp＋fb）
+- 宣言：--tests-delta 6（tp +10・fb −4）。tp と fb の事前登録は他の宣言なし（--grown-ok・--added-tables・--cost-allow なし）。pl（+6）は腕 Z の外。
+- 判定の予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1671 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の全表＝既知の揺れのほかバイト一致・NG 93 件 新 0・外 0。
+- [CallerLineNumber] の鍵：tp・fb とも 0 件（同じ行の中・末尾に足す・鍵を持つ口の呼びのある Diplomacy.cs と MultiNationSim.cs は行数不変）。
+- fb の MultiNationSim.cs:519（`|| Instruments.On` の門を畳んで常に計算）は、素の 5 種でも計算が走る形＝計算が状態を書かないなら素の 5 種も一致の予言。書けば素の 5 種だけが外れる＝その時は fb を外す（段 ⑧・旗ごとに外すのは線の仕事）。
+- 不一致なら台本の〈合流の腕の順〉② のとおり（M と S11 を捨て、式や順を組み替えた恒等の線を外した木で 1 回だけ起こし直す）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・s11_tables 107 表）・素の 5 種（E:）＝合わせた木（pl は旗なし）
+- 起こす順（作者のセッションの段 ②）：⓪ → 腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時。
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。
+  1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。門は単体の機構の試験（⓪）と止める線だけ。
+  pl の事前登録の予言（多数と違う州の行 994→0・締めの前の物価を持つ州の行 2,198,660→0）は記録（機構が入ったかの確かめ）。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 210〜236 秒（基準 M 218.6・S11 218.5・素 218.7）。
+  pl は割り当て 0 秒の宣言だが、線の番人で軌道の件数が動いた（覇権の判定 +16.3%・破産の死んだ生産者 +31.7%・1 種 40 四半期）＝反証役 pl の v・v2 の低のとおり推定は ±8 秒の内で動く予言（向きは増える側に寄る）。
+- 軌道：pl は四半期末の清算の参照価格と四半期首の AI の建設の採点を動かす＝成績表の行は大半が変わる（100 行以上／約 180）。
+- pl の読み（記録）：plwin.py（M の基準の生 keep_1671/base_ins と腕の生・種 1〜10）で minority 0・lagAll 0 の予言（基準 994・2,198,660 前後）。rpspread.py も minority 0。
+  S11 は a11 と腕の生に cearn_s が無い＝読めない（台本は〈読めない〉と書く）。
+- 合わせて（記録）：NG 70〜130・空洞化 1/10 未満 0〜3（件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く）・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜3 区間・ハーネス不合格 10/10・英の国債の不履行 M 0〜2/10・S11 0〜2/10（基準 M 0・S11 1）。
+  反証役 pl の v2：国の数（分離と建国）と破綻の頻度を基線と並べて記録に書く。
+
+[6] 新しい基線（pl を採った時）m1675：INSRAW＝D:/PoB_work/keep_1675/base_ins（M の全表）・a11＝E:/PoB_work/keep_1675/a11（S11 の 107 表）・n1 は E:/PoB_work/keep_1671/n1 のまま（読み手の K は keep_1671）。
+  空き（shutil）D: 約 139GB・E: 約 108GB。腕 Z（約 34GB・判定の後に消す）と M（約 33GB＝keep_1675 へ移す）＝終わりに D: 約 100GB・E: 約 95GB＝次の合流の床（D: 68GB・E: 53GB）に届く予言＝古い keep は消さない（段 ②）。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 〈高〉：3 本とも 0。
+- tp の v の中 1（T18 の NationPolicy の double 欄の丸めが CoercionTarget〔尺度 0〜CoercionMax〕まで 0〜1 に丸める）＝Runner のプレイの道だけ（selfplay の世界は同じ）・設計の問題ではなく小物の不具合＝tp は外さない・〈次の波〉に番号つきの行として起票（欄ごとの範囲・試験と突然変異）。
+- tp の v の中 2（TestplayTextTests の T2 の件数の番人 2→1＝事前登録の予言 0 件と外れた〈結果の後の変更〉）＝合流は採る（番人の趣旨＝3 節の書式・2 節の書式を禁じる DoesNotContain は残り、PlayFacts の 3 か所の走査が足された・μ6 で赤〔記録は報告だけ＝v の低〕）。〈AI の推奨・確認待ち〉として記録の先頭に書く。
+- fb の v の中（mu3 は更新時刻をそろえる前の台本で mu2＋mu3 の木を測った）＝㊻ の番人の Arrears の行が mu3 単独で赤になる記録が無い＝〈次の波〉に番号つきの行として起票（直した台本で mu3 を取り直す・Arrears の行を赤にする突然変異を足す＝v の低 2 と合わせる）。腕 Z の判定には効かない（試験の突然変異の記録の欠け）。
+- pl：中なし（低 4＋v2 の低 2 は記録だけ）。
