@@ -1,0 +1,33 @@
+# (1669) c199dt の突然変異の結果（使い捨ての木 D:/PoB_work/c199dt_work/mt・台本 scripts/instruments/c199dt/mut.py と mut.sh・絞り＝DriftTensionTableTests|HyenaBranchTests|RetiredNameRosterTests|FlagLifeTableTests の 11 本）
+# 最終（a2939538c）：μ 名・rc・赤になった試験・要約
+none	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu1	rc=1	H2_,H3_,T2_,	失敗! -失敗: 3、合格: 8、スキップ: 0、合計: 11、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu1s	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu1b	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+mu2	rc=1	,	失敗! -失敗: 3、合格: 8、スキップ: 0、合計: 11、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+mu2s	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+mu3	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu3b	rc=1	T2_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu4	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+# mu2 の赤の内訳：RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり・FlagLifeTableTests の 2 本
+# 等価の突然変異（緑のままで正しい）：mu1s＝a と b の入れ替え（InDependency が両向きを見る）・mu2s＝名簿から DeletedDt1669 を抜く（名簿は〈無いこと〉だけを見る）
+# 経緯 1（61eb587ec）：mu1b・mu4 が緑＝開幕は全ての国の年齢の表が同じで置き換わり率が末の桁しか違わず（0.0028183256711079474〜496）、T2 の同じ番号の国は従属が番号で引かれるので効かなかった＝T1 で年齢の表を崩し同じ番号の国を T1 へ移した（901b81b74）
+#   none	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+#   mu1	rc=1	H2_,H3_,T2_,	失敗! -失敗: 3、合格: 8、スキップ: 0、合計: 11、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+#   mu1s	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+#   mu1b	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+#   mu2	rc=1	,	失敗! -失敗: 2、合格: 9、スキップ: 0、合計: 11、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+#   mu2s	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+#   mu3	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 14 s - PriceOfBread.Tests.dll (net10.0)
+#   mu3b	rc=1	T2_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+#   mu4	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+# 経緯 2（901b81b74）：mu2 で名簿の番人が緑＝DeletedDt1669 の正規表現の \b が制御文字 0x08 で書かれていた＝直した（a2939538c）
+#   none	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+#   mu1	rc=1	H2_,H3_,T2_,	失敗! -失敗: 3、合格: 8、スキップ: 0、合計: 11、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+#   mu1s	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+#   mu1b	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+#   mu2	rc=1	,	失敗! -失敗: 2、合格: 9、スキップ: 0、合計: 11、期間: 10 s - PriceOfBread.Tests.dll (net10.0)
+#   mu2s	rc=0		成功! -失敗: 0、合格: 11、スキップ: 0、合計: 11、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+#   mu3	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
+#   mu3b	rc=1	T2_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
+#   mu4	rc=1	T1_,	失敗! -失敗: 1、合格: 10、スキップ: 0、合計: 11、期間: 9 s - PriceOfBread.Tests.dll (net10.0)
