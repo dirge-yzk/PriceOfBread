@@ -34,7 +34,7 @@ def med(a):
 
 def read(d, s0, s1):
     acc = {}
-    tgt = {'rows': 0, 'warRows': 0, 'bind': 0, 'over': 0, 'oldGtNew': 0}
+    tgt = {'rows': 0, 'warRows': 0, 'bind': 0, 'over': 0, 'oldGtNew': 0, 'nat': {}}
     qing = [0.0, 0.0]
     allmax = 0.0
     for s in range(s0, s1 + 1):
@@ -99,6 +99,11 @@ def read(d, s0, s1):
                     tgt['oldGtNew'] += 1
                 if econ is not None and old is not None and econ < old:
                     tgt['bind'] += 1
+                if r['lawCode'] != '0' and econ is not None and old and new:
+                    k = r['nation'] if r['nation'] in FOCUS else '他'
+                    tgt['nat'].setdefault(k, ([], []))[0].append(econ / old)
+                    if sold is not None:
+                        tgt['nat'][k][1].append(sold / new)
                 if econ is not None and sold is not None and sold > max(econ, fl(r['seatsK']) or 0) * (1 + 1e-9):
                     tgt['over'] += 1
     return acc, tgt, qing, allmax
@@ -120,6 +125,10 @@ def show(label, d, s0, s1):
     if tgt['rows']:
         print('  [T] conscripttgt_s 行 %d・戦時 %d・器が割合の項より小さい（econ＜旧の頂）%d・旧の頂＞新の頂 %d・兵＞max(器, 席) %d'
               % (tgt['rows'], tgt['warRows'], tgt['bind'], tgt['oldGtNew'], tgt['over']))
+        for k in FOCUS + ['他']:
+            a, b = tgt['nat'].get(k, ([], []))
+            print('  [T] %s 徴兵の法ありの戦時の行 %d・器÷旧の頂 中央 %.3f・器＜旧の頂の割合 %.2f・兵÷新の頂 中央 %.2f 最大 %.3g'
+                  % (k, len(a), med(a), sum(1 for x in a if x < 1) / max(1, len(a)), med(b), max(b) if b else float('nan')))
     else:
         print('  [T] conscripttgt_s が無い（基線）')
 
