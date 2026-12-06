@@ -121,8 +121,6 @@ public sealed partial class Coefficients
 
     public double ClearingIdleSearchQuarters = 4;   // 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
     public double ClearingPartnerScope = 4;   // 四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買う
-    public double ClearingIdleThrottledScan = 1;   // 番でない眠る行も LastTradeThrottle が 1 未満なら起こして売り手を探す（>0 で有効）
-    public double ClearingIdlePotentialReweight = 1;   // 番の行の潜在量を N 倍に数える（>0 で有効）
 
     public const int GameQuarters = 668;                     // ゲーム全期間＝四半期数（1783/01/01→1950/01/01＝167年・1950延長2026-09-21作者裁定＝旧604（1934拡張2026-07-19）から+64四半期。selfplay/プローブの正準の長さ）
     public const int FidelityQuarters = 524;                 // 史実忠実度の主指標の断面＝Q524（1914年1月1日＝1913年の締め）

@@ -99,8 +99,6 @@ ImposeCrownFromLoser	1	旗	83	85	ba2008f5c (943)
 TransportCongestionWeight	1	重み	-	-	-
 LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
-ClearingIdleThrottledScan	1	旗	32	34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-ClearingIdlePotentialReweight	1	旗	32	34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
 SoldierVacancyFromZero	1	旗	115	117	bea18d4f5 (1166)

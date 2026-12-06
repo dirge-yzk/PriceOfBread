@@ -890,9 +890,9 @@ public sealed partial class InternationalMarket
                 {
                     uint hh = idleKey[t] ^ ((uint)g * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;
                     bool inTurn = (hh + idleQ) % (uint)idleN == 0;
-                    bool wakeThr = c.ClearingIdleThrottledScan > 0 && !(tr[t].r.LastTradeThrottle >= 1.0);
+                    bool wakeThr = !(tr[t].r.LastTradeThrottle >= 1.0);
                     if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }
-                    if (inTurn && !wakeThr && c.ClearingIdlePotentialReweight > 0) potW = idleN;
+                    if (inTurn && !wakeThr) potW = idleN;
                 }
                 bool restrict = false; int dealtN = 0;
                 if (thin && m.ClearPartners is { } pmem)
