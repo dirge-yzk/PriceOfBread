@@ -54,7 +54,9 @@ public sealed class EventRecord(EventForm form, EventKind kind, int year, EventR
 
     public static EventRecord Make(EventForm form, int year, EventRef[] refs, object?[] args)
     {
-        var spec = EventForms.Spec(form);
+        // 製法の名が財の名で始まる（キニーネの単離など）時は財の名を省く＝「キニーネのキニーネの単離」と 2 度出さない（テストプレイ T16）
+        var spec = form == EventForm.RecipeOvertook && args is [string good, string recipe, ..] && good.Length > 0 && recipe.StartsWith(good, StringComparison.Ordinal)
+            ? EventForms.RecipeOvertookSelfNamed : EventForms.Spec(form);
         var h = new System.Runtime.CompilerServices.DefaultInterpolatedStringHandler(spec.LiteralLength, spec.HoleCount);
         foreach (var s in spec.Segments)
         {
@@ -196,6 +198,9 @@ public static class EventForms
     internal sealed record FormSpec(EventKind Kind, Seg[] Segments, int LiteralLength, int HoleCount);
 
     private static readonly FormSpec[] Specs = Build();
+
+    /// <summary>RecipeOvertook の、製法の名が財の名で始まる時の文（財の名 {0} を省く。印・参照・値は表の行と同じ）。</summary>
+    internal static readonly FormSpec RecipeOvertookSelfNamed = Parse(EventKind.Economy, "{Year} {Place}：{1}が{2}を上回った（旧設備の座礁）");
 
     internal static FormSpec Spec(EventForm form) => Specs[(int)form];
 
