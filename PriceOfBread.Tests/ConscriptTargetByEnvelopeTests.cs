@@ -147,8 +147,11 @@ public class ConscriptTargetByEnvelopeTests
         var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
         double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value);   // (1676) 法の倍率を消した
         Assert.True(sh.EconNat > top * sh.NatMan * 1.01, $"前提が崩れた：器 {sh.EconNat:G6} が割合の項の頂 {top * sh.NatMan:G6} を超えない");
-        Military.Step(b0.W, b0.C, atWar: true);
-        Military.Step(b1.W, b1.C, atWar: true);
+        for (int m = 0; m < 2; m++)   // (1676) 2 か月＝法の倍率を消した後の割合 0.22 で席を超える（事前登録 m1676 [18]）
+        {
+            Military.Step(b0.W, b0.C, atWar: true);
+            Military.Step(b1.W, b1.C, atWar: true);
+        }
         var s0 = Sizes(b0.W); var s1 = Sizes(b1.W);
         int overSeat = 0;
         for (int i = 0; i < s0.Length; i++)
@@ -206,6 +209,7 @@ public class ConscriptTargetByEnvelopeTests
     public void T5_器は戦時の借入の段を含む()
     {
         var b = War(1, NationConfig.Japan(), NationConfig.Britain(), -1);
+        b.C.SoldierPayMult *= 2; b.C.MilitaryUpkeepScale *= 2;   // (1676) 1 人の費用を 2 倍＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]）
         b.W.Policy.MilitarySpendingTarget = 1.0;
         b.W.SetMilitarySpending(new Share(1.0), b.W.NavalSpendShare);
         Assert.True(Fiscal.BorrowGateOpen(b.W, b.C), "前提が崩れた：借入の門が閉じている");
