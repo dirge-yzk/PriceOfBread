@@ -70,13 +70,13 @@ public class ConscriptTargetByEnvelopeTests
         for (int i = 0; i < w.Regions.Count; i++) if (SoldierOf(w.Regions[i]) is { } s) s.Size = size(i);
     }
 
-    private const double WarFracLow = 0.22 * 2.5;   // 総動員×皆兵の割合の項の下界（MobilizationConscriptFrac×UniversalConscriptionFactor・深さが 0 でも総動員はこれ以上）
+    private const double WarFracLow = 0.22;   // 総動員の割合の項の下界（MobilizationConscriptFrac・(1676) c201cd で法の倍率 2.5 と深さを消した＝0.22×2.5 から 0.22 へ）
 
     [Fact]
     public void T1_器が小さい国は戦時でも器を超えて兵を取らない()
     {
         var b = War(1, NationConfig.France(), NationConfig.Britain(), 0.2);
-        Assert.True(b.C.MobilizationConscriptFrac.Value * b.C.UniversalConscriptionFactor >= WarFracLow - 1e-12, "前提が崩れた：総動員×皆兵の割合が 0.55 未満");
+        Assert.True(b.C.MobilizationConscriptFrac.Value >= WarFracLow - 1e-12, "前提が崩れた：総動員の割合が 0.22 未満");
         SetSoldiers(b.W, _ => 0.01);
         var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
         double rate = b.C.ConscriptionRatePerMonth.Value;
@@ -113,8 +113,7 @@ public class ConscriptTargetByEnvelopeTests
         b.W.ConscriptionLaw = law;
         SetSoldiers(b.W, _ => 0.01);
         var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
-        double lawF = law == ConscriptionLaw.Universal ? b.C.UniversalConscriptionFactor : 1.0;
-        double frac = b.C.MobilizationConscriptFrac.Value * lawF;   // 総動員の割合の項の下界（深さ 0 でも総動員はこれ以上）
+        double frac = b.C.MobilizationConscriptFrac.Value;   // 総動員の割合の項（(1676) 法の倍率を消した＝選抜と皆兵で同じ）
         double rate = b.C.ConscriptionRatePerMonth.Value;
         var before = Sizes(b.W);
         int oldOver = 0;
@@ -146,10 +145,13 @@ public class ConscriptTargetByEnvelopeTests
         }
         var b0 = Make(0); var b1 = Make(1);
         var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
-        double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value) * b1.C.UniversalConscriptionFactor;
+        double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value);   // (1676) 法の倍率を消した
         Assert.True(sh.EconNat > top * sh.NatMan * 1.01, $"前提が崩れた：器 {sh.EconNat:G6} が割合の項の頂 {top * sh.NatMan:G6} を超えない");
-        Military.Step(b0.W, b0.C, atWar: true);
-        Military.Step(b1.W, b1.C, atWar: true);
+        for (int m = 0; m < 2; m++)   // (1676) 2 か月＝法の倍率を消した後の割合 0.22 で席を超える（事前登録 m1676 [18]）
+        {
+            Military.Step(b0.W, b0.C, atWar: true);
+            Military.Step(b1.W, b1.C, atWar: true);
+        }
         var s0 = Sizes(b0.W); var s1 = Sizes(b1.W);
         int overSeat = 0;
         for (int i = 0; i < s0.Length; i++)
@@ -207,6 +209,7 @@ public class ConscriptTargetByEnvelopeTests
     public void T5_器は戦時の借入の段を含む()
     {
         var b = War(1, NationConfig.Japan(), NationConfig.Britain(), -1);
+        b.C.SoldierPayMult *= 2; b.C.MilitaryUpkeepScale *= 2;   // (1676) 1 人の費用を 2 倍＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]）
         b.W.Policy.MilitarySpendingTarget = 1.0;
         b.W.SetMilitarySpending(new Share(1.0), b.W.NavalSpendShare);
         Assert.True(Fiscal.BorrowGateOpen(b.W, b.C), "前提が崩れた：借入の門が閉じている");

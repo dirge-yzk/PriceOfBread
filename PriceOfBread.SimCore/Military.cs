@@ -112,22 +112,7 @@ public static class Military
 
     public static void Step(World w, Coefficients c, bool atWar)
     {
-        double conscriptFrac = c.ConscriptionFraction.Value;
-        if (atWar && w.Diplomacy is { } dip && w.SelfPower is { } self)
-        {
-            int fronts = 0; double enemyLand = 0;
-            foreach (var war in dip.Wars)
-            {
-                Power? foe = war.A == self ? war.B : war.B == self ? war.A : null;
-                if (foe is null) continue;
-                fronts++; enemyLand += foe.LandPower;
-            }
-            double exh = c.WarExitFromCapacity > 0 ? 0 : self.WarExhaustion;
-            double frontDepth = Math.Min(1.0, Math.Max(0, fronts - 1) * c.ConscriptionFrontStep);
-            double ratioDepth = self.LandPower > 1e-9 ? PoliticalQuantities.Clamp01(enemyLand / self.LandPower - 1.0) : 0;
-            double depth = PoliticalQuantities.Clamp01(c.ConscriptionExhaustionWeight * exh + frontDepth + c.ConscriptionEnemyRatioWeight * ratioDepth);
-            conscriptFrac = c.ConscriptionFloorFraction.Value + (c.ConscriptionFraction.Value - c.ConscriptionFloorFraction.Value) * depth;
-        }
+        double conscriptFrac = c.ConscriptionFraction.Value;   // (1676) c201cd 戦時の割合は深さ（戦線・敵の比・厭戦）も床も掛けない＝戦争の深さは総動員（0.22）と軍事費の段（器＝WarSeat の min）だけが持つ
         if (atWar && w.Mobilized) conscriptFrac = Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value);
         var manR = new double[w.Regions.Count];   // (1575) S10-050 州ごとの兵役の母数を 1 回数え、配り直しと徴募が使う（配り直しで兵が動いた後も頭の値）
         double seatsNat = EstablishmentOf(w, c, out double natManpower, manR, out double econNat);
@@ -135,7 +120,7 @@ public static class Military
         double soldiersBefore = lawConscripts ? w.SoldierSizeK() : 0;
         if (c.SoldierToVacantSeat > 0)   // (1271) 旗：徴募の前に、席を超える州の兵を空席の州へ（NaN は旧の形へ倒れる）
             MoveToVacantSeats(w, c, seatsNat, natManpower,
-                atWar && lawConscripts ? conscriptFrac * (w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0) : double.NaN, manR, econNat);
+                atWar && lawConscripts ? conscriptFrac : double.NaN, manR, econNat);   // (1676) 法の倍率を掛けない（選抜と皆兵の差は年齢の端 DraftAgeHi）
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             if (!lawConscripts) continue;   // (1589) S10-051 徴兵の法が無い国は POP の走査へ入らない（走査は局所の値だけを作る）
@@ -155,8 +140,7 @@ public static class Military
             double seats = natManpower > 1e-9 ? seatsNat * (manpower / natManpower) : 0;
             double desired = seats, rate = c.SoldierMigrationRatePerMonth.Value;
             bool wartimeConscript = atWar;
-            double lawFrac = w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
-            if (wartimeConscript) { desired = WarSeat(desired, conscriptFrac * lawFrac * manpower, natManpower > 1e-9 ? econNat * (manpower / natManpower) : 0, c); rate = c.ConscriptionRatePerMonth.Value; }   // (1658) c197rc 目標＝WarSeat
+            if (wartimeConscript) { desired = WarSeat(desired, conscriptFrac * manpower, natManpower > 1e-9 ? econNat * (manpower / natManpower) : 0, c); rate = c.ConscriptionRatePerMonth.Value; }   // (1658) c197rc 目標＝WarSeat
             double delta = rate * (desired - soldier.Size);
             if (!(delta > 0)) continue;
             DrawFromPool(soldier, poolA, poolB, delta, c, wartimeConscript, DraftAgeHi(w), w, r);

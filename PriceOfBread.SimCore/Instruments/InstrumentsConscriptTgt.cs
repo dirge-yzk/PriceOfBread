@@ -61,7 +61,7 @@ public static partial class Instruments
         double seats = System.Math.Min(econ, manLimit);
         if (!(seats > 0)) seats = 0;
         bool atWar = w.AtWarNow;
-        double lawF = w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : keep ? 1.0 : 0.0;
+        double lawF = keep ? 1.0 : 0.0;   // (1676) c201cd 出どころの変更：法の倍率は消えた＝徴兵の法あり（選抜・皆兵）は 1・志願は 0（列 lawFactorRatio の名は残す）
         double frac = atWar && keep ? (w.Mobilized ? System.Math.Max(c.ConscriptionFraction.Value, c.MobilizationConscriptFrac.Value) : c.ConscriptionFraction.Value) : 0.0;
         double warMan = frac * lawF * natMan;
         double oldT = frac > 0 ? System.Math.Max(seats, warMan) : seats;

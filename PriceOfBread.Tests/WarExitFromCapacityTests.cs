@@ -305,17 +305,17 @@ public class WarExitFromCapacityTests
         Assert.True(f0, "旗 0：厭戦 0.95 の両側が応じない"); Assert.Equal(0, r0);
     }
 
-    /// <summary>項 3 ⑬′：戦時の徴兵の深さ。旗 1 は厭戦を読まない（深さ＝戦線と敵の比だけ）・旗 0 は厭戦の重みを足す。兵の増えを両方の旗で数える。</summary>
+    /// <summary>項 3 ⑬′：戦時の徴兵の深さ。(1676) c201cd で深さの 3 項（厭戦・戦線・敵の比）を Military.Step から消した＝旗 WarExitFromCapacity の 1 と 0 のどちらでも厭戦を読まない。
+    /// 旧の番人（旗 0 は厭戦で深さが上がる）を新の規則の試験へ書き換えた（作者 2026-11-19 の改め・事前登録 measurements/m1676_20261207_prereg_cd.txt [12]）。兵の増えを両方の旗で数える。</summary>
     private static double ConscriptGain(double flag, double exhaustion)
     {
         var sim = Make(flag, "フランス", "イギリス");
         sim.StepQuarter();   // (1658) c197rc 器を立てる（開幕の直後は歳入が無い＝器 0＝旗 ConscriptTargetByEnvelope 1 で徴兵の深さが見えない盤面）
         var w = sim.Nations[0].World; var c = sim.Coef;
         w.ConscriptionLaw = ConscriptionLaw.Universal;
-        c.ConscriptionFrontStep = 0; c.ConscriptionEnemyRatioWeight = 0; c.ConscriptionExhaustionWeight = 1.0;
         c.SoldierPayMult = 1e-4; c.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない（事前登録 m1658 [19]）
         Military.EstablishmentOf(w, c, out double nat, null, out double econ);
-        Assert.True(econ > c.ConscriptionFraction.Value * c.UniversalConscriptionFactor * nat * 1.01, $"前提が崩れた：器 {econ:G6} が割合の項の頂を押さえる＝深さが見えない盤面");
+        Assert.True(econ > c.ConscriptionFraction.Value * nat * 1.01, $"前提が崩れた：器 {econ:G6} が割合の項を押さえる＝深さが見えない盤面");   // (1676) 法の倍率を消した
         foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsSoldier) p.Size = 1.0;
         sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower!, Score = 0 });
         w.SelfPower!.WarExhaustion = exhaustion;
@@ -325,12 +325,12 @@ public class WarExitFromCapacityTests
     }
 
     [Fact]
-    public void 戦時の徴兵の深さは旗1で厭戦を読まない()   // ⑬′
+    public void 戦時の徴兵の深さは旗1でも旗0でも厭戦を読まない()   // ⑬′（(1676) 旧：旗1で厭戦を読まない・旗 0 は厭戦で深さが上がる）
     {
         double g1 = ConscriptGain(1, 0.95), g1z = ConscriptGain(1, 0.0), g0 = ConscriptGain(0, 0.95), g0z = ConscriptGain(0, 0.0);
         Assert.True(g1z > 0 && g0z > 0, $"前提が崩れた：徴兵が立たない（{g1z}・{g0z}）");
         Close(g1z, g1);                                  // 旗 1：厭戦の高さは兵の増えを変えない
-        Assert.True(g0 > g0z * 1.0000001, $"旗 0：厭戦が深さを上げない（{g0}・{g0z}）");   // 旗 0：厭戦で深さが上がる
+        Close(g0z, g0);                                  // 旗 0：(1676) 厭戦の高さは兵の増えを変えない（旧は深さが上がった）
     }
 
     /// <summary>項 3 MultiNationSim.cs:414：首都の蜂起で生まれた国が親の厭戦を継ぐか。旗 1＝0・旗 0＝親の値。</summary>
