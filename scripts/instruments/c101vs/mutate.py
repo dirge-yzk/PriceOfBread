@@ -1,3 +1,4 @@
+# (1673) 注：旗 DependencyCycleBreak は (1673) c200fb で焼き込んで消した＝この台本は旧の木（旗のある時）に当てる記録で、今の木には当たらない（(1585) の前例）。
 # (1064) c101vs 突然変異：使い捨ての木の Diplomacy.cs の旗 1 の塊を書き換える（バイトで読み書き＝CR と BOM を保つ）。
 #   python mutate.py <木> <M1|M2|M3|M4|M5>
 import sys

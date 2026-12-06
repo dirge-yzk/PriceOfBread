@@ -1,3 +1,4 @@
+# (1673) 注：旗 NationalismFromDispersion・UnificationWarWeary は (1673) c200fb で焼き込んで消した＝この台本は旧の木（旗のある時）に当てる記録で、今の木には当たらない（(1585) の前例）。
 """(1230) c124nr 突然変異（㉚）：使い捨ての木（git archive）に変異を入れ、試験 NationalismUnificationTests を回して赤と緑を表にする（c122nr/mut_nr.py の写し・変異は複数の置き換えを持てる）。
 使い方: python mut_nr.py <コミット> <作業フォルダ（D:/…）> <出力の表> [変異の名,...]   （1 本ずつ・隔離ビルド・終わった木とビルドは消す）"""
 import sys, os, subprocess, shutil, re
