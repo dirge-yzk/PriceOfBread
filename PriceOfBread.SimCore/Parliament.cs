@@ -76,8 +76,7 @@ public static class Parliament
             w.GoverningParty = (int)RulingParty(w.Polity);
             w.QuartersSinceElection = 0;
             w.ElectionPushIdeology = -1; w.ElectionPushStrength = 0; w.PendingElection = null;
-            if (c.NonElectiveSeatsEmpty > 0) { w.PartySeats[0] = 0; w.PartySeats[1] = 0; w.PartySeats[2] = 0; }
-            else SnapshotSeats(w);
+            w.PartySeats[0] = 0; w.PartySeats[1] = 0; w.PartySeats[2] = 0;
         }
 
         w.GoverningPartyName = GoverningPartyOf(w)?.Name ?? "";
