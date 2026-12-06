@@ -1,0 +1,8 @@
+D:/PoB_work/m1675d_work/out_m1675m_10/ins rebirths per seed [5, 0, 0, 81, 0, 0, 0, 0, 0, 0] sum 86
+ウジジ [(178, '清', 'Colonial'), (187, 'ウジジ王国', 'Colonial'), (191, '清', 'Colonial'), (192, 'ウジジ王国', 'Colonial'), (196, '清', 'Colonial'), (197, 'ウジジ王国', 'Colonial'), (201, '清', 'Colonial'), (202, 'ウジジ王国', 'Colonial'), (206, '清', 'Colonial'), (207, 'ウジジ王国', 'Colonial'), (211, '清', 'Colonial'), (212, 'ウジジ王国', 'Colonial'), (213, 'ウジジ王国', 'Core'), (232, '清', 'Colonial')]
+キサンガニ [(180, '清', 'Colonial'), (188, 'キサンガニ王国', 'Colonial'), (192, '清', 'Colonial'), (193, 'キサンガニ王国', 'Colonial'), (197, '清', 'Colonial'), (198, 'キサンガニ王国', 'Colonial'), (202, '清', 'Colonial'), (203, 'キサンガニ王国', 'Colonial'), (207, '清', 'Colonial'), (208, 'キサンガニ王国', 'Colonial'), (212, '清', 'Colonial'), (213, 'キサンガニ王国', 'Colonial'), (215, 'キサンガニ王国', 'Core'), (234, '清', 'Colonial')]
+ポートモレスビー [(167, '清', 'Colonial'), (191, 'ポートモレスビー王国', 'Colonial'), (195, '清', 'Colonial'), (196, 'ポートモレスビー王国', 'Colonial'), (200, '清', 'Colonial'), (201, 'ポートモレスビー王国', 'Colonial'), (205, '清', 'Colonial'), (206, 'ポートモレスビー王国', 'Colonial'), (210, '清', 'Colonial'), (211, 'ポートモレスビー王国', 'Colonial'), (212, 'ポートモレスビー王国', 'Core'), (231, '清', 'Colonial'), (406, 'マラータ同盟', 'Colonial'), (623, 'イギリス', 'Colonial')]
+E:/PoB_work/m1675s_work/out_m1675s_10_s11/ins rebirths per seed [0, 0, 0, 0, 0, 0, 2, 0, 0, 10] sum 12
+D:/PoB_work/keep_1671/base_ins rebirths per seed [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] sum 0
+E:/PoB_work/keep_1671/a11 rebirths per seed [0, 0, 0, 0, 0, 0, 0, 0, 0, 3] sum 3
+E:/PoB_work/keep_1671/n1 rebirths per seed [0, 1, 0, 0, 0, 0, 2, 0, 0, 0] sum 3
