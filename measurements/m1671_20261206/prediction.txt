@@ -1,0 +1,59 @@
+(1671) 合流（波199）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 d0e6bf479（origin/main）。入れる線：恒等 c199sr 208fe5765 (1670)・恒等 c199dt 2c7a4340b (1669)・挙動 c199ce b0a3dfe7e (1667)・挙動 c199rp 1e1e354a6 (1668)。
+挙動 2 本は上書き 9 の例外（作者のセッションの段 ⑦）。基線は m1666（M 222.0・S11 221.9・素 220.9・NG 98）。
+
+[1] merge の順と衝突（git merge-tree で確かめた）
+- 予言 → sr → dt（＝腕 Z の木・ce と rp を入れない）→ ce（旗 CollapseEndsWar 既定 1）→ rp（旗なし）。
+- 衝突の予言：dt の merge で RetiredNameRosterTests.cs（sr の DeletedSr1670 と dt の DeletedDt1669 が同じ末尾）＝両方の行を残す。
+  rp の merge で RetiredNameRosterTests.cs（rp の DeletedRp1668 も同じ末尾）＝3 行とも残す・WriterRatchetTests.cs:544（DiploHegemonScans ce 3308208／rp 2763564）。
+  どちらの値も合わせた木の軌道ではない＝merge では rp の値で解き、⓪ の前に合わせた木で WriterRatchetTests だけを回して実測へ取り直す（★(749) 軌道の件数の写し）。rp の ConstructionSeen 2068・ClaimProducers 1629 も同じ取り直しに入る。
+- 重なるが衝突しない：flag_life.tsv（sr が :18 を消す・dt が :133 を消す・ce が末に 1 行足す）・DormantIdentityTests.cs（dt :112・:225〜:227／sr :181 の注／ce の注 1 行）・docs/機能の台帳.md（sr S14-H004・H005／dt S25-61・S27-H015／rp S06-10・S06-11）・Diplomacy.cs（ce :2427 の 1 行・行数不変／dt :3238〜）。
+- 消す名（★(773)）：sr の SatReadersToDiscontent・DiscontentRaw・DiscontentTerms、dt の ProjectionRuleMin・ProjectionUsesLand・OriginNations、rp の RegionalPriceLevelWeight・Min・Max・LocalPriceMultiplier・UpdateRegionalPriceLevels（改名）。
+  他の線の枝の足した行を git grep した＝他の線の名はコードに 0 件（dt と ce の事前登録の文に SatReadersToDiscontent の字が各 1 行＝文だけ）。
+- App・Display・Runner・EventRecord.cs は 4 本とも 0 行（git diff --stat で確かめる）。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3615・sr 0・dt +1・ce +14・rp −2＝合わせた木 3628・腕 Z の木 3616（--tests-delta 1）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- WriterRatchetTests の取り直しの後の木で回す。3628 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- 機構の試験：ce の CollapseEndsWarTests 9 本と Theory 5 本・rp の InvariantTests T1・PopScanTests・EconomyTests・dt の DriftTensionTableTests T1・T2・sr の SatReadersToDiscontentTests ほか＝全て緑の予言。
+- 時間 27〜40 分（線の実測 sr 約 36 分・dt 約 38 分・rp 35 分・ce 約 30 分・いずれも他の重い仕事と同時）。29 分を超えたら (1661)(1666) の流れで数える（(1666) は 26.8 分＝超えない）。
+- 赤が出たら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak --ng・木＝予言＋sr＋dt）
+- 宣言：--tests-delta 1（sr 0・dt +1）。sr と dt の事前登録は他の宣言なし（--grown-ok・--added-tables・--cost-allow なし）。ce（+14）と rp（−2・cearn_s の 2 列）は腕 Z の外。
+- 判定の予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1666 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の全表＝既知の揺れのほかバイト一致・NG 98 件 新 0・外 0。
+- [CallerLineNumber] の鍵：sr が Politics.cs の革命の没収の World.Transfer を 1194→1180 へ動かす（反証役 sr の v の中・線の事前登録は 0 と書いた＝外れ）。
+  ident_check.py の経路の行の写し（_cearn_map＝基準と測る木のファイルを difflib で突き合わせ、コードの字が同じ行を写す・(1116)）が flow_s・cearn_s の〈Politics.cs:1194〉を 1180 へ写す＝宣言は要らない予言。写せずに違いが出たら、その違いを読んでから扱いを決める（〈宣言の無い違い〉として sr を外すのは、写しの道具の側の欠けでないと読めた時だけ）。
+  dt の Diplomacy.cs・MultiNationSim.cs の動いた行より後に鍵を持つ口の呼びは無い（反証役 dt の v が数え直した）。
+- 並列：dt は並列の門を〈常に許す〉へ＝既定の ProjectionRuleMin 1.1 で前と同じ道。POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1 の全表と出来事の記録が逐次と一致する予言。
+- 不一致なら台本の〈合流の腕の順〉② のとおり（M と S11 を捨てて、式や順を組み替えた恒等の線〔dt＝表で引く形へ組み替えた〕を外した木で 1 回だけ起こし直す）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・s11_tables 107 表）・素の 5 種（E:）＝合わせた木（ce の旗 CollapseEndsWar＝1・rp は旗なし）
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+  門は単体の機構の試験（⓪）と止める線だけ。ce の P1 と rp の TARGET P1 は〈削除・機構が入ったかの確かめ〉の記録（事前登録のとおり）。
+  帰属の腕は止める線に当たった時だけ、片方ずつ外した木で回し、当たった方だけを保留にする（段 ⑦）。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 214〜232 秒（基準 M 222.0・S11 221.9・素 220.9）。
+  ce は割り当て 0 秒・rp は 0 以下（上限 +0.1）。線の番人で軌道の件数が動いた（覇権の判定 ce −10.1%・rp −24.9%・請求の生産者 rp −12.8%・建設 rp −10.3%）＝推定は ±5 秒の内で動く予言（向きは減る側に寄る）。
+- 軌道：2 本とも世界を変える＝成績表の行は大半が変わる（150 行以上／183）。
+- ce の読み（記録）：線の台本 paper_ce.py の P1 は、新しく崩壊の項で終わる戦争の最後の行も数える（反証役 ce の v2 の中）。
+  合流は線の台本の字を変えず、scripts/instruments/m1671/p1fix_ce.py で P1′（次の行がある物だけ）と E（新しく崩壊の項で終わった戦争の本数・内戦の内訳）を並べて読む。
+  紙で確かめた：基線（keep_1666/base_ins・種 1〜10）で P1 24,986・P1′ 24,978（≒ 縮む月の和 24,980＝赤）・E 1（旗 0 で消えた 1 本）。
+  予言：M と S11 の腕で P1′ 0（安全網が拾う食い違いだけなら 0〜20）・P1 ≒ E（1,000〜2,500 本・紙は 1,692）・E のうち内戦 0〜20（紙 4）。P1 が E と同じ桁なら〈機構の食い違い〉と読まない。
+  ce の事前登録の記録の予言：戦争の長さの中央 12 以下（紙 11）・白紙の割合 0.145 から上がる・cpeace の群は 2,771 から減る・1 か月以下の戦争 627 から増える・再戦 0.305 は向きなし・英の押し付け 38 は記録。
+- rp の読み（記録）：paper_rp.py の TARGET P1（州の物価が州の間で違う国×四半期の割合）は M で 0.001 未満＝OK の予言（基線 1.00000）。代入が入った確かめで、効きの確かめではない（反証役 rp の pv）。
+  S11 の基線 a11 と腕には cearn_s が無い＝P1 と R1〜R4 は〈読めない〉の予言（反証役 rp の v の低）＝NG と読まない。
+  事前登録の予言：R1 中央値 1.127→0.95〜1.13・R2 1.265 から下がる・R3 0・R4 3.72%→3.7〜10%・空洞化 1/4 未満 M 0〜2・S11 5〜10。
+  反証役 rp の v2：中身は植民地の物価の床 0.7→1.0（+43%）＝英と西の歳入・英の利払いの比・英の国債の不履行（基準 M 1/10・S11 0/10）を記録に並べる。
+- 合わせて（記録）：NG 70〜130・空洞化 1/10 未満 0〜3（件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く）・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜3 区間・ハーネス不合格 10/10。
+
+[6] 新しい基線（ce と rp を採った時）m1671：INSRAW＝D:/PoB_work/keep_1671/base_ins（M の全表）・a11＝E:/PoB_work/keep_1671/a11（S11 の 107 表）・n1 は E:/PoB_work/keep_1661/n1 のまま（読み手の K は keep_1661）。
+  D: の空き 97GB から腕 Z（約 34GB・判定の後に消す）と M（約 33GB＝keep_1671 へ移す）＝終わりに D: 約 64GB で次の合流の床（D: 68GB）に届かない予言＝段 ② のとおり keep_1671 の keepsum を確かめた後で D:/PoB_work/keep_1661/base_ins を消す（E:/PoB_work/keep_1661/n1・keep_1550_rej は消さない）。
+
+[7] 反証役の〈中〉の扱い（結果の前に固定）
+- sr の v の中（[CallerLineNumber] の鍵のずれの宣言漏れ）＝[4] のとおり腕 Z の写しで読む。
+- ce の v の中（旗 0 の器の木と --tests-delta が合わない）＝ce は腕 Z の外なので効かない。
+- ce の v2 の中（P1 の数え）＝[5] の p1fix_ce.py で読む（記録）。
+- ce の pv の中（noContactBlank の cpLoser=null と E5 はほぼ死んだ枝の番人）＝焼き込みの時に消す〈次の波〉の番号つきの行として起票。
+- rp の v の中（Arrears の選び出しの一致の番人が空振り＝InstrumentHookClosureTests に NoOutputInThisRun へ Arrears を足した）＝合流は試験を直さない＝記録の先頭に〈Arrears の選び出しの一致の番人は空振り中〉と書き、〈次の波〉の番号つきの行として起票（滞納が必ず出る盤面で Arrears だけを選ぶ試験を足す）。
