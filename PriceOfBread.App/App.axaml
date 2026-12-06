@@ -50,19 +50,21 @@
                     <SolidColorBrush x:Key="OnFillBrush" Color="#FFF6E8"/>   <!-- 意味の色（国の色・警告の赤）の塗りに載せる字 -->
                     <!-- 意味を持つ色（様式の対象外＝従来の値のまま） -->
                     <SolidColorBrush x:Key="PartyConservativeBrush" Color="#2A2118"/>   <!-- 議会の保守党の棒（組み直しの前の値） -->
-                    <SolidColorBrush x:Key="PartyLiberalBrush" Color="#5A4E3C"/>   <!-- 議会の自由党の棒（組み直しの前の値） -->
+                    <SolidColorBrush x:Key="PartyLiberalBrush" Color="#1F5FA8"/>   <!-- 議会の自由党の棒＝経済右派の青（色の統一・2026-12-06） -->
+                    <SolidColorBrush x:Key="PartySocialBrush" Color="#A0432D"/>   <!-- 議会の社会党の棒＝経済左派の赤（色の統一・2026-12-06） -->
                     <SolidColorBrush x:Key="ArmyBrush" Color="#7A6A55"/>   <!-- 権力の凡例の軍部（円の SliceArmy と同じ） -->
                     <SolidColorBrush x:Key="GoldBrush" Color="#8A6A2A"/>   <!-- 金（王権・称号） -->
                     <SolidColorBrush x:Key="RustBrush" Color="#A0432D"/>   <!-- 赤褐色（負・警告・交戦） -->
+                    <SolidColorBrush x:Key="DisorderBrush" Color="#3B3F4A"/>   <!-- 黒系（非効率・無規制・無秩序＝BarInk.Disorder と同じ値） -->
                     <SolidColorBrush x:Key="AmberBrush" Color="#A05A28"/>   <!-- 琥珀（注意） -->
                     <SolidColorBrush x:Key="GreenBrush" Color="#2E7D32"/>   <!-- 緑（正・良） -->
                     <SolidColorBrush x:Key="BlueBrush" Color="#1F5FA8"/>   <!-- 青（下落・リンク） -->
                     <SolidColorBrush x:Key="SteelBrush" Color="#3A5A8A"/>   <!-- 鋼青（国家の色） -->
-                    <!-- 支配度の 4 区分の色（唯一の定義・州の窓・POP の州の表・部品の見本が読む）：国家＝鋼青・在地勢力＝褐・外国勢力＝琥珀・無統治＝淡墨（政治の金/錆と衝突させない） -->
+                    <!-- 支配度の 4 区分の色（唯一の定義・州の窓・POP の州の表・部品の見本が読む）：国家＝鋼青・在地勢力＝褐・外国勢力＝琥珀・無統治＝黒系（無秩序・色の統一 2026-12-06） -->
                     <SolidColorBrush x:Key="RuleStateBrush" Color="#3A5A8A"/>
                     <SolidColorBrush x:Key="RuleLocalBrush" Color="#6B5230"/>
                     <SolidColorBrush x:Key="RuleForeignBrush" Color="#A05A28"/>
-                    <SolidColorBrush x:Key="RuleUngovernedBrush" Color="#8A8070"/>
+                    <SolidColorBrush x:Key="RuleUngovernedBrush" Color="#3B3F4A"/>
                     <!-- 警告の 2 段（頁の釦の「動かせる法」＝金・「交戦」＝赤／法の段の「目標」）：意味の色なので様式の橙とは別 -->
                     <SolidColorBrush x:Key="AlertBorderBrush" Color="#C99A2E"/>
                     <SolidColorBrush x:Key="AlertFillBrush" Color="#F3E6BE"/>

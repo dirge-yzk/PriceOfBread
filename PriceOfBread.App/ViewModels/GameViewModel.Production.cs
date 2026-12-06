@@ -90,12 +90,12 @@ public partial class GameViewModel
     private const double MaterialFillThreshold = 0.95;   // 材料供給がこれ未満＝ボトルネック/産出律速の表示
 
     // 節点色（tier別のアクセント＝縁と左帯・tier別の淡い地色＝最初から明るく判別できる）
-    private static readonly IBrush PAccStaple  = new SolidColorBrush(Color.Parse("#3E7A4E"));
+    private static readonly IBrush PAccStaple  = new SolidColorBrush(Color.Parse("#77802C"));   // 主食＝オリーブ（色の統一 2026-12-06：緑は完了の色）
     private static readonly IBrush PAccDaily   = new SolidColorBrush(Color.Parse("#B8860B"));
     private static readonly IBrush PAccLuxury  = new SolidColorBrush(Color.Parse("#8A4A8A"));
     private static readonly IBrush PAccInter   = new SolidColorBrush(Color.Parse("#7A5A2E"));
     private static readonly IBrush PAccProducer= new SolidColorBrush(Color.Parse("#1F5FA8"));
-    private static readonly IBrush PBgStaple   = new SolidColorBrush(Color.Parse("#E2EFE0"));
+    private static readonly IBrush PBgStaple   = new SolidColorBrush(Color.Parse("#EEF0DC"));
     private static readonly IBrush PBgDaily    = new SolidColorBrush(Color.Parse("#F3EBD2"));
     private static readonly IBrush PBgLuxury   = new SolidColorBrush(Color.Parse("#EFE1EF"));
     private static readonly IBrush PBgInter    = new SolidColorBrush(Color.Parse("#EDE4D2"));
@@ -103,7 +103,7 @@ public partial class GameViewModel
     private static readonly IBrush PNodeBgSel  = UiRes.Brush("AccentSoftBrush", Brushes.Orange);
     private static readonly IBrush PNodeBgIn   = new SolidColorBrush(Color.Parse("#D6E3F3"));   // 選んだ財の材料（枠と辺の青 #1F5FA8 の淡色）
     private static readonly IBrush PNodeBgOut  = new SolidColorBrush(Color.Parse("#F3DCD4"));   // 選んだ財の加工先（枠と辺の赤 #A0432D の淡色）
-    // 供給が十分な財の地色（作者要望2026-09-07 (2)）＝tier色より濃い緑。主食の淡緑 PBgStaple(#E2EFE0) と紛れない濃さにする。
+    // 供給が十分な財の地色（作者要望2026-09-07 (2)）＝tier色より濃い緑。主食の淡いオリーブ PBgStaple(#EEF0DC) と紛れない濃さにする。
     private static readonly IBrush PBorderSel  = UiRes.Brush("AccentBrush", Brushes.Orange);
     private static readonly IBrush PBorderIn   = new SolidColorBrush(Color.Parse("#1F5FA8"));
     private static readonly IBrush PBorderOut  = new SolidColorBrush(Color.Parse("#A0432D"));

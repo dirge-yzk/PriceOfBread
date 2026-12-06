@@ -57,7 +57,7 @@
                     <StackPanel Spacing="2">
                         <StackPanel Orientation="Horizontal" Spacing="14">
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Rectangle Width="12" Height="2" Fill="{StaticResource RustBrush}" VerticalAlignment="Center"/>
+                                <Rectangle Width="12" Height="2" Fill="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Text="国内価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding ProdFlowPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
@@ -67,7 +67,7 @@
                                 <TextBlock Text="{Binding ProdFlowWorldPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </StackPanel>
-                        <ctl:LineChart Height="64" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdFlowPriceDomestic}" Stroke="{StaticResource RustBrush}"
+                        <ctl:LineChart Height="64" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdFlowPriceDomestic}" Stroke="{StaticResource GrayBrush}"
                                        Values2="{Binding ProdFlowPriceWorld}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{Binding PriceLabelFormat}"/>
                     </StackPanel>
                 </StackPanel>

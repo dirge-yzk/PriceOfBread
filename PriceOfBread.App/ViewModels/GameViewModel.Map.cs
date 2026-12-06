@@ -616,6 +616,7 @@ public partial class GameViewModel
 
     private static readonly IBrush HoverText = UiRes.Brush("InkBrush", Brushes.Black);
     private static readonly IBrush HoverDim = UiRes.Brush("InkMutedBrush", Brushes.Gray);
+    private static readonly IBrush RuleLocalInk = UiRes.Brush("RuleLocalBrush", Brushes.Peru), RuleUngovernedInk = UiRes.Brush("RuleUngovernedBrush", Brushes.DimGray);
     private static readonly IBrush HoverHead = UiRes.Brush("GrayBrush", Brushes.Gray);
     private static readonly IBrush HoverWarn = new SolidColorBrush(Color.Parse("#A0432D"));  // 状態（過密・疫病・主食不足）
 
@@ -633,11 +634,11 @@ public partial class GameViewModel
         double dom = rp[0].Share, fLocal = rp[1].Share, fForeign = rp[2].Share, fUngov = rp[3].Share;
         double f1 = dom, f2 = f1 + fLocal, f3 = f2 + fForeign;
         // 作者指示 2026-11-23：凡例は「国家」でなく持ち主の国の名。持ち主・外国勢力の各国・在地勢力・無統治を 1 本の一覧にして、半円の切れも同じ順（並びは下の sorted）。
-        //   色＝持ち主の国の色・外国は各国の色・在地勢力は黒・無統治は白（今のまま）。一覧は常に 5 行＝窓の高さを変えない（0% の項は出さない・多いときは末尾を畳む）。
+        //   色＝持ち主の国の色・外国は各国の色・在地勢力と無統治は表と同じ区分の色（色の統一 2026-12-06＝RuleLocalBrush・RuleUngovernedBrush。旧は黒と白）。一覧は常に 5 行＝窓の高さを変えない（0% の項は出さない・多いときは末尾を畳む）。
         var ents = new List<(string Name, double Share, IBrush Brush, IBrush Edge, bool Foreign)>();
         if (dom > 0) ents.Add((nation, dom, new SolidColorBrush(NationColorByName(ownerWorld.SelfPower?.Name ?? ownerWorld.Region.Name)), Brushes.Transparent, false));
-        if (fLocal > 0) ents.Add((PriceOfBread.SimCore.Display.PopTables.RuleLocalName, fLocal, Brushes.Black, Brushes.Transparent, false));
-        if (fUngov > 0) ents.Add((PriceOfBread.SimCore.Display.PopTables.RuleUngovernedName, fUngov, Brushes.White, HoverDim, false));
+        if (fLocal > 0) ents.Add((PriceOfBread.SimCore.Display.PopTables.RuleLocalName, fLocal, RuleLocalInk, Brushes.Transparent, false));
+        if (fUngov > 0) ents.Add((PriceOfBread.SimCore.Display.PopTables.RuleUngovernedName, fUngov, RuleUngovernedInk, Brushes.Transparent, false));
         {
             double tot = 0; int fn = System.Math.Min(rg.ForeignRulers.Length, rg.ForeignShares.Length);
             for (int k = 0; k < fn; k++) if (rg.ForeignShares[k] > 0 && !string.IsNullOrEmpty(rg.ForeignRulers[k])) tot += rg.ForeignShares[k];

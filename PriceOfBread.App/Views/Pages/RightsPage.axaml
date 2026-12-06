@@ -17,7 +17,7 @@
                     </Border>
                     <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
                         <Grid ColumnDefinitions="12,4,*,Auto">
-                            <Rectangle Width="10" Height="10" Fill="{StaticResource GoldBrush}" VerticalAlignment="Center"/>
+                            <Rectangle Width="10" Height="10" Fill="{StaticResource RustBrush}" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="王権" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}"/>
                             <TextBlock Grid.Column="3" Text="{Binding ShareCrown, StringFormat=P0}" Classes="val" FontSize="{StaticResource FontSmall}"/>
                         </Grid>
@@ -32,7 +32,7 @@
                             <TextBlock Grid.Column="3" Text="{Binding ShareArmy, StringFormat=P0}" Classes="val" FontSize="{StaticResource FontSmall}"/>
                         </Grid>
                         <Grid ColumnDefinitions="12,4,*,Auto">
-                            <Rectangle Width="10" Height="10" Fill="{StaticResource RustBrush}" VerticalAlignment="Center"/>
+                            <Rectangle Width="10" Height="10" Fill="{StaticResource DisorderBrush}" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="革命勢力" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}"/>
                             <TextBlock Grid.Column="3" Text="{Binding ShareRevolution, StringFormat=P0}" Classes="val" FontSize="{StaticResource FontSmall}"/>
                         </Grid>

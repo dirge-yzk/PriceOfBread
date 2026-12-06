@@ -61,7 +61,7 @@ public partial class GameViewModel
     }
 
     // 議会の党の棒の色＝意味の色（保守・自由を見分ける）。様式の灰（InkBrush 系）に寄せない＝App.axaml の専用の資源から読む
-    private static readonly IBrush PartyConservative = UiRes.Brush("PartyConservativeBrush", Brushes.Black), PartyLiberal = UiRes.Brush("PartyLiberalBrush", Brushes.DimGray);
+    private static readonly IBrush PartyConservative = UiRes.Brush("PartyConservativeBrush", Brushes.Black), PartyLiberal = UiRes.Brush("PartyLiberalBrush", Brushes.DimGray), PartySocial = UiRes.Brush("PartySocialBrush", Brushes.IndianRed);   // 色の統一（2026-12-06）：自由＝経済右派の青・社会＝経済左派の赤
 
     private void BuildParliament()
     {
@@ -83,7 +83,7 @@ public partial class GameViewModel
                 SeatFrac = System.Math.Clamp(_player.PartySeats[i], 0, 1),
                 Votes = Fmt.Share(_player.VoteShares[i]),
                 IsGov = _player.GoverningParty == i,
-                Brush = i == 0 ? PartyConservative : i == 1 ? PartyLiberal : PPlus,
+                Brush = i == 0 ? PartyConservative : i == 1 ? PartyLiberal : PartySocial,
             });
         SeatRows = rows;
         // 支持基盤＝階級ごとの票の重みと族の割れ方（SimCore と同じ式）。上位8階級（票の多い順）。
@@ -139,8 +139,8 @@ public partial class GameViewModel
     public bool ArmyHoldsCommand { get; private set; }            // ★軍が指揮権を独占（統帥と予算が軍部へ）
     // ★半円グラフ（作者指示2026-09-07「円グラフより半円グラフの方が可視性が高い＝政治・支配度は半円で」・旧2026-08-22 円グラフ）：4枚の扇形の Path データ（SVG 記法→Conv.PathData）。
     // ★(501) 段3：扇形は Path 文字列でなく共通の半円（Controls/HalfPie）の割合と色の一覧で持つ。色は王権＝金・議会＝鋼青・軍部＝薄墨・革命勢力＝赤褐色（App.axaml の同名のトークンと同じ値）。
-    private static readonly IBrush SliceCrown = new SolidColorBrush(Color.Parse("#8A6A2A")), SliceParliament = new SolidColorBrush(Color.Parse("#3A5A8A")),
-                                   SliceArmy = new SolidColorBrush(Color.Parse("#7A6A55")), SliceRevolution = new SolidColorBrush(Color.Parse("#A0432D"));
+    private static readonly IBrush SliceCrown = new SolidColorBrush(Color.Parse(PriceOfBread.SimCore.Display.BarInk.Bad)), SliceParliament = new SolidColorBrush(Color.Parse("#3A5A8A")),
+                                   SliceArmy = new SolidColorBrush(Color.Parse("#7A6A55")), SliceRevolution = new SolidColorBrush(Color.Parse(PriceOfBread.SimCore.Display.BarInk.Disorder));   // 色の統一（2026-12-06）：王権＝集権の赤・議会＝民主の青・革命＝無秩序の黒系・軍部は区分の外
     public IReadOnlyList<HalfPieSlice> PowerSlices { get; private set; } = [];
 
     [ObservableProperty] private string _parliamentControlTip = "";   // 議会統制力の床（この線を越えるとラベルが立憲/共和へ動く）

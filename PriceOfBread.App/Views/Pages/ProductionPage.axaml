@@ -24,7 +24,7 @@
                             <TextBlock Text="素材" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Rectangle Width="10" Height="10" Fill="#3E7A4E" VerticalAlignment="Center"/>
+                            <Rectangle Width="10" Height="10" Fill="#77802C" VerticalAlignment="Center"/>
                             <TextBlock Text="主食" FontSize="{StaticResource FontTiny}" Foreground="{StaticResource InkMutedBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
