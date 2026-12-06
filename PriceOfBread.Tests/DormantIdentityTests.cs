@@ -200,7 +200,7 @@ public class DormantIdentityTests
         // ★MinimumWageAiFromFloor（(480) AI が最低賃金法に置く目標を盤面の実物から選ぶ旗）は 2026-10-21 (486) に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
         // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
         // ★RecruitDestByVacancy（(1270) c130rc 招聘の受入先を技師の空席の比へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RecruitVacancyTests の μ0 の突然変異）。
-        "ConscriptTargetByEnvelope",   // (1658) c197rc：戦時の徴募の目標を器で押さえる＝0 で今の道（max(席, 割合×法の倍率×母数)）・1 ビットも変わらない（番人 ConscriptTargetByEnvelopeTests の T2・T4）
+        // ★ConscriptTargetByEnvelope（(1658) c197rc 戦時の徴募の目標を器で押さえる）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は ConscriptTargetByEnvelopeTests の T2・T4〔旗 0 と旗 1 の盤面を並べる〕）。
     ];
 
     /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>
