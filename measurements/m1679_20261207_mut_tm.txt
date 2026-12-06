@@ -1,0 +1,15 @@
+(1679) c201tm 突然変異の結果（木 177bd49e5・台本 scripts/instruments/c201tm/mut_tm.py・各 1 本ずつ使い捨ての木 D:/PoB_work/c201tm_work/mt_<名>）。全て赤＝予言どおり（u1〜u4・mu3・mu4）。
+経緯：u1 は先の走りで赤。u2 以降は先の走りの木の rmtree が前の dotnet に掴まれて落ちた＝木を変異ごとに別名にして取り直した（台本の直し・変異の中身は同じ）。
+mu3 は mu2 を同居させない単独の取り直し：予言どおり Arrears の行（SelectedGroupIsByteIdenticalToFullRun）だけが赤で OpenStoresAreExactlyTheNamedOnes と CoupRndArrears… は緑（比べた表 0 本の形＝滞納の行が出ない）。mu2 は Arrears の行で緑のままだった（(1673) の予言の外れ）＝mu4 を足して Arrears の行が赤になる形（arrears_s の中身が他の表の選択に依る）を確かめた。
+u1 欄ごとの範囲を 0〜1 に戻す［PlayHarnessTp1674Tests］ 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 2 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_CoercionTargetは0からCoercionMaxで丸める_他の欄は0から1のまま [11 ms]
+u2 CoercionTarget の上の端を 1 にする［PlayHarnessTp1674Tests］ 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_CoercionTargetは0からCoercionMaxで丸める_他の欄は0から1のまま [15 ms]
+u3 T15 の狙い先を自国の植民地からも引く［PlayHarnessTp1674Tests］ 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 6 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T15_狙い先は標的の植民地の名で引く_自国に同じ名の植民地があっても標的の物を狙う [14 ms]
+u4 T19 に器と上限の比べを戻す［PlayHarnessTp1674Tests］ 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T19_報告の器の行は平時の定員の器と一致し_戦時の徴募の目標と比べない [661 ms]
+mu3 滞納を出す係数（クーポン）を外す（単独・取り直し）［InstrumentHookClosureTests］ 失敗!   -失敗:     1、合格:    92、スキップ:     1、合計:    94、期間: 5 m 43 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Arrears", csv: "arrears_s") [8 s]
+mu4 arrears_s の中身が他の表の選択に依る［InstrumentHookClosureTests］ 失敗!   -失敗:     1、合格:    92、スキップ:     1、合計:    94、期間: 3 m 31 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.SelectedGroupIsByteIdenticalToFullRun(group: "Arrears", csv: "arrears_s") [4 s]
