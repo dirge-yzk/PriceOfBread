@@ -1,0 +1,2 @@
+args INS=E:/PoB_work/m1666s_work/out_m1666s_10_s11/ins CARD=D:/PoB_work/m1666s_card BCARD=- BASE=E:/PoB_work/keep_1661/a11 TAG=m1666s OUT=D:/PoB_work/c198m_work/readS11 SB=11 K=E:/PoB_work/keep_1661 NGB=ng1661_20261206:m1661 2026-12-06 19:08:26
+card-steps rerun with CARD=E:/PoB_work/m1666s_work/b10_m1666s_10_s11.txt BCARD=measurements/b10s11_20261206_m1661_ins 2026-12-06 19:35:26
