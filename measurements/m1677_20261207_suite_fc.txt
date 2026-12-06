@@ -1,0 +1,19 @@
+(1677) c201fc フルスイートの結果（木 562678b73＝SimCore の最後の変更の後・split_suite.sh SKIPINS=1・5 本を同時）
+list-tests Tests(Category!=FullLength)=3397 分け: H1=38 H2=94 I1=363 I2=469 R=2433 分けの和=3397 Tests.Ui=241 和=3638 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 7 m 28 s - PriceOfBread.Tests.dll (net10.0) 壁 457 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 6 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 425 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   363、スキップ:     0、合計:   363、期間: 8 m 6 s - PriceOfBread.Tests.dll (net10.0) 壁 495 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   469、スキップ:     0、合計:   469、期間: 8 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 520 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2432、スキップ:     1、合計:  2433、期間: 19 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 1184 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1184 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   241、スキップ:     0、合計:   241、期間: 1 m 15 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 8 m 44 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半�
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3638・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-07 07:07:17
+その後の変更＝試験の名簿の正規表現の直しだけ（SimCore 0 行）＝RetiredNameRosterTests・FlagLifeTableTests を回し直して 7 本緑。
+テストの数：Category!=FullLength は Tests 3397＋Tests.Ui 241＝3638（基準 3640 から −2）・FullLength 7（変わらず）。

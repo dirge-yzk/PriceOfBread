@@ -31,8 +31,6 @@ SubsistenceStage2	1	旗	72	74	f6ad79b3c (870)
 FertilityBase	1	重み	-	-	-
 FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-
-LordReligionStake	1	旗	99	101	01701aca8 (1048)
-LordIntermediaryStake	1	旗	99	101	01701aca8 (1048)
 LandTaxPhiMove	0	器	-	-	-
 PopDebtDriven	0	器	-	-	-
 DebtRepayFrac	0	重み	-	-	-
@@ -53,8 +51,6 @@ ResourceEndowmentScale	1	重み	-	-	-
 PrivateAbsorptionBlend	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 IndCapitalOutputYears	1	重み	-	-	-
 FoodIncludesAnimalProtein	0	重み	-	-	-
-StapleLedgerSum	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-HarvestShortfallToMarket	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 FactoryBuildPriceGateScale	1	器	-	-	-
 ConsSteel	1	重み	-	-	-
 BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
@@ -67,7 +63,6 @@ MineralCostFollowsGrade	0	器	-	-	-
 EndowmentCostFollowsAbundance	0	器	-	-	-
 TradeBuyBySupplyCurve	1	旗	116	118	7e017c333 (1172)
 EndowmentCostFollowsScarcity	0	器	-	-	-
-RecipeCostFollowsProductivity	1	旗	32	34	c0451376a (331) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
 CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
@@ -102,8 +97,6 @@ ImposeCrownFromLoser	1	旗	83	85	ba2008f5c (943)
 TransportCongestionWeight	1	重み	-	-	-
 LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
-ClearingIdleThrottledScan	1	旗	32	34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-ClearingIdlePotentialReweight	1	旗	32	34	5f9804f6a (434) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
 SoldierVacancyFromZero	1	旗	115	117	bea18d4f5 (1166)

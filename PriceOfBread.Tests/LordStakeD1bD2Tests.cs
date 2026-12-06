@@ -5,14 +5,13 @@ namespace PriceOfBread.Tests;
 
 /// <summary>★(1048) 線 c99db：地主の政治 D-1b（国教）と D-2（官僚制度・土地改革の仲介の取り分）の機構の番人。事前登録 measurements/m1048_20261111_prereg_db.txt [5]。
 /// 期待は手で書いた閉じた数（十分の一税の度合い 1・0.6・0.3・0／仲介者の度合い 1・0.5・0）と、試験が POP・州から組んだ和（聖職者÷旧支配層の所得・ρ）で作る。エンジンの Pref の値を期待に使わない
-/// （土地改革は同じ盤面の旗 0 と旗 1 の差だけを見る＝地代の損の式は Rs2LordOppositionTests が見る）。</summary>
+/// （土地改革は同じ盤面で仲介の取り分の入力〔LastRuleCut〕を 0 にした値と置いた値の差だけを見る＝地代の損の式は Rs2LordOppositionTests が見る）。旗 LordReligionStake・LordIntermediaryStake は c201fc で焼き込み＝旗 0 の盤面は、聖職者の取り分・仲介の取り分の入力を 0 にした盤面へ移した。</summary>
 public class LordStakeD1bD2Tests
 {
-    private static MultiNationSim Board(double religion, double intermediary)
+    private static MultiNationSim Board()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1792UL) { DiplomacyFrozen = true };
         for (int q = 0; q < 3; q++) sim.StepQuarter();
-        foreach (var n in sim.Nations) { n.World.Coef.LordReligionStake = religion; n.World.Coef.LordIntermediaryStake = intermediary; }
         return sim;
     }
 
@@ -43,7 +42,7 @@ public class LordStakeD1bD2Tests
     [Fact]
     public void D1b_国教の反対は失う十分の一税の度合いと聖職者の所得の割合で手の式と合う()
     {
-        var sim = Board(1.0, 0.0);
+        var sim = Board();
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -61,7 +60,7 @@ public class LordStakeD1bD2Tests
             w.StateReligion = StateReligionLaw.StateAtheism;     // 度合い 0＝失う物が無い
             Assert.Equal(-1.0, P(w, PolicyAxis.StateReligion, 0, true), 12); Assert.Equal(-1.0, P(w, PolicyAxis.StateReligion, 0, false), 12);
             Assert.Equal(1.0, P(w, PolicyAxis.StateReligion, 1, true)); Assert.Equal(1.0, P(w, PolicyAxis.StateReligion, 2, true));
-            Assert.True(PolicyPreferences.DirectionAware(w, PolicyAxis.StateReligion, 0)); Assert.False(PolicyPreferences.DirectionAware(w, PolicyAxis.Bureaucracy, 0));
+            Assert.True(PolicyPreferences.DirectionAware(w, PolicyAxis.StateReligion, 0)); Assert.False(PolicyPreferences.DirectionAware(w, PolicyAxis.Censorship, 0));
             w.StateReligion = StateReligionLaw.StateChurch; w.Coef.TitheRate = new(0.0);   // 十分の一税の無い世界＝底だけ
             Assert.Equal(-1.0, P(w, PolicyAxis.StateReligion, 0, true), 12);
         }
@@ -70,7 +69,7 @@ public class LordStakeD1bD2Tests
     [Fact]
     public void D1b_要求の順位は旧支配層の国教を戻す要求の強さを得から取り直す()
     {
-        var sim = Board(1.0, 0.0);
+        var sim = Board();
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -89,7 +88,7 @@ public class LordStakeD1bD2Tests
     [Fact]
     public void D2_官僚制度の反対は失う仲介の取り分で段ごとに手の式と合う()
     {
-        var sim = Board(0.0, 1.0);
+        var sim = Board();
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -108,16 +107,16 @@ public class LordStakeD1bD2Tests
             Case(BureaucracyLaw.MeritExam, ReformLevel.Limited, 0, cr);     // 上げても max(0, 0.5)＝0.5・戻すと 1
             Case(BureaucracyLaw.Professional, ReformLevel.Full, 0, 0);      // I＝0＝失う物が無い
             Assert.Equal(1.0, P(w, PolicyAxis.Bureaucracy, 1, true)); Assert.Equal(1.0, P(w, PolicyAxis.Bureaucracy, 2, true));
-            Assert.True(PolicyPreferences.DirectionAware(w, PolicyAxis.Bureaucracy, 0)); Assert.False(PolicyPreferences.DirectionAware(w, PolicyAxis.StateReligion, 0));
-            w.Coef.LordIntermediaryStake = 0; w.Bureaucracy = BureaucracyLaw.MeritExam; w.LandReform = ReformLevel.Full;   // 旗 0＝札
+            Assert.True(PolicyPreferences.DirectionAware(w, PolicyAxis.Bureaucracy, 0)); Assert.False(PolicyPreferences.DirectionAware(w, PolicyAxis.Censorship, 0));
+            w.LastRuleCut = 0; w.Bureaucracy = BureaucracyLaw.MeritExam; w.LandReform = ReformLevel.Full;   // 仲介の取り分の入力が 0＝失う物が無い＝底だけ（-2×0.5＝-1）
             Assert.Equal(-1.0, P(w, PolicyAxis.Bureaucracy, 0, true), 12); Assert.Equal(-1.0, P(w, PolicyAxis.Bureaucracy, 0, false), 12);
         }
     }
 
     [Fact]
-    public void D2_土地改革は旗0の値に仲介の取り分の損と得だけを足す()
+    public void D2_土地改革は仲介の取り分の入力が0の値に仲介の取り分の損と得だけを足す()
     {
-        var sim = Board(0.0, 1.0);
+        var sim = Board();
         foreach (var n in sim.Nations)
         {
             var w = n.World;
@@ -126,8 +125,9 @@ public class LordStakeD1bD2Tests
             w.LastRuleCut = 0.5 * lords; double cr = 0.5 * rho;
             (double Up, double Down) Diff()
             {
-                w.Coef.LordIntermediaryStake = 0; double u0 = P(w, PolicyAxis.LandReform, 0, true), d0 = P(w, PolicyAxis.LandReform, 0, false);
-                w.Coef.LordIntermediaryStake = 1; double u1 = P(w, PolicyAxis.LandReform, 0, true), d1 = P(w, PolicyAxis.LandReform, 0, false);
+                double cut = w.LastRuleCut;
+                w.LastRuleCut = 0; double u0 = P(w, PolicyAxis.LandReform, 0, true), d0 = P(w, PolicyAxis.LandReform, 0, false);   // 仲介の取り分の入力 0＝地主の損だけ（旧の旗 0 の値）
+                w.LastRuleCut = cut; double u1 = P(w, PolicyAxis.LandReform, 0, true), d1 = P(w, PolicyAxis.LandReform, 0, false);
                 return (u1 - u0, d1 - d0);
             }
             w.Bureaucracy = BureaucracyLaw.Professional; w.LandReform = ReformLevel.Limited;   // I＝0.5：上げ→0（全部）・戻し→1（(1−0.5)÷0.5）
@@ -141,7 +141,7 @@ public class LordStakeD1bD2Tests
     [Fact]
     public void D2_要求の順位は旧支配層の官僚制度を戻す要求の強さを得から取り直す()
     {
-        var sim = Board(0.0, 1.0);
+        var sim = Board();
         foreach (var n in sim.Nations)
         {
             var w = n.World;

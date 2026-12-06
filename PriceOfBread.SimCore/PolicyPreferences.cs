@@ -89,7 +89,7 @@ public static class PolicyPreferences
         double tw = sums.Tw, tr = sums.Tr, ti = sums.Ti, tp = sums.Tp, clergyInc0 = sums.ClergyInc0;
         double lordRentToIncome = RentToIncomeOf(rent[0], income[0]);
         double clergyToIncome0 = RentToIncomeOf(clergyInc0, income[0]);
-        double cutRhoToIncome0 = w.Coef.LordIntermediaryStake > 0 ? RentToIncomeOf(w.LastRuleCut, income[0]) * IntermediaryKeepShare(w) : 0.0;
+        double cutRhoToIncome0 = RentToIncomeOf(w.LastRuleCut, income[0]) * IntermediaryKeepShare(w);
         Normalize(wealth, tw); Normalize(rent, tr); Normalize(income, ti); Normalize(poll, tp);
         double[] landBase = sums.LandBase; Normalize(landBase, sums.Tl);
         for (int i = 0; i < BlocCount; i++) old[i] = blocPop[i] > 1e-9 ? old[i] / blocPop[i] : 0;
@@ -259,17 +259,17 @@ public static class PolicyPreferences
             case PolicyAxis.SerfEmancipation:
                 return trad ? -StatusScale * (0.5 + LordStake(w, a, e, increasing)) : 1.0;
             case PolicyAxis.LandReform:
-                if (trad && w.Coef.LordIntermediaryStake > 0) return -StatusScale * (0.5 + LordStake(w, a, e, increasing) + IntermediaryStake(w, a, e, increasing));
+                if (trad) return -StatusScale * (0.5 + LordStake(w, a, e, increasing) + IntermediaryStake(w, a, e, increasing));
                 return trad ? -StatusScale * (0.5 + LordStake(w, a, e, increasing)) : mass ? 2.0 : 1.0;
             case PolicyAxis.Censorship:
             case PolicyAxis.SecretBallot:
                 return trad ? -1.0 : 1.0;
             case PolicyAxis.Bureaucracy:
-                if (trad && w.Coef.LordIntermediaryStake > 0) return -StatusScale * (0.5 + IntermediaryStake(w, a, e, increasing));
-                return trad ? -1.0 : 1.0;
+                if (trad) return -StatusScale * (0.5 + IntermediaryStake(w, a, e, increasing));
+                return 1.0;
             case PolicyAxis.StateReligion:
-                if (trad && w.Coef.LordReligionStake > 0) return -StatusScale * (0.5 + ReligionStake(w, e, increasing));
-                return trad ? -1.0 : 1.0;
+                if (trad) return -StatusScale * (0.5 + ReligionStake(w, e, increasing));
+                return 1.0;
             case PolicyAxis.Antitrust:
                 return mass ? 1.0 : -1.0;
             case PolicyAxis.Guild:
@@ -503,7 +503,7 @@ public static class PolicyPreferences
 
     internal static bool DirectionAware(World w, PolicyAxis a, int b)
         => b == 0 && (a == PolicyAxis.SerfEmancipation || a == PolicyAxis.LandReform
-                      || (a == PolicyAxis.Bureaucracy && w.Coef.LordIntermediaryStake > 0) || (a == PolicyAxis.StateReligion && w.Coef.LordReligionStake > 0));
+                      || a == PolicyAxis.Bureaucracy || a == PolicyAxis.StateReligion);
 
     internal static double LordIncomeGain(World w, PolicyAxis axis, double lordRentToIncome)
     {
