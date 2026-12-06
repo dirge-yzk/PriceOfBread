@@ -34,7 +34,7 @@ public static class ArmyShape
         // (1655) 組の敵意と投射は行 j ごとに並列（各行は自分の行の欄だけを書く・投射は歩の表を読むだけ）。表に無かった投射を表へ書くのは後の (j, i) の順の 1 本の糸。
         var projV = new double[n * n];
         var fresh = new bool[n * n];
-        dip.ForEachPair(n, c, j =>
+        dip.ForEachPair(n, j =>
         {
             for (int i = 0; i < n; i++)
             {

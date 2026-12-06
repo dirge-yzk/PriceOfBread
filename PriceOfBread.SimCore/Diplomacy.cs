@@ -3319,7 +3319,7 @@ public sealed class Diplomacy
     // ---- (1655) 外交の国の組を読むだけの計算の配り方（締めの並列 A5）。行の番号を前へずらさないよう、クラスの末に置く ----
 
     /// <summary>(1655) 国の組を読むだけの計算（脅威の届き方・軍の形の敵意と投射）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
-    /// 0＝組の順に逐次・1＝並列（既定）・2＝並べる順を逆にした並列・3＝逆の組の順に逐次（順に依るかの検査）。環境変数 POB_PARDIP（0・1・2・3）。</summary>
+    /// 0＝行の順に逐次・1＝並列（既定）・2＝並べる順を逆にした並列・3＝逆の行の順に逐次（順に依るかの検査）。環境変数 POB_PARDIP（0・1・2・3）。</summary>
     internal static int PairMode = System.Environment.GetEnvironmentVariable("POB_PARDIP") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
     [System.NonSerialized] internal long ParallelPairCount;   // 並列の道を通った回数（試験の対照＝DiplomacyParallelTests が読む・外交ごと・セーブに載らない）
 
@@ -3327,9 +3327,8 @@ public sealed class Diplomacy
     /// (1669) 投射の起点の休眠の枝（他国の州の Rule を読む）を消したので、係数の条件は無い。</summary>
     private static bool PairParallel() => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On;
 
-    /// <summary>(1655) 組の仕事 body(0..m−1) を口のとおりに回す。body は読むだけで、自分の番号の欄だけを書く（表・緊張・台帳・計器・ログへは書かない）。
-    /// <paramref name="c"/> は (1669) から読まない（呼び手 2 か所の字を保つ）。</summary>
-    internal void ForEachPair(int m, Coefficients c, Action<int> body)
+    /// <summary>(1655) 行の仕事 body(0..m−1) を口のとおりに回す（(1678) 呼び手 2 か所とも単位は行＝国 1 つ）。body は読むだけで、自分の行の欄だけを書く（表・緊張・台帳・計器・ログへは書かない）。</summary>
+    internal void ForEachPair(int m, Action<int> body)
     {
         if (m <= 0) return;
         if (PairParallel())
@@ -3357,24 +3356,33 @@ public sealed class Diplomacy
     }
 
     /// <summary>(1655) <see cref="ThreatTension"/> の組の段：組（脅威を持つ国の順×Powers の順・旧のループと同じ条件）の届き方を並列で配列へ求め、
-    /// 表に無かった投射を表へ書くのと緊張へ足すのは今の組の順で 1 本の糸。</summary>
+    /// 表に無かった投射を表へ書くのと緊張へ足すのは今の組の順で 1 本の糸。(1678) 並列の単位は行（脅威を持つ国 1 つ＝ArmyShape と同じ）：
+    /// 行 i の組は pairs[start[i]..start[i+1]−1]（並列の前に 1 本の糸で決める）・行の body はその範囲の欄だけを書く。</summary>
     private void ThreatReachAll(List<(Power Big, double Threat, int Bi)> bigs, List<Power> ps, Dictionary<Power, int> at, double[] border, HashSet<long> atWar, Coefficients c)
     {
-        int n = ps.Count;
+        int n = ps.Count, rows = bigs.Count;
         var pairs = new List<(Power Big, Power Other, double Threat, double Border)>();
-        foreach (var (big, threat, bi) in bigs)
+        var start = new int[rows + 1];
+        for (int i = 0; i < rows; i++)
+        {
+            var (big, threat, bi) = bigs[i];
+            start[i] = pairs.Count;
             foreach (var other in Powers)
                 if (other.Nation is not null && other != big && !atWar.Contains(Key(big, other)))
                     pairs.Add((big, other, threat, border[bi * n + at[other]]));
-        int m = pairs.Count;
+        }
+        int m = start[rows] = pairs.Count;
         var reach = new double[m]; var proj = new double[m]; var fresh = new bool[m];
-        ForEachPair(m, c, k =>
+        if (m > 0) ForEachPair(rows, i =>
         {
-            var (big, other, _, bw) = pairs[k];
-            if (HasAlliance(big, other)) return;   // ThreatReach と同じ：同盟は 0・投射を引かない（表へ書かない）
-            double pv = ProjectionPeek(big, other, c, out bool stored);
-            proj[k] = pv; fresh[k] = !stored;
-            reach[k] = ThreatReachOf(big, other, bw + pv, c);
+            for (int k = start[i]; k < start[i + 1]; k++)
+            {
+                var (big, other, _, bw) = pairs[k];
+                if (HasAlliance(big, other)) continue;   // ThreatReach と同じ：同盟は 0・投射を引かない（表へ書かない）
+                double pv = ProjectionPeek(big, other, c, out bool stored);
+                proj[k] = pv; fresh[k] = !stored;
+                reach[k] = ThreatReachOf(big, other, bw + pv, c);
+            }
         });
         for (int k = 0; k < m; k++)
         {
