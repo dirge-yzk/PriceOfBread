@@ -185,4 +185,4 @@ VassalAcceptByForce	1	旗	193	195	(1642) c193vs
 EquipFillPeaceNeed	1	旗	195	197	(1650) c195vc
 ConscriptTargetByEnvelope	1	旗	197	199	(1658) c197rc
 FallAnchorCommonerMean	1	旗	198	200	(1662) c198rm
-CollapseEndsWar	0	旗	199	201	(1667) c199ce
+CollapseEndsWar	1	旗	199	201	(1667) c199ce
