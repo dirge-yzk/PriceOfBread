@@ -85,27 +85,13 @@ public static class Politics
 
     internal static double Discontent(World w, Coefficients c, Pop p, double[] regimeCoord, double lawGap)
     {
-        if (c.SatReadersToDiscontent > 0)   // (1371) 旗 1＝D＝Clamp01(WantWeight×Pos(R−s))・声の項を抜く（案 D1）
-        {
-            double want = LivingWant(p);
-            return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
-        }
-        double distance = c.DiscontentLawGap > 0 ? lawGap : AxisDistance(p, regimeCoord);
-        double d = DiscontentRaw(w, c, p, distance);
-        return PoliticalQuantities.Clamp01(d);
+        // (1371)(1670) 不満度 D＝Clamp01(WantWeight×Pos(R−s))・声の項を持たない（regimeCoord・lawGap は読まない＝Display の呼び手が同じ署名）
+        double want = LivingWant(p);
+        return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
     }
-
-    private static (double Living, double Voice) DiscontentTerms(World w, Coefficients c, Pop p, double distance)
-        => (c.WantWeight * LivingWant(p), PoliticalTerm(w, c, p, distance));
 
     private static double PoliticalTerm(World w, Coefficients c, Pop p, double distance)
         => c.PoliticalDistanceWeight * LawDistance(w, c, p, distance);
-
-    internal static double DiscontentRaw(World w, Coefficients c, Pop p, double distance)
-    {
-        var (living, voice) = DiscontentTerms(w, c, p, distance);
-        return living + voice;
-    }
 
     private static double AxisDistance(Pop p, double[] regimeCoord)
     {
