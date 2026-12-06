@@ -1,0 +1,48 @@
+(1666) 合流（波198）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 10fcbabd6（origin/main）。入れる線：恒等 c198tq 26dfbea1e (1665)・恒等 c198mx 60ff74729 (1664)・挙動 c198rm 834c25dba (1662)・挙動 c198cp 588eb01b2 (1663)。
+挙動 2 本は作者のセッションの段 ⑦（A058 の急ぎ）。
+
+[1] merge の順と衝突
+- 予言 → tq → mx（＝腕 Z の木・rm と cp を入れない）→ rm → cp（＝⓪・M・S11・素の 5 種の木）。
+- git merge-tree で確かめた衝突：tq・mx・rm は 0。cp の merge で 2 ファイル。
+  RetiredNameRosterTests.cs＝mx の DeletedMx1664 と cp の DeletedCp1663 が同じ末尾に 1 行ずつ＝両方の行を残す。
+  WriterRatchetTests.cs＝rm と cp が同じ表の行を別の値に写した（ClaimProducers rm 1704／cp 1868・DiploHegemonScans rm 2454260／cp 3678028・cp だけが ConstructionSeen 2385→2584・DeadProdBankrupt 495→516）。
+  どちらの値も合わせた木の軌道ではない＝merge では cp の値で解き、⓪ の前に合わせた木で WriterRatchetTests だけを回して実測へ取り直す（★(749) の軌道の件数の写し・機構の向きと大きさを主張しない番人）。
+- 重なるが衝突しないファイル：Coefficients.p02（rm :114 の旗・mx :22〜:23）・p03（cp :61〜:81・mx :9・:84）・Simulation.cs（cp :1386〜:1431・mx :744〜:745・:2466〜:2467）・DormantIdentityTests・UnitTypeTests・flag_life.tsv（rm が 1 行足し mx が 4 行外す）。
+- 消す名（★(773)）：cp の 9 名（PanicSensitivity ほか・ConfidencePivot・LolrStrength）と SatOrD・Credit.Step の引数、mx の 9 名と旗 UnionBargaining。他の線の枝の足した行（*.cs・*.py・*.sh・*.tsv・*.cfg・*.json）を git grep して、他の線の名は 0 件（自分の名だけ）。
+- App・Display・EventRecord.cs は 4 本とも 0 行。Runner は tq の PlayHarness.cs・PlayFacts.cs と mx の Program.cs:251 の名の文字列 1 つだけ（段 ⑥ が許した所）。tq は PriceOfBread.Tests.csproj に PlayFacts.cs の写しと Display への ProjectReference を足す（他の線は csproj に触れない）。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3603・tq +7・mx −2・rm +5・cp +2＝合わせた木 3615（Tests 3384＋Tests.Ui 231）・腕 Z の木 3608（--tests-delta 5）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- WriterRatchetTests の取り直しの後の木で回す。3615 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- 機構の試験：rm の T1〜T5（FallAnchorCommonerMeanTests）・cp の G1〜G3（CreditTests）・mx の名簿の番人と SbBargainTests・DiscoveredFollowsOwnerTests・tq の TestplayReportTests 7 本＝全て緑の予言。
+- 時間 28〜45 分（線の実測 tq 約 50 分・rm 約 40 分・cp 約 41 分・mx 約 28 分・いずれも他の重い仕事と同時）。29 分を超えたら (1657)(1661) の流れで数える（(1661) は 27.0 分＝1 回目の超えに当たる）。
+- 赤が出たら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak --ng・木＝予言＋tq＋mx）
+- 宣言：--tests-delta 5（tq +7・mx −2）。tq と mx の事前登録は他の宣言なし（--grown-ok・--added-tables・--cost-allow なし）。rm（--grown-ok merch_s・+5）と cp（+2）は腕 Z の外。
+  rm の反証役 v の中（rm の報告の宣言と旗 0 の木が合わない）は腕 Z の外なので効かない（rm は合わせた木の M・S11 で読む）。
+- 判定：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1661 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の全表＝既知の揺れのほかバイト一致・NG 83 件 新 0・外 0。
+  tq は Runner の報告の文だけ（selfplay-batch は通らない）。mx は ×1.0 の畳み込み・休眠の枝の中の読み・常に真の条件・旗 1 の道の焼き込みだけ（浮動小数の順序の変化 0 件・[CallerLineNumber] の鍵の動き 0 本＝線の事前登録）。
+- 不一致なら台本の〈合流の腕の順〉② のとおり（M と S11 を捨てて、式や順を組み替えた恒等の線〔mx〕を外した木で 1 回だけ起こし直す）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・s11_tables 105 表＋clsflow_s＋merch_s＝107 表）・素の 5 種（E:）＝合わせた木（rm の旗 FallAnchorCommonerMean＝1・cp は旗なし）
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+  門は単体の機構の試験（⓪）と止める線だけ（rm・cp とも紙の台本 paper_rm.py・paper_cp.py は記録＝事前登録のとおり）。
+  帰属の腕は止める線に当たった時だけ、片方ずつ外した木で回し、当たった方だけを保留にする（段 ⑦）。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 214〜232 秒（基準 M 221.0・S11 220.2・素 220.9）。
+  rm と cp は割り当て 0〜0.1 秒と書いたが、線のフルスイートの番人で軌道の件数が動いた（覇権の判定 −27〜−51%・請求の生産者 +4〜+14%・建設の生産者 +8%）＝推定は ±5 秒の内で動く予言（向きは読めない）。
+- 軌道：2 本とも世界を変える＝成績表の行は大半が変わる（150 行以上／180）。
+- 記録の予言（事前登録の写し・門ではない）：
+  rm：日本と仏の 1949 年の資本家の数は基線の 10 倍以上へ（確証なし）・商人と職人は減る向き・貴族の転落は 0 に近いまま。覇権の判定の件数が下がる（戦争の件数の動きは読めない）。
+  cp：信用の収縮（10% 超）の件数 0.5〜0.95 倍・与信の使用率の中央 0.50〜0.75・残高の中央 1.0〜1.6 倍・英の国債の不履行 0〜2/10・恐慌回数 0.7〜1.3 倍。
+  合わせて：NG 65〜120・空洞化 1/10 未満 0〜3（件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く）・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜3 区間・ハーネス不合格 10/10。
+- 反証役の〈中〉で App に効く物（cp の pv：App/マニュアル.html:344〜:347 が消した取り付けと最後の貸し手の打ち消しを書いたまま）＝シミュの結果に効かない・この回は App が 0 行＝〈次の波〉に番号つきの行で起票する。
+
+[6] 新しい基線（rm と cp を採った時）m1666：INSRAW＝D:/PoB_work/keep_1666/base_ins（M の全表）・a11＝E:/PoB_work/keep_1666/a11（S11 の 107 表）・n1 は E:/PoB_work/keep_1661/n1 のまま（読み手の K は keep_1661）。
+予言の時点の空き D: 134GB・E: 103GB＝腕 Z の全表 約 33GB と M 約 33GB と S11 約 19GB を足しても、次の合流の床（D: 68GB・E: 53GB）に届く見込み＝古い keep_1661 の base_ins と a11 は消さない。
+片方を外した時は、採った方だけの木で新しい基線（外した方の生は keep_1666_rej へ）。両方を外した時は基線 m1661 のまま（腕 Z の木で ident.cfg は試験の数だけ直す）。
+
+[7] 段の順：予言 → merge → WriterRatchetTests の取り直し → ⓪（単独）→ 腕 Z〔D:・全表〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時 → 読み手（scripts/instruments/m1666/read_m1666.sh）。
