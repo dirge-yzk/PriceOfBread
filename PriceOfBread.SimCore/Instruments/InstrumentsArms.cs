@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // 限界：四半期の末の断面＝発見の四半期（汽船・自動車の解禁）と軍の規模が月の中で変わる四半期は stock_s の値とずれる（行を厳密値として使わない）。
 public static partial class Instruments
 {
-    sealed class ArmsSink { public System.IO.StreamWriter? W; public bool Header; } static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<double>> ArmsPriceAtClose = new(); internal static void ArmsPriceSeen(World w) { if (w.Regions.Count > 0) ArmsPriceAtClose.AddOrUpdate(w, new(w.Regions[0].PriceLevel)); }   // (1672) c200pl 締めの段（PriceStep＝州へ写す W2 の前）の州の物価＝機関が締めまでの月に使った値を覚える（計器だけの表・セーブに載らない）
+    sealed class ArmsSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ArmsSink> ArmsSinks = new();
 
     static readonly (string Name, int Id)[] ArmsNamed = [("rifle", Catalog.RifleId), ("ammo", Catalog.AmmunitionId), ("artillery", Catalog.ArtilleryId), ("horse", Catalog.HorseId)];
@@ -44,7 +44,7 @@ public static partial class Instruments
         const double eps = 1e-9;
         int ng = cap.Markets.Length;
         double scale = cap.MilitaryScale, scalePeace = cap.MilitaryScalePeace;
-        double priceLevel = System.Math.Max(ArmsPriceAtClose.TryGetValue(w, out var seenPl) ? seenPl.Value : cap.PriceLevel, eps);   // (1672) c200pl 写しは機関が使った締めの前の物価を読む（W2 の後の州の欄は締めの後の物価）
+        double priceLevel = System.Math.Max(!double.IsNaN(S(w).ArmsPriceAtClose) ? S(w).ArmsPriceAtClose : cap.PriceLevel, eps);   // (1672) c200pl 写しは機関が使った締めの前の物価を読む（W2 の後の州の欄は締めの後の物価）
 
         // 陸の装備の段に入る財（艦は 0）の、発見の解禁度を通した重み付きの原単位
         int nb = c.MilitaryGoods.Length;
