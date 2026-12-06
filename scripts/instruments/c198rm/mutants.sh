@@ -4,7 +4,7 @@
 # 木は git checkout -- . で元に戻してから当てる。ビルドは木ごとの --artifacts-path（<木>_art）。
 set -u
 TREE=$1; OUT=$2; shift 2
-MS=${*:-none m0 m1 m2 m3 m4}
+MS=${*:-none m0 m1 m2 m3 m4 m5 m6}
 HERE=$(cd "$(dirname "$0")" && pwd)
 FILTER="FullyQualifiedName~FallAnchorCommonerMeanTests"
 echo -e "mutant\ttest\toutcome" > "$OUT"

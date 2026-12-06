@@ -23,6 +23,10 @@ MUT = {
     'm3': [(M, b'if (commonerMean && !p.Closed) {', b'if (commonerMean && !(r.InvestorPopIndex >= 0 && ReferenceEquals(p, r.Pops[r.InvestorPopIndex]))) {')],
     # μ4 平民 0 の州の退避を外す（0÷0＝NaN）
     'm4': [(M, b'double fallAvg = commonerMean && openPop > Eps ? openAsset / openPop :', b'double fallAvg = commonerMean ? openAsset / openPop :')],
+    # μ5 旗 1 で fallAvg＝0（腕の前の反証役の中 (a)）
+    'm5': [(M, b'double fallAvg = commonerMean && openPop > Eps ? openAsset / openPop :', b'double fallAvg = commonerMean && openPop > Eps ? 0.0 :')],
+    # μ6 分母を全体の頭数へ（openAsset÷total＝反証役の中 (b)）
+    'm6': [(M, b'double fallAvg = commonerMean && openPop > Eps ? openAsset / openPop :', b'double fallAvg = commonerMean && openPop > Eps ? openAsset / total :')],
 }
 
 
