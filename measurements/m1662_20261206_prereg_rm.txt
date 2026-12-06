@@ -136,7 +136,7 @@
     - T4：旗 1 で、資本家の貯蓄/人が UpperFallThreshold×(1−f)×平民の平均 の 0.4 倍なら転落する（減り ≧0.5×UpperFallRatePerQuarter）。
     - T5：旗 1 で、商人の貯蓄/人が CapitalRiseThreshold×(1−f)×平民の平均 の 0.4 倍なら上がらない（減り ≦0.1×CapitalRiseRatePerQuarter）。
     - 前提の Assert：貯蓄/人が線の半分の下・〈分母を全体の頭数にした線〉（線×開いた頭数の割合 0.25）の 1.2 倍の上・資本家は破産の線の上。
-  - 突然変異を 2 本足す（mutants.py）。予言の赤：μ5（旗 1 で fallAvg＝0）＝T4 赤・T5 赤（T1・T2 は緑のまま）。μ6（openAsset÷total）＝T4 赤・T5 赤。μ0〜μ4 の予言は [7] のまま（T4・T5 は μ0・μ3 で赤の見込み＝μ0 は全体の平均で線が上がり商人も上がらず T5 は緑・T4 は赤。μ3 は貴族が残り線が上がるので T4 は転落して緑・T5 は緑の見込み。μ1・μ2・μ4 は T4・T5 に影響しない見込み）。結果は measurements/m1662_20261206/mutants2.tsv に写す。
+  - 突然変異を 2 本足す（mutants.py）。予言の赤：μ5（旗 1 で fallAvg＝0）＝T4 赤・T5 赤（T1・T2 は緑のまま）。μ6（openAsset÷total）＝T4 赤・T5 赤。μ0〜μ4 の予言は [7] のまま。T4・T5 は μ0〜μ4 で全て緑の見込み（訂正：先のコミット 40fd3f1a7 の〈μ0 で T4 赤〉は書き違い。μ0・μ3 は貴族を含む大きな線になり、資本家は転落し商人は上がらない＝T1・T2 が赤で拾う。μ1・μ2・μ4 は T4・T5 の盤面に影響しない）。結果は measurements/m1662_20261206/mutants2.tsv に写す。
   - 試験の本数の宣言は +5 へ改める（[14] の --tests-delta 3 → 5）。腕 Z は旗 0 の器の木で回すので、合流は T4・T5 を足したコミットの木の旗 0 で数える。
 - 低（入る側と出る側の物差しが別）：[3]-2 の判断はこのまま。記録の予言を足す。
   - 台本 paper_rm.py に節〈商人と職人の数と小営業の入口・昇格・中流の転落・聖職者の離脱と転落〉を足した（class_s の sizeK・clsflow_s の pettyOutK・riseOutK・midFallOutK・clergyExitOutK・fallOutK）。
