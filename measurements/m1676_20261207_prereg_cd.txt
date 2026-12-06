@@ -184,3 +184,11 @@
   低 5（「全て推奨で」の出どころ）：[0] の根拠は ORDER〈波201 の席〉① による上書き。「全て推奨で」は作者 2026-11-30 の原文（この回の指示文が〈N2 の腕と nullgate の判定を消した＝作者 2026-11-30「全て推奨で」で推奨を採った〉として挙げた物）。
     反証役の指摘のとおり、★(1078) ② の〈作者に聞く物〉は AI の区分で作者の言葉ではない＝⑤〈1 か月以上前の作者の言葉の上書き〉の型には正確には当たらない。上書きした物は〈AI の区分〉と名乗り直す。
   変わった物：SimCore は注 2 行だけ（Military.cs:115・Coefficients.p08_audit_soldiers.cs:23）＝行の数は変わらない＝[CallerLineNumber] の鍵は [6] のまま。フルスイートはこの追記のコミットの木で回す。
+
+[21] 記録（フルスイート・形の⑤・木 b7c2f7659＝旗なしの挙動と [20] の反映を含む先端）
+  split_suite.sh・SKIPINS=1・隔離ビルド D:/PoB_work/c201cd_art・作業 D:/PoB_work/c201cd_work/suite1・結果の写し measurements/m1676_20261207/suite1.txt。
+  起動 07:09:29・終わり 07:33:41（約 24.2 分）。同時に走っていた重い仕事 1 本（heavy_c201pu.run）。
+  --list-tests：Category!=FullLength 3405＋Tests.Ui 241＝3646（予言 3640+6 と一致）・FullLength 7。trx の和：合計 3646・合格 3644・失敗 0・スキップ 2（EveryTableAloneIsByteIdenticalToFullRun・公教育の自由国は世界の技術水準へ到達する＝基線からのスキップ）・欠け 0・重複 0。
+  FullLength 7 本 合格・savetest OK（61 か国・最大相対差 0）・leakhunt 完走（保存則違反なし）。
+  WriterRatchetTests は緑＝★(749) の写しは無し。赤の予言 0 と一致。
+  フルスイートの後の SimCore の差分：0 行（git diff --stat b7c2f7659 -- PriceOfBread.SimCore）＝回し直しは無し（⑤′）。
