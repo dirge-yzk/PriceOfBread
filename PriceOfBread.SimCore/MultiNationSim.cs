@@ -1711,7 +1711,6 @@ public sealed class MultiNationSim
     /// 0＝国の番号順に逐次・1＝国ごとに並列（既定）・2＝重い順を逆にして並列・3＝逆の国の順に逐次（順に依るかの検査）。環境変数 POB_PARDISC（0・1・2・3）。</summary>
     internal static int DiscMode = System.Environment.GetEnvironmentVariable("POB_PARDISC") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
     internal static long ParallelDiscCount, ParallelDiscPriceCount;   // 判定・値段の歩みを並列の道で回した四半期の数（試験の対照＝DiscoveryParallelTests が読む・プロセスで 1 つ）
-    internal static long DiscStaleNations;   // 判定で逐次へ回した国の延べ（記録）
     [System.NonSerialized] private long[]? _costDiscPrice, _costDiscStep;   // 前の回の国ごとの壁の刻み（配る順だけ＝結果に入らない・セーブに載せない）
 
     /// <summary>(1647) 発見の段を並列にするか：口が 1 か 2・日次の並列と同じ条件（<see cref="StepDay"/> の par）。
@@ -1727,44 +1726,22 @@ public sealed class MultiNationSim
         else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1647) 国ごとの判定を回す。印（<see cref="DiscStaleReaders"/>）の付いた国は、印の無い国の後に番号の順で逐次に回す
-    /// （割譲の直後に前の持ち主の解禁の表を指したままの州がある＝今の逐次では番号の順で見え方が変わる組）。印の無い国どうしは互いの書く物を読まない。</summary>
+    /// <summary>(1647) 国ごとの判定を回す。国どうしは互いの書く物を読まない＝(1659) 旗 <see cref="Coefficients.DiscoveredFollowsOwner"/> が全ての国で 1 なら、
+    /// 州の解禁の表を書く口（持ち主が変わる口・分離の建国・月の決算）は全て自国の配列へ向ける＝他国の配列を指す州が立たない。どれかの国の旗が 0 なら口に関わらず番号の順の逐次。</summary>
     internal void ForEachDiscoveryStep(Action<int> body)
     {
         int n = Nations.Count;
-        bool par = DiscParallel(); if (Instruments.On) Instruments.DiscStaleObserve(this);   // (1654) c196dr 計器 discstale_s（判定の段の頭・世界は変えない）
-        if (!par && DiscMode != 3) { for (int i = 0; i < n; i++) body(i); return; }
-        var stale = DiscStaleReaders();
-        if (par) { DispatchHeavyFirstAt(ref _costDiscStep, DiscMode == 2, i => { if (stale is null || !stale[i]) body(i); }); System.Threading.Interlocked.Increment(ref ParallelDiscCount); }
-        else for (int i = n - 1; i >= 0; i--) if (stale is null || !stale[i]) body(i);
-        if (stale is null) return;
-        for (int i = 0; i < n; i++) if (stale[i]) { body(i); DiscStaleNations++; }
+        bool par = DiscParallel() && DiscFollowsOwnerAll(); if (Instruments.On) Instruments.DiscStaleObserve(this);   // (1654) c196dr 計器 discstale_s（判定の段の頭・世界は変えない）
+        if (par) { DispatchHeavyFirstAt(ref _costDiscStep, DiscMode == 2, body); System.Threading.Interlocked.Increment(ref ParallelDiscCount); }
+        else if (DiscMode == 3 && DiscFollowsOwnerAll()) for (int i = n - 1; i >= 0; i--) body(i);
+        else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1647) 判定で他国の書く物を読む国の組に印を付ける：州の <see cref="Region.Discovered"/> が他の生きた国の <see cref="World.Discovered"/> を指す
-    /// （月の決算で向け直す前の割譲・併合の直後）なら、その州を持つ国と指される国の両方。二つの国が同じ配列を持つ時も両方。印が無ければ null。</summary>
-    internal bool[]? DiscStaleReaders()
+    /// <summary>(1659) 旗 <see cref="Coefficients.DiscoveredFollowsOwner"/> が全ての国で 1 か（国の係数を読むだけ・州を走査しない）。</summary>
+    private bool DiscFollowsOwnerAll()
     {
-        int n = Nations.Count;
-        var owner = new Dictionary<bool[], int>(n, ReferenceEqualityComparer.Instance);
-        bool[]? flag = null;
-        for (int i = 0; i < n; i++)
-        {
-            var k = Nations[i].World.Discovered;
-            if (owner.TryGetValue(k, out int i0)) { flag ??= new bool[n]; flag[i] = true; flag[i0] = true; }
-            else owner.Add(k, i);
-        }
-        for (int j = 0; j < n; j++)
-        {
-            var w = Nations[j].World;
-            foreach (var r in w.Regions)
-            {
-                var k = r.Discovered;
-                if (k is null || ReferenceEquals(k, w.Discovered) || !owner.TryGetValue(k, out int i0)) continue;   // 自国・null・消えた国の配列＝このループで誰も書かない
-                flag ??= new bool[n]; flag[j] = true; flag[i0] = true;
-            }
-        }
-        return flag;
+        foreach (var s in Nations) if (!(s.World.Coef.DiscoveredFollowsOwner > 0)) return false;
+        return true;
     }
 }
 

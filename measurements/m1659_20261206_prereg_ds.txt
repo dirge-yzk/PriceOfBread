@@ -1,0 +1,73 @@
+# (1659) c197ds 事前登録（波197・恒等の線・締めの並列の後始末）2026-12-06・枝 c197ds（48996e560 から）
+# 形は〈入口〉（発見の判定の段の配り方）。尾ではない。
+
+[1] 恒等の線。予言＝成績表（素の 5 種・計器つき 10 種）の行の違い 0（名乗り行の SOURCE-HASH を除く）・.cost の件数の違い 0・NG の集合の違い 0。
+    理由：旗 DiscoveredFollowsOwner が全ての国で 1（既定）なら、州の解禁の表（Region.Discovered）を書く口は 3 つ（Territory.Adopt＝旗 1 で受け手の配列へ・
+    分離の建国 MultiNationSim.cs:399＝新しい国の配列へ・月の決算 Simulation.cs:1773＝自国の配列へ）だけで、World.Discovered の setter を SimCore で書く所は無い
+    （grep：`.Discovered =` は Territory.cs:351・MultiNationSim.cs:399・Simulation.cs:1773 の 3 本＝DiscoveredFollowsOwnerTests.W1 の表と同じ）。
+    ＝旗 1 の世界では印（他の生きた国の配列を指す州・二つの国が同じ配列）は構造の上で立たない＝DiscStaleReaders は常に null を返す＝消しても配り方は同じ。
+    実測の裏づけ：(1657) の M と S11 の 20 種で計器 discstale_s の印の国の延べ 0（measurements/m1657_20261206/readM/paper_dr.txt）。
+    旗 0 の国が 1 つでもあれば口に関わらず番号の順の逐次（§0-1）＝(1647) A4 の腕 Z で〈並列＋印の逐次＝逐次〉が測った種で一致したので、旗 0 の結果も今と同じ。
+    浮動小数の順序が変わる箇所：0（配る順だけを変える・式に触れない）。紙の台本の数え〈同じ盤面で旧と新の比べの食い違い〉＝0 箇所なので数える物が無い。
+
+§0（実装の前の決め）
+  §0-1 旗 0 の扱い：どれかの生きた国の World.Coef.DiscoveredFollowsOwner が 0（>0 でない）なら、口（POB_PARDISC 0〜3）に関わらず全ての国を番号の順に逐次。
+       判定は国の Coef を読むだけ（州の走査なし・O(国)）。旗の焼き込みはしない（採って 1 波）。口 POB_PARDISC（0〜3）はそのまま。
+  §0-2 計器 discstale_s（Instruments/InstrumentsDiscStale.cs）は見張りとして残す（Instruments.On かつ表を選んだ時だけ＝普段の計算量 0）。注の 1 行だけ直す（消した述語の名を指す所）。
+  §0-3 印を読む試験の行き先（grep：DiscStaleReaders の読み手は Tests の 3 ファイルだけ・SimCore の外の読み手 0・scripts 0・POB_COEF の名前でない・SaveGame の対象でない〔メソッドと静的欄〕）
+       DiscoveryParallelTests.P2（:118 印の述語）・P3（:147 印の国の配り方）＝機構ごと消える→消す（2 本）。代わりに次の 2 本を同じクラスに置く：
+         P2_旗0の国が1つでもあれば口に関わらず番号の順の逐次で並列の道を通らない（盤面を試験の中で置く：全ての州を自国の配列・1 国だけ旗 0・口 0〜3）
+         P3_旗1なら割譲と返還と植民の後も自国の配列だけを指し並列の道を通る（盤面：割譲・返還・植民を試験の中で起こす・口 0〜3 の順と各国ちょうど 1 回）
+       DiscoveredFollowsOwnerTests :22・:41・:52・:62・:74 の sim.DiscStaleReaders() と DiscStaleInstrumentTests :33 の〈別の実装〉
+         ＝試験の側の小さな関数 DiscoveredFollowsOwnerTests.StaleReaders(sim)（消した述語の写し）へ付け替える。Assert の文・期待値・母集合は変えない。
+  §0-4 ㊶ の名と場所（grep・48996e560）：Diplomacy.cs:18 `_syncGdpWindow`（Power の欄・NonSerialized）・:725 BeginQuarterSyncWindow・:726 EndQuarterSyncWindow・
+       :727 SyncGdp（private・窓の中で控えを書く）・:1064 `_regPopStep`（private）・:1065 RegionPopsThisStep（internal・表が開いていれば控えを書く）・
+       :3378 ThreatReachAll（private・:3388 ForEachPair の中が並列）・ArmyShape.cs:5 Compute（:37 ForEachPair）・:953 ThreatTension（private＝ThreatReachAll の呼び手）。
+       並列の外（1 本の糸）で getter を呼ぶのは :750（SyncPowers の SyncGdp）・:788（SyncPowers の RegionPopsThisStep）・:1165（AffinityTensions）＝ThreatTension と ArmyShape.Compute の中には無い。
+
+[2] 消す物と残す物
+  消す（PriceOfBread.SimCore/MultiNationSim.cs）：
+    :1714 DiscStaleNations（静的な数・読み手 0＝grep で SimCore・Runner・App・Display・Tests・scripts・measurements の台本に読み手なし）
+    :1737〜:1741 印の走査と印の国の逐次の枝（ForEachDiscoveryStep の中）
+    :1744〜:1765 DiscStaleReaders（注 2 行＋本体）＝クラスの末。後ろに続く CostLedger 以下は行が前へずれるが、[CallerLineNumber] の口の呼び（Transfer・Blend・GiveGold・TakeGold・
+      PaySales・Procure・SetDependency・RemoveDependency）は :1766 より後に 0 本＝計器の鍵は動かない。route_anchors.tsv の MultiNationSim.cs の 7 行は字の鍵（行の番号でない）。
+  足す（同じ所）：DiscFollowsOwnerAll（国の Coef を読むだけの private の 1 本）・ForEachDiscoveryStep の分岐を §0-1 の形へ。
+  残す：DiscMode・ParallelDiscCount・ParallelDiscPriceCount・_costDiscPrice・_costDiscStep・DiscParallel・ForEachDiscoveryPrice・計器 discstale_s（§0-2）・旗 DiscoveredFollowsOwner。
+  読み手の grep（DiscStaleReaders・DiscStaleNations）：SimCore＝MultiNationSim.cs の自分の行と InstrumentsDiscStale.cs:5 の注（// の文・呼びではない）・Runner 0・App 0・Display 0・
+    Tests＝DiscoveredFollowsOwnerTests 5 か所・DiscoveryParallelTests 9 か所（P2・P3）・DiscStaleInstrumentTests 1 か所・scripts 0・measure.sh と batch.sh 0・POB_COEF の名前 0・SaveGame 0。
+  他の線との重なり：c197rc（Military.cs・Coefficients.p08・MilitaryTests・WriterRatchetTests の写し）・c197tt（Simulation.cs:1609・EventRecord.cs・World.cs:1795・InstrumentsWar.cs・
+    PlayHarness.cs・PlayFacts.cs・EventRecordTests・WarInstrumentTests）＝ファイルの重なり 0。この線は WriterRatchetTests・DormantIdentityTests・Coefficients.cs・Instruments.cs に触れない。
+    合流で解く所：ident.cfg の TESTS_NONFULL（合流が書く）だけ。
+
+[3] 足す試験と、それぞれを赤にする突然変異（使い捨ての木 D:/PoB_work/c197ds_work/mt・台本 scripts/instruments/c197ds/mut.py・mut.sh・結果は measurements/m1659_20261206/mutation.txt）
+    P2（新・DiscoveryParallelTests）・P3（新・同）・P5（新・DiplomacyParallelTests＝㊶：反射で _regPopStep を空の辞書に開き、BeginQuarterSyncWindow で窓を開けて
+      口 1 の ThreatTension〔ThreatReachAll〕と ArmyShape.Compute を回し、控えの件数 0 のまま・どの Power の _syncGdpWindow も窓の番号にならないことを Assert。
+      対照：並列の道を通った〔ParallelPairCount が段ごとに +1 以上〕・同じ盤面で getter を 1 本の糸から呼ぶと控えが埋まる〔見る欄が正しい〕）。P1（両クラス）は残す。
+    μ0 突然変異なし → 予言：全て緑（台本の対照）。
+    μ1 旗 0 でも並列（ForEachDiscoveryStep の par から DiscFollowsOwnerAll を外す） → 予言：P2 赤。
+    μ2 旗 1 の判定を逆にする（DiscFollowsOwnerAll の `> 0` を `<= 0` に） → 予言：P3 赤・P2 赤（P2 の末の対照〈旗を 1 へ戻すと並列〉）・P1（発見）赤（並列の道を通った四半期 0）。
+    μ3 dp の μ3 を戻す（ThreatReachAll の並列の中で SyncGdp(other, other.Nation!) と RegionPopsThisStep(other.Nation!) を呼んで捨てる） → 予言：P5 赤。
+    μ4 旗 0 の時も口 3 は逆の順（逐次の枝の DiscFollowsOwnerAll を外す） → 予言：P2 赤（口 3 の順）。
+    赤にならない物は等価と名乗る。
+  ソースを走査する番人の点検（㉘）：
+    工業化度の読み手の許可表（IndustrializationReaderTests）＝MultiNationSim.cs の行に触れない・`new MoneyStock(` の件数 65（SimCore・変わらない）・
+    route_anchors.tsv の MultiNationSim.cs の鍵の行 7（変わらない・新しいコードは鍵の行に書かない）・WriterRatchetTests の宣言の表（InlineData 56 行）に触れない。
+    OnDoubleReadScanTests（Instruments.On を 2 回以上読む関数の表）：ForEachDiscoveryStep の Instruments.On の読みは 1 のまま。DiscoveredFollowsOwnerTests.W1 の件数（`.Discovered =`・Regions の書き換え）
+    は変わらない（消す行と足す行に該当の字が無い）。CalendarTests・IsPlayerBranchCountTests・RetiredNameRosterTests・ScalarDeletionTests の MultiNationSim.cs の件数に触れない。
+    FlagLifeTableTests：旗の表に触れない。
+    書き換える件数の予言（㉑）：ソースを走査する番人の表の書き換え 0 件。
+  試験の書き換え（★(743) の範囲）：消したメンバーのテストを消す＝DiscoveryParallelTests.P2・P3（2 本）。消したメンバーの呼びを試験の側の写しへ付け替える＝DiscoveredFollowsOwnerTests 5 か所・
+    DiscStaleInstrumentTests 1 か所（Assert の文・期待値・母集合は変えない）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：無し（--grown-ok・--added-tables・--cost-allow なし）。--tests-delta 1（DiscoveryParallelTests の P2・P3 を消して新しい P2・P3 を足す＝±0・
+    DiplomacyParallelTests の P5 を足す＝+1）。腕 Z は全部の表で回す（計器 discstale_s の表は残る・計器の台帳に触れない）。段 2・POB_PARDISC=1 を強いる。
+    計算量：.cost の件数は変えない（消す走査は台帳に数えていない）。壁時計は記録（種 1・200 四半期・前後を交互に 3 組・scripts/instruments/c197ds/wall.sh）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（素の 5 種・計器つき 10 種が m1657 と名乗り行を除いて全行一致）。一致しなければこの変更を外して報告に回す。
+
+使う計算量：0 秒（推定は変えない予言）。
+
+[追記 2026-12-06・フルスイートの後・㊴] フルスイート（a9489df32）の赤 1：GoodIdGuardTests.数値の財idは書かない＝この線が足した DiscoveryParallelTests.P3 の `new[] { 1, 2 }`（口の番号）を
+  無名の整数の配列として拾った。区分＝試験のバグ（この線の新しい試験の字が走査の番人に当たった・番人と Assert と閾値は変えない）。直しは P3 の口の並びを Enumerable.Range(1, 2) へ書くだけ
+  （試験だけ・SimCore 0 行）。旧の盤面に番人を固定する形に当たらない理由＝番人の許可表にも期待値にも触れず、こちらの字を番人の規則に合わせる。直しを外すとフルスイートで見た赤に戻る。
+  回し直しは赤だったクラス GoodIdGuardTests と直した DiscoveryParallelTests.P3 だけ。

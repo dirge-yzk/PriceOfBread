@@ -19,7 +19,7 @@ public class DiscoveredFollowsOwnerTests
             n.World.Coef.DiscoveredFollowsOwner = flag;
             foreach (var r in n.World.Regions) r.Discovered = n.World.Discovered;   // 月の決算の後と同じ＝全ての州が自国の配列
         }
-        Assert.Null(sim.DiscStaleReaders());
+        Assert.Null(StaleReaders(sim));
         return (sim, sim.Nations[0].World, sim.Nations[1].World);
     }
 
@@ -28,6 +28,32 @@ public class DiscoveredFollowsOwnerTests
     static Region Colony(World w) => Simulation.PromoteColonyToRegion(w, w.Coef, new Colony { Name = "試験の植民地", Resources = [], PopSize = 10, Population = 1.0 }, RegionTier.Colonial);
 
     static int[] Flags(bool[]? f) => f is null ? [] : Enumerable.Range(0, f.Length).Where(i => f[i]).ToArray();
+
+    /// <summary>(1659) 印の述語の試験の側の写し（エンジンの MultiNationSim.DiscStaleReaders は (1659) c197ds で消した・式は消した物と同じ）：
+    /// 州の解禁の表が他の生きた国の配列を指すなら、その州を持つ国と指される国の両方。二つの国が同じ配列を持つ時も両方。印が無ければ null。</summary>
+    internal static bool[]? StaleReaders(MultiNationSim sim)
+    {
+        int n = sim.Nations.Count;
+        var owner = new Dictionary<bool[], int>(n, ReferenceEqualityComparer.Instance);
+        bool[]? flag = null;
+        for (int i = 0; i < n; i++)
+        {
+            var k = sim.Nations[i].World.Discovered;
+            if (owner.TryGetValue(k, out int i0)) { flag ??= new bool[n]; flag[i] = true; flag[i0] = true; }
+            else owner.Add(k, i);
+        }
+        for (int j = 0; j < n; j++)
+        {
+            var w = sim.Nations[j].World;
+            foreach (var r in w.Regions)
+            {
+                var k = r.Discovered;
+                if (k is null || ReferenceEquals(k, w.Discovered) || !owner.TryGetValue(k, out int i0)) continue;   // 自国・null・消えた国の配列
+                flag ??= new bool[n]; flag[j] = true; flag[i0] = true;
+            }
+        }
+        return flag;
+    }
 
     [Fact]
     public void T1_旗1の割譲の直後に州の表は受け手の配列を指し印が無い()
@@ -38,7 +64,7 @@ public class DiscoveredFollowsOwnerTests
         Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
         Assert.Contains(r, fr.Regions);
         Assert.Same(fr.Discovered, r.Discovered);
-        Assert.Null(sim.DiscStaleReaders());
+        Assert.Null(StaleReaders(sim));
     }
 
     [Fact]
@@ -49,7 +75,7 @@ public class DiscoveredFollowsOwnerTests
         Territory.TransferRegion(fr, uk, r, Territory.Rehoming.Returned);
         Assert.Contains(r, uk.Regions);
         Assert.Same(uk.Discovered, r.Discovered);
-        Assert.Null(sim.DiscStaleReaders());
+        Assert.Null(StaleReaders(sim));
     }
 
     [Fact]
@@ -59,7 +85,7 @@ public class DiscoveredFollowsOwnerTests
         var reg = Colony(uk);
         Assert.Contains(reg, uk.Regions);
         Assert.Same(uk.Discovered, reg.Discovered);
-        Assert.Null(sim.DiscStaleReaders());
+        Assert.Null(StaleReaders(sim));
     }
 
     /// <summary>旗 0（今の道）：割譲の直後は前の持ち主の配列を指したまま＝両方の国に印・植民の州は null＝T1 と T3 の条件が旗 0 で破れる。</summary>
@@ -71,7 +97,7 @@ public class DiscoveredFollowsOwnerTests
         Territory.TransferRegion(uk, fr, r, Territory.Rehoming.Ceded);
         Assert.Contains(r, fr.Regions);
         Assert.Same(uk.Discovered, r.Discovered);
-        Assert.Equal(new[] { 0, 1 }, Flags(sim.DiscStaleReaders()));
+        Assert.Equal(new[] { 0, 1 }, Flags(StaleReaders(sim)));
         var reg = Colony(uk);
         Assert.Null(reg.Discovered);
     }

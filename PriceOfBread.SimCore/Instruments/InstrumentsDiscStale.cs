@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 // (1654) c196dr 計器 discstale_s：発見の判定の段の頭（MultiNationSim.ForEachDiscoveryStep の頭）で、州の解禁の表（Region.Discovered）が
 // 自国の配列でない州と、その印（他国の書く物を読む国の組）を数える。事前登録 measurements/m1654_20261206_prereg_dr.txt [6]。
-// 世界は変えない（エンジンの欄に書かない・乱数を引かない・エンジンの関数を呼ばない＝MultiNationSim.DiscStaleReaders を呼ばず自分で突き合わせる）。
+// 世界は変えない（エンジンの欄に書かない・乱数を引かない・エンジンの関数を呼ばない＝自分で突き合わせる・(1659) エンジンの印の述語は消した＝別の実装は試験の側の DiscoveredFollowsOwnerTests.StaleReaders）。
 // 表を選ばない時は積まない（置き場 DiscStaleAccs に鍵を作らない）。
 // 列 call＝この計器が数える通しの呼びの番号・quarterAbs＝通しの四半期（Tick÷1 四半期の日数・暦の四半期ではない）。
 public static partial class Instruments

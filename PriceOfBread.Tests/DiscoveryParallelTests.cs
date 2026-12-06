@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1647) c194pd：発見の段（値段の歩み・国ごとの判定）を国ごとに並列にしても、世界・出来事の記録・計器の全表が 1 ビットも変わらないことの番人。
 /// P1＝同じ種・同じ四半期の数を〈番号順の逐次〉〈並列〉〈重い順を逆にした並列〉〈逆の国の順の逐次〉で回し、セーブの全バイト・国ごとの主な欄と解禁の表と発見の値段のビット・
-/// 出来事の記録の全行・計器を全て開いた時の全表のバイトを突き合わせる。P2＝他国の書く物を読む国の組の印（試験の中で置いた盤面）。P3＝印の付いた国の配り方。
+/// 出来事の記録の全行・計器を全て開いた時の全表のバイトを突き合わせる。(1659) 印の述語と印の国の逐次は消した＝P2＝旗 0 の国があれば逐次・P3＝旗 1 なら持ち主が変わった後も並列。
 /// 配りの口（<see cref="MultiNationSim.DiscMode"/>）と計器の口は静的＝他のどの試験とも並べない collection に置き、試験の後に戻す。
 /// </summary>
 [Collection("Instruments")]
@@ -111,68 +111,83 @@ public class DiscoveryParallelTests
 
     private static MultiNationSim Board() => new(WorldData.Nations(), 1UL, _ => new UtilityAgent());
 
-    private static int[] Flags(bool[]? f) => f is null ? [] : Enumerable.Range(0, f.Length).Where(i => f[i]).ToArray();
-
-    /// <summary>州の解禁の表が自国の配列でない盤面を試験の中で置く：割譲の直後（前の持ち主の配列）・消えた国の配列・null・二つの国が同じ配列。</summary>
-    [Fact]
-    public void P2_他国の解禁の表を指す州を持つ国と指される国にだけ印が付く()
+    /// <summary>口ごとに 1 回配り、呼ばれた国の番号と糸の番号を呼ばれた順に返す・並列の数えの増え。</summary>
+    private static ((int Nation, int Thread)[] Seen, long Parallel) Dispatch(MultiNationSim sim, int mode)
     {
-        var sim = Board();
-        int n = sim.Nations.Count;
-        Assert.True(n >= 6, $"前提が崩れた：国が {n}（6 未満）");
-        Assert.Null(sim.DiscStaleReaders());   // 開幕＝州の表はまだ null
-        foreach (var nn in sim.Nations) foreach (var r in nn.World.Regions) r.Discovered = nn.World.Discovered;   // 月の決算の後と同じ＝全ての州が自国の配列
-        Assert.Null(sim.DiscStaleReaders());
-
-        int a = 1, b = 4;
-        var rb = sim.Nations[b].World.Regions[0];
-        var keep = rb.Discovered;
-        rb.Discovered = sim.Nations[a].World.Discovered;   // 割譲の直後と同じ（州 rb は国 b の物・表は前の持ち主 a の物）
-        Assert.Equal(new[] { a, b }, Flags(sim.DiscStaleReaders()));
-        rb.Discovered = new bool[sim.Nations[a].World.Discovered.Length];   // 消えた国の配列（どの生きた国も持たない＝このループで誰も書かない）
-        Assert.Null(sim.DiscStaleReaders());
-        rb.Discovered = null;
-        Assert.Null(sim.DiscStaleReaders());
-        rb.Discovered = keep;
-        Assert.Null(sim.DiscStaleReaders());
-
-        int c = 2, d = 5;
-        sim.Nations[d].World.Discovered = sim.Nations[c].World.Discovered;   // 二つの国が同じ配列（州も向け直す＝州は自国の配列を指す）
-        foreach (var r in sim.Nations[d].World.Regions) r.Discovered = sim.Nations[d].World.Discovered;
-        Assert.Equal(new[] { c, d }, Flags(sim.DiscStaleReaders()));
+        MultiNationSim.DiscMode = mode;
+        long c0 = MultiNationSim.ParallelDiscCount;
+        var q = new System.Collections.Concurrent.ConcurrentQueue<(int, int)>();
+        sim.ForEachDiscoveryStep(i => q.Enqueue((i, Environment.CurrentManagedThreadId)));
+        return (q.ToArray(), MultiNationSim.ParallelDiscCount - c0);
     }
 
-    /// <summary>印の付いた国は、印の無い国の後に番号の順で 1 回ずつ回る（並列・逆順の口でも）。印の無い盤面では全ての国がちょうど 1 回。</summary>
+    /// <summary>(1659) c197ds：旗 DiscoveredFollowsOwner が 0 の国が 1 つでもあれば、口（0〜3）に関わらず全ての国を番号の順に呼び手の糸で 1 回ずつ回し、並列の数えは増えない。
+    /// 盤面は試験の中で置く（全ての州を自国の配列へ向けた後に 1 国だけ旗 0）。対照：同じ盤面で旗を 1 へ戻すと口 1 は並列の道を通る。</summary>
     [Fact]
-    public void P3_印の付いた国は後に番号の順で逐次に回り全ての国がちょうど1回()
+    public void P2_旗0の国が1つでもあれば口に関わらず番号の順の逐次で並列の道を通らない()
     {
         int mode0 = MultiNationSim.DiscMode;
         try
         {
             var sim = Board();
             int n = sim.Nations.Count;
-            int a = 3, b = 1;
-            sim.Nations[b].World.Regions[0].Discovered = sim.Nations[a].World.Discovered;
-            int[] staleSet = [b, a];
-            System.Array.Sort(staleSet);
+            Assert.True(n >= 6, $"前提が崩れた：国が {n}（6 未満）");
+            foreach (var nn in sim.Nations) foreach (var r in nn.World.Regions) r.Discovered = nn.World.Discovered;   // 月の決算の後と同じ＝全ての州が自国の配列
+            int z = 3;
+            sim.Nations[z].World.Coef.DiscoveredFollowsOwner = 0;
+            int ones = sim.Nations.Count(nn => nn.World.Coef.DiscoveredFollowsOwner > 0);
+            Assert.True(ones >= n - 1 && ones >= 1, $"前提が崩れた：旗 1 の国が {ones}（係数が国ごとでない＝1 国だけ旗 0 の盤面にならない）");
+            int tid = Environment.CurrentManagedThreadId;
             foreach (int mode in Enumerable.Range(0, 4))   // 口 0〜3
             {
-                MultiNationSim.DiscMode = mode;
-                var order = new System.Collections.Concurrent.ConcurrentQueue<int>();
-                sim.ForEachDiscoveryStep(i => order.Enqueue(i));
-                var seen = order.ToArray();
-                Assert.True(seen.Length == n && seen.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, n)), $"口 {mode}：各国ちょうど 1 回でない（{seen.Length} 回・国 {n}）");
-                if (mode == 0) Assert.True(seen.SequenceEqual(Enumerable.Range(0, n)), "口 0：番号の順でない");
-                else Assert.True(seen[^staleSet.Length..].SequenceEqual(staleSet), $"口 {mode}：印の付いた国が最後に番号の順で並ばない（末尾 {string.Join(",", seen[^staleSet.Length..])}）");
-                var plain = new System.Collections.Concurrent.ConcurrentQueue<int>();
-                sim.ForEachDiscoveryPrice(i => plain.Enqueue(i));
-                Assert.True(plain.Count == n && plain.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, n)), $"口 {mode}：値段の歩みが各国ちょうど 1 回でない");
+                var (seen, par) = Dispatch(sim, mode);
+                Assert.True(par == 0, $"口 {mode}：旗 0 の国があるのに並列の道を {par} 回通った");
+                Assert.True(seen.Select(s => s.Nation).SequenceEqual(Enumerable.Range(0, n)), $"口 {mode}：番号の順の 1 回ずつでない（{string.Join(",", seen.Select(s => s.Nation).Take(12))}…・{seen.Length} 回・国 {n}）");
+                Assert.True(seen.All(s => s.Thread == tid), $"口 {mode}：呼び手の糸の外で回った");
             }
-            sim.Nations[b].World.Regions[0].Discovered = sim.Nations[b].World.Discovered;
-            MultiNationSim.DiscMode = 1;
-            var all = new System.Collections.Concurrent.ConcurrentQueue<int>();
-            sim.ForEachDiscoveryStep(i => all.Enqueue(i));
-            Assert.True(all.Count == n && all.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, n)), "印の無い盤面：各国ちょうど 1 回でない");
+            sim.Nations[z].World.Coef.DiscoveredFollowsOwner = 1;
+            var (all, par1) = Dispatch(sim, 1);
+            Assert.True(par1 == 1, $"対照：旗を 1 へ戻した盤面で口 1 の並列の数えが {par1}（1 でない）");
+            Assert.True(all.Length == n && all.Select(s => s.Nation).OrderBy(i => i).SequenceEqual(Enumerable.Range(0, n)), "対照：各国ちょうど 1 回でない");
+        }
+        finally { MultiNationSim.DiscMode = mode0; }
+    }
+
+    /// <summary>(1659) c197ds：旗 1（既定）なら割譲・返還・植民（持ち主が変わる口）の後も、全ての州は自国の配列か null を指し（試験の側の印の述語が null）、
+    /// 口 1・2 は並列の道を 1 回通って各国ちょうど 1 回・口 0 は番号の順・口 3 は逆の番号の順。盤面は試験の中で起こす。</summary>
+    [Fact]
+    public void P3_旗1なら割譲と返還と植民の後も自国の配列だけを指し並列の道を通る()
+    {
+        int mode0 = MultiNationSim.DiscMode;
+        try
+        {
+            var sim = Board();
+            int n = sim.Nations.Count;
+            Assert.True(n >= 6, $"前提が崩れた：国が {n}（6 未満）");
+            Assert.True(sim.Nations.All(nn => nn.World.Coef.DiscoveredFollowsOwner > 0), "前提が崩れた：既定の旗が 1 でない");
+            foreach (var nn in sim.Nations) foreach (var r in nn.World.Regions) r.Discovered = nn.World.Discovered;
+            World wa = sim.Nations[1].World, wb = sim.Nations[4].World, wc = sim.Nations[2].World;
+            static Region Pick(World w, Region? not) => w.Regions.Where(x => x.Id != 0 && x.Tier == RegionTier.Core && x != not).First();
+            var ceded = Pick(wa, null);
+            Territory.TransferRegion(wa, wb, ceded, Territory.Rehoming.Ceded);
+            var returned = Pick(wb, ceded);
+            Territory.TransferRegion(wb, wa, returned, Territory.Rehoming.Returned);
+            var colony = Simulation.PromoteColonyToRegion(wc, wc.Coef, new Colony { Name = "試験の植民地", Resources = [], PopSize = 10, Population = 1.0 }, RegionTier.Colonial);
+            Assert.True(wb.Regions.Contains(ceded) && wa.Regions.Contains(returned) && wc.Regions.Contains(colony), "前提が崩れた：持ち主が変わっていない");
+            Assert.Same(wb.Discovered, ceded.Discovered);
+            Assert.Same(wa.Discovered, returned.Discovered);
+            Assert.Same(wc.Discovered, colony.Discovered);
+            Assert.Null(DiscoveredFollowsOwnerTests.StaleReaders(sim));
+            foreach (int mode in Enumerable.Range(1, 2))   // 口 1・2
+            {
+                var (seen, par) = Dispatch(sim, mode);
+                Assert.True(par == 1, $"口 {mode}：並列の数えが {par}（1 でない）");
+                Assert.True(seen.Length == n && seen.Select(s => s.Nation).OrderBy(i => i).SequenceEqual(Enumerable.Range(0, n)), $"口 {mode}：各国ちょうど 1 回でない（{seen.Length} 回・国 {n}）");
+            }
+            var (s0, p0) = Dispatch(sim, 0);
+            Assert.True(p0 == 0 && s0.Select(s => s.Nation).SequenceEqual(Enumerable.Range(0, n)), "口 0：番号の順の逐次でない");
+            var (s3, p3) = Dispatch(sim, 3);
+            Assert.True(p3 == 0 && s3.Select(s => s.Nation).SequenceEqual(Enumerable.Range(0, n).Reverse()), "口 3：逆の番号の順の逐次でない");
         }
         finally { MultiNationSim.DiscMode = mode0; }
     }
