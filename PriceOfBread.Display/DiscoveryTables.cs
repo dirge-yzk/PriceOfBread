@@ -47,7 +47,7 @@ public static class DiscoveryTables
     }
 
     /// <summary>棒の色（技術力・必要性・伝わり）。数の列の文字も同じ色＝棒の凡例を兼ねる。</summary>
-    public const string TechInk = "#2F6EA5", NeedInk = "#A8862B", TransmitInk = "#3B3F4A", KnownInk = "#3E7A4E";   // 解禁済み＝落ち着いた緑・伝播＝暗い色（凡例と棒と文字が同じ定数を通る）
+    public const string TechInk = BarInk.Good, NeedInk = "#A8862B", TransmitInk = "#7C8796", KnownInk = BarInk.Done;   // 色の統一（作者 2026-12-06）：解禁済み＝完了の緑・技術力＝工業化の青・必要性と伝播は色の区分の外（金と青灰）。凡例と棒と文字が同じ定数を通る
 
     /// <summary>発見の棒＝入れ物 100（<see cref="Discovery.GateScore"/>）に技術力・必要性・伝わりを積む。満ちれば解禁。解禁済みは入れ物いっぱいの 1 色。</summary>
     private static BarCell DiscoveryBar(double fraction, double tech, double need, double transmit)

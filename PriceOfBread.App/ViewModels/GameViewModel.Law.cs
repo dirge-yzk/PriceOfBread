@@ -73,7 +73,7 @@ public partial class GameViewModel
     [ObservableProperty] private string _stakePrevText = "";
     [ObservableProperty] private IReadOnlyList<HalfPieSlice> _stakeNextSlices = [];
     [ObservableProperty] private IReadOnlyList<HalfPieSlice> _stakePrevSlices = [];
-    private static readonly IBrush StakeForBrush = new SolidColorBrush(Color.Parse("#2E7D32")), StakeAgainstBrush = new SolidColorBrush(Color.Parse("#A0432D"));
+    private static readonly IBrush StakeForBrush = new SolidColorBrush(Color.Parse(BarInk.Good)), StakeAgainstBrush = new SolidColorBrush(Color.Parse(BarInk.Bad));   // 色の統一（作者 2026-12-06）：賛成＝良い（青）・反対＝悪い（赤）
 
     /// <summary>法の表の行を押した：その法を選ぶ（鍵は <see cref="LawDef.Key"/>）。世界には書かない。</summary>
     public void SelectLaw(string key)
