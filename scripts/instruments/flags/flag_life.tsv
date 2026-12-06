@@ -53,8 +53,6 @@ ResourceEndowmentScale	1	重み	-	-	-
 PrivateAbsorptionBlend	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 IndCapitalOutputYears	1	重み	-	-	-
 FoodIncludesAnimalProtein	0	重み	-	-	-
-StapleLedgerSum	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-HarvestShortfallToMarket	1	旗	32	34	abfce7c35 (504) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 FactoryBuildPriceGateScale	1	器	-	-	-
 ConsSteel	1	重み	-	-	-
 BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
@@ -67,7 +65,6 @@ MineralCostFollowsGrade	0	器	-	-	-
 EndowmentCostFollowsAbundance	0	器	-	-	-
 TradeBuyBySupplyCurve	1	旗	116	118	7e017c333 (1172)
 EndowmentCostFollowsScarcity	0	器	-	-	-
-RecipeCostFollowsProductivity	1	旗	32	34	c0451376a (331) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
 CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)

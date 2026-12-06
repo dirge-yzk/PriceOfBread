@@ -1049,7 +1049,7 @@ public sealed class Simulation
             AddSodaAsh("電解", (Catalog.SaltId, 0.5), (Catalog.ElectricityId, 0.3));
         }
         AddHouseholdProducers(producers, coef);   // AddHouseholdProducers〔履歴 Simulation.cs#104〕
-        ApplyRecipeCostFollowsProductivity(producers, coef);   // 4本の構築経路の最後の add の後の1回〔履歴 Simulation.cs#105〕
+        ApplyRecipeCostFollowsProductivity(producers);   // 4本の構築経路の最後の add の後の1回〔履歴 Simulation.cs#105〕
     }
 
     private static void AddArtisanProducers(List<Producer> producers, int artisanIdx)
@@ -2531,10 +2531,8 @@ public sealed class Simulation
     /// <summary>
     /// MarginalCost ÷= (そのレシピの Productivity ÷ 人力の Productivity)^gate。〔履歴 Simulation.cs#341〕
     /// </summary>
-    internal static void ApplyRecipeCostFollowsProductivity(List<Producer> producers, Coefficients c)
+    internal static void ApplyRecipeCostFollowsProductivity(List<Producer> producers)
     {
-        double gate = c.RecipeCostFollowsProductivity;
-        if (!(gate > 0)) return;
         double baseProd = 0;
         foreach (var p in producers)
             if (p.GoodId == Catalog.LaborId && p.RecipeName.Length == 0 && !p.IsRgo) { baseProd = p.Productivity; break; }
@@ -2544,7 +2542,7 @@ public sealed class Simulation
             if (p.GoodId != Catalog.LaborId || p.RecipeName.Length == 0 || p.IsRgo) continue;
             double ratio = p.Productivity / baseProd;
             if (!(ratio > 0) || double.IsInfinity(ratio)) continue;
-            p.MarginalCost /= DetMath.Pow(ratio, gate);
+            p.MarginalCost /= DetMath.Pow(ratio, 1.0);   // 指数 1（旧の旗の既定を焼き込み・Pow の丸めを保つため x/ratio に書き換えない）
         }
     }
 

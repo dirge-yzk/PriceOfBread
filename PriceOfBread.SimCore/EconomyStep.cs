@@ -157,10 +157,10 @@ public static class EconomyStep
         => ovf > 0 && dfc > Eps * foodNeed ? (ovf < dfc ? ovf : dfc) : 0.0;
 
     /// <summary>
-    /// 旗①②③のどれかが正の月だけ呼ぶ（全て 0 の月は呼ばない＝厳密恒等）。〔履歴 EconomyStep.cs#21〕
+    /// 毎月呼ぶ（旗は焼き込み済み・c201fc）。〔履歴 EconomyStep.cs#21〕
     /// </summary>
     private static void StapleFoodPrepare(Region region, Coefficients coef, Scratch scratch, double[] demandGate, double stapleMeanRatio, double regionLandFactor, int ng,
-        bool ledger, bool shortfall, Instruments.FdDiag? fdd)
+        Instruments.FdDiag? fdd)
     {
         int np = region.Pops.Count;
         if (scratch.FoodOvf.Length < np) { scratch.FoodOvf = new double[np]; scratch.FoodDfc = new double[np]; }
@@ -173,7 +173,7 @@ public static class EconomyStep
             if (g.Tier != GoodTier.Staple || g.Id >= ng) continue;
             int id = g.Id;
             double f = StapleHarvestFactor(region, id, regionLandFactor);
-            self[id] = shortfall ? (double.IsFinite(f) ? Math.Max(0.0, f) : 1.0) : 1.0;   // 追記 2：豊作も凶作も対称（自給の産出 sub＝必要量×自給率×収穫係数 と同じ向き）。非有限は 1（旧）へ倒れる
+            self[id] = double.IsFinite(f) ? Math.Max(0.0, f) : 1.0;   // 追記 2：豊作も凶作も対称（自給の産出 sub＝必要量×自給率×収穫係数 と同じ向き）。非有限は 1（旧）へ倒れる
             subst[id] = CrossSubstitution(Math.Max(region.Markets[id].Price, Eps), g.RefPrice, stapleMeanRatio, coef.CrossElasticity);
             double e = (g.BaseNeed + Habit.StockOf(region, Habit.Of(coef, id))) * demandGate[id];   // 消費の財のループの effBaseNeed と同じ式（ただし FoodIncludesAnimalProtein>0 なら消費側の主食だけ動物性の補正が掛かる・既定0で一致。医薬・住居の補正は無い）
             if (fdd is not null)
@@ -1462,17 +1462,13 @@ public static class EconomyStep
         foreach (var p in region.Pops) if (p.ClassId >= popClassLen) popClassLen = p.ClassId + 1;
         // 唯一定義＝GuildShares（ProductionDiag も同じものを呼ぶ）〔履歴 EconomyStep.cs#199〕
         double[]? guildShare = GuildShares(region, coef, world, out double guildDeg);
-        // 旗①②③が全て 0 の月は下の塊の中を 1 行も走らない（厳密恒等）。〔履歴 EconomyStep.cs#200〕
-        bool fdLedger = coef.StapleLedgerSum > 0;
-        bool fdShortfall = coef.HarvestShortfallToMarket > 0;
-        bool fdAny = fdLedger || fdShortfall;
-        Instruments.FdDiag? fdd = fdAny && Instruments.On ? Instruments.FdBegin(region) : null;   // fdd〔履歴 EconomyStep.cs#201〕
+        // 主食の台帳（前計算 1 段＋決済後の締め 1 段）は常に走る（旧の旗 2 本は焼き込み済み・c201fc）。〔履歴 EconomyStep.cs#200〕
+        Instruments.FdDiag? fdd = Instruments.On ? Instruments.FdBegin(region) : null;   // fdd〔履歴 EconomyStep.cs#201〕
         double[] fdSelf = [], fdOvf = [], fdDfc = [];
-        if (fdAny)
         {
-            StapleFoodPrepare(region, coef, scratch, demandGate, stapleMeanRatio, regionLandFactor, ng, fdLedger, fdShortfall, fdd);
+            StapleFoodPrepare(region, coef, scratch, demandGate, stapleMeanRatio, regionLandFactor, ng, fdd);
             fdSelf = scratch.StapleSelf; fdOvf = scratch.FoodOvf; fdDfc = scratch.FoodDfc;
-            if (costL is not null && fdLedger) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
+            if (costL is not null) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
         }
         // 飛ばす側でも GoodNeed・GoodDemand には +0 を書く（財ごとの作業欄＝飛ばすと前の財の値が残る）。〔履歴 EconomyStep.cs#202〕
         bool skipZeroPop = !insOn && insSpend is null && insEnt is null && fdd is null;
@@ -1556,7 +1552,7 @@ public static class EconomyStep
                 // 経済の行動であって政治の量ではない＝食料の二重計上にならない（思想⑨）。〔履歴 EconomyStep.cs#218〕
                 if (habit.Active)
                     p.GoodNeed = (good.BaseNeed * PoliticalQuantities.Clamp01(habit.MiseryScale * (1.0 - lastSupply[pIdx])) + Habit.StockOf(region, habit)) * p.Size;
-                double marketNeed = staple ? (fdShortfall ? p.GoodNeed * Math.Max(0.0, 1.0 - p.SubsistenceShare * fdSelf[gi]) : p.GoodNeed * (1.0 - p.SubsistenceShare)) : p.GoodNeed;   // 自給分は市場に出さない（農民）。〔履歴 EconomyStep.cs#219〕
+                double marketNeed = staple ? p.GoodNeed * Math.Max(0.0, 1.0 - p.SubsistenceShare * fdSelf[gi]) : p.GoodNeed;   // 自給分は市場に出さない（農民）。〔履歴 EconomyStep.cs#219〕
                 double demand = 0;
                 if (marketNeed > 0)
                 {
@@ -1820,9 +1816,9 @@ public static class EconomyStep
                         //   met ≤ GoodNeed（上の met の定義）かつ嗜好は分子=分母＝分子 ≤ 分母は保たれる＝下の Clamp は非拘束のまま（思想⑧）。
                         p.NeedTotal += (good.Tier == GoodTier.Luxury ? met : p.GoodNeed) * needW;
                         if (insOn) Instruments.SatNeeds(world, p, good.Tier, met * needW, (good.Tier == GoodTier.Luxury ? met : p.GoodNeed) * needW, p.GoodNeed * needW);   // (1206) satneeds_s・(1214) 欲しい量の引数
-                        if (staple && fdAny)   // 締めは財のループの後〔履歴 EconomyStep.cs#267〕
+                        if (staple)   // 締めは財のループの後〔履歴 EconomyStep.cs#267〕
                         {
-                            if (fdLedger) { double raw = sub + qty; if (raw > p.GoodNeed) fdOvf[fdI] += raw - p.GoodNeed; else fdDfc[fdI] += p.GoodNeed - raw; }
+                            { double raw = sub + qty; if (raw > p.GoodNeed) fdOvf[fdI] += raw - p.GoodNeed; else fdDfc[fdI] += p.GoodNeed - raw; }
                             if (fdd is not null) { fdd.Demand += p.GoodDemand; fdd.Sub += sub; }   // GoodDemand〔履歴 EconomyStep.cs#268〕
                         }
                         if (staple) { p.FoodMet += met * good.Nutrition; p.FoodNeed += p.GoodNeed * good.Nutrition; region.LastSubsistenceOutput += sub; p.SubsistenceValuePerMonth += new MoneyPerMonth((sub > p.GoodNeed ? p.GoodNeed : sub) * m.Price); }   // 不作/高騰/過密で買えねば met<need→飢饉。〔履歴 EconomyStep.cs#269〕
@@ -1838,13 +1834,11 @@ public static class EconomyStep
             m.LastShortage = Math.Max(0, totalDemand - available);
             // ※価格形成（在庫ギャップ＋需給フロー）は日次へ移譲（MarketFlow.StepDay）。〔履歴 EconomyStep.cs#272〕
         }
-        if (fdLedger || fdd is not null)   // fdLedger〔履歴 EconomyStep.cs#273〕
-        {
+        {   // 台帳の締め〔履歴 EconomyStep.cs#273〕
             for (int fi = 0; fi < region.Pops.Count; fi++)
             {
                 var p = region.Pops[fi];
                 double oldMet = p.FoodMet;
-                if (fdLedger)
                 {
                     double carry = StapleLedgerCarry(fdOvf[fi], fdDfc[fi], p.FoodNeed);
                     if (carry > 0) p.FoodMet += carry;

@@ -3,8 +3,8 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(328) 流れG ①：労働力の財に並ぶ動力の別レシピの自己費用を生産性の比で割る器 <see cref="Coefficients.RecipeCostFollowsProductivity"/>
-/// （<see cref="Simulation.ApplyRecipeCostFollowsProductivity"/>・★(331) 既定1＝点火・0＝旧）の番人。〈off〉はゲート0を明示した世界。
+/// <summary>★(328) 流れG ①：労働力の財に並ぶ動力の別レシピの自己費用を生産性の比で割る器
+/// （<see cref="Simulation.ApplyRecipeCostFollowsProductivity"/>・★(331) 点火・c201fc で旗 RecipeCostFollowsProductivity を焼き込み）の番人。旗 0 の世界の代わりは、播種の自己費用の手の表（動力の割り前の値）と、器をもう 1 回かけた世界。
 /// 期待は式の写しでなく**手で書いた表**（レシピ→自己費用の播種の値と生産性の比。値は goods.json の productivity と Simulation.cs のレシピの字面から人が読んだ物＝
 /// 実装の計算とは別の出所）と、作者の原則（同一生産コスト辺りの産出能力＝自己費用×生産性が人力と同じ）の関係で書く。</summary>
 public class RecipeCostTests
@@ -15,29 +15,10 @@ public class RecipeCostTests
     static Producer? Find(Region r, int good, string recipe) => r.Producers.Find(p => p.GoodId == good && p.RecipeName == recipe);
 
     [Fact]
-    public void ゲート0と負のゲートは全州全生産者で費用も生産性もビット一致()
+    public void 動力のレシピの自己費用は生産性の比で割られ_手で書いた表と一致する()
     {
-        var off = Seed(new Coefficients { RecipeCostFollowsProductivity = 0.0 });
-        var zero = Seed(new Coefficients { RecipeCostFollowsProductivity = -1.0 });   // ★(331) 否定形の守り（!(gate>0)）＝負も走査しない
-        Assert.Equal(off.World.Regions.Count, zero.World.Regions.Count);
-        for (int i = 0; i < off.World.Regions.Count; i++)
-        {
-            var a = off.World.Regions[i].Producers; var b = zero.World.Regions[i].Producers;
-            Assert.Equal(a.Count, b.Count);
-            for (int j = 0; j < a.Count; j++)
-            {
-                Assert.Equal(a[j].MarginalCost, b[j].MarginalCost);
-                Assert.Equal(a[j].Productivity, b[j].Productivity);
-            }
-        }
-    }
-
-    [Fact]
-    public void ゲート1は動力のレシピの自己費用を生産性の比で割り_手で書いた表と一致する()
-    {
-        var off = Seed(new Coefficients { RecipeCostFollowsProductivity = 0.0 }); var on = Seed(new Coefficients { RecipeCostFollowsProductivity = 1.0 });
-        Assert.Equal(1.0, new Coefficients().RecipeCostFollowsProductivity);   // ★(331) 既定は点火（1）
-        var rOff = off.World.Regions[0]; var rOn = on.World.Regions[0];
+        var on = Seed(new Coefficients());
+        var rOn = on.World.Regions[0];
         // (レシピ, 財, 播種の自己費用, 生産性の比＝人が goods.json とレシピの字面から読んだ値)
         var table = new (string Recipe, int Good, double Mc0, double Ratio)[]
         {
@@ -45,19 +26,12 @@ public class RecipeCostTests
         };
         foreach (var (recipe, good, mc0, ratio) in table)
         {
-            var a = Find(rOff, good, recipe); var b = Find(rOn, good, recipe);
-            Assert.True(a is not null && b is not null, $"{Catalog.Goods[good].Name}の{recipe}が無い");
-            Assert.Equal(mc0, a!.MarginalCost, 12);               // 前提＝播種の自己費用（手で書いた表と現物が合う）
-            Assert.Equal(mc0 / ratio, b!.MarginalCost, 12);        // 新＝自己費用÷生産性の比
-            Assert.Equal(a.Productivity, b.Productivity);          // 生産性は触らない
+            var b = Find(rOn, good, recipe);
+            Assert.True(b is not null, $"{Catalog.Goods[good].Name}の{recipe}が無い");
+            Assert.Equal(mc0 / ratio, b!.MarginalCost, 12);        // 自己費用÷生産性の比（播種の値は手の表）
+            Assert.Equal(ratio, b.Productivity / Find(rOn, Catalog.LaborId, "")!.Productivity, 12);   // 生産性の比は表のとおり（生産性は触らない）
         }
-        // 反証役の点検（高・中）：会計の恒等が成り立たない物は動かさない＝職人（衣料・家具・革製品・陶磁器）と工場の別レシピ（坩堝鋼・甜菜糖・錬鉄レール）は gate=1 でも播種のまま
-        foreach (var (recipe, good) in new[] { ("職人", Catalog.ClothingId), ("職人", Catalog.FurnitureId), ("職人", Catalog.LeatherGoodsId), ("職人", Catalog.PorcelainId), ("坩堝鋼", Catalog.SteelId), ("甜菜糖", Catalog.SugarId) })
-        {
-            var a = Find(rOff, good, recipe); var b = Find(rOn, good, recipe);
-            Assert.True(a is not null && b is not null, $"{Catalog.Goods[good].Name}の{recipe}が無い");
-            Assert.Equal(a!.MarginalCost, b!.MarginalCost);
-        }
+        // 会計の恒等が成り立たない物（職人・工場の別レシピ）が動かないことは下の〈動くのは労働力の動力レシピだけ〉が全州で見る
         // 作者の原則（同一生産コスト辺りの産出能力）：播種の自己費用が同じ 0.35 の動力は、自己費用×生産性が人力と同じ（= 同じ費用で出る産出が生産性に比例）
         var human = Find(rOn, Catalog.LaborId, "")!;
         Assert.Equal(0.35, human.MarginalCost, 12);   // 基準レシピ（人力）は動かない
@@ -68,32 +42,39 @@ public class RecipeCostTests
         }
         // 蒸気の動力は、ゲート1で自己費用が人力の半分（0.175）= 構造的に高かった側が解ける
         Assert.True(Find(rOn, Catalog.LaborId, "蒸気機関")!.MarginalCost < human.MarginalCost);
-        Assert.True(Find(rOff, Catalog.LaborId, "蒸気機関")!.MarginalCost >= Find(rOff, Catalog.LaborId, "")!.MarginalCost);
     }
 
     [Fact]
-    public void ゲートは指数_半分なら平方根_投入と生産性は触らない()
+    public void 器は投入と生産性を触らない()
     {
-        var off = Seed(new Coefficients { RecipeCostFollowsProductivity = 0.0 }); var half = Seed(new Coefficients { RecipeCostFollowsProductivity = 0.5 });
-        var a = Find(off.World.Regions[0], Catalog.LaborId, "蒸気機関")!; var b = Find(half.World.Regions[0], Catalog.LaborId, "蒸気機関")!;
-        Assert.Equal(0.35 / System.Math.Sqrt(2.0), b.MarginalCost, 12);
-        Assert.Equal(a.Inputs.Count, b.Inputs.Count);
-        for (int i = 0; i < a.Inputs.Count; i++) { Assert.Equal(a.Inputs[i].GoodId, b.Inputs[i].GoodId); Assert.Equal(a.Inputs[i].QtyPerOutput, b.Inputs[i].QtyPerOutput); }
-    }
-
-    [Fact]
-    public void 動くのは労働力の動力レシピだけ_人力と一次産品と工場の別レシピと職人と基準の無い財は動かない()
-    {
-        var off = Seed(new Coefficients { RecipeCostFollowsProductivity = 0.0 }); var on = Seed(new Coefficients { RecipeCostFollowsProductivity = 1.0 });
-        int moved = 0, rgoSeen = 0, noBaseSeen = 0, factoryAltSeen = 0, artisanSeen = 0;
-        for (int i = 0; i < off.World.Regions.Count; i++)
+        var sim = Seed(new Coefficients());
+        var ps = sim.World.Regions[0].Producers;
+        var before = ps.Select(p => (p.Productivity, p.Inputs.Select(i => (i.GoodId, i.QtyPerOutput)).ToArray())).ToArray();
+        Simulation.ApplyRecipeCostFollowsProductivity(ps);   // 播種で 1 回・ここで 2 回目＝自己費用はさらに割られるが投入と生産性は動かない
+        for (int j = 0; j < ps.Count; j++)
         {
-            var a = off.World.Regions[i].Producers; var b = on.World.Regions[i].Producers;
-            Assert.Equal(a.Count, b.Count);
+            Assert.Equal(before[j].Productivity, ps[j].Productivity);
+            Assert.Equal(before[j].Item2, ps[j].Inputs.Select(i => (i.GoodId, i.QtyPerOutput)).ToArray());
+        }
+        var steam = Find(sim.World.Regions[0], Catalog.LaborId, "蒸気機関")!;
+        Assert.Equal(0.35 / 2.0 / 2.0, steam.MarginalCost, 12);   // 2 回目の分（手の算術）
+    }
+
+    [Fact]
+    public void 器が動かすのは労働力の動力レシピだけ_人力と一次産品と工場の別レシピと職人と基準の無い財は動かない()
+    {
+        var on = Seed(new Coefficients());
+        int moved = 0, rgoSeen = 0, noBaseSeen = 0, factoryAltSeen = 0, artisanSeen = 0;
+        for (int i = 0; i < on.World.Regions.Count; i++)
+        {
+            var a = on.World.Regions[i].Producers;
+            var cost0 = a.Select(p => p.MarginalCost).ToArray();   // 播種の後（1 回目の器の後）の自己費用
+            var prod0 = a.Select(p => p.Productivity).ToArray();
+            Simulation.ApplyRecipeCostFollowsProductivity(a);      // 器をもう 1 回かける＝動く物だけが動く
             for (int j = 0; j < a.Count; j++)
             {
-                Assert.Equal(a[j].Productivity, b[j].Productivity);
-                bool changed = a[j].MarginalCost != b[j].MarginalCost;
+                Assert.Equal(prod0[j], a[j].Productivity);
+                bool changed = cost0[j] != a[j].MarginalCost;
                 if (changed) moved++;
                 // 期待は構築とは別の出所＝財の名前（労働力）とレシピの名前
                 var g = Catalog.Goods[a[j].GoodId];
@@ -103,7 +84,7 @@ public class RecipeCostTests
                 if (a[j].RecipeName.Length > 0 && a[j].RecipeName != "職人" && g.Tier != GoodTier.Service && !a[j].IsRgo) factoryAltSeen++;
                 if (a[j].RecipeName == "職人") artisanSeen++;
                 if (changed) Assert.True(power, $"動力でないのに自己費用が動いた：{g.Name}/{a[j].RecipeName}");
-                if (!power) Assert.Equal(a[j].MarginalCost, b[j].MarginalCost);
+                if (!power) Assert.Equal(cost0[j], a[j].MarginalCost);
             }
         }
         Assert.True(moved > 0 && rgoSeen > 0 && noBaseSeen > 0 && factoryAltSeen > 0 && artisanSeen > 0, $"前提の確認：動いた{moved}・一次産品{rgoSeen}・基準の無い財{noBaseSeen}・工場の別レシピ{factoryAltSeen}・職人{artisanSeen}");
@@ -119,7 +100,7 @@ public class RecipeCostTests
         int regions = 0; var bad = new List<string>();
         foreach (var n in WorldData.Nations())
         {
-            var sim = new Simulation(new Scenario { Kind = ScenarioKind.Nation, NationConfig = n, Seed = 1, Coef = new Coefficients { RecipeCostFollowsProductivity = 1.0 } }, new NullAgent());
+            var sim = new Simulation(new Scenario { Kind = ScenarioKind.Nation, NationConfig = n, Seed = 1, Coef = new Coefficients() }, new NullAgent());
             foreach (var r in sim.World.Regions)
             {
                 var human = Find(r, Catalog.LaborId, "");
@@ -142,7 +123,7 @@ public class RecipeCostTests
         // 構築の経路が複数（BuildProvince／PromoteColonyToRegion）＝どれかが呼びを落とすと一部の州だけ畳まれない。BuildProvince は上のテスト（単国）が通す。
         // ⚠MultiNationSim の coef 引数は、開幕の国の州の播種（cfg.ToScenario が新しい係数を作る）には届かず、植民地格の州の昇格（w.Coef）にだけ届く
         //   ＝この経路の番人は植民地格の州を見る。開幕の国の州を共有世界で畳むには POB_COEF（Coefficients の構築時に読む）を使う。
-        var sim = new MultiNationSim(WorldData.Nations(), 1, _ => new UtilityAgent(), new Coefficients { RecipeCostFollowsProductivity = 1.0 });
+        var sim = new MultiNationSim(WorldData.Nations(), 1, _ => new UtilityAgent(), new Coefficients());
         int colonial = 0; var notFolded = new List<string>();
         foreach (var n in sim.Nations)
             foreach (var r in n.World.Regions)
