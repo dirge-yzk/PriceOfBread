@@ -25,6 +25,7 @@ public class RetiredNameRosterTests
         ("EraFactor", new Regex(@"\bEraFactor\b", RegexOptions.Compiled), "不明", "TechLevelRemovalTests 段4（時代係数・旗 EraOff は (843) で焼き込み）に出る名。作者の裁定の日は台帳・記憶に見つからない"),
         ("Megaproject", new Regex(@"\bMegaproject\b", RegexOptions.Compiled), "2026-11-12", "記憶 pob-delete-prestige-megaprojects-2026-11-12"),
         ("DeletedDx1566", new Regex(@"\b(UnionRepression|FloorOf|OpenForces)\b", RegexOptions.Compiled), "2026-12-03", "台帳 A019・A024（世界を変えない物は一回で修正・使わなくなった値は消す）(1566)"),
+        ("DeletedMx1664", new Regex(@"(PopDebtLossShare|NavalFuelSortieFloor|ClosedWealthMultiple|WarCoercionDrain|LaborUnionToleratedOutputMul|LaborUnionControlledOutputMul|BracketOf|DiscFollowsOwnerAll|DiscoveredFollowsOwner)|(?:coef|Coef|c)\.UnionBargaining|double UnionBargaining", RegexOptions.Compiled), "2026-12-06", "台帳 A058・0 の㊸（休眠と 1.0 の倍率の名を消す・旗 UnionBargaining と DiscoveredFollowsOwner を焼き込む・作者「全て推奨で」で推奨を採った）(1664)"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
