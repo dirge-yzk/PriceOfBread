@@ -128,3 +128,10 @@
   赤 2・3：WriterRatchetTests.計算量の見た件数は宣言した表を超えない（item 34 DeadProdBankrupt 537→707・item 11 DiploHegemonScans 2,763,564→3,214,072）。
     区分＝★(749) の〈軌道の件数を写しただけの番人〉（1 種 40 四半期の軌道の件数・機構の向きと大きさを主張しない）。事前登録の〈WriterRatchetTests：動く見込みなし〉は外れた（結果の後の名乗り）。この線は計数の処理を足していない＝軌道が動いた分。直し：表の 2 行を実測へ写す。
   SimCore が変わる（計器の 3 行）＝⑤′ のとおりフルスイートを回し直す。
+
+== 追記 3（2026-12-07 03:05・後半の担当・フルスイート 2 回目の赤 1 本への扱い・直しのコミットの前に書く）
+  フルスイート 2 回目：木 73fcb4203・作業フォルダ D:/PoB_work/c200pl_work/suite2・合計 3634（--list-tests と一致）・失敗 1・スキップ 2・FullLength 7/7・savetest OK・leakhunt 完走。追記 2 の赤 3 本は緑。
+  赤：InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes（〈nation_s だけの走りで溜まる置き場が名簿に無い：ArmsPriceAtClose〉）。
+    区分＝この線の計器の直し（追記 2）の形の誤り。番人は正しい（計器の新しい置き場が入口を閉じずに足されたことを拾った）。
+    直し：新しい置き場（国ごとの表）を作らず、既にある国ごとの計器の状態 WState（置き場 States）に欄 ArmsPriceAtClose を 1 本足す。番人の名簿は触らない。行は既にある行の後ろに足す＝行番号は動かない（Instruments.cs:61・:1485、InstrumentsArms.cs:47）。
+  SimCore が変わる＝フルスイートを回し直す（3 回目）。その前に赤だったクラスと、計器の写しのクラスと、㉘ の束を先に回して確かめる。
