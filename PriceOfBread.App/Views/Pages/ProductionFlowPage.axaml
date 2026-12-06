@@ -9,9 +9,15 @@
          材料と加工先の行を押すと、その財へ移る（押し直しで外さない）。行は本体の目録（SimCore/Display/ProductionFlow）が作る。 -->
     <Grid Margin="6" ColumnDefinitions="560,8,*">
 
-        <ctl:Section x:Name="GoodsSection" Grid.Column="0" Key="flowgoods" Title="財の表" Scrolls="False">
-            <ctl:TableView x:Name="GoodsTable" Snapshot="{Binding ProdGoodTable}" SelectedKey="{Binding ProdSelectedKey}" InnerScroll="True" FillWidth="True"/>
-        </ctl:Section>
+        <Grid Grid.Column="0" RowDefinitions="Auto,*">
+            <!-- 工場の席：自国の工場全体（作者の指示 2026-12-06） -->
+            <ctl:Section Grid.Row="0" Key="flowseats" Title="工場の席" Scrolls="False" Margin="0,0,0,8" IsVisible="{Binding ProdHasSeatsAll}">
+                <ctl:SeatBars Line="{Binding ProdSeatsAll}" Margin="0,2,0,2"/>
+            </ctl:Section>
+            <ctl:Section x:Name="GoodsSection" Grid.Row="1" Key="flowgoods" Title="財の表" Scrolls="False" VerticalAlignment="Stretch">
+                <ctl:TableView x:Name="GoodsTable" Snapshot="{Binding ProdGoodTable}" SelectedKey="{Binding ProdSelectedKey}" InnerScroll="True" FillWidth="True"/>
+            </ctl:Section>
+        </Grid>
 
         <!-- 右側は幅を絞る（盤いっぱいに広げると名前と数が離れて読めない・2026-12-05 撮影） -->
         <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" MaxWidth="760" HorizontalAlignment="Left" IsVisible="{Binding ProdFlowHasGood}">
@@ -29,6 +35,7 @@
                             <TextBlock Text="{Binding ProdFlowTier}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
                         </Border>
                     </StackPanel>
+                    <ctl:SeatBars Line="{Binding ProdSeats}"/>
                     <Grid ColumnDefinitions="*,16,*">
                         <StackPanel Grid.Column="0">
                             <ctl:StatRow Label="生産量" Value="{Binding ProdFlowProd}"/>

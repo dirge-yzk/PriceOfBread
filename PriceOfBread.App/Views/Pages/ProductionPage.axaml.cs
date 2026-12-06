@@ -28,8 +28,9 @@ public partial class ProductionPage : UserControl
         var goods = new SectionSpec("goods", "財の表", MinRows: 8, Weight: 2);
         var detail = new SectionSpec("detail", "選んだ財", MinRows: 9, Weight: 2);
         var regions = new SectionSpec("regions", "州別の工場", MinRows: 6, Weight: 6);   // 設備の欄の廃止で空いた高さを州別の工場が取る（作者の指示 2026-11-29）
+        var seats = new SectionSpec("seats", "工場の席", MinRows: 2, Weight: 0.5);   // 工場全体の席の棒（作者の指示 2026-12-06）
         var labor = new SectionSpec("labor", "労働", MinRows: 3);
-        var lower = new System.Collections.Generic.List<SectionSpec> { regions, labor };
+        var lower = new System.Collections.Generic.List<SectionSpec> { regions, seats, labor };
         if (!wide)
         {
             var all = new System.Collections.Generic.List<SectionSpec> { supply, goods, detail };
@@ -107,7 +108,7 @@ public partial class ProductionPage : UserControl
         bool full = wide;   // 生産は中央いっぱいに出る（2026-11-04 に分割を廃止）＝広ければ盤を主にした並べ
         if (_applied == (wide, full)) return;   // 同じ形なら置き直さない（幅が少し動くたびに並べの表を付け直して測り直しを連鎖させない）
         _applied = (wide, full);
-        var sideSections = new Control[] { GoodsSection, DetailSection, RegionsSection, LaborSection };
+        var sideSections = new Control[] { GoodsSection, DetailSection, RegionsSection, SeatsSection, LaborSection };
         var home = wide ? SideGrid : MainGrid;
         foreach (var s in sideSections)
             if (!ReferenceEquals(s.Parent, home)) { (s.Parent as Panel)?.Children.Remove(s); home.Children.Add(s); }

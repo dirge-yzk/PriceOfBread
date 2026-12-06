@@ -30,6 +30,13 @@ public sealed record VerbCell(string Name, bool Enabled, Action Invoke, string? 
 /// <paramref name="Parts"/>＝（値・色「#RRGGBB」）。和が入れ物を超えた分は描かない。</summary>
 public sealed record BarCell(IReadOnlyList<(double Value, string Color)> Parts, double Full);
 
+/// <summary>棒の色の約束（作者の指示 2026-12-06）。棒・帯・半円の項の色はここから引く（手で色を書かない）。
+/// 完了＝緑・良い／民主的／工業化／経済右派的＝青・悪い／集権的／手工業／経済左派＝赤・非効率／無規制／無秩序＝黒系・空き＝灰。</summary>
+public static class BarInk
+{
+    public const string Done = "#2E7D32", Good = "#1F5FA8", Bad = "#A0432D", Disorder = "#3B3F4A", Empty = "#CFCDC9";
+}
+
 /// <summary>割合の内訳 1 つの中身（半円で描く。支配度の 4 区分・権力）。<paramref name="Palette"/>＝区分の色の組の名（null＝既定の色の並び・"rule"＝支配度の 4 区分の専用の色）。</summary>
 public sealed record ShareCell(IReadOnlyList<(string Name, double Share)> Parts, string? Palette = null);
 

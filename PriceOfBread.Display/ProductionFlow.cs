@@ -113,9 +113,41 @@ public static class ProductionFlow
         return list;
     }
 
+    /// <summary>工場の席の内訳（作者の指示 2026-12-06「工場の席(分母)に対する、労働者(赤)・機械(青)・空き(灰色)」）。量は席の単位（千人の頭数と同じ）。
+    /// 席＝器に入った工場の Scale（旗 FactorySlots・席を置いた州だけ）・労働者＝注入された人数（席×稼働・FactoryEquipment.InjectedHeads）。
+    /// 機械は本体の 2 段目（機械を席へ）が入るまで 0（本体に機械の席の量がまだ無い）。</summary>
+    public readonly record struct SeatLine(double Seats, double Workers, double Machines)
+    {
+        public double Vacant => Seats - Workers - Machines > 0 ? Seats - Workers - Machines : 0;
+        public bool Valid => Seats > 0;
+    }
+
+    /// <summary>自国の工場の席（<paramref name="good"/>＝財の番号・−1＝全ての財）。集合は本体の州の埋まり（FactoryEquipment.Occupancy）と同じ
+    /// ＝Eligible・席が正・倒産していない・門が開いた工場。席を置いていない州（旗 0・置きの前）は数えない。</summary>
+    public static SeatLine Seats(World w, int good)
+    {
+        double seats = 0, workers = 0;
+        var c = w.Coef;
+        foreach (var r in w.Regions)
+        {
+            if (!FactoryEquipment.SlotsActive(c, r)) continue;
+            foreach (var s in r.Producers)
+            {
+                if ((good >= 0 && s.GoodId != good) || !FactoryEquipment.Eligible(s)) continue;
+                double sc = s.Scale;
+                if (!(sc > 0) || s.Bankrupt || !(Discovery.Gate(r, s) > 0)) continue;
+                seats += sc; workers += FactoryEquipment.InjectedHeads(s);
+            }
+        }
+        return new SeatLine(seats, workers, 0);
+    }
+
+    /// <summary>席の棒＝労働者（赤＝手工業の側）・機械（青＝工業化の側）・空き（灰）。満ちれば席いっぱい。</summary>
+    public static BarCell SeatBar(SeatLine l) => new([(l.Workers, BarInk.Bad), (l.Machines, BarInk.Good), (l.Vacant, BarInk.Empty)], l.Seats);
+
     /// <summary>配給率がこれ未満＝詰まりとして赤で書く（盤の稼働率の赤と同じ線）。</summary>
     public const double ShortFill = 0.95;
-    private const string ShortInk = "#A0432D";
+    private const string ShortInk = BarInk.Bad;
     private static string? FillInk(double fill) => fill < ShortFill ? ShortInk : null;   // NaN は比較が偽＝墨のまま
 
     /// <summary>材料の行の鍵＝財の番号（同じ材料が 2 本のレシピに出る時は「財の番号-レシピの番号」）。<see cref="GoodOfKey"/> で財の番号へ戻す。</summary>

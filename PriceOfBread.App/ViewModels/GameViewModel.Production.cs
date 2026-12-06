@@ -218,7 +218,7 @@ public partial class GameViewModel
         //   変わるのは節点の枠/地色/沈み具合・辺の強調・右パネルの中身だけ＝そこだけ塗り直す。
         //   旧は選択のたびに RefreshProduction 全体（実測145〜284ms）を回していた。
         if (_nodeByGood is null || _sProd is null) { TimeIt($"財の選択 gid={gid}", RefreshProduction); return; }
-        TimeIt($"財の選択 gid={gid}", () => { ApplyProdSelection(); RefreshProdDetail(); RefreshProdFlow(); });
+        TimeIt($"財の選択 gid={gid}", () => { ApplyProdSelection(); RefreshProdDetail(); RefreshProdSeats(); RefreshProdFlow(); });
     }
 
     /// <summary>選択に依存する見た目だけを流す（節点＝地色・枠・沈み／辺＝色・太さ・不透明度・重なり）。
@@ -603,6 +603,7 @@ public partial class GameViewModel
         _sProdRgo = prodRgo; _sProdFac = prodFac;
         _sUnavail = unavail;
         ApplyProdDetail(BuildProdDetail(prod, sold, exp, imp, subsRate, prodRgo, prodFac));
+        RefreshProdSeats();
         RefreshProdFlow();
     }
 

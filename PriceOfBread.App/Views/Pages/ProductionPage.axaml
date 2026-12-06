@@ -207,6 +207,8 @@
                         <Button Grid.Column="1" Classes="close" Content="✕" Command="{Binding CloseProdDetailCommand}"
                                 FontSize="{StaticResource FontBody}" VerticalAlignment="Top"/>
                         </Grid>
+                        <!-- 工場の席（作者の指示 2026-12-06）＝この財の工場の席に対する労働者（赤）・機械（青）・空き（灰）。席の無い財は出さない -->
+                        <ctl:SeatBars Line="{Binding ProdSeats}"/>
                         <!-- ①数値ブロック＝**2行**（作者指示2026-08-10）：
                                  1行目 RGO生産量　工場生産量　移入量
                                  2行目 国内消費　移出量　廃棄率
@@ -461,6 +463,13 @@
                     </ScrollViewer>
                     </ctl:RowSnapBorder>
                 </Grid>
+            </ctl:Section.Body>
+        </ctl:Section>
+
+        <!-- 工場の席：自国の工場全体の席に対する労働者・機械・空き（作者の指示 2026-12-06）。 -->
+        <ctl:Section x:Name="SeatsSection" Key="seats" Title="工場の席" FitContent="True" IsVisible="{Binding ProdHasSeatsAll}">
+            <ctl:Section.Body>
+                <ctl:SeatBars Line="{Binding ProdSeatsAll}" Margin="0,2,0,2"/>
             </ctl:Section.Body>
         </ctl:Section>
 

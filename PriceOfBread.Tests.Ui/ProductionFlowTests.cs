@@ -90,4 +90,41 @@ public class ProductionFlowTests
         Assert.Equal(-1, ProductionFlow.GoodOfKey("pop"));
         Assert.Equal(12, ProductionFlow.GoodOfKey("12-1"));
     }
+
+    [Fact]
+    public void 工場の席は財ごとの和が全体に一致し_労働者は席を超えず_棒の部分の和は席に一致する()
+    {
+        var (_, w, _) = Board(4);
+        var all = ProductionFlow.Seats(w, -1);
+        Assert.True(all.Valid, "助走の後の盤面に工場の席が無い");
+        double seats = 0, workers = 0;
+        foreach (int g in Enumerable.Range(0, Catalog.Goods.Length))
+        {
+            var l = ProductionFlow.Seats(w, g);
+            Assert.True(l.Workers <= l.Seats + 1e-9, $"{Catalog.Goods[g].Name} の労働者が席を超える");
+            Assert.Equal(0, l.Machines);   // 機械は本体の 2 段目まで無い＝棒の青は 0
+            seats += l.Seats; workers += l.Workers;
+            if (!l.Valid) continue;
+            var bar = ProductionFlow.SeatBar(l);
+            Assert.Equal(l.Seats, bar.Parts.Sum(p => p.Value), 6);
+        }
+        Assert.Equal(all.Seats, seats, 6);
+        Assert.Equal(all.Workers, workers, 6);
+        Assert.False(ProductionFlow.Seats(w, Id("麦")).Valid);   // 土地の財（RGO）に席は無い
+    }
+
+    [Fact]
+    public void 階級の表のホバーは闘争度の向かう先と不満度の元を持つ()
+    {
+        var (_, w, _) = Board(4);
+        foreach (var l in PopTables.ClassLines(w))
+        {
+            Assert.False(string.IsNullOrEmpty(l.MilitancyTip));
+            Assert.StartsWith("闘争度 ", l.MilitancyTip);
+            Assert.Contains("向かう先", l.MilitancyTip);
+            Assert.False(string.IsNullOrEmpty(l.DiscontentTip));
+            Assert.Contains("慣れた暮らし", l.DiscontentTip);
+            Assert.InRange(l.Discontent, 0, 1);
+        }
+    }
 }

@@ -47,6 +47,19 @@ public partial class GameViewModel
     /// <summary>価格の線の目盛りの書式（単価 £0.00）。</summary>
     public System.Func<double, string> PriceLabelFormat { get; } = v => Fmt.Of(Unit.PricePerUnit, v);
 
+    // 工場の席（作者の指示 2026-12-06）：選んだ財の席と、自国の工場全体の席。盤の形と流れの形の両方が読む（RefreshProdSeats）
+    [ObservableProperty] private ProductionFlow.SeatLine _prodSeats;
+    [ObservableProperty] private ProductionFlow.SeatLine _prodSeatsAll;
+    [ObservableProperty] private bool _prodHasSeatsAll;
+
+    /// <summary>工場の席の棒を作り直す（生産のページの更新と財の選びが呼ぶ・形に依らない）。</summary>
+    private void RefreshProdSeats()
+    {
+        ProdSeatsAll = ProductionFlow.Seats(_player, -1);
+        ProdHasSeatsAll = ProdSeatsAll.Valid;
+        ProdSeats = _prodSelGood >= 0 ? ProductionFlow.Seats(_player, _prodSelGood) : default;
+    }
+
     /// <summary>選んでいる財の番号（無ければ −1）＝見出しの絵。</summary>
     public int ProdSelectedGood => _prodSelGood;
 
