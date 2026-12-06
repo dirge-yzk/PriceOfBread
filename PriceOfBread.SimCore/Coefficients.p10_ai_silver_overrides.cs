@@ -60,7 +60,6 @@ public sealed partial class Coefficients
 
     // ==== 運用コスト監査 2026-08-16（燃料系＝「金は払うが物資を消費しない運用」の物資化。#1海軍燃料のみ休眠・#2#4は点火済み・#3汽船燃料は2026-09-27 に点火）====
     public double NavalFuelPerGauge = 0.0;      // 石炭→重油の二択と支払い経路は植民地補給線（Colonial.BuyUpkeepGood/ChooseFuelGood）と同一＝台帳は TreasuryCat.Navy（現在書き手ゼロの枠）
-    public double NavalFuelSortieFloor = 0.4;   // NavalFuelPerGauge>0のときのみ読む
     public double NavalFuelFillSmoothing = 0.25; // NavalFuelPerGauge>0のときのみ読み書き
     public double EraNavalFuel = 0.0;           // 既定0でEraFactor=1.0＝恒等
     public double RailCoalRate = 0.22;          // 導出＝0.25×(0.4×高度労働0.8+0.3×労働0.5)/石炭0.54
