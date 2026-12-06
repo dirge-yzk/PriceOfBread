@@ -17,7 +17,7 @@ MUTS = {
     'mu1b': [(CO, 'public double OpportunityWageWeight', 'public double ClosedWealthMultiple = 1.0;\n    public double OpportunityWageWeight'),
              (RO, '|ClosedWealthMultiple|', '|')],
     # μ2 ForEachDiscoveryStep に旗の読みを戻す
-    'mu2': [(MN, 'bool par = DiscParallel(); if (Instruments.On)', 'bool par = DiscParallel() && Nations.All(s => s.World.Coef.DiscoveredFollowsOwner > 0); if (Instruments.On)')],
+    'mu2': [(MN, 'bool par = DiscParallel(); if (Instruments.On)', 'bool DiscoveredFollowsOwner = true; bool par = DiscParallel() && DiscoveredFollowsOwner; if (Instruments.On)')],
     # μ3 World.cs の union に、容認なら 0.95 を掛ける形を戻す
     'mu3': [(WD, 'double union = 1.0;', 'double union = LaborUnion == LaborUnionLaw.Tolerated ? 0.95 : 1.0;')],
     # μ4 Territory.Adopt の向け直しを外す
