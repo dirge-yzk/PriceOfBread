@@ -7,6 +7,7 @@ namespace PriceOfBread.Tests;
 /// (1655) c196dp：外交の国の組を読むだけの計算（脅威の届き方・軍の形の敵意と投射）を組ごとに並列にしても、世界・出来事の記録・計器の全表・歩の投射の表の並びが
 /// 1 ビットも変わらないことの番人。P1＝口 0・1・2・3 で全てを突き合わせる。P2＝同じ種を口 1 で 3 回。（P3＝ProjectionRuleMin≦1 で逐次へ落ちる は (1669) で係数ごと消した）
 /// P4＝試験の中で置いた盤面で、表へ書く順と緊張へ足す順が組の順のまま（口ごとの辞書の並び）・ProjectionPeek は表へ書かない。
+/// P6＝(1678) 脅威の組の段を行の単位で配っても、逐次の参照と旧の組の単位と同じ。
 /// 配りの口（<see cref="Diplomacy.PairMode"/>）と計器の口は静的＝他のどの試験とも並べない collection に置き、試験の後に戻す。
 /// </summary>
 [Collection("Instruments")]
@@ -256,5 +257,111 @@ public class DiplomacyParallelTests
             finally { dip.EndQuarterSyncWindow(); fRp.SetValue(dip, null); }
         }
         finally { Diplomacy.PairMode = mode0; }
+    }
+
+    /// <summary>(1678) c201pu：脅威の組の段（ThreatReachAll）の並列の単位を行（脅威を持つ国 1 つ）にしても、口 0・1・2・3 の結果が、
+    /// 試験の中で書いた逐次の参照（公開の ThreatReach を組の順に呼び、届き方＞0 なら AddTension）と、旧の組の単位（組 1 つを Parallel.For の 1 単位・後段は組の順の 1 本の糸）と、
+    /// 歩の投射の表の鍵と値の並び・緊張の表と内訳の鍵と値の並び（ビット）で全て一致する（届き方は組ごとの緊張の差で突き合わさる）。
+    /// 盤面：開幕の世界（種 1）で外交を 1 歩進めた後、経済を持つ国の先頭 8 国を脅威を持つ国に置き（脅威は国ごとに違う値）、行の国どうしの交戦中でない 1 組を反射で同盟にする。</summary>
+    [Fact]
+    public void P6_脅威の組の段は行の単位でも逐次と旧の組の単位と同じ()
+    {
+        const int Rows = 8;
+        const System.Reflection.BindingFlags NS = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+        var dipT = typeof(Diplomacy);
+        var keyM = dipT.GetMethod("Key", NS)!;
+        var warM = dipT.GetMethod("WarKeySet", NP)!;
+        var reachOfM = dipT.GetMethod("ThreatReachOf", NP)!;
+        var allM = dipT.GetMethod("ThreatReachAll", NP)!;
+        var allyF = dipT.GetField("_alliance", NP)!;
+        var projF = dipT.GetField("_projStep", NP)!;
+
+        // how 0＝エンジンの ThreatReachAll（行の単位）・1＝逐次の参照・2＝旧の組の単位。呼ぶたびに盤面を置き直す（緊張へ足すので）。
+        (List<long> Table, List<long> Ten, long Par, int Changed, int Pairs, int Allied) Do(int mode, int how)
+        {
+            int mode0 = Diplomacy.PairMode;
+            try
+            {
+                Diplomacy.PairMode = mode;
+                var c = new Coefficients();
+                var sim = new MultiNationSim(WorldData.Nations(), 1UL, _ => new UtilityAgent(), c);
+                var dip = sim.Diplomacy;
+                dip.Step(c, 0);
+                var ps = dip.Powers.Where(p => p.Nation is not null).ToList();
+                var at = new Dictionary<Power, int>();
+                for (int i = 0; i < ps.Count; i++) at[ps[i]] = i;
+                var border = ArmyShape.Borders(ps, c);
+                var atWar = (HashSet<long>)warM.Invoke(dip, null)!;
+                long K(Power a, Power b) => (long)keyM.Invoke(null, [a, b])!;
+                var ally = (HashSet<long>)allyF.GetValue(dip)!;
+                bool placed = false;
+                for (int a = 0; a < Rows && !placed; a++)
+                    for (int b = a + 1; b < Rows && !placed; b++)
+                        if (!atWar.Contains(K(ps[a], ps[b]))) { ally.Add(K(ps[a], ps[b])); placed = true; }
+                var bigs = new List<(Power Big, double Threat, int Bi)>();
+                for (int i = 0; i < Rows; i++) bigs.Add((ps[i], 0.05 + 0.137 * i, i));
+                var pairs = new List<(Power Big, Power Other, double Threat, double Border)>();
+                foreach (var (big, threat, bi) in bigs)
+                    foreach (var o in dip.Powers)
+                        if (o.Nation is not null && o != big && !atWar.Contains(K(big, o)))
+                            pairs.Add((big, o, threat, border[bi * ps.Count + at[o]]));
+                int allied = pairs.Count(p => dip.HasAlliance(p.Big, p.Other));
+                var before = new List<long>(); TensionDigest(dip, before);
+                long p0 = dip.ParallelPairCount;
+                var table = new List<long>();
+                using (new Diplomacy.ProjectionStep(dip))
+                {
+                    if (how == 0) allM.Invoke(dip, [bigs, ps, at, border, atWar, c]);
+                    else if (how == 1)
+                    {
+                        foreach (var (big, o, threat, bw) in pairs)
+                        {
+                            double r = dip.ThreatReach(big, o, bw, c);
+                            if (r > 0) dip.AddTension(big, o, c.ThreatTensionPerMonth * threat * r, TensionReason.Threat);
+                        }
+                    }
+                    else
+                    {
+                        int m = pairs.Count;
+                        var reach = new double[m]; var proj = new double[m]; var fresh = new bool[m];
+                        System.Threading.Tasks.Parallel.For(0, m, k =>
+                        {
+                            var (big, o, _, bw) = pairs[k];
+                            if (dip.HasAlliance(big, o)) return;
+                            double pv = dip.ProjectionPeek(big, o, c, out bool stored);
+                            proj[k] = pv; fresh[k] = !stored;
+                            reach[k] = (double)reachOfM.Invoke(dip, [big, o, bw + pv, c])!;
+                        });
+                        for (int k = 0; k < m; k++)
+                        {
+                            var (big, o, threat, _) = pairs[k];
+                            if (fresh[k]) dip.ProjectionStore(big, o, proj[k]);
+                            if (reach[k] > 0) dip.AddTension(big, o, c.ThreatTensionPerMonth * threat * reach[k], TensionReason.Threat);
+                        }
+                    }
+                    foreach (var (k, v) in (Dictionary<long, double>)projF.GetValue(dip)!) { table.Add(k); table.Add(BitConverter.DoubleToInt64Bits(v)); }
+                }
+                var after = new List<long>(); TensionDigest(dip, after);
+                int changed = Math.Abs(after.Count - before.Count);
+                for (int i = 0; i < Math.Min(before.Count, after.Count); i++) if (before[i] != after[i]) changed++;
+                return (table, after, dip.ParallelPairCount - p0, changed, pairs.Count, allied);
+            }
+            finally { Diplomacy.PairMode = mode0; }
+        }
+
+        var seq = Do(0, 1);
+        var old = Do(1, 2);
+        Assert.True(seq.Pairs >= 300 && seq.Allied >= 1, $"前提が崩れた：組 {seq.Pairs}（300 未満）か同盟の組 {seq.Allied}（1 未満）");
+        Assert.True(seq.Table.Count / 2 >= 100 && seq.Changed >= 10, $"前提が崩れた：表の鍵 {seq.Table.Count / 2}（100 未満）・緊張の動いた値 {seq.Changed}（10 未満）");
+        Assert.True(seq.Table.SequenceEqual(old.Table) && seq.Ten.SequenceEqual(old.Ten), "試験の中の参照どうし（逐次と旧の組の単位）が違う");
+        foreach (int mode in Enumerable.Range(0, 4))
+        {
+            var b = Do(mode, 0);
+            Assert.True(seq.Table.SequenceEqual(b.Table), $"口 {mode}：歩の投射の表の鍵と値の並びが逐次の参照と違う（{seq.Table.Count / 2} と {b.Table.Count / 2} 鍵）");
+            Assert.True(seq.Ten.SequenceEqual(b.Ten), $"口 {mode}：緊張の表と内訳（並びを含む）が逐次の参照と違う");
+            Assert.True(old.Table.SequenceEqual(b.Table) && old.Ten.SequenceEqual(b.Ten), $"口 {mode}：旧の組の単位と違う");
+            if (mode is 1 or 2) Assert.True(b.Par >= 1, $"前提が崩れた：口 {mode} で並列の道を通らない");
+            else Assert.Equal(0, b.Par);
+        }
     }
 }
