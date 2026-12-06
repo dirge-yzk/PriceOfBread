@@ -134,7 +134,7 @@ public class InstrumentHookClosureTests
     }
 
     // 組＝共有する状態を持つ file の束（束ごとに 1 つの bool）。表の名は書く表（Open の鍵）。
-    private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose"];
+    private static readonly HashSet<string> NoOutputInThisRun = ["BuyShadow/Nationgood", "BuyShadow/Recipeout", "BuyShadow/Tradeskip", "BuyShadow/Sellr", "Cede/Impose", "Arrears"];   // (1668) c199rp Arrears を足した：州の物価の乗数を消した木では、この盤面の 10 四半期で滞納が種 1791〜1796 のどれでも出ない（measurements/m1668_20261206/seed_probe.txt）＝前提が軌道で崩れた。表が出るようになれば下の Assert が赤で名簿から外させる。arrears_s の行の算術は ArrearsOnePredicateTests.T6・選ばない時の入口は CoupRndArrearsEntriesBuildNothingWhenTheirTableIsNotSelected が見る
 
     [Theory]
         [InlineData("Basisx/Landsale", "landsale_s")]   // 束の中の 1 file だけを選ぶ（共有する状態を持つ組）

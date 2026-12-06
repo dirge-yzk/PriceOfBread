@@ -59,7 +59,7 @@ public class DetMathTests
     {
         var hits = Hits(OsMath, skipDetMath: true, out int files, out int det);
         Assert.True(files >= 150, $"走査したファイル {files}（150 以上のはず）");
-        Assert.True(det >= 148, $"DetMath の呼び {det}（置き換えた 148 以上のはず）");
+        Assert.True(det >= 147, $"DetMath の呼び {det}（置き換えた 148 から (1668) c199rp が州の物価の乗数の DetMath.Pow を 1 本消した 147 以上のはず）");
         Assert.True(hits.Count == 0, $"OS の数学の関数の呼びが {hits.Count} 件（DetMath へ）：{string.Join(" ", hits.Take(20))}");
     }
 

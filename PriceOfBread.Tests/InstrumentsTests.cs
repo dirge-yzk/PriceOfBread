@@ -1944,7 +1944,7 @@ public class InstrumentsTests
             double limit;
             try
             {
-                var sim = Make(seed: 1790UL, noLandData: true);   // (1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
+                var sim = Make(seed: 1793UL, noLandData: true);   // (1668) c199rp ㊴ 種の選び直し 1790→1793：州の物価の乗数を消した木では種 1790〜1792 の英の比が限界 0.60 の上だけ（measurements/m1668_20261206/seed_probe.txt）。(1610) c185s2 ㊴ 種の選び直し 1789→1790（表の名の印 s1789 はそのまま）：前提〈英の利払い÷歳入が限界の両側を動く〉は軌道に依る＝S2a のデータの木の種 1789 は下へ抜けない・種 1790 は基線の木とデータの木の両方で緑（measurements/m1610_20261204/seed_probe.txt）。★(914) 英の限界の縁の反転の対照は土地の持ち分のデータ無しの盤面で組んである
                 Assert.Equal("イギリス", Instruments.NameOf(sim.Nations[2].World));   // (976) B9 名指しの添字が英を指す前提
                 sim.Nations[2].World.Coef.MaxInterestShareOfRevenue = new Share(LimitUnderTest);   // 英の限界を 0.60 に動かす（国ごと別インスタンス）＝英の利払い÷歳入はこの盤面で 0.35〜1.0 を動く＝限界の両側の月と反転が実際に現れる（0.67 よりは下＝仏の線 ≦ 限界 の不変条件を保つ）
                 limit = sim.Nations[2].World.Coef.MaxInterestShareOfRevenue.Value;

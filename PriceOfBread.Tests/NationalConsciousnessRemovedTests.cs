@@ -117,6 +117,6 @@ public class NationalConsciousnessRemovedTests
 
     // 期待値＝木 93fc4a967（基線 m1191・重み 0）でこの盤面を実行した値（2026-11-18・measurements/m1193_20261118/t2_gold.txt）。
     private const string T2SecExpected = "0.43653960212565335,0.4366673260827292,0.43681439167134006,0.4358806031177654";
-    private const string T2SoldiersExpected = "208.557449925863";
+    private const string T2SoldiersExpected = "208.56360584780404";   // (1668) c199rp 州の物価の乗数を消して仏英 1 四半期の軌道が動いた＝値の番人の写し（★(764)・旧 208.557449925863）
     private const string T2RevExpected = "0.4,6099.290000000001,9148.935000000001,4";
 }
