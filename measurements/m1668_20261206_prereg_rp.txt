@@ -119,3 +119,16 @@ P1：腕 ＜0.001（狙い・外れたら採らない）。
 フルスイートは前半では回さない（後半の担当が反証役の指摘を直した後に 1 回）。線は ident と腕 B を回さない。
 重なり（㉞）：c199ce（Diplomacy.cs・p04・InstrumentsWexit）・c199dt（Diplomacy.cs・p08・MultiNationSim.cs・DiplomacyParallelTests ほか）・c199sr（Coefficients.cs・Politics.cs・SelfPlay.cs ほか）と持ち物は重ならない。
   共有は RetiredNameRosterTests.cs（足すだけ）・docs/機能の台帳.md（S06-10・S06-11 の行だけ）・WriterRatchetTests.cs（触らない予言）。
+
+== 15. 腕の前の反証役の点検への応え（後半・2026-12-06・フルスイートの前・結果を見る前）==
+反証役の指摘は 4 件で、全て低。高と中は無い。形と門の数は変えない。
+(低1) P1 は作りの上で自明（r.PriceLevel の書き手は 1 か所で World.PriceLevel を写す）。
+  応え：門の形は変えない。合流の記録では P1 の OK を〈削除が入った確かめ〉と書き、〈効きが出た〉とは書かない。
+  §0 の主張〈州の値段の差は州の需給（MarketFlow）だけが作る〉に当たるのは R2（主食の値段の州の間の幅）。R2 の中央値が 1.02 以下（州の差がほぼ消えた）なら記録の先頭に置く（記録・門ではない）。
+(低2) コミットした paper_n1.txt は古い版の台本の出力だった（末の行が shareSpread=nan -> NG）。
+  応え：今の台本で出し直した（末の行は〈読めない（cearn_s が無い）〉）。改行も LF にそろえた。判定のブロックは §7 のまま。
+(低3) Region.PriceLevel は World.PriceLevel を写すだけの欄になった（国の境が動いた日は次の StepDay まで前の持ち主の値が残る）。
+  応え：読み手が約 13 あるので、この線では残す（新しい状態ではない）。読み手を World.PriceLevel（州の持ち主の国）へ寄せて欄を消す件を、A058 の後の線の候補として申し送りに名指しする。
+  docs/ゲーム概要と実装機能.md:1145 の係数 3 本の名と scripts/instruments/c161pc0/mut.py:26 は持ち物の外＝合流で直すか記録のまま。
+(低4) μ2 で IvfInitialValuesTests の賃金の割増は緑（盤面の所得が全て 1.0）。
+  応え：μ2 は PopScanTests の 2 本で赤なので機構の番人は欠けていない。記録のまま。盤面に所得の差をつける直しは後の線の候補。

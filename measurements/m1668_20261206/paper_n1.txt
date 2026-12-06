@@ -16,4 +16,4 @@ SUM	R1 wageRatioMed=nan	wageRatioP90=nan	n=0
 SUM	R2 staplePxSpreadMed=nan	P90=nan	n=0
 SUM	R3 jump100=0
 SUM	R4 stapleBeatOwn=0	stapleRows=0	share=nan
-TARGET P1 (基線を腕と見なした旗 0 の確かめ) shareSpread=nan -> NG（旗 0 で落ちる）
+TARGET P1 (基線を腕と見なした旗 0 の確かめ) shareSpread=nan -> 読めない（cearn_s が無い）
