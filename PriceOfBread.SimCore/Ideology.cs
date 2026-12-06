@@ -25,7 +25,7 @@ public static class Ideologies
         if (!(privLoss >= 0 && privLoss <= 1)) privLoss = 0;
         var (dCoord, dLawGap) = FactionSnapshot.MembershipContext(w);
         int dSeen = 0;
-        var split = w.Coef.NationalismFromDispersion > 0 && CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
+        var split = CultureSplit.TryGetValue(w, out var sp) ? sp : null;   // 表が無い（四半期の末の締めの外）＝f＝0＝今の式
         Region? splitRegion = null; double fCult = 0;
         foreach (var (rg, p) in w.AllPopsWithRegion())
         {
@@ -78,12 +78,10 @@ public static class Ideologies
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Dictionary<string, double>> CultureSplit = new();
 
     /// <summary>f(X)＝1−M_X÷W_X。W_X＝世界の文化 X の人口（州の札・POP の大きさの和）。M_X＝X の人口が最大の 1 国の X の人口（主の文化を問わない＝1 国だけが持つ文化は f＝0）。
-    /// 札が空の州と人口 0 の州は数えない（表に無い札＝f＝0）。どの国の旗も 0 なら何もしない（false）。</summary>
+    /// 札が空の州と人口 0 の州は数えない（表に無い札＝f＝0）。世界が空なら何もしない（false）。</summary>
     internal static bool BuildCultureSplit(IReadOnlyList<World> worlds)
     {
-        bool any = false;
-        foreach (var w in worlds) if (w.Coef.NationalismFromDispersion > 0) { any = true; break; }
-        if (!any) return false;
+        if (worlds.Count == 0) return false;
         var total = new Dictionary<string, double>();
         var largest = new Dictionary<string, double>();
         var own = new Dictionary<string, double>();
