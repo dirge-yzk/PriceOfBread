@@ -1345,6 +1345,7 @@ public class DiscoveryScoreTests
         // (1673) 平滑化した値段の始め方（旗 DiscoveryPriceInitFromCost）は焼き込んだ。この盤面は SiteMarket が平滑化した値段を掘る費用に直に置く＝始め方に依らない。
         var sim = Board();
         var (w, r, p) = Site(sim, "ルイジアナの硫黄");
+        w.DiscoveryPrice = (double[])Discovery.InstantRealPrices(w).Clone();   // (1673) 旧の始め方（平滑化した値段＝最初の観測そのもの）の盤面を今の既定の上に置く＝全ての財の平滑化した値段を瞬間の値段に揃える（判定の主張の行は変えない）
         var c = w.Coef; int g = Catalog.Sites[p.SiteRow].Good;
         foreach (var q in r.Pops) q.CoreEthnicShare = new Share(1);
         var b = SiteParts(w, r, p);
