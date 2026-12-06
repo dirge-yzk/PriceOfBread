@@ -1482,7 +1482,7 @@ public static partial class Instruments
     /// </summary>
     internal static void PriceStep(World w, double gdp, double ratio, double cyclical, double pFiat, double fiatP, bool early)
     {
-        var st = S(w);
+        var st = S(w); ArmsPriceSeen(w);   // (1672) c200pl armsfill の写しのために締めの前の州の物価を覚える
         if (!early) BsBiasRead(w, gdp);   // T0a：為替の偏りの再計算（読むだけ）
         {   // 読むだけ（早い呼び〔趨勢の基準を取るだけ〕は数えない）。〔履歴 Instruments.cs#231〕
             bool wm = w.WarmupFrozen; int pc = wm ? st.PcWarmN++ : st.PcGameN++;
