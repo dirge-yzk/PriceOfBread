@@ -1,0 +1,40 @@
+HEAD 11ccb1365 2026-12-06 04:09:58
+  復元対象のプロジェクトを決定しています...
+  D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj を復元しました (109 ミリ秒)。
+  D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj を復元しました (1.11 秒)。
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\BilateralMarket.cs(1049,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\EconomyStep.cs(1443,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Instruments\Instruments.cs(2239,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.SimCore\Politics.cs(651,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\wt_m1653\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c195m_work\scan_art\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\ConservationTests.cs(268,48): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\ClearingScopeTests.cs(361,22): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\ClearingScopeTests.cs(366,25): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\ConservationTests.cs(965,113): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\UnitTypeTests.cs(358,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\UnitTypeTests.cs(358,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\UnitTypeTests.cs(359,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\UnitTypeTests.cs(359,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\PopulationInstrumentTests.cs(254,79): warning CS0219: 変数 'vNeg' は割り当てられていますが、その値は使用されていません [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\ReformPathTests.cs(289,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\ReformPathTests.cs(425,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\StartWarmupTests.cs(174,16): warning CS8321: ローカル関数 'R' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\DependencyCycleTests.cs(99,23): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\EventRecordTests.cs(289,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\EventRecordTests.cs(301,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\EventRecordTests.cs(305,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\wt_m1653\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\wt_m1653\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c195m_work\scan_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c195m_work\scan_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+
+成功!   -失敗:     0、合格:   286、スキップ:     0、合計:   286、期間: 3 m 48 s - PriceOfBread.Tests.dll (net10.0)
+rc=0 2026-12-06 04:14:15

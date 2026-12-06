@@ -348,6 +348,6 @@ public static class Territory
     {
         int id = 1; foreach (var q in to.Regions) if (q.Id >= id) id = q.Id + 1;
         r.Id = id;
-        to.Regions.Add(r);
+        to.Regions.Add(r); if (to.Coef.DiscoveredFollowsOwner > 0) r.Discovered = to.Discovered;   // (1654) c196dr 州の解禁の表を受け手の国の配列へ（割譲・返還・植民の全ての口・参照で写さない）
     }
 }

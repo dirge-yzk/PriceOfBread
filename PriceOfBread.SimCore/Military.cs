@@ -46,10 +46,10 @@ public static class Military
         return s > 0 ? (s < 1 ? s : 1.0) : 0;
     }
 
-    public static double EstablishmentOf(World w, Coefficients c, out double natManpower) => EstablishmentOf(w, c, out natManpower, null);
+    public static double EstablishmentOf(World w, Coefficients c, out double natManpower) => EstablishmentOf(w, c, out natManpower, null, out _);
 
     /// <summary>(1575) S10-050 <paramref name="manByRegion"/>＝州ごとの兵役の母数（w.Regions の並び・ここで 1 回数えて書く・null＝書かない）。</summary>
-    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion)
+    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit)
     {
         natManpower = 0;
         double poolEarn = 0, poolSize = 0;
@@ -71,7 +71,7 @@ public static class Military
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
             if (c.MilitaryGoods[b] < Catalog.RefPrices.Length) equip += c.MilitaryUpkeepScale * c.MilitaryRates[b] * Catalog.RefPrices[c.MilitaryGoods[b]];
         double perSoldier = wage * c.SoldierPayMult + equip * w.CostPriceLevel;
-        double econLimit = perSoldier > 1e-9 ? EnvelopeOf(w, c) / perSoldier : 0;
+        econLimit = perSoldier > 1e-9 ? EnvelopeOf(w, c) / perSoldier : 0;   // (1658) c197rc out＝戦時の徴募の目標の器（WarSeat）
         double seats = Math.Min(econLimit, manLimit);
         return seats > 0 ? seats : 0;
     }
@@ -130,12 +130,12 @@ public static class Military
         }
         if (atWar && w.Mobilized) conscriptFrac = Math.Max(conscriptFrac, c.MobilizationConscriptFrac.Value);
         var manR = new double[w.Regions.Count];   // (1575) S10-050 州ごとの兵役の母数を 1 回数え、配り直しと徴募が使う（配り直しで兵が動いた後も頭の値）
-        double seatsNat = EstablishmentOf(w, c, out double natManpower, manR);
+        double seatsNat = EstablishmentOf(w, c, out double natManpower, manR, out double econNat);
         bool lawConscripts = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double soldiersBefore = lawConscripts ? w.SoldierSizeK() : 0;
         if (c.SoldierToVacantSeat > 0)   // (1271) 旗：徴募の前に、席を超える州の兵を空席の州へ（NaN は旧の形へ倒れる）
             MoveToVacantSeats(w, c, seatsNat, natManpower,
-                atWar && lawConscripts ? conscriptFrac * (w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0) : double.NaN, manR);
+                atWar && lawConscripts ? conscriptFrac * (w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0) : double.NaN, manR, econNat);
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             if (!lawConscripts) continue;   // (1589) S10-051 徴兵の法が無い国は POP の走査へ入らない（走査は局所の値だけを作る）
@@ -156,7 +156,7 @@ public static class Military
             double desired = seats, rate = c.SoldierMigrationRatePerMonth.Value;
             bool wartimeConscript = atWar;
             double lawFrac = w.ConscriptionLaw == ConscriptionLaw.Universal ? c.UniversalConscriptionFactor : 1.0;
-            if (wartimeConscript) { desired = Math.Max(desired, conscriptFrac * lawFrac * manpower); rate = c.ConscriptionRatePerMonth.Value; }
+            if (wartimeConscript) { desired = WarSeat(desired, conscriptFrac * lawFrac * manpower, natManpower > 1e-9 ? econNat * (manpower / natManpower) : 0, c); rate = c.ConscriptionRatePerMonth.Value; }   // (1658) c197rc 目標＝WarSeat
             double delta = rate * (desired - soldier.Size);
             if (!(delta > 0)) continue;
             DrawFromPool(soldier, poolA, poolB, delta, c, wartimeConscript, DraftAgeHi(w), w, r);
@@ -175,7 +175,7 @@ public static class Military
     /// 席＝下の徴募のループの目標と同じ式（平時＝国の定員×州の兵役の母数の比・徴兵の法がある国の戦時＝その値と warFrac×母数の大きい方）。
     /// 移す総量＝min(率×Σ超過, Σ空席)＝兵の総数は保存（移すだけ）。お金・年齢・思想は MoveCohort（Pop.Blend）のまま・熟練は国の値（ArmySkill）で動かない。
     /// 徴兵の法に依らない（駐屯の配置は徴募の法と別）・戦時も同じ式。移し元と移し先の組は州の順の北西隅の規則（組の数は州の数−1 以下）。</summary>
-    internal static void MoveToVacantSeats(World w, Coefficients c, double seatsNat, double natManpower, double warFrac, double[]? manByRegion = null)
+    internal static void MoveToVacantSeats(World w, Coefficients c, double seatsNat, double natManpower, double warFrac, double[]? manByRegion = null, double econNat = double.PositiveInfinity)
     {
         if (!(natManpower > 1e-9)) return;
         int n = w.Regions.Count;
@@ -189,7 +189,7 @@ public static class Military
             if (s is null) continue;
             double manpower = manByRegion is not null && i < manByRegion.Length ? manByRegion[i] : RegionManpower(r, c);   // (1575) S10-050 頭で数えた値
             double seat = seatsNat * (manpower / natManpower);
-            if (warFrac > 0) seat = Math.Max(seat, warFrac * manpower);
+            if (warFrac > 0) seat = WarSeat(seat, warFrac * manpower, econNat * (manpower / natManpower), c);   // (1658) c197rc 徴募と同じ口
             double g = seat - s.Size;
             if (!double.IsFinite(g)) continue;
             pops[i] = s; gap[i] = g;
@@ -286,4 +286,16 @@ public static class Military
     internal static readonly double WorkingMenStdShare = Pop.StdShare(16, 60, 0);
 
     internal static double PeaceCapShareOfPop(Coefficients c) => c.MaxSoldierFraction.Value * WorkingMenStdShare;
+
+    /// <summary>(1658) c197rc 戦時の徴募の州の目標（Step の徴募のループと MoveToVacantSeats の州の席が読む 1 本）。旗 ConscriptTargetByEnvelope＞0：max(席, min(器, 割合の項))＝割合×法の倍率×母数を、
+    /// 器（EnvelopeOf÷1 人の費用＝EstablishmentOf の経済の側・州の母数の比で按分）で押さえる＝給与と装備を払える数まで。旗 0：max(席, 割合の項)（今の道）。
+    /// 比べは〈器＜割合の項〉の形＝器が NaN か +∞（試験が器を渡さない呼び）なら割合の項（今の道）へ倒れる。事前登録 measurements/m1658_20261206_prereg_rc.txt [4]。</summary>
+    internal static double WarSeat(double seat, double warMan, double econ, Coefficients c)
+    {
+        if (!(c.ConscriptTargetByEnvelope > 0)) return Math.Max(seat, warMan);
+        return Math.Max(seat, econ < warMan ? econ : warMan);
+    }
+
+    /// <summary>(1658) c197rc 4 引数の内部の口（器を受け取らない呼び手＝試験）。本体は 5 引数（器 econLimit を out で返す）。</summary>
+    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion) => EstablishmentOf(w, c, out natManpower, manByRegion, out _);
 }

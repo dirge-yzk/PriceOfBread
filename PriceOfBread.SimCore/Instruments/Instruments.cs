@@ -1626,7 +1626,7 @@ public static partial class Instruments
             ScalarsFold(sk, seed, w, q, picked, yearEnd);   // ScalarsFold〔履歴 Instruments.cs#258〕
             CrownFold(sim, seed, w, q);                     // CrownFold〔履歴 Instruments.cs#259〕
             CenterFold(sim, seed, w, q);                    // CenterFold〔履歴 Instruments.cs#260〕
-            ArmsFold(sim, seed, w, q, picked);              // ArmsFold〔履歴 Instruments.cs#261〕
+            ArmsFold(sim, seed, w, q, picked); EquipDenFold(sim, seed, w, q); ConscriptTgtFold(sim, seed, w, q);   // (1658) c197rc conscripttgt_s・ArmsFold〔履歴 Instruments.cs#261〕
             CoupFold(sk, seed, w, st, q);   // CoupFold〔履歴 Instruments.cs#265〕
             AnchorFold(sk, seed, w, q, picked, yearEnd);    // AnchorFold〔履歴 Instruments.cs#266〕
             CapFold(sk, seed, w, st, q, picked, yearEnd);   // CapFold〔履歴 Instruments.cs#267〕
@@ -1720,8 +1720,8 @@ public static partial class Instruments
         CpTable(sk, sim.Diplomacy);   // CpTable〔履歴 Instruments.cs#330〕
         WexitTable(sk, sim.Diplomacy);   // wexit_s（段 2 の器の計器）
         ImpTable(sk, sim.Diplomacy);   // ImpTable〔履歴 Instruments.cs#332〕
-        DepTable(sk, sim.Diplomacy);   // DepTable〔履歴 Instruments.cs#333〕
-        CanalTable(sk, sim);
+        DepTable(sk, sim.Diplomacy); PeaceVaTable(sk, sim.Diplomacy);   // DepTable〔履歴 Instruments.cs#333〕
+        CanalTable(sk, sim); DiscStaleTable(sk, sim);   // (1654) c196dr discstale_s
         SpendTable(sk);   // SpendTable〔履歴 Instruments.cs#334〕
         BurScanTable(sk, sim);   // BurScanTable〔履歴 Instruments.cs#336〕
         TransportClose(sk, sim);   // TransportClose〔履歴 Instruments.cs#337〕
@@ -1758,7 +1758,7 @@ public static partial class Instruments
         UnifClose(sim);        // UnifClose（(1230)）
         CrownClose(sim);   // CrownClose〔履歴 Instruments.cs#350〕
         CenterClose(sim);  // CenterClose〔履歴 Instruments.cs#351〕
-        ArmsClose(sim);    // ArmsClose〔履歴 Instruments.cs#352〕
+        ArmsClose(sim); EquipDenClose(sim); ConscriptTgtClose(sim);   // (1658) c197rc・ArmsClose〔履歴 Instruments.cs#352〕
         WarClose(sim);   // CwClose〔履歴 Instruments.cs#353〕
         LandsaleClose(sim);   // LandsaleClose〔履歴 Instruments.cs#354〕
         LandshareClose(sim);   // LandshareClose〔履歴 Instruments.cs#355〕

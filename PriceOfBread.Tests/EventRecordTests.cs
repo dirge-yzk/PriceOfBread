@@ -77,7 +77,7 @@ public class EventRecordTests
                 foreach (double s in new[] { d1, d2 })
                     C(EventForm.WhitePeace, [a, b], [s], $"{Y} {A.Name}と{B.Name}が白紙で講和した");
                 C(EventForm.IndependenceWon, [a, b], [], $"{Y} {A.Name}の独立が確定（{B.Name}が分離戦に敗北）");
-                C(EventForm.RevolutionWon, [a, b], [], $"{Y} {B.Name}の内戦は{A.Name}の勝利に終わった（革命の成就）");
+                C(EventForm.RevolutionWon, [a, b], [], $"{Y} {B.Name}の内戦は{A.Name}の勝利に終わった（革命の成就・政体の交代）");
                 C(EventForm.CivilWarCrushed, [a, b], [], $"{Y} {B.Name}が内戦を鎮め、{A.Name}を再併合した");
                 foreach (var captNames in new[] { new List<string>(), new List<string> { "甲", "乙" } })
                 {

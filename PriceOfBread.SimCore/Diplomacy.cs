@@ -813,7 +813,7 @@ public sealed class Diplomacy
     private void StepCore(Coefficients c, int month)
     {
         Cost[CostLedger.DiploPowerMonths] += Powers.Count;   // 計算量の台帳（診断）：外交の月の歩は国×月に比例
-        if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
+        if (Instruments.On) { Instruments.CpMonth(this, month, _year); Instruments.WarPairSample(this, c, month, endOfQuarter: false); Instruments.PvMonth(this, month); }   // WarPairSample〔履歴 Diplomacy.cs#114〕
         // opening〔履歴 Diplomacy.cs#115〕
         long lapD = StageTimer.Begin();   // (1391) 速さの計器（POB_TIME 閉＝何もしない）
         bool opening = true;   // opening〔履歴 Diplomacy.cs#116〕
@@ -953,7 +953,7 @@ public sealed class Diplomacy
     private void ThreatTension(Coefficients c)
     {
         if (!ThreatAverages(c, out double avgG, out double avgC, out double avgM)) return;
-        List<Power>? ps = null; double[]? border = null; Dictionary<Power, int>? at = null; HashSet<long>? atWar = null;   // 国境の表は脅威を持つ国が1つでもあれば1回だけ（ArmyShape.Borders＝理想の軍隊の形と同じ1本）
+        List<Power>? ps = null; double[]? border = null; Dictionary<Power, int>? at = null; HashSet<long>? atWar = null; List<(Power Big, double Threat, int Bi)>? bigs = null;   // 国境の表は脅威を持つ国が1つでもあれば1回だけ（ArmyShape.Borders＝理想の軍隊の形と同じ1本）
         foreach (var big in Powers)
             if (big.Nation is not null)
             {
@@ -971,25 +971,25 @@ public sealed class Diplomacy
                 }
                 int bi = at![big], n = ps!.Count;
                 Cost[CostLedger.ThreatReachPairs] += n - 1;   // 計算量の台帳（診断）：脅威の届き方は脅威を持つ国×国（自国を除く・交戦中の組も数える＝上限）
-                foreach (var other in Powers)
-                    if (other.Nation is not null && other != big && !atWar!.Contains(Key(big, other)))
-                    {
-                        double reach = ThreatReach(big, other, border[bi * n + at[other]], c);
-                        if (reach > 0) AddTension(big, other, c.ThreatTensionPerMonth * threat * reach, TensionReason.Threat);
-                    }
+                // (1655) 組の段（届き方＝ThreatReach と同じ式）は、脅威を持つ国を全て並べた後にクラスの末の ThreatReachAll で回す＝届き方を組ごとに並列で配列へ求め、
+                //   歩の Projection の表へ書くのと緊張へ足すのは今の組の順（脅威を持つ国の順×Powers の順）で 1 本の糸。
+                //   脅威の値・国境の表・交戦の組・届き方は緊張を読まない＝緊張へ足す前に全て求めても同じ値。
+                //   行の数は旧の組のループと同じ（この行より後の [CallerLineNumber] の鍵を動かさない）。
+                (bigs ??= []).Add((big, threat, bi));
             }
+        if (bigs is not null) ThreatReachAll(bigs, ps!, at!, border!, atWar!, c);
     }
 
     /// <summary>
     /// 合わせて、同盟国は計上しないというギミックもあると良いか。〔履歴 Diplomacy.cs#132〕
     /// </summary>
     internal double ThreatReach(Power big, Power other, double borderWeight, Coefficients c)   // internal＝番人テスト用（InternalsVisibleTo）
+        => HasAlliance(big, other) ? 0 : ThreatReachOf(big, other, borderWeight + Projection(big, other, c), c);
+    /// <summary>(1655) 届き方の式の 1 本（<see cref="ThreatReach"/> と組の段 <see cref="ThreatReachAll"/>）。r＝国境の重み＋投射。</summary>
+    private double ThreatReachOf(Power big, Power other, double r, Coefficients c)
     {
-        if (HasAlliance(big, other)) return 0;
-        double r = borderWeight + Projection(big, other, c);
         double w = r > 0 ? r / (1.0 + r) : 0;
-        if (IsDependentOf(big, other) || IsDependentOf(other, big)) w *= 1.0 - c.AllyAttentionDiscount;
-        return w;
+        return IsDependentOf(big, other) || IsDependentOf(other, big) ? w * (1.0 - c.AllyAttentionDiscount) : w;
     }
 
     // 覇権の脅威超過＝経済規模(GDP)＋植民地帝国＋**軍事**の平均超過分（従属込み）。〔履歴 Diplomacy.cs#133〕
@@ -2004,7 +2004,7 @@ public sealed class Diplomacy
     internal bool Subjugate(Power great, Power target, Coefficients c)
     {
         double force = ColonizeForce(great, target, c);   // 到達できねば屈服させられない（距離・制海権＝共通式。〔履歴 Diplomacy.cs#214〕
-        bool submit = force >= SubmitLine(target, c);
+        bool submit = force >= SubmitLine(target, c); Instruments.PvSubjugate(this, c, great, target, submit);
         RaiseColonizeTension(great, target, c);   // 他の列強との緊張↑（勢力圏争い・屈服でも開戦でも）
         if (submit)
         {
@@ -2603,7 +2603,7 @@ public sealed class Diplomacy
             OutcomeShocks(c, cwParent!.Nation, rebelWon ? null : cwRebel.Nation, absScore);
             return;
         }
-        double sa = Math.Abs(s);
+        double sa = Math.Abs(s); Instruments.PvPeaceBegin(this, c, war, winner, loser, cg, absScore);
         double saPay = cg is null ? sa : cg.Sa * cgShare;   // saPay〔履歴 Diplomacy.cs#286〕
         // 会議度＝傍観する非交戦の列強数 × 勝者の覇権度（ThreatScore）。〔履歴 Diplomacy.cs#287〕
         double repCut = 0.0;
@@ -2738,7 +2738,7 @@ public sealed class Diplomacy
             World.Transfer((lw, null), (ww, null, null), rep, TreasuryCat.WarCost);
             Fiscal.BookForeignDebt(null, new MoneyStock(repBase - rep), lw, ww);
         }
-        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
+        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; Instruments.PvRep(this, loser, rep, captured); }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
         Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, rep, captured, string.Join("・", captNames));   // Add〔履歴 Diplomacy.cs#310〕
 
         // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
@@ -2773,7 +2773,7 @@ public sealed class Diplomacy
                     handled = true;
                 }
                 else if (crushing && !ratifyRefused && Suzerain(loser) is null && dw.Regions.Count > 0)
-                {   bool vAcc = VassalAcceptByForce(winner, loser, c);   // (1642) 属国にする受け入れ＝侵略の屈服と同じ力の比（割譲の前の盤面で 1 回）
+                {   bool vAcc = VassalAcceptByForce(winner, loser, c); Instruments.PvAcc(this, loser, vAcc);   // (1642) 属国にする受け入れ＝侵略の屈服と同じ力の比（割譲の前の盤面で 1 回）
                     if (GovCost(winner, loser, c) >= c.GovCostVassalThreshold)
                     {
                         ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: false);   // 必要な土地＝境界州を割譲し、核（首都）は残して属国化＝間接統治（異民族/異教は直接統治が高コスト）
@@ -2836,7 +2836,7 @@ public sealed class Diplomacy
                 }
                 // #15 復讐心（revanchism）：領土を奪われた国は恒久的な遺恨を抱く＝勝者への緊張を強く上げる（講和の後に再燃→失地回復戦＝仏1871→1914型）。〔履歴 Diplomacy.cs#324〕
                 if (ceded) _pendingRevanch = (winner, loser);
-                if (Instruments.On) CpCeded = ceded;   // Instruments〔履歴 Diplomacy.cs#325〕
+                if (Instruments.On) { CpCeded = ceded; Instruments.PvEnd(this, c, winner, loser, crushing); }   // Instruments〔履歴 Diplomacy.cs#325〕
             }
         }
     }
@@ -3332,4 +3332,72 @@ public sealed class Diplomacy
     /// ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)。旗 <see cref="Coefficients.VassalAcceptByForce"/> 0＝旧の道（力の比を読まない＝常に受け入れる）。</summary>
     internal bool VassalAcceptByForce(Power winner, Power target, Coefficients c)
         => !(c.VassalAcceptByForce > 0) || ColonizeForce(winner, target, c) >= SubmitLine(target, c);
+
+    // ---- (1655) 外交の国の組を読むだけの計算の配り方（締めの並列 A5）。行の番号を前へずらさないよう、クラスの末に置く ----
+
+    /// <summary>(1655) 国の組を読むだけの計算（脅威の届き方・軍の形の敵意と投射）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
+    /// 0＝組の順に逐次・1＝並列（既定）・2＝並べる順を逆にした並列・3＝逆の組の順に逐次（順に依るかの検査）。環境変数 POB_PARDIP（0・1・2・3）。</summary>
+    internal static int PairMode = System.Environment.GetEnvironmentVariable("POB_PARDIP") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
+    [System.NonSerialized] internal long ParallelPairCount;   // 並列の道を通った回数（試験の対照＝DiplomacyParallelTests が読む・外交ごと・セーブに載らない）
+
+    /// <summary>(1655) 並べてよいか：口が 1 か 2・日次の並列と同じ条件（POB_PAR≠0・!ConservationProbe・!TradeReachDiag.On）・
+    /// <see cref="Coefficients.ProjectionRuleMin"/>＞1（≦1 なら投射が他国の州の Rule を読む＝組の順の逐次へ落とす）。</summary>
+    private bool PairParallel(Coefficients c) => PairMode is 1 or 2 && MultiNationSim.ParallelDays && !Simulation.ConservationProbe && !TradeReachDiag.On && c.ProjectionRuleMin > 1.0;
+
+    /// <summary>(1655) 組の仕事 body(0..m−1) を口のとおりに回す。body は読むだけで、自分の番号の欄だけを書く（表・緊張・台帳・計器・ログへは書かない）。
+    /// <see cref="Coefficients.ProjectionRuleMin"/>≦1 なら口に関わらず組の順の逐次。</summary>
+    internal void ForEachPair(int m, Coefficients c, Action<int> body)
+    {
+        if (m <= 0) return;
+        if (PairParallel(c))
+        {
+            if (PairMode == 2) System.Threading.Tasks.Parallel.For(0, m, k => body(m - 1 - k));
+            else System.Threading.Tasks.Parallel.For(0, m, body);
+            ParallelPairCount++;
+        }
+        else if (PairMode == 3 && c.ProjectionRuleMin > 1.0) for (int k = m - 1; k >= 0; k--) body(k);
+        else for (int k = 0; k < m; k++) body(k);
+    }
+
+    /// <summary>(1655) <see cref="Projection"/> の読むだけの形：歩の表に鍵があればその値（stored＝true）・無ければ求める（表へは書かない）。並列の中から呼ぶ。</summary>
+    internal double ProjectionPeek(Power x, Power y, Coefficients c, out bool stored)
+    {
+        if (_projStep is { } pc && pc.TryGetValue(DirKey(x, y), out double pv)) { stored = true; return pv; }
+        stored = false;
+        return ProjectionCore(x, y, c);
+    }
+
+    /// <summary>(1655) 並列の後に 1 本の糸で、<see cref="Projection"/> が表へ書くのと同じ鍵・値を書く（歩の外＝表が null なら書かない）。</summary>
+    internal void ProjectionStore(Power x, Power y, double v)
+    {
+        if (_projStep is { } pc) pc[DirKey(x, y)] = v;
+    }
+
+    /// <summary>(1655) <see cref="ThreatTension"/> の組の段：組（脅威を持つ国の順×Powers の順・旧のループと同じ条件）の届き方を並列で配列へ求め、
+    /// 表に無かった投射を表へ書くのと緊張へ足すのは今の組の順で 1 本の糸。</summary>
+    private void ThreatReachAll(List<(Power Big, double Threat, int Bi)> bigs, List<Power> ps, Dictionary<Power, int> at, double[] border, HashSet<long> atWar, Coefficients c)
+    {
+        int n = ps.Count;
+        var pairs = new List<(Power Big, Power Other, double Threat, double Border)>();
+        foreach (var (big, threat, bi) in bigs)
+            foreach (var other in Powers)
+                if (other.Nation is not null && other != big && !atWar.Contains(Key(big, other)))
+                    pairs.Add((big, other, threat, border[bi * n + at[other]]));
+        int m = pairs.Count;
+        var reach = new double[m]; var proj = new double[m]; var fresh = new bool[m];
+        ForEachPair(m, c, k =>
+        {
+            var (big, other, _, bw) = pairs[k];
+            if (HasAlliance(big, other)) return;   // ThreatReach と同じ：同盟は 0・投射を引かない（表へ書かない）
+            double pv = ProjectionPeek(big, other, c, out bool stored);
+            proj[k] = pv; fresh[k] = !stored;
+            reach[k] = ThreatReachOf(big, other, bw + pv, c);
+        });
+        for (int k = 0; k < m; k++)
+        {
+            var (big, other, threat, _) = pairs[k];
+            if (fresh[k]) ProjectionStore(big, other, proj[k]);
+            if (reach[k] > 0) AddTension(big, other, c.ThreatTensionPerMonth * threat * reach[k], TensionReason.Threat);
+        }
+    }
 }

@@ -138,7 +138,7 @@ public static class EventForms
         (EventForm.CivilWarPartition, EventKind.Independence, "{Year} {Target}の内戦は膠着のまま終わり、{Actor}が残った（分断）"),
         (EventForm.WhitePeace, EventKind.Peace, "{Year} {Actor}と{Target}が白紙で講和した"),
         (EventForm.IndependenceWon, EventKind.Independence, "{Year} {Actor}の独立が確定（{Target}が分離戦に敗北）"),
-        (EventForm.RevolutionWon, EventKind.Regime, "{Year} {Target}の内戦は{Actor}の勝利に終わった（革命の成就）"),
+        (EventForm.RevolutionWon, EventKind.Regime, "{Year} {Target}の内戦は{Actor}の勝利に終わった（革命の成就・政体の交代）"),
         (EventForm.CivilWarCrushed, EventKind.Peace, "{Year} {Target}が内戦を鎮め、{Actor}を再併合した"),
         (EventForm.Victory, EventKind.Peace, "{Year} {Actor}が{Target}に勝利し、賠償{1:F0}を得た"),
         (EventForm.VictoryColonies, EventKind.Peace, "{Year} {Actor}が{Target}に勝利し、植民地{2}州（{3}）と賠償{1:F0}を得た"),

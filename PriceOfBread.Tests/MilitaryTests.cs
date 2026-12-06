@@ -37,6 +37,10 @@ public class MilitaryTests
     // ★対の番人（作者裁定2026-09-19 M1）：総動員は**既にある徴兵を深める**＝徴兵法≥選抜の国では Military.cs:128 の深さ（MobilizationConscriptFrac）が
     //   :191 の強制徴募に届き、兵数も遺恨も総動員なしより大きい。M1 は総動員を消したのではなく「法の上に乗る」ことを示す（この腕が無いと
     //   「総動員が何もしない」退化でも上の番人が緑になる＝ゲート緑≠機構が働いた）。
+    // (1658) c197rc 盤面の直し（作者 2026-11-19 の改め・事前登録 measurements/m1658_20261206_prereg_rc.txt [17][19]）：旗 ConscriptTargetByEnvelope 1 で
+    //   戦時の目標は器（給与と装備を払える数）で押さえられる。開幕の直後は歳入が無く器 0＝総動員でも兵が増えない盤面だった。
+    //   1 四半期を進めて器を立て、1 人の費用を下げて器が割合の項を押さえない盤面にした（深さの機構が見える盤面・前提の Assert で確かめる）。
+    //   器が小さい盤面の対の番人は ConscriptTargetByEnvelopeTests.T6（総動員でも器を超えない）。
     [Theory]
     [InlineData(ConscriptionLaw.Selective)]
     [InlineData(ConscriptionLaw.Universal)]
@@ -45,11 +49,16 @@ public class MilitaryTests
         (double Soldiers, double Militancy) Run(bool mobilized)
         {
             var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
+            sim.StepQuarter();   // (1658) 器を立てる（開幕の直後は歳入が無い＝器 0）
             var w = sim.Nations[0].World;
             w.ConscriptionLaw = law;
             w.Mobilized = mobilized;
+            w.Coef.SoldierPayMult = 1e-4; w.Coef.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない
             Assert.True(w.Coef.ConscriptGrievanceRate > 0, "前提が崩れた：徴兵遺恨の係数が0＝この番人は無意味");
             Assert.True(w.Coef.MobilizationConscriptFrac.Value > w.Coef.ConscriptionFraction.Value, "前提が崩れた：総動員の深さが通常戦時の深さを超えない＝この番人は無意味");
+            Military.EstablishmentOf(w, w.Coef, out double nat, null, out double econ);
+            double lawF = law == ConscriptionLaw.Universal ? w.Coef.UniversalConscriptionFactor : 1.0;
+            Assert.True(econ > w.Coef.MobilizationConscriptFrac.Value * lawF * nat * 1.01, $"前提が崩れた：器 {econ:G6} が総動員の割合の項 {w.Coef.MobilizationConscriptFrac.Value * lawF * nat:G6} を押さえる＝深さが見えない盤面");
             Military.Step(w, w.Coef, atWar: true);
             return (Soldiers(w), PoolMilitancy(w));
         }

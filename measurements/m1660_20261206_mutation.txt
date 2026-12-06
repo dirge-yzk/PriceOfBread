@@ -1,0 +1,22 @@
+== mu1_T1
+  失敗 PriceOfBread.Tests.TestplayTextTests.T1_空の名の工場が上回る文は新製法の名を持つ 
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Te
+== mu2_T2_runner1
+  失敗 PriceOfBread.Tests.TestplayTextTests.T2_Runnerの2か所は3節の書式 [21 ms]
+  失敗 PriceOfBread.Tests.TestplayTextTests.T1_空の名の工場が上回る文は新製法の名を持つ 
+失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Te
+== mu2b_T2_event
+  失敗 PriceOfBread.Tests.TestplayTextTests.T2_符号つきの書式は丸めて零の値に符号を付け�
+  失敗 PriceOfBread.Tests.TestplayTextTests.T2_符号つきの書式は丸めて零の値に符号を付け�
+  失敗 PriceOfBread.Tests.TestplayTextTests.T2_符号つきの書式は丸めて零の値に符号を付け�
+  失敗 PriceOfBread.Tests.TestplayTextTests.T2_符号つきの書式は丸めて零の値に符号を付け�
+失敗!   -失敗:     4、合格:     6、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Te
+== mu3_T3
+  失敗 PriceOfBread.Tests.TestplayTextTests.T3_侵略の拒否の理由の文は条件と合う [3 s]
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 4 s - PriceOfBread.Te
+== mu4_T4
+  失敗 PriceOfBread.Tests.TestplayTextTests.T4_革命の文は政体の交代 [1 ms]
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 4 s - PriceOfBread.Te
+
+注：mu2_T2_runner1 の T1 の赤は、直前の mu1 の SimCore の成果物が古い時刻で戻ったための持ち越し（その後 touch して全て作り直し）。T2 の Runner 走査の赤は本物。
+本数：Tests 3352→3362（+10＝Fact 4 と Theory 6）・FullLength 7 は不変。--list-tests は 3369（FullLength 7 を含む）。

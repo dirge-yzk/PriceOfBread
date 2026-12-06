@@ -2065,7 +2065,7 @@ public static class EconomyStep
                 if (LandMul(coef, gi) == 0.0) continue;   // continue〔履歴 EconomyStep.cs#305〕
                 // mul〔履歴 EconomyStep.cs#306〕
                 double mul = LandMul(coef, gi);
-                double want = region.MilitaryScale * milRates[b] * mul;   // afford前の必要量（★発見の解禁度を通した後＝未発見の装備は理想の軍隊に入らない）
+                double want = (coef.EquipFillPeaceNeed > 0 ? region.MilitaryScalePeace : region.MilitaryScale) * milRates[b] * mul;   // (1650) 旗 EquipFillPeaceNeed 1＝充足の重みと分母は平時の必要（戦時の倍率は武器庫の減りと買う量だけ）・afford前の必要量（★発見の解禁度を通した後＝未発見の装備は理想の軍隊に入らない）
                 equipWant += want;
                 double got = 0;
                 if (militaryDemand[gi] > 0)

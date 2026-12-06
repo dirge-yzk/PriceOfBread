@@ -1,0 +1,47 @@
+(1661) 合流（波197）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 48996e560（origin/main）。入れる線：恒等 c197tt 47571ae45 (1660)・恒等 c197ds 8df5b872c (1659)・挙動 c197rc 3abd1e91d (1658)。
+
+[1] merge の順と衝突
+- 予言 → tt → ds（＝腕 Z の木・rc を入れない）→ rc（＝⓪・M・S11・素の 5 種の木）。
+- 衝突 0（git merge-tree で 3 組とも衝突なしを確かめた）。触るファイルは重ならない：
+  tt＝Simulation.cs:1609・EventRecord.cs:139・:141・World.cs:1795・InstrumentsWar.cs（文字列）・PlayHarness.cs:373・:906・PlayFacts.cs:89・:97・EventRecordTests・WarInstrumentTests・TestplayTextTests（新）。
+  ds＝MultiNationSim.cs（発見の段の配り方）・InstrumentsDiscStale.cs（注 1 行）・DiscoveryParallelTests・DiscoveredFollowsOwnerTests・DiscStaleInstrumentTests・DiplomacyParallelTests。
+  rc＝Military.cs・p08・Instruments.cs・InstrumentsConscriptTgt.cs（新）・ConscriptTargetByEnvelopeTests（新）・MilitaryTests・WarExitFromCapacityTests・NationalConsciousnessRemovedTests・DormantIdentityTests・WriterRatchetTests:544・flag_life.tsv。
+- 消す名（★(773)）：ds が DiscStaleReaders・DiscStaleNations を消す＝tt と rc の枝は、この名を ds が変える元のファイルの中でだけ持ち、変えていない（git grep で確かめた）。tt と rc の消す名は 0。
+  記録：scripts/instruments/c194pd/mut.py の mu7 は消した行を置き換えの字に持つ＝この後は当たらない（過去の使い捨ての台本・直さない）。
+- App・Display は 3 本とも 0 行。Runner は tt の PlayHarness.cs:373・:906 と PlayFacts.cs:89・:97 だけ（作者のセッションの段 ⑥ が許した所）。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3583・tt +10・ds +1・rc +9＝合わせた木 3603（Tests 3372＋Tests.Ui 231）・腕 Z の木 3594（--tests-delta 11）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3603 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。時間 25〜40 分（tt の線は 39 分・rc 29.2 分・(1657) 31.3 分）。
+- 3 本とも線の木で緑。WriterRatchetTests の item 11 は rc の写し 5036276＝tt と ds は恒等なので合わせた木でも同じ値の予言（動いたら ★(749) の写しで名乗る＝軌道の件数の写しだけ）。
+- ⓪ が 29 分を超えたら 2 波続けての超え（(1657) 31.3 分）＝次の波から〈絞った試験を先・フルスイートを後〉へ戻す。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak・木＝予言＋tt＋ds）
+- 宣言：--tests-delta 11（tt +10〔事前登録 [4] の 9 は数え漏れ・報告で 10 に上書き〕・ds +1）・--saveleak --ng --stage2。tt [4]・ds [4] は他の宣言なし（--grown-ok・--added-tables・--cost-allow なし）。合流が足す宣言も無し。
+- 判定：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1657 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の全表 1442 本＝既知の揺れのほかバイト一致・NG 80 新 0 外 0。
+- tt の文の変更は出来事の記録の文だけ＝selfplay-batch と計器の表は出来事の文を書かない（反証役 v が確かめた）。WarReasons は文字列を番号へ引く＝war 系の表の値は同じ。
+- ds は旗 1（既定）で並列のまま・印の枝を消しただけ＝(1657) の 20 種で印の延べ 0。
+- 不一致なら台本の〈合流の腕の順〉② のとおり（M と S11 を捨てて、式や順を組み替えた恒等の線〔ds〕を外した木で 1 回だけ起こし直す）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・s11_tables 104 表＋conscripttgt_s＝105 表）・素の 5 種（E:）＝合わせた木（rc 旗 ConscriptTargetByEnvelope＝1）
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+- rc の事前登録 [8]・[18]〈[T18]：徴兵の法ありの bind の行のうち器を超えて兵が増えた行が 1% 以下・外れたら採らない〉の読み方（AI の判断・腕の前に決める）：
+  [T18] は機構が狙いどおり働いたか（器で目標を押さえたか）の確かめ＝(1657) の dr の [W] と同じ扱い。M か S11 で〈落ちる〉なら rc を外す（保留・held_rc.txt）。
+  表が欠けた〈判定できない〉の時は読み手の誤りを先に調べる（線を外す理由にしない）。
+  反証役 v の中（州の持ち越しで正しい実装でも赤になり得る）の読み分けは記録だけ：[T18] の分子の行を〈前の四半期に既に兵＞前の上界×1.01〉（持ち越し）とそれ以外（下から越えた）に分けて数える（scripts/instruments/m1661/t18split.py）。門の向きと閾値は変えない。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 216〜229 秒（M の基準 220.3・S11 221.9・rc の割り当て 0〜0.3 秒・ds と tt は推定を変えない）。
+- [T18]：M・S11 とも〈通る〉（旗 0 の探りの 43.07% → 1% 以下）。
+- 軌道：rc は徴兵の法ありの戦時の国×四半期（基線 10 種で 18,114）の目標を変える＝最初の口は各種の 1788〜1795 年。成績表の行は大半が変わる予言（150 行以上／180・(1657) の dr は 104・vc は 170 前後）。
+- 記録の予言：清の兵の人口比の最大 0.114 → 0.03〜0.04（清の 10 倍の幅の上端 0.03 の上に残り得る＝反証役 v2 の中＝外れの続きとして書く）・列強の最大は時代で分けて並べる（1914〜1918 年は 0.011 と並べる）・戦時の即応度の中央は清と英の型で上がる・普と仏はほぼ変わらない（器に戦時の調達の倍率が入っていない＝pv の中）。
+  NG 65〜110・空洞化 1/10 未満 0〜3・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜1・英の国債の不履行 0〜3/10・ハーネス不合格 10/10。
+- 反証役 v と v2 の中（App の 2 か所が旧の規則の式の写し＝GameViewModel.Politics.cs:736〜:748・GameViewModel.Header.cs:110）：シミュの結果に効かない＝採否に使わない・〈次の波〉に番号つきの行で起票する（SimCore に公開の口を 1 本・App はそれを読むだけ）。
+  旗 1 の木では App の総動員の数と軍の必要の表の人員が旧の規則のまま（器の小さい国で実際の目標より大きい）＝記録の先頭。
+
+[6] 新しい基線（rc を採った時）m1661：INSRAW＝D:/PoB_work/keep_1661/base_ins（M の全表）・a11＝E:/PoB_work/keep_1661/a11（S11 の 105 表）・n1 は E:/PoB_work/keep_1653/n1 のまま（読み手の K は keep_1653）。
+古い keep（keep_1653・keep_1657 の base_ins と a11）は、keepsum の後に次の合流の床（D: 68GB・E: 53GB）に届かない時だけ消す（予言の時点の空き D: 103GB・E: 85GB＝M の全表 約 35GB を足すと D: 約 68GB の境目）。
+rc を外した時は基線 m1657 のまま（腕 Z の木で ident.cfg は試験の数だけ直す）・rc の生は keep_1661_rej へ。
+
+[7] 段の順：⓪（単独）→ 腕 Z〔D:・全表〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時 → 読み手。

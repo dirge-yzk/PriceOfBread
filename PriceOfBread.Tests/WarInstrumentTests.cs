@@ -185,7 +185,7 @@ public class WarInstrumentTests
                 foreach (var t in d.Powers)
                 {
                     bool ok = gw.CanInvade(t, out var reason);
-                    if (reason is "自国" or "外交なし" or "弱小国が標的") continue;
+                    if (reason is "自国" or "外交なし" or "標的が弱小国でない") continue;
                     int gate = Instruments.WarShadowGate(gw, d, c, self, t);
                     Assert.Equal(reason, Instruments.WarShadowReasons[gate]);
                     Assert.Equal(ok, gate == 0);
@@ -284,7 +284,7 @@ public class WarInstrumentTests
             Assert.Equal(ev, rs);
             long w = long.Parse(f[Col("r_weak")]);
             long sh = 0; for (int k = Col("sh_pass"); k <= Col("sh_canned"); k++) sh += long.Parse(f[k]);
-            Assert.Equal(w, sh);   // 影の評価は〈弱小国が標的〉で落ちた全てに行われる
+            Assert.Equal(w, sh);   // 影の評価は〈標的が弱小国でない〉で落ちた全てに行われる
             Assert.True(long.Parse(f[Col("sh_projPass")]) + long.Parse(f[Col("sh_projFail")]) <= long.Parse(f[Col("sh_pass")]));
             Assert.InRange(long.Parse(f[Col("tgtRankMissing")]), 0, ev);
             Assert.InRange(long.Parse(f[Col("tauPos")]), 0, ev);
@@ -404,7 +404,7 @@ public class WarInstrumentTests
         Assert.True(Math.Abs(sumNew - need * (1 - tau2)) <= 1e-6 * need, $"新しい要求の和 {sumNew}・期待 {need * (1 - tau2)}");
     }
 
-    /// <summary>(1028) T12：交差の列 crossWeakWill＝理由が〈弱小国が標的〉で、かつ膨張意欲が要求に足りない評価の件数。同じ国の 3 件：①弱小国・意欲 0（足りない）→数える ②弱小国・意欲が十分→数えない ③弱小国でない理由・意欲 0→数えない。
+    /// <summary>(1028) T12：交差の列 crossWeakWill＝理由が〈標的が弱小国でない〉で、かつ膨張意欲が要求に足りない評価の件数。同じ国の 3 件：①弱小国・意欲 0（足りない）→数える ②弱小国・意欲が十分→数えない ③弱小国でない理由・意欲 0→数えない。
     /// 期待は 1・r_weak は 2・evals は 3（手で置く）。r_will の条件を落とす変異で 2・弱小国の条件を落とす変異で 2 になり赤。</summary>
     [Fact]
     public void 交差の列は弱小国の標的かつ意欲が足りない評価だけを数える()
@@ -414,9 +414,9 @@ public class WarInstrumentTests
             var self = gw.SelfPower!;
             var t = d.Powers.First(p => p != self && gw.InvadeWillCost(p) > 1e-9);
             gw.ExpansionWill = 0;
-            Instruments.WarEval(d, c, self, t, "弱小国が標的");
+            Instruments.WarEval(d, c, self, t, "標的が弱小国でない");
             gw.ExpansionWill = 1e9;
-            Instruments.WarEval(d, c, self, t, "弱小国が標的");
+            Instruments.WarEval(d, c, self, t, "標的が弱小国でない");
             gw.ExpansionWill = 0;
             Instruments.WarEval(d, c, self, t, "外交なし");
         });

@@ -253,6 +253,16 @@ internal static class PlayHarness
                 law.SetTarget(world.Policy, law.LevelBase + stage);
                 return $"{key}: {before} → {law.StageName(law.Target(world))}";
             }
+            // (1656) T7：法の表の 2 欄の法（社会保障）の enum の欄 SocialSecurityLaw は、反射で enum を書いても目標（SocialSecurityTarget）が動かず効かない＝画面の段ボタンと同じ書き込み先（SetTarget）へ段で置く。
+            if (LawCatalog.All.FirstOrDefault(l => l.EnumType is not null && l.Fields.Length > 1 && Array.IndexOf(l.Fields, key) >= 0 && typeof(NationPolicy).GetField(key, BindingFlags.Public | BindingFlags.Instance)?.FieldType == l.EnumType) is { } fl)
+            {
+                if (!Enum.TryParse(fl.EnumType!, val, ignoreCase: true, out object? ev) || !Enum.IsDefined(fl.EnumType!, ev!)) return $"⚠段が読めない: {val}（{key}）";
+                int level = (int)ev!, st = level - fl.LevelBase;
+                if (st < 0 || st >= fl.Stages.Length) return $"⚠段が読めない: {val}（{key} の段：{string.Join("／", fl.Stages)}）";
+                string was = fl.StageName(fl.Target(world));
+                fl.SetTarget(world.Policy, level);
+                return $"{key}: {was} → {fl.StageName(fl.Target(world))}";
+            }
             var f = typeof(NationPolicy).GetField(key, BindingFlags.Public | BindingFlags.Instance);
             if (f is null) return $"⚠不明なレバー: {key}";
             object v;
@@ -360,7 +370,7 @@ internal static class PlayHarness
             var br = PolicyPreferences.SupportBreakdown(w, ax, true)
                         .Where(x => Math.Abs(x.Weight) > 1e-9)
                         .OrderByDescending(x => Math.Abs(x.Weight)).Take(4);
-            sb.AppendLine($"  {ax,-18} 強化 {up,7:F3}　［{string.Join(" / ", br.Select(x => $"{x.Who}{x.Weight:+0.00;-0.00}"))}］　次の一歩 {GateText(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
+            sb.AppendLine($"  {ax,-18} 強化 {up,7:F3}　［{string.Join(" / ", br.Select(x => $"{x.Who}{x.Weight:+0.00;-0.00;0.00}"))}］　次の一歩 {GateText(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
         }
 
         sb.AppendLine();
@@ -869,7 +879,7 @@ internal static class PlayHarness
             bool isA = r.AId == sp.Id;
             double mine = isA ? r.Score : -r.Score;   // 自国側から見た戦勝点
             string result = PlayText.WarResultWord(r.WonBy(sp.Id));   // ★(456) 画面と同じ語・同じ判定（EndedWarRecord.VerdictOf＝講和が使った判定そのもの）
-            sb.AppendLine($"  {NameOf(isA ? r.BId : r.AId)}と {r.EndYear - r.Months / 12}年ごろ〜{r.EndYear}年（{r.Months}か月）　{result}（自国側の戦勝点 {mine:+0.00;-0.00}）　戦死 自国 {(isA ? r.DeadA : r.DeadB):N0}・相手 {(isA ? r.DeadB : r.DeadA):N0}");
+            sb.AppendLine($"  {NameOf(isA ? r.BId : r.AId)}と {r.EndYear - r.Months / 12}年ごろ〜{r.EndYear}年（{r.Months}か月）　{result}（自国側の戦勝点 {mine:+0.00;-0.00;0.00}）　戦死 自国 {(isA ? r.DeadA : r.DeadB):N0}・相手 {(isA ? r.DeadB : r.DeadA):N0}");
         }
     }
 

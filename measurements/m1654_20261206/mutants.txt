@@ -1,0 +1,8 @@
+(1654) c196dr 突然変異ごとの門の赤（使い捨ての木 D:/PoB_work/c196dr_work/mt＝コミット 63275559a・台本 scripts/instruments/c196dr/mutants.sh と mutants.py・生 mutants_raw.tsv）
+試験の短い名：T0〜T4・W1＝DiscoveredFollowsOwnerTests・I1＝DiscStaleInstrumentTests
+μ1：赤 T1・T2・T3・W1／緑 I1・T0・T4／予言 T1・T2・T3＝予言の赤は全て赤（予言の外の赤 W1＝W1 は州の表の書き手〔.Discovered =〕の件数も数える：μ1 は Territory.cs の 1 件が消え、μ2 は 1 件増える）
+μ2：赤 T1・T2・W1／緑 I1・T0・T3・T4／予言 T1・T2＝予言の赤は全て赤（予言の外の赤 W1＝W1 は州の表の書き手〔.Discovered =〕の件数も数える：μ1 は Territory.cs の 1 件が消え、μ2 は 1 件増える）
+μ3：赤 T3／緑 I1・T0・T1・T2・T4・W1／予言 T3＝予言の赤は全て赤
+μ4：赤 I1／緑 T0・T1・T2・T3・T4・W1／予言 I1＝予言の赤は全て赤
+μ5：赤 T1・T2・T3／緑 I1・T0・T4・W1／予言 T1・T2・T3＝予言の赤は全て赤
+μ6：赤 W1／緑 I1・T0・T1・T2・T3・T4／予言 W1＝予言の赤は全て赤

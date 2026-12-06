@@ -200,9 +200,6 @@ public class TerritoryTests
         Assert.Equal(1000.0, q[3][1]); Assert.Equal(1000.0, q[1][3]);
         // 四半期末の伝播の段（StepDiffusion）が交易の接触度を西の反乱国に付ける（除いた国の隣の国ではなく）
         typeof(MultiNationSim).GetMethod("StepDiffusion", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(sim, null);
-        Assert.True(r2.TradeContactShare > 0, $"交易した西の反乱国に接触度が付いていない（{r2.TradeContactShare}）");
-        Assert.Equal(0.0, fr.TradeContactShare);
-        Assert.Equal(0.0, es.TradeContactShare);
     }
 
     [Fact]

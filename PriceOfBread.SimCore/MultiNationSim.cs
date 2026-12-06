@@ -517,7 +517,7 @@ public sealed class MultiNationSim
                 }
             }
             double[]? scoreNow = _coef.SpreadNeedFascismDecline > 0 || Instruments.On ? NationalScore.ShareScores(Nations.ConvertAll(s => s.World)) : null;
-            for (int i = 0; i < n; i++) Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow?[i]), _coef);   // scoreNow〔履歴 MultiNationSim.cs#58〕
+            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow?[i]), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
             ShareWorldDiscovered();
         }
         foreach (var sim in Nations) { sim.World.DiscoveryImportQ = null; sim.World.DiscoveryLossQ = null; }   // DiscoveryImportQ〔履歴 MultiNationSim.cs#59〕
@@ -531,7 +531,7 @@ public sealed class MultiNationSim
     {
         var worlds = new World[Nations.Count];
         var obs = new (double[] Inst, double[] Sold)[Nations.Count];
-        for (int i = 0; i < Nations.Count; i++) { worlds[i] = Nations[i].World; obs[i] = Discovery.AdvancePrice(worlds[i], _coef); }
+        for (int i = 0; i < Nations.Count; i++) worlds[i] = Nations[i].World; ForEachDiscoveryPrice(i => obs[i] = Discovery.AdvancePrice(worlds[i], _coef));   // (1647) 国 i は obs[i] と自国の欄だけを書く
         return Discovery.WorldPrices(worlds, obs);
     }
     /// <summary>世界の解禁の和（需要の門が読む）を書き直して全ての国へ配る（同じ配列＝建国した国も親と同じものを参照）。</summary>
@@ -720,9 +720,9 @@ public sealed class MultiNationSim
                 w.ExternalPressure = gap * (coastal ? 1.0 : _coef.ExternalPressureInlandFactor);
             }
             // indFrontier〔履歴 MultiNationSim.cs#87〕
-            double indFrontier = 0;
-            foreach (var n in Nations) indFrontier = Math.Max(indFrontier, n.World.MeanIndustrialization);
-            foreach (var n in Nations) n.World.IndustrialFrontier = indFrontier;
+            // 〔(1652) 使わなくなった工業化度の前線の計算は消した（行の数を保つ注）〕
+            //
+            //
             // World は国際市場を見られないので、   ここで各国へ配る（IndustrialFrontier と同型の共有スカラー）。〔履歴 MultiNationSim.cs#88〕
             if (Catalog.SilverId < Market.Price.Count)
             {
@@ -918,17 +918,17 @@ public sealed class MultiNationSim
         double worldFlow = 0;
         for (int a0 = 0; a0 < n; a0++) for (int b0 = 0; b0 < n; b0++) worldFlow += pf[a0][b0];
         // 世界シェアだと経済の大きさに比例して清が最大になる（実測 6.8〜7.5）＝接触は量でなく強度。〔履歴 MultiNationSim.cs#107〕
-        {
-            double worldGdp = 0; for (int a1 = 0; a1 < n; a1++) worldGdp += System.Math.Max(0, Nations[a1].World.NominalGdpPerMonth.Value);
-            double worldIntensity = worldGdp > 1e-9 ? 2.0 * worldFlow / worldGdp : 0;
-            for (int a1 = 0; a1 < n; a1++)
-            {
-                double own = 0; for (int b1 = 0; b1 < n; b1++) if (b1 != a1) own += pf[a1][b1] + pf[b1][a1];
-                double gdp = Nations[a1].World.NominalGdpPerMonth.Value;
-                double v = worldIntensity > 1e-12 && gdp > 1e-9 ? (own / gdp) / worldIntensity : 0;
-                Nations[a1].World.TradeContactShare = !(v >= 0) ? 0 : v;
-            }
-        }
+        // 〔(1652) 接触度 TradeContactShare の計算（worldGdp と own の和）は読み手が無いので消した（行の数を保つ注）〕
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
+        //
         if (!(worldFlow > 1e-9)) { Market.LastPairFlow = pf; Market.PairFlowQ = null; return; }   // 消費（テレメトリ退避＝次四半期は再確保）
         for (int b = 0; b < n; b++)
         {
@@ -944,7 +944,7 @@ public sealed class MultiNationSim
                     if (ra[k] > 0) rb[k] = System.Math.Min(1.0, rb[k] + link * ra[k]);
             }
         }
-        Market.LastPairFlow = pf; Market.PairFlowQ = null;   // 四半期消費（行列はテレメトリへスワップ退避＝pairprobeが読む・次四半期は再確保）
+        Market.LastPairFlow = pf; Market.PairFlowQ = null;   // 四半期消費（行列は LastPairFlow へ退避＝画面の地図の海路が読む・次四半期は再確保）
     }
 
     internal void ReabsorbNations()   // internal＝番人（FiscalTests の再併合の貸借）が四半期の他の流れを挟まずにこの1段だけを踏む
@@ -1671,7 +1671,10 @@ public sealed class MultiNationSim
 
     /// <summary>(1631) 国を重い順（前の回の国ごとの刻みの大きい順・同じなら州の数の多い順・番号の順）に並べ、1 国ずつ空いた糸へ配る（範囲で切らない）。
     /// 並べ方は各国の中の計算に触れない＝配る順の鍵は結果に入らない。<paramref name="reverse"/>＝並べた順を逆にする（試験の口）。</summary>
-    private void DispatchHeavyFirst(ref long[]? last, bool reverse, Action<Simulation> body)
+    private void DispatchHeavyFirst(ref long[]? last, bool reverse, Action<Simulation> body) => DispatchHeavyFirstAt(ref last, reverse, i => body(Nations[i]));
+
+    /// <summary>(1647) <see cref="DispatchHeavyFirst"/> の本体（国の番号を渡す形）。発見の段は国の番号で view と obs の欄を選ぶ。</summary>
+    private void DispatchHeavyFirstAt(ref long[]? last, bool reverse, Action<int> body)
     {
         int n = Nations.Count;
         if (last is null || last.Length != n) last = new long[n];
@@ -1682,7 +1685,7 @@ public sealed class MultiNationSim
             : Nations[b].World.Regions.Count != Nations[a].World.Regions.Count ? Nations[b].World.Regions.Count.CompareTo(Nations[a].World.Regions.Count) : a.CompareTo(b));
         if (reverse) Array.Reverse(order);
         var part = System.Collections.Concurrent.Partitioner.Create(order, System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering);
-        System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(Nations[i]); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; });
+        System.Threading.Tasks.Parallel.ForEach(part, i => { long t = System.Diagnostics.Stopwatch.GetTimestamp(); body(i); cost[i] = System.Diagnostics.Stopwatch.GetTimestamp() - t; });
     }
 
     /// <summary>(1631) 今日の締めを国ごとに並列にするか：月末の日（月末でない日の締めは日を進めるだけ）・口が 1 か 2・日次の並列の条件 <paramref name="par"/>・
@@ -1700,6 +1703,45 @@ public sealed class MultiNationSim
         if (CloseParallelToday(par)) { DispatchHeavyFirst(ref _costClose, reverse: CloseMode == 2, s => s.StepDayClose()); System.Threading.Interlocked.Increment(ref ParallelCloseCount); }
         else if (CloseMode == 3) for (int i = Nations.Count - 1; i >= 0; i--) Nations[i].StepDayClose();
         else foreach (var sim in Nations) sim.StepDayClose();
+    }
+
+    // ---- (1647) 発見の段の配り方（値段の歩み・国ごとの判定）。行の番号を前へずらさないよう、クラスの末に置く ----
+
+    /// <summary>(1647) 発見の段（<see cref="Discovery.AdvancePrice"/>・<see cref="Discovery.Step"/>）の配り方。試験と腕のための口で、係数ではない（結果に入らない）。
+    /// 0＝国の番号順に逐次・1＝国ごとに並列（既定）・2＝重い順を逆にして並列・3＝逆の国の順に逐次（順に依るかの検査）。環境変数 POB_PARDISC（0・1・2・3）。</summary>
+    internal static int DiscMode = System.Environment.GetEnvironmentVariable("POB_PARDISC") switch { "0" => 0, "2" => 2, "3" => 3, _ => 1 };
+    internal static long ParallelDiscCount, ParallelDiscPriceCount;   // 判定・値段の歩みを並列の道で回した四半期の数（試験の対照＝DiscoveryParallelTests が読む・プロセスで 1 つ）
+    [System.NonSerialized] private long[]? _costDiscPrice, _costDiscStep;   // 前の回の国ごとの壁の刻み（配る順だけ＝結果に入らない・セーブに載せない）
+
+    /// <summary>(1647) 発見の段を並列にするか：口が 1 か 2・日次の並列と同じ条件（<see cref="StepDay"/> の par）。
+    /// 州の Rule の条件（<see cref="CloseParallelToday"/>）は要らない＝発見の段は州の Rule を書かない。</summary>
+    private bool DiscParallel() => DiscMode is 1 or 2 && ParallelDays && Nations.Count > 1 && !Simulation.ConservationProbe && !TradeReachDiag.On;
+
+    /// <summary>(1647) 値段の歩みを国ごとに回す。国 i は自国の値段の表と obs[i] だけを書き、他国の書く物を読まない。</summary>
+    internal void ForEachDiscoveryPrice(Action<int> body)
+    {
+        int n = Nations.Count;
+        if (DiscParallel()) { DispatchHeavyFirstAt(ref _costDiscPrice, DiscMode == 2, body); System.Threading.Interlocked.Increment(ref ParallelDiscPriceCount); }
+        else if (DiscMode == 3) for (int i = n - 1; i >= 0; i--) body(i);
+        else for (int i = 0; i < n; i++) body(i);
+    }
+
+    /// <summary>(1647) 国ごとの判定を回す。国どうしは互いの書く物を読まない＝(1659) 旗 <see cref="Coefficients.DiscoveredFollowsOwner"/> が全ての国で 1 なら、
+    /// 州の解禁の表を書く口（持ち主が変わる口・分離の建国・月の決算）は全て自国の配列へ向ける＝他国の配列を指す州が立たない。どれかの国の旗が 0 なら口に関わらず番号の順の逐次。</summary>
+    internal void ForEachDiscoveryStep(Action<int> body)
+    {
+        int n = Nations.Count;
+        bool par = DiscParallel() && DiscFollowsOwnerAll(); if (Instruments.On) Instruments.DiscStaleObserve(this);   // (1654) c196dr 計器 discstale_s（判定の段の頭・世界は変えない）
+        if (par) { DispatchHeavyFirstAt(ref _costDiscStep, DiscMode == 2, body); System.Threading.Interlocked.Increment(ref ParallelDiscCount); }
+        else if (DiscMode == 3 && DiscFollowsOwnerAll()) for (int i = n - 1; i >= 0; i--) body(i);
+        else for (int i = 0; i < n; i++) body(i);
+    }
+
+    /// <summary>(1659) 旗 <see cref="Coefficients.DiscoveredFollowsOwner"/> が全ての国で 1 か（国の係数を読むだけ・州を走査しない）。</summary>
+    private bool DiscFollowsOwnerAll()
+    {
+        foreach (var s in Nations) if (!(s.World.Coef.DiscoveredFollowsOwner > 0)) return false;
+        return true;
     }
 }
 

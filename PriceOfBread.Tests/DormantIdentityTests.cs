@@ -34,6 +34,8 @@ public class DormantIdentityTests
         // ★RailPairedBuy（(1473) c159pr 線路の財と機関車を対で買う）は 2026-11-30 に 1 で腕 B の木へ＝この表から外した。(1485) で旗ごと削除（RetiredFields）＝G2 の旗 0 の対照は試験が自分で数える式へ移し、番人は RailPairedBuyTests。
         // ★PriceSupplyImportOnce・PriceDemandExportOnce（(1479) c160im・(1494) c163im・(1576) c178im 値の式で着いた輸入と出た輸出を 1 度だけ数える）は 2026-12-03 に 1 で 2 回目の腕の木へ＝この表から外した（旗 0 の経路の番人は PriceSupplyImportOnceImTests の T6〔今の式の値を書き込んだ〕・T10〜T12 の旗 0 の側と突然変異 μ5・μ6）。
         // ★BuildSeesVacancy（(1614) c186vb 建設が工場の空きを見る）は 2026-12-04 に 1 へ＝この表から外した（旗 0 の経路の番人は BuildSeesVacancyTests の V2〔旗 0 と同じ値の側〕と V1・V3〔旗 0 の対照〕）。
+        // ★EquipFillPeaceNeed（(1650) c195vc 国軍の装備の充足の分母を平時の必要へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は EquipFillPeaceNeedTests の T1z と T3）。
+        // ★DiscoveredFollowsOwner（(1654) c196dr 持ち主が変わる口で州の解禁の表を受け手の配列へ）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は DiscoveredFollowsOwnerTests の T0）。
         "CessionUnified",              // ★(723) 線 ces2：講和の割譲の 4 経路を 1 本の判定（陸の隣接か港の州で上陸の門）と講和 1 回に 1 本の予算へ（設計 20261031_割譲の候補と費用_設計.md 段2）＝0 で今の 4 経路・1 ビットも変わらない。旗 1 の腕は波51 以後（番人 CessionUnifiedTests）
         // ★VassalAcceptByForce（(1642) c193vs 講和で属国にする受け入れを屈服と同じ力の比へ）は 2026-12-05 に 1 へ＝この表から外した（旗 0 の経路の番人は VassalAcceptByForceTests の前提の盤面）。
         // ★RailByRegion（(1097) c105rr 支配の力の段 R・州の線路）は 2026-11-13 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は RailByRegionTests の旗 0 の 2 本）。
@@ -198,6 +200,7 @@ public class DormantIdentityTests
         // ★MinimumWageAiFromFloor（(480) AI が最低賃金法に置く目標を盤面の実物から選ぶ旗）は 2026-10-21 (486) に 1 で**点火**（腕 B・止める線に当たらず）＝この表から外した。
         // ★LandShareTaxSale（(991) c90sl 土地の持ち分 B-1 段 1〜2 土地税の払えない分の公売の旗）は 2026-11-09 (997) c91sl で 1 に**点火**＝この表から外した。(1521) で旗ごと焼き込み（RetiredFields・番人 LandSaleTests）。
         // ★RecruitDestByVacancy（(1270) c130rc 招聘の受入先を技師の空席の比へ）は 2026-11-21 に 1 で腕 B の木へ＝この表から外した（旗 0 の経路の番人は RecruitVacancyTests の μ0 の突然変異）。
+        // ★ConscriptTargetByEnvelope（(1658) c197rc 戦時の徴募の目標を器で押さえる）は 2026-12-06 に 1 へ＝この表から外した（旗 0 の経路の番人は ConscriptTargetByEnvelopeTests の T2・T4〔旗 0 と旗 1 の盤面を並べる〕）。
     ];
 
     /// <summary>★1.0 が恒等の scale 型の器の休眠表（レビュー2026-09-07）：反射走査（既定0だけを数える）の外にあるので手で書く。点火時にこの表からも外す。</summary>

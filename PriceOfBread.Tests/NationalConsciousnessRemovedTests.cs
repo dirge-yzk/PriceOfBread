@@ -59,14 +59,20 @@ public class NationalConsciousnessRemovedTests
         return targets.Select(r => r.Dominance).ToArray();
     }
 
-    private static double WartimeSoldiers()
+    // (1658) c197rc 盤面の直し（作者 2026-11-19 の改め・事前登録 measurements/m1658_20261206_prereg_rc.txt [19]）：旗 ConscriptTargetByEnvelope 1 で戦時の目標は器で押さえられ、
+    //   開幕の直後（器 0）は徴兵が立たない。1 四半期を進めて器を立て、1 人の費用を下げて器が割合の項を押さえない盤面にした。
+    //   期待値の出所＝この盤面で旗 ConscriptTargetByEnvelope 0（旧の規則の道＝旧の木 93fc4a967 と同じ徴兵の式）で実行した値（R 書式で写した）＝旗 1 の値がそれと同じこと。
+    private static (double Before, double After) WartimeSoldiers()
     {
         var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1789);
+        sim.StepQuarter();
         var w = sim.Nations[0].World;
         w.ConscriptionLaw = ConscriptionLaw.Selective;
         w.Mobilized = true;
+        w.Coef.SoldierPayMult = 1e-4; w.Coef.MilitaryUpkeepScale *= 1e-4;
+        double before = w.ComputeSoldierSizeK();
         Military.Step(w, w.Coef, atWar: true);
-        return w.ComputeSoldierSizeK();
+        return (before, w.ComputeSoldierSizeK());
     }
 
     private static double[] AfterViolentChange()
@@ -95,8 +101,9 @@ public class NationalConsciousnessRemovedTests
     [Fact]
     public void T2_戦時の徴兵は旧の重み0の値と同じ()
     {
-        double s = WartimeSoldiers();
+        var (before, s) = WartimeSoldiers();
         Assert.True(s > 0, $"前提が崩れた：兵の数 {s}");
+        Assert.True(s > before * 1.0001, $"対照が崩れた：戦時の徴兵が立たない（{before}→{s}）＝盤面が徴兵の深さを読まない");
         Assert.True(R([s]) == T2SoldiersExpected, $"値 {R([s])}");
     }
 
@@ -110,6 +117,6 @@ public class NationalConsciousnessRemovedTests
 
     // 期待値＝木 93fc4a967（基線 m1191・重み 0）でこの盤面を実行した値（2026-11-18・measurements/m1193_20261118/t2_gold.txt）。
     private const string T2SecExpected = "0.43653960212565335,0.4366673260827292,0.43681439167134006,0.4358806031177654";
-    private const string T2SoldiersExpected = "209.64676265342214";
+    private const string T2SoldiersExpected = "208.557449925863";
     private const string T2RevExpected = "0.4,6099.290000000001,9148.935000000001,4";
 }

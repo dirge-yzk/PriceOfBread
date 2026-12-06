@@ -1,0 +1,6 @@
+# (1658) c197rc 突然変異 τ1〜τ3（事前登録 [19]・試験の直しを確かめる・使い捨ての木 D:/PoB_work/c197rc_work/mt＝c394b9d29・台本 scripts/instruments/c197rc/tau.sh・4 クラス 106 件・赤は trx で数えた）
+# 予言：τ1 T6 の 2 件・τ2 MilitaryTests の 2 件と NC の T2・τ3 3 クラス 4 件。見た結果：予言の赤は全て赤。τ2 は予言の外で T2・T5 も赤（どちらも総動員の盤面＝向きは同じ）。緑のまま残った突然変異は無い。
+none	合計 106	赤 0	
+t1	合計 106	赤 2	ConscriptTargetByEnvelopeTests.T6_器が小さい国は総動員でも器を超えない(law: Selective) ; ConscriptTargetByEnvelopeTests.T6_器が小さい国は総動員でも器を超えない(law: Universal)
+t2	合計 106	赤 5	ConscriptTargetByEnvelopeTests.T2_器が大きい国は今と同じ割合の目標に届く ; ConscriptTargetByEnvelopeTests.T5_器は戦時の借入の段を含む ; MilitaryTests.選抜以上の徴兵制は総動員で徴兵が深まる(law: Selective) ; MilitaryTests.選抜以上の徴兵制は総動員で徴兵が深まる(law: Universal) ; NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ
+t3	合計 106	赤 4	MilitaryTests.選抜以上の徴兵制は総動員で徴兵が深まる(law: Selective) ; MilitaryTests.選抜以上の徴兵制は総動員で徴兵が深まる(law: Universal) ; NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ ; WarExitFromCapacityTests.戦時の徴兵の深さは旗1で厭戦を読まない

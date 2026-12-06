@@ -159,6 +159,36 @@ public class SaveRoundTripTests
         Assert.True(SaveGame.StateDiff(sim1, sim2, 4).Values > 0, "double の 1 ビットの違いを拾わない");
     }
 
+    /// <summary>(1656) 席の未配置の州の頭数の控え（Producer.HeadsLastMonth）はセーブに載る＝席の置きの前の月に切れ目を入れても、置きの結果が切れ目なしと同じ。
+    /// 旧は [NonSerialized]＝読み込みで 0 に戻り、頭数の立った工場が無いとして席が置かれず（PlaceSlots は待つ）盤面が分かれた。比べは StateDiff（値）・バイトでは比べない。
+    /// ⚠突然変異「Model.cs の HeadsLastMonth に [System.NonSerialized] を戻す」で赤。</summary>
+    [Fact]
+    public void 頭数の控えは席の置きの前の切れ目をまたいで保たれる()
+    {
+        MultiNationSim Make()
+        {
+            var s = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
+            foreach (var n in s.Nations) n.World.Coef.FactorySlots = 1;
+            return s;
+        }
+        var sim1 = Make();
+        var rg = sim1.Nations[0].World.Regions.First(r => r.Producers.Any(p => FactoryEquipment.Eligible(p) && !p.Bankrupt && Discovery.Gate(r, p) > 0));
+        rg.SlotsPlaced = false;
+        foreach (var p in rg.Producers) if (FactoryEquipment.Eligible(p)) p.HeadsLastMonth = 25.0;
+        Assert.True(rg.Producers.Any(p => p.HeadsLastMonth > 0), "対照：頭数を置いた工場が無い（試験が空振り）");
+        using var ms = new System.IO.MemoryStream();
+        SaveGame.Save(sim1, ms);
+        ms.Position = 0;
+        var sim2 = SaveGame.Load(ms);
+        var rg2 = sim2.Nations[0].World.Regions[sim1.Nations[0].World.Regions.IndexOf(rg)];
+        Assert.False(rg2.SlotsPlaced);
+        Assert.Equal(rg.Producers.Select(p => p.HeadsLastMonth), rg2.Producers.Select(p => p.HeadsLastMonth));   // 往復で控えが保たれる
+        for (int d = 0; d < Calendar.DaysPerMonth; d++) { sim1.StepDay(); sim2.StepDay(); }
+        Assert.True(rg.SlotsPlaced, "対照：切れ目なしの側で席が置かれていない（試験が空振り）");
+        var sd = SaveGame.StateDiff(sim1, sim2, 4);
+        Assert.True(sd.Values == 0, $"値の違い {sd.Values} 件：{string.Join(" ／ ", sd.Samples)}");
+    }
+
     /// <summary>(1309) 欄の比べ StateDiff の自己試験：同じ中身は値の違い 0・1 つの欄を変えれば値の違いに 1 件出る（比べの道具が空振りしない）。</summary>
     [Fact]
     public void 欄の比べは違いを拾う()

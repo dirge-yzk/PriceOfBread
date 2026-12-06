@@ -499,7 +499,7 @@ public class LayoutTests
             return new TableSnapshot("t", "t", [], rows);
         }
         var snap = Make(("a", 10), ("b", 4), ("c", 6), ("d", 10));
-        foreach (int k in new[] { 2, 3, 4 })
+        foreach (int k in Enumerable.Range(2, 3))   // 2・3・4 段
         {
             var parts = snap.SplitInto(k);
             Assert.InRange(parts.Count, 1, k);
@@ -514,7 +514,7 @@ public class LayoutTests
         Assert.Equal(2, two.Count); Assert.Equal(14, two[0].Rows.Count);
         // 群の無い行は 1 行ずつ割れる
         var flat = Make((null, 9)).SplitInto(3);
-        Assert.Equal(new[] { 3, 3, 3 }, flat.Select(p => p.Rows.Count));
+        Assert.Equal(Enumerable.Repeat(3, 3), flat.Select(p => p.Rows.Count));
         // 群が 1 つなら 1 段・空の表は 1 段の空・1 段は割らない
         Assert.Single(Make(("a", 5)).SplitInto(3));
         Assert.Empty(Assert.Single(Make().SplitInto(3)).Rows);

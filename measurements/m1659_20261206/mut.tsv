@@ -1,0 +1,6 @@
+mu	filter	rc	summary
+mu0	FullyQualifiedName~DiscoveryParallelTests|FullyQualifiedName~DiplomacyParallelTests.P5|FullyQualifiedName~DiscoveredFollowsOwnerTests|FullyQualifiedName~DiscStaleInstrumentTests	0	赤なし 成功!   -失敗:     0、合格:    11、スキップ:     0、合計:    11、期間: 2 m 15 s - PriceOfBread.Tests.dll (net10.0) 
+mu1	FullyQualifiedName~DiscoveryParallelTests.P2	1	DiscoveryParallelTests.P2_旗0の国が1つでもあれば口に関わらず番号の順の逐次で並列の道を通らない, 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 4 s - PriceOfBread.Tests.dll (net10.0) 
+mu2	FullyQualifiedName~DiscoveryParallelTests	1	DiscoveryParallelTests.P1_発見の段の並列と逆順は逐次と世界も記録も計器の全表も同じ,DiscoveryParallelTests.P2_旗0の国が1つでもあれば口に関わらず番号の順の逐次で並列の道を通らない,DiscoveryParallelTests.P3_旗1なら割譲と返還と植民� 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 2 m 37 s - PriceOfBread.Tests.dll (net10.0) 
+mu3	FullyQualifiedName~DiplomacyParallelTests.P5	1	DiplomacyParallelTests.P5_並列の組の段は控えを書くgetterを呼ばない, 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 4 s - PriceOfBread.Tests.dll (net10.0) 
+mu4	FullyQualifiedName~DiscoveryParallelTests.P2	1	DiscoveryParallelTests.P2_旗0の国が1つでもあれば口に関わらず番号の順の逐次で並列の道を通らない, 失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 3 s - PriceOfBread.Tests.dll (net10.0) 

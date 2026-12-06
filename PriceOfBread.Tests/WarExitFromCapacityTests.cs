@@ -309,9 +309,13 @@ public class WarExitFromCapacityTests
     private static double ConscriptGain(double flag, double exhaustion)
     {
         var sim = Make(flag, "フランス", "イギリス");
+        sim.StepQuarter();   // (1658) c197rc 器を立てる（開幕の直後は歳入が無い＝器 0＝旗 ConscriptTargetByEnvelope 1 で徴兵の深さが見えない盤面）
         var w = sim.Nations[0].World; var c = sim.Coef;
         w.ConscriptionLaw = ConscriptionLaw.Universal;
         c.ConscriptionFrontStep = 0; c.ConscriptionEnemyRatioWeight = 0; c.ConscriptionExhaustionWeight = 1.0;
+        c.SoldierPayMult = 1e-4; c.MilitaryUpkeepScale *= 1e-4;   // (1658) 1 人の費用を下げる＝器が割合の項を押さえない（事前登録 m1658 [19]）
+        Military.EstablishmentOf(w, c, out double nat, null, out double econ);
+        Assert.True(econ > c.ConscriptionFraction.Value * c.UniversalConscriptionFactor * nat * 1.01, $"前提が崩れた：器 {econ:G6} が割合の項の頂を押さえる＝深さが見えない盤面");
         foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsSoldier) p.Size = 1.0;
         sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower!, Score = 0 });
         w.SelfPower!.WarExhaustion = exhaustion;

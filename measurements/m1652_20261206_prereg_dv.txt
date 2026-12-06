@@ -1,0 +1,15 @@
+m1652 事前登録（線 c195dv・(1652)・恒等・使わなくなった 4 つの値の片付け）  基線 a950365ce
+[1] 恒等の線。挙動は変えない。予言＝計算量 0 秒・.cost の件数 0（消す塊に CostLedger の += は無い＝grep 済み）。
+[2] 消す物（読み手の grep＝SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF・SaveGame の名の表）
+ - DiagStapleNetImport：宣言 World.cs:407・書き Simulation.cs:2140。読み手 0。値 stapleNetImport は残す（力学が読む）。
+ - LastPairFlow：BilateralMarket.cs:40・MultiNationSim.cs:932・:947。読み手 0。PairFlowQ=null は残す。
+ - TradeContactShare：World.cs:176・MultiNationSim.cs:921〜:931（worldGdp と own の和）。読むのは TerritoryTests.cs:203〜205 の 3 行だけ（消す）。scripts/instruments/m168 の注入の台本は閉じた古い物（触らない）。worldFlow の和（:917〜:918）と順は残す。
+ - IndustrialFrontier：World.cs:177・MultiNationSim.cs:723〜:725。試験 3 本は書くだけ。MeanIndustrialization の定義と他の読み手は残す。
+ 残す：ExternalPressure・MultiNationSim の発見の段・App・Display・Runner は 0 行。
+ 〔履歴〕の印は同じ行に注で残す。消した行は注の行で置き、各ファイルの行の数は変えない（[CallerLineNumber] の鍵は動かない）。
+ 重なり：vc は Simulation.cs:1715〜1730・pe は Diplomacy.cs と Instruments.cs の 1 行だけ。dv は Simulation.cs:2140 の 1 行＝離れている。
+[3] 試験：新しい試験は足さない（消すだけ）。TerritoryTests の 3 行・IdeaNeedBoardTests の Support を引数なしに・LawGateFromBoardTests の前線の 4 行・ModernizeReturnAndScoreTests の前線の 3 行（a1>0 と 0.16*0.08 の Assert は残す）。Assert は緩めない。
+ RetiredNameRosterTests Allowed：Industrialization の MultiNationSim.cs 行 2→削除・World.cs 4→3（予言 2 件の減）。ソースを走査する番人の点検（㉘）＝名簿の番人。
+ 突然変異：消した名を 1 行戻した使い捨ての木（D:/PoB_work/c195dv_work）で RetiredNameRosterTests が赤になること。
+[4] 合流の腕 Z 宣言：--added-tables なし・--grown-ok なし・--cost-allow なし・--tests-delta は試験が減る分（3557 から減る本数は 0＝本数は変わらない見込み）。セーブは欄が減る＝savetest はフルスイートの中。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所は無い（和の計算ごと消すだけ・worldFlow の和は残す）。
