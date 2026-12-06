@@ -1,0 +1,55 @@
+(1670) c199sr 事前登録（実装の前に単独でコミット）・恒等の線・0 の㊹ 旗 SatReadersToDiscontent の焼き込み
+基線 d0e6bf479（m1666）。種類＝恒等（旗 1 の道を固定し、旗 0 の道と使わなくなる DiscontentRaw・DiscontentTerms を消す）。
+
+[1] 恒等の線・予言 0
+- 既定は 1（flag_life.tsv:18）＝旗 1 の道の式は今のまま。旗を消しても世界は動かない。
+- 消す物は旗 0 の枝（Politics.Discontent の声の項の経路・FactionSnapshot.Participation の max(D, 闘争度)・Ideology の闘争度を読む枝・SelfPlay.UnrestOf の 0.62−満足度）と、その枝だけが読む DiscontentRaw・DiscontentTerms。
+- 浮動小数の順序が変わる箇所：無し。旗 1 の式 Clamp01(WantWeight×Pos(LivingWant))・参加＝D・思想の mil＝disc は文のまま残す（式を書き直さない）。紙の台本で旧と新を数える箇所は 0 件（旗 1 の行はそのまま）。
+- 思想（Ideology.cs:36）は旗 1 で mil＝disc 。直後の `if (disc > mil) mil = disc;` は旗 1 では常に偽の行だが、消さず残す（式を触らない）。
+- [CallerLineNumber] の鍵：その口（Procure・RemoveDependency・SetDependency・TakeGold）を Politics.cs・SelfPlay.cs・FactionSnapshot.cs・Ideology.cs・Instruments の持ち物が呼ぶ行は grep で 0 件＝鍵のずれは 0（宣言：ずれる計器の鍵なし）。
+
+[2] 消す物と残す物（d0e6bf479 で grep）
+消す：
+- Coefficients.cs:104 SatReadersToDiscontent（旗の定義）／flag_life.tsv:18 の行
+- Politics.cs:88〜:95 の旗 0 の枝（Discontent は旗 1 の 2 文だけにする）・:98 DiscontentTerms・:104 DiscontentRaw
+- FactionSnapshot.cs:82（Participation は DiscontentOf を返すだけ）・Ideology.cs:36（mil＝disc）・SelfPlay.cs:399〜:402（UnrestOf＝AvgMassDiscontent）・Instruments/InstrumentsFacfloor2.cs:33（dOnly＝常に真→旗 0 の分岐を畳む）
+読み手の grep（旗名）：SimCore 5 行（上記 4 本＋定義）・Runner 0・App 0・Display 0・SaveGame は欄名の反射で定義が消えれば自動・POB_COEF の名前解決は定義の消去で無い名＝例外になる（scripts と measurements の台本に POB_COEF での指定は 0 件）。
+テスト：SatReadersToDiscontentTests（:19・:37〜:40・:119 の旗 0 の対照と旗代入）・PolicyPoliticsTests:106・:119（旗 0 の対照）・DiscontentSplitTests:160（旗のループ）・FactionFloorRegionTests:21（旗 1 の代入）・DormantIdentityTests:181（注）・DiscontentReaderTests:71・IdeaNeedBoardTests:108・RevoltIgnitionTests:916・UnderconsumptionTests:25（注）・Tests.Ui PlayHarnessTests:512（注）。
+DiscontentRaw の読み手（テスト）：DiscontentReaderTests:80・DiscontentSplitTests:49・:65・PolicyPoliticsTests:137〜:147・Tests.Ui PlayHarnessTests:509・:519。SimCore の読み手は Politics.cs:94・:106 だけ。
+台本：scripts/instruments/c145rv/mut_rv.sh・c147wb/mut_wb.sh・c154sd/narrow.sh（古い突然変異の台本＝頭に注を書いて残す）・c198cp/mutate_cp.sh・m1439/identz.sh・m1476/narrow.sh・r1094/readers.py は名の言及だけ（走らせる道ではない・触らない）。
+機能の台帳（docs/機能の台帳.md）：S14-H004 の錨 `Politics.cs:88:Discontent;Politic…` ・S14-H005 の錨 `FactionSnapshot.cs:90:return Ma…`（旗 0 の行）を、消えた行に合わせて直す（実装の後に grep し直す）。DiscontentRaw・DiscontentTerms・SatReaders の名を錨に持つ行は無い（grep 済み）。
+残す：
+- PoliticalTerm と AxisDistance（Politics.cs の Step :171 が読む）・EffectiveVoice・LawDistance（PoliticalTerm が読む）・UnrestSatisfactionThreshold（SelfPlay.cs:993 が読む）・DiscontentLawGap（Display/PopTables.cs:134 が読む）。
+Discontent の引数 regimeCoord・lawGap：旗 1 の道では読まれない。外さない（理由：Display/PopTables.cs:151 が同じ署名で呼ぶ・Display は 0 行の決め・外すと呼び手の LawGap と coord の計算 getter〔FactionSnapshot.MembershipContext・Politics.AvgMassDiscontent・InstrumentsDiscontent〕に触れる＝(1657) の教訓①の getter の副作用の点検が要る）。引数の整理は〈次の波〉5 の束へ（DiscontentLawGap の Display の読み手と一緒）。
+他の線との重なり：Coefficients.cs は :104 だけ・Politics.cs は :86〜:108 と :1155〜:1162 は触れず（引数を外さないため :1155〜 は 0 行）・RetiredNameRosterTests・WriterRatchetTests は足す／写すだけ。ce・rp・dt の持ち物（Diplomacy.cs・Simulation.cs・Model.cs・EconomyStep.cs・p03・p04・p08）は 0 行。
+
+[3] 足す試験・突然変異・番人の点検
+足す試験は無い（旗 0 の対照の削除と書き換えだけ）。働きの番人は旗 1 の盤面で今ある物：SatReadersToDiscontentTests（T1〜T3・T6〜T8＝旗を外して今の盤面へ）・DiscontentReaderTests（参加の頭数）・FactionFloorRegionTests・RevoltIgnitionTests・DiscontentSplitTests（思想の入力）。
+旗 0 を固定していた番人の移し：
+- SatReadersToDiscontentTests：Board から旗の引数を外す・T1 の旗 0 の対照（声の項が立つ）と T2b の旗 0 の対照と T6 の旗 0 の行と T7 の旗 0 の行と T8 の旗 0 の対照を消す（旗 1 の Assert は残す）。
+- DiscontentSplitTests：DiscontentRaw を使う 2 本（不満度の本体は負を切らず・Step の内訳）は手計算へ（0.8×落差の Clamp01・MilVoice＝0.25×min(意識,識字)×(1−発言権)×距離÷2 のリテラルの式＝テスト側）。思想の入力の旗ループは旗 1 だけに。
+- DiscontentReaderTests:80：DiscontentRaw の比べを手計算の expectVoice へ。
+- PolicyPoliticsTests:101〜 の旗 0 の対照・:129〜 の DiscontentRaw の比べ（開く投票・紙の参政権の序列）は、声の項の序列を EffectiveVoice の比べ（秘密＜公開＜紙）へ移して残す。
+- Tests.Ui PlayHarnessTests:509・:519：DiscontentRaw の等号を消し、Discontent の旗 1 の等号は残す。
+- FactionFloorRegionTests:21：旗の代入の行を消す。
+- RetiredNameRosterTests：Roster に 1 行 DeletedSr1670（SatReadersToDiscontent|DiscontentRaw|DiscontentTerms）を足す。Allowed への行は 0（SimCore に無くなる＝許可の行は書かない）。
+突然変異（使い捨ての木 D:/PoB_work/c199sr_work・全て赤を確かめる・出力は measurements/ へ）：
+- μ1 参加に闘争度の max を戻す（Participation を Math.Max(d, p.Militancy) へ）→ SatReadersToDiscontentTests.T2a・DiscontentReaderTests の参加の頭数・FactionFloorRegionTests で赤の予言。
+- μ2 名簿の名を 1 つ SimCore へ書き戻す（`internal static double DiscontentRaw(...)` を Politics.cs へ足す）→ RetiredNameRosterTests の走査が赤。名簿の行そのものを抜く変異だけでは何も赤にならない（走査が名を持たない）＝抜く変異は 〈抜くと書き戻しが見えなくなる〉の対で確かめる（μ2＝書き戻し 赤・μ2b＝名簿から抜いた木で書き戻し 緑 を記録）。
+- μ3 思想の mil を闘争度に戻す（Ideology.cs の mil＝p.Militancy）→ SatReadersToDiscontentTests.T2b 赤。
+- μ4 UnrestOf を 0.62−満足度に戻す → T6・T8 赤。
+ソースを走査する番人の点検（㉘）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests（+ RetiredNameRosterTests）。点検の予言（㉑）：書き換える件数 0 件のはず。
+- 工業化度の読み手の許可表：Industrialization の語は触れない＝変化 0。
+- `new MoneyStock(` の件数：触れない＝変化 0（実装の後に grep し直して一致を書く）。
+- route_anchors.tsv の鍵の行：触れない。
+- WriterRatchetTests の宣言の表：Pop 欄を書く行は触れない＝0 件。DerivedValueRatchetTests の DiscontentOf の呼び出し数（:75 の 2）は DiscontentOf 自体を触らないので 2 のまま。
+- DormantIdentityTests.DormantZeroFields の表に SatReadersToDiscontent は無い（:181 は注）＝表の件数の変化 0。注の 1 行は〈焼き込んで消えた〉の注に直すだけ。
+テスト数の予言：3615 本→3615 本（本を消さない・旗のループ内の分岐を畳むだけ）。FullLength 7 本。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- 腕 Z：段 2・全表・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak。素の 5 種と計器つき 10 種が m1666 と名乗り行を除いて全行一致。
+- 計器の列は足さない・消さない（Facfloor2 の dOnly は常に真に畳むだけ＝表の値は同じ）。--grown-ok 0・--added-tables 0・--cost-allow 0・--tests-delta 0。
+- 計算量：旗の枝の読みが消えるだけで推定は変えない（.cost の推定が一致すること）。
+- フルスイートは 1 回（split_suite.sh・SKIPINS=1）・自前の ident は回さない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しない項は調整しない＝束から外して報告する。
