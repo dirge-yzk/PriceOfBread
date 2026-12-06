@@ -230,6 +230,13 @@ internal static class PlayHarness
                 var wf = typeof(World).GetProperty(key, BindingFlags.Public | BindingFlags.Instance)!;
                 object oldv = wf.GetValue(world)!;
                 object nv = wf.PropertyType == typeof(bool) ? bool.Parse(val) : double.Parse(val, CultureInfo.InvariantCulture);
+                if (nv is double nd)   // (1674) T18 NaN・Infinity は置かず・0〜1 の外は丸める（MilitarySpendingTarget と同じ形）
+                {
+                    if (!double.IsFinite(nd)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";
+                    double cl = PlayFacts.Clamp01(nd); nv = cl;
+                    wf.SetValue(world, nv);
+                    return $"{key}: {oldv} → {nv}{(cl != nd ? $"（要求 {val} は 0〜1 に丸めた）" : "")}　（★World直下のレバー）";
+                }
                 wf.SetValue(world, nv);
                 return $"{key}: {oldv} → {nv}　（★World直下のレバー）";
             }
@@ -272,8 +279,16 @@ internal static class PlayHarness
             else if (f.FieldType.IsEnum) v = Enum.Parse(f.FieldType, val, ignoreCase: true);
             else return $"⚠扱えない型: {key}（{f.FieldType.Name}）";
             object old = f.GetValue(world.Policy)!;
+            string rounded = "";
+            if (v is double dv)   // (1674) T18 目標の欄は Government が 0〜1 で読む＝NaN・Infinity は置かず・外は丸める
+            {
+                if (!double.IsFinite(dv)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";
+                double cl = PlayFacts.Clamp01(dv);
+                if (cl != dv) rounded = $"（要求 {val} は 0〜1 に丸めた）";
+                v = cl;
+            }
             f.SetValue(world.Policy, v);
-            return $"{key}: {old} → {v}";
+            return $"{key}: {old} → {v}{rounded}";
         }
         catch (Exception ex) { return $"⚠適用失敗 {key}={val}（{ex.GetType().Name}）"; }
     }
@@ -337,6 +352,7 @@ internal static class PlayHarness
         }
         sb.AppendLine($"★近代化投資 {w.ModernizationFrac:P0}（今四半期の予算 {w.ModernizationBudget():N0}）　総動員 {w.Mobilized}");
         if (PlayFacts.MobilizeNote(w) is { Length: > 0 } mobNote) sb.AppendLine(mobNote);   // (1665) T11
+        sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
         sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
@@ -367,10 +383,7 @@ internal static class PlayHarness
         {
             double up = PolicyPreferences.NetSupport(w, ax, true);
             if (Math.Abs(up) < 1e-9) continue;
-            var br = PolicyPreferences.SupportBreakdown(w, ax, true)
-                        .Where(x => Math.Abs(x.Weight) > 1e-9)
-                        .OrderByDescending(x => Math.Abs(x.Weight)).Take(4);
-            sb.AppendLine($"  {ax,-18} 強化 {up,7:F3}　［{string.Join(" / ", br.Select(x => $"{x.Who}{x.Weight:+0.00;-0.00;0.00}"))}］　次の一歩 {GateText(w, ax)}　弱める {PlayFacts.GateTextDown(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
+            sb.AppendLine($"  {ax,-18} 強化 {PlayFacts.Fixed3(up),7}　［{PlayFacts.BreakdownText(PolicyPreferences.SupportBreakdown(w, ax, true))}］　次の一歩 {GateText(w, ax)}　弱める {PlayFacts.GateTextDown(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
         }
 
         sb.AppendLine();
@@ -656,9 +669,12 @@ internal static class PlayHarness
                     if (!w.CanInvade(t, out string why)) return $"⚠侵略 {t.Name} 不可（{why}）";
                     // ★(419) 屈服か開戦かは戻り値でなく**世界の状態**で読む：Diplomacy.Subjugate は屈服でも拒否〔開戦〕でも true を返す（拒否の枝も StartWar の後に return true）＝Invade の戻り値は〈実行した〉であって〈屈服した〉ではない。
                     //   旧は (407) 反証役 bi〔v〕中の読み〈false＝拒否＝開戦〉を採ったが、false は CanInvade が落ちたときだけ＝開戦の枝は一度も出なかった（(410) の煙の試験で全標的が〈屈服〉に見えた理由）。開戦は交戦の有無で決める。
+                    int heldBefore = PlayFacts.HeldTerritory(w);   // (1674) T15 受け取った州と植民地は Invade の前後の世界の状態で読む
                     if (!w.Invade(t, aim)) return $"⚠侵略 {t.Name} 不可（実行できなかった）";
+                    int gained = PlayFacts.HeldTerritory(w) - heldBefore;
                     return w.Diplomacy!.IsAtWar(w.SelfPower!, t)
                         ? $"侵略 {t.Name}: 拒否＝開戦（相手が屈服を拒んだ・余剰戦力と遠征の物資は払った）"
+                        : gained > 0 ? $"侵略 {t.Name}: 併合した（受け取った州・植民地 {gained}{(aim is not null ? $"・狙い先 {aim.Name}" : "")}）"
                         : $"侵略 {t.Name}: 屈服させた{(aim is not null ? $"（狙い先 {aim.Name}）" : "")}";
                 }
                 case "unify":

@@ -1,0 +1,46 @@
+(1674) c200tp 事前登録（恒等の線・テストプレイの小物 T13・T15・T17・T18・T19＋読み手の台本の頭の確かめ）
+基点 2bf1afb28dec46341a8406411f0660c06f64e82a（枝 c200tp・worktree D:/PoB_work/wt_c200tp・作業 D:/PoB_work/c200tp_work）
+
+[1] 恒等の線・予言
+  種類：恒等（selfplay の世界は変えない）。.cost は 0 秒の予言。ビルド後の selfplay の世界はバイト一致の見込み。
+  SimCore の変更は 2 つだけ：(a) Simulation.cs の総動員の戻し 1 本（平和のとき Mobilized=false）・(b) Military.cs の読むだけの public の関数 1 本（状態 0）。Runner は PlayHarness.cs・PlayFacts.cs の名指した所だけ（selfplay に入らない）。
+  腕 Z で一致する根拠：
+   - T17 の置き場＝Simulation.cs の四半期の境（:1481 付近）の DecideQuarter の直前・MonAiBefore の直後・同じ 1 行の中（行を足さない＝[CallerLineNumber] の鍵は Simulation.cs で 0 件ずれ）。
+     述語は AI と同じ Diplomacy.AtWarAny(SelfPower)（World.AtWarNow と同じ式）。NullAgent（プレイヤー）の DecideQuarter は何も置かない（Mobilized に触れない）ので、プレイヤーの国にだけ戻しが新しく効く。
+     AI の国：SelfPlay.cs:642 が同じ平和の条件で直後に同じ false を置く。間にある読み手は DecideQuarter の :632〜:641（GoldWishFromBoard・SpecieCoverRatio＝Mobilized を読まない）と MonAiBefore（政策の欄だけ読む）。
+     Mobilized の読み手（Government.cs:200 WarStageOpen・Military.cs:131・SelfPlay.cs:477）は全て戦時（AtWarAny）とのかつ＝平和で false に戻しても読み手の値は変わらない。計器の読み（Instruments.cs:748・:2099・InstrumentsConscriptTgt.cs:70）は AI が同じ値に戻した後。selfplay にプレイヤーの国は無い。
+   - Military の新しい関数は呼び手が Runner だけ（SimCore の中から呼ばない）。
+  [CallerLineNumber] の鍵：Simulation.cs＝ずれ 0（同じ行の中）。Military.cs＝ファイルの末尾へ足す（上の行はずれない）。宣言のずれは 0 件の予言。
+
+[2] 直す物と読み手
+  T13 PlayHarness.cs:365〜:374（追い風の行）：合計 {up,7:F3} が -0.000 を出す・内訳 Take(4)＋2 桁。
+     直し＝内訳 3 桁・負のゼロを 0 に・上位 4 項の外の和を〈他 n 項〉で出す（PlayFacts.SupportRowText に出す＝試験で呼べる）。読み手＝プレイの報告を読む人と Tests.Ui の PlayHarnessTests（追い風の文の期待は grep で 0 件）。
+  T15 PlayHarness.cs:650〜:662（invade）：IsAtWar だけで文を決める。直し＝Invade の前後で自国の州数＋植民地数を数え、増えたら〈併合した（受け取った n）〉・属国化は〈屈服させた〉のまま。
+     読み手＝PlayHarnessTests.cs:200〜:217 の〈屈服させた〉（標的が国を持つ＝属国化の盤面・文は変えない）。measurements・scripts の台本に〈屈服させた〉は 0 件。
+  T17 Simulation.cs の 1 行（上の [1]）。読み手の grep の結果は [1] のとおり（SimCore 3・Instruments 3）。
+  T18 PlayHarness.cs:220〜:245 ApplyKeyValue：ModernizationFrac と NationPolicy の double 欄（税・社会保障・教育・行政・強制・関税・利子の目標）は Government が Clamp01 で読む＝範囲 0〜1。直し＝NaN・Infinity は置かず〈⚠〉・範囲の外は 0〜1 に丸めて〈丸めた〉と返す（MilitarySpendingTarget と同じ文の形）。読み手＝PlayHarnessTests の ApplyKeyValue 9 か所（範囲内の値のみ＝文は不変）。
+  T19 Military.cs へ public static double EconLimitOf(World, Coefficients)（EstablishmentOf の out econLimit を返すだけ）。PlayFacts.WarSeatNote が報告の軍の行（MobilizeNote の次）に〈徴募の器〉の行を出す。読み手＝新しい試験だけ。
+  道具 scripts/instruments/m1671/read_m1671.sh の頭：CARD（- 以外）と measurements/$BCARD を ls で確かめ、無ければ 4 で止める＋雛形の頭の注（合流がこの雛形を写す）。
+  削除 0 件・消す名 0 件（機能の台帳の錨の grep：対象なし）。
+  他の線との重なり：pl は Simulation.cs:1405〜:1416・SelfPlay.cs:763（触れない）・fb は Diplomacy.cs:404 と Coefficients ほか（重ならない）。tp が持つ Simulation.cs は :1481 の 1 行だけ。WriterRatchetTests・DormantIdentityTests は触らない予定。
+
+[3] 足す試験（PriceOfBread.Tests.Ui/PlayHarnessTp1674Tests.cs・盤面は試験の中で置く）と突然変異
+  T17 総動員して講和した盤面で次の四半期の戻しが効く（プレイヤーの国・NullAgent）＋戦時なら戻さない＋AI の国は戻し前後で同じ ―― μ1（戻しを消す）で赤。
+  T18 NaN・Infinity・1e30・−1 を ModernizationFrac と IncomeTaxTarget に渡すと範囲内の値と〈丸めた〉か〈⚠〉 ―― μ2（丸めを外す）で赤。
+  T13 SupportRowText：負のゼロが出ない・内訳の和＋他の和＝合計（期待は項の数列から別に足す） ―― μ4（他の和を落とす）で赤。
+  T15 植民地だけの標的を侵略すると〈併合した〉・国を持つ標的は〈屈服させた〉 ―― μ3（分けを外す）で赤。
+  T19 報告の器の値が EstablishmentOf の econLimit と一致 ―― μ5（別の値を返す）で赤。
+  道具：無い成績表を渡すと 0 でない番号（4）で止まる（bash の試験ではなく手で 1 回確かめて記録）。
+  ソースを走査する番人の点検（㉘）：新しい名は Runner と Tests.Ui と Military の 1 関数のみ。IndustrializationReader の許可表・new MoneyStock( の件数・route_anchors の鍵の行・WriterRatchet の宣言の表は変えない予言（書き換える件数 0）。㉘ の束はフルスイートの中で回る。
+  試験の書き換え 0 件の予言。浮動小数の順序が変わる箇所 0（SimCore は bool の代入と読むだけの呼び）。
+  門は〈壊さない〉でなく単体の機構の試験（上）。ヌル腕は読まない。
+
+[4] 合流の腕 Z への宣言：素の 5 種・計器つき 10 種が m1671 と名乗り行を除いて全行一致の見込み（宣言 0・--grown-ok 要らない・--added-tables 0・--cost-allow 0）。--tests-delta は足した試験の本数。計器の表・表示の台帳に触れない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[6] 追記（結果の後の変更と名乗る・2026-12-07・フルスイートの後）
+  [3] の〈書き換える試験 0 件〉の予言は外れた：TestplayTextTests.T2_Runnerの2か所は3節の書式（PlayHarness.cs の 2 桁の 3 節の件数 2 を数える静的な走査の番人）が赤。
+  原因＝T13 が追い風の行の書式を PlayFacts の 3 桁の 3 節へ移したため PlayHarness に残る 2 桁の 3 節は 1 か所（戦争の行）。番人の趣旨（2 節の書式＝負のゼロ・を出さない）は T13 でも守られている。
+  区分＝★(764) 静的な件数の番人（旧の件数 2→新の件数 1・PlayFacts に 3 桁の 3 節 3 か所を追加で走査）。DoesNotContain（2 節の書式）は残す。予言と一致しなかったので〈結果の後の変更〉として報告に列挙する。
+  突然変異 μ6：PlayFacts の 3 節を 2 節へ壊すと赤になることを確かめる。

@@ -56,7 +56,10 @@ public class TestplayTextTests
     {
         string ph = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "PlayHarness.cs"));
         Assert.DoesNotContain(":+0.00;-0.00}", ph);
-        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(ph, @":\+0\.00;-0\.00;0\.00\}").Count);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(ph, @":\+0\.00;-0\.00;0\.00\}").Count);   // (1674) T13：追い風の行は PlayFacts の 3 桁の 3 節（下）へ移した＝PlayHarness に残る 2 桁の 3 節は戦争の行の 1 か所
+        string pf = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "PlayFacts.cs"));
+        Assert.DoesNotContain("+0.000;-0.000\"", pf);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(pf, @"""\+?0\.000;-0\.000;0\.000""").Count);   // 合計（Fixed3）と内訳（BreakdownText の上位 4 項・他の和）の 3 か所とも 3 節
     }
 
     /// <summary>T3：侵略の拒否の理由は条件（標的が弱小国でない）どおりの文。</summary>

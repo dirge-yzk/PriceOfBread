@@ -1,0 +1,8 @@
+m1 :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T17_プレイヤーの国は平和になれば総動員が戻る_戦時は戻らない_AIの国も平和で戻る [1 s] 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+m2 :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_範囲の外は0から1に丸めて丸めたと返す(raw: "-1", expect: 0) [21 ms]   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_範囲の外は0から1に丸めて丸めたと返す(raw: "1e30", expect: 1) [13 ms] 失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+m2b :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_範囲の外は0から1に丸めて丸めたと返す(raw: "-1", expect: 0) [21 ms]   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_範囲の外は0から1に丸めて丸めたと返す(raw: "1e30", expect: 1) [13 ms] 失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+m2c :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_有限でない値は置かず警告する(raw: "Infinity") [12 ms]   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_有限でない値は置かず警告する(raw: "NaN") [43 ms]   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T18_有限でない値は置かず警告する(raw: "-Infinity") [9 ms] 失敗!   -失敗:     3、合格:     7、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+m3 :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T15_植民地だけの標的は併合した_国を持つ標的は屈服させたのまま [24 ms] 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 4 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+m4 :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T13_追い風の内訳は3桁で負のゼロを出さず_他の項の和が合計に合う [16 ms] 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+m5 :   失敗 PriceOfBread.Tests.PlayHarnessTp1674Tests.T19_報告の器の行は戦時の徴募の器と一致する [351 ms] 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0) 
+done
