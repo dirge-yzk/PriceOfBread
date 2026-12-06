@@ -122,6 +122,25 @@ def wars_tables(d, seeds):
             T['cp_rows'] += len(rows); T['cp_ncol'] += sum(int(r[ix['nCollapse']]) for r in rows)
     return T
 
+def rewar(d, seeds):
+    # 記録（反証役の低・事前登録 [16]）：崩壊の講和の後 12 か月以内に、負け手が片側にいる新しい戦争が始まった割合（講和の行が分母）と、1 か月以下で終わった戦争の本数（wars_s の months≦1）
+    R = dict(peace=0, rewar=0, rewar_a=0, one=0)
+    for sd in seeds:
+        wars, _ = wexit_wars(d, sd)
+        starts = [(w['m'][0], w['a'], w['b']) for w in wars]
+        p = os.path.join(d, f'cpeace_s{sd}.tsv')
+        if os.path.exists(p):
+            h, rows = read_tsv(p); ix = {n: i for i, n in enumerate(h)}
+            for r in rows:
+                m, lo = int(r[ix['month']]), r[ix['loser']]
+                R['peace'] += 1
+                hit = [s for s in starts if m < s[0] <= m + 12 and lo in (s[1], s[2])]
+                if hit: R['rewar'] += 1
+                if any(s[1] == lo for s in hit): R['rewar_a'] += 1
+        h, rows = read_tsv(os.path.join(d, f'wars_s{sd}.tsv')); ix = {n: i for i, n in enumerate(h)}
+        R['one'] += sum(1 for r in rows if int(r[ix['months']]) <= 1)
+    return R
+
 def report(name, d, seeds, out):
     for lab, ss in (('種 ' + str(seeds[0]) + '-' + str(seeds[len(seeds) // 2 - 1]), seeds[:len(seeds) // 2]),
                     ('種 ' + str(seeds[len(seeds) // 2]) + '-' + str(seeds[-1]), seeds[len(seeds) // 2:]), ('全て', seeds)):
@@ -138,6 +157,8 @@ def report(name, d, seeds, out):
         go, gn = S['groups_old'], S['groups_new']
         out.append('  崩壊の講和の群の大きさ（旧で終わる物だけ→新）：' + '・'.join(f'{k}本 {go[k]}' for k in sorted(go)) + ' → ' + '・'.join(f'{k}本 {gn[k]}' for k in sorted(gn)))
         out.append(f'  wars_s：本数 {T["n"]}・長さの中央 {statistics.median(T["months"]) if T["months"] else 0}・白紙 {T["blank"]}（{T["blank"] / max(1, T["n"]):.4f}）・続いている {T["running"]}・cpeace の行 {T["cp_rows"]}（nCollapse の和 {T["cp_ncol"]}）・政体の押し付け {T["imp"]}（英 {T["imp_uk"]}）')
+        RW = rewar(d, ss)
+        out.append(f'  再戦（記録）：崩壊の講和 {RW["peace"]} 件のうち 12 か月以内に負け手が片側にいる戦争が始まった {RW["rewar"]}（{RW["rewar"] / max(1, RW["peace"]):.4f}・負け手が A の側 {RW["rewar_a"]}）・1 か月以下で終わった戦争 {RW["one"]}')
         out.append('  種ごとの崩壊の後に続いた月：' + ' '.join(f's{k}={v[0]}/{v[1]}' for k, v in S['cont_by_seed'].items()))
 
 def main():
