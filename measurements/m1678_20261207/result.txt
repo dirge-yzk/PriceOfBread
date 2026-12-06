@@ -1,0 +1,9 @@
+(1678) c201pu 結果（事前登録 5440b7685 の後・実装 07e016f2f・試験 be88b4991）
+- DiplomacyParallelTests（P1・P2・P4・P5・P6）：POB_PARDIP 0・1・2・3 の各回で 5/5 緑（dpt_pardip.txt）。
+- 突然変異（使い捨ての木 D:/PoB_work/c201pu_work/mt・mut.tsv）：
+  μ1 行の始まり+1：P6 赤（口 0 の投射の表 462→459 鍵）・P1 緑・P4 緑（口どうしの比べには出ない＝予言どおり）。
+  μ2 AddTension を body へ：P6 赤（口 1 で辞書の同時の書き込みの例外）・P4 赤（口 1 の緊張が口 0 と違う）・P1 赤。
+  μ3 同盟の早い戻りを外す：P6 赤（投射の表 462→480 鍵）・P1 緑・P4 緑。
+- フルスイート（split_suite.sh・SKIPINS=1・HEAD be88b4991）：Category!=FullLength 3400＋Tests.Ui 241＝3641（--list-tests と一致・m1675 の 3640＋P6）・赤 0・スキップ 2（元から）・FullLength 7/7・savetest OK・leakhunt 保存則違反なし（suite.txt）。
+- 壁時計（wall1.tsv・種 1・200 四半期・前後を交互に 3 組）：外交の全体 dip_s 平均 2.824→2.858（+0.034 秒）・緊張 0.879→0.894（+0.015）・壁 49.13→47.44（A1 の初回の揺れ）。
+  予言（−0.15〜+0.10）の内・減りは測れない＝縮め（並列の単位を ArmyShape とそろえ、使わない引数を消す）として入れる。6 本の報告は全行一致（repcmp.txt・判定ではない）。

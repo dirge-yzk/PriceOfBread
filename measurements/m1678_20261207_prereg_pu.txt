@@ -1,0 +1,64 @@
+(1678) c201pu 事前登録（恒等（並列）・波201 の席 ③・00一覧 0 の㊷ (c)＋(1669) dt の申し送り〈ForEachPair の使わない引数 c〉）
+起点 4ce6a5d02（origin/main・m1675）。枝 c201pu・worktree D:/PoB_work/wt_c201pu。書いたモデル：Claude Opus 5.5。2026-12-07。
+
+[1] 区分と予言
+  恒等の線（区分 I）。形は〈入口〉（並列の配り方の単位だけを変える・式は 0 行）。
+  予言：素の 5 種・計器つき 10 種・NG の集合・.cost の推定は m1675 と全行一致（名乗り行の SOURCE-HASH を除く）。計算量の予言 0 秒。
+  新しい状態 0・新しい係数 0・旗 0。並列の門（PairParallel）は変えない。
+
+[2] 消す物と残す物（4ce6a5d02 で grep）
+  変える
+  - Diplomacy.cs:3332 ForEachPair(int m, Coefficients c, Action<int> body) → ForEachPair(int m, Action<int> body)（c を外す・:3330 の注〈c は読まない〉も消す）。
+  - Diplomacy.cs:3361〜:3384 ThreatReachAll：組の表 pairs（1 本の List）は今のまま持ち、行（脅威を持つ国 bigs[i]）ごとの始まりの添字の配列 start[rows+1] を足す。
+    並列の単位を〈組 1 つ〉から〈行 1 つ〉へ：ForEachPair(rows, i => for k in start[i]..start[i+1]−1 { 今の body の中身 })。
+    m＝0 の時は今と同じく ForEachPair を呼ばない（ParallelPairCount を今と同じに保つ）。
+    1 本の糸の後段（fresh なら ProjectionStore・reach>0 なら AddTension）は今の組の順（k＝0..m−1）のまま＝字を変えない。
+  - ArmyShape.cs:37 dip.ForEachPair(n, c, j => → dip.ForEachPair(n, j =>（呼びの引数だけ）。
+  - 注：Diplomacy.cs:3322 の口 2・3 の説明（〈並べる順を逆〉〈逆の組の順に逐次〉→ 単位〈行〉の逆）・:3330・:3359〜:3360 の要約。
+  読み手の grep（ForEachPair・ThreatReachAll・PairParallel）
+  - SimCore：Diplomacy.cs:3328・:3332・:3335・:3361・:3371・:980（呼び手）・:974・:988（注）／ArmyShape.cs:37。他 0。
+  - Runner・App・Display：0。
+  - Tests：DiplomacyParallelTests.cs:200（注の文字列だけ）。呼ぶ試験 0（P1〜P5 は ThreatTension・ArmyShape.Compute を反射で呼ぶ＝引数の形に依らない）。
+  - scripts：c196dp/mut.py（(1655) の突然変異の字）＝μ1・μ3・μ5 の字（ProjectionPeek の行・`var (big, other, _, bw) = pairs[k];`・ProjectionPeek の本体）と μ2 の字（`for (int k = 0; k < m; k++)` の 1 本の糸の段）はこの線でも残す＝今の台本はそのまま当たる見込み（μ4 は (1669) から当たらない）。触らない（持ち主の外）。
+  - measurements の台本：0。POB_COEF の名前：0（係数を足さない・消さない）。SaveGame の名前の表：0（欄を足さない・消さない）。docs/機能の台帳.md の錨：0（grep で 0 件）。
+  残す：PairMode（POB_PARDIP 0〜3）・ParallelPairCount・PairParallel・ProjectionPeek・ProjectionStore・ThreatReachOf・ArmyShape の行の中身・緊張の式・ArmyShape の 1 本の糸の段。
+  他の線との重なり：cd（Military.cs ほか）・fc（Coefficients の部品・EconomyStep ほか・Diplomacy.cs の旗は fc の外）・tm（Runner・Tests.Ui）＝持ち物の重なり 0。
+    共通の WriterRatchetTests.cs・DormantIdentityTests.cs：この線は触らない見込み（触れば ★(749) の写しだけ・報告に列挙）。
+
+[§0] 実装の前に数えた物
+  1. 組の数と脅威を持つ国の数（使い捨ての木 D:/PoB_work/c201pu_work/mt に ThreatReachAll の頭で (bigs, m, n) を書く 1 行を当て、種 1・668 四半期・計器なしで回した）：
+     呼び 2004 回（668×3 か月）・脅威を持つ国（行）10〜16（中央 13・平均 12.92）・組 m 586〜959（中央 771）・国 n 中央 61。生は measurements/m1678_20261207/probe_pairs.tsv。
+  2. 書き込み：行 i の body は k∈[start[i], start[i+1]) の reach[k]・proj[k]・fresh[k] だけを書く。start は並列の前に 1 本の糸で決める（start[i]＝行 i の最初の組を並べる直前の pairs.Count・start[rows]＝m）。行どうしの添字の範囲は重ならない。
+     body が読む共有の物（pairs・_projStep・_alliance・_dependency・国境の表）は今と同じで、並列の中で書かない（(1659) の getter の控えも呼ばない＝P5）。
+  3. 1 本の糸の書き込みの順（ProjectionStore と AddTension）は今の組の順のまま（字を変えない）。
+  4. 浮動小数の順が変わる箇所：0。各組の値は今と同じ式を同じ引数で 1 回求めるだけ（行の中で k の順に回すのは値に入らない）。緊張へ足す順は [3] の 1 本の糸のまま。
+     紙の確かめ：同じ盤面で旧（組の単位）と新（行の単位）の食い違いの数は新しい試験 P6 が数える（予言 0）。
+  5. 壁時計：組 771 を 16 コアへ配る形から、行 13 を配る形へ。1 組の仕事は小さく（投射＋届き方）、行あたり 約 60 組。
+     予言：1 種 200 四半期の外交の全体（POB_TIME の Diplomacy.Step）で −0.15〜+0.10 秒（行が 13 でコア 16 より少ないので遅くなる側もありうる）・壁の秒は揺れの内〈推〉。記録で門ではない。
+     測り方：(1655) の wall1 の形（scripts/instruments/c196dp/wall.sh の写し＝scripts/instruments/c201pu/wall.sh・同じ機械・同じ時・前〔4ce6a5d02 のビルド〕と後〔この線のビルド〕を交互に 3 組・種 1・200 四半期・POB_TIME=1）。
+     減りが測れなくても、縮め（並列の単位を ArmyShape とそろえ、使わない引数を消す）として入れる。
+  6. [CallerLineNumber]・[CallerMemberName] の鍵：Diplomacy.cs の :3320 より後に 0 件（awk で grep・ファイルは :3386 まで）。この線の行の増減は :3320 より後だけ＝鍵のずれ 0。ArmyShape.cs は行の中の置き換えだけ（行の数は変えない）。
+
+[3] 足す試験と突然変異
+  足す：DiplomacyParallelTests.P6（盤面は試験の中で置く）
+    盤面：開幕の世界（種 1）で外交を 1 歩進めた後、経済を持つ国の先頭 8 国を脅威を持つ国（行）に置き、脅威の値を国ごとに違う値で置く。
+      反射で 1 組を同盟にする（行の国どうし・交戦中でない）。国境の表は ArmyShape.Borders・交戦の組は WarKeySet。歩の投射の表を開いて ThreatReachAll を反射で呼ぶ。
+    突き合わせ：(a) 口 0・1・2・3 の新（行の単位）と、(b) 試験の中で書いた逐次の参照（公開の ThreatReach＝同盟の早い戻り＋Projection を組の順に呼び、届き方＞0 なら AddTension）と、
+      (c) 試験の中で書いた旧の組の単位（組 1 つを Parallel.For の 1 単位・ProjectionPeek と届き方の式を反射で呼ぶ・後段は組の順の 1 本の糸）が、
+      歩の投射の表の鍵と値の並び・緊張の表と内訳の鍵と値の並び（ビット）で全て一致。届き方は緊張の差（鍵ごと）で突き合わさる。
+    対照の件数：組 ≧ 300・同盟の組 ≧ 1・表の鍵 ≧ 100・緊張の動いた値 ≧ 10・口 1・2 で並列の道を通った回数 ≧ 1。
+  突然変異（使い捨ての木 D:/PoB_work/c201pu_work/mt・台本 scripts/instruments/c201pu/mut.py・mut.sh・結果は measurements/m1678_20261207/mut.tsv）
+    μ1 行の始まりの添字を 1 つずらす（body の k の始まりを start[i]+1）→ P6 が赤（各行の最初の組が抜ける）の見込み。P1・P4 は緑の見込み（全ての口で同じに抜けるので口どうしの比べでは赤にならない＝P6 の参照との比べで赤）。
+    μ2 AddTension を body の中へ移す（1 本の糸の段から外す）→ P6 が赤（口 2・3 で緊張へ足す順が変わる・口 1・2 は並列の中で辞書を書く）の見込み。
+    μ3 HasAlliance の早い戻りを外す → P6 が赤（同盟の組の届き方が 0 でなくなる＝逐次の参照と違う）の見込み。
+    表：突然変異ごとに、どの試験で赤か（P1・P4・P6 を回す）。
+  ソースを走査する番人の点検（㉘）：IndustrializationReaderTests の許可表・UnitTypeTests・InstrumentsTests・WriterRatchetTests の宣言の表・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests に
+    Diplomacy.cs:3320〜:3400・ArmyShape.cs:37 の行を名指す物は 0（grep）。`new MoneyStock(` の件数（SimCore 62）は変えない。route_anchors.tsv（scripts/instruments/flow262/）に Diplomacy.cs・ArmyShape.cs の鍵の行 0。
+    書き換える件数の予言（㉑）：0。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字）
+  --tests-delta +1（P6）。--grown-ok・--added-tables・--cost-allow・--rows-grown-ok は無し。計器や表示の台帳に触らない。
+  合流の腕 Z（段 2・全表・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak）で素の 5 種・計器つき 10 種が m1675 と名乗り行を除いて全行一致の見込み。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。
+  線の試験：フルスイートを 1 回（split_suite.sh・SKIPINS=1）。自前の ident と腕は回さない。

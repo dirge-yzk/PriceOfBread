@@ -1,0 +1,6 @@
+same A1.out
+same A2.out
+same A3.out
+same B1.out
+same B2.out
+same B3.out
