@@ -1,0 +1,8 @@
+# (1659) c197ds 突然変異（使い捨ての木 D:/PoB_work/c197ds_work/mt＝a9489df32 の写し・台本 scripts/instruments/c197ds/mut.sh・mut.py・2026-12-06）
+μ	中身	予言	結果
+mu0	突然変異なし（対照）	全て緑	緑 11/11（DiscoveryParallelTests P1・P2・P3・DiplomacyParallelTests.P5・DiscoveredFollowsOwnerTests 6・DiscStaleInstrumentTests 1）
+mu1	旗 0 でも並列	P2 赤	P2 赤
+mu2	旗 1 の判定を逆にする	P3 赤・P2 赤・P1 赤	P1・P2・P3 赤（3/3）
+mu3	(1655) dp の μ3（ThreatReachAll の並列の中で SyncGdp と RegionPopsThisStep を呼んで捨てる）	P5 赤	P5 赤（中身：並列の組の段が州の人口の和の控えを 61 国ぶん書いた）
+mu4	旗 0 の時も口 3 は逆の順	P2 赤	P2 赤
+等価と名乗る突然変異：0（全て予言どおり赤）。生の記録：D:/PoB_work/c197ds_work/mut/*.log・mut.tsv。
