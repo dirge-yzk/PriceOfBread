@@ -110,6 +110,38 @@ def cons_caps(d, s):
         out[(reg, y)] = (k, sv, e)
     return out
 
+def clsflow_cols(d, s, cols):
+    # (1662) 反証役の低への答え：国×階級 の任意の列の全期間の和
+    out = {}
+    p = os.path.join(d, 'clsflow_s%d.tsv' % s)
+    if not os.path.exists(p):
+        return out
+    for ix, row in rows(p):
+        k = (row[ix['nation']], int(row[ix['classId']]))
+        a = out.setdefault(k, [0.0] * len(cols))
+        for i, c in enumerate(cols):
+            v = fnum(row[ix[c]]); a[i] += v if v == v else 0
+    return out
+
+MERCHANT, ARTISAN, CLERGY = 10, 11, 6
+MA_COLS = ['pettyOutK', 'riseOutK', 'midFallOutK', 'clergyExitOutK', 'fallOutK']
+
+def section_ma(base_cls, arm_cls, base, arm, seeds, w):
+    # (1662) 商人と職人の 1949 年の数（class_s sizeK）・小営業の入口（全階級の pettyOutK の和）・商人と職人の資本家への昇格（riseOutK）と中流の転落（midFallOutK）・聖職者の離脱と転落（clergyExitOutK・fallOutK）＝全期間の和・種の中央
+    w('## 記録：商人と職人の数（1949 sizeK）と小営業の入口・昇格・中流の転落・聖職者の離脱と転落（clsflow 全期間の和・種の中央）')
+    w('国	腕	商人 1949	職人 1949	小営業の入口(全階級 pettyOut)	商人 riseOut	職人 riseOut	商人 midFallOut	職人 midFallOut	聖職者 clergyExitOut	聖職者 fallOut')
+    for label, cls, d in (('基線', base_cls, base), ('腕', arm_cls, arm)):
+        if not cls or not d:
+            continue
+        fl = [clsflow_cols(d, s, MA_COLS) for s in seeds]
+        for n in NATIONS:
+            def sz(c):
+                return med([cb.get((n, 1949, c), (float('nan'),))[0] for cb in cls])
+            def f(c, i):
+                return med([x.get((n, c), [float('nan')] * len(MA_COLS))[i] for x in fl])
+            petty = med([sum(v[0] for k, v in x.items() if k[0] == n) for x in fl])
+            w('	'.join([n, label, g(sz(MERCHANT)), g(sz(ARTISAN)), g(petty), g(f(MERCHANT, 1)), g(f(ARTISAN, 1)), g(f(MERCHANT, 2)), g(f(ARTISAN, 2)), g(f(CLERGY, 3)), g(f(CLERGY, 4))]))
+
 def section_class(label, d, seeds, w):
     w('## %s：国の階級の貯蓄（class_s の sizeK・savingsStock・年の最後の行・種の中央）' % label)
     w('国\t年\t貴族/単位\t聖職者/単位\t全体の平均/単位\t閉じた上流を除く平均/単位\t全体÷除く\t資本家/単位\t資本家の数(sizeK)')
@@ -202,6 +234,7 @@ def main():
         section_new('腕', amc, anews, w)
         af = [clsflow_sum(a.arm, s) for s in seeds]
     section_compare(bc, ac, bf, af, w)
+    section_ma(bc, ac, a.base, a.arm, seeds, w)
     text = '\n'.join(lines) + '\n'
     if a.out:
         with open(a.out, 'wb') as f:
