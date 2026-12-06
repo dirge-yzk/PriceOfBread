@@ -1,0 +1,76 @@
+# (1669) c199dt 事前登録（波199・恒等の線・並列）2026-12-06・枝 c199dt（d0e6bf479 から）
+# 0 の㊷ (a) 外交の緊張の縮め（DriftTension の Powers.Find を番号から国を引く表へ）＋ ProjectionRuleMin・ProjectionUsesLand・OriginNations を消し、外交の組の並列と国の締めの並列の門を〈常に許す〉へ。
+# 形は〈尾〉（届かない値の休眠の枝と、それを見張る門を消す・同じ値を返す引き方へ替える）。注とコメントだけの線ではない（フルスイートを 1 回回す）。
+# 書いたモデル：Claude Opus 5.5。作者「全て推奨で」で推奨を採った（承認とは書かない）。
+
+[1] 恒等の線。予言＝成績表（素の 5 種・計器つき 10 種）の行の違い 0（名乗り行の SOURCE-HASH を除く）・計器の全表の違い 0・.cost の件数の違い 0・NG の集合は m1666 と同じ。
+    自前の ident は回さない（合流の腕 Z が判定する・段 2・全表・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak）。
+    浮動小数の順序が変わる箇所：0 か所（足す・掛ける式は 1 字も変えない。遺恨の風化の keep＝1.0 − 0.5 × (Repl(hi) + Repl(lo)) はそのまま・Repl の引き方だけ替える）。
+    同じ盤面で旧と新の比較の食い違い：紙で数える対象の式が無い（比べるのは「国を引く」結果＝参照の同一）＝新しい試験 T2 が同じ盤面で Powers.Find と表の引きを全ての鍵で突き合わせる（食い違い 0 を Assert）。
+
+[2] 消す物と残す物（d0e6bf479 で grep・SimCore・Runner・App・Display・Tests・scripts・measurements の台本・docs/機能の台帳.md）
+  消す
+  - Coefficients.p08_audit_soldiers.cs:117 ProjectionRuleMin（既定 1.1）・:118 ProjectionUsesLand（既定 0）
+  - Diplomacy.cs:3245〜:3258 ProjectionCore の ≦1 の枝（他国と従属国の州の Rule を読む投射の起点）・:3265〜:3270 OriginNations（呼び手はこの枝だけ）
+  - Diplomacy.cs:3345 PairParallel の条件 `&& c.ProjectionRuleMin > 1.0`（引数 c も読まなくなるので PairParallel から外す）
+  - Diplomacy.cs:3358 ForEachPair の口 3 の条件 `&& c.ProjectionRuleMin > 1.0`
+    （ForEachPair の引数 c は読まなくなるが、呼び手 ArmyShape.cs:37 が持ち主の外のため名前を残す＝申し送り）
+  - MultiNationSim.cs:1696 CloseParallelToday の `foreach (var s in Nations) if (!(s.World.Coef.ProjectionRuleMin > 1.0)) return false;`
+  - 上の注（:3344・:3348・:1692）の ProjectionRuleMin の段
+  - 試験 DiplomacyParallelTests.cs:167〜:179 P3（ProjectionRuleMin≦1 で逐次へ落ちる＝消したメンバーの試験）・Board の引数 ruleMin（:132・:138・P4 の :184・:190 の 1.1 を外す＝既定と同じ値）・:8 の注の P3
+  - 試験 DormantIdentityTests.cs:112（DormantZeroFields の ProjectionUsesLand）・:225〜:227（ProjectionRuleMin＞1 の Assert と注 2 行）
+  - scripts/instruments/flags/flag_life.tsv:133 ProjectionUsesLand の行（FlagLifeTableTests が〈表の名は Coefficients にある〉を見る＝欄を消すと赤になる・持ち主の外＝下の重なりに書く）
+  読み手の grep（注の外の行）
+  - SimCore：Coefficients.p08:117・:118／Diplomacy.cs:3245・:3247・:3250・:3251・:3255・:3266（定義）・:3345・:3358／MultiNationSim.cs:1696。Runner・App・Display：0。
+  - Tests：DiplomacyParallelTests.cs:138・:167〜:178／DormantIdentityTests.cs:112・:227。
+  - scripts：c196dp/mut.py:21〜:22（μ4＝消す行を当てる＝頭に注を書いて残す・(1585) の前例）・r1141/mk_ledger.py:123・r1084/flags50.py:62（過去の台帳の文字列＝読むだけ・触らない）・flags/flag_life.tsv:133。
+  - measurements の台本：m1522_20261202/scripts/g9.py:7（過去の数え＝触らない）。他は過去の表（reanchor*.tsv ほか＝触らない）。
+  - POB_COEF の名前：scripts・measure.sh・batch.sh・ident.cfg に 0。SaveGame：Coefficients を名前で書く＝欄が消えるだけ（旧版との互換は要らない）。
+  - docs/機能の台帳.md:459（S25-61）・:1496（S27-H015）の錨＝〈—（名 は消した＝(1669) c199dt・<消したコミット>）〉の形へ（(1666) 3c7bc944c の前例）。
+  - Climate.CityCoord の他の読み手：ArmyShape.cs:130・BilateralMarket.cs:402 ほか多数（残る）。PathGraph.LandDistanceKm の他の読み手：Simulation.cs:600・Transport.cs:315・計器 InstrumentsCess.cs:78・InstrumentsPortch.cs:18・試験 PathGraphTests・LandGraphFixTests（残る）。
+  - 〔履歴 Diplomacy.cs#357〕・#358 の注の行（:3243・:3244）は消さない・動かさない。
+  残す
+  - DependentsOf（他の読み手あり）・ChokeOpenFor／suezOpen・panamaOpen（首都からの海路の距離が読む）・ProjectionCore の他の行。
+  - 緊張の表を組の番号の配列へ替える件（0 の㊷ (b)）：入れない。_tension は Dictionary の挿入の順が DriftTension の回る順・TensionTableOrderTests ①・セーブの順・計器 dipcool_s の行の順を決める。
+    組の番号の配列は組の番号の順に回る＝挿入の順を保つには挿入の順の列を別に持つ必要があり、それは今の Dictionary と同じ物になる（縮まない）＝この線では保てない（設計の要点は報告へ）。
+  - (c) 脅威の組の並列の単位のまとめ：入れない（指示どおり）。
+
+[2′] DriftTension の表の形（0 の㊷ (a)）
+  - DriftTension の頭（計器 DipcoolBefore の後・鍵の走査の前）で 1 回、Dictionary<int, Power> を Powers の順に TryAdd で作る＝同じ番号が 2 つあれば先の国（Powers.Find と同じ＝最初に当たる物）・無い番号は GetValueOrDefault で null（Find と同じ）。
+  - CannotDeclareWar はこの表を読む局所関数へ（呼ぶ字 `CannotDeclareWar(k)` は変えない＝c112hy/mut.py の M3 の字が当たり続ける）。遺恨の風化の Repl も同じ表から引く。
+  - 月の中で Powers を変える物は無い：DriftTension の中の呼び（CoolSlot→CoolWhy・InDependency・ReplacementRate・計器 DipcoolBefore／After）は Powers を足さない・消さない（grep：Powers.Add は MultiNationSim.cs:91・:103・:431・Remove は Diplomacy.cs:394 だけ＝どれも DriftTension の外）。
+  - getter の副作用の点検（(1657) 教訓①）：表を作る読みは Power.Id（欄）だけ。ReplacementRate は AllPops を読むだけ（控えに書かない）・呼ぶ回数と順は今と同じ（Repl の控え repl はそのまま）。InDependency は _dependency を読むだけ。
+  - 既にある索引：_suzOf（宗主の表）は番号→宗主で別物＝使えない。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c199dt_work/mt・結果は measurements/m1669_20261206_mut_dt.txt・台本 scripts/instruments/c199dt/mut.py）
+  足す試験（新しいファイル PriceOfBread.Tests/DriftTensionTableTests.cs・盤面は試験の中で置く・期待の値は手で置いた盤面の数と、試験が自分で選んだ国の ReplacementRate から組む）
+  - T1 遺恨の風化は鍵の 2 国から引いた置き換わり率の平均で薄れ、国の無い番号は標準のピラミッドで薄れる（前提：選んだ 2 国の率が互いに違い、標準とも違う）。
+  - T2 高い帯の鍵：従属の組は凍結の速さ・Powers に無い番号を含む組は凍結に倒れない（平時の減衰）・Powers の末に同じ番号の別の国（従属でない）を足しても先の国で引く（Find と同じ）・全ての鍵で表の引きと Powers.Find が同じ参照。
+  突然変異（全て赤になること）
+  - μ1 表を引き違える：CannotDeclareWar の b を hi で引く（a・b の入れ替えは InDependency が両向きを見るので等価の突然変異＝緑のまま・記録だけ）→ HyenaBranchTests.H2（組 F 119.8）と T2 が赤の見込み。
+  - μ1b Repl を鍵の上の番号だけで引く（Repl(lo) の代わりに Repl(hi)）→ T1 が赤の見込み。
+  - μ2 名簿の番人：消した名を 1 つ SimCore へ戻す（Coefficients.p08 に ProjectionUsesLand の欄を 1 行戻す）→ RetiredNameRosterTests〈読む行の数は許可表のとおり〉が赤の見込み（名簿から名を抜く形は〈無いこと〉だけを見るので緑のまま＝記録）。
+  - μ3 無い番号で例外：GetValueOrDefault を添字へ → T1・T2 が赤の見込み。
+  - μ4 後勝ち：TryAdd を代入（byId[p.Id] = p）へ → T2 が赤の見込み。
+  ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）
+  - RetiredNameRosterTests：名簿に 1 行（DeletedDt1669＝ProjectionRuleMin|ProjectionUsesLand|OriginNations）を足す・許可表の行 0（SimCore・Runner・App・Display の注の外の読み手 0）。
+  - DormantIdentityTests：DormantZeroFields から 1 名を外す（件数の Assert は無い）・:227 の Assert を消す。
+  - 工業化度の読み手の許可表：触らない（0 件）。`new MoneyStock(` の件数：62（変わらない）。route_anchors.tsv：Diplomacy.cs・MultiNationSim.cs の鍵の行に触れない（鍵は字で引く・消す行は鍵の行でない）。
+  - WriterRatchetTests の宣言の表：触らない（Diplomacy.cs と MultiNationSim.cs の消す行は宣言の対象の書き手でない）。FlagLifeTableTests：flag_life.tsv の 1 行を消す（行の数 ≧100 の前提は保つ）。
+  - [CallerLineNumber] の鍵：Diplomacy.cs の :3245 より後・MultiNationSim.cs の :1691 より後に、鍵を持つ口（SetDependency・RemoveDependency・TakeGold・GiveGold・Transfer・PaySales・Procure・Blend）の呼びは 0＝ずれる鍵 0。ce の :2320〜:2450 は前にあり、この線の行の数の増減を受けない。
+  - 試験の数：Category!=FullLength で −1（P3）＋2（T1・T2）＝＋1（3615→3616）。FullLength 7 本は変わらない。
+  計算量：.cost の件数は変わらない。壁時計で減る秒は線では測らない（〈推〉約 0.1〜0.2 秒・合流の腕 Z の壁で読む）。
+
+[4] 合流の腕 Z の宣言（そのまま渡す）：--tests-delta 1。--grown-ok・--added-tables・--cost-allow は無し。
+    段 2・全表・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak。素の 5 種・計器つき 10 種が m1666 と名乗り行を除いて全行一致。計器や表示の台帳には触らない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告へ回す（調整しない）。
+
+他の線との重なり（d0e6bf479 で grep）
+  - Diplomacy.cs：ce は :2320〜:2500、dt は :3238〜:3360＝重ならない。
+  - DormantIdentityTests.cs：dt は :112・:225〜:227、sr は :181＝重ならない。
+  - RetiredNameRosterTests.cs：rp・sr・dt が名簿の末（:29 の後）に 1 行ずつ足す＝同じ所＝合流で 3 行とも残す。
+  - docs/機能の台帳.md：dt は :459・:1496 だけ。rp（S06-10・S06-11）・sr とは行が違う。
+  - flag_life.tsv：dt は :133 を消す（持ち主の外・欄を消すと FlagLifeTableTests が赤になるため要る）。sr は :18（SatReadersToDiscontent）・ce は旗 1 行を足す＝行は違う。
+  - 新しいファイル PriceOfBread.Tests/DriftTensionTableTests.cs（持ち主の一覧の外・新しいファイル＝重ならない）。
+  - MultiNationSim.cs・Coefficients.p08・DiplomacyParallelTests.cs・c196dp/mut.py は dt だけ。
