@@ -44,7 +44,7 @@ public static partial class Instruments
         const double eps = 1e-9;
         int ng = cap.Markets.Length;
         double scale = cap.MilitaryScale, scalePeace = cap.MilitaryScalePeace;
-        double priceLevel = System.Math.Max(cap.PriceLevel, eps);
+        double priceLevel = System.Math.Max(!double.IsNaN(S(w).ArmsPriceAtClose) ? S(w).ArmsPriceAtClose : cap.PriceLevel, eps);   // (1672) c200pl 写しは機関が使った締めの前の物価を読む（W2 の後の州の欄は締めの後の物価）
 
         // 陸の装備の段に入る財（艦は 0）の、発見の解禁度を通した重み付きの原単位
         int nb = c.MilitaryGoods.Length;

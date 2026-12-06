@@ -396,7 +396,7 @@ public sealed class MultiNationSim
         // ★発見は親から（段2A・独立は文明を巻き戻さない＝技術水準と同じ）。移った州は新しい国の配列を読む（月次の写しを待たない）。
         System.Array.Copy(pw.Discovered, nw.Discovered, System.Math.Min(pw.Discovered.Length, nw.Discovered.Length));
         nw.WorldDiscovered = pw.WorldDiscovered;   // 世界の解禁の和は全ての国で同じ配列
-        foreach (var rr in regs) rr.Discovered = nw.Discovered;
+        foreach (var rr in regs) { rr.Discovered = nw.Discovered; rr.PriceLevel = nw.PriceLevel; }   // (1672) 移った州の物価も新しい国の物価へ（Adopt を通らない口）
         Transport.Receive(nw, railIn, shipIn, pw.ShipSteamShare.Value);   // Receive〔履歴 MultiNationSim.cs#42〕
         // 政体の含意する参政権・報道の床は構築時と同じ規則で畳み直す（写した親の値が床を下回らないように）。〔履歴 MultiNationSim.cs#43〕
         nw.CopyLawsFrom(pw);

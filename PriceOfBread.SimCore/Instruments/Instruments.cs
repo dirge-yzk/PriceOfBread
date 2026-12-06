@@ -58,7 +58,7 @@ public static partial class Instruments
     sealed class WState
     {
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
-        public double FleetMovedOutHome, FleetMovedOutColonial;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕
+        public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
         public long BurTicks; public int BurCalls;         // BurTicks〔履歴 Instruments.cs#6〕
         public List<string>? SecRows;                      // SecRows〔履歴 Instruments.cs#9〕
         public List<string>? EpiRows;                      // EpiRows〔履歴 Instruments.cs#10〕
@@ -1482,7 +1482,7 @@ public static partial class Instruments
     /// </summary>
     internal static void PriceStep(World w, double gdp, double ratio, double cyclical, double pFiat, double fiatP, bool early)
     {
-        var st = S(w);
+        var st = S(w); st.ArmsPriceAtClose = w.Regions.Count > 0 ? w.Regions[0].PriceLevel : double.NaN;   // (1672) c200pl armsfill の写しのために締めの前（州へ写す W2 の前）の州の物価を覚える
         if (!early) BsBiasRead(w, gdp);   // T0a：為替の偏りの再計算（読むだけ）
         {   // 読むだけ（早い呼び〔趨勢の基準を取るだけ〕は数えない）。〔履歴 Instruments.cs#231〕
             bool wm = w.WarmupFrozen; int pc = wm ? st.PcWarmN++ : st.PcGameN++;

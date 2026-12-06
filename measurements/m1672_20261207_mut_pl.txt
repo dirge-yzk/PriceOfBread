@@ -1,0 +1,10 @@
+# (1672) c200pl 突然変異の表（使い捨ての木 D:/PoB_work/c200pl_work/mut＝827a68b9e の detached・台本 scripts/instruments/c200pl/mut_pl.sh と mut_pl.py・生 D:/PoB_work/c200pl_work/mutout の *.trx と test_*.log）
+# old＝2bf1afb28 の形（W2〜W4 を外す）・mu1＝W3 を外す（計画の μ3）・mu2＝日次の写しを 1.0（計画の μ2）・mu3＝W3 を 1.0・mu4＝W2 を外す・mu5＝W4 を外す。予言（事前登録）と全て一致。
+# 赤の理由は全て狙いの Assert（old の T1〜T4＝Assert.Equal の値の違い・T5＝締めの後 ロンドン 1 対 国 1.0051656・mu2 の T6＝日次の後 ロンドン 1 対 国 1.0051656）。
+mutant	T1	T2	T3	T4	T5	T6	red
+old	赤	赤	赤	赤	赤	緑	T1,T2,T3,T4,T5
+mu1	赤	赤	赤	緑	緑	緑	T1,T2,T3
+mu2	緑	緑	緑	緑	緑	赤	T6
+mu3	赤	赤	赤	緑	緑	緑	T1,T2,T3
+mu4	緑	緑	緑	緑	赤	緑	T5
+mu5	緑	緑	緑	赤	緑	緑	T4
