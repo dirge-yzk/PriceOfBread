@@ -1,0 +1,71 @@
+# (1664) c198mx 事前登録（波198・恒等の線・A058 の恒等の束＋0 の㊸）2026-12-06・枝 c198mx（10fcbabd6 から）
+# 形は〈尾〉（読み手の無い名と、常に 1.0 の倍率と、点火済みの旗の旧の道を消す）。注とコメントだけの線ではない（フルスイートを 1 回回す）。
+
+[1] 恒等の線。予言＝成績表（素の 5 種・計器つき 10 種）の行の違い 0（名乗り行の SOURCE-HASH を除く）・.cost の件数の違い 0・NG の集合は m1661 と同じ（新しい 0・外れた 0）。
+    浮動小数の順序が変わる箇所：0 件。式の形を変える行は無い（下の根拠のとおり、×1.0 を外す行と、休眠の枝の中の行だけ）。
+    紙の台本の数え（同じ盤面で旧と新の比べの食い違い）：0 件（根拠は §0-2・IEEE の x*1.0＝x は全ての有限値・-0・NaN で成り立つ）。
+    自前の ident は回さない（合流の腕 Z が判定する）。宣言は ident.sh の字のまま：--tests-delta -2（T0・P2 の 2 本を消す・足す試験は既存の名簿の番人の行だけで本数は増えない）。
+    --grown-ok・--added-tables・--cost-allow は無し（計器の表は列も行も増減しない）。計器の表の鍵（[CallerLineNumber]）はずらさない（§0-6）。
+
+§0（実装の前の決め）
+  §0-1 読み手の grep（10fcbabd6・SimCore・Runner・App・Display・Tests・scripts の *.py *.sh・measurements の台本・POB_COEF の名前・SaveGame）
+    PopDebtLossShare：SimCore＝Coefficients.p03:9（宣言）・Simulation.cs:2466〜:2467（2466 は注・2467 が読み＝主旗 PopDebtDriven>0 の中）。Tests＝DormantIdentityTests:269（ZeroDefaultLedger の名）。
+        scripts＝flags/flag_life.tsv:41（行）・r1084/flags50.py:27（過去の表の文字列・読み手ではない）。POB_COEF で渡す台本 0。App・Display・Runner 0。
+    NavalFuelSortieFloor：SimCore＝Coefficients.p10:63（宣言）・Diplomacy.cs:767（NavalFuelPerGauge>0 の枝の中）。Tests・scripts・Runner・App・Display 0。
+    ClosedWealthMultiple：SimCore＝Coefficients.p04:16（1.0）・Simulation.cs:744〜:745（3000×1.0）。scripts＝flags/flag_life.tsv:58・過去の表 r1189 r1224 r1245（文字列）。Tests 0。
+    WarCoercionDrain：SimCore＝Coefficients.p03:84（宣言だけ・読み手 0）。Runner＝Program.cs:251（politics-ablation の名の文字列 1 つ）。Tests＝DormantIdentityTests:485〜:491（Runner の文字列がある間だけの除外）。
+        scripts・measurements の台本は過去の表の文字列だけ（POB_COEF の読み手 0）。
+    LaborUnionToleratedOutputMul・LaborUnionControlledOutputMul：SimCore＝Coefficients.p02:22〜:23（宣言）・World.cs:1693（旗 UnionBargaining が正なら 1.0 で読まない）。Tests＝SbBargainTests:103・ModernizeReturnAndScoreTests:87。
+    UnionBargaining（旗・既定 1）：SimCore＝Coefficients.p06:104・World.cs:1693・EconomyStep.cs:2256・InternationalMarket.cs:75・Instruments/InstrumentsSb.cs:58（計器）。クラス UnionBargaining（UnionBargaining.cs）は残す（交渉の取り分の本体）。
+        Tests＝SbBargainTests（:36・:47〜:48・:99〜:104・:235 ＋ Twin 呼び 6）・ModernizeReturnAndScoreTests:86・DormantIdentityTests:161（注）・scripts＝flags/flag_life.tsv:101。POB_COEF の台本 0。
+    Improvement.BracketOf：SimCore＝Improvement.cs:27（定義）だけ・呼ぶ所 0（TechProductivityBracketOff の式は World.cs:1704 に別の写しで残る＝別物）。
+    DiscoveredFollowsOwner（旗・既定 1）：SimCore＝Coefficients.p06:106・MultiNationSim.cs:1734・:1736・:1740〜:1745（DiscFollowsOwnerAll）・Territory.cs:351。計器 InstrumentsDiscStale.cs は注だけ。
+        Tests＝DiscoveredFollowsOwnerTests（Setup の引数 flag・T0）・DiscoveryParallelTests（P2・P3 の :167）・DormantIdentityTests:38（注）・scripts＝flags/flag_life.tsv:189・c196dr・c197ds の過去の突然変異の台本（読み手ではない）。
+  §0-2 消して 1 ビットも変わらない根拠
+    ClosedWealthMultiple：3000×1.0（既定）＝3000。MkPop の引数は double（Simulation.cs:1233）＝3000 の整数リテラルは同じ値の double へ変換される。IEEE で x×1.0＝x。POB_COEF で書き換える台本 0。
+    PopDebtLossShare：読みは主旗 PopDebtDriven>0（既定 0）の枝の中だけ＝既定の世界では実行されない。旗を点けた試験（SmallFixes471Tests:493）が通る道は EconomyStep.cs:1578 で、この行を通っても既定の分担率 0 なら
+        p.Debt に MoneyStock(need*0)＝+0 を足すだけ。p.Debt が -0 になることは無い（MoneyStock の和は 0 から始まり減算の結果が -0 になる道が無い）＝消した後も同じ値。
+    NavalFuelSortieFloor：読みは NavalFuelPerGauge>0（既定 0・Military.cs:228 も同じ旗で止める）の枝の中だけ。旗 0 では実行されない。推奨の形＝NavalFuelMul＝ff（出撃の床 0 の線形）。
+        〈作者「全て推奨で」で推奨を採った〉休眠の枝の形が変わる（床 0.4→0）のは、休眠の旗が点いた時の話で既定の軌道に出ない。
+    WarCoercionDrain：SimCore の読み手 0（宣言だけ）。Runner の名の文字列は politics-ablation の旗の表の 1 つ＝消すと表が 1 つ短くなるだけ（既定の軌道・計器の表に出ない）。
+    LaborUnion の乗数 2 本と旗 UnionBargaining：旗 1（既定）では World.cs:1693 は 1.0 に固定＝`double union = 1.0;` にして以後の式（罷業の乗数 union *= …）は同じ書き方のまま残す。
+        EconomyStep.cs:2256 の `coef.UnionBargaining > 0 &&` と InternationalMarket.cs:75 の同じ条件は、既定で常に真＝外すだけ。InstrumentsSb.cs:58 の `if (c.UnionBargaining > 0)` も常に真＝外す。
+    BracketOf：呼び手 0 の static の純関数＝消すだけ。
+    DiscoveredFollowsOwner：既定 1＝Territory.cs:351 は常に向け直す・MultiNationSim.cs の DiscFollowsOwnerAll は常に真。旗 0 の国を作る道は POB_COEF だけ（台本 0）。
+  §0-3 NavalFuelSortieFloor を消した後の休眠の枝の形：`p.NavalFuelMul = ff;`（ff は 0〜1 に収めた値のまま）。
+  §0-4 ProductivityBonus は束から外す（挙動の束の行へ回す）。理由：
+    (a) 試験 10 か所（ConservationTests:459・DestFoodSymmetryTests:43・:107・HungerFlightTests:25・:65・:115・ImmigrationPrefRoomCapTests:111・ReceiveCapRoomTests:54・:219・TerritoryTests:59・:120）は
+        Opportunity を狙いの値へ合わせる釦に使う。既存の欄で合わせられるのは WagePremium だけだが、Simulation.cs:1539 が毎月書き直す＝月を進める試験で釦が消える。LandFactor（ArableLand）は州の人口に依り、釦にすると
+        他の機構（扶養力・受け入れの余地）の前提まで動く＝機構の主張が保てない。
+    (b) 段4c の盤面の bonus 2.5（辺境の豊かな土地）は Opportunity（Territory.cs:134・:139）と産出の乗数（EconomyStep.cs:900）の両方に掛かる。ArableLand か Productivity の 1 つへ畳むと、片方の読み手が変わる。
+    ＝消すと試験の主張か盤面が変わる。作者の指示〈代わりで機構の主張が保てない試験があれば束から外して報告する〉のとおり、この線では消さない。
+  §0-5 getter の副作用の点検（(1657) の教訓①）：消す物は係数の欄・Region の欄の読みと static の純関数だけで、プロパティの getter を消す・書き換える物は 0。Region.ProductivityBonus は消さない。
+  §0-6 [CallerLineNumber] の鍵：行をずらさない形で直す。Simulation.cs:2466〜:2467 は 2 行のまま注へ・Diplomacy.cs:767 の行は注へ置き換えて行数を保つ・EconomyStep.cs・World.cs・InternationalMarket.cs・Territory.cs・Simulation.cs:744〜:745 は 1 行の置き換え。
+    InstrumentsSb.cs:58 の if は注の行へ置き換え（直後の { } は裸のブロックとして残る＝行数が同じ）。ずれるのは Improvement.cs の末（BracketOf の行・後ろに呼びなし）と MultiNationSim.cs:1739 より後
+    （DiscFollowsOwnerAll の 7 行・その後ろの [CallerLineNumber] の口の呼び Transfer・Blend・PaySales・Procure・TakeGold・GiveGold・SetDependency・RemoveDependency は :1729 より後に 0 本＝awk で確かめた）。＝計器の鍵は動かない。
+  §0-7 他の線との重なり（持ち主の表のとおり・同じファイルの別の行）：Coefficients.p03（cp は :61〜:81・mx は :9・:84）・Coefficients.p02（rm は :106〜:113・mx は :22〜:23）・Simulation.cs（cp は :1386〜:1431・mx は :744〜:745・:2466〜:2467）・
+    RetiredNameRosterTests・WriterRatchetTests・DormantIdentityTests・flag_life.tsv は全ての線が自分の行だけ（合流で解く）。
+
+[2] 消す物と残す物
+  消す：Coefficients の欄 PopDebtLossShare・NavalFuelSortieFloor・ClosedWealthMultiple・WarCoercionDrain・LaborUnionToleratedOutputMul・LaborUnionControlledOutputMul・UnionBargaining・DiscoveredFollowsOwner（8 本）・
+        Improvement.BracketOf・MultiNationSim.DiscFollowsOwnerAll・Runner の名の文字列 1 つ・flag_life.tsv の 4 行（PopDebtLossShare・ClosedWealthMultiple・UnionBargaining・DiscoveredFollowsOwner）。
+  残す：Region.ProductivityBonus（§0-4）・クラス UnionBargaining・主旗 PopDebtDriven と DebtRepayFrac・DebtRuinRatio・NavalFuelPerGauge・NavalFuelFillSmoothing・TechProductivityBracketOff・旗 SatReadersToDiscontent・ConfidencePivot・ProjectionRuleMin（他の線・波199）。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c198mx_work/mt・結果は measurements/m1664_20261206_mut_mx.txt）
+  足す：RetiredNameRosterTests の名簿に 1 行（DeletedMx1664：消した 8 本の名と BracketOf・DiscFollowsOwnerAll。UnionBargaining は旗だけを指す正規表現＝クラス名には当たらない）。許可表への足しは 0。
+  書き換える試験（旧の道を固定する番人を今の盤面へ移すか消す）：DiscoveredFollowsOwnerTests（Setup の引数を消す・T0 を消す）・DiscoveryParallelTests（P2 を消す・P3 の旗の前提の行を消す）・
+    SbBargainTests（Twin の off 側＝旗 0 は〈結束 0＝運動体が無い〉盤面へ・U6 は旗 0 の部分を消して 1.0 の側だけ残す・MonthRent の旗 0 の代入を消す）・ModernizeReturnAndScoreTests（組合の乗数の旗 0 の末尾を、容認でも式が動かない主張へ）・
+    DormantIdentityTests（ZeroDefaultLedger から PopDebtLossShare・WarCoercionDrain の除外・注）。守っていた性質の扱い：保存（所得の合計が変わらない）・禁止の国は同じ・統制は票があるときだけ正で容認より小さい・罷業の乗数が残る＝全て残す。
+  突然変異（腕の前に紙で予言）：
+    μ1 消した名を Coefficients へ戻す（ClosedWealthMultiple を 1 行足す）→ 予言：名簿の番人（RetiredNameRosterTests）が赤。μ1b 同じに加えて名簿の正規表現から名を抜く→ 予言：緑（名簿が見張りの本体の対照）。
+    μ2 MultiNationSim.cs の ForEachDiscoveryStep に旗の読み（s.World.Coef.DiscoveredFollowsOwner）を戻す→ 予言：名簿の番人が赤。
+    μ3 World.cs の union を、容認で 0.95 を掛ける形へ戻す→ 予言：SbBargainTests U6 が赤。
+    μ4 Territory.cs:351 の向け直しを外す→ 予言：DiscoveredFollowsOwnerTests T1〜T3 が赤・DiscoveryParallelTests P3 が赤。
+    赤にならない物は穴と名乗り、同じ線で機構の試験を足す。
+  ソースを走査する番人の点検（㉘）：IndustrializationReaderTests の許可表（触る行に工業化度の字なし）・`new MoneyStock(` の件数（Simulation.cs:2467 の 1 件を消す＝SimCore 65→64 を予言。ValueCountRatchetTests の表がこの件数を持つなら 1 件の書き換え）・
+    route_anchors.tsv の鍵の行（Simulation.cs の World.Transfer の行は字を変えない）・WriterRatchetTests の宣言の表（触る行に宣言の字なし＝0 件）・FlagLifeTableTests（表から 4 行を外す）・
+    UnitTypeTests（消す欄に単位型なし）・DerivedValueRatchetTests。書き換える件数の予言（㉑）：走査する番人の表の書き換え＝flag_life.tsv 4 行（消し）・`new MoneyStock(` の件数 1（該当する表があれば）・RetiredNameRosterTests 1 行（足し）。
+
+[4] 合流の腕 Z の宣言（そのまま渡す）：--tests-delta -2。段 2・全表・PRUNE=0・POB_PARCLOSE=1・POB_PARDIP=1・POB_PARDISC=1・--saveleak。素の 5 種・計器つき 10 種が m1661 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しない名は調整せず束から外し挙動の束の行へ回す。種 1 の短い比べで違いが出た名は線で外してよい。
+計算量：削除だけ＝推定の変化 0（.cost の推定が一致すること）。使う量 0。
