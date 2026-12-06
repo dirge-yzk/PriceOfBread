@@ -1792,7 +1792,7 @@ public sealed class World
         reason = "";
         if (SelfPower is null || Diplomacy is null) { reason = "外交なし"; return false; }
         if (target == SelfPower) { reason = "自国"; return false; }
-        if (Diplomacy.RankOf(target) != PowerRank.Minor) { reason = "弱小国が標的"; return false; }
+        if (Diplomacy.RankOf(target) != PowerRank.Minor) { reason = "標的が弱小国でない"; return false; }
         if (Diplomacy.Suzerain(target) is not null) { reason = "既に従属"; return false; }
         if (Diplomacy.Suzerain(SelfPower) == target) { reason = "従属関係"; return false; }   // Diplomacy〔履歴 World.cs#275〕
         if (target.Nation is null && target.ColonyList.Count == 0) { reason = "奪う領土なし"; return false; }   // 全て接収済みの抽象標的＝余剰戦力を捨てて「植民地+0」の空振りになる
