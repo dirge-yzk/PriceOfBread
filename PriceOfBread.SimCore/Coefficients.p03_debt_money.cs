@@ -58,19 +58,12 @@ public sealed partial class Coefficients
     public double PolicyRateCapitalDraw = 1.0;   // 政策金利→外資の引き付け（高金利が資本を呼ぶ＝carry/正貨還流。uniform分は ret−worldRate で相殺＝相対金利差が効く）
     public double ConfidenceSpeed = 0.02;     // 信頼が育つ速さ（月次・遅い＝過信は平穏の年月が育てる。ミンスキー）
     public double PanicSpeed = 0.20;          // 信頼が崩れる速さ（速い＝取り付けは一夜。非対称が恐慌の形を作る）
-    public double PanicSensitivity = 2.5;   // 平穏線を割った充足の不足幅→信頼目標の下げ感応度
-    public double DrawdownPanic = 3.0;        // 景気後退（トレンドGDPのピーク比収縮）→信頼目標の下げ感応度（収縮10%＝目標−0.3）
     public double OverheatFragility = 1.1;        // 過熱(Heat)が閾値を超えた分×これ を信頼目標から減じる（0で無効＝較正中立）
     public double OverheatFragilityThreshold = 1.0; // この与信使用率を超えると過熱が信頼を蝕む（1.0＝枠いっぱい超＝バブル領域。Heat は 0..1.5）
-    public double ConfidencePivot = 0.49;   // 平穏線：これ以上の充足が続くと信頼が満枠へ漸増（割るとパニック側）
-    // --- B-3 金融危機：銀行取り付け・最後の貸し手・民間負債デフレ伝播。すべて Confidence/maxLoans 経由＝実Loans変化は既存の保存安全コードを通る ---
-    public double BankRunSensitivity = 1.16;   // 預金者パニック：充足が平穏線を割った不足幅→実効準備(maxLoans)の縮み（正貨逃避）
-    public Share BankRunMax = new(0.5);           // 取り付けによる実効準備の最大縮小率（0.5＝半分まで）
+    // --- 最後の貸し手：与信の過熱（Heat が LolrHeatTrigger 超）だけで立ち、財政が健全なら準備を広げる。実Loansの変化は既存の保存安全コードを通る ---
     public double LolrHeatTrigger = 0.9;      // 最後の貸し手の発動：与信過熱度(Heat)がこれ超で危機と判定
-    public Share LolrDrawdownTrigger = new(0.10); // 同：景気後退(GdpDrawdown)がこれ超で危機と判定
     public FractionPerQuarter GdpPeakDecay = FractionPerQuarter.FromQuarter(0.02);        // GDPピークの忘却係数（四半期）
     public Share LolrMinFunding = new(0.6);       // 最後の貸し手を担える財政健全度（FiscalFundingRatio）の下限＝破綻寸前の国は救えない（Bagehot：solventにのみ貸す）
-    public Share LolrStrength = new(0.7);         // 危機時に取り付け(run)を打ち消す割合＝流動性供給で恐慌を和らげる（高利＝根治はせず底打ちのみ）
     public Share PreTightenHeatFrac = new(0.75);      // 予防的引締めの発動＝過熱閾値のこの割合から（1.0＝予防なし＝素の過熱閾値のみ）
     public double CrisisAusterityRelief = 0.5;    // 恐慌の谷での緊縮反射の緩和（1.0＝緩和なし＝1930年代の緊縮の罠を素通し）
     // === テーマD 貨幣金融（価格・バランスシート層）===
@@ -78,7 +71,7 @@ public sealed partial class Coefficients
     public RatePerYear LoanSpreadPerYear = new(0.0);           // 民間貸出金利の年率スプレッド（no-loan-interest-cashflow）：借り手(投資家)→預金者の利息移転 bank.Loans×(これ+政策金利項)
     public double PolicyRateLoanWeight = 0.0; // 政策金利（無次元0..1）→年率への換算重み（引締めが借り手の利払いを増やす）
     public double BondLossConfWeight = 0.5;   // 国債二次流通(no-bond-secondary-market)：BondPrice下落(利回り上昇)の評価損が銀行信頼targetConfを下げる×(国内債/GDP)
-    public double DebtDeflationWeight = 4.0;  // フィッシャー民間負債デフレ：デフレ率×レバレッジ(Heat)→信頼目標の下げ（実質債務増→債務者破産→さらにデフレの渦）
+    // 信頼の目標を下げる項は国債の評価損（BondLossConfWeight）と過熱の脆さ（OverheatFragility）だけ（Credit.Step）
 
     // --- 国庫・財政（§9-F／§6.2・段4b）---
     public double WarCoercionDrain = 0.15;    // 治安維持力と軍事のリンク(A)：軍は内外を兼ねる一つの武力＝戦時は前線に取られ国内の治安維持力が下がる

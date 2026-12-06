@@ -297,7 +297,7 @@ public class CreditTests
     }
 
     /// <summary>★信用の旬次（2026-09-30 高速化の段 S3c・近似）：Credit.Step(…, days: h) は信頼を h 日ぶんの緩和の閉じた形 1−(1−速さ)^h で目標へ寄せる
-    /// ＝信頼の目標が旬の中で動かない盤面（過熱の脆さ・退蔵のパニック・負債デフレを切る＝目標が与信の残高と信頼そのものに依らない）では、日次を h 回まわした信頼と
+    /// ＝信頼の目標が旬の中で動かない盤面（過熱の脆さ・退蔵のパニックを切り、目標を国債の評価損で置く＝目標が与信の残高と信頼そのものに依らない）では、日次を h 回まわした信頼と
     /// 丸めの差だけで一致する（目標より上＝崩れる速さ・下＝育つ速さの両方）。与信の残高は目標（信頼×上限）が日ごとに動くので一致しない＝近いことだけを見る。
     /// ⚠突然変異「h 日ぶんを1歩の外挿 h×速さで寄せる」で赤（差は h(h−1)/2×速さ²×隔たり）。</summary>
     [Fact]
@@ -311,10 +311,10 @@ public class CreditTests
             {
                 var w = Board(Rich, 0);
                 w.Explain = null;
-                w.Coef.OverheatFragility = 0; w.Coef.HoardPanicWeight = 0; w.Coef.DebtDeflationWeight = 0;
-                w.Coef.ConfidencePivot = 2.0; w.Coef.PanicSensitivity = 0.25;   // 目標＝1−0.25×(2−充足)∈[0.5, 0.75]＝1.0 は崩れる側・0.05 は育つ側
-                // (1398) c149sd：既定（旗 SatReadersToDiscontent 1）の不穏は大衆の層の不満度の平均 D̄＝参照点を充足の 1.25 上に置いて D̄＝Clamp01(0.8×1.25)＝1＝目標 0.75（旬の中で動かない）。旧の式の盤面（ConfidencePivot）は旗 0 の対照として残す
-                foreach (var p in w.AllPops()) p.LivingRef = p.Satisfaction + 1.25;
+                w.Coef.OverheatFragility = 0; w.Coef.HoardPanicWeight = 0;
+                // (1663) 目標＝1−評価損 0.5×(1−国債の価格 0.5)×1＝0.75（旬の中で動かない）＝1.0 は崩れる側・0.05 は育つ側。旧は不穏の項（ConfidencePivot・PanicSensitivity）で 0.75 を置いた＝その項を消したので国債の評価損で置く（前提の盤面だけの直し）
+                w.GovBondRatePerYear = 2 * w.Coef.BondBaseRatePerYear;   // 国債の価格＝基礎金利÷国債の金利＝0.5
+                w.GovDebt = new MoneyStock(Calendar.PerMonthToPerYear(3 * w.NominalGdpPerMonth).Value);   // 国債÷年の名目 GDP＝3＝評価損の比は 1 で切る
                 w.Bank!.Confidence = conf0;
                 return w;
             }

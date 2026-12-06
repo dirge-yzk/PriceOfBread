@@ -124,19 +124,19 @@ public class SatReadersToDiscontentTests
     }
 
     [Fact]
-    public void T7_信任の目標はD平均に従い_満足だけを変えても動かない_旗0は満足に従う()
+    public void T7_信任はD平均にも満足にも従わない_旗0と旗1で同じ()
     {
+        // (1663) 信頼の目標から不穏の項を消した（台帳 A058）＝旧の〈旗 1 は D̄ に従う・旗 0 は満足に従う〉は〈どちらの旗でも D̄ と満足度を変えても同じ〉へ。
         double a = ConfAfterCredit(1, 0.5, 0.6), b = ConfAfterCredit(1, 0.3, 0.4), c = ConfAfterCredit(1, 0.5, 0.8);   // D̄ が a＝b＜c
-        Assert.True(a < 1.0, $"前提：信任が動く盤面でない {a}");
-        Assert.Equal(a, b, 12);                 // 満足度だけが違い D̄ が同じ＝同じ
-        Assert.True(c < a - 1e-6, $"D̄ が大きいのに信任が下がらない {a} {c}");
-        // 旗 0＝満足度で動く（対照）：D̄ が同じでも満足度が違えば違う
         double a0 = ConfAfterCredit(0, 0.5, 0.6), b0 = ConfAfterCredit(0, 0.3, 0.4);
-        Assert.True(b0 < a0 - 1e-6, $"旗 0 で満足度に感度が無い {a0} {b0}");
+        Assert.Equal(a, b);                     // 満足度だけが違う
+        Assert.Equal(a, c);                     // D̄ だけが違う（旧＝D̄ が大きいと下がった）
+        Assert.Equal(a, a0);                    // 旗だけが違う
+        Assert.Equal(a, b0);                    // 旗 0 で満足度が違う（旧＝満足度で動いた）
     }
 
-    // ── (1398) c149sd 点火の盤面：満足度は低い（0.3）が R−s≤0（R＝s と R＜s）の POP だけの国。旗 1＝全ての POP の D が 0・AI の不穏 0・信任は不穏 0 の値。
-    //    旗 0＝AI の不穏は 0.62−0.3＝0.32（手計算のリテラル）・信任は旗 1 より低い。突然変異 μ1（声の項を戻す）・μ2（UnrestOf を旧の式へ）・μ3（Credit の dBar を逆に）で赤。
+    // ── (1398) c149sd 点火の盤面：満足度は低い（0.3）が R−s≤0（R＝s と R＜s）の POP だけの国。旗 1＝全ての POP の D が 0・AI の不穏 0・信任は旧の式の盤面と同じ値（(1663)）。
+    //    旗 0＝AI の不穏は 0.62−0.3＝0.32（手計算のリテラル）。突然変異 μ1（声の項を戻す）・μ2（UnrestOf を旧の式へ）で赤。
     [Fact]
     public void T8_満足は低いがRがs以下ならDと不穏が0_旧の式なら不穏が正()
     {
@@ -154,33 +154,9 @@ public class SatReadersToDiscontentTests
             Assert.Equal(0.3, NationalScore.MeanSatisfaction(w0), 9);
             Assert.Equal(0.62 - 0.3, UtilityAgent.UnrestOf(w0, NationalScore.MeanSatisfaction(w0)), 9);
         }
-        // 信任：旗 1 は不穏 0（R＝s の盤面と R＜s の盤面で同じ値）・旗 0 は満足度 0.3＜平穏線で不穏が正＝旗 1 より低い
+        // (1663) 信任は不穏を読まない＝R＝s・R＜s・旧の式の盤面で同じ値（旧＝旧の式の信任が下がった）
         double c1 = ConfAfterCredit(1, 0.3, 0.3), c1n = ConfAfterCredit(1, 0.3, 0.2), c0 = ConfAfterCredit(0, 0.3, 0.3);
         Assert.Equal(c1, c1n, 12);
-        Assert.True(c0 < c1 - 1e-6, $"旧の式の信任が不穏 0 の信任より下がらない {c0} {c1}");
-    }
-
-    // ── (1406) c150sd 本番の信任の入口（Simulation.StepDayDaily の月の写し CreditMonth の SatOrD）。T7・T8 は Credit.Step を直に呼ぶ＝本番の入口を通らない。
-    //    盤面＝英 41・全 POP の満足度 0.5・参照点 0.8（D＝0.8×0.3＝0.24・手計算のリテラル）。月の初日の旬で写しを取り直させる（箱を外して日次を 1 回）。
-    //    旗 1＝SatOrD が D̄ 0.24／旗 0＝満足度 0.5。突然変異 μ6（SatOrD に旧の満足度を入れる）で旗 1 の側が赤。
-    private static double CreditMonthSatOrD(double flag)
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        sim.Run(1);
-        var w = sim.World; w.Coef.SatReadersToDiscontent = flag;
-        Assert.Equal(0.8, w.Coef.WantWeight);   // 手計算のリテラルの前提
-        Assert.NotNull(w.Bank);
-        foreach (var reg in w.Regions) foreach (var p in reg.Pops) { p.Satisfaction = 0.5; p.LivingRef = 0.8; }
-        Simulation.CreditMonth.Remove(w);
-        sim.StepDayDaily();
-        Assert.True(Simulation.CreditMonth.TryGetValue(w, out var box), "前提：日次の後に月の写しが無い");
-        return box!.Value.SatOrD;
-    }
-
-    [Fact]
-    public void T9_本番の信任の入口の月の写しは旗1でD平均_旗0で満足度()
-    {
-        Assert.Equal(0.8 * 0.3, CreditMonthSatOrD(1), 9);
-        Assert.Equal(0.5, CreditMonthSatOrD(0), 9);
+        Assert.Equal(c1, c0);
     }
 }

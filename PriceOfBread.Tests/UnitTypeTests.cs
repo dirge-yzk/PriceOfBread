@@ -262,8 +262,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "PreTightenHeatFrac", typeof(Share)),
         (typeof(Coefficients), "CurrencyHoldingRatio", typeof(Share)),
         (typeof(Coefficients), "PublicEduFundingShare", typeof(Share)),
-        (typeof(Coefficients), "BankRunMax", typeof(Share)),
-        (typeof(Coefficients), "LolrStrength", typeof(Share)),
         (typeof(Coefficients), "CurrencyReformBurnCap", typeof(Share)),
         (typeof(Coefficients), "InterestCapitalization", typeof(Share)),
         (typeof(Coefficients), "BondAppetite", typeof(Share)),
@@ -277,7 +275,6 @@ public class UnitTypeTests
         // ★(330) 割合の型の残り その8＝兌換の維持線 `GoldCoverMin`・景気後退の度合い `World.GdpDrawdown`（ピーク比の落ち込み・派生）と、その閾値 4 本（Share）。`GdpPcDrawdown`（1人あたり）は読み手が表示側と厭戦の項で別の家族＝次の回（★(343) で移した）。
         (typeof(Coefficients), "GoldCoverMin", typeof(Share)),
         (typeof(World), "GdpDrawdown", typeof(Share)),
-        (typeof(Coefficients), "LolrDrawdownTrigger", typeof(Share)),
         (typeof(Coefficients), "FactionStrikeDrawdown", typeof(Share)),
         (typeof(Coefficients), "DepressionScrapThreshold", typeof(Share)),
         // ★(343) 割合の型の残り その9＝景気後退の度合い（1人あたり）`World.GdpPcDrawdown`（派生）と、投資・取り分・率・床の係数 19 本（Share）。建造物・植民地・運河と港・保険・通行料・人口の床・後追いの先端比。EconomyStep を読み手に持つ物（`ReignitionDemandFrac`・`IndInvestmentFrac`・`RgoCapitalShare`・`ConstructionLaborWageFrac` ほか）は並行のアヘンの線が触る間は移さない。
@@ -659,7 +656,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで金融財政の係数の欄が残る()
     {
-        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("DevaluationCapFracPerMonth", typeof(RatePerMonth)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("BankRunMax", typeof(Share)), ("LolrStrength", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("InterestCapitalization", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
+        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("DevaluationCapFracPerMonth", typeof(RatePerMonth)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("InterestCapitalization", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < fields.Length; k++)
@@ -713,7 +710,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで兌換と恐慌の係数の欄が残る()
     {
-        string[] names = ["GoldCoverMin", "LolrDrawdownTrigger", "FactionStrikeDrawdown", "DepressionScrapThreshold"];
+        string[] names = ["GoldCoverMin", "FactionStrikeDrawdown", "DepressionScrapThreshold"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

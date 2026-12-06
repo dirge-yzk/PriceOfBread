@@ -1385,7 +1385,7 @@ public sealed class Simulation
     /// <summary>
     /// ⚠ 境界相の外から入力を書く動詞はプレイヤーの侵略（World.Invade＝兵の疫病死と植民地の州化）だけで、そこで表から外す。〔履歴 Simulation.cs#152〕
     /// </summary>
-    internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<(double NominalGdp, double SatOrD)>> CreditMonth = new();
+    internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<double>> CreditMonth = new();   // 月の初日の名目 GDP（国債の評価損の分母）
 
     /// <summary>
     /// 純粋な日次（価格形成・建設・信用）＝**国ローカル**＝並列可。〔履歴 Simulation.cs#153〕
@@ -1419,13 +1419,13 @@ public sealed class Simulation
         ProbeCheck("日次建設");
         if (spanStart)
         {
-            (double NominalGdp, double SatOrD)? creditMonth = null;
+            double? creditMonth = null;
             if (World.Bank is not null)   // World〔履歴 Simulation.cs#159〕
             {
                 bool fresh = !CreditMonth.TryGetValue(World, out var box);
                 if (box is null) { box = new(); CreditMonth.Add(World, box); }
                 if (fresh || Calendar.IsMonthStartDay(_dayInQuarter))   // 月の初日は旬の初日（h は30の約数）
-                    box.Value = (World.NominalGdpPerMonth.Value, World.Coef.SatReadersToDiscontent > 0 ? Politics.AvgMassDiscontent(World) : NationalScore.MeanSatisfaction(World));   // (1385) 旗 1＝D̄
+                    box.Value = World.NominalGdpPerMonth.Value;
                 creditMonth = box.Value;
             }
             Credit.Step(World, World.Coef, creditMonth, hFlow);                     // 信用（与信・信頼）も旬次（旬の初日に h 日ぶん・速度は日数配分）
