@@ -1726,23 +1726,17 @@ public sealed class MultiNationSim
         else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1647) 国ごとの判定を回す。国どうしは互いの書く物を読まない＝(1659) 旗 <see cref="Coefficients.DiscoveredFollowsOwner"/> が全ての国で 1 なら、
-    /// 州の解禁の表を書く口（持ち主が変わる口・分離の建国・月の決算）は全て自国の配列へ向ける＝他国の配列を指す州が立たない。どれかの国の旗が 0 なら口に関わらず番号の順の逐次。</summary>
+    /// <summary>(1647) 国ごとの判定を回す。国どうしは互いの書く物を読まない＝(1664) 旗 DiscoveredFollowsOwner を焼き込んだので、
+    /// 州の解禁の表を書く口（持ち主が変わる口・分離の建国・月の決算）は全て自国の配列へ向ける＝他国の配列を指す州が立たない。</summary>
     internal void ForEachDiscoveryStep(Action<int> body)
     {
         int n = Nations.Count;
-        bool par = DiscParallel() && DiscFollowsOwnerAll(); if (Instruments.On) Instruments.DiscStaleObserve(this);   // (1654) c196dr 計器 discstale_s（判定の段の頭・世界は変えない）
+        bool par = DiscParallel(); if (Instruments.On) Instruments.DiscStaleObserve(this);   // (1654) c196dr 計器 discstale_s（判定の段の頭・世界は変えない）
         if (par) { DispatchHeavyFirstAt(ref _costDiscStep, DiscMode == 2, body); System.Threading.Interlocked.Increment(ref ParallelDiscCount); }
-        else if (DiscMode == 3 && DiscFollowsOwnerAll()) for (int i = n - 1; i >= 0; i--) body(i);
+        else if (DiscMode == 3) for (int i = n - 1; i >= 0; i--) body(i);
         else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1659) 旗 <see cref="Coefficients.DiscoveredFollowsOwner"/> が全ての国で 1 か（国の係数を読むだけ・州を走査しない）。</summary>
-    private bool DiscFollowsOwnerAll()
-    {
-        foreach (var s in Nations) if (!(s.World.Coef.DiscoveredFollowsOwner > 0)) return false;
-        return true;
-    }
 }
 
 /// <summary>
