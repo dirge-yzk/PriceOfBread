@@ -1,0 +1,45 @@
+(1677) c201fc 事前登録（恒等の線・期限を過ぎた旗の焼き込みの束 2）。基準 m1675（4ce6a5d02）。この文書は実装の前に単独でコミットする。
+[1] 恒等の線。予言＝0（成績表の全行バイト一致・名乗り行の SOURCE-HASH を除く）。挙動を変えない。.cost の推定は 0 秒の予言（変わらない）。
+    形の名乗り：入口でも尾でもない（旗の旧の枝の焼き込み）。浮動小数の順序は変えない（旗の既定の値の経路だけを残す。下の [2] の「順序の確かめ」）。
+
+[2] 焼く旗は 7 本（8 本のうち DiscoveryCarrierDownstream は外した＝下）。App・Display・Runner の読み手は 0（grep 済み）。
+ 旗                              定義                        読み手（SimCore）                                               試験（SimCore の外）
+ StapleLedgerSum                 p04_trade.cs:35             EconomyStep.cs:1466・InstrumentsFd.cs:49・:61・MultiNationSim.cs:1766（表の名の文字列）   FoodLedgerTests・DormantIdentityTests（注だけ）
+ HarvestShortfallToMarket        p04_trade.cs:36             EconomyStep.cs:1467・InstrumentsFd.cs:49・:61                                              FoodLedgerTests
+ RecipeCostFollowsProductivity   p04_trade.cs:111            Simulation.cs:2536（gate>0 の門＋Pow の指数に使う）                                        RecipeCostTests・DormantIdentityTests（注だけ）
+ ClearingIdleThrottledScan       p07_wiring_prewarm.cs:124   BilateralMarket.cs:893                                                                     ClearingThrottleScanTests・DormantIdentityTests・WriterRatchetTests（注だけ）
+ ClearingIdlePotentialReweight   p07_wiring_prewarm.cs:125   BilateralMarket.cs:895                                                                     ClearingThrottleScanTests
+ LordReligionStake               p02_borrow_polity_epidemic.cs:99   PolicyPreferences.cs:271・:506                                                      LordStakeD1bD2Tests・LordstatD1aTests・DormantIdentityTests（注だけ）
+ LordIntermediaryStake           p02:100                     PolicyPreferences.cs:92・:262・:268・:506                                                   LordStakeD1bD2Tests・LordstatD1aTests
+ scripts の読み手：c98da/mut.py・c99db/mut_db.py（地主の旗の突然変異の台本＝頭に注を足して残す）・cs/an_cs403.py（注だけ＝清算の旗 A/B の切り替えには使われていない。(434) 以後の既定 1 の生の注意書き）・m1044・m1053 の台本（過去の記録）・ident.cfg（注だけ）・flag_life.tsv（7 行を消す）。POB_COEF で 0 を置く台本は残っていない。
+ SaveGame の名の表・Runner の係数の反射：旗は Coefficients の欄＝名前と型で書く＝欄を消すだけ（旧版との互換は要らない）。
+ docs/機能の台帳.md の錨：S04-21（HarvestShortfallToMarket）・S04-28（StapleLedgerSum）の錨を現行の行へ直す。
+ 旗 0 の道が死んでいる根拠：既定 1・POB_COEF で 0 を置く台本が無い・旗 0 を明示する試験は上の試験だけ。ClearingIdle の 2 本は速さの A/B の切り替え（診断）に使われていない（(434) と cs/an_cs403.py の注で確かめた）。
+ 外した旗：DiscoveryCarrierDownstream。理由＝旗 0 の運び手の表を前提にする番人が 4 本（DiscoveryScoreTests の伝わりの道・DiscoveryContactMechanismTests・InstrumentsTests の接触の内訳〔450 四半期の軌道の前提〕・scripts の seedprobe）あり、移すには新しい盤面で軌道の前提を取り直す必要がある（恒等の束には収まらない）。控えへの入れ替えはしない（控えの 2 本も旗 0 の番人が多く Politics.cs・EconomyStep の別の行に及ぶ）。7 本で出す。
+ 順序の確かめ（紙の台本・同じ盤面で旧と新の比較の食い違いの数＝0）：
+   ・EconomyStep の自給の係数 self[id]：旗 1 の枝 `double.IsFinite(f) ? Math.Max(0.0, f) : 1.0` をそのまま残す。marketNeed は旗 1 の式 `GoodNeed * Math.Max(0.0, 1.0 - SubsistenceShare * fdSelf[gi])` をそのまま残す。
+   ・台帳の締め：旗 1 の carry の足し方をそのまま。計器 fd の最後の列は旗の和 1+4＝5 の定数（I(5)）で、表の字はそのまま。
+   ・Simulation：`MarginalCost /= DetMath.Pow(ratio, 1.0)`（指数 1.0 を残す＝Pow の丸めを保つ。x/ratio へは書き換えない）。
+   ・BilateralMarket：wakeThr＝`!(LastTradeThrottle >= 1.0)`・重み＝`inTurn && !wakeThr` のとき idleN。
+   ・PolicyPreferences：旗 1 の枝の式をそのまま。非 trad の戻りは `trad ? -1.0 : 1.0` の偽側の 1.0。
+   ・入れ替えた小数の式は 0 本。
+ [CallerLineNumber] の鍵のずれの宣言：EconomyStep.cs（:1466 より後・約 −8 行）・Simulation.cs（:2534 より後・−2 行）・InstrumentsFd.cs（:49 より後・−1 行）・BilateralMarket.cs・PolicyPreferences.cs は行数が変わらない。計器の表の鍵が動く物は腕 Z の既知の揺れとして扱う。
+ getter の副作用の点検（(1653) の教訓①）：消す旗は Coefficients の素の欄（getter なし）。消した読みは副作用を持たない。
+ 他の線との重なり：cd＝Military.cs・p08_audit_soldiers.cs・InstrumentsConscriptTgt.cs ほか／pu＝Diplomacy.cs・ArmyShape.cs／tm＝InstrumentHookClosureTests・PlayHarness 他。この線の持ち物（Coefficients の p02・p04・p06・p07 の該当行・EconomyStep・Simulation・BilateralMarket・PolicyPreferences・InstrumentsFd・MultiNationSim:1766・該当の試験）とは重ならない（grep 済み）。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c201fc_work/mt・scripts/instruments/c201fc/mut_fc.py・更新時刻をそろえる版）。旗 0 の番人は、今の盤面（計器 FdDiag の OldMet・Carry・手の算術・律速率 1 の盤面・N=1 の基準・LastRuleCut=0 の盤面）へ移してから旗を消す。
+ 移した番人（FoodLedgerTests T1〜T5・不変条件・計器の無い時／RecipeCostTests／ClearingThrottleScanTests／LordStakeD1bD2Tests／LordstatD1aTests D1a_2）。件数の番人を書き換える件数の予言（㉑）：RetiredNameRosterTests の名簿に 1 行足す（許可表は変えない＝0 行）・WriterRatchetTests は 0 件・FlagLifeTableTests は行数 171（≧100 を保つ）・DormantIdentityTests は注だけで 0 件。
+ 突然変異ごとの予言（全て赤）：
+   mu1 名を書き戻す                     → RetiredNameRosterTests が赤
+   mu2a 台帳の丸めの許容を外す          → FoodLedgerTests（T1・T2c）が赤
+   mu2b 律速の州の行を起こさない        → ClearingThrottleScanTests が赤
+   mu2c 番の標本の重みを落とす          → ClearingThrottleScanTests が赤
+   mu3a 仲介の取り分の枝を外す          → LordStakeD1bD2Tests が赤
+   mu3b 国教を向きのある軸から外す      → LordStakeD1bD2Tests が赤
+   mu3c 国教の枝を外す                  → LordStakeD1bD2Tests が赤
+   mu4 動力の自己費用を割らない         → RecipeCostTests が赤
+   mu5 凶作の不足を市場へ回さない       → FoodLedgerTests が赤
+ ソースを走査する番人の点検（㉘）：IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・WriterRatchetTests・DormantIdentityTests・ValueCountRatchetTests・DerivedValueRatchetTests はフルスイートに入る。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は触らない。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：段 2・全表・素の 5 種と計器つき 10 種が m1675 と名乗り行を除いて全行一致。計器の表の差は --added-tables なし・--grown-ok なし（計器 fd の列は I(5) で字を変えない）。--cost-allow なし・--tests-delta は 3640 から（本数は変えない：消した試験は 1 本ずつ移した／消した物は「ゲート0と負のゲート」「ゲートは指数」「旗が全て0なら…」の 3 本・足した物は「器は投入と生産性を触らない」1 本ほか。実際の差は報告に書く）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その旗を外して報告に回す（調整しない）。
