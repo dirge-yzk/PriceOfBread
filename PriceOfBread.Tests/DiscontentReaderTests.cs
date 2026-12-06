@@ -68,8 +68,8 @@ public class DiscontentReaderTests
         }
         var w0 = Make(0.0); var w1 = Make(1.0);
         var coord = PoliticalQuantities.DriftedPolityCoord(w0.Polity, w0.Suffrage, w0.Coef);
-        // (1398) c149sd：既定（旗 SatReadersToDiscontent 1）の不満度は声の項を抜いた＝政治の項は闘争度だけが持つ。〈同じ式〉は旧の経路の前クランプ DiscontentRaw（同じ 4 軸の距離を渡す）で見て、既定の不満度は 0（落差 0）を見る（㉜ の改め）。
-        var pre = new List<double>(); var preRaw = new List<double>(); var expectVoice = new List<double>();
+        // (1398) c149sd：不満度（旧の旗 SatReadersToDiscontent は (1670) で焼き込み）は声の項を抜いた＝政治の項は闘争度だけが持つ。〈同じ式〉は手計算の政治の項（expectVoice）で見て、不満度は 0（落差 0）を見る（㉜ の改め・(1670) で DiscontentRaw は消えた）。
+        var pre = new List<double>(); var expectVoice = new List<double>();
         foreach (var p in ActivePops(w0))
         {
             pre.Add(Politics.Discontent(w0, w0.Coef, p, coord, 0));
@@ -77,7 +77,6 @@ public class DiscontentReaderTests
             var ideal = Ideologies.IdealPoint(p.IdeologyShares);
             double s2 = 0; for (int k = 0; k < 4; k++) s2 += (ideal[k] - coord[k]) * (ideal[k] - coord[k]);
             expectVoice.Add(w0.Coef.PoliticalDistanceWeight * Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(w0, w0.Coef, p)) * (Math.Sqrt(s2) / 2.0));
-            preRaw.Add(Politics.DiscontentRaw(w0, w0.Coef, p, Math.Sqrt(s2) / 2.0));
         }
         Politics.Step(w0, w0.Coef); Politics.Step(w1, w1.Coef);
         var a = ActivePops(w0).ToList(); var b = ActivePops(w1).ToList();
@@ -91,7 +90,7 @@ public class DiscontentReaderTests
             if (a[i].MilVoice > 0) voiced++;
             // 旧の経路の不満度の前クランプ＝闘争度の目標の 2 項の和。両方が [0,1] の内なので等しい。
             double sum = a[i].MilVoice;   // 生活の項は闘争度の目標に入らない（(431)・(551) で Pop.MilLiving の欄も削除）＝目標の先頭は法の項だけ
-            Assert.Equal(sum > 1 ? 1.0 : sum, Math.Clamp(preRaw[i], 0.0, 1.0), 12);
+            Assert.Equal(sum > 1 ? 1.0 : sum, Math.Clamp(expectVoice[i], 0.0, 1.0), 12);
             Assert.Equal(0.0, pre[i]);   // 既定の不満度は政治の項を読まない（落差 0＝0）
         }
         Assert.True(voiced > 50, $"政治の隔たりが立った POP が少ない {voiced}＝この番人は政治の項を見ていない");

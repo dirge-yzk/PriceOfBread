@@ -103,7 +103,6 @@ public class PolicyPoliticsTests
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
         Assert.Equal(0.0, new Coefficients().DiscontentLawGap);
-        Assert.Equal(1.0, new Coefficients().SatReadersToDiscontent);  // ★既定は不満度の読み手＝D（(1398) で点火）
         double living = System.Math.Clamp(c.WantWeight * Politics.LivingWant(p), 0, 1);
         Assert.Equal(0.8 * 0.1, living, 12);                           // 手計算：0.8×失望 0.1
 
@@ -114,15 +113,6 @@ public class PolicyPoliticsTests
             Assert.Equal(living, Politics.Discontent(w, c, p, coord, 0.0));
             Assert.Equal(living, Politics.Discontent(w, c, p, coord, 1.0));
         }
-
-        // 対照＝旧の経路（旗 0・焼き込みまで残る枝）：既定の物差しは隔たりの引数を読まず、切替で LawGap を読む＝この盤面は法の項に感度を持つ
-        c.SatReadersToDiscontent = 0; c.DiscontentLawGap = 0;
-        Assert.Equal(Politics.Discontent(w, c, p, coord, 0.0), Politics.Discontent(w, c, p, coord, 1.0));
-        c.DiscontentLawGap = 1.0;
-        double zero = Politics.Discontent(w, c, p, coord, 0.0);
-        double full = Politics.Discontent(w, c, p, coord, 1.0);
-        Assert.True(full > zero, $"切替後も法の隔たりを読んでいない（{zero} ⇔ {full}）");
-        Assert.Equal(living, zero);
     }
 
     [Fact]
@@ -130,21 +120,21 @@ public class PolicyPoliticsTests
     {
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
-        const double dist = 1.0;                                       // 政治の隔たりを固定（4軸距離の変化と混ぜない）
-
         // ⚠政体は座標も動かすので、**同じ距離を渡して**発言権の実在だけを変える
         w.Polity = Polity.Republic; w.SecretBallot = SecretBallotLaw.Secret;
-        double secret = Politics.DiscontentRaw(w, c, p, dist), dSecret = Politics.Discontent(w, c, p, coord, 0);
+        // (1670) DiscontentRaw は消えた＝声の項の序列は、声の項が掛ける (1−発言権) の発言権 EffectiveVoice の序列で見る（隔たり 1.0×意識の項は盤面で固定）
+        double secret = Politics.EffectiveVoice(w, c, p), dSecret = Politics.Discontent(w, c, p, coord, 0);
         w.SecretBallot = SecretBallotLaw.Open;
-        double open = Politics.DiscontentRaw(w, c, p, dist), dOpen = Politics.Discontent(w, c, p, coord, 0);
+        double open = Politics.EffectiveVoice(w, c, p), dOpen = Politics.Discontent(w, c, p, coord, 0);
         w.Polity = Polity.Absolutist;                                  // 非議会政体＝票はあるが選挙が実在しない
-        double paper = Politics.DiscontentRaw(w, c, p, dist), dPaper = Politics.Discontent(w, c, p, coord, 0);
+        double paper = Politics.EffectiveVoice(w, c, p), dPaper = Politics.Discontent(w, c, p, coord, 0);
 
-        Assert.True(open > secret, $"公開投票が秘密投票より宥まっている（公開 {open} ≦ 秘密 {secret}）");
-        Assert.True(paper > open, $"非議会政体の紙の参政権が公開投票より宥まっている（紙 {paper} ≦ 公開 {open}）");
+        Assert.True(secret > 0, $"秘密投票の発言権が 0＝序列の比べが空振り（{secret}）");
+        Assert.True(open < secret, $"公開投票が秘密投票より宥まっている（公開の発言権 {open} ≧ 秘密 {secret}）");
+        Assert.True(paper < open, $"非議会政体の紙の参政権が公開投票より宥まっている（紙の発言権 {paper} ≧ 公開 {open}）");
         // ⚠非議会政体では投票法は**読まれない**（reality は政体で決まる）＝ここを「秘密なら宥まる」と書くと空洞の検査になる
         w.SecretBallot = SecretBallotLaw.Secret;
-        Assert.Equal(paper, Politics.DiscontentRaw(w, c, p, dist));
+        Assert.Equal(paper, Politics.EffectiveVoice(w, c, p));
         // 既定の不満度（旗 1）は声を読まない＝3 つの盤面で同じ・生活の失望だけ（手計算 0.8×0.1）
         Assert.Equal(0.8 * 0.1, dSecret, 12); Assert.Equal(dSecret, dOpen); Assert.Equal(dSecret, dPaper);
     }

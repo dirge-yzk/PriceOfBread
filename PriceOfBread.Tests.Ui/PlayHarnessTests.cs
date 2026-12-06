@@ -487,9 +487,9 @@ public class PlayHarnessTests
     }
 
     [Fact]
-    public void 不満度の本体は生活の失望と法の隔たりの和でクランプの前()
-    // ★(436) 合流：(431) の二量分離で闘争度の目標の先頭は法の項だけ（生活の項は不満度だけ）＝旧の名の〈闘争度の先頭の2項と同じ〉は外した。
-    //   闘争度の内訳（MilVoice＝法の項・生活の欄は無い）は DiscontentSplitTests が手計算で見る。本体の署名は (431) の形（物差しの距離を渡す）。
+    public void 不満度は生活の失望の0_8倍をクランプしたもの_法の隔たりは読まない()
+    // ★(436) 合流：(431) の二量分離で闘争度の目標の先頭は法の項だけ（生活の項は不満度だけ）。闘争度の内訳（MilVoice＝法の項・生活の欄は無い）は DiscontentSplitTests が手計算で見る。
+    //   (1670) 旧の名の〈和でクランプの前〉の DiscontentRaw と、法の隔たりの等号は消えた（旗 SatReadersToDiscontent の焼き込み）。
     {
         var (_, w, _, _, _) = Board();
         var c = w.Coef;
@@ -500,24 +500,12 @@ public class PlayHarnessTests
         {
             if (++n > 200) break;
             p.LivingRef = 0.7; p.Satisfaction = 0.4 - 0.001 * (n % 7);                               // 生活の失望が 0 でない盤面（開幕は参照点＝今で 0＝0＝0 の空振りになる）
-            p.Consciousness = 0.2 + 0.05 * (n % 9); p.Literacy = 0.15 + 0.04 * (n % 11);   // 意識と識字を散らす（距離の項を効かせる）
-            // 期待は別の経路から組む（闘争度のループが旧に持っていた式の書き下し：wEdu×(1−発言権)×√pd2×0.5）
-            var ideal = Ideologies.IdealPoint(p.IdeologyShares);
-            double pd2 = 0; for (int i = 0; i < 4; i++) { double x = ideal[i] - regime[i]; pd2 += x * x; }
-            double gap = Math.Min(p.Consciousness, p.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p)) * Math.Sqrt(pd2) * 0.5;
-            double wantLiving = c.WantWeight * Politics.LivingWant(p), wantVoice = c.PoliticalDistanceWeight * gap;
-            double raw = Politics.DiscontentRaw(w, c, p, Math.Sqrt(pd2) * 0.5);
-            Assert.Equal(wantLiving + wantVoice, raw);
+            p.Consciousness = 0.2 + 0.05 * (n % 9); p.Literacy = 0.15 + 0.04 * (n % 11);   // 意識と識字を散らす（法の項が立つ盤面でも不満度は読まない）
+            double wantLiving = c.WantWeight * Politics.LivingWant(p);
             double d = Politics.Discontent(w, c, p, regime, 0);
-            // (1398) c149sd：既定（旗 SatReadersToDiscontent 1）の不満度は声の項を抜いた D＝Clamp01(W×Pos(R−s))＝前クランプの和（旧の経路）は上の DiscontentRaw で残す（㉜ の改め）
             Assert.Equal(!(wantLiving > 0) ? 0 : wantLiving > 1 ? 1 : wantLiving, d);
         }
         Assert.True(n > 50, "前提が崩れた：POP が少ない");
-        // 物差しを法の隔たりに替えると距離は lawGap そのもの
-        var p0 = w.AllPops().First(p => Politics.EffectiveVoice(w, c, p) < 1);
-        p0.Consciousness = 0.6; p0.Literacy = 0.5;   // 開幕は意識が 0 に近い＝距離の項が効く盤面を置く（等号が 0＝0 の空振りにならない）
-        double v2 = Politics.DiscontentRaw(w, c, p0, 0.4);
-        Assert.Equal(c.WantWeight * Politics.LivingWant(p0) + c.PoliticalDistanceWeight * (Math.Min(p0.Consciousness, p0.Literacy) * (1.0 - Politics.EffectiveVoice(w, c, p0)) * 0.4), v2);
     }
 
     [Fact]

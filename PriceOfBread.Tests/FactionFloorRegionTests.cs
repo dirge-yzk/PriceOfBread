@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1435) c154sd 旗 FactionFloorByRegion（勢力の足切りを 0.01×国の人口から 0.01×組の州の人口 N_r へ）と
 /// 旗 FactionStrengthByMilitancy（強さを Size×AvgMilitancy から Σ N M²×結束×声の無さへ＝FightHeads〔Σ N M〕×AvgMilitancy〔Σ N M²÷Σ N M〕）。
-/// 盤面は試験の中で置く（仏 1789 を 8 か月進めた世界の POP を書き換える・旗 SatReadersToDiscontent 1＝参加は不満度 D だけ＝D＝0.8×落差）。
+/// 盤面は試験の中で置く（仏 1789 を 8 か月進めた世界の POP を書き換える・参加は不満度 D だけ＝D＝0.8×落差）。
 /// 期待値は試験が盤面の POP から自分で足す（本体の足切りの関数・強さの関数から作らない）。旗 0 の対照を各試験の中に持つ。
 /// 突然変異の表は measurements/m1435_20261128_prereg_sd.txt の [6]。</summary>
 [Collection("Instruments")]
@@ -18,7 +18,6 @@ public class FactionFloorRegionTests
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         sim.Run(8);
         var w = sim.World; var c = w.Coef;
-        c.SatReadersToDiscontent = 1;
         c.FactionFloorByRegion = floorFlag;
         c.FactionStrengthByMilitancy = strengthFlag;
         c.ConsciousnessSpeed = 0;
