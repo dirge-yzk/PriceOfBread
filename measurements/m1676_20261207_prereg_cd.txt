@@ -150,3 +150,16 @@
     期待は試験の Shares が同じ c から組む＝検査（器が借入の段を読む・器を超えない）は変えない。
     旧の盤面に番人を固定する形に当たらない理由：法の倍率に依らず、前提〈器＜割合の項〉が成り立つ盤面へ移すだけ。
   直しを外す突然変異（直しの前の木 c2c6aa493）で赤＝上の下見そのもの。直した後は赤だった 2 本のクラスを回し直す（SimCore は 0 行）。
+
+[19] 追記（突然変異の結果・腕の前・門と数は変えない）
+  直した試験の回し直し：ConscriptTargetByEnvelopeTests 9 本 緑（D:/PoB_work/c201cd_work/t2.log・木 d84623595）。
+  突然変異（measurements/m1676_20261207/mutants.txt・生の記録 D:/PoB_work/c201cd_work/mutout/mut_m*.log・使い捨ての木 D:/PoB_work/c201cd_work/mut）：門の試験 18 本（ConscriptDepthRemovalTests 6・ConscriptTargetByEnvelopeTests 9・WarExitFromCapacityTests ⑬′ 1・MilitaryTests の総動員 2）
+    μ0 何もしない実装（4ce6a5d02 の Military.cs）：赤 6＝T1・T2・T3×2・T4（皆兵）・⑬′（T4 の選抜は緑＝旧でも総動員×選抜は 0.22＝予言どおり）
+    μ1 法の倍率を戻す：赤 3＝T2・T3（皆兵）・T4（皆兵）
+    μ2 FrontStep の項を戻す：赤 3＝T1・T3×2（戦線 1 本でも床 0.02 に下がる）
+    μ3 WarSeat の min(器) を外す：赤 7＝T3×2・ConscriptTargetByEnvelopeTests T1・T3・T5・T6×2
+    μ4 厭戦の項を戻す：赤 4＝T1・T3×2・⑬′
+  全ての突然変異で赤＝緑が残った突然変異は 0（★(790) の足す試験は要らない）。
+  試験の数：新しいクラス 6 本を足した・書き換えは名の変更 1 本（⑬′）だけ＝本数の差 +6（Category!=FullLength 3640→3646 の見込み・FullLength 7 は変わらない）。
+  合流の腕 Z に渡す宣言：この線は腕 Z の木に入らない＝旗の字は無い。合わせた木のフルスイートの数え合わせに --tests-delta 6 を足す。
+  後半（フルスイート）へ：旗 1 に当たる木は c2c6aa493 以後（d84623595）。フルスイートで WriterRatchetTests の軌道の件数の行が動けば ★(749) の写し。

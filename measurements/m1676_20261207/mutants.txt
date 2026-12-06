@@ -1,0 +1,34 @@
+# (1676) c201cd 突然変異の結果（使い捨ての木 D:/PoB_work/c201cd_work/mut＝d84623595 の detached・台本 scripts/instruments/c201cd/run_mut.sh と mutants.py・門の試験 18 本）
+μ=m0 rc=1
+失敗 ConscriptDepthRemovalTests.T1_戦線の数と敵の陸軍の比と厭戦を変えても徴募の目標は変わらない
+失敗 ConscriptDepthRemovalTests.T2_皆兵と選抜は割合の項が同じで違いは引く年齢の端だけ
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Selective)
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Universal)
+失敗 ConscriptDepthRemovalTests.T4_総動員で割合が022へ上がり平和で目標は席へ戻る(law: Universal)
+失敗 WarExitFromCapacityTests.戦時の徴兵の深さは旗1でも旗0でも厭戦を読まない
+失敗!   -失敗:     6、合格:    12、スキップ:     0、合計:    18、期間: 7 s - dll (net10.0)
+μ=m1 rc=1
+失敗 ConscriptDepthRemovalTests.T2_皆兵と選抜は割合の項が同じで違いは引く年齢の端だけ
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Universal)
+失敗 ConscriptDepthRemovalTests.T4_総動員で割合が022へ上がり平和で目標は席へ戻る(law: Universal)
+失敗!   -失敗:     3、合格:    15、スキップ:     0、合計:    18、期間: 6 s - dll (net10.0)
+μ=m2 rc=1
+失敗 ConscriptDepthRemovalTests.T1_戦線の数と敵の陸軍の比と厭戦を変えても徴募の目標は変わらない
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Selective)
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Universal)
+失敗!   -失敗:     3、合格:    15、スキップ:     0、合計:    18、期間: 6 s - dll (net10.0)
+μ=m3 rc=1
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Selective)
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Universal)
+失敗 ConscriptTargetByEnvelopeTests.T1_器が小さい国は戦時でも器を超えて兵を取らない
+失敗 ConscriptTargetByEnvelopeTests.T3_州の席も同じ口で器から決まり器を超える州から兵が動く
+失敗 ConscriptTargetByEnvelopeTests.T5_器は戦時の借入の段を含む
+失敗 ConscriptTargetByEnvelopeTests.T6_器が小さい国は総動員でも器を超えない(law: Selective)
+失敗 ConscriptTargetByEnvelopeTests.T6_器が小さい国は総動員でも器を超えない(law: Universal)
+失敗!   -失敗:     7、合格:    11、スキップ:     0、合計:    18、期間: 6 s - dll (net10.0)
+μ=m4 rc=1
+失敗 ConscriptDepthRemovalTests.T1_戦線の数と敵の陸軍の比と厭戦を変えても徴募の目標は変わらない
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Selective)
+失敗 ConscriptDepthRemovalTests.T3_目標は器が大きい国で割合かける母数_器が小さい国で器(law: Universal)
+失敗 WarExitFromCapacityTests.戦時の徴兵の深さは旗1でも旗0でも厭戦を読まない
+失敗!   -失敗:     4、合格:    14、スキップ:     0、合計:    18、期間: 5 s - dll (net10.0)
