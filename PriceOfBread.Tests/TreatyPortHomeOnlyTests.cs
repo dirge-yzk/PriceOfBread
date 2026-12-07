@@ -18,7 +18,7 @@ public class TreatyPortHomeOnlyTests
     }
 
     [Fact]
-    public void 植民地格の港だけの持分ではで条約港が立たず関税も目減りしない()
+    public void 植民地格の港だけの持分では条約港が立たず関税も目減りしない()
     {
         var w = Britain();
         var col = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
@@ -29,7 +29,7 @@ public class TreatyPortHomeOnlyTests
     }
 
     [Fact]
-    public void 本国格と統合の港の持分ならでも条約港が立つ()
+    public void 本国格と統合の港の持分なら条約港が立つ()
     {
         var w = Britain();
         var core = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Core && r.SumPopulation() > 0);

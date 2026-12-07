@@ -9,7 +9,7 @@ namespace PriceOfBread.Tests;
 /// (1147) 線 c112cm：支配の力の段 C′ の計器 (b)(c)(d) と CfForeignPort の番人。事前登録 measurements/m1147_20261115_prereg_cm.txt §3。
 /// B1＝頭の写しの区分（①だけ・③・講和の付与を手で置く・頭の後に付与を足す）／B2＝sHead＋riseS−fallS＝sEnd とデータの州の印／B3＝計器が切れている時は仕事の件数が増えない／B4＝走らせた表の見出しと列数。
 /// C1＝旧の目標の 1 歩が、エンジンの寄せの 1 歩（Politics.CheckSecession）と差 1e-9 以内／C2＝手で置いた目標・取り分の読み手（期待は手の数）。
-/// D1＝RailFreightPaid の外国の受け手の額だけが列に入る／F1＝CfForeignPort は旗 TreatyPortHomeOnly＞0 で植民地格の港を数えない。
+/// D1＝RailFreightPaid の外国の受け手の額だけが列に入る／F1＝CfForeignPort は植民地格の港を数えない（旗 TreatyPortHomeOnly は焼き込み済み）。
 /// 期待値は試験の中で手で置いた数から作る（C1 だけエンジンを oracle に呼ぶ＝計器が独立に書いた式との突き合わせ）。
 /// </summary>
 [Collection("Instruments")]

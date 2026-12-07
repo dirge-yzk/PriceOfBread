@@ -45,7 +45,7 @@ public class OnDoubleReadScanTests
         ["Simulation.cs::QuarterEnd#0"] = 2,
         ["Simulation.cs::MonthSettle#0"] = 18,
         ["Simulation.cs::DemographicStep#0"] = 5,
-        ["Territory.cs::static#0"] = 4,
+        ["Territory.cs::TransferRegion#0"] = 4,   // (1706) 返りの型を double にして走査が関数名を読めた＝名だけ移す（読みの数は同じ・旧は戻りの型の丸括弧で static と読まれていた）
         ["World.cs::TriggerEpidemic#0"] = 7,
         ["World.cs::UpdatePriceLevel#0"] = 2,
         ["World.cs::StepConstruction#0"] = 2,

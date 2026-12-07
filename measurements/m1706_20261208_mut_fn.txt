@@ -1,0 +1,4 @@
+(1706) c208fn 突然変異の結果（木＝d5806346972ea847c2800e6427eccfb08010abc5・scripts/instruments/c208fn/mut_fn.py）
+μ1_移す時の控え(RailMoveBegin)を外す	失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
+μ2_船の移し(Receive の ship)を壊す	失敗!   -失敗:     1、合格:    41、スキップ:     0、合計:    42、期間: 4 m 24 s - PriceOfBread.Tests.dll (net10.0)
+μ3_召集の残差(Residual)の計算を壊す	失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 9 s - PriceOfBread.Tests.dll (net10.0)

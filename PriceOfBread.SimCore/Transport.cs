@@ -57,11 +57,10 @@ public static class Transport
         foreach (var r in w.Regions) r.RailTrack *= 1.0 - wear;
     }
 
-    internal static double TakeRailForMove(World from, Region r, double sh)
+    internal static void NoteRailMove(World from, Region r)
     {
         var mv = Instruments.On ? Instruments.RailMoveBegin(from, r) : null;
-        mv?.End(r);
-        return 0.0;   // 州の線路は Region.RailTrack に付いて移る＝国の容量を割らない（返りは常に 0）
+        mv?.End(r);   // 州の線路は Region.RailTrack に付いて移る＝国の容量を割らない（控えだけ）
     }
 
     internal static double PreRailCapacity(World w, Coefficients c) => w.TotalPopulation * c.TransportTargetPerPop;
@@ -87,7 +86,7 @@ public static class Transport
     internal static double RailNeedShare(World w, (double Even, double TotalPot) b, Region r)
         => b.TotalPot > 1e-9 ? r.GdpOutputMemo / b.TotalPot : b.Even;
 
-    internal static void Receive(World to, double rail, double ship, double steamShare)
+    internal static void Receive(World to, double ship, double steamShare)
     {
         if (!(ship > 0)) return;
         double tot = to.ShipCapacity + ship;
@@ -312,7 +311,7 @@ public static class Transport
 
     /// <summary>国の中の買い：州 r の在庫で足りない線路・機関車（deficit 単位）を、同じ国（w）の他の州のうち陸の運賃つきの値段が一番安い 1 州の在庫から、r の投資家が買う。
     /// 売り買いは Procure を売り手の州で呼ぶ（売り手の州の在庫・売り上げ・需要の記帳と、売り手の生産者への払いは州の調達と同じ道）。
-    /// 運賃＝荷価×FreightRatePer10Mm×陸の等価距離÷DistanceNormKm。陸の等価距離は清算の陸の道（BilateralMarket.PairKmCore の viaLand）と同じ形＝道の距離×½×(両端の陸の倍率の和)・陸の倍率＝((1−φ)×馬の地形の費用＋φ×鉄道の地形の費用×RailCostFraction)×LandSeaCostRatio（清算の旗 RailByRegion の枝と同じ）。
+    /// 運賃＝荷価×FreightRatePer10Mm×陸の等価距離÷DistanceNormKm。陸の等価距離は清算の陸の道（BilateralMarket.PairKmCore の viaLand）と同じ形＝道の距離×½×(両端の陸の倍率の和)・陸の倍率＝((1−φ)×馬の地形の費用＋φ×鉄道の地形の費用×RailCostFraction)×LandSeaCostRatio（清算の州ごとの線路の道と同じ）。
     /// 運賃の払い先は清算の陸の運びの記帳（railRecv と freightPool）の形を国の中に写す：両端の鉄道の分（φ×鉄道の費用×LandSeaCostRatio÷両端の倍率の和）は端の州の投資家へ（買い手の州の分は払い手自身＝動かさない）・残りは国の商人へ。
     /// 陸の道が無い州（座標が無い・道の距離が無限）からは買わない。戻り値＝買えた単位。
     /// (1473) 買いの側：選んだ候補 ns から deficit 単位まで（貯蓄÷運賃つきの値段で縛る）買い、運賃を払う。戻り値＝買えた単位。</summary>
@@ -346,7 +345,7 @@ public static class Transport
         return got;
     }
 
-    /// <summary>(1407) 州の陸の倍率（清算の旗 RailByRegion の枝の terrCost×landRatio）と、その鉄道の分（railFrac×倍率＝φ×鉄道の地形の費用×RailCostFraction×LandSeaCostRatio）。</summary>
+    /// <summary>(1407) 州の陸の倍率（清算の州ごとの線路の道の terrCost×landRatio）と、その鉄道の分（railFrac×倍率＝φ×鉄道の地形の費用×RailCostFraction×LandSeaCostRatio）。</summary>
     internal static (double K, double RailK) LandMul(World w, Coefficients c, Region x, double target, (double Even, double TotalPot) basis)   // (1485) internal：計器 portch_s が同じ関数を読む
     {
         int ti = (int)x.Terrain;
@@ -361,6 +360,6 @@ public static class Transport
     }
 
     /// <summary>(1477) 線路と機関車を買う門（Step の railGate と計器 trrail_s・trnation_s が同じ式を読む）＝世界の発見の和（単独の世界は自国）。
-    /// 清算の陸の運び賃の門（BilateralMarket の旗 RailByRegion 0 の枝の rg0＝自国の発見）とは別の門。</summary>
+    /// 清算の陸の運び賃の門（BilateralMarket の rg0＝自国の発見）とは別の門。</summary>
     internal static bool RailBuyGate(World w) => Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered);
 }
