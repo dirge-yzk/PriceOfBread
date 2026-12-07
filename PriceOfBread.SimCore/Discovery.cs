@@ -302,25 +302,24 @@ public static class Discovery
         public double Score => Tech + Need + Transmit;
     }
 
-    public static int[][] CarriersByRow(IEnumerable<World> worlds, bool downstream = false)
+    public static int[][] CarriersByRow(IEnumerable<World> worlds)
     {
         int nr = Catalog.Discoveries.Length;
         var rep = new Producer?[nr];
-        HashSet<int>?[]? downOf = downstream ? new HashSet<int>?[Catalog.Goods.Length] : null;
-        bool[]? freeUse = downstream ? new bool[Catalog.Goods.Length] : null;
+        var downOf = new HashSet<int>?[Catalog.Goods.Length];
+        var freeUse = new bool[Catalog.Goods.Length];
         foreach (var w in worlds)
             foreach (var r in w.Regions)
                 foreach (var p in r.Producers)
                 {
                     int row = p.DiscoveryRow;
                     if (row >= 0 && rep[row] is null) rep[row] = p;
-                    if (downOf is not null)
-                        foreach (var inp in p.Inputs)
-                        {
-                            if (inp.GoodId < 0 || inp.GoodId >= downOf.Length || inp.GoodId == p.GoodId) continue;
-                            if (row < 0) freeUse![inp.GoodId] = true;
-                            else if (Carries(p.GoodId) && Catalog.Goods[p.GoodId].Tier == GoodTier.Producer) (downOf[inp.GoodId] ??= new HashSet<int>()).Add(p.GoodId);
-                        }
+                    foreach (var inp in p.Inputs)
+                    {
+                        if (inp.GoodId < 0 || inp.GoodId >= downOf.Length || inp.GoodId == p.GoodId) continue;
+                        if (row < 0) freeUse[inp.GoodId] = true;
+                        else if (Carries(p.GoodId) && Catalog.Goods[p.GoodId].Tier == GoodTier.Producer) (downOf[inp.GoodId] ??= new HashSet<int>()).Add(p.GoodId);
+                    }
                 }
         var res = new int[nr][];
         var tmp = new List<int>();
@@ -332,12 +331,11 @@ public static class Discovery
             if (rep[row] is { } p)
                 foreach (var inp in p.Inputs)
                     if (Carries(inp.GoodId) && Catalog.Goods[inp.GoodId].Tier == GoodTier.Producer && !tmp.Contains(inp.GoodId)) tmp.Add(inp.GoodId);
-            if (downOf is not null)
             {
                 int n0 = tmp.Count;
                 var add = new SortedSet<int>();
                 for (int i = 0; i < n0; i++)
-                    if (!freeUse![tmp[i]] && downOf[tmp[i]] is { } ds) foreach (int g in ds) if (!tmp.Contains(g)) add.Add(g);
+                    if (!freeUse[tmp[i]] && downOf[tmp[i]] is { } ds) foreach (int g in ds) if (!tmp.Contains(g)) add.Add(g);
                 foreach (int g in add) tmp.Add(g);
             }
             res[row] = [.. tmp];
