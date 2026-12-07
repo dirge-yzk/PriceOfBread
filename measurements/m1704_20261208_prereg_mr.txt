@@ -144,3 +144,9 @@
  ・c208tp の持ち物（Diplomacy.cs:1927・PlayText.cs・Runner の PlayHarness.cs・PlayFacts.cs・TensionPoliticsTests ほか）と c208fn の持ち物（Transport.cs・Territory.cs・MultiNationSim.cs・
    InstrumentsTransport.cs・TransportInstrumentTests ほか）に、この線の Factions.cs・p10_ai_silver_overrides.cs・InstrumentsFacfloor2.cs・FactionMergeOnceTests.cs・RevoltIgnitionTests.cs は無い＝重ならない。
  ・flag_life.tsv（この線は末に 1 行足す）・DormantIdentityTests.cs・WriterRatchetTests.cs・FlagLifeTableTests（要る時だけ）は他の線も触りうる＝合流で解く前提。
+
+[14] 追記（2026-12-08・前半の終わり・腕の前。門・予言の数・形は変えない＝記録の文言だけ）
+ ・[2] と [0](c) の〈空行 :28〉は〈空行 :29〉の書き違い（82932bd07 の Factions.cs は :28 が if (totalPop <= 1e-9) return;・:29 が空行）。実装は :29 に書いた（行の数は変わらない）。
+ ・突然変異の表：measurements/m1704_20261208_mut_mr.txt（μ0〜μ7 の全てで予言の赤・緑のままの変異 0）。
+   μ0 は FlagLifeTableTests も赤（flag_life.tsv の既定 1 と食い違う＝変異の副作用）。μ7 は FactionResidualTests の F1 も赤（予言の外の追加の赤）。
+ ・前半はここまで（事前登録 ea223b053・旗 0 の器 5797fa9e1・旗の既定 1 3d99d6eed）。フルスイートは後半の担当が、腕の前の反証役の指摘を直した後に回す。

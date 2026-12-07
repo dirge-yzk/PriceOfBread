@@ -1,0 +1,18 @@
+(1704) c208mr 突然変異の表（事前登録 measurements/m1704_20261208_prereg_mr.txt [4]・台本 scripts/instruments/c208mr/mut.py）
+木：旗の既定 1 のコミット 3d99d6eed を使い捨ての worktree D:/PoB_work/c208mr_work/mut_tree（detach）に置き、変異を 1 つずつ当てて組み直し、名指した試験だけを --filter で回した。
+回した試験 13 本：FactionMergeOnceTests 6 本（T1〜T6）・RevoltIgnitionTests の段0_合流ループも他国の州の運動を吸わない・FactionResidualTests 2 本（F1・F2）・FlagLifeTableTests 4 本。
+表の生：measurements/m1704_20261208/mut/mut.tsv（試験ごとの赤と緑）・trx とログ：D:/PoB_work/c208mr_work/mut_trx（trx は .gitignore の対象＝合流の判断まで残す）。
+
+変異                                             T1  T2  T3  T4  T5  T6  その他の赤                         予言との一致
+base（何も当てない）                             緑  緑  緑  緑  緑  緑  なし                               一致
+μ0 旗の既定を 0                                  赤  緑  緑  赤  赤  赤  FlagLifeTableTests の〈表の全ての行の名は Coefficients にあり既定が合う〉（表の既定 1 と食い違う＝想定どおり）  一致
+μ1 合流済みの判定を外す（控えを作らない）        赤  緑  緑  赤  赤  赤  なし                               一致
+μ2 年表を毎回書く（:78 の条件を外す）            赤  緑  緑  赤  赤  赤  なし                               一致
+μ3 足しを小さい側の結束の全部に（gain を外す）   緑  赤  緑  緑  緑  緑  なし                               一致
+μ4 距離の門を外す                                緑  緑  赤  緑  緑  緑  なし                               一致
+μ5 思想の比べを外す                              緑  緑  赤  緑  緑  緑  なし                               一致
+μ6 計器の新しい規則を前の控えを見ずに数える      緑  緑  緑  緑  緑  赤  なし                               一致
+μ7 小さい側を 0 にしない                         赤  赤  赤  赤  赤  赤  FactionResidualTests の F1（対照の小さい側が 0 でない）  一致（F1 の赤は予言の外の追加の赤）
+
+・予言の赤は全て赤・緑のままの変異 0。⑤（他国の州の運動を吸わない＝段0）は全ての変異で緑（国の州の外は合流の輪に入らない＝この線の変異は届かない）。
+・旗 0（μ0）で赤になるのは T1・T4・T5・T6＝〈関係が続く間は 1 行〉の門。T2 は両方の旗で成り立つ形の門（事前登録 [0](a)）で、μ3・μ7 で赤。
