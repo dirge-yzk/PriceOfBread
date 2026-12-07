@@ -24,6 +24,7 @@ public class UnificationWarGateTests
         var rule = Formations.UnificationCandidate(sim.Diplomacy, rhine, rhine.Nation!, c);
         Assert.NotNull(rule);   // 盤面の前提＝候補が立つ
         var sorted = Formations.UnificationTargets(sim.Diplomacy, rhine, rule!).OrderBy(t => t.Military).ThenBy(t => t.Id).ToList();
+        rhine.Military = 10 * sorted.Max(t => t.Military);   // (1681) ★(826) ② 盤面に兵を置く＝攻め手が全ての標的に勝ち目を持つ（旗 UnificationWarOutlook の門を通る・標的の並びは変えない）。この試験の題は同盟・交戦中の判定
         Assert.True(sorted.Count >= 2, $"盤面の前提＝標的が 2 つ以上（{sorted.Count}）");
         return (sim, rhine, c, sorted);
     }
