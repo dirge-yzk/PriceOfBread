@@ -232,6 +232,7 @@ public class NationalismUnificationTests
         Assert.NotNull(rule);   // 盤面の前提＝候補が立つ
         var targets = Formations.UnificationTargets(sim.Diplomacy, rhine, rule!);
         Assert.NotEmpty(targets);   // 対照：調べた標的の数 ≧1
+        rhine.Military = 10 * targets.Max(t => t.Military);   // (1681) ★(826) ② 盤面に兵を置く＝攻め手が全ての標的に勝ち目を持つ（旗 UnificationWarOutlook の門を通る）。この試験の題は攻め手の厭戦
         rhine.WarExhaustion = exA;
         foreach (var t in targets) t.WarExhaustion = exT;
         return (sim, rhine, c, targets);

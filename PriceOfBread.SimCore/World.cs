@@ -1877,7 +1877,7 @@ public sealed class World
             Formations.UnificationBlock.NotTarget => "必要州の保有国ではない",
             Formations.UnificationBlock.AtWar => "交戦中",
             Formations.UnificationBlock.Allied => "同盟中",
-            Formations.UnificationBlock.Weary => "厭戦",
+            Formations.UnificationBlock.Weary => "厭戦", Formations.UnificationBlock.Hopeless => "勝ち目なし",   // (1681) 勝ち目なし＝AI と同じ門（行を足さない＝この後の [CallerLineNumber] の鍵を動かさない）
             _ => "",
         };
         return reason.Length == 0;

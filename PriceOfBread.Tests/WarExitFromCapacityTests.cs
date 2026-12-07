@@ -231,6 +231,7 @@ public class WarExitFromCapacityTests
         if (civil) sim.Diplomacy.Wars.Add(new War { A = p, B = rebel, CivilWarParent = rebel });
         Assert.Equal(civil, p.Nation!.InCivilWar);
         p.WarExhaustion = exhaustion;
+        p.Military = 10 * System.Math.Max(1, t.Military);   // (1681) ★(826) ② 盤面に兵を置く＝攻め手が標的に勝ち目を持つ（旗 UnificationWarOutlook の門を通る）。この試験の題は厭戦と内戦
         return Formations.UnificationWarBlock(sim.Diplomacy, p, [t], t, c);
     }
 

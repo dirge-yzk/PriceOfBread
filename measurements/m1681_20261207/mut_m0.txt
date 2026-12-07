@@ -1,0 +1,7 @@
+μ=m0 rc=1
+失敗 PriceOfBread.Tests.UnificationWarOutlookInstrumentTests.UI_勝ち目の列と重ねた判定を旧と新で並べる(flag: 1)
+失敗 PriceOfBread.Tests.UnificationWarOutlookTests.U1_勝ち目の無い攻め手はHopelessでAIは宣戦しない
+失敗 PriceOfBread.Tests.UnificationWarOutlookTests.U3_プレイヤーの動詞も同じ盤面で勝ち目なしを返し宣戦できない
+失敗 PriceOfBread.Tests.UnificationWarOutlookTests.U5_兵が勝っても投射の門WorthFightingが閉じればHopeless
+失敗 PriceOfBread.Tests.UnificationWarOutlookTests.U6_最も弱い標的に勝ち目が無ければ飛ばして勝ち目のある次の標的へ宣戦する
+失敗!   -失敗:     5、合格:     4、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)

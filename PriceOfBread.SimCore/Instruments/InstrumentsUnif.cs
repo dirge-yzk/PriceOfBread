@@ -3,14 +3,14 @@ namespace PriceOfBread.SimCore;
 //   formation2_s の maxX・fX は形 A′（X の人口が最大の 1 国）・maxXMain・fXMain は形 A（主の文化が X の国の中の最大）。natCulture は記録（旗 C は入れていない）。
 //   tensionwhy_s（四半期の末・列強〔RankOf＝Great〕を含む組で緊張 1 以上）：緊張の終値と理由ごとの内訳（Diplomacy.TensionBreakdown＝読むだけの公開の口）。記録用＝門に使わない。
 //   formation2_s（四半期の末・国×統一の規則〔UnificationV1〕）：必要州の直接と従属の数・国の全体と規則の文化の州だけの民族主義の取り分・文化の f（最大の国の X と世界の X）・攻め手の厭戦。
-//   unifwar_s（統一の宣戦の可否の評価ごと＝Formations.UnificationWarBlock の口）：旧の規則（標的・交戦・同盟）と新の規則（＋攻め手の厭戦）の判定を同じ盤面で計器が自分で組み、エンジンの判定と並べる。
+//   unifwar_s（統一の宣戦の可否の評価ごと＝Formations.UnificationWarBlock の口）：旧の規則（標的・交戦・同盟）と新の規則（＋攻め手の厭戦）の判定を同じ盤面で計器が自分で組み、エンジンの判定と並べる。(1681) 末の列＝エンジンが求めた勝ち目（winShare・worth）・両国の Military・勝ち目の判定を重ねた outCode。
 //   計器は Formations と Ideologies の関数を呼ばない（州の札・持ち主・POP・欄を自分で数える）。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない。
 public static partial class Instruments
 {
     internal const string Formation2HeaderText = "year\tq\tnation\trule\truleTier\tformationTier\townDirect\townDep\tneed"
         + "\tnatAll\tnatCulture\tweightAll\tweightCulture\tculture\tmaxX\tworldX\tfX\texhaust\twearyNew\tmaxXMain\tfXMain";
     internal static readonly string TensionWhyHeaderText = "year\tq\tnationA\tnationB\trankA\trankB\ttension\t" + string.Join("\t", System.Enum.GetNames<TensionReason>());
-    internal const string UnifWarHeaderText = "year\tq\tattacker\ttarget\tplayerFlag\texA\texT\tthreshold\ttargetIn\tatWar\tallied\toldCode\tnewCode\tengineCode";
+    internal const string UnifWarHeaderText = "year\tq\tattacker\ttarget\tplayerFlag\texA\texT\tthreshold\ttargetIn\tatWar\tallied\toldCode\tnewCode\tengineCode\twinShare\tworth\tmilA\tmilT\toutCode";   // (1681) 末の 5 列を足した
 
     sealed class UnifState
     {
@@ -19,8 +19,11 @@ public static partial class Instruments
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, UnifState> UnifStates = new();
 
+    /// <summary>(1681) 計器が unifwar_s を書くか（読むだけ）＝門が計器のためだけに勝ち目を求めるのは、この表が選ばれている時だけ。</summary>
+    internal static bool WantsUnifWar => Tg.Cede && Wants("unifwar_s");
+
     /// <summary>統一の宣戦の可否の評価 1 件（Formations.UnificationWarBlock の中・Instruments.On の時だけ）。code＝エンジンの判定（UnificationBlock の値）。</summary>
-    internal static void UnifWarEval(Diplomacy d, Coefficients c, Power p, Power t, System.Collections.Generic.List<Power> targets, int code)
+    internal static void UnifWarEval(Diplomacy d, Coefficients c, Power p, Power t, System.Collections.Generic.List<Power> targets, int code, double win, int worth)
     {
         if (!Tg.Cede) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (!Wants("unifwar_s") || p.Nation is not { } pw || pw.WarmupFrozen) return;
@@ -34,6 +37,10 @@ public static partial class Instruments
           .Append('\t').Append(FR(p.WarExhaustion)).Append('\t').Append(FR(t.WarExhaustion)).Append('\t').Append(FR(c.WarWearyThreshold))
           .Append('\t').Append(tin ? "1" : "0").Append('\t').Append(war ? "1" : "0").Append('\t').Append(ally ? "1" : "0")
           .Append('\t').Append(I(oldCode)).Append('\t').Append(I(newCode)).Append('\t').Append(I(code));
+        // (1681) 勝ち目の判定の列：winShare と worth はエンジンが求めた値を受ける（計器は WarOutlook と Projection を呼ばない＝歩の表を動かさない）。
+        // outCode＝新の規則（newCode）に勝ち目の判定を計器が自分で重ねた物（newCode 0 で勝ち目が無ければ 5・エンジンが求めなかった評価は -1）。旗 1 で engineCode と同じ・旗 0 で旧と新を同じ盤面で並べる。
+        int outCode = newCode != 0 ? newCode : worth < 0 ? -1 : (win > 0.5 && worth == 1) ? 0 : 5;
+        sb.Append('\t').Append(FR(win)).Append('\t').Append(I(worth)).Append('\t').Append(FR(p.Military)).Append('\t').Append(FR(t.Military)).Append('\t').Append(I(outCode));
         UnifStates.GetValue(d, _ => new UnifState()).Pending.Add(sb.ToString());
     }
 

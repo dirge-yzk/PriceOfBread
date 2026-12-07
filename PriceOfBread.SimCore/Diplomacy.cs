@@ -1324,7 +1324,7 @@ public sealed class Diplomacy
     }
 
     // 緊張100以上が WarTriggerMonths 続いたペアを開戦（攻守区別なし）。〔履歴 Diplomacy.cs#143〕
-    private bool WorthFighting(Power a, Power b, Coefficients c)
+    internal bool WorthFighting(Power a, Power b, Coefficients c)   // (1681) internal＝統一の宣戦の門（Formations.UnificationWarBlock）も読む
     {
         // ハイデラバードは内陸インドの藩王国、マレーはベンガル湾の向こうである。〔履歴 Diplomacy.cs#144〕
         if (Projection(a, b, c) < c.DefendProjectionMin && Projection(b, a, c) < c.DefendProjectionMin) return false;
