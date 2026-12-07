@@ -62,7 +62,6 @@ ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
 CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
 NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
-CapSkipSellerPotential	1	旗	131	133	7379a3037 (1277)
 StateProcureAsSold	1	旗	143	145	df5a88af9 (1357)
 PortCapToThroughput	1	重み	-	-	-
 ForcedPeaceBlankOverCollapse	0	器	-	-	-
