@@ -163,3 +163,10 @@
    旗 1 の形の最短約 4 年はこの 3 例を出せない。ただしこの形でも、首都の蜂起の道（闘争度の側・支配度を読まない）は短い間で再び起こり得る。
    確証の段：〈鎮定で取り戻した州の支配の確かさを独立の確定と同じ端に置く〉は AI の推奨＝確証なし。NG の基準（確証なし×バランスを壊す）には、バランスを壊す側が無い見込みで当たらない（合流の M と S11 で読む）。
  ・反映しない物：なし（3 本とも記録と文の反映で、形・門・突然変異の表は変えない）。
+
+★2026-12-07 追記 3（後半の担当・フルスイートの後・SimCore は 0 行）
+ ・フルスイート（split_suite.sh・SKIPINS=1・木 2bb2bfd2f＝既定 1 と追記 2 の後）：list-tests 3662（Tests 3418＋Tests.Ui 244）＝trx の和 3662・欠け 0・重複 0。FullLength 7/7・savetest OK・leakhunt 保存則違反なし。
+   赤 1：GoodIdGuardTests.数値の財idは書かない＝この線が足した ReturnedDominanceFullTests.cs:150 の `new[] { 0, 1, 2 }`（T7 の 3 つの場合の回し）を、財の番号を数字で書いた箇所として拾った。
+ ・区分（㊴）：試験のバグ（この線が新しく書いた試験が、ソースを走査する番人の書き方の決まりに外れた）。旧の盤面に番人を固定する形に当たらない理由：番人の許可表も Assert も触らず、新しい試験の回し方を `for (int who = 0; who < 3; who++)` へ書き直すだけ（T7 の Assert と 3 つの場合は同じ）。
+   SimCore は 0 行。直しの後は赤だったクラス GoodIdGuardTests と、書き直した ReturnedDominanceFullTests だけを回し直した＝52/52 緑（直しを外した形はフルスイートで赤だった＝それが直しを外す突然変異の赤）。
+ ・記録：measurements/m1689_20261207/suite/（suite.txt・trx_sum.txt・red_GoodIdGuard.txt・rerun_red_classes.txt）。生の trx は D:/PoB_work/c204sl_work/suite/trx。
