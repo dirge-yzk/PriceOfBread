@@ -35,6 +35,22 @@ public class RailByRegionTests
         return (w, regs);
     }
 
+    /// <summary>(1702) 戦災の摩耗：Transport.WearRail は全ての州の線路を (1−wear) 倍し、国の容量（RailCapacity）は州の線路の和に追従する。
+    /// 期待値は試験が手で書く（州ごとに違う線路 k×10 を置き、wear 0.25 で 0.75 倍＝和も 0.75 倍）。⚠壊し方＝摩耗を外す・州の一部だけにかける → 赤。</summary>
+    [Fact]
+    public void 戦災の摩耗は州の線路を一斉に減らし国の容量は州の和に従う()
+    {
+        var w = France(new Coefficients());
+        Assert.True(w.Regions.Count > 5, "前提：州が複数ある " + w.Regions.Count);
+        double sum = 0; int k = 0;
+        foreach (var r in w.Regions) { r.RailTrack = 10.0 * ++k; sum += r.RailTrack; }
+        Assert.Equal(sum, w.RailCapacity, 9);
+        Transport.WearRail(w, 0.25);
+        k = 0;
+        foreach (var r in w.Regions) Assert.Equal(0.75 * 10.0 * ++k, r.RailTrack, 9);
+        Assert.Equal(0.75 * sum, w.RailCapacity, 9);
+    }
+
     [Fact]
     public void G1_清算の陸の倍率は州の線路の充足で馬と鉄道を混ぜる()
     {

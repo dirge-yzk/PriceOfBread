@@ -12,7 +12,7 @@ M = {
  'M2a': (TS + 'TreatyPortHomeOnlyTests.cs', 'Assert.Equal(0.0, Politics.ForeignPortShare(w), 15);', 'Assert.Equal(0.1, Politics.ForeignPortShare(w), 15);', 'TreatyPortHomeOnlyTests', '移した番人の主張の行を壊す（条約港の目減り）'),
  'M2b': (TS + 'SummonByInterestShareTests.cs', 'Assert.True(System.Math.Abs(w.ParliamentControl - 0.204) <= 1e-12', 'Assert.True(System.Math.Abs(w.ParliamentControl - 0.205) <= 1e-12', 'SummonByInterestShareTests', '移した番人の主張の行を壊す（召集の項）'),
  'M3a': (SC + 'CrownParliament.cs', 'double t = PowerShares.DebtGrip(w);', 'double t = 1.0;', 'SummonByInterestShareTests', '召集の目標を DebtGrip から 1.0 へ'),
- 'M3b': (SC + 'Transport.cs', 'foreach (var r in w.Regions) r.RailTrack *= 1.0 - wear;', '', 'RailByRegionTests|FullyQualifiedName~TransportInstrumentTests', '州の線路の戦災の摩耗を外す'),
+ 'M3b': (SC + 'Transport.cs', 'foreach (var r in w.Regions) r.RailTrack *= 1.0 - wear;', '', 'RailByRegionTests', '州の線路の戦災の摩耗を外す（M3b は初回に緑＝穴・戦災の摩耗の番人 RailByRegionTests を足して赤を確かめた）'),
  'M3c': (SC + 'Politics.cs', '            if (r.Tier == RegionTier.Colonial) continue;   // 植民地格の港を本国の関税の母集合に入れない\n', '', 'TreatyPortHomeOnlyTests|FullyQualifiedName~RuleSharesFormTests', '植民地格の港を数える'),
  'M3d': (SC + 'Discovery.cs', 'if (!freeUse[tmp[i]] && downOf[tmp[i]] is { } ds)', 'if (false && !freeUse[tmp[i]] && downOf[tmp[i]] is { } ds)', 'DiscoveryScoreTests', '下流の運び手を外す'),
 }
