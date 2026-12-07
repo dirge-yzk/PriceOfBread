@@ -2360,15 +2360,12 @@ public sealed class Diplomacy
                 if (cpSeen.Add(pl)) { if (!cpFlushAt.TryGetValue(wi, out var fl)) cpFlushAt[wi] = fl = []; fl.Add(pl); }
             }
         }
-        // 0 は 1 行も通らない。〔履歴 Diplomacy.cs#251〕
-        if (c.ImposeCrownFromLoser > 0)
+        // 講和の段の頭の王冠を控える（押し付けの王冠の入力・(1699) で旗 ImposeCrownFromLoser を焼き込み）。〔履歴 Diplomacy.cs#251〕
+        _crownAtPeaceHead = new();
+        foreach (var hw in Wars)
         {
-            _crownAtPeaceHead = new();
-            foreach (var hw in Wars)
-            {
-                if (hw.A.Nation is { } an) _crownAtPeaceHead.TryAdd(an, an.Crown);
-                if (hw.B.Nation is { } bn) _crownAtPeaceHead.TryAdd(bn, bn.Crown);
-            }
+            if (hw.A.Nation is { } an) _crownAtPeaceHead.TryAdd(an, an.Crown);
+            if (hw.B.Nation is { } bn) _crownAtPeaceHead.TryAdd(bn, bn.Crown);
         }
         for (int i = Wars.Count - 1; i >= 0; i--)
         {
@@ -2414,7 +2411,7 @@ public sealed class Diplomacy
                 collapseLoser = aLoses ? war.A : war.B;
                 // 〔履歴 Diplomacy.cs#260〕
                 double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;
-                double reach = c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : PoliticalQuantities.Clamp01(2.0 * winPush / (winPush + losePush + 1e-12));   // 旗 1＝勝ち手の押しの割合（五分＝0.5）・旗 0＝旧の 2 倍と Clamp01〔履歴 Diplomacy.cs#365〕
+                double reach = PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12));   // 勝ち手の押しの割合（五分＝0.5）・(1699) で旗 CollapseReachPushShare を焼き込み〔履歴 Diplomacy.cs#365〕
                 double impose = CollapseScore * (1.0 - (1.0 - reach));
                 war.Score = aLoses ? -impose : impose;
             }
@@ -2804,7 +2801,7 @@ public sealed class Diplomacy
                 {
                     // 同じ月の 2 本目以降も段の頭の王冠（控えが無い＝講和を直に呼んだ試験は今の王冠）。〔履歴 Diplomacy.cs#319〕
                     var imposeTarget = ww0.Polity;
-                    if (c.ImposeCrownFromLoser > 0 && (ww0.Polity is Polity.Absolutist or Polity.Despotic or Polity.Shogunate))
+                    if ((ww0.Polity is Polity.Absolutist or Polity.Despotic or Polity.Shogunate))
                     {
                         var headCrown = _crownAtPeaceHead is not null && _crownAtPeaceHead.TryGetValue(dw, out var hc) ? hc : dw.Crown;
                         imposeTarget = headCrown switch { CrownForm.Despotic => Polity.Despotic, CrownForm.Shogunate => Polity.Shogunate, _ => Polity.Absolutist };

@@ -49,7 +49,6 @@ EndowmentCostFollowsAbundance	0	器	-	-	-
 EndowmentCostFollowsScarcity	0	器	-	-	-
 ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
-CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
 NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
 PortCapToThroughput	1	重み	-	-	-
 ForcedPeaceBlankOverCollapse	0	器	-	-	-
@@ -72,7 +71,6 @@ IsolationExportWeight	1	重み	-	-	-
 RentProtectionWeightCoef	1	重み	-	-	-
 AssimilationRevival	0	器	-	-	-
 AiDevelopmentalSubsidy	0	重み	-	-	-
-ImposeCrownFromLoser	1	旗	83	85	ba2008f5c (943)
 TransportCongestionWeight	1	重み	-	-	-
 LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
