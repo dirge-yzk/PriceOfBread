@@ -86,10 +86,11 @@ public class CollapseLoserFullWearyTests
             int e0 = sim.Diplomacy.EndedWars.Count;
             Step(sim);
             CollapsePeaceHappened(sim, war, fr, uk, e0);
-            Assert.True(fr.WarExhaustion < 0.6, $"前提が崩れた：勝ち手の厭戦が崩壊の線の付近（{fr.WarExhaustion:G6}）");
             return fr.WarExhaustion;
         }
-        Assert.Equal(Run(0), Run(1));
+        double off = Run(0), on = Run(1);
+        Assert.True(off < 0.6, $"前提が崩れた：旗 0 の勝ち手の厭戦が崩壊の線の付近（{off:G6}）＝置いても見えない");   // 前提は旗 0 の側だけ（旗 1 の側の値は下の一致で読む）
+        Assert.Equal(off, on);
     }
 
     public enum NotCollapse { Decisive, Forced, NoContactBlank }
@@ -116,13 +117,15 @@ public class CollapseLoserFullWearyTests
             Assert.DoesNotContain(war, sim.Diplomacy.Wars);
             Assert.Equal(e0 + 1, sim.Diplomacy.EndedWars.Count);
             var rec = sim.Diplomacy.EndedWars[^1];
-            if (kind == NotCollapse.Decisive) { Assert.True(rec.Score >= 1.0, $"前提が崩れた：決定的でない（{rec.Score:G6}）"); Assert.True(uk.WarExhaustion < 0.6, $"前提が崩れた：英が崩壊の線の上（{uk.WarExhaustion:G6}）"); }
-            if (kind == NotCollapse.Forced) { Assert.True(rec.Score > 0, $"前提が崩れた：点の符号の負け手が英でない（{rec.Score:G6}）"); Assert.True(uk.WarExhaustion < 0.6, $"前提が崩れた：英が崩壊の線の上（{uk.WarExhaustion:G6}）"); }
+            if (kind == NotCollapse.Decisive) Assert.True(rec.Score >= 1.0, $"前提が崩れた：決定的でない（{rec.Score:G6}）");
+            if (kind == NotCollapse.Forced) Assert.True(rec.Score > 0, $"前提が崩れた：点の符号の負け手が英でない（{rec.Score:G6}）");
             if (kind == NotCollapse.NoContactBlank) { Assert.True(war.PushA + war.PushB == 0, $"前提が崩れた：押しが立った（{war.PushA:G6}/{war.PushB:G6}）"); Assert.Equal(WarVerdict.Blank, rec.Verdict); }
-            Assert.True(uk.WarExhaustion < 0.99, $"前提が崩れた：負け手の厭戦が 1 の付近（{uk.WarExhaustion:G6}）＝置いても見えない");
             return uk.WarExhaustion;
         }
-        Assert.Equal(Run(0), Run(1));
+        double off = Run(0), on = Run(1);
+        // 前提は旗 0 の側だけ（旗 1 の側の値は下の一致で読む）：置けば見える値（1 未満）・決定的と調停では英は崩壊の線 0.6 の下（崩壊の側はいない）
+        Assert.True(off < (kind == NotCollapse.NoContactBlank ? 0.99 : 0.6), $"前提が崩れた：旗 0 の負け手の厭戦（{off:G6}）");
+        Assert.Equal(off, on);
     }
 
     /// <summary>講和の月の後、外交の月を歩いて英の厭戦が開戦の門 0.5 以下になるまでの月（交戦がない月の減衰だけ）。</summary>
