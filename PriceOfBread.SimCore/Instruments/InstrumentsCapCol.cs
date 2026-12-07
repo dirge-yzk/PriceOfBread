@@ -7,7 +7,7 @@ namespace PriceOfBread.SimCore;
 // 列：homeRegions＝本国格（Core・Integrated）の州の数・g1Flag＝内戦でなく本国格が 1 つ以上で首都が植民地格・picksCount＝この四半期の付け替えの受け口の回数・
 //   diffOldCount／diffNewCount＝実際の首都が旧の規則（格を見ない）／新の規則（本国格が有れば本国格だけ）の選びと違った回数・diffOldHome0Count＝そのうち本国格が 0 の盤面の回数・
 //   last*＝その四半期の最後の付け替えの実際の首都と旧と新の選び（無ければ -）・capitalChangedFlag＝首都の州が前の四半期の末と違う・otherChangeFlag＝変わったのに受け口を通っていない。
-// (1332) c139nc 末尾の 8 列：coreFirstFlag＝旗 NextCapitalCoreFirst・lastTierRulePick＝計器が組んだ格の順（最も高い格の州だけ）の選び・diffTierCount＝実際≠その選び・
+// (1332) c139nc 末尾の 8 列：coreFirstFlag＝旗の焼き込み後は定数 1・lastTierRulePick＝計器が組んだ格の順（最も高い格の州だけ）の選び・diffTierCount＝実際≠その選び・
 //   pickTierGapCount＝実際の首都の格が国の最も高い格より下だった付け替え・picks{Core,IntCeded,IntOwn,Colonial}Count＝実際の首都の格の内訳（Integrated は OriginPowerId が持ち主の国なら Own〔故地・昇格〕・違えば Ceded）。
 public static partial class Instruments
 {
@@ -109,11 +109,11 @@ public static partial class Instruments
         bool changed = s.HavePrev && !ReferenceEquals(s.Prev, cap);
         static string B(bool b) => b ? "1" : "0";
         static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        string row = string.Join('\t', F(w.Year), I(nationIndex), I(States.TryGetValue(w, out var wst) ? wst.Uid : 0), NameOf(w), B(w.Coef.NextCapitalHomeFirst > 0), I(w.Regions.Count), I(home),
+        string row = string.Join('\t', F(w.Year), I(nationIndex), I(States.TryGetValue(w, out var wst) ? wst.Uid : 0), NameOf(w), B(true), I(w.Regions.Count), I(home),
             cap.Name, cap.Tier.ToString(), B(civil), B(!civil && home >= 1 && cap.Tier == RegionTier.Colonial),
             I(s.Picks), I(s.DiffOld), I(s.DiffNew), I(s.DiffOldHome0), s.LastActual, s.LastOld, s.LastNew, I(s.Picks > 0 ? s.PickHome : -1),
             B(changed), B(changed && s.Picks == 0),
-            B(w.Coef.NextCapitalCoreFirst > 0), s.LastTier, I(s.DiffTier), I(s.TierGap), I(s.PCore), I(s.PIntCeded), I(s.PIntOwn), I(s.PCol));
+            B(true), s.LastTier, I(s.DiffTier), I(s.TierGap), I(s.PCore), I(s.PIntCeded), I(s.PIntOwn), I(s.PCol));
         s.Picks = s.DiffOld = s.DiffNew = s.DiffOldHome0 = 0; s.PickHome = -1;
         s.LastActual = s.LastOld = s.LastNew = "-";
         s.DiffTier = s.TierGap = s.PCore = s.PIntCeded = s.PIntOwn = s.PCol = 0; s.LastTier = "-";

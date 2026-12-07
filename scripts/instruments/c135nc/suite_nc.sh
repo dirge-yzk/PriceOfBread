@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1694) c205fl 注：この台本が読む旗（NextCapitalHomeFirst）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1304) c135nc 旗 1 の木の試験（c134k49/suite_k49.sh の写し・c132df/suite_df.sh の写し・c127bd/suite_bd.sh の写し・c119nd/suite_nd.sh の写し・㊴ 計器の束→㉜ フルスイート〔2 プロジェクト・FullLength は分ける〕→savetest・leakhunt）。走査の束は既定で飛ばす（フルスイートが同じ試験を含む＝SKIPSCAN=0 で回す）。
 #   bash scripts/instruments/c135nc/suite_nc.sh <作業フォルダ（D:/…）>   ＝この台本のある木を隔離ビルド（--artifacts-path）で回す。結果は <作業フォルダ>/suite.txt
 WK=${1:?作業フォルダ}; mkdir -p $WK/tmp $WK/trx

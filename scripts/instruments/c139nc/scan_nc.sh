@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1694) c205fl 注：この台本が読む旗（NextCapitalHomeFirst）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1332) c139nc ㉘ 走査の番人（5 クラス＋TechLevelRemovalTests＋OnDoubleReadScanTests）＋この線の試験（NextCapitalHomeFirstTests・TerritoryTests・RevoltIgnitionTests）を隔離ビルドで（c134k49/scan_k49.sh の写し）。
 #   bash scan_nc.sh <作業フォルダ（D:/…）>   結果は <作業フォルダ>/scan.txt
 WK=${1:?作業フォルダ}; mkdir -p $WK/tmp

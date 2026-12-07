@@ -23,7 +23,7 @@ public class DiscoveryContactMechanismTests
     [Fact]
     public void 接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳され国は個体で引かれる()
     {
-        var coef = new Coefficients { DiscoveryCarrierDownstream = 0 };
+        var coef = new Coefficients();
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("日本")], seed: (int)Seed, coef: coef) { DiplomacyFrozen = true };
         int steam = Array.FindIndex(Catalog.Discoveries, d => d.Name == "蒸気機関"), loco = Array.FindIndex(Catalog.Discoveries, d => d.Name == "機関車");
         Assert.True(steam >= 0 && loco >= 0);
@@ -81,19 +81,20 @@ public class DiscoveryContactMechanismTests
                 Assert.NotEqual("0", r[iBU]); Assert.NotEqual("0", r[iSU]);
                 Assert.Equal(r[iSeller], nameOfUid[r[iSU]]); Assert.Equal(r[iBuyer], nameOfUid[r[iBU]]);
             }
-            // A1：行は蒸気機関と機関車だけ・額は呼んだ値・carrier は運び手の表のとおり。記帳された組は 7 行（英→日：蒸気機関・機関車＝13／x→日：機関車＝5／z→日：蒸気機関・機関車＝7／英→y：蒸気機関・機関車＝11）で、買い手が知る・売り手が知らない・両方知らない・財・額 0 の呼びは 1 行も無い
+            // A1：行は蒸気機関と機関車だけ・額は呼んだ値・carrier は運び手の表のとおり。記帳された組は 8 行（英→日：蒸気機関・機関車＝13／x→日：機関車の行と、機関車を運び手に持つ蒸気機関の行＝5（(1694) c205fl 伝わりの道が既定になった後の盤面）／z→日：蒸気機関・機関車＝7／英→y：蒸気機関・機関車＝11）で、買い手が知る・売り手が知らない・両方知らない・財・額 0 の呼びは 1 行も無い
             Assert.All(rows, r => Assert.Contains(r[iRow], new[] { "蒸気機関", "機関車" }));
             double V(string[] r) => double.Parse(r[iV], System.Globalization.CultureInfo.InvariantCulture);
-            Assert.Equal(7, rows.Count);
-            Assert.Equal(67.0, rows.Sum(V), 9);
+            Assert.Equal(8, rows.Count);
+            Assert.Equal(72.0, rows.Sum(V), 9);
             foreach (var r in rows)
             {
                 bool steamRow = r[iRow] == "蒸気機関";
-                Assert.Contains(r[iCar], steamRow ? new[] { "蒸気機関" } : new[] { "機関車", "蒸気機関" });
+                Assert.Contains(r[iCar], steamRow ? new[] { "蒸気機関", "機関車" } : new[] { "機関車", "蒸気機関" });
             }
             // A4：建国した国 x（自分の E 行が無く親の解禁を写した）が売り手のときも記帳（機関車の行・運び手＝機関車・額 5・買い手は日）
             var xr = rows.Where(r => r[iSeller] == xName).ToList();
-            Assert.Single(xr); Assert.Equal("機関車", xr[0][iRow]); Assert.Equal("機関車", xr[0][iCar]); Assert.Equal(5.0, V(xr[0]), 9); Assert.Equal("日本", xr[0][iBuyer]);
+            Assert.Equal(2, xr.Count); Assert.All(xr, r => { Assert.Equal("機関車", r[iCar]); Assert.Equal(5.0, V(r), 9); Assert.Equal("日本", r[iBuyer]); });
+            Assert.Equal(new[] { "機関車", "蒸気機関" }, xr.Select(r => r[iRow]).OrderBy(s => s, System.StringComparer.Ordinal).ToArray());   // 機関車の行（運び手＝機関車）と蒸気機関の行（下流の運び手＝機関車）
             // A2：同じ名の別の個体は別の行で合算されない。売り手「イギリス」は 2 個体（英 13・z 7）・買い手「日本」は 2 個体（日 13+5+7・y 11）
             var ukSteam = rows.Where(r => r[iSeller] == "イギリス" && r[iRow] == "蒸気機関").ToList();
             Assert.Equal(3, ukSteam.Count);   // 英→日 13・z→日 7・英→y 11

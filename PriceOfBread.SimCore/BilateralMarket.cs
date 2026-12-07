@@ -46,7 +46,7 @@ public sealed partial class InternationalMarket
         {
             var ws = new List<World>(nations.Count);
             foreach (var n in nations) ws.Add(n.World);
-            _discCarriers = Discovery.CarriersByRow(ws, c.DiscoveryCarrierDownstream > 0);
+            _discCarriers = Discovery.CarriersByRow(ws, true);
             _discRowsByCarrier = Discovery.RowsByCarrier(_discCarriers);
         }
         return _discCarriers;

@@ -1329,9 +1329,9 @@ public sealed class Simulation
             RuleInit = Places.RuleOf(col.Name) is { } colRule1 ? colRule1 : [0.0, 1.0, 0.0, 0.0],   // ★E-06 昇格した植民地＝支配度0から積み上げる（引き留め>圧力で育つ）   // ★格は呼び手が決める（入植者昇格＝Integrated／開始時の一括昇格＝Colonial）
             Terrain = Places.TerrainOf(col.Name),   // Terrain〔履歴 Simulation.cs#146〕
             Resources = [.. col.Resources],
-            // (1278) c131cr 旗 1：札は土地のデータ（places.json の culture・religion）。データに無い名は空＝首都の札へ逃がさない（番人 ColonyLabelsFromDataTests）
-            Culture = coef.ColonyLabelsFromData > 0 ? Places.CultureOf(col.Name) ?? "" : w.Region.Culture,
-            Religion = coef.ColonyLabelsFromData > 0 ? Places.ReligionOf(col.Name) ?? "" : w.Region.Religion,
+            // (1278) c131cr 札は土地のデータ（places.json の culture・religion）。データに無い名は空＝首都の札へ逃がさない（番人 ColonyLabelsFromDataTests）
+            Culture = Places.CultureOf(col.Name) ?? "",
+            Religion = Places.ReligionOf(col.Name) ?? "",
             ArableLand = Math.Max(1.0, peasantSize) * LandHeadroom,   // 本土州と同じ規則（耕地賦存＝初期農民×余裕）
             CapitalEnabled = true, Industrialization = 0.0,
             CulturalGoodId = w.Region.CulturalGoodId,

@@ -323,21 +323,14 @@ public static class Territory
 
     internal static Region? NextCapital(World from, IReadOnlyList<Region>? leaving = null)
     {
-        // (1304) c135nc 旗 NextCapitalHomeFirst 1：leaving の外に本国格（Core・Integrated）の州が 1 つでもあれば、その中から選ぶ（無ければ今と同じ全ての州）
-        // (1332) c139nc 旗 NextCapitalCoreFirst 1：leaving の外で最も高い格（Core＞Integrated＞Colonial＝Model.cs の RegionTier の並び）の州だけから選ぶ＝homeOnly の分岐を置き換える（0＝上の形のまま）
-        bool coreFirst = from.Coef.NextCapitalCoreFirst > 0;
-        bool homeOnly = false; RegionTier top = RegionTier.Colonial;
-        if (coreFirst)
-        {
-            foreach (var q in from.Regions) if (!(leaving is not null && leaving.Contains(q)) && q.Tier < top) top = q.Tier;
-        }
-        else if (from.Coef.NextCapitalHomeFirst > 0)
-            foreach (var q in from.Regions) if (q.Tier != RegionTier.Colonial && !(leaving is not null && leaving.Contains(q))) { homeOnly = true; break; }
+        // (1332) c139nc 格の順：leaving の外で最も高い格（Core＞Integrated＞Colonial＝Model.cs の RegionTier の並び）の州だけから選ぶ（(1694) c205fl 旗 NextCapitalCoreFirst・NextCapitalHomeFirst の焼き込み）
+        RegionTier top = RegionTier.Colonial;
+        foreach (var q in from.Regions) if (!(leaving is not null && leaving.Contains(q)) && q.Tier < top) top = q.Tier;
         Region? cap = null; double capBest = double.MinValue;
         foreach (var q in from.Regions)
         {
             if ((leaving is not null && leaving.Contains(q))) continue;
-            if (coreFirst ? q.Tier != top : (homeOnly && q.Tier == RegionTier.Colonial)) continue;
+            if (q.Tier != top) continue;
             double g = q.OutputRefValue();   // (1392) 州の産出の参照価値＝Region.OutputRefValue（同じ式・同じ順）
             if (g > capBest || (g == capBest && (cap is null || q.Id < cap.Id))) { capBest = g; cap = q; }
         }

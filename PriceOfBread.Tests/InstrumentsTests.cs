@@ -2420,8 +2420,8 @@ public class InstrumentsTests
             Instruments.Configure(dir, "*");
             try
             {
-                // ★(388) 既定が DiscoveryCarrierDownstream＝1 になった。この番人は運び手の表が旧の形（係数 0）のときの記帳の規則を見る＝0 を明示する（広げた表の運び手は伝わりの道の番人が見る）
-                var sim = new MultiNationSim(WorldData.Nations(), DSEED, _ => new UtilityAgent(), new Coefficients { DiscoveryCarrierDownstream = 0 });   // 運び手の財（蒸気機関の財）の越境の買いが出るには全ての国の世界が要る
+                // ★(388) 既定で伝わりの道が入る（(1694) c205fl で旗を焼き込んだ）＝運び手の表は広げた形で見る
+                var sim = new MultiNationSim(WorldData.Nations(), DSEED, _ => new UtilityAgent(), new Coefficients());   // 運び手の財（蒸気機関の財）の越境の買いが出るには全ての国の世界が要る
                 // ★(461) 発見の時計（既定で点火）は機関車の解禁を 1810 年代へ置く＝運び手の取引が出るまで 60 四半期（〜1798 年）では足りず、160 四半期（〜1823 年）まで回す（時計を切る固定はしない）。
                 foreach (var n0 in sim.Nations) openNames.Add(n0.World.SelfPower?.BaseName ?? "");
                 Instruments.Phase(sim, DSEED, "open"); sim.StartWarmup(); Instruments.Phase(sim, DSEED, "warm");
@@ -2456,8 +2456,8 @@ public class InstrumentsTests
                 int q = int.Parse(r[iQ], System.Globalization.CultureInfo.InvariantCulture);
                 Assert.Contains(r[iRow], new[] { "蒸気機関", "機関車" });
                 Assert.True(Col(h, r, "valuePerQuarter") > 0, "額が正でない");
-                // (360) 運び手の財の列：既定（係数 0）の運び手の表の財だけ（蒸気機関の行＝蒸気機関の財・機関車の行＝機関車か蒸気機関の財）
-                Assert.Contains(r[iCarrier], r[iRow] == "蒸気機関" ? new[] { "蒸気機関" } : new[] { "機関車", "蒸気機関" });
+                // (360) 運び手の財の列：運び手の表の財だけ（蒸気機関の財と、それを投入に持つ下流の機関車と汽船＝(1694) c205fl 旗の焼き込みで伝わりの道が常に入る）
+                Assert.Contains(r[iCarrier], new[] { "蒸気機関", "機関車", "汽船" });
                 // ★(427) 売り手の鍵は計器の国名（構築時の名 BaseName＝改名では替わらない）。旧の注（415）は〈政体が替わると名前が替わる（朝鮮→立憲王政朝鮮）〉と書いて名前の含み合いで別名を探したが、
                 //   立憲王政朝鮮は朝鮮の改名でなく分離・建国で生まれた別の国（別の World と Power・BaseName も別）＝含み合いは診断が違った。完全一致で読む：
                 //   ①開幕に居た国は自分の解禁の行（disc_s の E 行）で読む ②分離・建国で生まれた国は親の解禁を写して生まれる＝自分の E 行が無い（dt＋ce＋sc を重ねた木で見つけた：内陸ベンガル王国・機関車）。

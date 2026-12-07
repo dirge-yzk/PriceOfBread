@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1694) c205fl 注：この台本が読む旗（ColonyLabelsFromData）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1278) c131cr 突然変異を使い捨ての木で 1 つずつ（元に戻してから当てる）。使い方: bash mut_all.sh <使い捨ての木> <出力ファイル> <台本の木> <artifacts>
 T=${1:?木}; OUT=${2:?出力}; S=${3:?台本の木}; A=${4:?artifacts}
 F="PriceOfBread.SimCore/Simulation.cs PriceOfBread.SimCore/Diplomacy.cs PriceOfBread.SimCore/places.json PriceOfBread.Tests/ColonyLabelsFromDataTests.cs"

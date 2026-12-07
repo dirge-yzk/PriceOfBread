@@ -1082,18 +1082,18 @@ public sealed class Diplomacy
     internal static (string culture, string religion) MajorityCultureReligion(World w, double[]? regionPop)
     {
         var ct = new Dictionary<string, double>(); var rt = new Dictionary<string, double>();
-        bool homeOnly = w.Coef.ColonyLabelsFromData > 0;   // 植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
+        // (1694) c205fl 旗 ColonyLabelsFromData の焼き込み（行数はここで保つ＝この行より後の [CallerLineNumber] の鍵を動かさない）
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
             var r = w.Regions[ri];
-            if (homeOnly && r.Tier == RegionTier.Colonial) continue;
+            if (r.Tier == RegionTier.Colonial) continue;   // 植民地格の州は国の主流の札に数えない（植民地の札が土地のデータになった後、宗主の主流が植民地の人口で入れ替わらない）
             double pop = 0; if (regionPop is not null) pop = regionPop[ri]; else foreach (var p in r.Pops) pop += p.Size;
             if (pop <= 0) continue;
             if (r.Culture.Length > 0) ct[r.Culture] = ct.GetValueOrDefault(r.Culture) + pop;
             if (r.Religion.Length > 0) rt[r.Religion] = rt.GetValueOrDefault(r.Religion) + pop;
         }
-        // (1290) c133mr 旗 MajorityLabelTierOrder 1：格の順＝本国格に札の付いた人口が無い札（文化と宗教は別々）だけ、植民地格の州で数える（首都の札へ逃がさない）
-        if (homeOnly && w.Coef.MajorityLabelTierOrder > 0 && (ct.Count == 0 || rt.Count == 0))
+        // (1290) c133mr 格の順＝本国格に札の付いた人口が無い札（文化と宗教は別々）だけ、植民地格の州で数える（首都の札へ逃がさない）
+        if (ct.Count == 0 || rt.Count == 0)
         {
             bool needC = ct.Count == 0, needR = rt.Count == 0;
             for (int ri = 0; ri < w.Regions.Count; ri++)

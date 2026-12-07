@@ -1,3 +1,4 @@
+# (1694) c205fl 注：この台本が読む旗（ColonyLabelsFromData）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1278) c131cr 突然変異：使い捨ての木に 1 つずつ当てる（バイトで読み書き・旧がちょうど 1 回のときだけ）。使い方: mutate.py <木> <μ>
 import sys
 t,mu=sys.argv[1],sys.argv[2]

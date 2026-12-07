@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1694) c205fl 注：この台本が読む旗（NextCapitalHomeFirst・NextCapitalCoreFirst）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1332) c139nc 突然変異（事前登録の〈突然変異ごとの門の赤〉の表・㉚・c135nc/mut_nc.sh の写し）：bash mut_nc.sh <コミット> <出力フォルダ（D:/…）>
 #   コミットを git archive で使い捨ての木へ出し、M ごとに Territory.cs（M0〜M5）か InstrumentsCapCol.cs（M6）を 1 か所だけ書き換え、NextCapitalHomeFirstTests と TerritoryTests を回す。
 #   試験は旗を盤面で置く（旗の既定はコミットの値のまま）。
