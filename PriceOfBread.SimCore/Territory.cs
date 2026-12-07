@@ -48,8 +48,8 @@ public static class Territory
         {
             var r = active[i];
             opp[i] = OppChecked(r, c);
-            dv[i] = c.DestFoodSymmetric > 0 ? MoveValue(r, opp[i]) : opp[i];   // (1349) 旗 DestFoodSymmetric 1＝行き先の値打ちに残る値打ちと同じ食の充足（MoveValue）・0＝機会のまま
-            stay[i] = c.DomesticStayFoodFill > 0 ? StayValue(r, opp[i], c) : opp[i] * Holding(r, c);   // (1335) 旗 DomesticStayFoodFill 1＝越境と同じ残る値打ち（StayValue）・0＝食の項なし
+            dv[i] = MoveValue(r, opp[i]);   // (1349) 行き先の値打ちに残る値打ちと同じ食の充足（MoveValue）
+            stay[i] = StayValue(r, opp[i], c);   // (1335) 越境と同じ残る値打ち（StayValue）
             (lat[i], lon[i]) = Places.Coord(r.Name);
             foreach (var p in r.Pops) if (!p.IsSoldier) classes[i] |= 1 << p.ClassId;
         }

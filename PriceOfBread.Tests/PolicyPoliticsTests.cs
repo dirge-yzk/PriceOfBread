@@ -1940,7 +1940,6 @@ public class PolicyPoliticsTests
         var e = PolicyPreferences.Build(w);
         Assert.True(PolicyPreferences.Pref(PolicyAxis.Suffrage, 1, e, w) < 0, "前提：近代エリートは進める向きを望まない");
         Assert.True(PolicyPreferences.Pref(PolicyAxis.Suffrage, 1, e, w, false) > 0, "前提：1 段下からの上げは望む＝後退も望まない");
-        Assert.True(w.Coef.LawPrefSinglePeaked > 0, "前提：旗 LawPrefSinglePeaked 1");
         double engine = FactionSnapshot.AxisScore(w, PolicyAxis.Suffrage, 1, e, out bool inc);
         Assert.False(inc);
         Assert.True(engine <= FactionSnapshot.MinDemandScore, "エンジン：望む段の減らす向きは要求を立てない");

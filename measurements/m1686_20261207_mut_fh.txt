@@ -1,0 +1,38 @@
+(1686) c203fh 突然変異の結果（木＝36b0136db35565afbe95247b41a4c89b7f824715・scripts/instruments/c203fh/mut_fh.py）
+mu1 名を 1 つ SimCore へ書き戻す（予言＝赤）［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [2 s]
+mu2a 移した番人の期待の式から食の充足を外す（予言＝赤）［HungerFlightTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.HungerFlightTests.T3_越境の送出はStayValueと同じ値 [5 s]
+mu2b 移した番人の足切りの期待の組を替える（予言＝赤）［FactionFloorRegionTests］ 失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T1_国の1パーセント未満でも州の人口の1パーセント以上の組は勢力になる [244 ms]
+mu2c 移した前提（引く前の未充足）の期待を 1.5 倍にする（予言＝赤）［CapSkipSellerPotentialTests］ 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.CapSkipSellerPotentialTests.T7_計器の引く前の未充足は旗0の同じ盤面のBの側の未充足と一致する [2 s]
+mu3a StayValue の食の充足の掛けを外す（予言＝赤）［HungerFlightTests］ 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.HungerFlightTests.T4_移す前後で総人口が同じ [400 ms]
+  失敗 PriceOfBread.Tests.HungerFlightTests.T1_飢えた州から隣へ人が出る [2 ms]
+  失敗 PriceOfBread.Tests.HungerFlightTests.T3_越境の送出はStayValueと同じ値 [4 s]
+mu3b 飛ばした売り手へ足した量を行の残りから引かない（予言＝赤）［CapSkipSellerPotentialTests］ 失敗!   -失敗:     3、合格:     4、スキップ:     0、合計:     7、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.CapSkipSellerPotentialTests.T7_計器の引く前の未充足は旗0の同じ盤面のBの側の未充足と一致する [2 s]
+  失敗 PriceOfBread.Tests.CapSkipSellerPotentialTests.T5_同じ行の次の売り手の側の未充足は飛ばした売り手へ足した量を引き買い手の側は変えない [121 ms]
+  失敗 PriceOfBread.Tests.CapSkipSellerPotentialTests.T4_同じ行の2人目の容量0の売り手は行の残りの量だけ [50 ms]
+mu3c 勢力の足切りを 0 にする（予言＝赤）［FactionFloorRegionTests］ 失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T2_全ての不満度を百万分の一にすると勢力ができない [210 ms]
+mu3d 勢力の強さの頭数を Size へ戻す（予言＝赤）［FactionFloorRegionTests］ 失敗!   -失敗:     2、合格:     6、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T4_選挙権の無い大衆の組は強さを持ち_同じ組でも男子普通選挙なら強さは0 [219 ms]
+  失敗 PriceOfBread.Tests.FactionFloorRegionTests.T5_不満度を半分にしても強さが変わらず_闘争度を半分にすると4分の1 [216 ms]
+mu3e 飢えの門で都市から農村へ戻す枝を外す（予言＝赤）［FamineGateReturnsRuralTests］ 失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.FamineGateReturnsRuralTests.飢えの門が掛かりgが負なら都市から農村へ_Mobility掛けるg掛ける都市の規模 [1 s]
+  失敗 PriceOfBread.Tests.FamineGateReturnsRuralTests.計器の駆動の行は旗1の門の月に本物のRunと一致する [2 ms]
+mu3f 国家の購入を輸出に積む（予言＝赤）［StateProcureLedgerTests］ 失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.StateProcureLedgerTests.T2_値段の式は国家の需要を1回だけ数える [123 ms]
+  失敗 PriceOfBread.Tests.StateProcureLedgerTests.T1_旗1の国家の購入は輸出でなく販売に積む [35 ms]
+  失敗 PriceOfBread.Tests.StateProcureLedgerTests.T4_買い手ありの購入は販売へ積み輸出は動かない [36 ms]
+mu3g 後退の好みを 1 段下から読まない（予言＝赤）［LawPreferenceDirectionTests］ 失敗!   -失敗:     6、合格:     3、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T1_英1800型で後退の純支持は拡大の純支持の符号反転でない [2 s]
+  失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T6_相続の後退は1段下からの率の差で読む [77 ms]
+  失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T2_望む段にいる陣営は拡大にも後退にも反対する [78 ms]
+  失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T7_本位の後退は1段下の銀を読む [64 ms]
+  失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T9_計器lawdirは旧新と実際の純支持を並べる [715 ms]
+  失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T10_陣営の要求も同じ規則で望む段にいれば後退を求めない [66 ms]
+mu3h 越境の行き先の値打ちから食の充足を外す（予言＝赤）［DestFoodSymmetryTests］ 失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.DestFoodSymmetryTests.T2_越境_行き先の食が出る州より低いと差が縮む [938 ms]

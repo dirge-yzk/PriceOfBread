@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1686) c203fh 注：旗 FamineGateReturnsRural は焼き込み済み（定義と旗 0 の道を消した）＝この台本は旧の木（コミット指定）の記録で、今の木には当てはまらない。
 # (1283) c132fg 突然変異（事前登録 [5] の表）：bash mut_fg.sh <コミット> <出力フォルダ（D:/…）>
 #   コミットを git archive で使い捨ての木へ出し、μ ごとに PopDecision.cs を 1 か所だけ書き換え、旗 1 にして FamineGateReturnsRuralTests と UrxInstrumentTests を回す。
 #   旗の既定はコミットの値のまま（試験は旗を盤面で置く）。

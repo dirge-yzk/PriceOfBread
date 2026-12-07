@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1686) c203fh 注：旗 FactionFloorByRegion・FactionStrengthByMilitancy は焼き込み済み（定義と旗 0 の道を消した）＝この台本は旧の木（コミット指定）の記録で、今の木には当てはまらない。
 # (1435) c154sd 突然変異（c152sd/mut_sd.sh の写し）：bash mut.sh <コミット> <出力フォルダ（D:/…）>  事前登録 m1435 [6] の μ1〜μ6 と M0（対照）。
 #   μ1 Floor が旗を読まない（φN）・μ2 足切りの分母を参加の総量 P_n にする・μ3 :49（見えたかの側）だけ φN・μ4 強さと AvgMilitancy が旗を読まない（Size×AvgMilitancy）・μ5 σ を 1 に固定・μ6 結束の伸びの 0.5 を消す
 REV=${1:?}; OUT=${2:?}; R=D:/PoB_work/wt_c154sd; W=D:/PoB_work/c154sd_work/mutw

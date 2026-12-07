@@ -13,7 +13,7 @@ namespace PriceOfBread.Tests;
 public class FamineGateReturnsRuralTests
 {
     /// <summary>対の盤面：income は 1 人・月。州の都市の割合を 0.6 に置き住居の門の上（住居＝0.03×住居の値段）。食べ物の充足は農村 0.95・都市 <paramref name="urbanFill"/>。</summary>
-    static (World w, Region r, Pop rural, Pop urban, Coefficients c) Board(double earnedR, double subR, double earnedU, double urbanFill, double flag)
+    static (World w, Region r, Pop rural, Pop urban, Coefficients c) Board(double earnedR, double subR, double earnedU, double urbanFill)
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var w = sim.World; var r = w.Region; var c = w.Coef;
@@ -32,7 +32,6 @@ public class FamineGateReturnsRuralTests
         Assert.Equal(0.0, c.UrbanFlowReal);   // 前提：今の既定（シグモイドの旧の式）の上で門を見る
         Assert.Equal(0.8, c.FamineMigrationFillGate);
         Assert.Equal(0.02, c.Mobility);
-        c.FamineGateReturnsRural = flag;
         return (w, r, rural, urban, c);
     }
 
@@ -51,34 +50,30 @@ public class FamineGateReturnsRuralTests
 
     // 盤面 A（門が掛かる・g＜0）：農村 vr＝0.10＋1.00＝1.10・都市 vu＝0.60−0.03×2＝0.54・都市の現金＞農村の現金＝旧の式の流れは農村→都市（正）・都市の充足 0.5＜0.8 かつ＜農村 0.95
     [Fact]
-    public void 旗1_飢えの門が掛かりgが負なら都市から農村へ_Mobility掛けるg掛ける都市の規模_旗0は0()
+    public void 飢えの門が掛かりgが負なら都市から農村へ_Mobility掛けるg掛ける都市の規模()
     {
-        var (_, r0, ru0, ur0, c0) = Board(0.10, 1.00, 0.60, 0.5, flag: 0);
-        Assert.Equal(0.0, Moved(r0, ru0, ur0, c0));   // 旗 0：門は流れを 0 にするだけ（今の規則）
-        var (_, r, rural, urban, c) = Board(0.10, 1.00, 0.60, 0.5, flag: 1);
+        var (_, r, rural, urban, c) = Board(0.10, 1.00, 0.60, 0.5);
         double g = G(1.10, 0.54), us = urban.Size;
         Assert.True(g < 0, "前提：g が負でない");
         double moved = Moved(r, rural, urban, c);
-        Assert.True(moved < 0, $"旗 1 で都市から農村へ戻らない（{moved}）");
+        Assert.True(moved < 0, $"都市から農村へ戻らない（{moved}）");
         Assert.Equal(0.02 * g * us, moved, 9);
     }
 
-    // 盤面 B（門の外＝都市の充足 0.9≧0.8）：旗 1 も旗 0 と 1 ビットも違わない（旧の式の農村→都市のまま）
+    // 盤面 B（門の外＝都市の充足 0.9≧0.8）：旧の式の農村→都市のまま（戻す枝は門の中だけ）
     [Fact]
-    public void 旗1_門の外では旗0と同じ流れ_ビット一致()
+    public void 門の外では農村から都市への流れのまま()
     {
-        var (_, r0, ru0, ur0, c0) = Board(0.10, 1.00, 0.60, 0.9, flag: 0);
-        var (_, r1, ru1, ur1, c1) = Board(0.10, 1.00, 0.60, 0.9, flag: 1);
-        double d0 = Moved(r0, ru0, ur0, c0), d1 = Moved(r1, ru1, ur1, c1);
-        Assert.True(d0 > 0, $"前提：門の外の旧の式の流れが農村→都市でない（{d0}）");
-        Assert.Equal(BitConverter.DoubleToInt64Bits(d0), BitConverter.DoubleToInt64Bits(d1));
+        var (_, r1, ru1, ur1, c1) = Board(0.10, 1.00, 0.60, 0.9);
+        double d1 = Moved(r1, ru1, ur1, c1);
+        Assert.True(d1 > 0, $"門の外の流れが農村→都市でない（{d1}）");
     }
 
     // 盤面 C（門が掛かる・g＞0）：自給 0・農村 vr＝0.10・都市 vu＝0.54 → g＞0 → 旗 1 でも流れは 0（戻すのは g が負の時だけ・都市へも押さない）
     [Fact]
     public void 旗1_門が掛かってもgが正なら流れは0()
     {
-        var (_, r, rural, urban, c) = Board(0.10, 0.0, 0.60, 0.5, flag: 1);
+        var (_, r, rural, urban, c) = Board(0.10, 0.0, 0.60, 0.5);
         Assert.True(G(0.10, 0.54) > 0, "前提：g が正でない");
         Assert.Equal(0.0, Moved(r, rural, urban, c));
     }
@@ -87,14 +82,11 @@ public class FamineGateReturnsRuralTests
     [Fact]
     public void 計器の駆動の行は旗1の門の月に本物のRunと一致する()
     {
-        var (_, r, rural, urban, c) = Board(0.10, 1.00, 0.60, 0.5, flag: 1);
+        var (_, r, rural, urban, c) = Board(0.10, 1.00, 0.60, 0.5);
         Assert.True(Instruments.UrxPdDrive(c, r, 1.0, out var d));
         Assert.True(d.FamineGated);
         double moved = Moved(r, rural, urban, c);
         Assert.True(moved < 0);
         Assert.True(Math.Abs(moved - d.Flow) <= 1e-9 * Math.Max(1, Math.Abs(moved)), $"計器の flow {d.Flow} と本物の Run {moved}");
-        var (_, r0, _, _, c0) = Board(0.10, 1.00, 0.60, 0.5, flag: 0);
-        Assert.True(Instruments.UrxPdDrive(c0, r0, 1.0, out var d0));
-        Assert.True(d0.FamineGated); Assert.Equal(0.0, d0.Flow);
     }
 }

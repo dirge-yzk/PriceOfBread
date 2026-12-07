@@ -100,7 +100,7 @@ public static partial class Instruments
                     F(PolicyPreferences.Pref(a, 0, e, w)), F(PolicyPreferences.Pref(a, 1, e, w)), F(PolicyPreferences.Pref(a, 2, e, w)),
                     F(LdNet(w, a, true, e, false)), F(LdNet(w, a, false, e, false)), F(LdNet(w, a, true, e, true)), F(LdNet(w, a, false, e, true)),
                     F(PolicyPreferences.NetSupport(w, a, true, e)), F(PolicyPreferences.NetSupport(w, a, false, e)),
-                    (w.Coef.LawPrefSinglePeaked > 0 ? 1 : 0).ToString(inv));
+                    "1");
                 sk.W.WriteLine(line); sk.Peek.Add(line);
             }
         }

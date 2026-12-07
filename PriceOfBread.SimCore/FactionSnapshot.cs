@@ -60,9 +60,8 @@ public static class FactionSnapshot
     }
 
     /// <summary>(1435) 勢力の足切りの頭数（Factions.Step の作る側と見えたかの側・Compute・計器 dcont・prdf・prds が読む 1 本）。
-    /// 旗 FactionFloorByRegion 0＝MinSizeFraction×国の人口・1＝MinSizeFraction×組の州の人口 <paramref name="regionPop"/>。</summary>
-    internal static double Floor(World w, double regionPop, double totalPop)
-        => w.Coef.FactionFloorByRegion > 0 ? MinSizeFraction * regionPop : MinSizeFraction * totalPop;
+    /// MinSizeFraction×組の州の人口 <paramref name="regionPop"/>。</summary>
+    internal static double Floor(double regionPop) => MinSizeFraction * regionPop;
 
 
     internal static (double[] Coord, double[] LawGap) MembershipContext(World w)
@@ -97,7 +96,7 @@ public static class FactionSnapshot
         for (int ci = 0; ci < clusters.Count; ci++)
         {
             var (reg, bloc, ideoIdx, size, milSum) = clusters[ci];
-            if (size < Floor(w, extras[ci].RegionPop, totalPop)) continue;
+            if (size < Floor(extras[ci].RegionPop)) continue;
             demandsByBloc[bloc] ??= ComputeDemands(w, bloc);
             var ideo = (Ideology)ideoIdx;
             result.Add(new Faction
@@ -138,7 +137,7 @@ public static class FactionSnapshot
         increase = prefInc >= 0;
         double strength = System.Math.Abs(prefInc);
         if (!increase && PolicyPreferences.DirectionAware(w, axis, bloc)) strength = System.Math.Abs(PolicyPreferences.Pref(axis, bloc, e, w, false));
-        else if (!increase && w.Coef.LawPrefSinglePeaked > 0) strength = System.Math.Max(0, -PolicyPreferences.Pref(axis, bloc, e, w, false));   // (1323) 減らす向きの強さ＝1 段下からの上げの好みの反転・望む段にいれば 0
+        else if (!increase) strength = System.Math.Max(0, -PolicyPreferences.Pref(axis, bloc, e, w, false));   // (1323) 減らす向きの強さ＝1 段下からの上げの好みの反転・望む段にいれば 0
         double score = strength * Headroom(w, axis, increase);
         score /= 1.0 + PolicyPreferences.OpposingPower(w, axis, increase, e);
         return score;

@@ -37,13 +37,13 @@ public static class Factions
         for (int ci = 0; ci < observed.Count; ci++)
         {
             var (reg, bloc, ideo, size, milSum) = observed[ci];
-            double floor = FactionSnapshot.Floor(w, extras[ci].RegionPop, totalPop);
+            double floor = FactionSnapshot.Floor(extras[ci].RegionPop);
             if (size >= floor) seenKeys.Add((reg, bloc, ideo));
             if (size < floor) continue;
             if (!byKey.TryGetValue((reg, bloc, ideo), out var st)) { st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); byKey[(reg, bloc, ideo)] = st; }
             st.Size = size; st.AvgMilitancy = milSum / size;
             double fight = extras[ci].Fight; st.FightHeads = fight;
-            if (c.FactionStrengthByMilitancy > 0) st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // 旗 1＝闘争度の重みの平均
+            st.AvgMilitancy = fight > 0 ? extras[ci].FightSq / fight : 0.0;   // 闘争度の重みの平均
             double consc = consciousnessByBloc[bloc] ??= BlocConsciousness(w, bloc);
             double growth = c.FactionCohesionGrowth * (0.5 + consc);
             st.Cohesion = PoliticalQuantities.Clamp01(PoliticalQuantities.Toward(st.Cohesion, 1.0, growth));

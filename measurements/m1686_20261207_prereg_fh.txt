@@ -1,0 +1,43 @@
+(1686) c203fh 事前登録（恒等の線・期限を過ぎた旗の焼き込みの束 4）。基準 m1684（合わせた木 4de3e7bef・SOURCE-HASH 3a36d916e1a40433）。出発は ea13bd58d。この文書は実装の前に単独でコミットする（実装の下書きは無い＝読みだけ・結果は見ていない）。
+[1] 恒等の線。予言＝0（成績表の全行バイト一致・名乗り行の SOURCE-HASH を除く）。挙動を変えない。.cost の推定は 0 秒の予言（変わらない）。
+    形の名乗り：入口でも尾でもない（旗の旧の枝の焼き込み）。浮動小数の順序は変えない（旗の既定の値の経路の式を字のまま残し、旧の枝だけ消す）。
+
+[2] 焼く旗は 8 本（控えの TargetStockByDemand・DepositInitFromCapacity は使わない）。App・Display・Runner・Tests.Ui の読み手は 0（grep 済み・ea13bd58d）。
+ 旗                          定義                         読み手（SimCore）                                                            試験（SimCore の外）
+ CapSkipSellerPotential      p04_trade.cs:154             BilateralMarket.cs:946（capSkipOn）・:993（注）                             CapSkipSellerPotentialTests・（注だけ）InstrumentsTests:457・RouteKmTests:93・BuyPriceQtyCopyTests・TradeBuyFillsStockGapTests・WriterRatchetTests:425・DormantIdentityTests:167
+ FamineGateReturnsRural      p02_borrow_polity_epidemic.cs:62  PopDecision.cs:79〜:80・Instruments/InstrumentsUrx.cs:110                FamineGateReturnsRuralTests・ClsflowInstrumentTests:546（1 を置く行）・:579（注）・WriterRatchetTests:566（注）・DormantIdentityTests:47
+ LawPrefSinglePeaked         Coefficients.cs:105          FactionSnapshot.cs:141・PolicyPreferences.cs:206・:488・Instruments/InstrumentsLawDir.cs:103（旗の値の列）   LawPreferenceDirectionTests・PolicyPoliticsTests:1943（前提の Assert）・DormantIdentityTests:186
+ DomesticStayFoodFill        p03_debt_money.cs:81         Territory.cs:52・:156（注）・Instruments/InstrumentsMigcap.cs:71（注）・:85                  HungerFlightTests・DormantIdentityTests:177
+ DestFoodSymmetric           p03_debt_money.cs:82         Territory.cs:51・:161（注）・MultiNationSim.cs:1393・Instruments/InstrumentsMigcap.cs:4（注）・:196（旗の値の列）   DestFoodSymmetryTests・DormantIdentityTests:178
+ StateProcureAsSold          p05_port_insurance.cs:7      InternationalMarket.cs:125・Instruments/InstrumentsStProc.cs:6（注）・:37（asSold の列）   StateProcureLedgerTests・MilitaryTests:280（注）・DormantIdentityTests:191
+ FactionFloorByRegion        Coefficients.cs:101          FactionSnapshot.cs:63〜:65（Floor）・Instruments/InstrumentsDiscontent.cs:62〜:63・InstrumentsFacfloor2.cs:77（byRegion）・:124（列）   FactionFloorRegionTests・DormantIdentityTests:183
+ FactionStrengthByMilitancy  Coefficients.cs:102          Factions.cs:46・Politics.cs:598・InstrumentsFacfloor2.cs:124（列）           FactionFloorRegionTests・DormantIdentityTests:183
+ scripts・measurements の台本：POB_COEF で旗を置く台本は過去の記録（c126pf/run_probe.sh・c131pf/probe20.sh・m1369/m1376 の stprobe.sh）。生きた台本は無い。突然変異の台本（c132fg/mut_fg.sh・c138lp/mut_lp.py・c140hf/mut_hf.sh・c142ds/mut_ds.sh・c143sp/mut_sp.sh・c154sd/mut.sh）は頭に注を書いて残す。ident.cfg・m1247・m1328・m1341・m1355・m1362・m1439 は注（履歴）だけ＝触らない。measurements の reanchor165.tsv は記録＝触らない。
+ SaveGame の名の表・Runner の係数の反射：旗は Coefficients の素の欄（名前と型で書く）＝欄を消すだけ。POB_COEF の名前解決の読み手は上の grep の台本だけ（生きていない）。
+ docs/機能の台帳.md：旗名が行・錨に入る行は 635（S18-21）・786（S02-H007b）・1123・1138（S13-29）・2006・2121。錨の鍵の字（file:line:名）に旗名・行の字を持つ S02-H007b・S13-29 は、この線で台帳の門（scripts/instruments/c171zb/ledger_gate.py）を回して取り直す（(1684) の教訓①）。
+ 他の線との重なり：cl＝Diplomacy.cs・p04_trade.cs の :130 の下・InstrumentsWexit/Cpeace・CollapseEndsWarTests・RetiredNameRosterTests.cs の :78 ／ tg＝PlayText.cs・PlayTextTests・RetiredNameRosterTests.cs の :85 の行。この線の持ち物（上の表）とは重ならない。p04_trade.cs は :154 だけ・Coefficients.cs は :101・:102・:105 だけ・RetiredNameRosterTests は名簿を 1 行足すだけ（Roster の末の行）・DormantIdentityTests は注の行だけ・WriterRatchetTests は触らない（旗名は注だけ＝宣言の表の 0 件）。
+
+[2a] 旗 0 の道が死んでいる根拠：全 8 本とも既定 1（Coefficients の値）・POB_COEF で 0 を置く生きた台本が無い・旗 0 を明示する試験は上の試験だけ。DormantIdentityTests の休眠の表からは各旗が点火の時に既に外れている（注だけ残る）。
+[2b] 旗 0 を固定する番人の扱い（今の盤面へ移すか、旧の主張だけなら消す）：
+   ・旗 0 の腕・旗 0 と旗 1 を並べて比べる対照（旧＝0・新＝1 の食い違い）の Assert は、旧の規則そのものを固定する物＝旗 0 の側の Assert を消し、旗 1 の側の Assert（絶対量・手の算術）は字を変えず残す（旗の引数を消して定数の道へ）。
+   ・CapSkipSellerPotentialTests：T1・T2・T3・T4・T6 は旗 0 の腕と旗 0 の対照だけを消す。T5・T7 は 旗 0 の腕から読んでいた前提量（旗 0 の B の側の未充足）を、同じ盤面の旗 1 の欄（飛ばした売り手へ足した量＝引いた量・計器の dedupBaseWeight）から組む別の道へ移す（T7 の dedupBase 予言＝（B の潜在量＋引いた量）−成約×重さ＝旧の B の側の未充足）。T5 の〈行の和−成約 ≦ X_lp〉はそのまま残す（引かない実装なら行の和が X_lp を超える盤面＝(1277) の反証役が確かめた盤面）。★(826) ② の型（前提の Assert だけ別の道へ）で名乗る。
+   ・FamineGateReturnsRuralTests：旗 0 の腕（門は流れを 0 にするだけ）と〈門の外では旗 0 と同じ流れ〉の対照を消す（門の外の流れ＝農村→都市が正は旗 1 の側の絶対 Assert として残す）。計器の駆動の行の旗 0 の対照を消す。ClsflowInstrumentTests:546 は旗 1 を置く行を消す（既定が 1）。
+   ・LawPreferenceDirectionTests・PolicyPoliticsTests:1943（前提の Assert＝旗 1 の明示を消す）・HungerFlightTests・DestFoodSymmetryTests・StateProcureLedgerTests・FactionFloorRegionTests：旗 0 の腕・旗 0 の期待を消し、旗 1 の側の Assert は字を変えない。計器の旗の列の期待は定数 1。
+   ・Assert の文と閾値は旗 1 の側で変えない。対照の件数の Assert（調べた件数の下限）が旗 0 の腕の削除で消える所は旗 1 の側へ足す。
+[2c] 浮動小数の順序は変えない（旗の既定の値の経路をそのまま残す）：
+   ・BilateralMarket：capSkipOn＝!thin（&& を落とすだけ）。FactionSnapshot.Floor＝MinSizeFraction×組の州の人口（旧の枝 MinSizeFraction×国の人口を消し、使われなくなった引数 w・totalPop を引数から外す）。Territory：dv＝MoveValue(r, opp)・stay＝StayValue(r, opp, c)（旧の枝 opp×Holding を消す）。InstrumentsMigcap：stay の式は × 食の充足を字のまま（× rs.FoodFill）。Politics・Factions・PolicyPreferences・FactionSnapshot・PopDecision・InternationalMarket：条件の旗の読みを真として落とす（式は字のまま）。
+   ・入れ替えた小数の式は 0 本（紙の台本で同じ盤面の旧と新の比較の食い違い 0＝旗 1 の式の字を 1 字も変えないため数える物が無い）。
+[2d] [CallerLineNumber] の鍵のずれの宣言（計器の表の鍵が動く物は腕 Z の既知の揺れ）：BilateralMarket.cs・PopDecision.cs・Territory.cs・MultiNationSim.cs・InternationalMarket.cs・Politics.cs・Factions.cs・FactionSnapshot.cs・PolicyPreferences.cs は旗を読む行の整理で行がずれうる（実際のずれは実装後の記録に書く）。
+[2e] getter の副作用の点検：消す旗は Coefficients の素の欄（getter なし）。消した読みは副作用を持たない（FactionSnapshot.Floor の引数 totalPop＝w.TotalPopulation の読みは純粋）。
+[2f] .cost の行の名：旗名を字に持つ行は無い（grep 済み）→ --cost-allow なし。
+[2g] 計器の列：旗の値の列（InstrumentsLawDir の singlePeakedFlag・InstrumentsMigcap の flag・InstrumentsStProc の asSoldFlag・InstrumentsFacfloor2 の 2 列）は定数 1 を書く＝表のバイトを保つ。旧の規則を写す列（旧の規則と新の規則を並べる列）は残す＝列は足さず・変えず。asSold の旧の規則の列（oldRule＝now＋settle）は旗 1 の式のまま残す。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c203fh_work/mt・更新時刻をそろえてから。全て赤の予言）。
+   mu1 名を 1 つ SimCore へ書き戻す（例 Territory.cs の非注の行に DestFoodSymmetric）→ RetiredNameRosterTests（DeletedFh1686 の行）が赤
+   mu2 移した番人の主張の行を壊す：(a) HungerFlightTests の旗 1 の期待（残る値打ち＝機会×持ち分×食の充足）の式を食の充足なしへ替える (b) FactionFloorRegionTests の足切りの期待を国の人口へ替える (c) CapSkipSellerPotentialTests T5 の移した前提 → それぞれの試験が赤
+   mu3 エンジン側の今の道を壊す：Territory.StayValue の食の充足の掛け（r.FoodFill）を外す → HungerFlightTests が赤 ／ BilateralMarket の飛ばした売り手へ足す量の skipQ の加算を外す → CapSkipSellerPotentialTests T5 が赤
+ 足す試験：RetiredNameRosterTests に名簿 1 行（DeletedFh1686・許可表は変えない＝0 行）。旗 1 の機構の試験は既存のものを残し、新規の主張は足さない（焼き込みの線）。
+ ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：RetiredNameRosterTests＝名簿に 1 行足す・許可表は 0 行／WriterRatchetTests＝0 件（宣言の表に触れない・旗名は注だけ）／FlagLifeTableTests＝行数は 164−8＝156 で ≧100 を保つ／DormantIdentityTests＝注だけで 0 件／`new MoneyStock(` の件数・route_anchors.tsv・工業化度の読み手の許可表＝触れない（0 件）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：段 2・全表・素の 5 種・計器つき 10 種が m1684 と名乗り行を除いて全行一致。--cost-allow なし・--added-tables なし・--grown-ok なし・--tests-delta は消した試験の本数の負の数（実装後の記録に書く＝旗 0 だけの試験を消さない限り 0）。計器の表の差は 0 の予言（旗の値の列は定数 1 で同じ字）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その旗を外して報告に回す（調整しない）。

@@ -203,7 +203,7 @@ public static class PolicyPreferences
     internal static double Pref(PolicyAxis a, int b, in Profile e, World w, bool increasing = true)
     {
         bool trad = b == 0, modern = b == 1, mass = b == 2;
-        bool back = !increasing && w.Coef.LawPrefSinglePeaked > 0;   // (1323) 後退＝1 段下の段からの 1 段上げの好みの反転（段に依る項だけ 1 段下で読む）
+        bool back = !increasing;   // (1323) 後退＝1 段下の段からの 1 段上げの好みの反転（段に依る項だけ 1 段下で読む）
         switch (a)
         {
             case PolicyAxis.IncomeTax:
@@ -485,7 +485,7 @@ public static class PolicyPreferences
                 double s = System.Math.Abs(pref);
                 if (!(s > 0)) continue;
                 wsum[b] += s;
-                if (pref < 0 && w.Coef.LawPrefSinglePeaked > 0 && !(Pref(a, b, e, w, false) < 0)) continue;   // (1323) 後退も望まない＝望む段にいる＝隔たり 0
+                if (pref < 0 && !(Pref(a, b, e, w, false) < 0)) continue;   // (1323) 後退も望まない＝望む段にいる＝隔たり 0
                 gap[b] += s * FactionSnapshot.Headroom(w, a, pref >= 0);
             }
         }

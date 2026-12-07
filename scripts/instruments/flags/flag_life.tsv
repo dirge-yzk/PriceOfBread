@@ -12,10 +12,7 @@ HigherEduNeedPerEducated	0	重み	-	-	-
 ModernizationToHigherEdu	0	重み	-	-	-
 CornLawImportPenalty	1	重み	-	-	-
 DiscontentLawGap	0	器	-	-	-
-FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)
-FactionStrengthByMilitancy	1	旗	154	156	9548b54ff (1435)
 SuffrageConcession	1	重み	-	-	-
-LawPrefSinglePeaked	1	旗	138	140	af91be0ac (1323)
 ReactionFromLoss	0	重み	-	-	-
 SecessionPressureScale	1	重み	-	-	-
 CultureSecessionWeight	1	重み	-	-	-
@@ -27,7 +24,6 @@ CrimeMilitancyWeight	1	重み	-	-	-
 CriminalClassEnabled	0	器	-	-	-
 EduProducersCoexist	0	器	-	-	-
 FertilityBase	1	重み	-	-	-
-FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-
 LandTaxPhiMove	0	器	-	-	-
 PopDebtDriven	0	器	-	-	-
@@ -39,8 +35,6 @@ SerfGateCoversPool	0	器	-	-	-
 PolicyRateCapitalDraw	1	重み	-	-	-
 OverheatFragilityThreshold	1	重み	-	-	-
 PolicyRateLoanWeight	0	重み	-	-	-
-DomesticStayFoodFill	1	旗	140	142	93b2ef66a (1335)
-DestFoodSymmetric	1	旗	142	144	7c309ffdb (1349)
 ArrearsOnePredicate	0	器	-	-	-
 CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-
@@ -62,8 +56,6 @@ ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
 CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
 NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
-CapSkipSellerPotential	1	旗	131	133	7379a3037 (1277)
-StateProcureAsSold	1	旗	143	145	df5a88af9 (1357)
 PortCapToThroughput	1	重み	-	-	-
 ForcedPeaceBlankOverCollapse	0	器	-	-	-
 ColonyCaptureDistanceWeight	1	重み	-	-	-
