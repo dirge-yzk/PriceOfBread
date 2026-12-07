@@ -22,7 +22,6 @@ public class SerfGatePoolTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var r = w.Region; var c = w.Coef;
-        c.SoldierVacancyFromZero = 1;
         c.SerfGateCoversPool = poolGate;
         w.SerfEmancipation = serf;
         Pop? s = null, farm = null;

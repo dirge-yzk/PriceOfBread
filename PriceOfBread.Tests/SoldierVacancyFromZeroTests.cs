@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1166) 線 c115sv：兵 0 の崖＝大きさ 0 の兵士の POP を、空きがあれば社会移動の職の行き先にする（旗 SoldierVacancyFromZero）の機構の番人と、計器 soldiervac_s の自己検査。
+/// (1166) 線 c115sv：兵 0 の崖＝大きさ 0 の兵士の POP を、空きがあれば社会移動の職の行き先にする（旗 SoldierVacancyFromZero は (1682) で焼いた）の機構の番人と、計器 soldiervac_s の自己検査。
 /// 事前登録 measurements/m1166_20261116_prereg_sv.txt の F0〜F5。盤面＝英仏の英（1 四半期の後）の首都。兵の POP を手で大きさ 0 に置き、
 /// 徴募の母数（SoldierRecruitClassA・B）の前の月の所得を〈働き盛り 1 人あたり 3.0〉に置く（期待の単価 3.0 は手で書いた数）。
 /// 送り手は農民（級 0・今の所得 0＝同じ級の職は所得＞0 なら候補）。他の級 0 の職の今の所得は 0（候補にならない）。
@@ -26,10 +26,9 @@ public class SoldierVacancyFromZeroTests
     sealed record Board(World W, Region R, Coefficients C, Pop Soldier, Pop Farm, Pop? Other);
 
     /// <summary>首都の盤面。兵は大きさ 0（zeroSoldier）か今の大きさ。母数の前の月の所得＝働き盛り×3.0・今の所得＝0。他の級 0 の POP の今の所得 0・失業 0。</summary>
-    static Board Make(MultiNationSim sim, double flag, bool zeroSoldier)
+    static Board Make(MultiNationSim sim, bool zeroSoldier)
     {
         var w = sim.Nations[0].World; var r = w.Region; var c = w.Coef;
-        c.SoldierVacancyFromZero = flag;
         c.SerfGateCoversPool = 0;   // 農奴の移動の門を外す（送った人数＝流れ）
         Pop? s = null, farm = null, other = null;
         for (int i = 0; i < r.Pops.Count; i++)
@@ -59,20 +58,10 @@ public class SoldierVacancyFromZeroTests
     }
 
     [Fact]
-    public void F0_旗0では大きさ0の兵の席は空きがあっても行き先にならない()
+    public void F1_大きさ0の兵の席が埋まり空きの減りが兵の増えと等しく人口は保存()
     {
         var sim = NewSim(); sim.StepQuarter();
-        var b = Make(sim, 0, zeroSoldier: true);
-        var x = Route(b, 0.01 * b.Farm.Size, 1e9);
-        Assert.Equal(0.0, b.Soldier.Size);
-        Assert.Equal(0.0, x.VacUsed);
-    }
-
-    [Fact]
-    public void F1_旗1では大きさ0の兵の席が埋まり空きの減りが兵の増えと等しく人口は保存()
-    {
-        var sim = NewSim(); sim.StepQuarter();
-        var b = Make(sim, 1, zeroSoldier: true);
+        var b = Make(sim, zeroSoldier: true);
         double flow = 0.01 * b.Farm.Size;
         var x = Route(b, flow, 2.0 * flow);   // ★(1174) 空きは上限と門だけ（Meritocracy.FillJobs）＝flow 以上なら経路は同じ。1e9 は空きの減りを 1e9−(1e9−x) で読み、刻み 1.19e-7 の丸めが下の許しを超えうる（軌道に依る前提）
         Assert.True(x.Gain > 1e-6 * flow, $"大きさ 0 の兵の席が埋まらない（増え {x.Gain:R}・流れ {flow:R}）");
@@ -105,7 +94,7 @@ public class SoldierVacancyFromZeroTests
     public void F2_大きさ0の兵の席の所得は母数の前の月の単価に給与の倍率と国の兵の受け取りの比と送り手の働き盛りの割合を掛ける()
     {
         var sim = NewSim(); sim.StepQuarter();
-        var b = Make(sim, 1, zeroSoldier: true);
+        var b = Make(sim, zeroSoldier: true);
         double perHead = b.Farm.Size * b.Farm.AgeShare(16, 60) / b.Farm.Size;
         b.W.ConscriptionLaw = ConscriptionLaw.Volunteer;
         double k = HandRate(b.W, b.C, keep: false);
@@ -123,10 +112,10 @@ public class SoldierVacancyFromZeroTests
     }
 
     [Fact]
-    public void F3_旗1の兵の増えは空きを超えない()
+    public void F3_兵の増えは空きを超えない()
     {
         var sim = NewSim(); sim.StepQuarter();
-        var b = Make(sim, 1, zeroSoldier: true);
+        var b = Make(sim, zeroSoldier: true);
         double flow = 0.01 * b.Farm.Size, vac = 0.1 * flow;
         var x = Route(b, flow, vac);
         Assert.True(x.Gain > 0.5 * vac, $"前提：空きまで埋まる流れ（増え {x.Gain:R}・空き {vac:R}）");
@@ -138,7 +127,7 @@ public class SoldierVacancyFromZeroTests
     public void F4_大きさが正の兵の席は自分の給与で読み新しい読みに落ちない()
     {
         var sim = NewSim(); sim.StepQuarter();
-        var b = Make(sim, 1, zeroSoldier: false);
+        var b = Make(sim, zeroSoldier: false);
         Assert.True(b.Soldier.Size > 1 && b.Other is not null, "前提：兵の大きさが正・級 0 の競う職");
         b.W.ConscriptionLaw = ConscriptionLaw.Volunteer;
         foreach (var r in b.W.Regions)
@@ -166,7 +155,7 @@ public class SoldierVacancyFromZeroTests
         {
             Instruments.Phase(sim, Seed, "open");
             sim.StepQuarter(); Instruments.Quarter(sim, Seed, 0);
-            var b = Make(sim, 1, zeroSoldier: true);
+            var b = Make(sim, zeroSoldier: true);
             uk = Instruments.NameOf(b.W);
             var zeroRegions = new List<Pop>();
             foreach (var r in b.W.Regions)

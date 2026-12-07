@@ -13,7 +13,7 @@ public static class Meritocracy
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0;
         bool ins = Instruments.On;
-        if (c.SoldierVacancyFromZero > 0) { _seatWorld = w; _seatPayRate = SeatPayRate(w, c); }   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
+        _seatWorld = w; _seatPayRate = SeatPayRate(w, c);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         if (ins) Instruments.ClsBegin(w);
         foreach (var r in w.Regions)
@@ -357,7 +357,6 @@ public static class Meritocracy
     private static double FillJobs(Region r, World w, double m, double avgPerCap, Pop src, int jobClass, double amount, double minIncome,
                                    double secular, double higherEdu, ref double soldierVac, Coefficients c)
     {
-        bool emptySeat = c.SoldierVacancyFromZero > 0;   // 旗：大きさ 0 の兵の席も空きがあれば候補（Simulation.PromoteColonyToRegion が作る大きさ 0 の兵士の POP が同じ席）
         double temperature = c.JobPoolTemperature > Eps ? c.JobPoolTemperature : Eps;   // 否定形のガード（0・負・NaN は Eps へ）
         int n = r.Pops.Count;
         Span<double> share = n <= 64 ? stackalloc double[n] : new double[n];
@@ -366,11 +365,11 @@ public static class Meritocracy
         for (int i = 0; i < n; i++)
         {
             var t = r.Pops[i];
-            if (ReferenceEquals(t, src) || t.Closed || (!(t.Size > Eps) && !(emptySeat && t.IsSoldier))) continue;
+            if (ReferenceEquals(t, src) || t.Closed || (!(t.Size > Eps) && !t.IsSoldier)) continue;
             if (t.IsSoldier && !(soldierVac > Eps)) continue;
             if (i == r.InvestorPopIndex || i == r.MerchantPopIndex || i == r.CriminalPopIndex) continue;
             if (ClassOf(r, i) != jobClass) continue;
-            double inc = emptySeat && t.IsSoldier && !(t.Size > Eps) ? EmptySeatIncome(w, r, t, src, c) : JobIncome(t, src);
+            double inc = t.IsSoldier && !(t.Size > Eps) ? EmptySeatIncome(w, r, t, src, c) : JobIncome(t, src);
             if (inc <= minIncome) continue;
             share[i] = 1.0; if (inc > incMax) incMax = inc;
         }
@@ -380,7 +379,7 @@ public static class Meritocracy
             if (share[i] > 0)
             {
                 var t = r.Pops[i];
-                double inc = emptySeat && t.IsSoldier && !(t.Size > Eps) ? EmptySeatIncome(w, r, t, src, c) : JobIncome(t, src);
+                double inc = t.IsSoldier && !(t.Size > Eps) ? EmptySeatIncome(w, r, t, src, c) : JobIncome(t, src);
                 share[i] = DetMath.Exp(Math.Max((inc - incMax) / temperature, -40));
                 sumW += share[i];
             }
@@ -410,7 +409,7 @@ public static class Meritocracy
         return perWorker * perHead;
     }
 
-    /// <summary>大きさ 0 の兵の席の所得（旗 SoldierVacancyFromZero の時だけ・大きさ＞0 は <see cref="JobIncome"/>）。
+    /// <summary>大きさ 0 の兵の席の所得（大きさ＞0 は <see cref="JobIncome"/>）。
     /// 兵 1 人の月の給与＝州の徴募の母数の前の月の所得の単価（Simulation.MonthSettle の給与の請求と同じ入力＝四半期の最後の月の給与は、
     /// その月の EconomyStep が所得を戻す前の値＝社会移動の時点の LastEarnedPerMonth）×SoldierPayMult×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
     /// 徴兵の国は頭数あたり（keep）。送り手の世帯の 1 人あたりへ直す規則は JobIncome の兵の席と同じ（×働き盛り÷頭数）。</summary>
