@@ -34,10 +34,9 @@ public static partial class Instruments
         foreach (var r in w.Regions) foreach (var m in r.Markets) now += m.LastExport * m.Price;
         bool match = s.Tick == w.Tick;
         double settle = match ? s.Settle : 0;
-        bool asSold = w.Coef.StateProcureAsSold > 0;
-        double oldRule = asSold ? now + settle : now, newRule = asSold ? now : now - settle;
+        double oldRule = now + settle, newRule = now;
         static string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        string row = string.Join('\t', F(w.Year), I(nationIndex), NameOf(w), asSold ? "1" : "0", I(s.Count), F(s.WantQ), F(s.BuyQ),
+        string row = string.Join('\t', F(w.Year), I(nationIndex), NameOf(w), "1", I(s.Count), F(s.WantQ), F(s.BuyQ),
             match ? "1" : "0", F(settle), F(now), F(oldRule), F(newRule), F(oldRule > 0 ? settle / oldRule : double.NaN));
         s.Count = 0; s.WantQ = s.BuyQ = 0;
         return row;

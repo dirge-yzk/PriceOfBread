@@ -17,11 +17,10 @@ public class StateProcureLedgerTests
     const int G = Catalog.CoalId;
 
     /// <summary>英の盤面を 2 日回し、石炭の市場を値段の式が動く形に置く（参照の値段・需要＝産出 10・在庫 20・前の月の輸出 0）。</summary>
-    private static Simulation Board(double flag)
+    private static Simulation Board()
     {
         var s = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         s.Run(2);
-        s.World.Coef.StateProcureAsSold = flag;
         var r = s.World.Region;
         Assert.Contains(r.EnsureLiveGoods(), g => g.Id == G);   // 前提：石炭の市場が値段の式の対象
         var m = r.Markets[G];
@@ -33,7 +32,7 @@ public class StateProcureLedgerTests
     [Fact]
     public void T1_旗1の国家の購入は輸出でなく販売に積む()
     {
-        var s = Board(1.0); var w = s.World; var m = w.Region.Markets[G];
+        var s = Board(); var w = s.World; var m = w.Region.Markets[G];
         double ex0 = m.LastExport, sold0 = m.LastSold, dem0 = m.LastDemand, st0 = m.Stock;
         double got = InternationalMarket.Procure(w, w.Region, G, 5.0, null, TreasuryCat.ColonialUpkeep);
         Assert.Equal(5.0, got);   // 手の値：在庫 20 から want 5 を全て買える
@@ -48,30 +47,29 @@ public class StateProcureLedgerTests
     [Fact]
     public void T2_値段の式は国家の需要を1回だけ数える()
     {
-        double PriceAfter(double flag, bool viaProcure)
+        double PriceAfter(bool viaProcure, bool twiceCounted = false)
         {
-            var s = Board(flag); var w = s.World; var r = w.Region; var m = r.Markets[G];
+            var s = Board(); var w = s.World; var r = w.Region; var m = r.Markets[G];
             m.LastProduced = 30.0;   // (1592) c181im 産出が需要の側 D＋X を覆う盤面（供給＝産出＝上限 D でも D＋X でも同じ）＝旗 PriceSupplyCapWithExport に依らず二重の X を拾う（追記 3）
-            if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.ColonialUpkeep);
+            if (twiceCounted) { m.LastDemand += 5.0; m.Stock -= 5.0; m.LastExport += 5.0; }   // 手で組んだ二重（需要と輸出の両方へ 5）＝盤面が二重を拾える確かめ
+            else if (viaProcure) InternationalMarket.Procure(w, r, G, 5.0, null, TreasuryCat.ColonialUpkeep);
             else { m.LastDemand += 5.0; m.Stock -= 5.0; }
             Assert.True(m.LastProduced >= m.LastDemand + m.LastExport, "前提が崩れた：産出が需要の側を覆わない（上限に依らず流れの項が残る盤面でない）");
             MarketFlow.StepDay(r, w.Coef, 10, null, true);
             return m.Price;
         }
-        double control = PriceAfter(1.0, false);
-        double on = PriceAfter(1.0, true);
-        double off = PriceAfter(0.0, true);
+        double control = PriceAfter(false);
+        double on = PriceAfter(true);
+        double off = PriceAfter(false, twiceCounted: true);
         Assert.Equal(BitConverter.DoubleToInt64Bits(control), BitConverter.DoubleToInt64Bits(on));
-        Assert.True(off > control, $"前提が崩れた：旗 0 の値段 {off} が対照 {control} より高くない（盤面が二重を拾えない）");
+        Assert.True(off > control, $"前提が崩れた：二重に数えた値段 {off} が対照 {control} より高くない（盤面が二重を拾えない）");
     }
 
     /// <summary>在庫の恒等式（Invariants の GoodsBalance）は旗に依らず保たれる（販売と輸出の両方を引く）。台帳を空にした盤面で Procure を 1 回。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void T3_在庫の恒等式は旗に依らず保たれる(double flag)
+    [Fact]
+    public void T3_在庫の恒等式は保たれる()
     {
-        var s = Board(flag); var w = s.World;
+        var s = Board(); var w = s.World;
         int n = 0;
         foreach (var r in w.Regions) foreach (var m in r.Markets) { m.PrevStock = m.Stock; m.LastProduced = m.LastImport = m.LastSold = m.LastExport = 0; n++; }
         Assert.True(n > 10, "前提が崩れた：市場が少なすぎる");
@@ -82,19 +80,18 @@ public class StateProcureLedgerTests
 
     /// <summary>buyer あり（貯蓄の足りる POP）の購入は旗に依らず同じ台帳（LastSold へ・LastExport は動かない）。</summary>
     [Fact]
-    public void T4_買い手ありの購入は旗に依らない()
+    public void T4_買い手ありの購入は販売へ積み輸出は動かない()
     {
-        (long sold, long ex, long st) Arm(double flag)
+        (long sold, long ex, long st) Arm()
         {
-            var s = Board(flag); var w = s.World; var r = w.Region; var m = r.Markets[G];
+            var s = Board(); var w = s.World; var r = w.Region; var m = r.Markets[G];
             var buyer = r.Pops.OrderByDescending(p => p.Savings.Value).First();
             Assert.True(buyer.Savings.Value > 10.0 * m.Price, "前提が崩れた：買い手の貯蓄が足りない");
             double got = InternationalMarket.Procure(w, r, G, 5.0, buyer);
             Assert.Equal(5.0, got);
             return (BitConverter.DoubleToInt64Bits(m.LastSold), BitConverter.DoubleToInt64Bits(m.LastExport), BitConverter.DoubleToInt64Bits(m.Stock));
         }
-        var a0 = Arm(0.0); var a1 = Arm(1.0);
-        Assert.Equal(a0, a1);
+        var a1 = Arm();
         Assert.Equal(BitConverter.DoubleToInt64Bits(0.0), a1.ex);
     }
 
@@ -113,16 +110,14 @@ public class StateProcureLedgerTests
 
     /// <summary>計器 stproc_s の行：代金の和・旧の規則と新の規則の差＝決済の月の値打ち・今の輸出の値打ち＝試験が自分で数えた Σ LastExport×Price。
     /// 同じ Tick に 2 回・Tick を進めて 1 回買う（決済の月は Tick で戻る）。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void T5_計器stproc_sの行は台帳と同じ盤面の旧新に一致する(double flag)
+    [Fact]
+    public void T5_計器stproc_sの行は台帳と同じ盤面の旧新に一致する()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_sp_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         try
         {
-            var s = Board(flag); var w = s.World; var r = w.Region; var m = r.Markets[G];
+            var s = Board(); var w = s.World; var r = w.Region; var m = r.Markets[G];
             Row(w);   // 前の数えを空にする
             double px = m.Price;
             InternationalMarket.Procure(w, r, G, 3.0, null, TreasuryCat.ColonialUpkeep);
@@ -132,14 +127,14 @@ public class StateProcureLedgerTests
             double own = 0;
             foreach (var rr in w.Regions) foreach (var mm in rr.Markets) own += mm.LastExport * mm.Price;
             var v = Row(w);
-            Assert.Equal(flag > 0 ? "1" : "0", v["asSoldFlag"]);
+            Assert.Equal("1", v["asSoldFlag"]);
             Assert.Equal("3", v["procCount"]);
             Near(9.0 * px, D(v["buyValueQ"]), 9.0 * px, "buyValueQ");
             Assert.Equal("1", v["settleTickMatchFlag"]);
             Near(4.0 * px, D(v["settleBuyValueNow"]), 4.0 * px, "settleBuyValueNow");
             Near(own, D(v["exportValueNow"]), own, "exportValueNow");
             Near(4.0 * px, D(v["exportValueOldRuleNow"]) - D(v["exportValueNewRuleNow"]), own + 4.0 * px, "旧−新");
-            Near(own, D(v[flag > 0 ? "exportValueNewRuleNow" : "exportValueOldRuleNow"]), own, "旗の側の規則＝今");
+            Near(own, D(v["exportValueNewRuleNow"]), own, "旗の側の規則＝今");
             var v2 = Row(w);   // 四半期の数えは戻る
             Assert.Equal("0", v2["procCount"]);
         }
