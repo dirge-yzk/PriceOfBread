@@ -42,7 +42,7 @@ public static partial class Instruments
 
     sealed class WarEndBox { public int Verdict; public double RebelTreasury; }
 
-    sealed class WarPairAcc { public double MaxT; public int Ge140, Gt100, Gate, Starts, Submits, Peace, Secession; }
+    sealed class WarPairAcc { public double MaxT; public int Ge140, Gt100, Gate, Starts, Submits, Peace, Secession, Ge140NoThreat; }
 
     sealed class WarSt
     {
@@ -162,7 +162,7 @@ public static partial class Instruments
                 acc.Gt100++;
                 if (t >= decl)
                 {
-                    acc.Ge140++;
+                    acc.Ge140++; double threat = 0; foreach (var (why, v) in d.TensionBreakdown(a, b)) if (why == TensionReason.Threat) threat = v; if (t - threat >= decl) acc.Ge140NoThreat++;   // (1697) 計器が公開の内訳から Threat の分を引いて数える（旗に依らず同じ盤面で旧と新の比べ）
                     if (d.WarGateOpen(a, b, c)) acc.Gate++;
                 }
             }
@@ -330,7 +330,7 @@ public static partial class Instruments
         + "feverNow\tsumWill\tsumFever\tsumFMil\tsumFMilSpend\tsumFNoble\tsumFSoldier\tsumFThreat\tsumFDiversion\t"
         + "sumLand\tsumForce\tsumNeedLand\tsumNeedInternal\tsumNeedSea\tsumPowerMil\tsumLandPower\tsumOwn\tsumReach\tsumRatio\tsumSA\tsumSC\tsumRA\tsumRC\trCalls\tscLessCalls\ttauPos\ttauPosWeak\tsumTau2\tsumNewNeed\tnewOk\toldOk\tnewOnly\tcrossWeakWill";
 
-    internal const string WarPairHeader = "quarter\tnationA\tnationB\ttensionEnd\ttensionMax\tmonthsGe140\tmonthsGt100\twarClock\tgateOpenMonths\tstarts\tsubmits\tpeaceResets\tsecessionResets\tgrudge\thostility";
+    internal const string WarPairHeader = "quarter\tnationA\tnationB\ttensionEnd\ttensionMax\tmonthsGe140\tmonthsGt100\twarClock\tgateOpenMonths\tstarts\tsubmits\tpeaceResets\tsecessionResets\tgrudge\thostility\tmonthsGe140NoThreat";
     internal const string WarBandHeader = "quarter\tpairs\tpairsWritten\tpairsSkipped\tb0\tb0_20\tb20_70\tb70_100\tb100_140\tb140\tsubmits\tpeaceResets\tsecessionResets\tstart_unknown\tstart_main\tstart_subjugate\tstart_declare\tstart_ally\tstart_suzerain\tstart_civil\tstart_ultimatum\tstart_calltoarms\tstart_mediation\tstart_secession";
 
     /// <summary>四半期の末（Instruments.Quarter）：最後の月の標本を取り、3 本の表に q を付けて書く。出来事はこの Quarter(q) の q に属し、NextQ を q+1 にする。</summary>
@@ -393,7 +393,7 @@ public static partial class Instruments
                 if (!byId.TryGetValue(lo, out var a) || !byId.TryGetValue(hi, out var b)) continue;   // 削除された力はもう読めない
                 double h = ArmyShape.Hostility(d, a, b, c);
                 st.Wp!.WriteLine(string.Join('\t', qs, NameOf(a), NameOf(b), F(d.Tension(a, b)), F(acc.MaxT), WI(acc.Ge140), WI(acc.Gt100), WI(d._warClock.GetValueOrDefault(kv.Key)), WI(acc.Gate),
-                    WI(acc.Starts), WI(acc.Submits), WI(acc.Peace), WI(acc.Secession), F(d._grudge.GetValueOrDefault(kv.Key)), F(h)));
+                    WI(acc.Starts), WI(acc.Submits), WI(acc.Peace), WI(acc.Secession), F(d._grudge.GetValueOrDefault(kv.Key)), F(h), WI(acc.Ge140NoThreat)));
                 written++;
             }
         var bd = st.Band;
