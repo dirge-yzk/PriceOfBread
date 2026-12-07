@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1690) c204fj 注：旗 ConscriptTargetByEnvelope は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1676) c201cd 突然変異を順に回す（使い捨ての木 <木>＝git worktree・隔離ビルド <art>）。μ ごとに Military.cs を置き換え、門の試験を回し、赤の試験の名を <出力>/mut_<μ>.txt に書く。
 # 呼び方：bash run_mut.sh <木> <art> <出力のフォルダ> <印> [μ…]（既定 m0 m1 m2 m3 m4）。m0＝旧の Military.cs（4ce6a5d02）＝何もしない実装。
 T="$1"; A="$2"; O="$3"; MK="$4"; shift 4

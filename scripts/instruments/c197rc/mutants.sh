@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1690) c204fj 注：旗 ConscriptTargetByEnvelope は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1658) c197rc 突然変異の回し（使い捨ての木・1 本ずつ当てて機構の試験を回し、試験ごとの合否を書く）。
 # 使い方：bash scripts/instruments/c197rc/mutants.sh <使い捨ての木（git worktree・元のコミットに戻せる物）> <出力の表> [μ の名...]
 # 木は git checkout -- . で元に戻してから当てる。ビルドは木ごとの --artifacts-path（<木>_art）。

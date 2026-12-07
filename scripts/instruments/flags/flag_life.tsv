@@ -69,7 +69,6 @@ FoodAnchorNetImport	1	重み	-	-	-
 DiscoveryCarrierDownstream	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 UrbanFlowReal	0	器	-	-	-
-DepositInitFromCapacity	1	旗	171	173	6717eebe1 (1530)
 DiffusionWeight	1	重み	-	-	-
 IsolationExportWeight	1	重み	-	-	-
 RentProtectionWeightCoef	1	重み	-	-	-
@@ -145,8 +144,6 @@ FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs
 SlotWear	1	旗	184	186	(1606) c184sb
 BuildSeesVacancy	1	旗	186	188	(1614) c186vb
 VassalAcceptByForce	1	旗	193	195	(1642) c193vs
-EquipFillPeaceNeed	1	旗	195	197	(1650) c195vc
-ConscriptTargetByEnvelope	1	旗	197	199	(1658) c197rc
 FallAnchorCommonerMean	1	旗	198	200	(1662) c198rm
 CollapseEndsWar	1	旗	199	201	(1667) c199ce
 UnificationWarOutlook	1	旗	202	204	(1681) c202uw

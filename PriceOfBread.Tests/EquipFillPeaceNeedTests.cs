@@ -38,15 +38,14 @@ public class EquipFillPeaceNeedTests
 
     sealed record Side(double Readiness, double Fill, double Quality, double Tier3, World World, Region Region);
 
-    /// <summary>片側の盤面：旗・兵の倍率 k・戦時の倍率 wm・武器も予算も 0 にするか を置き、装備の決済の 1 か月と即応度の合成を走らせる。
+    /// <summary>片側の盤面：兵の倍率 k・戦時の倍率 wm・武器も予算も 0 にするか を置き、装備の決済の 1 か月と即応度の合成を走らせる。
     /// 即応度の合成は Military.Step（平時の枝＝徴募の枝は通さない・暮らし×首都州の装備の充足）。</summary>
-    static Side Run(double flag, double k, double wm, bool empty)
+    static Side Run(double k, double wm, bool empty)
     {
         var sim = Board();
         int i = LargestPeaceArmy(sim);
         var w = sim.Nations[i].World; var r = w.Region; var c = w.Coef;
         Assert.Equal(r.MilitaryScalePeace, r.MilitaryScale);   // 前提：平時の盤面
-        c.EquipFillPeaceNeed = flag;
         c.ArmsWarWearScale = 0.0;
         if (empty)
         {
@@ -88,8 +87,8 @@ public class EquipFillPeaceNeedTests
     [Fact]
     public void 旗1では戦時に兵を5倍に徴募してもMilitaryが徴募の前を下回らない()
     {
-        var before = Run(1, 1.0, 1.0, empty: false);
-        var after = Run(1, K, W, empty: false);
+        var before = Run(1.0, 1.0, empty: false);
+        var after = Run(K, W, empty: false);
         SameQuality(before, after);
         Assert.True(before.Readiness > 0, $"前提：徴募の前の即応度が 0（{before.Readiness}）");
         Assert.True(before.Fill < 1.0, $"前提：徴募の前の装備が満ちている（{before.Fill}）＝分母の違いが見えない");
@@ -97,25 +96,13 @@ public class EquipFillPeaceNeedTests
             $"旗 1：徴募の後の Military が前を下回った（前 {before.Readiness:G6}・後 {K}×{after.Readiness:G6}）");
     }
 
-    /// <summary>T1z：旗 0（今の道）＝戦時の倍率が消耗品の分母に掛かり、同じ盤面で Military が徴募の前の 9 割を下回る（今の道の記録の番人）。</summary>
-    [Fact]
-    public void 旗0では戦時の倍率で徴募の後のMilitaryが前を下回る()
-    {
-        var before = Run(0, 1.0, 1.0, empty: false);
-        var after = Run(0, K, W, empty: false);
-        SameQuality(before, after);
-        Assert.True(before.Readiness > 0, "前提：徴募の前の即応度が 0");
-        Assert.True(K * after.Readiness < 0.9 * before.Readiness,
-            $"旗 0：徴募の後の Military が前を下回らない（前 {before.Readiness:G6}・後 {K}×{after.Readiness:G6}）＝消耗品を買っていない盤面の疑い");
-    }
-
     /// <summary>T2（効きすぎの側）：武器庫も予算も 0 の国は、旗 1 で戦時に兵を 5 倍に徴募しても Military が増えない（装備の充足は 0 のまま）。
     /// ⚠突然変異 μ4（Military.Step が首都州でない州の充足を読む）で赤。</summary>
     [Fact]
     public void 武器も予算も0の国は徴募してもMilitaryが増えない()
     {
-        var before = Run(1, 1.0, 1.0, empty: true);
-        var after = Run(1, K, W, empty: true);
+        var before = Run(1.0, 1.0, empty: true);
+        var after = Run(K, W, empty: true);
         SameQuality(before, after);
         Assert.Equal(0.0, before.Fill);   // 前提：武器も予算も 0 の盤面
         Assert.Equal(0.0, after.Fill);
@@ -123,38 +110,24 @@ public class EquipFillPeaceNeedTests
         Assert.True(K * after.Readiness <= before.Readiness, $"武器も予算も無いのに Military が増えた（前 {before.Readiness}・後 {K}×{after.Readiness}）");
     }
 
-    /// <summary>T3：平時（戦時の倍率 1）は旗 0 と旗 1 で装備の充足と武器庫がビット一致（MilitaryScale と MilitaryScalePeace が同じ値）。</summary>
-    [Fact]
-    public void 平時は旗0と旗1でビット一致()
-    {
-        var a = Run(0, 1.0, 1.0, empty: false);
-        var b = Run(1, 1.0, 1.0, empty: false);
-        Assert.Equal(a.Fill, b.Fill);
-        Assert.Equal(a.Readiness, b.Readiness);
-        Assert.Equal(a.Region.ArmsStock!.Count, b.Region.ArmsStock!.Count);
-        foreach (var (g, v) in a.Region.ArmsStock) Assert.Equal(v, b.Region.ArmsStock[g]);
-    }
-
     /// <summary>T4：計器 equipden_s は同じ盤面の旧と新の充足を当てる＝旗 0 の行の equipFillPeaceShare が旗 1 のエンジンの充足に、旗 1 の行の equipFillOldShare が旗 0 のエンジンの充足に一致（相対 1e-8・G10 の書式）。
     /// quarter の列は引数の q をそのまま書く（他の表の選びに依らない）。</summary>
     [Fact]
     public void 計器equipdenは同じ盤面の旧と新の充足を当てる()
     {
-        var x = Run(0, K, W, empty: false);
-        var y = Run(1, K, W, empty: false);
-        Assert.True(x.Fill < 1.0 && y.Fill < 1.0, $"前提：充足が 1 で止まっていない（旧 {x.Fill}・新 {y.Fill}）");
-        Assert.True(y.Fill > x.Fill, $"前提：新の充足が旧より大きい（旧 {x.Fill}・新 {y.Fill}）");
+        var y = Run(K, W, empty: false);
+        Assert.True(y.Fill < 1.0, $"前提：充足が 1 で止まっていない（新 {y.Fill}）");
         string[] hdr = Instruments.EquipDenHeaderText.Split('\t');
-        string rx = Instruments.EquipDenRow(x.World, 7)!, ry = Instruments.EquipDenRow(y.World, 7)!;
-        Assert.NotNull(rx); Assert.NotNull(ry);
+        string ry = Instruments.EquipDenRow(y.World, 7)!;
+        Assert.NotNull(ry);
         double Col(string row, string name) => double.Parse(row.Split('\t')[Array.IndexOf(hdr, name)], System.Globalization.CultureInfo.InvariantCulture);
-        Assert.Equal(hdr.Length, rx.Split('\t').Length);
-        Assert.Equal("q7", rx.Split('\t')[0]);
-        Assert.Equal(W, Col(rx, "warMultRatio"));
-        Assert.Equal(0.0, Col(rx, "peaceNeedFlag")); Assert.Equal(1.0, Col(ry, "peaceNeedFlag"));
-        Assert.Equal(y.Fill, Col(rx, "equipFillPeaceShare"), y.Fill * 1e-8);
-        Assert.Equal(x.Fill, Col(ry, "equipFillOldShare"), x.Fill * 1e-8);
-        Assert.Equal(x.Fill, Col(rx, "engineEquipFillShare"), x.Fill * 1e-8);
-        Assert.Null(Instruments.EquipDenRow(Run(1, 1.0, 1.0, empty: false).World, 7));   // 平時は行を出さない
+        Assert.Equal(hdr.Length, ry.Split('\t').Length);
+        Assert.Equal("q7", ry.Split('\t')[0]);
+        Assert.Equal(W, Col(ry, "warMultRatio"));
+        Assert.Equal(1.0, Col(ry, "peaceNeedFlag"));
+        Assert.Equal(y.Fill, Col(ry, "equipFillPeaceShare"), y.Fill * 1e-8);
+        Assert.True(Col(ry, "equipFillOldShare") < y.Fill, $"旧の分母（戦時の倍率つき）の充足 {Col(ry, "equipFillOldShare")} が新の充足 {y.Fill} より小さくない");
+        Assert.Equal(y.Fill, Col(ry, "engineEquipFillShare"), y.Fill * 1e-8);
+        Assert.Null(Instruments.EquipDenRow(Run(1.0, 1.0, empty: false).World, 7));   // 平時は行を出さない
     }
 }

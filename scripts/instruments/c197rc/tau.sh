@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1690) c204fj 注：旗 ConscriptTargetByEnvelope は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1658) c197rc 突然変異 τ1〜τ3（試験の直しを確かめる・使い捨ての木 D:/PoB_work/c197rc_work/mt）
 MT=D:/PoB_work/c197rc_work/mt; A=D:/PoB_work/c197rc_work/mt_art; O=D:/PoB_work/c197rc_work/tau_raw.tsv
 F="FullyQualifiedName~NationalConsciousnessRemovedTests|FullyQualifiedName~MilitaryTests|FullyQualifiedName~WarExitFromCapacityTests|FullyQualifiedName~ConscriptTargetByEnvelopeTests"
