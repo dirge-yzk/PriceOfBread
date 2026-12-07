@@ -32,7 +32,7 @@ def edit(path, old, new):
     o = old.encode('utf8'); n = new.encode('utf8')
     if crlf: o = o.replace(LF, CR); n = n.replace(LF, CR)
     assert d.count(o) == 1, (path, d.count(o), old[:50]); open(p, 'wb').write(d.replace(o, n))
-open(out, 'w', encoding='utf8').write(f'(1673) c200fb 突然変異の結果（木＝{commit}・scripts/instruments/c200fb/mut_fb.py）' + chr(10))
+open(out, 'w', encoding='utf8').write(f'(1702) c207fm 突然変異の結果（木＝{commit}・scripts/instruments/c207fm/mut_fm.py）' + chr(10))
 for name, (path, old, new, cls, what) in M.items():
     if only and name not in only: continue
     fresh()   # 変異ごとに木を作り直す（隔離ビルドの置き場は共有＝差分ビルド）

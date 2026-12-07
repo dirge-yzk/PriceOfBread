@@ -127,6 +127,7 @@ public class CrownPcInstrumentTests
         var (w4, r4) = Run(80, 0.9);
         Assert.True(r4.RegimeEvent);
         Assert.True(Math.Abs(w4.ParliamentControl - 0.655) <= 1e-12, $"pc={w4.ParliamentControl}");
+        Assert.NotEqual(0.0, r4.Residual);   // 跳びの分の残差が出ている（区分 0 でない）
         Assert.Equal(0.0, r4.ResidualAlt);
         Assert.Equal(4, r4.Explain);
         foreach (var (interest, dg) in new[] { (0.0, 0.9), (80.0, 0.5) })
@@ -134,6 +135,7 @@ public class CrownPcInstrumentTests
             var (w3, r3) = Run(interest, dg);
             Assert.True(r3.RegimeEvent);
             Assert.Equal(0.65, w3.ParliamentControl);
+            Assert.NotEqual(0.0, r3.Residual);
             Assert.Equal(3, r3.Explain);
         }
     }
