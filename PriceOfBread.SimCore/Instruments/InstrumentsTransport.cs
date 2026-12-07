@@ -513,7 +513,7 @@ public static partial class Instruments
         }
     }
 
-    /// <summary>割譲・分離・返還の頭（Transport.TakeRailForMove・旗 1）：移す時点の州の線路を控える。読み直しは受け手の次の月の輸送の頭（RailMonthBegin・減耗の前）＝TransferRegion の後の受け手の側（(1125)）。
+    /// <summary>割譲・分離・返還の頭（Transport.NoteRailMove）：移す時点の州の線路を控える。読み直しは受け手の次の月の輸送の頭（RailMonthBegin・減耗の前）＝TransferRegion の後の受け手の側（(1125)）。
     /// 旧は頭の直後に End を呼んでいた＝間に何も無く必ず通る門だった。</summary>
     internal static RailMove RailMoveBegin(World from, Region r) { RailOf(r).MoveBefore = r.RailTrack; return new RailMove(); }
     internal sealed class RailMove

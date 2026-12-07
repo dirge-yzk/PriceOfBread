@@ -254,7 +254,7 @@ public static class Territory
 
     internal static int DroppedStateTarget(int target, int units) => Math.Min(target, units);
 
-    internal static (double Rail, double Ship) TransferRegion(World from, World? to, Region r, Rehoming how, bool sameCore = false)
+    internal static double TransferRegion(World from, World? to, Region r, Rehoming how, bool sameCore = false)
     {
         bool wasCapital = r.Id == 0;
         MoneyStock S = r.SumSavings(), D = default; double P = r.SumPopulation();
@@ -262,7 +262,7 @@ public static class Territory
         MoneyStock B = S - D;
         double sh = Transport.RegionShare(Transport.ShareBasis(from), r);
         if (!(sh > 0)) sh = 0;
-        double rail = Transport.TakeRailForMove(from, r, sh);
+        Transport.NoteRailMove(from, r);
         double ship = from.ShipCapacity * sh;
         from.ShipCapacity -= ship;
         from.Regions.Remove(r);
@@ -297,7 +297,7 @@ public static class Territory
             r.AnnexBaggage = to.SelfPower is { } tp && tp.Id == r.OriginPowerId ? 0.0 : P;
             foreach (var p in r.Pops) Fiscal.BookForeignDebt(p, p.BondHoldings, from, to);
             to.CumulativeTradeFlow += Bin; to.PopulationDelta += P;
-            Transport.Receive(to, rail, ship, from.ShipSteamShare.Value);
+            Transport.Receive(to, ship, from.ShipSteamShare.Value);
         }
         if (wasCapital) { var cap = NextCapital(from); Instruments.CapColPickIfOn(from); if (cap is not null) from.SetCapital(cap); Instruments.CapColSetIfOn(from); }   // (1304) c135nc capcol_s の受け口
         bool backToColony = how == Rehoming.Returned && r.TierInParent == RegionTier.Colonial && r.Tier != RegionTier.Colonial;
@@ -318,7 +318,7 @@ public static class Territory
         {
             if (tierLeft == RegionTier.Core) dg.SovereignColonialRegions--;
         }
-        return (rail, ship);
+        return ship;
     }
 
     internal static Region? NextCapital(World from, IReadOnlyList<Region>? leaving = null)
