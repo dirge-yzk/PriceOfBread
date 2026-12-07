@@ -147,7 +147,7 @@ public class ReturnedDominanceFullTests
     public void T7_反乱国と親のどちらがプレイヤーでも同じ値()
     {
         var got = new System.Collections.Generic.List<double>();
-        foreach (int who in new[] { 0, 1, 2 })   // 0＝どちらも AI・1＝反乱国がプレイヤー・2＝親がプレイヤー
+        for (int who = 0; who < 3; who++)   // 0＝どちらも AI・1＝反乱国がプレイヤー・2＝親がプレイヤー
         {
             var (sim, pw, rw, reg) = Seceded(null);
             if (who == 1) rw.SelfPower!.IsPlayer = true;
