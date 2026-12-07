@@ -1732,9 +1732,9 @@ public sealed class MultiNationSim
         else for (int i = 0; i < n; i++) body(i);
     }
 
-    /// <summary>(1693) c205ud 統一の講和の併合（旗 UnificationPeaceAnnex）：講和（Diplomacy.AnnexForUnification）が置いた予約を四半期の末に溶かす。
-    /// 国を消す道は DissolveNation の 1 本（annex＝割譲と同じ付け直し・出来事は講和の時に書いた）。rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
-    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。勝ち手か負け手が既に無ければ飛ばす。</summary>
+    /// <summary>(1693) c205ud 統一の講和の併合（旗 UnificationPeaceAnnex）：講和（Diplomacy.ReserveAnnex）が置いた予約を四半期の末に溶かす。
+    /// 国を消す道は DissolveNation の 1 本（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）。rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
+    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。移した州の住民には割譲（Diplomacy.CedeRegion）と同じ被征服の不満を足す。勝ち手か負け手が既に無ければ飛ばす。</summary>
     private void AnnexPendingNations()
     {
         var queue = Diplomacy.PendingAnnexations;
@@ -1744,7 +1744,10 @@ public sealed class MultiNationSim
             int pi = Nations.FindIndex(n => n.World.SelfPower == winner);
             int ri = Nations.FindIndex(n => n.World.SelfPower == loser);
             if (pi < 0 || ri < 0 || pi == ri) continue;
+            var moved = new List<Region>(Nations[ri].World.Regions);
             DissolveNation(winner, loser, pi, ri, rebelWon: true, Nations[pi].World.Polity, peaceful: null, annex: true);
+            foreach (var r in moved)
+                foreach (var p in r.Pops) p.Militancy = Math.Min(1, p.Militancy + _coef.CededColonyMilitancy);   // 被征服の不満（CedeRegion と同じ式）
         }
         queue.Clear();
     }

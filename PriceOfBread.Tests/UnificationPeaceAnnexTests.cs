@@ -8,7 +8,8 @@ namespace PriceOfBread.Tests;
 /// <summary>(1693) c205ud 統一の講和の併合（旗 <see cref="Coefficients.UnificationPeaceAnnex"/>）の機構の番人。事前登録 measurements/m1693_20261207_prereg_ud.txt [8]。
 /// 割譲の段（戦勝点 ≧ TerritoryCessionScore）が負け手の最後の 1 州を求め、その負け手が勝ち手の今の統一の目的の標的なら、四半期の末に国ごと併合する。
 /// 盤面は試験の中で置く（独の 4 邦・仏・ジェノヴァ・統一の門だけ開ける）。期待値は盤面の置き方（誰が残るか・州の数・置いた額）から書き、
-/// 期待の側でエンジンの判定の関数を呼ばない（前提の確かめだけ UnificationTargets を読む）。旗は既定の値を読む（既定 0 の木では T1・T2・T4〜T9 が赤）。</summary>
+/// 期待の側でエンジンの判定の関数を呼ばない（前提の確かめだけ UnificationTargets を読む）。旗は既定の値を読む（既定 0 の木では T1・T2・T4〜T9・T11 が赤）。
+/// 範囲は統一の目的の標的なら戦争の種類を問わない（どの講和でも）。投射圏・上陸・予算の判定と被征服の不満は割譲と同じ（T10・T11）。</summary>
 public class UnificationPeaceAnnexTests
 {
     static readonly string[] Names = ["プロイセン", "ハノーファー", "バイエルン", "ザクセン", "フランス", "ジェノヴァ"];
@@ -85,10 +86,11 @@ public class UnificationPeaceAnnexTests
             var sim = Board(flag);
             Premise(sim);
             var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
-            foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != pr;   // 宣戦を決めるのはプロイセンだけ
+            foreach (var p in sim.Diplomacy.Powers) p.IsPlayer = p != pr && p != hv;   // 宣戦を決めるのはプロイセン（とザクセン）だけ・ザクセンも AI＝併合でプロイセンが操作国に替わらない（反証役の指摘）
             sim.Coef.UnificationWarOutlook = 0;   // 勝ち目の門は外す（この試験の題は目的が片づいたかどうか・盤面の最弱の標的はザクセン）
             Peace(sim, pr, hv, 1.3);
             sim.ReabsorbNations();
+            Assert.False(pr.IsPlayer, "前提：プロイセンは AI のまま（宣戦の判断が AI の標的の一覧を通る）");
             sim.Diplomacy.TryUnificationWars(sim.Coef);
             bool war = sim.Diplomacy.Wars.Any(w => (w.A == pr && w.B == hv) || (w.A == hv && w.B == pr));
             if (flag == 0) Assert.True(war, "対照：旗 0 では残った最弱の標的へ同じ組でまた宣戦する（盤面が輪を作れることの確かめ）");
@@ -199,11 +201,57 @@ public class UnificationPeaceAnnexTests
         var b2 = Board(null); Premise(b2); var sxb = P(b2, "ザクセン");
         Peace(b2, P(b2, "プロイセン"), sxb, 1.25); b2.ReabsorbNations();
         Assert.False(Alive(b2, sxb), "(b′) 宗主なしの標的が 1.25 で残った");
-        // (c) 宗主なし・同族・1.5（保護国の枝）＝今のまま（消えない・州は 1）
-        var c = Board(null); Premise(c);
-        Peace(c, P(c, "プロイセン"), P(c, "ザクセン"), 1.5); c.ReabsorbNations();
-        Assert.True(Alive(c, P(c, "ザクセン")), "(c) 保護国の枝で消えた");
-        Assert.Single(W(c, "ザクセン").Regions);
+        // (c) 宗主なし・同族・1.5（保護国の枝）＝旗 1 は併合を先に試して消える（1.25 で消えて 1.5 で残る逆向きの段差を作らない＝反証役の指摘）・旗 0 は今の保護国
+        foreach (var flag in new double?[] { 0, null })
+        {
+            var c = Board(flag); Premise(c); var prc = P(c, "プロイセン"); var sxc = P(c, "ザクセン");
+            Peace(c, prc, sxc, 1.5); c.ReabsorbNations();
+            if (flag == 0)
+            {
+                Assert.True(Alive(c, sxc), "(c) 旗 0 の保護国の枝で消えた");
+                Assert.Single(W(c, "ザクセン").Regions);
+                Assert.Contains(sxc, c.Diplomacy.DependentsOf(prc));   // 対照：旗 0 は保護国（力の比で受け入れる盤面）
+            }
+            else Assert.False(Alive(c, sxc), "(c) 旗 1 の保護国の枝で統一の標的が残った");
+        }
+    }
+
+    [Fact]
+    public void T10_投射圏の外の標的は割譲と同じく取れない()
+    {
+        // 割譲の投射圏（CessionMaxDistanceKm）を盤面で 1 km に縮める＝ザクセンの州は圏外（植民地格でない）。対照は T1（既定の圏で消える）。
+        foreach (var score in new[] { 1.3, 1.5 })
+        {
+            var sim = Board(null); Premise(sim);
+            sim.Coef.CessionMaxDistanceKm = 1;
+            foreach (var n in sim.Nations) n.World.Coef.CessionMaxDistanceKm = 1;
+            var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
+            Assert.NotEqual(RegionTier.Colonial, W(sim, "ザクセン").Regions[0].Tier);
+            Peace(sim, pr, hv, score);
+            Assert.Empty(sim.Diplomacy.PendingAnnexations);
+            sim.ReabsorbNations();
+            Assert.True(Alive(sim, hv), $"戦勝点 {score}：投射圏の外の標的が併合された");
+            Assert.Single(W(sim, "ザクセン").Regions);
+            if (score == 1.5) Assert.Contains(hv, sim.Diplomacy.DependentsOf(pr));   // 届かない標的は今の保護国
+        }
+    }
+
+    [Fact]
+    public void T11_併合した州の住民に割譲と同じ被征服の不満が足される()
+    {
+        var sim = Board(null); Premise(sim);
+        sim.Coef.CededColonyMilitancy = 0.25;
+        foreach (var n in sim.Nations) n.World.Coef.CededColonyMilitancy = 0.25;
+        var pr = P(sim, "プロイセン"); var hv = P(sim, "ザクセン");
+        var region = W(sim, "ザクセン").Regions[0];
+        Assert.NotEmpty(region.Pops);
+        foreach (var p in region.Pops) p.Militancy = 0.1;
+        Peace(sim, pr, hv, 1.3);
+        sim.ReabsorbNations();
+        Assert.False(Alive(sim, hv));
+        Assert.Contains(region, pr.Nation!.Regions);
+        Assert.NotEmpty(region.Pops);
+        foreach (var p in region.Pops) Assert.Equal(0.35, p.Militancy, 9);
     }
 
     [Fact]

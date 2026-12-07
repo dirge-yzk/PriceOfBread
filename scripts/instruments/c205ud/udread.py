@@ -30,7 +30,7 @@ def num(s, d=float('nan')):
 def new_out():
     return {'seeds': 0, 'declare': 0, 'one': 0, 'rep': 0, 'one_rep': 0, 'suzjoin': 0, 'join': 0, 'gone': 0, 'gone_all': 0,
             'cls': collections.Counter(), 'one_targets': set(), 'abs': [], 'pairmax': (0, ''), 'xab': collections.Counter(),
-            'after_resolve': 0, 'after_resolve_j': 0, 'pv': False, 'suz': collections.Counter(), 'pairs': collections.Counter(), 'res_pairs': 0, 'res_targets': set()}
+            'after_resolve': 0, 'after_resolve_j': 0, 'pv': False, 'suz': collections.Counter(), 'pairs': collections.Counter(), 'res_pairs': 0, 'res_targets': set(), 'nat_gone': 0, 'nat_gone_nodecl': 0}
 
 
 def seed(d, sd, out):
@@ -72,7 +72,7 @@ def seed(d, sd, out):
             groups[-1]['joins'].append(e)
         else:
             groups.append({'w': v, 'joins': []})
-    pair_n = collections.Counter(); seen = set(); resolved = set()
+    pair_n = collections.Counter(); seen = set(); resolved = set(); decl_gone = set()
     for g in groups:
         v = g['w']
         if v[ixw['entryCode']] != 'declare': continue
@@ -89,7 +89,7 @@ def seed(d, sd, out):
         if rep: out['rep'] += 1
         # 国の消え：A 勝ちの declare の標的が、戦争の終わりの 1 四半期の後に nation_s から消えた（名の変わりも消えに数える＝上界）
         endq = (3 * q + mo) // 3
-        if vd == '1' and lastq.get(b, -1) < min(maxq, endq + 1): out['gone_all'] += 1
+        if vd == '1' and lastq.get(b, -1) < min(maxq, endq + 1): out['gone_all'] += 1; decl_gone.add(b)
         if not one: continue
         out['one'] += 1
         out['one_targets'].add((sd, b))
@@ -122,6 +122,8 @@ def seed(d, sd, out):
                 if lastq.get(b, -1) < min(maxq, m // 3 + 1): out['gone'] += 1
                 out['abs'].append(s)
         out['cls'][cls] += 1
+    nat_gone = {n for n, lq in lastq.items() if lq < maxq}   # (1693) 後半：反証役の低 3＝declare 以外の講和（と反乱の再併合ほか全ての消え）で消えた国を U4 と分ける
+    out['nat_gone'] += len(nat_gone); out['nat_gone_nodecl'] += len(nat_gone - decl_gone)
     out['res_pairs'] += len(resolved); out['res_targets'] |= {(sd, k[1]) for k in resolved}
     for k, n in pair_n.items():
         out['pairs'][n] += 1
@@ -154,6 +156,7 @@ def show(lab, d, out):
         bands = collections.Counter('<1.0' if x < 1.0 else '1.0-1.2' if x < 1.2 else '1.2-1.4' if x < 1.4 else '>=1.4' for x in ab)
         print('  U8 A 勝ちの講和の戦勝点の帯：' + '・'.join(f'{k} {bands[k]}' for k in ('<1.0', '1.0-1.2', '1.2-1.4', '>=1.4')))
     print(f'  U9 紙の予言（この軌道のまま）：組の最初の 1.2 以上の A 勝ちの後の declare {out["after_resolve"]}・その参戦の行 {out["after_resolve_j"]}・1.2 以上の A 勝ちがあった組 {out["res_pairs"]}・その標的（種×国）{len(out["res_targets"])}')
+    print(f'  U11 終わりの前に nation_s から消えた国（種×名・全ての理由）{out["nat_gone"]}・うち A 勝ちの declare の後の消え（U4）に入らない物 {out["nat_gone_nodecl"]}')
     print('  U10 組ごとの declare の回数の分布：' + '・'.join(f'{k}回 {v}' for k, v in sorted(out['pairs'].items())[:12]))
 
 
