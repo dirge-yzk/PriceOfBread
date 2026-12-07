@@ -137,7 +137,7 @@ public class CapSkipSellerPotentialTests
 
     /// <summary>(1322) T7：dedupBaseWeight（引く前の未充足の重さ）は、旗 0 の同じ盤面で B の側の未充足を別の道（潜在量÷重さ−成約）で出した値と等しく、旗 1 の dedupWeight は 0 より大きく dedupBaseWeight 以下（重なりの割合が (0,1]）。</summary>
     [Fact]
-    public void T7_計器の引く前の未充足は旗0の同じ盤面のBの側の未充足と一致する()
+    public void T7_計器の引く前の未充足は引いた後の潜在量と引いた量から組んだ値と一致する()
     {
         double[] Run()
         {

@@ -1,0 +1,31 @@
+# (1426) split suite 木=/d/PoB_work/wt_c203fh HEAD=36b0136db 2026-12-07 13:25:22
+list-tests Tests(Category!=FullLength)=3401 分け: H1=38 H2=94 I1=360 I2=460 R=2449 分けの和=3401 Tests.Ui=244 和=3645 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 355 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 5 m 16 s - PriceOfBread.Tests.dll (net10.0) 壁 323 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   360、スキップ:     0、合計:   360、期間: 6 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 386 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   460、スキップ:     0、合計:   460、期間: 6 m 25 s - PriceOfBread.Tests.dll (net10.0) 壁 392 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2448、スキップ:     1、合計:  2449、期間: 14 m 40 s - PriceOfBread.Tests.dll (net10.0) 壁 889 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 889 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   244、スキップ:     0、合計:   244、期間: 1 m 12 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 10 m 35 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 360・合格 360・失敗 0・スキップ 0
+trx tests_I2.trx：合計 460・合格 460・失敗 0・スキップ 0
+trx tests_R.trx：合計 2449・合格 2448・失敗 0・スキップ 1
+trx ui.trx：合計 244・合格 244・失敗 0・スキップ 0
+和：合計 3645・合格 3643・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3645・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-07 13:57:44
+(1686) c203fh 記録：フルスイートは 1 回（木 36b0136db＝8 旗の焼き込みと台帳の取り直しの後・SKIPINS=1・split_suite.sh 5 本）。Category!=FullLength 3401＋Tests.Ui 244＝3645（基準 m1684 の 3654 から −9＝旗 0 だけを固定していた試験の削除：HungerFlightTests T2・DestFoodSymmetryTests 国内 T2・LawPreferenceDirectionTests T5 と T6・T7・T9・T10 の旗 0 の行・StateProcureLedgerTests T3・T5 の旗 0 の行）・FullLength 7/7・savetest OK・leakhunt 完走・失敗 0。
+ --tests-delta −9（合流の腕 Z へ）。その後の変更は試験の名 1 つ（CapSkipSellerPotentialTests T7 の名）だけ＝SimCore 0 行・そのクラス 7 本緑。
+ 増減（ea13bd58d→HEAD）：SimCore 20 ファイル +28/−44・Tests 10 ファイル +162/−309・全体 43 ファイル +1270/−1388（台帳の錨の取り直しが 1027 行）。
+ [CallerLineNumber] の鍵のずれ（行数が変わった SimCore）：FactionSnapshot.cs −1（Floor 3 行→2 行）・InternationalMarket.cs −1・PopDecision.cs −3・Instruments/InstrumentsStProc.cs −2・InstrumentsDiscontent.cs −1・InstrumentsFacfloor2.cs −1・Coefficients 系 5 ファイルは定義 1〜3 行の削除（鍵を持つ呼び出しは無い）。BilateralMarket.cs・Territory.cs・MultiNationSim.cs・Politics.cs・Factions.cs・PolicyPreferences.cs は行数不変（Factions.cs・Politics.cs は 1 行内の置き換え）。計器の表の鍵が動く物は腕 Z の既知の揺れ。
+ 第 1 判定（紙）：旗の既定の経路の式は字のまま（入れ替えた小数の式 0 本）。旗の値の列（InstrumentsLawDir・Migcap・StProc・Facfloor2）は定数 "1"・F(1.0) で同じ字。
