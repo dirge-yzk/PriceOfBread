@@ -2896,7 +2896,7 @@ public sealed class Diplomacy
     private bool CedeTerritory(Coefficients c, World loser, Power winner, string loserName, ref double budget, CessionReach? cessReach, bool takePrize = false)
     {
         if (winner.Nation is not { } ww) return false;   // 抽象勢力は受け皿の World を持たない（呼び出し側で gate 済みだが二重防御）
-        if (loser.Regions.Count <= 1) return false;   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）
+        if (loser.Regions.Count <= 1) return c.UnificationPeaceAnnex > 0 && AnnexForUnification(c, loser, winner, loserName);   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）・(1693) 旗 1：勝ち手の今の統一の目的の標的だけは国ごと併合（AnnexForUnification）
         if (cessReach is not null) return CedeTerritoryUnified(c, loser, winner, ww, loserName, ref budget, cessReach, takePrize);   // CedeTerritoryUnified〔履歴 Diplomacy.cs#330〕
         // 〔履歴 Diplomacy.cs#331〕
         (double Lat, double Lon) capBase = (0, 0);
@@ -3394,5 +3394,23 @@ public sealed class Diplomacy
             if (fresh[k]) ProjectionStore(big, other, proj[k]);
             if (reach[k] > 0) AddTension(big, other, c.ThreatTensionPerMonth * threat * reach[k], TensionReason.Threat);
         }
+    }
+
+    /// <summary>(1693) c205ud 統一の講和の併合の予約（勝ち手, 負け手）。講和（月の歩）が置き、四半期の末の MultiNationSim.AnnexPendingNations が国を溶かして空にする
+    /// （国を Nations から外せるのは MultiNationSim だけ・反乱の決着の予約 PendingReintegrations とは後始末が違う＝別の一覧）。四半期の間は常に空。</summary>
+    public readonly List<(Power Winner, Power Loser)> PendingAnnexations = [];
+
+    /// <summary>(1693) c205ud 割譲の最後の 1 州のガード（CedeTerritory）に当たった講和で、負け手が勝ち手の今の統一の目的の標的なら、国ごと併合する予約を置く。
+    /// 標的は毎回導く（Formations.UnificationCandidate と UnificationTargets＝AI の TryUnificationWars とプレイヤーの CanUnificationWar と同じ関数）。
+    /// 同じ四半期に同じ負け手を既に予約していれば何もしない（州は既に渡した）。true＝割譲した（呼び手の ceded と同じ意味）。</summary>
+    private bool AnnexForUnification(Coefficients c, World loser, Power winner, string loserName)
+    {
+        if (winner.Nation is not { } ww || loser.SelfPower is not { } lp || loser.Regions.Count != 1) return false;
+        if (PendingAnnexations.Exists(x => x.Loser == lp)) return false;
+        var rule = Formations.UnificationCandidate(this, winner, ww, c);
+        if (rule is null || !Formations.UnificationTargets(this, winner, rule).Contains(lp)) return false;
+        PendingAnnexations.Add((winner, lp));
+        Log.On?.Add(EventForm.RegionCeded, _year, [EventRef.Actor(winner), EventRef.Of(EventRole.Target, lp, loserName), EventRef.Place(loser.Regions[0])]);
+        return true;
     }
 }
