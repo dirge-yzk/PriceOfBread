@@ -22,7 +22,7 @@ for name, f, a, b, flt in MUT:
     shutil.rmtree(tree, ignore_errors=True); os.makedirs(tree)
     tar = work + '/t.tar'
     subprocess.run(['git', '-C', REPO, 'archive', '-o', tar, commit], check=True)
-    subprocess.run(['tar', '-xf', tar, '-C', tree], check=True)
+    import tarfile; tarfile.open(tar).extractall(tree)
     p = tree + '/' + f
     if not os.path.exists(p):
         import glob
