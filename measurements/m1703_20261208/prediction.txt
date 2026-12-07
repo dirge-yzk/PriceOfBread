@@ -1,0 +1,54 @@
+(1703) 合流（波207）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 f46416a1e（origin/main・fetch で確かめた）。入れる線：恒等 c207fm d6f4af1a3 (1702・焼き込みの束 8＝SummonByInterestShare・RailByRegion・TreatyPortHomeOnly と CarriersByRow の引数)・挙動 c207ca 1bfaa014a (1701・旗 InvadeSparesAlly 既定 1・A060／A062・3 回の規則の 1 回目)。
+挙動は 1 本（段 ⑦）。基線は m1700（M 213.1・S11 215.2・素 212.9・NG 103・テスト 3679＋FullLength 7）。
+作ったフォルダ：D:/PoB_work/wt_m1703（枝 m1703）・D:/PoB_work/m1703_work。腕を起こす時に wt_m1703z・ident_m1703z・m1703z_tmp・m1703d_work（D:）・m1703s_work・m1703p_work（E:）を作る。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md 16 本は measurements/m1476_reads と cmp で同じ＝写さない。
+
+[0] D: の空き（計画の時 72.4GB・今 64GB＝線の作業で減った）
+- 腕 Z の段 2 の床〈35GB＋量 33GB〉＝68GB に届かない。段 ② のとおり、新しい keep（keep_1700）の keepsum を measurements/m1700_20261208/keepsum_insraw1700.tsv と突き合わせた後で D:/PoB_work/keep_1696/base_ins（33GB）を消す。E: は 82GB＝床 53GB に届く＝E:/PoB_work/keep_1696/a11 は消さない。n1 と keep_1550_rej は消さない。
+
+[1] merge の順と衝突（git merge-tree で fm×ca を確かめた＝衝突 0）
+- 予言 → fm（＝腕 Z の木・ca を入れない）→ ca。
+- 同じファイルを触るが行は重ならない：World.cs（fm :898〜:899 で −1 行／ca :1799 の 1 行・行数は同じ）・flag_life.tsv（fm −3 行／ca +1 行）。WriterRatchetTests は ca だけ（:544 item 11）。
+- 消す名（★(773)）：fm の 3 名（SummonByInterestShare・RailByRegion・TreatyPortHomeOnly）と RailByRegN・_railCapacity・CarriersByRow の引数・RailCapacity の setter は ca の枝の足した行に 0 件。ca は名を消さない。
+- 段 ⑧：fm の束は 3 本。名簿 DeletedFm1702 の 3 名＝flag_life.tsv の消えた 3 行＝合う。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組は束に無い。
+- 段 ⑥：App・Display・Runner・EventRecord.cs は 2 本とも 0 行。
+- 署名：2 本とも全てのコミットに Co-Authored-By の行あり（fm 12＝Sonnet 5.5／ca 8＝Opus 5.5）。件名と本文に〈証明〉の字 0。
+- 段 ⑨：ca は侵略の門に〈同盟を結んでいる相手〉の条件を足すだけ＝停戦・クールダウン・期限で開戦を禁じる差は無い＝外さない。
+- 台帳の錨：fm が取り直した。ca は World.cs の行数を変えない・p05 は末に 1 行。⓪ の木で ledger_gate を回し、ずれたら合流が台帳の行番号だけを取り直す。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3679・fm −5・ca +7＝合わせた木 3681。腕 Z の木 3674（--tests-delta -5）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3681 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。所要 22〜35 分（(1700) は 22.7 分）。
+- WriterRatchetTests：ca が旗 1 の軌道で取り直した item 11（DiploHegemonScans 3066144）は fm が恒等なので合わせた木でも同じ＝緑の予言。赤なら持ち主は ca（合流は試験を直さない）。
+- 合わせて初めて読む番人：RetiredNameRosterTests（fm の名簿）・FlagLifeTableTests（fm −3・ca +1）・DormantIdentityTests・DerivedValueRatchetTests＝緑の予言。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・--saveleak --ng・木＝予言＋fm・scripts/instruments/m1703/identz.sh）
+- 段 2 の理由：fm が計器 InstrumentsCrown・InstrumentsPortch・InstrumentsTransport に触る。
+- 宣言：--tests-delta -5 だけ（fm の報告・事前登録の -6 は外れ）。--grown-ok・--added-tables・--cost-allow なし。
+- 予言：〈判定: 恒等〉（測った種で一致）＝素の 5 種と計器つき 10 種が m1700 と全行バイト一致（名乗り行を除く）・.cost の件数と推定が一致・計器の表 1448 本前後＝バイト一致＋既知の揺れ（dep_s:callerLine ほか）・宣言の無い違い 0・NG 103 件 新 0・外 0・3674＋7・savetest・leakhunt 通る。所要 36〜55 分。
+- ca の事前登録 [6] P3（腕 Z の旗 0 の allyInvades）は、腕 Z の木に ca を入れないので読めない＝記録に〈読めない〉と書く（指示の順〈腕 Z は fm を入れた木〉を先にした）。
+- 不一致なら：M と S11 を捨て、式や順を組み替えた恒等の線（fm）を外した木で腕 Z と M を 1 回だけ起こし直す（〈合流の腕の順〉②）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（ca の旗 1）
+- 順（段 ③・腕 Z が全表）：腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕。
+- 止める線（ca の事前登録 [8] の写し・結果の前に固定）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）0・1e10 倍 0・推定の計算量 ≦248.5 秒・機構のテストの赤 0（⓪）＝この 4 つで保留を決める（作者 2026-12-03「それでよい」）。1 四半期 100 倍・空洞化 1/10 未満（件ごとに基線の同じ種で 1/4 未満かを表に書く）・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+- 予言（止める線）：破綻 0/10・非有限 0・1e10 倍 0・空洞化 1/10 未満 0 件（基線 M 0・S11 0）・推定 M 211〜216 秒・S11 213〜218 秒・素 211〜216 秒（ca の割り当ては 0.5 秒以内・軌道の変化で ±2 秒）。
+- 予言（記録・ca の事前登録 [6] の写し）：P1 M の allyInvades＝0・allySubmits＝0（番人＝働いた証拠ではない・0 でなければ門の漏れ＝採らない）。P2 M の allyOldOk ≧10（点 300・幅 30〜3,000）＝働きは r_ally と allyOldOk で読み、allyOldOk＞0 の国×四半期の行の数と warentry_s の行の数を並べる（合流が数え足す）。
+  invade 1,163→1,100〜1,200・標的が国 860→800〜880・屈服 672→620〜690・subjugate M 491→460〜520・S11 449→420〜480・warband の屈服 1,150→1,050〜1,250・属国 437→400〜445・
+  戦争の 4 つの数：戦争の行 3,220→3,050〜3,400・main 599→560〜640・declare 243→220〜270・ally 1,246→1,150〜1,350・gtread の T6（上限 200 に張り付く組）0.9〜1.1 倍・同盟の組の四半期平均 82.17→82〜86。
+- 記録で足して読む（反証役 v2 の中 (b)）：M の warentry_s で r_ally＞0 が同じ国で途切れずに続く四半期の長さ（最長と、走りの終わりまで続く国の数）。
+- 生の表：warentry_s（列が 5 つ増える＝旗 1）・invade_s・wars_s・warpair_s・warband_s ほか世界の全ての表が基線と違う予言（世界が変わる）。
+- 読み手：scripts/instruments/m1703/read_m1703.sh（K＝E:/PoB_work/keep_1696・NGB＝ng1700_20261208:m1700・RM＝measurements/m1700_20261208・末に c207ca/count_ca.py）。
+
+[6] 新しい基線 m1703（採った時）
+- 成績表 measurements/b10_20261208_m1703_ins（M）・b10s11_20261208_m1703_ins（S11）・b5_20261208_m1703（素）・mon_20261208_m1703.txt。
+- INSRAW D:/PoB_work/keep_1703/base_ins・a11 E:/PoB_work/keep_1703/a11・n1 は E:/PoB_work/keep_1696/n1 のまま（動かさない）。NG ng1703_20261208。ident.cfg（B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL 3681・NG_BASE）。
+- keep_1700 と keep_1696 の残り（E: の a11・n1）・keep_1550_rej は消さない（床に届く見込み）。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 〈高〉は 0（fm の v・ca の v・v2・pv）。
+- 設計の問題として起票するもの：ca の v2 の中 1〈列強・中級国から弱小国の同盟の相手へは挑発の動詞が束の門で使えない＝破棄の道は受け身の緊張だけ＝同盟が事実上ずっと続く恐れ〉を 00一覧〈次の波〉の A062 の材料の行へ番号つきで起票する。(b) の続く長さは記録で読む。
+- 〈低〉は記録だけ（fm の v の低 7・ca の v の低 3・v2 の低 2・pv の低 4）。
