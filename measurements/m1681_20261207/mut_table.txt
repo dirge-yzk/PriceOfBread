@@ -1,0 +1,11 @@
+(1681) c202uw 突然変異の表（使い捨ての木 D:/PoB_work/c202uw_work/mut＝32090a6a0〔②〕・台本 scripts/instruments/c202uw/run_mut.sh・試験 FullyQualifiedName~UnificationWarOutlook 9 本）
+生のログ：D:/PoB_work/c202uw_work/mutout/mut_<μ>.log（合流の判断まで残す）・名の写し：この フォルダの mut_<μ>.txt
+| μ | 変え方 | 赤（見た） | 事前登録 [9] の予言 |
+| base | 置き換えなし | なし（9/9 緑） | 合う |
+| m0 | 勝ち目の判定の行を外す（何もしない実装＝旗 0 と同じ門） | U1・U3・U5・U6・UI(1.0) | 合う |
+| m1 | WinShare の比べを外す | U1・U3・U6・UI(1.0) | 合う |
+| m2 | WorthFighting を外す | U5 | 合う |
+| m3 | World.cs の理由の case を外す | U3 | 合う |
+| m4 | プレイヤーの道だけ判定を飛ばす | U3 | 合う |
+| m5 | ProjectionBypass を外す | U7 | 合う |
+全ての突然変異で少なくとも 1 本が赤＝緑のままの突然変異は無い。
