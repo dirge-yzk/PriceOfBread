@@ -1924,7 +1924,7 @@ public sealed class Diplomacy
     /// 今は Runner もここの理由をそのまま出す（第二の基準を作らない）。〔履歴 Diplomacy.cs#204〕
     /// </summary>
     public string? TensionActionRefusal(Power actor, Power target, Coefficients c)
-        => actor == target ? "自国は不可" : target.Nation is null ? "国家のない相手は不可" : Bracket(actor, c) != Bracket(target, c) ? "束（Bracket）の違う相手は不可" : null;
+        => actor == target ? "自国は不可" : target.Nation is null ? "国家のない相手は不可" : Bracket(actor, c) != Bracket(target, c) ? "国力の格の違う相手は不可" : null;
 
     /// <summary>挑発する（同ランク間）。ActionTensionStep を数ヶ月かけて反映（押すたびに積む・待ちは無い）。交易断絶は押した瞬間・近隣波及と国内の政治的帰結は毎月動いた分だけ。</summary>
     public bool RaiseTension(Power actor, Power target, Coefficients c)

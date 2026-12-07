@@ -1,0 +1,35 @@
+(1705) c208tp 事前登録（恒等・テストプレイ〈7 回目〉の報告の直し）  2026-12-08  基線 82932bd07
+種類：恒等（報告の文と Runner の出力だけ。selfplay の世界は同じ）。
+
+[1] 恒等の線・予言 0
+  世界の数（selfplay の 10 種・5 種・計器つき 10 種）は m1703 と名乗り行を除いて全行一致の予定。
+  .cost は 0 秒の予言。Diplomacy.cs は 1 行の中の文字だけを直し、行数を変えない（[CallerLineNumber] の鍵は動かない）。
+
+[2] 消す物と残す物
+  消す物：文字列 〈束（Bracket）の違う相手は不可〉（Diplomacy.cs:1927）→ 〈国力の格の違う相手は不可〉。
+  読み手の grep（82932bd07・SimCore/Runner/Tests/Tests.Ui/scripts/measurements）：
+    Diplomacy.cs:1927（定義）・TensionPoliticsTests.cs:150・:153（文を Assert）。
+    PlayHarness.cs:662 は理由をそのまま出す（文字を比べない）。App・Display に同じ文の写し：grep で 0 件（触れない）。
+    scripts・measurements の台本にこの文字列を読む物：0 件。POB_COEF・SaveGame の名前：該当なし。
+  足す物（読むだけ・SimCore に新しい計算を足さない）：
+    (b) PlayFacts.FactoryEstimate／ConstructionNote：国営工場の見積り（総費用＝Catalog.FactorySpec.Cost・工賃＝World.FactoryPayPerDay×工期の日数・材料＝FactoryMaterialFrac×Cost・工期）と、建設中の件数（ConstructionLeft>0 の生産者）と残りの費用（Cost×残りの日数÷工期の日数）。
+        出す場所：factory の動詞の返り（着工・不可の両方）・財政の節（PlayHarness 360〜378 の隣）。
+    (c) PlayFacts.EliteBreakdownLine：エリート ＝ 識字平均 × 経路の比（教育の産出のうち世俗の教師の取り分と法の倍率の混ぜ）。値は w.Elite・AvgLiteracy・生産者の Output から読む。
+        EmergentElite・EliteMultiplier は private＝TechEducation は触らず、経路の比は w.Elite÷識字平均で出し、世俗の取り分は Runner が公開の欄から数える。
+  出せない物：なし（SimCore に新しい計算を足す物は出さない）。tp14-2 の払い続けの根は読みの物＝入れない。
+  他の線との重なり：c208mr（Factions.cs・p10・Instruments）・c208fn（Transport/Territory/MultiNationSim）と持ち主のファイルは重ならない（Diplomacy.cs は fn・mr の owns に無い）。
+
+[3] 足す試験と突然変異（ソースを走査する番人の点検㉘：書き換える件数の予言）
+  書き換える試験：TensionPoliticsTests.cs:150・:153 の文字列 2 か所（区分＝文の写し・Assert の構造は不変）。それ以外の書き換え 0。
+  足す試験（PriceOfBread.Tests.Ui/PlayHarnessTests.cs の末に）：
+    T1 拒否の文に Bracket の語が出ず、〈国力の格の違う〉を名乗る（盤面：格の違う 2 国）→ μ1 で赤
+    T2 見積りの文は置いた生産者の Cost・FactoryPayPerDay・工期から手で作った数と一致 → μ2（見積りの値を別の値に差し替え）で赤
+    T3 建設中の件数と残りの費用は、ConstructionLeft を置いた 2 棟から手で数えた値と一致 → μ2 で赤
+    T4 エリートの内訳は 識字平均×経路の比＝w.Elite と一致し、両方の因子が文に出る → μ3（片方の因子を外す）で赤
+  突然変異 μ1〜μ3 の生：measurements/m1705_20261208_mut_tp.txt（名指しの --filter だけ）。
+  ソースを走査する番人（IndustrializationReader・UnitType・Instruments・WriterRatchet・DormantIdentity・ValueCountRatchet・DerivedValueRatchet）：
+    Runner と Diplomacy の文字だけ・新しい MoneyStock・工業化度の読み・書き手を足さない → 件数の変化 0 の予言。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1703 と名乗り行を除いて全行一致。宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta 3681→3685 想定は +4＝--tests-delta 4）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident・腕 B は回さない。
+浮動小数の順序が変わる箇所：なし（SimCore の式に触れない）。
