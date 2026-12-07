@@ -117,12 +117,13 @@ public class PlayTextTests
     }
 
     [Fact]
-    public void 戦況の行は交戦中の戦争の戦勝点と経過と両側の厭戦を自国側の視点で出す()
+    public void 戦況の行は交戦中の戦争の戦勝点と経過を自国側の視点で出す()
     {
         var self = new Power { Id = 1, Name = "甲国", WarExhaustion = 0.25 };
         var foe = new Power { Id = 2, Name = "乙国", WarExhaustion = 0.5 };
         var war = new War { A = self, B = foe, Score = 0.4, Months = 7 };
-        Assert.Equal($"  交戦中： 乙国　経過 7 か月　自国側の戦勝点 +0.40　厭戦 自国 {0.25:P0}・相手 {0.5:P0}", PlayText.ActiveWarLine(war, self));
+        Assert.Equal($"  交戦中： 乙国　経過 7 か月　自国側の戦勝点 +0.40", PlayText.ActiveWarLine(war, self));
+        Assert.DoesNotContain("厭戦", PlayText.ActiveWarLine(war, self));   // (1687) 廃止の名 WarExhaustion を表示も読まない
         var war2 = new War { A = foe, B = self, Score = 0.4, Months = 3 };
         Assert.Contains("自国側の戦勝点 -0.40", PlayText.ActiveWarLine(war2, self));   // B 側から見ると符号が反転
     }
