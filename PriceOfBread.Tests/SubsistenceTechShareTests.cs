@@ -12,10 +12,6 @@ public class SubsistenceTechShareTests
     private static MultiNationSim Two(ulong seed)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations)
-        {
-            n.World.Coef.SubsistenceStage2 = 1;
-        }
         return sim;
     }
 

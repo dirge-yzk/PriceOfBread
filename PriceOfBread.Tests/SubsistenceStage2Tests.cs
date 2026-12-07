@@ -4,14 +4,13 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(849) 自給の段 2（旗 <see cref="Coefficients.SubsistenceStage2"/>・事前登録 measurements/m849_20261105_prereg_ss.txt）の機構の番人。
+/// <summary>★(849) 自給の段 2（旗 SubsistenceStage2 は (1682) で焼いた・事前登録 measurements/m849_20261105_prereg_ss.txt）の機構の番人。
 /// 期待値は試験が盤面の欄から自前の式で数える（エンジンの関数を呼ばない）。</summary>
 public class SubsistenceStage2Tests
 {
-    private static MultiNationSim Two(ulong seed, double flag)
+    private static MultiNationSim Two(ulong seed)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
-        foreach (var n in sim.Nations) { n.World.Coef.SubsistenceStage2 = flag; }
         return sim;
     }
 
@@ -42,25 +41,9 @@ public class SubsistenceStage2Tests
     private static double Need() { double n = 0; foreach (var g in Catalog.Goods) if (g.Tier == GoodTier.Staple) n += g.BaseNeed; return n; }
 
     [Fact]
-    public void 旗0は欄に書かず_食べる割合は欄そのもの()
-    {
-        var sim = Two(5UL, 0);
-        sim.StartWarmup(quartersOverride: 1);
-        sim.StepQuarter();
-        int n = 0;
-        foreach (var nt in sim.Nations) foreach (var r in nt.World.Regions) foreach (var p in r.Pops)
-        {
-            Assert.Equal(SubsistenceBasisKind.OpeningShare, p.SubsistenceBasisKind);
-            Assert.Equal(BitConverter.DoubleToInt64Bits(p.SubsistenceBasis), BitConverter.DoubleToInt64Bits(p.SubsistenceShare));
-            if (p.SubsistenceBasis > 0) n++;
-        }
-        Assert.True(n > 20, $"担い手の POP が少ない {n}");
-    }
-
-    [Fact]
     public void 旗1は助走の後の最初の月に_開幕の割合を保つ_rhoを焼く()
     {
-        var sim = Two(5UL, 1);
+        var sim = Two(5UL);
         sim.StartWarmup(quartersOverride: 1);
         // 助走の後・最初の月の前の盤面から、試験が自前の式で焼く ρ を数える（エンジンは最初の月の頭に同じ盤面を読む）
         var expect = new System.Collections.Generic.Dictionary<Pop, (double rho, double d)>();
@@ -88,7 +71,7 @@ public class SubsistenceStage2Tests
     [Fact]
     public void 旗1でも助走を通らない世界は焼かず_欄の割合を読む()
     {
-        var sim = Two(5UL, 1);
+        var sim = Two(5UL);
         sim.StepQuarter(); sim.StepQuarter();
         int n = 0;
         foreach (var nt in sim.Nations) foreach (var r in nt.World.Regions) foreach (var p in r.Pops)
@@ -103,7 +86,7 @@ public class SubsistenceStage2Tests
     [Fact]
     public void 旗1の農民の失業は必要量を作る労働を超えた売れ残りだけ_両側()
     {
-        var sim = Two(7UL, 1);
+        var sim = Two(7UL);
         sim.StartWarmup(quartersOverride: 1);
         sim.StepQuarter();
         // 1 州だけ ρ を 20 倍にして σ を 1 に張り付かせ、必要量を作る労働を超えた売れ残り（失業）を立たせる
@@ -132,29 +115,20 @@ public class SubsistenceStage2Tests
     }
 
     [Fact]
-    public void 旗1の植民地の写しは首都の焼いたrhoと印_旗0は床05の割合()
+    public void 植民地の写しは首都の焼いたrhoと印()
     {
-        foreach (double flag in new[] { 0.0, 1.0 })
         {
-            var sim = Two(9UL, flag);
+            var sim = Two(9UL);
             sim.StartWarmup(quartersOverride: 1);
             sim.StepQuarter();
             var w = sim.Nations[0].World;
             Pop cap = w.Region.Pops.First(p => p.ClassId == PopClass.Peasant);
             var reg = Simulation.PromoteColonyToRegion(w, w.Coef, new Colony { Name = "試験の植民地", PopSize = 50, Latitude = 10, Longitude = 10 }, RegionTier.Colonial);
             Pop np = reg.Pops.First(p => p.ClassId == PopClass.Peasant);
-            if (flag > 0)
-            {
-                Assert.Equal(SubsistenceBasisKind.Productivity, cap.SubsistenceBasisKind);
-                Assert.Equal(cap.SubsistenceBasis, np.SubsistenceBasis);
-                Assert.Equal(SubsistenceBasisKind.Productivity, np.SubsistenceBasisKind);
-                Assert.True(np.SubsistenceBasis < 0.5, "ρ に割合の床 0.5 を掛けた");
-            }
-            else
-            {
-                Assert.Equal(Math.Max(0.5, cap.SubsistenceBasis), np.SubsistenceBasis);
-                Assert.Equal(SubsistenceBasisKind.OpeningShare, np.SubsistenceBasisKind);
-            }
+            Assert.Equal(SubsistenceBasisKind.Productivity, cap.SubsistenceBasisKind);
+            Assert.Equal(cap.SubsistenceBasis, np.SubsistenceBasis);
+            Assert.Equal(SubsistenceBasisKind.Productivity, np.SubsistenceBasisKind);
+            Assert.True(np.SubsistenceBasis < 0.5, "ρ に割合の床 0.5 を掛けた");
         }
     }
 
@@ -162,7 +136,7 @@ public class SubsistenceStage2Tests
     public void 旗1の食べる割合は焼いたrhoと売れ残りの能力から_min1の上下とも()
     {
         // 頭の式の番人：食べる割合は ρ×U×T÷(必要量×人数) の min(1)。U＝0（売れ残りなし）なら 0。
-        var sim = Two(11UL, 1);
+        var sim = Two(11UL);
         sim.StartWarmup(quartersOverride: 1);
         sim.StepQuarter();
         int below = 0;
@@ -182,7 +156,7 @@ public class SubsistenceStage2Tests
     public void 旗1の焼きは主食のRGOの効率化材の倍率で割る_技術の比()
     {
         // 突然変異 M6（技術の比を掛けない）の番人：助走の後に主食の RGO の EffFill を 0.5 に置くと T＝1＋EffBoost×0.5＝焼く ρ は T で割った値（T を掛けない実装は ρ が T 倍になる）。
-        var sim = Two(13UL, 1);
+        var sim = Two(13UL);
         sim.StartWarmup(quartersOverride: 1);
         var expect = new System.Collections.Generic.Dictionary<Pop, double>();
         foreach (var nt in sim.Nations) foreach (var r in nt.World.Regions)

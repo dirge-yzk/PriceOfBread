@@ -93,12 +93,12 @@ public static class EconomyStep
     private static double UnsoldFarmCapacity(double sold, double cap) => cap > 0 ? cap * Math.Clamp(1.0 - sold / cap, 0.0, 1.0) : 0.0;
 
     /// <summary>
-    /// 旗 Coefficients.SubsistenceStage2 が 0 か world＝null＝欄 Pop.SubsistenceBasis そのもの（1 ビットも変わらない）。〔履歴 EconomyStep.cs#15〕
+    /// world＝null＝欄 Pop.SubsistenceBasis そのもの（1 ビットも変わらない）。〔履歴 EconomyStep.cs#15〕
     /// </summary>
     private static void SubsistenceHead(Region region, Coefficients coef, World? world)
     {
         var pops = region.Pops;
-        if (!(coef.SubsistenceStage2 > 0) || world is null)
+        if (world is null)
         {
             for (int i = 0; i < pops.Count; i++) pops[i].SubsistenceShare = pops[i].SubsistenceBasis;
             return;
@@ -2385,7 +2385,7 @@ public static class EconomyStep
                 // 農業労働は自給分（自作＝市場外の雇用）を失業から除く。工場労働は全量が市場労働。
                 if (s.GoodId == Catalog.FarmLaborId)
                 {
-                    if (coef.SubsistenceStage2 > 0 && lpop.SubsistenceBasisKind == SubsistenceBasisKind.Productivity) unsold = FarmUnemploymentStage2(region, coef, lpop);   // FarmUnemploymentStage2〔履歴 EconomyStep.cs#356〕
+                    if (lpop.SubsistenceBasisKind == SubsistenceBasisKind.Productivity) unsold = FarmUnemploymentStage2(region, coef, lpop);   // FarmUnemploymentStage2〔履歴 EconomyStep.cs#356〕
                     else unsold -= lpop.SubsistenceShare;
                 }
                 lpop.UnemploymentRate = new Share(PoliticalQuantities.Clamp01(unsold));

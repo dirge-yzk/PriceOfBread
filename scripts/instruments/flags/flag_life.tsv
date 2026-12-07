@@ -27,7 +27,6 @@ DefaultArrearsMonths	1	重み	-	-	-
 CrimeMilitancyWeight	1	重み	-	-	-
 CriminalClassEnabled	0	器	-	-	-
 EduProducersCoexist	0	器	-	-	-
-SubsistenceStage2	1	旗	72	74	f6ad79b3c (870)
 FertilityBase	1	重み	-	-	-
 FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-

@@ -13,11 +13,10 @@ public class IdeaBoardLoadTests
 
     private static MultiNationSim Two() => new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1861UL) { DiplomacyFrozen = true };
 
-    /// <summary>自給の基 <paramref name="basis"/> を国 0 の工場労働者に置いて 1 四半期回した世界（旗 SubsistenceStage2＝0 を明示）。</summary>
+    /// <summary>自給の基 <paramref name="basis"/> を国 0 の工場労働者に置いて 1 四半期回した世界（助走を通らない世界＝食べる割合は欄そのもの）。</summary>
     private static MultiNationSim Run1Q(double basis)
     {
         var sim = Two();
-        foreach (var n in sim.Nations) n.World.Coef.SubsistenceStage2 = 0;    // 前提を既定に頼らず明示（旗 0＝食べる割合は欄そのもの）
         foreach (var r in sim.Nations[0].World.Regions) if (r.Tier != RegionTier.Colonial) foreach (var p in r.Pops) if (p.ClassId == PopClass.Worker && p.Size > 0) p.SubsistenceBasis = basis;   // 植民地の POP は月ごとに作り直される州がある＝本国の州だけ
         sim.StepQuarter();                                                      // EconomyStep.Run の頭が欄 SubsistenceShare を書く
         return sim;
