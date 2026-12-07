@@ -2320,14 +2320,13 @@ public sealed class Diplomacy
         }
         // 革命圧力が講和意欲の閾値を下げる（崩壊閾値の判定の入力）。〔履歴 Diplomacy.cs#247〕
         double RevCut(Power q) => 1.0 - (q.Nation is { } qn ? c.RevolutionSurrenderWeight * Politics.RevolutionPressure(qn) : 0);
-        // 0（既定）は下の準備を 1 行も通らない＝旧のまま。〔履歴 Diplomacy.cs#248〕
-        bool cpOn = c.CollapsePeaceOneShare > 0;
+        // 崩壊の講和の取り分の準備（(1699) で旗 CollapsePeaceOneShare を焼き込み）。〔履歴 Diplomacy.cs#248〕
         bool wexOn = c.WarExitFromCapacity > 0;   // 段 2 の器（既定 0＝下の旧の経路だけ通る）
         bool fpBlank = c.ForcedPeaceBlankOverCollapse > 0;   // fpBlank〔履歴 Diplomacy.cs#249〕
         Dictionary<Power, int>? cpCount = null; Dictionary<int, List<Power>>? cpFlushAt = null; Dictionary<Power, List<War>>? cpPending = null;
         List<Power>? fullWeary = null;   // (1685) 旗 CollapseLoserFullWeary：崩壊の講和の負け手の記帳（この月の局所・置くのは歩と安全網の後＝同じ月の他の戦争の崩壊と負け手決めは置く前の値で読む）
         // 旗 1 の枝だけ：歩の本体が今月の更新の後に読む戦勝点を前走査が先に求め、敗者の集合を 1 つにして歩へ渡す（式は歩の本体の更新の写し）。
-        Dictionary<int, Power?>? wexLosers = wexOn && cpOn ? new() : null;
+        Dictionary<int, Power?>? wexLosers = wexOn ? new() : null;
         double WexNextScore(War w, int wi)
         {
             double a = pushA[wi], b = pushB[wi];
@@ -2341,7 +2340,6 @@ public sealed class Diplomacy
             double sc = WexNextScore(w, wi);
             return sc >= KOf(w.B) || -sc >= KOf(w.A) ? (sc > 0 ? w.B : sc < 0 ? w.A : null) : null;
         }
-        if (cpOn)
         {
             cpCount = new(); cpFlushAt = new(); cpPending = new();
             var cpSeen = new HashSet<Power>();
@@ -2399,7 +2397,7 @@ public sealed class Diplomacy
             // 厭戦100%（革命圧力で前倒し）＝無条件敗北（厭戦は上で Power単位に更新済み）。戦勝点を決定的敗北に上書き。
             bool aCollapse = !wexOn && war.A.WarExhaustion >= 1.0 * aCut, bCollapse = !wexOn && war.B.WarExhaustion >= 1.0 * bCut;
             double wxScoreBefore = war.Score;   // 計器 wexit_s が読む：旧の崩壊の書き換えの前の戦勝点
-            Power? cpLoser = null, collapseLoser = null;   // cpLoser〔履歴 Diplomacy.cs#257〕・collapseLoser＝崩壊の書き換えの負け手（cpOn に依らない・(1685)）
+            Power? cpLoser = null, collapseLoser = null;   // cpLoser〔履歴 Diplomacy.cs#257〕・collapseLoser＝崩壊の書き換えの負け手（(1685)）
             if (Instruments.On) Instruments.CpIter(war, aCollapse || bCollapse);   // Instruments〔履歴 Diplomacy.cs#258〕
             // ForcedPeace〔履歴 Diplomacy.cs#259〕
             if ((aCollapse || bCollapse) && !(fpBlank && war.ForcedPeace))
@@ -2407,7 +2405,7 @@ public sealed class Diplomacy
                 bool aLoses = aCollapse && bCollapse
                     ? (war.A.WarExhaustion != war.B.WarExhaustion ? war.A.WarExhaustion > war.B.WarExhaustion : aPush < bPush)
                     : aCollapse;
-                if (cpOn) cpLoser = aLoses ? war.A : war.B;
+                cpLoser = aLoses ? war.A : war.B;
                 collapseLoser = aLoses ? war.A : war.B;
                 // 〔履歴 Diplomacy.cs#260〕
                 double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;

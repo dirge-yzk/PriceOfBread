@@ -27,7 +27,6 @@ public class ImposeAndCrownSourceTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
-        c.CollapsePeaceOneShare = 1;               // 厭戦の崩壊の講和は満額 1.5（CpeaceColumnsTests と同じ盤面）
         c.ColonyCaptureBudget = 0;
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
         foreach (var p in new[] { fr, uk, es }) p.WarExhaustion = 0;

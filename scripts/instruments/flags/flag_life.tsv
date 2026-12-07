@@ -76,7 +76,6 @@ LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
 FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
-CollapsePeaceOneShare	1	旗	60	62	14d87b09e (791)
 HoardPanicWeight	1	重み	-	-	-
 LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 SpecialistExitBanPrefScale	0	重み	-	-	-

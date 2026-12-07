@@ -247,7 +247,6 @@ public class WarExitFromCapacityTests
     public void 旗1は同じ敗者の2戦争が前走査の集合で束ねて終わる()   // (b)：押しの無い盤面では前走査と歩の集合は同じ＝束ねの経路が旗 1 でも通ることの番人（集合がずれる盤面は軌道の押しに依るので置けない＝突然変異 μ3 は緑のまま・穴として報告）
     {
         var sim = Make(1, "フランス", "イギリス", "スペイン");
-        sim.Coef.CollapsePeaceOneShare = 1;
         var a = sim.Nations[0].World; var b = sim.Nations[1].World; var s = sim.Nations[2].World;
         SetK(a, sim.Coef, 0.5); SetK(b, sim.Coef, 0.5); SetK(s, sim.Coef, 0.5);
         var w1 = new War { A = a.SelfPower!, B = b.SelfPower!, Score = -0.6 };   // A の持ちこたえる力 0.5 を下回る側が負け
@@ -265,7 +264,6 @@ public class WarExitFromCapacityTests
     public void 旗1は2戦争の敗者の束ねを前走査の取り分の順で終える()   // 項 2：前走査の集合を歩の本体が読む（μ2＝歩の本体が前走査の集合を読まない形に戻すと、束ねず歩く順＝添字の降順で終わり赤）
     {
         var sim = Make(1, "フランス", "イギリス", "スペイン");
-        sim.Coef.CollapsePeaceOneShare = 1;
         var a = sim.Nations[0].World; var b = sim.Nations[1].World; var s = sim.Nations[2].World;
         SetK(a, sim.Coef, 0.5); SetK(b, sim.Coef, 0.5); SetK(s, sim.Coef, 0.5);
         var w1 = new War { A = a.SelfPower!, B = b.SelfPower!, Score = -0.6, PushB = 1e12 };   // 添字 0・敗者 A に向く押しが大きい＝取り分が大きい

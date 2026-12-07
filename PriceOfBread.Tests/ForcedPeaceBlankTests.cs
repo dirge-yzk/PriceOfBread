@@ -16,7 +16,6 @@ public class ForcedPeaceBlankTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.ForcedPeaceBlankOverCollapse = flag;
-        c.CollapsePeaceOneShare = 1;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.TreatyPortWinnerDistanceKm = 0;          // 条約港の倍率（遠い勝者）を外す
         c.ConcertReparationRestraint = 0;          // 会議の削りを外す
@@ -83,7 +82,7 @@ public class ForcedPeaceBlankTests
         // 調停の戦争は白紙＝集合に入らない・調停でない 2 本は (791) の集合で 1 回分（取り分の和 1）＝勝者の受け取りの和は単独の満額 1 本分。
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス", "スペイン", "ロシア" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
-        c.ForcedPeaceBlankOverCollapse = 1; c.CollapsePeaceOneShare = 1;
+        c.ForcedPeaceBlankOverCollapse = 1;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
         c.TreatyPortWinnerDistanceKm = 0; c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!; var ru = sim.Nations[3].World.SelfPower!;

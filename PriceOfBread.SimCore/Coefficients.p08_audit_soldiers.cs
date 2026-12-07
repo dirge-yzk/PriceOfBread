@@ -28,7 +28,6 @@ public sealed partial class Coefficients
     public int OpiumGoodId = Catalog.OpiumId;                     // アヘンの good.Id
     public double OpiumAddictionGrowth = 0.1;        // 0=機構全体オフ（恒等）
     public double OpiumAddictionCap = 0.2;           // 有限の正の値で使う（+∞ を置くと形 H の (1−在庫/d) が 1 になり、蓋のない線形の式とビットで一致する）
-    public double CollapsePeaceOneShare = 1;
     public double OpiumAddictionDecay = 0.02;        // 中毒度の自然減（成長>減衰なら発散）
 
     // === リアリティ監査 2026-07-02 Wave1（致命バグ・保存則・ガード）===
