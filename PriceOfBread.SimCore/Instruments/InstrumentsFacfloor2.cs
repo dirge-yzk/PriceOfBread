@@ -8,7 +8,8 @@ public static partial class Instruments
 {
     internal const string Facfloor2HeaderText = "quarter\tyear\tnation\tfloorFlag\tstrengthFlag\tpopK\tminRegionPopP\tpartK\tcellsAboveN\tcellsAboveR\tcellsAboveP"
         + "\ttargetK\ttargetAboveNK\ttargetAboveRK\ttargetAbovePK\tmilSumDK\tmilSumM2K\tfightHeadsK\tfacSeenCount\tfacSeenTargetK"
-        + "\tfacEngCount\tfacMinSizeP\tfacBelow1P\tfacBelowFloorR\tfactionsCount\triotFire\tpartyQualFac\tpartyQualSizeMinP";
+        + "\tfacEngCount\tfacMinSizeP\tfacBelow1P\tfacBelowFloorR\tfactionsCount\triotFire\tpartyQualFac\tpartyQualSizeMinP"
+        + "\tfacMergeZero\tfacMergeNew\tfacMergeLogged";   // (1704) c208mr 合流の行（旧の規則・計器が読んだ新しい規則・実際に書いた行）
 
     /// <summary>計器の足切りの割合（事前登録のリテラル＝FactionSnapshot.MinSizeFraction と同じ 0.01）。</summary>
     internal const double Facfloor2Phi = 0.01;
@@ -117,6 +118,9 @@ public static partial class Instruments
     {
         if (!Tg.Facfloor2) return;
         var x = Facfloor2Count(w);
+        var zeroNow = new HashSet<FactionState>();
+        var m = Facfloor2MergeCount(w, Facfloor2PrevZero.TryGetValue(w, out var prevZero) ? prevZero : null, zeroNow);
+        Facfloor2PrevZero.AddOrUpdate(w, zeroNow);
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         int q = Calendar.QuarterIndexOfTick(w.Tick);
         string I(int v) => v.ToString(inv);
@@ -124,7 +128,26 @@ public static partial class Instruments
             F(x.PopK), F(x.MinRegionPopP), F(x.PartK), I(x.CellsAboveN), I(x.CellsAboveR), I(x.CellsAboveP),
             F(x.TargetK), F(x.TargetAboveNK), F(x.TargetAboveRK), F(x.TargetAbovePK), F(x.MilSumDK), F(x.MilSumM2K), F(x.FightHeadsK),
             I(x.FacSeenCount), F(x.FacSeenTargetK), I(x.FacEngCount), F(x.FacMinSizeP), I(x.FacBelow1P), I(x.FacBelowFloorR), I(x.FactionsCount),
-            I(x.RiotFire), I(x.PartyQualFac), F(x.PartyQualSizeMinP)));
+            I(x.RiotFire), I(x.PartyQualFac), F(x.PartyQualSizeMinP), I(m.Zero), I(m.Fresh), I(m.Logged)));
+    }
+
+    /// <summary>(1704) c208mr 計器だけの控え：国ごとに、前の facfloor2 の行の時点で結束が 0 ちょうどだった勢力（シミュの状態ではない）。</summary>
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, HashSet<FactionState>> Facfloor2PrevZero = new();
+
+    /// <summary>(1704) c208mr 合流の行を 3 通りに数える（エンジンの関数を呼ばない・勢力の結束と PendingLog の記録の型だけを読む・試験からも呼ぶ）。
+    /// Zero＝国の州の内で結束が 0 ちょうどの勢力（その四半期に吸われた側＝旧の規則なら書いた行）・Fresh＝そのうち <paramref name="prevZero"/> に無い物（計器が読んだ新しい規則の行）・
+    /// Logged＝PendingLog に積まれた FactionsMerged の記録（日の末に流される＝その四半期の Step の行＝実際の側）。<paramref name="zeroNow"/> に今の 0 の勢力を入れる。</summary>
+    internal static (int Zero, int Fresh, int Logged) Facfloor2MergeCount(World w, HashSet<FactionState>? prevZero, HashSet<FactionState> zeroNow)
+    {
+        int zero = 0, fresh = 0, logged = 0;
+        foreach (var f in w.Factions)
+        {
+            if (!(f.Cohesion == 0.0) || !w.Regions.Contains(f.Region)) continue;
+            zero++; zeroNow.Add(f);
+            if (prevZero is null || !prevZero.Contains(f)) fresh++;
+        }
+        foreach (var r in w.PendingLog.Records) if (r.Form == EventForm.FactionsMerged) logged++;
+        return (zero, fresh, logged);
     }
 
     /// <summary>四半期の末（<see cref="Quarter"/>）：溜めた行を書き出す。</summary>

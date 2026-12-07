@@ -305,7 +305,7 @@ public class RevoltIgnitionTests
         w.Factions.Add(mine); w.Factions.Add(ghost);
         string ghostRegionName = ghost.Region.Name;
         Factions.Step(w, c);
-        // 合流は成立時に必ずログを1行書く＝**合流したか**の分岐非依存の物差し（結束の値は不在減衰でも動くので物差しにしない）。
+        // 合流は関係が新しくできた時に必ずログを1行書く（(1704) c208mr：前の四半期にも吸われていた側＝結束 0 ちょうどの側だけは書かない・ここで置く 2 つはどちらも 0 でない）＝**合流したか**の分岐非依存の物差し（結束の値は不在減衰でも動くので物差しにしない）。
         Assert.DoesNotContain(w.PendingLog, l => l.Contains("合流") && l.Contains(ghostRegionName));
         Assert.True(mine.Cohesion > 0, "自国の運動が幽霊に吸収された（吸収側は small.Cohesion=0 を書く）");
     }
