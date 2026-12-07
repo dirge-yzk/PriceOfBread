@@ -18,6 +18,7 @@ import sys, os, collections
 
 JOIN = {'ally', 'suzerain', 'calltoarms'}
 GATE = 140.0
+CAP = 199.0   # 緊張の上限 200 に当たった組（(1697) 反証役の中 1・記録）
 
 
 def read_tsv(p):
@@ -75,6 +76,47 @@ def count(d, sb, n):
             if w is not None and w[2]: R['T5_mainGG'] += 1
         _, wb = read_tsv(os.path.join(d, f'warband_s{sd}.tsv'))
         for r in wb: R['T5_submits'] += int(r['submits'])
+        # T6（反証役の中 1）上限 199 以上の組で〈緊張−Threat〉140 未満＝挑発しても門が開かない組・続く四半期の長さ
+        capq = collections.defaultdict(list)
+        for (q, pr), (t, th, _) in why.items():
+            if t >= CAP:
+                R['T6_cap'] += 1
+                if t - th < GATE: R['T6_capLock'] += 1; capq[pr].append(q)
+        for qs in capq.values():
+            qs.sort(); run = 1
+            for i in range(1, len(qs) + 1):
+                if i < len(qs) and qs[i] == qs[i - 1] + 1: run += 1; continue
+                R['T6_runs'] += 1; R['T6_runQ'] += run
+                if run >= 4: R['T6_run4'] += 1
+                if run >= 8: R['T6_run8'] += 1
+                R['T6_runMax'] = max(R['T6_runMax'], run); run = 1
+        # T7（反証役の低 1）首位の国（score の順位 1）を相手にした main・首位の入れ替わり
+        hs, sc = read_tsv(os.path.join(d, f'score_s{sd}.tsv'))
+        if hs is None: R['T7_noTab'] += 1
+        top = {}
+        for r in sc:   # score は書く四半期が飛ぶ（1 年に 1 回）＝書いた四半期の並びで読む
+            if r['rankShare'] == '1': top[int(r['quarter'])] = r['nation']
+        tq_sorted = sorted(top)
+        R['T7_topChanges'] += sum(1 for a, b in zip(tq_sorted, tq_sorted[1:]) if top[a] != top[b])
+        for r in wars:
+            if r['entryCode'] != 'main': continue
+            prev = [q for q in tq_sorted if q <= int(r['q']) - 1]
+            tq = top[prev[-1]] if prev else None
+            if tq is not None and tq in (r['sideA'], r['sideB']): R['T7_mainTop'] += 1
+        # T8（反証役の中 2）兵の数の和（全ての国）の四半期の平均と、軍事費の政策の段（MilitarySpending）の GDP 重みの平均
+        _, na = read_tsv(os.path.join(d, f'nation_s{sd}.tsv'))
+        qs8 = set()
+        for r in na:
+            s, g, m = fnum(r['soldierK']), fnum(r['nominalGdpPerYear']), fnum(r['militarySpendingEndShare'])
+            qs8.add(r['quarter'])
+            if s == s: R['T8_soldierK'] += s
+            if g == g and m == m and g > 0: R['T8_milG'] += m * g; R['T8_G'] += g
+        R['T8_q'] += len(qs8)
+        # T9（反証役の中 2）幕府の終わり（crownpc の shogunateEndFlag）の件数と年の和
+        hc, cp = read_tsv(os.path.join(d, f'crownpc_s{sd}.tsv'))
+        if hc is None: R['T9_noTab'] += 1
+        for r in cp:
+            if r.get('shogunateEndFlag') == '1': R['T9_n'] += 1; R['T9_year'] += int(r['year'])
     return R
 
 
@@ -93,6 +135,11 @@ def show(name, R, n):
     codes = sorted(k[2:] for k in R if k.startswith('E_') and k != 'E_rows')
     print(f'T5 戦争の行 {pw("E_rows")}・' + '・'.join(f'{c} {R["E_" + c]}' for c in codes))
     print(f'   列強どうしの main {pw("T5_mainGG")}・屈服 {pw("T5_submits")}')
+    print(f'T6 上限 199 以上の組×四半期 {pw("T6_cap")}・〈緊張−Threat〉140 未満 {pw("T6_capLock")}・続く長さ：区間 {R["T6_runs"]}・平均 {(R["T6_runQ"] / R["T6_runs"] if R["T6_runs"] else 0):.2f} 四半期・4 以上 {R["T6_run4"]}・8 以上 {R["T6_run8"]}・最長 {R["T6_runMax"]}')
+    print(f'T7 首位の国を相手にした main {pw("T7_mainTop")}・首位の入れ替わり {pw("T7_topChanges")}・score の表が無い種 {R["T7_noTab"]}')
+    sq = R['T8_soldierK'] / R['T8_q'] if R['T8_q'] else 0
+    print(f'T8 兵の数の和（千人・全ての国・四半期の平均）{sq:.1f}・軍事費の政策の段の GDP 重みの平均 {(R["T8_milG"] / R["T8_G"] if R["T8_G"] else 0):.4f}')
+    print(f'T9 幕府の終わり {R["T9_n"]} 件・平均の年 {(R["T9_year"] / R["T9_n"] if R["T9_n"] else 0):.1f}・crownpc の表が無い種 {R["T9_noTab"]}')
 
 
 def main():
@@ -103,7 +150,8 @@ def main():
         Ra = count(arm, sb, n); show(f'腕 {arm}', Ra, n)
         def r(k): return f'{Ra[k] / Rb[k]:.3f}' if Rb[k] else '-'
         print(f'== 腕÷基線：main {r("E_main")}・群の行の Threat 頼み {r("T4g_threat")}・戦争の行 {r("E_rows")}・ally {r("E_ally")}・suzerain {r("E_suzerain")}・'
-              f'列強どうしの main {r("T5_mainGG")}・屈服 {r("T5_submits")}・gateOpenMonths {r("T2_gate")}・monthsGe140 {r("T2_ge140")}')
+              f'列強どうしの main {r("T5_mainGG")}・屈服 {r("T5_submits")}・gateOpenMonths {r("T2_gate")}・monthsGe140 {r("T2_ge140")}・'
+              f'上限で開かない組 {r("T6_capLock")}・首位を相手の main {r("T7_mainTop")}・兵の数 {r("T8_soldierK")}')
 
 
 if __name__ == '__main__':
