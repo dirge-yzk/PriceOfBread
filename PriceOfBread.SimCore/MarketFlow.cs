@@ -67,12 +67,12 @@ public static class MarketFlow
             m.TargetStock = coef.TargetStockByDemand > 0 ? coef.TargetStockBuffer * totalDemand : System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand);   // (1510) 旗 TargetStockByDemand：1＝目標＝需要×覆う月数（床を外す）・0＝旧
             double gap = (m.TargetStock - m.Stock) / (m.TargetStock + m.Stock + Eps);
             double flowIn = m.LastProduced + m.LastImport;
-            double stockSide = (coef.PriceSupplyImportOnce > 0 ? m.LastProduced : flowIn) + m.Stock;   // (1479) c160im 着いた輸入は Stock に入っている＝旗 1 の min の側は産出＋備蓄（輸入を 1 度だけ）
-            if (coef.PriceDemandExportOnce > 0) stockSide += m.LastExport;   // (1576) c178im 出た輸出は需要の側（demandRaw）で数える＝備蓄の項は清算で引かれる前へ戻す（輸出を 1 度だけ）
+            double stockSide = m.LastProduced + m.Stock;   // (1479) c160im 着いた輸入は Stock に入っている＝min の側は産出＋備蓄（輸入を 1 度だけ）
+            stockSide += m.LastExport;   // (1576) c178im 出た輸出は需要の側（demandRaw）で数える＝備蓄の項は清算で引かれる前へ戻す（輸出を 1 度だけ）
             double capD = totalDemand;
-            if (coef.PriceSupplyCapWithExport > 0 && good.Tier != GoodTier.Service) capD += m.LastExport;   // (1592) c181im 上限は需要の側（財の枝の demandRaw＝D＋X）と同じ量・役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
+            if (good.Tier != GoodTier.Service) capD += m.LastExport;   // (1592) c181im 上限は需要の側（財の枝の demandRaw＝D＋X）と同じ量・役務は需要の側が D＝上限も D（役務は NonTradeable で清算が飛ばす＝LastExport は立たない）
             double supply = System.Math.Max(flowIn, System.Math.Min(stockSide, capD));
-            if (insOn && monthStart) Instruments.ImcapCount(region, good, coef);   // (1592) c181im 計器 imcap_s（旧と新の供給を計器が自分で数える）
+            if (insOn && monthStart) Instruments.ImcapCount(region, good);   // (1592) c181im 計器 imcap_s（旧と新の供給を計器が自分で数える）
 
             double pl = region.PriceLevel;
             if (good.Tier == GoodTier.Service)

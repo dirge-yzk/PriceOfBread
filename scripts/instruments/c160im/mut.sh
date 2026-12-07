@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1690) c204fj 注：旗 PriceSupplyImportOnce・PriceDemandExportOnce・PriceSupplyCapWithExport は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1479) c160im 突然変異の台本：使い捨ての木 <木> で μ1〜μ5 を 1 本ずつ当て、PriceSupplyImportOnceImTests の各試験の合否を <出力>/mu?.txt へ書く（trx も残す）。
 # bash mut.sh <木> <出力フォルダ> <artifacts>
 set -u

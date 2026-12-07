@@ -22,9 +22,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double PriceCeilFactor = 100.0;    // 暴騰の天井（安全網）
     public double SoftBandSharpness = 8.0;    // 価格安全網(SoftBand)の対数空間飽和の鋭さ（→∞でハードクランプ。旧 MarketFlow関数内 const 8.0 を係数化＝sweep対象）
     public double TargetStockBuffer = 1.0;   // 在庫目標 ＝ 総需要 × これ（≒保有したい在庫＝数期分の需要）
-    public double PriceSupplyImportOnce = 1.0;   // (1576) c178im 2026-12-03 に 1（3 回の規則の 2 回目の木・(1494) c163im の載せ直し）。(1479) c160im 値の式の供給（MarketFlow.StepDay）で着いた輸入を 1 度だけ数える：1＝max(産出＋輸入, min(産出＋備蓄, 需要))・0＝max(産出＋輸入, min(産出＋輸入＋備蓄, 需要))（備蓄は着荷を含む＝輸入を 2 度）。番人 PriceSupplyImportOnceImTests
-    public double PriceDemandExportOnce = 1.0;   // (1576) c178im 2026-12-03 に 1（同じ木）。値の式（MarketFlow.StepDay）で出た輸出を 1 度だけ数える：1＝min の備蓄の項に LastExport を戻す（輸出は需要の側 demandRaw の 1 度だけ）・0＝備蓄は清算で引かれた後（需要の側と備蓄の項の 2 度）。番人 PriceSupplyImportOnceImTests T10〜T12
-    public double PriceSupplyCapWithExport = 1.0;   // (1592) c181im 2026-12-04 に 1（im の 3 回目＝最後の木）。値の式（MarketFlow.StepDay）の供給の min の上限：1＝需要の側と同じ D＋LastExport（財の枝だけ・役務は D）・0＝D（輸出を備蓄の項へ戻しても上限で切られる）。番人 TradeClearingTests・PriceSupplyImportOnceImTests T13・T14
     // === テーマH（産業組織・固定資本・住宅）===
     public double InventoryAdjustGain = 0.1;     // メッツラー在庫循環＝在庫についての期待
     public double DesiredInventoryCover = 1.0;   // 望ましい在庫＝これ×LastDemand（TargetStockBufferと一致＝定常でギャップ0）

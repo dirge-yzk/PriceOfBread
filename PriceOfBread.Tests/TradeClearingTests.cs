@@ -56,11 +56,10 @@ public class TradeClearingTests
 
     /// <summary>(1592) c181im 旗 <see cref="Coefficients.PriceSupplyCapWithExport"/> の盤面：英の 1 州の役務と労働でない全ての財に同じ需給を置く。
     /// <paramref name="stock"/>＝清算の後の備蓄（輸出 <paramref name="export"/> は既に引かれた後）。<paramref name="noGap"/>＝在庫の項の速さ 0（gap は清算の後の備蓄を読む＝供給の項だけを比べる）。</summary>
-    private static Simulation ExportBoard(double produced, double demand, double stock, double export, double cap, bool noGap)
+    private static Simulation ExportBoard(double produced, double demand, double stock, double export, bool noGap)
     {
         var s = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         s.Run(2);
-        s.World.Coef.PriceSupplyCapWithExport = cap;
         if (noGap) s.World.Coef.PriceAdjustSpeed = 0;
         var r = s.World.Region;
         foreach (var good in r.EnsureLiveGoods())
@@ -97,10 +96,8 @@ public class TradeClearingTests
     {
         foreach (var (nm, sa, sb, noGap) in new[] { ("a1", 0.0, 0.0, false), ("a2", 0.0, 1000.0, true) })
         {
-            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 10, sa, 1000, 1, noGap), ExportBoard(10, 10, sb, 0, 1, noGap)))
-                Assert.True(System.Math.Abs(pa / pb - 1) <= 1e-9, $"{nm} 旗 1：輸出のある世界の値段 {pa:R} が無い世界 {pb:R} と違う gi={gi}");
-            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 10, sa, 1000, 0, noGap), ExportBoard(10, 10, sb, 0, 0, noGap)))
-                Assert.True(pa > pb * (1 + 1e-3), $"{nm} 対照：旗 0（上限 D）で輸出のある世界の値段 {pa:R} が無い世界 {pb:R} より高くない gi={gi}（試験の前提が崩れた）");
+            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 10, sa, 1000, noGap), ExportBoard(10, 10, sb, 0, noGap)))
+                Assert.True(System.Math.Abs(pa / pb - 1) <= 1e-9, $"{nm} 輸出のある世界の値段 {pa:R} が無い世界 {pb:R} と違う gi={gi}");
         }
     }
 
@@ -109,9 +106,8 @@ public class TradeClearingTests
     [Fact]
     public void 輸出は値段の法の需要の側に映る_配れる量が足りなければ輸出のある世界の値段が高い()
     {
-        foreach (double cap in new[] { 1.0, 0.0 })
-            foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 100, 10, 30, cap, true), ExportBoard(10, 100, 40, 0, cap, true)))
-                Assert.True(pa > pb * (1 + 1e-6), $"旗 {cap}：輸出のある世界の値段 {pa:R} が無い世界 {pb:R} より高くない gi={gi}");
+        foreach (var (gi, pa, pb) in StepPair(ExportBoard(10, 100, 10, 30, true), ExportBoard(10, 100, 40, 0, true)))
+            Assert.True(pa > pb * (1 + 1e-6), $"輸出のある世界の値段 {pa:R} が無い世界 {pb:R} より高くない gi={gi}");
     }
 
     [Fact]

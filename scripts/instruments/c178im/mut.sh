@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1690) c204fj 注：旗 PriceSupplyImportOnce・PriceDemandExportOnce・PriceSupplyCapWithExport は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1576) c178im 突然変異の台本（scripts/instruments/c160im/mut.sh の形・μ1〜μ5 を今の式の字へ・⑨ の μ6〜μ8 を足した）。
 #   使い捨ての木 <木> で 1 本ずつ当て、PriceSupplyImportOnceImTests の各試験の合否を <出力>/mu?.txt へ書く（trx も残す）。
 #   bash mut.sh <木> <出力フォルダ> <artifacts> [名...]（名を渡せばその突然変異だけ・無ければ全て＋突然変異なし）

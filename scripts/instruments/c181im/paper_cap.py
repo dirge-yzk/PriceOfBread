@@ -1,3 +1,4 @@
+# (1690) c204fj 注：旗 PriceSupplyImportOnce・PriceDemandExportOnce・PriceSupplyCapWithExport は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1592) c181im 紙：値の式（MarketFlow.StepDay）の供給の上限を需要 D から D＋X（需要の側 demandRaw と同じ量）へ移すと、どの行の供給が変わるか。
 #   使い方: python -X utf8 -I paper_cap.py <ins（sellr_s<種>.tsv がある所）> [--seeds 1-10] [--name 名]
 #   読む表: sellr（州×財×年末の四半期・lastDemand・prevExportAll・prevImportAll・lastProduced・stock・price）。エンジンの関数は呼ばない。

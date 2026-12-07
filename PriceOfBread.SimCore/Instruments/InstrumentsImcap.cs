@@ -17,15 +17,15 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, ImcapSink> ImcapSinks = new();
 
     /// <summary>MarketFlow.StepDay の供給の行の直後（月の初めの回・計器が On の時だけ）：1 市場を数える。</summary>
-    internal static void ImcapCount(Region region, Good good, Coefficients coef)
+    internal static void ImcapCount(Region region, Good good)
     {
         if (!Tg.Imcap) return;
         if (good.Tier == GoodTier.Service) return;
         var mk = region.Markets[good.Id];
         double p = mk.LastProduced, imp = mk.LastImport, s = mk.Stock, d = mk.LastDemand, x = mk.LastExport;
         double fin = p + imp;
-        double side = (coef.PriceSupplyImportOnce > 0 ? p : fin) + s;
-        if (coef.PriceDemandExportOnce > 0) side += x;
+        double side = p + s;
+        side += x;
         double oldS = System.Math.Max(fin, System.Math.Min(side, d));
         double newS = System.Math.Max(fin, System.Math.Min(side, d + x));
         if (!ReferenceEquals(_imcapR, region) || _imcapA is null) { _imcapA = ImcapAccs.GetValue(region, _ => new ImcapAcc()); _imcapR = region; }
@@ -61,7 +61,7 @@ public static partial class Instruments
             sk ??= ImcapSinks.GetValue(sim, _ => new ImcapSink());
             sk.W ??= Open("imcap", seed);
             if (!sk.Header) { sk.W.WriteLine(ImcapHeaderText); sk.Header = true; }
-            sk.W.WriteLine(string.Join('\t', q.ToString(ci), w.Year.ToString(ci), NameOf(w), F(w.Coef.PriceSupplyCapWithExport),
+            sk.W.WriteLine(string.Join('\t', q.ToString(ci), w.Year.ToString(ci), NameOf(w), F(1.0),
                 t.Rows.ToString(ci), t.RowsX.ToString(ci), t.RowsDiff.ToString(ci), F(t.SumOld), F(t.SumNew), F(t.SumD), F(t.SumX), F(t.ValOld), F(t.ValNew)));
         }
     }

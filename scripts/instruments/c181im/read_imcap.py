@@ -1,3 +1,4 @@
+# (1690) c204fj 注：旗 PriceSupplyImportOnce・PriceDemandExportOnce・PriceSupplyCapWithExport は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1592) c181im 計器 imcap_s の読み手（記録だけ・採否に使わない）：国×四半期の行を種と時代ごとに足す。
 #   使い方: python -X utf8 -I read_imcap.py <ins（imcap_s<種>.tsv がある所）> [--seeds 1-10] [--name 名]
 #   列: quarter year nation flag rows rowsX rowsDiff sumOld sumNew sumD sumX valOld valNew（InstrumentsImcap.cs の ImcapHeaderText）。
