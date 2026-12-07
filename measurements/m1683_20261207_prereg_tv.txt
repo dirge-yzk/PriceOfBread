@@ -44,3 +44,5 @@ m1683 事前登録 tv（波202・(1683) 恒等・枝 c202tv・出発 1b1e5ec00�
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
 
 他の線との重なり：uw（Formations/Diplomacy/World.cs の統一の宣戦）・fk（Coefficients・EconomyStep ほか）のファイルと重ならない（tv の持ち物は PlayHarness.cs・PlayFacts.cs・PlayText.cs・PlayTextTests.cs だけ）。
+
+[追記 2026-12-07・フルスイートの後] 区分：★(743) の許可表の写し（番人を写しただけ）。RetiredNameRosterTests の廃止名 WarExhaustion の許可表に PlayText.cs 1 行を足した（予言 ㉑：PlayText.cs の WarExhaustion 1 行＝ActiveWarLine の自国・相手の 1 本の補間。Assert の文と閾値は変えない）。フルスイート 3654＋FullLength 7 の中で赤はこの 1 本だけ。旧の盤面に番人を固定する形ではない（読む名は盤面の欄 Power.WarExhaustion で、Diplomacy が今も書く）。
