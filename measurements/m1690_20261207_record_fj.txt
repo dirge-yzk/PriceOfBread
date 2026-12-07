@@ -1,0 +1,26 @@
+(1690) c204fj 記録（恒等・期限を過ぎた旗の焼き込みの束 5・7 本）。基準 m1688。実装者 Sonnet 5.5。
+作ったフォルダ：D:/PoB_work/wt_c204fj（worktree）・D:/PoB_work/c204fj_work（suite・mt・mt_art・grep1.txt ほか）・D:/PoB_work/c204fj_art（隔離ビルド）。
+
+[焼いた旗 7 本]（定義と旗 0 の道を消し、旗 1 の式の字を残した）
+ PriceSupplyImportOnce・PriceDemandExportOnce・PriceSupplyCapWithExport（1 コミット＝同じ試験の持ち主 PriceSupplyImportOnceImTests を共有）／TargetStockByDemand／DepositInitFromCapacity／EquipFillPeaceNeed・ConscriptTargetByEnvelope（1 コミット＝Coefficients.p08 と flag_life.tsv を共有）。名簿 DeletedFj1690（許可表 0 行）。台帳の錨 5 本を外し、全行の行番号を取り直した（ledger_gate 通る）。
+ 使われなくなった引数も消した：InstrumentsImcap.ImcapCount の coef・Military.WarSeat の c（呼び手は SimCore の 3 か所だけ）。
+ 旗の値の列は定数 1：imcap の flag 列（F(1.0)）・conscripttgt の最後の列（"1"）・equipden の peaceNeedFlag 列（"1"）。旧の規則を写す列は残した（imcap の oldS・equipden の wantOld/fOld・conscripttgt の oldT）。BuyShadow:76 は旧の列でなくエンジンの写しだったので旗 1 の式だけにした。
+ 浮動小数の式は旗 1 の枝の字のまま（入れ替えた小数の式 0 本）。[CallerLineNumber] の鍵は MarketFlow・EconomyStep・Simulation・Military・計器 4 本で行が動く（腕 Z の既知の揺れ）。
+ 古い突然変異の台本 14 本の頭に注を足した（字は変えていない）。
+
+[試験の書き換え]（旗 0 の腕・対照の Assert を消し、旗 1 の側の Assert は字のまま）
+ PriceSupplyImportOnceImTests：Make・Run・Saw の旗の引数を外す／T6（旗 0 の固定値）・T7（旗 0 と 1 の比べ）を消す／T1・T2・T5・T10・T11・T12・T13・T14 の旗 0 の腕と対照を消す／T8 の旗 0 との比べを〈有限で正〉へ（弱めた＝旗 0 が無いため）／B3Flag0After3 だけ残す。
+ TradeClearingTests：ExportBoard の cap の引数・旗 0 の対照 1 本とループ 1 つ。InstrumentsImcapTests：旗の代入行を消した。TargetStockByDemandTests：旗の引数を外した。DepositInitFromCapacityTests：旗 0 の試験 1 本を消し、〈旗 1 と旗 0 が同じ〉の試験は 1 つの盤面で期待の式に当てる形へ。
+ EquipFillPeaceNeedTests：T1z・T3（旗 0 の記録と旗 0 との一致）を消し、T4 は旗 0 の世界との比べを〈旧の分母の充足＜新の充足〉と列の一致へ（旧の分母の数値を旧のエンジンと照らす Assert は旗 0 が無く落ちた）。
+ ConscriptTargetByEnvelopeTests：War の旗の引数を外す／T2 の旗 0 との一致を消し〈席を超えて取る〉だけ残す／T4（旗 0 と 1 の一致）は〈平時の席を超えない〉の絶対の Assert へ置き換え（調べた州の件数の下限を足した）。
+ ★(826) ② の型の赤は無し（試験は全て緑）。
+
+[試験]
+ フルスイート 1 回（split_suite.sh・SKIPINS=1・木 05c7fc7e0）：Tests 3404（赤 0・スキップ 1）・Tests.Ui 244・和 3648（list-tests と一致・欠け 0）・FullLength 7 本（赤 0）・savetest OK・leakhunt 完走。壁 H1 337・H2 307・I1 347・I2 369・R 817 秒。
+ 試験の本数：3653→3648＝−5（T6・T7・旗 0 の鉱脈 1・T1z・T3）。事前登録の予言は −2 だったが、旗 0 だけの試験を数え間違えた（予言の外れ・腕 Z の --tests-delta は −5 と宣言する）。
+ その後に足したのは scripts/instruments/c204fj/mut_fj.py（SimCore・Tests は 0 行）。RetiredNameRosterTests＝名簿 +1・許可表 0 行（予言どおり）。WriterRatchetTests・DormantIdentityTests は 0 行。flag_life.tsv −7 行。
+[突然変異]：measurements/m1690_20261207_mut_fj.txt。12 本とも赤（予言どおり）。違いは 2 つ：mu3a は T10・T13 が赤（予言は T10・T12＝T12 は供給が同じ盤面で緑）／mu3b は T13 と TradeClearingTests の 1 本。mu1・mu2a〜c・mu3c〜h も赤。
+[.cost] 0 秒の予言（計算の字は同じ）。--cost-allow なし。
+[腕 Z の宣言（そのまま）] 段 2・全表・素の 5 種・計器つき 10 種が m1688 と名乗り行を除いて全行一致。--cost-allow なし・--added-tables なし・--grown-ok なし・--tests-delta -5。
+[外した旗] なし（7 本とも焼いた）。控えの TreatyPortHomeOnly・SummonByInterestShare は使わなかった。
+[運用] 待ちは waitmark（印は trx_sum.txt・mut.done）。覗いた回数 0・前面の待ち 11 回・hook に止められた回数 0。ビルドの警告 69（基準と同じ数かは未確認）。

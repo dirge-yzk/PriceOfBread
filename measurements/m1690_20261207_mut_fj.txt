@@ -1,0 +1,39 @@
+(1690) c204fj 突然変異の結果（木＝f937cafe519e2d7fd31ffcf70e4d7dc1d894a6e2・scripts/instruments/c204fj/mut_fj.py）
+mu1 名を 1 つ SimCore へ書き戻す（予言＝赤）［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+mu2a 移した番人の期待 供給 140 を 100 へ（予言＝赤）［PriceSupplyImportOnceImTests］ 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T13_供給の上限は需要と輸出の和 [1 ms]
+mu2b 移した番人の期待の式を壊す（予言＝赤）［EquipFillPeaceNeedTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.EquipFillPeaceNeedTests.旗1では戦時に兵を5倍に徴募してもMilitaryが徴募の前を下回らない [1 s]
+mu2c 移した番人の期待を 1.5 倍（予言＝赤）［ConscriptTargetByEnvelopeTests］ 失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ConscriptTargetByEnvelopeTests.I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ [95 ms]
+mu3a 備蓄の項の LastExport の足しを外す（予言＝赤）［PriceSupplyImportOnceImTests］ 失敗!   -失敗:     2、合格:    10、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T10_輸出の窓の州は輸出の前の備蓄で止まる [2 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T13_供給の上限は需要と輸出の和 [< 1 ms]
+mu3b 供給の上限の LastExport の足しを外す（予言＝赤）［PriceSupplyImportOnceImTests|FullyQualifiedName~TradeClearingTests］ 失敗!   -失敗:     2、合格:    28、スキップ:     0、合計:    30、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T13_供給の上限は需要と輸出の和 [1 ms]
+  失敗 PriceOfBread.Tests.TradeClearingTests.輸出の上限_配れる量が需要と輸出を覆えば輸出の有無で値段は同じ [58 ms]
+mu3c 器の min を外す（予言＝赤）［ConscriptTargetByEnvelopeTests］ 失敗!   -失敗:     5、合格:     4、スキップ:     0、合計:     9、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ConscriptTargetByEnvelopeTests.T1_器が小さい国は戦時でも器を超えて兵を取らない [1 s]
+  失敗 PriceOfBread.Tests.ConscriptTargetByEnvelopeTests.T3_州の席も同じ口で器から決まり器を超える州から兵が動く [213 ms]
+  失敗 PriceOfBread.Tests.ConscriptTargetByEnvelopeTests.T6_器が小さい国は総動員でも器を超えない(law: Selective) [86 ms]
+  失敗 PriceOfBread.Tests.ConscriptTargetByEnvelopeTests.T6_器が小さい国は総動員でも器を超えない(law: Universal) [88 ms]
+  失敗 PriceOfBread.Tests.ConscriptTargetByEnvelopeTests.T5_器は戦時の借入の段を含む [82 ms]
+mu3d 平時の必要を戦時の必要へ（予言＝赤）［EquipFillPeaceNeedTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.EquipFillPeaceNeedTests.旗1では戦時に兵を5倍に徴募してもMilitaryが徴募の前を下回らない [1 s]
+mu3e 鉱脈の初めの量を産出へ（予言＝赤）［DepositInitFromCapacityTests］ 失敗!   -失敗:     2、合格:     1、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する [1 s]
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.旗1で目標が0なら初めの量は0のまま次の月に捕捉し品位は1のまま [16 ms]
+mu3f 在庫の目標に床を戻す（予言＝赤）［TargetStockByDemandTests］ 失敗!   -失敗:     5、合格:     0、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.TargetStockByDemandTests.T2_1回の清算の輸入は需要に比例する [1 s]
+  失敗 PriceOfBread.Tests.TargetStockByDemandTests.T1_在庫の目標は需要に比例する [21 ms]
+  失敗 PriceOfBread.Tests.TargetStockByDemandTests.T3_望ましい在庫は目標と同じ値 [8 ms]
+  失敗 PriceOfBread.Tests.TargetStockByDemandTests.T5_小さい需要で在庫が過剰なら値は下がる [18 ms]
+  失敗 PriceOfBread.Tests.TargetStockByDemandTests.T4_需要0で産出正の行は値が上へ押されない [6 ms]
+mu3g 備蓄の項で輸入を 2 度数える（予言＝赤）［PriceSupplyImportOnceImTests］ 失敗!   -失敗:     4、合格:     8、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T12_再輸出の州は輸入も輸出も1度だけ [1 s]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T2_着いた輸入と同じ量の備蓄は同じ値 [3 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T5_再輸出の州は流れの側で負もNaNも出ない [1 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T1_輸入だけの州は配れる量で止まる [1 ms]
+mu3h 望ましい在庫に床を戻す（予言＝赤）［TargetStockByDemandTests］ 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.TargetStockByDemandTests.T3_望ましい在庫は目標と同じ値 [38 ms]
