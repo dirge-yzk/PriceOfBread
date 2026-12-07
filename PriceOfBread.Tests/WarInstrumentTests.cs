@@ -206,7 +206,7 @@ public class WarInstrumentTests
         var gw = sim.Nations[0].World; var self = gw.SelfPower!;
         var t = d.Powers.First(p => p.Nation is null && p.ColonyList.Count > 0 && d.Suzerain(p) is null);
         Assert.True(gw.ExpansionWill < gw.InvadeWillCost(t), "前提：余剰戦力は足りない（開幕の意欲 0）");
-        Assert.Equal(6, Instruments.WarShadowGate(gw, d, c, self, t));   // 余剰戦力が不足
+        Assert.Equal(7, Instruments.WarShadowGate(gw, d, c, self, t));   // 余剰戦力が不足（(1701) 同盟の門〔5〕を足して 6→7＝番号の写し）
         Assert.True(d.DeclareWar(self, t, c));
         Assert.Equal(4, Instruments.WarShadowGate(gw, d, c, self, t));   // 交戦中が先
         Assert.False(gw.CanInvade(t, out var reason));
@@ -274,7 +274,7 @@ public class WarInstrumentTests
         var h = lines[0].Split('\t');
         int Col(string n) => Array.IndexOf(h, n);
         int rFirst = Col("r_ok"), rLast = Col("r_other");
-        Assert.True(rFirst > 0 && rLast == rFirst + 14);
+        Assert.True(rFirst > 0 && rLast == rFirst + 15);   // (1701) 理由の列に r_ally を足して 14→15（列の数の写し）
         long evalSum = 0, rSum = 0, weak = 0, shSum = 0;
         for (int i = 1; i < lines.Length; i++)
         {

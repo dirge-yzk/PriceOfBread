@@ -1,0 +1,148 @@
+(1701) c207ca 事前登録：侵略の門（World.CanInvade）は、同盟を結んでいる相手を通さない（AI もプレイヤーも同じ門・A060／A062・3 回の規則の 1 回目）
+木 f46416a1e（origin/main・(1700) の合流の後）・枝 c207ca・worktree D:/PoB_work/wt_c207ca・作業フォルダ D:/PoB_work/c207ca_work・試験の隔離ビルド D:/PoB_work/c207ca_art
+書いた者：Claude Opus 5.5（前半の担当）。形は〈入口〉：門の 1 か所に条件 1 つを足す（尾の門ではない）。
+
+[0] 名乗り（指示から外す所を先に）
+ ・挙動の線・新しい旗 1 本（InvadeSparesAlly・既定 1）・この題の 1 回目（3 回の規則の 1 回目）。ORDER〈波207 の席〉①（tp12-3・A060・A062 の〈同盟したばかりの相手を攻めない〉）。入口の作り直しではない。
+ ・指示から外す所：
+   (a) 旗の行は p05_port_insurance.cs の :59（AllianceBreakTension）の隣でなく、ファイルの末（:63 UnificationPeaceAnnex の下）に置く。
+       :59 の隣に置くと docs/機能の台帳.md の錨 p05_port_insurance.cs:62 が 1 行ずれる（c206gt・c205ud の前例と同じ）。
+   (b) 門の条件は CanInvade の〈交戦中〉の行（World.cs:1799）と同じ行に置く＝World.cs の行の数を変えない。
+       この行より後に [CallerLineNumber] の鍵を持つ呼び（移し方の 1 本など 6 か所）と台帳の錨（World.cs:1803〜:1835）がある＝鍵と錨を動かさない（Diplomacy.cs :1085 の前例と同じ作法）。
+   (c) 計器は owns の :12〜:17・:228〜:245 の外にも触れる：InstrumentsWar.cs の WarEntryAcc（欄 1 行）・WarNoteInvade（:97・引数を足す）・WarEval（:272 の後に 1 行）・
+       warentry の見出し（:328〜:333）と行を書く所（:389）・Instruments.cs:919（WarNoteInvade の呼びの引数だけ・行の数は同じ）。
+       理由＝教訓 ①〈同じ盤面で旧と新の規則を両方数える恒等の計器〉を最初から入れる（[3]）。fm の持ち物とは重ならない（[13]）。
+   (d) WarInstrumentTests.cs の 2 行を書き換える（理由と影の門の表の行の写し）：T6 :209 の門の番号 6→7・T8 :277 の理由の列の数 +14→+15（[7]）。
+ ・上書きした作者の裁定：なし。作者 12-08「ver2.0までにそれなりの挙動にできるならその後でよい」は A062（入口の作り直し）の時期の言葉＝この線は作り直しでなく 1 か所の条件。
+
+[1] §0 頭の読み（f46416a1e で grep）
+ 1. 同盟の破棄が侵略の前に起きる道と、同じ月の中の順
+   ・Diplomacy.StepCore の順：… :851 StepDependency → :853 BreakStrainedAlliances（緊張＞AllianceBreakTension 50 の同盟を消す）→ :856 DiplomacyAI（四半期の頭の月だけ）→ :859 TriggerWars …
+     ＝破棄の段は同じ月の DiplomacyAI より前。
+   ・DiplomacyAI（:1710）は国の輪：国 p ごとに〈挑発・宥和〉→〈同盟の締結（:1770〜:1778）〉→〈TryAiSubjugate（:1786・AI だけ）〉の順。
+     ＝同じ月の同じ輪で、p が q と同盟を結んだ直後に q を侵略できた（tp12 新 3：1873 年 AllianceFormed→InvadedSubmitted→…→AllianceBroken 緊張 90 の並びはこの順のとおり）。
+   ・新しい形では：同盟の続く間は門が閉じる。侵略に進むには、先に緊張が 50 を越えて次の月以降の BreakStrainedAlliances で同盟が消える必要がある（その後の四半期の DiplomacyAI で侵略できる）。
+   ・同盟国の Threat は 0（:987 ThreatReach・:3380）＝同盟の組の緊張を押し上げる道は他の理由（挑発・近接・植民地・イデオロギーほか）だけ。
+     挑発（:1747〜:1752）は q が rival（同じ束）で sameRank のときだけ＝列強が弱小国の同盟相手を挑発で押す道は無い。
+   ・プレイヤーには同盟の破棄の動詞が無い（締結もこの 1 経路の自動だけ）。プレイヤーが同盟の相手を攻めたければ、挑発で緊張を上げて破棄を待つ道だけ。動詞は足さない（新しい機能になる）。
+ 2. 条件の置き場所と理由の文
+   ・置き場所：〈交戦中〉の次（関係の門〔自国・弱小国・既に従属・従属関係・交戦中〕の最後・資源の門〔属国の上限・余剰戦力・兵力・船・制海権・糧食〕より前）。
+     画面の理由の文は関係の門を先に出す（同盟の相手には資源が揃っていても〈同盟国〉と出る）。
+   ・理由の文：〈同盟国〉。
+   ・影の門 WarShadowGate に同じ順で写す（番号 5＝ally・後の門は 6〜11 へ繰り下げ）。WarReasons・WarReasonCols・WarShadowGates・WarShadowReasons に〈交戦中〉／atWar の次へ足す。
+   ・warentry_s の列：r_atWar の次に r_ally・sh_atWar の次に sh_ally を足し、行の末に allyInvades・allySubmits・allyOldOk を足す（r_other の添字は 14→15）。
+ 3. 基線の生で数えた（台本 scripts/instruments/c207ca/count_ca.py・出力 measurements/m1701_20261208/paper_M.txt・paper_S11.txt・paper_base_vs_N1.txt）
+   ・組ごとの同盟の状態を読める表は基線の生に無い（warentry・invade・wars・tensionwhy・dep のどれにも無い・rnd_s は国ごとの同盟の数だけ）＝〈同盟の続く相手への subjugate〉の基線の数は〈列なし〉。推測で埋めない。
+     基線の軌道の数は、合流の腕 Z（旗 0 の合わせた木＝基線と全行一致の軌道）の warentry_s の allyInvades・allySubmits で初めて読める。
+   ・M（D:/PoB_work/keep_1700/base_ins 種 1〜10）：侵略 1,163（標的が国 860・屈服 672）・wars_s subjugate 491・warband の屈服 1,150・属国の数（dep_s の最後の行）437。
+     参考（上界でない）：前の四半期の末に攻め手と標的の両方が同盟を 1 つ以上持っていた侵略 560（屈服 238）。同盟の組の数の四半期平均 82.17／世界。
+   ・S11（E:/PoB_work/keep_1700/a11 種 11〜20）：侵略 1,100（国 826・屈服 651）・subjugate 449・屈服 1,486・属国 432。rnd_s と warentry_s は S11 の名簿の外（C4・C5 は 0＝列なし）。
+ 4. 張り付いた緊張を読む所（記録・4 の④）
+   ・挑発 :1747〜:1752：q==rival・sameRank・勝てる・ramp が空・〈戦う理由〉の内訳（Initial・Revanchism ほか 10 本）の和が RivalTensionThreshold 40 超のとき RaiseTension。
+     t+ActionTensionStep が開戦の線 140 未満か、勝ち目＞0.5 かつ WorthFighting のときだけ押す＝上限 200 まで押し続ける道は〈勝ち目がある〉側だけ。
+   ・宥和 :1756：勝てない相手（q の兵＞p の兵×AppeaseMilitaryRatio）で緊張が FriendlyTensionMax 20 超なら EaseTension。
+   ・戦争熱 World.cs:1720：MaxTension(自国)/100 を外的脅威として WarFeverThreat 0.3 倍で足す（上限 200 に張り付いた組があると熱は 2×0.3＝0.6 で固定される）。
+   ・同盟の条件 FriendlyTensionMax 20（p04_trade.cs:89）：緊張 20 未満の同じ束（か覇権への合従）で共通の敵（RivalTensionThreshold 40 超）を持つ組。
+   ・(1700) の T6（上限 199 以上で門の開かない組×四半期 M 171,044・S11 189,096）はこの線では触らない（張り付きの直しは別の線）。
+ 5. 旗 InvadeSparesAlly（double・既定 1）。flag_life.tsv に 1 行（点けた波 207・期限 209）。旗 0 の道（同盟を見ない門）は焼き込みの回まで残す。
+ 6. 周辺の点検（読むだけ・記録）
+   ・参戦 JoinAllies（:1611）：交戦の相手が同盟の相手でない時だけ参戦する（ally == enemy は除く）＝同盟の相手への侵略が拒否されて開戦した時、攻め手の同盟の相手（＝標的）は参戦の候補から外れていた。新しい形ではこの組み合わせ自体が起きない。
+   ・統一の門（Formations.cs:403）は既に同盟の相手を UnificationBlock.Allied で外している＝侵略の門だけが同盟を見ていなかった（前例と揃う）。
+   ・同盟の破棄の件数：知らせ（AllianceBroken）の表は計器の生に無い＝読めない（記録だけ）。属国の数は dep_s の最後の行で読む。覇権の合従（antiHegemonAlly）はランクを問わない＝列強と弱小国の同盟はこの道で結ばれる。
+ 7. 3 回の規則の 1 回目（この題〈同盟の相手を侵略しない〉の 1 回目）。上書きした作者の裁定なし。
+
+[2] 形
+ ・World.CanInvade（World.cs:1799 の行）に：if (Coef.InvadeSparesAlly > 0 && Diplomacy.HasAlliance(SelfPower, target)) { reason = "同盟国"; return false; }
+ ・AI（TryAiSubjugate の CanInvade）・プレイヤー（画面・PlayHarness の !invade）・実行（World.Invade の頭の CanInvade）が同じ門を読む＝対称は自動で保たれる。
+ ・新しい状態・係数・倍率・上限・停戦・クールダウン・期限は 0。同盟の結び方と破棄の線（50）は変えない。抽象の標的（Nation＝null）は同盟を結ばない＝この門は国の弱小国だけに効く。
+
+[3] 計器（旧と新の規則を同じ盤面で数える・旗 0 で共通の列はバイト一致）
+ ・warentry_s（M だけ・S11 の名簿の外）に 5 列：
+   r_ally＝CanInvade の理由が〈同盟国〉の評価（旗 0 では 0）。sh_ally＝弱小国でない標的の影の評価が同盟の門で落ちた数（旗 0 では 0）。
+   allyInvades・allySubmits＝侵略の直後（Instruments.Invaded の中・Subjugate は国の標的を消さない＝同盟の鍵は残る）に攻め手と標的が同盟を結んでいた侵略とその屈服（旗 0 では基線の軌道の数・旗 1 では 0）。
+   allyOldOk＝同盟を結ぶ弱小国の標的のうち、同盟の門を除く全ての門を通った評価（影の門の skipAlly＝旧の規則なら通った数・旗 0 と 1 で同じ定義）。
+ ・計器はエンジンの CanInvade を呼ばない（影の門は計器の写し・同盟は Diplomacy.HasAlliance の状態を読むだけ）。乱数を引かない・状態を書かない（T7 の形）。
+
+[4] 門（単体の機構の試験・PriceOfBread.Tests/InvadeSparesAllyTests.cs・Fact 7 本＝--tests-delta +7・盤面は英・仏・スウェーデン〔実在の弱小国〕を試験の中で置く）
+ A1 同盟を結んでいる弱小国には門が閉じ、理由は〈同盟国〉・Invade は何も動かさない（余剰戦力・交戦・従属）。旗 0 では同じ盤面で開く。
+ A2 同盟の無い弱小国は今のまま開く。第三国（仏）とスウェーデンの同盟は英の門に関わらず、仏の門だけが閉じる。
+ A3 プレイヤーの国と AI の国が同じ答え（どちらも〈同盟国〉）・役を入れ替えても同じ。
+ A4 AI の標的選び（TryAiSubjugate を反射で 1 回）：同盟が無ければスウェーデンを選ぶ（前提）・同盟があればスウェーデンを飛ばして同盟の無い次の候補（抽象の標的）を選ぶ・旗 0 なら同盟があってもスウェーデンを選ぶ。
+ A5 影の門 WarShadowGate が同じ盤面で CanInvade と同じ番号と名（5＝ally・〈同盟国〉）・理由の列の名も ally・skipAlly で 0・旗 0 で 0。
+ A6 旗の既定は 1。
+ A7 計器：旗 1 で同盟の標的を 1 回評価＝r_ally 1・allyOldOk 1・allyInvades 0。旗 0 で同盟の標的を 1 回侵略＝r_ally 0・allyInvades 1・allySubmits は屈服なら 1。
+ ・突然変異（使い捨ての木 D:/PoB_work/c207ca_work/mut_tree〔旗の既定 1 のコミット〕・台本 scripts/instruments/c207ca/mut.py・--filter InvadeSparesAllyTests|WarInstrumentTests|FlagLifeTableTests）
+   予言の表（赤になるはずの門・㉚）：
+     μ0 旗の既定を 0                                       → A6 が赤（他は旗を試験が置く＝緑）
+     μ1 条件を外す（World.cs の同盟の if を消す）          → A1・A2・A3・A4・A5・A7 が赤（A6 は緑）
+     μ2 AI だけに掛ける（!SelfPower.IsPlayer を足す）      → A3 が赤（プレイヤーの国が通る）
+     μ3 HasAlliance を Suzerain の比べにすり替える          → A1・A3・A4・A5・A7 が赤
+     μ4 影の門だけ写さない（WarShadowGate の同盟の行を消す）→ A5 が赤
+     μ5 理由の文を変える（World.cs だけ〈同盟中〉へ）       → A1・A3・A5・A7 が赤
+   全ての突然変異で少なくとも 1 本が赤になること。緑のままの突然変異があれば同じ線で機構の試験を足す（★(790)）。表と生は measurements/m1701_20261208_mut_ca.txt と measurements/m1701_20261208/mut/。
+ ・旗 0（何もしない実装）で門が落ちることの紙の確かめ：A1 の後半・A4 の 3 つ目・A5 の末は旗 0 の盤面で旧の答え（開く・スウェーデンを選ぶ・0）を Assert する＝旗 0 の門は A1 の前半・A4 の 2 つ目・A5 の前半・A7 の前半で赤（μ1 と同じ形）。
+
+[5] 紙の台本（基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）
+ ・呼び方：python -X utf8 -I scripts/instruments/c207ca/count_ca.py <基線の生> <腕の生 または -> <種の起点 1|11> [種の数=10]
+   合流の読み手（read_m1700.sh の写し）の末の行：python -X utf8 -I $S/c207ca/count_ca.py "$BASE" "$INS" $SB > "$OUT/count_ca.txt"
+ ・今の盤面（D:/PoB_work/keep_1700/base_ins）の出力は [1]-3 のとおり（measurements/m1701_20261208/paper_M.txt）。C2・C3 は〈列なし〉。
+ ・〈基線と N1〉の組（記録・1 組・1 点・門の数をこれで決めない）：基線 keep_1700/base_ins と N1 E:/PoB_work/keep_1696/n1 の侵略 1,163→1,002（0.862 倍）・subjugate 491→376・屈服 1,150→11,017（N1 は旧の基線の軌道）。
+   この線の門は世界の数に置かない＝効きが無くても世界の数の門が赤になる形は無い（世界の数は全て記録）。
+
+[6] 予言（合流の M と S11 で読む・記録だけ＝採否に使わない・同じ数え方の 2 本＝count_ca.py と c202uw/warcount.py・c206gt/gtread.py で書く）
+ 狙い（〈機構が狙いどおり働いたか〉の観測量・M の warentry_s）：
+   P1 M の allyInvades＝0・allySubmits＝0（旗 1 の門が閉じる＝0 でなければ門の漏れ＝記録の先頭に書き、採らない）。
+   P2 M の allyOldOk ≧ 10（10 世界で 1 世界あたり 1 回以上、同盟の相手が〈同盟の門の他は全て通る〉評価になる＝門が実際に効く場がある）。予言の点 300（幅 30〜3,000）。
+      10 未満なら〈場がほとんど無い＝効きが雑音の内〉と名乗る（止める線ではない・採るかは合流の M と S11）。
+   P3 合流の腕 Z（旗 0）の allyInvades（基線の軌道の同盟の相手への侵略）：点 40（幅 5〜200）・allySubmits は点 25。
+ 変わる生の表（M・旗 1・基線 m1700 との比）：
+   invade_s の行 1,163→ 1,100〜1,200（同盟の相手の代わりに次の候補を選ぶ＝数はほぼ保つ）・標的が国 860→ 800〜880・屈服 672→ 620〜690。
+   wars_s の subjugate 491→ 460〜520（M）・449→ 420〜480（S11）。warband の屈服 1,150→ 1,050〜1,250。属国の数 437→ 400〜445。
+   戦争の 4 つの数（warcount）：戦争の行 3,220→ 3,050〜3,400・main 599→ 560〜640・declare 243→ 220〜270・ally（参戦）1,246→ 1,150〜1,350。
+   上限 200 に張り付く組（gtread の T6）171,044→ 0.9〜1.1 倍（この線は緊張の式に触らない）。
+   rnd_s の同盟の組の数の四半期平均 82.17→ 82〜86（屈服させた同盟の相手との破棄〔緊張 90〕が減る分だけ増える）。
+   warentry_s の新しい列は M だけ（S11 の名簿の外）。
+ ・止める線を予言する物は無い（門 1 か所の条件・新しい状態 0）。
+
+[7] ソースを走査する番人の点検（㉘）と変わる件数（㉑）・旧の規則を固定する番人（㉜）
+ ・㉘ の束（filters.sh の FIXED28_CLASSES）の grep：HasAlliance・InvadeSparesAlly・InstrumentsWar・WarReasons は束のどれにも無い。
+   工業化度の読み手の許可表：この線は工業化度を読まない。new MoneyStock( の件数：World.cs 5・InstrumentsWar.cs 0・Instruments.cs は変えない。
+   route_anchors.tsv の World.cs の鍵 3 行は文の鍵（行の番号でない）＝触らない行。WriterRatchetTests の宣言の表：InstrumentsWar・CanInvade の行は無い。
+ ・㉑ 変わる件数：ソースを走査する件数の番人は 0 本変わる。★(749) の計算量の宣言の表（1 種 40 四半期の実測）は旗 1 で軌道が動く（種 1 は 1794 年より前に国の標的への侵略 36 件）＝
+   帯を越えた行だけ後半の担当が取り直す（予言：0〜3 行・(1697) の前例は 3 行）。
+ ・㉜ 旧の規則（同盟の相手を侵略できる）を固定する試験：CanInvade・Invade を呼ぶ試験（DiplomacyPendingTests・ExpeditionQuinineTests・MilitaryTests・RandomOnlyClimateEpidemicTests・
+   TestplayTextTests:74・WarInstrumentTests・Tests.Ui の PlayHarnessTests:207・PlayHarnessTp1674Tests:100・:158）を読んだ：どれも同盟を置かず、標的は抽象の標的か DiplomacyFrozen の盤面の
+   スウェーデン（同盟の締結は外交の歩の中だけ）＝旧の規則を固定する番人は 0 本。WarInstrumentTests の T6・T8 は番号と列の数の写し（[0](d)）。
+   UnificationWarGateTests は統一の門（既に同盟を外す）＝この線の外。
+
+[8] 空洞化の判定の基準（この回の止める線の形をそのまま写す・結果を見る前）
+ ・州の空洞化：ピークの 1/10 未満・規則 A2（an_h2.py -v4 の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）の名簿の外・その線が原因と読めた件だけ
+   ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない。主要国の州は例外にしない。
+ ・他の止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型はヌル腕の件数と並べる）・1e10 倍以上・推定の計算量＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+
+[9] 計算量の割り当て
+ ・門の 1 回の集合引き（HashSet の Contains）×AI の評価の数＝約 0 秒と見積もる。上限 0.5 秒（推定の余り M 側 約 35.4 秒の内）。.cost の件数の行は旗 0 で変わらない（CostLedger を数える所に触らない）。
+
+[10] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+   --grown-ok warentry_s --tests-delta +7
+   （--added-tables なし・--cost-allow なし・--removed-tables なし。warentry_s は列を名で突き合わせる＝r_ally・sh_ally は途中・allyInvades・allySubmits・allyOldOk は末に増え、旗 0 で共通の列はバイト一致。
+    allyInvades・allySubmits・allyOldOk は旗 0 でも 0 でない値を持つ＝増えた列。WarInstrumentTests の 2 行の書き換えは試験の数を変えない。
+    World.cs の行の数は変えない＝[CallerLineNumber] の鍵のずれは 0。InstrumentsWar.cs と Instruments.cs に [CallerLineNumber] の呼びは無い。）
+
+[11] 前半の決まりの項
+ (i) 予言した赤・見た赤のまま合流へ出さない（後半のフルスイートの赤は直してから合流へ）。
+ (ii) この題の 1 回目＝前の形は無い。
+ (iii) 式の端：条件は真偽だけ（0・1・負・分母は無い）。旗が NaN なら NaN > 0 は偽＝旧の門（同盟を見ない）へ倒れる（他の旗と同じ作法）。自国は先の門で落ちる。抽象の標的は同盟を結ばない＝常に偽。
+ (iv) 基線の生で狙いの量が届く上界：組ごとの同盟の表が無い＝上界は読めない（P2・P3 の幅は推定）。効きが無い実装（μ1）でも世界の数の門は無い＝赤になるのは単体の機構の試験（A1〜A5・A7）だけ。
+
+[12] 3 回の規則：この題の 1 回目。
+
+[13] 他の線との重なり（㉞）
+ ・c207fm の持ち物：World.cs は :898〜:899 だけ（この線は :1799 の 1 行）＝重ならない。InstrumentsWar.cs・Instruments.cs:919・p05_port_insurance.cs は fm の一覧に無い。
+ ・flag_life.tsv（どちらも末に行を足す・fm は行を消す）・WriterRatchetTests.cs（★(749) の写しだけ）・FlagLifeTableTests は両方が触りうる＝合流で解く前提。
+
+[14] 追記（2026-12-08・後半・フルスイートの前・腕の前の反証役の点検〈低〉4 件の反映。高と中は 0 件。門・予言の数・形は変えない＝記録の文言だけ）
+ ・低1：[6] の P1〈M の allyInvades＝0〉は〈番人（健全さの確かめ）〉と名乗り直す。旗 1 では Invade の頭の CanInvade が同盟の相手を通さず、Invade の中で同盟の鍵は足されない＝作りの上で 0。機構が働いた証拠には数えない。〈狙いどおり働いたか〉は r_ally（同盟の門で落ちた評価）と allyOldOk（同盟の門を除く全ての門を通った評価）で読む。
+ ・低2：allyOldOk は〈組〉でなく〈評価〉の数（四半期の頭の月に全ての国が全ての標的を評価する）。Projection の下限と最高点の標的を選ぶ段を見ないので、〈旧の規則なら侵略された数〉の上界ではない。合流の記録では、allyOldOk を warentry_s の allyOldOk＞0 の国×四半期の行の数と並べて読む（新しい列は足さない）。P2 の点と幅は変えない。
+ ・低3：旗 1 では、同盟を結ぶ相手は影の門 sh_ally で落ちる＝既存の sh_pass・sh_will ほかの sh_* の列は〈同盟の組を除いた数〉に定義が細る。(1700) 以前の keep の sh_* と比べる時は sh_ally を足し戻して比べる。
+ ・低4：史実の 1 行。反例＝1807 年のフォンテーヌブロー条約で同盟国だったフランスが 1808 年にスペインを占領した。模型では緊張が 50 を越えると同じ月の外交の AI より前に同盟が切れる（Diplomacy.cs の月の段で BreakStrainedAlliances が :853・DiplomacyAI が :856）＝〈関係が悪化してから攻める〉道は残り、この反例を表せる（推測・確証は史実の出典 1 件）。門は変えない。

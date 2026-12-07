@@ -1,0 +1,17 @@
+(1701) c207ca 突然変異の表（事前登録 measurements/m1701_20261208_prereg_ca.txt [4]）
+使い捨ての木 D:/PoB_work/c207ca_work/mut_tree（git worktree --detach f0d12fa09＝旗の既定 1 のコミット）・台本 scripts/instruments/c207ca/mut.py・隔離ビルド D:/PoB_work/c207ca_work/mut_art
+回した試験：--filter InvadeSparesAllyTests|WarInstrumentTests|FlagLifeTableTests（31 本）。赤と緑は trx で読んだ（表 measurements/m1701_20261208/mut/mut.tsv・trx とログの生は D:/PoB_work/c207ca_work/mut_trx＝*.trx は .gitignore の外に出せない＝合流の判断まで残す）。
+
+変異	中身	赤の試験（見た）	予言の赤	突き合わせ
+base	何も当てない（旗の既定 1 の木 f0d12fa09）	なし	なし	全て緑（31 本）
+mu0_flag0	旗の既定を 0	A6・FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである	A6	予言どおり
+mu1_nogate	条件を外す（World.cs の同盟の if を消す）	A1・A2・A3・A4・A5・A7	A1・A2・A3・A4・A5・A7	予言どおり
+mu2_aionly	AI だけに掛ける（!SelfPower.IsPlayer を足す）	A3	A3	予言どおり
+mu3_suzerain	HasAlliance を Suzerain(target)==SelfPower の比べにすり替える	A1・A2・A3・A4・A5・A7	A1・A3・A4・A5・A7	予言の赤を全て含む（予言より多い：A2）
+mu4_noshadow	影の門だけ写さない（WarShadowGate の同盟の行を消す）	A5	A5	予言どおり
+mu5_reason	理由の文を変える（World.cs だけ〈同盟中〉）	A1・A2・A3・A5・A7	A1・A3・A5・A7	予言の赤を全て含む（予言より多い：A2）
+
+読み：
+ ・全ての突然変異で少なくとも 1 本の門が赤。予言の赤は全て赤になった（欠けた物は 0）。緑のままの突然変異は 0＝機構の試験を足す要は無い。
+ ・予言より多い赤：μ0 で FlagLifeTableTests（表の既定 1 と Coefficients の既定 0 の食い違い）・μ3 と μ5 で A2（第三国〔仏〕の門が閉じる側の Assert）。どれも門が狙いの性質を見ている側の赤。
+ ・μ4（影の門だけ写さない）は A5 だけが拾う＝WarInstrumentTests の T5（開幕の試走の盤面）は拾わなかった（A5 が同盟の盤面を置いて拾う）。

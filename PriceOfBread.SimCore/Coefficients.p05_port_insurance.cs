@@ -61,5 +61,6 @@ public sealed partial class Coefficients
     public RatePerMonth WarCasualtyCapPerMonth = new(0.04);   // 戦死の月の上限
     public Share OfficerCasualtyShare = new(0.06);    // B-1：戦死の一部が士官＝伝統支配層(貴族)にも及ぶ割合＝WarFeverを煽る貴族も血を流す（士官は少数なので小・上限は貴族の5%/月）
     public double UnificationPeaceAnnex = 1;   // (1693) c205ud 旗：1＝講和の割譲の段（TerritoryCessionScore 以上・戦争の種類は問わない・保護国の枝より先）が負け手の最後の 1 州を求め、その負け手が勝ち手の今の統一の目的の標的（Formations.UnificationTargets）で、割譲と同じ投射圏・上陸・予算の判定に届けば、国ごと併合する（四半期の末に MultiNationSim.DissolveNation の annex・被征服の不満は割譲と同じ）・0＝旧（最後の 1 州は割譲しない）
+    public double InvadeSparesAlly = 1;   // (1701) c207ca 旗：1＝侵略の門（World.CanInvade）は同盟を結んでいる相手（Diplomacy.HasAlliance）を通さない（理由〈同盟国〉・AI もプレイヤーも同じ門）／0＝同盟を見ない旧の門
 
 }
