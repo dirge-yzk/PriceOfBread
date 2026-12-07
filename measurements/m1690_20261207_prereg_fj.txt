@@ -1,0 +1,44 @@
+(1690) c204fj 事前登録（恒等の線・期限を過ぎた旗の焼き込みの束 5）。基準 m1688（合わせた木 a0998c8b8・SOURCE-HASH ddbeb77b65cfc114）。出発は ca7c85e96。この文書は実装の前に単独でコミットする（実装者 Sonnet 5.5）。
+
+[1] 恒等の線。予言＝0（成績表の全行バイト一致・名乗り行の SOURCE-HASH を除く）。挙動を変えない。.cost の推定は 0 秒の予言（変わらない）。
+    形の名乗り：入口でも尾でもない（旗の旧の枝の焼き込み）。浮動小数の順序は変えない（旗の既定の値の経路の式を字のまま残し、旧の枝だけ消す）。
+
+[2] 焼く旗は 7 本（控えの TreatyPortHomeOnly・SummonByInterestShare は使わない）。App・Display・Runner・Tests.Ui の読み手は 0（grep 済み・ca7c85e96）。
+ 旗                          定義                              読み手（SimCore）                                              試験（SimCore の外）
+ PriceSupplyImportOnce       Coefficients.cs:25               MarketFlow.cs:70・Instruments/InstrumentsImcap.cs:27           PriceSupplyImportOnceImTests・InstrumentsImcapTests:17・DormantIdentityTests:35（注）
+ PriceDemandExportOnce       Coefficients.cs:26               MarketFlow.cs:71・InstrumentsImcap.cs:28                       同上
+ PriceSupplyCapWithExport    Coefficients.cs:27               MarketFlow.cs:73・InstrumentsImcap.cs:64（旗の値の列）          TradeClearingTests:57〜:63・PriceSupplyImportOnceImTests・StateProcureLedgerTests:53（注）・WriterRatchetTests:544（注）・DormantIdentityTests:21（注）
+ TargetStockByDemand         Coefficients.cs:31               MarketFlow.cs:67・EconomyStep.cs:2649・InstrumentsBuyShadow.cs:76（旧の規則の写し）  TargetStockByDemandTests・TradeBuyFillsStockGapTests（注）・PriceSupplyImportOnceImTests:48・InstrumentsTests:2416（注）・MilitaryTests:2026（注）・StartWarmupTests:240（注）・DormantIdentityTests:126（注）
+ DepositInitFromCapacity     p06_rank_discovery.cs:104        Simulation.cs:2296（注）・:2297・p10_ai_silver_overrides.cs:32（注）  DepositInitFromCapacityTests・TradeInstrumentTests:123（注）
+ EquipFillPeaceNeed          p08_audit_soldiers.cs:136        EconomyStep.cs:2062・InstrumentsEquipDen.cs:55（新旧の分母を数える計器＝peaceRule の列は定数 1）  EquipFillPeaceNeedTests・DormantIdentityTests:37（注）・WriterRatchetTests:544（注）
+ ConscriptTargetByEnvelope   p08_audit_soldiers.cs:137        Military.cs:274〜:279（WarSeat）・InstrumentsConscriptTgt.cs:71（旗の値の列）  ConscriptTargetByEnvelopeTests・MilitaryTests:40〜:43（注）・NationalConsciousnessRemovedTests:62〜:64（注）・WarExitFromCapacityTests:314（注）・DormantIdentityTests:205（注）・WriterRatchetTests:544（注）
+ scripts・measurements の台本：POB_COEF で旗を置く生きた台本は無い。突然変異の台本（c160im/mut.sh・c178im/mut.sh・c181im/{mut.sh,paper_cap.py,read_imcap.py}・c167tf/mut_tf.py・c171vd/{mut_apply.py,mut_vd.sh}・c195vc/mutants.py・c197rc/{mutants.py,mutants.sh,paper_rc.py,tau.sh}・c201cd/run_mut.sh）は過去の記録＝頭に注を足して残す（字は変えない）。measurements の .manifest は埋め込みの SHA の一覧で旗名の読み手ではない。
+ SaveGame の名の表・Runner の係数の反射：旗は Coefficients の素の欄（名前と型で書く）＝欄を消すだけ。POB_COEF の名前解決の読み手は過去の台本だけ（生きていない）。ident.cfg の旗名は注の行だけ（名の行は変えない）。
+ scripts/instruments/flags/flag_life.tsv：7 行を外す（5〜7 行目・4 行目・76 行目・152〜153 行目）。
+ docs/機能の台帳.md：旗名が行・錨に入る行は 477（S25-79）・479（S25-81）・779（S02-H003）・1250（S28-24）。錨の鍵の字（file:line:名）に旗名を持つ行は、名が行から消える錨だけを同じ線で取り直す（c171zb/ledger_gate.py）。fh と同じく全行の行番号が動くなら、全行の取り直しを実装ログに書く（台帳の門が通る形）。
+ 他の線との重なり：sl＝p08_audit_soldiers.cs の :108 の下（この線は :136・:137 だけ）・Territory.cs・MultiNationSim.cs・WarSeat は触らない ／ tw＝Runner・PlayText・PlayTextTests・CapSkipSellerPotentialTests・LawPreferenceDirectionTests ／ 重なるファイルは Coefficients.p08・RetiredNameRosterTests.cs（名簿の行の追加）・flag_life.tsv・台帳（合流で解く）。この線は CollapseLoserFullWearyTests・DissolveNationTests を触らない。
+
+[2a] 旗 0 の道が死んでいる根拠：全 7 本とも既定 1（Coefficients の値）・POB_COEF で 0 を置く生きた台本が無い・旗 0 を明示する試験は上の試験だけ。DormantIdentityTests の休眠の表からは各旗が点火の時に外されている（:21・:35・:37・:126・:205）。
+[2b] 旗 0 を固定する番人の扱い：旗 0 の腕・旗 0 と旗 1 を並べて比べる対照の Assert は旧の規則そのものを固定する物＝旗 0 の側を消し、旗 1 の側の Assert（絶対量・手の算術）は字を変えず残す。
+   ・PriceSupplyImportOnceImTests：Make・Run の flag・ex・cap の引数を外す。T6（旗 0 は今の式の値＝旗 0 の固定値だけの試験）・T7（旗 0 と旗 1 の比べだけ）は消す。T1・T2・T5・T10・T11・T12・T13・T14 は旗 0 の腕・旗 0 の対照だけを消す。T8（鋸歯の旗 0 との比べ）は旗 1 の側の有限と正だけを残す。T3 は旗 1 の側（B3Flag0After3 の固定値は B3 が X＝0・流れの側＝旗で変わらない盤面なので旗 1 の絶対値として残す）。
+   ・InstrumentsImcapTests：旗の代入行を消す（既定が 1）。TradeClearingTests：cap の引数と旗 0 の対照を消す。TargetStockByDemandTests・TradeBuyFillsStockGapTests・DepositInitFromCapacityTests・EquipFillPeaceNeedTests・ConscriptTargetByEnvelopeTests：旗 0 の腕と対照を消し、旗 1 の側の Assert は字を変えない。
+   ・前提の Assert だけが赤になる所は ★(826) ② の型として名乗る（結果を見て書く）。
+   ・Assert の文と閾値は旗 1 の側で変えない。対照の件数の Assert（調べた件数の下限）が旗 0 の腕の削除で消える所は旗 1 の側へ足す。
+[2c] 浮動小数の順序は変えない（旗の既定の値の経路をそのまま残す）：
+   ・MarketFlow：stockSide＝m.LastProduced + m.Stock・stockSide += m.LastExport・capD＝totalDemand・if (財) capD += m.LastExport・TargetStock＝TargetStockBuffer×totalDemand。EconomyStep：desiredInv＝DesiredInventoryCover×im.LastDemand。Simulation：PerMonthToPerYear(desSum)×DepositYearsAtBirth。EconomyStep:2062：region.MilitaryScalePeace×milRates[b]×mul。Military.WarSeat：Math.Max(seat, econ < warMan ? econ : warMan)（引数 c は使われなくなるため外す＝呼び手 2 か所と WarSeat を呼ぶ試験は無い・grep 済み）。
+   ・入れ替えた小数の式は 0 本（旗 1 の式の字を 1 字も変えないため紙の台本で数える物が無い＝食い違い 0）。
+[2d] [CallerLineNumber] の鍵のずれの宣言（計器の表の鍵が動く物は腕 Z の既知の揺れ）：MarketFlow.cs・EconomyStep.cs・Simulation.cs・Military.cs・Instruments の 4 ファイル（InstrumentsImcap・BuyShadow・EquipDen・ConscriptTgt）の行が動く。
+[2e] getter の副作用の点検：消す旗は Coefficients の素の欄（getter なし）。消した読みは副作用を持たない。
+[2f] .cost の行の名：旗名を字に持つ行は無い（grep 済み）→ --cost-allow なし。
+[2g] 計器の列：旗の値の列（InstrumentsImcap:64 の PriceSupplyCapWithExport の列・InstrumentsConscriptTgt:71 の最後の列・InstrumentsEquipDen:55 の peaceRule の列）は定数 1 を書く＝表のバイトを保つ。旧の規則を写す列（InstrumentsImcap の oldS・InstrumentsBuyShadow の旧の望ましい在庫・EquipDen の wantOld/fOld・ConscriptTgt の oldT）は残す。ただし InstrumentsImcap の side（旗 1 の式）・InstrumentsBuyShadow:76 の desired（旗 1 の式）・EquipDen の got（peaceRule 1 の枝）は旗 1 の式だけにする。BuyShadow の旧の規則を写す列があるかは実装で読み、旧の道の列だけで使う Math.Max(TargetStockFloor, …) は列の意味が旧の規則なら残す（旧の規則を写す列は残す・列の数と順は変えない）。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c204fj_work/mt・更新時刻をそろえてから。全て赤の予言）。
+   mu1 名を 1 つ SimCore へ書き戻す（例 MarketFlow.cs の非注の行に PriceSupplyImportOnce）→ RetiredNameRosterTests（DeletedFj1690 の行）が赤
+   mu2 移した番人の主張の行を壊す：(a) PriceSupplyImportOnceImTests の T13 の期待 Rest(BC, 140) を Rest(BC, 100) へ (b) EquipFillPeaceNeedTests の旗 1 の期待の式を戦時の倍率つきの分母へ
+   mu3 エンジン側の今の道を壊す：MarketFlow.cs の備蓄の項の LastExport の足しを外す → PriceSupplyImportOnceImTests T10・T12 が赤 ／ MarketFlow の capD の LastExport の足しを外す → T13・TradeClearingTests が赤 ／ Military.WarSeat の min（econ < warMan ? econ : warMan）を外す → ConscriptTargetByEnvelopeTests が赤 ／ EconomyStep:2062 の MilitaryScalePeace を MilitaryScale へ → EquipFillPeaceNeedTests が赤 ／ Simulation:2297 の desSum を outSum へ → DepositInitFromCapacityTests が赤 ／ MarketFlow の TargetStock の式に床 Max を戻す → TargetStockByDemandTests が赤
+ 足す試験：RetiredNameRosterTests に名簿 1 行（DeletedFj1690・許可表は 0 行）。旗 1 の機構の試験は既存のものを残し、新規の主張は足さない（焼き込みの線）。
+ ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：RetiredNameRosterTests＝名簿に 1 行足す・許可表 0 行（名簿の件数 +1）／WriterRatchetTests＝0 件（宣言の表に触れない・旗名は注だけ）／FlagLifeTableTests＝flag_life.tsv の行を 7 本外す（表の行の数は −7）／DormantIdentityTests＝注の行は 0 行書き換え（表に旗名の字列は無い）／IndustrializationReaderTests・UnitTypeTests・InstrumentsTests・ValueCountRatchetTests・DerivedValueRatchetTests＝0 件。route_anchors.tsv の鍵の行は触らない。
+ テストの数の差の予言：試験の本数は −2（PriceSupplyImportOnceImTests の T6・T7 を消す）。他は旗 0 の腕の削除だけで本数は変わらない見込み（実装で数え、事前登録からの差は記録に書く）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま書く）：段 2・全表・素の 5 種・計器つき 10 種が m1688 と名乗り行を除いて全行一致。--cost-allow なし・--added-tables なし・--grown-ok なし・--tests-delta は −2（実装の数で確かめる）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その旗を外して報告に回す（調整しない）。自前の ident・素の 5 種・計器つき 10 種は回さない。フルスイートは 1 回（split_suite.sh・SKIPINS=1）。
