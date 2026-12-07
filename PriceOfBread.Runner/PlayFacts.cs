@@ -86,7 +86,7 @@ internal static class PlayFacts
         var o = dip.WarOutlook(sp, foe, w.Coef);
         double tNow = dip.Tension(sp, foe), legCost = Math.Min(w.Coef.AISubmitLegitCost, w.Legitimacy);
         return $"争点 {(issues.Count == 0 ? "なし" : string.Join(" ", issues.Take(4).Select(x => $"{x.Name} {IssueValue(x.V)}")))}／緊張 {tNow:F0}→受諾後 {w.Coef.ConcedeTensionTarget:F0}／受諾で正統性 −{legCost:F2}／"
-             + $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{foe.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {o.WinShare:P0}";
+             + $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{foe.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {WinShareText(dip, sp, foe, w.Coef, o.WinShare)}";
     }
 
     /// <summary>参戦要請の中身：自軍と敵の戦力・断ったときの緊張の上乗せ（App のポップアップと同じ係数）。</summary>
@@ -94,7 +94,7 @@ internal static class PlayFacts
     {
         if (w.Diplomacy is not { } dip) return "";
         var o = dip.WarOutlook(sp, enemy, w.Coef);
-        return $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{enemy.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {o.WinShare:P0}／断ると {caller.Name} との緊張 +{w.Coef.AllyRefusalTension:F0}";
+        return $"戦力の指数 自軍 陸{o.MyLand:F2} 海{o.MyNaval:F2} 空{o.MyAir:F2}・{enemy.Name} 陸{o.EnLand:F2} 海{o.EnNaval:F2} 空{o.EnAir:F2}／勝勢 {WinShareText(dip, sp, enemy, w.Coef, o.WinShare)}／断ると {caller.Name} との緊張 +{w.Coef.AllyRefusalTension:F0}";
     }
 
     /// <summary>待っている問いの中身の節（最後通牒・参戦要請があるときだけ）。</summary>
@@ -146,6 +146,18 @@ internal static class PlayFacts
 
     /// <summary>(1665) T10：争点の値の整形。3 節の書式で負のゼロ（-0.3 など）を〈0〉にする（.NET 10 で F0 は〈-0〉）。</summary>
     internal static string IssueValue(double v) => v.ToString("0;-0;0", CultureInfo.InvariantCulture);
+
+    /// <summary>(1691) 整形した字が 0 になる値（-0.3 など）は「0」と出す（N0 は -0 と出す）。</summary>
+    internal static string MoneyN0(double v) => Math.Abs(v) < 0.5 ? "0" : v.ToString("N0");
+
+    /// <summary>(1691) 勝勢：陸の押しが両側 0（WarOutlook が 0.5 を返す条件そのもの）なら「接触なし」・そうでなければ百分率（値は WarOutlook のまま）。</summary>
+    internal static string WinShareText(Diplomacy dip, Power me, Power foe, Coefficients c, double winShare)
+        => dip.FrontPush(me, foe, c) + dip.FrontPush(foe, me, c) > 1e-9 ? winShare.ToString("P0") : "接触なし";
+
+    /// <summary>(1691) 徴兵法の行の理由：戦時で戦前の段（ConscriptionPreWar）が記録され今の段より低い間は、講和の後に戻る（Government.cs の戻しの規則＝AI もプレイヤーも同じ）。</summary>
+    internal static string ConscriptRevertNote(World w, string fieldKey)
+        => fieldKey == nameof(NationPolicy.ConscriptionLaw) && w.AtWarNow && w.ConscriptionPreWar >= 0 && w.ConscriptionPreWar < (int)w.ConscriptionLaw
+            ? $"（講和の後に{(ConscriptionLaw)w.ConscriptionPreWar}へ戻る）" : "";
 
     /// <summary>(1665) T6a：直近の出来事。自国の名を含む行（開戦・属国化が世界の 40 行に押し流される）を先に、その後に世界の最後の行。</summary>
     internal static List<string> RecentEvents(IReadOnlyList<string> log, int logStart, string name, int worldMax = 40, int ownMax = 15)
