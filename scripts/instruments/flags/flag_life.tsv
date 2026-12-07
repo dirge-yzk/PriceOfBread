@@ -15,7 +15,6 @@ DiscontentLawGap	0	器	-	-	-
 FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)
 FactionStrengthByMilitancy	1	旗	154	156	9548b54ff (1435)
 SuffrageConcession	1	重み	-	-	-
-LawPrefSinglePeaked	1	旗	138	140	af91be0ac (1323)
 ReactionFromLoss	0	重み	-	-	-
 SecessionPressureScale	1	重み	-	-	-
 CultureSecessionWeight	1	重み	-	-	-

@@ -11,12 +11,11 @@ public class LawPreferenceDirectionTests
 {
     private const ulong Seed = 1323UL;
 
-    private static World Board(double flag, double militancy = 0.4, NationConfig? cfg = null)
+    private static World Board(double militancy = 0.4, NationConfig? cfg = null)
     {
         var sim = new Simulation((cfg ?? NationConfig.Britain()).ToScenario(1789), new NullAgent());
         sim.Run(4);
         var w = sim.World;
-        w.Coef.LawPrefSinglePeaked = flag;
         w.Suffrage = Suffrage.Census;
         int mass = 0;
         foreach (var p in w.AllPops()) if (Politics.IsMassPop(p)) { p.Militancy = militancy; mass++; }
@@ -93,78 +92,64 @@ public class LawPreferenceDirectionTests
         Assert.True(n >= 30, $"前提：0 でない拡大の好みの数 {n}");
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void T6_相続の後退は1段下からの率の差で読む(double flag)
+    [Fact]
+    public void T6_相続の後退は1段下からの率の差で読む()
     {
-        var w = Board(flag);
+        var w = Board();
         w.Inheritance = InheritanceLaw.High;
         double wm = PolicyPreferences.Build(w).Wealth[2];
-        double step = flag > 0 ? Government.InheritanceRate(InheritanceLaw.High) - Government.InheritanceRate(InheritanceLaw.Mid)
-                               : Government.InheritanceRate(InheritanceLaw.All) - Government.InheritanceRate(InheritanceLaw.High);
+        double step = Government.InheritanceRate(InheritanceLaw.High) - Government.InheritanceRate(InheritanceLaw.Mid);
         Near(-(1.0 - 3.0 * step * wm), PolicyPreferences.Stance(w, PolicyAxis.Inheritance, false).Mass, "大衆の下げ");
         Assert.True(wm > 0, "前提：大衆の富の割合が正");
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void T7_本位の後退は1段下の銀を読む(double flag)
+    [Fact]
+    public void T7_本位の後退は1段下の銀を読む()
     {
-        var w = Board(flag);
+        var w = Board();
         w.MonetaryLaw = MonetaryStandardLaw.Gold;
         w.SilverGoldRatio = 0.7;
         var c = w.Coef;
         double W = PolicyPreferences.Build(w).Wealth[0], infl = w.ExpectedInflationPerYear.Value;
-        double drop = flag > 0 ? 0.3 : 0.0;
+        double drop = 0.3;
         double peer = 0;
-        if (flag > 0 && c.MonetaryPeerPullScale > 0) { peer = c.MonetaryPeerPullScale * 0.3 * w.TradeGoldPull; if (!(peer >= -c.MonetaryPeerPullScale && peer <= c.MonetaryPeerPullScale)) peer = 0; }
+        if (c.MonetaryPeerPullScale > 0) { peer = c.MonetaryPeerPullScale * 0.3 * w.TradeGoldPull; if (!(peer >= -c.MonetaryPeerPullScale && peer <= c.MonetaryPeerPullScale)) peer = 0; }
         double pref = c.MonetaryPrefScale * (W * (Math.Max(0, infl) + drop + peer) - (1.0 - W) * (Math.Max(0, -infl) + drop));
         Near(-pref, PolicyPreferences.Stance(w, PolicyAxis.MonetaryStandard, false).Trad, "旧支配層の下げ（金→銀）", 1e-9);
-        if (flag > 0) Assert.NotEqual(PolicyPreferences.Stance(w, PolicyAxis.MonetaryStandard, false).Trad, -PolicyPreferences.Stance(w, PolicyAxis.MonetaryStandard, true).Trad);
+        Assert.NotEqual(PolicyPreferences.Stance(w, PolicyAxis.MonetaryStandard, false).Trad, -PolicyPreferences.Stance(w, PolicyAxis.MonetaryStandard, true).Trad);
     }
 
     [Fact]
     public void T8_LawGapは望む段にいる陣営の隔たりを0にし_報道の番人の性質は残る()
     {
-        var w1 = Board(1.0, 0.4); var w0 = Board(0.0, 0.4);
-        double[] g1 = PolicyPreferences.LawGap(w1), g0 = PolicyPreferences.LawGap(w0);
-        for (int b = 0; b < 3; b++) Assert.True(g1[b] <= g0[b] + 1e-15, $"陣営 {b}：旗 1 {g1[b]:R}＞旗 0 {g0[b]:R}");
-        Assert.True(g1[1] < g0[1] - 1e-12, $"近代エリート（制限選挙が望む段）の隔たりが旗 1 で小さくならない（{g0[1]:R}→{g1[1]:R}）");
-        // 旧の番人（PolicyPoliticsTests の報道）の性質：報道の自由化で旧支配層の隔たりが広がり、大衆の隔たりが縮む（旗 1 でも成り立つ）
-        var f = Board(1.0, 0.4, NationConfig.France());
+        // 旧の番人（PolicyPoliticsTests の報道）の性質：報道の自由化で旧支配層の隔たりが広がり、大衆の隔たりが縮む
+        var f = Board(0.4, NationConfig.France());
         f.Censorship = CensorshipLaw.StatePressOnly; var closed0 = PolicyPreferences.LawGap(f);
         f.Censorship = CensorshipLaw.FreePress; var free = PolicyPreferences.LawGap(f);
         Assert.True(free[2] < closed0[2] && free[0] > closed0[0], $"報道：大衆 {closed0[2]:R}→{free[2]:R}・旧支配層 {closed0[0]:R}→{free[0]:R}");
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void T10_陣営の要求も同じ規則で望む段にいれば後退を求めない(double flag)
+    [Fact]
+    public void T10_陣営の要求も同じ規則で望む段にいれば後退を求めない()
     {
-        var w = Board(flag, 0.4);
+        var w = Board(0.4);
         var e = PolicyPreferences.Build(w);
         double score = FactionSnapshot.AxisScore(w, PolicyAxis.Suffrage, 1, e, out bool inc);
         Assert.False(inc);   // 近代エリートの上げの好み −1+t＜0
         double head = FactionSnapshot.Headroom(w, PolicyAxis.Suffrage, false);
         Assert.True(head > 0, "前提：制限選挙から下げる可動域");
-        if (flag > 0) Assert.Equal(0.0, score);   // 1 段下（なし）からの上げの好み 1＞0＝後退を求めない
-        else Near((1.0 - 0.4 * w.Coef.SuffrageConcession) * head / (1.0 + PolicyPreferences.OpposingPower(w, PolicyAxis.Suffrage, false, e)), score, "旗 0：鏡写しの強さ");
+        Assert.Equal(0.0, score);   // 1 段下（なし）からの上げの好み 1＞0＝後退を求めない
     }
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void T9_計器lawdirは旧新と実際の純支持を並べる(double flag)
+    [Fact]
+    public void T9_計器lawdirは旧新と実際の純支持を並べる()
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ld_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         try
         {
             var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
-            foreach (var n in sim.Nations) { n.World.Coef.LawPrefSinglePeaked = flag; n.World.Suffrage = Suffrage.Census; }
+            foreach (var n in sim.Nations) { n.World.Suffrage = Suffrage.Census; }
             Instruments.Quarter(sim, Seed, 2);
             Assert.Empty(Instruments.LawDirPeek(sim));   // 年末でない四半期は書かない
             Instruments.Quarter(sim, Seed, 3);
@@ -177,8 +162,8 @@ public class LawPreferenceDirectionTests
             foreach (var r in rows)
             {
                 Assert.Equal(h.Length, r.Length);
-                Assert.Equal(flag > 0 ? "1" : "0", r[Array.IndexOf(h, "singlePeakedFlag")]);
-                string o = flag > 0 ? "New" : "Old";
+                Assert.Equal("1", r[Array.IndexOf(h, "singlePeakedFlag")]);
+                string o = "New";
                 Near(V(r, "netUpOldIndex"), V(r, "netUpUsedIndex"), "netUpUsed", 1e-8);
                 Near(V(r, "netUpNewIndex"), V(r, "netUpUsedIndex"), "netUpNew", 1e-8);
                 Near(V(r, "netDown" + o + "Index"), V(r, "netDownUsedIndex"), $"netDownUsed {r[3]}", 1e-8);
