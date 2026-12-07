@@ -9,20 +9,24 @@ import xml.etree.ElementTree as ET
 COEF = 'PriceOfBread.SimCore/Coefficients.p05_port_insurance.cs'
 DIP = 'PriceOfBread.SimCore/Diplomacy.cs'
 MNS = 'PriceOfBread.SimCore/MultiNationSim.cs'
-GUARD = 'return c.UnificationPeaceAnnex > 0 && AnnexForUnification(c, loser, winner, loserName);'
-TGT = 'if (rule is null || !Formations.UnificationTargets(this, winner, rule).Contains(lp)) return false;'
+GUARD = 'c.UnificationPeaceAnnex > 0 && UnificationAnnexable(c, loser, winner)'   # (1693) 後半：ガードの判定（反証役の指摘の直しの後の字）
+TGT = 'return rule is not null && Formations.UnificationTargets(this, winner, rule).Contains(lp);'
 DUP = 'if (PendingAnnexations.Exists(x => x.Loser == lp)) return false;'
 MUT = {
     'mu0_flag0': [(COEF, 'public double UnificationPeaceAnnex = 1;', 'public double UnificationPeaceAnnex = 0;')],
-    'mu1_nocall': [(DIP, GUARD, 'return false;')],
-    'mu2_anywar': [(DIP, TGT, 'if (rule is not null && !Formations.UnificationTargets(this, winner, rule).Contains(lp)) return false;')],
+    'mu1_nocall': [(DIP, GUARD, 'false')],
+    'mu2_anywar': [(DIP, TGT, 'return rule is null || Formations.UnificationTargets(this, winner, rule).Contains(lp);')],
     'mu3_treasury': [(MNS, 'if (T > 0) World.Transfer((rw, null)', 'if (T > 0 && !annex) World.Transfer((rw, null)')],
     'mu3b_repudiate': [(MNS, 'DissolveNation(winner, loser, pi, ri, rebelWon: true,', 'DissolveNation(winner, loser, pi, ri, rebelWon: false,')],
     'mu4_aionly': [(DIP, DUP, 'if (winner.IsPlayer || lp.IsPlayer) return false; ' + DUP)],
     'mu5_keeppower': [(MNS, 'Diplomacy.RemovePower(rebelP, _coef);', 'if (!annex) Diplomacy.RemovePower(rebelP, _coef);')],
-    'mu6_anysingle': [(DIP, TGT, 'if (rule is null) return false;')],
+    'mu6_anysingle': [(DIP, TGT, 'return rule is not null;')],
     'mu7_dup': [(DIP, DUP, '')],
     'mu8_returned': [(MNS, 'annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned', 'Territory.Rehoming.Returned')],
+    # (1693) 後半：反証役の指摘の直しを縛る変異
+    'mu9_nogate': [(DIP, 'if (constrained && dist > cessionRange && !colonialReach) continue;', 'if (constrained && dist > cessionRange && !colonialReach && loser.Regions.Count > 1) continue;')],
+    'mu10_nomilitancy': [(MNS, 'foreach (var p in r.Pops) p.Militancy = Math.Min(1, p.Militancy + _coef.CededColonyMilitancy);', '{ }')],
+    'mu11_protect': [(DIP, 'if (dw.Regions.Count <= 1 && !(c.UnificationPeaceAnnex > 0 && (ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true))))', 'if (dw.Regions.Count <= 1)')],
 }
 
 
