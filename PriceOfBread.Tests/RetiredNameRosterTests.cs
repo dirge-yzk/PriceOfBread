@@ -36,6 +36,7 @@ public class RetiredNameRosterTests
         ("DeletedFj1690", new Regex(@"\b(PriceSupplyImportOnce|PriceDemandExportOnce|PriceSupplyCapWithExport|TargetStockByDemand|DepositInitFromCapacity|EquipFillPeaceNeed|ConscriptTargetByEnvelope)\b", RegexOptions.Compiled), "2026-12-07", "00一覧・flag_life.tsv の期限（180〜199）を過ぎた旗 7 本の焼き込み（旗 0 の道と定義を消した）(1690) c204fj・作者 2026-11-30「全て推奨で」で推奨を採った"),
         ("DeletedFl1694", new Regex(@"\b(NextCapitalHomeFirst|NextCapitalCoreFirst|DiscoveryCarrierDownstream|ColonyLabelsFromData|MajorityLabelTierOrder)\b", RegexOptions.Compiled), "2026-12-07", "(1694) c205fl 期限を過ぎた旗 5 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedFk1699", new Regex(@"\b(CollapsePeaceOneShare|ImposeCrownFromLoser|SecessionTreasuryByMoney|CollapseReachPushShare)\b", RegexOptions.Compiled), "2026-12-08", "(1699) c206fk 期限を過ぎた旗 4 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
+        ("DeletedFm1702", new Regex(@"\b(SummonByInterestShare|RailByRegion|TreatyPortHomeOnly)\b", RegexOptions.Compiled), "2026-12-08", "(1702) c207fm 期限を過ぎた旗 3 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedRp1668", new Regex(@"\b(RegionalPriceLevelWeight|RegionalPriceLevelMin|RegionalPriceLevelMax|LocalPriceMultiplier)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率」の束 20（州の物価の乗数 3 本と欄 Region.LocalPriceMultiplier）・作者 2026-10-16「全てのバフ・デバフ(特に倍率を変更するもの）は全て削除したいです。」(1668)"),
     ];
 

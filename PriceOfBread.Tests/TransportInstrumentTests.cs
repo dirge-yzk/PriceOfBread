@@ -387,7 +387,7 @@ public class TransportInstrumentTests
     /// (1140) 項6 G4（移した州の線路は受け手の次の月の頭までビットで変わらない）を赤にする機構の試験。手で置いた盤面＝実走の移しの件数に頼らない（★(1136)）。
     /// 盤面：移す側の世界の州 r の線路を手で置き、割譲の頭（RailMoveBegin）の後、受け手の次の月の輸送の頭（RailMonthBegin）を呼ぶ。
     /// ①移したまま変えない＝G4Moves が 1 件（下限＞0）・G4Viol 0。②受け手の頭の前に線路を 1 ulp 動かす＝G4Viol 1（ビット比較が働く）。
-    /// ③戦災（RailWar）は控えを同じ式で追う＝戦災の後も G4Viol 0。④旗 0（RailByRegion 0）では受け手の頭は何も読まない＝G4Moves 0。
+    /// ③戦災（RailWar）は控えを同じ式で追う＝戦災の後も G4Viol 0。
     /// </summary>
     [Fact]
     public void 移した州の線路は受け手の月の頭で読み直され_動けば赤になる()
@@ -398,7 +398,6 @@ public class TransportInstrumentTests
         {
             var sim = Make();
             var from = sim.Nations[0].World; var to = sim.Nations[1].World;
-            to.Coef.RailByRegion = 1;
             var r = to.Regions[0];
             r.RailTrack = 12.5;
             Instruments.RailMoveBegin(from, r);
@@ -425,14 +424,6 @@ public class TransportInstrumentTests
             Instruments.RailMonthBegin(to, to.Coef);
             Assert.Equal(0L, G4Of(r3).Viol);
             Assert.True(G4Of(r3).Moves > 0);
-
-            // ④ 旗 0 では読まない
-            var r4 = to.Regions[3];
-            r4.RailTrack = 3.0;
-            Instruments.RailMoveBegin(from, r4);
-            to.Coef.RailByRegion = 0;
-            Assert.Null(Instruments.RailMonthBegin(to, to.Coef));
-            Assert.Equal(0L, G4Of(r4).Moves);
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
@@ -451,7 +442,6 @@ public class TransportInstrumentTests
         {
             var sim = Make();
             var from = sim.Nations[0].World; var to = sim.Nations[1].World;
-            from.Coef.RailByRegion = 1; to.Coef.RailByRegion = 1;
             var moved = to.Regions[0]; var control = to.Regions[1];
             moved.RailTrack = 12.5; control.RailTrack = 7.25;
             Assert.Equal(0.0, Transport.TakeRailForMove(from, moved, 0.5));   // 旗 1 は州の線路を割合で割らない（返りは 0）

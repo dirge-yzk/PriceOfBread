@@ -1,0 +1,15 @@
+(1702) c207fm 記録（恒等の線・束 8）署名：Claude Sonnet 5.5
+作ったフォルダ：D:/PoB_work/wt_c207fm（枝 c207fm）・D:/PoB_work/c207fm_work（突然変異の木 mt・mt_art・suite・led・各ログ）・D:/PoB_work/c207fm_art（隔離ビルド）。
+消した物：旗 SummonByInterestShare・RailByRegion・TreatyPortHomeOnly の定義と旧の道・World._railCapacity（欄）と RailCapacity の setter・BilateralMarket の RailByRegN（作業の欄）・Discovery.CarriersByRow の downstream 引数・flag_life.tsv の 3 行。
+残した物と理由：RailLayTerrain（旗 1 の道が読む）・Transport.Receive と TakeRailForMove の rail の引数（Territory.cs・MultiNationSim.cs がこの線の持ち物の外＝常に 0・次の束へ）・InstrumentsCrown の summonClamp 列（列の字を保つ・常に偽）・App の GameViewModel.Politics.cs:305〜:308 の旗 0 の式の写し（触れず・合流が 00一覧〈次の波〉5 の束へ）。
+足した試験：RailByRegionTests.戦災の摩耗は州の線路を一斉に減らし国の容量は州の和に従う（突然変異 M3b が初回に緑だった穴を埋めた）・名簿 DeletedFm1702（RetiredNameRosterTests）。DiscoveryScoreTests に BaseCarriers（旧の表を試験の中で財の表から組む）。
+消した番人（旧の道だけ・★(826) ② の型）：CrownPcInstrumentTests の T0・T1・T2（T0′・T1′・T5′ が旗 1 の同じ主張を持つ）と T5 の前半・SummonByInterestShareTests の S0・RailByRegionTests の旗 0 の 2 本・TransportInstrumentTests の④。移した番人：RuleSharesFormTests D3 の 2 本（植民地格を除いた港の盤面へ）・TreatyPortHomeOnlyTests（旧の対照を、全ての港を数える式との差に置き換え）。
+テストの数：3679 → 3674（Fact 6 本削除・1 本追加＝-5。事前登録の予言 3673 に対し +1）。list-tests 3674（Category!=FullLength 3428＋Tests.Ui 246）・FullLength 7（不変）。ident.cfg の TESTS_NONFULL は合流が 3674 に直す（線は触れない）。
+フルスイート（木 505065a79・split_suite.sh SKIPINS=1・5 本）：3428 失敗 0（スキップ 1 は既存）・Tests.Ui 246 失敗 0・FullLength 7 失敗 0・savetest・leakhunt はスイートの中で通った。--list-tests と一致（欠け 0）。㊴ 計器の束 rc=0。壁 約 27 分（Tests 843 秒・FullLength 7 分 36 秒）。POB_SPLIT=2 には戻していない。
+突然変異：measurements/m1702_20261208_mut_fm.txt（初回は M1・M3b が緑＝名簿の正規表現の \b が制御文字になっていた入力の誤り・戦災の摩耗の番人の穴。直して 2 回目で全て赤）。
+台帳：S21-30・S17-P08・S08-H004 の錨（名が行から消えた）と説明を直し、ledger_gate.py で行番号を取り直して門 通る（measurements/m1702_20261208_ledger_rec_fm.tsv）。S25-78・S27-P04 の古い注も直した。
+増えた行と減った行：SimCore  13 files changed, 60 insertions(+), 123 deletions(-)・Tests  21 files changed, 76 insertions(+), 199 deletions(-)（f46416a1e..HEAD）。
+[CallerLineNumber] の鍵：World.cs・Transport.cs・BilateralMarket.cs・CrownParliament.cs の削った行より後の行が動く。.cost の行の名は変わらない（--cost-allow なし）・推定 0 秒の差の予言。
+合流の腕 Z の宣言（ident.sh の旗の字）：--tests-delta -5（3679→3674）・--cost-allow なし・--grown-ok なし・--added-tables なし。計器の表の列は変えていない。
+腕の枠で待った時間：0（腕は回していない）。覗いた回数：0。前面の待ちの回数：waitmark 約 14 回。hook に止められた回数：1（同じ手番に混ぜた時間待ちの語＝言い換えず作り直した）。
+生のパス：D:/PoB_work/c207fm_work/（mut_out_first.txt・mut_out2.txt・suite/・led/）。

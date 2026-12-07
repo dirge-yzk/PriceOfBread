@@ -1422,20 +1422,36 @@ public class DiscoveryScoreTests
 
     // ===== ★(360) 流れG 伝わりの道（Discovery.CarriersByRow の downstream・旗は (1694) c205fl で焼き込み済み＝BilateralMarket は常に true）の番人 =====
 
-    /// <summary>既定（0）の運び手の表は旧と同じ（蒸気機関の行＝蒸気機関の財だけ）。係数が正なら、各行の運び手の表の先頭は旧の表のまま（順序も）で、
+    /// <summary>旧の運び手の表（蒸気機関の行＝蒸気機関の財だけ）に対し、各行の運び手の表の先頭は旧の表のまま（順序も）で、
     /// 足されるのは「旧の運び手を投入に持つ・取引できる・資本財（Producer 段）」だけを財の番号の昇順で＝1代だけ（足した財の先は辿らない）。ただし旧の運び手のうち使い道が全て発見の行に縛られた財（蒸気機関など）からだけ足す。
     /// 蒸気機関の行の足し分は、財の表から手で数えた機関車と汽船（蒸気機関の財 0.6 を投入に持つ最終財）と一致する。
     /// 前提の確かめ＝足される行が複数ある（何もしない機構が緑にならない）。⚠壊し方＝2代以上辿る・旧の運び手を落とす・取引できない財や資本財でない財を足す・足し分の順序を乱す → 赤。</summary>
+    private static int[][] BaseCarriers(List<World> worlds)
+    {
+        static bool Carries(int g) => g >= 0 && g < Catalog.Goods.Length && Catalog.Goods[g].Tier != GoodTier.Service && !Catalog.Goods[g].NonTradeable;
+        var res = new int[Catalog.Discoveries.Length][];
+        for (int row = 0; row < res.Length; row++)
+        {
+            var tmp = new List<int>();
+            int g0 = Catalog.Discoveries[row].Good;
+            if (Carries(g0)) tmp.Add(g0);
+            var rep = worlds.SelectMany(w => w.Regions).SelectMany(r => r.Producers).FirstOrDefault(p => p.DiscoveryRow == row);
+            if (rep is not null)
+                foreach (var inp in rep.Inputs)
+                    if (Carries(inp.GoodId) && Catalog.Goods[inp.GoodId].Tier == GoodTier.Producer && !tmp.Contains(inp.GoodId)) tmp.Add(inp.GoodId);
+            res[row] = [.. tmp];
+        }
+        return res;
+    }
+
     [Fact]
     public void 伝わりの道は運び手の表に設備を使う資本財を1代だけ足す()
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
         var worlds = sim.Nations.Select(n => n.World).ToList();
-        var old = Discovery.CarriersByRow(worlds);
-        var off = Discovery.CarriersByRow(worlds, false);
-        for (int r = 0; r < old.Length; r++) Assert.Equal(old[r], off[r]);   // 既定の引数＝旧
+        var old = BaseCarriers(worlds);   // 下流を足す前の運び手の表（試験の中で財の表から組む・(1702) で引数が消えた）
         Assert.Equal([Catalog.SteamEngineId], old[Row("蒸気機関")]);
-        var on = Discovery.CarriersByRow(worlds, true);
+        var on = Discovery.CarriersByRow(worlds);
         Assert.Equal(old.Length, on.Length);
         int changed = 0;
         for (int r = 0; r < old.Length; r++)

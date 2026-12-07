@@ -100,16 +100,10 @@ public static partial class Instruments
         double pc = start;
         if (pc < 0) pc = CrownTarget(polityAtStep);   // ParliamentControl が負＝未捕捉の初期化（CrownTarget の値）
         double before = pc;
-        if (c.SummonParliamentRate > 0 && c.SummonByInterestShare > 0)
+        if (c.SummonParliamentRate > 0)
         {
             double s = RuleClamp01(x.InterestShare / c.MaxInterestShareOfRevenue.Value);   // s〔履歴 InstrumentsCrown.cs#4〕
             pc = pc + c.SummonParliamentRate * s * System.Math.Max(0, x.Dg - pc);
-        }
-        else if (c.SummonParliamentRate > 0 && x.Austerity > 0.5)
-        {
-            double raw = pc + c.SummonParliamentRate * (x.Austerity - 0.5) * 2.0;
-            r.SummonClamp = raw > 1;
-            pc = RuleClamp01(raw);
         }
         r.Summon = pc - before; before = pc;
         r.RbCrown = crownAtStep != CrownForm.None; r.RbCoop = coop < -0.5; r.RbLeg = x.Legitimacy > CrownParliament.CrownRollbackLegitimacyMin; r.RbArmy = army > CrownParliament.CrownRollbackArmyAllegianceMin;
@@ -197,7 +191,7 @@ public static partial class Instruments
         if (row.Explain == 9)
         {
             var r = row.Run;
-            row.DriftMask = (r.BlockOpen && r.T1Support && r.T1Coerce ? 1 : 0) | (r.BlockOpen && r.T2Gate ? 2 : 0) | (r.BlockOpen && r.T2pGate ? 4 : 0) | (r.RbCrown && r.RbCoop && r.RbLeg && r.RbArmy ? 8 : 0) | (w.Coef.SummonByInterestShare > 0 && r.Summon != 0 ? 16 : 0);
+            row.DriftMask = (r.BlockOpen && r.T1Support && r.T1Coerce ? 1 : 0) | (r.BlockOpen && r.T2Gate ? 2 : 0) | (r.BlockOpen && r.T2pGate ? 4 : 0) | (r.RbCrown && r.RbCoop && r.RbLeg && r.RbArmy ? 8 : 0) | (r.Summon != 0 ? 16 : 0);
         }
         return row;
     }

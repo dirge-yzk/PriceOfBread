@@ -15,7 +15,6 @@ public class RailNeedByOutputTests
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World; var c = w.Coef;   // 国ごとの Coef
-        c.RailByRegion = 1;
         sim.StepQuarter();   // 産出が載った盤面
         int k = 0; foreach (var r in w.Regions) r.LastTradePotential = ++k;   // 潜在量の比は州ごとに違う（産出の比と離す）
         var b = Transport.RailNeedBasis(w, c);
@@ -45,7 +44,7 @@ public class RailNeedByOutputTests
         sim.DiplomacyFrozen = true;
         foreach (var n in sim.Nations)
         {
-            var c = n.World.Coef; c.RailByRegion = 1; c.CivilWarLandslideRatio = 0;
+            var c = n.World.Coef; c.CivilWarLandslideRatio = 0;
             n.World.Discovered[Discovery.LocomotiveRow] = true;
             int i = 0; foreach (var r in n.World.Regions) r.RailTrack = (i++ % 2 == 0) ? 1e-3 : 0.0;   // φ が 0 と 1 の間（need の基底で φ が変わる）
         }

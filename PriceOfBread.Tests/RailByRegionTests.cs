@@ -20,7 +20,7 @@ public class RailByRegionTests
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: coef) { DiplomacyFrozen = true };
         var w = sim.Nations[0].World; coef = w.Coef;   // 国ごとの Coef（構築で別のインスタンス）
-        coef.RailByRegion = 1; coef.ThreatRailTargetWeight = 0; coef.TransportCongestionWeight = 0; coef.ShipFuelRate = 0;
+        coef.ThreatRailTargetWeight = 0; coef.TransportCongestionWeight = 0; coef.ShipFuelRate = 0;
         w.Discovered[Discovery.LocomotiveRow] = true; w.ShipCapacity = 1e18; w.ShipSteamShare = new Share(0);
         var regs = new List<Region>();
         int k = 0;
@@ -35,37 +35,20 @@ public class RailByRegionTests
         return (w, regs);
     }
 
+    /// <summary>(1702) 戦災の摩耗：Transport.WearRail は全ての州の線路を (1−wear) 倍し、国の容量（RailCapacity）は州の線路の和に追従する。
+    /// 期待値は試験が手で書く（州ごとに違う線路 k×10 を置き、wear 0.25 で 0.75 倍＝和も 0.75 倍）。⚠壊し方＝摩耗を外す・州の一部だけにかける → 赤。</summary>
     [Fact]
-    public void 旗0では州の線路を書いても敷きは国の容量へ_州の線路は動かない()
+    public void 戦災の摩耗は州の線路を一斉に減らし国の容量は州の和に従う()
     {
-        var coef = new Coefficients();
-        var w = France(coef); coef = w.Coef;
-        coef.RailByRegion = 0;   // 旗 0 の経路の番人（既定は 2026-11-13 に 1）
-        Assert.True(w.Regions.Count > 5, "州の数 " + w.Regions.Count);
-        w.Discovered[Discovery.LocomotiveRow] = true; w.RailCapacity = 0;
-        foreach (var r in w.Regions) r.RailTrack = 123.0;
-        Transport.Step(w, coef);
-        foreach (var r in w.Regions) Assert.Equal(123.0, r.RailTrack);   // 旗 0 は州の線路を減らさず積まない
-        Assert.True(w.RailCapacity > 0, "前提が崩れた：旗 0 で国の容量に積んでいない");
-        double sum = 0; foreach (var r in w.Regions) sum += r.RailTrack;
-        Assert.NotEqual(sum, w.RailCapacity);   // 読み口は欄（州の和ではない）
-    }
-
-    [Fact]
-    public void 旗0の清算は州の線路を読まない()
-    {
-        static double[] RunOne(bool track)
-        {
-            var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
-            foreach (var n in sim.Nations) { n.World.Coef.RailByRegion = 0; n.World.Discovered[Discovery.LocomotiveRow] = true; n.World.ShipCapacity = 1e9; if (track) foreach (var r in n.World.Regions) r.RailTrack = 1e12; }   // 船腹を大きく＝内陸の州の容量が線路で決まる盤面
-            sim.StepQuarter();
-            var o = new List<double>();
-            foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { o.Add(r.LastTradeThrottle); o.Add(r.LastTradePotential); o.Add(r.LastTransportCap); foreach (var m in r.Markets) { o.Add(m.Stock); o.Add(m.Price); } }
-            return o.ToArray();
-        }
-        var a = RunOne(false); var b = RunOne(true);
-        Assert.True(a.Length > 30, "調べた値の数 " + a.Length);
-        for (int i = 0; i < a.Length; i++) Assert.Equal(BitConverter.DoubleToInt64Bits(a[i]), BitConverter.DoubleToInt64Bits(b[i]));
+        var w = France(new Coefficients());
+        Assert.True(w.Regions.Count > 5, "前提：州が複数ある " + w.Regions.Count);
+        double sum = 0; int k = 0;
+        foreach (var r in w.Regions) { r.RailTrack = 10.0 * ++k; sum += r.RailTrack; }
+        Assert.Equal(sum, w.RailCapacity, 9);
+        Transport.WearRail(w, 0.25);
+        k = 0;
+        foreach (var r in w.Regions) Assert.Equal(0.75 * 10.0 * ++k, r.RailTrack, 9);
+        Assert.Equal(0.75 * sum, w.RailCapacity, 9);
     }
 
     [Fact]
@@ -79,7 +62,7 @@ public class RailByRegionTests
             sim.DiplomacyFrozen = true;
             foreach (var n in sim.Nations)
             {
-                var c = n.World.Coef; c.RailByRegion = 1; c.TransportBuildRate = 0; c.CivilWarLandslideRatio = 0;
+                var c = n.World.Coef; c.TransportBuildRate = 0; c.CivilWarLandslideRatio = 0;
                 n.World.Discovered[Discovery.LocomotiveRow] = true;
                 foreach (var r in n.World.Regions) r.RailTrack = full ? 1e15 : 0.0;
             }
@@ -164,7 +147,6 @@ public class RailByRegionTests
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
-        uk.Coef.RailByRegion = 1; fr.Coef.RailByRegion = 1;
         int k = 0; foreach (var q in uk.Regions) { q.LastTradePotential = ++k; q.RailTrack = 10.0 * k * k; }   // 線路は潜在量の比と違う形（k²）＝旧の規則（送り手の容量×取り分）と見分ける
         foreach (var q in fr.Regions) q.RailTrack = 7.0;
         var r = uk.Regions.Find(x => x.Id != 0)!;
@@ -188,7 +170,7 @@ public class RailByRegionTests
         sim.DiplomacyFrozen = true;
         foreach (var n in sim.Nations)
         {
-            var c = n.World.Coef; c.RailByRegion = 1; c.CivilWarLandslideRatio = 0;   // (1682) 旗 RailNeedByOutput を焼いた＝g1FormulaViol（潜在量の比の式）は旗 1 の盤面では破れる側（RailNeedByOutputTests の G_F が同じ表を旗 1 の式で読む）
+            var c = n.World.Coef; c.CivilWarLandslideRatio = 0;   // (1682) 旗 RailNeedByOutput を焼いた＝g1FormulaViol（潜在量の比の式）は旗 1 の盤面では破れる側（RailNeedByOutputTests の G_F が同じ表を旗 1 の式で読む）
             n.World.Discovered[Discovery.LocomotiveRow] = true;
             int i = 0; foreach (var r in n.World.Regions) r.RailTrack = (i++ % 2 == 0) ? 1e15 : 0.0;
         }

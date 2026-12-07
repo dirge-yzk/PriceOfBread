@@ -5,11 +5,7 @@ public static class Transport
     public static void Step(World w, Coefficients c)
     {
         var rm = Instruments.On ? Instruments.RailMonthBegin(w, c) : null;
-        if (c.RailByRegion > 0)
-        {
-            foreach (var r in w.Regions) r.RailTrack = System.Math.Max(0, r.RailTrack * (1 - c.TransportDecay));
-        }
-        else w.RailCapacity = System.Math.Max(0, w.RailCapacity * (1 - c.TransportDecay));
+        foreach (var r in w.Regions) r.RailTrack = System.Math.Max(0, r.RailTrack * (1 - c.TransportDecay));
         w.ShipCapacity = System.Math.Max(0, w.ShipCapacity * (1 - c.TransportDecay));
         double target = Target(w, c);
         double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
@@ -57,25 +53,15 @@ public static class Transport
 
     internal static void WearRail(World w, double wear)
     {
-        if (w.Coef.RailByRegion > 0)
-        {
-            if (Instruments.On) Instruments.RailWar(w, wear);
-            foreach (var r in w.Regions) r.RailTrack *= 1.0 - wear;
-        }
-        else w.RailCapacity *= 1.0 - wear;
+        if (Instruments.On) Instruments.RailWar(w, wear);
+        foreach (var r in w.Regions) r.RailTrack *= 1.0 - wear;
     }
 
     internal static double TakeRailForMove(World from, Region r, double sh)
     {
-        if (from.Coef.RailByRegion > 0)
-        {
-            var mv = Instruments.On ? Instruments.RailMoveBegin(from, r) : null;
-            mv?.End(r);
-            return 0.0;
-        }
-        double rail = from.RailCapacity * sh;
-        from.RailCapacity -= rail;
-        return rail;
+        var mv = Instruments.On ? Instruments.RailMoveBegin(from, r) : null;
+        mv?.End(r);
+        return 0.0;   // 州の線路は Region.RailTrack に付いて移る＝国の容量を割らない（返りは常に 0）
     }
 
     internal static double PreRailCapacity(World w, Coefficients c) => w.TotalPopulation * c.TransportTargetPerPop;
@@ -103,7 +89,6 @@ public static class Transport
 
     internal static void Receive(World to, double rail, double ship, double steamShare)
     {
-        if (rail > 0) to.RailCapacity += rail;
         if (!(ship > 0)) return;
         double tot = to.ShipCapacity + ship;
         double s = (to.ShipSteamShare.Value * to.ShipCapacity + steamShare * ship) / tot;
@@ -132,7 +117,7 @@ public static class Transport
     private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, Instruments.RailMonth? rm = null)
     {
         double addTotal = 0, addSteam = 0;
-        bool byReg = rail && c.RailByRegion > 0;
+        bool byReg = rail;   // 線路は州ごと（Region.RailTrack）・船だけが国の容量
         double perGood = default;
         (double Even, double TotalPot) basis = default;
         if (byReg)
@@ -142,13 +127,13 @@ public static class Transport
         }
         else
         {
-            double cap = rail ? w.RailCapacity : w.ShipCapacity;
+            double cap = w.ShipCapacity;
             double gapUnits = (target - cap) * c.TransportBuildRate / c.TransportCapPerUnit;
             if (gapUnits <= 1e-9) return (0, 0);
             int regCount = 0;
             foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) regCount++;
             if (regCount == 0) return (0, 0);
-            perGood = rail ? gapUnits / regCount / goods.Length : gapUnits / regCount;
+            perGood = gapUnits / regCount;
         }
         foreach (var r in w.Regions)
         {
@@ -171,14 +156,14 @@ public static class Transport
             }
             int buyerIdx = rail ? r.InvestorPopIndex : (r.MerchantPopIndex >= 0 ? r.MerchantPopIndex : r.InvestorPopIndex);
             var investor = r.Pops[buyerIdx]; w.Cost[CostLedger.TransportBuyScans] += goods.Length;   // (1485) 計算量の台帳（診断）：買いに進んだ州で見た財の数（計算に触れない）
-            if (byReg)   // 州の線路は必ず対で買う（下の財ごとの道は船と RailByRegion 0 の線路だけ）
+            if (byReg)   // 州の線路は必ず対で買う（下の財ごとの道は船だけ）
             {
                 var (pairedUnits, pairedAdd) = BuyPaired(w, c, r, goods, perGood, investor, target, basis, terrLay, rm);
                 addTotal += pairedAdd;
                 rm?.Post(r, pairedUnits);
                 continue;
             }
-            double steamGate = rail ? 0.0 : Discovery.GoodGate(r, c.ShipTier2GoodId);
+            double steamGate = Discovery.GoodGate(r, c.ShipTier2GoodId);
             double steamMult = c.ShipTier2CapMult * steamGate;
             int pick = -1;
             if (!rail)
@@ -202,15 +187,15 @@ public static class Transport
             foreach (int gi in goods)
             {
                 if (gi < 0 || gi >= r.Markets.Length) continue;
-                if (!rail && gi != pick) continue;
-                double mult = (!rail && gi == c.ShipTier2GoodId) ? steamMult : 1.0;
+                if (gi != pick) continue;
+                double mult = gi == c.ShipTier2GoodId ? steamMult : 1.0;
                 double want = perGood / mult;
                 double buy = InternationalMarket.Procure(w, r, gi, want, investor);
                 if (buy <= 1e-9) continue;
                 double add = buy * c.TransportCapPerUnit * mult;
-                if (rail) w.RailCapacity += add; else w.ShipCapacity += add;   // (1489) ここへ届くのは船と RailByRegion 0 の線路だけ（州の線路は上の BuyPaired）
+                w.ShipCapacity += add;   // (1489) ここへ届くのは船だけ（州の線路は上の BuyPaired）
                 addTotal += add;
-                if (!rail && gi == c.ShipTier2GoodId) addSteam += add;
+                if (gi == c.ShipTier2GoodId) addSteam += add;
             }
         }
         return (addTotal, addSteam);

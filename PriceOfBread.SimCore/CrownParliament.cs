@@ -13,16 +13,11 @@ public static class CrownParliament
             w.ParliamentControl = target;
         if (c.SummonParliamentRate > 0)
         {
-            if (c.SummonByInterestShare > 0)
-            {
-                double rev = w.LastRevenuePerMonth.Value;
-                double x = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
-                double s = PoliticalQuantities.Clamp01(x / c.MaxInterestShareOfRevenue.Value);
-                double t = PowerShares.DebtGrip(w);
-                w.ParliamentControl = w.ParliamentControl + c.SummonParliamentRate * s * System.Math.Max(0, t - w.ParliamentControl);
-            }
-            else if (w.AusterityIntensity > 0.5)
-                w.ParliamentControl = PoliticalQuantities.Clamp01(w.ParliamentControl + c.SummonParliamentRate * (w.AusterityIntensity - 0.5) * 2.0);
+            double rev = w.LastRevenuePerMonth.Value;
+            double x = !(rev > 0) ? 0 : w.LastInterestPerMonth.Value / rev;
+            double s = PoliticalQuantities.Clamp01(x / c.MaxInterestShareOfRevenue.Value);
+            double t = PowerShares.DebtGrip(w);
+            w.ParliamentControl = w.ParliamentControl + c.SummonParliamentRate * s * System.Math.Max(0, t - w.ParliamentControl);
         }
         if (c.SummonParliamentRate > 0 && w.Crown != CrownForm.None && w.CoopParliamentCrown < -0.5 && w.Legitimacy > CrownRollbackLegitimacyMin && w.ArmyAllegiance > CrownRollbackArmyAllegianceMin)
             w.ParliamentControl = System.Math.Max(0, w.ParliamentControl - c.SummonParliamentRate);

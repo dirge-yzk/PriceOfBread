@@ -20,73 +20,6 @@ public class CrownPcInstrumentTests
     /// <summary>①②②′ を閉じる（率を 0 へ）＝召集と巻き返しだけが動く盤面。</summary>
     private static void CloseContinuous(Coefficients c) { c.ParliamentPressureRate = 0; c.ArmyPcPressure = 0; }
 
-    /// <summary>T0：前の断面を取り、Step を直に呼んだ直後に数える（共有層を挟まない）＝事象の無い四半期の残差は 0。仏・英・米・日・露を 8 四半期。</summary>
-    [Fact]
-    public void Stepの直後に数えれば残差は0()
-    {
-        int rows = 0, active = 0;
-        foreach (var cfg in new[] { NationConfig.France(), NationConfig.Britain(), NationConfig.America(), NationConfig.Japan(), NationConfig.Russia() })
-        {
-            var w = Nation(cfg); var c = w.Coef;
-            c.SummonByInterestShare = 0;   // ★(901) 旧の召集の式の番人（旗 0 の初期化子・★(832) ① (a) の型）
-            if (w.Polity != Polity.Republic) w.ParliamentControl = 0.3;   // ② が動く高さ（王権の支持が代議制を上回る国で）
-            for (int q = 0; q < 8; q++)
-            {
-                w.AusterityIntensity = q % 2 == 0 ? 0.9 : 0.2;
-                var prev = Instruments.CrownSnap(w);
-                CrownParliament.Step(w, c);
-                var row = Instruments.CrownCompute(w, prev);
-                Assert.False(row.RegimeEvent);   // Step は ApplyRegime を呼ばない
-                if (row.Relabel) continue;       // 再ラベルは Step の中で参政権を動かしうる（① の cur が読む）＝自己申告の限界
-                rows++;
-                if (row.Run.Summon != 0 || row.Run.Term1 != 0 || row.Run.Term2 != 0 || row.Run.Term2p != 0) active++;
-                Assert.True(row.Explain is 0 or 7, $"{Instruments.NameOf(w)} q{q} explain={row.Explain} residual={row.Residual}");
-                if (row.Explain == 0) Assert.Equal(0.0, row.Residual);
-            }
-        }
-        Assert.True(rows >= 30, $"前提：再ラベルの無い行が十分ある rows={rows}");
-        Assert.True(active >= 10, $"前提：項が動いた行がある active={active}");
-    }
-
-    /// <summary>T1：召集だけが効く盤面（Austerity 0.8・①②②′ を閉じる・巻き返しの門を閉じる）。summonTerm＝0.02×(0.8−0.5)×2＝0.012。</summary>
-    [Fact]
-    public void 召集だけの盤面で召集の項は式の値で残差は0()
-    {
-        var w = Nation(NationConfig.France()); var c = w.Coef;
-        Assert.Equal(0.02, c.SummonParliamentRate);   // 手の数の前提
-        CloseContinuous(c);
-        c.SummonByInterestShare = 0;   // ★(896) 旧の召集の式の番人（旗 0 の初期化子・★(832) ① (a) の型）
-        w.ParliamentControl = 0.2; w.CoopParliamentCrown = 0; w.AusterityIntensity = 0.8;
-        var prev = Instruments.CrownSnap(w);
-        CrownParliament.Step(w, c);
-        var row = Instruments.CrownCompute(w, prev);
-        Assert.True(Math.Abs(row.Run.Summon - 0.012) <= 1e-15, $"summon={row.Run.Summon}");
-        Assert.True(Math.Abs(w.ParliamentControl - 0.2 - 0.012) <= 1e-15);
-        Assert.False(row.Run.SummonClamp);
-        Assert.Equal(0.0, row.Run.Rollback); Assert.Equal(0.0, row.Run.Term1); Assert.Equal(0.0, row.Run.Term2); Assert.Equal(0.0, row.Run.Term2p);
-        Assert.Equal(0.0, row.Residual);
-        Assert.Equal(0, row.Explain);
-    }
-
-    /// <summary>T2：Clamp01 に当たる盤面（pcPrev 0.995・Austerity 1.0＝素の和 1.015）＝summonClampHitFlag・summonTerm＝1−0.995。</summary>
-    [Fact]
-    public void 召集が1で切られた四半期に切りの印が立つ()
-    {
-        var w = Nation(NationConfig.France()); var c = w.Coef;
-        Assert.Equal(0.02, c.SummonParliamentRate);
-        CloseContinuous(c);
-        c.SummonByInterestShare = 0;   // ★(896) 旧の召集の式の番人（旗 0 の初期化子・★(832) ① (a) の型）
-        w.ParliamentControl = 0.995; w.CoopParliamentCrown = 0; w.AusterityIntensity = 1.0;
-        var prev = Instruments.CrownSnap(w);
-        CrownParliament.Step(w, c);
-        Assert.Equal(1.0, w.ParliamentControl);   // 前提：エンジンが 1 で切った
-        var row = Instruments.CrownCompute(w, prev);
-        Assert.True(row.Run.SummonClamp);
-        Assert.True(Math.Abs(row.Run.Summon - 0.005) <= 1e-12, $"summon={row.Run.Summon}");
-        Assert.Equal(0.0, row.Residual);
-        Assert.Equal(0, row.Explain);
-    }
-
     /// <summary>T3：① の門（純粋な関数に手の入力）。rep 0.6・cur 0.3・inertia 0.1・動員 2・保持力 1 → term1＝0.04×0.3。門の片方を閉じると 0。</summary>
     [Fact]
     public void 議会の圧力は門が2つとも開いたときだけ動く()
@@ -114,7 +47,7 @@ public class CrownPcInstrumentTests
     [Fact]
     public void 王権と軍の圧力の当て直しは手の数で合い押す先の下限0が働く()
     {
-        var c = new Coefficients(); c.SummonParliamentRate = 0.02; c.SummonByInterestShare = 0; c.ParliamentPressureRate = 0.04; c.ArmyPcPressure = 0.1; c.ArmyPoliticalWeight = 1.0;
+        var c = new Coefficients(); c.SummonParliamentRate = 0.02; c.ParliamentPressureRate = 0.04; c.ArmyPcPressure = 0.1; c.ArmyPoliticalWeight = 1.0;
         var x = new Instruments.CrownInputs { Rep = 0.6, CrownS = 0.9, Legitimacy = 0.5, Inertia = 0.1, Lean = 0.5, SoldierShare = 0.4, Austerity = 0 };
         Instruments.CrownRun Run(double start) => Instruments.CrownApply(x, c, start, Polity.Absolutist, CrownForm.Absolutist, SeizureForm.None, 0, 0, 0.6);
         var r = Run(0.5);
@@ -132,7 +65,6 @@ public class CrownPcInstrumentTests
         var w = Nation(NationConfig.France()); var c = w.Coef;
         Assert.Equal(0.02, c.SummonParliamentRate);
         CloseContinuous(c);
-        c.SummonByInterestShare = 0;   // ★(896) 旧の召集の式の番人（旗 0 の初期化子・★(832) ① (a) の型）
         w.ParliamentControl = 0.3; w.AusterityIntensity = 0; w.CoopParliamentCrown = -0.8; w.Legitimacy = 0.9; w.ArmyAllegiance = 0.5;
         var prev = Instruments.CrownSnap(w);
         CrownParliament.Step(w, c);
@@ -157,26 +89,12 @@ public class CrownPcInstrumentTests
         Assert.Equal(0.0, rowA.Residual);
     }
 
-    /// <summary>T5：政変（ApplyRegime）。Step の前なら regimeEventFlag と explainCode 4・Step の後なら explainCode 3。</summary>
+    /// <summary>T5：政変（ApplyRegime）。Step の後なら explainCode 3（前半の Step の前は T5′）。</summary>
     [Fact]
     public void 政変の四半期は印と説明の区分で残差が説明される()
     {
-        var w = Nation(NationConfig.France()); var c = w.Coef;
-        CloseContinuous(c);
-        c.SummonByInterestShare = 0;   // ★(901) 旧の召集の式の番人（旗 0 の初期化子・★(832) ① (a) の型）
-        w.ParliamentControl = 0.0; w.CoopParliamentCrown = 0; w.AusterityIntensity = 0.8;
-        var prev = Instruments.CrownSnap(w);
-        CrownParliament.ApplyRegime(w, c, Polity.ConstitutionalMonarchy);   // Transition＝Step の前
-        CrownParliament.Step(w, c);
-        var row = Instruments.CrownCompute(w, prev);
-        Assert.True(row.RegimeEvent);
-        Assert.NotEqual(0.0, row.Residual);   // 前の断面から始めると説明できない
-        Assert.Equal(0.0, row.ResidualAlt);
-        Assert.Equal(4, row.Explain);
-
         var w2 = Nation(NationConfig.France()); var c2 = w2.Coef;
         CloseContinuous(c2);
-        c2.SummonByInterestShare = 0;   // ★(901) 旧の召集の式の番人（旗 0 の初期化子・★(832) ① (a) の型）
         w2.ParliamentControl = 0.0; w2.CoopParliamentCrown = 0; w2.AusterityIntensity = 0.8;
         var prev2 = Instruments.CrownSnap(w2);
         CrownParliament.Step(w2, c2);
@@ -196,7 +114,6 @@ public class CrownPcInstrumentTests
         {
             var w = Nation(NationConfig.France()); var c = w.Coef;
             CloseContinuous(c);
-            c.SummonByInterestShare = 1;
             double gy = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value;
             Assert.True(gy > 0, "前提：名目GDP が正");
             w.GovDebt = new MoneyStock(dg * gy); w.LastRevenuePerMonth = new MoneyPerMonth(100); w.LastInterestPerMonth = new MoneyPerMonth(interest);
@@ -281,14 +198,13 @@ public class CrownPcInstrumentTests
         Assert.Equal(0, ok);
     }
 
-    /// <summary>★(896) T1′：旗 SummonByInterestShare＝1 の召集だけの盤面（利払い÷歳入 0.8＝圧力 1・国債＝年の名目GDP の 0.6 倍・PC 0.2）＝計器の項はエンジンの動き（0.02×1×0.4）・残差 0・切りの印は立たない・説明の区分 0。
+    /// <summary>★(896) T1′：利払いで開く召集だけの盤面（旗 SummonByInterestShare は (1702) で焼き込み済み）（利払い÷歳入 0.8＝圧力 1・国債＝年の名目GDP の 0.6 倍・PC 0.2）＝計器の項はエンジンの動き（0.02×1×0.4）・残差 0・切りの印は立たない・説明の区分 0。
     /// 計器の写しを旗で分けないと旧の式（緊縮 0＝項 0）で数えて残差が 0.008 になる＝この試験が赤。</summary>
     [Fact]
     public void 旗1の召集だけの盤面で計器の項はエンジンの動きで残差は0()
     {
         var w = Nation(NationConfig.France()); var c = w.Coef;
         CloseContinuous(c);
-        c.SummonByInterestShare = 1;
         double gy = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value;
         Assert.True(gy > 0, "前提：名目GDP が正");
         w.GovDebt = new MoneyStock(0.6 * gy); w.LastRevenuePerMonth = new MoneyPerMonth(100); w.LastInterestPerMonth = new MoneyPerMonth(80);
@@ -311,7 +227,6 @@ public class CrownPcInstrumentTests
         foreach (var cfg in new[] { NationConfig.France(), NationConfig.Britain(), NationConfig.America(), NationConfig.Japan(), NationConfig.Russia() })
         {
             var w = Nation(cfg); var c = w.Coef;
-            c.SummonByInterestShare = 1;
             double gy = Calendar.PerMonthToPerYear(w.NominalGdpPerMonth).Value;
             w.GovDebt = new MoneyStock(0.7 * gy); w.LastRevenuePerMonth = new MoneyPerMonth(100);
             if (w.Polity != Polity.Republic) w.ParliamentControl = 0.3;

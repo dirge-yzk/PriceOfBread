@@ -6,7 +6,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1642) c193vs 講和で属国にする 3 か所（属国化・保護国・宗主の交代）の受け入れを侵略の屈服と同じ力の比
-/// （ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)）へそろえる旗 <see cref="Coefficients.VassalAcceptByForce"/> の機構の番人。
+/// （ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)）へそろえる規則（<c>Diplomacy.VassalAcceptByForce</c>・旗は (1642) の後に焼き込み済み）の機構の番人。
 /// 事前登録 measurements/m1642_20261205_prereg_vs.txt。盤面は試験の中で置く（軍の量・文化・宗教）。期待値は盤面の桁の開き
 /// （敗者の軍 1e6 対 勝者の陸軍力 900 前後＝届かない・敗者の軍 1＝必ず届く）から作り、エンジンの ColonizeForce・SubmitLine を呼ばない
 /// （T6 だけは投射の値で盤面の軍の量を置く＝判定の期待はリテラルの比で書く）。

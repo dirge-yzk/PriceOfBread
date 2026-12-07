@@ -1025,7 +1025,7 @@ public static class Politics
         foreach (var r in w.Regions)
         {
             if (!r.IsPort) continue;
-            if (w.Coef.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) continue;   // 植民地格の港を本国の関税の母集合に入れない
+            if (r.Tier == RegionTier.Colonial) continue;   // 植民地格の港を本国の関税の母集合に入れない
             double pop = r.SumPopulation();
             if (!(pop > 0)) continue;
             num += pop * ForeignShareSum(r); den += pop;
@@ -1038,7 +1038,7 @@ public static class Politics
         double line = 0.5 * c.ForeignRuleFromTreaty;
         if (!(line > 0)) return false;
         foreach (var r in w.Regions)
-            if (r.IsPort && !(c.TreatyPortHomeOnly > 0 && r.Tier == RegionTier.Colonial) && ForeignShareSum(r) >= line) return true;   // 植民地格の港では立たない
+            if (r.IsPort && r.Tier != RegionTier.Colonial && ForeignShareSum(r) >= line) return true;   // 植民地格の港では立たない
         return false;
     }
 

@@ -43,13 +43,9 @@ public static partial class Instruments
             if (ports.Count == 0) continue;
             var c = w.Coef;
             double norm = Diplomacy.DistanceNormKm;
-            // (1485) 陸の倍率（terrCost×landRatio）：旗 RailByRegion＞0（既定）は清算と同じ純関数 Transport.LandMul（州の線路の率 φ・発見の門は読まない）を読む。
-            //   旗 0 の枝だけが下の写し（自国の発見の門＝Transport.RailBuyGate〔線路の財を買う門・世界の発見の和〕とは別の門）を使う。
-            bool byReg = c.RailByRegion > 0;
-            double railTarget = byReg ? Transport.Target(w, c) : 0.0;
-            var railBasis = byReg ? RailBasisNoScan(w, c) : default;
-            double railGate = Discovery.RailTransport(w.Discovered) ? 1.0 : 0.0;
-            double landRatio = c.LandSeaCostRatio * (1.0 - railGate * (1.0 - PoliticalQuantities.Clamp01(c.RailCostFraction)));   // BilateralMarket.StepBilateral の旗 RailByRegion 0 の枝の landRatio の式の写し
+            // (1485) 陸の倍率（terrCost×landRatio）：清算と同じ純関数 Transport.LandMul（州の線路の率 φ・発見の門は読まない）を読む。
+            double railTarget = Transport.Target(w, c);
+            var railBasis = RailBasisNoScan(w, c);
             string nat = NameOf(w);
             foreach (var r in w.Regions)
             {
@@ -60,24 +56,17 @@ public static partial class Instruments
                 var pOld = Climate.CityCoord(gcPickName); var pUsed = Climate.CityCoord(r.NearestPortName);
                 var (gcKm, landKmOld) = PortchEff((cc.Lat, cc.Lon), (pOld.Lat, pOld.Lon));
                 var (_, landKmNew) = PortchEff((cc.Lat, cc.Lon), (pUsed.Lat, pUsed.Lon));
-                // BilateralMarket.StepBilateral の旗 RailByRegion 0 の枝の terrCost の段の写し
-                int ti = (int)r.Terrain;
-                double horse = ti < c.TerrainHorseCost.Length ? c.TerrainHorseCost[ti] : 1.0;
-                double rail = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
-                double terrCost = horse + railGate * (rail - horse);
-                if (r.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) terrCost = c.TerrainWaterMajorCost;
-                else if (r.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) terrCost = c.TerrainWaterMinorCost;
                 // BilateralMarket.StepBilateral の内陸の鉄道の門（港でなく NearestPortDistanceKm＞1e-9 の州だけ InlandRailAfterDecay を掛ける）の写し（距離が 0 に近い州は減衰なし＝1）
                 double decayOld = gcKm > 1e-9 ? 1.0 / (1.0 + gcKm / norm) : 1.0;
                 double decayUsed = r.NearestPortDistanceKm > 1e-9 ? 1.0 / (1.0 + r.NearestPortDistanceKm / norm) : 1.0;
-                double landMulReg = byReg ? Transport.LandMul(w, c, r, railTarget, railBasis).K : 0.0;   // (1485)
+                double landMulReg = Transport.LandMul(w, c, r, railTarget, railBasis).K;   // (1485)
                 sk.W ??= Open("portch", seed);
                 if (!sk.Header) { sk.W.WriteLine(PortchHeaderText); sk.Header = true; }
                 sk.W.WriteLine(string.Join('\t', w.Year.ToString(inv), nat, r.Name, gcPickName, r.NearestPortName,
                     PortchR(gcKm), PortchR(landKmOld), PortchR(landKmNew), PortchR(r.NearestPortDistanceKm),
                     PortchR(decayOld), PortchR(decayUsed),
                     SeaGraph.BasinAt(pOld.Lat, pOld.Lon).ToString(), r.SeaBasin.ToString(),
-                    PortchR(byReg ? landKmOld * landMulReg : landKmOld * terrCost * landRatio), PortchR(byReg ? landKmNew * landMulReg : landKmNew * terrCost * landRatio)));
+                    PortchR(landKmOld * landMulReg), PortchR(landKmNew * landMulReg)));
             }
         }
     }
