@@ -1,0 +1,12 @@
+# (1426) split suite 木=/d/PoB_work/wt_c205ud HEAD=f396d2e60 2026-12-07 20:42:59
+list-tests Tests(Category!=FullLength)=3430 分け: H1=38 H2=94 I1=360 I2=462 R=2476 分けの和=3430 Tests.Ui=245 和=3675 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 7 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 478 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 7 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 438 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   360、スキップ:     0、合計:   360、期間: 8 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 489 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   462、スキップ:     0、合計:   462、期間: 8 m 15 s - PriceOfBread.Tests.dll (net10.0) 壁 502 秒
+Tests R rc=1 失敗!   -失敗:     2、合格:  2473、スキップ:     1、合計:  2476、期間: 17 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 1084 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1084 秒
+  失敗 PriceOfBread.Tests.DerivedValueRatchetTests.導いた値の書き手と入力と出力は表を超えない(spec: "Militancy@pop", isFunction: False, writers: 14, inputs: 7, outputs: 37) [514 ms]
+  失敗 PriceOfBread.Tests.EventRecordTests.書き手の役の並びは型ごとの表と同じ [68 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   245、スキップ:     0、合計:   245、期間: 1 m 28 s - PriceOfBread.Tests.Ui.dll (net10.0)

@@ -1,0 +1,36 @@
+mu0_flag0	T1_他国の属国の標的に割譲の段で勝つと国ごと併合される	Assert.False() Failure
+mu0_flag0	T6_枝ごとの結果	(a) 他国の属国の標的が 1.5 で残った
+mu0_flag0	T4_併合の前後で国庫と預金と貸出と国債と人口の和が同じ	Assert.False() Failure
+mu0_flag0	T7_予約はセーブの往復で保たれる	Assert.Single() Failure: The collection was empty
+mu0_flag0	T5_プレイヤーでもAIでも同じに併合される	場合 0：併合されていない
+mu0_flag0	T11_併合した州の住民に割譲と同じ被征服の不満が足される	Assert.False() Failure
+mu0_flag0	T8_既定は1	Assert.Equal() Failure: Values differ
+mu0_flag0	表の全ての行の名はCoefficientsにあり既定が表と同じである	「UnificationPeaceAnnex」の既定が表と違う（表 1・今 0）＝既定を変えたなら表の行を直す
+mu0_flag0	T9_同じ四半期の同じ負け手の予約は1つ	Assert.Single() Failure: The collection was empty
+mu0_flag0	T2_併合の後の統一のAIは同じ組へ宣戦しない	併合の後に同じ組の宣戦が起きた
+mu10_nomilitancy	T11_併合した州の住民に割譲と同じ被征服の不満が足される	Assert.Equal() Failure: Values are not within 9 decimal places
+mu11_protect	T6_枝ごとの結果	(c) 旗 1 の保護国の枝で統一の標的が残った
+mu1_nocall	T11_併合した州の住民に割譲と同じ被征服の不満が足される	Assert.False() Failure
+mu1_nocall	T1_他国の属国の標的に割譲の段で勝つと国ごと併合される	Assert.False() Failure
+mu1_nocall	T6_枝ごとの結果	(a) 他国の属国の標的が 1.5 で残った
+mu1_nocall	T4_併合の前後で国庫と預金と貸出と国債と人口の和が同じ	Assert.False() Failure
+mu1_nocall	T7_予約はセーブの往復で保たれる	Assert.Single() Failure: The collection was empty
+mu1_nocall	T9_同じ四半期の同じ負け手の予約は1つ	Assert.Single() Failure: The collection was empty
+mu1_nocall	T2_併合の後の統一のAIは同じ組へ宣戦しない	併合の後に同じ組の宣戦が起きた
+mu1_nocall	T5_プレイヤーでもAIでも同じに併合される	場合 0：併合されていない
+mu2_anywar	T3_統一の目的でない勝ち手の1州の負け手は残る	Assert.Empty() Failure: Collection was not empty
+mu3_treasury	T4_併合の前後で国庫と預金と貸出と国債と人口の和が同じ	国庫 の和が変わった：407192.5 → 49932.89541046197
+mu3b_repudiate	T4_併合の前後で国庫と預金と貸出と国債と人口の和が同じ	国債の元本 の和が変わった：471000 → 470000
+mu3b_repudiate	T11_併合した州の住民に割譲と同じ被征服の不満が足される	Assert.Equal() Failure: Values are not within 9 decimal places
+mu4_aionly	T5_プレイヤーでもAIでも同じに併合される	場合 1：併合されていない
+mu5_keeppower	T5_プレイヤーでもAIでも同じに併合される	場合 0：併合されていない
+mu5_keeppower	T6_枝ごとの結果	(a) 他国の属国の標的が 1.5 で残った
+mu5_keeppower	T1_他国の属国の標的に割譲の段で勝つと国ごと併合される	Assert.False() Failure
+mu5_keeppower	T9_同じ四半期の同じ負け手の予約は1つ	Assert.False() Failure
+mu5_keeppower	T4_併合の前後で国庫と預金と貸出と国債と人口の和が同じ	Assert.False() Failure
+mu5_keeppower	T7_予約はセーブの往復で保たれる	Assert.False() Failure
+mu5_keeppower	T11_併合した州の住民に割譲と同じ被征服の不満が足される	Assert.False() Failure
+mu6_anysingle	T3_統一の目的でない勝ち手の1州の負け手は残る	Assert.Empty() Failure: Collection was not empty
+mu7_dup	T9_同じ四半期の同じ負け手の予約は1つ	Assert.Single() Failure: The collection contained 2 items
+mu8_returned	T1_他国の属国の標的に割譲の段で勝つと国ごと併合される	Assert.Equal() Failure: Collections differ
+mu9_nogate	T10_投射圏の外の標的は割譲と同じく取れない	Assert.Empty() Failure: Collection was not empty
