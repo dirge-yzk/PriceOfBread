@@ -10,7 +10,6 @@ CatchupAbsorptionBlend	1	重み	-	-	-
 InnovationEliteSubstitute	1	重み	-	-	-
 HigherEduNeedPerEducated	0	重み	-	-	-
 ModernizationToHigherEdu	0	重み	-	-	-
-RecruitDestByVacancy	1	旗	130	132	85e21046c (1270)
 CornLawImportPenalty	1	重み	-	-	-
 DiscontentLawGap	0	器	-	-	-
 FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)
@@ -27,7 +26,6 @@ DefaultArrearsMonths	1	重み	-	-	-
 CrimeMilitancyWeight	1	重み	-	-	-
 CriminalClassEnabled	0	器	-	-	-
 EduProducersCoexist	0	器	-	-	-
-SubsistenceStage2	1	旗	72	74	f6ad79b3c (870)
 FertilityBase	1	重み	-	-	-
 FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-
@@ -43,7 +41,6 @@ OverheatFragilityThreshold	1	重み	-	-	-
 PolicyRateLoanWeight	0	重み	-	-	-
 DomesticStayFoodFill	1	旗	140	142	93b2ef66a (1335)
 DestFoodSymmetric	1	旗	142	144	7c309ffdb (1349)
-ArrearsBeyondOpenedRoom	1	旗	127	129	744b1499f (1250)
 ArrearsOnePredicate	0	器	-	-	-
 CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-
@@ -56,18 +53,15 @@ ConsSteel	1	重み	-	-	-
 BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 RailByRegion	1	旗	105	107	5810e9aa7 (1097)
 RailLayTerrain	1	器	-	-	-
-RailNeedByOutput	1	旗	111	113	5e432585b (1137)
 ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 SilverRushEnabled	0	器	-	-	-
 MineralCostFollowsGrade	0	器	-	-	-
 EndowmentCostFollowsAbundance	0	器	-	-	-
-TradeBuyBySupplyCurve	1	旗	116	118	7e017c333 (1172)
 EndowmentCostFollowsScarcity	0	器	-	-	-
 ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
 CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
 NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
-PaySalesToProducerBook	1	旗	124	126	87ba59753 (1228)
 CapSkipSellerPotential	1	旗	131	133	7379a3037 (1277)
 StateProcureAsSold	1	旗	143	145	df5a88af9 (1357)
 PortCapToThroughput	1	重み	-	-	-
@@ -99,8 +93,6 @@ LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
 FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
-SoldierVacancyFromZero	1	旗	115	117	bea18d4f5 (1166)
-SoldierToVacantSeat	1	旗	130	132	cb64c478f (1271)
 CollapsePeaceOneShare	1	旗	60	62	14d87b09e (791)
 HoardPanicWeight	1	重み	-	-	-
 LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）

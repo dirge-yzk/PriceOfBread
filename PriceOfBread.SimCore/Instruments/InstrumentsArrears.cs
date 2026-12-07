@@ -18,12 +18,12 @@ public static partial class Instruments
     /// <summary>試験の読み口：その国のまだ書いていない行（無ければ null）。</summary>
     internal static IReadOnlyList<string>? ArrearsPeek(World w) => ArWorlds.TryGetValue(w, out var s) ? s.Rows : null;
 
-    /// <summary>その月の未払い（月の請求の割合）を、本位にいるか（onGold）ごとに計器の算術で：本位の月と旗 ArrearsBeyondOpenedRoom 0 は 1−r・
+    /// <summary>その月の未払い（月の請求の割合）を、本位にいるか（onGold）ごとに計器の算術で：本位の月は 1−r・
     /// 本位の外の月は 1−r に (1−まだ開いていない余地÷払えない額) を掛ける（負は 0）。</summary>
     static double ArMonthAmount(Coefficients c, bool onGold, double r, double spare, double unopenedRoom)
     {
         double u = 1.0 - r;
-        if (onGold || !(c.ArrearsBeyondOpenedRoom > 0) || !(-spare > 0) || !(unopenedRoom >= 0)) return u;
+        if (onGold || !(-spare > 0) || !(unopenedRoom >= 0)) return u;
         double keep = 1.0 - unopenedRoom / -spare;
         return keep > 0 ? u * keep : 0;
     }

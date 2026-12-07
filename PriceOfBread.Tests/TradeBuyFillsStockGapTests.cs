@@ -17,10 +17,9 @@ public class TradeBuyFillsStockGapTests
 {
     private sealed record Bd(MultiNationSim Sim, int G, List<Region> Sellers, Region Buyer, World Bw);
 
-    private static Bd Make(double a1, int nSellers)
+    private static Bd Make(int nSellers)
     {
-        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(nSellers, c => c.TradeBuyBySupplyCurve = a1, nBuyers: 1);
-        foreach (var n in sim.Nations) { n.World.Coef.TradeBuyBySupplyCurve = a1; }
+        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(nSellers, nBuyers: 1);
         ClearingScopeTests.SetCalendar(sim, 1800, 1);
         Assert.Single(buyers);
         var buyer = buyers[0];
@@ -40,13 +39,11 @@ public class TradeBuyFillsStockGapTests
     private static void Clear(Bd b) => b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: true);
 
     /// <summary>L1a：売り手 1 つ（厚い）・買い手は産出 0・在庫 0・目標＝TargetStockBuffer×需要（500）・需要 500・値段は参照の約 8 倍。1 回の清算の輸入＝入手率×(目標−前の在庫＋需要×(rpT÷lp)^2ε)。
-    /// 旧の式（旗は (1577) で焼き込み済み）は 入手率×需要×(rpT÷lp)^2ε だけ（目標の分 500×入手率 が欠ける）で赤。A-1 の両側で同じ。</summary>
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void L1a_1回の清算で在庫の目標まで買う(double a1)
+    /// 旧の式（旗は (1577) で焼き込み済み）は 入手率×需要×(rpT÷lp)^2ε だけ（目標の分 500×入手率 が欠ける）で赤。</summary>
+    [Fact]
+    public void L1a_1回の清算で在庫の目標まで買う()
     {
-        var b = Make(a1, 1);
+        var b = Make(1);
         var m = b.Buyer.Markets[b.G];
         m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand;   // (1516) m1515 の盤面＝目標は需要に比例（Board の 50 は旧の床の盤面の字）
         double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), r = Ratio(b);
@@ -65,12 +62,10 @@ public class TradeBuyFillsStockGapTests
 
     /// <summary>L1b：売り手 2 つ（各 7 だけ売れる）・需要 10・目標＝TargetStockBuffer×需要・在庫 0。1 つ目の成約の後の X は〈目標＋需要×(rpT÷lp)^2ε−着いた後の在庫〉。
     /// 期待＝q1＋q2（q1＝min(7, 入手率×(目標＋需要の項))・q2＝min(7, 入手率×(目標＋需要の項−q1))）。輸入を 2 度引く誤り（μ2）は q2 が 0 になって赤。旧の式は需要の分しか買わず赤。</summary>
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void L1b_売り手2つで着いた量を1度だけ引く(double a1)
+    [Fact]
+    public void L1b_売り手2つで着いた量を1度だけ引く()
     {
-        var b = Make(a1, 2);
+        var b = Make(2);
         var m = b.Buyer.Markets[b.G];
         m.LastDemand = 10; m.TargetStock = b.Sim.Coef.TargetStockBuffer * m.LastDemand; m.Stock = 0;   // (1516) m1515 の盤面＝目標は需要に比例（1 回目は需要 1e-6・目標 10＝旧の床の盤面）
         double eps = b.Sim.Coef.PriceElasticity, r = Ratio(b), ts = m.TargetStock, dP = m.LastDemand * Math.Pow(r, 2 * eps);   // 値段の量の需要の項（買い手の値段 lp で読む）
@@ -102,7 +97,7 @@ public class TradeBuyFillsStockGapTests
     /// <summary>L2 の輪。返す値＝清算の後の在庫が下界に届いた月の数・上界を超えた月の数・24 か月目の締めの後の在庫÷目標・1 か月目の清算の後の在庫÷目標。</summary>
     internal static (int fills, int over, double endRatio, double firstAfter) Loop()
     {
-        var b = Make(1.0, 1);
+        var b = Make(1);
         var m = b.Buyer.Markets[b.G]; var ms = b.Sellers[0].Markets[b.G];
         double eps = b.Sim.Coef.PriceElasticity, acc = b.Bw.ExternalTradeAccess(), d0 = m.LastDemand;
         double rp = b.Bw.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;

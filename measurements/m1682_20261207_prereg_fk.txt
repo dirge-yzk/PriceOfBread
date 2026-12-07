@@ -1,0 +1,42 @@
+(1682) c202fk 事前登録（恒等の線・期限を過ぎた旗の焼き込みの束 3）。基準 m1680（b3ec9c0fd・SOURCE-HASH 19bf10b852ebb858）。この文書は実装の前に単独でコミットする（実装の下書きは作業木にあるが未コミット＝結果は見ていない）。
+[1] 恒等の線。予言＝0（成績表の全行バイト一致・名乗り行の SOURCE-HASH を除く）。挙動を変えない。.cost の推定は 0 秒の予言（変わらない）。
+    形の名乗り：入口でも尾でもない（旗の旧の枝の焼き込み）。浮動小数の順序は変えない（旗の既定の値の経路だけを残す）。
+
+[2] 焼く旗は 8 本（控えの CapSkipSellerPotential・FamineGateReturnsRural は使わない）。App・Display・Runner の読み手は 0（grep 済み・1b1e5ec00）。
+ 旗                      定義                              読み手（SimCore）                                                    試験（SimCore の外）
+ SubsistenceStage2       p02_borrow_polity_epidemic.cs:36  EconomyStep.cs:101（頭）・:2388（農業失業）                           SubsistenceStage2Tests・SubsistenceTechShareTests・SubstInstrumentTests・IdeaBoardLoadTests・DormantIdentityTests（注だけ）
+ RailNeedByOutput        p04_trade.cs:79                   Transport.cs:98・:102・BilateralMarket.cs:391・World.cs:1183（byOut）・InstrumentsRk.cs:31・Model.cs:773（注）   RailNeedByOutputTests・RailByRegionTests・RailProcureNationalTests
+ SoldierVacancyFromZero  p08_audit_soldiers.cs:20          Meritocracy.cs:16・:360（emptySeat）・InstrumentsSoldierVac.cs（注）      SoldierVacancyFromZeroTests・SerfGatePoolTests
+ TradeBuyBySupplyCurve   p04:107                           BilateralMarket.cs:794（a1On）・EconomyStep.cs:870（t1Copy＝常に真）・InstrumentsCapskip.cs:41・MultiNationSim.cs:1782〜:1783（.cost の行の名の文字列）   TradeBuyFillsStockGapTests・TradeClearingTests・TradeT1Tests・CapSkipSellerPotentialTests
+ PaySalesToProducerBook  p04:155                           InternationalMarket.cs:80・InstrumentsPaysale.cs（注）                    PaySalesProducerBookTests
+ ArrearsBeyondOpenedRoom p03_debt_money.cs:100             Fiscal.cs:507・:513・Simulation.cs:1864（注）・InstrumentsArrears.cs:21・:26   ArrearsOpenedRoomTests
+ RecruitDestByVacancy    Coefficients.cs:77                MultiNationSim.cs:1516・InstrumentsRegionProd.cs:8（注）                 RecruitVacancyTests
+ SoldierToVacantSeat     p08:22                            Military.cs:121・:158（注）                                              SoldierToVacantSeatTests・ClsflowInstrumentTests:421
+ 全 8 本に DormantIdentityTests（注だけ＝表から外した旨の注）・flag_life.tsv（8 行を消す）・ident.cfg（注だけ）・古い突然変異の台本（scripts の読み手＝POB_COEF で 0 を置く生きた台本は無い。scripts/instruments/m1178/arms1178.sh が注に TradeBuyBySupplyCurve=0 を書くだけ＝過去の記録）。measurements は *.manifest・*.cost（過去の記録）だけ。
+ SaveGame の名の表・Runner の係数の反射：旗は Coefficients の欄＝名前と型で書く＝欄を消すだけ。POB_COEF の名前解決の読み手は上の grep（scripts・measurements の台本）に 0。
+ docs/機能の台帳.md の錨：該当の行の旗名の字は注（履歴）として残す（錨の鍵は変えない）。
+
+[2a] 旗 0 の道が死んでいる根拠：全 8 本とも既定 1・POB_COEF で 0 を置く生きた台本が無い・旗 0 を明示する試験は上の試験だけ。
+[2b] 旗 0 を固定する番人の扱い（今の盤面へ移すか、旧の主張だけなら消す）：
+   ・SubsistenceStage2Tests の旗 0 の試験（欄に書かない）・植民地の旗 0 の枝は消す（旗 1 の同じ主張の試験が残る）。IdeaBoardLoadTests は助走を通らない盤面（旗 1 でも欄そのもの）へ移す＝明示の 1 行を消す。SubstInstrumentTests は旗 1 の枝だけにする。
+   ・RailNeedByOutputTests の旗 0 の枝を消す・RailByRegionTests.G3 は旗 0 の明示を外し、旧の式（g1FormulaViol＝潜在量の比）が 0 の Assert だけ外す（★(826) ② の型＝前提の Assert だけ。旗 1 の同じ表の主張は RailNeedByOutputTests の G_F が持つ）。
+   ・ArrearsOpenedRoomTests・PaySalesProducerBookTests・TradeT1Tests（M5）・TradeBuyFillsStockGapTests・SoldierVacancyFromZeroTests（F0）・SoldierToVacantSeatTests（T3）は旗 0 の枝を消す。ClsflowInstrumentTests T12 は旗 0 で配り直しを止めていた＝どの州の兵も席の半分以下に置き超過 0（配り直しが動かさない盤面）へ移す。
+   ・Assert の文と閾値は旗 1 の側で変えない。
+[2c] 浮動小数の順序は変えない（旗の既定の値の経路をそのまま残す）：
+   ・World.GdpPerMonth：g += outRef と gr += outRef の順をそのまま（byOut を常に真）。BilateralMarket：A-1 の式（Pow(rpT/uMin, ε)・u′＝min(unitA, lp)・Q＝min(P, P̂)）をそのまま・旧の枝（else）だけ消す。Fiscal：ArrearsOfMonth の式をそのまま。Meritocracy・Military・MultiNationSim：旧の枝の消去だけ。
+   ・入れ替えた小数の式は 0 本（紙の台本で同じ盤面の旧と新の比較の食い違い 0）。
+[2d] [CallerLineNumber] の鍵のずれの宣言（計器の表の鍵が動く物は腕 Z の既知の揺れ）：BilateralMarket.cs（−12 行）・MultiNationSim.cs（−4 行）・Meritocracy.cs（−1 行）は行が動く。EconomyStep.cs・Military.cs・Fiscal.cs・Simulation.cs・Transport.cs・World.cs は行数不変。
+[2e] getter の副作用の点検：消す旗は Coefficients の素の欄（getter なし）。消した読みは副作用を持たない。
+[2f] .cost の行の名：MultiNationSim.cs:1782〜:1783 の 2 行の名から旗名の字を消す（名簿の番人が文字列の行も数えるため）。件数・値は変わらない。→ 合流の腕 Z に --cost-allow を渡す（行の名の頭）：「清算：A-1 の生産者の一覧と P̂ を評価した生産者」「清算：A-1 の写しを 0 へ戻した生産者」。
+
+[2g] 他の線との重なり：uw＝Formations.cs・Diplomacy.cs・World.cs:1866〜:1888・p04_trade.cs:117〜:130 付近・InstrumentsUnif.cs／tv＝Runner の PlayHarness・PlayFacts・PlayText.cs。この線の持ち物（上の表の行）とは重ならない（World.cs は :1183 だけ・p04 は :79・:107・:155 の 3 行だけ）。Coefficients.cs・DormantIdentityTests・WriterRatchetTests は全ての線が自分の行だけ（この線は Coefficients.cs:77 の 1 行・WriterRatchetTests は 0 行・DormantIdentityTests は注だけで 0 行）。
+
+[3] 足す試験と突然変異（使い捨ての木 D:/PoB_work/c202fk_work/mt・更新時刻をそろえてから。全て赤の予言）。
+   mu1 名を 1 つ SimCore へ書き戻す（例 Meritocracy.cs の注でない行に SoldierToVacantSeat）→ RetiredNameRosterTests（DeletedFk1682 の行）が赤
+   mu2 移した番人の主張の行を壊す：RailNeedByOutputTests の取り分の式の期待を潜在量の比へ替える／ArrearsOpenedRoomTests T1b の期待 0.12 を 0.3 へ替える → それぞれの試験が赤
+   mu3 空いた席へ兵を送る枝を外す（Military.MoveToVacantSeats の移し先への加算を消す）→ SoldierToVacantSeatTests T1・T2 が赤
+ 足す試験：RetiredNameRosterTests に名簿 1 行（DeletedFk1682・許可表は変えない＝0 行）。それ以外の試験は足さない（旗 1 の機構の試験は既存のものを残して新規の主張は足さない＝焼き込みの線）。
+ ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：RetiredNameRosterTests＝名簿に 1 行足す・許可表は 0 行／WriterRatchetTests＝0 件（宣言の表に触れない）／FlagLifeTableTests＝行数は 171−8＝（前の行数−8）で ≧100 を保つ／DormantIdentityTests＝注だけで 0 件。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・工業化度の読み手の許可表は触れない（grep 済み）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：段 2・全表・素の 5 種・計器つき 10 種が m1680 と名乗り行を除いて全行一致。--cost-allow 「清算：A-1 の生産者の一覧と P̂ を評価した生産者,清算：A-1 の写しを 0 へ戻した生産者」・--added-tables なし・--grown-ok なし・--tests-delta は消した試験の本数の負の数（実際の差は報告に書く）。計器の表の差は CallerLineNumber の鍵のずれの既知の揺れだけ。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、その旗を外して報告に回す（調整しない）。

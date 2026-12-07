@@ -175,14 +175,12 @@ public class SubstInstrumentTests
 
     /// <summary>★(849) 自給の段 2 の末尾の列を、旗 0 と旗 1 の両方で読む（助走 1 四半期を通す）。旗 1：計器が自分で焼いた ρ・自分で数えた食べる割合と失業 (b′) がエンジンと 1e-9 で一致（G2・G3a・G4 の型）。
     /// 旗 0：エンジンの印は OpeningShare のまま・食べる割合は欄そのもの・計器の反実仮想の食べる割合はエンジンと違う（門が旗 0 で落ちる）。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void 自給の段2の列は旗0と旗1で計器とエンジンを並べる(double flag)
+    [Fact]
+    public void 自給の段2の列は計器とエンジンを並べる()
     {
+        const double flag = 1.0;
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_subst2_" + Guid.NewGuid().ToString("N"));
         var sim = Two(1791UL);
-        foreach (var n in sim.Nations) { n.World.Coef.SubsistenceStage2 = flag; }
         sim.StartWarmup(quartersOverride: 1);
         Instruments.Configure(dir, "*");
         try { for (int q = 0; q < 2; q++) { sim.StepQuarter(); Instruments.Quarter(sim, 1791UL, q); } }

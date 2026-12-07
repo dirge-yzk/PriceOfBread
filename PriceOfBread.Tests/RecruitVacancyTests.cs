@@ -4,16 +4,16 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1270) c130rc 招聘の受入先を技師の空席（州の高度労働力の足りない量＝前の清算の LastShortage）の比へ（旗 RecruitDestByVacancy）。
+/// <summary>(1270) c130rc 招聘の受入先を技師の空席（州の高度労働力の足りない量＝前の清算の LastShortage）の比へ（旗 RecruitDestByVacancy は (1682) で焼いた）。
 /// 盤面は試験の中で置く＝6 国を 1 四半期温め、受け入れる国（ロシア）の州の空席を手で書き、予算を受け入れる国だけに置いて非公開の RecruitSpecialists を 1 回呼ぶ。
 /// 着いた量＝州の技師と研究者の POP の大きさの増え（計器を読まない）。突然変異の表は measurements/m1270_20261121_prereg_rc.txt。</summary>
 public class RecruitVacancyTests
 {
-    static MultiNationSim Board(double flag)
+    static MultiNationSim Board()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("アメリカ"),
                                       WorldData.ByName("プロイセン"), WorldData.ByName("ロシア"), WorldData.ByName("スペイン")], seed: 1789,
-                                     coef: new Coefficients { RecruitDestByVacancy = flag }) { DiplomacyFrozen = true };
+                                     coef: new Coefficients()) { DiplomacyFrozen = true };
         foreach (var n in sim.Nations) n.TelemetryEnabled = false;
         sim.Diplomacy.Log.Enabled = false;
         sim.StepQuarter();
@@ -52,7 +52,7 @@ public class RecruitVacancyTests
     [Fact]
     public void T1_空席のある州へ入り_機会が最大の空席0の州へは入らない()
     {
-        var sim = Board(1.0);
+        var sim = Board();
         var (dst, hi, a, _) = Setup(sim);
         a.Markets[Catalog.AdvLaborId].LastShortage = 5.0;
         double h0 = Spec(hi), a0 = Spec(a);
@@ -66,7 +66,7 @@ public class RecruitVacancyTests
     [Fact]
     public void T2_着いた量は空席の比()
     {
-        var sim = Board(1.0);
+        var sim = Board();
         var (_, hi, a, b) = Setup(sim);
         a.Markets[Catalog.AdvLaborId].LastShortage = 3.0;
         b.Markets[Catalog.AdvLaborId].LastShortage = 1.0;
@@ -82,7 +82,7 @@ public class RecruitVacancyTests
     [Fact]
     public void T3_空席が無ければ呼ばない()
     {
-        var sim = Board(1.0);
+        var sim = Board();
         var (dst, _, _, _) = Setup(sim);
         double t0 = dst.Treasury.Value; double p0 = 0; foreach (var r in dst.Regions) p0 += r.SumPopulation();
         Recruit(sim);
@@ -96,7 +96,7 @@ public class RecruitVacancyTests
     [Fact]
     public void T4_配っても世界の人口と基礎貨幣は閉じる()
     {
-        var sim = Board(1.0);
+        var sim = Board();
         var (_, _, a, b) = Setup(sim);
         a.Markets[Catalog.AdvLaborId].LastShortage = 2.0;
         b.Markets[Catalog.AdvLaborId].LastShortage = 7.0;

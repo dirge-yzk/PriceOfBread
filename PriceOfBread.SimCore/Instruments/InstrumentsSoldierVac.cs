@@ -1,6 +1,6 @@
 namespace PriceOfBread.SimCore;
 
-// (1166) c115sv：兵 0 の崖（旗 SoldierVacancyFromZero・Meritocracy.cs）の恒等の計器 soldiervac_s（国×四半期）。事前登録 measurements/m1166_20261116_prereg_sv.txt。
+// (1166) c115sv：兵 0 の崖（旗 SoldierVacancyFromZero は (1682) で焼いた・Meritocracy.cs）の恒等の計器 soldiervac_s（国×四半期）。事前登録 measurements/m1166_20261116_prereg_sv.txt。
 //   口は Meritocracy.Step の州の空きを組んだ直後（SoldierVacEnter）と州の終わり（SoldierVacExit）。Instruments.On の時だけ呼ばれる。助走の月は数えない。
 //   大きさ 0 の州の埋まり（後−前）と、空き（soldierVac0＝エンジンの局所の値を受け取る＝限界）を超えた量を数える。
 //   同じ盤面で、大きさ＞0 の兵の今の読み（EarnedPerMonth÷Size）と、新しい読み（徴募の母数の単価×SoldierPayMult×国の兵の受け取りの比 seatPayRate）を計器が自分で組んで比べる

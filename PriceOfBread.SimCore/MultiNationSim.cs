@@ -1513,7 +1513,6 @@ public sealed class MultiNationSim
             // 受入先＝機会が最も高い州（★大衆移民の行き先選定と同じ物差し＝新しいスカラーを置かない）
             Region? dstR = null; double dstO = double.NegativeInfinity;
             List<(Region R, double V)>? vac = null; double vacSum = 0;
-            if (_coef.RecruitDestByVacancy > 0)
             {
                 // (1270) 受入先＝技師の空席（州の高度労働力の市場の足りない量＝前の清算の LastShortage）の比で配る。割増の dstO＝受け入れる州の機会の空席の重みの平均。
                 double ow = 0;
@@ -1528,9 +1527,6 @@ public sealed class MultiNationSim
                 if (vac is null) continue;   // 空席の州が無い＝呼ばない（予約は下の無条件のゼロ化で戻る）
                 dstR = vac[0].R; dstO = ow / vacSum;
             }
-            else
-            foreach (var r in dst.Regions)
-                { double o = Territory.Opportunity(r, _coef); if (double.IsFinite(o) && (dstR is null || o > dstO)) { dstR = r; dstO = o; } }
             if (dstR is null) continue;
             // 送出元＝**その予算で最も多く呼べる国**を1つだけ選ぶ（全組に配ると多重排水になる）
             int bestS = -1; Region? bestSrcR = null; double bestHeads = 0, bestCost = 0;
@@ -1779,8 +1775,8 @@ public static class CostLedger
         "中身の無い物：州×財で需要・産出・在庫が全て 0（州×月・計器 (1072)）",
         "清算：距離の表の成分からの組み直し（対・費用だけが動いた州の対・(1097)）",
         "清算：距離の表の素の計算（PairKmCore 相当・成分を引いた対・(1097)）",
-        "清算：A-1 の生産者の一覧と P̂ を評価した生産者（旗 TradeBuyBySupplyCurve が正のとき・州×財の生産者を清算ごとに並べた数＋行の門と決まり直しで見た生産者・(1144)）",
-        "清算：A-1 の写しを 0 へ戻した生産者（旗 TradeBuyBySupplyCurve が正のとき・その清算で並べた生産者だけ・(1159)）",
+        "清算：A-1 の生産者の一覧と P̂ を評価した生産者（州×財の生産者を清算ごとに並べた数＋行の門と決まり直しで見た生産者・(1144)）",
+        "清算：A-1 の写しを 0 へ戻した生産者（その清算で並べた生産者だけ・(1159)）",
         "輸送：船と線路の買いの巡回（州×財×月・買い手の POP が居て買いに進んだ州で見た財の数・(1485)）",
     ];
 

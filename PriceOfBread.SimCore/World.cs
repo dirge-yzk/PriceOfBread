@@ -1180,7 +1180,7 @@ public sealed class World
             var m2 = new GdpMemo(regs.Count);
             double g = 0;
             long seen = 0;
-            bool byOut = Coef.RailNeedByOutput > 0;   // (1137) 鉄道の need の産出の比：旗 1 だけ州ごとの和を Region.GdpOutputMemo に控える（式は Region.OutputRefValue と同じ・同じ順）
+            // (1137) 鉄道の need の産出の比：州ごとの和を Region.GdpOutputMemo に控える（式は Region.OutputRefValue と同じ・同じ順）
             for (int i = 0; i < regs.Count; i++)
             {
                 var r = regs[i];
@@ -1195,9 +1195,9 @@ public sealed class World
                     if (good is null || good.Tier == GoodTier.Service) continue;
                     double outRef = s.Output * good.RefPrice;   // (1392) 2 回の同じ積を 1 回に（和の順は変えない）
                     g += outRef;
-                    if (byOut) gr += outRef;
+                    gr += outRef;
                 }
-                if (byOut) r.GdpOutputMemo = gr;
+                r.GdpOutputMemo = gr;
             }
             m2.Value = g;
             _gdpMemo = m2;

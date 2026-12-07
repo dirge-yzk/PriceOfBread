@@ -388,7 +388,7 @@ public sealed partial class InternationalMarket
             double natAccess = W.ExternalTradeAccess();
             var shareBasis = Transport.ShareBasis(W);
             bool byReg = railByRegN[i] = W.Coef.RailByRegion > 0;
-            railTgtN[i] = byReg ? Transport.Target(W, W.Coef) : 0.0; railEvenN[i] = shareBasis.Even; railPotN[i] = W.Coef.RailNeedByOutput > 0 ? double.NaN : shareBasis.TotalPot;   // (1137) 旗 1：産出の和は下の φ で線路のある州が初めて読むときに取る
+            railTgtN[i] = byReg ? Transport.Target(W, W.Coef) : 0.0; railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
             double railCapNat = byReg ? 0.0 : W.RailCapacity + Transport.PreRailCapacity(W, c);
             double preRail = byReg ? Transport.PreRailCapacity(W, c) : 0.0;
             double shipCapNat = W.ShipCapacity / (1.0 + W.ColonialShipBurden);
@@ -791,9 +791,8 @@ public sealed partial class InternationalMarket
         bool cheapOn = c.TradeCheapSellSubsidy > 0 && c.TradeBiasStrength > 0 && c.TradeBiasStrength < 1;
         double[]? sellCheap = cheapOn ? new double[nn] : null;
         double[]? subPay = cheapOn ? new double[tc] : null;
-        bool a1On = c.TradeBuyBySupplyCurve > 0;   // (1144) T1 A-1
-        long nA1 = 0, a1Tot = 0;
-        if (a1On) { a1Tot = A1Index(tr, tc, gc, sc); nA1 += a1Tot; }
+        long nA1 = 0, a1Tot = A1Index(tr, tc, gc, sc);   // (1144) T1 A-1
+        nA1 += a1Tot;
         var a1St = sc.A1St; var a1Pr = sc.A1Pr;
         var swSec = MultiNationSim.TimeOn ? System.Diagnostics.Stopwatch.StartNew() : null;
         for (int gIdx = 0; gIdx < gc; gIdx++)
@@ -914,7 +913,6 @@ public sealed partial class InternationalMarket
 
                 if (tbOn) { double tbBm = 1 + c.TransportMargin, tbLb = tbBm + Math.Min(wedge, wedgeHome); Instruments.TbRow(this, nations[ni].World, tr[t].r, g, m, c, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, Math.Min(tbLb, cheapG ? tbLb - c.TradeBiasStrength : tbLb)), exRate[ni]); }   // T0b：行の門の 6 区分（読むだけ）
                 bool rowSkip; double a1Ph0 = double.NaN;
-                if (a1On)
                 {   // (1144) A-1 の行の門＝真の上界 TS＋D×(rpT÷u_min)^ε−min(P, P̂(u_min))−S が 0 以下なら飛ばす（u_min≦どの成約の u′＝飛ばした行は成約できない）。P̂ は B-b の上界が 0 以下の行だけ評価する（Q≦P＝B-b が正なら A-1 も正）。
                     double a1Bm = 1 + c.TransportMargin, a1Lb = a1Bm + Math.Min(wedge, wedgeHome);
                     double a1LbMin = Math.Min(1.0, Math.Min(a1Lb, cheapG ? a1Lb - c.TradeBiasStrength : a1Lb));
@@ -935,8 +933,7 @@ public sealed partial class InternationalMarket
                     }
                     rowSkip = !(ub > 0);
                 }
-                else rowSkip = !(m.TargetStock + m.LastDemand - m.LastProduced - m.Stock > 0);
-                if (tbOn) { double t1Bm = 1 + c.TransportMargin, t1Lb = t1Bm + Math.Min(wedge, wedgeHome); Instruments.T1Row(this, nations[ni].World, tr[t].r, g, m, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, Math.Min(t1Lb, cheapG ? t1Lb - c.TradeBiasStrength : t1Lb)), exRate[ni], a1On, rowSkip, a1Ph0); }   // (1144) t1buy_s：W2(a) の母集合と門の照合（読むだけ）
+                if (tbOn) { double t1Bm = 1 + c.TransportMargin, t1Lb = t1Bm + Math.Min(wedge, wedgeHome); Instruments.T1Row(this, nations[ni].World, tr[t].r, g, m, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, Math.Min(t1Lb, cheapG ? t1Lb - c.TradeBiasStrength : t1Lb)), exRate[ni], true, rowSkip, a1Ph0); }   // (1144) t1buy_s：W2(a) の母集合と門の照合（読むだけ）
                 if (rowSkip) { if (MultiNationSim.TimeOn) CntRowSkipNeed++; if (ts is not null) { ts.Outcome(Instruments.TsOutNoNeed); ts.SkipNeed(m, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], headS, c.PriceElasticity); } continue; }
                 if (!(RefGold(gd, tr[t].r, exRate[ni]) > 1e-9)) { if (MultiNationSim.TimeOn) CntRowSkipRef++; if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
                 if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (MultiNationSim.TimeOn) CntRowSkipDead++; if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
@@ -1001,7 +998,7 @@ public sealed partial class InternationalMarket
                                     {
                                         double ratioS = RefGold(gd, tr[t].r, exRate[ni]) / lp;
                                         double xpS = BuyPriceQty(m, DetMath.Pow(ratioS, twoEps), m.LastProduced);
-                                        double xnS = a1On ? m.TargetStock + m.LastDemand * DetMath.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
+                                        double xnS = m.TargetStock + m.LastDemand * DetMath.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock;
                                         double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
                                         if (g == c.OpiumGoodId && oban[ni]) xS *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
                                         double qS = Math.Min(left[s2], Math.Max(0, xS - unmetQ - skipQ));
@@ -1090,7 +1087,6 @@ public sealed partial class InternationalMarket
                         costA = sA * (1 + dutyA + frA + portT + portS + premA) / exRate[ni];
                         if (sellSubA > 0) costA = sA * (1 + dutyA + frA + portT + portS + premA - sellSubA) / exRate[ni];
                         if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
-                        if (a1On)
                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
                             double uP = Math.Min(unitA, lp);
                             if (xPriceOn && uP > 1e-9)
@@ -1103,16 +1099,8 @@ public sealed partial class InternationalMarket
                         }
                     }
                     double xPrice, xNeed;
-                    if (a1On)
-                    {
-                        xPrice = xPriceOn ? BuyPriceQty(m, powVal, a1Q) : 0.0;
-                        xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
-                    }
-                    else
-                    {
-                        xPrice = xPriceOn ? BuyPriceQty(m, powVal, m.LastProduced) : 0.0;
-                        xNeed = m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
-                    }
+                    xPrice = xPriceOn ? BuyPriceQty(m, powVal, a1Q) : 0.0;
+                    xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
                     double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
                     if (g == c.OpiumGoodId && oban[ni]) X *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
                     double yPrice = rpS > 1e-9 ? (msA.LastProduced + msA.LastImport) * unitA / rpS - msA.LastDemand - msA.LastExport : 0.0;
@@ -1187,7 +1175,7 @@ public sealed partial class InternationalMarket
                         freightPool += frG - rS - rB;
                     }
                     else freightPool += frG;
-                    if (Instruments.On) { Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1On ? a1Q : double.NaN); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
+                    if (Instruments.On) { Instruments.TbDeal(this, nations[ni].World, nations[siA].World, tr[t].r, tr[snA].r, g, m, c, lp, unitA, rpT, qA, crossA, exRate[ni]); Instruments.T1Deal(this, nations[ni].World, tr[t].r, g, m, lp, unitA, rpT, qA, crossA, vA, exRate[ni], a1Q); }   // T0b：成約の上界の越え（成約の後の台帳・m.Stock はここまで動かない）・(1144) t1buy_s：U1 と W2(a) の成約
                     if (Instruments.On) Instruments.TradeDeal(this, nations[ni].World, nations[siA].World, tr[snA].r, tr[t].r, Wg, qA, vA, frG, RouteParts(snA, t, seaA, bestKmA), crossA, shipShare[siA], shipShare[ni], g, crossA ? vA * protect / exRate[ni] : 0.0, crossA ? vA * cornPen / exRate[ni] : 0.0);
                     if (ts is not null) ts.Deal(crossA);
                     if (buyDear > 0) paySub[t] += vA * buyDear / exRate[ni];
@@ -1271,7 +1259,7 @@ public sealed partial class InternationalMarket
         }
         Cost[CostLedger.ClearingKmCompose] += nKmComp; Cost[CostLedger.ClearingKmRaw] += nKmRaw;
         Cost[CostLedger.ClearingA1Eval] += nA1;
-        if (a1On) Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す
+        Cost[CostLedger.ClearingA1Invalidate] += A1Invalidate(a1Pr, a1Tot);   // 写しはその月の清算だけが読む＝並べた生産者だけ 0 へ戻す
         if (Instruments.On) Instruments.CearnImportPayRegion(null); ts?.End(Cost[CostLedger.ClearingRows]); if (dip is not null) dip.CumulativeFxResidual += fxIntended;
         for (int i = 0; i < nn; i++)
         {

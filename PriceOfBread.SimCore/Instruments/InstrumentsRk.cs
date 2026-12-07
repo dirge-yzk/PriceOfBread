@@ -28,7 +28,6 @@ public static partial class Instruments
     /// <summary>鉄道の need の州の取り分の基底（清算と同じ Transport.RailNeedShare に渡す）。旗 1 は州の産出の控え（Region.GdpOutputMemo）の和＝GdpPerMonth を読まない（計算量の台帳を増やさない）。</summary>
     static (double Even, double TotalPot) RailBasisNoScan(World w, Coefficients c)
     {
-        if (!(c.RailNeedByOutput > 0)) return Transport.RailNeedBasis(w, c);
         double tot = 0; foreach (var r in w.Regions) tot += r.GdpOutputMemo;
         return (w.Regions.Count > 0 ? 1.0 / w.Regions.Count : 1.0, tot);
     }

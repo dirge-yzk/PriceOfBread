@@ -504,13 +504,13 @@ public static class Fiscal
         holderNation.ForeignBondClaims += h * issuer.FxRate / holderNation.FxRate;
     }
 
-    /// <summary>不履行の累計に積むその月の未払い（月の請求の割合）。旗 ArrearsBeyondOpenedRoom＞0 で金本位でない月は、
+    /// <summary>不履行の累計に積むその月の未払い（月の請求の割合）。金本位でない月は、
     /// 払えない額（−spare＝切り下げの後）のうち、兌換の遅れでまだ開いていない切り下げの余地（unopenedRoom＝deficit−余地）の分を数えない
     /// ＝1−r に (1−unopenedRoom÷払えない額) を掛ける（＝余地−切り下げ額 の分だけ）。unopenedRoom 0 は旧と同じ値。負は 0・NaN は旧の 1−r。</summary>
     internal static double ArrearsOfMonth(World w, Coefficients c, double payRate, double spare, double unopenedRoom)
     {
         double unpaid = 1.0 - payRate;
-        if (!(c.ArrearsBeyondOpenedRoom > 0) || w.OnGoldStandard || !(-spare > 0) || !(unopenedRoom >= 0)) return unpaid;
+        if (w.OnGoldStandard || !(-spare > 0) || !(unopenedRoom >= 0)) return unpaid;
         double left = 1.0 - unopenedRoom / -spare;
         return left > 0 ? unpaid * left : 0;
     }

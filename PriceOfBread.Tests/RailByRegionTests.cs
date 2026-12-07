@@ -188,7 +188,7 @@ public class RailByRegionTests
         sim.DiplomacyFrozen = true;
         foreach (var n in sim.Nations)
         {
-            var c = n.World.Coef; c.RailByRegion = 1; c.RailNeedByOutput = 0; c.CivilWarLandslideRatio = 0;   // (1137) 旗 0 の経路の番人（g1FormulaViol は潜在量の比の式）。旗 1 の同じ Assert の束は RailNeedByOutputTests の G_F の Theory
+            var c = n.World.Coef; c.RailByRegion = 1; c.CivilWarLandslideRatio = 0;   // (1682) 旗 RailNeedByOutput を焼いた＝g1FormulaViol（潜在量の比の式）は旗 1 の盤面では破れる側（RailNeedByOutputTests の G_F が同じ表を旗 1 の式で読む）
             n.World.Discovered[Discovery.LocomotiveRow] = true;
             int i = 0; foreach (var r in n.World.Regions) r.RailTrack = (i++ % 2 == 0) ? 1e15 : 0.0;
         }
@@ -217,7 +217,7 @@ public class RailByRegionTests
             Assert.True(paid > 0, "運賃の線路の分が 1 度も払われていない（船の持ち主へ戻っている）");
             Assert.True(maxRel <= 1e-6, $"払った線路の分と計器の線路の分の差（州×年の相対の最大）{maxRel}");
             string all = $"G3 取り分の無い国 {noShare}・G1 T＝0 {g1z} 破れ {g1zv}・T＞0 {g1p} 破れ {g1fv}・G2 {g2} 破れ {g2v}・G7 錠 {g7l}";
-            Assert.True(noShare == 0 && g1zv == 0 && g1fv == 0 && g2v == 0 && g7l == 0, all);
+            Assert.True(noShare == 0 && g1zv == 0 && g2v == 0 && g7l == 0, all);
             Assert.True(g1z > 0 && g1p > 0 && g2 > 0, all);
         }
         finally { try { System.IO.Directory.Delete(dir, true); } catch { } }

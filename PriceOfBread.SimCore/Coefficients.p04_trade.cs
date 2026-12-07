@@ -76,7 +76,6 @@ public sealed partial class Coefficients
     public double TransportBuildRate = 0.15;        // 容量ギャップを毎月詰める速さ（投資の上限割合）
     public double RailByRegion = 1.0;   // 2026-11-13 に 1 で点火（腕 B の木・旗 0 の経路の番人は RailByRegionTests の旗 0 の 2 本）
     public double RailLayTerrain = 1.0;   // RailByRegion＝0 では読まない
-    public double RailNeedByOutput = 1.0;   // 鉄道の need の取り分を州の産出の比へ（0＝潜在量の比）。RailByRegion＝0 では読まない。(1137) 2026-11-14 点火
     public int[] ShipGoodIds = [Catalog.SailingShipId, Catalog.SteamshipId];            // 帆船(tier1)・汽船(tier2)
     public int ShipTier2GoodId = Catalog.SteamshipId;                // 汽船＝tier2輸送船（蒸気船）
     public double ShipTier2CapMult = 2.5;           // tier2輸送船は1単位あたり容量が大（蒸気船は帆船より高速・大容量＝海運の革命）
@@ -104,7 +103,6 @@ public sealed partial class Coefficients
     public double SilverRushEnabled = 0.0;   // 0＝表の銀の行を置かない（西部の銀は非産地の0.4のまま）＝旧と同じ
     public double MineralCostFollowsGrade = 0.0;         // 0＝鉱脈で割らない（自己費用＝MarginalCost×自己費用の物価水準×州の乗数のまま）＝厳密恒等
     public double EndowmentCostFollowsAbundance = 0.0;   // 賦存倍率>1 の州：自己費用÷倍率^これ（0＝割らない＝厳密恒等／1＝完全に「同一費用あたりの産出能力」）
-    public double TradeBuyBySupplyCurve = 1.0;   // (1172) 3 回目の旗 1・(1144) T1 A-1：清算の買いの〈来月の国内の見込み〉を u′＝min(着値, 州の値段) での供給①の見込み min(P, P̂(u′)) で読み、需要の倍率 (rpT÷u′)^ε を掛ける（0＝旧の xNeed＝厳密恒等）
     public double EndowmentCostFollowsScarcity = 0.0;    // 賦存倍率<1（非産地 0.4）の州：自己費用÷倍率^これ＝費用が上がる（0＝上げない＝厳密恒等）
     public double SteamTurbineCoalInput = 0.6;      // 石炭火力0.9に対し熱効率で0.6
     public double SteamTurbineProductivity = 1.25;  // 石炭火力比
@@ -152,7 +150,6 @@ public sealed partial class Coefficients
     public double OpiumExportPressureTension = 40.0;    // 「緊張が高い」とみなす閾値
     public double OpiumExportPressureThreshold = 1.2;   // 外圧の合計がこれを超えたら輸出を禁じる（TradeWeight の和＝交易上の重み）
     public Share InterestCapitalization = new(0.0);   // 未払い利息を残高へ繰り入れる比率
-    public double PaySalesToProducerBook = 1;   // (1228) c124bk 旗：1＝InternationalMarket.PaySales の代金を生産者の帳へ（LastRevenue に代金・LastCost に賃金の分＝損益の増えは地代）。0＝帳は国内の売上だけ（番人 PaySalesProducerBookTests）
     public double CapSkipSellerPotential = 1;   // (1277) c131pf 旗：1＝清算で容量が尽きて飛ばした売り手の申し出のうち値段の門を通る物（その行で通るはずだった量＝min(残り, 買い手の X を lp で読んだ値−その行の未充足−既に足した分)）を売り手の州の潜在量へ足し、同じ行の次の売り手の側の未充足からその分を引く（BilateralMarket.cs の capSkipOn && priced の分岐と newUnmetS の行・買い手の側は変えない）。0＝旧（飛ばした売り手は潜在量を残さない）
     public RatePerQuarter CanalInvestFrac = new(0.03);      // 運河へ毎四半期投じる投資家貯蓄の割合（全経済国が拠出＝集合投資。スエズは欧州全体の利益）
 }

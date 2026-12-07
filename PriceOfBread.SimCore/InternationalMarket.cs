@@ -77,7 +77,7 @@ public sealed partial class InternationalMarket
                     double wages = amt - rent;
                     // 記帳：代金を生産者の帳へ（売上に amt・費用に賃金の分＝損益の増えは地代〔国の取り分を含む〕）。お金の移しは下のまま。
                     double revBefore = pr.LastRevenue, costBefore = pr.LastCost;
-                    if (coef.PaySalesToProducerBook > 0 && wages >= 0) { pr.LastRevenue += amt; pr.LastCost += wages; }
+                    if (wages >= 0) { pr.LastRevenue += amt; pr.LastCost += wages; }
                     if (insOn) Instruments.PaysaleAlloc(w, pr, amt, wages, revBefore, costBefore, minted, from.W is null && from.Pops is null);
                     double sc =rent * World.StateProfitShare(pr);
                     if (sc > 0) { stateCut += sc; rent -= sc; }
