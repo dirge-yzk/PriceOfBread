@@ -17,14 +17,13 @@ public class DepositInitFromCapacityTests
 {
     private const double KA = 40.0, KB = 25.0, DA = 20.0, DB = 5.0;
 
-    private static (Simulation Sim, World W, Region R, Producer A, Producer B) Board(double flag)
+    private static (Simulation Sim, World W, Region R, Producer A, Producer B) Board()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(1);
         var w = sim.World;
         w.WarmupFrozen = false;
         w.Diplomacy = new Diplomacy();
-        w.Coef.DepositInitFromCapacity = flag;
         Region? r = null; Producer? a = null, b = null; Producer? n = null;
         foreach (var rr in w.Regions)
         {
@@ -53,7 +52,7 @@ public class DepositInitFromCapacityTests
     [Fact]
     public void 旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する()
     {
-        var (sim, w, r, a, _) = Board(1);
+        var (sim, w, r, a, _) = Board();
         var c = w.Coef;
         double firstOut = a.Output;
         Assert.True(firstOut > 0 && firstOut < DA, $"前提：最初の月の産出 {firstOut} は目標 {DA} より小さい正（寄せの途中）");
@@ -78,19 +77,9 @@ public class DepositInitFromCapacityTests
     }
 
     [Fact]
-    public void 旗0の鉱脈の初めの量は最初の月の産出の年率に年数を掛けた量()
-    {
-        var (sim, w, r, a, _) = Board(0);
-        double firstOut = a.Output;
-        Step(sim);
-        double want = 12.0 * firstOut * w.Coef.DepositYearsAtBirth;
-        Assert.True(Math.Abs(r.MineralDepositInitial - want) <= 1e-9 * want, $"旗 0 の初めの量 {r.MineralDepositInitial}・期待（旧の式）{want}");
-    }
-
-    [Fact]
     public void 旗1で目標が0なら初めの量は0のまま次の月に捕捉し品位は1のまま()
     {
-        var (sim, w, r, a, b) = Board(1);
+        var (sim, w, r, a, b) = Board();
         a.DesiredOutput = 0; b.DesiredOutput = 0;   // 産出は正（寄せの尾）・目標は 0（採算が無い月）
         Step(sim);
         Assert.Equal(0.0, r.MineralDepositInitial);
@@ -102,19 +91,13 @@ public class DepositInitFromCapacityTests
     }
 
     [Fact]
-    public void 産出が目標に寄り切った月の捕捉では旗1と旗0の初めの量が同じ()
+    public void 産出が目標に寄り切った月の捕捉でも初めの量は目標の年率に年数を掛けた量()
     {
         // 開幕の州の型：助走の間に産出が目標に寄り切っている（産出＝DesiredOutput）。期待は両方とも 12×(DA+DB)×年数。
-        double[] got = new double[2];
-        for (int f = 0; f <= 1; f++)
-        {
-            var (sim, w, r, a, b) = Board(f);
-            a.Output = DA; b.Output = DB;
-            Step(sim);
-            double want = 12.0 * (DA + DB) * w.Coef.DepositYearsAtBirth;
-            Assert.True(Math.Abs(r.MineralDepositInitial - want) <= 1e-9 * want, $"旗 {f} の初めの量 {r.MineralDepositInitial}・期待 {want}");
-            got[f] = r.MineralDepositInitial;
-        }
-        Assert.True(Math.Abs(got[1] - got[0]) <= 1e-9 * got[0], $"旗 1 {got[1]} と旗 0 {got[0]} が違う");
+        var (sim, w, r, a, b) = Board();
+        a.Output = DA; b.Output = DB;
+        Step(sim);
+        double want = 12.0 * (DA + DB) * w.Coef.DepositYearsAtBirth;
+        Assert.True(Math.Abs(r.MineralDepositInitial - want) <= 1e-9 * want, $"初めの量 {r.MineralDepositInitial}・期待 {want}");
     }
 }
