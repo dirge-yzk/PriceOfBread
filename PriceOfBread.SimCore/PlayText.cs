@@ -140,4 +140,39 @@ public static class PlayText
              + $"\n議会の実効統制 {pe:F2}　議席の分裂 {split:F2}　内戦 {(w.InCivilWar ? 1 : 0)}"
              + $"\n実行度 {rate:F2}　満タンまでの四半期 {toFull:F0}";
     }
+
+    // ---- (1683) テストプレイ〈4 回目〉の報告の直し：Runner の報告だけが呼ぶ新しい関数（世界は読むだけ・模擬の歩は呼ばない） ----
+
+    /// <summary>(1683) (a) 税 4 本（所得税・人頭税・土地税・累進）の置いた目標が 3 段の 0 段に丸まる時の注（教育費の注と同じ述語）。</summary>
+    public static string TaxStageNote(PolicyAxis axis, double target)
+        => target > 0.005 && Government.TaxStage(axis, target) == 0 ? $"（★置いた目標 {target:P0} は 3 段の 0 段に丸まる）" : "";
+
+    /// <summary>(1683) (b) 金本位で資本移動が自由な間は政策金利の目標が使われない（Government.cs の政策金利の分岐と同じ述語）。</summary>
+    public static string GoldRateNote(World w)
+        => w.OnGoldStandard && !w.CapitalControlLaw && w.GoldStandardLaw ? "　★金本位で資本移動が自由な間は目標は使われない（実効は兌換カバー率から決まる）" : "";
+
+    /// <summary>(1683) (c) 近代化投資の〈枠〉（配分前・ModernizationBudget）と〈実際の支出〉（国庫から出た額）を別の数で出す。四半期の値が無い呼び出しは累計だけ。</summary>
+    public static string ModernizationText(double frac, double budget, double? spentQuarter, double spentTotal)
+        => $"★近代化投資 {frac:P0}（枠 {budget:N0}・実際の支出 " + (spentQuarter is { } q ? $"{q:N0}（直近の四半期）・累計 {spentTotal:N0}）" : $"累計 {spentTotal:N0}）");
+
+    /// <summary>(1683) (d) 銀行と信用の 1 行。貸出金利は World.LoanRatePerYear＝スプレッド＋重み×政策金利（既定は両方 0＝0.0% は値どおり）。</summary>
+    public static string BankLine(World w)
+    {
+        var c = w.Coef;
+        string loans = w.Bank is null ? "—" : $"{w.Bank.Loans.Value:N0}";
+        return $"銀行と信用： 貸しの残高 {loans}　貸出金利（実効） {w.LoanRatePerYear.Value:P1}＝スプレッド {c.LoanSpreadPerYear.Value:P1}＋政策金利の重み {c.PolicyRateLoanWeight:F2}×政策金利 {w.InterestRate:P0}　金融過熱度 {w.FinancialHeat:F2}";
+    }
+
+    /// <summary>(1683) (e) 交戦中の戦争 1 本の戦況の行（自国側の戦勝点・経過の月・両側の厭戦）。</summary>
+    public static string ActiveWarLine(War war, Power self)
+    {
+        bool isA = war.A.Id == self.Id;
+        var foe = isA ? war.B : war.A;
+        double mine = isA ? war.Score : -war.Score;
+        return $"  交戦中： {foe.Name}　経過 {war.Months} か月　自国側の戦勝点 {mine:+0.00;-0.00;0.00}　厭戦 自国 {self.WarExhaustion:P0}・相手 {foe.WarExhaustion:P0}";
+    }
+
+    /// <summary>(1683) (f) 関税の報復の偏りが 0 でない時の理由（目標＝置いた目標＋偏りを床〜100% で丸めた値）。</summary>
+    public static string TariffNote(World w)
+        => w.TariffRetaliationBias == 0 ? "" : $"（★報復の偏り {w.TariffRetaliationBias:+0%;-0%} が置いた目標に足される・床 {w.Coef.TariffFloor:P0}）";
 }

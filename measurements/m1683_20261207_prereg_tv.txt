@@ -1,0 +1,48 @@
+m1683 事前登録 tv（波202・(1683) 恒等・枝 c202tv・出発 1b1e5ec00）
+種類：恒等（世界を変えない）。報告の文だけ。形は〈入口〉ではなく〈表示〉。.cost は 0 秒の予言。
+
+[1] 恒等の線・予言 0
+ SimCore の模擬の歩は PlayText の新しい関数を呼ばない（新しい関数は Runner の報告だけが呼ぶ）。今ある関数の文は変えない。
+ SimCore の PlayText 呼び手は CrownParliament.cs:103 と MultiNationSim.cs:1058 の PolityRegimeJa だけ（grep 済み・変更なし）。
+ 自前の恒等（ident・素の 5 種・計器つき 10 種）は回さない＝合流の腕 Z が判定する。〈判定: 恒等〉なら〈測った種で一致〉と名乗る。
+
+[2] 6 つの行の今の文と直した後の文（足す・消す名は足すだけ・消す名 0）
+ (a) 税の段の注
+   今：税 4 本の行（PlayHarness.cs:344 現在・:361 目標）に注なし。教育費だけ PlayFacts.EducationNote が〈★置いた目標 x は 3 段の 0 段に丸まる〉。
+   後：目標の行で、所得税・人頭税・土地税・累進の各々に Government.TaxStage(軸, 目標)==0 かつ目標>0.005 なら〈★置いた目標 x は 3 段の 0 段に丸まる（現在の税率は段の値）〉を各項の後に足す。0 段に丸まらない値では出ない。新関数 PlayText.TaxStageNote(PolicyAxis, double)。
+ (b) 金本位の政策金利
+   今：政策金利 目標 x／実効 y のみ（PlayHarness.cs:339）。
+   後：Government.cs:167 の述語 OnGoldStandard && !CapitalControlLaw && GoldStandardLaw が真の間、行の末に〈★金本位で資本移動が自由な間は目標は使われない（実効は兌換カバー率から決まる）〉。新関数 PlayText.GoldRateNote(World)。
+ (c) 近代化投資
+   今：〈（今四半期の予算 N）〉＝World.ModernizationBudget()＝配分前の枠。
+   後：〈（枠 N・実際の支出 M〔直近の四半期・台帳 Modernization の差〕）〉。台帳の直近が無い呼び出し（ledBefore なし）は〈実際の支出 開始からの累計 M〉。新関数 PlayText.ModernizationText(World, double 枠, double? 実際の四半期, double 累計)。
+ (d) 銀行と信用
+   今：貸出金利 x のみ。
+   後：新しい 1 行〈銀行と信用： 貸しの残高 L（Bank.Loans）　貸出金利（実効） r＝スプレッド s＋政策金利の重み k×政策金利　金融過熱度 h〉。銀行が無い国は〈—〉。新関数 PlayText.BankLine(World)。
+   貸出金利 0.0% の判定（値どおり）：World.cs:415 LoanRatePerYear＝LoanSpreadPerYear＋PolicyRateLoanWeight×InterestRate。Coefficients.p03_debt_money.cs:70・71 の既定は 0 と 0.0＝既定で貸出金利は常に 0.0%＝表示の誤りではなく値どおり（POB_COEF で書き換えた時だけ非 0）。行に s と k を併記して読めるようにする。
+ (e) 戦況の行
+   今：終わった戦争だけ戦勝点（PlayHarness.cs:905〜:930・period がある時だけ）。
+   後：自国が交戦中の戦争ごとに〈  交戦中： 相手 X　経過 n か月　自国側の戦勝点 ±s　厭戦 自国 a・相手 b〉（Diplomacy.Wars と Power.WarExhaustion を読むだけ）。period の有無によらず出す。新関数 PlayText.ActiveWarLine(War, Power)。
+ (f) 関税の偏り
+   今：関税 x のみ。目標は 7 項の目標の行に置いた値だけ。
+   後：TariffRetaliationBias≠0 の時、〈★報復の偏り ±b が目標に足される（床 f・実効の目標 t＝置いた目標＋偏り を床〜100% で丸めた値）〉。0 の時は何も出さない。新関数 PlayText.TariffNote(World)。
+ tp9 の項 7（戦勝点 1.00／±1.4）：出どころは EventRecord.cs:143 の Victory の文と Diplomacy の記録の引数＝触れる所（EventRecord.cs・Diplomacy.cs）は範囲外。直さず理由を報告に書く。
+ 読み手の grep：消す名 0・足す名は PlayText の 6 関数（SimCore・Runner だけが読む）。POB_COEF の名前・SaveGame の名前・Instruments の鍵の行（[CallerLineNumber]）に触れない（Runner/PlayText のみ）。
+
+[3] 足す試験（PriceOfBread.Tests/PlayTextTests.cs）と突然変異
+ T-a 目標 5% の所得税で注が出る・0 段に丸まらない値（15%）では出ない → μ1：比べを外す（==0 をなくす）で赤
+ T-b 金本位かつ資本移動が自由の時だけ注 → μ2：条件を逆（!OnGoldStandard）で赤
+ T-c 枠と実際の支出が別の数で出る
+ T-d 銀行の行が出る・貸出金利の 0.0% と s・k の併記
+ T-e 交戦中の戦争に戦況の行が出る（盤面は試験の中で War を置く）→ μ3：終わった戦争だけに戻す（交戦中の行を空にする）で赤
+ T-f 偏り≠0 で理由が出る・0 で出ない
+ ソースを走査する番人の点検（㉘）：新しい関数に係数のリテラルなし・new MoneyStock( 0 件・工業化度の読み手 0・route_anchors の鍵の行に触れない・WriterRatchet の宣言の表に触れない。ValueCountRatchetTests は PlayText の補間の文字列の数を数える可能性があるため、フルスイートの結果で件数のずれを見て、ずれたら予言（ずれ数＝新しい補間の文字列の件数）と照合して写し直す（★(764)）。書き換える件数の予言：0 〜 PlayText.cs の新しい数値補間の数。
+ 浮動小数の順序が変わる箇所：なし（表示の文字列のみ・SimCore の計算に触れない）。
+
+[4] 合流の腕 Z の宣言
+ 素の 5 種・計器つき 10 種が m1680 と名乗り行を除いて全行一致。--grown-ok・--added-tables・--cost-allow・--tests-delta は要らない（試験の本数は +6 の見込み＝--tests-delta 6 を合流が足す）。計器・表示の台帳に触れない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+他の線との重なり：uw（Formations/Diplomacy/World.cs の統一の宣戦）・fk（Coefficients・EconomyStep ほか）のファイルと重ならない（tv の持ち物は PlayHarness.cs・PlayFacts.cs・PlayText.cs・PlayTextTests.cs だけ）。
+
+[追記 2026-12-07・フルスイートの後] 区分：★(743) の許可表の写し（番人を写しただけ）。RetiredNameRosterTests の廃止名 WarExhaustion の許可表に PlayText.cs 1 行を足した（予言 ㉑：PlayText.cs の WarExhaustion 1 行＝ActiveWarLine の自国・相手の 1 本の補間。Assert の文と閾値は変えない）。フルスイート 3654＋FullLength 7 の中で赤はこの 1 本だけ。旧の盤面に番人を固定する形ではない（読む名は盤面の欄 Power.WarExhaustion で、Diplomacy が今も書く）。
