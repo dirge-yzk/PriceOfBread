@@ -10,7 +10,6 @@ CatchupAbsorptionBlend	1	重み	-	-	-
 InnovationEliteSubstitute	1	重み	-	-	-
 HigherEduNeedPerEducated	0	重み	-	-	-
 ModernizationToHigherEdu	0	重み	-	-	-
-RecruitDestByVacancy	1	旗	130	132	85e21046c (1270)
 CornLawImportPenalty	1	重み	-	-	-
 DiscontentLawGap	0	器	-	-	-
 FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)

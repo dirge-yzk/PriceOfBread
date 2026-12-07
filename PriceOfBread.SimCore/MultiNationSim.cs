@@ -1513,7 +1513,6 @@ public sealed class MultiNationSim
             // 受入先＝機会が最も高い州（★大衆移民の行き先選定と同じ物差し＝新しいスカラーを置かない）
             Region? dstR = null; double dstO = double.NegativeInfinity;
             List<(Region R, double V)>? vac = null; double vacSum = 0;
-            if (_coef.RecruitDestByVacancy > 0)
             {
                 // (1270) 受入先＝技師の空席（州の高度労働力の市場の足りない量＝前の清算の LastShortage）の比で配る。割増の dstO＝受け入れる州の機会の空席の重みの平均。
                 double ow = 0;
@@ -1528,9 +1527,6 @@ public sealed class MultiNationSim
                 if (vac is null) continue;   // 空席の州が無い＝呼ばない（予約は下の無条件のゼロ化で戻る）
                 dstR = vac[0].R; dstO = ow / vacSum;
             }
-            else
-            foreach (var r in dst.Regions)
-                { double o = Territory.Opportunity(r, _coef); if (double.IsFinite(o) && (dstR is null || o > dstO)) { dstR = r; dstO = o; } }
             if (dstR is null) continue;
             // 送出元＝**その予算で最も多く呼べる国**を1つだけ選ぶ（全組に配ると多重排水になる）
             int bestS = -1; Region? bestSrcR = null; double bestHeads = 0, bestCost = 0;
