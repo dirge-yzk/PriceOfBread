@@ -1,0 +1,169 @@
+(1704) c208mr 事前登録：大衆運動の合流を、関係が続く間は年表に 1 回だけ書く（tp15-N2・旗 FactionMergeOnce 既定 1・3 回の規則の 1 回目）
+木 82932bd07（origin/main・(1703) の合流の後）・枝 c208mr・worktree D:/PoB_work/wt_c208mr・作業フォルダ D:/PoB_work/c208mr_work・試験の隔離ビルド D:/PoB_work/c208mr_art
+書いた者：Claude Opus 5.5（前半の担当）。形は〈入口〉：合流の輪の年表の 1 行に条件 1 つを足す（尾の門ではない）。開発中に見つけた不具合の直し（作者 2026-11-30）＝新しい機構ではない。
+
+[0] 名乗り（指示から外す所を先に）
+ ・挙動の線・新しい旗 1 本（FactionMergeOnce・既定 1）・この題の 1 回目。ORDER〈波208 の席〉①（tp15-N2：オスマンの回で 44 年に約 10,250 行の〈〜が〜に合流した〉）。
+ ・指示から外す所：
+   (a) 門②〈2 四半期目の大きい側の足しは、小さい側がその四半期に育った分×gain 以下・旗 0 で赤〉は、旗 0 で赤にならない。
+       旗 0 でも、小さい側は合流で結束 0 にされ、次の四半期に観測の輪で Toward(0, 1, g)＝g だけ育ち、その g×gain を移して 0 に戻る
+       ＝旗 0 の足しは既に〈その四半期に育った分×gain〉に等しい（82932bd07 の Factions.cs:49・:74・:76 を読んだ）。
+       tp15-N2 の〈結束の足しが重なる〉は、移しが毎四半期続くことで、湧きではない＝候補 (a)〈小さい側がその四半期に育った分だけを移す〉は今の結束の動きそのもの。
+       よって門②は両方の旗で成り立つ形の試験（足し＝g×gain・小さい側は四半期の終わりに 0）にし、旗 0 の赤は門①④が受け持つ。②の赤は突然変異 μ3・μ7 で確かめる。
+   (b) 旗の行は p10_ai_silver_overrides.cs の :23 の隣でなく、ファイルの末（:122 の OverrideSummary の後・:123 の閉じ括弧の前）に置く。
+       :23 の隣に置くと docs/機能の台帳.md の錨 p10_ai_silver_overrides.cs:25〜:121（36 か所）が 1 行ずれる（c207ca の前例と同じ作法）。
+   (c) Factions.cs の行の数を変えない：頭の控えは空行 :28 に書き、年表の条件は :78 の同じ行に置く。
+       台帳の錨 Factions.cs:48・:55・:56・:72・:74・:75 を動かさない。
+   (d) 数える列は dcont_s でなく facfloor2_s の末に 3 列（facfloor2 は Factions.Step の終わりで国×四半期 1 行＝合流の輪の直後の盤面を読める）。
+   (e) 旗が変えるのは年表の行だけ。自己対戦の束は lean（Diplomacy.Log.Enabled=false・SelfPlay.cs:1259・:1574）で、SimCore に年表（PendingLog・Diplomacy.Log）を読む判断は無い
+       （grep：PendingLog を読むのは World.FlushLog だけ）。＝結束・蜂起・政党・戦争の軌道は旗 0 と 1 でビットまで同じと予言する（[6]）。
+ ・上書きした作者の裁定：無い。
+
+[1] §0 頭の読み（82932bd07 で grep）
+ 1. 読み手（FactionState.Cohesion と合流の年表）と、直しで変わる向き
+   ・Politics.cs:464〜:599 蜂起の点火（結束≧0.8・Rejections・強さ）／Parliament.cs:202〜:228 政党の資格（結束≧0.3）／UnionBargaining.cs:25〜:26 組 2 の Size×結束／
+     EconomyStep.cs:1203（RebelArmsMarketEnabled の時だけ）／計器 InstrumentsDiscontent.cs:73〜:90（dcont_s）・InstrumentsFacfloor2.cs:89〜:95（facfloor2_s）／
+     画面 App GameViewModel.Politics.cs:393〜:403・Display ProblemScan.cs:156（読むだけ・触れない）。
+     → 結束の書き方を変えない＝どれも変わらない（向き 0）。
+   ・年表：Factions.cs:78 の LogAdd(EventForm.FactionsMerged)→World.PendingLog→（日の末）World.FlushLog→Diplomacy.Log（自己対戦の束では Enabled=false）。
+     文の型 EventRecord.cs:173（触れない）。→ 旗 1 で〈続いている関係〉の行が消える（向き：減る）。画面と試合の報告の年表だけが変わる。
+   ・SpendRevolt（Politics.cs:464）も結束を 0 ちょうどに書く＝[2] の限り（L1）。
+ 2. 形：候補 (c)〈合流済みの印を今の状態から読む〉＋候補 (a)〈移しは今のまま〉。
+   ・Step の頭で〈結束が 0 ちょうどの既存の勢力〉を控える（局所の HashSet・セーブに載らない欄を作らない・新しい状態 0）。
+     結束を 0 ちょうどに書くのは合流（:76）と蜂起の使い切り（Politics.cs:464）だけ。減衰は掛け算で 0 の物は同じ四半期に忘れられる（0×0.9＜0.05）。
+     新しい勢力は控えの後に作られ、同じ四半期に g＞0 まで育つ（g＝0.05×(0.5＋意識)≧0.025）。
+   ・合流の輪で、小さい側が控えにある＝前の四半期にも吸われていた＝関係が続いている → 年表に書かない。控えに無い → 書く。
+   ・結束の足し（gain×小さい側の結束）・Rejections の max・小さい側を 0 にする・合流の判定・距離・思想・組の条件・係数の値は変えない。
+   ・候補 (b)（合流の時に消す）は採らない：次の四半期に同じ鍵が結束 0 の新しい勢力として作られ、今の状態から合流済みと分からない。
+   ・倍率 0・上限で削らない・二重計上しない・例外の例外 0。
+ 3. 〈関係が続く間〉の定義（小さい側の状態だけで決まる 1 本の規則）：小さい側が前の四半期の終わりに吸われていて（結束 0 ちょうど）、この四半期にもまた吸われる間。
+   切れるのは、①小さい側が 1 四半期でも吸われない（相手が遠ざかった・相手が先に別の組と合流した・相手が消えた＝自分の結束が g へ育ち 0 でなくなる）
+   ②大きさの順が入れ替わる（前の大きい側は結束が 0 でない＝控えに無い）③小さい側が消える（作り直しは新しい物＝控えに無い）。例外の例外は作らない。
+   限り（記録・直さない）：L1 蜂起で使い切った運動（結束 0）が次の四半期に小さい側として吸われると書かない。
+   L2 前の四半期に A へ吸われた運動が、A が消えて次の四半期に B へ吸われると書かない（相手が替わっても〈吸われ続けている〉と読む）。
+ 4. 旗 FactionMergeOnce（double・既定 1・p10 の末）。flag_life.tsv に 1 行（208・期限 210・(1704) c208mr）。旗 0 の道は焼き込みの回まで残す。NaN は NaN＞0 が偽＝旧の道へ倒れる。
+ 5. 計器（facfloor2_s の末に 3 列・旗 0 で前の列はバイト一致・列は旗に依らず数える）
+   facMergeZero＝四半期の終わりに結束が 0 ちょうどの勢力（国の州の内）＝その四半期に吸われた側の数＝旧の規則なら書いた行。
+   facMergeNew＝そのうち前の四半期の終わり（前の facfloor2 の行）に 0 ちょうどでなかった物＝計器が自分で読んだ新しい規則の行（計器だけの控え・ConditionalWeakTable）。
+   facMergeLogged＝その四半期に World.PendingLog に積まれた FactionsMerged の記録の数（日の末に流される＝その四半期の Step の行だけ）＝実際の側。
+   計器はエンジンの関数を呼ばない（勢力の結束と PendingLog の記録の型だけを読む）。L1 の差は facMergeNew − facMergeLogged に出る。
+   列を変える表：facfloor2_s（M と S11 の両方の名簿にある・measurements/m1703_20261208/s11_tables.txt で確かめた）。
+   腕 Z の木に mr は入らない＝旗 0 の数は合流の腕 Z で取れない。旗 0 の数は同じ回の facMergeZero（＝旧の規則の行）が受け持つ。
+ 6. 周辺の点検（読むだけ・記録）：蜂起（dcont_s の factionRevoltsCum）・政党の資格（facfloor2_s の partyQualFac）・組合の交渉（UnionBargaining は結束を読むだけ）＝結束に触れない＝変わらない。
+ 7. 3 回の規則の 1 回目。
+
+[2] 形（Factions.cs）
+   :28（空行）→ HashSet<FactionState>? spentAtHead = null; if (c.FactionMergeOnce > 0) foreach (var f0 in w.Factions) if (f0.Cohesion == 0.0) (spentAtHead ??= []).Add(f0);
+   :78 → if (spentAtHead is null || !spentAtHead.Contains(small)) w.LogAdd(…同じ引数…);
+   観測の輪・減衰・足切り・合流の判定と足しは変えない。
+
+[3] 計器：[1]-5 のとおり（InstrumentsFacfloor2.cs の見出しの末に 3 列・Facfloor2MergeCount を足す・Facfloor2Observe の行の末に 3 つ）。
+   足すエンジンの欄 0（計器の控えは Instruments の ConditionalWeakTable）。
+
+[4] 門（単体の機構の試験・PriceOfBread.Tests/FactionMergeOnceTests.cs・Fact 6 本＝--tests-delta +6）
+   盤面は試験の中で置く：仏 1789 を 8 か月進め、全ての POP を同じ思想（自由主義）・闘争度 0.5・意識 0・不満度 0 にし、
+   合流の距離の内の 2 州 a（大衆の頭数が最大の州）・b（その次で a から 0.9×FactionMergeRangeKm 以内）の大衆の不満度だけを置く（a の組が大きい）。
+   期待値は試験が盤面から自分で数える（エンジンの関数から作らない）。各試験の中に旗 0 の対照を持つ（旗 0 は旧の規則の数＝毎四半期 1 行）。
+   T1 ① 同じ組が 6 四半期続けて合流する：旗の既定で年表の合流の行は 1、旗 0 の対照で 6。
+   T2 ② 2〜4 四半期目の大きい側の足し＝(Step 後の結束)−Clamp01(Toward(前の結束, 1, g)) が gain×g（g＝FactionCohesionGrowth×0.5・意識 0）に等しく（1e-12）、
+        小さい側は毎四半期の終わりに結束 0（両方の旗）＝湧かない・移しの形。
+   T3 ③ 置いた 2 つの勢力（観測に無い・結束 0.6 と 0.5）：対照（同じ組・思想・距離の内）は 1 行で合流／思想が違う・組が違う・距離（FactionMergeRangeKm を 2 州の距離の半分に置く）が外なら行 0・小さい側の結束は 0 でない。
+   T4 ④ 3 四半期続けて合流→b の不満度を 0（b は見えず結束 0×0.9 で忘れられる）→b を戻す：5 四半期で行 2（旗 0 の対照で 4）。
+   T5 ④ 2 四半期続けて合流→大きさの順を入れ替える（b の組を a の 2 倍）→もう 1 四半期：4 四半期で行 2（a が b へ合流した行が 1 つ増える・旗 0 の対照で 4）。
+   T6 計器：Facfloor2MergeCount が 1 四半期目に (1,1,1)・2 四半期目に (1,0,0)（旗の既定）・旗 0 の対照の 2 四半期目は (1,0,1)。
+   ⑤ 他国の州の運動を吸わない＝RevoltIgnitionTests の段0_合流ループも他国の州の運動を吸わない（既存・緑のまま）・FactionResidualTests の F1（既存）。
+ 突然変異（使い捨ての木 D:/PoB_work/c208mr_work/mut_tree・名指した試験だけを --filter・旗の既定 1 のコミットに当てる・予言の赤）
+   変異                                    T1  T2  T3  T4  T5  T6
+   μ0 旗の既定を 0                          赤  緑  緑  赤  赤  赤
+   μ1 合流済みの判定を外す（控えを作らない）赤  緑  緑  赤  赤  赤
+   μ2 年表を毎回書く（:78 の条件を外す）    赤  緑  緑  赤  赤  赤
+   μ3 足しを小さい側の結束の全部に（gain を外す） 緑  赤  緑  緑  緑  緑
+   μ4 距離の門を外す                        緑  緑  赤  緑  緑  緑
+   μ5 思想の比べを外す                      緑  緑  赤  緑  緑  緑
+   μ6 計器の新しい規則を〈前の控え〉を見ずに数える 緑  緑  緑  緑  緑  赤
+   μ7 小さい側を 0 にしない                 赤  赤  赤  赤  赤  赤（T3 は対照の小さい側 0 で赤・T6 は zero 0 で赤）
+   赤の表と生は measurements/m1704_20261208_mut_mr.txt と measurements/m1704_20261208/mut/（trx は D:/PoB_work/c208mr_work/mut_trx）。
+   緑のままの変異が出たら、同じ線で機構の試験を足して赤を確かめる。
+
+[5] 紙の台本（基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）
+ ・呼び方：python -X utf8 -I scripts/instruments/c208mr/merge_read.py <基線の生> <腕の生 または -> <種の起点 1|11> [種の数=10]
+   合流の読み手（read_m1703.sh の写し）の末の行：python -X utf8 -I $S/c208mr/merge_read.py "$BASE" "$INS" $SB > "$OUT/merge_mr.txt"
+ ・今の盤面（D:/PoB_work/keep_1703/base_ins）：R1〜R4 は〈列なし〉・R5 結束 0.8 以上×行 94,700・最大の結束の平均 0.504022・蜂起の累計 35・政党の資格×行 157,502・戦争の行 2,774
+   （measurements/m1704_20261208/paper_M.txt）。S11（E:/PoB_work/keep_1703/a11）：92,895・0.502518・39・157,318・2,607（paper_S11.txt）。
+ ・旗 0 で形の読みが落ちることの確かめ：合成の表（旗 0＝書いた行＝旧の規則の行、旗 1＝書いた行＜旧の規則の行）で R4 が〈旗 0 の形〉と〈旗 1 の形〉に分かれる
+   （measurements/m1704_20261208/paper_synthetic_flag0_vs_1.txt）。
+ ・〈基線と N1〉の組（記録・1 組・1 点）：N1 E:/PoB_work/keep_1703/n1 は旧の軌道＝結束 0.8 以上 0.716 倍・蜂起 0.714 倍・政党の資格 0.671 倍・戦争の行 2.80 倍（paper_base_vs_N1.txt）。
+   この線の門は世界の数に置かない＝効きが無くても世界の数の門が赤になる形は無い（世界の数は全て記録）。
+
+[6] 予言（合流の M と S11 で読む・記録だけ＝採否に使わない・同じ数え方の 2 本＝merge_read.py と c202uw/warcount.py・dcont_s の列）
+   P1 形：M と S11 の facfloor2_s で R3（書いた行）≦ R2（計器の新しい規則の行）≦ R1（旧の規則の行）かつ R3＜R1。R3÷R1 の点 0.03（幅 0.002〜0.3）。
+   P2 R1（旧の規則の行）の 1 世界あたり：点 200,000（幅 20,000〜2,000,000）＝tp15 のオスマン 1 国で約 58 行／四半期・議会のある国の数から。
+   P3 R2−R3（L1＝蜂起で使い切った側の取り違え）：10 世界で 0〜100（蜂起の累計 35 より多くない見込み）。
+   P4 合流の M・S11 の軌道は、tp と fn を入れた木（腕 Z）と全ての表の全ての行でバイト一致（facfloor2_s の facMergeLogged の列だけ旗で違う・facMergeZero と facMergeNew は旗に依らない）。
+      ＝結束 0.8 以上×行 94,700・最大の結束の平均 0.504022・蜂起 35・政党の資格 157,502・戦争の行 2,774（M）・S11 は 92,895・0.502518・39・157,318・2,607
+      ＝腕÷基線 1.000000（tp・fn が恒等なら m1703 とも同じ）。戦争の 4 つの数（warcount）も m1703 と同じ。
+      外れたら〈年表を読む判断がどこかにある〉＝記録の先頭に書いて読む（採否は合流の M と S11）。
+ ・止める線を予言する物は無い（年表の行の条件 1 つ・新しい状態 0）。
+
+[7] ソースを走査する番人の点検（㉘）と変わる件数（㉑）・旧の規則を固定する番人（㉜）
+ ・㉘ の束（filters.sh の FIXED28_CLASSES＝DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests
+   DerivedValueRatchetTests RetiredNameRosterTests）の grep：Factions.Step・Facfloor2・FactionMergeOnce は束のどれにも無い（UnitTypeTests:311 は FactionMergeCohesionGain の型＝触らない）。
+   工業化度の読み手の許可表：この線は工業化度を読まない。new MoneyStock( の件数：Factions.cs 0・InstrumentsFacfloor2.cs 0＝変えない。
+   route_anchors.tsv に Factions.cs・p10・InstrumentsFacfloor2.cs の鍵は無い。WriterRatchetTests の宣言の表：Factions・Facfloor2 の行は無い。
+ ・㉑ 変わる件数：ソースを走査する件数の番人は 0 本変わる。★(749) の計算量の宣言の表は軌道が変わらない＝0 行（P4）。
+ ・㉜ 旧の規則（続いている関係も毎四半期 1 行）を固定する試験：FactionsMerged・〈合流した〉を数える試験は FactionResidualTests:58（置いた結束 0.4 の 2 つ＝控えに無い＝1 行のまま）・
+   :68（行 0）・RevoltIgnitionTests:309（行 0）・EventRecordTests:127・:463（文の型と範囲の表）＝旧の規則を固定する番人は 0 本。
+   RevoltIgnitionTests:308 の注〈合流は成立時に必ずログを 1 行書く〉は〈関係が新しくできた時に 1 行〉へ直す（注だけ）。
+
+[8] 空洞化の判定の基準（この回の止める線の形をそのまま写す・結果を見る前）
+ ・州の空洞化：ピークの 1/10 未満・規則 A2（an_h2.py -v4 の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）の名簿の外・その線が原因と読めた件だけ
+   ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない。主要国の州は例外にしない。
+ ・他の止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型はヌル腕の件数と並べる）・1e10 倍以上・推定の計算量＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+
+[9] 計算量の割り当て
+ ・Step の頭の 1 回の走査（勢力の数）と合流 1 件ごとの集合引き＝約 0 秒。上限 0.5 秒（推定の余り M 側 約 36.3 秒の内）。旗 1 は年表の文を作る回数が減る（速くなる側）。
+   .cost の件数の行は変わらない（CostLedger を数える所に触らない）。計器の 3 列は計器の束の中だけ。
+
+[10] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+   --grown-ok facfloor2_s --tests-delta +6
+   （--added-tables なし・--cost-allow なし・--removed-tables なし。facfloor2_s は末に facMergeZero・facMergeNew・facMergeLogged が増え、旗 0 で前の列はバイト一致。
+    この回の腕 Z の木（tp と fn）に mr は入らない＝この宣言は合流の M・S11 を m1703 と突き合わせる時の facfloor2_s の読み方として使う。
+    [CallerLineNumber] の鍵のずれ 0（Factions.cs の行の数は変えない・p10 は末に 1 行・InstrumentsFacfloor2.cs と Factions.cs に [CallerLineNumber] の呼びは無い）。）
+
+[11] 前半の決まりの項
+ (i) 予言した赤・見た赤のまま合流へ出さない（後半のフルスイートの赤は直してから合流へ）。
+ (ii) この題の 1 回目＝前の形は無い。
+ (iii) 式の端：条件は集合の有無だけ（0・1・負・分母は無い）。結束が NaN なら NaN==0 は偽＝控えに入らず書く（旧の道）。旗が NaN なら NaN＞0 は偽＝旧の道。
+      結束がちょうど 0 になるのは合流と蜂起の使い切りだけ（[1]-2）。勢力の数 0・1 なら合流の輪に入らない（今のまま）。
+ (iv) 基線の生で狙いの量が届く上界：基線の生に合流の列は無い＝上界は読めない（P1〜P3 の幅は推定）。効きが無い実装（μ1・μ2）でも世界の数の門は無い
+      ＝赤になるのは単体の機構の試験（T1・T4・T5・T6）だけ。
+
+[12] 3 回の規則：この題の 1 回目。
+
+[13] 他の線との重なり（㉞）
+ ・c208tp の持ち物（Diplomacy.cs:1927・PlayText.cs・Runner の PlayHarness.cs・PlayFacts.cs・TensionPoliticsTests ほか）と c208fn の持ち物（Transport.cs・Territory.cs・MultiNationSim.cs・
+   InstrumentsTransport.cs・TransportInstrumentTests ほか）に、この線の Factions.cs・p10_ai_silver_overrides.cs・InstrumentsFacfloor2.cs・FactionMergeOnceTests.cs・RevoltIgnitionTests.cs は無い＝重ならない。
+ ・flag_life.tsv（この線は末に 1 行足す）・DormantIdentityTests.cs・WriterRatchetTests.cs・FlagLifeTableTests（要る時だけ）は他の線も触りうる＝合流で解く前提。
+
+[14] 追記（2026-12-08・前半の終わり・腕の前。門・予言の数・形は変えない＝記録の文言だけ）
+ ・[2] と [0](c) の〈空行 :28〉は〈空行 :29〉の書き違い（82932bd07 の Factions.cs は :28 が if (totalPop <= 1e-9) return;・:29 が空行）。実装は :29 に書いた（行の数は変わらない）。
+ ・突然変異の表：measurements/m1704_20261208_mut_mr.txt（μ0〜μ7 の全てで予言の赤・緑のままの変異 0）。
+   μ0 は FlagLifeTableTests も赤（flag_life.tsv の既定 1 と食い違う＝変異の副作用）。μ7 は FactionResidualTests の F1 も赤（予言の外の追加の赤）。
+ ・前半はここまで（事前登録 ea223b053・旗 0 の器 5797fa9e1・旗の既定 1 3d99d6eed）。フルスイートは後半の担当が、腕の前の反証役の指摘を直した後に回す。
+
+[15] 追記（2026-12-08・後半・腕の前の反証役の指摘を受けて・フルスイートの前。門・予言の数・形は変えない。足したのは番人 T7 と P4 の読み手だけ）
+ 反証役の点検：高 0・中 2・低 2。全て反映した（反映しない物は無い）。
+ (中①) この線が直すのは年表の行だけで、軌道は変えない（P4）。毎四半期の結束の移しは旗に依らず続く＝この線は触らない。
+   移しの量の読み（反証役の計算を写した・推定・大きい側と小さい側の育ちを同じ g と置いた時）：大きい側の動きは c' = c + g(1−c) + gain×g = c + g(1.5−c)（gain 0.5）。
+   意識 0・g=0.025 で、0 から蜂起の門 0.8 に届くまで 移しなし 約 64 四半期 → 移しあり 約 30 四半期（約 2.1 倍速い）。不動点は 1.5 なので約 44 四半期で Clamp01 の上限 1 に当たる（上限で削る形が効いている）。
+   指示の題〈結束の足しが重なる〉はこの移しが続くことを指していた見込みがある（推測）。移しを止めるか（吸われた側の育ちをどう扱うか）は別の線として申し送る（作者に確かめる問いにこの数字を添える）。
+   この線の門と予言は変えない。
+ (中②) P4 の基線は〈mr を含まない木（tp と fn を入れた木）の計器つきの生・同じ種・同じ長さ〉とする。読み手 scripts/instruments/c208mr/p4_cmp.py <基線の生> <腕の生> を足した：
+   facfloor2_s 以外の全てのファイルをバイトで比べ、facfloor2_s は行ごとに基線の列の数まで比べる。合成の表で、一致の時は当たり・別の表の 1 字と facfloor2_s の前の列の 1 字を変えると外れ、を確かめた（D:/PoB_work/c208mr_work/p4syn）。
+   腕 Z（tp と fn の木）が〈判定: 恒等〉なら、その生は keep_1703/base_ins とバイト一致＝基線に keep_1703/base_ins を渡してよい。腕 Z が恒等でなければ、腕 Z の木の計器つきの生が無い限り P4 は読めない＝記録の先頭にそう書く。
+   facMergeZero・facMergeNew が旗に依らないことは、旗 0 の mr の腕が無いので M では読めない（単体の試験 T6 が旗 0 と旗 1 の両方で見る）。
+ (低③) P3 の R2−R3 は〈L1（蜂起で使い切った側の取り違え）と、World が作り直された直後の最初の行（控えの表が空＝その行の 0 は全部新しい側に数える）〉と言い直す。
+   L2（相手が替わって吸われ直す）と、観測の床の近くで消えては作り直される小さい運動の行は〈測っていない〉と名乗る（P1 の点 0.03 は低めに出ている恐れ）。直しは要らない（年表だけの限り）。
+ (低④) 合流済みの印を〈結束がちょうど 0〉に背負わせている前提を見張る番人 T7 を FactionMergeOnceTests に足した（ソースを走査する・SimCore の結束の書き手は Factions.cs 4〔育ち・減衰の掛け算・大きい側の足し・小さい側の 0〕と Politics.cs 1〔蜂起の使い切り〕だけ）。
+   対照の件数：走査したファイル 100 以上。突然変異 μ8（Politics.cs の使い切りの後に結束の床の 1 文を足す・使い捨ての木 D:/PoB_work/c208mr_work/mut_tree2）で T7 が赤になることを確かめる（結果は mut_mr.txt の末）。
+   これで試験は 7 本＝[10] の宣言は --tests-delta +7 に改める（--grown-ok facfloor2_s は変えない）。㉑：既存のソースを走査する番人の件数は変わらない（T7 は新しい番人で、既存の許可表に行を足さない）。

@@ -26,7 +26,7 @@ public static class Factions
         if (!w.ParliamentEnabled) return;
         double totalPop = w.TotalPopulation;
         if (totalPop <= 1e-9) return;
-
+        HashSet<FactionState>? spentAtHead = null; if (c.FactionMergeOnce > 0) foreach (var f0 in w.Factions) if (f0.Cohesion == 0.0) (spentAtHead ??= []).Add(f0);   // (1704) c208mr 前の四半期に吸われた側（結束 0 ちょうど＝合流か蜂起の使い切り）を控える（局所・セーブに載せない）
         var extras = new List<(double Fight, double FightSq, double RegionPop)>();
         var observed = FactionSnapshot.ComputeClusters(w, true, extras);
         var consciousnessByBloc = new double?[PolicyPreferences.BlocCount];
@@ -75,7 +75,7 @@ public static class Factions
                     big.Rejections = System.Math.Max(big.Rejections, small.Rejections);
                     small.Cohesion = 0;
                     merged.Add(big); merged.Add(small);
-                    w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));
+                    if (spentAtHead is null || !spentAtHead.Contains(small)) w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));   // (1704) c208mr 吸われ続けている側（控えにある）は書かない＝関係が新しくできた四半期だけ 1 行
                 }
         }
         if (Instruments.On) { Instruments.Facfloor2Observe(w); }   // facfloor2_s
