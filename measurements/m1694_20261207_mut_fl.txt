@@ -1,0 +1,29 @@
+(1694) c205fl 突然変異の結果（木＝1e2dc267d・scripts/instruments/c205fl/mut_fl.py。台本の字の出力の頭は c200fb の写しの名残）
+mu1 名を 1 つ SimCore へ書き戻す［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [2 s]
+mu2 移した番人 T1 の主張の行を壊す（期待を C から B へ）［NextCapitalHomeFirstTests］ 失敗!   -失敗:     1、合格:    10、スキップ:     0、合計:    11、期間: 13 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T1_割譲の後の首都は本国格のC [64 ms]
+mu3a Territory.NextCapital の格の順を外す［NextCapitalHomeFirstTests］ 失敗!   -失敗:     9、合格:     2、スキップ:     0、合計:    11、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T4_蜂起のleavingを選ばない [4 s]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T3_同点はIdの小さい方 [69 ms]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T6_計器capcol_sの受け口の行は付け替えの回数と旧新の選びに一致する [1 s]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T11_計器capcol_sの格の順の列 [434 ms]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T8_割譲の後の首都は貧しいCoreのD [35 ms]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T9_Coreが無ければIntegratedの中から選ぶ [31 ms]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T5_割譲の艦隊の戻り先はT1と同じC [15 ms]
+  失敗 PriceOfBread.Tests.NextCapitalHomeFirstTests.T1_割譲の後の首都は本国格のC [21 ms]
+mu3b Diplomacy.MajorityCultureReligion が植民地格を数える［ColonyLabelsFromDataTests］ 失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ColonyLabelsFromDataTests.T4_国の主流の札は植民地の人口で入れ替わらない [446 ms]
+mu3c BilateralMarket の運び手の表の下流を外す［DiscoveryScoreTests|FullyQualifiedName~DiscoveryContactMechanismTests］ 失敗!   -失敗:     2、合格:    40、スキップ:     0、合計:    42、期間: 50 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.機関車を買うと蒸気機関の行の接触が記帳される [255 ms]
+  失敗 PriceOfBread.Tests.DiscoveryContactMechanismTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳され国は個体で引かれる [1 s]
+mu3d Diplomacy の格の順（植民地格で補う）を外す［MajorityLabelTierOrderTests］ 失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 338 ms - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.MajorityLabelTierOrderTests.T4_宗教も別に選ぶ [304 ms]
+  失敗 PriceOfBread.Tests.MajorityLabelTierOrderTests.T1_本国格が無い国は植民地格の人口の最多の札 [< 1 ms]
+  失敗 PriceOfBread.Tests.MajorityLabelTierOrderTests.T3_本国格の札が空なら植民地格で数える [< 1 ms]
+mu3e 昇格した州の文化の札を首都の写しへ戻す［ColonyLabelsFromDataTests］ 失敗!   -失敗:     5、合格:     1、スキップ:     0、合計:     6、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ColonyLabelsFromDataTests.T4b_統合格の州は国の主流の札に数える [2 s]
+  失敗 PriceOfBread.Tests.ColonyLabelsFromDataTests.T3_途中の昇格もデータの札で無い名は空 [239 ms]
+  失敗 PriceOfBread.Tests.ColonyLabelsFromDataTests.T1b_植民地格の全ての州に札があり多くは首都と違う [272 ms]
+  失敗 PriceOfBread.Tests.ColonyLabelsFromDataTests.T1_開幕に昇格した植民地格の州の札は土地のデータ [177 ms]
+  失敗 PriceOfBread.Tests.ColonyLabelsFromDataTests.T4_国の主流の札は植民地の人口で入れ替わらない [240 ms]
