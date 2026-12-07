@@ -333,6 +333,7 @@ internal static class PlayHarness
         // ★(410) 00-HARN の残り：闘争度は 4 本の目標の和（クランプ前）へ速さ σ で追う在庫＝ヘッダーの闘争度と和は一致しない。画面の階級のホバーと同じ名前・同じ 0.5% 未満の省略。
         sb.AppendLine($"闘争度の目標の内訳（大衆・人口加重・和は在庫が追う先）： {MilParts(milMass, massSize)}");
         sb.AppendLine($"国庫 {PlayFacts.MoneyN0(w.Treasury.Value)}　名目GDP {w.NominalGdpPerMonth:N0}　エリート {w.Elite:F3}　pop貯蓄計 {savings:N0}");
+        sb.AppendLine(PlayFacts.EliteBreakdownLine(w));   // (1705) tp14-3
         AppendEconomy(sb, w, period);   // ★(450) §2-5：名目だけでなく実質・1 人あたりの落ち込みと画面と同じ景気の判定
         // ★(435) 画面のヘッダー・財政タブにあって報告に無かった物（物価・通貨制度・為替・兌換・行政力・政治資本）。文言は画面と同じ関数（PlayText）。
         sb.AppendLine($"物価水準 {PlayText.PriceLevelText(w)}　為替 {PlayText.ExchangeRateText(w)}　通貨制度 現在 {w.MonetaryLaw}（兌換に加入 {(w.OnGoldStandard ? "○" : "×")}{(w.GoldStandardSuspendedInCrisis ? "・危機で兌換停止" : "")}） ／ 目標 {(MonetaryStandardLaw)Math.Clamp(w.Policy.MonetaryTarget, 0, 2)}　兌換カバー率 {PlayText.CoverText(w)}（維持線 {w.Coef.GoldCoverMin.Value:P0}）　資本移動 {(w.CapitalControlLaw ? "規制" : "自由")}");
@@ -358,6 +359,7 @@ internal static class PlayHarness
         sb.AppendLine(PlayText.ModernizationText(w.ModernizationFrac, w.ModernizationBudget(), modQ, modTotal) + $"　総動員 {w.Mobilized}");
         if (PlayFacts.MobilizeNote(w) is { Length: > 0 } mobNote) sb.AppendLine(mobNote);   // (1665) T11
         sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
+        sb.AppendLine(PlayFacts.ConstructionNote(w));   // (1705) tp14-2
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
         sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
@@ -580,8 +582,8 @@ internal static class PlayHarness
                     // ★理由の実名化（清レポート§4-3・2026-08-31）：旧「〜の可能性も」の当てずっぽうを CanBuildFactory（BuildFactoryと同一条件の理由つき版）へ置換
                     var (can, reason) = w.CanBuildFactory(ri, gi);
                     bool built = can && w.BuildFactory(ri, gi);
-                    return built ? $"工場 {a[1]}/{a[2]}: 着工"
-                                 : $"⚠工場 {a[1]}/{a[2]} 不可（{reason}）";
+                    return built ? $"工場 {a[1]}/{a[2]}: 着工　{PlayFacts.FactoryEstimate(w, gi)}"
+                                 : $"⚠工場 {a[1]}/{a[2]} 不可（{reason}）　{PlayFacts.FactoryEstimate(w, gi)}";
                 }
                 case "sell":
                 {

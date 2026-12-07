@@ -147,10 +147,10 @@ public class TensionPoliticsTests(ITestOutputHelper output)
             reasons.Add(why);
             Assert.Equal(allowedByRule, dip.RaiseTension(a, b, c));
             Assert.Equal(allowedByRule, dip.EaseTension(a, b, c));
-            if (a == b) Assert.Equal("自国は不可", why); else if (b.Nation is null) Assert.Equal("国家のない相手は不可", why); else if (!allowedByRule) Assert.Equal("束（Bracket）の違う相手は不可", why);
+            if (a == b) Assert.Equal("自国は不可", why); else if (b.Nation is null) Assert.Equal("国家のない相手は不可", why); else if (!allowedByRule) Assert.Equal("国力の格の違う相手は不可", why);
             pairs++;
         }
-        Assert.True(pairs >= 9 && reasons.Contains(null) && reasons.Contains("自国は不可") && reasons.Contains("国家のない相手は不可") && reasons.Contains("束（Bracket）の違う相手は不可"), $"対照が空：組 {pairs}・理由 {string.Join("／", reasons.Select(r => r ?? "通る"))}");
+        Assert.True(pairs >= 9 && reasons.Contains(null) && reasons.Contains("自国は不可") && reasons.Contains("国家のない相手は不可") && reasons.Contains("国力の格の違う相手は不可"), $"対照が空：組 {pairs}・理由 {string.Join("／", reasons.Select(r => r ?? "通る"))}");
     }
 
     [Fact]

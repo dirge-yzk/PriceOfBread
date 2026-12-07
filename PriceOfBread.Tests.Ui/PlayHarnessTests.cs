@@ -1011,4 +1011,70 @@ public class PlayHarnessTests
         foreach (var law in PriceOfBread.SimCore.Display.LawCatalog.All)
             Assert.True(law.Fields.Any(f => card.Contains("`" + f + "=")), $"操作カードに法 {law.Name}（{law.Key}）の書き方が無い");
     }
+    // ===== (1705) テストプレイ〈7 回目〉の報告の直し（読むだけの行・盤面を置いて手で作った値と比べる）=====
+
+    /// <summary>挑発の拒否の文は内部語を出さず〈国力の格の違う〉を名乗る。盤面＝格が違う相手を世界から探す（見つからなければ試験が赤＝対照）。</summary>
+    [Fact]
+    public void 挑発の拒否の文は内部語を出さず国力の格の違う相手を名乗る()
+    {
+        var (sim, w, me, _, _) = Board();
+        var dip = w.Diplomacy!;
+        var other = dip.Powers.FirstOrDefault(p => p != me && p.Nation is not null && dip.Bracket(p, w.Coef) != dip.Bracket(me, w.Coef));
+        Assert.NotNull(other);
+        string r = PlayHarness.RunVerb(w, "!provoke " + other!.Name);
+        Assert.Contains("国力の格の違う相手は不可", r);
+        Assert.DoesNotContain("Bracket", r);
+        Assert.DoesNotContain("束", r);
+    }
+
+    /// <summary>着工の見積りは Catalog.FactorySpec の費用・工期と FactoryPayPerDay から手で作る（工賃＋材料＝総費用）。</summary>
+    [Fact]
+    public void 工場の見積りは置いた費用と工期から手で作った数と一致する()
+    {
+        var (_, w, _, _, _) = Board();
+        int g = Catalog.CoalId;
+        var spec = Catalog.FactorySpec(g);
+        double days = Math.Max(1, spec.Quarters) * (double)PriceOfBread.SimCore.Calendar.DaysPerQuarter;
+        double labor = (1.0 - w.Coef.FactoryMaterialFrac.Value) * spec.Cost;
+        double material = w.Coef.FactoryMaterialFrac.Value * spec.Cost;
+        string s = PlayFacts.FactoryEstimate(w, g);
+        Assert.Contains($"総費用 {spec.Cost:N0}", s);
+        Assert.Contains($"工賃 {labor:N0}", s);
+        Assert.Contains($"材料 {material:N0}", s);
+        Assert.Contains($"初日の工賃 {labor / days:N0}", s);
+        Assert.True(spec.Cost > 0 && days > 0);
+    }
+
+    /// <summary>建設中の件数と残りの費用：2 棟に残りの日数を置き、手で数えた件数と費用と一致（0 件の盤面は 0 件）。</summary>
+    [Fact]
+    public void 建設中の件数と残りの費用は置いた残りの日数から手で数えた値と一致する()
+    {
+        var (_, w, _, _, _) = Board();
+        Assert.Contains("建設中 0 件・残りの費用 0", PlayFacts.ConstructionNote(w));
+        var ps = w.Regions.SelectMany(r => r.Producers).Where(p => p.GoodId >= 0 && p.GoodId < Catalog.Goods.Length && Catalog.Goods[p.GoodId].Tier != GoodTier.Service).Take(2).ToList();
+        Assert.Equal(2, ps.Count);
+        double expect = 0;
+        foreach (var p in ps)
+        {
+            var spec = Catalog.FactorySpec(p.GoodId);
+            double days = Math.Max(1, spec.Quarters) * (double)PriceOfBread.SimCore.Calendar.DaysPerQuarter;
+            p.ConstructionLeft = days / 4;
+            expect += spec.Cost / 4;
+        }
+        Assert.Contains($"建設中 2 件・残りの費用 {expect:N0}", PlayFacts.ConstructionNote(w));
+    }
+
+    /// <summary>エリートの内訳：識字平均×経路の比＝ w.Elite。置いた Elite から比が導かれ、両方の因子が文に出る。</summary>
+    [Fact]
+    public void エリートの内訳は識字平均と経路の比の積が値と一致する()
+    {
+        var (_, w, _, _, _) = Board();
+        double lit = PoliticalQuantities.AvgLiteracy(w);
+        Assert.True(lit > 1e-6);
+        w.Elite = 0.5 * lit;   // 経路の比を 0.5 に置く
+        string s = PlayFacts.EliteBreakdownLine(w);
+        Assert.Contains($"識字平均 {lit:F3}", s);
+        Assert.Contains("経路の比 0.500", s);
+        Assert.Contains($"＝ {w.Elite:F3}", s);
+    }
 }
