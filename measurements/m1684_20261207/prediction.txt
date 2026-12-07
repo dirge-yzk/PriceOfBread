@@ -1,0 +1,47 @@
+(1684) 合流（波202）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 1b1e5ec00（origin/main・fetch で確かめた）。入れる線：恒等 c202tv 4652669b6 (1683)・恒等 c202fk 9332aac07 (1682)・挙動 c202uw 306536531 (1681・旗 UnificationWarOutlook 既定 1・A060 の B・3 回の規則の 1 回目)。
+挙動は 1 本（上書き 9・作者のセッションの段 ⑦）。基線は m1680（M 218.2・S11 217.7・素 218.1・NG 85・テスト 3647＋FullLength 7）。
+
+[1] merge の順と衝突（git merge-tree で 3 本の 3 組を確かめた＝衝突 0）
+- 予言 → tv → fk（＝腕 Z の木・uw を入れない）→ uw。
+- 同じファイルを触るが衝突しない：RetiredNameRosterTests.cs（tv は許可表に WarExhaustion|SimCore|PlayText.cs の 1 行／fk は名簿 DeletedFk1682）・Coefficients.p04_trade.cs（fk :79・:107・:155／uw :127）・World.cs（fk :1183／uw :1880）・DormantIdentityTests.cs（uw の注 1 行／fk は触れない）・flag_life.tsv（fk −8 行／uw 末に +1 行）。
+- 消す名（★(773)）：fk の 8 旗（SubsistenceStage2・RailNeedByOutput・SoldierVacancyFromZero・TradeBuyBySupplyCurve・PaySalesToProducerBook・ArrearsBeyondOpenedRoom・RecruitDestByVacancy・SoldierToVacantSeat）＝tv と uw の枝の足した行に 0 件（git diff の + 行を grep）。tv と uw は名を消さない。
+- 段 ⑧：fk の束は 8 本（控え 2 本は使っていない）。RetiredNameRosterTests の DeletedFk1682 と flag_life.tsv の消えた 8 行が同じ 8 本＝合う。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組は束に無い。
+- App・Display・EventRecord.cs は 3 本とも 0 行。Runner は tv の PlayHarness.cs だけ（+9／−5・段 ⑥・PlayFacts.cs は 0 行）。
+- 署名：3 本とも全てのコミットに Co-Authored-By の行あり（tv 3・fk 10＝Sonnet 5.5／uw 8＝Opus 5.5）。件名と本文に〈証明〉の字 0。
+- 段 ⑨：uw に停戦・クールダウン・期限で開戦を禁じる差は無い（門は毎四半期の WinShare＞0.5 と WorthFighting だけ・反証役 v・v2 も同じ読み）＝外さない。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3647・tv +7・fk −9・uw +9＝合わせた木 3654。腕 Z の木 3645（--tests-delta -2）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3654 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- 合わせて初めて読む番人：RetiredNameRosterTests（tv の許可表＋fk の名簿）・OnDoubleReadScanTests（uw が直した）・WriterRatchetTests（3 本とも取り直していない）＝緑の予言。赤なら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+- 時間 22〜40 分（線の実測 tv 約 38 分・fk 約 24 分＋FullLength・uw 24〜26 分・(1680) の ⓪ は 23.6 分）。29 分を超えたら数える（(1680) は超えていない）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・--saveleak --ng・木＝予言＋tv＋fk・scripts/instruments/m1684/identz.sh）
+- 宣言：--tests-delta -2（tv +7・fk −9）・--cost-allow〈清算：A-1 の生産者の一覧と〉〈清算：A-1 の写しを 0 へ戻した生産者〉（fk の事前登録の宣言＝名の頭を短く写した・2 行だけに当たる）。他の宣言なし。uw は腕 Z の外（--grown-ok unifwar_s・+9 は要らない）。
+- 腕 Z の後に m1684/costrow.py で、許した 2 行の〈件数・係数・秒〉が基準の旧の名の行と同じ字であることを素の 5 種と計器つき 10 種の両方で確かめる。違えば fk を外す。
+- 判定の予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1680 と名乗り行を除いて全行一致・.cost は許した 2 行のほか件数の行と推定（218.1・218.2 秒）が一致・計器の全表＝既知の揺れのほかバイト一致・NG 85 件 新 0・外 0。
+- [CallerLineNumber] の鍵：tv は SimCore の PlayText.cs の末に関数を足すだけ＝ずれ 0。fk は BilateralMarket.cs −12・MultiNationSim.cs −4・Meritocracy.cs −1 行＝鍵が動く表は既知の揺れの内（fk の事前登録）。
+- 不一致なら台本の〈合流の腕の順〉②（M と S11 を捨て、savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線を外した木で 1 回だけ起こし直す・2 回目も不一致なら入れる線 0・基線 m1680 のまま）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（uw の旗 1）
+- 起こす順（作者のセッションの段 ②）：⓪ → 腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時。
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。
+  1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続き・国の数の跳ね・戦争の数は記録の先頭に書いて採る（段 ⑨＝戦争の数は記録だけ）。門は単体の機構の試験（⓪）と止める線だけ。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 208〜232 秒（基準 M 218.2・S11 217.7・素 218.1・uw の割り当て +0.5 秒以下＝軌道で ±8 秒）。
+- 軌道：uw は統一の宣戦の可否を変える＝成績表の行は大半が変わる（100 行以上／約 180）。
+- uw の読み（記録・warcount.py＝腕の生と基準の生・read_m1684.sh）：P1 declare M 3,884→1,500〜3,600・S11 2,746→1,000〜2,600／P2 W1 M 14,979→9,000〜14,500／P3 W3 M 3,633→1,500〜3,300／P4 engineCode 0 の行で milA＜milT の割合 0.00〜0.25／P5 負け手が攻める再戦（W4b の攻め手 260・W4a の負け手が A 1,217）は下がる／P6 国の数と建ち直し・北ドイツ連邦・ドイツ・イタリアの名乗りの数を基線と並べる。
+  効き（計器の一致の確かめと分けて書く）：P1・P4 と engineCode 5 の行が 1 本以上。計器の一致の確かめ：engineCode 0 の winShare が全て 0.5 超・engineCode＝outCode。
+  反証役 uw の v2 の低（記録）：B の後も統一の宣戦は史実の約 20〜60 倍＝A060 を〈直った〉と書かない。比の分母は W1（内戦を含む行）と COW の 3 区分の目安を並べて書く。
+- 合わせて（記録）：NG 70〜120・空洞化 1/10 未満 0〜3（件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く）・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜3 区間・ハーネス不合格 10/10・英の国債の不履行 M 0〜3/10・S11 0〜2/10（基準 M 2・S11 0）・同じ名の建ち直し（基線 M 43・S11 5）と国の数（基線 M 695・S11 650）を並べる。
+
+[6] 新しい基線（uw を採った時）m1684：INSRAW＝D:/PoB_work/keep_1684/base_ins（M の全表）・a11＝E:/PoB_work/keep_1684/a11（S11 の 107 表）・n1 は E:/PoB_work/keep_1680/n1 のまま（読み手の K は keep_1680）。
+  空き（df）D: 約 113GB・E: 約 101GB。腕 Z（約 34GB・判定の後に消す）と M（約 33GB＝keep_1684 へ移す）・S11（約 20GB）＝終わりに D: 約 78GB・E: 約 80GB の予言＝次の合流の床（D: 68GB・E: 53GB）に届く＝古い keep は消さない（段 ②）。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 〈高〉：3 本とも 0。
+- 〈中〉：tv の v の中〈廃止した名 WarExhaustion を PlayText.cs が新しく読み、名簿の番人の許可表を広げた・★(743) の区分に当たらない・事前登録に件数の予言が無い〉＝恒等の判定に効かない・機構の欠陥ではなく手続きの問題＝tv は外さない・〈次の波〉に番号つきの行として起票（推奨：ActiveWarLine から厭戦を外し許可表の行を戻す恒等の小物）。
+  fk の v の中〈旗 0 の行が担っていた〈門が誤った実装で落ちる〉証拠が置き換えられずに消えた（ArrearsOpenedRoomTests.W1・RailNeedByOutputTests.G_F・SubstInstrumentTests）・mu2a/mu2b は試験の字を壊しただけ〉＝試験の穴で恒等の判定に効かない＝fk は外さない・〈次の波〉に番号つきの行として起票（試験だけの直し＋エンジン側の突然変異 3 本）。
+- uw の v・v2 と腕の前の pv：中 2・低 3 は線が事前登録 [19] とコードに入れた。後の v・v2 は低だけ（記録）。
