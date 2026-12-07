@@ -124,11 +124,15 @@ public class PriceSupplyImportOnceImTests
         return (hi, lo);
     }
 
+    // (1695) c205tk 鋸歯の比（最大÷最小）。焼く前の木 ca7c85e96 で Saw(1) を 1 回回して取った定数（同じ木の Saw(0)＝輸入を 2 度数える式は 8.365686005971414）。事前登録 measurements/m1695_20261207_prereg_tk.txt。
+    private const double SawRatioOnce = 8.044108097858569;
+
     [Fact]
     public void T8_着荷が月おきでも値の鋸歯は広がらない()
     {
         var (h1, l1) = Saw();
         Assert.True(l1 > 0 && double.IsFinite(h1), "値が 0 か有限でない");
+        Assert.True(h1 / l1 <= SawRatioOnce * (1 + 1e-6), $"最大÷最小 {h1 / l1:R} が輸入を 1 度だけ数えた式の比 {SawRatioOnce:R} を超えた（輸入を 2 度数える式は 8.365686005971414）");
     }
 
     [Fact]
