@@ -27,7 +27,6 @@ CrimeMilitancyWeight	1	重み	-	-	-
 CriminalClassEnabled	0	器	-	-	-
 EduProducersCoexist	0	器	-	-	-
 FertilityBase	1	重み	-	-	-
-FamineGateReturnsRural	1	旗	132	134	7a8babcdd (1283)
 ReservationWageRisePerDay	1	重み	-	-	-
 LandTaxPhiMove	0	器	-	-	-
 PopDebtDriven	0	器	-	-	-

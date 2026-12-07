@@ -543,7 +543,7 @@ public class ClsflowInstrumentTests
         }
         Assert.True(r is not null, "前提：農村と都市の対のある州が無い");
         Assert.True(rural!.ClassId != urban!.ClassId, "前提：対の 2 つの POP の階級が同じ");
-        c.HousingNeedPerUrban = 0; c.FamineGateReturnsRural = 1;
+        c.HousingNeedPerUrban = 0;
         Assert.Equal(0.8, c.FamineMigrationFillGate);
         rural.EarnedPerMonth = new MoneyPerMonth(earnedR * rural.Size); rural.SubsistenceValuePerMonth = new MoneyPerMonth(subR * rural.Size);
         urban.EarnedPerMonth = new MoneyPerMonth(earnedU * urban.Size);
