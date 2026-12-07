@@ -154,4 +154,36 @@ public class LawPreferenceDirectionTests
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+
+    /// <summary>(1688) 0 の 54：旗を使わない。望む段にいる（前進を望まず後退も望まない）陣営×軸の組は LawGap に入らない。期待は試験の中で Pref と Headroom から組む（LawGap の本体を写さない）。</summary>
+    [Fact]
+    public void T8b_望む段にいる組はLawGapの和に入らない()
+    {
+        var w = Board(0.4, NationConfig.France());
+        w.Censorship = CensorshipLaw.FreePress;
+        var e = PolicyPreferences.Build(w);
+        var gap = PolicyPreferences.LawGap(w);
+        int skipped = 0;
+        for (int b = 0; b < PolicyPreferences.BlocCount; b++)
+        {
+            double sumKept = 0, sumAll = 0, wsum = 0;
+            foreach (var a in FactionSnapshot.Axes)
+            {
+                if (a == PolicyAxis.NationalizationAll) continue;
+                double pref = PolicyPreferences.Pref(a, b, e, w);
+                double s = Math.Abs(pref);
+                if (!(s > 0)) continue;
+                wsum += s;
+                double term = s * FactionSnapshot.Headroom(w, a, pref >= 0);
+                sumAll += term;
+                bool desired = pref < 0 && PolicyPreferences.Pref(a, b, e, w, false) >= 0;   // 前進を望まず、後退も望まない＝今の段が望む段
+                if (desired) { if (term > 1e-12) skipped++; } else sumKept += term;
+            }
+            double want = wsum > 1e-9 ? Math.Min(1.0, Math.Max(0.0, sumKept / wsum)) : 0;
+            double wantAll = wsum > 1e-9 ? Math.Min(1.0, Math.Max(0.0, sumAll / wsum)) : 0;
+            Near(want, gap[b], $"陣営 {b} の隔たり", 1e-9);
+            if (Math.Abs(wantAll - want) > 1e-9) Assert.True(Math.Abs(gap[b] - wantAll) > 1e-9, $"陣営 {b}：望む段の組を除いていない（除かない和と一致）");
+        }
+        Assert.True(skipped >= 1, "前提：望む段にいて隔たりの項が 0 でない組が 1 つもない盤面（除外の試験にならない）");
+    }
 }

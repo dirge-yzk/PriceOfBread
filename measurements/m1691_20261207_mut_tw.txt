@@ -1,0 +1,31 @@
+(1691) c204tw 突然変異の表（赤＝試験が落ちた）署名：Claude Sonnet 5.5
+木：c204tw の実装の頭（3a6f5181f）に 1 行の置き換えを当て、該当の試験クラスを Release で回し、直後に元へ戻した（git status 空を確認）
+μ1 PlayFacts.MoneyN0 の整形を外す：赤＝TestplayReportTests.T12a・PlayHarnessTests.報告_国庫のマイナスゼロを出さず徴兵法の戻しの理由を出す
+μ2 WinShareText の判定を逆：赤＝TestplayReportTests.T12b
+μ3 ConscriptRevertNote の字を外す：赤＝TestplayReportTests.T12c・PlayHarnessTests（同上）
+μ4 BilateralMarket の skip の枝で買い手 potNew[t] にも addW を足す：赤＝CapSkipSellerPotentialTests.T5b（他は緑のまま）
+μ5 PolicyPreferences.LawGap の continue を消す：赤＝LawPreferenceDirectionTests.T8b
+μ6 cl の置く行を講和の口へ動かす（collapseLoser.WarExhaustion=1.0 をその場で）：最初の C6（Wars の追加順が逆）は緑のまま＝穴＝歩は添字の降順なので w1 を添字 1 へ置く形に直して赤（直した C6 は旗 1 の今の木で緑）。赤＝CollapseLoserFullWearyTests.C6
+
+--- 生（1 回目：μ1〜μ6）
+mu1 TestplayReportTests :: 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+失敗 PriceOfBread.Tests.TestplayReportTests.T12a_国庫の負の小さい値は0と出す [6 ms]
+mu1ui PlayHarnessTests :: 失敗!   -失敗:     1、合格:    43、スキップ:     0、合計:    44、期間: 20 s - PriceOfBread.Tests.Ui.dll (net10.0)
+失敗 PriceOfBread.Tests.PlayHarnessTests.報告_国庫のマイナスゼロを出さず徴兵法の戻しの理由を出す [32 ms]
+mu2 TestplayReportTests :: 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+失敗 PriceOfBread.Tests.TestplayReportTests.T12b_接触のない組は勝勢を接触なしと出す [1 s]
+mu3 TestplayReportTests :: 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+失敗 PriceOfBread.Tests.TestplayReportTests.T12c_徴兵法の戻しの理由が出る [167 ms]
+mu3ui PlayHarnessTests :: 失敗!   -失敗:     1、合格:    43、スキップ:     0、合計:    44、期間: 20 s - PriceOfBread.Tests.Ui.dll (net10.0)
+失敗 PriceOfBread.Tests.PlayHarnessTests.報告_国庫のマイナスゼロを出さず徴兵法の戻しの理由を出す [129 ms]
+mu4 CapSkipSellerPotentialTests :: 失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+失敗 PriceOfBread.Tests.CapSkipSellerPotentialTests.T5b_買い手の潜在量に飛ばしの足し分を足さない [54 ms]
+mu5 LawPreferenceDirectionTests :: 失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+失敗 PriceOfBread.Tests.LawPreferenceDirectionTests.T8b_望む段にいる組はLawGapの和に入らない [96 ms]
+mu6 CollapseLoserFullWearyTests :: 成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+
+ALLDONE
+--- 生（2 回目：直した C6 の μ6）
+mu6 CollapseLoserFullWearyTests :: 失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C6_同じ月の他の戦争の負け手決めは置く前の厭戦で読む [20 ms]
+ALLDONE

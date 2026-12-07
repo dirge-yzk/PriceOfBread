@@ -1,0 +1,45 @@
+(1691) 線 c204tw 事前登録（恒等・実装の前に単独でコミット）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+  種類＝恒等（テストプレイ〈5 回目〉の報告の直し (a)(b)(c)＋試験だけ (d)(e)）。SimCore の歩は変えない。.cost は 0 秒の予言。
+  触る本体の行：PriceOfBread.Runner/PlayHarness.cs（:335 の国庫の 1 行・法の行を出す :382〜:383 の 1 か所）・PlayFacts.cs（:86〜:89 UltimatumFacts・:96〜:97 CallToArmsFacts と、足す補助 3 本）。
+  SimCore・Diplomacy.cs・Government.cs・WarOutlook・EventRecord.cs・App・Display は 0 行。
+
+[§0-1] 今の文と直した後の文
+  (a) 今：国庫 {w.Treasury:N0}＝-0.3 などで「国庫 -0」。後：整形した字が 0 になる値（|値|<0.5）は「国庫 0」（PlayFacts.MoneyN0 の 1 か所）。IssueValue（(1665) T10・"0;-0;0"）は争点の値の別の整形のまま（N0 の桁区切りが要るため読まない）。
+  (b) 今：両側の FrontPush が 0 だと WarOutlook は 0.5 を返し「勝勢 50 %」。後：陸の押しが両側 0（＝WarOutlook が 0.5 を返す条件そのもの）なら「勝勢 接触なし」、そうでなければ今の百分率。判定は公開の Diplomacy.FrontPush（:1997）を両向き読む（LandBattleHappens は上陸の門だけで、押し 0 のもう一方＝陸軍 0 を見ないため FrontPush を採る）。
+      統一の宣戦の勝勢を出す所は Runner に無い（grep WinShare：PlayFacts.cs の 2 か所だけ）。波202 uw の統一の門（Diplomacy.cs:1752）が同じ WarOutlook を読む件は記録だけ（値は変えない）。
+  (c) 今：戦後に Government.cs:130〜:135 が徴兵の法を戦前の段へ戻すが、報告の法の行は理由なく「徴兵法 国民皆兵 ⇒目標 …」だけ。後：戦時で、戦前の段（World.ConscriptionPreWar）が記録され今の段より低い間、徴兵法の行に「（講和の後に〈戦前の段〉へ戻る）」を添える。
+
+[§0-2] selfplay の世界が変わらない根拠
+  PlayHarness.WriteReport と PlayFacts は play の報告の文を組むだけ（読むだけ・world を書かない）。SimCore の歩（Step 系）は呼ばない。selfplay-batch（Runner/Program.cs）は PlayHarness・PlayFacts を呼ばない（grep で確かめて記録に書く）。
+
+[§0-3] (c) の形
+  (i) 既にある ConscriptionPreWar だけで導く（新しい状態 0・ハーネスの持ち越し 0）。
+  (ii) ハーネスが呼びの間に前の段を持つ：ハーネスの状態が増え、play を 1 呼びずつ使う道（replay）で食い違う。
+  選ぶ：(i)〈AI の推奨・確認待ち〉。
+
+[§0-4] 足す試験と突然変異の予言（今の木で緑・突然変異で赤）
+  T_a  PlayFacts.MoneyN0(-0.3)＝"0"・(-0.5)＝"-1"・(1234.4)＝"1,234" … μ1（整形を外す＝v.ToString("N0") のまま）で赤。
+  T_a2 Tests.Ui：国庫を -0.3 に置いた世界の WriteReport に「国庫 -0」が無く「国庫 0」がある … μ1 で赤。
+  T_b  接触なし（陸軍 0 の組）で UltimatumFacts・CallToArmsFacts が「勝勢 接触なし」・接触のある組（押し>0）で百分率 … μ2（判定を逆）で赤。
+  T_c  戦前の段 0・今の段 2・戦時の盤面で法の行の字に「講和の後に」が出る・平時（PreWar＝-1）では出ない … μ3（字を外す）で赤。
+  T_d1 CapSkipSellerPotentialTests に T5b：飛ばした A の足し分が X_lp の半分となる盤面（T7 と同じ道・A の余り＝X_lp の半分・買い手の容量 1/4）で、引く前の未充足が正である前提と、買い手の LastTradePotential＝X_lp×重さ（飛ばしの足し分を含まない）を Assert … μ4（BilateralMarket の skip の枝の potNew[t] へ addW を足す）で赤。
+  T_d2 LawPreferenceDirectionTests に T8b：旗を使わず、陣営 b ごとに（望む段にいる＝forward の好み<0 かつ後退の好み≥0 の組を除いた）隔たりの和÷重みを試験の中の式で組み LawGap と一致・除かれた組が 1 つ以上ある前提・除かない和とは異なる … μ5（PolicyPreferences.LawGap の continue を消す）で赤。
+  T_e  CollapseLoserFullWearyTests に C6：英が 2 本の戦争（仏と・西と）に同じ月に入り、西の戦争では英と西の両方が崩壊の線を越え負け手は厭戦の高い方で決まる盤面（英 0.7・西 0.8）。置く前の値で読めば西が負け手（英が勝ち）。置く行を講和の口へ動かす μ6 では英が先に 1.0 になり英が負け手へ変わる … μ6 で赤。
+  予言：全部今の木で緑。盤面の前提が合わず緑にならない時は盤面を直し、Assert の形は変えない。
+
+[§0-5] 消す名は 0。RetiredNameRosterTests の件数は変わらない予言。
+
+[2] 消す物と残す物
+  消す物：なし。足す物：PlayFacts.MoneyN0・PlayFacts.WinShareText・PlayFacts.ConscriptRevertNote（internal static・既存の似た補助は IssueValue だけで、書式（桁区切り）が違うため読み替えない）。
+  読み手の grep（足す名は新規＝読み手は私の呼び 3 か所と試験だけ）。名簿・SaveGame・POB_COEF：新しい名は係数でも欄でもない＝0。
+  他の線との重なり：sl・fj は PlayHarness.cs・PlayFacts.cs・PlayText.cs を持ち物に持たない（台本の持ち主の欄）＝重なり 0。試験のファイルも別。ui-rebuild が PlayHarness.cs を触る件は ui-rebuild の側で合わせる。
+
+[3] ソースを走査する番人の点検（㉘）と件数の予言（㉑）
+  Runner は走査の番人の対象（IndustrializationReaderTests ほか）に入るかを grep して書く。書き換える番人の件数の予言：0。許可表の行の変更：0。
+  突然変異 μ1〜μ6 の赤の表と生：measurements/m1691_20261207_mut_tw.txt。
+
+[4] 合流の腕 Z への宣言：結果を変えない＝素の 5 種・計器つき 10 種が m1688 と名乗り行を除いて全行一致。計器の表の差 0・--grown-ok 0・--added-tables 0・--cost-allow 不要・--tests-delta は足した本数（予言：＋7〜8 本・数は実装後の記録に書く）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

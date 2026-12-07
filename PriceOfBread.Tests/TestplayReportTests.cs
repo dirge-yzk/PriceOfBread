@@ -1,3 +1,4 @@
+using System.Linq;
 using PriceOfBread.Runner;
 using PriceOfBread.SimCore;
 using Xunit;
@@ -117,5 +118,63 @@ public class TestplayReportTests
         Assert.Equal("", PlayFacts.MobilizeNote(w));
         w.Mobilized = false; w.ConscriptionLaw = ConscriptionLaw.Volunteer;
         Assert.Equal("", PlayFacts.MobilizeNote(w));
+    }
+    /// <summary>(1691) T12a：整形した字が 0 になる国庫（-0.3）は「-0」と出さない（play の報告の国庫の行・桁区切りは N0 のまま）。</summary>
+    [Fact]
+    public void T12a_国庫の負の小さい値は0と出す()
+    {
+        Assert.Equal("0", PlayFacts.MoneyN0(-0.3));
+        Assert.Equal("0", PlayFacts.MoneyN0(-0.0));
+        Assert.Equal("0", PlayFacts.MoneyN0(0.4));
+        Assert.Equal((-0.6).ToString("N0"), PlayFacts.MoneyN0(-0.6));
+        Assert.Equal(1234567.0.ToString("N0"), PlayFacts.MoneyN0(1234567.0));
+    }
+
+    /// <summary>(1691) T12b：陸の押しが両側 0 の組は「勝勢 接触なし」・押しのある組は百分率（最後通牒と参戦要請の両方）。</summary>
+    [Fact]
+    public void T12b_接触のない組は勝勢を接触なしと出す()
+    {
+        var sim = Sim();
+        var d = sim.Diplomacy; var c = sim.Coef; var a = d.Powers[0]; var b = d.Powers[1];
+        var w = a.Nation!;
+        // 接触のある組を探す（盤面の前提）
+        (Power x, Power y)? hit = null;
+        foreach (var p in d.Powers) foreach (var q in d.Powers)
+            if (hit is null && !ReferenceEquals(p, q) && p.Nation is not null && d.FrontPush(p, q, c) + d.FrontPush(q, p, c) > 1e-9) hit = (p, q);
+        Assert.True(hit is not null, "盤面の前提：陸の押しのある組がない");
+        var (hx, hy) = hit!.Value;
+        var oh = d.WarOutlook(hx, hy, c);
+        string pct = oh.WinShare.ToString("P0");
+        Assert.Equal(pct, PlayFacts.WinShareText(d, hx, hy, c, oh.WinShare));
+        string uh = PlayFacts.UltimatumFacts(hx.Nation!, hx, hy), kh = PlayFacts.CallToArmsFacts(hx.Nation!, hx, hy, hy);
+        Assert.Contains($"勝勢 {pct}", uh); Assert.Contains($"勝勢 {pct}", kh);
+        Assert.DoesNotContain("接触なし", uh); Assert.DoesNotContain("接触なし", kh);
+        // 陸軍を 0 にした組は押しが両側 0＝WarOutlook は 0.5 を返す＝接触なし
+        double ma = a.Military, mb = b.Military; a.Military = 0; b.Military = 0;
+        Assert.Equal(0.5, d.WarOutlook(a, b, c).WinShare);
+        Assert.Contains("勝勢 接触なし", PlayFacts.UltimatumFacts(w, a, b));
+        Assert.Contains("勝勢 接触なし", PlayFacts.CallToArmsFacts(w, a, b, b));
+        Assert.DoesNotContain("勝勢 50", PlayFacts.UltimatumFacts(w, a, b));
+        a.Military = ma; b.Military = mb;
+    }
+
+    /// <summary>(1691) T12c：戦時で戦前の段が今の段より低い間は、徴兵法の行に〈講和の後に戻る〉。平時・同じ段・別の法では出さない。</summary>
+    [Fact]
+    public void T12c_徴兵法の戻しの理由が出る()
+    {
+        var w = Sim().Nations[0].World;
+        var d = w.Diplomacy!; var a = w.SelfPower!; var b = d.Powers.First(p => !ReferenceEquals(p, a));
+        string key = nameof(NationPolicy.ConscriptionLaw);
+        w.ConscriptionLaw = ConscriptionLaw.Universal; w.ConscriptionPreWar = (int)ConscriptionLaw.Volunteer;
+        Assert.Equal("", PlayFacts.ConscriptRevertNote(w, key));   // 平時（戦争なし）では出さない
+        d.Wars.Add(new War { A = a, B = b });
+        Assert.True(w.AtWarNow, "盤面の前提：交戦中");
+        Assert.Contains("講和の後に", PlayFacts.ConscriptRevertNote(w, key));
+        Assert.Contains(nameof(ConscriptionLaw.Volunteer), PlayFacts.ConscriptRevertNote(w, key));
+        Assert.Equal("", PlayFacts.ConscriptRevertNote(w, "Suffrage"));   // 別の法の行には出さない
+        w.ConscriptionPreWar = (int)ConscriptionLaw.Universal;
+        Assert.Equal("", PlayFacts.ConscriptRevertNote(w, key));   // 戦前と同じ段なら戻らない
+        w.ConscriptionPreWar = -1;
+        Assert.Equal("", PlayFacts.ConscriptRevertNote(w, key));   // 記録なし
     }
 }

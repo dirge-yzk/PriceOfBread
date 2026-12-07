@@ -195,4 +195,22 @@ public class CapSkipSellerPotentialTests
         Assert.True(b1.Buyer.Markets[b1.G].LastImport > 1e-9, "買い手が成約していない（行が走査されていない＝盤面の前提の破れ）");
         Assert.Equal(0.0, a1.LastTradePotential);   // 値段の門で止まる＝足さない
     }
+
+    /// <summary>(1688) 0 の 53：買い手の潜在量には飛ばした売り手へ足した量を足さない（足すのは売り手の側だけ）。盤面は T7 と同じ道（A の余り＝X_lp の半分・買い手の容量 1/4）。
+    /// 期待は試験の算術だけ：買い手の潜在量＝（成約＋引く前の未充足）×重さ＝X_lp×重さ（飛ばした分の X_lp の半分×重さを足すと 1.5 倍になる）。</summary>
+    [Fact]
+    public void T5b_買い手の潜在量に飛ばしの足し分を足さない()
+    {
+        var b1 = MakeBuyerCapped();
+        double x = XLp(b1); double wg = Catalog.TransportWeight(b1.G);
+        var ma = b1.Sellers[0].Markets[b1.G]; ma.Stock = ma.TargetStock + x / 2;   // A の余り＝X_lp の半分＝飛ばした A へ足す量は X_lp の半分
+        Clear(b1);
+        double done = b1.Buyer.Markets[b1.G].LastImport;
+        Assert.True(b1.Sellers[0].LastTradePotential > 1e-12, "前提：A（容量 0）へ足した量が 0");
+        Assert.Equal(1.0, b1.Sellers[0].LastTradePotential / (0.5 * x * wg), 6);   // 前提：足した量は X_lp の半分（T7 と同じ道）
+        double unmetBefore = x - done;   // 引く前の買い手の側の未充足
+        Assert.True(done > 1e-9 && unmetBefore > 0.25 * x, $"前提：買い手の容量で絞られ未充足が残る盤面でない（成約 {done}・X_lp {x}）");
+        Assert.Equal(1.0, b1.Buyer.LastTradePotential / (x * wg), 9);
+        Assert.True(b1.Buyer.LastTradePotential < 1.25 * x * wg, "買い手の潜在量に飛ばしの足し分が入っている");
+    }
 }
