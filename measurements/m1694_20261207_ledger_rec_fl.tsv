@@ -1,0 +1,266 @@
+行	前	後	写し方	旧の木
+S16-12	—（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082）	—（RuptureWindowQuartersOnCrush は消した＝(1387) c147rk・28ea73082）	形が違う	
+S16-17	—（MilitaryWarMultFromContact は消した＝(1281) c132kx・e15efcad7）	—（MilitaryWarMultFromContact は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S16-21	—（FactionForgetQuarters は消した＝(749) の合流の片付けで宣言が墓標の注になった・機構は (747) d89628066 で止めた・c8622f9ce）	—（FactionForgetQuarters は消した＝(749) の合流の片付けで宣言が墓標の注になった・機構は (747) d89628066 で止めた・c8622f9ce）	形が違う	
+S16-38	—（〈if (c.RevoltMilitiaRaise > 0)〉の行は消えた＝(1338) c140dz・82d8b2d79）	—（〈if (c.RevoltMilitiaRaise > 0)〉の行は消えた＝(1338) c140dz・82d8b2d79）	形が違う	
+S16-38	—（〈c.MilitiaCombatValue > 0〉の行は消えた＝(1338) c140dz・82d8b2d79）	—（〈c.MilitiaCombatValue > 0〉の行は消えた＝(1338) c140dz・82d8b2d79）	形が違う	
+S16-40	—（RevoltAftermathOnWarPath は消した＝2026-09-28・ac7dbe0d1）	—（RevoltAftermathOnWarPath は消した＝2026-09-28・ac7dbe0d1）	形が違う	
+S16-48	—（RevoltCooldownRetire は消した＝(102)・1c188cc27）	—（RevoltCooldownRetire は消した＝(102)・1c188cc27）	形が違う	
+S15-13	—（〈double dmWar = -c.DynMandateWarWeight〉の行は消えた＝(1371) c145rv・2048af4a9）	—（〈double dmWar = -c.DynMandateWarWeight〉の行は消えた＝(1371) c145rv・2048af4a9）	形が違う	
+S15-17	—（〈double mandateFloor =〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double mandateFloor =〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-17	—（RedefinedMandateFloor は消した＝(1193) c119nd・41d0540c4）	—（RedefinedMandateFloor は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S15-17	—（RedefinedMandateNcMin は消した＝(1193) c119nd・41d0540c4）	—（RedefinedMandateNcMin は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S15-22	—（〈double warDrain =〉の行は消えた＝(1385) c147wb・eaeb218a4）	—（〈double warDrain =〉の行は消えた＝(1385) c147wb・eaeb218a4）	形が違う	
+S15-22	—（WarCoercionDrain は消した＝(1664) c198mx・0f5060608）	—（WarCoercionDrain は消した＝(1664) c198mx・0f5060608）	形が違う	
+S15-22	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S15-22	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S15-27	Coefficients.p08_audit_soldiers.cs:126:BourgeoisCoupWeight	Coefficients.p08_audit_soldiers.cs:122:BourgeoisCoupWeight	写した	dc1c126d3
+S15-40	—（〈RevolutionAwakensNation(w, c)〉の行は消えた＝(1193) c119nd・f426eb3ff）	—（〈RevolutionAwakensNation(w, c)〉の行は消えた＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-40	—（〈Clamp01(v + c.RevolutionConsciousness〉の行は消えた＝(1193) c119nd・f426eb3ff）	—（〈Clamp01(v + c.RevolutionConsciousness〉の行は消えた＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-40	—（RevolutionConsciousness は消した＝(1193) c119nd・f426eb3ff）	—（RevolutionConsciousness は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-41	—（〈double conscriptTerm = c.NationBuildConscript〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double conscriptTerm = c.NationBuildConscript〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-41	—（〈double crisisMult = 1.0〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double crisisMult = 1.0〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-41	—（〈double lawCeil = w.EducationLaw switch〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double lawCeil = w.EducationLaw switch〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-41	—（〈double ncDrive = c.NationBuildAccumRate〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double ncDrive = c.NationBuildAccumRate〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-42	—（NationConsciousnessDerived は消した＝(1193) c119nd・f426eb3ff）	—（NationConsciousnessDerived は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S15-43	—（〈static double CivicOpenness(〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈static double CivicOpenness(〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-43	—（〈double openness = CivicOpenness(w)〉の行は消えた＝(1193) c119nd・41d0540c4）	—（〈double openness = CivicOpenness(w)〉の行は消えた＝(1193) c119nd・41d0540c4）	形が違う	
+S15-45	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S15-45	—（〈(int)c.RuptureWindowQuartersOnCrush)〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈(int)c.RuptureWindowQuartersOnCrush)〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S15-45	—（〈if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈if (w.RuptureWindowQuarters > 0) w.RuptureWindowQuarters--〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S15-45	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-12	—（〈internal static bool ProtectedLaw(〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈internal static bool ProtectedLaw(〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-12	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	形が違う	
+S19-14	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	—（〈if (IsSeizure(target)) w.RuptureWindowQuarters〉の行は消えた＝(1387) c147rk・28ea73082）	形が違う	
+S19-14	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈if (w.RuptureWindowQuarters > 0) return false〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S19-18	—（〈blockade *= c.RationingBlockadeRelief〉の行は消えた＝(1539) c172rx・355c3ab24）	—（〈blockade *= c.RationingBlockadeRelief〉の行は消えた＝(1539) c172rx・355c3ab24）	形が違う	
+S19-23	—（〈PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈PolicyAxis.ShorterHours or PolicyAxis.ChildLabor => !AtWar(w)〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S25-11	Coefficients.p08_audit_soldiers.cs:134:FrozenTensionDecayRate	Coefficients.p08_audit_soldiers.cs:130:FrozenTensionDecayRate	写した	dc1c126d3
+S25-13	—（DefeatShockTensionRelief は消した＝(1154) c113sw・ae099e680）	—（DefeatShockTensionRelief は消した＝(1154) c113sw・ae099e680）	形が違う	
+S25-13	—（DefeatShockProtectMin は消した＝(1154) c113sw・ae099e680）	—（DefeatShockProtectMin は消した＝(1154) c113sw・ae099e680）	形が違う	
+S25-14	Coefficients.p08_audit_soldiers.cs:134:FrozenTensionDecayRate	Coefficients.p08_audit_soldiers.cs:130:FrozenTensionDecayRate	写した	dc1c126d3
+S25-17	—（AntiHegemonAllianceChance は消した＝(1413) c151rb・06d46846b）	—（AntiHegemonAllianceChance は消した＝(1413) c151rb・06d46846b）	形が違う	
+S25-26	Coefficients.p06_rank_discovery.cs:113:AISubmitLegitCost	Coefficients.p06_rank_discovery.cs:112:AISubmitLegitCost	写した	dc1c126d3
+S25-35	—（PrizeCargoShare は消した＝(1539) c172rx・355c3ab24）	—（PrizeCargoShare は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S25-35	—（PrizeMoneyRatePerMonth は消した＝(1539) c172rx・355c3ab24）	—（PrizeMoneyRatePerMonth は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S25-35	—（CollectPrize は消した＝(1539) c172rx・355c3ab24）	—（CollectPrize は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S25-36	—（CollectPrize は消した＝(1539) c172rx・355c3ab24）	—（CollectPrize は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S25-36	—（raiderNaval は消した＝(1539) c172rx・355c3ab24）	—（raiderNaval は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S25-49	Coefficients.p08_audit_soldiers.cs:114:ForeignRuleFromTreaty	Coefficients.p08_audit_soldiers.cs:110:ForeignRuleFromTreaty	写した	dc1c126d3
+S25-53	—（DefeatedShock は消した＝(1154) c113sw・ae099e680）	—（DefeatedShock は消した＝(1154) c113sw・ae099e680）	形が違う	
+S25-57	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	形が違う	
+S25-57	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	形が違う	
+S25-59	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S25-59	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S25-59	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S25-61	—（ProjectionRuleMin は消した＝(1669) c199dt・fc5c477cb）	—（ProjectionRuleMin は消した＝(1669) c199dt・fc5c477cb）	形が違う	
+S25-61	—（ProjectionUsesLand は消した＝(1669) c199dt・fc5c477cb）	—（ProjectionUsesLand は消した＝(1669) c199dt・fc5c477cb）	形が違う	
+S25-72	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	形が違う	
+S25-80	Territory.cs:351:r.Discovered = to.Discovered	Territory.cs:344:r.Discovered = to.Discovered	写した	dc1c126d3
+S25-80	—（DiscoveredFollowsOwner は消した＝(1664) c198mx・b3a8a1624）	—（DiscoveredFollowsOwner は消した＝(1664) c198mx・b3a8a1624）	形が違う	
+S23-H013	—（NationBuildMobilizationWeight は消した＝(1193) c119nd・f426eb3ff）	—（NationBuildMobilizationWeight は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S23-H013	—（SkillMobilizationRelief は消した＝(1193) c119nd・f426eb3ff）	—（SkillMobilizationRelief は消した＝(1193) c119nd・f426eb3ff）	形が違う	
+S23-H020	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	形が違う	
+S23-H024	—（MilitaryWarMult・WarMobilizationDepth は消した＝(1289) c133cl・263fd8066）	—（MilitaryWarMult・WarMobilizationDepth は消した＝(1289) c133cl・263fd8066）	形が違う	
+S23-H032	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	形が違う	
+S23-H038	—（MilitarismStrengthBonus は消した＝(1440) c155ms2・4048e1f6e）	—（MilitarismStrengthBonus は消した＝(1440) c155ms2・4048e1f6e）	形が違う	
+S23-X01	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	形が違う	
+S18-16	—（NonElectedSkipsPlatform は消した＝(61)・eb6065633）	—（NonElectedSkipsPlatform は消した＝(61)・eb6065633）	形が違う	
+S18-30	—（PettyInterestGate は消した＝(271)・1909541da）	—（PettyInterestGate は消した＝(271)・1909541da）	形が違う	
+S14-H003	—（warWeariness は消した＝(1385) c147wb・eaeb218a4）	—（warWeariness は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S14-H003	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S14-H009	—（MandateBase は消した＝(1648) c194mb・4cf295cc9）	—（MandateBase は消した＝(1648) c194mb・4cf295cc9）	形が違う	
+S14-H010	—（DesperationMilitancyOverride は消した＝(271)・1909541da）	—（DesperationMilitancyOverride は消した＝(271)・1909541da）	形が違う	
+S14-H011	—（DesperationLayerBlend は消した＝(271)・1909541da）	—（DesperationLayerBlend は消した＝(271)・1909541da）	形が違う	
+S14-H022	—（NationalismFromConsciousness は消した＝(551)・17e26ccd7）	—（NationalismFromConsciousness は消した＝(551)・17e26ccd7）	形が違う	
+S14-H023	—（DepressionSocialism は消した＝(384)・0296e0dac）	—（DepressionSocialism は消した＝(384)・0296e0dac）	形が違う	
+S14-H033	—（PettyInterestGate は消した＝(271)・1909541da）	—（PettyInterestGate は消した＝(271)・1909541da）	形が違う	
+S08-H016	—（TransportRevolutionMax は消した＝(1546) c173ry・590b9abdc）	—（TransportRevolutionMax は消した＝(1546) c173ry・590b9abdc）	形が違う	
+S08-H016	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	形が違う	
+S08-H019	—（InsurancePayoutFrac は消した＝(1539) c172rx・355c3ab24）	—（InsurancePayoutFrac は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S08-H019	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S08-39	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S02-H002a	—（〈m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈m.TargetStock = System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand) * region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（〈WarScareTension > c.RivalTensionThreshold〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈WarScareTension > c.RivalTensionThreshold〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（〈c.StockpilePanicWeight * scare〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈c.StockpilePanicWeight * scare〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（warScareTensionNat は消した＝(1185) c118hc・f7fa654ac）	—（warScareTensionNat は消した＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004a	—（〈r.WarScareTension = warScareTensionNat〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈r.WarScareTension = warScareTensionNat〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H004b	—（〈region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	—（〈region.StockpileFactor(gi, coef)〉の行は消えた＝(1185) c118hc・f7fa654ac）	形が違う	
+S02-H009a	—（〈public double UnionBargaining〉の行は消えた＝(1664) c198mx・75043af0e）	—（〈public double UnionBargaining〉の行は消えた＝(1664) c198mx・75043af0e）	形が違う	
+S02-H009b	—（〈public double UnionBargaining〉の行は消えた＝(1664) c198mx・75043af0e）	—（〈public double UnionBargaining〉の行は消えた＝(1664) c198mx・75043af0e）	形が違う	
+S02-H010	—（LaborUnionToleratedOutputMul・LaborUnionControlledOutputMul は消した＝(1664) c198mx・75043af0e）	—（LaborUnionToleratedOutputMul・LaborUnionControlledOutputMul は消した＝(1664) c198mx・75043af0e）	形が違う	
+S01-H004b	Coefficients.p06_rank_discovery.cs:100:DiscoveryClockWorldPerMonth	Coefficients.p06_rank_discovery.cs:99:DiscoveryClockWorldPerMonth	写した	dc1c126d3
+S01-H007a	—（〈if (!(c.DiscoveryEngineerHalfPerMonth > 0))〉の行は消えた＝(1553)・c0640ef4b）	—（〈if (!(c.DiscoveryEngineerHalfPerMonth > 0))〉の行は消えた＝(1553)・c0640ef4b）	形が違う	
+S01-H014	Coefficients.p08_audit_soldiers.cs:119:CompostProductivity	Coefficients.p08_audit_soldiers.cs:115:CompostProductivity	写した	dc1c126d3
+S01-H015	—（NiterBedEnabled・NiterBedProductivity は消した＝硝石丘の枝ごと・(1175) c116cl・87fb383da）	—（NiterBedEnabled・NiterBedProductivity は消した＝硝石丘の枝ごと・(1175) c116cl・87fb383da）	形が違う	
+S10-H002d	—（〈baseline * 0.3〉の行は消えた＝(1192) c119kf・3da984507）	—（〈baseline * 0.3〉の行は消えた＝(1192) c119kf・3da984507）	形が違う	
+S10-H004	—（HealthcareEducationGate は消した＝(1227) c124kb・fa35f0ffe）	—（HealthcareEducationGate は消した＝(1227) c124kb・fa35f0ffe）	形が違う	
+S10-H005	—（indPopWeighted は消した＝(1572) c177fb・d2f0f9f30）	—（indPopWeighted は消した＝(1572) c177fb・d2f0f9f30）	形が違う	
+S10-H030c	—（LaborWeightsByPower は消した＝文字列に名が残る 1・MultiNationSim.cs の計算量の説明の文字列・(1521) c169g7・905f76f68）	—（LaborWeightsByPower は消した＝文字列に名が残る 1・MultiNationSim.cs の計算量の説明の文字列・(1521) c169g7・905f76f68）	形が違う	
+S10-H039b	—（RadioFill は消した＝CrownParliament.cs の読み手・(1193) c119nd・41d0540c4）	—（RadioFill は消した＝CrownParliament.cs の読み手・(1193) c119nd・41d0540c4）	形が違う	
+S10-H045	—（PromotionGateHigherEdu は消した＝(1578) c178dl・0a3cbd4de）	—（PromotionGateHigherEdu は消した＝(1578) c178dl・0a3cbd4de）	形が違う	
+S11-H003d	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S11-H005b	—（TeacherQualityWeight は消した＝(1281) c132kx・e15efcad7）	—（TeacherQualityWeight は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S11-H008a	—（〈internal static bool ProtectedLaw〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈internal static bool ProtectedLaw〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H008a	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	—（IrreversibleLaws は消した＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H008b	—（〈World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈World.Coef.IrreversibleLaws > 0 && childRegress && !atWarNation〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H008c	—（〈internal static double ReversalCostMul〉の行は消えた＝(1365) c144lb・656d63ab1）	—（〈internal static double ReversalCostMul〉の行は消えた＝(1365) c144lb・656d63ab1）	形が違う	
+S11-H014i	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	—（FreightRevolution は消した＝(1338) c140dz・94f2722ab）	形が違う	
+S12-H004	—（ColonyPettyEntryEmptyTarget は消した＝(1521) c169g7・905f76f68）	—（ColonyPettyEntryEmptyTarget は消した＝(1521) c169g7・905f76f68）	形が違う	
+S12-H005b	—（〈if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)〉の行は消えた＝(1227) c124kb・60795d175）	—（〈if (c.GuildLawGate > 0 && c.GuildMobilityDrag > 0)〉の行は消えた＝(1227) c124kb・60795d175）	形が違う	
+S12-H005b	—（GuildMobilityDrag は消した＝(1227) c124kb・60795d175）	—（GuildMobilityDrag は消した＝(1227) c124kb・60795d175）	形が違う	
+S12-H006b	—（〈if (c.JobPoolTemperature > 0)〉の行は消えた＝(1200)・3dfeffdc1）	—（〈if (c.JobPoolTemperature > 0)〉の行は消えた＝(1200)・3dfeffdc1）	形が違う	
+S12-H006d	—（〈private static double UrbanHeadroom(〉の行は消えた＝(1207) c121uh・47d6f1ab5）	—（〈private static double UrbanHeadroom(〉の行は消えた＝(1207) c121uh・47d6f1ab5）	形が違う	
+S12-H006d	—（〈if (!r.CapitalEnabled) return double.PositiveInfinity〉の行は消えた＝(1207) c121uh・47d6f1ab5）	—（〈if (!r.CapitalEnabled) return double.PositiveInfinity〉の行は消えた＝(1207) c121uh・47d6f1ab5）	形が違う	
+S12-H007	—（JobSearchLiteracyOff は消した＝(1276) c131k15・6e4674319）	—（JobSearchLiteracyOff は消した＝(1276) c131k15・6e4674319）	形が違う	
+S12-H007	—（JobSearchLiteracyWeight は消した＝(1276) c131k15・6e4674319）	—（JobSearchLiteracyWeight は消した＝(1276) c131k15・6e4674319）	形が違う	
+S12-H009	—（〈if (coef.ServiceUnemployment > 0)〉の行は消えた＝(1263)・d79b4d9d2）	—（〈if (coef.ServiceUnemployment > 0)〉の行は消えた＝(1263)・d79b4d9d2）	形が違う	
+S12-H009	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	形が違う	
+S12-H010a	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	形が違う	
+S12-H010b	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	形が違う	
+S12-H016a	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S12-H016b	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	—（MerchantArtisanCapitalRise は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S21-20	—（DevaluationCapReliefExp は消した＝(1281) c132kx・e15efcad7）	—（DevaluationCapReliefExp は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S21-34	—（CapitalCouponUnpaidWriteDown は消した＝(1517) c168g6・dab49ca0e）	—（CapitalCouponUnpaidWriteDown は消した＝(1517) c168g6・dab49ca0e）	形が違う	
+S06-02	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	—（ServiceUnemployment は消した＝(1263)・d79b4d9d2）	形が違う	
+S06-04	—（CrimeSatPenalty は消した＝(384)・0296e0dac）	—（CrimeSatPenalty は消した＝(384)・0296e0dac）	形が違う	
+S06-11	—（RegionalPriceLevelWeight・RegionalPriceLevelMin・RegionalPriceLevelMax と Region.LocalPriceMultiplier は消した＝(1668) c199rp・ed97b12bc）	—（RegionalPriceLevelWeight・RegionalPriceLevelMin・RegionalPriceLevelMax と Region.LocalPriceMultiplier は消した＝(1668) c199rp・ed97b12bc）	形が違う	
+S06-14	—（〈vw.GdpPerMonth〉の行は消えた＝(1539) c172rx・355c3ab24）	—（〈vw.GdpPerMonth〉の行は消えた＝(1539) c172rx・355c3ab24）	形が違う	
+S06-19	—（indMult は消した＝(1552) c174ia・baf53e2af）	—（indMult は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S06-21	—（〈DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	—（〈DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	形が違う	
+S06-21	—（DevelopmentPeak は消した＝(1484) c161ob・8069ce4a4）	—（DevelopmentPeak は消した＝(1484) c161ob・8069ce4a4）	形が違う	
+S06-21	—（IndustrializationOff は消した＝(1552) c174ia・baf53e2af）	—（IndustrializationOff は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S06-24	Territory.cs:351:r.PriceLevel = to.PriceLevel	Territory.cs:344:r.PriceLevel = to.PriceLevel	写した	dc1c126d3
+S13-07	—（AbsorbCap は消した＝(1455) c157hb・c7af77010）	—（AbsorbCap は消した＝(1455) c157hb・c7af77010）	形が違う	
+S13-13	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	—（SerfMobilityGate は消した＝(1512) c167sm・224fa87a4）	形が違う	
+S13-14	Coefficients.p06_rank_discovery.cs:103:UrbanFlowReal	Coefficients.p06_rank_discovery.cs:102:UrbanFlowReal	写した	dc1c126d3
+S13-29	—（Holding は消した＝MultiNationSim.cs の読み手・Territory.Holding・(1335) c140hf・e042ab55d）	—（Holding は消した＝MultiNationSim.cs の読み手・Territory.Holding・(1335) c140hf・e042ab55d）	形が違う	
+S13-53	Coefficients.p06_rank_discovery.cs:114:AssimilationLiteracyResist	Coefficients.p06_rank_discovery.cs:113:AssimilationLiteracyResist	写した	dc1c126d3
+S13-54	Coefficients.p06_rank_discovery.cs:115:AssimilationRevival	Coefficients.p06_rank_discovery.cs:114:AssimilationRevival	写した	dc1c126d3
+S26-16	—（〈const double era = 1.0〉の行は消えた＝(1566)・4fa6bed2e）	—（〈const double era = 1.0〉の行は消えた＝(1566)・4fa6bed2e）	形が違う	
+S26-39	—（OutputCurve は消した＝(1552) c174ia・baf53e2af）	—（OutputCurve は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S26-40	—（ColonialResources・ColonialAccess は消した＝(1251) c127kc・47e2c4fa1）	—（ColonialResources・ColonialAccess は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S26-41	—（ColonialResources・ColonialAccess は消した＝欄 ColonialAccess と関数 ColonialAccess() の両方・(1251) c127kc・47e2c4fa1）	—（ColonialResources・ColonialAccess は消した＝欄 ColonialAccess と関数 ColonialAccess() の両方・(1251) c127kc・47e2c4fa1）	形が違う	
+S28-07	—（CropDiseaseChance は消した＝(1413) c151rb・e3493b74d）	—（CropDiseaseChance は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-07	—（CropDiseaseSeverity は消した＝(1413) c151rb・e3493b74d）	—（CropDiseaseSeverity は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-07	—（CropDiseaseRecovery は消した＝(1413) c151rb・e3493b74d）	—（CropDiseaseRecovery は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-07	—（IsDiseaseProneCrop は消した＝(1413) c151rb・e3493b74d）	—（IsDiseaseProneCrop は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S28-20	—（ProvinceResources は消した＝(1521) c169g7・905f76f68）	—（ProvinceResources は消した＝(1521) c169g7・905f76f68）	形が違う	
+S28-30	—（HarvestRng は消した＝(1413) c151rb・e3493b74d）	—（HarvestRng は消した＝(1413) c151rb・e3493b74d）	形が違う	
+S03-H015	—（LaborSaveIndHalf・LaborSaveRate は消した＝(1552) c174ia・baf53e2af）	—（LaborSaveIndHalf・LaborSaveRate は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S03-H021	—（ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	—（ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	形が違う	
+S03-H021	—（ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	—（ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	形が違う	
+S05-H005	—（IvfConstruction は消した＝(1540) c172ry・1c66cb9da）	—（IvfConstruction は消した＝(1540) c172ry・1c66cb9da）	形が違う	
+S05-H009	—（ConsRail は消した＝(1447) c156rb・945132112）	—（ConsRail は消した＝(1447) c156rb・945132112）	形が違う	
+S05-H009	—（railGot は消した＝(1447) c156rb・3a3fea70b）	—（railGot は消した＝(1447) c156rb・3a3fea70b）	形が違う	
+S05-H017	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	—（MilitaryProcurePriceGateScale は消した＝(1132) c110sm・e41579637）	形が違う	
+S05-H019	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	形が違う	
+S05-H028	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S05-29	—（ConsRail は消した＝(1447) c156rb・945132112）	—（ConsRail は消した＝(1447) c156rb・945132112）	形が違う	
+S05-31	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	—（ColonialResources は消した＝(1251) c127kc・47e2c4fa1）	形が違う	
+S09-H004	Coefficients.p06_rank_discovery.cs:108:IsolationExportWeight	Coefficients.p06_rank_discovery.cs:107:IsolationExportWeight	写した	dc1c126d3
+S09-H008	Coefficients.p08_audit_soldiers.cs:114:ForeignRuleFromTreaty	Coefficients.p08_audit_soldiers.cs:110:ForeignRuleFromTreaty	写した	dc1c126d3
+S09-H021	Coefficients.p06_rank_discovery.cs:106:DiffusionWeight	Coefficients.p06_rank_discovery.cs:105:DiffusionWeight	写した	dc1c126d3
+S09-H032	—（PrizeCargoShare は消した＝(1539) c172rx・355c3ab24）	—（PrizeCargoShare は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S27-H001	—（DominanceSpeed は消した＝(1408)・6484740ab）	—（DominanceSpeed は消した＝(1408)・6484740ab）	形が違う	
+S27-H006	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S27-H009	—（DominanceSpeed は消した＝(1408)・6484740ab）	—（DominanceSpeed は消した＝(1408)・6484740ab）	形が違う	
+S27-H011	—（HeldSince は消した＝(956) c85hs・82ff1811a）	—（HeldSince は消した＝(956) c85hs・82ff1811a）	形が違う	
+S27-H012	—（DominanceSpeed は消した＝(1408)・6484740ab）	—（DominanceSpeed は消した＝(1408)・6484740ab）	形が違う	
+S27-H014	Coefficients.p08_audit_soldiers.cs:114:ForeignRuleFromTreaty	Coefficients.p08_audit_soldiers.cs:110:ForeignRuleFromTreaty	写した	dc1c126d3
+S27-H015	—（ProjectionRuleMin は消した＝(1669) c199dt・fc5c477cb）	—（ProjectionRuleMin は消した＝(1669) c199dt・fc5c477cb）	形が違う	
+S27-H015	—（ProjectionUsesLand は消した＝(1669) c199dt・fc5c477cb）	—（ProjectionUsesLand は消した＝(1669) c199dt・fc5c477cb）	形が違う	
+S27-H016	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	—（PeacetimeConscriptGrievance は消した＝(1199)・164109d34）	形が違う	
+S27-H021	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	—（SecessionConsciousnessWeight は消した＝(1193) c119nd・41d0540c4）	形が違う	
+S27-H032	—（ForceUnlock は消した＝武力の解錠の器・(551) gc1・17e26ccd7）	—（ForceUnlock は消した＝武力の解錠の器・(551) gc1・17e26ccd7）	形が違う	
+S27-H041	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	—（AiColonizeChance は消した＝(1413) c151rb・06d46846b）	形が違う	
+S27-H041	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	—（HegemonRestraintFloor は消した＝(1413) c151rb・06d46846b）	形が違う	
+S27-H046	Coefficients.p08_audit_soldiers.cs:136:ConquestColonyMilitancy	Coefficients.p08_audit_soldiers.cs:132:ConquestColonyMilitancy	写した	dc1c126d3
+S27-H057	—（FormationLegitimacyBoost は消した＝(1081) c103dm・3f165ac0d）	—（FormationLegitimacyBoost は消した＝(1081) c103dm・3f165ac0d）	形が違う	
+S17-H028	Coefficients.p08_audit_soldiers.cs:121:CoalitionClosenessFloor	Coefficients.p08_audit_soldiers.cs:117:CoalitionClosenessFloor	写した	dc1c126d3
+S18-H011	Coefficients.p08_audit_soldiers.cs:122:ElectoralDistortion	Coefficients.p08_audit_soldiers.cs:118:ElectoralDistortion	写した	dc1c126d3
+S18-H023	Coefficients.p08_audit_soldiers.cs:125:LaborMilitancyConcession	Coefficients.p08_audit_soldiers.cs:121:LaborMilitancyConcession	写した	dc1c126d3
+S18-H025	Coefficients.p08_audit_soldiers.cs:124:PensionOldWeight	Coefficients.p08_audit_soldiers.cs:120:PensionOldWeight	写した	dc1c126d3
+S18-H026	Coefficients.p06_rank_discovery.cs:112:RentProtectionWeightCoef	Coefficients.p06_rank_discovery.cs:111:RentProtectionWeightCoef	写した	dc1c126d3
+S18-H026	Coefficients.p06_rank_discovery.cs:108:TariffExportOppositionWeight	Coefficients.p06_rank_discovery.cs:107:TariffExportOppositionWeight	写した	dc1c126d3
+S22-H004	—（ConvertibilityCoverageBand は消した＝(1507) c166fb・4b40db3d9）	—（ConvertibilityCoverageBand は消した＝(1507) c166fb・4b40db3d9）	形が違う	
+S22-H007	—（MintBuysAtMarket は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	—（MintBuysAtMarket は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	形が違う	
+S22-H019	—（ConfidencePivot・PanicSensitivity は消した＝(1663) c198cp・ebb212678）	—（ConfidencePivot・PanicSensitivity は消した＝(1663) c198cp・ebb212678）	形が違う	
+S22-H020	—（DebtDeflationWeight・DrawdownPanic・FiscalDefaultPanic は消した＝(1663) c198cp・ebb212678）	—（DebtDeflationWeight・DrawdownPanic・FiscalDefaultPanic は消した＝(1663) c198cp・ebb212678）	形が違う	
+S22-H022	—（BankRunMax・BankRunSensitivity・LolrDrawdownTrigger は消した＝(1663) c198cp・ebb212678）	—（BankRunMax・BankRunSensitivity・LolrDrawdownTrigger は消した＝(1663) c198cp・ebb212678）	形が違う	
+S22-H035	—（Runner の CreditTarget の行 は消した＝(1540) c172ry・743abc0c0）	—（Runner の CreditTarget の行 は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S22-H036	—（Runner の CapitalReturn の行 は消した＝(1540) c172ry・743abc0c0）	—（Runner の CapitalReturn の行 は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S22-H043	—（CoercionUpkeepRate は消した＝(135)・62eea7e46）	—（CoercionUpkeepRate は消した＝(135)・62eea7e46）	形が違う	
+S22-H044	—（BondRateDebtQuad は消した＝(96)・d90c45cda）	—（BondRateDebtQuad は消した＝(96)・d90c45cda）	形が違う	
+S22-H047	—（CreditDemandDriven は消した＝(82)・8ab4dec44）	—（CreditDemandDriven は消した＝(82)・8ab4dec44）	形が違う	
+S22-H049	—（FiscalQuarterlyGating は消した＝㊿ 恒等の整理 2026-09-26・07922f056）	—（FiscalQuarterlyGating は消した＝㊿ 恒等の整理 2026-09-26・07922f056）	形が違う	
+S22-H050	—（MintFloorRespectsReserve は消した＝(210)・コミットの件名は (208)・97f8f69c8）	—（MintFloorRespectsReserve は消した＝(210)・コミットの件名は (208)・97f8f69c8）	形が違う	
+S22-H052	—（SilverParityFromRatio は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	—（SilverParityFromRatio は消した＝(1168) c115sb・既定 1.0 の焼き込み・074f81278）	形が違う	
+S24-H003	Coefficients.p06_rank_discovery.cs:113:AISubmitLegitCost	Coefficients.p06_rank_discovery.cs:112:AISubmitLegitCost	写した	dc1c126d3
+S24-H017	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiCooldownYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S24-H017	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiPursueChance は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S24-H017	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	—（UnificationAiWarGapYears は消した＝(1195) c119us・d0e84bd38）	形が違う	
+S24-H020	—（WarLuck は消した＝(1441) c155lk2・3b62ed966）	—（WarLuck は消した＝(1441) c155lk2・3b62ed966）	形が違う	
+S24-H020	—（luck は消した＝(1441) c155lk2・1b26b13fe）	—（luck は消した＝(1441) c155lk2・1b26b13fe）	形が違う	
+S24-H021	—（luck は消した＝(1441) c155lk2・1b26b13fe）	—（luck は消した＝(1441) c155lk2・1b26b13fe）	形が違う	
+S24-H028	Coefficients.p08_audit_soldiers.cs:135:FiscalExhaustionWarWeariness	Coefficients.p08_audit_soldiers.cs:131:FiscalExhaustionWarWeariness	写した	dc1c126d3
+S24-H028	—（WarExhaustionBlockade は消した＝(1539) c172rx・355c3ab24）	—（WarExhaustionBlockade は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S24-H028	—（〈double blockade = c.WarExhaustionBlockade〉の行は消えた＝(1539) c172rx・355c3ab24）	—（〈double blockade = c.WarExhaustionBlockade〉の行は消えた＝(1539) c172rx・355c3ab24）	形が違う	
+S24-H029	—（RationingBlockadeRelief は消した＝(1539) c172rx・355c3ab24）	—（RationingBlockadeRelief は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S24-H029	—（〈WartimeRationing ?? false) blockade〉の行は消えた＝(1539) c172rx・355c3ab24）	—（〈WartimeRationing ?? false) blockade〉の行は消えた＝(1539) c172rx・355c3ab24）	形が違う	
+S24-H036	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	—（WarWearinessMilitancy は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S24-H037	—（WarCoercionDrain は消した＝(1664) c198mx・0f5060608）	—（WarCoercionDrain は消した＝(1664) c198mx・0f5060608）	形が違う	
+S24-H037	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyCoercion は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S24-H037	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	—（WarRallyDecayPoint は消した＝(1385) c147wb・eaeb218a4）	形が違う	
+S24-H051	Coefficients.p08_audit_soldiers.cs:136:ConquestColonyMilitancy	Coefficients.p08_audit_soldiers.cs:132:ConquestColonyMilitancy	写した	dc1c126d3
+S24-H072	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	—（GarrisonProcurement は消した＝(1132) c110sm・e41579637）	形が違う	
+S24-H073	—（NavalFuelSortieFloor は消した＝(1664) c198mx・5522a74e8）	—（NavalFuelSortieFloor は消した＝(1664) c198mx・5522a74e8）	形が違う	
+S24-H074	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	—（SubmitProbabilistic は消した＝(1393) c148po・c04f70d6e）	形が違う	
+S24-H079	—（MilitiaCombatValue は消した＝(1338) c140dz・82d8b2d79）	—（MilitiaCombatValue は消した＝(1338) c140dz・82d8b2d79）	形が違う	
+S07-P01	—（ImportPayerLive は消した＝(1570) c177ir・c7daf1279）	—（ImportPayerLive は消した＝(1570) c177ir・c7daf1279）	形が違う	
+S04-P01	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-P03	Coefficients.p06_rank_discovery.cs:103:UrbanFlowReal	Coefficients.p06_rank_discovery.cs:102:UrbanFlowReal	写した	dc1c126d3
+S03-03	—（indMult は消した＝(1552) c174ia・baf53e2af）	—（indMult は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S03-17	—（ElecFillIrreversibility は消した＝(1571) c177eb・00312f01e）	—（ElecFillIrreversibility は消した＝(1571) c177eb・00312f01e）	形が違う	
+S03-23	—（IndustrializationOff・indMult は消した＝(1552) c174ia・baf53e2af）	—（IndustrializationOff・indMult は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S03-26	—（〈coef.DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	—（〈coef.DevelopmentMemory > 0 && !indOff〉の行は消えた＝(1338) c140dz・95121f9db）	形が違う	
+S03-28	—（Mechanization・LaborSaveRate は消した＝(1552) c174ia・baf53e2af）	—（Mechanization・LaborSaveRate は消した＝(1552) c174ia・baf53e2af）	形が違う	
+S03-31	—（RentScarcityElasticity は消した＝(541)・7aae87762）	—（RentScarcityElasticity は消した＝(541)・7aae87762）	形が違う	
+S03-32	—（〈harvestMul *= ch[s.GoodId]〉の行は消えた＝(1413) c151rb・e3493b74d）	—（〈harvestMul *= ch[s.GoodId]〉の行は消えた＝(1413) c151rb・e3493b74d）	形が違う	
+S03-34	—（ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	—（ScarceMineralGate は消した＝(1089) c104fb・b24040fe0）	形が違う	
+S03-34	—（ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	—（ScarceCountsIncludeColonies は消した＝(1089) c104fb・f0e08f644）	形が違う	
+S04-06	—（RevoltMilitiaRaise は消した＝(1338) c140dz・82d8b2d79）	—（RevoltMilitiaRaise は消した＝(1338) c140dz・82d8b2d79）	形が違う	
+S04-10	—（StapleDemandRebalance は消した＝文字列に名が残る 1・MultiNationSim.cs の計算量の説明の文字列・(1281) c132kx・e15efcad7）	—（StapleDemandRebalance は消した＝文字列に名が残る 1・MultiNationSim.cs の計算量の説明の文字列・(1281) c132kx・e15efcad7）	形が違う	
+S04-10	—（fdNorm は消した＝(1281) c132kx・e15efcad7）	—（fdNorm は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-24	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	—（SubsistenceNoBoughtTech は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-33	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	—（EduReachFromAdmin は消した＝(1281) c132kx・e15efcad7）	形が違う	
+S04-47	—（RadioFill は消した＝CrownParliament.cs の読み手・(1193) c119nd・41d0540c4）	—（RadioFill は消した＝CrownParliament.cs の読み手・(1193) c119nd・41d0540c4）	形が違う	
+S04-49	—（OpiumAddictionLogistic は消した＝(1517) c168g6・dab49ca0e）	—（OpiumAddictionLogistic は消した＝(1517) c168g6・dab49ca0e）	形が違う	
+S09-05	Coefficients.p06_rank_discovery.cs:108:IsolationExportWeight	Coefficients.p06_rank_discovery.cs:107:IsolationExportWeight	写した	dc1c126d3
+S09-10	Coefficients.p08_audit_soldiers.cs:114:ForeignRuleFromTreaty	Coefficients.p08_audit_soldiers.cs:110:ForeignRuleFromTreaty	写した	dc1c126d3
+S09-24	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S09-25	—（WarExhaustionBlockade は消した＝(1539) c172rx・355c3ab24）	—（WarExhaustionBlockade は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S09-25	—（RationingBlockadeRelief は消した＝(1539) c172rx・355c3ab24）	—（RationingBlockadeRelief は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S09-25	—（〈"海上封鎖"〉の行は消えた＝(1539) c172rx・355c3ab24）	—（〈"海上封鎖"〉の行は消えた＝(1539) c172rx・355c3ab24）	形が違う	
+S09-26	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	—（LastBlockadeRisk は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S09-26	—（InsurancePayoutFrac は消した＝(1539) c172rx・355c3ab24）	—（InsurancePayoutFrac は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S09-27	—（PrizeCargoShare は消した＝(1539) c172rx・355c3ab24）	—（PrizeCargoShare は消した＝(1539) c172rx・355c3ab24）	形が違う	
+S09-28	—（TradeAccess は消した＝Simulation.cs の読み手・(1251) c127kc・47e2c4fa1）	—（TradeAccess は消した＝Simulation.cs の読み手・(1251) c127kc・47e2c4fa1）	形が違う	
+S09-31	Coefficients.p06_rank_discovery.cs:106:DiffusionWeight	Coefficients.p06_rank_discovery.cs:105:DiffusionWeight	写した	dc1c126d3
+S09-38	—（動詞 transportdump は消した＝(1540) c172ry・743abc0c0）	—（動詞 transportdump は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-38	—（動詞 transprobe は消した＝(1540) c172ry・743abc0c0）	—（動詞 transprobe は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-38	—（動詞 transportsplit は消した＝(1540) c172ry・743abc0c0）	—（動詞 transportsplit は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-39	—（動詞 seagraph は消した＝(1540) c172ry・743abc0c0）	—（動詞 seagraph は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-39	—（動詞 landgraph は消した＝(1540) c172ry・743abc0c0）	—（動詞 landgraph は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-39	—（動詞 landaudit は消した＝(1540) c172ry・743abc0c0）	—（動詞 landaudit は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-40	—（動詞 reachprobe は消した＝(1540) c172ry・743abc0c0）	—（動詞 reachprobe は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-40	—（動詞 pairprobe は消した＝(1540) c172ry・743abc0c0）	—（動詞 pairprobe は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-41	—（動詞 tradeprobe は消した＝(1540) c172ry・743abc0c0）	—（動詞 tradeprobe は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-41	—（動詞 tradewhy は消した＝(1540) c172ry・743abc0c0）	—（動詞 tradewhy は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-41	—（動詞 tariffprobe は消した＝(1540) c172ry・743abc0c0）	—（動詞 tariffprobe は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S09-42	—（動詞 timeprobe は消した＝(1540) c172ry・743abc0c0）	—（動詞 timeprobe は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S29-09	—（RebaselineInvariants は消した＝OpeningBake.cs の読み手・sim.RebaselineInvariants() の呼び・(1484) c161ob・8069ce4a4）	—（RebaselineInvariants は消した＝OpeningBake.cs の読み手・sim.RebaselineInvariants() の呼び・(1484) c161ob・8069ce4a4）	形が違う	
+S29-79	—（動詞 test8 は消した＝(1540) c172ry・743abc0c0）	—（動詞 test8 は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S29-83	—（MechanismProbe は消した＝(1553)・079919fb2）	—（MechanismProbe は消した＝(1553)・079919fb2）	形が違う	
+S29-83	—（動詞 firecheck は消した＝(1540) c172ry・743abc0c0）	—（動詞 firecheck は消した＝(1540) c172ry・743abc0c0）	形が違う	
+S29-84	—（MechanismProbe は消した＝(1553)・079919fb2）	—（MechanismProbe は消した＝(1553)・079919fb2）	形が違う	

@@ -1,3 +1,4 @@
+# (1694) c205fl 注：この台本が読む旗（DiscoveryCarrierDownstream）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # 流れG (360) 後半：伝わりの道（DiscoveryCarrierDownstream）の腕 A・B・N1・N2 を計器つき 10 種（NATIONS=*）で並べて読む（読むだけ）。
 # 事前登録＝measurements/g4_20261016_prereg.txt ＋追記 measurements/g4_20261016_prereg_amend.txt（追記が本文を上書きする）。
 # 使い方：PYTHONUTF8=1 python an_g4.py <A の ins> <B の ins> <N1 の ins> <N2 の ins>

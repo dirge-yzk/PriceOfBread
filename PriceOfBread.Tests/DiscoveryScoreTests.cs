@@ -1420,7 +1420,7 @@ public class DiscoveryScoreTests
         Assert.True(checkedN >= 50 && differs >= 50, $"前提が崩れた（確かめた国×財 {checkedN}・自然価格が瞬間の値と違う {differs}）");
     }
 
-    // ===== ★(360) 流れG 伝わりの道（係数 DiscoveryCarrierDownstream）の番人 =====
+    // ===== ★(360) 流れG 伝わりの道（Discovery.CarriersByRow の downstream・旗は (1694) c205fl で焼き込み済み＝BilateralMarket は常に true）の番人 =====
 
     /// <summary>既定（0）の運び手の表は旧と同じ（蒸気機関の行＝蒸気機関の財だけ）。係数が正なら、各行の運び手の表の先頭は旧の表のまま（順序も）で、
     /// 足されるのは「旧の運び手を投入に持つ・取引できる・資本財（Producer 段）」だけを財の番号の昇順で＝1代だけ（足した財の先は辿らない）。ただし旧の運び手のうち使い道が全て発見の行に縛られた財（蒸気機関など）からだけ足す。
@@ -1467,15 +1467,15 @@ public class DiscoveryScoreTests
     }
 
     /// <summary>国境を越えた成約の記帳：蒸気機関を知る国（英）から、知らない国（日）が機関車を買うと、既定（0）では蒸気機関の行へ記帳されず（機関車の行そのものは英が未解禁なので記帳されない）、
-    /// 係数が正なら蒸気機関の行へその額が記帳される。売り手がその行を知らない国なら記帳されない（運び手の述語は変えない）。
-    /// ⚠壊し方＝運び手の表を引かず別の行へ記帳する・買い手が知っている行にも記帳する・係数が 0 でも足す → 赤。</summary>
+    /// 蒸気機関の行へその額が記帳される。売り手がその行を知らない国なら記帳されない（運び手の述語は変えない）。
+    /// ⚠壊し方＝運び手の表を引かず別の行へ記帳する・買い手が知っている行にも記帳する・BilateralMarket が運び手の表を旧の形（downstream なし）で引く → 赤。</summary>
     [Fact]
-    public void 機関車を買うと蒸気機関の行の接触が係数が正のときだけ記帳される()
+    public void 機関車を買うと蒸気機関の行の接触が記帳される()
     {
         int steam = Row("蒸気機関");
-        double Booked(double flag, string seller, string buyer, int good, out bool premise)
+        double Booked(string seller, string buyer, int good, out bool premise)
         {
-            var coef = new Coefficients { DiscoveryCarrierDownstream = flag };
+            var coef = new Coefficients();
             var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent(), coef);
             int si = sim.Nations.FindIndex(n => Instruments.NameOf(n.World) == seller), bi = sim.Nations.FindIndex(n => Instruments.NameOf(n.World) == buyer);
             Assert.True(si >= 0 && bi >= 0);
@@ -1483,12 +1483,11 @@ public class DiscoveryScoreTests
             sim.Market.AccumulateDiscovery(sim.Nations, coef, si, bi, good, 10.0);
             return sim.Nations[bi].World.DiscoveryImportQ?[steam] ?? 0;
         }
-        Assert.Equal(0, Booked(0, "イギリス", "日本", Catalog.LocomotiveId, out bool p0));
-        Assert.Equal(10.0, Booked(1, "イギリス", "日本", Catalog.LocomotiveId, out bool p1), 12);
-        Assert.Equal(10.0, Booked(1, "イギリス", "日本", Catalog.SteamshipId, out bool p2), 12);
-        Assert.Equal(10.0, Booked(0, "イギリス", "日本", Catalog.SteamEngineId, out bool p3), 12);   // 旧の運び手（蒸気機関の財）は既定でも記帳される
-        Assert.Equal(0, Booked(1, "日本", "イギリス", Catalog.LocomotiveId, out bool p4));          // 売り手が知らない・買い手が知っている
-        Assert.True(p0 && p1 && p2 && p3, "前提が崩れた（英が蒸気機関を知り日本が知らない開幕でない）");
+        Assert.Equal(10.0, Booked("イギリス", "日本", Catalog.LocomotiveId, out bool p1), 12);
+        Assert.Equal(10.0, Booked("イギリス", "日本", Catalog.SteamshipId, out bool p2), 12);
+        Assert.Equal(10.0, Booked("イギリス", "日本", Catalog.SteamEngineId, out bool p3), 12);   // 旧の運び手（蒸気機関の財）も記帳される
+        Assert.Equal(0, Booked("日本", "イギリス", Catalog.LocomotiveId, out bool p4));          // 売り手が知らない・買い手が知っている
+        Assert.True(p1 && p2 && p3, "前提が崩れた（英が蒸気機関を知り日本が知らない開幕でない）");
         Assert.False(p4);
     }
 }

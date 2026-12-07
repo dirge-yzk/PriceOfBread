@@ -6,7 +6,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1304) c135nc 旗 NextCapitalHomeFirst の機構の試験（事前登録 measurements/m1304_20261122_prereg_nc.txt）。
+/// <summary>(1304) c135nc 首都の付け替えを格の順にする機構の試験（旗は (1694) c205fl で焼き込み済み）（事前登録 measurements/m1304_20261122_prereg_nc.txt）。
 /// 盤面は試験の中で置く：フランスの州を全て植民地格・産出 0 にしてから、A（首都・Core）・B（植民地格・産出 大）・C（Integrated・中）などを置く。
 /// 期待の州は試験が置いた格と値から字で決める（エンジンの選びの関数を期待の出所にしない）。</summary>
 [Collection("Instruments")]
@@ -14,12 +14,10 @@ public class NextCapitalHomeFirstTests
 {
     private const ulong Seed = 1304UL;
 
-    private static (MultiNationSim Sim, World Fr, World Br) Board(double flag)
+    private static (MultiNationSim Sim, World Fr, World Br) Board()
     {
         var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("イギリス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
         var fr = sim.Nations[0].World; var br = sim.Nations[1].World;
-        fr.Coef.NextCapitalHomeFirst = flag;
-        if (flag == 0) fr.Coef.NextCapitalCoreFirst = 0;   // (1332) 旗 0＝格を見ない旧の規則（NextCapitalCoreFirst 1 は NextCapitalHomeFirst の分岐を置き換えるので両方 0）
         Assert.True(fr.Regions.Count >= 6, $"前提：フランスの州が 6 つ以上（{fr.Regions.Count}）");
         foreach (var r in fr.Regions) { foreach (var s in r.Producers) s.Output = 0; r.Tier = RegionTier.Colonial; }
         fr.Regions[0].Tier = RegionTier.Core;
@@ -47,25 +45,19 @@ public class NextCapitalHomeFirstTests
     }
 
     [Fact]
-    public void T1_割譲の後の首都は本国格のC_旗0では植民地格のB()
+    public void T1_割譲の後の首都は本国格のC()
     {
-        var (_, fr, br) = Board(1.0);
+        var (_, fr, br) = Board();
         var (a, b, c) = T1Board(fr);
         Territory.TransferRegion(fr, br, a, Territory.Rehoming.Ceded);
         Assert.Same(c, fr.Regions[0]); Assert.Equal(0, c.Id); Assert.Single(fr.Regions, r => r.Id == 0);
-
-        var (_, fr0, br0) = Board(0.0);
-        var (a0, b0, _) = T1Board(fr0);
-        Territory.TransferRegion(fr0, br0, a0, Territory.Rehoming.Ceded);
-        Assert.Same(b0, fr0.Regions[0]);   // 旗 0＝今の形（格を見ない）
+        Assert.NotSame(b, fr.Regions[0]);   // 植民地格の B（産出が最大）は選ばない
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void T2_本国格が無い時は今と同じ全ての州から選ぶ(double flag)
+    [Fact]
+    public void T2_本国格が無い時は全ての州から選ぶ()
     {
-        var (_, fr, br) = Board(flag);
+        var (_, fr, br) = Board();
         Region a = fr.Regions[0], b = fr.Regions[1], d = fr.Regions[3];
         Val(a, 1); Val(b, 1e9); Val(d, 1e3);
         Territory.TransferRegion(fr, br, a, Territory.Rehoming.Ceded);
@@ -75,7 +67,7 @@ public class NextCapitalHomeFirstTests
     [Fact]
     public void T3_同点はIdの小さい方()
     {
-        var (_, fr, br) = Board(1.0);
+        var (_, fr, br) = Board();
         Region a = fr.Regions[0], b = fr.Regions[1], c = fr.Regions[2], e = fr.Regions[4];
         Val(a, 1); Val(b, 1e9); c.Tier = RegionTier.Integrated; e.Tier = RegionTier.Integrated;   // C と E は同じ 0
         Assert.NotEqual(c.Id, e.Id);
@@ -87,7 +79,7 @@ public class NextCapitalHomeFirstTests
     [Fact]
     public void T4_蜂起のleavingを選ばない()
     {
-        var (_, fr, _) = Board(1.0);
+        var (_, fr, _) = Board();
         Region a = fr.Regions[0], b = fr.Regions[1], c = fr.Regions[2], d = fr.Regions[3];
         Val(a, 1); Val(b, 1e9); Val(c, 1e6); Val(d, 1e3);
         c.Tier = RegionTier.Integrated; d.Tier = RegionTier.Integrated;
@@ -99,7 +91,7 @@ public class NextCapitalHomeFirstTests
     [Fact]
     public void T5_割譲の艦隊の戻り先はT1と同じC()
     {
-        var (_, fr, br) = Board(1.0);
+        var (_, fr, br) = Board();
         var (a, b, c) = T1Board(fr);
         a.FleetUnits = [3.0, 4.0];
         double before = c.FleetUnits?.Sum() ?? 0, beforeB = b.FleetUnits?.Sum() ?? 0;
@@ -130,7 +122,7 @@ public class NextCapitalHomeFirstTests
     {
         WithInstruments(() =>
         {
-            var (sim, fr, br) = Board(1.0);
+            var (sim, fr, br) = Board();
             var (a, b, c) = T1Board(fr);
             Instruments.Quarter(sim, Seed, 0);
             var r0 = RowOf(sim, 0, 0);
@@ -161,34 +153,8 @@ public class NextCapitalHomeFirstTests
         });
     }
 
-    [Fact]
-    public void T7_旗0の計器の行は旧の選びと一致し_g1Flagが立つ()
-    {
-        WithInstruments(() =>
-        {
-            var (sim, fr, br) = Board(0.0);
-            var (a, b, c) = T1Board(fr);
-            Instruments.Quarter(sim, Seed, 0);
-            Territory.TransferRegion(fr, br, a, Territory.Rehoming.Ceded);
-            Instruments.Quarter(sim, Seed, 1);
-            var r1 = RowOf(sim, 1, 0);
-            Assert.Equal("1", r1["picksCount"]);
-            Assert.Equal(b.Name, r1["lastActual"]); Assert.Equal(b.Name, r1["lastOldRulePick"]); Assert.Equal(c.Name, r1["lastNewRulePick"]);
-            Assert.Equal("0", r1["diffOldCount"]); Assert.Equal("1", r1["diffNewCount"]);
-            Assert.Equal("1", r1["homeRegions"]); Assert.Equal("Colonial", r1["capitalTier"]); Assert.Equal("0", r1["civilWarFlag"]); Assert.Equal("1", r1["g1Flag"]);
-            Assert.Equal("0", r1["homeFirstFlag"]);
-        });
-    }
-
-    // ===== (1332) c139nc 旗 NextCapitalCoreFirst：leaving の外で最も高い格（Core＞Integrated＞Colonial）の州だけから選ぶ（事前登録 measurements/m1332_20261124_prereg_nc.txt）=====
-    // 盤面：Board(1.0)（NextCapitalHomeFirst 1・全て植民地格 0・A＝Regions[0] だけ Core）に、試験が格と値を置く。期待の州は置いた格と値から字で決める。
-
-    private static (MultiNationSim Sim, World Fr, World Br) CoreBoard(double coreFirst)
-    {
-        var (sim, fr, br) = Board(1.0);
-        fr.Coef.NextCapitalCoreFirst = coreFirst;
-        return (sim, fr, br);
-    }
+    // ===== (1332) c139nc 格の順：leaving の外で最も高い格（Core＞Integrated＞Colonial）の州だけから選ぶ（事前登録 measurements/m1332_20261124_prereg_nc.txt）=====
+    // 盤面：Board()（NextCapitalHomeFirst 1・全て植民地格 0・A＝Regions[0] だけ Core）に、試験が格と値を置く。期待の州は置いた格と値から字で決める。
 
     // T8 盤面：A 首都 Core 1・D Core（貧しい）1・C Integrated 1e6・B 植民地格 1e9
     private static (Region A, Region B, Region C, Region D) T8Board(World fr)
@@ -200,23 +166,19 @@ public class NextCapitalHomeFirstTests
     }
 
     [Fact]
-    public void T8_割譲の後の首都は貧しいCoreのD_旗0では豊かなIntegratedのC()
+    public void T8_割譲の後の首都は貧しいCoreのD()
     {
-        var (_, fr, br) = CoreBoard(1.0);
-        var (a, _, _, d) = T8Board(fr);
+        var (_, fr, br) = Board();
+        var (a, _, c, d) = T8Board(fr);
         Territory.TransferRegion(fr, br, a, Territory.Rehoming.Ceded);
         Assert.Same(d, fr.Regions[0]); Assert.Equal(0, d.Id); Assert.Single(fr.Regions, r => r.Id == 0);
-
-        var (_, fr0, br0) = CoreBoard(0.0);
-        var (a0, _, c0, _) = T8Board(fr0);
-        Territory.TransferRegion(fr0, br0, a0, Territory.Rehoming.Ceded);
-        Assert.Same(c0, fr0.Regions[0]);   // 旗 0＝NextCapitalHomeFirst の形（本国格を区別しない）
+        Assert.NotSame(c, fr.Regions[0]);   // 産出の大きい Integrated の C は選ばない（格が先）
     }
 
     [Fact]
     public void T9_Coreが無ければIntegratedの中から選ぶ()
     {
-        var (_, fr, br) = CoreBoard(1.0);
+        var (_, fr, br) = Board();
         Region a = fr.Regions[0], b = fr.Regions[1], c = fr.Regions[2], e = fr.Regions[4];
         Val(a, 1); Val(b, 1e9); Val(c, 1e3); Val(e, 1e6);
         c.Tier = RegionTier.Integrated; e.Tier = RegionTier.Integrated;
@@ -228,7 +190,7 @@ public class NextCapitalHomeFirstTests
     [Fact]
     public void T10_leavingのCoreを選ばない()
     {
-        var (_, fr, _) = CoreBoard(1.0);
+        var (_, fr, _) = Board();
         Region a = fr.Regions[0], b = fr.Regions[1], c = fr.Regions[2], d = fr.Regions[3], e = fr.Regions[4];
         Val(a, 1); Val(b, 1e9); Val(c, 1e6); Val(d, 1); Val(e, 1e8);
         c.Tier = RegionTier.Integrated; d.Tier = RegionTier.Core; e.Tier = RegionTier.Core;
@@ -237,14 +199,12 @@ public class NextCapitalHomeFirstTests
         Assert.Same(b, Territory.NextCapital(fr, [a, c, d, e]));   // 本国格が無い＝全ての州（leaving を除く）
     }
 
-    [Theory]
-    [InlineData(1.0)]
-    [InlineData(0.0)]
-    public void T11_計器capcol_sの格の順の列(double coreFirst)
+    [Fact]
+    public void T11_計器capcol_sの格の順の列()
     {
         WithInstruments(() =>
         {
-            var (sim, fr, br) = CoreBoard(coreFirst);
+            var (sim, fr, br) = Board();
             var (a, _, c, d) = T8Board(fr);
             c.OriginPowerId = br.SelfPower!.Id;   // C は割譲で得た州の型（持ち主の国の Id と違う）
             Instruments.Quarter(sim, Seed, 0);
@@ -253,19 +213,10 @@ public class NextCapitalHomeFirstTests
             var r1 = RowOf(sim, 1, 0);
             Assert.Equal("1", r1["picksCount"]);
             Assert.Equal(d.Name, r1["lastTierRulePick"]);
-            Assert.Equal(coreFirst > 0 ? "1" : "0", r1["coreFirstFlag"]);
-            if (coreFirst > 0)
-            {
-                Assert.Equal(d.Name, r1["lastActual"]);
-                Assert.Equal("0", r1["diffTierCount"]); Assert.Equal("0", r1["pickTierGapCount"]);
-                Assert.Equal("1", r1["picksCoreCount"]); Assert.Equal("0", r1["picksIntCededCount"]);
-            }
-            else
-            {
-                Assert.Equal(c.Name, r1["lastActual"]);
-                Assert.Equal("1", r1["diffTierCount"]); Assert.Equal("1", r1["pickTierGapCount"]);
-                Assert.Equal("0", r1["picksCoreCount"]); Assert.Equal("1", r1["picksIntCededCount"]); Assert.Equal("0", r1["picksIntOwnCount"]);
-            }
+            Assert.Equal("1", r1["coreFirstFlag"]);
+            Assert.Equal(d.Name, r1["lastActual"]);
+            Assert.Equal("0", r1["diffTierCount"]); Assert.Equal("0", r1["pickTierGapCount"]);
+            Assert.Equal("1", r1["picksCoreCount"]); Assert.Equal("0", r1["picksIntCededCount"]);
             Assert.Equal("0", r1["picksColonialCount"]);
 
             Instruments.Quarter(sim, Seed, 2);
@@ -279,7 +230,7 @@ public class NextCapitalHomeFirstTests
     {
         WithInstruments(() =>
         {
-            var (sim, fr, br) = CoreBoard(1.0);
+            var (sim, fr, br) = Board();
             Region a = fr.Regions[0], c = fr.Regions[2];
             Val(a, 1); Val(c, 1e6); c.Tier = RegionTier.Integrated;
             c.OriginPowerId = fr.SelfPower!.Id;   // 持ち主の国の Id＝故地か昇格の型

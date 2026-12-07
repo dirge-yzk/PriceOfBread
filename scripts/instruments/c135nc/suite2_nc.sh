@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1694) c205fl 注：この台本が読む旗（NextCapitalHomeFirst）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1304) c135nc 旗 1 の木の試験の残り（suite_nc.sh の ㊴ の束が緑で終わった後に、束と重ならない残りだけを回す＝束を二度回さない・効率化）。
 #   Tests(Category!=FullLength) の母集合＝㊴ の束（suite_nc.sh の filter）＋残り（この台本の filter）＝和を --list-tests と突き合わせる。Tests.Ui・FullLength・savetest・leakhunt は suite_nc.sh と同じ。
 #   bash scripts/instruments/c135nc/suite2_nc.sh <作業フォルダ（suite_nc.sh と同じ・art を使う）>

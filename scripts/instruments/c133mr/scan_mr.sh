@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1694) c205fl 注：この台本が読む旗（ColonyLabelsFromData・MajorityLabelTierOrder）は 2026-12-07 に旗ごと焼いて消えた＝POB_COEF で渡すと例外・SimCore にその名は無い。閉じた線の記録として残す（動かさない）。
 # (1290) c133mr ㉘ 走査の番人（4 クラス＋OnDoubleReadScanTests）＋この線の試験（MajorityLabelTierOrderTests・ColonyLabelsFromDataTests）を隔離ビルドで。
 #   bash scan_mr.sh <作業フォルダ（D:/…）>   結果は <作業フォルダ>/scan.txt
 WK=${1:?作業フォルダ}; mkdir -p $WK/tmp

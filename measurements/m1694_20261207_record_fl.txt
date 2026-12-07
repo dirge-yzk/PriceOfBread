@@ -1,0 +1,43 @@
+(1694) c205fl 記録（恒等の線・期限を過ぎた旗 5 本の焼き込み）
+枝 c205fl・作業木 D:/PoB_work/wt_c205fl・基準 0319f26c3。コミット：事前登録 56d6c9c96・実装 bf12ba4e1・台帳の取り直し 1e2dc267d の前（台帳）・突然変異の台本 の順（git log で確かめる）。
+作ったフォルダ：D:/PoB_work/c205fl_work（片付け済み）・D:/PoB_work/c205fl_art（片付け済み）・D:/PoB_work/wt_c205fl（worktree・合流まで残す）。
+消した物：旗 5 本の定義（p08 の 4 行・p06 の 1 行）と旗 0 の枝（Territory.NextCapital・Diplomacy.MajorityCultureReligion・Simulation の札・BilateralMarket の引数）・flag_life.tsv の 5 行・旗 0 の試験（NextCapitalHomeFirstTests T7・T2 と T11 の旗 0 の InlineData・ColonyLabelsFromDataTests T1c・MajorityLabelTierOrderTests T5 と T6 の旗 0 の行・DiscoveryScoreTests の Booked の旗 0 の行）。
+残した物：控え 2 本（使わない）・Discovery.CarriersByRow の downstream 引数（Discovery.cs は持ち物の外・試験が旧の表と比べる）・計器の旗の列（定数 1）・古い台本（頭に注）。
+移した試験：DiscoveryContactMechanismTests（記帳の行 7→8・額の和 67→72＝機関車の買いが蒸気機関の行にも入る・区分は今の既定の盤面への移し・Assert の主張は変えない）・InstrumentsTests 接触の内訳（FullLength・運び手の財の集合を汽船まで広げた・旗 0 の明示を外した）・NextCapitalHomeFirstTests T1・T8（旗 0 側の対の主張を〈産出の大きい植民地格や Integrated を選ばない〉の Assert へ）。
+試験の数：Category!=FullLength 3664→3659（Tests 3414・Tests.Ui 245・list-tests と一致・欠け 0）・FullLength 7（赤 0）。savetest OK・leakhunt 完走。
+フルスイート（split_suite.sh・SKIPINS=1・5 本同時）の結果は下。壁 1368 秒（Tests）。
+突然変異：measurements/m1694_20261207_mut_fl.txt（mu1・mu2・mu3a〜mu3e の全 7 本が赤）。
+台帳の門（c171zb/ledger_gate.py）：取り直し後 通る（錨の取り直しの記録 measurements/m1694_20261207_ledger_rec_fl.tsv）。
+予言の確かめ：Roster +1（DeletedFl1694）・試験 -5・[CallerLineNumber] は Diplomacy.cs で行数を保った・.cost は変えていない（SimCore のコストの行は触れていない）。
+増えた行と減った行（SimCore と Tests）：+107 / -222。
+hook に止められた回数：1（`sed -i` を打ち間違えた 1 回・言い換えなかった）。
+前面の待ち：約 25 回（240 秒の待ち・覗きは 0）。腕の枠で待った時間：なし（腕は回していない）。
+足した計器の列：なし（InstrumentsCapCol・InstrumentsLabelTier の旗の値の列は定数 1 を書く）。
+合流への申し送り：ident.cfg の TESTS_NONFULL は 3659 になる（この線の差分）。ud の Diplomacy.cs の変更とは行が重ならない（この線は :1085〜:1100）。
+---- suite.txt ----
+# (1426) split suite 木=/d/PoB_work/wt_c205fl HEAD=1e2dc267d 2026-12-07 20:22:55
+list-tests Tests(Category!=FullLength)=3414 分け: H1=38 H2=94 I1=357 I2=462 R=2463 分けの和=3414 Tests.Ui=245 和=3659 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 8 m 56 s - PriceOfBread.Tests.dll (net10.0) 壁 543 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 7 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 479 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   357、スキップ:     0、合計:   357、期間: 9 m 13 s - PriceOfBread.Tests.dll (net10.0) 壁 560 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   462、スキップ:     0、合計:   462、期間: 9 m 16 s - PriceOfBread.Tests.dll (net10.0) 壁 564 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2462、スキップ:     1、合計:  2463、期間: 22 m 38 s - PriceOfBread.Tests.dll (net10.0) 壁 1367 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1368 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   245、スキップ:     0、合計:   245、期間: 3 m 7 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 11 m 33 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 357・合格 357・失敗 0・スキップ 0
+trx tests_I2.trx：合計 462・合格 462・失敗 0・スキップ 0
+trx tests_R.trx：合計 2463・合格 2462・失敗 0・スキップ 1
+trx ui.trx：合計 245・合格 245・失敗 0・スキップ 0
+和：合計 3659・合格 3657・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3659・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-07 21:08:26

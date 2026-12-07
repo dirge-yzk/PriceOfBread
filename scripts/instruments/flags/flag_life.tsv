@@ -66,7 +66,6 @@ DefeatNationalism	1	重み	-	-	-
 ElectionBribePovertyWeight	0	重み	-	-	-
 InterventionMotiveRatio	1	重み	-	-	-
 FoodAnchorNetImport	1	重み	-	-	-
-DiscoveryCarrierDownstream	1	旗	32	34	12022e82d (388) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 UrbanFlowReal	0	器	-	-	-
 DiffusionWeight	1	重み	-	-	-
@@ -92,10 +91,6 @@ SecessionHoldSharedArmy	1	旗	不明	不明	最初のコミット以前（git �
 SecessionHoldProjection	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 RuleOrderByRegion	1	旗	72	74	384c3246b (871)
 OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)
-ColonyLabelsFromData	1	旗	131	133	5dfb66c61 (1278)
-MajorityLabelTierOrder	1	旗	133	135	01d2e25da (1290)
-NextCapitalHomeFirst	1	旗	135	137	0e1b9e8bd (1304)
-NextCapitalCoreFirst	1	旗	139	141	20d8707f4 (1332)
 TreatyPortHomeOnly	1	旗	111	113	4a4175367 (1138)
 CompostLivestockInput	1	重み	-	-	-
 ModernizationCostGdpShare	1	重み	-	-	-

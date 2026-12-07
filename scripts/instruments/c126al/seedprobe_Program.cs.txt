@@ -1,3 +1,4 @@
+// (1694) c205fl 注：この写しが置く旗（DiscoveryCarrierDownstream）は 2026-12-07 に旗ごと焼いて消えた。閉じた線の記録として残す（動かさない）。
 // (1242) c126al ㉜ の 5.：InstrumentsTests.接触の内訳 の盤面の種の選び直しのための使い捨てのプローブ（試験の盤面をそのまま写す・旗 1＝既定）。
 using PriceOfBread.SimCore;
 ulong seed = ulong.Parse(args[0]); string dir = args[1]; System.IO.Directory.CreateDirectory(dir);
