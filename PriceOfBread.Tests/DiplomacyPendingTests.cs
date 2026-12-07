@@ -48,7 +48,7 @@ public class DiplomacyPendingTests
     private static void Hold(Diplomacy dip, Power me, Power foe, Coefficients c)
     {
         double t = dip.Tension(me, foe);
-        if (t < 190) dip.AddTension(me, foe, 190 - t, TensionReason.Threat);
+        if (t < 190) dip.AddTension(me, foe, 190 - t, TensionReason.Provocation);   // (1697) 前提の置き方だけ Threat から移す（旗 WarGateSkipsThreat 1 の門は Threat の分を数えない）
         Assert.True(dip.Tension(me, foe) >= c.WarDeclareTension, "前提が崩れた：保った緊張が水準を下回っている");
     }
 
@@ -119,7 +119,7 @@ public class DiplomacyPendingTests
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[2].World.SelfPower!;
         me.IsPlayer = true;
         me.PendingWar = hot;
-        dip.AddTension(me, hot, 190, TensionReason.Threat);
+        dip.AddTension(me, hot, 190, TensionReason.Provocation);   // (1697) 前提の置き方だけ Threat から移す
         double cold = dip.Tension(a, b);
         Assert.True(cold < c.WarDeclareTension, "前提が崩れた：AI どうしの組の緊張が水準を下回っていない");
         dip.Step(c, 1);   // AI どうしの組（英×仏）の門は閉じている＝プレイヤーの待ち（プロイセン×ロシア）には触れない
