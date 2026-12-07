@@ -90,7 +90,7 @@ def fmt(name, X):
     if X['ucols']:
         se, ne, sn, nn = X['small']
         out.append(f'  U outCode {dict(sorted(X["oc"].items()))}')
-        out.append(f'  U 攻め手の Military＜標的：engineCode 0 の行 {se}/{ne}（{se / max(1, ne):.4f}）・newCode 0（今の門を通る評価）の行 {sn}/{nn}（{sn / max(1, nn):.4f}）')
+        out.append(f'  U 攻め手の Military＜標的：engineCode 0 の行（分母＝宣戦の数）{se}/{ne}（{se / max(1, ne):.4f}）・newCode 0（今の門を通る評価）の行（分母＝評価の数＝旗 1 では勝ち目の無い組が飛ばされて毎四半期に積もる＝宣戦の数の割合と比べない）{sn}/{nn}（{sn / max(1, nn):.4f}）')
     else:
         out.append('  U 攻め手の Military＜標的：列なし（milA・milT は (1681) の計器の列）')
     return out

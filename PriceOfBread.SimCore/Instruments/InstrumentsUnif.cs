@@ -19,6 +19,9 @@ public static partial class Instruments
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, UnifState> UnifStates = new();
 
+    /// <summary>(1681) 計器が unifwar_s を書くか（読むだけ）＝門が計器のためだけに勝ち目を求めるのは、この表が選ばれている時だけ。</summary>
+    internal static bool WantsUnifWar => Tg.Cede && Wants("unifwar_s");
+
     /// <summary>統一の宣戦の可否の評価 1 件（Formations.UnificationWarBlock の中・Instruments.On の時だけ）。code＝エンジンの判定（UnificationBlock の値）。</summary>
     internal static void UnifWarEval(Diplomacy d, Coefficients c, Power p, Power t, System.Collections.Generic.List<Power> targets, int code, double win, int worth)
     {

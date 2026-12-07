@@ -404,7 +404,7 @@ public static class Formations
               : (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
               : UnificationBlock.None;
         double win = double.NaN; int worth = -1;   // 計器へ渡す値（求めなかった評価は NaN と -1）
-        if (b == UnificationBlock.None && (c.UnificationWarOutlook > 0 || Instruments.On))
+        if (b == UnificationBlock.None && (c.UnificationWarOutlook > 0 || Instruments.On && Instruments.WantsUnifWar))
         {
             using (new Diplomacy.ProjectionBypass(d)) { win = d.WarOutlook(p, t, c).WinShare; worth = d.WorthFighting(p, t, c) ? 1 : 0; }
             if (c.UnificationWarOutlook > 0 && !(win > 0.5 && worth == 1)) b = UnificationBlock.Hopeless;   // NaN の勝ち目は勝ち目なし
