@@ -64,7 +64,7 @@ public static class MarketFlow
             if (totalDemand < Eps && m.LastProduced < Eps) continue;
             nSteps++;
 
-            m.TargetStock = coef.TargetStockByDemand > 0 ? coef.TargetStockBuffer * totalDemand : System.Math.Max(coef.TargetStockFloor, coef.TargetStockBuffer * totalDemand);   // (1510) 旗 TargetStockByDemand：1＝目標＝需要×覆う月数（床を外す）・0＝旧
+            m.TargetStock = coef.TargetStockBuffer * totalDemand;   // (1510) 目標＝需要×覆う月数（床を外した）
             double gap = (m.TargetStock - m.Stock) / (m.TargetStock + m.Stock + Eps);
             double flowIn = m.LastProduced + m.LastImport;
             double stockSide = m.LastProduced + m.Stock;   // (1479) c160im 着いた輸入は Stock に入っている＝min の側は産出＋備蓄（輸入を 1 度だけ）

@@ -1,7 +1,6 @@
 名	既定	種類	点けた波	焼く期限	出どころ
 TargetStockBuffer	1	重み	-	-	-
 DesiredInventoryCover	1	重み	-	-	-
-TargetStockByDemand	1	旗	167	169	618f816b4 (1510)
 TargetStockFloor	1	重み	-	-	-
 CatchupAbsorptionBlend	1	重み	-	-	-
 InnovationEliteSubstitute	1	重み	-	-	-
