@@ -32,7 +32,7 @@ public static partial class Instruments
         bool capRising = pw.Regions.Count > 0 && regs.Contains(pw.Regions[0]);
         static string B(bool b) => b ? "1" : "0";
         string row = string.Join('\t', TlF(pw.Year), NameOf(pw), regs.Count > 0 ? regs[0].Name : "-", regs.Count.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            B(capRising), B(pw.Coef.SecessionTreasuryByMoney > 0), TlF(movedPop), TlF(parentPop), TlF(movedMoney), TlF(movedNeg),
+            B(capRising), B(true), TlF(movedPop), TlF(parentPop), TlF(movedMoney), TlF(movedNeg),
             TlF(parentMoney), TlF(tre), TlF(oldT), TlF(newT), TlF(actualT), B(movedMoney > parentMoney && parentMoney > 0));
         StSinks.GetValue(sim, _ => new StSink()).Pending.Add(row);
     }

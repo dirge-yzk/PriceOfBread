@@ -12,7 +12,6 @@ SuffrageConcession	1	重み	-	-	-
 ReactionFromLoss	0	重み	-	-	-
 SecessionPressureScale	1	重み	-	-	-
 CultureSecessionWeight	1	重み	-	-	-
-SecessionTreasuryByMoney	1	旗	137	139	e391f1c2d (1318)
 DesperationChallengeWeight	1	重み	-	-	-
 DesperationConsciousnessGate	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 DefaultArrearsMonths	1	重み	-	-	-
