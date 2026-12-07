@@ -1373,7 +1373,7 @@ public sealed class Diplomacy
     internal bool WarGateOpen(Power a, Power b, Coefficients c, HashSet<long>? atWar = null)
     {
         bool weary = !(c.WarExitFromCapacity > 0) && (a.WarExhaustion > c.WarWearyThreshold || b.WarExhaustion > c.WarWearyThreshold);   // 旗 1 の門は厭戦も国難も読まない
-        return Tension(a, b) >= c.WarDeclareTension && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索
+        return Tension(a, b) >= c.WarDeclareTension && (!(c.WarGateSkipsThreat > 0) || !_tensionWhy.TryGetValue(Key(a, b), out var gw) || gw.Length <= (int)TensionReason.Threat || Tension(a, b) - gw[(int)TensionReason.Threat] >= c.WarDeclareTension) && !(atWar is null ? AtWar(a, b) : atWar.Contains(Key(a, b))) && !weary && !InDependency(a, b) && WorthFighting(a, b, c);   // ★(spdip) atWar＝呼び手が作った交戦中の組（WarKeySet）・null は旧の探索。(1697) 旗 WarGateSkipsThreat：内訳の Threat の分を除いた緊張も水準以上（AI とプレイヤーの待ちが同じ 1 本）
     }
 
     private void TriggerWars(Coefficients c)
