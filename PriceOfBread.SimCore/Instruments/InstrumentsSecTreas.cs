@@ -6,7 +6,7 @@ namespace PriceOfBread.SimCore;
 // 新の規則＝max(0,国庫)×移る州の貯蓄の和÷親の貯蓄の和（どちらかの和が 0 以下なら 0）・実際＝エンジンが使った値（呼び手が渡す）。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable＝セーブに載らない）。Instruments.On かつ表が選ばれた時だけ動く。
 // 行は四半期の末にまとめて書く（quarter＝書いた四半期の末・分離はその四半期の中）。見出しは最初の四半期の末に必ず書く（分離 0 の種は見出しだけ）。
-// 列：parent＝親の国・firstRegion＝移る州の最初（新しい国の首都）・regions＝移る州の数・capitalRisingFlag＝親の首都が移る州に入る・byMoneyFlag＝旗 SecessionTreasuryByMoney＞0・
+// 列：parent＝親の国・firstRegion＝移る州の最初（新しい国の首都）・regions＝移る州の数・capitalRisingFlag＝親の首都が移る州に入る・byMoneyFlag＝常に 1（旗 SecessionTreasuryByMoney は (1699) で焼き込み済み・列はバイトを保つため残す）・
 //   movedPopK／parentPopK＝移る州と親の全ての州の POP の大きさの和（千人）・movedMoney／parentMoney＝同じ州の貯蓄の和・movedNegSavings＝移る州の負の貯蓄の和（0 以下）・
 //   parentTreasury＝分与の前の親の国庫・oldRuleT／newRuleT＝旧と新の規則の分与・actualT＝エンジンが使った分与・shareOverOneFlag＝新の規則の比が 1 を超える（movedMoney＞parentMoney）。
 public static partial class Instruments

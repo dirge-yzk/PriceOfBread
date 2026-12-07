@@ -40,7 +40,6 @@ FoodIncludesAnimalProtein	0	重み	-	-	-
 FactoryBuildPriceGateScale	1	器	-	-	-
 ConsSteel	1	重み	-	-	-
 BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-RailByRegion	1	旗	105	107	5810e9aa7 (1097)
 RailLayTerrain	1	器	-	-	-
 ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 SilverRushEnabled	0	器	-	-	-
@@ -87,14 +86,12 @@ SecessionHoldSharedArmy	1	旗	不明	不明	最初のコミット以前（git �
 SecessionHoldProjection	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 RuleOrderByRegion	1	旗	72	74	384c3246b (871)
 OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)
-TreatyPortHomeOnly	1	旗	111	113	4a4175367 (1138)
 CompostLivestockInput	1	重み	-	-	-
 ModernizationCostGdpShare	1	重み	-	-	-
 TechProductivityBracketOff	0	器	-	-	-
 FoodOutputAnchorProduction	1	重み	-	-	-
 CoopPolicyGapWeight	1	重み	-	-	-
 CoopConflictMemoryWeight	1	重み	-	-	-
-SummonByInterestShare	1	旗	77	79	4c3382d35 (901)
 RebelArmsMarketEnabled	0	器	-	-	-
 RevoltIgnitionIntensity	0	器	-	-	-
 RevoltGrievanceWeight	0	器	-	-	-
