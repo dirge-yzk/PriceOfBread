@@ -1,0 +1,52 @@
+(1692) 合流（波204）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 ca7c85e96（origin/main・fetch で確かめた）。入れる線：恒等 c204tw 906ce0bed (1691)・恒等 c204fj 50e5e552a (1690)・挙動 c204sl b85ec07c5 (1689・旗 ReturnedDominanceFull 既定 1・3 の㉖・3 回の規則の 1 回目)。
+挙動は 1 本（上書き 9・作者のセッションの段 ⑦）。基線は m1688（M 218.1・S11 216.1・素 218.6・NG 100・テスト 3653＋FullLength 7）。
+
+[1] merge の順と衝突（git merge-tree で tw×fj・fj×sl・tw×sl を確かめた＝衝突 0）
+- 予言 → tw → fj（＝腕 Z の木・sl を入れない）→ sl。
+- 同じファイルを触るが衝突しない：Coefficients.p08_audit_soldiers.cs（fj :136・:137／sl :109 の 1 行）・flag_life.tsv（fj −7 行／sl +1 行）。
+- 消す名（★(773)）：fj の 7 旗（PriceSupplyImportOnce・PriceDemandExportOnce・PriceSupplyCapWithExport・TargetStockByDemand・DepositInitFromCapacity・EquipFillPeaceNeed・ConscriptTargetByEnvelope）と引数を消した WarSeat・ImcapCount＝tw と sl の枝の足した行に 0 件（git diff の + 行を grep）。tw と sl は名を消さない。
+- 段 ⑧：fj の束は 7 本（控え 2 本は使っていない）。名簿 DeletedFj1690 の 7 名と flag_life.tsv の消えた 7 行が同じ＝合う。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組は束に無い。
+- App・Display・EventRecord.cs は 3 本とも 0 行。Runner は tw の PlayHarness.cs・PlayFacts.cs だけ（段 ⑥ で許された行）。
+- 署名：3 本とも全てのコミットに Co-Authored-By の行あり（tw 5・fj 9＝Sonnet 5.5／sl 8＝Opus 5.5）。件名と本文に〈証明〉の字 0。
+- 段 ⑨：sl に停戦・クールダウン・期限で開戦を禁じる差は無い（鎮定で返る州の支配度を 1.0 に置く代入だけ）＝外さない。
+- 台帳の錨：fj が全行の錨を取り直した。sl が p08 の :109 に 1 行足す＝p08 の :109 より後の錨は sl の後に 1 行ずれる見込み（fj の v の低）＝⓪ の木で ledger_gate を回し、ずれたら合流が台帳の行番号だけを取り直す（エンジンの .cs は直さない）。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3653・tw +7・fj −5・sl +9＝合わせた木 3664。腕 Z の木 3655（--tests-delta +2）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3664 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- 合わせて初めて読む番人：RetiredNameRosterTests（fj の名簿）・FlagLifeTableTests（fj −7・sl +1）・GoodIdGuardTests（sl の直した試験）・WriterRatchetTests（3 本とも取り直していない）＝緑の予言。赤なら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+- 時間 22〜35 分（線の実測 tw 約 33 分・fj 約 30 分・sl 約 27 分・(1688) の ⓪ は 24.0 分）。29 分を超えたら数える。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・--saveleak --ng・木＝予言＋tw＋fj・scripts/instruments/m1692/identz.sh）
+- 宣言：--tests-delta 2（tw +7・fj −5）だけ。--cost-allow・--grown-ok・--added-tables なし（tw・fj の事前登録 [4]）。sl は腕 Z の外。
+- 判定の予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1688 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の全表＝既知の揺れ（[CallerLineNumber] の鍵）のほかバイト一致（fj の旗の値を書く計器の列は定数 1 で同じ字）・NG 100 件 新 0・外 0・3655＋7・savetest・leakhunt 通る。
+- [CallerLineNumber] の鍵：tw は SimCore 0 行＝ずれ 0。fj は MarketFlow・EconomyStep・Simulation・Military・計器 4 本の行が動く＝既知の揺れの内。
+- 不一致なら台本の〈合流の腕の順〉②（M と S11 を捨て、savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線〔fj〕を外した木で 1 回だけ起こし直す・2 回目も不一致なら入れる線 0・基線 m1688 のまま）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（sl の旗 1）
+- 起こす順（作者のセッションの段 ②）：⓪ → 腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時。
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。
+  1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続き・国の数・戦争の数・植民地の輪の数は記録の先頭に書いて採る（段 ⑨）。門は単体の機構の試験（⓪＝ReturnedDominanceFullTests 9 本）と止める線だけ。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 210〜230 秒（基準 M 218.1・S11 216.1・素 218.6・sl の割り当て約 0 秒・上限 0.5 秒＝軌道で ±8 秒）。
+- 軌道：sl は鎮定の返りの州の支配度だけを変える（M の基線で鎮定の分離戦の返り 3 件・蜂起の返り 3 件）＝返りが起きた種から軌道が分かれる＝成績表の行は半分以上が変わる（90 行以上／約 180）。
+- sl の読み（記録・read_m1692.sh の slread.py と warcount.py・腕の生と基準の生を同じ台本で）：
+  働いた印 D0s（鎮定の分離戦の返りの後の最初の支配度が 0.9 以上の割合）1.000（返りが 1 件以上あれば・作りの上で満たされる印）。
+  R6 鎮定の分離戦の返りから 1〜16 四半期でまた離れる数 0（分離の道だけ・割譲の移りは別に数える＝v2 の低）。S11 の 40 四半期以内の数 3→0〜1。
+  R7 0〜1（slread の R7 は建国の時に移った州だけを数える＝後から得た州は読まない＝v・v2 の低・記録に名乗る）。
+  R2 輪の周 M 0→0・S11 3→0〜1。清の共有分母の最大は上がらない向き。同じ名の建ち直し・国の数・植民地からの分離は向きの予言なし。
+  slread の R5・R6・D0s は名で新しい国を判定する＝輪の 2 周目からの返りが落ちる（v2 の低・S11 の基線で 9 件のうち 7 件を数える）＝記録に名乗る。
+- 戦争の 4 つの数（warcount.py・上書き 10）：国家間の戦争の行（M 7,053・S11 6,134）は種の揺れの内（向きの予言なし）。
+- 合わせて（記録）：NG 70〜130・空洞化 1/10 未満 0〜3（件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く）・100 倍 0〜2・㊳ 0〜3 組・名目 GDP 0 の続き 0〜3 区間・ハーネス不合格 10/10・英の国債の不履行 M 0〜2/10・S11 0〜2/10（基準 M 0・S11 0）。
+
+[6] 新しい基線（sl を採った時）m1692：INSRAW＝D:/PoB_work/keep_1692/base_ins（M の全表）・a11＝E:/PoB_work/keep_1692/a11（S11 の 107 表）・n1 は E:/PoB_work/keep_1688/n1 のまま（読み手の K は keep_1688）。
+  空き（df）D: 約 105GB・E: 約 101GB。腕 Z（約 34GB・判定の後に消す）と M（約 33GB＝keep_1692 へ移す）・S11（約 20GB）＝終わりに D: 約 72GB・E: 約 81GB の予言＝次の合流の床（D: 68GB・E: 53GB）に届く＝古い keep（keep_1688 の base_ins・a11）は消さない。n1・keep_1550_rej は消さない。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 〈高〉：3 本とも 0。
+- 〈中〉：fj の v の中 1 件〈ConscriptTargetByEnvelopeTests T2 の割合の項の等号が消え、割合の項を縮める突然変異を拾う番人が無い〉＝試験の穴で恒等の判定に効かない＝fj は外さない・〈次の波〉に番号つきの行として起票（同じ行に低〜中の T8〈mu3g で緑のまま〉も入れる）。
+  sl の腕の前の pv の中 1 件（D0s・R2 は作りの上で満たされる）は線が追記 2 と slread.py の R6 に入れた。
+- 〈低〉：記録だけ（tw v 3・fj v 3＝低〜中の T8 を含む・sl v 2・v2 3・pv 2）。
+- 作者のセッションの読み（spd_1128/read_*_1130*.md）は measurements/m1476_reads と同じなら写さない（cmp で確かめる）。
