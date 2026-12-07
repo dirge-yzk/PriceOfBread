@@ -1,0 +1,21 @@
+(1687) c203tg 突然変異の結果（台本 scripts/instruments/c203tg/mut_tg.py・使い捨ての木・木＝HEAD 0 の 51 のコミット）
+mu1 ArrearsOpenedRoomTests exit 1 赤
+   失敗 PriceOfBread.Tests.ArrearsOpenedRoomTests.W1_兌換1の不換の月はSimulationを通しても積まない [1 s]
+   失敗 PriceOfBread.Tests.ArrearsOpenedRoomTests.T1_離脱の後は余地が開く前に不履行しない [12 ms]
+   失敗 PriceOfBread.Tests.ArrearsOpenedRoomTests.T1b_金本位でない月は余地で払えなかった分だけを積む [11 ms]
+   失敗!   -失敗:     3、合格:     2、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2 RailNeedByOutputTests exit 1 赤
+   失敗 PriceOfBread.Tests.RailNeedByOutputTests.旗1の需要の取り分は州の産出の比_割譲の選びの式と同じ [1 s]
+   失敗 PriceOfBread.Tests.RailNeedByOutputTests.G_F_敷きのneedと清算の倍率は産出の式に合い_潜在量の式から離れる [1 s]
+   失敗!   -失敗:     2、合格:     0、スキップ:     0、合計:     2、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu3 SubstInstrumentTests|FullyQualifiedName~Subsist exit 1 赤
+   失敗 PriceOfBread.Tests.SubsistenceTechShareTests.焼いた月の食べる割合は開幕の割合で_その後に技術の比を動かすと食べる割合が動く [1 s]
+   失敗 PriceOfBread.Tests.SubsistenceStage2Tests.旗1は助走の後の最初の月に_開幕の割合を保つ_rhoを焼く [2 s]
+   失敗 PriceOfBread.Tests.SubsistenceStage2Tests.旗1の農民の失業は必要量を作る労働を超えた売れ残りだけ_両側 [363 ms]
+   失敗 PriceOfBread.Tests.SubsistenceStage2Tests.植民地の写しは首都の焼いたrhoと印 [189 ms]
+   失敗 PriceOfBread.Tests.SubsistenceStage2Tests.旗1の焼きは主食のRGOの効率化材の倍率で割る_技術の比 [187 ms]
+   失敗 PriceOfBread.Tests.SubsistenceStage2Tests.旗1の食べる割合は焼いたrhoと売れ残りの能力から_min1の上下とも [151 ms]
+mu4 PlayTextTests|FullyQualifiedName~RetiredNameRosterTests exit 1 赤
+   失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [981 ms]
+   失敗 PriceOfBread.Tests.PlayTextTests.戦況の行は交戦中の戦争の戦勝点と経過を自国側の視点で出す [1 ms]
+   失敗!   -失敗:     2、合格:    23、スキップ:     0、合計:    25、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
