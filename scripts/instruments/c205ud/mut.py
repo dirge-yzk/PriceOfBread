@@ -25,7 +25,7 @@ MUT = {
     'mu8_returned': [(MNS, 'annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned', 'Territory.Rehoming.Returned')],
     # (1693) 後半：反証役の指摘の直しを縛る変異
     'mu9_nogate': [(DIP, 'if (constrained && dist > cessionRange && !colonialReach) continue;', 'if (constrained && dist > cessionRange && !colonialReach && loser.Regions.Count > 1) continue;')],
-    'mu10_nomilitancy': [(MNS, 'foreach (var p in r.Pops) p.Militancy = Math.Min(1, p.Militancy + _coef.CededColonyMilitancy);', '{ }')],
+    'mu10_nomilitancy': [(DIP, 'foreach (var p in cede.Pops) p.Militancy = Math.Min(1, p.Militancy + c.CededColonyMilitancy);', 'if (!PendingAnnexations.Exists(x => x.Loser == loser.SelfPower)) foreach (var p in cede.Pops) p.Militancy = Math.Min(1, p.Militancy + c.CededColonyMilitancy);')],
     'mu11_protect': [(DIP, 'if (dw.Regions.Count <= 1 && !(c.UnificationPeaceAnnex > 0 && (ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true))))', 'if (dw.Regions.Count <= 1)')],
 }
 
