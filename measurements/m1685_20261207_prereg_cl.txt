@@ -138,3 +138,9 @@
 [11] 重なりの読み（㉞）：持ち主のファイルは指示の一覧のとおり。tg の RetiredNameRosterTests.cs:85（PlayText.cs の行）と、この線の :78（Diplomacy.cs の行）は別の行。
   DerivedValueRatchetTests.cs:71 は tg が出力を下げる時に同じ行に触れうる（合流が解く）。fh の Coefficients.p04_trade.cs:154 と、この線の :130 の下の 1 行は別の塊。
   DormantIdentityTests・flag_life.tsv はどの線も自分の行だけ。App・Display・Runner・EventRecord.cs は 0 行。
+
+★2026-12-07 追記（前半の担当・実装の後・腕は回していない＝世界の結果を見る前）
+ ・突然変異の 1 回目（③ の試験）で μ2 の C2・μ4 と μ5 の C3 の赤が〈置けば見える〉の前提の行から出た（変異が主張の行に届く前に止まった）＝③′（9f97a3013）で前提の行を旗 0 の側だけへ移した。
+   Assert の文と閾値は変えない・SimCore は 0 行。2 回目（⑤ の後の木）は [4] の表と全て一致し、赤は全て主張の行（前提の行の赤 0）：measurements/m1685_20261207/mutants.tsv（1 回目は mutants_r1_precondition.tsv・失敗の文は mutants_messages.txt）。
+   台本 scripts/instruments/c203cl/mut.py（使い捨ての木 D:/PoB_work/c203cl_work/mut）。
+ ・[1]-5 の件数の予言の確かめ（⑤ の木・RetiredNameRosterTests・DerivedValueRatchetTests・FlagLifeTableTests・CollapseLoserFullWearyTests の 33 本）：失敗 0（Diplomacy.cs の WarExhaustion 20・書き手 4）。フルスイートは後半の担当が回す。
