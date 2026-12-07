@@ -10,19 +10,14 @@ namespace PriceOfBread.Tests;
 /// 事前登録 measurements/m1642_20261205_prereg_vs.txt。盤面は試験の中で置く（軍の量・文化・宗教）。期待値は盤面の桁の開き
 /// （敗者の軍 1e6 対 勝者の陸軍力 900 前後＝届かない・敗者の軍 1＝必ず届く）から作り、エンジンの ColonizeForce・SubmitLine を呼ばない
 /// （T6 だけは投射の値で盤面の軍の量を置く＝判定の期待はリテラルの比で書く）。
-/// 旗は既定の値を読む（既定 0 の木では T1・T3・T4・T6 が赤＝旗 0 で赤）。前提の確かめは旗 0 を明示した盤面で旧の道を通す。</summary>
+/// (1699) c206fk：旗は焼き込み済み（旧の道の前提の確かめは消した）。受け入れの主張（T1〜T4・T6）は今の盤面で残す。</summary>
 public class VassalAcceptByForceTests
 {
     const double Strong = 1e6, Weak = 1.0;
 
-    static MultiNationSim Board(double? flag)
+    static MultiNationSim Board()
     {
         var sim = new MultiNationSim(Array.ConvertAll(new[] { "フランス", "スペイン", "プロイセン", "ザクセン" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
-        if (flag is { } f)
-        {
-            sim.Coef.VassalAcceptByForce = f;
-            foreach (var n in sim.Nations) n.World.Coef.VassalAcceptByForce = f;
-        }
         foreach (var n in sim.Nations)
         {
             var p = n.World.SelfPower!;
@@ -44,15 +39,7 @@ public class VassalAcceptByForceTests
     [Fact]
     public void T1_勝者の届く力を兵が上回る敗者は属国にならず境界の割譲になる()
     {
-        // 前提：旗 0（旧の道）では同じ盤面で属国になり、1 州を割譲する（属国化の席に届いている）
-        var old = Board(0);
-        P(old, "スペイン").Military = Strong;
-        int oldRegions = W(old, "スペイン").Regions.Count;
-        Crush(old, "フランス", "スペイン");
-        Assert.Same(P(old, "フランス"), old.Diplomacy.Suzerain(P(old, "スペイン")));
-        Assert.Equal(oldRegions - 1, W(old, "スペイン").Regions.Count);
-
-        var sim = Board(null);
+        var sim = Board();
         P(sim, "スペイン").Military = Strong;
         int regions = W(sim, "スペイン").Regions.Count, frRegions = W(sim, "フランス").Regions.Count;
         Crush(sim, "フランス", "スペイン");
@@ -64,7 +51,7 @@ public class VassalAcceptByForceTests
     [Fact]
     public void T2_兵の弱い敗者は属国になる()
     {
-        var sim = Board(null);
+        var sim = Board();
         P(sim, "スペイン").Military = Weak;
         Crush(sim, "フランス", "スペイン");
         Assert.Same(P(sim, "フランス"), sim.Diplomacy.Suzerain(P(sim, "スペイン")));
@@ -75,14 +62,7 @@ public class VassalAcceptByForceTests
     [InlineData(Weak, true)]
     public void T3_1州の国の保護国も同じ力の比(double loserMilitary, bool expectProtectorate)
     {
-        // 前提：旗 0 では兵の量によらず保護国になる（保護国の席に届いている）
-        var old = Board(0);
-        P(old, "ザクセン").Military = loserMilitary;
-        Assert.Single(W(old, "ザクセン").Regions);
-        Crush(old, "プロイセン", "ザクセン");
-        Assert.Same(P(old, "プロイセン"), old.Diplomacy.Suzerain(P(old, "ザクセン")));
-
-        var sim = Board(null);
+        var sim = Board();
         P(sim, "ザクセン").Military = loserMilitary;
         Crush(sim, "プロイセン", "ザクセン");
         if (expectProtectorate) Assert.Same(P(sim, "プロイセン"), sim.Diplomacy.Suzerain(P(sim, "ザクセン")));
@@ -96,13 +76,7 @@ public class VassalAcceptByForceTests
     public void T4_宗主の交代も同じ力の比(double dependentMilitary, bool expectTaken)
     {
         // 盤面：西の属国ザクセン。西は強い（旗 1 では西そのものは属国にならない）。仏が西を壊滅させる。
-        var old = Board(0);
-        P(old, "スペイン").Military = Strong; P(old, "ザクセン").Military = dependentMilitary;
-        old.Diplomacy.SetDependency(P(old, "スペイン"), P(old, "ザクセン"));
-        Crush(old, "フランス", "スペイン");
-        Assert.Same(P(old, "フランス"), old.Diplomacy.Suzerain(P(old, "ザクセン")));   // 前提：旧の道では兵の量によらず宗主が替わる
-
-        var sim = Board(null);
+        var sim = Board();
         P(sim, "スペイン").Military = Strong; P(sim, "ザクセン").Military = dependentMilitary;
         sim.Diplomacy.SetDependency(P(sim, "スペイン"), P(sim, "ザクセン"));
         Crush(sim, "フランス", "スペイン");
@@ -113,7 +87,7 @@ public class VassalAcceptByForceTests
     public void T6_投射が届かない分だけ受け入れが落ちる()
     {
         // 勝者の陸軍力そのものは屈服線を越えるが、投射を掛けると越えない盤面（投射 p＜0.9 の組で、屈服線を 陸軍力×(1+p)/2 に置く）。
-        var sim = Board(null);
+        var sim = Board();
         var fr = P(sim, "フランス"); var es = P(sim, "スペイン");
         double p = Math.Max(0.05, sim.Diplomacy.Projection(fr, es, sim.Coef));
         Assert.True(p < 0.9, $"前提が崩れた：仏→西の投射 {p}");

@@ -138,7 +138,6 @@ NationalizationStateShare	1	重み	-	-	-
 FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs
 SlotWear	1	旗	184	186	(1606) c184sb
 BuildSeesVacancy	1	旗	186	188	(1614) c186vb
-VassalAcceptByForce	1	旗	193	195	(1642) c193vs
 FallAnchorCommonerMean	1	旗	198	200	(1662) c198rm
 CollapseEndsWar	1	旗	199	201	(1667) c199ce
 UnificationWarOutlook	1	旗	202	204	(1681) c202uw

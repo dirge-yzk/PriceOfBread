@@ -3316,9 +3316,9 @@ public sealed class Diplomacy
     }
 
     /// <summary>(1642) 講和で属国にする 3 か所（属国化・保護国・宗主の交代）の受け入れ＝侵略の屈服（<see cref="Subjugate"/>）と同じ 1 本の式
-    /// ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)。旗 <see cref="Coefficients.VassalAcceptByForce"/> 0＝旧の道（力の比を読まない＝常に受け入れる）。</summary>
+    /// ColonizeForce(勝者, 相手) ≧ SubmitLine(相手)。（旗 VassalAcceptByForce は (1699) で焼き込み済み）</summary>
     internal bool VassalAcceptByForce(Power winner, Power target, Coefficients c)
-        => !(c.VassalAcceptByForce > 0) || ColonizeForce(winner, target, c) >= SubmitLine(target, c);
+        => ColonizeForce(winner, target, c) >= SubmitLine(target, c);
 
     // ---- (1655) 外交の国の組を読むだけの計算の配り方（締めの並列 A5）。行の番号を前へずらさないよう、クラスの末に置く ----
 
