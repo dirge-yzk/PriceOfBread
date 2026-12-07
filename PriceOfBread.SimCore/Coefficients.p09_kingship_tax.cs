@@ -22,7 +22,6 @@ public sealed partial class Coefficients
     public double ArmyMilitarismAffinity = 0.25;      // 将校の任免権の所在∈[−1,1]×これ＝軍帰属の向き（＋君主が任免／−内閣が任免／0軍が自分の主）
     // --- 王権議会の動学フック（5 本）---
     public double SummonParliamentRate = 0.02;   // 利払い÷歳入の比×これ で議会の掌握を DebtGrip へ寄せる。王権の巻き戻しの速さにも使う
-    public double SummonByInterestShare = 1;   // 1＝利払いの比の式・0＝緊縮＞0.5 の深さで Clamp01 の 1.0 まで
     public double GrantedControlOnReform = 0.3;    // P1-A 下賜（明治1889欽定）：上からの改革の遷移時にParliamentControlの床をこの値へ（弱い議会を与える）
     public double ParliamentBudgetVeto = 2.0;      // P1-C 予算闘争（憲法紛争1862）：所得税スライダーの抵抗に 統制力×max(0,−協力度)×これ を加算＝非協力議会は予算を通さない
     public double VictoryLegitBoost = 0.05;         // P1-D 勝利の免責（ビスマルク型）：決定的勝利で正統性ストック+これ×戦勝点＝敗戦ショックの対称

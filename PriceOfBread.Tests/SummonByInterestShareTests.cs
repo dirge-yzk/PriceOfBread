@@ -3,14 +3,14 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>★(896) 線 c76cs：破産の召集の旗 <see cref="Coefficients.SummonByInterestShare"/> の機構の番人（事前登録 measurements/m896_20261106_prereg_cs.txt の S0〜S5）。
-/// 旗 1＝PC＋＝SummonParliamentRate×Clamp01(利払い÷歳入÷MaxInterestShareOfRevenue)×max(0, DebtGrip−PC)。期待値は試験が手で書く（国債と名目GDP から DebtGrip を自分で作る）。
+/// <summary>★(896) 線 c76cs：破産の召集（利払い÷歳入×DebtGrip への寄せ）の機構の番人（旗は (1702) で焼き込み済み）（事前登録 measurements/m896_20261106_prereg_cs.txt の S0〜S5）。
+/// PC＋＝SummonParliamentRate×Clamp01(利払い÷歳入÷MaxInterestShareOfRevenue)×max(0, DebtGrip−PC)。期待値は試験が手で書く（国債と名目GDP から DebtGrip を自分で作る）。
 /// 盤面＝①②②′ の率を 0・協力度 0（巻き返しの門が閉じる）＝召集だけが動く。
 /// 突然変異（使い捨ての木・measurements/m896_20261106/mutation.txt）：s を 0・押す先を 1.0・分母の守りを外す・段差へ戻す・押す先の max(0,·) を外す。</summary>
 [Collection("Instruments")]
 public class SummonByInterestShareTests
 {
-    private static World Board(double flag)
+    private static World Board()
     {
         var w = new Simulation(NationConfig.France().ToScenario(5), new NullAgent()).World;
         Assert.True(w.PoliticsEnabled, "前提：政治が動く世界");
@@ -18,7 +18,6 @@ public class SummonByInterestShareTests
         Assert.Equal(0.02, c.SummonParliamentRate);                 // 手の数の前提
         Assert.Equal(0.67, c.MaxInterestShareOfRevenue.Value);      // 手の数の前提
         c.ParliamentPressureRate = 0; c.ArmyPcPressure = 0;         // ①②②′ を閉じる
-        c.SummonByInterestShare = flag;
         w.CoopParliamentCrown = 0;                                  // 巻き返しの門（協力度＜−0.5）を閉じる
         w.AusterityIntensity = 0;                                   // 旧の召集の門を閉じる（旗 1 が緊縮を読まないことも見る）
         return w;
@@ -37,31 +36,16 @@ public class SummonByInterestShareTests
         w.ParliamentControl = pc;
     }
 
-    /// <summary>S0：旗 0 は今の式（緊縮 0.8 で 0.02×(0.8−0.5)×2＝0.012・利払いを読まない）。</summary>
-    [Fact]
-    public void 旗0は緊縮の段差の式のまま()
-    {
-        var w = Board(0);
-        Set(w, 0.2, 0.6, 50);
-        w.AusterityIntensity = 0.8;
-        CrownParliament.Step(w, w.Coef);
-        Assert.True(System.Math.Abs(w.ParliamentControl - 0.212) <= 1e-15, $"pc={w.ParliamentControl}");
-        var w2 = Board(0);
-        Set(w2, 0.2, 0.6, 50);   // 緊縮 0＝旧の門は閉じる＝利払いが重くても動かない
-        CrownParliament.Step(w2, w2.Coef);
-        Assert.Equal(0.2, w2.ParliamentControl);
-    }
-
     /// <summary>S1：旗 1 の項＝0.02×s×(DebtGrip−PC)。s 0.5（利払い÷歳入 0.335）・DebtGrip 0.6・PC 0.2 → 0.204。s 1（0.8）→ 0.208（押す先が 1.0 なら 0.216）。</summary>
     [Fact]
     public void 旗1の召集は利払い歳入に比例しDebtGripへ寄せる()
     {
-        var w = Board(1);
+        var w = Board();
         Set(w, 0.2, 0.6, 33.5);
         CrownParliament.Step(w, w.Coef);
         Assert.True(System.Math.Abs(w.ParliamentControl - 0.204) <= 1e-12, $"pc={w.ParliamentControl}");
 
-        var w2 = Board(1);
+        var w2 = Board();
         Set(w2, 0.2, 0.6, 80);   // 0.8≥0.67 → s＝1
         CrownParliament.Step(w2, w2.Coef);
         Assert.True(System.Math.Abs(w2.ParliamentControl - 0.208) <= 1e-12, $"pc={w2.ParliamentControl}（押す先が 1.0 なら 0.216）");
@@ -73,7 +57,7 @@ public class SummonByInterestShareTests
     [Fact]
     public void 旗1の召集は1に張り付かない()
     {
-        var w = Board(1);
+        var w = Board();
         Set(w, 0.5, 0.8, 90);
         CrownParliament.Step(w, w.Coef);
         Assert.True(System.Math.Abs(w.ParliamentControl - 0.506) <= 1e-12, $"pc={w.ParliamentControl}（押す先が 1.0 なら 0.51）");
@@ -89,7 +73,7 @@ public class SummonByInterestShareTests
     {
         double Term(double interest)
         {
-            var w = Board(1);
+            var w = Board();
             Set(w, 0.2, 0.6, interest);
             CrownParliament.Step(w, w.Coef);
             return w.ParliamentControl - 0.2;
@@ -104,7 +88,7 @@ public class SummonByInterestShareTests
     [Fact]
     public void 旗1で歳入0なら召集は動かない()
     {
-        var w = Board(1);
+        var w = Board();
         Set(w, 0.2, 0.6, 10, revenue: 0);
         CrownParliament.Step(w, w.Coef);
         Assert.True(double.IsFinite(w.ParliamentControl));
@@ -115,7 +99,7 @@ public class SummonByInterestShareTests
     [Fact]
     public void 旗1でPCがDebtGripより上なら召集は0()
     {
-        var w = Board(1);
+        var w = Board();
         Set(w, 0.7, 0.6, 90);
         CrownParliament.Step(w, w.Coef);
         Assert.Equal(0.7, w.ParliamentControl);
