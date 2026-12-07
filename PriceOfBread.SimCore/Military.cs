@@ -118,8 +118,8 @@ public static class Military
         double seatsNat = EstablishmentOf(w, c, out double natManpower, manR, out double econNat);
         bool lawConscripts = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double soldiersBefore = lawConscripts ? w.SoldierSizeK() : 0;
-        if (c.SoldierToVacantSeat > 0)   // (1271) 旗：徴募の前に、席を超える州の兵を空席の州へ（NaN は旧の形へ倒れる）
-            MoveToVacantSeats(w, c, seatsNat, natManpower,
+        // (1271) 徴募の前に、席を超える州の兵を空席の州へ（NaN は旧の形へ倒れる）
+        MoveToVacantSeats(w, c, seatsNat, natManpower,
                 atWar && lawConscripts ? conscriptFrac : double.NaN, manR, econNat);   // (1676) 法の倍率を掛けない（選抜と皆兵の差は年齢の端 DraftAgeHi）
         for (int ri = 0; ri < w.Regions.Count; ri++)
         {
@@ -155,7 +155,7 @@ public static class Military
         NavalFuelStep(w, c);
     }
 
-    /// <summary>(1271) 旗 SoldierToVacantSeat：同じ国の中で、兵が席を超える州の〈超過×SoldierMigrationRatePerMonth〉を、席の空いた州へ空席の比で移す。
+    /// <summary>(1271) 同じ国の中で、兵が席を超える州の〈超過×SoldierMigrationRatePerMonth〉を、席の空いた州へ空席の比で移す。
     /// 席＝下の徴募のループの目標と同じ式（平時＝国の定員×州の兵役の母数の比・徴兵の法がある国の戦時＝その値と warFrac×母数の大きい方）。
     /// 移す総量＝min(率×Σ超過, Σ空席)＝兵の総数は保存（移すだけ）。お金・年齢・思想は MoveCohort（Pop.Blend）のまま・熟練は国の値（ArmySkill）で動かない。
     /// 徴兵の法に依らない（駐屯の配置は徴募の法と別）・戦時も同じ式。移し元と移し先の組は州の順の北西隅の規則（組の数は州の数−1 以下）。</summary>

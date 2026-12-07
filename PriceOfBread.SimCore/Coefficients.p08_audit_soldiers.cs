@@ -18,7 +18,6 @@ public sealed partial class Coefficients
     public double MilitarismClout = 0.5;                   // 旧支配層(将校貴族)が軍から得る政治力＝MilitarismClout×軍の政治的優位（軍の圧力×(1−文民制度の弁)∈[0,1]）
     public double SoldierPayMult = 1.0;                     // 兵士給与＝民間の働き盛り1人あたり月収（徴募の母数・Military.RecruitWage）×これ（同等待遇を目指す。払えなければ r で単価が下がる＝充足↓＝弱兵）
     public RatePerMonth SoldierMigrationRatePerMonth = new(0.08);             // 平時の徴募/離職速度（月次）
-    public double SoldierToVacantSeat = 1;                  // (1271) 旗：同じ国の中で兵が席を超える州の〈超過×SoldierMigrationRatePerMonth〉を空席の州へ空席の比で移す（Military.MoveToVacantSeats）。0＝旧の形（席を超える兵を他の州へ移さない）
     public Share ConscriptionFraction = new(0.12);            // 総動員でない全ての戦時の徴募の割合＝働き盛りの男のこの割合まで兵士化（(1676) 深さ・床・法の倍率を掛けない・器で押さえる＝Military.WarSeat・人口の約3.3%＝限定戦争の史実の桁〈推〉約0.4% の 10 倍の線の内側・行き過ぎは経済に打撃）
     public RatePerMonth ConscriptionRatePerMonth = new(0.15);               // 戦時の動員速度（平時より速い）
 

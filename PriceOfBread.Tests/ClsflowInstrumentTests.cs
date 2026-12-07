@@ -418,8 +418,10 @@ public class ClsflowInstrumentTests
         var c = w.Coef;
         Assert.False(w.WarmupFrozen);
         w.ConscriptionLaw = ConscriptionLaw.Selective;
-        c.SoldierToVacantSeat = 0;
-        foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsSoldier) p.Size *= 0.5;
+        // (1682) 旗 SoldierToVacantSeat を焼いた＝配り直し（席を超える州の兵を空席へ）が必ず走る。徴募の口だけを見るため、どの州の兵も席の半分以下に置く（超過 0＝配り直しは動かさない）
+        double natSeat = Military.EstablishmentOf(w, c, out double natMan);
+        Assert.True(natSeat > 0 && natMan > 0, $"前提：定員 {natSeat}・母数 {natMan}");
+        foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.IsSoldier) p.Size = Math.Min(p.Size * 0.5, 0.5 * natSeat * (Military.RegionManpower(r, c) / natMan));
         int sol = SoldierClass(w), ca = c.SoldierRecruitClassA, cb = c.SoldierRecruitClassB;
         Assert.True(ca != cb && ca != sol && cb != sol, "前提：徴募の階級 A・B と兵の階級が別");
         var s0 = Sizes(w);

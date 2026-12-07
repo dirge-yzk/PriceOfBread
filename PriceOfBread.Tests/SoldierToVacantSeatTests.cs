@@ -3,18 +3,17 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1271) c130gs 旗 SoldierToVacantSeat（Military.MoveToVacantSeats）の機構の試験。事前登録 measurements/m1271_20261121_prereg_gs.txt。
+/// <summary>(1271) c130gs （旗 SoldierToVacantSeat は (1682) で焼いた・Military.MoveToVacantSeats）の機構の試験。事前登録 measurements/m1271_20261121_prereg_gs.txt。
 /// 盤面＝フランスの開幕（1789）・志願兵制（徴募のループが走らない＝兵の総数の変化は移しだけ）・平時・定員は人口の側（MilitaryEnvelopeShare＝1e9）。
 /// 期待の値は試験の中で書いた式（席＝国の定員×州の兵役の母数の比・移す量＝min(率×Σ超過, Σ空席)・受け手は空席の比）から作る＝MoveToVacantSeats を呼ばない。</summary>
 public class SoldierToVacantSeatTests
 {
-    static (World W, List<Region> Rs) Board(double flag)
+    static (World W, List<Region> Rs) Board()
     {
         var sim = new Simulation(OpeningFixture.Named("フランス").ToScenario(1789), new NullAgent());
         var w = sim.World;
         w.Coef.MilitaryEnvelopeShare = new Share(1e9);
         w.ConscriptionLaw = ConscriptionLaw.Volunteer;
-        w.Coef.SoldierToVacantSeat = flag;
         var rs = new List<Region>();
         foreach (var r in w.Regions)
             if (Soldier(r) is not null && Military.RegionManpower(r, w.Coef) > 0) rs.Add(r);
@@ -36,7 +35,7 @@ public class SoldierToVacantSeatTests
     [Fact]
     public void T1_席を超える州から空席の州へ兵が動き総数は保存()
     {
-        var (w, rs) = Board(1);
+        var (w, rs) = Board();
         Region a = rs[0], b = rs[1];
         Soldier(a)!.Size = 3 * Seat(w, a);
         Soldier(b)!.Size = 0;
@@ -54,7 +53,7 @@ public class SoldierToVacantSeatTests
     [Fact]
     public void T2_移す量は率と超過で決まり受け手は空席の比で受ける()
     {
-        var (w, rs) = Board(1);
+        var (w, rs) = Board();
         Region a = rs[0];
         foreach (var r in w.Regions) if (Soldier(r) is { } s) s.Size = 0;
         Soldier(a)!.Size = 3 * Seat(w, a);
@@ -76,20 +75,6 @@ public class SoldierToVacantSeatTests
         }
         Assert.True(receivers >= 2, $"受け手が {receivers}");
     }
-
-    /// <summary>旗 0（旧の形）：同じ盤面で兵は 1 つの州からも動かない（志願兵制の平時＝徴募も無い）。</summary>
-    [Fact]
-    public void T3_旗0では兵は州の間を動かない()
-    {
-        var (w, rs) = Board(0);
-        Region a = rs[0], b = rs[1];
-        Soldier(a)!.Size = 3 * Seat(w, a);
-        Soldier(b)!.Size = 0;
-        var before = new Dictionary<Region, double>();
-        foreach (var r in w.Regions) if (Soldier(r) is { } s) before[r] = s.Size;
-        Military.Step(w, w.Coef, atWar: false);
-        foreach (var (r, v) in before) Assert.Equal(v, Soldier(r)!.Size);
-    }
 }
 
 /// <summary>(1271) c130gs の hook の番人：旗 1 の移しが popclose_s の garrisonOutK／InK に実際に移った量で載り、州の残差が閉じる（hook を外す突然変異で赤）。
@@ -107,7 +92,6 @@ public class SoldierToVacantSeatHookTests
         var w = sim.Nations[1].World;
         w.Coef.MilitaryEnvelopeShare = new Share(1e9);
         w.ConscriptionLaw = ConscriptionLaw.Volunteer;
-        w.Coef.SoldierToVacantSeat = 1;
         Region? a = null;
         foreach (var r in w.Regions)
         {
