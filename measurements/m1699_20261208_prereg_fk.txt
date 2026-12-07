@@ -1,0 +1,27 @@
+(1699) c206fk 事前登録（腕の前・単独コミット）— 恒等の線：期限を過ぎた旗の焼き込みの束 7
+署名：Claude Sonnet 5.5。基準＝13db443c1（m1696）。
+
+[1] 形：恒等の線（結果を変えない）。世界の数の予言は 0。種類＝旗の焼き込み（旗 0 の旧の道を消し、既定 1 の道だけ残す）。尾でも入口でもなく、読み手の分岐の削除。
+  浮動小数の順序が変わる箇所：無し（式は旗 1 の側の文字をそのまま残す。CollapseReachPushShare の 1.0-(1.0-reach) も旗 1 側の既存の形を保つ）。紙の台本で旧≠新の行を数える：旗が既定 1 の盤面で旧の分岐は読まれない＝食い違い 0。
+
+[2] 消す物（SimCore の定義と読み手。13db443c1 で git grep。App・Display・Runner の読み手は 5 本とも 0）
+  1. CollapsePeaceOneShare（期限 62）定義 p08_audit_soldiers.cs:31・読み手 Diplomacy.cs:2324（cpOn＝常に真）。試験 CollapsePeaceTests・CpeaceColumnsTests・ForcedPeaceBlankTests・ImposeAndCrownSourceTests・ImposeCrownFromLoserTests・WarExitFromCapacityTests（旗を 1 に置く行）・DormantIdentityTests:49（注）・scripts c10cp/mutate.py（古い台本＝頭に注）。
+     ce の組との重なり：CollapseEndsWar・NoContactCollapseBlank・CollapseLoserFullWeary の旗は触らない。cpOn の読みは 2330・2344・2413 の 3 行だけ（2330 の wexOn && cpOn→wexOn・2344 の if を外す・2413 は無条件）。CollapseEndsWar の分岐（2407〜）には触れない。
+  2. ImposeCrownFromLoser（85）定義 p07:17・読み手 Diplomacy.cs:2364・:2807。試験 ImposeCrownFromLoserTests（flag 引数）・scripts c83ic・c100ic の古い台本。
+  3. SecessionTreasuryByMoney（139）定義 Coefficients.cs:117・読み手 MultiNationSim.cs:327〜:332・計器 InstrumentsSecTreas.cs:35（旗の値の列は定数 1 を書いて字を保つ）。試験 SecessionTreasuryShareTests（Make の flag）・TreasLedgerInstrumentTests:152（注）・DormantIdentityTests:191（注）。
+  4. CollapseReachPushShare（172）定義 p04_trade.cs:127・読み手 Diplomacy.cs:2417・InstrumentsWexit.cs:63（同じ道へ寄せる）。試験 CollapseReachTests（名は注のみ・旗 CollapseEndsWar の側は触らない）・scripts c170rc/mut.py（古い台本）。gt の持ち場（Diplomacy.cs:1360〜:1400・p04_trade.cs:115 近く）には触れない。
+  5. VassalAcceptByForce（195）定義 p05_port_insurance.cs:63・読み手は関数 Diplomacy.cs:3320〜3321 の `!(c.VassalAcceptByForce > 0) ||` だけ。関数の名は旗の名と同じ：改名しない・廃止の名簿へ足さない（関数は生きた名＝名簿に足すと関数まで赤）。名乗り：関数 VassalAcceptByForce（:2780・:2835 の呼び手）は残す。試験 VassalAcceptByForceTests・DormantIdentityTests:40（注）・scripts c193vs/mut.py（古い台本）。
+  残す物：RailLayTerrain 他。外す旗（束へ入れない・次の束＝波207 ②へ運ぶ）：RailByRegion（試験 17 ファイル＝旗 0 の番人が束に収まらない）・SummonByInterestShare（CrownPcInstrumentTests に旗 0 の初期化子の番人 11・控えの条件〈収まる〉に外れる）・TreatyPortHomeOnly（控えの条件〈旗 0 の番人が束に収まる〉は収まるが、支配の力の設計との重なりの確認が時間内に終わらないため外す）。Discovery.CarriersByRow の引数の整理は入れない。
+  読み手の表（SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・台帳）：D:/PoB_work/c206fk_work/readers1.txt（git grep の結果）。POB_COEF の名前の文字列：Coefficients の反射のみ＝生きた台本に旗 0 を置く物は 0（flag_life.tsv の 5 行は消す）。SaveGame：Coefficients は反射で全欄＝欄が減るだけ（savetest はフルスイートの中で回る）。
+  旗 0 の道が死んでいる根拠：5 本とも既定 1・flag_life.tsv で期限超過・measurements の生きた台本（ident.cfg・suite 系）は旗 0 を POB_COEF で置かない（ident.cfg の名は注のみ）。
+
+[3] 試験：旗 0 を固定する番人は今の盤面へ移す（★(826) ② の型）。
+  - 各試験の flag 引数の旗 0 の行と〈旧の道が前提〉の Assert（旗 0 の盤面を置いて旧の値を確かめる前提）は消し、旗 1 の機構の主張（崩壊の講和の取り分・敗者の王冠・分離の国庫の分与・崩壊の講和の届き・力による属国の受け入れ）の Assert は残す。
+  - 書き換えは試験の中の旗の代入・Theory の InlineData の旗 0 の行・旧の道を前提にする行のみ。機構の向き・大きさの Assert は書き換えない。件数は実装後に記録へ列挙する（予言：Theory の旗 0 の行の削除が数件・Fact の前提の削除が数件）。
+  - RetiredNameRosterTests：名簿 DeletedFk1699 を 1 つ足す（CollapsePeaceOneShare|ImposeCrownFromLoser|SecessionTreasuryByMoney|CollapseReachPushShare＝4 名・VassalAcceptByForce は足さない）。Allowed の追加行は 0。
+  - 突然変異（使い捨ての木 D:/PoB_work/c206fk_work・更新時刻をそろえる・名指した試験だけを --filter）：μ1 名を 1 つ SimCore へ書き戻す（RetiredNameRosterTests で赤）。μ2 移した番人の主張の行を壊す。μ3 今の道を旗ごとに 1 本壊す（Diplomacy.cs の届きを旧の式へ・MultiNationSim.cs の分与を人口の比へ・属国の受け入れを常に真へ・押し付けの王冠を現在の王冠へ・崩壊の講和の取り分）。全て赤を期待。
+  - ソースを走査する番人（㉘）：WriterRatchetTests の宣言の表・route_anchors.tsv の鍵の行に触れる行の移動は無い想定（コメントと旗の分岐だけ）。.cost の行の名は変わらない＝--cost-allow は無し・推定 0 秒の差。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：素の 5 種・計器つき 10 種が m1696 と名乗り行を除いて全行一致。宣言：--tests-delta は実装後の記録に書く（試験の件数は変えない予定＝Theory の行を消すと変わる場合は記録に数を書く）。計器の表：InstrumentsSecTreas の旗の値の列は定数 1 を書く＝字は変わらない。[CallerLineNumber] の鍵のずれ：Diplomacy.cs（cpOn・ImposeCrown・Reach の行数の減少で、後ろの鍵が最大数行ずれる）・MultiNationSim.cs・InstrumentsWexit.cs。腕 Z は既知の揺れとして扱う。gt が Diplomacy.cs:1373 付近を触る＝fk の削除は :2320 以降なので gt の行の位置は変わらないが、合流の後の行は gt の追加分だけ後ろへずれる。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しない旗は調整せず束から外して報告する。
+台帳の錨：名が錨の行から消える錨（ImposeCrownFromLoser の S17-P09・SecessionTreasuryByMoney の S27-P04・CollapsePeaceOneShare・CollapseReachPushShare を錨に持つ行）だけを取り直す（ledger_gate.py）。
