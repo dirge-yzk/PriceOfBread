@@ -192,14 +192,14 @@ public class CollapseLoserFullWearyTests
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!;
         LowCut(uk); LowCut(es);
         uk.WarExhaustion = 0.7; es.WarExhaustion = 0.8; fr.WarExhaustion = 0.2;
-        var w1 = new War { A = fr, B = uk, PushA = 3 * Big, PushB = 2 * Big };   // 先に処理される：英が負け手
+        var w1 = new War { A = fr, B = uk, PushA = 3 * Big, PushB = 2 * Big };   // 先に処理される（添字が大きい）：英が負け手
         var w2 = new War { A = uk, B = es, PushA = 2 * Big, PushB = 2 * Big };   // 英と西の両方が崩壊の線を越える：負け手は厭戦の高い方
-        sim.Diplomacy.Wars.Add(w1); sim.Diplomacy.Wars.Add(w2);
+        sim.Diplomacy.Wars.Add(w2); sim.Diplomacy.Wars.Add(w1);   // 歩は添字の降順＝w1（添字 1）が先に終わり、w2（添字 0）が後から判定される
         int e0 = sim.Diplomacy.EndedWars.Count;
         Step(sim);
         Assert.Empty(sim.Diplomacy.Wars);                          // 前提：2 本とも同じ月に終わった
         Assert.Equal(e0 + 2, sim.Diplomacy.EndedWars.Count);
-        Assert.True(w1.Score > 0, $"前提が崩れた：1 本目の負け手が英でない（{w1.Score:G6}）");
+        Assert.True(w1.Score > 0, $"前提が崩れた：先に終わる戦争の負け手が英でないの負け手が英でない（{w1.Score:G6}）");
         Assert.True(es.WarExhaustion >= 0.99, $"前提：西も崩壊の負け手として満額（{es.WarExhaustion:G6}）");
         Assert.True(w2.Score > 0, $"2 本目の負け手が西でない＝置く前の英の厭戦 0.7 でなく置いた後の 1.0 を読んだ（{w2.Score:G6}）");
     }
