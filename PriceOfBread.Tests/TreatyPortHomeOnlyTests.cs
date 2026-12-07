@@ -4,8 +4,8 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1138) c111tp 旗 TreatyPortHomeOnly の機構の番人（事前登録 measurements/m1138_20261114_prereg_tp.txt §4）。
-/// 旗 1＝条約港の読み手（<c>Politics.ForeignPortShare</c>・<c>TreatyPortInForce</c>）が植民地格の港を数えない。Core と Integrated の港は数える。
+/// <summary>(1138) c111tp 条約港の本国だけ数える規則の機構の番人（旗 TreatyPortHomeOnly は (1702) で焼き込み済み）（事前登録 measurements/m1138_20261114_prereg_tp.txt §4）。
+/// 条約港の読み手（<c>Politics.ForeignPortShare</c>・<c>TreatyPortInForce</c>）が植民地格の港を数えない。Core と Integrated の港は数える。
 /// 盤面は Concert の英（開幕に外国の取り分は無い＝前提で確かめる）に合成の取り分を置く。期待は試験の中で港の人口から組む。</summary>
 public class TreatyPortHomeOnlyTests
 {
@@ -18,25 +18,20 @@ public class TreatyPortHomeOnlyTests
     }
 
     [Fact]
-    public void 植民地格の港だけの持分では旗1で条約港が立たず関税も目減りしない()
+    public void 植民地格の港だけの持分ではで条約港が立たず関税も目減りしない()
     {
         var w = Britain();
         var col = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
         Politics.AddForeignShare(col, "テスト国", 0.5);
-        w.Coef.TreatyPortHomeOnly = 0;   // 同じ盤面の対照（旧の規則）
-        Assert.True(w.UnequalTreatyInForce);
-        Assert.True(Politics.ForeignPortShare(w) > 0);
-        w.Coef.TreatyPortHomeOnly = 1;
         Assert.False(w.UnequalTreatyInForce);
         Assert.Equal(0.0, Politics.ForeignPortShare(w), 15);
         Assert.Equal(1.0, InternationalMarket.TreatyPortTariffScale(w), 15);
     }
 
     [Fact]
-    public void 本国格と統合の港の持分なら旗1でも条約港が立つ()
+    public void 本国格と統合の港の持分ならでも条約港が立つ()
     {
         var w = Britain();
-        w.Coef.TreatyPortHomeOnly = 1;
         var core = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Core && r.SumPopulation() > 0);
         Politics.AddForeignShare(core, "テスト国", 0.5);
         Assert.True(w.UnequalTreatyInForce);
@@ -49,10 +44,9 @@ public class TreatyPortHomeOnlyTests
     }
 
     [Fact]
-    public void 旗1の関税の倍率は本国格と統合の港だけの人口加重()
+    public void 関税の倍率は本国格と統合の港だけの人口加重()
     {
         var w = Britain();
-        w.Coef.TreatyPortHomeOnly = 1;
         var core = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Core && r.SumPopulation() > 0);
         var cols = w.Regions.Where(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0).ToList();
         Assert.True(cols.Count >= 2, "前提：英は人の居る植民地格の港を 2 つ以上持つ");
@@ -65,7 +59,7 @@ public class TreatyPortHomeOnlyTests
         double want = 0.5 * (core.SumPopulation() + integ.SumPopulation()) / homePop;
         Assert.Equal(want, Politics.ForeignPortShare(w), 12);
         Assert.Equal(1.0 - want, InternationalMarket.TreatyPortTariffScale(w), 12);
-        w.Coef.TreatyPortHomeOnly = 0;   // 同じ盤面の対照：旧の規則は植民地格の港も数える＝値が違う
-        Assert.NotEqual(want, Politics.ForeignPortShare(w), 12);
+        double allPop = w.Regions.Where(r => r.IsPort && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
+        Assert.NotEqual(want, 0.5 * (core.SumPopulation() + integ.SumPopulation() + col.SumPopulation()) / allPop, 12);   // 対照：全ての港を数える式なら値が違う（盤面が植民地格の港の取り分を区別している）
     }
 }

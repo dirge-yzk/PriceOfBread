@@ -107,7 +107,6 @@ public sealed partial class Coefficients
     public double OpeningColonyDominanceFull = 1.0;  // 接収（Diplomacy.AcquireColony）は常に 0
     public double ReturnedDominanceFull = 1.0;   // (1689) c204sl 旗：1＝内戦の鎮定（親の勝ち・平和的な復帰でない）で返った州の支配度を 1.0 に置く（独立の確定と同じ・MultiNationSim.DissolveNation）・0＝旧（分離の時の値を持ち越す）
     public double ForeignRuleFromTreaty = 0.5;   // RuleRelaxSpeed で目標へ寄せる
-    public double TreatyPortHomeOnly = 1;        // (1138) c111tp 2026-11-14 点火：1＝条約港の読み手（ForeignPortShare・TreatyPortInForce）が植民地格の港を数えない・0＝旧（全ての港）
 
     public double NoblePrivilegeWeight = 2.0;   // 特権身分の加算（伝統に＋これ・反動に＋これ/2）＝旧分岐の伝統4/反動2と地代依存度2×1+0.5 の差を埋める尺度（旧と同等の合計から出発）
 
