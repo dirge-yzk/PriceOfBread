@@ -155,3 +155,10 @@
 - 低 3（計算量・決まり⑦）：門の条件を `c.UnificationWarOutlook > 0 || Instruments.On && Instruments.WantsUnifWar` にした（Instruments.WantsUnifWar＝Tg.Cede && Wants("unifwar_s")・読むだけ）。旗 1 の道と、unifwar_s を選んだ計器の腕の道は変わらない。旗 0 で計器を開き unifwar_s を選んでいない腕だけ、勝ち目を求めなくなる（求めても世界は変わらない＝ProjectionBypass・反証役の読み）。腕 Z の宣言 [16] は変わらない。[CallerLineNumber]：Formations.cs と InstrumentsUnif.cs に鍵つきの呼びは無い（grep 0）＝ずれ 0。
 - 突然変異 m0〜m5 は前の木（32090a6a0）で回した。この追記の変更は m0〜m5 の置き換えの場所（勝ち目の比べ・投射の門・理由の case・プレイヤーの道・表を通さない仕組み）に触れない＝回し直さない。
 - この追記のコミットの木で⑤のフルスイートを 1 回回す（予言：Category!=FullLength 3656 本・FullLength 7 本）。
+
+[20] 追記（2026-12-07・⑤のフルスイートの後・試験の赤の区分＝㉜ の〈周りの壊れ〉）
+- ⑤のフルスイート（木 c14219b6c・D:/PoB_work/c202uw_work/suite/suite.txt）：3656 本のうち赤 1・スキップ 2（既知）・FullLength 7 本 緑・savetest と leakhunt OK。
+- 赤：OnDoubleReadScanTests.InstrumentsOnを2回以上読む関数は表の物だけで_読みは増えない＝〈新しい二重読み Formations.cs::UnificationWarBlock#0 読み2〉。前半の 32090a6a0 から（門の条件と計器の呼びの 2 か所で Instruments.On を読む）。[15] の㉘の点検でこの番人を読み落とした。
+- 区分：ソースを走査する番人の赤＝旧の規則を固定する番人ではなく、この線の書き方の壊れ（並列の試験で On が途中で変わると確保と使用がずれる型＝(913)(921)）。許可表に行を足して緑にしない（番人の母集合も Assert も変えない）。
+- 直し：UnificationWarBlock の中で Instruments.On を 1 回だけ読み、局所の値 ins を 2 か所で使う（行は足さない＝[CallerLineNumber] のずれ 0）。挙動は変わらない（On を同じ評価の中で 2 度読むか 1 度読むかだけ）。
+- SimCore が変わるので、㉜ の改めのとおりフルスイートを回し直す。

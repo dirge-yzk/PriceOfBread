@@ -403,13 +403,13 @@ public static class Formations
               : d.HasAlliance(p, t) ? UnificationBlock.Allied
               : (c.WarExitFromCapacity > 0 ? p.Nation is { } pcw && pcw.InCivilWar : p.WarExhaustion > c.WarWearyThreshold) ? UnificationBlock.Weary
               : UnificationBlock.None;
-        double win = double.NaN; int worth = -1;   // 計器へ渡す値（求めなかった評価は NaN と -1）
-        if (b == UnificationBlock.None && (c.UnificationWarOutlook > 0 || Instruments.On && Instruments.WantsUnifWar))
+        double win = double.NaN; int worth = -1; bool ins = Instruments.On;   // 計器へ渡す値（求めなかった評価は NaN と -1）・計器の門は 1 回だけ読む（OnDoubleReadScanTests）
+        if (b == UnificationBlock.None && (c.UnificationWarOutlook > 0 || ins && Instruments.WantsUnifWar))
         {
             using (new Diplomacy.ProjectionBypass(d)) { win = d.WarOutlook(p, t, c).WinShare; worth = d.WorthFighting(p, t, c) ? 1 : 0; }
             if (c.UnificationWarOutlook > 0 && !(win > 0.5 && worth == 1)) b = UnificationBlock.Hopeless;   // NaN の勝ち目は勝ち目なし
         }
-        if (Instruments.On) Instruments.UnifWarEval(d, c, p, t, targets, (int)b, win, worth);   // 計器（読むだけ）
+        if (ins) Instruments.UnifWarEval(d, c, p, t, targets, (int)b, win, worth);   // 計器（読むだけ）
         return b;
     }
 
