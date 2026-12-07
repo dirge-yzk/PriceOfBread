@@ -1,0 +1,1 @@
+args INS=D:/PoB_work/m1692d_work/out_m1692m_10/ins CARD=D:/PoB_work/wt_m1692/measurements/b10_20261207_m1692_ins BCARD=b10_20261207_m1688_ins BASE=D:/PoB_work/keep_1688/base_ins TAG=m1692 OUT=D:/PoB_work/m1692_work/readM SB=1 K=E:/PoB_work/keep_1688 NGB=ng1688_20261207:m1688 2026-12-07 19:16:24
