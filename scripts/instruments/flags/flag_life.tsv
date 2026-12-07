@@ -55,7 +55,6 @@ ConsSteel	1	重み	-	-	-
 BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
 RailByRegion	1	旗	105	107	5810e9aa7 (1097)
 RailLayTerrain	1	器	-	-	-
-RailNeedByOutput	1	旗	111	113	5e432585b (1137)
 ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 SilverRushEnabled	0	器	-	-	-
 MineralCostFollowsGrade	0	器	-	-	-

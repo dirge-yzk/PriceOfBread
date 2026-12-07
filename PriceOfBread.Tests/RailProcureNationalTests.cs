@@ -17,7 +17,7 @@ public class RailProcureNationalTests
         foreach (var n in sim.Nations)
         {
             var c = n.World.Coef;
-            c.RailByRegion = 1; c.RailNeedByOutput = 1;
+            c.RailByRegion = 1;
             n.World.Discovered[Discovery.LocomotiveRow] = true;
             if (n.World.WorldDiscovered is { } wd) wd[Discovery.LocomotiveRow] = true;   // (1457) 世界の和（四半期の終わりに配られた配列）にも置く＝本番の不変条件（和は自国の発見を含む）へ盤面を揃える
         }
