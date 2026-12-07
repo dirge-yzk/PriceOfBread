@@ -1,0 +1,144 @@
+(1681) 線 c202uw 事前登録（挙動・A060 の B・3 回の規則の 1 回目）
+枝 c202uw（1b1e5ec00 から）・worktree D:/PoB_work/wt_c202uw・作業フォルダ D:/PoB_work/c202uw_work・書いた担当 Claude Opus 5.5・2026-12-07
+この線は前半（形の①〜④と⑤の旗の既定を 1 にするコミットまで）。フルスイートは後半の担当が腕の前の反証役の指摘を直した後に回す。
+
+[0] 頭
+- 形は〈入口〉（統一の宣戦の門＝開戦の入口）。〈尾〉ではない。
+- 出発：台帳 A060（作者 2026-12-07「戦争数7316は、史実の10倍以上ではないですか？」）。推奨〈停戦は置かず、再戦の根を直す〉は〈AI の推奨・確認待ち〉。
+- 材料：D:/PoB_work/api_work/out_r17/findings.md §5 (d)・§6・§7 の候補 B（2bf1afb28・種 1 だけ）。読みの数＝再戦 182 群のうち統一の宣戦が入口 177（負け手が攻める 81・攻められる 96）・統一の宣戦のうち攻め手の Military が相手より小さい物 32.5%。
+- 3 回の規則：この形（統一の宣戦の門に勝ち目の判定）の 1 回目。前の形は無い＝(ii)〈前の形との違い〉は該当なし。
+- (1675) fb が UnificationWarWeary を焼き込んだ＝今の門は 1b1e5ec00 の Formations.cs:396〜:404（標的・交戦中・同盟・攻め手の厭戦〔WarExitFromCapacity 0 の既定〕）。
+
+[1] 選んだ形（§0 頭の読み 1）
+- (a) を選ぶ〈推奨・ORDER〉：UnificationWarBlock に値 Hopeless を足し、WinShare＞0.5 かつ WorthFighting を同じ式で読む。AI（TryUnificationWars）とプレイヤー（World.CanUnificationWar・DeclareUnificationWarOn）が同じ口を通る。
+- (b)（WorthFighting だけを門にし WinShare を AI の選びに置く）を採らない理由：プレイヤーに勝ち目の門が掛からず AI だけが勝ち目を読む＝等価の原則（AI とプレイヤーは同じ機構）から外れる。緊張の道の :1752 も AI の側の判定で、プレイヤーには緊張の道の WinShare の門が無いが、統一の宣戦は 1 つの口を両者が通るので (a) が素直。
+- 形（コード）：
+  - Formations.cs：enum UnificationBlock に Hopeless を末に足す。今の 4 つの判定の後で、結果が None の時だけ（かつ旗 1 か計器が開いている時）WarOutlook(p,t,c).WinShare と WorthFighting(p,t,c) を ProjectionBypass の中で求め、旗 1 で !(win>0.5 && worth) なら Hopeless。
+  - Diplomacy.cs：WorthFighting を private→internal（行は増えない）。:1752 は変えない（共有の小関数にしない＝下の [3]）。
+  - World.cs：switch の Weary の行の同じ行に `Formations.UnificationBlock.Hopeless => "勝ち目なし",` を足す（行を足さない）。
+  - Coefficients.p04_trade.cs：WarWearyThreshold の下に旗 `UnificationWarOutlook`（②で既定 0・⑤で既定 1）。
+  - 計器 unifwar_s の末に 5 列（winShare・worth・milA・milT・outCode）。
+  - TryUnificationWars は変えない（門の値が None の時だけ宣戦・弱い順のループのまま）。
+- 新しい係数・倍率・状態・上限は 0（旗 1 本だけ）。停戦・クールダウン・期限・標的の厭戦で塞ぐ形は置かない。閾値 0.5 は緊張の道の :1752 と同じ字（新しい係数にしない）。
+
+[2] 副作用の読み（§0 頭の読み 2・(1653) の教訓①）
+- WarOutlook → FrontPush（LandPower・Projection・LandBattleHappens・AirCtl）・WorthFighting → Projection。
+- Projection は外交の歩（Diplomacy.Step :824 の ProjectionStep）の中では国の組ごとの表 _projStep を最初の読みで埋めて使い回す＝門が歩の中で先に呼ぶと、後の読み手（TriggerWars・WarGateOpen ほか）が門の時点の値を読む＝評価の順の変化になる。
+  → 門は ProjectionBypass（表を埋めない・読まない）の中で求める。旗 1 でも他の読み手の値は変わらない（試験 U7 で押さえる）。歩の外（プレイヤーの画面）は元から表が無い＝AI とプレイヤーが同じ式で毎回求め直す。
+- その他：LandPower・NavalPower・SeaControl・AirCtl は欄から求める読むだけの計算。LandingGate・IsSeaCrossing・TargetPoint・ChokeOpenFor は読むだけ。SeaGraph の RouteBasinCache は座標の純関数の記憶（値は呼ぶ順に依らない）。記憶への書き込み・乱数は無い。
+- 旗 0 で計器が開いている時もエンジンが ProjectionBypass の中で勝ち目を求めて計器へ渡す＝世界は変わらない（計器の開閉で世界が変わらない）。計器を閉じた旗 0 の道は 1 つも呼ばない。
+
+[3] 閾値と共有（§0 頭の読み 3）
+- 閾値は 0.5（:1752 と同じ）。新しい係数は足さない。
+- :1752 と共有の小関数にしない。理由：門は計器へ win と worth を別々に渡す・ProjectionBypass の中で求める（:1752 は歩の表を通す）＝共有すると :1752 の評価の順か表の埋まり方が変わる。:1752 は 1 字も変えない（旗 0・旗 1 とも :1752 の結果は同じ＝試験は要らない）。式の写しは 1 行（`win > 0.5 && worth == 1`）。
+- 評価の順：:1752 は WinShare が 0.5 以下なら WorthFighting を呼ばない（短絡）。門は両方を求める（どちらも ProjectionBypass の中の純関数＝判定は同じ）。
+
+[4] 弱い順のループ（§0 頭の読み 4）
+- TryUnificationWars は Military の弱い順に標的を回し、門が None で DeclareWar が通った最初の 1 つで break。Hopeless の標的は飛ばして次へ進む＝勝ち目の無い最弱の標的を飛ばして強い標的へ宣戦する道は残る（WinShare は LandPower＝Military×(1−NavalShare)×ArmySkillMul と Projection の比＝Military に単調でない）。
+- 盤面の試験 U6 で押さえる：最弱（Military 4）の標的の陸の熟練を 100 倍にして Hopeless・次の標的（Military 5）は None→そちらへ宣戦。
+- 接触の無い標的（LandBattleHappens が両向きとも偽）は WarOutlook が 0.5＝0.5＞0.5 は偽＝Hopeless（緊張の道と同じ）。
+- 今の盤面（独の 6 邦・種 7・既定の兵）の値＝measurements/m1681_20261207/board_winshare_seed7.tsv（旗 0 の木で一時の探りの試験が書いた・探りの試験は消した）：ライン諸邦→プロイセン 0.365（Hopeless）・→ザクセン 0.664・→ハノーファー 0.805・→バイエルン 0.751・→ヴュルテンベルク 0.859。WorthFighting は全て真（隣り合う邦）。
+
+[5] 旗
+- UnificationWarOutlook（Coefficients.p04_trade.cs の WarWearyThreshold の下）。②で既定 0（DormantZeroFields に載せる・flag_life.tsv に〈0 器 - -〉）・⑤で既定 1（DormantZeroFields から外し注で残す・flag_life.tsv を〈1 旗 202 204〉）。旗 0 の道は焼き込みの回まで残す。
+- 外からの書き換えは POB_COEF の名で通る（double の欄）。
+
+[6] 計器と行の鍵（§0 頭の読み 6）
+- unifwar_s の末に 5 列：winShare（エンジンが求めた WinShare・求めなかった評価は NaN）・worth（WorthFighting 1/0・求めなかった評価は -1）・milA・milT（計器が自分で読む Power.Military）・outCode（計器が newCode に勝ち目を重ねた物＝newCode が 0 で win＞0.5 かつ worth 1 なら 0・そうでなければ 5・求めなかった評価は -1）。旗 1 では engineCode＝outCode、旗 0 では engineCode＝newCode のまま＝旧と新を同じ盤面で並べる。
+- 計器は WarOutlook と Projection を呼ばない（タスクの指定：エンジンが求めた値を引数で受ける）。
+- [CallerLineNumber] のずれ：0。Formations.cs の :405 より後に鍵つきの呼び（Transfer・Blend・SetDependency・RemoveDependency・GiveGold・TakeGold・PaySales・Procure）は無い（grep）。World.cs は行を足さない（同じ行に case）＝:2020 の Transfer の鍵は動かない。Diplomacy.cs は可視性の 1 語だけ（行数 3394 のまま）。Coefficients は鍵を持たない。
+
+[7] 周辺の点検（読むだけ・記録）
+- 宗主の参戦（Diplomacy.cs:1548 DefendDependent）は宗主の厭戦と Projection だけを読み、勝ち目を読まない＝勝ち目のある統一の宣戦に宗主が参戦する道は残る（この線は触れない・R17 の参戦の連鎖の席）。
+- 同盟の参戦（AddBelligerent の ally）も同じく触れない。
+- 崩壊の講和の節（:2401〜:2427・波203 の C の場所）は触れない。
+
+[8] 予言した赤・見た赤のまま合流へ出さない（(i)）
+- 旗 1 の木で、統一の門を読む試験の束（FullyQualifiedName~Unification|Nationalism|WarExitFromCapacityTests|Formation・66 本）を一時に旗 1 にして回した（旗 0 の木の作業ツリーで既定だけ 1 にした・結果 D:/PoB_work/c202uw_work/t2.log）：赤 2 本。
+  - NationalismUnificationTests.TL1（:259）：t0[0] がプロイセン（勝ち目 0.365）＝前提の Assert〈閾値の下の厭戦 0.4 のプレイヤーは宣戦できる〉が Hopeless で赤。
+  - UnificationWarGateTests.T2（:74）：残りの標的の行（理由 ""）にプロイセンが入る＝Hopeless で赤。
+  どちらも ★(826) ② の型（前提の盤面が新しい門を通らない）＝⑤のコミットで盤面に兵を置く（WarBoard と Board で、標的の Military を攻め手の 1/10 以下へ下げる 1 行）。Assert の文・閾値・母集合は変えない。書き換えは verdict に〈ファイル:行・区分・前と後〉で列挙。
+- WarExitFromCapacityTests.UnifBlock（仏→英・:225〜:243）は旗 1 でも緑（盤面を変えない）。
+- この 2 本の他に、フルスイートで統一の宣戦の軌道に依る試験（自走の軌道・史実の桁）が赤になり得る＝後半の担当がフルスイートで見る。史実の桁を固定した試験の赤は止める線ではない（記録）。
+- ㉜：旧の規則そのもの（統一の宣戦の門は標的・交戦・同盟・厭戦だけを読む）を固定する番人の grep（UnificationWarBlock・TryUnificationWars・CanUnificationWar・DeclareUnificationWarOn を読む試験）＝WarExitFromCapacityTests・UnificationWarGateTests・UnificationAiNoWaitTests・UnificationSkipFormedTests・NationalismUnificationTests の 5 ファイル。うち旧の規則を固定して赤になるのは上の 2 本（前提の盤面）。旧の規則の門の値の集合を数える番人（enum の値の数など）は無い。
+
+[9] 門（単体の機構の試験・盤面は試験の中で置く・旗は試験が c と自国の Coef の両方に明示）
+新しい試験 PriceOfBread.Tests/UnificationWarOutlookTests.cs（9 本＝Fact 7・Theory 2 行）
+- U1 ①：勝ち目の無い攻め手（ライン諸邦 Military 1・標的 100・陸で接する）は全ての標的で Hopeless・AI は宣戦しない。
+- U2 ②：勝ち目のある攻め手（100 対 1）は None・最も弱い標的へ宣戦する。
+- U3 ③：同じ盤面でプレイヤー（IsPlayer）の CanUnificationWar が false・理由〈勝ち目なし〉・DeclareUnificationWarOn も false。対照：勝ち目のある盤面で true・理由 ""。
+- U4 ④：旗 0 では U1 の盤面が None で宣戦する（今の門）＝U1 の Assert は旗 0 で赤。
+- U5：兵で勝っても DefendProjectionMin を 1e9（投射が両向きとも門の下）にすると Hopeless（WinShare は 0.5 超のまま）。
+- U6：弱い順のループで勝ち目の無い最弱の標的を飛ばし、勝ち目のある次の標的へ宣戦する。
+- U7：門は外交の歩の Projection の表を埋めない（ProjectionBypass）・対照で歩の中の読みは表を埋める。
+- UI（計器・旗 0 と 1）：unifwar_s の末の列＝勝ち目 ＜0.5・worth 1・milA 1・milT 100・outCode 5・engineCode は旗 1 で 5・旗 0 で 0（旧と新を同じ盤面で並べる）・対照の行 ≧1。
+- 期待値の出所は盤面に置いた兵の大小と手で書いた理由の字＝エンジンの WarOutlook の値を写さない（同語反復にしない）。
+
+突然変異（使い捨ての木＝D:/PoB_work/c202uw_work/mut〔git worktree・②のコミット〕・台本 scripts/instruments/c202uw/run_mut.sh・mutants.py・出力 measurements/m1681_20261207/mut_*.txt）。予言（㉚・腕の前）：
+| μ | 変え方 | 赤になると予言した門 | 緑のままと予言 |
+| base | 置き換えなし | なし | 全て |
+| m0 | 勝ち目の判定の行を外す（何もしない実装＝旗 0 と同じ） | U1・U3・U5・U6・UI(1.0) | U2・U4・U7・UI(0.0) |
+| m1 | WinShare の比べを外す（μ1） | U1・U3・U6・UI(1.0) | U5（投射の門は効く）ほか |
+| m2 | WorthFighting を外す（μ2） | U5 | 他 |
+| m3 | World.cs の case を外す（μ3） | U3 | 他 |
+| m4 | プレイヤーの道だけ判定を飛ばす（μ4） | U3 | 他 |
+| m5 | ProjectionBypass を外す | U7 | 他 |
+- 旗 0 で門が落ちることの確かめ：m0 と U4（旗 0 の盤面で U1 の Assert が成り立たない）。門は世界の数でなく単体の試験＝〈基線と N1 の組〉で門を当てる型ではない（(iv) の下の記録）。
+
+[10] 予言（記録だけ・合流の M と S11 で warcount.py が出す・採否に使わない）
+基線の数（紙の台本 scripts/instruments/c202uw/warcount.py を今の生に掛けた出力）：
+- M（D:/PoB_work/keep_1680/base_ins・種 1〜10）＝measurements/m1681_20261207/warcount_base1680_M.txt
+  W1 戦争の行 14,979（1 世界 1,497.9）・W2 main 1,838・declare 3,884・W3 伊と独の小国どうし 3,633・W4a 再戦（定義 A）崩壊の講和 4,329 のうち 2,811（0.649）・負け手が A 1,217・W4b 再戦（定義 B）崩壊で終わった戦争 9,415 のうち同じ組で 12 か月以内 2,553（0.271）・崩壊した側が攻め手 260・U engineCode 0＝3,900。
+- S11（E:/PoB_work/keep_1680/a11・種 11〜20）＝measurements/m1681_20261207/warcount_base1680_S11.txt
+  W1 11,669・W2 main 1,625・declare 2,746・W3 2,479・W4a 表なし（cpeace_s は 107 表の外）・W4b 6,967 のうち 1,573（0.226）・攻め手 192・U engineCode 0＝2,764。
+- ヌル腕 n1（E:/PoB_work/keep_1680/n1・m1487 の軌道）＝measurements/m1681_20261207/warcount_n1.txt（W1 7,757・declare 904・W3 907）。記録だけ。
+予言（向きと幅・どれも記録）：
+- P1 統一の宣戦（W2 declare）：M 3,884 → 1,500〜3,600・S11 2,746 → 1,000〜2,600（下がる）。
+- P2 戦争の行（W1）：M 14,979 → 9,000〜14,500（同盟・宗主の参戦の連鎖が統一の宣戦に乗るので declare の減りの 2〜3 倍が減る）。
+- P3 伊と独の小国どうしの行（W3）：M 3,633 → 1,500〜3,300。
+- P4 攻め手の Military が相手より小さい統一の宣戦の割合（新しい列で読む）：今の門を通る評価（newCode 0 の行・旧の規則の同じ盤面）で 0.20〜0.45（R17 の 32.5%）・宣戦した評価（engineCode 0）で旧の値より下（0.00〜0.25）。0 にならない（WinShare は Military でなく陸軍力と投射の比）。
+- P5 負け手が攻める再戦（W4b の攻め手・W4a の負け手が A）：M 260・1,217 から下がる。
+- P6 国の数と建ち直し（natcount.py・rebirth.py）・止める線：記録。
+狙いの観測量（機構が狙いどおり働いたか＝合流で読む・記録）：腕の unifwar_s で engineCode 0 の行の winShare が全て 0.5 超・worth 1（旗 1 の定義で必ず成り立つ＝計器の一致の確かめ）・engineCode 5 の行が 1 本以上・engineCode＝outCode の行の割合 1。
+
+[11] 式の端と単位（(iii)）
+- WinShare は 0〜1 の比。分母 0（両国の押しが 0＝接触なし・陸軍 0 同士）は 0.5 → Hopeless（＞0.5 が偽）。
+- 攻め手の陸軍 0 → 0 → Hopeless。標的の陸軍 0 で接触あり → 1 → 勝ち目あり。
+- NaN（Military か Projection が NaN）→ 比べは偽 → Hopeless（宣戦しない側へ倒す）。
+- 負：Military は負にならない前提（負なら比は 0〜1 の外になり得るが、判定は〈0.5 超〉だけ）。
+- WorthFighting は投射の両向きが DefendProjectionMin の下なら偽・両国が経済を持つなら真・片方が抽象の標的なら植民地の有無。
+
+[12] 基線の生で狙いの量が届く上界（(iv)）
+- 狙いの量＝勝ち目の無い統一の宣戦の数。基線の生には勝ち目の列が無い（unifwar_s は 14 列）＝今の生からは上界を数えられない。R17 の種 1（2bf1afb28）で攻め手の Military が小さい統一の宣戦 32.5%＝上界の目安。
+- 効きが無くても門が赤になるか：門は単体の試験だけ＝何もしない実装（m0）で U1・U3・U5・U6・UI(1.0) が赤（[9] の表）。世界の数（[10]）は門にしない＝〈基線と N1 の組〉で門を当てる型は置かない（1 組・1 点の記録として W1〜W4 を N1 にも掛けた）。
+
+[13] 止める線（この回の形をそのまま写す・結果を見る前）
+- 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- NG・国力・史実度・戦争の数は記録。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・m808/gdp_zero10.py）は記録の段の先頭。
+- 外した物差し（補給崩壊の倍化・exact・near・NG の正味・10pt）は門にしない。符号だけの門は置かない。
+
+[14] 計算量
+- 旗 1 で増えるのは、今の門を通った評価ごとの WarOutlook 1 回と WorthFighting 1 回（ProjectionCore が 4 回・歩の表を通さない）。基線の M で今の門を通る評価は 3,900／10 世界・旗 1 では勝ち目の無い標的に毎四半期当たり直すので数倍＝1 世界あたり 1,000〜5,000 回の評価×ProjectionCore 4 回。
+- 割り当て：推定 +0.5 秒以下（上限・m1680 の M 218.2 秒・余り約 30.3 秒の内）。2 秒以下＝1 本の腕で門にしない・合流の木の累計で読む（★(694)）。
+- 計器つき（INS=1）で旗 0 の時も同じ回数を求める（計器の腕だけ）。
+
+[15] ソースを走査する番人の点検（㉘）と件数の予言（㉑）
+- `new MoneyStock(`：SimCore で 62＝基線 62（変わらない）。
+- route_anchors.tsv（scripts/instruments/flow262/）：鍵は呼びの字＝この線の行は無い・書き足さない。
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：触れない。
+- WriterRatchetTests の宣言の表：Formations.cs・InstrumentsUnif.cs の行は無い（grep 0）＝変わる件数 0。
+- DormantIdentityTests：②で DormantZeroFields に 1 行（UnificationWarOutlook）・⑤で外して注で残す。読み手のない係数の番人＝UnificationWarOutlook は SimCore で 3 回（宣言・門 2 か所）＝通る。
+- FlagLifeTableTests：flag_life.tsv に 1 行（②〈0 器 - -〉・⑤〈1 旗 202 204〉）。
+- 足す試験 9 本（--tests-delta 9）＝3647 → 3656（Category!=FullLength）。
+
+[16] 合流の腕 Z に渡す宣言（この線は挙動＝腕 Z の木には入らない。旗 0 で恒等を読むなら）
+- --grown-ok unifwar_s（計器つきの旗 0 で末に 5 列＝行の数は同じ・頭の 14 列は同じ）
+- --added-tables なし・--cost-allow なし（.cost の行の名を変えない）・--tests-delta 9
+- 旗 0 の計器を閉じた道は 1 つも呼ばない＝計器なしの成績表は全行一致を予言。計器つきは unifwar_s の列だけが違う（他の表は ProjectionBypass で一致）。
+
+[17] 重なり（㉞）
+- fk の持ち物と重なるファイル：Coefficients.p04_trade.cs（fk は :79・:107・:155・この線は :126 の下に 1 行）・World.cs（fk は :1183 だけ・この線は :1880 の 1 行）・DormantIdentityTests.cs・WriterRatchetTests（触れない）・flag_life.tsv（fk は 8 本の行・この線は末に 1 行）。行は重ならない。
+- tv の持ち物（Runner・PlayText・PlayTextTests ほか）とは重ならない。App・Display・Runner・EventRecord.cs は 0 行。
+
+[18] 回し方（合流の読み手の末の行）
+- python -X utf8 -I $S/c202uw/warcount.py "$BASE" "$INS" $SB > "$OUT/warcount.txt"（read_m1680.sh の末の paper_cd.py の 2 行と置き換える）。

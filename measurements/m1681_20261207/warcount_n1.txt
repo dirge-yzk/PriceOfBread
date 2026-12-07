@@ -1,0 +1,9 @@
+# warcount base=E:/PoB_work/keep_1680/n1 arm=- seeds=1-10
+[基線] 種 10 本
+  W1 戦争の行 7757（1 世界あたり 775.7）・内戦の行 28・国家間 7729
+  W2 開戦の札 main 1661・declare 904・全ての札 {'ally': 2815, 'civil': 27, 'declare': 904, 'main': 1661, 'mediation': 306, 'secession': 1, 'subjugate': 376, 'suzerain': 1667}
+  W3 伊と独の小国どうしの行 907（全体の 0.1169）
+  W4a 再戦（定義 A）cpeace_s が無い（S11 の 107 表の外）
+  W4b 再戦（定義 B）崩壊で終わった戦争 3868・同じ組で 12 か月以内 421（0.1088）・崩壊した側が攻め手 37
+  U 統一の宣戦の評価 engineCode {'0': 911, '2': 2154, '3': 1845, '4': 15610}・宣戦した評価（engineCode 0）911
+  U 攻め手の Military＜標的：列なし（milA・milT は (1681) の計器の列）
