@@ -31,7 +31,7 @@ public class RailPairedBuyTests
         var sim = new MultiNationSim([WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.StepQuarter();
         var w = sim.Nations[0].World; var c = w.Coef;
-        c.RailByRegion = 1; c.ShipFuelRate = 0;
+        c.ShipFuelRate = 0;
         w.ShipCapacity = 1e18;
         Assert.NotNull(w.WorldDiscovered);
         Assert.False(ReferenceEquals(w.WorldDiscovered, w.Discovered), "前提：世界の和が自国の発見と同じ配列");

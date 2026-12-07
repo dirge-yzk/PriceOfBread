@@ -895,8 +895,7 @@ public sealed class World
     // 法が本位を捨てると MintReserveSellRatePerMonth/月で市場へ売られる   ＝**買い手の消滅と投げ売りが同時に起きる**（独1871年型）。〔履歴 World.cs#171〕
     public double SilverReserveQty { get; internal set; }
     public double GoldReserveQty { get; internal set; }
-    private double _railCapacity;
-    public double RailCapacity { get => Coef.RailByRegion > 0 ? Transport.RailTrackSum(this) : _railCapacity; internal set => _railCapacity = value; }   // 鉄道輸送容量（内陸→港）。〔履歴 World.cs#172〕
+    public double RailCapacity => Transport.RailTrackSum(this);   // 鉄道輸送容量（内陸→港）。〔履歴 World.cs#172〕
     public double ShipCapacity { get; internal set; }          // 海運輸送容量（港→世界市場）。船財の投資で積む
     // ShipCapacity は帆船と汽船の合算で購入後に区別が消えるため、燃料需要の按分にこの1本だけ状態を持つ（在庫の中身は記憶が無いと導けない）。〔履歴 World.cs#173〕
     public Share ShipSteamShare { get; internal set; }

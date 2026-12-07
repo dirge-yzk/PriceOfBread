@@ -394,11 +394,10 @@ public static partial class Instruments
         return (h, rl);
     }
 
-    /// <summary>月の輸送の段の頭（Transport.Step・減耗の前）。旗 0 の国は null（敷きの門は旗 1 の道だけ）。</summary>
+    /// <summary>月の輸送の段の頭（Transport.Step・減耗の前）。</summary>
     internal static RailMonth? RailMonthBegin(World w, Coefficients c)
     {
         { int g = c.RailGoodId; foreach (var r in w.Regions) if (g >= 0 && g < r.Markets.Length) RailOf(r).RailProducedYr += r.Markets[g].LastProduced; }   // (1477) trnation_s の railGoodProducedQtyPerYear
-        if (!(c.RailByRegion > 0)) return null;
         var m = new RailMonth(w, c);
         foreach (var r in w.Regions)
         {

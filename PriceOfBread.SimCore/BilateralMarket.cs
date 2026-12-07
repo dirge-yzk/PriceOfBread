@@ -46,7 +46,7 @@ public sealed partial class InternationalMarket
         {
             var ws = new List<World>(nations.Count);
             foreach (var n in nations) ws.Add(n.World);
-            _discCarriers = Discovery.CarriersByRow(ws, true);
+            _discCarriers = Discovery.CarriersByRow(ws);
             _discRowsByCarrier = Discovery.RowsByCarrier(_discCarriers);
         }
         return _discCarriers;
@@ -239,7 +239,6 @@ public sealed partial class InternationalMarket
         public Pop?[] PortOwner = [];
         public Market[] MktOf = [];
         public double[] RailFrac = [], RailRecv = [], RailTgtN = [], RailEvenN = [], RailPotN = [];
-        public bool[] RailByRegN = [];
         public Region[] DealtTmp = [];
         public int[] Member = [];
         public uint[] IdleKey = [];
@@ -374,7 +373,7 @@ public sealed partial class InternationalMarket
         var natHostility = ClearScratch.Fit(ref sc.NatHostility, nn);
         var natAnyHostile = ClearScratch.Fit(ref sc.NatAnyHostile, nn);
         var suezOkN = ClearScratch.Fit(ref sc.SuezOkN, nn); var panOkN = ClearScratch.Fit(ref sc.PanOkN, nn);
-        var railByRegN = ClearScratch.Fit(ref sc.RailByRegN, nn); var railTgtN = ClearScratch.Fit(ref sc.RailTgtN, nn);
+        var railTgtN = ClearScratch.Fit(ref sc.RailTgtN, nn);
         var railEvenN = ClearScratch.Fit(ref sc.RailEvenN, nn); var railPotN = ClearScratch.Fit(ref sc.RailPotN, nn);
         ClearingSerial++; var rowOff = PrepRowOffsets(nations, ref sc.Tr); tr = sc.Tr; tc = rowOff[nn]; var usesN = PrepUseLists(nn);
         PrepNations(nations, RowsOf); PrepJoinRows(tr, tc, portStart, transitUses, usesN, nn); void RowsOf(int i)   // (1643) a：国 i の州の行は tr[rowOff[i]..] に書く（国ごとの糸）
@@ -387,15 +386,13 @@ public sealed partial class InternationalMarket
             natAnyHostile[i] = any;
             double natAccess = W.ExternalTradeAccess();
             var shareBasis = Transport.ShareBasis(W);
-            bool byReg = railByRegN[i] = W.Coef.RailByRegion > 0;
-            railTgtN[i] = byReg ? Transport.Target(W, W.Coef) : 0.0; railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
-            double railCapNat = byReg ? 0.0 : W.RailCapacity + Transport.PreRailCapacity(W, c);
-            double preRail = byReg ? Transport.PreRailCapacity(W, c) : 0.0;
+            railTgtN[i] = Transport.Target(W, W.Coef); railEvenN[i] = shareBasis.Even; railPotN[i] = double.NaN;   // (1137) 鉄道の need の産出の和は下の φ で線路のある州が初めて読むときに取る
+            double preRail = Transport.PreRailCapacity(W, c);
             double shipCapNat = W.ShipCapacity / (1.0 + W.ColonialShipBurden);
             foreach (var r in W.Regions)
             {
                 double share = Transport.RegionShare(shareBasis, r);
-                double railToPort = byReg ? r.RailTrack + preRail * share : railCapNat * share;
+                double railToPort = r.RailTrack + preRail * share;
                 double shipEff = shipCapNat * share;
                 if (firstClearingOfQuarter) { r.LastPortThroughput = 0; r.LastLandPartnerName = ""; r.LastLandPartnerFlow = 0; }
                 // (1643) portStart（Dictionary）は PrepJoinRows が tr の順に入れる（糸に分けない）
@@ -452,34 +449,18 @@ public sealed partial class InternationalMarket
         for (int t0 = 0; t0 < tc; t0++)
         {
             int nt0 = tr[t0].nation;
-            if (railByRegN[nt0])
-            {
-                var rr = tr[t0].r; int tiR = (int)rr.Terrain;
-                double bh = tiR < c.TerrainHorseCost.Length ? c.TerrainHorseCost[tiR] : 1.0;
-                double br = (tiR < c.TerrainRailCost.Length ? c.TerrainRailCost[tiR] : 1.0) * rcf01;
-                if (rr.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) { bh = c.TerrainWaterMajorCost; br = bh * rcf01; }
-                else if (rr.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) { bh = c.TerrainWaterMinorCost; br = bh * rcf01; }
-                var wR = nations[nt0].World;
-                if (double.IsNaN(railPotN[nt0]) && rr.RailTrack > 0) railPotN[nt0] = wR.GdpPerMonth.Value;   // (1137) T＝0 の州は φ＝0 で取り分を読まない＝線路の無い国は和を取らない
-                double phi = Transport.RailPhi(rr.RailTrack, railTgtN[nt0] * Transport.RailNeedShare(wR, (railEvenN[nt0], railPotN[nt0]), rr));
-                double m1 = (1.0 - phi) * bh + phi * br;
-                terrCost[t0] = m1;
-                landRatio[t0] = c.LandSeaCostRatio;
-                railFrac[t0] = phi > 0 && m1 > 0 ? phi * br / m1 : 0.0;
-                continue;
-            }
-            railFrac[t0] = 0.0;
-            var W0 = nations[nt0].World;
-            double rg0 = Discovery.RailTransport(W0.Discovered) ? 1.0 : 0.0;   // (1485) 旗 RailByRegion 0 の枝だけの門（陸の運び賃に線路の率を掛ける・自国の発見）＝Transport.RailBuyGate（線路の財を買う門・世界の発見の和）とは別の門
-            landRatio[t0] = c.LandSeaCostRatio * (1.0 - rg0 * (1.0 - PoliticalQuantities.Clamp01(c.RailCostFraction)));
-            double rg = rg0;
-            int ti = (int)tr[t0].r.Terrain;
-            double horse = ti < c.TerrainHorseCost.Length ? c.TerrainHorseCost[ti] : 1.0;
-            double rail = ti < c.TerrainRailCost.Length ? c.TerrainRailCost[ti] : 1.0;
-            double m0 = horse + rg * (rail - horse);
-            if (tr[t0].r.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) m0 = c.TerrainWaterMajorCost;
-            else if (tr[t0].r.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) m0 = c.TerrainWaterMinorCost;
-            terrCost[t0] = m0;
+            var rr = tr[t0].r; int tiR = (int)rr.Terrain;
+            double bh = tiR < c.TerrainHorseCost.Length ? c.TerrainHorseCost[tiR] : 1.0;
+            double br = (tiR < c.TerrainRailCost.Length ? c.TerrainRailCost[tiR] : 1.0) * rcf01;
+            if (rr.Terrain == Terrain.WaterMajor && c.TerrainWaterMajorCost > 0) { bh = c.TerrainWaterMajorCost; br = bh * rcf01; }
+            else if (rr.Terrain == Terrain.WaterMinor && c.TerrainWaterMinorCost > 0) { bh = c.TerrainWaterMinorCost; br = bh * rcf01; }
+            var wR = nations[nt0].World;
+            if (double.IsNaN(railPotN[nt0]) && rr.RailTrack > 0) railPotN[nt0] = wR.GdpPerMonth.Value;   // (1137) T＝0 の州は φ＝0 で取り分を読まない＝線路の無い国は和を取らない
+            double phi = Transport.RailPhi(rr.RailTrack, railTgtN[nt0] * Transport.RailNeedShare(wR, (railEvenN[nt0], railPotN[nt0]), rr));
+            double m1 = (1.0 - phi) * bh + phi * br;
+            terrCost[t0] = m1;
+            landRatio[t0] = c.LandSeaCostRatio;
+            railFrac[t0] = phi > 0 && m1 > 0 ? phi * br / m1 : 0.0;
         }
         var landNode = ClearScratch.Fit(ref sc.LandNode, tc); var landGraft = ClearScratch.FitZero(ref sc.LandGraft, tc);
         if (c.LandRouteEnabled > 0)

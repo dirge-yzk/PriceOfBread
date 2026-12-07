@@ -116,7 +116,6 @@ public class RailInfraTransportTests
     {
         var w = Board(true);
         var c = w.Coef;
-        Assert.True(c.RailByRegion > 0, "前提：州の線路（RailByRegion）");
         int inv = 0;
         foreach (var r in w.Regions)
         {
