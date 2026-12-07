@@ -997,7 +997,7 @@ public sealed class MultiNationSim
                 pp.BondHoldings = default;
             }
         // ★返還州の Id は親の中で最大＋1（Territory.Adopt）。〔履歴 MultiNationSim.cs#111〕
-        foreach (var rr in moving) Territory.TransferRegion(rw, pw, rr, Territory.Rehoming.Returned);
+        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, Territory.Rehoming.Returned); if (!rebelWon && _coef.ReturnedDominanceFull > 0 && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
         // 遷都の1本（World.SetCapital＝Id と Regions[0]・距離の基準の座標・植民地財）。〔履歴 MultiNationSim.cs#112〕
         if (pw.SecedingRegion is { } seat && moving.Contains(seat)) pw.SetCapital(seat);
         if (pw.SecedingRegion is { } seat2 && (moving.Contains(seat2) || !Diplomacy.Wars.Exists(x => x.CivilWarParent == parentP))) pw.SecedingRegion = null;
