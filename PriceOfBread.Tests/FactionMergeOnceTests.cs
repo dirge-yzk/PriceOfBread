@@ -221,4 +221,26 @@ public class FactionMergeOnceTests
             Assert.Equal((1, 0, flag is null ? 0 : 1), m2);
         }
     }
+
+    /// <summary>T7（腕の前の反証役の低④）：合流済みの印は〈結束が浮動小数でちょうど 0〉に背負わせている。
+    /// 結束を書く所は Factions.cs の 4 か所（育ち・減衰の掛け算〔0.05 未満で消える＝0 ちょうどにならない〕・大きい側の足し・小さい側の 0）と Politics.cs の 1 か所（蜂起の使い切りの 0）だけ。
+    /// 書き手が増えたら（蜂起の余り・結束の床など）年表の判定の前提を読み直す合図＝この番人が赤になる。</summary>
+    [Fact]
+    public void T7_結束を書く所は育ちと減衰と合流と蜂起の使い切りの5か所だけ()
+    {
+        string dir = System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore");
+        char sep = System.IO.Path.DirectorySeparatorChar;
+        var writers = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        int files = 0;
+        foreach (var p in System.IO.Directory.EnumerateFiles(dir, "*.cs", System.IO.SearchOption.AllDirectories))
+        {
+            if (p.Contains($"{sep}obj{sep}") || p.Contains($"{sep}bin{sep}")) continue;
+            files++;
+            string src = GoodIdGuardTests.StripCode(System.IO.File.ReadAllText(p));
+            int k = System.Text.RegularExpressions.Regex.Matches(src, @"\.Cohesion\s*(?:[+\-*/]?=)(?!=)|[{,]\s*Cohesion\s*=(?!=)").Count;
+            if (k > 0) writers[System.IO.Path.GetFileName(p)] = k;
+        }
+        Assert.True(files >= 100, $"走査したファイル {files}");   // 対照：SimCore を読めている
+        Assert.Equal("Factions.cs:4 Politics.cs:1", string.Join(" ", writers.Select(kv => $"{kv.Key}:{kv.Value}")));
+    }
 }

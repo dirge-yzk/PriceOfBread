@@ -16,3 +16,9 @@ base（何も当てない）                             緑  緑  緑  緑  緑
 
 ・予言の赤は全て赤・緑のままの変異 0。⑤（他国の州の運動を吸わない＝段0）は全ての変異で緑（国の州の外は合流の輪に入らない＝この線の変異は届かない）。
 ・旗 0（μ0）で赤になるのは T1・T4・T5・T6＝〈関係が続く間は 1 行〉の門。T2 は両方の旗で成り立つ形の門（事前登録 [0](a)）で、μ3・μ7 で赤。
+
+追記（後半・腕の前の反証役の低④を受けて足した番人 T7）
+μ8 Politics.cs の蜂起の使い切りの後に結束の書き手を 1 文足す（movement.Cohesion = Math.Max(movement.Cohesion, 0.0);）
+   使い捨ての木 D:/PoB_work/c208mr_work/mut_tree2（HEAD 5a78bb605＋T7 の試験）・隔離ビルド mut_art2・--filter FactionMergeOnceTests
+   T1〜T6 緑・T7 赤（期待 Factions.cs:4 Politics.cs:1・実際 Politics.cs:2）＝予言どおり。生：D:/PoB_work/c208mr_work/mut_trx/mu8.trx・mut8.log
+   先端の木（変異なし）：FactionMergeOnceTests 7 本 合格 7（D:/PoB_work/c208mr_work/t7b.log）。
