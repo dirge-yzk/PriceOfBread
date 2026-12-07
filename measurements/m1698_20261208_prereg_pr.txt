@@ -42,3 +42,9 @@
 他の線との重なり：gt は Diplomacy.cs・p04_trade.cs 等、fk は Coefficients 群等＝PlayText.cs・PlayHarness.cs・PlayTextTests.cs は pr だけ。PlayHarness.cs:811 の最後通牒の文は触らない。
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[追記 2026-12-08・実装の後]（結果の後の変更ではなく予言の外れの記録）
+- 予言の外れ：足した試験は PlayTextTests 4 本（予言 5＝金本位の 2 本を 1 本にまとめた）＋Tests.Ui 1 本（予言 2＝合わせて 1 本）＝計 5 本。--tests-delta は 5（予言 7 は外れ）。非 FullLength は 3429+246＝3675（基準 3670）。
+- 書き換えた既存の Assert：PlayTextTests.cs の税の段の注の試験の 2 行（所得税 0.15・人頭税 0.25・旧の〈0 段だけ注〉の番人・予言どおり 2 行・新旧とも文字列のリテラル）。
+- フルスイート（頭 146818bc7・SKIPINS=1）：Tests 3429（H1 38・H2 94・I1 357・I2 462・R 2478）＋Tests.Ui 246・失敗 0・FullLength 7 本 失敗 0・--list-tests 3675 と一致・savetest・leakhunt は split_suite の中。
+- 突然変異 4 本は全て赤（measurements/m1698_20261208_mut_pr.txt）。μ4 は Tests.Ui では緑（PlayTextTests の 1 本で赤）。
