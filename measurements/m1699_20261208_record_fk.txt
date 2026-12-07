@@ -1,0 +1,15 @@
+(1699) c206fk 記録（署名：Claude Sonnet 5.5）
+できた。旗 5 本の焼き込み（束 7 の 8 本のうち 5 本）。旗ごとに 1 コミット（Diplomacy.cs が同じ関数の中の ImposeCrownFromLoser と CollapseReachPushShare は 1 コミット）。
+入れた旗：VassalAcceptByForce（関数の名は残す・名簿に足さない）・SecessionTreasuryByMoney・CollapseReachPushShare・ImposeCrownFromLoser・CollapsePeaceOneShare。
+外した旗（次の束＝波207 ②へ）：RailByRegion（試験 17 ファイル＝旗 0 の番人が束に収まらない）・SummonByInterestShare（CrownPcInstrumentTests の旗 0 の初期化子 11）・TreatyPortHomeOnly（控えの条件を時間内に確かめきれなかった）。
+作ったフォルダ：D:/PoB_work/wt_c206fk・D:/PoB_work/c206fk_work（c206fk_art・art2・mt・mt_art・suite は片付けた）。消した物＝旗の定義 5 行・読み手の分岐・flag_life.tsv の 5 行。
+試験：フルスイート HEAD 59477eab9（split_suite.sh・SKIPINS=1）＝Tests 3422（失敗 0・スキップ 2）・Tests.Ui 245（失敗 0）・FullLength 7（失敗 0）・--list-tests と一致・savetest と leakhunt は split_suite 内（失敗 0）。その後の SimCore の差分 0 行（試験だけの直し 1 件）＝回し直しは名簿の試験 3 本だけ（緑）。
+テストの数の差：3670→3667（-3）＝宣言 --tests-delta -3（CollapsePeaceTests の旗 0 の賠償の試験・SecessionTreasuryShareTests T2 と T8 の旗 0 の行）。
+書き換えた試験（★(826) ② の型・旧の道を前提にする行の削除と旗の代入の削除）：VassalAcceptByForceTests（旗 0 の前提 3 か所・Board の旗引数）・SecessionTreasuryShareTests（T2 削除・T8 Theory→Fact・Make の旗引数）・CollapseReachTests（注の cref のみ）・ImposeCrownFromLoserTests（旗 0 の行 4 か所と Run の旗引数）・CollapsePeaceTests（旗 0 の試験 1 本削除・Board・Run・Cess の旗引数）・CpeaceColumnsTests・ForcedPeaceBlankTests・ImposeAndCrownSourceTests・WarExitFromCapacityTests（旗の代入行のみ）。機構の向き・大きさの Assert は不変。予言（事前登録）と同じ範囲。
+名簿：DeletedFk1699（4 名・Allowed 追加 0）。1 回目は正規表現の入力誤り（制御文字）でフルスイートでは効いていなかった＝直して名簿の試験 3 本を回し直した（緑）。
+突然変異：measurements/m1699_20261208_mut_fk.txt（mu1・mu2・mu3a〜e の 7 本すべて赤）。
+台帳：錨の名が行から消えた 3 行（S25-78・S27-P04・S17-P09）を取り直し、ledger_gate.py の門は全て通る（measurements/m1699_20261208_ledger_rec_fk.tsv）。
+.cost：行の名は変えない＝--cost-allow なし・推定 0 秒の差の予言。腕 Z は回していない（合流）。
+合流の腕 Z の宣言：--tests-delta -3。[CallerLineNumber] の鍵のずれ：Diplomacy.cs（:2320 以降・約 −6 行）・MultiNationSim.cs（:327 以降・約 −7 行）。計器の表の字は変わらない予定（InstrumentsSecTreas の旗の列は定数 1）。
+腕の枠で待った時間 0・覗いた回数＝待ちの前面の呼び出し 約 10 回・hook に止められた回数 1（& による切り離し）。
+増えた行と減った行：git diff 13db443c1..HEAD --stat で確認。
