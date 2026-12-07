@@ -59,7 +59,6 @@ ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git �
 SilverRushEnabled	0	器	-	-	-
 MineralCostFollowsGrade	0	器	-	-	-
 EndowmentCostFollowsAbundance	0	器	-	-	-
-TradeBuyBySupplyCurve	1	旗	116	118	7e017c333 (1172)
 EndowmentCostFollowsScarcity	0	器	-	-	-
 ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-

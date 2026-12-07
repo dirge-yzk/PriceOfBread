@@ -440,14 +440,14 @@ public class TradeClearingTests
         //   価格の量＝(1516) TS＋D×(rpT÷lp)^(2ε)−Q−S・不足＝旗 1（A-1）は TS＋D×(rpT÷lp)^ε−Q−S／旗 0 は TS＋D−P−S。Q＝min(P, P̂)＝P＝0（買い手は産出 0）。式はエンジンの関数を呼ばずここで組む。
         //   緩めた量＝旧の上界 5050−X(2500)＝2550（A-1 の不足 3585 でも 1085 緩い＝価格の量の項が効く盤面）。数は旧の式（目標の項なし）の時の字（今は X＝2500＋TS 50＝2550）。
         var need = new Dictionary<Region, double>();
-        double eps = sim.Coef.PriceElasticity; bool a1 = sim.Coef.TradeBuyBySupplyCurve > 0;   // (1516) 価格の量は TS＋D×(rpT÷lp)^(2ε)−Q−S（エンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込み済み）
+        double eps = sim.Coef.PriceElasticity;   // (1516) 価格の量は TS＋D×(rpT÷lp)^(2ε)−Q−S（エンジンの xPrice の写し・(1577) 旗 TradeBuyFillsStockGap は焼き込み済み）
         foreach (var r in w.Regions)
             if (!r.IsPort && !ReferenceEquals(r, seller) && !ReferenceEquals(r, seller2))
             {
                 var m = r.Markets[g]; double q = m.LastProduced;   // 買い手の産出 P＝0＝Q＝min(P, P̂)
                 double rpT = w.Region.GoodOf(g)!.RefPrice * r.PriceLevel * w.FxRate, lp = m.Price;
                 double xPrice = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, 2 * eps) - q - m.Stock;
-                double xNeed = a1 ? m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, eps) - q - m.Stock : m.TargetStock + m.LastDemand - m.LastProduced - m.Stock;
+                double xNeed = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, eps) - q - m.Stock;
                 need[r] = Math.Max(0, Math.Min(xPrice, xNeed));
             }
         Assert.True(need.Count >= 2, "調べた内陸の買い手の州が少ない " + need.Count);   // (1172) 対照の件数

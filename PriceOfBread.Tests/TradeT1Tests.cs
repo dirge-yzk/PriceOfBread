@@ -17,12 +17,10 @@ public class TradeT1Tests
     private static NationConfig[] Configs() => [NationConfig.France(), NationConfig.Prussia(), NationConfig.Britain()];
     private static bool Near(double a, double b, double tol) => System.Math.Abs(a - b) <= tol * System.Math.Max(1.0, System.Math.Max(System.Math.Abs(a), System.Math.Abs(b)));
 
-    private static MultiNationSim Make(double a1)
+    private static MultiNationSim Make()
     {
         var sim = new MultiNationSim(Configs(), Seed, _ => new UtilityAgent());
         sim.DiplomacyFrozen = true;
-        sim.Coef.TradeBuyBySupplyCurve = a1;
-        foreach (var n in sim.Nations) n.World.Coef.TradeBuyBySupplyCurve = a1;
         return sim;
     }
 
@@ -35,7 +33,7 @@ public class TradeT1Tests
     [Fact]
     public void M1_写しのPhatを供給の値段で読むと供給の産出に戻る()
     {
-        var sim = Make(1.0);
+        var sim = Make();
         sim.StartWarmup();
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         int rows = 0, partial = 0, uninv = 0, moved = 0;
@@ -73,7 +71,7 @@ public class TradeT1Tests
     [Fact]
     public void M2_Phatは値段に単調()
     {
-        var sim = Make(1.0);
+        var sim = Make();
         sim.StartWarmup();
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         int rows = 0, rose = 0;
@@ -106,13 +104,11 @@ public class TradeT1Tests
     /// <summary>(1159) M3＝供給①は全ての生産者の写しを書くか 0 へ戻す（眠り・倒産は 0）＝清算が古い写しを読まない前提（清算は並べた生産者だけ 0 へ戻す＝段 T1-0 の漏れの直し）。
     /// 旗 0（計器なし）は写しに触れない（旗 0 の費用 0）。印の値を置いて EconomyStep.Run の後に残らないことを見る（突然変異 M5〈眠り・倒産の 0 へ戻しを外す〉で赤）。
     /// 旧（(1144)）の M3〈写しは清算の後に全て 0〉は規則が変わった＝この試験へ置き換えた（main に無い器の試験）。</summary>
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void M3_供給は全ての生産者の写しを書くか0へ戻す(double a1)
+    [Fact]
+    public void M3_供給は全ての生産者の写しを書くか0へ戻す()
     {
         const double Mark = 12345.678;
-        var sim = Make(a1);
+        var sim = Make();
         sim.StartWarmup();
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         int all = 0, written = 0, zeroed = 0, untouched = 0;
@@ -134,13 +130,9 @@ public class TradeT1Tests
             }
         }
         Assert.True(all > 1000, "調べた生産者が少ない " + all);
-        if (a1 > 0)
-        {
-            Assert.Equal(0, untouched);
-            Assert.True(written > 1000, "書いた生産者が少ない " + written);
-            Assert.True(zeroed >= 1, "眠り・倒産で 0 へ戻した生産者が無い（盤面が前提を作らない）" + zeroed);
-        }
-        else Assert.Equal(all, untouched);
+        Assert.Equal(0, untouched);
+        Assert.True(written > 1000, "書いた生産者が少ない " + written);
+        Assert.True(zeroed >= 1, "眠り・倒産で 0 へ戻した生産者が無い（盤面が前提を作らない）" + zeroed);
     }
 
     private sealed class Tab
@@ -151,13 +143,13 @@ public class TradeT1Tests
         public double Max(string n) { int i = I(n); double s = double.NegativeInfinity; foreach (var r in R) if (r[i] != "nan") s = System.Math.Max(s, double.Parse(r[i], System.Globalization.CultureInfo.InvariantCulture)); return s; }
     }
 
-    private static Tab RunIns(double a1, int quarters, Action<MultiNationSim>? setup = null)
+    private static Tab RunIns(int quarters, Action<MultiNationSim>? setup = null)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_t1_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         try
         {
-            var sim = Make(a1);
+            var sim = Make();
             Instruments.Phase(sim, Seed, "open");
             sim.StartWarmup();
             Instruments.Phase(sim, Seed, "warm");
@@ -173,7 +165,7 @@ public class TradeT1Tests
     [Fact]
     public void M4_旗1の成約は上界を越えず計器とエンジンが合う()
     {
-        var t = RunIns(1.0, 12);
+        var t = RunIns(12);
         Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
         Assert.Equal(0.0, t.Sum("u1Viol"));
         Assert.Equal(0.0, t.Sum("u1ViolAbs"));
@@ -191,7 +183,7 @@ public class TradeT1Tests
     [Fact]
     public void M6_楔が負の行でもuPrimeは州の値段で切る()
     {
-        var t = RunIns(1.0, 12, sim => { sim.Coef.TradeBiasStrength = 0.5; foreach (var n in sim.Nations) { n.World.Coef.TradeBiasStrength = 0.5; for (int g = 0; g < Catalog.Goods.Length; g++) n.World.SetTradeBias(g, 1); } });
+        var t = RunIns(12, sim => { sim.Coef.TradeBiasStrength = 0.5; foreach (var n in sim.Nations) { n.World.Coef.TradeBiasStrength = 0.5; for (int g = 0; g < Catalog.Goods.Length; g++) n.World.SetTradeBias(g, 1); } });
         Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
         Assert.True(t.Sum("selfN") >= 10000, "照合した件数が少ない " + t.Sum("selfN"));
         Assert.Equal(0.0, t.Sum("selfDiff"));
@@ -199,41 +191,12 @@ public class TradeT1Tests
         Assert.Equal(0.0, t.Sum("gateMismatch"));
     }
 
-    [Fact]
-    public void M5_旗0ではW2aの母集合は成約しない()
-    {
-        var t = RunIns(0.0, 12);
-        Assert.True(t.Sum("rows") >= 10000, "行が少ない " + t.Sum("rows"));
-        Assert.True(t.Sum("popA") >= 10, "W2(a) の母集合が少ない " + t.Sum("popA"));
-        Assert.Equal(0.0, t.Sum("popADealX"));
-        Assert.Equal(0.0, t.Sum("selfN"));
-        Assert.Equal(0.0, t.Sum("retreatDeals"));
-        Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
-        // (1159) W2(a)′ の母集合と退きの量：旗 0 は構成上 0（旧の門が閉じた行は成約の前に飛ばす・エンジンの Q は NaN）。母集合そのものは 0 ではない。
-        Assert.True(t.Sum("popC") >= 10, "W2(a)′ の母集合 popC が少ない " + t.Sum("popC"));
-        Assert.Equal(0.0, t.Sum("popCDealX"));
-        Assert.Equal(0.0, t.Sum("retreatQtySum"));
-        Assert.Equal(0.0, t.Sum("retreatDealsTol"));
-        Assert.Equal(0.0, t.Sum("retreatDealsRaw"));
-        Assert.Equal(0.0, t.Sum("uBelowMin"));
-        // (1172) 段 T1-0′ の列：旗 0 は構成上 退き 0・影を越えた量 0（旧の天井≦影の天井）・誤り 0。行の数の下限＝束ねた行が盤面にある。
-        Assert.True(t.Sum("rowsDealt") >= 1000, "成約のある行が少ない " + t.Sum("rowsDealt"));
-        Assert.True(t.Sum("rowsDealtX") >= 100 && t.Sum("rowsDealtX") <= t.Sum("dealsX"), $"越境の成約のある行 {t.Sum("rowsDealtX")}・越境の成約 {t.Sum("dealsX")}");
-        Assert.Equal(0.0, t.Sum("retreatRowN"));
-        Assert.Equal(0.0, t.Sum("retreatRowSum"));
-        Assert.Equal(0.0, t.Sum("excessQtyX"));
-        Assert.Equal(0.0, t.Sum("excessQtyAll"));
-        Assert.Equal(0.0, t.Sum("errNegQ"));
-        Assert.Equal(0.0, t.Sum("errOverIns"));
-        Assert.Equal(0.0, t.Sum("errOverBound"));
-    }
-
     /// <summary>(1159) M7＝t1buy_s の段 T1-0 の列（旗 1・12 四半期）：母集合の入れ子 popC≧popCUb≧popCPart0・popCUb≧popCDealX≧popCPart0DealX・popC≦oldSkip／
     /// 下界の番人 uBelowMin＝0（突然変異 M3〈計器の u_min を lp に〉で赤）／越境の退きの量が正（突然変異 M2〈Q＝P〉で赤）・許しなしの件数≧許しつきの件数。</summary>
     [Fact]
-    public void M7_旗1の母集合Cと退きの量と下界()
+    public void M7_母集合Cと退きの量と下界()
     {
-        var t = RunIns(1.0, 12);
+        var t = RunIns(12);
         Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
         Assert.Equal(0.0, t.Sum("uBelowMin"));
         double pc = t.Sum("popC"), pub = t.Sum("popCUb"), p0 = t.Sum("popCPart0"), dx = t.Sum("popCDealX"), d0 = t.Sum("popCPart0DealX");
@@ -254,7 +217,7 @@ public class TradeT1Tests
     [Fact]
     public void M9_tbの区分は為替に対して同次()
     {
-        var sim = Make(0.0);
+        var sim = Make();
         sim.StartWarmup();
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         const double fx = 2.5;
