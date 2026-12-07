@@ -277,6 +277,25 @@ public class PlayHarnessTests
         throw new InvalidOperationException("前提が崩れた：目的の（州，財）が無い");
     }
 
+    /// <summary>(1691) 報告の国庫の行：-0.3 のような整形すると 0 になる値は「国庫 0」・戦時に戦前の段が低い間は徴兵法の行に戻る理由が付く。</summary>
+    [Fact]
+    public void 報告_国庫のマイナスゼロを出さず徴兵法の戻しの理由を出す()
+    {
+        var (sim, w, _, _, _) = Board();
+        w.SetTreasuryRaw(-0.3);
+        string r = Report(sim);
+        Assert.Contains("国庫 0　", r);
+        Assert.DoesNotContain("国庫 -0", r);
+        w.SetTreasuryRaw(-1234.0);
+        Assert.Contains("国庫 " + (-1234.0).ToString("N0") + "　", Report(sim));
+        w.ConscriptionLaw = ConscriptionLaw.Volunteer; w.Policy.ConscriptionLaw = ConscriptionLaw.Universal;
+        Assert.DoesNotContain("講和の後に", Report(sim));   // 平時・記録なしでは出ない
+        w.ConscriptionPreWar = (int)ConscriptionLaw.Volunteer; w.ConscriptionLaw = ConscriptionLaw.Universal;
+        var d = w.Diplomacy!; var a = w.SelfPower!; var b = d.Powers.First(p => !ReferenceEquals(p, a));
+        d.Wars.Add(new War { A = a, B = b });
+        Assert.Contains("講和の後にVolunteerへ戻る", Report(sim));
+    }
+
     [Fact]
     public void 報告_終局は暦がEndYearに入ってから最終の順位と自国の内訳を出す_画面と同じ関数()
     {
