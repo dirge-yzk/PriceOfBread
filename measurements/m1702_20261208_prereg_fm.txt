@@ -1,0 +1,36 @@
+(1702) c207fm 事前登録（単独コミット）— 恒等の線：期限を過ぎた旗の焼き込みの束 8
+署名：Claude Sonnet 5.5。基準＝f46416a1e（m1700・合わせた木 266200377）。種類＝旗の焼き込み（旗 0 の旧の道を消し、既定 1 の道だけ残す）。尾でも入口でもなく、読み手の分岐の削除。
+
+[1] 形：恒等の線（結果を変えない）。世界の数の予言は 0。
+  浮動小数の順序が変わる箇所：無し。旗 1 の側の式の文字をそのまま残す（召集は x/MaxInterestShareOfRevenue→Clamp01→DebtGrip の順のまま・州の線路は φ の式のまま）。
+  紙の台本で旧≠新の行を数える：3 旗とも既定 1 で旧の分岐は読まれない盤面＝食い違い 0。CarriersByRow は呼び手が常に true の 1 本＝旧（false）の経路は本番で読まれない。
+  注意：InstrumentsCrown の SummonClamp は旗 1 で常に偽＝列 summonClampHitFlag の字は変わらない（旧の枝の消去だけ・フィールドは列のために残す）。
+
+[2] 消す物と残す物（f46416a1e で git grep。App・Display の SimCore の名の読み手は 0・Runner も 0）
+  1. SummonByInterestShare（期限 79）定義 p09_kingship_tax.cs:25・読み手 CrownParliament.cs:16（else-if の緊縮＞0.5 の枝を消す）・InstrumentsCrown.cs:103（旧の枝を消す）・:200（DriftMask の旗の項）。
+     試験 CrownPcInstrumentTests（旗 0 の初期化子 9 行・旗 1 の代入 3 行）・SummonByInterestShareTests（旗 0 の S0 と Board の引数）・WriterRatchetTests（注のみ）。scripts は古い suite 台本のみ（旗の名の文字列＝POB_COEF で 0 を置く生きた台本は無い）。
+     App の GameViewModel.Politics.cs:305〜:308 が旗 0 の式の写しを持つ＝触れずに報告（合流が 00一覧〈次の波〉5 の束へ運ぶ）。
+     残す：召集の式そのもの・InstrumentsCrown の summonClamp 列（定数偽）・Austerity の列。
+  2. RailByRegion（期限 107）定義 p04_trade.cs:77・読み手 World.cs:898〜:899（getter の枝と _railCapacity）・Transport.cs（Step・WearRail・TakeRailForMove・Receive・BuyToward）・BilateralMarket.cs（railByRegN・railCapNat・:455 の枝・rg0 の枝）・InstrumentsPortch.cs・InstrumentsTransport.cs:401。
+     試験 17 ファイル：旗 1 の代入と RailCapacity の代入（州の線路 r.RailTrack を置く盤面は既にある）を消す。旗 0 だけを確かめる 3 本（RailByRegionTests の旗 0 の 2 本・TransportInstrumentTests の④）と RailInfraTransportTests の前提 1 行は ★(826) ② の型で消す。
+     残す：RailLayTerrain・Region.RailTrack・RailCapacity の読み口（getter だけ＝RailTrackSum）。Receive・TakeRailForMove の rail の引数は Territory.cs・MultiNationSim.cs（この線の持ち物の外）が渡すので残す（常に 0・次の束へ運ぶ）。
+     route_anchors.tsv の Transport.cs の鍵（InternationalMarket.Procure の行）は文字列の一致＝行が動いても鍵は変わらない想定。
+  3. TreatyPortHomeOnly（期限 113）定義 p08_audit_soldiers.cs:110・読み手 Politics.cs:1028・:1041。試験 TreatyPortHomeOnlyTests（旗の代入と旧の対照）・RuleSharesFormTests（D3 の 2 本の旗 0 の行→植民地格を除いた港の盤面へ移す）・RuleOnsetInstrumentTests・DormantIdentityTests（注）。
+     機構の主張は残す：条約港を本国格・統合の港だけで数える（TreatyPortHomeOnlyTests の 3 本）。
+  4. Discovery.CarriersByRow の downstream 引数：呼び手は BilateralMarket.cs:49 の true だけ。旧の表との比べは DiscoveryScoreTests の 1 本だけ＝その旧の表は試験の中で財の表から組み直す（機構の主張＝1 代だけ足す・昇順・蒸気機関の行を残す）。引数を消して常に下流を数える。
+  5. fk の古い注：InstrumentsSecTreas.cs:9・VassalAcceptByForceTests.cs:9 の cref・台帳 S27-P04 と S25-78・measurements/m1699_20261208_mut_fk.txt の 0x08 の字。
+  読み手の表：SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements・台帳・ident.cfg を git grep 済み。POB_COEF の名前の文字列：Coefficients の反射のみ＝生きた台本に旗 0 を置く物は 0（flag_life.tsv の 3 行は消す）。SaveGame：_railCapacity を消す＝欄が 1 つ減る（同じ版の往復は savetest＝フルスイートの中）。
+  旗 0 の道が死んでいる根拠：3 本とも既定 1・flag_life.tsv で期限超過・ident.cfg と suite 系は旗 0 を POB_COEF で置かない。
+  他の線との重なり：ca は World.cs:1790〜:1815・InstrumentsWar.cs・p05 を持つ。fm は World.cs:898 付近だけ＝行は重ならない（merge は fm→ca の順・CallerLineNumber の鍵のずれは合流で読む）。
+
+[3] 試験：旗 0 を固定する番人は今の盤面へ移す（★(826) ② の型）。
+  - 召集の利払いの比（SummonByInterestShareTests の 5 本・CrownPcInstrumentTests の旗 1 の 3 本）・州の線路の清算と摩耗と移住（RailByRegionTests の G1〜G3・TransportInstrumentTests G4・RailNeedByOutputTests・RailPairedBuyTests・RailProcureNationalTests）・条約港を本国だけで数えること（TreatyPortHomeOnlyTests 3 本・RuleSharesFormTests D3）・発見の下流の運び手（DiscoveryScoreTests）は残す。
+  - 消す番人（旧の道だけ）：CrownPcInstrumentTests の T0・T1・T2・T5 の前半（旗 0 の値の番人＝T0′・T1′・T5′ が旗 1 の同じ主張を持つ）・SummonByInterestShareTests の S0・RailByRegionTests の旗 0 の 2 本・TransportInstrumentTests の④。予言：削る Fact 6 本（3679→3673・FullLength 7 は不変）。
+  - RetiredNameRosterTests：名簿 DeletedFm1702 を 1 つ足す（3 名）。名の数の予言：名簿 +1・Allowed の追加行は 0。
+  - 突然変異（使い捨ての木 D:/PoB_work/c207fm_work・更新時刻をそろえる・名指した試験だけを --filter）：μ1 名を 1 つ SimCore へ書き戻す（RetiredNameRosterTests で赤）。μ2 移した番人の主張の行を壊す。μ3 今の道を旗ごとに 1 本壊す（召集の目標を DebtGrip から 1.0 へ・州の線路の摩耗を外す・植民地格の港を数える・下流の運び手を外す）。赤の表と生は measurements/m1702_20261208_mut_fm.txt。
+  - ソースを走査する番人（㉘）：WriterRatchetTests の宣言の表（件数は World.cs・Transport.cs の行の削除で動かない想定）・route_anchors.tsv の鍵の行・ValueCountRatchetTests・DerivedValueRatchetTests・InstrumentsTests。IndustrializationReader の許可表と `new MoneyStock(` の件数は触れない。
+  - 台帳の錨：名が錨の行から消える S21-30・S17-P08 だけを取り直す（DebtGrip の行へ）。ledger_gate.py で行番号を取り直す。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：素の 5 種・計器つき 10 種が m1700 と名乗り行を除いて全行一致（全ての表）。--tests-delta -6（3679→3673）。--cost-allow：無し（.cost の行の名は変わらない・推定 0 秒の差）。--grown-ok・--added-tables：無し。計器の表：InstrumentsCrown の列 driftMask は旗の項を外す（旗 1 の値で同じ字）・InstrumentsPortch の列は旧の枝を外すだけ・InstrumentsSecTreas は触れない（注のみ）＝列を変えない。
+  [CallerLineNumber] の鍵のずれ：World.cs（898 付近の 1 行減＝それより後の行が 1 行上がる）・Transport.cs・BilateralMarket.cs（削った行より後）・CrownParliament.cs・Politics.cs（行は変わらず）。ca が World.cs:1790 付近を触るので、合流の後は fm の 1 行減 ＋ ca の行の差が重なる＝合流で鍵の表を読む。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しない旗は調整せず束から外して報告する。
