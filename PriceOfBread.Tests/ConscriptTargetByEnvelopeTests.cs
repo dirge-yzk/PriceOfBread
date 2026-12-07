@@ -141,8 +141,27 @@ public class ConscriptTargetByEnvelopeTests
         var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
         double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value);   // (1676) 法の倍率を消した
         Assert.True(sh.EconNat > top * sh.NatMan * 1.01, $"前提が崩れた：器 {sh.EconNat:G6} が割合の項の頂 {top * sh.NatMan:G6} を超えない");
-        for (int m = 0; m < 2; m++)   // (1676) 2 か月＝法の倍率を消した後の割合 0.22 で席を超える（事前登録 m1676 [18]）
-            Military.Step(b1.W, b1.C, atWar: true);
+        // (1695) c205tk 1 か月目：兵のいる州ごとに 期待＝前＋率×(割合×母数−前)。席は平時の上限（MaxSoldierFraction）×母数 以下＝割合×母数より小さく、器は上の前提で割合×母数に当たらない。
+        var before = Sizes(b1.W);
+        double rate = b1.C.ConscriptionRatePerMonth.Value;
+        var poolHalf = new double[before.Length];
+        for (int i = 0; i < poolHalf.Length; i++)
+            foreach (var p in b1.W.Regions[i].Pops)
+                if (!p.IsSoldier && (p.ClassId == b1.C.SoldierRecruitClassA || p.ClassId == b1.C.SoldierRecruitClassB)) poolHalf[i] += 0.5 * p.Size;   // 1 か月に引ける上限（pool×0.5）
+        Military.Step(b1.W, b1.C, atWar: true);
+        var s0 = Sizes(b1.W);
+        int matched = 0;
+        for (int i = 0; i < s0.Length; i++)
+        {
+            if (double.IsNaN(before[i]) || !(sh.Man[i] > 0)) continue;
+            double delta = rate * (top * sh.Man[i] - before[i]);
+            if (!(delta > 0) || delta > poolHalf[i] * 0.99) continue;   // 引き出しの上限に当たる州は式の外
+            matched++;
+            double expect = before[i] + delta;
+            Assert.True(System.Math.Abs(s0[i] / expect - 1) <= 1e-9, $"州 {b1.W.Regions[i].Name}：1 か月後の兵 {s0[i]:R} が 前＋率×(割合×母数−前)＝{expect:R} と違う");
+        }
+        Assert.True(matched >= 3, $"前提が崩れた：式で当てた州が {matched}（3 未満）");
+        Military.Step(b1.W, b1.C, atWar: true);   // (1676) 2 か月＝法の倍率を消した後の割合 0.22 で席を超える（事前登録 m1676 [18]）
         var s1 = Sizes(b1.W);
         int overSeat = 0;
         for (int i = 0; i < s1.Length; i++)

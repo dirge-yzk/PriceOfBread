@@ -1,0 +1,29 @@
+(1695) c205tk 事前登録（恒等・試験だけ・SimCore 0 行）  基準 0319f26c3  仮番号
+[1] 種類：恒等の線（試験だけ）。世界の数の予言は 0。selfplay の世界が変わらない根拠＝SimCore・Runner・App・Display・EventRecord.cs は 0 行（差分は PriceOfBread.Tests の 2 ファイルと measurements と scripts/instruments/c205tk だけ）。
+    .cost は 0 秒の予言。RetiredNameRosterTests の件数は変わらない（消す名 0）。試験の数は増えない予言（Assert を足すだけ・InlineData は足さない＝3664 のまま）。
+    注とコメントだけの線ではない（試験の Assert を足す）＝フルスイートを 1 回（split_suite.sh・SKIPINS=1）。
+[2] 直す物と読み手
+  (a) PriceOfBread.Tests/ConscriptTargetByEnvelopeTests.cs:136 T2_器が大きい国は今と同じ割合の目標に届く
+  (b) PriceOfBread.Tests/PriceSupplyImportOnceImTests.cs:128 T8_着荷が月おきでも値の鋸歯は広がらない
+  消す名 0・SaveGame の名 0・POB_COEF の名 0。足す定数は T8 の中の private const 1 本（読み手は T8 だけ）。
+  他の線との重なり：ud（Diplomacy.cs・MultiNationSim.cs・Formations.cs・Coefficients.p05・新しい試験）・fl（Coefficients.p08 :110〜・p06・Territory 等・上の各試験の該当の行）。
+    fl の持ち物に PriceOfBread.Tests の旗の焼き込みの該当行があるが、この線の 2 ファイルは fl の旗（NextCapital*・DiscoveryCarrierDownstream・ColonyLabelsFromData・MajorityLabelTierOrder・控え 2 本）を読まない＝重ならない見込み（合流で grep し直す）。
+[3] 足す Assert と突然変異
+  今の T2：前提（器＞頂×母数）と〈2 か月後に席を超える州が 1 つ以上〉だけ。fj が Assert.Equal(s0[i], s1[i]) を消したので、割合の項を縮める突然変異を拾う番人が無い。
+  足す T2：1 か月目（Military.Step 1 回）の後、兵がいる州ごとに 期待＝前＋ConscriptionRatePerMonth×(割合×母数−前) を試験の中で組んで当てる（相対 1e-9）。
+    割合＝max(ConscriptionFraction, MobilizationConscriptFrac)（総動員の戦時・Military.cs:140〜141）／母数＝Military.RegionManpower／率＝Coefficients.p08_audit_soldiers.cs:22 ConscriptionRatePerMonth（Military.cs:143 の rate）。
+    目標が割合×母数になる根拠（式を写さず盤面で担保）：席は平時の上限 MaxSoldierFraction(0.04)×母数以下＝割合 0.22×母数より小さい／器は前提の Assert（器の国の和＞頂×母数×1.01）で割合×母数に当たらない。
+    引き出しの上限（DrawFromPool の pool×0.5）に当たる州は式の対象から外し、当てた州の数の下限（1 以上）を Assert する（対照の件数）。
+  今の T8：l1＞0 かつ有限。足す T8：鋸歯の比 h/l ≦ 定数 × (1+1e-6)。
+    定数の求め方：焼く前の木 ca7c85e96 で使い捨ての worktree（D:/PoB_work/c205tk_work/wt_old）に ZProbe を足し、Saw(1) と Saw(0) の比を 1 回だけ回した（生 D:/PoB_work/c205tk_work/probe_old.txt）。
+    旗 1：h=48.0378545731282 l=5.9718061951350965 比 8.044108097858569／旗 0：h=47.498429211867425 l=5.677768586815609 比 8.365686005971414。
+    定数＝旗 1 の比 8.044108097858569（今の木は焼き込みの恒等＝同じ値の予言）。余裕＝1e-6（旗 0 との差は 4.0e-2＝4 桁大きい）。
+  突然変異（使い捨ての木・更新時刻をそろえてから・全て赤の予言・今の木は全て緑）
+    μ1 Military.cs:143 の割合の項を縮める（conscriptFrac * manpower → 0.9 * conscriptFrac * manpower）→ T2 赤
+    μ2 MarketFlow.cs:70 mu3g の形（stockSide = m.LastProduced + m.Stock → flowIn + m.Stock）→ T8 赤（T1・T2・T5・T12 は fj で既に赤）。T8 が赤にならなければ定数と余裕を見直す前に止めて報告。
+    μ3 Military.cs:143 の rate = c.ConscriptionRatePerMonth.Value を 1.0 に（率の掛けを外す）→ T2 赤
+  赤の表と生は measurements/m1695_20261207_mut_tk.txt。
+  ソースを走査する番人の点検（㉘）：この線は Tests の 2 ファイルだけ・番人の表に載る名を足さない・消さない＝書き換える件数 0（㉑ の予言）。WriterRatchetTests の表・route_anchors.tsv は触らない。
+[4] 合流の腕 Z の宣言：--tests-delta 0（3664 のまま）・--grown-ok なし・--added-tables なし・--cost-allow なし。素の 5 種・計器つき 10 種は m1692 と名乗り行を除いて全行一致の予言。
+    浮動小数の順序が変わる箇所＝0（SimCore 0 行）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。判定は測った種で一致と名乗る。
