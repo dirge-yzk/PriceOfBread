@@ -1,7 +1,7 @@
 namespace PriceOfBread.SimCore;
 
 // (1592) c181im 計器 imcap_s（国×四半期）：値の式（MarketFlow.StepDay）の供給の上限を需要 D から D＋X（X＝LastExport）へ移すと、同じ盤面でどの行の供給が変わるか。
-// 旧＝max(P＋I, min(備蓄の項, D))・新＝max(P＋I, min(備蓄の項, D＋X))（備蓄の項＝旗 PriceSupplyImportOnce・PriceDemandExportOnce の今の形）を計器が自分で数える
+// 旧＝max(P＋I, min(備蓄の項, D))・新＝max(P＋I, min(備蓄の項, D＋X))（備蓄の項＝産出＋備蓄＋出た輸出）を計器が自分で数える
 // （事前登録 measurements/m1592_20261204_prereg_im.txt の文から書いた＝エンジンの supply・capD は受け取らない・市場の欄 P・I・S・D・X を自分で読む）。
 // 数えるのは財の枝の市場だけ（役務は需要の側が D＝上限も D のまま＝計器が自分で外す）・月の初めの 1 回（欄は月末の決算の値）。金の列は数えた時の値段（値の式が動かす前）で評価する。
 // 世界は変えない（値を書かない・乱数を引かない・エンジンの関数を呼ばない）。積算の入れ物は州を鍵にした ConditionalWeakTable（セーブに書かない・表を選ばない時は積まない）。
