@@ -1,0 +1,62 @@
+== mu0_flag0
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C4_講和の後に門0_5を割るまでの月は満額からの式の月で旗0より長い [27 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 23
+Actual:   12
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C1_崩壊の線を越えた負け手は講和の後の厭戦が満額の1 [14 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70089206192302078
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C5_束の負け手も満額の1になり勝ち手は旗に依らない [41 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70067991430165322
+== mu1_noset
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C4_講和の後に門0_5を割るまでの月は満額からの式の月で旗0より長い [41 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 23
+Actual:   12
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C1_崩壊の線を越えた負け手は講和の後の厭戦が満額の1 [8 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70089206192302078
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C5_束の負け手も満額の1になり勝ち手は旗に依らない [60 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70067991430165322
+== mu2_winner
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C4_講和の後に門0_5を割るまでの月は満額からの式の月で旗0より長い [37 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 23
+Actual:   12
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C2_勝ち手の厭戦は旗に依らない [16 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0.20137231946961187
+Actual:   1
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C1_崩壊の線を越えた負け手は講和の後の厭戦が満額の1 [13 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70089206192302078
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C5_束の負け手も満額の1になり勝ち手は旗に依らない [47 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70067991430165322
+== mu3_skipbundle
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C5_束の負け手も満額の1になり勝ち手は旗に依らない [43 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0.70067991430165322
+== mu4_anypeace
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C3_崩壊でない講和では負け手の厭戦は旗に依らない(kind: Decisive) [60 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0.30089206192302087
+Actual:   1
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C3_崩壊でない講和では負け手の厭戦は旗に依らない(kind: Forced) [27 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0.30089206192302087
+Actual:   1
+== mu5_noblank
+  失敗 PriceOfBread.Tests.CollapseLoserFullWearyTests.C3_崩壊でない講和では負け手の厭戦は旗に依らない(kind: NoContactBlank) [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: 0.70030764182521976
+Actual:   1

@@ -76,7 +76,7 @@ public class RetiredNameRosterTests
         ("Industrialization", "App", "ViewModels/GameViewModel.Map.cs", 2),
         ("Industrialization", "App", "ViewModels/GameViewModel.Production.cs", 3),
 
-        ("WarExhaustion", "SimCore", "Diplomacy.cs", 19),
+        ("WarExhaustion", "SimCore", "Diplomacy.cs", 20),   // (1685) c203cl 19→20：崩壊の講和の負け手に満額の崩壊 1.0 を置く行（事前登録 measurements/m1685_20261207_prereg_cl.txt [1]-5 の予言）
         ("WarExhaustion", "SimCore", "Formations.cs", 1),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsCwend.cs", 3),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsScalars.cs", 1),

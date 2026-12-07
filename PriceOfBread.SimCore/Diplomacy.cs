@@ -2325,6 +2325,7 @@ public sealed class Diplomacy
         bool wexOn = c.WarExitFromCapacity > 0;   // 段 2 の器（既定 0＝下の旧の経路だけ通る）
         bool fpBlank = c.ForcedPeaceBlankOverCollapse > 0;   // fpBlank〔履歴 Diplomacy.cs#249〕
         Dictionary<Power, int>? cpCount = null; Dictionary<int, List<Power>>? cpFlushAt = null; Dictionary<Power, List<War>>? cpPending = null;
+        List<Power>? fullWeary = null;   // (1685) 旗 CollapseLoserFullWeary：崩壊の講和の負け手の記帳（この月の局所・置くのは歩と安全網の後＝同じ月の他の戦争の崩壊と負け手決めは置く前の値で読む）
         // 旗 1 の枝だけ：歩の本体が今月の更新の後に読む戦勝点を前走査が先に求め、敗者の集合を 1 つにして歩へ渡す（式は歩の本体の更新の写し）。
         Dictionary<int, Power?>? wexLosers = wexOn && cpOn ? new() : null;
         double WexNextScore(War w, int wi)
@@ -2401,7 +2402,7 @@ public sealed class Diplomacy
             // 厭戦100%（革命圧力で前倒し）＝無条件敗北（厭戦は上で Power単位に更新済み）。戦勝点を決定的敗北に上書き。
             bool aCollapse = !wexOn && war.A.WarExhaustion >= 1.0 * aCut, bCollapse = !wexOn && war.B.WarExhaustion >= 1.0 * bCut;
             double wxScoreBefore = war.Score;   // 計器 wexit_s が読む：旧の崩壊の書き換えの前の戦勝点
-            Power? cpLoser = null;   // cpLoser〔履歴 Diplomacy.cs#257〕
+            Power? cpLoser = null, collapseLoser = null;   // cpLoser〔履歴 Diplomacy.cs#257〕・collapseLoser＝崩壊の書き換えの負け手（cpOn に依らない・(1685)）
             if (Instruments.On) Instruments.CpIter(war, aCollapse || bCollapse);   // Instruments〔履歴 Diplomacy.cs#258〕
             // ForcedPeace〔履歴 Diplomacy.cs#259〕
             if ((aCollapse || bCollapse) && !(fpBlank && war.ForcedPeace))
@@ -2410,6 +2411,7 @@ public sealed class Diplomacy
                     ? (war.A.WarExhaustion != war.B.WarExhaustion ? war.A.WarExhaustion > war.B.WarExhaustion : aPush < bPush)
                     : aCollapse;
                 if (cpOn) cpLoser = aLoses ? war.A : war.B;
+                collapseLoser = aLoses ? war.A : war.B;
                 // 〔履歴 Diplomacy.cs#260〕
                 double winPush = aLoses ? war.PushB : war.PushA, losePush = aLoses ? war.PushA : war.PushB;
                 double reach = c.CollapseReachPushShare > 0 ? PoliticalQuantities.Clamp01(winPush / (winPush + losePush + 1e-12)) : PoliticalQuantities.Clamp01(2.0 * winPush / (winPush + losePush + 1e-12));   // 旗 1＝勝ち手の押しの割合（五分＝0.5）・旗 0＝旧の 2 倍と Clamp01〔履歴 Diplomacy.cs#365〕
@@ -2427,6 +2429,7 @@ public sealed class Diplomacy
             if (wexOn ? (WarEnds(war) || war.ForcedPeace) : (decisive || weary || war.ForcedPeace || noContactBlank || (c.CollapseEndsWar > 0 && (aCollapse || bCollapse))))   // ForcedPeace＝列強の調停（Score は0に置かれている）・(1667) 旗 CollapseEndsWar＝崩壊の側がいればその月に上の書き換えの点で講和
             {
                 // それ以外は旧の経路。〔履歴 Diplomacy.cs#262〕
+                if (c.CollapseLoserFullWeary > 0 && collapseLoser is not null && !noContactBlank && war.CivilWarParent is null) (fullWeary ??= []).Add(collapseLoser);   // (1685) 単独（ConcludeWar）と束（cpPending→FlushCollapseGroup）の両方が通る講和の口
                 if (cpLoser is not null && war.CivilWarParent is null && cpCount!.GetValueOrDefault(cpLoser) >= 2
                     && EndedWarRecord.VerdictOf(war.Score, false, c.WhitePeaceScore) != WarVerdict.Blank)
                 {
@@ -2440,6 +2443,7 @@ public sealed class Diplomacy
         }
         if (cpPending is not null)   // 前走査と歩の食い違い（講和の途中で閾値が動いた）で残った保留の安全網
             foreach (var p in new List<Power>(cpPending.Keys)) FlushCollapseGroup(c, p, cpPending);
+        if (fullWeary is not null) foreach (var fw in fullWeary) fw.WarExhaustion = 1.0;   // (1685) 前倒しの崩壊の講和の結果＝負け手は満額の崩壊（尺度の端 1.0・削る形ではない）から月の減衰に入る
         _crownAtPeaceHead = null;   // _crownAtPeaceHead〔履歴 Diplomacy.cs#263〕
     }
 
