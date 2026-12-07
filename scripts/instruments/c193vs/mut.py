@@ -1,3 +1,4 @@
+# (1699) c206fk：旗 VassalAcceptByForce は焼き込み済み（定義を消した）＝この台本の旗の書き換えは今の木では当たらない。古い突然変異の記録として残す。
 # -*- coding: utf-8 -*-
 # (1642) c193vs 突然変異の台本：使い捨ての木で旗を 1 にし、突然変異を 1 本ずつ当てて VassalAcceptByForceTests の赤と緑を数える。
 # 使い方: python -I -X utf8 mut.py <使い捨ての木> <ビルドの置き場> <出力の txt>

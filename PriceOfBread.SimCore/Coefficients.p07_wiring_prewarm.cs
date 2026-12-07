@@ -14,7 +14,6 @@ public sealed partial class Coefficients
     public double CivilWarEconomyDisruption = 0.2;  // 内戦中の実効生産性×(1−これ)（流通麻痺・徴発・戦場化・労働の逃散）
     public double WarCivilianToll = 0.002;          // 戦争が本当に恐ろしくなる（厭戦→革命の実体＝餓死）
     public double WarZoneCapitalDamage = 0.01;      // 対外戦争＝劣勢側の領土が戦場になる：敗色×接触強度に応じ工業化資本・港湾が月次摩耗
-    public double ImposeCrownFromLoser = 1.0;   // 門（政体の差とイデオロギーの差）は勝者の政体のまま
     public double ImposeRegimeIdeologyGap = 0.4;    // 発動に要する政体イデオロギー距離（Ideology()スカラー差＝絶対0.0⇔共和0.60や立憲0.45⇔絶対が入り、立憲⇔共和0.15は入らない）
     public double ImposedRegimeLegitimacy = 0.3;    // 押し付け政体の正統性上限（低く始まる＝復古の芽。実績ストックが失望を蓄積→宗主が弱れば揺り戻し＝ウィーン体制を書かずに復古が出る）
     // === 全域監査2026-07-11の配線系13本（2026-07-25一括配線・2026-07-27に全点火・第1〜3群）===

@@ -1,3 +1,4 @@
+# (1699) c206fk：旗 ImposeCrownFromLoser は焼き込み済み（定義を消した）＝この台本の旗の書き換えは今の木では当たらない。古い突然変異の記録として残す。
 # (943) c83ic 突然変異：使い捨ての木の Diplomacy.cs に M1〜M6 を 1 本ずつ当てる（バイトで読み書き＝CRLF を保つ）。
 # 使い方: python mut943.py <木> <M1..M6|RESET>   RESET は git の版へ戻すのではなく、控え（Diplomacy.cs.orig）から戻す。
 import sys, os, shutil

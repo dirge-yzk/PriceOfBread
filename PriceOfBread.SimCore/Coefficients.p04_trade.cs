@@ -124,7 +124,6 @@ public sealed partial class Coefficients
     public double WarWearyThreshold = 0.5;        // 疲弊がこれ超なら新たな戦争に入らない（講和後も数年は減衰中の厭戦が再戦を抑える＝休戦の仕組みの代わり・Q9）
     public double UnificationWarOutlook = 1.0;    // (1681) 旗：統一の宣戦の門（Formations.UnificationWarBlock）に緊張の道と同じ勝ち目の判定（WarOutlook の WinShare＞0.5 かつ WorthFighting）を掛ける（0＝旧の門）
     public double WarExitFromCapacity = 0.0;      // 段 2 の器（既定 0＝今の厭戦の規則）。1＝戦争の出口・調停・動員の深さ・開戦の門を厭戦でなく体制の持ちこたえる力（強制力÷(強制力＋挑戦)）と国難＝内戦だけで読む
-    public double CollapseReachPushShare = 1.0;   // (1524) 旗：崩壊の講和の届き（Diplomacy.cs の reach）＝1 で勝ち手の累計の押しの割合（五分＝0.5）・0 で旧の 2 倍と Clamp01（勝ち手の割合 1/3 以上で満額 1.5 に張り付く）
     public double WarPeaceExhaustion = 0.9;       // 双方がこれ超なら早期講和（疲れ果てて手打ち）
     public double NoContactCollapseBlank = 1.0;   // (1429) 旗：崩壊の側がいて累計の押しが両側 0（一度も接触なし）の戦争はその月に白紙で講和（0＝旧の形・接触なしの崩壊の戦争は Score 0 のまま続く）
     public double CollapseEndsWar = 1.0;          // (1667) 旗：崩壊の側（厭戦が切り目以上）がいる戦争はその月に上書きした戦勝点（±1.5×届き）で講和（0＝旧の形・届き＜2/3 の崩壊の戦争は続く）

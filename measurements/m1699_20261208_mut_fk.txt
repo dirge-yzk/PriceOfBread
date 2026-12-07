@@ -1,0 +1,35 @@
+(1699) c206fk 突然変異の結果（木＝合流前の枝 c206fk の頭・scripts/instruments/c206fk/mut_fk.py）
+注：1 回目の mu1 は緑だった（下の 1 行目）。原因は名簿 DeletedFk1699 の正規表現の  が制御文字になっていた入力の誤り（コミット 直し）。直した後の mu1 の再実行が最後の行（赤）。
+mu1 μ1 名を 1 つ SimCore へ書き戻す［RetiredNameRosterTests］ 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2 μ2 移した番人の主張の行を壊す（兵の弱い敗者は属国になる→ならない）［VassalAcceptByForceTests］ 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.VassalAcceptByForceTests.T2_兵の弱い敗者は属国になる [1 s]
+mu3a μ3 崩壊の講和の届きを旧の式（2 倍）へ［CollapseReachTests］ 失敗!   -失敗:     5、合格:     3、スキップ:     0、合計:     8、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 1) [35 ms]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L1_押し1対1の崩壊は戦勝点0_75で決定的に届かず旗0では続き旗1ではその月に講和する(endsFlag: 0) [12 ms]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L2_押し9対1の崩壊は戦勝点1_35で講和する [25 ms]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 1) [48 ms]
+  失敗 PriceOfBread.Tests.CollapseReachTests.L4_計器wexitの旧の決定的はエンジンと同じ旗の届きで数える(endsFlag: 0) [16 ms]
+mu3b μ3 分離の国庫の分与を人口の比へ［SecessionTreasuryShareTests］ 失敗!   -失敗:     6、合格:     1、スキップ:     0、合計:     7、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.SecessionTreasuryShareTests.T8_計器は同じ盤面で旧と新の規則と実際の分与を並べる [2 s]
+  失敗 PriceOfBread.Tests.SecessionTreasuryShareTests.T7_残る州の貯蓄の和が負で比が1を超える盤面も削らない_保存は保つ [21 ms]
+  失敗 PriceOfBread.Tests.SecessionTreasuryShareTests.T4_片側の貨幣が0なら分与は0 [14 ms]
+  失敗 PriceOfBread.Tests.SecessionTreasuryShareTests.T6_移る州の負の貯蓄は分子と分母の両方に入る [14 ms]
+  失敗 PriceOfBread.Tests.SecessionTreasuryShareTests.T1_旗1の分与は移る州の貯蓄の和を親の貯蓄の和で割った比で_親の減りが子の国庫 [13 ms]
+  失敗 PriceOfBread.Tests.SecessionTreasuryShareTests.T3_移る州の貯蓄が大きい盤面でも分母は移す前の親の貯蓄の和 [11 ms]
+mu3c μ3 力による属国の受け入れを常に真へ［VassalAcceptByForceTests］ 失敗!   -失敗:     4、合格:     3、スキップ:     0、合計:     7、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.VassalAcceptByForceTests.T1_勝者の届く力を兵が上回る敗者は属国にならず境界の割譲になる [37 ms]
+  失敗 PriceOfBread.Tests.VassalAcceptByForceTests.T6_投射が届かない分だけ受け入れが落ちる [35 ms]
+  失敗 PriceOfBread.Tests.VassalAcceptByForceTests.T4_宗主の交代も同じ力の比(dependentMilitary: 1000000, expectTaken: False) [45 ms]
+  失敗 PriceOfBread.Tests.VassalAcceptByForceTests.T3_1州の国の保護国も同じ力の比(loserMilitary: 1000000, expectProtectorate: False) [12 ms]
+mu3d μ3 押し付けの王冠を段の頭でなく今の王冠から［ImposeCrownFromLoserTests］ 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.ImposeCrownFromLoserTests.旗1_同じ月の連鎖は段の頭の王冠から写す [15 ms]
+mu3e μ3 崩壊の講和の負け手の記帳を外す［CollapsePeaceTests］ 失敗!   -失敗:     6、合格:     6、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は両者の厭戦が1_0で並ぶ戦争も集合に入る [46 ms]
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は同じ月の同じ敗者の崩壊の講和の賠償を1回分にして押しの累計の比で配る [15 ms]
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1で押しが正の勝者は取り分が0にならない [13 ms]
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1は塹壕の前後で押しの大小が入れ替わる戦争も敗者を歩の本体と同じに決める [44 ms]
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1で調停の戦争の白紙の旗が0なら列強の調停の戦争も崩壊で賠償を払い集合に入る [18 ms]
+  失敗 PriceOfBread.Tests.CollapsePeaceTests.旗1の取り分は押しの向きが入れ替わっても勝者の押しで決まる [34 ms]
+--- mu1 再実行（正規表現の直し後）---
+mu1 μ1 名を 1 つ SimCore へ書き戻す［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]

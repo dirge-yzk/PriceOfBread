@@ -12,7 +12,6 @@ SuffrageConcession	1	重み	-	-	-
 ReactionFromLoss	0	重み	-	-	-
 SecessionPressureScale	1	重み	-	-	-
 CultureSecessionWeight	1	重み	-	-	-
-SecessionTreasuryByMoney	1	旗	137	139	e391f1c2d (1318)
 DesperationChallengeWeight	1	重み	-	-	-
 DesperationConsciousnessGate	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 DefaultArrearsMonths	1	重み	-	-	-
@@ -50,7 +49,6 @@ EndowmentCostFollowsAbundance	0	器	-	-	-
 EndowmentCostFollowsScarcity	0	器	-	-	-
 ArmsWarWearScale	1	重み	-	-	-
 WarExitFromCapacity	0	器	-	-	-
-CollapseReachPushShare	1	旗	170	172	95bb689f8 (1524)
 NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
 PortCapToThroughput	1	重み	-	-	-
 ForcedPeaceBlankOverCollapse	0	器	-	-	-
@@ -73,13 +71,11 @@ IsolationExportWeight	1	重み	-	-	-
 RentProtectionWeightCoef	1	重み	-	-	-
 AssimilationRevival	0	器	-	-	-
 AiDevelopmentalSubsidy	0	重み	-	-	-
-ImposeCrownFromLoser	1	旗	83	85	ba2008f5c (943)
 TransportCongestionWeight	1	重み	-	-	-
 LandAnchorCapacityWeight	1	重み	-	-	-
 DistanceWarDecay	1	重み	-	-	-
 FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
-CollapsePeaceOneShare	1	旗	60	62	14d87b09e (791)
 HoardPanicWeight	1	重み	-	-	-
 LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 SpecialistExitBanPrefScale	0	重み	-	-	-
@@ -138,7 +134,6 @@ NationalizationStateShare	1	重み	-	-	-
 FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs
 SlotWear	1	旗	184	186	(1606) c184sb
 BuildSeesVacancy	1	旗	186	188	(1614) c186vb
-VassalAcceptByForce	1	旗	193	195	(1642) c193vs
 FallAnchorCommonerMean	1	旗	198	200	(1662) c198rm
 CollapseEndsWar	1	旗	199	201	(1667) c199ce
 UnificationWarOutlook	1	旗	202	204	(1681) c202uw

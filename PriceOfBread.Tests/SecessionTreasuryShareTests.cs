@@ -20,11 +20,10 @@ public class SecessionTreasuryShareTests
     private static List<Pop> Civ(Region r) => r.Pops.Where(p => !p.IsSoldier && p.Size > 1e-9).ToList();
 
     /// <summary>盤面：国庫 tre・首都 C の 1 POP に c・X の POP に xs（先頭から）・Y の 1 POP に y・ほかの POP の貯蓄は 0。</summary>
-    private static Board Make(double flag, double tre, double c, double[] xs, double y)
+    private static Board Make(double tre, double c, double[] xs, double y)
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: Seed, coef: new Coefficients()) { DiplomacyFrozen = true };
         var uk = sim.Nations.First(n => Instruments.NameOf(n.World) == "イギリス").World;
-        uk.Coef.SecessionTreasuryByMoney = flag;
         Assert.True(uk.Regions.Count >= 4, $"前提：イギリスの州が 4 つ以上（{uk.Regions.Count}）");
         foreach (var r in uk.Regions) foreach (var p in r.Pops) p.SetSavings(0);
         var C = uk.Regions[0];
@@ -59,7 +58,7 @@ public class SecessionTreasuryShareTests
     [Fact]
     public void T1_旗1の分与は移る州の貯蓄の和を親の貯蓄の和で割った比で_親の減りが子の国庫()
     {
-        var b = Make(1, 1e5, 1e6, [40], 10);
+        var b = Make(1e5, 1e6, [40], 10);
         double want = 1e5 * 50 / (1e6 + 50);
         double tre0 = b.Uk.Treasury.Value;
         var child = Spawn(b, b.X, b.Y);
@@ -69,20 +68,9 @@ public class SecessionTreasuryShareTests
     }
 
     [Fact]
-    public void T2_旗0は今の人口の比のまま()
-    {
-        var b = Make(0, 1e5, 1e6, [40], 10);
-        double pm = PopSum([b.X, b.Y]), pp = PopSum(b.Uk.Regions);
-        double want = 1e5 * pm / pp;
-        Assert.True(Math.Abs(want - 1e5 * 50 / (1e6 + 50)) > 1.0, $"前提：旧と新の規則が見分けられない（{want}）");
-        var child = Spawn(b, b.X, b.Y);
-        Near(want, child.Treasury.Value, "子の国庫（旧の規則）");
-    }
-
-    [Fact]
     public void T3_移る州の貯蓄が大きい盤面でも分母は移す前の親の貯蓄の和()
     {
-        var b = Make(1, 1e5, 1e6, [5e5], 10);
+        var b = Make(1e5, 1e6, [5e5], 10);
         var child = Spawn(b, b.X, b.Y);
         Near(1e5 * (5e5 + 10) / (1e6 + 5e5 + 10), child.Treasury.Value, "子の国庫");
     }
@@ -90,13 +78,13 @@ public class SecessionTreasuryShareTests
     [Fact]
     public void T4_片側の貨幣が0なら分与は0()
     {
-        var b = Make(1, 1e5, 1e6, [0], 0);   // 移る州の貯蓄 0
+        var b = Make(1e5, 1e6, [0], 0);   // 移る州の貯蓄 0
         double tre0 = b.Uk.Treasury.Value;
         var child = Spawn(b, b.X, b.Y);
         Assert.Equal(0.0, child.Treasury.Value);
         Assert.Equal(tre0, b.Uk.Treasury.Value);
 
-        var b2 = Make(1, 1e5, -50, [40], 10);   // 親の貯蓄の和 0（首都の借越 −50＋40＋10）
+        var b2 = Make(1e5, -50, [40], 10);   // 親の貯蓄の和 0（首都の借越 −50＋40＋10）
         double tre2 = b2.Uk.Treasury.Value;
         var child2 = Spawn(b2, b2.X, b2.Y);
         Assert.Equal(0.0, child2.Treasury.Value);
@@ -106,7 +94,7 @@ public class SecessionTreasuryShareTests
     [Fact]
     public void T5_負の国庫からは分与しない()
     {
-        var b = Make(1, -1e5, 1e6, [40], 10);
+        var b = Make(-1e5, 1e6, [40], 10);
         var child = Spawn(b, b.X, b.Y);
         Assert.Equal(0.0, child.Treasury.Value);
         Assert.Equal(-1e5, b.Uk.Treasury.Value);
@@ -115,7 +103,7 @@ public class SecessionTreasuryShareTests
     [Fact]
     public void T6_移る州の負の貯蓄は分子と分母の両方に入る()
     {
-        var b = Make(1, 1e5, 1e6, [60, -20], 10);   // X の和は 40（T1 と同じ）
+        var b = Make(1e5, 1e6, [60, -20], 10);   // X の和は 40（T1 と同じ）
         var child = Spawn(b, b.X, b.Y);
         Near(1e5 * 50 / (1e6 + 50), child.Treasury.Value, "子の国庫");
     }
@@ -123,7 +111,7 @@ public class SecessionTreasuryShareTests
     [Fact]
     public void T7_残る州の貯蓄の和が負で比が1を超える盤面も削らない_保存は保つ()
     {
-        var b = Make(1, 1e5, -500, [400], 200);   // 移る 600・親の和 100＝比 6
+        var b = Make(1e5, -500, [400], 200);   // 移る 600・親の和 100＝比 6
         double tre0 = b.Uk.Treasury.Value;
         var child = Spawn(b, b.X, b.Y);
         Near(1e5 * 600 / 100, child.Treasury.Value, "子の国庫");
@@ -151,14 +139,12 @@ public class SecessionTreasuryShareTests
     }
     private static double D(Dictionary<string, string> r, string k) => double.Parse(r[k], System.Globalization.CultureInfo.InvariantCulture);
 
-    [Theory]
-    [InlineData(0.0)]
-    [InlineData(1.0)]
-    public void T8_計器は同じ盤面で旧と新の規則と実際の分与を並べる(double flag)
+    [Fact]
+    public void T8_計器は同じ盤面で旧と新の規則と実際の分与を並べる()
     {
         WithInstruments(() =>
         {
-            var b = Make(flag, 1e5, 1e6, [60, -20], 10);
+            var b = Make(1e5, 1e6, [60, -20], 10);
             double pm = PopSum([b.X, b.Y]), pp = PopSum(b.Uk.Regions);
             double wantOld = 1e5 * pm / pp, wantNew = 1e5 * 50 / (1e6 + 50);
             Instruments.Quarter(b.Sim, Seed, 0);
@@ -167,11 +153,11 @@ public class SecessionTreasuryShareTests
             Instruments.Quarter(b.Sim, Seed, 1);
             var r = OnlyRow(b.Sim, 1);
             Assert.Equal("イギリス", r["parent"]); Assert.Equal(b.X.Name, r["firstRegion"]); Assert.Equal("2", r["regions"]);
-            Assert.Equal("0", r["capitalRisingFlag"]); Assert.Equal(flag > 0 ? "1" : "0", r["byMoneyFlag"]); Assert.Equal("0", r["shareOverOneFlag"]);
+            Assert.Equal("0", r["capitalRisingFlag"]); Assert.Equal("1", r["byMoneyFlag"]); Assert.Equal("0", r["shareOverOneFlag"]);
             Near(50, D(r, "movedMoney"), "movedMoney"); Near(-20, D(r, "movedNegSavings"), "movedNegSavings"); Near(1e6 + 50, D(r, "parentMoney"), "parentMoney");
             Near(pm, D(r, "movedPopK"), "movedPopK"); Near(pp, D(r, "parentPopK"), "parentPopK"); Near(1e5, D(r, "parentTreasury"), "parentTreasury");
             Near(wantOld, D(r, "oldRuleT"), "oldRuleT"); Near(wantNew, D(r, "newRuleT"), "newRuleT");
-            Near(flag > 0 ? wantNew : wantOld, D(r, "actualT"), "actualT");
+            Near(wantNew, D(r, "actualT"), "actualT");
             Near(child.Treasury.Value, D(r, "actualT"), "actualT＝子の国庫");
             Instruments.Quarter(b.Sim, Seed, 2);
             Assert.Empty(Instruments.SecTreasPeek(b.Sim));
