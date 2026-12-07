@@ -79,12 +79,22 @@ def seed(d, sd):
                 _, _, _, sec, ver = hit[-1]
                 k = ('crushSec' if sec else 'crushUp') if ver == 1 else ('rebelWon' if not sec else 'afterIndep')
             again = i + 2 < len(s) and s[i + 2][0] - qc <= 2
-            rets.append((qc, r, na, k, again, nb))
+            rets.append((qc, r, na, k, again, nb, (s[i + 2][0] - qc) if i + 2 < len(s) else None))
+    # R6（反証役の中の指摘への記録・2 段目の追記）：鎮定の返りの後、同じ州が持ち主 A をまた離れるまでの四半期（無ければ None）は rets の 7 つ目。
+    # R7（反証役の低の指摘）：鎮定（verdict=1）で A へ移った州のうち、B の前の持ち主が A でない物（反乱国が戦の中で得た親の外の州）の数。
+    nonOrig = collections.Counter()
+    for r, s in own.items():
+        for i in range(2, len(s)):
+            (qx, nx), (qb, nb), (qc, nc) = s[i - 2], s[i - 1], s[i]
+            if nx == nc or not (seen[nb] >= qb - 1 and seen[nb] > 0): continue
+            hit = [x for x in cw if x[1] == nc and x[2] == nb and qb - 1 <= x[0] <= qc and x[4] == 1]
+            if hit: nonOrig['crushSec' if hit[-1][3] else 'crushUp'] += 1
+    out['nonOrig'] = dict(nonOrig)
     dom = {}
     want = collections.defaultdict(list)   # (州, A) → 返りの四半期の並び
     old = {}                               # 旧の規則の値＝返る前の最後の行（持ち主 B）の支配度＝今の形なら持ち越される値
     wantB = collections.defaultdict(list)
-    for qr, r, na, _, _, nb in rets: want[(r, na)].append(qr); wantB[(r, nb)].append(qr)
+    for qr, r, na, _, _, nb, _ in rets: want[(r, na)].append(qr); wantB[(r, nb)].append(qr)
     if want:
         for ix, a in rows(f'{d}/rule_s{sd}.tsv'):
             key = (a[ix['region']], a[ix['nation']])
@@ -95,19 +105,23 @@ def seed(d, sd):
             for qr in want[key]:
                 if q >= qr and (key[0], key[1], qr) not in dom: dom[(key[0], key[1], qr)] = float(a[ix['dominanceShare']])
     kinds = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0])   # n・<0.1・0.1〜0.5・0.5〜0.9・≥0.9・また離れた・返る前の値 <0.1
-    for qr, r, na, k, ag, nb in rets:
+    gaps = collections.defaultdict(list)
+    for qr, r, na, k, ag, nb, gp in rets:
+        gaps[k].append(gp)
         b = kinds[k]; b[0] += 1; b[5] += ag
         if old.get((r, qr), 1.0) < 0.1: b[6] += 1
         v = dom.get((r, na, qr))
         if v is None: continue
         b[1 if v < 0.1 else 2 if v < 0.5 else 3 if v < 0.9 else 4] += 1
     out['rets'] = {k: tuple(v) for k, v in kinds.items()}
+    out['gaps'] = dict(gaps)
     out['cwKinds'] = collections.Counter(('sec' if x[3] else 'up', x[4]) for x in cw)
     return out
 
 def block(d, sb, n, tag):
     if d == '-' or not os.path.isdir(d): print(f'[{tag}] なし: {d}'); return None
     tot = collections.Counter(); rk = collections.defaultdict(lambda: [0] * 7); cwk = collections.Counter(); qmax = 0.0
+    gk = collections.defaultdict(list); no = collections.Counter()
     print(f'[{tag}] {d}')
     for sd in range(sb, sb + n):
         if not os.path.exists(f'{d}/nation_s{sd}.tsv'): print(f'  種 {sd} 欠け'); continue
@@ -117,6 +131,8 @@ def block(d, sb, n, tag):
         for k, v in o['rets'].items():
             for j in range(7): rk[k][j] += v[j]
         cwk.update(o['cwKinds'])
+        for k, v in o['gaps'].items(): gk[k].extend(v)
+        no.update(o['nonOrig'])
         print(f'  種 {sd}: 建ち直し {o["rebirth"]} {o["rebirthTop"]}・国の数の最大 {o["nationsMax"]}・輪の周 {o["loopTurns"]}（州 {o["loopRegions"]}）{o["loopTop"]}・'
               f'植民地からの分離 {o["colSec"]}／新しい国への移り {o["newMoves"]}・清の共有分母の最大 {o["divQing"]:g}・上位 {[(a, round(b, 2)) for a, b in o["divTop"]]}')
     print(f'  [{tag}] 和: 建ち直し {tot["rebirth"]}・輪の周 {tot["loopTurns"]}（州 {tot["loopRegions"]}）・植民地からの分離 {tot["colSec"]}・新しい国への移り {tot["newMoves"]}・'
@@ -130,6 +146,12 @@ def block(d, sb, n, tag):
     print(f'  [{tag}] D0 鎮定の返り（分離戦と蜂起）で最初の支配度 ≥0.9 の割合: {hi}/{n}' + (f' = {hi / n:.3f}' if n else '（返り 0）'))
     v = rk.get('crushSec'); ns = (v[1] + v[2] + v[3] + v[4]) if v else 0
     print(f'  [{tag}] D0s 鎮定の分離戦の返りで最初の支配度 ≥0.9 の割合: {v[4] if v else 0}/{ns}' + (f' = {v[4] / ns:.3f}' if ns else '（返り 0）') + '（旗 1 の予言 1.000・今の形は旧の値を持ち越す）')
+    for k in ('crushSec', 'crushUp'):
+        g = gk.get(k, [])
+        bk = [sum(1 for x in g if x is not None and lo <= x <= hi) for lo, hi in ((1, 2), (3, 8), (9, 16), (17, 40), (41, 10 ** 6))]
+        print(f'  [{tag}] R6 {k} の返りからまた離れるまでの四半期（数 {len(g)}・1〜2: {bk[0]}・3〜8: {bk[1]}・9〜16: {bk[2]}・17〜40: {bk[3]}・41〜: {bk[4]}・離れない: {sum(1 for x in g if x is None)}）'
+              f'・40 四半期以内にまた離れた {sum(bk[:4])}・最短 {min([x for x in g if x is not None], default="-")}')
+    print(f'  [{tag}] R7 鎮定で A へ移った州のうち B の前の持ち主が A でない物: {dict(no) if no else 0}')
     return tot
 
 if __name__ == '__main__':
