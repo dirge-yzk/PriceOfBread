@@ -131,3 +131,8 @@
   ・flag_life.tsv：この線は末に 1 行。fj は焼く旗の行を消す（別の行）。
   ・tw の持ち物（Runner・PlayText・Tests.Ui ほか）と重ならない。App・Display・Runner・EventRecord.cs・Territory.cs は 0 行。
  入れない物：共有分母の数え方（候補 2）・植民地の初期値（候補 3）・WarPushSpeed・Rule[4]・割譲の支配度・参戦の連鎖・R17・停戦。
+
+★2026-12-07 追記（前半の担当・実装の後・突然変異を回す前・世界の腕は回さない線）
+ ・[5] の紙の予言の直し（台本 scripts/instruments/c204sl/mut.py を書いて読み直した）：μ7（置く所を Rehome の Returned へ移す）は全ての Returned に掛かる＝T5 に加えて
+   T2（旗 0 でも 1）・T3（平和的な復帰も Returned を通る）・T4（反乱の勝ちも同じ）も赤の予言。μ0 は旗の寿命の表（FlagLifeTableTests の既定の一致）も赤の予言（表 1・係数 0）。
+   台本は ReturnedDominanceFullTests と FlagLifeTableTests を回す。門の数と門の文は変えない。
