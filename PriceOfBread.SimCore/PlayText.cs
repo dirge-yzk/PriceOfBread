@@ -163,13 +163,13 @@ public static class PlayText
         return $"銀行と信用： 貸しの残高 {loans}　貸出金利（実効） {w.LoanRatePerYear.Value:P1}＝スプレッド {c.LoanSpreadPerYear.Value:P1}＋政策金利の重み {c.PolicyRateLoanWeight:F2}×政策金利 {w.InterestRate:P0}　金融過熱度 {w.FinancialHeat:F2}";
     }
 
-    /// <summary>(1683) (e) 交戦中の戦争 1 本の戦況の行（自国側の戦勝点・経過の月・両側の厭戦）。</summary>
+    /// <summary>(1683) (e) 交戦中の戦争 1 本の戦況の行（自国側の戦勝点・経過の月）。厭戦は廃止の名＝PlayHarness の報告の行が出す。</summary>
     public static string ActiveWarLine(War war, Power self)
     {
         bool isA = war.A.Id == self.Id;
         var foe = isA ? war.B : war.A;
         double mine = isA ? war.Score : -war.Score;
-        return $"  交戦中： {foe.Name}　経過 {war.Months} か月　自国側の戦勝点 {mine:+0.00;-0.00;0.00}　厭戦 自国 {self.WarExhaustion:P0}・相手 {foe.WarExhaustion:P0}";
+        return $"  交戦中： {foe.Name}　経過 {war.Months} か月　自国側の戦勝点 {mine:+0.00;-0.00;0.00}";
     }
 
     /// <summary>(1683) (f) 関税の報復の偏りが 0 でない時の理由（目標＝置いた目標＋偏りを床〜100% で丸めた値）。</summary>

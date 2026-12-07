@@ -107,7 +107,7 @@ public class ArrearsOpenedRoomTests
 
     /// <summary>不換のフランスで、毎月の月初に国債の平均クーポンを利払いの請求が広義の貨幣の 0.3 倍になる高さへ置き、借入を閉じ、兌換を conv に置いて months か月進める。
     /// 返り値＝不履行の累計・不履行の回数・切り下げの累計の増分。</summary>
-    private static (double arrears, int defaults, double devalued) RunMonths(double conv, int months)
+    private static (double arrears, int defaults, double devalued, double minFunding) RunMonths(double conv, int months)
     {
         var cfg = OpeningFixture.Named("フランス");
         cfg.InitialMonetaryLaw = MonetaryStandardLaw.Fiat;
@@ -117,6 +117,7 @@ public class ArrearsOpenedRoomTests
         w.Coef.MaxInterestShareOfRevenue = new Share(0);   // 利払いの上限の門が閉じている＝不履行の累計が数える月
         w.WarmupFrozen = false;
         double d0 = w.CumulativeDevaluation;
+        double minFunding = 1.0;
         for (int m = 0; m < months; m++)
         {
             double broad = w.BroadMoney.Value;
@@ -124,14 +125,16 @@ public class ArrearsOpenedRoomTests
             w.BorrowCooldownMonths = 99;
             w.Convertibility = conv;
             for (int d = 0; d < Calendar.DaysPerMonth; d++) sim.StepDay();
+            minFunding = Math.Min(minFunding, w.FiscalFundingRatio.Value);
         }
-        return (w.InsolvencyMonths, w.SovereignDefaultCount, w.CumulativeDevaluation - d0);
+        return (w.InsolvencyMonths, w.SovereignDefaultCount, w.CumulativeDevaluation - d0, minFunding);
     }
 
     [Fact]
     public void W1_兌換1の不換の月はSimulationを通しても積まない()
     {
         var on = RunMonths(1.0, 3);
+        Assert.True(on.minFunding < 1.0, "前提が崩れた：払えない額が出ない月＝0 を積むのが自明になる・minFunding " + on.minFunding);   // (1687) 旗 0 の行が消えた後の穴（常に未払いにする実装でも緑にならない）
         Assert.Equal(0.0, on.devalued);   // 前提：兌換 1＝余地 0＝切り下げ 0
         Assert.Equal(0, on.defaults);
         Assert.Equal(0.0, on.arrears);

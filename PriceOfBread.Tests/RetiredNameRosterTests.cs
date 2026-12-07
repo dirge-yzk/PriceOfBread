@@ -82,7 +82,6 @@ public class RetiredNameRosterTests
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsUnif.cs", 3),
         ("WarExhaustion", "SimCore", "Instruments/InstrumentsWexit.cs", 5),
         ("WarExhaustion", "SimCore", "MultiNationSim.cs", 1),
-        ("WarExhaustion", "SimCore", "PlayText.cs", 1),   // (1683) tv：交戦中の戦況の行が自国・相手の Power.WarExhaustion を読む（報告の表示だけ）
         ("WarExhaustion", "Runner", "PlayHarness.cs", 1),
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Politics.cs", 1),
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Refresh.cs", 1),
