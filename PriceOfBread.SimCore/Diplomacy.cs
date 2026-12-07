@@ -2788,12 +2788,12 @@ public sealed class Diplomacy
                     else
                     {
                         // ⚠単州国は「最後の1州ガード」で割譲不能＝旧は**無言不発**（圧勝しても何も得られない）。〔履歴 Diplomacy.cs#317〕
-                        if (dw.Regions.Count <= 1)
+                        if (dw.Regions.Count <= 1 && !(c.UnificationPeaceAnnex > 0 && (ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true))))   // (1693) 旗 1：統一の目的の標的は保護国より先に国ごと併合を試す（届けば併合・届かない標的と標的でない国は今の保護国）
                         {
                             if (vAcc) SetDependency(winner, loser);   // (1642) 受け入れない時は何も得ない（1 州の国は境界の割譲も最後の 1 州のガードで起きない＝旧の無言不発と同じ）
                             if (vAcc) Log.On?.Add(EventForm.Protectorate, _year, [EventRef.Actor(winner), EventRef.Target(loser)], absScore);
                         }
-                        else ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true);   // 同族＝安く併呑＝首都含む価値ある州を直接併合（属国化せず吸収）
+                        else if (!ceded) ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true);   // (1693) 上で併合を予約した時は 2 度目を呼ばない・同族＝安く併呑＝首都含む価値ある州を直接併合（属国化せず吸収）
                         handled = true;
                     }
                 }
@@ -2896,7 +2896,7 @@ public sealed class Diplomacy
     private bool CedeTerritory(Coefficients c, World loser, Power winner, string loserName, ref double budget, CessionReach? cessReach, bool takePrize = false)
     {
         if (winner.Nation is not { } ww) return false;   // 抽象勢力は受け皿の World を持たない（呼び出し側で gate 済みだが二重防御）
-        if (loser.Regions.Count <= 1) return false;   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）
+        if (loser.Regions.Count <= 1 && !(takePrize = (c.UnificationPeaceAnnex > 0 && UnificationAnnexable(c, loser, winner)))) return false;   // 最後の1州は割譲しない（総征服=国家消滅は別機構＝回避）・(1693) 旗 1：勝ち手の今の統一の目的の標的だけは首都の 1 州を候補にして下の割譲と同じ判定（投射圏・上陸・予算）に掛け、届けば国ごと併合を予約（ReserveAnnex）
         if (cessReach is not null) return CedeTerritoryUnified(c, loser, winner, ww, loserName, ref budget, cessReach, takePrize);   // CedeTerritoryUnified〔履歴 Diplomacy.cs#330〕
         // 〔履歴 Diplomacy.cs#331〕
         (double Lat, double Lon) capBase = (0, 0);
@@ -2977,7 +2977,7 @@ public sealed class Diplomacy
     private void CedeRegion(Coefficients c, World loser, Power winner, World ww, Region cede, string loserName)
     {
         //   民族の一致＝両国の主流文化が同じか（違えば割譲州の住民は勝者の中核民族ではない＝col-04）。
-        Territory.TransferRegion(loser, ww, cede, Territory.Rehoming.Ceded, sameCore: loser.SelfPower is { } lsp0 && lsp0.Culture == winner.Culture);
+        if (loser.Regions.Count > 1) Territory.TransferRegion(loser, ww, cede, Territory.Rehoming.Ceded, sameCore: loser.SelfPower is { } lsp0 && lsp0.Culture == winner.Culture); else PendingAnnexations.Add((winner, loser.SelfPower!));   // (1693) 最後の 1 州（ガードを通るのは統一の目的の標的だけ）＝国ごと併合の予約（州は四半期の末に DissolveNation が同じ Ceded で渡す・不満と出来事は下の割譲と同じ行）
         foreach (var p in cede.Pops) p.Militancy = Math.Min(1, p.Militancy + c.CededColonyMilitancy);   // 被征服の不満
         // 0〔履歴 Diplomacy.cs#341〕
         loser.LostRegionsCumulative += 1.0;
@@ -3395,4 +3395,20 @@ public sealed class Diplomacy
             if (reach[k] > 0) AddTension(big, other, c.ThreatTensionPerMonth * threat * reach[k], TensionReason.Threat);
         }
     }
+
+    /// <summary>(1693) c205ud 統一の講和の併合の予約（勝ち手, 負け手）。講和（月の歩）が置き、四半期の末の MultiNationSim.AnnexPendingNations が国を溶かして空にする
+    /// （国を Nations から外せるのは MultiNationSim だけ・反乱の決着の予約 PendingReintegrations とは後始末が違う＝別の一覧）。四半期の間は常に空。</summary>
+    public readonly List<(Power Winner, Power Loser)> PendingAnnexations = [];
+
+    /// <summary>(1693) c205ud 割譲の最後の 1 州のガード（CedeTerritory）を通してよいか＝負け手が 1 州で、勝ち手の今の統一の目的の標的（どの講和でも・戦争の種類は読まない）。
+    /// 標的は毎回導く（Formations.UnificationCandidate と UnificationTargets＝AI の TryUnificationWars とプレイヤーの CanUnificationWar と同じ関数）。
+    /// 同じ四半期に同じ負け手を既に予約していれば偽（州は既に渡した）。通った後の投射圏・上陸・予算の判定・被征服の不満・出来事は割譲と同じ（CedeTerritory の本体と CedeRegion＝予約は CedeRegion が置く）。</summary>
+    private bool UnificationAnnexable(Coefficients c, World loser, Power winner)
+    {
+        if (winner.Nation is not { } ww || loser.SelfPower is not { } lp || loser.Regions.Count != 1) return false;
+        if (PendingAnnexations.Exists(x => x.Loser == lp)) return false;
+        var rule = Formations.UnificationCandidate(this, winner, ww, c);
+        return rule is not null && Formations.UnificationTargets(this, winner, rule).Contains(lp);
+    }
+
 }

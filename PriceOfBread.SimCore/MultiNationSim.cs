@@ -969,7 +969,7 @@ public sealed class MultiNationSim
                     Diplomacy.Log.On?.Add(EventForm.RumpReturned, pw2.Year, [EventRef.Actor(rp2), EventRef.Target(par2)]);
                 }
             }
-        if (Diplomacy.PendingReintegrations.Count == 0) return;
+        AnnexPendingNations(); if (Diplomacy.PendingReintegrations.Count == 0) return;   // (1693) 統一の講和の併合を反乱の再併合より先に（予約が空なら何もしない）
         foreach (var (parentP, rebelP, rebelWon, rebelPolity) in Diplomacy.PendingReintegrations)
         {
             int pi = Nations.FindIndex(n => n.World.SelfPower == parentP);
@@ -981,7 +981,7 @@ public sealed class MultiNationSim
     }
 
     // 予約 1 組ぶんの国の消滅の本体（反乱国 ri を親 pi へ溶かす）＝ReabsorbNations の予約の環から切り出した 1 本（段 F の講和・征服の消滅も同じ関数を呼ぶ前提・文の順は元のまま・internal＝番人が 1 組だけ直に踏む）。
-    internal void DissolveNation(Power parentP, Power rebelP, int pi, int ri, bool rebelWon, Polity rebelPolity, System.Collections.Generic.HashSet<Power>? peaceful)
+    internal void DissolveNation(Power parentP, Power rebelP, int pi, int ri, bool rebelWon, Polity rebelPolity, System.Collections.Generic.HashSet<Power>? peaceful, bool annex = false)
     {
         var pw = Nations[pi].World; var rw = Nations[ri].World;
         // ★政体の変更は州が戻った後（下の決着の当てはめ）＝革命の後始末（失脚・恐怖政治・土地改革）が再統一した国の全POPに掛かる（旧経路の内戦の勝ちと同じ範囲）。〔履歴 MultiNationSim.cs#109〕
@@ -997,7 +997,7 @@ public sealed class MultiNationSim
                 pp.BondHoldings = default;
             }
         // ★返還州の Id は親の中で最大＋1（Territory.Adopt）。〔履歴 MultiNationSim.cs#111〕
-        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, Territory.Rehoming.Returned); if (!rebelWon && _coef.ReturnedDominanceFull > 0 && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
+        foreach (var rr in moving) { Territory.TransferRegion(rw, pw, rr, annex ? Territory.Rehoming.Ceded : Territory.Rehoming.Returned, sameCore: annex && rebelP.Culture == parentP.Culture); if (!rebelWon && _coef.ReturnedDominanceFull > 0 && !(peaceful?.Contains(rebelP) ?? false)) rr.Dominance = 1.0; }   // (1689) c204sl 鎮定（親の勝ち・平和的な復帰でない）で返った州＝力で取り戻した＝独立の確定と同じ支配度 1（行の数は保つ＝[CallerLineNumber] の鍵）
         // 遷都の1本（World.SetCapital＝Id と Regions[0]・距離の基準の座標・植民地財）。〔履歴 MultiNationSim.cs#112〕
         if (pw.SecedingRegion is { } seat && moving.Contains(seat)) pw.SetCapital(seat);
         if (pw.SecedingRegion is { } seat2 && (moving.Contains(seat2) || !Diplomacy.Wars.Exists(x => x.CivilWarParent == parentP))) pw.SecedingRegion = null;
@@ -1051,7 +1051,7 @@ public sealed class MultiNationSim
         // PairFlowQ〔履歴 MultiNationSim.cs#117〕
         if (Market.PairFlowQ is { } pfq && ri < pfq.Length)
             Market.PairFlowQ = pfq.Where((_, a) => a != ri).Select(row => row.Where((_, b) => b != ri).ToArray()).ToArray();
-        Diplomacy.Log.Add(!rebelWon
+        if (!annex) Diplomacy.Log.Add(!rebelWon   // (1693) 統一の講和の併合は講和の時に RegionCeded を書いた
             ? EventForm.ReabsorbedAfterWar
             : rebelPolity != polityBefore
             ? EventForm.ReunifiedUnderRegime
@@ -1730,6 +1730,23 @@ public sealed class MultiNationSim
         if (par) { DispatchHeavyFirstAt(ref _costDiscStep, DiscMode == 2, body); System.Threading.Interlocked.Increment(ref ParallelDiscCount); }
         else if (DiscMode == 3) for (int i = n - 1; i >= 0; i--) body(i);
         else for (int i = 0; i < n; i++) body(i);
+    }
+
+    /// <summary>(1693) c205ud 統一の講和の併合（旗 UnificationPeaceAnnex）：講和（Diplomacy.CedeRegion）が置いた予約を四半期の末に溶かす。
+    /// 国を消す道は DissolveNation の 1 本（annex＝州の付け直し Rehome は割譲と同じ Ceded・出来事は講和の時に書いた）。rebelWon=true＝国債と外債を勝ち手が引き継ぐ貸借（否認しない）・
+    /// 目標の政体は勝ち手の今の政体＝SettleRevolt は何もしない・支配度は置き直さない。被征服の不満は講和の時に CedeRegion が足した（割譲と同じ行）。勝ち手か負け手が既に無ければ飛ばす。</summary>
+    private void AnnexPendingNations()
+    {
+        var queue = Diplomacy.PendingAnnexations;
+        if (queue.Count == 0) return;
+        foreach (var (winner, loser) in queue)
+        {
+            int pi = Nations.FindIndex(n => n.World.SelfPower == winner);
+            int ri = Nations.FindIndex(n => n.World.SelfPower == loser);
+            if (pi < 0 || ri < 0 || pi == ri) continue;
+            DissolveNation(winner, loser, pi, ri, rebelWon: true, Nations[pi].World.Polity, peaceful: null, annex: true);
+        }
+        queue.Clear();
     }
 
 }

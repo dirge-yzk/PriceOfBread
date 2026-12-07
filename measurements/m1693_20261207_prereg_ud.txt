@@ -1,0 +1,240 @@
+(1693) c205ud 事前登録：1 州の国への統一の目的が片づかない輪を、統一の宣戦に勝ち切った講和で解く（R17 の候補 D・A060 の続き・3 回の規則の 1 回目）
+木 0319f26c3（origin/main・(1692) の合流の後）・枝 c205ud・worktree D:/PoB_work/wt_c205ud・作業フォルダ D:/PoB_work/c205ud_work
+書いた者：Claude Opus 5.5（前半の担当）。形は〈尾〉でなく〈入口〉：講和の 1 か所（割譲の最後の 1 州のガード）で、統一の目的が求める州だけガードを外す。
+
+[0] 名乗り
+ ・挙動の線・新しい旗 1 本（UnificationPeaceAnnex・既定 1）・3 回の規則の 1 回目（R17 の候補 D の初めての形）。
+ ・作者 2026-11-11 の〈最後の 1 州のガード〉への答え「これは廃止でよいだろう。国が消滅するのはよくあることだ」（docs/202611/20261111/20261111_ゲームの3つの目標と道筋.md:155）を根拠に置く。ただしガードを全ての戦争で外すのは戦争の作り直し（作者 2026-12-02 の
+   〈戦争は ver2.0 の後に作り直す〉）＝この線では〈勝ち手の今の統一の目的が求める州〉に限る（AI の推奨・確証なし＝範囲の絞りは AI が決めた）。
+ ・指示の位置〈p05 の :56 の下〉から外す所（先頭に名乗る）：旗の行は p05 の末（VassalAcceptByForce の下）に置く。:56 の下に置くと docs/機能の台帳.md の錨
+   （Coefficients.p05_port_insurance.cs:56〜:63 の 6 本）が 1 行ずれる＝錨を取り直す手間を避けた。
+
+[1] §0 頭の読み（基線の生 D:/PoB_work/keep_1692/base_ins 種 1〜10・台本 scripts/instruments/c205ud/udread.py・出力 measurements/m1693_20261207/udread_base_{M,S11,N1}.txt）
+ ・declare（統一の宣戦＝WarTag 3・Diplomacy.cs:1706 だけが立てる）889・同じ組の 2 回目以降 679・組ごとの最大 38（種 10 プロイセン→ハノーファー）・declare の群の参戦の行 1,309（うち suzerain 594）。
+ ・標的が本国 1 州の declare 777（その国 58＝種×国）・その 2 回目以降 646。A 勝ちの declare の後に nation_s から消えた標的 0。
+ ・分け（標的 1 州の 777 本。A 勝ちの講和は peaceva_s の行と組と月で突き合わせた・宗主は dep_s の kind 1／3 の時系列で講和の月に読んだ）：
+     (f) 攻め手の負け・白紙・終わらず 157
+     A 勝ち 620 の全て（620/620）が〈負け手が他国の属国〉＝宗主はフランス 350・イギリス 102・オーストリア 79・清 20・サルデーニャ＝ピエモンテ 19・アメリカ 18 ほか。
+       戦勝点の帯：<1.0 121・1.0〜1.2 118・1.2〜1.4 127・≧1.4 254。
+       (a)〈他国の属国〉で ≧1.4＝254：圧勝の塊（Diplomacy.cs:2765・:2779）の条件 Suzerain(loser) is null に外れ、handled=false で境界改定（:2800 CedeTerritoryOnce）へ落ち、
+           CedeTerritory の最後の 1 州のガード（:2899）で false＝何も得ない。
+       (b) ＜1.4＝366（全て他国の属国でもある）：1.2〜1.4 の 127 は境界改定（:2800）へ落ちて同じガードで false。＜1.2 の 239 は割譲の段に入らない（:2754 の TerritoryCessionScore 1.2）。
+       (c) 力の比で属国を受け入れない 0・(d) 批准の拒否か遠すぎる 0・(e) 統治の費用の枝 0・片づいた（属国にした）0。
+ ・主は (a) と (b)：標的は全て列強の属国で、属国化の枝（宗主なしを求める）に入れず、割譲は最後の 1 州のガードで止まる。≧1.2 の 381 本は全てガード（:2899）に当たっている。
+ ・生で分けられない分は無かった＝使い捨ての木のフック・種 1〜3 の腕は回していない（重い仕事 0）。
+ ・S11（E:/PoB_work/keep_1692/a11 種 11〜20）：declare 910・2 回目以降 704・最大 66（種 12 プロイセン→ハノーファー）・参戦 1,245（suzerain 619）・標的 1 州 786（64 国）・その 2 回目以降 661・(f) 162。
+   a11 には peaceva_s が無い＝A 勝ちの分けは出ない（記録）。
+ ・N1（E:/PoB_work/keep_1688/n1 種 1〜10・古い木）：declare 904・2 回目以降 608・最大 19・参戦 1,686（suzerain 755）・標的 1 州 782・消えた標的 0。
+
+[2] 形（実装の前に固定）
+ 選んだ形：(F1)〈勝ち手の今の統一の目的の標的なら、割譲の最後の 1 州のガードを外し、負け手を国ごと併合する〉。(F2)(F3) は採らない。
+ ・Diplomacy.cs:2899 CedeTerritory の 1 行（行の数は同じ）：
+     if (loser.Regions.Count <= 1) return c.UnificationPeaceAnnex > 0 && AnnexForUnification(c, loser, winner, loserName);
+   ＝割譲の段（戦勝点 ≧ TerritoryCessionScore 1.2・崩壊の束は cg.AbsMax）が〈必要な土地〉として最後の 1 州を求めた時だけ働く。今の式の段（1.2）をそのまま使う＝新しい閾値 0。
+ ・AnnexForUnification（Diplomacy.cs の末に足す・純粋に盤面から導く）：負け手の州がちょうど 1・同じ四半期にまだ予約していない・
+   勝ち手の Formations.UnificationCandidate（TryUnificationWars とプレイヤーの CanUnificationWar が呼ぶ物と同じ）が立ち、Formations.UnificationTargets にその負け手が入る
+   ＝予約 PendingAnnexations に (勝ち手, 負け手) を足し、出来事 RegionCeded（既存の型）を 1 本書き、true（割譲した）を返す。それ以外は false（今のガードと同じ）。
+ ・国を消すのは四半期の末：MultiNationSim.ReabsorbNations の :972 の行の頭に AnnexPendingNations() を置く（行の数は同じ）。AnnexPendingNations は MultiNationSim.cs の末に足す。
+   予約ごとに勝ち手と負け手の Nations の位置を引き、どちらかが既に無ければ飛ばし、DissolveNation(勝ち手, 負け手, …, rebelWon: true, 勝ち手の政体, peaceful: null, annex: true) を呼ぶ。
+ ・DissolveNation（:984〜:1056）に省略可の引数 annex（既定 false）を足し、行の数を変えずに 2 か所だけ分ける：
+   :1000 州の付け直しを annex なら Territory.Rehoming.Ceded（割譲と同じ・sameCore＝負け手と勝ち手の文化が同じ時）、そうでなければ今の Returned。
+   :1054 の出来事（ReabsorbedAfterWar・ReunifiedUnderRegime・ReunifiedByDemand）を annex では書かない（講和の時に RegionCeded を書いた）。
+ ・(F2) 宗主を勝ち手へ替える形を採らない理由：属国は離反（StepDependency）で戻る＝目的がまた開く。標的の全てが列強の属国（620/620）なので、宗主の交代は
+   宗主の交代の枝（:2826〜:2839・力の比つき）と同じ問いを別の口から足すことになる。(F3) 1.0 へ下げる形を採らない理由：(a) の 254 本は ≧1.4 でも片づかない＝閾値は主の理由でない。
+ ・組み合わせない（1 か所・1 本の式）。圧勝の塊（:2754〜:2810）の文は変えない＝保護国の枝（宗主なし・同族・1 州・≧1.4）は今のまま（属国にできれば Owns が属国の州を数えて目的は片づく・
+   力の比で受け入れない時は何も得ない＝(c) の残り。基線では 0 本＝記録で数える）。
+ ・新しい状態・係数・倍率・上限・停戦・クールダウン・期限は 0（予約の一覧だけ＝[11]）。全ての国に同じ式。勝ち手と負け手が AI でもプレイヤーでも同じ（呼ぶ式に IsPlayer を読まない）。
+
+[3] 式の端と単位（決まり (iii)）
+ ・旗は > 0 の比べ＝負・NaN は偽＝旧の道。戦勝点は今の段の比べ（≧1.2）をそのまま通る＝新しい割り算・分母は無い。
+ ・負け手の州が 0（呼ばれない）・2 以上（ガードに当たらない）なら今のまま。勝ち手が抽象の標的（Nation なし）なら CedeTerritory の 1 行目で false（今のまま）。
+ ・統一の候補が立たない（ナショナリズムの取り分が UnificationNatioShare 未満・規則なし）なら false＝今のまま。
+ ・同じ四半期に同じ負け手を 2 つ目の講和が求めたら false（州は既に渡した）。予約の後、四半期の末までに勝ち手か負け手が消えていたら飛ばす（予約は捨てる）。
+ ・負け手の国庫が負なら勝ち手が埋める（DissolveNation の今の式のまま）。
+
+[4] 国を消す道（DissolveNation を使う・兄弟の口は作らない）と湧かず消えず（項ごと）
+ ・比べ：兄弟の口を作ると国庫・銀行・国債・外債・準備・植民地・外交からの外しの 20 行余りを写す＝〈同じ式の写し〉になる。DissolveNation は rebelWon=true の時に国債と外債を引き継ぎ、
+   否認（AdjustClaims・GovDebt の減額）と支配度の置き直しを通らない。SettleRevolt は rebelWon=true・目標の政体＝勝ち手の今の政体・運動 null で何もしない（Politics.cs:447〜:458 を読んだ）。
+   残る違いは州の付け直し（Returned は民族の核の取り分を 1−x に裏返す＝反乱の戻しの意味）と出来事の 2 つだけ＝annex の引数で分ける。
+ ・反乱の後始末を持ち込まない：SettleRevolt（何もしない形で呼ばれる）・国債の否認（rebelWon=true で通らない）・Returned の民族の戻し（annex で Ceded）・支配度の置き直し（!rebelWon で通らない）。
+ ・項ごと（全て DissolveNation の今の文）：
+   州の人口と貯蓄と負債＝Territory.TransferRegion（両国の CumulativeTradeFlow・PopulationDelta で相殺・銀行の Carry）。
+   国庫＝World.Transfer（負けの国庫が正なら勝ちへ・負なら勝ちが埋める）。銀行の貸出と家計の貸出＝勝ちの銀行へ（換算・CumulativeTradeFlow で −L）。
+   外資の流入・在外資本・外債の債権・外債の利払いの四半期の和・借り入れの予約＝勝ちへ足す。金と銀の準備＝足す。植民地（ColonyList）＝AcquireColony で勝ちへ。
+   国債＝持ち手の保有は換算して残り、元本と外債と前の外債は勝ちへ足す（利率は元本の加重）。属国・同盟・戦争・禁輸・保留の宣戦＝RemovePower（戦争は EndWar を通る）。
+   計算量の台帳＝_costDeparted へ。Nations と PairFlowQ から外す。
+ ・同じ四半期の順：外交の月の歩（m=0〜2）の StepWars→ConcludeWar→ResolvePeace→CedeTerritory で予約 → 四半期の末の ReabsorbNations（:871）の中で、反乱の再併合より先に併合
+   → SpawnSecededNations。統一の AI（TryUnificationWars）は四半期の頭の月（m=0）の StepWars より前（:857）＝予約から四半期の末までに同じ組へ宣戦する窓は無い。
+
+[5] プレイヤーの国が消える時：DissolveNation の今の扱いと同じ（負け手がプレイヤーなら勝ち手がプレイヤーになり、勝ち手の Agent は NullAgent・出来事 Reabsorbed）。
+   勝ち手がプレイヤーなら、AI の負け手が同じ式で併合される。新しい終わり方は作らない。
+
+[6] 出来事：既存の EventForm.RegionCeded だけ（講和の時に 1 本）。EventRecord.cs は 0 行。DissolveNation の 3 つの出来事は annex で書かない（プレイヤーの Reabsorbed は今のまま書く）。
+
+[7] 旗：UnificationPeaceAnnex（double・既定 1・Coefficients.p05_port_insurance.cs の末＝:63 VassalAcceptByForce の下）。flag_life.tsv に 1 行（名 UnificationPeaceAnnex・既定 1・旗・点けた波 205・焼く期限 207・(1693) c205ud）。
+   旗 0 の道（ガードで false）は焼き込みの回まで残す。p08 の :110〜:113（fl の持ち物）には置かない。
+
+[8] 門（単体の機構の試験・盤面は試験の中で置く・PriceOfBread.Tests/UnificationPeaceAnnexTests.cs）
+ 盤面：MultiNationSim(プロイセン・ハノーファー・バイエルン・ザクセン・フランス・ジェノヴァ・種 1789・DiplomacyFrozen)。統一の門だけ開ける（sim.Coef と各国の Coef の UnificationNatioShare＝0）。
+   標的 B＝プロイセンの統一の標的のうち本国の州が 1 つの国（盤面の前提として Assert＝ハノーファーの見込み）。宗主の置き方は試験ごと。講和は ResolvePeace(sim.Coef, new War{A,B,Score}) を直に呼び、
+   四半期の末は sim.ReabsorbNations() を直に呼ぶ。期待値は盤面の置き方（州の数・誰が残るか）から書き、エンジンの判定の関数を期待の側で呼ばない（前提の確かめだけ UnificationTargets を読む）。
+ T1 ①：B をフランスの属国に置き、プロイセンが戦勝点 1.3 で勝つ＝ReabsorbNations の後、B は Powers と Nations から消え、B の州はプロイセンの州になり、フランスの属国の一覧から B が消える。
+        同じ文化の住民の民族の核の取り分（CoreEthnicShare）は前と同じ（Ceded・sameCore）。同じ盤面の旗 0 では B は 1 州のまま残る（対照）。
+ T2 ②：T1 の後に TryUnificationWars を 1 回＝プロイセンは B と交戦しない（B は無い）。対照：旗 0 の同じ盤面（B を最弱に置く）では同じ組へ宣戦する。
+ T3 ③：統一の目的でない勝ち手は今のまま（ガードが残る）：(i) フランス（統一の候補なし）が B（バイエルンの属国）に 1.5 で勝つ (ii) プロイセン（候補あり）がジェノヴァ（プロイセンの標的でない・バイエルンの属国）に
+        1.5 で勝つ＝どちらも負け手は 1 州のまま残り、予約は 0。
+ T4 ④ 保存則：B に正の国庫と国内の国債（POP の保有と元本を同じ額）を置き、T1 の講和の後で ReabsorbNations の前と後の世界の和（国庫・POP の貯蓄・POP の負債・銀行の貸出と家計の貸出・
+        国債の元本・外債・POP の国債の保有・金と銀の準備・人口）が同じ（通貨は FxRate で共通の物差しへ・相対の差 1e-9 以内）。
+ T5 ⑤：3 通り（どちらもプレイヤーでない・勝ち手がプレイヤー・負け手がプレイヤー）で 3 通りとも B は消える。負け手がプレイヤーの時はプロイセンがプレイヤーになり、プレイヤーの国は 1 つ。
+ T6 ⑥ 枝：(a) 他国の属国で 1.5＝消える (b) 1.1（割譲の段の外）＝旗 0 と旗 1 の両方で残る (b′) 宗主なしで 1.25（境界改定の枝）＝消える
+        (c) 宗主なし・同族・1.5（保護国の枝）＝消えない（今のまま・属国になるかは力の比）。
+ T7 予約のセーブの往復：講和の後（予約あり）で SaveGame の往復＝読んだ盤面の ReabsorbNations で B が消える（新しい欄の型が往復する）。
+ T8 既定は 1（new Coefficients().UnificationPeaceAnnex）。
+ T9 同じ四半期に同じ組の講和を 2 回＝予約は 1 つ・出来事 RegionCeded は 1 本。
+ ・旗 0 で赤：T1・T2・T4・T5・T6(a)(b′)・T7・T8・T9（μ0）。T3・T6(b)(c) は旗 0 でも緑（今の形を縛る番人）。
+
+[9] 突然変異（使い捨ての木 D:/PoB_work/c205ud_work/mt・⑤ の後の木・更新時刻をそろえてから・台本 scripts/instruments/c205ud/mut.py）ごとの門の赤（㉚・紙の予言）
+   μ0 旗の既定 0                                   ：T1・T2・T4・T5・T6・T7・T8・T9 赤（T3 緑）＋旗の寿命の表（FlagLifeTableTests の既定の一致）
+   μ1 片づける呼びを外す（ガードの行を return false） ：T1・T2・T4・T5・T6・T7・T9 赤（T3・T8 緑）
+   μ2 統一の目的でない戦争にも掛ける（候補が立たない時も併合）：T3 赤
+   μ3 国庫の移しを annex で外す（DissolveNation の国庫の行に !annex）：T4 赤
+   μ3′ 国債を否認する（AnnexPendingNations の rebelWon を false）：T4 赤
+   μ4 AI だけに掛ける（勝ち手か負け手がプレイヤーなら false）：T5 赤
+   μ5 負け手を Powers に残す（annex の時 RemovePower を飛ばす）：T1 赤
+   μ6 標的の判定を〈候補が立てば 1 州は全て〉にする（UnificationTargets を読まない）：T3 赤（(ii) ジェノヴァ）
+   μ7 同じ四半期の二重の予約を許す：T9 赤
+   μ8 付け直しを Returned に戻す（反乱の民族の戻し）：T1 赤（CoreEthnicShare）
+ ・全ての μ で少なくとも 1 本が赤の予言。緑のままの μ が出たら、同じ線で機構の試験を足して赤を確かめる。赤の表と生は measurements/m1693_20261207_mut_ud.txt と measurements/m1693_20261207/mut/。
+
+[10] 紙の台本（scripts/instruments/c205ud/udread.py・基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）
+  呼び方：python -X utf8 -I scripts/instruments/c205ud/udread.py <基線の生> <腕の生 または -> <種の起点 1|11> [種の数=10]
+  合流の読み手の末の行（slread.py の行と替える）：python -X utf8 -I "$S/c205ud/udread.py" "$BASE" "$INS" $SB > "$OUT/udread.txt" 2>&1; echo "udread rc=$?"
+  群の作り方は out_wd/wd_split.py の写し（エンジンの関数を読まない・表の列だけ）。今の盤面の出力：measurements/m1693_20261207/udread_base_{M,S11,N1}.txt（[1] の数）。
+  旗 0 で落ちることの確かめ（記録の側）：U4〈A 勝ちの declare の後に消えた標的〉は基線 M 0・S11 0・N1 0（旗 0 の形は 0 を持ち越す＝空振りしない）。旗 1 の予言は [11]。
+  (iv) 狙いの量が届く上界：基線 M の軌道のまま数えると、1.2 以上の A 勝ちがあった組 66・その標的 27（種×国）＝消える国の上界の目安 27／10 種。その後の declare 430・参戦 659 行。
+       効きが無くても門が赤になるか：門は単体の試験だけ（世界の数は門にしない）。〈基線と N1〉の組で U4 を当てると 0 と 0＝空振りしない。
+  ㉗ 紙の台本は採否の門の破れを予言しない（世界の門を置いていない）。回す必要：世界の効きは合流の M と S11 が読む（この線は腕を回さない）。
+
+[11] 予言（合流の M と S11 で読む・全て記録・採否の門にしない・〈どの生の表が変わるか〉で書く）
+ ・udread U4（消えた標的）：M 0→10 以上・S11 0→10 以上（上界の目安 27／10 種）。wars_s・nation_s・dep_s が変わる。
+ ・udread U1 の同じ組の 2 回目以降：M 679→400 以下・組ごとの最大 38→10 以下（プロイセン→ハノーファー型が 1 組で数十回は消える向き）。S11 704→同じ向き・最大 66→10 以下。
+ ・udread U3 標的 1 州の declare：M 777→下がる向き・U2 suzerain の参戦 594→下がる向き。
+ ・戦争の 4 つの数（c202uw/warcount.py）：W1 戦争の行 M 7,053→6,500 以下の向き（declare の群 2,198 行のうち紙の 430＋659＝1,089 行が上界）・W3 伊と独の小国の行 848→下がる。W4 は向きの予言なし。
+ ・名乗り（m1684/formcount.py）：北ドイツ連邦・ドイツ・イタリアは基線 M 0/10＝1/10 以上へ上がり得る（向きだけ・必要な州を列強が持つ規則では上がらない）。
+ ・国の数（m1680/natcount.py）：最大の和は下がる向き。宗主の参戦（suzerain の札）：下がる向き。
+ ・peaceva_s の(c)〈力の比で受け入れない〉：0 のまま（形の外の残り・記録）。
+ ・計算量：講和の枝 1 つ（ガードに当たった講和だけ候補と標的を導く＝1 世界で数十回）＋四半期ごとの空の一覧の比べ 1 つ＝.cost の推定の増分は約 0 秒・上限 0.5 秒（余り 約 30.4 秒の内）。CostLedger の項は足さない。
+   国が減る分だけ推定は下がる向き。
+
+[12] ソースを走査する番人の点検（㉘）と件数の予言（㉑）・旧の規則の番人の grep（㉜）
+ ・工業化度の読み手の許可表：触れない。`new MoneyStock(` の件数：足さない（0 本）。`.Value` の取り出し（ValueCountRatchetTests の SimCore 744）：足さない（0）。
+ ・route_anchors.tsv（flow262）：鍵はコードの文字列。触る行（Diplomacy.cs:2899・MultiNationSim.cs:972・:984・:1000・:1054）は鍵の行でない（grep 0 件）＝鍵の行に書き足さない。
+ ・WriterRatchetTests の宣言の表：お金の書き手（Treasury・Loans・HouseholdLoans・CumulativeTradeFlow ほか）を新しく書かない＝件数の変わり 0（DissolveNation を呼ぶだけ）。計算量の宣言の表は触れない。
+ ・RetiredNameRosterTests：足す名（UnificationPeaceAnnex・PendingAnnexations・AnnexForUnification・AnnexPendingNations）は名簿に無い（grep 0）＝件数の変わり 0（予言）。
+ ・DerivedValueRatchetTests：触る欄（Dominance・CoreEthnicShare・IsPlayer）の表は無い（grep 0）＝変わり 0。DormantIdentityTests：既定 1 の旗＝休眠表・台帳に足さない（既定 0 の途中のコミットだけは
+   〈既定ゼロの係数は休眠表か台帳〉が赤になり得る＝フルスイートは既定 1 の木で回す）。FlagLifeTableTests：表に 1 行。
+ ・[CallerLineNumber] の鍵のずれ：Diplomacy.cs（SetDependency・RemoveDependency・World.Transfer の呼び手）は行の数を変えない（:2899 は同じ行・足す関数と欄は末）＝0。
+   MultiNationSim.cs（World.Transfer の呼び手）は :972・:984・:1000・:1054 を同じ行で書き換え、関数は末に足す＝0。Coefficients.p05 は末に +1 行＝呼び手なし＝0。
+ ・docs/機能の台帳.md の錨：名を消さない・行をずらさない＝取り直し 0（p05 の :56〜:63 の 6 本は旗を末に置くので動かない）。
+ ・㉜ 旧の規則〈統一の標的の 1 州の国も最後の 1 州は残す〉を固定する試験の grep（最後の1州・単州・ResolvePeace・ConcludeWar を読む試験）：
+   VassalAcceptByForceTests.cs:90（プロイセン→ザクセン 1.5・宗主なし＝保護国の枝＝この形は触らない＝緑の予言）・EventRecordTests.cs:91（保護国の文の型だけ）。
+   ResolvePeace を直に呼ぶ他の試験（CedeRuleToLocal・CessionInstrument・CessionUnified・CollapsePeace・ColonyCessionDistance・ColonyConservationWar・ColonyPromotion・CwendInstrument・Fiscal・
+   InstrumentsPeaceVa・OnDoubleReadScan・RevoltIgnition・RuleSharesForm・WarTheme）は、勝ち手に統一の候補が立つ（ナショナリズムの取り分 0.25 以上）独伊の 1 州の負け手を ≧1.2 で置く盤面なら変わる＝
+   grep では見つからない（予言：赤 0）。独伊の盤面で四半期を回す試験（NationalismUnification・UnificationWarOutlook・UnificationWarGate・UnificationAiNoWait ほか）は軌道で変わり得る＝赤が出たら ㉜ の改めの区分で読む。
+
+[13] 止める線（この回の形をそのまま写す）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・
+  1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州が既にピークの 1/4 未満なら〈元からの弱さ〉で止めない）・
+  推定の計算量 248.5 秒超・機構のテストの赤（ソースを走査する番人を含む）。NG と国力・史実度・exact・near は記録。名目 GDP が 0 のまま 4 四半期以上の国は記録の段の先頭。
+  ⚠ 併合で国が消えるのは〈空洞化〉でない（州は人ごと勝ち手へ移る＝州の人口は落ちない）。an_h2.py は州の名で読む＝持ち主の替わりを空洞化に数えないことを合流が確かめる。
+
+[14] 計算量の割り当て：上限 0.5 秒（[11]）。
+
+[15] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）：この線は挙動の線＝腕 Z（tk・fl の木）に入らない。旗 0 の器が足す表・列・.cost の項は無い＝--added-tables なし・--grown-ok なし・--cost-allow なし。
+  試験の本数：--tests-delta +（UnificationPeaceAnnexTests の本数・実装の後に追記する・合流の M の前のフルスイートで数える）。
+
+[16] 決まりの項
+ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）＝前半は突然変異の表の赤だけを見る・後半のフルスイートの赤は合流の前に直す。
+ (ii) 1 回目＝前の形との違いは無し（R17 の候補 D の初めての形）。
+ (iii) 式の端と単位＝[3]。
+ (iv) 上界と〈基線と N1〉の組＝[10]。
+
+[17] 周辺の点検（読むだけ・記録）
+ ・名乗り：基線 M は北ドイツ連邦・ドイツ・イタリアの全てが 0/10（formcount.py）＝[11] の向き。
+ ・宗主の参戦（suzerain の札）：基線 M 854 行（全ての札）・declare の群の中 594。
+ ・統一の門の :1752 の勝ち目 0.5（緊張を上げる AI の判定・tw の申し送り）：触れない（UnificationWarBlock・WarGateOpen・Threat と同じく入れない物）。
+
+[18] 重なりの読み（㉞）：持ち主のファイルは指示の一覧のとおり。
+  ・Diplomacy.cs：この線は :2899 の 1 行と末の関数と欄。fl は :1085〜:1100＝別の塊（fl が行を消すと、この線の行番号は上へずれるだけ＝合流が解く）。
+  ・MultiNationSim.cs：:972・:984・:1000・:1054 と末の関数。他の線は触らない。
+  ・Coefficients.p05：末に 1 行。fl は p08・p06・p09＝重ならない。flag_life.tsv：末に 1 行（fl は焼く旗の行を消す＝別の行）。
+  ・Formations.cs・Territory.cs・EventRecord.cs・App・Display・Runner は 0 行（Formations の関数は呼ぶだけ）。
+ 入れない物：統一の門（UnificationWarBlock）・WarGateOpen と Threat・参戦（JoinAllies・DefendDependent）・全ての戦争での最後の 1 州のガードの廃止・停戦・クールダウン・期限・
+  ImposeCrownFromLoser の行・Territory.cs の変更・fl と tk の持ち物。
+
+[19] 新しい状態（作者 2026-11-16 の決まり ②）：Diplomacy.PendingAnnexations（List<(Power Winner, Power Loser)>）を 1 つ作る。
+  理由：国を Nations から外せるのは MultiNationSim だけで、講和は外交の月の歩の中＝講和の結果を四半期の末へ渡す予約が要る。既存の PendingReintegrations は反乱の決着の型（rebelWon・反乱の政体）で、
+  流用すると反乱の後始末と見分けられない。標的かどうかは予約の時に毎回導く（覚えない）。一覧は四半期の末に必ず空になる（セーブは四半期の間＝常に空・それでも往復は T7 で確かめる）。
+  [NonSerialized] にしない（要る状態はセーブに載せる）。
+
+★2026-12-07 追記（前半の担当・実装と突然変異の後・世界の腕は回さない線・形と門の数は変えない）
+ ・盤面の標的：[8] の〈本国の州が 1 つの国（ハノーファーの見込み）〉は、開幕のハノーファーが 2 州（ハノーファー・クックスハーフェン）＝前提の Assert で外れた。
+   同じ規則の当てはめで、開幕から 1 州のザクセン（プロイセンの北ドイツ連邦の標的）を B に置いた（ハノーファーは盤面に残す）。試験の Assert と門の数は変えない。
+ ・T2 の対照：勝ち目の門（UnificationWarOutlook）は盤面のザクセンを勝ち目なし（WinShare 0.16）と判定して、旗 0 の対照が宣戦しなかった＝T2 の盤面だけ UnificationWarOutlook を 0 に置き、
+   ザクセンの Military を 0.001（最弱の標的）に置いた。この試験の題は〈目的が片づいたか〉で、勝ち目の門は UnificationWarOutlookTests が縛る。
+ ・試験の本数：--tests-delta +9（UnificationPeaceAnnexTests の 9 本）。
+ ・突然変異の表：measurements/m1693_20261207_mut_ud.txt（全ての変異で 1 本以上が赤・予言の外の赤は μ4 の T2 と μ5 の 5 本で、どれも予言より多い側）。
+ ・旗の行の位置：p05 の末（:64）。SimCore の差分は Diplomacy.cs（:2899 の同じ行・末に 19 行）・MultiNationSim.cs（:972・:984・:1000・:1054 の同じ行・末に 21 行）・p05（+1 行）。
+
+★2026-12-07 追記 2（後半の担当・腕の前の反証役（opus）の点検を受けた形の直し・世界の腕は回していない＝旗 1 の世界の出力は見ていない）
+ 反証役の指摘は 中 2・低 3・高 0。全てを形と試験と台本に反映した（反映しない物は無い）。⑭ の数え：単体の試験の出力を見た後のエンジンの変更なので、保守側で〈形の変え直し〉の枠 1 回に数える（2 回目は無い）。
+ (中1) 併合の道が割譲の 2 つの判定を通らない（投射圏と上陸の門・被征服の不満）。
+   直し：CedeTerritory の最後の 1 州のガード（Diplomacy.cs:2899・同じ行）を〈統一の目的の標的なら通す〉に替え、通した時は takePrize を真にして（首都の 1 州を候補にする）、
+   その下の割譲の本体（旧の道の投射圏 CessionMaxDistanceKm と上陸の門 SeaInvasionControlMin・統一の道 CessionUnified の CessionTarget と予算）をそのまま通す。
+   候補が届いた時だけ、CedeRegion の呼びの 2 行（:2943・:2970・同じ行）が〈州が 2 以上なら今の CedeRegion・1 なら ReserveAnnex＝併合の予約〉に分ける。
+   判定の関数は UnificationAnnexable（純関数・末に置く・旧の AnnexForUnification の判定の部分）、予約と出来事は ReserveAnnex（末に置く）。新しい閾値 0。
+   被征服の不満：MultiNationSim.AnnexPendingNations で DissolveNation の後に、移した州の住民へ CedeRegion と同じ式 Math.Min(1, Militancy + CededColonyMilitancy) を足す。
+   [2] の〈割譲と同じ付け直し〉は〈州の付け直し Rehome は割譲と同じ Ceded・投射圏と上陸と予算と被征服の不満も割譲と同じ〉と読み替える。
+ (中2) 保護国の枝（宗主なし・同族・1 州・≧1.4）を残すと、1.25 で国ごと併合・1.5 で保護国という逆向きの段差になる。
+   直し：その枝の頭の行（:2791・同じ行）で、旗 1 なら先に CedeTerritoryOnce(takePrize: true) を試す＝統一の目的の標的で届けば併合、届かない標的と標的でない国は今の保護国。
+   :2796 の else の行は〈上で併合を予約した時は 2 度目を呼ばない〉（else if (!ceded)・同じ行）。旗 0 は短絡で旧と同じ。統治の費用の枝（GovCost≧閾値）は今のまま
+   （属国にした上で同じ講和の境界割譲の段で併合が予約され得る＝RemovePower が属国の札を外す・記録＝反証役の確かめのとおり）。
+ (低3) 範囲は〈統一の目的の標的なら、どの講和でも〉（戦争の種類 WarTag を読まない）と改める（AI の推奨・確認待ち）。理由：統一の目的は戦争の種類でなく盤面（標的の州を誰が持つか）で決まる＝
+   標的が仕掛けて負けた講和も、宗主が参戦して組が替わった講和も、目的が片づく向きは同じ。[0][2] の〈統一の宣戦に勝ち切った講和〉はこの意味に読み替える。旗の注も直した。
+   udread に U11〈終わりの前に nation_s から消えた国（全ての理由）・うち U4 に入らない物〉を足した（基線 M 27・27＝反乱の再併合ほか）。予言：U11 は M で 27 から増え、増えた分は U4 の増えより大きいか同じ。
+ (低4) T2 の盤面で負け手ザクセンがプレイヤーだったため、旗 1 の側で併合の後にプロイセンが操作国に替わり、AI の標的の一覧を通っていなかった。
+   直し：IsPlayer を p != pr && p != hv にし、旗 1 の側で Assert.False(pr.IsPlayer) を足した（Assert の宣戦の判定と閾値は変えない）。予言：μ4（AI だけ）で T2 は緑に戻り、T5 だけが赤。
+ (低5) [0] の「」の中に AI の語〈最後の 1 州のガードは〉が入っていた＝原文どおりに直した（[0] の行を直接直した・原文は docs の :155）。
+   史実の欄（AI の記憶・一次資料は未確認＝確証は部分）：
+   ・プロイセン 1866：普墺戦争の後、ハノーファー・ヘッセン＝カッセル・ナッサウ・フランクフルトの 4 つを国ごと併合した（1866 年 9 月の併合法）。シュレースヴィヒ＝ホルシュタインも併合。
+     残した国：ザクセン（北ドイツ連邦に入れて残した）・バイエルン・ヴュルテンベルク・バーデン・ヘッセン＝ダルムシュタット（南の 4 邦）。分母＝敵側の独の主な邦 9 のうち併合 4（＋共同統治の地 1）。
+   ・サルデーニャ 1859〜61：トスカーナ・パルマ・モデナ・両シチリアを国ごと併合した（1860 年の住民投票の後。講和の条項でなく住民投票と遠征）。教皇領は大半を取り、ローマの周りは 1870 年まで残った。
+     分母＝半島の主な国 7（サルデーニャを除く）のうち 4 が国ごと消え、教皇領は分割、ヴェネツィア（墺領）は 1866 年に割譲。
+   ・読み：統一の戦争の講和で 1 州の邦（または小さな邦）が国ごと消えるのは史実にある形。全てを消したのではない＝この形も〈投射圏と予算に届いた標的〉に限る。
+ 試験：UnificationPeaceAnnexTests は 11 本（T10〈投射圏の外の標的は割譲と同じく取れない〉・T11〈併合した州の住民に割譲と同じ被征服の不満が足される〉を足した）。
+   T6 の (c) は〈旗 1 で消える・旗 0 は今の保護国〉に書き換えた（この線が書いた試験・既存の試験の書き換えは 0 本のまま）。--tests-delta は +11。
+ 突然変異の追加（紙の予言・㉚）：
+   μ9 投射圏の判定を 1 州の時は飛ばす（旧の道の圏外の continue に Regions.Count > 1 を足す）：T10 赤
+   μ10 被征服の不満の加算を外す：T11 赤
+   μ11 保護国の枝の併合を外す（:2791 を旧の行へ）：T6 赤
+   既存の μ の置き換え前の文字列は新しい関数の字に合わせて直す（μ1＝ガードの判定を false・μ2＝候補が立たない時も真・μ6＝候補が立てば真）。
+   予言の変わり：μ0 は T11 も赤・T10 は緑（旗 0 は何も併合しない）。μ1 は T11 も赤。μ4 の T2 は緑に戻る。μ5 は T11 も赤。
+ SimCore の差分（後半）：Diplomacy.cs の :2791・:2796・:2899・:2943・:2970 の同じ行と末の関数 2 本・MultiNationSim.cs の末の 3 行・p05 の旗の注の同じ行。[CallerLineNumber] の鍵の行は動かしていない。
+
+★2026-12-07 追記 3（後半の担当・フルスイート 1 回目の後・世界の腕は回していない）
+ ・フルスイート 1 回目（木 f396d2e60・SKIPINS=1・list-tests 3,430＋Tests.Ui 245＝3,675＝基線 3,664＋11）：Category!=FullLength の赤 2・Tests.Ui 0。FullLength の段は下の直しで捨てた（途中で止めた）。
+   赤 1 DerivedValueRatchetTests〈Militancy@pop〉書き手 15/14・入力 8/7：併合の後に被征服の不満を足す行を MultiNationSim に別に書いた＝同じ式の写し（設計思想⑪・番人の文のとおり）。
+   赤 2 EventRecordTests〈書き手の役の並びは型ごとの表と同じ〉：RegionCeded の書き手を ReserveAnnex に別に書いた＝表の 1 行に書き手 2 つ。
+   どちらも〈旧の規則の番人〉でも〈試験のバグ〉でもなく、この線の写しの誤り＝番人を書き換えず、エンジンの側で 1 本に寄せた（㉜ の流れ・⑤′ でフルスイートを回し直す）。
+ ・直し：併合の予約を CedeRegion の付け直しの行（Diplomacy.cs:2980・同じ行）に置く＝州が 2 以上なら今の TransferRegion、1 なら予約（ガードを通るのは統一の目的の標的だけ）。
+   被征服の不満・LostRegionsCumulative・出来事 RegionCeded は CedeRegion の今の行のまま（写しを消した）。ReserveAnnex と AnnexPendingNations の不満の 3 行を消し、:2943・:2970 の呼びは元の行に戻した。
+   形の違いは 1 つ：被征服の不満を足す時が四半期の末から講和の月へ移る（ふつうの割譲と同じ時）。負け手が四半期の末まで 0〜2 か月その不満を持つ（記録）。⑭ の枠には数えない（試験の構造の直し・世界の出力は見ていない）。
+ ・突然変異 μ10 は CedeRegion の不満の行を〈予約した負け手なら足さない〉に替える形へ直す。1 回目の突然変異の表（直しの前の木 f396d2e60）は全ての変異が 1 本以上で赤＝予言どおり。
+   予言の外の赤は μ3′（国債の否認）の T11 だけ（予言より多い側）。この表は記録に残し、直しの後の木で回し直す。
+
+★2026-12-07 追記 4（後半の担当・フルスイートの結果と合流への宣言・数は変えない）
+ ・フルスイート 2 回目（木 a0bade7ff・SKIPINS=1・起動 21:11:14・終わり 21:42:05・同時に走っていた重い仕事はこの線の突然変異の 1 本）：
+   list-tests 3,430＋Tests.Ui 245＝3,675（trx の和 3,675・欠け 0・重複 0）・赤 0・スキップ 2（基線と同じ 2 本）。FullLength 7/7 緑。savetest OK（最大相対差 0）・leakhunt 保存則違反なし。
+   写し：measurements/m1693_20261207/suite_a0bade7ff.txt（1 回目の赤 2 の記録は suite1_f396d2e60.txt）。この後の SimCore の差分 0 行＝回し直しは無い。
+ ・合流の腕 Z への宣言（ident.sh の旗の字のまま）：--tests-delta +11（UnificationPeaceAnnexTests の 11 本）。--added-tables・--grown-ok・--cost-allow は無し（この線は挙動の線＝腕 Z の木に入らない）。
+ ・udread の U11（基線・記録）：M 27（うち U4 の外 27）・S11 36（36）・N1 24（24）。出力は measurements/m1693_20261207/udread_base_{M,S11,N1}.txt を取り直した（U1〜U10 は前と同じ字）。
+ ・書き換えた既存の試験：0 本（この線の試験 UnificationPeaceAnnexTests の T2・T6 の盤面と期待は、反証役の指摘の直しとして書き換えた＝追記 2）。走査の番人の表の書き換えも 0。
