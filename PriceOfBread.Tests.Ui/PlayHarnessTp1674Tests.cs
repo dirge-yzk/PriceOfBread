@@ -165,4 +165,22 @@ public class PlayHarnessTp1674Tests
         string r2 = PlayHarness.RunVerb(w2, $"!invade {sim2.Diplomacy.Powers.First(p => p.Nation is null && p.ColonyList.Count > 0).Name} 無い名");
         Assert.StartsWith("⚠", r2);
     }
+
+    // ---- (1683) テストプレイ〈4 回目〉の報告の直し：報告の本文に出ることを盤面で置いて確かめる ----
+    [Fact]
+    public void T1683_報告の本文に交戦中の戦況の行_税の段の注_銀行の行_近代化の枠と実際が出る()
+    {
+        var (sim, w, me, foe) = Board();
+        sim.Diplomacy.Wars.Add(new War { A = me, B = foe, Score = 0.3, Months = 5 });
+        w.Policy.IncomeTaxTarget = 0.05;                                  // 0.05÷0.35×3＝0.43→0 段
+        var sb = new System.Text.StringBuilder();
+        PlayHarness.WriteReport(sb, sim, 0, new System.Collections.Generic.List<string>(), 0, null, null);   // 期間の記録なし＝旧は戦況の行が出なかった
+        string r = sb.ToString();
+        Assert.Contains("  交戦中： " + foe.Name + "　経過 5 か月　自国側の戦勝点 +0.30", r);
+        Assert.Contains("置いた目標 " + (0.05).ToString("P0") + " は 3 段の 0 段に丸まる", r);
+        Assert.Contains("銀行と信用： 貸しの残高 ", r);
+        Assert.Contains("（枠 ", r);
+        Assert.Contains("・実際の支出 累計 ", r);
+        Assert.DoesNotContain("今四半期の予算", r);
+    }
 }

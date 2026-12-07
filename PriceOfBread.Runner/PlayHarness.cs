@@ -336,13 +336,15 @@ internal static class PlayHarness
         AppendEconomy(sb, w, period);   // ★(450) §2-5：名目だけでなく実質・1 人あたりの落ち込みと画面と同じ景気の判定
         // ★(435) 画面のヘッダー・財政タブにあって報告に無かった物（物価・通貨制度・為替・兌換・行政力・政治資本）。文言は画面と同じ関数（PlayText）。
         sb.AppendLine($"物価水準 {PlayText.PriceLevelText(w)}　為替 {PlayText.ExchangeRateText(w)}　通貨制度 現在 {w.MonetaryLaw}（兌換に加入 {(w.OnGoldStandard ? "○" : "×")}{(w.GoldStandardSuspendedInCrisis ? "・危機で兌換停止" : "")}） ／ 目標 {(MonetaryStandardLaw)Math.Clamp(w.Policy.MonetaryTarget, 0, 2)}　兌換カバー率 {PlayText.CoverText(w)}（維持線 {w.Coef.GoldCoverMin.Value:P0}）　資本移動 {(w.CapitalControlLaw ? "規制" : "自由")}");
-        sb.AppendLine($"国債残高 {w.GovDebt.Value:N0}　外資信用 {w.CreditRating:P0}　政策金利 目標 {w.Policy.InterestRateTarget:P0}／実効 {w.InterestRate:P0}　貸出金利 {w.LoanRatePerYear.Value:P1}　行政力 {w.AdminEfficiency:P0}　政治資本 {PlayText.PoliticalCapitalText(w)}");
+        sb.AppendLine($"国債残高 {w.GovDebt.Value:N0}　外資信用 {w.CreditRating:P0}　政策金利 目標 {w.Policy.InterestRateTarget:P0}／実効 {w.InterestRate:P0}{PlayText.GoldRateNote(w)}　貸出金利 {w.LoanRatePerYear.Value:P1}　行政力 {w.AdminEfficiency:P0}　政治資本 {PlayText.PoliticalCapitalText(w)}");
+        sb.AppendLine(PlayText.BankLine(w));   // (1683) tp9 項 4
 
         AppendPeriod(sb, sim, w, sp, period);   // ★(450) 期間中の景気の出来事と戦争
+        foreach (var war in sim.Diplomacy.Wars.Where(x => x.A.Id == sp.Id || x.B.Id == sp.Id)) sb.AppendLine(PlayText.ActiveWarLine(war, sp));   // (1683) tp9 項 6：交戦中の戦況（期間の有無によらない）
         sb.AppendLine();
         sb.AppendLine("---- 財政 ----");
-        sb.AppendLine($"所得税 {w.TaxRate:P0}　人頭税 {w.PollTax:P0}　土地税 {w.LandTax:P0}　累進 {w.ProgressiveTax:P0}　専売の負担 {w.StateMonopolyBreadth:P0}（実効 {w.StateMonopolyBreadth * w.Coef.StateMonopolyMargin:P0}）");
-        sb.AppendLine($"関税 {w.Tariff:P0}　{PlayText.EducationSpendingText(w)}　行政費 {w.AdminSpending:P0}　社会保障 {w.SocialSecurity:P0}");   // ★(452) 教育費の名乗りは App と同じ関数
+        sb.AppendLine($"所得税 {w.TaxRate:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, w.Policy.IncomeTaxTarget)}　人頭税 {w.PollTax:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, w.Policy.PollTaxTarget)}　土地税 {w.LandTax:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, w.Policy.LandTaxTarget)}　累進 {w.ProgressiveTax:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, w.Policy.ProgressiveTaxTarget)}　専売の負担 {w.StateMonopolyBreadth:P0}（実効 {w.StateMonopolyBreadth * w.Coef.StateMonopolyMargin:P0}）");
+        sb.AppendLine($"関税 {w.Tariff:P0}{PlayText.TariffNote(w)}　{PlayText.EducationSpendingText(w)}　行政費 {w.AdminSpending:P0}　社会保障 {w.SocialSecurity:P0}");   // ★(452) 教育費の名乗りは App と同じ関数
         // ★(410) 00-HARN の残り（プレイの報告 2-3）：教育費の目標は法と支配度を通った後の**実効**でしか国庫の購入にならない（Simulation の CompulsoryEduFunding・払い率を掛けた後の値）。
         //   目標を払っているつもりで実効 0 の国（Religious で教区学校への補助が無い・支配度が届かない）を報告で読めるようにする。
         {
@@ -351,14 +353,16 @@ internal static class PlayHarness
             double effNation = effPop > 1e-9 ? effNum / effPop : 0;
             sb.AppendLine($"実効の教育費（国庫が教育を買う率・法と支配度と払い率を通した後）： 国（人口加重） {effNation:P1}　首都州 {w.Region.CompulsoryEduFunding:P1}　目標 {w.Policy.EducationSpendingTarget:P0}　教育法 {w.EducationLaw}" + PlayFacts.EducationNote(w, effNation));
         }
-        sb.AppendLine($"★近代化投資 {w.ModernizationFrac:P0}（今四半期の予算 {w.ModernizationBudget():N0}）　総動員 {w.Mobilized}");
+        double modTotal = -w.TreasuryLedger[(int)TreasuryCat.Modernization];   // (1683) tp8 項 2：台帳は支出が負＝実際に国庫から出た額（枠は配分前）
+        double? modQ = ledBefore is null ? null : modTotal + ledBefore[(int)TreasuryCat.Modernization];
+        sb.AppendLine(PlayText.ModernizationText(w.ModernizationFrac, w.ModernizationBudget(), modQ, modTotal) + $"　総動員 {w.Mobilized}");
         if (PlayFacts.MobilizeNote(w) is { Length: > 0 } mobNote) sb.AppendLine(mobNote);   // (1665) T11
         sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
         sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;
-            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}　人頭税 {pt.PollTaxTarget:P0}　土地税 {pt.LandTaxTarget:P0}　累進 {pt.ProgressiveTaxTarget:P0}　関税 {pt.TariffTarget:P0}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.ModernizationFrac:P0}");
+            sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.ModernizationFrac:P0}");
         }
 
         // ★(435) 収支の台帳は**開始からの累計**（区分ごと・収入が正・支出が負）。名乗りを付け、直近の 1 四半期の値を並べる（旧は累計を名乗らず、四半期の値は引き算で出すしかなかった）。

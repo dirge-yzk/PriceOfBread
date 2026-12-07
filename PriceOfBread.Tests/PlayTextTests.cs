@@ -74,4 +74,67 @@ public class PlayTextTests
         Assert.Equal(["政治的疎外", "厭戦", "民族的地位", "飢餓"], PlayText.MilitancyPartNames);
         Assert.Equal(4, new System.Collections.Generic.HashSet<string>(PlayText.MilitancyPartNames).Count);
     }
+
+    // ---- (1683) テストプレイ〈4 回目〉の報告の直し：期待値は文字列のリテラル（実装の式から作らない） ----
+
+    [Fact]
+    public void 税の段の注_目標5パーセントの所得税は0段に丸まり注が出る_丸まらない値では出ない()
+    {
+        Assert.Contains("0 段に丸まる", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.05));   // 0.05÷0.35×3＝0.43→0 段
+        Assert.Contains("0 段に丸まる", PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, 0.1));
+        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.15));   // 0.15÷0.35×3＝1.29→1 段
+        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.0));    // 置いていない（0）は丸まりの注でない
+        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.PollTax, 0.25));     // 0.25÷0.5×3＝1.5→2 段
+    }
+
+    [Fact]
+    public void 金本位の注_金本位かつ資本移動が自由の時だけ出る()
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        w.MonetaryLaw = MonetaryStandardLaw.Gold; w.OnGoldStandard = true; w.CapitalControlLaw = false;
+        Assert.Contains("目標は使われない", PlayText.GoldRateNote(w));
+        w.CapitalControlLaw = true;
+        Assert.Equal("", PlayText.GoldRateNote(w));
+        w.CapitalControlLaw = false; w.OnGoldStandard = false;
+        Assert.Equal("", PlayText.GoldRateNote(w));
+    }
+
+    [Fact]
+    public void 近代化投資は枠と実際の支出を別の数で出す()
+    {
+        Assert.Equal($"★近代化投資 {0.5:P0}（枠 1,000・実際の支出 250（直近の四半期）・累計 900）", PlayText.ModernizationText(0.5, 1000, 250, 900));
+        Assert.Equal($"★近代化投資 {0.5:P0}（枠 1,000・実際の支出 累計 900）", PlayText.ModernizationText(0.5, 1000, null, 900));
+    }
+
+    [Fact]
+    public void 銀行の行は貸出金利が既定で0_0パーセント_スプレッドと重みを併記する()
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        var line = PlayText.BankLine(w);
+        Assert.StartsWith("銀行と信用： 貸しの残高 ", line);
+        Assert.Contains("貸出金利（実効） " + (0.0).ToString("P1") + "＝スプレッド", line);   // 既定の係数は両方 0＝値どおり
+        Assert.Contains("金融過熱度 ", line);
+    }
+
+    [Fact]
+    public void 戦況の行は交戦中の戦争の戦勝点と経過と両側の厭戦を自国側の視点で出す()
+    {
+        var self = new Power { Id = 1, Name = "甲国", WarExhaustion = 0.25 };
+        var foe = new Power { Id = 2, Name = "乙国", WarExhaustion = 0.5 };
+        var war = new War { A = self, B = foe, Score = 0.4, Months = 7 };
+        Assert.Equal($"  交戦中： 乙国　経過 7 か月　自国側の戦勝点 +0.40　厭戦 自国 {0.25:P0}・相手 {0.5:P0}", PlayText.ActiveWarLine(war, self));
+        var war2 = new War { A = foe, B = self, Score = 0.4, Months = 3 };
+        Assert.Contains("自国側の戦勝点 -0.40", PlayText.ActiveWarLine(war2, self));   // B 側から見ると符号が反転
+    }
+
+    [Fact]
+    public void 関税の注は報復の偏りが0でない時だけ理由を出す()
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        w.TariffRetaliationBias = 0;
+        Assert.Equal("", PlayText.TariffNote(w));
+        w.TariffRetaliationBias = 0.1;
+        Assert.Contains("報復の偏り +10%", PlayText.TariffNote(w));
+        Assert.Contains("床 " + (-0.25).ToString("P0"), PlayText.TariffNote(w));   // 書式は文化に従う
+    }
 }
