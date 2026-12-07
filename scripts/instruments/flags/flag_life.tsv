@@ -37,8 +37,6 @@ SerfGateCoversPool	0	器	-	-	-
 PolicyRateCapitalDraw	1	重み	-	-	-
 OverheatFragilityThreshold	1	重み	-	-	-
 PolicyRateLoanWeight	0	重み	-	-	-
-DomesticStayFoodFill	1	旗	140	142	93b2ef66a (1335)
-DestFoodSymmetric	1	旗	142	144	7c309ffdb (1349)
 ArrearsOnePredicate	0	器	-	-	-
 CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-

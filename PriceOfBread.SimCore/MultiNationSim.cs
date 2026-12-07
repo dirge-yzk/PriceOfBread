@@ -1390,7 +1390,7 @@ public sealed class MultiNationSim
                 var (la, lo) = Places.Coord(r.Name);
                 int classes = 0;
                 foreach (var p in r.Pops) if (!p.IsSoldier) classes |= 1 << p.ClassId;   // MoveMigrants が移せる相手（PopOf と同じ述語）
-                double ov = _coef.DestFoodSymmetric > 0 ? Territory.MoveValue(r, o) : o;   // (1349) 旗 DestFoodSymmetric 1＝行き先の値打ちに送出の StayValue と同じ食の充足（Territory.MoveValue）・上限の式は触らない
+                double ov = Territory.MoveValue(r, o);   // (1349) 行き先の値打ちに送出の StayValue と同じ食の充足（Territory.MoveValue）・上限の式は触らない
                 double recvCap = Territory.CrossBorderRecvCap(r, _coef, lawCap);   // (1449) SelfPlay の移民制限法の締める条件と同じ 1 本
                 dst.Add((d, r, ov, la, lo, recvCap, classes));
             }

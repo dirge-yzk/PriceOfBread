@@ -82,7 +82,7 @@ public static partial class Instruments
                 for (int s = start; s < end; s++)
                 {
                     var rs = all[s].R;
-                    double stay = all[s].Opp * McHold(rs, c.LandDiminishExponent) * (c.DomesticStayFoodFill > 0 ? rs.FoodFill : 1.0);
+                    double stay = all[s].Opp * McHold(rs, c.LandDiminishExponent) * rs.FoodFill;
                     if (!double.IsFinite(stay)) continue;
                     for (int rule = 0; rule < 2; rule++)
                     {
@@ -193,7 +193,7 @@ public static partial class Instruments
         var sk = McSinks.GetValue(sim, _ => new McSink());
         if (sk.W is null) { sk.W = Open("migcap", seed); sk.W.WriteLine(MigcapHeaderText); }
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        string flag = (sim.Coef.DestFoodSymmetric > 0 ? 1 : 0).ToString(inv);
+        string flag = "1";
         string year = sim.Nations[0].World.Year.ToString(inv), qs = q.ToString(inv);
         foreach (var x in MigcapRows(sim))
             sk.W.WriteLine(string.Join('\t', qs, year, NameOf(x.W), x.R.Name, F(x.R.SumPopulation()), F(x.Food), F(x.Opp),
