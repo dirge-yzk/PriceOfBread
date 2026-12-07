@@ -82,9 +82,9 @@ public class PlayTextTests
     {
         Assert.Contains("0 段に丸まる", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.05));   // 0.05÷0.35×3＝0.43→0 段
         Assert.Contains("0 段に丸まる", PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, 0.1));
-        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.15));   // 0.15÷0.35×3＝1.29→1 段
+        Assert.Equal($"（★置いた目標 {0.15:P0} は 3 段の 1 段に丸まり {0.35 / 3:P0} が効く）", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.15));   // 0.15÷0.35×3＝1.29→1 段＝効く値 11.7%（(1698) 0 でない段へ丸まる時も注）
         Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.0));    // 置いていない（0）は丸まりの注でない
-        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.PollTax, 0.25));     // 0.25÷0.5×3＝1.5→2 段
+        Assert.Equal($"（★置いた目標 {0.25:P0} は 3 段の 2 段に丸まり {1.0 / 3:P0} が効く）", PlayText.TaxStageNote(PolicyAxis.PollTax, 0.25));     // 0.25÷0.5×3＝1.5→2 段＝効く値 33.3%
     }
 
     [Fact]
@@ -97,6 +97,56 @@ public class PlayTextTests
         Assert.Equal("", PlayText.GoldRateNote(w));
         w.CapitalControlLaw = false; w.OnGoldStandard = false;
         Assert.Equal("", PlayText.GoldRateNote(w));
+    }
+
+    // ---- (1698) テストプレイ〈6 回目〉の報告の直し ----
+
+    [Fact]
+    public void 厭戦の行は交戦中か講和の後も厭戦が残る間だけ出る()
+    {
+        Assert.True(PlayText.ExhaustionShown(true, 0.0));      // 交戦中は 0 でも出る
+        Assert.True(PlayText.ExhaustionShown(false, 0.2));     // 講和の後に 20% 残る
+        Assert.False(PlayText.ExhaustionShown(false, 0.0));    // 平時で 0
+        Assert.False(PlayText.ExhaustionShown(false, 0.004));  // P0 で 0% と見える幅
+    }
+
+    [Fact]
+    public void 税の段の注_0でない段に丸まる時も置いた目標と効く値を並べ_段の値ちょうどでは出ない()
+    {
+        Assert.Equal($"（★置いた目標 {0.10:P0} は 3 段の 1 段に丸まり {1.0 / 6:P0} が効く）", PlayText.TaxStageNote(PolicyAxis.PollTax, 0.10));   // 0.1÷0.5×3＝0.6→1 段＝16.7%
+        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.35));   // 最上段ちょうど
+        Assert.Equal("", PlayText.TaxStageNote(PolicyAxis.PollTax, 0.5));
+        Assert.Contains("0 段に丸まる", PlayText.TaxStageNote(PolicyAxis.IncomeTax, 0.05));   // 0 段の文は変えない
+    }
+
+    private static World GoldBritain(bool gold)
+    {
+        var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+        w.MonetaryLaw = gold ? MonetaryStandardLaw.Gold : MonetaryStandardLaw.Silver;
+        w.OnGoldStandard = gold; w.CapitalControlLaw = false;
+        return w;
+    }
+
+    [Fact]
+    public void 政策金利の注_8パーセントは5パーセント刻みに丸まり10パーセントが効く_刻みちょうどでは出ない()
+    {
+        var w = GoldBritain(false);
+        w.Policy.InterestRateTarget = 0.08;
+        Assert.Equal($"　（★置いた目標 {0.08:P0} は 5% 刻みに丸まり {0.10:P0} が効く）", PlayText.RateStepNote(w));
+        w.Policy.InterestRateTarget = 0.10;
+        Assert.Equal("", PlayText.RateStepNote(w));
+    }
+
+    [Fact]
+    public void 政策金利の注_金本位で目標を使わない時は金本位の注だけで丸めの注を重ねない()
+    {
+        var w = GoldBritain(true);
+        w.Policy.InterestRateTarget = 0.08;
+        Assert.Contains("目標は使われない", PlayText.GoldRateNote(w));
+        Assert.Equal("", PlayText.RateStepNote(w));
+        w.CapitalControlLaw = true;   // 目標が使われる＝丸めの注が出る
+        Assert.Equal("", PlayText.GoldRateNote(w));
+        Assert.Contains("5% 刻みに丸まり", PlayText.RateStepNote(w));
     }
 
     [Fact]
