@@ -1,0 +1,8 @@
+μ1 文を元に戻す	PriceOfBread.Tests.Ui	FullyQualifiedName~挑発の拒否の文は内部語	失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
+μ1 文を元に戻す	PriceOfBread.Tests	FullyQualifiedName~TensionPoliticsTests	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+μ2 見積りの値を別の値に差し替え	PriceOfBread.Tests.Ui	FullyQualifiedName~工場の見積りは	失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
+μ2b 残りの費用を差し替え	PriceOfBread.Tests.Ui	FullyQualifiedName~建設中の件数と残りの費用	失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
+μ3 エリートの内訳の経路の比を外す	PriceOfBread.Tests.Ui	FullyQualifiedName~エリートの内訳は	失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
+復元後 緑確認
+緑	PriceOfBread.Tests.Ui	成功!   -失敗:     0、合格:    62、スキップ:     0、合計:    62、期間: 22 s - PriceOfBread.Tests.Ui.dll (net10.0)
+緑	PriceOfBread.Tests	成功!   -失敗:     0、合格:    45、スキップ:     0、合計:    45、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
