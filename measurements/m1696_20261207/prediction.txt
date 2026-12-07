@@ -1,0 +1,50 @@
+(1696) 合流（波205）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 0319f26c3（origin/main・fetch で確かめた）。入れる線：恒等 c205tk 815b8dd71 (1695)・恒等 c205fl 1eabf9b32 (1694)・挙動 c205ud 288a843cf (1693・旗 UnificationPeaceAnnex 既定 1・3 回の規則の 1 回目)。
+挙動は 1 本（上書き 9・作者のセッションの段 ⑦）。基線は m1692（M 218.1・S11 216.5・素 218.6・NG 100・テスト 3664＋FullLength 7）。
+作ったフォルダ：D:/PoB_work/wt_m1696（枝 m1696）・D:/PoB_work/m1696_work。腕を起こす時に wt_m1696z・ident_m1696z・m1696z_tmp・m1696d_work（D:）・m1696s_work・m1696p_work（E:）を作る。
+
+[1] merge の順と衝突（git merge-tree で tk×fl と (tk＋fl)×ud を確かめた＝衝突 0）
+- 予言 → tk → fl（＝腕 Z の木・ud を入れない）→ ud。
+- 同じファイルを触るが衝突しない：Diplomacy.cs（fl :1085〜:1100 で行数を保つ／ud :2791・:2796・:2899・:2980 の同じ行と末に 16 行）・flag_life.tsv（fl −5 行／ud +1 行）。tk は試験 2 ファイルだけで fl・ud と重ならない。
+- 消す名（★(773)）：fl の 5 旗（NextCapitalHomeFirst・NextCapitalCoreFirst・DiscoveryCarrierDownstream・ColonyLabelsFromData・MajorityLabelTierOrder）＝ud の枝の足した行に 0 件・tk の枝の足した行は事前登録の文 1 行だけ（measurements/m1695_20261207_prereg_tk.txt・コードは 0 件）。tk と ud は名を消さない。
+- 段 ⑧：fl の束は 5 本（控え 2 本は使っていない）。名簿 DeletedFl1694 の 5 名と flag_life.tsv の消えた 5 行が同じ＝合う。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組は束に無い。
+- App・Display・Runner・EventRecord.cs は 3 本とも 0 行。
+- 署名：3 本とも全てのコミットに Co-Authored-By の行あり（tk 3・fl 4＝Sonnet 5.5／ud 9＝Opus 5.5）。件名と本文に〈証明〉の字 0。
+- 段 ⑨：ud に停戦・クールダウン・期限で開戦を禁じる差は無い（講和の割譲の段で 1 州の統一の標的を予約し、四半期の末に併合する）＝外さない。
+- 台帳の錨：fl が錨を取り直した。ud は既存の行の数を変えず各ファイルの末に足した＝錨のずれは無い見込み。⓪ の木で ledger_gate を回し、ずれたら合流が台帳の行番号だけを取り直す（エンジンの .cs は直さない）。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3664・tk 0・fl −5・ud +11＝合わせた木 3670。腕 Z の木 3659（--tests-delta −5）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3670 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。
+- 合わせて初めて読む番人：RetiredNameRosterTests（fl の名簿）・FlagLifeTableTests（fl −5・ud +1）・DormantIdentityTests（fl が触った）・WriterRatchetTests と DerivedValueRatchetTests（3 本とも取り直していない・ud は写しを 1 本に寄せて緑にした）＝緑の予言。赤なら持ち主の線を決めて外し、外した木で回し直す（合流は線のコードと試験を直さない）。
+- 時間 24〜50 分（線の実測 tk 約 50 分・fl 約 46 分〔FullLength を続けて回した〕・ud 約 31 分・(1692) の ⓪ は 23.9 分）。29 分を超えたら数える。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・--saveleak --ng・木＝予言＋tk＋fl・scripts/instruments/m1696/identz.sh）
+- 宣言：--tests-delta −5（tk 0・fl −5）だけ。--cost-allow・--grown-ok・--added-tables なし（tk・fl の報告）。ud は腕 Z の外。
+- 判定の予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種が m1692 と名乗り行を除いて全行一致・.cost の件数の行と推定が一致・計器の全表＝既知の揺れ（burscan_s:seconds・clock_s:worldTotalPerMonth）のほかバイト一致（fl の旗の値を書く計器の列 InstrumentsCapCol・InstrumentsLabelTier は定数 1 で同じ字）・NG 100 件 新 0・外 0・3659＋7・savetest・leakhunt 通る。
+- [CallerLineNumber] の鍵：tk は SimCore 0 行＝ずれ 0。fl は Diplomacy.cs・Simulation.cs の行数を保った・Territory.cs（7 行減）・InstrumentsLabelTier・係数の部品は減った行の後に鍵の呼び口なし＝ずれ 0 の見込み。
+- 不一致なら台本の〈合流の腕の順〉②（M と S11 を捨て、savetest の値の違いを基線と比べ、式や順を組み替えた恒等の線〔fl〕を外した木で 1 回だけ起こし直す・2 回目も不一致なら入れる線 0・基線 m1692 のまま）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（ud の旗 1）
+- 起こす順（作者のセッションの段 ②）：⓪ → 腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕を同時。
+- 採否の規則（結果の前に固定）：作者のセッションの段 ④（作者 2026-12-03「それでよい」）＝保留はクラッシュ・非有限・保存則・発散（1e10 倍）・機構の試験の赤だけ。
+  1 四半期 100 倍・空洞化・史実の桁の外れ・名目 GDP 0 の続き・国の数・戦争の数・植民地の輪の数は記録の先頭に書いて採る（段 ⑨）。門は単体の機構の試験（⓪＝UnificationPeaceAnnexTests 11 本）と止める線だけ。
+- 空洞化 1/10 未満は件ごとに基線の同じ種・同じ州（種 1〜10＝D:/PoB_work/keep_1692/base_ins・種 11〜20＝E:/PoB_work/keep_1692/a11）が 1/4 未満だったかを表に書く。併合で州の持ち主が替わった件は、州の人口が残っていれば空洞化ではない（an_h2.py は州ごとの人口を読む＝持ち主の替わりを数えない見込み・M で確かめる）。
+- 止める線の予言：未完走 0/10・非有限 0・1e10 倍 0・保存則違反 0（⓪）・推定の計算量 210〜230 秒（基準 M 218.1・S11 216.5・素 218.6・ud の割り当て約 0 秒・上限 0.5 秒＝軌道で ±8 秒）。
+- 軌道（教訓 (1692) ①＝生のどの表が変わるかで書く）：ud の §0 の読みで基線 M の本国 1 州の標的への declare で戦勝点 1.2 以上は 381 本（10 種の全てにある見込み）＝最初の併合の四半期から軌道が分かれる＝M の生の nation_s・region_s・wars_s が 10 種のうち 8 種以上で基準とバイトで違う。成績表の行は半分以上（90 行以上／約 180）が変わる。
+- ud の読み（記録・read_m1696.sh の udread.py と warcount.py・腕の生と基準の生を同じ台本で・線の予言を写す）：
+  U4（declare の後に消えた標的）M・S11 とも 0 → 10 以上（上界の目安 27／10 種）・同じ組の 2 回目以降の declare M 679 → 400 以下・組ごとの最大 38 → 10 以下・W1 戦争の行 M 7,053 → 6,500 以下の向き・U11（全ての消え）は増え、その増えは U4 の増え以上。
+  国の数（natcount）は M・S11 とも減る向き。名乗り（formcount）は M 0/10 から上がり得る。
+- 戦争の 4 つの数（上書き 10）・国家の債務不履行の和・英の国債の不履行・NG は記録（m1692 と並べる）。
+
+[6] 新しい基線 m1696（採った時）
+- 成績表 b10_20261207_m1696_ins（M）・b10s11_20261207_m1696_ins（S11）・b5_20261207_m1696（素）・NG ng1696_20261207。
+- 生：INSRAW D:/PoB_work/keep_1696/base_ins（M の生を移す）・a11 E:/PoB_work/keep_1696/a11（S11 の生を移す）・n1 は E:/PoB_work/keep_1688/n1 のまま。ident.cfg の INSRAW・BASE_COMMIT・STAGE_BASE（ud を入れた木）・TESTS_NONFULL 3670・NG_BASE を直す。
+- 空き：始めの空き D: 約 70GB・E: 約 82GB。keep_1696 の base_ins（約 33GB）と a11（約 20GB）を置くと D: 約 37GB・E: 約 62GB＝次の合流の床 D: 68GB に届かない見込み＝作者のセッションの段 ② のとおり、keep_1696 の keepsum を確かめた後に D:/PoB_work/keep_1688/base_ins（約 33GB）だけを消す（E: は床 53GB に届く＝E:/PoB_work/keep_1688/a11 は消さない・n1 と keep_1550_rej と keep_1692 は消さない）。
+- 外した時：採らなかった腕の生は keep_1696_rej/ へ・基線 m1692 のまま。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 3 本とも〈高〉0・〈中〉0（ud の腕の前の pv の中 2 件は線が ff455bd29 で形に入れた）＝外す線は無い。〈低〉は記録だけ。
+- ud の v の低 3（⑭ の数え方）：合流の読み〈⑭ は世界の腕（旗 1 の成績表と生）を見た後のエンジンの変更を数える。腕の前の反証役の直し（㉜ が求める手順）と、フルスイートの走査の番人の赤への直し（㉜・㊴ の〈同じ線で直す〉）は数えない〉＝ud は ⑭ の枠 0 回（線は保守側で 1 回と名乗った）。AI の推奨・確認待ち。
