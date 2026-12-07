@@ -145,7 +145,27 @@ public static class PlayText
 
     /// <summary>(1683) (a) 税 4 本（所得税・人頭税・土地税・累進）の置いた目標が 3 段の 0 段に丸まる時の注（教育費の注と同じ述語）。</summary>
     public static string TaxStageNote(PolicyAxis axis, double target)
-        => target > 0.005 && Government.TaxStage(axis, target) == 0 ? $"（★置いた目標 {target:P0} は 3 段の 0 段に丸まる）" : "";
+    {
+        if (!(target > 0.005)) return "";
+        int stage = Government.TaxStage(axis, target);
+        if (stage == 0) return $"（★置いた目標 {target:P0} は 3 段の 0 段に丸まる）";
+        double eff = Government.Q4(axis, target);   // (1698) 0 でない段に丸まる時も、置いた目標と効く値（TaxValue(TaxStage)）を並べる＝段の値ちょうど（差 0.5 ポイント未満）は出さない
+        return System.Math.Abs(eff - target) >= RoundNoteGap ? $"（★置いた目標 {target:P0} は 3 段の {stage} 段に丸まり {eff:P0} が効く）" : "";
+    }
+
+    /// <summary>(1698) 置いた値と効く値の差がこの幅（0.5 ポイント＝P0 の表示で同じに見える幅）未満なら丸めの注を出さない。</summary>
+    private const double RoundNoteGap = 0.005;
+
+    /// <summary>(1698) 政策金利の目標が 5% 刻み（Government.Q5）に丸まる時の注。金本位で目標を使わない間は GoldRateNote だけを出し、この注は重ねない。</summary>
+    public static string RateStepNote(World w)
+    {
+        if (GoldRateNote(w).Length > 0) return "";
+        double put = w.Policy.InterestRateTarget, eff = Government.Q5(PoliticalQuantities.Clamp01(put));
+        return System.Math.Abs(eff - put) >= RoundNoteGap ? $"　（★置いた目標 {put:P0} は 5% 刻みに丸まり {eff:P0} が効く）" : "";
+    }
+
+    /// <summary>(1698) 報告の厭戦の行を出すか＝交戦中、または講和の後も厭戦が 0 と見なせない（0.5 ポイント以上）間。</summary>
+    public static bool ExhaustionShown(bool atWarNow, double warExhaustion) => atWarNow || warExhaustion >= RoundNoteGap;
 
     /// <summary>(1683) (b) 金本位で資本移動が自由な間は政策金利の目標が使われない（Government.cs の政策金利の分岐と同じ述語）。</summary>
     public static string GoldRateNote(World w)

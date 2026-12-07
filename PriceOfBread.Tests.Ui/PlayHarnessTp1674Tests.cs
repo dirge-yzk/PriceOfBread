@@ -183,4 +183,27 @@ public class PlayHarnessTp1674Tests
         Assert.Contains("・実際の支出 累計 ", r);
         Assert.DoesNotContain("今四半期の予算", r);
     }
+
+    // ---- (1698) テストプレイ〈6 回目〉：講和の後の厭戦の行・丸めの注が報告の本文に出る ----
+    [Fact]
+    public void T1698_講和の後も厭戦が残れば行が出て_厭戦0の平時は出ない_人頭税と政策金利の丸めの注が出る()
+    {
+        var (sim, w, me, foe) = Board();
+        Assert.False(w.AtWarNow);
+        w.Policy.PollTaxTarget = 0.10;           // 0.1÷0.5×3＝0.6→1 段＝16.7%
+        w.Policy.InterestRateTarget = 0.08;      // 5% 刻み→10%
+        w.OnGoldStandard = false;
+        me.WarExhaustion = 0.30;
+        var sb = new System.Text.StringBuilder();
+        PlayHarness.WriteReport(sb, sim, 0, new System.Collections.Generic.List<string>(), 0, null, null);
+        string r = sb.ToString();
+        Assert.Contains("\n  厭戦 ", r);
+        Assert.Contains("3 段の 1 段に丸まり " + (1.0 / 6).ToString("P0") + " が効く", r);
+        Assert.Contains("5% 刻みに丸まり " + (0.10).ToString("P0") + " が効く", r);
+        me.WarExhaustion = 0.0;
+        var sb2 = new System.Text.StringBuilder();
+        PlayHarness.WriteReport(sb2, sim, 0, new System.Collections.Generic.List<string>(), 0, null, null);
+        string r2 = sb2.ToString();
+        Assert.DoesNotContain("\n  厭戦 ", r2);
+    }
 }

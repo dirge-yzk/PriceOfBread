@@ -1,0 +1,22 @@
+(1698) c206pr 突然変異（名指しの試験だけ・全て赤）
+== mu1
+[xUnit.net 00:00:02.32]     PriceOfBread.Tests.PlayTextTests.厭戦の行は交戦中か講和の後も厭戦が残る間だけ出る [FAIL]
+失敗!   -失敗:     1、合格:    25、スキップ:     0、合計:    26、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:03.79]     PriceOfBread.Tests.PlayHarnessTp1674Tests.T1698_講和の後も厭戦が残れば行が出て_厭戦0の平時は出ない_人頭税と政策金利の丸めの注が出る 
+失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.Ui.dll (net10.0)
+== mu2
+[xUnit.net 00:00:02.43]     PriceOfBread.Tests.PlayTextTests.税の段の注_目標5パーセントの所得税は0段に丸まり注が出る_丸まらない値では出ない [FAIL]
+[xUnit.net 00:00:02.43]     PriceOfBread.Tests.PlayTextTests.税の段の注_0でない段に丸まる時も置いた目標と効く値を並べ_段の値ちょうどでは出ない [FAIL]
+失敗!   -失敗:     2、合格:    24、スキップ:     0、合計:    26、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:03.26]     PriceOfBread.Tests.PlayHarnessTp1674Tests.T1698_講和の後も厭戦が残れば行が出て_厭戦0の平時は出ない_人頭税と政策金利の丸めの注が出る 
+失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.Ui.dll (net10.0)
+== mu3
+[xUnit.net 00:00:02.50]     PriceOfBread.Tests.PlayTextTests.政策金利の注_8パーセントは5パーセント刻みに丸まり10パーセントが効く_刻みちょうどでは出ない [FAIL]
+[xUnit.net 00:00:02.50]     PriceOfBread.Tests.PlayTextTests.政策金利の注_金本位で目標を使わない時は金本位の注だけで丸めの注を重ねない [FAIL]
+失敗!   -失敗:     2、合格:    24、スキップ:     0、合計:    26、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:03.16]     PriceOfBread.Tests.PlayHarnessTp1674Tests.T1698_講和の後も厭戦が残れば行が出て_厭戦0の平時は出ない_人頭税と政策金利の丸めの注が出る 
+失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.Ui.dll (net10.0)
+== mu4
+[xUnit.net 00:00:02.45]     PriceOfBread.Tests.PlayTextTests.政策金利の注_金本位で目標を使わない時は金本位の注だけで丸めの注を重ねない [FAIL]
+失敗!   -失敗:     1、合格:    25、スキップ:     0、合計:    26、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:    14、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.Ui.dll (net10.0)
