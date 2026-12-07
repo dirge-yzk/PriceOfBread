@@ -1,0 +1,23 @@
+mu0_flag0 T8_蜂起の鎮定で返った州も支配度1で旗0は持ち越す | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0.29999999999999999
+mu0_flag0 T1_鎮定で返った分離の州の支配度は1 | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0
+mu0_flag0 表の全ての行の名はCoefficientsにあり既定が表と同じである | 「ReturnedDominanceFull」の既定が表と違う（表 1・今 0）＝既定を変えたなら表の行を直す
+mu0_flag0 T9_既定は1 | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0
+mu0_flag0 T7_反乱国と親のどちらがプレイヤーでも同じ値 | Assert.Equal() Failure: Collections differ                         ↓ (pos 0) Expected: double[]     [1, 1, 1] Actual:   List<double> [0, 0, 0]    
+mu0_flag0 T6_返った州は負の余りの1四半期では分離しない | 支配度が 0 に落ちた（0）
+mu1_noset T1_鎮定で返った分離の州の支配度は1 | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0
+mu1_noset T8_蜂起の鎮定で返った州も支配度1で旗0は持ち越す | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0.29999999999999999
+mu1_noset T6_返った州は負の余りの1四半期では分離しない | 支配度が 0 に落ちた（0）
+mu1_noset T7_反乱国と親のどちらがプレイヤーでも同じ値 | Assert.Equal() Failure: Collections differ                         ↓ (pos 0) Expected: double[]     [1, 1, 1] Actual:   List<double> [0, 0, 0]    
+mu2_ceded T5_直の割譲と返還は支配度を変えず独立の確定は1 | Assert.Equal() Failure: Values differ Expected: 0.29999999999999999 Actual:   1
+mu3_half T1_鎮定で返った分離の州の支配度は1 | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0.5
+mu3_half T7_反乱国と親のどちらがプレイヤーでも同じ値 | Assert.Equal() Failure: Collections differ                         ↓ (pos 0) Expected: double[]     [1, 1, 1] Actual:   List<double> [0.5, 0.5, 0.5
+mu3_half T8_蜂起の鎮定で返った州も支配度1で旗0は持ち越す | Assert.Equal() Failure: Values differ Expected: 1 Actual:   0.5
+mu4_skipplayer T7_反乱国と親のどちらがプレイヤーでも同じ値 | Assert.Equal() Failure: Collections differ                            ↓ (pos 1) Expected: double[]     [1, 1, 1] Actual:   List<double> [1, 0, 0] 
+mu5_peaceful0 T3_平和的な復帰は支配度を変えない | Assert.Equal() Failure: Values differ Expected: 0.59999999999999998 Actual:   0
+mu6_rebelwon T4_反乱の勝ちの再統一は支配度を変えない | Assert.Equal() Failure: Values differ Expected: 0.29999999999999999 Actual:   1
+mu7_inrehome T8_蜂起の鎮定で返った州も支配度1で旗0は持ち越す | Assert.Equal() Failure: Values differ Expected: 0.29999999999999999 Actual:   1
+mu7_inrehome T2_旗0では分離の時の0を持ち越す | Assert.Equal() Failure: Values differ Expected: 0 Actual:   1
+mu7_inrehome T5_直の割譲と返還は支配度を変えず独立の確定は1 | Assert.Equal() Failure: Values differ Expected: 0.29999999999999999 Actual:   1
+mu7_inrehome T6_返った州は負の余りの1四半期では分離しない | Assert.Equal() Failure: Values differ Expected: 0 Actual:   0.97644316545187981
+mu7_inrehome T3_平和的な復帰は支配度を変えない | Assert.Equal() Failure: Values differ Expected: 0.59999999999999998 Actual:   1
+mu7_inrehome T4_反乱の勝ちの再統一は支配度を変えない | Assert.Equal() Failure: Values differ Expected: 0.29999999999999999 Actual:   1
