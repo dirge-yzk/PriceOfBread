@@ -1,0 +1,51 @@
+(1707) 合流（波208）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 82932bd07（origin/main・fetch で確かめた）。入れる線：恒等 c208tp 31407de71 (1705・テストプレイ〈7 回目〉の報告の直し)・恒等 c208fn 52abbb94c (1706・焼き込みの束 9＝rail の引数と返り・古い注)・挙動 c208mr 98aafd425 (1704・旗 FactionMergeOnce 既定 1・大衆運動の合流を関係が続く間は年表に 1 行・3 回の規則の 1 回目)。
+挙動は 1 本（段 ⑦）。基線は m1703（M 212.2・S11 214.8・素 213.1・NG 96・テスト 3681＋FullLength 7）。
+作ったフォルダ：D:/PoB_work/wt_m1707（枝 m1707）・D:/PoB_work/m1707_work。腕を起こす時に wt_m1707z・ident_m1707z・m1707z_tmp・m1707d_work（D:）・m1707s_work・m1707p_work（E:）を作る。採れば D:/PoB_work/keep_1707（base_ins）・E:/PoB_work/keep_1707（a11）を作る。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md 16 本は measurements/m1476_reads と cmp で同じ＝写さない。
+
+[0] 空き（今 D: 99.9GB・E: 108.4GB）
+- 腕 Z の段 2 の床〈35GB＋量 33GB〉＝68GB に届く。E: も床 53GB に届く。古い keep は消さない（段 ② の条件に当たらない）。keep_1703（D:・E:）・keep_1550_rej・n1 は消さない。
+
+[1] merge の順と衝突（git merge-tree で tp×fn と (tp+fn)×mr を確かめた＝衝突 0）
+- 予言 → tp → fn（＝腕 Z の木・mr を入れない）→ mr（⓪・M・S11・素の 5 種の木）。
+- 3 本の触るファイルは重ならない（flag_life.tsv は mr だけ）。
+- 消す名（★(773)）：fn の TakeRailForMove（→NoteRailMove）・Transport.Receive の rail 引数・railIn・TransferRegion の返りの Rail 欄・走査の鍵 Territory.cs::static#0 は tp・mr の枝の足した行に 0 件。tp・mr は名を消さない。
+- 段 ⑧：fn の束で焼ける旗は 0 本＝名簿の番人（RetiredNameRosterTests）と flag_life.tsv の行は fn で変わらない。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組は束に無い。
+- 段 ⑥：App・Display・EventRecord.cs は 3 本とも 0 行。Runner は tp だけ（PlayHarness.cs・PlayFacts.cs の名指しの範囲）。
+- 署名：全てのコミットに Co-Authored-By の行あり（tp 3・fn 7＝Sonnet 5.5／mr 6＝Opus 5.5）。件名と本文に〈証明〉の字 0。
+- 段 ⑨：mr は年表の行の条件だけ＝停戦・クールダウン・期限で開戦を禁じる差は無い。
+- 台帳の錨：fn が取り直した。mr は Factions.cs の行数を変えない・p10 は末に 1 行。⓪ の木で ledger_gate を回し、ずれたら合流が台帳の行番号だけを取り直す。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3681・tp +4（Tests.Ui）・fn 0・mr +7（Tests）＝合わせた木 3692（Tests 3442＋Tests.Ui 250）。腕 Z の木 3685（--tests-delta 4）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3692 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。所要 22〜35 分。
+- WriterRatchetTests：どの線も触らない・mr は軌道を変えない予言＝緑。合わせて初めて読む番人：FlagLifeTableTests（mr +1）・OnDoubleReadScanTests（fn の鍵）・RetiredNameRosterTests・DormantIdentityTests＝緑の予言。赤なら持ち主の線を外す（合流は試験を直さない）。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・--saveleak --ng・木＝予言＋tp＋fn・scripts/instruments/m1707/identz.sh）
+- 段 2 の理由：fn が計器 InstrumentsTransport.cs（注）と機能の台帳に触る。
+- 宣言：--tests-delta 4 だけ（tp +4・fn 0）。--grown-ok・--added-tables・--cost-allow なし（tp・fn の事前登録と報告）。
+- [CallerLineNumber]：fn で Transport.cs の :66 より後ろが 1 行前へ＝既知の揺れ dep_s:callerLine の内の見込み。
+- 予言：〈判定: 恒等〉（測った種で一致）＝素の 5 種と計器つき 10 種が m1703 と全行バイト一致（名乗り行を除く）・.cost の件数と推定が一致・計器の表 1448 本前後＝バイト一致＋既知の揺れ・宣言の無い違い 0・NG 96 件 新 0・外 0・3685＋7・savetest・leakhunt 通る。所要 36〜55 分。
+- 不一致なら：M と S11 を捨て、式や順を組み替えた恒等の線（fn）を外した木で腕 Z と M を 1 回だけ起こし直す（〈合流の腕の順〉②）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（mr の旗 1）
+- 順（段 ③・腕 Z が全表）：腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕。
+- 止める線（mr の事前登録 [8] の写し・結果の前に固定）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）0・1e10 倍 0・推定の計算量 ≦248.5 秒・機構のテストの赤 0（⓪）＝この 4 つで保留を決める（作者 2026-12-03「それでよい」）。1 四半期 100 倍・空洞化 1/10 未満（件ごとに基線の同じ種で 1/4 未満かを表に書く）・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+- 予言（止める線）：mr は年表の行の条件だけ＝軌道は m1703 と同じ（mr の P4）。破綻 0/10・非有限 0・1e10 倍 0・100 倍 0・空洞化 1/10 未満 0 件（基線 M 0・S11 0）・推定 M 212.2・S11 214.8・素 213.1 秒（±0.5 秒・mr の割り当て 0.5 秒以内）。
+- 予言（成績表）：M・S11・素の成績表は m1703 の 3 枚と名乗り行を除いて全行バイト一致（mr の P4 の帰結）。NG は M 96 件で ng1703 と同じ集合（新 0・外 0）。戦争の 4 つの数・gtread・natcount・formcount・rebirth・ally_runs は m1703 と同じ値。英の国債の不履行 M 0/10・S11 0/10。
+- 予言（記録・mr の事前登録 [6] の写し）：P1 R3（書いた行）≦R2≦R1 かつ R3＜R1・R3÷R1 の点 0.03（幅 0.002〜0.3）。P2 R1 の 1 世界あたり点 200,000（幅 2 万〜200 万）＝v2 の低のとおり上界 floor(勢力の数÷2) の和は基線で約 86,600／世界＝点は届かない（先に名乗る）。P3 R2−R3 は 10 世界で 0〜100。
+  P4：M の計器の生は基線の生（keep_1703/base_ins＝腕 Z が恒等なら tp・fn の木と同じ）と、facfloor2_s の末に 3 列が増えるほかは一致。読み手は合流の m1707/p4z.py（ident の比べ方＝既知の揺れ KNOWN と flow_s・cearn_s・cpop_s の行の写しを外す・宣言 grown=facfloor2_s）。mr の p4_cmp.py は既知の揺れを外さない（mr の v の中）ので使わない。
+  p4z.py の確かめ（腕の前）：基線の 7 表を写した組で〈当たり〉・1 字変えた組で〈外れ〉を確かめた。
+- 生の表：facfloor2_s（列が 3 つ増える）のほかは基線と同じ予言。
+
+[6] 新しい基線 m1707（採った時）
+- 成績表 measurements/b10_20261208_m1707_ins（M）・b10s11_20261208_m1707_ins（S11）・b5_20261208_m1707（素）・mon_20261208_m1707.txt。
+- INSRAW D:/PoB_work/keep_1707/base_ins（facfloor2_s の列が増えるので新しく作る）・a11 E:/PoB_work/keep_1707/a11・n1 は E:/PoB_work/keep_1703/n1 のまま（動かさない）。NG ng1707_20261208。ident.cfg（B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL 3692・NG_BASE）。
+
+[7] 反証役の指摘の扱い（結果の前に固定）
+- 〈高〉は 0（tp の v・fn の v・mr の v・v2・pv）。
+- 〈中〉は次の波へ運ぶ：tp の v の中〈factory の動詞の総費用が画面の合計コスト（材料は今の価格）と別の数〉・fn の v の中〈mut_fk の 0x08 が直っていない（報告の誤り）〉・mr の v の中〈p4_cmp.py が既知の揺れを外さない〉（合流は p4z.py で読む）・mr の pv の中①〈毎四半期の結束の移しが続く＝蜂起の門に約 2.1 倍速く届き上限 1 で削られる〉＝設計の問題として 00一覧〈次の波〉に番号つきで起票・pv の中②（P4 の基線）は p4z.py で読む。
+- 〈低〉は記録だけ（tp の v の低 4・fn の v の低 5・mr の pv の低 2・v2 の低 1）。
