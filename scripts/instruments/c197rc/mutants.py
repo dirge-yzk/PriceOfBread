@@ -1,3 +1,4 @@
+# (1690) c204fj 注：旗 ConscriptTargetByEnvelope は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1658) c197rc 突然変異を使い捨ての木に 1 本当てる（バイトで読み書き＝改行と BOM を保つ）。
 # 使い方：python -I -X utf8 scripts/instruments/c197rc/mutants.py <木> <μ の名>
 # 事前登録 measurements/m1658_20261206_prereg_rc.txt [10] の表と同じ並び。

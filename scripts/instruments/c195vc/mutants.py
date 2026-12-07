@@ -1,3 +1,4 @@
+# (1690) c204fj 注：旗 EquipFillPeaceNeed は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1650) c195vc 突然変異（使い捨ての木で 1 本ずつ当て、EquipFillPeaceNeedTests を回して門ごとの赤と緑を書く）
 #   python -I -X utf8 mutants.py <使い捨ての木> <成果物の置き場> <出力>
 import os, sys, subprocess, re

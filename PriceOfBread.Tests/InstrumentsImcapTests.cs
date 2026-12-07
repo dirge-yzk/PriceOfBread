@@ -13,8 +13,7 @@ public class InstrumentsImcapTests
     private static (Simulation sim, Good[] g, Good svc) Board()
     {
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var r = sim.World.Region; var c = sim.World.Coef;
-        c.PriceSupplyImportOnce = 1; c.PriceDemandExportOnce = 1;
+        var r = sim.World.Region;
         var gs = r.Goods.Where(x => x.Tier != GoodTier.Service && x.RefPrice > 0).Take(3).ToArray();
         var svc = r.Goods.First(x => x.Tier == GoodTier.Service && !Catalog.IsLaborGood(x.Id) && x.RefPrice > 0);
         foreach (var x in r.Goods) { var m0 = r.Markets[x.Id]; m0.LastDemand = 0; m0.LastProduced = 0; }

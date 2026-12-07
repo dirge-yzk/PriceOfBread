@@ -1,3 +1,4 @@
+# (1690) c204fj 注：旗 TargetStockByDemand は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1510) c167tf 突然変異（使い捨ての木で・足した試験のクラスと計器の写しの番人だけ）。
 # 使い方：python -I -X utf8 mut_tf.py <使い捨ての木> <出力のフォルダ> <artifacts のパス>
 #   木の上で、旗の既定を 1 にした形（Coefficients.cs）を μ の土台にする（μ4 は既定の旗で回る BuyShadowInstrumentTests が読む）。

@@ -52,13 +52,12 @@ public static partial class Instruments
             durOld += wo * share; durPeace += wp * share;
         }
         double fill = cap.MilitaryEquipFill;
-        bool peaceRule = c.EquipFillPeaceNeed > 0;
-        double got = peaceRule ? fill * wantPeace - durPeace : fill * wantOld - durOld;
+        double got = fill * wantPeace - durPeace;
         static double Fill(double want, double sum) => want > eps ? System.Math.Min(1.0, System.Math.Max(0.0, sum / want)) : 1.0;
         double fOld = Fill(wantOld, durOld + got), fPeace = Fill(wantPeace, durPeace + got);
         double welfare = PowerShares.SoldierWelfare(w);
         string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return string.Join('\t', new string[] { "q" + I(q), F(w.Year), NameOf(w), F(cap.MilitaryWarMultLast), F(w.SoldierSizeK()), F(wantOld), F(wantPeace), F(durOld), F(durPeace), F(got),
-            F(fill), F(fOld), F(fPeace), fill >= 1.0 ? "1" : "0", F(welfare), F(w.MilitaryReadiness), F(welfare * fOld), F(welfare * fPeace), peaceRule ? "1" : "0" });
+            F(fill), F(fOld), F(fPeace), fill >= 1.0 ? "1" : "0", F(welfare), F(w.MilitaryReadiness), F(welfare * fOld), F(welfare * fPeace), "1" });
     }
 }

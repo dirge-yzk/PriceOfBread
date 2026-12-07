@@ -140,7 +140,7 @@ public static class Military
             double seats = natManpower > 1e-9 ? seatsNat * (manpower / natManpower) : 0;
             double desired = seats, rate = c.SoldierMigrationRatePerMonth.Value;
             bool wartimeConscript = atWar;
-            if (wartimeConscript) { desired = WarSeat(desired, conscriptFrac * manpower, natManpower > 1e-9 ? econNat * (manpower / natManpower) : 0, c); rate = c.ConscriptionRatePerMonth.Value; }   // (1658) c197rc 目標＝WarSeat
+            if (wartimeConscript) { desired = WarSeat(desired, conscriptFrac * manpower, natManpower > 1e-9 ? econNat * (manpower / natManpower) : 0); rate = c.ConscriptionRatePerMonth.Value; }   // (1658) c197rc 目標＝WarSeat
             double delta = rate * (desired - soldier.Size);
             if (!(delta > 0)) continue;
             DrawFromPool(soldier, poolA, poolB, delta, c, wartimeConscript, DraftAgeHi(w), w, r);
@@ -173,7 +173,7 @@ public static class Military
             if (s is null) continue;
             double manpower = manByRegion is not null && i < manByRegion.Length ? manByRegion[i] : RegionManpower(r, c);   // (1575) S10-050 頭で数えた値
             double seat = seatsNat * (manpower / natManpower);
-            if (warFrac > 0) seat = WarSeat(seat, warFrac * manpower, econNat * (manpower / natManpower), c);   // (1658) c197rc 徴募と同じ口
+            if (warFrac > 0) seat = WarSeat(seat, warFrac * manpower, econNat * (manpower / natManpower));   // (1658) c197rc 徴募と同じ口
             double g = seat - s.Size;
             if (!double.IsFinite(g)) continue;
             pops[i] = s; gap[i] = g;
@@ -271,12 +271,11 @@ public static class Military
 
     internal static double PeaceCapShareOfPop(Coefficients c) => c.MaxSoldierFraction.Value * WorkingMenStdShare;
 
-    /// <summary>(1658) c197rc 戦時の徴募の州の目標（Step の徴募のループと MoveToVacantSeats の州の席が読む 1 本）。旗 ConscriptTargetByEnvelope＞0：max(席, min(器, 割合の項))＝割合×法の倍率×母数を、
-    /// 器（EnvelopeOf÷1 人の費用＝EstablishmentOf の経済の側・州の母数の比で按分）で押さえる＝給与と装備を払える数まで。旗 0：max(席, 割合の項)（今の道）。
-    /// 比べは〈器＜割合の項〉の形＝器が NaN か +∞（試験が器を渡さない呼び）なら割合の項（今の道）へ倒れる。事前登録 measurements/m1658_20261206_prereg_rc.txt [4]。</summary>
-    internal static double WarSeat(double seat, double warMan, double econ, Coefficients c)
+    /// <summary>(1658) c197rc 戦時の徴募の州の目標（Step の徴募のループと MoveToVacantSeats の州の席が読む 1 本）。max(席, min(器, 割合の項))＝割合×法の倍率×母数を、
+    /// 器（EnvelopeOf÷1 人の費用＝EstablishmentOf の経済の側・州の母数の比で按分）で押さえる＝給与と装備を払える数まで。
+    /// 比べは〈器＜割合の項〉の形＝器が NaN か +∞（試験が器を渡さない呼び）なら割合の項へ倒れる。事前登録 measurements/m1658_20261206_prereg_rc.txt [4]。</summary>
+    internal static double WarSeat(double seat, double warMan, double econ)
     {
-        if (!(c.ConscriptTargetByEnvelope > 0)) return Math.Max(seat, warMan);
         return Math.Max(seat, econ < warMan ? econ : warMan);
     }
 

@@ -2293,8 +2293,8 @@ public sealed class Simulation
             if (!(outSum > 0)) continue;   // 産出なし（NaNも「なし」へ倒す＝否定形で書く）
             if (r.MineralDepositInitial <= 0)
             {
-                // 初回捕捉：この州の初期鉱脈＝DesiredOutput の和の年率×DepositYearsAtBirth（旗 DepositInitFromCapacity 0＝その月の産出の年率＝寄せの途中の小さい月で決まっていた）
-                r.MineralDepositInitial = Calendar.PerMonthToPerYear(c.DepositInitFromCapacity > 0 ? desSum : outSum) * c.DepositYearsAtBirth;
+                // 初回捕捉：この州の初期鉱脈＝DesiredOutput の和の年率×DepositYearsAtBirth（(1530) 以前はその月の産出の年率＝寄せの途中の小さい月で決まっていた）
+                r.MineralDepositInitial = Calendar.PerMonthToPerYear(desSum) * c.DepositYearsAtBirth;
                 r.MineralDeposit = r.MineralDepositInitial;
             }
             r.MineralDeposit = System.Math.Max(0, r.MineralDeposit - outSum);   // 掘った分だけ減る

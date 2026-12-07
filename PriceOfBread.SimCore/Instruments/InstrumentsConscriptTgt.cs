@@ -68,6 +68,6 @@ public static partial class Instruments
         double newT = frac > 0 ? System.Math.Max(seats, System.Math.Min(econ, warMan)) : seats;
         string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return string.Join('\t', new string[] { I(q), F(w.Year), NameOf(w), atWar ? "1" : "0", w.Mobilized ? "1" : "0", I((long)w.ConscriptionLaw), F(lawF), F(natMan), F(manLimit),
-            F(envelope), F(perSoldier), F(econ), F(seats), F(frac), F(oldT), F(newT), F(w.SoldierSizeK()), c.ConscriptTargetByEnvelope > 0 ? "1" : "0" });
+            F(envelope), F(perSoldier), F(econ), F(seats), F(frac), F(oldT), F(newT), F(w.SoldierSizeK()), "1" });
     }
 }

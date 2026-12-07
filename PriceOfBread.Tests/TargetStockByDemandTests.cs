@@ -15,10 +15,9 @@ public class TargetStockByDemandTests
 {
     private sealed record Bd(MultiNationSim Sim, int G, Region Seller, Region Buyer, World Bw);
 
-    private static Bd Make(double flag)
+    private static Bd Make()
     {
-        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(1, c => c.TargetStockByDemand = flag, nBuyers: 1);
-        foreach (var n in sim.Nations) n.World.Coef.TargetStockByDemand = flag;   // World.Coef は国ごと
+        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(1, nBuyers: 1);
         ClearingScopeTests.SetCalendar(sim, 1800, 1);
         Assert.Single(buyers);
         var buyer = buyers[0];
@@ -33,9 +32,9 @@ public class TargetStockByDemandTests
     }
 
     /// <summary>需要の小さい財を並べた州（買い手の州・他の財は 0）。財ごとの需要は 0.0001〜0.01。</summary>
-    private static (Bd b, List<(int g, double d)> rows) SmallRegion(double flag)
+    private static (Bd b, List<(int g, double d)> rows) SmallRegion()
     {
-        var b = Make(flag);
+        var b = Make();
         double[] ds = [0.0001, 0.001, 0.002, 0.005, 0.01];
         var goods = b.Buyer.Goods.Where(x => x.Id != b.G).Take(ds.Length).Select(x => x.Id).ToList();
         Assert.Equal(ds.Length, goods.Count);
@@ -53,7 +52,7 @@ public class TargetStockByDemandTests
     [Fact]
     public void T1_在庫の目標は需要に比例する()
     {
-        var (b, rows) = SmallRegion(1.0);
+        var (b, rows) = SmallRegion();
         var c = b.Bw.Coef;
         Assert.True(c.TargetStockBuffer > 0, $"前提：TargetStockBuffer {c.TargetStockBuffer} が正");
         MarketFlow.StepDay(b.Buyer, c, 1);
@@ -74,7 +73,7 @@ public class TargetStockByDemandTests
     {
         double Imp(double d)
         {
-            var b = Make(1.0);
+            var b = Make();
             var m = b.Buyer.Markets[b.G];
             var ms = b.Seller.Markets[b.G];
             double wp = b.Sim.Market.Price[b.G];
@@ -98,7 +97,7 @@ public class TargetStockByDemandTests
     [Fact]
     public void T3_望ましい在庫は目標と同じ値()
     {
-        var b = Make(1.0);
+        var b = Make();
         var c = b.Bw.Coef;
         var m = b.Buyer.Markets[b.G];
         double d = 0.005, s = 0.01;
@@ -118,7 +117,7 @@ public class TargetStockByDemandTests
     [Fact]
     public void T4_需要0で産出正の行は値が上へ押されない()
     {
-        var b = Make(1.0);
+        var b = Make();
         var m = b.Buyer.Markets[b.G];
         m.LastDemand = 0; m.LastProduced = 0.5; m.Stock = 0.2; m.TargetStock = 0;
         double p0 = m.Price;
@@ -133,7 +132,7 @@ public class TargetStockByDemandTests
     [Fact]
     public void T5_小さい需要で在庫が過剰なら値は下がる()
     {
-        var b2 = Make(1.0);
+        var b2 = Make();
         var m2 = b2.Buyer.Markets[b2.G];
         const double d2 = 0.01;
         m2.LastDemand = d2; m2.LastProduced = d2; m2.LastImport = 0; m2.LastExport = 0; m2.Stock = 0.2; m2.TargetStock = 0;

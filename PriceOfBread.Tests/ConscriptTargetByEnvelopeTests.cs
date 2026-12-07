@@ -11,13 +11,12 @@ public class ConscriptTargetByEnvelopeTests
 {
     private sealed record Board(MultiNationSim Sim, World W, Coefficients C);
 
-    private static Board War(double flag, NationConfig a, NationConfig b, double spending)
+    private static Board War(NationConfig a, NationConfig b, double spending)
     {
         var sim = new MultiNationSim([a, b], seed: 1789);
         sim.StepQuarter();   // 開幕の直後は歳入が無い＝器 0（1 四半期を進めて器と賃金を立てる）
         sim.Diplomacy.Wars.Clear();
         var w = sim.Nations[0].World; var c = w.Coef;
-        c.ConscriptTargetByEnvelope = flag;
         w.ConscriptionLaw = ConscriptionLaw.Universal;
         w.Mobilized = true;
         sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });
@@ -75,7 +74,7 @@ public class ConscriptTargetByEnvelopeTests
     [Fact]
     public void T1_器が小さい国は戦時でも器を超えて兵を取らない()
     {
-        var b = War(1, NationConfig.France(), NationConfig.Britain(), 0.2);
+        var b = War(NationConfig.France(), NationConfig.Britain(), 0.2);
         Assert.True(b.C.MobilizationConscriptFrac.Value >= WarFracLow - 1e-12, "前提が崩れた：総動員の割合が 0.22 未満");
         SetSoldiers(b.W, _ => 0.01);
         var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
@@ -109,7 +108,7 @@ public class ConscriptTargetByEnvelopeTests
     [InlineData(ConscriptionLaw.Universal)]
     public void T6_器が小さい国は総動員でも器を超えない(ConscriptionLaw law)
     {
-        var b = War(1, NationConfig.France(), NationConfig.Britain(), 0.2);
+        var b = War(NationConfig.France(), NationConfig.Britain(), 0.2);
         b.W.ConscriptionLaw = law;
         SetSoldiers(b.W, _ => 0.01);
         var sh = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
@@ -136,27 +135,18 @@ public class ConscriptTargetByEnvelopeTests
     [Fact]
     public void T2_器が大きい国は今と同じ割合の目標に届く()
     {
-        Board Make(double flag)
-        {
-            var b = War(flag, NationConfig.France(), NationConfig.Britain(), -1);
-            b.C.SoldierPayMult = 1e-4; b.C.MilitaryUpkeepScale *= 1e-4;   // 1 人の費用を小さく＝器が割合の項を押さえない盤面
-            SetSoldiers(b.W, _ => 0.01);
-            return b;
-        }
-        var b0 = Make(0); var b1 = Make(1);
+        var b1 = War(NationConfig.France(), NationConfig.Britain(), -1);
+        b1.C.SoldierPayMult = 1e-4; b1.C.MilitaryUpkeepScale *= 1e-4;   // 1 人の費用を小さく＝器が割合の項を押さえない盤面
+        SetSoldiers(b1.W, _ => 0.01);
         var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
         double top = System.Math.Max(b1.C.ConscriptionFraction.Value, b1.C.MobilizationConscriptFrac.Value);   // (1676) 法の倍率を消した
         Assert.True(sh.EconNat > top * sh.NatMan * 1.01, $"前提が崩れた：器 {sh.EconNat:G6} が割合の項の頂 {top * sh.NatMan:G6} を超えない");
         for (int m = 0; m < 2; m++)   // (1676) 2 か月＝法の倍率を消した後の割合 0.22 で席を超える（事前登録 m1676 [18]）
-        {
-            Military.Step(b0.W, b0.C, atWar: true);
             Military.Step(b1.W, b1.C, atWar: true);
-        }
-        var s0 = Sizes(b0.W); var s1 = Sizes(b1.W);
+        var s1 = Sizes(b1.W);
         int overSeat = 0;
-        for (int i = 0; i < s0.Length; i++)
+        for (int i = 0; i < s1.Length; i++)
         {
-            Assert.Equal(s0[i], s1[i]);
             if (!double.IsNaN(s1[i]) && s1[i] > b1.C.MaxSoldierFraction.Value * sh.Man[i] * 1.01) overSeat++;
         }
         Assert.True(overSeat > 0, "戦時の割合の項が席を超えて取っていない（戦時の道を通っていない）");
@@ -165,7 +155,7 @@ public class ConscriptTargetByEnvelopeTests
     [Fact]
     public void T3_州の席も同じ口で器から決まり器を超える州から兵が動く()
     {
-        var b = War(1, NationConfig.France(), NationConfig.Britain(), 0.2);
+        var b = War(NationConfig.France(), NationConfig.Britain(), 0.2);
         SetSoldiers(b.W, _ => 0.01);
         var sh0 = Shares(b.W, b.C, Military.EnvelopeOf(b.W, b.C));
         int a = -1;
@@ -187,28 +177,33 @@ public class ConscriptTargetByEnvelopeTests
     [Theory]
     [InlineData(false, ConscriptionLaw.Universal)]
     [InlineData(true, ConscriptionLaw.Volunteer)]
-    public void T4_平時と志願の法の戦時は旗で兵も席も変わらない(bool atWar, ConscriptionLaw law)
+    public void T4_平時と志願の法の戦時は兵が席を超えない(bool atWar, ConscriptionLaw law)
     {
-        Board Make(double flag)
-        {
-            var b = War(flag, NationConfig.France(), NationConfig.Britain(), 0.2);
-            b.W.ConscriptionLaw = law;
-            if (!atWar) { b.Sim.Diplomacy.Wars.Clear(); b.W.Mobilized = false; }
-            return b;
-        }
-        var b0 = Make(0); var b1 = Make(1);
-        double e0 = Military.EstablishmentOf(b0.W, b0.C, out double m0), e1 = Military.EstablishmentOf(b1.W, b1.C, out double m1);
-        Assert.Equal(e0, e1); Assert.Equal(m0, m1);
+        var b1 = War(NationConfig.France(), NationConfig.Britain(), 0.2);
+        b1.W.ConscriptionLaw = law;
+        if (!atWar) { b1.Sim.Diplomacy.Wars.Clear(); b1.W.Mobilized = false; }
+        double e1 = Military.EstablishmentOf(b1.W, b1.C, out double m1);
         Assert.True(e1 > 0, "前提が崩れた：席が 0");
-        Military.Step(b0.W, b0.C, atWar);
+        SetSoldiers(b1.W, _ => 0.01);
+        var sh = Shares(b1.W, b1.C, Military.EnvelopeOf(b1.W, b1.C));
+        var before = Sizes(b1.W);
         Military.Step(b1.W, b1.C, atWar);
-        Assert.Equal(Sizes(b0.W), Sizes(b1.W));
+        var after = Sizes(b1.W);
+        int checkedStates = 0;
+        for (int i = 0; i < after.Length; i++)
+        {
+            if (double.IsNaN(before[i]) || !(sh.Man[i] > 0)) continue;
+            checkedStates++;
+            double seat = b1.C.MaxSoldierFraction.Value * sh.Man[i];
+            Assert.True(after[i] <= System.Math.Max(before[i], seat) * (1 + 1e-9) + 1e-12, $"州 {b1.W.Regions[i].Name}：兵 {before[i]:G6}→{after[i]:G6} が平時の席 {seat:G6} を超えた（戦時の徴募の割合の項は志願・平時で働かない）");
+        }
+        Assert.True(checkedStates > 0, "前提が崩れた：調べた州が 0");
     }
 
     [Fact]
     public void T5_器は戦時の借入の段を含む()
     {
-        var b = War(1, NationConfig.Japan(), NationConfig.Britain(), -1);
+        var b = War(NationConfig.Japan(), NationConfig.Britain(), -1);
         b.C.SoldierPayMult *= 2; b.C.MilitaryUpkeepScale *= 2;   // (1676) 1 人の費用を 2 倍＝器が割合の項 0.22×母数の下にある盤面（事前登録 m1676 [18]）
         b.W.Policy.MilitarySpendingTarget = 1.0;
         b.W.SetMilitarySpending(new Share(1.0), b.W.NavalSpendShare);
@@ -240,7 +235,7 @@ public class ConscriptTargetByEnvelopeTests
     [Fact]
     public void I1_計器conscripttgtはエンジンの器と席と母数に一致し旧と新の目標を分けて持つ()
     {
-        var b = War(1, NationConfig.France(), NationConfig.Britain(), 0.2);
+        var b = War(NationConfig.France(), NationConfig.Britain(), 0.2);
         double seats = Military.EstablishmentOf(b.W, b.C, out double nat, null, out double econ);
         string? row = Instruments.ConscriptTgtRow(b.W, 7);
         Assert.NotNull(row);

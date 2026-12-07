@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1690) c204fj 注：旗 DepositInitFromCapacity は (1690) で焼き込んだ（定義と旗 0 の道は消えた）＝この台本は過去の記録で、今の木では当てる字が無い。字は変えていない。
 # (1530) c171vd 突然変異の台本：使い捨ての木（引数 1）で Simulation.cs に突然変異を 1 つずつ入れ、DepositInitFromCapacityTests の 4 本を回して緑と赤を書く。
 #   呼び方：bash mut_vd.sh <使い捨ての木> <成果物の置き場> <出力>   （例：D:/PoB_work/wt_c171vd_mut D:/PoB_work/c171vd_work/mut_art D:/PoB_work/c171vd_work/mutation.txt）
 T="$1"; ART="$2"; OUT="$3"; F=PriceOfBread.SimCore/Simulation.cs; HERE="$(cd "$(dirname "$0")" && pwd)"
