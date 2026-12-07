@@ -1,0 +1,44 @@
+(1698) c206pr 事前登録（実装の前・単独コミット）  種類＝恒等（報告の文だけ）  基準 13db443c1
+形：入口でも尾でもない＝Runner の報告の文の直し 3 つ。世界は読むだけ（模擬の歩は呼ばない）。
+
+[1] 恒等の線・予言 0
+- selfplay の世界は変わらない。SimCore の変更は PlayText.cs の文の関数 2 本の追加と TaxStageNote の本文のみ。
+- 読み手：Runner の PlayHarness.cs（報告）と試験だけ。grep（13db443c1）：TaxStageNote・GoldRateNote の読み手は PlayHarness.cs・PlayText.cs・PlayTextTests.cs・measurements/m1683 の台本だけ。App・Display・scripts・POB_COEF・SaveGame に 0 件（PriceOfBread.App・Display への grep 0 行）。
+- .cost は 0 秒の予言。新しい状態・係数・旗・倍率は 0。Government.cs は 0 行。
+
+[2] 3 つの今の文と直した後の文
+(a) 厭戦の行（PlayHarness.cs:451）
+  今：if (w.AtWarNow) AppendExplain(...厭戦...)＝講和の後に厭戦が残っても行が出ない。
+  後：if (PlayText.ExhaustionShown(w.AtWarNow, sp.WarExhaustion)) …＝交戦中か、厭戦が 0.005 以上（P0 で 0% と見えない幅）の間は出す。0.005 未満は 0 と見なす。
+(b) 税の注（PlayText.TaxStageNote）
+  今：目標>0.005 で 0 段に丸まる時だけ「（★置いた目標 5% は 3 段の 0 段に丸まる）」。
+  後：0 段の文は変えない。0 段でなく、置いた目標と効く値 Government.Q4(axis,target) の差が 0.005 以上なら「（★置いた目標 10% は 3 段の 1 段に丸まり 17% が効く）」型。段の値ちょうど（差 0.005 未満）は出ない。
+(c) 政策金利（新関数 PlayText.RateStepNote(World w)）
+  今：政策金利 目標 8%／実効 x%＋GoldRateNote。
+  後：金本位で目標を使わない時（GoldRateNote が空でない）は RateStepNote は空（金本位の注だけ）。そうでなく、Clamp01(目標) と Q5(Clamp01(目標)) の差が 0.005 以上なら「（★置いた目標 8% は 5% 刻みに丸まり 10% が効く）」。5% 刻みちょうどは出ない。呼び方：PlayHarness.cs:339 の GoldRateNote の直後に足す。
+- 述語の写しを作らない根拠：効く値は Government.Q4・Government.Q5（internal・SimCore と Runner に InternalsVisibleTo 済み）を 1 本で読む。Q5・税の段は変えない。grep：新しい丸めの式は書かない。
+- PlayFacts.cs は触らない（事実の表に出す値なし）。
+
+[3] 足す試験と突然変異（期待値は文字列のリテラル・実装の式から作らない）
+- PlayTextTests に 5 本：
+  T1 ExhaustionShown（交戦中 0 でも出る・平時で 0.2 は出る・平時 0 は出ない・0.004 は出ない）
+  T2 TaxStageNote の 0 でない段の注（人頭税 10%→17%・所得税 15%→12%）と段の値ちょうど（所得税 35%・人頭税 50%）は空・0 段の文は不変
+  T3 RateStepNote 8%→10% の注・5% 刻みちょうど 10% は空
+  T4 金本位で目標を使わない時は GoldRateNote だけ（RateStepNote は空）
+  T5 金本位でない時は GoldRateNote が空で RateStepNote が出る
+- Tests.Ui PlayHarnessTp1674Tests に 2 本：WriteReport の本文で 講和の後（交戦なし・厭戦 0.3）に厭戦の行が出て、厭戦 0 の平時は出ない／人頭税 10%・政策金利 8% の注が本文に出る。
+- 予言：足す試験 7 本（PlayTextTests +5・Tests.Ui +2・TestplayTextTests +0）。TESTS_NONFULL 3670→3677（--tests-delta 7）。
+- 既存の Assert の書き換えの予言：PlayTextTests.cs の 税の段の注の試験の 2 行（0.15 の所得税・0.25 の人頭税の Assert.Equal("") ＝旧の規則〈0 段だけ注〉を固定する番人・㉜ の改めで新しい規則の値へ）。他は 0。書き換えは新旧とも文字列のリテラル。
+- ソースを走査する番人（㉘）：PlayText.cs・PlayHarness.cs は WriterRatchet・IndustrializationReader 等の走査の対象外の見込み（フルスイートで確かめる）。new MoneyStock( の件数・route_anchors.tsv は触らない。
+- 突然変異（名指した試験だけ --filter・全て赤の予言）：
+  μ1 (a) の条件を AtWarNow へ戻す→T1 と Tests.Ui の厭戦の行
+  μ2 (b) を 0 段だけに戻す→T2
+  μ3 (c) の比べを Q5 でなく生の値にする→T3
+  μ4 金本位の注と重ねる（RateStepNote の金本位の抜けを外す）→T4
+  赤の表と生は measurements/m1698_20261208_mut_pr.txt。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1696 と名乗り行を除いて全行一致の予言。--tests-delta 7・--cost-allow なし・--added-tables なし・--grown-ok なし。消す名 0（RetiredNameRosterTests の件数は変わらない）。
+浮動小数の順序が変わる箇所：なし（文の関数だけ・世界の数に触れない）。
+他の線との重なり：gt は Diplomacy.cs・p04_trade.cs 等、fk は Coefficients 群等＝PlayText.cs・PlayHarness.cs・PlayTextTests.cs は pr だけ。PlayHarness.cs:811 の最後通牒の文は触らない。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
