@@ -1,0 +1,13 @@
+seed 11 wars=167 blank=20 running=0 longest=114 longestRunning=0 meanMonths=24.14
+seed 12 wars=249 blank=27 running=2 longest=69 longestRunning=39 meanMonths=19.67
+seed 13 wars=206 blank=38 running=0 longest=169 longestRunning=0 meanMonths=22.9
+seed 14 wars=307 blank=41 running=0 longest=89 longestRunning=0 meanMonths=16.71
+seed 15 wars=261 blank=41 running=0 longest=82 longestRunning=0 meanMonths=21.1
+seed 16 wars=395 blank=43 running=0 longest=73 longestRunning=0 meanMonths=19.26
+seed 17 wars=245 blank=44 running=1 longest=119 longestRunning=7 meanMonths=20.14
+seed 18 wars=219 blank=21 running=0 longest=83 longestRunning=0 meanMonths=18.47
+seed 19 wars=311 blank=39 running=3 longest=131 longestRunning=4 meanMonths=19.77
+seed 20 wars=247 blank=40 running=0 longest=105 longestRunning=0 meanMonths=19.6
+TOTAL blank=354 running=6 wars=2607
+MAX longest=169 longestRunning=39 runningPerSeedMax=3 
+MEAN meanMonths=19.893
