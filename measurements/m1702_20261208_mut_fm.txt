@@ -1,0 +1,28 @@
+(1702) c207fm 突然変異の結果（scripts/instruments/c207fm/mut_fm.py・使い捨ての木 D:/PoB_work/c207fm_work/mt・更新時刻をそろえた）
+[初回 木 1024dcf18：M1・M3b が緑（穴）→ 直して 2 回目 木 65b38698 で赤]
+M1 名を書き戻す［RetiredNameRosterTests］ 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+M2a 移した番人の主張の行を壊す（条約港の目減り）［TreatyPortHomeOnlyTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.TreatyPortHomeOnlyTests.植民地格の港だけの持分ではで条約港が立たず関税も目減りしない [114 ms]
+M2b 移した番人の主張の行を壊す（召集の項）［SummonByInterestShareTests］ 失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.SummonByInterestShareTests.旗1の召集は利払い歳入に比例しDebtGripへ寄せる [1 ms]
+M3a 召集の目標を DebtGrip から 1.0 へ［SummonByInterestShareTests］ 失敗!   -失敗:     4、合格:     1、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.SummonByInterestShareTests.旗1の召集は1に張り付かない [1 s]
+  失敗 PriceOfBread.Tests.SummonByInterestShareTests.旗1の召集の項は圧力に比例する [3 ms]
+  失敗 PriceOfBread.Tests.SummonByInterestShareTests.旗1の召集は利払い歳入に比例しDebtGripへ寄せる [1 ms]
+  失敗 PriceOfBread.Tests.SummonByInterestShareTests.旗1でPCがDebtGripより上なら召集は0 [2 ms]
+M3b 州の線路の戦災の摩耗を外す［RailByRegionTests|FullyQualifiedName~TransportInstrumentTests］ 成功!   -失敗:     0、合格:    17、スキップ:     0、合計:    17、期間: 22 s - PriceOfBread.Tests.dll (net10.0)
+M3c 植民地格の港を数える［TreatyPortHomeOnlyTests|FullyQualifiedName~RuleSharesFormTests］ 失敗!   -失敗:     3、合格:    17、スキップ:     0、合計:    20、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.TreatyPortHomeOnlyTests.関税の倍率は本国格と統合の港だけの人口加重 [1 s]
+  失敗 PriceOfBread.Tests.TreatyPortHomeOnlyTests.植民地格の港だけの持分ではで条約港が立たず関税も目減りしない [157 ms]
+  失敗 PriceOfBread.Tests.RuleSharesFormTests.D3_関税の目減りは港州の外国持分の人口加重 [374 ms]
+M3d 下流の運び手を外す［DiscoveryScoreTests］ 失敗!   -失敗:     2、合格:    39、スキップ:     0、合計:    41、期間: 18 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.伝わりの道は運び手の表に設備を使う資本財を1代だけ足す [89 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.機関車を買うと蒸気機関の行の接触が記帳される [140 ms]
+
+[2 回目 木 65b38698（M1 の名簿の境界の直し・M3b の番人 RailByRegionTests 戦災の摩耗を足した後）]
+M1 名を書き戻す［RetiredNameRosterTests］ 失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+M3b 州の線路の戦災の摩耗を外す（M3b は初回に緑＝穴・戦災の摩耗の番人 RailByRegionTests を足して赤を確かめた）［RailByRegionTests］ 失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.RailByRegionTests.戦災の摩耗は州の線路を一斉に減らし国の容量は州の和に従う [3 ms]
+
+μ1＝M1・μ2＝M2a・M2b・μ3＝M3a〜M3d（召集の目標 DebtGrip→1.0・州の線路の摩耗・植民地格の港を数える・下流の運び手）。全て赤。
