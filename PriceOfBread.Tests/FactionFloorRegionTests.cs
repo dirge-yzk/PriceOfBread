@@ -13,13 +13,11 @@ public class FactionFloorRegionTests
 {
     private const int Lib = (int)Ideology.Liberalism;
 
-    private static World Board(double floorFlag, double strengthFlag)
+    private static World Board()
     {
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         sim.Run(8);
         var w = sim.World; var c = w.Coef;
-        c.FactionFloorByRegion = floorFlag;
-        c.FactionStrengthByMilitancy = strengthFlag;
         c.ConsciousnessSpeed = 0;
         Assert.Equal(0.8, c.WantWeight);              // D＝0.8×落差（手計算の前提）
         Assert.Equal(0.01, FactionSnapshot.MinSizeFraction);
@@ -64,26 +62,22 @@ public class FactionFloorRegionTests
         => w.Factions.Select(f => (f.Region.Id, f.Bloc, f.Ideo)).ToHashSet();
 
     [Fact]
-    public void T1_国の1パーセント未満でも州の人口の1パーセント以上の組は旗1で勢力になる()
+    public void T1_国の1パーセント未満でも州の人口の1パーセント以上の組は勢力になる()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
-        {
-            var w = Board(flag, 1.0);
-            var (a, _) = TwoRegions(w);
-            double nr = RegionPop(a), n = w.TotalPopulation;
-            Assert.True(0.02 * nr < 0.01 * n, "前提：組は国の 1% 未満");
-            SetCell(a, 0.02 * nr);
-            Factions.Step(w, w.Coef);
-            var made = Created(w);
-            if (flag > 0) Assert.Equal(new HashSet<(int, int, int)> { (a.Id, 2, Lib) }, made);   // 0.02N_r ≧ 0.01×N_r
-            else Assert.Empty(made);                                                           // 対照：0.02N_r ＜ 0.01N
-        }
+        var w = Board();
+        var (a, _) = TwoRegions(w);
+        double nr = RegionPop(a), n = w.TotalPopulation;
+        Assert.True(0.02 * nr < 0.01 * n, "前提：組は国の 1% 未満");
+        SetCell(a, 0.02 * nr);
+        Factions.Step(w, w.Coef);
+        var made = Created(w);
+        Assert.Equal(new HashSet<(int, int, int)> { (a.Id, 2, Lib) }, made);   // 0.02N_r ≧ 0.01×N_r
     }
 
     [Fact]
-    public void T2_全ての不満度を百万分の一にすると旗1では勢力ができない()
+    public void T2_全ての不満度を百万分の一にすると勢力ができない()
     {
-        var w = Board(1.0, 1.0);
+        var w = Board();
         var (a, b) = TwoRegions(w);
         SetCell(a, 0.3 * RegionPop(a)); SetCell(b, 0.02 * RegionPop(b));
         Assert.True(0.02 * RegionPop(b) < 0.01 * w.TotalPopulation, "前提：州 b の組は国の 1% 未満");
@@ -93,7 +87,7 @@ public class FactionFloorRegionTests
         Assert.Equal(2, cl.Count);   // 対照の件数：組は 2 つとも残る（参加 > 0）
         var after = FactionSnapshot.Compute(w).Count;
         Factions.Step(w, w.Coef);
-        Assert.Equal(2, before);     // 旗 1：州 b の小さい組も勢力（旗 0 では州 b の組が国の 1% 未満で 2 にならない＝赤）
+        Assert.Equal(2, before);     // 州 b の小さい組も勢力（足切りが国の人口なら州 b の組が国の 1% 未満で 2 にならない＝赤）
         Assert.Equal(0, after);      // 下限：組の大きさ 3e-7 N_r ＜ 0.01 N_r＝勢力 0（φP_n なら 1 組は必ず越える）
         Assert.Empty(w.Factions);
     }
@@ -101,7 +95,7 @@ public class FactionFloorRegionTests
     [Fact]
     public void T3_作った組は同じStepの中で見えないと読まれない()
     {
-        var w = Board(1.0, 1.0);
+        var w = Board();
         var (a, _) = TwoRegions(w);
         Assert.True(0.02 * RegionPop(a) < 0.01 * w.TotalPopulation, "前提：組は国の 1% 未満（φN_r ≤ S ＜ φN）");
         SetCell(a, 0.02 * RegionPop(a));
@@ -116,7 +110,7 @@ public class FactionFloorRegionTests
     [Fact]
     public void T4_選挙権の無い大衆の組は強さを持ち_同じ組でも男子普通選挙なら強さは0()
     {
-        var w = Board(1.0, 1.0); var c = w.Coef;
+        var w = Board(); var c = w.Coef;
         var (a, _) = TwoRegions(w);
         var f = new FactionState { Region = a, Bloc = 2, Ideo = Lib, Size = 10, FightHeads = 1000, AvgMilitancy = 0.5, Cohesion = 0.9 };
         w.Suffrage = Suffrage.None;
@@ -126,9 +120,9 @@ public class FactionFloorRegionTests
     }
 
     /// <summary>州 a の組を作り、試験が自分で足した Σ N M²×結束と本体の強さを返す。</summary>
-    private static (double Engine, double Hand) StrengthOf(double strengthFlag, double cellFrac, double mil)
+    private static (double Engine, double Hand) StrengthOf(double cellFrac, double mil)
     {
-        var w = Board(1.0, strengthFlag);
+        var w = Board();
         var (a, _) = TwoRegions(w);
         foreach (var p in Mass(a)) p.Militancy = mil;
         SetCell(a, cellFrac * RegionPop(a));
@@ -141,18 +135,15 @@ public class FactionFloorRegionTests
     }
 
     [Fact]
-    public void T5_旗1では不満度を半分にしても強さが変わらず_闘争度を半分にすると4分の1()
+    public void T5_不満度を半分にしても強さが変わらず_闘争度を半分にすると4分の1()
     {
-        var (full, hand) = StrengthOf(1.0, 0.3, 0.5);
+        var (full, hand) = StrengthOf(0.3, 0.5);
         Assert.True(full > 0);
         Assert.Equal(hand, full, hand * 1e-9);                         // Σ N M²×結束×声の無さ
-        var (halfD, _) = StrengthOf(1.0, 0.15, 0.5);
+        var (halfD, _) = StrengthOf(0.15, 0.5);
         Assert.Equal(full, halfD, full * 1e-9);                        // D を半分（足切りの上のまま）でも同じ
-        var (halfM, _) = StrengthOf(1.0, 0.3, 0.25);
+        var (halfM, _) = StrengthOf(0.3, 0.25);
         Assert.Equal(full / 4, halfM, full * 1e-9);                    // M を半分で 1/4
-        var (old, _) = StrengthOf(0.0, 0.3, 0.5);
-        var (oldHalfD, _) = StrengthOf(0.0, 0.15, 0.5);
-        Assert.Equal(old / 2, oldHalfD, old * 1e-9);                   // 対照：旗 0（Size×AvgMilitancy＝Σ N D M）は D を半分で半分
     }
 
     /// <summary>T-A の盤面を毎四半期置き直す（LivingRef・FoodRef が寄る＝Politics.cs:185〜:188）。州 a の大衆＝生活の失望 D＝0.56・闘争度 mil。</summary>
@@ -170,9 +161,9 @@ public class FactionFloorRegionTests
     }
 
     /// <summary>T-A：小さい州の大衆（参政権なし・政治意識 0・識字 0・生活の失望・闘争度 mil）を 90 四半期置く。戻り値＝勢力ができたか・結束の最大・蜂起の数。</summary>
-    private static (bool Made, double MaxCoh, int Revolts) RunTa(double flag, double mil)
+    private static (bool Made, double MaxCoh, int Revolts) RunTa(double mil)
     {
-        var w = Board(flag, flag); var c = w.Coef;
+        var w = Board(); var c = w.Coef;
         c.MilitancySpeed = FractionPerQuarter.FromQuarter(0);
         c.RegionalRevoltThreshold = 0;   // 一揆の道を閉じる（勢力の道だけを見る）
         double n = w.TotalPopulation;
@@ -190,21 +181,18 @@ public class FactionFloorRegionTests
     }
 
     [Fact]
-    public void TA_参政権も政治意識もない不満の高い大衆は旗1で勢力から蜂起に至る()
+    public void TA_参政権も政治意識もない不満の高い大衆は勢力から蜂起に至る()
     {
-        var (made, maxCoh, revolts) = RunTa(1.0, 0.8);
+        var (made, maxCoh, revolts) = RunTa(0.8);
         Assert.True(made, "州の 1% を越えた組が勢力にならない");
         Assert.True(maxCoh >= 0.8 - 1e-9, $"結束 {maxCoh} が 0.8 に届かない");
         Assert.True(revolts >= 1, "勢力の蜂起が起きない");
-        var (made0, _, revolts0) = RunTa(0.0, 0.8);
-        Assert.False(made0);              // 対照 1：旗 0＝組は国の 1% 未満で勢力にならない
-        Assert.Equal(0, revolts0);
     }
 
     [Fact]
-    public void TA対照_闘争度0の大衆は旗1でも強さ0で蜂起しない_闘争度の段はこの線の外()
+    public void TA対照_闘争度0の大衆は強さ0で蜂起しない_闘争度の段はこの線の外()
     {
-        var (made, _, revolts) = RunTa(1.0, 0.0);
+        var (made, _, revolts) = RunTa(0.0);
         Assert.True(made, "対照の前提：勢力はできる（足切りは D で開く）");
         Assert.Equal(0, revolts);         // 対照 2：M＝0＝F＝0（U_p の段・答え待ち）
     }
@@ -212,9 +200,8 @@ public class FactionFloorRegionTests
     [Fact]
     public void 計器_facfloor2は同じ盤面で3つの足切りと強さの頭数を数える()
     {
-        foreach (double flag in new[] { 1.0, 0.0 })
         {
-            var w = Board(flag, flag);
+            var w = Board();
             var (a, b) = TwoRegions(w);
             double n = w.TotalPopulation, sa = 0.02 * RegionPop(a), sb = 0.02 * n;
             Assert.True(sa < 0.01 * n, "前提：州 a の組は国の 1% 未満");
@@ -226,14 +213,10 @@ public class FactionFloorRegionTests
             Assert.Equal(sb, x.TargetAboveNK, sb * 1e-9);                    // φN を越えるのは州 b の組だけ
             Assert.Equal(sa + sb, x.TargetAboveRK, (sa + sb) * 1e-9);        // φN_r は両方
             Assert.Equal(1, x.CellsAboveN); Assert.Equal(2, x.CellsAboveR);
-            if (flag > 0)
-            {
-                Assert.Equal(sa + sb, x.FacSeenTargetK, (sa + sb) * 1e-9);
-                Assert.Equal((na + nb) * 0.25, x.MilSumM2K, (na + nb) * 1e-9);   // Σ N M²（M＝0.5）
-                Assert.Equal((na + nb) * 0.5, x.FightHeadsK, (na + nb) * 1e-9);  // Σ N M
-            }
-            else Assert.Equal(x.TargetAboveNK, x.FacSeenTargetK);                 // 対照：旗 0 では旧の足切りと同じ
-            Assert.Equal(flag > 0 ? 2 : 1, x.FacSeenCount);
+            Assert.Equal(sa + sb, x.FacSeenTargetK, (sa + sb) * 1e-9);
+            Assert.Equal((na + nb) * 0.25, x.MilSumM2K, (na + nb) * 1e-9);   // Σ N M²（M＝0.5）
+            Assert.Equal((na + nb) * 0.5, x.FightHeadsK, (na + nb) * 1e-9);  // Σ N M
+            Assert.Equal(2, x.FacSeenCount);
             Assert.Equal(x.FacSeenCount, x.FacEngCount);                          // エンジンが大きさを書いた勢力と計器の見えた勢力が一致
             Assert.Equal(0, x.FacBelow1P);
             Assert.Equal(0, x.FacBelowFloorR);

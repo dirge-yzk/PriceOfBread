@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1686) c203fh 注：旗 StateProcureAsSold は焼き込み済み（定義と旗 0 の道を消した）＝この台本は旧の木（コミット指定）の記録で、今の木には当てはまらない。
 # (1357) c143sp 突然変異（事前登録の〈突然変異ごとの門の赤〉の表・㉚・c139nc/mut_nc.sh の写し）：bash mut_sp.sh <コミット> <出力フォルダ（D:/…）>
 #   コミットを git archive で使い捨ての木へ出し、μ ごとに InternationalMarket.cs（μ0〜μ3）か InstrumentsStProc.cs（μ4・μ5）か MilitaryTests.cs（μ6＝旗 1 の木だけ）を 1 か所だけ書き換え、
 #   StateProcureLedgerTests と MilitaryTests の侵攻の物資の試験を回す。試験は旗を盤面で置く（MilitaryTests は旗の既定＝コミットの値）。

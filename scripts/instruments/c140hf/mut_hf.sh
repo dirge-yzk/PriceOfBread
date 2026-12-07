@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1686) c203fh 注：旗 DomesticStayFoodFill は焼き込み済み（定義と旗 0 の道を消した）＝この台本は旧の木（コミット指定）の記録で、今の木には当てはまらない。
 # (1335) c140hf 突然変異（事前登録の〈突然変異ごとの門の赤〉の表・㉚・c139nc/mut_nc.sh の写し）：bash mut_hf.sh <コミット> <出力フォルダ（D:/…）>
 #   コミットを git archive で使い捨ての木へ出し、μ ごとに Territory.cs か MultiNationSim.cs を 1 か所だけ書き換え、HungerFlightTests・TerritoryTests・ConservationTests を回す。
 #   試験は旗を盤面で置く（旗の既定はコミットの値のまま）。

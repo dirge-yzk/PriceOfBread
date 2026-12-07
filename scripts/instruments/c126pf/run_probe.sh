@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1686) c203fh 注：旗 CapSkipSellerPotential は焼き込み済み（定義と旗 0 の道を消した）＝この台本は旧の木（コミット指定）の記録で、今の木には当てはまらない。
 # (1244) c126pf 段 0 のプローブ：bash run_probe.sh <コミット> <種の始め> <種の終わり> [月数=12]
 #   r1238/run_probe_rd.sh の写し＝コミットの SimCore を git archive で D:/PoB_work/c126pf_work/probe/src へ出し、r1238/probe_rd_hook.py（値を読むだけの呼び口と段ごとの数え）を足して隔離ビルド。
 #   腕 2 本＝旗 CapSkipSellerPotential 0／1。表 T の candJam・jamPotential・jamCap・jamThrottle と D の死んだ市場を読む。

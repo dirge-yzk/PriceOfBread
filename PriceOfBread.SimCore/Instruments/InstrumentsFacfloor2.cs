@@ -74,7 +74,6 @@ public static partial class Instruments
         foreach (var (k, cell) in cells) cell.RegionPop = regionPop[k.Region];
         double totalPop = w.TotalPopulation;
         double floorN = Facfloor2Phi * totalPop, floorP = Facfloor2Phi * part;
-        bool byRegion = c.FactionFloorByRegion > 0;
         int aboveN = 0, aboveR = 0, aboveP = 0;
         double tN = 0, tR = 0, tP = 0;
         foreach (var cell in cells.Values)
@@ -102,7 +101,7 @@ public static partial class Instruments
                 if (f.Size < minEng) minEng = f.Size;
                 if (f.Size < Facfloor2Phi * rp * (1.0 - 1e-12)) belowR++;
             }
-            double floorEng = byRegion ? Facfloor2Phi * cell.RegionPop : floorN;
+            double floorEng = Facfloor2Phi * cell.RegionPop;
             if (!(cell.Part >= floorEng) || !seenKeys.Add(key)) continue;
             facT += cell.Target; milD += cell.MilPi; milM2 += cell.FightSq; fightH += cell.Fight;
         }
@@ -121,7 +120,7 @@ public static partial class Instruments
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         int q = Calendar.QuarterIndexOfTick(w.Tick);
         string I(int v) => v.ToString(inv);
-        Facfloor2Pending.GetOrCreateValue(w).Add(string.Join('\t', I(q), I(w.Year), NameOf(w), F(w.Coef.FactionFloorByRegion), F(w.Coef.FactionStrengthByMilitancy),
+        Facfloor2Pending.GetOrCreateValue(w).Add(string.Join('\t', I(q), I(w.Year), NameOf(w), F(1.0), F(1.0),
             F(x.PopK), F(x.MinRegionPopP), F(x.PartK), I(x.CellsAboveN), I(x.CellsAboveR), I(x.CellsAboveP),
             F(x.TargetK), F(x.TargetAboveNK), F(x.TargetAboveRK), F(x.TargetAbovePK), F(x.MilSumDK), F(x.MilSumM2K), F(x.FightHeadsK),
             I(x.FacSeenCount), F(x.FacSeenTargetK), I(x.FacEngCount), F(x.FacMinSizeP), I(x.FacBelow1P), I(x.FacBelowFloorR), I(x.FactionsCount),

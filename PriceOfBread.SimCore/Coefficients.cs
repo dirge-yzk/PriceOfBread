@@ -98,8 +98,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double WantWeight = 0.8;                   // 不満(1-充足)の闘争度寄与（満たされた階級は穏健＝改革派）
     public double PoliticalDistanceWeight = 0.25;     // 政治の空間モデル：意識×dist(POPの理想点, 現政体座標) の闘争度寄与（旧 VoiceWeight＝参政権ギャップの一般化＝4軸全体の乖離）
     public double DiscontentLawGap = 0.0;   // 0＝不満度の距離を政体座標との距離で測る・0 超＝法の隔たり（PolicyPreferences.LawGap）で測る
-    public double FactionFloorByRegion = 1.0;   // 0＝勢力の足切り MinSizeFraction×国の人口・1＝MinSizeFraction×組の州の人口
-    public double FactionStrengthByMilitancy = 1.0;   // 0＝強さ Size×AvgMilitancy×結束×声の無さ・1＝FightHeads〔Σ N M〕×AvgMilitancy〔Σ N M²÷Σ N M〕×結束×声の無さ
     public double FiscalStressBufferMonths = 5.0;     // 国庫の緩衝の月数（利払い＋行政＋軍の請求×これ）
     public double SuffrageConcession = 1.0;           // 革命脅威下でエリートが参政権拡大に譲歩する強さ（trad/modern の反対 −1 に threat×これを加算）
     public double ModernEliteSubCensusVoice = 0.3;    // 倍率排除②：制限選挙(Census)未満での近代エリート（ブルジョワ）の実効発言権

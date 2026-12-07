@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# (1686) c203fh 注：旗 StateProcureAsSold は焼き込み済み（定義と旗 0 の道を消した）＝この台本は旧の木（コミット指定）の記録で、今の木には当てはまらない。
 # (1369) savetest の 303（Producer.EffGoods の共有の形）の帰属：旗を 1 本ずつ 0 にして savetest を回す（エンジンは直さない・記録だけ）。
 #   bash scripts/instruments/m1369/stprobe.sh <作業フォルダ（D:/…）>
 WK=${1:?作業フォルダ}; mkdir -p $WK/tmp; export TEMP=$WK/tmp TMP=$WK/tmp AVALONIA_TELEMETRY_OPTOUT=1

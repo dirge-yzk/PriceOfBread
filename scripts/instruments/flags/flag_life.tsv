@@ -12,8 +12,6 @@ HigherEduNeedPerEducated	0	重み	-	-	-
 ModernizationToHigherEdu	0	重み	-	-	-
 CornLawImportPenalty	1	重み	-	-	-
 DiscontentLawGap	0	器	-	-	-
-FactionFloorByRegion	1	旗	154	156	9548b54ff (1435)
-FactionStrengthByMilitancy	1	旗	154	156	9548b54ff (1435)
 SuffrageConcession	1	重み	-	-	-
 ReactionFromLoss	0	重み	-	-	-
 SecessionPressureScale	1	重み	-	-	-

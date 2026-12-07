@@ -29,20 +29,16 @@ public class LawPreferenceDirectionTests
     [Fact]
     public void T1_英1800型で後退の純支持は拡大の純支持の符号反転でない()
     {
-        var w1 = Board(1.0);
+        var w1 = Board();
         double up = PolicyPreferences.NetSupport(w1, PolicyAxis.Suffrage, true), down = PolicyPreferences.NetSupport(w1, PolicyAxis.Suffrage, false);
-        Assert.True(up + down < -1e-6, $"旗 1：上げ {up:R}＋下げ {down:R} が負でない");
+        Assert.True(up + down < -1e-6, $"上げ {up:R}＋下げ {down:R} が負でない");
         Assert.Equal(-1.0, PolicyPreferences.Stance(w1, PolicyAxis.Suffrage, false).Modern, 15);   // 1 段下（なし）の近代エリートの上げの好み 1 の反転
-        var w0 = Board(0.0);
-        double up0 = PolicyPreferences.NetSupport(w0, PolicyAxis.Suffrage, true), down0 = PolicyPreferences.NetSupport(w0, PolicyAxis.Suffrage, false);
-        Assert.Equal(0.0, up0 + down0, 12);   // 旗 0＝鏡写し（対照）
-        Assert.Equal(BitConverter.DoubleToInt64Bits(up0), BitConverter.DoubleToInt64Bits(up));
     }
 
     [Fact]
     public void T2_望む段にいる陣営は拡大にも後退にも反対する()
     {
-        var w = Board(1.0, 0.4);
+        var w = Board(0.4);
         double t = 0.4 * w.Coef.SuffrageConcession;
         var s = PolicyPreferences.Stance(w, PolicyAxis.Suffrage, true); var d = PolicyPreferences.Stance(w, PolicyAxis.Suffrage, false);
         Near(-1.0 + t, s.Modern, "近代エリートの上げ（制限選挙）");
@@ -55,7 +51,7 @@ public class LawPreferenceDirectionTests
     [Fact]
     public void T3_同じ陣営でも望む段の上では後退を支持し_段に依らない軸は反転のまま()
     {
-        var w = Board(1.0, 0.4);
+        var w = Board(0.4);
         w.Suffrage = Suffrage.AdultMale;
         double t = 0.4 * w.Coef.SuffrageConcession;
         Near(1.0 - t, PolicyPreferences.Stance(w, PolicyAxis.Suffrage, false).Modern, "男子普通→制限選挙の近代エリート");
@@ -68,28 +64,13 @@ public class LawPreferenceDirectionTests
     [Fact]
     public void T4_脅威が望む段を押し上げる()
     {
-        var lo = Board(1.0, 0.4); lo.Suffrage = Suffrage.AdultMale;
-        var hi = Board(1.0, 1.2); hi.Suffrage = Suffrage.AdultMale;
+        var lo = Board(0.4); lo.Suffrage = Suffrage.AdultMale;
+        var hi = Board(1.2); hi.Suffrage = Suffrage.AdultMale;
         double c = lo.Coef.SuffrageConcession;
         Assert.True(1.2 * c > 1.0 && 0.4 * c < 1.0, "前提：譲歩の係数で脅威が 1 をまたぐ");
         double dLo = PolicyPreferences.Stance(lo, PolicyAxis.Suffrage, false).Modern, dHi = PolicyPreferences.Stance(hi, PolicyAxis.Suffrage, false).Modern;
         Near(1.0 - 0.4 * c, dLo, "低い脅威"); Near(1.0 - 1.2 * c, dHi, "高い脅威");
         Assert.True(dLo > 0 && dHi < 0, $"低い脅威で後退を支持・高い脅威で反対（{dLo:R}・{dHi:R}）");
-    }
-
-    [Fact]
-    public void T5_拡大の向きは旧の規則と1ビットも同じ()
-    {
-        var w1 = Board(1.0); var w0 = Board(0.0);
-        w1.Inheritance = InheritanceLaw.Mid; w0.Inheritance = InheritanceLaw.Mid;
-        int n = 0;
-        foreach (var a in FactionSnapshot.Axes)
-        {
-            var s1 = PolicyPreferences.Stance(w1, a, true); var s0 = PolicyPreferences.Stance(w0, a, true);
-            double[] x1 = [s1.Trad, s1.Modern, s1.Mass, s1.Net], x0 = [s0.Trad, s0.Modern, s0.Mass, s0.Net];
-            for (int b = 0; b < 4; b++) { Assert.Equal(BitConverter.DoubleToInt64Bits(x0[b]), BitConverter.DoubleToInt64Bits(x1[b])); if (x0[b] != 0) n++; }
-        }
-        Assert.True(n >= 30, $"前提：0 でない拡大の好みの数 {n}");
     }
 
     [Fact]

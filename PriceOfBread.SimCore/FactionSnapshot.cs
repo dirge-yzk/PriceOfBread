@@ -60,9 +60,8 @@ public static class FactionSnapshot
     }
 
     /// <summary>(1435) 勢力の足切りの頭数（Factions.Step の作る側と見えたかの側・Compute・計器 dcont・prdf・prds が読む 1 本）。
-    /// 旗 FactionFloorByRegion 0＝MinSizeFraction×国の人口・1＝MinSizeFraction×組の州の人口 <paramref name="regionPop"/>。</summary>
-    internal static double Floor(World w, double regionPop, double totalPop)
-        => w.Coef.FactionFloorByRegion > 0 ? MinSizeFraction * regionPop : MinSizeFraction * totalPop;
+    /// MinSizeFraction×組の州の人口 <paramref name="regionPop"/>。</summary>
+    internal static double Floor(double regionPop) => MinSizeFraction * regionPop;
 
 
     internal static (double[] Coord, double[] LawGap) MembershipContext(World w)
@@ -97,7 +96,7 @@ public static class FactionSnapshot
         for (int ci = 0; ci < clusters.Count; ci++)
         {
             var (reg, bloc, ideoIdx, size, milSum) = clusters[ci];
-            if (size < Floor(w, extras[ci].RegionPop, totalPop)) continue;
+            if (size < Floor(extras[ci].RegionPop)) continue;
             demandsByBloc[bloc] ??= ComputeDemands(w, bloc);
             var ideo = (Ideology)ideoIdx;
             result.Add(new Faction
