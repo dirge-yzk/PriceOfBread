@@ -13,6 +13,9 @@
 #   C4 講和の後 24 か月（8 四半期）に、負け手の政体が変わった数（crownpc_s の polityCode≠polityPrevCode）と、負け手が片側にいる内戦（wexit_s の civilFlag=1）が始まった数。
 #      世界の全ての数（全ての国の政体の変化・内戦の始まり）も並べる。
 #   C5 首都の蜂起（cwend_s の capitalRisingFlag=1）の内戦の数・継いだ厭戦 inheritedExhaustion が反乱側の崩壊の線 revCutRebel 以上の数・1 か月以下で終わった数。
+#      ★(1685) 腕の前の反証役の指摘で足した：継いだ厭戦が政権側の崩壊の線 revCutParent 以上の数・1 か月以下かつ collapseFlag=1 の数（蜂起＝勝利の型）。
+#   C6 ★同じく足した：講和の後 24 か月に負け手が標的（wexit_s の sideB）で始まった戦争（内戦を除く）の数・そのうち 2 か月以内（m1−m0≤1）に
+#      最後の行で負け手の側の崩壊の旗が立って終わった数・負け手が攻め手（sideA）の戦争の数。名乗り（建国）は合流の読み手の natcount.py で読む。
 import sys, os, math, statistics, collections
 
 KEEP = 0.97      # WarWearinessKeepPerMonth（p08_audit_soldiers.cs:132）＝台本は表の外の値をリテラルで持つ（エンジンを読まない）
@@ -51,6 +54,7 @@ def wexit_wars(ix, rows):
         if w is None or w['m1'] != m - 1 or cum < w['cum']:
             w = {'m0': m, 'A': r[ix['sideA']], 'B': r[ix['sideB']], 'civil': r[ix['civilFlag']] == '1'}; wars.append(w); last[key] = w
         w['m1'] = m; w['cum'] = cum
+        w['colA'] = r[ix['oldCollapseAFlag']] == '1'; w['colB'] = r[ix['oldCollapseBFlag']] == '1'   # 最後の行の旗（崩壊で終わったか）
     return wars
 
 
@@ -115,6 +119,15 @@ def one(d, sd, acc, armflag):
         q0 = m // 3
         acc['pol24'] += sum(1 for x in pol.get(lo, []) if q0 < x <= q0 + 8)
         acc['civ24'] += sum(1 for x in civ.get(lo, []) if m < x <= m + 24)
+        # C6 講和の後 24 か月に負け手が標的（sideB）・攻め手（sideA）で始まった戦争（内戦を除く）と、標的のうち 2 か月以内に負け手の崩壊で終わった数
+        for w in wars:
+            if w['civil'] or not (m < w['m0'] <= m + 24):
+                continue
+            if w['B'] == lo:
+                acc['c6tgt'] += 1
+                if w['m1'] - w['m0'] <= 1 and w['colB']: acc['c6tgtFast'] += 1
+            elif w['A'] == lo:
+                acc['c6att'] += 1
     for r in erows:
         if r[eix['capitalRisingFlag']] != '1':
             continue
@@ -124,7 +137,13 @@ def one(d, sd, acc, armflag):
         except ValueError:
             continue
         if ih >= cut: acc['crCollapsed'] += 1
-        if r[eix['months']] not in ('', 'nan') and float(r[eix['months']]) <= 1: acc['crShort'] += 1
+        try:
+            if ih >= float(r[eix['revCutParent']]): acc['crParent'] += 1
+        except ValueError:
+            pass
+        short = r[eix['months']] not in ('', 'nan') and float(r[eix['months']]) <= 1
+        if short: acc['crShort'] += 1
+        if short and r[eix['collapseFlag']] == '1': acc['crShortCol'] += 1
 
 
 def report(name, d, sb, ns, armflag):
@@ -142,7 +161,9 @@ def report(name, d, sb, ns, armflag):
     print(f'  C3 年末の行での確かめ（その間に戦争の行なし）{acc["c3n"]}・講和の月の値×0.97^k に一致 ' + str({f'k{dk:+d}': c3[('e', dk)] for dk in (0, -1, 1)}) +
           '・1.0×0.97^k に一致 ' + str({f'k{dk:+d}': c3[('1', dk)] for dk in (0, -1, 1)}) + f'・どれにも一致しない {c3[None]}')
     print(f'  C4 講和の後 24 か月の負け手の政体の変化 {acc["pol24"]}・負け手が片側の内戦の始まり {acc["civ24"]}｜世界の全て：政体の変化 {acc["polWorld"]}・内戦の始まり {acc["civWorld"]}')
-    print(f'  C5 首都の蜂起の内戦 {acc["cr"]}・継いだ厭戦が反乱側の崩壊の線以上 {acc["crCollapsed"]}・1 か月以下で終わった {acc["crShort"]}')
+    print(f'  C5 首都の蜂起の内戦 {acc["cr"]}・継いだ厭戦が反乱側の崩壊の線以上 {acc["crCollapsed"]}・1 か月以下で終わった {acc["crShort"]}'
+          f'・継いだ厭戦が政権側の崩壊の線 revCutParent 以上 {acc["crParent"]}・1 か月以下かつ collapseFlag=1 {acc["crShortCol"]}')
+    print(f'  C6 講和の後 24 か月に負け手が標的の戦争 {acc["c6tgt"]}（うち 2 か月以内に負け手の崩壊で終わった {acc["c6tgtFast"]}）・負け手が攻め手の戦争 {acc["c6att"]}（内戦を除く・名乗りは natcount.py で読む）')
 
 
 def main():
