@@ -128,7 +128,7 @@ public sealed partial class Coefficients
     public double WarPeaceExhaustion = 0.9;       // 双方がこれ超なら早期講和（疲れ果てて手打ち）
     public double NoContactCollapseBlank = 1.0;   // (1429) 旗：崩壊の側がいて累計の押しが両側 0（一度も接触なし）の戦争はその月に白紙で講和（0＝旧の形・接触なしの崩壊の戦争は Score 0 のまま続く）
     public double CollapseEndsWar = 1.0;          // (1667) 旗：崩壊の側（厭戦が切り目以上）がいる戦争はその月に上書きした戦勝点（±1.5×届き）で講和（0＝旧の形・届き＜2/3 の崩壊の戦争は続く）
-    public double CollapseLoserFullWeary = 0.0;   // (1685) 旗：崩壊の講和で負けた側（崩壊の書き換えの負け手・接触なしの白紙と内戦を除く）の厭戦を、その月の歩の後に満額の崩壊 1.0（尺度の端）に置く（0＝旧の形・講和は厭戦に触れない）
+    public double CollapseLoserFullWeary = 1.0;   // (1685) 旗：崩壊の講和で負けた側（崩壊の書き換えの負け手・接触なしの白紙と内戦を除く）の厭戦を、その月の歩の後に満額の崩壊 1.0（尺度の端）に置く（0＝旧の形・講和は厭戦に触れない）
     public double PostWarTension = 38;            // 講和後の緊張の置き直し値
     public Share ReparationGdpFraction = new(0.2);    // 賠償金＝敗者GDP×戦勝点×これ
 
