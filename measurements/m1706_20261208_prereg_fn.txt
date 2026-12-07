@@ -1,0 +1,18 @@
+(1706) c208fn 事前登録：焼き込みの束 9（恒等）。※実装のコミット 2 本が先に出来てから事前登録を書いた（順序の逸脱＝報告に名乗る）。
+[1] 恒等の線・旗なし・予言：全ての成績表が m1703 と名乗り行を除き全行バイト一致。.cost は 0 秒。焼ける旗は 0 本（期限を過ぎた旗は全て除外に当たる）。
+[2] 消す物と残す物
+  消す：Transport.Receive の rail 引数（読み手 0）／Territory.TransferRegion の返りの Rail 欄／MultiNationSim の railIn（:339〜:340・:395）／TakeRailForMove の引数 sh と返り（常に 0）。
+  名を変える：Transport.TakeRailForMove → NoteRailMove（返りなしの控えの口・Instruments.RailMoveBegin を呼ぶだけ）。
+  読み手の grep（82932bd07・SimCore／Tests／Tests.Ui／Runner／App／Display／scripts／measurements 台本）：
+    TakeRailForMove＝Territory.cs:265・TransportInstrumentTests.cs:432〜447・docs/history（〔履歴〕＝触らない）。scripts/instruments/c112tt/mutate.sh M7 は RailMoveBegin の行の文字列（変えない＝そのまま通る）。
+    Receive（Transport）＝Territory.cs:300・MultiNationSim.cs:395 だけ。TransferRegion の返りを読む呼び手＝MultiNationSim.cs:340 だけ（試験は返りを読まない）。
+    Runner・App・Display・Tests.Ui・POB_COEF・SaveGame の名前：該当 0（欄でも係数でもない）。
+  廃止の名簿：消す名は公開の欄・係数・旗でなくメソッドの引数と返りだけ＝名簿に載せない。
+  残す：RailMoveBegin（計器の控え）・RailLayTerrain・船の移しの式・割譲の支配度。
+[2'] 他の線との重なり：c208mr は Factions.cs・p10・計器、c208tp は Diplomacy.cs:1927・PlayText.cs・Runner。Transport.cs・Territory.cs・MultiNationSim.cs は fn だけ。
+[2''] [CallerLineNumber] の鍵のずれの宣言：Transport.cs は 66 行目以降が 1 行前へ（NoteRailMove が 6 行→5 行）／Territory.cs・MultiNationSim.cs は行数を変えない。計器の表の鍵が Transport.cs の行を含むなら 1 行ずれる（腕 Z の既知の揺れ）。route_anchors.tsv は文字列の鍵＝影響なし。台帳の錨 3 行（Transport.cs:67→66 ほか）は取り直した。
+[3] 足す試験：なし（T5′ の Residual≠0 の Assert を 2 行足す＝CrownPcInstrumentTests）。突然変異（scripts/instruments/c208fn/mut_fn.py・生は m1706_20261208_mut_fn.txt）：μ1 控えを外す→TransportInstrumentTests 赤／μ2 Receive の船を壊す→ConservationTests ほか赤／μ3 Residual を 0 に→CrownPcInstrumentTests（T5′ の NotEqual）赤。
+  ソースを走査する番人（㉘）：走査の対象は引数と返りの形を数えない（件数の書き換えの予言＝0 件）。
+  試験の数の差の予言：0（試験の追加・削除なし）。試験の名の直し 2 件（TreatyPortHomeOnlyTests の助詞）。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1703 と名乗り行を除いて全行一致（宣言は無し）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所：なし（railIn は加算のみ・読み手 0。shipIn の足す順は同じ）。
