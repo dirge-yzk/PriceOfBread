@@ -1,6 +1,6 @@
 (1701) c207ca 突然変異の表（事前登録 measurements/m1701_20261208_prereg_ca.txt [4]）
 使い捨ての木 D:/PoB_work/c207ca_work/mut_tree（git worktree --detach f0d12fa09＝旗の既定 1 のコミット）・台本 scripts/instruments/c207ca/mut.py・隔離ビルド D:/PoB_work/c207ca_work/mut_art
-回した試験：--filter InvadeSparesAllyTests|WarInstrumentTests|FlagLifeTableTests（31 本）。赤と緑は trx で読んだ（生 measurements/m1701_20261208/mut/mut.tsv と *.trx）。
+回した試験：--filter InvadeSparesAllyTests|WarInstrumentTests|FlagLifeTableTests（31 本）。赤と緑は trx で読んだ（表 measurements/m1701_20261208/mut/mut.tsv・trx とログの生は D:/PoB_work/c207ca_work/mut_trx＝*.trx は .gitignore の外に出せない＝合流の判断まで残す）。
 
 変異	中身	赤の試験（見た）	予言の赤	突き合わせ
 base	何も当てない（旗の既定 1 の木 f0d12fa09）	なし	なし	全て緑（31 本）
