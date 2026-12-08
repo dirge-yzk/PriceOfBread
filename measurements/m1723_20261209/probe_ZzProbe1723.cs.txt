@@ -1,0 +1,39 @@
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// (1723) 使い捨ての探り（コミットしない）：tp20 F1 の数え方。play スペイン 種 1805・手なしと同じ組み立て（PlayHarness の新規開始の行を写した）。
+// 四半期ごとに首都州の市場の主食の LastDemand（報告の〈需要〉の列と同じ量）を F0 で丸めて書く。
+public class ZzProbe1723
+{
+    [Fact]
+    public void Probe()
+    {
+        string? outp = System.Environment.GetEnvironmentVariable("POB_PROBE_OUT");
+        if (string.IsNullOrEmpty(outp)) return;
+        NationConfig[] cfgs = WorldData.Nations();
+        int pi = System.Array.FindIndex(cfgs, c => c.Name == "スペイン");
+        var pc = cfgs[pi];
+        var sim = new MultiNationSim(cfgs, 1805UL, cfg => ReferenceEquals(cfg, pc) ? new NullAgent() : (INationAgent)new UtilityAgent());
+        sim.Diplomacy.Powers[pi].IsPlayer = true;
+        foreach (var n in sim.Nations) n.TelemetryEnabled = false;
+        sim.StartWarmup();
+        var w = sim.Nations[pi].World;
+        w.Explain = new ExplainLedger();
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("quarter\tgood\tprice\tstock\tdemand\tproduced");
+        for (int q = 0; q <= 56; q++)
+        {
+            if (q > 0) sim.StepQuarter();
+            var cap = w.Region;
+            foreach (var g in cap.Goods)
+            {
+                if (g.Tier != GoodTier.Staple) continue;
+                var m = cap.Markets[g.Id];
+                sb.AppendLine($"{w.Year}Q{w.Quarter}\t{g.Name}\t{m.Price:F3}\t{m.Stock:F0}\t{m.LastDemand:F0}\t{m.LastProduced:F0}");
+            }
+        }
+        System.IO.File.WriteAllText(outp, sb.ToString());
+    }
+}

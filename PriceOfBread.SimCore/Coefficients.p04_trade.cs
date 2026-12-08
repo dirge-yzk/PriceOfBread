@@ -33,6 +33,7 @@ public sealed partial class Coefficients
     public Share FactoryMothballCap = new(0.9);      // 休止できる床の上限割合（×民営持分。国営持分は休止しない＝国庫が支える既存設計の維持）
     public double FoodIncludesAnimalProtein = 0.0;   // 段1b：動物性タンパク（加工肉63/干物64・Nutrition=1）を食料に数え、交差弾力の食卓に参加させ、主食の必要量を AnimalNutritionNeedRatio で譲る（総食料需要は中立）
     public double StapleTwoTier = 1.0;   // (1714) 食の 2 段の段 1：主食の塊の頭で予算から好む食（今の籠）の割合 λ を解き、届かない量を同じ月の中で安い主食から買い直す（1＝新の道＝主食で交差の弾力・0.4〜1.4 の削り・繰り入れ・動物性の道を読まない）・空行に置いた＝後の行を動かさない
+    public double StapleTwoTierStock = 1.0;   // (1718) 食の 2 段の段 1 の 2 回目（旗 StapleTwoTier＝1 の時だけ読む）：1＝安い食の費用を籠の財の在庫＋産出まで安い順に詰めた段の和で解き、2 回目の買いを州の残りの必要を安い順に詰めて届く財の残りの在庫の割合で配る（最も安い財には残りの必要の全てを 1 度だけ記す・(1723) POP の欲しい量は今の残りの必要まで・最後の財で届かなかった残りの代金を予算から留める）・0＝(1714) の形（M×最安の買い値・2 回目は安い順に 1 財ずつ）
     public double FactoryBuildAfford(double cpuNow, double cpuRef)   // 工場建設の採算：素材束の現在費用÷参照費用の比に対し建設可能率（0 より大きく 1 以下）を滑らかに返す（崖でなく漸減）
     {
         if (!(cpuRef > 1e-9) || !(FactoryBuildPriceCeil > 1e-9)) return 1.0;
