@@ -1,0 +1,145 @@
+(1708) c209ma 事前登録：列強の調停を拒んだ側が、調停した列強と同盟中なら宣戦しない（AI の調停もプレイヤーの調停も同じ本体・A060／A062〈同盟の相手を攻めない〉の続き・3 回の規則の 1 回目）
+木 492493292（origin/main・(1707) の合流の後）・枝 c209ma・worktree D:/PoB_work/wt_c209ma・作業フォルダ D:/PoB_work/c209ma_work・試験の隔離ビルド D:/PoB_work/c209ma_art
+書いた者：Claude Opus 5.5（前半の担当）。形は〈入口〉：宣戦の門の 1 か所に条件 1 つを足す（尾の門ではない）。
+
+[0] 名乗り（指示から外す所を先に）
+ ・挙動の線・新しい旗 1 本（MediationSparesAlly・既定 1）・この題の 1 回目（3 回の規則の 1 回目）。ORDER〈波209 の席〉①・00一覧〈次の波（波209〜）〉の 2 つ目の項 ①。
+   作者 2026-11-30 の〈開発中に見つけた不具合の直し〉（機構が狙いどおり働かない）に当たる。入口の作り直しではない。
+ ・指示から外す所：
+   (a) 数える列は dipcool_s（S11 の名簿 measurements/m1707_20261208/s11_tables.txt にある・試合×四半期の外交の表）の末に 3 列を足す。
+       計器の関数 MedRefuseTally を InstrumentsDipcool.cs に足す（owns の〈S11 の名簿にある表の末の列〉の書き手＝同じファイルの欄 1 行・見出し 1 行・行を書く所・関数 1 本）。
+   (b) Diplomacy.cs:2118 の 1 行に、門の条件と計器の呼びの両方を置く（行の数を変えない＝:2119 以降の [CallerLineNumber] の鍵と台帳の錨を動かさない）。
+ ・上書きした作者の裁定：なし。
+
+[1] §0 頭の読み（492493292 で grep）
+ 1. 読み手の全てと変わる向き（旗 1）
+   ・年表 MediationRefused（Diplomacy.cs:2120）：残す＝数の定義は同じ（拒否 1 回・拒んだ側ごと 1 行）。軌道が変われば数も動く（記録）。
+   ・PeaceOffersMade・PeaceOffersRefused・PeaceOffersBlank（:287・SelfPlay.cs:1512〜:1513 の診断）：定義は同じ。軌道で動く（記録）。
+   ・計器の札 WarTag 9（wars_s の entryCode mediation）：同盟中の拒否では札も立たない＝減る向き。
+   ・scripts/instruments/c202uw/warcount.py（戦争の 4 つの数）・c206gt/gtread.py（緊張の張り付き）・m1703/ally_runs.py（warentry_s の r_ally の続き）：
+     定義は変えない。戦争の行は減る向き（調停の宣戦と、それに続く参戦の行）。
+   ・試験：WarThemeTests（:820 は ForcedPeace を手で置く・調停の本体を呼ばない）・ForcedPeaceBlankTests（:28 は戦争を手で立てる）・
+     WarExitFromCapacityTests（:281〜:293 の Mediate は ExecuteMediation を反射で呼ぶが同盟を置かない）・EventRecordTests（:73・:445 は年表の文の表だけ）
+     ＝どれも同盟中の調停を通らない＝旧の規則を固定する番人 0 本（予言）。
+   ・同盟を置く試験 8 本（DiplomacyParallelTests・Dq1612FastPathTests・MilitaryTests・RandomOnlyClimateEpidemicTests・UnificationWarGateTests・
+     UnificationWarOutlookTests・WarExitFromCapacityTests・WarGateSkipsThreatTests）：DiplomacyParallel と Dq1612 は 2 つの道の一致（同じ旗）を見る＝影響しない。
+     他は DiplomacyFrozen か調停の本体を呼ばない＝0 本（予言・後半のフルスイートで確かめる）。
+   ・dipcool_s の読み手：c112hy/gates.py（列を名で読む・末に増えても同じ）・HyenaBranchTests:81（見出しを定数 DipcoolHeaderText と比べる＝定数に足すので同じ）・ident.cfg（注だけ）。
+ 2. 新しい状態・倍率・停戦・クールダウン・期限・上限は 0。既にある大きな機構（同盟の表と緊張・同盟は緊張 50 を越えると月の段で崩れる :1318）の結果として出す形。
+    +22 の緊張（:2117）と年表〈調停を拒んだ〉は残す＝断られた同盟国との仲は冷え、拒否が重なれば緊張 50 を越えて同盟は自然に崩れ、その後の拒否では宣戦する（T4）。
+    旗は double 1 本（係数の表の旗・セーブは Coefficients の欄と同じ扱い）。計器の欄は計器の積み（DipcoolAcc）だけ＝エンジンの欄を足さない。
+ 3. 3 回の規則：この題〈調停の拒否で同盟国へ宣戦しない〉の 1 回目。
+ 4. [CallerLineNumber] の鍵のずれ：0（予言）。Diplomacy.cs の行の数は同じ（3,409 行のまま）。p05_port_insurance.cs は末（:65）に 1 行＝この行より後に呼びも錨も無い。
+    InstrumentsDipcool.cs は行が増えるが [CallerLineNumber] の呼びが無い。docs/機能の台帳.md の錨：Diplomacy.cs の :2118 より後と p05 の :65 より後に、ずれる錨は 0（grep）。
+    .cost の行の名のずれ：0（CostLedger の数える所に触らない）。
+ 5. 周辺の点検（読むだけ・記録）
+   ・同盟の崩れ（AllianceBroken・:1321）：知らせの表は計器の生に無い＝数えられない（記録だけ）。同盟の組の数は rnd_s の alliesCount（M だけ）で読む（count_ma.py の R）。
+   ・同盟の参戦（:1440〜:1444 の戦力の見積もりと JoinAllies）：同盟国と交戦中でない時だけ数える＝この線は触らない。
+     旧の規則では、調停した列強 G が同盟国 R へ宣戦すると、G の他の同盟国（R とも同盟なら）が板挟みになった。新しい形ではこの組が起きない。
+   ・CanOfferPeace（:2138〜:2151）は同盟を見ない（変えない）＝同盟国の戦争も調停する。調停の数・顔ぶれは変わらない（変わるのは拒否の後だけ）。
+   ・入口の比べ：侵略 World.cs:1798（InvadeSparesAlly）と統一 Formations.cs:403（Allied）は既に同盟を見る＝調停の拒否の宣戦が最後の 1 つ（D:/PoB_work/spare_1205/war_entry_audit_8293.md:33）。
+
+[2] 形
+ ・Diplomacy.cs:2118 の行を
+     if (Instruments.On) Instruments.MedRefuseTally(this, greatPower, refuser); if (!AtWar(greatPower, refuser) && !(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser)))
+   へ（:2119 の札と DeclareWar の行・:2120 の年表の行は変えない）。
+ ・旗 MediationSparesAlly（double・既定 1）を Coefficients.p05_port_insurance.cs:65（InvadeSparesAlly の隣）に置く。flag_life.tsv に 1 行（点けた波 209・期限 211）。
+   旗 0 の道（同盟を見ない門）は焼き込みの回まで残す。
+ ・AI の調停（PeaceInterventionAI）とプレイヤーの調停（PlayerOfferPeace）は同じ ExecuteMediation を通る＝対称は自動で保たれる。
+ ・採らない形：入口を DeclareWar・StartWar の中で 1 つに寄せる（侵略は払いの後に StartWar を呼ぶ）・CanOfferPeace から同盟国を外す（調停の顔ぶれと数が変わる）。
+
+[3] 計器（旧と新の規則を同じ盤面で数える・旗 0 で共通の列はバイト一致）
+ ・dipcool_s の末に 3 列（試合×四半期の和）：
+   medRefuseSides＝拒んだ側の数（拒否 1 回につき拒んだ側ごとに 1）。
+   medAllyOld＝拒んだ時に調停した列強と交戦中でなく同盟中だった数＝旧の規則（旗 0）なら宣戦の門を通り、新の規則（旗 1）では通らない数（教訓 ①〈旧の規則なら宣戦した数〉）。
+   medNoAlly＝拒んだ時に交戦中でなく同盟も無かった数＝どちらの規則でも宣戦の門を通る数。
+ ・旗を読まない（定義は旗 0 と 1 で同じ）。交戦の有無は計器が Wars を自分で走る（AtWar を呼ばない）。同盟は状態（HasAlliance＝集合の Contains）を読むだけ。
+   乱数を引かない・世界を書かない。Tg.Dipcool（dipcool_s を選んだ時）だけ積む。
+ ・腕 Z の木に ma は入らない＝旗 0 の軌道の数は取れない。旗 1 の腕の medAllyOld を〈その時点まで同じ軌道なら旧の規則が宣戦した数〉と読み、予言の元にする。
+ ・足した計器の列：dipcool_s の medRefuseSides・medAllyOld・medNoAlly（3 列）。
+
+[4] 門（単体の機構の試験・PriceOfBread.Tests/MediationSparesAllyTests.cs・Fact 7 本＝--tests-delta +7）
+ 盤面：仏（調停する列強 G）・西（war.A）・英（war.B）を試験の中で置く（OpeningFixture・DiplomacyFrozen）。拒否は戦勝点で起こす（勝っている側 winning 1・厭戦 0）。
+ 応じる側は厭戦を線の上に置く。同盟は私有の表へ反射で置く。期待は盤面と旗から手で書く（門の式を写さない）。
+ T1 同盟中の拒否では宣戦しない・緊張はちょうど +22・PeaceOffersRefused +1・年表 MediationRefused 1 行・同盟は残る。旗 0 の同じ盤面では宣戦する（旗 0 で赤になる側の Assert）。
+ T2 同盟の無い相手は、旗 0 と 1 で同じく宣戦する（応じた側へは宣戦しない・緊張 +22 以上）。
+ T3 プレイヤーの調停（PlayerOfferPeace・CanOfferPeace が通る前提を Assert）でも T1 と同じ（旗 1 で宣戦しない・旗 0 で宣戦する・年表 1 行）。
+ T4（出口）拒否を重ねる間は宣戦しない→緊張が 50 を越える（AllianceBreakTension＝50 を Assert）→月の段の同盟の破棄（BreakStrainedAlliances を反射で 1 回）で同盟が崩れる→次の拒否で宣戦する。
+ T5 両者が拒んだ時、同盟中の側だけが外れる（西と同盟・英と同盟の 2 盤面・年表 2 行・同盟中の側の緊張 +22）。
+ T6 計器：同盟中の拒否 1・同盟なしの拒否 1・交戦中の拒否 1 の盤面で、旗 1 と 0 のどちらも medRefuseSides 3・medAllyOld 1・medNoAlly 1。
+ T7 旗の既定は 1。
+ ・旗 0（何もしない実装）の紙の確かめ：旗 0 は〈同盟を見ない門〉＝μ1 と同じ形。T1 の前半・T3 の旗 1・T4・T5 は旗 0 の盤面なら宣戦して赤（T1 の後半・T3 の旗 0 は旗 0 の旧の答え〈宣戦する〉を Assert）。
+   旗 1 の木で、旗を置く前の T1〜T6 は緑・T7 は既定 0 の木で赤（実測：既定 0 の作業の木で T1〜T6 緑・T7 赤＝下の [4b]）。
+ ・突然変異（使い捨ての木 D:/PoB_work/c209ma_work/mut_tree〔旗の既定 1 のコミット〕・台本 scripts/instruments/c209ma/mut.py・
+   --filter MediationSparesAllyTests|HyenaBranchTests|FlagLifeTableTests）。予言の表（赤になるはずの門・㉚）：
+     μ0 旗の既定を 0                                                   → T7 が赤（他は旗を試験が置く＝緑）
+     μ1 同盟の比べを外す（門を !AtWar だけへ戻す）                     → T1・T3・T4・T5 が赤（T2・T6・T7 は緑）
+     μ2 向きを逆にする（同盟の無い相手を外し、同盟国へ宣戦する）       → T1・T2・T3・T4・T5 が赤
+     μ3 相手を war の他方に取り違える（HasAlliance(G, 拒んだ側の敵)）  → T1・T3・T4・T5 が赤（T2 は同盟が無い＝緑）
+     μ4 同盟中の時に +22 を飛ばす（:2117 を同盟中なら呼ばない）         → T1・T4・T5 が赤（T4 は緊張が 50 を越えず前提の上限 10 回で赤）
+     μ5 旗の読みを外す（旗に依らず同盟を見る）                         → T1・T3 が赤（どちらも旗 0 の側の Assert）
+     μ6 計器が交戦中を見ない（MedRefuseTally の戦争の走りを消す）       → T6 が赤
+   全ての突然変異で少なくとも 1 本が赤になること。緑のままの突然変異があれば同じ線で機構の試験を足す（★(790)）。
+   表と生は measurements/m1708_20261208_mut_ma.txt と measurements/m1708_20261208/mut/（trx と log）。
+ [4b] 既定 0 の作業の木（この事前登録のコミットの前・実装はまだコミットしていない）での実測（腕の前の確かめ・2026-12-08・隔離ビルド D:/PoB_work/c209ma_art）：MediationSparesAllyTests 7 本のうち T1〜T6 緑・T7 赤（既定 0）。HyenaBranchTests・FlagLifeTableTests 緑。
+
+[5] 紙の台本（基線の生・腕の生・種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）
+ ・呼び方：python -X utf8 -I scripts/instruments/c209ma/count_ma.py <基線の生> <腕の生 または -> <種の起点 1|11> [種の数=10]
+   合流の読み手（read_m1707.sh の写し）の末の行：python -X utf8 -I $S/c209ma/count_ma.py "$BASE" "$INS" $SB > "$OUT/count_ma.txt"
+ ・今の盤面の出力（measurements/m1708_20261208/paper_M.txt・paper_S11.txt・paper_base_vs_N1.txt）：
+   M（D:/PoB_work/keep_1707/base_ins 種 1〜10）：wars_s の行 2,774（277.4／世界）・W9 調停の拒否の宣戦 218（21.8／世界・内戦 0）・dipcool_s の 3 列は〈列なし〉・同盟の組の四半期平均 82.89／世界。
+   S11（E:/PoB_work/keep_1707/a11 種 11〜20）：wars_s の行 2,607・W9 213（21.3／世界）・3 列は〈列なし〉・rnd_s は名簿の外。
+ ・〈基線と N1〉の組（記録・1 組・1 点・門の数をこれで決めない）：基線 keep_1707/base_ins と N1 E:/PoB_work/keep_1703/n1 の W9 218→306（1.40 倍）・戦争の行 2,774→7,757（N1 は旧の基線の軌道）。
+   この線の門は世界の数に置かない＝効きが無くても世界の数の門が赤になる形は無い（世界の数は全て記録）。
+
+[6] 予言（合流の M と S11 で読む・記録だけ＝採否に使わない・同じ数え方の 2 本＝wars_s の W9 と dipcool_s の 3 列で書く）
+ 狙い（〈機構が狙いどおり働いたか〉の観測量）：
+   P1（番人）旗 1 の腕で W9 ≦ medNoAlly（各種）。宣戦は同盟なしの拒否からしか出ない＝超えたら門の漏れ（記録の先頭に書き、採らない）。差は従属の門（InDependency）で落ちた数。
+   P2 M の medAllyOld ≧ 1（10 世界で 1 回以上、同盟国が調停を拒む場がある＝門が効く場がある）。点 30（幅 3〜218＝上界は基線の W9 の和 218）。
+      0 なら〈場が無い＝効きは雑音の内〉と名乗る（止める線ではない・採るかは合流の M と S11）。S11 も同じ（上界 213）。
+   P3 medAllyOld ÷（medAllyOld＋medNoAlly）＝同盟国の割合：点 0.1（幅 0.01〜0.5）。
+ 変わる生の表（M・旗 1・基線 m1707 との比・記録）：
+   W9 218→ 150〜225（腕÷基線 0.7〜1.03）・S11 213→ 145〜220。
+   戦争の 4 つの数（warcount）：戦争の行 2,774→ 2,500〜2,850・main 488→ 450〜530・declare 245→ 225〜265・ally（参戦）1,061→ 950〜1,100・subjugate 448→ 420〜480。
+   同盟の組の四半期平均（R）82.89／世界→ 82〜86（宣戦しない分だけ戦後の緊張の置き直し〔38〕が減り、同盟が長く続く向き）。
+   ally_runs（warentry_s の r_ally の続き）と gtread の T6（上限 199 以上で門の開かない組）：0.9〜1.1 倍（この線は緊張の式に触らない）。
+ ・止める線を予言する物は無い（門 1 か所の条件・新しい状態 0）。
+
+[7] ソースを走査する番人の点検（㉘）と変わる件数（㉑）・旧の規則を固定する番人（㉜）
+ ・㉘ の束（filters.sh の FIXED28_CLASSES＝DormantIdentityTests WriterRatchetTests UnitTypeTests IndustrializationReaderTests InstrumentsTests ValueCountRatchetTests DerivedValueRatchetTests RetiredNameRosterTests）の grep：
+   MediationSparesAlly・HasAlliance・Dipcool・ExecuteMediation は束のどれにも無い。工業化度の読み手の許可表：この線は工業化度を読まない。
+   new MoneyStock( の件数：Diplomacy.cs 2（変えない）・InstrumentsDipcool.cs 0。route_anchors.tsv（flow262）に Diplomacy.cs の鍵は 0 行。
+   WriterRatchetTests の宣言の表：Dipcool・ExecuteMediation の行は無い。
+ ・㉑ 変わる件数：ソースを走査する件数の番人は 0 本変わる。★(749) の計算量の宣言の表（1 種 40 四半期の実測）は旗 1 で軌道が動きうる（1783〜1793 に同盟国が調停を拒む場があれば）＝
+   帯を越えた行だけ後半の担当が取り直す（予言：0〜3 行・(1701) の前例は 1 行）。
+ ・㉜ 置き換える旧の規則＝〈調停を拒んだ側へは同盟を見ずに宣戦する〉。これを固定する試験の grep：[1]-1 のとおり 0 本（予言）。後半のフルスイートで一覧に無い赤が出たら㊴か㉜の改めで直す。
+
+[8] 空洞化の判定の基準（この回の止める線の形をそのまま写す・結果を見る前）
+ ・州の空洞化：ピークの 1/10 未満・規則 A2（an_h2.py -v4 の既定 -ex rule＝植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満＝7 州）の名簿の外・その線が原因と読めた件だけ
+   ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない。主要国の州は例外にしない。
+ ・他の止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型はヌル腕の件数と並べる）・1e10 倍以上・推定の計算量＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+
+[9] 計算量の割り当て
+ ・拒否ごとに同盟の集合を 1 回引く（HashSet の Contains）＝約 0 秒と見積もる。上限 0.1 秒（推定の余り M 側 約 36.3 秒の内）。.cost の件数の行は変わらない（CostLedger を数える所に触らない）。
+   計器は Instruments.On の時だけ（拒否ごとに戦争の一覧を 1 回走る）。
+
+[10] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま・この回の腕 Z の木に ma は入らない＝ma を旗 0 で腕 Z に入れる時だけ使う）
+   --grown-ok dipcool_s --tests-delta +7
+   （--added-tables なし・--cost-allow なし・--removed-tables なし。dipcool_s は末に 3 列増える＝旗 0 でも medRefuseSides・medAllyOld・medNoAlly は 0 でない値を持つ。共通の列はバイト一致。
+    Diplomacy.cs の行の数は変えない＝[CallerLineNumber] の鍵のずれは 0。）
+
+[11] 前半の決まりの項
+ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。後半のフルスイートの赤は直してから合流へ。T7 の赤は既定 0 の途中のコミットだけ（既定 1 のコミットで緑）。
+ (ii) この題の 1 回目＝前の形は無い。
+ (iii) 式の端と単位：条件は真偽だけ（0・1・負・分母は無い）。旗が NaN なら NaN > 0 は偽＝旧の門（同盟を見ない）へ倒れる（他の旗と同じ作法）。旗が負なら旧の門。
+      調停する国は当事国でない（CanOfferPeace）＝自分自身との同盟は起きない。抽象の外国（Nation＝null）は同盟を結ばない＝常に偽。
+ (iv) 基線の生で狙いの量が届く上界：旧の規則の同盟国への宣戦は W9 の部分集合＝上界は M 218・S11 213（組ごとの同盟の表が無い＝基線の実数は〈列なし〉）。
+      効きが無い実装（μ1・旗 0）でも世界の数の門は無い＝赤になるのは単体の機構の試験（T1・T3・T4・T5）だけ。〈基線と N1〉の組は [5] のとおり（記録）。
+
+[12] 3 回の規則：この題の 1 回目。
+
+[13] 他の線との重なり（㉞）
+ ・c209fo の持ち物：flag_life.tsv（焼いた旗の行を外す時だけ・予言は焼く旗 0 本）・Tests の注・RetiredNameRosterTests・docs/機能の台帳.md＝この線は flag_life.tsv の末に 1 行足すだけ。
+ ・c209fe の持ち物：Runner・Tests.Ui・TestplayReportTests＝重ならない。
+ ・Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は全ての線が自分の行だけ（この線は Coefficients.cs と Instruments.cs に触れない・WriterRatchetTests は後半の★(749) の写しだけ）。
+ ・触る行：Diplomacy.cs:2118（1 行）・p05_port_insurance.cs:65（1 行足す）・InstrumentsDipcool.cs（見出し・欄・行・関数）・flag_life.tsv の末 1 行・新しい試験 MediationSparesAllyTests.cs・scripts/instruments/c209ma/。
