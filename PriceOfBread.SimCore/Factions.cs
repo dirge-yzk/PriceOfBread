@@ -60,7 +60,7 @@ public static class Factions
             foreach (int ci in pending)   // (1727) 観測の順（大きさの降順）＝同じ四半期に生まれる塊も大きい方が先に勢力になる
             {
                 var (reg, bloc, ideo, _, _) = observed[ci];
-                if (HasMovementInRange(w, c, reg, bloc, ideo, seenKeys)) continue;   // 範囲内に残る（この四半期に見えた）運動の一部＝別の勢力として作らない
+                if (HasMovementInRange(w, c, reg, bloc, ideo)) continue;   // 範囲内に残る運動の一部＝別の勢力として作らない
                 var st = new FactionState { Region = reg, Bloc = bloc, Ideo = ideo }; w.Factions.Add(st); byKey[(reg, bloc, ideo)] = st;
                 Observe(st, ci);
             }
@@ -77,8 +77,7 @@ public static class Factions
                     if (merged.Contains(a) || merged.Contains(b)) continue;
                     if (a.Bloc != b.Bloc || a.Ideo != b.Ideo || ReferenceEquals(a.Region, b.Region)) continue;
                     if (!InMergeRange(a.Region, b.Region, c)) continue;
-                    bool seenA = absorb && seenKeys.Contains((a.Region, a.Bloc, a.Ideo)), seenB = absorb && seenKeys.Contains((b.Region, b.Bloc, b.Ideo));   // (1727) 旗 1：見えない勢力の今の大きさは足切りの下＝見えた側が大きい側
-                    var big = seenA != seenB ? (seenA ? a : b) : a.Size >= b.Size ? a : b; var small = big == a ? b : a;
+                    var big = a.Size >= b.Size ? a : b; var small = big == a ? b : a;
                     big.Cohesion = PoliticalQuantities.Clamp01(big.Cohesion + c.FactionMergeCohesionGain.Value * small.Cohesion);
                     big.Rejections = System.Math.Max(big.Rejections, small.Rejections);
                     if (absorb) w.Factions.Remove(small); else small.Cohesion = 0;   // (1727) 旗 1：吸われた側は外す（塊は次から HasMovementInRange で主の一部）
@@ -108,14 +107,13 @@ public static class Factions
         return !(Geo.DistanceKm(ca.Lat, ca.Lon, cb.Lat, cb.Lon) > c.FactionMergeRangeKm);
     }
 
-    /// <summary>(1727) c216mg 塊（州・組・思想）の範囲内に、国の州の内の別の州で同じ組と思想の運動が残っているか（この四半期に見えた運動だけ＝見えない運動は塊を束ねない・合流が休眠＝距離 0 以下なら偽）。</summary>
-    internal static bool HasMovementInRange(World w, Coefficients c, Region reg, int bloc, int ideo, HashSet<(Region, int, int)> seen)
+    /// <summary>(1727) c216mg 塊（州・組・思想）の範囲内に、国の州の内の別の州で同じ組と思想の運動が残っているか（合流が休眠＝距離 0 以下なら偽）。</summary>
+    internal static bool HasMovementInRange(World w, Coefficients c, Region reg, int bloc, int ideo)
     {
         if (!(c.FactionMergeRangeKm > 0)) return false;
         foreach (var f in w.Factions)
         {
             if (f.Bloc != bloc || f.Ideo != ideo) continue;   // 自分の州の勢力は無い（鍵の勢力が無い塊だけが来る）
-            if (!seen.Contains((f.Region, f.Bloc, f.Ideo))) continue;   // 見えない運動（減っている間）は束ねない
             if (!InMergeRange(f.Region, reg, c) || !w.Regions.Contains(f.Region)) continue;
             return true;
         }

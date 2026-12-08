@@ -115,7 +115,7 @@ public static partial class Instruments
     }
 
     /// <summary>(1727) c216mg 吸われた塊：計器の塊のうち足切り（φ×州の人口）を越え、その鍵の勢力が無く、国の州の内の別の州に同じ組と思想で
-    /// 合流の距離の内（座標が (0,0) の州は外）の、この四半期に見えた（自分の塊が足切りを越えた）勢力がある物の数（エンジンの関数を呼ばない・座標と係数を計器が自分で読む）。</summary>
+    /// 合流の距離の内（座標が (0,0) の州は外）の勢力がある物の数（エンジンの関数を呼ばない・座標と係数を計器が自分で読む）。</summary>
     static int Facfloor2Absorbed(World w, Dictionary<(int Region, int Bloc, int Ideo), Facfloor2Cell> cells)
     {
         double range = w.Coef.FactionMergeRangeKm;
@@ -125,8 +125,7 @@ public static partial class Instruments
         foreach (var f in w.Factions)
         {
             if (!w.Regions.Contains(f.Region)) continue;
-            var fk = (f.Region.Id, f.Bloc, f.Ideo); own.Add(fk);
-            if (cells.TryGetValue(fk, out var fc) && fc.Part >= Facfloor2Phi * fc.RegionPop) movements.Add(f);   // この四半期に見えた運動だけが塊を束ねる
+            own.Add((f.Region.Id, f.Bloc, f.Ideo)); movements.Add(f);
         }
         int n = 0;
         foreach (var (k, cell) in cells)
