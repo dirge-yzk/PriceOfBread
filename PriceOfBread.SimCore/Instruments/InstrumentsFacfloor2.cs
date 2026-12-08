@@ -9,7 +9,8 @@ public static partial class Instruments
     internal const string Facfloor2HeaderText = "quarter\tyear\tnation\tfloorFlag\tstrengthFlag\tpopK\tminRegionPopP\tpartK\tcellsAboveN\tcellsAboveR\tcellsAboveP"
         + "\ttargetK\ttargetAboveNK\ttargetAboveRK\ttargetAbovePK\tmilSumDK\tmilSumM2K\tfightHeadsK\tfacSeenCount\tfacSeenTargetK"
         + "\tfacEngCount\tfacMinSizeP\tfacBelow1P\tfacBelowFloorR\tfactionsCount\triotFire\tpartyQualFac\tpartyQualSizeMinP"
-        + "\tfacMergeZero\tfacMergeNew\tfacMergeLogged";   // (1704) c208mr 合流の行（旧の規則・計器が読んだ新しい規則・実際に書いた行）
+        + "\tfacMergeZero\tfacMergeNew\tfacMergeLogged"   // (1704) c208mr 合流の行（旧の規則・計器が読んだ新しい規則・実際に書いた行）
+        + "\tfacAbsorbed\tfacMergeRepeat\tfacMergePairs\tfacMergePairs2\tfacMergePairMax\tfacCohOne";   // (1727) c216mg 吸われた塊・同じ組のくり返し・結束 1 ちょうど
 
     /// <summary>計器の足切りの割合（事前登録のリテラル＝FactionSnapshot.MinSizeFraction と同じ 0.01）。</summary>
     internal const double Facfloor2Phi = 0.01;
@@ -19,12 +20,12 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, Facfloor2Sink> Facfloor2Sinks = new();
 
     /// <summary>組 1 つの積算（エンジンの参加の規則の頭数・対象の層・強さの頭数 3 つ）。</summary>
-    sealed class Facfloor2Cell { public double Part, Target, MilPi, Fight, FightSq, RegionPop; }
+    sealed class Facfloor2Cell { public double Part, Target, MilPi, Fight, FightSq, RegionPop; public Region? Reg; }
 
     internal readonly record struct Facfloor2Row(double PopK, double MinRegionPopP, double PartK, int CellsAboveN, int CellsAboveR, int CellsAboveP,
         double TargetK, double TargetAboveNK, double TargetAboveRK, double TargetAbovePK, double MilSumDK, double MilSumM2K, double FightHeadsK,
         int FacSeenCount, double FacSeenTargetK, int FacEngCount, double FacMinSizeP, int FacBelow1P, int FacBelowFloorR, int FactionsCount,
-        int RiotFire, int PartyQualFac, double PartyQualSizeMinP);
+        int RiotFire, int PartyQualFac, double PartyQualSizeMinP, int FacAbsorbed = 0);
 
     /// <summary>同じ盤面の 3 つの足切りと 3 つの強さの頭数を数える（試験からも呼ぶ）。</summary>
     internal static Facfloor2Row Facfloor2Count(World w)
@@ -67,7 +68,7 @@ public static partial class Instruments
                 int bloc = PolicyPreferences.BlocOf(p);
                 int ideo = FactionSnapshot.ArgMax(p.IdeologyShares);
                 var ck = (r.Id, bloc, ideo);
-                if (!cells.TryGetValue(ck, out var cell)) { cell = new Facfloor2Cell(); cells[ck] = cell; }
+                if (!cells.TryGetValue(ck, out var cell)) { cell = new Facfloor2Cell { Reg = r }; cells[ck] = cell; }
                 cell.Part += n * eng; cell.Target += tgt; cell.MilPi += n * eng * m; cell.Fight += n * m; cell.FightSq += n * m * m;
                 part += n * eng;
             }
@@ -110,7 +111,38 @@ public static partial class Instruments
             target, tN, tR, tP, milD, milM2, fightH, seenKeys.Count, facT,
             engCount, double.IsPositiveInfinity(minEng) ? -1.0 : minEng * 1000.0, below1, belowR, w.Factions.Count,
             c.RegionalRevoltThreshold > 0 && worst is not null && worstHeat > c.RegionalRevoltThreshold ? 1 : 0,
-            qual, double.IsPositiveInfinity(qualMin) ? -1.0 : qualMin * 1000.0);
+            qual, double.IsPositiveInfinity(qualMin) ? -1.0 : qualMin * 1000.0, Facfloor2Absorbed(w, cells));
+    }
+
+    /// <summary>(1727) c216mg 吸われた塊：計器の塊のうち足切り（φ×州の人口）を越え、その鍵の勢力が無く、国の州の内の別の州に同じ組と思想で
+    /// 合流の距離の内（座標が (0,0) の州は外）の勢力がある物の数（エンジンの関数を呼ばない・座標と係数を計器が自分で読む）。</summary>
+    static int Facfloor2Absorbed(World w, Dictionary<(int Region, int Bloc, int Ideo), Facfloor2Cell> cells)
+    {
+        double range = w.Coef.FactionMergeRangeKm;
+        if (!(range > 0)) return 0;
+        var own = new HashSet<(int, int, int)>();
+        var movements = new List<FactionState>();
+        foreach (var f in w.Factions)
+        {
+            if (!w.Regions.Contains(f.Region)) continue;
+            own.Add((f.Region.Id, f.Bloc, f.Ideo)); movements.Add(f);
+        }
+        int n = 0;
+        foreach (var (k, cell) in cells)
+        {
+            if (cell.Reg is null || !(cell.Part >= Facfloor2Phi * cell.RegionPop) || own.Contains(k)) continue;
+            var x = Climate.CityCoord(cell.Reg.Name);
+            if (x.Lat == 0 && x.Lon == 0) continue;
+            foreach (var f in movements)
+            {
+                if (f.Bloc != k.Bloc || f.Ideo != k.Ideo || f.Region.Id == k.Region) continue;
+                var y = Climate.CityCoord(f.Region.Name);
+                if (y.Lat == 0 && y.Lon == 0) continue;
+                if (Geo.DistanceKm(x.Lat, x.Lon, y.Lat, y.Lon) > range) continue;
+                n++; break;
+            }
+        }
+        return n;
     }
 
     /// <summary><see cref="Factions.Step"/> の終わり（計器だけ・呼び手は Instruments.On の内側）：この国のこの四半期の行を溜める。</summary>
@@ -121,6 +153,7 @@ public static partial class Instruments
         var zeroNow = new HashSet<FactionState>();
         var m = Facfloor2MergeCount(w, Facfloor2PrevZero.TryGetValue(w, out var prevZero) ? prevZero : null, zeroNow);
         Facfloor2PrevZero.AddOrUpdate(w, zeroNow);
+        var g = Facfloor2PairCount(w, Facfloor2Pairs.GetOrCreateValue(w));
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         int q = Calendar.QuarterIndexOfTick(w.Tick);
         string I(int v) => v.ToString(inv);
@@ -128,7 +161,8 @@ public static partial class Instruments
             F(x.PopK), F(x.MinRegionPopP), F(x.PartK), I(x.CellsAboveN), I(x.CellsAboveR), I(x.CellsAboveP),
             F(x.TargetK), F(x.TargetAboveNK), F(x.TargetAboveRK), F(x.TargetAbovePK), F(x.MilSumDK), F(x.MilSumM2K), F(x.FightHeadsK),
             I(x.FacSeenCount), F(x.FacSeenTargetK), I(x.FacEngCount), F(x.FacMinSizeP), I(x.FacBelow1P), I(x.FacBelowFloorR), I(x.FactionsCount),
-            I(x.RiotFire), I(x.PartyQualFac), F(x.PartyQualSizeMinP), I(m.Zero), I(m.Fresh), I(m.Logged)));
+            I(x.RiotFire), I(x.PartyQualFac), F(x.PartyQualSizeMinP), I(m.Zero), I(m.Fresh), I(m.Logged),
+            I(x.FacAbsorbed), I(g.Repeat), I(g.Pairs), I(g.Pairs2), I(g.PairMax), I(g.CohOne)));
     }
 
     /// <summary>(1704) c208mr 計器だけの控え：国ごとに、前の facfloor2 の行の時点で結束が 0 ちょうどだった勢力（シミュの状態ではない）。</summary>
@@ -148,6 +182,29 @@ public static partial class Instruments
         }
         foreach (var r in w.PendingLog.Records) if (r.Form == EventForm.FactionsMerged) logged++;
         return (zero, fresh, logged);
+    }
+
+    /// <summary>(1727) c216mg 計器だけの控え：国ごとに、これまでに年表へ出た合流の組（吸われた側の名・大きい側の名）の回数と、2 回以上の組の数・最大の回数（シミュの状態ではない）。</summary>
+    internal sealed class Facfloor2PairLedger { public readonly Dictionary<(string Small, string Big), int> Count = []; public int Pairs2, PairMax; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, Facfloor2PairLedger> Facfloor2Pairs = new();
+
+    /// <summary>(1727) c216mg その四半期の合流の行（PendingLog の FactionsMerged の引数 0・1）を控えに足し、前にもあった組の行の数・累計の組の数・
+    /// 2 回以上の組の数・最大の回数と、国の州の内で結束が 1 ちょうどの勢力の数を返す（エンジンの関数を呼ばない・試験からも呼ぶ）。</summary>
+    internal static (int Repeat, int Pairs, int Pairs2, int PairMax, int CohOne) Facfloor2PairCount(World w, Facfloor2PairLedger led)
+    {
+        int repeat = 0, cohOne = 0;
+        foreach (var r in w.PendingLog.Records)
+        {
+            if (r.Form != EventForm.FactionsMerged || r.Args.Length < 2) continue;
+            var key = (r.Args[0]?.ToString() ?? "", r.Args[1]?.ToString() ?? "");
+            int k = led.Count.TryGetValue(key, out var v) ? v + 1 : 1;
+            led.Count[key] = k;
+            if (k >= 2) repeat++;
+            if (k == 2) led.Pairs2++;
+            if (k > led.PairMax) led.PairMax = k;
+        }
+        foreach (var f in w.Factions) if (f.Cohesion == 1.0 && w.Regions.Contains(f.Region)) cohOne++;
+        return (repeat, led.Count.Count, led.Pairs2, led.PairMax, cohOne);
     }
 
     /// <summary>四半期の末（<see cref="Quarter"/>）：溜めた行を書き出す。</summary>
