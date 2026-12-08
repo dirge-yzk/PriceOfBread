@@ -13,6 +13,12 @@ import sys, collections
 WP = 0.10
 
 def load(p):
+    # (1720) 戦争 0 の種には出来事の表が無い＝無い表は 0 行として読む（見出しは同じ名の表を持つ別の種から取る・全ての種に無ければ見出しなし）。
+    import os, glob, re
+    if not os.path.exists(p):
+        for q in sorted(glob.glob(re.sub(r's\d+\.tsv$', 's*.tsv', p))):
+            return {k: i for i, k in enumerate(open(q, encoding='utf-8').read().splitlines()[0].split('\t'))}, []
+        return {}, []
     rows = open(p, encoding='utf-8').read().splitlines()
     h = rows[0].split('\t'); ix = {k: i for i, k in enumerate(h)}
     return ix, [r.split('\t') for r in rows[1:] if r]
