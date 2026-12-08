@@ -1,0 +1,45 @@
+(1723) c214fb 記録（前半の担当・追記 4＝実装の後・腕の前）。書いたモデル：Claude Opus 5.5。
+作ったフォルダ：D:/PoB_work/wt_c214fb（worktree・枝 c214fb）・D:/PoB_work/c214fb_work（作業・使い捨ての木 mut は消した）。印 D:/PoB_work/heavy_c214fb.run は突然変異の間だけ置いて消した。
+
+[コミット]（枝 c214fb・origin/c213fb ffec11e68 の続き）
+  cd1414b02 origin/main c7bf095ad を合わせる（衝突なし）
+  d98768224 事前登録（(1718) の追記 3）＝measurements/m1723_20261209_prereg_fb.txt・紙の台本の出力 measurements/m1723_20261209/paper_M.txt・往復の数え f1_*.tsv・f1_count.txt
+  a11a3bdc6 紙の台本の出力の改行を LF に
+  6e7efb3bb 挙動（旗 StapleTwoTierStock の中・既定 1 のまま）＋門 U1〜U4
+  51a6d27cb 試験だけ：商人の空の種を main の 1790 に戻し小商いの入口を盤面で止める・G4 を origin/main の形へ
+  （この記録と突然変異の出力のコミットが続く）
+  ⑤ の旗の既定は (1718) の abf2c4d26 で既に 1＝この線の直しは全て旗の中（旗 0 の道のビットは変えない）。
+
+[§0-1 の続き：主食の需要の往復（tp20 F1）の直した形の数え]（同じ数え方・measurements/m1723_20261209/f1_count.txt）
+  旗 StapleTwoTier＝0：0・旗 1＋Stock 0（基準の道）：37・直す前の fb：29・直した fb（6e7efb3bb の木）：40（1787Q2 より前 1）。
+  予言 20〜40 の内（上の端）＝往復は消えない。根（記録・〈確証なし〉）：2 回目は州の残りの必要の全てを最も安い財の需要に記す（F2W[0]＝1・旗 0 も同じ）＝最も安い財が入れ替わるたびに四半期の末の月の需要が丸ごと移る。
+  ＝合流への注：記録の先頭に書き、波218 の席〈往復を閉じる 1 本〉の材料にする（平滑の新しい状態・期限・上限で削る形はこの線で足していない）。
+
+[実装の時の改め（腕の前・旗 1 の世界の出力はまだ見ていない）]
+  U3 の盤面：事前登録の〈U1 の飢饉の盤面〉を〈主食 5 財の在庫 0（作り手は外さない）〉にした。理由：全ての月を回す Simulation で作り手を外すと、その作り手の持つ金が盤面から消え、貨幣の保存の Assert が盤面の作り方を測ってしまう。前提の Assert（締めの後の不足＞0・2 回目に買った量＞0）は同じ。
+
+[試験の結果（名指しの --filter・この木 51a6d27cb の前の作業木＝同じ中身）]
+  StapleTwoTierTests 21 本＋EconomyTests の番人 (d)＋MerchInstrumentTests 10 本＝旗 1（既定）で 32/32 緑（D:/PoB_work/c214fb_work/t1/t1_flag1.trx）。
+  旗 0（POB_COEF=StapleTwoTierStock=0）で番人 (d)＋MerchInstrumentTests＝11/11 緑（t1_flag0.trx）。U1 は試験の中で旗 0 と 1 の両方を回す。
+  フルスイートは回していない（後半の担当）。予言の赤：TradeInstrumentTests の G4（旗 1・期間 24＝main の形）・WriterRatchetTests の計算量の表 3〜12 行・NationalConsciousnessRemovedTests の値の写し 0〜1 本・軌道に依る試験 0〜3 本。
+
+[門ごとの値]（単体の機構の試験・盤面は試験の中）
+  U1：飢饉の月の NeedMet≦足りた月の NeedMet＋1e-9×NeedTotal・Satisfaction≦足りた月＋1e-9（判定した POP ごと・予算 2 つ・旗 0 と 1）。前提 FoodFill の差＞0.1・判定 3 POP 以上。下限なし（片側）。旗 0 の値＝緑（(1714) の留め）。
+  U2：2 回目のジャガイモ＝0.5×rc0（相対 1e-6）・2 回目の和＝rc0（1e-6）・対照の野菜の残り＝0.5×rc0（両側）。旗 0 の値＝緑。直す前の形＝rc0×(1−0.5×rc0÷Rc)＝赤。
+  U3：MoneyConservation・GoodsBalance・在庫≧0 で有限。U4：U1 の予算 (1) を仏（NullAgent）と日（UtilityAgent）で。
+  突然変異ごとの赤と緑：measurements/m1723_20261209_mut_fb.txt（全て予言の門で赤・none は 22/22 緑）。
+
+[書き換えたテスト]
+  - MerchInstrumentTests.cs：Run に盤面の引数を足し（board?.Invoke）、FreezePetty（両国の PettyEntryRatePerQuarter＝0）を足した。植民地格の商人の空の種 1791→1790（main の値）・表の名 merch_s1790・cpop_s1790。区分＝㊴ の軌道に依る前提（盤面の凍結）。Assert の文と閾値は同じ。直しを外すと旗 1 で赤（ずれ 2）。
+  - TradeInstrumentTests.cs：(1718) の G4 の直し（期間 24→12・G4Quarters）を origin/main の形へ戻した（この枝の main に対する差分 0 行）。
+  - StapleTwoTierTests.cs：U1〜U4 と助け FamineMonth・AssertFamineHold を足した（既にある T1〜T14 は変えない）。
+
+[腕 Z に渡す宣言（ident.sh の旗の字のまま）]
+  --grown-ok f2_s --tests-delta 12
+
+[合流の読み手の末の行]
+  python -X utf8 -I "$S/c213fb/read_fb.py" "$BASE" "$INS" $SB > "$OUT/read_fb.txt" 2>&1; echo "read_fb rc=$?"
+
+[運用の数]
+  前面の待ち（waitmark）6 回・作りかけの出力の覗き 0 回・hook に止められた 0 回・同時に走らせた重い仕事 1 本（突然変異の間）。
+  残したもの：D:/PoB_work/c214fb_work（試験の trx・突然変異の trx・探りの生）＝合流の判断まで残す。build の出力 art は後半の担当が使い回せる（消してよい）。

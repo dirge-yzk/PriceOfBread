@@ -1,0 +1,23 @@
+(1723) c214fb 突然変異の出力（使い捨ての木 D:/PoB_work/c214fb_work/mut＝51a6d27cb・台本 scripts/instruments/c213fb/mut_fb2.py・名指しの --filter＝StapleTwoTierTests と EconomyTests の番人 (d)・旗の既定 1 の木）
+書いたモデル：Claude Opus 5.5。trx の生：D:/PoB_work/c214fb_work/mut_trx/<名>/（合流の判断まで残す）。
+| 変異 | 回した数 | 赤 | 赤の試験（頭の名） | 事前登録の予言 |
+| none | 22 | 0 | - | 0 |
+| mua | 22 | 2 | U1 U4 | U1・U4 |
+| muf | 22 | 3 | U1 U4 備蓄 | U1・U4 |
+| mub | 22 | 1 | U2 | U2 |
+| muc | 22 | 1 | T11 | T11 |
+| mud | 22 | 2 | T11 T13 | T13 |
+| mue | 22 | 2 | U1 U4 | U1・U4（記録） |
+| mu0 | 22 | 6 | T10 T10b T11 T12 T14 T9 | T9・T10・T10b・T11・T12・T14 |
+| mu1 | 22 | 3 | T11 T14 T9 | T9・T11・T14 |
+| mu2 | 22 | 4 | T10 T10b T12 T14 | T10・T10b・T12 |
+| mu3 | 22 | 4 | T11 T14 T7 T9 | T9・T14 ほか |
+| mu5 | 22 | 1 | T14 | T14 |
+| mu6 | 22 | 3 | T11 T14 T9 | T9・T11・T14 |
+| mu8 | 22 | 4 | T10 T10b T12 U2 | T10・T10b・T12 |
+読み：全ての変異が予言の門で赤（none は 22 本とも緑）。予言の外の赤（記録）：muf は番人 (d)（籠 1 財でも旗 1 の 2 回目の留めを外す＝(d) の盤面も落ちる）・mud は T11（旗 0 の対照の月も新の形になる）・mu2 は T14・mu3 は T7・mu8 は U2（最も安い財の超過の需要を打ち切ると縛られない層の配りが変わる）。
+  （〈備蓄〉＝EconomyTests.備蓄_主食が在庫切れの月はその予算が日用品へ流れない＝作者 2026-09-20 2' の番人 (d)。）
+  μe（留めの値を籠の最も安い財の買い値にする＝指示の案）で U1・U4 が赤＝飢饉の盤面で浮いた主食の代金が日用品へ流れる（事前登録 [頭] の手の算術のとおり）。
+  U1・U2 は旗 0（μ0）で緑＝旗 0 の形も番人の性質と残りの必要の上限を満たす（事前登録の予言どおり）。
+| merch_nofreeze（試験の直しを外す） | 1 | 1 | MerchInstrumentTests.植民地格の商人の空（ずれ 2・期待 0） | 赤（(1718) の観測 ずれ 2） |
+  別の回し方：使い捨ての木の MerchInstrumentTests の Run(1790UL, 6, FreezePetty) を Run(1790UL, 6) に戻し、名指しの --filter で旗 1（既定）を回した＝赤。直した形は旗 1 と旗 0（POB_COEF=StapleTwoTierStock=0）で緑（D:/PoB_work/c214fb_work/t1/*.trx）。
