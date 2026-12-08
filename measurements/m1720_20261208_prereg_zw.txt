@@ -1,0 +1,17 @@
+(1720) 線 c213zw 事前登録（道具・Sonnet 5.5・篩に数えない）2026-12-08
+[1] 恒等の線。SimCore・Tests・docs は 0 行。読み手の台本 2 本だけ。予言 0（世界の数は動かない）。
+[2] 直す物と残す物
+  直す：scripts/instruments/c202uw/warcount.py（read_tsv と side の wars_s・wexit_s・unifwar_s の読み）・scripts/instruments/m1425/lk_gate_r.py（load）。
+  形：種のフォルダに表が無い時は 0 行として読む（見出しは同じ名の表を持つ別の種から取る・全ての種に無ければ見出しなし＝行も 0）。数え方と出力の書式は変えない。
+  warcount.py は paper_ce.rewar（c199ce・触れない）経由でも表を読む＝paper_ce.read_tsv を warcount の中で同じ寛容な読みに差し替える（paper_ce.py の行は 0 行）。
+  残す：scripts/instruments/c118nc/warcount.py（古い写し・read_nc.sh が使う＝触れない）・read_m1717.sh の写し（合流の仕事）。
+  読み手の grep：warcount.py は c119nd〜m1432 の read_*.sh と c203cl/clread.py が名で呼ぶ（呼び方の引数は変えない）。SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame に名は無い。
+  他の線との重なり：fb は EconomyStep.cs ほか・dk は SeaGraph.cs・Diplomacy.cs ほか・どちらも scripts/instruments/c202uw と m1425 に触れない＝重ならない。
+[3] 足す試験：無し（道具の線・SimCore 0 行）。門の確かめは生を読む 3 本。突然変異＝寛容な読みを外せば (a) が rc=1 で赤。
+  走査の番人の束（scan）に掛ける。ソースの走査の件数の予言：書き換え 0 件。
+[4] 腕 Z への宣言：なし（z の線の形＝ident とフルスイートは回さない・ビルドと scan の束だけ）。
+[5] 門（生を読むだけ）
+  (a) D:/PoB_work/keep_1717/base_ins（種 1 に wars_s・wexit_s が無い）をそのまま読んで rc=0。
+  (b) read_m1717.sh と同じ引数の出力が measurements/m1717_20261208/readM/warcount.txt・wars.txt と、先頭の名乗りの行を除いて一致。
+  (c) 種 2〜10 だけの範囲で旧の台本と新の台本の出力が一致。
+  浮動小数の順序は変えない（数え方に手を入れない）。

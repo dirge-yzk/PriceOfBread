@@ -19,10 +19,19 @@ import paper_ce   # noqa: E402  rewar（定義 A）と wexit_wars（戦争の同
 MINOR = {'ジェノヴァ', 'ライン諸邦', '教皇領', 'トスカーナ', 'ヴェネツィア', 'バイエルン', 'ザクセン', 'ハノーファー', 'ヴュルテンベルク'}
 
 def read_tsv(p):
+    # (1720) 出来事の時だけ書く表は戦争 0 の種に無い＝無い表は 0 行として読む（見出しは同じ名の表を持つ別の種から取る・全ての種に無ければ見出しなし）。
+    if not os.path.exists(p):
+        import glob, re
+        for q in sorted(glob.glob(re.sub(r's\d+\.tsv$', 's*.tsv', p))):
+            with open(q, 'rb') as f:
+                return f.read().decode('utf-8').splitlines()[0].split('\t'), []
+        return [], []
     with open(p, 'rb') as f:
         lines = f.read().decode('utf-8').splitlines()
     h = lines[0].split('\t')
     return h, [l.split('\t') for l in lines[1:] if l]
+
+paper_ce.read_tsv = read_tsv   # (1720) paper_ce.rewar・wexit_wars の表の読みも同じ寛容な読みにする（paper_ce.py は触らない）
 
 def rewar_b(d, sd):
     h, rows = read_tsv(os.path.join(d, f'wexit_s{sd}.tsv'))
