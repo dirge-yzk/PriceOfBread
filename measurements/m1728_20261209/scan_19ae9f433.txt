@@ -1,0 +1,4 @@
+# (1728) 走査の番人（pob_filter scan・頭 19ae9f433・Release・隔離ビルド D:/PoB_work/m1728_art〔回した後に消した〕）
+成功!   -失敗:     0、合格:   283、スキップ:     0、合計:   283、期間: 2 m 25 s - PriceOfBread.Tests.dll (net10.0)
+# mg の緑の木 fbba0cf66 から 19ae9f433 の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui の差分 0 行＝⓪ と後のフルスイートは回していない。
+# 残った孤児のプロセス：試験・Runner・dotnet の名のプロセス 0（08:34 に確かめた）。
