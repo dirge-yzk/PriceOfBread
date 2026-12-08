@@ -121,5 +121,5 @@ public sealed partial class Coefficients
     public static string OverrideSummary()   // この走行で上書きされた係数（測定の見出しに出して「掛けたつもり」を防ぐ）
         => Overrides.Length == 0 ? "" : string.Join(" ", Overrides.Select(o => $"{o.Name}={o.Value:G}"));
     public double FactionMergeOnce = 1;   // (1704) c208mr 旗：1＝勢力の合流（Factions.Step）は、前の四半期にも吸われていた小さい側（結束 0 ちょうど）の行を年表に書かない＝関係が続く間は 1 行／0＝毎四半期書く旧の形（結束の動きはどちらも同じ）
-    public double FactionMergeAbsorb = 0;   // (1727) c216mg 旗：1＝範囲内に既にある運動（同じ組と思想・別の州・国の州の内・FactionMergeRangeKm の内）が残る塊は別の勢力として作らず、合流で小さい側は結束 0 で残さず外す（関係ごとに行 1 つ・継ぎ足し 1 回）／0＝今の形（吸われた側が残り毎四半期吸われる）
+    public double FactionMergeAbsorb = 1;   // (1727) c216mg 旗：1＝範囲内に既にある運動（同じ組と思想・別の州・国の州の内・FactionMergeRangeKm の内）が残る塊は別の勢力として作らず、合流で小さい側は結束 0 で残さず外す（関係ごとに行 1 つ・継ぎ足し 1 回）／0＝今の形（吸われた側が残り毎四半期吸われる）
 }
