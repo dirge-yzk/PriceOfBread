@@ -1,0 +1,124 @@
+(1712) c210os 事前登録（挙動の線・この題の 1 回目・波210・基準 m1711＝origin/main 90cf921e5）
+書いたモデル：Claude Opus 5.5。作者「全て推奨で。ただ、現状のタスクは完了する方向で」で推奨を採った（承認ではない）。
+
+[頭] 形の種類＝〈入口〉（開幕の 1 回の置き方を変える・尾の門は置かない）。題＝開幕の在庫（州×財の市場・首都の軍需 7 財）と銀行の企業への貸しを、手で置いた値（200・60 か月・0）でなく、今の仕組みの釣り合いの式で、起動のたびに解く（台帳 A059 の段 ② の 1 本目・A064 作者 12-08「開幕の値を式から解くは必須です」・物差しは作者 12-07「開幕の値は、史実と桁がズレなければOK」）。
+  3 回の規則：この題（開幕の在庫と貸しの解き）の 1 回目。既にある大きな機構（市場の在庫目標 MarketFlow と信用 Credit）の結果として出す形＝新しい規則は足さない。
+  (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。前半（この担当）はフルスイートを回さない＝後半の担当が反証役の指摘を直した後に 1 回回し、赤を直してから合流へ出す。
+  (ii) 1 回目＝前の形は無い。
+  (iii) 式の端と単位：在庫＝TargetStockBuffer（1.0・月）×前の月の需要（量/月）＝量。需要 0 の市場は 0（直さない・数えて記録の先頭へ）。需要は負にならない（負なら負の在庫＝NonNegativeBounds が拾う・解いた値が負の市場の数を計器が数える）。
+      貸し＝min(準備×(CreditMultiplier 3−1), 首都の投資家の年の所得×CreditRepayableYears 5)×信頼×貸出意欲。準備＝max(0,基礎貨幣)×(1−退蔵率) で 0 以上。投資家がいない国は返せる額＝+∞（準備の側だけ）。所得 0 なら目標 0（直さない・数える）。貸しが今より下なら回収は持ち手の貯蓄まで（Credit.MoveLoans の今の切り）。分母は無い（比を取らない）。
+  (iv) 基線の生（D:/PoB_work/keep_1711/base_ins）での狙いの量：osolve_s は基線に無い＝紙の台本は〈読めない〉と出す（下の [紙]）。門は単体の機構の試験だけ（盤面を試験の中で置く）＝〈基線と N1〉の組の尾の門は置かない（1 組・1 点の空振りの読みは要らない）。
+
+[§0-1 今の置き方と解く式]（90cf921e5 で grep・量ごとにファイル:行）
+  | 量 | 今の置き方（手か・たまる量か） | 解く式（今の仕組みの式だけ） |
+  | 州×財の市場の在庫 Stock・TargetStock | 手：Simulation.cs:864 CatalogEconomy＝200・200 | MarketFlow.cs:67 の目標＝TargetStockBuffer×需要（新しい関数 MarketFlow.TargetStockOf を Run と解きが呼ぶ） |
+  | 首都の軍需 7 財（InitialArmsIndustryGoods との交差） | 手：Simulation.cs:554＝月の必要×InitialArsenalMonths 60（p07:64）・目標は :555 で 1 か月 | 構築の時に :555 の 1 か月の目標と同じ量（旗 1 は InitialArsenalMonths を読まない）。助走の最初の四半期の後に他の財と同じ式で解き直す |
+  | 構築で足した植民地の州（PromoteColonyToRegion） | 手：Simulation.cs:1345＝0 | 同じ式（全ての州を回す＝国の Regions に入っている） |
+  | 銀行の企業への貸し Bank.Loans | 手：Simulation.cs:205＝0。月ごとに Credit.Step（Simulation.cs:1431）が CreditAdjustSpeed 0.05/月で目標へ寄る | Credit.cs:36〜55 の目標を純関数 Credit.TargetLoans へ切り出し（準備は Credit.GoldOf・動かし方は Credit.MoveLoans）、Step と解きが同じ 3 本を呼ぶ。差分は Step と同じ Transfer（Outside.Credit→首都の投資家の貯蓄） |
+  解く時点：MultiNationSim.WarmupEconomy の最初の四半期の後（その四半期の RebaseOpeningFiscal の後・RebaselineInvariants の前）に全ての国で Simulation.SolveOpeningStockCredit。構築の時点では需要と投資家の所得が 0（1 か月回るまで無い）＝構築の時点の解きは全て 0 になる＝採らない。
+  信頼は今の値（助走の 1 四半期の後・開幕は 1.0 近く）を読み、解きでは動かさない。危機の判定は今の過熱（bank.Heat）を読む。
+  助走 0 の道（StartWarmup の quartersOverride 0・試験の多く）：解きは走らない＝構築の盤面のまま（在庫 200・貸し 0）。ただし旗 1 では首都の軍需は構築の時点で 1 か月の目標と同じ量（60 か月ではない）。
+  昇格が開幕より後（ゲームの中の PromoteColonyToRegion）の州は今のまま在庫 0（開幕の置きではない・触らない）。
+
+[§0-2 国ごとの今の値と解いた値の桁]（÷名目 GDP の年額）
+  今の値（a 助走の前・b 助走の後・c 10 年目）は D:/PoB_work/api_work/out_i1/findings.md 表 2（stocks.tsv・2bf1afb28・種 1789）の写し。
+  解いた値は使い捨ての木（この線の木の旗 1・Runner に触れない・道具は D:/PoB_work/c210os_work/os_view.py）で 1 種（種 1）を 2 四半期回し、osolve_s（この線の計器）の〈後〉を読んだ（GDP は助走の最初の四半期の後の値）。
+  | 国 | 在庫 a / b / c | 解いた在庫 | 軍需 a / b / c | 解いた軍需 | 貸し a / b / c | 解いた貸し |
+  | 英 | 0.332 / 0.187 / 0.106 | 0.220 | 0.0574 / 0.00503 / 0.00536 | 0.00192 | 0 / 0.293 / 0.396 | 0.163 |
+  | 仏 | 0.541 / 0.194 / 0.101 | 0.293 | 0.119 / 0.013 / 0.00377 | 0.00324 | 0 / 0.574 / 0.357 | 0.170 |
+  | 清 | 0.274 / 0.143 / 0.0626 | 0.269 | 0.124 / 0.0314 / 0.00319 | 0.00458 | 0 / 0.155 / 0.0888 | 0.0172 |
+  | 日 | 0.500 / 0.188 / 0.147 | 0.254 | 0.110 / 0.0133 / 0.00484 | 0.00503 | 0 / 0.583 / 0.400 | 0.117 |
+  | 露 | 1.62 / 0.640 / 0.397 | 0.262 | 0.228 / 0.0399 / 0.0146 | 0.00145 | 0 / 0.277 / 0.132 | 0.104 |
+  | オ | 1.24 / 0.452 / 0.254 | 0.303 | 0.188 / 0.0331 / 0.00869 | 0.00181 | 0 / 0.383 / 0.0765 | 0.125 |
+  | 普 | 1.33 / 0.457 / 0.162 | 0.284 | 0.161 / 0.0196 / 0.00667 | 0.00163 | 0 / 0.756 / 0.286 | 0.538 |
+  読み：在庫は 10 年目の値と桁が同じ（清だけ 4.3 倍＝3.16 倍の線を越えるが 10 倍の内）。軍需は 10 年目の 0.1〜1.4 倍（今の 60 か月は 9〜34 倍）。貸しは 10 年目の 0.2〜1.9 倍（清 0.19・露 0.79・普 1.9）＝桁は同じか 1 桁の内。
+  貸しの min は 61 国の全てで返せる額の側が縛る（準備×2 は GDP の 36〜60 倍・返せる額は 0.17〜0.86 倍）＝開幕の盤面では準備の側は働かない（記録・試験の対照もこの側だけを数える）。
+  史実の比べ：在庫と貸しの GDP 比は出典を言えない＝〈比べない〉。
+  解いた値が 0 の所（種 1・記録の先頭へ運ぶ段 ③ の材料）：需要 0 で在庫 0 に解ける市場 61 国で 13,711／40,040（34%・国の中央 25%・最大 ネーデルラント 63%・英 50%）＝ほぼ未発見の財の市場。投資家の所得 0 の国 0・準備 0 以下の国 0。英は開幕で金準備の縛りの条件（金本位・法・GoldCoverCreditRestraint>0）が立つ 1 国（計器の予言の外・解きはエンジンの式で同じ）。
+
+[§0-3 読み手と変わる向き]
+  - PriceOfBread.Tests/ArsenalOpeningTests.cs:20〜45（1 本目が Max(200, 月×InitialArsenalMonths) を固定＝旧の規則の番人）→ ⑤ のコミットで新しい規則（Max(200, 月の必要の 1 か月)）の試験へ書き換える（㉜ の改め）。対照の件数〈床を超える国×財 >20〉は旗 1 で 5（探りの実測）＝〈≥3〉へ（対照の件数・旗 1 で式の経路が試される数）。2 本目（国名で変わらない・人口 2 倍で増える・清の小銃 >400）は旗 1 で清 1,780＝緑のまま（書き換えない）。
+  - PriceOfBread.Tests/MilitaryTests.cs:98（InitialArsenalMonths=0 で備蓄を外す盤面）：旗 1 では InitialArsenalMonths を読まない＝火砲は 1 か月の在庫が残る（小銃は試験が 0 に置く）。マスケットの累積の産出 >0 を見る試験＝緑のままと予言。赤なら盤面の置き（火砲の在庫を試験の中で 0）を足す＝旗 0 に固定しない。
+  - PriceOfBread.Tests/WriterRatchetTests.cs の計算量の表（1 種 40 四半期の件数の写し）：旗 1 で軌道が動く＝★(749) の写しの取り直しが要りうる（後半のフルスイートで赤の行だけ・機構の向きと大きさを主張しない物）。
+  - 助走を通る試験（StartWarmup() 129 か所ほか）：開幕の盤面が変わる＝軌道の数を固定する試験（史実の桁・件数）が赤になりうる＝後半で ㊴・㉜ の区分で読む（史実の桁の赤は止める線ではない＝記録へ）。
+  - docs/機能の台帳.md:579 S23-H028（錨 Coefficients.p07_wiring_prewarm.cs:64:InitialArsenalMonths）：旗を :65 に置いた＝錨の行は動かない。文の〈12 か月分〉は古い（合流が文を直すかを決める・この線は錨だけ）。
+  - scripts/instruments/r1074/anchors.py:45（('Simulation.cs','InitialArsenalMonths') の在るか）：名は Simulation.cs に残る（旗 0 の道）＝変わらない。build_tsv.py:87 は注の文＝変わらない。c183fs/probe_fs2.cs.txt:19（InitialArsenalMonths=0）：旗 1 では効かない探りの文（記録）。
+  - scripts/instruments/flow262/route_anchors.tsv:40〜45（Credit.cs の Transfer の行の文で鍵を引く）：文は 1 字も変えずに Credit.MoveLoans へ移した（6 行とも Credit.cs に 1 回ずつある＝grep で確かめた）。
+  - 計器：stock_s・nation_s・pxmonth_s・armsfill_s・fiscal_s は書き方を変えない（値は旗 1 で動く）。足す表は osolve_s 1 本（下）。
+
+[§0-4 周辺の点検]（読むだけ・記録）
+  - 助走の物価水準（findings §6 組 D：余った在庫を売り切る間、値段が押し下げられている疑い）：旗 1 は在庫を 1 か月の目標へ落とす＝余りが減る＝助走の後の物価は上がる向きと予言（記録・[予言] の物価）。
+  - 武器庫 ArmsStock：開幕は置かない（null）。今は首都の市場在庫の 60 か月分から武器庫へ移る分がある＝旗 1 で移る元が 1 か月分になる＝助走の後の軍需の満ち（stock_s capitalEquipFillShare の warm）は下がる向き（基準 0.23〜0.91）と予言（記録）。ArmsStock の置きは入れない物。
+  - 不変条件の基準：解きは RebaselineInvariants の前＝その直後に MoneyConservation と GoodsBalance の基準が取り直される。解き自身も閉じる（貸しの差は外の台帳 Credit から Transfer・在庫の差は前在庫 PrevStock を同じだけ動かす＝GoodsBalance が閉じる）＝T3 が確かめる。
+  - RebaseOpeningFiscal との順：国庫の戻しの後に解く＝準備（基礎貨幣は国庫を含む）は戻した後の値で解く＝次の月の Credit.Step が見る準備と同じ。
+
+[§0-5 [CallerLineNumber] の鍵と .cost の名のずれ]
+  - Credit.cs の World.Transfer（[CallerFilePath]／[CallerLineNumber] の鍵）：貸しと回収 73・74・82・83 → 130・131・139・140、利払いと繰り入れ 115・116 → 80・81（文は同じ）。経路の鍵を行で持つ表（flow262 の経路の計器）の鍵の名が変わる＝既知の揺れ。
+  - Simulation.cs・MultiNationSim.cs・MarketFlow.cs：行は足さない（:541・:554・:562・:67 は同じ行の中で書き換え・新しい関数は末尾）＝鍵は動かない。Instruments.cs は +4 行（Transfer の呼び手は無い）。
+  - .cost：解きは起動に 1 回（州×財＝約 4 万の市場の 1 回の書き換え＋国ごとの貸しの 1 回）＝推定 約 0 秒・上限 0.1 秒。CostLedger の項は足さない（--cost-allow 無し）。計算量の余り（M 側 約 35.1 秒）の使う量＝0.1 秒以下。
+
+[§0-6] 3 回の規則の 1 回目（題：開幕の在庫と貸しの解き）。既にある大きな機構（市場の在庫目標と信用）の結果として出す形。
+
+[§0-7] S11 で読む表（measurements/m1711_20261208/s11_tables.txt で確かめた）：stock_s・nation_s・pxmonth_s・armsfill_s・fiscal_s・wars_s はある。score_s（工業化度）と osolve_s は無い＝S11 では工業化度と解きの記録は読めない（M だけ）。osolve_s を S11 の名簿に足すかは合流が決める（推奨：足す＝1 国 1 行で小さい）。
+
+[形]（実装＝事前登録の形と一致させる・⑪）
+  1. 旗 OpeningStockCreditSolved（Coefficients.p07_wiring_prewarm.cs:65・InitialArsenalMonths の隣・② で既定 0 → ⑤ で既定 1）。flag_life.tsv に 1 行（OpeningStockCreditSolved・旗・210・212・(1712) c210os）。InitialArsenalMonths と 200 は旗 0 の道が読む間は残す（焼き込みの時に旗ごと消す）。
+  2. MarketFlow.TargetStockOf(coef, demand)＝coef.TargetStockBuffer×demand（MarketFlow.cs:67 が呼ぶ＝同じ積・旗 0 のビットは同じ）。
+  3. Credit.GoldOf・Credit.TargetLoans（readonly record struct CreditTarget）・Credit.MoveLoans を Credit.Step から切り出し（足す順と式の形を保つ・Instruments.CreditCap に渡す値は同じ〈金準備の縛りの後・min の前〉）。
+  4. Simulation.SolveOpeningStockCredit（Simulation.cs の末）：旗 1 なら全ての州の全ての市場で t＝TargetStockOf(前の月の需要)・PrevStock＋＝t−Stock・Stock＝TargetStock＝t。銀行は TargetLoans(準備＝GoldOf・信頼＝今の値) との差を MoveLoans。計器は旗によらず前後を数える。
+  5. MultiNationSim.cs:562（行を足さない）：if (q == 0) 全ての国で SolveOpeningStockCredit → RebaselineInvariants。
+  6. Simulation.cs:541・:554（行を足さない）：旗 1 なら首都の軍需は Max(在庫, 月の必要)（＝:555 の目標と同じ量・InitialArsenalMonths を読まない）。
+  新しい状態・倍率・上限と床・持つ表は 0。国の名・プレイヤーかを読まない。
+
+[計器]（Instruments.On の時だけ・1 本・宣言）osolve_s（Instruments/InstrumentsOsolve.cs・Tg.Osolve・Phase の warm で国ごとに 1 行・解く前の値は計器の WState に置く）
+  列：nation solvedFlag regionsCount colonialRegionsCount marketsCount zeroTargetMarketsCount goodsStockValueBefore/Pred/AfterStock militaryStockValueBefore/Pred/AfterStock stockResidualMaxQty loansBefore/Pred/AfterStock reserveCapPredStock repayablePredStock goldPredStock investorSavingsBefore/AfterStock nominalGdpPerYear investorIncomeZeroFlag goldNonPositiveFlag goldCoverActiveFlag crisisFlag。
+  旧と新を同じ盤面で両方数える：Before＝今の値・Pred＝計器が自分で書いた式（エンジンの関数を呼ばない・金準備の縛りと最後の貸し手は含めず旗の列で示す）・After＝実際に移った量（⑮）。旗 0 は After＝Before（表は出る・他の表は全行一致の対象）。
+
+[門]（単体の機構の試験・PriceOfBread.Tests/OpeningSolveTests.cs・盤面は試験の中で置く・旗は試験の中で国ごとに置く・期待値は試験が自分の式で書く）
+  T1  全ての国の世界・助走 1 四半期・旗 1：全ての市場で Stock＝TargetStockBuffer×LastDemand（相対 1e-9）かつ Stock＝TargetStock。対照：国 ≥30・市場 >10,000・需要のある市場 >1/10。
+  T1′ 同じ盤面・旗 0：在庫が目標と違う市場が半分より多い（旗 0 は手の値のまま）。
+  T2  旗 1：金準備の縛りも最後の貸し手も無い国で、貸し＝min(準備×(乗数−1), 12×投資家の月の所得×年数)×信頼×意欲（相対 1e-9）・次の月の寄せの差 TargetLoans−Loans が 0（相対 1e-12＝台帳の足し算の丸めだけ）。対照：国 ≥20・返せる額の側が縛る国 ≥20。
+  T2′ 同じ盤面・旗 0：貸しが目標と違う国が半分より多い。
+  T3  旗 0 で助走 1 四半期 → 旗 1 にして解きを直に呼ぶ：解きの前に作った MoneyConservation と GoodsBalance が解きの後も通る・貸しの差＝全ての POP の貯蓄の差（相対 1e-7）。対照：貸しが動いた国 ≥20。
+  T4  2 国の盤面（仏＝プレイヤー NullAgent・日＝AI UtilityAgent）・旗 1：両国とも T1 と T2 の式で残差 0（同じ式・国の名で分けない）。
+  T5  構築だけ（国ごとの Simulation・旗は構築の前に国の係数へ）：首都の小銃・弾薬・火砲の在庫＝旗 1 で Max(200, 月の必要)・旗 0 で Max(200, 月の必要×60)、目標はどちらも Max(200, 月の必要)。対照：国×財 >60・床を超える国×財 ≥3（旗 1 で 5）。
+  T6  旗 1：構築で足した植民地の州（Tier Colonial）の全ての市場も T1 の式。対照：植民地の州 ≥5・需要のある市場 >0。
+  旗 0 で赤：T1・T2・T4・T5(1.0)・T6 は旗 0 の盤面では赤（探りの実測：旗の置きを忘れた版で T1・T2・T4・T5・T6 が赤だった＝下の [探りの赤]）。
+
+[突然変異の表]（㉚・使い捨ての木・名指した試験だけを --filter・予言＝腕の前）
+  | 変異 | 中身 | 赤になる門（予言） |
+  | μ1 | 解きの在庫を目標でなく 200 | T1・T4・T6 |
+  | μ2 | 貸しの目標の min の返せる額の側を外す（TargetLoans の 2 つの切り） | T2・T4（準備の側を外す変異は開幕の盤面で緑＝準備の側が縛る国が 0＝働いていない側と名乗る） |
+  | μ3 | 貸しの差を貯蓄へ移さない（Loans を直に目標へ） | T3 |
+  | μ4 | 首都の州だけ解く | T1・T6（T4 も） |
+  | μ5a | 旗の読みを外す（解きと首都の軍需を常に新の道） | T1′・T2′・T5(0.0) |
+  | μ5b | 旗の読みを外す（解きと首都の軍需を常に旧の道） | T1・T2・T4・T5(1.0)・T6（⑤ の後は ArsenalOpeningTests の書き換えた 1 本目も） |
+  生と表は measurements/m1712_20261208_mut_os.txt。
+
+[探りの赤]（この線の中の実測・記録）：試験の 1 版目は旗を MultiNationSim の共有の係数に置いた＝国の係数（ToScenario）に届かず解きが走らなかった→ T1・T2・T4・T5(1.0)・T6 が赤（旗 0 の盤面で門が落ちる確かめになった）。試験を〈国ごとに置く〉へ直した。T2 の〈次の寄せ 0〉を厳密 0 で書いた版は台帳の足し算の丸め −7.3e-12 で赤＝相対 1e-12 へ（式の残差の門は相対 1e-9 のまま）。T4 の 2 国目の英は金準備の縛りの旗が立つ＝日へ替えた。準備の側が縛る国の対照（≥1）は開幕に 0＝返せる額の側の ≥20 へ（§0-2）。
+
+[紙の台本] scripts/instruments/c210os/read_os.py <基準の生> <腕の生> <種の起点> [種の数=10]（合流の読み手の末の行：python -X utf8 -I "$S/c210os/read_os.py" "$BASE" "$INS" $SB > "$OUT/read_os.txt" 2>&1; echo "read_os rc=$?"）
+  出す物は全て記録：[0] 解いた値が 0 や負の所（osolve_s）・[1] 解きの働き（在庫の残差の最大＝旗 1 で 0・貸しの後÷計器の予言＝1）・[2] 予言の記録（基準と腕を同じ数え方で：物価 nation_s priceLevel q0・q19・q39／工業化度 score_s q39／貸し÷GDP pxmonth_s qm23÷nation_s q7／在庫÷GDP stock_s warm・q39／軍需の満ち stock_s capitalEquipFillShare warm・q39／戦争の行 wars_s）。
+  今の盤面での出力（基準＝腕＝D:/PoB_work/keep_1711/base_ins・種 1〜10＝旗 0 の確かめ）：[0][1] は〈osolve_s 無し＝読めない〉（旗 0 で働きの段が立たない）・[2] は全て比 1・戦争の行 2,750→2,750（m1711 の M の 2,750 と同じ）。出力は measurements/m1712_20261208_paper_os.txt。
+  探りの木（旗 1・種 1・2 四半期）では [1] 在庫の残差の最大 0・貸しの後÷予言 1/1/1（中央・最小・最大）。
+
+[予言]（合流の M と S11 で読む・記録だけ・同じ数え方の 2 本）
+  物価：助走の後の物価（q0）は基準より上がる向き（在庫の余りの売り切りが減る・組 D）。10 年目（q39）の差は小さい。工業化度 q39：向きは言えない（記録）。貸し÷GDP（2 年目）：開幕から目標で始まる＝基準（助走で 0 から寄る）と桁は同じ（0.5〜2 倍）。在庫÷GDP warm：基準の 0.4〜1.0 倍（解いた値 0.22〜0.30 から助走 19 四半期で動く）。軍需の満ち warm：基準 0.23〜0.91 より下がる向き。戦争の数：記録（向きは言えない）。止める線：0 件と予言。
+
+[止める線]（この回の形をそのまま写す・結果を見る前）破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・推定の計算量 >248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。NG と国力・史実度は記録。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・m808/gdp_zero10.py）は記録の段の先頭。
+
+[㉘ ソースを走査する番人の点検]（90cf921e5 と作業木の grep）
+  - 工業化度の読み手の許可表（IndustrializationReaderTests）：工業化度を読む行を足さない＝変わらない。
+  - `new MoneyStock(` の SimCore の件数：62→62（Credit.Step の 1 か所を Credit.GoldOf へ移しただけ）。
+  - route_anchors.tsv の鍵の行：Credit.cs の 6 行の文を変えない（§0-3）。新しいコードは鍵の行に書き足していない。
+  - WriterRatchetTests の宣言の表：Loans の書き手 4（World.Transfer の台帳の 1 行を通す＝増えない）・Credit の CostLedger.CreditSpans は件数の数え方を変えない。`.Stock =`・`TargetStock`・`PrevStock` の書き手の番人は無い（grep 0）。IsPlayerBranchCountTests：IsPlayer の枝を足さない。
+  - ㉑ 変わる件数の予言：ソースを走査する件数の番人で変わる物は 0（上の 4 つ）。計算量の表の軌道の写し（★(749)）は旗 1 で動きうる（件数は後半のフルスイートで取る）。
+  - ㉜ 旗 1 の木で旧の規則を固定する番人の grep：ArsenalOpeningTests の 1 本目（60 か月）＝書き換える（⑤）。MilitaryTests:98（InitialArsenalMonths=0）＝盤面の置きで緑の予言。テストの中で開幕の在庫 200 や貸し 0 を Assert する行：grep 0（CreditTests:180 は家計の貸し 0＝この線は触らない）。
+
+[計算量の割り当て] 0.1 秒以下（起動に 1 回）。
+
+[合流の腕 Z に渡す宣言]（この回は腕 Z を起こさない＝記録として）
+  --added-tables osolve_s ／ --grown-ok（無し） ／ --cost-allow（無し） ／ --tests-delta +9（OpeningSolveTests 9 件＝Fact 7・Theory 2 件）
+  旗 0 の器が足す物：表 osolve_s（旗 0 でも出る・After＝Before）・Credit.cs の経路の鍵の行（§0-5）。
+
+[入れない物] 貯蓄の総額と階級の分け・消費の予算・出生・Meritocracy.cs・国庫と国債・武器庫 ArmsStock・鉄道と海運・工場の席・工業化度・港湾・助走の長さ・TargetStockBuffer・CreditAdjustSpeed・CreditMultiplier の値・EventRecord.cs・App・Display・Runner。
