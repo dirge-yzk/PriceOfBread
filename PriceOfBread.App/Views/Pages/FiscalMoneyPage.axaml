@@ -19,7 +19,7 @@
         </ctl:PageGrid>
         <!-- 差引は実際だけ（作者 2026-12-09「差し引きは実際のみ表示で良い」）。支出と収入の合計は表の一番下の行を大きく出す（予想の差引の箱と箱の中の内訳は外した） -->
         <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,6" Margin="0,8,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">   <!-- 右寄せ（作者 2026-12-09） -->
                 <TextBlock Text="差引" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}" VerticalAlignment="Center"/>
                 <TextBlock Text="{Binding BalanceActualText}" Foreground="{Binding BalanceActualBrush}" FontSize="30" FontWeight="Bold" VerticalAlignment="Center"/>
             </StackPanel>

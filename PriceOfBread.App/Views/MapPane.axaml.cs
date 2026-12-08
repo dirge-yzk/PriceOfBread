@@ -119,6 +119,7 @@ public partial class MapPane : UserControl
         if (!left) { if (aim is not null) vm.ToggleColonyInterest(aim); return; }
         vm.MapHover = hover;
         if (hover is not null) vm.Layout.Open(PriceOfBread.App.Layout.Slot.Province);   // 閉じていた窓「州」も開く（窓「州」にはキーも釦も無い）
+        else vm.Layout.Close(PriceOfBread.App.Layout.Slot.Province);                     // 海（州の無い所）を押した＝窓「州」も閉じる（作者 2026-12-09）
         vm.SetRouteRegion(region);   // その州の貿易の経路だけを出す（窓「州」と同じ州・2026-11-28）
     }
 
