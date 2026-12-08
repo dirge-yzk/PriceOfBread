@@ -636,13 +636,14 @@ public class StapleTwoTierTests
                 if (!Judged(ra, i) || !Judged(rp, i) || !Judged(rb, i)) continue;
                 n++;
                 double size = ra.Pops[i].Size;
-                Assert.True(rp.Pops[i].RemainingBudget > 0 && ra.Pops[i].RemainingBudget > 0 && rb.Pops[i].RemainingBudget > 0,
-                    $"旗 Stock {flag}：前提が崩れた（予算が縛った・{ra.Pops[i].ClassName} の月末の残りの予算 足りた月 {rp.Pops[i].RemainingBudget}・在庫 0 {ra.Pops[i].RemainingBudget}・一部 {rb.Pops[i].RemainingBudget}）");
+                // 値の Assert を前提の Assert より先に置く（留めすぎの形は月末の残りの予算を 0 にする＝前提でなく値で赤にする）
                 Rel(pLast * NeedSum * size, ha[i] - hp[i], 1e-9, $"旗 Stock {flag}・在庫 0 の月の {ra.Pops[i].ClassName} の留め（2.0×1.10×人数）");
                 double dB = (hb[i] - hp[i]) / size;
                 Assert.True(dB > 0 && dB < pLast * NeedSum, $"旗 Stock {flag}・一部が届く月の {rb.Pops[i].ClassName} の 1 人あたりの留め {dB:R} が (0, {pLast * NeedSum}) の外");
                 Rel(pLast * NeedSum * (1 - 0.2), dB, 1e-9, $"旗 Stock {flag}・一部が届く月の {rb.Pops[i].ClassName} の 1 人あたりの留め（縛られない州は届いた量が州の必要の和の 0.2＝残りの必要 1.10×0.8・手の算術）");
                 if (double.IsNaN(perHeadB)) perHeadB = dB; else Rel(perHeadB, dB, 1e-9, $"旗 Stock {flag}・一部が届く月の 1 人あたりの留めがそろわない（{rb.Pops[i].ClassName}）");
+                Assert.True(rp.Pops[i].RemainingBudget > 0 && ra.Pops[i].RemainingBudget > 0 && rb.Pops[i].RemainingBudget > 0,
+                    $"旗 Stock {flag}：前提が崩れた（予算が縛った・{ra.Pops[i].ClassName} の月末の残りの予算 足りた月 {rp.Pops[i].RemainingBudget}・在庫 0 {ra.Pops[i].RemainingBudget}・一部 {rb.Pops[i].RemainingBudget}）");
             }
             Assert.True(n >= 3, $"旗 Stock {flag}：判定した POP が少ない {n}");
             _out.WriteLine($"旗 Stock {flag}：判定した POP {n}・一部が届く月の 1 人あたりの留め {perHeadB:R}（在庫 0 の月は {pLast * NeedSum}）");
