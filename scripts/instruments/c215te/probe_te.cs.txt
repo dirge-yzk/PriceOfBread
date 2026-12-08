@@ -1,0 +1,53 @@
+// (1725) c215te 使い捨ての探り（コミットしたのは写しだけ・エンジンの変更は当てた後に戻した）。当てたエンジンの 3 行（Transport.cs）：
+//   クラスの頭: internal static System.Collections.Generic.Dictionary<World,double[]>? TeProbe;
+//   Step の頭（RailMonthBegin の次）: if (TeProbe is not null) TeProbe[w] = new double[200];
+//   BuyToward の `double want = perGood / mult;` の次: if (TeProbe is not null && TeProbe.TryGetValue(w, out var pa)) pa[gi] += want;
+// 走らせ方: dotnet test PriceOfBread.Tests -c Release --artifacts-path D:/PoB_work/c215te_art --filter FullyQualifiedName~TeProbeTmp（出力 TE_OUT）
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// 使い捨ての探り（コミットしない）
+public class TeProbeTmp
+{
+    [Fact]
+    [Trait("Category", "FullLength")]
+    public void Probe()
+    {
+        Transport.TeProbe = new Dictionary<World, double[]>();
+        try
+        {
+            ulong seed = ulong.Parse(Environment.GetEnvironmentVariable("TE_SEED") ?? "1789");
+            var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+            var outp = new List<string> { "q\tnation\tcap\tfp\ttarget\tdemSail\tdemSteam\twantSail\twantSteam\tstockSail\tstockSteam\tmaint\tinvRegions\tsailDemInvReg\tsailWantInvReg" };
+            int q = 0;
+            void Dump(string tag)
+            {
+                foreach (var n in sim.Nations)
+                {
+                    var w = n.World; var c = w.Coef;
+                    double dS = 0, dT = 0, sS = 0, sT = 0, dInv = 0; int inv = 0;
+                    foreach (var r in w.Regions)
+                    {
+                        dS += r.Markets[Catalog.SailingShipId].LastDemand; dT += r.Markets[Catalog.SteamshipId].LastDemand;
+                        sS += r.Markets[Catalog.SailingShipId].Stock; sT += r.Markets[Catalog.SteamshipId].Stock;
+                        if (r.InvestorPopIndex >= 0) { inv++; dInv += r.Markets[Catalog.SailingShipId].LastDemand; }
+                    }
+                    var pw = Transport.TeProbe!.TryGetValue(w, out var a) ? a : new double[200];
+                    double fp = Transport.ShipFixedPoint(w, c);
+                    outp.Add(string.Join('\t', tag, Instruments.NameOf(w), w.ShipCapacity.ToString("G6"), fp.ToString("G6"), Transport.Target(w, c).ToString("G6"),
+                        dS.ToString("G6"), dT.ToString("G6"), pw[Catalog.SailingShipId].ToString("G6"), pw[Catalog.SteamshipId].ToString("G6"),
+                        sS.ToString("G6"), sT.ToString("G6"), (c.TransportDecay * fp / c.TransportCapPerUnit).ToString("G6"), inv.ToString(), dInv.ToString("G6"), pw[Catalog.SailingShipId].ToString("G6")));
+                }
+            }
+            sim.WarmupEconomy(20, () => { Dump("w" + q); q++; });
+            for (int k = 0; k < 4; k++) { sim.StepQuarter(); Dump("p" + k); }
+            System.IO.File.WriteAllLines(Environment.GetEnvironmentVariable("TE_OUT") ?? "D:/PoB_work/c215te_work/probe.tsv", outp);
+        }
+        finally { Transport.TeProbe = null; }
+    }
+}
