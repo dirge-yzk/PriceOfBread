@@ -1,0 +1,40 @@
+# (1712) c210os 突然変異の表（㉚）＝使い捨ての木 D:/PoB_work/c210os_work/mut（96ad47449 から・SimCore だけを変える）・試験は --filter OpeningSolveTests だけ・生は D:/PoB_work/c210os_work/mutres/*.trx と *.log
+# 変異の中身は scripts の外の D:/PoB_work/c210os_work/mut_apply.py（下に写す）・予言は measurements/m1712_20261208_prereg_os.txt の [突然変異の表]
+
+base.trx total 9 RED  | green T1 T1 T2 T2 T3 T4 T5(flag: 0) T5(flag: 1) T6
+mu1.trx total 9 RED T1 T4 T6 | green T1 T2 T2 T3 T5(flag: 0) T5(flag: 1)
+mu2.trx total 9 RED T2 T4 | green T1 T1 T2 T3 T5(flag: 0) T5(flag: 1) T6
+mu3.trx total 9 RED T3 | green T1 T1 T2 T2 T4 T5(flag: 0) T5(flag: 1) T6
+mu4.trx total 9 RED T1 T4 T6 | green T1 T2 T2 T3 T5(flag: 0) T5(flag: 1)
+mu5a.trx total 9 RED T1 T2 T3 T5(flag: 0) | green T1 T2 T4 T5(flag: 1) T6
+mu5b.trx total 9 RED T1 T2 T3 T4 T5(flag: 1) T6 | green T1 T2 T5(flag: 0)
+
+# 名の取り違えの解き（T1・T2 は〈解いた〉と〈旗0〉の 2 本ずつ）：
+#  mu5a の赤＝T1_旗0・T2_旗0・T3・T5(flag 0)（予言 T1′・T2′・T5(0.0)＋T3：助走で既に解いた盤面を解き直す＝貸しが動いた国 0 で対照が赤）
+#  mu5b の赤＝T1・T2・T3・T4・T5(flag 1)・T6（予言＋T3：解きが走らず貸しが動いた国 0）
+#  mu3 の赤＝T3（貨幣保存の不変条件の例外：基礎貨幣が想定と違う）
+# 判定：全ての変異で予言した門が赤・base（変異なし）は 9/9 緑。予言の外の赤は T3（mu5a・mu5b）だけ＝対照の件数の赤（記録）。
+# 準備の側を外す変異は置かない（開幕で準備の側が縛る国は 0＝働いていない側・事前登録 §0-2）。
+
+# mut_apply.py
+import sys
+root, mu = sys.argv[1], sys.argv[2]
+S = root + '/PriceOfBread.SimCore/'
+M = {
+ 'mu1': [('Simulation.cs', 'double t = MarketFlow.TargetStockOf(c, m.LastDemand);', 'double t = 200;')],
+ 'mu2': [('Credit.cs', '        if (repayable < maxLoans) maxLoans = repayable;\n', ''),
+         ('Credit.cs', '        if (repayable < effMaxLoans) effMaxLoans = repayable;\n', '')],
+ 'mu3': [('Simulation.cs', 'Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value,', 'bank.Loans = new MoneyStock(target.Target); if (bank.Loans.Value < 0) Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value,')],
+ 'mu4': [('Simulation.cs', '            foreach (var r in World.Regions)\n                foreach (var m in r.Markets)\n                {\n                    double t = MarketFlow', '            foreach (var r in World.Regions.Take(1))\n                foreach (var m in r.Markets)\n                {\n                    double t = MarketFlow')],
+ 'mu5a': [('Simulation.cs', 'if (c.OpeningStockCreditSolved > 0)\n        {', 'if (c.OpeningStockCreditSolved > -1)\n        {'),
+          ('Simulation.cs', 'coef.OpeningStockCreditSolved > 0 ? monthly :', 'coef.OpeningStockCreditSolved > -1 ? monthly :')],
+ 'mu5b': [('Simulation.cs', 'if (c.OpeningStockCreditSolved > 0)\n        {', 'if (c.OpeningStockCreditSolved > 1e300)\n        {'),
+          ('Simulation.cs', 'coef.OpeningStockCreditSolved > 0 ? monthly :', 'coef.OpeningStockCreditSolved > 1e300 ? monthly :')],
+}
+for f, a, b in M[mu]:
+    p = S + f
+    x = open(p, 'rb').read()
+    a8, b8 = a.encode('utf-8'), b.encode('utf-8')
+    assert x.count(a8) == 1, (mu, f, a[:40], x.count(a8))
+    open(p, 'wb').write(x.replace(a8, b8))
+print('applied', mu)
