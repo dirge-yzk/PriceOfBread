@@ -1,0 +1,30 @@
+(1710) c209fe 事前登録（恒等・Runner の報告の文だけ・SimCore 0 行）  2026-12-08
+種類：入口ではなく尾（報告の文）。世界の数は予言しない（play の文字列だけが変わる）。
+
+[1] 恒等の線・予言 0
+  selfplay の世界は同じ（Runner の play の文だけ）。PlayFacts の 3 関数は世界を読むだけ（書かない）。
+  .cost は 0 秒の予言。SimCore・App・Display・EventRecord.cs は 0 行。
+
+[2] 消す物と残す物
+  変える：PlayFacts.FactoryEstimate（:36〜:42）
+    旧：総費用＝spec.Cost（参照価格の名目）・工賃＝pay×days・材料＝FactoryMaterialFrac×Cost
+    新：合計コスト（現在価格）＝工賃＋材料。工賃＝(1−FactoryMaterialFrac)×Cost（画面と同じ式。pay×days と同じ数＝丸めの差だけで N0 の表示は同じ）。
+        材料＝EconomyStep.BundleOf(首都州 Regions[0], Coef) の各財の量×units×首都州 Markets[id].Price。units＝FactoryMaterialFrac×Cost÷BundleRef（画面 GameViewModel.Production.cs:688〜:719 と同じ。写しは App 側に残る＝触れず 00一覧〈次の波〉5 の束へ）。
+        〈建設費（参照価格）〉＝spec.Cost を並べる。
+  残りの費用の基準（ConstructionNote :44〜:58）：§0 の決め＝名を〈参照価格〉と明記する側（今の価格の基準へそろえると、州ごとの値段と束の選び直しが入り SimCore の式の写しが増えるため）。
+    文は `…残りの費用 {n}` の接頭を残し、末の括弧を〈建設費（参照価格）×残りの日数÷工期の日数〉へ。
+  エリートの内訳（EliteBreakdownLine :60〜:75）：文は変えない。試験を足すだけ。
+  読み手の表（grep 済み）：PlayHarness.cs:336（Elite）・:362（Construction）・:585〜:586（Estimate）／Tests.Ui/PlayHarnessTests.cs:1031〜1080／measurements/m1705_*（過去の記録）／docs 実装ログ（過去の記録）。scripts・Tests・App・Display に文字列の読み手 0。POB_COEF の名前・SaveGame の名前に触れない。
+  他の線との重なり：ma（Diplomacy.cs・Coefficients.p05）・fo（flag_life・Tests の注）と持ち主のファイルが重ならない。
+  App の写し（GameViewModel.Production.cs:688〜:719）は触れず報告へ：1 本の式へ寄せる対象。
+
+[3] 足す試験（PlayHarnessTests）と突然変異
+  T1 材料と合計：首都州の値段を試験の中で置き、合計＝Σ量×値段＋工賃と一致。
+  T2 値段を 2 倍にすると材料が 2 倍（工賃は同じ）。
+  T3 エリートの内訳：教育の生産者に産出と教師の人口を置き、世俗の取り分の％が（世俗の産出÷全体）と一致。取り分を動かすと行が変わる。
+  書き換える既存の試験：工場の見積りは…（:1031〜:1045）1 本（旧の総費用・材料の文を新の合計コストと材料へ・Assert の向きは同じ＝手で作った数との一致）。建設中の件数…（:1048〜）0 本（文の接頭を残す）。エリートの内訳…0 本。
+  突然変異（名指しの --filter・全て赤）：μ1 値段を参照価格へ戻す→T1・T2 が赤／μ2 首都州でない Regions[1] の値段を読む→T1 が赤（盤面で首都と他州の値段を変えて置く）／μ3 束の 2 枠目を外す→T1 が赤／μ4 世俗の取り分を外す→T3 が赤。台本 scripts/instruments/c209fe/mut.py・生は measurements/m1710_20261208_mut_fe.txt。
+  ㉘ ソースを走査する番人：SimCore 0 行・Runner の文だけ＝書き換えの予言 0 件（InstrumentsTests ほか走査の番人は Runner を走査しない）。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1707 と名乗り行を除いて全行一致。宣言なし（--tests-delta は足した試験 3 本）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは実装の最後に 1 回。
