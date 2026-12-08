@@ -603,6 +603,52 @@ public class StapleTwoTierTests
         finally { Instruments.On = saved; }
     }
 
+    /// <summary>判定する POP ごとの〈予算から出たが払いでない金〉＝b−残りの予算−払い（留めの和）。</summary>
+    static double[] HeldOf(Region r, double[] b)
+    {
+        var h = new double[r.Pops.Count];
+        for (int i = 0; i < r.Pops.Count; i++) h[i] = Judged(r, i) ? b[i] - r.Pops[i].RemainingBudget - r.Pops[i].PaidPerMonth.Value : double.NaN;
+        return h;
+    }
+
+    /// <summary>U5（門・(a) 留めの量の両側・反証役の中 1 を受けて腕の前に足した）：予算が縛らない盤面（判定する POP の予算は好む食の費用の 50 倍）で、
+    /// 飢饉の月と足りた月の〈b−残りの予算−払い〉の差＝主食の留め＝POP の届かなかった残りの必要×最後の財（籠の最も高いパン 2.0）の買い値。
+    /// (A) 主食 5 財の在庫 0（作り手も外す）：残りの必要＝主食の必要の和 1.10×人数（手の算術）＝差は 2.0×1.10×人数（相対 1e-9）＝上と下の両側。
+    /// (B) 野菜とジャガイモだけ州の必要の和の 0.1 ずつ（籠の一部だけ届く）：判定する POP の 1 人あたりの差がそろい（相対 1e-9）、0 より大きく 2.0×1.10 より小さく、2.0×1.10×0.8（全ての POP が縛られない州は届いた量が州の必要の和の 0.2）に相対 1e-9 で一致。
+    /// 前提：両方の月の月末に判定する POP の残りの予算が正（予算が縛らない）。旗 Stock 0 と 1 で同じ。
+    /// 〈残りの必要が正なら残りの予算を全て留める〉形・留めを外す形・最も安い値で留める形・全ての財で留める形は赤。</summary>
+    [Fact]
+    public void U5_旗Stock_予算が縛らない飢饉の月の留めは届かなかった残りの必要に最後の財の買い値を掛けた額だけ()
+    {
+        var (cPref, _, _) = Costs([true, true, true, true, true]);
+        double budget = 50 * cPref, pLast = Px[0];
+        double mAll = MarketNeedOf();
+        foreach (double flag in new[] { 1.0, 0.0 })
+        {
+            Action<Coefficients> cf = c => { c.StapleTwoTierStock = flag; c.PanicBuyWeight = 0; };
+            var (_, rp, bp) = Month(1, Plenty, budget, cf);
+            var (_, ra, ba) = Month(1, [0, 0, 0, 0, 0], budget, cf);
+            var (_, rb, bb) = FamineMonth(flag, budget, mAll);
+            var hp = HeldOf(rp, bp); var ha = HeldOf(ra, ba); var hb = HeldOf(rb, bb);
+            int n = 0; double perHeadB = double.NaN;
+            for (int i = 0; i < ra.Pops.Count; i++)
+            {
+                if (!Judged(ra, i) || !Judged(rp, i) || !Judged(rb, i)) continue;
+                n++;
+                double size = ra.Pops[i].Size;
+                Assert.True(rp.Pops[i].RemainingBudget > 0 && ra.Pops[i].RemainingBudget > 0 && rb.Pops[i].RemainingBudget > 0,
+                    $"旗 Stock {flag}：前提が崩れた（予算が縛った・{ra.Pops[i].ClassName} の月末の残りの予算 足りた月 {rp.Pops[i].RemainingBudget}・在庫 0 {ra.Pops[i].RemainingBudget}・一部 {rb.Pops[i].RemainingBudget}）");
+                Rel(pLast * NeedSum * size, ha[i] - hp[i], 1e-9, $"旗 Stock {flag}・在庫 0 の月の {ra.Pops[i].ClassName} の留め（2.0×1.10×人数）");
+                double dB = (hb[i] - hp[i]) / size;
+                Assert.True(dB > 0 && dB < pLast * NeedSum, $"旗 Stock {flag}・一部が届く月の {rb.Pops[i].ClassName} の 1 人あたりの留め {dB:R} が (0, {pLast * NeedSum}) の外");
+                Rel(pLast * NeedSum * (1 - 0.2), dB, 1e-9, $"旗 Stock {flag}・一部が届く月の {rb.Pops[i].ClassName} の 1 人あたりの留め（縛られない州は届いた量が州の必要の和の 0.2＝残りの必要 1.10×0.8・手の算術）");
+                if (double.IsNaN(perHeadB)) perHeadB = dB; else Rel(perHeadB, dB, 1e-9, $"旗 Stock {flag}・一部が届く月の 1 人あたりの留めがそろわない（{rb.Pops[i].ClassName}）");
+            }
+            Assert.True(n >= 3, $"旗 Stock {flag}：判定した POP が少ない {n}");
+            _out.WriteLine($"旗 Stock {flag}：判定した POP {n}・一部が届く月の 1 人あたりの留め {perHeadB:R}（在庫 0 の月は {pLast * NeedSum}）");
+        }
+    }
+
     /// <summary>U4（門・対称）：U1 の判定（予算は安い食と好む食の費用の中点）を、プレイヤー（NullAgent）の仏と AI（UtilityAgent）の日で同じ Assert。</summary>
     [Fact]
     public void U4_旗Stock_プレイヤーの仏とAIの日で同じ式_飢饉の月の留め()

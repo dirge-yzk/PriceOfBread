@@ -20,6 +20,8 @@ M = [
  ('mud', [('bool stk = coef.StapleTwoTierStock > 0;', 'bool stk = true;', 2), ('bool f2Stk = coef.StapleTwoTierStock > 0;', 'bool f2Stk = true;', 1)]),
  # μe（記録）：留めの値を籠の最も安い財の買い値にする（指示の案）→ U1・U4
  ('mue', [(HOLD, 'double hold = f2Stk && p2 ? unfilled * scratch.F2Bp[scratch.F2Order[0].Id] : unfilled * m.Price * (1 + stateMonop + distM + monRent + guildRent) - unfilled * insureBase * insure;', 1)]),
+ # μg（反証役の中 1 を受けて腕の前に足した）：残りの必要が正なら残りの予算を全て留める → U5
+ ('mug', [('if (f2Stk && p2 && hold > p.RemainingBudget) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0;', 'if (f2Stk && p2) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0;', 1)]),
  # μ0：旗を常に 0 として読む（何もしない実装）→ T9・T10・T10b・T11・T12・T14（U1・U2 は旗 0 でも緑）
  ('mu0', [('bool stk = coef.StapleTwoTierStock > 0;', 'bool stk = false;', 2), ('bool f2Stk = coef.StapleTwoTierStock > 0;', 'bool f2Stk = false;', 1)]),
  # (1718) の変異（直しの後の行に合わせて写した）
