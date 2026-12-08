@@ -1,0 +1,10 @@
+(1709) c209fo 記録（Claude Sonnet 5.5・注とコメントだけ＋台本の線）
+作ったフォルダ：D:/PoB_work/c209fo_work（p4t・p4t2＝自己確かめの小さな表・added.txt・filter.txt・t28.log）・D:/PoB_work/c209fo_art（隔離ビルド）・worktree D:/PoB_work/wt_c209fo。終わりに c209fo_work の p4t・p4t2 と c209fo_art を消す。
+焼いた旗：0 本（予言どおり・28 本の除外の理由は事前登録 [2]）。消した物：無し。残した物と理由：DormantIdentityTests.cs:213・:328 の RailByRegion の注（共有ファイルの注）・measurements/m1673_20261207_mut_fb.txt の 0x08（持ち物の外）。
+項 1：mut_fk 2 行目の 0x08 → \b。確かめ：git show a40bc8dd3:measurements/m1699_20261208_mut_fk.txt | sed -n 2p | tr -cd '\010' | wc -c → 0（直す前の 492493292 では 1）。
+項 2：p4_cmp.py は p4z.py を呼ぶ口（63 行→27 行）。自己確かめ＝A 当たり・B 当たり・C 外れ（measurements/m1709_20261208_mut_fo.txt）。
+項 3：注 12 行（旗 0 の欄の書きは残す）・旗名の注 3 本・試験の名 8 本（SummonByInterestShareTests 5・CrownPcInstrumentTests 3）・注 3 行。コード・Assert・母集合は 0 行。
+試験：㉘ の束＋走査の束＋SummonByInterestShareTests・CrownPcInstrumentTests・FlagLifeTableTests＝323 本・失敗 0（Release・隔離ビルド・2 分 52 秒）。台帳の門（ledger_gate・--no-reanchor）通る。フルスイート・ident は回さない（注とコメントだけの線）。
+試験の数の差：0（3692 のまま）。書き換えた試験：上の項 3 の注・名だけ（★(743) の区分に名乗れるのは注の字のみ＝名の改名 8 本は Assert 不変）。突然変異：なし（字の直し）。
+.cost：0 秒。増減：項 3 は 26 行を 26 行へ。腕の枠で待った時間 0・覗いた回数 0・前面の待ち 1（240 秒内）・hook に止められた回数 0。
+生：D:/PoB_work/c209fo_work/t28.log。

@@ -1,5 +1,5 @@
 (1699) c206fk 突然変異の結果（木＝合流前の枝 c206fk の頭・scripts/instruments/c206fk/mut_fk.py）
-注：1 回目の mu1 は緑だった（下の 1 行目）。原因は名簿 DeletedFk1699 の正規表現の  が制御文字になっていた入力の誤り（コミット 直し）。直した後の mu1 の再実行が最後の行（赤）。
+注：1 回目の mu1 は緑だった（下の 1 行目）。原因は名簿 DeletedFk1699 の正規表現の \b が制御文字になっていた入力の誤り（コミット 8be91b447 直し）。直した後の mu1 の再実行が最後の行（赤）。
 mu1 μ1 名を 1 つ SimCore へ書き戻す［RetiredNameRosterTests］ 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
 mu2 μ2 移した番人の主張の行を壊す（兵の弱い敗者は属国になる→ならない）［VassalAcceptByForceTests］ 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
   失敗 PriceOfBread.Tests.VassalAcceptByForceTests.T2_兵の弱い敗者は属国になる [1 s]

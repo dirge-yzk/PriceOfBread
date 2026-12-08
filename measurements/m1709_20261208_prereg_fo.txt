@@ -1,0 +1,42 @@
+(1709) c209fo 事前登録：焼き込みの束 10（焼く旗は 0 本の予言）＋ mut_fk の制御文字 0x08・p4_cmp.py を p4z.py へ寄せる・古い注の直し（恒等・注とコメントだけ＋台本）
+署名：Claude Sonnet 5.5。基準＝492493292（m1707・合わせた木 a12834f60）。順序の逸脱を名乗る：作業木の編集は先に済んでいて、事前登録のコミットを先に切る（編集は事前登録の後の別コミットで入れる）。
+形：尾でも入口でもない。注・台本・記録だけの線＝ident・フルスイートは回さない（〈注とコメントだけ〉と名乗り、ビルドと ㉘ の束だけ）。
+
+[1] 恒等の線・世界の数の予言は 0。SimCore・Runner・App・Display は 0 行。浮動小数の順序が変わる箇所：無し。紙の台本で旧≠新の行を数える：コードの行を 1 つも変えない＝食い違い 0。
+    .cost は 0 秒。試験の数の差は 0（3692 本のまま・書き換えは注の字と試験の名の 8 本の改名だけ＝Assert・母集合・判定は変えない）。
+
+[2] 焼ける旗の棚卸し（flag_life.tsv・既定 1 の旗 28 本）＝焼く旗は 0 本と予言する。除外の理由を旗ごとに：
+  期限が 209 以下の 17 本（全て除外に当たる）
+    BuildingGoodBundle＝建物の財の束：未着手の設計の束と組（00 一覧の除外）
+    NoContactCollapseBlank＝ce の焼き込みと組（上書き 13・ce の線が焼く）
+    CedeRuleToLocal・RuleOrderByRegion・OpeningColonyDominanceFull＝支配の力と割譲の束（上書き 13・設計が続く）
+    RecipeEquipment＝App・Display が読む（App・Display は 0 行の線）
+    FactorySlots・SlotWear・BuildSeesVacancy＝工場の器の束（旗 0 の道の扱いが未決・入れない物）
+    FallAnchorCommonerMean＝上書き 13 の持ち物
+    CollapseEndsWar・UnificationWarOutlook・CollapseLoserFullWeary＝上書き 13（ce の焼き込みと組）
+    ReturnedDominanceFull＝植民地の輪（入れない物）
+    UnificationPeaceAnnex＝効きの読みの後（入れない物）
+    WarGateSkipsThreat・InvadeSparesAlly＝3 回の規則の途中（ma が同じ題で挙動の線を持つ＝Diplomacy.cs・p05 は ma の持ち物）
+  期限〈不明〉の 10 本（点けた波が git で辿れず期限を判定できない＝別に数だけ出す規則）
+    DesperationConsciousnessGate・PrivateAbsorptionBlend・ScarceMineralOnlySulfur・LandRouteEnabled・SecessionHoldCoercion・CultureDistanceFromEthnic・SecessionHoldSharedArmy・SecessionHoldProjection・FactoryBankruptcyEnabled・FleetContactPerGdp
+  期限 210：FactionMergeOnce（まだ）
+  合計 17＋10＋1＝28。除外に当たらない旗を見つけたら焼く（旗 0 を固定する番人は今の盤面へ移してから）＝見つからなければ 0 本。
+
+[3] 直す物（読み手の grep は 492493292・SimCore／Runner／App／Display／Tests／Tests.Ui／scripts／measurements／docs/機能の台帳.md）
+  項 1：measurements/m1699_20261208_mut_fk.txt の 2 行目の 0x08（制御文字）1 字を \b の 2 字へ・欠けたコミット名を 8be91b447（名簿の正規表現の直し）で埋める。確かめ＝git show <先端>:… | sed -n 2p | tr -cd '\010' | wc -c が 0（fm・fn が 2 度〈直した〉と報告して直っていない＝原因は直す側の記述の \\b が一段外れて 0x08 のまま書かれた）。同じ字が measurements/m1673_20261207_mut_fb.txt にもある＝この線の持ち物の外＝触れずに報告。
+  項 2：scripts/instruments/c208mr/p4_cmp.py＝m1707/p4z.py（ident_check.cmp_ins）を呼ぶ薄い口へ（引数の順は旧のまま〈基線 腕〉・根は台本の位置から）。読み手：measurements/m1704_20261208_prereg_mr.txt・measurements/m1707_20261208/prediction.txt の文だけ（実行する台本は無い・scripts と Tests の呼び手 0）。
+         自己確かめ：scripts/instruments/c209fo/p4_cmp_selfcheck.py（基準の生の小さな表 4 本を写して 3 腕＝A 同一・B 既知の揺れだけ・C 本物の違い 1 つ）。予言：A 当たり・B 当たり・C 外れ。生は measurements/m1709_20261208_mut_fo.txt。
+  項 3：古い注（Tests の注と試験の名だけ・コードの行は変えない）
+         (a) 〈旗 0 の欄の書きは残す・★(743) ①〉を含む 12 行（BillBlockedColumns・CearnTradeColumns・ClearingScope・FuelOperatingCost・TakeDustFloor・TradeClearing×4・Transit×3 の各 1 行）：RailCapacity の代入を fm（(1702)）が消した跡で、欄が無いのに〈残す〉と書いてある → 実際の形へ。
+         (b) RailByRegion の旗の名を残した注 3 本：ConservationTests:217・RailPairedBuyTests:8・TransportInstrumentTests:586。
+         (c) SummonByInterestShare を焼いた跡の試験の名 8 本の〈旗1の・旗1で〉→〈焼き込み後の・焼き込み後は〉（SummonByInterestShareTests 5 本・CrownPcInstrumentTests 3 本）と注 3 行。名の読み手＝この 2 ファイルと measurements の古い一覧・突然変異の台本だけ（scripts の生きた台本は 0＝c108mc・c122nr・c171vd の同じ字は別の試験の名）。
+         DormantIdentityTests.cs:213・:328 の RailByRegion を含む注は共有ファイルの注＝今回は触れず報告（名簿の許可表の行ではない）。
+  廃止の名簿：消す名は無い＝RetiredNameRosterTests は変えない。FlagLifeTableTests は変えない（旗を焼かない）。docs/機能の台帳.md の錨：コードの行を動かさない＝取り直し 0。
+  他の線との重なり：ma＝Diplomacy.cs・p05・Instruments・WarThemeTests ほか／fe＝Runner・Tests.Ui。fo の持ち物（Tests の上の注 5 ファイルの注の行・SummonByInterestShareTests・CrownPcInstrumentTests）は ma・fe と重ならない（ma の Tests は新規と WarThemeTests・ForcedPeaceBlankTests・WarExitFromCapacityTests・EventRecordTests・DormantIdentityTests・FlagLifeTableTests・WriterRatchetTests だけ）。
+
+[4] 試験と突然変異
+  足す試験：0 本（注・名・記録・台本だけ）。突然変異：項 1・項 3 は〈字の直し〉で機構が無い＝なし（理由＝世界も判定も変えない）。項 2 は自己確かめの B・C が突然変異の役（薄い口を壊せば A か B が外れ、比べを外せば C が当たりになる）。
+  ㉘ の束：FIXED28_CLASSES を注・名の直しの後に 1 回（SimCore の差分 0 行）。ソースを走査する番人の書き換え件数の予言（㉑）：0 件（走査の許可表・件数表の行は触れない）。
+  門：FlagLifeTableTests・RetiredNameRosterTests・pob_filter scan・台帳の門（c171zb/ledger_gate.py）が緑。
+
+[5] 宣言（腕 Z へそのまま）：--tests-delta 0・--cost-allow なし・--grown-ok なし・--added-tables なし。合流の腕 Z で素の 5 種・計器つき 10 種が m1707 と名乗り行を除いて全行一致なら〈判定: 恒等〉＝採る。自前の ident は回さない。

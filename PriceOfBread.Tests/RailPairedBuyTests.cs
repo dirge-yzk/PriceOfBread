@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1473) 線 c159pr 旗 RailPairedBuy（Transport.BuyToward の線路の枝で、線路の財と機関車を対で買う）の機構の試験。事前登録 measurements/m1473_20261130_prereg_pr.txt。
-/// 盤面は試験の中で置く：単独の仏（seed 1789・外交の凍結・1 四半期回した後）・RailByRegion 1・自国は機関車を未発見（G5 だけ発見済み）・世界の和は発見済み。
+/// 盤面は試験の中で置く：単独の仏（seed 1789・外交の凍結・1 四半期回した後）・州の線路の道（旗 RailByRegion は焼き込み済み）・自国は機関車を未発見（G5 だけ発見済み）・世界の和は発見済み。
 /// 国の全ての州の線路の財と機関車の在庫 0・線路 0・投資家の貯蓄 0。買い手の州 A（港でない・投資家と商人が別の POP・座標あり・産出あり）の線路の財と機関車の生産者の産出を 0
 /// （代金は A の商人へ＝A の投資家の貯蓄の減り＝払った額）・A の投資家の貯蓄 1e9・船の容量 1e18（船の枝は買わない）・燃料 0。本番の Transport.Step を通る。
 /// 期待は手で書いた式（x・値段・TransportCapPerUnit・地形の表）で作る（エンジンの BuyPaired・NationalSource を呼ばない）。

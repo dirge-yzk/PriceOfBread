@@ -34,7 +34,7 @@ public class ClearingScopeTests
         foreach (var n in sim.Nations)
         {
             n.World.Tariff = 0;
-            foreach (var rgT in n.World.Regions) rgT.RailTrack = 1e9; n.World.ShipCapacity = 1e9;   // (1097) 旗 RailByRegion＝1：鉄道は州の線路＝準備に州の線路の行を足した（旗 0 の欄の書きは残す・★(743) ①）
+            foreach (var rgT in n.World.Regions) rgT.RailTrack = 1e9; n.World.ShipCapacity = 1e9;   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
             foreach (var r in n.World.Regions) r.LastTradePotential = 0;   // ★(407) 旗 TransportShareByPotential の焼き込み（(406) フォーク）の後の環境の固定＝潜在量の和を 0 にして州の取り分を均等へ倒す（旧の旗 0 の代わり・Transport.RegionShare）
             foreach (var r in n.World.Regions) all.Add(r);
         }
