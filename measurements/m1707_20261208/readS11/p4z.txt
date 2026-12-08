@@ -1,0 +1,9 @@
+P4 の読み（ident の比べ方）：腕 E:/PoB_work/m1707s_work/out_m1707s_10_s11/ins・基準 E:/PoB_work/keep_1703/a11・根 D:/PoB_work/wt_m1707・BASE_COMMIT 4e312160f・宣言 grown=facfloor2_s
+[計器の表] 腕 E:/PoB_work/m1707s_work/out_m1707s_10_s11/ins  対  基準 E:/PoB_work/keep_1703/a11
+  基準 1060 本・腕 1060 本・バイト一致 1040 本
+  列が増えた表（--grown-ok の宣言）10 本：facfloor2_s11.tsv+3列・facfloor2_s12.tsv+3列・facfloor2_s13.tsv+3列・facfloor2_s14.tsv+3列・facfloor2_s15.tsv+3列・facfloor2_s16.tsv+3列
+  既知の揺れの列だけが違う表 10 本：clock_s:worldTotalPerMonth@kind=C×10
+  ○ 計器の表は恒等（バイト一致 1040・既知の揺れ 10・宣言された増減 10）
+  内訳：共通の表 1060 本＝バイト一致 1040＋既知の揺れ 10＋列が増えた 10＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 0＋宣言の無い違い 0＋その他 0（和 1060）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+まとめ：不一致 0・未了 0
+P4 当たり（宣言の外の違い 0）
