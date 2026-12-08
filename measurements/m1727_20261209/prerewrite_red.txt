@@ -1,0 +1,11 @@
+(1727) c216mg 書き換えの前の赤（旗の既定 1 のコミット faa0f3fef・書き換え前の試験・使い捨ての木 D:/PoB_work/c216mg_mut・生 D:/PoB_work/c216mg_work/mut/pre_rewrite.trx）
+回した 3 クラス 17 本：赤 8・緑 9。赤は事前登録 [6] の予言の 8 本と同じ（予言の外の赤 0）：
+  赤 PriceOfBread.Tests.FactionMergeOnceTests.T1_同じ組の合流は関係が続く間に年表へ1行だけ_旗0は毎四半期
+  赤 PriceOfBread.Tests.FactionMergeOnceTests.T3_距離の外_思想が違う_組が違う運動は合流しない
+  赤 PriceOfBread.Tests.FactionMergeOnceTests.T4_小さい側が消えてまた現れると1行だけ増える
+  赤 PriceOfBread.Tests.FactionMergeOnceTests.T2_足しは小さい側がその四半期に育った分かけるgainで_小さい側は毎四半期0
+  赤 PriceOfBread.Tests.FactionResidualTests.F1_合流は同じBlocの運動どうしだけ
+  赤 PriceOfBread.Tests.FactionMergeOnceTests.T5_大きさの順が入れ替わると逆向きの1行が増える
+  赤 PriceOfBread.Tests.FactionMergeOnceTests.T6_計器は旧の規則の行と新しい規則の行と書いた行を数える
+  赤 PriceOfBread.Tests.FactionFloorRegionTests.計器_facfloor2は同じ盤面で3つの足切りと強さの頭数を数える
+書き換えの後（6b0e9a1d6 の前の作業ツリー＝同じ内容）：FactionMergeAbsorb・FactionMergeOnce・FactionResidual・FactionFloorRegion・FlagLifeTable・段0 の 31 本が緑（D:/PoB_work/c216mg_work/t2.trx）。

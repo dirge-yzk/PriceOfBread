@@ -1,0 +1,82 @@
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\BilateralMarket.cs(1027,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\EconomyStep.cs(1443,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\Instruments.cs(2243,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Politics.cs(637,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\BilateralMarket.cs(1027,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\EconomyStep.cs(1443,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\Instruments.cs(2243,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\Politics.cs(637,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\wt_c216mg\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+== 種 1（668 四半期・旗 FactionMergeOnce=1・FactionMergeAbsorb=1）
+合流の行 0・組の数 0・同じ組の最大 0・2 回以上の組 0（割合 0.000）・くり返しの行 0
+道ごとの行（全部／そのうち同じ組の 2 回目以降）：
+継ぎ足し（四半期の終わりに結束 0 の勢力×四半期＝吸われた側の移し・蜂起を含む）0・行なしの 0 0・蜂起の 0 の後に吸われて行が止まった（推）0・同じ勢力が続けて 0 の最長 0 四半期
+勢力×四半期 124477・結束 1.0 ちょうど（Clamp01 に当たった）0・結束 0.8 以上 10349・最大の結束 0.9999325696599933
+反転の間隔（逆向きの前の行から）：
+作り直しの間隔（同じ組の前の行から）：
+10 年ごとの行：
+== 種 1805（668 四半期・旗 FactionMergeOnce=1・FactionMergeAbsorb=1）
+合流の行 0・組の数 0・同じ組の最大 0・2 回以上の組 0（割合 0.000）・くり返しの行 0
+道ごとの行（全部／そのうち同じ組の 2 回目以降）：
+継ぎ足し（四半期の終わりに結束 0 の勢力×四半期＝吸われた側の移し・蜂起を含む）2・行なしの 0 2・蜂起の 0 の後に吸われて行が止まった（推）0・同じ勢力が続けて 0 の最長 1 四半期
+勢力×四半期 146879・結束 1.0 ちょうど（Clamp01 に当たった）0・結束 0.8 以上 13047・最大の結束 0.9998629845755898
+反転の間隔（逆向きの前の行から）：
+作り直しの間隔（同じ組の前の行から）：
+10 年ごとの行：
+== 種 1（668 四半期・旗 FactionMergeOnce=1・FactionMergeAbsorb=0）
+合流の行 12235・組の数 1362・同じ組の最大 74・2 回以上の組 1060（割合 0.778）・くり返しの行 10873
+  上位の組 内陸ベンガルの自由主義の大衆運動 → 中核ベンガルの自由主義の大衆運動 74
+  上位の組 リヴォルノの共和主義の大衆運動 → フィレンツェの共和主義の大衆運動 69
+  上位の組 セントポールの自由主義の大衆運動 → 西部の自由主義の大衆運動 68
+道ごとの行（全部／そのうち同じ組の 2 回目以降）：
+  0_初めて（新しい勢力）	269	0
+  0_初めて（続く勢力）	235	0
+  a_消えて作り直し	5546	5288
+  b_持ち直し（前の四半期に吸われていない）	1103	873
+  c_大小の反転	3377	3163
+  c_大小の反転_差5%未満	382	353
+  c_大小の反転_小が古い大きさ	802	725
+  c_大小の反転_小が古い大きさ_差5%未満	87	75
+  c_大小の反転_小が古い大きさ_大が古い大きさ	222	199
+  c_大小の反転_小が古い大きさ_大が古い大きさ_差5%未満	14	13
+  c_大小の反転_大が古い大きさ	194	180
+  c_大小の反転_大が古い大きさ_差5%未満	4	4
+継ぎ足し（四半期の終わりに結束 0 の勢力×四半期＝吸われた側の移し・蜂起を含む）34767・行なしの 0 22532・蜂起の 0 の後に吸われて行が止まった（推）0・同じ勢力が続けて 0 の最長 118 四半期
+勢力×四半期 172936・結束 1.0 ちょうど（Clamp01 に当たった）4910・結束 0.8 以上 13916・最大の結束 1
+反転の間隔（逆向きの前の行から）：>20:1080 1:1453 2:628 3-4:703 5-8:627 9-20:591
+作り直しの間隔（同じ組の前の行から）：>20:1149 2:706 3-4:1177 5-8:1199 9-20:1057
+10 年ごとの行：1780:190 1790:626 1800:1146 1810:933 1820:742 1830:743 1840:525 1850:626 1860:681 1870:593 1880:787 1890:719 1900:712 1910:690 1920:761 1930:858 1940:903
+== 種 1805（668 四半期・旗 FactionMergeOnce=1・FactionMergeAbsorb=0）
+合流の行 13574・組の数 1600・同じ組の最大 92・2 回以上の組 1215（割合 0.759）・くり返しの行 11974
+  上位の組 バローの共和主義の大衆運動 → フォートユーコンの共和主義の大衆運動 92
+  上位の組 南京の自由主義の大衆運動 → 上海の自由主義の大衆運動 76
+  上位の組 内陸ベンガルの自由主義の大衆運動 → 中核ベンガルの自由主義の大衆運動 75
+道ごとの行（全部／そのうち同じ組の 2 回目以降）：
+  0_初めて（新しい勢力）	336	0
+  0_初めて（続く勢力）	265	0
+  a_消えて作り直し	6120	5799
+  b_持ち直し（前の四半期に吸われていない）	1131	879
+  c_大小の反転	3747	3522
+  c_大小の反転_差5%未満	388	351
+  c_大小の反転_小が古い大きさ	989	881
+  c_大小の反転_小が古い大きさ_差5%未満	127	110
+  c_大小の反転_小が古い大きさ_大が古い大きさ	212	193
+  c_大小の反転_小が古い大きさ_大が古い大きさ_差5%未満	16	11
+  c_大小の反転_大が古い大きさ	233	218
+  c_大小の反転_大が古い大きさ_差5%未満	10	10
+継ぎ足し（四半期の終わりに結束 0 の勢力×四半期＝吸われた側の移し・蜂起を含む）36776・行なしの 0 23202・蜂起の 0 の後に吸われて行が止まった（推）0・同じ勢力が続けて 0 の最長 155 四半期
+勢力×四半期 192033・結束 1.0 ちょうど（Clamp01 に当たった）5196・結束 0.8 以上 14404・最大の結束 1
+反転の間隔（逆向きの前の行から）：>20:1212 1:1635 2:800 3-4:798 5-8:610 9-20:667
+作り直しの間隔（同じ組の前の行から）：>20:1301 2:730 3-4:1258 5-8:1299 9-20:1211
+10 年ごとの行：1780:219 1790:594 1800:1373 1810:1081 1820:861 1830:870 1840:716 1850:658 1860:623 1870:632 1880:652 1890:779 1900:870 1910:825 1920:929 1930:950 1940:942
