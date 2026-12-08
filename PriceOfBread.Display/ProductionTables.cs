@@ -135,7 +135,7 @@ public sealed class ProductionStats
 /// <summary>財の表の 1 行（盤の節点も同じ値から作る）。<paramref name="InpFill"/>＝原料の充足率（産出が無い月は測っていない＝NaN）。<paramref name="SurplusRate"/>＝(国内生産 − 国内消費) ÷ 国内生産（生産が実用ゼロは NaN）。</summary>
 public sealed record GoodLine(int Good, string Name, bool IsFactory, bool None, bool Blocked, bool HasProducer, bool Inactive,
                               double Prod, double Sold, double Exp, double Imp, double Util, double InpFill, double SurplusRate,
-                              int State, int Private, int Pending, int Planned);
+                              int State, int Private, int Pending, int Planned, ProductionFlow.SeatLine Seats = default);
 
 /// <summary>労働の表の 1 行（労働の財ごと）。<paramref name="Floor"/>＝最低賃金法の床（法が無い・効かない財は NaN）／<paramref name="BoundShare"/>＝能力のうち値段が床の近く以下の割合（床が立たなければ NaN）。</summary>
 public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare);
@@ -162,6 +162,7 @@ public static class ProductionTables
     public static IReadOnlyList<GoodLine> AllLines(MultiNationSim sim, World w, ProductionStats st, bool[] unavail)
     {
         var result = new List<GoodLine>();
+        var seatsBy = ProductionFlow.SeatsByGood(w);
         double q = st.QtyEps;
         foreach (var d in Catalog.Goods)
         {
@@ -176,7 +177,7 @@ public static class ProductionTables
             double inpFill = st.Outp[gi] > q ? Math.Clamp(st.InpFillW[gi] / st.Outp[gi], 0, 1) : double.NaN;
             result.Add(new GoodLine(gi, d.Name, isFactory, none, blocked, st.HasProducer[gi], inactive,
                 st.Prod[gi], st.Sold[gi], st.Exp[gi], st.Imp[gi], util, inpFill, SurplusRate(st.Prod[gi], st.Sold[gi], q),
-                stU, pvU, pendU, planU));
+                stU, pvU, pendU, planU, gi < seatsBy.Length ? seatsBy[gi] : default));
         }
         return result;
     }
@@ -221,6 +222,7 @@ public static class ProductionTables
         Col.Number<GoodLine>("mat", "材料", Unit.Share, l => NanIf(!l.IsFactory, l.InpFill)),
         Col.Number<GoodLine>("state", "国営", Unit.Count, l => l.State),
         Col.Number<GoodLine>("private", "民営", Unit.Count, l => l.Private),
+        Col.Bar<GoodLine>("seats", "工場の定員", l => ProductionFlow.SeatBar(l.Seats)),   // 財ごとの工場の席の埋まり＝労働者・機械・空き（作者の指示 2026-12-09）。席の無い財は空の棒
     ], l => l.IsFactory ? "工場生産" : "採取");
 
     // ================= 労働の表 =================

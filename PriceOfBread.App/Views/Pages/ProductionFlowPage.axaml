@@ -9,12 +9,9 @@
          材料と加工先の行を押すと、その財へ移る（押し直しで外さない）。行は本体の目録（SimCore/Display/ProductionFlow）が作る。 -->
     <Grid Margin="6" ColumnDefinitions="560,8,*">
 
-        <Grid Grid.Column="0" RowDefinitions="Auto,*">
-            <!-- 工場の席：自国の工場全体（作者の指示 2026-12-06） -->
-            <ctl:Section Grid.Row="0" Key="flowseats" Title="労働力" Scrolls="False" Margin="0,0,0,8" IsVisible="{Binding ProdHasSeatsAll}">
-                <ctl:SeatBars Line="{Binding ProdSeatsAll}" Margin="0,2,0,2"/>
-            </ctl:Section>
-            <ctl:Section x:Name="GoodsSection" Grid.Row="1" Key="flowgoods" Title="財の表" Scrolls="False" VerticalAlignment="Stretch">
+        <Grid Grid.Column="0">
+            <!-- 工場全体の定員の棒は、生産のページの上の行（ProductionHost）へ移した（作者の指示 2026-12-09） -->
+            <ctl:Section x:Name="GoodsSection" Key="flowgoods" Title="財の表" Scrolls="False" VerticalAlignment="Stretch">
                 <ctl:TableView x:Name="GoodsTable" Snapshot="{Binding ProdGoodTable}" SelectedKey="{Binding ProdSelectedKey}" InnerScroll="True" FillWidth="True"/>
             </ctl:Section>
         </Grid>

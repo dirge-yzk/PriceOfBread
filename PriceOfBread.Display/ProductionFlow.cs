@@ -126,20 +126,34 @@ public static class ProductionFlow
     /// ＝Eligible・席が正・倒産していない・門が開いた工場。席を置いていない州（旗 0・置きの前）は数えない。</summary>
     public static SeatLine Seats(World w, int good)
     {
-        double seats = 0, workers = 0;
+        var by = SeatsByGood(w);
+        if (good >= 0) return good < by.Length ? by[good] : default;
+        double seats = 0, workers = 0, machines = 0;
+        foreach (var l in by) { seats += l.Seats; workers += l.Workers; machines += l.Machines; }
+        return new SeatLine(seats, workers, machines);
+    }
+
+    /// <summary>財ごとの工場の席（添字＝財の番号）。財の表の「工場の定員」の列と <see cref="Seats"/> が読む 1 本（作者の指示 2026-12-09「工場の席は財ごとに表示」）。</summary>
+    public static SeatLine[] SeatsByGood(World w)
+    {
+        int n = Catalog.Goods.Length;
+        var seats = new double[n];
+        var workers = new double[n];
         var c = w.Coef;
         foreach (var r in w.Regions)
         {
             if (!FactoryEquipment.SlotsActive(c, r)) continue;
             foreach (var s in r.Producers)
             {
-                if ((good >= 0 && s.GoodId != good) || !FactoryEquipment.Eligible(s)) continue;
+                if (s.GoodId < 0 || s.GoodId >= n || !FactoryEquipment.Eligible(s)) continue;
                 double sc = s.Scale;
                 if (!(sc > 0) || s.Bankrupt || !(Discovery.Gate(r, s) > 0)) continue;
-                seats += sc; workers += FactoryEquipment.InjectedHeads(s);
+                seats[s.GoodId] += sc; workers[s.GoodId] += FactoryEquipment.InjectedHeads(s);
             }
         }
-        return new SeatLine(seats, workers, 0);
+        var o = new SeatLine[n];
+        for (int g = 0; g < n; g++) o[g] = new SeatLine(seats[g], workers[g], 0);
+        return o;
     }
 
     /// <summary>席の棒＝労働者（赤＝手工業の側）・機械（青＝工業化の側）・空き（灰）。満ちれば席いっぱい。</summary>

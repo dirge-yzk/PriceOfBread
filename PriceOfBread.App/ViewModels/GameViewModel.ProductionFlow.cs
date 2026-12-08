@@ -66,10 +66,10 @@ public partial class GameViewModel
     /// <summary>財の表の 1 周（RefreshProduction が作る）＝材料と加工先の行がその財の値を引く。</summary>
     private System.Collections.Generic.IReadOnlyList<GoodLine>? _sAllLines;
 
-    /// <summary>流れの形の右側を作り直す（流れの形が見えている時だけ）。</summary>
+    /// <summary>流れの形の右側を作り直す。用途（加工先）の表は盤の形の「選んだ財」も読む（2026-12-09）＝形に依らず作る。</summary>
     public void RefreshProdFlow()
     {
-        if (!ProdFlowMode || _sAllLines is not { } all) return;
+        if (_sAllLines is not { } all) return;
         int gi = _prodSelGood;
         OnPropertyChanged(nameof(ProdSelectedGood));
         var line = gi >= 0 ? all.FirstOrDefault(l => l.Good == gi) : null;

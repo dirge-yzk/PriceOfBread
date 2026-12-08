@@ -189,10 +189,6 @@ public partial class GameViewModel
         return "素材";
     }
 
-    /// <summary>用途の先頭行のラベル（作者フィードバック2026-08-10 項目6）＝popが**そのまま消費する分**のカテゴリ名。
-    /// 主食だけ「食料」と呼ぶ（用途としては「食べる」＝凡例の語 主食 は財の分類名で、用途の名前ではない）。</summary>
-    private static string UseTierName(GoodTier t) => t == GoodTier.Staple ? "食料" : TierName(t);
-
     /// <summary>★2026-08-02：UIスレッドを塞いでいる場所を**実行時に計測**する（作者報告「生産タブがフリーズし
     /// あらゆる操作を受け付けない」）。静的読解では特定できず（4レンズの監査で6件すべて反証）、crash.log にも例外が無いため、
     /// 「どこで何ミリ秒使ったか」を残すのが最短。⚠閾値超えのときだけ書く＝平常時はログを汚さない。</summary>
@@ -824,49 +820,6 @@ public partial class GameViewModel
         var parts = ProductionDiag.ExplainPrice(_player, cap0, gi);
         bool legalMonopoly = (gi == Catalog.SaltId || gi == Catalog.TeaId) && parts.MonopolyRent > 1e-9;
 
-        // 用途（使い道・2026-07-19）：この財を材料に使う財ごとの今月の実消費量（産出×投入係数・全国合算）。
-        // レシピ上の消費先は今月0でも一覧に出す（何に使えるかの地図）。行クリックでその財を選択。
-        var useAmt = new Dictionary<int, double>();
-        if (_pLayout.TryGetValue(gi, out var selNode))
-            foreach (var outId in selNode.Out) useAmt[outId] = 0;
-        foreach (var rg in _player.Regions)
-        {
-            foreach (var p in rg.Producers)
-            {
-                if (p.Bankrupt || p.GoodId == gi) continue;
-                foreach (var inp in p.Inputs)
-                    if (inp.GoodId == gi) useAmt[p.GoodId] = useAmt.GetValueOrDefault(p.GoodId) + p.Output * inp.QtyPerOutput;
-            }
-        }
-        // 役務の消費先（教育が紙を使う等）も一覧には出すが、グラフに無い＝クリック不可（レビュー2026-07-19：選択すると詳細消滅・全ノード減光の実バグ）
-        var uses = useAmt.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key)
-            .Select(kv => new ProdUseRow
-            {
-                GoodId = kv.Key,
-                Name = Catalog.Goods[kv.Key].Name,
-                Amount = $"{Fmt.Qty(kv.Value)}/月",   // 消費量＝数量（k統一・項目4）
-                Used = kv.Value > QtyEps,
-                CanSelect = _pLayout.ContainsKey(kv.Key),
-                SelectCmd = SelectUseGoodCommand,
-            })
-            .ToList();
-        // ★一覧の**先頭**＝popがそのまま消費する分（作者フィードバック2026-08-10 項目6）。
-        //   旧は下流の財（加工先）しか出ておらず、パンや茶のような「そのまま食べる/飲む」財は用途が空に見えた。
-        //   量の出所は <see cref="ProductionDiag.ExplainPopConsumption"/>＝EconomyStep が渡した瞬間に記帳した
-        //   Market.PopBought を足すだけ（UIで式を作らない）。
-        //   ⚠**階級ごとの好みは存在しない**＝1人あたりの必要量は全階級共通（違うのは予算だけ）。だから
-        //     「奢侈品（上流階級）」のような好みの表記は書かない＝書けるのは**実際に誰が買ったか**（ホバーの階級別シェア）だけ。
-        var popUse = ProductionDiag.ExplainPopConsumption(_player, gi);
-        if (d.BaseNeed > 0 || popUse.Recorded)   // BaseNeed>0＝popが買う財（財の静的属性＝月ごとに行が出入りしない）。Recorded＝係数で需要が立った財（住居）
-            uses.Insert(0, new ProdUseRow
-            {
-                GoodId = -1,
-                Name = UseTierName(d.Tier),   // 用途としての呼び名（主食＝食料）
-                Amount = $"{Fmt.Qty(popUse.Total)}/月",
-                Used = popUse.Total > QtyEps,
-                CanSelect = false,             // popは財ではない＝飛び先が無い
-                Tip = BuyerShareTip(popUse),
-            });
 
         // 「不足 —」の行は廃止（作者フィードバック2026-08-10 項目4）＝どの材が足りないかは
         // 生産コスト欄の各行の「供給:n%」（材別の配給率）が既に1行ずつ言っている＝集計した名前の羅列は重複。
@@ -922,7 +875,6 @@ public partial class GameViewModel
                                : $"国内消費：{Fmt.Qty(sold[gi])}　移出量：{Fmt.Qty(exp[gi])}　廃棄率：{(double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate))}",
             // 「製品1あたり: …」「月ごとの消費: …」の2行は廃止（作者フィードバック2026-08-10 項目4）＝
             // レシピの必要量は生産コスト欄の各行「材名(×数量)」が、今月の実消費は同じ行の金額が既に持っている。
-            HasUses = uses.Count > 0,
             CanSubsidize = subOk,
             SubsidyTip = subTip,
         };
@@ -937,7 +889,6 @@ public partial class GameViewModel
         // 左段＝生産にかかるコストの羅列（エンジンの限界費用 mc の内訳）。合計は mc と一致する（番人テスト）。
         BuildCostRows(ProductionDiag.ExplainCostByRecipe(_player, cap0, gi), detail);
         foreach (var r in rows) detail.Regions.Add(r);
-        foreach (var u in uses) detail.Uses.Add(u);
         return detail;
     }
 
@@ -965,9 +916,6 @@ public partial class GameViewModel
         }
         return string.Join("＋", names);
     }
-
-    /// <summary>用途行のクリック＝その財をグラフ上で選択（詳細パネルも切替）。</summary>
-    [RelayCommand] private void SelectUseGood(int gid) => SelectProdGood(gid);
 
     // 価格の分解（#128・2026-07-25／★2026-08-10に「積み上げて最後に大きく合計」へ改装＝作者仕様 項目8）。
     //
@@ -1185,27 +1133,6 @@ public partial class GameViewModel
                 worldExp > QtyEps && topExpV > QtyEps ? $"最大の輸出国 {topExp} {Fmt.Share(topExpV / worldExp)}" : "");
     }
 
-    /// <summary>誰がこの財を買ったか（作者フィードバック2026-08-10 項目6）＝用途の先頭行のツールチップ。
-    /// 階級名は<see cref="Pop.ClassName"/>（エンジンが持つ実名）をそのまま使う＝UI に階級の一覧を書き写さない。
-    /// ★これは**好みではなく結果**＝1人あたりの必要量は全階級共通で、違うのは買える予算だけ。
-    /// 量が0の月はツールチップを出さない（データが無いものに枠だけ作らない）。</summary>
-    private string? BuyerShareTip(ProductionDiag.PopUseParts u)
-    {
-        if (!(u.Total > QtyEps)) return null;   // 事実上0の消費に階級別シェアを作らない（幻の生産2026-08-10）
-        var classNames = new Dictionary<int, string>();
-        foreach (var rg in _player.Regions)
-        {
-            foreach (var p in rg.Pops)
-                if (p.ClassName.Length > 0 && !classNames.ContainsKey(p.ClassId)) classNames[p.ClassId] = p.ClassName;
-        }
-        var sb = new System.Text.StringBuilder();
-        foreach (var (ci, amt) in Enumerable.Range(0, u.ByClass.Length).Select(i => (i, u.ByClass[i]))
-                                            .Where(t => t.Item2 > 1e-9).OrderByDescending(t => t.Item2).ThenBy(t => t.i))
-            sb.Append(sb.Length > 0 ? "\n" : "")
-              .Append($"{(classNames.TryGetValue(ci, out var nm) ? nm : ci.ToString())} {Fmt.Share(amt / u.Total)}　{Fmt.Qty(amt)}");
-        return sb.Length > 0 ? sb.ToString() : null;
-    }
-
     /// <summary>州別の国営工場カウンターの増減（作者裁定2026-08-10）。州は**実体**で受け、押した瞬間に添字を引き直す
     /// ＝据え置き同期で使い回された行が別の州を操作するのを防ぐ。
     /// ★目標は必ず動く（意志は記録される）が、実現は既存のゲート（国庫の日次工賃・建材の採算・技術・買い手の資金と不満）が決める。
@@ -1358,8 +1285,6 @@ public sealed partial class ProdDetail : ObservableObject
     partial void OnNatLine2Changed(string value) => OnPropertyChanged(nameof(NatSegs2));
     [ObservableProperty] private bool _legalMonopoly;   // 塩/茶の法的独占＝バッジ表示（独占機構が有効な時のみ）
     public ObservableCollection<ProdRegionRow> Regions { get; } = new();
-    public ObservableCollection<ProdUseRow> Uses { get; } = new();   // 用途（この財の消費先・2026-07-19）
-    [ObservableProperty] private bool _hasUses;
     [ObservableProperty] private double _subsidyRate;
     // ★国営100%の生産者は補助金の対象外（作者裁定2026-08-10）＝ボタンを無効化し、理由（World.CanSubsidize の文字列）を
     //   ツールチップで読ませる＝払い下げ（CanSellFactory）と同じ理由連鎖の作法。押せる時は効く持分（民営持分）をデータで出す。
@@ -1416,8 +1341,6 @@ public sealed partial class ProdDetail : ObservableObject
         GameViewModel.SyncRows(PriceStack, s.PriceStack, r => r.Label, (t, o) => t.CopyFrom(o), reorder: false);
         GameViewModel.SyncRows(CostRows, s.CostRows, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
         GameViewModel.SyncRows(Regions, s.Regions, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
-        GameViewModel.SyncRows(Uses, s.Uses, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
-        HasUses = s.HasUses;
     }
 }
 
@@ -1508,21 +1431,3 @@ public sealed partial class ProdRegionRow : ObservableObject
     }
 }
 
-// 用途（使い道）の1行：消費先の財と今月の実消費量。クリックでその財を選択（グラフ・詳細パネルが切替）。
-// 役務の消費先（教育・行政等）はグラフに無い＝CanSelect=false（クリック不可・レビュー2026-07-19）。
-public sealed partial class ProdUseRow : ObservableObject
-{
-    public int GoodId { get; init; }
-    public string Name { get; init; } = "";   // キー（財名＝一意。popの直接消費の行はカテゴリ名＝食料/日用品/奢侈品…）
-    [ObservableProperty] private string _amount = "";
-    // 誰が買ったか（項目6・2026-08-10）＝階級別シェアのツールチップ。下流の財の行は null（データが無い行に枠を作らない）。
-    // ⚠クリックできない行（popの直接消費）は Button が無効＝ツールチップを出せないので、XAML では**透明Borderで包む**（画面の作法）。
-    [ObservableProperty] private string? _tip;
-    // ★2026-08-02（作者指摘「用途の灰色が使っているのか使っていないのかよくわからない」）：
-    //   旧実装の灰色は IsEnabled=false（＝役務でグラフに無いからクリックできない）に対する Fluent の既定表示で、
-    //   使用/未使用とは無関係だった。灰色は直感どおり「今月の消費が無い」を意味させ、クリック可否は色で語らせない。
-    [ObservableProperty] private bool _used;
-    public bool CanSelect { get; init; } = true;
-    public IRelayCommand? SelectCmd { get; init; }
-    public void CopyFrom(ProdUseRow s) { Amount = s.Amount; Used = s.Used; Tip = s.Tip; }
-}

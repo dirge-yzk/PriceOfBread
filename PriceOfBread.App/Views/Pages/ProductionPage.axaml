@@ -355,33 +355,9 @@
                         <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ProdDetail.IsOpium}" Margin="0,4,0,0">
                             <TextBlock Text="{Binding OpiumLine}" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <!-- 用途（2026-07-19）：この財の消費先と今月の実消費量。行クリックでその財へ移動。
-                             ★先頭は**そのまま消費される分**（作者フィードバック2026-08-10 項目6）＝popが直接買った量。
-                               名前はその財のカテゴリ（食料／日用品／奢侈品…）、ホバーで**実際に誰が買ったか**（階級別シェア）。
-                               クリックできない行（飛び先が無い）なのでボタンは無効＝ツールチップは透明Borderに載せる（画面の作法）。 -->
-                        <TextBlock Text="用途" Classes="section" Margin="0,8,0,0" IsVisible="{Binding ProdDetail.HasUses}"/>
-                        <!-- 2 列に並べる（作者指示 2026-11-23「用途が多いものはスクロールが出る」）＝行の数が半分 -->
-                        <ItemsControl ItemsSource="{Binding ProdDetail.Uses}" IsVisible="{Binding ProdDetail.HasUses}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ProdUseRow">
-                                    <!-- 役務の消費先（教育・行政等）＝グラフに無い＝クリック不可（IsEnabled=false・レビュー2026-07-19） -->
-                                    <Border Background="Transparent" Margin="0,0,12,0">
-                                        <Button Classes="row" Command="{Binding SelectCmd}" CommandParameter="{Binding GoodId}" IsEnabled="{Binding CanSelect}">
-                                            <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
-                                                    <Image Source="{Binding GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="20" Height="20" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Classes="use" Classes.unused="{Binding !Used}"/>
-                                                </StackPanel>
-                                                <TextBlock Grid.Column="1" Text="{Binding Amount}" FontSize="{StaticResource FontSmall}" Classes="useamt" Classes.unused="{Binding !Used}"/>
-                                            </Grid>
-                                        </Button>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <!-- 用途：財の流れの形の「加工先」と同じ表（作者の指示 2026-12-09「供給の網側でも、用途は材の流れと同じ表示に」）。先頭は国民がそのまま買う分。行を押すとその財へ移る（国民の行は移らない）。 -->
+                        <TextBlock Text="用途" Classes="section" Margin="0,8,0,0" IsVisible="{Binding ProdFlowHasUses}"/>
+                        <ctl:TableView x:Name="UsesTable" Snapshot="{Binding ProdFlowUses}" FillWidth="True" IsVisible="{Binding ProdFlowHasUses}"/>
                 </StackPanel>
             </ctl:Section.Body>
         </ctl:Section>
@@ -466,19 +442,7 @@
             </ctl:Section.Body>
         </ctl:Section>
 
-        <!-- 工場の席：自国の工場全体の席に対する労働者・機械・空き（作者の指示 2026-12-06）。 -->
-        <ctl:Section x:Name="SeatsSection" Key="seats" Title="労働力" FitContent="True" IsVisible="{Binding ProdHasSeatsAll}">
-            <ctl:Section.Body>
-                <ctl:SeatBars Line="{Binding ProdSeatsAll}" Margin="0,2,0,2"/>
-            </ctl:Section.Body>
-        </ctl:Section>
-
-        <!-- 労働の表：労働者・農家・高度人材の需要−供給（作者の指示 2026-11-29）。 -->
-        <ctl:Section x:Name="LaborSection" Key="labor" Title="労働">
-            <ctl:Section.Body>
-                <ctl:TableView x:Name="LaborTable" Snapshot="{Binding ProdLaborTable}" InnerScroll="True"/>
-            </ctl:Section.Body>
-        </ctl:Section>
+        <!-- 工場全体の定員の棒と労働の表は、生産のページの上の行（ProductionHost）へ移した（作者の指示 2026-12-09）。 -->
 
     </ctl:PageGrid>
     <ctl:PageGrid x:Name="SideGrid" Grid.Column="1" Margin="8,0,0,0" IsVisible="False"/>

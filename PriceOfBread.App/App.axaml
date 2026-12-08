@@ -544,13 +544,6 @@
         <Style Selector="CheckBox:disabled">
             <Setter Property="Opacity" Value="0.4"/>
         </Style>
-        <!-- 用途行（2026-08-02・作者指摘「用途の灰色が使っているのか使っていないのかよくわからない」）：
-             灰色＝今月の消費が無い。役務でクリックできない行を Fluent の無効表示で灰色にするのを止め、
-             色の意味を「使っている／使っていない」の1本に絞る（クリック可否は押せば分かる） -->
-        <Style Selector="TextBlock.use"><Setter Property="Foreground" Value="{StaticResource InkBrush}"/></Style>
-        <Style Selector="TextBlock.useamt"><Setter Property="Foreground" Value="{StaticResource GrayBrush}"/></Style>
-        <Style Selector="TextBlock.use.unused"><Setter Property="Foreground" Value="{StaticResource Gray70Brush}"/></Style>
-        <Style Selector="TextBlock.useamt.unused"><Setter Property="Foreground" Value="{StaticResource Gray70Brush}"/></Style>
         <!-- TextBlock.supply / .alert は削除（2026-08-10）＝集計値「材料供給:n%」の行そのものを廃止し、
              材別の供給率を生産コスト欄の各行（ProdCostRow.Fill / FillBrush＝色はVM側）へ移したため参照0件。 -->
         <!-- 役務の消費先はクリックできない（グラフに無い）が、Fluent の無効表示（減光＋灰色の帯）が

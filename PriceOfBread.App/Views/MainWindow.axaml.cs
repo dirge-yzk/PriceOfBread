@@ -522,8 +522,8 @@ public partial class MainWindow : Window
             Capture(dir, $"{k++:D2}_生産タブ_主食を選択.png");
             // ⚠ツールチップは別ウィンドウのポップアップ＝この RenderTargetBitmap には写らない（緊張モーダルと同じ）。
             //   「誰が買ったか」（階級別シェア）は**中身をログへ落として**無人で追う。
-            if (gvm.ProdDetail is { } pd && pd.Uses.Count > 0)
-                BootLog.Write($"uishot: 用途の先頭={pd.Uses[0].Name} {pd.Uses[0].Amount}/買い手=\n{pd.Uses[0].Tip}");
+            if (gvm.ProdFlowUses.Rows.Count > 0)
+                BootLog.Write($"uishot: 用途の先頭={string.Join(" ", gvm.ProdFlowUses.Rows[0].Cells.Select(c => c.Text))}");
             // 盤の右下（2026-08-10 項目1）＝国有化と巨大建造物は**キャンバスの中**に移した＝初期位置（左上）では写らず、
             // 右下まで送ると現れる。この2枚が「スクロールに追従しない」ことの無人での証拠になる。
             var ps = this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll");
