@@ -166,3 +166,10 @@
  ・突然変異 μ7（初回の集合を見ない＝medAllyFirst を medAllyOld と同じに数える）＝T8 が赤の予言。
  ・腕 Z に渡す宣言は --grown-ok dipcool_s --tests-delta +8（[10] を置き直す・dipcool_s の末は 4 列）。
  ・計算量の割り当ては変えない（計器だけ・Instruments.On の時だけ）。
+
+[15] 追記（後半の担当・フルスイート 1 回目の赤 2 本の後・直す前）。フルスイート 1 回目：木 d0f865b34・list-tests 3,450＋Tests.Ui 250＝3,700（予言 3,700 と一致）・FullLength 7・失敗 2。
+ (a) OnDoubleReadScanTests（ソースを走査する番人・〈新しい二重読み Diplomacy.cs::ExecuteMediation#0 読み2〉）：計器の門 Instruments.On を 1 つの関数で 2 回読んだ（:2118 の計器の呼びと :2119 の WarTag）。
+     [7] の ㉘ の点検でこの番人を見落とした（束の外の走査の番人）。表に足さず、ソースを直す：:2118 の行頭で `bool ins = Instruments.On;` を 1 回読み、:2118 と :2119 の両方で ins を使う（Formations.cs:406 と同じ作法・行の数は変えない）。
+     旗 0 の道の宣戦と計器の札は同じ（On を読む時点が同じ四半期の同じ枝の中）。SimCore が変わる＝フルスイートを回し直す（⑤′）。
+ (b) InvadeSparesAllyTests.A7（〈warentry_s1.tsv が無い〉）：区分＝試験のバグ（この線の新しい試験 MediationSparesAllyTests の DipcoolSums が表の選び SelectTables("dipcool_s") を finally で戻さず、同じ集まり〈Instruments〉の後の試験が dipcool_s だけを書いた）。
+     旧の盤面に番人を固定する形に当たらない理由：直すのはこの線の試験の後始末だけ（他の試験と同じ `Configure(null, null); SelectTables(null)` を finally に足す）＝A7 の Assert・閾値・盤面には触れない。SimCore には触れない。
