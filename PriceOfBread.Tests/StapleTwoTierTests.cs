@@ -1,0 +1,257 @@
+using PriceOfBread.SimCore;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(1714) c211f2 食の 2 段の段 1（旗 StapleTwoTier）の機構の試験 T1〜T7。事前登録 measurements/m1714_20261208_prereg_f2.txt。
+/// 盤面は英国の開幕の首都の州（単一の州）に、主食 5 財の値・在庫・POP の貯蓄を置いた 1 か月（EconomyStep.Run）。商人の取り分と専売を 0 にした＝買い値は m.Price。
+/// 期待はエンジンの関数を呼ばず、試験の側に書き下した手の算術（主食 5 財の必要量 0.55・0.20・0.25・0.06・0.04〔goods.json〕と試験が置いた値）。
+/// 判定するのは自給率 0・投資家でない・生産者の持ち主でない POP（予算が主食の前に他へ引かれない）。計器の静的な旗を触る試験があるので Instruments 収集で直列に回す。</summary>
+[Collection("Instruments")]
+public class StapleTwoTierTests
+{
+    readonly ITestOutputHelper _out;
+    public StapleTwoTierTests(ITestOutputHelper o) => _out = o;
+
+    static readonly int[] Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
+    static readonly double[] E = [0.55, 0.20, 0.25, 0.06, 0.04];   // goods.json の主食 5 財の基礎の必要量（literal）
+    static readonly double[] Px = [2.0, 1.5, 0.5, 0.6, 0.7];        // 試験が置く値（パンが最も高く野菜が最も安い）
+    const double NeedSum = 1.10;
+
+    static bool Judged(Region r, int i)
+    {
+        var p = r.Pops[i];
+        if (!(p.Size > 1e-6) || p.SubsistenceBasis > 0 || i == r.InvestorPopIndex) return false;
+        foreach (var s in r.Producers) if (s.OwnerPopIndex == i) return false;
+        return true;
+    }
+
+    /// <summary>手の算術：自給率 0 の POP の 1 人あたりの好む食の費用・安い食の費用（avail＝在庫のある財）。</summary>
+    static (double CPref, double CMin, double PMin) Costs(bool[] avail)
+    {
+        double cPref = 0, pMin = double.PositiveInfinity;
+        for (int i = 0; i < 5; i++) { cPref += E[i] * Px[i]; if (avail[i] && Px[i] < pMin) pMin = Px[i]; }
+        return (cPref, NeedSum * pMin, pMin);
+    }
+
+    /// <summary>1 か月だけ消費を回す。flag＝StapleTwoTier・stock＝在庫（0 の財は作り手も外す）・budgetPerHead＝判定する POP の 1 人あたりの貯蓄（他の POP は 1e12）。</summary>
+    static (World W, Region R, double[] B) Month(double flag, double[] stock, double budgetPerHead, Action<Coefficients>? coef = null, NationConfig? nation = null, INationAgent? agent = null, bool ins = false)
+    {
+        bool saved = Instruments.On;
+        Instruments.On = ins;
+        try
+        {
+            var w = new Simulation((nation ?? NationConfig.Britain()).ToScenario(41), agent ?? new NullAgent()).World;
+            w.Coef.StapleTwoTier = flag; w.Coef.MerchantMargin = 0; w.Coef.GuildRentPremium = 0;
+            coef?.Invoke(w.Coef);
+            var r = w.Region;
+            r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;
+            for (int i = 0; i < 5; i++)
+            {
+                int g = Staples[i];
+                r.Markets[g].Price = Px[i];
+                r.Markets[g].Stock = stock[i];
+                if (stock[i] == 0) r.Producers.RemoveAll(s => s.GoodId == g);   // 在庫 0 の財は産出も 0（作り手を外す）
+            }
+            var b = new double[r.Pops.Count];
+            for (int i = 0; i < r.Pops.Count; i++) { b[i] = Judged(r, i) ? budgetPerHead * r.Pops[i].Size : 1e12; r.Pops[i].SetSavings(b[i]); }
+            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            return (w, r, b);
+        }
+        finally { Instruments.On = saved; }
+    }
+
+    static readonly double[] Plenty = [1e9, 1e9, 1e9, 1e9, 1e9];
+    static readonly double[] NoBread = [0, 1e9, 1e9, 1e9, 1e9];
+
+    static void Rel(double expect, double actual, double tol, string what)
+        => Assert.True(Math.Abs(expect - actual) <= tol * Math.Max(1e-12, Math.Abs(expect)), $"{what}：期待 {expect:R}／実際 {actual:R}");
+
+    [Fact]
+    public void T1_好む食の財が在庫0でも同じ月に安い主食で買い直し予算が足りれば満たされる_旗0は半分()
+    {
+        var (cPref, _, _) = Costs([false, true, true, true, true]);
+        double head = cPref * (1 + 1e-9);   // λ＝1（予算は好む食の費用をわずかに超える）
+        var (_, r, _) = Month(1, NoBread, head);
+        var (_, r0, _) = Month(0, NoBread, head);
+        int n = 0;
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            if (!Judged(r, i)) continue;
+            n++;
+            Rel(1.0, r.Pops[i].FoodFill, 1e-9, $"旗 1 の {r.Pops[i].ClassName} の FoodFill");
+            Assert.True(r0.Pops[i].FoodFill < 0.9, $"旗 0 の {r0.Pops[i].ClassName} の FoodFill {r0.Pops[i].FoodFill} が 0.9 以上＝旗 0 で門が落ちない");
+        }
+        Assert.True(n >= 3, $"判定した POP が少ない {n}");
+    }
+
+    [Fact]
+    public void T2_予算が安い食の費用と好む食の費用の間なら満たされ予算を使い切る_旗0は飢える()
+    {
+        var (cPref, cMin, _) = Costs([true, true, true, true, true]);
+        double head = 0.5 * (cPref + cMin);
+        var (_, r, b) = Month(1, Plenty, head);
+        var (_, r0, _) = Month(0, Plenty, head);
+        int n = 0;
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            if (!Judged(r, i)) continue;
+            n++;
+            var p = r.Pops[i];
+            Rel(1.0, p.FoodFill, 1e-9, $"旗 1 の {p.ClassName} の FoodFill");
+            Assert.True(Math.Abs(p.RemainingBudget) <= 1e-9 * b[i], $"旗 1 の {p.ClassName} の残りの予算 {p.RemainingBudget} が 0 でない（B {b[i]}）");
+            Assert.True(r0.Pops[i].FoodFill < 1 - 1e-3, $"旗 0 の {r0.Pops[i].ClassName} の FoodFill {r0.Pops[i].FoodFill} が満たされた＝旗 0 で門が落ちない");
+        }
+        Assert.True(n >= 3, $"判定した POP が少ない {n}");
+    }
+
+    [Fact]
+    public void T3_予算が安い食の費用に届かなければ安い食だけを予算の分だけ買う()
+    {
+        var (_, cMin, pMin) = Costs([true, true, true, true, true]);
+        double head = 0.5 * cMin;
+        var (_, r, b) = Month(1, Plenty, head);
+        var (_, r0, _) = Month(0, Plenty, head);
+        int n = 0;
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            if (!Judged(r, i)) continue;
+            n++;
+            var p = r.Pops[i];
+            double expect = b[i] / pMin / (NeedSum * p.Size);
+            Rel(expect, p.FoodFill, 1e-9, $"旗 1 の {p.ClassName} の FoodFill");
+            Assert.True(Math.Abs(p.RemainingBudget) <= 1e-9 * b[i], $"旗 1 の {p.ClassName} の残りの予算 {p.RemainingBudget} が 0 でない");
+            Assert.True(Math.Abs(r0.Pops[i].FoodFill - expect) > 1e-3 * expect, $"旗 0 の {r0.Pops[i].ClassName} の FoodFill {r0.Pops[i].FoodFill} が旗 1 の式と同じ＝旗 0 で門が落ちない");
+        }
+        Assert.True(n >= 3, $"判定した POP が少ない {n}");
+    }
+
+    [Fact]
+    public void T4a_保存_パンの在庫0の首都で1四半期回しても貨幣と財の収支が閉じ在庫は負にならない_2回目が働く()
+    {
+        bool saved = Instruments.On;
+        Instruments.On = true;
+        try
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            var w = sim.World;
+            w.Coef.StapleTwoTier = 1;
+            w.Region.Markets[Catalog.BreadId].Stock = 0;
+            w.Region.Markets[Catalog.BreadId].PrevStock = 0;
+            var mc = new MoneyConservation(w);
+            sim.Run(1);
+            mc.Check(w);
+            new GoodsBalance().Check(w);
+            foreach (var rr in w.Regions) foreach (var m in rr.Markets) Assert.True(m.Stock >= 0, $"{rr.Name} の在庫が負 {m.Stock}");
+            var a = Instruments.F2Of(w);
+            Assert.True(a is not null && a.Got2 > 0, $"前提が崩れた：2 回目に買った量が 0（{a?.Got2}）");
+        }
+        finally { Instruments.On = saved; }
+    }
+
+    [Fact]
+    public void T4b_2回目に買いに来た量はLastDemandに入る_最も安い主食の需要の差はパンの市場の必要の和()
+    {
+        var (_, rNo, _) = Month(1, NoBread, 1e12);
+        var (_, rYes, _) = Month(1, Plenty, 1e12);
+        double expect = 0; int n = 0;
+        foreach (var p in rNo.Pops)
+        {
+            if (!(p.Size > 1e-6)) continue;
+            expect += E[0] * p.Size * Math.Max(0.0, 1.0 - p.SubsistenceShare);   // 収穫の掛け目 1（盤面）
+            n++;
+        }
+        double d = rNo.Markets[Catalog.VegetableId].LastDemand - rYes.Markets[Catalog.VegetableId].LastDemand;
+        Rel(expect, d, 1e-9, "野菜の LastDemand の差（2 回目にパンの代わりに買いに来た量）");
+        Assert.True(n >= 5 && expect > 0, $"対照が少ない {n}・{expect}");
+    }
+
+    [Fact]
+    public void T5_揺れ_安い3財の値と売れた量の割合の月の振れは後半が前半以下_旗0と並べる()
+    {
+        var f1 = Swing(1); var f0 = Swing(0);
+        _out.WriteLine($"旗 1：値の振れ 前半 {f1.P1:G6}・後半 {f1.P2:G6}／割合の振れ 前半 {f1.S1:G6}・後半 {f1.S2:G6}");
+        _out.WriteLine($"旗 0：値の振れ 前半 {f0.P1:G6}・後半 {f0.P2:G6}／割合の振れ 前半 {f0.S1:G6}・後半 {f0.S2:G6}（記録）");
+        Assert.True(f1.P2 <= f1.P1, $"旗 1 の値の振れが後半で減らない（前半 {f1.P1:G6}・後半 {f1.P2:G6}）");
+        Assert.True(f1.S2 <= f1.S1, $"旗 1 の売れた量の割合の振れが後半で減らない（前半 {f1.S1:G6}・後半 {f1.S2:G6}）");
+    }
+
+    /// <summary>英国の世界（助走 0）を 120 か月回し、首都の州の野菜・ジャガイモ・トウモロコシの月末の値の対数の差の絶対値の平均と、3 財の売れた量の割合の差の絶対値の平均を前半と後半で返す。</summary>
+    static (double P1, double P2, double S1, double S2) Swing(double flag)
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+        sim.World.Coef.StapleTwoTier = flag;
+        int[] g3 = [Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
+        var lp = new double[121, 3]; var sh = new double[121, 3];
+        void Take(int k)
+        {
+            var r = sim.World.Region; double tot = 0;
+            for (int j = 0; j < 3; j++) tot += r.Markets[g3[j]].LastSold;
+            for (int j = 0; j < 3; j++) { lp[k, j] = Math.Log(Math.Max(r.Markets[g3[j]].Price, 1e-12)); sh[k, j] = tot > 0 ? r.Markets[g3[j]].LastSold / tot : 0; }
+        }
+        int month = 0;
+        for (int d = 0; month < 121; d++)
+        {
+            if (d > 0 && d % Calendar.DaysPerMonth == 0) { Take(month); month++; if (month == 121) break; }
+            sim.StepDay();
+        }
+        double P(int a, int b) { double s = 0; int c = 0; for (int k = a + 1; k <= b; k++) for (int j = 0; j < 3; j++) { s += Math.Abs(lp[k, j] - lp[k - 1, j]); c++; } return s / c; }
+        double S(int a, int b) { double s = 0; int c = 0; for (int k = a + 1; k <= b; k++) for (int j = 0; j < 3; j++) { s += Math.Abs(sh[k, j] - sh[k - 1, j]); c++; } return s / c; }
+        return (P(0, 60), P(60, 120), S(0, 60), S(60, 120));
+    }
+
+    [Fact]
+    public void T6_旗1は主食で交差の弾力と削りと動物性の道を読まない_旗0の対照は読む()
+    {
+        var (cPref, cMin, _) = Costs([true, true, true, true, true]);
+        double head = 0.5 * (cPref + cMin);
+        var (_, a, _) = Month(1, Plenty, head);
+        Action<Coefficients>[] vary =
+        [
+            c => c.CrossElasticity = 0.0,
+            c => c.CrossElasticity = 1.2,
+            c => { c.PriceFactorMin = 0.9; c.PriceFactorMax = 1.1; },
+            c => c.FoodIncludesAnimalProtein = 1.0,
+        ];
+        foreach (var v in vary)
+        {
+            var (_, b, _) = Month(1, Plenty, head, v);
+            for (int i = 0; i < a.Pops.Count; i++)
+            {
+                Assert.Equal(a.Pops[i].FoodMet, b.Pops[i].FoodMet);
+                Assert.Equal(a.Pops[i].FoodNeed, b.Pops[i].FoodNeed);
+            }
+            foreach (int g in Staples)
+            {
+                Assert.Equal(a.Markets[g].LastDemand, b.Markets[g].LastDemand);
+                Assert.Equal(a.Markets[g].Stock, b.Markets[g].Stock);
+                Assert.Equal(a.Markets[g].LastSold, b.Markets[g].LastSold);
+            }
+        }
+        // 対照：旗 0 では交差の弾力を変えると主食の需要が変わる（読む道がある）
+        var (_, z1, _) = Month(0, Plenty, head);
+        var (_, z2, _) = Month(0, Plenty, head, c => c.CrossElasticity = 1.2);
+        Assert.NotEqual(z1.Markets[Catalog.VegetableId].LastDemand, z2.Markets[Catalog.VegetableId].LastDemand);
+    }
+
+    [Fact]
+    public void T7_プレイヤーの仏とAIの日で同じ式_予算が間なら満たされ使い切る()
+    {
+        var (cPref, cMin, _) = Costs([true, true, true, true, true]);
+        double head = 0.5 * (cPref + cMin);
+        foreach (var (nat, agent) in new (NationConfig, INationAgent)[] { (NationConfig.France(), new NullAgent()), (NationConfig.Japan(), new UtilityAgent()) })
+        {
+            var (w, r, b) = Month(1, Plenty, head, nation: nat, agent: agent);
+            int n = 0;
+            for (int i = 0; i < r.Pops.Count; i++)
+            {
+                if (!Judged(r, i)) continue;
+                n++;
+                Rel(1.0, r.Pops[i].FoodFill, 1e-9, $"{w.Region.Name} の {r.Pops[i].ClassName} の FoodFill");
+                Assert.True(Math.Abs(r.Pops[i].RemainingBudget) <= 1e-9 * b[i], $"{w.Region.Name} の {r.Pops[i].ClassName} の残りの予算 {r.Pops[i].RemainingBudget}");
+            }
+            Assert.True(n >= 3, $"{w.Region.Name} の判定した POP が少ない {n}");
+        }
+    }
+}
