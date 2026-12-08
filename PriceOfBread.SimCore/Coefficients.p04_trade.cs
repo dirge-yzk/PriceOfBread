@@ -32,7 +32,7 @@ public sealed partial class Coefficients
     public double FactoryMothballMarginIn = 0.15; // 休止に入る慢性赤字の深さ（SmoothedMargin<−これ）
     public Share FactoryMothballCap = new(0.9);      // 休止できる床の上限割合（×民営持分。国営持分は休止しない＝国庫が支える既存設計の維持）
     public double FoodIncludesAnimalProtein = 0.0;   // 段1b：動物性タンパク（加工肉63/干物64・Nutrition=1）を食料に数え、交差弾力の食卓に参加させ、主食の必要量を AnimalNutritionNeedRatio で譲る（総食料需要は中立）
-
+    public double StapleTwoTier = 0.0;   // (1714) 食の 2 段の段 1：主食の塊の頭で予算から好む食（今の籠）の割合 λ を解き、届かない量を同じ月の中で安い主食から買い直す（1＝新の道＝主食で交差の弾力・0.4〜1.4 の削り・繰り入れ・動物性の道を読まない）・空行に置いた＝後の行を動かさない
     public double FactoryBuildAfford(double cpuNow, double cpuRef)   // 工場建設の採算：素材束の現在費用÷参照費用の比に対し建設可能率（0 より大きく 1 以下）を滑らかに返す（崖でなく漸減）
     {
         if (!(cpuRef > 1e-9) || !(FactoryBuildPriceCeil > 1e-9)) return 1.0;

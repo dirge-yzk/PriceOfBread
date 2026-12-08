@@ -49,6 +49,7 @@ internal static class Tg
     internal static bool Slotcmp = true;   // (1607) slotcmp_s
     internal static bool RouteKm = true;   // (1549) migration_s・xmig_s の routeKm が清算の写しを引く
     internal static bool SatNeeds = true;
+    internal static bool F2 = true;   // (1714) c211f2 f2_s
     internal static bool Sb = true;
     internal static bool Scalars = true;
     internal static bool Sf = true;
@@ -111,6 +112,7 @@ internal static class Tg
         Rk = Instruments.Wants("nation_s") || Instruments.Wants("rponset_s") || Instruments.Wants("rulepeace_s") || Instruments.Wants("rulepower_s") || Instruments.Wants("score_s");
         RouteKm = Instruments.Wants("migration_s") || Instruments.Wants("xmig_s");
         SatNeeds = Instruments.Wants("satneeds_s");
+        F2 = Instruments.Wants("f2_s");   // (1714)
         Sb = Instruments.Wants("sbu_s");
         Scalars = Instruments.Wants("scalars_s");
         Sf = Instruments.Wants("sf_s");
