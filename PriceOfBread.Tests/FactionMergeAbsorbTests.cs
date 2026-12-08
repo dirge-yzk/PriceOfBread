@@ -223,7 +223,7 @@ public class FactionMergeAbsorbTests
         {
             var w = Board(flag);
             var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
-            SetCell(b, 0.02 * RegionPop(b));   // b の塊だけ見える（使い切った運動が観測で育つ）
+            Cells(a, b);   // 主 a も見えている運動（(1727) 形の変え直し：見えない運動は大きい側にならない）・b の使い切った運動が観測で育つ
             var big = new FactionState { Region = a, Bloc = 2, Ideo = Lib, Size = 1e9, FightHeads = 1e9, AvgMilitancy = 0.5, Cohesion = 0.6 };
             var spent = new FactionState { Region = b, Bloc = 2, Ideo = Lib, Size = 10, FightHeads = 10, AvgMilitancy = 0.5, Cohesion = 0.0 };   // 蜂起の使い切り（Politics.SpendRevolt）と同じ 0
             w.Factions.Add(big); w.Factions.Add(spent);
@@ -264,10 +264,50 @@ public class FactionMergeAbsorbTests
             int ideo = kind == "思想" ? Trad : Lib;
             w.Factions.Add(new FactionState { Region = a, Bloc = 2, Ideo = Lib, Size = 1e9, FightHeads = 1e9, AvgMilitancy = 0.5, Cohesion = 0.6 });
             foreach (var p in Mass(b)) { Array.Clear(p.IdeologyShares); p.IdeologyShares[ideo] = 1.0; }
+            SetCell(a, 0.03 * RegionPop(a));   // 主 a は見えている運動（見えない運動はそもそも束ねない＝距離と思想の判定を確かめるため）
             SetCell(b, 0.02 * RegionPop(b));
             Factions.Step(w, w.Coef);
             Assert.NotNull(Find(w, b, ideo));   // 主の運動は範囲の外か思想が違う＝b の塊は自分の勢力になる
             Assert.Equal(0, MergeLines(w));
+        }
+    }
+
+    [Fact]
+    public void T10_主の塊が見えなくなると近くの塊が1四半期で勢力になり_主を1回だけ吸う_旗0は古い大きさの主が吸い続ける()
+    {
+        foreach (double flag in new[] { 1.0, 0.0 })
+        {
+            var w = Board(flag);
+            var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
+            Cells(a, b);
+            var head = new FactionState { Region = a, Bloc = 2, Ideo = Lib, Cohesion = 0.6 };
+            w.Factions.Add(head);
+            Factions.Step(w, w.Coef);   // a が主（b の塊は旗 1 で主の一部・旗 0 で吸われる勢力）
+            double staleA = head.Size;
+            Assert.True(staleA > 0.02 * RegionPop(b), "前提：主の古い大きさは b の塊より大きい");
+            w.PendingLog.Clear();
+            SetCell(a, 0.0);   // 主の州の塊が足切りの下へ（主は見えない運動として結束が減る）
+            Factions.Step(w, w.Coef);
+            Assert.False(Seen(w, a), "対照：a の塊は見えない");
+            Assert.True(Seen(w, b), "対照：b の塊は見えている");
+            if (flag > 0)
+            {
+                var fb = Find(w, b);
+                Assert.NotNull(fb);                      // 1 四半期の内に b が勢力になる
+                Assert.Null(Find(w, a));                 // 見えない主は見えた b に 1 回吸われる
+                Assert.Equal(1, MergeLines(w, a, b));
+                double g = w.Coef.FactionCohesionGrowth * 0.5;
+                double h1 = 0.6 + g * (1.0 - 0.6);       // 1 四半期目に主が育った結束
+                Assert.Equal(g + w.Coef.FactionMergeCohesionGain.Value * (h1 * (1.0 - w.Coef.FactionCohesionDecay)), fb!.Cohesion, 12);   // 継ぎ足しは主の減った結束の gain 倍を 1 回
+                for (int k = 0; k < 4; k++) Factions.Step(w, w.Coef);
+                Assert.Equal(1, MergeLines(w));          // その後は行が出ない（古い大きさの主が吸い返さない）
+                Assert.Same(fb, Find(w, b));
+            }
+            else
+            {
+                Assert.Same(head, Find(w, a));           // 旗 0：古い大きさの見えない主が残り
+                Assert.Equal(0, MergeLines(w, a, b));    // b は主を吸わない
+            }
         }
     }
 
