@@ -10,7 +10,8 @@ public static partial class Instruments
     internal const string DipcoolHeaderText = "quarter\tyear\tmonths\tlowRows\thighRows\tfrozenRows\toldHyenaRows\tfreshRows\toldHyenaFreshRows\t"
         + "obsHyenaRows\tobsHyenaFreshRows\tobsBothRows\tobsOtherRows\tgrudgeRows\tpeaceRows\t"
         + "maxAbsDiffNewGrudge\tmaxAbsDiffNewHigh\tmaxAbsDiffOldHigh\tmaxAbsDiffFrozen\tmaxAbsDiffLow\t"
-        + "sumObsCoolGrudge\tsumOldCoolGrudge\tsumNewCoolGrudge\tsumObsCoolFresh\tsumOldCoolFresh\tsumNewCoolFresh\tsumObsCoolFrozen\tsumFrozenRuleCool";
+        + "sumObsCoolGrudge\tsumOldCoolGrudge\tsumNewCoolGrudge\tsumObsCoolFresh\tsumOldCoolFresh\tsumNewCoolFresh\tsumObsCoolFrozen\tsumFrozenRuleCool"
+        + "\tmedRefuseSides\tmedAllyOld\tmedNoAlly";   // (1708) c209ma 調停の拒否の 3 列（MedRefuseTally）
 
     /// <summary>旧の規則の率（p06 の DefeatShockTensionRelief の旧の既定・月×衝撃）。係数が 0 の木でも旧の規則を同じ盤面で数えるため、計器が自分で持つ。</summary>
     internal const double DipcoolOldRelief = 2.0;
@@ -29,6 +30,7 @@ public static partial class Instruments
         public int Months, Low, High, Frozen, OldHy, Fresh, OldHyFresh, ObsHy, ObsHyFresh, ObsBoth, ObsOther, Grudge, Peace;
         public double MaxNewGrudge, MaxNewHigh, MaxOldHigh, MaxFrozen, MaxLow;
         public double ObsG, OldG, NewG, ObsF, OldF, NewF, ObsFrozen, RuleFrozen;
+        public int MedRef, MedAllyOld, MedNoAlly;   // (1708) c209ma
     }
     sealed class DipcoolSink { public DipcoolAcc Acc = new(); public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, DipcoolSink> DipcoolSinks = new();
@@ -119,7 +121,20 @@ public static partial class Instruments
         sk.W.WriteLine(string.Join('\t', I(q), I(sim.Nations[0].World.Year), I(a.Months), I(a.Low), I(a.High), I(a.Frozen), I(a.OldHy), I(a.Fresh), I(a.OldHyFresh),
             I(a.ObsHy), I(a.ObsHyFresh), I(a.ObsBoth), I(a.ObsOther), I(a.Grudge), I(a.Peace),
             F(a.MaxNewGrudge), F(a.MaxNewHigh), F(a.MaxOldHigh), F(a.MaxFrozen), F(a.MaxLow),
-            F(a.ObsG), F(a.OldG), F(a.NewG), F(a.ObsF), F(a.OldF), F(a.NewF), F(a.ObsFrozen), F(a.RuleFrozen)));
+            F(a.ObsG), F(a.OldG), F(a.NewG), F(a.ObsF), F(a.OldF), F(a.NewF), F(a.ObsFrozen), F(a.RuleFrozen),
+            I(a.MedRef), I(a.MedAllyOld), I(a.MedNoAlly)));
+    }
+
+    /// <summary>(1708) c209ma 調停を拒んだ側ごとの数（Diplomacy.ExecuteMediation の拒否の枝・宣戦の門の直前に呼ぶ）。旧と新の規則を同じ盤面で数える：
+    /// medAllyOld＝調停した列強と交戦中でなく同盟中＝旧の規則（旗 0）なら宣戦の門を通り、新の規則（旗 1）では通らない数。medNoAlly＝交戦中でなく同盟も無い＝どちらの規則でも門を通る数。
+    /// 旗を読まない（定義は旗 0 と 1 で同じ）。交戦の有無は計器が戦争の一覧を自分で走って読み（AtWar を呼ばない）、同盟は状態（HasAlliance）を読むだけ。乱数を引かない・世界を書かない。</summary>
+    internal static void MedRefuseTally(Diplomacy d, Power g, Power refuser)
+    {
+        if (!Tg.Dipcool) return;
+        var a = DipcoolSinks.GetValue(d, _ => new DipcoolSink()).Acc;
+        a.MedRef++;
+        foreach (var w in d.Wars) if ((w.A == g && w.B == refuser) || (w.A == refuser && w.B == g)) return;
+        if (d.HasAlliance(g, refuser)) a.MedAllyOld++; else a.MedNoAlly++;
     }
 
     static void DipcoolClose(MultiNationSim sim)
