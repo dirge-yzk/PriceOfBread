@@ -19,6 +19,7 @@ MUTS = [
     ('mu4', '新しい口の旗の読みを外す（常に解く）', [(SIM, GATE, b'        if (true)\n        {\n            double cap = Transport.ShipFixedPoint(World, c);')]),
     ('mu5', '保ちの買いに減耗の前の容量を渡す', [(SIM, b'Transport.ShipAfterDecay(cap, c)', b'cap')]),
     ('mu6', '旗 1 でも os が q＝0 の後に容量を解く', [(SIM, OS, b'if (c.OpeningTransportSolved > 0) World.ShipCapacity = Transport.ShipFixedPoint(World, c);')]),
+    ('mu7', '新しい口が OpeningTransportSolved を読まない（反証役の低 1・TE6 の下の半分）', [(SIM, GATE, b'        if (c.OpeningTransportAtWarmupEnd > 0)\n        {\n            double cap = Transport.ShipFixedPoint(World, c);')]),
 ]
 log = open(OUT, 'w', encoding='utf-8', newline='\n')
 for key, desc, edits in MUTS:

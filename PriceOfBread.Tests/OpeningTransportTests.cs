@@ -379,5 +379,19 @@ public class OpeningTransportTests
         sim.WarmupEconomy(0);
         Assert.True(before.Length >= 100, $"対照：比べた値 {before.Length} が少なすぎる");
         Assert.Equal(before, Snap());
+
+        // (1725) 反証役の低 1：上の半分は WarmupEconomy の頭の return の番人＝新しい口を通らない。下の半分は新しい口を通る盤面で、
+        // OpeningTransportSolved 0 なら新しい旗の 0／1 で助走 1 四半期の後の在庫と容量のビットが同じ（新しい口は何もしない）ことを見る。
+        long[] Run1(double teFlag)
+        {
+            var s = new MultiNationSim(new[] { all.First(x => x.Name == "フランス"), all.First(x => x.Name == "日本") }, 1789UL, _ => new UtilityAgent());
+            foreach (var n in s.Nations) { n.World.Coef.OpeningTransportSolved = 0; n.World.Coef.OpeningTransportAtWarmupEnd = teFlag; }
+            s.WarmupEconomy(1);
+            return s.Nations.SelectMany(n => n.World.Regions.SelectMany(r => r.Markets).Select(m => BitConverter.DoubleToInt64Bits(m.Stock))
+                .Append(BitConverter.DoubleToInt64Bits(n.World.ShipCapacity))).ToArray();
+        }
+        var off = Run1(0);
+        Assert.True(off.Length >= 100, $"対照：比べた値 {off.Length} が少なすぎる");
+        Assert.Equal(off, Run1(1));
     }
 }
