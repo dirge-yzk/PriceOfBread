@@ -11,7 +11,7 @@
 
         <Grid Grid.Column="0" RowDefinitions="Auto,*">
             <!-- 工場の席：自国の工場全体（作者の指示 2026-12-06） -->
-            <ctl:Section Grid.Row="0" Key="flowseats" Title="工場の席" Scrolls="False" Margin="0,0,0,8" IsVisible="{Binding ProdHasSeatsAll}">
+            <ctl:Section Grid.Row="0" Key="flowseats" Title="労働力" Scrolls="False" Margin="0,0,0,8" IsVisible="{Binding ProdHasSeatsAll}">
                 <ctl:SeatBars Line="{Binding ProdSeatsAll}" Margin="0,2,0,2"/>
             </ctl:Section>
             <ctl:Section x:Name="GoodsSection" Grid.Row="1" Key="flowgoods" Title="財の表" Scrolls="False" VerticalAlignment="Stretch">

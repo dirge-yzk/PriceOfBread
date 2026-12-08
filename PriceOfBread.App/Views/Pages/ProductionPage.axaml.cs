@@ -28,7 +28,7 @@ public partial class ProductionPage : UserControl
         var goods = new SectionSpec("goods", "財の表", MinRows: 8, Weight: 2);
         var detail = new SectionSpec("detail", "選んだ財", MinRows: 9, Weight: 2);
         var regions = new SectionSpec("regions", "州別の工場", MinRows: 6, Weight: 6);   // 設備の欄の廃止で空いた高さを州別の工場が取る（作者の指示 2026-11-29）
-        var seats = new SectionSpec("seats", "工場の席", MinRows: 2, Weight: 0.5);   // 工場全体の席の棒（作者の指示 2026-12-06）。列の頭に置く（下端は年表の窓に隠れる）
+        var seats = new SectionSpec("seats", "労働力", MinRows: 2, Weight: 0.5);   // 工場全体の席の棒（作者の指示 2026-12-06）。列の頭に置く（下端は年表の窓に隠れる）
         var labor = new SectionSpec("labor", "労働", MinRows: 3);
         var lower = new System.Collections.Generic.List<SectionSpec> { regions, labor };
         if (!wide)

@@ -38,7 +38,7 @@ public sealed class SeatBars : StackPanel
         IsVisible = l.Valid;
         _bar.Cell = l.Valid ? ProductionFlow.SeatBar(l) : null;
         string P(double v) => l.Valid ? Fmt.Share(v / l.Seats) : "—";
-        _seats.Text = l.Valid ? $"席 {Fmt.PopFmt(l.Seats)}" : "";
+        _seats.Text = l.Valid ? $"定員 {Fmt.PopFmt(l.Seats)}" : "";   // 「席」→「定員」・欄の名「工場の席」→「労働力」（2026-12-09 作者「席→言い換えを考える」）
         _workers.Text = $"労働者 {P(l.Workers)}";
         _machines.Text = $"機械 {P(l.Machines)}";
         _vacant.Text = $"空き {P(l.Vacant)}";
