@@ -3,7 +3,6 @@ namespace PriceOfBread.SimCore;
 public static class SeaGraph
 {
     public const int K = 3;
-    public const double LandRejectKm = 420.0;
     private const int CrossSamples = 9;
 
     public sealed record Node(string Name, double Lat, double Lon, Basin Basin);
