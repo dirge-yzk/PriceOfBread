@@ -2,8 +2,10 @@
 # 使い方: python -X utf8 -I read_ts.py <基準の生 ins> <腕の生 ins> <種の起点> [種の数=10]
 # 出す物（全て記録・採否に使わない＝門は単体の機構の試験 OpeningTransportTests と作者の止める線）:
 #  [0] 解いた値が 0 や負の所（osolve_s の ship 列：解いた値 0 以下・目標 0 以下・投資家の居る州 0・鉄道の買いの門の開いた国・汽船の割合 >0）
-#  [1] 解きの働き（osolve_s：解いた後÷計器の予言＝1・解いた後÷計器の目標＝0.898・解く前÷計器の目標）。基準（列の無い木）は「読めない」
-#  [2] 予言の記録（同じ数え方で基準と腕の 2 本・基準に列が無い量は「読めない」）：
+#  [1] 解きの働き（osolve_s：解いた後÷計器の予言＝1・解いた後÷計器の目標＝0.898・解く前÷計器の目標）。基準（列の無い木）は〈読めない〉
+#  [1b] 追記 2（反証役の中 2〜4）：買い切れる時の釣り合いから外れた国（trnation_s 1784 の shipFillShare÷0.898 が 0.9 未満）の数と分布・
+#      開幕 1 年目の容量÷解いた値・船の財の在庫÷解いた容量の保ちの買い（月の数）・容量の国の割合と英÷露・英÷仏（史実の比は事前登録の追記 2 に並べる）
+#  [2] 予言の記録（同じ数え方で基準と腕の 2 本・基準に列が無い量は〈読めない〉・貿易÷GDP と帆船は 7 国それぞれと 61 国×種の中央）：
 #      船の容量÷目標（trnation_s shipFillShare の 1784・1785・1793 年＝開幕 1・3・11 年目の終わり）・
 #      貿易÷GDP（nation_s (exportsPerClearing＋importsPerClearing)÷nominalGdpPerYear の q39）・州の律速の平均（region_s tradeThrottleEnd の q39）・
 #      英の港湾の 1 年目の建て（port_s builtCapacity の q0〜q3 の和）・帆船の値段と在庫と需要（nationgood_s の 1790 年）・
@@ -77,6 +79,50 @@ for tag, d in (("基準", BASE), ("腕", ARM)):
         v = [x for x in xs if x["nation"] == n]
         if v:
             print(f"    {n}: 目標 {g(med([fnum(x['shipTargetPredStock']) for x in v]))}・前 {g(med([fnum(x['shipCapacityBeforeStock']) for x in v]))}→後 {g(med([fnum(x['shipCapacityAfterStock']) for x in v]))}")
+    # [1b] 追記 2：買い切れる時の釣り合いから外れた国・開幕 1 年目の容量÷解いた値・船の財の在庫の覆う月数・容量の国の割合
+    solved = {(s, x["nation"]): fnum(x["shipCapacityAfterStock"]) for s, r in zip(SEEDS, (rows(d, "osolve_s", s) for s in SEEDS)) if r for x in r}
+    fills, capr = {}, {}
+    for s in SEEDS:
+        for x in rows(d, "trnation_s", s, {"1784"}) or []:
+            if "shipFillShare" not in x:
+                continue
+            fills.setdefault(x["nation"], []).append(fnum(x["shipFillShare"]) / R_FILL)
+            sv = solved.get((s, x["nation"]), float("nan"))
+            if sv > 0:
+                capr.setdefault(x["nation"], []).append(fnum(x["shipCapacityEnd"]) / sv)
+    fv = sorted(v for vs in fills.values() for v in vs if v == v)
+    if fv:
+        q = lambda p: fv[min(len(fv) - 1, int(p * len(fv)))]
+        short = sum(1 for v in fv if v < 0.9)
+        print(f"[1b] {tag}: 1784 の容量÷今の目標の不動点（shipFillShare÷{R_FILL:.3f}）国×種 {len(fv)}・0.9 未満（買い切れる時の釣り合いから外れた）{short}"
+              f"・分布 最小 {g(fv[0])}・q25 {g(q(0.25))}・中央 {g(q(0.5))}・q75 {g(q(0.75))}・最大 {g(fv[-1])}")
+        cv = [v for vs in capr.values() for v in vs if v == v]
+        print(f"     {tag}: 1784 の容量÷解いた値（osolve_s の後）中央 {g(med(cv))}・最小 {g(min(cv) if cv else float('nan'))}・最大 {g(max(cv) if cv else float('nan'))}")
+        for n in NAT:
+            print(f"     {n}: 容量÷不動点 {g(med(fills.get(n, [])))}・容量÷解いた値 {g(med(capr.get(n, [])))}")
+    else:
+        print(f"[1b] {tag}: trnation_s の shipFillShare が無い＝読めない")
+    if "shipKeepDemandPredQty" in xs[0]:
+        cover, dem = {}, {}
+        for x in xs:
+            k = fnum(x["shipKeepDemandPredQty"])
+            if k > 0:
+                cover.setdefault(x["nation"], []).append(fnum(x["shipGoodsStockAfterQty"]) / k)
+                dem.setdefault(x["nation"], []).append(fnum(x["shipGoodsLastDemandQty"]) / k)
+        allc = [v for vs in cover.values() for v in vs]
+        alld = [v for vs in dem.values() for v in vs]
+        print(f"     {tag}: 船の財の在庫÷保ちの買い（月の数）中央 {g(med(allc))}・最大 {g(max(allc) if allc else float('nan'))}・在庫の解きが読んだ需要÷保ちの買い 中央 {g(med(alld))}"
+              + "".join(f"・{n} {g(med(cover.get(n, [])))}月" for n in NAT))
+    else:
+        print(f"     {tag}: osolve_s の船の財の在庫の列が無い＝読めない")
+    tot = {}
+    for (s, n), v in solved.items():
+        if v == v:
+            tot[s] = tot.get(s, 0.0) + v
+    shr = lambda n: med([solved[(s, n)] / tot[s] for s in SEEDS if (s, n) in solved and tot.get(s, 0) > 0])
+    rat = lambda a, b: med([solved[(s, a)] / solved[(s, b)] for s in SEEDS if (s, a) in solved and (s, b) in solved and solved[(s, b)] > 0])
+    print(f"     {tag}: 解いた容量の世界の割合 " + "・".join(f"{n} {g(shr(n))}" for n in NAT)
+          + f"・英÷露 {g(rat('イギリス', 'ロシア'))}・英÷仏 {g(rat('イギリス', 'フランス'))}")
 
 
 # [2] 予言の記録
@@ -95,6 +141,7 @@ def series(d):
             gd = fnum(x["nominalGdpPerYear"])
             if gd > 0:
                 out.setdefault((x["nation"], "貿易÷GDP_q39"), []).append((fnum(x["exportsPerClearing"]) + fnum(x["importsPerClearing"])) / gd)
+                out.setdefault(("61国", "貿易÷GDP_q39"), []).append((fnum(x["exportsPerClearing"]) + fnum(x["importsPerClearing"])) / gd)
         rg = rows(d, "region_s", s, {"39"}) or []
         acc = {}
         for x in rg:
@@ -114,6 +161,8 @@ def series(d):
                 out.setdefault((x["nation"], "帆船の値段_1790"), []).append(fnum(x["priceMeanGold"]))
                 out.setdefault((x["nation"], "帆船の在庫_1790"), []).append(fnum(x["stockQty"]))
                 out.setdefault((x["nation"], "帆船の需要_1790"), []).append(fnum(x["demandQty"]))
+                for k, col in (("帆船の値段_1790", "priceMeanGold"), ("帆船の在庫_1790", "stockQty"), ("帆船の需要_1790", "demandQty")):
+                    out.setdefault(("61国", k), []).append(fnum(x[col]))
         we = rows(d, "warentry_s", s)
         if we is not None:
             out.setdefault(("世界", "r_ok"), []).append(sum(fnum(x["r_ok"]) for x in we))
