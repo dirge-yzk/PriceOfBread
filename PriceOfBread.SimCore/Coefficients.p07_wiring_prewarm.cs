@@ -117,7 +117,7 @@ public sealed partial class Coefficients
     public int StartWarmupQuarters = 20;        // 助走の長さ（四半期）
     public int StartWarmupTechIterations = 8;  // 技術の助走の反復回数（旧 GameViewModel のハードコード8）
 
-
+    public double OpeningTransportSolved = 0;   // (1716) c212ts 旗：1＝開幕の海運の容量 ShipCapacity を、助走の最初の四半期の後に今の買いの規則の不動点（Transport.ShipFixedPoint＝r×目標÷(1−(1−r)(1−d))）に置く（Simulation.SolveOpeningStockCredit の中）。0＝置かない（0 から助走で育つ）
 
     public double ClearingIdleSearchQuarters = 4;   // 前の月に輸入が無く、不足も無いか主食でない財の不足だけの買い手行（州×財）は N 四半期に 1 回だけ、四半期の最初の清算で売り手を探す（行ごとに位相が散る）
     public double ClearingPartnerScope = 4;   // 四半期の 2・3 月目の清算で、その四半期の最初の清算に成約した買い手行は、その清算で相手にした売り手（先の K 人・1 以上）から先に買う

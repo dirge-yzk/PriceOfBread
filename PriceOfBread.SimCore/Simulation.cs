@@ -2602,7 +2602,7 @@ public sealed class Simulation
     /// <summary>(1712) c210os 開幕の在庫と銀行の企業への貸しを、今の仕組みの釣り合いの式で解く（呼び手＝MultiNationSim.WarmupEconomy の最初の四半期の後・RebaseOpeningFiscal の後・RebaselineInvariants の前）。
     /// 在庫：全ての州（構築で足した植民地の州を含む）の全ての市場で Stock＝TargetStock＝MarketFlow.TargetStockOf(前の月の需要)。財収支（GoodsBalance）は前在庫を同じだけ動かして閉じる（開幕の置きは構築の 200 と同じ外からの置き）。
     /// 貸し：Credit.TargetLoans（月の歩と同じ純関数・信頼は今の値）との差を Credit.MoveLoans（月の歩と同じ移し方＝外の台帳 Credit から投資家の貯蓄へ）で動かす。
-    /// 新しい状態・倍率・上限と床・持つ表は無い（毎回解く）。国の名を読まない＝プレイヤーと AI は同じ。旗 0 は何もしない（計器は両方の旗で前後を数える）。</summary>
+    /// 新しい状態・倍率・上限と床・持つ表は無い（毎回解く）。国の名を読まない＝プレイヤーと AI は同じ。旗 0 は何もしない（計器は両方の旗で前後を数える）。(1716) 同じ時点で海運の容量を Transport.ShipFixedPoint に置く（旗 OpeningTransportSolved・在庫と貸しの旗とは別）。</summary>
     internal void SolveOpeningStockCredit()
     {
         bool ins = Instruments.On;
@@ -2624,6 +2624,7 @@ public sealed class Simulation
                 Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value, () => all ??= [.. World.Regions.SelectMany(r => r.Pops)]);   // 投資家のいない国だけが読む（Credit.Step の Pops と同じ順）
             }
         }
+        if (c.OpeningTransportSolved > 0) World.ShipCapacity = Transport.ShipFixedPoint(World, c);   // (1716) c212ts 開幕の海運の容量を今の買いの規則の不動点に置く（船の財は買わない＝お金と財は動かない・汽船の割合は今のまま・鉄道は開幕に全ての国で買いの門が閉じている＝解かない）
         if (ins) Instruments.OsolveAfter(World);
     }
 }

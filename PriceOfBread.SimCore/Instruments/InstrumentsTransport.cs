@@ -103,7 +103,8 @@ public static partial class Instruments
         + "realLandSellerSideKm\trealLandBuyerSideKm\teqLandSellerSideKm\teqLandBuyerSideKm\tfreightLandSellerSidePartGoldPerYear\tfreightLandBuyerSidePartGoldPerYear\tvalueTimesEqLandSellerSideKmGoldPerYear\tvalueTimesEqLandBuyerSideKmGoldPerYear";
     const string TrNatHeader = "year\tnation\trailGateFlag\tfreightPaidGoldPerYear\tfreightPaidLandPartGoldPerYear\tfreightPaidDomesticGoldPerYear\tfreightPaidLandPartDomesticGoldPerYear\tfreightReceivedGoldPerYear\tweightKmRealPerYear\t"
         + "freightLandSellerSideInNationGoldPerYear\tfreightLandBuyerSideInNationGoldPerYear\tfreightLandInNationToOwnCarriersGoldPerYear\trailTargetIndex\trailFillShare\trailTargetNoThreatIndex"
-        + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd";   // (1477)
+        + "\trailGateWorldFlag\trailGoodProducedQtyPerYear\tlocoImportQtyPerYear\trailGoodStockEnd\tlocoStockEnd"   // (1477)
+        + "\tshipCapacityEnd\tshipFillShare";   // (1716) c212ts 年の終わりの海運の容量・÷計器の目標（RailInsTarget）
     const string TrStatHeader = "scope\tyear\tnation\tregion\tterrainCode\tlat\tlon\tareaKm2\tareaWithin1000KmKm2\tmeanHaulKm\tmeanHaulWithin1000KmKm\tportFlag\tpopulationK\turbanPopulationK\t"
         + "factoryOutputValuePerMonth\tgatherOutputValuePerMonth\toutputWeightPerMonth\tname\tvalue\trefValue";
 
@@ -131,7 +132,8 @@ public static partial class Instruments
             var n = kv.Value; World? w = null;
             foreach (var sn in sim.Nations) if (NameOf(sn.World) == kv.Key) { w = sn.World; break; }
             sk.TrNat.WriteLine(string.Join('\t', TrI(year), kv.Key, w is null ? "nan" : Discovery.RailTransport(w.Discovered) ? "1" : "0", F(n.Paid), F(n.PaidLand), F(n.PaidDomestic), F(n.PaidLandDomestic), F(n.Received), F(n.WKmReal),
-                F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n)));
+                F(n.LandSellerSideIn), F(n.LandBuyerSideIn), F(n.LandInToOwnCarriers), RailNatCols(w), RailNatGoodCols(w, n),
+                ShipNatCols(w)));
         }
         RailNatClear(sim);   // (1477)
         if (year % TrSnapEveryYears == 0)
@@ -593,6 +595,14 @@ public static partial class Instruments
         return (Transport.RailBuyGate(w) ? "1" : "0") + "\t" + F(RailGoodProducedAcc(w)) + "\t" + F(n.LocoImport) + "\t" + F(sr) + "\t" + F(sl);
     }
     static double RailStockOf(Region b, int g) => g >= 0 && g < b.Markets.Length ? b.Markets[g].Stock : 0.0;
+
+    /// <summary>(1716) c212ts trnation_s の末尾 2 列：shipCapacityEnd（年の終わりの ShipCapacity）・shipFillShare（÷計器の目標 RailInsTarget〔脅威と混雑の項を含む〕）。国が見つからない行は nan。</summary>
+    static string ShipNatCols(World? w)
+    {
+        if (w is null) return "nan\tnan";
+        double tg = RailInsTarget(w, w.Coef, true);
+        return F(w.ShipCapacity) + "\t" + F(tg > 0 ? w.ShipCapacity / tg : double.NaN);
+    }
 
     const string TrRailHeader = "year\tnation\tregion\tterrainCode\twaterFlag\trailTrackEnd\tneedEnd\tphiEnd\tmonthsCount\tboughtCapPerYear\tlaidCapTimesTerrainPerYear\tg2Rows\tg2Viol\tdecayLossPerYear\twarLossPerYear\t"
         + "g7ExcessRows\tg7FellRows\tg7LockRows\tg7Hold12Rows\tg1ZeroSides\tg1ZeroViol\tg1JumpRows\tg1PosSides\tg1FormulaViol\trailFreightInsGoldPerYear\trailFreightPaidGoldPerYear\tg3NoShareRows\tg4Moves\tg4Viol\tneedOutShareEnd\tneedUsedShareEnd\tgnOutViol\tg1FormulaOutViol\trailFreightForeignPaidGoldPerYear\tprocureWantUnitsPerYear\tprocureStockZeroGoodMonths\tprocureSavingsBindGoodMonths\tprocureGotUnitsPerYear\ttPreEnd\tnatCallsPhiLow\tnatCallsPhiMid\tnatCallsPhiHigh\tnatWantPhiLow\tnatWantPhiMid\tnatWantPhiHigh\tnatGotPhiLow\tnatGotPhiMid\tnatGotPhiHigh\tnatNoSellerStockGoodMonths\tnatInvestorSavingsSumPhiLow\tnatInvestorSavingsZeroCallsPhiLow\tprocureGotRailUnitsPerYear\tprocureGotLocoUnitsPerYear\tpairedUnitsPerYear\tunpairedRailUnitsPerYear\tunpairedLocoUnitsPerYear";
