@@ -104,7 +104,7 @@ static string RunOne(ulong seed, int quarters)
         prev2 = prev; prev = cur; prevSize = sizeNow;
     }
     var sb = new System.Text.StringBuilder();
-    sb.AppendLine($"== 種 {seed}（{quarters} 四半期・旗 FactionMergeOnce={new Coefficients().FactionMergeOnce}）");
+    sb.AppendLine($"== 種 {seed}（{quarters} 四半期・旗 FactionMergeOnce={new Coefficients().FactionMergeOnce}・FactionMergeAbsorb={new Coefficients().FactionMergeAbsorb}）");
     sb.AppendLine($"合流の行 {lines}・組の数 {pairCount.Count}・同じ組の最大 {(pairCount.Count > 0 ? pairCount.Values.Max() : 0)}・2 回以上の組 {pairCount.Values.Count(v => v >= 2)}（割合 {(pairCount.Count > 0 ? (double)pairCount.Values.Count(v => v >= 2) / pairCount.Count : 0):F3}）・くり返しの行 {pairCount.Values.Sum(v => v - 1)}");
     foreach (var kv in pairCount.OrderByDescending(kv => kv.Value).Take(3)) sb.AppendLine($"  上位の組 {kv.Key.S} → {kv.Key.B} {kv.Value}");
     sb.AppendLine("道ごとの行（全部／そのうち同じ組の 2 回目以降）：");
