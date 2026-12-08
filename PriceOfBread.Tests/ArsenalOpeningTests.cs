@@ -5,9 +5,9 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// 軍需の開幕の在庫（実装ログ (239)）の番人。首都に置く軍需最終財の備蓄は
-/// 「人口の側の定員（MaxSoldierFraction×Σ RegionManpower）×MilitaryUpkeepScale×レート×InitialArsenalMonths」で、
-/// 市場の在庫 200（CatalogEconomy）は床のまま（Max）。国名を読まず、人口（母数）に比例する。
+/// 軍需の開幕の在庫（実装ログ (239)・(1712) で書き換え）の番人。首都に置く軍需最終財の備蓄は
+/// 「人口の側の定員（MaxSoldierFraction×Σ RegionManpower）×MilitaryUpkeepScale×レート」の 1 か月分＝在庫の目標と同じ量（(1712) 旗 OpeningStockCreditSolved 1・旧は ×InitialArsenalMonths 60 か月）で、
+/// 市場の在庫 200（CatalogEconomy）は床のまま（Max）。国名を読まず、人口（母数）に比例する。助走の最初の四半期の後は全ての市場と同じ式で解き直す（OpeningSolveTests）。
 /// <para>⚠ON 経路のテスト（構築した世界の首都の在庫を式と突き合わせる）。</para>
 /// <para>⚠(241) 限界（反証役 va1#7）：1本目は本体の式の写し（式どおりかだけを見る）・2本目は旧の底（構築時の兵＝定員の 0.30 倍）でも緑＝底の選び方そのものは守らない。
 /// 開幕（助走の直後）の在庫が史実の桁かは帯と probe が見る（実装ログ (241)）。</para>
@@ -23,11 +23,11 @@ public class ArsenalOpeningTests
         foreach (var r in w.Regions) { double keep = r.AdminFill; r.AdminFill = 1.0; man += Military.RegionManpower(r, c); r.AdminFill = keep; }
         int b = System.Array.IndexOf(c.MilitaryGoods, good);
         double monthly = c.MilitaryUpkeepScale * c.MaxSoldierFraction.Value * man * c.MilitaryRates[b];
-        return System.Math.Max(200.0, monthly * c.InitialArsenalMonths);
+        return System.Math.Max(200.0, monthly);   // (1712) 1 か月分＝在庫の目標（旧の規則 ×InitialArsenalMonths は旗 0 の道だけ）
     }
 
     [Fact]
-    public void 回239_首都の軍需の備蓄は人口の側の定員と月数の式どおりで200は床()
+    public void 回1712_首都の軍需の備蓄は人口の側の定員の1か月分で目標と同じ量で200は床()
     {
         var c = new Coefficients();
         var sim = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new UtilityAgent(), c);
@@ -41,10 +41,11 @@ public class ArsenalOpeningTests
             {
                 double want = Expected(w, c, g);
                 Assert.Equal(want, w.Regions[0].Markets[g].Stock, 6);
+                Assert.Equal(w.Regions[0].Markets[g].TargetStock, w.Regions[0].Markets[g].Stock, 6);   // (1712) 在庫＝目標（旧の規則は在庫が目標の 60 倍）
                 if (want > 200.0 + 1e-9) above++; else floor++;
             }
         }
-        Assert.True(above > 20, $"式が床を超える国×財が少なすぎる（{above}）＝式の経路が試されていない");
+        Assert.True(above >= 3, $"式が床を超える国×財が少なすぎる（{above}）＝式の経路が試されていない");   // (1712) 1 か月分で床を超えるのは 5（旧の 60 か月では >20）
         Assert.True(floor > 20, $"床のままの国×財が少なすぎる（{floor}）＝床の経路が試されていない");
     }
 
