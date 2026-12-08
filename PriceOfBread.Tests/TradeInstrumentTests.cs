@@ -119,43 +119,81 @@ public class TradeInstrumentTests
         finally { restore(); }
     }
 
-    /// <summary>G4：量×平均の値段と額の桁（単位の取り違えを拾う）。</summary>
-    // (1525) c170vd ㊴〈軌道に依る前提〉：この盤面の中央値は 7 種の平均で 3.00（種 1789〜1795・旗 DepositInitFromCapacity 0 と 1 の両方）＝閾値 3 が分布の真ん中にあり種で半々に赤。
-    //   盤面の種だけを旗 0 と旗 1 の両方で前提が成り立つ 1795 へ（2.427・2.510）。Assert の文と閾値は変えない（measurements/m1525_20261202_prereg_vd.txt §13・g4_seeds.txt＝枝 c170vd）。
-    //   (1530) c171vd：1 回目の直し ecbe56171 の試験の差分を写した（旗 0・旗 1 とも緑・種 1789 へ戻すと赤＝measurements/m1530_20261202/g4_fix.txt）。
-    private const ulong G4Seed = 1793UL;   // (1714) c211f2 ㊴ 種の選び直し 1795→1793：旗 StapleTwoTier＝1 で種 1795 の中央値 5.27。種 1789〜1800 のうち旗 0・旗 1 の両方で通るのは 1793 だけ（旗 1 の中央値 2.03・10 倍以内 0.731／旗 0 は 2.52・0.882）＝閾値が旗 1 の分布の真ん中にある（事前登録 m1714 の追記 5・物差しの見直しは別の線へ申し送り）
+    /// <summary>G4：越境の単価の単位の取り違えを拾う（量の代わりに額・運賃を足さない・値段を金建てにしない）。行ごとの 10 倍以内の割合は軌道で散る（基準でも 52 種のうち 1 種だけが 7 割）＝門にせず出力の行へ。
+    /// 門は構成から成り立つ物と、財の基準の値段（Catalog.RefPrices・goods.json 由来＝計器と別の出所）との比だけ。</summary>
+    // 〔履歴〕(1525) c170vd・(1530) c171vd・(1714) c211f2 で種を 3 度選び直した（1789→1795→1793）。(1722) c214g4 で物差しを替え、種は 1793 のまま選び直さない（measurements/m1722_20261209_prereg_g4.txt）。
+    private const ulong G4Seed = 1793UL;
     [Fact]
-    public void G4_越境の量と平均の値段の積は額と10倍以内()
+    public void G4_越境の単価は単位を取り違えていない()
     {
-        var (dir, sim, restore) = Run(24, seed: G4Seed);
-        try
-        {
-            var t = Read(dir, "nationgood", G4Seed); var ratios = new List<double>(); var goods = new HashSet<string>();
-            foreach (var r in t.R)
-            {
-                double q = t.D(r, "crossImportQty"), p = t.D(r, "priceMeanGold"), v = t.D(r, "crossImportValue");
-                if (!(q > 0) || !(v > 0) || !(p > 0)) continue;
-                ratios.Add(q * p / v); goods.Add(t.S(r, "good"));
-            }
-            ratios.Sort(); int n = ratios.Count;
-            Assert.True(goods.Count >= 30, "対照：正の行の財が 30 以上ある（種 1795 で 64〜65・種 1789 で 62）（" + goods.Count + "）");
-            Assert.True(n >= 80, "対照：正の行が 80 以上ある（盤面 24 四半期で 159・(1185) c118hc で 8→80＝盤面が痩せて閾値だけ通る穴を塞ぐ）（" + n + "）");
-            // 行ごとの比は州の平均の値段と売り手の積出し価格の差で外れる行がある（試験の盤面で 25.6 倍の行が 1 本・結果を見た後の形＝事前登録の追記）＝単位の取り違えは全行を同じ向きにずらす
-            // （量の代わりに額を積むと比は値段そのもの＝中央値 10 超）。中央値が 0.3〜3 と、7 割以上の行が 10 倍以内で見る。
-            Assert.True(ratios[n / 2] > 0.3 && ratios[n / 2] < 3, "中央値 " + ratios[n / 2]);
-            Assert.True(ratios.Count(x => x > 0.1 && x < 10) >= 0.7 * n, "10 倍以内の行の割合が低い");
-            // G4b（M4 の穴を塞ぐ・突然変異 M4 が中央値の門を通ったため結果の後に足した）：値段が 1 前後の盤面では量の代わりに額を積んでも中央値が 3 を超えない。
-            //   越境の量は輸入側と輸出側が同じ qA を積む＝年×財ごとに Σ国 crossImportQty ＝ Σ国 crossExportQty（別々の欄で積んだ量の保存）。輸入の額は運賃の分だけ輸出の額より大きい（CIF≧FOB）。
-            var qsum = new Dictionary<(string, string), (double imp, double exp, double impV, double expV)>();
-            foreach (var r in t.R)
-            {
-                var k = (t.S(r, "year"), t.S(r, "good")); var c = qsum.GetValueOrDefault(k);
-                qsum[k] = (c.imp + t.D(r, "crossImportQty"), c.exp + t.D(r, "crossExportQty"), c.impV + t.D(r, "crossImportValue"), c.expV + t.D(r, "crossExportValue"));
-            }
-            Assert.True(qsum.Values.Count(v => v.exp > 0) >= 10, "対照：越境のある年×財が 10 以上ある");
-            foreach (var (k, v) in qsum) { Near(v.exp, v.imp, 1e-9, "量の保存 " + k); Assert.True(v.impV >= v.expV * (1 - 1e-9), "輸入の額（CIF）は輸出の額（FOB）以上 " + k); }
-        }
+        var eng = new Dictionary<string, double>();
+        var (dir, sim, restore) = Run(24, before: G4Fx, afterStep: (s, q) => G4Snap(s, q, eng), seed: G4Seed);
+        try { G4Check(Read(dir, "nationgood", G4Seed), line => testOut?.WriteLine(line), eng); }
         finally { restore(); }
+    }
+
+    /// <summary>盤面に為替の違いを置く（開幕の世界は全ての国で FxRate＝1＝金建ての換算を外しても同じ表になる）：2 番目の国の為替を 0.6 に毎四半期置く。</summary>
+    private static void G4Fx(MultiNationSim s) { s.Nations[1].World.ExchangeRate = 0.6; }
+    /// <summary>最後の四半期の末（表を書く直前）のエンジンの値：財ごとに Σ国（州の値段の平均×FxRate）。</summary>
+    private static void G4Snap(MultiNationSim s, int q, Dictionary<string, double> eng)
+    {
+        if (q != 23) return;
+        for (int gi = 0; gi < Catalog.Goods.Length; gi++)
+        {
+            double e = 0;
+            foreach (var nn in s.Nations) { double sm = 0; int c = 0; foreach (var rg in nn.World.Regions) if (gi < rg.Markets.Length) { sm += rg.Markets[gi].Price; c++; } if (c > 0) e += sm / c * nn.World.FxRate; }
+            eng[Catalog.Goods[gi].Name] = e;
+        }
+    }
+    private readonly Xunit.Abstractions.ITestOutputHelper? testOut;
+    public TradeInstrumentTests(Xunit.Abstractions.ITestOutputHelper o) { testOut = o; }
+
+    private static void G4Check(Tab t, Action<string> record, Dictionary<string, double> engPrice)
+    {
+        var ids = new Dictionary<string, int>(); for (int g = 0; g < Catalog.Goods.Length; g++) ids[Catalog.Goods[g].Name] = g;
+        var rowRatio = new List<double>(); var pmRef = new List<double>(); var goods = new HashSet<string>();
+        var agg = new Dictionary<(string, string), (double imp, double exp, double impV, double expV, double qp, double q)>();
+        foreach (var r in t.R)
+        {
+            string good = t.S(r, "good"); double p = t.D(r, "priceMeanGold"), qi = t.D(r, "crossImportQty"), qe = t.D(r, "crossExportQty"), vi = t.D(r, "crossImportValue");
+            if (p > 0 && p < 1e300) pmRef.Add(p / Catalog.RefPrices[ids[good]]);
+            if (qi > 0 && vi > 0 && p > 0) { rowRatio.Add(qi * p / vi); goods.Add(good); }
+            var k = (t.S(r, "year"), good); var c = agg.GetValueOrDefault(k);
+            bool px = qe > 0 && p > 0;
+            agg[k] = (c.imp + qi, c.exp + qe, c.impV + vi, c.expV + t.D(r, "crossExportValue"), c.qp + (px ? qe * p : 0), c.q + (px ? qe : 0));
+        }
+        rowRatio.Sort(); pmRef.Sort(); int n = rowRatio.Count;
+        Assert.True(goods.Count >= 30, "対照：正の行の財が 30 以上ある（" + goods.Count + "）");
+        Assert.True(n >= 80, "対照：正の行が 80 以上ある（" + n + "）");
+        record($"G4 記録：行 {n}・量×平均の値段÷額の中央値 {rowRatio[n / 2]:G4}・10 倍以内の割合 {rowRatio.Count(x => x > 0.1 && x < 10) / (double)n:F3}（門にしない）");
+        // (1) 量の保存と CIF≧FOB（年×財）・運賃の分だけ全体で CIF＞FOB（輸入の額に運賃を足し忘れると等しくなる）
+        Assert.True(agg.Values.Count(v => v.exp > 0) >= 10, "対照：越境のある年×財が 10 以上ある");
+        double sumI = 0, sumE = 0;
+        foreach (var (k, v) in agg) { Near(v.exp, v.imp, 1e-9, "量の保存 " + k); Assert.True(v.impV >= v.expV * (1 - 1e-9), "輸入の額（CIF）は輸出の額（FOB）以上 " + k); sumI += v.impV; sumE += v.expV; }
+        Assert.True(sumI > sumE * 1.01, $"運賃の分だけ CIF が FOB を上回る（CIF {sumI}・FOB {sumE}）");
+        // (2) 平均の値段は財の基準の値段の桁（別の出所）。自国の通貨のまま積む・換算を二重に掛けると中央値がずれる
+        Assert.True(pmRef.Count >= 100, "対照：値段の行が 100 以上ある");
+        double mp = pmRef[pmRef.Count / 2]; Assert.True(mp > 0.5 && mp < 2, "平均の値段÷基準の値段の中央値 " + mp);
+        // (2b) 最後の年の平均の値段は、エンジンの州の値段の平均×FxRate（金建て）と財ごとの国の和で合う（為替が 1 の国だけでは換算の抜けが見えない＝G4Fx）
+        string lastYear = t.R.Max(r => int.Parse(t.S(r, "year"))).ToString(); int checkedGoods = 0;
+        foreach (var gname in goods)
+        {
+            double tab = 0;
+            foreach (var r in t.R) if (t.S(r, "year") == lastYear && t.S(r, "good") == gname) { double pv = t.D(r, "priceMeanGold"); if (!double.IsNaN(pv)) tab += pv; }
+            Near(engPrice[gname], tab, 1e-9, "平均の値段の国の和 " + gname); checkedGoods++;
+        }
+        Assert.True(checkedGoods >= 30, "対照：換算を確かめた財が 30 以上ある（" + checkedGoods + "）");
+        // (3) 行の比の中央値は 10 倍の線の内（史実の桁の線）
+        Assert.True(rowRatio[n / 2] > 0.1 && rowRatio[n / 2] < 10, "量×平均の値段÷額の中央値 " + rowRatio[n / 2]);
+        // (4) 越境の単価（輸出の額÷量）は財ごとの値段の水準に従う＝年×財の対数どうしの相関が正（量の代わりに額を積むと単価が全て 1 で相関 0）
+        var xs = new List<double>(); var ys = new List<double>();
+        foreach (var v in agg.Values) if (v.exp > 0 && v.expV > 0 && v.q > 0) { xs.Add(Math.Log(v.expV / v.exp)); ys.Add(Math.Log(v.qp / v.q)); }
+        Assert.True(xs.Count >= 30, "対照：単価の年×財が 30 以上ある（" + xs.Count + "）");
+        double mx = xs.Average(), my = ys.Average(), sxy = 0, sxx = 0, syy = 0;
+        for (int i = 0; i < xs.Count; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); syy += (ys[i] - my) * (ys[i] - my); }
+        double cor = sxx > 1e-12 && syy > 1e-12 ? sxy / Math.Sqrt(sxx * syy) : 0.0;
+        record($"G4 記録：単価と平均の値段の対数の相関 {cor:F3}");
+        Assert.True(cor > 0.2, "単価と平均の値段の対数の相関 " + cor);
     }
 
     /// <summary>T4：R2 の 4 区分の判定を合成の盤面で直接測る（実盤の関税は毎四半期の政策が動かす＝0 に固定できない）。関税 0（duty＝0）では R2a＝0（関税を抜いても何も変わらない）・
