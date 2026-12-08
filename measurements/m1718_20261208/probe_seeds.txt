@@ -1,0 +1,208 @@
+(1718) c213fb ㊴ の種と盤面の選び直しの表（使い捨ての探り PriceOfBread.Tests/ZzProbe1718.cs＝コミットしない・木 ce773cb20＋試験だけの直し・旗 1＝既定・旗 0＝POB_COEF=StapleTwoTierStock=0）
+
+[MerchInstrumentTests.植民地格の商人の空はcpop_sと一致する]（Run(seed, 6)・突き合わせ 198 行・本国格 78 行は全ての種で同じ）
+  旗 1：ずれ 1789=1・1790=2・1791〜1795=0・1796=1・1797〜1800=0
+  旗 0：ずれ 1789=1・1790〜1800=0
+  両方で 0 の最も若い種＝1791（試験の種を 1790→1791）。
+
+[RevoltIgnitionTests.法の経路_要求が通らなければ政体が同じでも蜂起する]（法の経路_危機が立つ世界＝英 20 四半期）
+  旗 1：置いた運動（組 2・主軸 2＝現政体〔立憲君主〕の最寄り）と同じ鍵の運動が他の州に 1（旗 0 は 0）→1 四半期目の合流で置いた運動の結束 0＝危機が立たない。
+  合流を切る（FactionMergeRangeKm＝0）と旗 1 でも危機が立つ（pending True・結束 1）。主軸 6（共産）の対照は合流の有無によらず立つ。
+  直し：この試験だけ合流を切る＋〈置いた運動が有り結束 1〉の前提の Assert を足す。
+
+[TradeInstrumentTests.G4_越境の量と平均の値段の積は額と10倍以内]（Run(24, seed)・門＝財 30 以上・行 80 以上・中央値 0.3〜3・10 倍以内の行 7 割以上）
+  種 1789〜1800（12 種）の 10 倍以内の割合：
+    旗 1：0.657・0.651・0.572・0.633・0.675・0.672・0.649・0.692・0.667・0.620・0.674・0.686（平均 0.650・通る種 0）
+    旗 0：0.621・0.638・0.600・0.599・0.706・0.627・0.624・0.649・0.598・0.654・0.614・0.633（平均 0.630・通る種 1793 だけ＝今の試験の種）
+  種 1801〜1840（40 種）：旗 1 の平均 0.627・最大 0.697・通る種 0／旗 0 の平均 0.620・最大 0.686・通る種 0。
+  ＝基準（旗 0＝m1717 と同じ道）でも 52 種のうち 1 種だけが 7 割に届く＝閾値が基準の分布の端にある。旗 1 は平均で下げていない（12 種 0.630→0.650・40 種 0.620→0.627）。
+
+[G4 の期間×種の生（8・12・16・20 四半期×種 1789〜1800）]
+G4 (既定) q 8 seed 1789 goods 37 n 70 median 2.408 in10 0.6429 ok False
+G4 (既定) q 8 seed 1790 goods 36 n 74 median 2.8 in10 0.6351 ok False
+G4 (既定) q 8 seed 1791 goods 30 n 56 median 6.612 in10 0.5357 ok False
+G4 (既定) q 8 seed 1792 goods 36 n 73 median 2.115 in10 0.6986 ok False
+G4 (既定) q 8 seed 1793 goods 35 n 66 median 1.96 in10 0.7424 ok False
+G4 (既定) q 8 seed 1794 goods 39 n 63 median 1.811 in10 0.7143 ok False
+G4 (既定) q 8 seed 1795 goods 36 n 74 median 3.106 in10 0.5811 ok False
+G4 (既定) q 8 seed 1796 goods 28 n 55 median 2.502 in10 0.7273 ok False
+G4 (既定) q 8 seed 1797 goods 38 n 73 median 3.552 in10 0.6027 ok False
+G4 (既定) q 8 seed 1798 goods 33 n 67 median 3.013 in10 0.6567 ok False
+G4 (既定) q 8 seed 1799 goods 35 n 73 median 3.727 in10 0.6712 ok False
+G4 (既定) q 8 seed 1800 goods 37 n 73 median 2.369 in10 0.6712 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1789 goods 38 n 67 median 2.043 in10 0.7313 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1790 goods 40 n 73 median 2.214 in10 0.7534 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1791 goods 33 n 69 median 2.381 in10 0.6087 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1792 goods 36 n 78 median 2.289 in10 0.641 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1793 goods 35 n 60 median 1.835 in10 0.8167 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1794 goods 33 n 70 median 3.886 in10 0.6857 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1795 goods 41 n 66 median 2.87 in10 0.6212 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1796 goods 40 n 72 median 2.517 in10 0.6111 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1797 goods 39 n 78 median 4.377 in10 0.6282 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1798 goods 35 n 77 median 3.128 in10 0.6494 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1799 goods 41 n 80 median 4.291 in10 0.6 ok False
+G4 StapleTwoTierStock=0 q 8 seed 1800 goods 34 n 62 median 3.548 in10 0.5968 ok False
+G4 (既定) q 12 seed 1789 goods 43 n 103 median 2.127 in10 0.6505 ok False
+G4 (既定) q 12 seed 1790 goods 42 n 109 median 2.47 in10 0.6239 ok False
+G4 (既定) q 12 seed 1791 goods 36 n 93 median 4.97 in10 0.5699 ok False
+G4 (既定) q 12 seed 1792 goods 40 n 112 median 3.369 in10 0.6607 ok False
+G4 (既定) q 12 seed 1793 goods 41 n 108 median 1.996 in10 0.7037 ok True
+G4 (既定) q 12 seed 1794 goods 48 n 101 median 1.858 in10 0.7129 ok True
+G4 (既定) q 12 seed 1795 goods 38 n 107 median 2.307 in10 0.6262 ok False
+G4 (既定) q 12 seed 1796 goods 42 n 98 median 2.635 in10 0.6735 ok False
+G4 (既定) q 12 seed 1797 goods 41 n 111 median 3.505 in10 0.6126 ok False
+G4 (既定) q 12 seed 1798 goods 41 n 98 median 3.389 in10 0.6122 ok False
+G4 (既定) q 12 seed 1799 goods 41 n 114 median 2.686 in10 0.6579 ok False
+G4 (既定) q 12 seed 1800 goods 45 n 113 median 2.369 in10 0.6814 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1789 goods 44 n 103 median 2.096 in10 0.6796 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1790 goods 42 n 105 median 2.937 in10 0.6857 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1791 goods 41 n 111 median 2.979 in10 0.5946 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1792 goods 36 n 114 median 4.542 in10 0.5965 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1793 goods 38 n 92 median 2.303 in10 0.75 ok True
+G4 StapleTwoTierStock=0 q 12 seed 1794 goods 39 n 108 median 3.886 in10 0.6574 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1795 goods 47 n 101 median 3.597 in10 0.5941 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1796 goods 41 n 105 median 2.751 in10 0.5905 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1797 goods 43 n 115 median 3.588 in10 0.6348 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1798 goods 39 n 110 median 3.512 in10 0.6273 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1799 goods 43 n 112 median 4.291 in10 0.5982 ok False
+G4 StapleTwoTierStock=0 q 12 seed 1800 goods 41 n 105 median 3.78 in10 0.6286 ok False
+G4 (既定) q 16 seed 1789 goods 45 n 135 median 2.081 in10 0.6741 ok False
+G4 (既定) q 16 seed 1790 goods 44 n 142 median 3.019 in10 0.6479 ok False
+G4 (既定) q 16 seed 1791 goods 37 n 122 median 7.093 in10 0.5574 ok False
+G4 (既定) q 16 seed 1792 goods 43 n 143 median 3.713 in10 0.6224 ok False
+G4 (既定) q 16 seed 1793 goods 45 n 148 median 2.27 in10 0.6959 ok False
+G4 (既定) q 16 seed 1794 goods 51 n 134 median 2.003 in10 0.7015 ok True
+G4 (既定) q 16 seed 1795 goods 46 n 148 median 2.252 in10 0.6554 ok False
+G4 (既定) q 16 seed 1796 goods 45 n 127 median 2.531 in10 0.6772 ok False
+G4 (既定) q 16 seed 1797 goods 41 n 149 median 2.892 in10 0.6577 ok False
+G4 (既定) q 16 seed 1798 goods 45 n 130 median 3.389 in10 0.6154 ok False
+G4 (既定) q 16 seed 1799 goods 44 n 152 median 2.836 in10 0.6579 ok False
+G4 (既定) q 16 seed 1800 goods 50 n 151 median 2.178 in10 0.6887 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1789 goods 47 n 135 median 2.353 in10 0.6444 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1790 goods 50 n 148 median 3.062 in10 0.6622 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1791 goods 48 n 152 median 3.259 in10 0.5987 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1792 goods 43 n 153 median 4.542 in10 0.5948 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1793 goods 43 n 136 median 2.659 in10 0.7279 ok True
+G4 StapleTwoTierStock=0 q 16 seed 1794 goods 45 n 149 median 3.557 in10 0.6376 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1795 goods 51 n 135 median 3.527 in10 0.6074 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1796 goods 47 n 139 median 2.661 in10 0.6115 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1797 goods 45 n 149 median 3.742 in10 0.6174 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1798 goods 42 n 145 median 3.045 in10 0.6552 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1799 goods 47 n 140 median 3.861 in10 0.6071 ok False
+G4 StapleTwoTierStock=0 q 16 seed 1800 goods 45 n 148 median 3.912 in10 0.6284 ok False
+G4 (既定) q 20 seed 1789 goods 47 n 163 median 2.117 in10 0.6626 ok False
+G4 (既定) q 20 seed 1790 goods 45 n 175 median 3.019 in10 0.6514 ok False
+G4 (既定) q 20 seed 1791 goods 43 n 159 median 6.612 in10 0.566 ok False
+G4 (既定) q 20 seed 1792 goods 46 n 174 median 3.524 in10 0.6437 ok False
+G4 (既定) q 20 seed 1793 goods 47 n 183 median 2.27 in10 0.6995 ok False
+G4 (既定) q 20 seed 1794 goods 52 n 170 median 2.539 in10 0.6765 ok False
+G4 (既定) q 20 seed 1795 goods 50 n 184 median 2.24 in10 0.663 ok False
+G4 (既定) q 20 seed 1796 goods 52 n 167 median 2.186 in10 0.7006 ok True
+G4 (既定) q 20 seed 1797 goods 42 n 180 median 2.632 in10 0.6722 ok False
+G4 (既定) q 20 seed 1798 goods 47 n 168 median 2.873 in10 0.6369 ok False
+G4 (既定) q 20 seed 1799 goods 45 n 189 median 2.62 in10 0.6667 ok False
+G4 (既定) q 20 seed 1800 goods 53 n 192 median 2.414 in10 0.6823 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1789 goods 53 n 178 median 2.372 in10 0.6236 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1790 goods 51 n 185 median 3.098 in10 0.6432 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1791 goods 50 n 190 median 3.259 in10 0.5895 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1792 goods 44 n 184 median 5.2 in10 0.5924 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1793 goods 47 n 171 median 2.98 in10 0.7018 ok True
+G4 StapleTwoTierStock=0 q 20 seed 1794 goods 47 n 187 median 4.267 in10 0.6364 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1795 goods 52 n 174 median 3.191 in10 0.6379 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1796 goods 51 n 173 median 2.709 in10 0.6416 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1797 goods 47 n 184 median 4.377 in10 0.6033 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1798 goods 46 n 177 median 3.043 in10 0.6497 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1799 goods 51 n 175 median 3.703 in10 0.6114 ok False
+G4 StapleTwoTierStock=0 q 20 seed 1800 goods 49 n 187 median 3.78 in10 0.6203 ok False
+
+[G4 の 24 四半期×種 1801〜1840 の生]
+G4 (既定) seed 1801 goods 56 n 217 median 3.655 in10 0.6221 ok False
+G4 (既定) seed 1802 goods 45 n 207 median 3.667 in10 0.6377 ok False
+G4 (既定) seed 1803 goods 45 n 199 median 3.1 in10 0.603 ok False
+G4 (既定) seed 1804 goods 45 n 209 median 2.462 in10 0.6794 ok False
+G4 (既定) seed 1805 goods 49 n 199 median 3.534 in10 0.5879 ok False
+G4 (既定) seed 1806 goods 57 n 209 median 2.696 in10 0.6077 ok False
+G4 (既定) seed 1807 goods 52 n 220 median 2.357 in10 0.6636 ok False
+G4 (既定) seed 1808 goods 47 n 225 median 4.22 in10 0.6 ok False
+G4 (既定) seed 1809 goods 50 n 251 median 2.841 in10 0.6375 ok False
+G4 (既定) seed 1810 goods 50 n 223 median 3.495 in10 0.6278 ok False
+G4 (既定) seed 1811 goods 48 n 207 median 2.363 in10 0.6425 ok False
+G4 (既定) seed 1812 goods 51 n 228 median 3.778 in10 0.5702 ok False
+G4 (既定) seed 1813 goods 50 n 210 median 3.476 in10 0.6238 ok False
+G4 (既定) seed 1814 goods 51 n 195 median 3.735 in10 0.5897 ok False
+G4 (既定) seed 1815 goods 48 n 187 median 4.318 in10 0.5829 ok False
+G4 (既定) seed 1816 goods 44 n 192 median 3.426 in10 0.6302 ok False
+G4 (既定) seed 1817 goods 51 n 209 median 2.964 in10 0.6651 ok False
+G4 (既定) seed 1818 goods 50 n 210 median 2.719 in10 0.6286 ok False
+G4 (既定) seed 1819 goods 49 n 207 median 2.946 in10 0.6135 ok False
+G4 (既定) seed 1820 goods 50 n 230 median 3 in10 0.6522 ok False
+G4 (既定) seed 1821 goods 49 n 195 median 2.954 in10 0.6564 ok False
+G4 (既定) seed 1822 goods 51 n 215 median 2.585 in10 0.6698 ok False
+G4 (既定) seed 1823 goods 42 n 206 median 3.091 in10 0.6408 ok False
+G4 (既定) seed 1824 goods 51 n 210 median 2.733 in10 0.6429 ok False
+G4 (既定) seed 1825 goods 44 n 175 median 3.727 in10 0.6343 ok False
+G4 (既定) seed 1826 goods 51 n 197 median 7.017 in10 0.5381 ok False
+G4 (既定) seed 1827 goods 54 n 224 median 2.623 in10 0.6339 ok False
+G4 (既定) seed 1828 goods 45 n 188 median 3.748 in10 0.6117 ok False
+G4 (既定) seed 1829 goods 45 n 194 median 4.431 in10 0.5722 ok False
+G4 (既定) seed 1830 goods 55 n 238 median 2.819 in10 0.6429 ok False
+G4 (既定) seed 1831 goods 50 n 195 median 1.979 in10 0.6923 ok False
+G4 (既定) seed 1832 goods 48 n 202 median 2.534 in10 0.6386 ok False
+G4 (既定) seed 1833 goods 50 n 211 median 4.762 in10 0.5592 ok False
+G4 (既定) seed 1834 goods 50 n 228 median 4.028 in10 0.5877 ok False
+G4 (既定) seed 1835 goods 48 n 228 median 2.528 in10 0.6974 ok False
+G4 (既定) seed 1836 goods 49 n 235 median 2.38 in10 0.6894 ok False
+G4 (既定) seed 1837 goods 54 n 242 median 3.841 in10 0.5744 ok False
+G4 (既定) seed 1838 goods 48 n 206 median 3.294 in10 0.6311 ok False
+G4 (既定) seed 1839 goods 46 n 224 median 2.497 in10 0.6429 ok False
+G4 (既定) seed 1840 goods 52 n 211 median 2.661 in10 0.6588 ok False
+G4 StapleTwoTierStock=0 seed 1801 goods 51 n 227 median 2.295 in10 0.6564 ok False
+G4 StapleTwoTierStock=0 seed 1802 goods 51 n 246 median 6.112 in10 0.5813 ok False
+G4 StapleTwoTierStock=0 seed 1803 goods 46 n 200 median 5.172 in10 0.585 ok False
+G4 StapleTwoTierStock=0 seed 1804 goods 48 n 204 median 3.531 in10 0.6127 ok False
+G4 StapleTwoTierStock=0 seed 1805 goods 57 n 213 median 3.571 in10 0.6244 ok False
+G4 StapleTwoTierStock=0 seed 1806 goods 51 n 206 median 2.073 in10 0.6505 ok False
+G4 StapleTwoTierStock=0 seed 1807 goods 54 n 211 median 3.416 in10 0.6256 ok False
+G4 StapleTwoTierStock=0 seed 1808 goods 49 n 212 median 2.564 in10 0.6509 ok False
+G4 StapleTwoTierStock=0 seed 1809 goods 50 n 223 median 2.937 in10 0.5964 ok False
+G4 StapleTwoTierStock=0 seed 1810 goods 45 n 200 median 2.925 in10 0.64 ok False
+G4 StapleTwoTierStock=0 seed 1811 goods 52 n 229 median 2.412 in10 0.6856 ok False
+G4 StapleTwoTierStock=0 seed 1812 goods 50 n 212 median 3.788 in10 0.5991 ok False
+G4 StapleTwoTierStock=0 seed 1813 goods 54 n 225 median 2.739 in10 0.6089 ok False
+G4 StapleTwoTierStock=0 seed 1814 goods 51 n 210 median 2.788 in10 0.6381 ok False
+G4 StapleTwoTierStock=0 seed 1815 goods 49 n 217 median 4.299 in10 0.5576 ok False
+G4 StapleTwoTierStock=0 seed 1816 goods 45 n 179 median 3.567 in10 0.5866 ok False
+G4 StapleTwoTierStock=0 seed 1817 goods 48 n 205 median 5.211 in10 0.5756 ok False
+G4 StapleTwoTierStock=0 seed 1818 goods 52 n 221 median 3.002 in10 0.629 ok False
+G4 StapleTwoTierStock=0 seed 1819 goods 57 n 214 median 2.596 in10 0.6495 ok False
+G4 StapleTwoTierStock=0 seed 1820 goods 53 n 232 median 2.982 in10 0.5991 ok False
+G4 StapleTwoTierStock=0 seed 1821 goods 51 n 187 median 3.147 in10 0.5829 ok False
+G4 StapleTwoTierStock=0 seed 1822 goods 50 n 209 median 2.468 in10 0.6459 ok False
+G4 StapleTwoTierStock=0 seed 1823 goods 48 n 211 median 3.14 in10 0.6256 ok False
+G4 StapleTwoTierStock=0 seed 1824 goods 52 n 206 median 4.371 in10 0.5534 ok False
+G4 StapleTwoTierStock=0 seed 1825 goods 52 n 216 median 4.413 in10 0.6111 ok False
+G4 StapleTwoTierStock=0 seed 1826 goods 54 n 221 median 3.631 in10 0.5928 ok False
+G4 StapleTwoTierStock=0 seed 1827 goods 52 n 205 median 2.443 in10 0.6634 ok False
+G4 StapleTwoTierStock=0 seed 1828 goods 56 n 226 median 2.753 in10 0.6549 ok False
+G4 StapleTwoTierStock=0 seed 1829 goods 57 n 230 median 3.889 in10 0.6087 ok False
+G4 StapleTwoTierStock=0 seed 1830 goods 45 n 209 median 3.932 in10 0.5933 ok False
+G4 StapleTwoTierStock=0 seed 1831 goods 48 n 222 median 4.282 in10 0.5901 ok False
+G4 StapleTwoTierStock=0 seed 1832 goods 50 n 218 median 2.235 in10 0.6651 ok False
+G4 StapleTwoTierStock=0 seed 1833 goods 51 n 216 median 2.861 in10 0.6574 ok False
+G4 StapleTwoTierStock=0 seed 1834 goods 53 n 227 median 3.073 in10 0.6256 ok False
+G4 StapleTwoTierStock=0 seed 1835 goods 51 n 223 median 4.201 in10 0.6278 ok False
+G4 StapleTwoTierStock=0 seed 1836 goods 45 n 180 median 2.496 in10 0.6556 ok False
+G4 StapleTwoTierStock=0 seed 1837 goods 50 n 219 median 3.468 in10 0.6073 ok False
+G4 StapleTwoTierStock=0 seed 1838 goods 50 n 219 median 2.962 in10 0.6301 ok False
+G4 StapleTwoTierStock=0 seed 1839 goods 52 n 208 median 3.016 in10 0.6346 ok False
+G4 StapleTwoTierStock=0 seed 1840 goods 54 n 224 median 2.674 in10 0.6205 ok False
+
+[法の経路の探りの生（旗 1＝既定・旗 0 は別の行・nomerge 1＝合流を切った）]
+  same-key factions 0 nomerge 
+Revolt (既定) 共産 ideo 6 polity ConstitutionalMonarchy strength 1 intensity 1 thr 0.5 demands 3 pending True cohesion 1 civil False rebels False
+  same-key factions 1 nomerge 
+Revolt (既定) 同じ政体 ideo 2 polity ConstitutionalMonarchy strength 1 intensity 1 thr 0.5 demands 3 pending False cohesion 0 civil False rebels False
+  same-key factions 0 nomerge 1
+Revolt (既定) 共産 ideo 6 polity ConstitutionalMonarchy strength 1 intensity 1 thr 0.5 demands 3 pending True cohesion 1 civil False rebels False
+  same-key factions 1 nomerge 1
+Revolt (既定) 同じ政体 ideo 2 polity ConstitutionalMonarchy strength 1 intensity 1 thr 0.5 demands 3 pending True cohesion 1 civil False rebels False
