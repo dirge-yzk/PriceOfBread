@@ -36,7 +36,7 @@ public class StapleTwoTierTests
     }
 
     /// <summary>1 か月だけ消費を回す。flag＝StapleTwoTier・stock＝在庫（0 の財は作り手も外す）・budgetPerHead＝判定する POP の 1 人あたりの貯蓄（他の POP は 1e12）。</summary>
-    static (World W, Region R, double[] B) Month(double flag, double[] stock, double budgetPerHead, Action<Coefficients>? coef = null, NationConfig? nation = null, INationAgent? agent = null, bool ins = false)
+    static (World W, Region R, double[] B) Month(double flag, double[] stock, double budgetPerHead, Action<Coefficients>? coef = null, NationConfig? nation = null, INationAgent? agent = null, bool ins = false, Action<Region>? board = null)
     {
         bool saved = Instruments.On;
         Instruments.On = ins;
@@ -54,6 +54,7 @@ public class StapleTwoTierTests
                 r.Markets[g].Stock = stock[i];
                 if (stock[i] == 0) r.Producers.RemoveAll(s => s.GoodId == g);   // 在庫 0 の財は産出も 0（作り手を外す）
             }
+            board?.Invoke(r);
             var b = new double[r.Pops.Count];
             for (int i = 0; i < r.Pops.Count; i++) { b[i] = Judged(r, i) ? budgetPerHead * r.Pops[i].Size : 1e12; r.Pops[i].SetSavings(b[i]); }
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
@@ -106,6 +107,42 @@ public class StapleTwoTierTests
         Assert.True(n >= 3, $"判定した POP が少ない {n}");
     }
 
+    /// <summary>(1714) 追記 3（反証の中 1・記録の試験＝門ではない）：最も安い野菜の在庫を〈全て足りる時に売れた野菜の量−2 回目の不足の和の半分〉に置く（野菜の作り手は外す）。
+    /// 予算は安い食の費用と好む食の費用の中点（λ＝0.5）。安い食の費用 C_min は在庫の量を見ないので、予算≧C_min でも満たされない分が出うる＝その大きさを出す。Assert は対照（野菜が尽きた・在庫≧0・件数）だけ。</summary>
+    [Fact]
+    public void T8_記録_最も安い財の在庫が2回目の不足の半分しか無い時の予算が安い食の費用以上のPOPの充足()
+    {
+        var (cPref, cMin, _) = Costs([true, true, true, true, true]);
+        double head = 0.5 * (cPref + cMin);
+        int veg = Catalog.VegetableId;
+        Action<Region> noVegMaker = rg => rg.Producers.RemoveAll(s => s.GoodId == veg);
+        var (_, rf, _) = Month(1, Plenty, head, board: noVegMaker);
+        double rSum = 0;
+        for (int i = 0; i < rf.Pops.Count; i++) if (Judged(rf, i)) rSum += 0.5 * NeedSum * rf.Pops[i].Size;   // λ＝0.5 → R＝(1−λ)×M（自給率 0 の POP）
+        double x = rf.Markets[veg].LastSold - 0.5 * rSum;
+        Assert.True(rSum > 0 && x > 0, $"盤面が立たない（R の和 {rSum}・野菜の在庫 {x}）");
+        var (w, r, b) = Month(1, [1e9, 1e9, x, 1e9, 1e9], head, board: noVegMaker, ins: true);
+        Assert.True(r.Markets[veg].Stock <= 1e-6 * x, $"対照：野菜が尽きない（残り {r.Markets[veg].Stock}・置いた {x}）");
+        foreach (int g in Staples) Assert.True(r.Markets[g].Stock >= 0, $"財 {g} の在庫が負 {r.Markets[g].Stock}");
+        int n = 0; double fMin = double.PositiveInfinity, fSum = 0, spent = 0, bSum = 0, judgedUnmet = 0;
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            if (!Judged(r, i)) continue;
+            n++;
+            var p = r.Pops[i];
+            fMin = Math.Min(fMin, p.FoodFill); fSum += p.FoodFill; spent += b[i] - p.RemainingBudget; bSum += b[i];
+            judgedUnmet += Math.Max(0, p.FoodNeed - p.FoodMet);
+            _out.WriteLine($"{p.ClassName}：FoodFill {p.FoodFill:G6}・使った金÷予算 {(b[i] - p.RemainingBudget) / b[i]:G6}");
+        }
+        Assert.True(n >= 3, $"判定した POP が少ない {n}");
+        // 計器 f2_s の追記 3 の列（unmetAboveMinQty）：判定した POP は手の算術で予算≧安い食の費用（中点）＝その不足は全て〈予算≧安い食の費用〉の側に入る。不足の全体を超えない。
+        var a = Instruments.F2Of(w);
+        Assert.True(judgedUnmet > 0, $"対照：判定した POP に不足が無い＝この盤面の記録が立たない（{judgedUnmet}）");
+        Assert.True(a is not null && a.UnmetAboveMin >= judgedUnmet * (1 - 1e-9) && a.UnmetAboveMin <= a.Unmet * (1 + 1e-9),
+            $"計器の不足の列が合わない：予算≧安い食の費用の分 {a?.UnmetAboveMin}・不足の全体 {a?.Unmet}・判定した POP の不足 {judgedUnmet}");
+        _out.WriteLine($"記録：判定した POP {n}・FoodFill の最小 {fMin:G6}・平均 {fSum / n:G6}・使った金÷予算 {spent / bSum:G6}（R の和 {rSum:G6}・野菜の在庫 {x:G6}）");
+    }
+
     [Fact]
     public void T3_予算が安い食の費用に届かなければ安い食だけを予算の分だけ買う()
     {
@@ -146,6 +183,8 @@ public class StapleTwoTierTests
             foreach (var rr in w.Regions) foreach (var m in rr.Markets) Assert.True(m.Stock >= 0, $"{rr.Name} の在庫が負 {m.Stock}");
             var a = Instruments.F2Of(w);
             Assert.True(a is not null && a.Got2 > 0, $"前提が崩れた：2 回目に買った量が 0（{a?.Got2}）");
+            Assert.True(a!.RegionMonths > 0 && double.IsFinite(a.DlnCheap3) && double.IsFinite(a.DlnPref2) && a.CheapSwitches <= a.RegionMonths,
+                $"計器 f2_s の追記 3 の列（州×月 {a.RegionMonths}・入れ替わり {a.CheapSwitches}・値の差 {a.DlnPref2}／{a.DlnCheap3}）");
         }
         finally { Instruments.On = saved; }
     }
@@ -173,6 +212,7 @@ public class StapleTwoTierTests
         var f1 = Swing(1); var f0 = Swing(0);
         _out.WriteLine($"旗 1：値の振れ 前半 {f1.P1:G6}・後半 {f1.P2:G6}／割合の振れ 前半 {f1.S1:G6}・後半 {f1.S2:G6}");
         _out.WriteLine($"旗 0：値の振れ 前半 {f0.P1:G6}・後半 {f0.P2:G6}／割合の振れ 前半 {f0.S1:G6}・後半 {f0.S2:G6}（記録）");
+        _out.WriteLine($"旗 1÷旗 0（記録・追記 3）：値の振れ 前半 {f1.P1 / f0.P1:G4}・後半 {f1.P2 / f0.P2:G4}／割合の振れ 前半 {f1.S1 / f0.S1:G4}・後半 {f1.S2 / f0.S2:G4}");
         Assert.True(f1.P2 <= f1.P1, $"旗 1 の値の振れが後半で減らない（前半 {f1.P1:G6}・後半 {f1.P2:G6}）");
         Assert.True(f1.S2 <= f1.S1, $"旗 1 の売れた量の割合の振れが後半で減らない（前半 {f1.S1:G6}・後半 {f1.S2:G6}）");
     }

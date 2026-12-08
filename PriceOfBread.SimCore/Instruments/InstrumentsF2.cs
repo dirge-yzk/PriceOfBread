@@ -8,11 +8,21 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string F2HeaderText = "year\tq\tnation\tallPopK\tmarketNeedQty\tlam0PopK\tlamMidPopK\tlam1PopK\tbelowMinPopK\tpopBoughtQty\tgot1Qty\tgot2Qty"
-        + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty";
+        + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty"
+        + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize";   // (1714) 追記 3：反証の中 1・中 2 の記録の列
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
 
-    internal sealed class F2Acc { public double AllPopK, MarketNeed, Lam0, LamMid, Lam1, BelowMin, PopBought, Got2; public readonly double[] Got2Good = new double[5]; }
+    internal sealed class F2Acc
+    {
+        public double AllPopK, MarketNeed, Lam0, LamMid, Lam1, BelowMin, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
+        public readonly double[] Got2Good = new double[5];
+        public Region? HeadRegion;
+        public readonly System.Collections.Generic.List<bool> AboveMin = new();
+    }
+    /// <summary>州ごとの前の月の主食 5 財の値と最安の財（計器だけの写し・セーブに載らない）。</summary>
+    sealed class F2Prev { public bool Has; public int Cheapest = -1; public readonly double[] Px = new double[5]; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, F2Prev> F2Prevs = new();
     sealed class F2Sink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, F2Acc> F2Accs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, F2Sink> F2Sinks = new();
@@ -32,6 +42,21 @@ public static partial class Instruments
             var m = r.Markets[g.Id];
             if (m.Stock + m.LastProduced > 0 && m.Price < pMin) pMin = m.Price;
         }
+        // (1714) 追記 3（反証の中 2・記録）：州×月の主食の値の対数の差の絶対値（パン・米と、野菜・ジャガイモ・トウモロコシ）と、在庫か産出のある最安の財（m.Price）の入れ替わり。
+        var pv = F2Prevs.GetValue(r, _ => new F2Prev());
+        int cheap = -1; double cheapPx = double.PositiveInfinity;
+        for (int k = 0; k < F2Staples.Length; k++)
+        {
+            int g = F2Staples[k];
+            if (g >= r.Markets.Length) continue;
+            var m = r.Markets[g];
+            if (m.Stock + m.LastProduced > 0 && m.Price < cheapPx) { cheapPx = m.Price; cheap = k; }
+            if (pv.Has && pv.Px[k] > 0 && m.Price > 0) { double d = System.Math.Abs(System.Math.Log(m.Price / pv.Px[k])); if (k < 2) a.DlnPref2 += d; else a.DlnCheap3 += d; }
+            pv.Px[k] = m.Price;
+        }
+        if (pv.Has) { a.RegionMonths += 1; if (cheap != pv.Cheapest) a.CheapSwitches += 1; }
+        pv.Cheapest = cheap; pv.Has = true;
+        a.HeadRegion = r; a.AboveMin.Clear();
         double harvest = r.HarvestFactor * r.WeatherBandFactor;
         foreach (var p in r.Pops)
         {
@@ -47,6 +72,7 @@ public static partial class Instruments
             a.AllPopK += p.Size; a.MarketNeed += need;
             if (lam <= 0) a.Lam0 += p.Size; else if (lam >= 1) a.Lam1 += p.Size; else a.LamMid += p.Size;
             if (need > 0 && b < cMin) a.BelowMin += p.Size;
+            a.AboveMin.Add(need > 0 && !double.IsPositiveInfinity(pMin) && b >= cMin);
         }
     }
 
@@ -62,6 +88,16 @@ public static partial class Instruments
             if (r.Markets[g].PopBought is { } pb) foreach (var v in pb) a.PopBought += v;
             if (sold2 is not null && g < sold2.Length) { a.Got2 += sold2[g]; a.Got2Good[k] += sold2[g]; }
         }
+        // (1714) 追記 3（反証の中 1・記録）：締めの後に残った食の不足 FoodNeed−FoodMet（Nutrition＝1 の間は量）と、そのうち頭で予算≧安い食の費用（計器の式）だった POP の分。
+        bool match = ReferenceEquals(a.HeadRegion, r) && a.AboveMin.Count == r.Pops.Count;
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            double u = r.Pops[i].FoodNeed - r.Pops[i].FoodMet;
+            if (!(u > 0)) continue;
+            a.Unmet += u;
+            if (match && a.AboveMin[i]) a.UnmetAboveMin += u;
+        }
+        a.HeadRegion = null;
     }
 
     static void F2Table(MultiNationSim sim, ulong seed, int q)
@@ -81,8 +117,11 @@ public static partial class Instruments
               .Append('\t').Append(FR(a.AllPopK)).Append('\t').Append(FR(a.MarketNeed)).Append('\t').Append(FR(a.Lam0)).Append('\t').Append(FR(a.LamMid)).Append('\t').Append(FR(a.Lam1))
               .Append('\t').Append(FR(a.BelowMin)).Append('\t').Append(FR(a.PopBought)).Append('\t').Append(FR(a.PopBought - a.Got2)).Append('\t').Append(FR(a.Got2));
             for (int k = 0; k < 5; k++) sb.Append('\t').Append(FR(a.Got2Good[k]));
+            sb.Append('\t').Append(FR(a.Unmet)).Append('\t').Append(FR(a.UnmetAboveMin)).Append('\t').Append(FR(a.RegionMonths)).Append('\t').Append(FR(a.CheapSwitches))
+              .Append('\t').Append(FR(a.DlnPref2)).Append('\t').Append(FR(a.DlnCheap3));
             sk.W.WriteLine(sb.ToString());
             a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
+            a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
         }
     }
 

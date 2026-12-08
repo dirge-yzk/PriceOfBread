@@ -2,10 +2,13 @@
 # 使い方: python -X utf8 -I read_f2.py <基準の生> <腕の生> <種の起点> [種の数=10]
 # 出す物は全て記録（採否は合流の M と S11 の止める線が決める）。
 #   [0] 働きの段（f2_s＝この線の計器・旗 1 の腕だけで 0 でない）：2 回目に買った量の割合・財ごとの内訳・λ の分布（0・中・1 の人口の割合）・予算が安い食の費用に届かない人口の割合。
+#       λ の分布は計器の近似（値は m.Price で買い値でない・自給の掛け目は収穫×天候で収穫の三重積でない・地理の門と習慣を含まない）＝エンジンの λ ではない（追記 3）。
+#       追記 3 の記録：締めの後に残った食の不足と、そのうち予算≧安い食の費用（計器の式）の POP の分の割合・州×月の最安の財の入れ替わりの率・州×月の主食の値の対数の差の絶対値の平均（旗 1 の腕の中だけ＝基準に f2_s は無い）。
+#       fd_s の desiredOld は旗 1 では削りの無い値（priceFactor＝1）＝交差の弾力を含まない。
 #   [1] FoodFill（satneeds_s の foodFillLastMonth・国×四半期）：種ごとに四半期の平均 → 種の中央。欧米 5 国と日・清。
 #   [2] 主食の売れた量（nationgood_s の demandQty−shortageQty・世界の和・10 年おきの年の和）：財ごとの腕÷基準（種ごとの比の中央と、和の比）。
 #   [3] 飢えの死（pop_s の N 行の deathsFamineK÷popMeanK・年あたり‰）：世界と 7 国・種の中央。
-#   [4] 記録：人口（nation_s の最後の四半期の totalPopulationK）・主食の値（nationgood_s priceMeanGold の国×年の中央）・主食の越境の輸入量（crossImportQty の和）。
+#   [4] 記録：人口（nation_s の最後の四半期の totalPopulationK）・主食の値（nationgood_s priceMeanGold の国×年の中央）・主食の越境の輸入量（crossImportQty の和）・安い 3 財（野菜・ジャガイモ・トウモロコシ）とパン・米に分けた越境の輸入量の和（追記 3）。
 # 同じ台本で基準と腕を数える（⑰）。表が無い種は数えず、数えた種の数を出す。
 import sys, os, statistics
 
@@ -122,7 +125,7 @@ def f2table(raw, seed):
     if t is None:
         return None
     h, rs = t
-    cols = [c for c in h if c.endswith("Qty") or c.endswith("PopK") or c.endswith("Cost")]
+    cols = [c for c in h if c not in ("year", "q", "nation")]
     s = {c: 0.0 for c in cols}
     for r in rs:
         for c in cols:
@@ -154,6 +157,12 @@ def main():
             print(f"    λ の分布（人口の割合）：0＝{fmt(tot.get('lam0PopK', 0.0) / allk)}・中＝{fmt(tot.get('lamMidPopK', 0.0) / allk)}・1＝{fmt(tot.get('lam1PopK', 0.0) / allk)}・予算＜安い食の費用＝{fmt(tot.get('belowMinPopK', 0.0) / allk)}")
         parts = [f"{g} {fmt(tot.get('got2Good' + str(i) + 'Qty', 0.0) / got2 if got2 > 0 else None, 3)}" for i, g in enumerate(STAPLES)]
         print("    2 回目の財ごとの割合（主食の順＝パン・米・野菜・ジャガイモ・トウモロコシ）：" + "・".join(parts))
+        if "unmetFoodQty" in tot:
+            mn, un, ua = tot.get("marketNeedQty", 0.0), tot["unmetFoodQty"], tot.get("unmetAboveMinQty", 0.0)
+            rm = tot.get("regionMonthN", 0.0)
+            print(f"    追記 3：締めの後に残った不足÷市場の必要 {fmt(un / mn if mn > 0 else None)}・うち予算≧安い食の費用の POP の分 {fmt(ua / un if un > 0 else None)}（不足の量の内の割合）")
+            if rm > 0:
+                print(f"    追記 3：州×月 {rm:.0f}・最安の財の入れ替わりの率 {fmt(tot.get('cheapSwitchN', 0.0) / rm)}・値の対数の差の絶対値の平均 パンと米 {fmt(tot.get('absDlnPxBreadRice', 0.0) / (2 * rm))}・野菜とジャガイモとトウモロコシ {fmt(tot.get('absDlnPxVegPotMaize', 0.0) / (3 * rm))}")
 
     print("[1] FoodFill（satneeds_s foodFillLastMonth・種ごとの四半期の平均の種の中央）")
     fb = [x for x in (foodfill(base, s) for s in seeds) if x is not None]
@@ -196,6 +205,9 @@ def main():
         b = med([x[2][g] for x in sbv]); a = med([x[2][g] for x in sav])
         ib = sum(x[1][g] for x in sbv); ia = sum(x[1][g] for x in sav)
         print(f"  {g}: 値の中央 基準 {fmt(b)}・腕 {fmt(a)}／越境の輸入量 基準 {ib:.4g}・腕 {ia:.4g}")
+    for label, gs in (("安い 3 財（野菜・ジャガイモ・トウモロコシ）", STAPLES[2:]), ("パンと米", STAPLES[:2])):
+        ib = sum(x[1][g] for x in sbv for g in gs); ia = sum(x[1][g] for x in sav for g in gs)
+        print(f"  越境の輸入量の和 {label}: 基準 {ib:.4g}・腕 {ia:.4g}・比 {fmt(ia / ib if ib > 0 else None)}（追記 3）")
 
 
 if __name__ == "__main__":
