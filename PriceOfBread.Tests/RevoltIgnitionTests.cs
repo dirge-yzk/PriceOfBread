@@ -1264,6 +1264,8 @@ public class RevoltIgnitionTests
     {
         // 体制内の要求（主軸の最寄り政体＝現政体・旧は受諾の枝＝蜂起しない側）＝通知→誰も目標を置かない（NullAgent・法律タブも触らない）→要求が通らない→蜂起
         var (w, f) = 法の経路_危機が立つ世界();
+        w.Coef.FactionMergeRangeKm = 0;   // (1718) c213fb ㊴ 軌道に依る前提：置いた運動（組 2・主軸＝現政体の最寄り）と同じ鍵の運動が 20 四半期の軌道で近くの州に育つと、1 四半期目の合流で置いた運動の結束が 0 になる（旗 StapleTwoTierStock＝1 の英で起きた・旗 0 は起きない）＝この番人は点火の法の経路を測る＝合流から切る（結束の減衰 0・F1 の遮蔽と同じ型の盤面の凍結・合流の番人は FactionMergeOnceTests）
+        Assert.True(w.Factions.Contains(f) && f.Cohesion == 1.0, $"前提が崩れた：置いた運動が無いか結束が 1 でない（{f.Cohesion}）");
         int sameIdeo = -1;
         for (int i = 0; i < Ideologies.Count; i++) if (Politics.NearestPolity(i) == w.Polity) { sameIdeo = i; break; }
         Assert.True(sameIdeo >= 0, "前提が崩れた：現政体を最寄りとする主軸が無い");

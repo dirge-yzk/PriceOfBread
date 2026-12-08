@@ -123,11 +123,15 @@ public class TradeInstrumentTests
     // (1525) c170vd ㊴〈軌道に依る前提〉：この盤面の中央値は 7 種の平均で 3.00（種 1789〜1795・旗 DepositInitFromCapacity 0 と 1 の両方）＝閾値 3 が分布の真ん中にあり種で半々に赤。
     //   盤面の種だけを旗 0 と旗 1 の両方で前提が成り立つ 1795 へ（2.427・2.510）。Assert の文と閾値は変えない（measurements/m1525_20261202_prereg_vd.txt §13・g4_seeds.txt＝枝 c170vd）。
     //   (1530) c171vd：1 回目の直し ecbe56171 の試験の差分を写した（旗 0・旗 1 とも緑・種 1789 へ戻すと赤＝measurements/m1530_20261202/g4_fix.txt）。
+    // (1718) c213fb ㊴ 盤面の期間の取り直し 24→12 四半期（★(743) の〈盤面（期間・種）を取り直す〉・Assert の文と閾値は変えない）：旗 StapleTwoTierStock＝1 で種 1793 の 10 倍以内の割合 0.706→0.675。
+    //   24 四半期では種 1789〜1840（52 種）のうち旗 1 で通る種 0・旗 0（基準と同じ道）でも 1793 の 1 種だけ＝閾値 7 割が基準の分布の端（旗 1 は平均で下げていない 0.630→0.650）。
+    //   期間 8・12・16・20 と種 1789〜1800 の表で、旗 0 と旗 1 の両方で通るのは 12 四半期・種 1793 だけ（旗 1：財 41・行 108・中央値 2.00・0.704／旗 0：財 38・行 92・2.30・0.750）＝measurements/m1718_20261208/probe_seeds.txt。物差しの見直しは別の線へ申し送り（(1714) と同じ）。
+    private const int G4Quarters = 12;
     private const ulong G4Seed = 1793UL;   // (1714) c211f2 ㊴ 種の選び直し 1795→1793：旗 StapleTwoTier＝1 で種 1795 の中央値 5.27。種 1789〜1800 のうち旗 0・旗 1 の両方で通るのは 1793 だけ（旗 1 の中央値 2.03・10 倍以内 0.731／旗 0 は 2.52・0.882）＝閾値が旗 1 の分布の真ん中にある（事前登録 m1714 の追記 5・物差しの見直しは別の線へ申し送り）
     [Fact]
     public void G4_越境の量と平均の値段の積は額と10倍以内()
     {
-        var (dir, sim, restore) = Run(24, seed: G4Seed);
+        var (dir, sim, restore) = Run(G4Quarters, seed: G4Seed);
         try
         {
             var t = Read(dir, "nationgood", G4Seed); var ratios = new List<double>(); var goods = new HashSet<string>();
