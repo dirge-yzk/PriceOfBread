@@ -38,3 +38,8 @@ for f, a, b in M[mu]:
     assert x.count(a8) == 1, (mu, f, a[:40], x.count(a8))
     open(p, 'wb').write(x.replace(a8, b8))
 print('applied', mu)
+
+# ⑤ の木（5fc1dd3f1・旗の既定 1）で書き換えた番人 ArsenalOpeningTests の 1 本目（回1712_…）を確かめた（--filter ArsenalOpeningTests|OpeningSolveTests）
+base5.trx total 11 RED  | green T1 T1 T2 T2 T3 T4 T5(flag: 0) T5(flag: 1) T6 回1712 回239
+mu5b5.trx total 11 RED T1 T2 T3 T4 T5(flag: 1) T6 回1712 | green T1 T2 T5(flag: 0) 回239
+# 判定：書き換えを外す向きの変異 mu5b（旧の道＝60 か月）で 回1712 が赤・変異なしは 11/11 緑。2 本目（回239_備蓄は人口に比例し国名を読まない）は旧と新の両方で緑（規則の向きによらない性質）。
