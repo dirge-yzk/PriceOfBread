@@ -27,6 +27,13 @@ public class OpeningSolveTests
     /// <summary>試験が自分で書く在庫の目標（MarketFlow の式の写しではなく、係数と需要から直に）。</summary>
     private static double StockTarget(Coefficients c, Market m) => c.TargetStockBuffer * m.LastDemand;
 
+    /// <summary>(1725) c215te ㉜ の改めで足した：旗 OpeningTransportAtWarmupEnd 1 では助走の最後の四半期の後（助走 1 四半期では os の直後）に、投資家の居る州の帆船
+    /// （汽船の門が閉じた開幕に選ばれる船の財）の市場の在庫を海運の保ちの買いで置き直す＝その市場か（海運の解きの市場か）。</summary>
+    private static bool TeMarket(World w, Region r, int g) => w.Coef.OpeningTransportSolved > 0 && w.Coef.OpeningTransportAtWarmupEnd > 0 && r.InvestorPopIndex >= 0 && g == Catalog.SailingShipId;
+
+    /// <summary>(1725) 解いた後の在庫の期待：海運の解きの市場は保ちの買い（OpeningTransportTests.KeepWantOf＝試験の自前の式）・他の市場は os の目標。</summary>
+    private static double StockWant(World w, Region r, int g) => TeMarket(w, r, g) ? w.Coef.TargetStockBuffer * OpeningTransportTests.KeepWantOf(w) : StockTarget(w.Coef, r.Markets[g]);
+
     /// <summary>試験が自分で書く貸しの目標。金準備の縛りと最後の貸し手が効く国は呼び手が外す。</summary>
     private static (double target, bool repayBinds) LoanTarget(World w)
     {
@@ -53,20 +60,26 @@ public class OpeningSolveTests
     [Fact]
     public void T1_解いた後の全ての市場で在庫は需要の目標と同じ()
     {
-        int markets = 0, positive = 0, nations = 0;
+        int markets = 0, positive = 0, nations = 0, te = 0, invRegions = 0;
         foreach (var n in On.Value.Nations)
         {
             var w = n.World; nations++;
             foreach (var r in w.Regions)
-                foreach (var m in r.Markets)
+            {
+                if (TeMarket(w, r, Catalog.SailingShipId)) invRegions++;
+                for (int g = 0; g < r.Markets.Length; g++)
                 {
-                    double want = StockTarget(w.Coef, m);
+                    var m = r.Markets[g];
+                    double want = StockWant(w, r, g);
                     Assert.True(Math.Abs(m.Stock - want) <= 1e-9 * Math.Max(1.0, want), $"{w.Region.Name}/{r.Name}: 在庫 {m.Stock} ≠ 目標 {want}");
-                    Assert.Equal(m.Stock, m.TargetStock);
+                    if (TeMarket(w, r, g)) { te++; Assert.True(Math.Abs(m.TargetStock - StockTarget(w.Coef, m)) <= 1e-9 * Math.Max(1.0, m.TargetStock), $"{w.Region.Name}/{r.Name}: 海運の解きの市場の目標は os の目標のまま"); }
+                    else Assert.Equal(m.Stock, m.TargetStock);
                     markets++; if (want > 0) positive++;
                 }
+            }
         }
         Assert.True(nations >= 30 && markets > 10000, $"対照：調べた国 {nations}・市場 {markets} が少なすぎる");
+        Assert.Equal(invRegions, te);   // 対照：海運の解きの市場は旗 1 で投資家の居る州の数だけ（旗 0 で 0）
         Assert.True(positive > markets / 10, $"対照：需要のある市場 {positive}/{markets} が少なすぎる（0 ばかりでは式を試せない）");
     }
 
@@ -156,8 +169,8 @@ public class OpeningSolveTests
         foreach (var n in sim.Nations)
         {
             var w = n.World;
-            foreach (var r in w.Regions) foreach (var m in r.Markets)
-                Assert.True(Math.Abs(m.Stock - StockTarget(w.Coef, m)) <= 1e-9 * Math.Max(1.0, m.Stock), $"{w.Region.Name}/{r.Name}");
+            foreach (var r in w.Regions) for (int g = 0; g < r.Markets.Length; g++)
+                Assert.True(Math.Abs(r.Markets[g].Stock - StockWant(w, r, g)) <= 1e-9 * Math.Max(1.0, r.Markets[g].Stock), $"{w.Region.Name}/{r.Name}");   // (1725) 海運の解きの市場は保ちの買い
             Assert.True(PlainCredit(w), $"{w.Region.Name}: 盤面の前提（金準備の縛りと最後の貸し手が無い）が崩れた");
             double want = LoanTarget(w).target;
             Assert.True(want > 0, $"{w.Region.Name}: 対照：目標が 0");
@@ -209,9 +222,10 @@ public class OpeningSolveTests
             {
                 if (r.Tier != RegionTier.Colonial) continue;
                 colonial++;
-                foreach (var m in r.Markets)
+                for (int g = 0; g < r.Markets.Length; g++)
                 {
-                    double want = StockTarget(n.World.Coef, m);
+                    var m = r.Markets[g];
+                    double want = StockWant(n.World, r, g);   // (1725) 海運の解きの市場は保ちの買い
                     Assert.True(Math.Abs(m.Stock - want) <= 1e-9 * Math.Max(1.0, want), $"{n.World.Region.Name}/{r.Name}: 在庫 {m.Stock} ≠ 目標 {want}");
                     if (want > 0) positive++;
                 }
