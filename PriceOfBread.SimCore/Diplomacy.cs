@@ -615,7 +615,7 @@ public sealed class Diplomacy
         // w〔履歴 Diplomacy.cs#90〕
         ref double[]? w = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(_tensionWhy, k, out bool had);
         if (!had || w is null) w = new double[TensionReasonCount];
-        else if (w.Length < TensionReasonCount) System.Array.Resize(ref w, TensionReasonCount);   // 旧セーブ（末尾TensionReason追加前の短い配列）を新添字で書けるように伸ばす（ref＝表の入れ物を書き換える）
+        // 旧セーブの短い配列を伸ばす枝は無い（セーブは同じ版の往復だけ・作者〈セーブ互換は不要〉・S05-013）
         return w;
     }
 
