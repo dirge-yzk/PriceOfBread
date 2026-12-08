@@ -43,3 +43,25 @@
 [運用の数]
   前面の待ち（waitmark）6 回・作りかけの出力の覗き 0 回・hook に止められた 0 回・同時に走らせた重い仕事 1 本（突然変異の間）。
   残したもの：D:/PoB_work/c214fb_work（試験の trx・突然変異の trx・探りの生）＝合流の判断まで残す。build の出力 art は後半の担当が使い回せる（消してよい）。
+
+[後半の担当の記録（腕の前の反証役の点検の後・書いたモデル Claude Opus 5.5）]
+  ★往復の注（反証役の低 2）：主食の需要の往復の数え（スペイン・種 1805・56 四半期）は、直しで 29→40 に増えた。種 1 本なので軌道の揺れと区別できない。合流の [D]（M の 10 種の率）で腕が基準より上がるかを読み、波218 へ渡す材料にこの数も添える。
+  反証役の点検：高 0・中 2・低 2。エンジンは変えていない（SimCore の差分は 9de1363a3 から 0 行）。
+    中 1：門 U5（予算が縛らない盤面で留めの量を両側の等式で見る）と変異 μg を足した＝81240db9a。U5 の Assert の順を値→前提に入れ替えた＝17f74915d（試験だけ）。
+      計画した食の支出で留める別の形は入れない（理由は事前登録の追記 4・波218 の材料〈AI の推奨・確認待ち〉）。留めすぎの限界は追記 4 で (iii) に足した。
+    中 2：G4 の赤のまま合流へ出さない、を事前登録に足した。フルスイートの後に origin/c214g4（c33bd5855）が届いたので merge した（523ba87a8・衝突なし）。g4 を入れた木で G4 は緑。
+    低 1：U3 は〈保存の見張り（この直しの働きは見ない）〉と区分する。働きの門は U1・U2・U5。
+  突然変異（measurements/m1723_20261209_mut_fb.txt の後半の 2 つの表）：81240db9a で 15 変異・23 本＝全て予言の門で赤・none は 23/23 緑。μg は U5 と番人 (d) が赤（予言より 1 本多い）。17f74915d で U5 に効く変異を回し直し＝U5 は全て値の Assert で赤。
+  フルスイート（split_suite.sh・SKIPINS=1・木 81240db9a・起動 2026-12-09 01:29:19・終わり 02:03:21・同時に走った重い仕事 2 本〈突然変異の一巡 01:30〜01:38 と回し直し 01:41〉）：measurements/m1723_20261209/suite.txt
+    Category!=FullLength 3489＋Tests.Ui 252＝3741（--list-tests 3741 と一致・欠け 0）・FullLength 7/7 緑・savetest OK・leakhunt 保存則違反なし。基準 3728 から +13（--tests-delta 13 と一致）。
+    赤 7 本（全て予言の内）：G4（g4 の線の持ち主・旗 1 の期間 24）・WriterRatchetTests の計算量の表 5 行（予言 3〜12 行）・NationalConsciousnessRemovedTests.T2 の兵の数 1 本（予言 0〜1 本）。
+  書き換えたテスト（後半）：
+    - WriterRatchetTests.cs（★(749) 軌道の件数の写し・処理の形は同じ）：ConstructionSeen 3188→3320・ClearingFills 12347575→12952986・DeadProdBankrupt 403→564・ClearingSkipsLB 22208158→22841532・DiploHegemonScans 1342366→1089288。
+    - NationalConsciousnessRemovedTests.cs（★(764) 値の写し）：T2SoldiersExpected 215.28621779039958→215.28594740702744。
+    - StapleTwoTierTests.cs：U5 と助け HeldOf を足した（既にある T1〜T14・U1〜U4 は変えない）。
+  回し直し（試験だけの直しの後・赤だったクラスだけ＝WriterRatchetTests・NationalConsciousnessRemovedTests・StapleTwoTierTests・TradeInstrumentTests）：measurements/m1723_20261209/red_rerun.txt
+    1786bca7d：96 本のうち G4 だけ赤。523ba87a8（g4 を合わせた木）：96/96 緑。
+  緑の木：523ba87a8（SimCore はフルスイートの木 81240db9a から 0 行・試験だけの直しの後は赤だったクラスだけを回した＝㉜ の改め）。
+  腕 Z に渡す宣言（改め）：--grown-ok f2_s --tests-delta 13（g4 の線は試験の数を変えない）。
+  運用の数（後半）：前面の待ち（waitmark）12 回・作りかけの出力の覗き 1 回（suite.txt の末の 1 行）・hook に止められた 0 回・重い仕事の同時 2 本まで。
+  片付け：使い捨ての木 D:/PoB_work/c214fb_work/mut と mut_art を消した。heavy_c214fb.run を消した。残したもの：D:/PoB_work/c214fb_work（突然変異の trx・フルスイートの trx・探りの生）＝合流の判断まで残す。art は消してよい。
