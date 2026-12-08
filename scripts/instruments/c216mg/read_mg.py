@@ -46,7 +46,7 @@ def num(s):
 
 def read_dir(d, seeds):
     acc = {'zero': 0.0, 'new': 0.0, 'logged': 0.0, 'mergeCols': True, 'party': 0.0, 'gate': 0.0, 'maxcoh': 0.0, 'maxcohN': 0,
-           'revolts': 0.0, 'wars': 0, 'missing': [], 'mgCols': True, 'absorbed': 0.0, 'repeat': 0.0, 'pairs': 0.0, 'pairs2': 0.0,
+           'revolts': 0.0, 'wars': 0, 'warsBy': {}, 'missing': [], 'mgCols': True, 'absorbed': 0.0, 'repeat': 0.0, 'pairs': 0.0, 'pairs2': 0.0,
            'pairMaxSum': 0.0, 'pairMaxAll': 0.0, 'cohOne': 0.0, 'worlds': 0}
     for s in seeds:
         t = rows(os.path.join(d, f'facfloor2_s{s}.tsv'))
@@ -97,7 +97,7 @@ def read_dir(d, seeds):
         if t is None:
             acc['missing'].append(f'wars_s{s}')
         else:
-            acc['wars'] += len(t[1])
+            acc['wars'] += len(t[1]); acc['warsBy'][s] = len(t[1])
     return acc
 
 
@@ -135,7 +135,9 @@ def main():
         b, r = got['基線'], got['腕']
         def ratio(k):
             return (r[k] / b[k]) if b[k] else float('nan')
-        print(f'[腕÷基線] 結束 0.8 以上 {ratio("gate"):.6f}  蜂起 {ratio("revolts"):.6f}  政党の資格 {ratio("party"):.6f}  戦争の行 {(r["wars"] / b["wars"]) if b["wars"] else float("nan"):.6f}')
+        both = sorted(set(b['warsBy']) & set(r['warsBy']))   # (1727) 反証役の指摘 4：戦争の行の比は両方にある種だけで取る
+        wb, wr = sum(b['warsBy'][s] for s in both), sum(r['warsBy'][s] for s in both)
+        print(f'[腕÷基線] 結束 0.8 以上 {ratio("gate"):.6f}  蜂起 {ratio("revolts"):.6f}  政党の資格 {ratio("party"):.6f}  戦争の行 {(wr / wb) if wb else float("nan"):.6f}（両方にある {len(both)} 種）')
         if b['mergeCols'] and r['mergeCols']:
             print(f'[腕÷基線] R1 {ratio("zero"):.6f}  R2 {ratio("new"):.6f}  R3 {ratio("logged"):.6f}')
 
