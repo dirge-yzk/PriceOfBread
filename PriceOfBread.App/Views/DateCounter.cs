@@ -95,9 +95,18 @@ public sealed class DateCounter : Control
         }
     }
 
+    // 組んだ数字 10 字の覚え（2026-12-09 作者「FPSが低い」）：再生中は 16ms ごとに描き直す＝毎コマ最大 16 個の FormattedText を組んでいた。
+    // 字の大きさ（窓の高さ×0.62）が同じ間は同じ物を使う＝描く物は前と同じ。大きさが変わったら組み直す。
+    private static readonly FormattedText?[] _glyphs = new FormattedText?[10];
+    private static double _glyphSize = double.NaN;
+
     private static void Digit(DrawingContext ctx, char c, double cx, double cy, double fs)
     {
-        var ft = new FormattedText(c.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, DigitFace, fs, DigitBrush);
+        if (fs != _glyphSize) { Array.Clear(_glyphs); _glyphSize = fs; }
+        int i = c - '0';
+        var ft = (uint)i < 10u
+            ? _glyphs[i] ??= new FormattedText(c.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, DigitFace, fs, DigitBrush)
+            : new FormattedText(c.ToString(), CultureInfo.InvariantCulture, FlowDirection.LeftToRight, DigitFace, fs, DigitBrush);
         ctx.DrawText(ft, new Point(cx - ft.Width / 2, cy - ft.Height / 2));
     }
 }
