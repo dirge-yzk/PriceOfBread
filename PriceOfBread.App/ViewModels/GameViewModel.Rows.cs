@@ -202,7 +202,7 @@ public sealed partial class HeaderStat : ObservableObject
     public bool HasIcon => Icon is not null;
     /// <summary>箱の最小幅（絵を持つ項目は絵の幅と間の分だけ足す）。</summary>
     public double MinBoxWidth => BoxWidth + (HasIcon ? IconSlot : 0);
-    public const double IconSlot = 22;   // 絵 18 px＋文字との間 4 px
+    public const double IconSlot = 34;   // 絵 30 px＋文字との間 4 px（2026-12-09 作者「全体的にアイコンの表示を文字に対して大きく」）
     [ObservableProperty] private global::Avalonia.Points _points = new();
     /// <summary>Polyline へ渡す点列（2026-08-02）。★null を絶対に返さない＝Points が null だと Avalonia が毎フレーム例外を投げる。</summary>
     public global::Avalonia.Points SafePoints => Points ?? new();

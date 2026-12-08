@@ -19,7 +19,7 @@
                  見出しの行の右に置く＝表の上に行を足すと法の表が盤の高さを越えて流れた（2026-12-05 撮影の記録 law 1024→999） -->
             <ctl:Section.HeaderRight>
                 <StackPanel Orientation="Horizontal" Spacing="4" Background="Transparent" ToolTip.Tip="{Binding PoliticalCapitalTip}">
-                    <Image Source="{Binding PoliticalCapitalIcon}" Width="16" Height="16" VerticalAlignment="Center"/>
+                    <Image Source="{Binding PoliticalCapitalIcon}" Width="22" Height="22" VerticalAlignment="Center"/>
                     <TextBlock Text="政治資本" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding PoliticalCapitalText}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" VerticalAlignment="Center"/>
                 </StackPanel>

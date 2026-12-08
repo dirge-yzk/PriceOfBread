@@ -512,7 +512,7 @@ public sealed class TableView : UserControl
         /// <summary>文字のセルの中身と飾り（色の丸・バッジの背景・数の文字色）。飾りが無いセルは既定の見た目へ戻す（前の月に飾りがあった行も）。</summary>
         private static readonly FontFamily BulletFont = new("avares://PriceOfBread.App/Assets/Fonts#Noto Sans JP");
 
-        private const double IconSize = 14;
+        private const double IconSize = 20;   // 14→20（2026-12-09 作者「全体的にアイコンの表示を文字に対して大きく」）
 
         private static void ApplyText(TextBlock tb, ColumnSpec spec, CellView cell, int index, IImage? icon = null)
         {

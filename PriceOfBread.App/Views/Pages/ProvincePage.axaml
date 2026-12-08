@@ -52,7 +52,7 @@
                                 <Grid ColumnDefinitions="Auto,Auto,*">
                                     <TextBlock Text="{Binding Label}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}" FontSize="{StaticResource FontEmph}"
                                                IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Top"
+                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="22" Height="22" Margin="0,0,4,0" VerticalAlignment="Top"
                                            IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                     <TextBlock Grid.Column="2" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}"
                                                FontSize="{StaticResource FontEmph}" TextWrapping="{Binding Wrap}"/>
@@ -76,7 +76,7 @@
                                 <Grid ColumnDefinitions="Auto,Auto,*">
                                     <TextBlock Text="{Binding Label}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}" FontSize="{StaticResource FontEmph}"
                                                IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Top"
+                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="22" Height="22" Margin="0,0,4,0" VerticalAlignment="Top"
                                            IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                     <TextBlock Grid.Column="2" Text="{Binding Text}" Foreground="{Binding Brush}" FontWeight="{Binding Weight}"
                                                FontSize="{StaticResource FontEmph}" TextWrapping="{Binding Wrap}"/>

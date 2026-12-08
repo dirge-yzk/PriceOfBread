@@ -8,7 +8,7 @@
     <UserControl.Resources>
         <DataTemplate x:Key="StakeRowTemplate" x:DataType="vm:StakeRowVM">
             <Grid ColumnDefinitions="Auto,4,*,Auto" Margin="0,1">
-                <Image Grid.Column="0" Source="{Binding Icon}" Height="18" Stretch="Uniform"/>
+                <Image Grid.Column="0" Source="{Binding Icon}" Height="24" Stretch="Uniform"/>
                 <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="3" Text="{Binding Text}" Classes="val" FontSize="{StaticResource FontSmall}" Margin="6,0,0,0" VerticalAlignment="Center"/>
             </Grid>

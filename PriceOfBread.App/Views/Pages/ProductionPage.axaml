@@ -160,7 +160,7 @@
                                         </Border>
                                         <StackPanel VerticalAlignment="Center" Spacing="0">
                                             <StackPanel Orientation="Horizontal" Spacing="2">
-                                                <Image Source="{Binding GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="24" Height="24" VerticalAlignment="Center"/>
+                                                <Image Source="{Binding GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="30" Height="30" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{Binding NameBrush}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding PriceDiff}" FontSize="{StaticResource FontBody}" FontWeight="Bold" Foreground="{Binding PriceDiffBrush}" VerticalAlignment="Center" Margin="4,0,0,0"/>   <!-- 2026-11-12：17→15（Noto Sans JP の仮名は 1.000em の全角＝旧書体の 0.63〜0.83em より広い。6 文字の「トウモロコシ」と比が 129px に収まる大きさ） -->
                                             </StackPanel>
@@ -372,7 +372,7 @@
                                         <Button Classes="row" Command="{Binding SelectCmd}" CommandParameter="{Binding GoodId}" IsEnabled="{Binding CanSelect}">
                                             <Grid ColumnDefinitions="*,Auto" Margin="0,2">
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
-                                                    <Image Source="{Binding GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="14" Height="14" VerticalAlignment="Center"/>
+                                                    <Image Source="{Binding GoodId, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="20" Height="20" VerticalAlignment="Center"/>
                                                     <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Classes="use" Classes.unused="{Binding !Used}"/>
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="1" Text="{Binding Amount}" FontSize="{StaticResource FontSmall}" Classes="useamt" Classes.unused="{Binding !Used}"/>
@@ -467,7 +467,7 @@
         </ctl:Section>
 
         <!-- 工場の席：自国の工場全体の席に対する労働者・機械・空き（作者の指示 2026-12-06）。 -->
-        <ctl:Section x:Name="SeatsSection" Key="seats" Title="工場の席" FitContent="True" IsVisible="{Binding ProdHasSeatsAll}">
+        <ctl:Section x:Name="SeatsSection" Key="seats" Title="労働力" FitContent="True" IsVisible="{Binding ProdHasSeatsAll}">
             <ctl:Section.Body>
                 <ctl:SeatBars Line="{Binding ProdSeatsAll}" Margin="0,2,0,2"/>
             </ctl:Section.Body>
