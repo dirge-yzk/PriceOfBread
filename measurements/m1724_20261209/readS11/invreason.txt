@@ -1,0 +1,2 @@
+基準（種 0/10）: r_ok 0・r_will 0・r_mil 0・r_ship 0・r_sea 0・r_canned 0・r_maxDep 0・r_atWar 0・r_ally 0・r_weak 0・r_dependent 0
+腕（種 0/10）: r_ok 0・r_will 0・r_mil 0・r_ship 0・r_sea 0・r_canned 0・r_maxDep 0・r_atWar 0・r_ally 0・r_weak 0・r_dependent 0
