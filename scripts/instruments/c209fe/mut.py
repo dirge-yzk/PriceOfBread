@@ -27,7 +27,7 @@ def test(flt):
     return ' / '.join([x for x in t if '失敗' in x or 'エラー' in x][-1:])
 shutil.rmtree(tree, ignore_errors=True); os.makedirs(tree, exist_ok=True)
 tar = work + '/t.tar'
-subprocess.run(['git', '-C', REPO, 'archive', '-o', tar, commit, 'PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.Runner', 'PriceOfBread.App', 'PriceOfBread.Tests', 'PriceOfBread.Tests.Ui', 'PriceOfBread.slnx'], check=True)
+subprocess.run(['git', '-C', REPO, 'archive', '-o', tar, commit, 'PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.Runner', 'PriceOfBread.App', 'PriceOfBread.Tests', 'PriceOfBread.Tests.Ui', 'PriceOfBread.slnx', 'scripts/play'], check=True)
 tarfile.open(tar).extractall(tree, filter='data')
 p = tree + '/' + F
 orig = open(p, 'rb').read()
