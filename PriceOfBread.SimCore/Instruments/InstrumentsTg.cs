@@ -19,6 +19,7 @@ internal static class Tg
     internal static bool Divhost = true;
     internal static bool Fd = true;
     internal static bool Femp = true;
+    internal static bool Osolve = true;   // (1712) c210os osolve_s
     internal static bool Coup = true;   // (1599) coupgate_s
     internal static bool Cwend = true;   // (1359)
     internal static bool Lawstep = true;   // (1372)
@@ -80,6 +81,7 @@ internal static class Tg
         Divhost = Instruments.Wants("divhost_s");
         Fd = Instruments.Wants("fd_s");
         Femp = Instruments.Wants("femp_s");
+        Osolve = Instruments.Wants("osolve_s");   // (1712)
         Coup = Instruments.Wants("coupgate_s");   // (1599)
         Cwend = Instruments.Wants("cwend_s");   // (1359)
         Lawstep = Instruments.Wants("lawstep_s");   // (1372)

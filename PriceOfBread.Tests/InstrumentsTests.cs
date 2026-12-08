@@ -1541,6 +1541,12 @@ public class InstrumentsTests
                         w.OpiumPossession = ReformLevel.None; p.OpiumPossession = goal;
                         w.LandReform = ReformLevel.None; p.LandReform = goal;
                     }
+                    else if (p.Suffrage == w.Suffrage && w.Suffrage < Suffrage.Universal)
+                    {   // (1712) c210os ㊴：賛成不足（符号 1）は憲法の軸で反対が上回る一歩だけ＝AI がその一歩を目標に持つかは軌道に依る（旗 OpeningStockCreditSolved 1 では種 1789〜1800 の全てで 0）。
+                        //   参政権の目標を一段上げる盤面を試験の中で置き、照会が賛成不足のときだけ残す（通る一歩は置かない＝前の法が動いて後の法の支持がずれるのを避ける）。期待は下の照会から作る（旗を読まない）。
+                        var keep = p.Suffrage; p.Suffrage = w.Suffrage + 1;
+                        if (Government.GateInfo(w, PolicyAxis.Suffrage, true, (int)w.Suffrage + 1).Reason != Government.ReasonNoMandate) p.Suffrage = keep;
+                    }
                     var expect = new Dictionary<int, int>();
                     for (int i = 0; i < Government.LevelLaws.Length; i++)
                     {

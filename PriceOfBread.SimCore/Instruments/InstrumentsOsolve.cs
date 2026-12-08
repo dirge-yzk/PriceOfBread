@@ -1,0 +1,114 @@
+namespace PriceOfBread.SimCore;
+
+// (1712) c210os 開幕の在庫と銀行の貸しの解きを、同じ盤面で旧（解く前の値）と新（計器が自分の式で解いた値）の両方で数える表 osolve_s（国ごとに 1 行・起動に 1 回）。
+// 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない（解く前の値は計器の WState に置く）。
+// 計器はエンジンの関数（MarketFlow.TargetStockOf・Credit.TargetLoans・Credit.GoldOf）を呼ばず、同じ式を自分で書く（在庫＝需要×覆う月数・貸し＝min(準備×(乗数−1), 投資家の年の所得×年数)×信頼×意欲）。
+// 計器の貸しの式は金準備の縛りと最後の貸し手を含めない＝その 2 つが効く国は旗の列（goldCoverActiveFlag・crisisFlag）で分かる。
+// 旗 0 でも同じ盤面で前後を数える（after＝before）＝旗 1 の after と pred の差が解きの残差。
+public static partial class Instruments
+{
+    internal const string OsolveHeaderText = "nation\tsolvedFlag\tregionsCount\tcolonialRegionsCount\tmarketsCount\tzeroTargetMarketsCount\t"
+        + "goodsStockValueBeforeStock\tgoodsStockValuePredStock\tgoodsStockValueAfterStock\tmilitaryStockValueBeforeStock\tmilitaryStockValuePredStock\tmilitaryStockValueAfterStock\t"
+        + "stockResidualMaxQty\tloansBeforeStock\tloansPredStock\tloansAfterStock\treserveCapPredStock\trepayablePredStock\tgoldPredStock\t"
+        + "investorSavingsBeforeStock\tinvestorSavingsAfterStock\tnominalGdpPerYear\tinvestorIncomeZeroFlag\tgoldNonPositiveFlag\tgoldCoverActiveFlag\tcrisisFlag";
+
+    static (double all, double mil) OsStockValue(World w)
+    {
+        var c = w.Coef; double all = 0, mil = 0;
+        foreach (var r in w.Regions)
+            for (int g = 0; g < r.Markets.Length; g++)
+            {
+                var m = r.Markets[g]; double v = m.Price * m.Stock;
+                all += v; if (System.Array.IndexOf(c.MilitaryGoods, g) >= 0) mil += v;
+            }
+        return (all, mil);
+    }
+
+    static double OsInvestorSavings(World w)
+    {
+        var home = w.Region;
+        if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count) return home.Pops[home.InvestorPopIndex].Savings.Value;
+        double s = 0; foreach (var r in w.Regions) foreach (var p in r.Pops) s += p.Savings.Value; return s;
+    }
+
+    /// <summary>解きの前（Simulation.SolveOpeningStockCredit の頭）：解く前の値と、計器が自分の式で解いた値を数えて WState に置く。</summary>
+    internal static void OsolveBefore(World w)
+    {
+        if (!Tg.Osolve) return;   // 書く表が選ばれていなければ飛ぶ
+        var c = w.Coef; var bank = w.Bank;
+        int regions = 0, colonial = 0, markets = 0, zero = 0;
+        double predAll = 0, predMil = 0;
+        foreach (var r in w.Regions)
+        {
+            regions++; if (r.Tier == RegionTier.Colonial) colonial++;
+            for (int g = 0; g < r.Markets.Length; g++)
+            {
+                var m = r.Markets[g]; markets++;
+                double t = c.TargetStockBuffer * m.LastDemand;
+                if (!(t > 0)) zero++;
+                double v = m.Price * t; predAll += v; if (System.Array.IndexOf(c.MilitaryGoods, g) >= 0) predMil += v;
+            }
+        }
+        var (bAll, bMil) = OsStockValue(w);
+        double loans = bank is null ? double.NaN : bank.Loans.Value;
+        double gold = double.NaN, reserve = double.NaN, repay = double.NaN, predLoans = double.NaN;
+        bool incZero = false, goldNonPos = false, gcActive = false, crisis = false;
+        if (bank is not null)
+        {
+            double hoard = c.CurrencyHoldingRatio.Value * (1.0 + c.HoardPanicWeight * (1.0 - bank.Confidence));
+            if (!double.IsFinite(hoard)) hoard = c.CurrencyHoldingRatio.Value; else if (hoard < 0) hoard = 0;
+            gold = System.Math.Max(0, w.BaseMoney.Value) * (1.0 - hoard);
+            goldNonPos = !(gold > 0);
+            reserve = gold * (c.CreditMultiplier - 1);
+            var home = w.Region;
+            repay = double.PositiveInfinity;
+            if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count)
+            {
+                double inc = System.Math.Max(0, home.Pops[home.InvestorPopIndex].LastEarnedPerMonth.Value);
+                incZero = !(inc > 0);
+                repay = 12.0 * inc * c.CreditRepayableYears;
+            }
+            double appetite = System.Math.Clamp(1.0 - c.InterestRateEffect * w.InterestRate, 0, 1);
+            predLoans = System.Math.Min(reserve, repay) * bank.Confidence * appetite;
+            gcActive = c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.GoldStandardLaw;
+            crisis = bank.Heat > c.LolrHeatTrigger;
+        }
+        var st = S(w);
+        st.OsBefore = [regions, colonial, markets, zero, bAll, predAll, bMil, predMil, loans, predLoans, reserve, repay, gold, OsInvestorSavings(w),
+            12.0 * w.NominalGdpPerMonth.Value, incZero ? 1 : 0, goldNonPos ? 1 : 0, gcActive ? 1 : 0, crisis ? 1 : 0];
+    }
+
+    /// <summary>解きの後（Simulation.SolveOpeningStockCredit の末）：実際に移った量（市場の在庫・銀行の貸し・投資家の貯蓄）を読んで行を作る。</summary>
+    internal static void OsolveAfter(World w)
+    {
+        if (!Tg.Osolve) return;
+        var st = S(w);
+        if (st.OsBefore is not { } b) return;
+        st.OsBefore = null;
+        var c = w.Coef;
+        double resid = 0;
+        foreach (var r in w.Regions) foreach (var m in r.Markets) resid = System.Math.Max(resid, System.Math.Abs(m.Stock - c.TargetStockBuffer * m.LastDemand));
+        var (aAll, aMil) = OsStockValue(w);
+        double loansAfter = w.Bank is null ? double.NaN : w.Bank.Loans.Value;
+        string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        st.OsRow = string.Join('\t', NameOf(w), I(c.OpeningStockCreditSolved > 0 ? 1 : 0), I(b[0]), I(b[1]), I(b[2]), I(b[3]),
+            F(b[4]), F(b[5]), F(aAll), F(b[6]), F(b[7]), F(aMil),
+            F(resid), F(b[8]), F(b[9]), F(loansAfter), F(b[10]), F(b[11]), F(b[12]),
+            F(b[13]), F(OsInvestorSavings(w)), F(b[14]), I(b[15]), I(b[16]), I(b[17]), I(b[18]));
+    }
+
+    /// <summary>助走の直後の断面（Phase の warm）で、解きの行を国ごとに 1 行書く。</summary>
+    static void OsolveFlush(Sink sk, ulong seed, MultiNationSim sim)
+    {
+        if (!Tg.Osolve) return;
+        foreach (var n in sim.Nations)
+        {
+            var st = S(n.World);
+            if (st.OsRow is not { } row) continue;
+            st.OsRow = null;
+            sk.Osolve ??= Open("osolve", seed);
+            if (!sk.OsolveHeader) { sk.Osolve.WriteLine(OsolveHeaderText); sk.OsolveHeader = true; }
+            sk.Osolve.WriteLine(row);
+        }
+    }
+}

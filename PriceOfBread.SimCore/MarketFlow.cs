@@ -64,7 +64,7 @@ public static class MarketFlow
             if (totalDemand < Eps && m.LastProduced < Eps) continue;
             nSteps++;
 
-            m.TargetStock = coef.TargetStockBuffer * totalDemand;   // (1510) 目標＝需要×覆う月数（床を外した）
+            m.TargetStock = TargetStockOf(coef, totalDemand);   // (1510) 目標＝需要×覆う月数（床を外した）・(1712) 開幕の解き（Simulation.SolveOpeningStockCredit）と同じ関数
             double gap = (m.TargetStock - m.Stock) / (m.TargetStock + m.Stock + Eps);
             double flowIn = m.LastProduced + m.LastImport;
             double stockSide = m.LastProduced + m.Stock;   // (1479) c160im 着いた輸入は Stock に入っている＝min の側は産出＋備蓄（輸入を 1 度だけ）
@@ -407,4 +407,7 @@ public static class MarketFlow
         double soft = SoftT(t, k, 1);   // (1392) h=1 の SoftT（1×x は x と同じビット）
         return rp * DetMath.Exp(L * soft);
     }
+
+    /// <summary>(1712) 市場の在庫目標＝需要×覆う月数（TargetStockBuffer）。月の流れ（Run）と開幕の解き（Simulation.SolveOpeningStockCredit）が同じこの 1 本を呼ぶ。</summary>
+    internal static double TargetStockOf(Coefficients coef, double demand) => coef.TargetStockBuffer * demand;
 }

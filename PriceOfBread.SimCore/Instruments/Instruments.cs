@@ -61,6 +61,7 @@ public static partial class Instruments
         public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
         public long BurTicks; public int BurCalls;         // BurTicks〔履歴 Instruments.cs#6〕
         public List<string>? SecRows;                      // SecRows〔履歴 Instruments.cs#9〕
+        public double[]? OsBefore; public string? OsRow;   // (1712) c210os osolve_s
         public List<string>? EpiRows;                      // EpiRows〔履歴 Instruments.cs#10〕
         public string? CoupRow; public int CoupRoute, CoupNanBranch;      // CoupRow〔履歴 Instruments.cs#11〕
         public bool Active, Armed;                         // 今月の写しが有効か／月初の Begin が走ったか
@@ -219,6 +220,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? SbU; public bool SbUHeader;                  // SbRReg〔履歴 Instruments.cs#101〕
         public System.IO.StreamWriter? Lwk; public bool LwkHeader;                         // Lwk〔履歴 Instruments.cs#104〕
         public System.IO.StreamWriter? Femp; public bool FempHeader;   // (1351) femp_s
+        public System.IO.StreamWriter? Osolve; public bool OsolveHeader;   // (1712) c210os osolve_s
         public System.IO.StreamWriter? ScoreS; public bool ScoreSHeader;   // ScoreS〔履歴 Instruments.cs#108〕
         public System.IO.StreamWriter? Lrlock; public bool LrlockHeader;                    // (1344) c141lr lrlock_s
         public System.IO.StreamWriter? Fslot; public bool FslotHeader;                      // (1586) c180fm fslot_s
@@ -1593,6 +1595,7 @@ public static partial class Instruments
         if (time == "warm") foreach (var n in sim.Nations) { var wst = S(n.World); wst.WarMonths = 0; wst.CivilWarMonths = 0; ResetQuarter(wst); wst.SavLedger.Clear(); ClearCons(n.World); }   // 助走の月は数えない（旧の注入も助走の直後に0へ戻していた）
         foreach (var n in sim.Nations) { ClassRows(sk, seed, time, n.World, S(n.World), flows: false); StockRow(sk, seed, time, n.World, readGdp: time != "open"); }
         if (time == "warm") foreach (var n in sim.Nations) { var wst2 = S(n.World); CeClear(wst2); PAcc(n.World).Clear(n.World); if (wst2.FmA is { } fma) { fma.ClearNet(); fma.ClearArmy(); } }   // OpTensionPairMonths〔履歴 Instruments.cs#245〕
+        if (time == "warm") OsolveFlush(sk, seed, sim);   // (1712) c210os osolve_s
         if (time == "warm") CearnWarm(sim);   // CearnWarm〔履歴 Instruments.cs#248〕
         if (time == "warm") { TrClear(sim); PxClear(sim); AibClear(sim); }   // ScopeClear〔履歴 Instruments.cs#249〕
         foreach (var n in sim.Nations) FlushPx(sk, seed, S(n.World));   // Nations〔履歴 Instruments.cs#250〕
@@ -1797,6 +1800,7 @@ public static partial class Instruments
         sk.Lab?.Dispose(); sk.Lab = null;   // Dispose〔履歴 Instruments.cs#400〕
         sk.SbU?.Dispose(); sk.SbU = null;    // Dispose〔履歴 Instruments.cs#401〕
         sk.Femp?.Dispose(); sk.Femp = null;   // (1351)
+        sk.Osolve?.Dispose(); sk.Osolve = null;   // (1712)
         sk.ScoreS?.Dispose(); sk.ScoreS = null;   // Dispose〔履歴 Instruments.cs#407〕
         sk.LawGate?.Dispose(); sk.LawGate = null;   // Dispose〔履歴 Instruments.cs#408〕
         sk.Lrlock?.Dispose(); sk.Lrlock = null;   // (1344) c141lr
