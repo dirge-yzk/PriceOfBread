@@ -12,7 +12,9 @@ public static partial class Instruments
         + "stockResidualMaxQty\tloansBeforeStock\tloansPredStock\tloansAfterStock\treserveCapPredStock\trepayablePredStock\tgoldPredStock\t"
         + "investorSavingsBeforeStock\tinvestorSavingsAfterStock\tnominalGdpPerYear\tinvestorIncomeZeroFlag\tgoldNonPositiveFlag\tgoldCoverActiveFlag\tcrisisFlag"
         + "\tshipSolvedFlag\tshipCapacityBeforeStock\tshipTargetPredStock\tshipCapacityPredStock\tshipCapacityAfterStock\tshipInvestorRegionsCount\trailBuyGateFlag\trailTrackBeforeStock\tshipSteamBeforeShare"
-        + "\tshipGoodsStockAfterQty\tshipGoodsLastDemandQty\tshipKeepDemandPredQty";   // (1716) c212ts 海運の解きの 9 列＋船の財の在庫と保ちの需要の 3 列（追記 2）
+        + "\tshipGoodsStockAfterQty\tshipGoodsLastDemandQty\tshipKeepDemandPredQty"   // (1716) c212ts 海運の解きの 9 列＋船の財の在庫と保ちの需要の 3 列（追記 2）
+        + "\tteSolvedFlag\tteCapacityBeforeStock\tteTargetPredStock\tteCapacityPredStock\tteCapacityAfterStock\tteInvestorRegionsCount"
+        + "\tteShipStockInvBeforeQty\tteShipStockInvAfterQty\tteKeepWantPredQty\tteShipDemandBeforeQty";   // (1725) c215te 助走の終わりの解きの 10 列（呼ばれなかった行は nan）
 
     /// <summary>(1716) c212ts 計器が自分で書く海運の目標と不動点（Transport の関数を呼ばない）：目標＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・
     /// 不動点＝r×目標÷(1−(1−r)(1−d))（投資家の居る州が無ければ r＝0）。戻り値＝(目標, 不動点, 投資家の居る州の数)。</summary>
@@ -128,6 +130,38 @@ public static partial class Instruments
             F(shipStock), F(shipDemand), F(keepPred));   // (1716) 海運の解きの 9 列（After＝実際に置かれた値）
     }
 
+    /// <summary>(1725) c215te 助走の終わりの解きの前（Simulation.SolveOpeningTransport の頭）：解く前の容量・計器の自前の目標と不動点（OsShipPred）・
+    /// 投資家の居る州の船の財の在庫の和・保ちの買い（減耗×計器の不動点÷1 単位の容量＝計器の式）・全ての州の船の財の需要の和を WState に置く。旗 0 でも数える。</summary>
+    internal static void TeBefore(World w)
+    {
+        if (!Tg.Osolve) return;
+        var c = w.Coef;
+        var (tgt, pred, inv) = OsShipPred(w, c);
+        double stock = 0, dem = 0;
+        foreach (var r in w.Regions)
+            foreach (int gi in c.ShipGoodIds)
+                if (gi >= 0 && gi < r.Markets.Length) { dem += r.Markets[gi].LastDemand; if (r.InvestorPopIndex >= 0) stock += r.Markets[gi].Stock; }
+        S(w).TeB = [w.ShipCapacity, tgt, pred, inv, stock, c.TransportDecay * pred / c.TransportCapPerUnit, dem];
+    }
+
+    /// <summary>(1725) c215te 助走の終わりの解きの後：実際に置かれた容量と、投資家の居る州の船の財の在庫の和を読んで 10 列を作る（osolve_s の行の末に足す）。</summary>
+    internal static void TeAfter(World w)
+    {
+        if (!Tg.Osolve) return;
+        var st = S(w);
+        if (st.TeB is not { } b) return;
+        st.TeB = null;
+        var c = w.Coef;
+        double stock = 0;
+        foreach (var r in w.Regions)
+            if (r.InvestorPopIndex >= 0)
+                foreach (int gi in c.ShipGoodIds)
+                    if (gi >= 0 && gi < r.Markets.Length) stock += r.Markets[gi].Stock;
+        string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        st.TeRow = string.Join('\t', I(c.OpeningTransportSolved > 0 && c.OpeningTransportAtWarmupEnd > 0 ? 1 : 0), F(b[0]), F(b[1]), F(b[2]), F(w.ShipCapacity), I(b[3]),
+            F(b[4]), F(stock), F(b[5]), F(b[6]));
+    }
+
     /// <summary>助走の直後の断面（Phase の warm）で、解きの行を国ごとに 1 行書く。</summary>
     static void OsolveFlush(Sink sk, ulong seed, MultiNationSim sim)
     {
@@ -137,6 +171,8 @@ public static partial class Instruments
             var st = S(n.World);
             if (st.OsRow is not { } row) continue;
             st.OsRow = null;
+            row += "\t" + (st.TeRow ?? string.Join('\t', System.Linq.Enumerable.Repeat(F(double.NaN), 10)));   // (1725) c215te 助走の終わりの解きの 10 列
+            st.TeRow = null;
             sk.Osolve ??= Open("osolve", seed);
             if (!sk.OsolveHeader) { sk.Osolve.WriteLine(OsolveHeaderText); sk.OsolveHeader = true; }
             sk.Osolve.WriteLine(row);

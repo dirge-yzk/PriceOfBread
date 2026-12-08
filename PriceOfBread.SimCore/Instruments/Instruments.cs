@@ -61,7 +61,7 @@ public static partial class Instruments
         public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
         public long BurTicks; public int BurCalls;         // BurTicks〔履歴 Instruments.cs#6〕
         public List<string>? SecRows;                      // SecRows〔履歴 Instruments.cs#9〕
-        public double[]? OsBefore; public string? OsRow;   // (1712) c210os osolve_s
+        public double[]? OsBefore; public string? OsRow; public double[]? TeB; public string? TeRow;   // (1712) c210os osolve_s・(1725) c215te 助走の終わりの解きの 10 列
         public List<string>? EpiRows;                      // EpiRows〔履歴 Instruments.cs#10〕
         public string? CoupRow; public int CoupRoute, CoupNanBranch;      // CoupRow〔履歴 Instruments.cs#11〕
         public bool Active, Armed;                         // 今月の写しが有効か／月初の Begin が走ったか
