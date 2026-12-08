@@ -19,7 +19,7 @@ public class PolityTests
         var stagnant = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
         stagnant.World.Coef.FamineDriveGain = 0;
         Assert.Equal(Polity.Shogunate, stagnant.World.Polity);
-        stagnant.Run(300);
+        stagnant.Run(400);   // (1714) c211f2 ㊴ 期間の取り直し 300→400（両腕とも）：旗 StapleTwoTier＝1 で教育改革の腕の転換が 300 と 350 の間（1858〜1870 年）へ遅れた。停滞の腕は旗 0・旗 1 とも 500 まで幕府のまま（事前登録 m1714 の追記 5）
         Assert.Equal(Polity.Shogunate, stagnant.World.Polity);   // 宗教教育＝意識の上限が低く保持力の閾値に届かない＝権威主義が持続
 
         // 教育改革（公教育）＝意識が育ち、保持力の閾値を超えて権威主義が倒れる（明治型の近代化）
@@ -28,7 +28,7 @@ public class PolityTests
         reformed.World.EducationLaw = EducationLaw.Public;
         reformed.World.Policy.EducationLaw = EducationLaw.Public;
         reformed.World.ExternalPressure = 0.8;
-        reformed.Run(300);
+        reformed.Run(400);   // (1714) 同上
         Assert.NotEqual(Polity.Shogunate, reformed.World.Polity);   // 教育で意識が育てば権威主義は倒れる（恒久的な罠を作らない）
         Assert.True(reformed.World.Polity is Polity.ConstitutionalMonarchy or Polity.Republic or Polity.ProletarianDictatorship
                     or Polity.BourgeoisDictatorship or Polity.MilitaryDictatorship,
