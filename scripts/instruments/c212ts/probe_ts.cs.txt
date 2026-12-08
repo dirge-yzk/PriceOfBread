@@ -61,6 +61,14 @@ void Row(MultiNationSim sim, string phase, int q, bool fac)
     }
 }
 var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+if (mode == "ins")
+{
+    string dir = outp + "_ins"; Instruments.Configure(dir, "*"); Instruments.TrSnapEveryYears = 1;
+    foreach (var n in sim.Nations) n.World.Coef.OpeningTransportSolved = args.Length > 3 ? double.Parse(args[3], inv) : 1.0;
+    Instruments.Phase(sim, seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, seed, "warm");
+    try { for (int q = 0; q < 12; q++) { sim.StepQuarter(); Instruments.Quarter(sim, seed, q); } } finally { Instruments.Close(sim); }
+    Console.WriteLine("ins done " + dir); return;
+}
 Row(sim, "build", -1, false);
 int wq = 0; int W = sim.Coef.StartWarmupQuarters;
 sim.StartWarmup(() =>
