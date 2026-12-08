@@ -62,25 +62,22 @@ public static partial class Instruments
         pv.Cheapest = cheap; pv.Has = true;
         a.HeadRegion = r; a.AboveMin.Clear(); a.AboveMinStock.Clear();
         double harvest = r.HarvestFactor * r.WeatherBandFactor;
-        // (1718) c213fb：在庫で詰めた安い食の費用の単価（計器の式＝値は m.Price・在庫は Stock＋前の月の産出・籠は BaseNeed＞0 の主食・必要の和を値の安い順に詰め、届かない分は費用に入れない）。
-        double needSum = 0;
-        foreach (var p in r.Pops)
-            foreach (var g in r.Goods)
-            {
-                if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
-                needSum += g.BaseNeed * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * harvest);
-            }
+        // (1718) c213fb：在庫で詰めた安い食の費用の単価（計器の式＝値は m.Price・在庫は Stock＋前の月の産出・籠は BaseNeed＞0 の主食・必要の和を値の安い順に詰めた費用÷詰めた量＝届かない分は届いた量の平均の値）。
+        // 籠の財を先に 1 周で拾い（必要の量の和 baseSum）、POP は 1 周だけ回す（計器の計算量）。
         var basket = new System.Collections.Generic.List<(double Px, double Avail)>();
+        double baseSum = 0;
         foreach (var g in r.Goods)
         {
             if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
             var m = r.Markets[g.Id];
-            basket.Add((m.Price, m.Stock + m.LastProduced));
+            basket.Add((m.Price, m.Stock + m.LastProduced)); baseSum += g.BaseNeed;
         }
+        double needSum = 0;
+        foreach (var p in r.Pops) needSum += baseSum * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * harvest);
         basket.Sort((x, y) => x.Px.CompareTo(y.Px));
         double restNeed = needSum, fillCost = 0;
         foreach (var (px, av) in basket) { if (!(restNeed > 0)) break; if (!(av > 0)) continue; double q = System.Math.Min(av, restNeed); fillCost += q * px; restNeed -= q; }
-        double unit = needSum > 0 ? fillCost / needSum : 0;
+        double filled = needSum - restNeed, unit = filled > 0 ? fillCost / filled : 0;
         foreach (var p in r.Pops)
         {
             double need = 0, pref = 0;

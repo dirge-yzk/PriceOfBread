@@ -15,14 +15,14 @@ M = [
  ('mu3', 'double a = region.Markets[id].Stock + produced[id];', 'double a = produced[id];', 1),
  # μ4：旗の読みを外す（常に新の形）→ T13（門 T5）
  ('mu4', 'bool stk = coef.StapleTwoTierStock > 0;', 'bool stk = true;', 2),
- # μ0（旗 0 の盤面＝何もしない実装）：旗を常に 0 として読む → 新の門 T9・T10・T10b・T11・T12 が全て赤になること（門が旗 0 で落ちる確かめ）
+ # μ0（旗 0 の盤面＝何もしない実装）：旗を常に 0 として読む → 新の門 T9・T10・T10b・T11・T12・T14 が全て赤になること（門が旗 0 で落ちる確かめ）
  ('mu0', 'bool stk = coef.StapleTwoTierStock > 0;', 'bool stk = false;', 2),
- # μ7（記録・形の選びの証拠）：配りの重みを〈残りの在庫そのものの比〉（指示の字のままの形）にする → 既にある T2・T7（予算が安い食の費用と好む食の費用の間なら満たされる）が赤になるか
- ('mu7', 'sc.F2W[j] = !(rc > 0) ? 0 : t > 0 ? q / (fill ? rc : t) : (j == n - 1 ? 1 : 0);', 'sc.F2W[j] = !(rc > 0) ? 0 : t > 0 ? s / t : (j == n - 1 ? 1 : 0);', 1),
- # μ5（足した）：州の全体が足りない時の在庫の比を外す（q÷Rc に固定）→ T10・T12
- ('mu5', 'q / (fill ? rc : t)', 'q / rc', 1),
- # μ6（足した）：安い順の詰めで在庫の上限を外す（最も安い財で全て満たす）→ T9
+ # μ5（反証の中 2 の後）：安い食の費用を〈詰めた費用÷必要の和〉（届かない分を費用に入れない前半の形）に戻す → T14
+ ('mu5', 'return filled > 0 ? cost / filled : 0;', 'return filled > 0 ? cost / need : 0;', 1),
+ # μ6：安い順の詰めで在庫の上限を外す（最も安い財で全て満たす）→ T9・T11・T14
  ('mu6', '            double q = Math.Min(a, rest);', '            double q = rest;', 1),
+ # μ8（反証の中 1 の後）：最も安い財の超過の需要を打ち切る（前半の形＝最も安い財も q÷Rc）→ T10・T10b・T12
+ ('mu8', 'sc.F2W[j] = !(rc > 0) ? 0 : j == 0 ? 1 : q / rc;', 'sc.F2W[j] = !(rc > 0) ? 0 : q / rc;', 1),
 ]
 only = sys.argv[1:] or [m[0] for m in M]
 orig = open(ES, 'rb').read()

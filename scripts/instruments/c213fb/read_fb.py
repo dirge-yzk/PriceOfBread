@@ -51,6 +51,7 @@ def main():
     n = int(sys.argv[4]) if len(sys.argv) > 4 else 10
     print(f"read_fb 基準={base} 腕={arm} 種={sb}〜{sb + n - 1}")
     print("[A] c211f2/read_f2.py（同じ数え方の 2 本）")
+    print("  ※[A] の〈予言〉の札は (1714) c211f2 の物。この線 (1718) の予言は事前登録 measurements/m1718_20261208_prereg_fb.txt の §0-2（と追記）で読む。")
     run("c211f2/read_f2.py", [base, arm, str(sb), str(n)])
     print("[B] m1715/dailyfill.py（日用品の押し出し・記録）")
     run("m1715/dailyfill.py", [base, arm, str(sb), str(n)])

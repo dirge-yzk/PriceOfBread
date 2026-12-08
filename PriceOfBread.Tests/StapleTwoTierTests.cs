@@ -379,35 +379,43 @@ public class StapleTwoTierTests
     {
         Rel(0.1 * t.Rc0, t.Rest2Veg, 1e-6, $"{where}：対照 2 回目の初めの野菜の残り（置いた 0.1×Rc0）");
         Rel(0.3 * t.Rc0, t.Rest2Pot, 1e-6, $"{where}：対照 2 回目の初めのジャガイモの残り（置いた 0.3×Rc0）");
-        Rel(t.Rest2Veg / t.Rest2Pot, t.D2Veg / t.D2Pot, 1e-6, $"{where}：2 回目の需要の比（野菜÷ジャガイモ）が残りの在庫の比");
-        Rel(t.Rc0, t.D2Veg + t.D2Pot, 1e-6, $"{where}：2 回目の需要の和が州の残りの必要（1 度だけ記す）");
-        Rel(t.Rest2Veg / t.Rest2Pot, t.ShVeg / t.ShPot, 1e-6, $"{where}：足りない量の比が残りの在庫の比");
+        Rel(t.Rc0, t.D2Veg, 1e-6, $"{where}：最も安い野菜の 2 回目の需要が州の残りの必要の全て（超過の需要を 1 度だけ立てる）");
+        Rel(t.Rest2Pot, t.D2Pot, 1e-6, $"{where}：ジャガイモの 2 回目の需要はその残りの在庫まで（同じ飢えをもう一度記さない）");
+        Rel(t.Rc0 - t.Rest2Veg, t.ShVeg, 1e-6, $"{where}：野菜の足りない量＝残りの必要−野菜の残りの在庫");
+        Assert.True(t.ShPot <= 1e-9 * t.Rc0, $"{where}：ジャガイモに足りない量が記された {t.ShPot}");
+        Rel(t.Rest2Veg + t.Rest2Pot, t.Sold2Veg + t.Sold2Pot, 1e-6, $"{where}：2 回目に売れた量の和が残りの在庫の和（全て買われる）");
     }
 
-    /// <summary>T10（門 T2）：2 回目の初めの残りの在庫が 1:3 で州の全体が足りない盤面で、2 回目の需要が同じ比で配られ、和は残りの必要の 1 度分。旗 0（安い順に 1 財ずつ・残りを全て記す）は野菜に Rc0＝赤。</summary>
+    /// <summary>T10（門 T2）：2 回目の初めの残りの在庫が 1:3 で州の全体が足りない盤面で、最も安い野菜に残りの必要の全てが 1 度だけ立ち（足りない量は野菜だけ）、ジャガイモは残りの在庫まで。
+    /// 旗 0（安い順に 1 財ずつ・残りを全て記す）はジャガイモに Rc0−野菜で売れた量＝赤。</summary>
     [Fact]
-    public void T10_旗Stock_2回目は残りの在庫の比で配る_州の全体が足りない時は足りない量も在庫の比()
+    public void T10_旗Stock_州の全体が足りない時_最も安い財に残りの必要を1度だけ_次の財は残りの在庫まで()
         => AssertShare2("英", Share2Board(1, NationConfig.Britain(), new NullAgent()));
 
-    /// <summary>T10b（門 T2 の詰めの側）：最も安い野菜の残りが州の残りの必要の半分・ジャガイモは十分。野菜の 2 回目の需要は野菜の残りの在庫まで（足りない量を記さない）、残りはジャガイモ。旗 0 は野菜に全て＝赤。</summary>
+    /// <summary>T10b（門 T2 の詰めの側）：野菜の残りが州の残りの必要の 0.2・ジャガイモ 0.3・トウモロコシは十分（州の全体は足りる）。野菜の 2 回目の需要は残りの必要の全て（足りない量 0.8 は野菜だけ）、
+    /// ジャガイモはその残りの在庫 0.3 まで（足りない量 0）、トウモロコシは詰めの残り 0.5。旗 0 はジャガイモに 0.8＝赤。最も安い財の超過の需要を打ち切る形（野菜に 0.2）も赤。</summary>
     [Fact]
-    public void T10b_旗Stock_州の全体が足りる時は安い順に詰めた量で配る_最も安い財の需要はその残りの在庫まで()
+    public void T10b_旗Stock_州の全体が足りる時_最も安い財の超過の需要は残り_次の財は詰めた量()
     {
-        int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
+        int veg = Catalog.VegetableId, pot = Catalog.PotatoId, mz = Catalog.MaizeId;
         Action<Coefficients> cf = c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; };
         Action<Region> noMaker = rg => rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
-        var (wc, rc, _) = Month(1, [0, 0, 1e9, 1e9, 0], 1e12, cf, ins: true, board: noMaker);
+        var (wc, rc, _) = Month(1, [0, 0, 1e9, 1e9, 1e9], 1e12, cf, ins: true, board: noMaker);
         var ac = Instruments.F2Of(wc)!;
         double rc0 = ac.Got2Good[2];
-        double p1v = rc.Markets[veg].LastSold - ac.Got2Good[2];
-        double d1v = rc.Markets[veg].LastDemand - ac.Got2Good[2], d1p = rc.Markets[pot].LastDemand - ac.Got2Good[3];
-        var (w, r, _) = Month(1, [0, 0, (p1v + 0.5 * rc0) / (1 - Wear(rc, veg)), 1e9, 0], 1e12, cf, ins: true, board: noMaker);
+        Assert.True(rc0 > 0 && ac.Got2Good[3] == 0 && ac.Got2Good[4] == 0, $"較正の月が立たない（2 回目の野菜 {rc0}・ジャガイモ {ac.Got2Good[3]}・トウモロコシ {ac.Got2Good[4]}）");
+        double p1v = rc.Markets[veg].LastSold - rc0, p1p = rc.Markets[pot].LastSold;
+        double d1v = rc.Markets[veg].LastDemand - rc0, d1p = rc.Markets[pot].LastDemand, d1m = rc.Markets[mz].LastDemand;
+        var (w, r, _) = Month(1, [0, 0, (p1v + 0.2 * rc0) / (1 - Wear(rc, veg)), (p1p + 0.3 * rc0) / (1 - Wear(rc, pot)), 1e9], 1e12, cf, ins: true, board: noMaker);
         var a = Instruments.F2Of(w)!;
-        Assert.True(rc0 > 0, $"較正の月が立たない {rc0}");
-        Rel(0.5 * rc0, r.Markets[veg].LastDemand - d1v, 1e-6, "野菜の 2 回目の需要（残りの在庫まで）");
-        Rel(0.5 * rc0, r.Markets[pot].LastDemand - d1p, 1e-6, "ジャガイモの 2 回目の需要（残りの分）");
-        Rel(rc0, a.Got2Good[2] + a.Got2Good[3], 1e-6, "2 回目に売れた量の和（全て満たされる）");
-        Assert.True(r.Markets[veg].LastShortage <= 1e-9 * rc0, $"野菜に足りない量が記された {r.Markets[veg].LastShortage}");
+        Rel(0.2 * rc0, a.Rest2Good[2], 1e-6, "対照 2 回目の初めの野菜の残り（置いた 0.2×Rc0）");
+        Rel(0.3 * rc0, a.Rest2Good[3], 1e-6, "対照 2 回目の初めのジャガイモの残り（置いた 0.3×Rc0）");
+        Rel(rc0, r.Markets[veg].LastDemand - d1v, 1e-6, "野菜の 2 回目の需要（残りの必要の全て）");
+        Rel(0.8 * rc0, r.Markets[veg].LastShortage, 1e-6, "野菜の足りない量（残りの必要−野菜の残りの在庫）");
+        Rel(0.3 * rc0, r.Markets[pot].LastDemand - d1p, 1e-6, "ジャガイモの 2 回目の需要（残りの在庫まで）");
+        Assert.True(r.Markets[pot].LastShortage <= 1e-9 * rc0, $"ジャガイモに足りない量が記された {r.Markets[pot].LastShortage}");
+        Rel(0.5 * rc0, r.Markets[mz].LastDemand - d1m, 1e-6, "トウモロコシの 2 回目の需要（詰めの残り）");
+        Rel(rc0, a.Got2Good[2] + a.Got2Good[3] + a.Got2Good[4], 1e-6, "2 回目に売れた量の和（全て満たされる）");
     }
 
     /// <summary>T11（門 T3）：較正の月（野菜 1e9・判定する POP の予算 0）で 1 回目に売れた野菜 p1 を読み、頭で見える野菜を p1＋0.6×Rj（Rj＝判定する POP の市場の必要の和＝NeedSum×人数）に置く。
@@ -464,9 +472,39 @@ public class StapleTwoTierTests
 
     /// <summary>T12（門 T4）：プレイヤー（NullAgent）の仏と AI（UtilityAgent）の日で、同じ T10 の盤面が同じ式で配られる。</summary>
     [Fact]
-    public void T12_旗Stock_プレイヤーの仏とAIの日で同じ式_2回目は残りの在庫の比()
+    public void T12_旗Stock_プレイヤーの仏とAIの日で同じ式_最も安い財に1度だけ_次の財は残りの在庫まで()
     {
         AssertShare2("仏", Share2Board(1, NationConfig.France(), new NullAgent()));
         AssertShare2("日", Share2Board(1, NationConfig.Japan(), new UtilityAgent()));
+    }
+
+    /// <summary>T14（門 T1 の籠の全体が届かない側・反証の中 2）：パン・米・トウモロコシの在庫 0（作り手も外す）・頭で見える野菜とジャガイモを同じ量 k（作り手を外す）に置き、
+    /// 2k を州の必要の和の 0.2 と 0.4 にした 2 つの盤面（どちらも籠の全体が届かない）。安い食の費用の単価は届いた量の平均の値 (0.5k＋0.6k)÷2k＝0.55＝在庫の量の倍率によらない。
+    /// 予算を NeedSum×0.55＋0.3×(C_pref−NeedSum×0.55) に置くと λ＝0.3 が 2 つの盤面で同じ。判定する POP のパンの 1 回目の需要（パンは最も高く在庫 0＝2 回目は記さない）の差（予算 0 の盤面との差）＝λ×0.55×人数。
+    /// 旗 0（C_min＝NeedSum×0.5）と、届かない分を費用に入れない形（費用÷必要の和＝単価が k に比例）は赤。</summary>
+    [Fact]
+    public void T14_旗Stock_籠の全体が届かない時_安い食の費用の単価は届いた量の平均の値_λは在庫の量の倍率で動かない()
+    {
+        int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
+        var (cPref, _, _) = Costs([true, true, true, true, true]);
+        double cMinS = NeedSum * 0.55, head = cMinS + 0.3 * (cPref - cMinS);
+        double mAll = MarketNeedOf();
+        foreach (double frac in new[] { 0.1, 0.2 })
+        {
+            double k = frac * mAll;
+            (World, Region, double[]) Run(double budget) => Month(1, [0, 0, 1, 1, 0], budget, c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; }, ins: true,
+                board: rg =>
+                {
+                    rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
+                    rg.Markets[veg].Stock = k / (1 - Wear(rg, veg));
+                    rg.Markets[pot].Stock = k / (1 - Wear(rg, pot));
+                });
+            var (wa, ra, _) = Run(head);
+            var (_, rz, _) = Run(0);
+            double need = Instruments.F2Of(wa)!.MarketNeed;
+            Assert.True(2 * k < 0.9 * need && JudgedSize(ra) > 0, $"盤面が立たない（2k {2 * k}・州の必要 {need}・判定の人数 {JudgedSize(ra)}）");
+            double got = ra.Markets[Catalog.BreadId].LastDemand - rz.Markets[Catalog.BreadId].LastDemand;
+            Rel(0.3 * E[0] * JudgedSize(ra), got, 1e-9, $"2k＝州の必要の和の {2 * frac} の盤面の判定した POP のパンの 1 回目の需要（λ＝0.3）");
+        }
     }
 }
