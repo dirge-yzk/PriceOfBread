@@ -448,10 +448,10 @@ public partial class GameViewModel : ViewModelBase
     private void RefreshDaily()
     {
         TreasuryText = $"国庫：{Fmt.Money(_player.Treasury.Value)}（{Fmt.SignedMoneyPerMonth(_monthDelta)}）"
-            + (_player.MonetaryEnabled ? $"　為替 {PlayText.ExchangeRateText(_player)}" : "");
+            + (_player.MonetaryEnabled ? $"　通貨価値 {PlayText.ExchangeRateText(_player)}" : "");
         TreasuryHover.Text = TreasuryText;   // ヘッダーの国庫の数字（日次）
         // ★2026-11-03 作者「国庫:£n(+£n)」＝括弧の中は先月の収支
-        // ★2026-12-08 作者「自国1￡が世界基準0.9￡なら90%」＝自国の £ の金建ての値打ち（ExchangeRate・財政のページの「為替」と同じ数と名）
+        // ★2026-12-08 作者「自国1￡が世界基準0.9￡なら90%」＝自国の £ の金建ての値打ち（ExchangeRate・財政のページの「通貨価値」と同じ数と名。12-09 に「為替」から改名＝作者「為替90%はそのまま表示されても意味が分からない」）
         RefreshProdDetail();                        // 生産タブの詳細パネルの価格（選択財のみ・軽い）。グラフ本体は月次
     }
 

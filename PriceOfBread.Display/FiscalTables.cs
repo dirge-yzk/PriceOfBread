@@ -285,7 +285,7 @@ public static class FiscalTables
         var rows = new List<FinanceLine>
         {
             new("price", "物価（開始時比）", PlayText.PriceLevelText(w), StageCell.None, null),
-            new("fx", "為替", PlayText.ExchangeRateText(w), StageCell.None, null),
+            new("fx", "通貨価値", PlayText.ExchangeRateText(w), StageCell.None, null),
         };
         if (w.ExportsByGood is not null && w.ImportsByGood is not null)   // 貿易収支＝市場の輸出と輸入の総額（市場の表の総額と同じ源・月割）の差。決済の前は出さない
         {
