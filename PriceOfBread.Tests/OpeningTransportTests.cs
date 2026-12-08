@@ -25,7 +25,7 @@ public class OpeningTransportTests
     private static readonly Lazy<MultiNationSim> Off = new(() => Warm(0));
 
     /// <summary>試験が自分で書く海運の目標（Transport.Target の写しではなく、係数と盤面から直に）。</summary>
-    private static double TargetOf(World w)
+    internal static double TargetOf(World w)
     {
         var c = w.Coef;
         double t = w.TotalPopulation * c.TransportTargetPerPop;
@@ -40,7 +40,7 @@ public class OpeningTransportTests
     }
 
     /// <summary>試験が自分で書く不動点：減耗 (1−d) の後に〈目標−容量〉×r を買い切る規則で容量が動かない値。買い手（投資家の居る州）が無ければ 0。</summary>
-    private static double FixedOf(World w)
+    internal static double FixedOf(World w)
     {
         var c = w.Coef;
         if (!w.Regions.Any(r => r.InvestorPopIndex >= 0)) return 0.0;
@@ -234,7 +234,7 @@ public class OpeningTransportTests
     private static readonly Lazy<MultiNationSim> TeOff = new(() => WarmTe(0));
 
     /// <summary>試験が自分で書く保ちの買い（州ごと・帆船の数／月）：減耗 (1−d) の後の不動点から目標へ詰める〈差×r〉を 1 単位の容量と投資家の居る州の数で割る。</summary>
-    private static double KeepWantOf(World w)
+    internal static double KeepWantOf(World w)
     {
         var c = w.Coef;
         int inv = w.Regions.Count(r => r.InvestorPopIndex >= 0);
