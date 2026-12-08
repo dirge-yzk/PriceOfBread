@@ -1,0 +1,8 @@
+	イギリス	ratio=0.0112	sh0=0.0110	shw=0.0111
+	オーストリア	ratio=0.2671	sh0=0.2647	shw=0.2654
+	フランス	ratio=0.3325	sh0=0.3329	shw=0.3342
+	プロイセン	ratio=0.4111	sh0=0.3913	shw=0.4051
+OpeningTransportAtWarmupEnd=0	イギリス	ratio=0.0094	sh0=0.0098	shw=0.0094
+OpeningTransportAtWarmupEnd=0	オーストリア	ratio=0.2628	sh0=0.2622	shw=0.2617
+OpeningTransportAtWarmupEnd=0	フランス	ratio=0.3274	sh0=0.3327	shw=0.3276
+OpeningTransportAtWarmupEnd=0	プロイセン	ratio=0.3954	sh0=0.3953	shw=0.3945
