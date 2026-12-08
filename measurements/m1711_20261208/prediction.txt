@@ -1,0 +1,49 @@
+(1711) 合流（波209）の予言（腕と ⓪ の前にコミット・結果を見る前）。書き手 Opus 5.5。
+基点 492493292（origin/main・fetch で確かめた）。入れる線：恒等 c209fo a3e5b482f (1709・焼き込みの束 10＝焼く旗 0 本・0x08・p4_cmp.py・古い注)・恒等 c209fe f63caa137 (1710・factory の動詞の費用を画面と同じ今の価格の式へ・Runner の文だけ)・挙動 c209ma 0440606b6 (1708・旗 MediationSparesAlly 既定 1・調停を拒んだ側が調停した列強と同盟中なら宣戦しない・3 回の規則の 1 回目)。
+挙動は 1 本（段 ⑦）。基線は m1707（M 212.2・S11 214.8・素 213.1・NG 96・テスト 3692＋FullLength 7）。
+作ったフォルダ：D:/PoB_work/wt_m1711（枝 m1711）・D:/PoB_work/m1711_work。腕を起こす時に wt_m1711z・ident_m1711z・m1711z_tmp・m1711d_work（D:）・m1711s_work・m1711p_work（E:）を作る。採れば D:/PoB_work/keep_1711（base_ins）・E:/PoB_work/keep_1711（a11）を作る。外す腕が出れば keep_1711_rej。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md 16 本は measurements/m1476_reads と cmp で同じ＝写さない。
+
+[0] 空きと keep（今 D: 62.0GB・E: 88.0GB）
+- n1 を E:/PoB_work/keep_1703/n1 から E:/PoB_work/keep_1707/n1 へ移した（同じドライブの名の付け替え・940 本）。読み手の K は E:/PoB_work/keep_1707。
+- 腕 Z の段 2 の床〈35GB＋量 33GB〉＝68GB に D: が届かない＝keep_1707 の keepsum（base_ins・a11）を (1707) の要約と突き合わせ、一致なら D:/PoB_work/keep_1703/base_ins（m1703 の生・約 33GB）を消す（段 ②）。E: は床 53GB に届く＝E:/PoB_work/keep_1703/a11 は消さない。keep_1707・keep_1550_rej・n1 は消さない。
+
+[1] merge の順と衝突（git merge-tree で fo×fe を確かめた＝衝突 0。ma は 3 本と触るファイルが重ならない）
+- 予言 → fo → fe（＝腕 Z の木・ma を入れない）→ ma（⓪・M・S11・素の 5 種の木）。
+- 消す名（★(773)）：fo は試験の名 8 本を改名（SummonByInterestShareTests 5・CrownPcInstrumentTests 3）。fe・ma の枝はこの 2 ファイルに触れない。fe・ma は名を消さない。
+- 段 ⑧：fo の束で焼ける旗は 0 本＝名簿の番人（RetiredNameRosterTests）と flag_life.tsv は fo で変わらない（flag_life.tsv は ma が 1 行足すだけ）。CollapseEndsWar・FallAnchorCommonerMean・工場の器の旗・ce の組は束に無い。
+- 段 ⑥：App・Display・EventRecord.cs は 3 本とも 0 行。Runner は fe だけ（PlayFacts.cs の名指しの範囲）。
+- 署名：全てのコミットに Co-Authored-By の行あり（fo 5・fe 6＝Sonnet 5.5／ma 12＝Opus 5.5）。件名と本文に〈証明〉の字 0。fo の 0x08 は a3e5b482f の mut_fk の 2 行目で字の数 0（git show で確かめた）。
+- 段 ⑨：ma は宣戦の門に〈同盟中なら宣戦しない〉を足すだけ＝停戦・クールダウン・期限で開戦を禁じる差は無い。
+
+[2] 試験の数（Category!=FullLength＋Tests.Ui）
+- 基点 3692・fo 0・fe +2（Tests.Ui）・ma +8（Tests）＝合わせた木 3702（Tests 3450＋Tests.Ui 252）。腕 Z の木 3694（--tests-delta 2）。FullLength 7。
+
+[3] ⓪ 合わせた木のフルスイート（split_suite.sh・SKIPINS=1・単独＝挙動の線がある回）
+- 3702 が --list-tests と一致・失敗 0・スキップ 2（前からの名）・FullLength 7/7・savetest OK・leakhunt 違反 0。所要 22〜35 分。
+- WriterRatchetTests：どの線も表を取り直していない（ma の 2 回目のフルスイートで緑）＝緑の予言。合わせて初めて読む番人：FlagLifeTableTests（ma +1 行）・OnDoubleReadScanTests（ma の 1 回読み）・RetiredNameRosterTests・DormantIdentityTests＝緑の予言。赤なら持ち主の線を外す（合流は試験を直さない）。
+- 台帳の門（c171zb/ledger_gate.py）：ma は Diplomacy.cs の行数を変えない＝錨の取り直し 0 行の予言。
+
+[4] 腕 Z（ident 段 2・PRUNE=0・--saveleak --ng・木＝予言＋fo＋fe・scripts/instruments/m1711/identz.sh）
+- 段 2（指示どおり・全表）。
+- 宣言：--tests-delta 2 だけ（fo 0・fe +2）。--grown-ok・--added-tables・--cost-allow なし（fo・fe の事前登録と報告）。
+- [CallerLineNumber]：fo は注・fe は Runner＝SimCore の行は動かない。
+- 予言：〈判定: 恒等〉（測った種で一致）＝素の 5 種と計器つき 10 種が m1707 と全行バイト一致（名乗り行を除く）・.cost の件数と推定が一致・計器の表 1448 本＝バイト一致＋既知の揺れ・宣言の無い違い 0・NG 96 件 新 0・外 0・3694＋7・savetest・leakhunt 通る。所要 36〜55 分。
+- 不一致なら：M と S11 を捨て、〈合流の腕の順〉② のとおり起こし直す（式や順を組み替えた恒等の線は無い＝挙動の線 ma を外した木では腕 Z の木は同じ＝fe を外した木で 1 回だけ）。
+
+[5] M（計器つき 10 種・D:）と S11（種 11〜20・E:・107 表）・素の 5 種（E:）＝合わせた木（ma の旗 1）
+- 順（段 ③・腕 Z が全表）：腕 Z〔D:〕と S11〔E:〕を同時 → 腕 Z の判定の後にその生を消す → M〔D:〕と素の 5 種〔E:〕。
+- 止める線（ma の事前登録 [8] の写し・結果の前に固定）：破綻（クラッシュ・NaN・保存則・savetest・進行不能）0・1e10 倍 0・推定の計算量 ≦248.5 秒・機構のテストの赤 0（⓪）＝この 4 つで保留を決める（作者 2026-12-03「それでよい」）。1 四半期 100 倍・空洞化 1/10 未満（件ごとに基線の同じ種で 1/4 未満かを表に書く）・史実の桁の外れ・名目 GDP 0 の続きは記録の先頭に書いて採る。
+- 予言（止める線）：門 1 か所の条件・新しい状態 0＝破綻 0/10・非有限 0・1e10 倍 0。推定 M 212.2±2 秒・S11 214.8±2 秒・素 213.1±2 秒（ma の割り当て 0.1 秒・軌道の揺れで ±2 秒）。100 倍・空洞化 1/10 未満は基線と同じ桁（M 0・S11 0 の点）。
+- 予言（成績表）：ma は宣戦を変える＝M・S11・素の成績表は m1707 と全行一致しない（行の違いは 1 以上）。NG は M で 96 件前後（新・外は 0〜5）。
+- 予言（記録・ma の事前登録 [6]・[14] の写し）：
+  P1 旗 1 の腕で各種 W9 ≦ medNoAlly（超えたら門の漏れ＝記録の先頭）。
+  P2 M の medAllyFirst 点 30（幅 3〜218）・medAllyOld 点 60（幅 3〜700）。S11 も同じ形。
+  P3 medAllyFirst ÷（medAllyFirst＋medNoAlly）点 0.1（幅 0.01〜0.5）。
+  W9（調停の拒否の宣戦）：M 218→ 175〜225（0.8〜1.03 倍）・S11 213→ 170〜220。
+  戦争の 4 つの数（warcount）：戦争の行 2,774→ 2,500〜2,850・main 488→ 450〜530・declare 245→ 225〜265・参戦 1,061→ 950〜1,100・subjugate 448→ 420〜480。
+  同盟の組の四半期平均（R）82.89／世界→ 82〜86。ally_runs・gtread の T6：0.9〜1.1 倍。
+  反証役 v・v2 の中のとおり、medAllyFirst は〈避けられた宣戦の上界〉で、〈遅らせるだけか〉はこの回の表では決められない（記録の先頭に書く）。
+- 英の国債の不履行（M・S11）は m1707 と並べる（記録）。
+
+[6] 採ったら：新しい基線 m1711＝成績表 3 枚・mon・NG ng1711_20261208・INSRAW D:/PoB_work/keep_1711/base_ins・a11 E:/PoB_work/keep_1711/a11・ident.cfg（B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE＝ma を入れた木・TESTS_NONFULL 3702・NG_BASE ng1711）。
