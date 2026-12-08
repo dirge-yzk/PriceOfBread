@@ -1,0 +1,15 @@
+(1727) c216mg 形の変え直し（f8865fc1d）の突然変異の表（記録・採らなかった形）：使い捨ての木 D:/PoB_work/c216mg_mut（f8865fc1d）・台本は f8865fc1d の scripts/instruments/c216mg/mut.py（mu9・mu10 はその版だけにある）
+生：D:/PoB_work/c216mg_work/mut2/<変異>.trx・.log
+
+変異	T1	T10	T2	T3	T4	T5	T6	T7	T8	T9
+base	緑	緑	緑	緑	緑	緑	緑	緑	緑	緑
+mu1_noflag	赤	赤	赤	赤	赤	緑	赤	緑	赤	緑
+mu2_nocheck	赤	赤	赤	赤	赤	緑	緑	緑	赤	緑
+mu3_keep	緑	赤	緑	緑	赤	緑	緑	緑	緑	緑
+mu4_nolog	赤	赤	緑	赤	赤	赤	赤	緑	赤	緑
+mu5_nodist	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤
+mu6_noideo	緑	緑	緑	緑	緑	緑	緑	緑	緑	赤
+mu7_insabs	緑	緑	緑	緑	緑	緑	緑	緑	赤	緑
+mu8_insrepeat	緑	緑	緑	緑	緑	緑	緑	緑	赤	緑
+mu9_unseen	緑	赤	緑	緑	緑	緑	緑	緑	緑	緑
+mu10_rank	緑	赤	緑	緑	緑	緑	緑	緑	緑	緑
