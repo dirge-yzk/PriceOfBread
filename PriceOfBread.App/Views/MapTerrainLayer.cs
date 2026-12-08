@@ -38,8 +38,9 @@ public sealed class MapTerrainLayer : Control
 
     public MapTerrainLayer() => IsHitTestVisible = false;
 
-    private TerrainRuns? _builtFor;
-    private readonly Geometry?[] _geo = new Geometry?[TerrainRuns.Count];
+    // 幾何は東西 2 枚の複製で共有（2026-12-09 作者「FPSが低い」）：同じ Runs から部品ごとに 2 回組んでいた＝領土が変わるたびに UI スレッドで 2 倍。鍵は Runs の参照。
+    private static TerrainRuns? _builtFor;
+    private static readonly Geometry?[] _geo = new Geometry?[TerrainRuns.Count];
     private static IBrush?[]? _brushes;
     private static int _slowLogs;
 
@@ -63,7 +64,7 @@ public sealed class MapTerrainLayer : Control
         return _brushes = b;
     }
 
-    private void Rebuild(TerrainRuns runs)
+    private static void Rebuild(TerrainRuns runs)
     {
         _builtFor = runs;
         double sx = K * MapData.MapWidth / MapFill.Nx, sy = K * MapData.MapHeight / MapFill.Ny;

@@ -35,11 +35,12 @@ public sealed class MapBorderLayer : Control
 
     public MapBorderLayer() => IsHitTestVisible = false;
 
-    private BorderLines? _builtFor;
-    private Geometry? _geo, _nationGeo;
+    // 幾何は東西 2 枚の複製で共有（2026-12-09・地形の模様と同じ）。鍵は Lines の参照。
+    private static BorderLines? _builtFor;
+    private static Geometry? _geo, _nationGeo;
     private static int _slowLogs;
 
-    private void Rebuild(BorderLines lines)
+    private static void Rebuild(BorderLines lines)
     {
         _builtFor = lines;
         _geo = Geo(lines.Paths);
