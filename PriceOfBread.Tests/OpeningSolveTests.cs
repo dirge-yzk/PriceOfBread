@@ -16,7 +16,7 @@ public class OpeningSolveTests
     private static MultiNationSim Warm(double flag, IReadOnlyList<NationConfig>? cfgs = null, Func<NationConfig, INationAgent>? agents = null)
     {
         var sim = new MultiNationSim(cfgs ?? WorldData.Nations(), 1789UL, agents ?? (_ => new UtilityAgent()));
-        foreach (var n in sim.Nations) n.World.Coef.OpeningStockCreditSolved = flag;   // 国の係数は国ごと（ToScenario）＝試験の中で国ごとに置く
+        foreach (var n in sim.Nations) n.World.Coef.OpeningStockCreditSolved = flag;   // 国の係数は国ごと（ToScenario）＝試験の中で国ごとに置く・構築（首都の軍需の置き）は既定の旗のまま＝旗 0 の盤面は〈解きだけ旗 0〉
         sim.WarmupEconomy(1);
         return sim;
     }
@@ -85,7 +85,7 @@ public class OpeningSolveTests
     }
 
     [Fact]
-    public void T2_解いた貸しは信用の目標と同じで次の寄せは0()
+    public void T2_解いた貸しは信用の目標と同じで呼び直しても差が無い()
     {
         int checkedN = 0, repayBinds = 0, reserveBinds = 0;
         foreach (var n in On.Value.Nations)
@@ -95,7 +95,7 @@ public class OpeningSolveTests
             var (want, rb) = LoanTarget(w);
             Assert.True(Math.Abs(w.Bank!.Loans.Value - want) <= 1e-9 * Math.Max(1.0, want), $"{w.Region.Name}: 貸し {w.Bank.Loans.Value} ≠ 目標 {want}");
             var t = Credit.TargetLoans(w, w.Coef, w.Bank, Credit.GoldOf(w, w.Coef, w.Bank), w.Bank.Confidence);
-            Assert.True(Math.Abs(t.Target - w.Bank.Loans.Value) <= 1e-12 * Math.Max(1.0, t.Target), $"{w.Region.Name}: 次の月の寄せの差 {t.Target - w.Bank.Loans.Value}");   // 次の月の寄せ（CreditAdjustSpeed×差）の差が 0＝釣り合い（台帳の足し算の丸めだけ残る）
+            Assert.True(Math.Abs(t.Target - w.Bank.Loans.Value) <= 1e-12 * Math.Max(1.0, t.Target), $"{w.Region.Name}: 呼び直した目標との差 {t.Target - w.Bank.Loans.Value}");   // 同じ盤面で目標を呼び直しても差が無い（月は進めない＝作りの上でほぼ自明・台帳の足し算の丸めだけ残る・1 か月後の釣り合いは門にしない）
             checkedN++; if (rb) repayBinds++; else reserveBinds++;
         }
         Assert.True(checkedN >= 20, $"対照：調べた国 {checkedN} が少なすぎる");
@@ -120,6 +120,7 @@ public class OpeningSolveTests
     [Fact]
     public void T3_解きの前後で貨幣と財の収支が閉じ貸しの差は貯蓄に同額()
     {
+        // 拘束が効くのは貨幣の保存と〈貸しの差＝貯蓄の差〉だけ。財の側は構築の 200 と同じ外からの置きで、GoodsBalance の緑は解きが前在庫を同じだけ書き直すことによる＝証拠ではない（(1712) 反証役の指摘）
         var sim = Warm(0);
         int moved = 0;
         foreach (var n in sim.Nations)
