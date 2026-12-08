@@ -1,0 +1,12 @@
+m1719 事前登録（c213dk・(1719) 恒等・波213）  基準 5cc6d4885（m1717）
+[1] 恒等の線。予言＝成績表は全行一致・計算量 0 秒。浮動小数の順序が変わる箇所は 0。
+[2] 消す物
+  1. SeaGraph.LandRejectKm（SeaGraph.cs:6・const 420）。読み手の grep（SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements・docs・*.tsv・*.json・xaml）＝定義の 1 行のみ・POB_COEF の名・SaveGame の名の表に無い（const）。機能の台帳の錨 0 件。
+  2. Diplomacy.Why（Diplomacy.cs:618）の旧セーブの短い配列を伸ばす枝（S05-013）。TensionReasonCount は :617 が読むので残す。_tensionWhy の書き手は Why（:616）のみ・長さは常に TensionReasonCount＝新規の配列は全長。試験の読み手 DiplomacyParallelTests は全長の配列を読むだけで短い配列を作らない。
+  3. 3 項目（任意）は足さない（delete_items.tsv の行は旗・計器・履歴の印・休眠の台帳に触れるか、試験の側の移動が要る物が主で、条件を全て満たす行を確かめきれない）。
+  他の線との重なり＝無し（fb は EconomyStep.cs・p04・InstrumentsF2.cs・StapleTwoTierTests.cs・WriterRatchetTests・flag_life.tsv。dk は SeaGraph.cs・Diplomacy.cs:618・RetiredNameRosterTests.cs のみ）。
+  [CallerLineNumber] の鍵＝Diplomacy.cs:618 は 1 行を 1 行（注）へ置き換えて行数を保つ＝後ろの行はずれない・宣言なし。SeaGraph.cs に鍵の呼びは無い（grep 0）。
+[3] 足す試験＝廃止の名簿 RetiredNameRosterTests に 1 行（DeletedDk1719・LandRejectKm）。新しい試験の本数は 0（既存 3728 本のまま）。突然変異＝LandRejectKm を SimCore に戻すと名簿の走査の試験が赤。
+  ソースを走査する番人の点検（㉘）＝工業化度の読み手の許可表・new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の表は触れない（書き換える件数の予言 0）。名簿の Allowed の行は足さない（予言 0）。
+[4] 合流の腕 Z 宣言＝無し（--grown-ok・--added-tables・--cost-allow・--tests-delta は不要）。素の 5 種・計器つき 10 種が m1717 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

@@ -1,0 +1,39 @@
+(1720) zw 門の生（2026-12-08）基線=keep_1715/base_ins 腕=keep_1717/base_ins
+(a) 新: lk_gate_r rc=0・warcount rc=0
+(a-突然変異) 旧の台本で種 1 を読むと rc=1（read_m1717.sh 実測・wars_rerun_note.txt）
+(b) wars.txt 全行一致・warcount.txt は先頭の名乗り行（腕の道）を除き全行一致
+(c) 種 2-10 の旧新出力 cmp 一致（lk_gate_r・warcount）
+
+seed 1 wars=0 blank=0 running=0 longest=0 longestRunning=0 meanMonths=0
+seed 2 wars=288 blank=41 running=1 longest=122 longestRunning=27 meanMonths=21.59
+seed 3 wars=300 blank=31 running=2 longest=87 longestRunning=25 meanMonths=17.35
+seed 4 wars=323 blank=35 running=0 longest=85 longestRunning=0 meanMonths=18.77
+seed 5 wars=135 blank=17 running=0 longest=69 longestRunning=0 meanMonths=17.11
+seed 6 wars=208 blank=52 running=0 longest=112 longestRunning=0 meanMonths=21.83
+seed 7 wars=22 blank=0 running=0 longest=62 longestRunning=0 meanMonths=13.59
+seed 8 wars=284 blank=27 running=0 longest=100 longestRunning=0 meanMonths=19.38
+seed 9 wars=48 blank=2 running=0 longest=61 longestRunning=0 meanMonths=8.354
+seed 10 wars=228 blank=22 running=0 longest=72 longestRunning=0 meanMonths=21.2
+TOTAL blank=227 running=3 wars=1836
+MAX longest=122 longestRunning=27 runningPerSeedMax=2 
+MEAN meanMonths=19.267
+
+# warcount base=D:/PoB_work/keep_1715/base_ins arm=D:/PoB_work/keep_1717/base_ins seeds=1-10
+[基線] 種 10 本
+  W1 戦争の行 1853（1 世界あたり 185.3）・内戦の行 25・国家間 1828
+  W2 開戦の札 main 330・declare 221・全ての札 {'ally': 691, 'civil': 16, 'declare': 221, 'main': 330, 'mediation': 136, 'secession': 9, 'subjugate': 233, 'suzerain': 217}
+  W3 伊と独の小国どうしの行 229（全体の 0.1236）
+  W4a 再戦（定義 A）崩壊の講和 445・12 か月以内に負け手が片側の戦争 98（0.2202）・負け手が A 13
+  W4b 再戦（定義 B）崩壊で終わった戦争 913・同じ組で 12 か月以内 90（0.0986）・崩壊した側が攻め手 0
+  U 統一の宣戦の評価 engineCode {'0': 221, '2': 603, '3': 279, '4': 1746, '5': 6016}・宣戦した評価（engineCode 0）221
+  U outCode {'0': 221, '2': 603, '3': 279, '4': 1746, '5': 6016}
+  U 攻め手の Military＜標的：engineCode 0 の行（分母＝宣戦の数）19/221（0.0860）・newCode 0（今の門を通る評価）の行（分母＝評価の数＝旗 1 では勝ち目の
+[腕] 種 10 本
+  W1 戦争の行 1836（1 世界あたり 183.6）・内戦の行 23・国家間 1813
+  W2 開戦の札 main 328・declare 152・全ての札 {'ally': 710, 'civil': 14, 'declare': 152, 'main': 328, 'mediation': 111, 'secession': 9, 'subjugate': 371, 'suzerain': 141}
+  W3 伊と独の小国どうしの行 157（全体の 0.0855）
+  W4a 再戦（定義 A）崩壊の講和 455・12 か月以内に負け手が片側の戦争 76（0.1670）・負け手が A 26
+  W4b 再戦（定義 B）崩壊で終わった戦争 882・同じ組で 12 か月以内 40（0.0454）・崩壊した側が攻め手 1
+  U 統一の宣戦の評価 engineCode {'0': 152, '2': 385, '3': 386, '4': 1144, '5': 4072}・宣戦した評価（engineCode 0）152
+  U outCode {'0': 152, '2': 385, '3': 386, '4': 1144, '5': 4072}
+  U 攻め手の Military＜標的：engineCode 0 の行（分母＝宣戦の数）12/152（0.0789）・newCode 0（今の門を通る評価）の行（分母＝評価の数＝旗 1 では勝ち目の

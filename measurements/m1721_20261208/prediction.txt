@@ -1,0 +1,32 @@
+(1721) 合流（波213）の予言（merge と腕の前にコミット・結果を見る前）。書き手 Claude Opus 5.5。
+基点 5cc6d4885（origin/main・fetch で確かめた）。基線は m1717（M 206.4・S11 209.9・素 206.7・NG 115・テスト 3728＋FullLength 7）。保留の枝は c173un 6fbf02307（触れない）。
+作ったフォルダ：D:/PoB_work/wt_m1721（枝 m1721＝push する木）・D:/PoB_work/m1721_work（作業）。腕 Z を起こす時に D:/PoB_work/wt_m1721z（腕 Z の木・detached）・D:/PoB_work/ident_m1721z と D:/PoB_work/m1721z_tmp（腕 Z の生・判定の後に消す）を作る。
+作者のセッションの読み D:/PoB_work/spd_1128/read_*_1130*.md 16 本は measurements/m1476_reads と cmp で同じ＝写さない。
+
+[0] 入れる線と外す線（結果を見る前に決める）
+- 入れる：道具の線 c213zw 051d4ee5a（(1720)・読み手 warcount.py・lk_gate_r.py）→ 恒等の線 c213dk 3ed4224be（(1719)・SeaGraph.LandRejectKm と Diplomacy.Why の旧セーブの枝を消す）。
+- 外す（保留＝merge しない）：挙動の線 c213fb ffec11e68（(1718)・旗 StapleTwoTierStock）。理由＝反証役 v の〈高〉が晴れていない。中身は機構の欠陥（作者のセッションの段 ④〈機構の欠陥や設計の原則に触れる物はその線を外す〉）：
+  - 飢饉の月の予算の留め（EconomyStep.cs:1779 の条件 p2 && coi == f2S+f2N-1・作者 2026-09-20 2' の番人の性質〈在庫切れで浮いたパン代が日用品へ流れない〉）が、籠が 2 財以上の時に効かない。新の形では 2 回目の 2 番目より後の財の欲しい量が F2Q×F2W[j]（F2W[j]＝届く量 q÷Rc・q はその財の残りの在庫まで）＝最後の財の unfilled は予算の縛り以外で 0。届かない分は最も安い財（j＝0）に記されるが、そこは留めの条件の外。合流が origin/c213fb の EconomyStep.cs:1779 と :2820・:2839 を読んで、v の読みと同じ形であることを確かめた。
+  - 加えて v と v2 の中（2 回目の欲しい量に今の残り R の上限が無い＝StapleWant2 :2839 の Math.Min(F2Q×F2W[j], afford)）と v の中（TradeInstrumentTests の G4 を旗 1 の結果を見た後に約 150 盤面から通る 1 組を選んだ＝教訓⑫の型）は晴れていない。
+  - 合流はエンジンの .cs を直さない＝線へ戻す。held_c213fb.txt に枝の頭と当たった指摘を書く。3 回の規則では〈2 回目〉の形が反証の高で保留＝〈門か止める線で外れた回〉ではないが、次の起票では 2 回目の形の直しとして書く（新しい形なら 4 回目ではない）。
+- E:/PoB_work/keep_1713/a11 は fb の読み手が終わるまで消さない＝fb を入れないので、この回は消さない。
+
+[1] merge と ⓪
+- 予言 → c213zw（--no-ff）→ c213dk（--no-ff）。触るファイルは重ならない（zw は scripts と measurements だけ・dk は SeaGraph.cs・Diplomacy.cs・RetiredNameRosterTests.cs と measurements）＝衝突 0。
+- 消す名（★(773)）：dk が消す SeaGraph.LandRejectKm は origin/c213zw・origin/c213fb で定義の 1 行（main のまま）だけ＝使う行 0。zw は名を消さない。
+- 段 ⑥：App・Display・Runner・EventRecord.cs・MultiNationSim.cs は 0 行。段 ⑧：焼き込み 0。段 ⑨：停戦・クールダウン・期限の差は無い。
+- 署名：zw 2・dk 3 のコミット全てに Co-Authored-By: Claude Sonnet 5.5。件名と本文に〈証明〉の字 0（merge の後に grep で確かめる）。
+- ⓪ は省く（上書き 13）：線がフルスイートを緑で回した木 3ed4224be（dk・3728＝--list-tests・失敗 0・スキップ 2・FullLength 7/7・savetest・leakhunt 緑）と合わせた木の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui の差は 0 行の見込み（zw は scripts と measurements だけ）。merge の後に git diff --stat で数えて記録に書く。1 行でも違えば ⓪ を回す。
+- [CallerLineNumber] の鍵：Diplomacy.cs は行数を保つ。SeaGraph.cs は :6 を消して :7 以降が 1 行上がるが、SeaGraph.cs は [CallerLineNumber] の口を呼ばない（v の grep）＝計器の鍵と .cost の行の名は動かない見込み。
+- 台帳の門（c171zb/ledger_gate.py）：機能の台帳の SeaGraph.cs の錨 5 つが 1 行ずれる（v の低）＝取り直しは 5 行前後の見込み（docs だけ・合流が取り直した台帳をコミットする）。
+
+[2] 腕 Z（ident m1721z・合わせた木＝予言＋zw＋dk・挙動の線は無い）
+- 段：stage.py が決める（dk は計器と表示の台帳に触れない＝段 1 の見込み）。重い仕事は腕 Z の 1 本だけ。M と S11 は起こさない（挙動の線 0 本＝基線は m1717 のまま）。
+- 渡す宣言：--tests-delta 0（dk 0・zw 0）・--saveleak --ng。--grown-ok・--added-tables・--cost-allow なし（dk の事前登録 m1719 [4]・zw は道具の線）。
+- 予言：〈判定: 恒等〉（測った種で一致）＝素の 5 種と計器つき 10 種の成績表が m1717（b5_20261208_m1717・b10_20261208_m1717_ins）と全行バイト一致（名乗り行の SOURCE-HASH を除く）・.cost の推定が一致・NG の集合が ng1717_20261208 と同じ（新 0・外 0）・savetest と leakhunt 緑。
+- 止める線：腕 Z の不一致＝恒等の線 dk を外した木で 1 回だけ起こし直す（合流の腕の順 ②）。2 回目も不一致なら入れる線 0 本・基線 m1717 のまま・報告の先頭に書いて止める。
+- 戦争の 4 つの数と侵略の門の理由の数え（記録の先頭）：世界は m1717 と同じ見込み＝M の戦争の行 1,836・S11 2,289・侵略の門を通った評価 5,572 を m1717 の記録から写す（M と S11 は回さない）。
+
+[3] 終わり
+- 基線は m1717 のまま（成績表・NG・INSRAW D:/PoB_work/keep_1717/base_ins・a11 E:/PoB_work/keep_1717/a11・n1 E:/PoB_work/keep_1711/n1）。ident.cfg は計器の表の名簿とテストの数が変わらない＝値の行は変えない（注の 1 行を足すだけ）。新しい keep は作らない。古い keep は消さない（D: 約 89GB・E: 約 64GB＝床 D: 68GB・E: 53GB に届く）。
+- 後のフルスイート：push する頭と dk の緑の木 3ed4224be の SimCore・Tests・Tests.Ui の差が 0 行なら回さない。走査の番人（scan）は最後の頭で回す。
