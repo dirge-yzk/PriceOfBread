@@ -1027,22 +1027,61 @@ public class PlayHarnessTests
         Assert.DoesNotContain("束", r);
     }
 
-    /// <summary>着工の見積りは Catalog.FactorySpec の費用・工期と FactoryPayPerDay から手で作る（工賃＋材料＝総費用）。</summary>
+    /// <summary>(1710) 着工の見積りの材料と合計：首都州の値段を参照価格の 3 倍・他の州を 7 倍に置き、手で作った Σ量×値段＋工賃と一致（建設費は参照価格の名目で別に並ぶ）。</summary>
     [Fact]
-    public void 工場の見積りは置いた費用と工期から手で作った数と一致する()
+    public void 工場の見積りは首都州の今の値段と建設の束から手で作った数と一致する()
     {
         var (_, w, _, _, _) = Board();
         int g = Catalog.CoalId;
+        SetPrices(w, 3.0, 7.0);
         var spec = Catalog.FactorySpec(g);
         double days = Math.Max(1, spec.Quarters) * (double)PriceOfBread.SimCore.Calendar.DaysPerQuarter;
         double labor = (1.0 - w.Coef.FactoryMaterialFrac.Value) * spec.Cost;
-        double material = w.Coef.FactoryMaterialFrac.Value * spec.Cost;
+        double material = HandMaterial(w, spec.Cost);
         string s = PlayFacts.FactoryEstimate(w, g);
-        Assert.Contains($"総費用 {spec.Cost:N0}", s);
+        Assert.True(material > 1e-6 && spec.Cost > 0 && days > 0);
+        Assert.Contains($"合計コスト（現在価格） {labor + material:N0}", s);
         Assert.Contains($"工賃 {labor:N0}", s);
         Assert.Contains($"材料 {material:N0}", s);
+        Assert.Contains($"建設費（参照価格） {spec.Cost:N0}", s);
         Assert.Contains($"初日の工賃 {labor / days:N0}", s);
-        Assert.True(spec.Cost > 0 && days > 0);
+    }
+
+    /// <summary>(1710) 値段を 2 倍にすると材料が 2 倍（工賃は同じ）。</summary>
+    [Fact]
+    public void 工場の見積りの材料は首都州の値段に比例する()
+    {
+        var (_, w, _, _, _) = Board();
+        int g = Catalog.CoalId;
+        SetPrices(w, 3.0, 3.0);
+        double m1 = PlayFacts.FactoryMaterialAtCurrent(w, g);
+        SetPrices(w, 6.0, 3.0);
+        double m2 = PlayFacts.FactoryMaterialAtCurrent(w, g);
+        Assert.True(m1 > 1e-6);
+        Assert.InRange(m2 / m1, 2.0 - 1e-9, 2.0 + 1e-9);
+        double labor = (1.0 - w.Coef.FactoryMaterialFrac.Value) * Catalog.FactorySpec(g).Cost;
+        Assert.Contains($"工賃 {labor:N0}", PlayFacts.FactoryEstimate(w, g));
+    }
+
+    private static void SetPrices(World w, double capMult, double otherMult)
+    {
+        for (int ri = 0; ri < w.Regions.Count; ri++)
+            for (int id = 0; id < w.Regions[ri].Markets.Length && id < Catalog.RefPrices.Length; id++)
+                w.Regions[ri].Markets[id].Price = Catalog.RefPrices[id] * (ri == 0 ? capMult : otherMult);
+    }
+
+    /// <summary>手で作った材料費＝束の枠ごとに 量×ユニット×首都州の値段（ユニット＝材料の割合×建設費÷参照の束の費用）。</summary>
+    private static double HandMaterial(World w, double cost)
+    {
+        var cf = w.Coef;
+        var cap = w.Regions[0];
+        var bun = EconomyStep.BundleOf(cap, cf);
+        double units = cf.FactoryMaterialFrac.Value * cost / EconomyStep.BundleRef(cf);
+        double sum = 0;
+        int[] gs = { bun.G0, bun.G1, bun.G2, bun.G3 };
+        double[] qs = { bun.Q0, bun.Q1, bun.Q2, bun.Q3 };
+        for (int k = 0; k < bun.Slots; k++) sum += qs[k] * units * cap.Markets[gs[k]].Price;
+        return sum;
     }
 
     /// <summary>建設中の件数と残りの費用：2 棟に残りの日数を置き、手で数えた件数と費用と一致（0 件の盤面は 0 件）。</summary>
@@ -1076,5 +1115,21 @@ public class PlayHarnessTests
         Assert.Contains($"識字平均 {lit:F3}", s);
         Assert.Contains("経路の比 0.500", s);
         Assert.Contains($"＝ {w.Elite:F3}", s);
+    }
+
+    /// <summary>(1710) エリートの内訳：教育の産出のうち世俗の教師の取り分を盤面で置き（教師の人口の工場 30・他 70）、行の％が値の関数（30%）と一致。取り分を動かすと行が変わる。</summary>
+    [Fact]
+    public void エリートの内訳の世俗の教師の取り分は置いた産出から手で数えた割合と一致する()
+    {
+        var (_, w, _, _, _) = Board();
+        var edu = w.Regions.SelectMany(r => r.Producers.Where(p => p.GoodId == Catalog.EducationId).Select(p => (r, p))).Take(2).ToList();
+        Assert.Equal(2, edu.Count);
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (p.GoodId == Catalog.EducationId) p.Output = 0;
+        var (r0, p0) = edu[0]; var (r1, p1) = edu[1];
+        r0.TeacherPopIndex = 0; p0.LaborPopIndex = 0; p0.Output = 30;   // 世俗の教師の産出
+        r1.TeacherPopIndex = 0; p1.LaborPopIndex = 1; p1.Output = 70;   // 教師でない人口の産出
+        Assert.Contains($"世俗の教師 {0.3:P0}", PlayFacts.EliteBreakdownLine(w));
+        p0.Output = 60; p1.Output = 40;
+        Assert.Contains($"世俗の教師 {0.6:P0}", PlayFacts.EliteBreakdownLine(w));
     }
 }
