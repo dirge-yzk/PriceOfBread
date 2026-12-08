@@ -119,8 +119,8 @@ public class MerchInstrumentTests
     public void 植民地格の商人の空はcpop_sと一致する()
     {
         string dir = Run(1790UL, 6);   // (1714) c211f2 ㊴ 種の選び直し 1789→1790：merch_s は社会移動（Meritocracy.Step）の前・cpop_s は四半期の末に取る＝旗 StapleTwoTier＝1 の種 1789 で仏の南部サン=ドマングの商人が社会移動で 0→0.029 になった 1 行がずれた。種 1790〜1796 は旗 0・旗 1 ともずれ 0（事前登録 m1714 の追記 5）
-        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "merch_s1789.tsv"), Instruments.MerchHeaderText);
-        var cp = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "cpop_s1789.tsv"), null);
+        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "merch_s1790.tsv"), Instruments.MerchHeaderText);
+        var cp = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "cpop_s1790.tsv"), null);
         var cpMerchant = new Dictionary<(string, string, string), bool>();
         foreach (var r in cp) if (r["className"] == "商人") cpMerchant[(r["quarter"], r["nation"], r["region"])] = SubstInstrumentTests.D(r, "popK") <= 1e-9;
         int matched = 0, diff = 0, nonColonialWithCpop = 0, coreRows = 0;
