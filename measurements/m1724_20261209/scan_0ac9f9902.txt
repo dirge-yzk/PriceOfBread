@@ -1,0 +1,4 @@
+# (1724) 走査の番人（pob_filter scan・頭 0ac9f9902・Release・隔離ビルド D:/PoB_work/m1724_art）
+成功!   -失敗:     0、合格:   283、スキップ:     0、合計:   283、期間: 3 m 20 s - PriceOfBread.Tests.dll (net10.0)
+# fb の緑の木 523ba87a8 から 0ac9f9902 の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui の差分 0 行＝⓪ と後のフルスイートは回していない。
+# 残った孤児のプロセス：試験と Runner の名のプロセス 0。MSBuild の再利用ノード 5 本（起動 02:38 と 03:26）は自分の物か判別できず、別の担当の publish（03:42 起動）が走っているので止めていない。
