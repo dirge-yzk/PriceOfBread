@@ -143,3 +143,26 @@
  ・c209fe の持ち物：Runner・Tests.Ui・TestplayReportTests＝重ならない。
  ・Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は全ての線が自分の行だけ（この線は Coefficients.cs と Instruments.cs に触れない・WriterRatchetTests は後半の★(749) の写しだけ）。
  ・触る行：Diplomacy.cs:2118（1 行）・p05_port_insurance.cs:65（1 行足す）・InstrumentsDipcool.cs（見出し・欄・行・関数）・flag_life.tsv の末 1 行・新しい試験 MediationSparesAllyTests.cs・scripts/instruments/c209ma/。
+
+[14] 追記（後半の担当・腕の前の反証役の指摘を受けて・フルスイートの前・結果を見る前）。書いた者：Claude Opus 5.5（後半の担当）。
+ 指摘 中（調停の繰り返しと遅れの道）への反映：
+ (a) [1]-5 の〈調停の数・顔ぶれは変わらない（変わるのは拒否の後だけ）〉を直す。
+     旧の規則では、拒まれた列強はその四半期に拒んだ国へ宣戦し、次の四半期からは CanOfferPeace の〈交戦中〉の門（Diplomacy.cs:2145）で同じ戦争を調停できない。
+     旗 1 では交戦にならないので、戦争が続けば同じ列強が四半期ごとに同じ戦争を調停し直せる＝正しい形（CanOfferPeace は変えない）。
+     そのため次の数は増える向きと予言する（記録だけ）：PeaceOffersMade・PeaceOffersRefused・年表〈調停を拒んだ〉・膨張度の支払い（:2088）・RaiseColonizeTension（:2089）の回数・medRefuseSides。
+ (b) medAllyOld の定義を〈同盟中の拒否の延べ回数〉と書き直す（同じ戦争・同じ組の拒否を拒むたびに数える）。
+     計器に 1 列を足す：medAllyFirst＝同盟中の拒否のうち、戦争×調停した列強×拒んだ側の組の初回だけ＝〈旧の規則ならその時点で宣戦した数〉（避けられた宣戦）に近い量。
+     計器だけの集合（DipcoolSink に持つ HashSet・鍵は戦争と 2 国の参照の組・Contains だけで並びを読まない＝決定論を壊さない・エンジンの状態ではない・セーブに載らない）。
+     dipcool_s の末に 1 列（計 4 列）。計器の呼びは Diplomacy.cs:2118 の同じ行のまま（引数に war を足すだけ・行の数を変えない）。
+     P2・P3 は延べ（medAllyOld）と初回（medAllyFirst）の 2 本で読む。P2 の点 30 は medAllyFirst の点とし、medAllyOld は点 60（幅 3〜700）と置き直す。P3 は初回の割合 medAllyFirst ÷（medAllyFirst＋medNoAlly）で読む。
+ (c) 遅れの道を予言に書く：同盟は緊張 20 未満でしか結ばれず（:1761）、+22 を 2〜3 回重ねると 50 を越え、月の段（BreakStrainedAlliances）で同盟が崩れ、その次の拒否で宣戦する（T4 が試す道）。
+     戦争が続く限り、主な効きは〈宣戦を 2〜3 四半期遅らせ、その前に同盟を壊す〉になりうる（推測・腕はまだ回していない）。
+     そのため W9 の比は 1 に近い側へ寄る見込み：W9 218→ 175〜225（腕÷基線 0.8〜1.03）に置き直す。同盟の崩れ（AllianceBroken）の数は増える向き（記録）。
+     この形が作者の〈同盟の相手を攻めない〉（A060・A062）の狙いに足りるかは〈AI の推奨・確認待ち〉として報告の先頭に名乗る（同盟の崩れの規則・緊張の張り付きは A062 の材料で、この線では触らない）。
+ 指摘 低（史実の欄）への反映：
+ (d) 史実の確証：確証なし・設計の意図（A060・A062〈同盟の相手を攻めない〉）の直し。列強が調停を断った同盟国へ、その同盟を保ったまま宣戦した例を挙げられない（分母は数えていない）。バランスでは差し戻されない形（作者 2026-10-17）。
+ これに伴う数の置き直し（腕の前）：
+ ・試験は T8 を 1 本足す（同盟中に同じ戦争を 2 度拒む盤面で medAllyOld 2・medAllyFirst 1）＝--tests-delta +8・3692→3700 の予言。
+ ・突然変異 μ7（初回の集合を見ない＝medAllyFirst を medAllyOld と同じに数える）＝T8 が赤の予言。
+ ・腕 Z に渡す宣言は --grown-ok dipcool_s --tests-delta +8（[10] を置き直す・dipcool_s の末は 4 列）。
+ ・計算量の割り当ては変えない（計器だけ・Instruments.On の時だけ）。
