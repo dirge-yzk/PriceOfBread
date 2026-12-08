@@ -16,11 +16,11 @@
         <DataTemplate x:Key="StakeBlockTemplate" x:DataType="vm:StakeBlockVM">
             <Grid ColumnDefinitions="*,8,*">
                 <StackPanel Grid.Column="0" Spacing="1">
-                    <TextBlock Text="賛成寄り" Foreground="{StaticResource BlueBrush}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding ProTitle}" Foreground="{StaticResource BlueBrush}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"/>
                     <ItemsControl ItemsSource="{Binding Pro}" ItemTemplate="{StaticResource StakeRowTemplate}"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Spacing="1">
-                    <TextBlock Text="反対寄り" Foreground="{StaticResource RustBrush}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding ConTitle}" Foreground="{StaticResource RustBrush}" FontSize="{StaticResource FontSmall}" FontWeight="Bold"/>
                     <ItemsControl ItemsSource="{Binding Con}" ItemTemplate="{StaticResource StakeRowTemplate}"/>
                 </StackPanel>
             </Grid>

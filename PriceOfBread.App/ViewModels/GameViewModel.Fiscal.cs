@@ -31,11 +31,10 @@ public partial class GameViewModel
     [ObservableProperty] private TableSnapshot _debtTable = TableSnapshot.Empty;
     // 欄の見出しに合計を載せる（表の列と合計の位置を揃える仕掛けを作らない）：支出＝予測と払った額の合計／収入＝予測と入った額の合計（国庫の台帳は両方の表の実績の列へ吸収した）
     [ObservableProperty] private string _spendTitle = "支出", _incomeTitle = "収入";
-    // 予想収支と実収支（財政の頁の頭に大きく出す。符号つき・月あたり・色は赤字だけ赤）
-    [ObservableProperty] private string _balanceForecastText = "", _balanceActualText = "";
-    /// <summary>予想収支と実収支の箱の内訳（左＝支出の合計・右＝収入の合計。作者指示 2026-11-23）。</summary>
-    [ObservableProperty] private string _balanceForecastSpendText = "", _balanceForecastIncomeText = "", _balanceActualSpendText = "", _balanceActualIncomeText = "";
-    [ObservableProperty] private IBrush _balanceForecastBrush = SeverityBrushes.Normal, _balanceActualBrush = SeverityBrushes.Normal;
+    // 実際の差引（収支の頁の下に大きく出す。符号つき・月あたり・色は赤字だけ赤）。予想の差引と箱の中の支出・収入の内訳は外した
+    //（作者 2026-12-09「収支は支出・収入の欄の合計は大きく。差し引きは実際のみ表示で良い」＝合計は表の一番下の行を大きく出す）
+    [ObservableProperty] private string _balanceActualText = "";
+    [ObservableProperty] private IBrush _balanceActualBrush = SeverityBrushes.Normal;
 
     private const string GovDebtSeries = "fiscal.govDebt", FiscalYearSeries = "fiscal.sampleYear";
 
@@ -108,13 +107,7 @@ public partial class GameViewModel
         IncomeTable = SnapFiscal(FiscalTables.Income(budget));
         SpendTitle = "支出";    // 合計は表の一番下の行（作者指示 2026-11-23）
         IncomeTitle = "収入";
-        BalanceForecastSpendText = Fmt.MoneyPerMonthFine(budget.SpendForecast);
-        BalanceForecastIncomeText = Fmt.MoneyPerMonthFine(budget.IncomeForecast);
-        BalanceActualSpendText = Fmt.MoneyPerMonthFine(budget.SpendActual);
-        BalanceActualIncomeText = Fmt.MoneyPerMonthFine(budget.IncomeActual);
-        BalanceForecastText = Fmt.SignedMoneyPerMonthFine(budget.BalanceForecast);
         BalanceActualText = Fmt.SignedMoneyPerMonthFine(budget.BalanceActual);
-        BalanceForecastBrush = budget.BalanceForecast < 0 ? SeverityBrushes.Danger : SeverityBrushes.Normal;
         BalanceActualBrush = budget.BalanceActual < 0 ? SeverityBrushes.Danger : SeverityBrushes.Normal;
     }
 

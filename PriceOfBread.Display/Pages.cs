@@ -5,14 +5,15 @@ namespace PriceOfBread.SimCore.Display;
 public enum Page { Production, Market, FiscalMoney, Population, PoliticsLaw, DiplomacyWar, Discovery, Trade, Finance, Rights, ProvinceList }
 
 /// <summary>ページの切り替えキー。生産は Tab（地図との切り替え・作者の指示 2026-11-04）・残りのページは優先度の列 <see cref="Priority"/>（作者の指示 2026-10-23
-/// 「QWERASDFZXCV の優先度で、順に埋める」・2026-12-06「1,2,3,4,q,e,r,f,z,x,c,v にキーを割り当てよう」）を前から、<see cref="HeaderOrder"/> の並びの順に割り当てる（生産を除く。W・A・S・D は地図のカメラ・速度は F1〜F3）。
+/// 「QWERASDFZXCV の優先度で、順に埋める」・2026-12-09「速度は1-2-3ボタンに戻す。合わせてWASD移動を廃止し、QWERASDFZXCVにメニューを配置」）を前から、<see cref="HeaderOrder"/> の並びの順に割り当てる（生産を除く。速度は数字の 1〜3）。
 /// 地図にはキーが無い（Tab で生産と切り替える・開いているページのキーをもう一度押すか Esc で戻る）。
 /// 割り当ては列と並びの順から導く＝表を手で書かない（ページを足すと自動で次のキーが埋まる）。</summary>
 public static class PageKeys
 {
     /// <summary>キーの優先度の列（作者の指示）。2026-11-28 作者「WASD をカメラ移動に」＝W・A・S・D を外した。
-    /// 2026-12-06 作者「速度操作をF1、F2、F3に割り振り、1,2,3,4,q,e,r,f,z,x,c,vにキーを割り当てよう」＝数字の 1〜4 を先頭に足し、G を外した。</summary>
-    public const string Priority = "1234QERFZXCV";
+    /// 2026-12-06 作者「速度操作をF1、F2、F3に割り振り、1,2,3,4,q,e,r,f,z,x,c,vにキーを割り当てよう」＝数字の 1〜4 を先頭に足し、G を外した。
+    /// 2026-12-09 作者「速度は1-2-3ボタンに戻す。合わせてWASD移動を廃止し、QWERASDFZXCVにメニューを配置」＝数字を外し、W・A・S・D を戻した（地図のキーのカメラは廃止）。</summary>
+    public const string Priority = "QWERASDFZXCV";
 
     /// <summary>ページの名前（ヘッダーの押し釦）。漢字 1 字の名前・かっこの補足は置かない。2026-11-28 作者：財価格→価格・外交と戦争→外交（ヘッダーを 1 行に収める）。</summary>
     public static string Name(Page page) => page switch

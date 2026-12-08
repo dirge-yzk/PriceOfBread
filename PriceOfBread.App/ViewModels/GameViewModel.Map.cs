@@ -689,6 +689,7 @@ public partial class GameViewModel
         foreach (var p in rg.Pops) if (!p.IsSoldier) unemployed += p.Size * p.UnemploymentRate.Value;   // ★(161) 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない（エンジンの Territory.Opportunity と同じ規則）
         info.Lines.Add(new MapHoverLine { Text = $"人口：{Fmt.PopFmt(pop)}（失業者：{Fmt.PopFmt(unemployed)}）", Brush = HoverText });   // 内部単位=千人（監査2026-07-11 他10：「人」直付けで1000倍の過小表示だった）
         // 開発度の行は窓「州」に出さない（2026-12-05 作者指示・地図の州名ラベルの括弧には残る）
+        info.Lines.Add(new MapHoverLine { Text = $"地形：{PriceOfBread.SimCore.Display.TerrainNames.Of(rg.Terrain)}", Brush = HoverDim });   // 作者 2026-12-09「州の情報に地形情報を追加」
         if (!string.IsNullOrEmpty(rg.Culture))
             info.Lines.Add(new MapHoverLine { Text = $"文化：{rg.Culture}", Brush = HoverDim });
         if (!string.IsNullOrEmpty(rg.Religion))

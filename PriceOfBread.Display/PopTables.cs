@@ -375,3 +375,19 @@ public static class ReligionNames
         _ => religion,
     };
 }
+
+/// <summary>州の地形の表示名（作者 2026-12-09「州の情報に地形情報を追加」）。大河・川は places.json の water_major・water_minor（水運が陸運より安い州）。</summary>
+public static class TerrainNames
+{
+    public static string Of(Terrain t) => t switch
+    {
+        Terrain.Plain => "平野",
+        Terrain.WaterMajor => "大河沿い",
+        Terrain.WaterMinor => "川沿い",
+        Terrain.Hill => "丘陵",
+        Terrain.Forest => "森林",
+        Terrain.Mountain => "山地",
+        Terrain.Barren => "荒れ地",
+        _ => "",
+    };
+}

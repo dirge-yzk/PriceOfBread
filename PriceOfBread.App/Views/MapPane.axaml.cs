@@ -39,9 +39,7 @@ public partial class MapPane : UserControl
         MapHost.PointerReleased += OnReleased;
         MapHost.PointerCaptureLost += (_, _) => _panning = false;   // 窓の外で離した・別のアプリへ移った＝離した知らせが来ない。パンが残るとホバーが効かなくなる
         MapHost.SizeChanged += OnHostSizeChanged;
-        MapHost.PointerExited += (_, _) => { if (DataContext is ViewModels.GameViewModel vmx) vmx.MapHover = null; };   // 地図から離れたら左上パネルを閉じる
         MapHost.Focusable = true;
-        DataContextChanged += (_, _) => _hoverGate.Reset();
         Loaded += OnMapLoaded;
         Unloaded += OnMapUnloaded;
         TryLoadWorldMap();
@@ -105,32 +103,23 @@ public partial class MapPane : UserControl
         _homed = true;
     }
 
-    // 州ホバー：詳細を地図左上の固定パネルへ（ツールチップより長いリストを出せる）。
+    // 州のクリック（作者 2026-12-09「今の州ホバーの挙動(交易路・州情報)をクリックの挙動に」）：左クリック＝窓「州」にその州を出し、その州の貿易の経路を引く。
     // ★F7（2026-09-28）：当たりは塗り分けのセル＝カーソルの下に塗られている州／植民地（塗りと同じ割り当て・VM の MapHitAt）。
-    //   州と州の境は塗りの境そのもの＝隣へ移れば持ち替え、海・塗られていない陸へ出れば閉じる（旧・○の縁の点滅止めの幅は不要＝境に隙間が無い）。
-    private const double ClickSlop = 5.0;   // 押してから離すまでにこれ以内しか動かなければクリック（画面px）＝ドラッグのパンと分ける。値は旧・○のホバーの離脱幅を引き継ぐ
+    //   海・塗られていない陸を押すと経路を消す（窓「州」は前の州のまま）。ホバーでは何もしない。
+    private const double ClickSlop = 5.0;   // 押してから離すまでにこれ以内しか動かなければクリック（画面px）＝ドラッグのパンと分ける
     private Point _pressAt;
-    private readonly ViewModels.PointerMoveGate _hoverGate = new();
 
-    private void HoverAt(PointerEventArgs e)
-    {
-        if (DataContext is not ViewModels.GameViewModel vm) return;
-        var host = e.GetPosition(MapHost);
-        if (!_hoverGate.Moved(host.X, host.Y)) return;   // 開始・読み込みの直後はポインタが実際に動くまで窓「州」の首都を上書きしない
-        var p = e.GetPosition(MapRoot);   // キャンバス座標（拡縮・移動を織り込む）
-        var (hover, region, _) = vm.MapHitAt(p.X, p.Y);
-        if (!ReferenceEquals(vm.MapHover, hover)) vm.MapHover = hover;
-        vm.SetRouteRegion(region);   // 2026-11-28：その州の貿易の経路だけを出す（窓「州」と同じ州）
-    }
-
-    // クリック（動かさずに離した）：他国の植民地＝狙いのトグル（02断線走査2026-07-28＝講和の優先割譲 Colony.PlayerInterest の書き手）。
-    //   州の左クリックでは何もしない（ピン留めは2026-11-22に廃止）。
+    // 左クリック（動かさずに離した）＝州を見る。右クリック＝他国の植民地の狙いのトグル（02断線走査2026-07-28＝講和の優先割譲 Colony.PlayerInterest の書き手）。
+    //   狙いは旧は左クリックでも切り替わった＝州を見るために押すと狙いまで変わるので、右クリックだけにした（2026-12-09・AI の推奨）。
     private void ClickAt(PointerEventArgs e, bool left)
     {
         if (DataContext is not ViewModels.GameViewModel vm) return;
-        var p = e.GetPosition(MapRoot);
+        var p = e.GetPosition(MapRoot);   // キャンバス座標（拡縮・移動を織り込む）
         var (hover, region, aim) = vm.MapHitAt(p.X, p.Y);
-        if (aim is not null) vm.ToggleColonyInterest(aim);
+        if (!left) { if (aim is not null) vm.ToggleColonyInterest(aim); return; }
+        vm.MapHover = hover;
+        if (hover is not null) vm.Layout.Open(PriceOfBread.App.Layout.Slot.Province);   // 閉じていた窓「州」も開く（窓「州」にはキーも釦も無い）
+        vm.SetRouteRegion(region);   // その州の貿易の経路だけを出す（窓「州」と同じ州・2026-11-28）
     }
 
     // 外交の行クリック：その国の座標（仮想キャンバス）が画面中央に来るよう translate を合わせる（ズームは維持）。
@@ -699,42 +688,6 @@ public partial class MapPane : UserControl
         ClampAndWrap();
     }
 
-    // ── キーでのカメラ（2026-11-28 作者「WASD をカメラ移動に」）：押している向きへ一定の速さで流す。離したら止まる。窓が非アクティブになったら全部離す。
-    public enum PanKey { Up, Down, Left, Right }
-    private readonly bool[] _panHeld = new bool[4];
-    private DispatcherTimer? _panTimer;
-    private readonly System.Diagnostics.Stopwatch _panClock = new();
-    /// <summary>キーで流す速さ（画面の px／秒）。</summary>
-    private const double PanSpeed = 900;
-
-    public void SetPan(PanKey k, bool down)
-    {
-        _panHeld[(int)k] = down;
-        bool any = _panHeld[0] || _panHeld[1] || _panHeld[2] || _panHeld[3];
-        if (any && _panTimer is not { IsEnabled: true })
-        {
-            _panTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => PanStep());
-            _panClock.Restart();
-            _panTimer.Start();
-        }
-        else if (!any) _panTimer?.Stop();
-    }
-
-    public void ReleasePan() { for (int i = 0; i < 4; i++) _panHeld[i] = false; _panTimer?.Stop(); }
-
-    private void PanStep()
-    {
-        double dt = Math.Min(0.1, _panClock.Elapsed.TotalSeconds);   // 引っかかった時に一度に飛ばない
-        _panClock.Restart();
-        double dx = (_panHeld[(int)PanKey.Left] ? 1 : 0) - (_panHeld[(int)PanKey.Right] ? 1 : 0);   // 左を押す＝地図が右へ動く（カメラが左へ）
-        double dy = (_panHeld[(int)PanKey.Up] ? 1 : 0) - (_panHeld[(int)PanKey.Down] ? 1 : 0);
-        if (dx == 0 && dy == 0) return;
-        double len = Math.Sqrt(dx * dx + dy * dy);
-        _translate.X += dx / len * PanSpeed * dt;
-        _translate.Y += dy / len * PanSpeed * dt;
-        ClampAndWrap();
-    }
-
     // ホイール＝カーソル位置を固定点にしたズーム。
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
@@ -769,7 +722,7 @@ public partial class MapPane : UserControl
     private void OnMoved(object? sender, PointerEventArgs e)
     {
         if (_panning && !e.GetCurrentPoint(MapHost).Properties.IsLeftButtonPressed) _panning = false;   // 押していないのにパン中＝離しを取り逃した
-        if (!_panning) { HoverAt(e); return; }   // パン中は持ち替えない（地図が動いているだけ）
+        if (!_panning) return;
         var cur = e.GetPosition(MapHost);
         _translate.X += cur.X - _last.X;
         _translate.Y += cur.Y - _last.Y;

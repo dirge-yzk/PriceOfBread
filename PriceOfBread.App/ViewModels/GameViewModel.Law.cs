@@ -107,9 +107,9 @@ public partial class GameViewModel
         var def = LawSelectedKey is { } k && LawCatalog.ByField(k) is { } d && d.Slot != LawSlot.NoRow && d.IsVisible(w) ? d : null;
         if (def is null) { if (LawSelectedKey is not null) LawSelectedKey = null; return; }   // 選んでいない・見えなくなった法＝閉じる（先頭の行を勝手に開かない）
         StakeLawName = def.Name;
-        StakeBlocks = new[] { LawStakes.Sides(w, def, true), LawStakes.Sides(w, def, false) }.OfType<StakeSides>().Select(StakeBlockVM.From).ToList();
-        StakeNextBlock = LawStakes.Sides(w, def, true) is { } sn ? StakeBlockVM.From(sn) : null;
-        StakePrevBlock = LawStakes.Sides(w, def, false) is { } sp ? StakeBlockVM.From(sp) : null;
+        StakeNextBlock = LawStakes.Sides(w, def, true) is { } sn ? StakeBlockVM.From(sn, true) : null;
+        StakePrevBlock = LawStakes.Sides(w, def, false) is { } sp ? StakeBlockVM.From(sp, false) : null;
+        StakeBlocks = new[] { StakeNextBlock, StakePrevBlock }.OfType<StakeBlockVM>().ToList();
         StakePrereqText = StageGate.PrereqNote(w, def) ?? "";
         HasStakePrereq = StakePrereqText.Length > 0;
         var next = LawStakes.Split(w, def, true);

@@ -10,7 +10,7 @@ public sealed record FiscalFlows(double EduMonthly, double StateMonopolyMonthly,
 /// <summary>予算の表の 1 行（支出か収入の 1 項）。<see cref="Forecast"/>＝予測（目標の段ベース）・<see cref="Actual"/>＝実効（今いま実際に流れている額）。
 /// <see cref="Stage"/>＝その項の段の押し釦（無ければ <see cref="StageCell.None"/>）。<see cref="Tip"/>＝項の名前にカーソルを合わせた時の文。
 /// <see cref="NoForecast"/>＝予測を出さない項（実績だけの項）。<see cref="NoAmounts"/>＝金額を出さない項。</summary>
-public sealed record BudgetLine(string Key, string Name, double Forecast, double Actual, StageCell Stage, string? Tip, bool NoForecast = false, bool NoAmounts = false);
+public sealed record BudgetLine(string Key, string Name, double Forecast, double Actual, StageCell Stage, string? Tip, bool NoForecast = false, bool NoAmounts = false, bool Total = false);
 
 /// <summary>予算の予想（支出と収入の項・合計）。<see cref="FiscalTables.Budget"/> が盤面を読んで組む。</summary>
 public sealed record BudgetResult(IReadOnlyList<BudgetLine> Spend, IReadOnlyList<BudgetLine> Income,
@@ -235,15 +235,15 @@ public static class FiscalTables
 
     /// <summary>支出の表（予算の予想の支出の項）。一番下の行＝合計（作者指示 2026-11-23「収入と支出の合計は一番下の行に」）。</summary>
     public static Table<BudgetLine> Spend(BudgetResult r)
-        => new("fiscal.spend", "支出", Page.FiscalMoney, (_, _) => WithTotal(r.Spend, "spend.total", r.SpendForecast, r.SpendActual), l => l.Key, l => l.Name, BudgetColumns(SpendActualName));
+        => new("fiscal.spend", "支出", Page.FiscalMoney, (_, _) => WithTotal(r.Spend, "spend.total", r.SpendForecast, r.SpendActual), l => l.Key, l => l.Name, BudgetColumns(SpendActualName), Total: l => l.Total);
 
     /// <summary>収入の表（予算の予想の収入の項）。一番下の行＝合計。</summary>
     public static Table<BudgetLine> Income(BudgetResult r)
-        => new("fiscal.income", "収入", Page.FiscalMoney, (_, _) => WithTotal(r.Income, "income.total", r.IncomeForecast, r.IncomeActual), l => l.Key, l => l.Name, BudgetColumns(IncomeActualName));
+        => new("fiscal.income", "収入", Page.FiscalMoney, (_, _) => WithTotal(r.Income, "income.total", r.IncomeForecast, r.IncomeActual), l => l.Key, l => l.Name, BudgetColumns(IncomeActualName), Total: l => l.Total);
 
     /// <summary>項の行の後に合計の行を足す（予測と実績の合計は予算の予想が数えた額そのもの＝行の足し直しはしない）。項が無ければ足さない。</summary>
     private static IReadOnlyList<BudgetLine> WithTotal(IReadOnlyList<BudgetLine> side, string key, double forecast, double actual)
-        => side.Count == 0 ? side : [.. side, new BudgetLine(key, "合計", forecast, actual, StageCell.None, null)];
+        => side.Count == 0 ? side : [.. side, new BudgetLine(key, "合計", forecast, actual, StageCell.None, null, Total: true)];
 
     // ===== 国庫の台帳の合計 =====
 

@@ -31,13 +31,13 @@ public class LayoutTests
     }
 
     [Fact]
-    public void キーは生産がTab_残りは並びの順_1価格_2貿易_3収支_4金融_Q_POP_E州の一覧_R法律_F政権_Z外交_X発見_地図にキーは無い_WASDはカメラ()
+    public void キーは生産がTab_残りは並びの順_Q価格_W貿易_E収支_R金融_A_POP_S州の一覧_D法律_F政権_Z外交_X発見_地図にキーは無い()
     {
-        Assert.Equal("1234QERFZXCV", PageKeys.Priority);   // 2026-11-28：W・A・S・D は地図のカメラ・2026-12-06：数字の 1〜4 が先
+        Assert.Equal("QWERASDFZXCV", PageKeys.Priority);   // 2026-12-09：数字は速度へ戻し、W・A・S・D のカメラは廃止
         var expected = new (Slot Slot, char Key, string Name)[]
         {
-            (Slot.Market, '1', "価格"), (Slot.Trade, '2', "貿易"), (Slot.FiscalMoney, '3', "収支"), (Slot.Finance, '4', "金融"),
-            (Slot.Population, 'Q', "POP"), (Slot.ProvinceList, 'E', "州の一覧"), (Slot.PoliticsLaw, 'R', "法律"), (Slot.Rights, 'F', "政権"),
+            (Slot.Market, 'Q', "価格"), (Slot.Trade, 'W', "貿易"), (Slot.FiscalMoney, 'E', "収支"), (Slot.Finance, 'R', "金融"),
+            (Slot.Population, 'A', "POP"), (Slot.ProvinceList, 'S', "州の一覧"), (Slot.PoliticsLaw, 'D', "法律"), (Slot.Rights, 'F', "政権"),
             (Slot.DiplomacyWar, 'Z', "外交"), (Slot.Discovery, 'X', "発見"),
         };
         Assert.Equal(13, SlotInfo.All.Count);
@@ -60,7 +60,7 @@ public class LayoutTests
         Assert.Equal("生産", SlotInfo.Name(Slot.Production));
         Assert.Equal("地図", SlotInfo.Name(Slot.Map));
         Assert.Null(SlotInfo.OfKey('\0'));   // 生産（Tab）と地図は文字のキーで引けない
-        foreach (char cam in "WASD") Assert.Null(SlotInfo.OfKey(cam));   // W・A・S・D は地図のカメラ＝窓を開かない（2026-11-28）
+        foreach (char speed in "123") Assert.Null(SlotInfo.OfKey(speed));   // 数字の 1〜3 は速度＝窓を開かない（2026-12-09）
         Assert.Equal("CV", PageKeys.FreeKeys);   // 10 ページに 12 字＝C・V が空き
         Assert.Null(SlotInfo.OfKey('5'));   // 数字は 1〜4 だけ
         Assert.Null(SlotInfo.OfKey('C'));   // 空きのキーは窓を開かない
@@ -81,18 +81,18 @@ public class LayoutTests
     }
 
     [Fact]
-    public void 価格のキー1は窓を開き_もう一度1で閉じる_貿易は2_POPはQ()
+    public void 価格のキーQは窓を開き_もう一度Qで閉じる_貿易はW_POPはA()
     {
         var m = new LayoutModel();
-        var k1 = SlotInfo.OfKey('1')!.Value;
+        var k1 = SlotInfo.OfKey('Q')!.Value;
         Assert.Equal(Slot.Market, k1);
         m.Toggle(k1);
         Assert.True(m.IsShown(Slot.Market));
-        m.Toggle(SlotInfo.OfKey('1')!.Value);   // 表に文字の欄は無い＝キーは窓の開閉にそのまま届く
+        m.Toggle(SlotInfo.OfKey('Q')!.Value);   // 表に文字の欄は無い＝キーは窓の開閉にそのまま届く
         Assert.False(m.IsShown(Slot.Market));
-        Assert.Equal(Slot.Trade, SlotInfo.OfKey('2'));
-        Assert.Equal(Slot.Population, SlotInfo.OfKey('q'));   // 小文字でも引ける
-        Assert.Null(SlotInfo.OfKey('W'));   // W・A・S・D は地図のカメラ（2026-11-28）
+        Assert.Equal(Slot.Trade, SlotInfo.OfKey('W'));
+        Assert.Equal(Slot.Population, SlotInfo.OfKey('a'));   // 小文字でも引ける
+        Assert.Null(SlotInfo.OfKey('1'));   // 数字は速度（2026-12-09）
     }
 
     [Fact]
@@ -293,9 +293,11 @@ public class LayoutTests
         Assert.Equal(new LayoutModel().ToJson(), LayoutModel.FromJson("{壊れた").ToJson());
         Assert.Equal(new LayoutModel().ToJson(), LayoutModel.FromJson("null").ToJson());
         // 壊れた窓の記録は捨てる（知らない窓・背景の窓・要素の数が違う・非有限）
-        var junk = LayoutModel.FromJson("{\"Version\":4,\"Windows\":{\"Nope\":[1,2,3,4],\"Map\":[1,2,500,400],\"Production\":[1,2,500,400],\"Market\":[1,2,3],\"Population\":[1,2,500,400]}}");
+        var junk = LayoutModel.FromJson("{\"Version\":5,\"Windows\":{\"Nope\":[1,2,3,4],\"Map\":[1,2,500,400],\"Production\":[1,2,500,400],\"Market\":[1,2,3],\"Population\":[1,2,500,400]}}");
         // 窓そのものを流していた版（3）の窓の大きさは読み捨てる（小さく覚えた窓が中身を欄の中で流さないように・2026-11-29）
         Assert.Null(LayoutModel.FromJson("{\"Version\":3,\"Windows\":{\"Population\":[1,2,500,400]}}").RectOf(Slot.Population));
+        // 窓の大きさを変えられた版（4）の記録も読み捨てる（大きさ変えの廃止・作者 2026-12-09）
+        Assert.Null(LayoutModel.FromJson("{\"Version\":4,\"Windows\":{\"Population\":[1,2,500,400]}}").RectOf(Slot.Population));
         Assert.Equal(new WindowRect(1, 2, 500, 400), junk.RectOf(Slot.Population));
         Assert.Null(junk.RectOf(Slot.Market));
         Assert.Null(junk.RectOf(Slot.Map));

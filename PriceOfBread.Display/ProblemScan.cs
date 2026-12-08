@@ -31,6 +31,21 @@ public static class ProblemScan
         _ => "",
     };
 
+    /// <summary>種類ごとの列の見出し（実数の列・割合の列。値を持たない列は空＝画面は空欄）。作者 2026-12-09「問題の一覧にもヘッダーを追加」。漢字 1 字の名前は置かない。</summary>
+    public static (string Abs, string Ratio) ColumnNames(ProblemKind k) => k switch
+    {
+        ProblemKind.GoodShortage => ("世界価格比", "不足率"),
+        ProblemKind.TransportShortage => ("", "運べない割合"),
+        ProblemKind.Bankruptcy => ("止まった数", "割合"),
+        ProblemKind.RegionHunger => ("飢える人", "不足率"),
+        ProblemKind.Unemployment => ("失業者", "失業率"),
+        ProblemKind.Discontent => ("人数", "闘争度"),
+        ProblemKind.Deficit => ("金額", "割合"),
+        ProblemKind.War => ("", "劣勢"),
+        ProblemKind.Faction => ("勢力", ""),
+        _ => ("", ""),
+    };
+
     /// <summary>実用ゼロの床。これ以下は表示の解像度で 0 に見える＝問題として並べない（問題と問題でないものの境ではない）。</summary>
     public static double Floor(Unit u) => u switch
     {
@@ -78,6 +93,7 @@ public static class ProblemScan
     }
 
     // 財の不足＝必要量（前期の総需要）に対して満たせなかった割合（2026-11-11 作者指示：額では程度が分からない）。財の値段の表と同じ行・同じ値から作る。
+    // 実数の列は世界価格比（財の値段の表の「世界価格比」と同じ値＝国内価格×為替÷世界価格・作者 2026-12-09「財名 +世界価格比　不足率 にする」）
     private static void Shortage(MultiNationSim sim, World w, List<ProblemItem> o)
     {
         var unavailable = ProductionDiag.UnavailableGoods(sim, w.Coef);   // まだ世界のどこにも作れない財（技術が無い）は不足に並べない
@@ -85,7 +101,7 @@ public static class ProblemScan
         {
             if (l.Good >= 0 && l.Good < unavailable.Length && unavailable[l.Good]) continue;
             if (!(l.Shortage > 0) || !(l.Demand > 0)) continue;   // 否定形＝NaN も落とす
-            o.Add(new ProblemItem(ProblemKind.GoodShortage, "short|" + l.Good, l.Name, Math.Min(1.0, l.Shortage / l.Demand), Unit.Share, Page.Market, "market.prices", l.Good.ToString(), "", l.Shortage, Unit.Quantity, Math.Min(1.0, l.Shortage / l.Demand)));   // 財の値段の表の行（国内で作られない財は生産の財の表に行が無い＝不足の列を持つ値段の表へ飛ぶ）
+            o.Add(new ProblemItem(ProblemKind.GoodShortage, "short|" + l.Good, l.Name, Math.Min(1.0, l.Shortage / l.Demand), Unit.Share, Page.Market, "market.prices", l.Good.ToString(), "", double.IsFinite(l.Gap) ? l.Gap + 1.0 : null, Unit.Share, Math.Min(1.0, l.Shortage / l.Demand)));   // 財の値段の表の行（国内で作られない財は生産の財の表に行が無い＝不足の列を持つ値段の表へ飛ぶ）
         }
     }
 

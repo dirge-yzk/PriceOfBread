@@ -71,8 +71,9 @@ public sealed record TextCell(string Text, string? Tip, string? Swatch = null, s
 
 /// <summary>行 1 本の実行時の値。<see cref="Cells"/> は列の並びのまま：数の列＝<see cref="NumberCell"/>・文字の列＝string・
 /// 段の列＝<see cref="StageCell"/>・動詞の列＝<see cref="VerbCell"/>・半円の列＝<see cref="ShareCell"/>。</summary>
-/// <summary><paramref name="Tip"/>＝行のホバーの文（null か空なら出さない）。<paramref name="Emphasis"/>＝自国の行など目立たせる行。<paramref name="GroupTip"/>＝群の見出しにカーソルを合わせた時の文（同じ群の行は同じ文）。</summary>
-public sealed record RowData(string Key, string Name, string? Group, IReadOnlyList<object?> Cells, string? Tip = null, bool Emphasis = false, string? GroupTip = null);
+/// <summary><paramref name="Tip"/>＝行のホバーの文（null か空なら出さない）。<paramref name="Emphasis"/>＝自国の行など目立たせる行。<paramref name="GroupTip"/>＝群の見出しにカーソルを合わせた時の文（同じ群の行は同じ文）。
+/// <paramref name="Total"/>＝合計の行（字を大きく太く・作者 2026-12-09「収支は支出・収入の欄の合計は大きく」）。</summary>
+public sealed record RowData(string Key, string Name, string? Group, IReadOnlyList<object?> Cells, string? Tip = null, bool Emphasis = false, string? GroupTip = null, bool Total = false);
 
 /// <summary>表を読んだ結果（共通の表・Runner の報告・画面と仕様を知らない AI のテストプレイが同じ物を読む）。</summary>
 /// <summary><paramref name="Page"/>＝この表が属するページ（ピン留めが元のページへ飛ぶ。表の持ち主が決まらない見本は null）。</summary>
@@ -92,7 +93,7 @@ public interface ITable
 /// <summary>表＝行の一覧と列。行の鍵は据え置き同期（SyncRows）と並べ替えとピン留めの鍵。</summary>
 public sealed record Table<TRow>(string Key, string Name, Page Page, Func<MultiNationSim, World, IReadOnlyList<TRow>> Rows,
                                  Func<TRow, string> RowKey, Func<TRow, string> RowName, IReadOnlyList<Column<TRow>> Columns,
-                                 Func<TRow, string>? Group = null, Func<TRow, string?>? GroupTip = null) : ITable
+                                 Func<TRow, string>? Group = null, Func<TRow, string?>? GroupTip = null, Func<TRow, bool>? Total = null) : ITable
 {
     private static ColumnKind KindOf(Column<TRow> c) => c switch
     {
@@ -126,7 +127,7 @@ public sealed record Table<TRow>(string Key, string Name, Page Page, Func<MultiN
                     BarColumn<TRow> b => b.Read(r),
                     _ => null,
                 };
-            list.Add(new RowData(RowKey(r), RowName(r), Group?.Invoke(r), cells, GroupTip: GroupTip?.Invoke(r)));
+            list.Add(new RowData(RowKey(r), RowName(r), Group?.Invoke(r), cells, GroupTip: GroupTip?.Invoke(r), Total: Total?.Invoke(r) ?? false));
         }
         return new TableData(Key, Name, ColumnInfos, list, Page);
     }

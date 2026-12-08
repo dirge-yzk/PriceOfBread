@@ -4,7 +4,7 @@
              xmlns:ctl="using:PriceOfBread.App.Controls"
              x:Class="PriceOfBread.App.Views.Pages.FiscalMoneyPage"
              x:DataType="vm:GameViewModel">
-    <!-- Views/Pages/FiscalMoneyPage.axaml ＝ 収支のページ（(501) 段3・作者指示 2026-11-23）。支出（左）と収入（右）を並べ、その下に差引（予想と実際）を大きく（各箱の下に左＝支出の合計・右＝収入の合計）。
+    <!-- Views/Pages/FiscalMoneyPage.axaml ＝ 収支のページ（(501) 段3・作者指示 2026-11-23）。支出（左）と収入（右）を並べ（各表の一番下＝合計の行は大きく）、その下に実際の差引を大きく（2026-12-09）。
          金融と国債と外資信用は金融のページ（FinancePage）へ移した。国庫・国債・GDP はヘッダー（押すと線が開く）。
          欄の並べは .axaml.cs の PageTable（設計 §3-3）。行と列は本体の目録（SimCore/Display/FiscalTables）が渡す＝財政の項・段を足すときにこの XAML は直さない。
          ページの外側は流れない（長い一覧は表の中だけで流れ、見出しの行は止まる）。 -->
@@ -17,39 +17,12 @@
                 <ctl:TableView Snapshot="{Binding IncomeTable}" InnerScroll="True"/>
             </ctl:Section>
         </ctl:PageGrid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,8,0,0">
-            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,6" Margin="0,0,4,0">
-                <StackPanel Spacing="2">
-                    <TextBlock Text="差引（予想）" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
-                    <TextBlock Text="{Binding BalanceForecastText}" Foreground="{Binding BalanceForecastBrush}" FontSize="30" FontWeight="Bold"/>
-                    <Grid ColumnDefinitions="*,*">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="支出" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
-                            <TextBlock Text="{Binding BalanceForecastSpendText}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontBody}" FontWeight="Bold"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="収入" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
-                            <TextBlock Text="{Binding BalanceForecastIncomeText}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontBody}" FontWeight="Bold"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
-            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,6" Margin="4,0,0,0">
-                <StackPanel Spacing="2">
-                    <TextBlock Text="差引（実際）" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
-                    <TextBlock Text="{Binding BalanceActualText}" Foreground="{Binding BalanceActualBrush}" FontSize="30" FontWeight="Bold"/>
-                    <Grid ColumnDefinitions="*,*">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="支出" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
-                            <TextBlock Text="{Binding BalanceActualSpendText}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontBody}" FontWeight="Bold"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="収入" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}"/>
-                            <TextBlock Text="{Binding BalanceActualIncomeText}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontBody}" FontWeight="Bold"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
-        </Grid>
+        <!-- 差引は実際だけ（作者 2026-12-09「差し引きは実際のみ表示で良い」）。支出と収入の合計は表の一番下の行を大きく出す（予想の差引の箱と箱の中の内訳は外した） -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="12,6" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="差引" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding BalanceActualText}" Foreground="{Binding BalanceActualBrush}" FontSize="30" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

@@ -32,6 +32,7 @@ public sealed partial class ProblemRow : ObservableObject
     [ObservableProperty] private string _absText = "";    // 実数の列
     [ObservableProperty] private string _ratioText = "";  // 割合の列
     [ObservableProperty] private string _trend = "";
+    [ObservableProperty] private string _absHead = "", _ratioHead = "";   // 見出しの行の列の名（種類ごと・作者 2026-12-09「問題の一覧にもヘッダーを追加」）
     public bool IsItem => !IsHeader;
     /// <summary>行の絵＝財の問題（不足・停止）は財のアイコン・階級の問題（失業・闘争）は階級の絵。他の種類は null。</summary>
     public Avalonia.Media.IImage? Icon => !IsItem || Key.IndexOf('|') is not (var bar and > 0) ? null : Key[..bar] switch
@@ -40,7 +41,7 @@ public sealed partial class ProblemRow : ObservableObject
         "unemp" or "milit" => int.TryParse(Key[(bar + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int cid) ? PriceOfBread.App.Controls.ClassIcons.Of(cid) : null,
         _ => null,
     };
-    public void CopyFrom(ProblemRow s) { IsHeader = s.IsHeader; Kind = s.Kind; Target = s.Target; SizeText = s.SizeText; AbsText = s.AbsText; RatioText = s.RatioText; Trend = s.Trend; }
+    public void CopyFrom(ProblemRow s) { IsHeader = s.IsHeader; Kind = s.Kind; Target = s.Target; SizeText = s.SizeText; AbsText = s.AbsText; RatioText = s.RatioText; Trend = s.Trend; AbsHead = s.AbsHead; RatioHead = s.RatioHead; }
 }
 
 /// <summary>飛び先の要求（ページを開いたあと、表の行・欄へ飛ぶ）。</summary>
@@ -86,10 +87,12 @@ public partial class GameViewModel
             var kind = group.Key;
             var list = group.ToList();
             bool open = _problemExpanded.Contains(kind) || list.Count <= ProblemTopN;
+            var (absHead, ratioHead) = ProblemScan.ColumnNames(kind);
             var h = new ProblemRow("h|" + kind, ActivateProblem)
             {
                 IsHeader = true, Kind = ProblemScan.KindName(kind),
                 SizeText = $"{list.Count}件",   // 件数だけ（旧「4/81」＝見せている数/全数は意味が読めない・2026-11-11 作者指摘）
+                AbsHead = absHead, RatioHead = ratioHead,
             };
             rows.Add(h);
             foreach (var p in open ? list : list.Take(ProblemTopN))

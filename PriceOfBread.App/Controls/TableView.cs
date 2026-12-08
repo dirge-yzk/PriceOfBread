@@ -186,14 +186,18 @@ public sealed class TableView : UserControl
         DetachedFromVisualTree += (_, _) => ClearJump();   // 画面へ付いた直後と外れたとき、行へ飛んだ状態（目印と流れの位置）を捨てる＝使い回すページを開き直したとき前回の飛び先が残らない
     }
 
+    /// <summary>飛んできた行の目印だけを消す（段に割った表で、別の段へ飛んだ時に前の段の目印を残さない）。</summary>
+    public void ClearFocusMark()
+    {
+        if (FocusedKey is null) return;
+        FocusedKey = null;
+        foreach (var kv in _rows) kv.Value.SetFocused(false);
+    }
+
     /// <summary>行へ飛んだ状態を捨てる：目印の背景を消し、行の流れを先頭へ戻す。</summary>
     private void ClearJump()
     {
-        if (FocusedKey is not null)
-        {
-            FocusedKey = null;
-            foreach (var kv in _rows) kv.Value.SetFocused(false);
-        }
+        ClearFocusMark();
         if (_bodyHost.Child is ScrollViewer sv && sv.Offset.Y != 0) sv.Offset = new Vector(sv.Offset.X, 0);
     }
 
@@ -441,6 +445,11 @@ public sealed class TableView : UserControl
                 }
                 Fill(_cells[i]!, spec, cell, !string.IsNullOrEmpty(row.Tip), i, _owner.Snapshot is { } sn ? RowIcon(sn.Key, spec.Key, i, row.Key) : null);
             }
+            // 合計の行は字を大きく太く（作者 2026-12-09「収支は支出・収入の欄の合計は大きく」）。行は使い回すので毎回どちらかへ戻す
+            double size = row.Total ? Small + 5 : Small;
+            var weight = row.Total ? FontWeight.Bold : FontWeight.Normal;
+            foreach (var c in _cells)
+                if (c is TextBlock tb && (tb.FontSize != size || tb.FontWeight != weight)) { tb.FontSize = size; tb.FontWeight = weight; }
         }
 
         /// <summary>名前の欄の左に置く絵＝財の表は財のアイコン・階級と法の賛否の表は階級の絵・国の一覧は国旗（高さは行に収め、幅は絵の縦横比に従う）。</summary>

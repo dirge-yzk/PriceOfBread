@@ -104,7 +104,15 @@ public sealed class WindowLayer : Canvas
         foreach (var slot in _layout.OpenWindows)
         {
             if (!_windows.TryGetValue(slot, out var w) || w.Interacting) continue;
-            var r = slot == Slot.Province ? LayoutModel.ProvinceRect(hostW, hostH) : _layout.RectOf(slot) ?? _layout.AutoRectOf(slot) ?? Open(slot, w);   // 州の窓は保存された位置を読まず左上の決まった位置
+            // 州の窓は保存された位置を読まず左上の決まった位置。他の窓の大きさは常に開いた時の自然な大きさ＝覚えているのは位置だけ
+            //（作者 2026-12-09「窓のサイズ変更機能は廃止（間違えてサイズを変えてしまうことの方が多い）」）
+            WindowRect r;
+            if (slot == Slot.Province) r = LayoutModel.ProvinceRect(hostW, hostH);
+            else
+            {
+                var auto = _layout.AutoRectOf(slot) ?? Open(slot, w);
+                r = _layout.RectOf(slot) is { } moved ? auto with { X = moved.X, Y = moved.Y } : auto;
+            }
             w.SetRect(LayoutModel.Fit(r, hostW, hostH));
             if (slot == Slot.Province) { w.Height = double.NaN; w.MaxHeight = hostH; }   // 州の窓の高さは中身に合わせる
         }
@@ -131,13 +139,7 @@ public sealed class WindowLayer : Canvas
     private WindowRect Open(Slot slot, FloatingWindow w)
     {
         if (slot == Slot.Province) return LayoutModel.ProvinceRect(Bounds.Width, Bounds.Height);
-        // 発見は開いた時から盤いっぱい（作者の指示 2026-11-29「発見は開いたタイミングでフルサイズに」）
-        if (slot == Slot.Discovery)
-        {
-            var full = new WindowRect(0, 0, Bounds.Width, Bounds.Height);
-            _layout!.SetAuto(slot, full);
-            return full;
-        }
+        // 発見も他の窓と同じ自然な大きさ（2026-11-29 の「開いた時から盤いっぱい」は 2026-12-09 作者「発見タブに空白が多いので小さくする」で外した）
         // 中身が全部見える窓の大きさ（作者指示 2026-11-23）：列の数の候補（狭い順）と、その先は盤いっぱいまで少しずつ広げた幅（表を横に何段も並べる欄
         // ＝FlowTable は幅が広いほど低くなる）を順に測り、盤の高さに全部入る最小の幅を選ぶ（作者の指示 2026-11-29「メニューは必ずスクロールが出ないように」）。
         // どの幅でも入らなければ、盤からはみ出す量（列ごとの超えた高さの合計＝欄の中で流れる量）が最も少ない幅（同じなら狭い方）。
@@ -168,27 +170,24 @@ public sealed class WindowLayer : Canvas
     }
 }
 
-/// <summary>浮かぶ窓 1 枚＝題の帯（ページの名前・閉じる）と、ページの部品。題の帯をつかむと動き、縁と角をつかむと大きさが変わる。
-/// 窓のどこを押しても一番前に出る。動かし・大きさ変えの最中は窓の部品だけを動かし、終わったときに 1 度だけ <see cref="LayoutModel.SetRect"/> へ渡す
+/// <summary>浮かぶ窓 1 枚＝題の帯（ページの名前・閉じる）と、ページの部品。題の帯をつかむと動く（大きさは変えられない・作者 2026-12-09）。
+/// 窓のどこを押しても一番前に出る。動かしの最中は窓の部品だけを動かし、終わったときに 1 度だけ <see cref="LayoutModel.SetRect"/> へ渡す
 /// （配置の保存を毎フレーム書かない）。</summary>
 public sealed class FloatingWindow : Border
 {
-    private const double Grip = 6, CornerGrip = 14;
     public const double TitleHeight = 26;   // 題の帯の高さ
 
     private readonly Slot _slot;
     private readonly LayoutModel _layout;
     private readonly Border _body = new();
     private readonly Border _titleBar;
-    private enum Mode { None, Move, Resize }
-    private Mode _mode;
-    private bool _left, _top, _right, _bottom;       // 大きさ変えでつかんだ辺
+    private bool _moving;
     private Point _startPoint;                        // つかんだ位置（層の座標）
     private WindowRect _startRect;
 
     public Control? Page { get; private set; }
-    /// <summary>動かし・大きさ変えの最中か（層が置き直さない）。</summary>
-    public bool Interacting => _mode != Mode.None;
+    /// <summary>動かしの最中か（層が置き直さない）。</summary>
+    public bool Interacting => _moving;
 
     public FloatingWindow(Slot slot, string title, LayoutModel layout)
     {
@@ -205,7 +204,7 @@ public sealed class FloatingWindow : Border
         var bar = new Grid { ColumnDefinitions = { new ColumnDefinition(1, GridUnitType.Star), new ColumnDefinition(GridLength.Auto) } };
         bar.Children.Add(name); Grid.SetColumn(close, 1); bar.Children.Add(close);
         _titleBar = new Border { Height = TitleHeight, Background = Brush("TraceBrush", Brushes.Tan), Child = bar, Cursor = slot == Slot.Province ? new Cursor(StandardCursorType.Arrow) : new Cursor(StandardCursorType.SizeAll) };
-        _titleBar.PointerPressed += (s, e) => Begin(s, e, Mode.Move, false, false, false, false);
+        _titleBar.PointerPressed += Begin;
         _titleBar.PointerMoved += OnMoved;
         _titleBar.PointerReleased += OnReleased;
         _titleBar.PointerCaptureLost += (_, _) => Finish();
@@ -215,18 +214,7 @@ public sealed class FloatingWindow : Border
         content.Children.Add(_titleBar);
         content.Children.Add(_body);
 
-        // 縁と角のつかみ代（見えない帯）。内側へ少し入れて、ページの端の部品と重なっても当たるようにする
-        var root = new Grid();
-        root.Children.Add(content);
-        root.Children.Add(Handle(HorizontalAlignment.Stretch, VerticalAlignment.Top, double.NaN, Grip, StandardCursorType.SizeNorthSouth, false, true, false, false));
-        root.Children.Add(Handle(HorizontalAlignment.Stretch, VerticalAlignment.Bottom, double.NaN, Grip, StandardCursorType.SizeNorthSouth, false, false, false, true));
-        root.Children.Add(Handle(HorizontalAlignment.Left, VerticalAlignment.Stretch, Grip, double.NaN, StandardCursorType.SizeWestEast, true, false, false, false));
-        root.Children.Add(Handle(HorizontalAlignment.Right, VerticalAlignment.Stretch, Grip, double.NaN, StandardCursorType.SizeWestEast, false, false, true, false));
-        root.Children.Add(Handle(HorizontalAlignment.Left, VerticalAlignment.Top, CornerGrip, CornerGrip, StandardCursorType.TopLeftCorner, true, true, false, false));
-        root.Children.Add(Handle(HorizontalAlignment.Right, VerticalAlignment.Top, CornerGrip, CornerGrip, StandardCursorType.TopRightCorner, false, true, true, false));
-        root.Children.Add(Handle(HorizontalAlignment.Left, VerticalAlignment.Bottom, CornerGrip, CornerGrip, StandardCursorType.BottomLeftCorner, true, false, false, true));
-        root.Children.Add(Handle(HorizontalAlignment.Right, VerticalAlignment.Bottom, CornerGrip, CornerGrip, StandardCursorType.BottomRightCorner, false, false, true, true));
-        Child = root;
+        Child = content;   // 縁と角のつかみ代（大きさ変え）は外した（作者 2026-12-09）
 
         // どこを押しても一番前へ（子が押下を握っても届くよう Tunnel・握られた後も受ける）
         AddHandler(PointerPressedEvent, (_, _) => _layout.BringToFront(_slot), RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -235,18 +223,6 @@ public sealed class FloatingWindow : Border
 
     private static IBrush Brush(string key, IBrush fallback)
         => Application.Current is { } app && app.TryFindResource(key, app.ActualThemeVariant, out var v) && v is IBrush b ? b : fallback;
-
-    private Border Handle(HorizontalAlignment ha, VerticalAlignment va, double w, double h, StandardCursorType cursor, bool l, bool t, bool r, bool b)
-    {
-        var hd = new Border { HorizontalAlignment = ha, VerticalAlignment = va, Background = Brushes.Transparent, Cursor = new Cursor(cursor) };
-        if (!double.IsNaN(w)) hd.Width = w;
-        if (!double.IsNaN(h)) hd.Height = h;
-        hd.PointerPressed += (s, e) => Begin(s, e, Mode.Resize, l, t, r, b);
-        hd.PointerMoved += OnMoved;
-        hd.PointerReleased += OnReleased;
-        hd.PointerCaptureLost += (_, _) => Finish();
-        return hd;
-    }
 
     public void SetPage(Control? page)
     {
@@ -276,11 +252,11 @@ public sealed class FloatingWindow : Border
 
     private Canvas? LayerOf() => Parent as Canvas;
 
-    private void Begin(object? sender, PointerPressedEventArgs e, Mode mode, bool l, bool t, bool r, bool b)
+    private void Begin(object? sender, PointerPressedEventArgs e)
     {
-        if (_slot == Slot.Province) return;   // 州の窓は動かせず大きさも変えられない（作者の指示 2026-11-23）
+        if (_slot == Slot.Province) return;   // 州の窓は動かせない（作者の指示 2026-11-23）
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || LayerOf() is not { } layer) return;
-        _mode = mode; _left = l; _top = t; _right = r; _bottom = b;
+        _moving = true;
         _startPoint = e.GetPosition(layer);
         _startRect = CurrentRect();
         e.Pointer.Capture(sender as IInputElement ?? this);
@@ -289,25 +265,10 @@ public sealed class FloatingWindow : Border
 
     private void OnMoved(object? sender, PointerEventArgs e)
     {
-        if (_mode == Mode.None || LayerOf() is not { } layer) return;
+        if (!_moving || LayerOf() is not { } layer) return;
         var p = e.GetPosition(layer);
-        double dx = p.X - _startPoint.X, dy = p.Y - _startPoint.Y;
-        double hostW = layer.Bounds.Width, hostH = layer.Bounds.Height;
-        var r = _startRect;
-        if (_mode == Mode.Move)
-            r = new WindowRect(r.X + dx, r.Y + dy, r.W, r.H);
-        else
-        {
-            double x = r.X, y = r.Y, w = r.W, h = r.H;
-            if (_right) w = r.W + dx;
-            if (_bottom) h = r.H + dy;
-            if (_left) { w = r.W - dx; x = r.X + dx; }
-            if (_top) { h = r.H - dy; y = r.Y + dy; }
-            if (w < LayoutModel.MinWindowWidth) { if (_left) x -= LayoutModel.MinWindowWidth - w; w = LayoutModel.MinWindowWidth; }
-            if (h < LayoutModel.MinWindowHeight) { if (_top) y -= LayoutModel.MinWindowHeight - h; h = LayoutModel.MinWindowHeight; }
-            r = new WindowRect(x, y, w, h);
-        }
-        SetRect(LayoutModel.Fit(r, hostW, hostH));
+        var r = new WindowRect(_startRect.X + p.X - _startPoint.X, _startRect.Y + p.Y - _startPoint.Y, _startRect.W, _startRect.H);
+        SetRect(LayoutModel.Fit(r, layer.Bounds.Width, layer.Bounds.Height));
         e.Handled = true;
     }
 
@@ -318,11 +279,11 @@ public sealed class FloatingWindow : Border
         e.Handled = true;
     }
 
-    /// <summary>つかみ終わり＝最終の位置と大きさを配置へ渡す（1 度だけ）。</summary>
+    /// <summary>つかみ終わり＝最終の位置を配置へ渡す（1 度だけ。大きさは置き直しの時に自然な大きさへ戻す）。</summary>
     private void Finish()
     {
-        if (_mode == Mode.None) return;
-        _mode = Mode.None;
+        if (!_moving) return;
+        _moving = false;
         _layout.SetRect(_slot, CurrentRect());
     }
 }

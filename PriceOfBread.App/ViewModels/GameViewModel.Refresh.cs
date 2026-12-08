@@ -23,7 +23,7 @@ public partial class GameViewModel
     {
         UpdateDate();
         RefreshDaily();   // 国庫の1行は日次と同じ1本（2026-09-11 #19d）＝物価/為替/詳細パネルの価格も同時に最新化
-        TreasuryHover = StatG(TreasuryText, "国庫", _histTreasury, Fmt.Money, 245);   // 158→245＝後ろの「　通貨価値 100%」の分（2026-12-08・12-09）   // 国庫の数字と年次推移の線（ヘッダー・押すと線が開く）。文字は日次が追従（RefreshDaily）
+        TreasuryHover = StatG(TreasuryText, "国庫", _histTreasury, Fmt.Money, 260);   // 158→260＝「国庫：£X（価値 100%）+£Y/月」の分（2026-12-09）・字と絵を大きくした分   // 国庫の数字と年次推移の線（ヘッダー・押すと線が開く）。文字は日次が追従（RefreshDaily）
         // 技術水準の年次推移（_histTech）はセーブの系列として残す（財政と貨幣のページの技術水準の欄は 2026-11-11 作者指示で削除）。
         // ⚠ここで同じものを二度作らない（同じ量を2つの名前で呼ばない）。採取は SampleYearStats の _histTech.Add の1本だけ。
         SamplePriceSeries();   // 財ごとの価格の推移（自国だけ・四半期に 1 点・2026-12-05）

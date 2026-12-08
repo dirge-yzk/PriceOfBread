@@ -14,12 +14,12 @@
         <DataTemplate x:Key="HeaderStatCell" x:DataType="vm:HeaderStat">
             <Panel Margin="0,0,8,0" MinWidth="{Binding MinBoxWidth}" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Plain}" VerticalAlignment="Center">
-                    <Image Source="{Binding Icon}" Width="18" Height="18" IsVisible="{Binding HasIcon}" VerticalAlignment="Center"/>
+                    <Image Source="{Binding Icon}" Width="26" Height="26" IsVisible="{Binding HasIcon}" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontSize="{StaticResource FontEmph}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <Button Classes="hdrgraph" IsVisible="{Binding HasHover}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
-                        <Image Source="{Binding Icon}" Width="18" Height="18" IsVisible="{Binding HasIcon}" VerticalAlignment="Center"/>
+                        <Image Source="{Binding Icon}" Width="26" Height="26" IsVisible="{Binding HasIcon}" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" FontSize="{StaticResource FontEmph}" VerticalAlignment="Center"/>
                     </StackPanel>
                     <Button.Flyout>
@@ -41,14 +41,15 @@
         </DataTemplate>
     </UserControl.Resources>
     <!-- Views/GameView.axaml ＝ 画面の外枠だけ（ヘッダー・左の列・中央のページ・通知・モーダル）。各ページの中身は Views/Pages/*.axaml。 -->
-    <!-- ページ中心UI（ライトテーマ）：背景（地図か生産）に 6 ページが浮かぶ窓で重なる。キーの割り当ては本体の PageKeys（1234QERFZXCV・W・A・S・D は地図のカメラ）を正とする。
+    <!-- ページ中心UI（ライトテーマ）：背景（地図か生産）に 6 ページが浮かぶ窓で重なる。キーの割り当ては本体の PageKeys（QWERASDFZXCV）を正とする。
          外交＝行にホバーでアクションメニュー・クリックでカメラ移動。侵略/統一戦争＝確認モーダル（侵略は膨張度消費）。実国家間の開戦＝緊張の創発のみ。
-         スペース=停止/再開・F1〜F3=速度・Tab=背景の地図と生産の切替・1〜4 と Q〜V=窓の開閉。 -->
+         スペース=停止/再開・1〜3=速度・Tab=背景の地図と生産の切替・Q〜V=窓の開閉（2026-12-09）。 -->
 
     <Grid RowDefinitions="Auto,*">
 
         <!-- 上部バー＝1段（2026-11-03 作者）：左＝国名（地位）・国庫・不満度〜正統性｜右＝ページの押し釦・速度の箱・日付。折り返さない（2段化は2026-08-02に却下済み）。 -->
-        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="12,8" ZIndex="2">
+        <!-- 2026-12-09 作者「ヘッダーの幅を増やし、アイコンが認識できるように」＝帯を高く（上下の余白 8→12）・数字の絵 18→26・国旗 22→28 -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="12,12" ZIndex="2">
             <Grid ColumnDefinitions="Auto,*">
                 <!-- ★2026-11-23：数字の側（左）を優先して自然な幅で取り、残りが右の釦と日付＝1920 幅で入り切らなければ右が 2 段に折れる（数字が釦の下に隠れない）。 -->
                 <!-- 可変長の項目は画素の最小幅（MinWidth）＝桁が増減しても右の項目が動かない（2026-09-23「文字数固定」）。Width でなく MinWidth＝溢れる値は切れずに伸びる。
@@ -58,7 +59,7 @@
                      列＝左詰め（国名・国庫は Auto・概況の列が *＝右の余りを取る）。 -->
                 <Grid Grid.Row="0" Grid.Column="0" ColumnDefinitions="Auto,Auto,Auto" VerticalAlignment="Center">
                     <DockPanel Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
-                        <Image DockPanel.Dock="Left" Source="{Binding PlayerFlag}" Height="22" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <Image DockPanel.Dock="Left" Source="{Binding PlayerFlag}" Height="28" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{Binding PlayerTitle}" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" ToolTip.ShowDelay="30">
                             <ToolTip.Tip>
@@ -82,7 +83,7 @@
                     <!-- タブボタン列＝**速度の左**（2026-08-02ユーザー指示）。ボタンの並び（左から）は主題のまとまり順で固定。
                          ★2026-08-10（作者指示）：E=貿易・S=政治へ入れ替え（旧 E=政治・S=貿易）＝ボタンは動かさずラベルのキーだけ入れ替える。
                          ⚠キーの実体は GameView.axaml.cs の KeyDown。ここは表示ラベルなので**両方を同時に直す**こと。 -->
-                    <!-- ★(501) 段2：ページの押し釦 8 つ（7 ページと地図）。キーと名前は本体の PageKeys が持つ（作者の指示の順＝2026-12-06 から 1234QERFZXCV）＝ここは並べるだけ。
+                    <!-- ★(501) 段2：ページの押し釦 8 つ（7 ページと地図）。キーと名前は本体の PageKeys が持つ（作者の指示の順＝2026-12-09 から QWERASDFZXCV）＝ここは並べるだけ。
                          押すと選んでいる枠へ開く。見えているページは枠の色（Active）・動かせる法がある政治と法は金（Alert）・交戦中の外交と戦争は赤（War）。 -->
                     <ItemsControl ItemsSource="{Binding PageButtons}" VerticalAlignment="Center">
                         <ItemsControl.ItemsPanel>
@@ -99,7 +100,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <!-- 速度の箱 [1][2][3] は外した（2026-11-28）＝速さは地図の右上の計器 v:SpeedTelegraph（キーの F1〜F3・スペース） -->
+                    <!-- 速度の箱 [1][2][3] は外した（2026-11-28）＝速さは地図の右上の計器 v:SpeedTelegraph（キーの 1〜3・スペース） -->
                     <!-- 日付の文字は地図の右上の数取り器（v:DateCounter）へ移した（2026-11-28） -->
                 </WrapPanel>
             </Grid>
@@ -116,7 +117,7 @@
             <DockPanel Grid.Column="0" Grid.Row="0" Grid.RowSpan="2">
             <Border DockPanel.Dock="Top" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,1" Padding="6,6,6,4">
                 <StackPanel HorizontalAlignment="Center" Spacing="2">
-                    <!-- 速力通信器：扇を押す＝その速さで進める・Stopp＝止める（キーの F1〜F3・スペースと同じ） -->
+                    <!-- 速力通信器：扇を押す＝その速さで進める・Stopp＝止める（キーの 1〜3・スペースと同じ） -->
                     <v:SpeedTelegraph x:Name="Telegraph" Width="210" Height="123" Speed="{Binding Speed}" Playing="{Binding Playing}"/>
                     <!-- 日付の数取り器 -->
                     <v:DateCounter Width="210" Height="53" Date="{Binding DateText}"/>
@@ -131,17 +132,28 @@
                             </Grid>
                             <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource LineBrush}"/>
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <ItemsControl ItemsSource="{Binding ProblemRows}" Margin="10,4,10,6">
+                                <ItemsControl ItemsSource="{Binding ProblemRows}" Margin="10,4,10,6" Grid.IsSharedSizeScope="True">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:ProblemRow">
                                             <Button Classes="row" Command="{Binding ActivateCommand}">
-                                                <Grid ColumnDefinitions="*,Auto,Auto,14" Margin="0,2">
-                                                    <TextBlock Grid.Column="0" Text="{Binding Kind}" IsVisible="{Binding IsHeader}" Classes="section" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Margin="0,4,0,0"/>
+                                                <!-- 列は行をまたいで幅をそろえる（見出しの行の列の名と値の列が縦に並ぶ・作者 2026-12-09「問題の一覧にもヘッダーを追加」） -->
+                                                <Grid Margin="0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ProbAbs"/>
+                                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ProbRatio"/>
+                                                        <ColumnDefinition Width="14"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsHeader}" Margin="0,4,0,0">
+                                                        <TextBlock Text="{Binding Kind}" Classes="section" FontSize="{StaticResource FontSmall}" FontWeight="Bold"/>
+                                                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}"/>
+                                                    </StackPanel>
                                                     <DockPanel Grid.Column="0" Margin="8,0,0,0" IsVisible="{Binding IsItem}" ClipToBounds="True">
                                                         <Image DockPanel.Dock="Left" Margin="0,0,4,0" Source="{Binding Icon}" Height="14" Stretch="Uniform" VerticalAlignment="Center" IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                                         <TextBlock Text="{Binding Target}" Foreground="{StaticResource InkBrush}" FontSize="{StaticResource FontSmall}" TextTrimming="CharacterEllipsis"/>
                                                     </DockPanel>
-                                                    <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding SizeText}" IsVisible="{Binding IsHeader}" HorizontalAlignment="Right" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" Margin="6,4,0,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding AbsHead}" IsVisible="{Binding IsHeader}" TextAlignment="Right" HorizontalAlignment="Right" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontTiny}" Margin="4,4,0,0" VerticalAlignment="Bottom"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding RatioHead}" IsVisible="{Binding IsHeader}" TextAlignment="Right" HorizontalAlignment="Right" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontTiny}" Margin="4,4,0,0" VerticalAlignment="Bottom"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding AbsText}" IsVisible="{Binding IsItem}" MinWidth="44" TextAlignment="Right" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" Margin="4,0,0,0"/>
                                                     <TextBlock Grid.Column="2" Text="{Binding RatioText}" IsVisible="{Binding IsItem}" MinWidth="38" TextAlignment="Right" Foreground="{StaticResource InkSoftBrush}" FontSize="{StaticResource FontSmall}" Margin="4,0,0,0"/>
                                                     <TextBlock Grid.Column="3" Text="{Binding Trend}" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontSmall}" Margin="2,0,0,0"/>

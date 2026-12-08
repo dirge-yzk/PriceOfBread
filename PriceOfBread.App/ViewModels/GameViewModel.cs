@@ -280,7 +280,7 @@ public partial class GameViewModel : ViewModelBase
     private void SetSpeed(string s) { if (int.TryParse(s, out var v)) Speed = System.Math.Clamp(v, 1, 3); }   // ★2026-08-31：最高速(4=45日/秒)は廃止＝かくつくため（作者指示）
 
     /// <summary>速さの計器の扇を押した（2026-11-28）：0＝Stopp（止める）・1〜3＝その速さで進める（止まっていれば動かす）。
-    /// 旧の速度の箱（いまの速さの箱＝入り切り・別の箱＝選ぶだけ）は外した。キーの F1〜F3 もここを通る（作者 2026-11-28：止まっている時に押せばその速さで動き出す・2026-12-06 数字の 1〜3 から F1〜F3 へ）。スペースは入り切り。</summary>
+    /// 旧の速度の箱（いまの速さの箱＝入り切り・別の箱＝選ぶだけ）は外した。キーの 1〜3 もここを通る（作者 2026-11-28：止まっている時に押せばその速さで動き出す・2026-12-06 F1〜F3 へ・2026-12-09 数字の 1〜3 へ戻した）。スペースは入り切り。</summary>
     public void OrderSpeed(int order)
     {
         if (order <= 0) { if (Playing) TogglePause(); return; }
@@ -447,11 +447,12 @@ public partial class GameViewModel : ViewModelBase
     // 日次の描写：価格層だけ（物価・国庫・生産タブの詳細パネルの価格）。重いグラフ本体・地図・国家・POPは触らない＝軽量。
     private void RefreshDaily()
     {
-        TreasuryText = $"国庫：{Fmt.Money(_player.Treasury.Value)}（{Fmt.SignedMoneyPerMonth(_monthDelta)}）"
-            + (_player.MonetaryEnabled ? $"　通貨価値 {PlayText.ExchangeRateText(_player)}" : "");
+        TreasuryText = $"国庫：{Fmt.Money(_player.Treasury.Value)}"
+            + (_player.MonetaryEnabled ? $"（価値 {PlayText.ExchangeRateText(_player)}）" : "　")
+            + Fmt.SignedMoneyPerMonth(_monthDelta);
         TreasuryHover.Text = TreasuryText;   // ヘッダーの国庫の数字（日次）
-        // ★2026-11-03 作者「国庫:£n(+£n)」＝括弧の中は先月の収支
-        // ★2026-12-08 作者「自国1￡が世界基準0.9￡なら90%」＝自国の £ の金建ての値打ち（ExchangeRate・財政のページの「通貨価値」と同じ数と名。12-09 に「為替」から改名＝作者「為替90%はそのまま表示されても意味が分からない」）
+        // ★2026-12-09 作者「国庫:￡n(価値 n%) +￡n/月 の形がよい」＝括弧の中は自国の £ の金建ての値打ち（ExchangeRate・財政のページの「通貨価値」と同じ数。
+        //   2026-12-08「自国1￡が世界基準0.9￡なら90%」）・後ろは先月の収支（2026-11-03 の「国庫:£n(+£n)」の括弧から外へ出した）
         RefreshProdDetail();                        // 生産タブの詳細パネルの価格（選択財のみ・軽い）。グラフ本体は月次
     }
 
