@@ -153,7 +153,7 @@ public class InstrumentColumnTests
                     "natCallsPhiLow", "natCallsPhiMid", "natCallsPhiHigh", "natWantPhiLow", "natWantPhiMid", "natWantPhiHigh", "natGotPhiLow", "natGotPhiMid", "natGotPhiHigh", "natNoSellerStockGoodMonths", "natInvestorSavingsSumPhiLow", "natInvestorSavingsZeroCallsPhiLow",
                     "procureGotRailUnitsPerYear", "procureGotLocoUnitsPerYear", "pairedUnitsPerYear", "unpairedRailUnitsPerYear", "unpairedLocoUnitsPerYear" }, Tail("trrail", 22, out int r2, out int b2));   // (1414) 末尾に国の中の買いの 12 列を足した
                 Assert.Equal(new[] { "price", "inputPricePerUnit" }, Tail("sellr", 2, out int r3, out int b3));
-                Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd" }, Tail("trnation", 5, out int r4, out int b4));   // (1477)
+                Assert.Equal(new[] { "railGateWorldFlag", "railGoodProducedQtyPerYear", "locoImportQtyPerYear", "railGoodStockEnd", "locoStockEnd", "shipCapacityEnd", "shipFillShare" }, Tail("trnation", 7, out int r4, out int b4));   // (1477)・(1716) c212ts 末に海運の 2 列を足した
                 Assert.True(r4 > 3, $"対照：trnation の行が少ない（{r4}）"); Assert.Equal(0, b4);
                 Assert.True(r1 > 100 && r2 > 10 && r3 > 100, $"対照：行が少ない（{r1}・{r2}・{r3}）");
                 Assert.Equal(0, b1); Assert.Equal(0, b2); Assert.Equal(0, b3);

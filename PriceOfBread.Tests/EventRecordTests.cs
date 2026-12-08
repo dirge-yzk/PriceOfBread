@@ -313,6 +313,7 @@ public class EventRecordTests
         for (int q = 0; q < 4; q++) sim.StepQuarter();
         var d = sim.Diplomacy;
         var w = sim.Nations[0].World;
+        w.FlushLog();   // (1716) c212ts 盤面の置き：四半期の締めの後に軌道で溜まった記録を先に流す＝溜めに残るのは試験が足す 1 件だけ（軌道に依る前提の直し・㊴）
         d.Log.Add(EventForm.Battle, 1790, [EventRef.Actor(d.Powers[0]), EventRef.Target(d.Powers[1])], "陸戦", "圧勝", 0.125);
         d.Log.Add(EventForm.RegionCeded, 1790, [EventRef.Actor(d.Powers[0]), EventRef.Of(EventRole.Target, d.Powers[1], "旧名"), EventRef.Place(w.Regions[0])]);
         d.Log.Add(EventForm.GoldSuspendedCover, 1790, [EventRef.Actor(d.Powers[0])], 0.1, new Share(0.25));
@@ -329,6 +330,7 @@ public class EventRecordTests
         Assert.Equal(Dump(d.Log), Dump(back.Diplomacy.Log));
         Assert.Equal(Dump(w.PendingLog), Dump(back.Nations[0].World.PendingLog));
         Assert.Equal(1, back.Nations[0].World.PendingLog.Count);
+        Assert.True(back.Diplomacy.Log.Count >= 6, $"対照：往復した外交の記録が少ない（{back.Diplomacy.Log.Count}）");   // (1716) ㊴ の対照
     }
 
     // (1639) c192ev：0 の㊵（M2c＝書き手の行で Actor と Target を入れ替えても緑のまま）を塞ぐ。事前登録 measurements/m1635_20261205_prereg_ev.txt の追記 1。
