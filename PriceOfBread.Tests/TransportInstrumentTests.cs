@@ -583,7 +583,7 @@ public class TransportInstrumentTests
     }
 
     /// <summary>
-    /// (1485) c161tb：portch_s の陸の倍率（fareLandNewIndex÷landKmNew）は、既定（旗 RailByRegion＞0）では清算と同じ州の線路の率 φ を読む（自国の発見の門は読まない）。
+    /// (1485) c161tb：portch_s の陸の倍率（fareLandNewIndex÷landKmNew）は、州の線路の道（旗 RailByRegion は (1702) で焼き込み済み）では清算と同じ州の線路の率 φ を読む（自国の発見の門は読まない）。
     /// 盤面：年の終わりの四半期の書き出しの前に、仏の機関車の行を未発見・英を発見済みに置き、仏の内陸の 1 州（水の地形でない）に線路を need より十分多く置き、他の全ての州の線路を 0 に置く。
     /// 期待は試験が係数から自分で数える：線路 0 の州＝馬の地形の費用（水は水の費用）×LandSeaCostRatio（英の州も＝発見済みでも線路が無ければ馬）・
     /// 線路を置いた州＝線路の地形の費用×RailCostFraction×LandSeaCostRatio（自国が未発見でも線路があれば線路の率）。2 列（旧の港・使う港）は同じ倍率。

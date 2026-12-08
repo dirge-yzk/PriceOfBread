@@ -214,7 +214,7 @@ public class ConservationTests
         uk.ShipCapacity = 1000; uk.ShipSteamShare = new Share(0.5);
         fr.ShipCapacity = 200; fr.ShipSteamShare = new Share(0.0);
         int k = 0; foreach (var q in uk.Regions) q.LastTradePotential = ++k;   // 州ごとに違う潜在量（清算の配分の入力）
-        // ★(1097) 旗 RailByRegion＝1：鉄道は州の線路（準備の書き方）。英の州の線路は潜在量の比と違う形（k²）で和 400＝旧の規則（送り手の容量×取り分）とは違う値が移る盤面
+        // ★(1097) 鉄道は州の線路（準備の書き方・旗 RailByRegion は (1702) で焼き込み済み）。英の州の線路は潜在量の比と違う形（k²）で和 400＝旧の規則（送り手の容量×取り分）とは違う値が移る盤面
         double kk = 0; int k2 = 0; foreach (var q in uk.Regions) { ++k2; kk += k2 * k2; }
         k2 = 0; foreach (var q in uk.Regions) { ++k2; q.RailTrack = 400.0 * k2 * k2 / kk; }
         foreach (var q in fr.Regions) q.RailTrack = 0;

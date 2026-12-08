@@ -108,7 +108,7 @@ public class CrownPcInstrumentTests
     /// <summary>★(901) T5′：T5 の前半（ApplyRegime→Step）を旗 1 で。召集が動くか（利払い÷歳入 0.8・国債＝年の名目GDP の 0.9 倍＝PC 0.65→0.655）で区分 4 と 3 が分かれる。
     /// 利払い 0 か国債が PC より下（0.5 倍）なら召集は動かず PC は目標のまま＝区分 3。期待値は手で書く（0.65＋0.02×1×(0.9−0.65)）。</summary>
     [Fact]
-    public void 旗1の政変の四半期は召集が動けば区分4で動かなければ区分3()
+    public void 焼き込み後の政変の四半期は召集が動けば区分4で動かなければ区分3()
     {
         (World W, Instruments.CrownRow Row) Run(double interest, double dg)
         {
@@ -203,7 +203,7 @@ public class CrownPcInstrumentTests
     /// <summary>★(896) T1′：利払いで開く召集だけの盤面（旗 SummonByInterestShare は (1702) で焼き込み済み）（利払い÷歳入 0.8＝圧力 1・国債＝年の名目GDP の 0.6 倍・PC 0.2）＝計器の項はエンジンの動き（0.02×1×0.4）・残差 0・切りの印は立たない・説明の区分 0。
     /// 計器の写しを旗で分けないと旧の式（緊縮 0＝項 0）で数えて残差が 0.008 になる＝この試験が赤。</summary>
     [Fact]
-    public void 旗1の召集だけの盤面で計器の項はエンジンの動きで残差は0()
+    public void 焼き込み後の召集だけの盤面で計器の項はエンジンの動きで残差は0()
     {
         var w = Nation(NationConfig.France()); var c = w.Coef;
         CloseContinuous(c);
@@ -223,7 +223,7 @@ public class CrownPcInstrumentTests
 
     /// <summary>★(896) T0′：T0 を旗 1 で（仏・英・米・日・露を 8 四半期・利払い÷歳入を 0.8／0.1 で交互・国債＝年の名目GDP の 0.7 倍）＝Step の直後に数えれば残差は 0・召集の項が動いた行がある。</summary>
     [Fact]
-    public void 旗1でもStepの直後に数えれば残差は0()
+    public void 焼き込み後でもStepの直後に数えれば残差は0()
     {
         int rows = 0, summoned = 0;
         foreach (var cfg in new[] { NationConfig.France(), NationConfig.Britain(), NationConfig.America(), NationConfig.Japan(), NationConfig.Russia() })
