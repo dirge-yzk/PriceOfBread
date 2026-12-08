@@ -152,7 +152,7 @@ public static class Transport
         else
         {
             perGood = ShipWantPerRegion(w, c, target, w.ShipCapacity);   // (1725) 開幕の解き（保ちの買い）と同じ純関数
-            if (perGood == 0) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 1e-9 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
+            if (!(perGood > 0) && !double.IsNaN(perGood)) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 1e-9 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
         }
         foreach (var r in w.Regions)
         {
