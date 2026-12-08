@@ -507,4 +507,108 @@ public class StapleTwoTierTests
             Rel(0.3 * E[0] * JudgedSize(ra), got, 1e-9, $"2k＝州の必要の和の {2 * frac} の盤面の判定した POP のパンの 1 回目の需要（λ＝0.3）");
         }
     }
+
+    // ---- (1723) c214fb 食の 2 段の段 1 の 2 回目の直し（旗 StapleTwoTierStock の中）。事前登録 measurements/m1723_20261209_prereg_fb.txt。----
+    // 期待は試験の側の手の算術と、試験が回した別の盤面（足りた月・較正の月）の記帳から作る。エンジンの関数は呼ばない。
+
+    /// <summary>飢饉の盤面：パン・米・トウモロコシの在庫 0（作り手も外す）・頭で見える野菜とジャガイモを州の必要の和の 0.1 ずつ（作り手を外す）＝籠の全体が届かない。</summary>
+    static (World W, Region R, double[] B) FamineMonth(double stockFlag, double budgetPerHead, double mAll, NationConfig? nation = null, INationAgent? agent = null)
+    {
+        int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
+        double k = 0.1 * mAll;
+        return Month(1, [0, 0, 1, 1, 0], budgetPerHead, c => { c.StapleTwoTierStock = stockFlag; c.PanicBuyWeight = 0; }, nation, agent, ins: true,
+            board: rg =>
+            {
+                rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
+                rg.Markets[veg].Stock = k / (1 - Wear(rg, veg));
+                rg.Markets[pot].Stock = k / (1 - Wear(rg, pot));
+            });
+    }
+
+    /// <summary>作者 2026-09-20 2' の番人 (d) の性質を籠 2 財以上で：同じ予算の POP が、足りた月（主食 5 財とも在庫 1e9）より飢饉の月に日用品と嗜好品の台帳（NeedMet）と満足度を上げない。
+    /// 両方の盤面で判定する POP（予算が同じ）だけを比べる。前提：飢饉の月の FoodFill が足りた月より 0.1 以上低い・判定した POP が 3 以上。</summary>
+    static void AssertFamineHold(string where, double stockFlag, double budgetPerHead, NationConfig? nation = null, INationAgent? agent = null)
+    {
+        double mAll = MarketNeedOf(nation, agent);
+        var (_, rf, _) = Month(1, Plenty, budgetPerHead, c => { c.StapleTwoTierStock = stockFlag; c.PanicBuyWeight = 0; }, nation, agent);
+        var (_, rs, _) = FamineMonth(stockFlag, budgetPerHead, mAll, nation, agent);
+        int n = 0;
+        for (int i = 0; i < rs.Pops.Count; i++)
+        {
+            if (!Judged(rs, i) || !Judged(rf, i)) continue;
+            var f = rf.Pops[i]; var s = rs.Pops[i];
+            n++;
+            Assert.True(s.FoodFill < f.FoodFill - 0.1, $"{where}：前提が崩れた（{s.ClassName} の FoodFill 足りた月 {f.FoodFill}・飢饉の月 {s.FoodFill}）");
+            Assert.True(s.NeedMet <= f.NeedMet + 1e-9 * Math.Max(1.0, f.NeedTotal), $"{where}：飢饉の月に浮いた主食の代金が日用品へ流れた（{s.ClassName} の NeedMet 足りた月 {f.NeedMet:R}・飢饉の月 {s.NeedMet:R}）");
+            Assert.True(s.Satisfaction <= f.Satisfaction + 1e-9, $"{where}：飢饉の月に満足度が上がった（{s.ClassName} {f.Satisfaction:R}→{s.Satisfaction:R}）");
+        }
+        Assert.True(n >= 3, $"{where}：判定した POP が少ない {n}");
+    }
+
+    /// <summary>U1（門・(a) 飢饉の月の留め）：籠 2 財以上・籠の全体が在庫で届かない・予算が縛る盤面（安い食の費用と好む食の費用の中点）と、予算が好む食の費用の 1.05 倍の盤面。
+    /// 旗 Stock＝1 で、飢饉の月の日用品の NeedMet と満足度が足りた月以下。旗 0（(1714) の留め＝最後の財で残りを留める）でも緑。
+    /// 直す前の fb（最後の財の欲しい量は届く量まで＝留めが 0）と、留めを外す形と、留めの値を最も安い財の買い値にする形は赤。</summary>
+    [Fact]
+    public void U1_旗Stock_籠2財以上の飢饉の月は浮いた主食の代金が日用品へ流れない_番人dの性質()
+    {
+        var (cPref, cMinOld, _) = Costs([true, true, true, true, true]);
+        foreach (double flag in new[] { 1.0, 0.0 })
+        {
+            AssertFamineHold($"旗 Stock {flag}・予算は安い食と好む食の費用の中点", flag, 0.5 * (cMinOld + cPref));
+            AssertFamineHold($"旗 Stock {flag}・予算は好む食の費用の 1.05 倍", flag, 1.05 * cPref);
+        }
+    }
+
+    /// <summary>U2（門・(b) 2 回目の欲しい量の上限）：パン・米・トウモロコシの在庫 0・野菜とジャガイモの作り手を外す。判定する POP の予算 0（2 回目に何も買えない層）・他の POP は 1e12（縛られない層）。
+    /// 較正の月（野菜とジャガイモ 1e9）で 2 回目に野菜で売れた量 rc0（縛られない層の残りの必要の和）を読み、2 回目の初めの野菜の残りを 0.5×rc0 に置く。
+    /// 縛られない層は野菜で残りの半分を届き、ジャガイモは残りの必要まで＝ジャガイモの 2 回目＝0.5×rc0。直す前の形（min に今の残りが無い）は rc0×(1−0.5×rc0÷Rc)＝赤。</summary>
+    [Fact]
+    public void U2_旗Stock_予算の縛られたPOPと混ざる州で縛られないPOPは2回目に残りの必要を超えて買わない()
+    {
+        int veg = Catalog.VegetableId, pot = Catalog.PotatoId;
+        Action<Coefficients> cf = c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; };
+        Action<Region> noMaker = rg => rg.Producers.RemoveAll(s => s.GoodId == veg || s.GoodId == pot);
+        var (wc, rc, _) = Month(1, [0, 0, 1e9, 1e9, 0], 0, cf, ins: true, board: noMaker);
+        var ac = Instruments.F2Of(wc)!;
+        double rc0 = ac.Got2Good[2];
+        Assert.True(rc0 > 0 && ac.Got2Good[3] == 0 && ac.Unmet > 1e-3 * rc0, $"較正の月が立たない（2 回目の野菜 {rc0}・ジャガイモ {ac.Got2Good[3]}・縛られた層の不足 {ac.Unmet}）");
+        double p1v = rc.Markets[veg].LastSold - rc0;
+        var (w, _, _) = Month(1, [0, 0, (p1v + 0.5 * rc0) / (1 - Wear(rc, veg)), 1e9, 0], 0, cf, ins: true, board: noMaker);
+        var a = Instruments.F2Of(w)!;
+        Rel(0.5 * rc0, a.Rest2Good[2], 1e-6, "対照 2 回目の初めの野菜の残り（置いた 0.5×rc0）");
+        Rel(0.5 * rc0, a.Got2Good[3], 1e-6, "2 回目のジャガイモ（縛られない層の残りの必要まで）");
+        Rel(rc0, a.Got2Good[2] + a.Got2Good[3], 1e-6, "2 回目に売れた量の和（縛られない層の残りの必要の和）");
+    }
+
+    /// <summary>U3（門・保存）：主食 5 財の在庫 0 の英国の首都で旗 Stock＝1 のまま 1 四半期回しても、貨幣と財の収支が閉じ在庫は負にならず有限。前提：締めの後の不足が正・2 回目に買った量が正。</summary>
+    [Fact]
+    public void U3_旗Stock_保存_主食5財の在庫0の首都で1四半期回しても貨幣と財の収支が閉じる()
+    {
+        bool saved = Instruments.On;
+        Instruments.On = true;
+        try
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
+            var w = sim.World;
+            w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1;
+            foreach (int g in Staples) { w.Region.Markets[g].Stock = 0; w.Region.Markets[g].PrevStock = 0; }
+            var mc = new MoneyConservation(w);
+            sim.Run(1);
+            mc.Check(w);
+            new GoodsBalance().Check(w);
+            foreach (var rr in w.Regions) foreach (var m in rr.Markets) Assert.True(m.Stock >= 0 && double.IsFinite(m.Stock), $"{rr.Name} の在庫 {m.Stock}");
+            var a = Instruments.F2Of(w);
+            Assert.True(a is not null && a.Got2 > 0 && a.Unmet > 0, $"前提が崩れた：2 回目に買った量 {a?.Got2}・締めの後の不足 {a?.Unmet}");
+        }
+        finally { Instruments.On = saved; }
+    }
+
+    /// <summary>U4（門・対称）：U1 の判定（予算は安い食と好む食の費用の中点）を、プレイヤー（NullAgent）の仏と AI（UtilityAgent）の日で同じ Assert。</summary>
+    [Fact]
+    public void U4_旗Stock_プレイヤーの仏とAIの日で同じ式_飢饉の月の留め()
+    {
+        var (cPref, cMinOld, _) = Costs([true, true, true, true, true]);
+        AssertFamineHold("仏", 1, 0.5 * (cMinOld + cPref), NationConfig.France(), new NullAgent());
+        AssertFamineHold("日", 1, 0.5 * (cMinOld + cPref), NationConfig.Japan(), new UtilityAgent());
+    }
 }
