@@ -161,7 +161,7 @@ public class MediationSparesAllyTests
             act(sim, g, a, b, war);
             Instruments.Quarter(sim, seed, 0);
         }
-        finally { Instruments.Close(sim); }
+        finally { Instruments.Close(sim); Instruments.Configure(null, null); Instruments.SelectTables(null); }   // 表の選びを戻す（戻さないと同じ集まりの後の試験が dipcool_s だけを書く＝InvadeSparesAllyTests.A7 が赤）
         var lines = File.ReadAllLines(Path.Combine(dir, $"dipcool_s{seed}.tsv"));
         var head = lines[0].Split('\t');
         Assert.True(lines.Length >= 2, $"前提：行の数 {lines.Length}");
