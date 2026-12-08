@@ -254,6 +254,24 @@ public class FactionMergeAbsorbTests
     }
 
     [Fact]
+    public void T9_範囲の外と思想の違う塊は勢力になる()
+    {
+        foreach (var kind in new[] { "距離", "思想" })
+        {
+            var w = Board(1.0);
+            var rs = Near(w, 1); var a = rs[0]; var b = rs[1];
+            if (kind == "距離") w.Coef.FactionMergeRangeKm = 0.5 * Km(a, b);
+            int ideo = kind == "思想" ? Trad : Lib;
+            w.Factions.Add(new FactionState { Region = a, Bloc = 2, Ideo = Lib, Size = 1e9, FightHeads = 1e9, AvgMilitancy = 0.5, Cohesion = 0.6 });
+            foreach (var p in Mass(b)) { Array.Clear(p.IdeologyShares); p.IdeologyShares[ideo] = 1.0; }
+            SetCell(b, 0.02 * RegionPop(b));
+            Factions.Step(w, w.Coef);
+            Assert.NotNull(Find(w, b, ideo));   // 主の運動は範囲の外か思想が違う＝b の塊は自分の勢力になる
+            Assert.Equal(0, MergeLines(w));
+        }
+    }
+
+    [Fact]
     public void T8_計器は吸われた塊と同じ組のくり返しを数える()
     {
         foreach (double flag in new[] { 1.0, 0.0 })

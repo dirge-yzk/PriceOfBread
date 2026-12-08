@@ -113,7 +113,7 @@ public static class Factions
         if (!(c.FactionMergeRangeKm > 0)) return false;
         foreach (var f in w.Factions)
         {
-            if (f.Bloc != bloc || f.Ideo != ideo || ReferenceEquals(f.Region, reg)) continue;
+            if (f.Bloc != bloc || f.Ideo != ideo) continue;   // 自分の州の勢力は無い（鍵の勢力が無い塊だけが来る）
             if (!InMergeRange(f.Region, reg, c) || !w.Regions.Contains(f.Region)) continue;
             return true;
         }

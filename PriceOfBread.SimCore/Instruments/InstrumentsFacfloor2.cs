@@ -135,7 +135,7 @@ public static partial class Instruments
             if (x.Lat == 0 && x.Lon == 0) continue;
             foreach (var f in movements)
             {
-                if (f.Bloc != k.Bloc || f.Ideo != k.Ideo || f.Region.Id == k.Region) continue;
+                if (f.Bloc != k.Bloc || f.Ideo != k.Ideo) continue;   // 自分の州の勢力は own で外した
                 var y = Climate.CityCoord(f.Region.Name);
                 if (y.Lat == 0 && y.Lon == 0) continue;
                 if (Geo.DistanceKm(x.Lat, x.Lon, y.Lat, y.Lon) > range) continue;
