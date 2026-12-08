@@ -25,14 +25,17 @@ def test(flt):
     r = subprocess.run(['dotnet', 'test', tree + '/PriceOfBread.Tests.Ui', '-c', 'Release', '--artifacts-path', art, '--filter', flt], capture_output=True)
     t = r.stdout.decode('utf8', 'replace').strip().splitlines()
     return ' / '.join([x for x in t if '失敗' in x or 'エラー' in x][-1:])
+shutil.rmtree(tree, ignore_errors=True); os.makedirs(tree, exist_ok=True)
+tar = work + '/t.tar'
+subprocess.run(['git', '-C', REPO, 'archive', '-o', tar, commit, 'PriceOfBread.SimCore', 'PriceOfBread.Display', 'PriceOfBread.Runner', 'PriceOfBread.App', 'PriceOfBread.Tests', 'PriceOfBread.Tests.Ui', 'PriceOfBread.slnx'], check=True)
+tarfile.open(tar).extractall(tree, filter='data')
+p = tree + '/' + F
+orig = open(p, 'rb').read()
 for name, f, a, b, flt in MUT + [('復元後 緑確認', F, None, None, 'FullyQualifiedName~PlayHarnessTests')]:
-    shutil.rmtree(tree, ignore_errors=True); os.makedirs(tree)
-    tar = work + '/t.tar'
-    subprocess.run(['git', '-C', REPO, 'archive', '-o', tar, commit], check=True)
-    tarfile.open(tar).extractall(tree)
+    open(p, 'wb').write(orig)
     if a is not None:
-        p = tree + '/' + f
-        d = open(p, 'rb').read(); assert d.count(a.encode()) == 1, name
-        open(p, 'wb').write(d.replace(a.encode(), b.encode()))
-    lines.append(f'{name}\t{flt}\t{test(flt)}')
+        assert orig.count(a.encode()) == 1, name
+        open(p, 'wb').write(orig.replace(a.encode(), b.encode()))
+    lines.append(f'{name}	{flt}	{test(flt)}')
+open(p, 'wb').write(orig)
 open(out, 'w', encoding='utf8').write(chr(10).join(lines) + chr(10))
