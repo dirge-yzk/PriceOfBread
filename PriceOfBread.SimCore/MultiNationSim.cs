@@ -559,7 +559,7 @@ public sealed class MultiNationSim
         {
             StepQuarter();
             for (int i = 0; i < treasury0.Length && i < Nations.Count; i++) Nations[i].World.RebaseOpeningFiscal(treasury0[i]);   // RebaseOpeningFiscal〔履歴 MultiNationSim.cs#65〕
-            RebaselineInvariants();
+            if (q == 0) foreach (var n in Nations) n.SolveOpeningStockCredit();   RebaselineInvariants();   // (1712) 開幕の在庫と貸しの解き（旗は中で読む・行を足さない＝[CallerLineNumber] の鍵）
             onQuarter?.Invoke();
         }
         _calendarFrozen = false;

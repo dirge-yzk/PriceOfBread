@@ -538,7 +538,7 @@ public sealed class Simulation
         // 5件（蝦夷地・西部・ウラル・シベリア・ウラジオストク）は普通の州へ畳んだ＝州は1つのスキーマだけになった。〔履歴 Simulation.cs#36〕
         WirePortDistances(regions);
         // 対象は軍需の最終財のみ（InitialArmsIndustryGoods との交差）。〔履歴 Simulation.cs#37〕
-        if (coef.InitialArsenalMonths > 0)
+        if (coef.OpeningStockCreditSolved > 0 || coef.InitialArsenalMonths > 0)
         {
             // 経済の側の定員は歳入を読み助走の前はほぼ0（構築時の EstablishmentOf は人口の側の約7分の1）なので使えない。〔履歴 Simulation.cs#38〕
             double manpower = 0;
@@ -551,7 +551,7 @@ public sealed class Simulation
                 if (g < 0 || g >= capReg.Markets.Length) continue;
                 if (System.Array.IndexOf(InitialArmsIndustryGoods, g) < 0) continue;
                 double monthly = coef.MilitaryUpkeepScale * natSoldiers * coef.MilitaryRates[b];
-                capReg.Markets[g].Stock = System.Math.Max(capReg.Markets[g].Stock, monthly * coef.InitialArsenalMonths);
+                capReg.Markets[g].Stock = System.Math.Max(capReg.Markets[g].Stock, coef.OpeningStockCreditSolved > 0 ? monthly : monthly * coef.InitialArsenalMonths);   // (1712) 旗 1＝1 か月の目標（次の行）と同じ量
                 capReg.Markets[g].TargetStock = System.Math.Max(capReg.Markets[g].TargetStock, monthly);   // 月次需要1ヶ月分＝MarketFlow の在庫目標（TargetStockBuffer=1.0×需要）と同じ物差し
             }
         }
@@ -2597,5 +2597,33 @@ public sealed class Simulation
                 Inputs = [.. d.Inputs, new Input(Catalog.FarmLaborId, Catalog.FarmLaborPerOutputOf(gid))],   // 財の表の投入（職人と同じ）＋農家の時間を市場で買う（RGO の行と同じ 1 本＝賃金が両方の付加価値に同じ向きで効く）
             });
         }
+    }
+
+    /// <summary>(1712) c210os 開幕の在庫と銀行の企業への貸しを、今の仕組みの釣り合いの式で解く（呼び手＝MultiNationSim.WarmupEconomy の最初の四半期の後・RebaseOpeningFiscal の後・RebaselineInvariants の前）。
+    /// 在庫：全ての州（構築で足した植民地の州を含む）の全ての市場で Stock＝TargetStock＝MarketFlow.TargetStockOf(前の月の需要)。財収支（GoodsBalance）は前在庫を同じだけ動かして閉じる（開幕の置きは構築の 200 と同じ外からの置き）。
+    /// 貸し：Credit.TargetLoans（月の歩と同じ純関数・信頼は今の値）との差を Credit.MoveLoans（月の歩と同じ移し方＝外の台帳 Credit から投資家の貯蓄へ）で動かす。
+    /// 新しい状態・倍率・上限と床・持つ表は無い（毎回解く）。国の名を読まない＝プレイヤーと AI は同じ。旗 0 は何もしない（計器は両方の旗で前後を数える）。</summary>
+    internal void SolveOpeningStockCredit()
+    {
+        bool ins = Instruments.On;
+        if (ins) Instruments.OsolveBefore(World);
+        var c = World.Coef;
+        if (c.OpeningStockCreditSolved > 0)
+        {
+            foreach (var r in World.Regions)
+                foreach (var m in r.Markets)
+                {
+                    double t = MarketFlow.TargetStockOf(c, m.LastDemand);
+                    m.PrevStock += t - m.Stock;
+                    m.Stock = t; m.TargetStock = t;
+                }
+            if (World.Bank is { } bank)
+            {
+                var target = Credit.TargetLoans(World, c, bank, Credit.GoldOf(World, c, bank), bank.Confidence);
+                List<Pop>? all = null;
+                Credit.MoveLoans(World, bank, target.Target - bank.Loans.Value, () => all ??= [.. World.Regions.SelectMany(r => r.Pops)]);   // 投資家のいない国だけが読む（Credit.Step の Pops と同じ順）
+            }
+        }
+        if (ins) Instruments.OsolveAfter(World);
     }
 }
