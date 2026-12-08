@@ -295,13 +295,19 @@ public sealed class MapEdgeLine
     public IBrush Brush { get; init; } = Brushes.Gray;
 }
 
-public sealed class MapLabel
+/// <summary>地図の文字 1 つ。値は通知つき＝四半期とズームの組み直しで、同じ位置の項目へ値だけ流す（文字の部品を作り直さない・2026-12-09 作者「FPSが低い」）。</summary>
+public sealed partial class MapLabel : ObservableObject
 {
-    public double X { get; init; }
-    public double Y { get; init; }
-    public string Text { get; init; } = "";
-    public double FontSize { get; init; } = 14;
-    public IBrush Brush { get; init; } = Brushes.Gray;
-    public string? Tooltip { get; init; }   // null＝ツールチップなし（州名ラベル等。空文字だと空の吹き出し＝残骸が出る）
-    public double LetterSpacing { get; init; }   // B3（2026-09-05）：国名を領土の広がりに沿わせる文字間隔（px・既定0）
+    [ObservableProperty] private double _x;
+    [ObservableProperty] private double _y;
+    [ObservableProperty] private string _text = "";
+    [ObservableProperty] private double _fontSize = 14;
+    [ObservableProperty] private IBrush _brush = Brushes.Gray;
+    [ObservableProperty] private string? _tooltip;   // null＝ツールチップなし（州名ラベル等。空文字だと空の吹き出し＝残骸が出る）
+    [ObservableProperty] private double _letterSpacing;   // B3（2026-09-05）：国名を領土の広がりに沿わせる文字間隔（px・既定0）
+
+    public void CopyFrom(MapLabel o)
+    {
+        X = o.X; Y = o.Y; Text = o.Text; FontSize = o.FontSize; Brush = o.Brush; Tooltip = o.Tooltip; LetterSpacing = o.LetterSpacing;
+    }
 }

@@ -218,7 +218,20 @@ public partial class GameViewModel
         BuildMapLabels(labels);   // 海盆名＋海峡/運河マーカー（データのツールチップ付き）
         BuildPathGraphLayer();    // 03地理 手順1：陸グラフの辺（§6＝地理の型F検出器を兼ねる）
 
-        MapLabels = labels;   // 一括差し替え＝バインディング通知1回（要素単位の更新イベントを出さない）
+        SyncMapLabels(labels);
+    }
+
+    /// <summary>地図の文字の入れ替え（2026-12-09 作者「FPSが低い」）：旧は毎回リストごと差し替え＝四半期とズームのたびに全部の文字の部品を作り直していた。
+    /// 同じ位置の項目へ値だけ流す（値が同じなら通知も飛ばない）。並びの順＝重なりの順は前と同じ。
+    /// 数の差が今の数の半分を超える時（ズームで州名が出る・消える境など）は、前と同じく丸ごと差し替え＝要素単位の追加の知らせを千発出さない。</summary>
+    private void SyncMapLabels(List<MapLabel> labels)
+    {
+        var cur = MapLabels;
+        if (System.Math.Abs(cur.Count - labels.Count) * 2 > cur.Count) { MapLabels = new ObservableCollection<MapLabel>(labels); return; }
+        int n = System.Math.Min(cur.Count, labels.Count);
+        for (int i = 0; i < n; i++) cur[i].CopyFrom(labels[i]);
+        for (int i = n; i < labels.Count; i++) cur.Add(labels[i]);
+        for (int i = cur.Count - 1; i >= labels.Count; i--) cur.RemoveAt(i);
     }
 
     // 海盆ラベルの位置（海上の代表点）。表示は英語・ツールチップに日本語名＋母港とする国の一覧。

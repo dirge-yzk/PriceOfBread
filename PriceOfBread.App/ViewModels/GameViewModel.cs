@@ -113,9 +113,10 @@ public partial class GameViewModel : ViewModelBase
     partial void OnPlayingChanged(bool value) => OnPropertyChanged(nameof(Paused));
 
 
-    // 地図中心UI：ラベル層と線の層。**リストごと差し替え**（要素単位のCollectionChanged千発を出さない＝ズーム/四半期の再構築が軽い）。
+    // 地図中心UI：ラベル層と線の層。線は**リストごと差し替え**（要素単位のCollectionChanged千発を出さない＝ズーム/四半期の再構築が軽い）。
+    // 文字は同じ位置の項目へ値だけ流す（SyncMapLabels・2026-12-09）＝数が大きく変わる時だけ丸ごと差し替え。
     // ★F7（作者裁定 2026-09-28）：州○（ProvinceDots）と山脈・砂漠・峠の○（BarrierDots）は廃止＝州は塗り分けと地名で表す。
-    [ObservableProperty] private List<MapLabel> _mapLabels = new();
+    [ObservableProperty] private ObservableCollection<MapLabel> _mapLabels = new();
     [ObservableProperty] private List<MapEdgeLine> _mapEdges = new();   // 03地理 手順1（§6作者裁定）：陸グラフの辺＝陸路の骨格を地図に出す（データそのものの表示＝思想⑦に反しない）
     // 州ホバー＝地図左上の固定パネルに詳細（ツールチップより長いリストを出せる・上位品目のハイライト付き）。
     [ObservableProperty] private MapHoverInfo? _mapHover;
