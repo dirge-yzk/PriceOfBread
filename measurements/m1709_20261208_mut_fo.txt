@@ -1,0 +1,6 @@
+(1709) c209fo p4_cmp.py の自己確かめの生（scripts/instruments/c209fo/p4_cmp_selfcheck.py・基準の生＝keep_1707/base_ins の小さな表 4 本）
+[armA] rc=0 P4 の読み（ident の比べ方）：腕 D:/PoB_work/c209fo_work/p4t2\armA・基準 D:/PoB_work/c209fo_work/p4t2\baseA・根 D:\PoB_work\wt_c209fo・BASE_COMMIT a12834f60・宣言 grown=facfloor2_s / まとめ：不一致 0・未了 0 / P4 当たり（宣言の外の違い 0）
+[armB] rc=0 P4 の読み（ident の比べ方）：腕 D:/PoB_work/c209fo_work/p4t2\armB・基準 D:/PoB_work/c209fo_work/p4t2\baseA・根 D:\PoB_work\wt_c209fo・BASE_COMMIT a12834f60・宣言 grown=facfloor2_s / まとめ：不一致 0・未了 0 / P4 当たり（宣言の外の違い 0）
+[armC] rc=0 P4 の読み（ident の比べ方）：腕 D:/PoB_work/c209fo_work/p4t2\armC・基準 D:/PoB_work/c209fo_work/p4t2\baseA・根 D:\PoB_work\wt_c209fo・BASE_COMMIT a12834f60・宣言 grown=facfloor2_s / まとめ：不一致 1・未了 0 / 不一致: 計器の表：宣言の無い違い 1 本 / P4 外れ
+自己確かめ 通った（A 当たり・B 当たり・C 外れ）
+突然変異の代わり：B（既知の揺れだけ）が当たり・C（本物の違い）が外れ＝薄い口が cmp_ins を通っている。旧の p4_cmp（バイト比べ）なら B も外れ＝旧は B で不一致。
