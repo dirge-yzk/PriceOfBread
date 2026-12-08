@@ -1,0 +1,71 @@
+(1714) c211f2 フルスイートの記録（split_suite.sh・SKIPINS=1・trx で赤かどうかを見る・合計を --list-tests と突き合わせる）
+
+== 1 回目（木 5787be97b・旗 StapleTwoTier 既定 1・反証の答えの後）
+# (1426) split suite 木=/d/PoB_work/wt_c211f2 HEAD=5787be97b 2026-12-08 16:23:43
+list-tests Tests(Category!=FullLength)=3468 分け: H1=38 H2=94 I1=353 I2=459 R=2524 分けの和=3468 Tests.Ui=252 和=3720 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 262 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 244 秒
+Tests I1 rc=1 失敗!   -失敗:     1、合格:   352、スキップ:     0、合計:   353、期間: 4 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 269 秒
+Tests I2 rc=1 失敗!   -失敗:    12、合格:   447、スキップ:     0、合計:   459、期間: 4 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 273 秒
+Tests R rc=1 失敗!   -失敗:     6、合格:  2517、スキップ:     1、合計:  2524、期間: 10 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 634 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 634 秒
+  失敗 PriceOfBread.Tests.TradeInstrumentTests.G4_越境の量と平均の値段の積は額と10倍以内 [5 s]
+  失敗 PriceOfBread.Tests.MerchInstrumentTests.植民地格の商人の空はcpop_sと一致する [1 s]
+  失敗 PriceOfBread.Tests.DetMathTests.G1_SimCoreはOSの数学の関数を呼ばない [686 ms]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない [23 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [674 ms]
+  失敗 PriceOfBread.Tests.MilitaryTests.交戦中も装備の上限は戦時の倍率で広がらず選んだ段の器のまま [859 ms]
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する [15 s]
+  失敗 PriceOfBread.Tests.ConservationTests.国家間移民の受入は上限以下_閉鎖は開放の2割以下 [4 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   252、スキップ:     0、合計:   252、期間: 1 m 3 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 6 m 15 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四�
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 353・合格 352・失敗 1・スキップ 0
+trx tests_I2.trx：合計 459・合格 447・失敗 12・スキップ 0
+trx tests_R.trx：合計 2524・合格 2517・失敗 6・スキップ 1
+trx ui.trx：合計 252・合格 252・失敗 0・スキップ 0
+和：合計 3720・合格 3699・失敗 19・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ConservationTests.国家間移民の受入は上限以下_閉鎖は開放の2割以下;PriceOfBread.Tests.DetMathTests.G1_SimCoreはOSの数学の関数を呼ばない;PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない;PriceOfBread.Tests.MerchInstrumentTes
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3720・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-08 16:45:35
+
+== 2 回目（木 067cfd99f・計器の 2 か所の直し 89deff386 で SimCore が変わった＝⑤′ で回し直し）
+# (1426) split suite 木=/d/PoB_work/wt_c211f2 HEAD=067cfd99f 2026-12-08 16:54:38
+list-tests Tests(Category!=FullLength)=3468 分け: H1=38 H2=94 I1=353 I2=459 R=2524 分けの和=3468 Tests.Ui=252 和=3720 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 3 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 233 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 219 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   353、スキップ:     0、合計:   353、期間: 4 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 245 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   458、スキップ:     0、合計:   459、期間: 4 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 249 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2523、スキップ:     1、合計:  2524、期間: 10 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 609 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 609 秒
+  失敗 PriceOfBread.Tests.MerchInstrumentTests.植民地格の商人の空はcpop_sと一致する [851 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   252、スキップ:     0、合計:   252、期間: 1 m 2 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 6 m 9 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0�
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 353・合格 353・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 458・失敗 1・スキップ 0
+trx tests_R.trx：合計 2524・合格 2523・失敗 0・スキップ 1
+trx ui.trx：合計 252・合格 252・失敗 0・スキップ 0
+和：合計 3720・合格 3717・失敗 1・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.MerchInstrumentTests.植民地格の商人の空はcpop_sと一致する
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3720・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-08 17:15:56
+
+== 2 回目の後（木 3b4352471＝試験だけの直し・067cfd99f から SimCore の差分 0 行）
+  MerchInstrumentTests のクラス（10 本）を旗 1 で回し直し：成功 10/10（trx D:/PoB_work/c211f2_work/m1/m1.trx）。
+  旗 0（POB_COEF=StapleTwoTier=0）：㊴ と試験のバグの直し 5 本＋窃盗の試験 6/6 緑（067cfd99f の試験・MerchInstrumentTests は 3b4352471 で 10/10 緑）。
+  ＝緑の木 3b4352471（Tests 3468＋Tests.Ui 252＝3720 のうち赤 0・スキップ 2・FullLength 7/7・savetest OK・leakhunt 保存則違反なし）。
