@@ -6,7 +6,9 @@ namespace PriceOfBread.Tests;
 /// <summary>(1704) c208mr 大衆運動の合流は、関係が続く間は年表に 1 行だけ書く（旗 <see cref="Coefficients.FactionMergeOnce"/>・tp15-N2）。
 /// 盤面は試験の中で置く（仏 1789 を 8 か月進めた世界の POP を書き換える：全ての POP が自由主義・闘争度 0.5・意識 0・不満度 0、合流の距離の内の 2 州だけ大衆の不満度を置く）。
 /// 期待値は試験が盤面から自分で数える（年表の文の〈に合流した〉を数える・結束の足しは g＝成長率×0.5 から手で足す）。旗 0 の対照（旧の規則＝毎四半期 1 行）を各試験の中に持つ。
-/// 事前登録 measurements/m1704_20261208_prereg_mr.txt の [4]・突然変異の表は同じ所。</summary>
+/// 事前登録 measurements/m1704_20261208_prereg_mr.txt の [4]・突然変異の表は同じ所。
+/// (1727) c216mg：既定の旗（FactionMergeAbsorb＝1）では吸われた塊は勢力にならない＝null の側は新しい規則の式で書き直した（m1727_20261209_prereg_mg.txt [6]）。
+/// 旗 0 の対照は旧の規則（FactionMergeOnce＝0・FactionMergeAbsorb＝0＝毎四半期 1 行）のまま。</summary>
 [Collection("Instruments")]
 public class FactionMergeOnceTests
 {
@@ -19,7 +21,7 @@ public class FactionMergeOnceTests
         var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         sim.Run(8);
         var w = sim.World; var c = w.Coef;
-        if (flag is { } f) c.FactionMergeOnce = f;
+        if (flag is { } f) { c.FactionMergeOnce = f; c.FactionMergeAbsorb = 0; }   // (1727) 旗 0 の対照＝旧の規則（吸われた側が残る）
         c.ConsciousnessSpeed = 0;
         Assert.True(w.ParliamentEnabled, "前提：Factions.Step が走る世界");
         Assert.True(c.FactionMergeRangeKm > 0, "前提：合流が休眠していない");
@@ -97,10 +99,17 @@ public class FactionMergeOnceTests
             Cells(a, b);
             for (int k = 0; k < 6; k++) Factions.Step(w, w.Coef);
             var fa = Find(w, a); var fb = Find(w, b);
-            Assert.NotNull(fa); Assert.NotNull(fb);
-            Assert.Equal(0.0, fb!.Cohesion);   // b は毎四半期吸われている（両方の旗）
+            Assert.NotNull(fa);
+            if (flag is null)
+            {
+                Assert.Null(fb);                      // (1727) b の塊は a の運動の一部（勢力にならない）
+                Assert.Equal(0, MergeLines(w));       // 同じ四半期に生まれた b は別の運動だったことが無い＝行 0（関係が続く間に 1 行以下）
+                continue;
+            }
+            Assert.NotNull(fb);
+            Assert.Equal(0.0, fb!.Cohesion);   // 旗 0：b は毎四半期吸われている
             Assert.Equal(MergeLines(w), MergeLines(w, fb, fa!));   // 合流の行は b→a だけ
-            Assert.Equal(flag is null ? 1 : 6, MergeLines(w));
+            Assert.Equal(6, MergeLines(w));
         }
     }
 
@@ -113,9 +122,11 @@ public class FactionMergeOnceTests
             var (a, b, _) = Pair(w);
             Cells(a, b);
             Factions.Step(w, c);
-            var fa = Find(w, a)!; var fb = Find(w, b)!;
+            var fa = Find(w, a)!; var fb = Find(w, b);
+            Assert.True((fb is null) == (flag is null), "(1727) 既定の旗では b は勢力にならない・旗 0 では残る");
             double g = c.FactionCohesionGrowth * (0.5 + 0.0);   // 意識 0
             double gain = c.FactionMergeCohesionGain.Value;
+            double expectAdd = flag is null ? 0.0 : gain * g;   // (1727) 既定の旗：吸われた塊は勢力でない＝移しは無い
             for (int k = 0; k < 3; k++)
             {
                 double before = fa.Cohesion;
@@ -124,8 +135,8 @@ public class FactionMergeOnceTests
                 double grown = before + g * (1.0 - before);
                 Assert.True(grown + gain * g < 1.0, "前提：1 の上限に当たらない");
                 double add = fa.Cohesion - grown;
-                Assert.InRange(add, gain * g - 1e-12, gain * g + 1e-12);   // 移したのは b がこの四半期に育った g の gain 倍だけ（湧かない）
-                Assert.Equal(0.0, fb.Cohesion);
+                Assert.InRange(add, expectAdd - 1e-12, expectAdd + 1e-12);   // 移したのは b がこの四半期に育った g の gain 倍だけ（湧かない）
+                if (fb is not null) Assert.Equal(0.0, fb.Cohesion);
             }
         }
     }
@@ -145,7 +156,7 @@ public class FactionMergeOnceTests
             if (kind == "対照")
             {
                 Assert.Equal(1, MergeLines(w, small, big));
-                Assert.Equal(0.0, small.Cohesion);
+                Assert.DoesNotContain(small, w.Factions);   // (1727) 既定の旗：吸われた側は外す（旧の規則は結束 0 で残した）
             }
             else
             {
@@ -165,18 +176,24 @@ public class FactionMergeOnceTests
             var (_, sb) = Cells(a, b);
             for (int k = 0; k < 3; k++) Factions.Step(w, w.Coef);
             var fb = Find(w, b);
-            Assert.NotNull(fb);
+            Assert.True((fb is null) == (flag is null), "(1727) 既定の旗では b は勢力にならない");
             SetCell(b, 0.0);
             Factions.Step(w, w.Coef);
             Assert.Null(Find(w, b));   // 見えず結束 0 のまま忘れられた（関係が切れた）
             SetCell(b, sb);
             Factions.Step(w, w.Coef);
             var fb2 = Find(w, b);
+            if (flag is null)
+            {
+                Assert.Null(fb2);                     // (1727) また現れても a の運動の一部＝作り直さない
+                Assert.Equal(0, MergeLines(w));
+                continue;
+            }
             Assert.NotNull(fb2);
             Assert.NotSame(fb, fb2);
             Assert.Equal(0.0, fb2!.Cohesion);
             Assert.Equal(MergeLines(w), MergeLines(w, fb2, Find(w, a)!));   // 合流の行は b→a だけ（作り直された b は旧の b と同じ名）
-            Assert.Equal(flag is null ? 2 : 4, MergeLines(w));
+            Assert.Equal(4, MergeLines(w));
         }
     }
 
@@ -189,15 +206,22 @@ public class FactionMergeOnceTests
             var (a, b, _) = Pair(w);
             Cells(a, b);
             for (int k = 0; k < 2; k++) Factions.Step(w, w.Coef);
-            var fa = Find(w, a)!; var fb = Find(w, b)!;
+            var fa = Find(w, a)!; var fb = Find(w, b);
             double popA = RegionPop(a);
             SetCell(a, 0.012 * popA); SetCell(b, 0.024 * popA);   // b の組が a の 2 倍（どちらも州の人口の 1% 以上）
             for (int k = 0; k < 2; k++) Factions.Step(w, w.Coef);
+            if (flag is null)
+            {
+                Assert.Same(fa, Find(w, a)); Assert.Null(Find(w, b));   // (1727) 吸われた塊は大きくなっても勢力にならない＝関係は入れ替わらない
+                Assert.True(fa.Cohesion > 0);
+                Assert.Equal(0, MergeLines(w));
+                continue;
+            }
             Assert.Same(fa, Find(w, a)); Assert.Same(fb, Find(w, b));
             Assert.Equal(0.0, fa.Cohesion);
-            Assert.True(fb.Cohesion > 0);
-            Assert.Equal(flag is null ? 1 : 2, MergeLines(w, fa, fb));   // a→b（入れ替わった関係）
-            Assert.Equal(flag is null ? 2 : 4, MergeLines(w));
+            Assert.True(fb!.Cohesion > 0);
+            Assert.Equal(2, MergeLines(w, fa, fb));   // a→b（入れ替わった関係）
+            Assert.Equal(4, MergeLines(w));
         }
     }
 
@@ -212,13 +236,13 @@ public class FactionMergeOnceTests
             Factions.Step(w, w.Coef);
             var z1 = new HashSet<FactionState>();
             var m1 = Instruments.Facfloor2MergeCount(w, null, z1);
-            Assert.Equal((1, 1, 1), m1);
-            Assert.Same(Find(w, b), z1.Single());
+            Assert.Equal(flag is null ? (0, 0, 0) : (1, 1, 1), m1);   // (1727) 既定の旗：吸われた塊は勢力にならない＝結束 0 の勢力も行も無い
+            if (flag is not null) Assert.Same(Find(w, b), z1.Single());
             w.PendingLog.Clear();   // 日の末に流される（計器はその四半期の行だけを読む）
             Factions.Step(w, w.Coef);
             var z2 = new HashSet<FactionState>();
             var m2 = Instruments.Facfloor2MergeCount(w, z1, z2);
-            Assert.Equal((1, 0, flag is null ? 0 : 1), m2);
+            Assert.Equal(flag is null ? (0, 0, 0) : (1, 0, 1), m2);   // 旗 0：前の 0 の控えにある b は新しい規則の行に数えない（Fresh 0）・実際の行は 1
         }
     }
 

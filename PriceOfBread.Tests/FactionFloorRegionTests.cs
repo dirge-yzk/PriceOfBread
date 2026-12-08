@@ -206,8 +206,10 @@ public class FactionFloorRegionTests
             double n = w.TotalPopulation, sa = 0.02 * RegionPop(a), sb = 0.02 * n;
             Assert.True(sa < 0.01 * n, "前提：州 a の組は国の 1% 未満");
             SetCell(a, sa); SetCell(b, sb);
+            w.Coef.FactionMergeRangeKm = 0;   // (1727) c216mg 盤面の前提：2 州の組を別の勢力として数える（合流の距離の内なら既定の旗で一方が他方の運動の一部になる）
             Factions.Step(w, w.Coef);
             var x = Instruments.Facfloor2Count(w);
+            Assert.Equal(0, x.FacAbsorbed);   // 対照：合流が休眠＝吸われた塊は無い
             double na = Mass(a).Sum(p => p.Size), nb = Mass(b).Sum(p => p.Size);
             Assert.Equal(sa + sb, x.TargetK, (sa + sb) * 1e-9);              // 声 0・意識 0＝対象の層の重みは参加そのもの
             Assert.Equal(sb, x.TargetAboveNK, sb * 1e-9);                    // φN を越えるのは州 b の組だけ

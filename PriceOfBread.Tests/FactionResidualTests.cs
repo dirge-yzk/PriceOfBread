@@ -53,7 +53,7 @@ public class FactionResidualTests
             var (w, ra, rb, ideo) = MergeBoard();
             var (big, small) = Place(w, ra, rb, ideo, blocSmall: 2);
             Factions.Step(w, w.Coef);
-            Assert.Equal(0.0, small.Cohesion);
+            Assert.DoesNotContain(small, w.Factions);   // (1727) c216mg 既定の旗 FactionMergeAbsorb＝1：吸われた側は外す（旧の規則は結束 0 で残した）
             Assert.True(big.Cohesion > 0);
             Assert.Equal(1, w.PendingLog.Count(l => l.Contains($"{Factions.DisplayName(small)}が{Factions.DisplayName(big)}に合流した")));   // 置いた 2 つの合流だけを数える（観測から立った運動どうしの合流は別の行）
         }
