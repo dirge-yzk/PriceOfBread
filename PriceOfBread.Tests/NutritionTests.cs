@@ -31,7 +31,7 @@ public class NutritionTests
         {
             var sim = new Simulation(NationConfig.France().ToScenario(41), new NullAgent());
             double fs = sim.World.Coef.FactorySlots; sim.World.Coef.FactorySlots = 0; sim.Run(20); sim.World.Coef.FactorySlots = fs;   // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝盤面を作る四半期を旧の割り当て（旗 0）で回し、旗を戻す（旗 1 では助走なしの置きで最初の月の頭数が席に凍り、GDP と食が細る＝この試験の前提が崩れる）（試す 1 か月は旗 1＝その月の頭で置く）
-            sim.World.Coef.FoodIncludesAnimalProtein = gate;
+            sim.World.Coef.FoodIncludesAnimalProtein = gate; sim.World.Coef.StapleTwoTier = 0;   // (1714) c211f2：動物性の道は旗 0 の道だけが読む（旗 1 は読まない＝StapleTwoTierTests.T6）＝旗 0 の道が残る間は試験の中で旗 0 を置く
             var r = sim.World.Region;
             if (meatSpike) r.Markets[meat].Price *= 5.0;   // 肉だけ高騰（パンの価格は不変）
             EconomyStep.Run(r, sim.World.Coef);
