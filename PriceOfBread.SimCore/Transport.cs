@@ -113,7 +113,7 @@ public static class Transport
         }
     }
 
-    /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（Simulation.SolveOpeningStockCredit）が読む。
+    /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（旗 OpeningTransportAtWarmupEnd 1＝Simulation.SolveOpeningTransport・0＝Simulation.SolveOpeningStockCredit）が読む。
     /// Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈目標−cap'〉×建てる速さ（買い切れる時）→ cap'＋r×(T−cap')。これが cap に等しい値＝r×T÷(1−(1−r)(1−d))（r 0.15・d 0.02 で 0.898×T）。
     /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝r を 0 とした同じ式＝0。分母 0（r＝d＝0）は全ての値が不動点＝今の値を返す。</summary>
     internal static double ShipFixedPoint(World w, Coefficients c)
@@ -152,7 +152,7 @@ public static class Transport
         else
         {
             perGood = ShipWantPerRegion(w, c, target, w.ShipCapacity);   // (1725) 開幕の解き（保ちの買い）と同じ純関数
-            if (!(perGood > 0)) return (0, 0);
+            if (perGood == 0) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 1e-9 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
         }
         foreach (var r in w.Regions)
         {
