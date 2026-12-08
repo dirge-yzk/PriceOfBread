@@ -14,6 +14,12 @@ public class MerchInstrumentTests
     private static MultiNationSim Two(ulong seed)
         => new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: seed) { DiplomacyFrozen = true };
 
+    /// <summary>(1723) 小商いの入口（空の商人へも入る社会移動の道）の率を 0 にする盤面の凍結（両国の係数）。</summary>
+    private static void FreezePetty(MultiNationSim sim)
+    {
+        foreach (var n in sim.Nations) n.World.Coef.PettyEntryRatePerQuarter = new RatePerQuarter(0);
+    }
+
     /// <summary>錠の 4 通りを作る州：先頭から全ての POP を頭数 10・貯蓄 100 にし、労働者（MeritFromIndex）と商人・職人だけ上書きする。</summary>
     private static Region Craft(MultiNationSim sim, double merchantSize, double workerSav, double artisanSize = 7)
     {
@@ -82,11 +88,12 @@ public class MerchInstrumentTests
     }
 
     /// <summary>英仏を n 四半期回し、出力のフォルダを返す。</summary>
-    private static string Run(ulong seed, int quarters)
+    private static string Run(ulong seed, int quarters, Action<MultiNationSim>? board = null)
     {
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_merch_" + Guid.NewGuid().ToString("N"));
         Instruments.Configure(dir, "*");
         var sim = Two(seed);
+        board?.Invoke(sim);
         try { for (int q = 0; q < quarters; q++) { sim.StepQuarter(); Instruments.Quarter(sim, seed, q); } }
         finally { Instruments.Close(sim); Instruments.Configure(null, null); }
         return dir;
@@ -118,9 +125,9 @@ public class MerchInstrumentTests
     [Fact]
     public void 植民地格の商人の空はcpop_sと一致する()
     {
-        string dir = Run(1791UL, 6);   // (1718) c213fb ㊴ 種の選び直し 1790→1791：旗 StapleTwoTierStock＝1 の種 1790 でずれ 2（同じ型＝社会移動の前と四半期の末の取りの差）。種 1789〜1800 のうち旗 0 と旗 1 の両方でずれ 0 は 1791〜1795・1797〜1800（突き合わせ 198 行・本国格 78 行）＝最も若い 1791（measurements/m1718_20261208/probe_seeds.txt）。旧の注：(1714) c211f2 ㊴ 種の選び直し 1789→1790：merch_s は社会移動（Meritocracy.Step）の前・cpop_s は四半期の末に取る＝旗 StapleTwoTier＝1 の種 1789 で仏の南部サン=ドマングの商人が社会移動で 0→0.029 になった 1 行がずれた。種 1790〜1796 は旗 0・旗 1 ともずれ 0（事前登録 m1714 の追記 5）
-        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "merch_s1791.tsv"), Instruments.MerchHeaderText);
-        var cp = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "cpop_s1791.tsv"), null);
+        string dir = Run(1790UL, 6, FreezePetty);   // (1723) c214fb ㊴ の直し：(1718) の種の選び直し 1790→1791 は盤面の探し（旗 1 の結果を見た後に 12 種から通る種を選んだ型）なので戻し、ずれの根（merch_s は社会移動の前・cpop_s は四半期の末に取る＝その間の小商いの入口〔Meritocracy の PettyEntry・空の商人へも入る道〕で空が埋まる）を盤面で止めた（入口の率 0＝盤面の凍結・法の経路の試験の合流を切るのと同じ型）。種は main の 1790。旧の注：(1714) c211f2 ㊴ 種の選び直し 1789→1790（仏の南部サン=ドマングの商人が社会移動で 0→0.029 になった 1 行がずれた）
+        var rows = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "merch_s1790.tsv"), Instruments.MerchHeaderText);
+        var cp = SubstInstrumentTests.Rows(System.IO.Path.Combine(dir, "cpop_s1790.tsv"), null);
         var cpMerchant = new Dictionary<(string, string, string), bool>();
         foreach (var r in cp) if (r["className"] == "商人") cpMerchant[(r["quarter"], r["nation"], r["region"])] = SubstInstrumentTests.D(r, "popK") <= 1e-9;
         int matched = 0, diff = 0, nonColonialWithCpop = 0, coreRows = 0;
