@@ -16,12 +16,12 @@ public static partial class Instruments
     internal sealed class F2Acc
     {
         public double AllPopK, MarketNeed, Lam0, LamMid, Lam1, BelowMin, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
-        public readonly double[] Got2Good = new double[5];
+        public readonly double[] Got2Good = new double[F2Staples.Length];
         public Region? HeadRegion;
         public readonly System.Collections.Generic.List<bool> AboveMin = new();
     }
     /// <summary>州ごとの前の月の主食 5 財の値と最安の財（計器だけの写し・セーブに載らない）。</summary>
-    sealed class F2Prev { public bool Has; public int Cheapest = -1; public readonly double[] Px = new double[5]; }
+    sealed class F2Prev { public bool Has; public int Cheapest = -1; public readonly double[] Px = new double[F2Staples.Length]; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, F2Prev> F2Prevs = new();
     sealed class F2Sink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, F2Acc> F2Accs = new();
@@ -51,7 +51,7 @@ public static partial class Instruments
             if (g >= r.Markets.Length) continue;
             var m = r.Markets[g];
             if (m.Stock + m.LastProduced > 0 && m.Price < cheapPx) { cheapPx = m.Price; cheap = k; }
-            if (pv.Has && pv.Px[k] > 0 && m.Price > 0) { double d = System.Math.Abs(System.Math.Log(m.Price / pv.Px[k])); if (k < 2) a.DlnPref2 += d; else a.DlnCheap3 += d; }
+            if (pv.Has && pv.Px[k] > 0 && m.Price > 0) { double d = System.Math.Abs(DetMath.Log(m.Price / pv.Px[k])); if (k < 2) a.DlnPref2 += d; else a.DlnCheap3 += d; }
             pv.Px[k] = m.Price;
         }
         if (pv.Has) { a.RegionMonths += 1; if (cheap != pv.Cheapest) a.CheapSwitches += 1; }
@@ -116,7 +116,7 @@ public static partial class Instruments
             sb.Append(I(yearLabel)).Append('\t').Append(I(q)).Append('\t').Append(NameOf(w))
               .Append('\t').Append(FR(a.AllPopK)).Append('\t').Append(FR(a.MarketNeed)).Append('\t').Append(FR(a.Lam0)).Append('\t').Append(FR(a.LamMid)).Append('\t').Append(FR(a.Lam1))
               .Append('\t').Append(FR(a.BelowMin)).Append('\t').Append(FR(a.PopBought)).Append('\t').Append(FR(a.PopBought - a.Got2)).Append('\t').Append(FR(a.Got2));
-            for (int k = 0; k < 5; k++) sb.Append('\t').Append(FR(a.Got2Good[k]));
+            for (int k = 0; k < a.Got2Good.Length; k++) sb.Append('\t').Append(FR(a.Got2Good[k]));
             sb.Append('\t').Append(FR(a.Unmet)).Append('\t').Append(FR(a.UnmetAboveMin)).Append('\t').Append(FR(a.RegionMonths)).Append('\t').Append(FR(a.CheapSwitches))
               .Append('\t').Append(FR(a.DlnPref2)).Append('\t').Append(FR(a.DlnCheap3));
             sk.W.WriteLine(sb.ToString());
