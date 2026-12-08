@@ -1,0 +1,20 @@
+=== mu1 (a.ImpQ[bi * a.Gc + good] += qty; -> a.ImpQ[bi * a.Gc + good] += value;)
+  失敗 PriceOfBread.Tests.TradeInstrumentTests.G4_越境の単価は単位を取り違えていない [15 s]
+   量×平均の値段÷額の中央値 13.67491688547224
+ G4 記録：行 207・量×平均の値段÷額の中央値 13.67・10 倍以内の割合 0.406（門にしない）
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 15 s - PriceOfBread.Tests.dll (net10.0)
+=== mu1b (a.ExpQ[si * a.Gc + good] += qty; -> a.ExpQ[si * a.Gc + good] += value;)
+  失敗 PriceOfBread.Tests.TradeInstrumentTests.G4_越境の単価は単位を取り違えていない [12 s]
+   量の保存 (1784, 石炭)：期待 7.924331742・実際 30.02215906
+ G4 記録：行 207・量×平均の値段÷額の中央値 3.523・10 倍以内の割合 0.589（門にしない）
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+=== mu2 (a.ImpV[bi * a.Gc + good] += value + freight; -> a.ImpV[bi * a.Gc + good] += value;)
+  失敗 PriceOfBread.Tests.TradeInstrumentTests.G4_越境の単価は単位を取り違えていない [12 s]
+   運賃の分だけ CIF が FOB を上回る（CIF 6443.37221379421・FOB 6443.372213450088）
+ G4 記録：行 207・量×平均の値段÷額の中央値 5.088・10 倍以内の割合 0.565（門にしない）
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
+=== mu3 (F(price / n * w.FxRate) -> F(price / n))
+  失敗 PriceOfBread.Tests.TradeInstrumentTests.G4_越境の単価は単位を取り違えていない [12 s]
+   平均の値段の国の和 麻：期待 1.2048142756882037・実際 1.3744609262
+ G4 記録：行 207・量×平均の値段÷額の中央値 3.904・10 倍以内の割合 0.589（門にしない）
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 12 s - PriceOfBread.Tests.dll (net10.0)
