@@ -1,0 +1,2 @@
+(1717) M の読み手で wars（lk_gate_r.py）と warcount（c202uw/warcount.py）が rc=1 で落ちた：腕の種 1 は戦争の行が 0 で、出来事の時だけ書く表（wars・wexit・casualty・invade・peaceva・rulepeace・warpolity・equipden・imp）が種 1 に無い（腕の生 1460 本＝基準 1466 本から種 1 の 9 表を引き imp の差を足した数）。基準の種 1 は戦争の行 18。
+回し直し：腕の生を D:/PoB_work/m1717_work/insfix へハードリンクで写し、wars_s1.tsv・wexit_s1.tsv を種 2 の見出しの 1 行だけで置いて（＝種 1 の戦争の行 0）、同じ 2 本を同じ引数で回した（wars.txt・warcount.txt はその出力）。台本の字は変えていない。
