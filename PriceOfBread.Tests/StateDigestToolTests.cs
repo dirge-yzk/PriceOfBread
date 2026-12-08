@@ -76,7 +76,9 @@ public class StateDigestToolTests
         Assert.NotNull(diff);
         Assert.True(diff!.Value.Q <= 1 && diff.Value.Group.StartsWith("sim"), $"{diff}");
         // (1399) 係数の欄を外しても、シミュの状態（係数ではない群）のずれが四半期 1 以内に拾える（係数の群だけで緑にならない）。SupplySlope は既定の道で読まれず 1e-8 も 0.9 も状態へ届かない（係数の群だけが分かれる）＝状態へ届く MigrationDistanceScale（1 四半期で非係数の 62 群が分かれる）で見る
-        var big = new Coefficients { MigrationDistanceScale = 3000.0 };
+        //   (1712) c210os ㊴：旗 OpeningStockCreditSolved 1 では四半期 1 の越境の移民の需要が 0＝距離だけの揺らしは四半期 1 に届かない（軌道に依る前提）＝同じ越境の口の閾値も下げて四半期 1 に需要が立つ盤面を置く
+        var big = new Coefficients { MigrationDistanceScale = 3000.0, CrossBorderOppGapThreshold = 0.25 };
+        Assert.True(baseRun.Count >= 2, $"対照：比べた四半期 {baseRun.Count} が 2 未満");
         var state = FirstDiff(baseRun, Run(1789, 1, 4, big).ToList(), skipCoef: true);
         Assert.NotNull(state);
         Assert.True(state!.Value.Q <= 1 && !state.Value.Group.Contains("_coef"), $"シミュの状態のずれを拾えない：{state}");
