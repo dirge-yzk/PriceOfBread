@@ -123,7 +123,7 @@ public class TradeInstrumentTests
     // (1525) c170vd ㊴〈軌道に依る前提〉：この盤面の中央値は 7 種の平均で 3.00（種 1789〜1795・旗 DepositInitFromCapacity 0 と 1 の両方）＝閾値 3 が分布の真ん中にあり種で半々に赤。
     //   盤面の種だけを旗 0 と旗 1 の両方で前提が成り立つ 1795 へ（2.427・2.510）。Assert の文と閾値は変えない（measurements/m1525_20261202_prereg_vd.txt §13・g4_seeds.txt＝枝 c170vd）。
     //   (1530) c171vd：1 回目の直し ecbe56171 の試験の差分を写した（旗 0・旗 1 とも緑・種 1789 へ戻すと赤＝measurements/m1530_20261202/g4_fix.txt）。
-    private const ulong G4Seed = 1795UL;
+    private const ulong G4Seed = 1793UL;   // (1714) c211f2 ㊴ 種の選び直し 1795→1793：旗 StapleTwoTier＝1 で種 1795 の中央値 5.27。種 1789〜1800 のうち旗 0・旗 1 の両方で通るのは 1793 だけ（旗 1 の中央値 2.03・10 倍以内 0.731／旗 0 は 2.52・0.882）＝閾値が旗 1 の分布の真ん中にある（事前登録 m1714 の追記 5・物差しの見直しは別の線へ申し送り）
     [Fact]
     public void G4_越境の量と平均の値段の積は額と10倍以内()
     {

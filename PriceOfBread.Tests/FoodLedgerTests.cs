@@ -23,6 +23,7 @@ public class FoodLedgerTests
         try
         {
             var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
+            w.Coef.StapleTwoTier = 0;   // (1714) c211f2：この番人は旗 0 の道（交差の弾力・0.4〜1.4・繰り入れ）の手の算術＝旗 0 の道が残る間（焼き込みまで）試験の中で旗 0 を置く。旗 1 の働きは StapleTwoTierTests
             coef(w.Coef);
             var r = w.Region;
             r.ArableLand = 1e9; r.HarvestFactor = harvest; r.WeatherBandFactor = 1.0;

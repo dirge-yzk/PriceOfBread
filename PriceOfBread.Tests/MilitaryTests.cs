@@ -2015,7 +2015,7 @@ public class MilitaryTests
 
     /// <summary>★(163) 合流（(162) の反証役の指摘 vb#1＝戦時の装備の追随を差し戻した）：交戦中の月の予算で、装備の上限（給与の後に残る器＝MilitaryBudgetCeiling）は
     /// 戦時の倍率（Simulation の戦時の倍率）で広がらない＝軍事費の器は選んだ段だけが決める（作者裁定 R2 2026-09-12「戦時経済は総動員とセット」・2026-09-19 の裁定2「選んだ軍事費を黙って上げない」）。
-    /// 盤面＝仏英（開幕の1四半期の後に仏英を交戦へ）で1か月を進め、月の決算（翌月の予算）の直前に戦時の倍率だけを替えた双子（器を大きく＝装備の上限は正）。兵士の給与の請求も同じ（前提）。
+    /// 盤面＝仏普（開幕の1四半期の後に仏普を交戦へ・(1714) で英→普）で1か月を進め、月の決算（翌月の予算）の直前に戦時の倍率だけを替えた双子（器を大きく＝装備の上限は正）。兵士の給与の請求も同じ（前提）。
     /// 上限は国家の支払い率 r を掛ける前（請求）で比べる（装備の必要額は戦時の倍率で違う＝r が双子で違う）。
     /// ⚠突然変異「装備の上限を 1＋0.35×(戦時の倍率−1) 倍（(162) の形）」で赤＝戻す回はこの番人を作者の裁定と一緒に書き直す。</summary>
     [Fact]
@@ -2023,7 +2023,7 @@ public class MilitaryTests
     {
         (double ceil, double pay, double warMult) Twin(double kappa)
         {
-            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain()], seed: 1793);   // ★(1510) c167tf ㊴ 種の選び直し 1789→1793：前提〈交戦の接触がある〉は上陸の判定（種と軌道に依る）で揺れる＝種 1793 は旗 TargetStockByDemand 0 と 1 の両方で成り立つ（事前登録 m1510 §16）
+            var sim = new MultiNationSim([NationConfig.France(), NationConfig.Prussia()], seed: 1793);   // (1714) c211f2 ㊴ 盤面の相手の選び直し 英→普：旗 StapleTwoTier＝1 で英の艦が強まり（1 四半期目の艦のゲージ 0.052→0.201）仏の制海権が 0.46＜上陸の下限 0.65 になって種 1789〜1798 の全てで仏英の接触が 0（戦時の倍率 1）＝陸続きの普へ（旗 0・旗 1 とも倍率 4.9〜5.4）。規則の検査は同じ（事前登録 m1714 の追記 5）。旧の注：★(1510) c167tf ㊴ 種の選び直し 1789→1793：前提〈交戦の接触がある〉は上陸の判定（種と軌道に依る）で揺れる＝種 1793 は旗 TargetStockByDemand 0 と 1 の両方で成り立つ（事前登録 m1510 §16）
             sim.StepQuarter();
             var w = sim.Nations[0].World; var c = w.Coef;
             sim.Diplomacy.Wars.Add(new War { A = w.SelfPower!, B = sim.Nations[1].World.SelfPower! });

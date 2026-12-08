@@ -2543,7 +2543,10 @@ public class InstrumentsTests
             foreach (var r in rr)
             {
                 double pool = Col(rh, r, "theftPoolPerMonth"), rec = Col(rh, r, "theftRecipientsEarnedPerMonth"), earned = Col(rh, r, "earnedPerMonth");
-                Assert.True(pool >= 0 && rec >= 0 && earned >= 0, "負の量");
+                Assert.True(pool >= 0 && earned >= 0, "負の量");
+                // (1714) c211f2：受け手の所得の和は符号を縛らない（有限だけ）。POP の所得は赤字の持ち主で負になりうる（EconomyStep.PayOwnerRent の〈赤字も〉・Crime.cs は Math.Max(0, 所得) で読む）＝
+                //   旗 StapleTwoTier＝1 で植民地の農民の家内工業が赤字になり、不満の POP（受け手）の所得の和が負になった（事前登録 m1714 の追記 3・★(1247) の改めの②）。
+                Assert.True(double.IsFinite(rec), $"受け手の所得が有限でない {rec}");
                 if (pool == 0) Assert.Equal(0.0, rec);
             }
             Assert.Contains(rr, r => Col(rh, r, "theftPoolPerMonth") > 0 && Col(rh, r, "theftRecipientsEarnedPerMonth") > 0);   // 受け手の所得が写っている

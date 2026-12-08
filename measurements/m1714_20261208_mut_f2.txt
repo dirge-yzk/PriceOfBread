@@ -1,0 +1,32 @@
+(1714) c211f2 突然変異の表（使い捨ての木 D:/PoB_work/c211f2_work/mut＝89e7004c3〔旗の既定 1〕・名指した試験 25 本だけ・赤と緑は trx で読む・台本 scripts/instruments/c211f2/mut_f2.py）
+書いたモデル：Claude Opus 5.5。生（trx）は D:/PoB_work/c211f2_work/mut_trx/<変異>/（合流の判断まで残す）。
+絞り：StapleTwoTierTests 8・FoodLedgerTests 11・NutritionTests 3・EconomyTests の 階層3分割 と 備蓄_ の 2・SmallFixes471Tests の 月初の床 1＝25 本。
+
+| 変異 | 中身 | 予言（事前登録） | 赤（実測） |
+| none | 変異なし | （赤なし） | 0/25： |
+| mu1 | 2 回目を外す（頭が 0 を返す＝f2N 0） | T1・T2・T3・T7 | 8/25：EconomyTests.備蓄・T1・T2・T3・T4a・T4b・T5・T7 |
+| mu2 | λ＝1 に固定 | T2・T3・T7 | 3/25：T2・T3・T7 |
+| mu3 | p_min の代わりに好む食の値（C_min＝C_pref） | T2・T3・T7 | 3/25：T2・T3・T7 |
+| mu4 | 留め置きを 1 回目の後にも掛ける | T1 | 2/25：EconomyTests.備蓄・T1 |
+| mu5 | 2 回目の欲しい量を LastDemand に足さない | T4（T4b） | 1/25：T4b |
+| mu6a | 旗の読みを外す（常に新の道） | FoodLedgerTests の旗 0 を置いた 8 本・ギッフェン・動物性の盤面・T6 の対照 | 11/25：EconomyTests.階層3分割・FoodLedgerTests.T2・FoodLedgerTests.T2b・FoodLedgerTests.T3・FoodLedgerTests.T5・FoodLedgerTests.不変条件・NutritionTests.ギッフェンの創発・T1・T2・T3・T6 |
+| mu6b | 旗の読みを外す（常に旧の道） | T1・T2・T3・T7 | 8/25：T1・T2・T3・T4a・T4b・T5・T6・T7 |
+
+読み（記録）：
+- 予言した赤は μ1〜μ5・μ6b の全てで赤。μ6a は予言の 8＋3 のうち FoodLedgerTests の T1（全て満たされる盤面）・T4（凶作と豊作の向き）・計器（計器を点けない時の書かない）の 3 本が緑＝旧と新で同じ値になる盤面（予言の外れ・門ではない旧の道の番人）。他の予言（T2・T2b・T3・T5・不変条件・ギッフェン・動物性の盤面・T6 の対照）は赤。
+- 予言の外の赤：μ1 で EconomyTests.備蓄（2 回目が無いと留め置きも掛からない＝パン代が日用品へ流れる）・T4a（got2 0）・T4b（LastDemand の差 0）・T5（旗 1 の揺れが後半で減らない）／μ4 で EconomyTests.備蓄（留め置きが 1 回目と 2 回目で 2 度掛かる）／μ6a で T1〜T3（旗 0 の対照の Assert が新の道で外れる）／μ6b で T4a・T4b・T5・T6。
+- 変異なしは 25/25 緑（旗の既定 1 の木）。
+
+[その 2・追記 3 の計器の列と書き換えた窃盗の計器の試験（使い捨ての木 D:/PoB_work/c211f2_work/mut2＝git archive 5787be97b・台本 scripts/instruments/c211f2/mut_f2b.py・生 D:/PoB_work/c211f2_work/mut2_trx/）]
+| 変異 | 中身 | 予言した赤 | 結果 |
+| none | 変異なし | 無し | 3/3 緑（書き換えた窃盗の試験は旗 1 の木で緑） |
+| muF1 | 予算≧安い食の費用の不足を積まない（unmetAboveMinQty） | T8 | T8 だけ赤 |
+| muF2 | 州×月を数えない（regionMonthN） | T4a | T4a だけ赤 |
+| muT1 | 窃盗の受け手の所得の和を NaN にする（Instruments.Theft） | 窃盗の試験（有限の Assert） | 窃盗の試験だけ赤〔受け手の所得が有限でない NaN〕 |
+| muT2 | 書き換えを外す（元の〈負の量〉の Assert へ戻す） | 窃盗の試験 | 窃盗の試験だけ赤〔負の量〕 |
+生の行（mut2_results.txt）：
+  none	total 3	failed 0	
+  muF1	total 3	failed 1	T8_記録_最も安い財の在庫が2回目の不足の半分しか無い時の予算が安い食の費用以〔計器の不足の列が合わない：予算≧安い食の費用の分 0・不足の全体 12.41889677170319〕
+  muF2	total 3	failed 1	T4a_保存_パンの在庫0の首都で1四半期回しても貨幣と財の収支が閉じ在庫は負に〔計器 f2_s の追記 3 の列（州×月 0・入れ替わり 7・値の差 8.7440503971394〕
+  muT1	total 3	failed 1	州ごとの窃盗の列は貯蓄の書き手の台帳の窃盗の受け取りと国ごとに合う〔受け手の所得が有限でない NaN〕
+  muT2	total 3	failed 1	州ごとの窃盗の列は貯蓄の書き手の台帳の窃盗の受け取りと国ごとに合う〔負の量〕

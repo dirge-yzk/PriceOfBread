@@ -1,0 +1,129 @@
+namespace PriceOfBread.SimCore;
+
+// (1714) c211f2 食の 2 段の段 1 の計器 f2_s（国×四半期の 1 行）。事前登録 measurements/m1714_20261208_prereg_f2.txt。
+//   力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（累計は計器の ConditionalWeakTable）。Instruments.On の時だけ呼ばれる。助走の月は数えない。
+//   旧と新を同じ盤面で両方数える：λ の分布と市場の必要は、主食の塊の頭で計器が自分の式（値は m.Price・籠は BaseNeed×人数×(1−自給率×収穫×天候)・
+//   在庫は Stock＋前の月の産出）で解く＝エンジンの関数（StapleTwoTierHead・BuyerWedge）を呼ばない＝旗 0 でも同じ値が出る（旗 0 の〈もし 2 段なら〉の λ）。
+//   popBoughtQty は主食 5 財の PopBought（階級の買った量の純記帳）の和を計器が自分で読む。got2 は 2 回目に移した直後の量（エンジンの作業欄）＝旗 0 は 0。
+public static partial class Instruments
+{
+    internal const string F2HeaderText = "year\tq\tnation\tallPopK\tmarketNeedQty\tlam0PopK\tlamMidPopK\tlam1PopK\tbelowMinPopK\tpopBoughtQty\tgot1Qty\tgot2Qty"
+        + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty"
+        + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize";   // (1714) 追記 3：反証の中 1・中 2 の記録の列
+
+    static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
+
+    internal sealed class F2Acc
+    {
+        public double AllPopK, MarketNeed, Lam0, LamMid, Lam1, BelowMin, PopBought, Got2, Unmet, UnmetAboveMin, RegionMonths, CheapSwitches, DlnPref2, DlnCheap3;
+        public readonly double[] Got2Good = new double[F2Staples.Length];
+        public Region? HeadRegion;
+        public readonly System.Collections.Generic.List<bool> AboveMin = new();
+    }
+    /// <summary>州ごとの前の月の主食 5 財の値と最安の財（計器だけの写し・セーブに載らない）。</summary>
+    sealed class F2Prev { public bool Has; public int Cheapest = -1; public readonly double[] Px = new double[F2Staples.Length]; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, F2Prev> F2Prevs = new();
+    sealed class F2Sink { public System.IO.StreamWriter? W; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, F2Acc> F2Accs = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, F2Sink> F2Sinks = new();
+
+    /// <summary>試験用：貯めた値の写し（無ければ null）。</summary>
+    internal static F2Acc? F2Of(World w) => F2Accs.TryGetValue(w, out var a) ? a : null;
+
+    /// <summary>主食の塊の頭（EconomyStep.Run・主食を 1 つも買う前）：計器が自分の式で POP ごとの λ を解き、分布を人口で貯める。</summary>
+    internal static void F2Head(World w, Region r)
+    {
+        if (!Tg.F2 || w.WarmupFrozen) return;
+        var a = F2Accs.GetValue(w, _ => new F2Acc());
+        double pMin = double.PositiveInfinity;
+        foreach (var g in r.Goods)
+        {
+            if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
+            var m = r.Markets[g.Id];
+            if (m.Stock + m.LastProduced > 0 && m.Price < pMin) pMin = m.Price;
+        }
+        // (1714) 追記 3（反証の中 2・記録）：州×月の主食の値の対数の差の絶対値（パン・米と、野菜・ジャガイモ・トウモロコシ）と、在庫か産出のある最安の財（m.Price）の入れ替わり。
+        var pv = F2Prevs.GetValue(r, _ => new F2Prev());
+        int cheap = -1; double cheapPx = double.PositiveInfinity;
+        for (int k = 0; k < F2Staples.Length; k++)
+        {
+            int g = F2Staples[k];
+            if (g >= r.Markets.Length) continue;
+            var m = r.Markets[g];
+            if (m.Stock + m.LastProduced > 0 && m.Price < cheapPx) { cheapPx = m.Price; cheap = k; }
+            if (pv.Has && pv.Px[k] > 0 && m.Price > 0) { double d = System.Math.Abs(DetMath.Log(m.Price / pv.Px[k])); if (k < 2) a.DlnPref2 += d; else a.DlnCheap3 += d; }
+            pv.Px[k] = m.Price;
+        }
+        if (pv.Has) { a.RegionMonths += 1; if (cheap != pv.Cheapest) a.CheapSwitches += 1; }
+        pv.Cheapest = cheap; pv.Has = true;
+        a.HeadRegion = r; a.AboveMin.Clear();
+        double harvest = r.HarvestFactor * r.WeatherBandFactor;
+        foreach (var p in r.Pops)
+        {
+            double need = 0, pref = 0;
+            foreach (var g in r.Goods)
+            {
+                if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue;
+                double mn = g.BaseNeed * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare * harvest);
+                need += mn; pref += mn * r.Markets[g.Id].Price;
+            }
+            double b = p.RemainingBudget, cMin = need * pMin;
+            double lam = !(need > 0) || double.IsPositiveInfinity(pMin) || !(pref > cMin) ? 1.0 : System.Math.Clamp((b - cMin) / (pref - cMin), 0.0, 1.0);
+            a.AllPopK += p.Size; a.MarketNeed += need;
+            if (lam <= 0) a.Lam0 += p.Size; else if (lam >= 1) a.Lam1 += p.Size; else a.LamMid += p.Size;
+            if (need > 0 && b < cMin) a.BelowMin += p.Size;
+            a.AboveMin.Add(need > 0 && !double.IsPositiveInfinity(pMin) && b >= cMin);
+        }
+    }
+
+    /// <summary>消費の財のループの後：主食 5 財の階級の買った量の和（計器が自分で読む）と 2 回目に移した量（旗 0 は null＝0）を貯める。</summary>
+    internal static void F2Tail(World w, Region r, double[]? sold2)
+    {
+        if (!Tg.F2 || w.WarmupFrozen) return;
+        var a = F2Accs.GetValue(w, _ => new F2Acc());
+        for (int k = 0; k < F2Staples.Length; k++)
+        {
+            int g = F2Staples[k];
+            if (g >= r.Markets.Length) continue;
+            if (r.Markets[g].PopBought is { } pb) foreach (var v in pb) a.PopBought += v;
+            if (sold2 is not null && g < sold2.Length) { a.Got2 += sold2[g]; a.Got2Good[k] += sold2[g]; }
+        }
+        // (1714) 追記 3（反証の中 1・記録）：締めの後に残った食の不足 FoodNeed−FoodMet（Nutrition＝1 の間は量）と、そのうち頭で予算≧安い食の費用（計器の式）だった POP の分。
+        bool match = ReferenceEquals(a.HeadRegion, r) && a.AboveMin.Count == r.Pops.Count;
+        for (int i = 0; i < r.Pops.Count; i++)
+        {
+            double u = r.Pops[i].FoodNeed - r.Pops[i].FoodMet;
+            if (!(u > 0)) continue;
+            a.Unmet += u;
+            if (match && a.AboveMin[i]) a.UnmetAboveMin += u;
+        }
+        a.HeadRegion = null;
+    }
+
+    static void F2Table(MultiNationSim sim, ulong seed, int q)
+    {
+        if (!Tg.F2 || sim.Nations.Count == 0 || sim.Nations[0].World.WarmupFrozen) return;
+        var sk = F2Sinks.GetValue(sim, _ => new F2Sink());
+        if (sk.W is null) { sk.W = Open("f2", seed); sk.W.WriteLine(F2HeaderText); }
+        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        int yearLabel = sim.Nations[0].World.Year;
+        var sb = new System.Text.StringBuilder();
+        foreach (var n in sim.Nations)
+        {
+            var w = n.World;
+            var a = F2Accs.GetValue(w, _ => new F2Acc());
+            sb.Clear();
+            sb.Append(I(yearLabel)).Append('\t').Append(I(q)).Append('\t').Append(NameOf(w))
+              .Append('\t').Append(FR(a.AllPopK)).Append('\t').Append(FR(a.MarketNeed)).Append('\t').Append(FR(a.Lam0)).Append('\t').Append(FR(a.LamMid)).Append('\t').Append(FR(a.Lam1))
+              .Append('\t').Append(FR(a.BelowMin)).Append('\t').Append(FR(a.PopBought)).Append('\t').Append(FR(a.PopBought - a.Got2)).Append('\t').Append(FR(a.Got2));
+            for (int k = 0; k < a.Got2Good.Length; k++) sb.Append('\t').Append(FR(a.Got2Good[k]));
+            sb.Append('\t').Append(FR(a.Unmet)).Append('\t').Append(FR(a.UnmetAboveMin)).Append('\t').Append(FR(a.RegionMonths)).Append('\t').Append(FR(a.CheapSwitches))
+              .Append('\t').Append(FR(a.DlnPref2)).Append('\t').Append(FR(a.DlnCheap3));
+            sk.W.WriteLine(sb.ToString());
+            a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
+            a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
+        }
+    }
+
+    static void F2Close(MultiNationSim sim) { if (F2Sinks.TryGetValue(sim, out var sk)) { sk.W?.Dispose(); sk.W = null; } }
+}

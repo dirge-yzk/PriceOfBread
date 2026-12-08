@@ -408,7 +408,11 @@ public class ConservationTests
             var sim = MigrationBoard(new Coefficients { ImmigrationReceiveCapPerQuarter = new RatePerQuarter(1e-8) });   // ★(537) 武器の並行で軌道が動き、1e-7 では開放の流入（0.0013）が上限に届かず閉鎖（0.0003）の上限が開放の流入の 2 割を超えた＝両方で上限が効くよう 1e-8（線は変えていない）。★(542) 合流（反証役 wp〔bv〕低）：この試験は盤面に敏感（上限に張り付かせると〈閉鎖は開放の 2 割以下〉が係数 ImmigrationClosedFrac の検算に近づく）＝元の失敗の数（開放 0.0013・閉鎖 0.0003）を記録に残した
             var dst = sim.Nations.First(n => n.World.SelfPower?.BaseName == name).World;
             dst.ImmigrationRestriction = law;
-            capNoAbsorb = sim.Coef.ImmigrationReceiveCapPerQuarter.Value * dst.TotalPopulation * (law == ImmigrationLaw.Closed ? sim.Coef.ImmigrationClosedFrac.Value : 1.0);
+            // (1714) c211f2：上限は (1449) から州ごとの〈率×行き先の空き（Territory.ReceiveRoom）×法の率×(食×住居)^指数〉（Territory.CrossBorderRecvCap）＝人口ではない。
+            //   旧の試験は〈率×人口×法の率〉で上限を書いていて、空き＞人口の州（米の空き 26,531 対 人口 4,402）でも (食×住居)^指数 が小さい間だけ通っていた。
+            //   旗 StapleTwoTier＝1 で食の充足が上がり、露の流入 0.000321 が人口の式 0.000305 を超えた（今の上限の和 0.000359 の内）＝上限の式を今の規則の空きへ（(食×住居)^指数≦1 を外した上界）。事前登録 m1714 の追記 5。
+            capNoAbsorb = 0;
+            foreach (var r in dst.Regions) capNoAbsorb += sim.Coef.ImmigrationReceiveCapPerQuarter.Value * Territory.ReceiveRoom(r, sim.Coef) * (law == ImmigrationLaw.Closed ? sim.Coef.ImmigrationClosedFrac.Value : 1.0);
             sim.MigrateBetweenNations();
             return dst.LastImmigration;
         }
