@@ -75,6 +75,51 @@ def main():
         s2, sr = sum(g2), sum(r2)
         print("    2 回目に売れた量の割合：" + "・".join(f"{STAPLES[k]} {fmt(g2[k] / s2 if s2 > 0 else None, 3)}" for k in range(5)))
         print("    2 回目の初めの残りの在庫の割合：" + "・".join(f"{STAPLES[k]} {fmt(r2[k] / sr if sr > 0 else None, 3)}" for k in range(5)))
+    main_d(base, arm, sb, n)
+
+
+def swing(raw, seed):
+    """(1723) [D] 往復の数え（tp20 F1 の世界の写し）：f2_s の 2 回目に売れた量 got2GoodK（国×四半期×主食 5 財）が前の四半期の 8 倍以上か 1/8 以下になった件数。
+    床＝その国×四半期の marketNeedQty の 1e-3（床より小さい値は床に置く＝両方が床の組は数えない）。返り値＝(件数, 比べた組の数) か None（表か列が無い）。"""
+    path = os.path.join(raw, f"f2_s{seed}.tsv")
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        lines = [l.rstrip("\r") for l in f.read().decode("utf-8").split("\n") if l.strip()]
+    ix = {c: k for k, c in enumerate(lines[0].split("\t"))}
+    if "got2Good0Qty" not in ix:
+        return None
+    prev, n, pairs = {}, 0, 0
+    for l in lines[1:]:
+        r = l.split("\t")
+        try:
+            fl = 1e-3 * float(r[ix["marketNeedQty"]])
+            v = [float(r[ix[f"got2Good{k}Qty"]]) for k in range(5)]
+        except (ValueError, IndexError):
+            continue
+        if not (fl > 0):
+            continue
+        nat = r[ix["nation"]]
+        cur = [max(x, fl) if x == x else fl for x in v]
+        if nat in prev:
+            for k in range(5):
+                a, b = prev[nat][k], cur[k]
+                if a <= fl and b <= fl:
+                    continue
+                pairs += 1
+                if b >= 8 * a or 8 * b <= a:
+                    n += 1
+        prev[nat] = cur
+    return n, pairs
+
+
+def main_d(base, arm, sb, n):
+    print("[D] (1723) 往復の数え（記録）：2 回目に売れた量の財ごとの値が前の四半期の 8 倍以上か 1/8 以下になった国×四半期×財（f2_s・tp20 F1 の首都州の需要の数えの世界の写し）")
+    for side, raw in (("基準", base), ("腕", arm)):
+        got = [swing(raw, s) for s in range(sb, sb + n)]
+        have = [g for g in got if g is not None]
+        cnt, pairs = sum(g[0] for g in have), sum(g[1] for g in have)
+        print(f"  {side}: 種 {len(have)}・件数 {cnt}・比べた組 {pairs}・率 {fmt(cnt / pairs if pairs > 0 else None)}")
 
 
 if __name__ == "__main__":
