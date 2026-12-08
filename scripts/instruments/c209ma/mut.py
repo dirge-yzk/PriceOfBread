@@ -19,6 +19,7 @@ MUT = {
     'mu3_otherside': [(DIP, '!(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser))', '!(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser == war.A ? war.B : war.A))')],
     'mu4_skiptension': [(DIP, TENS, 'if (!(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser))) ' + TENS)],
     'mu5_noflag': [(DIP, '!(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser))', '!(HasAlliance(greatPower, refuser))')],
+    'mu7_nofirst': [(INSD, 'if (sk.MedSeen.Add((war, g, refuser))) a.MedAllyFirst++;', 'a.MedAllyFirst++;')],
     'mu6_insnowar': [(INSD, '        foreach (var w in d.Wars) if ((w.A == g && w.B == refuser) || (w.A == refuser && w.B == g)) return;\n', '')],
 }
 FILTER = 'FullyQualifiedName~MediationSparesAllyTests|FullyQualifiedName~HyenaBranchTests|FullyQualifiedName~FlagLifeTableTests'

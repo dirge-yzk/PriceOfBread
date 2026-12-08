@@ -2115,7 +2115,7 @@ public sealed class Diplomacy
                 if (side == 0 ? okA : okB) continue;
                 Power refuser = side == 0 ? war.A : war.B;
                 AddTension(greatPower, refuser, c.InterventionRivalTension, TensionReason.Mediation);   // 面子を潰された側との緊張（提案の代償は双方向）
-                if (Instruments.On) Instruments.MedRefuseTally(this, greatPower, refuser); if (!AtWar(greatPower, refuser) && !(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser)))   // (1708) c209ma 同盟中の相手は拒まれても宣戦しない（+22 の緊張と年表は残す・同じ行に置く＝[CallerLineNumber] の鍵を動かさない）
+                if (Instruments.On) Instruments.MedRefuseTally(this, war, greatPower, refuser); if (!AtWar(greatPower, refuser) && !(c.MediationSparesAlly > 0 && HasAlliance(greatPower, refuser)))   // (1708) c209ma 同盟中の相手は拒まれても宣戦しない（+22 の緊張と年表は残す・同じ行に置く＝[CallerLineNumber] の鍵を動かさない）
                     { if (Instruments.On) Instruments.WarTag(this, greatPower, refuser, 9); DeclareWar(greatPower, refuser, c); }   // ★拒否＝参戦。〔履歴 Diplomacy.cs#225〕
                 Log.On?.Add(EventForm.MediationRefused, _year, [EventRef.Actor(refuser), EventRef.Target(greatPower)]);
             }

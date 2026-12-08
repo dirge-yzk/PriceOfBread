@@ -166,7 +166,7 @@ public class MediationSparesAllyTests
         var head = lines[0].Split('\t');
         Assert.True(lines.Length >= 2, $"前提：行の数 {lines.Length}");
         var sums = new Dictionary<string, double>();
-        foreach (var name in new[] { "medRefuseSides", "medAllyOld", "medNoAlly" })
+        foreach (var name in new[] { "medRefuseSides", "medAllyOld", "medNoAlly", "medAllyFirst" })
         {
             int ix = Array.IndexOf(head, name);
             Assert.True(ix >= 0, $"列 {name} が無い");
@@ -195,7 +195,30 @@ public class MediationSparesAllyTests
             Assert.Equal(3.0, s["medRefuseSides"]);
             Assert.Equal(1.0, s["medAllyOld"]);
             Assert.Equal(1.0, s["medNoAlly"]);
+            Assert.Equal(1.0, s["medAllyFirst"]);
         }
+    }
+
+    [Fact]
+    public void T8_計器の初回の列は同じ戦争と同じ組の拒否を1度だけ数え_延べと分ける()
+    {
+        // 事前登録 [14] (b)：旗 1 では同じ列強が同じ戦争を調停し直せる＝同盟中の拒否が繰り返される。延べ（medAllyOld）と初回（medAllyFirst）を分ける。
+        // 同じ戦争を同盟中に 2 度拒む（延べ 2・初回 1）＋別の戦争（新しい War）を同盟中に 1 度拒む（延べ 3・初回 2）。月の段を回さない＝同盟は崩れない。
+        var s = DipcoolSums(1.0, (sim, g, a, b, war) =>
+        {
+            Ally(sim.Diplomacy, g, a);
+            Mediate(sim, g, war);
+            Mediate(sim, g, war);
+            Assert.True(sim.Diplomacy.HasAlliance(g, a), "前提が崩れた：同盟が拒否の間に崩れた");
+            Assert.False(sim.Diplomacy.IsAtWar(g, a), "前提が崩れた：同盟中なのに宣戦した");
+            var w2 = new War { A = a, B = b, Score = 1, Months = 24 };
+            sim.Diplomacy.Wars.Add(w2);
+            Mediate(sim, g, w2);
+        });
+        Assert.Equal(3.0, s["medRefuseSides"]);
+        Assert.Equal(3.0, s["medAllyOld"]);
+        Assert.Equal(2.0, s["medAllyFirst"]);
+        Assert.Equal(0.0, s["medNoAlly"]);
     }
 
     [Fact]
