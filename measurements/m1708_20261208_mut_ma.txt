@@ -1,0 +1,18 @@
+(1708) c209ma 突然変異の結果（事前登録 measurements/m1708_20261208_prereg_ma.txt [4] の予言の表・㉚）
+使い捨ての木 D:/PoB_work/c209ma_work/mut_tree（detach・旗の既定 1 のコミット 17392bb24）・台本 scripts/instruments/c209ma/mut.py・隔離ビルド D:/PoB_work/c209ma_work/mut_art
+--filter FullyQualifiedName~MediationSparesAllyTests|FullyQualifiedName~HyenaBranchTests|FullyQualifiedName~FlagLifeTableTests（13 本）・2026-12-08 09:42〜09:45・同時に走っていた重い仕事 0
+変異ごとに置き換えたファイルの更新時刻を今にそろえてから組んだ。表の生 measurements/m1708_20261208/mut/mut.tsv・trx と log は D:/PoB_work/c209ma_work/mut_trx（trx は .gitignore の対象＝コミットしない・合流の判断まで残す）。
+
+変異                 T1  T2  T3  T4  T5  T6  T7  他の赤                      予言との比べ
+base（旗の既定 1）   緑  緑  緑  緑  緑  緑  緑  0                           予言どおり（13 本全て緑）
+μ0 旗の既定を 0      緑  緑  緑  緑  緑  緑  赤  FlagLifeTable の既定の行 1  予言 T7 だけ＋旗の寿命の表の既定の番人（表 1・今 0）が赤＝予言より多い赤
+μ1 同盟の比べを外す  赤  緑  赤  赤  赤  緑  緑  0                           予言どおり
+μ2 向きを逆に        赤  赤  赤  赤  赤  赤  緑  0                           予言 T1〜T5＋T6 が赤（盤面の 3 回目の拒否が交戦中にならず medNoAlly 2）＝予言より多い赤
+μ3 相手を取り違え    赤  緑  赤  赤  赤  赤  緑  0                           予言 T1・T3・T4・T5＋T6 が赤（2 つ目の戦争で英へ宣戦せず medNoAlly 2）＝予言より多い赤
+μ4 同盟中の +22 を飛ばす 赤 緑 緑 赤 赤  緑  緑  0                           予言どおり
+μ5 旗の読みを外す    赤  緑  赤  緑  緑  緑  緑  0                           予言どおり（旗 0 の側の Assert）
+μ6 計器が交戦中を見ない 緑 緑 緑 緑 緑 赤  緑  0                           予言どおり
+
+・全ての突然変異で少なくとも 1 本が赤＝緑のままの突然変異は 0（★(790) の足しは不要）。
+・予言より赤が少ない変異は 0。予言より多い赤は 3（μ0 の旗の寿命の表・μ2 と μ3 の T6）＝T6 の盤面は 3 回目の拒否が〈前の拒否で開戦した〉ことに依る（計器の試験がエンジンの宣戦も見る形）。門の数と形は変えない。
+・旗 0（何もしない実装）＝μ1 と同じ形：T1・T3・T4・T5 が赤。
