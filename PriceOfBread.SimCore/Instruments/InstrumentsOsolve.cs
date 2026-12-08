@@ -10,7 +10,27 @@ public static partial class Instruments
     internal const string OsolveHeaderText = "nation\tsolvedFlag\tregionsCount\tcolonialRegionsCount\tmarketsCount\tzeroTargetMarketsCount\t"
         + "goodsStockValueBeforeStock\tgoodsStockValuePredStock\tgoodsStockValueAfterStock\tmilitaryStockValueBeforeStock\tmilitaryStockValuePredStock\tmilitaryStockValueAfterStock\t"
         + "stockResidualMaxQty\tloansBeforeStock\tloansPredStock\tloansAfterStock\treserveCapPredStock\trepayablePredStock\tgoldPredStock\t"
-        + "investorSavingsBeforeStock\tinvestorSavingsAfterStock\tnominalGdpPerYear\tinvestorIncomeZeroFlag\tgoldNonPositiveFlag\tgoldCoverActiveFlag\tcrisisFlag";
+        + "investorSavingsBeforeStock\tinvestorSavingsAfterStock\tnominalGdpPerYear\tinvestorIncomeZeroFlag\tgoldNonPositiveFlag\tgoldCoverActiveFlag\tcrisisFlag"
+        + "\tshipSolvedFlag\tshipCapacityBeforeStock\tshipTargetPredStock\tshipCapacityPredStock\tshipCapacityAfterStock\tshipInvestorRegionsCount\trailBuyGateFlag\trailTrackBeforeStock\tshipSteamBeforeShare"
+        + "\tshipGoodsStockAfterQty\tshipGoodsLastDemandQty\tshipKeepDemandPredQty";   // (1716) c212ts 海運の解きの 9 列＋船の財の在庫と保ちの需要の 3 列（追記 2）
+
+    /// <summary>(1716) c212ts 計器が自分で書く海運の目標と不動点（Transport の関数を呼ばない）：目標＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・
+    /// 不動点＝r×目標÷(1−(1−r)(1−d))（投資家の居る州が無ければ r＝0）。戻り値＝(目標, 不動点, 投資家の居る州の数)。</summary>
+    static (double tgt, double pred, int inv) OsShipPred(World w, Coefficients c)
+    {
+        double tgt = w.TotalPopulation * c.TransportTargetPerPop;
+        if (c.ThreatRailTargetWeight > 0 && w.SecurityThreatOwnMass > 1e-9)
+        {
+            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
+            if (ratio > 0 && double.IsFinite(ratio)) tgt *= 1.0 + c.ThreatRailTargetWeight * ratio;
+        }
+        int inv = 0; double cong = 0;
+        foreach (var r in w.Regions) { if (r.InvestorPopIndex >= 0) inv++; cong += 1.0 - r.LastTradeThrottle; }
+        if (c.TransportCongestionWeight > 0 && w.Regions.Count > 0) tgt *= 1.0 + c.TransportCongestionWeight * (cong / w.Regions.Count);
+        double rr = inv > 0 ? c.TransportBuildRate : 0.0;
+        double den = 1.0 - (1.0 - rr) * (1.0 - c.TransportDecay);
+        return (tgt, den > 0 ? rr * tgt / den : double.NaN, inv);
+    }
 
     static (double all, double mil) OsStockValue(World w)
     {
@@ -73,9 +93,12 @@ public static partial class Instruments
             gcActive = c.GoldCoverCreditRestraint > 0 && w.OnGoldStandard && w.GoldStandardLaw;
             crisis = bank.Heat > c.LolrHeatTrigger;
         }
+        var (shipTgt, shipPred, shipInv) = OsShipPred(w, c);
+        double track = 0; foreach (var r in w.Regions) track += r.RailTrack;
         var st = S(w);
         st.OsBefore = [regions, colonial, markets, zero, bAll, predAll, bMil, predMil, loans, predLoans, reserve, repay, gold, OsInvestorSavings(w),
-            12.0 * w.NominalGdpPerMonth.Value, incZero ? 1 : 0, goldNonPos ? 1 : 0, gcActive ? 1 : 0, crisis ? 1 : 0];
+            12.0 * w.NominalGdpPerMonth.Value, incZero ? 1 : 0, goldNonPos ? 1 : 0, gcActive ? 1 : 0, crisis ? 1 : 0,
+            w.ShipCapacity, shipTgt, shipPred, shipInv, Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered) ? 1 : 0, track, w.ShipSteamShare.Value];   // (1716) [19]〜[25]
     }
 
     /// <summary>解きの後（Simulation.SolveOpeningStockCredit の末）：実際に移った量（市場の在庫・銀行の貸し・投資家の貯蓄）を読んで行を作る。</summary>
@@ -90,11 +113,19 @@ public static partial class Instruments
         foreach (var r in w.Regions) foreach (var m in r.Markets) resid = System.Math.Max(resid, System.Math.Abs(m.Stock - c.TargetStockBuffer * m.LastDemand));
         var (aAll, aMil) = OsStockValue(w);
         double loansAfter = w.Bank is null ? double.NaN : w.Bank.Loans.Value;
+        // (1716) 追記 2：船の財（帆船・汽船）の在庫の解きの後の在庫と、在庫の解きが読んだ前の月の需要（国の全ての州の和）・解いた容量の保ちの買い（減耗×不動点÷1 単位の容量）
+        double shipStock = 0, shipDemand = 0;
+        foreach (var r in w.Regions)
+            foreach (int gi in c.ShipGoodIds)
+                if (gi >= 0 && gi < r.Markets.Length) { shipStock += r.Markets[gi].Stock; shipDemand += r.Markets[gi].LastDemand; }
+        double keepPred = c.TransportDecay * b[21] / c.TransportCapPerUnit;
         string I(double v) => ((long)v).ToString(System.Globalization.CultureInfo.InvariantCulture);
         st.OsRow = string.Join('\t', NameOf(w), I(c.OpeningStockCreditSolved > 0 ? 1 : 0), I(b[0]), I(b[1]), I(b[2]), I(b[3]),
             F(b[4]), F(b[5]), F(aAll), F(b[6]), F(b[7]), F(aMil),
             F(resid), F(b[8]), F(b[9]), F(loansAfter), F(b[10]), F(b[11]), F(b[12]),
-            F(b[13]), F(OsInvestorSavings(w)), F(b[14]), I(b[15]), I(b[16]), I(b[17]), I(b[18]));
+            F(b[13]), F(OsInvestorSavings(w)), F(b[14]), I(b[15]), I(b[16]), I(b[17]), I(b[18]),
+            I(c.OpeningTransportSolved > 0 ? 1 : 0), F(b[19]), F(b[20]), F(b[21]), F(w.ShipCapacity), I(b[22]), I(b[23]), F(b[24]), F(b[25]),
+            F(shipStock), F(shipDemand), F(keepPred));   // (1716) 海運の解きの 9 列（After＝実際に置かれた値）
     }
 
     /// <summary>助走の直後の断面（Phase の warm）で、解きの行を国ごとに 1 行書く。</summary>

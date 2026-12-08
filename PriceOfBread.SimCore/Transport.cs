@@ -362,4 +362,15 @@ public static class Transport
     /// <summary>(1477) 線路と機関車を買う門（Step の railGate と計器 trrail_s・trnation_s が同じ式を読む）＝世界の発見の和（単独の世界は自国）。
     /// 清算の陸の運び賃の門（BilateralMarket の rg0＝自国の発見）とは別の門。</summary>
     internal static bool RailBuyGate(World w) => Discovery.RailTransport(w.WorldDiscovered ?? w.Discovered);
+
+    /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（Simulation.SolveOpeningStockCredit）が読む。
+    /// Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈目標−cap'〉×建てる速さ（買い切れる時）→ cap'＋r×(T−cap')。これが cap に等しい値＝r×T÷(1−(1−r)(1−d))（r 0.15・d 0.02 で 0.898×T）。
+    /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝r を 0 とした同じ式＝0。分母 0（r＝d＝0）は全ての値が不動点＝今の値を返す。</summary>
+    internal static double ShipFixedPoint(World w, Coefficients c)
+    {
+        double rate = 0.0;
+        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { rate = c.TransportBuildRate; break; }
+        double den = 1.0 - (1.0 - rate) * (1.0 - c.TransportDecay);
+        return den > 0 ? rate * Target(w, c) / den : w.ShipCapacity;
+    }
 }

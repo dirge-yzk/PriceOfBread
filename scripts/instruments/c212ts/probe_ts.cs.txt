@@ -1,0 +1,91 @@
+using System.Globalization;
+using System.Text;
+using PriceOfBread.SimCore;
+
+// c212ts の §0 の読み（使い捨て・リポジトリの外）。力学に書くのは mode=solve の時の q0 の ShipCapacity の置きだけ（onQuarter の中＝エンジンの置きより RebaselineInvariants の後になる差は記録へ）。
+// 引数：mode(base|solve) seed out.tsv
+string mode = args[0]; ulong seed = ulong.Parse(args[1]); string outp = args[2];
+var inv = CultureInfo.InvariantCulture;
+string F(double v) => v.ToString("R", inv);
+var sb = new StringBuilder();
+sb.AppendLine("mode\tseed\tphase\tq\tnation\tpopulation\tshipCap\ttarget\tsolvedPred\tinvestorRegions\trailGate\trailTrackSum\tsteamShare\tinvShipStock\tsailPriceCap\tsailStockCap\tsailLastDemandSum\tsteamLastDemandSum\tmeanThrottle\tnominalGdpYear\tfacSeatsHeads\tfacSeatsSleep\tfacSleepAt005\tfacScaleSum");
+const double r = 0.15, d = 0.02;
+double Solved(World w, Coefficients c)
+{
+    int regs = 0; foreach (var g in w.Regions) if (g.InvestorPopIndex >= 0) regs++;
+    double rr = regs > 0 ? c.TransportBuildRate : 0.0;
+    double den = 1.0 - (1.0 - rr) * (1.0 - c.TransportDecay);
+    return den > 0 ? rr * Transport.Target(w, c) / den : 0.0;
+}
+(double heads, double sleep, int at005, double sum) Fac(World w)
+{
+    var c = w.Coef; double h = 0, sl = 0, sum = 0; int a = 0;
+    foreach (var rg in w.Regions)
+    {
+        double sumSeat = 0, sumShare = 0;
+        foreach (var s in rg.Producers)
+        {
+            if (!FactoryEquipment.Eligible(s)) continue;
+            sum += s.Scale;
+            if (s.Bankrupt || !(s.HeadsLastMonth > 0) || !(Discovery.Gate(rg, s) > 0)) continue;
+            double ns = s.HeadsLastMonth * s.Productivity * FactoryEquipment.RawLabor(s) / Simulation.SlotLaborPerHead;
+            if (!(ns >= 0)) continue;
+            sumSeat += ns; sumShare += s.Scale;
+        }
+        if (rg.SlotsPlaced || !(sumSeat > 0)) continue;
+        double k = sumShare > 1e-12 ? sumSeat / sumShare : 0.0;
+        h += sumSeat;
+        foreach (var s in rg.Producers)
+        {
+            if (!FactoryEquipment.Eligible(s) || s.Bankrupt || !(Discovery.Gate(rg, s) > 0) || s.HeadsLastMonth > 0) continue;
+            sl += s.Scale * k; if (s.Scale == 0.05) a++;
+        }
+    }
+    return (h, sl, a, sum);
+}
+void Row(MultiNationSim sim, string phase, int q, bool fac)
+{
+    foreach (var n in sim.Nations)
+    {
+        var w = n.World; var c = w.Coef;
+        int regs = 0; double thr = 0, sailD = 0, steamD = 0; foreach (var g in w.Regions) { if (g.InvestorPopIndex >= 0) regs++; thr += g.LastTradeThrottle; sailD += g.Markets[Catalog.SailingShipId].LastDemand; steamD += g.Markets[Catalog.SteamshipId].LastDemand; }
+        var cm = w.Region.Markets[Catalog.SailingShipId];
+        var fa = fac ? Fac(w) : (double.NaN, double.NaN, -1, double.NaN);
+        double fsum = 0; foreach (var g in w.Regions) foreach (var s in g.Producers) if (FactoryEquipment.Eligible(s)) fsum += s.Scale;
+        sb.Append(mode).Append('\t').Append(seed).Append('\t').Append(phase).Append('\t').Append(q).Append('\t').Append(Instruments.NameOf(w)).Append('\t')
+          .Append(F(w.TotalPopulation)).Append('\t').Append(F(w.ShipCapacity)).Append('\t').Append(F(Transport.Target(w, c))).Append('\t').Append(F(Solved(w, c))).Append('\t')
+          .Append(regs).Append('\t').Append(Transport.RailBuyGate(w) ? 1 : 0).Append('\t').Append(F(Transport.RailTrackSum(w))).Append('\t').Append(F(w.ShipSteamShare.Value)).Append('\t')
+          .Append(F(w.InvShipStock())).Append('\t').Append(F(cm.Price)).Append('\t').Append(F(cm.Stock)).Append('\t').Append(F(sailD)).Append('\t').Append(F(steamD)).Append('\t')
+          .Append(F(w.Regions.Count > 0 ? thr / w.Regions.Count : double.NaN)).Append('\t').Append(F(12.0 * w.NominalGdpPerMonth.Value)).Append('\t')
+          .Append(F(fa.Item1)).Append('\t').Append(F(fa.Item2)).Append('\t').Append(fa.Item3).Append('\t').Append(F(fsum)).Append('\n');
+    }
+}
+var sim = new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent());
+if (mode == "ins")
+{
+    string dir = outp + "_ins"; Instruments.Configure(dir, "*"); Instruments.TrSnapEveryYears = 1;
+    foreach (var n in sim.Nations) n.World.Coef.OpeningTransportSolved = args.Length > 3 ? double.Parse(args[3], inv) : 1.0;
+    Instruments.Phase(sim, seed, "open"); sim.StartWarmup(); Instruments.Phase(sim, seed, "warm");
+    try { for (int q = 0; q < 12; q++) { sim.StepQuarter(); Instruments.Quarter(sim, seed, q); } } finally { Instruments.Close(sim); }
+    Console.WriteLine("ins done " + dir); return;
+}
+Row(sim, "build", -1, false);
+int wq = 0; int W = sim.Coef.StartWarmupQuarters;
+sim.StartWarmup(() =>
+{
+    if (wq == 0)
+    {
+        Row(sim, "warm_pre_solve", 0, false);
+        if (mode == "solve") foreach (var n in sim.Nations) n.World.ShipCapacity = Solved(n.World, n.World.Coef);
+    }
+    Row(sim, "warm", wq, wq == W - 1);
+    wq++;
+});
+Row(sim, "open", 0, false);
+for (int q = 1; q <= 40; q++)
+{
+    sim.StepQuarter();
+    if (q % 4 == 0) Row(sim, "open", q, false);
+}
+File.WriteAllText(outp, sb.ToString());
+Console.WriteLine("done " + outp);
