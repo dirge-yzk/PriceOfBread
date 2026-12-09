@@ -37,7 +37,7 @@ public static class MarketFlow
         double k = coef.SoftBandSharpness;
         double lnCeilGoods = DetMath.Log(coef.PriceCeilFactor);
         double lnFloorGoods = -DetMath.Log(coef.PriceFloorFactor);
-        double effWageMax = EffWageMax(region, coef);
+        double effWageMax = coef.WageClampMax;
         double lnCeilWage = DetMath.Log(effWageMax);
         double lnFloorWage = -DetMath.Log(coef.WageClampMin);
         bool closedGoods = h > 1 && lnFloorGoods > Eps && lnCeilGoods > Eps;
@@ -264,9 +264,6 @@ public static class MarketFlow
         double flow = (eD - eS) / (eD + eS + Eps);
         return (coef.PriceAdjustSpeed * gap + coef.FlowAdjustSpeed * flow) / div * amp;
     }
-
-    internal static double EffWageMax(Region region, Coefficients coef)
-        => coef.WageClampMax;
 
     private static bool Same(double a, double b) => System.BitConverter.DoubleToInt64Bits(a) == System.BitConverter.DoubleToInt64Bits(b);
 

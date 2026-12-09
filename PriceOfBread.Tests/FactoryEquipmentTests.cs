@@ -394,7 +394,6 @@ public class FactoryEquipmentTests
         var w = Make(31, 0).World;
         var r = w.Regions[0];
         r.Industrialization = 3.0;
-        Assert.Equal(w.Coef.WageClampMax, MarketFlow.EffWageMax(r, w.Coef), 12);   // 固定の天井だけ（★(605) 工業化度の項は物理削除＝旗 0 の旧の式の枝は無い）
         double prem = 0.15;
         r.Industrialization = 0; double m0 = EconomyStep.MonopolyDegree(r, w.Coef, prem);
         r.Industrialization = 10; double m10 = EconomyStep.MonopolyDegree(r, w.Coef, prem);

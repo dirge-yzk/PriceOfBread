@@ -108,7 +108,6 @@ EmptyPopDebtFirst	0	器	-	-	-
 GuildLawGate	0	器	-	-	-
 GuildRentPremium	0	器	-	-	-
 CapitalControlPrefScale	1	重み	-	-	-
-OversightFactorScale	1	重み	-	-	-
 SilverParityDemandWeighted	0	器	-	-	-
 MintParitySells	0	器	-	-	-
 MintBuysAtCapital	0	器	-	-	-

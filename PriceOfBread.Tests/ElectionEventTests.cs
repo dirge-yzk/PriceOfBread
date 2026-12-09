@@ -14,7 +14,7 @@ public class ElectionEventTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス")], seed: 5);
         var w = sim.Nations[0].World;
         w.SelfPower!.IsPlayer = true;
-        var c = w.Coef;   // ⚠sim.Coef ではない（Fiscal/議会は各国 World.Coef を読む＝CorruptionCoreV2Tests の教訓）
+        var c = w.Coef;   // ⚠sim.Coef ではない（Fiscal/議会は各国 World.Coef を読む＝汚職の試験の教訓）
         // ★計器の隔離（2026-09-22）：飢餓の駆動（既定で点火＝階層3分割と対）を外す。英1国だけの世界は食料を輸入できず（主食充足≈0.75）、
         //   飢餓の駆動で1786年に内戦へ入り選挙が止まる＝この番人の前提（選挙のある英が4年続く）が世界の偶然になる。測るのは選挙の公示の機構だけ。
         c.FamineDriveGain = 0;
