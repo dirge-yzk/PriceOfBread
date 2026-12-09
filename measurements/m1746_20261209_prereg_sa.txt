@@ -167,3 +167,14 @@ CrownParliament.cs:108-109 の record＞0 の枝と RegimeRecordSuccessTenureGat
 持ち主の外に触れる所（足す）：Politics.cs の AvgMassLivingWant（AvgMassDiscontent の隣）・Diplomacy.cs:14・MultiNationSim.cs:414・World.cs:29-32・World.cs:676・Simulation.cs:121-122・
   Coefficients.p09:52 の注・PopScanTests.cs（1 本）。ov の持ち物（World.cs:336-346）とは行が別。
 試験の数の予言：Category!=FullLength 3798 → 3798（T5 +1・PopScanTests −1）＝合計 3802 からの差 −4 のまま（--tests-delta -4）。FullLength 7。
+
+== 追記 2（後半・試験だけの直しの前・㊴ と ★(764)・結果の後の取り直しと名乗る）==
+追記 1 の形（4ae8885cc）で赤だった試験を名指しで回した（117 本中 7 本赤）。直しは試験だけの別のコミット。Assert の文と閾値は変えない。
+- CrimeBasisTests 3 本（㊴ 盤面の前提の取り違え）：盗む側 thief を州の 5 番目の POP（階級は任意）に置いていた＝新の規則〈母体は大衆〉の前提が無い盤面。
+  直し＝thief を大衆の POP（IsCommoner かつ !IsModernElite・試験の中の字で書く）から選び、被害の 4 人は残りから選ぶ。旧の盤面に固定する形ではない（新の規則の盤面へ直す）。
+  対照の件数＝州が 5 POP 以上かつ大衆の POP を持つ（前提の Assert を足す）。
+- DerivedValueRatchetTests〈局所変数を通る入力は文の指紋で守る〉DynasticMandate（★(764) 派生の表の焼き直し）：1:ab831a24e001 → 1:942ae7f06419（dynPerf の文に符号つきの不満度の項を足した）。
+- PoliticsStepFusionTests 2 本（★(764) 値の写し・天命の式が変わった）：正統性 4606721003981962090 → 4606721006463706859・天命 4602678819172646912 → 4602691310445872360・
+  XOR 4588346975217237433 → 4588357555606214941・和 −7948432550519374657 → −7948420111807341811・件数 104 のまま。
+- NationalConsciousnessRemovedTests〈T2 戦時の徴兵は旧の重み 0 の値と同じ〉（★(764) 仏 1 四半期の軌道の値の写し・(1723)(1734) と同じ型）：215.8062321128424 → 215.80623211278228
+  （犯罪の母体と協力度の式で 1 四半期の軌道が動いた＝事前に予言していない＝結果の後の取り直し）。
