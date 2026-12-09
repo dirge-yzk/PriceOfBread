@@ -1,0 +1,33 @@
+m1745 事前登録 線 ov（仮番号 (1745)・波222・恒等・枝 c222ov・基点 839360d6b）
+署名：Claude Sonnet 5.5
+
+[1] 恒等の線。予言＝本体の値の変化 0。素の 5 種・計器つき 10 種は全行一致。計器の表の列は変わらない。.cost の件数も変わらない。
+    浮動小数の順序が変わる箇所は無い（消すのは読み手 0 の getter と係数欄・素通しの関数の呼びを同じ欄 coef.WageClampMax の直読みへ替えるだけ）。
+    旧と新の比較の食い違いの数（紙の台本）：0。
+
+[2] 消す物と残す物（839360d6b で SimCore・App・Display・Runner・Tests・Tests.Ui・scripts・measurements を grep）
+  消す
+   OversightPress / OversightMerit / OversightBudget / OversightV2  World.cs:337〜:346  読み手＝SimCore 0・App 0・Display 0・Runner 0。Tests は CorruptionCoreV2Tests.cs だけ（ac が実効汚職を消して以後読み手 0）。
+   OversightPressCensored / OversightMeritExam / OversightFactorScale  Coefficients.p10_ai_silver_overrides.cs:36〜:38  読み手は World.cs の上の 3 行だけ（同時に消える）。POB_COEF の名前解決は欄の反射＝名が消えるだけ。
+   flag_life.tsv:111 OversightFactorScale 行（FlagLifeTableTests が欄と表の対応を見る＝同時に消す）。
+   EffWageMax  MarketFlow.cs:268〜:269（region を読まず coef.WageClampMax を返すだけ）。呼び手 MarketFlow.cs:40・Instruments/InstrumentsLw.cs:64 を c.WageClampMax の直読みへ。同じ欄を読むだけなのでビットは同じ。
+   試験：CorruptionCoreV2Tests.cs（ファイルごと）。FactoryEquipmentTests.cs:397 と LaborMarketFormTests.cs:713〜:722 は EffWageMax＝WageClampMax の同語反復になるので消す（旧の主張〈工業化度で天井が動かない〉は欄の読み直しでは確かめられない＝工業化度は廃止済みで新しく読まない）。
+   機能の台帳 S20-H013 の錨：Oversight 3 本の錨は引けなくなる＝行を〈消した〉と直す（錨だけ）。
+  残す
+   World.cs:336 の注と〔履歴 World.cs#60〕の印の行（印は消さない）。
+   法の軸 Censorship・Bureaucracy・ParliamentControl（他の読み手が多数）。
+   RuleSharesFormTests.cs:240 の注（CorruptionCoreV2Tests という試験名を言うだけ・本線で触れない）。DormantIdentityTests の CorruptionCoreV2（別の名）。
+   scripts/instruments/c221ac/mut_ac.py（凍結扱い）。measurements 内の過去の記録。
+   docs/ゲーム概要と実装機能.md・過去の設計文書の記述（履歴）。
+  他の線との重なり：sa は World.cs:696 MeanSatisfactionPol・RetiredNameRosterTests の Satisfaction の行・WriterRatchetTests／UnitTypeTests を触る。ov の World.cs は :336〜:346 だけ・名簿は別の行に新しい 1 行を足す。衝突したら両方を取る。App・Display・Runner・EventRecord.cs は 0 行。
+
+[3] 足す試験と突然変異
+  RetiredNameRosterTests に名簿の 1 行 DeletedOv1745（OversightV2|OversightPress|OversightMerit|OversightBudget|OversightFactorScale|OversightPressCensored|OversightMeritExam|EffWageMax）を足す。許可表は足さない（0 行が正）。Scan は // より後ろを数えない。
+  突然変異 M1：World に public double OversightV2 を 1 つ戻す → 廃止した名を読む行の数は名簿の許可表のとおり が赤。
+  突然変異 M2：MarketFlow に EffWageMax を戻す → 同じ番人が赤。
+  書き換える件数の予言（㉑）：名簿の Allowed の件数は変えない（新しい名は 0 行）。FlagLifeTable の行数は −1。係数の欄の数は −3。
+  ソースを走査する番人の点検（㉘）：新しい工業化度の読み手 0・new MoneyStock( の件数 変化 0・route_anchors.tsv の鍵の行 変化 0・WriterRatchetTests の宣言の表 変化 0（ビルドで確かめ、変われば写しだけ直す）。
+  試験の本数：消す 1 ファイル 1 本＋2 本（同語反復）＝−3 本。足す本数 0（名簿の行を足すだけ）。3802 → 3799 を予言。
+
+[4] 宣言（腕 Z へ）：段 1・既知の揺れ以外の全行一致。--grown-ok なし・--added-tables なし・--cost-allow なし。--tests-delta -3。計器の表・列は触らない。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。線は ident を回さない。
