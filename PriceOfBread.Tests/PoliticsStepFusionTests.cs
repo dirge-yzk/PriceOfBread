@@ -75,9 +75,9 @@ public class PoliticsStepFusionTests
         Assert.Equal(GoldenMandateBits, BitConverter.DoubleToInt64Bits(w.DynasticMandate));
     }
 
-    private const long GoldenLegitimacyBits = 4606721093879751474L;
+    private const long GoldenLegitimacyBits = 4606750438309385277L;   // (1743) c221xp 外圧 0.3 を消した軌道へ取り直し（旧 4606721093879751474）
     private const long GoldenMandateBits = 4603132852148387946L;
     private const int GoldenCount = 104;
-    private const long GoldenXor = 22201231709988281L;
-    private const long GoldenSum = -3344643892882560757L;
+    private const long GoldenXor = 85844875557607179L;   // (1743) 同上（旧 22201231709988281）
+    private const long GoldenSum = -4831872956444692615L;   // (1743) 同上（旧 -3344643892882560757）
 }

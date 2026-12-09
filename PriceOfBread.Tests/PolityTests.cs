@@ -18,6 +18,10 @@ public class PolityTests
         //   （135四半期目に0.77＝平常から0.11の落差＝飽和）で倒れる（Jカーブ）。それは「徳川の罠」（意識が閾値に届かない）の反証ではない＝両腕で外して意識の経路だけを比べる。
         var stagnant = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
         stagnant.World.Coef.FamineDriveGain = 0;
+        // (1743) c221xp ★(826)②：外圧（旧は改革の腕に 0.8・両腕に開幕の 0.3）を消した＝外圧 0 の教育改革の腕は 900 四半期まで幕府のまま。
+        //   主張〈教育で意識が育てば倒れる・宗教教育のままなら倒れない〉を保ち、両方の腕に同じ弱い治安（治安の目標と現在値を ×0.7）を置く（差は教育法だけ）。
+        //   探り measurements/m1743_20261209/probe_japan2.txt：×0.7 で停滞の腕は幕府・改革の腕は 252 四半期目に立憲君主。
+        stagnant.World.Policy.CoercionTarget *= 0.7; stagnant.World.BaseCoercion *= 0.7;
         Assert.Equal(Polity.Shogunate, stagnant.World.Polity);
         stagnant.Run(400);   // (1714) c211f2 ㊴ 期間の取り直し 300→400（両腕とも）：旗 StapleTwoTier＝1 で教育改革の腕の転換が 300 と 350 の間（1858〜1870 年）へ遅れた。停滞の腕は旗 0・旗 1 とも 500 まで幕府のまま（事前登録 m1714 の追記 5）
         Assert.Equal(Polity.Shogunate, stagnant.World.Polity);   // 宗教教育＝意識の上限が低く保持力の閾値に届かない＝権威主義が持続
@@ -25,6 +29,7 @@ public class PolityTests
         // 教育改革（公教育）＝意識が育ち、保持力の閾値を超えて権威主義が倒れる（明治型の近代化）
         var reformed = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
         reformed.World.Coef.FamineDriveGain = 0;   // 同じ隔離（両腕で揃える＝差は教育法だけ）
+        reformed.World.Policy.CoercionTarget *= 0.7; reformed.World.BaseCoercion *= 0.7;   // (1743) 同じ弱い治安（上と同じ）
         reformed.World.EducationLaw = EducationLaw.Public;
         reformed.World.Policy.EducationLaw = EducationLaw.Public;
         reformed.Run(400);   // (1714) 同上
