@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // 力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を足さない （Pop／World／Region に欄なし）。〔履歴 InstrumentsAnchor.cs#1〕
 public static partial class Instruments
 {
-    internal const string AnchorHeader = "quarter\tyear\tnation\tborn\tpopK\tdeltaK\tanchorOld\tanchorRegions\tanchorUsed\tregionsN\tactiveRegionsN\tanchorRegionsN\tcapacity\tcapBase\tarableSum\tfoodFill";
+    internal const string AnchorHeader = "quarter\tyear\tnation\tpopK\tdeltaK\tanchorOld\tanchorRegions\tanchorUsed\tregionsN\tactiveRegionsN\tanchorRegionsN\tcapacity\tcapBase\tarableSum\tfoodFill";
 
     static void AnchorFold(Sink sk, ulong seed, World w, int q, bool picked, bool yearEnd)
     {
@@ -21,7 +21,7 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         sk.Anc ??= Open("anchor", seed);
         if (!sk.AncHeader) { sk.Anc.WriteLine(AnchorHeader); sk.AncHeader = true; }
-        sk.Anc.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), w.BornOfSecession ? "1" : "0", F(popK), F(w.PopulationDelta), F(anchorOld), F(anchorRegions), F(w.DiagAnchorBaseline),
+        sk.Anc.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(popK), F(w.PopulationDelta), F(anchorOld), F(anchorRegions), F(w.DiagAnchorBaseline),
             I(w.Regions.Count), I(w.Regions.Count), I(withAnchor), F(w.DiagCapacity), F(w.DiagCapacityBaseline), F(w.DiagLandAnchor), F(w.FoodFill)));
     }
 }

@@ -396,7 +396,6 @@ public sealed class MultiNationSim
         // 政体の含意する参政権・報道の床は構築時と同じ規則で畳み直す（写した親の値が床を下回らないように）。〔履歴 MultiNationSim.cs#43〕
         nw.CopyLawsFrom(pw);
         Politics.RaiseFoundingInstitutions(nw);
-        nw.BornOfSecession = true;   // P9：独立戦争の危機乗数（レヴェ・アン・マス）の判定用（分離で生まれた国＋交戦中）
         // Coercion〔履歴 MultiNationSim.cs#44〕
         nw.Coercion = pw.Coercion;
         nw.Quarter = pw.Quarter;
