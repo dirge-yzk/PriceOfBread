@@ -1,0 +1,1 @@
+arm_regRec1_neg_share	base=0.533844
