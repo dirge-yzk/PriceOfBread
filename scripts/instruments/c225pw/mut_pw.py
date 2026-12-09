@@ -20,6 +20,9 @@ MUTS = [
      'if (p.LaborPopIndex != lp || p.Bankrupt) continue;', ''),
     ('μ4', '頭数の配りを 1.0 に戻す', ES, '(headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)', '(headsOn && s.GoodId == Catalog.LaborId ? 1.0 : 1.0)', ''),
     ('μ5', '配りを工場の割り当てにも掛ける', ES, '? prodW[pi] / laborTotalW[lp]   // laborTotalW', '? (headsOn ? LaborHeadsShare(region, coef, world, lp, gateOf, sleep) : 1.0) * prodW[pi] / laborTotalW[lp]   // laborTotalW', ''),
+    # 追記 2（腕の前の反証役の中 1・中 3）
+    ('μ6', '乗数の和でなく乗数が正の生産者の数で割る', ES, 'if (pf > 0) sum += pf * p.LastInputFill;', 'if (pf > 0) sum += 1.0;', ''),
+    ('μ7', '投入の充足を外す（乗数だけの和）', ES, 'if (pf > 0) sum += pf * p.LastInputFill;', 'if (pf > 0) sum += pf;', ''),
 ]
 def run(cmd, log):
     with open(log, 'wb') as f:

@@ -7,6 +7,11 @@
 #   util_<レシピ>＝recipeout の 労働力 の outputSum の和÷capacitySum の和（能力のうち使った割合）
 #   headsOver＝国×年で Σ_レシピ outputSum÷capacitySum が 1 を超える件数（同じ頭数を 2 つ以上のレシピが使った疑い・全ての年）
 #   headsSumMax＝同じ和の最大（全ての年）
+#   （追記 2：headsOver と headsSumMax は旗 1 では能力に配りが入るので機構の確かめにならない＝記録だけ。機構は下の 4 項で読む）
+#   capHO・usedHO＝ppower_s の capHeadsOverHeads・usedHeadsOverHeads を headsSum で重み付け（年ごと）
+#   usedOver＝国×年で usedHeadsOverHeads が 1.01 を超える件数（全ての年）・usedMax＝その最大
+#   （追記 2 中 2：旗 1 で人力の能力だけを分母に読む読み手の向き）bindShare＝labor_s の enactedBindShare の国の平均（最低賃金の床が縛る能力の割合）・
+#   migK＝migration_s の movedKPerQuarter のその年の和（職の空き JobRoom→受け入れの道）
 import csv, os, sys
 
 YEARS = (1850, 1880, 1913)
@@ -35,6 +40,8 @@ def one_seed(d, s):
     pp = rows(os.path.join(d, f'ppower_s{s}.tsv'))
     ro = rows(os.path.join(d, f'recipeout_s{s}.tsv'))
     na = rows(os.path.join(d, f'nation_s{s}.tsv'))
+    lb = rows(os.path.join(d, f'labor_s{s}.tsv')) or []
+    mg = rows(os.path.join(d, f'migration_s{s}.tsv')) or []
     if ng is None or pp is None or ro is None or na is None:
         return None
     agg = {}
@@ -46,6 +53,9 @@ def one_seed(d, s):
             k = (r['year'], r['nation'])
             agg[k] = agg.get(k, 0.0) + o_ / c_
     hov = sum(1 for v in agg.values() if v > 1 + 1e-9)
+    uho = [fnum(r['usedHeadsOverHeads']) for r in pp]
+    uho = [v for v in uho if v == v]
+    uov = sum(1 for v in uho if v > 1.01); umax = max(uho) if uho else float('nan')
     hmax = max(agg.values()) if agg else float('nan')
     for y in YEARS:
         o = out[y]
@@ -79,6 +89,19 @@ def one_seed(d, s):
                 q = fnum(r['demandQty']); dq += q; pw += q * fnum(r['priceMeanGold'])
         o['laborPrice'] = pw / dq if dq > 0 else float('nan')
         o['headsOver'] = hov; o['headsSumMax'] = hmax
+        o['usedOver'] = uov; o['usedMax'] = umax
+        hs = ch = uh = 0.0
+        for r in pp:
+            if int(r['year']) != y:
+                continue
+            hh = fnum(r['headsSum']); c1 = fnum(r['capHeadsOverHeads']); u1 = fnum(r['usedHeadsOverHeads'])
+            if hh > 0 and c1 == c1 and u1 == u1:
+                hs += hh; ch += hh * c1; uh += hh * u1
+        o['capHO'] = ch / hs if hs > 0 else float('nan'); o['usedHO'] = uh / hs if hs > 0 else float('nan')
+        bs = [fnum(r['enactedBindShare']) for r in lb if int(r['year']) == y]
+        bs = [v for v in bs if v == v]
+        o['bindShare'] = sum(bs) / len(bs) if bs else float('nan')
+        o['migK'] = sum(fnum(r['movedKPerQuarter']) for r in mg if (int(r['quarter']) // 4 + 1783) == y)
         tot = sum(rec.values())
         for k in RECIPES:
             o['share_' + k] = rec[k] / tot if tot > 0 else float('nan')
