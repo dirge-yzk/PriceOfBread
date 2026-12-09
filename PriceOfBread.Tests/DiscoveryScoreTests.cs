@@ -957,24 +957,24 @@ public class DiscoveryScoreTests
         return s;
     }
 
-    /// <summary>工場の蒸気動力は「蒸気機関」の発見が開き、技術水準では開かない（旧＝技術水準 SteamTechOnset 0.25 を越えれば発見と関係なく石炭を焚いた）。
-    /// 双子の盤面（同じ種）＝①技術水準5・未発見 ②技術水準0・発見済み → 月の経済を1回：①はどの工場も石炭を焚かない（SteamFill＝0）・②は焚く。
-    /// ⚠壊し方＝門を技術水準の時計へ戻す（①が焚く）・州へ国の解禁を読ませない（②が焚かない）→ 赤。</summary>
+    /// <summary>蒸気動力（労働力の並存レシピ「蒸気機関」）は「蒸気機関」の発見が開き、技術水準では開かない（旧＝技術水準 SteamTechOnset 0.25 を越えれば発見と関係なく石炭を焚いた）。
+    /// (1750) c223se 工場の蒸気率（SteamFill）を欄ごと消したので、蒸気機関のレシピの能力で見る形へ書き換えた（性質＝発見が開き技術水準では開かない、は同じ）。
+    /// 双子の盤面（同じ種）＝①技術水準5・未発見 ②技術水準0・発見済み → 月の経済を1回：①は蒸気機関のレシピの能力 0・②は正。
+    /// ⚠壊し方＝門を技術水準の時計へ戻す（①が正）・州へ国の解禁を読ませない（②が 0）→ 赤。</summary>
     [Fact]
     public void 世界のゲート_工場の蒸気動力は蒸気機関の発見が開き技術水準では開かない()
     {
-        double Fill(double tech, bool known)
+        double Cap(double tech, bool known)
         {
             var s = Grown(); var w = s.World; var r = w.Region;
             w.Discovered[Discovery.SteamRow] = known;
             w.TechLevel = tech;
-            foreach (var p in r.Producers) p.SteamFill = 0;
+            var steam = r.Producers.First(p => p.GoodId == Catalog.LaborId && p.RecipeName == "蒸気機関");
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            double f = 0; foreach (var p in r.Producers) f += p.SteamFill;
-            return f;
+            return steam.Capacity;
         }
-        Assert.Equal(0.0, Fill(5.0, false));
-        Assert.True(Fill(0.0, true) > 0, "蒸気機関を発見した国の工場が石炭を焚かない");
+        Assert.Equal(0.0, Cap(5.0, false));
+        Assert.True(Cap(0.0, true) > 0, "蒸気機関を発見した国の蒸気機関のレシピに能力が立たない");
     }
 
     /// <summary>鉄道の容量は「機関車」の発見が開き、技術水準では開かない（旧＝技術水準の傾斜 RailTechOnset 0.35〜0.85）。

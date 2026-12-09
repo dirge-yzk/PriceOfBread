@@ -55,7 +55,6 @@ public class LaborPerOutputOfTests
         var r = sim.World.Region; var c = sim.World.Coef;
         var flour = r.Producers.First(p => p.GoodId == Catalog.FlourId && p.RecipeName.Length == 0);
         var bread = r.Producers.First(p => p.GoodId == Catalog.BreadId && p.RecipeName.Length == 0);
-        flour.ElecFill = 0; bread.ElecFill = 0;
         void Board(int one) { foreach (var m in r.Markets) m.Price = 0; r.Markets[one].Price = 1.0; }
         // ① 麦の値だけ 1：小麦粉の費用＝麦の歩留まり 1.3・パンの費用÷麦の値＝1.3
         Board(Catalog.WheatId);

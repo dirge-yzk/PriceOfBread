@@ -100,18 +100,18 @@ public class StartWarmupTests2
         //   助走を延ばすと開始工業化が 0.31→1.5→2.3 と膨らんでいた＝価格が均衡から遠いせいで見かけの利潤が巨大化し
         //   投資が暴走した産物＝**取り除きたい振動そのものを開始盤面に焼き込んでいた**。よって助走中は資本形成を凍結する。
         //   物差しは「助走なし」の盤面と**厳密に同じ**であること（増えないだけでなく、減価で痩せもしない＝凍結は両側）。
-        static (double Ind, double Built, double Grid) Capital(int quarters)
+        static (double Ind, double Built) Capital(int quarters)
         {
             var sim = Build();
             if (quarters > 0) sim.StartWarmup(null, quarters);
-            double ind = 0, built = 0, grid = 0;
+            double ind = 0, built = 0;
             foreach (var n in sim.Nations)
                 foreach (var r in n.World.Regions)
                 {
-                    ind += r.TotalIndustrialization; grid += r.GridCapacity;
+                    ind += r.TotalIndustrialization;   // (1750) c223se 送電容量は送電網ごと消した
                     foreach (var p in r.Producers) built += p.BuiltScale;
                 }
-            return (ind, built, grid);
+            return (ind, built);
         }
         var bareCap = Capital(0);
         foreach (int q in (int[])[4, 20, 40])
@@ -119,7 +119,6 @@ public class StartWarmupTests2
             var w = Capital(q);
             Assert.Equal(bareCap.Ind, w.Ind, 6);      // 工業化度（新旧ヴィンテージ合計）
             Assert.Equal(bareCap.Built, w.Built, 6);  // 建った工場・作付面積の恒久容量
-            Assert.Equal(bareCap.Grid, w.Grid, 6);    // 送電容量
         }
     }
 

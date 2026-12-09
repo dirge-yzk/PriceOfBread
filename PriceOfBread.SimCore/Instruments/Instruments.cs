@@ -253,8 +253,8 @@ public static partial class Instruments
     /// </summary>
     const int SpendStride = 4;
     /// <summary>財でない支払い（POP の <c>PaidPerMonth</c> に入る物）の種類。財の番号の後ろに並べる。</summary>
-    internal enum SpendExtra { Construction = 0, InfraMaintenance = 2, Grid = 3, ReignitionOrder = 4, RebelArms = 5 }
-    static readonly string[] SpendExtraNames = ["建設の材料と工賃", "", "インフラ保守", "送電網", "止まった工場の再開の発注", "反乱勢力の武器"];   // 添字 1 は欠番（(1447) で〈建設に付く線路と機関車〉を消した・残りの番号は動かさない＝spend_s の行が変わらない）
+    internal enum SpendExtra { Construction = 0, InfraMaintenance = 2, ReignitionOrder = 4, RebelArms = 5 }
+    static readonly string[] SpendExtraNames = ["建設の材料と工賃", "", "インフラ保守", "", "止まった工場の再開の発注", "反乱勢力の武器"];   // 添字 1・3 は欠番（(1447) で〈建設に付く線路と機関車〉・(1750) で〈送電網〉を消した・残りの番号は動かさない＝spend_s の行が変わらない）
     /// <summary>外交の記録（戦争の始まりと戦死の月ごとの和）。外交は MultiNationSim に1つ＝世界ごとの状態（<see cref="WState"/>）とは別に持つ。</summary>
     sealed class DipState
     {
@@ -2414,12 +2414,11 @@ public static partial class Instruments
                 if (r.NavalOrder is not null) nvOrders++;
             }
             foreach (var p in r.Pops) if (p.IsSoldier) soldierK += p.Size;
-            foreach (var s in r.Producers)   // 工場の蒸気動力の割合の母集団＝労働を買う工場（石炭と電力を除く）の産出×参照価格
+            foreach (var s in r.Producers)   // (1750) c223se 蒸気動力の割合＝労働力の産出のうち蒸気機関のレシピの産出の割合（工場の蒸気率の欄は消した・列の名はそのまま）
             {
-                if (!s.BuysLabor || s.GoodId == Catalog.CoalId || s.GoodId == Catalog.ElectricityId) continue;
-                double v = s.Output * (s.GoodId >= 0 && s.GoodId < Catalog.RefPrices.Length ? Catalog.RefPrices[s.GoodId] : 0);
-                if (!(v > 0)) continue;
-                steamW += v; steamV += v * s.SteamFill;
+                if (s.GoodId != Catalog.LaborId || !(s.Output > 0)) continue;
+                steamW += s.Output;
+                if (s.RecipeName == "蒸気機関") steamV += s.Output;
             }
             if (r.FleetUnits is { } fa) foreach (var x in fa) ships += x;
             for (int g = 0; g < r.Markets.Length && g < Catalog.Goods.Length; g++)

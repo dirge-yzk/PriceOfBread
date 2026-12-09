@@ -33,7 +33,7 @@ public static partial class Instruments
         double cap = 0, des = 0, fil = 0, mfil = 0, outp = 0;
         double dNot = 0, dLab = 0, dOth = 0, dUnm = 0, lLab = 0, lOth = 0, lUnm = 0;
         double popK = 0, labSupply = 0, labNeedCap = 0, labNeedDes = 0, labDem = 0, labProd = 0, labRationW = 0;
-        double built = 0, opScale = 0, indW = 0, steamW = 0, elecW = 0;
+        double built = 0, opScale = 0, indW = 0, steamW = 0, elecW = 0, labOut = 0;
         int nl = LaborGoodIds.Length;
         var gSup = new double[nl]; var gSupPopK = new double[nl]; var gNeedCap = new double[nl]; var gNeedDes = new double[nl];
         var gDem = new double[nl]; var gProd = new double[nl]; var gRationW = new double[nl]; var gBoundD = new double[nl]; var gBoundL = new double[nl];
@@ -59,6 +59,8 @@ public static partial class Instruments
             double ind = r.ProductiveIndustrialization;
             foreach (var s in r.Producers)
             {
+                // (1750) c223se 蒸気と電化の割合の列は、労働力の産出のうち蒸気機関・電動のレシピの産出の割合へ付け替えた（列の名はそのまま）
+                if (s.GoodId == Catalog.LaborId && s.Output > 0) { labOut += s.Output; if (s.RecipeName == "蒸気機関") steamW += s.Output; else if (s.RecipeName == "電動") elecW += s.Output; }
                 if (s.GoodId == Catalog.LaborId && !s.Bankrupt) labSupply += s.Capacity;
                 if (!s.Bankrupt)
                     for (int gi = 0; gi < nl; gi++)
@@ -100,7 +102,7 @@ public static partial class Instruments
                 int lp = s.LaborPopIndex;
                 if (lp >= 0 && lp < seenPop.Length && !seenPop[lp]) { seenPop[lp] = true; popK += r.Pops[lp].Size; }
                 built += s.BuiltScale; opScale += s.Scale;
-                indW += c * rp * ind; steamW += c * rp * s.SteamFill; elecW += c * rp * s.ElecFill;
+                indW += c * rp * ind;
             }
         }
         double nan = double.NaN;
@@ -112,7 +114,7 @@ public static partial class Instruments
             dNot, dLab, dOth, dUnm, lLab, lOth, lUnm,
             popK, popK > 0 ? cap / popK : nan,
             labSupply, labNeedCap, labNeedDes, labDem, labProd, labDem > 0 ? labRationW / labDem : nan,
-            built, opScale, cap > 0 ? indW / cap : nan, cap > 0 ? steamW / cap : nan, cap > 0 ? elecW / cap : nan,
+            built, opScale, cap > 0 ? indW / cap : nan, labOut > 0 ? steamW / labOut : nan, labOut > 0 ? elecW / labOut : nan,
         };
         // all〔履歴 InstrumentsCapacity.cs#3〕
         var all = new double[row.Length + nl * LaborColSuffix.Length];

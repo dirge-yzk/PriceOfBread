@@ -186,9 +186,12 @@ public class ServiceEconomyTests
         var sim = new Simulation(NationConfig.Russia().ToScenario(29), new NullAgent());   // 後進国＝電力が高いまま
         sim.Run(40);   // 1789-1799
         var r = sim.World.Regions[0];
-        var factories = r.Producers.Where(p => p.BuysLabor).ToList();
-        double avgFill = factories.Count > 0 ? factories.Average(p => p.ElecFill) : 0;
-        Assert.True(avgFill < 0.15, $"1790年代のロシアで工場が電化している（平均電化率 {avgFill:P0}）");
+        // (1750) c223se 工場の電化率を欄ごと消した＝電化は労働力の並存レシピ「電動」の産出の割合で見る（性質＝黎明期には広がらない、は同じ）
+        var labor = r.Producers.Where(p => p.GoodId == Catalog.LaborId && p.Output > 0).ToList();
+        double all = labor.Sum(p => p.Output), elec = labor.Where(p => p.RecipeName == "電動").Sum(p => p.Output);
+        Assert.True(all > 0, "盤面の前提：労働力の産出がある");
+        double share = elec / all;
+        Assert.True(share < 0.15, $"1790年代のロシアで工場が電化している（労働力のうち電動の割合 {share:P0}）");
     }
 
     // ⚠★撤去2026-09-03（J-007）：「距離の遠い国は輸送マージンが嵩み交易が細い」を**この層から外した**。

@@ -27,7 +27,8 @@ public static partial class Instruments
         int n = r.Pops.Count;
         if (reg.Role.Length < n) reg.Role = new byte[n];
         for (int i = 0; i < reg.Role.Length; i++) reg.Role[i] = 0;
-        double num = 0.0;
+        // (1750) c223se 計器が自分で数える m＝州の労働力の産出のうち蒸気機関と電動のレシピの産出の割合（エンジンの関数は呼ばない）。
+        double num = 0.0, den = 0.0;
         foreach (var s in r.Producers)
         {
             int lp = s.LaborPopIndex;
@@ -37,18 +38,11 @@ public static partial class Instruments
                 if (s.GoodId == Catalog.FarmLaborId) reg.Role[lp] |= 2;
                 if (s.GoodId == Catalog.AdvLaborId) reg.Role[lp] |= 4;
             }
-            if (!(s.Output > 0)) continue;
-            double power = s.ElecFill + (1.0 - s.ElecFill) * s.SteamFill;
-            foreach (var inp in s.Inputs)
-            {
-                if (inp.GoodId != Catalog.LaborId) continue;
-                double qty = inp.QtyPerOutput;
-                if (s.BuysLabor) qty = qty * (1.0 - c.ElecLaborSave * s.ElecFill);
-                num += s.Output * qty * power;
-            }
+            if (s.GoodId != Catalog.LaborId || !(s.Output > 0)) continue;
+            den += s.Output;
+            if (s.RecipeName == "蒸気機関" || s.RecipeName == "電動") num += s.Output;
         }
-        double den = Catalog.LaborId < r.Markets.Length ? r.Markets[Catalog.LaborId].LastDemand : 0.0;
-        double m = den > 0 ? num / den : 0.0;
+        double m = Catalog.LaborId < r.Markets.Length && den > 0 ? num / den : 0.0;
         reg.M = m >= 0 ? m : 0.0;
     }
 

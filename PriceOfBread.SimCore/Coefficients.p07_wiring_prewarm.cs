@@ -50,7 +50,6 @@ public sealed partial class Coefficients
     public double ElecInfraNeedPerUrban = 0.03;   // 都市人口1あたりの電化インフラの必要量（上下水道より少なめ＝上位財）
     public double ElecInfraBudgetScale = 0.15;    // 電化インフラ＝歳入シェア（上下水道より控えめ＝先進国の余力で電化）
     public double ElecInfraSanitationWeight = 0.2; // 電化インフラ充足が衛生に与える上乗せ（電動ポンプ/上水処理＝上下水道に次ぐ）
-    public double ElecInfraGridBoost = 0.5;       // 電化インフラ充足が送電容量(GridCapacity)を底上げする割合（夜間操業の工場電化を後押し＝既存の電化ブーストを増幅）
     public double ChildLaborLiteracyPenalty = 0.6; // 児童労働を禁止すると識字成長 ×(1＋これ)（子供が工場でなく学校へ）＝出力と教育のトレードオフ
 
     // --- POP動詞 ---

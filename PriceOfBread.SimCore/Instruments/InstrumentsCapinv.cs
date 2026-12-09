@@ -6,8 +6,7 @@ public static partial class Instruments
 {
     internal static readonly string[] CapinvColNames =
     [
-        "homeRegionCount", "gridCapacitySum", "elecWantSum", "gridOverWantRegionShare",
-        "gridReplaceDemandPerMonth", "gridKeepMinusRetiredLiteral",
+        "homeRegionCount",
         "ownFactoryProfitPerMonth", "elecFactoryProfitPerMonth",
         "capitalistSavingsStock", "capitalistIncomePerYear",
     ];
@@ -16,17 +15,15 @@ public static partial class Instruments
     sealed class CapinvSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, CapinvSink> CapinvSinks = new();
 
-    /// <summary>本国格（植民地格でない）の州の送電網と工場の利潤の行（列の順＝<see cref="CapinvColNames"/>）。</summary>
+    /// <summary>本国格（植民地格でない）の州の工場の利潤の行（列の順＝<see cref="CapinvColNames"/>）。(1750) c223se 送電網の 5 列は送電網ごと消した。</summary>
     internal static double[] CapinvRow(World w)
     {
-        int n = 0, over = 0;
-        double grid = 0, want = 0, replace = 0, profit = 0, elecProfit = 0, sav = 0, inc = 0;
+        int n = 0;
+        double profit = 0, elecProfit = 0, sav = 0, inc = 0;
         foreach (var r in w.Regions)
         {
             if (r.Tier == RegionTier.Colonial) continue;
-            n++; grid += r.GridCapacity; want += r.LastElecWant;
-            if (r.GridCapacity >= r.LastElecWant) over++;
-            replace += w.Coef.GridReplaceRate * r.GridCapacity;
+            n++;
             foreach (var s in r.Producers)
             {
                 if (s.Bankrupt || !s.BuysLabor) continue;
@@ -38,9 +35,7 @@ public static partial class Instruments
             int ip = r.InvestorPopIndex;
             if (ip >= 0 && ip < r.Pops.Count) { sav += r.Pops[ip].Savings.Value; inc += r.Pops[ip].EarnedPerMonth.Value * 12.0; }
         }
-        // 退役した係数 GridKeepPerMonth の値 0.998 をリテラルで持ち、いまの劣化 1−GridReplaceRate との差を出す（既定で 0）。
-        double keepMinusRetired = (1.0 - w.Coef.GridReplaceRate) - 0.998;
-        return [n, grid, want, n > 0 ? (double)over / n : double.NaN, replace, keepMinusRetired, profit, elecProfit, sav, inc];
+        return [n, profit, elecProfit, sav, inc];
     }
 
     static void CapinvTable(MultiNationSim sim, ulong seed, int q)

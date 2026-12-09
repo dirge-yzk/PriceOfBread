@@ -4,8 +4,8 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// (1255) 線 c128ci：送電網の劣化の 1 本化（GridKeepPerMonth を消し 1−GridReplaceRate）と計器 capinv_s の番人。事前登録 measurements/m1255_20261120_prereg_ci.txt。
-/// T1＝各行の列の数＝見出しの列の数。T2＝既定で影と本物の差が 0。T3＝1−率が退役した残存率 0.998 とビット一致。T4＝本国格だけを数える。
+/// (1255) 線 c128ci：計器 capinv_s の番人。事前登録 measurements/m1255_20261120_prereg_ci.txt。
+/// T1＝各行の列の数＝見出しの列の数。T4＝本国格だけを数える。(1750) c223se 送電網を消したので T2（影と本物の差）・T3（劣化のリテラル）は消した。
 /// </summary>
 [Collection("Instruments")]
 public class CapinvInstrumentTests
@@ -46,47 +46,25 @@ public class CapinvInstrumentTests
     }
 
     [Fact]
-    public void T2_DefaultShadowMinusRealIsZero()
-    {
-        var (sim, _) = Run(4);
-        int checkedWorlds = 0;
-        foreach (var n in sim.Nations)
-        {
-            var row = Instruments.CapinvRow(n.World);
-            int iKeep = Array.IndexOf(Instruments.CapinvColNames, "gridKeepMinusRetiredLiteral");
-            int iGrid = Array.IndexOf(Instruments.CapinvColNames, "gridCapacitySum");
-            int iRep = Array.IndexOf(Instruments.CapinvColNames, "gridReplaceDemandPerMonth");
-            Assert.Equal(0.0, row[iKeep]);
-            Assert.True(Math.Abs(row[iRep] - n.World.Coef.GridReplaceRate * row[iGrid]) <= 1e-9 * Math.Max(1.0, row[iGrid]));
-            checkedWorlds++;
-        }
-        Assert.True(checkedWorlds >= 2);
-    }
-
-    [Fact]
-    public void T3_DegradeFactorBitEqualsRetiredLiteral()
-    {
-        double rate = new Coefficients().GridReplaceRate;
-        Assert.Equal(System.BitConverter.DoubleToInt64Bits(0.998), System.BitConverter.DoubleToInt64Bits(1.0 - rate));
-    }
-
-    [Fact]
     public void T4_CountsHomeRegionsOnly()
     {
+        // (1750) c223se 送電網の列は送電網ごと消した＝本国格だけを数えることは工場の利潤の列で見る（試験が自分で州の利潤を足す）。
         var (sim, _) = Run(2);
         var w = sim.Nations[0].World;
         int iN = Array.IndexOf(Instruments.CapinvColNames, "homeRegionCount");
-        int iGrid = Array.IndexOf(Instruments.CapinvColNames, "gridCapacitySum");
+        int iProfit = Array.IndexOf(Instruments.CapinvColNames, "ownFactoryProfitPerMonth");
         var r = w.Regions.First(x => x.Tier != RegionTier.Colonial);
+        double rProfit = 0;
+        foreach (var s in r.Producers) { if (s.Bankrupt || !s.BuysLabor) continue; double pr = s.LastRevenue - s.LastCost; if (pr > 0) rProfit += pr; }
         var before = Instruments.CapinvRow(w);
-        double cap0 = r.GridCapacity; var tier0 = r.Tier;
+        var tier0 = r.Tier;
         try
         {
-            r.GridCapacity = cap0 + 12345.0; r.Tier = RegionTier.Colonial;
+            r.Tier = RegionTier.Colonial;
             var after = Instruments.CapinvRow(w);
             Assert.Equal(before[iN] - 1, after[iN]);
-            Assert.True(after[iGrid] <= before[iGrid] - cap0 + 1e-6);
+            Assert.True(Math.Abs(after[iProfit] - (before[iProfit] - rProfit)) <= 1e-9 * Math.Max(1.0, before[iProfit]), $"利潤 前 {before[iProfit]}・後 {after[iProfit]}・州 {rProfit}");
         }
-        finally { r.GridCapacity = cap0; r.Tier = tier0; }
+        finally { r.Tier = tier0; }
     }
 }

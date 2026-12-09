@@ -568,8 +568,6 @@ public sealed class Producer
     public int OpenedByRow = -1;
     [System.NonSerialized] private int _discRow = -1, _retRow = -1, _discGood = int.MinValue;
     [System.NonSerialized] private string? _discRecipe;
-    public double ElecFill;
-    public double SteamFill;
     public int[] EffGoods = [];
     public double EffFill;
 }
@@ -706,9 +704,7 @@ public sealed class Region
     public double SoldierPayBudget;
     public double CompulsoryEduFunding;
     public double EducationSpending;
-    public double GridCapacity;
     public double RailTrack;
-    public double LastElecWant;
     public double[]? StateMonopolyMargins;
     public double FemaleParticipation = 0.4;
     public double WomenWageRetention;

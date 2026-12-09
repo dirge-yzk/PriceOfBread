@@ -60,12 +60,11 @@ public static partial class Instruments
             double gm = r.MineralGradeFactor;
             if (gm > 1e-9) self /= gm;
         }
-        // 投入費（自州の値段）。労働力の節約は BuysLabor の労働力だけ。
+        // 投入費（自州の値段）。(1750) c223se 電化の省人を消した＝名前どおりの量。
         double inputs = 0;
         foreach (var inp in p.Inputs)
         {
             double qty = inp.QtyPerOutput;
-            if (inp.GoodId == Catalog.LaborId && p.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * p.ElecFill);
             double price = inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0;
             inputs += price * qty;
         }

@@ -47,8 +47,7 @@ public static partial class Instruments
         double inputs = 0.0;
         foreach (var inp in s.Inputs)
         {
-            double qty = inp.QtyPerOutput;
-            if (inp.GoodId == Catalog.LaborId && s.BuysLabor) qty = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill);
+            double qty = inp.QtyPerOutput;   // (1750) c223se 電化の省人を消した（本体と同じ・名前どおりの量）
             inputs += r.Markets[inp.GoodId].Price * qty;
         }
         return (own, grade, inputs);

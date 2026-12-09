@@ -81,7 +81,7 @@ public class FactorySlotTests
     {
         var w = Make(32, 1).World;
         var (r, ps) = Four(w);
-        ps[0].HeadsLastMonth = 10; ps[0].Scale = 0.3; ps[0].BuiltScale = 0.1; ps[0].ElecFill = 0.5;   // 電化した工場（実効の l は 0.5 より小さい）
+        ps[0].HeadsLastMonth = 10; ps[0].Scale = 0.3; ps[0].BuiltScale = 0.1;   // (1750) c223se 電化の省人を消した＝l は名前どおり
         ps[1].HeadsLastMonth = 4; ps[1].Scale = 0;                                                    // Scale 0＝新÷旧の比が作れない
         ps[2].HeadsLastMonth = 0; ps[2].Scale = 0.7;                                                  // 頭数 0＝(1602) ④ 眠り＝取り分×州の換算 k
         double k = (10 * ps[0].Productivity * 0.5 / 7.0 + 4 * ps[1].Productivity * 0.5 / 7.0) / (0.3 + 0.0);   // 頭数から置いた席の和÷その工場の取り分の和
