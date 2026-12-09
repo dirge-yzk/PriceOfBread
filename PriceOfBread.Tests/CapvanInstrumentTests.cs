@@ -176,4 +176,141 @@ public class CapvanInstrumentTests
         Assert.Empty(rx.Matches(code));
         Assert.Contains("MineralSelfCost", src);   // 対照：読んだのは本当の限界費用の入口
     }
+
+    // === (1757) c225cv：足した列（損の分け・儲けの信号 s・ハードル h・月の振れ・門の時点の予算）。事前登録 measurements/m1757_20261210_prereg_cv.txt T6〜T9 ===
+
+    /// <summary>資本家の層 0（貯蓄 savings）と、小麦 1.5 を投入に持つ小麦粉の作り手 1（産出 4・生の限界費用 0.2）だけの盤面。</summary>
+    private static (World w, Region r, Producer p) LossBoard(double savings = 0)
+    {
+        var cap = new Pop { Size = 100, ClassId = PopClass.Capitalist, RemainingBudget = 0, Savings = new MoneyStock(savings) };
+        var mk = Markets();
+        mk[Catalog.WheatId].Price = 1.5;
+        mk[Catalog.FlourId].Price = 1.0; mk[Catalog.FlourId].LastProduced = 8; mk[Catalog.FlourId].LastSold = 4;   // 売れ行き＝0.5
+        var p = new Producer { GoodId = Catalog.FlourId, BuysLabor = true, OwnerPopIndex = 0, Output = 4, MarginalCost = 0.2, Inputs = [new Input(Catalog.WheatId, 1.0)], LastRevenue = 2, LastCost = 6 };
+        var r = new Region { Name = "盤", Markets = mk, Pops = [cap], InvestorPopIndex = 0, Producers = [p] };
+        return (new World([r], new Coefficients()), r, p);
+    }
+
+    [Fact]
+    public void T6_損は値段の差の項と売れ残りの項と残りに分かれ和が損と合う()
+    {
+        WithTables(() =>
+        {
+            var (w, r, p) = LossBoard();
+            double mc = 0.2 * w.CostPriceLevel + 1.5;   // 本当の限界費用（手の式）
+            Assert.True(mc > 1.0, "対照：値段 1.0＜mc");
+            // 前＝後（売りの代金なし）：損 4・売れた量 4×0.5＝2
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            void Eq(string c, double e) => Assert.True(Math.Abs(a[Col(c)] - e) < 1e-9, $"{c}：期待 {e}・実際 {a[Col(c)]}");
+            double gap = (mc - 1.0) * 2.0, uns = (4.0 - 2.0) * mc;
+            Eq("lossOldN", 1);
+            Eq("lossGapOld", gap); Eq("lossUnsoldOld", uns); Eq("lossResidOld", 4.0 - gap - uns);
+            Eq("lossGapNew", gap); Eq("lossUnsoldNew", uns); Eq("lossResidNew", 4.0 - gap - uns);
+            Assert.True(uns > 0 && gap > 0, "対照：2 項とも正（旗 0＝全 0 の実装は落ちる）");
+            Assert.True(Math.Abs(a[Col("lossGapOld")] + a[Col("lossUnsoldOld")] + a[Col("lossResidOld")] - (a[Col("lossOldSeat")] + a[Col("lossOldSvc")] + a[Col("lossOldRgo")] + a[Col("lossOldOth")])) < 1e-9, "和＝今の損の列");
+        });
+        WithTables(() =>
+        {   // 売りの代金 1（賃金 0.5）が載った後：前＝−4・後＝−3.5・売れた量の後＝2＋1÷1＝3
+            var (w, r, p) = LossBoard();
+            p.LastRevenue = 3; p.LastCost = 6.5;
+            Instruments.CapvanAlloc(w, p, 1.0, 0.5, 2, 6);
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            double mc = 0.2 * w.CostPriceLevel + 1.5;
+            double gapN = (mc - 1.0) * 3.0, unsN = (4.0 - 3.0) * mc;
+            Assert.True(Math.Abs(a[Col("lossGapNew")] - gapN) < 1e-9, "後の値段の差の項");
+            Assert.True(Math.Abs(a[Col("lossUnsoldNew")] - unsN) < 1e-9, "後の売れ残りの項");
+            Assert.True(Math.Abs(a[Col("lossResidNew")] - (3.5 - gapN - unsN)) < 1e-9, "後の残り");
+            Assert.True(Math.Abs(a[Col("lossGapOld")] - (mc - 1.0) * 2.0) < 1e-9, "前は載せた分を引いた売れ行きのまま");
+        });
+    }
+
+    /// <summary>席の道の工場（資本家・席 2・前の月の売上 9・費用 3）の盤面。席の置き済み・席の道の旗は既定で立つ。</summary>
+    private static (World w, Region r, Producer p, double P) SeatBoard()
+    {
+        var (w, r, p) = LossBoard();
+        r.SlotsPlaced = true; p.Scale = 2.0; p.LastRevenue = 9; p.LastCost = 3;
+        var c = w.Coef;
+        Assert.True(FactoryEquipment.SeatUnits(p, c, r.SlotsPlaced), "対照：席の道");
+        double P = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+        Assert.True(P > 0 && Math.Abs(P - 1.0) > 1e-6);
+        return (w, r, p, P);
+    }
+
+    [Fact]
+    public void T7_儲けの信号と平滑とハードルが手の算術と合う()
+    {
+        WithTables(() =>
+        {
+            var (w, r, p, P) = SeatBoard();
+            var c = w.Coef;
+            double s1 = (9.0 - 3.0) / (2.0 * P);
+            double h = w.GovBondRatePerYear.Value / 12.0;
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            void Eq(string n, double e) => Assert.True(Math.Abs(a[Col(n)] - e) < 1e-9 * Math.Max(1, Math.Abs(e)), $"{n}：期待 {e}・実際 {a[Col(n)]}");
+            Eq("sN", 1); Eq("sSeats", 2.0); Eq("sProfit", 6.0); Eq("sDen", 2.0 * P);
+            Eq("sSum", s1); Eq("sSqSum", s1 * s1); Eq("sSmSum", s1); Eq("sSmSqSum", s1 * s1);   // 初回は平滑あり＝s
+            Eq("hSum", h);
+            Eq("sAboveH", s1 > h ? 1 : 0); Eq("sSmAboveH", s1 > h ? 1 : 0);
+            Assert.True(s1 > h, "対照：この盤面は s＞h（旗 0＝全 0 の実装は落ちる）");
+            // 2 か月目：売上を 3 に変えて平滑あり＝Toward の式
+            p.LastRevenue = 3;
+            double s2 = (3.0 - 3.0) / (2.0 * P);
+            double sm2 = s1 + c.FactoryMarginSmoothing * (s2 - s1);
+            Instruments.PreEconomy(w, r);
+            a = Instruments.CapvanAcc(w, 0);
+            Eq("sN", 2); Eq("sSum", s1 + s2); Eq("sSmSum", s1 + sm2); Eq("sSmSqSum", s1 * s1 + sm2 * sm2);
+            Eq("sAboveH", 1);   // 2 か月目の s＝0＜h
+        });
+    }
+
+    [Fact]
+    public void T8_月の振れは前の月との差の絶対値で平滑ありは小さい()
+    {
+        WithTables(() =>
+        {
+            var (w, r, p, P) = SeatBoard();
+            double s1 = 6.0 / (2.0 * P), s2 = 0.0;
+            double sm2 = s1 + w.Coef.FactoryMarginSmoothing * (s2 - s1);
+            Instruments.PreEconomy(w, r);
+            Assert.Equal(0.0, Instruments.CapvanAcc(w, 0)[Col("sSwingN")]);   // 前の月が無い
+            p.LastRevenue = 3;
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            Assert.Equal(1.0, a[Col("sSwingN")]);
+            Assert.True(Math.Abs(a[Col("sSwing")] - Math.Abs(s2 - s1)) < 1e-9, "平滑なしの振れ");
+            Assert.True(Math.Abs(a[Col("sSwingSm")] - Math.Abs(sm2 - s1)) < 1e-9, "平滑ありの振れ");
+            Assert.True(a[Col("sSwingSm")] < a[Col("sSwing")], "対照：平滑ありは振れが小さい");
+        });
+    }
+
+    [Fact]
+    public void T9_門の時点の予算が正の持ち主は止まった数に入らない()
+    {
+        WithTables(() =>
+        {
+            // 上下水道の錠の月の作り手 3：持ち主＝貯蓄 100 の層・貯蓄 0 の層・貯蓄 −5 の層（どれも月の頭の RemainingBudget は 0＝前の月に使い切った後）
+            Pop Own(double sav) => new Pop { Size = 10, ClassId = PopClass.Peasant, RemainingBudget = 0, Savings = new MoneyStock(sav) };
+            var mk = Markets();
+            Producer Lock(int owner) => new Producer { GoodId = Catalog.InfrastructureId, OwnerPopIndex = owner, Output = 0, DesiredOutput = 3 };
+            var r = new Region { Name = "盤", Markets = mk, Pops = [Own(100), Own(0), Own(-5)], InvestorPopIndex = -1, Producers = [Lock(0), Lock(1), Lock(2)] };
+            var w = new World([r], new Coefficients());
+            Instruments.PreEconomy(w, r);
+            var a = Instruments.CapvanAcc(w, 0);
+            Assert.Equal(3.0, a[Col("lockN")]);
+            Assert.Equal(3.0, a[Col("lockOwnerBudgetN")]);       // 月の頭の値＝3 つとも 0 以下
+            Assert.Equal(2.0, a[Col("lockOwnerBudgetGateN")]);   // 門の時点の値＝貯蓄 100 の持ち主は発注を払える＝数えない
+        });
+        WithTables(() =>
+        {   // 投資家の層は貯蓄×(1−投資の枠)＝正なら数えない・資本の財が範囲内で CapitalEnabled の時だけ枠を引く
+            var inv = new Pop { Size = 10, ClassId = PopClass.Capitalist, RemainingBudget = 0, Savings = new MoneyStock(100) };
+            var r = new Region { Name = "盤", Markets = Markets(), Pops = [inv], InvestorPopIndex = 0, CapitalEnabled = true, Producers = [new Producer { GoodId = Catalog.GasId, OwnerPopIndex = 0, Output = 0, DesiredOutput = 1 }] };
+            var w = new World([r], new Coefficients());
+            Instruments.PreEconomy(w, r);
+            Assert.Equal(0.0, Instruments.CapvanAcc(w, 0)[Col("lockOwnerBudgetGateN")]);
+            Assert.Equal(1.0, Instruments.CapvanAcc(w, 0)[Col("lockN")]);
+        });
+    }
 }
