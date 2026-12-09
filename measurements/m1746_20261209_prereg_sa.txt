@@ -190,3 +190,11 @@ FullLength で赤 1 本：InstrumentsTests〈接触の内訳は売り手の解�
 旧の盤面に番人を固定する形に当たらない理由：規則の検査（行ごとに売り手は解禁済み・買い手は未解禁）は変えず、前提が成り立つ種へ移すだけ（旧の規則も旧の種も読まない）。
 探り（使い捨ての隔離ビルド・種を環境変数で渡す仮の字・コミットしない）：種 1798＝表なしで赤・種 1799＝緑（全ての検査が通る）。直し＝種 1797→1799。
 対照の件数：既にある〈行が 5 以上〉の Assert の前に、表のファイルがあることの前提の Assert を足す（失敗の文で前提の崩れと名乗る）。直しを外す（種 1797）とフルスイートで赤＝確かめ済み。
+
+== 記録（後半・フルスイート）==
+フルスイート：木 497cf4a95（SimCore の最後の変更を含む木）・SKIPINS=1・起動 2026-12-09 22:42:44・終わり 23:05:51・同時の重い仕事 0（この線の 1 本だけ）。
+  list-tests 3798（Category!=FullLength 3536＋Tests.Ui 262）・trx の和 3798＝一致・赤 1（WriterRatchetTests 項 34）・スキップ 2。FullLength 7 本中 赤 1（接触の内訳・種 1797）。
+  savetest OK（12 四半期・全 61 国）・leakhunt 完走（保存則違反なし）。記録 measurements/m1746_20261209/suite1.txt。
+試験だけの直し（追記 3・4）の後、赤だった 2 つ（WriterRatchetTests のクラスと接触の内訳の 1 本）を回し直して緑（rerun_red.txt）。
+  直した後の SimCore の差分：git diff --stat 497cf4a95 -- PriceOfBread.SimCore＝0 行＝フルスイートの回し直しは要らない（㉜ の改め）。
+合流への宣言（追記 1 の後の形）：dcont_s の末尾に 5 列（crimeVesselOldK・crimeVesselNewK・crimeVesselAllK・regRec1・coopPublic＝--grown-ok dcont_s）・--tests-delta -4（3802→3798）・FullLength 7。
