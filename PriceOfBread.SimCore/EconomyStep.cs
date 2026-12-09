@@ -1635,12 +1635,12 @@ public static class EconomyStep
                 else Array.Clear(popBought);
             }
             else m.PopBought = null;
-            // 高等教育も役務の優先配分へ通す（BaseNeed=0 なので条件に明示的に足す）。充足度（Satisfaction）には数えない。
+            // 高等教育も役務の優先配分へ通す（BaseNeed=0 なので条件に明示的に足す）。充足の比（Pop.NeedFill）には数えない。
             if (isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId) && !(gi == Catalog.DomesticServiceId))   // 家事奉仕は比例の配給（下の else）へ〔履歴 EconomyStep.cs#237〕
             {
                 // === 役務（教育・医療）の優先配分 ===
                 // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く余剰が高等教育（専門職への転職資格）。
-                // 比例配給ではなく階層順に在庫を埋める。役務は充足度（Satisfaction）に数えない＝生活水準の較正を変えず、
+                // 比例配給ではなく階層順に在庫を埋める。役務は充足の比（Pop.NeedFill）に数えない＝生活水準の較正を変えず、
                 // 効果は Fill（識字の天井・人口扶養力・昇格ゲート）として別経路で効く。
                 foreach (var p in region.Pops)
                 {
@@ -2368,8 +2368,7 @@ public static class EconomyStep
         foreach (var p in region.Pops)
         {
             p.SettleMonth();   // SettleMonth〔履歴 EconomyStep.cs#353〕
-            // ⚠**必要なものをどれだけ買えているかだけ**で決まる。〔履歴 EconomyStep.cs#354〕
-            p.Satisfaction = p.NeedTotal > Eps ? PoliticalQuantities.Clamp01(p.NeedMet / p.NeedTotal) : 1.0;
+            // ⚠**必要なものをどれだけ買えているかだけ**で決まる。〔履歴 EconomyStep.cs#354〕（(1746) 比は Pop.NeedFill が NeedMet÷NeedTotal から読む＝欄に写さない）
         }
         if (absentee is not null) Colonial.RemitAbsenteeRent(world!, region, absentee);   // R1：精算の後に不在地主へ（④で積んだ在地の口座ごとの地代）
 

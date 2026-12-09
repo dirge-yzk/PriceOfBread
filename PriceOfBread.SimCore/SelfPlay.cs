@@ -398,15 +398,14 @@ public sealed class UtilityAgent : INationAgent
 
     /// <summary>AI の不穏＝大衆の層の不満度の平均 D̄（Politics.AvgMassDiscontent）。
     /// ChooseStance と社会保障の床の 2 か所が同じ関数を呼ぶ。</summary>
-    internal static double UnrestOf(World w, double sat)
+    internal static double UnrestOf(World w)
         => Politics.AvgMassDiscontent(w);
 
     internal static Stance ChooseStance(World w, out StanceBreakdown bd)
     {
         var doctrine = DoctrineFrom(w);
-        double sat = NationalScore.MeanSatisfaction(w);
         double indRoom = IndustrializationRoomTarget * w.ModernizeReturnShare();
-        double unrest = UnrestOf(w, sat);
+        double unrest = UnrestOf(w);
         double fiscalNeed = FiscalStressOf(w);
 
         double famine = Math.Max(0, 1.0 - w.FoodFill);
@@ -987,8 +986,7 @@ public sealed class UtilityAgent : INationAgent
         }
 
         {
-            double satNow = NationalScore.MeanSatisfaction(w);
-            double unrestNow = UnrestOf(w, satNow);
+            double unrestNow = UnrestOf(w);
             double ssFloor = Math.Min(1.0, UnrestSSPressure * unrestNow / UnrestSatisfactionThreshold);
             if (ssFloor > p.SocialSecurityTarget) p.SocialSecurityTarget = ssFloor;
         }
@@ -1317,7 +1315,6 @@ public static class SelfPlayMatch
         var harvestBad = new double[configs.Length];
         var prevLoss = new double[configs.Length];
         var lossRate = new double[configs.Length];
-        var satWindow = new List<double[]>(Validation.SatRecentQuarters);
         double worstLossRate = 0;
         string worstLossNation = ""; double worstLossGdpQ = 0; int worstLossQuarter = -1;
         double worldOutPrev = 0, worldOutThis = 0;
@@ -1416,8 +1413,6 @@ public static class SelfPlayMatch
                     }
                     else { gdpTrend[i] = w.GdpPerMonth.Value; gdpPeak[i] = w.GdpPerMonth.Value; double pc0 = (w.GdpPerMonth / System.Math.Max(1.0, w.TotalPopulation)).Value; gdpPcTrend[i] = pc0; gdpPcPeak[i] = pc0; }
                 }
-                if (q >= quarters - Validation.SatRecentQuarters)
-                    satWindow.Add([.. sim.Nations.Select(n => NationalScore.MeanSatisfaction(n.World))]);
                 if (q + 1 == Coefficients.FidelityQuarters && quarters > Coefficients.FidelityQuarters)
                     standings1914 = BuildStandings();
                 if (q + 1 == Coefficients.FidelityQuarters1820 && quarters > Coefficients.FidelityQuarters1820) standings1820 = BuildStandings();
@@ -1481,11 +1476,6 @@ public static class SelfPlayMatch
 
 
         var hm = Metrics.Compute(sim);
-        hm = hm with { Nations = [.. hm.Nations.Select((nm, i) =>
-        {
-            var v = satWindow.Where(a => i < a.Length).Select(a => a[i]).ToList();
-            return v.Count > 0 ? nm with { SatRecentMean = v.Average(), SatRecentSwing = v.Max() - v.Min() } : nm;
-        })] };
         var hc = Validation.Evaluate(hm);
         int hp = Validation.Count(hc, Verdict.Pass), hw = Validation.Count(hc, Verdict.Warn), hf = Validation.Count(hc, Verdict.Fail);
         var harnessIssues = hc.Where(ch => ch.Verdict != Verdict.Pass)

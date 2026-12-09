@@ -19,7 +19,7 @@ public class SatReadersToDiscontentTests
         Assert.Equal(0.8, c.WantWeight);   // 手計算のリテラルの前提
         c.ConsciousnessSpeed = 0;
         foreach (var r in w.Regions)
-            foreach (var p in r.Pops) { p.Militancy = militancy; p.Consciousness = 0.9; p.Literacy = 0.9; p.Satisfaction = 0.5; p.LivingRef = 0.5 + drop; p.CoreEthnicShare = new Share(1); }
+            foreach (var p in r.Pops) { p.Militancy = militancy; p.Consciousness = 0.9; p.Literacy = 0.9; p.SetFill(0.5); p.LivingRef = 0.5 + drop; p.CoreEthnicShare = new Share(1); }
         return w;
     }
 
@@ -80,7 +80,7 @@ public class SatReadersToDiscontentTests
     private static World BoardSR(double s, double r)
     {
         var w = Board(0.0, 0.0);
-        foreach (var reg in w.Regions) foreach (var p in reg.Pops) { p.Satisfaction = s; p.LivingRef = r; }
+        foreach (var reg in w.Regions) foreach (var p in reg.Pops) { p.SetFill(s); p.LivingRef = r; }
         return w;
     }
 
@@ -89,7 +89,7 @@ public class SatReadersToDiscontentTests
     {
         var a = BoardSR(0.5, 0.6); var b = BoardSR(0.5, 0.8);   // D̄＝0.08 と 0.24（満足度 0.5 は同じ）
         Assert.Equal(NationalScore.MeanSatisfaction(a), NationalScore.MeanSatisfaction(b), 12);   // 前提：満足度は同じ
-        double ua = UtilityAgent.UnrestOf(a, NationalScore.MeanSatisfaction(a)), ub = UtilityAgent.UnrestOf(b, NationalScore.MeanSatisfaction(b));
+        double ua = UtilityAgent.UnrestOf(a), ub = UtilityAgent.UnrestOf(b);
         Assert.Equal(0.8 * 0.1, ua, 9);
         Assert.Equal(0.8 * 0.3, ub, 9);
         Assert.Equal(3.0, ub / ua, 9);
@@ -100,7 +100,7 @@ public class SatReadersToDiscontentTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(1);
         var w = sim.World;
-        foreach (var reg in w.Regions) foreach (var p in reg.Pops) { p.Satisfaction = s; p.LivingRef = r; }
+        foreach (var reg in w.Regions) foreach (var p in reg.Pops) { p.SetFill(s); p.LivingRef = r; }
         w.Bank!.Confidence = 1.0;
         PriceOfBread.SimCore.Credit.Step(w, w.Coef);
         return w.Bank.Confidence;
@@ -128,7 +128,7 @@ public class SatReadersToDiscontentTests
             Assert.True(pops.Count > 50, $"前提：POP が少ない {pops.Count}");
             foreach (var p in pops) Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));
             Assert.Equal(0.0, Politics.AvgMassDiscontent(w));
-            Assert.Equal(0.0, UtilityAgent.UnrestOf(w, NationalScore.MeanSatisfaction(w)));
+            Assert.Equal(0.0, UtilityAgent.UnrestOf(w));
             Assert.Equal(0.3, NationalScore.MeanSatisfaction(w), 9);   // 前提：満足度は低い（旧の式 0.62−満足度 なら不穏は 0.32 になる盤面）
         }
         // (1663) 信任は不穏を読まない＝R＝s・R＜s で同じ値

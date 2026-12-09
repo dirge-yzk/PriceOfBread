@@ -1,0 +1,22 @@
+# read_sa（記録だけ）seeds 1 - 10 base D:/PoB_work/keep_1744/base_ins arm E:/PoB_work/keep_1711/n1
+seeds	base=10	arm=10
+rows	base=146875	arm=147100
+nations	base=68	arm=76
+sat_mean	base=0.206633	arm=0.453943	arm/base=2.197
+dis_mean	base=0.0298344	arm=0.0353248	arm/base=1.184
+mil_mean	base=0.0806567	arm=0.0746875	arm/base=0.926
+coop_old_mean	base=-0.00316839	arm=0.290366	arm/base=-91.64
+coop_new_mean	base=-0.0806567	arm=-0.0746875	arm/base=0.926
+coop_old_pos_share	base=0.477896	arm=0.828008	arm/base=1.733
+coop_new_pos_share	base=0	arm=0
+gate_old_open_share	base=0.931295	arm=0.480965	arm/base=0.5164
+mandate_sat_term_mean	base=0.0333095	arm=0.209959	arm/base=6.303
+mandate_sat_term_pos_share	base=0.604916	arm=0.893909	arm/base=1.478
+crime_vessel_ratio_massapprox	base=1.20668	arm=1.68092	arm/base=1.393
+crime_vessel_new_over_old	base=none	arm=none
+polity_transitions	base=871	arm=2562
+mandate_mean	base=0.543991	arm=0.701776	arm/base=1.29
+mandate_gt05_share	base=0.645903	arm=0.915126	arm/base=1.417
+legitimacy_mean	base=0.750542	arm=0.823508	arm/base=1.097
+theft_sum_per_month	base=1.03771e+06	arm=676909	arm/base=0.6523
+theft_seeds	base=10	arm=10

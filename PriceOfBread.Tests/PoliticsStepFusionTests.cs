@@ -23,7 +23,7 @@ public class PoliticsStepFusionTests
                 p.Consciousness = (i * 37 % 101) / 101.0;
                 p.Literacy = (i * 53 % 97) / 97.0;
                 p.Militancy = (i * 29 % 89) / 89.0;
-                p.Satisfaction = (i * 41 % 83) / 83.0;
+                p.SetFill((i * 41 % 83) / 83.0);
                 p.NewsFill = (i * 19 % 79) / 79.0;
                 p.CoreEthnicShare = new Share((i * 23 % 73) / 73.0);
                 p.FoodNeed = 1.0 + i % 3;
@@ -44,7 +44,7 @@ public class PoliticsStepFusionTests
             Add(p.Consciousness); Add(p.Militancy); Add(p.MilVoice); Add(p.MilNation); Add(p.MilFamine); Add(p.LivingRef); Add(p.FoodRef);
             foreach (var v in p.IdeologyShares) Add(v);
         }
-        Add(w.MeanSatisfactionPol); Add(w.DynasticMandate); Add(w.ReformistPower); Add(w.RadicalPower);
+        Add(w.DynasticMandate); Add(w.ReformistPower); Add(w.RadicalPower);
         return (x, s, n);
     }
 
@@ -75,9 +75,11 @@ public class PoliticsStepFusionTests
         Assert.Equal(GoldenMandateBits, BitConverter.DoubleToInt64Bits(w.DynasticMandate));
     }
 
-    private const long GoldenLegitimacyBits = 4606721093879751474L;
-    private const long GoldenMandateBits = 4603132852148387946L;
+    // (1746) c222sa：天命の満足の項と MeanSatisfactionPol を消した木（満足度は需要の台帳 NeedMet÷NeedTotal で置く）で取り直した（旧 4606721093879751474・4603132852148387946・104・22201231709988281・-3344643892882560757）
+    // (1746) 後半：天命に符号つきの不満度の項を足した木で取り直した（前半 4606721003981962090・4602678819172646912・104・4588346975217237433・-7948432550519374657）。
+    private const long GoldenLegitimacyBits = 4606721006463706859L;
+    private const long GoldenMandateBits = 4602691310445872360L;
     private const int GoldenCount = 104;
-    private const long GoldenXor = 22201231709988281L;
-    private const long GoldenSum = -3344643892882560757L;
+    private const long GoldenXor = 4588357555606214941L;
+    private const long GoldenSum = -7948420111807341811L;
 }

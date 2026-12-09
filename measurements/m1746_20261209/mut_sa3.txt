@@ -1,0 +1,10 @@
+# (1746) c222sa 突然変異（使い捨ての木 D:/PoB_work/c222sa_work/mut_tree・名指しの --filter FullyQualifiedName~SatisfactionAbolitionTests|FullyQualifiedName~RetiredNameRosterTests）
+mu0	T1=緑 T2=緑 T3=緑 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu1	T1=緑 T2=赤 T3=緑 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu2	T1=緑 T2=緑 T3=赤 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu3	T1=赤 T2=緑 T3=赤 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu4	T1=緑 T2=緑 T3=緑 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=赤	失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu5	T1=緑 T2=緑 T3=赤 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu6	T1=緑 T2=緑 T3=赤 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu7	T1=緑 T2=赤 T3=緑 T4=緑 T5=緑 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu8	T1=緑 T2=緑 T3=赤 T4=緑 T5=赤 RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり=緑	失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)

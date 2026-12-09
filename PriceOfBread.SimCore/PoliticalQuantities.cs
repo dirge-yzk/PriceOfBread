@@ -118,19 +118,16 @@ public static class PoliticalQuantities
         return !(friction > 0) ? 1.0 : 1.0 / (1.0 + friction);
     }
 
-    // (1648) Politics.Step の 2 回の POP の走査（NationalScore.MeanSatisfaction と旧 MandateBase）を 1 回へ。5 つの和は旧の口と同じ式・同じ足す順。
-    internal static (double meanSat, double share, double sat) ScanMeanSatAndMandateBase(World w)
+    // (1648) 旧 MandateBase の未教育の割合（(1746) 満足度の 3 つの和を消した＝残る 2 つの和は旧の口と同じ式・同じ足す順）。
+    internal static double IlliterateShare(World w)
     {
-        double s = 0, n = 0, size = 0, illit = 0, sat = 0;
+        double size = 0, illit = 0;
         foreach (var p in w.AllPops())
         {
-            double sv = p.Satisfaction;
-            if (Politics.IsMassPop(p)) { s += sv * p.Size; n += p.Size; }
             size += p.Size;
             double u = p.Size * (1.0 - p.Literacy);
             illit += u;
-            sat += u * sv;
         }
-        return (n > 0 ? s / n : 0, size > 1e-9 ? illit / size : 1.0, illit > 1e-9 ? sat / illit : -1);
+        return size > 1e-9 ? illit / size : 1.0;
     }
 }

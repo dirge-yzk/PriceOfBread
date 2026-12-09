@@ -83,7 +83,7 @@ public class RevoltIgnitionTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         sim.Run(20);
         var r = sim.World.Region; var c = sim.World.Coef;
-        foreach (var p in r.Pops) { p.Militancy = 0.6; p.Satisfaction = 0.3; }
+        foreach (var p in r.Pops) { p.Militancy = 0.6; p.SetFill(0.3); }
         foreach (var fill in new[] { 1.0, 0.7, 0.0 })   // 主食充足をどう振っても熱は動かない＝熱の**外側**に欠乏因子はもう無い
         {
             r.FoodFill = fill;
@@ -416,7 +416,7 @@ public class RevoltIgnitionTests
         // ⚠σが 0.03→0.30 になったので、注入した闘争度が Politics.Step の**同一ティック内**で大きく動く（旧はσが小さく事実上不動だった）。
         //   この番人は**点火の門**を測るものであってσを測るものではないので、σを0にピンして盤面を凍結する＝較正値から独立させる。
         w.Coef.MilitancySpeed = FractionPerQuarter.FromQuarter(0);
-        foreach (var p in home.Pops) { p.Militancy = regionMilitancy; p.Satisfaction = 0; p.Consciousness = 0; }
+        foreach (var p in home.Pops) { p.Militancy = regionMilitancy; p.SetFill(0); p.Consciousness = 0; }
         var f = new FactionState
         {
             Region = home, Bloc = 2, Ideo = (int)Ideology.Communism,
@@ -770,9 +770,9 @@ public class RevoltIgnitionTests
     private static Region 段6_飢えた州を作る(World w, int idx)
     {
         var hungry = w.Regions[idx];
-        foreach (var r in w.Regions) { r.FoodFill = 1.0; foreach (var p in r.Pops) { p.Militancy = 0; p.Satisfaction = 1.0; } }
+        foreach (var r in w.Regions) { r.FoodFill = 1.0; foreach (var p in r.Pops) { p.Militancy = 0; p.SetFill(1.0); } }
         hungry.FoodFill = 0.0;
-        foreach (var p in hungry.Pops) { p.Militancy = 1.0; p.Satisfaction = 0.0; }
+        foreach (var p in hungry.Pops) { p.Militancy = 1.0; p.SetFill(0.0); }
         Assert.True(Politics.RegionRevoltHeat(hungry, w.Coef) > w.Coef.RegionalRevoltThreshold, "前提が崩れた：飢えた州の熱が閾値を超えていない");
         return hungry;
     }

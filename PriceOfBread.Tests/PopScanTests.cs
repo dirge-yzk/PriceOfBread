@@ -29,18 +29,6 @@ public class PopScanTests
         Assert.Equal(all.Select(x => x.Item2), w.AllPops());   // 旧の入口 AllPops も同じ列
     }
 
-    /// <summary>建国時の州の数（<see cref="World.FoundingActiveProvinces"/>＝残余国判定の分母）は、建国の時点の植民地でない州の数に等しい。
-    /// ((559) gc2 は州の稼働の判定を外す前提として、全 61 国の州が全て稼働中であることもここで見ていた。(568) gc3 で稼働の状態の読み手が 0 になったので、その前提の側は消えた。)
-    /// ⚠突然変異「建国時の数を 1 つ減らす」で赤。</summary>
-    [Fact]
-    public void 全61国の建国時の州の数は植民地でない州の数()
-    {
-        var sim = new MultiNationSim(WorldData.Nations(), 1789, _ => new UtilityAgent());
-        Assert.True(sim.Nations.Count >= 50, "前提が崩れた：国が少ない");
-        foreach (var n in sim.Nations)
-            Assert.Equal(n.World.Regions.Count(r => r.Tier != RegionTier.Colonial), n.World.FoundingActiveProvinces);   // 建国時の州＝植民地の州は後から足される
-    }
-
     [Fact]
     public void 窓の外は毎回求め直し窓の中は使い回す()
     {

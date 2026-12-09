@@ -92,7 +92,8 @@ public sealed class Pop
     private MoneyStock _savings;
     public MoneyStock Debt;
     public MoneyStock BondHoldings;
-    public double Satisfaction = 1.0;
+    public double NeedFill => NeedTotal > 1e-9 ? PoliticalQuantities.Clamp01(NeedMet / NeedTotal) : 1.0;   // (1746) 充足の比（不満度の材料だけが読む・旧の欄 Satisfaction の書き手 EconomyStep と同じ式）
+    public double Satisfaction => NeedFill;   // (1746) 画面と Runner の読み口だけ（SimCore の判断は読まない・台帳 B018）
     public double Literacy;
     public double Consciousness;
     public double Militancy;

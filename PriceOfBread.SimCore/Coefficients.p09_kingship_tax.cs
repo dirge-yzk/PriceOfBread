@@ -15,7 +15,6 @@ public sealed partial class Coefficients
     public double MandateOverStockLegitPower = 2;   // Government.Spend は S へ足す量を残りの在庫 max(0, b−S) で止める＝在庫を使い切る（S は b で止まる）
 
     // === 王権議会（内部状態）===
-    public double CoopPublicSatPivot = 0.14;   // 協力度③世論↔体制（CoopPublicRegime）の満足項の中立点
     public double CoopClassAffinityWeight = 0.5;      // 協力度（議会↔王権）の階級親和項の重み：王権の基盤=旧支配層（史実精査§5判断②）と議席の構成の距離＝Σ議席×(保守+1/自由0/社会−1)（2026-09-26 回5-1 Q16＝旧は第一党の札1つ）・王冠の無い国は0
     public double CoopPolicyGapWeight = 1.0;          // Policy の目標
     public double CoopConflictMemoryWeight = 1.0;     // 協力度（議会↔王権）の紛争記憶項の重み：既存 MandateSpent ストック（反対を押し切った累積＝敵対の蓄積器・史実精査§4-b「新規状態を作らず参照」）をそのまま減算
@@ -50,7 +49,7 @@ public sealed partial class Coefficients
     public double ShogunateEndTension = 40.0;     // 幕府が倒れる外圧＝対外緊張（黒船）
     public double ShogunateEndMilitancy = 0.5;    // 幕府が倒れる内圧＝大衆の闘争度（同ゲートの内圧(c)と同水準）
     // --- 政体形態の実績ストック（信認⇔失望・経路依存）---
-    public double RegimeRecordAccumRate = 0.02;    // CoopPublicRegime（満足−闘争）×これ/四半期で現政体系統の実績が符号のまま積む（+信認/−失望）
+    public double RegimeRecordAccumRate = 0.02;    // CoopPublicRegime（−符号つきの不満度−闘争・(1746)）×これ/四半期で現政体系統の実績が符号のまま積む（+信認/−失望）
     public double RegimeRecordSuccessTenureGate = 20.0;  // 正の信認が満額になる在任年数（長期成功のみ信認へ寄る＝始まったばかりの形態は実績を持てない）
     public double RegimeRecordDecay = 0.00346;     // 実績の四半期減衰率（半減期50年＝2世代・ユーザー指定）
     public double RegimeTrackRecordWeight = 0.3;   // 主フラグ：Transition の各政体支持へ符号付き乗数 (1+これ×実績) を掛ける＝信認された形態は選ばれ/粘り、失望された形態は避けられる
@@ -60,8 +59,6 @@ public sealed partial class Coefficients
     public double OpiumLaborPenalty = 1.0;       // 依存が労働供給を蝕む＝成人労働×(1−これ×中毒度)（床0.5）
     public double OpiumBanTensionPerMonth = 2.5;     // 禁令中の輸出国との緊張蓄積/月（取締り・没収が敵意を積む＝林則徐→アヘン戦争。開戦閾値160へ数年で到達する規模）
     public double OpiumBanThreshold = 0.05;      // AIが禁令を出す全国平均中毒度の閾値（解除は×0.3のヒステリシス）
-    public double DynMandateSatWeight = 0.6;    // 満足重み×(未教育層加重の平均満足−中立点)÷(1−中立点)（第5段5-3＝天命の母数を未教育層へ再定義）
-    public double DynMandateSatPivot = 0.16;   // 天命の満足項の中立点（これ未満で天命を削る）
     public double DynMandateFoodWeight = 1.0;   // 食料重み×min(0, FoodFill−アンカー)
     public double DynMandateFoodAnchor = 0.8;   // 食料アンカー＝飢饉閾値基準（プローブ検証済み：1.0基準は慢性輸入国=英を常時罰し終盤BD化→0.8で解消。罰すべきは飢饉であって輸入依存ではない）
     public double DynMandateEmaRate = 0.08;     // EMA率/四半期（時定数≈3年）

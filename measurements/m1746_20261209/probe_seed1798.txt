@@ -1,0 +1,17 @@
+D:\PoB_work\c222sa_probeart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:07:35.34]     PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される [FAIL]
+  失敗 PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される [7 m 34 s]
+  エラー メッセージ:
+   System.IO.FileNotFoundException : Could not find file 'D:\PoB_work\c222sa_work\probe\tmp1798\pob_instr_2d5a92bb178d46b49563daa03a1eac74\disccontact_s1798.tsv'.
+  スタック トレース:
+     at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.Strategies.FileStreamHelpers.ChooseStrategyCore(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at System.IO.StreamReader.ValidateArgsAndOpenPath(String path, Int32 bufferSize)
+   at System.IO.File.ReadAllLines(String path, Encoding encoding)
+   at PriceOfBread.Tests.InstrumentsTests.Table(String path) in D:\PoB_work\wt_c222sa\PriceOfBread.Tests\InstrumentsTests.cs:line 149
+   at PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される() in D:\PoB_work\wt_c222sa\PriceOfBread.Tests\InstrumentsTests.cs:line 2449
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 7 m 34 s - PriceOfBread.Tests.dll (net10.0)

@@ -36,7 +36,7 @@ public static class CrownParliament
         double lean = SoldierCrownLean(w);
         double milAff = c.ArmyMilitarismAffinity * PoliticalQuantities.OfficerAppointmentCrownward(w);
 
-        w.CoopPublicRegime = System.Math.Clamp((w.MeanSatisfactionPol - c.CoopPublicSatPivot) / (1.0 - c.CoopPublicSatPivot) - Politics.AvgMassMilitancy(w), -1, 1);
+        w.CoopPublicRegime = System.Math.Clamp(-c.WantWeight * Politics.AvgMassLivingWant(w) - Politics.AvgMassMilitancy(w), -1, 1);   // (1746) 満足の項を大衆の符号つきの不満度へ付け替えた（中立点＝参照点・台帳 B018）＝正の側が残る（政体の実績が負に張り付かない）
 
         if (w.Seizure == SeizureForm.None)
         {

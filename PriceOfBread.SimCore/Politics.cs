@@ -57,8 +57,9 @@ public static class Politics
 
     internal static double LivingWant(Pop p)
     {
-        double refv = p.LivingRef < 0 ? p.Satisfaction : p.LivingRef;
-        return refv - p.Satisfaction;
+        double s = p.NeedFill;   // (1746) 充足の比（旧の欄 Satisfaction と同じ値）
+        double refv = p.LivingRef < 0 ? s : p.LivingRef;
+        return refv - s;
     }
 
     internal static double FamineDrive(Pop p, Coefficients c)
@@ -151,7 +152,7 @@ public static class Politics
             p.Consciousness = PoliticalQuantities.Toward(p.Consciousness, target, c.ConsciousnessSpeed);
         }
         {
-            if (p.LivingRef < 0) p.LivingRef = p.Satisfaction;
+            if (p.LivingRef < 0) p.LivingRef = p.NeedFill;
             double foodFill = p.FoodNeed > 1e-9 ? Math.Min(1.0, p.FoodMet / p.FoodNeed) : double.NaN;
             if (p.FoodRef < 0 && foodFill >= 0) p.FoodRef = foodFill;
             double voice = PoliticalTerm(w, c, p, AxisDistance(p, regimeCoord));
@@ -170,7 +171,7 @@ public static class Politics
             double target = PoliticalQuantities.Clamp01(sum);
             p.Militancy = PoliticalQuantities.Toward(p.Militancy, target, c.MilitancySpeed);
             if (c.LivingRefSpeed > 0)
-                p.LivingRef = PoliticalQuantities.Toward(p.LivingRef, p.Satisfaction, c.LivingRefSpeed);
+                p.LivingRef = PoliticalQuantities.Toward(p.LivingRef, p.NeedFill, c.LivingRefSpeed);
             if (c.LivingRefSpeed > 0 && foodFill >= 0)
                 p.FoodRef = PoliticalQuantities.Toward(p.FoodRef, foodFill, c.LivingRefSpeed);
         }
@@ -182,17 +183,16 @@ public static class Politics
 
         var (hope, conscSum, sizeSum) = MeasureMobilization(w, c);
         double reformist = w.ReformistPower, radical = w.RadicalPower;
-        var scanPq = PoliticalQuantities.ScanMeanSatAndMandateBase(w); w.MeanSatisfactionPol = sizeSum > 1e-9 ? scanPq.meanSat : 1.0;
+        double uneduShare = PoliticalQuantities.IlliterateShare(w);   // (1746) 満足度の平均と未教育層の満足は消した（天命・協力度・一党支配の門の読み手を消した・台帳 B018）
 
 
         double dynErodeMul = 1.0, dynRegenMul = 1.0;
         {   // 天命：Step の先頭の `!w.PoliticsEnabled` の早い return の後ろ＝政治が止まっている国では DynasticMandate は動かない
             if (w.DynasticMandate < 0) w.DynasticMandate = 0.5;
             double dmPrev = w.DynasticMandate;
-            var (uneduShare, uneduSatAvg) = (scanPq.share, scanPq.sat);
-            double dmSat = c.DynMandateSatWeight * ((uneduSatAvg >= 0 ? uneduSatAvg : w.MeanSatisfactionPol) - c.DynMandateSatPivot) / (1.0 - c.DynMandateSatPivot);
             double dmFood = c.DynMandateFoodWeight * Math.Min(0, w.FoodFill - c.DynMandateFoodAnchor);
-            double dynPerf = dmSat + dmFood;
+            double dmLiving = -c.WantWeight * AvgMassLivingWant(w);   // (1746) 大衆の符号つきの不満度（中立点＝参照点 R＝s・新しい閾値なし）＝暮らしが参照点より良ければ天命を足し、悪ければ削る
+            double dynPerf = dmLiving + dmFood;
             double dmTarget = PoliticalQuantities.Clamp01(0.5 + dynPerf);
             w.DynasticMandate = PoliticalQuantities.Toward(w.DynasticMandate, dmTarget, c.DynMandateEmaRate);
             if (w.Explain != null)
@@ -201,7 +201,7 @@ public static class Politics
                 w.Explain.Reset("DynasticMandate");
                 w.Explain.Add("DynasticMandate", "前期からの天命(履歴の累積)", dmPrev);
                 w.Explain.Add("DynasticMandate", "中立への回帰", r * (0.5 - dmPrev));
-                w.Explain.Add("DynasticMandate", "未教育層の満足(天命の母数)", r * dmSat);
+                w.Explain.Add("DynasticMandate", "大衆の暮らしの評価(符号つきの不満度)", r * dmLiving);
                 w.Explain.Add("DynasticMandate", "飢えの評価", r * dmFood);
                 double dmClamp = r * ((dmTarget - 0.5) - dynPerf);
                 if (dmClamp != 0) w.Explain.Add("DynasticMandate", "評価の飽和", dmClamp);
@@ -236,7 +236,7 @@ public static class Politics
                 erosion += constErode;
                 w.Explain?.Add("Legitimacy", "議会の反王党派議席(立憲君主の形骸化)", -constErode);
             }
-            if (PolicyPreferences.HasLegislature(w.Polity) && maxSeat > c.PartyDominanceThreshold.Value && w.MeanSatisfactionPol < c.DominanceInstabilitySatisfaction)
+            if (PolicyPreferences.HasLegislature(w.Polity) && maxSeat > c.PartyDominanceThreshold.Value)   // (1746) 満足度の門を消した（基線で 93% の四半期が開いていた）
             {
                 double domErode = c.DominanceLegitimacyErosion * (maxSeat - c.PartyDominanceThreshold.Value) / (1 - c.PartyDominanceThreshold.Value) * dynErodeMul;
                 erosion += domErode;
@@ -317,8 +317,7 @@ public static class Politics
         var agg = Ideologies.National(w);
         double[] curCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
         double bourgeoisCoup = 0;
-        if (c.BourgeoisCoupWeight > 0 && w.ParliamentEnabled && PolicyPreferences.HasLegislature(w.Polity)
-            && w.MeanSatisfactionPol < c.DominanceInstabilitySatisfaction)
+        if (c.BourgeoisCoupWeight > 0 && w.ParliamentEnabled && PolicyPreferences.HasLegislature(w.Polity))   // (1746) 満足度の門を消した＝同じ式の大衆の闘争度が危機を持つ
         {
             var (_, modernPower, _) = InterestGroups.Blocs(w);
             bourgeoisCoup = c.BourgeoisCoupWeight * modernPower * AvgMassMilitancy(w);
@@ -1135,6 +1134,15 @@ public static class Politics
         foreach (var p in w.AllPops())
             if (IsMassPop(p)) { mil += p.Militancy * p.Size; size += p.Size; }
         return !(size > 1e-9) ? 0 : mil / size;
+    }
+
+    /// <summary>(1746) 大衆の規模加重の平均 R−s（<see cref="LivingWant"/>）。不満度 D＝Clamp01(WantWeight×Pos(R−s)) の Pos と切りを外した符号つきの形の材料＝協力度と天命が読む（中立点は参照点）。</summary>
+    public static double AvgMassLivingWant(World w)
+    {
+        double want = 0, size = 0;
+        foreach (var p in w.AllPops())
+            if (IsMassPop(p)) { want += LivingWant(p) * p.Size; size += p.Size; }
+        return !(size > 1e-9) ? 0 : want / size;
     }
 
     public static double AvgMassDiscontent(World w)

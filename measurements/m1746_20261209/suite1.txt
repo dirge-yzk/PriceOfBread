@@ -1,0 +1,31 @@
+# (1426) split suite 木=/d/PoB_work/wt_c222sa HEAD=497cf4a95 2026-12-09 22:42:44
+list-tests Tests(Category!=FullLength)=3536 分け: H1=38 H2=94 I1=353 I2=459 R=2592 分けの和=3536 Tests.Ui=262 和=3798 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 248 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 216 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   353、スキップ:     0、合計:   353、期間: 4 m 9 s - PriceOfBread.Tests.dll (net10.0) 壁 252 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   458、スキップ:     0、合計:   459、期間: 4 m 15 s - PriceOfBread.Tests.dll (net10.0) 壁 258 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2591、スキップ:     1、合計:  2592、期間: 10 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 623 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 623 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 338) [< 1 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   262、スキップ:     0、合計:   262、期間: 1 m 13 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=1 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 7 m 54 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される [5 m 45 s]
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+ 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 80・その月の額の和 2410
+ 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
+ 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 353・合格 353・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 458・失敗 1・スキップ 0
+trx tests_R.trx：合計 2592・合格 2591・失敗 0・スキップ 1
+trx ui.trx：合計 262・合格 262・失敗 0・スキップ 0
+和：合計 3798・合格 3795・失敗 1・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 338)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3798・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-09 23:05:51

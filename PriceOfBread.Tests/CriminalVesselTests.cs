@@ -143,7 +143,7 @@ public class CriminalVesselTests
 
     private static Pop Plant(Region r, int classId, double size = 100)
     {
-        var p = new Pop { ClassId = classId, ClassName = "試験", IsUrban = false, Size = size, Savings = new MoneyStock(1_000_000), Satisfaction = 1.0, Literacy = 0.1 };
+        var p = new Pop { ClassId = classId, ClassName = "試験", IsUrban = false, Size = size, Savings = new MoneyStock(1_000_000), Literacy = 0.1 };
         p.LastEarnedPerMonth = new MoneyPerMonth(1000);
         p.LandRentPerMonth = new MoneyPerMonth(500);
         r.Pops.Add(p);
@@ -190,8 +190,8 @@ public class CriminalVesselTests
         double Moved(int ruralClass)
         {
             var coef = new Coefficients();
-            var rural = new Pop { ClassId = ruralClass, ClassName = "農", IsUrban = false, Size = 100, Savings = new MoneyStock(1000), Satisfaction = 1.0 };
-            var urban = new Pop { ClassId = PopClass.Worker, ClassName = "工", IsUrban = true, Size = 100, Savings = new MoneyStock(1000), Satisfaction = 1.0 };
+            var rural = new Pop { ClassId = ruralClass, ClassName = "農", IsUrban = false, Size = 100, Savings = new MoneyStock(1000) };
+            var urban = new Pop { ClassId = PopClass.Worker, ClassName = "工", IsUrban = true, Size = 100, Savings = new MoneyStock(1000) };
             rural.EarnedPerMonth = new MoneyPerMonth(100); urban.EarnedPerMonth = new MoneyPerMonth(100_000);   // 都市の賃金が圧倒的＝農村から流れる
             var region = new Region { Pops = [rural, urban], CapitalEnabled = false };
             PopDecision.Run(region, coef);
@@ -207,8 +207,8 @@ public class CriminalVesselTests
         double Moved(int classId)
         {
             var coef = new Coefficients();
-            var sp = new Pop { ClassId = classId, ClassName = "甲", IsUrban = false, Size = 100, Savings = new MoneyStock(1000), Satisfaction = 1.0 };
-            var dp = new Pop { ClassId = classId, ClassName = "甲", IsUrban = false, Size = 100, Savings = new MoneyStock(1000), Satisfaction = 1.0 };
+            var sp = new Pop { ClassId = classId, ClassName = "甲", IsUrban = false, Size = 100, Savings = new MoneyStock(1000) };
+            var dp = new Pop { ClassId = classId, ClassName = "甲", IsUrban = false, Size = 100, Savings = new MoneyStock(1000) };
             var src = new Region { Pops = [sp] }; var dst = new Region { Pops = [dp] };
             typeof(Territory).GetMethod("MoveRegion", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [src, dst, 0.5, new[] { 100.0 }, coef]);
             return 100 - sp.Size;

@@ -50,7 +50,7 @@ public sealed class NonNegativeBounds : IInvariant
         {
             Require(p.Savings.Value, $"貯蓄[{p.ClassName}]");
             Require(p.Size, "規模");
-            if (double.IsNaN(p.Satisfaction) || double.IsInfinity(p.Satisfaction))
+            if (double.IsNaN(p.NeedFill) || double.IsInfinity(p.NeedFill))
                 throw new InvariantViolationException($"{Name}：充足度が NaN／∞");
             double sa = 0; bool neg = p.Ages.Length != 2 * Pop.Layout.Bands;
             foreach (var x in p.Ages) { if (!(x >= 0)) neg = true; sa += x; }
