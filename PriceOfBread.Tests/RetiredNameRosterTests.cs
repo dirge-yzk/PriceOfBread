@@ -38,6 +38,7 @@ public class RetiredNameRosterTests
         ("DeletedFk1699", new Regex(@"\b(CollapsePeaceOneShare|ImposeCrownFromLoser|SecessionTreasuryByMoney|CollapseReachPushShare)\b", RegexOptions.Compiled), "2026-12-08", "(1699) c206fk 期限を過ぎた旗 4 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedFm1702", new Regex(@"\b(SummonByInterestShare|RailByRegion|TreatyPortHomeOnly)\b", RegexOptions.Compiled), "2026-12-08", "(1702) c207fm 期限を過ぎた旗 3 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedRp1668", new Regex(@"\b(RegionalPriceLevelWeight|RegionalPriceLevelMin|RegionalPriceLevelMax|LocalPriceMultiplier)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率」の束 20（州の物価の乗数 3 本と欄 Region.LocalPriceMultiplier）・作者 2026-10-16「全てのバフ・デバフ(特に倍率を変更するもの）は全て削除したいです。」(1668)"),
+        ("DeletedAb1739", new Regex(@"(ReligiousUnity|CulturalGoodId)", RegexOptions.Compiled), "2026-12-09", "(1739) c220ab 台帳 A019・A024・B057（作者 12-09「威信など過去に廃止した値がソースコードに残っていれば、全部消してください」）＝宗教統一度と象徴的主食の欄（読み手 0・world.json の鍵 37 行も消した）"),
         ("DeletedDk1719", new Regex(@"LandRejectKm", RegexOptions.Compiled), "2026-12-08", "(1719) c213dk 読み手 0 の定数 SeaGraph.LandRejectKm を消した。台帳 A019・A024（使わなくなった値は消す）"),
     ];
 
@@ -225,5 +226,14 @@ public class RetiredNameRosterTests
         foreach (var a in Allowed) Assert.Contains(a.Name, names);
         Assert.Equal(Allowed.Length, Allowed.Select(a => a.Name + "|" + a.Project + "|" + a.File).Distinct().Count());
         foreach (var a in Allowed) Assert.True(a.Lines > 0, $"{a.Name}|{a.Project}|{a.File} の許可が 0（行ごと消す）");
+    }
+
+    /// <summary>(1739) world.json に廃止した欄 culturalGoodId の鍵が残っていない。読み込みは未知の鍵で落ちない作りなので、この見張りが唯一。突然変異＝鍵を 1 行戻す→赤。</summary>
+    [Fact]
+    public void 世界データに廃止した欄の鍵が残っていない()
+    {
+        string json = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "world.json"));
+        Assert.True(json.Length > 10000, "world.json を読めていない");
+        Assert.DoesNotContain("culturalGoodId", json);
     }
 }
