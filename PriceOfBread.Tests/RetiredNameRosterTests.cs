@@ -47,7 +47,7 @@ public class RetiredNameRosterTests
     [
         ("TechLevel", "SimCore", "MultiNationSim.cs", 3),
         ("TechLevel", "SimCore", "TechEducation.cs", 7),
-        ("TechLevel", "SimCore", "World.cs", 2),
+        ("TechLevel", "SimCore", "World.cs", 1),   // (1737) c219tl：2→1＝生産性の括弧の行を消した（欄の宣言が残る）
         ("TechLevel", "App", "ViewModels/GameViewModel.Header.cs", 1),
 
         ("WorldTechLevel", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),

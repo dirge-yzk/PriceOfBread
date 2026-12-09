@@ -16,16 +16,15 @@ public class ModernizeReturnAndScoreTests
     private static MultiNationSim Four()
         => new([NationConfig.France(), NationConfig.Japan(), NationConfig.Britain(), NationConfig.America()], seed: 1789);
 
-    /// <summary>限界収益の式の係数を事前登録 [6] M1 の値に固定し、techProd を 1.0 に（技術水準 0・労働時間の疲労なし・労働組合なし・罷業なし）、州の資本をそろえる。</summary>
+    /// <summary>限界収益の式の係数を事前登録 [6] M1 の値に固定し、生産性の乗数を 1.0 に（労働時間の疲労なし・労働組合なし・罷業なし）、州の資本をそろえる。(1737) 技術の梃子と技術水準の置きは消した。</summary>
     private static World Neutral(MultiNationSim sim, int idx, double industrialization)
     {
         var w = sim.Nations[idx].World;
         var c = w.Coef;
-        c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7; c.IndTechLeverage = 2.4;
+        c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7;
         c.CrowdingOutWeight = 1.0; c.EquityHeatEuphoria = 0.05;
         c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0; c.StrikeProductionHit = 0;
         w.LaborUnion = LaborUnionLaw.Illegal;
-        w.TechLevel = 0;
         foreach (var r in w.Regions) { r.Industrialization = industrialization; r.OldVintageCapital = 0; r.StrandedVintage = 0; r.CrowdingPremium = 0; r.FinancialHeat = 0; }
         return w;
     }
@@ -38,23 +37,24 @@ public class ModernizeReturnAndScoreTests
         var w = Neutral(Four(), 0, 0);
         var r = w.Regions.First();
         var c = w.Coef;
-        // I=0・技術の梃子 0：gross＝1.2÷1²＝1.2・hurdle＝0.7 → 1−0.7÷1.2
-        Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c, 1.0), 12);
-        // I=0・techProd=2（techLev=1）：gross＝1.2×(1＋2.4)＝4.08 → 1−0.7÷4.08
-        Assert.Equal(0.8284313725490196, EconomyStep.ReturnShare(r, c, 2.0), 12);
-        // I=1.0・技術の梃子 0：sat＝1.4・gross＝1.2÷1.96＝0.6122…＜0.7（ハードルを割る）→ 0
+        // I=0：gross＝1.2÷1²＝1.2・hurdle＝0.7 → 1−0.7÷1.2
+        Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);
+        // (1737) ㉜ の書き換え：旧は techProd=2（techLev=1）で gross＝1.2×(1＋2.4)＝4.08 → 0.828…。梃子を消した後は技術水準 1.5 でも同じ 1−0.7÷1.2
+        w.TechLevel = 1.5;
+        Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);
+        // I=1.0：sat＝1.4・gross＝1.2÷1.96＝0.6122…＜0.7（ハードルを割る）→ 0
         r.Industrialization = 1.0;
-        Assert.Equal(0.0, EconomyStep.ReturnShare(r, c, 1.0));
+        Assert.Equal(0.0, EconomyStep.ReturnShare(r, c));
         // 締め出し：CrowdingPremium＝0.2（重み 1）でハードルが 0.9 に上がる → 1−0.9÷1.2
         r.Industrialization = 0; r.CrowdingPremium = 0.2;
-        Assert.Equal(0.25, EconomyStep.ReturnShare(r, c, 1.0), 12);
+        Assert.Equal(0.25, EconomyStep.ReturnShare(r, c), 12);
         // 金融の熱はハードルを下げる：FinancialHeat＝1.0（係数 0.05）で hurdle＝0.7＋0.2−0.05＝0.85
         r.FinancialHeat = 1.0;
-        Assert.Equal(1.0 - 0.85 / 1.2, EconomyStep.ReturnShare(r, c, 1.0), 12);
+        Assert.Equal(1.0 - 0.85 / 1.2, EconomyStep.ReturnShare(r, c), 12);
         // NaN の入力は 0（fail-closed）
         r.CrowdingPremium = 0; r.FinancialHeat = 0;
         c.IndProductivityGain = double.NaN;
-        Assert.Equal(0.0, EconomyStep.ReturnShare(r, c, 1.0));
+        Assert.Equal(0.0, EconomyStep.ReturnShare(r, c));
     }
 
     [Fact]
@@ -63,24 +63,25 @@ public class ModernizeReturnAndScoreTests
         // EconomyStep.Run の私的投資の netReturn＝gross−hurdle（InvestmentReturn）。信号は同じ関数の gross と hurdle から割合を作る。
         var w = Neutral(Four(), 0, 0.5);
         var r = w.Regions.First();
-        var (techLev, sat, gross, hurdle) = EconomyStep.InvestmentReturn(r, w.Coef, 1.5);
-        Assert.Equal(0.5, techLev, 12);
+        // (1737) ㉜ の書き換え：旧は倍 1.5（techLev 0.5）で gross＝1.2÷sat²×(1＋2.4×0.5)。梃子を消した後は 1.2÷sat² だけ（技術水準を置いても同じ）
+        w.TechLevel = 1.5;
+        var (sat, gross, hurdle) = EconomyStep.InvestmentReturn(r, w.Coef);
         Assert.Equal(1.2, sat, 12);                                         // 1＋0.5÷2.5
-        Assert.Equal(1.2 / 1.44 * (1.0 + 2.4 * 0.5), gross, 12);            // 1.2÷sat²×(1＋2.4×0.5)
+        Assert.Equal(1.2 / 1.44, gross, 12);                                // 1.2÷sat²
         Assert.Equal(0.7, hurdle, 12);
-        Assert.Equal(1.0 - 0.7 / gross, EconomyStep.ReturnShare(r, w.Coef, 1.5), 12);
+        Assert.Equal(1.0 - 0.7 / gross, EconomyStep.ReturnShare(r, w.Coef), 12);
     }
 
     [Fact]
-    public void 工場の生産性の乗数の抜き出しは技術の逓減の式のままである()
+    public void 工場の生産性の乗数は技術水準に依らない()
     {
         var w = Neutral(Four(), 0, 0);
         var r = w.Regions.First();
-        // 疲労なし・組合なし・罷業なし：techProd＝1＋min(T,2)＋max(0,T−2)×0.3
+        // (1737) ㉜ の書き換え：旧は 1＋min(T,2)＋max(0,T−2)×0.3（1・2.5・3・3.6）。括弧を消した後は疲労なし・組合なし・罷業なしで 1.0
         w.TechLevel = 0.0; Assert.Equal(1.0, w.TechProductivity(r), 12);
-        w.TechLevel = 1.5; Assert.Equal(2.5, w.TechProductivity(r), 12);
-        w.TechLevel = 2.0; Assert.Equal(3.0, w.TechProductivity(r), 12);
-        w.TechLevel = 4.0; Assert.Equal(3.6, w.TechProductivity(r), 12);   // 3＋(4−2)×0.3
+        w.TechLevel = 1.5; Assert.Equal(1.0, w.TechProductivity(r), 12);
+        w.TechLevel = 2.0; Assert.Equal(1.0, w.TechProductivity(r), 12);
+        w.TechLevel = 4.0; Assert.Equal(1.0, w.TechProductivity(r), 12);
         // 労働組合の容認は工場の生産性の乗数に掛からない（(1664) で組合の産出の乗数を消した＝交渉の取り分が代わりを務める）。罷業の乗数は切って見る
         w.Coef.StrikeProductionHit = 0;
         w.TechLevel = 0.0; w.LaborUnion = LaborUnionLaw.Tolerated;
@@ -140,9 +141,14 @@ public class ModernizeReturnAndScoreTests
         // I＝0.5・techProd＝1：sat＝1.2・gross＝1.2÷1.44＝0.8333…・信号＝1−0.7÷0.8333…＝0.16 → 率＝0.16×(1−0)×ModernizeInvestFrac
         Assert.Equal(0.16 * 0.08, a1, 9);   // ModernizeInvestFrac＝0.08（近代化スタンスの率〔SelfPlay の定数〕）
         // 集計の工業化度が高くても（旧の天井 2.5 を超えても）、設備の収益が立つなら止まらない。収益が立たない（I＝1.0 でハードルを割る）なら 0。
+        // (1737) ㉜ の書き換え：旧は技術水準 10（techProd 5.4）で収益を立てた。梃子を消した後はハードルを下げて立てる（sat＝2.2・gross＝1.2÷4.84＝0.2479…＞0.1）。
         var w2 = Neutral(Four(), 0, 3.0);
-        w2.TechLevel = 10.0;   // techProd＝5.4 → 収益が立つ（下のダンピングの試験と同じ前提）
-        Assert.True(UtilityAgent.AutoModernizationFrac(w2, 0) > 0, "工業化度 3.0 でも技術が高ければ設備の収益は立つ＝止まらない");
+        w2.Coef.IndCapitalCost = 0.1;
+        Assert.True(UtilityAgent.AutoModernizationFrac(w2, 0) > 0, "工業化度 3.0 でもハードルを割らなければ設備の収益は立つ＝止まらない");
+        // 技術水準だけでは収益は立たない（梃子を消した＝新の規則）
+        var w2b = Neutral(Four(), 0, 3.0);
+        w2b.TechLevel = 10.0;
+        Assert.Equal(0.0, UtilityAgent.AutoModernizationFrac(w2b, 0));
         var w3 = Neutral(Four(), 0, 1.0);
         Assert.Equal(0.0, UtilityAgent.AutoModernizationFrac(w3, 0));
     }
@@ -163,19 +169,22 @@ public class ModernizeReturnAndScoreTests
     [Fact]
     public void ダンピングの後発判定は設備の収益の信号である()
     {
-        // 工業化度 3.0（旧の後発判定 <2.5 を超える）でも、技術の高い州では設備の収益が立つ（信号＞0）＝後発＝ダンピング。収益が立たない州ではしない。
-        double TariffAfterApply(double industrialization, double techLevel)
+        // 工業化度 3.0（旧の後発判定 <2.5 を超える）でも、設備の収益が立つ（信号＞0）なら後発＝ダンピング。収益が立たない州ではしない。
+        // (1737) ㉜ の書き換え：旧は技術水準 10 で収益を立てた（techLev 4.4・gross 2.866…）。梃子を消した後はハードル（資本コスト）で立てる。
+        double TariffAfterApply(double industrialization, double capitalCost, double techLevel = 0.0)
         {
             var sim = Four();
             var w = Neutral(sim, 0, industrialization);
-            w.TechLevel = techLevel;   // 10.0：techProd＝1＋2＋8×0.3＝5.4 → techLev＝4.4・gross＝1.2÷(2.2²)×11.56＝2.866…＞0.7
+            w.Coef.IndCapitalCost = capitalCost;   // 0.1：sat＝2.2・gross＝1.2÷4.84＝0.2479…＞0.1
+            w.TechLevel = techLevel;
             w.SetTreasuryRaw(1e12);
             w.LastExportValue = 100; w.LastImportValue = 10;   // 輸出超過比 10＞1.3
             UtilityAgent.Apply(w, UtilityAgent.Stance.Industrialize);
             return w.Policy.TariffTarget;
         }
-        Assert.True(TariffAfterApply(3.0, 10.0) < 0, "信号＞0＝後発＝ダンピング（負関税の目標）");
-        Assert.True(TariffAfterApply(1.0, 0.0) >= 0, "I＝1.0・技術 0＝ハードルを割る（信号 0）＝後発でない＝ダンピングしない");
+        Assert.True(TariffAfterApply(3.0, 0.1) < 0, "信号＞0＝後発＝ダンピング（負関税の目標）");
+        Assert.True(TariffAfterApply(1.0, 0.7) >= 0, "I＝1.0＝ハードルを割る（信号 0）＝後発でない＝ダンピングしない");
+        Assert.True(TariffAfterApply(3.0, 0.7, 10.0) >= 0, "技術水準だけでは信号は立たない（梃子を消した）＝ダンピングしない");
     }
 
     [Fact]

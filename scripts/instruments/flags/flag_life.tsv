@@ -88,7 +88,6 @@ RuleOrderByRegion	1	旗	72	74	384c3246b (871)
 OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)
 CompostLivestockInput	1	重み	-	-	-
 ModernizationCostGdpShare	1	重み	-	-	-
-TechProductivityBracketOff	0	器	-	-	-
 FoodOutputAnchorProduction	1	重み	-	-	-
 CoopPolicyGapWeight	1	重み	-	-	-
 CoopConflictMemoryWeight	1	重み	-	-	-
