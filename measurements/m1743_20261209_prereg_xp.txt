@@ -104,3 +104,6 @@ T4 2 国で保存と有限：英・仏の多国（助走あり・8 四半期）�
 == 12. 合流の腕 Z に渡す宣言 ==
 xp は旗なしの挙動の線＝腕 Z は ac だけの木（xp は入らない）。xp を判定するのは M と S11（read_xp.py の〈全行一致〉の予言）。
 xp を ident.sh で読むなら（参考・ident.sh の旗の字）：--tests-delta 3 --rewritten-tables scalars_s@scripts/instruments/c221xp/read_xp.py（列を落として比べる）。--grown-ok・--added-tables・--cost-allow は無し。
+
+== 追記（2026-12-09・実装の中・腕の前・門の判定は変えない） ==
+- T1 の盤面：開幕の英国の POP は意識が全て 0（兵でない 60 本の改革の和 0＝対照が落ちた）＝試験の中で兵でない POP ごとに意識 0.2〜0.8・闘争度 0〜0.3 を置く（〈盤面を試験の中で置く〉の範囲・Assert の式と全ビットの一致は変えない）。
