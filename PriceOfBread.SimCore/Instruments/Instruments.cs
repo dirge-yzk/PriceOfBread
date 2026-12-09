@@ -57,6 +57,7 @@ public static partial class Instruments
 
     sealed class WState
     {
+        public double MemUnfaded; public bool MemSeen;   // (1729) c217dv fiscal_s の currencyMemoryUnfadedStock＝薄れの無い旧の規則の写し（計器が自分で足す・セーブに載らない）
         public double FleetMovedOutCeded, FleetReceivedCeded, FleetReturned;   // FleetReturned〔履歴 Instruments.cs#4〕
         public double FleetMovedOutHome, FleetMovedOutColonial; public double ArmsPriceAtClose = double.NaN;   // FleetMovedOutColonial〔履歴 Instruments.cs#5〕・(1672) c200pl ArmsPriceAtClose＝締めの段の州の物価（armsfill の写しが読む・計器だけ）
         public long BurTicks; public int BurCalls;         // BurTicks〔履歴 Instruments.cs#6〕
@@ -1350,6 +1351,7 @@ public static partial class Instruments
         if (st.Armed && IsPicked(w, st)) PxMonth(w, st);   // IsPicked〔履歴 Instruments.cs#216〕
         if (!st.Active || !st.Armed) { st.Armed = false; return; }
         st.Armed = false;
+        CurrencyMemoryShadow(w, st);   // (1729) c217dv
         foreach (var r in w.Regions) foreach (var p in r.Pops) { int c = (uint)p.ClassId < (uint)NC ? p.ClassId : NC - 1; st.ClsEarn[c] += p.EarnedPerMonth.Value; st.ClsPaid[c] += p.PaidPerMonth.Value; }
         st.ClsMonths++;
         if (st.GateOpenNow >= 0) { st.QGateObs++; if (st.GateOpenNow == 0) st.QGateClosed++; }
@@ -1406,8 +1408,23 @@ public static partial class Instruments
         double unpaid = UnpaidBeforeDevaluationShare(st.ClaimsTotal, st.Payable0, st.Borrowed);
         C("interestToRevenueShareAtGate", st.GateRev > 0 ? st.GateInt / st.GateRev : double.NaN); C("interestAtLimitFlag", st.LimitNow < 0 ? double.NaN : st.LimitNow);
         C("unpaidBeforeDevaluationShare", unpaid); C("devaluedToClaimShare", double.IsNaN(unpaid) ? double.NaN : (st.Devalued > 0 ? st.Devalued : 0) / st.ClaimsTotal);
+        // (1729) c217dv：記憶（エンジン）・薄れの無い記憶（計器の写し）・線（閾値×月の名目GDP）・この月の通貨改革。四半期の末の月の行は薄れの前（QuarterEnd は MonthClose の後）。
+        C("currencyMemoryStock", w.CumulativeDevaluation); C("currencyMemoryUnfadedStock", st.MemUnfaded);
+        C("currencyMemoryLineStock", w.Coef.CapitalFlightDistrustThreshold * w.NominalOf(w.GdpPerMonth.Value)); C("currencyReformFlag", ReformedThisMonth(w) ? 1 : 0);
         if (sb.Length > 0) sb.Length--;   // 末尾のタブ
     }
+
+    /// <summary>(1729) c217dv 薄れの無い旧の規則の記憶の写し（エンジンの関数を呼ばない）。最初の写しの月にエンジンの値で始め、以後は月の切り下げ（Rate が受けた devalued）を足し、
+    /// 通貨改革の月は赦しの割合を同じ形で掛ける。旗 CurrencyMemoryFades＝0 ではエンジンの記憶と全ての月で同じ double になる（同じ値を同じ順に足して掛ける）。</summary>
+    static void CurrencyMemoryShadow(World w, WState st)
+    {
+        if (!st.MemSeen) { st.MemUnfaded = w.CumulativeDevaluation; st.MemSeen = true; return; }
+        if (st.Devalued > 0) st.MemUnfaded += st.Devalued;
+        if (ReformedThisMonth(w)) st.MemUnfaded *= 1.0 - Math.Clamp(w.Coef.CurrencyReformForgiveShare.Value, 0.0, 1.0);
+    }
+
+    /// <summary>(1729) この月に通貨改革があった＝改革がこの月に置いた冷えが係数の月数のまま（翌月の頭で 1 減る）。</summary>
+    static bool ReformedThisMonth(World w) => w.Coef.CurrencyReformCooldownMonths > 0 && w.CurrencyReformCooldown == w.Coef.CurrencyReformCooldownMonths;
 
     // ---------------------------------------------------------------- 四半期の末・断面（SelfPlay.Run が呼ぶ） ----------------------------------------------------------------
 

@@ -1,0 +1,7 @@
+mu0: 失敗!   -失敗:     7、合格:     5、スキップ:     0、合計:    12、期間: 6 s - PriceOfBread.Tests.dll (net10.0)
+mu1: 失敗!   -失敗:     6、合格:     6、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2: 失敗!   -失敗:     5、合格:     7、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu3: 失敗!   -失敗:     7、合格:     5、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu4: 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu5: 失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu6: 失敗!   -失敗:     6、合格:     6、スキップ:     0、合計:    12、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
