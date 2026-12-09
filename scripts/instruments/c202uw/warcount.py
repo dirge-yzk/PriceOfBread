@@ -18,14 +18,25 @@ import paper_ce   # noqa: E402  rewar（定義 A）と wexit_wars（戦争の同
 
 MINOR = {'ジェノヴァ', 'ライン諸邦', '教皇領', 'トスカーナ', 'ヴェネツィア', 'バイエルン', 'ザクセン', 'ハノーファー', 'ヴュルテンベルク'}
 
+NOT_IN_ROSTER = ('cpeace_s', 'warentry_s')   # (1733) 名簿（measurements/m1717_20261208/s11_tables.txt）に無い表＝S11 の a11 では全ての種に無いのが正しい
+
+def die(msg):
+    sys.stderr.write('warcount.py: ' + msg + '\n'); sys.exit(3)
+
 def read_tsv(p):
-    # (1720) 出来事の時だけ書く表は戦争 0 の種に無い＝無い表は 0 行として読む（見出しは同じ名の表を持つ別の種から取る・全ての種に無ければ見出しなし）。
+    # (1720) 出来事の時だけ書く表は戦争 0 の種に無い＝無い表は 0 行として読む（見出しは同じ名の表を持つ別の種から取る）。
+    # (1733) 0 行と読むのは、同じ種の nation_s か clock_s がある時だけ。名簿にある表が全ての種に無い時と、種の生が丸ごと無い時は落とす（rc≠0）。
     if not os.path.exists(p):
         import glob, re
-        for q in sorted(glob.glob(re.sub(r's\d+\.tsv$', 's*.tsv', p))):
+        d, fn = os.path.split(p); m = re.match(r'(.+_s)(\d+)\.tsv$', fn)
+        if not m: die(f'表が無い: {p}')
+        if not any(os.path.exists(os.path.join(d, f'{t}{m.group(2)}.tsv')) for t in ('nation_s', 'clock_s')):
+            die(f'種 {m.group(2)} の生が無い（nation_s も clock_s も無い）: {d}')
+        for q in sorted(glob.glob(os.path.join(d, re.sub(r's\d+\.tsv$', 's*.tsv', fn)))):
             with open(q, 'rb') as f:
                 return f.read().decode('utf-8').splitlines()[0].split('\t'), []
-        return [], []
+        if m.group(1) in NOT_IN_ROSTER: return [], []
+        die(f'名簿にある表 {m.group(1)} が全ての種に無い: {d}')
     with open(p, 'rb') as f:
         lines = f.read().decode('utf-8').splitlines()
     h = lines[0].split('\t')
@@ -60,7 +71,7 @@ def rewar_b(d, sd):
     return ended, rew, lose_att
 
 def side(d, seeds):
-    if not d or d == '-' or not os.path.isdir(d): return None
+    if not d or d == '-' or not os.path.isdir(d): die(f'生のフォルダが無い: {d}')   # (1733) 旧は None（〈生が無い〉と書いて rc=0）
     S = collections.Counter(); ent = collections.Counter(); uc = collections.Counter(); oc = collections.Counter()
     ucols = None; small_e = n_e = small_n = n_n = 0
     for sd in seeds:
@@ -72,9 +83,9 @@ def side(d, seeds):
             if r[ix['sideA']] in MINOR and r[ix['sideB']] in MINOR: S['minor'] += 1
         e, rw, la = rewar_b(d, sd); S['bEnded'] += e; S['bRewar'] += rw; S['bLoserAtt'] += la
         p = os.path.join(d, f'unifwar_s{sd}.tsv')
-        if os.path.exists(p):
+        if True:   # (1733) 無い時は read_tsv が同じ種の生を確かめて 0 行にする（旧は無ければ読み飛ばした）
             h, rows = read_tsv(p); ix = {n: i for i, n in enumerate(h)}
-            ucols = 'milA' in ix
+            if os.path.exists(p): ucols = 'milA' in ix
             for r in rows:
                 uc[r[ix['engineCode']]] += 1
                 if ucols:

@@ -13,12 +13,16 @@ import sys, collections
 WP = 0.10
 
 def load(p):
-    # (1720) 戦争 0 の種には出来事の表が無い＝無い表は 0 行として読む（見出しは同じ名の表を持つ別の種から取る・全ての種に無ければ見出しなし）。
+    # (1720) 戦争 0 の種には出来事の表が無い＝無い表は 0 行として読む（見出しは同じ名の表を持つ別の種から取る）。
+    # (1733) 0 行と読むのは、同じ種の nation_s か clock_s がある時だけ。表が全ての種に無い時と、種の生が丸ごと無い時は落とす（rc≠0）。
     import os, glob, re
     if not os.path.exists(p):
-        for q in sorted(glob.glob(re.sub(r's\d+\.tsv$', 's*.tsv', p))):
+        d, fn = os.path.split(p); m = re.match(r'(.+_s)(\d+)\.tsv$', fn)
+        if not m or not any(os.path.exists(os.path.join(d, f'{t}{m.group(2)}.tsv')) for t in ('nation_s', 'clock_s')):
+            sys.stderr.write(f'lk_gate_r.py: 種の生が無い（nation_s も clock_s も無い）: {p}\n'); sys.exit(3)
+        for q in sorted(glob.glob(os.path.join(d, re.sub(r's\d+\.tsv$', 's*.tsv', fn)))):
             return {k: i for i, k in enumerate(open(q, encoding='utf-8').read().splitlines()[0].split('\t'))}, []
-        return {}, []
+        sys.stderr.write(f'lk_gate_r.py: 表 {fn} が全ての種に無い: {d}\n'); sys.exit(3)
     rows = open(p, encoding='utf-8').read().splitlines()
     h = rows[0].split('\t'); ix = {k: i for i, k in enumerate(h)}
     return ix, [r.split('\t') for r in rows[1:] if r]
