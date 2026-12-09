@@ -91,15 +91,15 @@ def one(d, s, thr):
         for n, a in by.items():
             a.sort()
             prev = None
-            for q, law, g in a:
-                gold[(n, q)] = (law, g)
+            for q, law, ongold in a:
+                gold[(n, q)] = (law, ongold)
                 if law == 0:
                     fiat += 1
-                elif g == 0:
+                elif ongold == 0:
                     closed += 1
-                if prev == 0 and g == 1:
+                if prev == 0 and ongold == 1:
                     rejoin += 1
-                prev = g
+                prev = ongold
     R.update(rejoin=rejoin if mrows else None, closed=closed if mrows else None, fiat=fiat if mrows else None)
     # --- fiscal_s（(1729) の列）---
     rows, ix = table(d, 'fiscal', s, ('monthIndex', 'nation') + NEW)
