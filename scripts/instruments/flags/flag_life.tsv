@@ -146,5 +146,6 @@ StapleTwoTier	1	旗	211	213	(1714) c211f2
 OpeningTransportSolved	1	旗	212	214	(1716) c212ts
 OpeningTransportAtWarmupEnd	1	旗	215	217	(1725) c215te
 StapleTwoTierStock	1	旗	213	215	(1718) c213fb
+StapleTwoTierSpread	0	旗	218	220	(1734) c218so
 FactionMergeAbsorb	1	旗	216	218	(1727) c216mg
 CurrencyMemoryFades	1	旗	217	219	(1729) c217dv
