@@ -379,23 +379,29 @@ public class StapleTwoTierTests
     {
         Rel(0.1 * t.Rc0, t.Rest2Veg, 1e-6, $"{where}：対照 2 回目の初めの野菜の残り（置いた 0.1×Rc0）");
         Rel(0.3 * t.Rc0, t.Rest2Pot, 1e-6, $"{where}：対照 2 回目の初めのジャガイモの残り（置いた 0.3×Rc0）");
-        Rel(t.Rc0, t.D2Veg, 1e-6, $"{where}：最も安い野菜の 2 回目の需要が州の残りの必要の全て（超過の需要を 1 度だけ立てる）");
-        Rel(t.Rest2Pot, t.D2Pot, 1e-6, $"{where}：ジャガイモの 2 回目の需要はその残りの在庫まで（同じ飢えをもう一度記さない）");
-        Rel(t.Rc0 - t.Rest2Veg, t.ShVeg, 1e-6, $"{where}：野菜の足りない量＝残りの必要−野菜の残りの在庫");
-        Assert.True(t.ShPot <= 1e-9 * t.Rc0, $"{where}：ジャガイモに足りない量が記された {t.ShPot}");
+        // (1734) c218so ㉜ の書き換え（旧：最も安い野菜に残りの必要の全て・ジャガイモは残りの在庫まで・足りない量は野菜だけ）＝旗 StapleTwoTierSpread 1 の規則の式：
+        //   届かない残り u（パン・米・トウモロコシの在庫 0＝Rc0−野菜とジャガイモの残りの在庫）を籠の財へ市場の必要の和の割合で記す＝各財の足りない量はその財に記した届かない残り（記した需要−残りの在庫）。
+        double u = t.Rc0 - t.Rest2Veg - t.Rest2Pot;
+        Rel(t.D2Veg - t.Rest2Veg, t.ShVeg, 1e-6, $"{where}：野菜の足りない量＝野菜に記した届かない残り（2 回目の需要−残りの在庫）");
+        Rel(t.D2Pot - t.Rest2Pot, t.ShPot, 1e-6, $"{where}：ジャガイモの足りない量＝ジャガイモに記した届かない残り（2 回目の需要−残りの在庫）");
+        Assert.True(t.ShVeg > 1e-6 * u && t.ShPot > 1e-6 * u, $"{where}：届かない残りが野菜とジャガイモの両方に記されない（{t.ShVeg}・{t.ShPot}・u {u}）");
+        Assert.True(t.ShVeg + t.ShPot <= u * (1 + 1e-6), $"{where}：2 財の足りない量の和が届かない残りを超えた（同じ飢えを 2 度記した・{t.ShVeg + t.ShPot}・u {u}）");
+        Assert.True(t.D2Veg < t.Rc0 - 0.5 * u, $"{where}：最も安い野菜に残りの必要の全てが記された（{t.D2Veg}・Rc0 {t.Rc0}）");
         Rel(t.Rest2Veg + t.Rest2Pot, t.Sold2Veg + t.Sold2Pot, 1e-6, $"{where}：2 回目に売れた量の和が残りの在庫の和（全て買われる）");
     }
 
-    /// <summary>T10（門 T2）：2 回目の初めの残りの在庫が 1:3 で州の全体が足りない盤面で、最も安い野菜に残りの必要の全てが 1 度だけ立ち（足りない量は野菜だけ）、ジャガイモは残りの在庫まで。
-    /// 旗 0（安い順に 1 財ずつ・残りを全て記す）はジャガイモに Rc0−野菜で売れた量＝赤。</summary>
+    /// <summary>T10（門 T2）：2 回目の初めの残りの在庫が 1:3 で州の全体が足りない盤面。(1734) で旗 StapleTwoTierSpread 1 の規則へ書き換えた：
+    /// 届かない残りは籠の財に配って記す（各財の足りない量＝その財に記した届かない残り・和は届かない残り以下・最も安い財に全てを記さない）。2 回目に売れた量の和は残りの在庫の和。
+    /// 最も安い財に残りの全てを記す形（旗 Spread 0）は赤。</summary>
     [Fact]
-    public void T10_旗Stock_州の全体が足りない時_最も安い財に残りの必要を1度だけ_次の財は残りの在庫まで()
+    public void T10_旗Stock_州の全体が足りない時_届かない残りを籠の財に配って記す_売れた量は残りの在庫の和()
         => AssertShare2("英", Share2Board(1, NationConfig.Britain(), new NullAgent()));
 
-    /// <summary>T10b（門 T2 の詰めの側）：野菜の残りが州の残りの必要の 0.2・ジャガイモ 0.3・トウモロコシは十分（州の全体は足りる）。野菜の 2 回目の需要は残りの必要の全て（足りない量 0.8 は野菜だけ）、
-    /// ジャガイモはその残りの在庫 0.3 まで（足りない量 0）、トウモロコシは詰めの残り 0.5。旗 0 はジャガイモに 0.8＝赤。最も安い財の超過の需要を打ち切る形（野菜に 0.2）も赤。</summary>
+    /// <summary>T10b（門 T2 の詰めの側）：野菜の残りが州の残りの必要の 0.2・ジャガイモ 0.3・トウモロコシは十分（州の全体は足りる＝届かない残り 0）。
+    /// (1734) で旗 StapleTwoTierSpread 1 の規則へ書き換えた：野菜の 2 回目の需要は残りの在庫 0.2 まで（足りない量 0）、ジャガイモは 0.3（足りない量 0）、トウモロコシは詰めの残り 0.5、売れた量の和は残りの必要。
+    /// 最も安い財に残りの必要の全てを記す形（旗 Spread 0＝野菜に 1.0・足りない量 0.8）は赤。</summary>
     [Fact]
-    public void T10b_旗Stock_州の全体が足りる時_最も安い財の超過の需要は残り_次の財は詰めた量()
+    public void T10b_旗Stock_州の全体が足りる時_各財は詰めた量だけ記す_足りない量は0()
     {
         int veg = Catalog.VegetableId, pot = Catalog.PotatoId, mz = Catalog.MaizeId;
         Action<Coefficients> cf = c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; };
@@ -410,8 +416,8 @@ public class StapleTwoTierTests
         var a = Instruments.F2Of(w)!;
         Rel(0.2 * rc0, a.Rest2Good[2], 1e-6, "対照 2 回目の初めの野菜の残り（置いた 0.2×Rc0）");
         Rel(0.3 * rc0, a.Rest2Good[3], 1e-6, "対照 2 回目の初めのジャガイモの残り（置いた 0.3×Rc0）");
-        Rel(rc0, r.Markets[veg].LastDemand - d1v, 1e-6, "野菜の 2 回目の需要（残りの必要の全て）");
-        Rel(0.8 * rc0, r.Markets[veg].LastShortage, 1e-6, "野菜の足りない量（残りの必要−野菜の残りの在庫）");
+        Rel(0.2 * rc0, r.Markets[veg].LastDemand - d1v, 1e-6, "野菜の 2 回目の需要（残りの在庫まで・(1734) の書き換え）");
+        Assert.True(r.Markets[veg].LastShortage <= 1e-9 * rc0, $"野菜に足りない量が記された（州の全体は足りる・(1734) の書き換え）{r.Markets[veg].LastShortage}");
         Rel(0.3 * rc0, r.Markets[pot].LastDemand - d1p, 1e-6, "ジャガイモの 2 回目の需要（残りの在庫まで）");
         Assert.True(r.Markets[pot].LastShortage <= 1e-9 * rc0, $"ジャガイモに足りない量が記された {r.Markets[pot].LastShortage}");
         Rel(0.5 * rc0, r.Markets[mz].LastDemand - d1m, 1e-6, "トウモロコシの 2 回目の需要（詰めの残り）");
@@ -472,7 +478,7 @@ public class StapleTwoTierTests
 
     /// <summary>T12（門 T4）：プレイヤー（NullAgent）の仏と AI（UtilityAgent）の日で、同じ T10 の盤面が同じ式で配られる。</summary>
     [Fact]
-    public void T12_旗Stock_プレイヤーの仏とAIの日で同じ式_最も安い財に1度だけ_次の財は残りの在庫まで()
+    public void T12_旗Stock_プレイヤーの仏とAIの日で同じ式_届かない残りを籠の財に配って記す()
     {
         AssertShare2("仏", Share2Board(1, NationConfig.France(), new NullAgent()));
         AssertShare2("日", Share2Board(1, NationConfig.Japan(), new UtilityAgent()));
