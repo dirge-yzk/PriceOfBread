@@ -203,6 +203,7 @@ public static partial class Instruments
         public System.IO.StreamWriter? Fm; public bool FmHeader;                           // Fm〔履歴 Instruments.cs#76〕
         public System.IO.StreamWriter? Sca; public bool ScaHeader;                         // Sca〔履歴 Instruments.cs#77〕
         public System.IO.StreamWriter? TrRoute, TrNat, TrStat; public bool TrHeader; public System.IO.StreamWriter? TrRail;   /* TrStat〔履歴 Instruments.cs#79〕 */   // TrStat〔履歴 Instruments.cs#80〕
+        public System.IO.StreamWriter? ArmyCmd; public bool ArmyCmdHeader;                 // (1749) armycmd_s
         public System.IO.StreamWriter? Coup; public bool CoupHeader;                       // Coup〔履歴 Instruments.cs#82〕
         public System.IO.StreamWriter? Anc; public bool AncHeader;                         // Anc〔履歴 Instruments.cs#83〕
         public System.IO.StreamWriter? Cap; public bool CapHeader; public System.IO.StreamWriter? Ide; public bool IdeHeader;   // Cap〔履歴 Instruments.cs#84〕
@@ -1648,6 +1649,7 @@ public static partial class Instruments
             CrownFold(sim, seed, w, q);                     // CrownFold〔履歴 Instruments.cs#259〕
             CenterFold(sim, seed, w, q);                    // CenterFold〔履歴 Instruments.cs#260〕
             ArmsFold(sim, seed, w, q, picked); EquipDenFold(sim, seed, w, q); ConscriptTgtFold(sim, seed, w, q);   // (1658) c197rc conscripttgt_s・ArmsFold〔履歴 Instruments.cs#261〕
+            ArmyCmdFold(sk, seed, w, q);    // (1749) armycmd_s
             CoupFold(sk, seed, w, st, q);   // CoupFold〔履歴 Instruments.cs#265〕
             AnchorFold(sk, seed, w, q, picked, yearEnd);    // AnchorFold〔履歴 Instruments.cs#266〕
             CapFold(sk, seed, w, st, q, picked, yearEnd);   // CapFold〔履歴 Instruments.cs#267〕
@@ -1802,6 +1804,7 @@ public static partial class Instruments
         sk.Sca?.Dispose(); sk.Sca = null;     // Dispose〔履歴 Instruments.cs#379〕
         sk.TrRoute?.Dispose(); sk.TrRoute = null; sk.TrNat?.Dispose(); sk.TrNat = null; sk.TrStat?.Dispose(); sk.TrStat = null; sk.TrRail?.Dispose(); sk.TrRail = null;   /* Dispose〔履歴 Instruments.cs#381〕 */   // Dispose〔履歴 Instruments.cs#382〕
         sk.Xmig?.Dispose(); sk.Xmig = null;   // Dispose〔履歴 Instruments.cs#383〕
+        sk.ArmyCmd?.Dispose(); sk.ArmyCmd = null;   // (1749)
         sk.Coup?.Dispose(); sk.Coup = null;   // Dispose〔履歴 Instruments.cs#385〕
         sk.Anc?.Dispose(); sk.Anc = null;   // Dispose〔履歴 Instruments.cs#386〕
         sk.Cap?.Dispose(); sk.Cap = null; sk.Ide?.Dispose(); sk.Ide = null;   // Dispose〔履歴 Instruments.cs#387〕
