@@ -187,8 +187,7 @@ public sealed class Simulation
             if (row < 0) throw new System.InvalidOperationException($"開幕の既知の発見「{name}」は発見の表に無い（world.json の knownDiscoveries）");
             World.Discovered[row] = true;
         }
-        // 正なら発見で開く。〔履歴 Simulation.cs#20〕
-        Discovery.SeedCompatRows(World);
+        // 〔履歴 Simulation.cs#20〕（旧＝旗 0 の合成染料の互換の解禁 SeedCompatRows は 0 の 69 で消した）
         // 軍事費の現在値＝初期目標（兵士の徴募/給与を駆動）。〔履歴 Simulation.cs#21〕
         World.Policy.Bureaucracy = World.Bureaucracy;   // Bureaucracy〔履歴 Simulation.cs#22〕
         World.SetMilitarySpending(new Share(PoliticalQuantities.Clamp01(World.Policy.ArmyUpkeepTarget + World.Policy.NavyUpkeepTarget)),
@@ -1592,7 +1591,7 @@ public sealed class Simulation
                 double q = pr.Output * pr.Scale;
                 if (!(q > 0)) continue;
                 if (pr.RecipeName == "職人") { artOut[pr.GoodId] += q; oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= "職人"; }
-                else if (pr.DiscoveryRow >= 0 && !(pr.DiscoveryRow == Discovery.SyntheticDyeRow && !(World.Coef.DiscoveryEngineerHalfPerMonth > 0))) { newOut[pr.GoodId] += q; newName[pr.GoodId] ??= (pr.RecipeName.Length > 0 ? pr.RecipeName : Catalog.Discoveries[pr.DiscoveryRow].Name); }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
+                else if (pr.DiscoveryRow >= 0) { newOut[pr.GoodId] += q; newName[pr.GoodId] ??= (pr.RecipeName.Length > 0 ? pr.RecipeName : Catalog.Discoveries[pr.DiscoveryRow].Name); }   // DiscoveryEngineerHalfPerMonth〔履歴 Simulation.cs#186〕
                 else { oldOut[pr.GoodId] += q; oldName[pr.GoodId] ??= (pr.RecipeName.Length > 0 ? pr.RecipeName : "従来の製法"); }
             }
             for (int g = 0; g < nGoods; g++)

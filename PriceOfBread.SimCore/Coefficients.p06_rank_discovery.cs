@@ -87,7 +87,6 @@ public sealed partial class Coefficients
     public double AISubmitMilRatio = 3.0;
     // ==== 研究＝解禁の唯一の形（docs/202608/20260827・段1〜3実装2026-08-31）====
     // ==== ★発見の作り替え（段2A・2026-10-01・設計 20260928_財の削減_連鎖の深さの撤去 §1A-2＝発見は2値・点数＝技術力＋必要性＋伝わり（各0〜70）が100に届いたら解禁）====
-    public double DiscoveryTechPerDecade = 0.35;    // Y（作者裁定 Q11＝「各行の発見の年か実用の年に、最も必要に迫られた平均的な先進国が届く値」）＝難易度＝これ×（行の年代−1780）÷10（技術水準の単位）
     public double DiscoveryNeedHalfProcess = 0.2;   // 製法の必要性の半分点＝強度
     public double DiscoveryNeedHalfWeapon = 0.75;   // 新兵器の必要性の半分点＝強度（その分野の脅威の割合〔必要量÷(必要量＋自国の陸軍力・海軍力)〕＋交戦中のその分野の損耗の強さ）がこの値で半分
     public double DiscoveryNeedHalfProduct = 0.4;   // 新製品の必要性の半分点＝強度（(165)＝ln(代替する既存の財〔表の Replaces〕の平滑化した値段×換算の比÷新しい財を作る費用)・機関車は陸の輸送の値段÷鉄道の輸送の費用）がこの値で35

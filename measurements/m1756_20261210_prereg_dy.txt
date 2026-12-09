@@ -1,0 +1,40 @@
+m1756 (1756) c225dy 恒等：0 の 69＝名簿 39〈合成染料の互換〉と読み手の無い発見の難易度の値を消す（事前登録・実装の前に単独でコミット）
+基準 f67197272・基線の成績表 m1751
+
+[1] 線の種類と予言
+- 恒等（挙動を変えない）。既定の走り（DiscoveryEngineerHalfPerMonth 3.42）は全ビット一致。素の 5 種・計器つき 10 種（M・S11）は m1751 と名乗り行を除いて全行一致。
+- 判定は合流の腕 Z だけ（cv と同じ木で段 2）。線は ident・腕 B を回さない。
+- 旗 0 の盤面（DiscoveryEngineerHalfPerMonth<=0）だけが変わる＝開幕で合成染料が解禁されなくなる。名乗る：旗 0 の道は既定で死んでいる旧の道で、生きた台本に無い。
+
+[2] 消す物と残す物
+消す：
+- Discovery.cs:13 Difficulty・:14 DifficultyOf（src の読み手 0・試験 DiscoveryScoreTests:51・:54・:1073 だけ）
+- Coefficients.p06_rank_discovery.cs:90 DiscoveryTechPerDecade（読み手は DifficultyOf だけ）
+- Discovery.cs:40 SeedCompatRows（中身は合成染料を旗 0 で開幕解禁する 1 行）と呼び手 Simulation.cs:191・試験 3 か所（DiscoveryEngineerTests:57・:267・:270・TechInstitutionTests:91）
+- Simulation.cs:1595 の〈旗 0 なら合成染料を発見の行として数えない〉条件（既定では常に真＝恒等）
+- SyntheticDyeRow：読み手が TestplayTextTests:16 と DiscoveryEngineerTests T6 だけになるので消す。
+  ※ 試験の読み手が残るため、実装では「試験が読むだけ」なら消して試験は DiscoveryRowOf(DyeId,"合成染料") へ置き換える。
+残す（理由）：
+- 旗 0 の道の全体（engOn が偽の枝・EngineerFactor・MultiNationSim.cs:500 clockOn の旧の道）＝旗の焼き込みなので ver2.0 まで（上書き 9）。
+- 名簿の他の値（p06 の 24・45・86…・Discovery.cs 4・World.cs 76）＝持ち主の行の外・1 線に根 1 つ・倍率は ver2.0 の後・4 は骨組みの段 2・76 は段 4。
+- App の NationSelectViewModel.Difficulty は別の物（国の選びの難易度）。触れない。
+- docs/history の〔履歴〕の節は動かさない。
+読み手の grep（f67197272・SimCore・Runner・App・Display・Tests・scripts）：
+- Difficulty/DifficultyOf：SimCore は Discovery.cs の定義だけ・Tests 3 行。scripts/instruments/c66id/mut_run.py:40・:42 の文字列（古い突然変異の台本・Discovery.cs の旧の行を探す＝今の木で既に当たらない・触れない）。Runner 0・App は別の物。
+- DiscoveryTechPerDecade：SimCore は定義と DifficultyOf だけ・Tests は DiscoveryScoreTests:51・POB_COEF の名前の文字列を使う台本 0・SaveGame は係数を読まない。scripts/instruments/r1169/mk_tsv.py:25 は台帳の写しの文字列（触れない）。docs/ゲーム概要と実装機能.md と機能の台帳 S01-H005d の行は〈読まれない欄〉の記録＝台帳の行は注を直す。
+- SeedCompatRows：上記の呼び手のみ。
+他の線との重なり：cv（Instruments 系・EconomyStep :1299〜）・pw（EconomyStep・Simulation.cs :1076〜:1087）と持ち主の行は重ならない。WriterRatchetTests の写しだけ共有（数を直すのは該当の表の行だけ）。
+
+[3] 足す試験と突然変異
+- RetiredNameRosterTests に名簿の行 DeletedDy1756（SeedCompatRows・DifficultyOf・DiscoveryTechPerDecade・Discovery.Difficulty・SyntheticDyeRow）を足す＝SimCore と Runner の許可は 0。
+  突然変異 μ0：消した名を SimCore に 1 行足す → 名簿の番人が赤。
+- DiscoveryEngineerTests T6：〈旗 0 で解禁済み〉を消し、〈既定の構築で合成染料は開幕に未解禁・旗 0 の盤面でも解禁済みにする互換の道が無い（Gate が 0）〉の主張を残す（★(826)② の型＝前提の Assert だけが赤で、機構の主張が同じ式で通る）。
+  突然変異 μ1：Simulation の構築で合成染料の行を既定の道でも真にする（開幕解禁の 1 行）→ T6 の既定で未解禁が赤。
+- DiscoveryScoreTests:51・:54 の難易度の試験は消す。:1073 の diff 行は後で使われない値なら消す（使われていれば Decade から手で書く）。:177 の注を直す。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・MoneyStock の件数・route_anchors.tsv は触れない。WriterRatchetTests の宣言の表：行数が動くのは Discovery.cs・Simulation.cs・Coefficients の写しだけ。動く場合の件数は実装後に表の取り直しで合わせ、予言は〈Discovery.cs と Coefficients.p06 の行を数える表だけ動く〉。
+- --list-tests の差の予言：-1（DiscoveryScoreTests の難易度の試験 1 本）・他は同数（T6 は残す）。3797 → 3796。
+
+[4] 腕 Z の宣言（ident.sh の字のまま）
+- 計器・表示の台帳に触れない＝宣言なし。旗 0 の盤面を計器が読まないので表の差は 0。--tests-delta -1。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。浮動小数の順序が変わる箇所：なし（式を消すだけ・既定の道の式は 1 文字も変えない）。同じ盤面で旧と新の食い違い：0 件（紙の台本＝既定では SeedCompatRows は何もしない・:1595 の条件は常に真）。

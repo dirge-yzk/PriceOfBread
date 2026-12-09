@@ -13,7 +13,7 @@ public class TestplayTextTests
     {
         int row = -1;
         for (int i = 0; i < Catalog.Discoveries.Length; i++)
-            if (Catalog.Discoveries[i].Recipe == "" && i != Discovery.SyntheticDyeRow) { row = i; break; }
+            if (Catalog.Discoveries[i].Recipe == "") { row = i; break; }
         Assert.True(row >= 0, "製法の名が空の発見の行が無い＝試験の前提");
         int g = Catalog.Discoveries[row].Good;
         var sim = new MultiNationSim([WorldData.ByName("イギリス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };

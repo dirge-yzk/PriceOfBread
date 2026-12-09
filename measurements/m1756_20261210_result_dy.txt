@@ -1,0 +1,5 @@
+m1756 (1756) c225dy 結果（木 34e2d6f74）
+- 実装：Difficulty・DifficultyOf・DiscoveryTechPerDecade・SeedCompatRows・SyntheticDyeRow・Simulation.cs の合成染料の条件を消した。旗 0 の道の全体は残した（焼き込みは ver2.0 まで）。
+- 試験の差：DiscoveryScoreTests の難易度の試験 1 本を消した（-1）。T6 は名と主張を直して残した（旗 0 でも既定でも開幕は未解禁）。名簿 DeletedDy1756 を足した。
+- フルスイート（SKIPINS=1・split_suite）：H1 38・H2 95（スキップ 1）・I1 351・I2 459・R 2592（スキップ 1）・Ui 261＝3796 本緑・FullLength 7 本緑。基準 3797 から -1。
+- 突然変異：μ1（構築で合成染料を解禁済みにする）→ T6 が赤（既定の構築で合成染料が解禁済み）。μ0（消した名を SimCore に足す）→ 名簿の番人が赤。どちらも元に戻した。

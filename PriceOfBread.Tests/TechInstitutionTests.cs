@@ -88,7 +88,6 @@ public class TechInstitutionTests
         foreach (var n in sim.Nations)
         {
             n.World.Coef.DiscoveryEngineerHalfPerMonth = 0;
-            Discovery.SeedCompatRows(n.World);   // 旗0の構築と同じ（合成染料の行は開幕で解禁済み）
         }
     }
 

@@ -47,14 +47,13 @@ public class DiscoveryEngineerTests
 
     private const double TestHalf = 5.0;   // 検査用の A0（較正値ではない）
 
-    /// <summary>1四半期だけ回した盤面。係数は国ごとの World.Coef に書く（MultiNationSim へ渡す係数は国の World に届かない＝構築時に読む係数は SeedCompatRows の検査で別に見る）。
+    /// <summary>1四半期だけ回した盤面。係数は国ごとの World.Coef に書く（MultiNationSim へ渡す係数は国の World に届かない）。
     /// ★(420) 反証役 dt〔bv〕中：係数は最初の四半期の前に書く（旧は 1 四半期を既定〔(415) 後半で 3.42〕で回してから書いた＝旗0の盤面が旗正の 1 四半期を経ていた）。</summary>
     private static MultiNationSim Board(double half)
     {
         var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());
         sim.Coef.DiscoveryEngineerHalfPerMonth = half;   // 多国の判定が読む共有の係数
         foreach (var n in sim.Nations) n.World.Coef.DiscoveryEngineerHalfPerMonth = half;
-        if (!(half > 0)) foreach (var n in sim.Nations) Discovery.SeedCompatRows(n.World);   // 旗0の構築と同じ（構築は既定の係数を読むので、旗を0にした盤面は互換の解禁を最初の判定の前に呼ぶ）
         sim.StepQuarter();
         return sim;
     }
@@ -244,34 +243,31 @@ public class DiscoveryEngineerTests
         finally { sw.TechLevel = savedS; }
     }
 
-    /// <summary>T6：合成染料の行（添字は既存の行の末尾）。旗0は全ての国が開幕で解禁済み（旧＝行が無く常に作れた）・旗が正は見つかるまで作れない（門が0）。</summary>
+    /// <summary>T6：合成染料の行（添字は既存の行の末尾）。全ての盤面（旗が正でも旗0でも）で開幕は未解禁＝見つかるまで作れない（門が0）。旧の旗0の開幕の互換解禁（SeedCompatRows）は 0 の 69 で消した。
+    /// ⚠壊し方＝構築で合成染料の行を解禁済みにする → 赤。</summary>
     [Fact]
-    public void 合成染料の行は旗0で解禁済み_旗が正で未解禁()
+    public void 合成染料の行は開幕に未解禁で見つかるまで作れない()
     {
-        int dye = Discovery.SyntheticDyeRow;
+        int dye = Catalog.DiscoveryRowOf(Catalog.DyeId, "合成染料");
         Assert.True(dye >= 0 && Catalog.Discoveries.Skip(dye + 1).Take(3).Select(x => x.Name).SequenceEqual(["ルブラン法", "ソルベー法", "電解"]), "合成染料の行の直後はソーダ灰の 3 行（★(493)・既存の行の添字を動かさない）");
         Assert.Equal(Catalog.DyeId, Catalog.Discoveries[dye].Good);
         Assert.Equal(DiscoveryField.Process, Catalog.Discoveries[dye].Field);
-        foreach (var n in BoardOff.Value.Nations) Assert.True(n.World.Discovered[dye], $"{n.World.SelfPower?.Name}：旗0で合成染料が未解禁");
-        // 既定（旗が正）の構築：MultiNationSim が係数の既定のまま作った盤面（BoardOn は構築の後で係数を書き換えるだけ）では全ての国で未解禁
+        // 既定の構築：MultiNationSim が係数の既定のまま作った盤面（BoardOn は構築の後で係数を書き換えるだけ）では全ての国で未解禁
         foreach (var n in BoardOn.Value.Nations) Assert.False(n.World.Discovered[dye], $"{n.World.SelfPower?.Name}：既定の構築で合成染料が解禁済み");
-        // 旗が正のときの開幕の互換：構築時に読む係数なので、世界の係数を書いてから同じ関数（構築が呼ぶ SeedCompatRows）を呼んで確かめる
+        foreach (var n in BoardOff.Value.Nations) Assert.False(n.World.Discovered[dye], $"{n.World.SelfPower?.Name}：旗0の盤面でも合成染料は開幕で解禁されない");
         var w = Nation(BoardOff.Value, "フランス");
-        double savedHalf = w.Coef.DiscoveryEngineerHalfPerMonth; bool savedKnown = w.Discovered[dye];
+        bool savedKnown = w.Discovered[dye];
         try
         {
             var rg = w.Regions.First(r => r.State == RegionState.Active && r.Producers.Any(p => p.GoodId == Catalog.DyeId && p.RecipeName == "合成染料"));
             var pr = rg.Producers.First(p => p.GoodId == Catalog.DyeId && p.RecipeName == "合成染料");
             Assert.Equal(dye, pr.DiscoveryRow);
-            w.Coef.DiscoveryEngineerHalfPerMonth = TestHalf; w.Discovered[dye] = false;
-            Discovery.SeedCompatRows(w);
-            Assert.False(w.Discovered[dye], "旗が正で合成染料が開幕で解禁済みにされた");
+            w.Discovered[dye] = false;
             Assert.Equal(0.0, Discovery.Gate(rg, pr));   // 見つかるまで作れない
-            w.Coef.DiscoveryEngineerHalfPerMonth = 0; Discovery.SeedCompatRows(w);
-            Assert.True(w.Discovered[dye]);
+            w.Discovered[dye] = true;
             Assert.Equal(1.0, Discovery.Gate(rg, pr));
         }
-        finally { w.Coef.DiscoveryEngineerHalfPerMonth = savedHalf; w.Discovered[dye] = savedKnown; }
+        finally { w.Discovered[dye] = savedKnown; }
     }
 
     /// <summary>T5：発見の技術力が技術水準を読むコード行は Discovery.cs に 0 本（(1553) で表の比と産地の比の死んだ 2 枝を消した＝旧は 2 か所・名は旧のまま）。
