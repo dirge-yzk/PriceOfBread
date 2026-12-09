@@ -68,7 +68,7 @@ public class FullChainTests
     }
 
     [Fact]
-    public void 蒸気動力は蒸気機関の発見の後に石炭需要を工業へ連動させ保存則を保つ()   // 蒸気＝労働力の並存レシピ「蒸気機関」：未発見の国は石炭を焚かない（1789年の時代錯誤を解消）、発見の後も保存則
+    public void 蒸気機関のレシピは発見で開き未発見なら石炭を焚かず保存則を保つ()   // 蒸気＝労働力の並存レシピ「蒸気機関」：未発見の国は石炭を焚かない（1789年の時代錯誤を解消）、発見の後も保存則
     {
         // (1750) c223se 工場の蒸気動力の倍（EnergyPerOutput・SteamBoost）を消した＝蒸気動力は労働力の並存レシピ「蒸気機関」（蒸気機関の財と石炭を投入に持つ）だけ。
         //   旧の〈発見の後は石炭の総需要が上がる〉は倍が払う石炭の量だった（採算は並存レシピの値段の比べで決まる＝発見の後に必ず上がるとは言えない）ので、
@@ -90,10 +90,11 @@ public class FullChainTests
         double base0 = steamSim.World.BaseMoney.Value;
         var ex = Record.Exception(() => steamSim.Run(200));
         Assert.Null(ex);   // §11.6（保存・境界）が全ティックで保持
-        Assert.True(Math.Abs(steamSim.World.BaseMoney.Value - base0 - steamSim.World.CumulativeTradeFlow.Value - steamSim.World.CumulativeGoldMinted.Value) < 1e-3 * Math.Max(1.0, base0), "蒸気動力込みの基礎貨幣保存の破れ");
+        Assert.True(Math.Abs(steamSim.World.BaseMoney.Value - base0 - steamSim.World.CumulativeTradeFlow.Value - steamSim.World.CumulativeGoldMinted.Value) < 1e-3 * Math.Max(1.0, base0), "蒸気機関の発見済みの全 50 財の盤面で基礎貨幣保存の破れ");
         var openSim = new Simulation(NationConfig.France().ToScenario(1), new NullAgent());
         openSim.World.Discovered[Discovery.SteamRow] = true;
-        openSim.Run(8);
+        var openEx = Record.Exception(() => openSim.Run(8));
+        Assert.Null(openEx);   // 蒸気機関のレシピが開いた盤面でも §11.6（保存・境界）が全ティックで保持
         var openSteam = openSim.World.Regions.SelectMany(r => r.Producers).Where(p => p.GoodId == Catalog.LaborId && p.RecipeName == "蒸気機関").ToList();
         Assert.Contains(openSteam, p => p.Capacity > 0);   // 発見で門が開く（採算の比べで産出するかは値段しだい）
     }

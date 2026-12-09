@@ -88,7 +88,7 @@ public class PowerByRecipeTests
         double Elec(double elecPrice)
         {
             var sim = Board(52);
-            Months(sim, 3, 1.0, elecPrice, laborPrice: 1.0);   // 労働力の値段を両方の盤面で同じに置く（人力と電動の比べは電力の値段だけで分かれる）
+            Months(sim, 3, 1.0, elecPrice, laborPrice: 1.0);   // 労働力の値段 1.0 は全てのレシピが黒字になる盤面＝電動の作りたい量は電力の値段で 0 か正かに分かれる（人力より安くなる値は無い＝単位あたりの比べに生産性が入らない・事前登録の追記 2）
             return sim.World.Region.Producers.Where(p => p.GoodId == Catalog.LaborId && p.RecipeName == "電動").Sum(p => p.DesiredOutput);   // 採算の選び＝作りたい量（この盤面の州は電力の作り手が無く産出は配給 0 で 0）
         }
         double cheap = Elec(1e-4), dear = Elec(1e4);

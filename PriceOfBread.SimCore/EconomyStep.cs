@@ -1960,7 +1960,7 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.InfraMaintenance), cost, 0, cost);   // InvestorPopIndex〔履歴 EconomyStep.cs#301〕
         }
 
-        // (1750) c223se 投資家の送電網の決済と送電容量の積み増し・劣化は消した（敷設の段と同じ理由）。計器の支出の枠 SpendExtra.Grid は spend_s の列の並びを変えないため残す（常に 0）。InvestorPopIndex〔履歴 EconomyStep.cs#302〕
+        // (1750) c223se 投資家の送電網の決済と送電容量の積み増し・劣化は消した（敷設の段と同じ理由）。計器の支出の枠〈送電網〉も消した（spend_s の添字 3 は欠番＝0 の行は書かないので表は変わらない）。InvestorPopIndex〔履歴 EconomyStep.cs#302〕
 
         // 買えた艦は下の決済で積む（劣化→積み増し＝旧 FleetStock と同じ順）。〔履歴 EconomyStep.cs#303〕
         if (region.FleetUnits is { } fleetUnits)
