@@ -52,6 +52,12 @@ public class CurrencyMemoryFadeTests
 
     private static double Line(World w) => w.Coef.CapitalFlightDistrustThreshold * w.NominalOf(w.GdpPerMonth.Value);
 
+    [Fact]
+    public void T0_旗の既定は1()
+    {
+        Assert.Equal(1.0, new Coefficients().CurrencyMemoryFades);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
