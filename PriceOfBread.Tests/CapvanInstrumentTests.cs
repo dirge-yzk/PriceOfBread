@@ -39,7 +39,9 @@ public class CapvanInstrumentTests
         var p5 = new Producer { GoodId = Catalog.InfrastructureId, OwnerPopIndex = 0, Output = 0, DesiredOutput = 3, LastRevenue = 0, LastCost = 3, Inputs = [new Input(Catalog.CementId, 0.4)] };
         // P6 電化インフラの錠の月：持ち主は予算がある層・投入なし
         var p6 = new Producer { GoodId = Catalog.ElecInfraId, OwnerPopIndex = 1, Output = 0, DesiredOutput = 1 };
-        r.Producers = [p1, p2, p4, p5, p6];
+        // P7 ガスの錠の月：持ち主は予算がある層（予算の符号を逆にすると P6・P7 が数えに入り P5 が抜ける＝数が 1 から 2 に変わる）
+        var p7 = new Producer { GoodId = Catalog.GasId, OwnerPopIndex = 1, Output = 0, DesiredOutput = 2 };
+        r.Producers = [p1, p2, p4, p5, p6, p7];
         var w = new World([r], new Coefficients());
         return (w, r);
     }
@@ -73,8 +75,8 @@ public class CapvanInstrumentTests
             // (c) 産出が正の作り手＝P1・P2・P4。P4 だけが値段＜本当の限界費用（0.2×物価水準＋1.5）で、生の限界費用 0.2 では食い違う
             Eq("pmN", 3); Eq("belowTrueN", 1); Eq("belowTrueOut", 2.0 * 1.0); Eq("belowRawN", 0); Eq("mismatchN", 1);
             Assert.True(0.2 * cpl + 1.5 > 1.0, "対照：物価水準が極端でない");
-            // (d) 錠の月＝P5（上下水道）・P6（電化インフラ）
-            Eq("lockN", 2); Eq("lockSewer", 1); Eq("lockElec", 1); Eq("lockGas", 0); Eq("lockBankruptN", 0);
+            // (d) 錠の月＝P5（上下水道）・P6（電化インフラ）・P7（ガス）
+            Eq("lockN", 3); Eq("lockSewer", 1); Eq("lockElec", 1); Eq("lockGas", 1); Eq("lockBankruptN", 0);
             Eq("lockOwnerBudgetN", 1); Eq("lockInputBlockedN", 1);
             // 植民地格の積みは空
             Assert.All(Instruments.CapvanAcc(w, 1), v => Assert.Equal(0.0, v));
