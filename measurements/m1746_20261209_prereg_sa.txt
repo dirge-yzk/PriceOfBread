@@ -1,0 +1,137 @@
+(1746) c222sa 事前登録（挙動・旗なし）：満足度の値 Pop.Satisfaction を消して不満度へ一本化する
+基 origin/main 839360d6b（(1744) 合流）・枝 c222sa・worktree D:/PoB_work/wt_c222sa・作業 D:/PoB_work/c222sa_work
+材料：D:/PoB_work/spare_1205/abolished_1209/plan.md §3〈満足度〉§5・inventory.tsv・measurements/m1744_20261209/held_xp.txt・台帳 B018
+作者（台帳 B018・11-25）：「満足度(これは廃止できるか？）」「はい。不満度はあくまで政治アクションの値です。そもそも、不満度が高い状態が長いのであれば、闘争度も高まっている筈です」
+3 回の規則：1 回目〈AI の判断〉（(1371)・(1670) は読み手を不満度へ移した別の形・値を消す挙動の線は今まで無い）。前の形との違い：なし（初回）。
+書いたモデル：Claude Opus 5.5
+
+== §0-1 読み手の表（839360d6b で grep・5 区分）==
+(a) 不満度の材料として残す（充足の比 NeedFill を読む）
+  Politics.cs:60-61 LivingWant の R−s の s／:154 参照点の初期化／:173 参照点を s へ寄せる
+(b) 不満度へ付け替え：なし（D は 0 以上で中立点を持たない＝付け替えると新しい中立点が要る→足さずに消す側へ倒した）
+(c) 消す（二重計上か、置き換えに新しい閾値が要る門）
+  Crime.cs:23・:43 規模×闘争度×(1−s) → 規模×闘争度（作者 B018〈不満度は政治アクションの値〉＝犯罪は D を読まない・長い不満は闘争度が持つ）
+  CrownParliament.cs:39 協力度の満足の項 → Clamp(−大衆の闘争度,−1,1)（同じ式に −AvgMassMilitancy＝二重）・係数 CoopPublicSatPivot を消す
+  Politics.cs:193 天命の満足の項 dmSat → 消す（D では中立点が要る＝新しい閾値・消す側）・係数 DynMandateSatWeight・DynMandateSatPivot を消す
+  Politics.cs:239 一党支配の正統性の侵食の門（満足度＜0.43）→ 門を消す（基線で 93.1% の国・四半期が開いていた・D̄＞0 は 97.9%＝空の門）
+  Politics.cs:321 ブルジョア独裁の引力の門（同じ 0.43）→ 門を消す（同じ式に ×AvgMassMilitancy＝危機は闘争度が持つ）・係数 DominanceInstabilitySatisfaction を消す
+  World.cs:696 MeanSatisfactionPol と PoliticalQuantities.ScanMeanSatAndMandateBase の満足度の 3 つの和 → 消す（読み手が 0）。未教育の割合だけ IlliterateShare（同じ式・同じ足す順）
+  SelfPlay.cs:401-410・:990-991 UnrestOf の使わない引数 sat と呼び手の満足度の平均 → 消す（UnrestOf は引数を読まない＝挙動 0）
+(d) 画面と Runner の読み口（名を残す・SimCore の判断は読まない）
+  Model.cs:95 Pop.Satisfaction（get だけ・NeedFill を返す）／SelfPlay.cs:157-162 NationalScore.MeanSatisfaction（App と計器 satneeds_s が読む）
+  SelfPlay.cs:1170・:1295 NationStanding.Satisfaction／Validation.cs:6・:93 NationMetrics.MeanSatisfaction（Runner が読む）
+  Simulation.cs:2502-2503 TurnSnapshot.FarmerSatisfaction・WorkerSatisfaction の書き口（NeedFill から写す・同じ値）
+  計器 InstrumentsDiscontent（dcont_s の sat・chronic・drop・hiHi＝NeedFill から・同じ値・列の名は変えない）・InstrumentsSatNeeds:66（読み口を読む計器の列・変えない）
+(e) 試験の前提とハーネスの判定
+  Validation.cs:155-158 ハーネスの〈満足度・平均 0.24〉〈満足度・最小国 0.05〉＝SimCore の判断が満足度を読む → 合格線ごと消す（旧の規則の番人・㉜）。
+   判定だけが読んだ材料も同じ線で消す：NationMetrics の SpawnedDuringPlay・ActiveRegions・FoundingRegions・FoodFill・PopCount・SatRecentMean・SatRecentSwing、
+   SimMetrics の MeanSat・JudgedSat・WorstSatNation・WorstSat・WorstSatDetail・WorstSatName、Validation.SatRecentQuarters・IsWarMauledRump、SelfPlay の satWindow と with の段（:1320・:1419-1420・:1484-1488＝:1420 の鎖）
+  Invariants.cs:53 → NeedFill の非有限の検査（旧も Clamp01 の後で NaN は 0＝同じく空振りの見張り）
+  Simulation.cs の初期化子 Satisfaction = 1.0（32 行）→ 消す（NeedTotal 0 の比は 1.0＝同じ値）
+
+== §0-2 欄の形と読む時点 ==
+・Model.cs の保存する欄を消し、`NeedFill => NeedTotal > 1e-9 ? Clamp01(NeedMet / NeedTotal) : 1.0`（EconomyStep の旧の書き手と同じ式・Eps＝1e-9）と、読み口 `Satisfaction => NeedFill`。新しい状態なし。
+・時点：NeedMet と NeedTotal の書き手は EconomyStep.Run の 3 か所だけ（:763 月の頭に 0・:1815/:1818 積む）。旧の欄は同じ Run の :2372 で写された。
+  :763 と :2372 の間に早い return は無い（Run の中の return は全てラムダ）。満足度の SimCore の読み手（Politics・Crime・CrownParliament・SelfPlay・計器・Simulation の写し）は
+  どれも Run の外（州のループの後か四半期の段）で読む＝読む時点で NeedFill は旧の欄と全ビットで同じ。違うのは試験が欄を直に置いた盤面だけ（下の §0-3）。
+・セーブ：欄が 1 つ減るだけ（NeedMet・NeedTotal は今も保存される欄）。
+
+== §0-3 赤の候補と書き換える試験（㉜ の改め・(1744) 教訓①）==
+置き換える旧の規則：(1) ハーネスの満足度の合格線 (2) 犯罪の母体の (1−s) (3) 協力度・天命の満足の項 (4) 一党支配とブルジョア独裁の満足度の門 (5) 保存する欄 Satisfaction。
+書き換える試験（ファイル:行・区分・前と後）：
+  MultiNationTests.cs:193-196 ㉜：Assert m.MeanSat≥0.24 → 充足の比の国の平均が有限で [0,1]（値は失敗の文に出す記録）
+  HarnessSatRecentTests.cs（5 本）㉜：ハーネスの満足度・最小国の判定の番人 → ファイルごと消す（持ち主の一覧の外＝報告に書く）
+  ScalarDeletionTests.cs:44 ㉜：NotNull(DominanceInstabilitySatisfaction) → Null／:217 盤面の DynMandateSatWeight=0 の行 → 消す（項が無い）
+  PoliticsScanFusionTests.cs ㉜：満足度の 2 つの和の全ビットの比べ（3 本）→ 未教育の割合だけ（2 本・旧の写しと全ビット）
+  PoliticsStepFusionTests.cs:47・:78-82 ㉜：指紋から MeanSatisfactionPol を抜き、5 つのリテラルを新しい規則の木で取り直す（★(764) の型・旧の値は注に残す）
+  DerivedValueRatchetTests.cs:73・:91・:151 ★(764)：Satisfaction の 2 行を消す（書き手 0）・天命の指紋 1:c9254de8b673 → 1:ab831a24e001（局所変数 dynPerf から満足の項が抜けた）
+  RetiredNameRosterTests.cs ㉑：Satisfaction の SimCore の許可を Model.cs 1・SelfPlay.cs 2 だけへ（Crime 2・EconomyStep 1・InstrumentsDiscontent 4・Invariants 1・PoliticalQuantities 1・Politics 4・Simulation 34 の行を消す）・
+    名簿に DeletedSa1746（MeanSatisfactionPol ほか 15 名・許可 0）を DeletedSr1670 の次の行に足す（ov の行と別の所）
+  SatReadersToDiscontentTests.cs:92・:131 前提：UnrestOf(w, sat) → UnrestOf(w)
+  前提の行（欄を直に置く → 試験の足場 FillBoard.SetFill＝NeedTotal 2^-20・NeedMet v×2^-20＝比は v と全ビットで同じ）：
+    CrimeBasisTests 2・CrimeTests 1・DiscontentReaderTests 2・DiscontentSplitTests 1・FactionFloorRegionTests 2・FactionMergeAbsorbTests 1・FactionMergeOnceTests 1・
+    RevoltIgnitionTests 4・SatReadersToDiscontentTests 3・PolicyPoliticsTests 9（-= と += の 2 行は SetFill(NeedFill∓0.2)）・PoliticsStepFusionTests 1・PlayHarnessTests（Ui）1（NeedTotal 1・NeedMet）
+    初期化子の Satisfaction = 1.0 を消す：ConservationTests 1・CriminalVesselTests 5・ServiceEconomyTests 4・ServicePriorityOrderTests 3・MigrationPairTests 1
+  読み口を読むだけの試験は変えない（EconomyTests・StapleSpreadTests・StapleTwoTierTests・CreditTests・PolicyPoliticsTests の読み・Stage2Tests の FarmerSatisfaction）。
+赤の候補（今は書き換えない・フルスイートで赤なら区分のとおり直す）：
+  CrimeTests.満たされた社会は警察が薄くても平和（主張〈豊かさが抑止〉＝旧の犯罪の規則そのもの・赤なら ㉜ で〈闘争度の低い社会は平和〉の機構の試験へ）
+  MultiNationTests.マクロ層の健全性が回帰しない の他の Assert（工業化の差別化 0.20・戦争・交易・世界価格＝61 国の助走なしの盤面・挙動の変化で動きうる＝赤なら原因を読む・物差しは替えない）
+  PlayHarnessTests（Ui）のハーネスの合否の件数（満足度の 2 つの検査が減る）・ColonyConservationWarTests（〈植民地の保存〉は残る＝緑の予言）
+  試験の足場の副作用：SetFill は NeedTotal を 0 から 2^-20 にする＝食と合わせた充足 SupplyFill（EconomyStep:750 と PowerShares:81 が読む）が 1e-6 の桁で動く盤面がある（㊴ の区分〈盤面の置き方〉）。
+  FullLength の史実の桁の試験＝記録。Runner の leakhunt・politics-ablation・NationBrief は満足度の名を読むだけ（Runner 0 行）。
+
+== §0-4 周辺の点検（読むだけ）==
+・LivingRefSpeed 0.03・WantWeight 0.8 は不満度の材料（R−s）の係数＝変えない（材料の値は全ビットで同じ）。
+・DcontHighSat 0.6・DcontHighMil 0.5 は計器の物差し（dcont_s の hiHi）＝比 NeedFill で同じ値・変えない。
+・協力度の他の項：CoopPublicRegime の読み手は CrownParliament.cs:107 の政体の実績の積み（record＞0 の枝は在任期間の門）だけ。満足の項を消すと
+  CoopPublicRegime≤0＝実績の〈成功〉の側（record＞0 の枝と係数 RegimeRecordSuccessTenureGate）が届かなくなる＝結果として休眠（持ち主の外・申し送り）。
+・天命：目標＝Clamp01(0.5＋飢えの項≤0)≤0.5＝天命は 0.5 を超えない＝〈名君〉の側（侵食が鈍る）が消える（AI の判断・確認待ち・申し送り）。
+
+== §0-5 予言（記録だけ・同じ数え方の 2 本＝scripts/instruments/c222sa/read_sa.py を基線と腕に掛ける）==
+読む表：dcont_s（大衆の平均・全国の行＝基線 s1 で 62 国を確かめた）・scalars_s（政体・天命・正統性・全国の行）・region_s（犯罪の盗み・M だけ＝S11 の名簿に無い）。
+基線（D:/PoB_work/keep_1744/base_ins・10 種）の紙：measurements/m1746_20261209/paper_base.txt。同じ盤面の旧と新：
+  協力度の平均 旧 −0.0032 → 新 −0.0807・正の割合 0.478 → 0（新の式で正にならない）
+  一党支配の門の開き 旧 0.931 → 新 1（残る 6.9% の国・四半期で侵食が増える）
+  天命の満足の項の平均 +0.033（正の割合 0.605）→ 0
+  犯罪の母体 新÷旧（大衆の平均の近似）1.21 倍
+予言（腕÷基線・向きだけ・門にしない）：
+  P1 天命の 0.5 超の割合（scalars_s）：基線 0.646 → 腕 0（式の上限＝機構が狙いどおりの観測量）
+  P2 天命の平均：下がる（基線 0.544 → 0.5 以下）
+  P3 正統性の平均：下がる（天命≤0.5＝侵食の乗数≥1・一党支配の門が常に開く）
+  P4 政体の転換の数（scalars_s の polityCode の変化・基線 871）：増える
+  P5 犯罪の盗みの和（region_s・基線 1.038e6/月の和）：増える（1.0〜1.5 倍）・dcont_s の crimeVesselNewK÷OldK は腕で 1 超
+  P6 不満度と闘争度の大衆の平均：向きは予言しない（政体の転換と犯罪の移しを通る）
+  P7 戦争の 4 つの数・NG：予言しない（記録・合流の読み手 warcount.py と NG のまま）
+基線と N1（E:/PoB_work/keep_1711/n1）の組の紙：measurements/m1746_20261209/paper_base_n1.txt（1 組・記録・門の数を決めない）。
+
+== §0-6 計算量（.cost）==
+犯罪は POP ごとの D を求めない（区分 c）＝件数の増え 0。政治の走査は 5 つの和から 2 つへ（減る）。計器 dcont_s に POP ごと 2 つの積和（INS の腕だけ）。
+予言：推定の計算量の変化 ≈ 0（±0.2 秒の内）。使う秒の上限：0.5 秒（m1741 の M 199.8 秒・上限 248.5 秒）。
+
+== §0-7 台帳の錨（docs/機能の台帳.md・満足度の錨だけ）==
+S15-05・S19-38（:86 の門の係数）・S15-13（dmSat の行）・S14-H037（MeanSatisfactionPol と門）・S06-04（EconomyStep:2372 → Model.cs:95 NeedFill）・S17-H010（CoopPublicSatPivot）・
+S29-16（WorstSatDetail・SatRecentQuarters）・洗の 2 行（World.cs:696・Politics.cs:204）を〈—（〈名〉は消えた＝(1746) c222sa）〉へ。
+
+== 門（単体の機構の試験・盤面は試験の中・PriceOfBread.Tests/SatisfactionAbolitionTests.cs）==
+T1 POP 2 つ（NeedMet 3・NeedTotal 4・R 0.9／分母 0・R 未設定）：NeedFill 0.75 と 1・読み口＝比・失望 0.15・D＝0.8×0.15・比が 1 超の台帳で s は 1。
+T2 仏の盤面（秩序≒0）で比 0.2 と 0.9 の 2 盤面：州の犯罪率と盗みの移しが全ビット同じ・率は規則の式（Σ規模×闘争度）と 1e-12 で一致（調べた州 3 以上）・陽性の対照＝闘争度を上げると率の和が 1.2 倍超。
+T3 英の盤面（立憲・議会・最大会派 0.9・参照点＝比で D 0）で比 0.2 と 0.9：一党支配の侵食（Explain）が同じで負（前提）・天命が同じ・天命の Explain に満足の項なし・協力度が同じ。
+   協力度の主張＝Clamp(−大衆の闘争度)：闘争度 0.2 → −0.2・0.7 → −0.7（陽性の対照）。消した項（天命の満足・門）は〈比を動かしても変わらない〉が主張。
+T4 英仏 2 国を 6 か月回し、秩序≒0 で犯罪の段：国ごとの貯蓄の和と人口の和が変わらない・移しが 1 件以上・NeedFill・D・D̄・犯罪率が有限。
+番人：RetiredNameRosterTests（Satisfaction の SimCore は読み口の定義だけ＝Model 1・SelfPlay 2・DeletedSa1746 の 15 名は 0）。
+旗 0 の盤面：旗なし＝〈旧の規則〉は下の突然変異 μ1〜μ3 が作る（何もしない実装＝旧の規則で門が落ちることを確かめる）。
+
+== 突然変異（使い捨ての木・名指しの --filter・全て赤の予言＝㉚）==
+  μ1 犯罪に (1−NeedFill) を戻す（Crime.cs の 2 か所）          → T2 赤（2 盤面で率が違う・式と合わない）・T1 T3 T4 緑
+  μ2 一党支配の門に〈NationalScore.MeanSatisfaction(w) < 0.43〉を戻す → T3 赤（比 0.9 の盤面で侵食が消える）・T1 T2 T4 緑
+  μ3 LivingWant の s を 1.0 に固定                              → T1 赤（失望が −0.1・D 0）・T2 T3 T4 緑
+  μ4 World に MeanSatisfactionPol の欄を戻す                     → RetiredNameRosterTests 赤（DeletedSa1746 が World.cs 1 行）
+出力：measurements/m1746_20261209/mut_sa.txt（台本 scripts/instruments/c222sa/mut_sa.py）
+
+== (i)〜(iv) ==
+(i) 予言した赤・見た赤のまま合流へ出さない（フルスイートの赤は後半の担当が区分のとおり直すか止める）。
+(ii) 初回。
+(iii) 式の端：NeedTotal≤1e-9 → 1・NeedMet NaN → Clamp01 で 0（旧の書き手と同じ）・比＞1 → 1・負 → 0。協力度＝Clamp(−mil) ∈ [−1,0]。犯罪の重み＝規模×闘争度 ≥0（0 の州は率 0）。
+   天命の目標＝Clamp01(0.5＋飢え≤0)。消した (1−DynMandateSatPivot)・(1−CoopPublicSatPivot) の割り算が無くなる（0 割の候補 洗-S03-045 の片方が消える）。
+(iv) 基線の生で狙いの量の上界：天命の 0.5 超の割合は腕で 0（式の上限）・犯罪の母体の新÷旧は 1 以上（1−s≤1）。効きが無くても門が赤になるか：
+   門は単体の試験＝旧の規則（μ1〜μ3）で赤・新の規則で緑。基線と N1 の組（paper_base_n1.txt）は記録だけ。
+紙の予言が門の破れを予言したか：No（門は単体の試験・成績表の門なし）。
+
+== 止める線（作者の止める線のまま・結果を見る前に写す）==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・発散（金利・人口・値段が桁で暴走）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・
+空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+1 四半期 100 倍と空洞化は記録の先頭に書いて採る（上書き 1④）。名目 GDP 0 が 4 四半期以上続く国（人口 1 万以上）は記録の段の先頭。NG と国力と史実度は記録。
+
+== 合流への宣言 ==
+腕 Z：sa は入らない（挙動の線・旗なし＝ov だけの木で段 1）。M と S11 は同時に起こす・読み手の末は c222sa/read_sa.py（引数＝基線の生 腕の生 [--seeds a-b]）。
+足した計器の列：dcont_s の末尾 2 列 crimeVesselOldK・crimeVesselNewK（同じ盤面の旧と新の犯罪の母体・ident.sh の字なら --grown-ok dcont_s）。足した表なし。
+S11 の生（a11）は ac の列（scalars_s・anchor_s）を落として比べる。.cost の件数の行：変わる予言なし（--cost-allow なし）。
+Category!=FullLength の数：+4（SatisfactionAbolitionTests）−5（HarnessSatRecentTests）−1（PoliticsScanFusionTests）−2（DerivedValueRatchetTests の Satisfaction の 2 行）＝−4（3802 → 3798・--tests-delta -4）。FullLength 7 のまま。
+㉘ の点検：工業化度の読み手の許可表＝触れない（工業化度を読まない）・`new MoneyStock(` の件数 SimCore 62 → 62・route_anchors.tsv の鍵の行（Crime.cs の World.Transfer の行）は字が同じ・
+WriterRatchetTests の宣言の表＝Satisfaction の行なし（注 :23 だけ）＝変わらない。DerivedValueRatchet と名簿の変わる件数は §0-3 のとおり。
+㉜ の grep：旗なし＝旧の規則を固定する番人の一覧は §0-3。
+
+== 持ち主の外に触れた所（報告に書く）==
+PriceOfBread.Tests/HarnessSatRecentTests.cs（削除）・SelfPlay.cs :1320・:1419-1420・:1484-1488（:1420 の満足度の窓の鎖）。
+申し送り（持ち主の外で読み手が消える値）：Power.SpawnedDuringPlay（Diplomacy.cs:14・MultiNationSim.cs:414）・World.FoundingPopulation・FoundingActiveProvinces（World.cs:29-32・Simulation.cs:121）・
+CrownParliament.cs:108-109 の record＞0 の枝と RegimeRecordSuccessTenureGate・注の古い字（World.cs:29・MultiNationSim.cs:414・Runner/Program.cs:633）。
