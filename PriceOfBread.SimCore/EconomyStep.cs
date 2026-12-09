@@ -2814,12 +2814,12 @@ public static class EconomyStep
     /// 籠の財の 1 回目の残りの在庫 S へ買い値の安い順に詰める（q＝min(S, 詰めの残り)）。最も安い財は F2W＝1（残りの必要を全て記す＝届かない分はその財の超過の需要に 1 度だけ立つ・旧と同じ）。
     /// 2 番目より後の財は F2W＝q÷Rc（その財の残りの在庫で届く量だけを記す＝同じ飢えを次の財にもう一度記さない）。Rc＝0 なら 0。
     /// (1734) 旗 StapleTwoTierSpread＝1：全ての財を F2W＝q÷Rc にし、籠の全体で届かない残り U＝Rc−Σq を籠の財へ市場の必要の和の割合 F2Mn÷ΣF2Mn で足す（ΣF2W＝1・記した需要の和＝買えた量＋U）。
-    /// Rc と F2Q は 2 回目の初めの残りの予算が 0 の POP を数えない（買えない層の必要で縛られない層の配りを薄めない）。</summary>
-    private static void StapleShare2(Region region, Coefficients coef, Scratch sc, int n, long[]? costL)
+    /// Rc と F2Q_i は min(残りの必要 R_i, 2 回目の初めの残りの予算÷最初の財の買い値 bp0)（追記 2：買えない層の必要で縛られない層の配りを薄めない・予算 0 の段差なし＝StapleWant2 の afford と同じ形）。</summary>
+    private static void StapleShare2(Region region, Coefficients coef, Scratch sc, double bp0, int n, long[]? costL)
     {
         bool spr = coef.StapleTwoTierSpread > 0;   // (1734)
         double rc = 0;
-        for (int i = 0; i < region.Pops.Count; i++) { double r = sc.F2R[i]; double q = r > Eps * sc.F2M[i] && (!spr || region.Pops[i].RemainingBudget > 0) ? r : 0; sc.F2Q[i] = q; rc += q; }
+        for (int i = 0; i < region.Pops.Count; i++) { double r = sc.F2R[i]; double q = !(r > Eps * sc.F2M[i]) ? 0 : !spr ? r : region.Pops[i].RemainingBudget > 0 && bp0 > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / bp0) : 0; sc.F2Q[i] = q; rc += q; }
         double rest = rc;
         for (int j = 0; j < n; j++)
         {
@@ -2841,7 +2841,7 @@ public static class EconomyStep
     private static double StapleWant2(Region region, Coefficients coef, Scratch sc, double buyerPrice, int j, int n, long[]? costL)
     {
         bool stk = coef.StapleTwoTierStock > 0;   // (1718) 2 回目の初めの残り×配りの割合（StapleShare2）
-        if (stk && j == 0) StapleShare2(region, coef, sc, n, costL);
+        if (stk && j == 0) StapleShare2(region, coef, sc, buyerPrice, n, costL);
         double sum = 0;
         for (int i = 0; i < region.Pops.Count; i++)
         {
