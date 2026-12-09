@@ -25,7 +25,7 @@ public class TreatyPortHomeOnlyTests
         Politics.AddForeignShare(col, "テスト国", 0.5);
         Assert.False(w.UnequalTreatyInForce);
         Assert.Equal(0.0, Politics.ForeignPortShare(w), 15);
-        Assert.Equal(1.0, InternationalMarket.TreatyPortTariffScale(w), 15);
+        Assert.Equal(1.0, InternationalMarket.ForeignPortTariffScale(w), 15);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class TreatyPortHomeOnlyTests
         double homePop = w.Regions.Where(r => r.IsPort && r.Tier != RegionTier.Colonial && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
         double want = 0.5 * (core.SumPopulation() + integ.SumPopulation()) / homePop;
         Assert.Equal(want, Politics.ForeignPortShare(w), 12);
-        Assert.Equal(1.0 - want, InternationalMarket.TreatyPortTariffScale(w), 12);
+        Assert.Equal(1.0 - want, InternationalMarket.ForeignPortTariffScale(w), 12);
         double allPop = w.Regions.Where(r => r.IsPort && r.SumPopulation() > 0).Sum(r => r.SumPopulation());
         Assert.NotEqual(want, 0.5 * (core.SumPopulation() + integ.SumPopulation() + col.SumPopulation()) / allPop, 12);   // 対照：全ての港を数える式なら値が違う（盤面が植民地格の港の取り分を区別している）
     }

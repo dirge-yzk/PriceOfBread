@@ -15,7 +15,7 @@ internal static class StageTimer
     [
         "StepDayOpen", "StepDayDaily(国ごとの和＝CPU)", "StepDayDaily(並列の壁)", "StepDayClose(全体)", "MonthSettle", "QuarterStart", "QuarterEnd", "Market.Step",
         "Diplomacy.Step(全体)", "四半期末の共有層(全体)", "StepCanals",
-        "外交:SyncPowers", "外交:Formations", "外交:戦争の傷", "外交:順位", "外交:緊張の各本", "外交:従属・条約港・同盟・封じ込め", "外交:AI・統一戦争・通商反応・宣戦・介入", "外交:戦争・略奪", "外交:漂流・軍の形",
+        "外交:SyncPowers", "外交:Formations", "外交:戦争の傷", "外交:順位", "外交:緊張の各本", "外交:従属・外国の持分・同盟・封じ込め", "外交:AI・統一戦争・通商反応・宣戦・介入", "外交:戦争・略奪", "外交:漂流・軍の形",
     ];
     private static readonly long[] Ticks = new long[N];
     private static readonly long[] Count = new long[N];

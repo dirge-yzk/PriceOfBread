@@ -6,18 +6,21 @@ namespace PriceOfBread.SimCore;
 // 兵の数は World.ComputeSoldierSizeK（走査の控えを埋めない素の和）。
 public static partial class Instruments
 {
-    internal const string PeaceVaHeaderText = "path\tyear\tmonthAbs\twinner\tloser\twinGreat\tloseGreat\twinRank\tloseRank\twinMil\tloseMil\twinLand\tloseLand\twinSoldK\tloseSoldK\tloseReady\tloseCohesion\tproj\tforce\tline\tratio\tratioS\tabsScore\tcrushing\tcgId\tcgSize\trepAmount\tcaptured\tvEntered\tvAcc\tregionsAtAcc\tvassalMade\tswapTaken\tswapRatio\tregimeImposed\tregionsLost\ttreatyPortLike\tsubmit";
+    internal const string PeaceVaHeaderText = "path\tyear\tmonthAbs\twinner\tloser\twinGreat\tloseGreat\twinRank\tloseRank\twinMil\tloseMil\twinLand\tloseLand\twinSoldK\tloseSoldK\tloseReady\tloseCohesion\tproj\tforce\tline\tratio\tratioS\tabsScore\tcrushing\tcgId\tcgSize\trepAmount\tcaptured\tvEntered\tvAcc\tregionsAtAcc\tvassalMade\tswapTaken\tswapRatio\tregimeImposed\tregionsLost\twinLoseKm\tportShareGain\tsubmit";
 
     /// <summary>1 件の行（講和は H1〜H4 で埋める・屈服は 1 回で埋める）。</summary>
     internal sealed class PvRec
     {
         public string Path = "", Winner = "", Loser = "", WinRank = "", LoseRank = "", SwapTaken = "";
         public int Year, Month, CgId, Captured = -1, RegionsAtAcc = -1, RegionsLost;
-        public bool WinGreat, LoseGreat, Crushing, VEntered, VAcc, VassalMade, RegimeImposed, TreatyPortLike, Submit;
+        public bool WinGreat, LoseGreat, Crushing, VEntered, VAcc, VassalMade, RegimeImposed, Submit;
         public double WinMil, LoseMil, WinLand, LoseLand, WinSoldK, LoseSoldK, LoseReady, LoseCohesion, Proj, Force, Line, Ratio, RatioS, AbsScore, Rep = double.NaN, SwapRatio = double.NaN;
+        // (1740) c220tp 旧の列 treatyPortLike の席：勝者と敗者の首都の距離（旧の 6000 km の門は読み手が数える）と、敗者の州で勝者の外国の持分が講和の頭から末までに増えた量（計器が自分で走査する）
+        public double WinLoseKm = double.NaN, PortShareGain = double.NaN;
         // 断面（行には書かない）：講和の前の宗主・属国・政体と、植民地の割譲の後の州の数
         public Diplomacy.CollapseGroup? Cg; public Power? SuzBefore; public System.Collections.Generic.List<Power> DepsBefore = new();
         public Polity PolityBefore; public int RegionsAfterColonies = -1;
+        public System.Collections.Generic.Dictionary<Region, double>? WinShareBefore;
     }
 
     sealed class PvState
@@ -77,7 +80,12 @@ public static partial class Instruments
         if (cg is not null) { if (!st.Gids.TryGetValue(cg, out int gid)) st.Gids[cg] = gid = ++st.GidSeq; r.CgId = gid; }
         r.SuzBefore = d.Suzerain(loser);
         foreach (var dep in d.DependentsOf(loser)) r.DepsBefore.Add(dep);
-        if (loser.Nation is { } lw) r.PolityBefore = lw.Polity;
+        if (loser.Nation is { } lw)
+        {
+            r.PolityBefore = lw.Polity;
+            r.WinShareBefore = new(System.Collections.Generic.ReferenceEqualityComparer.Instance);
+            foreach (var reg in lw.Regions) r.WinShareBefore[reg] = PvWinnerShare(reg, winner);
+        }
         st.Recs.Add(r); st.Open = r;
     }
 
@@ -114,9 +122,20 @@ public static partial class Instruments
         {
             r.RegimeImposed = lw.Polity != r.PolityBefore;
             if (r.RegionsAfterColonies >= 0) r.RegionsLost = r.RegionsAfterColonies - lw.Regions.Count;
-            r.TreatyPortLike = crushing && r.SuzBefore is null && !r.VEntered && c.TreatyPortWinnerDistanceKm > 0 && winner.Nation is { } wf
-                && Geo.DistanceKm(wf.Latitude, wf.Longitude, lw.Latitude, lw.Longitude) > c.TreatyPortWinnerDistanceKm;
+            if (winner.Nation is { } wf) r.WinLoseKm = Geo.DistanceKm(wf.Latitude, wf.Longitude, lw.Latitude, lw.Longitude);
+            double gain = 0;
+            foreach (var reg in lw.Regions) gain += PvWinnerShare(reg, winner) - (r.WinShareBefore is { } wb && wb.TryGetValue(reg, out double b0) ? b0 : 0.0);
+            r.PortShareGain = gain;
         }
+    }
+
+    /// <summary>(1740) 州の持分のうち勝者の名（BaseName か Name）の和（計器が配列を自分で走査する）。</summary>
+    static double PvWinnerShare(Region reg, Power winner)
+    {
+        string key = winner.BaseName.Length > 0 ? winner.BaseName : winner.Name;
+        double v = 0;
+        for (int k = 0; k < reg.ForeignShares.Length && k < reg.ForeignRulers.Length; k++) if (reg.ForeignRulers[k] == key) v += reg.ForeignShares[k];
+        return v;
     }
 
     /// <summary>H5：屈服の道（Subjugate）の 1 行。</summary>
@@ -145,7 +164,7 @@ public static partial class Instruments
                 F(r.WinMil), F(r.LoseMil), F(r.WinLand), F(r.LoseLand), F(r.WinSoldK), F(r.LoseSoldK), F(r.LoseReady), F(r.LoseCohesion),
                 F(r.Proj), F(r.Force), F(r.Line), F(r.Ratio), F(r.RatioS), F(r.AbsScore), B(r.Crushing), I(r.CgId), I(r.CgId > 0 ? size[r.CgId] : 0),
                 F(r.Rep), I(r.Captured), B(r.VEntered), B(r.VAcc), I(r.RegionsAtAcc), B(r.VassalMade), r.SwapTaken, F(r.SwapRatio),
-                B(r.RegimeImposed), I(r.RegionsLost), B(r.TreatyPortLike), B(r.Submit)));
+                B(r.RegimeImposed), I(r.RegionsLost), F(r.WinLoseKm), F(r.PortShareGain), B(r.Submit)));
         return rows;
     }
 

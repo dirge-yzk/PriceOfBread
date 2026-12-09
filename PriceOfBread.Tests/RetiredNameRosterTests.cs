@@ -37,6 +37,8 @@ public class RetiredNameRosterTests
         ("DeletedFl1694", new Regex(@"\b(NextCapitalHomeFirst|NextCapitalCoreFirst|DiscoveryCarrierDownstream|ColonyLabelsFromData|MajorityLabelTierOrder)\b", RegexOptions.Compiled), "2026-12-07", "(1694) c205fl 期限を過ぎた旗 5 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedFk1699", new Regex(@"\b(CollapsePeaceOneShare|ImposeCrownFromLoser|SecessionTreasuryByMoney|CollapseReachPushShare)\b", RegexOptions.Compiled), "2026-12-08", "(1699) c206fk 期限を過ぎた旗 4 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedFm1702", new Regex(@"\b(SummonByInterestShare|RailByRegion|TreatyPortHomeOnly)\b", RegexOptions.Compiled), "2026-12-08", "(1702) c207fm 期限を過ぎた旗 3 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
+        ("DeletedTp1740", new Regex(@"\b(TreatyPortWinnerDistanceKm|TreatyPortLapseRatio|TreatyPortReparationMult|TreatyPortFadeSpeed|TreatyPortLapse|TreatyPortTariffScale|TreatyPortOpened|TreatyPortShare|CpTpMult|TpMultW|TreatyPortLike|TportTable)\b", RegexOptions.Compiled), "2026-12-09", "(1740) c220tp 条約港と不平等条約を州の外国の持分へ（距離の門・賠償の倍・風化の閾値と専用の速さ・年表の 2 つの型・計器 tport_s を消した）。作者 12-09「工業化度・技術水準・条約港は廃止済みです。改修の際に参照しないでください」・台帳 A005・B056"),
+        ("UnequalTreatyRead", new Regex(@"\b(UnequalTreatyInForce|TreatyPortInForce)\b", RegexOptions.Compiled), "2026-12-09", "(1740) c220tp 条約港の真偽はシミュが読まない＝App の通知だけが読む（5 の束で消す）。作者 12-09「不平等条約についても、州の支配度で表現できる筈です。なので廃止」・台帳 A005"),
         ("DeletedRp1668", new Regex(@"\b(RegionalPriceLevelWeight|RegionalPriceLevelMin|RegionalPriceLevelMax|LocalPriceMultiplier)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率」の束 20（州の物価の乗数 3 本と欄 Region.LocalPriceMultiplier）・作者 2026-10-16「全てのバフ・デバフ(特に倍率を変更するもの）は全て削除したいです。」(1668)"),
         ("DeletedAb1739", new Regex(@"\b(ReligiousUnity|CulturalGoodId)\b", RegexOptions.Compiled), "2026-12-09", "(1739) c220ab 台帳 A019・A024・B057（作者 12-09「威信など過去に廃止した値がソースコードに残っていれば、全部消してください」）＝宗教統一度と象徴的主食の欄（読み手 0・world.json の鍵 37 行も消した）"),
         ("DeletedDk1719", new Regex(@"\bLandRejectKm\b", RegexOptions.Compiled), "2026-12-08", "(1719) c213dk 読み手 0 の定数 SeaGraph.LandRejectKm を消した。台帳 A019・A024（使わなくなった値は消す）"),
@@ -54,6 +56,9 @@ public class RetiredNameRosterTests
         ("WorldTechLevel", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),
         ("WorldTechLevel", "SimCore", "MultiNationSim.cs", 2),
         ("WorldTechLevel", "SimCore", "TechEducation.cs", 1),
+        ("UnequalTreatyRead", "SimCore", "World.cs", 1),   // (1740) c220tp 欄の宣言（ab の持ち物のファイル＝触らない・5 の束で消す）
+        ("UnequalTreatyRead", "SimCore", "Politics.cs", 1),   // (1740) c220tp 関数の宣言
+        ("UnequalTreatyRead", "App", "ViewModels/GameViewModel.News.cs", 2),   // (1740) c220tp 失効の通知
 
         ("WorldTechLevel", "SimCore", "World.cs", 1),
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),

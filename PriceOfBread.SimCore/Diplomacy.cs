@@ -327,12 +327,12 @@ public sealed class Diplomacy
     private double _hegemonContainLost; // その覇権国が封じ込めで追加で失う交易アクセス（0..HegemonContainmentMax）
     // 従属関係（非対称＝宗主→従属の有向）。**「属国」一本化**（ユーザー指示・旧 衛星/属国/傀儡を統合）：金銭貢納＋外交整列、宗主のみ参戦義務・従属は宗主の戦争に従わない。
     private readonly HashSet<long> _dependency = [];   // DirKey(宗主,従属) の有無＝属国関係（種別なし）
-    // 国家ランク（Power.Id→ランク）：年に 1 回（RankUpdateIntervalQuarters）・国力の順位の定員で決める。外交の相手の束・条約港の風化・介入が読む。
+    // 国家ランク（Power.Id→ランク）：年に 1 回（RankUpdateIntervalQuarters）・国力の順位の定員で決める。外交の相手の束・介入が読む。
     internal readonly Dictionary<int, PowerRank> _rank = [];
     private int _rankClock;   // RankUpdateIntervalQuarters=1で毎月・4で年次（既定 4）〔履歴 Diplomacy.cs#61〕
     private int _year;
     [System.NonSerialized] internal bool CpHit, CpCeded; [System.NonSerialized] internal double CpRep, CpBudget0, CpRepRaw; [System.NonSerialized] internal int CpCaptured;   // CpCeded〔履歴 Diplomacy.cs#62〕
-    [System.NonSerialized] internal double CpRepCut, CpTpMult, CpPayR;   // CpPayR〔履歴 Diplomacy.cs#63〕
+    [System.NonSerialized] internal double CpRepCut, CpPayR;   // CpPayR〔履歴 Diplomacy.cs#63〕
     // 〔履歴 Diplomacy.cs#64〕
 
     // === マジックナンバーの中央化===
@@ -502,27 +502,41 @@ public sealed class Diplomacy
     /// <summary>
     /// AI対称は構造（同じ検査が全国に走る）。〔履歴 Diplomacy.cs#82〕
     /// </summary>
-    internal void TreatyPortLapse(Coefficients c, int month)
+    // (1740) c220tp 外国の持分の風化（〔履歴 Diplomacy.cs#83〕・〔履歴 Diplomacy.cs#84〕の列強の中央値の比・閾値 0.5・専用の速さは消した）：四半期の月だけ、全ての国の全ての州の持分を削るだけ。
+    //   持分 k ←持分 k ×(1 − RuleRelaxSpeed×比 k)・比 k＝受け手の国力÷(受け手＋持ち主の国力)（世界の総量に対する割合）。持ち主が居ない・分母が 0 か非有限なら比 1（全速で戻る）。
+    //   持分が増えるのは講和だけ（ResolvePeace）。国力の表は持分が 1 つでもある四半期だけ求める。
+    internal void ForeignShareFade(Coefficients c, int month)
     {
-        if (c.TreatyPortLapseRatio.Value <= 0) return;
         if (month % Calendar.MonthsPerQuarter != 0) return;
-        // 向きは同じ（自国÷列強の基準・近いほど風化が速い）。〔履歴 Diplomacy.cs#83〕
-        var shareScore = NationalScore.ScoresByPower(this);
-        double topC = 0;
-        var greatStrength = new List<double>();
-        foreach (var p in Powers) if (p.Nation is not null && RankOf(p) == PowerRank.Great) { double sg = shareScore[p.Id]; topC = System.Math.Max(topC, sg); greatStrength.Add(sg); }
-        // 世界の総量に対する割合の国力は首位の 1 国（清）が飛び抜けるので、最大を基準にすると他の全ての国の比が 0.1 前後に沈み、   風化の係数 Clamp01(比÷0.5) が実質 0 になって条約の持分が消えない（機構が止まる）。〔履歴 Diplomacy.cs#84〕
-        if (greatStrength.Count > 0) { greatStrength.Sort(); topC = greatStrength[greatStrength.Count / 2]; }
-        if (topC > 1e-9)
-            foreach (var p in Powers)
-            {
-                if (p.Nation is not { } w) continue;
-                double ratio = shareScore[p.Id] / topC;
-                double fade = c.TreatyPortFadeSpeed.Close(PoliticalQuantities.Clamp01(ratio / c.TreatyPortLapseRatio.Value));
-                if (!(fade > 0)) continue;
-                foreach (var r in w.Regions)
-                    for (int k = 0; k < r.ForeignShares.Length; k++) if (r.ForeignShares[k] > 0) r.ForeignShares[k] = System.Math.Max(0, r.ForeignShares[k] * (1.0 - fade));
-            }
+        Dictionary<int, double>? shareScore = null;
+        Dictionary<string, double>? ownerScore = null;
+        foreach (var p in Powers)
+        {
+            if (p.Nation is not { } w) continue;
+            foreach (var r in w.Regions)
+                for (int k = 0; k < r.ForeignShares.Length; k++)
+                {
+                    if (!(r.ForeignShares[k] > 0)) continue;
+                    if (shareScore is null)
+                    {
+                        shareScore = NationalScore.ScoresByPower(this);
+                        ownerScore = new Dictionary<string, double>(System.StringComparer.Ordinal);
+                        foreach (var q in Powers)
+                        {
+                            if (q.Nation is null || !shareScore.TryGetValue(q.Id, out double sq)) continue;
+                            ownerScore.TryAdd(q.BaseName.Length > 0 ? q.BaseName : q.Name, sq);   // 同じ名の国は最初の 1 国
+                        }
+                    }
+                    double host = shareScore.TryGetValue(p.Id, out double sh) ? sh : 0.0;
+                    double ratio = 1.0;
+                    if (k < r.ForeignRulers.Length && ownerScore!.TryGetValue(r.ForeignRulers[k], out double so))
+                    {
+                        double den = host + so;
+                        if (den > 0 && double.IsFinite(den)) ratio = PoliticalQuantities.Clamp01(host / den);
+                    }
+                    r.ForeignShares[k] = System.Math.Max(0, r.ForeignShares[k] * (1.0 - c.RuleRelaxSpeed.Close(ratio)));
+                }
+        }
     }
 
     internal void ComputeRanks(Coefficients c)
@@ -849,7 +863,7 @@ public sealed class Diplomacy
         AffinityTensions(c);   // ★(spdip) 民族・法・保護の 3 本を 1 回の組の走査で（AffinityTensions の注）。民族/法の隔たり＝陣営化を強める（時代適合：民族≳法）。ProtectorTension＝P11同宗教保護
         StageTimer.Lap(ref lapD, StageTimer.DipTensions);
         StepDependency(c, month);   // 従属の整列(緊張抑制)・貢納(属国→宗主)・離反独立
-        TreatyPortLapse(c, month);     // TreatyPortLapse〔履歴 Diplomacy.cs#122〕
+        ForeignShareFade(c, month);    // (1740) 外国の持分の風化〔履歴 Diplomacy.cs#122〕
         BreakStrainedAlliances(c);     // 緊張が高まった同盟は崩れる→強国は孤立へ
         ApplyHegemonContainment(c);    // 反覇権の経済封じ込め（B2）：明白な覇権国の交易アクセスを覇権度に比例して締める（包囲網の経済的な歯）
         StageTimer.Lap(ref lapD, StageTimer.DipRelations);
@@ -2722,11 +2736,9 @@ public sealed class Diplomacy
                 CedeRegion(c, lcw, winner, wcw, pick, loser.Name);
             }
         }
-        // 賠償＝ReparationGdpFraction×敗者GDP×|戦勝点|（条約港講和は TreatyPortReparationMult 倍）。〔履歴 Diplomacy.cs#304〕
-        bool farCrush = c.TreatyPortWinnerDistanceKm > 0 && Math.Abs(war.Score) >= c.VassalizeWinScore   // tooFarToRuleと同じ未クランプ物差しに揃える〔履歴 Diplomacy.cs#305〕
-            && winner.Nation is { } wf0 && loser.Nation is { } lf0
-            && Geo.DistanceKm(wf0.Latitude, wf0.Longitude, lf0.Latitude, lf0.Longitude) > c.TreatyPortWinnerDistanceKm;
-        double repBase = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay * (farCrush ? c.TreatyPortReparationMult : 1.0)).Value;
+        // 賠償＝ReparationGdpFraction×敗者GDP×|戦勝点|（1 本の式）。〔履歴 Diplomacy.cs#304〕
+        // (1740) c220tp 遠い圧勝の賠償の倍を消した（距離の門と同じ物差し）。〔履歴 Diplomacy.cs#305〕
+        double repBase = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value;
         repBase -= repCut * repBase;   // 会議度に応じて賠償を削る（賠償のみ抑制・植民地/割譲は不変）
         // 抽象標的（Nation の無い勢力）は World を持たない＝国庫も基礎貨幣も無い。〔履歴 Diplomacy.cs#306〕
         double rep = 0.0;
@@ -2737,7 +2749,7 @@ public sealed class Diplomacy
             World.Transfer((lw, null), (ww, null, null), rep, TreasuryCat.WarCost);
             Fiscal.BookForeignDebt(null, new MoneyStock(repBase - rep), lw, ww);
         }
-        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpTpMult = farCrush ? c.TreatyPortReparationMult : 1.0; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; Instruments.PvRep(this, loser, rep, captured); }   // TreatyPortReparationMult〔履歴 Diplomacy.cs#309〕
+        if (Instruments.On) { CpHit = true; CpRep = rep; CpBudget0 = budget0; CpCaptured = captured; CpCeded = false; CpRepRaw = (c.ReparationGdpFraction.Value * loser.GdpPerMonth * saPay).Value; CpRepCut = repCut; CpPayR = loser.Nation is not null && winner.Nation is not null ? loser.Nation.FiscalFundingRatio.Value : double.NaN; Instruments.PvRep(this, loser, rep, captured); }   // 賠償の計器の口〔履歴 Diplomacy.cs#309〕
         Log.On?.Add(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, _year, [EventRef.Actor(winner), EventRef.Target(loser)], sa, rep, captured, string.Join("/", captNames));   // Add〔履歴 Diplomacy.cs#310〕
 
         // 決定的敗北の本国帰結：敗戦ショックで正統性を揺るがし（→Politics 遷移＝敗戦→革命・仏1870/露1917）、
@@ -2754,24 +2766,8 @@ public sealed class Diplomacy
                 // 0で不読。〔履歴 Diplomacy.cs#314〕
                 bool ratifyRefused = c.TreatyRatificationControlThreshold > 0 && dw.ParliamentEnabled
                     && PolicyPreferences.HasLegislature(dw.Polity) && dw.ParliamentControl >= c.TreatyRatificationControlThreshold;
-                // 遠く離れた国は**属国として統治できない**（守備兵も総督も送れない）。〔履歴 Diplomacy.cs#315〕
-                bool tooFarToRule = c.TreatyPortWinnerDistanceKm > 0 && winner.Nation is { } wf && loser.Nation is { } lf
-                    && Geo.DistanceKm(wf.Latitude, wf.Longitude, lf.Latitude, lf.Longitude) > c.TreatyPortWinnerDistanceKm;
-                if (crushing && !ratifyRefused && tooFarToRule && Suzerain(loser) is null && dw.Regions.Count > 0)
-                {
-                    // 持分は国力比で連続に風化する（TreatyPortLapse）。〔履歴 Diplomacy.cs#316〕
-                    Log.On?.Add(EventForm.TreatyPortOpened, _year, [EventRef.Actor(winner), EventRef.Target(loser)], rep, absScore);
-                    {
-                        Region? port = null;
-                        foreach (var r in dw.Regions)
-                            if (r.IsPort && (port is null || r.PortCapacity > port.PortCapacity || (r.PortCapacity == port.PortCapacity && r.SumPopulation() > port.SumPopulation()))) port = r;
-                        port ??= dw.Region;
-                        Politics.AddForeignShare(port, winner.BaseName.Length > 0 ? winner.BaseName : winner.Name, c.ForeignRuleFromTreaty);
-                        Log.On?.Add(EventForm.TreatyPortShare, _year, [EventRef.Place(port), EventRef.Actor(winner)], c.ForeignRuleFromTreaty);
-                    }
-                    handled = true;
-                }
-                else if (crushing && !ratifyRefused && Suzerain(loser) is null && dw.Regions.Count > 0)
+                // (1740) c220tp 遠い国を属国にしない距離の門を消した＝圧勝の講和の入口は 1 本（属国と割譲の枝）。〔履歴 Diplomacy.cs#315〕
+                if (crushing && !ratifyRefused && Suzerain(loser) is null && dw.Regions.Count > 0)
                 {   bool vAcc = VassalAcceptByForce(winner, loser, c); Instruments.PvAcc(this, loser, vAcc);   // (1642) 属国にする受け入れ＝侵略の屈服と同じ力の比（割譲の前の盤面で 1 回）
                     if (GovCost(winner, loser, c) >= c.GovCostVassalThreshold)
                     {
@@ -2791,6 +2787,8 @@ public sealed class Diplomacy
                         else if (!ceded) ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: true);   // (1693) 上で併合を予約した時は 2 度目を呼ばない・同族＝安く併呑＝首都含む価値ある州を直接併合（属国化せず吸収）
                         handled = true;
                     }
+                    // (1740) c220tp 港の外国の持分（旧の条約港の枝の付け替え）：属国・割譲の後に残る州の港へ 1 回。持分は ForeignShareFade で削られる。〔履歴 Diplomacy.cs#316〕
+                    PeaceForeignShare(c, winner, ww0, dw, saPay);
                 }
                 if (!handled) ceded = CedeTerritoryOnce(cg, c, dw, winner, loser.Name, ref budget, cessReach, takePrize: false);   // 境界改定（壊滅未満の決定的勝利・既に従属/州なし）＝普仏戦争型
                 // 対称な一般則＝革命共和国の勝利→衛星共和国（バタヴィア1795/ヘルヴェティア1798）・君主同盟の勝利→反動介入（西1823/ハンガリー1849） ＝1本で両向き・国名も方向も書かない。〔履歴 Diplomacy.cs#318〕
@@ -2843,6 +2841,28 @@ public sealed class Diplomacy
     /// <summary>
     /// cg なしは CedeTerritory そのもの。〔履歴 Diplomacy.cs#326〕
     /// </summary>
+    /// <summary>(1740) c220tp 圧勝の講和で勝者が敗者の港に得る外国の持分＝ForeignRuleFromTreaty×戦勝点の取り分 saPay×勝者の首都から港への届き
+    /// （Politics.RegionReach と同じ減衰 1÷(1＋DistanceWarDecay×km÷DistanceNormKm)・港の座標が無ければ 1）。港＝敗者に残る州のうち港の能力が最大（同点は人口・港が無ければ首都）。</summary>
+    private void PeaceForeignShare(Coefficients c, Power winner, World ww, World dw, double saPay)
+    {
+        if (dw.Regions.Count == 0) return;
+        Region? port = null;
+        foreach (var r in dw.Regions)
+            if (r.IsPort && (port is null || r.PortCapacity > port.PortCapacity || (r.PortCapacity == port.PortCapacity && r.SumPopulation() > port.SumPopulation()))) port = r;
+        port ??= dw.Region;
+        double reach = 1.0;
+        var pc = Places.Coord(port.Name);
+        if (!(pc.Lat == 0 && pc.Lon == 0))
+        {
+            double v = 1.0 / Fiscal.AdminDistanceMulOfKm(Geo.DistanceKm(ww.Latitude, ww.Longitude, pc.Lat, pc.Lon), c.DistanceWarDecay);
+            if (v > 0 && v <= 1.0) reach = v;
+        }
+        double amount = c.ForeignRuleFromTreaty * saPay * reach;
+        if (!(amount > 0)) return;
+        Politics.AddForeignShare(port, winner.BaseName.Length > 0 ? winner.BaseName : winner.Name, amount);
+        Log.On?.Add(EventForm.ForeignShareGained, _year, [EventRef.Place(port), EventRef.Actor(winner)], amount);
+    }
+
     private bool CedeTerritoryOnce(CollapseGroup? cg, Coefficients c, World loser, Power winner, string loserName, ref double budget, CessionReach? cessReach, bool takePrize)
     {
         if (cg is not null && cg.CedeLeft <= 0) return false;

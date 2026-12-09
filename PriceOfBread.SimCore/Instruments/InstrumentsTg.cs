@@ -57,7 +57,6 @@ internal static class Tg
     internal static bool Silverst = true;
     internal static bool SoldierVac = true;
     internal static bool Subst = true;
-    internal static bool TreatyPort = true;
     internal static bool U4 = true;
     internal static bool Wexit = true;   // (1599) wexit_s（Cede の群の中の 1 表）
     internal static bool War = true;
@@ -121,7 +120,6 @@ internal static class Tg
         Silverst = Instruments.Wants("silverst_s");
         SoldierVac = Instruments.Wants("soldiervac_s");
         Subst = Instruments.Wants("subst_s");
-        TreatyPort = Instruments.Wants("tport_s");
         U4 = Instruments.Wants("consf_s");
         Wexit = Instruments.Wants("wexit_s");   // (1599)
         War = Instruments.Wants("wars_s") || Instruments.Wants("warpolity_s") || Instruments.Wants("invade_s") || Instruments.Wants("warentry_s") || Instruments.Wants("warpair_s") || Instruments.Wants("warband_s");

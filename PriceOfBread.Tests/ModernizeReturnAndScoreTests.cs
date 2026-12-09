@@ -279,27 +279,30 @@ public class ModernizeReturnAndScoreTests
     }
 
     [Fact]
-    public void 条約港の風化は新しい国力の列強との比を読む()
+    public void 外国の持分の風化は同じ持ち主に対し強い受け手ほど速い()
     {
-        // 最強の列強（ランク Great の最大）に近い国ほど速く外国持分が風化する。旧（Military＋Wealth）と同じ向き。
+        // (1740) c220tp：旧＝条約港の風化は列強との比（最強に近いほど速い）。新＝持ち主ごとの比＝受け手÷(受け手＋持ち主)×RuleRelaxSpeed。向きは同じ（強い受け手ほど速く戻る・㉜）。
         var sim = Four();
         sim.Run(1);
         var d = sim.Diplomacy;
         var c = sim.Nations[0].World.Coef;
-        c.TreatyPortLapseRatio = new Share(0.5); c.TreatyPortFadeSpeed = FractionPerQuarter.FromQuarter(0.5);
-        // 最強の列強以外の国の州に外国持分を積む
+        c.RuleRelaxSpeed = FractionPerQuarter.FromQuarter(0.5);
         var ws = sim.Nations.ConvertAll(n => n.World);
         var sc = NationalScore.Scores(ws);
         int top = Array.IndexOf(sc, sc.Max());
         int low = Array.IndexOf(sc, sc.Min());
         Assert.NotEqual(top, low);
-        foreach (var w in ws)
-            foreach (var r in w.Regions)
-            { r.ForeignShares = new double[] { 0.4, 0.4 }; }
-        d.ComputeRanks(c);
-        d.TreatyPortLapse(c, 3);
+        var ownerP = ws[top].SelfPower!;
+        string owner = ownerP.BaseName.Length > 0 ? ownerP.BaseName : ownerP.Name;
+        // 最強の国を持ち主にして、他の国の州に外国持分を積む
+        for (int i = 0; i < ws.Count; i++)
+            if (i != top)
+                foreach (var r in ws[i].Regions) { r.ForeignRulers = [owner]; r.ForeignShares = [0.4]; }
+        d.ForeignShareFade(c, 3);
         double Share(int i) => ws[i].Regions.Where(r => r.ForeignShares.Length > 0).Average(r => r.ForeignShares[0]);
-        // 風化の速さ＝Clamp01(比÷0.5)×0.5。比が大きい（最強に近い）国ほど残りが小さい。
-        Assert.True(Share(top) <= Share(low) + 1e-12, "最強に近い国のほうが外国持分が残っている（風化の向きが逆）");
+        int mid = Enumerable.Range(0, ws.Count).Where(i => i != top && i != low).OrderByDescending(i => sc[i]).First();
+        Assert.True(sc[mid] > sc[low], "前提：持ち主でない 2 国の国力が違う");
+        Assert.True(Share(mid) < Share(low) - 1e-12, "強い受け手のほうが外国持分が残っている（風化の向きが逆）");
     }
+
 }

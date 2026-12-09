@@ -251,18 +251,18 @@ public class AiFirstWaveTests
         Assert.Equal(StateReligionLaw.InnerFreedom, w.Policy.StateReligion);       // 国教のみ→内心の自由（1段）
     }
 
-    /// <summary>★作者裁定 2026-09-28 F5：移民制限法の AI は流入の圧力で締めるだけ＝開くのは資本の要求（危機の要求）か外圧（条約港）だけ。
+    /// <summary>★作者裁定 2026-09-28 F5：移民制限法の AI は流入の圧力で締めるだけ＝開くのは資本の要求（危機の要求）だけ（(1740) c220tp：外圧〈条約港〉で AI だけが開く特例を消した＝作者 12-09 の条約港の廃止と AI とプレイヤーの対等・港の外国の持分では開かない）。
     /// 締める線＝(1449) 今の法の越境の上限の州の和（Territory.CrossBorderRecvCap）＝この盤面で開放は人口の約0.56%・選別は約0.28%（前＝人口比の線 開放1.2%・選別0.6%）。
     /// 門（Government.GateInfo＝法律タブと同じ）は在庫ハンマーで両向きとも開けてある＝動かない理由は AI の意図だけ。</summary>
     [Theory]
     //          今の法                    流入（人口比/四半期） 失業  条約港 資本の危機  目標
     [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 0, false, ImmigrationLaw.Closed)]      // 圧力も資本の要求も外圧も無い＝現状維持（旧＝圧力0.15未満で開放へ戻した）
     [InlineData(ImmigrationLaw.Closed,    0.05,  0.0, 0, true,  ImmigrationLaw.Selective)]   // 資本の要求（危機の要求に「移民の受け入れ」）＝1段開く
-    [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 1, false, ImmigrationLaw.Selective)]   // 外圧（不平等条約の港）＝1段開く
+    [InlineData(ImmigrationLaw.Closed,    0.0,   0.0, 1, false, ImmigrationLaw.Closed)]      // (1740) 港の外国の持分（旧の不平等条約）では開かない＝現状維持（旧＝1段開く・㉜）
     [InlineData(ImmigrationLaw.Selective, 0.006, 0.2, 0, false, ImmigrationLaw.Selective)]   // (1458) 開放の上限の和 R（人口の約0.56%）の内から 2R までは選別のまま（旧＝今の法の率 0.5 の上限を超え Closed）
     [InlineData(ImmigrationLaw.Selective, 0.012, 0.2, 0, false, ImmigrationLaw.Closed)]      // (1458) 2R（人口の約1.12%）を超える＝閉鎖へ届く（旧の行 4 が守っていた〈満ちれば閉鎖へ届く〉を新しい境で残す）
     [InlineData(ImmigrationLaw.Open,      0.005, 0.0, 0, false, ImmigrationLaw.Open)]        // 開放の上限（この盤面の越境の上限の州の和＝人口の約0.56%）に届かない＝締めない（(1449) 前＝0.011＝人口比の旧の線 1.2% の下）
-    public void 移民制限法のAIは流入の圧力で締め_開くのは資本の要求か外圧だけ(ImmigrationLaw law, double inflow, double unemployment, int treatyPorts, bool capitalCrisis, ImmigrationLaw expect)
+    public void 移民制限法のAIは流入の圧力で締め_開くのは資本の要求だけ(ImmigrationLaw law, double inflow, double unemployment, int treatyPorts, bool capitalCrisis, ImmigrationLaw expect)
     {
         var sim = new Simulation(NationConfig.France().ToScenario(7), new NullAgent());
         var w = sim.World;
@@ -273,7 +273,7 @@ public class AiFirstWaveTests
         w.ImmigrationRestriction = law; w.Policy.ImmigrationRestriction = law;
         w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * inflow;   // (1449) 締める条件は計画の流入（上限で縮める前）を読む
         foreach (var pp in w.AllPops()) pp.UnemploymentRate = new Share(unemployment);
-        if (treatyPorts > 0)   // 外圧＝不平等条約（条約港）が効いている＝港州に外国持分が付与の大きさだけ積まれている
+        if (treatyPorts > 0)   // 港州に外国持分が付与の大きさだけ積まれている（旧の不平等条約の盤面・(1740) 後は法の決め方に効かない）
             Politics.AddForeignShare(w.Regions.First(r => r.IsPort), "テスト国", w.Coef.ForeignRuleFromTreaty);
         if (capitalCrisis)
         {

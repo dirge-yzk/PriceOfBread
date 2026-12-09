@@ -225,7 +225,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "NavalAttritionRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "ArmsWearRatePerMonth", typeof(RatePerMonth)),
         // ★(313) 割合の型の残り その4＝外交・緊張・戦争の係数（係数のテーマ2）。国力の首位比の閾値・賠償と賞金の割合は Share、戦争の月の率は RatePerMonth。緊張の率（緊張点／月）・軍の強さの比・倍率・旗は移していない
-        (typeof(Coefficients), "TreatyPortLapseRatio", typeof(Share)),
         (typeof(Coefficients), "GreatPowerScoreFraction", typeof(Share)),
         (typeof(Coefficients), "MinorPowerScoreFraction", typeof(Share)),
         (typeof(Coefficients), "ReparationGdpFraction", typeof(Share)),
@@ -587,7 +586,7 @@ public class UnitTypeTests
     {
         (string Name, Type Type)[] fields =
         [
-            ("TreatyPortLapseRatio", typeof(Share)), ("GreatPowerScoreFraction", typeof(Share)), ("MinorPowerScoreFraction", typeof(Share)),
+            ("GreatPowerScoreFraction", typeof(Share)), ("MinorPowerScoreFraction", typeof(Share)),
             ("ReparationGdpFraction", typeof(Share)), ("WarExhaustionRatePerMonth", typeof(RatePerMonth)),
             ("WarCasualtyRatePerMonth", typeof(RatePerMonth)), ("WarCasualtyCapPerMonth", typeof(RatePerMonth)),
         ];

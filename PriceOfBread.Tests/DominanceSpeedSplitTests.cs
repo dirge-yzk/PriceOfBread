@@ -5,41 +5,41 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1408) 項 3（B13）：旧 DominanceSpeed を 3 本に分けた（DominanceIntegralSpeed・RuleRelaxSpeed・TreatyPortFadeSpeed）。
-/// 3 本を別の値にしても、条約港の風化は TreatyPortFadeSpeed だけを読む（取り違えると既定の値が同じでも赤）。
-/// 型の試験：3 本とも四半期あたりの割合の型で、既定は 3 本とも 0.025。
+/// (1740) c220tp：条約港の専用の速さ TreatyPortFadeSpeed を消し、外国の持分の風化は RuleRelaxSpeed を読む（㉜・旧の規則の番人の書き換え）。
+/// 2 本を別の値にしても、外国の持分の風化は RuleRelaxSpeed だけを読む（DominanceIntegralSpeed と取り違えると赤）。
+/// 型の試験：2 本とも四半期あたりの割合の型で、既定は 2 本とも 0.025・TreatyPortFadeSpeed の欄は無い。
 /// </summary>
 public class DominanceSpeedSplitTests
 {
     [Fact]
-    public void 三本は四半期あたりの割合の型で既定は旧の値()
+    public void 二本は四半期あたりの割合の型で既定は旧の値()
     {
         var c = new Coefficients();
         Assert.Equal(0.025, c.DominanceIntegralSpeed.Value);
         Assert.Equal(0.025, c.RuleRelaxSpeed.Value);
-        Assert.Equal(0.025, c.TreatyPortFadeSpeed.Value);
-        foreach (var n in new[] { "DominanceIntegralSpeed", "RuleRelaxSpeed", "TreatyPortFadeSpeed" })
+        foreach (var n in new[] { "DominanceIntegralSpeed", "RuleRelaxSpeed" })
             Assert.Equal(typeof(FractionPerQuarter), typeof(Coefficients).GetField(n)!.FieldType);
         Assert.Null(typeof(Coefficients).GetField("DominanceSpeed"));
+        Assert.Null(typeof(Coefficients).GetField("TreatyPortFadeSpeed"));   // (1740) 専用の速さは消した
     }
 
     [Fact]
-    public void 条約港の風化は風化の速さだけを読む()
+    public void 外国の持分の風化は支配の寄りの速さだけを読む()
     {
         var sim = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new NullAgent());
         sim.StartWarmup();
         var d = sim.Diplomacy;
         sim.Coef.DominanceIntegralSpeed = FractionPerQuarter.FromQuarter(0.4);
-        sim.Coef.RuleRelaxSpeed = FractionPerQuarter.FromQuarter(0.6);
-        sim.Coef.TreatyPortFadeSpeed = FractionPerQuarter.FromQuarter(0.033);
+        sim.Coef.RuleRelaxSpeed = FractionPerQuarter.FromQuarter(0.033);
         var sc = NationalScore.ScoresByPower(d);
-        var greatS = d.Powers.Where(p => p.Nation != null && d.RankOf(p) == PowerRank.Great).Select(p => sc[p.Id]).OrderBy(x => x).ToList();
-        double median = greatS[greatS.Count / 2];
-        var pick = d.Powers.Where(p => p.Nation != null && d.RankOf(p) != PowerRank.Great && sc[p.Id] / median < 0.45).OrderByDescending(p => sc[p.Id]).First();
+        var owner = d.Powers.Where(p => p.Nation != null).OrderByDescending(p => sc[p.Id]).First();
+        var pick = d.Powers.Where(p => p.Nation != null && p != owner).OrderBy(p => sc[p.Id]).Last();
         var region = pick.Nation!.Regions[0];
-        region.ForeignRulers = ["測定用"]; region.ForeignShares = [0.8];
-        double ratio = sc[pick.Id] / median;
-        double expected = 0.8 * (1.0 - Math.Min(1.0, ratio / sim.Coef.TreatyPortLapseRatio.Value) * 0.033);
-        d.TreatyPortLapse(sim.Coef, 3);
+        region.ForeignRulers = [owner.BaseName.Length > 0 ? owner.BaseName : owner.Name]; region.ForeignShares = [0.8];
+        double ratio = sc[pick.Id] / (sc[pick.Id] + sc[owner.Id]);
+        Assert.InRange(ratio, 0.05, 0.95);   // 前提：比が端に張り付かない（取り違えの差が見える）
+        double expected = 0.8 * (1.0 - 0.033 * ratio);
+        d.ForeignShareFade(sim.Coef, 3);
         Assert.Equal(expected, region.ForeignShares[0], 12);
     }
 

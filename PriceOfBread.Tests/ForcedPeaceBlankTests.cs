@@ -17,7 +17,6 @@ public class ForcedPeaceBlankTests
         var c = sim.Coef;
         c.ForcedPeaceBlankOverCollapse = flag;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
-        c.TreatyPortWinnerDistanceKm = 0;          // 条約港の倍率（遠い勝者）を外す
         c.ConcertReparationRestraint = 0;          // 会議の削りを外す
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取は見ない
         c.TerritoryCessionScore = 1e9;             // 本国の割譲は見ない
@@ -84,7 +83,7 @@ public class ForcedPeaceBlankTests
         var c = sim.Coef;
         c.ForcedPeaceBlankOverCollapse = 1;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
-        c.TreatyPortWinnerDistanceKm = 0; c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
+        c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
         var fr = sim.Nations[0].World.SelfPower!; var uk = sim.Nations[1].World.SelfPower!; var es = sim.Nations[2].World.SelfPower!; var ru = sim.Nations[3].World.SelfPower!;
         foreach (var p in new[] { fr, uk, es, ru }) p.WarExhaustion = 0;
         uk.WarExhaustion = 1.0;

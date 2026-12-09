@@ -1706,7 +1706,6 @@ public static partial class Instruments
         BuyShadowTable(sim, seed, q);      // BuyShadowTable（T0a・s4cost_s）
         TbTable(sim, seed, q);             // TbTable（T0b・tb_s）
         T1Table(sim, seed, q);             // T1Table（(1144) T1・t1buy_s）
-        TportTable(sim, seed, q);          // TportTable（(1138) 条約港の読み手・tport_s）
         DipcoolTable(sim, seed, q);        // DipcoolTable（(1145) 高い帯の冷めの枝・dipcool_s）
         MintregTable(sim, seed, q);        // MintregTable（(1168) 造幣の床の効き・mintreg_s）
         MintcapTable(sim, seed, q);        // MintcapTable（(1180) 造幣の買いの置き場・mintcap_s）
@@ -1760,7 +1759,6 @@ public static partial class Instruments
         BuyShadowClose(sim);   // BuyShadowClose（T0a）
         TbClose(sim);          // TbClose（T0b）
         T1Close(sim);          // T1Close（(1144) T1）
-        TportClose(sim);       // TportClose（(1138)）
         DipcoolClose(sim);     // DipcoolClose（(1145)）
         MintregClose(sim);     // MintregClose（(1168)）
         MintcapClose(sim);     // MintcapClose（(1180)）

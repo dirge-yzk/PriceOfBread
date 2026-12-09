@@ -517,7 +517,6 @@ public sealed class UtilityAgent : INationAgent
                               : (int)ImmigrationLaw.Closed;
                 immWant = System.Math.Max(immWant, lawTarget);
             }
-            if (w.UnequalTreatyInForce) immWant = (int)ImmigrationLaw.Open;
             StepLawToward(w, PolicyAxis.ImmigrationRestriction, (int)p.ImmigrationRestriction, immWant, (int)ImmigrationLaw.Closed,
                 v => p.ImmigrationRestriction = (ImmigrationLaw)v);
 

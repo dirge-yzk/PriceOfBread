@@ -134,25 +134,23 @@ public class ScoreReaderTests
     // ================= ④ 条約港の風化の基準 =================
 
     [Fact]
-    public void 条約港の風化は列強の中央値を基準にする()
+    public void 外国の持分の風化は受け手と持ち主の国力の比を読む()
     {
-        // 事前登録 sp_20261020 [1] D4：比の基準＝列強の強さの中央値（上側の中央・添字 n÷2）。最大のままなら首位の 1 国が飛び抜けて他の比が沈む。
+        // (1740) c220tp：旧＝条約港の風化は列強の中央値を基準にした比（÷0.5 を Clamp01）。新＝持ち主ごとの比＝受け手の国力÷(受け手＋持ち主の国力)（世界の総量に対する割合）×RuleRelaxSpeed（㉜・旧の規則の番人の書き換え）。
         var sim = new MultiNationSim(WorldData.Nations(), 1789UL, _ => new NullAgent());
-        sim.StartWarmup();   // 助走の直後（流れの項が出そろった盤面・開幕のランクの取り直しもここ）
+        sim.StartWarmup();   // 助走の直後（流れの項が出そろった盤面）
         var d = sim.Diplomacy;
         var sc = NationalScore.ScoresByPower(d);   // 世界の総量に対する割合の国力
-        var greatS = d.Powers.Where(p => p.Nation != null && d.RankOf(p) == PowerRank.Great).Select(p => sc[p.Id]).OrderBy(x => x).ToList();
-        double median = greatS[greatS.Count / 2], max = greatS[^1];
-        Assert.True(max > median * 1.2, "列強の最大と中央値が離れている世界でなければ、基準の違いを見分けられない");
-        // 列強でない国のうち、比（÷中央値）が 0.45 未満で最大のものを 1 国選ぶ（比÷0.5 が 1 に張り付かない）
-        var pick = d.Powers.Where(p => p.Nation != null && d.RankOf(p) != PowerRank.Great && sc[p.Id] / median < 0.45).OrderByDescending(p => sc[p.Id]).First();
+        var byScore = d.Powers.Where(p => p.Nation != null).OrderBy(p => sc[p.Id]).ToList();
+        var owner = byScore[^1];                   // 最強の国が持ち主
+        var pick = byScore[byScore.Count / 2];     // 中ほどの国が受け手
         var region = pick.Nation!.Regions[0];
-        region.ForeignRulers = ["測定用"]; region.ForeignShares = [0.8];
-        double ratio = sc[pick.Id] / median;
-        double expected = 0.8 * (1.0 - Math.Min(1.0, ratio / sim.Coef.TreatyPortLapseRatio.Value) * sim.Coef.TreatyPortFadeSpeed.Value);
-        double withMax = 0.8 * (1.0 - Math.Min(1.0, sc[pick.Id] / max / sim.Coef.TreatyPortLapseRatio.Value) * sim.Coef.TreatyPortFadeSpeed.Value);
-        Assert.True(Math.Abs(expected - withMax) > 1e-6, "最大を基準にした値と中央値を基準にした値が違う盤面");
-        d.TreatyPortLapse(sim.Coef, 3);
+        region.ForeignRulers = [owner.BaseName.Length > 0 ? owner.BaseName : owner.Name]; region.ForeignShares = [0.8];
+        double ratio = sc[pick.Id] / (sc[pick.Id] + sc[owner.Id]);
+        double expected = 0.8 * (1.0 - ratio * sim.Coef.RuleRelaxSpeed.Value);
+        double full = 0.8 * (1.0 - sim.Coef.RuleRelaxSpeed.Value);
+        Assert.True(Math.Abs(expected - full) > 1e-6, "持ち主の国力を読む値と比 1 の値が違う盤面");
+        d.ForeignShareFade(sim.Coef, 3);
         Assert.Equal(expected, region.ForeignShares[0], 12);
     }
 
