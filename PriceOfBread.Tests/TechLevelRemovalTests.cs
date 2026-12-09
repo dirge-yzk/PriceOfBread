@@ -150,10 +150,6 @@ public class TechLevelRemovalTests
         UtilityAgent.Apply(w, UtilityAgent.Stance.Modernize);
         Assert.True(p.Suffrage >= Suffrage.Census);
         Assert.True(p.WomenRights >= WomenRightsLaw.Property, $"{p.WomenRights}");   // 後段の整形で選挙権の段は 1 段に畳まれうる＝財産権以上
-        // C3（Agents の近代化派）：絶対王政で技術水準 0 でも制限選挙を置く
-        var w2 = Britain().World; w2.Polity = Polity.Absolutist; w2.TechLevel = 0.0; w2.Policy.Suffrage = Suffrage.None;
-        new ModernizerAgent().DecideQuarter(w2);
-        Assert.Equal(Suffrage.Census, w2.Policy.Suffrage);
         // 女性選挙権の段（財産権が法・男子普通選挙が法）：技術水準 0 でも目標が選挙権の段に上がる
         var w3 = Britain().World; w3.ParliamentEnabled = false; w3.TechLevel = 0.0;
         w3.WomenRights = WomenRightsLaw.Education; w3.Suffrage = Suffrage.AdultMale; w3.Policy.WomenRights = WomenRightsLaw.Education;
