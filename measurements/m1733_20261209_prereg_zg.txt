@@ -1,0 +1,36 @@
+(1733) 線 c218zg 事前登録（道具の線・key が z・読み手 2 本の寛容な読みを狭める・実装の前に単独でコミット）
+基点 061f45a45・材料 00一覧 〈次の波〉0 の 56・measurements/m1720_20261208_zw.txt
+
+[1] 種類と予言
+  恒等の線（道具）。SimCore・Runner・App・Display・試験は 0 行。エンジンの結果は変わらない＝予言 0。
+  読み手の出力は、読む生が完全にそろっている時はバイトで変わらない（門は下の [3]）。
+
+[2] 消す物と残す物
+  直す：scripts/instruments/c202uw/warcount.py の read_tsv・side・unifwar_s の読み／scripts/instruments/m1425/lk_gate_r.py の load。
+  消す物：無い表を無条件に 0 行と読む分岐。フォルダが無い時に〈生が無い〉と書いて rc=0 で返す分岐（warcount.py side の基線側）。
+  残す物：
+    - 同じ種の nation_s か clock_s がある種で、出来事の時だけ書く表（wars_s・wexit_s・unifwar_s）が無い＝戦争 0 の種＝0 行（見出しは同じ名の表を持つ別の種から取る）。
+    - 名簿に無い表（cpeace_s・warentry_s＝measurements/m1717_20261208/s11_tables.txt に無い）は、全ての種に無くても 0 行のまま（S11 の a11 は全ての種に無いのが正しい）。
+  新しい規則：
+    (a) 表が無い種は、同じ種の nation_s か clock_s が無ければ落とす（rc≠0・標準エラーに種とフォルダを書く）。
+    (b) 名簿にある表は、全ての種に無ければ落とす（見出しを取れる種が無い）。
+    (c) フォルダが無ければ落とす（warcount.py の基線側・腕が - の時だけ省く）。
+  読み手の grep（scripts・measurements の台本）：warcount.py は m1730/read_m1730.sh:48 と c202uw 以降の read_*.sh（m1680・m1703・m1717 ほか）が呼ぶ／lk_gate_r.py は read_m1730.sh:47 と m1425 以降の read_*.sh が呼ぶ。c118nc/warcount.py は別のファイル（触らない）。SimCore・Runner・App・Display・Tests・POB_COEF の名前・SaveGame の名前の表からの参照は 0（Python の台本だけ）。
+  他の線との重なり：c218rp は Runner/PlayHarness.cs ほか・c218g4 は TradeInstrumentTests.cs・c218so は EconomyStep.cs ほか。持ち主のファイルは重ならない（この線は scripts/instruments/c202uw/warcount.py・m1425/lk_gate_r.py・c218zg/ だけ）。
+  浮動小数の順序が変わる箇所：なし（数え方の中身に触れない）。旧と新の比較の食い違いの数＝0（紙の台本は [3] の同じ盤面の旧新の比べ）。
+  0/1 の変数に短い名を使わない（財の番号の番人）。
+
+[3] 足す試験・突然変異・番人の点検
+  試験は足さない（道具の線＝Python の台本・SimCore と Tests は触れない）。代わりに scripts/instruments/c218zg/zg_check.sh（使い捨ての生を一時の場所へ組んで rc を確かめる台本）を足す。
+  恒等の門：keep_1730 の base_ins（種 1〜10）と a11（種 11〜20）で、旧の台本（061f45a45）と新の台本の出力が全行バイト一致（warcount.txt・wars.txt）。基線側は keep_1728 の写し。さらに m1730_20261209/readM と readS11 の warcount.txt・wars.txt と、名乗り行（1 行目）を除いて一致。
+  突然変異（一時の写しで）：
+    M1 フォルダが無い＝rc≠0（warcount の基線・lk_gate_r）。
+    M2 ある種の nation_s・clock_s を消した（生が丸ごと無い）＝rc≠0。
+    M3 戦争 0 の種（nation_s はあるが wars_s・wexit_s が無い）＝rc=0・0 行（今までどおり）。
+    M4 名簿にある表（wars_s）が全ての種に無い＝rc≠0。
+    M5 cpeace_s が全ての種に無い（S11 の型）＝rc=0。
+  ㉘ 番人の束：SimCore・Tests に触れないので回さない（key z・注とコメントと台本だけの線＝ビルドとフルスイートは回さない）。
+  足す計器の列：なし。書き換える件数の予言（㉑）：ソースを走査する番人が数える物（new MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表・工業化度の読み手の許可表）は全て 0 行の変更＝件数の変化なし。
+
+[4] 合流の腕 Z（--grown-ok・--added-tables・--cost-allow・--tests-delta の宣言は全て無し）：素の 5 種・計器つき 10 種が m1730 と名乗り行を除いて全行一致（エンジンの出力に触れない）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。
