@@ -51,8 +51,8 @@ public enum SpecialistExitLaw { Free, Restricted, Banned }
 public enum TreasuryCat
 {
     Tax, Tariff, StateMonopoly, Borrow, Devalue, StateFactory, TributeIn, OtherIn,
-    Army, Navy, Admin, Education, Welfare, Pension, Modernization, AntiCorruption,
-    Interest, DebtRepay, FactoryBuild, Subsidy, Megaproject, ColonialUpkeep, TributeOut, WarCost, OtherOut,
+    Army, Navy, Admin, Education, Welfare, Pension, Modernization,
+    Interest, DebtRepay, FactoryBuild, Subsidy, ColonialUpkeep, TributeOut, WarCost, OtherOut,
     Count,
 }
 

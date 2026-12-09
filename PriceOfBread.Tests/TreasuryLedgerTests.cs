@@ -170,7 +170,7 @@ public class TreasuryLedgerTests
     {
         double s = 0;
         foreach (var k in new[] { TreasuryCat.Army, TreasuryCat.Navy, TreasuryCat.Admin, TreasuryCat.Education, TreasuryCat.Welfare, TreasuryCat.Pension,
-            TreasuryCat.Modernization, TreasuryCat.AntiCorruption, TreasuryCat.Interest, TreasuryCat.FactoryBuild, TreasuryCat.Subsidy, TreasuryCat.Megaproject,
+            TreasuryCat.Modernization, TreasuryCat.Interest, TreasuryCat.FactoryBuild, TreasuryCat.Subsidy,
             TreasuryCat.ColonialUpkeep, TreasuryCat.TributeOut, TreasuryCat.WarCost, TreasuryCat.OtherOut })
             s -= w.TreasuryLedger[(int)k];
         return s;

@@ -320,14 +320,14 @@ public class PlayHarnessTests
         var (sim, w, _, _, _) = Board();
         var led = w.TreasuryLedger;
         Array.Clear(led);
-        led[(int)TreasuryCat.Tax] = 1500; led[(int)TreasuryCat.Devalue] = 300; led[(int)TreasuryCat.AntiCorruption] = -40; led[(int)TreasuryCat.TributeOut] = -70;
+        led[(int)TreasuryCat.Tax] = 1500; led[(int)TreasuryCat.Devalue] = 300; led[(int)TreasuryCat.Subsidy] = -40; led[(int)TreasuryCat.TributeOut] = -70;
         var before = (double[])led.Clone();
         before[(int)TreasuryCat.Tax] = 1000; before[(int)TreasuryCat.Devalue] = 300;
         string r = Report(sim, before);
         Assert.Contains("収入（開始からの累計・括弧は直近の 1 四半期）", r);
         Assert.Contains("Tax:1,500（直近の四半期 +500）", r);
         Assert.Contains("Devalue:300（直近の四半期 0）", r);
-        Assert.Contains("AntiCorruption:-40", r); Assert.Contains("TributeOut:-70", r);
+        Assert.Contains("Subsidy:-40", r); Assert.Contains("TributeOut:-70", r);
         string r2 = Report(sim, null);
         Assert.Contains("収入（開始からの累計のみ）", r2);
         Assert.DoesNotContain("直近の四半期", r2);
