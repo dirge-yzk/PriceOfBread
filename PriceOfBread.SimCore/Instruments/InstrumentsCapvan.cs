@@ -15,17 +15,24 @@ public static partial class Instruments
         "capCons", "capConsBuilt", "capPaidAll", "consMonths",
         "pmN", "belowTrueN", "belowTrueOut", "belowRawN", "mismatchN",
         "lockN", "lockSewer", "lockElec", "lockGas", "lockBankruptN", "lockOwnerBudgetN", "lockInputBlockedN",
+        // (1757) c225cv：損の分け（値段の差の項・売れ残りの項・残り）・儲けの信号の候補 s（平滑なし・あり）・ハードル h・月の振れ・門の時点の予算（右端に足した列）
+        "lossGapOld", "lossUnsoldOld", "lossResidOld", "lossGapNew", "lossUnsoldNew", "lossResidNew",
+        "sN", "sSeats", "sProfit", "sDen", "sSum", "sSqSum", "sSmSum", "sSmSqSum",
+        "hSum", "sAboveH", "sSmAboveH", "sSwingN", "sSwing", "sSwingSm", "lockOwnerBudgetGateN",
     ];
     internal static readonly string CapvanHeaderText = "quarter\tyear\tnationUid\tnation\ttier\t" + string.Join('\t', CapvanColNames);
 
     const int CvMonths = 0, CvLossOldN = 1, CvLossNewN = 2, CvLossOld0 = 3, CvLossNew0 = 7, CvLossOldSt = 11, CvLossNewSt = 12,
               CvCons = 13, CvConsBuilt = 14, CvPaidAll = 15, CvConsMonths = 16,
               CvPm = 17, CvBelowTrue = 18, CvBelowTrueOut = 19, CvBelowRaw = 20, CvMismatch = 21,
-              CvLock = 22, CvLockSewer = 23, CvLockElec = 24, CvLockGas = 25, CvLockBankrupt = 26, CvLockBudget = 27, CvLockBlocked = 28;
+              CvLock = 22, CvLockSewer = 23, CvLockElec = 24, CvLockGas = 25, CvLockBankrupt = 26, CvLockBudget = 27, CvLockBlocked = 28,
+              CvGapOld = 29, CvUnsoldOld = 30, CvResidOld = 31, CvGapNew = 32, CvUnsoldNew = 33, CvResidNew = 34,
+              CvSN = 35, CvSSeats = 36, CvSProfit = 37, CvSDen = 38, CvSSum = 39, CvSSq = 40, CvSSmSum = 41, CvSSmSq = 42,
+              CvHSum = 43, CvSAboveH = 44, CvSSmAboveH = 45, CvSwingN = 46, CvSwing = 47, CvSwingSm = 48, CvLockBudgetGate = 49;
     static int CvLen => CapvanColNames.Length;
 
     sealed class CvWorld { public double[][] Acc = [new double[CapvanColNames.Length], new double[CapvanColNames.Length]]; }   // [0]＝本国格・[1]＝植民地格
-    sealed class CvProd { public double ShRev, ShCost, BkRev, BkCost; public bool Any; }
+    sealed class CvProd { public double ShRev, ShCost, BkRev, BkCost; public bool Any; public double SPrev, SmPrev; public bool SInit; }   // SPrev・SmPrev・SInit＝(1757) 信号の前の月の控え（月の頭の読みで消さない）
     sealed class CvPend { public double Built, Cost; }
     sealed class CvSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, CvWorld> CvWorlds = new();
@@ -64,6 +71,8 @@ public static partial class Instruments
         a[CvMonths] += 1;
         bool stateReg = false;
         foreach (var p in r.Producers) if (w.StateUnitsOf(p, r) > 0) { stateReg = true; break; }
+        double seatP = double.NaN;   // (1757) 席の値段 P（州の月に 1 回・席の工場が出た時だけ）
+        double hMonth = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);
         foreach (var p in r.Producers)
         {
             int g = p.GoodId;
@@ -76,6 +85,36 @@ public static partial class Instruments
                 int kind = p.IsRgo ? 2 : gOk && Catalog.Goods[g].Tier == GoodTier.Service ? 1 : FactoryEquipment.SeatUnits(p, c, r.SlotsPlaced) ? 0 : 3;
                 if (pOld < 0) { a[CvLossOldN] += 1; a[CvLossOld0 + kind] += -pOld; if (stateReg) a[CvLossOldSt] += -pOld; }
                 if (pNew < 0) { a[CvLossNewN] += 1; a[CvLossNew0 + kind] += -pNew; if (stateReg) a[CvLossNewSt] += -pNew; }
+                if (pOld < 0 || pNew < 0)
+                {   // (1757) 損の分け＝(mc−値段)×売れた量＋(作った量−売れた量)×mc＋残り。売れた量＝州の売れ行き（LastSold÷LastProduced）×産出・後は載せた売上÷値段を足す。
+                    double mcL = 0, soldOld = 0, soldNew = 0, price0 = 0;
+                    if (gOk && p.Output > 0)
+                    {
+                        var mk = r.Markets[g]; price0 = mk.Price;
+                        mcL = EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c);
+                        soldOld = p.Output * (mk.LastProduced > 0 ? Math.Min(1.0, mk.LastSold / mk.LastProduced) : 0.0);
+                        double shipped = sh2Any(p) && price0 > 0 ? CvProds.GetValue(p, _ => new CvProd()).ShRev / price0 : 0.0;
+                        soldNew = Math.Min(p.Output, soldOld + shipped);
+                    }
+                    if (pOld < 0) { double gap = (mcL - price0) * soldOld, uns = (p.Output - soldOld) * mcL; a[CvGapOld] += gap; a[CvUnsoldOld] += uns; a[CvResidOld] += -pOld - gap - uns; }
+                    if (pNew < 0) { double gap = (mcL - price0) * soldNew, uns = (p.Output - soldNew) * mcL; a[CvGapNew] += gap; a[CvUnsoldNew] += uns; a[CvResidNew] += -pNew - gap - uns; }
+                }
+                // (1757) 儲けの信号の候補 s＝(売上−費用)÷(席×席の値段)（席の道の工場だけ）と、平滑あり sm・ハードル h・前の月との振れ
+                if (kind == 0 && p.Scale > 0)
+                {
+                    if (double.IsNaN(seatP)) seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+                    if (seatP > 0)
+                    {
+                        var z2 = CvProds.GetValue(p, _ => new CvProd());
+                        double den = p.Scale * seatP, sv = (p.LastRevenue - p.LastCost) / den;
+                        double sm = z2.SInit ? PoliticalQuantities.Toward(z2.SmPrev, sv, c.FactoryMarginSmoothing) : sv;
+                        a[CvSN] += 1; a[CvSSeats] += p.Scale; a[CvSProfit] += p.LastRevenue - p.LastCost; a[CvSDen] += den;
+                        a[CvSSum] += sv; a[CvSSq] += sv * sv; a[CvSSmSum] += sm; a[CvSSmSq] += sm * sm;
+                        a[CvHSum] += hMonth; if (sv > hMonth) a[CvSAboveH] += 1; if (sm > hMonth) a[CvSSmAboveH] += 1;
+                        if (z2.SInit) { a[CvSwingN] += 1; a[CvSwing] += Math.Abs(sv - z2.SPrev); a[CvSwingSm] += Math.Abs(sm - z2.SmPrev); }
+                        z2.SPrev = sv; z2.SmPrev = sm; z2.SInit = true;
+                    }
+                }
             }
             if (CvProds.TryGetValue(p, out var z)) { z.ShRev = z.ShCost = z.BkRev = z.BkCost = 0; z.Any = false; }
             if (!gOk) continue;
@@ -97,6 +136,12 @@ public static partial class Instruments
                 a[CvLock] += 1;
                 a[g == Catalog.InfrastructureId ? CvLockSewer : g == Catalog.ElecInfraId ? CvLockElec : CvLockGas] += 1;
                 if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count && r.Pops[p.OwnerPopIndex].RemainingBudget <= 0) a[CvLockBudget] += 1;
+                if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count)
+                {   // (1757) 0 の 61：再点火の門の時点の持ち主の予算＝月の頭の貯蓄（EconomyStep.cs:762）・投資家の層は投資の枠を引いた後（:778）
+                    double gb = r.Pops[p.OwnerPopIndex].Savings.Value;
+                    if (p.OwnerPopIndex == r.InvestorPopIndex && r.CapitalEnabled && c.MachineGoodId < r.Markets.Length && c.CementGoodId < r.Markets.Length) gb = c.IndInvestmentFrac.Remaining(gb);
+                    if (!(gb > 0)) a[CvLockBudgetGate] += 1;
+                }
                 bool blocked = false;
                 foreach (var inp in p.Inputs)
                 {
@@ -116,6 +161,8 @@ public static partial class Instruments
         int ip = r.InvestorPopIndex;
         if (ip >= 0 && ip < r.Pops.Count) a[CvPaidAll] += r.Pops[ip].PaidPerMonth.Value;
     }
+
+    static bool sh2Any(Producer p) => CvProds.TryGetValue(p, out var q) && q.Any;
 
     /// <summary>四半期の末：挙げた国は毎四半期・全ての国は年末に、積んだ月のある層の 1 行。書いた後に和を 0 へ戻す（書かない四半期は持ち越す）。</summary>
     static void CapvanTable(MultiNationSim sim, ulong seed, int q)

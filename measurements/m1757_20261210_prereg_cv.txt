@@ -1,0 +1,66 @@
+(1757) 線 c225cv 事前登録（恒等の線・計器だけ・実装の前に単独でコミット）
+基点 f67197272（origin/main・(1755) の push の後）・材料 D:/PoB_work/spare_1205/skeleton_1209/design_v2.md §1-2・§3〈線 0 で数える物〉1〜3／capvanish_1209/design_refute.md／measurements/m1736_20261209_prereg_ci.txt・実装ログ (1738)
+中身＝00一覧〈0. 恒等〉の 2 つ＝ci2（損の分け・儲けの信号の候補・ハードル・月の振れ）と 0 の 61（予算 0 で止まった持ち主を門の時点の値で数える列）。同じファイルなので 1 本にまとめた〈AI の推奨〉。項ごとに 1 コミット。
+この線は列を足すだけで、読みの結論を書かない（上書き 15 (d)＝この表を骨組みの設計の材料にするのは ㊳ と ㊺ が入った後の基線の表だけ）。
+
+[1] 種類と予言
+  恒等の線（計器だけ）。本体の値の変化は 0・成績表（素の 5 種）は全行一致・capvan_s 以外の計器の表はバイト一致。
+  列は既にある表 capvan_s の末尾へ足す（新しい表は作らない）。見出しの頭の 5 鍵と既存 29 列は順もバイトも不変・足した列は右端。
+  .cost の件数は不変（Tg.Capvan が切れていれば何も計算しない・既存の頭の return のまま）＝計算量の推定は一致。
+  計器の置き場は ConditionalWeakTable（エンジンに欄を足さない）。本体の乱数を引かない・本体の欄を書かない。平滑の控えは計器の CvProd の中（置き場は計器・セーブに載らない・本体は読まない）。
+  Instruments.cs・InstrumentsTg.cs・EconomyStep.cs・Simulation.cs は 0 行（既にある口 CapvanMonth だけを使う）。EconomyStep.cs の行 0＝0 の 61 の口は置かない〈AI の推奨＝計器が PreEconomy で門の値を自分で作り直す〉。[CallerLineNumber] の鍵のずれ＝0（Instruments.cs の行も動かさない）。
+
+[2] 消す物と残す物
+  消す物：無い。残す物：既存の列 lockOwnerBudgetN（月の頭の値＝前の月に使い切った後の残り・比べ用に残す）と全ての既存列。
+  足す物（持ち主＝この線）：
+    - SimCore/Instruments/InstrumentsCapvan.cs＝列の名・月の積み（CapvanMonth の中）。
+    - Tests/CapvanInstrumentTests.cs（T1 の盤面は変えず、新しい試験を足す）または新しい試験ファイル 1 本。
+    - scripts/instruments/c225cv/・measurements/m1757_*。
+  読み手の grep（f67197272・SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF の名前・SaveGame）：足す列の名（lossGapOld・lossUnsoldOld・lossResidOld・lossGapNew・lossUnsoldNew・lossResidNew・sN・sSeats・sProfit・sDen・sSum・sSqSum・sSmSum・sSmSqSum・sAboveH・sSmAboveH・hSum・sSwingN・sSwing・sSwingSm・lockOwnerBudgetGateN）は 0 件（新しい名）。capvan_s の読み手は InstrumentHookClosureTests の束の行だけ（見出しの数を読まない）。CapvanColNames の読み手＝CapvanInstrumentTests の Col(名)・T2（5＋見出しの数）だけ。
+  S11 の名簿（measurements/m1740_20261209/s11_tables.txt）に capvan_s は無い（grep 0）＝名簿は足さない（上書き 15 (d)・段 2 の表の全部を S11 の名簿へ足すことはしない）。
+  名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：持つファイル InstrumentsCapvan.cs に名簿の値は無い。工業化度・技術水準・条約港・威信を新しく読まない（12-09 ③④）。
+  他の線との重なり：dy の持ち主＝Discovery.cs・Coefficients.p06・Simulation.cs :191・:1595・Discovery 系の試験・RetiredNameRosterTests・機能の台帳（合成染料と難易度）。pw の持ち主＝EconomyStep.cs :870〜:965・:2505〜:2620・Simulation.cs :1076〜:1087・動力の試験・旗 1 本。cv は InstrumentsCapvan.cs と CapvanInstrumentTests だけ＝重ならない。共有の足場 Instruments.cs・WriterRatchetTests.cs は 0 行（宣言の表に capvan の行は無い・grep 0）。
+
+  足す列（右端・四半期の中の月の和・月の読みは本体の月の頭＝PreEconomy＝州の清算の前に、前の月の終わりの欄を読む・計器が自分で市場と州を選ぶ）
+  (a) 資本家の損の分け（ci2）。既存の lossOld／lossNew と同じ作り手×月（資本家・倒産でない・前＝代金を載せる前の損 pOld＜0・後＝載せた後の損 pNew＜0）について、損＝−p を
+      〈値段の差の項〉(mc−値段)×売れた量 と〈売れ残りの項〉(作った量−売れた量)×mc と〈残り〉＝損−2 項 に分ける。mc＝本当の限界費用（MineralSelfCost＋InputCostPerUnit・既存 (c) と同じ純関数）・値段＝州の市場の値段・作った量＝Producer.Output。
+      売れた量＝Output×min(1, Market.LastSold÷Market.LastProduced)（LastProduced が 0 以下は 0）〔前＝州の中の売れ行き〕。後の分は 前の売れた量＋(載せた売上÷値段)を Output で頭打ちにした量。
+      列：lossGapOld・lossUnsoldOld・lossResidOld・lossGapNew・lossUnsoldNew・lossResidNew（作り手×月の和・符号つき＝値段の差の項は値段＞mc の月で負になる）。
+      和が今の損の列と合うか＝lossGap＋lossUnsold＋lossResid は構成上 lossOld_seat＋svc＋rgo＋oth（lossNew も同じ）と一致（試験 T-a で手の算術）。〈残り〉の大きさは数えるだけで読みの結論は書かない（帳の費用は配給率つきの実支払い・mc は配給率なしの標準＝食い違うのが当然）。
+  (b) 儲けの信号の候補 s＝(LastRevenue−LastCost)÷(Scale×P)・P＝席の値段＝FactoryEquipment.SlotBundleCount(c)×EconomyStep.BundleCost(r,c)×(1＋ConstructionLaborWageFrac)（design_v2 §1-1・本体の式の写し・新しい係数は足さない）。
+      対象＝席の道の工場（FactoryEquipment.SeatUnits）・持ち主の層が資本家・倒産でない・Scale＞0・P＞0。
+      平滑なし s・平滑あり sm＝ Toward(前の sm, s, FactoryMarginSmoothing)（本体の SmoothedMargin と同じ平滑の係数・同じ形・初回は s）。sm の控えは計器の CvProd。
+      列：sN（工場×月）・sSeats（ΣScale）・sProfit（Σ(LastRevenue−LastCost)）・sDen（ΣScale×P）〔席の重みの平均 s̄＝sProfit÷sDen〕・sSum・sSqSum（Σs・Σs²＝工場ごとの平均と分散）・sSmSum・sSmSqSum（同じく平滑あり）。
+  (c) ハードル h＝国債の利回り÷12＝Calendar.PerYearToPerMonth(World.GovBondRatePerYear.Value)（World.cs:834・毎月 Fiscal.cs:222 で出し直す市場の利回り）。列：hSum（工場×月ごとの h の和＝sN で割れば平均）・sAboveH（s＞h の工場×月）・sSmAboveH（sm＞h）。
+  (d) s の月の振れ：同じ工場の前の月の s との差の絶対値。列：sSwingN（前の月がある工場×月）・sSwing（Σ|s−前の s|）・sSwingSm（Σ|sm−前の sm|）。前の s は計器の CvProd に控える（1 か月後の月の頭に読み直す）。
+  (e) 0 の 61：lockOwnerBudgetGateN＝錠の月（既存 lockN と同じ条件）の作り手のうち、再点火の門の時点の持ち主の予算が 0 以下の数。門の時点の予算＝持ち主の Pop.Savings.Value（本体の月の頭の RemainingBudget←Savings と同じ）・持ち主が InvestorPopIndex の層なら CapitalEnabled かつ資本の財の番号が範囲内の時 IndInvestmentFrac.Remaining を掛けた後（EconomyStep.cs:762・:778）。門の式は min(1, max(0,予算)÷発注額)＝予算＞0 なら少なくとも一部が払われる。
+      反乱の軍需の控除（:1240）は引かない（反乱軍の国の月だけ・記録）。既存の lockOwnerBudgetN（月の頭の RemainingBudget・前の月に使い切った後）は残す＝2 つを並べて読める。門が開いて発注を払った持ち主は新しい列に数えない。
+  列の数＝既存 29（見出し 5 鍵とは別に CapvanColNames 29）＋足す 21＝50。
+
+[3] 足す試験・突然変異・番人の点検
+  Tests/CapvanInstrumentTests.cs に追加（[Collection("Instruments")]・盤面は試験の中・手の算術・既存 T1〜T5 は書き換えない）：
+    T6 (a)：赤字の作り手 1（Output 4・LastSold÷LastProduced＝0.5・値段 1.0・mc＝0.2×物価水準＋1.5 を式で組み立てる）で lossGapOld＝(mc−値段)×売れた量・lossUnsoldOld＝(Output−売れた量)×mc・和＋lossResidOld＝損、を手の算術と照合。
+    T7 (b)(c)：席の道の工場（資本家・Scale 2・LastRevenue−LastCost＝既知）で s＝π÷(Scale×P)・sm の初回＝s・2 か月目＝Toward の式・h＝PerYearToPerMonth(GovBondRatePerYear)・sAboveH の数・sDen・sSeats を手の算術と照合。
+    T8 (d)：2 か月で s を変え、sSwing＝|s2−s1|・sSwingSm＝|sm2−sm1|・sSwingN＝1 を照合。
+    T9 (e)：錠の月の上下水道の作り手 3（持ち主＝貯蓄 100 の層・貯蓄 0 の層・貯蓄−5 の層）で lockOwnerBudgetGateN＝2（貯蓄 100 の持ち主は数えない）・既存 lockOwnerBudgetN は月の頭の RemainingBudget（0 に置く）で 3＝食い違いを照合。投資家の層は貯蓄×(1−IndInvestmentFrac)＞0 で数えない。
+    T10 計器の有無で本体の欄がビットで同じ（既存 T4 の盤面を使い回す・足した列が本体の欄を書かない）。T11 ソース走査＝足したコードに本体の欄への代入が無い（既存 T5 の走査を広げず、新しい走査を 1 本）。
+  突然変異（名指しの --filter・全て赤を確かめて measurements/m1757_20261210_mut.txt にコミット）：
+    μ1 (e) を月の頭の値（RemainingBudget≦0）に戻す→T9 が赤。
+    μ2 売れ残りの項を落とす（lossUnsold を 0 にして残りへ回す）→T6 が赤。
+    μ3 s の分母の席の値段 P を 1 にする→T7 が赤。
+    （追加 μ4 平滑を s そのもの〔係数 1〕にする→T7・T8 が赤。）
+  門ごとの赤の表（旗 0＝何もしない実装〔列が全て 0〕は T6〜T9 の全てで落ちる＝盤面の期待値が非 0）。
+  ㉘ 番人の束：この線は挙動の線でなく計器だけだが、InstrumentsCapvan.cs に触れるので最後の木でフルスイートに入る（束だけ回す形ではない）。点検の grep（f67197272）：new MoneyStock( の件数＝SimCore 62 件・この線は 0 件足す。route_anchors.tsv の鍵の行・工業化度の読み手の許可表・WriterRatchetTests の宣言の表＝この線は新しい読み手も書き手も足さない。書き換える件数の予言（㉑）＝0。
+  テストの数の差（--list-tests）：新しい試験 6 本（T6〜T11）＝3797→3803（合流の他の線の分は別・合流が数える）。
+  浮動小数の順序が変わる箇所：無い（本体の式に触れない・計器は本体の値を読むだけ）。旧と新の比べの食い違いの数＝0（紙の台本）。
+
+[4] 合流の腕 Z（宣言はこの字のまま・段 2＝計器の台帳に触る）：--grown-ok capvan_s（既にある表の列が右端に増える）。--added-tables・--cost-allow は無し。--tests-delta 6（試験の数の差＝新しい 6 本・合流が他の線と合わせて数える）。
+    素の 5 種・計器つき 10 種が m1751 と名乗り行を除いて全行一致。計器の表の差は capvan_s の右端の列の増えだけ（先頭 34 列＝鍵 5＋既存 29 は全行一致）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（split_suite.sh・SKIPINS=1）。
+  それでも回す理由（㉗）：紙の台本が門の破れを予言していない（旗 0＝何もしない実装は T6〜T9 で落ちる）。
+  入れない物：骨組みの芯（転落の連続化・台帳の読み口・保守を傷みへ）・信号の式の固め・新しい状態（本体）・表を読んだ設計の結論・App・Display・Runner・EventRecord.cs。
+
+[追記・腕の前（実装の後・試験の後・腕と合流の前）]
+  T10（計器の有無で本体の欄がビット一致）と T11（ソース走査）は足さない：既存の T4（短い走らせで全州の価格・在庫・産出・売上・費用・貯蓄・予算がビット一致）と T5（InstrumentsCapvan.cs 全体の本体の欄への代入の走査）が同じファイルの足した列も覆うため。足した試験は T6〜T9 の 4 本＝--tests-delta 4（[3]・[4] の 6 を 4 に直す）。
+  突然変異の結果（measurements/m1757_20261210_mut.txt・台本 scripts/instruments/c225cv/mut.py）：μ1→T9 が赤・μ2（前・後とも売れ残りの項を落とす）→T6 が赤・μ3→T7 と T8 が赤・μ4→T7 と T8 が赤。旗 0＝全列 0 の実装は T6〜T9 が非 0 の期待値を持つので全て赤。
+  足した列の実際の数＝21（CapvanColNames 29→50）。
