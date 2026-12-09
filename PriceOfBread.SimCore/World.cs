@@ -328,8 +328,7 @@ public sealed class World
     public MoneyPerMonth LastTaxProgressivePerMonth { get; internal set; }
     public MoneyPerMonth LastTaxPollPerMonth { get; internal set; }
     public MoneyPerMonth LastTaxLandPerMonth { get; internal set; }
-    // 実効汚職（正規化・0..1）＝(1−行政効率)×(1−監視noisy-or)。〔履歴 World.cs#58〕
-    public double EffectiveCorruption => (1.0 - AdminEfficiency) * (1.0 - OversightV2);
+    // 〔履歴 World.cs#58〕（汚職の値は消した＝(1742)）
 
     /// <summary>
     /// ⚠議会の予算権は3つのパイ（選挙doc E12〜E15）実装まで ParliamentControl で暫定代用（8c 未決＝差し替え前提）。〔履歴 World.cs#59〕
@@ -844,7 +843,6 @@ public sealed class World
     public FactionState? PendingFactionCrisis { get; set; }   // 通知：非null＝危機が立っている（CheckFactionRevolt が立てて自分で下ろす）。null＝立っていない。
     public string PendingFactionCrisisDemands = "";           // 対象勢力の要求（表示用・通知時と要求の取り直しで更新）
 
-    public bool BornOfSecession { get; internal set; }            // 分離独立で生まれた国（独立戦争の危機乗数の判定用）
     // P8 天命（0..1・0.5=中立・−1=未捕捉センチネル）：民の統治パフォーマンス評価EMA。旗は無く、Politics.cs の天命の段が毎回 −1 を 0.5 へ置く（−1 のまま残らない）
     public double DynasticMandate { get; internal set; } = -1;
     public RatePerYear GovBondRatePerYear { get; internal set; } = new(0.04);   // 国債金利（債務/GDP＋買い手希少で上昇）＝毎月再計算の「市場利回り」

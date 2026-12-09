@@ -48,7 +48,7 @@ public class MilitarismBonusRemovalTests
         var w = Sim().Nations[0].World; var c = w.Coef;
         SetAmateur(w); var q0 = ArmyShape.Cohesion(w, c);
         SetProfessional(w); var q1 = ArmyShape.Cohesion(w, c);
-        Assert.True(PoliticalQuantities.ArmyProfessionalism(w) > 0.99, $"盤面の前提：練度 {PoliticalQuantities.ArmyProfessionalism(w)} が 1 でない");
+        Assert.True(w.Bureaucracy == BureaucracyLaw.Professional && w.Discovered[Discovery.LocomotiveRow], "盤面の前提：組織の入力が専門官僚制と機関車に置かれている");
         Assert.Equal(q0, q1);   // 練度 0 と 1 で軍の質が同じ
     }
 
@@ -60,14 +60,12 @@ public class MilitarismBonusRemovalTests
         foreach (var pop in w.AllPops()) pop.Militancy = 0.5;
         w.Legitimacy = 0.5;
         SetAmateur(w); Sync(sim); ArmyShape.Compute(sim.Diplomacy, c);
-        Assert.Equal(0.0, PoliticalQuantities.ArmyProfessionalism(w));
         double m0 = p.Military, land0 = p.LandPower, f0 = ArmyShape.ForcePotential(p), men0 = p.NeedMen, int0 = p.NeedInternal;
         Assert.True(m0 > 1e-6, $"盤面の前提：兵が居ない（戦力 {m0}）");
         Assert.True(int0 > 1e-9, $"盤面の前提：内的秩序の必要量が 0（{int0}）");
         Assert.True(men0 > 1e-9, $"盤面の前提：理想の兵員数が 0（{men0}）");
 
         SetProfessional(w); Sync(sim); ArmyShape.Compute(sim.Diplomacy, c);
-        Assert.True(PoliticalQuantities.ArmyProfessionalism(w) > 0.99);
         double m1 = p.Military, land1 = p.LandPower, f1 = ArmyShape.ForcePotential(p), men1 = p.NeedMen, int1 = p.NeedInternal;
         Assert.True(f0 > 1e-6, $"盤面の前提：戦力の見込みが 0（{f0}）");
 
@@ -91,7 +89,7 @@ public class MilitarismBonusRemovalTests
             var sim = Sim(); var w = sim.Nations[0].World; var c = w.Coef; var p = w.SelfPower!;
             if (professional) SetProfessional(w); else SetAmateur(w);
             Sync(sim);
-            Assert.Equal(professional, PoliticalQuantities.ArmyProfessionalism(w) > 0.99);   // 盤面の前提：練度が 0 の側と 1 の側
+            Assert.Equal(professional, w.Bureaucracy == BureaucracyLaw.Professional);   // 盤面の前提：組織の入力が 0 の側と 1 の側
             double cohesion = w.EthnicEnabled ? 1 + c.UnityMilitaryQuality * (w.EthnicUnity - 0.5) : 1.0;
             double quality = 1 + c.MilitaryQualityBonus * w.Region.MilitaryQualityFill + c.MilitaryTier3Bonus * w.Region.MilitaryTier3Fill;
             double want = w.SoldierSizeK() / c.SoldiersPerMilitary * w.MilitaryReadiness * quality * cohesion;

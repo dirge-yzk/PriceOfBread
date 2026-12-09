@@ -303,8 +303,8 @@ public class ProductionDiagTests3
     public void 診断は世界を1ビットも動かさない()
     {
         // 診断を呼んだ側と呼ばない側を並走させ、価格・産出がビット単位で一致することを確かめる（純関数の証明）。
-        var quiet = new Simulation(NationConfig.France().ToScenario(1789), new ModernizerAgent());
-        var probed = new Simulation(NationConfig.France().ToScenario(1789), new ModernizerAgent());
+        var quiet = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
+        var probed = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         for (int q = 0; q < 40; q++)
         {
             quiet.StepQuarter();

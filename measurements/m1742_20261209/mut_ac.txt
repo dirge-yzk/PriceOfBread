@@ -1,0 +1,6 @@
+M1 区分 AntiCorruption を戻す｜FullyQualifiedName~RetiredNameRosterTests｜失敗 1・合格 3
+M2 BornOfSecession を戻す｜FullyQualifiedName~RetiredNameRosterTests｜失敗 1・合格 3
+M3 ModernizerAgent を戻す｜FullyQualifiedName~RetiredNameRosterTests｜失敗 1・合格 3
+M4 EffectiveCorruption を戻す｜FullyQualifiedName~RetiredNameRosterTests｜失敗 1・合格 3
+M5 scalars_s の見出しへ born を戻す｜FullyQualifiedName~DeletedAc1742Tests｜失敗 1・合格 0
+M6 区分 Megaproject を戻す（fiscal_s の列が増える）｜FullyQualifiedName~DeletedAc1742Tests|FullyQualifiedName~RetiredNameRosterTests｜失敗 2・合格 3

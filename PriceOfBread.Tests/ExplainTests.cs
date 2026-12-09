@@ -17,8 +17,8 @@ public class ExplainTests
     public void 説明モードは正統性を1ビットも動かさない()
     {
         // 装着（ON）と非装着（OFF・既定）を並走させ、正統性がビット単位で一致することを確かめる。
-        var off = new Simulation(NationConfig.France().ToScenario(1789), new ModernizerAgent());
-        var on = new Simulation(NationConfig.France().ToScenario(1789), new ModernizerAgent());
+        var off = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
+        var on = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
         for (int q = 0; q < 200; q++) { off.StepQuarter(); on.StepQuarter(); }
 
         on.World.Explain = new ExplainLedger();   // 片方だけ最後の1四半期に装着

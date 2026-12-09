@@ -233,7 +233,6 @@ public class FuelOperatingCostTests
         var coef = new Coefficients();
         var sim = ShipWorld(53, coef, sailPrice: 10.0, steamPrice: 1.0, steamSupplied: true);   // 汽船が安い
         var w = sim.World;
-        double era = coef.EraFactor(w.WorldTechLevel, 0.0);
         double stock0 = 0, money0 = 0, buyers0 = 0;
         foreach (var r in w.Regions)
         {
@@ -249,7 +248,7 @@ public class FuelOperatingCostTests
         }
         double bought = stock0 - stock1;
         Assert.True(bought > 0, "汽船を買っていない");
-        Assert.Equal(bought * coef.TransportCapPerUnit * coef.ShipTier2CapMult / era, w.ShipCapacity, 6);   // 汽船は1単位で容量×2.5÷era（購入前の容量は0）
+        Assert.Equal(bought * coef.TransportCapPerUnit * coef.ShipTier2CapMult, w.ShipCapacity, 6);   // 汽船は1単位で容量×2.5÷era（購入前の容量は0）
         Assert.Equal(1.0, w.ShipSteamShare.Value);
         Assert.Equal(money0, money1, 3);                                    // 買い手→生産者の持ち主＝州の中の移転（船も燃料も保存）
         Assert.True(buyers1 < buyers0 - 0.5 * bought * 1.0, "買い手が代金を払っていない（払い戻しに落ちている）");
@@ -284,7 +283,6 @@ public class FuelOperatingCostTests
         var coef = new Coefficients();
         var sim = ShipWorld(54, coef, sailPrice: 10.0, steamPrice: 1.0, steamSupplied: true, frontierTech: 2.3);   // 運賃革命のランプの途中（era が1でも0.5でもない）
         var w = sim.World;
-        double era = coef.EraFactor(w.WorldTechLevel, 0.0);
         w.ShipCapacity = 5000; w.ShipSteamShare = new Share(0);   // 始まりは帆船だけ
         double steamCap = 0;
         for (int k = 0; k < 12; k++)
@@ -300,7 +298,7 @@ public class FuelOperatingCostTests
             Transport.Step(w, coef);
             double stock85b = 0;
             foreach (var r in w.Regions) stock85b += r.Markets[Catalog.SteamshipId].Stock;
-            steamCap = steamCap * (1 - coef.TransportDecay) + (stock85 - stock85b) * coef.TransportCapPerUnit * coef.ShipTier2CapMult / era;
+            steamCap = steamCap * (1 - coef.TransportDecay) + (stock85 - stock85b) * coef.TransportCapPerUnit * coef.ShipTier2CapMult;
             double expect = steamCap / w.ShipCapacity;   // 汽船の容量は在庫(1e6)の差から数える＝差の丸め（約1e-10）ぶんだけ相対の許容を置く
             Assert.True(System.Math.Abs(w.ShipSteamShare.Value - expect) <= 1e-9 * System.Math.Max(expect, 1e-12), $"{k}: 割合 {w.ShipSteamShare.Value:R} ≠ 汽船の容量÷容量 {expect:R}");
         }

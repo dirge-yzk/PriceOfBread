@@ -100,13 +100,8 @@ public class HistoricalReferenceTests
         var sim = new Simulation(NationConfig.Prussia().ToScenario(1), new NullAgent());
         var w = sim.World;
 
-        // ① 練度＝識字×組織（専門官僚制・鉄道）×勤務年数。志願＝長期勤務が最高・皆兵＝短期が最低（英の長期志願兵 対 普仏の短期兵）
-        Assert.True(PoliticalQuantities.ServiceLength(ConscriptionLaw.Volunteer)
-                  > PoliticalQuantities.ServiceLength(ConscriptionLaw.Selective));
-        Assert.True(PoliticalQuantities.ServiceLength(ConscriptionLaw.Selective)
-                  > PoliticalQuantities.ServiceLength(ConscriptionLaw.Universal));
+        // ① 練度の量は (1742) で消した（読み手が試験だけだった）＝②以降の盤面だけ置く
         w.Bureaucracy = BureaucracyLaw.Spoils; w.Discovered[Discovery.LocomotiveRow] = false;   // 鉄道＝「機関車」の行の2値（2026-10-01 (152)）
-        Assert.Equal(0.0, PoliticalQuantities.ArmyProfessionalism(w));   // 組織がなければ練度は立たない（識字だけでは軍にならない）
 
         // ② 軍の政治的優位は**給与を1度も読まない**（＝「金を積めば将校は黙る」が成り立たない）。
         //    軍事費が効く経路は2つだけで、どちらも**水準そのものではない**：

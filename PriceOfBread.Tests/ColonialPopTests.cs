@@ -190,8 +190,7 @@ public class ColonialPopTests
         foreach (var row in Enumerable.Range(0, Catalog.Discoveries.Length).Where(i => Catalog.Discoveries[i].Good == Catalog.SteamshipId)) w.Discovered[row] = true;
         Assert.Equal(1.0, Discovery.GoodGate(r, Catalog.SteamshipId));
         w.ShipCapacity = 10_000; w.FiscalFundingRatio = new Share(1.0);
-        double era = c.EraFactor(w.WorldTechLevel, 0.0);
-        double mult = c.ShipTier2CapMult / era;
+        double mult = c.ShipTier2CapMult;
         w.ShipSteamShare = new Share(0.0); Colonial.Step(w, c); double b0 = w.ColonialShipBurden;
         w.ShipSteamShare = new Share(1.0);
         double coal0 = r.Markets[Catalog.CoalId].LastDemand;
@@ -200,12 +199,12 @@ public class ColonialPopTests
         Assert.Equal(b0 / mult, b1, 9);
         double occ = Colonial.OccupiedShipCapacity(w);
         Assert.Equal(w.ShipCapacity * b1 / (1 + b1), occ, 9);
-        double want = c.ShipFuelRate * era * 1.0 * occ * EconomyStep.StatePriceAfford(r, c, Catalog.CoalId);
+        double want = c.ShipFuelRate * 1.0 * occ * EconomyStep.StatePriceAfford(r, c, Catalog.CoalId);
         Assert.Equal(want, r.Markets[Catalog.CoalId].LastDemand - coal0, 9);
         // 商人の燃料（Transport の BuyShipFuel）＝交易に使える容量の分だけ
         double before = 0; foreach (var rg in w.Regions) before += rg.Markets[Catalog.CoalId].LastDemand;
         typeof(Transport).GetMethod("BuyShipFuel", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.Invoke(null, [w, c]);
         double after = 0; foreach (var rg in w.Regions) after += rg.Markets[Catalog.CoalId].LastDemand;
-        Assert.Equal(c.ShipFuelRate * era * (w.ShipCapacity - occ) * 1.0, after - before, 6);
+        Assert.Equal(c.ShipFuelRate * (w.ShipCapacity - occ) * 1.0, after - before, 6);
     }
 }

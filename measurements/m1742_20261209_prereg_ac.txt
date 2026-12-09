@@ -1,0 +1,48 @@
+(1742) 線 c221ac 事前登録（恒等・消すだけ・実装の前の単独コミット）  基線 m1741（origin/main 1e7f981a5・合わせた木 dc4eea857）
+書き手 Sonnet 5.5   波221（連結の回）・廃止の束 2 と 0 の 62・0 の 63 ②・台帳 A019・A024・作者 12-09「威信など過去に廃止した値がソースコードに残っていれば、全部消してください」
+
+[1] 恒等の線（旗なし・消すだけ）。予言＝本体の値の変化は 0。素の 5 種と計器つき 10 種の成績表は m1741 と名乗り行を除いて全行一致。
+    宣言した表だけが変わる（scalars_s・anchor_s・fiscal_s の列が消える）。.cost の件数は変わらない。
+    浮動小数の順序が変わる箇所：1 つだけ。InstrumentsMigcap.cs の c.MigrationDistanceScale * McEra(w,c)（McEra は常に 1.0）を c.MigrationDistanceScale へ。x*1.0 は有限・無限大・NaN のどれでも x と同じビット＝同じ盤面で旧≠新の行を紙の台本で数える（scripts/instruments/c221ac/paper_mul1.py・予言 0 行）。
+    App の GameViewModel.Politics.cs:624 の * c.EraFactor(...) も ×1.0 の除去（App の画面の値だけ・SimCore の出力に関わらない・NavalFuelPerGauge>0 の時だけ読む）。
+    ほかの式は書き換えない（削除だけ）。
+
+[2] 名ごとの読み手の表（1e7f981a5 で全域 grep：SimCore・App・Display・Runner・Tests・Tests.Ui・scripts/instruments・measurements・POB_COEF の名・SaveGame は全欄をリフレクション＝名と型で書く・旧版互換は要らない）
+  消す
+  - EffectiveCorruption：World.cs:332（定義）・InstrumentsScalars.cs 見出し :7 と値 :36（列 effCorruption）・App Header.cs:246（注）:247（メソッド）:265（_histCorr.Add）・Refresh.cs:61（corrRate＝読み手 0）・GameViewModel.cs:170（_histCorr）・SeriesStore.cs:66 の Corruption 鍵（同じ行の他の鍵は残す）。読み手：Runner 0・Display 0・axaml 0（SeriesKeys.Corruption の読みは _histCorr の定義 1 行だけ・_histCorr の読みは足す 1 行だけ）。試験は PoorPopBriberyTests.cs:172（盤面のハッシュの文字列の 1 項目）。TaxTests.cs:169 は注だけ＝残す。scripts の読み：ps/an_ps1.py・ae/an_ae383.py ほか過去の台本は列名で読む＝凍結扱いで直さない〈AI の推奨・確認待ち〉。今の合流の読み手（read_m1741.sh が呼ぶ台本・ng.sh とその下・ident.cfg・ident_check.py）は scalars_s・anchor_s の effCorruption・born の列名も位置も読まない（grep 0・fiscal_s は ukdef975.py が defaultCount の列だけを読む）。
+  - BornOfSecession：World.cs:847（定義）・MultiNationSim.cs:399（唯一の書き手）・InstrumentsScalars.cs 見出し :6 と値 :34（列 born）・InstrumentsAnchor.cs 見出し :6 と値 :24（列 born）。読み手：計器の列だけ（SimCore の判定に読み手 0＝注の独立戦争の危機乗数は消えている）。
+  - TreasuryCat.AntiCorruption・Megaproject：Model.cs:54・:55。書き手は SimCore に 0。Display FiscalCatalog.cs:31・:34（同じ行の Modernization・ColonialUpkeep は残す）。Runner は区分を列挙の名で並べる＝Runner の行は 0。試験：TreasuryLedgerTests.cs:173・Tests.Ui PlayHarnessTests.cs:323・:330（AntiCorruption を Subsidy に替える＝出る区分の確かめは同じ）。
+    番号のずれ：後ろの区分の番号が 2 つ（AntiCorruption の後ろ 1 つ分・Megaproject の後ろ 1 つ分）詰まる。数値で持つ所を grep：(int)TreasuryCat と TreasuryCat.Count の配列（TreasuryLedger・StateSpent・App の _ledgerDiff と _ledgerPrev・Instruments の NCat）は全て Count 参照＝長さが自動で 2 減る。リテラルの添字・列挙値の数の直書きは 0。台帳の並びは列挙の宣言順のまま詰まるだけで、消える 2 区分は書き手 0＝常に 0。計器の足し上げ（dSum += x）は 0 を 2 回足さなくなるだけ（x+0.0 は x＝ビットは変わらない）。セーブは配列の長さが変わるが同じ版の往復だけ確かめる（旧版互換は要らない）。fiscal_s の ledgerAntiCorruptionPerMonth・ledgerMegaprojectPerMonth の 2 列が消える（常に 0 の列）。treasledger_s は dk[k]!=0 の行だけ書く＝変わらない。
+  - EraFactor：Coefficients.p10_ai_silver_overrides.cs:50（常に 1.0）・係数 :48 EraMigrationScale・:64 EraNavalFuel。読み手：InstrumentsMigcap.cs:50（McEra＝×1.0 の除去）・App GameViewModel.Politics.cs:624（因子だけ外す）。試験：ColonialPopTests.cs:193・FuelOperatingCostTests.cs:236・:287（era を使う式から ÷era と ×era を外す＝era は 1.0）・TechLevelRemovalTests.cs:171（段4 の 1 本を消す）・DormantIdentityTests.cs:274（EraNavalFuel の名の 1 項）。POB_COEF：EraMigrationScale・EraNavalFuel を渡す台本は scripts/measurements に 0（grep）。World.cs:1921 の注・DormantIdentityTests の注の EraFactor は注だけ＝残す。
+  - ModernizerAgent：Agents.cs:13〜:28。SimCore・App・Runner の読み手 0。試験：ExplainTests.cs:20〜:21・Tests.Ui ProductionDiagTests.cs:306〜:307（NullAgent へ替える＝どちらも〈同じ盤面で 2 本の走りがビット一致〉の不変条件で、方針を動かす AI は要らない）・PolicyPoliticsTests.cs:15・:39（参政権の梯子の確かめは AI が方針を置くことが前提＝同じ中身の試験の中の小さな AI の型 LadderTestAgent をその試験ファイルの中に置く〈AI の推奨・確認待ち〉）・TechLevelRemovalTests.cs:155（C3 の 3 行＝消した AI を呼ぶ行だけ消す）。scripts/instruments/c65id/mut_run.py の文字列は過去の突然変異の台本＝凍結。
+  - ArmyProfessionalism：PoliticalQuantities.cs:47〜:52。SimCore に読み手 0。それだけが読む助け：ServiceLength（PoliticalQuantities.cs:29〜:34・読み手は ArmyProfessionalism と HistoricalReferenceTests:104〜107 だけ）＝消す。AvgLiteracy・BureaucracyDepth は他の読み手がある＝残す。試験：HistoricalReferenceTests.cs:104〜:109（練度の 2 つの Assert と ServiceLength の比べ）・MilitarismBonusRemovalTests.cs:51・:63・:70・:94（練度の盤面の前提の行だけ＝軍の質・戦力が練度で動かない比べは残す）。scripts/instruments/c155ms2・c157m3 の突然変異の台本は凍結。
+  外す（理由 1 行・次の波へ運ぶ）
+  - OversightV2・OversightPress・OversightMerit・OversightBudget と係数 OversightFactorScale・OversightPressCensored・OversightMeritExam：EffectiveCorruption を消すと SimCore の読み手が 0 になる（World.cs:338〜:348 の自分たちだけ）。ただし持ち主の外の試験 CorruptionCoreV2Tests.cs が読む＝この線の持ち主の外。次の波の削除の候補として申し送る（この線は触らない）。
+  - 巨大建造物の殻（Megaproject の型・Diplomacy.cs:174・:267・Megaprojects.cs の口 4 つ）：Runner PlayHarness.cs が読む＝5 の束へ。RequirementMet・RequiresRowOf は運河の門＝残す。Discovery.cs:42 の互換の道：残す。
+  - 入れない物：外圧（xp）・Pop.MilWar・0 の 59〜61・Discontent の引数・Meritocracy と Privileges の枝・EffWageMax の引数・満足度・本体の式の変更・EventRecord.cs・名指しの外の App と Display の行。
+  - 〔履歴 ファイル#番号〕の印は消さない。
+
+[2b] 他の線との重なり（c221xp の持ち主の表を grep）：同じファイルを触る＝World.cs（ac は :332・:847・xp は :645）・MultiNationSim.cs（ac は :399・xp は :373・:707〜:716）・InstrumentsScalars.cs（ac は見出し :6・:7 と値 :34・:36・xp は見出し :11 と値 :41）・TechLevelRemovalTests.cs（ac は :155・:171・xp は :117〜:132）・RetiredNameRosterTests.cs（ac は許可表の 9 行の削除と名簿の新しい 1 行・xp は外圧の行）・docs/機能の台帳.md の錨。いずれも別の行に分けた。衝突したら両方の削除を取る。merge の順は ac → xp。
+    App と Display の行（見込み 9 行・12 行を超えたら止めて名乗る）：Header.cs 3（:246・:247・:265）・Refresh.cs 1（:61）・GameViewModel.cs 1（:170）・SeriesStore.cs 0〜1（:66 の鍵 1 項を同じ行から抜く＝1 行）・Politics.cs 1（:624）・FiscalCatalog.cs 2（:31・:34）＝9 行。Display の鍵の読み（axaml）に Corruption は 0（grep）。値を読まない汚職の日本語の文字列は残す。画面の枝 ui-rebuild にも同じ行があるかは git grep で確かめて記録に書く。
+
+[2c] ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表＝削除する行は Industrialization 系の名に触れない（grep 0）。new MoneyStock( の件数＝削除する行に無い（grep 0）。route_anchors.tsv の鍵の行＝削除する行に無い（grep 0）。WriterRatchetTests の宣言の表＝ac の削除は書き手の呼び出しを含まない（grep 0・件数の予言は 0 件の書き換え）。名簿の番人（RetiredNameRosterTests）の許可表：削除する行は EffectiveCorruption 4 行（Instruments/InstrumentsScalars.cs・World.cs・App Header.cs・App Refresh.cs）・EraFactor 3 行（Coefficients.cs・Instruments/InstrumentsMigcap.cs・App Politics.cs）・Megaproject 2 行（Model.cs・Display FiscalCatalog.cs）・WorldTechLevel 2 行（SimCore Instruments/InstrumentsMigcap.cs・App GameViewModel.Politics.cs＝McEra と画面の式が読んでいた最後の 1 行ずつ）＝計 11 行を消す。予言：許可表は 11 行減る。名簿の新しい項目 DeletedAc1742（AntiCorruption|EraMigrationScale|EraNavalFuel|ModernizerAgent|ArmyProfessionalism|BornOfSecession）は許可 0 行。EffectiveCorruption・EraFactor は名簿に残し許可 0 行（戻したら赤）。
+
+[3] 足す試験と突然変異
+  T1 名簿 DeletedAc1742：SimCore・Runner・App・Display のコード行に出たら赤（許可 0 行）。
+     M1：Model.cs の TreasuryCat に AntiCorruption を 1 つ戻す→名簿の番人が赤。M2：World.cs に public bool BornOfSecession を戻す→赤。M3：Agents.cs に ModernizerAgent を戻す→赤。M4：EffectiveCorruption を World.cs に戻す→赤（許可 0 行に戻したため）。
+  T2 新しい試験ファイル PriceOfBread.Tests/DeletedAc1742Tests.cs の 1 本（[Collection("Instruments")]）：計器の出力 scalars_s・anchor_s・fiscal_s を短い走りで書かせ、見出しに born・effCorruption・ledgerAntiCorruptionPerMonth・ledgerMegaprojectPerMonth が無く、全ての行の列の数が見出しと同じ。期待値は見出しの文字列から数える（計器の関数を呼ばない）。
+     M5：InstrumentsScalars.cs の見出しに born を戻す→赤（列の数が値の行と合わない・名が出る）。M6：fiscal の列を 1 つ足し戻す（列挙に区分を 1 つ戻す）→赤。
+  書き換える既存の試験（件数の予言・README ★(743) ① 区分＝消した欄・名を前提にした行）：RetiredNameRosterTests.cs の許可表 11 行の削除と名簿の新しい 1 行・PoorPopBriberyTests.cs:172（1 項目の削除）・TreasuryLedgerTests.cs:173（配列から 2 つ外す）・Tests.Ui PlayHarnessTests.cs:323・:330（AntiCorruption→Subsidy）・ColonialPopTests.cs（era の 3 行）・FuelOperatingCostTests.cs（era の 4 行）・TechLevelRemovalTests.cs（C3 の 3 行と段4 の 1 本）・DormantIdentityTests.cs:274（1 項）・ExplainTests.cs・ProductionDiagTests.cs（NullAgent）・PolicyPoliticsTests.cs（LadderTestAgent）・HistoricalReferenceTests.cs・MilitarismBonusRemovalTests.cs（練度の前提の行）。機構の向き・大きさ・判定・母集合の Assert は書き換えない（上は全て消した名の前提の行か、同じ中身の置き換え）。
+  試験の数の予言：Category!=FullLength は 3802 から ±0（TechLevelRemovalTests の段4 の 1 本を消して -1・DeletedAc1742Tests の 1 本を足して +1）。腕 Z の --tests-delta は 0 なので宣言しない。FullLength は 7 のまま。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：段 2（宣言つき）・⓪ と同時に回す。
+    --removed-cols scalars_s:born,scalars_s:effCorruption,anchor_s:born,fiscal_s:ledgerAntiCorruptionPerMonth,fiscal_s:ledgerMegaprojectPerMonth
+    素の 5 種・計器つき 10 種は m1741 と名乗り行を除いて全行一致（残りの列は全行バイト一致）。--cost-allow・--grown-ok・--added-tables・--rewritten-tables は無し（列が消えるだけ・行は増えず中身も変わらない）。scalars_s の externalPressure の列は xp の持ち物＝ac は宣言しない。
+    列を消す表は見出しだけでなく中身の位置が変わるので、宣言どおり比べるか（--removed-cols が残りの列を名で比べる）は ident_check.py の cols_diff を読んで確かめ、検算の台本が要れば scripts/instruments/c221ac/ に置く。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（split_suite.sh・SKIPINS=1）。
+
+[追記 1]（フルスイートを回した後・試験だけの直し）一覧に無かった赤が 3 本。どれも README ★(743) の ① 区分（消した欄・名を前提にした行）。旧の盤面に番人を固定する形ではない（Assert の向きと大きさは変えず、消えた物の数と名だけを直す）。SimCore は触らない。
+  - SecessionLaborLawInstrumentTests.cs の scalars_s の列数 23→21（born・effCorruption の 2 列を消したため）と Skip(23)→Skip(21)。
+  - Tests.Ui ControlsTests.cs の年次系列の本数 18→17（汚職の系列を消したため）。
+  - scripts/instruments/flags/flag_life.tsv の EraMigrationScale・EraNavalFuel の 2 行（FlagLifeTableTests が〈消した名なら表の行も外す〉と書いている）。
+  直した後は赤だった 3 クラスだけを回し直す。

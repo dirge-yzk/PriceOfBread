@@ -243,8 +243,6 @@ public partial class GameViewModel
     }
     // 移民の収支はヘッダーの人口 Stat へ統合（POPタブから移動・専用プロパティ撤去2026-07-12）。
 
-    // 実効汚職＝正準定義 World.EffectiveCorruption を読む（(1−行政)×(1−監視)・0..1）。★(399) で汚職の財政の漏れ（歳入からの漏れ）は物理削除した＝漏れ率ではなく汚職の度合い。
-    private double EffectiveCorruption() => _player.EffectiveCorruption;
 
     private void SampleYearStats()
     {
@@ -262,7 +260,6 @@ public partial class GameViewModel
         //   ★2026-09-25：満足度も「大衆のみ」（NationalScore.MeanSatisfaction が Politics.IsMassPop を呼ぶ）へ揃えた＝3系列が同じ母集団。
         //   ⚠_histSat はセーブされる系列＝それより前のセーブを読むと、その年までは全POPの定義の値が混ざる。
         _histDis.Add(Politics.AvgMassDiscontent(_player));
-        _histCorr.Add(EffectiveCorruption());
         _histInd.Add(_player.MeanIndustrialization);
         _histCredit.Add(_player.CreditRating);
         _histFin.Add(NationalScore.Finance(_player));

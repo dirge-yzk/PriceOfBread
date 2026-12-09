@@ -9,10 +9,25 @@ namespace PriceOfBread.Tests;
 /// </summary>
 public class PolicyPoliticsTests
 {
+    /// <summary>(1742) 参政権の梯子の試験が前提にする〈方針を毎四半期置く AI〉＝試験の中だけの小さな型（本体の ModernizerAgent は読み手が試験だけになったので消した）。教育は公立・所得税 0.25・強制力 200・参政権は制限選挙以上（絶対王政以外は成人男子）。</summary>
+    private sealed class LadderTestAgent : INationAgent
+    {
+        public void DecideQuarter(World w)
+        {
+            var p = w.Policy;
+            p.EducationLaw = EducationLaw.Public;
+            p.EducationSpendingTarget = Government.EducationSpendingTop;
+            p.IncomeTaxTarget = 0.25;
+            p.CoercionTarget = 200;
+            if (p.Suffrage < Suffrage.Census) p.Suffrage = Suffrage.Census;
+            if (w.Polity != Polity.Absolutist && p.Suffrage < Suffrage.AdultMale) p.Suffrage = Suffrage.AdultMale;
+        }
+    }
+
     [Fact]
     public void 参政権はブルジョワが制限選挙で梯子を外す()
     {
-        var sim = new Simulation(NationConfig.France().ToScenario(1789), new ModernizerAgent());
+        var sim = new Simulation(NationConfig.France().ToScenario(1789), new LadderTestAgent());
         sim.World.ParliamentEnabled = false;   // ブロックの梯子（PolicyPreferences）単体を検証＝議会層（社会党が票で梯子を超える）は別レイヤーなので isolate
         sim.Run(400);
         // 近代化派が普通選挙を目指しても、ブルジョワは制限選挙で参入した後は拡大に反対し、
@@ -36,7 +51,7 @@ public class PolicyPoliticsTests
     public void 富裕層が薄い社会では参政権が伸び富裕層が厚い社会では止まる()   // 力＝富×発言権
     {
         // 近代エリート（ブルジョワ）が厚いフランスは制限選挙が通る（富裕な改革勢力が押す）
-        var fr = new Simulation(NationConfig.France().ToScenario(1789), new ModernizerAgent());
+        var fr = new Simulation(NationConfig.France().ToScenario(1789), new LadderTestAgent());
         fr.World.ParliamentEnabled = false;   // ブロックの力（富×発言権）単体を検証＝議会層は isolate
         // ★(617) 合流の木（tl＋pcw）では制限選挙は q80 に通るが、300 四半期目（最後の 1 四半期）に政体の巻き戻しで None へ戻る＝主張（ブルジョワの力で通る）は〈通ったか〉で見る（最後の四半期の状態に置かない・旗に固定しない）。
         var reached = Suffrage.None;

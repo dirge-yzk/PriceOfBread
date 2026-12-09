@@ -24,6 +24,7 @@ public class RetiredNameRosterTests
         ("LastBlockadeRisk", new Regex(@"\bLastBlockadeRisk\b", RegexOptions.Compiled), "2026-12-02", "台帳 A015「海上封鎖の危険の値 削除で」"),
         ("EraFactor", new Regex(@"\bEraFactor\b", RegexOptions.Compiled), "不明", "TechLevelRemovalTests 段4（時代係数・旗 EraOff は (843) で焼き込み）に出る名。作者の裁定の日は台帳・記憶に見つからない"),
         ("Megaproject", new Regex(@"\bMegaproject\b", RegexOptions.Compiled), "2026-11-12", "記憶 pob-delete-prestige-megaprojects-2026-11-12"),
+        ("DeletedAc1742", new Regex(@"\b(AntiCorruption|EraMigrationScale|EraNavalFuel|ModernizerAgent|ArmyProfessionalism|BornOfSecession)\b", RegexOptions.Compiled), "2026-12-09", "台帳 A019・A024・作者 12-09〈威信など過去に廃止した値がソースコードに残っていれば、全部消してください〉(1742) c221ac（汚職の根絶の区分・時代の係数の 2 本・近代化の AI・軍の練度・分離の印）"),
         ("DeletedDx1566", new Regex(@"\b(UnionRepression|FloorOf|OpenForces)\b", RegexOptions.Compiled), "2026-12-03", "台帳 A019・A024（世界を変えない物は一回で修正・使わなくなった値は消す）(1566)"),
         ("DeletedMx1664", new Regex(@"\b(PopDebtLossShare|NavalFuelSortieFloor|ClosedWealthMultiple|WarCoercionDrain|LaborUnionToleratedOutputMul|LaborUnionControlledOutputMul|BracketOf|DiscFollowsOwnerAll|DiscoveredFollowsOwner)\b|\b(?:coef|Coef|c)\.UnionBargaining\b|\bdouble UnionBargaining\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058・0 の㊸（休眠と 1.0 の倍率の名を消す・旗 UnionBargaining と DiscoveredFollowsOwner を焼き込む・作者「全て推奨で」で推奨を採った）(1664)"),
         ("DeletedCp1663", new Regex(@"\b(PanicSensitivity|DrawdownPanic|DebtDeflationWeight|BankRunSensitivity|BankRunMax|FiscalDefaultPanic|LolrDrawdownTrigger|ConfidencePivot|LolrStrength)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率は全て消す予定だが、まだ残っている？見つけ次第、消してください」＝束 4 信用の恐慌の倍率 7 本と読み手が無くなった 2 本 (1663)"),
@@ -53,7 +54,6 @@ public class RetiredNameRosterTests
         ("TechLevel", "SimCore", "World.cs", 1),   // (1737) c219tl：2→1＝生産性の括弧の行を消した（欄の宣言が残る）
         ("TechLevel", "App", "ViewModels/GameViewModel.Header.cs", 1),
 
-        ("WorldTechLevel", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),
         ("WorldTechLevel", "SimCore", "MultiNationSim.cs", 2),
         ("WorldTechLevel", "SimCore", "TechEducation.cs", 1),
         ("UnequalTreatyRead", "SimCore", "World.cs", 1),   // (1740) c220tp 欄の宣言（ab の持ち物のファイル＝触らない・5 の束で消す）
@@ -62,7 +62,6 @@ public class RetiredNameRosterTests
 
         ("WorldTechLevel", "SimCore", "World.cs", 1),
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),
-        ("WorldTechLevel", "App", "ViewModels/GameViewModel.Politics.cs", 1),
 
         ("Industrialization", "SimCore", "Diplomacy.cs", 1),
         ("Industrialization", "SimCore", "Discovery.cs", 1),
@@ -120,21 +119,12 @@ public class RetiredNameRosterTests
         ("Satisfaction", "App", "ViewModels/GameViewModel.cs", 1),
         ("Satisfaction", "Display", "PopTables.cs", 4),
 
-        ("EffectiveCorruption", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
-        ("EffectiveCorruption", "SimCore", "World.cs", 1),
-        ("EffectiveCorruption", "App", "ViewModels/GameViewModel.Header.cs", 2),
-        ("EffectiveCorruption", "App", "ViewModels/GameViewModel.Refresh.cs", 1),
 
 
-        ("EraFactor", "SimCore", "Coefficients.cs", 1),
-        ("EraFactor", "SimCore", "Instruments/InstrumentsMigcap.cs", 1),
-        ("EraFactor", "App", "ViewModels/GameViewModel.Politics.cs", 1),
 
         ("Megaproject", "SimCore", "Diplomacy.cs", 2),
         ("Megaproject", "SimCore", "Megaprojects.cs", 4),
-        ("Megaproject", "SimCore", "Model.cs", 1),
         ("Megaproject", "Runner", "PlayHarness.cs", 1),
-        ("Megaproject", "Display", "FiscalCatalog.cs", 1),
     ];
 
     /// <summary>厳しい側（増えても減っても赤）＝SimCore と Runner。緩い側（増えたら赤）＝App と Display。</summary>
