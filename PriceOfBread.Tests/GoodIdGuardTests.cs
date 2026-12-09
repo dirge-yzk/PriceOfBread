@@ -646,19 +646,6 @@ public class GoodIdGuardTests
         ("麻", 5),
     ];
 
-    /// <summary>各国の「象徴的主食」（culturalGoodId・world.json は番号）の、財の名前ごとの国の数。</summary>
-    private static readonly (string Good, int Nations)[] ExpectedCulturalGoodNations =
-    [
-        ("コーヒー", 2),
-        ("チーズ", 1),
-        ("トウモロコシ", 6),
-        ("パン", 24),
-        ("ビール", 7),
-        ("米", 18),
-        ("茶", 1),
-        ("蒸留酒", 2),
-    ];
-
     /// <summary>能動侵略の標的の植民地（賦存のある物だけ・world.json の順）の財の名前の並び。**手で書いた表**（(251) に今の world.json から書き起こし、産地が史実に合うか目で確かめた：
     /// 琉球の砂糖・カリフォルニアの金・ボルネオの石油・マレーの錫とゴム・南アフリカの金と銅）。賦存の無い標的（大盆地・スーダンほか 15）は並べない。</summary>
     private static readonly (string Colony, string Goods)[] ExpectedTargetResources =
@@ -676,7 +663,6 @@ public class GoodIdGuardTests
     {
         var nations = WorldData.Nations();
         var res = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var cul = new SortedDictionary<string, int>(StringComparer.Ordinal);
         void Add(SortedDictionary<string, int> d, int id)
         {
             Assert.True(id >= 0 && id < Catalog.Goods.Length, $"財の番号 {id} が範囲の外");
@@ -686,7 +672,6 @@ public class GoodIdGuardTests
         {
             foreach (var p in c.Provinces) foreach (var g in p.Resources) Add(res, g);
             foreach (var col in c.InitialColonies) foreach (var g in col.Resources) Add(res, g);
-            if (c.CulturalGoodId >= 0) Add(cul, c.CulturalGoodId);
         }
         // ★(251) 反証役 vg#1：能動侵略の標的（world.json の abstractTargets[].colonies[].resources・MultiNationSim が標的の賦存に使う）も財の番号＝植民地ごとに名前の並びで固定する
         var targets = WorldData.Setup().Targets.SelectMany(t => t.Colonies.Where(c => c.Resources.Length > 0)
@@ -696,7 +681,5 @@ public class GoodIdGuardTests
         string Show(SortedDictionary<string, int> d) => string.Join("、", d.Select(kv => $"(\"{kv.Key}\", {kv.Value})"));
         Assert.True(res.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(ExpectedResourceCounts.Select(e => new KeyValuePair<string, int>(e.Good, e.Count)).OrderBy(kv => kv.Key, StringComparer.Ordinal)),
             "賦存の個数（財の名前ごと）が表と違う：" + Show(res));
-        Assert.True(cul.OrderBy(kv => kv.Key, StringComparer.Ordinal).SequenceEqual(ExpectedCulturalGoodNations.Select(e => new KeyValuePair<string, int>(e.Good, e.Nations)).OrderBy(kv => kv.Key, StringComparer.Ordinal)),
-            "象徴的主食の国の数（財の名前ごと）が表と違う：" + Show(cul));
     }
 }

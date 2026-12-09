@@ -802,7 +802,7 @@ public sealed class Simulation
             Terrain = Places.TerrainOf(city),   // 係数全1.0の間は恒等〔履歴 Simulation.cs#80〕
             CapitalEnabled = true,
             Industrialization = cfg.Industrialization * (p.IndShare >= 0 ? p.IndShare : share),   // ★IndShare（一次データ）があれば産業地理で按分・無ければ従来の人口比
-            CulturalGoodId = cfg.CulturalGoodId,   // CulturalGoodId〔履歴 Simulation.cs#81〕
+            // 〔履歴 Simulation.cs#81〕（象徴的主食の欄は廃止）
             InvestorPopIndex = 3, MeritFromIndex = 2, MeritToIndex = 4,
             ClergyPopIndex = 6, TeacherPopIndex = 7, BureaucratPopIndex = 8, DoctorPopIndex = 9, SoldierPopIndex = 5, MerchantPopIndex = 10, ArtisanPopIndex = 11, ServantPopIndex = 12,
             CriminalPopIndex = AddCriminalPop(pops, coef, worker.Literacy), ResearcherPopIndex = resFrac > 0 ? 13 : -1,   // ★段②：研究者は休眠時 -1＝Meritocracy の昇格先に数えない（POP自体も並んでいない）
@@ -1334,7 +1334,6 @@ public sealed class Simulation
             Religion = Places.ReligionOf(col.Name) ?? "",
             ArableLand = Math.Max(1.0, peasantSize) * LandHeadroom,   // 本土州と同じ規則（耕地賦存＝初期農民×余裕）
             CapitalEnabled = true, Industrialization = 0.0,
-            CulturalGoodId = w.Region.CulturalGoodId,
             InvestorPopIndex = 3, MeritFromIndex = 2, MeritToIndex = 4,
             ClergyPopIndex = 5, TeacherPopIndex = 6, BureaucratPopIndex = 7, DoctorPopIndex = 8, MerchantPopIndex = 9, ArtisanPopIndex = 10, ServantPopIndex = 11, SoldierPopIndex = 12, CriminalPopIndex = AddCriminalPop(pops, coef, peasant.Literacy),
             EducationProducerIndex = eduIdx,

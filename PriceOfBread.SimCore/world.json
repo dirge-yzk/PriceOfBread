@@ -278,8 +278,7 @@
    ],
    "latitude": 35.7,
    "longitude": 139.7,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "イギリス",
@@ -559,8 +558,7 @@
    ],
    "latitude": 51.5,
    "longitude": -0.1,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 66
+   "farmLordShare": 0.5
   },
   {
    "name": "アメリカ",
@@ -650,8 +648,7 @@
    ],
    "latitude": 40.7,
    "longitude": -74,
-   "farmLordShare": 0,
-   "culturalGoodId": 94
+   "farmLordShare": 0
   },
   {
    "name": "ロシア",
@@ -958,8 +955,7 @@
    ],
    "latitude": 59.9,
    "longitude": 30.3,
-   "farmLordShare": 1,
-   "culturalGoodId": 94
+   "farmLordShare": 1
   },
   {
    "name": "プロイセン",
@@ -1049,8 +1045,7 @@
    ],
    "latitude": 52.5,
    "longitude": 13.4,
-   "farmLordShare": 0.8,
-   "culturalGoodId": 58
+   "farmLordShare": 0.8
   },
   {
    "name": "オスマン",
@@ -1258,8 +1253,7 @@
    ],
    "latitude": 41,
    "longitude": 29,
-   "farmLordShare": 0.8,
-   "culturalGoodId": 67
+   "farmLordShare": 0.8
   },
   {
    "name": "オーストリア",
@@ -1432,8 +1426,7 @@
    ],
    "latitude": 48.2,
    "longitude": 16.4,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 58
+   "farmLordShare": 0.5
   },
   {
    "name": "ネーデルラント",
@@ -1542,8 +1535,7 @@
    ],
    "latitude": 52.4,
    "longitude": 4.9,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 97
+   "farmLordShare": 0.5
   },
   {
    "name": "スペイン",
@@ -2210,8 +2202,7 @@
    ],
    "latitude": 39.9,
    "longitude": 116.4,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "朝鮮",
@@ -2284,8 +2275,7 @@
    ],
    "latitude": 37.5,
    "longitude": 127.0,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "マラータ同盟",
@@ -2381,8 +2371,7 @@
    ],
    "latitude": 18.52,
    "longitude": 73.86,
-   "farmLordShare": 0.4,
-   "culturalGoodId": 93
+   "farmLordShare": 0.4
   },
   {
    "name": "マイソール",
@@ -2436,8 +2425,7 @@
    ],
    "latitude": 12.42,
    "longitude": 76.69,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "ハイデラバード",
@@ -2489,8 +2477,7 @@
    ],
    "latitude": 17.4,
    "longitude": 78.5,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "シク連邦",
@@ -2525,8 +2512,7 @@
    ],
    "latitude": 31.5,
    "longitude": 74.3,
-   "farmLordShare": 0.4,
-   "culturalGoodId": 93
+   "farmLordShare": 0.4
   },
   {
    "name": "ビルマ",
@@ -2571,8 +2557,7 @@
    ],
    "latitude": 21.9,
    "longitude": 96.0,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "ネパール",
@@ -2603,8 +2588,7 @@
    ],
    "latitude": 27.7,
    "longitude": 85.3,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "シャム",
@@ -2638,8 +2622,7 @@
    ],
    "latitude": 13.75,
    "longitude": 100.5,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "西山朝",
@@ -2683,8 +2666,7 @@
    ],
    "latitude": 16.47,
    "longitude": 107.58,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "カンボジア",
@@ -2715,8 +2697,7 @@
    ],
    "latitude": 11.55,
    "longitude": 104.9,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "ラオス",
@@ -2747,8 +2728,7 @@
    ],
    "latitude": 17.97,
    "longitude": 102.6,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "ペルシャ",
@@ -3243,8 +3223,7 @@
    ],
    "latitude": 12.6,
    "longitude": 37.5,
-   "farmLordShare": 0.4,
-   "culturalGoodId": 67
+   "farmLordShare": 0.4
   },
   {
    "name": "マダガスカル",
@@ -3283,8 +3262,7 @@
    ],
    "latitude": -18.9,
    "longitude": 47.5,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "スウェーデン",
@@ -3701,8 +3679,7 @@
    ],
    "latitude": 50.9,
    "longitude": 6.96,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 58
+   "farmLordShare": 0.5
   },
   {
    "name": "両シチリア",
@@ -3954,8 +3931,7 @@
    ],
    "latitude": 48.14,
    "longitude": 11.58,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 58
+   "farmLordShare": 0.5
   },
   {
    "name": "ザクセン",
@@ -3991,8 +3967,7 @@
    ],
    "latitude": 51.34,
    "longitude": 12.37,
-   "farmLordShare": 0.6,
-   "culturalGoodId": 58
+   "farmLordShare": 0.6
   },
   {
    "name": "ハノーファー",
@@ -4034,8 +4009,7 @@
    ],
    "latitude": 52.37,
    "longitude": 9.73,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 58
+   "farmLordShare": 0.5
   },
   {
    "name": "ヴュルテンベルク",
@@ -4068,8 +4042,7 @@
    ],
    "latitude": 48.78,
    "longitude": 9.18,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 58
+   "farmLordShare": 0.5
   },
   {
    "name": "阮氏",
@@ -4100,8 +4073,7 @@
    ],
    "latitude": 10.78,
    "longitude": 106.7,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 93
+   "farmLordShare": 0.3
   },
   {
    "name": "ラヘジ",
@@ -4167,8 +4139,7 @@
    ],
    "latitude": 28.6,
    "longitude": 77.2,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   },
   {
    "name": "アワド",
@@ -4202,8 +4173,7 @@
    ],
    "latitude": 26.85,
    "longitude": 80.95,
-   "farmLordShare": 0.6,
-   "culturalGoodId": 93
+   "farmLordShare": 0.6
   },
   {
    "name": "ダホメ王国",
@@ -4246,8 +4216,7 @@
    ],
    "latitude": 7.19,
    "longitude": 1.99,
-   "farmLordShare": 0.7,
-   "culturalGoodId": 106
+   "farmLordShare": 0.7
   },
   {
    "name": "アシャンティ王国",
@@ -4290,8 +4259,7 @@
    ],
    "latitude": 6.69,
    "longitude": -1.62,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 106
+   "farmLordShare": 0.3
   },
   {
    "name": "ソコト",
@@ -4347,8 +4315,7 @@
    ],
    "latitude": 13.06,
    "longitude": 5.24,
-   "farmLordShare": 0.7,
-   "culturalGoodId": 106
+   "farmLordShare": 0.7
   },
   {
    "name": "コンゴ王国",
@@ -4393,8 +4360,7 @@
    ],
    "latitude": -6.27,
    "longitude": 14.24,
-   "farmLordShare": 0.3,
-   "culturalGoodId": 106
+   "farmLordShare": 0.3
   },
   {
    "name": "アルジェ摂政国",
@@ -4498,8 +4464,7 @@
    ],
    "latitude": 8.13,
    "longitude": 4.24,
-   "farmLordShare": 0.4,
-   "culturalGoodId": 106
+   "farmLordShare": 0.4
   },
   {
    "name": "ボルヌ帝国",
@@ -4534,8 +4499,7 @@
    ],
    "latitude": 12.9,
    "longitude": 13.4,
-   "farmLordShare": 0.7,
-   "culturalGoodId": 106
+   "farmLordShare": 0.7
   },
   {
    "name": "ハワイ王国",
@@ -4569,8 +4533,7 @@
    ],
    "latitude": 21.31,
    "longitude": -157.86,
-   "farmLordShare": 0.5,
-   "culturalGoodId": 93
+   "farmLordShare": 0.5
   }
  ],
  "abstractTargets": [

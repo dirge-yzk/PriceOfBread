@@ -76,10 +76,9 @@ public class InitialDefaultsTests
     {
         // ★(248) 名前を中身に合わせた（旧「既定を動かしてはならない欄_建国が既定を読む」＝反証役 vd1#5）。動かした既定の値を固定する（動かすなら world.json のキーと一緒に）。
         // 分離独立の建国（MultiNationSim）は NationConfig を手で組み、PrebuiltRegions を渡す＝BuildNation を通らず、Simulation が cfg から読むのは座標だけ（(375) 旧 BroadMoneyToIncome は置き直しの機構と一緒に削除した）。
-        // 建国が明示しない欄のうち既定を動かした4欄（FarmLordShare・CulturalGoodId は BuildProvince だけが読む＝建国は読まない）
+        // 建国が明示しない欄のうち既定を動かした4欄（FarmLordShare は BuildProvince だけが読む＝建国は読まない）
         var d = new NationConfig();
         Assert.Equal(0.6, d.FarmLordShare);
-        Assert.Equal(Catalog.BreadId, d.CulturalGoodId);
         Assert.Equal(ReformLevel.Full, d.InitialCornLaws);
         Assert.Equal(ReformLevel.Full, d.InitialSerfEmancipation);   // ★(487) 既定を なし→全面 へ（61国のうち38国が全面・世界データは なし／限定 だけを明示する）
         Assert.Equal(0.4, d.InitialTariff);

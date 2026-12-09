@@ -103,7 +103,7 @@ public partial class GameViewModel
             string score = pow.Nation != null ? scoreByPower[pow.Id].ToString("F1") : "—";
             string polity = PolityRegimeJa(derived);
             // 低い＝多民族/多宗派（移民を引く・分離圧力）。宗教統一は民族統一と対称の派生スカラー＝州宗教の最大シェア（#62で露出）
-            string unity = pow.Nation is { EthnicEnabled: true } nn ? $"民族統一 {Fmt.Share(nn.EthnicUnity)}　宗教統一 {Fmt.Share(nn.ReligiousUnity)}" : "";
+            string unity = pow.Nation is { EthnicEnabled: true } nn ? $"民族統一 {Fmt.Share(nn.EthnicUnity)}" : "";
             // 緊張：自国は「—」、それ以外は開戦までの近さ（100%＝宣戦の閾値・TensionPct）。交戦は関係の列で示す。
             double tensionShare = isMe ? double.NaN : TensionPct(_sim.Diplomacy.Tension(me, pow));
             // 関係（優先順）：戦争中＞属国/宗主（自国）＞他国の属国＞同盟＞領土なし（帰属の明記・2026-07-19）

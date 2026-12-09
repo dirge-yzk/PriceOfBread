@@ -724,7 +724,6 @@ public sealed class Region
     public double MineralDepositInitial = -1.0;
     public double MineralDeposit = -1.0;
     public double MineralGradeFactor = 1.0;
-    public int CulturalGoodId = -1;
     public bool[]? Discovered;
     public double MilitaryScalePeace;
     public double MilitaryWarMultLast;
