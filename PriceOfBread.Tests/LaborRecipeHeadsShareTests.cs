@@ -4,10 +4,10 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>(1758) c225pw 労働力の生産者（人力と並存レシピの畜力・蒸気機関・電動・水車）の頭数の二重計上を閉じた線の門（単体の機構の試験・盤面は試験の中で置く）。
-/// 事前登録 measurements/m1758_20261210_prereg_pw.txt（追記 1）。旗 LaborRecipeHeadsShare：同じ POP の頭数を 1÷max(1, 採算の乗数の和) で配る＝使う頭数は人数を超えない。
+/// 事前登録 measurements/m1758_20261210_prereg_pw.txt（追記 1・2）。旗 LaborRecipeHeadsShare：同じ POP の頭数を 1÷max(1, Σ 採算の乗数×前の月の投入の充足) で配る＝使う頭数は人数を超えない。
 /// 並存レシピの自己費用は播種で頭数あたりに直してある（Simulation.ApplyRecipeCostFollowsProductivity）＝この線は自己費用を二度割らない（T4）。
 /// 突然変異（measurements/m1758_20261210_mut_pw.txt）：μ0 旗の既定 0→T1・μ1 自己費用に比をもう一度掛ける→T4・μ2 max(1,·) を外す→T2・
-/// μ3 採算の和に労働力でない生産者も足す→T1・μ4 頭数の配りを 1.0→T1・μ5 配りを工場の割り当てにも掛ける→T3。</summary>
+/// μ3 採算の和に労働力でない生産者も足す→T1・μ4 頭数の配りを 1.0→T1・μ5 配りを工場の割り当てにも掛ける→T3・（追記 2）μ6 乗数の和でなく乗数が正の生産者の数で割る→T6・μ7 投入の充足を外す→T6。</summary>
 public class LaborRecipeHeadsShareTests
 {
     private static Simulation Board(int seed)
@@ -20,9 +20,11 @@ public class LaborRecipeHeadsShareTests
         return sim;
     }
 
-    private static void Month(Simulation sim, double laborPrice, double inputPrice)
+    private static void Month(Simulation sim, double laborPrice, double inputPrice, double recipeFill = 1.0)
     {
         var w = sim.World; var r = w.Region;
+        // 追記 2：配りは前の月の投入の充足を読む＝盤面で置く（人力は投入が無い＝1）。この環より前に充足を書く所は無い
+        foreach (var p in r.Producers) if (p.GoodId == Catalog.LaborId) p.LastInputFill = p.RecipeName.Length == 0 ? 1.0 : recipeFill;
         foreach (var g in new[] { Catalog.CoalId, Catalog.ElectricityId, Catalog.SteamEngineId, Catalog.HorseId }) r.Markets[g].Price = inputPrice;
         r.Markets[Catalog.LaborId].Price = laborPrice;
         w.CostPriceLevel = 1.0;
@@ -31,9 +33,9 @@ public class LaborRecipeHeadsShareTests
 
     private static Producer Recipe(Region r, string name) => r.Producers.First(p => p.GoodId == Catalog.LaborId && p.RecipeName == name);
 
-    private static (List<Producer> labor, Region r) LaborAfterMonth(Simulation sim, double laborPrice, double inputPrice)
+    private static (List<Producer> labor, Region r) LaborAfterMonth(Simulation sim, double laborPrice, double inputPrice, double recipeFill = 1.0)
     {
-        Month(sim, laborPrice, inputPrice);
+        Month(sim, laborPrice, inputPrice, recipeFill);
         var r = sim.World.Region;
         return (r.Producers.Where(p => p.GoodId == Catalog.LaborId && !p.Bankrupt && Discovery.Gate(r, p) > 0).ToList(), r);
     }
@@ -137,5 +139,37 @@ public class LaborRecipeHeadsShareTests
             }
         }
         Assert.True(seen >= 2 * n0, "対照：数えた国×四半期が少ない");
+    }
+
+    [Fact]
+    public void T6_内側_乗数がばらつく盤面で配りは乗数と充足の和の逆数_手の算術()
+    {
+        // 追記 2（腕の前の反証役の中 1・中 3）：1＜Σ＜レシピの数の内側。投入の財 1e4＝畜力・蒸気機関・電動は赤字（乗数 0）。
+        // 手の算術（Simulation.AddServiceProducers の数と Coefficients.SupplySlope）：水車の自己費用 w＝0.40÷1.1・値段 P＝w×(1＋傾き÷2)＝水車の乗数 0.5・
+        // 人力の乗数＝P÷(0.35×(1＋傾き))（崖を外した道）。水車の前の月の充足 0.6＝Σ＝人力＋0.5×0.6・配り＝1÷Σ。
+        var sim = Board(64);
+        double slope = sim.World.Coef.SupplySlope;
+        double w = 0.40 / 1.1, price = w * (1.0 + 0.5 * slope);
+        double pfWater = (price - w) / (w * slope), pfHuman = price / (0.35 * (1.0 + slope));
+        Assert.True(Math.Abs(pfWater - 0.5) < 1e-12 && pfHuman > 0 && pfHuman < 1, $"盤面の前提：水車 {pfWater}・人力 {pfHuman}");
+        double sum = pfHuman + pfWater * 0.6, share = 1.0 / sum;
+        Assert.True(sum > 1.0 && sum < 2.0, $"盤面の前提：内側 Σ {sum}");
+        var (labor, r) = LaborAfterMonth(sim, price, 1e4, recipeFill: 0.6);
+        Assert.True(labor.Count >= 3, $"対照：門の開いた労働力の生産者が少ない {labor.Count}");
+        int seen = 0;
+        foreach (var g in labor.GroupBy(p => p.LaborPopIndex))
+        {
+            double size = r.Pops[g.Key].Size;
+            Assert.True(size > 0, "盤面の前提：担い手の人数が正");
+            foreach (var p in g)
+            {
+                Assert.True(Math.Abs(p.HeadsLastMonth - size * share) <= 1e-9 * size, $"[{p.RecipeName}]：頭数 {p.HeadsLastMonth}・手の算術 {size * share}（Σ {sum}）");
+                seen++;
+            }
+            // 使った頭数（人力の乗数×頭数＋水車の乗数×充足×頭数）＝人数（湧かず消えない）
+            double used = g.Where(p => p.RecipeName.Length == 0).Sum(p => p.HeadsLastMonth) * pfHuman + g.Where(p => p.RecipeName == "水車").Sum(p => p.HeadsLastMonth) * pfWater * 0.6;
+            Assert.True(Math.Abs(used - size) <= 1e-9 * size, $"POP {g.Key}：使った頭数 {used}・人数 {size}");
+        }
+        Assert.True(seen >= 3, "対照：数えた生産者が少ない");
     }
 }

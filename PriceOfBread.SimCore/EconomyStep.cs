@@ -875,9 +875,9 @@ public static class EconomyStep
             var s = region.Producers[pi];
             if (s.Bankrupt) { s.Output = 0; s.HeadsLastMonth = 0; s.T1OutPrev = 0; s.T1Base = 0; s.T1Mc = 0; continue; }   // 倒産工場は操業停止（産出0。Scale0で労働も配分されない）。★(519→524) 頭数の控えも 0・(1159) 倒産の写しは 0
             int lp = s.LaborPopIndex;
-            // 労働力・高度労働力の生産者＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
+            // 高度労働力の生産者（と旗 LaborRecipeHeadsShare 0 の時の労働力の生産者）＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
             // 実際の雇用（賃金支払い）は役務の購入＝投入充足が律速する。
-            // (1758) c225pw 旗 LaborRecipeHeadsShare：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
+            // (1758) c225pw 旗 LaborRecipeHeadsShare：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数×投入の充足) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
             if (headsOn && s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep); headsLp = lp; }
             double fraction = Catalog.IsLaborGood(s.GoodId) ? (headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)
                 : laborTotalW[lp] > Eps
@@ -2587,9 +2587,10 @@ public static class EconomyStep
         return own / gm;
     }
 
-    /// <summary>(1758) c225pw 担い手の POP <paramref name="lp"/> の労働力の生産者（人力と並存レシピの畜力・蒸気機関・電動・水車）の頭数の配り＝1÷max(1, Σ 採算の乗数)。
+    /// <summary>(1758) c225pw 担い手の POP <paramref name="lp"/> の労働力の生産者（人力と並存レシピの畜力・蒸気機関・電動・水車）の頭数の配り＝1÷max(1, Σ 採算の乗数×投入の充足)。
     /// 並存レシピの自己費用は播種で頭数あたりに直してある（Simulation.ApplyRecipeCostFollowsProductivity＝★(331)）ので、ここでは頭数の二重計上だけを閉じる。Σ は眠り（1）・倒産・発見の門 0 を除く労働力の生産者の
-    /// ProfitFactor（値段と mc＝MineralSelfCost＋InputCostPerUnit の純関数）の和。使う頭数＝Σ Size×これ×pf ≦ Size（頭数は湧かない）。Σ≦1 なら 1.0（旧のまま）。</summary>
+    /// ProfitFactor（値段と mc＝MineralSelfCost＋InputCostPerUnit の純関数）×前の月の投入の充足 LastInputFill（SupplyTargetAt の目標と同じ形＝投入が足りないレシピの分は頭数を取らない）の和。
+    /// 使う頭数＝Σ Size×これ×pf×fill ≦ Size（頭数は湧かない）・Σ＞1 なら＝Size（頭数は消えない）。Σ≦1 なら 1.0（旧のまま）。</summary>
     internal static double LaborHeadsShare(Region region, Coefficients coef, World? world, int lp, double[] gateOf, byte[] dormant)
     {
         double sum = 0.0;
@@ -2601,7 +2602,7 @@ public static class EconomyStep
             if (j < dormant.Length && dormant[j] == 1) continue;
             if (j < gateOf.Length && !(gateOf[j] > 0)) continue;
             double pf = ProfitFactor(p, price, MineralSelfCost(p, region, coef, world) + InputCostPerUnit(p, region, region, coef), coef);
-            if (pf > 0) sum += pf;
+            if (pf > 0) sum += pf * p.LastInputFill;   // 追記 2（腕の前の反証役の中 1）：投入の充足で数える
         }
         return sum > 1.0 ? 1.0 / sum : 1.0;
     }
