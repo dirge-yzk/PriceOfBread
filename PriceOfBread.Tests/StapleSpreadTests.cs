@@ -205,6 +205,21 @@ public class StapleSpreadTests
         Rel(0.4 * t.Rc0, t.Got2[3], 1e-6, "中の財（ジャガイモ）は残りの在庫まで売れる");
     }
 
+    /// <summary>T4b（門・(b) の段差なし＝追記 2）：T4 と同じ盤面で、判定する POP の予算を 1 人あたり 1e-9（家計の借りも 0＝2 回目にごく少しだけ買える層）にする。
+    /// 配りの分母はその層の買える分 min(R, 予算÷最初の財の買い値) だけ＝2 回目に売れた量の和＝min(残りの在庫の和, rc0)（1e-6）。
+    /// 予算が正なら残りの必要の全量を分母に入れる形（前半の形）は、縛られた層の残りの必要（較正の月の不足＞1e-3×rc0）で配りが薄まり売れ残る＝赤。</summary>
+    [Fact]
+    public void T4b_予算がごく小さい層が混ざる州でも2回目に売れた量の和は残りの在庫の和と残りの必要の小さい方()
+    {
+        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
+        var t = Spread3(1, 0.2, 0.4, 0.3, 1e-9, noDebt);
+        Assert.True(t.Unmet1 > 1e-3 * t.Rc0, $"対照：較正の月に縛られた層の不足が立たない {t.Unmet1}");
+        double[] f = [0, 0, 0.2, 0.4, 0.3];
+        for (int k = 2; k < 5; k++) Rel(f[k] * t.Rc0, t.Rest2[k], 1e-6, $"対照 2 回目の初めの残りの在庫（置いた {f[k]}×rc0・財 {k}）");
+        double expect = Math.Min(t.Rest2.Sum(), t.Rc0);
+        Rel(expect, t.Got2.Sum(), 1e-6, "2 回目に売れた量の和＝min(残りの在庫の和, 残りの必要の和)");
+    }
+
     // ---------------------------------------------------------------- T5
     /// <summary>T5（門・端）：主食 5 財の在庫 0・値 0・全ての POP の予算 0 の月と、同じ盤面で判定しない POP だけ予算 1e12 の月。旗 1 で、市場の値・在庫・LastDemand・LastShortage と
     /// POP の FoodMet・FoodFill・残りの予算・満足度に非有限が 0。</summary>
@@ -230,13 +245,13 @@ public class StapleSpreadTests
     {
         AssertIdentity("仏", 0.1, 0.3, 0.2, Spread3(1, 0.1, 0.3, 0.2, 1e12, null, NationConfig.France(), new NullAgent()));
         AssertIdentity("日", 0.1, 0.3, 0.2, Spread3(1, 0.1, 0.3, 0.2, 1e12, null, NationConfig.Japan(), new UtilityAgent()));
-        foreach (var (name, cfg) in new[] { ("仏", NationConfig.France()), ("日", NationConfig.Japan()) })
+        foreach (var (name, cfg, agent) in new (string, NationConfig, Func<INationAgent>)[] { ("仏", NationConfig.France(), () => new NullAgent()), ("日", NationConfig.Japan(), () => new UtilityAgent()) })
         {
             bool saved = Instruments.On;
             Instruments.On = true;
             try
             {
-                var sim = new Simulation(cfg.ToScenario(41), new NullAgent());
+                var sim = new Simulation(cfg.ToScenario(41), agent());
                 var w = sim.World;
                 w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1; w.Coef.StapleTwoTierSpread = 1;
                 foreach (int g in Staples) { w.Region.Markets[g].Stock = 0; w.Region.Markets[g].PrevStock = 0; }
