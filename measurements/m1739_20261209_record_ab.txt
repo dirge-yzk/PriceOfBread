@@ -1,0 +1,19 @@
+(1739) 線 c220ab 記録  書き手 Sonnet 5.5  木 90908c797（フルスイートを回した木＝この後 SimCore の差 0）
+作ったフォルダ：D:/PoB_work/wt_c220ab・D:/PoB_work/c220ab_work・D:/PoB_work/c220ab_art・D:/PoB_work/c220ab_suite（片付け済み）・D:/PoB_work/heavy_c220ab.run（片付け済み）
+消した物：World.ReligiousUnity・Region.CulturalGoodId・NationConfig.CulturalGoodId・Simulation の 2 つのコピー行・world.json の culturalGoodId 37 行・Ideology.cs の常に偽の比べ 1 行・App の宗教統一の文字列（Diplomacy.cs:106 の 1 行）。〔履歴 Simulation.cs#81〕と〔履歴 World.cs#117〕の印は注の行として残した。
+外した物（事前登録 [2] のとおり）：EffectiveCorruption・BornOfSecession（計器の列を読む過去の読み手があり、列を消せない）・EffWageMax の引数（持ち主の外の試験が呼ぶ）・Credit.cs/Fiscal.cs（死んだ物と言えない）。
+計器の列：足した 0・消した 0（段 1）。
+試験の書き換え（★(743) ①）：GoodIdGuardTests.cs 表 ExpectedCulturalGoodNations と cul の集計 3 か所（17 行）・InitialDefaultsTests.cs:81〜82 の 1 行と注の 1 語。
+足した試験：RetiredNameRosterTests.cs の名簿 DeletedAb1739（許可 0 行）・Fact 世界データに廃止した欄の鍵が残っていない。
+直した不具合：RetiredNameRosterTests.cs の DeletedDk1719（他の線の行）の正規表現の \b が制御文字 0x08 で、名簿の番人が働いていなかった（突然変異 M1・M2 が最初は緑で気づいた）。直した後も許可表は合う（LandRejectKm の読み手 0）。
+突然変異（名指しの --filter RetiredNameRosterTests・4 本中）
+  M1 World.cs に ReligiousUnity を戻す：赤（廃止した名を読む行の数は名簿の許可表のとおり）。
+  M2 NationConfig.cs に CulturalGoodId を戻す：赤（同上）。
+  M3 world.json に culturalGoodId を 1 行戻す：赤（世界データに廃止した欄の鍵が残っていない）。読み込みは未知の鍵で落ちない作りなので、この Fact が唯一の見張り。
+フルスイート（split_suite.sh・SKIPINS=1・5 本同時）：Category!=FullLength 3537＋Tests.Ui 262＝3799＝--list-tests と一致・欠け 0。H1 38・H2 94（スキップ 1）・I1 353・I2 459・R 2591（スキップ 1）・Tests.Ui 262 全て緑。FullLength 7 緑。savetest OK・leakhunt 完走。trx_sum rc=0。
+テストの数の差：3798→3799（+1）。FullLength 7 のまま。
+行の差（ba3d5e2cd→90908c797・docs と measurements を除く）：10 ファイル 52 増・102 減。機能の台帳の錨の取り直し 138 行（ledger_gate.py 門 1〜9・1b・1c が通る）。
+腕 Z への宣言：段 1・追加の宣言なし・--tests-delta は +1。自前の ident は回していない。
+画面の枝 ui-rebuild（ee251ea16）にも GameViewModel.Diplomacy.cs:106 の同じ行がある（ReligiousUnity を読む）＝合流で衝突しうる。解き方：宗教統一の部分を落とす。
+待った時間：ビルド約 30 秒・フルスイート約 25 分。覗き 0・前面の待ち 8 回・hook に止められた回数 0。
+生：D:/PoB_work/c220ab_work の ledger_gate の出力（lg/）は片付けで消す（台帳は本体にコミット済み）。
