@@ -26,13 +26,6 @@ public static class PoliticalQuantities
         _ => 0.0,
     };
 
-    public static double ServiceLength(ConscriptionLaw law) => law switch
-    {
-        ConscriptionLaw.Universal => 0.4,
-        ConscriptionLaw.Selective => 0.6,
-        _ => 1.0,
-    };
-
     public static double AvgLiteracy(World w, bool coreOnly = false)
     {
         double lit = 0, size = 0;
@@ -42,13 +35,6 @@ public static class PoliticalQuantities
             foreach (var p in r.Pops) { lit += p.Literacy * p.Size; size += p.Size; }
         }
         return size > 1e-9 ? lit / size : 0;
-    }
-
-    public static double ArmyProfessionalism(World w)
-    {
-        double lit = Clamp01(AvgLiteracy(w));
-        double org = 0.5 * BureaucracyDepth(w.Bureaucracy) + 0.5 * (w.Railways ? 1.0 : 0.0);
-        return lit * org * ServiceLength(w.ConscriptionLaw);
     }
 
     public static double MilitaryPoliticalRatio(World w) => MilitaryPush(w) * (1.0 - CivilianValve(w));
