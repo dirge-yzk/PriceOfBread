@@ -114,7 +114,7 @@ public static partial class Instruments
                         if (g < 0 || g >= r.Markets.Length || !(o > 0)) continue;
                         var (self, grade, inputs) = BsCostParts(p, r, c, w);
                         np++; outV += o * r.Markets[g].Price * fx; selfS += o * self * fx; gradeS += o * grade * fx; inS += o * inputs * fx;
-                        engS += o * (EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c)) * fx;
+                        engS += o * (EconomyStep.MineralSelfCost(p, r, c, w) + EconomyStep.InputCostPerUnit(p, r, r, c)) * fx;   // (1758) 列の宣言：旗 LaborRecipeCostPerHead 1 で労働力の並存レシピの自己費用は P0÷Pr 倍
                     }
                     if (Catalog.LaborId < r.Markets.Length) { lp += r.Markets[Catalog.LaborId].Price * fx; ld += r.Markets[Catalog.LaborId].LastDemand; lpn++; }
                 }

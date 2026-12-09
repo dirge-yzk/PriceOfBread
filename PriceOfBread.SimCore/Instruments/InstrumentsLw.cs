@@ -117,7 +117,7 @@ public static partial class Instruments
             if (s.GoodId != goodId || !EconomyStep.IsHumanLaborSupply(s) || s.Bankrupt) continue;
             if (lp < 0) lp = s.LaborPopIndex;
             if (!(s.Capacity > 0)) continue;
-            double mc = EconomyStep.MineralSelfCost(s, r, c, w) + EconomyStep.InputCostPerUnit(s, r, r, c);
+            double mc = EconomyStep.MineralSelfCost(s, r, c, w) + EconomyStep.InputCostPerUnit(s, r, r, c);   // (1758) 列の宣言：旗 LaborRecipeCostPerHead 1 で労働力の並存レシピの自己費用は P0÷Pr 倍
             cap += s.Capacity; a.CapW += s.Capacity;
             if (mc > 0) a.PxMcW += s.Capacity * price / mc;
             if (r.PriceLevel > 0) a.RealW += s.Capacity * price / r.PriceLevel;

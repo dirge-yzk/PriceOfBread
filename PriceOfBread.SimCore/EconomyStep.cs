@@ -868,6 +868,7 @@ public static class EconomyStep
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
+        bool headsOn = coef.LaborRecipeCostPerHead > 0; int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
         for (int pi = 0; pi < np; pi++)
         {
             if (sleep[pi] == 1) { var sz = region.Producers[pi]; sz.T1OutPrev = 0; sz.T1Base = 0; sz.T1Mc = 0; continue; }   // continue〔履歴 EconomyStep.cs#116〕・(1159) 眠りの写しは 0
@@ -876,7 +877,9 @@ public static class EconomyStep
             int lp = s.LaborPopIndex;
             // 労働力・高度労働力の生産者＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
             // 実際の雇用（賃金支払い）は役務の購入＝投入充足が律速する。
-            double fraction = Catalog.IsLaborGood(s.GoodId) ? 1.0
+            // (1758) c225pw 旗 LaborRecipeCostPerHead：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
+            if (headsOn && s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep); headsLp = lp; }
+            double fraction = Catalog.IsLaborGood(s.GoodId) ? (headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)
                 : laborTotalW[lp] > Eps
                     ? prodW[pi] / laborTotalW[lp]   // laborTotalW〔履歴 EconomyStep.cs#117〕
                     : laborCount[lp] > 0 ? 1.0 / laborCount[lp] : 1.0;
@@ -2578,10 +2581,46 @@ public static class EconomyStep
     internal static double MineralSelfCost(Producer s, Region region, Coefficients coef, World? world)
     {
         double own = s.MarginalCost * (world?.CostPriceLevel ?? 1.0);   // ①参照価格の単位→名目（自己費用の物価水準・(1668) 州の乗数を消した）
+        if (coef.LaborRecipeCostPerHead > 0 && IsCoexistLaborRecipe(s)) own *= CoexistProductivityRatio(s, region);   // (1758) c225pw 自己費用は担い手 1 人の分＝産出 1 単位あたりは P0÷Pr 倍
         if (!(coef.MineralCostFollowsGrade > 0) || !s.IsRgo || !Catalog.IsMineral(s.GoodId)) return own;
         double gm = region.MineralGradeFactor;
         if (!(gm > Eps)) return own;   // 否定形＝NaN/非正の倍率は割らない側へ倒す（Clamp は NaN を消さない）
         return own / gm;
+    }
+
+    /// <summary>(1758) c225pw 労働力の並存レシピ（畜力・蒸気機関・電動・水車＝レシピの名が空でない労働力の生産者）。人力の見分け（IsHumanLaborSupply）と同じく名が空かどうかだけを読む。</summary>
+    internal static bool IsCoexistLaborRecipe(Producer s) => s.GoodId == Catalog.LaborId && s.RecipeName.Length > 0;
+
+    /// <summary>(1758) c225pw 既定のレシピの生産性÷このレシピの生産性（P0÷Pr）。P0＝同じ州・同じ財・同じ担い手の POP の名の空の生産者の Productivity（盤面の欄）。
+    /// 既定のレシピが無い・Pr が正でない・比が有限でないなら 1（旧の値）。</summary>
+    internal static double CoexistProductivityRatio(Producer s, Region region)
+    {
+        if (!(s.Productivity > 0)) return 1.0;
+        foreach (var d in region.Producers)
+        {
+            if (d.GoodId != s.GoodId || d.LaborPopIndex != s.LaborPopIndex || d.RecipeName.Length != 0) continue;
+            double ratio = d.Productivity / s.Productivity;
+            return double.IsFinite(ratio) && ratio > 0 ? ratio : 1.0;
+        }
+        return 1.0;
+    }
+
+    /// <summary>(1758) c225pw 担い手の POP <paramref name="lp"/> の労働力の生産者の頭数の配り＝1÷max(1, Σ 採算の乗数)。Σ は眠り（1）・倒産・発見の門 0 を除く労働力の生産者の
+    /// ProfitFactor（値段と mc＝MineralSelfCost＋InputCostPerUnit の純関数）の和。使う頭数＝Σ Size×これ×pf ≦ Size（頭数は湧かない）。Σ≦1 なら 1.0（旧のまま）。</summary>
+    internal static double LaborHeadsShare(Region region, Coefficients coef, World? world, int lp, double[] gateOf, byte[] dormant)
+    {
+        double sum = 0.0;
+        double price = region.Markets[Catalog.LaborId].Price;
+        for (int j = 0; j < region.Producers.Count; j++)
+        {
+            var p = region.Producers[j];
+            if (p.GoodId != Catalog.LaborId || p.LaborPopIndex != lp || p.Bankrupt) continue;
+            if (j < dormant.Length && dormant[j] == 1) continue;
+            if (j < gateOf.Length && !(gateOf[j] > 0)) continue;
+            double pf = ProfitFactor(p, price, MineralSelfCost(p, region, coef, world) + InputCostPerUnit(p, region, region, coef), coef);
+            if (pf > 0) sum += pf;
+        }
+        return sum > 1.0 ? 1.0 / sum : 1.0;
     }
 
     /// <summary>
