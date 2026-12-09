@@ -1,0 +1,16 @@
+files base=40 arm=30 common_same=0 common_diff=30 col_dropped_files=0 only_base=10 only_arm=0
+only_base center_s1.tsv center_s10.tsv center_s2.tsv center_s3.tsv center_s4.tsv center_s5.tsv center_s6.tsv center_s7.tsv center_s8.tsv center_s9.tsv
+diff_tables 3 ideology_s scalars_s wars_s
+予言の検算（全行一致）: 不一致
+ep_pos	base=0	arm=0
+sc_rows	base=146875	arm=147100
+polity_changes	base=871	arm=2562
+nat_share_sum	base=14058.2	arm=17561.8
+nat_rows	base=146875	arm=147100
+mrefout_sum	base=1.37379e+09	arm=0
+center_rows	base=407142	arm=0
+wars	base=884	arm=7757
+civil	base=21	arm=28
+months	base=16374	arm=102100
+deadK	base=18730.4	arm=188918
+seeds	base=10	arm=10

@@ -1,0 +1,5 @@
+  失敗 PriceOfBread.Tests.PoliticsStepFusionTests.聖職の和は天命の宗教媒介を通して正統性に届き_変更の前の木のリテラルと全ビットで合う [28 ms]
+  失敗 PriceOfBread.Tests.PoliticsStepFusionTests.Stepを2四半期回した後の全POPの欄と国の4値が変更の前の木のリテラルと全ビットで合う [3 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [288 ms]
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する [14 s]
+失敗!   -失敗:     4、合格:   645、スキップ:     0、合計:   649、期間: 1 m 45 s - PriceOfBread.Tests.dll (net10.0)

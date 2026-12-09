@@ -1,0 +1,106 @@
+(1743) c221xp 事前登録（挙動の線・旗なし・3 回の規則の 1 回目）　2026-12-09　担当：Claude Opus 5.5
+枝 c221xp（1e7f981a5 から）・worktree D:/PoB_work/wt_c221xp・作業フォルダ D:/PoB_work/c221xp_work・試験のビルド D:/PoB_work/c221xp_art
+材料：D:/PoB_work/spare_1205/abolished_1209/plan.md §3〈外圧〉・§5〈外圧の 0.3〉・台帳 A019・A024・作者 12-09「威信など過去に廃止した値がソースコードに残っていれば、全部消してください」
+前の形との違い：外圧を消す挙動の線はこれが初め（(824) c65id は ExternalPressureGapScale だけを消した恒等の線）〈AI の判断〉。
+
+== 1. 形 ==
+消す物（付け替える先は作らない・新しい係数・閾値・状態・旗なし）
+- World.ExternalPressure（World.cs:645）・Scenario.ExternalPressure（Scenario.cs:28）・Simulation の写し（Simulation.cs:89）・NationConfig の 0.3（NationConfig.cs:50 の項）・分離の建国の写し（MultiNationSim.cs:373 の項）
+- 毎四半期 0 を書く輪（MultiNationSim.cs:707〜:716・港の有無の走査を含む）。〔履歴 MultiNationSim.cs#85〕〔#86〕の印は注の行に残す。
+- 読み手：Politics.cs:305（reformist ×(1＋ReformPressureBoost×外圧)）・Ideology.cs:18（ExternalPressureNationalism×外圧の項）
+- 係数：ReformPressureBoost（Coefficients.cs:104）・ExternalPressureNationalism（p06:52）・ExternalPressureInlandFactor（p07:27）
+- 計器：InstrumentsCenter.cs:72 の boost とその読み手（refW の ×boost）・InstrumentsScalars.cs の見出し externalPressure と値 F(w.ExternalPressure)＝scalars_s の列を消す（列の数 32→31）
+- 行の数を保つ：SimCore の消した行は注の行に置き換える（World.Transfer・Pop.Blend の [CallerLineNumber] の鍵を動かさない＝(1652)・(1664) の前例と同じ）。項だけを消す行（Ideology.cs:18・NationConfig.cs:50・MultiNationSim.cs:373・InstrumentsCenter の refW の行・InstrumentsScalars の 2 か所）は行のまま。
+浮動小数：x×(1＋0.5×0.0)＝x×1.0 と x＋0.3×0.0＝x＋0.0 は、外圧が 0 の盤面でビットが変わらない（nationalismSurge は 3 つの非負の項の和＝−0.0 にならない）。center の core×reform×boost×hope は boost＝1.0 のとき core×reform×hope と同じビット（(a×b)×1.0＝a×b）。
+
+== 2. §0-1 0.3 が効く道（呼ぶ順で読んだ） ==
+- 多国（selfplay-batch・App・PlayHarness）は全て StartWarmup（StartWarmupQuarters＝20）を通る。WarmupEconomy は全ての国を PoliticsEnabled＝false・DiplomacyFrozen＝true にしてから StepQuarter を回す。
+  Politics.Step（Politics.cs:115）と Parliament.Step（Parliament.cs:23）は PoliticsEnabled＝false で頭で返る＝Politics.cs:305・Ideology.cs:18（UpdateShares の呼び手は Politics.cs:181 と Parliament.cs:37 だけ）は助走の中で走らない。Diplomacy.cs:1585 の MeasureMobilization は外交の凍結で走らない。
+  助走の最初の四半期の末（MultiNationSim.StepDay の quarterDone の段・:707）が全ての国に 0 を書く＝政治が開く前に外圧は 0。計器の Phase("open"/"warm") は center と scalars を書かない（Instruments.cs:1610〜）。
+  ＝多国の走りでは 0.3 は一度も読まれない（plan.md §3 の〈最初の四半期の前は 0.3 が効く見込み〈推〉〉は外れ）。機能の台帳 S14-H021・H034・S14-38 の〈開幕の 1 四半期だけ働く〉（(1096)）も、助走の政治の停止を読んでいない判定＝錨の取り直しで〈消した〉へ直す。
+- 実測の確かめ（使い捨ての試験・コミットしない・源は measurements/m1743_20261209/probe_save_test.cs.txt）：英・仏・日の 3 国・種 1789・助走 20＋8 四半期で、外圧を 0.3 のままの走りと、構築の直後に全ての国の外圧を 0 に置いた走りのセーブのバイトが一致（7,049,199 バイト・equal True＝probe_save.txt）。
+- 基線の生：scalars_s の externalPressure＞0 の行＝D:/PoB_work/keep_1741/base_ins 146,875 行中 0・E:/PoB_work/keep_1741/a11 146,978 行中 0（挙げた国は毎四半期・全ての国は年末だけの表＝読んだ回の数とは別・上の呼ぶ順の読みが主の根拠）。
+- 単国の Simulation（試験）は NationConfig の 0.3（と試験が置く 0.1・0.7・0.8）がずっと効く＝試験の軌道は変わる（下の 4）。
+予言（(1741) の教訓①）：M と S11 の成績表は、scalars_s の列 externalPressure が消えることを除いて全行一致。.cost の推定は一致（下の 7）。NG 110→110。
+
+== 3. §0-2 読み手の表 ==
+消す（理由）
+- World.cs:645 欄：多国では常に 0・単国だけ 0.3 が効く死んだ外からの倍（作者 12-09 ④）
+- Scenario.cs:28・Simulation.cs:89・NationConfig.cs:50・MultiNationSim.cs:373：欄の入口と写し（欄ごと消える）
+- MultiNationSim.cs:707〜:716：0 を書くだけの輪（gap＝0.0 の名残・港の走査は 0 にしか効かない）
+- Politics.cs:305・ReformPressureBoost：外圧が改革派の力を増す倍率（作者 10-16「全てのバフ・デバフ…は全て削除したい」）
+- Ideology.cs:18 の項・ExternalPressureNationalism：外圧→国民主義（敗戦・失地・戦勝の 3 つの出来事の項は残す）
+- ExternalPressureInlandFactor：0 に掛かるだけの内陸の係数
+- InstrumentsCenter.cs:72 boost と refW の ×boost：エンジンの式の写し（エンジンと一緒に消す）
+- InstrumentsScalars の externalPressure の列：読む値が消える
+付け替えなし：条約港の後継 ForeignPortShare・距離・技術の格差を外圧の代わりに読まない（12-09 ③・新しい読み手を作らない）。
+試験の前提（盤面に置く行だけ・主張は変えない）：BuildFillOutside・BuildSeesVacancy・FactoryCounter・FactoryEquipment・FactorySlotLabor・FactorySlot・FactoryTier・Fiscal（0.0）・France・InstrumentsVi・RootSupply・ServiceEconomy・StateFactory の Scenario の ExternalPressure の項（13 本）・Stage3Tests の引数 pressure・SoldierHoldSplitTests.cs:149 の `w.ExternalPressure = 0;`・PolityTests.cs:30。
+古い台本（読むだけ・直さない）：scripts/instruments/r1094/freq.py・r1210/nat.py は scalars_s の externalPressure を読む過去の調べ物＝今の合流の読み手（read_m1741.sh・ident）は読まない（git grep で確かめた）。docs/ゲーム概要と実装機能.md の変数の一覧と InstrumentsCoup.cs の注の〈外圧の追い風〉は持ち主の外＝残す（申し送り）。
+
+== 4. §0-3 試験の書き換えの予言 ==
+先に回した（外圧を読む 2 行を 0.0 に置き換えた使い捨ての木＝消した後と同じビット・候補 45 クラス・Category!=FullLength・649 本）：赤 4・緑 645（measurements/m1743_20261209/probe_cand_fails.txt）。
+(a) PolityTests.幕府は教育改革で近代政体へ転換する：赤（外圧 0 の教育改革の腕は 900 四半期まで幕府のまま・引き寄せる政体は立憲君主・届かないのは challenge≦coerce）。
+    ＝★(826) ② の型で主張〈教育で意識が育てば権威主義が倒れる・宗教教育のままなら倒れない〉を保ったまま盤面を直す：両方の腕に同じ〈弱い治安〉を置く（w.Policy.CoercionTarget と w.BaseCoercion を ×0.7・差は教育法だけのまま）。
+    探りの値（probe_japan2.txt・400 四半期）：×0.85 改革の腕も幕府／×0.7 停滞の腕は幕府・改革の腕は 252 四半期目に立憲君主／×0.55 145／×0.4 73（停滞の腕はどれも幕府）。
+    外圧 0.8 の旧の腕は 289 四半期目に転換していた（同じ探りの 1 回目）。→ 報告の先頭に名乗る。
+(b) PoliticsStepFusionTests の 2 本（値の番人＝変更の前の木のリテラル・軌道に外圧 0.3 が入っていた＝旧の規則の軌道を固定）：★(764) の値の取り直し。予言の値（probe_golden.txt）：
+    GoldenCount 104→104・GoldenXor 22201231709988281→85844875557607179・GoldenSum -3344643892882560757→-4831872956444692615・GoldenLegitimacyBits 4606721093879751474→4606750438309385277・GoldenMandateBits 4603132852148387946→4603132852148387946（同じ）。
+(c) NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ：T2SoldiersExpected "215.8062321128424"→"215.80623210582456"（同じ取り直し）。
+(d) TechLevelRemovalTests 段2a_外圧は毎四半期0が書かれる：欄が消える＝試験ごと消す（守っていた性質〈0.3 が残らない〉は欄が無いことで成り立つ＝名簿の番人へ移す）。
+(e) SecessionLaborLawInstrumentTests.cs:251 の列の数 23+4+2+3＝32 → 23+4+2+2＝31（scalars_s の列を消す線の持ち主の外の 1 行＝報告の先頭に名乗る・ac も born と effCorruption で同じ行を触る＝合流で両方の削除を取る）。
+(f) Stage3Tests の明治型（外圧 0.7）：外圧 0 でも緑（探りの 1 回目で確かめた）＝引数を消すだけ。
+候補の外のクラス（単国で NationConfig を使う 171 ファイルの残り）：分からない＝後半のフルスイートで決まる。赤が出たら、値の番人なら ★(764)／㉜ の改めで取り直し、機構の番人で原因が読めなければ止める。
+足す試験：新しいファイル ExternalPressureRemovalTests.cs に 4 本（T1〜T4）。消す試験 1 本（段2a）。名簿の番人は行を足すだけ（本数は同じ）。
+予言：Category!=FullLength 3802→3805（＋4−1）・FullLength 7→7。--list-tests で合わせる。
+
+== 5. §0-4 周りの点検（読むだけ） ==
+- ReformPressureBoost の注〈§8 導出：均衡分布（エリート天井ゲートで元値に復帰）〉：0.5 は〈元値に復帰〉＝他の定数をこの値に合わせて較正した記録ではない。多国の世界は (613)(824) から外圧≡0 で回っている＝RiotMilitancyThreshold・国民主義の重み（DefeatNationalism・LostLandNationalism・VictoryNationalism）・改革派と急進派の均衡は外圧 0 の世界で使われてきた＝外圧を前提に較正した定数は見当たらない。
+- 単国の試験は外圧を前提にしていた所がある（上の (a)〜(c)）。
+- 分離の建国の写し（:373）：親の値（常に 0）を写すだけ＝欄と一緒に消える。
+
+== 6. §0-5 予言（同じ数え方の 2 本・記録だけ・紙の台本 scripts/instruments/c221xp/read_xp.py） ==
+数える表と国（基線の生で 1 行ずつ確かめた）：scalars_s と ideology_s は挙げた国が毎四半期・全ての国は年末だけ（1 四半期あたり 9〜61 行）・center_s は全ての国×毎四半期（61 行）・wars_s は戦争 1 つが 1 行。
+M（種 1〜10・基線 keep_1741/base_ins）→ 予言（全て同じ値）：政体の転換（scalars_s の polityCode が国ごとに前の行と違う行）871→871・国民主義の思想の割合の和（ideology_s）14058.2→14058.2（向き 0）・改革派の力の和（center_s の mRefOutIndex）1.37379e9→1.37379e9（向き 0）〈推〉・戦争 884 行・内戦 21・月の和 16374・死者の和 18730.4 千→同じ・NG 110→110。
+S11（種 11〜20・基線 E:/PoB_work/keep_1741/a11）→ 政体の転換 802→802・国民主義 13853.5→13853.5・center_s は a11 に無い・戦争 61・内戦 18・月 1009・死者 1431.37 千→同じ・NG は合流の数え。
+紙の台本の確かめ（腕の前・今の盤面で）：基線 vs 基線（4 表）＝全行一致（paper_base_base.txt）／基線 vs 基線から externalPressure の列だけ落とした写し＝全行一致（paper_syn_arm.txt）／その写しの 1 値を変えた物＝不一致（paper_syn_bad.txt＝何もしない実装でも通る門ではない）／基線 vs ヌル腕 N1（E:/PoB_work/keep_1711/n1）＝不一致（政体の転換 871 vs 2562・paper_base_n1.txt）。
+合流の呼び方：python -I -X utf8 scripts/instruments/c221xp/read_xp.py <基線の生> <腕の生> <1|11> --drop "scalars_s:born,effCorruption;anchor_s:born" --out <出力>
+（--drop は ac の列＝ac の宣言に合わせて直してよい・scalars_s の externalPressure は既定で落とす・--only は付けない＝全ての表をバイトで比べる。返り値 0＝全行一致）
+予言が外れたら（不一致の表が出たら）：多国で 0.3 が読まれる道を読み落とした＝記録の先頭に書き、合流は止める線で読む（挙動の線としては採否を変えない＝消す形は作者の裁定）。
+
+== 7. §0-6 計算量 ==
+港の有無の走査（国×州×四半期）は計算量の台帳（CostLedger）に項が無い＝.cost の推定は一致の予言（使う秒の上限 0 秒・実時間は −0.5〜0 秒〈推〉）。--cost-allow は要らない。
+
+== 8. 門（単体の機構の試験・盤面は試験の中で置く・PriceOfBread.Tests/ExternalPressureRemovalTests.cs） ==
+T1 改革派の力に外からの倍が無い：英国の単国の盤面（NationConfig＝旧の木では外圧 0.3 が入る）・UnionMobilization＝0・RecentRegimeChanges＝2（hope＝0.5）で MeasureMobilization を呼び、ReformistPower が Σ（兵を除く POP の規模×意識×(1−闘争度)）×hope と全ビットで一致。対照：兵でない POP の改革の和＞0。
+T2 3 つの出来事が全て 0 なら国民主義の押しは 0：仏の単国の盤面で DefeatShock・LostRegionsCumulative・VictoryShock＝0・ManifestoCredit＝0・兵でも閉じた層でもない POP の土地の地代を 0（rentier＝0＝r[0] の素は 0.5）にして UpdateShares。その POP では r[4] の素も 0.5＝押しが 0 なら share[4]＝share[0]（同じ 0.5÷和＝全ビットで一致）。対照：調べた POP の数≧1。陽性の対照：DefeatShock＝0.5 の同じ盤面で share[4]＞share[0]。
+T3 計器 center の改革の量はエンジンの値と同じ：4 国の多国（PowerCenterTests の盤面の型・計器 center_s・外交凍結・UnionMobilization＝0）で 1 四半期回す前に全ての POP の CoreEthnicShare＝1。計器の行のうち予算の法が勅令（K＝0＝票の道 0）の国で、mRefOutIndex と、同じ盤面で直後に MeasureMobilization を呼んだ ReformistPower が相対 1e-9 で一致。対照：勅令の国の行≧1・mRefOutIndex＞0。
+T4 2 国で保存と有限：英・仏の多国（助走あり・8 四半期）でお金（基礎貨幣−鋳造−不換発行）と人口（−出生＋死亡＋戦死）が四半期ごとに相対 1e-6 で保存・ReformistPower・RadicalPower・全ての POP の IdeologyShares の非有限 0。
+番人：RetiredNameRosterTests の名簿に DeletedXp1743＝\b(ExternalPressure|ReformPressureBoost|ExternalPressureNationalism|ExternalPressureInlandFactor)\b（非コメント行・SimCore・Runner・App・Display で 0・許可表に行を足さない）。
+旧の木（何もしない実装）での門：T1 赤（×1.15）・T2 赤（押し 0.09）・T3 緑（エンジンと計器の両方に同じ boost）・T4 緑（保存の番人）・名簿 赤（名が残る）。
+
+== 9. 突然変異（使い捨ての木・名指しの --filter・出力は measurements/m1743_20261209/mut_*.txt） ==
+| 突然変異 | T1 | T2 | T3 | T4 | 名簿 |
+| μ1 Politics の reformist に ×(1＋0.5×0.3) を戻す | 赤 | 緑 | 赤〈推〉 | 緑 | 緑 |
+| μ2 Ideology の nationalismSurge に定数 0.09 の項を戻す | 緑 | 赤 | 緑 | 緑 | 緑 |
+| μ3 計器 center だけに ×(1＋0.5×0.3) を戻す | 緑 | 緑 | 赤 | 緑 | 緑 |
+| μ4 World に欄 ExternalPressure を戻す（宣言だけ） | 緑 | 緑 | 緑 | 緑 | 赤 |
+（μ1 は計器が写しを持たない＝エンジンだけ ×1.15 で T3 も赤の見込み〈推〉）
+試験の書き換えを外す突然変異：μ5 PolityTests の両方の腕の ×0.7 を外す → 幕府の試験が赤（上の探りで 900 四半期まで幕府）。
+
+== 10. ㉘ ソースを走査する番人の点検（1e7f981a5 で grep） ==
+- new MoneyStock( の件数：SimCore 62（この線で変えない）
+- route_anchors.tsv（scripts/instruments/flow262）の鍵の行：触るファイルの錨は MultiNationSim 7・Politics 1・Simulation 6・World 3 行あるが、消す行は鍵の行に当たらない（ExternalPressure を含む鍵の行 0）。
+- WriterRatchetTests の宣言の表：外圧・3 つの係数の行 0＝書き換えない。UnitTypeTests：行 0。
+- 工業化度の読み手の許可表（RetiredNameRosterTests.Allowed）：変わらない（MultiNationSim の TechLevel・WorldTechLevel の行は消す輪の外）。
+- 名簿の番人の件数の変わり（㉑）：DeletedXp1743 の名の非コメント行 0（SimCore・Runner・App・Display）。
+㉜ 旧の規則を固定する試験（grep・上の 4 の (a)〜(f)）：PolityTests（外圧 0.8 の腕）・Stage3Tests（外圧 0.7 の腕）・TechLevelRemovalTests 段2a・PoliticsStepFusionTests の 2 本と NationalConsciousnessRemovedTests.T2 の値（外圧 0.3 の軌道）・SecessionLaborLawInstrumentTests の列の数。
+
+== 11. 止める線（この回の形をそのまま写す） ==
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1e10 倍の発散・機構の試験の赤（ソースを走査する番人を含む）・推定の計算量＞248.5 秒。1 四半期 100 倍・空洞化 1/10 未満（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・史実の桁の外れは記録の先頭に書いて採る（上書き 1④）。戦争の数・NG は記録だけ。名目 GDP が 0 のまま 4 四半期以上の国（gdp_zero10.py）は記録の段の先頭。
+(i) 予言した赤・見た赤のまま合流へ出さない（上の (a)〜(e) は線の中で直す・後半のフルスイートで残りを直す）。
+(iii) 式の端：項を消すだけ＝0・1・負・分母 0 の新しい端は無い（T1 は hope の分母 Max(1, RecentRegimeChanges)・T2 は Normalize の和＞0 を盤面で満たす）。
+(iv) 基線の生で狙いの量が届く上界：外圧＞0 の行は基線 0・a11 0＝多国の世界に効きが無い＝門（T1・T2）は単体の盤面で赤になる（旧の木＝NationConfig の 0.3）。紙の台本の〈基線と N1〉の組＝不一致を出す（1 組・1 点・記録）。
+
+== 12. 合流の腕 Z に渡す宣言 ==
+xp は旗なしの挙動の線＝腕 Z は ac だけの木（xp は入らない）。xp を判定するのは M と S11（read_xp.py の〈全行一致〉の予言）。
+xp を ident.sh で読むなら（参考・ident.sh の旗の字）：--tests-delta 3 --rewritten-tables scalars_s@scripts/instruments/c221xp/read_xp.py（列を落として比べる）。--grown-ok・--added-tables・--cost-allow は無し。

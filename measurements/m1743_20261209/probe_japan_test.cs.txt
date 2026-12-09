@@ -1,0 +1,47 @@
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// 使い捨ての探り（コミットしない）：外圧 0 と 0.8 の日本の教育改革の腕で、引き寄せる政体と差と慣性を並べる。盤面の候補も試す。
+public class ProbeXpTmp2
+{
+    [Fact]
+    public void 探り_日本の腕の転換の時期()
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (string arm in new[] { "p0_c0.85", "p0_c0.7", "p0_c0.55", "p0_c0.4" })
+        foreach (bool reform in new[] { false, true })
+        {
+            var s = new Simulation(NationConfig.Japan().ToScenario(1789), new NullAgent());
+            var w = s.World; var c = w.Coef;
+            c.FamineDriveGain = 0;
+            w.ExternalPressure = arm == "p0.8" && reform ? 0.8 : 0.0;
+            if (reform) { w.EducationLaw = EducationLaw.Public; w.Policy.EducationLaw = EducationLaw.Public; }
+            if (arm.StartsWith("p0_c")) { double f = double.Parse(arm[4..], System.Globalization.CultureInfo.InvariantCulture); w.Policy.CoercionTarget *= f; w.BaseCoercion *= f; }
+            if (arm == "p0_cons") foreach (var p in w.AllPops()) p.Consciousness = System.Math.Min(1, p.Consciousness + 0.2);
+            if (arm == "p0_nocensor") { w.Censorship = CensorshipLaw.FreePress; w.Policy.Censorship = CensorshipLaw.FreePress; }
+            int first = -1;
+            for (int q = 1; q <= 400; q++)
+            {
+                s.Run(1);
+                if (first < 0 && w.Polity != Polity.Shogunate) first = q;
+                if (q % 100 == 0)
+                {
+                    var agg = Ideologies.National(w);
+                    var cur = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
+                    Polity att = w.Polity; double best = double.NegativeInfinity, cs = 0;
+                    foreach (var pol in Ideologies.Polities)
+                    {
+                        double sv = Ideologies.SupportAt(agg, pol == w.Polity ? cur : Ideologies.BasePolityCoord(pol), c.IdeologyAffinitySlope);
+                        if (pol == w.Polity) cs = sv;
+                        if (sv > best) { best = sv; att = pol; }
+                    }
+                    sb.Append($"{arm} reform={reform} q={q} polity={w.Polity} att={att} gap={best - cs:G4} inertia={c.PolityInertia * w.Legitimacy:G4} nat={agg[4]:G3} lib={agg[2]:G3} refP={w.ReformistPower:G4} coerce={PoliticalQuantities.EffectiveCoerce(w, c):G4}\n");
+                }
+            }
+            sb.Append($"{arm} reform={reform} first_change_q={first} end={w.Polity}\n");
+        }
+        System.IO.File.WriteAllText("D:/PoB_work/c221xp_work/probe_japan2.txt", sb.ToString());
+    }
+}

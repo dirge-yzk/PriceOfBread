@@ -1,0 +1,20 @@
+f=1 reform=False q=400 polity=Shogunate refP=1688 radP=12.36
+reform=False first_change_q=-1
+f=1 reform=True q=400 polity=Shogunate refP=1.441E+04 radP=895.7
+reform=True first_change_q=-1
+f=0.8 reform=False q=400 polity=Shogunate refP=1684 radP=12.32
+reform=False first_change_q=-1
+f=0.8 reform=True q=400 polity=Shogunate refP=1.436E+04 radP=891.3
+reform=True first_change_q=-1
+f=0.65 reform=False q=400 polity=Shogunate refP=1687 radP=12.36
+reform=False first_change_q=-1
+f=0.65 reform=True q=400 polity=Shogunate refP=1.429E+04 radP=888.7
+reform=True first_change_q=-1
+f=0.5 reform=False q=400 polity=Shogunate refP=1683 radP=12.3
+reform=False first_change_q=-1
+f=0.5 reform=True q=400 polity=Shogunate refP=1.434E+04 radP=888.5
+reform=True first_change_q=-1
+f=0.35 reform=False q=400 polity=Shogunate refP=1698 radP=12.51
+reform=False first_change_q=-1
+f=0.35 reform=True q=400 polity=Shogunate refP=1.419E+04 radP=882.3
+reform=True first_change_q=-1
