@@ -40,3 +40,9 @@
     素の 5 種・計器つき 10 種は m1741 と名乗り行を除いて全行一致（残りの列は全行バイト一致）。--cost-allow・--grown-ok・--added-tables・--rewritten-tables は無し（列が消えるだけ・行は増えず中身も変わらない）。scalars_s の externalPressure の列は xp の持ち物＝ac は宣言しない。
     列を消す表は見出しだけでなく中身の位置が変わるので、宣言どおり比べるか（--removed-cols が残りの列を名で比べる）は ident_check.py の cols_diff を読んで確かめ、検算の台本が要れば scripts/instruments/c221ac/ に置く。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（split_suite.sh・SKIPINS=1）。
+
+[追記 1]（フルスイートを回した後・試験だけの直し）一覧に無かった赤が 3 本。どれも README ★(743) の ① 区分（消した欄・名を前提にした行）。旧の盤面に番人を固定する形ではない（Assert の向きと大きさは変えず、消えた物の数と名だけを直す）。SimCore は触らない。
+  - SecessionLaborLawInstrumentTests.cs の scalars_s の列数 23→21（born・effCorruption の 2 列を消したため）と Skip(23)→Skip(21)。
+  - Tests.Ui ControlsTests.cs の年次系列の本数 18→17（汚職の系列を消したため）。
+  - scripts/instruments/flags/flag_life.tsv の EraMigrationScale・EraNavalFuel の 2 行（FlagLifeTableTests が〈消した名なら表の行も外す〉と書いている）。
+  直した後は赤だった 3 クラスだけを回し直す。
