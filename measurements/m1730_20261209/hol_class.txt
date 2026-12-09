@@ -1,0 +1,8 @@
+(1730) 空洞化の件ごとの振り分け（an_h2.py -v4・規則 A2・合わせた木 c0c822b72）。書き手 Claude Opus 5.5。
+腕の生：M＝D:/PoB_work/keep_1730/base_ins（元 D:/PoB_work/m1730d_work/out_dvM_10/ins）・S11＝E:/PoB_work/keep_1730/a11（元 E:/PoB_work/m1730s_work/out_dvS_10_s11/ins）
+基線の生：M＝D:/PoB_work/keep_1728/base_ins・S11＝E:/PoB_work/keep_1728/a11
+
+ピークの 1/10 未満（名簿の外）：M 0 件・S11 0 件＝振り分ける件なし（線が原因 0・元からの弱さ 0）。1/10 の首都 0・0。
+名簿の内（規則 A2）の 1/10：M 0（ヌークは 1/4 だけ・その他 2）・S11 0（バロー・フォートユーコンは 1/4 だけ・移民 4）。
+ピークの 1/4 未満（記録）：M 19 件〔移民 19〕（基線 20 件〔移民 17・その他 3〕）・S11 11 件〔移民 9・その他 2〕（基線 18 件〔移民 17・その他 1〕）。
+出どころ：measurements/m1730_20261209/readM/hol_v4.txt・hol_v4_base.txt・readS11/hol_v4.txt・hol_v4_base.txt

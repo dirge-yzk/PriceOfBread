@@ -1,0 +1,19 @@
+(1730) 合流が写した c217dv のフルスイートの記録（木 17b1efbc2・split_suite.sh・SKIPINS=1・生 D:/PoB_work/c217dv_work/suite）
+# (1426) split suite 木=/d/PoB_work/wt_c217dv HEAD=17b1efbc2 2026-12-09 09:08:36
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 353・合格 353・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 459・失敗 0・スキップ 0
+trx tests_R.trx：合計 2574・合格 2572・失敗 1・スキップ 1
+trx ui.trx：合計 252・合格 252・失敗 0・スキップ 0
+和：合計 3770・合格 3767・失敗 1・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.GoodIdGuardTests.道具のPythonは財の番号を数字で書かない
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3770・欠け（list−和）0・一致
+trx_sum rc=3
+成功!   -失敗:     0、合格:     7、スキップ:     0、合計:     7、期間: 6 m 18 s - PriceOfBread.Tests.dll (net10.0)
+savetest OK：12四半期後も全60カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+回し直し（木 4aa3d2c2f・台本の変数の名だけ直した後）：GoodIdGuardTests だけ
+<Counters total="43" executed="43" passed="43" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
