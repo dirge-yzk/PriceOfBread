@@ -1,0 +1,31 @@
+(1744) 合流（波221）の予言（merge と腕の前に書く・書き手 Opus 5.5・2026-12-09）
+基点 origin/main 1e7f981a5（基線 m1741・合わせた木 dc4eea857）。線：恒等 c221ac (1742) 1d5419e2e・挙動 c221xp (1743) a2cae1df7。
+作ったフォルダ：D:/PoB_work/wt_m1744（枝 m1744）・D:/PoB_work/m1744_work・D:/PoB_work/wt_m1744z（腕 Z の木）・D:/PoB_work/ident_m1744z（腕 Z の作業）。
+
+[入れる線]
+- ac だけを入れる。merge の順：予言 → ac。
+- xp は入れない（保留）：線の担当が〈採らない〉で止めた＝フルスイート（木 0a8253c9c）で機構の試験〈マクロ層の健全性が回帰しない〉（MultiNationTests）が赤 1 本。
+  作者のセッションの段 ④ で保留にする〈機構の試験の赤〉に当たる。反証役 v・v2 の〈高〉は 0。held_xp.txt に書く。
+- 挙動の線が無い＝M・S11・素の 5 種の新しい成績表は作らない。基線の成績表は m1741 のまま（B5・B10INS・MON・NG_BASE）。
+- 消す名（★(773)）：ac が消す EffectiveCorruption・BornOfSecession・AntiCorruption・Megaproject・EraFactor・EraMigrationScale・EraNavalFuel・ModernizerAgent・ArmyProfessionalism・ServiceLength を xp の差分の足した行で grep＝0 件（xp は入れないが記録）。
+- 段 ⑥：App と Display は ac の 9 行（SeriesStore 1・Header 3・Politics 1・Refresh 1・GameViewModel 1・FiscalCatalog 2）・Runner と EventRecord.cs は 0 行。
+  画面の枝 ui-rebuild（ローカル ee251ea16・origin には無い）：GameViewModel.Politics.cs:610 に同じ EraFactor の式（coalWant の行）・News.cs:325 の注に EraFactor の字。
+  ほかの 8 行（nation.corruption・_histCorr・EffectiveCorruption・corrRate・汚職の根絶・巨大建造物）は ui-rebuild に無い＝その枝を合わせる時に Politics.cs:610 がビルドの赤になる（その木には触れない・記録だけ）。
+
+[止める線の段]（採否に使う）
+- ⓪（合わせた木のフルスイート・SKIPINS=1・腕 Z と同時）：省く条件に当たらない（ac のフルスイートの木 d78f7510b から SimCore・Tests・Tests.Ui が 2 ファイル 3 行違う＝試験だけの直し）＝回す。
+  予言：Category!=FullLength 3802（基線と同数・ac の宣言 --tests-delta 0）＝--list-tests と一致・赤 0・FullLength 7/7・savetest・leakhunt 緑。
+- 腕 Z（段 2＝ac は計器の列を消す・--stage2・PRUNE=0＝生を keep_1744/base_ins にする・木＝予言＋ac・⓪ と同時に起こす）：
+  渡す宣言：--removed-cols scalars_s:born,scalars_s:effCorruption,anchor_s:born,fiscal_s:ledgerAntiCorruptionPerMonth,fiscal_s:ledgerMegaprojectPerMonth --tests-delta 0 --saveleak --ng。
+  --added-tables・--removed-tables・--grown-ok・--cost-allow・--rewritten-tables なし。xp は腕 Z に載らない。
+  予言：素の 5 種・計器つき 10 種が m1741 と全行バイト一致（名乗り行を除く）・.cost の件数と推定（199.9・199.8 秒）が一致・
+  計器の全表がバイト一致（既知の揺れを除く・scalars_s・anchor_s・fiscal_s は宣言の列を除いて全行一致）・注視の表と NG（110 件）が一致・テストの数 3802／7・savetest と leakhunt は緑。
+  理由：ac が消すのは読み手 0 の値（実効汚職・分離の印の書き手 1 行・書き手 0 の国庫の 2 区分・常に 1.0 の EraFactor と ×1.0 の 2 か所・どの国も使わない AI・読み手の無い練度）。浮動小数の変化は ×1.0 の除去だけ（IEEE で同じビット・ac の紙の台本で 40 万入力のビット違い 0）。
+  不一致なら ac を外す（入れる線 0・基線は m1741 のまま）。
+- 床：D: 91GB（df）≧ 35＋33GB＝腕 Z の段 2 の全表を D: で回せる。
+
+[記録の段]（採否に使わない）
+- 成績表の差は無い（恒等）。戦争の 4 つの数・英の国債の不履行は m1741 のまま（M 0/10・S11 0/10・戦争の行 884）。
+- 採ったら ident.cfg：INSRAW＝D:/PoB_work/keep_1744/base_ins・BASE_COMMIT と STAGE_BASE＝合わせた木・TESTS_NONFULL 3802 のまま（(1505) の型＝列を消したので次の腕 Z が同じ宣言を要らないように基準の生を移す）。
+  B5・B10INS・MON・NG_BASE は m1741 のまま。a11 は E:/PoB_work/keep_1741/a11 のまま（S11 は回さない）。
+- keep_1744 の keepsum の後、次の合流の床（D: 68GB）に届かなければ古い世代 D:/PoB_work/keep_1738 を消す（作者のセッションの段 ②）。E: は 65GB で床 53GB に届く＝消さない。
