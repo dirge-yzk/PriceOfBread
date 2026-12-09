@@ -11,6 +11,8 @@
 #   [C] 周りの量：飢えの死 deathsFamineK（pop_s の scope=N の全期の和）・国の不履行 sovereignDefaultCumulativeCount（nation_s の国ごとの最後の値の和）。
 #   [D] --prodcap のときだけ：作り手ごとの能力（prodcap_s）を 1784・1860・1900・1930 年で (州,財,製法,isRgo,class) を鍵に腕÷基準。
 #       isRgo×class ごとに比の中央値と鍵の数（重いので既定は回さない）。
+#   [E] 投資の 3 つの入口の持ち分（hdroom_s・腕の前の反証役の指摘 2）：主な 8 国の shareW と meanTotInd（1858・1900・1930 年）と、
+#       国の平均の工業化度が 0.7〜0.8 にある国×四半期の割合（1840〜1930 年）。表が無い生（a11）は 0 種と印字する。
 import sys, os, csv, statistics, collections
 
 csv.field_size_limit(1 << 30)
@@ -148,6 +150,31 @@ def prodcap(raw, seed):
     return d
 
 
+MAIN = ["イギリス", "フランス", "プロイセン", "アメリカ", "ロシア", "オーストリア", "日本", "清"]
+
+
+def hdroom(raw, seed):
+    """(年,国)→(shareW の年の平均, meanTotInd の年の平均)（主な国・YEARS）と、1840〜1930 年の 0.7≤meanTotInd≤0.8 の行の割合。"""
+    hp = os.path.join(raw, f"hdroom_s{seed}.tsv")
+    if not os.path.exists(hp):
+        return None
+    acc = collections.defaultdict(lambda: [0.0, 0.0, 0])
+    inband = tot = 0
+    for ix, row in rows(hp):
+        y = int(row[ix["year"]]); nat = row[ix["nation"]]
+        sw, mi = fnum(row[ix["shareW"]]), fnum(row[ix["meanTotInd"]])
+        if sw is None or mi is None:
+            continue
+        if y in YEARS and nat in MAIN:
+            a = acc[(y, nat)]; a[0] += sw; a[1] += mi; a[2] += 1
+        if 1840 <= y <= 1930 and (fnum(row[ix["eligibleCount"]]) or 0) > 0:
+            tot += 1
+            if 0.7 <= mi <= 0.8:
+                inband += 1
+    out = {k: (v[0] / v[2], v[1] / v[2]) for k, v in acc.items() if v[2] > 0}
+    return out, (inband / tot if tot else None)
+
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     do_pc = "--prodcap" in sys.argv
@@ -229,6 +256,28 @@ def main():
             print(f"  {k[0]} isRgo={k[1]} class={k[2]}: 比 {f4(med(agg[k]))}・鍵 {len(agg[k])}")
     else:
         print("[D] 回さない（--prodcap を渡したときだけ）")
+
+    # [E]（腕の前の反証役の指摘 2 で足した・記録だけ）
+    print("[E] 投資の 3 つの入口の持ち分（hdroom_s）：主な国の shareW と meanTotInd（年の平均・種の中央値）と、国の平均の工業化度が 0.7〜0.8 にある行の割合")
+    print("    新の式の持ち分の上限（締め出しと熱を外す）＝1−0.7÷1.2＝0.4167・粗の収益がハードルを割る稼働の工業化度＝2.5×(√(1.2/0.7)−1)＝0.773")
+    eb, ea = collections.defaultdict(list), collections.defaultdict(list)
+    bandb, banda = [], []
+    for s in seeds:
+        b, x = hdroom(base, s), hdroom(arm, s)
+        if b is None or x is None:
+            continue
+        for k, v in b[0].items():
+            eb[k].append(v)
+        for k, v in x[0].items():
+            ea[k].append(v)
+        bandb.append(b[1]); banda.append(x[1])
+    for y in YEARS:
+        for nat in MAIN:
+            sb, sa = med([v[0] for v in eb.get((y, nat), [])]), med([v[0] for v in ea.get((y, nat), [])])
+            ib, ia = med([v[1] for v in eb.get((y, nat), [])]), med([v[1] for v in ea.get((y, nat), [])])
+            r = f4(sa / sb) if (sa is not None and sb) else "—"
+            print(f"  {y} {nat}: shareW 基準 {f4(sb)} 腕 {f4(sa)}（腕÷基準 {r}）・meanTotInd 基準 {f4(ib)} 腕 {f4(ia)}")
+    print(f"  0.7〜0.8 の行の割合（1840〜1930 年・eligibleCount>0 の国×四半期）：基準 {f4(med(bandb))} 腕 {f4(med(banda))}（{len(bandb)} 種）")
 
 
 if __name__ == "__main__":
