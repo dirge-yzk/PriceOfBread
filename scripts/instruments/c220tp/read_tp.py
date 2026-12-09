@@ -12,6 +12,9 @@
 #   [E] 戦争熱（warentry_s の feverNow）：平均を持分あり／なしで分けて。
 #   [F] 賠償の因子（cpeace_s の repFactors の 2 つ目＝旧の条約港の倍率）：2.5 の講和の数（基準だけ・腕は 2 つ組）。
 #   [G] 戦争（wars_s の行の数）。
+#   [H] 腕の前の反証役の点検への記録（腕の列 winLoseKm・portShareGain がある時だけ）：近い圧勝（winLoseKm≦6000）で持分を得た講和の数 nearGainN、
+#       属国と持分が同じ講和で両方立った数 bothVassalGain、近い圧勝で持分を得た敗者の持分のある国×四半期の関税の倍と戦争熱の平均、
+#       最後の四半期に港の持分が 0.25 以上で残る国の数 lastGe025 とその関税の倍の平均（基準の側も同じ数え方で数える）。
 import sys, os, csv, statistics
 
 csv.field_size_limit(1 << 30)
@@ -47,7 +50,7 @@ def count(d, seed):
     p = tab(d, "peaceva", seed)
     if p:
         n = cr = tpl = ve = vm = rl = 0; rep = 0.0; has_tpl = has_new = False
-        gain_n = 0; gain_sum = 0.0; far_n = 0; far_ratio = []
+        gain_n = 0; gain_sum = 0.0; far_n = 0; far_ratio = []; near_n = 0; both_n = 0; near_losers = set()
         for ix, r in rows(p):
             if r[ix["path"]] != "peace":
                 continue
@@ -68,11 +71,18 @@ def count(d, seed):
                 km = fnum(r[ix["winLoseKm"]])
                 if c and km is not None and km > 6000:
                     far_n += 1; far_ratio.append(g / 0.5)
+                if g > 0 and c and km is not None and km <= 6000:
+                    near_n += 1; near_losers.add(r[ix["loser"]])
+                if g > 0 and r[ix["vassalMade"]] == "1":
+                    both_n += 1
         o["A"] = dict(peace=n, crushing=cr, treatyPortLike=(tpl if has_tpl else None), vEntered=ve, vassalMade=vm,
                       regionsLost=rl, repSum=rep,
                       gainN=(gain_n if has_new else None), gainSum=(gain_sum if has_new else None),
                       farCrushN=(far_n if has_new else None),
                       farNewOverOld=(statistics.median(far_ratio) if far_ratio else None))
+        if has_new:
+            o["H"] = dict(nearGainN=near_n, bothVassalGain=both_n)
+            o["_near"] = near_losers
     # [B] 支配の 4 区分
     share = {}
     p = tab(d, "rule", seed)
@@ -114,6 +124,28 @@ def count(d, seed):
                 continue
             (a if share.get((r[ix["quarter"]], r[ix["nation"]]), 0.0) > 0 else b).append(v)
         o["E"] = dict(feverPos=(statistics.fmean(a) if a else None), nPos=len(a), feverNeg=(statistics.fmean(b) if b else None), nNeg=len(b))
+    # [H] 近い圧勝の敗者の関税と戦争熱・最後の四半期に残る持分
+    if share:
+        h = o.setdefault("H", {})
+        near = o.get("_near", set())
+        nq = [k for k, v in share.items() if v > 0 and k[1] in near]
+        if "_near" in o:
+            h["nearTariffScale"] = statistics.fmean([1.0 - share[k] for k in nq]) if nq else None
+            h["nearNQ"] = len(nq)
+            p2 = tab(d, "warentry", seed)
+            fv = []
+            if p2:
+                for ix, r in rows(p2):
+                    k = (r[ix["quarter"]], r[ix["nation"]])
+                    v = fnum(r[ix["feverNow"]])
+                    if v is not None and k[1] in near and share.get(k, 0.0) > 0:
+                        fv.append(v)
+            h["nearFever"] = statistics.fmean(fv) if fv else None
+        lastq = max((k[0] for k in share), key=lambda s: fnum(s) or 0.0)
+        lv = [v for k, v in share.items() if k[0] == lastq and v >= 0.25]
+        h["lastGe025"] = len(lv)
+        h["lastGe025TariffScale"] = statistics.fmean([1.0 - v for v in lv]) if lv else None
+    o.pop("_near", None)
     # [F] 賠償の因子
     p = tab(d, "cpeace", seed)
     if p:
@@ -154,7 +186,7 @@ def main():
         for s in seeds:
             res[tag][s] = count(d, s)
     print(f"# read_tp 基準={base} 腕={arm} 種={seeds[0]}..{seeds[-1]}")
-    for sec in "ABCDEFG":
+    for sec in "ABCDEFGH":
         keys = []
         for tag in res:
             for s in seeds:
