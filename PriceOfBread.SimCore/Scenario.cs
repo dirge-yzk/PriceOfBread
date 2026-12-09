@@ -25,7 +25,7 @@ public sealed class Scenario
 
     public bool PoliticsEnabled { get; init; } = false;
     public Polity InitialPolity { get; init; } = Polity.Absolutist;
-    public double ExternalPressure { get; init; } = 0.0;
+    // (1743) 外圧の入口は消した（行の数を保つ注）
     public double BaseCoercion { get; init; } = 0.0;
 
     public int ShockQuarterIndex { get; init; } = -1;

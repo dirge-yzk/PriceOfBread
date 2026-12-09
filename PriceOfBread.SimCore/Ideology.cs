@@ -15,7 +15,7 @@ public static class Ideologies
         double eraSoc = era.Socialism, eraComm = era.Communism, eraImp = era.Imperialism, eraFasc = era.Fascism;
 
         double nationalismSurge = w.Coef.DefeatNationalism * w.DefeatShock + w.Coef.LostLandNationalism * w.LostRegionsCumulative
-            + w.Coef.VictoryNationalism * w.VictoryShock + w.Coef.ExternalPressureNationalism * w.ExternalPressure;
+            + w.Coef.VictoryNationalism * w.VictoryShock;
         double victoryImp = w.Coef.VictoryImperialism * w.VictoryShock;
         double famRep = w.Coef.FamineRepublicanism * w.FamineMemory, famSoc = w.Coef.FamineSocialism * w.FamineMemory;
 

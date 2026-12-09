@@ -86,7 +86,7 @@ public sealed class Simulation
             EducationSpending = scenario.EducationSpending,
             PoliticsEnabled = scenario.PoliticsEnabled,
             Polity = scenario.InitialPolity,
-            ExternalPressure = scenario.ExternalPressure,
+            // (1743) 外圧の写しは消した（行の数を保つ注）
             BaseCoercion = scenario.BaseCoercion,
             FiscalEnabled = scenario.FiscalEnabled,
             TaxRate = new Share(scenario.TaxRate),

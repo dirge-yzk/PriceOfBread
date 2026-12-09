@@ -119,17 +119,6 @@ public class TechLevelRemovalTests
         Assert.Equal(level.UMod, off.UMod, 12); Assert.Equal(level.UInd, off.UInd, 12);
     }
 
-    /// <summary>外圧は全ての国で毎四半期 0 が書かれる（NationConfig の初期値 0.3 が残らない）。格差のある国（技術水準 0.1 と 2.0）でも 0。
-    /// 突然変異＝書き込みごと飛ばす（0.3 が残る）／格差を外圧に入れる→赤。</summary>
-    [Fact]
-    public void 段2a_外圧は毎四半期0が書かれる()
-    {
-        var sim2 = new MultiNationSim([NationConfig.Britain(), NationConfig.Prussia(), NationConfig.France()], seed: 1789, coef: new Coefficients());
-        foreach (var n in sim2.Nations) n.World.TechLevel = 0.1;
-        sim2.Nations[0].World.TechLevel = 2.0;
-        sim2.StepQuarter();
-        foreach (var n in sim2.Nations) Assert.Equal(0.0, n.World.ExternalPressure);
-    }
 
     // ---- 段2b 閾値の削除（旗 TechThresholdOff は (824) で焼き込み）-------------------------------------------------------------
     /// <summary>技術水準 0 でも Modernize の法の目標（義務教育・制限選挙・女性財産権・女性選挙権）が出る（技術の閾値で出し惜しまない）。

@@ -219,7 +219,7 @@ public class ServiceEconomyTests
         Seed = seed, StartYear = 1789, Kind = ScenarioKind.France,
         PoliticsEnabled = true, InitialPolity = Polity.Absolutist, FiscalEnabled = true,
         TaxRate = 0.10, InitialPollTax = 0.5, InitialTreasury = 200_000, BaseCoercion = 400,   // 人口正規化後＝人口あたり強度＋近世財源（人頭税）
-        EducationLaw = EducationLaw.Religious, ExternalPressure = 0.1,
+        EducationLaw = EducationLaw.Religious,
     };
 
     // === ★教育の三層化 段1 器 EduProducersCoexist（2026-09-12・doc §2-1／LIST §0-9-C 段1・段3）の機構の番人 ===

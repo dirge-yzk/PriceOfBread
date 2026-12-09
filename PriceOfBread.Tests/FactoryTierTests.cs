@@ -22,7 +22,6 @@ public class FactoryTierTests
         InitialTreasury = treasury,
         BaseCoercion = 400,
         EducationLaw = EducationLaw.Religious,
-        ExternalPressure = 0.1,
     };
 
     [Fact]

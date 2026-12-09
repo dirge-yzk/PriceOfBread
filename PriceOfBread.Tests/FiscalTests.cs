@@ -15,7 +15,6 @@ public class FiscalTests
         InitialPolity = Polity.Absolutist,
         EducationLaw = EducationLaw.Religious,
         EducationSpending = 1.0,
-        ExternalPressure = 0.0,
         BaseCoercion = 150,   // この小経済（人口1000）が人頭税で養える規模の連合（旧1500は所得税時代の水準）
         FiscalEnabled = true,
         InitialPollTax = tax,

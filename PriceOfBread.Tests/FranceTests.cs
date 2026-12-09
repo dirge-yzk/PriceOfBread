@@ -20,7 +20,6 @@ public class FranceTests
         InitialTreasury = treasury,
         BaseCoercion = 400,   // 人口正規化後＝人口あたり強度（旧1500は絶対値時代）
         EducationLaw = EducationLaw.Religious,
-        ExternalPressure = 0.1,
     };
 
     [Fact]

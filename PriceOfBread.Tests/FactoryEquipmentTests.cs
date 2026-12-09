@@ -13,7 +13,7 @@ public class FactoryEquipmentTests
     {
         Seed = s, StartYear = 1789, Kind = ScenarioKind.France, PoliticsEnabled = true, InitialPolity = Polity.Absolutist,
         FiscalEnabled = true, TaxRate = 0.10, InitialPollTax = 1.0, InitialTreasury = 1_000_000, BaseCoercion = 400,
-        EducationLaw = EducationLaw.Religious, ExternalPressure = 0.1,
+        EducationLaw = EducationLaw.Religious,
     };
 
     private static Simulation Make(ulong seed, double recipeEquipment)
