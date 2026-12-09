@@ -31,3 +31,8 @@ m1745 事前登録 線 ov（仮番号 (1745)・波222・恒等・枝 c222ov・�
 
 [4] 宣言（腕 Z へ）：段 1・既知の揺れ以外の全行一致。--grown-ok なし・--added-tables なし・--cost-allow なし。--tests-delta -3。計器の表・列は触らない。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。線は ident を回さない。
+
+[記録] 結果の後の追記（件数の訂正のみ・採否の規則は変えない）
+  試験の本数の予言 −3 は数え違い：FactoryEquipmentTests.cs の EffWageMax の行は 1 本の試験の中の Assert 1 行で、試験の本数は減らない。実際は −2（CorruptionCoreV2Tests 1 本・LaborMarketFormTests 1 本）＝3802→3800（--list-tests 3539＋Tests.Ui 261 の和 3800・FullLength 7）。
+  フルスイート（SKIPINS=1・5 本に分けて同時・POB_SPLIT=2 は使わず）：全て緑。木 995f16661。
+  突然変異 M1・M2：名簿の番人が赤（最初の版は正規表現の語頭の印が壊れて緑だった＝995f16661 で直し、赤を確かめた）。
