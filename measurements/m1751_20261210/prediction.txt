@@ -1,0 +1,36 @@
+(1751) 合流（波223）の予言（merge の前・腕の前にコミットする・書き手 Opus 5.5）
+基点 origin/main 59597d658。線：c223ts (1748)〔恒等・試験だけ・先頭 ef76bf0b0・緑の木 2d8e50aef〕・c223am (1749)〔恒等・計器・先頭 2890d3e52・フルスイートは回していない〕・c223se (1750)〔挙動・旗なし・先頭 1d43ca455・緑の木 ba900ec10（SimCore はフルスイートの木 64d7bfa29 と同じ）〕。
+
+== 順 ==
+予言（このコミット）→ ts を merge → am を merge（＝腕 Z の木・detached の worktree に置く）→ se を merge（＝合わせた木・⓪・M・S11・素の 5 種の木）。
+消す名の突き合わせ（★(773)）：se が消す 17 名（SteamBoost・ElecBoost・ElecLaborSave・ElecPerOutput・EnergyPerOutput・GridBuildRate・GridReplaceRate・ElecInfraGridBoost・ElecFill・SteamFill・GridCapacity・LastElecWant・EffectiveQty・PcEffQty・SpendExtra.Grid・ElecNeed・SteamNeed）を ts と am の足した行で grep＝0 件。am の名（ArmyHoldsCommand・Armycmd）は se の差分に 0 件。ts と am は名を消さない。
+3 本が触れる共有のファイル：Instruments.cs だけ（am :206・:1652・:1807 付近／se :255〜:256・:2414〜:2419）＝別の行・自動で合わさる予言。衝突したら両方を取る。
+
+== 段 ⑩ の省く条件 ==
+腕 Z：恒等の線 ts・am がある＝起こす（ts＋am の木・段 2〔am が Instruments*.cs に触れる＝(1747) 教訓①〕）。⓪ と同時に起こす（起動の指示）。
+⓪：am はフルスイートを回していない・合わせた木は se の緑の木から am と ts の差が足される＝回す。
+M と S11：se は挙動の線＝回す。D: の床〈35GB＋量〉のため、腕 Z の判定と刈り込みの後に M〔D:〕と S11〔E:〕を同時に起こす（重い仕事は 2 本まで）。素の 5 種は空いた枠で読み手と重ねる。
+
+== 腕 Z（ts＋am の木・段 2・宣言 --added-tables armycmd_s --tests-delta 3 --saveleak --ng）の予言 ==
+〈判定: 恒等〉（測った種で一致）：素の 5 種・計器つき 10 種の成績表が m1747 と全行バイト一致（名乗り行を除く）・.cost の件数と推定 199.9／198.7 秒が一致・計器の全表は armycmd_s が足されるだけ（既知の揺れを除く）・注視の表が一致・NG 120 件（新 0・外 0）・Category!=FullLength 3799（3796＋3〔am の ArmyCmdInstrumentTests〕・ts は 0）・FullLength 7・savetest と leakhunt は緑。
+Instruments.cs に行を足すので、後ろの CallerLineNumber の鍵がずれる＝既知の揺れ（段 2 の宣言の内）。
+不一致なら：M と S11 を捨て、式や順を組み替えた恒等の線（am＝PowerAffinity.ArmyHoldsCommand の組み替え）を外した木で腕 Z と M を 1 回だけ起こし直す（起動の〈合流の腕の順〉②）。
+
+== ⓪（合わせた木・SKIPINS=1）の予言 ==
+Category!=FullLength 3793（Tests 3532〔3535＋3−6〕＋Tests.Ui 261）・FullLength 7・赤 0・savetest OK・leakhunt 保存則違反なし。
+赤なら持ち主の線を決めて外す（合流は線のコードと試験を直さない）。
+
+== M（計器つき 10 種・D:）・S11（種 11〜20・E:・名簿 measurements/m1740_20261209/s11_tables.txt）・素の 5 種 ==
+3 枚とも m1747 と一致しない（se は旗なしの挙動の線・全ての国の工場の能力と石炭の需要を替える）。
+表の変わり：armycmd_s が足される（am）・capinv_s の送電網の 5 列が消える（se）・stock_s の steamFillShare・factory_s の steamFillMeanShare／elecFillMeanShare・lwk_s の m・ppower_s の BoostEstQty は列の名のまま中身が付け替わる（se・反証役 v の低と v2 の中 1）。
+
+== 止める線の段（採否に使う）==
+破綻 0・非有限 0・保存則違反 0（⓪ の savetest・leakhunt）・1e10 倍 0・発散 0・機構の試験の赤 0（se の門 PowerByRecipeTests T1〜T6・am の ArmyCmdInstrumentTests・ts の 2 本は ⓪ で緑）・推定の計算量 ＜248.5 秒（se は走査を足さない＝M の推定は 198.7 秒の近く〔軌道の差だけ〕）。
+1 四半期 100 倍・空洞化 1/10 未満（線が原因の件）・名目 GDP 0 の続き・史実の桁の外れは記録の先頭に書いて採る（作者のセッションの段 ④）。予言：空洞化 1/10 未満 0 件（工場の能力の和は 1913 で −5% 前後の向き＝人が州から抜ける力ではない）・100 倍 0。
+
+== 記録の段（採否に使わない）の予言 ==
+- se（read_se.py・同じ数え方の 2 本）：石炭の世界の需要 腕÷基線 1850 0.86・1880 0.85・1913 0.62 前後（0.6〜0.9）・石炭の値段 ＜1・電力の需要は 0 のまま・工場の能力の和 0.93〜1.0・名目 GDP 0.9〜1.02・蒸気機関と電動のレシピの割合 1913 で 0.01 未満・m 1913 0.157→0.01 未満（史実の桁の 10 倍の線を越える＝確証なし〔反証役 v の中・v2 の低のとおり、作者 11-11 の前提〈電力→生産量の道は既にある〉は今の木で成り立たない〕・記録の先頭に書いて採る）。
+- NG の蒸気の種類（an_steam・stock_s の steamFillShare）：反証役 v2 の紙の台本のとおり 33→40 前後（英の 7 断面が全て NG）＝挙動の変化と列の定義の付け替えの 2 つが混ざる。NG の合計は 120 から増える向き。
+- 英・ヴェネツィア・ソコトの工場の能力：開幕から下がる向き（v2 の紙で約 −22%）＝国ごとの読みは read_se.py に無いので記録に書けなければ書けないと名乗る。
+- am（read_am.py・M の生）：軍の門の 2 つの条件（A＝実績が負・B＝文民の取り分が 1−制度より小さい）が両方立った国×四半期の割合を記録に書く。予言は持たない（初めて数える量）。
+- 戦争の 4 つの数（warcount・m1747 は戦争の行 M 305・S11 173）：向きの予言なし（記録・A060）。
