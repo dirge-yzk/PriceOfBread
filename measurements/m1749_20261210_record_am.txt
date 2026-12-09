@@ -1,0 +1,8 @@
+(1749) c223am 記録（署名：Claude Sonnet 5.5）
+- 足した物：PriceOfBread.SimCore/Instruments/InstrumentsArmyCmd.cs（新規）・PowerAffinity.cs ArmyHoldsCommandParts（読むだけ・ArmyHoldsCommand は Parts の A∧B）・InstrumentsTg.cs（Tg.Armycmd 2 行）・Instruments.cs（Sink 欄・折りの呼び・Dispose の各 1 行）・InstrumentHookClosureTests.cs（束の名簿 1 行・持ち主の表の外）・ArmyCmdInstrumentTests.cs（3 本）・scripts/instruments/c223am/read_am.py
+- 新しい表 armycmd_s の列：year q nation polity civ civilian regRec1 condA condB both budgetArmy（宣言 --added-tables armycmd_s）
+- 試験：ArmyCmdInstrumentTests 3 本緑。InstrumentHookClosureTests・InstrumentColumnTests・WriterRatchetTests・RetiredNameRosterTests・SatisfactionAbolitionTests は 170 緑・スキップ 1。
+- 突然変異（名指しの --filter）：μ1（condA を読まない）→T1 赤・μ2（both＝A∨B）→T1 赤・μ3（Tg の門を外す）→最初の T3 は緑のまま（選ばない時は Open が捨て先を返すだけで置き場に触れたかを見ていなかった）→T3 を〈行の置き場に触れたか〉で見る形に直して赤（同じ線で機構の試験を足した・コミット分け）。
+- 見つけた事実：ArmyHoldsCommand・BudgetShares・CommandShares の読み手は App の画面の更新（GameViewModel.Politics.cs:230〜236）だけで、SimCore・Runner のシミュには読み手が無い（門は今は表示にだけ出る）。
+- ㉘：new MoneyStock( 62 件のまま・route_anchors は触れず・WriterRatchet 宣言の表は触れず・ソースを走査する番人の件数の書き換え 0。
+- 腕・フルスイート・ident は回さない（合流が段 2 の腕 Z）。
