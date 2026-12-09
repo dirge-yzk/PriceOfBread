@@ -1,0 +1,30 @@
+(1739) 線 c220ab 事前登録（恒等・注の外の削除だけ・実装の前の単独コミット）  基線 m1738（ba3d5e2cd）
+書き手 Sonnet 5.5
+
+[1] 恒等の線。予言＝本体の値の変化は 0。素の 5 種と計器つき 10 種の全行が m1738 と名乗り行を除いて一致。
+    計器の列は消さない＝段 1（SMALL の表の宣言なし）。.cost の件数は変わらない。浮動小数の順序が変わる箇所は 0（削除だけ・式を書き換えない＝紙の台本で旧と新の食い違い 0）。
+
+[2] 名ごとの読み手の表（ba3d5e2cd で全域 grep・SimCore/App/Display/Runner/Tests/Tests.Ui/scripts/measurements・POB_COEF の名・SaveGame は全欄をリフレクション）
+  消す（束 1 に残す）
+  - ReligiousUnity：World.cs:690（定義）・App GameViewModel.Diplomacy.cs:106 の文字列の宗教統一の部分だけ（App 1 行）。ほかの読み手 0（Runner・Display・Tests・scripts 0）。民族統一の側は残す。
+  - CulturalGoodId：Model.cs:727（Region）・NationConfig.cs:44・Simulation.cs:805・:1337。読み手は Region 欄を読む行が 0（コピーだけ）。試験は GoodIdGuardTests.cs:689 と表 ExpectedCulturalGoodNations（象徴的主食の国の数）・InitialDefaultsTests.cs:82。world.json の culturalGoodId 37 行（鍵は読み込み側の NationConfig の欄名に対応。WorldData.Options は未知の鍵で落ちない＝鍵と欄を同じ変更で消す）。SaveGame はリフレクションで全欄＝欄を消せば一緒に消える（セーブ互換は不要）。
+  - Ideology.cs:37 の `if (disc > mil) mil = disc;`（直前に mil = disc とあり常に偽）。
+  外す（〈次の波〉へ運ぶ・理由 1 行）
+  - EffectiveCorruption：計器の列 scalars_s（effCorruption）を消すと、名で読む読み手 scripts/instruments/ps/an_ps1.py・ae/an_ae383.py（SCA_COLS）が残る。事前登録 §0-3 の規則（列を読む読み手が 1 つでもあれば外す）。App の系列 SeriesKeys.Corruption 側は 6 行で収まるが、列と同時でないと World の定義を消せない。
+  - BornOfSecession：計器の列 born（scalars_s・anchor_s の 2 表）を多数の読み手（an_ae383 ほか scripts/instruments の過去の読み手 70 本超が名・位置で読む）が持つ。同じ規則で外す。
+  - EffWageMax の使わない引数 region：呼び手の試験が FactoryEquipmentTests.cs:397 と LaborMarketFormTests.cs:722・計器 InstrumentsLw.cs:64 で、前 2 つはこの線の持ち主の外。次の波へ。
+  - Credit.cs（貸出の利払いの枝）・Fiscal.cs の DevaluationAllowed：inventory が〈要確かめ〉。DevaluationCapReliefTests が cap=0・NaN・huge の端を固定しており、返す値が同じと言えない。死んだ物ではない＝外す。
+  - 束から外す物（上書きの指示どおり）：Pop.MilWar（Runner PlayHarness.cs:332 が読む）・TreasuryCat.AntiCorruption（→ ac）・Politics.Discontent の引数（Display が呼び手→ 5 の束）・Meritocracy の旧の Move の枝と Privileges の PrivilegeFromCrownShare の枝（焼き込み・ver2.0 まで）・PoliticalQuantities.ArmyProfessionalism（→ ac）。
+
+[2b] 他の線との重なり（c220tp の持ち主の表を grep）：重なるファイル 0。RetiredNameRosterTests.cs だけ両方が触る＝ab は Roster に 1 行（DeletedAb1739）を末尾に足し、Allowed は減る行がないので触らず、新しい Fact を 1 本末尾に足す（tp は条約港の行）。docs/機能の台帳.md は錨の取り直しだけ。
+    App の行：GameViewModel.Diplomacy.cs:106 の 1 行だけ（12 行以内）。画面の枝 ui-rebuild にも同じ行があるかは git grep で確かめて記録に書く。
+    ソースの走査の番人（㉘）：工業化度の読み手の許可表・MoneyStock の件数・route_anchors・WriterRatchetTests の宣言の表は、削除する行が触れないことを grep で確かめる（記録に書く）。名簿の番人は新しい名を足すだけで許可表の行数は変わらない（EffectiveCorruption の行は残る）。
+
+[3] 足す試験と突然変異
+  T1 名簿 DeletedAb1739（ReligiousUnity|CulturalGoodId）：許可 0 行＝SimCore・Runner・App・Display のコード行に出たら赤。
+     突然変異 M1：World.cs に `public double ReligiousUnity => 1.0;` を戻す → 廃止した名を読む行の数の番人が赤。M2：NationConfig.cs に `public int CulturalGoodId` を戻す → 同じ番人が赤。
+  T2 RetiredNameRosterTests に Fact 1 本（world.json に culturalGoodId の鍵が無い）。M3：world.json に 1 行戻す → 赤（読み込みは未知の鍵で落ちないので落ちる作りではない＝この Fact が唯一の見張り）。
+  書き換える既存の試験（件数の予言）：GoodIdGuardTests.cs の表 ExpectedCulturalGoodNations と cul の集計 3 か所・InitialDefaultsTests.cs:82 の 1 行（README ★(743) の ① 区分＝消した欄を前提にした行）。ほかの試験は書き換えない。試験の数：+1（T2）。
+
+[4] 合流の腕 Z への宣言：段 1（計器の列を消さない）・追加の宣言なし。素の 5 種・計器つき 10 種が m1738 と全行一致。--tests-delta は +1。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（split_suite.sh・SKIPINS=1）。
