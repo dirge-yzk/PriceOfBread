@@ -1,0 +1,6 @@
+mutation mu0_oldcore rc=1
+  エラー メッセージ:
+  失敗 PriceOfBread.Tests.ExternalPressureRemovalTests.T1_改革派の力は規模と意識と闘争度とhopeだけで決まる
+  失敗 PriceOfBread.Tests.ExternalPressureRemovalTests.T2_出来事が無ければ国民主義の押しは0_敗戦の衝撃なら正
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり
+失敗!   -失敗:     3、合格:     5、スキップ:     0、合計:     8、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
