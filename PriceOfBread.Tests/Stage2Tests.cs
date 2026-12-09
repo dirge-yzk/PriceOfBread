@@ -43,8 +43,11 @@ public class Stage2Tests
     }
 
     [Fact]
-    public void 技術進歩で都市化と生活水準が伸びる()   // M4（穏当な技術スケールでの軌跡の正気）
+    public void 教育の自由国の軌跡でGDPと都市化が伸びる()   // M4（軌跡の正気）
     {
+        // ★(1737) c219tl ㉜ の書き換え（事前登録 m1737 §14 (b)）：旧の名〈技術進歩で都市化と生活水準が伸びる〉は、公教育の盤面で伸びた技術水準が
+        //   生産性の括弧で能力を上げて充足 0.9 を立てる旧の規則を固定していた（括弧を消すと 0.7147）。充足の水準は Assert から外し、メッセージへ記録として出す。
+        //   括弧に依らない性質（GDP が開幕より伸びる・都市化が進む）は文も閾値もそのまま残す。技術水準で能力が変わらないことは TechBracketRemovalTests の T1。
         var lib = new Simulation(Liberal(1), new NullAgent());
         lib.Run(400);
         var t = lib.Telemetry;
@@ -60,9 +63,8 @@ public class Stage2Tests
         satAvg /= n;
         gdpAvg /= n;
 
-        Assert.True(satAvg > 0.9, $"生活水準が伸びていない（平均充足 {satAvg}）");
-        Assert.True(gdpAvg > t[0].Gdp, $"GDPが伸びていない（{t[0].Gdp} → 平均 {gdpAvg}）");
-        Assert.True(lib.World.UrbanShare > t[0].UrbanShare, "都市化が進んでいない");
+        Assert.True(gdpAvg > t[0].Gdp, $"GDPが伸びていない（{t[0].Gdp} → 平均 {gdpAvg}・記録：平均充足 {satAvg}）");
+        Assert.True(lib.World.UrbanShare > t[0].UrbanShare, $"都市化が進んでいない（記録：平均充足 {satAvg}）");
     }
 
     [Fact]

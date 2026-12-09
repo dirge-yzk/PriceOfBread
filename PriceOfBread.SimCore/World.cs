@@ -1662,7 +1662,7 @@ public sealed class World
     }
 
     /// <summary>
-    /// techProd は TechProductivity（月次の経済と同じ 1 本）。〔履歴 World.cs#261〕
+    /// (1737) 技術の入口（techProd＝TechProductivity を梃子へ渡す）は消した＝収益は工業化の飽和とハードルだけ。〔履歴 World.cs#261〕
     /// </summary>
     public double ModernizeReturnShare()
     {
@@ -1670,7 +1670,7 @@ public sealed class World
         foreach (var r in Regions)
         {
             if (!StateInvestEligible(r)) continue;
-            double share = EconomyStep.ReturnShare(r, Coef, TechProductivity(r));
+            double share = EconomyStep.ReturnShare(r, Coef);
             double wt = StateInvestWeight(r);
             n++; eqSum += share;
             num += wt * share; wsum += wt;
@@ -1684,7 +1684,7 @@ public sealed class World
     /// </summary>
     internal double TechProductivity(Region r)
     {
-        // 技術→工場生産性。技術2まではそのまま（較正域）、それ超は逓減（高技術でも生産性7倍等にならず経済を壊さない）
+        // (1737) 技術水準の括弧を消した（台帳 A016・作者 2026-10-16 の二重計上の裁定）＝倍は労働時間と罷業だけ（0〜1）。
         // 労働時間→工場出力（連続・倍率排除②）：労働供給は労働時間に比例しつつ疲労で逓減（h=14 は疲労の罰で 0.94・12 時間までは罰なし）。死亡率↓は人口動態で別途。
         double whOut = DetMath.Pow(WorkHoursValue / WorkHours.Unlimited.Hours(), Coef.LaborFatigueExp)
                      * Math.Max(0.0, 1.0 - Coef.LaborFatiguePenalty * Math.Max(0.0, WorkHoursValue - WorkHours.Twelve.Hours()));   // Max〔履歴 World.cs#263〕
@@ -1699,13 +1699,10 @@ public sealed class World
             union *= PoliticalQuantities.Clamp01(1.0 - strikeIntensity * Coef.StrikeProductionHit);
         }
         // 時短は出力減 whOut・福祉/年金は現金給付（→消費→生活水準）としてのみ残る。〔履歴 World.cs#266〕
-        if (Coef.TechProductivityBracketOff > 0) return whOut * union;   // 否定形＝NaN は旗 0〔履歴 World.cs#267〕
-        return (1.0 + Math.Min(TechLevel, TechProdDiminishKnee) + Math.Max(0.0, TechLevel - TechProdDiminishKnee) * TechProdDiminishSlope) * whOut * union;
+        return whOut * union;   // (1737) 旗 TechProductivityBracketOff と括弧を消した〔履歴 World.cs#267〕
     }
 
-    // 技術→工場生産性の逓減：技術水準がこの閾値（較正域）までは線形、超過分は緩やかな傾きで逓減（高技術でも生産性が暴走しない）。〔履歴 World.cs#268〕
-    private const double TechProdDiminishKnee = 2.0;    // 逓減が始まる技術水準（Math.Min の上限＝Math.Max の基準）
-    private const double TechProdDiminishSlope = 0.3;   // 閾値超の技術1あたりの追加生産性（逓減後の傾き）
+    // (1737) 逓減の定数 2 つ（膝 2.0・傾き 0.3）は括弧と一緒に消した。〔履歴 World.cs#268〕
 
     /// <summary>戦争熱（案Y）：好戦世論の公共圏（報道×識字×都市化×屈辱）・軍事費・伝統支配層（将校貴族）・兵士規模・外的脅威の合成。
     /// 0.5前後が中立。植民地獲得を許容する国内世論の基礎値。標的別のブルジョワ加点（不足資源を産む標的）は侵略評価時に上乗せ（段C）。</summary>

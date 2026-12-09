@@ -37,8 +37,8 @@ public class InstrumentsFslotTests
             var sim = Board(dir);
             var w = sim.Nations[0].World; var r = w.Regions[0];
             Instruments.SelectTables(null);
-            Instruments.ConsTerms(w, r, 0.50, 0.1, 1.0, 0.20, 0.30, 1.0, 1.0, 4.0, 10.0);
-            Instruments.ConsTerms(w, r, 0.30, 0.1, 1.0, 0.40, -0.10, 1.0, 1.0, 2.0, 14.0);
+            Instruments.ConsTerms(w, r, 0.50, 0.1, 0.20, 0.30, 1.0, 1.0, 4.0, 10.0);
+            Instruments.ConsTerms(w, r, 0.30, 0.1, 0.40, -0.10, 1.0, 1.0, 2.0, 14.0);
             Instruments.ConsRegionPaid(w, r, 1.5, 9.0);
             Instruments.ConsRegionPaid(w, r, 2.5, 9.0);
             var c = Instruments.FslotCells(w, r);
@@ -91,7 +91,7 @@ public class InstrumentsFslotTests
             var sim = Board(dir);
             var w = sim.Nations[0].World; var r = w.Regions[0];
             Instruments.SelectTables("nation_s");
-            Instruments.ConsTerms(w, r, 0.5, 0.1, 1.0, 0.2, 0.3, 1.0, 1.0, 4.0, 10.0);
+            Instruments.ConsTerms(w, r, 0.5, 0.1, 0.2, 0.3, 1.0, 1.0, 4.0, 10.0);
             Instruments.ConsRegionPaid(w, r, 1.5, 9.0);
             var c = Instruments.FslotCells(w, r);
             Assert.Equal("nan", c[0]);

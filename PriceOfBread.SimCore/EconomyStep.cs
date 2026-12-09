@@ -1011,7 +1011,7 @@ public static class EconomyStep
             // 無補償で工場を取られた資本家は次の投資を控える。〔履歴 EconomyStep.cs#146〕
             if (region.SeizureChill > 0) budget *= Math.Max(0, 1.0 - region.SeizureChill);
             // 収益駆動の投資：工業化の限界収益（飽和カーブの傾き＝逓減）が資本コストを上回る限り投資する。〔履歴 EconomyStep.cs#147〕
-            var (techLev, sat, grossReturn, hurdle) = InvestmentReturn(region, coef, productivityMultiplier);
+            var (sat, grossReturn, hurdle) = InvestmentReturn(region, coef);
             // クラウディングアウト（金利チャネル）：政府の借入で上がった国債金利プレミアムが民間投資のハードルを上げる ＝高債務国ほど民間投資が締め出され工業化が鈍る（資本希少国で強く・金本位の信用国は弱い＝条件付き）。〔履歴 EconomyStep.cs#148〕
             double netReturn = grossReturn - hurdle;
             // jointStock〔履歴 EconomyStep.cs#149〕
@@ -1030,7 +1030,7 @@ public static class EconomyStep
             construction = Math.Min(desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)));   // 予算は材料（経4で鉄道/機関車も可）＋工賃で按分
             if (Instruments.On && world is not null) Instruments.Construction(world, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), grossReturn, hurdle, buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#152〕
             if (Instruments.On && world is not null) Instruments.ConsRegion(world, region, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), budget / (buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac)), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac), construction);   // privateIndPerConstruction〔履歴 EconomyStep.cs#153〕
-            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, techLev, hurdle, netReturn, jointStock, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
+            if (Instruments.On && world is not null) Instruments.ConsTerms(world, region, grossReturn, sat, hurdle, netReturn, jointStock, privateAbsorb, desiredGrowth / Math.Max(Eps, privateIndPerConstruction), buildCostPerUnit * (1.0 + coef.ConstructionLaborWageFrac));   // privateIndPerConstruction〔履歴 EconomyStep.cs#154〕
             // 控除した量は決済で built に足し戻す（手持ち資材が工業化に結実）。〔履歴 EconomyStep.cs#155〕
             region.ConstructionCarryover ??= new double[ng];
             conCarryApplied ??= new double[ng];
@@ -2448,22 +2448,22 @@ public static class EconomyStep
 
     /// <summary>
     /// EconomyStep.Run の私的投資と World.ModernizeReturnShare（AI の近代化投資の信号）が同じ関数を通る。〔履歴 EconomyStep.cs#363〕
+    /// (1737) 技術の梃子（倍−1 に IndTechLeverage を掛けて粗の収益を押し上げる項）は技術水準の括弧と一緒に消した（台帳 A016）。
     /// </summary>
-    internal static (double TechLev, double Sat, double Gross, double Hurdle) InvestmentReturn(Region region, Coefficients coef, double productivityMultiplier)
+    internal static (double Sat, double Gross, double Hurdle) InvestmentReturn(Region region, Coefficients coef)
     {
-        double techLev = Math.Max(0, productivityMultiplier - 1.0);
         double sat = IndSaturation(region.ProductiveIndustrialization, coef);   // sat〔履歴 EconomyStep.cs#364〕
         double marginalGain = coef.IndProductivityGain / (sat * sat);
         double hurdle = coef.IndCapitalCost + coef.CrowdingOutWeight * region.CrowdingPremium - coef.EquityHeatEuphoria * region.FinancialHeat;
-        return (techLev, sat, marginalGain * (1.0 + coef.IndTechLeverage * techLev), hurdle);
+        return (sat, marginalGain, hurdle);
     }
 
     /// <summary>
     /// gross≦0 か NaN は 0。〔履歴 EconomyStep.cs#365〕
     /// </summary>
-    internal static double ReturnShare(Region region, Coefficients coef, double productivityMultiplier)
+    internal static double ReturnShare(Region region, Coefficients coef)
     {
-        var (_, _, gross, hurdle) = InvestmentReturn(region, coef, productivityMultiplier);
+        var (_, gross, hurdle) = InvestmentReturn(region, coef);
         return !(gross > 0) ? 0 : PoliticalQuantities.Clamp01(1.0 - hurdle / gross);
     }
 

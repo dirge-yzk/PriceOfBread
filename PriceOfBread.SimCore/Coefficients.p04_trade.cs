@@ -56,7 +56,6 @@ public sealed partial class Coefficients
     public double ScaleEconomyHalf = 1.5;         // 規模ボーナスが半分に達する u（産出/自国需要）
     public double RefrigerationEffect = 0.7;      // 完全な冷蔵で生鮮の腐敗が下がる最大割合（0で無効）
     public double IndCapitalCost = 0.7;           // 投資の資本コスト
-    public double IndTechLeverage = 2.4;          // 技術が工業化の収益を高める強さ（高技術国ほど高工業化＝国ごとの差を生む）
     public double ConsSteel = 1.0;   // 工場建設が食う束の鋼の量（鋼＋機械＋セメント＋製材）
     public double ConsMachine = 0.15;
     public double ConsCement = 0.4;

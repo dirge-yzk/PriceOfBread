@@ -12,7 +12,7 @@ public class TechLevelRemovalTests
     // ---- T0c 読み手の許可表は (1547) で RetiredNameRosterTests（廃止した名の名簿）へ移した。
 
     // ---- T0a 計器の列に技術水準が無い ---------------------------------------------------------------------------------
-    // 計器（INS=1 のときだけ出る生の表）の見出しと値に、技術水準の列 techLevel・techLevelIndex を戻さない。techLevelMean（投資の収益の技術の項＝別の量）は対象外。
+    // 計器（INS=1 のときだけ出る生の表）の見出しと値に、技術水準の列 techLevel・techLevelIndex を戻さない。（cons_s の列 techLevelMean は (1737) で投資の梃子と一緒に消した。）
     [Fact]
     public void 計器の列に技術水準が無い()
     {
@@ -171,20 +171,5 @@ public class TechLevelRemovalTests
         foreach (double k in new[] { 1.0, -0.5, 3.0 }) Assert.Equal(1.0, c.EraFactor(hi, k));
     }
 
-    // ---- 段5 技術の括弧（旗 TechProductivityBracketOff）-----------------------------------------------------------------
-    [Fact]
-    public void 段5_技術の括弧は旗が正なら外れ_旗0は今のまま()
-    {
-        var w = Britain().World; var r = w.Regions[0];
-        w.TechLevel = 1.0;
-        double with = w.TechProductivity(r);
-        w.TechLevel = 0.0;
-        double zero = w.TechProductivity(r);
-        Assert.True(with > zero * (1 + 1e-9), "対照：旗 0 で技術水準が生産性を上げない");
-        w.Coef.TechProductivityBracketOff = 1;
-        w.TechLevel = 1.0; double a = w.TechProductivity(r);
-        w.TechLevel = 0.0; double b0 = w.TechProductivity(r);
-        Assert.Equal(b0, a, 12);
-        Assert.True(a > 0);
-    }
+    // ---- 段5 技術の括弧：(1737) c219tl で旗 TechProductivityBracketOff ごと括弧を消した＝旗の試験は TechBracketRemovalTests の T1（技術水準が能力の倍を変えない）と T3（労働時間と罷業は残る）へ移した。
 }

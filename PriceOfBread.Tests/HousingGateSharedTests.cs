@@ -84,7 +84,7 @@ public class HousingGateSharedTests
         wc.IndProductivityScale = 2.5; wc.IndProductivityGain = 1.2;
         r.Industrialization = 2.0; r.OldVintageCapital = 0; r.StrandedVintage = 0;
         Assert.Equal(2.0, r.ProductiveIndustrialization);   // 前提：稼働資本は 2.0
-        var (_, sat, gross, _) = EconomyStep.InvestmentReturn(r, wc, 1.0);
+        var (sat, gross, _) = EconomyStep.InvestmentReturn(r, wc);
         double want = 1.0 + 2.0 / 2.5;                      // 手書き：1.8
         Assert.Equal(want, sat);
         Assert.Equal(1.2 / (want * want), gross);           // 限界収益の総収益＝Gain÷sat²（技術の梃子 0）

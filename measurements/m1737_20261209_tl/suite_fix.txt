@@ -1,0 +1,36 @@
+# (1737) c219tl フルスイートの赤 3 本の直しの記録（事前登録 §14）
+フルスイート：木 9e36b08f5・D:/PoB_work/c219tl_work/suite・2026-12-09 14:10:17〜14:33:00・同時の重い仕事 1（c219ci の印 heavy_c219ci.run）
+list-tests Tests(Category!=FullLength)=3529 分け: H1=38 H2=94 I1=353 I2=459 R=2585 分けの和=3529 Tests.Ui=262 和=3791 FullLength=7
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 31 s - PriceOfBread.Tests.dll (net10.0) 壁 275 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 4 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 245 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   353、スキップ:     0、合計:   353、期間: 4 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 277 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   458、スキップ:     0、合計:   459、期間: 4 m 46 s - PriceOfBread.Tests.dll (net10.0) 壁 290 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2583、スキップ:     1、合計:  2585、期間: 11 m 18 s - PriceOfBread.Tests.dll (net10.0) 壁 683 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 247) [< 1 ms]
+  失敗 PriceOfBread.Tests.Stage2Tests.技術進歩で都市化と生活水準が伸びる [256 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   262、スキップ:     0、合計:   262、期間: 1 m 12 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=1 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 6 m 11 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される [3 m 54 s]
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+和：合計 3791・合格 3787・失敗 2・スキップ 2
+赤の名 PriceOfBread.Tests.Stage2Tests.技術進歩で都市化と生活水準が伸びる;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 247)
+--list-tests の数 3791・欠け（list−和）0・一致
+## 接触の内訳の数え（試験と同じ盤面・使い捨ての試験 ZzProbeContactSeeds はコミットしない）
+新の木 450 四半期：seed 1789 rows 0
+新の木 450 四半期：seed 1790 rows 0
+新の木 450 四半期：seed 1791 rows 0
+新の木 450 四半期：seed 1792 rows 0
+新の木 450 四半期：seed 1793 rows 0
+新の木 450 四半期：seed 1794 rows 0
+新の木 450 四半期：seed 1795 rows 0
+新の木 450 四半期：seed 1796 rows 0
+新の木 450 四半期：seed 1798 rows 0
+新の木 450 四半期：seed 1799 rows 0
+新の木 450 四半期：seed 1800 rows 0
+新の木：seed 1797 q 450 rows 0 蒸気機関 E 1 最初 1783
+新の木：seed 1797 q 668 rows 1190 蒸気機関 E 2 最初 1783 機関車 E 22 最初 1907
+基線の木 e1f8dbca7：seed 1797 q 450 rows 10153 蒸気機関 E 54 最初 1783 機関車 E 31 最初 1813
+## 直した後の回し直し（赤だったクラス・SimCore は 0 行）
+新の木（Stage2Tests・WriterRatchetTests・接触の内訳 668 四半期）：成功!   -失敗:     0、合格:    67、スキップ:     0、合計:    67、期間: 7 m 58 s - PriceOfBread.Tests.d
+基線の木 e1f8dbca7（接触の内訳 668 四半期だけ）：成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 7 m 49 s - PriceOfBread.Tests.d
+直しを外す突然変異＝フルスイートの赤そのもの（項 34 の宣言 247・充足 0.9 の Assert・450 四半期）。

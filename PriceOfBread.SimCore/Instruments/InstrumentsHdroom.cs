@@ -5,7 +5,8 @@ namespace PriceOfBread.SimCore;
 // (1581) c179hr 計器 hdroom_s（国×CapitalMarket.Step の呼び＝四半期に 1 回）：同じ盤面で外資の余地の旧の式 max(0, 目標−国の平均の工業化度) と
 // 新の式 目標×（州の設備の収益の持ち分の重みつき平均）を並べる。力学の値を 1 つも書かない・乱数を引かない・新しいシミュの状態を作らない。
 // 旧と新は計器が自分で数える（事前登録 measurements/m1581_20261204_prereg_hr.txt の文から書いた＝CapitalMarket.Headroom・World.MeanIndustrialization・
-// World.ModernizeReturnShare・EconomyStep.ReturnShare は呼ばない）。依存として名乗る物：World.TechProductivity と World.StateInvestWeight（エンジンの純関数）。
+// World.ModernizeReturnShare・EconomyStep.ReturnShare は呼ばない）。依存として名乗る物：World.StateInvestWeight（エンジンの純関数）。
+// (1737) c219tl 技術の梃子（倍−1 に IndTechLeverage を掛ける項）を本体と同じ変更で消した＝写しも工業化の飽和とハードルだけ。
 // エンジンから受けるのは呼びの点の値（吸収・信用の門・政策金利の項・エンジンが使った余地×吸収・ret）だけ。
 public static partial class Instruments
 {
@@ -36,9 +37,8 @@ public static partial class Instruments
             if (ReferenceEquals(r, w.Region)) capitalTot = tot;
             if (!(r.CapitalEnabled && r.InvestorPopIndex >= 0)) continue;
             // 設備の収益の持ち分＝1−ハードル÷粗の収益（粗の収益が正でないときは 0・0〜1 に収める）
-            double techLev = System.Math.Max(0, w.TechProductivity(r) - 1.0);
             double sat = 1.0 + prod / c.IndProductivityScale;
-            double gross = c.IndProductivityGain / (sat * sat) * (1.0 + c.IndTechLeverage * techLev);
+            double gross = c.IndProductivityGain / (sat * sat);
             double hurdle = c.IndCapitalCost + c.CrowdingOutWeight * r.CrowdingPremium - c.EquityHeatEuphoria * r.FinancialHeat;
             double share = 0;
             if (gross > 0) { share = 1.0 - hurdle / gross; share = share < 0 ? 0 : share > 1 ? 1 : share; }
