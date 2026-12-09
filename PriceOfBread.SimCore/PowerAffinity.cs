@@ -162,13 +162,20 @@ public static class PowerAffinity
 
     public static bool ArmyHoldsCommand(World w)
     {
+        var p = ArmyHoldsCommandParts(w);
+        return p.CondA && p.CondB;
+    }
+
+    /// <summary>門の 2 つの条件を別々に読む（読むだけ・計器 armycmd_s の口）。条件 A＝議会制の系統の実績が負・条件 B＝文民の取り分が非負で 1−文民の制度より小さい。</summary>
+    public static (double Civ, double Civilian, bool CondA, bool CondB) ArmyHoldsCommandParts(World w)
+    {
         double civ = PowerShares.CivilianInstitutions(w);
         if (!(civ >= 0 && civ <= 1)) civ = 0;
         var s = Shares(w);
         double civilian = s[(int)Holder.Crown] + s[(int)Holder.Parliament];
-        if (!(civilian >= 0)) return false;
-        if (!(w.RegimeTrackRecord[1] < 0)) return false;
-        return civilian < 1.0 - civ;
+        bool a = w.RegimeTrackRecord[1] < 0;
+        bool b = civilian >= 0 && civilian < 1.0 - civ;
+        return (civ, civilian, a, b);
     }
 
     public static (double Crown, double Parliament, double Army) BudgetShares(World w)

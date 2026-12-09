@@ -223,6 +223,7 @@ public class InstrumentHookClosureTests
         [InlineData("Invfin", "invfin_s,invfinr_s")]   // (1478) 束（Tg.Invfin の群）
         [InlineData("Invfin/Invfin", "invfin_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
         [InlineData("Invfin/Invfinr", "invfinr_s")]   // (1478) 束の中の 1 表だけを選ぶ（入口の真偽を共有する組）
+        [InlineData("Armycmd", "armycmd_s")]   // (1749) 束（Tg.Armycmd）
         [InlineData("Coup", "coupgate_s")]   // (1599) 束（Tg.Coup）
         [InlineData("Rnd", "rnd_s")]   // (1599) 束（Tg.Rnd）
         [InlineData("Arrears", "arrears_s")]   // (1599) 束（Tg.Arrears）

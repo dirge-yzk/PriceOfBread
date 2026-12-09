@@ -22,6 +22,7 @@ internal static class Tg
     internal static bool Femp = true;
     internal static bool Osolve = true;   // (1712) c210os osolve_s
     internal static bool Coup = true;   // (1599) coupgate_s
+    internal static bool Armycmd = true;   // (1749) armycmd_s
     internal static bool Cwend = true;   // (1359)
     internal static bool Lawstep = true;   // (1372)
     internal static bool Habitlg = true;
@@ -84,6 +85,7 @@ internal static class Tg
         Femp = Instruments.Wants("femp_s");
         Osolve = Instruments.Wants("osolve_s");   // (1712)
         Coup = Instruments.Wants("coupgate_s");   // (1599)
+        Armycmd = Instruments.Wants("armycmd_s");   // (1749)
         Cwend = Instruments.Wants("cwend_s");   // (1359)
         Lawstep = Instruments.Wants("lawstep_s");   // (1372)
         Habitlg = Instruments.Wants("habitlg_s");
