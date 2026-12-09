@@ -14,7 +14,7 @@ public sealed partial class Coefficients
     public double PrivilegeStripMilitancy = 0.0;   // 0＝加算なし（恒等）
     public double PrivilegeMonopolyInLedger = 0.0;   // 0＝記帳なし＝恒等
     public double LaborFloorOffGate = 2.0;   // 事前登録 measurements/mw469_20261020_prereg.txt
-    public double LaborRecipeCostPerHead = 0;   // (1758) c225pw 0＝旧の規則（労働力の並存レシピの自己費用は産出 1 単位あたり MarginalCost・頭数は fraction 1.0）。正＝並存レシピの自己費用×(既定のレシピの Productivity÷そのレシピの Productivity)・同じ POP の労働力の生産者の頭数を 1÷max(1, 採算の乗数の和) で配る（事前登録 measurements/m1758_20261210_prereg_pw.txt）
+    public double LaborRecipeHeadsShare = 0;   // (1758) c225pw 0＝旧の規則（労働力の生産者は POP の全ての頭数で能力を持つ＝fraction 1.0）。正＝同じ POP の労働力の生産者（人力と並存レシピ）の頭数を 1÷max(1, 採算の乗数の和) で配る＝使う頭数は人数を超えない（事前登録 measurements/m1758_20261210_prereg_pw.txt 追記 1）
     public double EmptyPopDebtFirst = 0.0;   // 0＝何もしない
     public double GuildLawGate = 0.0;   // 主ゲート＝法が動く（Government/AI目標/要求経路/UI）
     public double GuildRentPremium = 0.0;   // 取り分＝職人の自営レシピの財への上乗せ（買い手価格×これ×法の度合×職人の供給シェア＝消費者→職人・台帳へ）

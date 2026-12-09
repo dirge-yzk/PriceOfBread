@@ -7,16 +7,19 @@ TREE, ART, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 ES = 'PriceOfBread.SimCore/EconomyStep.cs'
 CF = 'PriceOfBread.SimCore/Coefficients.p10_ai_silver_overrides.cs'
-GATES = 'FullyQualifiedName~LaborRecipeCostPerHeadTests'
+GATES = 'FullyQualifiedName~LaborRecipeHeadsShareTests'
 MUTS = [
-    ('μ-', '変異なし', ES, 'own *= CoexistProductivityRatio(s, region);', 'own *= CoexistProductivityRatio(s, region);', ''),
-    ('μ0', '旗の既定を 0（旧の道）', CF, 'public double LaborRecipeCostPerHead = 1;', 'public double LaborRecipeCostPerHead = 0;', ''),
-    ('μ1', '比を外す', ES, 'own *= CoexistProductivityRatio(s, region);', 'own *= 1.0;', ''),
-    ('μ2', '比でなく生産性の絶対値で割る', ES, 'own *= CoexistProductivityRatio(s, region);', 'own /= s.Productivity;', ''),
-    ('μ3', '全ての名付きレシピに掛ける', ES,
-     'internal static bool IsCoexistLaborRecipe(Producer s) => s.GoodId == Catalog.LaborId && s.RecipeName.Length > 0;',
-     'internal static bool IsCoexistLaborRecipe(Producer s) => s.RecipeName.Length > 0;', ''),
+    ('μ-', '変異なし', ES, 'return sum > 1.0 ? 1.0 / sum : 1.0;', 'return sum > 1.0 ? 1.0 / sum : 1.0;', ''),
+    ('μ0', '旗の既定を 0（旧の道）', CF, 'public double LaborRecipeHeadsShare = 1;', 'public double LaborRecipeHeadsShare = 0;', ''),
+    ('μ1', '自己費用に生産性の比をもう一度掛ける（取り下げた形 (a)＝二重）', ES,
+     'double own = s.MarginalCost * (world?.CostPriceLevel ?? 1.0);',
+     'double own = s.MarginalCost * (world?.CostPriceLevel ?? 1.0) * (s.GoodId == Catalog.LaborId && s.RecipeName.Length > 0 ? region.Producers.First(d => d.GoodId == s.GoodId && d.RecipeName.Length == 0).Productivity / s.Productivity : 1.0);', ''),
+    ('μ2', 'max(1,·) を外す（和が 1 未満でも割る）', ES, 'return sum > 1.0 ? 1.0 / sum : 1.0;', 'return sum > 0 ? 1.0 / sum : 1.0;', ''),
+    ('μ3', '採算の和に労働力でない生産者も足す', ES,
+     'if (p.GoodId != Catalog.LaborId || p.LaborPopIndex != lp || p.Bankrupt) continue;',
+     'if (p.LaborPopIndex != lp || p.Bankrupt) continue;', ''),
     ('μ4', '頭数の配りを 1.0 に戻す', ES, '(headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)', '(headsOn && s.GoodId == Catalog.LaborId ? 1.0 : 1.0)', ''),
+    ('μ5', '配りを工場の割り当てにも掛ける', ES, '? prodW[pi] / laborTotalW[lp]   // laborTotalW', '? (headsOn ? LaborHeadsShare(region, coef, world, lp, gateOf, sleep) : 1.0) * prodW[pi] / laborTotalW[lp]   // laborTotalW', ''),
 ]
 def run(cmd, log):
     with open(log, 'wb') as f:
