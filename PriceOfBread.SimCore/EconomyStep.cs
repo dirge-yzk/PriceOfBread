@@ -40,6 +40,7 @@ public static class EconomyStep
         public int[] SortSlot = [];    // ★(spt2) 財の Id→今の顔ぶれの位置＋1（NearSort.TryReorder の作業配列・全て 0 のまま返る）
         public Good[] SortBuf = [];    // ★(spt2) 並べ直しの作業配列
         public double[] FoodOvf = [], FoodDfc = [];   // PopNorm〔履歴 EconomyStep.cs#7〕
+        public double[] F2Mn = [];   // (1734) c218so 旗 StapleTwoTierSpread：籠の財ごとの州の市場の必要の和（頭で書き直す・2 回目の届かない残りを籠の財へ配る重み＝作業欄・セーブに載らない）
         public double[] StapleSubst = [], StapleSelf = [];          public double[] F2Lam = [], F2M = [], F2Short = [], F2Raw = [], F2R = [], F2Bp = [], F2Avail1 = [], F2CoreSold1 = [], F2CoreDem1 = [], F2Sold2 = [], F2E = [], F2Q = [], F2W = []; public Good[] F2Order = [];   // StapleSubst〔履歴 EconomyStep.cs#8〕・(1714) F2＝食の 2 段の段 1 の作業欄（POP ごと：λ・市場の必要 M・借りの不足・自給＋届いた量・2 回目の残り R／財ごと：買い値・1 回目の在庫＋産出・中核の売れた量と需要・2 回目の売れた量／2 回目の順／(1718) POP ごとの 2 回目の初めの残り F2Q・2 回目の順の財ごとの配りの割合 F2W）＝セーブに載らない・月ごとに頭で書き直す
     }
     /// <summary>
@@ -1853,7 +1854,7 @@ public static class EconomyStep
             costL[CostLedger.ConsumeSkipZeroPop] += skippedZero; costL[CostLedger.ConsumeZeroPopIndep] += zeroNow * consumedGoods;
         }
         if (costL is not null) costL[CostLedger.ConsumePopGoods] += (long)consumedGoods * region.Pops.Count;   // 計算量の台帳（診断）：消費で見た POP×財（必要の無い財を除く）
-        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, f2 ? scratch.F2Sold2 : null); }   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
+        if (insOn) { Instruments.ConsumeMonth(world!, insRows, insBound, insDesired, insDemand); Instruments.F2Tail(world!, region, f2 ? scratch.F2Sold2 : null, f2 ? scratch.F2CoreDem1 : null); }   // ConsumeMonth〔履歴 EconomyStep.cs#276〕
         insEnt?.Finish();   // Finish〔履歴 EconomyStep.cs#277〕
 
         // === 工場の投入支払い：同じ額を「投入費」と「投入財の売上」へ計上（相殺＝厳密保存）===
@@ -2737,6 +2738,7 @@ public static class EconomyStep
         if (sc.F2Bp.Length < ng) { sc.F2Bp = new double[ng]; sc.F2Avail1 = new double[ng]; sc.F2CoreSold1 = new double[ng]; sc.F2CoreDem1 = new double[ng]; sc.F2Sold2 = new double[ng]; sc.F2E = new double[ng]; }
         else System.Array.Clear(sc.F2Sold2, 0, ng);
         if (sc.F2W.Length < ngoods) sc.F2W = new double[ngoods];
+        if (sc.F2Mn.Length < ng) sc.F2Mn = new double[ng];   // (1734)
         if (sc.F2Order.Length < ngoods) sc.F2Order = new Good[ngoods];
         stapleCount = 0;
         while (stapleCount < ngoods && consumeOrder[stapleCount].Tier == GoodTier.Staple) stapleCount++;
@@ -2758,6 +2760,8 @@ public static class EconomyStep
             sc.F2Order[k] = g;
         }
         bool stk = coef.StapleTwoTierStock > 0;   // (1718) 安い食の費用を在庫を見て解く
+        bool spr = stk && coef.StapleTwoTierSpread > 0;   // (1734) 籠の財ごとの市場の必要の和（2 回目の届かない残りの配りの重み）
+        if (spr) for (int j = 0; j < n; j++) sc.F2Mn[sc.F2Order[j].Id] = 0;
         double mSum = 0;
         for (int i = 0; i < np; i++)
         {
@@ -2768,6 +2772,7 @@ public static class EconomyStep
                 int id = sc.F2Order[j].Id;
                 double mn = sc.F2E[id] * p.Size * Math.Max(0.0, 1.0 - p.SubsistenceShare * fdSelf[id]);   // 消費のループの marketNeed と同じ式
                 mNeed += mn; cPref += mn * sc.F2Bp[id];
+                if (spr) sc.F2Mn[id] += mn;   // (1734)
             }
             sc.F2M[i] = mNeed; sc.F2Lam[i] = cPref;   // (1718) F2Lam は次の周で λ に書き直す（ここは好む食の費用の仮置き＝値は同じ double のまま渡る）
             mSum += mNeed;
@@ -2807,17 +2812,26 @@ public static class EconomyStep
 
     /// <summary>(1718) 2 回目の配りの割合（旗 StapleTwoTierStock・2 回目の最初の財で 1 回）：POP ごとの 2 回目の初めの残り F2Q（R が Eps×M を超える POP だけ）と州の和 Rc を、
     /// 籠の財の 1 回目の残りの在庫 S へ買い値の安い順に詰める（q＝min(S, 詰めの残り)）。最も安い財は F2W＝1（残りの必要を全て記す＝届かない分はその財の超過の需要に 1 度だけ立つ・旧と同じ）。
-    /// 2 番目より後の財は F2W＝q÷Rc（その財の残りの在庫で届く量だけを記す＝同じ飢えを次の財にもう一度記さない）。Rc＝0 なら 0。</summary>
-    private static void StapleShare2(Region region, Scratch sc, int n, long[]? costL)
+    /// 2 番目より後の財は F2W＝q÷Rc（その財の残りの在庫で届く量だけを記す＝同じ飢えを次の財にもう一度記さない）。Rc＝0 なら 0。
+    /// (1734) 旗 StapleTwoTierSpread＝1：全ての財を F2W＝q÷Rc にし、籠の全体で届かない残り U＝Rc−Σq を籠の財へ市場の必要の和の割合 F2Mn÷ΣF2Mn で足す（ΣF2W＝1・記した需要の和＝買えた量＋U）。
+    /// Rc と F2Q_i は min(残りの必要 R_i, 2 回目の初めの残りの予算÷最初の財の買い値 bp0)（追記 2：買えない層の必要で縛られない層の配りを薄めない・予算 0 の段差なし＝StapleWant2 の afford と同じ形）。</summary>
+    private static void StapleShare2(Region region, Coefficients coef, Scratch sc, double bp0, int n, long[]? costL)
     {
+        bool spr = coef.StapleTwoTierSpread > 0;   // (1734)
         double rc = 0;
-        for (int i = 0; i < region.Pops.Count; i++) { double r = sc.F2R[i]; double q = r > Eps * sc.F2M[i] ? r : 0; sc.F2Q[i] = q; rc += q; }
+        for (int i = 0; i < region.Pops.Count; i++) { double r = sc.F2R[i]; double q = !(r > Eps * sc.F2M[i]) ? 0 : !spr ? r : region.Pops[i].RemainingBudget > 0 && bp0 > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / bp0) : 0; sc.F2Q[i] = q; rc += q; }
         double rest = rc;
         for (int j = 0; j < n; j++)
         {
             double q = Math.Min(region.Markets[sc.F2Order[j].Id].Stock, rest);
             rest -= q;
-            sc.F2W[j] = !(rc > 0) ? 0 : j == 0 ? 1 : q / rc;
+            sc.F2W[j] = !(rc > 0) ? 0 : j == 0 && !spr ? 1 : q / rc;
+        }
+        if (spr && rc > 0 && rest > 0)   // (1734) 届かない残りを籠の財へ連続の重みで記す（最も安い 1 財へ全てを記さない）
+        {
+            double mn = 0;
+            for (int j = 0; j < n; j++) mn += sc.F2Mn[sc.F2Order[j].Id];
+            if (mn > 0) for (int j = 0; j < n; j++) sc.F2W[j] += rest * (sc.F2Mn[sc.F2Order[j].Id] / mn) / rc;
         }
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の初めに POP の 1 周
     }
@@ -2827,7 +2841,7 @@ public static class EconomyStep
     private static double StapleWant2(Region region, Coefficients coef, Scratch sc, double buyerPrice, int j, int n, long[]? costL)
     {
         bool stk = coef.StapleTwoTierStock > 0;   // (1718) 2 回目の初めの残り×配りの割合（StapleShare2）
-        if (stk && j == 0) StapleShare2(region, sc, n, costL);
+        if (stk && j == 0) StapleShare2(region, coef, sc, buyerPrice, n, costL);
         double sum = 0;
         for (int i = 0; i < region.Pops.Count; i++)
         {

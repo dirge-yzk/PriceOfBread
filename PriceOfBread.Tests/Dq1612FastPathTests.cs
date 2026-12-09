@@ -90,7 +90,7 @@ public class Dq1612FastPathTests
     [Fact]
     public void 開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない()
     {
-        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: 1790);   // (1663) 種の選び直し（軌道に依る前提＝1789 は信用の倍率を消した木で前提が崩れる・1790 は新旧の両方の木で前提が立つ＝事前登録 m1663 の追記 3）
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: 1792);   // (1734) c218so 種の選び直し（㊴ 軌道に依る前提＝1790 は旗 StapleTwoTierSpread 1 の木で開戦に届かない・1792 は旗 0 と 1 の両方で前提が立ち機構の Assert も緑＝事前登録 m1734 の追記 3・measurements/m1734_20261209/seedprobe_dq1612.txt）。旧の注：(1663) 種の選び直し（軌道に依る前提＝1789 は信用の倍率を消した木で前提が崩れる・1790 は新旧の両方の木で前提が立つ＝事前登録 m1663 の追記 3）
         sim.Run(8);
         var d = sim.Diplomacy; var c = sim.Coef;
         var (fr, gb, jp, am) = (d.Powers[0], d.Powers[1], d.Powers[2], d.Powers[3]);

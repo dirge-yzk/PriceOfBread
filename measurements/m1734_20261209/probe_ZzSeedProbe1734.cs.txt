@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// (1734) 使い捨ての探り（コミットしない）：Dq1612FastPathTests の開戦の盤面が届く種を数える。
+public class ZzSeedProbe1734
+{
+    private static void SetTension(Diplomacy d, Power a, Power b, double v) => d.AddTension(a, b, v - d.Tension(a, b), TensionReason.Initial);
+
+    static string One(int seed)
+    {
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: (ulong)seed);
+        sim.Run(8);
+        var d = sim.Diplomacy; var c = sim.Coef;
+        var (fr, gb, jp, am) = (d.Powers[0], d.Powers[1], d.Powers[2], d.Powers[3]);
+        if (!(d.RankOf(am) == PowerRank.Minor && d.RankOf(fr) == d.RankOf(jp) && d.RankOf(fr) != PowerRank.Minor)) return "P1";
+        d.Wars.Clear();
+        var alliance = (HashSet<long>)typeof(Diplomacy).GetField("_alliance", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(d)!;
+        alliance.Clear();
+        var key = typeof(Diplomacy).GetMethod("Key", BindingFlags.NonPublic | BindingFlags.Static)!;
+        alliance.Add((long)key.Invoke(null, [jp, am])!); alliance.Add((long)key.Invoke(null, [jp, gb])!);
+        gb.IsPlayer = true;
+        gb.Military = 0.3; jp.Military = 0.001;
+        fr.Nation!.ExpansionWill = 1e9; fr.Nation.Coef.ColonizeSubmitRatio = 1e9;
+        SetTension(d, jp, fr, 100);
+        if (!(fr.Military > jp.Military * c.AppeaseMilitaryRatio && d.Tension(jp, fr) > c.FriendlyTensionMax)) return "P2";
+        var ai = typeof(Diplomacy).GetMethod("DiplomacyAI", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        ai.Invoke(d, [c]);
+        if (!(d.IsAtWar(fr, am) && d.IsAtWar(jp, fr))) return $"W(frAm={d.IsAtWar(fr, am)},jpFr={d.IsAtWar(jp, fr)})";
+        int atWarPairs = 0, bad = 0;
+        foreach (var p in d.Powers.Where(x => x.Nation is not null)) foreach (var q in d.Powers.Where(x => x.Nation is not null && x != p))
+            if (d.IsAtWar(p, q)) { atWarPairs++; if (d.TensionRampRemaining(p, q) != 0.0) bad++; }
+        return $"OK pairs={atWarPairs} bad={bad}";
+    }
+
+    [Fact]
+    public void Probe()
+    {
+        var lines = new List<string>();
+        for (int s = 1785; s <= 1800; s++) lines.Add($"{s}\t{Environment.GetEnvironmentVariable("POB_COEF")}\t{One(s)}");
+        System.IO.File.AppendAllLines(Environment.GetEnvironmentVariable("PROBE_OUT") ?? "D:/PoB_work/c218so_work/seedprobe.txt", lines);
+    }
+}

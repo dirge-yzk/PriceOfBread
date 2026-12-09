@@ -1,0 +1,32 @@
+1785		OK pairs=4 bad=0
+1786		OK pairs=4 bad=0
+1787		OK pairs=4 bad=0
+1788		OK pairs=4 bad=0
+1789		W(frAm=False,jpFr=False)
+1790		W(frAm=False,jpFr=False)
+1791		OK pairs=4 bad=0
+1792		OK pairs=4 bad=0
+1793		OK pairs=4 bad=0
+1794		W(frAm=False,jpFr=False)
+1795		OK pairs=4 bad=0
+1796		OK pairs=4 bad=0
+1797		OK pairs=4 bad=0
+1798		OK pairs=4 bad=0
+1799		OK pairs=4 bad=0
+1800		W(frAm=False,jpFr=False)
+1785	StapleTwoTierSpread=0	OK pairs=4 bad=1
+1786	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1787	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1788	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1789	StapleTwoTierSpread=0	W(frAm=False,jpFr=False)
+1790	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1791	StapleTwoTierSpread=0	OK pairs=4 bad=1
+1792	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1793	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1794	StapleTwoTierSpread=0	OK pairs=4 bad=1
+1795	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1796	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1797	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1798	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1799	StapleTwoTierSpread=0	OK pairs=4 bad=0
+1800	StapleTwoTierSpread=0	OK pairs=4 bad=0

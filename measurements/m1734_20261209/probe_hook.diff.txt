@@ -1,0 +1,22 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 282494a79..072f22bb9 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -8,7 +8,7 @@
+ /// （都市化は資本蓄積＝工業化の速度に縛られる）。RGO（原料）は土地労働ベースで資本制約なし。
+ /// </summary>
+ public static class EconomyStep
+-{
++{ public static System.Action<Region,int,int,double,double>? ZzP2;
+     private const double Eps = 1e-9;
+     internal const double InsuranceCoverageCap = 0.95;        // 健康保険の最大給付率（自己負担の下限＝5%）。internal＝ProductionDiag が買い手価格の分解で同じ上限を読む（値の写しを作らない）
+     private const int ServiceRankCount = 3;                   // 役務の購入優先順位の階層数（下層/中流/上流＝ServiceRank の 0/1/2）
+@@ -1594,7 +1594,7 @@ public static class EconomyStep
+                 p.GoodDemand = demand;
+                 popDemand += demand;
+             }
+-            if (p2) popDemand = StapleWant2(region, coef, scratch, buyerPrice, coi - f2S, f2N, costL);   // (1714) 2 回目の欲しい量＝min(残り R, 残りの予算÷買い値)・(1718) 旗 StapleTwoTierStock＝1 は R の代わりに 2 回目の初めの残り×配りの割合
++            if (p2) popDemand = StapleWant2(region, coef, scratch, buyerPrice, coi - f2S, f2N, costL); if (p2) ZzP2?.Invoke(region, gi, coi - f2S, popDemand, m.Stock);   // (1714) 2 回目の欲しい量＝min(残り R, 残りの予算÷買い値)・(1718) 旗 StapleTwoTierStock＝1 は R の代わりに 2 回目の初めの残り×配りの割合
+             // コア需要（消費・工場投入・建設投資・軍需）＝通常の比例配給。〔履歴 EconomyStep.cs#229〕
+             double coreDemand = p2 ? popDemand : popDemand + inputNeed[gi] + investDemand[gi] + militaryDemand[gi] + rebelDemand[gi]   // coreDemand〔履歴 EconomyStep.cs#230〕
+                               + inputTrickle[gi];

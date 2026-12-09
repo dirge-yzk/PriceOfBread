@@ -10,7 +10,8 @@ public static partial class Instruments
     internal const string F2HeaderText = "year\tq\tnation\tallPopK\tmarketNeedQty\tlam0PopK\tlamMidPopK\tlam1PopK\tbelowMinPopK\tpopBoughtQty\tgot1Qty\tgot2Qty"
         + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty"
         + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize"   // (1714) 追記 3：反証の中 1・中 2 の記録の列
-        + "\tcMinOldSum\tcMinStockSum\tunmetAboveMinStockQty\trest2Good0Qty\trest2Good1Qty\trest2Good2Qty\trest2Good3Qty\trest2Good4Qty";   // (1718) c213fb：安い食の費用の旧（M×最安の値）と在庫で詰めた形の和・後者で予算≧の POP の不足・2 回目の初めの残りの在庫（締めの在庫＋2 回目に売れた量）
+        + "\tcMinOldSum\tcMinStockSum\tunmetAboveMinStockQty\trest2Good0Qty\trest2Good1Qty\trest2Good2Qty\trest2Good3Qty\trest2Good4Qty"   // (1718) c213fb：安い食の費用の旧（M×最安の値）と在庫で詰めた形の和・後者で予算≧の POP の不足・2 回目の初めの残りの在庫（締めの在庫＋2 回目に売れた量）
+        + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty";   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
 
@@ -20,6 +21,9 @@ public static partial class Instruments
         public double CMinOld, CMinStock, UnmetAboveMinStock;   // (1718)
         public readonly double[] Got2Good = new double[F2Staples.Length];
         public readonly double[] Rest2Good = new double[F2Staples.Length];   // (1718)
+        public readonly double[] CapDem = new double[F2Staples.Length];   // (1734)
+        public double RegLeftUnmetN, RegLeftQty, RegUnmetQty;   // (1734)
+        public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
         public readonly System.Collections.Generic.List<bool> AboveMin = new();
@@ -100,28 +104,36 @@ public static partial class Instruments
     }
 
     /// <summary>消費の財のループの後：主食 5 財の階級の買った量の和（計器が自分で読む）と 2 回目に移した量（旗 0 は null＝0）を貯める。</summary>
-    internal static void F2Tail(World w, Region r, double[]? sold2)
+    internal static void F2Tail(World w, Region r, double[]? sold2, double[]? dem1 = null)
     {
         if (!Tg.F2 || w.WarmupFrozen) return;
         var a = F2Accs.GetValue(w, _ => new F2Acc());
+        bool capital = ReferenceEquals(r, w.Region);   // (1734)
         for (int k = 0; k < F2Staples.Length; k++)
         {
             int g = F2Staples[k];
             if (g >= r.Markets.Length) continue;
+            if (capital) a.CapDem[k] = r.Markets[g].LastDemand;   // (1734) 首都州の月の値で上書き＝四半期の最後の月が残る
+            if (dem1 is not null && g < dem1.Length) a.Dem1Good[k] += dem1[g];   // (1734)
             if (r.Markets[g].PopBought is { } pb) foreach (var v in pb) a.PopBought += v;
             if (sold2 is not null && g < sold2.Length) { a.Got2 += sold2[g]; a.Got2Good[k] += sold2[g]; }
             a.Rest2Good[k] += r.Markets[g].Stock + (sold2 is not null && g < sold2.Length ? sold2[g] : 0);   // (1718) 2 回目の初めの残りの在庫（旗 0 は締めの在庫）
         }
         // (1714) 追記 3（反証の中 1・記録）：締めの後に残った食の不足 FoodNeed−FoodMet（Nutrition＝1 の間は量）と、そのうち頭で予算≧安い食の費用（計器の式）だった POP の分。
         bool match = ReferenceEquals(a.HeadRegion, r) && a.AboveMin.Count == r.Pops.Count && a.AboveMinStock.Count == r.Pops.Count;
+        double uReg = 0;   // (1734) この州×月の予算≧在庫で詰めた費用の POP の不足
         for (int i = 0; i < r.Pops.Count; i++)
         {
             double u = r.Pops[i].FoodNeed - r.Pops[i].FoodMet;
             if (!(u > 0)) continue;
             a.Unmet += u;
             if (match && a.AboveMin[i]) a.UnmetAboveMin += u;
-            if (match && a.AboveMinStock[i]) a.UnmetAboveMinStock += u;   // (1718)
+            if (match && a.AboveMinStock[i]) { a.UnmetAboveMinStock += u; uReg += u; }   // (1718)・(1734)
         }
+        // (1734) c218so：(b) の州×月の読み＝同じ州に予算≧在庫で詰めた費用の POP の不足と籠の主食（BaseNeed＞0）の締めの在庫が両方正（国×四半期の和では州をまたぐので読めない＝(1724) の教訓②）。
+        double left = 0;
+        foreach (var g in r.Goods) { if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue; double s = r.Markets[g.Id].Stock; if (s > 0) left += s; }
+        if (uReg > 0 && left > 0) { a.RegLeftUnmetN += 1; a.RegLeftQty += left; a.RegUnmetQty += uReg; }
         a.HeadRegion = null;
     }
 
@@ -146,10 +158,13 @@ public static partial class Instruments
               .Append('\t').Append(FR(a.DlnPref2)).Append('\t').Append(FR(a.DlnCheap3));
             sb.Append('\t').Append(FR(a.CMinOld)).Append('\t').Append(FR(a.CMinStock)).Append('\t').Append(FR(a.UnmetAboveMinStock));   // (1718)
             for (int k = 0; k < a.Rest2Good.Length; k++) sb.Append('\t').Append(FR(a.Rest2Good[k]));
+            for (int k = 0; k < a.CapDem.Length; k++) sb.Append('\t').Append(FR(a.CapDem[k]));   // (1734)
+            sb.Append('\t').Append(FR(a.RegLeftUnmetN)).Append('\t').Append(FR(a.RegLeftQty)).Append('\t').Append(FR(a.RegUnmetQty));   // (1734)
             sk.W.WriteLine(sb.ToString());
             a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
+            a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
         }
     }
 
