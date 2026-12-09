@@ -16,18 +16,20 @@ M = [
           ('if (spr && rc > 0 && rest > 0)', 'if (false && spr && rc > 0 && rest > 0)', 1)]),
  # μ3：重みの正規化を外す（÷ΣF2Mn を外す）→ T2・T6・T10・T12
  ('mu3', [('sc.F2W[j] += rest * (sc.F2Mn[sc.F2Order[j].Id] / mn) / rc;', 'sc.F2W[j] += rest * sc.F2Mn[sc.F2Order[j].Id] / rc;', 1)]),
- # μ4：縛られた層を分母に戻す（予算の条件を外す）→ T4
- ('mu4', [(' && (!spr || region.Pops[i].RemainingBudget > 0) ? r : 0;', ' ? r : 0;', 1)]),
+ # μ4（追記 2 で改めた）：予算の縛りを全て外す（F2Q＝残りの必要の全量）→ T4・T4b・U2
+ ('mu4', [('region.Pops[i].RemainingBudget > 0 && bp0 > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / bp0) : 0;', 'r;', 1)]),
  # μ5：留めを外す（最後の財の届かなかった残りを 0）→ T3・U1・U4・U5・EconomyTests 備蓄
  ('mu5', [('double unfilled = f2Stk && p2 ? scratch.F2R[fdI] - qty : p.GoodDemand - qty;', 'double unfilled = f2Stk && p2 ? 0 : p.GoodDemand - qty;', 1)]),
  # μ6（追記 1）：λ の安い食の費用の単価を詰めた量でなく必要の和で割る（(1718) の mu5）→ T14（1 回目の需要の口へ替えた後も λ の番人であること）
  ('mu6', [('return filled > 0 ? cost / filled : 0;', 'return filled > 0 ? cost / need : 0;', 1)]),
  # μ7（追記 1）：1 回目の需要の口を外す（計器へ渡さない）→ T14
  ('mu7', [('f2 ? scratch.F2Sold2 : null, f2 ? scratch.F2CoreDem1 : null); }', 'f2 ? scratch.F2Sold2 : null, null); }', 1)]),
+ # μ8（追記 2）：前半の形に戻す（予算＞0 なら残りの必要の全量・予算 0 の段差）→ T4b
+ ('mu8', [('Math.Min(r, region.Pops[i].RemainingBudget / bp0)', 'r', 1)]),
 ]
 only = sys.argv[1:] or [m[0] for m in M]
 orig = open(ES, 'rb').read()
-out = open(W + '/mut_results.txt', 'a', encoding='utf-8', newline='\n')
+out = open(W + '/' + os.environ.get('MUTOUT', 'mut_results.txt'), 'a', encoding='utf-8', newline='\n')
 NS = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
 try:
     for name, reps in M:
@@ -44,7 +46,7 @@ try:
         if bad:
             continue
         open(ES, 'wb').write(b)
-        rd = f'{W}/mut_trx/{name}'
+        rd = f'{W}/' + os.environ.get('MUTTRX', 'mut_trx') + f'/{name}'
         os.makedirs(rd, exist_ok=True)
         for f in glob.glob(rd + '/*.trx'):
             os.remove(f)
