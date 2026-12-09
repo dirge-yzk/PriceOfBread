@@ -76,9 +76,10 @@ public class PoliticsStepFusionTests
     }
 
     // (1746) c222sa：天命の満足の項と MeanSatisfactionPol を消した木（満足度は需要の台帳 NeedMet÷NeedTotal で置く）で取り直した（旧 4606721093879751474・4603132852148387946・104・22201231709988281・-3344643892882560757）
-    private const long GoldenLegitimacyBits = 4606721003981962090L;
-    private const long GoldenMandateBits = 4602678819172646912L;
+    // (1746) 後半：天命に符号つきの不満度の項を足した木で取り直した（前半 4606721003981962090・4602678819172646912・104・4588346975217237433・-7948432550519374657）。
+    private const long GoldenLegitimacyBits = 4606721006463706859L;
+    private const long GoldenMandateBits = 4602691310445872360L;
     private const int GoldenCount = 104;
-    private const long GoldenXor = 4588346975217237433L;
-    private const long GoldenSum = -7948432550519374657L;
+    private const long GoldenXor = 4588357555606214941L;
+    private const long GoldenSum = -7948420111807341811L;
 }

@@ -87,7 +87,7 @@ public class DerivedValueRatchetTests
     [InlineData("Legitimacy", "8:cfebefd1c6d4")]
     [InlineData("WarExhaustion", "2:14f29848e9c2")]
     [InlineData("Consciousness", "1:4528fbd19204")]
-    [InlineData("DynasticMandate", "1:ab831a24e001")]   // (1746) 天命の目標の局所変数 dynPerf から満足の項を消した（旧 1:c9254de8b673）
+    [InlineData("DynasticMandate", "1:942ae7f06419")]   // (1746) 天命の目標の局所変数 dynPerf の満足の項を符号つきの不満度の項へ付け替えた（旧 1:c9254de8b673・前半 1:ab831a24e001）
     public void 局所変数を通る入力は文の指紋で守る(string spec, string fingerprint)
     {
         var texts = ValueScan.EngineFiles(SimCoreDir()).Select(File.ReadAllText).ToList();

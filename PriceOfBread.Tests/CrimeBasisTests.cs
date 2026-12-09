@@ -19,9 +19,12 @@ public class CrimeBasisTests
         var sim = new Simulation(NationConfig.Russia().ToScenario(101), new NullAgent());
         var w = sim.World;
         w.Coef.CrimeOrderPerPop = 1e12;   // 秩序≒0（警察が回らない州）＝犯罪率が上限に近い
-        var r = w.Regions.First(x => x.Pops.Count >= 5);
+        static bool Mass(Pop p) => p.IsCommoner && !p.IsModernElite;   // (1746) 犯罪の母体は大衆＝盗む側は大衆の POP から選ぶ（追記 2・㊴）
+        var r = w.Regions.First(x => x.Pops.Count >= 5 && x.Pops.Any(Mass));
+        Assert.True(r.Pops.Count >= 5 && r.Pops.Any(Mass), "前提：大衆の POP を持つ 5 POP 以上の州が無い");
         foreach (var p in r.Pops) { p.SetFill(1.0); p.Militancy = 0.0; p.SetSavings(0); p.LastEarnedPerMonth = new MoneyPerMonth(0); }
-        var big = r.Pops[0]; var zero = r.Pops[1]; var small = r.Pops[2]; var huge = r.Pops[3]; var thief = r.Pops[4];
+        var thief = r.Pops.First(Mass); var rest = r.Pops.Where(p => p != thief).ToList();
+        var big = rest[0]; var zero = rest[1]; var small = rest[2]; var huge = rest[3];
         big.SetSavings(1.0e6); big.LastEarnedPerMonth = new MoneyPerMonth(1000.0);       // 所得が小さく貯蓄が大きい
         huge.SetSavings(1.0e9); huge.LastEarnedPerMonth = new MoneyPerMonth(1000.0);     // 同じ所得で貯蓄が1000倍
         zero.SetSavings(0.0); zero.LastEarnedPerMonth = new MoneyPerMonth(500.0);        // 貯蓄0で所得あり
