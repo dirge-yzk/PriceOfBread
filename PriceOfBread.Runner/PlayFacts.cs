@@ -209,6 +209,51 @@ internal static class PlayFacts
     /// <summary>(1691) 整形した字が 0 になる値（-0.3 など）は「0」と出す（N0 は -0 と出す）。</summary>
     internal static string MoneyN0(double v) => Math.Abs(v) < 0.5 ? "0" : v.ToString("N0");
 
+    /// <summary>(1731) 食の行（tp21 N3）：主食の充足と日用品の充足を人口で重みづけて出す（読む量は Pop.FoodFill と NeedMet／NeedTotal・どちらも要らない層は 1.0＝FoodFill と同じ作法）。
+    /// 飢えの死者は世界の欄に無い（局所変数と計器だけ）ので〈測れない〉と名乗る。食糧暴動は機構が無いので行を作らない。</summary>
+    internal static string FoodLine(World w)
+    {
+        double size = 0, food = 0, daily = 0;
+        foreach (var r in w.Regions)
+            foreach (var p in r.Pops)
+            {
+                size += p.Size;
+                food += p.FoodFill * p.Size;
+                daily += (p.NeedTotal > 1e-9 ? Clamp01(p.NeedMet / p.NeedTotal) : 1.0) * p.Size;
+            }
+        double d = size > 1e-9 ? size : 1.0;
+        return $"食： 主食の充足 {food / d:F3}　日用品の充足 {daily / d:F3}（どちらも人口加重）　飢えの死者 測れない（計器の外では読める量が無い）";
+    }
+
+    /// <summary>(1731) 兌換に加入 × の理由（tp20 F4）：切り下げの記憶が線を超えているか（本体の判定 Fiscal.CurrencyMemoryBroken を呼ぶ＝式を写さない）。加入中・貨幣の無い世界では空。</summary>
+    internal static string GoldReasonNote(World w)
+    {
+        if (w.OnGoldStandard || !w.MonetaryEnabled) return "";
+        bool broken = Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CapitalFlightDistrustThreshold);
+        return broken ? $"　戻れない理由： 切り下げの記憶 {MoneyN0(w.CumulativeDevaluation)} が線を超えている"
+                      : $"　切り下げの記憶 {MoneyN0(w.CumulativeDevaluation)} は線の下（戻れない理由は記憶ではない）";
+    }
+
+    /// <summary>(1731) 切り下げの行（tp21 N2）：台帳の切り下げ（Devalue）の直近の 1 四半期の差が正なら 1 行。記憶の差では判定しない（記憶は薄れるので小さな切り下げを見落とす）。差が取れない再生（前の台帳なし）は空。</summary>
+    internal static string DevalueNote(World w, double[]? ledBefore)
+    {
+        if (ledBefore is null) return "";
+        double d = w.TreasuryLedger[(int)TreasuryCat.Devalue] - ledBefore[(int)TreasuryCat.Devalue];
+        return d > 0 ? $"通貨の切り下げ： 直近の四半期に国庫の不足を切り下げで埋めた {MoneyN0(d)}（収入の区分 Devalue・累計 {MoneyN0(w.TreasuryLedger[(int)TreasuryCat.Devalue])}）" : "";
+    }
+
+    /// <summary>(1731) その州のその財に工場があるか＝補助金の掛かる先（FindFactory が引いた 1 本が投資済み：国営か民営の棟・国営の目標・建設中のどれか）。FindFactory は投資の無い生産者も返す。</summary>
+    internal static bool HasFactory(World w, Region r, int goodId)
+        => World.FindFactory(r, goodId) is { } p && (w.StateUnitsOf(p) + w.PrivateUnitsOf(p) > 0 || p.StateTarget > 0 || p.ConstructionLeft > 0);
+
+    /// <summary>(1731) !target の置いた後の分母が要求より大きい時の理由（本体 SetFactoryTarget は Planned を 目標と 建っている数＋建設予定 の大きい方で返す）。要求どおりなら空。</summary>
+    internal static string TargetFloorNote(World w, int gi, int requested, (int State, int Private, int Pending, int Planned) after)
+    {
+        if (Catalog.Goods[gi].Tier == GoodTier.Service) return "（役務の財は全国の目標を置かない＝本体は黙って何もしない）";
+        int built = after.State + after.Private + after.Pending;
+        return after.Planned > requested && built > requested ? $"（分母は建っている数と建設予定の和 {built} より下へは下がらない＝国営 {after.State}・民営 {after.Private}・建設予定 {after.Pending}）" : "";
+    }
+
     /// <summary>(1691) 勝勢：陸の押しが両側 0（WarOutlook が 0.5 を返す条件そのもの）なら「接触なし」・そうでなければ百分率（値は WarOutlook のまま）。</summary>
     internal static string WinShareText(Diplomacy dip, Power me, Power foe, Coefficients c, double winShare)
         => dip.FrontPush(me, foe, c) + dip.FrontPush(foe, me, c) > 1e-9 ? winShare.ToString("P0") : "接触なし";
@@ -222,12 +267,13 @@ internal static class PlayFacts
     internal static List<string> RecentEvents(IReadOnlyList<string> log, int logStart, string name, int worldMax = 40, int ownMax = 15)
     {
         var own = new List<string>();
+        var ownIdx = new HashSet<int>();   // (1731) tp21 N6：自国の行は世界の最後の行には二度出さない（同じ添字を外す）
         for (int i = log.Count - 1; i >= Math.Max(0, logStart) && own.Count < ownMax; i--)
-            if (name.Length > 0 && log[i].Contains(name, StringComparison.Ordinal)) own.Add($"  {log[i]}");
+            if (name.Length > 0 && log[i].Contains(name, StringComparison.Ordinal)) { own.Add($"  {log[i]}"); ownIdx.Add(i); }
         own.Reverse();
         var lines = new List<string>();
         if (own.Count > 0) { lines.Add($"自国（{name}）を含む行："); lines.AddRange(own); lines.Add("世界の最後の行："); }
-        for (int i = Math.Max(logStart, log.Count - worldMax); i < log.Count; i++) lines.Add($"  {log[i]}");
+        for (int i = Math.Max(logStart, log.Count - worldMax); i < log.Count; i++) if (!ownIdx.Contains(i)) lines.Add($"  {log[i]}");
         return lines;
     }
 

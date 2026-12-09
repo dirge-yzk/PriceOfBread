@@ -111,7 +111,9 @@ internal static class PlayHarness
 
         // ---- 5) 保存 ----
         world.Explain = null;   // ★(435) 説明台帳は保存に載せない（World.Explain は [NonSerialized] でなく、載せると state.bin が約 3KB 増え旧版と比べられない）＝再開のたびに上で付け直す。これで state.bin は台帳を付けない旧版とバイト一致
-        using (var fs = File.Create(statePath)) SaveGame.Save(sim, fs);
+        string stateTmp = statePath + ".tmp";   // (1731) tp21 N6：一時の名へ書いてから置き換える（書きかけで落ちても前の state.bin が残る）
+        using (var fs = File.Create(stateTmp)) SaveGame.Save(sim, fs);
+        File.Move(stateTmp, statePath, overwrite: true);
         return 0;
     }
 
@@ -275,8 +277,24 @@ internal static class PlayHarness
             object v;
             if (f.FieldType == typeof(double)) v = double.Parse(val, CultureInfo.InvariantCulture);
             else if (f.FieldType == typeof(bool)) v = bool.Parse(val);
-            else if (f.FieldType == typeof(int)) v = int.Parse(val, CultureInfo.InvariantCulture);
-            else if (f.FieldType.IsEnum) v = Enum.Parse(f.FieldType, val, ignoreCase: true);
+            else if (f.FieldType == typeof(int))
+            {
+                int iv = int.Parse(val, CultureInfo.InvariantCulture);
+                // (1731) tp20 F6：通貨制度の目標は enum MonetaryStandardLaw（不換・銀・金）の段だけ＝範囲の外は置かない（旧は 99 を受けた）
+                if (key == nameof(NationPolicy.MonetaryTarget) && !Enum.IsDefined(typeof(MonetaryStandardLaw), iv))
+                    return $"⚠{key}={val} は段の外＝置かない（{string.Join("／", Enum.GetValues<MonetaryStandardLaw>().Select(m => $"{(int)m}={m}"))}）";
+                v = iv;
+            }
+            else if (f.FieldType.IsEnum)
+            {
+                if (!Enum.TryParse(f.FieldType, val, ignoreCase: true, out object? pv) || (!Enum.IsDefined(f.FieldType, pv!) && !f.FieldType.IsDefined(typeof(FlagsAttribute), false)))
+                {   // (1731) tp21 N5：欄名の enum に段の字を書き違えた時は例外の名でなく、その法の段の名の一覧を返す
+                    var owner = LawCatalog.All.FirstOrDefault(l => l.Key == key || Array.IndexOf(l.Fields, key) >= 0);
+                    return owner is null ? $"⚠段が読めない: {val}（{key}・{string.Join("／", Enum.GetNames(f.FieldType))}）"
+                                         : $"⚠段が読めない: {val}（{key} の段：{string.Join("／", owner.Stages)}・欄の値：{string.Join("／", Enum.GetNames(f.FieldType))}）";
+                }
+                v = pv!;
+            }
             else return $"⚠扱えない型: {key}（{f.FieldType.Name}）";
             object old = f.GetValue(world.Policy)!;
             string rounded = "";
@@ -332,13 +350,15 @@ internal static class PlayHarness
         sb.AppendLine($"人口 {pop:N0}（都市 {urbanPop / N:P1}）　識字 {lit / N:P1}　生活水準 {NationalScore.MeanSatisfaction(w):F3}　闘争度 {Politics.AvgMassMilitancy(w):F3}　政治意識 {cons / N:F3}");   // ★2026-09-26（sweep-13）：生活水準と闘争度は画面・帯と同じ大衆の母集団（エンジンの1本）＝旧は全POPの別の数
         // ★(410) 00-HARN の残り：闘争度は 4 本の目標の和（クランプ前）へ速さ σ で追う在庫＝ヘッダーの闘争度と和は一致しない。画面の階級のホバーと同じ名前・同じ 0.5% 未満の省略。
         sb.AppendLine($"闘争度の目標の内訳（大衆・人口加重・和は在庫が追う先）： {MilParts(milMass, massSize)}");
-        sb.AppendLine($"国庫 {PlayFacts.MoneyN0(w.Treasury.Value)}　名目GDP {w.NominalGdpPerMonth:N0}　エリート {w.Elite:F3}　pop貯蓄計 {savings:N0}");
+        sb.AppendLine($"国庫 {PlayFacts.MoneyN0(w.Treasury.Value)}　名目GDP {w.NominalGdpPerMonth:N0}　エリート {w.Elite:F3}　pop貯蓄計 {PlayFacts.MoneyN0(savings)}");
         sb.AppendLine(PlayFacts.EliteBreakdownLine(w));   // (1705) tp14-3
         AppendEconomy(sb, w, period);   // ★(450) §2-5：名目だけでなく実質・1 人あたりの落ち込みと画面と同じ景気の判定
         // ★(435) 画面のヘッダー・財政タブにあって報告に無かった物（物価・通貨制度・為替・兌換・行政力・政治資本）。文言は画面と同じ関数（PlayText）。
-        sb.AppendLine($"物価水準 {PlayText.PriceLevelText(w)}　為替 {PlayText.ExchangeRateText(w)}　通貨制度 現在 {w.MonetaryLaw}（兌換に加入 {(w.OnGoldStandard ? "○" : "×")}{(w.GoldStandardSuspendedInCrisis ? "・危機で兌換停止" : "")}） ／ 目標 {(MonetaryStandardLaw)Math.Clamp(w.Policy.MonetaryTarget, 0, 2)}　兌換カバー率 {PlayText.CoverText(w)}（維持線 {w.Coef.GoldCoverMin.Value:P0}）　資本移動 {(w.CapitalControlLaw ? "規制" : "自由")}");
+        sb.AppendLine($"物価水準 {PlayText.PriceLevelText(w)}　為替 {PlayText.ExchangeRateText(w)}　通貨制度 現在 {w.MonetaryLaw}（兌換に加入 {(w.OnGoldStandard ? "○" : "×")}{(w.GoldStandardSuspendedInCrisis ? "・危機で兌換停止" : "")}） ／ 目標 {(MonetaryStandardLaw)Math.Clamp(w.Policy.MonetaryTarget, 0, 2)}　兌換カバー率 {PlayText.CoverText(w)}（維持線 {w.Coef.GoldCoverMin.Value:P0}）　資本移動 {(w.CapitalControlLaw ? "規制" : "自由")}{PlayFacts.GoldReasonNote(w)}");
         sb.AppendLine($"国債残高 {w.GovDebt.Value:N0}　外資信用 {w.CreditRating:P0}　政策金利 目標 {w.Policy.InterestRateTarget:P0}／実効 {w.InterestRate:P0}{PlayText.GoldRateNote(w)}{PlayText.RateStepNote(w)}　貸出金利 {w.LoanRatePerYear.Value:P1}　行政力 {w.AdminEfficiency:P0}　政治資本 {PlayText.PoliticalCapitalText(w)}");
         sb.AppendLine(PlayText.BankLine(w));   // (1683) tp9 項 4
+        sb.AppendLine(PlayFacts.FoodLine(w));   // (1731) tp21 N3
+        if (PlayFacts.DevalueNote(w, ledBefore) is { Length: > 0 } dvNote) sb.AppendLine(dvNote);   // (1731) tp21 N2
 
         AppendPeriod(sb, sim, w, sp, period);   // ★(450) 期間中の景気の出来事と戦争
         foreach (var war in sim.Diplomacy.Wars.Where(x => x.A.Id == sp.Id || x.B.Id == sp.Id)) sb.AppendLine(PlayText.ActiveWarLine(war, sp));   // (1683) tp9 項 6：交戦中の戦況（期間の有無によらない）
@@ -369,7 +389,7 @@ internal static class PlayHarness
 
         // ★(435) 収支の台帳は**開始からの累計**（区分ごと・収入が正・支出が負）。名乗りを付け、直近の 1 四半期の値を並べる（旧は累計を名乗らず、四半期の値は引き算で出すしかなかった）。
         var led = w.TreasuryLedger;
-        string Cat(TreasuryCat c) => ledBefore is null ? $"{CatLabel(c)}:{led[(int)c]:N0}" : $"{CatLabel(c)}:{led[(int)c]:N0}（直近の四半期 {led[(int)c] - ledBefore[(int)c]:+#,0;-#,0;0}）";
+        string Cat(TreasuryCat c) => ledBefore is null ? $"{CatLabel(c)}:{PlayFacts.MoneyN0(led[(int)c])}" : $"{CatLabel(c)}:{PlayFacts.MoneyN0(led[(int)c])}（直近の四半期 {led[(int)c] - ledBefore[(int)c]:+#,0;-#,0;0}）";
         // ★(450) §2-19：戦費（WarCost）は賠償の受取と払いの**正味**＝賠償の受け手では累計が正になる（旧は支出の行に正の値が出て〈累計のはずの数字が符号を変える〉と読めた）。累計が正なら収入の行に置く。
         bool warNetIn = led[(int)TreasuryCat.WarCost] > 0.5;
         var incomeCats = warNetIn ? IncomeCats.Append(TreasuryCat.WarCost).ToArray() : IncomeCats;
@@ -437,11 +457,11 @@ internal static class PlayHarness
         sb.AppendLine();
         sb.AppendLine("---- 階級（人数／識字／生活水準／闘争度）----");
         sb.AppendLine("  階級の名前表： " + string.Join(" ／ ", classNames.Select(kv => $"{kv.Key}={kv.Value}")));
-        foreach (var kv in byClass.OrderByDescending(x => x.Value.size).Take(14))
+        foreach (var kv in byClass.Where(x => x.Value.size > 0).OrderByDescending(x => x.Value.size).Take(14))   // (1731) tp19 N4：人数 0 の階級は出さない
         {
             var (size, l, st, m2, sv) = kv.Value;
             double sz = Math.Max(1, size);
-            sb.AppendLine($"  階級{kv.Key,2} {(classNames.TryGetValue(kv.Key, out var cn) ? cn : "？"),-8}  {size,12:N0}  識字{l / sz,5:P0}  水準{st / sz,6:F3}  闘争{m2 / sz,6:F3}  貯蓄{sv,12:N0}"
+            sb.AppendLine($"  階級{kv.Key,2} {(classNames.TryGetValue(kv.Key, out var cn) ? cn : "？"),-8}  {size,12:N0}  識字{l / sz,5:P0}  水準{st / sz,6:F3}  闘争{m2 / sz,6:F3}  貯蓄{PlayFacts.MoneyN0(sv),12}"
                 + (milByClass.TryGetValue(kv.Key, out var mcls) ? $"　目標［{MilParts(mcls, size)}］" : ""));   // ★(410) 闘争度の目標の 4 本（画面のホバーと同じ名前）
         }
 
@@ -602,7 +622,9 @@ internal static class PlayHarness
                     if (gi < 0) return $"⚠財が無い: {a[2]}";
                     var (ok, priv, why) = w.CanSubsidize(ri, gi);
                     if (!ok) return $"⚠補助金 {a[1]}/{a[2]} 不可：{(why.Length > 0 ? why : "産地なし")}";
+                    if (!PlayFacts.HasFactory(w, w.Regions[ri], gi)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5
                     if (!double.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double rate)) return $"⚠率が読めない: {a[3]}（0〜1）";
+                    if (!double.IsFinite(rate)) return $"⚠率 {a[3]} は有限の数でない＝置かない（0〜1）";   // (1731) tp20 F9：NaN は SetSubsidyRate の丸めで黙って 0 % になる
                     w.SetSubsidyRate(ri, gi, rate);
                     double got = World.FindFactory(w.Regions[ri], gi)?.SubsidyRate.Value ?? 0;   // ★(435) 置いた率を読み戻す（0〜1 に丸められる）
                     return $"補助金 {a[1]}/{a[2]} = {got:P0}{(Math.Abs(got - rate) > 1e-9 ? $"（要求 {rate:P0} は 0〜1 に丸めた）" : "")}（民営持分 {priv:P0}）";
@@ -767,7 +789,7 @@ internal static class PlayHarness
                     else return $"⚠目標の指定が読めない: {a[2]}（▲|▼|+n|-n|=n）";
                     w.SetFactoryTarget(gi, target);
                     var c1 = w.FactoryCounter(gi);
-                    return $"全国工場の目標 {a[1]}: 分母 {c0.Planned}→{c1.Planned}{(target != w.FactoryTargetOf(gi) ? $"（要求 {target} は 0〜{w.FactoryTargetMax} に丸めた）" : "")}（国営 {c1.State}・民営 {c1.Private}・建設予定 {c1.Pending}・上限 {w.FactoryTargetMax}）";
+                    return $"全国工場の目標 {a[1]}: 分母 {c0.Planned}→{c1.Planned}{(target != w.FactoryTargetOf(gi) ? $"（要求 {target} は 0〜{w.FactoryTargetMax} に丸めた）" : "")}（国営 {c1.State}・民営 {c1.Private}・建設予定 {c1.Pending}・上限 {w.FactoryTargetMax}）{PlayFacts.TargetFloorNote(w, gi, target, c1)}";   // (1731) tp19 N3：=0 が効かない時は本体の理由
                 }
                 case "mega":   // App: StartMega → Megaprojects.TryStart
                 {
