@@ -333,18 +333,7 @@ public sealed class World
     /// <summary>
     /// ⚠議会の予算権は3つのパイ（選挙doc E12〜E15）実装まで ParliamentControl で暫定代用（8c 未決＝差し替え前提）。〔履歴 World.cs#59〕
     /// </summary>
-    // 監視の3因子（UIホバーが同じ値を読む＝式の重複禁止・単一情報源）。〔履歴 World.cs#60〕
-    public double OversightPress => Coef.OversightFactorScale * Censorship switch { CensorshipLaw.FreePress => 1.0, CensorshipLaw.Censorship => Coef.OversightPressCensored, _ => 0.0 };   // ★AUD-10：裸の数値を係数へ（値は据え置き＝恒等）
-    public double OversightMerit => Coef.OversightFactorScale * Bureaucracy switch { BureaucracyLaw.Professional => 1.0, BureaucracyLaw.MeritExam => Coef.OversightMeritExam, _ => 0.0 };   // ★AUD-10：同上
-    public double OversightBudget => Coef.OversightFactorScale * (ParliamentControl >= 0 ? PoliticalQuantities.Clamp01(ParliamentControl) : 0);   // 未初期化(-1)＝予算権なし側へ
-    public double OversightV2
-    {
-        get
-        {
-            double v = 1.0 - (1.0 - OversightPress) * (1.0 - OversightMerit) * (1.0 - OversightBudget);
-            return !(v >= 0 && v <= 1) ? 0 : v;   // NaNは監視なし側へ倒す（否定形で書く）
-        }
-    }
+    // 監視の3因子は消した（(1745)・読み手 0）。〔履歴 World.cs#60〕
     public MoneyPerMonth LastColonialUpkeepPerMonth { get; internal set; }      // 直近月の植民地維持費（駐留・海軍の俸給＝現金分）の実支払い（診断・予算表。〔履歴 World.cs#61〕
     public double LastTributeOutPerQuarter { get; internal set; }          // 直近四半期に宗主へ払った貢納（診断・予算表＝月表示は/3。〔履歴 World.cs#62〕
     public double LastTributeInPerQuarter { get; internal set; }           // 直近四半期に属国から受け取った貢納合計（同上）

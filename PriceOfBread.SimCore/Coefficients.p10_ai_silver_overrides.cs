@@ -33,9 +33,6 @@ public sealed partial class Coefficients
     public Share DepositGradeKnee = new(0.5);         // 残量がこの割合を切ると品位が線形に低下し始める（浅い高品位層が尽きる点）
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）
     public double BonanzaDepositYears = 60.0;     // 大鉱床の発見が州の鉱脈に足す量（初めの量の年率換算の年数＝初めの量×これ÷DepositYearsAtBirth・産地の発見 Discovery.OpenSite）
-    public double OversightPressCensored = 0.4;   // 検閲付き報道の監視力（自由報道=1.0・国家報道のみ=0.0）
-    public double OversightMeritExam = 0.6;       // 科挙型（資格任用）の監視力（専門官僚=1.0・猟官=0.0）
-    public double OversightFactorScale = 1.0;   // 1.0＝旧とビット恒等（press自由1.0→noisy-or飽和→汚職0）
     public double RgoScaleSpeedFactor = 0.25;   // 鉱山・畑の規模調整速度の倍率（坑道・開墾＝年単位。時定数は均衡を動かさない＝掃討基準の免除カテゴリ）
     public RatePerMonth MintFloorBuyRatePerMonth = new(0.25);    // 床モードの月次購入率（在庫のこの割合まで/月）
     public RatePerMonth MintReserveSellRatePerMonth = new(0.08); // 法が本位金属を捨てたあと準備を市場へ売る月次率（独1873-79のターラー銀売却＝暴落を深めた投げ売り。売り切りに約1年）
