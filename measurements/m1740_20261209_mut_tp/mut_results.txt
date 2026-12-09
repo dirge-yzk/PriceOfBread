@@ -1,0 +1,23 @@
+(1740) c220tp 突然変異の結果（使い捨ての木 D:/PoB_work/c220tp_work/mutwt＝083a0c8c3・台本 scripts/instruments/c220tp/run_mut.sh・mut_tp.py）
+回し方: bash run_mut.sh D:/PoB_work/c220tp_work/mutwt D:/PoB_work/c220tp_work/mut D:/PoB_work/c220tp_work/mut_art（名指しの --filter＝ForeignShareTreatyTests|AiFirstWaveTests|RetiredNameRosterTests）
+予言（事前登録 §4）と実際：μ1→T1・μ2→T2・μ3→T3・μ4→T4＋AI移民・μ5→T5・μ6→T1・μ7→T3＝全て予言どおりに赤。原形は全て緑。
+μ4・μ5 は名簿の番人（UnequalTreatyRead の SimCore の許可の行の数）も赤＝シミュが真偽を読み直すと番人が止める。
+
+変異ごとの赤の試験（trx から）:
+orig	試験 36・赤 0	
+m1	試験 36・赤 1	PriceOfBread.Tests.ForeignShareTreatyTests.T1_講和で港に立つ外国の持分は距離で連続に薄まり6000kmで跳ばない
+m2	試験 36・赤 1	PriceOfBread.Tests.ForeignShareTreatyTests.T2_賠償は距離で倍にならない
+m3	試験 36・赤 1	PriceOfBread.Tests.ForeignShareTreatyTests.T3_外国の持分の風化は持ち主ごとの国力の比に連続に比例し速さはRuleRelaxSpeed
+m4	試験 36・赤 3	PriceOfBread.Tests.ForeignShareTreatyTests.T4_AIの移民の法は港の外国の持分で開かない / PriceOfBread.Tests.AiFirstWaveTests.移民制限法のAIは流入の圧力で締め_開くのは資本の要求だけ(law: Closed, inflow: 0, unemployment: 0, treatyPorts: 1, capitalCrisis: False, expect: Closed) / PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり
+m5	試験 36・赤 2	PriceOfBread.Tests.ForeignShareTreatyTests.T5_戦争熱の屈辱の項は港の外国の持分に比例する / PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり
+m6	試験 36・赤 1	PriceOfBread.Tests.ForeignShareTreatyTests.T1_講和で港に立つ外国の持分は距離で連続に薄まり6000kmで跳ばない
+m7	試験 36・赤 1	PriceOfBread.Tests.ForeignShareTreatyTests.T3_外国の持分の風化は持ち主ごとの国力の比に連続に比例し速さはRuleRelaxSpeed
+
+apply.log:
+m1: PriceOfBread.SimCore/Diplomacy.cs 置き換えた
+m2: PriceOfBread.SimCore/Diplomacy.cs 置き換えた
+m3: PriceOfBread.SimCore/Diplomacy.cs 置き換えた
+m4: PriceOfBread.SimCore/SelfPlay.cs 置き換えた
+m5: PriceOfBread.SimCore/PoliticalQuantities.cs 置き換えた
+m6: PriceOfBread.SimCore/Diplomacy.cs 置き換えた
+m7: PriceOfBread.SimCore/Diplomacy.cs 置き換えた
