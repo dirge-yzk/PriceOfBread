@@ -23,6 +23,7 @@ public static partial class Instruments
         public readonly double[] Rest2Good = new double[F2Staples.Length];   // (1718)
         public readonly double[] CapDem = new double[F2Staples.Length];   // (1734)
         public double RegLeftUnmetN, RegLeftQty, RegUnmetQty;   // (1734)
+        public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
         public readonly System.Collections.Generic.List<bool> AboveMin = new();
@@ -103,7 +104,7 @@ public static partial class Instruments
     }
 
     /// <summary>消費の財のループの後：主食 5 財の階級の買った量の和（計器が自分で読む）と 2 回目に移した量（旗 0 は null＝0）を貯める。</summary>
-    internal static void F2Tail(World w, Region r, double[]? sold2)
+    internal static void F2Tail(World w, Region r, double[]? sold2, double[]? dem1 = null)
     {
         if (!Tg.F2 || w.WarmupFrozen) return;
         var a = F2Accs.GetValue(w, _ => new F2Acc());
@@ -113,6 +114,7 @@ public static partial class Instruments
             int g = F2Staples[k];
             if (g >= r.Markets.Length) continue;
             if (capital) a.CapDem[k] = r.Markets[g].LastDemand;   // (1734) 首都州の月の値で上書き＝四半期の最後の月が残る
+            if (dem1 is not null && g < dem1.Length) a.Dem1Good[k] += dem1[g];   // (1734)
             if (r.Markets[g].PopBought is { } pb) foreach (var v in pb) a.PopBought += v;
             if (sold2 is not null && g < sold2.Length) { a.Got2 += sold2[g]; a.Got2Good[k] += sold2[g]; }
             a.Rest2Good[k] += r.Markets[g].Stock + (sold2 is not null && g < sold2.Length ? sold2[g] : 0);   // (1718) 2 回目の初めの残りの在庫（旗 0 は締めの在庫）
@@ -162,7 +164,7 @@ public static partial class Instruments
             a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
-            a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem);   // (1734)
+            a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
         }
     }
 
