@@ -145,6 +145,7 @@ def fmt(v):
 def main():
     if len(sys.argv) < 4:
         print(__doc__ or "usage: read_tp.py <base> <arm> <seed0> [n]"); sys.exit(2)
+    sys.stdout.reconfigure(newline="\n")   # 出力は LF（Windows の文字モードで CRLF にしない）
     base, arm, s0 = sys.argv[1], sys.argv[2], int(sys.argv[3])
     nseed = int(sys.argv[4]) if len(sys.argv) > 4 and not sys.argv[4].startswith("--") else 10
     seeds = list(range(s0, s0 + nseed))
