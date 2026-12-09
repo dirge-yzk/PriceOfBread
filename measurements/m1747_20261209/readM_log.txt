@@ -1,0 +1,29 @@
+args INS=D:/PoB_work/m1747d_work/out_m1747M_10/ins CARD=D:/PoB_work/m1747d_work/b10_m1747M_10.txt BCARD=b10_20261209_m1741_ins BASE=D:/PoB_work/keep_1744/base_ins TAG=m1747M OUT=D:/PoB_work/m1747_work/readM SB=1 K=E:/PoB_work/keep_1711 NGB=ng1741_20261209:m1741 2026-12-10 00:30:04
+stop base copied from D:/PoB_work/wt_m1747/measurements/m1741_20261209/readM・D:/PoB_work/wt_m1747/measurements/m1487_20261201/readN1
+capabroad rc=0
+trade186 rc=0
+popjump rc=0
+stop906 rc=0
+stop1330 rc=0
+pxjump rc=0
+hol rc=0
+holres rc=0
+holbase rc=0
+gdpz rc=0
+plvl rc=0
+ukdef rc=0
+home rc=0
+ng rc=0
+wars rc=0
+warcount rc=0
+rebirth rc=0
+rebirth_base rc=0
+natcount rc=0
+formcount rc=0
+gtread rc=0
+ally_runs rc=0
+invreason rc=0
+read_sa rc=0
+saextra rc=0
+discread rc=0
+READDONE

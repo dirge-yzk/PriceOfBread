@@ -1,0 +1,4 @@
+(1747) 合流（2026-12-10）が消した物（作者のセッションの段 ②・作者 2026-12-05「D・Eドライブの削除は自由にしてください。ただし、PoB関係のファイルに限ります」）
+D:/PoB_work/keep_1741（base_ins 1450 本・約 31GB・keepsum は measurements/m1741_20261209/keepsum_insraw1741.tsv）＝新しい keep D:/PoB_work/keep_1747/base_ins の keepsum（1428 本）を確かめた後・D: の空き 59.7GB が次の合流の床 68GB に届かなかったため。消した後の D: 92.2GB。
+E:/PoB_work/keep_1735（a11 1081 本・約 19GB・keepsum は measurements/m1735_20261209/ にある）＝新しい keep E:/PoB_work/keep_1747/a11 の keepsum（1057 本）を確かめた後・E: の空き 50.4GB が次の合流の床 53GB に届かなかったため。消した後の E: 70.6GB。
+ほかに消したのは自分で作った物だけ（腕 Z の木 wt_m1747z・ident_m1747z・m1747z_tmp・M の作業 D:/PoB_work/m1747d_work・S11 の作業 E:/PoB_work/m1747s_work・素の 5 種 E:/PoB_work/m1747p_work）。腕の生は keep_1747 へ移した。

@@ -56,6 +56,5 @@ python -X utf8 -I "$S/m1703/ally_runs.py" "$INS" $SB 10 > "$OUT/ally_runs.txt" 2
 if [ "$SB" = 1 ]; then python -X utf8 -I "$S/m1713/invreason.py" "$BASE" "$INS" $SB 10 > "$OUT/invreason.txt" 2>&1; echo "invreason rc=$?"; fi
 python -X utf8 -I "$S/c222sa/read_sa.py" "$BASE" "$INS" --seeds $SB-$SE > "$OUT/read_sa.txt" 2>&1; echo "read_sa rc=$?"
 python -X utf8 -I "$S/m1747/saextra.py" "$BASE" "$INS" $SB 10 > "$OUT/saextra.txt" 2>&1; echo "saextra rc=$?"
-python -X utf8 -I "$S/m1747/tpextra.py" "$INS" $SB 10 > "$OUT/tpextra.txt" 2>&1; echo "tpextra rc=$?"
 python -X utf8 -I "$S/m1738/discread.py" "$BASE" "$INS" $SB 10 > "$OUT/discread.txt" 2>&1; echo "discread rc=$?"
 echo READDONE

@@ -1,0 +1,22 @@
+# saextra（記録だけ）seeds 11-20 base E:/PoB_work/keep_1741/a11 arm E:/PoB_work/m1747s_work/out_m1747S_10_s11/ins
+to_bourgeois	base=0	arm=0
+to_military	base=0	arm=0
+polity_trans_all	base=802	arm=824
+gate_closed_top	スイス	closedShare=0.3479	legit_base=0.74456	legit_arm=0.65718	ratio=0.8826	trans_base=0	trans_arm=0
+gate_closed_top	アメリカ	closedShare=0.2049	legit_base=0.78835	legit_arm=0.67393	ratio=0.8549	trans_base=0	trans_arm=0
+gate_closed_top	アラビア	closedShare=0.1689	legit_base=0.67076	legit_arm=0.65615	ratio=0.9782	trans_base=22	trans_arm=20
+gate_closed_top	スウェーデン	closedShare=0.1683	legit_base=0.57911	legit_arm=0.53322	ratio=0.9208	trans_base=14	trans_arm=16
+gate_closed_top	ヴュルテンベルク	closedShare=0.1599	legit_base=0.63871	legit_arm=0.61691	ratio=0.9659	trans_base=35	trans_arm=18
+theft_total	base=1.03108e+06	arm=1.09854e+06	ratio=1.065	seeds=10/10
+  theft	ロシア	base=112698	arm=99662.5	ratio=0.8843
+  theft	イギリス	base=58328.7	arm=76236	ratio=1.307
+  theft	ポーランド	base=51388.3	arm=53020.5	ratio=1.032
+  theft	両シチリア	base=44373	arm=46120.9	ratio=1.039
+  theft	アフガニスタン	base=38083.5	arm=41959.1	ratio=1.102
+  theft	ネーデルラント	base=37147.4	arm=42652.6	ratio=1.148
+  theft	清	base=34481.9	arm=60934.3	ratio=1.767
+  theft	アルジェ摂政国	base=29618.9	arm=32365.9	ratio=1.093
+  theft	ペルシャ	base=28776.3	arm=28218.5	ratio=0.9806
+  theft	サルデーニャ＝ピエモンテ	base=28025.5	arm=28457	ratio=1.015
+bankrupt_sum	base=9.83668e+06	arm=9.83407e+06	ratio=0.9997
+contact_missing_seeds	base=4	arm=3

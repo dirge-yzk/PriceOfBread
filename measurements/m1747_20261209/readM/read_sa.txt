@@ -1,0 +1,37 @@
+# read_sa（記録だけ）seeds 1 - 10 base D:/PoB_work/keep_1744/base_ins arm D:/PoB_work/m1747d_work/out_m1747M_10/ins
+seeds	base=10	arm=10
+rows	base=146875	arm=146981
+nations	base=68	arm=69
+sat_mean	base=0.206633	arm=0.205374	arm/base=0.9939
+dis_mean	base=0.0298344	arm=0.0297026	arm/base=0.9956
+mil_mean	base=0.0806567	arm=0.0799953	arm/base=0.9918
+coop_old_mean	base=-0.00316839	arm=-0.00397373	arm/base=1.254
+coop_new_mean	base=-0.0806567	arm=-0.0799953	arm/base=0.9918
+coop_old_pos_share	base=0.477896	arm=0.477245	arm/base=0.9986
+coop_new_pos_share	base=0	arm=0
+gate_old_open_share	base=0.931295	arm=0.930433	arm/base=0.9991
+mandate_sat_term_mean	base=0.0333095	arm=0.0324101	arm/base=0.973
+mandate_sat_term_pos_share	base=0.604916	arm=0.597322	arm/base=0.9874
+crime_vessel_ratio_massapprox	base=1.20668	arm=1.20376	arm/base=0.9976
+crime_vessel_new_over_old	base=none	arm=0.955839
+coop_signed_mean	base=-0.0884858	arm=-0.0878993	arm/base=0.9934
+coop_signed_pos_share	base=0.155602	arm=0.159415	arm/base=1.025
+mandate_signed_term_mean	base=-0.00783857	arm=-0.00791788	arm/base=1.01
+mandate_signed_term_pos_share	base=0.491629	arm=0.491594	arm/base=0.9999
+rec1_neg_share_old	base=0.246574	arm=0.229108	arm/base=0.9292
+rec_cur_pos_share_old	base=0.286743	arm=0.295176	arm/base=1.029
+rec1_neg_share_half	base=0.426048	arm=0.417216	arm/base=0.9793
+rec_cur_pos_share_half	base=0	arm=0
+rec1_neg_share_new	base=0.420326	arm=0.407568	arm/base=0.9696
+rec_cur_pos_share_new	base=0.00618762	arm=0.0102129	arm/base=1.651
+rec_rows	base=60120	arm=60120
+arm_regRec1_neg_share	base=none	arm=0.5356
+arm_coopPublic_mean	base=none	arm=-0.0878834
+arm_coopPublic_pos_share	base=none	arm=0.159204
+crime_vessel_mass_over_all	base=none	arm=0.823193
+polity_transitions	base=871	arm=868
+mandate_mean	base=0.543991	arm=0.492434	arm/base=0.9052
+mandate_gt05_share	base=0.645903	arm=0.502235	arm/base=0.7776
+legitimacy_mean	base=0.750542	arm=0.736867	arm/base=0.9818
+theft_sum_per_month	base=1.03771e+06	arm=1.0925e+06	arm/base=1.053
+theft_seeds	base=10	arm=10
