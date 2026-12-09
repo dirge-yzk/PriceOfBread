@@ -171,9 +171,9 @@ public class TradeInstrumentTests
         double sumI = 0, sumE = 0;
         foreach (var (k, v) in agg) { Near(v.exp, v.imp, 1e-9, "量の保存 " + k); Assert.True(v.impV >= v.expV * (1 - 1e-9), "輸入の額（CIF）は輸出の額（FOB）以上 " + k); sumI += v.impV; sumE += v.expV; }
         Assert.True(sumI > sumE * 1.01, $"運賃の分だけ CIF が FOB を上回る（CIF {sumI}・FOB {sumE}）");
-        // (2) 平均の値段は財の基準の値段の桁（別の出所）。自国の通貨のまま積む・換算を二重に掛けると中央値がずれる
+        // (2) 平均の値段÷財の基準の値段（別の出所）の中央値は記録だけ（今の世界の帯を門にしない・作者 2026-11-16 ①）。換算の取り違えは (2b) が為替 0.6 の盤面で拾う
         Assert.True(pmRef.Count >= 100, "対照：値段の行が 100 以上ある");
-        double mp = pmRef[pmRef.Count / 2]; Assert.True(mp > 0.5 && mp < 2, "平均の値段÷基準の値段の中央値 " + mp);
+        record($"G4 記録：平均の値段÷基準の値段の中央値 {pmRef[pmRef.Count / 2]:G4}（門にしない）");
         // (2b) 最後の年の平均の値段は、エンジンの州の値段の平均×FxRate（金建て）と財ごとの国の和で合う（為替が 1 の国だけでは換算の抜けが見えない＝G4Fx）
         string lastYear = t.R.Max(r => int.Parse(t.S(r, "year"))).ToString(); int checkedGoods = 0;
         foreach (var gname in goods)
