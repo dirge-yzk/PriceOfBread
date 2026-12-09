@@ -10,9 +10,6 @@ public static class Discovery
 {
     public const double TermMax = 70.0, GateScore = 100.0;
 
-    public static double Difficulty(int row, Coefficients c) => DifficultyOf(Catalog.Discoveries[row].Decade, c);
-    public static double DifficultyOf(int decade, Coefficients c)
-        => c.DiscoveryTechPerDecade * (decade - Catalog.DiscoveryBaseDecade) / 10.0;
 
     internal static double EngineerUse(Producer p)
     {
@@ -35,11 +32,6 @@ public static class Discovery
             a += eng[g];
         }
         return a;
-    }
-
-    internal static void SeedCompatRows(World w)
-    {
-        if (SyntheticDyeRow >= 0 && !(w.Coef.DiscoveryEngineerHalfPerMonth > 0)) w.Discovered[SyntheticDyeRow] = true;
     }
 
     internal static double[] ParentEngineersByRow(World w, WorldView? view, Coefficients c)
@@ -121,7 +113,6 @@ public static class Discovery
     public static readonly int SteamRow = Catalog.DiscoveryRowOf(Catalog.LaborId, "蒸気機関");
     public static readonly int LocomotiveRow = Catalog.DiscoveryRowOf(Catalog.LocomotiveId, "");
     public static readonly int ReeferRow = Catalog.DiscoveryRowOf(Catalog.RefrigeratorId, "");
-    public static readonly int SyntheticDyeRow = Catalog.DiscoveryRowOf(Catalog.DyeId, "合成染料");
     public static bool SteamPower(bool[]? known) => Known(known, SteamRow);
     public static bool RailTransport(bool[]? known) => Known(known, LocomotiveRow);
     public static bool Refrigeration(bool[]? known) => Known(known, ReeferRow);
