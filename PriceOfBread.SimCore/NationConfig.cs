@@ -47,7 +47,7 @@ public sealed class NationConfig
         SharedWorld = sharedWorld, Seed = seed, StartYear = Calendar.StartYear, Kind = ScenarioKind.Nation, NationConfig = this,
         PoliticsEnabled = true, InitialPolity = Polity, FiscalEnabled = true,
         InitialPollTax = Government.TaxValue(PolicyAxis.PollTax, PollTaxStage), InitialLandTax = Government.TaxValue(PolicyAxis.LandTax, LandTaxStage), InitialTreasury = Treasury, InitialGovDebt = GovDebt, InitialBureaucracy = Bureaucracy, InitialMassMilitancy = InitialMassMilitancy, BaseCoercion = Coercion,
-        EducationLaw = Education, ExternalPressure = 0.3,
+        EducationLaw = Education,
         InitialInterestRate = InitialInterestRate,
         InitialTariff = InitialTariff,
         InitialSuffrage = InitialSuffrage, InitialCensorship = InitialCensorship,

@@ -30,7 +30,6 @@ public class FactoryCounterTests
             InitialTreasury = 1_000_000,
             BaseCoercion = 400,
             EducationLaw = EducationLaw.Religious,
-            ExternalPressure = 0.1,
         }, new NullAgent());
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         sim.World.Coef.InfraBudgetScale = 0;

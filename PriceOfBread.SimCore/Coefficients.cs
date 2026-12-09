@@ -100,7 +100,7 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double ReactionFromLoss = 0;   // （日本固有ではなく全世界＝識字を読む全ての量に効く）
     public double IdeologyAffinitySlope = 2.3;        // 倍率排除⑧：政体×思想の制度座標の距離→親和の傾き（親和=clamp(2−slope×距離,−1,2)）
     public double PolityCoordDriftWeight = 0.4;       // 倍率排除⑧段階2：現政体の参加軸を実際の参政権へドリフトする割合（0=固定/段階1・1=完全に実参政権）
-    public double ReformPressureBoost = 0.5;          // 外圧が改革派の力を増す（明治の追い風 §A-11）※§8 導出：均衡分布（エリート天井ゲートで元値に復帰）
+    // (1743) 外圧の追い風の係数は消した（外圧ごと・作者 12-09・行の数を保つ注）
     public double LegitimacyErosionRate = 0.0175;     // 制度ギャップ1単位あたりの正統性侵食（四半期フロー）
     public double RepresentationThreshold = 0.6;      // この Freedom 以上の体制は代表的＝意識による正統性侵食を受けない（旧 authMonarchy 以外 erosion=0 の連続版）
     public double ReformMilitancyRelief = 0.5;        // 譲歩が鎮める係数（Politics の 3 か所＝譲歩で庶民の闘争度・内戦の決着で反乱者・州の譲歩）

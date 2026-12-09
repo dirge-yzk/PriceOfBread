@@ -11,7 +11,7 @@ public class FactorySlotLaborTests
     {
         Seed = s, StartYear = 1789, Kind = ScenarioKind.France, PoliticsEnabled = true, InitialPolity = Polity.Absolutist,
         FiscalEnabled = true, TaxRate = 0.10, InitialPollTax = 1.0, InitialTreasury = 1_000_000, BaseCoercion = 400,
-        EducationLaw = EducationLaw.Religious, ExternalPressure = 0.1,
+        EducationLaw = EducationLaw.Religious,
     };
 
     /// <summary>小麦粉・パン・他の適格な工場が門の開いた状態で揃う州を探し、他の適格な工場の取り分を 0 に置く。</summary>

@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 
 public class Stage3Tests
 {
-    private static Scenario Stg3(ulong s, EducationLaw edu, double coercion, double pressure) => new()
+    private static Scenario Stg3(ulong s, EducationLaw edu, double coercion) => new()
     {
         Seed = s,
         Kind = ScenarioKind.AgrarianToUrban,
@@ -14,14 +14,13 @@ public class Stage3Tests
         InitialPolity = Polity.Absolutist,
         EducationLaw = edu,
         EducationSpending = 1.0,
-        ExternalPressure = pressure,
         BaseCoercion = coercion,
     };
 
     [Fact]
     public void 公教育と外圧と弱い治安維持力で明治型に転換する()   // M6 ＋ Meiji
     {
-        var sim = new Simulation(Stg3(1, EducationLaw.Public, 300, 0.7), new NullAgent());
+        var sim = new Simulation(Stg3(1, EducationLaw.Public, 300), new NullAgent());
         sim.Run(400);
         // ★2026-10-19 (431)：政体の着地（漸進改革＝立憲君主制か共和政か）は創発の主張で機構の不変条件ではない。不満度が思想の入力に入る新しい既定（二量分離の完成）で共和政へ着地するようになった
         //   ＝着地の種類の固定を外し（成績表の政体の読みが見る）、機構の主張＝外圧と公教育の下で絶対王政のままではいない・その政体の自由が革新の閾値を越える、を残す。
@@ -33,7 +32,7 @@ public class Stage3Tests
     [Fact]
     public void 強い治安維持力下は絶対王政のまま工業化する徳川型()   // Tokugawa（採用で二番手）
     {
-        var sim = new Simulation(Stg3(1, EducationLaw.Public, 2500, 0.0), new NullAgent());
+        var sim = new Simulation(Stg3(1, EducationLaw.Public, 2500), new NullAgent());
         sim.Run(400);
         Assert.Equal(Polity.Absolutist, sim.World.Polity);
         // ★(383) 〈採用天井で頭打ち＝世界の技術水準に届かない（永遠の二番手・§2.8）〉は史実の形の主張（創発）で機構の不変条件ではない。
@@ -44,7 +43,7 @@ public class Stage3Tests
     [Fact]
     public void 政治下でも貨幣と人口は保存される()
     {
-        var sim = new Simulation(Stg3(2, EducationLaw.Public, 300, 0.7), new NullAgent());
+        var sim = new Simulation(Stg3(2, EducationLaw.Public, 300), new NullAgent());
         double m0 = (sim.World.BaseMoney.Value - sim.World.CumulativeTradeFlow.Value - sim.World.CumulativeGoldMinted.Value - sim.World.CumulativeFiatIssued.Value), p0 = sim.World.TotalPopulation;   // ★2026-09-29 段2-2（Q11）：全ての世界に銀行＝保存量は基礎貨幣の D（与信が預金を作るので総マネーは動く）
 
         var ex = Record.Exception(() => sim.Run(400));
@@ -56,8 +55,8 @@ public class Stage3Tests
     [Fact]
     public void 同一シードで政治軌跡は決定論的()
     {
-        var a = new Simulation(Stg3(3, EducationLaw.Public, 300, 0.7), new NullAgent());
-        var b = new Simulation(Stg3(3, EducationLaw.Public, 300, 0.7), new NullAgent());
+        var a = new Simulation(Stg3(3, EducationLaw.Public, 300), new NullAgent());
+        var b = new Simulation(Stg3(3, EducationLaw.Public, 300), new NullAgent());
         a.Run(200);
         b.Run(200);
         Assert.Equal(a.World.Polity, b.World.Polity);

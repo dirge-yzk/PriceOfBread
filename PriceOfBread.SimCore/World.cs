@@ -628,7 +628,7 @@ public sealed class World
     /// 国債の元本と保有・対外債のように在庫の型のまま国境をまたぐ所が使う。〔履歴 World.cs#99〕
     /// </summary>
     internal static MoneyStock CrossFx(World? from, World? to, MoneyStock amount, bool book = true) => new MoneyStock(CrossFx(from, to, amount.Value, book));
-    public double ExternalPressure { get; internal set; }
+    // (1743) 外圧の欄は消した（作者 12-09・台帳 A019・A024＝行の数を保つ注）
     public int ReformGrantCount { get; internal set; }   // ReformGrantCount〔履歴 World.cs#100〕
     public double BaseCoercion { get; internal set; }
     public double Legitimacy { get; internal set; } = 1.0;

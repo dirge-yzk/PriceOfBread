@@ -26,7 +26,6 @@ public class StateFactoryTests
         InitialTreasury = treasury,
         BaseCoercion = 400,
         EducationLaw = EducationLaw.Religious,
-        ExternalPressure = 0.1,
     };
 
     /// <summary>その州で**実際に操業できる**鋼の生産者（技術ゲートが開いている方）。

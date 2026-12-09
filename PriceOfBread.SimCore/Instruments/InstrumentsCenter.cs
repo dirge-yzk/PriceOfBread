@@ -69,7 +69,7 @@ public static partial class Instruments
         var kNow = PowerCenter.KFromPolity(w.Polity);
         double unionMob = c.UnionMobilization * Politics.UnionLegality(w.LaborUnion);
         double hope = 1.0 / System.Math.Max(1.0, w.RecentRegimeChanges);
-        double boost = 1 + c.ReformPressureBoost * w.ExternalPressure;
+        // (1743) 外圧の追い風の写しは消した（エンジンと一緒・行の数を保つ注）
         double mRad = 0, mClosed = 0, mElite = 0, mMass = 0, mUp = 0, mDown = 0;
         var xvMass = new double[Ideologies.Count]; double xvTot = 0;
         var sufUp = SuffrageStep(w.Suffrage, +1); var sufDown = SuffrageStep(w.Suffrage, -1);
@@ -81,7 +81,7 @@ public static partial class Instruments
             if (unionMob > 0 && Politics.IsMassPop(p)) reform += p.Size * p.Consciousness * unionMob;
             double whoActs = 1.0 - c.DesperationConsciousnessGate * p.Consciousness;
             double rad = p.Size * p.Consciousness * p.Militancy + p.Size * System.Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * whoActs;
-            double radW = core * rad * hope, refW = core * reform * boost * hope;
+            double radW = core * rad * hope, refW = core * reform * hope;
             double path = kNow == BudgetLaw.Decree ? 0.0 : InterestGroups.FranchiseVoice(p, w.Suffrage, c);
             double pathUp = kNow == BudgetLaw.Parliamentary ? path : InterestGroups.FranchiseVoice(p, sufUp, c);   // K＋1（勅令→部分・部分→議会）は票の道が開く側（勅令でなくなる）
             double pathDown = kNow == BudgetLaw.Decree ? 0.0 : (kNow == BudgetLaw.Partial ? 0.0 : InterestGroups.FranchiseVoice(p, sufDown, c));

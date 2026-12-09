@@ -27,7 +27,6 @@ public class PolityTests
         reformed.World.Coef.FamineDriveGain = 0;   // 同じ隔離（両腕で揃える＝差は教育法だけ）
         reformed.World.EducationLaw = EducationLaw.Public;
         reformed.World.Policy.EducationLaw = EducationLaw.Public;
-        reformed.World.ExternalPressure = 0.8;
         reformed.Run(400);   // (1714) 同上
         Assert.NotEqual(Polity.Shogunate, reformed.World.Polity);   // 教育で意識が育てば権威主義は倒れる（恒久的な罠を作らない）
         Assert.True(reformed.World.Polity is Polity.ConstitutionalMonarchy or Polity.Republic or Polity.ProletarianDictatorship

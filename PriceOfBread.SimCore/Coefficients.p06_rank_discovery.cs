@@ -49,7 +49,7 @@ public sealed partial class Coefficients
     public double FamineRepublicanism = 0.3;       // 飢えの記憶→r[3]共和（1789＝「パンの値段」の題名に最も近い機構）
     public double FamineSocialism = 0.3;           // 飢えの記憶→r[5]社会
     public double FamineMemoryKeepPerQuarter = 0.95;        // 飢えの記憶の四半期残存率（半減期≈3.4年＝飢饉は忘れられるが世代内は残る）
-    public double ExternalPressureNationalism = 0.3;   // 外圧→r[4]（攘夷→富国強兵・清の反帝国主義）
+    // (1743) 外圧→国民主義の係数は消した（外圧ごと・行の数を保つ注）
     public double ElectionPushHalfPerVoter = 0.04; // half ＝ これ × 有権者数 × (名目GDP÷人口)＝「有権者1人につき月あたり平均所得の4%を配れば効きが半分」
     public double ElectionBribePovertyWeight = 0.0; // 半減点の単価を「全国一律の一人あたり名目所得」から「その有権者pop自身の豊かさ」へブレンドする率∈[0,1]：half
     public Share ManifestoFulfillMove = new(0.1);      // 達成と認める最小の移動量（軸の可動域に対する割合＝0.1で「1割進んだ」。段のある法は1段でおおむね超える）
