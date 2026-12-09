@@ -1,0 +1,30 @@
+(1759) 合流（波225）の予言（merge と腕の前にコミットする）
+書き手 Opus 5.5・2026-12-10 07:5x・基点 origin/main f67197272（基線 m1751）
+
+[入れる線と順]
+- 恒等 c225dy（頭 2bcaa9195・0 の 69）→ 恒等・計器 c225cv（頭 3dc20ef79・ci2 と 0 の 61）＝この木を腕 Z の木にする
+- 挙動 c225pw（頭 fa480f5fa・2 の㊺＝頭数の配り LaborRecipeHeadsShare 既定 1）＝この木を ⓪・M・S11 の木にする
+- 持ち主のファイルの重なり：Simulation.cs だけ（dy は :190〜:191・:1595、pw は :1078 の注だけ＝別の行）＝衝突なしと予言
+- 消す名（★(773)）：dy が消す DiscoveryTechPerDecade・SeedCompatRows・SyntheticDyeRow・Difficulty・DifficultyOf を cv と pw の足した行で grep＝0 件・画面の枝 ui-rebuild（ee251ea16）の App・Display・Runner でも 0 件（merge の前に確かめた）
+
+[腕 Z（dy＋cv の木・段 2・PRUNE は既定）]
+- 渡す宣言：--grown-ok capvan_s --tests-delta 3 --ng --stage2（dy -1・cv +4。--added-tables・--removed-tables・--cost-allow は無し）
+- 予言：〈判定: 恒等〉。素の 5 種・計器つき 10 種の成績表は m1751 と全行バイト一致（名乗り行を除く）・.cost の件数の行と推定（199.1・198.6 秒）が一致
+- 計器の表：capvan_s は先頭 34 列（鍵 5＋既存 29）が全行一致・右端に 21 列が増える。cearn_s・cpop_s・flow_s は dy が Simulation.cs の 2 行を 1 行にしたので経路の〈:行〉がずれる＝ident_check の行の写し（difflib）で通る。他の表はバイト一致か既知の揺れ（burscan_s:seconds・clock_s:worldTotalPerMonth@kind=C・dep_s:callerLine）
+- テストの数：Category!=FullLength 3797→3800・FullLength 7
+
+[⓪（dy＋cv＋pw の合わせた木・SKIPINS=1・腕 Z と同時）]
+- 省く条件に当たらない（合わせた木の Tests は 3 本の線のどの緑の木とも違う）＝回す
+- 予言：Category!=FullLength 3806（3797−1＋4＋6）＝--list-tests と一致・赤 0・FullLength 7/7・savetest OK・leakhunt 違反なし
+- 赤が出たら持ち主の線を外して回し直す（合流は線のコードと試験を直さない）
+
+[M（計器つき 10 種・D:）と S11（種 11〜20・E:）＝合わせた木・同時に起こす]
+- 挙動の線 pw が軌道を変える＝成績表は m1751 と行が違う（全行一致はしない）
+- 止める線（採否・予言）：破綻 0/10・非有限 0・保存則違反 0（⓪ の savetest と leakhunt）・1e10 倍 0・推定の計算量 ≦248.5 秒（予言：M の推定は 198.6 秒＋0.5 秒未満）・機構の試験の赤 0（pw の LaborRecipeHeadsShareTests T1〜T6 が ⓪ で緑）
+- 記録の段（採否に使わない・先頭に書く）：1 四半期に 100 倍・空洞化 1/10 未満（件ごとに基線の同じ種で 1/4 未満かを振り分ける）・名目 GDP 0 の続き・史実の桁の外れ・NG・戦争の 4 つの数・英の国債の不履行の種の数
+- 機構が狙いどおり働いたかの記録（pw の事前登録 追記 2 の予言・read_pw.py）：usedOver（頭数のはみ出しの国×年）が基線 135.4 件／種の 1 割以下・usedMax が 1.5 以下。bindShare・migK は向きの記録（床は上がる・職の空きは膨らむ）
+- 最終の採否は S11 で 1 回だけ（同じ止める線）
+
+[止める線に当たった時]
+- ⓪ の赤＝持ち主の線を外す。腕 Z の不一致＝M と S11 を捨て、恒等の線を外した木で 1 回だけ起こし直す。
+- M・S11 で破綻・非有限・保存則・1e10 倍・計算量の超え＝pw を外して保留（held_c225pw.txt）・基線は m1751 のまま（恒等の線だけ入れる）
