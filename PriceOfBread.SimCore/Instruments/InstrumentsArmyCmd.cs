@@ -26,6 +26,6 @@ public static partial class Instruments
         sk.ArmyCmd.WriteLine(string.Join('\t', I(w.Year), I(q), NameOf(w), string.Join('\t', ArmyCmdCols(w))));
     }
 
-    /// <summary>試験の口：1 国の折りを 1 回呼び、書き手を閉じる。</summary>
-    internal static void ArmyCmdFoldForTest(World w, int q) { var sk = new Sink { Seed = 1 }; ArmyCmdFold(sk, 1, w, q); sk.ArmyCmd?.Dispose(); sk.ArmyCmd = null; }
+    /// <summary>試験の口：1 国の折りを 1 回呼び、書き手を閉じる。行の置き場に触れたか（＝行の文字を組んだか）を返す。</summary>
+    internal static bool ArmyCmdFoldForTest(World w, int q) { var sk = new Sink { Seed = 1 }; ArmyCmdFold(sk, 1, w, q); bool touched = sk.ArmyCmd is not null; sk.ArmyCmd?.Dispose(); sk.ArmyCmd = null; return touched; }
 }

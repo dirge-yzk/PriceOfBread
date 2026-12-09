@@ -67,10 +67,9 @@ public class ArmyCmdInstrumentTests
         try
         {
             Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
-            Instruments.ArmyCmdFoldForTest(w, 1);
-            Assert.False(System.IO.Directory.Exists(dir) && System.IO.Directory.GetFiles(dir, "armycmd_s*").Length > 0, "armycmd_s を選ばないのに表が出た");
+            Assert.False(Instruments.ArmyCmdFoldForTest(w, 1), "armycmd_s を選ばないのに行の置き場へ触れた（行の文字を組んだ）");
             Instruments.SelectTables("armycmd_s"); Instruments.Configure(dir, "*");
-            Instruments.ArmyCmdFoldForTest(w, 1);
+            Assert.True(Instruments.ArmyCmdFoldForTest(w, 1), "対照：選ぶと行の置き場へ触れる");
             Assert.True(System.IO.Directory.GetFiles(dir, "armycmd_s*").Length > 0, "対照：選ぶと表が出る");
         }
         finally { Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }
