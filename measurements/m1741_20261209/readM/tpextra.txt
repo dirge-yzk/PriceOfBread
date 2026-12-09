@@ -1,0 +1,4 @@
+tpextra 生=D:/PoB_work/m1741d_work/out_m1741M_10/ins 種の起点=1 数えた種=10
+[v 中1] 圧勝 20・遠い圧勝（winLoseKm>6000）7・遠い属国化 farVassalN 2
+[v 中2] farNewOverOld（全）0.2144（n=7）・（vEntered=1 だけ）0.2642（n=5）
+[v2 中] 持分を得た講和 10＝外国の持分の和が一番増えた敗者の州が本国格（Core）5・本国格の外 0（tier []）・増えた州が読めない 5

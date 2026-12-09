@@ -1,0 +1,4 @@
+tpextra 生=E:/PoB_work/keep_1741/a11 種の起点=11 数えた種=0
+[v 中1] 圧勝 0・遠い圧勝（winLoseKm>6000）0・遠い属国化 farVassalN 0
+[v 中2] farNewOverOld（全）None（n=0）・（vEntered=1 だけ）None（n=0）
+[v2 中] 持分を得た講和 0＝外国の持分の和が一番増えた敗者の州が本国格（Core）0・本国格の外 0（tier []）・増えた州が読めない 0

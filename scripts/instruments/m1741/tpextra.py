@@ -3,8 +3,7 @@
 #   v の中 (1)：遠い属国化 farVassalN＝peaceva_s の path=peace・crushing=1・winLoseKm>6000・vassalMade=1 の講和の数。
 #   v の中 (2)：farNewOverOld を 2 つの母集合で並べる＝(全) crushing=1・winLoseKm>6000 の講和の portShareGain÷0.5 の中央値（read_tp.py と同じ）・
 #               (入) そのうち vEntered=1 の講和だけの中央値。
-#   v2 の中：持分を得た講和（portShareGain>0）を、敗者の rule_s の portForeignShare（本国格の港だけを読む国の値＝Politics.ForeignPortShare）が
-#            講和の前の四半期（q−1）から後の四半期（q+1）で増えたか（本国格に立った〈推〉）・増えないか（植民地格に立った〈推〉か、人口の重みで 0 に丸まった）で分ける。q＝monthAbs÷3。
+#   v2 の中：持分を得た講和（portShareGain>0）を、敗者の州のうち rulepower_s の fForeignSumIndex が講和の前の四半期（q−1）から後（q+1）で一番増えた州の tier で分ける（Core＝本国格・他＝植民地格ほか）。q＝monthAbs÷3。
 #   表か列が無い種は数えず、数えた種の数を印字する。
 import csv, os, sys, statistics
 csv.field_size_limit(1 << 30)
@@ -21,7 +20,7 @@ def fnum(s):
 def main():
     d = sys.argv[1]; sb = int(sys.argv[2]); n = int(sys.argv[3]) if len(sys.argv) > 3 else 10
     tot = dict(seeds=0, crushing=0, farCrush=0, farVassalN=0, farEntered=0, gainN=0, gainHome=0, gainNoHome=0, gainUnread=0)
-    far_all = []; far_in = []
+    far_all = []; far_in = []; tiers_col = []
     for s in range(sb, sb + n):
         p = os.path.join(d, f"peaceva_s{s}.tsv")
         if not os.path.isfile(p):
@@ -52,32 +51,42 @@ def main():
         want = {}
         for lo, q in gains:
             want.setdefault(lo, set()).update((q - 1, q + 1))
+        # (1741) 初めの版は rule_s の portForeignShare を読んだが、rule_s は主な 9 国だけを書く＝10 件とも〈読めない〉だった（結果の後の読み替え・記録だけ）。
+        #   州ごとの rulepower_s（全ての国・州×四半期・tier と fForeignSumIndex〔外国の持分の和の項〕）へ替えた：敗者の州で fForeignSumIndex が q−1 から q+1 で一番増えた州の tier を数える。
         val = {}
-        rp = os.path.join(d, f"rule_s{s}.tsv")
+        rp = os.path.join(d, f"rulepower_s{s}.tsv")
         if os.path.isfile(rp):
             with open(rp, encoding="utf-8", newline="") as f:
-                r = csv.reader(f, delimiter="\t"); h = next(r)
+                r = csv.reader(f, delimiter="	"); h = next(r)
                 jx = {k: i for i, k in enumerate(h)}
-                iq, ina, ip = jx["quarter"], jx["nation"], jx["portForeignShare"]
+                iq, ina, ire, iti, iff = jx["quarter"], jx["nation"], jx["region"], jx["tier"], jx["fForeignSumIndex"]
                 for x in r:
                     na = x[ina]
                     if na in want:
                         q = int(x[iq])
-                        if q in want[na] and (na, q) not in val:
-                            val[(na, q)] = fnum(x[ip])
+                        if q in want[na]:
+                            val[(na, q, x[ire])] = (x[iti], fnum(x[iff]) or 0.0)
         for lo, q in gains:
-            a = val.get((lo, q - 1)); b = val.get((lo, q + 1))
-            if a is None or b is None:
+            best = None
+            for (na, qq, re), (ti, v) in val.items():
+                if na == lo and qq == q + 1:
+                    a = val.get((na, q - 1, re))
+                    if a is None:
+                        continue
+                    dv = v - a[1]
+                    if dv > 1e-12 and (best is None or dv > best[0]):
+                        best = (dv, ti)
+            if best is None:
                 tot["gainUnread"] += 1
-            elif b > a + 1e-12:
+            elif best[1].lower() in ("core", "home", "homeland"):
                 tot["gainHome"] += 1
             else:
-                tot["gainNoHome"] += 1
+                tot["gainNoHome"] += 1; tiers_col.append(best[1])
     med = lambda v: (round(statistics.median(v), 4) if v else None)
     print(f"tpextra 生={d} 種の起点={sb} 数えた種={tot['seeds']}")
     print(f"[v 中1] 圧勝 {tot['crushing']}・遠い圧勝（winLoseKm>6000）{tot['farCrush']}・遠い属国化 farVassalN {tot['farVassalN']}")
     print(f"[v 中2] farNewOverOld（全）{med(far_all)}（n={len(far_all)}）・（vEntered=1 だけ）{med(far_in)}（n={len(far_in)}）")
-    print(f"[v2 中] 持分を得た講和 {tot['gainN']}＝敗者の本国格の港の持分が増えた {tot['gainHome']}・増えない {tot['gainNoHome']}・読めない {tot['gainUnread']}")
+    print(f"[v2 中] 持分を得た講和 {tot['gainN']}＝外国の持分の和が一番増えた敗者の州が本国格（Core）{tot['gainHome']}・本国格の外 {tot['gainNoHome']}（tier {sorted(set(tiers_col))}）・増えた州が読めない {tot['gainUnread']}")
 
 
 if __name__ == "__main__":
