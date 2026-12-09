@@ -44,6 +44,7 @@ public class RetiredNameRosterTests
         ("DeletedRp1668", new Regex(@"\b(RegionalPriceLevelWeight|RegionalPriceLevelMin|RegionalPriceLevelMax|LocalPriceMultiplier)\b", RegexOptions.Compiled), "2026-12-06", "台帳 A058「固定倍率」の束 20（州の物価の乗数 3 本と欄 Region.LocalPriceMultiplier）・作者 2026-10-16「全てのバフ・デバフ(特に倍率を変更するもの）は全て削除したいです。」(1668)"),
         ("DeletedAb1739", new Regex(@"\b(ReligiousUnity|CulturalGoodId)\b", RegexOptions.Compiled), "2026-12-09", "(1739) c220ab 台帳 A019・A024・B057（作者 12-09「威信など過去に廃止した値がソースコードに残っていれば、全部消してください」）＝宗教統一度と象徴的主食の欄（読み手 0・world.json の鍵 37 行も消した）"),
         ("DeletedDk1719", new Regex(@"\bLandRejectKm\b", RegexOptions.Compiled), "2026-12-08", "(1719) c213dk 読み手 0 の定数 SeaGraph.LandRejectKm を消した。台帳 A019・A024（使わなくなった値は消す）"),
+        ("DeletedSe1750", new Regex(@"\b(SteamBoost|ElecBoost|ElecLaborSave|ElecPerOutput|EnergyPerOutput|GridBuildRate|GridReplaceRate|ElecInfraGridBoost|ElecFill|SteamFill|EffectiveQty|GridCapacity|LastElecWant|ElecNeed|SteamNeed|PcEffQty)\b", RegexOptions.Compiled), "2026-12-10", "(1750) c223se 蒸気と電化の能力の倍・電化の省人を消し動力の効きを労働力の並存レシピだけにした（作者 10-16・11-11・11-30・plan.md §3〈蒸気・電化の倍〉・名簿 6・137・138・139・231）。送電網は案 (α) で読み手ごと消した"),
         ("DeletedOv1745", new Regex(@"\b(OversightV2|OversightPress|OversightMerit|OversightBudget|OversightFactorScale|OversightPressCensored|OversightMeritExam|EffWageMax)\b", RegexOptions.Compiled), "2026-12-09", "(1745) c222ov 台帳 A019・A024・作者 12-09〈威信など過去に廃止した値がソースコードに残っていれば、全部消してください〉（読み手 0 になった監視の値と 3 因子・係数 3 本・素通しの賃金の天井の関数）"),
     ];
 

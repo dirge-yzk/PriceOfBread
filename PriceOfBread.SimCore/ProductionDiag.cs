@@ -134,7 +134,7 @@ public static class ProductionDiag
         for (int i = 0; i < s.Inputs.Count; i++)
         {
             var inp = s.Inputs[i];
-            double qty = EconomyStep.EffectiveQty(s, home, inp, coef);
+            double qty = inp.QtyPerOutput;   // (1750) c223se 電化の省人を消した＝名前どおりの量
             double unit = Price(inp.GoodId);
             double amount = qty * unit;
             bool lab = Catalog.IsLaborGood(inp.GoodId);

@@ -98,8 +98,7 @@ public class InstrumentsPricecostTests
     public void T04_計器の単位費用はエンジンの供給の目標の単位費用と一致()
     {
         var c = new Coefficients { MineralCostFollowsGrade = 1.0 };
-        Assert.True(c.ElecLaborSave > 0, "盤面の前提：省人の係数が正");
-        var p = new Producer { GoodId = Catalog.CoalId, IsRgo = true, BuysLabor = true, Capacity = 10, LastInputFill = 1, Output = 5, MarginalCost = 0.4, ElecFill = 0.6,
+        var p = new Producer { GoodId = Catalog.CoalId, IsRgo = true, BuysLabor = true, Capacity = 10, LastInputFill = 1, Output = 5, MarginalCost = 0.4,
             Inputs = [new Input(Catalog.LaborId, 0.5), new Input(Catalog.IronId, 0.1)] };
         Assert.True(Catalog.IsMineral(p.GoodId), "盤面の前提：鉱物の財");
         var r = Reg("a", p); r.MineralGradeFactor = 0.8;
@@ -108,9 +107,9 @@ public class InstrumentsPricecostTests
         EconomyStep.SupplyTargetAt(p, r, c, w, false, 1.0, out _, out double mcEngine, out _);
         double mc = Instruments.PcUnitCost(p, r, w, c, out double self, out double labor, out _);
         Near(mcEngine, mc, 1e-12, "単位費用（エンジンの mc の出口）");
-        // 手の計算：自己＝0.4×1.6÷0.8・労働＝0.9×0.5×(1−0.4×0.6)
+        // 手の計算：自己＝0.4×1.6÷0.8・労働＝0.9×0.5（(1750) c223se 電化の省人を消した＝名前どおりの量）
         Near(0.4 * 1.6 / 0.8, self, 1e-12, "自己の分（品位）");
-        Near(0.9 * 0.5 * (1 - c.ElecLaborSave * 0.6), labor, 1e-12, "労働の分（省人）");
+        Near(0.9 * 0.5, labor, 1e-12, "労働の分（名前どおりの量）");
     }
 
     [Theory]
@@ -192,7 +191,7 @@ public class InstrumentsPricecostTests
     public void T10_需要の内訳は工場のレシピと労働の財のレシピと動力の買いに分かれる()
     {
         var c = new Coefficients();
-        var factory = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, SteamFill = 0.5, ElecFill = 0.2, Inputs = [new Input(Catalog.CoalId, 0.3)] };
+        var factory = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, Inputs = [new Input(Catalog.CoalId, 0.3)] };
         var steam = Lab("蒸気機関", 100, 80, 4, new Input(Catalog.SteamEngineId, 0.02), new Input(Catalog.CoalId, 0.3));
         var r = Reg("a", factory, steam);
         r.Markets[Catalog.CoalId].LastDemand = 20; r.Markets[Catalog.ElectricityId].LastDemand = 7;
@@ -202,61 +201,25 @@ public class InstrumentsPricecostTests
         Near(20, PowerCol(w, "coalDemandQty"), 1e-12, "coalDemandQty");
         Near(3.0, PowerCol(w, "coalRecipeInputQty"), 1e-12, "工場のレシピの石炭＝10×0.3");
         Near(1.2, PowerCol(w, "coalLaborRecipeInputQty"), 1e-12, "労働の財のレシピの石炭＝4×0.3");
-        Near(10 * c.EnergyPerOutput * 0.8, PowerCol(w, "coalBoostEstQty"), 1e-12, "蒸気の動力の石炭＝産出×係数×(1−電化の充足)");
-        Near(10 * c.ElecPerOutput, PowerCol(w, "electricityBoostEstQty"), 1e-12, "電化の電力");
-        Assert.True(c.EnergyPerOutput > 0 && c.ElecPerOutput > 0, "盤面の前提：動力の係数が正");
+        // (1750) c223se 工場の蒸気と電化の買い（倍が払う動力）は消した＝電力が解禁で採算の良い値段の盤面でも見込みは 0
+        Assert.Equal(0.0, PowerCol(w, "coalBoostEstQty"));
+        Assert.Equal(0.0, PowerCol(w, "electricityBoostEstQty"));
     }
 
     [Fact]
-    public void T22_電化の買いの見込みは本体と同じ採算の条件で数え今の電化の充足では数えない()
+    public void T22_工場の電化と蒸気の買いの見込みは採算の良い盤面でも0()
     {
-        // (1578) c178dl：旧の条件（ElecFill＞0）は採算の外の工場も数え、採算の内で充足が 0 の工場を数えなかった
+        // (1750) c223se 旧 T22（(1578) 電化の買いの見込み）・T23（(1583) 蒸気の買いの見込み）は、本体の工場の電化と蒸気の判断を消したので新しい規則へ書き換えた：
+        // 電力と蒸気機関が解禁・財が高く電力と石炭が安い（旧の規則なら数える盤面）でも、労働を買う工場の電力と石炭の買いの見込みは 0。
         var c = new Coefficients();
-        double Est(double elecFill, double flourPrice, double elecPrice, out double gate)
-        {
-            var f = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, ElecFill = elecFill };
-            var r = Reg("a", f);
-            r.Discovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();   // 電力の財の解禁
-            r.Markets[Catalog.FlourId].Price = flourPrice; r.Markets[Catalog.ElectricityId].Price = elecPrice;
-            gate = Discovery.GoodGate(r, Catalog.ElectricityId);
-            return PowerCol(Wd(c, r), "electricityBoostEstQty");
-        }
-        double cheapFlour = 1.0, dearElec = 2.0 * c.ElecBoost / c.ElecPerOutput * cheapFlour;   // ElecBoost×財 ＜ ElecPerOutput×電力＝採算の外
-        double dearFlour = 3.0 * c.ElecPerOutput / c.ElecBoost * 1.0, cheapElec = 1.0;           // ElecBoost×財 ＞ ElecPerOutput×電力＝採算の内
-        Assert.True(c.ElecBoost * cheapFlour < c.ElecPerOutput * dearElec && c.ElecBoost * dearFlour > c.ElecPerOutput * cheapElec, "盤面の前提：採算の外と内");
-        Assert.Equal(0.0, Est(0.5, cheapFlour, dearElec, out double g1));   // 採算の外で電化の充足が正でも数えない
-        Assert.True(g1 > 0, "盤面の前提：電力が解禁");
-        Near(10 * c.ElecPerOutput, Est(0.0, dearFlour, cheapElec, out double g2), 1e-12, "採算の内なら充足 0 でも数える");
-        Assert.True(g2 > 0);
-        // (1583) 電力の解禁なし（Discovered を全て false）＝採算の内で電化の充足が正でも数えない（本体は goodGate[電力]＞0 を要る）
-        var fNo = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, ElecFill = 0.5 };
-        var rNo = Reg("a", fNo);
-        rNo.Discovered = new bool[Catalog.Discoveries.Length];
-        rNo.Markets[Catalog.FlourId].Price = dearFlour; rNo.Markets[Catalog.ElectricityId].Price = cheapElec;
-        Assert.Equal(0.0, Discovery.GoodGate(rNo, Catalog.ElectricityId));
-        Assert.Equal(0.0, PowerCol(Wd(c, rNo), "electricityBoostEstQty"));
-    }
-
-    [Fact]
-    public void T23_蒸気の買いの見込みは本体と同じ条件で数え今の蒸気化の充足では数えない()
-    {
-        // (1583) c179dr：旧の条件（SteamFill＞0）は採算の外の工場も数え、採算の内で充足が 0 の工場を数えなかった。本体は steamOn（蒸気機関を発見）・BuysLabor・SteamBoost×財＞EnergyPerOutput×石炭
-        var c = new Coefficients();
-        double Est(double steamFill, double flourPrice, double coalPrice, bool known)
-        {
-            var f = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true, SteamFill = steamFill };
-            var r = Reg("a", f);
-            r.Discovered = known ? Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray() : new bool[Catalog.Discoveries.Length];
-            r.Markets[Catalog.FlourId].Price = flourPrice; r.Markets[Catalog.CoalId].Price = coalPrice;
-            return PowerCol(Wd(c, r), "coalBoostEstQty");
-        }
-        double cheapFlour = 1.0, dearCoal = 2.0 * c.SteamBoost / c.EnergyPerOutput * cheapFlour;   // SteamBoost×財 ＜ EnergyPerOutput×石炭＝採算の外
-        double dearFlour = 3.0 * c.EnergyPerOutput / c.SteamBoost * 1.0, cheapCoal = 1.0;          // 採算の内
-        Assert.True(c.EnergyPerOutput > 0 && c.SteamBoost * cheapFlour < c.EnergyPerOutput * dearCoal && c.SteamBoost * dearFlour > c.EnergyPerOutput * cheapCoal, "盤面の前提：動力の係数が正・採算の外と内");
-        Assert.True(Discovery.SteamPower(Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray()) && !Discovery.SteamPower(new bool[Catalog.Discoveries.Length]), "盤面の前提：蒸気機関の発見の有無");
-        Assert.Equal(0.0, Est(0.5, cheapFlour, dearCoal, true));                                   // 採算の外で蒸気化の充足が正でも数えない
-        Near(10 * c.EnergyPerOutput, Est(0.0, dearFlour, cheapCoal, true), 1e-12, "採算の内なら充足 0 でも数える（電化の充足 0 なので全量）");
-        Assert.Equal(0.0, Est(0.5, dearFlour, cheapCoal, false));                                  // 蒸気機関が未発見なら採算の内でも数えない
+        var f = new Producer { GoodId = Catalog.FlourId, Output = 10, BuysLabor = true };
+        var r = Reg("a", f);
+        r.Discovered = Enumerable.Repeat(true, Catalog.Discoveries.Length).ToArray();
+        r.Markets[Catalog.FlourId].Price = 100.0; r.Markets[Catalog.ElectricityId].Price = 0.001; r.Markets[Catalog.CoalId].Price = 0.001;
+        Assert.True(Discovery.GoodGate(r, Catalog.ElectricityId) > 0 && Discovery.SteamPower(r.Discovered), "盤面の前提：電力と蒸気機関が解禁");
+        var w = Wd(c, r);
+        Assert.Equal(0.0, PowerCol(w, "electricityBoostEstQty"));
+        Assert.Equal(0.0, PowerCol(w, "coalBoostEstQty"));
     }
 
     private static List<long> NamedBits(MultiNationSim sim)
@@ -480,12 +443,12 @@ public class InstrumentsPricecostTests
         var worker = new Pop { Size = 100, ChildLaborRate = new Share(0.5) }; var peasant = new Pop { Size = 200, ChildLaborRate = new Share(0.4) };
         var human = new Producer { GoodId = Catalog.LaborId, LaborPopIndex = 0, Productivity = 1.0 };
         var farm = new Producer { GoodId = Catalog.FarmLaborId, LaborPopIndex = 1, Productivity = 1.0 };
-        // 今の m＝電化した工場の労働の需要 3×1.0×1.0÷労働の前の月の需要 10＝0.3
-        var factory = new Producer { GoodId = Catalog.FlourId, LaborPopIndex = 0, Output = 3, ElecFill = 1.0, Inputs = [new Input(Catalog.LaborId, 1.0)] };
-        var r = new Region { Name = "a", Markets = Markets(), Pops = [worker, peasant], Producers = [human, farm, factory] };
-        r.Markets[Catalog.LaborId].LastDemand = 10;
+        // (1750) c223se 今の m＝労働力の産出のうち蒸気機関のレシピの産出 3÷(人力 7＋蒸気機関 3)＝0.3
+        human.Output = 7;
+        var steamLab = new Producer { GoodId = Catalog.LaborId, RecipeName = "蒸気機関", LaborPopIndex = 0, Productivity = 2.0, Output = 3 };
+        var r = new Region { Name = "a", Markets = Markets(), Pops = [worker, peasant], Producers = [human, farm, steamLab] };
         var w = Wd(c, r);
-        Near(0.3, EconomyStep.PowerShare(r, c), 1e-12, "盤面の前提：m＝0.3");
+        Near(0.3, EconomyStep.PowerShare(r), 1e-12, "盤面の前提：m＝0.3");
         double part0 = LaborSupply.FemaleParticipation(r, c, worker.SupplyFill), part1 = LaborSupply.FemaleParticipation(r, c, peasant.SupplyFill);
         Near(EconomyStep.WeightedWork(worker, r, c, part0, 0.3), Instruments.PcWork(worker, r, c, part0, 0.3), 1e-12, "写し（m＝0.3）");
         Near(EconomyStep.WeightedWork(worker, r, c, 0.6, 0.0), Instruments.PcWork(worker, r, c, 0.6, 0.0), 1e-12, "写し（m＝0）");

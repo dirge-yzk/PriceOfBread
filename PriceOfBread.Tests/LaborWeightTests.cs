@@ -88,31 +88,28 @@ public class LaborWeightTests
     }
 
     [Fact]
-    public void T5_動力の割合は工場の動力の需要を労働の総需要で割る_分母0とNaNは0()
+    public void T5_動力の割合は労働力の産出のうち蒸気機関と電動のレシピの割合_分母0とNaNは0()
     {
+        // (1750) c223se 旧 T5（工場の電化率と蒸気率で重みを付けた労働の需要÷労働の総需要）を新しい規則へ書き換えた：
+        // m＝州の労働力（LaborId）の産出のうち並存レシピ（蒸気機関・電動）の産出の割合。性質（0〜1・分母 0 と NaN は 0）は残す。
         var sim = Sim(ScenarioKind.France);
-        var r = sim.World.Regions[0]; var c = sim.World.Coef;
-        Producer? f = null;
+        var r = sim.World.Regions[0];
+        Producer? human = null, steam = null, elec = null;
         foreach (var s in r.Producers)
         {
-            s.ElecFill = 0; s.SteamFill = 0;
-            if (f is null && s.BuysLabor && s.Inputs.Exists(i => i.GoodId == Catalog.LaborId)) f = s;
+            if (s.GoodId != Catalog.LaborId) continue;
+            s.Output = 0;
+            if (s.RecipeName == "蒸気機関") steam = s; else if (s.RecipeName == "電動") elec = s; else if (s.RecipeName.Length == 0) human = s;
         }
-        Assert.NotNull(f);
-        f!.Output = 10; f.ElecFill = 1.0;
-        var inp = f.Inputs.Find(i => i.GoodId == Catalog.LaborId);
-        double q = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * 1.0);
-        r.Markets[Catalog.LaborId].LastDemand = 40 * q;   // 建設などの需要を含む総需要＝工場の需要 10q の 4 倍
-        Assert.Equal(0.25, EconomyStep.PowerShare(r, c), 12);
-        f.ElecFill = 0.5; f.SteamFill = 0.5;   // p＝0.5＋0.5×0.5＝0.75・電化の投入の節約も 0.5 に
-        double q2 = inp.QtyPerOutput * (1.0 - c.ElecLaborSave * 0.5);
-        Assert.Equal(10 * q2 * 0.75 / (40 * q), EconomyStep.PowerShare(r, c), 12);
-        r.Markets[Catalog.LaborId].LastDemand = 0;
-        Assert.Equal(0.0, EconomyStep.PowerShare(r, c));
-        r.Markets[Catalog.LaborId].LastDemand = double.NaN;
-        Assert.Equal(0.0, EconomyStep.PowerShare(r, c));
-        r.Markets[Catalog.LaborId].LastDemand = 40 * q; f.Output = double.NaN;
-        Assert.Equal(0.0, EconomyStep.PowerShare(r, c));
+        Assert.True(human is not null && steam is not null && elec is not null, "盤面の前提：人力・蒸気機関・電動のレシピがある");
+        human!.Output = 6; steam!.Output = 3; elec!.Output = 1;
+        Assert.Equal(0.4, EconomyStep.PowerShare(r), 12);
+        steam.Output = double.NaN;   // 産出が NaN の生産者は数えない＝1÷(6＋1)
+        Assert.Equal(1.0 / 7.0, EconomyStep.PowerShare(r), 12);
+        human.Output = 0; steam.Output = 0; elec.Output = 0;
+        Assert.Equal(0.0, EconomyStep.PowerShare(r));
+        elec.Output = -5;   // 負の産出も数えない
+        Assert.Equal(0.0, EconomyStep.PowerShare(r));
     }
 
     [Fact]
@@ -121,7 +118,7 @@ public class LaborWeightTests
         var sim = Sim(ScenarioKind.RegionalFamine);
         var r = sim.World.Regions[0];
         Assert.True(Catalog.LaborId >= r.Markets.Length, "前提：この世界には労働力の市場が無い");
-        Assert.Equal(0.0, EconomyStep.PowerShare(r, sim.World.Coef));
+        Assert.Equal(0.0, EconomyStep.PowerShare(r));
         var ex = Record.Exception(() => sim.Run(4));
         Assert.Null(ex);
     }
@@ -131,19 +128,27 @@ public class LaborWeightTests
     {
         var a = Sim(ScenarioKind.France, oldWeights: true, femaleNeed: 0); var b = Sim(ScenarioKind.France, femaleNeed: 0);   // (1521) a＝手の重みが旧の式の値で、動力を入れない世界（m＝0＝旧の旗 0 の世界の式と同じ値）
         Days(a, 30); Days(b, 30);
-        // 工場の動力を b の世界にだけ入れる（電化 1・(1521) a は動力なしのまま＝m 0）。試験が自分で m を数える（前の月の産出と総需要）
+        // 動力を b の世界にだけ入れる（(1750) c223se 蒸気機関のレシピの前の月の産出を、労働力の他のレシピの産出の和に置く・(1521) a は動力なしのまま＝m 0）。
+        // 試験が自分で m を数える（前の月の労働力の産出のうち蒸気機関・電動の割合）
         int best = -1; double bestM = -1;
         for (int ri = 0; ri < b.World.Regions.Count; ri++)
         {
-            var rb = b.World.Regions[ri]; var c = b.World.Coef; double num = 0;
+            var rb = b.World.Regions[ri];
+            Producer? steam = null; double other = 0;
             foreach (var s in rb.Producers)
             {
-                if (!s.BuysLabor) continue;
-                s.ElecFill = 1.0;
-                foreach (var inp in s.Inputs)
-                    if (inp.GoodId == Catalog.LaborId) num += s.Output * inp.QtyPerOutput * (1.0 - c.ElecLaborSave);
+                if (s.GoodId != Catalog.LaborId) continue;
+                if (s.RecipeName == "蒸気機関") steam = s; else if (s.RecipeName != "電動" && s.Output > 0) other += s.Output;
             }
-            double den = rb.Markets[Catalog.LaborId].LastDemand;
+            if (steam is null || !(other > 0)) continue;
+            steam.Output = other;
+            double num = 0, den = 0;
+            foreach (var s in rb.Producers)
+            {
+                if (s.GoodId != Catalog.LaborId || !(s.Output > 0)) continue;
+                den += s.Output;
+                if (s.RecipeName == "蒸気機関" || s.RecipeName == "電動") num += s.Output;
+            }
             double m = den > 0 ? num / den : 0;
             if (m > bestM) { bestM = m; best = ri; }
         }
@@ -151,7 +156,7 @@ public class LaborWeightTests
         Days(a, 30); Days(b, 30);
         var ra = a.World.Regions[best]; var rbb = b.World.Regions[best];
         double Cap(Region r, int good) { foreach (var s in r.Producers) if (s.GoodId == good && s.Capacity > 0) return s.Capacity; return double.NaN; }
-        Assert.Equal(0.0, EconomyStep.PowerShare(ra, a.World.Coef));   // (1521) 対照の前提：a の州は動力の割合 0＝手の重み（女 1・子 0.5）がそのまま効く
+        Assert.Equal(0.0, EconomyStep.PowerShare(ra));   // (1521) 対照の前提：a の州は動力の割合 0＝手の重み（女 1・子 0.5）がそのまま効く
         double part = rbb.FemaleParticipation;
         // 工員：b＝[新(m)÷新の基準]÷[旧÷旧の基準]（基準はそれぞれの世界の Pop.InitialWork）
         int wi = PopOf(rbb, Catalog.LaborId); var pw = rbb.Pops[wi]; var pwa = ra.Pops[wi];

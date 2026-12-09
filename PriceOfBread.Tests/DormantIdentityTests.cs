@@ -464,6 +464,7 @@ public class DormantIdentityTests
         "GridKeepPerMonth",   // (1255) c128ci：送電網の劣化の残存率 0.998（劣化は 1−GridReplaceRate の 1 本・ビット一致・(1262) で名簿へ）
         "ElecFillIrreversibility",   // (1571) c177eb：電化の錠（下がる歩みに 1−錠 を掛ける）＝既定 0 で 2 か所の分岐が常に ×1.0 だった（(1564) c176ef）・係数ごと消した（番人は ElecFillLockOffTests）
         "GridShareIntoElecFill",   // (1571) c177eb：旗の死んだ側（目標を配給率のまま）の削除＝既定 1 の側だけ残した（番人は GridShareIntoElecFillTests）
+        "SteamBoost", "ElecBoost", "ElecLaborSave", "ElecPerOutput", "EnergyPerOutput", "GridBuildRate", "GridReplaceRate", "ElecInfraGridBoost",   // (1750) c223se：工場の蒸気と電化の能力の倍・電化の省人・倍が払う電力と石炭の量・送電網の係数（作者 10-16・11-11・11-30「電化も大枠では労働力の置き替えと言えるだろうか。私は言えると考える」）
         "TechProductivityBracketOff", "IndTechLeverage",   // (1737) c219tl：技術水準の生産性の括弧の旗と投資の技術の梃子（台帳 A016・番人は TechBracketRemovalTests）
     ];
 

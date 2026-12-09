@@ -27,16 +27,10 @@ public sealed partial class Coefficients
     public double ClergyEduProductivity = 2.0;   // 聖職者1人あたりの教育算出（宗教学校）
     public double TeacherEduProductivity = 5.0;  // 教師1人あたりの教育算出（公教育・義務教育）
     public double EduProducersCoexist = 0.0;   // 「公立学校（教師・TeacherEduProductivity・書籍112×0.05）」の常設2件として並置する（E-13 の黄鉄鉱法・蒸気タービンと同じ「同じ財に複数レシピ」型）
-    // --- 電化（電力＝稼働率ブースト。時代クランプなし＝発電・送電の価格が下がると採算が立ち電化の波が創発）---
-    public double ElecPerOutput = 0.25;          // 産出1単位あたりの電力消費（電化を選んだ工場）
-    public double ElecBoost = 0.3;               // 完全電化時の能力上乗せ（夜間操業・機械駆動）
-    public double ElecLaborSave = 0.4;           // 完全電化時に労働力の投入が何割減るか（機械化＝人手の節約）
+    // --- RGO の効率化材。(1750) c223se 工場の電化と蒸気動力の倍・省人・送電網の係数（ElecPerOutput・ElecBoost・ElecLaborSave・GridBuildRate・EnergyPerOutput・SteamBoost）は消した＝動力は労働力の並存レシピだけ ---
     public double EffPerOutput = 0.08;            // RGO産出1単位あたりの効率化材消費（profit-gateで割に合う時だけ買う）
     public double EffBoost     = 0.3;             // 完全充足時のRGO産出の上乗せ（肥料/飼料/漁船/工具が満たされた時）
-    public double GridBuildRate = 0.1;           // 送電容量の不足分を月に何割ずつ敷設するか（投資家の残予算の範囲で）
-    public FractionPerMonth FillInertia = FractionPerMonth.FromMonth(0.25);            // 電化率(ElecFill)・効率化率(EffFill)が目標へ寄る月次速度（設備の慣性＝ゆっくり進み剥がれる）
-    public double EnergyPerOutput = 0.05;        // 蒸気動力化した工場の産出1単位あたりの石炭（燃料）消費
-    public double SteamBoost = 0.3;              // 完全蒸気動力時の能力上乗せ（蒸気機関＝水車/畜力を超える出力。電化のElecBoostと対称）
+    public FractionPerMonth FillInertia = FractionPerMonth.FromMonth(0.25);            // 効率化率(EffFill)が目標へ寄る月次速度（設備の慣性＝ゆっくり進み剥がれる）
     // --- 女性・子供（構成属性。POP分割はしない）---
     public double FemalePartBase = 0.4;          // 女性の労働参加率の基礎（紡績女工・農婦・家事奉公＝19世紀の現実）
     public double ChildWorkFactor = 0.5;         // 児童労働の半人前係数（働く子供は0.5人分の労働力を算出）

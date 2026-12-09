@@ -2301,7 +2301,6 @@ public sealed class Diplomacy
                     foreach (var rz in wz.Regions)
                         {
                             rz.Industrialization *= 1.0 - wear; rz.OldVintageCapital *= 1.0 - wear; rz.PortCapacity *= 1.0 - wear;
-                            rz.GridCapacity *= 1.0 - wear;                    // 05-A：送電網も戦災（インフラ）
                             rz.LastWarIntensity = losing * contactNorm;       // 05-A：RGO産出の戦災乗数（EconomyStep）が読む（0..1・月次リセット済み）
                         }
                     Transport.WearRail(wz, wear); wz.ShipCapacity *= 1.0 - wear;   // 05-A：輸送容量も戦災（鉄道の破壊・商船の徴用/喪失）。〔履歴 Diplomacy.cs#242〕

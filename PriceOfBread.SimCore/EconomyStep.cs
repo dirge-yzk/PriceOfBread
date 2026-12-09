@@ -23,7 +23,7 @@ public static class EconomyStep
         public double[] Produced = [], InputNeed = [], InputTrickle = [], InvestDemand = [], MilitaryDemand = [], RebelDemand = [],
                         Ration = [], EffDemand = [], EffRation = [], ClearPrice = [], Revenue = [];
         public int[] ProducerCount = [];
-        public double[] InputCost = [], ProdW = [], ElecNeed = [], SteamNeed = [], EffNeed = [];
+        public double[] InputCost = [], ProdW = [], EffNeed = [];
         public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
@@ -197,7 +197,7 @@ public static class EconomyStep
         for (int pi = 0; pi < ps.Count; pi++)
         {
             var q = ps[pi];
-            acc += q.Scale + q.Output + q.LaborWeight + q.DesiredOutput + q.GoodId + q.LaborPopIndex + q.ElecFill + q.Inputs.Count;
+            acc += q.Scale + q.Output + q.LaborWeight + q.DesiredOutput + q.GoodId + q.LaborPopIndex + q.Inputs.Count;
             foreach (var inp in q.Inputs) acc += inp.GoodId + inp.QtyPerOutput;
         }
         foreach (var m in region.Markets) acc += m.Price + m.Stock + m.LastDemand;
@@ -226,8 +226,8 @@ public static class EconomyStep
         }
         if (s.InputCost.Length < np)
         {
-            s.InputCost = new double[np]; s.ProdW = new double[np]; s.ElecNeed = new double[np];
-            s.SteamNeed = new double[np]; s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
+            s.InputCost = new double[np]; s.ProdW = new double[np];
+            s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.McOf = new double[np];   // (1575) S08-047
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
             s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
@@ -235,8 +235,7 @@ public static class EconomyStep
         else
         {
             // ProdW＝重みのループ（眠った生産者を飛ばす）が書き、読むのは供給のループ（同じく眠った生産者を飛ばす）だけ。〔履歴 EconomyStep.cs#24〕
-            System.Array.Clear(s.ElecNeed);
-            System.Array.Clear(s.SteamNeed); System.Array.Clear(s.EffNeed); System.Array.Clear(s.TrickleFill);
+            System.Array.Clear(s.EffNeed); System.Array.Clear(s.TrickleFill);
         }
         if (s.LaborTotalW.Length < npops) { s.LaborTotalW = new double[npops]; s.LaborCount = new int[npops]; s.LastSupply = new double[npops]; s.TrickleOwner = new double[npops]; }
         else { System.Array.Clear(s.LaborTotalW); System.Array.Clear(s.LaborCount); System.Array.Clear(s.TrickleOwner); }   // LastSupply は Run が月頭に全要素を上書きする
@@ -721,7 +720,7 @@ public static class EconomyStep
             sleep[pi] = z;
             if (z == 1) { s.LastRevenue = 0; s.LastCost = 0; s.HeadsLastMonth = 0; continue; }   // ★(519→524) 頭数の控えも 0（能力の式を通らない月）〔履歴 EconomyStep.cs#82〕
             nRun++;
-            if (z == 2) { s.SteamFill = 0; s.ElecFill = 0; s.EffFill = 0; s.SubsidyDependence = 0; }   // 目覚めた＝産出0 の月の平滑の極限（蒸気・電化・効率化材は買わない＝0・補助の依存は赤字でない月に減る＝0）
+            if (z == 2) { s.EffFill = 0; s.SubsidyDependence = 0; }   // 目覚めた＝産出0 の月の平滑の極限（効率化材は買わない＝0・補助の依存は赤字でない月に減る＝0）
         }
         if (costL is not null) { costL[CostLedger.ProducerMonths] += nRun; costL[CostLedger.MonthlyPops] += region.Pops.Count; costL[CostLedger.AgeBandExtraPops] += (long)region.Pops.Count * (Pop.Layout.Bands - 8); }   // AgeBandExtraPops〔履歴 EconomyStep.cs#83〕
         var goodGate = scratch.GoodGate;
@@ -862,7 +861,7 @@ public static class EconomyStep
         {
             if (lwRole.Length < npops) scratch.LwRole = lwRole = new byte[npops];
             LaborRoles(region, lwRole);
-            mPow = PowerShare(region, coef); if (costL is not null) costL[CostLedger.LaborPowerScans] += np;   // mPow〔履歴 EconomyStep.cs#114〕
+            mPow = PowerShare(region); if (costL is not null) costL[CostLedger.LaborPowerScans] += np;   // mPow〔履歴 EconomyStep.cs#114〕
         }
         if (insOn) Instruments.LwkRegion(region, coef);   // Instruments〔履歴 EconomyStep.cs#115〕
 
@@ -898,8 +897,8 @@ public static class EconomyStep
             double gate = gateOf[pi];   // 発見の門＝Run の頭で計算した Discovery.Gate(region, s) の値（レシピの行を国が発見したか・表に無いレシピ＝地理差は1・鉱床の後期の産地だけ傾斜・退場のレシピは後継の発見で0）
             double boost = baumol ? (s.GoodId == Catalog.DomesticServiceId ? coef.DomesticServiceProductivity : 1.0)   // 構築時でなく毎月読む＝POB_COEF（シムを作った後の書き換え）が届く〔履歴 EconomyStep.cs#122〕
                 : isLabor ? gate   // 04材化(c)：労働力の並存レシピ（畜力/蒸気/電動）の発見の門。人力・畜力・水車＝表に無い＝×1.0
-                : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.SteamBoost * s.SteamFill) * (1.0 + coef.ElecBoost * s.ElecFill) * (1.0 + coef.EffBoost * s.EffFill)
-                  * gate;        // 工場は蒸気(SteamFill)→電化(ElecFill)、RGOは効率化材(EffFill)で増産。RGOはSteam/Elec=0、工場はEff=0なので各々の分だけ乗る
+                : productivityMultiplier * region.ProductivityBonus * (1.0 + coef.EffBoost * s.EffFill)
+                  * gate;        // RGO は効率化材(EffFill)で増産（工場は Eff=0）。(1750) c223se 工場の蒸気と電化の倍は消した＝動力の効きは労働力の並存レシピ（蒸気機関・電動）だけ（作者 11-11・11-30）
             // 飢饉・食料充足・扶養力の丁寧な機構に 戦争が一切影響しなかった欠落を閉じる（戦争→飢饉→闘争度→政変の連鎖）。〔履歴 EconomyStep.cs#123〕
             if (s.IsRgo && region.LastWarIntensity > 1e-12)
             {
@@ -989,7 +988,6 @@ public static class EconomyStep
         double construction = 0;
         double privateIndPerConstruction = coef.IndPerConstruction;   // privateIndPerConstruction〔履歴 EconomyStep.cs#137〕
         double maintenance = 0;
-        double gridBuild = 0;           // 送電網の敷設（電化のインフラ投資）
         ConsBundle bundle = ConsBundle.Steel(coef);   // 資本家の建設の頭（BundleOf）か下の工場建設の頭で決め、需要・決済・繰越が同じ組を読む〔履歴 EconomyStep.cs#138〕
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
@@ -1076,16 +1074,7 @@ public static class EconomyStep
                 investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;
                 investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;
             }
-            // 送電網の敷設：前期の電力需要が送電容量を超えていれば投資家が増設（電化のインフラ投資）。残予算の範囲で。
-            // 既設の送電網は経年で朽ちる＝置換の定常需要を持つ（電化した国では送電網の需要が消えない）。
-            if (Catalog.GridId < ng)
-            {
-                double gridP = Math.Max(region.Markets[Catalog.GridId].Price, Eps);
-                double gridBudget = Math.Max(0, budget - construction * buildCostPerUnit - maintenance * maintCostPerUnit);
-                double gridWant = coef.GridBuildRate * Math.Max(0, region.LastElecWant - region.GridCapacity) + coef.GridReplaceRate * region.GridCapacity;   // 送電網の置換需要（劣化は 1−GridReplaceRate＝同じ率の 1 本）
-                gridBuild = Math.Min(gridWant, gridBudget / gridP);
-                investDemand[Catalog.GridId] += gridBuild;
-            }
+            // (1750) c223se 投資家の送電網の敷設（送電容量の在庫と劣化）は消した＝工場の電化の判断が消え、容量の頭打ちを電動のレシピへ付け替えると汎用の投入の道に例外が要るため（案 (α)）。送電網の財は電化インフラの投入として残る。
         }
         else if (coef.MachineGoodId < ng && coef.CementGoodId < ng)
         {
@@ -1295,12 +1284,8 @@ public static class EconomyStep
         // 払えない月は単価が r で下がる＝充足↓＝弱兵。〔履歴 EconomyStep.cs#183〕
         bool mpProc = region.SoldierPopIndex >= 0;
 
-        // === ② 工場の投入需要 ＋ 財ごとの生産者数。電化の意思決定もここ ===
-        bool elecOn = Catalog.ElectricityId < ng && isService.Length > Catalog.ElectricityId;   // 電力を持つ世界か（小シナリオは対象外）
-        bool energyOn = coef.EnergyPerOutput > 0 && Catalog.CoalId < ng;   // #9 石炭動力を持つ世界か（石炭good非搭載の最小テスト経済では inputNeed[CoalId] が範囲外になるので必須ガード＝電化の elecOn と同型）
-        bool steamOn = energyOn && Discovery.SteamPower(region.Discovered);   // steamOn〔履歴 EconomyStep.cs#184〕
-        var elecNeed = scratch.ElecNeed;
-        var steamNeed = scratch.SteamNeed;  // 蒸気動力化した工場の石炭（燃料）購入量。電化分は電力が代替（(1−ElecFill)）。蒸気機関を発見した国（steamOn）でのみ立つ
+        // === ② 工場の投入需要 ＋ 財ごとの生産者数 ===
+        // (1750) c223se 工場の電化と蒸気動力の買いの判断（倍が払う電力と石炭）は消した＝動力は労働力の並存レシピ（蒸気機関・電動）が電力と石炭を投入として買う。〔履歴 EconomyStep.cs#184〕
         var effNeed = scratch.EffNeed;      // RGO効率化材の購入量
         var effChosen = scratch.EffChosen;  // 今期その産者が選んだ効率化材の good.Id（候補から最安を選択。-1＝買わない）
         for (int i = 0; i < np; i++) effChosen[i] = -1;
@@ -1311,30 +1296,18 @@ public static class EconomyStep
             var s = region.Producers[pi];
             producerCount[s.GoodId]++;
             // ★(spi) 休んだ生産者（この月の産出0・作りたい量0＝採算の率0）は下の段が 0 を足すか 0 を書くだけ＝飛ばす（恒等）：
-            //   投入の需要 Output×eq＝0・再点火 max(0, 割合×作りたい量−産出)×eq＝0（trickleFill は 0 のまま）・電化と蒸気の量 Output×…＝0（消した配列のまま 0）・
+            //   投入の需要 Output×eq＝0・再点火 max(0, 割合×作りたい量−産出)×eq＝0（trickleFill は 0 のまま）・
             //   効率化材の量 Output×…＝0（effChosen は −1 のまま＝読み手は effNeed＞0 のときだけ選んだ財を読む）。財の生産者の数（上）は数える。
             if (s.Output == 0 && s.DesiredOutput == 0) continue;
             foreach (var inp in s.Inputs)
             {
-                double eq = EffectiveQty(s, region, inp, coef);
+                double eq = inp.QtyPerOutput;   // (1750) c223se 電化の省人（EffectiveQty）は消した＝名前どおりの量
                 // 経1：Output ベースの投入は通常の需要＝配給され、消費され、支払われる。〔履歴 EconomyStep.cs#186〕
                 inputNeed[inp.GoodId] += s.Output * eq;
                 double trickle = Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * eq;   // 供給ベースを超える再点火分＝止まった工場の再開発注
                 trickleFill[pi] += trickle * region.Markets[inp.GoodId].Price;   // 発注額（下で持ち主の予算を通してから需要へ入れる＝A3）
                 // 新＝**止まった工場の持ち主が払い、売った側がその金を受け取る**。〔履歴 EconomyStep.cs#187〕
             }
-            // 電化の意思決定：稼働率↑の価値が電力代を上回るなら買う＝高価格財の工場から電化が始まり、
-            // 電力が安くなるほど裾野（安い財）へ広がる＝**電化の波が価格から創発**（時代クランプなし）。
-            if (elecOn && s.BuysLabor && s.GoodId != Catalog.ElectricityId
-                && goodGate[Catalog.ElectricityId] > 0   // 電力が未発見なら電化しない（序盤の電力需要を断つ）＝電力の財の解禁（石炭火力・水力・蒸気タービン・石油火力のどれか）
-                && coef.ElecBoost * region.Markets[s.GoodId].Price > coef.ElecPerOutput * region.Markets[Catalog.ElectricityId].Price)
-                elecNeed[pi] = s.Output * coef.ElecPerOutput;
-            // 蒸気動力の意思決定（電化と完全に同型）：原動機(蒸気機関)が発見され(steamOn)、稼働率↑の価値が石炭代を上回るなら焚く＝
-            // 高価格財の工場から蒸気化が始まり、石炭が安いほど裾野へ広がる。電化分(ElecFill)は電力が蒸気を代替＝石炭需要が減る（市場的な燃料転換が創発）。
-            // 蒸気機関を発見していない国は石炭を焚かない＝水車/畜力（無ブースト）＝蒸気の普及は発見（人件費の高さ）と石炭の値段から創発（暦年クランプなし）。EnergyPerOutput=0で無効。
-            if (steamOn && s.BuysLabor && s.GoodId != Catalog.CoalId && s.GoodId != Catalog.ElectricityId
-                && coef.SteamBoost * region.Markets[s.GoodId].Price > coef.EnergyPerOutput * region.Markets[Catalog.CoalId].Price)
-                steamNeed[pi] = s.Output * coef.EnergyPerOutput * Math.Max(0, 1.0 - s.ElecFill);
             // RGO効率化の意思決定（電化のRGO版）：候補のうち profit-gate を通る**最安**を選ぶ（市場が安い増強材を採る＝並存レシピと同思想）。
             // profit-gateで「消費した効率化材＞増えた産出」が構造的に起きない（材が高騰すれば自動で買い控え＝工具が奪い合いなら火薬へ逃げ、両方高ければ買わない）。
             double outPrice = region.Markets[s.GoodId].Price;
@@ -1377,26 +1350,7 @@ public static class EconomyStep
             trickleFill[pi] = fill;   // 以後は生産者ごとの充足率（決済が同じ量を再現して請求する）
             if (!(fill > 0)) continue;
             foreach (var inp in s.Inputs)
-                inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * EffectiveQty(s, region, inp, coef) * fill;
-        }
-        // 蒸気動力（石炭）需要を加算（電化分は上で電力に置換済み＝石炭需要が自然に減る）。steamOn でのみ非ゼロ＝従来/最小経済/未発見の国は無効。
-        if (energyOn)
-            for (int pi = 0; pi < np; pi++) inputNeed[Catalog.CoalId] += steamNeed[pi];
-        // 送電容量で頭打ち：容量を超える電力は工場に届かない＝電化には送電網への投資が要る（§拡張・地域内インフラ）。
-        double gridShare = 1.0;   // (1557) c175gs 州の送電の比（容量÷望み・削らない月は 1）＝下の電化率の目標が読む
-        if (elecOn)
-        {
-            double elecWant = 0;
-            for (int pi = 0; pi < np; pi++) elecWant += elecNeed[pi];
-            region.LastElecWant = elecWant;
-            // 電化インフラの便益③：実効送電容量を底上げ（電化インフラ＝公共の配電網が工場の電化＝夜間操業を後押し。既存GridCapacityの stock は compound させない）
-            double effGrid = region.GridCapacity * (1.0 + coef.ElecInfraGridBoost * region.ElecInfraFill);
-            if (elecWant > effGrid && elecWant > Eps)
-            {
-                gridShare = effGrid / elecWant;
-                for (int pi = 0; pi < np; pi++) elecNeed[pi] *= gridShare;
-            }
-            for (int pi = 0; pi < np; pi++) inputNeed[Catalog.ElectricityId] += elecNeed[pi];
+                inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * inp.QtyPerOutput * fill;
         }
 
         // 2 か所で止める：①月初（ここ・家計の与信の分岐の前＝負の穴を借りて埋めて買う形を避ける）②買う場所（下の `affordable`＝②の塵は月初の床では届かない）。〔履歴 EconomyStep.cs#192〕
@@ -1864,10 +1818,7 @@ public static class EconomyStep
             var s = region.Producers[pi];
             if (s.Output == 0 && s.DesiredOutput == 0)
             {   // ★(spi) 休んだ生産者（上の投入の段で飛ばした個体と同じ条件＝この 2 つの段の間に産出と作りたい量は書かれない）＝代金は全て 0（量が 0）・
-                //   電力・石炭・効率化材の量も 0＝下の 3 つの充足の平滑は目標 0 へ同じ式で寄せる（状態はこの 3 つと投入費だけ・(1564) 電化率も目標 0 へ下がる・(1571) 錠の係数は焼き込みで消した）。
-                double elecStep0 = coef.FillInertia.Close(0 - s.ElecFill);
-                s.ElecFill += elecStep0;
-                s.SteamFill = PoliticalQuantities.Toward(s.SteamFill, 0, coef.FillInertia);
+                //   効率化材の量も 0＝下の充足の平滑は目標 0 へ同じ式で寄せる（状態はこれと投入費だけ・(1750) c223se 電化率と蒸気率は欄ごと消した）。
                 s.EffFill = PoliticalQuantities.Toward(s.EffFill, 0, coef.FillInertia);
                 inputCost[pi] = 0;
                 continue;
@@ -1876,7 +1827,7 @@ public static class EconomyStep
             double trickleBill = 0;   // 持ち主の持ち出し＝工場の営業費用ではないので ic には入れない〔履歴 EconomyStep.cs#280〕
             foreach (var inp in s.Inputs)
             {
-                double eq = EffectiveQty(s, region, inp, coef);
+                double eq = inp.QtyPerOutput;
                 double pay = clearPrice[inp.GoodId] * s.Output * eq * ration[inp.GoodId];
                 ic += pay;
                 revenue[inp.GoodId] += pay;
@@ -1888,27 +1839,7 @@ public static class EconomyStep
             // 発注は需要の段で持ち主の予算を通して控えてある＝請求は控えた額以下（値段は同じ・配給率≦1）＝払い切れる。〔履歴 EconomyStep.cs#282〕
             if (trickleBill > 0) region.Pops[s.OwnerPopIndex].PaidPerMonth += new MoneyPerMonth(trickleBill);
             if (insSpend is not null && trickleBill > 0) Instruments.AddSpend(insSpend, region.Pops[s.OwnerPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.ReignitionOrder), trickleBill, 0, trickleBill);   // ReignitionOrder〔履歴 EconomyStep.cs#283〕
-            // 電力の決済（任意の増強材＝リービッヒの必須投入ではない＝買えなくても操業は止まらない）。買えた率が電化率に積もる。
-            if (elecNeed[pi] > 0)
-            {
-                double pay = clearPrice[Catalog.ElectricityId] * elecNeed[pi] * ration[Catalog.ElectricityId];
-                ic += pay;
-                revenue[Catalog.ElectricityId] += pay;
-            }
-            // 蒸気動力（石炭）の決済：焚いた石炭の代金を input cost に算入（margin→規模→石炭ショックが蒸気産業へ波及）。電化分は上の電力代に置換済み。
-            if (steamNeed[pi] > 0)
-            {
-                double epay = clearPrice[Catalog.CoalId] * steamNeed[pi] * ration[Catalog.CoalId];
-                ic += epay;
-                revenue[Catalog.CoalId] += epay;
-            }
-            // (1557) c175gs 目標は配給率×送電の比（払った電力の割合＝容量 0 の州は比 0 で目標 0）。(1571) 旗 GridShareIntoElecFill は焼き込みで消した
-            double fillTarget = elecNeed[pi] > 0 ? ration[Catalog.ElectricityId] * gridShare : 0;
-            // (1564) c176ef 電化率は目標へ上にも下にも寄る（下がらない旧の錠は (1571) で係数ごと消した）。〔履歴 EconomyStep.cs#284〕
-            double elecStep = coef.FillInertia.Close(fillTarget - s.ElecFill);
-            s.ElecFill += elecStep;   // 電化はゆっくり進み・剥がれる（設備の慣性）
-            double steamFillTarget = steamNeed[pi] > 0 ? ration[Catalog.CoalId] : 0;
-            s.SteamFill = PoliticalQuantities.Toward(s.SteamFill, steamFillTarget, coef.FillInertia);   // 蒸気動力もゆっくり進み・剥がれる（電化と同型の設備慣性）
+            // (1750) c223se 工場の電力と石炭（倍が払う動力）の決済と、電化率・蒸気率の平滑は消した。〔履歴 EconomyStep.cs#284〕
             // RGO効率化材の決済（任意＝買えなくても基礎産出は出る）。買えた率が効率(EffFill)に積もる。
             if (effNeed[pi] > 0)
             {
@@ -2029,18 +1960,7 @@ public static class EconomyStep
             if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.InfraMaintenance), cost, 0, cost);   // InvestorPopIndex〔履歴 EconomyStep.cs#301〕
         }
 
-        // 送電網の敷設の決済：投資家が送電網を買い、買えた分だけ送電容量が積み上がる（朽ちる分は毎月微減＝維持が要る）。
-        if (gridBuild > 0)
-        {
-            double gridQ = gridBuild * ration[Catalog.GridId];
-            double gridCost = gridQ * clearPrice[Catalog.GridId];
-            revenue[Catalog.GridId] += gridCost;
-            region.Pops[region.InvestorPopIndex].PaidPerMonth += new MoneyPerMonth(gridCost);
-            if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.Grid), gridCost, gridQ, gridCost);   // InvestorPopIndex〔履歴 EconomyStep.cs#302〕
-            if (!warmFrozen) region.GridCapacity += gridQ;   // ★助走：送電網も買って払うが容量にはしない（能力の凍結）
-        }
-        // ⚠助走中は劣化も止める（劣化は 1−GridReplaceRate＝置換需要率と 1 本。(1255) で残存率の係数 GridKeepPerMonth を消した）。
-        if (!warmFrozen) region.GridCapacity *= 1.0 - coef.GridReplaceRate;   // 送電網の経年劣化（維持＝再敷設が要る）
+        // (1750) c223se 投資家の送電網の決済と送電容量の積み増し・劣化は消した（敷設の段と同じ理由）。計器の支出の枠 SpendExtra.Grid は spend_s の列の並びを変えないため残す（常に 0）。InvestorPopIndex〔履歴 EconomyStep.cs#302〕
 
         // 買えた艦は下の決済で積む（劣化→積み増し＝旧 FleetStock と同じ順）。〔履歴 EconomyStep.cs#303〕
         if (region.FleetUnits is { } fleetUnits)
@@ -2307,7 +2227,7 @@ public static class EconomyStep
             s.LastRevenue = producerRevenue; s.LastCost = inputCost[pi] + wages;   // 工場別の収入・支出（損益＝収入−支出。UI表示用）
 
             // 操業規模の更新（参入退出）：採算（価格 vs 限界費用）で伸縮。採算良→拡張（労働を集める）・採算悪→縮小（≒閉鎖・労働を手放す）。
-            double mc = pi < mcOf.Length && !double.IsNaN(mcOf[pi]) ? mcOf[pi] : MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（(1575) S08-047 ①で求めた値を使う＝間で ElecFill などが動いても求め直さない）
+            double mc = pi < mcOf.Length && !double.IsNaN(mcOf[pi]) ? mcOf[pi] : MineralSelfCost(s, region, coef, world) + InputCostPerUnit(s, region, region, coef);   // ①供給と同じ mc（(1575) S08-047 ①で求めた値を使う＝間で投入の値段などが動いても求め直さない）
             double margin = mc > Eps ? (clearPrice[gi] - mc) / mc : 0;
             // 補助金は赤字を国庫が肩代わり（上の赤字分岐の StateSpent）＝採算が実質 break-even。〔履歴 EconomyStep.cs#340〕
             if (subEff > Eps && margin < 0) margin *= 1.0 - subEff;   // 率ぶんだけ損失を緩和（満額=採算0の底上げ＝旧ONと同値・部分率は深い赤字なら倒産もありうる）。レバー2の実効率＝国庫負担と操業維持が同じ率で細る（整合）
@@ -2613,12 +2533,13 @@ public static class EconomyStep
 
     /// <summary>
     /// 投入1単位あたりの費用（限界費用の投入分）。〔履歴 EconomyStep.cs#374〕
+    /// (1750) c223se 電化の省人を消した＝名前どおりの量。<paramref name="home"/>・<paramref name="coef"/> は読まない（呼び手が Runner と画面の試験にあるので署名は変えない）。
     /// </summary>
     internal static double InputCostPerUnit(Producer s, Region home, Region market, Coefficients coef)
     {
         double c = 0;
         foreach (var inp in s.Inputs)
-            c += market.Markets[inp.GoodId].Price * EffectiveQty(s, home, inp, coef);
+            c += market.Markets[inp.GoodId].Price * inp.QtyPerOutput;
         return c;
     }
 
@@ -2680,22 +2601,21 @@ public static class EconomyStep
     }
 
     /// <summary>
-    /// 分子も分母も前の月の需要の側（産出は前の月の供給の値・総需要は投入・建設・再点火・効率化を含む）。〔履歴 EconomyStep.cs#378〕
+    /// 動力の割合 m〔履歴 EconomyStep.cs#378〕。(1750) c223se 州の労働力（LaborId）の産出のうち、並存レシピの蒸気機関と電動（Simulation.AddServiceProducers）の産出の割合。
+    /// 産出は前の月の供給の値（供給の段の前に読む）。分母が 0・NaN、または労働力の市場が無い世界は 0。産出が正でない生産者は数えない。
     /// </summary>
-    internal static double PowerShare(Region region, Coefficients coef)
+    internal static double PowerShare(Region region)
     {
-        if (Catalog.LaborId >= region.Markets.Length) return 0.0;   // 財の少ない世界（労働力の市場が無い）＝工場の労働の需要も無い
-        double den = region.Markets[Catalog.LaborId].LastDemand;
-        if (!(den > 0)) return 0.0;
-        double num = 0.0;
+        if (Catalog.LaborId >= region.Markets.Length) return 0.0;   // 財の少ない世界（労働力の市場が無い）
+        double all = 0.0, powered = 0.0;
         foreach (var s in region.Producers)
         {
-            double p = s.ElecFill + (1.0 - s.ElecFill) * s.SteamFill;
-            if (!(p > 0) || s.Output == 0) continue;
-            foreach (var inp in s.Inputs)
-                if (inp.GoodId == Catalog.LaborId) num += s.Output * EffectiveQty(s, region, inp, coef) * p;
+            if (s.GoodId != Catalog.LaborId || !(s.Output > 0)) continue;
+            all += s.Output;
+            if (s.RecipeName is "蒸気機関" or "電動") powered += s.Output;
         }
-        double m = num / den;
+        if (!(all > 0)) return 0.0;
+        double m = powered / all;
         return m >= 0 ? m : 0.0;
     }
 
@@ -2712,12 +2632,7 @@ public static class EconomyStep
         return adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
     }
 
-    /// <summary>投入の有効係数：電化した工場は労働力の投入が減る（機械化＝電力が人手を節約する）。他の投入は不変。
-    /// internal＝ProductionDiag が生産コストの内訳を**同じ式**で並べる（InputCostPerUnit と同じ理由）。<paramref name="home"/>＝生産者の所属州。</summary>
-    internal static double EffectiveQty(Producer s, Region home, Input inp, Coefficients c) =>
-        inp.GoodId == Catalog.LaborId && s.BuysLabor
-            ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill)   // 電化で労働投入↓。〔履歴 EconomyStep.cs#380〕
-            : inp.QtyPerOutput;
+    // (1750) c223se 投入の有効係数（電化の省人）は関数ごと消した＝呼び手は名前どおりの量 QtyPerOutput を読む。〔履歴 EconomyStep.cs#380〕
 
     /// <summary>役務（教育・医療）の購入優先順位：0=下層（農民・労働者）→ 1=中流（近代エリート）→ 2=上流・閉鎖階級・兵士。
     /// 下層が基礎教育を先に買い、余剰が中流へ届く＝高等教育（専門職への転職資格）の表現。</summary>

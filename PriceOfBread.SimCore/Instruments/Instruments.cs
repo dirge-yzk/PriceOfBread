@@ -2411,12 +2411,11 @@ public static partial class Instruments
                 if (r.NavalOrder is not null) nvOrders++;
             }
             foreach (var p in r.Pops) if (p.IsSoldier) soldierK += p.Size;
-            foreach (var s in r.Producers)   // 工場の蒸気動力の割合の母集団＝労働を買う工場（石炭と電力を除く）の産出×参照価格
+            foreach (var s in r.Producers)   // (1750) c223se 蒸気動力の割合＝労働力の産出のうち蒸気機関のレシピの産出の割合（工場の蒸気率の欄は消した・列の名はそのまま）
             {
-                if (!s.BuysLabor || s.GoodId == Catalog.CoalId || s.GoodId == Catalog.ElectricityId) continue;
-                double v = s.Output * (s.GoodId >= 0 && s.GoodId < Catalog.RefPrices.Length ? Catalog.RefPrices[s.GoodId] : 0);
-                if (!(v > 0)) continue;
-                steamW += v; steamV += v * s.SteamFill;
+                if (s.GoodId != Catalog.LaborId || !(s.Output > 0)) continue;
+                steamW += s.Output;
+                if (s.RecipeName == "蒸気機関") steamV += s.Output;
             }
             if (r.FleetUnits is { } fa) foreach (var x in fa) ships += x;
             for (int g = 0; g < r.Markets.Length && g < Catalog.Goods.Length; g++)

@@ -140,10 +140,7 @@ public static partial class Instruments
     }
 
     // ───────── 計器が盤面から独りで作る式 ─────────
-
-    /// <summary>投入の有効な量（電化と機械化の省人は、労働力を買う生産者の労働力の投入にだけ掛かる）。</summary>
-    static double PcEffQty(Producer s, Region home, Input inp, Coefficients c)
-        => inp.GoodId == Catalog.LaborId && s.BuysLabor ? inp.QtyPerOutput * (1.0 - c.ElecLaborSave * s.ElecFill) : inp.QtyPerOutput;
+    // (1750) c223se 投入の有効な量（電化の省人）は消した＝計器も名前どおりの量 QtyPerOutput を読む。
 
     /// <summary>単位費用（州の名目）＝自己費用（MarginalCost×費用の物価×州の倍・鉱物の RGO は品位で割る）＋Σ 投入の州の値×有効な量。3 つの分＝自己・労働の財の投入・他の投入。</summary>
     internal static double PcUnitCost(Producer s, Region r, World? w, Coefficients c, out double self, out double labor, out double input)
@@ -153,7 +150,7 @@ public static partial class Instruments
         labor = 0; input = 0;
         foreach (var inp in s.Inputs)
         {
-            double v = r.Markets[inp.GoodId].Price * PcEffQty(s, r, inp, c);
+            double v = r.Markets[inp.GoodId].Price * inp.QtyPerOutput;
             if (Catalog.IsLaborGood(inp.GoodId)) labor += v; else input += v;
         }
         return self + labor + input;
@@ -436,8 +433,6 @@ public static partial class Instruments
             bool hasLabor = Catalog.LaborId < r.Markets.Length && r.Markets[Catalog.LaborId] is not null;
             double price = hasLabor ? r.Markets[Catalog.LaborId].Price : 0;
             double headsR = 0;
-            double elecGate = Catalog.ElectricityId < r.Markets.Length ? Discovery.GoodGate(r, Catalog.ElectricityId) : 0;   // 電力を持つ世界でなければ 0（本体の elecOn）
-            bool steamGate = c.EnergyPerOutput > 0 && Catalog.CoalId < r.Markets.Length && Discovery.SteamPower(r.Discovered);   // 本体の steamOn
             foreach (var p in r.Producers)
             {
                 int lp = p.LaborPopIndex;
@@ -447,16 +442,10 @@ public static partial class Instruments
                 {
                     int k = System.Array.IndexOf(PcPowerGoods, inp.GoodId);
                     if (k < 0) continue;
-                    double q = p.Output * PcEffQty(p, r, inp, c);
+                    double q = p.Output * inp.QtyPerOutput;
                     if (Catalog.IsLaborGood(p.GoodId)) lin[k] += q; else rin[k] += q;
                 }
-                // 動力と効率化材の買いの見込み（今の充足が正の生産者だけ）
-                // (1578) 電化の買いの見込み＝本体（EconomyStep の電化の意思決定）と同じ条件：電力が解禁・電力の値段より ElecBoost×財の値段が高い（今の電化の充足は条件に入れない）
-                if (p.BuysLabor && p.GoodId != Catalog.ElectricityId && elecGate > 0 && (uint)p.GoodId < (uint)r.Markets.Length
-                    && c.ElecBoost * r.Markets[p.GoodId].Price > c.ElecPerOutput * r.Markets[Catalog.ElectricityId].Price) bst[0] += p.Output * c.ElecPerOutput;
-                // (1583) 蒸気の買いの見込みも本体（EconomyStep の蒸気動力の意思決定）と同じ条件：steamOn（EnergyPerOutput＞0・石炭の財を持つ・蒸気機関を発見）・SteamBoost×財の値段＞EnergyPerOutput×石炭の値段（今の蒸気化の充足は条件に入れない）
-                if (steamGate && p.BuysLabor && p.GoodId != Catalog.CoalId && p.GoodId != Catalog.ElectricityId && (uint)p.GoodId < (uint)r.Markets.Length
-                    && c.SteamBoost * r.Markets[p.GoodId].Price > c.EnergyPerOutput * r.Markets[Catalog.CoalId].Price) bst[1] += p.Output * c.EnergyPerOutput * System.Math.Max(0, 1.0 - p.ElecFill);
+                // 効率化材の買いの見込み（今の充足が正の生産者だけ）。(1750) c223se 工場の電化と蒸気の買いの見込み（(1578)・(1583)）は本体の判断と一緒に消した＝BoostEstQty の列は効率化材の分だけ。
                 if (p.EffFill > 0)
                 {
                     int chosen = -1; double bp = double.MaxValue;
@@ -494,7 +483,7 @@ public static partial class Instruments
                 fS += size * fs; fE += size * fe; aS += size * fs * uS; aE += size * fe * uE;
                 m1[lp] = fs * uS + fe * uE;
             }
-            double mNow = EconomyStep.PowerShare(r, c);
+            double mNow = EconomyStep.PowerShare(r);
             mNowW += headsR * mNow; heads += headsR;
             for (int lp = 0; lp < np; lp++)
             {
