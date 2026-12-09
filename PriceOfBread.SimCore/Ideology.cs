@@ -34,7 +34,6 @@ public static class Ideologies
             double disc = FactionSnapshot.DiscontentOf(w, p, dCoord, dLawGap);
             double rich = BaseWeights(p, r, meanWealth, w.Coef);
             double cons = p.Consciousness, mil = disc;   // 思想は D だけ（闘争度を読まない）
-            if (disc > mil) mil = disc;
             double conserv = PoliticalQuantities.Clamp01(rich / 2.0);
             double prog = 1.0 - conserv;
             if (w.Coef.ReactionFromLoss > 0)

@@ -41,7 +41,6 @@ public sealed class NationConfig
     public double Latitude, Longitude;
     public double FarmLordShare = 0.6;
     public double[]? LandOwnership = null;
-    public int CulturalGoodId = Catalog.BreadId;
 
     public Scenario ToScenario(ulong seed, bool sharedWorld = false) => new()
     {
