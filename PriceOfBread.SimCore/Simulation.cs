@@ -1075,7 +1075,7 @@ public sealed class Simulation
     {
         // 労働力：工場労働者が算出。生産性は工場と同じスケール（×FullChainProductivityScale）＝労働供給が工場群の需要と釣り合う。
         producers.Add(new Producer { GoodId = Catalog.LaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[workerIdx].Size * 0.3, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default });
-        // 同じ労働者popを担い手に持つ＝頭数は分けず、採算が合う時だけ人力からシェアを奪う（機械化＝同じpopからより多くの労働力サービス）。〔履歴 Simulation.cs#108〕
+        // 同じ労働者popを担い手に持つ＝頭数は分けず、採算が合う時だけ人力からシェアを奪う（機械化＝同じpopからより多くの労働力サービス）。〔履歴 Simulation.cs#108〕(1758) 旗 LaborRecipeHeadsShare 1：頭数は採算の乗数の和で配る（EconomyStep・自己費用の頭数あたりは ApplyRecipeCostFollowsProductivity）
         producers.Add(new Producer { GoodId = Catalog.LaborId, RecipeName = "畜力", Productivity = LaborProductivity * FullChainProductivityScale * 1.3, Output = 0.5, Scale = 0.05, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default,
             Inputs = [new Input(Catalog.HorseId, 0.05)] });   // 馬力＝荷駄・巻上機（馬が本当の生産投入になる）
         producers.Add(new Producer { GoodId = Catalog.LaborId, RecipeName = "蒸気機関", Productivity = LaborProductivity * FullChainProductivityScale * 2.0, Output = 0.5, Scale = 0.05, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default,
