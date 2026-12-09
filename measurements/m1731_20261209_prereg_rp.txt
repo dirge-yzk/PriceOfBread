@@ -1,0 +1,62 @@
+(1731) c218rp 事前登録  Runner の報告と口の直し（恒等・結果を変えない）
+基準 061f45a45（m1730）。実装の前に単独でコミットする。署名 Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+- 触る物：PriceOfBread.Runner/PlayHarness.cs・PlayFacts.cs と Tests.Ui の試験だけ（新しい試験ファイル PlayHarnessRpTests.cs 1 本・既存 2 本は前提の行だけ）。
+- SimCore・Tests（Ui でない方）・App・Display・Program.cs・EventRecord.cs は 0 行。SimCore に量を足さない（読むだけ）。
+- selfplay・measure.sh の出力は変わらない（Runner の play の報告と口だけ。PlayHarness・PlayFacts を呼ぶのは play 系の道だけ）。
+- 本線の小数計算の順は変えない。計算を足す所は報告の文字を作る読みだけ（SimCore の状態へ書かない）。浮動小数の順序が変わる箇所は 0＝紙の台本の食い違い 0。
+- 腕 Z は合流が段 1 で判定する。この線は ident を回さない。
+
+[2] 直す項目（読む量・字・出どころ）
+(1) 食の行（tp21 N3）
+  - 読む量：各 Pop の FoodFill（Model.cs:150）と NeedMet／NeedTotal（Model.cs:136・137）。人口（Pop.Size）で重みづけた平均。NeedTotal が 0 以下の層は充足 1.0（FoodFill と同じ作法）。
+  - 字：`食： 主食の充足 0.xxx　日用品の充足 0.xxx　飢えの死者 測れない（…）`。
+  - 飢えの死者：Simulation.cs:2172 の famineDead は局所変数で、世界の欄に出ない。InstrumentsPop の DeathsFamine と InstrumentsClsflow は Instruments.On の時だけ書く（計器が切れていると 0）。World.DiagDeaths には平常の死と飢えの死が混ざる。→ 読める量が無い＝SimCore に足さず〈測れない〉と書く。
+  - 食糧暴動：機構が無い（食の 2 段の段 2＝ver2.0 の後）ので行を作らない。
+(2) 通貨の行（tp20 F4・tp21 N2）
+  - × の理由：兌換に加入 × で MonetaryEnabled の時、Fiscal.CurrencyMemoryBroken(w.CumulativeDevaluation, w.NominalGdpPerMonth.Value, w.Coef.CapitalFlightDistrustThreshold) を呼ぶ（式を写さない。Fiscal.cs:103 の nominalGdp は w.NominalOf(w.GdpPerMonth) ＝ NominalGdpPerMonth と同じ量）。真なら〈切り下げの記憶が線を超えている〉・偽なら〈記憶は線の下＝他の条件が未達〉。
+  - 切り下げの行：台帳 TreasuryLedger[Devalue]（Model.cs:53）の直近の 1 四半期の差（ledBefore がある時）が正の四半期に 1 行立てる。記憶（CumulativeDevaluation）の差では判定しない（dv の薄れ CurrencyMemoryFades の偽の陰性を避ける）。ledBefore が無い再生では出さない。
+  - Program.cs:465 の年代記の偽の陰性は入れない（合流が〈次の波〉0 に写す）。
+(3) 口の拒み（tp20 F5・F9・F6・tp21 N5・tp19 N3）
+  - !subsidy：率が有限でなければ拒む（NaN が黙って 0 % へ丸まる件）。工場の無い（州，財）を拒む＝FindFactory が null、または投資済みでない（StateUnitsOf＋PrivateUnitsOf が 0 かつ StateTarget 0 かつ ConstructionLeft 0）。CanSubsidize は null しか見ない。
+  - MonetaryTarget：enum MonetaryStandardLaw（Fiat・Silver・Gold＝0〜2）の範囲の外を拒む（今は 99 を受ける）。
+  - 欄名で段を間違えた時：ArgumentException の例外名だけでなく、その欄を持つ法（LawCatalog の Key・Fields）の段の名の一覧を返す（先頭は〈⚠段が読めない〉のまま）。
+  - !target 財 =0：本体の SetFactoryTarget は Planned を max(目標，国営＋民営＋建設予定) で返す＝建っている分より下へ下がらない。要求が効かなかった時（置いた後の分母 ＞ 要求）は本体の理由（建っている数が下限）を返す。役務の財は本体が黙って置かないので、その理由も返す。
+(4) 二重と小物（tp21 N6・tp19 N7・N1・N4）
+  - 自国の行の二重：PlayFacts.RecentEvents は自国を含む行を先に出した後、世界の最後の行にも同じ行を出す。世界の行から自国の行（同じ添字）を外す。
+  - state.bin：一時の名（state.bin.tmp）に書いてから File.Move（overwrite）。同じ手順なら state.bin はバイトで同じ。
+  - 負のゼロ：収支の台帳の N0・pop 貯蓄計・階級の貯蓄の N0 を PlayFacts.MoneyN0 へ（-0.3 が -0 と出る件）。
+  - 人数 0 の階級の行：階級の表は人数が 0 以下の階級を出さない（Take(14) の前に除く）。
+
+[2b] 消す物と残す物・読み手の grep（061f45a45）
+- 消す物：PlayHarness.cs の `using (var fs = File.Create(statePath))` 1 か所（一時の名＋Move へ置換）。RecentEvents の世界側のループ（自国を除く形へ）。
+- 残す物：全ての既存の行の字（直す項目の外は付け替えない）。
+- PlayFacts. を呼ぶ側：PlayHarness.cs のみ（Program.cs・App・Display は 0 件）＋ Tests の TestplayReportTests・TestplayTextTests。PlayHarness.cs・PlayFacts.cs の字を走査する Tests：TestplayTextTests.T2（PlayHarness に `:+0.00;-0.00;0.00}` が 1 件・PlayFacts に `0.000;-0.000;0.000` が 3 件）・IndustrializationReaderTests（PlayHarness に工業化度の字が無い）・RetiredNameRosterTests（Runner/PlayHarness.cs の WarExhaustion 1・MilWar 1・Satisfaction 2・Megaproject 1）。→ 新しい字にこれらの語・3 節の書式を使わない（件数の予言：書き換え 0 件）。
+- POB_COEF の名前・SaveGame の名前：触れない（0 件）。scripts・measurements の台本が読む報告の字：`兌換に加入` を読む物は c217dv/read_dv.py のコメントだけ（字は変えない）。
+- ㉘ の点検（grep）：`new MoneyStock(` は SimCore と Tests に 252 件（Runner に新しい物は足さない＝件数の番人は 0 件の書き換え）・route_anchors.tsv は無い・WriterRatchetTests に PlayHarness・PlayFacts の字は 0 件・工業化度の読み手の許可表に Runner の新しい行は足さない。
+- 他の線との重なり：c218g4＝Tests/TradeInstrumentTests.cs・c218zg＝scripts の py 2 本・c218so＝SimCore/EconomyStep.cs ほか。持ち主のファイルの重なり 0（rp は Runner の 2 本と Tests.Ui のみ）。
+
+[3] 足す試験（PriceOfBread.Tests.Ui/PlayHarnessRpTests.cs・盤面は試験の中で置く）と突然変異
+ T1 食の行：Pop の FoodMet・FoodNeed・NeedMet・NeedTotal を 2 層に置き、人口で重みづけた値と一致（期待は試験の中の手計算）。 突然変異 M1：重みづけを単純平均へ → 赤。
+ T2 切り下げの行：台帳の Devalue を前後で小さな正の差にし、記憶（CumulativeDevaluation）は薄れて減った盤面でも行が出る。差 0 の四半期は出ない。 M2：判定を記憶の差へ戻す → 赤。
+ T3 × の理由：記憶を線の上と下に置き、理由の字が切り替わる（CurrencyMemoryBroken と同じ向き）。
+ T4 !subsidy：NaN・∞の率を拒む／工場の無い（州，財）を拒む／工場の有る所は通る。 M3：拒みを外す → 赤。
+ T5 MonetaryTarget=99・-1 を拒む（置いた値が変わらない）／0〜2 は通る。 M4：範囲の確かめを外す → 赤。
+ T6 欄名で段を間違える（LaborUnion=容認）：ArgumentException の字を含まず、その法の段の名の一覧を返す。 M5：例外へ戻す → 赤。
+ T7 !target 財 =0（建っている財）：本体の理由を返す。建っていない財では丸めの注が従来どおり。
+ T8 RecentEvents：自国の行が 2 回出ない（世界の行との重なり 0）。 M6：二重を戻す → 赤。
+ T9 state.bin：同じ手順で 2 回書いた state.bin がバイトで同じ・一時の名が残らない。 M7：直に書く形へ戻す（一時の名が使われた印が無い）→ 赤。
+ T10 負のゼロ：台帳の -0.3 が `-0` と出ない／人数 0 の階級の行が出ない。 M8：N0 へ戻す／人数 0 の除きを外す → 赤。
+- 突然変異は使い捨ての木で回し、出力を measurements/m1731_20261209/ にコミットする。
+- 既存の試験の書き換え：RecentEvents の既存 2 本（TestplayReportTests）は〈自国の行が先〉〈世界の行は 40 件〉を守る。二重を外すと T6a の `Assert.Equal(40, 交渉の行数)` は世界の行が自国の行を含まないので変わらない見込み（自国の行は 交渉 を含まない）。赤なら ★(743) の区分で名乗る。
+- 試験の書き換えの予言：0 件（赤が出たら試験のバグか周りの壊れかを調べて同じ線で直す）。
+
+[4] 合流の腕 Z（宣言は ident.sh の字のまま）
+ 素の 5 種・計器つき 10 種が m1730 と名乗り行を除いて全行一致。宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta は要らない。--tests-delta は試験の本数の増分 約 +12）。計器や表示の台帳には触れない。
+
+[5] 採る条件：合流の腕 Z が〈判定: 恒等〉。フルスイートは最後の木で 1 回（split_suite.sh・SKIPINS=1）・突然変異は名指しの --filter。
+
+[6] 紙の台本（腕の前）
+- 浮動小数の順序が変わる箇所：0。同じ盤面で旧と新の食い違いの数：報告の字だけで世界の状態は同じ＝0。
+- 門は旗 0 の盤面で落ちるか：旗は無い（恒等の線）。何もしない実装は T1〜T10 のどれでも赤になる（期待の字が出ない）。
