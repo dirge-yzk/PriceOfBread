@@ -103,7 +103,7 @@ public sealed partial class Coefficients
     public double ExchangeTradeAdjust = 3.0;         // 貿易収支によるオーバーシュート強度（赤字→余分に減価＝輸出競争力／黒字→増価）
     // ==== 通貨改革（2026-08-13・作者採用）====
     public Share CurrencyReformForgiveShare = new(1.0);   // 帳消しにする累積切下げの割合（1=全消し）
-    public double CurrencyMemoryFades = 1;   // (1729) c217dv 旗：1＝累積の切り下げの記憶（World.CumulativeDevaluation）が四半期ごとに大人の置き換わり率で薄れる（Politics.Step の頭・失地の記憶と同じ率を 1 回だけ導いて掛ける＝作者 2026-09-29〈人が運ぶ記憶は置き換わりで薄れる〉）。0＝旧（通貨改革の時だけ減る）
+    public double CurrencyMemoryFades = 1;   // (1729) c217dv 旗：1＝累積の切り下げの記憶（World.CumulativeDevaluation）が四半期ごとに大人の置き換わり率で薄れる（Politics.Step の頭・失地の記憶と同じ率を 1 回だけ導いて掛ける＝AI の推奨〈既にある失地と政変の記憶と同じ形〉を作者の恒久指示〈推奨で進める〉で採った）。0＝旧（通貨改革の時だけ減る）
     public Share CurrencyReformBurnShare = new(0.5);      // 記憶の代価＝累積切下げのこの割合を貯蓄から焼却
     public Share CurrencyReformBurnCap = new(0.5);        // 焼却の上限＝総貯蓄のこの割合（1度で全財産は焼かない）
     public double CurrencyReformLegitimacyHit = 0.35; // 正統性の代価＝帳消し比に比例（大きな罪を許すほど高い）
