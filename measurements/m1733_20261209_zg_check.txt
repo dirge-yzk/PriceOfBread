@@ -1,0 +1,33 @@
+(1733) zg_check.sh の結果（新の木・旧の木 061f45a45 の写しとの比べ）
+ID wcM 一致 rc=0/0
+ID wcS 一致 rc=0/0
+ID wM 一致 rc=0/0
+ID wS 一致 rc=0/0
+ID wMf 一致 rc=0/0
+ID wSf 一致 rc=0/0
+MUT M1a rc=3 期待どおり(≠0)
+MUT M1b rc=3 期待どおり(≠0)
+MUT M2a rc=3 期待どおり(≠0)
+MUT M2b rc=3 期待どおり(≠0)
+MUT M2c rc=3 期待どおり(≠0)
+前提 種 1 は戦争 0（wars_s1 無し）
+MUT M3a rc=0 期待どおり(0)
+MUT M3b rc=0 期待どおり(0)
+MUT M4a rc=3 期待どおり(≠0)
+MUT M4b rc=3 期待どおり(≠0)
+MUT M5 rc=0 期待どおり(0)
+MUT M6 rc=3 期待どおり(≠0)
+ZG_CHECK_OK
+--- 同じ確かめを旧の木そのものに当てた時（突然変異が赤になる確かめ）
+MUT M1a rc=0 期待は≠0
+MUT M1b rc=0 期待は≠0
+MUT M2a rc=0 期待は≠0
+MUT M2b rc=0 期待は≠0
+MUT M2c rc=0 期待は≠0
+MUT M3a rc=0 期待どおり(0)
+MUT M3b rc=0 期待どおり(0)
+MUT M4a rc=0 期待は≠0
+MUT M4b rc=0 期待は≠0
+MUT M5 rc=0 期待どおり(0)
+MUT M6 rc=0 期待は≠0
+ZG_CHECK_FAIL
