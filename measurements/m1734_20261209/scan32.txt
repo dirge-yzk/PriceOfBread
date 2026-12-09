@@ -1,0 +1,32 @@
+# (1734) ㉜ 旗 1 の木で旧の規則（2 回目の最も安い財に残りの必要の全てを記す・F2W[0]＝1）を固定する番人の grep（061f45a45 の木）
+## grep -n 'StapleTwoTierStock = 1\|StapleTwoTierStock = stockFlag\|Share2Board\|AssertShare2\|残りの必要の全て\|1 度だけ' PriceOfBread.Tests/*.cs
+PriceOfBread.Tests/DormantIdentityTests.cs:35:        // ★PriceSupplyImportOnce・PriceDemandExportOnce（(1479) c160im・(1494) c163im・(1576) c178im 値の式で着いた輸入と出た輸出を 
+PriceOfBread.Tests/PriceSupplyImportOnceImTests.cs:6:/// <summary>(1479) c160im 旗 <see cref="Coefficients.PriceSupplyImportOnce"/> の番人：値の式（MarketFlow.StepDay）の供給で、月末�
+PriceOfBread.Tests/PriceSupplyImportOnceImTests.cs:135:        Assert.True(h1 / l1 <= SawRatioOnce * (1 + 1e-6), $"最大÷最小 {h1 / l1:R} が輸入を 1 度だけ数えた式の比 {SawRatioOnce:R
+PriceOfBread.Tests/PriceSupplyImportOnceImTests.cs:147:    // 旗 1＝備蓄の項に LastExport を戻す（輸出の前の備蓄）＝輸出は需要の側の 1 度だけ。期待は手で解いた�
+PriceOfBread.Tests/SharedRunGuard.cs:11:/// 共有の走行は作った直後に 1 度だけ指紋（主な量のハッシュ）を取り、全ての試験が終わった後（アセンブリの終わ
+PriceOfBread.Tests/StapleSpreadTests.cs:32:        w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1; w.Coef.StapleTwoTierSpread = spread;
+PriceOfBread.Tests/StapleSpreadTests.cs:146:        Assert.True(t.D2[2] < t.Rc0 - 0.1 * unmet, $"{where}：最も安い野菜に残りの必要の全てが記された（{t.D2[2]:R}・rc0 {t.Rc0:R}）
+PriceOfBread.Tests/StapleSpreadTests.cs:241:                w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1; w.Coef.StapleTwoTierSpread = 1;
+PriceOfBread.Tests/StapleTwoTierTests.cs:320:        => Month(1, Plenty, budgetPerHead, c => { c.StapleTwoTierStock = stockFlag; c.PanicBuyWeight = 0; }, ins: ins,
+PriceOfBread.Tests/StapleTwoTierTests.cs:351:        var t2 = Share2Board(0, NationConfig.Britain(), new NullAgent());
+PriceOfBread.Tests/StapleTwoTierTests.cs:360:    static (double Rc0, double D2Veg, double D2Pot, double Sold2Veg, double Sold2Pot, double ShVeg, double ShPot, double Rest2Veg, double Rest2Pot) Share2B
+PriceOfBread.Tests/StapleTwoTierTests.cs:363:        Action<Coefficients> cf = c => { c.StapleTwoTierStock = stockFlag; c.PanicBuyWeight = 0; };
+PriceOfBread.Tests/StapleTwoTierTests.cs:378:    static void AssertShare2(string where, (double Rc0, double D2Veg, double D2Pot, double Sold2Veg, double Sold2Pot, double ShVeg, double ShPot, double Re
+PriceOfBread.Tests/StapleTwoTierTests.cs:382:        Rel(t.Rc0, t.D2Veg, 1e-6, $"{where}：最も安い野菜の 2 回目の需要が州の残りの必要の全て（超過の需要を 1 度だけ立�
+PriceOfBread.Tests/StapleTwoTierTests.cs:389:    /// <summary>T10（門 T2）：2 回目の初めの残りの在庫が 1:3 で州の全体が足りない盤面で、最も安い野菜に残りの必�
+PriceOfBread.Tests/StapleTwoTierTests.cs:393:        => AssertShare2("英", Share2Board(1, NationConfig.Britain(), new NullAgent()));
+PriceOfBread.Tests/StapleTwoTierTests.cs:395:    /// <summary>T10b（門 T2 の詰めの側）：野菜の残りが州の残りの必要の 0.2・ジャガイモ 0.3・トウモロコシは十分（�
+PriceOfBread.Tests/StapleTwoTierTests.cs:401:        Action<Coefficients> cf = c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; };
+PriceOfBread.Tests/StapleTwoTierTests.cs:413:        Rel(rc0, r.Markets[veg].LastDemand - d1v, 1e-6, "野菜の 2 回目の需要（残りの必要の全て）");
+PriceOfBread.Tests/StapleTwoTierTests.cs:459:            w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1;
+PriceOfBread.Tests/StapleTwoTierTests.cs:477:        AssertShare2("仏", Share2Board(1, NationConfig.France(), new NullAgent()));
+PriceOfBread.Tests/StapleTwoTierTests.cs:478:        AssertShare2("日", Share2Board(1, NationConfig.Japan(), new UtilityAgent()));
+PriceOfBread.Tests/StapleTwoTierTests.cs:495:            (World, Region, double[]) Run(double budget) => Month(1, [0, 0, 1, 1, 0], budget, c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; }, ins
+PriceOfBread.Tests/StapleTwoTierTests.cs:519:        return Month(1, [0, 0, 1, 1, 0], budgetPerHead, c => { c.StapleTwoTierStock = stockFlag; c.PanicBuyWeight = 0; }, nation, agent, ins: true,
+PriceOfBread.Tests/StapleTwoTierTests.cs:533:        var (_, rf, _) = Month(1, Plenty, budgetPerHead, c => { c.StapleTwoTierStock = stockFlag; c.PanicBuyWeight = 0; }, nation, agent);
+PriceOfBread.Tests/StapleTwoTierTests.cs:569:        Action<Coefficients> cf = c => { c.StapleTwoTierStock = 1; c.PanicBuyWeight = 0; };
+PriceOfBread.Tests/StapleTwoTierTests.cs:593:            w.Coef.StapleTwoTier = 1; w.Coef.StapleTwoTierStock = 1;
+PriceOfBread.Tests/TradeBuyFillsStockGapTests.cs:75:        double q1 = Math.Min(7, acc * (ts + dP)), q2 = Math.Min(7, acc * (ts + dP - q1));   // 2 つ目の X＝目標＋需要の項−着いた後�
+## grep -n 'F2W\|StapleShare2\|StapleTwoTierSpread' PriceOfBread.Tests/*.cs（この線の前）
+（0 行）
