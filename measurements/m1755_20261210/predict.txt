@@ -1,0 +1,35 @@
+(1755) 合流（波224）の予言＝腕の前にコミットする（書き手 Opus 5.5・12-10 05:22）
+基点 origin/main 041905908（m1751）。線：恒等 c224xp (1752) 頭 5b3531358・恒等 c224tr (1753) 頭 73223e3fe・挙動の席 c224dc (1754) 頭 1c7c92e6c（実装なし＝measurements と scripts/instruments/c224dc だけ）。
+
+== 1. 入れる物と外す物（腕の前に決める） ==
+- c224xp：入れる（反証役 v は低 5 件だけ・高中なし）。
+- c224tr：入れる。ただし 0 の 68（an_steam を名乗り直し、下側を〈分母〉の記録へ下げる・5912e68e8）は外す（git revert）。
+  理由：反証役 v の〈高〉が晴れていない＝外れた 40 セルはシミュ 0.00・基線の steamFillShare の最大でも英 1913 で 0.00051（史実 0.90 の約 1/1800）。
+  分母の違いで説明できる桁でない。合流は線のコードを直さない＝項ごとのコミットを外すだけ。0 の 67 と 0 の 66 は入れる。
+- c224dc：入れる（エンジン・試験は 0 行・記録と紙の台本だけ）。挙動を変える線は 0 本＝基線は m1751 のまま。
+- 消す名（★(773)）：xp が消す ExternalPressure・ReformPressureBoost・ExternalPressureNationalism・ExternalPressureInlandFactor を tr と dc の足した行で grep＝0 件。
+  画面の枝 ui-rebuild の App・Display・Runner でも 0 件。3 本の線の持ち主のファイルの重なり 0。
+
+== 2. merge の順と木 ==
+予言のコミット → c224xp → c224tr → revert 5912e68e8（＝腕 Z の木）→ c224dc（＝⓪ の木・push する木）。
+dc は SimCore・Tests・Tests.Ui が 0 行＝腕 Z の木と ⓪ の木はエンジンと試験で同じ。
+
+== 3. 腕 Z（段 2・PRUNE=0・⓪ と同時） ==
+宣言：--removed-cols scalars_s:externalPressure --tests-delta 3 --ng --stage2
+- 予言：〈判定: 恒等〉（測った種で一致）。素の 5 種・計器つき 10 種の成績表が m1751 と全行バイト一致（名乗り行を除く）。
+  計器の表は scalars_s の externalPressure の列が消えるだけで、他の表と他の列は全行一致。
+- テストの数：Category!=FullLength 3794→3797（xp の線の木の --list-tests の差 +3〔足す 4・消す 1〕・tr は 0・dc は 0）・FullLength 7→7。
+- .cost の推定は一致（xp の事前登録：使う秒 0）。NG は 126 件で一致（an_steam を外すので物差しは同じ）。
+- 不一致なら：恒等の線（xp・tr）を外した木を作り直す（挙動の線が無いので M は起こさない）。
+
+== 4. ⓪（合わせた木・SKIPINS=1・腕 Z と同時） ==
+省く条件に当たらない（合わせた木は xp の緑の木 f58b90146 とも tr の緑の木 54d7dd430 とも Tests が違う）＝回す。
+予言：Category!=FullLength 3797（Tests 3536＋Tests.Ui 261）＝--list-tests と一致・赤 0・FullLength 7/7・savetest OK・leakhunt 違反 0。
+
+== 5. M・S11・素の 5 種・読み手 ==
+挙動を変える線が無い＝M と S11 は起こさない（作者のセッションの段 ⑩）。素の 5 種は腕 Z の中で回る。読み手の台本は M と S11 が無いので写さない。
+基線は m1751 のまま（成績表・NG ng1751_20261210:m1751・a11 E:/PoB_work/keep_1751/a11）。
+INSRAW は腕 Z の生（PRUNE=0）を D:/PoB_work/keep_1755/base_ins へ移す（xp で scalars_s の列が消えるため・(1744) 教訓②）。
+
+== 6. 止める線と記録の段 ==
+止める線（腕 Z の不一致・⓪ の赤・savetest・leakhunt）だけが合流を止める。挙動の線が無いので 100 倍・空洞化・計算量の新しい読みは無い（記録の段も無し）。
