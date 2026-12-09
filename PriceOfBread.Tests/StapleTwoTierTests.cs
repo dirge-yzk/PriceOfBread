@@ -486,7 +486,8 @@ public class StapleTwoTierTests
 
     /// <summary>T14（門 T1 の籠の全体が届かない側・反証の中 2）：パン・米・トウモロコシの在庫 0（作り手も外す）・頭で見える野菜とジャガイモを同じ量 k（作り手を外す）に置き、
     /// 2k を州の必要の和の 0.2 と 0.4 にした 2 つの盤面（どちらも籠の全体が届かない）。安い食の費用の単価は届いた量の平均の値 (0.5k＋0.6k)÷2k＝0.55＝在庫の量の倍率によらない。
-    /// 予算を NeedSum×0.55＋0.3×(C_pref−NeedSum×0.55) に置くと λ＝0.3 が 2 つの盤面で同じ。判定する POP のパンの 1 回目の需要（パンは最も高く在庫 0＝2 回目は記さない）の差（予算 0 の盤面との差）＝λ×0.55×人数。
+    /// 予算を NeedSum×0.55＋0.3×(C_pref−NeedSum×0.55) に置くと λ＝0.3 が 2 つの盤面で同じ。判定する POP のパンの 1 回目の需要の差（予算 0 の盤面との差）＝λ×0.55×人数。
+    /// (1734) c218so ㉜：1 回目の需要は計器の Dem1Good（1 回目の中核の需要）で読む（旧はパンの LastDemand＝〈2 回目は在庫 0 のパンに記さない〉旧の規則の前提＝旗 StapleTwoTierSpread 1 は届かない残りをパンにも記す）。
     /// 旗 0（C_min＝NeedSum×0.5）と、届かない分を費用に入れない形（費用÷必要の和＝単価が k に比例）は赤。</summary>
     [Fact]
     public void T14_旗Stock_籠の全体が届かない時_安い食の費用の単価は届いた量の平均の値_λは在庫の量の倍率で動かない()
@@ -506,10 +507,10 @@ public class StapleTwoTierTests
                     rg.Markets[pot].Stock = k / (1 - Wear(rg, pot));
                 });
             var (wa, ra, _) = Run(head);
-            var (_, rz, _) = Run(0);
+            var (wz, _, _) = Run(0);
             double need = Instruments.F2Of(wa)!.MarketNeed;
             Assert.True(2 * k < 0.9 * need && JudgedSize(ra) > 0, $"盤面が立たない（2k {2 * k}・州の必要 {need}・判定の人数 {JudgedSize(ra)}）");
-            double got = ra.Markets[Catalog.BreadId].LastDemand - rz.Markets[Catalog.BreadId].LastDemand;
+            double got = Instruments.F2Of(wa)!.Dem1Good[0] - Instruments.F2Of(wz)!.Dem1Good[0];   // (1734) 1 回目の需要の口（2 回目の記帳の規則に依らない）
             Rel(0.3 * E[0] * JudgedSize(ra), got, 1e-9, $"2k＝州の必要の和の {2 * frac} の盤面の判定した POP のパンの 1 回目の需要（λ＝0.3）");
         }
     }
