@@ -112,10 +112,8 @@ OversightFactorScale	1	重み	-	-	-
 SilverParityDemandWeighted	0	器	-	-	-
 MintParitySells	0	器	-	-	-
 MintBuysAtCapital	0	器	-	-	-
-EraMigrationScale	1	重み	-	-	-
 MintReserveTargetWeight	1	重み	-	-	-
 NavalFuelPerGauge	0	重み	-	-	-
-EraNavalFuel	0	重み	-	-	-
 FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf
 ResearcherFrac	0	器	-	-	-
 ScholarshipTopStage	0	器	-	-	-
