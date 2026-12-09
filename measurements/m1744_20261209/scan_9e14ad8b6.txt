@@ -1,0 +1,4 @@
+# (1744) 走査の番人（pob_filter scan・頭 9e14ad8b6・Release・隔離ビルド D:/PoB_work/m1744_art〔回した後に消す〕）
+成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 2 m 27 s - PriceOfBread.Tests.dll (net10.0)
+# 283→282 は ac が走査の試験 1 本を消した分（TechLevelRemovalTests の時代係数の段）〈推〉・赤 0。
+# ⓪ の木 e90debf77 から 9e14ad8b6 の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui の差分 0 行＝後のフルスイートは回していない。
