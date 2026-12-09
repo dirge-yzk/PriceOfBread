@@ -139,3 +139,18 @@ PowerShare＝Σ（蒸気機関・電動の産出）÷Σ（労働力の全ての�
 == 腕 Z に渡す宣言：なし（挙動の線＝腕 Z の木〔ts＋am〕に入らない）。合流の M と S11 の表の列の変わり：capinv_s の 5 列が消える（--grown-ok の要る表なし・--added-tables なし・--cost-allow なし）。
 == 試験の数の変わりの予言（--tests-delta の材料）：消す 9 本・CapinvInstrumentTests −2・新しい PowerByRecipeTests ＋6（T1〜T4・T6 と T5 の細目 1）＝差し引き −5 前後（数えて報告で確定）。
 == 合流の読み手の末の行：python -I -X utf8 scripts/instruments/c223se/read_se.py D:/PoB_work/keep_1747/base_ins <腕の生> 1 10（S11 は 11 10）。
+
+== 追記 1（2026-12-10・世界の腕の前・実装と絞った試験の後）
+- T1 の形を具体にした：3 か月・席の道を閉じ（FactorySlots＝0）・規模の経済と補助の依存の項を 0 にした仏の盤面で、能力÷(頭数×生産性)＝倍を、石炭と電力が安い盤面と高い盤面で比べる（相対 1e-12）。
+  旧の木で赤の見込みの理由：安い盤面で工場の蒸気率が積もり 1＋0.3×率 が乗る（1 か月では率が前の月の値なので差が出ない＝3 か月にした）。
+- T2 の旧の木での赤は見込み（電化率が正の工場があれば・送電容量 0 から始まるので小さい）＝門の効きは μ2 で確かめる。
+- T3：盤面の州には電力の作り手が無く電力の配給が 0＝電動の産出は 0。事前登録の〈または作りたい量〉のとおり、作りたい量（DesiredOutput）で読む。高い盤面は 0 と等号（μ6 を捕まえるため）。
+- 絞った試験（16 クラス・267 本）で見た赤と扱い：
+  (a) FullChainTests の蒸気の試験：全 50 財の盤面（FullChain）には労働力の並存レシピが無い＝蒸気機関のレシピの門は仏の盤面（8 四半期）で見る形へ。保存則は全 50 財の盤面のまま。区分：㉜ の改め（旧の規則〈発見の後は石炭の需要が上がる〉を固定する番人）。
+  (b) WriterRatchetTests の計算量の宣言 4 行が 10% を超えて下がった＝★(749)（軌道の件数の写し）として取り直した：ConstructionSeen 3583→3193（−10.9%）・ClaimProducers 2655→2323（−12.5%）・DeadProdZeroPop 171998→153993（−10.5%）・DeadProdBankrupt 404→352（−12.9%）。LaborPowerScans は ±10% の内で緑（変わらない予言の側）。
+  (c) InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される（FullLength・668 四半期・種 1799）：〈前提が崩れた（種 1799 で接触の内訳の表が 1 行も書かれていない）〉。
+      区分：㊴ の〈軌道に依る前提〉（(1746) の種の選び直し 1797→1799 と同じ型）。旧の盤面に番人を固定する形に当たらない理由：検査は〈売り手は解禁済み・買い手は未解禁〉の規則で、種は前提（表の行があること）を満たす物を選ぶだけ。
+      直しは後半の担当へ渡す：反証役の指摘で SimCore が変わると軌道が変わるので、種の選び直しは最後の木で 1 回（Assert の文と閾値は変えない）。このまま合流へ出さない（(i)）。
+- 試験の数の変わり（予言の確定）：消した 9 本（3 ファイル）・CapinvInstrumentTests −2・InstrumentsPricecostTests −1（T23 を T22 へまとめた）・新しい PowerByRecipeTests ＋6＝差し引き −6。
+- 持ち主の一覧の外に触れたファイル：Coefficients.p08_audit_soldiers.cs（GridReplaceRate の宣言 1 行）・CapinvInstrumentTests.cs・GridDegradeEngineTests.cs（消した）・FullChainTests.cs・StartWarmupTests.cs。どれも消した名の読み手で、消さないと木がビルドできない。
+- 残した物：計器の支出の枠 SpendExtra.Grid（spend_s の列の並びを変えないため・常に 0＝次の恒等の席で消す候補）・送電網の財 GridId（電化インフラの投入）・InputCostPerUnit の引数 home と coef（Runner と画面の試験が呼ぶ＝署名を変えない）。

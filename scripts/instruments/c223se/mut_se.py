@@ -4,6 +4,7 @@
 import os, subprocess, sys, re
 
 TREE, ART, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 ES = 'PriceOfBread.SimCore/EconomyStep.cs'
 GATES = 'FullyQualifiedName~PowerByRecipeTests'
 MUTS = [
