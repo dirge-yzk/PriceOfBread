@@ -44,10 +44,6 @@ public sealed partial class Coefficients
     public double MintParitySells = 0.0;   // ＝閉じる条件が誤り（信用の薄い1783 年から常に真＝造幣が一度も買わない）
     public double MintBuysAtCapital = 0.0;   // (1180) 器（B-1′ の段 B′-0）＝造幣の買いを首都の州の市場だけに立てる（Simulation.MintGold の州の繰り返し）。0＝全ての州＝厳密恒等
     public double MonetaryPeerPullScale = 5.0;   //【点火5.0・2026-08-21 銀本位ラウンド（上の墓標参照）】
-    // ==== 距離定数の時代関数化（掃討doc 第2波・2026-08-13）====
-    public double EraMigrationScale = 1.0;       // 移民の距離減衰（大西洋横断が6週間→6日）
-
-    public double EraFactor(double worldTech, double k) => 1.0;   // 前線技術のランプに沿って距離定数を伸縮させる
 
     // ==== 国民意識の消費側（国民意識doc N4/N7・2026-08-13）====
     public double MintReserveTargetWeight = 1.0;       // 準備不足に応じて造幣量を絞る強さ
@@ -61,7 +57,6 @@ public sealed partial class Coefficients
     // ==== 運用コスト監査 2026-08-16（燃料系＝「金は払うが物資を消費しない運用」の物資化。#1海軍燃料のみ休眠・#2#4は点火済み・#3汽船燃料は2026-09-27 に点火）====
     public double NavalFuelPerGauge = 0.0;      // 石炭→重油の二択と支払い経路は植民地補給線（Colonial.BuyUpkeepGood/ChooseFuelGood）と同一＝台帳は TreasuryCat.Navy（現在書き手ゼロの枠）
     public double NavalFuelFillSmoothing = 0.25; // NavalFuelPerGauge>0のときのみ読み書き
-    public double EraNavalFuel = 0.0;           // 既定0でEraFactor=1.0＝恒等
     public double RailCoalRate = 0.22;          // 導出＝0.25×(0.4×高度労働0.8+0.3×労働0.5)/石炭0.54
     public double ShipFuelRate = 0.0016;        // 点火2026-09-27（回4-3 の再挑戦）
     public double AirFuelRate = 0.045;          // 充足は MilitaryAirFill に乗算合成（新フィールドなし）

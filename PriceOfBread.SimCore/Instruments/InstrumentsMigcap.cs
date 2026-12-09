@@ -47,7 +47,6 @@ public static partial class Instruments
         return room + heads * sh / (output + sh);
     }
 
-    static double McEra(World w, Coefficients c) => c.EraFactor(w.WorldTechLevel, c.EraMigrationScale);   // 距離の尺度の時代の係数（エンジンの移民と同じ入力＝その国の世界の技術先端）
 
     static int McClasses(Region r) { int m = 0; foreach (var p in r.Pops) if (!p.IsSoldier) m |= 1 << p.ClassId; return m; }
 
@@ -78,7 +77,7 @@ public static partial class Instruments
             if (end - start >= 2)
             {
                 var gap = new double[end - start];
-                double eraD = c.MigrationDistanceScale > 0 ? c.MigrationDistanceScale * McEra(w, c) : 0.0;
+                double eraD = c.MigrationDistanceScale > 0 ? c.MigrationDistanceScale : 0.0;
                 for (int s = start; s < end; s++)
                 {
                     var rs = all[s].R;
@@ -138,7 +137,7 @@ public static partial class Instruments
             var rs = all[s].R; var ws = all[s].W;
             double push = all[s].OppX * McHold(rs, sc.LandDiminishExponent) * rs.FoodFill;
             if (!double.IsFinite(push)) continue;
-            double eraX = sc.MigrationDistanceScale > 0 ? sc.MigrationDistanceScale * McEra(ws, sc) : 0.0;
+            double eraX = sc.MigrationDistanceScale > 0 ? sc.MigrationDistanceScale : 0.0;
             for (int x = 0; x < m; x++) km[x] = all[x].N == all[s].N || !double.IsFinite(all[x].OppX) ? double.NaN : Geo.DistanceKm(all[s].Lat, all[s].Lon, all[x].Lat, all[x].Lon);
             for (int rule = 0; rule < 2; rule++)
             {

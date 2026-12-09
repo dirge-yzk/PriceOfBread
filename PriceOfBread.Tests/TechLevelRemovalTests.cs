@@ -161,15 +161,5 @@ public class TechLevelRemovalTests
         Assert.Equal(WomenRightsLaw.Suffrage, w3.Policy.WomenRights);
     }
 
-    // ---- 段4 時代係数・運賃革命の削除（旗 EraOff）------------------------------------------------------------------------
-    /// <summary>k が何でも 1.0・運賃革命も 1.0（旗 EraOff は (843) で焼き込み。旗 0 の陽性対照は旗とともに消した）。突然変異＝ランプの式を戻す→赤。</summary>
-    [Fact]
-    public void 段4_時代係数と運賃革命は1()
-    {
-        var c = new Coefficients();
-        double hi = c.TransportRevolutionOnset + c.TransportRevolutionSpan + 1.0;
-        foreach (double k in new[] { 1.0, -0.5, 3.0 }) Assert.Equal(1.0, c.EraFactor(hi, k));
-    }
-
     // ---- 段5 技術の括弧：(1737) c219tl で旗 TechProductivityBracketOff ごと括弧を消した＝旗の試験は TechBracketRemovalTests の T1（技術水準が能力の倍を変えない）と T3（労働時間と罷業は残る）へ移した。
 }
