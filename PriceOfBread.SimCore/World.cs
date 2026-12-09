@@ -328,8 +328,7 @@ public sealed class World
     public MoneyPerMonth LastTaxProgressivePerMonth { get; internal set; }
     public MoneyPerMonth LastTaxPollPerMonth { get; internal set; }
     public MoneyPerMonth LastTaxLandPerMonth { get; internal set; }
-    // 実効汚職（正規化・0..1）＝(1−行政効率)×(1−監視noisy-or)。〔履歴 World.cs#58〕
-    public double EffectiveCorruption => (1.0 - AdminEfficiency) * (1.0 - OversightV2);
+    // 〔履歴 World.cs#58〕（汚職の値は消した＝(1742)）
 
     /// <summary>
     /// ⚠議会の予算権は3つのパイ（選挙doc E12〜E15）実装まで ParliamentControl で暫定代用（8c 未決＝差し替え前提）。〔履歴 World.cs#59〕

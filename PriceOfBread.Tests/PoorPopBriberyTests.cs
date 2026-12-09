@@ -169,7 +169,6 @@ public class PoorPopBriberyTests
                 sb.Append(w.Treasury.Value.ToString("R")).Append('|')
                   .Append(w.TotalMoney.Value.ToString("R")).Append('|')
                   .Append(w.TotalPopulation.ToString("R")).Append('|')
-                  .Append(w.EffectiveCorruption.ToString("R")).Append('|')
                   .Append(w.ElectionPushHalfPoint().ToString("R")).Append('|')
                   .Append(w.VoteShares[0].ToString("R")).Append(';');
             }

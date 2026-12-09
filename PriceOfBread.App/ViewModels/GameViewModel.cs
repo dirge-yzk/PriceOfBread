@@ -167,7 +167,6 @@ public partial class GameViewModel : ViewModelBase
     private List<double> _histLit => _series.Of(SeriesKeys.Literacy);
     private List<double> _histSat => _series.Of(SeriesKeys.Satisfaction);
     private List<double> _histMil => _series.Of(SeriesKeys.Militancy);
-    private List<double> _histCorr => _series.Of(SeriesKeys.Corruption);
     private List<double> _histFood => _series.Of(SeriesKeys.Food);   // 主食充足の年次履歴（ヘッダーホバー）
     private List<double> _histLeg => _series.Of(SeriesKeys.Legitimacy);   // 正統性・国民意識の年次履歴（2026-07-15＝説明API/隠れドライバのヘッダーホバー）
     private List<double> _histCons => _series.Of(SeriesKeys.Consciousness);

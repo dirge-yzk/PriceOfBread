@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string ScalarsHeader = "quarter\tyear\tnation\tborn\tpopK\tatWar\tpolityCode\teducationLaw\tsuffrage\tcensorship\tbureaucracy\t"
-        + "effCorruption\tdynMandate\tlegitimacy\tdefeatShock\twarExhaustion\tmilWarMean\tmilitancyMean\tdmWar\t"
+        + "dynMandate\tlegitimacy\tdefeatShock\twarExhaustion\tmilWarMean\tmilitancyMean\tdmWar\t"
         + "adminEfficiency\tcrown\tchildLaborLegal\tworkHoursValue\t"
         + "socialSecurityLawCode\tantitrustLawCode\tprogressiveTaxShare\tnationalizedMaskCode\t"
         + "tariffTargetIndex\ttradeToGdpRatio\t"
@@ -33,7 +33,7 @@ public static partial class Instruments
         if (!sk.ScaHeader) { sk.Sca.WriteLine(ScalarsHeader); sk.ScaHeader = true; }
         sk.Sca.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), w.BornOfSecession ? "1" : "0", F(popK), Government.AtWar(w) ? "1" : "0",
             I((int)w.Polity), I((int)w.EducationLaw), I((int)w.Suffrage), I((int)w.Censorship), I((int)w.Bureaucracy),
-            F(w.EffectiveCorruption), F(w.DynasticMandate), F(w.Legitimacy), F(w.DefeatShock),
+            F(w.DynasticMandate), F(w.Legitimacy), F(w.DefeatShock),
             F(w.SelfPower?.WarExhaustion ?? 0), F(milWar), F(mil), F(0.0),   // (1385) 天命の厭戦の項は焼き込みで消えた＝列は 0（字は同じ）
             F(w.AdminEfficiency), I((int)w.Crown), F(w.ChildLaborLegal), F(w.WorkHoursValue),
             I((int)w.SocialSecurityLaw), I((int)w.Antitrust), F(w.ProgressiveTax), I(w.NationalizedMask()),
