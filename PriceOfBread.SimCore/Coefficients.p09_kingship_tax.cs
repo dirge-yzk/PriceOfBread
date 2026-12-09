@@ -49,7 +49,7 @@ public sealed partial class Coefficients
     public double ShogunateEndTension = 40.0;     // 幕府が倒れる外圧＝対外緊張（黒船）
     public double ShogunateEndMilitancy = 0.5;    // 幕府が倒れる内圧＝大衆の闘争度（同ゲートの内圧(c)と同水準）
     // --- 政体形態の実績ストック（信認⇔失望・経路依存）---
-    public double RegimeRecordAccumRate = 0.02;    // CoopPublicRegime（満足−闘争）×これ/四半期で現政体系統の実績が符号のまま積む（+信認/−失望）
+    public double RegimeRecordAccumRate = 0.02;    // CoopPublicRegime（−符号つきの不満度−闘争・(1746)）×これ/四半期で現政体系統の実績が符号のまま積む（+信認/−失望）
     public double RegimeRecordSuccessTenureGate = 20.0;  // 正の信認が満額になる在任年数（長期成功のみ信認へ寄る＝始まったばかりの形態は実績を持てない）
     public double RegimeRecordDecay = 0.00346;     // 実績の四半期減衰率（半減期50年＝2世代・ユーザー指定）
     public double RegimeTrackRecordWeight = 0.3;   // 主フラグ：Transition の各政体支持へ符号付き乗数 (1+これ×実績) を掛ける＝信認された形態は選ばれ/粘り、失望された形態は避けられる

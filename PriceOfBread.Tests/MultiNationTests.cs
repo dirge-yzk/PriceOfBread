@@ -191,9 +191,7 @@ public class MultiNationTests
         //   1本の軌道の水準（2026-09-28 回8-1 の押しの割合化〔mil-04〕で戦争の決着が変わり 0.44＝帯の量）。消えた（0.20 未満）は引き続き検出する。
         Assert.True(m.IndustrializationSpread >= 0.20, $"工業化の差別化が消えた（{m.IndustrializationSpread:F2}）");
         // (1746) 満足度の値を消した＝〈満足度・平均 0.24〉の合格線は旧の規則（ハーネスが満足度で合否を出す）の番人として記録へ移した（㉜ の改め）。
-        //   残す性質＝充足の比（読み口 NationMetrics.MeanSatisfaction）の国の平均が有限で 0 と 1 の内（値は失敗の文に出す記録）。
-        double meanFill = m.Nations.Average(n => n.MeanSatisfaction);
-        Assert.True(double.IsFinite(meanFill) && meanFill >= 0 && meanFill <= 1, $"充足の比の国の平均が値域の外（{meanFill}）");
+        //   充足の比は作りの上で 0〜1（Clamp01）＝ここで守る性質は無い（値の記録は計器 dcont_s の satMeanShare・事前登録の追記 1 の低 1）。
         Assert.True(m.Wars >= 1, "戦争が起きていない");
         Assert.True(m.TradeVolume > 0.01, "交易が成立していない");
         Assert.True(m.WorldPricesMoved > 10, $"世界価格が動かない（{m.WorldPricesMoved}）");

@@ -191,7 +191,8 @@ public static class Politics
             if (w.DynasticMandate < 0) w.DynasticMandate = 0.5;
             double dmPrev = w.DynasticMandate;
             double dmFood = c.DynMandateFoodWeight * Math.Min(0, w.FoodFill - c.DynMandateFoodAnchor);
-            double dynPerf = dmFood;
+            double dmLiving = -c.WantWeight * AvgMassLivingWant(w);   // (1746) 大衆の符号つきの不満度（中立点＝参照点 R＝s・新しい閾値なし）＝暮らしが参照点より良ければ天命を足し、悪ければ削る
+            double dynPerf = dmLiving + dmFood;
             double dmTarget = PoliticalQuantities.Clamp01(0.5 + dynPerf);
             w.DynasticMandate = PoliticalQuantities.Toward(w.DynasticMandate, dmTarget, c.DynMandateEmaRate);
             if (w.Explain != null)
@@ -200,6 +201,7 @@ public static class Politics
                 w.Explain.Reset("DynasticMandate");
                 w.Explain.Add("DynasticMandate", "前期からの天命(履歴の累積)", dmPrev);
                 w.Explain.Add("DynasticMandate", "中立への回帰", r * (0.5 - dmPrev));
+                w.Explain.Add("DynasticMandate", "大衆の暮らしの評価(符号つきの不満度)", r * dmLiving);
                 w.Explain.Add("DynasticMandate", "飢えの評価", r * dmFood);
                 double dmClamp = r * ((dmTarget - 0.5) - dynPerf);
                 if (dmClamp != 0) w.Explain.Add("DynasticMandate", "評価の飽和", dmClamp);
@@ -1132,6 +1134,15 @@ public static class Politics
         foreach (var p in w.AllPops())
             if (IsMassPop(p)) { mil += p.Militancy * p.Size; size += p.Size; }
         return !(size > 1e-9) ? 0 : mil / size;
+    }
+
+    /// <summary>(1746) 大衆の規模加重の平均 R−s（<see cref="LivingWant"/>）。不満度 D＝Clamp01(WantWeight×Pos(R−s)) の Pos と切りを外した符号つきの形の材料＝協力度と天命が読む（中立点は参照点）。</summary>
+    public static double AvgMassLivingWant(World w)
+    {
+        double want = 0, size = 0;
+        foreach (var p in w.AllPops())
+            if (IsMassPop(p)) { want += LivingWant(p) * p.Size; size += p.Size; }
+        return !(size > 1e-9) ? 0 : want / size;
     }
 
     public static double AvgMassDiscontent(World w)

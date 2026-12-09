@@ -20,7 +20,7 @@ public static class Crime
 
             double criminal = 0;
             foreach (var p in r.Pops)
-                criminal += p.Size * p.Militancy;   // (1746) 満足度の項を消した＝母体は闘争度だけ（台帳 B018「不満度はあくまで政治アクションの値」）
+                if (Politics.IsMassPop(p)) criminal += p.Size * p.Militancy;   // (1746) 満足度の項を消した＝母体は大衆の規模×闘争度（旧の (1−s) は上層の重みをほぼ 0 にしていた＝上層は母体に入れない）
             double urbanShare = r.SumUrbanPopulation() / regionPop;
             double crimeRate = c.CrimeBase * (1.0 - order) * PoliticalQuantities.Clamp01(c.CrimeMilitancyWeight * criminal / regionPop) * (1.0 + c.CrimeUrbanWeight * urbanShare);
             r.CrimeRate = crimeRate;
@@ -40,7 +40,7 @@ public static class Crime
                 var poor = new List<Pop>(); var need = new List<double>();
                 foreach (var p in r.Pops)
                 {
-                    double weight = p.Size * p.Militancy;   // (1746) 上と同じ母体
+                    double weight = Politics.IsMassPop(p) ? p.Size * p.Militancy : 0;   // (1746) 上と同じ母体
                     if (weight > 0) { poor.Add(p); need.Add(weight); }
                 }
                 World.Transfer((w, r.Pops), (w, poor, need), pool, fromWeights: stolen);

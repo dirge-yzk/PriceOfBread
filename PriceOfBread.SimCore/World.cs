@@ -26,10 +26,8 @@ public sealed class World
     public List<Region> Regions { get; }
     /// <summary>本拠地（単一地域コード・テレメトリの便宜）。</summary>
     public Region Region => Regions[0];
-    // 「戦争で解体された残余国」の判定（Validation.IsWarMauledRump）の分母。〔履歴 World.cs#2〕
-    public int FoundingActiveProvinces { get; internal set; }
+    // (1746) 〈戦争で解体された残余国〉の判定の分母（建国時の州の数）と建国時の人口の欄は、判定ごと消した。〔履歴 World.cs#2〕
     // ⚠州の頭数だけでは「州は保っているのに人が消えた国」を捕まえられない（実測＝州1/1のまま人口14千人・主食0.42）。〔履歴 World.cs#3〕
-    public double FoundingPopulation { get; internal set; }
     public Coefficients Coef { get; }
 
     public long Tick { get; internal set; }
@@ -673,7 +671,7 @@ public sealed class World
     public double ParliamentControl { get; internal set; } = -1;   // 議会統制力∈[0,1]＝大臣責任・予算権の強度（franchise=Suffrageと独立の第2議会軸。プロイセン/明治＝「広いfranchise×低い統制力」を将来表現する軸）。-1=未捕捉（初回に政体由来の観測値で初期化→以後EMA＝経路依存の準備）
     // 軍↔王権の実体は ArmyAllegiance が担う。〔履歴 World.cs#110〕
     public double CoopParliamentCrown { get; internal set; }   // 協力度チャネル②議会↔王権∈[-1,1]＝階級親和−政策距離−紛争記憶(MandateSpent)。議会なし政体=0（チャネル無定義）。「均衡×敵対」=二重権力の観測が目的
-    public double CoopPublicRegime { get; internal set; }      // 協力度チャネル③世論↔体制∈[-1,1]＝満足度と大衆闘争度の集計（世論は派生面＝史実精査§5判断①・新規状態ほぼ不要）
+    public double CoopPublicRegime { get; internal set; }      // 協力度チャネル③世論↔体制∈[-1,1]＝大衆の符号つきの不満度と闘争度の集計（(1746)・世論は派生面＝史実精査§5判断①・新規状態ほぼ不要）
     public double ArmyAllegiance { get; internal set; }        // 軍帰属∈[-1,1]：+1=王権・−1=議会・0=自律（兵士の思想が割れている軍）。〔履歴 World.cs#111〕
     public double[] RegimeTrackRecord { get; } = new double[4];   // 政体形態の実績ストック∈[-1,+1]（信認⇔失望・4系統：0君主/1議会制/2強権/3急進）。〔履歴 World.cs#112〕
     public int RegimeTenureQuarters { get; internal set; }        // 現政体の在任四半期数（政体交代でリセット）。実績ストックの正の信認ゲート＝長期成功のみ信認へ寄る（始まったばかりの形態は実績を持てない）

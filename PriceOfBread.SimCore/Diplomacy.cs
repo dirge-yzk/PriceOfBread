@@ -8,10 +8,7 @@ public sealed class Power
     public int Id;
     public string Name = "";       // 表示名（可変＝統一・formable・独立の変名で変わる。ログ/UIはこちらを読む）
     public string BaseName = "";   // 構築時の国名（不変＝NationConfig.Name）。忠実度照合・宗主同一性・首位追跡・集計鍵はこちら＝変名で壊れない
-    /// <summary>
-    /// この勢力が**プレイ中に生まれた**か（分離独立・内戦分裂）。〔履歴 Diplomacy.cs#2〕
-    /// </summary>
-    public bool SpawnedDuringPlay;
+    // (1746) 〈この勢力がプレイ中に生まれたか〉の欄は読み手（ハーネスの満足度・最小国）が 0 になって消した。〔履歴 Diplomacy.cs#2〕
     public bool IsPlayer;
     public World? Nation;         // 背後の経済（多国シミュ）。null＝抽象的な外国（静的）
     // _syncGdpWindow〔履歴 Diplomacy.cs#3〕
