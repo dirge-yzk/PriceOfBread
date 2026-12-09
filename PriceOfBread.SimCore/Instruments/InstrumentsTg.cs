@@ -12,6 +12,7 @@ internal static class Tg
     internal static bool BuyShadow = true;
     internal static bool Cede = true;
     internal static bool Capskip = true;
+    internal static bool Capvan = true;   // (1736) capvan_s
     internal static bool Cess = true;
     internal static bool Clock = true;
     internal static bool Dipcool = true;
@@ -95,6 +96,7 @@ internal static class Tg
         Mintcap = Instruments.Wants("mintcap_s") || Instruments.Wants("mintreg_s");
         PopClose = Instruments.Wants("popclose_s");
         Paysale = Instruments.Wants("paysale2_s");
+        Capvan = Instruments.Wants("capvan_s");   // (1736)
         Pc = Instruments.Wants("pband_s") || Instruments.Wants("pclear_s") || Instruments.Wants("pcost_s") || Instruments.Wants("ppower_s") || Instruments.Wants("pstaple_s");   // (1483)
         Portch = Instruments.Wants("portch_s");
         Facfloor2 = Instruments.Wants("facfloor2_s");   // (1435)

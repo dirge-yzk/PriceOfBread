@@ -32,6 +32,7 @@ public static partial class Instruments
     /// 記帳の前の欄の値。欄の後の値は計器が自分で読む（実際に動いた量）。</summary>
     internal static void PaysaleAlloc(World w, Producer pr, double amt, double wages, double revBefore, double costBefore, bool minted, bool outside)
     {
+        CapvanAlloc(w, pr, amt, wages, revBefore, costBefore);   // (1736) c219ci capvan_s
         if (!Tg.Paysale) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (w.WarmupFrozen) return;   // 月の決算の外（輸出の清算・日の段）でも数える＝Live（決算の間だけ立つ）は使わない
         int g = pr.GoodId;

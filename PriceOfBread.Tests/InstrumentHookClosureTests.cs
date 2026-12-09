@@ -203,6 +203,7 @@ public class InstrumentHookClosureTests
         [InlineData("Mintcap", "mintcap_s,mintreg_s")]
         [InlineData("PopClose", "popclose_s")]
         [InlineData("Paysale", "paysale2_s")]
+        [InlineData("Capvan", "capvan_s")]   // (1736) 束（Tg.Capvan）
         [InlineData("Portch", "portch_s")]
         [InlineData("Facfloor2", "facfloor2_s")]   // (1435)
         [InlineData("Hdroom", "hdroom_s")]   // (1581)

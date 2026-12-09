@@ -1,0 +1,14 @@
+(1736) c219ci 突然変異（名指しの --filter CapvanInstrumentTests・使い捨ての変更を入れて赤を確かめ、git checkout で戻す）
+M1_前と後を入れ替える：失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 7 s - PriceOfBread.Tests.dll (n
+  失敗 PriceOfBread.Tests.CapvanInstrumentTests.T1_各列が手計算と一致する
+M2_限界費用を生の値に戻す：失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 7 s - PriceOfBread.Tests.dll (n
+  失敗 PriceOfBread.Tests.CapvanInstrumentTests.T1_各列が手計算と一致する
+M3_予算の符号を逆にする：成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 7 s - PriceOfBread.Tests.dll (n
+M4_計器が本体の欄を書く：失敗!   -失敗:     3、合格:     3、スキップ:     0、合計:     6、期間: 7 s - PriceOfBread.Tests.dll (n
+  失敗 PriceOfBread.Tests.CapvanInstrumentTests.T5_計器は本体の欄を書かない
+  失敗 PriceOfBread.Tests.CapvanInstrumentTests.T1b_国営の席を持つ州の損は国営の席の州の列にも入る
+  失敗 PriceOfBread.Tests.CapvanInstrumentTests.T1_各列が手計算と一致する
+
+M3 の再実行（初回は緑のまま＝P5 と P6 の入れ替わりで数が 1 のまま。盤面にガスの錠 P7 を足して（46c466ace）数が 1→2 に変わるようにした後の結果）
+M3_予算の符号を逆にする：失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 6 s - PriceOfBread.Tests.dll (n
+  失敗 PriceOfBread.Tests.CapvanInstrumentTests.T1_各列が手計算と一致する

@@ -1,0 +1,51 @@
+(1736) 線 c219ci 事前登録（恒等の線・計器だけ・実装の前に単独でコミット）
+基点 e1f8dbca7・材料 D:/PoB_work/spare_1205/capvanish_1209/design_refute.md §1(a)(b)(d)・§5・§8／design.md :190・:62／sanit_1209/refute.md 点 4・:91〜:96／roadmap_1209 §4 段 1′
+
+[1] 種類と予言
+  恒等の線（計器だけ）。本体の値の変化は 0・selfplay の成績表は全行一致・既にある計器の表はバイト一致。
+  新しい表は 1 本＝capvan_s（国×四半期×{本国格・植民地格}）。.cost の件数は変わらない（Instruments.On の時だけ計算する）。
+  計器の置き場は ConditionalWeakTable（エンジンに欄を足さない）。本体の乱数を引かない・本体の欄を書かない。
+
+[2] 消す物と残す物
+  消す物：無い（足すだけ）。残す物：capinv_s・paysale2_s の見出しとバイト・S11 の名簿（measurements/m1717_20261208/s11_tables.txt に capvan_s は足さない）。
+  足す物（持ち主＝この線）：
+    - SimCore/Instruments/InstrumentsCapvan.cs（新）＝列・月の積み・四半期の末の行・閉じ。
+    - SimCore/Instruments/Instruments.cs＝登録の行だけ（PreEconomy の頭に CapvanMonth・ConsRegionPaid の頭に CapvanBuild・Quarter に CapvanTable・Close に CapvanClose）。
+    - SimCore/Instruments/InstrumentsPaysale.cs＝PaysaleAlloc の頭に CapvanAlloc を 1 行（見出しと列は変えない）。
+    - SimCore/Instruments/InstrumentsTg.cs＝入口の bool Capvan を 2 行（持ち主の一覧に無い共有の足場・tl は触らない＝重ならない）。
+    - Tests/CapvanInstrumentTests.cs（新）・Tests/InstrumentHookClosureTests.cs＝束の 1 行（Capvan → capvan_s）。
+  EconomyStep.cs・Simulation.cs・InternationalMarket.cs は 0 行（既にある口 PaysaleAlloc・PreEconomy・ConsRegionPaid だけを使う）。[CallerLineNumber] の鍵のずれ＝無い。
+  読み手の grep（capvan・Capvan）：SimCore・Runner・App・Display・Tests・scripts・measurements・POB_COEF の名前・SaveGame の名前の表のどこにも 0 件（新しい名）。
+  他の線との重なり：c219tl の持ち主は World.cs・EconomyStep.cs（呼び口）・Coefficients の旗の行・InstrumentsHdroom.cs・技術水準を読む試験ほか＝この線の持ち主のファイルと重ならない。共有の足場 Instruments.cs・WriterRatchetTests.cs・InstrumentColumnTests.cs はそれぞれ自分の行だけ（この線は WriterRatchetTests.cs・InstrumentColumnTests.cs を 0 行の見込み＝走らせて赤が出た時だけ写しを直す）。
+  浮動小数の順序が変わる箇所：無い（本体の式に触れない）。旧と新の比べの食い違いの数＝0。
+
+  列（四半期の中の月の和・月の読みは本体の月の頭＝PreEconomy＝州の清算の前に、前の月の終わりの欄を読む・計器が自分で市場と州を選ぶ）
+  行の鍵：quarter・year・nationUid・nation・tier（home＝本国格と植民地格でない／colonial）。書く時＝挙げた国は毎四半期・全ての国は年末。書かない四半期は持ち越す。
+  (a) 資本家（持ち主の層が PopClass.Capitalist）の作り手の損（LastRevenue−LastCost の負の分の大きさ）を、他州と外国への売りの代金（PaySales が帳へ載せた分）を載せる前と後で数える。
+      前＝(LastRevenue−載せた売上)−(LastCost−載せた費用)・後＝前＋売上の代金−賃金（paysale2_s の pOld・pNew と同じ読み・ただし計器の置き場は別）。倒産した作り手は数えない。
+      lossOldN・lossNewN（損の作り手×月の数）・lossOld_seat／svc／rgo／oth・lossNew_seat／svc／rgo／oth（席の道の工場＝FactoryEquipment.SeatUnits・役務の段＝財の層が Service・地の作り手＝IsRgo・それ以外）・
+      lossOld_stateReg・lossNew_stateReg（国営の席〔StateUnitsOf＞0〕を 1 つでも持つ州の損）。
+  (b) capCons＝建設の払い（材料＋工賃・ConsRegionPaid の cost）・capConsBuilt（建てた量）・capPaidAll＝資本家の層（州の InvestorPopIndex の層）の月の払いの全体（Pop.PaidPerMonth・月の頭に読む）・consMonths（建設が 1 以上の州×月）。
+      建設の払いは州×月で積み、月の頭に払いの全体と同じ月として足す（前の月の建設は前の月の払いの全体と並ぶ）。
+  (c) pmN＝作り手×月（倒産でなく財の番号が範囲内・産出＞0）・belowTrueN・belowTrueOut＝値段＜本当の限界費用〔EconomyStep.MineralSelfCost＋InputCostPerUnit・SupplyTargetAt が使うのと同じ純関数〕の作り手×月の数と産出×値段の額・
+      belowRawN＝同じ盤面で Producer.MarginalCost（生）と比べた時の数・mismatchN＝(値段＜本当の限界費用)と(値段＜生の限界費用)が食い違う作り手×月。
+  (d) 錠の月＝財が上下水道（InfrastructureId）・電化インフラ（ElecInfraId）・ガス（GasId）のどれかで、産出 0 かつ DesiredOutput＞0 の作り手×月（倒産は別に lockBankruptN）。
+      lockN（内訳 lockSewer・lockElec・lockGas）・lockOwnerBudgetN＝持ち主の Pop.RemainingBudget≦0（月の頭に読む＝前の月の残り）・lockInputBlockedN＝投入のどれかが〈前の月の配り率 0（Market.LastRation）かつ州の在庫が正〉。
+      〈電灯網＝電化インフラ・ガス灯＝ガス〉と読んだ（AI の読み＝財の名簿に〈電灯網〉〈ガス灯〉の名の財が無いため〈確認待ち〉）。
+  予言（紙の台本・盤面は試験の中）：a 表に出る列の数＝5 の鍵＋上の全列・既定の盤面で capvan_s 以外の表は計器の有無でバイト一致・計器を切ると capvan_s は出ない。
+
+[3] 足す試験・突然変異・番人の点検
+  Tests/CapvanInstrumentTests.cs（新・[Collection("Instruments")]）。盤面は試験の中で置く（赤字の作り手 1・PaySales で黒字に変わる作り手 1・建設 1 回・値段＜本当の限界費用の作り手 1・持ち主の予算 0 の上下水道の錠の月 1）。
+    T1 各列が手計算と一致。T2 列の数＝見出しの数・行の列の数が揃う。T3 計器を切ると表が出ない（Wants と Tg）。T4 計器の有無で本体の欄がビットで同じ（短い走らせで全州の Savings・Output・価格の ビット列が同じ）。
+    T5 ソース走査＝InstrumentsCapvan.cs に本体の欄への代入が無い（Output＝・Savings＝・RemainingBudget＝ の左辺の代入が 0 件）。
+  突然変異（名指しの --filter・全て赤を確かめて measurements/m1736_*_mut.txt にコミット）：
+    M1 (a) の前と後を入れ替える→T1 が赤。M2 (c) を Producer.MarginalCost に戻す→T1（mismatchN と belowTrue）が赤。
+    M3 (d) の予算の符号を逆にする→T1 が赤。M4 計器が本体の欄を書く→T4 と T5 が赤。
+  ㉘ 番人の束：走らせる（フルスイートに入る＝この線は挙動の線でないので束だけ）。点検の grep（e1f8dbca7）：new MoneyStock( の件数＝SimCore 62 件・この線は 0 件足す。
+    route_anchors.tsv の鍵の行・工業化度の読み手の許可表・WriterRatchetTests の宣言の表＝この線は新しい読み手も書き手も足さない（工業化度・技術水準・条約港の列は無い＝12-09 ③）。書き換える件数の予言（㉑）＝0。
+  足す計器の列：capvan_s の上の全列（鍵 5＋下の本数）。
+
+[4] 合流の腕 Z（宣言はこの字のまま）：--added-tables capvan_s（新しい表 1 本）。--grown-ok・--cost-allow・--tests-delta は全て無し（テストの数の差は新しい試験ファイルの分だけ＝合流が数える）。
+    素の 5 種・計器つき 10 種が m1735 と名乗り行を除いて全行一致。計器の表の差は capvan_s の新規だけ。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（split_suite.sh・SKIPINS=1）。
+  それでも回す理由（㉗）：紙の台本が門の破れを予言していない（旗 0 の盤面＝何もしない実装は T1 で落ちる）。
