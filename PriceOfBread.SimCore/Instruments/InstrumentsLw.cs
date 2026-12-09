@@ -61,7 +61,7 @@ public static partial class Instruments
                 bindCap += capP;
                 if (MinimumWageFloor.PerUnit(r, Catalog.LaborId, w.MinimumWage) > price) bindW += capP;
                 // 縛り＝値段が床の 1.05 倍以下／床の下＝値段が床の 0.90 倍未満〔履歴 InstrumentsLw.cs#6〕
-                double ceil = r.GoodOf(Catalog.LaborId)!.RefPrice * r.PriceLevel * MarketFlow.EffWageMax(r, c);
+                double ceil = r.GoodOf(Catalog.LaborId)!.RefPrice * r.PriceLevel * c.WageClampMax;
                 double fl0 = MinimumWageFloor.AbsFloor(r, Catalog.LaborId, ceil, w.MinimumWage);
                 if (fl0 > 0 && price <= fl0 * 1.05) nearW += capP;
                 if (fl0 > 0 && price < fl0 * 0.90) belowW += capP;

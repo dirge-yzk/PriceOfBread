@@ -709,17 +709,4 @@ public class LaborInstrumentTests
         r.Producers.Add(extra);
         Assert.Equal(before, MinimumWageFloor.PerUnit(r, Catalog.LaborId, law));
     }
-
-    /// <summary>天井の倍率の1本：StepDay と計器が読む EffWageMax は、係数と工業化度から別に組んだ式と等しい。</summary>
-    [Fact]
-    public void 賃金の天井の倍率は係数と工業化度から組んだ式と等しい()
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var r = sim.World.Region; var c = sim.World.Coef;
-        foreach (double ind in new[] { 0.0, 0.3, 1.7 })
-        {
-            r.Industrialization = ind;
-            Assert.Equal(c.WageClampMax, MarketFlow.EffWageMax(r, c));   // ★(605) 工業化度の項は物理削除＝固定の天井だけ（工業化度を動かしても同じ）
-        }
-    }
 }
