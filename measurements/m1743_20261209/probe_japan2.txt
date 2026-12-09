@@ -1,0 +1,40 @@
+p0_c0.85 reform=False q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.107 inertia=0.3991 nat=0.0881 lib=0.408 refP=1097 coerce=1.414E+04
+p0_c0.85 reform=False q=200 polity=Shogunate att=ConstitutionalMonarchy gap=1.22 inertia=0.3986 nat=0.0933 lib=0.423 refP=1819 coerce=1.64E+04
+p0_c0.85 reform=False q=300 polity=Shogunate att=ConstitutionalMonarchy gap=1.297 inertia=0.3986 nat=0.085 lib=0.487 refP=2038 coerce=1.694E+04
+p0_c0.85 reform=False q=400 polity=Shogunate att=ConstitutionalMonarchy gap=1.328 inertia=0.3989 nat=0.0802 lib=0.523 refP=1770 coerce=1.589E+04
+p0_c0.85 reform=False first_change_q=-1 end=Shogunate
+p0_c0.85 reform=True q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.211 inertia=0.3951 nat=0.0785 lib=0.439 refP=6681 coerce=1.339E+04
+p0_c0.85 reform=True q=200 polity=Shogunate att=ConstitutionalMonarchy gap=1.25 inertia=0.3916 nat=0.0796 lib=0.447 refP=1.154E+04 coerce=1.636E+04
+p0_c0.85 reform=True q=300 polity=Shogunate att=ConstitutionalMonarchy gap=1.334 inertia=0.3903 nat=0.0739 lib=0.5 refP=1.322E+04 coerce=1.676E+04
+p0_c0.85 reform=True q=400 polity=Shogunate att=ConstitutionalMonarchy gap=1.362 inertia=0.3904 nat=0.068 lib=0.538 refP=1.483E+04 coerce=1.718E+04
+p0_c0.85 reform=True first_change_q=-1 end=Shogunate
+p0_c0.7 reform=False q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.111 inertia=0.3991 nat=0.0889 lib=0.405 refP=1126 coerce=1.16E+04
+p0_c0.7 reform=False q=200 polity=Shogunate att=ConstitutionalMonarchy gap=1.221 inertia=0.3985 nat=0.094 lib=0.417 refP=1882 coerce=1.34E+04
+p0_c0.7 reform=False q=300 polity=Shogunate att=ConstitutionalMonarchy gap=1.295 inertia=0.3985 nat=0.0866 lib=0.478 refP=2129 coerce=1.386E+04
+p0_c0.7 reform=False q=400 polity=Shogunate att=ConstitutionalMonarchy gap=1.324 inertia=0.3988 nat=0.0818 lib=0.512 refP=1877 coerce=1.307E+04
+p0_c0.7 reform=False first_change_q=-1 end=Shogunate
+p0_c0.7 reform=True q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.215 inertia=0.3949 nat=0.0787 lib=0.436 refP=6894 coerce=1.103E+04
+p0_c0.7 reform=True q=200 polity=Shogunate att=ConstitutionalMonarchy gap=1.252 inertia=0.3912 nat=0.0803 lib=0.443 refP=1.187E+04 coerce=1.336E+04
+p0_c0.7 reform=True q=300 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.1629 nat=0.0725 lib=0.493 refP=1.757E+04 coerce=5888
+p0_c0.7 reform=True q=400 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.1767 nat=0.0682 lib=0.52 refP=2.187E+04 coerce=6590
+p0_c0.7 reform=True first_change_q=252 end=ConstitutionalMonarchy
+p0_c0.55 reform=False q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.114 inertia=0.399 nat=0.0901 lib=0.4 refP=1181 coerce=9148
+p0_c0.55 reform=False q=200 polity=Shogunate att=ConstitutionalMonarchy gap=1.221 inertia=0.3984 nat=0.0956 lib=0.409 refP=2005 coerce=1.052E+04
+p0_c0.55 reform=False q=300 polity=Shogunate att=ConstitutionalMonarchy gap=1.29 inertia=0.3984 nat=0.0886 lib=0.463 refP=2313 coerce=1.091E+04
+p0_c0.55 reform=False q=400 polity=Shogunate att=ConstitutionalMonarchy gap=1.319 inertia=0.3987 nat=0.0842 lib=0.496 refP=2076 coerce=1.027E+04
+p0_c0.55 reform=False first_change_q=-1 end=Shogunate
+p0_c0.55 reform=True q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.22 inertia=0.3947 nat=0.0792 lib=0.432 refP=7230 coerce=8657
+p0_c0.55 reform=True q=200 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.2161 nat=0.0779 lib=0.442 refP=1.604E+04 coerce=5901
+p0_c0.55 reform=True q=300 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.1591 nat=0.0719 lib=0.485 refP=2.05E+04 coerce=4542
+p0_c0.55 reform=True q=400 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.176 nat=0.0681 lib=0.518 refP=2.26E+04 coerce=5181
+p0_c0.55 reform=True first_change_q=145 end=ConstitutionalMonarchy
+p0_c0.4 reform=False q=100 polity=Shogunate att=ConstitutionalMonarchy gap=1.123 inertia=0.3989 nat=0.0915 lib=0.391 refP=1281 coerce=6657
+p0_c0.4 reform=False q=200 polity=Shogunate att=ConstitutionalMonarchy gap=1.224 inertia=0.3982 nat=0.0973 lib=0.396 refP=2280 coerce=7693
+p0_c0.4 reform=False q=300 polity=Shogunate att=ConstitutionalMonarchy gap=1.286 inertia=0.3981 nat=0.092 lib=0.44 refP=2698 coerce=7910
+p0_c0.4 reform=False q=400 polity=Shogunate att=ConstitutionalMonarchy gap=1.309 inertia=0.3984 nat=0.0881 lib=0.468 refP=2525 coerce=7468
+p0_c0.4 reform=False first_change_q=-1 end=Shogunate
+p0_c0.4 reform=True q=100 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.2449 nat=0.0777 lib=0.438 refP=9430 coerce=3956
+p0_c0.4 reform=True q=200 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.2159 nat=0.0766 lib=0.44 refP=1.924E+04 coerce=4373
+p0_c0.4 reform=True q=300 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.1615 nat=0.0715 lib=0.485 refP=2.129E+04 coerce=3375
+p0_c0.4 reform=True q=400 polity=ConstitutionalMonarchy att=ConstitutionalMonarchy gap=0 inertia=0.1759 nat=0.068 lib=0.518 refP=2.274E+04 coerce=3756
+p0_c0.4 reform=True first_change_q=73 end=ConstitutionalMonarchy
