@@ -114,8 +114,8 @@ public static class Politics
     {
         if (!w.PoliticsEnabled) return;
 
-        if (w.LostRegionsCumulative > 1e-9)
-            w.LostRegionsCumulative *= 1.0 - w.ReplacementRate(Calendar.MonthsPerQuarter);
+        bool memFades = c.CurrencyMemoryFades > 0 && w.CumulativeDevaluation > 0; double keep = w.LostRegionsCumulative > 1e-9 || memFades ? 1.0 - w.ReplacementRate(Calendar.MonthsPerQuarter) : 1.0;   // (1729) c217dv：率は 1 回だけ導く（2 行のまま＝行数を保つ）
+        if (w.LostRegionsCumulative > 1e-9) w.LostRegionsCumulative *= keep; if (memFades) w.CumulativeDevaluation *= keep;   // 旗 CurrencyMemoryFades：切り下げの記憶も失地の記憶と同じ率で薄れる（QuarterEnd は MonthSettle の後＝その四半期の切り下げは足した後に薄れる）
 
         if (w.PendingRevoltDemand != 0)
         {
