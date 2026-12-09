@@ -1,0 +1,6 @@
+(1751) 合流が消した古い keep（作者のセッションの段 ②：新しい keep の keepsum〔base_ins 1457 本・a11 1056 本〕を確かめた後・次の合流の床に届かない時）
+消す前の空き：D: 58.1GB（床 68GB）・E: 51.2GB（床 53GB）＝自分の作業フォルダを消した後
+消した物：D:/PoB_work/keep_1744（base_ins 1450 本・約 31GB）・E:/PoB_work/keep_1738（a11 1066 本・約 19GB）＝それぞれのドライブで一番古い keep
+消した後の空き：D: 90.7GB・E: 70.6GB
+残した keep：D:/PoB_work/keep_1550_rej・keep_1747・keep_1751／E:/PoB_work/keep_1550_rej・keep_1711（n1）・keep_1741・keep_1747・keep_1751
+作者 2026-12-05「D・Eドライブの削除は自由にしてください。ただし、PoB関係のファイルに限ります」

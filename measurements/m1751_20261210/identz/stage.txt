@@ -1,0 +1,6 @@
+段=2
+基準 3f9fb6674 との差 157 本・段 2 の条件に当たった 3 本・ident.cfg は基準の鍵と注だけの差＝数えない
+STAGE_BASE=3f9fb6674
+  段 2 の理由：PriceOfBread.SimCore/Instruments/Instruments.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsArmyCmd.cs
+  段 2 の理由：PriceOfBread.SimCore/Instruments/InstrumentsTg.cs
