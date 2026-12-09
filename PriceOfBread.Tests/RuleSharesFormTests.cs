@@ -126,12 +126,12 @@ public class RuleSharesFormTests
         var w = sim.Diplomacy.Powers.First(p => p.Nation is { } && p.Name.Contains("イギリス")).Nation!;
         var ports = w.Regions.Where(r => r.IsPort && r.Tier != RegionTier.Colonial).ToList();   // (1702) 旗 TreatyPortHomeOnly の焼き込み：植民地格の港は数えない（本国格と統合の港の人口加重）
         Assert.True(ports.Count >= 2, "前提：英は港州を 2 つ以上持つ");
-        Assert.Equal(1.0, InternationalMarket.TreatyPortTariffScale(w), 12);   // 持分なし＝関税はそのまま効く
+        Assert.Equal(1.0, InternationalMarket.ForeignPortTariffScale(w), 12);   // 持分なし＝関税はそのまま効く
         Politics.AddForeignShare(ports[0], "テスト国", 0.5);
         double popAll = ports.Sum(r => r.SumPopulation());
         double want = 0.5 * ports[0].SumPopulation() / popAll;   // 港州の人口加重の平均
         Assert.Equal(want, Politics.ForeignPortShare(w), 12);
-        Assert.Equal(1.0 - want, InternationalMarket.TreatyPortTariffScale(w), 12);
+        Assert.Equal(1.0 - want, InternationalMarket.ForeignPortTariffScale(w), 12);
     }
 
     [Fact]
@@ -162,13 +162,13 @@ public class RuleSharesFormTests
         var strongest = diplo.Powers.Where(p => p.Nation is { } && diplo.RankOf(p) == PowerRank.Great && p.Nation!.Regions.Any(r => r.IsPort)).OrderByDescending(p => sc[p.Id]).First().Nation!;
         var port = strongest.Regions.First(r => r.IsPort);
         Politics.AddForeignShare(port, "テスト国", 0.5);
-        diplo.TreatyPortLapse(c, 1);
+        diplo.ForeignShareFade(c, 1);
         Assert.Equal(0.5, port.ForeignShares[0], 12);          // 四半期の月でない＝風化しない（旧の器は毎月 3 倍速だった）
-        diplo.TreatyPortLapse(c, 2);
+        diplo.ForeignShareFade(c, 2);
         Assert.Equal(0.5, port.ForeignShares[0], 12);
-        diplo.TreatyPortLapse(c, 3);
-        Assert.Equal(0.5 * (1.0 - 0.025), port.ForeignShares[0], 9);   // 最強の列強＝国力比が線以上＝TreatyPortFadeSpeed 0.025 の 1 回分
-        diplo.TreatyPortLapse(c, 4);
+        diplo.ForeignShareFade(c, 3);
+        Assert.Equal(0.5 * (1.0 - 0.025), port.ForeignShares[0], 9);   // (1740) 持ち主〈テスト国〉は居ない＝比 1＝RuleRelaxSpeed 0.025 の 1 回分
+        diplo.ForeignShareFade(c, 4);
         Assert.Equal(0.5 * (1.0 - 0.025), port.ForeignShares[0], 9);   // 次の月は動かない
     }
 
@@ -177,11 +177,14 @@ public class RuleSharesFormTests
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("清")], seed: 1789) { DiplomacyFrozen = true };
         var gb = sim.Nations[0].World; var cn = sim.Nations[1].World;
-        var war = new War { A = gb.SelfPower!, B = cn.SelfPower!, Score = 1.5 };   // 壊滅（属国化の線 1.4 以上）かつ遠距離（6000km 超）＝条約港の分岐
+        var war = new War { A = gb.SelfPower!, B = cn.SelfPower!, Score = 1.5 };   // 壊滅（属国化の線 1.4 以上）＝圧勝の講和の入口（(1740) 距離の門は消した）
         sim.Diplomacy.ResolvePeace(sim.Coef, war);
         double foreign = cn.Regions.Sum(r => Politics.ForeignShareSum(r));
-        Assert.Equal(0.5, foreign, 12);
         var holder = cn.Regions.Single(r => Politics.ForeignShareSum(r) > 0);
+        var pc = Places.Coord(holder.Name);
+        double km = Geo.DistanceKm(gb.Latitude, gb.Longitude, pc.Lat, pc.Lon);
+        double want = 0.5 * 1.0 / (1.0 + km / 10000.0);   // (1740) 付与 0.5×戦勝点の取り分 1×勝者の首都から港への届き（旧＝0.5 の定数・㉜）
+        Assert.Equal(want, foreign, 12);
         Assert.True(holder.IsPort);
         Assert.Contains("イギリス", holder.ForeignRulers);
     }

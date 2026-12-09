@@ -95,7 +95,7 @@ public enum EventForm : short
     CallDeclinedHopeless, CallDeclinedCrisis, AllyJoined, AllyJoinedChain, CallRefused, UnificationWar, AllianceFormed,
     InvadedAnnexed, InvadedSubmitted, InvasionResisted, ColonyAbsorbed, Mediated, MediationRefused, Battle,
     IndependenceMediated, CivilWarPartition, WhitePeace, IndependenceWon, RevolutionWon, CivilWarCrushed,
-    Victory, VictoryColonies, TreatyPortOpened, TreatyPortShare, Vassalized, Protectorate, RegimeImposed, SuzeraintyTaken, RegionCeded,
+    Victory, VictoryColonies, ForeignShareGained, Vassalized, Protectorate, RegimeImposed, SuzeraintyTaken, RegionCeded,
     // 世界の締め（MultiNationSim.cs・Formations.cs）
     GovernmentFled, RumpReturned, Reabsorbed, ReabsorbedAfterWar, ReunifiedUnderRegime, ReunifiedByDemand, CanalOpenedHeld, CanalOpenedNeutral, CapitalMoved,
     // 国の中（World.LogAdd）
@@ -142,8 +142,7 @@ public static class EventForms
         (EventForm.CivilWarCrushed, EventKind.Peace, "{Year} {Target}が内戦を鎮定＝{Actor}を再併合"),
         (EventForm.Victory, EventKind.Peace, "{Year} {Actor}が{Target}に勝利（戦勝点{0:0.00}）:賠償{1:F0}"),
         (EventForm.VictoryColonies, EventKind.Peace, "{Year} {Actor}が{Target}に勝利（戦勝点{0:0.00}）:植民地+{2}[{3}]・賠償{1:F0}"),
-        (EventForm.TreatyPortOpened, EventKind.Peace, "{Year} {Actor}が{Target}に条約港を開かせた（賠償{0:F0}・戦勝点{1:0.00}）"),
-        (EventForm.TreatyPortShare, EventKind.Territory, "{Year} {Place}に{Actor}の持分+{0:P0}（外国区分）"),
+        (EventForm.ForeignShareGained, EventKind.Territory, "{Year} {Actor}が{Place}に外国の持分+{0:P0}を得た"),
         (EventForm.Vassalized, EventKind.Dependency, "{Year} {Actor}が{Target}を属国化（統治コスト高・戦勝点{0:0.00}）"),
         (EventForm.Protectorate, EventKind.Dependency, "{Year} {Actor}が{Target}を従属化（単州の同族国=併合不能のため保護国・戦勝点{0:0.00}）"),
         (EventForm.RegimeImposed, EventKind.Regime, "{Year} {Actor}が{Target}の政体を矯正（矯正講和・戦勝点{0:0.00}）"),

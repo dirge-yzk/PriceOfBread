@@ -30,7 +30,7 @@ public static partial class Instruments
     static double RuleClamp01(double x) => !(x > 0) ? 0 : x > 1 ? 1 : x;
 
     internal const string RuleHeaderText = "quarter\tyear\tnation\tregion\ttier\tpopK\truleStateShare\truleLocalShare\truleForeignShare\truleUngovShare\truleInitLocalShare\tforeignRulerCount\tdominanceShare\tcapitalDistanceKm\treachShare\t"
-        + "serfLawCode\tbureaucracyLawCode\tlandReformLawCode\tintermediaryDegreeIndex\tpublicOrderIndex\tstateReachIndex\tadminEfficiencyIndex\ttreatyPortInForceFlag\tportForeignShare\trevenuePerMonth\tgdpPerMonth\truleCutPerMonth\tstateReachHomeIndex"
+        + "serfLawCode\tbureaucracyLawCode\tlandReformLawCode\tintermediaryDegreeIndex\tpublicOrderIndex\tstateReachIndex\tadminEfficiencyIndex\tportForeignShare\trevenuePerMonth\tgdpPerMonth\truleCutPerMonth\tstateReachHomeIndex"
         + RuleOldTargetHeaderText + RuleP1HeaderText;
 
     /// <summary>
@@ -71,7 +71,7 @@ public static partial class Instruments
         if (!sk.RuleHeader) { sk.Rule.WriteLine(RuleHeaderText); sk.RuleHeader = true; }
         string head = I(q) + "\t" + I(w.Year) + "\t" + NameOf(w) + "\t";
         string nat = string.Join('\t', I((int)w.SerfEmancipation), I((int)w.Bureaucracy), I((int)w.LandReform), F(Privileges.IntermediaryDegree(w)), F(w.PublicOrder),
-            F(Politics.StateReach(w, c)), F(w.AdminEfficiency), w.UnequalTreatyInForce ? "1" : "0", F(Politics.ForeignPortShare(w)),
+            F(Politics.StateReach(w, c)), F(w.AdminEfficiency), F(Politics.ForeignPortShare(w)),
             F(w.LastRevenuePerMonth.Value), F(w.GdpPerMonth.Value), F(w.LastRuleCut), F(HomeStateReach(w, c)));
         // crowdMil〔履歴 InstrumentsRule.cs#7〕
         double crowdMil = 0, crowdSize = 0;

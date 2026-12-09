@@ -17,7 +17,7 @@ public class WarExitFromCapacityTests
         var c = sim.Coef;
         c.WarExitFromCapacity = flag;
         c.WarPushSpeed = new FractionPerMonth(0); c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
-        c.TreatyPortWinnerDistanceKm = 0; c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
+        c.ConcertReparationRestraint = 0; c.ColonyCaptureBudget = 0; c.TerritoryCessionScore = 1e9;
         foreach (var n in sim.Nations) n.World.SelfPower!.WarExhaustion = 0;
         return sim;
     }

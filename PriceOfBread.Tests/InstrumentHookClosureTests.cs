@@ -215,7 +215,6 @@ public class InstrumentHookClosureTests
         [InlineData("Silverst", "silverst_s")]
         [InlineData("SoldierVac", "soldiervac_s")]
         [InlineData("Subst", "subst_s")]
-        [InlineData("TreatyPort", "tport_s")]
         [InlineData("U4", "consf_s")]
         [InlineData("War", "invade_s,warband_s,warentry_s,warpair_s,warpolity_s,wars_s")]   // (1268) 束
         [InlineData("Habitlg", "habitlg_s")]   // (1268) 束

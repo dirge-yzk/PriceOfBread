@@ -21,7 +21,6 @@ public class CollapseReachTests
         var sim = new MultiNationSim(System.Array.ConvertAll(new[] { "フランス", "イギリス" }, OpeningFixture.Named), seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         var c = sim.Coef;
         c.TrenchDefenseWeight = 0; c.SeaInvasionControlMin = 0;
-        c.TreatyPortWinnerDistanceKm = 0;          // 条約港の倍率（遠い勝者）を外す
         c.ConcertReparationRestraint = 0;          // 会議の削りを外す
         c.ColonyCaptureBudget = 0;                 // 植民地の奪取は見ない
         c.TerritoryCessionScore = 1e9;             // 本国の割譲は見ない

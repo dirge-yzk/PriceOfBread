@@ -85,8 +85,7 @@ public class EventRecordTests
                     C(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, [a, b], [d2, d0, captured, string.Join("/", captNames)],
                         $"{Y} {A.Name}が{B.Name}に勝利（戦勝点{d2:0.00}）:{(captured > 0 ? $"植民地+{captured}[{string.Join("/", captNames)}]・" : "")}賠償{d0:F0}");
                 }
-                C(EventForm.TreatyPortOpened, [a, b], [d0, d2], $"{Y} {A.Name}が{B.Name}に条約港を開かせた（賠償{d0:F0}・戦勝点{d2:0.00}）");
-                C(EventForm.TreatyPortShare, [EventRef.Place(R), a], [d2], $"{Y} {R.Name}に{A.Name}の持分+{d2:P0}（外国区分）");
+                C(EventForm.ForeignShareGained, [EventRef.Place(R), a], [d2], $"{Y} {A.Name}が{R.Name}に外国の持分+{d2:P0}を得た");   // (1740) 条約港の 2 つの型を 1 つへ
                 C(EventForm.Vassalized, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を属国化（統治コスト高・戦勝点{d2:0.00}）");
                 C(EventForm.Protectorate, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を従属化（単州の同族国=併合不能のため保護国・戦勝点{d2:0.00}）");
                 C(EventForm.RegimeImposed, [a, b], [d2], $"{Y} {A.Name}が{B.Name}の政体を矯正（矯正講和・戦勝点{d2:0.00}）");
@@ -452,8 +451,7 @@ public class EventRecordTests
         ("IndependenceWon", "Actor(cwRebel),Target(cwParent!)", "表"),
         ("CivilWarCrushed|RevolutionWon", "Actor(cwRebel),Target(cwParent!)", "表"),
         ("Victory|VictoryColonies", "Actor(winner),Target(loser)", "表"),
-        ("TreatyPortOpened", "Actor(winner),Target(loser)", "表"),
-        ("TreatyPortShare", "Place(port),Actor(winner)", "表"),
+        ("ForeignShareGained", "Place(port),Actor(winner)", "表"),
         ("Vassalized", "Actor(winner),Target(loser)", "表"),
         ("Protectorate", "Actor(winner),Target(loser)", "表"),
         ("RegimeImposed", "Actor(winner),Target(loser)", "表"),
@@ -538,7 +536,7 @@ public class EventRecordTests
         var unhit = WriterRoles.Where((e, i) => hit[i] != 1).Select(e => $"{e.Forms}｜{e.Refs}").ToList();
         Assert.True(unhit.Count == 0, "書き手に当たらない表の行：\n" + string.Join("\n", unhit));
         Assert.Equal(WriterRoles.Length, stmts);
-        Assert.True(multi >= 48, $"対照：役を 2 つ以上持つ書き手の文が {multi}（48 未満）");
+        Assert.True(multi >= 47, $"対照：役を 2 つ以上持つ書き手の文が {multi}（47 未満）");   // (1740) c220tp 条約港の 2 つの書き手（2 役ずつ）を 1 つへ＝48→47（静的な件数・事前登録 §12 (f)）
         // 押さえ方の名乗り：型の名の全て（Plain を除く）が表のどこかの行に出る・盤面と名乗った行は 4 つ
         var named = WriterRoles.SelectMany(e => e.Forms.Split('|')).ToHashSet();
         var missing = Enum.GetValues<EventForm>().Where(x => x != EventForm.Plain && !named.Contains(x.ToString())).ToList();

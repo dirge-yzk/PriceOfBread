@@ -80,7 +80,7 @@ public static class PoliticalQuantities
         double lit = Clamp01(AvgLiteracy(w));
         double urban = Clamp01(w.UrbanShare);
         double humiliation = Clamp01(w.DefeatShock + w.Coef.LostLandNationalism * w.LostRegionsCumulative
-                                   + (w.UnequalTreatyInForce ? 1.0 : 0.0));
+                                   + Politics.ForeignPortShare(w));   // (1740) c220tp 港の外国の持分（連続・真偽の ＋1 を消した）
         return press * lit * urban * humiliation;
     }
 

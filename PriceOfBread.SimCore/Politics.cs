@@ -1033,6 +1033,7 @@ public static class Politics
         return den > 0 ? num / den : 0.0;
     }
 
+    // (1740) c220tp App の通知（GameViewModel.News）だけが World.UnequalTreatyInForce を通して読む。シミュは読まない（5 の束で消す）。
     internal static bool TreatyPortInForce(World w, Coefficients c)
     {
         double line = 0.5 * c.ForeignRuleFromTreaty;

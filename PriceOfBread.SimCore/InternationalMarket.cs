@@ -128,11 +128,11 @@ public sealed partial class InternationalMarket
         return buy;
     }
 
-    internal static double TreatyPortTariffScale(World w)
+    internal static double ForeignPortTariffScale(World w)
         => 1.0 - Politics.ForeignPortShare(w);
 
     internal static double CornFactor(ReformLevel lv) => lv switch { ReformLevel.Full => 1.0, ReformLevel.Limited => 0.5, _ => 0.0 };
 
-    internal static double TariffRate(World w, Coefficients c) => Math.Clamp(w.Tariff * TreatyPortTariffScale(w), c.TariffFloor, 1);
+    internal static double TariffRate(World w, Coefficients c) => Math.Clamp(w.Tariff * ForeignPortTariffScale(w), c.TariffFloor, 1);
 
 }

@@ -11,7 +11,7 @@ public static partial class Instruments
         public bool Collapsed, Hit, Ceded, Valid;
         public double SaJ, AbsJ, WinPush, LosePush, RepUnit, CapBudget, TerritoryScore, ShareReal;
         public double RepRealR, RepMoved, Budget0, Fr; public int Captured;
-        public double RepUnit0, RepCutW = double.NaN, TpMultW = double.NaN, PayRW = double.NaN;   // RepCutW・TpMultW・PayRW＝ResolvePeace が実際の rep に掛けた会議の削り・条約港の倍率・支払い率（戦争ごと）〔履歴 InstrumentsCpeace.cs#2〕
+        public double RepUnit0, RepCutW = double.NaN, PayRW = double.NaN;   // RepCutW・PayRW＝ResolvePeace が実際の rep に掛けた会議の削り・支払い率（戦争ごと・(1740) 条約港の倍率は消した）〔履歴 InstrumentsCpeace.cs#2〕
     }
     sealed class CpState
     {
@@ -47,7 +47,7 @@ public static partial class Instruments
         r.Collapsed = CpIterFlags.TryGetValue(war, out var cf) && cf.Value;   // その戦争の月の歩で崩壊と判定されたか（CpIter が記録した値＝保留の判断とは別の経路）
         r.Valid = loser.Nation is not null && winner.Nation is not null;       // 賠償は貨幣経済を持つ 2 国の間だけ
         double gdp = loser.GdpPerMonth.Value, fr = loser.Nation?.FiscalFundingRatio.Value ?? double.NaN;
-        r.Fr = fr; r.RepUnit0 = r.Valid ? c.ReparationGdpFraction.Value * gdp : 0; r.RepUnit = r.Valid ? c.ReparationGdpFraction.Value * gdp * fr : 0;   // 国を持たない側がいる講和は賠償が無い（単位 0）。取り分の分母〔勝者の押し〕には残す＝エンジンの取り分と同じ   // 戦勝点 1 の賠償の元×支払い率（会議の削りと条約港の倍率の前）
+        r.Fr = fr; r.RepUnit0 = r.Valid ? c.ReparationGdpFraction.Value * gdp : 0; r.RepUnit = r.Valid ? c.ReparationGdpFraction.Value * gdp * fr : 0;   // 国を持たない側がいる講和は賠償が無い（単位 0）。取り分の分母〔勝者の押し〕には残す＝エンジンの取り分と同じ   // 戦勝点 1 の賠償の元×支払い率（会議の削りの前）
         if (cg is not null) { if (!st.Gids.TryGetValue(cg, out int gid)) st.Gids[cg] = gid = ++st.GidSeq; r.Gid = gid; r.ShareReal = share; }
         else r.ShareReal = double.NaN;
         return new CpPre { Rec = r };
@@ -61,9 +61,9 @@ public static partial class Instruments
         r.Hit = d.CpHit;
         if (!r.Hit) return;   // 白紙・内戦・賠償の枝の前で終わった講和は事象に入れない（国を持たない側がいる講和は入れる＝取り分の分母に押しが残る）
         r.Budget0 = d.CpBudget0; r.Captured = d.CpCaptured; r.Ceded = d.CpCeded;
-        r.RepCutW = d.CpRepCut; r.TpMultW = d.CpTpMult; r.PayRW = d.CpPayR;   // RepCutW〔履歴 InstrumentsCpeace.cs#3〕
-        r.RepMoved = d.CpRep;   // 実際に移った賠償（ResolvePeace の rep＝会議の削り・条約港の倍率・支払い率 r の後）
-        r.RepRealR = r.Valid ? d.CpRepRaw * r.Fr : 0;   // 賠償の元（戦勝点は集合の 1 回分×取り分）×講和の前の支払い率（会議の削りと条約港の倍率の前）
+        r.RepCutW = d.CpRepCut; r.PayRW = d.CpPayR;   // RepCutW〔履歴 InstrumentsCpeace.cs#3〕
+        r.RepMoved = d.CpRep;   // 実際に移った賠償（ResolvePeace の rep＝会議の削り・支払い率 r の後）
+        r.RepRealR = r.Valid ? d.CpRepRaw * r.Fr : 0;   // 賠償の元（戦勝点は集合の 1 回分×取り分）×講和の前の支払い率（会議の削りの前）
         CpOf(d).Recs.Add(r);
     }
 
@@ -108,9 +108,9 @@ public static partial class Instruments
                 double fsh = wsum > 0 ? (r.WinPush > 0 ? r.WinPush : 0) / wsum : 1.0 / System.Math.Max(1, nCol);   // 式で書いた取り分（勝者の押しの累計の比・エンジンの取り分を読まない）
                 repOld += r.RepUnit * r.SaJ; budOld += r.SaJ * r.CapBudget;               // SaJ〔履歴 InstrumentsCpeace.cs#5〕
                 repNew += r.RepUnit * saMax * fsh; budNew += r.CapBudget * saMax * fsh;   // 新＝1 回分の戦勝点（最大）×式の取り分
-                if (r.Valid) repExpect += r.RepUnit0 * saMax * fsh * (1.0 - r.RepCutW) * r.TpMultW * r.PayRW;   // repExpect〔履歴 InstrumentsCpeace.cs#6〕
+                if (r.Valid) repExpect += r.RepUnit0 * saMax * fsh * (1.0 - r.RepCutW) * r.PayRW;   // repExpect〔履歴 InstrumentsCpeace.cs#6〕
                 if (fac.Length > 0) fac.Append('/');
-                fac.Append(F(r.RepCutW)).Append(':').Append(F(r.TpMultW)).Append(':').Append(F(r.PayRW));
+                fac.Append(F(r.RepCutW)).Append(':').Append(F(r.PayRW));
                 repReal += r.RepRealR; repMoved += r.RepMoved; budReal += r.Budget0; capt += r.Captured;
                 if (r.AbsJ >= r.TerritoryScore) elig++;
                 if (r.Ceded) cede++;

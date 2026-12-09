@@ -120,9 +120,6 @@ public sealed partial class Coefficients
     public RatePerQuarter CapitalFlightRatePerQuarter = new(0.15);          // 資本逃避：毎四半期 ForeignCapitalIn×これ×(1−信用) が本国送還（信用崩壊で急増）
     public double CapitalContagion = 0.6;            // 伝染：危機国の割合×これだけ世界の資本意欲が縮む（サドンストップ）
     public double CapitalCreditFloor = 0.5;          // 信用の床：収益率＝伸びしろ×(これ+(1−これ)×信用)
-    public double TreatyPortWinnerDistanceKm = 6000;  // 勝者と敗者がこれ以上離れていたら属国化しない（遠隔地の属国は統治できない）
-    public Share TreatyPortLapseRatio = new(0.5);   // 失効の比の分母（片道の失効）
-    public double TreatyPortReparationMult = 2.5;     // 条約港の講和での賠償倍率（「多額の賠償金」＝属国化の代わりに金と通商特権を取る）
     public double TradeBiasStrength = 0.25;   // 敷居を動かす幅（世界価格比）
     public int TradeCheapSellSubsidy = 0;   // 売り手は満額を受け取り、差 s×積出し価格×r は売り手の国庫が出す（輸出奨励金・r＜1 の不足は売り手が食う）
     public double TariffFloor = -0.25;               // 関税の下限＝負の関税（ダンピング／輸出補助金）

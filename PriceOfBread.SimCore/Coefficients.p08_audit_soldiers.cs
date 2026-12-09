@@ -101,12 +101,11 @@ public sealed partial class Coefficients
     // (1408) 項 3（B13）：旧 DominanceSpeed の 3 通りの意味を名と型で分けた（3 本とも 0.025・値は旧と同じ）。
     public FractionPerQuarter DominanceIntegralSpeed = FractionPerQuarter.FromQuarter(0.025);   // 四半期あたりの積分速度＝(hold−pressure)≈−1 が10年続くと 1→0（分離判定と同じ四半期刻み・Politics の州の支配の積分）
     public FractionPerQuarter RuleRelaxSpeed = FractionPerQuarter.FromQuarter(0.025);           // 4 区分の支配（Rule）が目標へ寄る四半期あたりの割合
-    public FractionPerQuarter TreatyPortFadeSpeed = FractionPerQuarter.FromQuarter(0.025);      // 条約港の外国の支配が消える四半期あたりの速さ（失効の比で絞る・Diplomacy）
     public double RuleOrderByRegion = 1.0;           // c69po 州ごとの治安 P1-1 の旗
     public double DominanceMatureYears = 30.0;       // 初期値＝保有年数÷これ（世代長＝同化の物差し）
     public double OpeningColonyDominanceFull = 1.0;  // 接収（Diplomacy.AcquireColony）は常に 0
     public double ReturnedDominanceFull = 1.0;   // (1689) c204sl 旗：1＝内戦の鎮定（親の勝ち・平和的な復帰でない）で返った州の支配度を 1.0 に置く（独立の確定と同じ・MultiNationSim.DissolveNation）・0＝旧（分離の時の値を持ち越す）
-    public double ForeignRuleFromTreaty = 0.5;   // RuleRelaxSpeed で目標へ寄せる
+    public double ForeignRuleFromTreaty = 0.5;   // (1740) 圧勝の講和で勝者が港に得る外国の持分の係数（×戦勝点の取り分×勝者の首都から港への届き）
 
     public double NoblePrivilegeWeight = 2.0;   // 特権身分の加算（伝統に＋これ・反動に＋これ/2）＝旧分岐の伝統4/反動2と地代依存度2×1+0.5 の差を埋める尺度（旧と同等の合計から出発）
 
