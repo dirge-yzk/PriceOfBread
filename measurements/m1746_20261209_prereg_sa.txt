@@ -135,3 +135,35 @@ WriterRatchetTests の宣言の表＝Satisfaction の行なし（注 :23 だけ�
 PriceOfBread.Tests/HarnessSatRecentTests.cs（削除）・SelfPlay.cs :1320・:1419-1420・:1484-1488（:1420 の満足度の窓の鎖）。
 申し送り（持ち主の外で読み手が消える値）：Power.SpawnedDuringPlay（Diplomacy.cs:14・MultiNationSim.cs:414）・World.FoundingPopulation・FoundingActiveProvinces（World.cs:29-32・Simulation.cs:121）・
 CrownParliament.cs:108-109 の record＞0 の枝と RegimeRecordSuccessTenureGate・注の古い字（World.cs:29・MultiNationSim.cs:414・Runner/Program.cs:633）。
+
+== 追記 1（後半・2026-12-09・腕の前の反証役の指摘〔高 1・中 2・低 2〕を、実装の前に形へ反映する・結果を見る前）==
+(高) 協力度が常に 0 以下＝政体の実績（RegimeTrackRecord）が負に張り付く片方向の錠。
+  読み手の表に足す鎖：協力度 CoopPublicRegime → 政体の実績（CrownParliament.cs:105-111）→ (1) 政体の遷移の支持の乗数（Politics.cs:329）・(2) 軍が予算と指揮を握る門の片方
+  （PowerAffinity.cs:170 `RegimeTrackRecord[1] < 0`）。
+  選ぶ形＝案 (i)〈協力度に正の側を残す〉〈AI の推奨・確認待ち〉：協力度と天命の満足の項は (c) ではなく (b) へ区分を改める。
+  理由：闘争度の目標は生活の失望を持たない（Politics.cs の注〈生活の失望は不満度だけが持つ＝闘争度の目標に入らない・★(431)(551)〉）＝満足の項は闘争度と二重ではなかった（前半の (c) の診断の誤り）。
+  新しい形：大衆の〈符号つきの不満度〉 D̄±＝WantWeight×（大衆の規模加重の平均 R−s）（不満度 D＝Clamp01(WantWeight×Pos(R−s)) の Pos と切りを外した同じ形・関数 Politics.AvgMassLivingWant を AvgMassDiscontent の隣に足す・新しい状態なし）。
+    協力度＝Clamp(−D̄± − 大衆の闘争度, −1, 1)。天命の目標＝Clamp01(0.5 − D̄± + 飢えの項)（大衆の平均で読む・旧は未教育の加重）。
+  中立点＝参照点（R＝s）＝新しい閾値を足さない。消した中立点 CoopPublicSatPivot・DynMandateSatPivot と重み DynMandateSatWeight は消したまま（重みは不満度の WantWeight 0.8 を使う）。
+  紙の予言（基線の生 D:/PoB_work/keep_1744/base_ins・10 種・read_sa.py の同じ数え方・旧／前半の形／新′・measurements/m1746_20261209/paper_base2.txt）：
+    協力度の平均 −0.0032／−0.0807／−0.0885・正の割合 0.478／0／0.156。
+    天命の項の平均 +0.033／0／−0.0078・正の割合 0.605／0／0.492（〈名君〉の側は残る）。
+    政体の実績（毎四半期の行がある 9 国を組み立て直した 60120 行）：議会制の系統が負の割合 0.247／0.426／0.420・今の系統が正の割合 0.287／0／0.006。
+  残る効き（記録・門にしない）：実績の正の側はまれになる（0.287→0.006）＝門 (2) の片方が開く割合は 0.25→0.42 前後、乗数 (1) は 1 以下が多くなる。錠ではない（協力度が正の行 0.156 で負から戻れる）。
+  腕で数える：dcont_s の末尾に regRec1（議会制の系統の実績）・coopPublic（協力度）を足す＝read_sa.py の arm_regRec1_neg_share・arm_coopPublic_*。
+  門：T3 を〈比だけを動かして R−s が同じなら変わらない・R−s を動かすと向きどおり〉へ書き換え、T5〈協力度が正なら政体の実績は負から正へ戻る〉を足す。
+(中 1) 犯罪の受け取る側に闘争度のある上層が入る。形＝母体（率の分子と盗みの受け取り）を Politics.IsMassPop の POP に限る〈AI の推奨・確認待ち〉
+  （旧の (1−s) は上層の重みをほぼ 0 にしていた・既にある判定を使う＝新しい閾値なし）。〈犯罪に困窮を読ませない〉は AI の解釈（作者の原文ではない）＝確認待ちに書く。
+  計器：crimeVesselNewK を新の形（大衆だけ）にし、crimeVesselAllK（前半の形＝全ての POP の規模×闘争度）を末尾に足す＝受け取る側の大衆の割合＝NewK÷AllK。
+  予言（記録）：犯罪の母体の新÷旧 0.9〜1.3・盗みの和の腕÷基線 0.9〜1.4。
+(中 2) 届かなくなる値。案 (i) で record＞0 の枝・RegimeRecordSuccessTenureGate・天命の〈名君〉の側は届く（上の紙）＝消さない。
+  この線で消す（ハーネスの判定を消して読み手が 0 になった物）：Power.SpawnedDuringPlay（Diplomacy.cs:14・MultiNationSim.cs:414）・World.FoundingActiveProvinces・World.FoundingPopulation
+  （World.cs:29-32・Simulation.cs:121-122 の書き）・番人 PopScanTests〈全61国の建国時の州の数は植民地でない州の数〉（消した欄だけを守る試験＝1 本減る）。名簿 DeletedSa1746 に 3 名を足す。
+  古い注を直す：World.cs:676（協力度の注）・Coefficients.p09:52（RegimeRecordAccumRate の注〈満足−闘争〉）。
+  直さない（理由）：Runner/Program.cs:633 の注（Runner は 0 行の決まり＝5 の束）・scripts/instruments/r1203/satflick.py の注（過去の測りの台本＝記録）・docs/history（印は動かさない）。
+(低 1) MultiNationTests の〈充足の比の国の平均が 0〜1〉は作りの上で必ず通る＝Assert を消す（記録は計器 dcont_s の satMeanShare が持つ）。
+(低 2) 突然変異を足す（予言＝全て赤・1 つずつ）：μ5 天命に満足度の水準（大衆の比の平均）を戻す→T3b・μ6 協力度に満足度の水準を戻す→T3c・
+  μ7 犯罪の母体を全ての POP へ戻す→T2・μ8 協力度を前半の形 Clamp(−闘争度) へ戻す→T5。μ1〜μ4 は新しい形で回し直す（μ1→T2・μ2→T3a・μ3→T1・μ4→名簿）。
+持ち主の外に触れる所（足す）：Politics.cs の AvgMassLivingWant（AvgMassDiscontent の隣）・Diplomacy.cs:14・MultiNationSim.cs:414・World.cs:29-32・World.cs:676・Simulation.cs:121-122・
+  Coefficients.p09:52 の注・PopScanTests.cs（1 本）。ov の持ち物（World.cs:336-346）とは行が別。
+試験の数の予言：Category!=FullLength 3798 → 3798（T5 +1・PopScanTests −1）＝合計 3802 からの差 −4 のまま（--tests-delta -4）。FullLength 7。
