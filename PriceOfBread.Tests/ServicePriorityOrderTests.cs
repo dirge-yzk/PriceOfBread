@@ -43,9 +43,9 @@ public class ServicePriorityOrderTests
         for (int i = 0; i < n; i++) markets[i] = new Market { Price = 1.0, Stock = 0, TargetStock = 1 };
         var good = new Good { Id = gi, Name = kind, Tier = GoodTier.Service, BaseNeed = kind == "高等教育" ? 0.0 : BaseNeed, RefPrice = 1.0, Elasticity = 0.5, WearRatePerMonth = 0.0, NonTradeable = true };
         // 並びは順位の逆（上流 → 中流 → 下層）＝リストの順に配る実装では通らない。
-        var top  = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 40, Satisfaction = 1.0, Closed = true, Literacy = 1.0 };
-        var mid  = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 60, Satisfaction = 1.0, IsModernElite = true, Literacy = 0.8 };
-        var mass = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Satisfaction = 1.0, Literacy = 0.5 };
+        var top  = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 40, Closed = true, Literacy = 1.0 };
+        var mid  = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 60, IsModernElite = true, Literacy = 0.8 };
+        var mass = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Literacy = 0.5 };
         foreach (var p in new[] { top, mid, mass }) p.SetSavings(1e9);
         var r = new Region { Id = 0, Name = "テスト", Goods = [good], Pops = [top, mid, mass], Producers = [], Markets = markets };
         double dMass = Need(kind, mass) * PriceFactor, dMid = Need(kind, mid) * PriceFactor, dTop = Need(kind, top) * PriceFactor;

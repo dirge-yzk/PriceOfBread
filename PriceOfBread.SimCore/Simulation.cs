@@ -225,7 +225,7 @@ public sealed class Simulation
     private static List<Region> BuildSelfSufficientFarm()
     {
         var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
-        var farmer = new Pop { ClassId = 0, ClassName = "自作農", IsUrban = false, Size = 1000, Savings = new MoneyStock(1_000_000), Satisfaction = 1.0 };
+        var farmer = new Pop { ClassId = 0, ClassName = "自作農", IsUrban = false, Size = 1000, Savings = new MoneyStock(1_000_000) };
         var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = 800, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
         var market = new Market { Price = 1.0, Stock = 1200, TargetStock = 1200 };
         return [new Region { Id = 0, Name = "本土", IsPort = true, Goods = [food], Pops = [farmer], Producers = [rgo], Markets = [market] }];   // 港ゲート後：交易デモは海上交易できる沿岸州（IsPort）。較正はAgrarianToUrban別シナリオなので無影響
@@ -236,8 +236,8 @@ public sealed class Simulation
         var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var manuf = new Good { Id = 1, Name = "工業品", Tier = GoodTier.Daily, BaseNeed = 0.5, RefPrice = 1.0, Elasticity = 0.6 };
 
-        var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 900, Savings = new MoneyStock(900_000), Satisfaction = 1.0 };
-        var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = 100, Savings = new MoneyStock(100_000), Satisfaction = 1.0 };
+        var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 900, Savings = new MoneyStock(900_000) };
+        var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = 100, Savings = new MoneyStock(100_000) };
 
         var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = 720, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
         var factory = new Producer { GoodId = 1, Productivity = 1.5, Output = 120, MarginalCost = 0.6, OwnerPopIndex = 1, LaborPopIndex = 1, RentShare = default };
@@ -261,7 +261,7 @@ public sealed class Simulation
         Region MakeRegion(int id, string name, double bonus, double capacity, double farmerSize, double savings)
         {
             var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
-            var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = farmerSize, Savings = new MoneyStock(savings), Satisfaction = 1.0 };
+            var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = farmerSize, Savings = new MoneyStock(savings) };
             var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = farmerSize * 0.85 * bonus, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
             var market = new Market { Price = 1.0, Stock = 1000, TargetStock = 1000 };
             var region = new Region
@@ -284,8 +284,8 @@ public sealed class Simulation
         Region Make(int id, string name, double farmerSize, double workerSize, double foodOutput)
         {
             var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
-            var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = farmerSize, Savings = new MoneyStock(farmerSize * 1000), Satisfaction = 1.0 };
-            var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = workerSize, Savings = new MoneyStock(workerSize * 1000), Satisfaction = 1.0 };
+            var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = farmerSize, Savings = new MoneyStock(farmerSize * 1000) };
+            var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = workerSize, Savings = new MoneyStock(workerSize * 1000) };
             var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = foodOutput, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
             var mkt = new Market { Price = 1.0, Stock = foodOutput, TargetStock = foodOutput };
             return new Region { Id = id, Name = name, Goods = [food], Pops = [farmer, worker], Producers = [rgo], Markets = [mkt] };
@@ -305,9 +305,9 @@ public sealed class Simulation
         var food = new Good { Id = 0, Name = "食料", Tier = GoodTier.Staple, BaseNeed = 0.8, RefPrice = 1.0, Elasticity = 0.3, Nutrition = 1.0 };
         var manuf = new Good { Id = 1, Name = "工業品", Tier = GoodTier.Daily, BaseNeed = 0.6, RefPrice = 1.0, Elasticity = 0.6 };
 
-        var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 700, Savings = new MoneyStock(700_000), Satisfaction = 1.0 };
-        var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = 250, Savings = new MoneyStock(50_000), Satisfaction = 1.0 };
-        var capitalist = new Pop { ClassId = 2, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(50_000), Satisfaction = 1.0 };
+        var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 700, Savings = new MoneyStock(700_000) };
+        var worker = new Pop { ClassId = 1, ClassName = "工場労働者", IsUrban = true, Size = 250, Savings = new MoneyStock(50_000) };
+        var capitalist = new Pop { ClassId = 2, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(50_000) };
 
         var rgo = new Producer { GoodId = 0, Productivity = 0.85, Output = 560, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };       // 自営農
         var factory = new Producer { GoodId = 1, Productivity = 1.5, Output = 200, MarginalCost = 0.6, OwnerPopIndex = 2, LaborPopIndex = 1, RentShare = new Share(factoryRentShare) };    // 資本家が取る利潤割合＝搾取度
@@ -339,11 +339,11 @@ public sealed class Simulation
         var wood = new Good { Id = 5, Name = "木", Tier = GoodTier.Intermediate, BaseNeed = 0, RefPrice = 1.0, Elasticity = 0.4 };
         var ore = new Good { Id = 6, Name = "鉄鉱石", Tier = GoodTier.Intermediate, BaseNeed = 0, RefPrice = 1.0, Elasticity = 0.4 };
 
-        var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 400, Savings = new MoneyStock(400_000), Satisfaction = 1.0 };
-        var woodcutter = new Pop { ClassId = 1, ClassName = "木こり", IsUrban = false, Size = 100, Savings = new MoneyStock(100_000), Satisfaction = 1.0 };
-        var miner = new Pop { ClassId = 2, ClassName = "鉱夫", IsUrban = false, Size = 100, Savings = new MoneyStock(100_000), Satisfaction = 1.0 };
-        var worker = new Pop { ClassId = 3, ClassName = "工員", IsUrban = true, Size = 350, Savings = new MoneyStock(200_000), Satisfaction = 1.0 };
-        var capitalist = new Pop { ClassId = 4, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(100_000), Satisfaction = 1.0 };
+        var farmer = new Pop { ClassId = 0, ClassName = "農民", IsUrban = false, Size = 400, Savings = new MoneyStock(400_000) };
+        var woodcutter = new Pop { ClassId = 1, ClassName = "木こり", IsUrban = false, Size = 100, Savings = new MoneyStock(100_000) };
+        var miner = new Pop { ClassId = 2, ClassName = "鉱夫", IsUrban = false, Size = 100, Savings = new MoneyStock(100_000) };
+        var worker = new Pop { ClassId = 3, ClassName = "工員", IsUrban = true, Size = 350, Savings = new MoneyStock(200_000) };
+        var capitalist = new Pop { ClassId = 4, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(100_000) };
 
         var pFood = new Producer { GoodId = 0, Productivity = 2.2, Output = 800, MarginalCost = 0.5, OwnerPopIndex = 0, LaborPopIndex = 0, RentShare = default };
         var pWood = new Producer { GoodId = 5, Productivity = 3.0, Output = 200, MarginalCost = 0.5, OwnerPopIndex = 1, LaborPopIndex = 1, RentShare = default };
@@ -414,9 +414,9 @@ public sealed class Simulation
         // この並びは MarketFlow の価格更新順と   EconomyStep の消費順（同 Tier・同価格のタイブレーク）に直結するため、力学が動く。〔履歴 Simulation.cs#29〕
         goodsList.Sort((a, b) => { int t = ((int)a.Tier).CompareTo((int)b.Tier); return t != 0 ? t : a.Id.CompareTo(b.Id); });   // 消費優先順
 
-        var laborer = new Pop { ClassId = 0, ClassName = "一次労働者", IsUrban = false, Size = 500, Savings = new MoneyStock(500_000), Satisfaction = 1.0 };
-        var worker = new Pop { ClassId = 1, ClassName = "工員", IsUrban = true, Size = 450, Savings = new MoneyStock(450_000), Satisfaction = 1.0 };
-        var capitalist = new Pop { ClassId = 2, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(100_000), Satisfaction = 1.0 };
+        var laborer = new Pop { ClassId = 0, ClassName = "一次労働者", IsUrban = false, Size = 500, Savings = new MoneyStock(500_000) };
+        var worker = new Pop { ClassId = 1, ClassName = "工員", IsUrban = true, Size = 450, Savings = new MoneyStock(450_000) };
+        var capitalist = new Pop { ClassId = 2, ClassName = "資本家", IsUrban = true, Size = 50, Savings = new MoneyStock(100_000) };
         // 労働力：工員が算出し工場が買う（賃金＝労働市場の価格）。生産性は工場と同じスケール＝供給が工場群と釣り合う。
         producers.Add(new Producer { GoodId = Catalog.LaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = worker.Size * 2.5, MarginalCost = 0.35, LaborPopIndex = 1, OwnerPopIndex = 1, RentShare = default });
         // 高度労働力：技師の居ない簡易世界＝工員が兼ねる（小さな供給）。石油火力も工員で。
@@ -488,17 +488,17 @@ public sealed class Simulation
         goodsList.Sort((a, b) => { int t = ((int)a.Tier).CompareTo((int)b.Tier); return t != 0 ? t : a.Id.CompareTo(b.Id); });   // 消費優先順
 
         // 身分・階級（代表スケール 1単位＝1000人・計≈28,000＝人口2800万）。識字は階級で大差。
-        var nobility     = new Pop { ClassId = 0, ClassName = "貴族",       IsUrban = false, Size = 300,   Savings = new MoneyStock(900_000),   Satisfaction = 1.0, Literacy = 0.95, Closed = true };       // 世襲＝移民しない
-        var clergy       = new Pop { ClassId = 6, ClassName = "聖職者",     IsUrban = false, Size = 200,   Savings = new MoneyStock(600_000),   Satisfaction = 1.0, Literacy = 0.92, Closed = true };       // 宗教学校の教育を算出（世俗化で没落）
-        var peasant      = new Pop { ClassId = 1, ClassName = "農民",       IsUrban = false, Size = 20000, Savings = new MoneyStock(4_000_000), Satisfaction = 1.0, Literacy = 0.15, SubsistenceBasis = 0.7 };   // 食料の多くを自給
-        var worker       = new Pop { ClassId = 2, ClassName = "工場労働者", IsUrban = true,  Size = 4200,  Savings = new MoneyStock(1_260_000), Satisfaction = 1.0, Literacy = 0.40 };   // 労働力を算出し工場に売る
-        var bourgeois    = new Pop { ClassId = 3, ClassName = "資本家",     IsUrban = true,  Size = 2500,  Savings = new MoneyStock(8_000_000), Satisfaction = 1.0, Literacy = 0.80, IsModernElite = true };   // 深い連鎖の投資元手（§8較正までのバッファ）
-        var engineer     = new Pop { ClassId = 4, ClassName = "技師",       IsUrban = true,  Size = 520,   Savings = new MoneyStock(416_000),   Satisfaction = 1.0, Literacy = 0.85, IsModernElite = true };  // 工場の生産性（近代エリート）
-        var teacher      = new Pop { ClassId = 7, ClassName = "教師",       IsUrban = true,  Size = 112,   Savings = new MoneyStock(89_600),    Satisfaction = 1.0, Literacy = 0.92, IsModernElite = true };  // 公教育の教育を算出
-        var bureaucrat   = new Pop { ClassId = 8, ClassName = "官僚",       IsUrban = true,  Size = 98,    Savings = new MoneyStock(78_400),    Satisfaction = 1.0, Literacy = 0.92, IsModernElite = true };  // 行政を算出
-        var doctor       = new Pop { ClassId = 9, ClassName = "医者",       IsUrban = true,  Size = 70,    Savings = new MoneyStock(56_000),    Satisfaction = 1.0, Literacy = 0.92, IsModernElite = true };  // 医療を算出
-        var merchant     = new Pop { ClassId = 10, ClassName = "商人",      IsUrban = true,  Size = 500,   Savings = new MoneyStock(750_000),   Satisfaction = 1.0, Literacy = 0.70, IsModernElite = true };  // 流通マージン＋貿易の仲立ち
-        var artisan      = new Pop { ClassId = 11, ClassName = "職人", IsUrban = true,  Size = 1500,  Savings = new MoneyStock(1_050_000), Satisfaction = 1.0, Literacy = 0.45 };  // 手工業の自営（ギルド）。※この試験世界は銀行なし＋工場が成熟済＝初日から競争に負けるため、世紀を生き延びる蓄え（700/人）を持たせる
+        var nobility     = new Pop { ClassId = 0, ClassName = "貴族",       IsUrban = false, Size = 300,   Savings = new MoneyStock(900_000),   Literacy = 0.95, Closed = true };       // 世襲＝移民しない
+        var clergy       = new Pop { ClassId = 6, ClassName = "聖職者",     IsUrban = false, Size = 200,   Savings = new MoneyStock(600_000),   Literacy = 0.92, Closed = true };       // 宗教学校の教育を算出（世俗化で没落）
+        var peasant      = new Pop { ClassId = 1, ClassName = "農民",       IsUrban = false, Size = 20000, Savings = new MoneyStock(4_000_000), Literacy = 0.15, SubsistenceBasis = 0.7 };   // 食料の多くを自給
+        var worker       = new Pop { ClassId = 2, ClassName = "工場労働者", IsUrban = true,  Size = 4200,  Savings = new MoneyStock(1_260_000), Literacy = 0.40 };   // 労働力を算出し工場に売る
+        var bourgeois    = new Pop { ClassId = 3, ClassName = "資本家",     IsUrban = true,  Size = 2500,  Savings = new MoneyStock(8_000_000), Literacy = 0.80, IsModernElite = true };   // 深い連鎖の投資元手（§8較正までのバッファ）
+        var engineer     = new Pop { ClassId = 4, ClassName = "技師",       IsUrban = true,  Size = 520,   Savings = new MoneyStock(416_000),   Literacy = 0.85, IsModernElite = true };  // 工場の生産性（近代エリート）
+        var teacher      = new Pop { ClassId = 7, ClassName = "教師",       IsUrban = true,  Size = 112,   Savings = new MoneyStock(89_600),    Literacy = 0.92, IsModernElite = true };  // 公教育の教育を算出
+        var bureaucrat   = new Pop { ClassId = 8, ClassName = "官僚",       IsUrban = true,  Size = 98,    Savings = new MoneyStock(78_400),    Literacy = 0.92, IsModernElite = true };  // 行政を算出
+        var doctor       = new Pop { ClassId = 9, ClassName = "医者",       IsUrban = true,  Size = 70,    Savings = new MoneyStock(56_000),    Literacy = 0.92, IsModernElite = true };  // 医療を算出
+        var merchant     = new Pop { ClassId = 10, ClassName = "商人",      IsUrban = true,  Size = 500,   Savings = new MoneyStock(750_000),   Literacy = 0.70, IsModernElite = true };  // 流通マージン＋貿易の仲立ち
+        var artisan      = new Pop { ClassId = 11, ClassName = "職人", IsUrban = true,  Size = 1500,  Savings = new MoneyStock(1_050_000), Literacy = 0.45 };  // 手工業の自営（ギルド）。※この試験世界は銀行なし＋工場が成熟済＝初日から競争に負けるため、世紀を生き延びる蓄え（700/人）を持たせる
 
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, clergy, teacher, bureaucrat, doctor, merchant, artisan };
         int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8);
@@ -768,7 +768,7 @@ public sealed class Simulation
 
         // 兵士の頭数は初期兵と人頭均衡の差が国ごとに大きい。〔履歴 Simulation.cs#70〕
         double pw = peasant.Size + worker.Size;
-        var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, Satisfaction = 1.0, IsSoldier = true, Ages = Pop.SoldierAges(),
+        var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, IsSoldier = true, Ages = Pop.SoldierAges(),
             Literacy = pw > 1e-9 ? (peasant.Literacy * peasant.Size + worker.Literacy * worker.Size) / pw : 0.3 };
         double pwMen = Military.RecruitMen(peasant) + Military.RecruitMen(worker);   // pwMen〔履歴 Simulation.cs#71〕
         double draft = PolicyDefaults.MilitarySpendingTarget * coef.MaxSoldierFraction.Value * pwMen;
@@ -1231,7 +1231,7 @@ public sealed class Simulation
 
     // 階級（代表スケール 1単位＝1000人）。貯蓄＝サイズ×階級別の一人当たり富。識字・自給は設定から。
     private static Pop MkPop(int id, string name, bool urban, double size, double lit, double wealthPer, bool closed = false, bool modern = false, double subs = 0)
-        => new() { ClassId = id, ClassName = name, IsUrban = urban, Size = size, Savings = new MoneyStock(size * wealthPer), Satisfaction = 1.0, Literacy = lit, Closed = closed, IsModernElite = modern, SubsistenceBasis = subs };
+        => new() { ClassId = id, ClassName = name, IsUrban = urban, Size = size, Savings = new MoneyStock(size * wealthPer), Literacy = lit, Closed = closed, IsModernElite = modern, SubsistenceBasis = subs };
 
 
     /// <summary>
@@ -1312,7 +1312,7 @@ public sealed class Simulation
             same.AnnexBaggage += inP;   // 案Y（観測専用）：併合の持ち込み人口＝本土の自然増ではない（新しい州のときと同じ記帳）
             return same;
         }
-        var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, Satisfaction = 1.0, IsSoldier = true, Ages = Pop.SoldierAges(), Literacy = peasant.Literacy };   // Size0の器（辺境と同じ作法）＝軍事費が平時均衡で徴募
+        var soldier = new Pop { ClassId = 5, ClassName = "兵士", IsUrban = false, IsSoldier = true, Ages = Pop.SoldierAges(), Literacy = peasant.Literacy };   // Size0の器（辺境と同じ作法）＝軍事費が平時均衡で徴募
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant, soldier };
         // 渡さないと MonthSettle が [eduIdx+1] を公立学校と誤認する（実体は医療）＝型の統合が起こす静かな破損の型。〔履歴 Simulation.cs#142〕
         int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 6, bureaucratIdx: 7, doctorIdx: 8, coef: coef, clergyIdx: 5);
@@ -2499,8 +2499,8 @@ public sealed class Simulation
             break;
         }
         double manufPrice = home.Markets.Length > 1 ? home.Markets[1].Price : 0.0;
-        double farmerSat = farmerIdx >= 0 && farmerIdx < home.Pops.Count ? home.Pops[farmerIdx].Satisfaction : 1.0;
-        double workerSat = workerIdx >= 0 && workerIdx < home.Pops.Count ? home.Pops[workerIdx].Satisfaction : 1.0;
+        double farmerSat = farmerIdx >= 0 && farmerIdx < home.Pops.Count ? home.Pops[farmerIdx].NeedFill : 1.0;
+        double workerSat = workerIdx >= 0 && workerIdx < home.Pops.Count ? home.Pops[workerIdx].NeedFill : 1.0;
 
         double litSum = 0, conscSum = 0, milSum = 0, sizeSum = 0;
         foreach (var p in World.AllPops())
@@ -2551,7 +2551,7 @@ public sealed class Simulation
     private static int AddCriminalPop(List<Pop> pops, Coefficients coef, double literacy)
     {
         if (!(coef.CriminalClassEnabled > 0)) return -1;
-        pops.Add(new Pop { ClassId = PopClass.Criminal, ClassName = "犯罪者", IsUrban = false, Size = 0, Satisfaction = 1.0, Literacy = literacy });
+        pops.Add(new Pop { ClassId = PopClass.Criminal, ClassName = "犯罪者", IsUrban = false, Size = 0, Literacy = literacy });
         return pops.Count - 1;
     }
 

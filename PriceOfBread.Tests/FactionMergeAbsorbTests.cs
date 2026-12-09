@@ -28,7 +28,7 @@ public class FactionMergeAbsorbTests
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
-                p.Militancy = 0.5; p.Consciousness = 0; p.Literacy = 0.9; p.Satisfaction = 0.5; p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
+                p.Militancy = 0.5; p.Consciousness = 0; p.Literacy = 0.9; p.SetFill(0.5); p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
                 Array.Clear(p.IdeologyShares); p.IdeologyShares[Lib] = 1.0;
             }
         w.Factions.Clear(); w.PendingLog.Clear();

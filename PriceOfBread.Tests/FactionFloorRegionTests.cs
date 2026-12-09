@@ -30,7 +30,7 @@ public class FactionFloorRegionTests
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
-                p.Militancy = 0.5; p.Consciousness = 0; p.Literacy = 0.9; p.Satisfaction = 0.5; p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
+                p.Militancy = 0.5; p.Consciousness = 0; p.Literacy = 0.9; p.SetFill(0.5); p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
                 Array.Clear(p.IdeologyShares); p.IdeologyShares[Lib] = 1.0;
             }
         w.Factions.Clear();
@@ -154,7 +154,7 @@ public class FactionFloorRegionTests
         foreach (var r in w.Regions)
             foreach (var p in r.Pops)
             {
-                p.Militancy = 0; p.Consciousness = 0; p.Literacy = 0; p.Satisfaction = 0.5; p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
+                p.Militancy = 0; p.Consciousness = 0; p.Literacy = 0; p.SetFill(0.5); p.LivingRef = 0.5; p.CoreEthnicShare = new Share(1);
                 Array.Clear(p.IdeologyShares); p.IdeologyShares[Lib] = 1.0;   // 全ての POP が同じ思想＝郷勇 0
             }
         foreach (var p in Mass(a)) { p.LivingRef = p.Satisfaction + 0.7; p.Militancy = mil; }

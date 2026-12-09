@@ -743,7 +743,7 @@ public class ConservationTests
         Region sR = src.Regions[0], dR = dst.Regions[0];
         Pop? Of(Region r, int cls) => r.Pops.Find(x => x.ClassId == cls && !x.IsSoldier);
         foreach (var r in new[] { sR, dR })
-            if (Of(r, PopClass.Researcher) is null) r.Pops.Add(new Pop { ClassId = PopClass.Researcher, ClassName = "研究者", IsUrban = true, Size = 20, Savings = new MoneyStock(0), Satisfaction = 1.0, IsModernElite = true });
+            if (Of(r, PopClass.Researcher) is null) r.Pops.Add(new Pop { ClassId = PopClass.Researcher, ClassName = "研究者", IsUrban = true, Size = 20, Savings = new MoneyStock(0), IsModernElite = true });
         Pop? se = Of(sR, PopClass.Engineer), sr = Of(sR, PopClass.Researcher), de = Of(dR, PopClass.Engineer), dr = Of(dR, PopClass.Researcher);
         Assert.True(se is { Size: > 0 } && sr is { Size: > 0 } && de is not null && dr is not null, "前提が崩れた：技師と研究者の POP が両方の州に居ない");
         double pool = se!.Size + sr!.Size, heads = 0.1 * pool, perHead = 7.0;

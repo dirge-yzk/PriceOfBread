@@ -22,7 +22,7 @@ public class DiscontentReaderTests
         var w = sim.World; var c = w.Coef;
         c.MilitancySpeed = FractionPerQuarter.FromQuarter(0); c.ConsciousnessSpeed = 0;
         foreach (var r in w.Regions)
-            foreach (var p in r.Pops) { p.Militancy = militancy; p.Consciousness = 0; p.Satisfaction = 0.5; p.LivingRef = 0.5 + drop; }
+            foreach (var p in r.Pops) { p.Militancy = militancy; p.Consciousness = 0; p.SetFill(0.5); p.LivingRef = 0.5 + drop; }
         return w;
     }
 
@@ -155,7 +155,7 @@ public class DiscontentReaderTests
             sim.StepQuarter();
             var w = sim.Nations[0].World;
             foreach (var r in w.Regions)
-                foreach (var p in r.Pops) { p.Consciousness = 0; p.Satisfaction = 0.5; p.LivingRef = 0.5 + drop; p.Militancy = 0.2; }
+                foreach (var p in r.Pops) { p.Consciousness = 0; p.SetFill(0.5); p.LivingRef = 0.5 + drop; p.Militancy = 0.2; }
             setup(w);
             Instruments.Quarter(sim, 1789UL, 0);
             Instruments.Close(sim);

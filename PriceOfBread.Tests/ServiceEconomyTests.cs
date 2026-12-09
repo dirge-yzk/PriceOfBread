@@ -20,10 +20,10 @@ public class ServiceEconomyTests
         markets[Catalog.EducationId].Price = 0.6;
 
         var edu = new Good { Id = Catalog.EducationId, Name = "教育", Tier = GoodTier.Service, BaseNeed = 0.06, RefPrice = 0.6, Elasticity = 0.8, WearRatePerMonth = 1.0, NonTradeable = true };
-        var teacher  = new Pop { ClassId = 7, ClassName = "教師", IsUrban = true, Size = 10, Savings = new MoneyStock(0), Satisfaction = 1.0, IsModernElite = true };
-        var worker   = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Savings = new MoneyStock(workerSavings), Satisfaction = 1.0 };
-        var engineer = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 100, Savings = new MoneyStock(10_000), Satisfaction = 1.0, IsModernElite = true };
-        var noble    = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 100, Savings = new MoneyStock(10_000), Satisfaction = 1.0, Closed = true };
+        var teacher  = new Pop { ClassId = 7, ClassName = "教師", IsUrban = true, Size = 10, Savings = new MoneyStock(0), IsModernElite = true };
+        var worker   = new Pop { ClassId = 2, ClassName = "労働者", IsUrban = true, Size = 100, Savings = new MoneyStock(workerSavings) };
+        var engineer = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 100, Savings = new MoneyStock(10_000), IsModernElite = true };
+        var noble    = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 100, Savings = new MoneyStock(10_000), Closed = true };
         // 教育の生産者（教師・投入なし＝紙の市場価格に依存しない純粋な供給制約）。
         var producer = new Producer { GoodId = Catalog.EducationId, Productivity = supplyPerTeacher, Output = supplyPerTeacher * 10, MarginalCost = 0.4, LaborPopIndex = 0, OwnerPopIndex = 0, RentShare = default };
 

@@ -6,7 +6,7 @@ public static partial class Instruments
     internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilVoiceMeanShare\tmilWarMeanShare\tmilNationMeanShare\tmilFamineMeanShare\t"
         + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartNewK\tdGtMShare\tclusterCountNew\tclusterAvgMilNewIndex\t"
         + "factionsCount\tfactionsMaxCohesionIndex\tfactionRevoltsCum\t"
-        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum";
+        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum	crimeVesselOldK	crimeVesselNewK";
 
     /// <summary>事前登録 R5 のリテラル（満足度がこれ以上かつ闘争度がこれを超える POP を〈水準が高いのに闘争度が高い〉と数える）。</summary>
     internal const double DcontHighSat = 0.6, DcontHighMil = 0.5;
@@ -22,6 +22,7 @@ public static partial class Instruments
         double partNew = 0, partMil = 0, dGtM = 0, partDen = 0;
         var newCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         var milCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
+        double crimeOld = 0, crimeNew = 0;   // (1746) 犯罪の母体を旧（規模×闘争度×(1−充足の比)）と新（規模×闘争度）の 2 通りで同じ盤面に数える（全ての POP・計器が自分で足す）
         int strikeRegions = 0; double strikeIntensitySum = 0;   // 追記3：World.TechProductivity の罷業の導出と同じ式（読むだけ・地域の人口加重の闘争度が門を超えた地域の数と超過分の和）
         foreach (var r in w.Regions)
         {
@@ -34,16 +35,17 @@ public static partial class Instruments
             foreach (var p in r.Pops)
             {
                 if (p.Size <= 1e-9) continue;
+                crimeOld += p.Size * p.Militancy * (1.0 - p.NeedFill); crimeNew += p.Size * p.Militancy;
                 double bgap = gap.Length > 0 ? gap[PolicyPreferences.BlocOf(p)] : 0;
                 double d = Politics.Discontent(w, c, p, coord, bgap);
                 if (Politics.IsMassPop(p))
                 {
                     double s = p.Size;
-                    mass += s; sat += s * p.Satisfaction; dis += s * d; mil += s * p.Militancy;
+                    mass += s; sat += s * p.NeedFill; dis += s * d; mil += s * p.Militancy;
                     mVoice += s * p.MilVoice; mWar += s * p.MilWar; mNation += s * p.MilNation; mFamine += s * p.MilFamine;
-                    chronic += s * (1.0 - p.Satisfaction);
-                    drop += s * (p.LivingRef < 0 ? 0.0 : p.LivingRef - p.Satisfaction);
-                    if (p.Satisfaction >= DcontHighSat && p.Militancy > DcontHighMil) hiHi += s;
+                    chronic += s * (1.0 - p.NeedFill);
+                    drop += s * (p.LivingRef < 0 ? 0.0 : p.LivingRef - p.NeedFill);
+                    if (p.NeedFill >= DcontHighSat && p.Militancy > DcontHighMil) hiHi += s;
                 }
                 // 参加の側（FactionSnapshot.Participation と同じ式を新と闘争度だけの 2 通りで）
                 double pNew = Math.Max(d, p.Militancy);
@@ -88,6 +90,6 @@ public static partial class Instruments
         sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mVoice / m), F(mWar / m), F(mNation / m), F(mFamine / m),
             F(chronic / m), F(drop / m), F(hiHi / m), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nNew), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum)));
+            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum), F(crimeOld), F(crimeNew)));
     }
 }

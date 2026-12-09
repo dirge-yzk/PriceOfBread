@@ -83,7 +83,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public int ElectionIntervalQuarters = 16;         // 議会選挙の間隔（四半期）
     public Share PartyDominanceThreshold = new(0.6);      // 一党支配と見なす議席シェアの閾値（これ超で多元性が崩れ始める）
     public double DominanceLegitimacyErosion = 0.05;  // 一党支配が正統性を削る強さ（支配＝多元的正統性の喪失→権威主義へ漂流）
-    public double DominanceInstabilitySatisfaction = 0.43;   // 大衆の満足度がこれ未満の時だけ一党支配が正統性を削る
     public double ConstMonarchyErosion = 0.02;       // 立憲君主制：議会の反王党派（自由+社会の議席）が王冠の正統性を削る＝議会優勢→共和へ（君主の形骸化）
     public double ParliamentLawWeight = 1.2;          // 法案可決/スライダー律速に効く議席の重み（議席×党選好を NetSupport/OpposingPower に加算）
     public Share LandReformRentCap = new(0.3);            // 土地改革：RGO地代（地主取り分）の上限（地代>0.3の国を再分配。小作0.5も自作0.3へ）

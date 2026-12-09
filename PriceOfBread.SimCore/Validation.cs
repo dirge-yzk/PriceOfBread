@@ -11,10 +11,7 @@ public sealed record NationMetrics(
     double MeanLiteracy,
     double Population,
     double Treasury,
-    int Colonies,
-    bool SpawnedDuringPlay = false,
-    int ActiveRegions = 0, int FoundingRegions = 0, double FoodFill = 0, double PopCount = 0,
-    double SatRecentMean = double.NaN, double SatRecentSwing = double.NaN);
+    int Colonies);   // (1746) 満足度・最小国の判定の材料（建国が途中・州の数・主食・人口・直近の窓）は判定ごと消した
 
 public sealed record SimMetrics(
     int Year,
@@ -32,36 +29,6 @@ public sealed record SimMetrics(
 {
     public double MeanMidFrac => Nations.Count > 0 ? Nations.Average(n => n.PriceMidFrac) : 0;
     public double WorstMidFrac => Nations.Count > 0 ? Nations.Min(n => n.PriceMidFrac) : 0;
-    public double MeanSat => Nations.Count > 0 ? Nations.Average(n => n.MeanSatisfaction) : 0;
-    // 満足度・最小国の判定の値＝直近 Validation.SatRecentQuarters 四半期の平均（SatRecentMean・SelfPlay が作る）。
-    //   平均が無い国（窓を作らない経路＝Runner の Metrics.Compute 直・試験）は最後の一点（MeanSatisfaction）。
-    public static double JudgedSat(NationMetrics n) => !(n.SatRecentMean >= 0) ? n.MeanSatisfaction : n.SatRecentMean;
-
-    // 判定の国＝建国が途中でない国のうち JudgedSat の最小（無ければ全ての国から）。WorstSat・WorstSatName・WorstSatDetail はこの 1 国を読む。
-    NationMetrics? WorstSatNation
-    {
-        get
-        {
-            NationMetrics? worst = null;
-            foreach (var n in Nations) if (!n.SpawnedDuringPlay && (worst is null || JudgedSat(n) < JudgedSat(worst))) worst = n;
-            if (worst is null) foreach (var n in Nations) if (worst is null || JudgedSat(n) < JudgedSat(worst)) worst = n;
-            return worst;
-        }
-    }
-
-    public double WorstSat => WorstSatNation is { } w ? JudgedSat(w) : 0;
-
-    public string WorstSatDetail
-    {
-        get
-        {
-            var worst = WorstSatNation;
-            return worst is null ? "" : $"・州{worst.ActiveRegions}/{worst.FoundingRegions}・主食{worst.FoodFill:F2}・人口{worst.PopCount:F0}"
-                + (double.IsNaN(worst.SatRecentMean) ? "" : $"・直近{Validation.SatRecentQuarters}四半期 平均{worst.SatRecentMean:F2} 振れ{worst.SatRecentSwing:F2} 最後{worst.MeanSatisfaction:F2}");
-        }
-    }
-
-    public string WorstSatName => WorstSatNation is { } w ? (w.SpawnedDuringPlay ? w.Name + "・分離独立" : w.Name) : "";
 }
 
 public static class Metrics
@@ -95,9 +62,7 @@ public static class Metrics
                 ng > 0 ? (double)ceil / ng : 0,
                 ng > 0 ? (double)mid / ng : 0,
                 w.UrbanShare, popS > 0 ? litS / popS : 0,
-                w.TotalPopulation, w.Treasury.Value, w.SelfPower?.Colonies ?? 0,
-                (w.SelfPower?.SpawnedDuringPlay ?? false) || Validation.IsWarMauledRump(w) || !(popS > 0),
-                w.Regions.Count, w.FoundingActiveProvinces, w.Region.FoodFill, popS));
+                w.TotalPopulation, w.Treasury.Value, w.SelfPower?.Colonies ?? 0));
         }
         int deadEnd = 0;
         var deadEndNames = new List<string>();
@@ -135,8 +100,6 @@ public sealed record Check(string Name, Verdict Verdict, string Value, string Ta
 
 public static class Validation
 {
-    public const int SatRecentQuarters = 8;
-
     public static List<Check> Evaluate(SimMetrics m)
     {
         var checks = new List<Check>();
@@ -152,10 +115,7 @@ public static class Validation
         Higher("価格中間帯・平均", m.MeanMidFrac, 0.40, 0.30);
         Higher("価格中間帯・最小国", m.WorstMidFrac, 0.25, 0.15);
         Fewer("下流の無い財", m.DeadEndGoods, 0, 2, m.DeadEndNames is { Count: > 0 } dn ? $"＝{string.Join("・", dn)}" : "");
-        Higher("満足度・平均", m.MeanSat, 0.24, 0.09);
-        checks.Add(new Check("満足度・最小国",
-            m.WorstSat >= 0.05 ? Verdict.Pass : m.WorstSat >= 0.02 ? Verdict.Warn : Verdict.Fail,
-            $"{m.WorstSat:F2}（{m.WorstSatName}{m.WorstSatDetail}）", "≥0.05合格 / ≥0.02注意"));
+        // (1746) 満足度・平均と満足度・最小国の合格線は消した（満足度の値を消した＝台帳 B018・旧の規則の番人）
         Higher("工業化の差別化", m.IndustrializationSpread, 0.50, 0.20);
         Truth("戦争が起きる", m.Wars >= 1, $"{m.Wars}件");
         Truth("交易が成立", m.TradeVolume > 0.01, m.TradeVolume.ToString("F2"));
@@ -168,13 +128,6 @@ public static class Validation
     public static int Count(IEnumerable<Check> checks, Verdict v)
     {
         int c = 0; foreach (var ch in checks) if (ch.Verdict == v) c++; return c;
-    }
-
-    internal static bool IsWarMauledRump(World w)
-    {
-        if (w.FoundingPopulation > 0 && w.TotalPopulation * 2 < w.FoundingPopulation) return true;
-        if (w.FoundingActiveProvinces <= 0) return false;
-        return w.Regions.Count * 2 < w.FoundingActiveProvinces;
     }
 
     public static string? LawOutOfRange(World w)

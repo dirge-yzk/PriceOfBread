@@ -75,7 +75,7 @@ public class PolicyPoliticsTests
         foreach (var r in w.Regions) foreach (var p in r.Pops) if (!p.Closed && !p.IsSoldier && p.Size > 1) { pick = p; break; }
         Assert.True(pick is not null, "非閉鎖のpopが1つも無い＝盤面の前提が崩れた");
         pick!.Consciousness = 0.5; pick.Literacy = 0.8;    // wEdu = min(0.5, 0.8) = 0.5（3層の教育層）
-        pick.Satisfaction = 0.5; pick.LivingRef = 0.6;     // 失望 = 0.6 − 0.5 = 0.1
+        pick.SetFill(0.5); pick.LivingRef = 0.6;     // 失望 = 0.6 − 0.5 = 0.1
         w.Suffrage = Suffrage.Universal;                   // 票の発言権を 1.0 に固定（女性比で欠けない段）＝reality だけが効く盤面
         return (sim, pick, PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, w.Coef));
     }
@@ -88,11 +88,11 @@ public class PolicyPoliticsTests
         double before = Politics.Discontent(w, c, p, coord, 0);
         double refBefore = p.LivingRef;
 
-        p.Satisfaction -= 0.2;                                        // 盤面を悪くする
+        p.SetFill(p.NeedFill - 0.2);                                        // 盤面を悪くする
         double worse = Politics.Discontent(w, c, p, coord, 0);
         Assert.True(worse > before, $"生活水準が落ちたのに不満度が増えない（{before} → {worse}）");
 
-        p.Satisfaction += 0.2;                                        // 盤面を元に戻す
+        p.SetFill(p.NeedFill + 0.2);                                        // 盤面を元に戻す
         Assert.Equal(before, Politics.Discontent(w, c, p, coord, 0));  // ★厳密一致＝記憶が無い
         Assert.Equal(refBefore, p.LivingRef);                          // ★純関数＝盤面を1つも書かない（参照点の初期化はループ側の仕事）
     }
@@ -103,11 +103,11 @@ public class PolicyPoliticsTests
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
 
-        p.Satisfaction = 0.95; p.LivingRef = 0.5;                      // 生活水準が参照点を上回る＝失望が負（体制への支持）
+        p.SetFill(0.95); p.LivingRef = 0.5;                      // 生活水準が参照点を上回る＝失望が負（体制への支持）
         Assert.True(Politics.LivingWant(p) < 0, "前提が崩れた：失望が負になっていない（LivingRefWeight を確認）");
         Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));     // 下側＝0（負のまま下流のガードへ流さない）
 
-        p.Satisfaction = 0.0; p.LivingRef = 1.0; c.WantWeight = 2.0;   // 失望が満額で重みが1超＝素の和は1を超える
+        p.SetFill(0.0); p.LivingRef = 1.0; c.WantWeight = 2.0;   // 失望が満額で重みが1超＝素の和は1を超える
         Assert.True(c.WantWeight * Politics.LivingWant(p) > 1.0, "前提が崩れた：素の和が1を超えていない");
         Assert.Equal(1.0, Politics.Discontent(w, c, p, coord, 0));     // 上側＝1
     }
@@ -173,7 +173,7 @@ public class PolicyPoliticsTests
         {
             bool isMass = !p.Closed && !p.IsModernElite && !p.IsSoldier;
             double v = isMass ? massBase + 0.1 * (i++ % 3) : others;
-            p.Satisfaction = v; p.Militancy = v;
+            p.SetFill(v); p.Militancy = v;
             if (p.Closed) closed += p.Size; else if (p.IsModernElite) elite += p.Size; else if (p.IsSoldier) soldier += p.Size; else mass += p.Size;
         }
         Assert.True(closed > 0 && elite > 0 && soldier > 0 && mass > 0,
@@ -193,7 +193,7 @@ public class PolicyPoliticsTests
         foreach (var p in w.AllPops()) { s += p.Satisfaction * p.Size; n += p.Size; }
         Assert.True(System.Math.Abs(s / n - sat) > 1e-3, $"前提が崩れた：全POPの平均 {s / n:F6} と大衆の平均 {sat:F6} が区別できない");
         // 閉鎖階級・近代エリート・兵士の満足度をどう動かしても1ビットも動かない
-        foreach (var p in w.AllPops()) if (p.Closed || p.IsModernElite || p.IsSoldier) p.Satisfaction = 0.0;
+        foreach (var p in w.AllPops()) if (p.Closed || p.IsModernElite || p.IsSoldier) p.SetFill(0.0);
         Assert.Equal(sat, NationalScore.MeanSatisfaction(w));
         // 読み手＝ハーネスの満足度（Validation）も同じ実装を通る（旧＝全POPの手書きの複製）
         Assert.Equal(sat, Metrics.Compute(sim).Nations[0].MeanSatisfaction);
@@ -268,7 +268,7 @@ public class PolicyPoliticsTests
             {
                 if (p.Size <= 1e-9) continue;
                 p.Militancy = militancy; p.Consciousness = 0;
-                p.Satisfaction = 0.5; p.LivingRef = 0.5 + drop;   // 失望＝参照点−生活水準＝drop
+                p.SetFill(0.5); p.LivingRef = 0.5 + drop;   // 失望＝参照点−生活水準＝drop
                 pop += p.Size;
             }
         }
@@ -1412,7 +1412,7 @@ public class PolicyPoliticsTests
         Assert.True(worst >= 1.0 / (1.0 + 1.0 + 2.0 / 3.0 + 1.0) - 1e-12, $"式が示す下限 0.273 を割った（{worst}）");
         // 闘争度・不満度は1ビットも読まない（同じ原因を b と速度で2度効かせない＝P9）
         double before = PoliticalQuantities.PoliticalCapitalRate(w);
-        foreach (var p in w.AllPops()) { p.Militancy = 1.0; p.Satisfaction = 0.0; }
+        foreach (var p in w.AllPops()) { p.Militancy = 1.0; p.SetFill(0.0); }
         Assert.Equal(before, PoliticalQuantities.PoliticalCapitalRate(w), 12);
     }
 

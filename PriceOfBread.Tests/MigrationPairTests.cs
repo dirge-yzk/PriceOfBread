@@ -56,7 +56,7 @@ public class MigrationPairTests
         var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
         var r = sim.World.Region; var c = sim.World.Coef;
         r.CapitalEnabled = true; r.Industrialization = 1.0;
-        var crim = new Pop { ClassId = 14, ClassName = "犯罪者", IsUrban = false, Size = 0, Satisfaction = 1.0 };
+        var crim = new Pop { ClassId = 14, ClassName = "犯罪者", IsUrban = false, Size = 0 };
         r.Pops.Insert(0, crim);
         var (rural, urban) = Indep(r, true);
         Assert.NotNull(rural); Assert.NotNull(urban);

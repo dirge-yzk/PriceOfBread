@@ -37,7 +37,7 @@ public class CrimeTests
             w.Coef.RuleOrderByRegion = flag;
             w.Coercion = 0.4 * System.Math.Max(1.0, w.Coef.PoliticalReferencePop) * w.Coef.CrimeOrderPerPop;   // 切る前の被覆 0.4
             int i = 0;
-            foreach (var r in w.Regions) { double m = 0.05 + 0.3 * (i++ % 3); foreach (var p in r.Pops) { p.Militancy = m; p.Satisfaction = 0.2; } }
+            foreach (var r in w.Regions) { double m = 0.05 + 0.3 * (i++ % 3); foreach (var p in r.Pops) { p.Militancy = m; p.SetFill(0.2); } }
             return s;
         }
         var a = Make(0.0); var b = Make(1.0);

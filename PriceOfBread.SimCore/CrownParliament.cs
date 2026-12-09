@@ -36,7 +36,7 @@ public static class CrownParliament
         double lean = SoldierCrownLean(w);
         double milAff = c.ArmyMilitarismAffinity * PoliticalQuantities.OfficerAppointmentCrownward(w);
 
-        w.CoopPublicRegime = System.Math.Clamp((w.MeanSatisfactionPol - c.CoopPublicSatPivot) / (1.0 - c.CoopPublicSatPivot) - Politics.AvgMassMilitancy(w), -1, 1);
+        w.CoopPublicRegime = System.Math.Clamp(-Politics.AvgMassMilitancy(w), -1, 1);   // (1746) 満足の項を消した＝同じ式の大衆の闘争度と二重（台帳 B018）
 
         if (w.Seizure == SeizureForm.None)
         {

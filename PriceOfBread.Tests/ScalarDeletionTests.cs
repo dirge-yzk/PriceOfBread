@@ -41,7 +41,7 @@ public class ScalarDeletionTests
             "WarDefeatMilitancySpike", "SeizureMilitancyCost", "DepressionSocialism", "DepressionCommunism", "DepressionReaction", "DeleteRegimeChangeRelief"];
         foreach (var n in coefGone) Assert.Null(typeof(Coefficients).GetField(n));
         Assert.NotNull(typeof(Coefficients).GetField("ReformMilitancyRelief"));
-        Assert.NotNull(typeof(Coefficients).GetField("DominanceInstabilitySatisfaction"));   // 正統性の侵食とブルジョア独裁の引力の門は残る
+        Assert.Null(typeof(Coefficients).GetField("DominanceInstabilitySatisfaction"));   // (1746) 正統性の侵食とブルジョア独裁の引力の満足度の門も消した（満足度の値を消した・台帳 B018）
     }
 
     [Fact]
@@ -214,7 +214,7 @@ public class ScalarDeletionTests
             var w = new Simulation(NationConfig.France().ToScenario(7), new NullAgent()).World;
             // ★(387) 反証役 ae〔bv〕低の確かめ：この盤面では満足の項で天命の目標が 1 に張り付き（Clamp01）、汚職の項を戻しても値が動かなかった（突然変異 M6 が緑）。
             //   満足の重みを 0 にして目標を張り付かない所（中立 0.5 の近く）へ置く＝充足に依る項があれば値が動く。
-            w.Coef.DynMandateSatWeight = 0.0;
+            // (1746) 天命の満足の項は消した（満足度の値を消した）＝重みを 0 に置く行は要らない
             foreach (var r in w.Regions) r.AdminFill = fill;
             w.Explain = new ExplainLedger();
             Politics.Step(w, w.Coef);

@@ -15,7 +15,6 @@ public sealed partial class Coefficients
     public double MandateOverStockLegitPower = 2;   // Government.Spend は S へ足す量を残りの在庫 max(0, b−S) で止める＝在庫を使い切る（S は b で止まる）
 
     // === 王権議会（内部状態）===
-    public double CoopPublicSatPivot = 0.14;   // 協力度③世論↔体制（CoopPublicRegime）の満足項の中立点
     public double CoopClassAffinityWeight = 0.5;      // 協力度（議会↔王権）の階級親和項の重み：王権の基盤=旧支配層（史実精査§5判断②）と議席の構成の距離＝Σ議席×(保守+1/自由0/社会−1)（2026-09-26 回5-1 Q16＝旧は第一党の札1つ）・王冠の無い国は0
     public double CoopPolicyGapWeight = 1.0;          // Policy の目標
     public double CoopConflictMemoryWeight = 1.0;     // 協力度（議会↔王権）の紛争記憶項の重み：既存 MandateSpent ストック（反対を押し切った累積＝敵対の蓄積器・史実精査§4-b「新規状態を作らず参照」）をそのまま減算
@@ -60,8 +59,6 @@ public sealed partial class Coefficients
     public double OpiumLaborPenalty = 1.0;       // 依存が労働供給を蝕む＝成人労働×(1−これ×中毒度)（床0.5）
     public double OpiumBanTensionPerMonth = 2.5;     // 禁令中の輸出国との緊張蓄積/月（取締り・没収が敵意を積む＝林則徐→アヘン戦争。開戦閾値160へ数年で到達する規模）
     public double OpiumBanThreshold = 0.05;      // AIが禁令を出す全国平均中毒度の閾値（解除は×0.3のヒステリシス）
-    public double DynMandateSatWeight = 0.6;    // 満足重み×(未教育層加重の平均満足−中立点)÷(1−中立点)（第5段5-3＝天命の母数を未教育層へ再定義）
-    public double DynMandateSatPivot = 0.16;   // 天命の満足項の中立点（これ未満で天命を削る）
     public double DynMandateFoodWeight = 1.0;   // 食料重み×min(0, FoodFill−アンカー)
     public double DynMandateFoodAnchor = 0.8;   // 食料アンカー＝飢饉閾値基準（プローブ検証済み：1.0基準は慢性輸入国=英を常時罰し終盤BD化→0.8で解消。罰すべきは飢饉であって輸入依存ではない）
     public double DynMandateEmaRate = 0.08;     // EMA率/四半期（時定数≈3年）

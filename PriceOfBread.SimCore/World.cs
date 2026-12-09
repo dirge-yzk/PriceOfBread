@@ -693,7 +693,6 @@ public sealed class World
     public double CrimeRate { get; internal set; }             // 月次の窃盗率（最悪地域・被害者の基数〔前の月の所得〕に掛ける率）。秩序の崩れ×困窮大衆で湧く（ガラス箱・警告用）
     public double ReformistPower { get; internal set; }
     public double RadicalPower { get; internal set; }
-    public double MeanSatisfactionPol { get; internal set; }   // 一党支配→独裁化（ブルジョア/プロレタリア）は満足度が低い危機国のみ（ワイマール型）＝満足した安定な立憲（英・米）を巻き込まない。〔履歴 World.cs#119〕
     /// <summary>
     /// 〔履歴 World.cs#120〕
     /// </summary>

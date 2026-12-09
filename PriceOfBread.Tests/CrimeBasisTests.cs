@@ -20,14 +20,14 @@ public class CrimeBasisTests
         var w = sim.World;
         w.Coef.CrimeOrderPerPop = 1e12;   // 秩序≒0（警察が回らない州）＝犯罪率が上限に近い
         var r = w.Regions.First(x => x.Pops.Count >= 5);
-        foreach (var p in r.Pops) { p.Satisfaction = 1.0; p.Militancy = 0.0; p.SetSavings(0); p.LastEarnedPerMonth = new MoneyPerMonth(0); }
+        foreach (var p in r.Pops) { p.SetFill(1.0); p.Militancy = 0.0; p.SetSavings(0); p.LastEarnedPerMonth = new MoneyPerMonth(0); }
         var big = r.Pops[0]; var zero = r.Pops[1]; var small = r.Pops[2]; var huge = r.Pops[3]; var thief = r.Pops[4];
         big.SetSavings(1.0e6); big.LastEarnedPerMonth = new MoneyPerMonth(1000.0);       // 所得が小さく貯蓄が大きい
         huge.SetSavings(1.0e9); huge.LastEarnedPerMonth = new MoneyPerMonth(1000.0);     // 同じ所得で貯蓄が1000倍
         zero.SetSavings(0.0); zero.LastEarnedPerMonth = new MoneyPerMonth(500.0);        // 貯蓄0で所得あり
         small.SetSavings(2.0); small.LastEarnedPerMonth = new MoneyPerMonth(1.0e6);      // 貯蓄が所得×率より小さい
         thief.SetSavings(0.0); thief.LastEarnedPerMonth = new MoneyPerMonth(0.0);
-        thief.Militancy = 1.0; thief.Satisfaction = 0.0; thief.Size = 100.0 * Math.Max(1.0, r.SumPopulation());   // 母体が州の人口の大半＝闘争の項が1に張り付く
+        thief.Militancy = 1.0; thief.SetFill(0.0); thief.Size = 100.0 * Math.Max(1.0, r.SumPopulation());   // 母体が州の人口の大半＝闘争の項が1に張り付く
         return new Arena(w, r, big, zero, small, huge, thief, r.Pops.ToList());
     }
 
