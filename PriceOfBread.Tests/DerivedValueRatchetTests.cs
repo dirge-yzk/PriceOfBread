@@ -70,7 +70,6 @@ public class DerivedValueRatchetTests
     [InlineData("Legitimacy", false, 12, 10, 47)]       // 正統性（ドットなし 1 を含む）
     [InlineData("WarExhaustion", false, 4, 7, 31)]     // 厭戦（段 1・2 で作り直し予定＝rd の材料）(1385) c147wb 出力 34→31＝厭戦の 3 つの読み〔保持力の戦時の乗数・闘争度の項・天命の項〕の焼き込み。(1685) c203cl 書き手 3→4＝崩壊の講和の負け手に満額の崩壊 1.0 を置く代入（右辺はリテラル＝入力 0・事前登録 m1685 [1]-5 の予言）
     [InlineData("Consciousness", false, 2, 1, 14)]     // 政治意識（力学 1＋運搬 1）
-    [InlineData("Satisfaction", false, 1, 2, 12)]      // 満足度（EconomyStep の 1 行）
     [InlineData("DynasticMandate", false, 2, 1, 4)]    // 天命（World.DynasticMandate・Politics の 2 行）
     [InlineData("DiscontentOf", true, 0, 0, 2)]        // 不満度（関数 FactionSnapshot.DiscontentOf・書き手の欄なし・呼び出し 2）
     public void 導いた値の書き手と入力と出力は表を超えない(string spec, bool isFunction, int writers, int inputs, int outputs)
@@ -88,8 +87,7 @@ public class DerivedValueRatchetTests
     [InlineData("Legitimacy", "8:cfebefd1c6d4")]
     [InlineData("WarExhaustion", "2:14f29848e9c2")]
     [InlineData("Consciousness", "1:4528fbd19204")]
-    [InlineData("Satisfaction", "0:e3b0c44298fc")]
-    [InlineData("DynasticMandate", "1:c9254de8b673")]
+    [InlineData("DynasticMandate", "1:ab831a24e001")]   // (1746) 天命の目標の局所変数 dynPerf から満足の項を消した（旧 1:c9254de8b673）
     public void 局所変数を通る入力は文の指紋で守る(string spec, string fingerprint)
     {
         var texts = ValueScan.EngineFiles(SimCoreDir()).Select(File.ReadAllText).ToList();
@@ -148,7 +146,7 @@ public class DerivedValueRatchetTests
     {
         var texts = ValueScan.EngineFiles(SimCoreDir()).Select(File.ReadAllText).ToList();
         Assert.True(texts.Count >= 50, $"エンジンの .cs が少ない（{texts.Count}）");
-        foreach (var m in new[] { "Militancy", "Legitimacy", "WarExhaustion", "Consciousness", "Satisfaction", "DynasticMandate" })
+        foreach (var m in new[] { "Militancy", "Legitimacy", "WarExhaustion", "Consciousness", "DynasticMandate" })   // (1746) 満足度は書き手の無い読み口になった
         {
             Assert.True(texts.Sum(t => ValueScan.CountAllWriters(t, m)) >= 1, m + " の書き手が 0＝走査が空");
             Assert.True(texts.Sum(t => ValueScan.CountReads(t, m)) >= 1, m + " の出力が 0＝走査が空");
