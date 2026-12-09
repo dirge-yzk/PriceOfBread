@@ -1,0 +1,4 @@
+mutation mu5_polity rc=1
+  エラー メッセージ:
+  失敗 PriceOfBread.Tests.PolityTests.幕府は教育改革で近代政体へ転換する
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

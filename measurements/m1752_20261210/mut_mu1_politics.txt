@@ -1,0 +1,5 @@
+mutation mu1_politics rc=1
+  エラー メッセージ:
+  失敗 PriceOfBread.Tests.ExternalPressureRemovalTests.T1_改革派の力は規模と意識と闘争度とhopeだけで決まる
+  失敗 PriceOfBread.Tests.ExternalPressureRemovalTests.T3_計器centerの改革の量はエンジンの改革派の力と同じ
+失敗!   -失敗:     2、合格:     6、スキップ:     0、合計:     8、期間: 8 s - PriceOfBread.Tests.dll (net10.0)

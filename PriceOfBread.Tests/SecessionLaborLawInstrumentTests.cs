@@ -248,7 +248,7 @@ public class SecessionLaborLawInstrumentTests
         try
         {
             var (h, rows) = Table(System.IO.Path.Combine(dir, "scalars_s1789.tsv"));
-            Assert.Equal(21 + 4 + 2 + 3, h.Length);   // 既存の 21 列（(1742) で born・effCorruption の 2 列を消した＝23 列から）は動かさず末尾に 4 列（法の 4 本）＋ (604) の 2 列（tariffTargetIndex・tradeToGdpRatio）＋ (613) の 3 列（externalPressure・freightRevolution・womenRightsCode。(1081) 巨大建造物の 3 列 megaStarted* は機構とともに消した）
+            Assert.Equal(21 + 4 + 2 + 2, h.Length);   // 既存の 21 列（(1742) で born・effCorruption の 2 列を消した＝23 列から）は動かさず末尾に 4 列（法の 4 本）＋ (604) の 2 列（tariffTargetIndex・tradeToGdpRatio）＋ (613) の 3 列（externalPressure・freightRevolution・womenRightsCode。(1081) 巨大建造物の 3 列 megaStarted* は機構とともに消した）
             Assert.Equal(["socialSecurityLawCode", "antitrustLawCode", "progressiveTaxShare", "nationalizedMaskCode"], h.Skip(21).Take(4).ToArray());
             var last = rows.Where(r => Col(h, r, "quarter") == 5).ToDictionary(r => r[Array.IndexOf(h, "nation")]);
             foreach (var n in sim.Nations)

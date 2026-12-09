@@ -1,0 +1,15 @@
+files base=10 arm=10 common_same=9 common_diff=1 col_dropped_files=10 only_base=0 only_arm=0
+diff_tables 1 scalars_s
+予言の検算（全行一致）: 不一致
+ep_pos	base=0	arm=0
+sc_rows	base=146875	arm=146875
+polity_changes	base=871	arm=871
+nat_share_sum	base=14058.2	arm=0
+nat_rows	base=146875	arm=0
+mrefout_sum	base=1.37379e+09	arm=0
+center_rows	base=407142	arm=0
+wars	base=884	arm=0
+civil	base=21	arm=0
+months	base=16374	arm=0
+deadK	base=18730.4	arm=0
+seeds	base=10	arm=10

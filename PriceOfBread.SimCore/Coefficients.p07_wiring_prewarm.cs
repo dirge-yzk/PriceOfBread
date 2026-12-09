@@ -24,7 +24,7 @@ public sealed partial class Coefficients
     public double HealthcareRealGate = 0.5;   // 0=第3項なし
     public double CrimePushWeight = 6.0;   // 犯罪率への押しの重み（犯罪率の上限は CrimeBase 0.01×(1＋CrimeUrbanWeight 0.6)＝0.016 しかない）
     public double DisasterAgeMortalityExcess = 0.4;   // 災害死（疫病・飢えの超過死亡）の年齢の重み＝0〜9 と 60以上の1人あたりの死に (1＋これ)（2026-09-30 段4e 後半＝年齢の層・Pop.DisasterWeights＝POP の間と POP の中の1本）
-    public double ExternalPressureInlandFactor = 0.5; // 接7：内陸国（活動州に港なし）の外圧係数＝黒船は海から来る（陸伝いの外圧は弱い）
+    // (1743) 内陸の外圧の係数は消した（外圧ごと・行の数を保つ注）
     public double ChilledMeatProductivity = 1.4;  // 冷蔵レシピの生産性倍率（塩漬け比）
     public double ChilledMeatColdInput = 0.15;    // 加工肉1単位あたりの冷蔵庫の投入量（設備の摩耗＝機械と同じ扱い）
     public double KeroseneOilInput = 0.5;         // 灯油1単位あたりの原油

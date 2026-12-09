@@ -302,7 +302,7 @@ public static class Politics
             conscSum += p.Consciousness * p.Size;
             sizeSum += p.Size;
         }
-        reformist *= 1 + c.ReformPressureBoost * w.ExternalPressure;
+        // (1743) 外圧の追い風の倍は消した（行の数を保つ注）
         double hope = 1.0 / Math.Max(1.0, w.RecentRegimeChanges);
         reformist *= hope;
         radical *= hope;

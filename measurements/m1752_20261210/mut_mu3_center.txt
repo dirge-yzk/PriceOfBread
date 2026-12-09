@@ -1,0 +1,4 @@
+mutation mu3_center rc=1
+  エラー メッセージ:
+  失敗 PriceOfBread.Tests.ExternalPressureRemovalTests.T3_計器centerの改革の量はエンジンの改革派の力と同じ
+失敗!   -失敗:     1、合格:     7、スキップ:     0、合計:     8、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

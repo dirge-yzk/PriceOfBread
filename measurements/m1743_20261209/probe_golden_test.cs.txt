@@ -1,0 +1,25 @@
+using System.Reflection;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// 使い捨ての探り（コミットしない）：外圧を読まない木で、値の番人のリテラルを取り直す（予言の値）。
+public class ProbeXpTmp3
+{
+    [Fact]
+    public void 探り_値の番人の新しいリテラル()
+    {
+        var t = typeof(PoliticsStepFusionTests);
+        var board = t.GetMethod("Board", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var snap = t.GetMethod("Snapshot", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var w = (World)board.Invoke(null, null)!;
+        Politics.Step(w, w.Coef); Politics.Step(w, w.Coef);
+        var r = ((long, long, int))snap.Invoke(null, [w])!;
+        var w2 = (World)board.Invoke(null, null)!;
+        w2.Coef.ClergyMediationPerCapita = 0.5;
+        Politics.Step(w2, w2.Coef); Politics.Step(w2, w2.Coef);
+        System.IO.File.WriteAllText("D:/PoB_work/c221xp_work/probe_golden.txt",
+            $"GoldenCount {r.Item3}\nGoldenXor {r.Item1}\nGoldenSum {r.Item2}\nGoldenLegitimacyBits {System.BitConverter.DoubleToInt64Bits(w2.Legitimacy)}\nGoldenMandateBits {System.BitConverter.DoubleToInt64Bits(w2.DynasticMandate)}\n");
+    }
+}

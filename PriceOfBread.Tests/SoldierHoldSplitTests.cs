@@ -146,7 +146,7 @@ public class SoldierHoldSplitTests
         World Measured(double soldierSize, out double conscSum, out double sizeSum)
         {
             var w = Board(Trad, Trad);
-            w.ExternalPressure = 0; w.RecentRegimeChanges = 0;
+            w.RecentRegimeChanges = 0;
             w.Coef.RiotMilitancyThreshold = 0.9;   // 窮乏の項は出さない
             foreach (var p in w.AllPops()) if (p.IsSoldier) { p.Size = soldierSize; p.Consciousness = 0.5; p.Militancy = 0.4; }
             (_, conscSum, sizeSum) = Politics.MeasureMobilization(w, w.Coef);

@@ -370,7 +370,7 @@ public sealed class MultiNationSim
             PoliticsEnabled = true, InitialPolity = polity ?? pw.Polity, FiscalEnabled = true,
             TaxRate = pw.TaxRate.Value, InitialPollTax = pw.PollTax, InitialLandTax = pw.LandTax,   // ⚠建国は1783年の税の段（NationConfig.PollTaxStage／LandTaxStage）を読まない＝親の率のまま（法の継承 World.CopyLawsFrom と同じ値）
             InitialTreasury = T, BaseCoercion = pw.BaseCoercion, EducationLaw = pw.EducationLaw,
-            EducationSpending = pw.EducationSpending, ExternalPressure = pw.ExternalPressure,
+            EducationSpending = pw.EducationSpending,
             InitialInterestRate = pw.InterestRate, InitialTariff = pw.Tariff,
             InitialSuffrage = pw.Suffrage, InitialCensorship = pw.Censorship,
             InitialCornLaws = pw.CornLaws, InitialSerfEmancipation = pw.SerfEmancipation,
@@ -703,15 +703,15 @@ public sealed class MultiNationSim
             double frontier = 0;                                       // 世界の技術水準＝各国の最高水準（後発の優位・§5.1）
             foreach (var n in Nations) frontier = Math.Max(frontier, n.World.TechLevel);
             foreach (var n in Nations) n.World.WorldTechLevel = frontier;
-            // 書き込みは残す（NationConfig の死んだ定数 0.3 を残さない）。〔履歴 MultiNationSim.cs#85〕
-            foreach (var n in Nations)
-            {
-                var w = n.World;
-                bool coastal = false;
-                foreach (var r in w.Regions) if (r.IsPort) { coastal = true; break; }
-                double gap = 0.0;   // 旧の ExternalPressureGapScale は読み手が無くなったので削除〔履歴 MultiNationSim.cs#86〕
-                w.ExternalPressure = gap * (coastal ? 1.0 : _coef.ExternalPressureInlandFactor);
-            }
+            // (1743) 外圧を毎四半期 0 にする輪（港の有無の走査を含む）は欄ごと消した（作者 12-09）。〔履歴 MultiNationSim.cs#85〕
+            //
+            //
+            //
+            //
+            //
+            // 〔履歴 MultiNationSim.cs#86〕
+            //
+            // 〔(1743) ここまで行の数を保つ注〕
             // indFrontier〔履歴 MultiNationSim.cs#87〕
             // 〔(1652) 使わなくなった工業化度の前線の計算は消した（行の数を保つ注）〕
             //

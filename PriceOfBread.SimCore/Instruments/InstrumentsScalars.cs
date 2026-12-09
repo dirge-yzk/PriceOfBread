@@ -8,7 +8,7 @@ public static partial class Instruments
         + "adminEfficiency\tcrown\tchildLaborLegal\tworkHoursValue\t"
         + "socialSecurityLawCode\tantitrustLawCode\tprogressiveTaxShare\tnationalizedMaskCode\t"
         + "tariffTargetIndex\ttradeToGdpRatio\t"
-        + "externalPressure\tfreightRevolution\twomenRightsCode";   // tfreightRevolution〔履歴 InstrumentsScalars.cs#2〕
+        + "freightRevolution\twomenRightsCode";   // tfreightRevolution〔履歴 InstrumentsScalars.cs#2〕
 
     // 清算の直近 1 回分の断面）。〔履歴 InstrumentsScalars.cs#3〕
     static double TradeToGdp(World w)
@@ -38,6 +38,6 @@ public static partial class Instruments
             F(w.AdminEfficiency), I((int)w.Crown), F(w.ChildLaborLegal), F(w.WorkHoursValue),
             I((int)w.SocialSecurityLaw), I((int)w.Antitrust), F(w.ProgressiveTax), I(w.NationalizedMask()),
             F(w.Policy.TariffTarget), F(TradeToGdp(w)),
-            F(w.ExternalPressure), F(1.0), I((int)w.WomenRights)));
+            F(1.0), I((int)w.WomenRights)));
     }
 }

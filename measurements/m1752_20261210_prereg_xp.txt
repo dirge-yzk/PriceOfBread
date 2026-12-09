@@ -1,0 +1,24 @@
+(1752) c224xp 事前登録（追記 3）＝保留の枝 c221xp を m1751（041905908）の木へ載せ直す
+注：載せ直しの 10 本は機械的な cherry-pick（実装は c221xp の d5e1fa21e〜a2cae1df7 と同じ）。この追記は、載せ直した木で何かを回す前に書く。
+
+[1] 載せ直した木と衝突の解き方
+- 枝 c224xp＝origin/main 041905908 の上へ c221xp の 10 本を順に cherry-pick。SimCore は衝突 0。
+- 衝突は試験と台帳だけ：NationalConsciousnessRemovedTests（T2SoldiersExpected）・PoliticsStepFusionTests（Golden 4 本）は
+  HEAD（(1750)(1746) の値）を仮に残し、載せ直した木で取り直す（★(764)・件数と値の写しだけ）。
+  SecessionLaborLawInstrumentTests:251 は 21+4+2+3 → 21+4+2+2（externalPressure の列 1 本を消す）。
+  機能の台帳 S14-H037 は HEAD の行（(1746)）・S14-38 は c221xp の行を残した。
+
+[2] 最初の確かめ
+- 載せ直した木で MultiNationTests〈マクロ層の健全性が回帰しない〉1 本だけを --filter で回す。
+  赤なら、物差しの問題でなく本物の効き＝保留のまま理由を書いて止める（物差しを替えて緑にしない）。
+  (1748) の後のこの Assert は消費の充足の崩壊の線 0.12。
+
+[3] 恒等の予言
+- 多国（助走を通る）の M・S11・素の 5 種は全行一致。違うのは scalars_s の列 externalPressure が消えることだけ。.cost は一致。NG は 126 のまま。
+- 計器のファイル（InstrumentsCenter・InstrumentsScalars）に触れる＝腕 Z は段 2。
+- 腕 Z の宣言：scalars_s の列の変わり（列の消える宣言）・--tests-delta は線の木と origin/main の --list-tests の差。
+- 助走を通らない多国の盤面（試験）は軌道が動く＝Golden の取り直しは件数と値の写しだけ（試験の機構の Assert は変えない）。
+
+[4] 門
+- 合流の腕 Z（段 2）で〈判定: 恒等〉。T1〜T4・DeletedXp1743 が緑。突然変異 μ1〜μ5 を名指しの --filter で赤。最後の木でフルスイート緑。
+[5] 入れない物：外圧の代わりの読み手・App/Display/Runner/EventRecord.cs。

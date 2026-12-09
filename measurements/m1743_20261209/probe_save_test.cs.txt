@@ -1,0 +1,29 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+// 使い捨ての探り（コミットしない）：多国の走りで開幕の外圧 0.3 が読まれるか＝0 に置いた写しとセーブのバイトを比べる。
+public class ProbeXpTmp
+{
+    private static byte[] RunWorld(bool zero)
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("日本")], 1789UL, _ => new UtilityAgent());
+        if (zero) foreach (var n in sim.Nations) n.World.ExternalPressure = 0.0;
+        else Assert.All(sim.Nations, n => Assert.Equal(0.3, n.World.ExternalPressure));
+        sim.StartWarmup();
+        for (int q = 0; q < 8; q++) sim.StepQuarter();
+        using var ms = new System.IO.MemoryStream();
+        SaveGame.Save(sim, ms);
+        return ms.ToArray();
+    }
+
+    [Fact]
+    public void 探り_開幕の外圧を0にしてもセーブのバイトが同じ()
+    {
+        var a = RunWorld(false); var b = RunWorld(true);
+        System.IO.File.WriteAllText("D:/PoB_work/c221xp_work/probe_save.txt", $"len {a.Length} {b.Length} equal {a.AsSpan().SequenceEqual(b)}\n");
+        Assert.True(a.AsSpan().SequenceEqual(b));
+    }
+}

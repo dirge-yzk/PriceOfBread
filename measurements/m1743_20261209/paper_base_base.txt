@@ -1,0 +1,14 @@
+files base=40 arm=40 common_same=40 common_diff=0 col_dropped_files=0 only_base=0 only_arm=0
+予言の検算（全行一致）: 全行一致
+ep_pos	base=0	arm=0
+sc_rows	base=146875	arm=146875
+polity_changes	base=871	arm=871
+nat_share_sum	base=14058.2	arm=14058.2
+nat_rows	base=146875	arm=146875
+mrefout_sum	base=1.37379e+09	arm=1.37379e+09
+center_rows	base=407142	arm=407142
+wars	base=884	arm=884
+civil	base=21	arm=21
+months	base=16374	arm=16374
+deadK	base=18730.4	arm=18730.4
+seeds	base=10	arm=10
