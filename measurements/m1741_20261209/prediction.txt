@@ -1,0 +1,41 @@
+(1741) 合流（波220）の予言（merge と腕の前に書く・書き手 Opus 5.5・2026-12-09）
+基点 origin/main ba3d5e2cd（基線 m1738・合わせた木 48f260409）。線：恒等 c220ab (1739) 6e71b4625・挙動 c220tp (1740) 46b3f92ec。
+merge の順：予言 → ab（＝腕 Z の木）→ tp（＝⓪・M・S11・素の 5 種の木）。
+git merge-tree で 2 本の衝突は docs/機能の台帳.md だけ（両方が錨の行番号を取り直した）＝合流は tp の側を取り、合わせた木で c166za/reanchor166.py を回し直して ledger_check の門 1 で引けない錨 0 を確かめる（tp の 0113e3d19 の本文のとおり）。
+  RetiredNameRosterTests.cs は 2 本とも触るが自動で合わさる（ab は DeletedAb1739 の行と DeletedDk1719 の \b の直し・tp は Fm1702 の後に 2 行と許可の 3 行）。合わせた木で 0x08 の字が 0 個であることを確かめる。
+消す名（★(773)）：ab が消す ReligiousUnity・CulturalGoodId・culturalGoodId を tp の差分の足した行で grep＝0 件。
+  tp が消す TreatyPortWinnerDistanceKm・TreatyPortLapseRatio・TreatyPortReparationMult・TreatyPortFadeSpeed・TreatyPortLapse・TreatyPortTariffScale・TreatyPortOpened・TreatyPortShare・CpTpMult・TpMultW・treatyPortLike・TportTable・tport_s・treatyPortInForceFlag を ab の差分の足した行で grep＝0 件。
+段 ⑥：App は ab の 1 行だけ（GameViewModel.Diplomacy.cs:106 の宗教統一の文字列）・Display・Runner は 0 行・EventRecord.cs は tp の 3 行（列挙 1 行と文 2 行→1 行）。
+  画面の枝 ui-rebuild（ローカルの枝 ee251ea16・origin には無い）：GameViewModel.Diplomacy.cs:106 に同じ行（nn.ReligiousUnity を読む）・EventRecord.cs:100・:147・:148 に TreatyPortOpened・TreatyPortShare の行・News.cs:89・:247 に UnequalTreatyInForce＝ui-rebuild を合わせる時に衝突かビルドの赤になる（その木には触れない・記録だけ）。
+
+[止める線の段]（採否に使う）
+- 腕 Z（段 1＝ab は計器の列を足さず消さない・PRUNE は既定 1・木＝予言＋ab・tp を入れる前・⓪ と同時に起こす）：
+  渡す宣言：--tests-delta 1（ab の事前登録 [4]・ab のフルスイート 3799−3798）・--saveleak --ng。--added-tables・--removed-tables・--grown-ok・--cost-allow なし。tp は腕 Z に載らない（腕 Z に渡す宣言なし）。
+  予言：素の 5 種・計器つき 10 種が m1738 と全行バイト一致（名乗り行を除く）・.cost の件数と推定（200.6・200.2 秒）が一致・段 1 の計器の表がバイト一致（既知の揺れを除く）・NG のタグの行以外が一致・savetest と leakhunt は緑・Category!=FullLength 3799。
+  理由：ab が消すのは読み手の無い getter（ReligiousUnity）・欄（CulturalGoodId＝読み込みで写すだけ）・常に偽の比べ 1 行（Ideology）・world.json の鍵 37 行。浮動小数の順序の変化とキャッシュ化は 0（反証役 v が読んだ）。
+  不一致なら M と S11 を捨て、ab を外した木（＝tp だけ）で M を起こし直す（合流の腕の順 ②）。
+- ⓪（合わせた木のフルスイート・SKIPINS=1・腕 Z と同時）：省く条件に当たらない（tp の緑の木 f67d250dc に ab の SimCore と Tests が足される）＝回す。
+  Category!=FullLength 3802（3798＋ab 1＋tp 3）＝--list-tests と一致・赤 0・FullLength 7/7・savetest・leakhunt 緑。
+  理由：2 本の SimCore のファイルは重ならない（ab：World.cs・Model.cs・NationConfig.cs・Simulation.cs・Ideology.cs・world.json／tp：Diplomacy.cs・Politics.cs・PoliticalQuantities.cs・SelfPlay.cs・InternationalMarket.cs・係数 2 本・EventRecord.cs・計器）・
+  Tests で重なるのは RetiredNameRosterTests.cs と GoodIdGuardTests.cs（ab は前提の行を外す・tp は T6 の書き方の直し＝GoodIdGuard の番人の規則は同じ）＝赤 0〈推〉。
+- M（計器つき 10 種・D:）と S11（種 11〜20・E:・名簿は measurements/m1740_20261209/s11_tables.txt＝m1717 の名簿から tport_s を除いた物〔差は tport_s の 1 行だけと diff で確かめた〕）：
+  ⓪ が緑になってから同時に起こす（腕 Z が段 1 なので 3 本同時を許す）。
+  破綻 0・非有限 0・1e10 倍 0・保存則の違反 0（⓪ の savetest と leakhunt）・推定の計算量 ≦248.5 秒
+  （予言：tp §6 の割り当て ＋1 秒まで・ab 0 秒・世界が動くので ±5 秒〈推〉＝M 200.2±5・S11 198.6±5・素 200.6±5 秒）。
+- 機構の試験の赤 0（tp の ForeignShareTreatyTests T1〜T6・RuleSharesFormTests・DominanceSpeedSplitTests・CpeaceColumnsTests・AiFirstWaveTests・ab の RetiredNameRosterTests の DeletedAb1739 と world.json の鍵の見張り）。
+- 保留にするのは上の段だけ（作者のセッションの段 ④・作者 2026-12-03「それでよい」）。1 四半期 100 倍・空洞化・史実の桁の外れは記録の先頭に書いて採る。
+  空洞化 1/10 未満は件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表に書く（種 1〜10＝D:/PoB_work/keep_1738/base_ins・種 11〜20＝E:/PoB_work/keep_1738/a11）。
+- 反証役の〈高〉：0（ab の v・tp の v・v2・pv）＝晴れない高で外す線は無い。
+
+[記録の段]（採否に使わない）
+- 成績表は M・S11・素の 5 種とも m1738 と違う〈推〉（tp は講和の距離の門と賠償の倍を消し、近い圧勝でも港の持分を立てる＝戦争の筋が変わる）。
+  ただし S11（種 11〜20）は基線で持分のある国×四半期 0・戦争の行 61＝S11 は m1738 とほぼ同じ軌道か、講和の数件だけ変わる〈推〉。素の 5 種は種 1〜5 の講和が動けば変わる。
+- tp の予言（§5・read_tp.py・腕÷基準・種 1〜10）：[A] 講和・圧勝 ±30%・持分を得た講和は圧勝の 7〜9 割・farNewOverOld 0.55〜0.7・属国にした数は増える側・賠償の和 0.6〜1.0。
+  [B] 持分のある国×四半期 ×1.5〜5・平均の持分 0.15〜0.3。[D] 持分のある国の移民の法の開放の割合 1.0→0.9〜1.0。[E] 持分のある国の戦争熱は下がる側。[F] 腕の repFactors は 2 つ組（threeField 0・mult25 0）。[G] 戦争の行 ±30%。
+- tp の反証役の中（記録の先頭に出す・m1741/tpextra.py・M の生・同じ数え方の 1 本〔基線の生には列 winLoseKm・portShareGain が無い＝腕だけ〕）：
+  v の中：遠い属国化 farVassalN（crushing・winLoseKm>6000・vassalMade=1）〈推 0〜5〉・farNewOverOld を全体と vEntered=1 だけで並べる〈推：vEntered=1 だけの方が高い〉。
+  v2 の中：持分を得た講和を、敗者の本国格の港の持分（rule_s の portForeignShare）が講和の前後の四半期で増えたかで分ける〈推：増えない側が 1 件以上〉。
+  pv の中 1・中 2：read_tp.py の [H]（nearGainN・nearTariffScale・nearFever・lastGe025・bothVassalGain）。
+- 戦争の 4 つの数（warcount）・gtread・ally_runs・formcount・rebirth・natcount・invreason（M だけ）・discread（2 の㊳ の記録）は記録だけ。
+- 1 四半期 100 倍：基準 0・0。名目 GDP 0 の続き 0〜数件〈推〉。英の国債の不履行：基準 M 0/10・S11 0/10。NG は記録（基準 ng1738 109 件）。
+- テストの数：3798→3802（ab +1・tp +3）・FullLength 7。
