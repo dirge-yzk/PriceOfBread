@@ -1,0 +1,31 @@
+(1748) c223ts 事前登録（恒等・試験だけ）：0 の 65（大衆の消費の充足の崩壊の線を戻す）と 0 の㊾（清算の番の標本の両端の和の Assert を戻す）
+基 origin/main 59597d658・枝 c223ts・worktree D:/PoB_work/wt_c223ts・作業 D:/PoB_work/c223ts_work・署名 Claude Sonnet 5.5
+(注) 下限の値を導く下見（今の木・61 カ国・80 四半期・種 1789）は、この事前登録のコミットの前に使い捨ての試験で 1 回回した。試験の変更はこのコミットの後に項ごとに入れる。
+
+[1] 恒等の線・予言 0
+  SimCore（Instruments を含む）・App・Display・Runner・EventRecord.cs の変化は 0 行。試験の 3 ファイルだけ。合流は IL の比べで腕 Z を省ける（上書き 3①）。
+  自前の ident は回さない。
+
+[2] 消す物と残す物（名簿の値の扱い）
+  消す＝RuleSharesFormTests.cs:240 の注の中の試験名 CorruptionCoreV2Tests（試験は消えている）。DormantIdentityTests.cs:389 の "CorruptionCoreV2" は名簿の文字列＝触れない。
+  名簿 §4′：持つファイルにある名簿の値はこの線に無い（読み手の追加も無い）。消す名は 0。
+  他の線との重なり：am は Instruments の新しいファイルと InstrumentColumnTests・WriterRatchetTests、se は EconomyStep ほかと該当試験。MultiNationTests.cs・ClearingThrottleScanTests.cs・RuleSharesFormTests.cs は ts だけ。重ならない。
+  se が同じ盤面の充足を動かしうる＝線 0.12 は今の値の半分で余裕を持たせた（合わせた木の ⓪ が裁く）。
+
+[3] 書き換える試験（本数の予言：足す 0・消す 0・書き換える 2 ＋ 注 1）
+  3-1 MultiNationTests.cs〈マクロ層の健全性が回帰しない〉(:193〜)：充足の比の国の平均（NationMetrics.MeanSatisfaction の国の平均・盤面は SharedWorld）が有限で 0.12 以上。
+      線の導き方＝今の木の値：平均 0.2424・国別の最小 0.0005・下から 1 割目 0.160・中央 0.242・最大 0.443（n=61）。旧の線 0.24 は旧の木で 0.24008＝種の幅に乗っていた。
+      0.12＝今の平均の半分未満（大衆の消費が広く崩れた形）。AI の判断（作者の指示ではない・〈確証なし〉）。
+  3-2 ClearingThrottleScanTests.cs〈番の標本の行はN倍で記帳され…両端の和が合う〉(:126〜)：Run に only（残す買い手の集合）を足し、番の標本の行だけを残した重み 1 の基準（idleN=1）を試験が自分で組み、
+      手の算術〈全ての州の潜在量の和＝基準の和×N（番でない行は足さない）〉を Near で確かめる。売り手の州へ足された分（基準の和−買い手の分）が正であることも確かめる＝買い手側だけの N 倍では合わない。旗 0 の盤面には戻さない。
+  3-3 RuleSharesFormTests.cs:240 の注の直し（コードは変えない）。
+  ソースを走査する番人（㉘）：変わる件数の予言 0（名の行・件数の表に触れない）。
+
+  突然変異（名指しの --filter・使い捨てに SimCore を 1 行書き換えて回し、元へ戻す）
+   μ1 EconomyStep.cs の p.NeedMet += met * needW; を * 0 にする → 3-1 が赤（国の平均 0.000）
+   μ2 BilateralMarket.cs の売り手側の potNew[snA] の重み potW を落とす → 3-2 が赤（両端の和）
+   μ3 BilateralMarket.cs の potW = idleN を 1.0 にする → 3-2 が赤（買い手別の N 倍の Assert が先に落ちる＝両端の和の Assert では落ちない・同じ試験の赤）
+  門：3 つとも赤・最後の木でフルスイートが緑。
+
+[4] 宣言（合流が腕 Z に渡す）：SimCore 0 行＝腕 Z は ts＋am の木の段 2。ts は宣言なし。
+[5] 合流の腕 Z が〈判定: 恒等〉（または IL の比べで SimCore の差 0）なら採る。
