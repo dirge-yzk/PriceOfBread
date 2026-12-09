@@ -1,0 +1,3 @@
+# head d9b637935 2026-12-10 04:12:16（pob_filter scan・隔離ビルド D:/PoB_work/m1751_art〔回した後に消した〕）
+成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 3 m 23 s - PriceOfBread.Tests.dll (net10.0)
+# 282 は (1747) の 282 と同じ・赤 0。頭の PriceOfBread.SimCore・PriceOfBread.Tests・PriceOfBread.Tests.Ui は ⓪ の木 3dddf2289 から 0 行＝後のフルスイートは回していない。
