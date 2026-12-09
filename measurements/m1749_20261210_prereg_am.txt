@@ -1,0 +1,42 @@
+(1749) 線 c223am（波223・恒等・計器だけ）事前登録 ＝ 最初のコミット
+署名：Claude Sonnet 5.5
+枝 c223am（59597d658 から）・worktree D:/PoB_work/wt_c223am・作業フォルダ D:/PoB_work/c223am_work
+
+[1] 恒等の線・予言 0
+- 狙い：〈軍が予算と指揮を握る門〉PowerAffinity.ArmyHoldsCommand の 2 つの条件（条件 A＝議会制の系統の実績 RegimeTrackRecord[1]＜0・条件 B＝文民の取り分＜1−文民の制度）と両方が立った国×四半期を数える表 armycmd_s を足す。
+  出どころ＝00一覧 2 の㊸（(1747) sa の反証役の中 2）〈先に門の 2 つの条件が両方立った国×四半期を数える列を足す恒等の線を置き、その後に案 (i)(ii) を決める〉・§0-2 ★(1747) ① の推奨（作者「全て推奨で」で推奨を採った）。
+- 本体の値の変化は 0。新しい表は 1 本（armycmd_s）＝宣言は --added-tables。既存の表の列は変えない。
+- 見つけた事実（grep・59597d658）：ArmyHoldsCommand の読み手は PowerAffinity.BudgetShares（:174）・CommandShares（:184）と App の GameViewModel.Politics.cs:234 だけ。BudgetShares・CommandShares の読み手は SimCore・Runner に無く、App の :230・:231 だけ＝門はシミュの経済には今は効かず、画面の表示にだけ出る。これを表の予言の外に記録する（本線の挙動の線ではない）。
+- 腕 Z は段 2（計器のファイルに触れるため・(1747) 教訓①）。合流がそのまま渡す宣言：--added-tables armycmd_s（旗の字は ident.sh のまま）。
+
+[2] 足す物と触る物
+- 新しい表 armycmd_s（国×四半期・全ての国）。書き手 PriceOfBread.SimCore/Instruments/InstrumentsArmyCmd.cs（新規）の ArmyCmdFold(sk, seed, w, q)。
+  列：year・q・nation・polity・civ・civilian・regRec1・condA・condB・both・budgetArmy（BudgetShares の Army が 1 か）。
+- 値は PowerAffinity の関数から読む（式を写さない）：PowerAffinity.cs に読むだけの関数 ArmyHoldsCommandParts(World) を 1 つ出す（civ・civilian・A・B を返す）。
+  ArmyHoldsCommand は Parts の A かつ B を返す形へ置く（呼ぶ関数はどれも副作用なし＝Shares・CivilianInstitutions は World を読むだけ。返す真偽は旧の 3 つの早戻し〔civilian が非有限か負→偽・実績が負でない→偽・文民の取り分＜1−文民の制度〕と同じ＝紙の台本で 4 組と非有限の組を数える。浮動小数の計算は 1−civ と比べだけで順序の変化なし）。
+  both は ArmyHoldsCommand の戻りをそのまま書く（Parts の A∧B を別に作らない）。budgetArmy は BudgetShares(w).Army。
+- 書く時点：四半期の末の計器の折り（Instruments.cs の国ごとの Fold 群の中・CoupFold の並び）。エンジンの読み手は App の画面の更新（四半期の後）だけで、同じ盤面（CrownParliament.Step の後）。読み手が SimCore に無いので、〈読む時点と同じ〉＝画面が四半期の後に読む盤面と同じ。
+- Instruments.On の時だけ・Tg.Armycmd（armycmd_s を選ばなければ行の文字を組まない）＝普段の計算量 0・.cost の件数は変わらない。
+- 触る行：Instruments/InstrumentsTg.cs（欄 1 行・Wants 1 行）・Instruments/Instruments.cs（Sink の欄 1 行・折りの呼び 1 行・Dispose 1 行）・PowerAffinity.cs（:163〜:172 のみ）・InstrumentHookClosureTests.cs（束の名簿 InlineData 1 行＝持ち主の表に無いが、束の名簿の番人が要る・報告に名指す）。
+- 新しい試験ファイル PriceOfBread.Tests/ArmyCmdInstrumentTests.cs・scripts/instruments/c223am/read_am.py。
+- 消す物：無し。残す物：RegimeRecordSuccessTenureGate（案 (i)(ii) は入れない）。
+- 読み手の grep（ArmyHoldsCommand・BudgetShares・CommandShares・RegimeTrackRecord）：SimCore＝PowerAffinity.cs・CrownParliament.cs:105〜:111・Politics.cs:330〜331・InstrumentsDiscontent.cs・World.cs:665／App＝GameViewModel.Politics.cs:139・230〜236・Refresh.cs:316／Runner・Display・scripts・measurements の台本＝ArmyHoldsCommand の読みなし（read_sa.py は規則を数えるだけ）／POB_COEF の名前・SaveGame の名前＝新しい欄なし（Sink は保存されない・World に欄を足さない）。
+- 他の線との重なり：c223se と Instruments.cs・WriterRatchetTests.cs・InstrumentColumnTests.cs を共有（se は :2419 の別の行・私は Sink の欄・折りの呼び・Dispose の行だけ）。c223ts とは重ならない。
+
+[3] 足す試験と突然変異
+- ArmyCmdInstrumentTests（盤面を試験の中で置く・独立した手計算）：
+  T1＝RegimeTrackRecord[1] の符号と取り分（Legitimacy などで文民の制度を動かす）を置いた 4 組（A 偽B 偽・A 真B 偽・A 偽B 真・A 真B 真）で、表の condA・condB・both が試験が手で組んだ期待と一致し、both は ArmyHoldsCommand と一致。前提の対照として 4 組が全て現れることを Assert。
+  T2＝列の数＝見出しの数。T3＝armycmd_s を選ばないと行の文字を組まない（Tg.Armycmd）。
+- 突然変異（名指しの --filter・全て赤を確かめる）：μ1＝計器が condA を読まない（常に偽）→ T1 が赤。μ2＝both を condA∨condB にする → T1 が赤。μ3＝Tg.Armycmd の門を外す → T3 が赤。
+  門ごとの表（㉚）：μ1・μ2 は T1 で赤・μ3 は T3 で赤・InstrumentHookClosureTests の Armycmd の束は選んだ表と全表のバイト一致で緑。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表＝新しい読みなし。`new MoneyStock(` の件数＝62 のまま。route_anchors.tsv の鍵の行＝触れない（26 行）。WriterRatchetTests の宣言の表＝計算量の宣言は触らない（計器の表は宣言の対象外）。書き換える件数の予言（㉑）＝ソースを走査する番人の件数を書き換えない（0 件）。
+- 計器の番人（InstrumentColumnTests・WriterRatchetTests）：表の列の名簿の番人があれば同じ線で 1 行足す（無ければ触れない・結果は記録に書く）。
+
+[4] 合流の腕 Z（宣言は ident.sh の旗の字のまま）
+- 素の 5 種・計器つき 10 種が m1747 と名乗り行を除いて全行一致。計器の表の差は --added-tables armycmd_s だけ（既存の表の列は同じ）。段 2。
+- 自前の ident・フルスイートの合流前の腕は回さない（フルスイートは最後の木で 1 回）。
+
+[5] 採る条件＝合流の腕 Z が〈判定: 恒等〉。浮動小数の順序が変わる箇所＝無し（ArmyHoldsCommand の 3 つの早戻しを Parts へ置くだけ・比べの 1.0−civ は旧と同じ式）。
+
+名簿 §4′：持つファイルの名簿の値＝PowerAffinity.cs・Instruments の持ち分に抽象値の名簿の行は無い（触れない理由＝計器と読むだけの関数）。
+記録：作ったフォルダ D:/PoB_work/c223am_work・wt_c223am。
