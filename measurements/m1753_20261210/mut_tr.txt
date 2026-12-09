@@ -1,0 +1,9 @@
+変異	中身	赤になった試験	件数	ログ
+μ1	能力に値段で決まる (1＋0.3) を戻す	赤 PowerByRecipeTests.T1_蒸気機関を発見した州の工場の能力の倍は石炭と電力の値段で変わらない	失敗 1・合格 5	D:/PoB_work/c224tr_work/mutout\mut_μ1.log
+μ2	InputCostPerUnit の労働の投入に 0.6	赤 PowerByRecipeTests.T2_労働を買う工場の投入の量は名前どおり	失敗 1・合格 5	D:/PoB_work/c224tr_work/mutout\mut_μ2.log
+μ3	PowerShare を 0 に固定	赤 LaborWeightTests.T5_動力の割合は労働力の産出のうち蒸気機関と電動のレシピの割合_分母0とNaNは0・PowerByRecipeTests.T4_動力の割合は並存レシピの産出の割合で_労働の重みの機械の端に入る	失敗 2・合格 5	D:/PoB_work/c224tr_work/mutout\mut_μ3.log
+μ8	既定でないレシピを全て動力に数える	赤 LaborWeightTests.T5_動力の割合は労働力の産出のうち蒸気機関と電動のレシピの割合_分母0とNaNは0・PowerByRecipeTests.T4_動力の割合は並存レシピの産出の割合で_労働の重みの機械の端に入る	失敗 2・合格 5	D:/PoB_work/c224tr_work/mutout\mut_μ8.log
+μ4	SteamBoost を係数へ戻す	赤 DormantIdentityTests.係数は全て本体のどこかで読まれる・DormantIdentityTests.削除した休眠の係数は戻っていない・PowerByRecipeTests.T5_消した名は係数と欄に無い	失敗 3・合格 5	D:/PoB_work/c224tr_work/mutout\mut_μ4.log
+μ5	Region.GridCapacity を戻し 1 行で読む	赤 PowerByRecipeTests.T5_消した名は係数と欄に無い・RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり	失敗 2・合格 8	D:/PoB_work/c224tr_work/mutout\mut_μ5.log
+μ6	InputCostPerUnit で電力の投入を数えない	赤 PowerByRecipeTests.T2_労働を買う工場の投入の量は名前どおり・PowerByRecipeTests.T3_陽性の対照_電力が安いと電動のレシピが作りたい量を立て_高いと立てない	失敗 2・合格 4	D:/PoB_work/c224tr_work/mutout\mut_μ6.log
+μ7	工場の投入の決済で売り手の売上を落とす	赤 PowerByRecipeTests.T1_蒸気機関を発見した州の工場の能力の倍は石炭と電力の値段で変わらない・PowerByRecipeTests.T2_労働を買う工場の投入の量は名前どおり・PowerByRecipeTests.T3_陽性の対照_電力が安いと電動のレシピが作りたい量を立て_高いと立てない・PowerByRecipeTests.T6_2国で4四半期_保存量Dが動かず人口と値段が有限	失敗 4・合格 2	D:/PoB_work/c224tr_work/mutout\mut_μ7.log

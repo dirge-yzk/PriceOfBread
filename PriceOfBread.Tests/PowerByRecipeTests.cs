@@ -105,11 +105,11 @@ public class PowerByRecipeTests
         foreach (var s in r.Producers)
         {
             if (s.GoodId != Catalog.LaborId) continue;
-            s.Output = s.RecipeName switch { "蒸気機関" => 3.0, "電動" => 1.0, "" => 6.0, _ => 0.0 };
+            s.Output = s.RecipeName switch { "蒸気機関" => 3.0, "電動" => 1.0, "" => 6.0, "畜力" => 2.0, "水車" => 1.0, _ => 0.0 };
             if (s.RecipeName is not ("蒸気機関" or "電動")) other += s.Output;
         }
-        Assert.Equal(6.0, other);
-        Assert.Equal(0.4, EconomyStep.PowerShare(r), 12);
+        Assert.Equal(9.0, other);   // 既定 6＋畜力 2＋水車 1（動力に数えない）
+        Assert.Equal(4.0 / 13.0, EconomyStep.PowerShare(r), 12);   // (蒸気機関 3＋電動 1)÷全部 13＝手の算術・既定でないレシピを全て数える間違いなら 7÷13
         int wi = -1;
         foreach (var s in r.Producers) if (s.GoodId == Catalog.LaborId && s.RecipeName.Length == 0) { wi = s.LaborPopIndex; break; }
         Assert.True(wi >= 0, "盤面の前提：工員の POP");

@@ -94,19 +94,19 @@ public class LaborWeightTests
         // m＝州の労働力（LaborId）の産出のうち並存レシピ（蒸気機関・電動）の産出の割合。性質（0〜1・分母 0 と NaN は 0）は残す。
         var sim = Sim(ScenarioKind.France);
         var r = sim.World.Regions[0];
-        Producer? human = null, steam = null, elec = null;
+        Producer? human = null, steam = null, elec = null, ox = null, mill = null;
         foreach (var s in r.Producers)
         {
             if (s.GoodId != Catalog.LaborId) continue;
             s.Output = 0;
-            if (s.RecipeName == "蒸気機関") steam = s; else if (s.RecipeName == "電動") elec = s; else if (s.RecipeName.Length == 0) human = s;
+            if (s.RecipeName == "蒸気機関") steam = s; else if (s.RecipeName == "電動") elec = s; else if (s.RecipeName.Length == 0) human = s; else if (s.RecipeName == "畜力") ox = s; else if (s.RecipeName == "水車") mill = s;
         }
-        Assert.True(human is not null && steam is not null && elec is not null, "盤面の前提：人力・蒸気機関・電動のレシピがある");
-        human!.Output = 6; steam!.Output = 3; elec!.Output = 1;
-        Assert.Equal(0.4, EconomyStep.PowerShare(r), 12);
-        steam.Output = double.NaN;   // 産出が NaN の生産者は数えない＝1÷(6＋1)
-        Assert.Equal(1.0 / 7.0, EconomyStep.PowerShare(r), 12);
-        human.Output = 0; steam.Output = 0; elec.Output = 0;
+        Assert.True(human is not null && steam is not null && elec is not null && ox is not null && mill is not null, "盤面の前提：人力・蒸気機関・電動・畜力・水車のレシピがある");
+        human!.Output = 6; steam!.Output = 3; elec!.Output = 1; ox!.Output = 2; mill!.Output = 1;
+        Assert.Equal(4.0 / 13.0, EconomyStep.PowerShare(r), 12);   // (3＋1)÷(6＋3＋1＋2＋1)＝畜力と水車は分母にだけ入る
+        steam.Output = double.NaN;   // 産出が NaN の生産者は数えない＝1÷(6＋1＋2＋1)
+        Assert.Equal(1.0 / 10.0, EconomyStep.PowerShare(r), 12);
+        human.Output = 0; steam.Output = 0; elec.Output = 0; ox.Output = 0; mill.Output = 0;
         Assert.Equal(0.0, EconomyStep.PowerShare(r));
         elec.Output = -5;   // 負の産出も数えない
         Assert.Equal(0.0, EconomyStep.PowerShare(r));
