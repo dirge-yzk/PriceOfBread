@@ -101,10 +101,14 @@ public class ClearingThrottleScanTests
 
     /// <summary>最初の清算の後の、買い手の州ごとの潜在量（<c>LastTradePotential</c>）と全ての州の和。盤面は 0 から始まる＝買い手の行は全て種類 1（前の月の輸入が無い）。
     /// <paramref name="idleN"/>＝1 なら全ての行が毎四半期走査される＝重み 1 の基準（旧の旗 ClearingIdlePotentialReweight＝0 の盤面の代わり）。</summary>
-    private static PotRun Run(int quarter, int idleN, Func<int, double> throttle)
+    private static PotRun Run(int quarter, int idleN, Func<int, double> throttle, HashSet<int>? only = null)
     {
-        var (sim, _, _, buyers) = ClearingScopeTests.Board(3, c => { c.ClearingIdleSearchQuarters = idleN; });
+        var (sim, g, _, buyers) = ClearingScopeTests.Board(3, c => { c.ClearingIdleSearchQuarters = idleN; });
         ClearingScopeTests.SetCalendar(sim, 1800, quarter);
+        // only＝与えられた買い手の添字の行だけを残す（他の買い手の需要と目標在庫を 0 に置く＝行が何も足さない）。売り手は在庫 1e6・輸送の容量 1e9 で行どうしが競らない。
+        if (only is not null)
+            for (int i = 0; i < buyers.Count; i++)
+                if (!only.Contains(i)) { var mk = buyers[i].Markets[g]; mk.LastDemand = 0; mk.TargetStock = 0; }
         for (int i = 0; i < buyers.Count; i++) buyers[i].LastTradeThrottle = throttle(i);
         // 買い手以外の州（他の財の行を持つ）の律速率は 1 のまま＝起こされない
         sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
@@ -139,6 +143,14 @@ public class ClearingThrottleScanTests
         Assert.True(silent >= 1, "番でない行が無い＝全ての行が番だった（盤面の前提の破れ）");
         // 両端：番の標本の行が足す潜在量の和（売り手の州の分も）は重み N
         Assert.True(on.Sum > 1e-9 && one.Sum > 1e-9, "潜在量が記帳されていない（盤面の前提の破れ）");
+        // 手の算術：全ての州の和＝（番の標本の行が足す分）×N ＋（番でない行が足す分＝0）。番の標本の行だけを残した重み 1 の基準（idleN=1）の和を自分で組む。
+        //   行は買い手の州と売り手の州の両方へ足す＝売り手の州の分（基準の和−買い手の分）も N 倍でなければ両端の和は合わない。
+        var sample = Enumerable.Range(0, on.Pot.Length).Where(i => on.Pot[i] > 1e-9).ToHashSet();
+        var base1 = Run(q, 1, _ => 1.0, sample);
+        double sellerPart = base1.Sum - base1.Pot.Sum();
+        Assert.True(sellerPart > 1e-9, $"売り手の州へ足された潜在量が無い（盤面の前提の破れ・{sellerPart:R}）");
+        Assert.True(one.Sum > base1.Sum + 1e-9, "番でない行の分が基準に無い＝番の標本だけの基準になっていない（盤面の前提の破れ）");
+        Near(N * base1.Sum, on.Sum, "全ての州の潜在量の和＝番の標本の行の分の N 倍（買い手と売り手の両端）");
     }
 
     [Fact]

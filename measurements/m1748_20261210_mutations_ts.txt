@@ -1,0 +1,6 @@
+(1748) c223ts 突然変異の記録（使い捨て＝SimCore を 1 行書き換えて名指しの --filter で回し、git checkout で戻した。基は試験の 3 コミットの木）
+μ1 EconomyStep.cs p.NeedMet += met * needW * 0   → MultiNationTests マクロ層の健全性が回帰しない：赤「大衆の消費の充足が崩壊（国の平均 0.000）」
+μ2 BilateralMarket.cs 売り手側 potNew[snA] の * potW を落とす → ClearingThrottleScanTests 番の標本の行はN倍…：赤「全ての州の潜在量の和…期待 2700／実際 1687.5」（両端の和の Assert）
+μ3 BilateralMarket.cs potW = idleN → 1.0           → 同じ試験：赤「買い手 0＝番の標本の行は N 倍：期待 450／実際 112.5」（買い手別の Assert が先に落ちる＝新しい両端の和の Assert では落ちない）
+元の木（変更なし）：該当 3 クラス 25 本緑（ClearingThrottleScanTests 7・マクロ層の健全性 1・RuleSharesFormTests ほか）
+下見（今の木）：充足の国の平均 0.24242・最小 0.000486・下から 1 割目 0.1601・中央 0.2421・最大 0.4434（n=61）
