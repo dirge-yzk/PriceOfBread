@@ -237,7 +237,7 @@ public class RuleSharesFormTests
         var sim = new MultiNationSim([WorldData.ByName("イギリス")], seed: 7);
         var w = sim.Nations[0].World;
         sim.StartWarmup();
-        w.Censorship = CensorshipLaw.StatePressOnly; w.Bureaucracy = BureaucracyLaw.Spoils; w.ParliamentControl = 0;   // 旧の漏れが確実に立った盤面（CorruptionCoreV2Tests と同じ）
+        w.Censorship = CensorshipLaw.StatePressOnly; w.Bureaucracy = BureaucracyLaw.Spoils; w.ParliamentControl = 0;   // 旧の漏れが確実に立った盤面（消した旧の漏れの試験と同じ置き方）
         double rentBefore = 0;
         foreach (var r in w.Regions) foreach (var p in r.Pops) if (p.ClassId == PopClass.Bureaucrat && !p.IsSoldier) rentBefore += p.LandRentPerMonth.Value;
         sim.StepQuarter();

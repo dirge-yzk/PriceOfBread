@@ -190,8 +190,11 @@ public class MultiNationTests
         // 崩壊の線＝検証ハーネスの「工業化の差別化」の注意線（Validation.Evaluate の 0.20＝これ未満が不合格）。旧 0.5 は合格線＝1シード・4カ国・400四半期の
         //   1本の軌道の水準（2026-09-28 回8-1 の押しの割合化〔mil-04〕で戦争の決着が変わり 0.44＝帯の量）。消えた（0.20 未満）は引き続き検出する。
         Assert.True(m.IndustrializationSpread >= 0.20, $"工業化の差別化が消えた（{m.IndustrializationSpread:F2}）");
-        // (1746) 満足度の値を消した＝〈満足度・平均 0.24〉の合格線は旧の規則（ハーネスが満足度で合否を出す）の番人として記録へ移した（㉜ の改め）。
-        //   充足の比は作りの上で 0〜1（Clamp01）＝ここで守る性質は無い（値の記録は計器 dcont_s の satMeanShare・事前登録の追記 1 の低 1）。
+        // (1748) 大衆の消費の充足の崩壊の線を戻す（(1746) で満足度の合格線 0.24 を外した後の穴）：読み口は充足の比 NeedFill の国の平均（NationMetrics.MeanSatisfaction）。
+        //   線 0.12＝この盤面（61 カ国・80 四半期・種 1789）の今の値 0.2424 の半分（国別の最小 0.0005・下から 1 割目 0.160・中央 0.242・最大 0.443）。
+        //   旧の 0.24 は旧の木で 0.24008 と種の幅に乗っていた＝線を値の際に置かない。半分未満＝大衆の消費が広く崩れた形（0 へ寄れば確実に当たる）。
+        double meanFill = m.Nations.Average(n => n.MeanSatisfaction);
+        Assert.True(double.IsFinite(meanFill) && meanFill >= 0.12, $"大衆の消費の充足が崩壊（国の平均 {meanFill:F3}）");
         Assert.True(m.Wars >= 1, "戦争が起きていない");
         Assert.True(m.TradeVolume > 0.01, "交易が成立していない");
         Assert.True(m.WorldPricesMoved > 10, $"世界価格が動かない（{m.WorldPricesMoved}）");
