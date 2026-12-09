@@ -1,0 +1,14 @@
+# (1758) c225pw 突然変異の表 2（事前登録 追記 2 の後の木 b57614e26 と同じ SimCore・使い捨ての木 D:/PoB_work/c225pw_work/mut・台本 scripts/instruments/c225pw/mut_pw.py）
+# 生のログ：D:/PoB_work/c225pw_work/mutout_r2/（合流の判断まで残す）。全ての変異が赤・μ- は 6 本緑。
+# 予言との違い：μ1 は T6 でも赤（水車の自己費用が変わり乗数が動く＝予言は T4 だけ）・μ3 は T6 で緑（予言は赤＝T6 の値段 0.45 では同じ POP を割り当てに持つ労働力でない生産者の乗数が 0）。
+# どちらも門の数を変えない（μ3 は T1 で赤のまま）。
+変異	中身	赤になった試験	件数	ログ
+μ-	変異なし	赤 なし	失敗 0・合格 6	D:/PoB_work/c225pw_work/mutout_r2\mut_μ-.log
+μ0	旗の既定を 0（旧の道）	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい・LaborRecipeHeadsShareTests.T6_内側_乗数がばらつく盤面で配りは乗数と充足の和の逆数_手の算術	失敗 2・合格 4	D:/PoB_work/c225pw_work/mutout_r2\mut_μ0.log
+μ1	自己費用に生産性の比をもう一度掛ける（取り下げた形 (a)＝二重）	赤 LaborRecipeHeadsShareTests.T4_自己費用は播種の1回だけ生産性の比で割られる_手の算術・LaborRecipeHeadsShareTests.T6_内側_乗数がばらつく盤面で配りは乗数と充足の和の逆数_手の算術	失敗 2・合格 4	D:/PoB_work/c225pw_work/mutout_r2\mut_μ1.log
+μ2	max(1,·) を外す（和が 1 未満でも割る）	赤 LaborRecipeHeadsShareTests.T2_下端_並存レシピが赤字で採算の和が1以下なら頭数は旧のまま人数	失敗 1・合格 5	D:/PoB_work/c225pw_work/mutout_r2\mut_μ2.log
+μ3	採算の和に労働力でない生産者も足す	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい	失敗 1・合格 5	D:/PoB_work/c225pw_work/mutout_r2\mut_μ3.log
+μ4	頭数の配りを 1.0 に戻す	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい・LaborRecipeHeadsShareTests.T3_範囲_労働力でない生産者の能力は旗で変わらない・LaborRecipeHeadsShareTests.T6_内側_乗数がばらつく盤面で配りは乗数と充足の和の逆数_手の算術	失敗 3・合格 3	D:/PoB_work/c225pw_work/mutout_r2\mut_μ4.log
+μ5	配りを工場の割り当てにも掛ける	赤 LaborRecipeHeadsShareTests.T3_範囲_労働力でない生産者の能力は旗で変わらない	失敗 1・合格 5	D:/PoB_work/c225pw_work/mutout_r2\mut_μ5.log
+μ6	乗数の和でなく乗数が正の生産者の数で割る	赤 LaborRecipeHeadsShareTests.T6_内側_乗数がばらつく盤面で配りは乗数と充足の和の逆数_手の算術	失敗 1・合格 5	D:/PoB_work/c225pw_work/mutout_r2\mut_μ6.log
+μ7	投入の充足を外す（乗数だけの和）	赤 LaborRecipeHeadsShareTests.T6_内側_乗数がばらつく盤面で配りは乗数と充足の和の逆数_手の算術	失敗 1・合格 5	D:/PoB_work/c225pw_work/mutout_r2\mut_μ7.log
