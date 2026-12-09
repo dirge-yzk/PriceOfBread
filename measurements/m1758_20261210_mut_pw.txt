@@ -1,0 +1,20 @@
+# (1758) c225pw 突然変異の表（使い捨ての木 D:/PoB_work/c225pw_work/mut・名指しの --filter FullyQualifiedName~LaborRecipeHeadsShareTests・台本 scripts/instruments/c225pw/mut_pw.py）
+# 回 2（木 e8d56c30a）。回 1（木 b2ae8d465）は μ5 が緑＝T3 の盤面が席の道で工場の割り当ての式を通らなかった→T3 に FactorySlots 0 と対照を足して回 2。μ4 は予言（T1 だけ）より多く T3 も赤（旗で頭数が変わる対照が 0）。
+# 生のログ：D:/PoB_work/c225pw_work/mutout（回 2）・mutout_r1（回 1）
+変異	中身	赤になった試験	件数
+μ-	変異なし	赤 なし	失敗 0・合格 5
+μ0	旗の既定を 0（旧の道）	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい	失敗 1・合格 4
+μ1	自己費用に生産性の比をもう一度掛ける（取り下げた形 (a)＝二重）	赤 LaborRecipeHeadsShareTests.T4_自己費用は播種の1回だけ生産性の比で割られる_手の算術	失敗 1・合格 4
+μ2	max(1,·) を外す（和が 1 未満でも割る）	赤 LaborRecipeHeadsShareTests.T2_下端_並存レシピが赤字で採算の和が1以下なら頭数は旧のまま人数	失敗 1・合格 4
+μ3	採算の和に労働力でない生産者も足す	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい	失敗 1・合格 4
+μ4	頭数の配りを 1.0 に戻す	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい・LaborRecipeHeadsShareTests.T3_範囲_労働力でない生産者の能力は旗で変わらない	失敗 2・合格 3
+μ5	配りを工場の割り当てにも掛ける	赤 LaborRecipeHeadsShareTests.T3_範囲_労働力でない生産者の能力は旗で変わらない	失敗 1・合格 4
+# 回 1
+変異	中身	赤になった試験	件数
+μ-	変異なし	赤 なし	失敗 0・合格 5
+μ0	旗の既定を 0（旧の道）	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい	失敗 1・合格 4
+μ1	自己費用に生産性の比をもう一度掛ける（取り下げた形 (a)＝二重）	赤 LaborRecipeHeadsShareTests.T4_自己費用は播種の1回だけ生産性の比で割られる_手の算術	失敗 1・合格 4
+μ2	max(1,·) を外す（和が 1 未満でも割る）	赤 LaborRecipeHeadsShareTests.T2_下端_並存レシピが赤字で採算の和が1以下なら頭数は旧のまま人数	失敗 1・合格 4
+μ3	採算の和に労働力でない生産者も足す	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい	失敗 1・合格 4
+μ4	頭数の配りを 1.0 に戻す	赤 LaborRecipeHeadsShareTests.T1_陽性_全ての並存レシピが黒字の盤面で労働力の生産者の頭数の和は担い手の人数に等しい・LaborRecipeHeadsShareTests.T3_範囲_労働力でない生産者の能力は旗で変わらない	失敗 2・合格 3
+μ5	配りを工場の割り当てにも掛ける	赤 なし	失敗 0・合格 5
