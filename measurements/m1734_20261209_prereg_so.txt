@@ -194,3 +194,8 @@
          選ぶ種：1792（1790 の次に両方の旗で前提が立つ種）。直しを外すと赤：種 1790 の旗 1（このフルスイートの赤）。対照の件数の Assert（交戦の向き付きの組 4 以上）は既にある。
          記録（この線の物ではない・次の波へ写す）：探りの 16 種のうち、旗 0（今の main と同じ軌道）の種 1785・1791・1794 で、交戦中の組に緊張の上げ幅の残りが 0 でない組が 1 つずつ（機構の Assert が赤になる盤面）。旗 1 の前提が立つ種では 0。DiplomacyAI の穴かもしれない（推測）。
   (4) 3 つの直しは試験だけ（SimCore 0 行）＝直した後は赤だったクラスだけを回し直す（㉜ の改め・㊴）。
+追記 4（2026-12-09・試験だけの直しの後・後半の担当）
+  赤だった 3 クラス（WriterRatchetTests・NationalConsciousnessRemovedTests・Dq1612FastPathTests）だけを木 87ff3cc6f で回し直した：68 本 全て緑（trx D:/PoB_work/c218so_work/trx_red）。
+  Dq1612FastPathTests の開戦の盤面は POB_COEF=StapleTwoTierSpread=0 でも緑（旗 0 と 1 の両方）。
+  フルスイートの木 d496d7fec から 87ff3cc6f までの SimCore の差分は 0 行＝フルスイートは回し直さない（㉜ の改め）。緑の木＝87ff3cc6f（フルスイート d496d7fec＋赤だったクラスの回し直し）。
+  腕 Z に渡す宣言（ident.sh の旗の字のまま）：--grown-ok f2_s --tests-delta 7。.cost の項は足さない（--cost-allow なし）・表は足さない（--added-tables なし）。
