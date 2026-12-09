@@ -76,17 +76,20 @@ public class LaborRecipeHeadsShareTests
         // 同じ盤面（同じ種で 1 か月）から旗だけを替えて 1 か月＝労働力の生産者の外の能力は同じ値（工場の割り当ては前の月の重み）
         var s0 = Board(63); var s1 = Board(63);
         s0.World.Coef.LaborRecipeHeadsShare = 0; s1.World.Coef.LaborRecipeHeadsShare = 1;
+        s0.World.Coef.FactorySlots = 0; s1.World.Coef.FactorySlots = 0;   // 工場も頭数の割り当て（prodW÷laborTotalW）の道を通す＝担い手の POP を労働力と分け合う生産者が比べに入る（μ5）
         Month(s0, 100.0, 1e-4); Month(s1, 100.0, 1e-4);
         var p0 = s0.World.Region.Producers; var p1 = s1.World.Region.Producers;
         Assert.Equal(p0.Count, p1.Count);
-        int same = 0, laborDiffer = 0;
+        var workerPops = p0.Where(p => p.GoodId == Catalog.LaborId).Select(p => p.LaborPopIndex).ToHashSet();
+        int same = 0, laborDiffer = 0, sharedPop = 0;
         for (int i = 0; i < p0.Count; i++)
         {
             if (p0[i].GoodId == Catalog.LaborId) { if (p0[i].HeadsLastMonth != p1[i].HeadsLastMonth) laborDiffer++; continue; }
             Assert.True(p0[i].Capacity == p1[i].Capacity, $"{Catalog.Goods[p0[i].GoodId].Name}/{p0[i].RecipeName}：能力 旗0 {p0[i].Capacity}・旗1 {p1[i].Capacity}");
-            if (p0[i].Capacity > 0) same++;
+            if (p0[i].Capacity > 0) { same++; if (workerPops.Contains(p0[i].LaborPopIndex)) sharedPop++; }
         }
         Assert.True(same >= 20, $"対照：能力が正の労働力でない生産者が少ない {same}");
+        Assert.True(sharedPop >= 1, "対照：労働力の担い手の POP を割り当てに持つ労働力でない生産者が無い");
         Assert.True(laborDiffer >= 2, $"対照：旗で頭数が変わる労働力の生産者が少ない {laborDiffer}");
     }
 
