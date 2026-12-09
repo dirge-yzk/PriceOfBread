@@ -1,0 +1,5 @@
+mu1 ['失敗 PriceOfBread.Tests.CapvanInstrumentTests.T9_門の時点の予算が正の持ち主は止まった数に入らない [5 ms]', '失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 8 s - PriceOfBread.Tests.dll (net10.0)']
+mu2 ['失敗 PriceOfBread.Tests.CapvanInstrumentTests.T6_損は値段の差の項と売れ残りの項と残りに分かれ和が損と合う [2 ms]', '失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 14 s - PriceOfBread.Tests.dll (net10.0)']
+mu2b ['失敗 PriceOfBread.Tests.CapvanInstrumentTests.T6_損は値段の差の項と売れ残りの項と残りに分かれ和が損と合う [1 ms]', '失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 13 s - PriceOfBread.Tests.dll (net10.0)']
+mu3 ['失敗 PriceOfBread.Tests.CapvanInstrumentTests.T7_儲けの信号と平滑とハードルが手の算術と合う [2 ms]', '失敗 PriceOfBread.Tests.CapvanInstrumentTests.T8_月の振れは前の月との差の絶対値で平滑ありは小さい [< 1 ms]', '失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 13 s - PriceOfBread.Tests.dll (net10.0)']
+mu4 ['失敗 PriceOfBread.Tests.CapvanInstrumentTests.T7_儲けの信号と平滑とハードルが手の算術と合う [2 ms]', '失敗 PriceOfBread.Tests.CapvanInstrumentTests.T8_月の振れは前の月との差の絶対値で平滑ありは小さい [< 1 ms]', '失敗!   -失敗:     2、合格:     8、スキップ:     0、合計:    10、期間: 13 s - PriceOfBread.Tests.dll (net10.0)']
