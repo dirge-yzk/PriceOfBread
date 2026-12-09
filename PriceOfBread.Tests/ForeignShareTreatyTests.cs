@@ -188,7 +188,7 @@ public class ForeignShareTreatyTests
         Assert.True(System.Math.Abs(Money() - m0) <= 1e-9 * System.Math.Abs(m0), $"お金 {m0:G17}→{Money():G17}");
         Assert.True(System.Math.Abs(Pop() - p0) <= 1e-9 * p0, $"人口 {p0:G17}→{Pop():G17}");
         Assert.True(Granted(fr, uk).share > 0, "前提：持分が立った");
-        foreach (int m in new[] { 63, 66, 69, 72 }) sim.Diplomacy.ForeignShareFade(sim.Coef, m);
+        for (int m = 63; m <= 72; m += 3) sim.Diplomacy.ForeignShareFade(sim.Coef, m);   // 四半期の頭の月 4 回（数の配列で書かない＝GoodIdGuardTests）
         foreach (var w in ws)
         {
             foreach (var r in w.Regions)
