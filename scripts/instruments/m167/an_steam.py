@@ -1,4 +1,7 @@
-"""(167) 工場の蒸気動力の割合（SteamFill・an_gate の断面・種の中央値）を史実比較の桁の線で読む（読むだけ）。
+"""(167)(1753 で名乗り直し) an_gate の断面の列 steamFillShare を史実比較の桁の線で読む（読むだけ）。
+列の中身は (1750) se で付け替わった＝州の労働力の産出のうち蒸気機関と電動のレシピの産出の割合（PowerShare・分母に人力と畜力と水車が入る）。旧は〈工場の蒸気率〉。
+史実の表の量（下）は〈工場の動力のうち蒸気の割合〉＝分母が違う（シミュの分母は人力などを含むので、同じ州ならシミュ値は史実相当より小さく出る）。
+そろえ方：上側（シミュ÷史実 10 倍以上）は分母が大きい側で越えたので NG のまま。下側（0.1 倍以下）は分母の違いで説明できるので判定しない＝〈分母〉の記録の行へ下げる。
 史実＝工場（製造業）の動力のうち蒸気の割合【推・記憶の概数＝Kanefsky（英）・Atack（米）ほか】・床 0.05・比＝シミュ÷max(史実, 床)・両方が床の下は可。
 断面の年で10年の窓を代表させる（計器の出力が断面だけ）。python an_steam.py <an_gate の出力> [...]"""
 import sys, re
@@ -25,8 +28,8 @@ for path in sys.argv[1:]:
     for ln in sec.splitlines()[1:]:
         m = re.match(r'\s+(\S+): (.*)', ln)
         if m: sim[m.group(1)] = [float(x) for x in m.group(2).split()]
-    print(f'{lab}　工場の蒸気動力の割合（断面＝10年の窓の代表・種の中央）［史実【推】］比＝シミュ÷max(史実, 床 {FLOOR})')
-    ng = rec = 0; ngc = []
+    print(f'{lab}　労働力の産出のうち蒸気機関と電動の割合（断面＝10年の窓の代表・種の中央）［史実【推】＝工場の動力のうち蒸気］下側は分母が違うので〈分母〉の記録・比＝シミュ÷max(史実, 床 {FLOOR})')
+    ng = rec = den = 0; ngc = []
     for c, hist in H.items():
         if c not in sim: continue
         cells = []
@@ -34,9 +37,10 @@ for path in sys.argv[1:]:
             s = sim[c][YEARS.index(y)]
             if s < FLOOR and h < FLOOR: cells.append(f'{y} {s:.2f}［{h:.2f}］可'); continue
             r = s / max(h, FLOOR)
-            tag = 'NG' if (r >= 10 or r <= 0.1) else ('記録' if (r >= 3 or r <= 1/3) else '')
+            tag = 'NG' if r >= 10 else ('分母' if r <= 0.1 else ('記録' if (r >= 3 or r <= 1/3) else ''))   # 下側の 0.1 以下は分母の違いで判定しない
             if tag == 'NG': ng += 1; ngc.append(f'{c} {y}')
+            elif tag == '分母': den += 1
             elif tag == '記録': rec += 1
             cells.append(f'{y} {s:.2f}［{h:.2f}］{r:.3g}{tag}')
         print(f'  {c}: ' + '・'.join(cells))
-    print(f'  NG のセル（10国×7断面）＝{ng}・記録 {rec}・NG＝{"・".join(ngc)}\n')
+    print(f'  NG のセル（10国×7断面）＝{ng}・記録 {rec}・分母（下側・判定しない）{den}・NG＝{"・".join(ngc)}\n')
