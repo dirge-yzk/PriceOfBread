@@ -134,6 +134,32 @@ public class StapleTwoSidedTests
         }
     }
 
+    /// <summary>G2 の追いの盤面（腕の前の反証役の指摘 4）：同じ (R, B) の POP を 2〜3 組（t_i の同値）・最も安い財の在庫 0（長さ 0 の詰めの区間）・偶数の番は 2 番目の財の在庫も 0（決定論）。</summary>
+    static IEnumerable<Board> TieBoards(int count, int seed)
+    {
+        var rnd = new Random(seed);
+        for (int k = 0; k < count; k++)
+        {
+            int groups = 2 + rnd.Next(2);
+            var R = new List<double>(); var B = new List<double>();
+            double rt = 0;
+            for (int g = 0; g < groups; g++)
+            {
+                double r = 0.3 + 1.5 * rnd.NextDouble(), b = r * 1.2 * rnd.NextDouble();
+                int copies = 2 + rnd.Next(2);
+                for (int c = 0; c < copies; c++) { R.Add(r); B.Add(b); rt += r; }
+            }
+            R.Add(1); B.Add(10); rt += 1;   // 縛られない層
+            var bp = new double[5];
+            double px = 0.3 + 0.3 * rnd.NextDouble();
+            for (int j = 0; j < 5; j++) { bp[j] = px; px += 0.05 + 0.4 * rnd.NextDouble(); }
+            var s = new double[5];
+            double scale = (0.1 + 1.0 * rnd.NextDouble()) * rt;
+            for (int j = 1; j < 5; j++) s[j] = k % 2 == 0 && j == 1 ? 0 : scale * (0.2 + rnd.NextDouble()) / 3;
+            yield return new Board(R.ToArray(), B.ToArray(), bp, s, Mn5);
+        }
+    }
+
     /// <summary>G2（門・厳密な解）：POP の切れ目と在庫の切れ目を散らした 300 の盤面で、エンジンの配り F2Q が参照の二分の根 p で書いた min(R, B÷p) と相対 1e-12 で一致し、
     /// 縛られる POP（F2Q＜R）から読んだ p が p×Rc＝C(Rc) を相対 1e-12 で満たす。
     /// 対照：縛られる POP のある盤面・根が最も安い買い値 bp0 より下の盤面・届かない残り U＞0 の盤面・U＝0 の盤面・POP の切れ目と在庫の切れ目が共に 3 つ以上の盤面が、それぞれ 10 以上。
@@ -142,9 +168,11 @@ public class StapleTwoSidedTests
     public void G2_区間ごとの厳密な解は不動点を満たし参照の二分と一致する()
     {
         int bound = 0, below = 0, uPos = 0, uZero = 0, rich = 0, n = 0;
-        foreach (var bd in Boards(300, 1780))
+        int ties = 0;
+        foreach (var bd in Boards(300, 1780).Concat(TieBoards(12, 17801)))
         {
             n++;
+            if (n > 300) ties++;
             var o = Run(bd);
             double p = RefRoot(bd);
             double rcRef = Rc(bd, p), sTot = bd.S.Sum();
@@ -173,15 +201,15 @@ public class StapleTwoSidedTests
             }
             if (any) bound++;
         }
-        _out.WriteLine($"盤面 {n}・縛られる POP のある盤面 {bound}・根が bp0 より下 {below}・U＞0 {uPos}・U＝0 {uZero}・切れ目が共に 3 以上 {rich}");
-        Assert.True(bound >= 10 && below >= 10 && uPos >= 10 && uZero >= 10 && rich >= 10, $"対照：縛られる {bound}・bp0 より下 {below}・U＞0 {uPos}・U＝0 {uZero}・切れ目 {rich}");
+        _out.WriteLine($"盤面 {n}（同じ t の盤面 {ties}）・縛られる POP のある盤面 {bound}・根が bp0 より下 {below}・U＞0 {uPos}・U＝0 {uZero}・切れ目が共に 3 以上 {rich}");
+        Assert.True(bound >= 10 && below >= 10 && uPos >= 10 && uZero >= 10 && rich >= 10 && ties == 12, $"対照：縛られる {bound}・bp0 より下 {below}・U＞0 {uPos}・U＝0 {uZero}・切れ目 {rich}・同じ t {ties}");
     }
 
     /// <summary>G1（門・下の端）：在庫のある財（野菜・ジャガイモ・トウモロコシ）が最も安い財（パンと米・在庫 0）の倍より高く、在庫が少なく届かない残り U＞0 で、
-    /// bp0 で解いた払う単価 p̃0＝C÷Rc が bp0 を下回る盤面。縛られる POP（F2Q＜R）の払う計画 F2Q×払う単価 C(Rc)÷Rc（U の項を除く）が残りの予算 B に届く（1e-9）。
+    /// bp0 で解いた払う単価 p̃0＝C÷Rc が bp0 を下回る盤面。縛られる POP（F2Q＜R）の払う計画 F2Q×払う単価 C(Rc)÷Rc（U の項を除く）が残りの予算 B に等しい（1e-9・門は払う計画＝中間の量・月の払いの割合は G1m の記録）。
     /// 対照：試験の参照で p̃0＜bp0・bp0 で縛られる POP が 3 つ以上・U＞0。旧の形（bp0 で縛る＝払う計画 B×p̃0÷bp0）は予算を余す＝赤（μ1）。</summary>
     [Fact]
-    public void G1_届かない残りが大きく払う単価が最も安い財の値より低い州で縛られる層は予算を払う計画を持つ()
+    public void G1_届かない残りが大きく払う単価が最も安い財の値より低い州で縛られる層の払う計画は予算に等しい()
     {
         int n = 0;
         foreach (double f in new[] { 0.02, 0.05, 0.1 })
@@ -223,6 +251,8 @@ public class StapleTwoSidedTests
             Assert.True(double.IsFinite(o.Q[i]) && o.Q[i] == want, $"POP {i}：F2Q {o.Q[i]:R}（予算 {B[i]}・R {R[i]}）");
         }
         Assert.True(o.W.All(double.IsFinite) && Math.Abs(o.W.Sum() - 1) <= 1e-12, $"ΣF2W {o.W.Sum():R}");
+        var val = new double[R.Length]; var valOld = new double[R.Length];
+        double mnSum = bd.Mn.Sum();
         for (int j = 0; j < bd.Bp.Length; j++)
         {
             Want.Invoke(null, [o.Region, o.Coef, o.Sc, bd.Bp[j], j, bd.Bp.Length, null]);
@@ -230,8 +260,51 @@ public class StapleTwoSidedTests
             {
                 double d = o.Region.Pops[i].GoodDemand;
                 Assert.True(double.IsFinite(d) && d >= 0 && d <= Math.Max(B[i], 0) / bd.Bp[j] * (1 + 1e-12), $"財 {j} POP {i}：記した需要 {d:R}");
+                val[i] += d * bd.Bp[j];
+                // 記録の対照（試験の中で書く旧の形）：F2Q＝min(R, B÷bp0)・在庫 0 の F2W＝市場の必要の割合・欲しい量＝min(F2Q×F2W, R, B÷買い値)
+                double qOld = B[i] > 0 ? Math.Min(R[i], B[i] / bd.Bp[0]) : 0;
+                valOld[i] += (B[i] > 0 ? Math.Min(Math.Min(qOld * bd.Mn[j] / mnSum, R[i]), B[i] / bd.Bp[j]) : 0) * bd.Bp[j];
             }
         }
+        // 記録だけ（腕の前の反証役の指摘 1）：財をまたいだ記した需要の金額の和 Σ_j d_j×買い値÷予算（在庫 0 では払いが無く、財ごとの縛り StapleWant2 の afford は同じ予算で効く）
+        for (int i = 0; i < R.Length; i++)
+            if (B[i] > 0) _out.WriteLine($"記録 POP {i}：予算 {B[i]:G4}・R {R[i]:G4}・記した需要の金額の和÷予算 新 {val[i] / B[i]:G6}・旧の形 {valOld[i] / B[i]:G6}");
+    }
+
+    /// <summary>G1m（記録だけ・門にしない・腕の前の反証役の指摘 2）：G1 の向きの盤面（パンと米 在庫 0・値 0.45・野菜 0.9・ジャガイモ 1.0・トウモロコシ 1.1・2 回目の初めの在庫は較正の月の 2 回目の野菜 rcb の f 倍）を
+    /// StapleSpreadTests の 1 か月（B5 と同じ道・反射）で回し、不足が残る縛られる組の POP の〈主食に払った額÷置いた貯蓄〉を書く。旧のエンジンでも同じ試験を回して並べる。</summary>
+    [Fact]
+    public void G1m_記録_G1の向きの盤面を月の道で回した縛られる層の払った額の割合()
+    {
+        var T = typeof(StapleSpreadTests);
+        var month = T.GetMethod("Month", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var judged = T.GetMethod("Judged", BindingFlags.NonPublic | BindingFlags.Static)!;
+        double[] px = [0.45, 0.45, 0.9, 1.0, 1.1];
+        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
+        double[] big = [0, 0, 1e9, 1e9, 1e9];
+        int lines = 0;
+        foreach (double f in new[] { 0.02, 0.05, 0.1 })
+            foreach (double b in new[] { 0.15, 0.3 })
+            {
+                var (wa, ra) = ((World, Region))month.Invoke(null, [1.0, big, b, noDebt, null, null, true, px, 1e12, null, false])!;
+                var aa = Instruments.F2Of(wa)!;
+                double rcb = aa.Got2Good[2];
+                var st = new double[5];
+                for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f * rcb) / (1 - ra.Goods.First(x => x.Id == g).WearRatePerMonth); }
+                var (w, r) = ((World, Region))month.Invoke(null, [1.0, st, b, noDebt, null, null, true, px, 1e12, null, false])!;
+                for (int i = 0; i < r.Pops.Count; i++)
+                {
+                    var p = r.Pops[i];
+                    if (!(bool)judged.Invoke(null, [r, i])! || !(p.Size > 1e-6) || !(p.FoodNeed - p.FoodMet > 1e-9 * p.FoodNeed) || i == r.InvestorPopIndex) continue;
+                    double spent = 0;
+                    for (int k = 0; k < 5; k++) if (r.Markets[Staples[k]].PopBought is { } pb && i < pb.Length) spent += pb[i] * px[k];
+                    double sav = b * p.Size;
+                    Assert.True(double.IsFinite(spent), $"f {f} b {b} POP {i}：払った額 {spent}");
+                    lines++;
+                    _out.WriteLine($"記録 f {f:G3}・b {b:G3}・rcb {rcb:G6}：{p.ClassName} 不足 {p.FoodNeed - p.FoodMet:G6}・払った÷貯蓄 {spent / sav:G6}");
+                }
+            }
+        _out.WriteLine($"記録の行 {lines}");
     }
 
     /// <summary>G5（門・周の数）：G2 の盤面の全てで、StapleShare2 の 1 回が計算量の台帳 StapleLedgerPops に足す数が州の POP の数の 4 倍以内（二分の周を回さない）。</summary>
