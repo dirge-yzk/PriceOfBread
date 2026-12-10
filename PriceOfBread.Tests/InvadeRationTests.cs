@@ -195,4 +195,46 @@ public class InvadeRationTests
         Assert.Equal(0.0, D("rationBuy_" + Catalog.CannedFoodId));
         System.IO.Directory.Delete(dir, true);
     }
+
+    // (1775) c230im 遠征の月数 InvadeMonths の陸の枝と海の枝の番人（事前登録 measurements/m1775_20261210_prereg_im.txt の T7・T8）。
+    //   SetMonths は陸と海を同じ速さに置くので枝の入れ替えを見逃す＝ここは行軍 300・航行 3000 km/月と別に置き、期待の月数は Geo から試験の側で数える。
+    const double March = 300.0, Sail = 3000.0;
+
+    [Fact]
+    public void T7_陸続きの標的の遠征の月数は大圏の距離を行軍の速さで割る()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("フランス"), WorldData.ByName("プロイセン")], seed: 1789UL, coef: new Coefficients()) { DiplomacyFrozen = true };
+        sim.StepQuarter();
+        var w = sim.Nations[0].World; var me = w.SelfPower!;
+        var tw = sim.Nations[1].World;
+        var target = sim.Diplomacy.Powers.Find(p => ReferenceEquals(p.Nation, tw))!;
+        Assert.NotNull(target);
+        Assert.False(sim.Diplomacy.IsSeaCrossing(me, target), "前提が崩れた：仏普が海越えになっている");
+        Assert.Empty(target.ColonyList);
+        Assert.DoesNotContain(tw.Regions, r => r.Tier == RegionTier.Colonial);
+        w.Coef.InvadeMarchKmPerMonth = March; w.Coef.InvadeSailKmPerMonth = Sail;
+        double km = Geo.DistanceKm(w.Latitude, w.Longitude, tw.Latitude, tw.Longitude);
+        Assert.True(km > 100, $"前提が崩れた：距離 {km} km");
+        Assert.Equal(km / March, w.InvadeMonths(target), 9);
+        Assert.NotEqual(km / Sail, w.InvadeMonths(target), 6);
+    }
+
+    [Fact]
+    public void T8_海越えの標的の遠征の月数は海路の距離を航行の速さで割る()
+    {
+        var (sim, w, target) = Board();
+        var me = w.SelfPower!;
+        Assert.True(sim.Diplomacy.IsSeaCrossing(me, target), "前提が崩れた：海越えでない");
+        w.Coef.InvadeMarchKmPerMonth = March; w.Coef.InvadeSailKmPerMonth = Sail;
+        bool suez = sim.Diplomacy.ChokeOpenFor(Diplomacy.SuezId, me), panama = sim.Diplomacy.ChokeOpenFor(Diplomacy.PanamaId, me);
+        double sea = double.MaxValue, gc = double.MaxValue;
+        foreach (var col in target.ColonyList)
+        {
+            sea = System.Math.Min(sea, Geo.SeaDistanceKm(w.Latitude, w.Longitude, col.Latitude, col.Longitude, suez, panama));
+            gc = System.Math.Min(gc, Geo.DistanceKm(w.Latitude, w.Longitude, col.Latitude, col.Longitude));
+        }
+        Assert.True(sea > gc * 1.01, $"前提が崩れた：海路 {sea} と大圏 {gc} が近い");
+        Assert.Equal(sea / Sail, w.InvadeMonths(target), 9);
+        Assert.NotEqual(gc / March, w.InvadeMonths(target), 6);
+    }
 }

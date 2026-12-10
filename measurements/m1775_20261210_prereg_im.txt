@@ -1,0 +1,28 @@
+(1775) c230im 事前登録（実装の前・単独コミット）　恒等（試験だけ）　0 の 76　遠征の月数 InvadeMonths の陸の枝と海の枝の番人
+種類：試験だけ。SimCore・App・Display・Runner・EventRecord.cs は 0 行。
+
+[1] 恒等の線・予言 0
+- SimCore 0 行＝腕 Z は IL の門（上書き 3 ①）で済ませてよい。計器・表・保存の欄の差 0。
+- 既存の試験の書き換え 0 本と予言する（足すだけ）。--tests-delta は +2（T7・T8）。浮動小数の順序が変わる箇所 0（本体を触らない）。
+
+[2] 消す物と残す物
+- 消す物 0。残す物：InvadeRationTests.SetMonths（陸と海を同じ値に置く）はそのまま残す（T1〜T6 が使う）。
+- 読み手の grep（b348a3503）：InvadeMonths / InvadeMarchKmPerMonth / InvadeSailKmPerMonth は SimCore（World.cs:1762・Coefficients.p04_trade.cs:149-150）と Tests（InvadeRationTests.cs）だけ。Runner・App・Display・scripts・POB_COEF の台本に読み手なし。SaveGame の名前の表に載る係数でもない（係数は名前の反射）。
+- 名簿 抽象値の一掃_名簿.tsv の値：持つファイル InvadeRationTests.cs に 0 件。
+- 他の線との重なり：c230lc は InstrumentsLwk.cs・InstrumentsLw.cs・InstrumentsLaborCapTests.cs、c230ow は Discovery.cs ほか。InvadeRationTests.cs を触る線は im だけ＝重ならない。
+
+[3] 足す試験と突然変異
+- T7：陸続きの標的（フランスが攻め、標的は海を挟まず植民地も無いプロイセン）で InvadeMonths＝Geo.DistanceKm(自国, 標的の首都)÷行軍の速さ。
+- T8：海越えの標的（既存の Board の弱小国）で InvadeMonths＝min 植民地 Geo.SeaDistanceKm÷航行の速さ（運河の開閉は Diplomacy.ChokeOpenFor から読む）。
+- 速さは行軍 300・航行 3,000 km/月に置く。期待の月数は試験の側で Geo から数える（NearestColonyKm は写さない）。
+- 試験の頭で Assert：陸の標的は IsSeaCrossing が偽・海の標的は真・海の標的で大圏の距離と海路の距離が 1% 以上違う・行軍と航行の速さが違う。
+- 突然変異（本体の一時の書き換え・名指しの --filter・コミットしない）：
+  μ1 陸と海の枝を入れ替える → T7・T8 が赤
+  μ2 陸にも航行の速さを使う → T7 が赤
+  μ3 海でも大圏の距離を使う → T8 が赤
+- ソースを走査する番人（㉘）：本体を触らないので件数の書き換え 0 を予言（㉑）。WriterRatchet・route_anchors・MoneyStock の件数は変わらない。
+
+[4] 宣言（合流がそのまま腕 Z に渡す）
+- --tests-delta +2 のみ。--grown-ok・--added-tables・--cost-allow なし。素の 5 種・計器つき 10 種は m1773 と名乗り行を除いて全行一致（SimCore 0 行）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。
+[6] 盤面で陸の標的を置けない時は、本体に口を足さず報告に書く（恒等のまま）。
