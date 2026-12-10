@@ -56,7 +56,7 @@ public class DiscoveryParallelTests
                 if (w.DiscoveryPrice is { } dp) foreach (var v in dp) A(v); else digest.Add(-1);
                 foreach (var r in w.Regions)
                 {
-                    A(r.SumPopulation()); A(r.MineralDeposit);
+                    A(r.SumPopulation()); if (r.MineralDeposit is { } md) foreach (var d in md) A(d);   // (1778) 鉱物ごとの鉱脈
                     foreach (var p in r.Producers) { digest.Add(p.SiteFound ? 1 : 0); A(p.MarginalCost); A(p.Productivity); }
                 }
             }

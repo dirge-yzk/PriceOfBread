@@ -134,8 +134,8 @@ public static partial class Instruments
                     wAg, wLp, wLp > 0 ? wAg / wLp : double.NaN })
                     sb.Append('\t').Append(FR(v));
                 sb.Append('\t').Append(I(nLp)).Append('\t').Append(empN > 0 ? FR(emp / empN) : "nan")
-                  .Append('\t').Append(FR(r.MineralGradeFactor))
-                  .Append('\t').Append(r.MineralDepositInitial > 1e-9 ? FR(r.MineralDeposit / r.MineralDepositInitial) : "nan");
+                  .Append('\t').Append(FR(r.MineralGrade(ag)))   // (1778) 銀の鉱脈（この表は銀の行）
+                  .Append('\t').Append(r.MineralDepositInitial is { } mi && mi[Region.MineralSlot(ag)] > 1e-9 ? FR(r.MineralDeposit![Region.MineralSlot(ag)] / mi[Region.MineralSlot(ag)]) : "nan");
                 sk.W.WriteLine(sb.ToString());
                 MintregAccs.AddOrUpdate(r, new MintregAcc());
             }

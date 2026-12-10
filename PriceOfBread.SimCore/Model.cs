@@ -718,9 +718,29 @@ public sealed class Region
     public double LastSubsistenceOutput;
     public double WeatherBandFactor = 1.0;
     public double FoodFill = 1.0;
-    public double MineralDepositInitial = -1.0;
-    public double MineralDeposit = -1.0;
-    public double MineralGradeFactor = 1.0;
+    // 鉱脈は鉱物ごと（(1778) c231dp）：鉱物の席（MineralSlot・14 席）で引く。null＝まだ鉱物を掘っていない州。初めの量 ≤0＝その鉱物はまだ捕らえていない。
+    public double[]? MineralDepositInitial;
+    public double[]? MineralDeposit;
+    public double[]? MineralGradeFactor;
+    private static readonly int[] MineralSlots = BuildMineralSlots();
+    public static readonly int MineralSlotCount = System.Linq.Enumerable.Count(MineralSlots, k => k >= 0);
+    private static int[] BuildMineralSlots()
+    {
+        var s = new int[Catalog.Goods.Length]; int n = 0;
+        for (int g = 0; g < s.Length; g++) s[g] = Catalog.IsMineral(g) ? n++ : -1;
+        return s;
+    }
+    /// <summary>財の番号→鉱物の席（鉱物でなければ −1）。</summary>
+    public static int MineralSlot(int good) => (uint)good < (uint)MineralSlots.Length ? MineralSlots[good] : -1;
+    /// <summary>その財の鉱脈の品位（まだ掘っていない州・鉱物でない財は 1）。</summary>
+    public double MineralGrade(int good) { int k = MineralSlot(good); return k >= 0 && MineralGradeFactor is { } a ? a[k] : 1.0; }
+    /// <summary>州の鉱脈の 3 つの配列を作る（最初に鉱物を掘った月に 1 回・品位は 1 で始める）。</summary>
+    public void EnsureMineralDeposits()
+    {
+        if (MineralGradeFactor is not null) return;
+        MineralDepositInitial = new double[MineralSlotCount]; MineralDeposit = new double[MineralSlotCount];
+        MineralGradeFactor = new double[MineralSlotCount]; System.Array.Fill(MineralGradeFactor, 1.0);
+    }
     public bool[]? Discovered;
     public double MilitaryScalePeace;
     public double MilitaryWarMultLast;

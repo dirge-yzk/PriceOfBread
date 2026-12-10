@@ -2284,23 +2284,35 @@ public sealed class Simulation
         var c = World.Coef;
         // 排水と発見は対の機構＝同じゲートに置く。〔履歴 Simulation.cs#317〕
         if (World.WarmupFrozen || World.Diplomacy is null) return;   // WarmupFrozen〔履歴 Simulation.cs#318〕
+        int nSlot = Region.MineralSlotCount;
+        System.Span<double> outS = stackalloc double[nSlot], desS = stackalloc double[nSlot];   // 鉱物の席ごとの今月の産出と目標（州ごとに使い回す＝進めた席は 0 に戻す）
         foreach (var r in World.Regions)
         {
-            double outSum = 0, desSum = 0;   // desSum＝州の鉱物の生産者の DesiredOutput（能力×採算＝寄せる前の目標の月率・今月の経済で EconomyStep が書いた）の和（(1530) c171vd）
-            foreach (var p in r.Producers) if (Catalog.IsMineral(p.GoodId)) { outSum += p.Output; if (p.DesiredOutput > 0) desSum += p.DesiredOutput; }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
-            if (!(outSum > 0)) continue;   // 産出なし（NaNも「なし」へ倒す＝否定形で書く）
-            if (r.MineralDepositInitial <= 0)
+            // 1 周目：鉱物の席ごとに産出と DesiredOutput（能力×採算＝寄せる前の目標の月率・今月の経済で EconomyStep が書いた）を足す（(1530) c171vd・(1778) 鉱物ごと）
+            foreach (var p in r.Producers) { int k = Region.MineralSlot(p.GoodId); if (k >= 0) { outS[k] += p.Output; if (p.DesiredOutput > 0) desS[k] += p.DesiredOutput; } }   // 否定形でなく正のときだけ足す＝NaN・負は足さない
+            // 2 周目：州にある鉱物を席ごとに 1 回だけ進める（鉱脈は鉱物ごと＝ある鉱物の掘りが別の鉱物の品位を下げない）
+            foreach (var p in r.Producers)
             {
-                // 初回捕捉：この州の初期鉱脈＝DesiredOutput の和の年率×DepositYearsAtBirth（(1530) 以前はその月の産出の年率＝寄せの途中の小さい月で決まっていた）
-                r.MineralDepositInitial = Calendar.PerMonthToPerYear(desSum) * c.DepositYearsAtBirth;
-                r.MineralDeposit = r.MineralDepositInitial;
+                int k = Region.MineralSlot(p.GoodId);
+                if (k < 0) continue;
+                double outSum = outS[k], desSum = desS[k];
+                outS[k] = 0; desS[k] = 0;   // 進めた席を戻す（同じ財の 2 本目の生産者は 0 を見て飛ばす）
+                if (!(outSum > 0)) continue;   // 産出なし（NaNも「なし」へ倒す＝否定形で書く）
+                r.EnsureMineralDeposits();
+                var ini = r.MineralDepositInitial!; var dep = r.MineralDeposit!;
+                if (ini[k] <= 0)
+                {
+                    // 初回捕捉：この鉱物の初期鉱脈＝DesiredOutput の和の年率×その財の埋蔵の年数（財のデータ・(1778)）
+                    ini[k] = Calendar.PerMonthToPerYear(desSum) * Catalog.Goods[p.GoodId].DepositYears;
+                    dep[k] = ini[k];
+                }
+                dep[k] = System.Math.Max(0, dep[k] - outSum);   // 掘った分だけ減る
+                double frac = ini[k] > 1e-9 ? dep[k] / ini[k] : 1.0;
+                double knee = System.Math.Clamp(c.DepositGradeKnee.Value, 1e-6, 1.0);
+                double grade = frac >= knee ? 1.0 : c.DepositGradeFloor + (1.0 - c.DepositGradeFloor) * System.Math.Max(0, frac) / knee;
+                if (!(grade >= c.DepositGradeFloor && grade <= 1.0)) grade = 1.0;   // NaNは品位低下なし側へ倒す（否定形＝ClampはNaNを消さない）
+                r.MineralGradeFactor![k] = grade;
             }
-            r.MineralDeposit = System.Math.Max(0, r.MineralDeposit - outSum);   // 掘った分だけ減る
-            double frac = r.MineralDepositInitial > 1e-9 ? r.MineralDeposit / r.MineralDepositInitial : 1.0;
-            double knee = System.Math.Clamp(c.DepositGradeKnee.Value, 1e-6, 1.0);
-            double grade = frac >= knee ? 1.0 : c.DepositGradeFloor + (1.0 - c.DepositGradeFloor) * System.Math.Max(0, frac) / knee;
-            if (!(grade >= c.DepositGradeFloor && grade <= 1.0)) grade = 1.0;   // NaNは品位低下なし側へ倒す（否定形＝ClampはNaNを消さない）
-            r.MineralGradeFactor = grade;
         }
     }
 

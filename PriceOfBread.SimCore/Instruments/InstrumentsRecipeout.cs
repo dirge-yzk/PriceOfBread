@@ -57,7 +57,7 @@ public static partial class Instruments
         double self = p.MarginalCost * w.CostPriceLevel;
         if (c.MineralCostFollowsGrade > 0 && p.IsRgo && Catalog.IsMineral(g))
         {
-            double gm = r.MineralGradeFactor;
+            double gm = r.MineralGrade(g);
             if (gm > 1e-9) self /= gm;
         }
         // 投入費（自州の値段）。(1750) c223se 電化の省人を消した＝名前どおりの量。

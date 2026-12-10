@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1091) 線 c104si：鉱山の計器 MCi minecap_s の番人。事前登録 measurements/m1091_20261113_prereg_si.txt。
 /// B1＝鉱物の RGO ごとの目標 1＋(p−mc)/mc が、試験の中で組む式（p＝その州の値段・mc＝MarginalCost×物価水準×州の物価＋投入費）と一致。対照＝州の値段が国の平均の値段と違う個体が 1 個以上。
-/// B2＝残り÷初期が MineralDeposit÷MineralDepositInitial と一致し、品位が試験の中の式（膝・床は係数から）と一致。表の行（産出加重の割合の和が 1）。
+/// B2＝残り÷初期がその鉱物の席の MineralDeposit÷MineralDepositInitial と一致し、品位が試験の中の式（膝・床は係数から）と一致。表の行（産出加重の割合の和が 1）。
 /// 突然変異（使い捨ての木）：目標の値段を国の平均にする→B1。
 /// </summary>
 [Collection("Instruments")]
@@ -58,7 +58,7 @@ public class MineCapInstrumentTests
                     var m = list[k++];
                     Assert.Equal(p.GoodId, m.Good);
                     double mc = p.MarginalCost * w.CostPriceLevel;
-                    if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGradeFactor > 1e-9) mc /= r.MineralGradeFactor;
+                    if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId) > 1e-9) mc /= r.MineralGrade(p.GoodId);
                     foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
                     double price = r.Markets[p.GoodId].Price;
                     double want = 1.0 + (mc > 1e-9 ? (price - mc) / mc : 0.0);
@@ -92,10 +92,11 @@ public class MineCapInstrumentTests
                 {
                     if (!p.IsRgo || !Catalog.IsMineral(p.GoodId) || p.GoodId >= r.Markets.Length) continue;
                     var m = list[k++]; n++;
-                    if (r.MineralDepositInitial > 0)
+                    int mk = Region.MineralSlot(p.GoodId);   // (1778) 鉱物ごとの鉱脈
+                    if (r.MineralDepositInitial is { } mi && mi[mk] > 0)
                     {
                         init++;
-                        double frac = r.MineralDeposit / r.MineralDepositInitial;
+                        double frac = r.MineralDeposit![mk] / mi[mk];
                         Assert.Equal(frac, m.DepFrac, 12);
                         double grade = frac >= knee ? 1.0 : c.DepositGradeFloor + (1.0 - c.DepositGradeFloor) * Math.Max(0, frac) / knee;
                         Assert.True(Math.Abs(grade - m.Grade) <= 1e-9, $"品位 {m.Grade} と式 {grade}（残り÷初期 {frac}）");

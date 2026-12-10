@@ -70,7 +70,7 @@ public static partial class Instruments
         double prodW = s.LaborWeight * share;
         double fraction = total > 1e-9 ? prodW / total : count > 0 ? 1.0 / count : 1.0;
         double size = r.Pops[lp].Size;
-        double mineralMul = Catalog.IsMineral(s.GoodId) ? r.MineralGradeFactor : 1.0;
+        double mineralMul = Catalog.IsMineral(s.GoodId) ? r.MineralGrade(s.GoodId) : 1.0;
         double oldHeads = size * fraction;
         double oldCap = size * fraction * s.Productivity * boost * 1.0 * mineralMul;
         double l = 0; bool found = false;
