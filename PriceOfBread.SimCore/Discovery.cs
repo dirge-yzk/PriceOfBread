@@ -158,14 +158,15 @@ public static class Discovery
 
     /// <summary>(1776) 旗 1 の自国の項：s＝自国の親の産業の技師 a÷同じ親の財の集合で数えた世界の和 <paramref name="aWorld"/>・s÷(s＋半分点)
     /// （規模で動かない＝親の産業が全ての国で一律に増えても s は同じ・1 国だけ増えればその国の s が上がり他の国が下がる）。
-    /// d≦0 の行は 1・a か世界の和が正でないか非有限なら 0。旧の x＝a÷自国の全ての労働の使用（(1762)）から置き換えた（事前登録 m1776）。</summary>
-    internal static double OwnWorldShare(int row, double a, double aWorld, Coefficients c)
+    /// d≦0 の行は 1・a か世界の和が正でないか非有限なら 0。旧の x＝a÷自国の全ての労働の使用（(1762)）から置き換えた（事前登録 m1776）。
+    /// (1783) 半分点 <paramref name="half"/>＝1÷その月の国の数（世界の技師が国の数で等しく分かれた時の割合の国が 0.5）。係数 DiscoveryOwnHalfShare 0.005 から置き換えた（事前登録 m1783）。</summary>
+    internal static double OwnWorldShare(int row, double a, double aWorld, double half)
     {
         double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
         if (!(d > 0)) return 1.0;
         if (!(a > 0) || !(aWorld > 0) || !double.IsFinite(a) || !double.IsFinite(aWorld)) return 0.0;
         double sh = a / aWorld;
-        double am = c.DiscoveryOwnHalfShare > 0 ? c.DiscoveryOwnHalfShare : 0;
+        double am = half > 0 ? half : 0;
         return PoliticalQuantities.Clamp01(sh / (sh + am));
     }
 
@@ -290,7 +291,8 @@ public static class Discovery
         }
     }
 
-    public sealed record WorldView(double[]? Contact, double[]? Loss = null, WorldMarket? Market = null, double? WorldAdvLabor = null, double? ScoreNow = null, double? KnowledgeMonths = null, double[]? EngWorld = null);
+    /// <param name="NationCount">(1783) その月の国の数（MultiNationSim.Nations.Count）＝発見の自国の項の半分点 h＝1÷国の数の分母。無い見え方（国 1 つ・試験の見え方）は h＝0。</param>
+    public sealed record WorldView(double[]? Contact, double[]? Loss = null, WorldMarket? Market = null, double? WorldAdvLabor = null, double? ScoreNow = null, double? KnowledgeMonths = null, double[]? EngWorld = null, int? NationCount = null);
 
     public sealed class WorldMarket
     {
@@ -486,6 +488,7 @@ public static class Discovery
         }
         if (engineerOut is not null) laborOut = labN;
         if (nAct == 0) return res;
+        double ownHalf = view?.NationCount is int nc && nc > 0 ? 1.0 / nc : 0.0;   // (1783) 自国の項の半分点＝1÷国の数（見え方に国の数が無い盤面＝比べる国が無い＝0）
         double[]? engW = view?.EngWorld ?? eng;   // (1776) 世界の財ごとの技師の和（見え方に無い盤面＝国 1 つ・試験の見え方は自国を世界とみなす）
         double wClock = double.NaN;
         if (poolOn)
@@ -571,7 +574,7 @@ public static class Discovery
             if (engineerOut is not null && row < engineerOut.Length) engineerOut[row] = aRow;
             double aWorldRow = engW is not null && (stockOn || worldOut is not null) ? ParentEngineers(row, rp!, engW) : double.NaN;   // (1776) 自国と同じ親の財の集合で数えた世界の和
             if (worldOut is not null && row < worldOut.Length) worldOut[row] = aWorldRow;
-            double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnWorldShare(row, aRow, aWorldRow, c)
+            double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnWorldShare(row, aRow, aWorldRow, ownHalf)
                         : poolOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStage(row, wClock, c) * OwnCapacity(row, aRow, c)
                                                                             : TermMax * (engOn ? EngineerFactor(row, aRow, c) : ratio) * push;
             double s = 0, half = 1;

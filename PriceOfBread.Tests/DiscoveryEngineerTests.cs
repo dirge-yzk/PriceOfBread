@@ -24,7 +24,8 @@ internal static class DiscoveryPremise
     internal const double FullOwnShareAm = 1e-9;
 
     /// <summary>(1762) 自国の項の半分点を旧と新の両方で極小にする（<see cref="FullOwnShareAm"/>）。</summary>
-    internal static void FullOwn(Coefficients c) { c.DiscoveryOwnHalfPerMonth = FullOwnShareAm; c.DiscoveryOwnHalfShare = FullOwnShareAm; }
+    /// (1783) 新の道（在庫の時計）の半分点は見え方の国の数から導く（1÷国の数）＝係数で極小にできない。国の数を持たない見え方（試験の見え方）は h＝0＝C＝1（A＞0）。
+    internal static void FullOwn(Coefficients c) { c.DiscoveryOwnHalfPerMonth = FullOwnShareAm; }
 
     /// <summary>時計 S＝0（W＝0・在庫 0）の見え方＝技術力 0。</summary>
     internal static Discovery.WorldView ClosedClock(Discovery.WorldView? v = null)
@@ -37,7 +38,7 @@ internal static class DiscoveryPremise
         var a = Discovery.ParentEngineersByRow(w, OpenClock(v), w.Coef, out _, out _, out var aw, out _);
         if (!(a[row] > 0) || !(aw[row] > 0)) return false;
         w.Coef.DiscoveryOwnHalfPerMonth = a[row] * (1.0 - cTarget) / cTarget;
-        w.Coef.DiscoveryOwnHalfShare = a[row] / aw[row] * (1.0 - cTarget) / cTarget;
+        // (1783) 新の道の半分点は見え方の国の数（1÷国の数・国の数が無い見え方は 0＝C＝1）＝ここでは書けない。呼び手は技術の項を Evaluate から読み直す。
         return true;
     }
 }
