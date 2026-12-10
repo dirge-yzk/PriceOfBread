@@ -203,6 +203,31 @@ public class DiscoveryClockStockTests
         }
     }
 
+    /// <summary>T5 積み（(1764) 0 の 72）：在庫は評価の四半期だけ、番人が別に数えた 3×W÷L を足して増える。助走（評価しない四半期）の間は 0 のまま。
+    /// 毎四半期の後に Hand（生産者を直接たどる）の 3×W÷L を累計し、エンジンの KnowledgeMonths と 1e-9 で一致を見る。
+    /// ⚠壊し方＝MultiNationSim の `+=` を `=` にする（μ6・T1〜T4 は緑のまま）・助走にも積む（μ7）→ 赤。</summary>
+    [Fact]
+    public void T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む()
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients { DiscoveryClockStock = 1 });
+        foreach (var n in sim.Nations) n.World.Coef.DiscoveryClockStock = 1;
+        sim.WarmupEconomy(2);
+        Assert.Equal(0.0, sim.KnowledgeMonths);   // 助走（評価しない四半期）には積まない
+        double sum = 0, prev = 0, first = 0;
+        for (int q = 0; q < 3; q++)
+        {
+            sim.StepQuarter();
+            var (w, l) = Hand(sim);
+            Assert.True(w > 0 && l > w, $"前提：{q} 回目に高度労働と労働の使用がある（W {w}・L {l}）");
+            if (q == 0) first = 3.0 * w / l;
+            sum += 3.0 * w / l;
+            Assert.True(sim.KnowledgeMonths > prev, $"{q} 回目に在庫が増えていない（{prev}→{sim.KnowledgeMonths}）");
+            Assert.True(System.Math.Abs(sim.KnowledgeMonths - sum) <= 1e-9 * sum, $"{q} 回目の在庫 {sim.KnowledgeMonths} ≠ 手計算の累計 {sum}");
+            prev = sim.KnowledgeMonths;
+        }
+        Assert.True(sum > 1.5 * first, $"前提：累計 {sum} が 1 回ぶん {first} の 1.5 倍を超える");
+    }
+
     /// <summary>旗の既定は 1（波226）。旧の道の係数は旗 0 のために残る。</summary>
     [Fact]
     public void 旗の既定は1()
