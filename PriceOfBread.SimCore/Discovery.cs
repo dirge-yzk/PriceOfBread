@@ -98,6 +98,69 @@ public static class Discovery
         return PoliticalQuantities.Clamp01(s);
     }
 
+    /// <summary>(1762) 旗 DiscoveryClockStock 1 の時計が動くか（技師の項が点いていて・参照の比と幅が正）。</summary>
+    internal static bool StockClockOn(Coefficients c)
+        => c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0 && c.DiscoveryClockRefShare > 0 && c.DiscoveryClockRampWidth > 0;
+
+    /// <summary>(1762) 生産者が使う労働の 3 財（平・農・高度）の月あたりの量。</summary>
+    internal static double LaborUse(Producer p)
+    {
+        double o = p.Output;
+        if (!(o > 0)) return 0;
+        double u = 0;
+        foreach (var inp in p.Inputs)
+            if (Catalog.IsLaborGood(inp.GoodId) && inp.QtyPerOutput > 0) u += o * inp.QtyPerOutput;
+        return u;
+    }
+
+    /// <summary>(1762) 世界の高度労働の使用 W（<see cref="WorldAdvLabor"/> と同じ足し順）と、同じ巡回で全ての労働の使用 <paramref name="labor"/>。</summary>
+    internal static double WorldAdvAndLabor(IEnumerable<World> worlds, out long visited, out double labor)
+    {
+        double total = 0, lab = 0; long n = 0;
+        foreach (var w in worlds)
+            foreach (var r in w.Regions)
+            {
+                if (r.State != RegionState.Active) continue;
+                foreach (var p in r.Producers)
+                {
+                    n++;
+                    if (p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length || !(Gate(r, p) > 0)) continue;
+                    lab += LaborUse(p);
+                    double u = EngineerUse(p);
+                    if (u > 0) total += u;
+                }
+            }
+        visited = n; labor = lab;
+        return total;
+    }
+
+    /// <summary>(1762) 1 四半期に積む知識の在庫（月）＝世界の高度労働の使用÷全ての労働の使用×3 か月。どちらかが正でなければ 0。</summary>
+    internal static double KnowledgeGainMonths(double worldAdv, double labor)
+        => labor > 0 && worldAdv > 0 ? worldAdv / labor * Calendar.MonthsPerQuarter : 0;
+
+    /// <summary>(1762) 旗 1 の時計の段：D＝在庫（月）÷(12×10×w_ref)＝十年の単位の知識・S＝(D÷d−1)÷幅＋0.5 を 0〜1 に。d≦0 の行は 1・在庫が正でなければ 0。</summary>
+    internal static double ClockStageStock(int row, double knowMonths, Coefficients c)
+    {
+        double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
+        if (!(d > 0)) return 1.0;
+        double wref = c.DiscoveryClockRefShare, width = c.DiscoveryClockRampWidth;
+        if (!(knowMonths > 0) || !(wref > 0) || !(width > 0)) return 0.0;
+        double dk = knowMonths / (Calendar.MonthsPerYear * 10.0 * wref);
+        double s = (dk / d - 1.0) / width + 0.5;
+        return PoliticalQuantities.Clamp01(s);
+    }
+
+    /// <summary>(1762) 旗 1 の自国の項：x＝親の産業の技師 a÷自国の全ての労働の使用・x÷(x＋半分点)。d≦0 の行は 1・a か分母が正でなければ 0。</summary>
+    internal static double OwnCapacityShare(int row, double a, double labN, Coefficients c)
+    {
+        double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
+        if (!(d > 0)) return 1.0;
+        if (!(a > 0) || !(labN > 0)) return 0.0;
+        double x = a / labN;
+        double am = c.DiscoveryOwnHalfShare > 0 ? c.DiscoveryOwnHalfShare : 0;
+        return PoliticalQuantities.Clamp01(x / (x + am));
+    }
+
     internal static double OwnCapacity(int row, double a, Coefficients c)
     {
         double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
@@ -219,7 +282,7 @@ public static class Discovery
         }
     }
 
-    public sealed record WorldView(double[]? Contact, double[]? Loss = null, WorldMarket? Market = null, double? WorldAdvLabor = null, double? ScoreNow = null);
+    public sealed record WorldView(double[]? Contact, double[]? Loss = null, WorldMarket? Market = null, double? WorldAdvLabor = null, double? ScoreNow = null, double? KnowledgeMonths = null);
 
     public sealed class WorldMarket
     {
@@ -384,6 +447,8 @@ public static class Discovery
         var rep = new Producer?[nr];
         bool engOn = c.DiscoveryEngineerHalfPerMonth > 0;
         bool poolOn = engOn && c.DiscoveryClockWorldPerMonth > 0 && c.DiscoveryClockRampWidth > 0;
+        bool stockOn = StockClockOn(c);   // (1762) 旗 1＝在庫の時計と自国の比の項（旧の poolOn の道より先に読む）
+        double labN = 0;
         double[]? eng = engOn || engineerOut is not null ? new double[ng] : null;
         if (engineerOut is not null) System.Array.Fill(engineerOut, double.NaN);
         var recipes = new List<Producer>?[ng];
@@ -399,6 +464,7 @@ public static class Discovery
                 if (p.GoodId < 0 || p.GoodId >= ng || !(Gate(r, p) > 0)) continue;
                 canMake[p.GoodId] = true;
                 if (eng is not null) eng[p.GoodId] += EngineerUse(p);
+                if (stockOn) labN += LaborUse(p);
                 var lr = recipes[p.GoodId] ??= new List<Producer>(2);
                 bool seen = false; foreach (var q in lr) if (q.RecipeName == p.RecipeName) { seen = true; break; }
                 if (!seen) lr.Add(p);
@@ -411,6 +477,7 @@ public static class Discovery
             if (view?.WorldAdvLabor is { } wv) wClock = wv;
             else { wClock = 0; foreach (double e in eng!) wClock += e; }
         }
+        double kClock = stockOn && view?.KnowledgeMonths is { } kv ? kv : 0;   // (1762) 世界の在庫が無い盤面（国 1 つの Simulation）は 0＝d＞0 の行の技術の項は 0
         double[] real;
         if (realPrice is { } rpx && rpx.Length >= ng) real = rpx;
         else real = w.DiscoveryPrice is { } dpx && dpx.Length >= ng ? dpx : InstantReal(w, ng, prod, imp, dem, pxd);
@@ -486,7 +553,8 @@ public static class Discovery
             double push = wSum > 0 ? wDom / wSum : 1.0;
             double aRow = eng is not null ? ParentEngineers(row, rp!, eng) : double.NaN;
             if (engineerOut is not null && row < engineerOut.Length) engineerOut[row] = aRow;
-            double tech = poolOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStage(row, wClock, c) * OwnCapacity(row, aRow, c)
+            double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnCapacityShare(row, aRow, labN, c)
+                        : poolOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStage(row, wClock, c) * OwnCapacity(row, aRow, c)
                                                                             : TermMax * (engOn ? EngineerFactor(row, aRow, c) : ratio) * push;
             double s = 0, half = 1;
             switch (d.Field)

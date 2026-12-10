@@ -498,19 +498,27 @@ public sealed class MultiNationSim
             // 台帳 DiscoveryWorldScans は旗が正のときだけ数える（計器だけの巡回は軌道の外）。〔履歴 MultiNationSim.cs#56〕
             double? worldAdv = null;
             bool clockOn = _coef.DiscoveryEngineerHalfPerMonth > 0 && _coef.DiscoveryClockWorldPerMonth > 0 && _coef.DiscoveryClockRampWidth > 0;
-            if (clockOn || Instruments.On)
+            bool stockOn = Discovery.StockClockOn(_coef);   // (1762) 旗 1＝知識の在庫の時計（同じ巡回で全ての労働の使用も数え、比を四半期の月数ぶん積む）
+            double? know = null;
+            if (clockOn || stockOn || Instruments.On)
             {
                 long ct0 = Instruments.On ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
-                worldAdv = Discovery.WorldAdvLabor(Nations.Select(s => s.World), out long scanned);
-                if (clockOn) Cost[CostLedger.DiscoveryWorldScans] += scanned;   // 計算量の台帳（診断）：世界の合計の巡回で訪れた生産者
+                long scanned; double lab = double.NaN;
+                worldAdv = stockOn ? Discovery.WorldAdvAndLabor(Nations.Select(s => s.World), out scanned, out lab) : Discovery.WorldAdvLabor(Nations.Select(s => s.World), out scanned);
+                if (clockOn || stockOn) Cost[CostLedger.DiscoveryWorldScans] += scanned;   // 計算量の台帳（診断）：世界の合計の巡回で訪れた生産者
+                if (stockOn)
+                {
+                    _knowledgeMonths += Discovery.KnowledgeGainMonths(worldAdv.Value, lab);
+                    know = _knowledgeMonths;
+                }
                 if (Instruments.On)
                 {
                     _clockTicks += System.Diagnostics.Stopwatch.GetTimestamp() - ct0; _clockVisits += scanned;
-                    if (Calendar.QuarterIndexOfTick(Nations[0].World.Tick) % 8 == 0) Instruments.ClockSample(this, worldAdv.Value, _clockTicks, _clockVisits);   // QuarterIndexOfTick〔履歴 MultiNationSim.cs#57〕
+                    if (Calendar.QuarterIndexOfTick(Nations[0].World.Tick) % 8 == 0) Instruments.ClockSample(this, worldAdv.Value, _clockTicks, _clockVisits, know ?? double.NaN, _coef);   // QuarterIndexOfTick〔履歴 MultiNationSim.cs#57〕
                 }
             }
             double[] scoreNow = NationalScore.ShareScores(Nations.ConvertAll(s => s.World));
-            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow[i]), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
+            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow[i], know), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
             ShareWorldDiscovered();
         }
         foreach (var sim in Nations) { sim.World.DiscoveryImportQ = null; sim.World.DiscoveryLossQ = null; }   // DiscoveryImportQ〔履歴 MultiNationSim.cs#59〕
@@ -535,6 +543,10 @@ public sealed class MultiNationSim
         foreach (var sim in Nations) sim.World.WorldDiscovered = _worldDiscovered;
     }
     private bool[]? _worldDiscovered;   // ⚠セーブに載る（全ての国の World と同じ配列＝参照は1つ）
+    /// <summary>(1762) 世界の知識の在庫（月）＝世界の高度労働の使用÷全ての労働の使用を、暦の動く四半期ごとに 3 か月ぶん積んだ和（旗 DiscoveryClockStock 1 のときだけ積む）。
+    /// 新しい状態の理由：比は 1800〜1940 年で平ら＝今の盤面から過去の使用の積みは導けない。⚠セーブに載る。</summary>
+    private double _knowledgeMonths;
+    internal double KnowledgeMonths => _knowledgeMonths;
 
     // _recruitLog〔履歴 MultiNationSim.cs#62〕
     /// <summary>この四半期の招聘（送り手・受け手・人数）＝発見の段が読んで空にする。作業領域（同じ四半期末の中で書いて読む＝セーブを挟まない）。</summary>
