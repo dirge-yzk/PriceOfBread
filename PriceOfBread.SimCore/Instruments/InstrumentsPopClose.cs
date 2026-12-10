@@ -13,7 +13,8 @@ public static partial class Instruments
     internal const string PopCloseHeaderText = "quarter\tyear\tnation\tregion\ttier\tfresh\tprevPopulationK\tpopulationK\tdeltaPopulationK"
         + "\tmigrationInK\tmigrationOutK\tcrossBorderInK\tcrossBorderOutK\tspecialistInK\tspecialistOutK\tgarrisonInK\tgarrisonOutK\tcolonyMergeInK"
         + "\tbirthsK\tdeathsNormalK\tdeathsFamineK\tresidualK\tresidualPerPrev"
-        + "\tkilledViolentK\tkilledOtherK\tresidualClosedK";   // (1316) 末尾の 3 列：死の記帳 KillPops（戦死・粛清＝暴力／疫病ほか）の量と、それも引いた残差
+        + "\tkilledViolentK\tkilledOtherK\tresidualClosedK"   // (1316) 末尾の 3 列：死の記帳 KillPops（戦死・粛清＝暴力／疫病ほか）の量と、それも引いた残差
+        + "\tshBaseDeathK\tshFamineDeathK\tshCouplesK\tshBirthsK\tshL";   // (1790) 末尾の 5 列：9-2 の影（K を残したまま、線 4 の死と線 2 の出生を盤面から計算して書くだけ）
 
     internal sealed class PopCloseAcc
     {
@@ -63,13 +64,66 @@ public static partial class Instruments
 
     static double PopCloseSize(Region r) { double s = 0; foreach (var p in r.Pops) s += p.Size; return s; }
 
-    sealed class PopCloseSink { public System.IO.StreamWriter? W; public bool Header; }
+    sealed class PopCloseSink { public System.IO.StreamWriter? W; public bool Header; public double L = double.NaN; }
+
+    // (1790) 9-2 の影（出どころ＝k92_1211 design §2-5・§3 線 1・line0 §4-3 §5-3）。エンジンは読まない（定数は計器の中だけ）。
+    // 都市の影は書かない・衛生の列は無い（el が衛生を動かす）・主食の充足の平滑 FoodFill（名簿 52）は読まず、層の Pop.FoodFill だけを読む。
+    /// <summary>飢えの死の月の率の頭 h1（／月）：食 0 の生存が 1〜3 か月（design §2-5 の 2 点の①）。</summary>
+    internal const double ShadowFamineH1 = 0.35;
+    /// <summary>飢えの死の指数 k：アイルランド 1846〜51 年の超過の死から解いた 4.9（design §2-5）。</summary>
+    internal const double ShadowFamineK = 4.9;
+    /// <summary>開幕の影の基礎の死の的（年・人口あたり）＝線 4 の後の出生 35‰ − 年 5‰（line0 §5-3）。</summary>
+    internal const double ShadowBaseDeathTarget = 0.030;
+    const double ShadowMonthsPerQuarter = 3.0;
+    /// <summary>年齢の重み（形だけが要る＝L が全体の水準を解く）。Pop.MortalityWeights は層の配置だけを読む純関数。</summary>
+    static double[]? shadowAgeW;
+    static double[] ShadowAgeWeights() => shadowAgeW ??= Pop.MortalityWeights(0.035);
+
+    /// <summary>1 つの POP の「年齢の重み×割合」の和（基礎の死は L×この値×規模／年）。</summary>
+    static double ShadowAgeLoad(Pop p)
+    {
+        var w = ShadowAgeWeights(); var ages = p.Ages; double s = 0;
+        int n = Math.Min(w.Length, ages.Length);
+        for (int k = 0; k < n; k++) s += w[k] * ages[k];
+        return s;
+    }
+
+    /// <summary>影の飢えの死（千人・1 つの層の 1 四半期＝3 か月）＝規模×(1−exp(−h1×(1−充足)^k))。規模を越えない・門なし。</summary>
+    internal static double ShadowFamineDeath(double size, double fill)
+    {
+        double def = 1.0 - fill;
+        if (!(def > 0) || !(size > 0)) return 0;
+        return size * (1.0 - Math.Exp(-ShadowFamineH1 * Math.Pow(def, ShadowFamineK))) * ShadowMonthsPerQuarter;
+    }
+
+    /// <summary>L の解：全ての州の開幕の影の基礎の死が人口×30‰ になる L（年率の係数）。</summary>
+    internal static double ShadowSolveL(IEnumerable<Region> regions)
+    {
+        double pop = 0, load = 0;
+        foreach (var r in regions) foreach (var p in r.Pops) { pop += p.Size; load += p.Size * ShadowAgeLoad(p); }
+        return load > 0 ? ShadowBaseDeathTarget * pop / load : 0.0;
+    }
+
+    /// <summary>州の影（基礎の死・飢えの死・夫婦の鍵＝千人）。兵士の層の男は夫婦の鍵に入れない。</summary>
+    internal static (double Base, double Famine, double Couples) ShadowOf(Region r, double L)
+    {
+        double load = 0, famine = 0, men = 0, women = 0;
+        foreach (var p in r.Pops)
+        {
+            load += p.Size * ShadowAgeLoad(p);
+            famine += ShadowFamineDeath(p.Size, p.FoodFill);
+            if (!p.IsSoldier) men += p.Size * p.AgeShare(16, 50, 0);
+            women += p.Size * p.AgeShare(16, 50, 1);
+        }
+        return (L * load * ShadowMonthsPerQuarter / 12.0, famine, 2.0 * Math.Min(women, men));
+    }
     static readonly ConditionalWeakTable<MultiNationSim, PopCloseSink> PopCloseSinks = new();
 
     /// <summary>助走の直後（<see cref="Phase"/> の warm）：全ての州の前の人口を今の値にし、助走の間の積みを空にする。</summary>
     static void PopClosePhase(MultiNationSim sim, string time)
     {
         if (!Tg.PopClose || time != "warm") return;
+        PopCloseSinks.GetValue(sim, _ => new PopCloseSink()).L = ShadowSolveL(sim.Nations.SelectMany(n => n.World.Regions));   // (1790) 助走の直後の盤面で L を 1 度解く
         foreach (var n in sim.Nations) foreach (var r in n.World.Regions) { var a = PopCloseOf(r); a.Prev = PopCloseSize(r); a.Clear(); foreach (var p in r.Pops) if (PopKills.TryGetValue(p, out var kk)) { kk[0] = 0; kk[1] = 0; } }
     }
 
@@ -85,6 +139,9 @@ public static partial class Instruments
         foreach (var n in sim.Nations)
         {
             var w = n.World; string nation = NameOf(w);
+            if (double.IsNaN(sk.L)) sk.L = ShadowSolveL(sim.Nations.SelectMany(m => m.World.Regions));   // 助走の断面が無い時は最初の四半期の末で解く
+            double natBirths = 0, natCouples = 0;   // (1790) 国の出生（hook が積んだ州の和）を夫婦の鍵の比で州へ配る
+            foreach (var r0 in w.Regions) { natBirths += PopCloseOf(r0).Births; natCouples += ShadowOf(r0, sk.L).Couples; }
             foreach (var r in w.Regions)
             {
                 var a = PopCloseOf(r);
@@ -96,10 +153,13 @@ public static partial class Instruments
                 double resid = fresh ? double.NaN : delta - (inSum - outSum + a.Births - a.DeathsNormal - a.DeathsFamine);
                 double killV = 0, killO = 0;
                 foreach (var p in r.Pops) if (PopKills.TryGetValue(p, out var kk)) { killV += kk[0]; killO += kk[1]; kk[0] = 0; kk[1] = 0; }
+                var sh = ShadowOf(r, sk.L);
+                double shBirths = natCouples > 0 ? natBirths * sh.Couples / natCouples : 0.0;
                 double rate = fresh || !(a.Prev > 1e-9) ? double.NaN : Math.Abs(resid) / a.Prev;
                 sk.W.WriteLine(string.Join('\t', I(q), I(w.Year), nation, r.Name, r.Tier.ToString(), fresh ? "1" : "0", F(a.Prev), F(pop), F(delta),
                     F(a.In[0]), F(a.Out[0]), F(a.In[1]), F(a.Out[1]), F(a.In[2]), F(a.Out[2]), F(a.In[3]), F(a.Out[3]), F(a.In[4]),
-                    F(a.Births), F(a.DeathsNormal), F(a.DeathsFamine), F(resid), F(rate), F(killV), F(killO), F(fresh ? double.NaN : resid + killV + killO)));
+                    F(a.Births), F(a.DeathsNormal), F(a.DeathsFamine), F(resid), F(rate), F(killV), F(killO), F(fresh ? double.NaN : resid + killV + killO),
+                    F(sh.Base), F(sh.Famine), F(sh.Couples), F(shBirths), F(sk.L)));
                 a.Prev = pop; a.Clear();
             }
         }
