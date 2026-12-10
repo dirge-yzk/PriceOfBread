@@ -31,6 +31,8 @@ internal static class Tg
     internal static bool LawGate = true;
     internal static bool Lw = true;
     internal static bool Lwk = true;
+    /// <summary>(1771) 労働の控え（hook A・B）の門＝lwk_s 系の表か labor_s のどれかが選ばれている時。表 lwk_s を書く門 Lwk とは別（labor_s だけで lwk_s を書かない）。</summary>
+    internal static bool LwkRec = true;
     internal static bool Mintcap = true;
     internal static bool Pc = true;   // (1483) pband_s・pclear_s・pcost_s・ppower_s・pstaple_s
     internal static bool PopClose = true;
@@ -94,6 +96,7 @@ internal static class Tg
         LawGate = Instruments.Wants("lawgate_s");
         Lw = Instruments.Wants("labor_s");
         Lwk = Instruments.Wants("lwk_s") || Instruments.Wants("pop_s") || Instruments.Wants("urxpd_s") || Instruments.Wants("urxrt_s");
+        LwkRec = Lwk || Lw;   // (1771)
         Mintcap = Instruments.Wants("mintcap_s") || Instruments.Wants("mintreg_s");
         PopClose = Instruments.Wants("popclose_s");
         Paysale = Instruments.Wants("paysale2_s");

@@ -8,7 +8,8 @@ public static partial class Instruments
         + "farmCapPerMonth\tfarmDemandPerMonth\tfarmSoldPerMonth\tfarmPriceOverMcIndex\tfarmRealPriceIndex\tfarmProfitMeanShare\tfarmWageBillPerMonth\tfarmUnemploymentShare\t"
         + "plainFloor0OverSubsIndex\tplainFloor0OverLivIndex\tplainFloor0OverSuffIndex\tplainFloor1OverSubsIndex\tplainFloor1OverLivIndex\tplainFloor1OverSuffIndex\tenactedBindShare"
         + "\tenactedNearFloorShare\tenactedBelowFloorShare\tplainRealPriceMinIndex\tplainTinyPriceRegionShare\tfarmRealPriceMinIndex\tfarmTinyPriceRegionShare"
-        + "\tstepBelowShare\tfloorEndOverStepIndex\tpriceEndOverStepIndex\tbelowNoStepShare\tbelowPriceMovedShare\tbelowFloorMovedShare";
+        + "\tstepBelowShare\tfloorEndOverStepIndex\tpriceEndOverStepIndex\tbelowNoStepShare\tbelowPriceMovedShare\tbelowFloorMovedShare"
+        + "	plainWorkerCapPerMonth	plainDemandOverWorkerCap";   // (1771) 右端の 2 列＝働き手の能力（Σ人数×生産性×働き手の割合）と、その州の需要÷それ
 
     /// <summary>
     /// シミュの状態ではない（ConditionalWeakTable の先例・セーブに載らない）。〔履歴 InstrumentsLw.cs#2〕
@@ -29,6 +30,7 @@ public static partial class Instruments
 
     private sealed class LwAcc
     {
+        public double WorkerCap, DemW;   // (1771) 働き手の能力と、控えのある州の需要
         public double Cap, Demand, Sold, PxMcW, RealW, ProfW, Bill, UnW, UnDen, CapW;
         public double MinReal = double.PositiveInfinity, TinyCap;   // MinReal〔履歴 InstrumentsLw.cs#4〕
     }
@@ -102,20 +104,21 @@ public static partial class Instruments
             cols.Add(F(Div(a.TinyCap, a.CapW)));
         }
         cols.AddRange(tailCols);
+        cols.Add(F(plain.WorkerCap)); cols.Add(F(Div(plain.DemW, plain.WorkerCap)));
         sk.Lab.WriteLine(string.Join('\t', cols));
     }
 
     /// <summary>1 州の 1 つの労働財（人力の生産者）を a に足す。cap＝その州の人力の能力の和・lp＝最初の人力の生産者の担い手 POP の添字（無ければ −1）。</summary>
     private static void LwGood(Region r, World w, Coefficients c, int goodId, LwAcc a, out double cap, out int lp)
     {
-        cap = 0; lp = -1;
+        cap = 0; lp = -1; double prod = 0;
         if (goodId >= r.Markets.Length) return;
         var m = r.Markets[goodId];
         double price = m.Price;
         foreach (var s in r.Producers)
         {
             if (s.GoodId != goodId || !EconomyStep.IsHumanLaborSupply(s) || s.Bankrupt) continue;
-            if (lp < 0) lp = s.LaborPopIndex;
+            if (lp < 0) { lp = s.LaborPopIndex; prod = s.Productivity; }
             if (!(s.Capacity > 0)) continue;
             double mc = EconomyStep.MineralSelfCost(s, r, c, w) + EconomyStep.InputCostPerUnit(s, r, r, c);
             cap += s.Capacity; a.CapW += s.Capacity;
@@ -131,6 +134,7 @@ public static partial class Instruments
             if (real < 1e-3) a.TinyCap += cap;
         }
         a.Cap += cap; a.Demand += m.LastDemand; a.Sold += m.LastSold; a.Bill += m.LastSold * price;
+        if (lp < r.Pops.Count && LwkWorkerCap(r.Pops[lp], prod) is double wc && !double.IsNaN(wc)) { a.WorkerCap += wc; a.DemW += m.LastDemand; }
         if (lp < r.Pops.Count) { double sz = r.Pops[lp].Size; a.UnW += sz * r.Pops[lp].UnemploymentRate.Value; a.UnDen += sz; }
     }
 }

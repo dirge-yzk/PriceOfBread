@@ -1,0 +1,94 @@
+using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>(1771) c229la 労働力の能力を頭数 1 回で数える列（pcost_s の右端 3 列・labor_s の右端 2 列）の番人。事前登録 measurements/m1771_20261210_prereg_la.txt。
+/// 盤面は試験の中で置き、期待値は置いた数から手で作る。計器の静的な選び（SelectTables）を触るので Instruments の収集で直列に回す。</summary>
+[Collection("Instruments")]
+public class InstrumentsLaborCapTests
+{
+    private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+    private static double Num(string s) => s is "nan" or "na" ? double.NaN : double.Parse(s, Inv);
+
+    private static Region Reg(params Producer[] ps)
+    {
+        var m = new Market[Catalog.Goods.Length];
+        for (int g = 0; g < m.Length; g++) m[g] = new Market { Price = 1.0 };
+        return new Region { Name = "a", Markets = m, Pops = [new Pop { Size = 100 }], Producers = [.. ps] };
+    }
+    private static Producer Lab(string recipe, double cap)
+        => new Producer { GoodId = Catalog.LaborId, RecipeName = recipe, Capacity = cap, LastInputFill = 1, Output = 1, MarginalCost = 0.3, Productivity = 7, LaborPopIndex = 0 };
+    private static Dictionary<string, string> Row(List<string> rows, string good)
+    {
+        var h = Instruments.PcostHeaderText.Split('\t');
+        var cols = rows.Select(r => r.Split('\t')).Single(c => c[2] == good);
+        Assert.Equal(h.Length, cols.Length);
+        return h.Zip(cols).ToDictionary(x => x.First, x => x.Second);
+    }
+
+    [Fact]
+    public void T1_人力畜力水車の作り手を置くと新しい列は頭数1回の能力で割り既存のuP50は変わらない()
+    {
+        var r = Reg(Lab("", 10), Lab("畜力", 13), Lab("水車", 11));
+        r.Markets[Catalog.LaborId].LastDemand = 5.0;
+        var w = new World([r], new Coefficients());
+        var row = Row(Instruments.PcostRows([w], 1790), Catalog.Goods[Catalog.LaborId].Name);
+        Assert.Equal(10.0, Num(row["capFillHumanSum"]), 9);
+        Assert.Equal(5.0 / 10.0, Num(row["uP50Head"]), 9);
+        Assert.Equal(5.0 / 10.0, Num(row["uP90Head"]), 9);
+        Assert.Equal(5.0 / 34.0, Num(row["uP50"]), 9);        // 既存の列は全レシピの和のまま
+        Assert.Equal(34.0, Num(row["capFillSum"]), 9);
+        Assert.True(Num(row["uP50Head"]) > 3.0 * Num(row["uP50"]), "頭数 1 回の読みは全レシピの和の 3 倍超（3.4 倍）");
+    }
+
+    [Fact]
+    public void T1b_労働力でない財の行は新しい列が非数()
+    {
+        var r = Reg(new Producer { GoodId = Catalog.FlourId, Capacity = 10, LastInputFill = 1, Output = 1, MarginalCost = 0.2, Inputs = [new Input(Catalog.WheatId, 1.0)] });
+        r.Markets[Catalog.FlourId].LastDemand = 1.0;
+        var row = Row(Instruments.PcostRows([new World([r], new Coefficients())], 1790), Catalog.Goods[Catalog.FlourId].Name);
+        Assert.True(double.IsNaN(Num(row["uP50Head"])) && double.IsNaN(Num(row["capFillHumanSum"])));
+    }
+
+    private static double WorkerCap(double work, double initialWork)
+    {
+        var r = Reg(Lab("", 10));
+        var c = new Coefficients();
+        var pop = r.Pops[0]; pop.InitialWork = initialWork;
+        Instruments.LwkRegion(r, c);
+        Instruments.LwkWork(r, 0, 0.4, work);
+        return Instruments.LwkWorkerCap(pop, 7.0);
+    }
+
+    [Fact]
+    public void T2_働き手の割合を半分にすると働き手の能力が半分になり初回の働き手には依らない()
+    {
+        double full = WorkerCap(0.40, 0.35), half = WorkerCap(0.20, 0.35);
+        Assert.Equal(100 * 7.0 * 0.40, full, 9);
+        Assert.Equal(full / 2.0, half, 9);
+        Assert.Equal(half, WorkerCap(0.20, 0.99), 9);   // InitialWork を読まない
+    }
+
+    [Fact]
+    public void T3_labor_sだけを選んだ走りでも控えが埋まる()
+    {
+        try
+        {
+            Instruments.SelectTables("labor_s");
+            Assert.True(!Tg.Lwk && Tg.Lw && Tg.LwkRec, "labor_s だけ＝lwk_s を書く門は閉じ・控えの門は開く");
+            double v = WorkerCap(0.30, 0.35);
+            Assert.True(!double.IsNaN(v) && v > 0, $"働き手の能力 {v}");
+            Assert.Equal(100 * 7.0 * 0.30, v, 9);
+        }
+        finally { Instruments.SelectTables(null); }
+    }
+
+    [Fact]
+    public void T4_見出しの右端に新しい列がある()
+    {
+        Assert.EndsWith("\tcapFillHumanSum\tuP50Head\tuP90Head", Instruments.PcostHeaderText);
+        Assert.EndsWith("\tplainWorkerCapPerMonth\tplainDemandOverWorkerCap", Instruments.LwHeaderText);
+        Assert.Contains("\tcapFillSum\t", Instruments.PcostHeaderText);
+    }
+}

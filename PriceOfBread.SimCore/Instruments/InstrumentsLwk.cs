@@ -21,7 +21,7 @@ public static partial class Instruments
     /// <summary>hook A（EconomyStep の供給のループの前・毎月）：計器が自分で州の m と POP の役割を数える。</summary>
     internal static void LwkRegion(Region r, Coefficients c)
     {
-        if (!Tg.Lwk) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        if (!Tg.LwkRec) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ・(1771) labor_s も控えを読む
         var reg = LwkRegs.GetOrCreateValue(r);
         reg.Coef = c;
         int n = r.Pops.Count;
@@ -49,7 +49,7 @@ public static partial class Instruments
     /// <summary>hook B（EconomyStep の労働の塊・InitialWork の捕捉の直後・民兵の前）：エンジンが使った <paramref name="workEngine"/> と参加率 <paramref name="part"/> を受け取り、旧と新の式は計器が書く。</summary>
     internal static void LwkWork(Region r, int lp, double part, double workEngine)
     {
-        if (!Tg.Lwk) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
+        if (!Tg.LwkRec) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ・(1771) labor_s も控えを読む
         if (!LwkRegs.TryGetValue(r, out var reg) || reg.Coef is not { } c || lp < 0 || lp >= r.Pops.Count || lp >= reg.Role.Length) return;
         var p = r.Pops[lp];
         var rec = LwkRecs.GetOrCreateValue(p);
@@ -70,6 +70,9 @@ public static partial class Instruments
         rec.Men = men; rec.FemOld = femOld; rec.FemNew = femNew; rec.ChildOld = chOld; rec.ChildNew = chNew; rec.WorkOld = wOld; rec.WorkNew = wNew;
         rec.WorkEng = workEngine; rec.InitEng = p.InitialWork; rec.Militia = p.MilitiaShare.Value; rec.Fresh = true;
     }
+
+    /// <summary>(1771) 働き手の能力＝人数×生産性×働き手の割合（hook B の控え WorkEng＝エンジンが使った働き手の割合を読む・式を写さない）。控えが無ければ非数。</summary>
+    internal static double LwkWorkerCap(Pop p, double productivity) => LwkRecs.TryGetValue(p, out var rec) && rec.HasInit ? p.Size * productivity * rec.WorkEng : double.NaN;
 
     /// <summary>計器の子の重み（pop_s の影が読む）：この POP を労働の hook で見ていれば計器の w_子、見ていなければ ChildWorkFactor。</summary>
     internal static double LwkChildWeight(Pop p, Coefficients c) => LwkRecs.TryGetValue(p, out var rec) && rec.HasInit ? rec.WC : c.ChildWorkFactor;
