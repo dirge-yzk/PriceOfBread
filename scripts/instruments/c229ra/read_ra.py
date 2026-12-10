@@ -167,6 +167,18 @@ def arm(base, armd, start=1):
                 if r['good'] == '缶詰':
                     hh[era(r['year'])] += fnum(r['demandQty'])
         print('  家計の缶詰の需要（時代別）：' + ' '.join(f'{e}:{v:.1f}' for e, v in sorted(hh.items())))
+    # 反証役の低の指摘：侵略の手前の門（膨張の意志・兵力・船・制海権）が縛る側へ移るかの予言を読む行（基線と腕・同じ数え方）
+    gk = ('r_will', 'r_mil', 'r_ship', 'r_sea', 'r_canned', 'r_ok')
+    print('\n## 侵略の門ごとの縛り（warentry_s・全種の和÷evals）')
+    print('腕\tevals\t' + '\t'.join(gk))
+    for lab, d in (('基線', base), ('腕', armd)):
+        g = defaultdict(int)
+        for p in seeds(d, 'warentry').values():
+            for r in rows(p):
+                g['evals'] += int(fnum(r['evals']))
+                for k in gk: g[k] += int(fnum(r.get(k, 0)))
+        print(f'{lab}\t{g["evals"]}\t' + '\t'.join(f'{g[k]/max(1, g["evals"]):.4f}' for k in gk))
+    print('（予言〈遠征の買いが首都の主食の値を押し上げる〉は読む行なし＝記録だけ）')
     inv = [r for p in seeds(armd, 'invade').values() for r in rows(p)]
     if not inv or 'rationMonths' not in inv[0]:
         print('## 腕の invade_s に糧食の列が無い（列 rationMonths）＝読めない'); return
@@ -174,7 +186,7 @@ def arm(base, armd, start=1):
     print('\n## 遠征ごとの糧食（腕の invade_s の右端の列）')
     newok = sum(1 for r in inv if fnum(r['rationHold']) >= fnum(r['rationReq']))
     oldok = sum(1 for r in inv if fnum(r['oldCannedStock']) >= fnum(r['rationReq']))
-    print(f'遠征 {len(inv)}・新の門で通る（持てる量≥要る量）{newok}・旧の門で通った筈（缶詰の在庫≥要る量）{oldok}')
+    print(f'遠征 {len(inv)}・新の門で通る（持てる量≥要る量・作りの上で全件＝確かめの数）{newok}・旧の門で通った筈（缶詰の在庫≥要る量）{oldok}')
     for keyf, lab in ((lambda r: era(r['year']), '時代'), (lambda r: 'T<1' if fnum(r['rationMonths']) < 1 else 'T<3' if fnum(r['rationMonths']) < 3 else 'T<6' if fnum(r['rationMonths']) < 6 else 'T≥6', '遠征の月数')):
         acc = defaultdict(lambda: [0, 0.0, 0.0, 0.0, 0.0])
         for r in inv:
