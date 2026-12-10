@@ -156,15 +156,17 @@ public static class Discovery
         return PoliticalQuantities.Clamp01(s);
     }
 
-    /// <summary>(1762) 旗 1 の自国の項：x＝親の産業の技師 a÷自国の全ての労働の使用・x÷(x＋半分点)。d≦0 の行は 1・a か分母が正でなければ 0。</summary>
-    internal static double OwnCapacityShare(int row, double a, double labN, Coefficients c)
+    /// <summary>(1776) 旗 1 の自国の項：s＝自国の親の産業の技師 a÷同じ親の財の集合で数えた世界の和 <paramref name="aWorld"/>・s÷(s＋半分点)
+    /// （規模で動かない＝親の産業が全ての国で一律に増えても s は同じ・1 国だけ増えればその国の s が上がり他の国が下がる）。
+    /// d≦0 の行は 1・a か世界の和が正でないか非有限なら 0。旧の x＝a÷自国の全ての労働の使用（(1762)）から置き換えた（事前登録 m1776）。</summary>
+    internal static double OwnWorldShare(int row, double a, double aWorld, Coefficients c)
     {
         double d = (Catalog.Discoveries[row].Decade - Catalog.DiscoveryBaseDecade) / 10.0;
         if (!(d > 0)) return 1.0;
-        if (!(a > 0) || !(labN > 0)) return 0.0;
-        double x = a / labN;
+        if (!(a > 0) || !(aWorld > 0) || !double.IsFinite(a) || !double.IsFinite(aWorld)) return 0.0;
+        double sh = a / aWorld;
         double am = c.DiscoveryOwnHalfShare > 0 ? c.DiscoveryOwnHalfShare : 0;
-        return PoliticalQuantities.Clamp01(x / (x + am));
+        return PoliticalQuantities.Clamp01(sh / (sh + am));
     }
 
     internal static double OwnCapacity(int row, double a, Coefficients c)
@@ -476,7 +478,7 @@ public static class Discovery
                 if (p.GoodId < 0 || p.GoodId >= ng || !(Gate(r, p) > 0)) continue;
                 canMake[p.GoodId] = true;
                 if (eng is not null) eng[p.GoodId] += EngineerUse(p);
-                if (stockOn || engineerOut is not null) labN += LaborUse(p);   // (1762) 旧の eng と同じ巡回（州の State を見ない）＝自国の比 x＝a÷L_n の分子と分母は同じ巡回で数える
+                if (engineerOut is not null) labN += LaborUse(p);   // (1776) 計器の列だけ（旧の自国の比 x＝a÷L_n を同じ盤面で数え直す）＝自国の項は世界の割合へ置き換えた
                 var lr = recipes[p.GoodId] ??= new List<Producer>(2);
                 bool seen = false; foreach (var q in lr) if (q.RecipeName == p.RecipeName) { seen = true; break; }
                 if (!seen) lr.Add(p);
@@ -567,8 +569,9 @@ public static class Discovery
             double push = wSum > 0 ? wDom / wSum : 1.0;
             double aRow = eng is not null ? ParentEngineers(row, rp!, eng) : double.NaN;
             if (engineerOut is not null && row < engineerOut.Length) engineerOut[row] = aRow;
-            if (worldOut is not null && row < worldOut.Length) worldOut[row] = engW is not null ? ParentEngineers(row, rp!, engW) : double.NaN;
-            double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnCapacityShare(row, aRow, labN, c)
+            double aWorldRow = engW is not null && (stockOn || worldOut is not null) ? ParentEngineers(row, rp!, engW) : double.NaN;   // (1776) 自国と同じ親の財の集合で数えた世界の和
+            if (worldOut is not null && row < worldOut.Length) worldOut[row] = aWorldRow;
+            double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnWorldShare(row, aRow, aWorldRow, c)
                         : poolOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStage(row, wClock, c) * OwnCapacity(row, aRow, c)
                                                                             : TermMax * (engOn ? EngineerFactor(row, aRow, c) : ratio) * push;
             double s = 0, half = 1;

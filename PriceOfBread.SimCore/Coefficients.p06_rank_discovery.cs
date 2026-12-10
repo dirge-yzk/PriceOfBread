@@ -99,7 +99,7 @@ public sealed partial class Coefficients
     public double DiscoveryOwnHalfPerMonth = 12.5677;     // 単位は W0 と同じ
     public double DiscoveryClockStock = 1;          // (1762) c226ck 旗（波226 既定 1）。1＝時計を知識の在庫（世界の高度労働の使用÷全ての労働の使用＝比を四半期ごとに積んだ月数）で読む・0＝旧の道（絶対量 W÷(W0·d)）
     public double DiscoveryClockRefShare = 0.0215;  // (1762) 旗 1 の時計の参照の比 w_ref（DiscoveryClockWorldPerMonth の置き換え）＝在庫を 12×10×これで割った値が十年の単位＝行の d と比べる。m1759 の基線の比の中央値から（事前登録 m1762）
-    public double DiscoveryOwnHalfShare = 8.92e-4;  // (1762) 旗 1 の自国の項の半分点（DiscoveryOwnHalfPerMonth の置き換え）＝親の産業の技師 a÷自国の全ての労働の使用＝旧の半分点を基線の a と a÷L の中央値の比で写した値（事前登録 m1762）
+    public double DiscoveryOwnHalfShare = 0.005;  // (1776) 旗 1 の自国の項の半分点＝自国の親の産業の技師 a÷同じ親の財の集合で数えた世界の和 Σa（無次元の割合）。(1762) の a÷自国の全ての労働の使用の半分点 8.92e-4 から置き換えた＝m1773 の生の紙の台本で 5 行が窓の内に開き最初の国が英仏に寄る点（事前登録 m1776）
     public double RecipeEquipment = 1;              // 0＝旧の規則（操業規模 Scale は利幅を目標にただで伸び縮みする）＝厳密恒等
     public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
     public double DiscoveryNeedHalfInstitution = 0.5; // 制度（特許・株式会社）の必要性の半分点＝強度（特許＝中核エリート・株式会社＝州の最大工業化度＝旧の閾値と同じ量）がこの値で35

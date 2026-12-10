@@ -41,7 +41,9 @@ public class DiscoveryClockTests
     private static double SHandStock(Coefficients c, double know, double dd)
         => System.Math.Clamp((know / (12.0 * 10.0 * c.DiscoveryClockRefShare) / dd - 1.0) / c.DiscoveryClockRampWidth + 0.5, 0.0, 1.0);
     /// <summary>(1762) 手書きの自国の項 C＝x÷(x＋Am′)・x＝A÷自国の全ての労働の使用（番人の側で数える）。</summary>
-    private static double CHandStock(double a, double labN, double am) => a > 0 && labN > 0 ? a / labN / (a / labN + am) : 0.0;
+    /// (1776) 自国の項は世界の割合 s＝A÷Σa（Σa＝試験の側で数えた財ごとの世界の和を同じ親の財の集合で足した値）・C＝s÷(s＋h)（旧の x＝A÷自国の全ての労働の使用から置き換えた＝事前登録 m1776 の T5）。
+    private static double CHandWorld(double a, double aWorld, double h) => a > 0 && aWorld > 0 ? a / aWorld / (a / aWorld + h) : 0.0;
+    private static double SumOver(double[] perGood, HashSet<int> goods) { double t = 0; foreach (int g in goods) if (g >= 0 && g < perGood.Length) t += perGood[g]; return t; }
 
     private static World Nation(MultiNationSim sim, string name)
         => sim.Nations.Find(n => n.World.SelfPower?.BaseName == name)?.World ?? throw new Xunit.Sdk.XunitException($"{name} が居ない");
@@ -189,13 +191,14 @@ public class DiscoveryClockTests
         var c = sim.Coef;
         double k = KnowAt(c, 7.1);   // (1762) 在庫の時計：d＝7 の行が傾斜の途中（S≈0.64）に来る世界の在庫
         int compared = 0, zeroed = 0, mid = 0, d0 = 0;
+        var ew = DiscoveryWorldShareTests.HandEngWorld(sim);   // (1776) 試験の側で数えた財ごとの技師の世界の和
         foreach (var n in sim.Nations)
         {
             var w = n.World;
             var view = w.LastDiscoveryView;
             Assert.NotNull(view?.KnowledgeMonths);   // (1762) 多国の判定は全ての国へ世界の在庫を渡す
-            var terms = Discovery.Evaluate(w, view! with { KnowledgeMonths = k }, w.Coef, includeKnown: true);   // 検査用の在庫で評価する
-            double labN = DiscoveryPremise.HandLaborN(w);
+            Assert.NotNull(view?.EngWorld);          // (1776) 多国の判定は全ての国へ世界の和を渡す
+            var terms = Discovery.Evaluate(w, view! with { KnowledgeMonths = k, EngWorld = ew }, w.Coef, includeKnown: true);   // 検査用の在庫と世界の和で評価する
             for (int row = 0; row < terms.Length; row++)
             {
                 var d = Catalog.Discoveries[row];
@@ -207,9 +210,10 @@ public class DiscoveryClockTests
                 if (!(dd > 0)) { d0++; continue; }   // d≦0 の行は下の別の検査
                 double a = HandA(w, ParentGoods(row, rp));   // 電動機の親は今の規則（行の財か置き換える先の財＋電力の投入・旗 DiscoveryClockMotorParent は c132kx で消した）
                 double sHand = SHandStock(c, k, dd);
-                double cHand = CHandStock(a, labN, w.Coef.DiscoveryOwnHalfShare);
+                double aw = SumOver(ew, ParentGoods(row, rp));
+                double cHand = CHandWorld(a, aw, w.Coef.DiscoveryOwnHalfShare);
                 double want = Discovery.TermMax * sHand * cHand;
-                Assert.True(System.Math.Abs(terms[row].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{n.World.SelfPower?.BaseName} {d.Name}：技術力 {terms[row].Tech} ≠ 70×S×C＝{want}（A={a}・L={labN}・在庫={k}・S={sHand}）");
+                Assert.True(System.Math.Abs(terms[row].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{n.World.SelfPower?.BaseName} {d.Name}：技術力 {terms[row].Tech} ≠ 70×S×C＝{want}（A={a}・Σa={aw}・在庫={k}・S={sHand}）");
                 compared++; if (a <= 0) { Assert.Equal(0.0, terms[row].Tech); zeroed++; }
                 if (sHand > 0 && sHand < 1 && cHand > 0) mid++;
             }
@@ -427,16 +431,17 @@ public class DiscoveryClockTests
             double k = KnowAt(sim.Coef, dd);   // (1762) 在庫の時計：電動機（d＝10）が S＝1/2 に来る在庫
             double sHand = SHandStock(sim.Coef, k, dd);
             Assert.True(sHand > 0.2 && sHand < 0.8, $"電動機の S が傾斜の途中でない（{sHand}）＝検査が空回りする");
+            var ew = DiscoveryWorldShareTests.HandEngWorld(sim);   // (1776) 試験の側で数えた財ごとの技師の世界の和
             foreach (var n in sim.Nations)
             {
                 var w = n.World;
                 var rp = RepOf(w, motor);
                 if (rp is null) continue;
                 if (Catalog.DiscoveryAfter[motor] >= 0 && !Discovery.Known(w.Discovered, Catalog.DiscoveryAfter[motor])) continue;
-                var terms = Discovery.Evaluate(w, w.LastDiscoveryView! with { KnowledgeMonths = k }, w.Coef, includeKnown: true);
+                var terms = Discovery.Evaluate(w, w.LastDiscoveryView! with { KnowledgeMonths = k, EngWorld = ew }, w.Coef, includeKnown: true);
                 double aSteam = HandA(w, ParentGoods(motor, rp, extraParent: Catalog.SteamEngineId)), aOld = HandA(w, ParentGoods(motor, rp));
                 double a = aOld;
-                double want = Discovery.TermMax * sHand * CHandStock(a, DiscoveryPremise.HandLaborN(w), w.Coef.DiscoveryOwnHalfShare);
+                double want = Discovery.TermMax * sHand * CHandWorld(a, SumOver(ew, ParentGoods(motor, rp)), w.Coef.DiscoveryOwnHalfShare);
                 Assert.True(System.Math.Abs(terms[motor].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{n.World.SelfPower?.BaseName} 電動機（旗 {flag}）：技術力 {terms[motor].Tech} ≠ {want}（A蒸気={aSteam}・A旧={aOld}）");
                 compared++; if (want > 0) positive++;
                 if (aSteam != aOld) differ++;   // 蒸気機関の財を足すと A が変わる国（検査が空回りしていない印）
