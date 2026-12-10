@@ -9,7 +9,7 @@ public static partial class Instruments
         + "plainFloor0OverSubsIndex\tplainFloor0OverLivIndex\tplainFloor0OverSuffIndex\tplainFloor1OverSubsIndex\tplainFloor1OverLivIndex\tplainFloor1OverSuffIndex\tenactedBindShare"
         + "\tenactedNearFloorShare\tenactedBelowFloorShare\tplainRealPriceMinIndex\tplainTinyPriceRegionShare\tfarmRealPriceMinIndex\tfarmTinyPriceRegionShare"
         + "\tstepBelowShare\tfloorEndOverStepIndex\tpriceEndOverStepIndex\tbelowNoStepShare\tbelowPriceMovedShare\tbelowFloorMovedShare"
-        + "	plainWorkerCapPerMonth	plainDemandOverWorkerCap";   // (1771) 右端の 2 列＝働き手の能力（Σ人数×生産性×働き手の割合）と、その州の需要÷それ
+        + "	plainWorkerCapPerMonth	plainDemandOverWorkerCap";   // (1771) 右端の 2 列＝働き手の能力（Σ人数×生産性×働き手の割合×(1−民兵)＝(1774) 民兵を引いた後）と、その州の需要÷それ
 
     /// <summary>
     /// シミュの状態ではない（ConditionalWeakTable の先例・セーブに載らない）。〔履歴 InstrumentsLw.cs#2〕
@@ -39,6 +39,15 @@ public static partial class Instruments
     {
         if (!Tg.Lw) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;
+        var cols = LwRow(w, q);
+        sk.Lab ??= Open("labor", seed);
+        if (!sk.LabHeader) { sk.Lab.WriteLine(LwHeaderText); sk.LabHeader = true; }
+        sk.Lab.WriteLine(string.Join('\t', cols));
+    }
+
+    /// <summary>(1774) labor_s の 1 行の列（LwFold から切り出した＝書く前までの同じ式・試験が州の集め方を値で確かめる）。</summary>
+    internal static List<string> LwRow(World w, int q)
+    {
         var c = w.Coef;
         var plain = new LwAcc(); var farm = new LwAcc();
         var fl = new double[6]; double flW = 0, bindW = 0, bindCap = 0, nearW = 0, belowW = 0;
@@ -85,8 +94,6 @@ public static partial class Instruments
             if (LwSteps.TryGetValue(r, out var srec2)) srec2.Fresh = false;
         }
         double Div(double a, double b) => b > 0 ? a / b : double.NaN;
-        sk.Lab ??= Open("labor", seed);
-        if (!sk.LabHeader) { sk.Lab.WriteLine(LwHeaderText); sk.LabHeader = true; }
         var cols = new List<string>
         {
             q.ToString(System.Globalization.CultureInfo.InvariantCulture), w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), NameOf(w), ((int)w.MinimumWage).ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -105,7 +112,7 @@ public static partial class Instruments
         }
         cols.AddRange(tailCols);
         cols.Add(F(plain.WorkerCap)); cols.Add(F(Div(plain.DemW, plain.WorkerCap)));
-        sk.Lab.WriteLine(string.Join('\t', cols));
+        return cols;
     }
 
     /// <summary>1 州の 1 つの労働財（人力の生産者）を a に足す。cap＝その州の人力の能力の和・lp＝最初の人力の生産者の担い手 POP の添字（無ければ −1）。</summary>

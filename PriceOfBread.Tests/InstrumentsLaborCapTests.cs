@@ -84,6 +84,52 @@ public class InstrumentsLaborCapTests
         finally { Instruments.SelectTables(null); }
     }
 
+    private static Region Reg2(double size, double plainCap, double plainDemand, double farmCap, double farmDemand, double work, double militia)
+    {
+        var m = new Market[Catalog.Goods.Length];
+        for (int g = 0; g < m.Length; g++) m[g] = new Market { Price = 1.0 };
+        m[Catalog.LaborId].LastDemand = plainDemand; m[Catalog.FarmLaborId].LastDemand = farmDemand;
+        var farm = Lab("", farmCap); farm.GoodId = Catalog.FarmLaborId; farm.Productivity = 5;
+        var r = new Region { Name = "a", Markets = m, Pops = [new Pop { Size = size, MilitiaShare = new Share(militia) }], Producers = [Lab("", plainCap), farm] };
+        Instruments.LwkRegion(r, new Coefficients());
+        Instruments.LwkWork(r, 0, 0.4, work);
+        return r;
+    }
+    private static Dictionary<string, string> LwRowOf(params Region[] rs)
+    {
+        var cols = Instruments.LwRow(new World([.. rs], new Coefficients()), 1);
+        var h = Instruments.LwHeaderText.Split('\t');
+        Assert.Equal(h.Length, cols.Count);
+        return h.Zip(cols).ToDictionary(x => x.First, x => x.Second);
+    }
+
+    [Fact]
+    public void T5_labor_sは州ごとに人力の能力と需要を集め農業労働を混ぜず民兵を引く()
+    {
+        // 州 1：人数 100・働き手 0.40・民兵 0・人力の需要 5・農業労働の需要 9。州 2：人数 200・働き手 0.30・民兵 0.5・人力の需要 8・農業労働の需要 11。
+        var row = LwRowOf(Reg2(100, 10, 5, 20, 9, 0.40, 0.0), Reg2(200, 12, 8, 30, 11, 0.30, 0.5));
+        double cap = 100 * 7.0 * 0.40 + 200 * 7.0 * 0.30 * (1.0 - 0.5);   // 280 + 210（farm の生産性 5 は混ざらない）
+        Assert.Equal(490.0, cap, 9);
+        Assert.Equal(cap, Num(row["plainWorkerCapPerMonth"]), 9);
+        Assert.Equal((5.0 + 8.0) / cap, Num(row["plainDemandOverWorkerCap"]), 9);
+        Assert.Equal(22.0, Num(row["plainCapPerMonth"]), 9);   // 既存の列は人力の能力の和のまま
+        Assert.Equal(50.0, Num(row["farmCapPerMonth"]), 9);
+    }
+
+    [Fact]
+    public void T6_民兵の割合0_5の層は働き手の能力が半分で0の層は変わらない()
+    {
+        double Cap(double militia)
+        {
+            var r = Reg2(100, 10, 5, 20, 9, 0.40, militia);
+            return Instruments.LwkWorkerCap(r.Pops[0], 7.0);
+        }
+        Assert.Equal(100 * 7.0 * 0.40, Cap(0.0), 9);
+        Assert.Equal(100 * 7.0 * 0.40 * 0.5, Cap(0.5), 9);
+        Assert.Equal(0.0, Cap(1.0), 9);
+        Assert.Equal(Cap(0.0) * 0.75, Cap(0.25), 9);
+    }
+
     [Fact]
     public void T4_見出しの右端に新しい列がある()
     {
