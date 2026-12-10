@@ -144,8 +144,10 @@ public sealed partial class Coefficients
     // --- 能動侵略の要件 ---
     public double InvadeShipsBase         = 60.0;  // 遠征に要る船（帆船+汽船）の基礎在庫
     public double InvadeMilitaryFactor    = 1.2;   // 自軍の実効戦力が標的軍事力×これ以上で挑める
-    public double InvadeCannedBase        = 20.0;  // 遠征軍の携行糧食（缶詰）の基礎在庫＝全侵略で必須（兵站。缶詰は元来軍隊向けの発明）
-    public double InvadeCannedPerMilitary = 20.0;  // ＋標的の軍事力に比例（大遠征ほど多く食う＝糧食産業を太らせる動機）
+    public double InvadeRationBase        = 20.0;  // 遠征軍の携行糧食の基礎の要る量（栄養の単位）＝全侵略で必須（兵站）。(1772) c229ra 旧名 InvadeCannedBase（値は同じ）＝糧食は栄養を持つ取引できる食べ物を遠征の月数の劣化で数える（World.InvadeRations）
+    public double InvadeRationPerMilitary = 20.0;  // ＋標的の軍事力に比例（大遠征ほど多く食う）。(1772) 旧名 InvadeCannedPerMilitary（値は同じ）
+    public double InvadeMarchKmPerMonth   = 450.0;  // (1772) 陸続きの遠征の行軍の速さ（km/月・物理の定数＝倍率でない）。出どころ：ナポレオン期〜19 世紀の歩兵の行軍は休みを含めて 1 日 15〜25 km＝下の側 15 km×30 日
+    public double InvadeSailKmPerMonth    = 3500.0; // (1772) 海越えの遠征の航行の速さ（km/月・物理の定数）。出どころ：18 世紀末〜19 世紀前半の東インド会社の船の英→インド（喜望峰回り 約 2 万 km）が 5〜6 か月＝1 か月 約 3,300〜4,000 km の下の側
     public double ProximityTensionRange   = 3000.0; // この距離(km)内の列強が反応（隣接で最大、距離に比例して減衰）
     public double ProximityTensionMax     = 35.0;   // 隣接(距離0)時の緊張上乗せ
     public double OpiumExportPressureTension = 40.0;    // 「緊張が高い」とみなす閾値

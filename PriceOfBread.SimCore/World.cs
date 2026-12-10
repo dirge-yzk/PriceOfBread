@@ -1723,13 +1723,13 @@ public sealed class World
     }
 
     // --- 能動侵略（段C・案Y）：戦争熱＋物資（船・兵力）の要件を満たせば、緊張を飛ばして抽象小国へ宣戦。戦争は他国戦争と同一処理 ---
-    private const int InvSailId = Catalog.SailingShipId, InvSteamId = Catalog.SteamshipId, InvQuinineId = Catalog.QuinineId, InvCannedId = Catalog.CannedFoodId;
+    private const int InvSailId = Catalog.SailingShipId, InvSteamId = Catalog.SteamshipId, InvQuinineId = Catalog.QuinineId;
 
-    private double NearestColonyKm(Power t)
+    private double NearestColonyKm(Power t, bool sea = true)   // (1772) sea＝偽は大圏の枝（陸続きの遠征の月数）＝船の要る量は既定の真のまま
     {
         double best = double.MaxValue;
         // seaDist〔履歴 World.cs#271〕
-        bool seaDist = Diplomacy is not null && SelfPower is not null;
+        bool seaDist = sea && Diplomacy is not null && SelfPower is not null;
         bool suezOk = seaDist && Diplomacy!.ChokeOpenFor(Diplomacy.SuezId, SelfPower);
         bool panamaOk = seaDist && Diplomacy!.ChokeOpenFor(Diplomacy.PanamaId, SelfPower);
         foreach (var col in t.ColonyList)
@@ -1755,8 +1755,36 @@ public sealed class World
     }
 
     internal double InvShipStock() => (InvSailId < Region.Markets.Length ? Region.Markets[InvSailId].Stock : 0) + (InvSteamId < Region.Markets.Length ? Region.Markets[InvSteamId].Stock : 0);
-    internal double InvCannedStock() => InvCannedId < Region.Markets.Length ? Region.Markets[InvCannedId].Stock : 0;
-    internal double InvadeCannedReq(Power t) => Coef.InvadeCannedBase + Coef.InvadeCannedPerMilitary * t.Military;
+    // (1772) c229ra 糧食の読み口（台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」）：CanInvade の門・Invade の買い・キニーネの量・計器の影の門が読む 1 本。
+    //   糧食＝栄養を持ち取引できる財・持てる量＝Σ 首都の在庫×栄養×(1−劣化)^T・T＝遠征の月数（距離÷行軍の速さ＝物理の定数）。旧＝首都の缶詰の在庫だけ。
+    internal static bool IsRationGood(Good g) => g.Nutrition > 0 && !g.NonTradeable;
+    internal static double RationSurvival(Good g, double months) => Math.Pow(1.0 - g.WearRatePerMonth, months);
+    internal double InvadeMonths(Power t) => Diplomacy is { } d && SelfPower is { } sp && d.IsSeaCrossing(sp, t) ? NearestColonyKm(t) / Coef.InvadeSailKmPerMonth : NearestColonyKm(t, sea: false) / Coef.InvadeMarchKmPerMonth;
+    internal double InvadeRationReq(Power t) => Coef.InvadeRationBase + Coef.InvadeRationPerMilitary * t.Military;
+    internal (double Req, double Holdable, double Months) InvadeRations(Power t)
+    {
+        double months = InvadeMonths(t), hold = 0;
+        foreach (var g in Region.Goods) if (IsRationGood(g) && g.Id < Region.Markets.Length) hold += Region.Markets[g.Id].Stock * g.Nutrition * RationSurvival(g, months);
+        return (InvadeRationReq(t), hold, months);
+    }
+    /// <summary>(1772) 要る量を〈値段÷(栄養×生き残り)〉の安い順（同じ値は財の番号の順）に、財ごとに min(残り÷(栄養×生き残り), 在庫) を戦費で買う。
+    /// 残りは計画した量で減らす＝資金の比と値段の絞りで買えなかった分は他の財で埋めない（旧の缶詰の買いと同じ扱い）。</summary>
+    private void BuyRations(double req, double months)
+    {
+        var order = new List<(double Key, int Id, double Per)>();
+        foreach (var g in Region.Goods)
+            if (IsRationGood(g) && g.Id < Region.Markets.Length && Region.Markets[g.Id].Stock > 0)
+            { double per = g.Nutrition * RationSurvival(g, months); if (per > 0) order.Add((Math.Max(Region.Markets[g.Id].Price, 1e-9) / per, g.Id, per)); }
+        order.Sort((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Id.CompareTo(b.Id));
+        double rest = req;
+        foreach (var (_, id, per) in order)
+        {
+            if (!(rest > 1e-9)) break;
+            double plan = Math.Min(rest / per, Region.Markets[id].Stock);
+            Colonial.BuyUpkeepGood(this, Region, id, plan, TreasuryCat.WarCost);
+            rest -= plan * per;
+        }
+    }
     // ⚠ここが AI とプレイヤーの合流点（CanInvade・Invade の実消費・UI の ExpansionCostFor の三者が読む唯一の式）＝対称は自動的に保たれる。〔履歴 World.cs#273〕
     internal double InvadeWillCost(Power t) => Diplomacy is not null && SelfPower is not null
         ? Diplomacy.ColonizeWillCost(SelfPower, t, Coef)
@@ -1787,7 +1815,7 @@ public sealed class World
             if (InvShipStock() < InvadeShipReq(target)) { reason = "船が不足"; return false; }
             if (Diplomacy.SeaControl(SelfPower, target) < Coef.InvadeSeaControlMin) { reason = "制海権が不足"; return false; }
         }
-        if (InvCannedStock() < InvadeCannedReq(target)) { reason = "糧食(缶詰)が不足"; return false; }
+        { var rr = InvadeRations(target); if (rr.Holdable < rr.Req) { reason = "糧食が不足"; return false; } }   // (1772) 持てる糧食（劣化を遠征の月数で掛けた量）
         // 不足分はマラリア損耗（遠征軍が溶ける）として Invade で実コスト化（偽ブレーキを実コストへ）。〔履歴 World.cs#277〕
         return true;
     }
@@ -1810,10 +1838,13 @@ public sealed class World
                 if (InvSteamId < Region.Markets.Length) Colonial.BuyUpkeepGood(this, Region, InvSteamId, Region.Markets[InvSteamId].Stock * frac, TreasuryCat.WarCost);
             }
         }
-        Colonial.BuyUpkeepGood(this, Region, InvCannedId, InvadeCannedReq(target), TreasuryCat.WarCost);   // 遠征軍が携行糧食を食う（全侵略）
-        if (target.RequiresQuinine)   // 熱帯（マラリア）標的：防護に要るキニーネは「養う遠征軍と同規模」＝缶詰要求量を流用（曝露＝物理）。未防護の兵が既存の疫病致死率で死ぬ＝マラリア専用倍率を置かない
+        var rations = InvadeRations(target);   // 遠征軍が携行糧食を食う（全侵略）＝(1772) 糧食の財を値段÷生き残りの安い順に買う
+        if (Instruments.On) Instruments.InvadeRationsBefore(Diplomacy!, this, rations.Months, rations.Req);
+        BuyRations(rations.Req, rations.Months);
+        if (Instruments.On) Instruments.InvadeRationsAfter(Diplomacy!, this);
+        if (target.RequiresQuinine)   // 熱帯（マラリア）標的：防護に要るキニーネは「養う遠征軍と同規模」＝糧食の要る量を流用（曝露＝物理）。未防護の兵が既存の疫病致死率で死ぬ＝マラリア専用倍率を置かない
         {
-            double need = InvadeCannedReq(target);
+            double need = rations.Req;
             double fill = PoliticalQuantities.Clamp01(Colonial.BuyUpkeepGood(this, Region, InvQuinineId, need, TreasuryCat.WarCost) / Math.Max(1e-9, need));   // 買えた分だけ防護に充てる（(1167) で植民地の毎月のキニーネは消した＝遠征だけが買う）
             double exposed = 1.0 - fill;
             if (exposed > 1e-9)   // （未防護割合×兵士数）が EpidemicSeverity（既存の疫病致死率）で死ぬ＝疫病と同じ死の記帳の1本（KillPops・段4e J＝人口の台帳・粗死亡の計器）

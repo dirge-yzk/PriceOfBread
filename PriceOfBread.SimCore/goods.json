@@ -1144,7 +1144,7 @@
     "isColonial": false,
     "nonTradeable": false,
     "grainChain": false,
-    "nutrition": -1,
+    "nutrition": 1,
     "wearRatePerMonth": 0.005,
     "use": "Consumed"
   },

@@ -10,12 +10,12 @@ public static partial class Instruments
     internal static bool WarIsJoin(int code) => code is 4 or 5 or 8;
 
     /// <summary>CanInvade の理由の文字列（World.cs の文字列そのまま）。添字＝件数の列。末尾の other は未知の文字列。</summary>
-    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "標的が弱小国でない", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食(缶詰)が不足"];
+    internal static readonly string[] WarReasons = ["", "外交なし", "自国", "標的が弱小国でない", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食が不足"];
     internal static readonly string[] WarReasonCols = ["ok", "noDip", "self", "weak", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "will", "mil", "ship", "sea", "canned", "other"];
 
     /// <summary>影の評価の門の番号（0＝全て通った）。World.CanInvade の門の順。</summary>
     internal static readonly string[] WarShadowGates = ["pass", "dependent", "suzerainOf", "noLand", "atWar", "ally", "maxDep", "will", "mil", "ship", "sea", "canned"];
-    internal static readonly string[] WarShadowReasons = ["", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食(缶詰)が不足"];
+    internal static readonly string[] WarShadowReasons = ["", "既に従属", "従属関係", "奪う領土なし", "交戦中", "同盟国", "属国が上限", "余剰戦力が不足", "兵力が不足", "船が不足", "制海権が不足", "糧食が不足"];
 
     sealed class WarEntryAcc
     {
@@ -251,7 +251,7 @@ public static partial class Instruments
             if (gw.InvShipStock() < gw.InvadeShipReq(t)) return 9;
             if (d.SeaControl(self, t) < c.InvadeSeaControlMin) return 10;
         }
-        if (gw.InvCannedStock() < gw.InvadeCannedReq(t)) return 11;
+        { var rr = gw.InvadeRations(t); if (rr.Holdable < rr.Req) return 11; }   // (1772) c229ra 糧食の読み口（CanInvade と同じ 1 本）＝列の鍵 canned は読み手の台本のために残す（意味は糧食）
         return 0;
     }
 
