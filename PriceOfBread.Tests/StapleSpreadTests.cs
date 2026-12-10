@@ -39,7 +39,7 @@ public class StapleSpreadTests
 
     /// <summary>1 か月だけ消費を回す。stock＝主食 5 財の在庫・budgetPerHead＝判定する POP の 1 人あたりの貯蓄・otherBudget＝他の POP の貯蓄。</summary>
     static (World W, Region R) Month(double spread, double[] stock, double budgetPerHead, Action<Coefficients>? coef = null, NationConfig? nation = null, INationAgent? agent = null,
-        bool ins = false, double[]? px = null, double otherBudget = 1e12)
+        bool ins = false, double[]? px = null, double otherBudget = 1e12, Func<World, Action>? guard = null, bool otherPerHead = false)
     {
         bool saved = Instruments.On;
         Instruments.On = ins;
@@ -49,8 +49,10 @@ public class StapleSpreadTests
             Board(w, spread, coef);
             var r = w.Region;
             for (int i = 0; i < 5; i++) { r.Markets[Staples[i]].Price = (px ?? Px)[i]; r.Markets[Staples[i]].Stock = stock[i]; }
-            for (int i = 0; i < r.Pops.Count; i++) r.Pops[i].SetSavings(Judged(r, i) ? budgetPerHead * r.Pops[i].Size : otherBudget);
+            for (int i = 0; i < r.Pops.Count; i++) r.Pops[i].SetSavings(Judged(r, i) ? budgetPerHead * r.Pops[i].Size : otherPerHead ? otherBudget * r.Pops[i].Size : otherBudget);   // (1769) otherPerHead＝判定しない POP も 1 人あたり
+            var post = guard?.Invoke(w);   // (1769) 保存の確かめ（月の前に基準を取り、月の後に確かめる）
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+            post?.Invoke();
             return (w, r);
         }
         finally { Instruments.On = saved; }
@@ -267,5 +269,199 @@ public class StapleSpreadTests
             }
             finally { Instruments.On = saved; }
         }
+    }
+
+    // ---------------------------------------------------------------- (1769) c228fq (b′)
+    // 事前登録 measurements/m1769_20261210_prereg_fq.txt（追記 1 で B1・B3 の盤面を改めた）。一部だけ縛られる層（2 回目の初めの予算が残りの必要×最も安い財の買い値には届くが、籠の値には届かない層）の盤面。
+    // 縛られる組＝判定しない POP（州の残りの必要の大半）に 1 人あたりの貯蓄 b を段に分けて置く・縛られない組＝判定する POP（1e12）。家計の借りは 0（PopDebtDriven＝0）。
+
+    static readonly double[] Levels = Enumerable.Range(0, 121).Select(k => 0.2 + 0.01 * k).ToArray();   // 縛られる組の 1 人あたりの貯蓄の段（試験の盤面の値）
+    static readonly double[] PxB = [0.45, 0.45, 0.5, 0.6, 0.7];   // パンと米（在庫 0）を野菜より安く置く＝好む食の費用≦安い食の費用＝λ＝1（1 回目は較正の月と本番の月で同じ）・2 回目の最初の財の買い値 bp0＝0.45
+
+    readonly record struct BindRun(double Rc0u, double Rcb, double BoundUnmetA, double[] Got2, double[] Rest2, double BoundUnmet, double FreeUnmet);
+
+    /// <summary>締めの後の食の不足 FoodNeed−FoodMet の和（判定する POP・それ以外）。</summary>
+    static (double J, double U) Unmet(Region r)
+    {
+        double j = 0, u = 0;
+        for (int i = 0; i < r.Pops.Count; i++) { double d = r.Pops[i].FoodNeed - r.Pops[i].FoodMet; if (!(d > 0)) continue; if (Judged(r, i)) j += d; else u += d; }
+        return (j, u);
+    }
+
+    /// <summary>較正の月 2 本（縛られる組の貯蓄 0 と b・野菜とジャガイモとトウモロコシの在庫 1e9＝2 回目は野菜だけ）と本番の月 1 本。
+    /// 本番の 2 回目の初めの残りの在庫を f×rcb（rcb＝貯蓄 b の較正の月の 2 回目の野菜＝縛られない組の残りの必要＋縛られる組が野菜の値で買える量）に置く（1 回目に売れた量は較正の月と同じ）。</summary>
+    static BindRun Bind(double[] f, double b, Func<World, Action>? guard = null, Action<Region>? inspect = null)
+    {
+        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
+        double[] big = [0, 0, 1e9, 1e9, 1e9];
+        var (w0, _) = Month(1, big, 1e12, noDebt, ins: true, px: PxB, otherBudget: 0);
+        double rc0u = Instruments.F2Of(w0)!.Got2Good[2];
+        var (wa, ra) = Month(1, big, 1e12, noDebt, ins: true, px: PxB, otherBudget: b, otherPerHead: true);
+        var aa = Instruments.F2Of(wa)!;
+        double rcb = aa.Got2Good[2];
+        Assert.True(rc0u > 0 && rcb >= rc0u && aa.Got2Good[3] == 0 && aa.Got2Good[4] == 0, $"較正の月が立たない（rc0u {rc0u}・rcb {rcb}・ジャガイモ {aa.Got2Good[3]}・トウモロコシ {aa.Got2Good[4]}）");
+        var st = new double[5];
+        for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f[k] * rcb) / (1 - Wear(ra, g)); }
+        var (w, r) = Month(1, st, 1e12, noDebt, ins: true, px: PxB, otherBudget: b, otherPerHead: true, guard: guard);
+        inspect?.Invoke(r);
+        var a = Instruments.F2Of(w)!;
+        var got = new double[5]; var rest = new double[5];
+        for (int k = 0; k < 5; k++) { got[k] = a.Got2Good[k]; rest[k] = a.Rest2Good[k]; }
+        var (j, u) = Unmet(r);
+        return new BindRun(rc0u, rcb, Unmet(ra).U, got, rest, u, j);
+    }
+
+    /// <summary>一部だけ縛られる段：較正の月（最も安い在庫の財〔野菜〕が十分）に縛られる組が足り（予算≧R×野菜の買い値≧R×bp0）、本番の月の縛られる組の不足が
+    /// 最も高い段の不足（縛られない＝在庫の割り当てだけの不足）より多い（予算＜籠の値で R を買う費用）。</summary>
+    static bool Partial(BindRun t, double unboundLevel) => t.BoundUnmetA <= 1e-9 * t.Rcb && t.BoundUnmet > unboundLevel + 1e-6 * t.Rcb;
+
+    /// <summary>(b′) B1（門・一部だけ縛られる層）：値は PxB。2 回目の初めの残りの在庫を野菜 0.2・ジャガイモ 0.4・トウモロコシ 0.3（×rcb）。
+    /// 全ての段で、2 回目に売れ残り（残りの在庫の和−2 回目に売れた量の和＝実際に移った量）と縛られない組の不足が同居しない＝
+    /// 2 回目に売れた量の和＝min(残りの在庫の和, 縛られない組の残りの必要＋縛られる組が籠の値で買える量)（縛られない組に不足が残る段は残りの在庫の和・1e-6）。
+    /// 対照：一部だけ縛られる段が 1 つ以上・そのうち縛られない組に不足が残る段が 1 つ以上・最も高い 2 段で縛られる組の不足が同じ。
+    /// 最も安い財の値で縛る形（(1735) の形）は、一部だけ縛られる層が F2Q に届く前に予算が尽き高い財が売れ残る＝赤（突然変異 μ1）。</summary>
+    [Fact]
+    public void B1_一部だけ縛られる層が混ざる州で2回目に売れた量の和は残りの在庫の和_最も安い財の値で縛る形は売れ残る()
+    {
+        double[] f = [0, 0, 0.2, 0.4, 0.3];
+        var ts = Levels.Select(b => Bind(f, b)).ToArray();
+        double top = ts[^1].BoundUnmet;
+        Rel(ts[^2].BoundUnmet, top, 1e-9, "対照：最も高い 2 段で縛られる組の不足が同じ（縛られない＝在庫の割り当てだけの不足）");
+        int partial = 0, partialShort = 0;
+        for (int l = 0; l < Levels.Length; l++)
+        {
+            double b = Levels[l]; var t = ts[l];
+            for (int k = 2; k < 5; k++) Rel(f[k] * t.Rcb, t.Rest2[k], 1e-6, $"段 {b:G4}：対照 2 回目の初めの残りの在庫（置いた {f[k]}×rcb・財 {k}）");
+            double restSum = t.Rest2.Sum(), sold = t.Got2.Sum(), unsold = restSum - sold;
+            bool part = Partial(t, top), freeShort = t.FreeUnmet > 1e-6 * t.Rcb;
+            if (part) { partial++; if (freeShort) partialShort++; }
+            _out.WriteLine($"段 {b:G4}：rc0u {t.Rc0u:G6}・rcb {t.Rcb:G6}・較正の縛られる組の不足 {t.BoundUnmetA:G6}・本番の縛られる組の不足 {t.BoundUnmet:G6}・縛られない組の不足 {t.FreeUnmet:G6}・売れた {sold:G6}・残りの在庫 {restSum:G6}・一部 {part}");
+            if (freeShort) Rel(restSum, sold, 1e-6, $"段 {b:G4}：縛られない組に不足 {t.FreeUnmet:G6} が残るのに 2 回目に在庫が売れ残った（売れ残り {unsold:G6}・一部 {part}）");
+        }
+        Assert.True(partial >= 1 && partialShort >= 1, $"対照：一部だけ縛られる段 {partial}・そのうち縛られない組に不足が残る段 {partialShort}");
+    }
+
+    /// <summary>(b′) B4（門・縛りすぎない）：籠の全体が足りる盤面（2 回目の初めの残りの在庫を野菜 0.3・ジャガイモ 0.4・トウモロコシ 0.6〔×rcb〕＝届かない残り 0）。
+    /// 一部だけ縛られる段（較正の月に縛られる組が足りる）で、締めの後に不足が残る縛られる組の POP は、主食に払った額（財ごとの PopBought×試験が置いた値の和）が月初に置いた貯蓄 b×人数に届く（1e-6）＝籠の値で買える量を買い切る。
+    /// 対照：その POP が 1 つ以上・その段で 2 回目に在庫が売れ残る。籠の最も高い買い値で縛る形・二分の向きを違えた形は予算を余して不足を残す＝赤（μ2・μ4）。</summary>
+    [Fact]
+    public void B4_籠の全体が足りる州で不足が残る縛られる層は籠の値で買える量を買い切る_縛りすぎる形は予算を余す()
+    {
+        double[] f = [0, 0, 0.3, 0.4, 0.6];
+        int n = 0;
+        foreach (double b in Levels)
+        {
+            var rows = new List<(string Cls, double Unmet, double Spent, double Sav)>();
+            var t = Bind(f, b, inspect: r =>
+            {
+                for (int i = 0; i < r.Pops.Count; i++)
+                {
+                    var p = r.Pops[i];
+                    if (Judged(r, i) || !(p.Size > 1e-6) || !(p.FoodNeed - p.FoodMet > 1e-9 * p.FoodNeed)) continue;
+                    if (i == r.InvestorPopIndex) continue;   // 投資家は貯蓄の一部（1−IndInvestmentFrac）だけを月の予算にする（貯蓄 b×人数が予算でない）＝読まない
+                    double spent = 0;
+                    for (int k = 0; k < 5; k++) if (r.Markets[Staples[k]].PopBought is { } pb && i < pb.Length) spent += pb[i] * PxB[k];
+                    rows.Add((p.ClassName, p.FoodNeed - p.FoodMet, spent, b * p.Size));
+                }
+            });
+            if (!(t.BoundUnmetA <= 1e-9 * t.Rcb) || rows.Count == 0) continue;   // 一部だけ縛られる段（較正の月に縛られる組が足りる＝予算≧R×最も安い在庫の財の買い値）だけを読む
+            Assert.True(t.Rest2.Sum() - t.Got2.Sum() > 1e-6 * t.Rcb, $"段 {b:G4}：対照 2 回目に在庫が売れ残らない（籠の全体が足りる盤面でない）");
+            foreach (var (cls, unmet, spent, sav) in rows)
+            {
+                n++;
+                _out.WriteLine($"段 {b:G4}：{cls} 不足 {unmet:G6}・主食に払った額 {spent:G8}・貯蓄 {sav:G8}");
+                Assert.True(spent >= (1 - 1e-6) * sav, $"段 {b:G4}：{cls} は不足 {unmet:G6} を残して主食に {spent:R}（貯蓄 {sav:R}）しか払わない");
+            }
+        }
+        Assert.True(n >= 1, $"対照：不足が残る縛られる組の POP が無い（{n}）");
+    }
+
+    /// <summary>(b′) B2（門・縛りが効かない時は変わらない）：野菜・ジャガイモ・トウモロコシの在庫 1e9（2 回目は最も安い野菜だけ・籠の値＝最も安い買い値）・パンの値 6.0（籠の最も高い買い値）。
+    /// 判定する POP の 1 人あたりの貯蓄を好む食の費用（試験の値と goods.json の基礎の必要量）の 1.1 倍に置く＝籠の値で残りの必要を買える。判定する POP の締めの後の不足 0・2 回目に売れた量は野菜だけ（(1735) の形と同じ）。
+    /// 籠の値ではなく籠の最も高い財の値で縛る形は、その層を縛って不足を残す＝赤（突然変異 μ2）。</summary>
+    [Fact]
+    public void B2_全ての層の予算が籠の費用以上なら縛らない_籠の最も高い財の値で縛る形は不足を残す()
+    {
+        double[] px = [6.0, 1.5, 0.5, 0.6, 0.7];
+        double cPref = 0; for (int i = 0; i < 5; i++) cPref += E[i] * px[i];
+        var (w, r) = Month(1, [0, 0, 1e9, 1e9, 1e9], 1.1 * cPref, c => c.PopDebtDriven = 0, ins: true, px: px);
+        var a = Instruments.F2Of(w)!;
+        var (uj, _) = Unmet(r);
+        int n = 0; double need = 0;
+        for (int i = 0; i < r.Pops.Count; i++) if (Judged(r, i)) { n++; need += r.Pops[i].FoodNeed; }
+        _out.WriteLine($"判定の POP {n}・必要 {need:G6}・不足 {uj:G6}・2 回目 野菜 {a.Got2Good[2]:G6}・ジャガイモ {a.Got2Good[3]:G6}・トウモロコシ {a.Got2Good[4]:G6}");
+        Assert.True(n >= 3 && need > 0 && a.Got2Good[2] > 0, $"対照：判定の POP {n}・必要 {need}・2 回目の野菜 {a.Got2Good[2]}");
+        Assert.True(uj <= 1e-9 * need, $"籠の値で買える層に不足が残った {uj:R}（必要 {need:R}）");
+        Assert.True(a.Got2Good[3] == 0 && a.Got2Good[4] == 0, $"2 回目に野菜より高い財が売れた（ジャガイモ {a.Got2Good[3]}・トウモロコシ {a.Got2Good[4]}）");
+    }
+
+    /// <summary>(b′) B3（門・保存）：B1 の全ての段の本番の月で、基礎貨幣（MoneyConservation）が閉じ、主食 5 財の 2 回目に売れた量が 2 回目の初めの在庫を超えず、
+    /// 在庫が負にならず POP の残りの予算が丸めの外で負にならず（−1e-9）有限。対照：一部だけ縛られる段が 1 つ以上（B1 と同じ判定）。
+    /// （GoodsBalance は月 1 本の EconomyStep では前の在庫が置かれない市場があり使えない＝主食の売れた量≦在庫で読む）</summary>
+    [Fact]
+    public void B3_一部だけ縛られる層が混ざる州で貨幣と財の収支が閉じる()
+    {
+        double[] f = [0, 0, 0.2, 0.4, 0.3];
+        var ts = new List<BindRun>();
+        foreach (double b in Levels)
+        {
+            var t = Bind(f, b, guard: w =>
+            {
+                var mc = new MoneyConservation(w);
+                return () =>
+                {
+                    mc.Check(w);
+                    foreach (var m in w.Region.Markets) Assert.True(m.Stock >= 0 && double.IsFinite(m.Stock), $"段 {b}：在庫 {m.Stock}");
+                    foreach (var p in w.Region.Pops) Assert.True(p.RemainingBudget >= -1e-9 && double.IsFinite(p.RemainingBudget), $"段 {b}：{p.ClassName} の残りの予算 {p.RemainingBudget}");
+                };
+            });
+            for (int k = 0; k < 5; k++) Assert.True(t.Got2[k] >= 0 && t.Got2[k] <= t.Rest2[k] * (1 + 1e-12), $"段 {b:G4}：財 {k} の 2 回目に売れた量 {t.Got2[k]:R} が 2 回目の初めの在庫 {t.Rest2[k]:R} を超えた");
+            ts.Add(t);
+        }
+        int partial = ts.Count(t => Partial(t, ts[^1].BoundUnmet));
+        Assert.True(partial >= 1, $"対照：一部だけ縛られる段が無い（{partial}）");
+    }
+    /// <summary>(b′) B5（門・届かない残りのある月に縛りすぎない・事前登録の追記 3）：値はパンと米（在庫 0）0.45・野菜 0.9・ジャガイモ 1.0・トウモロコシ 1.1（払う単価が最も安い財の値 bp0 を必ず超える）。
+    /// 縛られる組＝判定する POP（1 人あたりの貯蓄 b）・縛られない組＝判定しない POP（1e12）。較正の月（野菜とジャガイモとトウモロコシの在庫 1e9）の 2 回目の野菜 rcb の f 倍を本番の 2 回目の初めの在庫に置く。
+    /// 2 回目に在庫が全て売れて縛られない組に不足が残る段（届かない残り U＞0）で、不足が残る判定する POP の残した額（置いた貯蓄−主食に払った額）≦0.03×置いた貯蓄。
+    /// 対照：その段が 1 つ以上・その POP が 1 つ以上。籠の値に U の項を入れて縛る形（4b433e30c の形）は予算を余す＝赤（突然変異 μ5）。</summary>
+    [Fact]
+    public void B5_届かない残りのある州で不足が残る縛られる層は予算を余さない_籠の値にUの項を入れて縛る形は予算を余す()
+    {
+        double[] px = [0.45, 0.45, 0.9, 1.0, 1.1];
+        double[] f = [0, 0, 0.3, 0.3, 0.3];
+        Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
+        double[] big = [0, 0, 1e9, 1e9, 1e9];
+        int lv = 0, n = 0;
+        foreach (double b in new[] { 0.45, 0.55, 0.65, 0.75 })
+        {
+            var (wa, ra) = Month(1, big, b, noDebt, ins: true, px: px);
+            var aa = Instruments.F2Of(wa)!;
+            double rcb = aa.Got2Good[2];
+            Assert.True(rcb > 0 && aa.Got2Good[3] == 0 && aa.Got2Good[4] == 0, $"段 {b}：較正の月が立たない（rcb {rcb}）");
+            var st = new double[5];
+            for (int k = 2; k < 5; k++) { int g = Staples[k]; st[k] = (ra.Markets[g].LastSold - aa.Got2Good[k] + f[k] * rcb) / (1 - Wear(ra, g)); }
+            var (w, r) = Month(1, st, b, noDebt, ins: true, px: px);
+            var a = Instruments.F2Of(w)!;
+            var (uj, uu) = Unmet(r);
+            double restSum = 0, sold = 0;
+            for (int k = 0; k < 5; k++) { restSum += a.Rest2Good[k]; sold += a.Got2Good[k]; }
+            bool uPos = restSum - sold <= 1e-6 * rcb && uu > 1e-6 * rcb;
+            _out.WriteLine($"段 {b:G4}：rcb {rcb:G6}・残りの在庫 {restSum:G6}・売れた {sold:G6}・縛られる組の不足 {uj:G6}・縛られない組の不足 {uu:G6}・U＞0 {uPos}");
+            if (!uPos) continue;
+            lv++;
+            for (int i = 0; i < r.Pops.Count; i++)
+            {
+                var p = r.Pops[i];
+                if (!Judged(r, i) || !(p.Size > 1e-6) || !(p.FoodNeed - p.FoodMet > 1e-9 * p.FoodNeed) || i == r.InvestorPopIndex) continue;
+                double spent = 0;
+                for (int k = 0; k < 5; k++) if (r.Markets[Staples[k]].PopBought is { } pb && i < pb.Length) spent += pb[i] * px[k];
+                double sav = b * p.Size;
+                n++;
+                _out.WriteLine($"段 {b:G4}：{p.ClassName} 不足 {p.FoodNeed - p.FoodMet:G6}・払った {spent:G8}・貯蓄 {sav:G8}・残した割合 {(sav - spent) / sav:G4}");
+                Assert.True(sav - spent <= 0.03 * sav, $"段 {b:G4}：{p.ClassName} は不足を残して貯蓄 {sav:R} のうち {sav - spent:R} を余した");
+            }
+        }
+        Assert.True(lv >= 1 && n >= 1, $"対照：U＞0 の段 {lv}・不足が残る縛られる組の POP {n}");
     }
 }
