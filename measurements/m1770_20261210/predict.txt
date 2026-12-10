@@ -1,0 +1,34 @@
+(1770) 合流（波228）の予言（merge と腕の前にコミットする）
+書き手 Opus 5.5・2026-12-10 15:4x・基点 origin/main 005fadb50（基線 m1767・SOURCE-HASH ec32d71cf3ad5079）
+
+[入れる線と順]
+- 恒等・道具 c228zm（頭 d7b94ecf4・事前登録 de798fe5f・0 の 74＝an_steam.py の機械の全体 T＝m÷H_英 を全ての国に共通に置き H′＝H×T/(1+T)・an_gate.py の注 2 行）
+  → 挙動 c228fq（頭 f27e6dd07・事前登録 f8b963911・2 の㊱ (b′)＝食の 2 段の 2 回目で一部だけ縛られる層の縛る値を払う単価 p̃＝C÷Rc の不動点にする・新しい旗なし・3 回の規則の 1 回目）
+- 持ち主のファイルの重なり：無し（git merge-tree で zm×fq は衝突 0）。
+- 消す名（★(773)）：zm は名を消さない（convert の名と戻りの型は同じ）。fq は SimCore で 4 行を消して書き直す（StapleShare2 の rc の 1 行と注・台帳の 1 行・f2_s の見出しの 1 行＝名は消さない）＝他の枝で grep する名は無い。
+- 段 ⑥：App・Display・Runner と EventRecord.cs は 2 本とも 0 行（git diff --stat）。zm は SimCore も 0 行。fq の SimCore は 2 ファイル +48／−5。
+- コミットの署名：zm 2 本 Sonnet 5.5・fq 11 本 Opus 5.5（全て Co-Authored-By あり）・件名と本文に〈証明〉〈承認〉の字 0。
+
+[腕 Z は起こさない〈AI の推奨〉]
+- zm は SimCore 0 行（git diff --stat 005fadb50 origin/c228zm -- PriceOfBread.SimCore が 0 行）＝SimCore の恒等を測る物が無い。
+- fq は新しい旗を置かず既定の道を変える＝旗 0 の器が無い。次に腕 Z を起こす合流へ渡す宣言は fq の --grown-ok f2_s --tests-delta 5 --cost-allow 主食の台帳と配り直し（ident.cfg の末に写す）。
+
+[NG の基準の作り直し（zm）]
+- zm の新しい an_steam.py で measurements/ng1767_20261210/gate_m1767.txt から steam だけを作り直し、他の 12 節は写す＝measurements/ng1767s_20261210（タグ m1767）。
+- 予言：蒸気の NG 34→32（墺 1853・西 1853 が NG→可）・他の節は全行一致・NG の合計 126→124。steam は線の measurements/m1768_20261210/steam_new_m1767.txt とバイト一致。fq の M はこの基準と比べる。
+
+[⓪（zm＋fq の合わせた木・SKIPINS=1）]
+- 省く条件に当たらない：合わせた木の Tests は fq のフルスイートの木 8df606a02 から f27e6dd07 の 2 ファイル 4 行（写しの番人の取り直し）だけ違う＝回す。
+- 予言：Category!=FullLength 3822（Tests 3561〔3556＋5 fq〕＋Tests.Ui 261）＝--list-tests と一致・赤 0・FullLength 6/6・savetest OK・leakhunt 違反なし。
+- 赤が出たら持ち主の線を外して回し直す（合流は線のコードと試験を直さない）。
+- 形：Category!=FullLength だけを先に回し（SKIPFULL=1）、緑の後に M と S11 を起こし、FullLength と savetest・leakhunt はその後に別に回す（(1767) と同じ重ね方を、印のある 2 本の仕事に分けた）。
+
+[M（計器つき 10 種・D:）と S11（種 11〜20・E:・POB_INSTRUMENTS_TABLES＝measurements/m1740_20261209/s11_tables.txt）＝合わせた木・同時・素の 5 種も回す（新しい基線の B5 のため）]
+- 挙動の線 fq が軌道を変える（主食の 2 回目で一部だけ縛られる層がいる州×月）＝成績表は m1767 と行が違う（全行一致はしない）。素の 5 種も軌道が変わる。
+- 止める線（採否）：破綻 0/10・非有限 0・保存則違反 0（⓪ の savetest と leakhunt）・1e10 倍 0・推定の計算量 M 196.8 秒＋3〜20 秒（見積もり＋9.3 秒・上界＋18.6 秒・上限 248.5 秒の内）・機構の試験の赤 0。
+- 記録の段（採否に使わない・先頭に書く物）：1 四半期 100 倍 0 の見込み・空洞化 1/10 未満 0 の見込み（出れば件ごとに基線の同じ種で 1/4 未満かを表に）・名目 GDP 0 の続き 0・英の国債の不履行 0/10。
+- 機構が狙いどおり働いたか（fq の事前登録 §4＝read_fq.py を基準 keep_1767 と腕に同じく掛ける・記録だけ）：[H] 0.05〜0.6（腕だけ）・[F] 0.62→0.50〜0.62・[G] 119.8→下がるか同じ・締めの後の不足÷必要 0.0887→下がるか同じ（±10%）・飢えの死‰ 1.918→下がるか同じ（±15%）。効きの判定は単体の門 B1〜B5（⓪ で緑）。
+- 戦争の 4 つの数（warcount）は記録だけ（A060）。
+
+[テストの数]
+- TESTS_NONFULL 3817→3822・TESTS_FULL 6→6（ident.cfg）。
