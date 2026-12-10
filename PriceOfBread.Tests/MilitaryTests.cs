@@ -266,6 +266,7 @@ public class MilitaryTests
         int[] goods = [Catalog.SailingShipId, Catalog.SteamshipId, Catalog.CannedFoodId, Catalog.QuinineId];
         var m = w.Region.Markets;
         foreach (int g in goods) m[g].Stock = 1e6;
+        goods = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Range(0, m.Length));   // (1772) c229ra 糧食は栄養を持つ全ての取引できる財から買う＝数える財を全ての財へ広げる（市場から出た量＝販売の台帳・国庫の払い＝代金の性質は同じ）
         var st0 = new double[goods.Length]; var sd0 = new double[goods.Length]; var px = new double[goods.Length];
         for (int k = 0; k < goods.Length; k++) { st0[k] = m[goods[k]].Stock; sd0[k] = m[goods[k]].LastSold; px[k] = System.Math.Max(m[goods[k]].Price, 1e-9); }
         double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];

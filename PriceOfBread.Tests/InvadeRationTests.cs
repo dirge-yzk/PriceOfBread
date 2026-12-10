@@ -1,0 +1,160 @@
+﻿using PriceOfBread.SimCore;
+using Xunit;
+
+namespace PriceOfBread.Tests;
+
+/// <summary>
+/// (1772) c229ra 侵略の糧食の門（台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」「缶詰にも栄養を加えよう」）の機構の番人。
+/// 事前登録 measurements/m1772_20261210_prereg_ra.txt の T1〜T5。盤面＝英仏（英が侵攻する・資金の比 1・値段を低くして絞りを外す）を試験の中で置く。
+/// 期待は試験の側で手で書く：要る量 40（基礎 20＋標的の軍事力 1×20）・パンの劣化 0.25・缶詰の劣化 0.005（goods.json の値を literal で）。
+/// 遠征の月数 T は行軍の速さの係数を試験の中で置いて動かす（速さ 1 で読んだ月数＝距離 km・速さ＝距離÷T で T を置く）。
+/// </summary>
+public class InvadeRationTests
+{
+    // 糧食の財（栄養 1.0・取引できる）＝手で書いた一覧（エンジンの判定から作らない）
+    static readonly int[] Food = [Catalog.BreadId, Catalog.PreservedMeatId, Catalog.DriedFishId, Catalog.CannedFoodId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
+    const double Req = 40.0;            // 20＋1×20
+    const double BreadKeep = 0.75;      // 1−0.25
+    const double CannedKeep = 0.995;    // 1−0.005
+
+    static (MultiNationSim sim, World w, Power target) Board(bool quinine = false)
+    {
+        var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789UL, coef: new Coefficients()) { DiplomacyFrozen = true };
+        sim.StepQuarter();
+        var w = sim.Nations[0].World; var me = w.SelfPower!;
+        var target = sim.Diplomacy.Powers.Find(p => p.Nation is null && p.ColonyList.Count > 0 && sim.Diplomacy.RankOf(p) == PowerRank.Minor
+                                                   && sim.Diplomacy.Suzerain(p) is null && (!quinine || p.RequiresQuinine));
+        Assert.NotNull(target);
+        w.ExpansionWill = 1e12; me.Military = 1e9; target!.Military = 1.0;
+        w.FiscalFundingRatio = new Share(1.0);
+        var m = w.Region.Markets;
+        foreach (int g in new[] { Catalog.SailingShipId, Catalog.SteamshipId, Catalog.QuinineId }) { m[g].Stock = 1e6; m[g].Price = 1e-3; }
+        foreach (int g in Food) { m[g].Stock = 0; m[g].Price = 1e-3; }
+        m[Catalog.FlourId].Stock = 0; m[Catalog.WheatId].Stock = 0;
+        return (sim, w, target);
+    }
+
+    /// <summary>遠征の月数を T に置く（陸と海の速さを同じ値に置く）。前提：距離が 100 km を超える。</summary>
+    static void SetMonths(World w, Power target, double months)
+    {
+        w.Coef.InvadeMarchKmPerMonth = 1.0; w.Coef.InvadeSailKmPerMonth = 1.0;
+        double km = w.InvadeRations(target).Months;
+        Assert.True(km > 100, $"前提が崩れた：標的までの距離が {km} km");
+        double v = months > 0 ? km / months : 1e15;
+        w.Coef.InvadeMarchKmPerMonth = v; w.Coef.InvadeSailKmPerMonth = v;
+    }
+
+    [Fact]
+    public void T1_パンだけの在庫でも遠征の月数の劣化を掛けた量が要る量に届けば門が開く()
+    {
+        var (_, w, target) = Board();
+        var m = w.Region.Markets;
+        // T≈0：パン 40.4 で開く
+        SetMonths(w, target, 0);
+        m[Catalog.BreadId].Stock = Req * 1.01;
+        Assert.True(w.CanInvade(target, out string why), $"T≈0・パン 40.4 で開かない（{why}）");
+        // T=3 月：同じ 40.4 は 0.75^3 で 17 に減る＝閉じる
+        SetMonths(w, target, 3);
+        Assert.False(w.CanInvade(target, out why));
+        Assert.Equal("糧食が不足", why);
+        double keep = BreadKeep * BreadKeep * BreadKeep;
+        m[Catalog.BreadId].Stock = Req / keep * 1.01;
+        Assert.True(w.CanInvade(target, out why), $"T=3・パン {Req / keep * 1.01:F1} で開かない（{why}）");
+        m[Catalog.BreadId].Stock = Req / keep * 0.99;
+        Assert.False(w.CanInvade(target, out why));
+        Assert.Equal("糧食が不足", why);
+    }
+
+    [Fact]
+    public void T2_遠い遠征は缶詰を近い遠征はパンを実際に買う()
+    {
+        foreach (var (months, cannedBought) in new[] { (6.0, true), (0.0, false) })
+        {
+            var (_, w, target) = Board();
+            var m = w.Region.Markets;
+            m[Catalog.BreadId].Stock = 1000; m[Catalog.BreadId].Price = 1.0e-3;
+            m[Catalog.CannedFoodId].Stock = 1000; m[Catalog.CannedFoodId].Price = 1.2e-3;   // パンの方が単価は安い
+            SetMonths(w, target, months);
+            double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];
+            Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：T={months} で侵攻できない（{why}）");
+            Assert.True(w.Invade(target));
+            double dBread = 1000 - m[Catalog.BreadId].Stock, dCan = 1000 - m[Catalog.CannedFoodId].Stock;
+            if (cannedBought)
+            {
+                // 6 月：パン 1e-3÷0.75^6≈5.6e-3・缶詰 1.2e-3÷0.995^6≈1.24e-3＝缶詰が安い＝缶詰だけを 40÷0.995^6 買う
+                Assert.Equal(Req / System.Math.Pow(CannedKeep, 6), dCan, 6);
+                Assert.Equal(0.0, dBread);
+            }
+            else
+            {
+                Assert.Equal(Req, dBread, 6);
+                Assert.Equal(0.0, dCan);
+            }
+            Assert.True(led0 - w.TreasuryLedger[(int)TreasuryCat.WarCost] > 0, "国庫が糧食の代金を払っていない");
+        }
+    }
+
+    [Fact]
+    public void T3_門と影の門と買いとキニーネが同じ要る量と持てる量を読む()
+    {
+        var (sim, w, target) = Board(quinine: true);
+        var m = w.Region.Markets;
+        SetMonths(w, target, 3);
+        double keep = BreadKeep * BreadKeep * BreadKeep;
+        m[Catalog.BreadId].Stock = Req / keep * 0.99;
+        Assert.False(w.CanInvade(target, out string why));
+        Assert.Equal("糧食が不足", why);
+        Assert.Equal(11, Instruments.WarShadowGate(w, sim.Diplomacy, w.Coef, w.SelfPower!, target));
+        m[Catalog.BreadId].Stock = Req / keep * 1.5;
+        Assert.True(w.CanInvade(target, out why), $"前提が崩れた：侵攻できない（{why}）");
+        Assert.Equal(0, Instruments.WarShadowGate(w, sim.Diplomacy, w.Coef, w.SelfPower!, target));
+        double b0 = m[Catalog.BreadId].Stock, q0 = m[Catalog.QuinineId].Stock;
+        Assert.True(w.Invade(target));
+        Assert.Equal(Req, (b0 - m[Catalog.BreadId].Stock) * keep, 6);   // 届いた量＝要る量
+        Assert.Equal(Req, q0 - m[Catalog.QuinineId].Stock, 6);          // キニーネも同じ要る量
+    }
+
+    [Fact]
+    public void T4_小麦粉と麦と取引できない財は糧食に数えない()
+    {
+        var (_, w, target) = Board();
+        var m = w.Region.Markets;
+        SetMonths(w, target, 0);
+        m[Catalog.FlourId].Stock = 1e6; m[Catalog.WheatId].Stock = 1e6;
+        Assert.False(w.CanInvade(target, out string why));
+        Assert.Equal("糧食が不足", why);
+        m[Catalog.FlourId].Stock = 0; m[Catalog.WheatId].Stock = 0;
+        var bread = w.Region.Goods.Find(g => g.Id == Catalog.BreadId)!;
+        bread.NonTradeable = true;
+        m[Catalog.BreadId].Stock = 1e6;
+        Assert.False(w.CanInvade(target, out why));
+        Assert.Equal("糧食が不足", why);
+        bread.NonTradeable = false;
+        Assert.True(w.CanInvade(target, out why), $"対照：取引できるパン 1e6 で開かない（{why}）");
+    }
+
+    [Fact]
+    public void T5_糧食の買いは市場の販売と国庫の代金に載る()
+    {
+        var (_, w, target) = Board();
+        var m = w.Region.Markets;
+        SetMonths(w, target, 2);
+        foreach (int g in Food) { m[g].Stock = 15; m[g].Price = 1e-3 * (1 + g % 7); }   // どの財も 1 つでは足りない＝数財を買う
+        var st0 = new double[m.Length]; var sd0 = new double[m.Length]; var px = new double[m.Length];
+        for (int g = 0; g < m.Length; g++) { st0[g] = m[g].Stock; sd0[g] = m[g].LastSold; px[g] = System.Math.Max(m[g].Price, 1e-9); }
+        double led0 = w.TreasuryLedger[(int)TreasuryCat.WarCost];
+        Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵攻できない（{why}）");
+        Assert.True(w.Invade(target));
+        double paid = 0; int foodGoods = 0;
+        for (int g = 0; g < m.Length; g++)
+        {
+            double u = st0[g] - m[g].Stock;
+            Assert.True(u >= -1e-9, $"財 {g} の在庫が増えた");
+            Assert.Equal(u, m[g].LastSold - sd0[g], 6);
+            paid += u * px[g];
+            if (u > 1e-9 && System.Array.IndexOf(Food, g) >= 0) foodGoods++;
+        }
+        Assert.True(foodGoods >= 2, $"前提が崩れた：糧食を {foodGoods} 財しか買っていない");
+        Assert.Equal(-paid, w.TreasuryLedger[(int)TreasuryCat.WarCost] - led0, 9);
+    }
+}
