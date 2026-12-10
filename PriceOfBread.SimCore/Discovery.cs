@@ -955,9 +955,8 @@ public static class Discovery
         {
             Simulation.ApplyEndowment(p, c.GoldRushEndowment, siteCostDiv, c);
             if (p.Scale < 1.0) p.Scale = 1.0;
-            int k = Region.MineralSlot(p.GoodId);   // 大鉱床はその鉱物の鉱脈に足す（(1778) 鉱物ごと・割る数はその財の埋蔵の年数）
-            if (k >= 0 && r.MineralDepositInitial is { } ini && ini[k] > 0)
-                r.MineralDeposit![k] += c.BonanzaDepositYears * ini[k] / System.Math.Max(1e-9, Catalog.Goods[p.GoodId].DepositYears);
+            // 鉱脈には触れない（(1778) 鉱物ごと）：開く前の産地は門 0＝産出 0 なのでその鉱物の鉱脈はまだ捕らえておらず、開いた後の最初の産出の月に
+            // 富鉱を掛けた目標の年率×その財の埋蔵の年数で捕らえる（Simulation.StepMineralDeposits）＝大鉱床の大きさはそこで入る（旧の足しの係数は消した）。
             w.LogAdd(EventForm.Bonanza, w.Year, [EventRef.Place(r), EventRef.ActorOf(w)], gname);
         }
         else { Simulation.DivideCostByEndowment(p, siteCostDiv, c); w.LogAdd(EventForm.Plantation, w.Year, [EventRef.Place(r), EventRef.ActorOf(w)], gname); }

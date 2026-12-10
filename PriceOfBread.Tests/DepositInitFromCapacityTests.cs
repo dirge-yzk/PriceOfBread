@@ -10,7 +10,7 @@ namespace PriceOfBread.Tests;
 /// 採算はあるがまだ産出の無い鉱物 B（能力 KB・目標 DB・産出 0）・鉱物でない生産者 N（目標と産出が大きい）。
 /// (1778) c231dp で鉱脈を鉱物ごとにした（旧の規則〈州に 1 本・A と B の和〉を固定していた番人を新しい規則へ書き換えた＝㉜ の改め）：
 /// 期待＝A の初めの量 12×DA×年数_A（その財の DesiredOutput の年率×その財の埋蔵の年数 GoodDef.DepositYears・N は数えない・能力 KA ではない・その月の産出ではない）。
-/// B は産出が出た月に 12×DB×年数_B で捕らえる（産出の無い鉱物は捕らえない）。大鉱脈（Discovery.OpenSite）の足しは BonanzaDepositYears×12×DA＝A の初めの量に比例・B は動かない。
+/// B は産出が出た月に 12×DB×年数_B で捕らえる（産出の無い鉱物は捕らえない）。大鉱脈（Discovery.OpenSite）は A と B の鉱脈を動かさない（(1778) 鉱物ごと＝足しの係数は消した）。
 /// 開幕の州（助走の後＝産出が目標に寄り切った月に捕捉）では旧と新の初めの量が同じ（U4）。
 /// 期待は 12 と手で置いた値から直接書く（エンジンの Calendar も EconomyStep の式も通さない）。
 /// 事前登録 measurements/m1530_20261202_prereg_vd2.txt（突然変異 μ1〜μ3）。</summary>
@@ -75,14 +75,14 @@ public class DepositInitFromCapacityTests
         double wantB = 12.0 * DB * yb;
         Assert.True(Math.Abs(Ini(r, b) - wantB) <= 1e-9 * wantB, $"B の初めの量 {Ini(r, b)}・期待 {wantB}");
         double bBefore = Dep(r, b);
-        // 大鉱脈：Discovery.OpenSite の足し＝BonanzaDepositYears×（A の初めの量の年率）＝BonanzaDepositYears×12×DA・B の鉱脈は動かない
+        // 大鉱脈：Discovery.OpenSite は A と B の鉱脈を動かさない（(1778) 鉱物ごと＝開く前の産地は産出 0 で席を捕らえておらず、開いた後の最初の産出の月に捕らえる）
         int row = Array.FindIndex(Catalog.Sites, s => s.Kind == Catalog.SiteKind.Deposit);
         Assert.True(row >= 0, "前提：鉱床の産地の行が表に無い");
         a.SiteRow = row; a.SiteFound = false;
-        double before = Dep(r, a);
+        double before = Dep(r, a), iniA = Ini(r, a);
         Discovery.OpenSite(w, r, a, c);
-        double bonanza = c.BonanzaDepositYears * 12.0 * DA;
-        Assert.True(Math.Abs(Dep(r, a) - before - bonanza) <= 1e-9 * bonanza, $"大鉱脈の足し {Dep(r, a) - before}・期待 {bonanza}");
+        Assert.Equal(before, Dep(r, a));
+        Assert.Equal(iniA, Ini(r, a));
         Assert.Equal(bBefore, Dep(r, b));
     }
 

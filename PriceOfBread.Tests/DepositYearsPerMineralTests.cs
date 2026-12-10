@@ -119,24 +119,36 @@ public class DepositYearsPerMineralTests
     }
 
     [Fact]
-    public void T4_大鉱床はその鉱物の鉱脈にその財の年数で割った量を足し他の鉱物は動かない()
+    public void T4_大鉱床を開いても鉱脈は動かず開いた後の最初の産出の月にその財の年数で捕らえる()
     {
+        // 事前登録 §11（腕の前の反証役の中 1 への答え）：開く前の産地は門 0＝産出 0＝その鉱物の席は捕らえていない。
         var sim = Sim();
         var w = sim.World; var c = w.Coef;
-        var gold = P(Catalog.GoldOreId, 4, 4);
-        var r = Put(w.Regions[0], gold, P(Catalog.CoalId, 9, 9), P(Catalog.IronOreId, 5, 5));
-        Step(sim);
+        var gold = P(Catalog.GoldOreId, 4, 0);   // 開く前＝産出 0
+        var coal = P(Catalog.CoalId, 9, 9);
+        var r = Put(w.Regions[0], gold, coal);
         int row = Array.FindIndex(Catalog.Sites, s => s.Kind == Catalog.SiteKind.Deposit && s.Good == Catalog.GoldOreId);
         Assert.True(row >= 0, "前提：金の鉱床の行が表に無い");
         gold.SiteRow = row; gold.SiteFound = false;
-        double ini = Ini(r, Catalog.GoldOreId), before = Dep(r, Catalog.GoldOreId);
-        double coalBefore = Dep(r, Catalog.CoalId), ironBefore = Dep(r, Catalog.IronOreId);
+        Step(sim);
+        Assert.Equal(0.0, Ini(r, Catalog.GoldOreId));   // 産出 0 の金はまだ捕らえない
+        double coalIni = 12.0 * 9 * YCoal;
+        Assert.True(Math.Abs(Ini(r, Catalog.CoalId) - coalIni) <= 1e-12 * coalIni, "前提：石炭を捕らえていない");
+        var iniBefore = (double[])r.MineralDepositInitial!.Clone(); var depBefore = (double[])r.MineralDeposit!.Clone();
         Discovery.OpenSite(w, r, gold, c);
-        double want = 60.0 / YGold * ini;   // 旧の 60÷100×初めの量
-        Assert.Equal(60.0, c.BonanzaDepositYears);
-        Assert.True(Math.Abs(Dep(r, Catalog.GoldOreId) - before - want) <= 1e-12 * want, $"金の足し {Dep(r, Catalog.GoldOreId) - before}・期待 {want}");
-        Assert.Equal(coalBefore, Dep(r, Catalog.CoalId));
-        Assert.Equal(ironBefore, Dep(r, Catalog.IronOreId));
+        Assert.True(gold.SiteFound);
+        for (int k = 0; k < iniBefore.Length; k++)
+        {
+            Assert.Equal(iniBefore[k], r.MineralDepositInitial![k]);
+            Assert.Equal(depBefore[k], r.MineralDeposit![k]);
+        }
+        // 開いた後の月：富鉱を掛けた目標（ここでは手で 20）の年率×金の年数で捕らえる・石炭は掘った分だけ減る
+        gold.DesiredOutput = 20; gold.Output = 5;
+        Step(sim);
+        double wg = 12.0 * 20 * YGold;
+        Assert.True(Math.Abs(Ini(r, Catalog.GoldOreId) - wg) <= 1e-12 * wg, $"金の初めの量 {Ini(r, Catalog.GoldOreId)}・期待 {wg}");
+        Assert.True(Math.Abs(Dep(r, Catalog.GoldOreId) - (wg - 5)) <= 1e-12 * wg, "金の残り＝初めの量−その月の産出");
+        Assert.True(Math.Abs(Dep(r, Catalog.CoalId) - (coalIni - 18)) <= 1e-12 * coalIni, "石炭は掘った分だけ減る（2 か月×9）");
     }
 
     [Fact]
