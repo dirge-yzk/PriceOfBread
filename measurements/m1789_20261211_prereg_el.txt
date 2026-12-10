@@ -79,3 +79,11 @@ CapinvInstrumentTests（注 2）・CapvanInstrumentTests（電化の錠の盤面
 - 消す前の電化インフラの充足（§2 P4）：上の数。
 - 周辺の点検（読むだけ）：発見の行の引き直し（Model.cs:554〜565→Catalog.cs:517〜522）は〈財と作り方の名〉の組で引く＝行を 1 本消すと後ろの行の番号が 1 つずれるが、作り手の行は名で引き直すので −1 は出ない（G2 で見張る）。〈ガス灯〉の行は財〈ガス〉を指したまま。
 - 生（読むだけ）：M E:/PoB_work/keep_1788/base_ins・S11 D:/PoB_work/keep_1788/a11。
+
+§10 追記（実装の後・腕の前・門と予言の数は変えていない）
+- 実装 e0f8a33b9・門の試験と突然変異の台本 f42ceb202。G3 の〈全域の世界で H＝0 の州の能力 0〉は試験 G3b として別に書いた（対照＝H を 1e12 にした同じ世界で水車の能力が正）。
+- 突然変異の結果（measurements/m1789_20261211_mut_el.txt・使い捨ての木 D:/PoB_work/c235el_work/mut・名指しの --filter "FullyQualifiedName~ElecInfraRemovalHydroTests"）：
+  base 全て緑／μ1（EconomyStep の η を 1.0）G3b 赤／μ1b（閉じた式を 1.0）G3 赤／μ2（発見の行〈ガス灯〉を消す）G2 赤／μ3（SodaAshId 128 のまま）G1 赤・G3b 赤（番号がずれて落ちる）／μ4（衛生に 0.2×HousingFill）G5 赤。§4 の表のとおり。
+- 形の追記：国の調達の価格の門（StateProcureWant の引数 gate）は電化インフラだけが 1.0 以外を渡していた＝引数ごと消した（残る行政と上下水道は 1.0＝×1.0 はビットを変えない）。docs/機能の台帳.md の 洗-S07-066 を〈解消〉にした。
+- 試験の書き換え（㉜ の改め・旧の規則の番人）：CapvanInstrumentTests（P6 をガスの 2 本目の錠に置き換え・lockElec を外し lockGas 2）・Hz6（衛生の式から電化の項）・Hz8（価格の門の 3 本目を外す）・GoodIdGuardTests（番号の表の 2 行）・SulfuricAcidSodaAshTests（番号を名で引く・行の数 128→126・ソーダ灰 90・財の数 128・費用中立の値 電力 1.570755→1.3116・電化製品 3.144278→3.0147・化学兵器 1.13→1.0776・ラジオ 2.849745→2.7720＝燃料を縮めた狙いの結果）・FullChainTests（同じ 3 財の参照価格の値）・GoodDurabilityTests（財の数 130→128・送電網と電化インフラの行）・DiscoveryScoreTests（行の名の並びから〈送電網〉）・DormantIdentityTests（消した係数 3 本を名簿へ）・RetiredNameRosterTests（:51 の直後に DeletedEl1789）・FactoryCounter・France・RootSupply・StateFactory・Fiscal・IndustrializationReader（消した欄と係数を置く行）。
+- hook に止められた回数 1（grep の模様に時間待ちの命令の字が入った＝言い換えず、その読みをやめた）。
