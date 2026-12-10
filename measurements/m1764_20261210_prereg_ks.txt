@@ -1,0 +1,26 @@
+(1764) c227ks 事前登録（恒等・試験だけ）：0 の 72＝在庫の時計の積み MultiNationSim.cs:511 の番人
+基準 9385ac42a（m1763）。実装の前に単独でコミットする。
+
+[1] 恒等の線・予言
+- SimCore 0 行。--list-tests は +1（DiscoveryClockStockTests に 1 本）。世界の数は変わらない（試験だけ）。
+- 〈試験だけ〉＝腕 Z は起こさない（合流が git diff --stat で SimCore 差 0 を記録）。
+
+[2] 消す物と残す物
+- 消す物：無し。残す物：_knowledgeMonths（MultiNationSim.cs:548）・KnowledgeMonths（:549）・旗 DiscoveryClockStock（焼き込みは波228）。
+- 名簿の値：DiscoveryClockStockTests.cs に無い（grep 済み）。
+- 読み手の grep（KnowledgeMonths・_knowledgeMonths）：SimCore＝Discovery.cs・MultiNationSim.cs のみ／Runner・App・Display・scripts は 0／Tests＝DiscoveryClockStockTests・DiscoveryClockTests。POB_COEF の名前・SaveGame の名前は変えない。
+- ㉘の点検：`new MoneyStock(` は SimCore で 62 件（変えない）。SimCore を触らないので工業化度の読み手・route_anchors.tsv・WriterRatchetTests の表は変わらない。
+- 他の線との重なり：sm＝scripts の台本だけ・mw＝MinimumWageFloor.cs 等。DiscoveryClockStockTests.cs と measurements/m1764_* は ks だけ。重なり無し。
+
+[3] 足す試験と突然変異
+- 試験：DiscoveryClockStockTests.T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む
+  盤面：イギリスとフランスの 2 国・旗 1・WarmupEconomy(2)（評価しない四半期）→ 在庫が 0 のまま。
+  その後 StepQuarter を 3 回。各回の後に、番人が生産者を直接たどって数えた 3×W÷L（W＝高度労働の入力の使用・L＝平・農・高度の労働の使用の和・Output×QtyPerOutput・Output>0 の生産者・Hand と同じ数え方）を足していき、
+  各回で sim.KnowledgeMonths と相対 1e-9 で一致を Assert（実際に動いた量を読む）。毎回の増分が正であることと、3 回の累計が 1 回ぶんの 2 倍超であることも Assert。
+  ※読む時点が四半期の末と一致しない場合は、読んだ後に盤面が変わるかを実測して手順だけ直す（Assert の式は変えない）。
+- μ6：MultiNationSim.cs:511 の `+=` を `=` → T5 赤（2 回目以降の累計が合わない）。T1〜T4 は緑のまま（同時に記録）。
+- μ7：:711 の evaluate を true 固定（助走にも積む）→ T5 赤（助走の後の在庫が 0 でない）。
+- 使い捨ての木・名指し --filter。ソースを走査する番人の件数の書き換え：0 件（予言）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）：--tests-delta +1。素の 5 種・計器つき 10 種は m1763 と名乗り行を除いて全行一致（SimCore 0 行）。浮動小数の順序が変わる箇所：無し（試験だけ）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。フルスイートは最後の木で 1 回（SKIPINS=1）。
