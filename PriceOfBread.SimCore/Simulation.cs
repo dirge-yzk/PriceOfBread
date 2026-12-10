@@ -2277,11 +2277,10 @@ public sealed class Simulation
 
     /// <summary>
     /// 鉱脈＝有限の在庫：毎月、州の鉱物産出の合計だけ減る（**決定論＝サイコロなし**）。〔履歴 Simulation.cs#316〕
-    /// 読む＝Region.Producers の Output・DesiredOutput（EconomyStep が今月書いた目標の月率）。書く＝MineralDepositInitial・MineralDeposit・MineralGradeFactor。
+    /// 読む＝Region.Producers の Output・DesiredOutput（EconomyStep が今月書いた目標の月率）。書く＝MineralDepositInitial・MineralDeposit（品位は Region.GradeOf で読む所が導く）。
     /// </summary>
     private void StepMineralDeposits()
     {
-        var c = World.Coef;
         // 排水と発見は対の機構＝同じゲートに置く。〔履歴 Simulation.cs#317〕
         if (World.WarmupFrozen || World.Diplomacy is null) return;   // WarmupFrozen〔履歴 Simulation.cs#318〕
         int nSlot = Region.MineralSlotCount;
@@ -2307,11 +2306,6 @@ public sealed class Simulation
                     dep[k] = ini[k];
                 }
                 dep[k] = System.Math.Max(0, dep[k] - outSum);   // 掘った分だけ減る
-                double frac = ini[k] > 1e-9 ? dep[k] / ini[k] : 1.0;
-                double knee = System.Math.Clamp(c.DepositGradeKnee.Value, 1e-6, 1.0);
-                double grade = frac >= knee ? 1.0 : c.DepositGradeFloor + (1.0 - c.DepositGradeFloor) * System.Math.Max(0, frac) / knee;
-                if (!(grade >= c.DepositGradeFloor && grade <= 1.0)) grade = 1.0;   // NaNは品位低下なし側へ倒す（否定形＝ClampはNaNを消さない）
-                r.MineralGradeFactor![k] = grade;
             }
         }
     }

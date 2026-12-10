@@ -27,7 +27,7 @@ public class DepositYearsPerMineralTests
     private static Region Put(Region r, params Producer[] ps)
     {
         r.Producers = [.. ps];
-        r.MineralDepositInitial = null; r.MineralDeposit = null; r.MineralGradeFactor = null;
+        r.MineralDepositInitial = null; r.MineralDeposit = null;
         return r;
     }
 
@@ -67,8 +67,8 @@ public class DepositYearsPerMineralTests
         for (int m = 1; m <= 201; m++)
         {
             Step(sim);
-            if (kneeGold < 0 && r.MineralGrade(Catalog.GoldOreId) < 1.0) kneeGold = m;
-            Assert.Equal(1.0, r.MineralGrade(Catalog.CoalId));
+            if (kneeGold < 0 && r.MineralGrade(Catalog.GoldOreId, c) < 1.0) kneeGold = m;
+            Assert.Equal(1.0, r.MineralGrade(Catalog.CoalId, c));
         }
         Assert.Equal(201, kneeGold);
         // 石炭：同じ月数で残りの割合＝1−201×6÷(12×8000×2)（手の式）＝膝に届く月は 0.5×12×8000×2÷6＝16000 か月＝金の 80 倍
@@ -111,7 +111,7 @@ public class DepositYearsPerMineralTests
         {
             g1.Output = 1.5 * (5 + 0.5 * m); g2.Output = 0.7 * (5 + 0.5 * m);   // 掘る量を月ごとに増やして膝を越える
             Step(sim); old.Step(r.Producers, c);
-            Assert.Equal(old.Grade, r.MineralGrade(Catalog.GoldOreId));
+            Assert.Equal(old.Grade, r.MineralGrade(Catalog.GoldOreId, c));
             Assert.Equal(old.Dep, Dep(r, Catalog.GoldOreId));
             if (old.Grade < 1.0) below++;
         }
@@ -181,8 +181,8 @@ public class DepositYearsPerMineralTests
         {
             a1.Output = b1.Output = 2 * (4 + 0.5 * m); coal.Output = 50 * (8 + m);   // 石炭は大きく掘る
             Step(sim);
-            Assert.Equal(rb.MineralGrade(Catalog.GoldOreId), ra.MineralGrade(Catalog.GoldOreId));
-            if (rb.MineralGrade(Catalog.GoldOreId) < 1.0) below++;
+            Assert.Equal(rb.MineralGrade(Catalog.GoldOreId, sim.World.Coef), ra.MineralGrade(Catalog.GoldOreId, sim.World.Coef));
+            if (rb.MineralGrade(Catalog.GoldOreId, sim.World.Coef) < 1.0) below++;
         }
         Assert.True(below >= 5, $"前提：金が膝を越えた月が少ない（{below}）");
     }

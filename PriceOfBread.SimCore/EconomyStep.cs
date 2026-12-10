@@ -892,7 +892,7 @@ public static class EconomyStep
             double harvestSev = isStaple[s.GoodId] ? 1.0 : Catalog.WeatherExposure(s.GoodId);
             double effHarvest = region.HarvestFactor * region.WeatherBandFactor;   // 国の局地天候×緯度帯（気候帯）の天候＝積算（欧州一帯の凶作が国の不作に重なる）。単一国は帯=1.0で中立
             double harvestMul = fieldLike && harvestSev > 0 ? 1.0 + (effHarvest - 1.0) * harvestSev : 1.0;
-            double mineralMul = Catalog.IsMineral(s.GoodId) ? region.MineralGrade(s.GoodId) : 1.0;   // mineralMul〔履歴 EconomyStep.cs#119〕
+            double mineralMul = Catalog.IsMineral(s.GoodId) ? region.MineralGrade(s.GoodId, coef) : 1.0;   // mineralMul〔履歴 EconomyStep.cs#119〕
             // 役務（教育・医療・行政・高度労働力）＝労働集約のまま＝倍率に乗らない（ボーモルのコスト病）。〔履歴 EconomyStep.cs#120〕
             bool isLabor = s.GoodId is Catalog.LaborId or Catalog.FarmLaborId;   // 人力（工場労働・農業労働）
             bool baumol = isService[s.GoodId] && !isLabor;
@@ -2586,7 +2586,7 @@ public static class EconomyStep
     {
         double own = s.MarginalCost * (world?.CostPriceLevel ?? 1.0);   // ①参照価格の単位→名目（自己費用の物価水準・(1668) 州の乗数を消した）
         if (!(coef.MineralCostFollowsGrade > 0) || !s.IsRgo || !Catalog.IsMineral(s.GoodId)) return own;
-        double gm = region.MineralGrade(s.GoodId);
+        double gm = region.MineralGrade(s.GoodId, coef);
         if (!(gm > Eps)) return own;   // 否定形＝NaN/非正の倍率は割らない側へ倒す（Clamp は NaN を消さない）
         return own / gm;
     }

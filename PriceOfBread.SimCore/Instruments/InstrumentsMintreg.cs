@@ -138,7 +138,7 @@ public static partial class Instruments
                 int kAg = Region.MineralSlot(ag), kAu = Region.MineralSlot(au);
                 double iniAuAg = r.MineralDepositInitial is { } mi ? mi[kAg] + mi[kAu] : 0;
                 sb.Append('\t').Append(I(nLp)).Append('\t').Append(empN > 0 ? FR(emp / empN) : "nan")
-                  .Append('\t').Append(wgAg + wgAu > 0 ? FR((wgAg * r.MineralGrade(ag) + wgAu * r.MineralGrade(au)) / (wgAg + wgAu)) : "nan")
+                  .Append('\t').Append(wgAg + wgAu > 0 ? FR((wgAg * r.MineralGrade(ag, w.Coef) + wgAu * r.MineralGrade(au, w.Coef)) / (wgAg + wgAu)) : "nan")
                   .Append('\t').Append(iniAuAg > 1e-9 ? FR((r.MineralDeposit![kAg] + r.MineralDeposit[kAu]) / iniAuAg) : "nan");
                 sk.W.WriteLine(sb.ToString());
                 MintregAccs.AddOrUpdate(r, new MintregAcc());
