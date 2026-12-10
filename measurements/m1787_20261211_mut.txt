@@ -1,0 +1,5 @@
+M1 王の枠の足しを外す -> 失敗 PriceOfBread.Tests.SkeletonSignalTests.Tsk1_国の取り分は旧の式とビットで一致し席は足して合う [5 ms] | 失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 372 ms - PriceOfBread.Tests.dll (net10.0)
+M2 代金を載せる前の帳を読む -> 失敗 PriceOfBread.Tests.SkeletonSignalTests.Tsk2_信号は前の環の帳に後から届いた代金を足した値 [2 ms] | 失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 383 ms - PriceOfBread.Tests.dll (net10.0)
+M3 12 で割らない -> 失敗 PriceOfBread.Tests.SkeletonSignalTests.Tsk3_ハードルは国債の利回りを月へ直した値 [29 ms] | 失敗 PriceOfBread.Tests.SkeletonSignalTests.Tsk2_信号は前の環の帳に後から届いた代金を足した値 [16 ms] | 失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 342 ms - PriceOfBread.Tests.dll (net10.0)
+M4 席の和のガードを外す -> 失敗 PriceOfBread.Tests.SkeletonSignalTests.Tsk4_席が0の州と財は信号なしで数えない [1 ms] | 失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 417 ms - PriceOfBread.Tests.dll (net10.0)
+M5 棟の前の控えを更新しない -> 失敗 PriceOfBread.Tests.SkeletonSignalTests.Tsk5_国営の席が0から正になった月だけ数える [2 ms] | 失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 324 ms - PriceOfBread.Tests.dll (net10.0)

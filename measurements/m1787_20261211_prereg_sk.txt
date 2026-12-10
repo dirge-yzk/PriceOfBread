@@ -1,0 +1,50 @@
+(1787) 線 c234sk 事前登録（恒等の線・計器と読み口だけ・実装の前に単独でコミット）
+基点 cbaa2c1ae（origin/main・(1784) の push の後）・材料 D:/PoB_work/spare_1205/skeleton_1209/design_v3.md §1-2 甲・丙・§2-3・§0-1 の 4（読むだけ）・上書き 17 (c) ③。
+作者「全て推奨で」で推奨を採った（承認ではない）。形は 〈AI の推奨・確認待ち〉。
+
+[1] 種類と予言
+  恒等の線。本体の値の変化は 0。素の 5 種は全行バイト一致・計器つき 10 種は capvan_s の見出しと行の列だけが変わり、ほかの表は全行一致（名乗り行を除く）。
+  浮動小数の順序が変わる箇所：無い。World.StateProfitShare の式を FactoryEquipment.Holdings へ移すが、式・足す順・王の枠の足し方は 1 字も変えない
+  （f＝BuiltScale>1e-9 ? Min(1, BuiltScale÷Max(Scale,1e-9)) : 0 → f += (1−f)×ls[4]）。同じ盤面で旧と新の食い違いの数＝0 を試験 T-sk1 が数える（紙の台本＝盤面 8 通りで旧式の手書きとビット比較）。
+  World.cs の行数は変えない（3 行を 3 行へ置き換え・[CallerLineNumber] の Transfer の鍵を動かさない）。
+  .cost の件数は不変（呼び手は同じ・Holdings は計算量の欄を持たない・信号の関数は計器の中でだけ呼ぶ）＝推定は一致の予言。
+  計器の置き場は ConditionalWeakTable（CvWorld・CvProd）。エンジンに欄を足さない・乱数を引かない・本体の欄を書かない。セーブの型は増えない（SaveGame の分岐なし）。
+
+[2] 消す物と残す物
+  消す物（capvan_s の 6 列・InstrumentsCapvan.cs の列の名と定数と積み）：sSum・sSqSum・sSmSum・sSmSqSum・sSwing・sSwingSm。CvProd.SPrev も消す（この 6 列の読み手だけ）。
+  読み手の grep（cbaa2c1ae・SimCore・Runner・App・Display・Tests・Tests.Ui・scripts）：6 列の名は SimCore/Instruments/InstrumentsCapvan.cs と Tests/CapvanInstrumentTests.cs（:254・:264・:283〜:285）だけ。scripts の台本・Runner・App・Display・POB_COEF・SaveGame に 0 件
+    （measurements・docs の古い写しは過去の表の言及で読み手ではない）。CapvanInstrumentTests の T-5〜T-7 の該当の行は、消した列の Eq を除き、残る列（sN・sSeats・sProfit・sDen・hSum・sAboveH・sSmAboveH・sSwingN）の Assert は変えない。
+    振れの Assert（:283〜:285）は消した列の物なので、同じ「前の月が無い→1 件」の Assert（sSwingN）だけ残す＝区分は〈計器の列を消した線が、その列の番人を消す〉（試験の書き換え：ファイル:行は実装の報告に列挙）。
+  残す物：sSmAboveH・sSwingN（平滑の控え SmPrev・SInit は使う）・hSum・sAboveH・sN・sSeats・sProfit・sDen・lockOwnerBudgetGateN と既存の 44 列。
+  足す物（右端・capvan_s）：sigCellN（信号のある州×財×月）・sigSeats（Σ席）・sigFillSeats（Σ席×FillOf＝席の埋まりの重みつきの和）・sigProfit（Σπ・代金を載せた後）・sigWant（Σmax(0,e)）・sigNet（Σe）・sigBelowN（e<0＝信号が h を下回る州×財×月の数）・stateNewN（国営の席が 0→正になった棟の数）。
+    列の数＝(既存 50−6)＋8＝52。〈平滑しない時の膨らみ〉は sigWant÷max(0, sigNet)・〈下回る割合〉は sigBelowN÷sigCellN で読み手が出す（比の列は足さない＝割り算を表に埋めない）。
+  足す物（SimCore）：FactoryEquipment.Holdings（読み口・SeatHolding）・SignalCounts・SignalAcc・SignalAdd・SignalExcess（信号の関数・定義はこの 1 本・計器が呼ぶ）。World.StateProfitShare の中身は Holdings(p).StateShare へ。
+    StateProfitShare の呼び手（EconomyStep.cs:2187・InternationalMarket.cs:82・Simulation.cs:1535〜:1536・World.cs の中 4 か所）は変えない。
+  資本家の層の出口の内訳（設計の甲 4）：spend_s（層×財・extra の建設・インフラ保守・再点火の発注・反乱の武器・階級の支出と所得・stateTake）が消費と建設を既に出し、損は capvan_s の lossNew が出す。税は stateTakePerMonth・転落は挙動 乙 が入るまで無い。
+    〈埋め戻し〉に当たる口はコードに無い（grep 0）＝足りない分は無いので足さない（理由を実装の報告に書く）。
+  席 0 の扱い：信号 e は Σ席が 0 以下のとき NaN（信号なし）を返す。計器は NaN の州×財を数えない。席 0 の財を国の同じ財・限界費用で見積もる所は挙動の線（辛・己）の持ち分＝この線は関数に置かない。
+  名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv）：World.cs の 270 国営の工場の比例の目標の四捨五入（:2051〜:2068）ほか結果を変える行は触れない（理由＝恒等の線・骨組みの挙動の線の持ち分）。新しい関数は工業化度・技術水準・条約港・威信を読まない（12-09 ③④）。
+  他の線との重なり：c234sb＝EconomyStep.cs・InstrumentsF2.cs・食の 2 段の試験群・c234pc＝InstrumentsPricecost.cs と InstrumentsPricecostTests.cs。この線の持ち主＝InstrumentsCapvan.cs・FactoryEquipment.cs（末尾近くの追加だけ）・World.cs の StateProfitShare の 3 行・CapvanInstrumentTests.cs・新しい試験ファイル 1 本（SkeletonSignalTests.cs）。重なり 0（Instruments.cs・Coefficients.cs・WriterRatchetTests.cs・DormantIdentityTests.cs には触れない予定）。
+  capvan_s は S11 の名簿（measurements/m1740_20261209/s11_tables.txt）に無い（grep 0）＝M だけで読む。
+
+[3] 足す試験・突然変異・番人の点検
+  新しい試験ファイル PriceOfBread.Tests/SkeletonSignalTests.cs：
+    T-sk1 Holdings の国の取り分が旧の式の手書き（BuiltScale÷max(Scale,1e-9) の Min 1・王の枠 f+(1−f)×ls[4]）とビットで一致する（盤面 8 通り：国営 0・半分・全部・BuiltScale＞Scale・Scale＝0・王の枠 0.3・国営 0.5＋王の枠 0.4・BuiltScale が 1e-9 以下）＋ World.StateProfitShare も同じ値＋国の席・民間の席の合計が Scale（BuiltScale≦Scale の盤面で）。
+    T-sk2 信号＝前の環の帳＋その後に届いた代金の和：計器の sigProfit・sigNet が、盤面で置いた LastRevenue・LastCost に PaySales 相当の（ShRev−ShCost）を載せた値と一致する（代金を載せる前の帳を読むと外れる盤面）。
+    T-sk3 ハードル：e＝Σπ−h×Σ席×P で h＝国債の利回り÷12（12 で割らないと 12 倍違う盤面）。
+    T-sk4 席 0：Σ席＝0 の州×財は NaN で sigCellN に数えない・席のある州×財だけ数える。
+    T-sk5 stateNewN：国営の席が 0→正になった月だけ 1 件・最初に見た月と続く月は 0。
+    T-sk6 列の名簿：消した 6 列が見出しに無く・足した 8 列が右端に順どおりにある。
+  突然変異（名指しの --filter・全て赤の予定・使い捨ての木・出力は measurements/m1787_20261211_mut.txt）：
+    M1 王の枠の足しを外す（Holdings の f += … を消す）→T-sk1 赤・M2 代金を載せる前の帳を読む（InstrumentsCapvan の pi から ShRev−ShCost を外す）→T-sk2 赤・M3 h の 12 で割るのを外す（Calendar.PerYearToPerMonth を PerYear の値のまま）→T-sk3 赤・M4 Σ席＞0 のガードを外す→T-sk4 赤・M5 stateNewN の前の控えを更新しない→T-sk5 赤。
+  ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表（IndustrializationReaderTests）＝この線は工業化度を読まない・差分に Industrial の字 0。`new MoneyStock(` は SimCore 全体で Bank 1・CapitalMarket 9・Credit 1 ほか＝この線は増減 0。route_anchors.tsv（scripts/instruments/flow262）の鍵は World.cs の Transfer の行＝この線の World.cs の変更は 3 行→3 行で鍵の行番号は動かない・書き足さない。WriterRatchetTests の宣言の表：触れる欄（PoolFields など）を足さない＝書き換える件数の予言 0。書き換える静的な件数・値の番人の予言：0。
+  フルスイートは最後の木で 1 回（SKIPINS=1）・直した後は SimCore の差が 0 行でなければ回し直す。
+
+[4] 合流の腕 Z（宣言は ident.sh の旗の字のまま・合流がそのまま渡す）
+  --stage2 --removed-cols capvan_s:sSum,sSqSum,sSmSum,sSmSqSum,sSwing,sSwingSm --added-cols capvan_s:sigCellN,sigSeats,sigFillSeats,sigProfit,sigWant,sigNet,sigBelowN,stateNewN --tests-delta <実装の報告の増減の数> --saveleak --ng
+  （--grown-ok・--cost-allow なし。ident.sh が removed-cols・added-cols の旗を持たないなら、capvan_s の見出し行と各行の列の差を宣言の文で渡す＝合流が決める。）
+  素の 5 種は m1784 と名乗り行を除いて全行一致・計器つき 10 種は capvan_s を除く全ての表が全行一致・capvan_s は 6 列が消え 8 列が増えるだけ（残る 44 列の値は全行一致）。
+  c234pc の pcost_s の宣言と合わせた腕 Z で回す（段 2）。
+
+[5] 採る条件
+  合流の腕 Z が〈判定: 恒等〉（測った種で一致）なら採る。一致しなければ、その変更を外して報告に回す。

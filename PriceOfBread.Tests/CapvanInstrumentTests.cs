@@ -251,7 +251,6 @@ public class CapvanInstrumentTests
             var a = Instruments.CapvanAcc(w, 0);
             void Eq(string n, double e) => Assert.True(Math.Abs(a[Col(n)] - e) < 1e-9 * Math.Max(1, Math.Abs(e)), $"{n}：期待 {e}・実際 {a[Col(n)]}");
             Eq("sN", 1); Eq("sSeats", 2.0); Eq("sProfit", 6.0); Eq("sDen", 2.0 * P);
-            Eq("sSum", s1); Eq("sSqSum", s1 * s1); Eq("sSmSum", s1); Eq("sSmSqSum", s1 * s1);   // 初回は平滑あり＝s
             Eq("hSum", h);
             Eq("sAboveH", s1 > h ? 1 : 0); Eq("sSmAboveH", s1 > h ? 1 : 0);
             Assert.True(s1 > h, "対照：この盤面は s＞h（旗 0＝全 0 の実装は落ちる）");
@@ -261,7 +260,7 @@ public class CapvanInstrumentTests
             double sm2 = s1 + c.FactoryMarginSmoothing * (s2 - s1);
             Instruments.PreEconomy(w, r);
             a = Instruments.CapvanAcc(w, 0);
-            Eq("sN", 2); Eq("sSum", s1 + s2); Eq("sSmSum", s1 + sm2); Eq("sSmSqSum", s1 * s1 + sm2 * sm2);
+            Eq("sN", 2); Eq("sSmAboveH", 1 + (sm2 > h ? 1 : 0));   // 1 か月目の分と 2 か月目の分の和
             Eq("sAboveH", 1);   // 2 か月目の s＝0＜h
         });
     }
@@ -280,9 +279,7 @@ public class CapvanInstrumentTests
             Instruments.PreEconomy(w, r);
             var a = Instruments.CapvanAcc(w, 0);
             Assert.Equal(1.0, a[Col("sSwingN")]);
-            Assert.True(Math.Abs(a[Col("sSwing")] - Math.Abs(s2 - s1)) < 1e-9, "平滑なしの振れ");
-            Assert.True(Math.Abs(a[Col("sSwingSm")] - Math.Abs(sm2 - s1)) < 1e-9, "平滑ありの振れ");
-            Assert.True(a[Col("sSwingSm")] < a[Col("sSwing")], "対照：平滑ありは振れが小さい");
+            Assert.True(a[Col("sSwingN")] > 0 && Math.Abs(sm2 - s1) < Math.Abs(s2 - s1), "対照：平滑ありは振れが小さい（振れの列は (1787) で消した＝数だけ残す）");
         });
     }
 

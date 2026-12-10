@@ -17,8 +17,10 @@ public static partial class Instruments
         "lockN", "lockSewer", "lockElec", "lockGas", "lockBankruptN", "lockOwnerBudgetN", "lockInputBlockedN",
         // (1757) c225cv：損の分け（値段の差の項・売れ残りの項・残り）・儲けの信号の候補 s（平滑なし・あり）・ハードル h・月の振れ・門の時点の予算（右端に足した列）
         "lossGapOld", "lossUnsoldOld", "lossResidOld", "lossGapNew", "lossUnsoldNew", "lossResidNew",
-        "sN", "sSeats", "sProfit", "sDen", "sSum", "sSqSum", "sSmSum", "sSmSqSum",
-        "hSum", "sAboveH", "sSmAboveH", "sSwingN", "sSwing", "sSwingSm", "lockOwnerBudgetGateN",
+        "sN", "sSeats", "sProfit", "sDen",
+        "hSum", "sAboveH", "sSmAboveH", "sSwingN", "lockOwnerBudgetGateN",
+        // (1787) c234sk：(1757) の工場ごとの比の 6 列（sSum・sSqSum・sSmSum・sSmSqSum・sSwing・sSwingSm）を消し、州×財で集めた信号（FactoryEquipment.SignalAdd・SignalExcess）の列と、国営の新しく建った棟の数を右端に足す
+        "sigCellN", "sigSeats", "sigFillSeats", "sigProfit", "sigWant", "sigNet", "sigBelowN", "stateNewN",
     ];
     internal static readonly string CapvanHeaderText = "quarter\tyear\tnationUid\tnation\ttier\t" + string.Join('\t', CapvanColNames);
 
@@ -27,12 +29,13 @@ public static partial class Instruments
               CvPm = 17, CvBelowTrue = 18, CvBelowTrueOut = 19, CvBelowRaw = 20, CvMismatch = 21,
               CvLock = 22, CvLockSewer = 23, CvLockElec = 24, CvLockGas = 25, CvLockBankrupt = 26, CvLockBudget = 27, CvLockBlocked = 28,
               CvGapOld = 29, CvUnsoldOld = 30, CvResidOld = 31, CvGapNew = 32, CvUnsoldNew = 33, CvResidNew = 34,
-              CvSN = 35, CvSSeats = 36, CvSProfit = 37, CvSDen = 38, CvSSum = 39, CvSSq = 40, CvSSmSum = 41, CvSSmSq = 42,
-              CvHSum = 43, CvSAboveH = 44, CvSSmAboveH = 45, CvSwingN = 46, CvSwing = 47, CvSwingSm = 48, CvLockBudgetGate = 49;
+              CvSN = 35, CvSSeats = 36, CvSProfit = 37, CvSDen = 38,
+              CvHSum = 39, CvSAboveH = 40, CvSSmAboveH = 41, CvSwingN = 42, CvLockBudgetGate = 43,
+              CvSigCellN = 44, CvSigSeats = 45, CvSigFill = 46, CvSigProfit = 47, CvSigWant = 48, CvSigNet = 49, CvSigBelowN = 50, CvStateNewN = 51;
     static int CvLen => CapvanColNames.Length;
 
-    sealed class CvWorld { public double[][] Acc = [new double[CapvanColNames.Length], new double[CapvanColNames.Length]]; }   // [0]＝本国格・[1]＝植民地格
-    sealed class CvProd { public double ShRev, ShCost, BkRev, BkCost; public bool Any; public double SPrev, SmPrev; public bool SInit; }   // SPrev・SmPrev・SInit＝(1757) 信号の前の月の控え（月の頭の読みで消さない）
+    sealed class CvWorld { public double[][] Acc = [new double[CapvanColNames.Length], new double[CapvanColNames.Length]]; public FactoryEquipment.SignalAcc[] Cells = new FactoryEquipment.SignalAcc[Catalog.Goods.Length]; public readonly List<int> Touched = new(); }   // [0]＝本国格・[1]＝植民地格
+    sealed class CvProd { public double ShRev, ShCost, BkRev, BkCost; public bool Any; public double SmPrev; public bool SInit, BuiltPrev, BuiltInit; }   // SPrev・SmPrev・SInit＝(1757) 信号の前の月の控え（月の頭の読みで消さない）
     sealed class CvPend { public double Built, Cost; }
     sealed class CvSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, CvWorld> CvWorlds = new();
@@ -73,8 +76,37 @@ public static partial class Instruments
         foreach (var p in r.Producers) if (w.StateUnitsOf(p, r) > 0) { stateReg = true; break; }
         double seatP = double.NaN;   // (1757) 席の値段 P（州の月に 1 回・席の工場が出た時だけ）
         double hMonth = Calendar.PerYearToPerMonth(w.GovBondRatePerYear.Value);
+        // (1787) 州×財の信号：代金を載せた後の儲け π（CvProds の控えは下の周回で 0 へ戻す前に読む）を FactoryEquipment.SignalAdd で集め、SignalExcess で e を出す
+        var cv = CvWorlds.GetValue(w, _ => new CvWorld());
         foreach (var p in r.Producers)
         {
+            if (!FactoryEquipment.SignalCounts(p, c, r.SlotsPlaced)) continue;
+            double pi = p.LastRevenue - p.LastCost;
+            if (CvProds.TryGetValue(p, out var q0) && q0.Any) pi = (p.LastRevenue - q0.BkRev) - (p.LastCost - q0.BkCost) + q0.ShRev - q0.ShCost;
+            if (double.IsNaN(seatP)) seatP = FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+            if (cv.Cells[p.GoodId].N == 0) cv.Touched.Add(p.GoodId);
+            FactoryEquipment.SignalAdd(ref cv.Cells[p.GoodId], p, pi);
+        }
+        foreach (int g in cv.Touched)
+        {
+            ref var cell = ref cv.Cells[g];
+            double e = FactoryEquipment.SignalExcess(in cell, seatP, hMonth);
+            if (!double.IsNaN(e))
+            {
+                a[CvSigCellN] += 1; a[CvSigSeats] += cell.Seats; a[CvSigFill] += cell.FillSeats; a[CvSigProfit] += cell.Profit;
+                a[CvSigWant] += e > 0 ? e : 0.0; a[CvSigNet] += e; if (e < 0) a[CvSigBelowN] += 1;
+            }
+            cell = default;
+        }
+        cv.Touched.Clear();
+        foreach (var p in r.Producers)
+        {
+            {   // (1787) 国営の工場が新しく建った件数（棟の 0→1）：前の月に国営の席が無く、今の月にある（最初に見た月は数えない）
+                var zb = CvProds.GetValue(p, _ => new CvProd());
+                bool built = p.BuiltScale > 1e-9;
+                if (zb.BuiltInit && built && !zb.BuiltPrev) a[CvStateNewN] += 1;
+                zb.BuiltPrev = built; zb.BuiltInit = true;
+            }
             int g = p.GoodId;
             bool gOk = g >= 0 && g < Catalog.Goods.Length;
             // (a) 資本家の作り手の損（代金を載せる前と後）
@@ -109,10 +141,9 @@ public static partial class Instruments
                         double den = p.Scale * seatP, sv = (p.LastRevenue - p.LastCost) / den;
                         double sm = z2.SInit ? PoliticalQuantities.Toward(z2.SmPrev, sv, c.FactoryMarginSmoothing) : sv;
                         a[CvSN] += 1; a[CvSSeats] += p.Scale; a[CvSProfit] += p.LastRevenue - p.LastCost; a[CvSDen] += den;
-                        a[CvSSum] += sv; a[CvSSq] += sv * sv; a[CvSSmSum] += sm; a[CvSSmSq] += sm * sm;
                         a[CvHSum] += hMonth; if (sv > hMonth) a[CvSAboveH] += 1; if (sm > hMonth) a[CvSSmAboveH] += 1;
-                        if (z2.SInit) { a[CvSwingN] += 1; a[CvSwing] += Math.Abs(sv - z2.SPrev); a[CvSwingSm] += Math.Abs(sm - z2.SmPrev); }
-                        z2.SPrev = sv; z2.SmPrev = sm; z2.SInit = true;
+                        if (z2.SInit) a[CvSwingN] += 1;
+                        z2.SmPrev = sm; z2.SInit = true;
                     }
                 }
             }

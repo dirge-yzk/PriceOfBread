@@ -155,6 +155,33 @@ internal static class FactoryEquipment
         return o >= 0 ? o : 1.0;   // NaN は 1 側（掛けない）
     }
 
+    // === (1787) c234sk 台帳の読み口と信号の関数（恒等・読むだけ・状態を足さない） ===
+
+    /// <summary>席の持ち分の読み口。国の席＝BuiltScale・民間の席＝Scale−min(BuiltScale, Scale)・持ち主の層＝OwnerPopIndex・国の取り分＝World.StateProfitShare と同じ式（BuiltScale÷max(Scale, 1e-9) の上限 1・足す順も王の枠の足し方も同じ）。</summary>
+    internal readonly record struct SeatHolding(double StateSeats, double PrivateSeats, int OwnerPop, double StateShare);
+
+    internal static SeatHolding Holdings(Producer p)
+    {
+        double f = p.BuiltScale > 1e-9 ? Math.Min(1.0, p.BuiltScale / Math.Max(p.Scale, 1e-9)) : 0.0;
+        if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];   // LandShareCrownSlot〔履歴 World.cs#284〕
+        return new SeatHolding(p.BuiltScale, p.Scale - Math.Min(p.BuiltScale, p.Scale), p.OwnerPopIndex, f);
+    }
+
+    /// <summary>州×財の信号に数える工場＝席の道（SeatUnits）・倒産でない・席が正。</summary>
+    internal static bool SignalCounts(Producer p, Coefficients c, bool placed) => SeatUnits(p, c, placed) && !p.Bankrupt && p.Scale > 0;
+
+    /// <summary>州×財の 1 か月分の集め：儲けの和 π（前の環の帳に、他州と外国への代金が載った後の値を呼び手が渡す）・席の和・席の埋まりの重みつきの和（Σ席×FillOf）・工場の数。</summary>
+    internal struct SignalAcc { public double Profit, Seats, FillSeats; public int N; }
+
+    internal static void SignalAdd(ref SignalAcc a, Producer p, double profit)
+    {
+        a.Profit += profit; a.Seats += p.Scale; a.FillSeats += p.Scale * FillOf(p); a.N++;
+    }
+
+    /// <summary>信号 e＝Σπ−h×Σ(席×P)（P＝今の席の値段・h＝月のハードル）。席の和が 0 以下か NaN なら信号は無い（NaN を返す＝席 0 の財は呼び手が別に見積もる）。</summary>
+    internal static double SignalExcess(in SignalAcc a, double seatPrice, double hMonth)
+        => a.Seats > 0 ? a.Profit - hMonth * (a.Seats * seatPrice) : double.NaN;
+
     /// <summary>(1606) ③ 建った束→席＝束÷B（民間の席の増えと国営の 1 棟の席の 1 本の式）。</summary>
     internal static double SeatsOfBundles(Coefficients c, double bundles) => bundles / SlotBundleCount(c);
 
