@@ -11,12 +11,15 @@ M = [
  # μ1：bp0 に戻す（(1735) の形＝不動点を解かない）→ B1
  ('mu1', [('if (!spr || !(rc > 0)) return;', 'if (spr || !spr) return;', 1)]),
  # μ2：籠の値（F2W の重み）でなく籠の最も高い財の買い値で縛る → B2（B1 も）
- ('mu2', [('if (!(pb > bp0)) return;', 'StapleFill2(region, sc, hi, n, spr, costL); return;', 1)]),
+ ('mu2', [('if (!(pb > bp0)) return;', 'StapleFill2(region, sc, hi, n, spr, costL, out _); return;', 1)]),
  # μ3：予算の条件を外す（予算 0 の層も残りの必要の全量で分母に入る）→ T4
  ('mu3', [('region.Pops[i].RemainingBudget > 0 && p > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / p) : 0;',
            'p > 0 ? (region.Pops[i].RemainingBudget > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / p) : r) : 0;', 1)]),
  # μ4：二分の向きを逆にする（不動点でない端へ寄る）→ B1
- ('mu4', [('if (pm <= mid) hi = mid; else lo = mid;', 'if (pm <= mid) lo = mid; else hi = mid;', 1)]),
+ ('mu4', [('if (cm <= mid * rm) hi = mid; else lo = mid;', 'if (cm <= mid * rm) lo = mid; else hi = mid;', 1)]),
+ # μ5（追記 3）：縛る値に届かない残り U の項を戻す（籠の値 p̄＝Σ F2W×買い値＝4b433e30c の形）→ B5
+ ('mu5', [('double pb = c0 / rc;', 'double pb = 0; for (int j = 0; j < n; j++) pb += sc.F2W[j] * sc.F2Bp[sc.F2Order[j].Id];', 1),
+          ('if (cm <= mid * rm) hi = mid; else lo = mid;', 'double pm = 0; for (int j = 0; j < n; j++) pm += sc.F2W[j] * sc.F2Bp[sc.F2Order[j].Id]; if (pm <= mid) hi = mid; else lo = mid;', 1)]),
 ]
 only = sys.argv[1:] or [m[0] for m in M]
 orig = open(ES, 'rb').read()

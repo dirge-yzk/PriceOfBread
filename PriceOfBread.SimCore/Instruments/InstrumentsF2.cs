@@ -11,8 +11,8 @@ public static partial class Instruments
         + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty"
         + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize"   // (1714) 追記 3：反証の中 1・中 2 の記録の列
         + "\tcMinOldSum\tcMinStockSum\tunmetAboveMinStockQty\trest2Good0Qty\trest2Good1Qty\trest2Good2Qty\trest2Good3Qty\trest2Good4Qty"   // (1718) c213fb：安い食の費用の旧（M×最安の値）と在庫で詰めた形の和・後者で予算≧の POP の不足・2 回目の初めの残りの在庫（締めの在庫＋2 回目に売れた量）
-        + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty"
-        + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty";   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
+        + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty"   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
+        + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty";   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
 
