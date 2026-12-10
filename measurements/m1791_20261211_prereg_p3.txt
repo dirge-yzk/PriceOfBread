@@ -1,0 +1,45 @@
+(1791) c235p3 事前登録（実装の前に単独でコミットする。実装の形は同じコミット列の次以降）  2026-12-11
+作者の言葉：「止めずに作業してください」「全て推奨で」＝推奨を採った。上書き 17 (c) ⑤。
+
+[1] 恒等の線・予言 0
+  通らない枝（職探しの率が正の時に必ず偽になる枝）と、旗 1 で死んでいる旧の道を消すだけ。計算の式と順序は変えない。
+  合流の腕 Z で素の 5 種・計器つき 10 種が m1788 と名乗り行を除いて全行一致なら採る（測った種で一致）。線は ident を回さない。
+  浮動小数の順序が変わる箇所：無し（式は 1 文字も変えない・RouteViaPool の呼びと引数は同じ）。紙の台本の旧と新の食い違い：0 件。
+
+[2] 消す物と残す物（読み手の grep は 58383177b で実施）
+  消す (a) 名簿 36・職探しの旧の道（Meritocracy.cs）：門 `c.JobSearchRatePerQuarter.Value > 0` の 7 か所と else の旧の道
+    :63 複合条件の最後の項だけ／:122 と :248 :264 :281 の else Move／:128 の for 全体の門／:222 の if と else if と else（上流の転落の旧の Move 2 本）
+    上流の転落の旧の道が読んでいた最良の貯蓄の盤の探索（int best・bestPc のループ）も同じ線で消す＝読み手が else の Move だけの局所で副作用なし。
+    根拠：JobSearchRatePerQuarter＝0.025（Coefficients.p03_debt_money.cs:42）。書く所は SimCore に無し（grep 結果＝宣言と門と :135 の読みだけ）。
+    App・Runner・Display・json・scripts の台本（POB_COEF）で JobSearchRatePerQuarter を書く行：0（scripts/instruments/c130k15 の使い捨ての旧の台本の文字列だけ・実行しない）。
+  消す (b) 名簿 156・FleetContactPerGdp：ArmyShape.cs:25 の門を外し中を常に通す。Coefficients.p07_wiring_prewarm.cs:104 の宣言を消す。
+    読み手：SimCore は ArmyShape.cs:25 の 1 か所と宣言だけ／App・Display・Runner・json・scripts の台本 0／Tests は MilitaryTests・FlagLifeTableTests／flag_life.tsv:124／SaveGame はリフレクションの全欄（名で書く＝欄が減るだけ・旧版の互換は要らない）。
+  残す：係数 JobSearchRatePerQuarter（:135 が率として読む）・関数 Move（生きた道が使う）・UpperFallRatePerQuarter・MiddleFallRatePerQuarter・BankruptcyFallRatePerQuarter（FallRate や転落が読む）。
+  残す (c)：名簿 118〜120（動員の深さの係数 3 本）は App の GameViewModel.Politics.cs が読む＝上書き 15 (f) の App 0 行を守れない＝5 の束へ。
+  触れない：PolityModernity（名簿 206・Meritocracy.cs:532）＝結果を変える・恒等の線・政治の作り直しの持ち分。MeritGroupWeight ほか p03 の名簿の値＝持つ行の外。上書き 12 の昇格と転落の式。
+  他の線との重なり：el は Coefficients.p07 の :50〜:52 と RetiredNameRosterTests の :51 の直後。こちらは p07 の :104 と RetiredNameRosterTests の名簿の末尾（:54 の直後）。行は重ならない（合流で衝突すれば行単位で解く）。k9 とは重ならない。
+  行を鍵に持つ口：Meritocracy.cs・ArmyShape.cs に CallerLineNumber は 0（grep）。flow262/route_anchors.tsv の Meritocracy.cs の鍵は文の字で行番号ではない＝ずれない。計器の経路の名に行は無い。
+
+[3] 足す試験と突然変異・㉘ の点検・㉑ の予言
+  新しい番人：RetiredNameRosterTests に名簿の行 DeletedFc1791（\bFleetContactPerGdp\b）。SimCore・Runner・App・Display に名が残れば赤。
+    突然変異：宣言を 1 行戻す（Coefficients.p07 に public int FleetContactPerGdp = 1; を書く）→ DeletedFc1791 が赤。--filter で確かめて measurements/m1791_20261211_mut_p3.txt に出力を残す。
+    JobSearchRatePerQuarter は係数として生きる＝名簿に入れない。
+  書き換える試験（旧の道を固定していた物）：
+    MilitaryTests.cs  艦隊の注意は相手の越境の交易額で向く（基数 0 の旧の形を明示していた）→削除（性質 ②③ は基数の試験の ③④ が同じ盤面で見ている）。−1 本。
+    MilitaryTests.cs  艦隊の注意の重みの基数は…切り替わる→名を変え、基数の引数と ① を外し基数 1 だけで ②〜⑤ を残す（Assert は同じ式・同じ盤面）。本数は変えない。
+    FlagLifeTableTests.cs 母集合の型ごとの試験の int の例を FleetContactPerGdp から ScholarshipTopStage へ（旗の整数の欄は他に表に無い）。
+    scripts/instruments/flags/flag_life.tsv の FleetContactPerGdp の行を消す（行数の番人があれば同じ線で直す）。
+  JobSearchRatePerQuarter を 0 に置く試験（FiscalTests:375・MobilityTests:249・WarmupCallSiteObTests:41・ClsflowInstrumentTests）：0.025 の既定で比べる向きの前提は不変。
+    率を 0 にしても RouteViaPool へ流量 0 が渡るだけで、旧の else（流量 0 の Move）と等価＝赤になれば試験のバグか周りの壊れかを調べて同じ線で直す（旧の道の固定として書き換える）。
+  突然変異で赤になる試験（機構）：基数の試験の ② は〈GDP で割らない〉で赤（旧から継ぐ）。
+  ㉑ 書き換える件数の予言：削除 1 本・名簿の番人は +0 本（既存の名簿の試験が行を数える）＝--tests-delta は −1（3875→3874）。
+  ㉘ 点検（grep の結果）：工業化度の読み手の許可表は触れない（RetiredNameRosterTests.Allowed は 0 行の差）／new MoneyStock( は SimCore 9 ファイルのまま（0 の差）／route_anchors.tsv の鍵の行は触れない／WriterRatchetTests の宣言の表は触れない（Meritocracy・ArmyShape の計算量の宣言なし）。
+  ソースを走査する番人：RetiredNameRosterTests（名簿・名の残り）・FlagLifeTableTests（旗の表と欄の対応）＝書き換え後に緑のはず。
+
+[4] 合流の腕 Z への宣言
+  宣言：無し（計器の列は変わらない・.cost の件数は同じ・計算量の予言 0）。--tests-delta -1。
+  段 2 の見込みは k9 が計器に触れるための物で、この線は単独でも宣言なしで一致するはず。
+
+[5] 採否：合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの変更を外して報告に回す。
+  ㊻ 計算量：.cost の推定は m1788 と一致（予言 0）。
+  フルスイートは最後の木で 1 回（SKIPINS=1）。
