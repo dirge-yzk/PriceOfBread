@@ -1,0 +1,22 @@
+(1768) c228zm 事前登録（実装の前に単独でコミット）・書いたモデル＝Sonnet 5.5
+[1] 恒等の線・予言 0：注とコメントと道具の台本だけ。SimCore・Runner・App・Display・Tests は 0 行。世界の数・試験の本数（3817＋FullLength 6）は変わらない。
+    形〈AI の推奨・作者「全て推奨で」で推奨を採った〉＝T_y＝M[y]÷H_英[y] を断面の年ごとに 1 本、全ての国に共通に置き H′＝H×T/(1+T)。
+    理由＝旧は H の小さい国ほど機械の全体 m/H が膨らむ（史実と向きが逆）。新は英だけが今と同じ値（H×(m/H)/(1+m/H)＝m/(1+m/H)）。国別の倍率は置かない。H_英＝0 の年は None（比べから外す）。H＝0 は 0。
+    代わりの形（今の式のまま注に〈m は共通の蒸気だけの量〉と名乗る）は、向きの逆が残るので採らない。
+    an_gate.py の節の名は変えない。注 ③ は〈技術水準の列は消した・見出しだけ残す〉へ本文とそろえる（② の注の名も SteamFill に）。
+[2] 変える物：scripts/instruments/m167/an_steam.py（:1〜:10 注・convert）・scripts/instruments/gate/an_gate.py（:3〜:4 の注だけ）。
+    読み手の grep（an_steam）＝ng.sh:13・c226ns/check_ns.py・c226ns/mutate_ns.py・c227sm/check_sm.py・c227sm/mut_sm.py・m1763/m1767 の read_*.sh。SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame は 0 件。
+    convert の関数名と戻りの型は変えない（check_ns (d)＝m の無い年は None は維持）。check_sm.py は旧の形（H＝1 の一致）の写しなので c228zm/check_zm.py に置き換わる＝c227sm は消さずに残す（履歴）。
+    他の線との重なり：fq は SimCore と Tests と c228fq だけ＝重ならない。
+[3] 足す物：scripts/instruments/c228zm/check_zm.py（(a)(b)(c)）・mut_zm.py（μ1〜μ3）・small_gate.txt。期待値は手計算の分数で置く。
+    (a) 英のセルで新旧の換算が 1e-12 で一致（旧の式 m/(1+m/H) を台本の中に独立に書く）
+    (b) H＜H_英 のセル（仏 1853・H 0.20 など）で新の H′ が旧より小さい
+    (c) シミュ 0.00・換算した史実が床以上のセル（英 1913）が NG のまま
+    μ1 旧の式へ戻す→(b) 赤／μ2 T を国ごとの H で割る→(b) 赤／μ3 下側の NG を記録へ下げる→(c) 赤。
+    ソースを走査する番人は書き換えない（0 件）・WriterRatchet の表・MoneyStock の件数・route_anchors は触れない。
+[4] 腕 Z：素の 5 種・計器つき 10 種は m1767 と名乗り行を除いて全行一致（SimCore 0 行）。合流は腕 Z を起こさず git diff --stat 差 0 を記録〈AI の推奨〉。--list-tests の差 0。
+    宣言なし（--grown-ok・--added-tables・--cost-allow・--tests-delta は不要）。フルスイートは回さない（台本だけの線の例外・ビルドは SimCore に触れないので要らない）。
+[5] 予言（同じ数え方 2 本・基線の gate_m1767.txt〔ng1767_20261210〕を旧と新で読む。pred.py は D:/PoB_work/c228zm_work）
+    ①NG のセル（10 国×7 断面の 70 セル）：旧 34 → 新 32。 ②判定が変わるセル：2 つだけ＝オーストリア 1853（旧の H′ 0.083→新 0.042）・スペイン 1853（同）。どちらも NG→可。
+    ③H′ の値が 1e-12 を超えて変わるセル：43／70（英 7 セルは同じ・H＝0 のセルは 0 のまま）。他に動く判定は無い。
+    蒸気の節以外の ng の節は変わらない（an_steam だけが変わる）。浮動小数の順序が変わる箇所：この台本は史実の換算だけ＝SimCore のビットに触れない（0 件）。
