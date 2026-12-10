@@ -1,0 +1,22 @@
+m1774 事前登録 (1774) c230lc 恒等（計器）線  署名: Claude Sonnet 5.5  基準 b348a3503（m1773）
+[1] 恒等の線。計器だけ・新しい状態も係数も旗も無し・EconomyStep.cs・Model.cs は 0 行（hook B の位置と :940 は動かさない）。挙動のビットは変わらない・計算量は 0 秒（Instruments.On の時だけ積む）。
+  形〈AI の推奨・確認待ち〉：InstrumentsLwk.LwkWorkerCap の働き手を WorkEng×(1−民兵) にする。控え rec.Militia（hook B が控えている）が 0 より大きい時だけ max(0,1−民兵) を掛ける＝エンジン :940 の条件と同じ形。民兵 0 では掛けないので旧とビット一致。
+    列の名は変えない（plainWorkerCapPerMonth・plainDemandOverWorkerCap）・注を〈民兵を引いた後の働き手〉に改める。
+    代案（採らない）：hook B を :940 の後へ動かす＝EconomyStep に触れ、lwk_s の既存の列 workEngineIndex の意味が変わるため。
+  予言（同じ数え方 2 本）：(a) 民兵 0 の州×四半期では labor_s の 2 列はビット一致・違うのは MilitiaShare＞0 の州の行だけ。
+    (b) 基準の生（E:/PoB_work/keep_1773/base_ins/lwk_s1〜10・1,611,375 行）で militiaShare＞0 の行は 0 本（実測済み・割合 0）。labor_s は四半期選びと年末の行だけなので、違う行の予言は 0〜ごく少数（民兵が立つのは反乱の最中だけ）。腕 Z の生でも〈違う行の数〉と〈その行の民兵の最小＞0〉を数えて記録する（0 なら最小は無し）。
+    (c) 成績表・他の表・計算量はビット一致（0 秒）。
+  浮動小数の順序：新しい式 (人数×生産性×WorkEng)×max(0,1−民兵) は民兵＞0 の行だけに入る（旧の積はそのまま・追加の掛けだけ）。民兵 0 の行で旧と新が食い違う数を紙の台本で数えると 0（条件で通らない）。順序を変える箇所は無し。
+[2] 消す物：無し。残す物：lwk_s と pcost_s の列・能力の定数 7・EconomyStep.cs の :937 hook B と :940・InitialWork（④ 線 B の持ち物）。
+  名簿（抽象値の一掃）：InstrumentsLw.cs が読む物価の写し（名簿 47 PriceLevel）には触れない＝値段と費用の大枠で消す・計器だけの線。InstrumentsLwk.cs・試験は名簿の場所の列に 0 件。
+  読み手の grep（LwkWorkerCap・plainWorkerCapPerMonth・plainDemandOverWorkerCap）：SimCore は InstrumentsLw.cs・InstrumentsLwk.cs の 2 ファイル・Tests は InstrumentsLaborCapTests.cs・docs は実装ログと 00一覧の記述・measurements は m1771 の事前登録と m1773 の予言の記録だけ。Runner・App・Display は 0 件・scripts の読み手は列の名で読む（右端の追加列）・SaveGame は計器の欄に触れない（ConditionalWeakTable）・POB_COEF の名前は増えない。
+  他の線との重なり：c230im は InvadeRationTests.cs と scripts/c230im だけ・c230ow は Discovery.cs・MultiNationSim.cs・Coefficients.p06・engineer_s の書き手・発見の試験。本線の持ち物（InstrumentsLwk.cs・InstrumentsLw.cs・InstrumentsLaborCapTests.cs）と重ならない。engineer_s の書き手のファイルが InstrumentsLw*.cs でないことは実装で grep して確かめる（重なれば報告）。
+[3] 足す試験（PriceOfBread.Tests/InstrumentsLaborCapTests.cs・[Collection("Instruments")]・盤面は試験の中・期待値は置いた数から手で作る）：
+  T5 1 州に人力（plain）の作り手と農業労働（farm）の作り手を置き、LwFold で labor_s を 1 行書かせる。plainWorkerCapPerMonth＝人数×7×work×(1−民兵)・plainDemandOverWorkerCap＝plain の需要÷それ（farm の需要と能力が混じらない・farm の需要は別の値）。
+  T6 民兵の割合 0.5 の層は働き手の能力が半分・民兵 0 の層は変わらない（LwkWorkerCap の直の値）。
+  突然変異（名指しの --filter・使い捨ての木・全て赤を確かめて measurements/m1774_20261210_mutations_lc.txt に記録）：
+    μ1 plain と farm を取り違える → T5 赤　μ2 割る需要を farm の需要にする → T5 赤　μ3 (1−民兵) を外す → T6 赤　μ4 LwFold の州の和を 1 州目だけにする → T5 赤（T5 は 2 州を置く＝1 州目だけで足りない盤面にする）。
+  ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・MoneyStock( の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は、本線が呼び出しの件数を変えないので書き換え 0 件の予言（実装後に grep して記録）。
+  --list-tests の差：+3（T5・T6 と、州を 2 つ置く T5 が 1 本なら +2＝実装で確定して記録）。
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）：段 2・--rewritten-tables labor_s@scripts/instruments/c230lc/labor_check.py --tests-delta <T5・T6 の本数>。素の 5 種・計器つき 10 種が m1773 と名乗り行を除いて全行一致（labor_s は台本が 0 を返した時だけ）。表を全部で回す。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。線は ident・フルスイートの全体を回さず、最後の木で split_suite.sh（SKIPINS=1）を 1 回。
