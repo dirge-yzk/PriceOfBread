@@ -1,0 +1,7 @@
+(1765) c227sm 結果（gate_m1763.txt を旧新の台本で読む・読みだけ）
+NG のセル（10国×7断面）：旧 31 → 新 34（比べたセル 70 で同じ・記録 0 で同じ）。増＝イギリス 1813・オーストリア 1853・スペイン 1853。減＝なし。
+国数（NG が 1 つ以上の国）：旧 10 → 新 10。予言 31→34 は的中。英 1813 の可→NG も的中（〈推〉）。オーストリア 1853・スペイン 1853 は予言に名指さなかった（件数だけ予言）。
+変わるのは蒸気の節（steam）だけ（an_gate の他の節・他の読み手は入力も式も不変）。新しい steam: measurements/m1765_20261210/steam_new_1763.txt
+自己点検 check_sm.py：{a,b,c} 全部 True。c226ns/check_ns.py：{a,b,c,d} 全部 True。突然変異 mut_sm.py：mu1（旧の式）→ b が赤・rc=1。mu2（下側を記録へ）→ c が赤・rc=1。
+SimCore の差：git diff --stat origin/main -- PriceOfBread.SimCore は 0 行。試験の本数の差 0（Tests に触れていない・--list-tests は走らせない台本だけの線）。
+フルスイート・ident は回さない（台本だけの線）。
