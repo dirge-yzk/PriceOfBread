@@ -25,7 +25,7 @@ public static partial class Instruments
                 double margin = x.Mc > 1e-9 ? (price - x.Mc) / x.Mc : 0.0;
                 int mk = Region.MineralSlot(g); double dep = r.MineralDepositInitial is { } mi && mi[mk] > 0 ? r.MineralDeposit![mk] / mi[mk] : double.NaN;   // (1778) その鉱物の鉱脈
                 bool nat = r.NationalizedMask != 0 && Nationalization.SectorOf(g) == NationalizedSector.Mines && (r.NationalizedMask & (1 << (int)NationalizedSector.Mines)) != 0;
-                rows.Add(new McProd(g, x.Class, p.Output, p.BuiltScale, dep, r.MineralGrade(g), 1.0 + margin, nat, price, x.Mc));
+                rows.Add(new McProd(g, x.Class, p.Output, p.BuiltScale, dep, r.MineralGrade(g, w.Coef), 1.0 + margin, nat, price, x.Mc));
             }
         }
         return rows;

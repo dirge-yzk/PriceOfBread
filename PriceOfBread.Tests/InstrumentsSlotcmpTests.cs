@@ -101,7 +101,7 @@ public class InstrumentsSlotcmpTests
             a.Scale = 30; b.Scale = 10; a.LaborWeight = 2; b.LaborWeight = 6; a.Productivity = 4;
             reg.Pops[lp].Size = 1000;
             var sleep = new byte[reg.Producers.Count];
-            var v = Instruments.SlotcmpCompute(reg, a, 2.0, 0.5, sleep, true, true);
+            var v = Instruments.SlotcmpCompute(reg, a, 2.0, 0.5, sleep, true, true, new Coefficients());
             Assert.NotNull(v);
             // 取り分 30÷40＝0.75・10÷40＝0.25 → 重みの和 2×0.75＋6×0.25＝3 → 比 1.5÷3＝0.5 → 頭数 500 → 旧の能力 1000×0.5×4×2＝4000
             Assert.Equal(0.5, v![Instruments.ScOldFrac]);

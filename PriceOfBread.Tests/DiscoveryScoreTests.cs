@@ -921,7 +921,7 @@ public class DiscoveryScoreTests
         var (w, r, p) = Site(sim, "ルイジアナの硫黄");
         var before = r.Producers.Select(q => q.Productivity).ToArray();
         int k = Region.MineralSlot(p.GoodId);
-        r.MineralDepositInitial = null; r.MineralDeposit = null; r.MineralGradeFactor = null; r.EnsureMineralDeposits();
+        r.MineralDepositInitial = null; r.MineralDeposit = null; r.EnsureMineralDeposits();
         r.MineralDepositInitial![k] = 1000; r.MineralDeposit![k] = 400;
         var c = w.Coef;
         Discovery.OpenSite(w, r, p, c);

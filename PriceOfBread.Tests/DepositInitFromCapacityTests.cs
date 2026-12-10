@@ -43,7 +43,7 @@ public class DepositInitFromCapacityTests
         a.Output = PoliticalQuantities.Toward(0.0, DA, w.Coef.SupplyAdjustSpeed);   // 後から開く鉱山の最初の月＝目標の 0.15 倍
         b!.Capacity = KB; b.DesiredOutput = DB; b.Output = 0;                        // 採算はあるがまだ産出の無い鉱物
         n!.Capacity = 1e6; n.DesiredOutput = 1e6; n.Output = 1e6;                    // 鉱物でない生産者は数えない
-        r.MineralDepositInitial = null; r.MineralDeposit = null; r.MineralGradeFactor = null;
+        r.MineralDepositInitial = null; r.MineralDeposit = null;
         return (sim, w, r, a, b!);
     }
 
@@ -66,7 +66,7 @@ public class DepositInitFromCapacityTests
         Assert.True(Math.Abs(Ini(r, a) - want) <= 1e-9 * want,
             $"初めの量 {Ini(r, a)}・期待 12×DA×年数＝{want}（その月の産出なら {12.0 * firstOut * ya}・能力なら {12.0 * KA * ya}）");
         Assert.True(Math.Abs(Dep(r, a) - (want - firstOut)) <= 1e-9 * want, $"残り {Dep(r, a)}・期待 初めの量−その月の産出＝{want - firstOut}");
-        Assert.Equal(1.0, r.MineralGrade(a.GoodId));
+        Assert.Equal(1.0, r.MineralGrade(a.GoodId, c));
         Assert.Equal(0.0, Ini(r, b));   // 産出の無い鉱物 B はまだ捕らえない
         // 2 か月目：A の初めの量は捕捉済みで動かない（目標を倍にしても足されない）・B は産出が出た月に捕らえる
         a.DesiredOutput = 2 * DA; b.Output = DB;
@@ -93,7 +93,7 @@ public class DepositInitFromCapacityTests
         a.DesiredOutput = 0; b.DesiredOutput = 0;   // 産出は正（寄せの尾）・目標は 0（採算が無い月）
         Step(sim);
         Assert.Equal(0.0, Ini(r, a));
-        Assert.Equal(1.0, r.MineralGrade(a.GoodId));
+        Assert.Equal(1.0, r.MineralGrade(a.GoodId, w.Coef));
         a.DesiredOutput = DA;
         Step(sim);
         double want = 12.0 * DA * Catalog.Goods[a.GoodId].DepositYears;

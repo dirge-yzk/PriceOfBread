@@ -294,7 +294,7 @@ public class EconomyTests
         {
             var r = TwoClassRegion();
             r.Producers[0].IsRgo = true;
-            r.EnsureMineralDeposits(); r.MineralGradeFactor![Region.MineralSlot(r.Producers[0].GoodId)] = c.DepositGradeFloor;   // (1778) 鉱物ごとの鉱脈＝生産者の財の席
+            r.EnsureMineralDeposits(); { int k0 = Region.MineralSlot(r.Producers[0].GoodId); r.MineralDepositInitial![k0] = 1.0; r.MineralDeposit![k0] = 0.0; }   // 残り 0＝品位は床（(1781) 品位は残り÷初めの量から導く）   // (1778) 鉱物ごとの鉱脈＝生産者の財の席
             r.Markets[0].Price = r.Producers[0].MarginalCost * (1.0 + c.SupplySlope * 0.4);   // 0.5×1.2＝0.6（飽和前）
             return r;
         }
@@ -329,7 +329,7 @@ public class EconomyTests
         static double Target(World w, Region r, Producer p)
         {
             double mc = p.MarginalCost * w.CostPriceLevel;
-            if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId) > 1e-9) mc /= r.MineralGrade(p.GoodId);
+            if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId, w.Coef) > 1e-9) mc /= r.MineralGrade(p.GoodId, w.Coef);
             foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
             double price = r.Markets[p.GoodId].Price;
             return 1.0 + (mc > 1e-9 ? (price - mc) / mc : 0.0);
@@ -375,7 +375,7 @@ public class EconomyTests
         static double Mc(World w, Region r, Producer p)
         {
             double mc = p.MarginalCost * w.CostPriceLevel;
-            if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId) > 1e-9) mc /= r.MineralGrade(p.GoodId);
+            if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId, w.Coef) > 1e-9) mc /= r.MineralGrade(p.GoodId, w.Coef);
             foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
             return mc;
         }

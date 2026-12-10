@@ -58,7 +58,7 @@ public class MineCapInstrumentTests
                     var m = list[k++];
                     Assert.Equal(p.GoodId, m.Good);
                     double mc = p.MarginalCost * w.CostPriceLevel;
-                    if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId) > 1e-9) mc /= r.MineralGrade(p.GoodId);
+                    if (w.Coef.MineralCostFollowsGrade > 0 && r.MineralGrade(p.GoodId, w.Coef) > 1e-9) mc /= r.MineralGrade(p.GoodId, w.Coef);
                     foreach (var inp in p.Inputs) mc += (inp.GoodId >= 0 && inp.GoodId < r.Markets.Length ? r.Markets[inp.GoodId].Price : 0.0) * inp.QtyPerOutput;
                     double price = r.Markets[p.GoodId].Price;
                     double want = 1.0 + (mc > 1e-9 ? (price - mc) / mc : 0.0);

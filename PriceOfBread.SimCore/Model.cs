@@ -721,7 +721,6 @@ public sealed class Region
     // 鉱脈は鉱物ごと（(1778) c231dp）：鉱物の席（MineralSlot・14 席）で引く。null＝まだ鉱物を掘っていない州。初めの量 ≤0＝その鉱物はまだ捕らえていない。
     public double[]? MineralDepositInitial;
     public double[]? MineralDeposit;
-    public double[]? MineralGradeFactor;
     private static readonly int[] MineralSlots = BuildMineralSlots();
     public static readonly int MineralSlotCount = System.Linq.Enumerable.Count(MineralSlots, k => k >= 0);
     private static int[] BuildMineralSlots()
@@ -733,13 +732,21 @@ public sealed class Region
     /// <summary>財の番号→鉱物の席（鉱物でなければ −1）。</summary>
     public static int MineralSlot(int good) => (uint)good < (uint)MineralSlots.Length ? MineralSlots[good] : -1;
     /// <summary>その財の鉱脈の品位（まだ掘っていない州・鉱物でない財は 1）。</summary>
-    public double MineralGrade(int good) { int k = MineralSlot(good); return k >= 0 && MineralGradeFactor is { } a ? a[k] : 1.0; }
-    /// <summary>州の鉱脈の 3 つの配列を作る（最初に鉱物を掘った月に 1 回・品位は 1 で始める）。</summary>
+    public double MineralGrade(int good, Coefficients c) { int k = MineralSlot(good); return k >= 0 && MineralDeposit is { } d ? GradeOf(d[k], MineralDepositInitial![k], c) : 1.0; }
+    /// <summary>品位＝残り÷初めの量（frac）と膝・床から導く（配列は持たない＝(1781)）。初めの量 ≤1e-9 は frac＝1。膝を切ると床から 1 へ線形・NaN は低下なし側へ倒す。</summary>
+    internal static double GradeOf(double dep, double ini, Coefficients c)
+    {
+        double frac = ini > 1e-9 ? dep / ini : 1.0;
+        double knee = System.Math.Clamp(c.DepositGradeKnee.Value, 1e-6, 1.0);
+        double grade = frac >= knee ? 1.0 : c.DepositGradeFloor + (1.0 - c.DepositGradeFloor) * System.Math.Max(0, frac) / knee;
+        if (!(grade >= c.DepositGradeFloor && grade <= 1.0)) grade = 1.0;   // NaNは品位低下なし側へ倒す（否定形＝ClampはNaNを消さない）
+        return grade;
+    }
+    /// <summary>州の鉱脈の 2 つの配列を作る（最初に鉱物を掘った月に 1 回）。</summary>
     public void EnsureMineralDeposits()
     {
-        if (MineralGradeFactor is not null) return;
+        if (MineralDeposit is not null) return;
         MineralDepositInitial = new double[MineralSlotCount]; MineralDeposit = new double[MineralSlotCount];
-        MineralGradeFactor = new double[MineralSlotCount]; System.Array.Fill(MineralGradeFactor, 1.0);
     }
     public bool[]? Discovered;
     public double MilitaryScalePeace;

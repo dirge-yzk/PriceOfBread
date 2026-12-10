@@ -25,13 +25,13 @@ public static partial class Instruments
         if (acc.FirstYear == int.MinValue) acc.FirstYear = w.Year;
         if (!NgYear(w.Year) && w.Year != acc.FirstYear) return;   // prodcap_s と同じ：NgYear の年と最初の年
         if (!FactoryEquipment.Eligible(s) || Catalog.IsLaborGood(s.GoodId)) return;
-        var v = SlotcmpCompute(r, s, boost, profitFactor, sleep, eqOn, slotsOn);
+        var v = SlotcmpCompute(r, s, boost, profitFactor, sleep, eqOn, slotsOn, w.Coef);
         if (v is null) return;
         acc.Rows[s] = (NameOf(w), r.Name, Catalog.Goods[s.GoodId].Name, s.RecipeName.Length == 0 ? "(既定)" : s.RecipeName, s.LaborPopIndex, slotsOn, v);
     }
 
     /// <summary>1 工場の 1 か月の値（並びは Sc* の定数）。畑の型（IsRgo か投入が無い）・層の無い行は null。</summary>
-    internal static double[]? SlotcmpCompute(Region r, Producer s, double boost, double profitFactor, byte[] sleep, bool eqOn, bool slotsOn)
+    internal static double[]? SlotcmpCompute(Region r, Producer s, double boost, double profitFactor, byte[] sleep, bool eqOn, bool slotsOn, Coefficients c)
     {
         int lp = s.LaborPopIndex;
         if (lp < 0 || lp >= r.Pops.Count) return null;
@@ -70,7 +70,7 @@ public static partial class Instruments
         double prodW = s.LaborWeight * share;
         double fraction = total > 1e-9 ? prodW / total : count > 0 ? 1.0 / count : 1.0;
         double size = r.Pops[lp].Size;
-        double mineralMul = Catalog.IsMineral(s.GoodId) ? r.MineralGrade(s.GoodId) : 1.0;
+        double mineralMul = Catalog.IsMineral(s.GoodId) ? r.MineralGrade(s.GoodId, c) : 1.0;
         double oldHeads = size * fraction;
         double oldCap = size * fraction * s.Productivity * boost * 1.0 * mineralMul;
         double l = 0; bool found = false;
