@@ -11,7 +11,8 @@ public static partial class Instruments
         + "\tgot2Good0Qty\tgot2Good1Qty\tgot2Good2Qty\tgot2Good3Qty\tgot2Good4Qty"
         + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize"   // (1714) 追記 3：反証の中 1・中 2 の記録の列
         + "\tcMinOldSum\tcMinStockSum\tunmetAboveMinStockQty\trest2Good0Qty\trest2Good1Qty\trest2Good2Qty\trest2Good3Qty\trest2Good4Qty"   // (1718) c213fb：安い食の費用の旧（M×最安の値）と在庫で詰めた形の和・後者で予算≧の POP の不足・2 回目の初めの残りの在庫（締めの在庫＋2 回目に売れた量）
-        + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty";   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
+        + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty"
+        + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty";   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
 
@@ -23,6 +24,7 @@ public static partial class Instruments
         public readonly double[] Rest2Good = new double[F2Staples.Length];   // (1718)
         public readonly double[] CapDem = new double[F2Staples.Length];   // (1734)
         public double RegLeftUnmetN, RegLeftQty, RegUnmetQty;   // (1734)
+        public double BpN, BpUnmet, BpLeft;   // (1769)
         public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
@@ -134,6 +136,17 @@ public static partial class Instruments
         double left = 0;
         foreach (var g in r.Goods) { if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || g.Id >= r.Markets.Length) continue; double s = r.Markets[g.Id].Stock; if (s > 0) left += s; }
         if (uReg > 0 && left > 0) { a.RegLeftUnmetN += 1; a.RegLeftQty += left; a.RegUnmetQty += uReg; }
+        // (1769) c228fq (b′)：計器が自分で選ぶ＝籠の主食（BaseNeed＞0）のうち締めの在庫が正で市場の値が最も安い財 g*。締めの後の不足 u（栄養の単位）を g* の量 u÷Nutrition に直し、
+        // 残りの予算がその量×g* の市場の値以上の POP の不足を数える（エンジンの作業欄を読まない）。
+        if (left > 0)
+        {
+            Good? gs = null;
+            foreach (var g in r.Goods) { if (g.Tier != GoodTier.Staple || !(g.BaseNeed > 0) || !(g.Nutrition > 0) || g.Id >= r.Markets.Length || !(r.Markets[g.Id].Stock > 0)) continue; if (gs is null || r.Markets[g.Id].Price < r.Markets[gs.Id].Price) gs = g; }
+            double ub = 0;
+            if (gs is not null)
+                for (int i = 0; i < r.Pops.Count; i++) { double u = r.Pops[i].FoodNeed - r.Pops[i].FoodMet; if (u > 0 && r.Pops[i].RemainingBudget >= u / gs.Nutrition * r.Markets[gs.Id].Price) ub += u; }
+            if (ub > 0) { a.BpN += 1; a.BpUnmet += ub; a.BpLeft += left; }
+        }
         a.HeadRegion = null;
     }
 
@@ -160,11 +173,13 @@ public static partial class Instruments
             for (int k = 0; k < a.Rest2Good.Length; k++) sb.Append('\t').Append(FR(a.Rest2Good[k]));
             for (int k = 0; k < a.CapDem.Length; k++) sb.Append('\t').Append(FR(a.CapDem[k]));   // (1734)
             sb.Append('\t').Append(FR(a.RegLeftUnmetN)).Append('\t').Append(FR(a.RegLeftQty)).Append('\t').Append(FR(a.RegUnmetQty));   // (1734)
+            sb.Append('\t').Append(FR(a.BpN)).Append('\t').Append(FR(a.BpUnmet)).Append('\t').Append(FR(a.BpLeft));   // (1769)
             sk.W.WriteLine(sb.ToString());
             a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
             a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
+            a.BpN = a.BpUnmet = a.BpLeft = 0;   // (1769)
         }
     }
 
