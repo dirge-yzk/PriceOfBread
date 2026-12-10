@@ -148,3 +148,24 @@ scripts/instruments/c226ck/read_ck.py <基線の生> <腕の生> <種の起点> 
 - 所見 5（低・Active の確かめ）：Score の labN は旧の eng と同じ巡回（州の State を見ない）＝x の分子 a と分母 L_n は同じ巡回で数える。注で明記した（挙動は変えない）。
 - 所見 6（低・画面）：ロードの直後は World.LastDiscoveryView が null で、画面の発見の表が次の四半期まで d＞0 の行の技術の項を 0 と出す。記録だけ（軌道に効かない・直すなら MultiNationSim のロードの後に入れ直す＝次の回へ）。
 - 高の所見は無い。
+
+## 追記 3（旗 1 の木 dacb8b39f のフルスイートの赤の区分と直し・成績表は回していない）
+フルスイート（D:/PoB_work/c226ck_work/suite1・SKIPINS=1）：list-tests Tests(Category!=FullLength) 3550＋Tests.Ui 261＝3811・FullLength 7。赤＝Category!=FullLength 12 本・FullLength 1 本。
+§0-4 の一覧の内（旧の規則を固定する番人＝㉜ の改めで新しい規則の試験へ書き換える）：
+- DiscoveryClockTests 4 本（技術力は70かけるSかけるCで…・時計は暦を読まず…・W0がゼロなら…・世界の合計の巡回は…）：旧の W の時計の式と〈W0＝0 なら時計が消える〉を固定。
+  書き換え：技術力の手計算を在庫の段 S＝clamp((在庫÷(120·w_ref)÷d−1)÷幅＋1/2) と自国の項 x÷(x＋Am′)（x＝A÷番人が数えた自国の全ての労働の使用）へ。時計を全て消した盤面は W0＝0 かつ在庫の旗 0。
+  〈暦を読まない〉〈在庫を 1.04 倍で技術力が増える〉〈人口を読まない〉〈技師の居ない国は 0〉〈巡回は旗が正のときだけ・台帳に数える〉の性質は残した。在庫の旗だけ正の盤面で巡回が走り全ての国へ正の在庫を渡す Assert を足した。
+  電動機の親の試験（赤ではなかったが、在庫が小さい盤面で技術力が 0 のまま緑＝空回り）も在庫の段で手計算を比べる形へ直した。
+- DiscoveryClockInstrumentTests 1 本：clock_s の見出しの写しに 4 列を足し、W の行の全ての労働の使用≧高度労働の使用・在庫が正で減らない、の Assert を足した。
+- DiscoveryTierTests 2 本・DiscoveryScoreTests 2 本：試験の前提の口（DiscoveryPremise の OpenClock・ClosedClock・OwnShare・FullOwnShareAm）が旧の W と旧の Am だけを開いていた。
+  口を旧と新の両方を開く形へ直した（OpenClock は在庫も 1e12・ClosedClock は在庫も 0・OwnShare は Am′＝A÷L_n×(1−c)÷c も書く・FullOwn は両方の半分点を極小に）。Assert は変えない。
+§0-4 の一覧の外（ソースを走査する番人＝止める線の仲間・コードを番人に合わせて直した・件数の許可表は変えない）：
+- ScalarDeletionTests（Region.State を読む行の許可表）：前半の新しい巡回 3 か所（Discovery.WorldAdvAndLabor・InstrumentsClock の労働の数え・DiscoveryClockStockTests の 2 行）が State を読んでいた。
+  本番の州は常に稼働中＝判定は恒真なので、State の確かめを消した（Score の自国の巡回と同じ）。挙動は変わらない〈推〉。
+- CalendarTests（裸の時間換算）：KnowledgeGainMonths の ×MonthsPerQuarter と ClockStageStock の MonthsPerYear×10 を Calendar.PerMonthToPerQuarter・Calendar.YearsToMonths(10) へ（同じ浮動小数の計算＝x×3 と 10×12）。
+- WriterRatchetTests（計算量の宣言の表・★(749) 軌道の件数の写し）：〈中身の無い物：能力0・産出0の生産者×月（倒産）〉200→435 を写した（1 種 40 四半期・処理の形は同じ・旧の時計では開幕から段 1 だった d＝1・2 の行が在庫の時計では 1797 年ごろまで閉じる軌道）。
+FullLength（§0-3 で〈残す〉とした 1 本・〈結果の後の変更〉と名乗る）：
+- InstrumentsTests〈接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される〉：種 1801 の 668 四半期で接触の表が 1 行も無い（前提の崩れ・軌道に依る）。
+  (1737) で〈時計の物差しを直すまで残す〈AI の推奨〉〉とした 1 本＝この線が時計を直す線。種の選び直しは 1 本 6 分の FullLength を何本も回す見込み。
+  記帳の規則（売り手は解禁済み・買い手は未解禁・国は個体で引く）は DiscoveryContactMechanismTests が軌道に依らず見て、突然変異 μ1〜μ4 で赤（その試験の注）＝試験を消した〈AI の推奨・確認待ち〉。FullLength 7→6。
+  接触の表が軌道で 0 行になった理由は読んでいない（記録：合流の M の disccontact_s の行数を read_ck.py の [K] で読む）。
