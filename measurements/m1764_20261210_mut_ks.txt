@@ -1,0 +1,5 @@
+(1764) c227ks 突然変異（使い捨ての worktree 内で一時変更→git checkout で戻す・名指しの --filter）
+足した試験：PriceOfBread.Tests/DiscoveryClockStockTests.cs T5_在庫は評価の四半期だけ_手計算の3倍W割るLの和で積む（--list-tests +1）
+元の木：DiscoveryClockStockTests 6 本全て緑。
+μ6 MultiNationSim.cs:511 `+=`→`=`：T5 赤。DiscoveryClockStockTests（T1〜T4・旗の既定）・DiscoveryClockTests・DiscoveryEngineerTests の 22 本は緑のまま（合計 23 中 失敗 1）。
+μ7 :711 evaluate を true 固定（助走にも積む）：T5 赤（助走の後の在庫が 0 でなく 0.0619）。他の 5 本は緑。
