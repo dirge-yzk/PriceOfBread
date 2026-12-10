@@ -253,8 +253,11 @@ public class LaborMarketFormTests
         double sold = r.Markets[Catalog.LaborId].LastSold;
         Assert.True(cap > 0 && sold > 0);
         // 能力ベース（1 つに決めた読み・(469) 事前登録 §1 [E]）：床＝籠×人数÷能力
+        // (1766) c227mw 人の単位の床（㉜ の改め・旧の分子＝今の人数 Size）：人数は分母と同じ作り手の頭数の控え HeadsLastMonth の和
+        double heads = human.Where(s => s.LaborPopIndex == lp).Sum(s => s.HeadsLastMonth);
+        Assert.True(heads > 0);
         double before = MinimumWageFloor.PerUnit(r, Catalog.LaborId, law);
-        Assert.Equal(basket * r.Pops[lp].Size / cap, before, 9);
+        Assert.Equal(basket * heads / cap, before, 9);
         // 売れた量を動かしても床は動かない（正帰還が無い）
         r.Markets[Catalog.LaborId].LastSold = sold / 4.0;
         Assert.Equal(before, MinimumWageFloor.PerUnit(r, Catalog.LaborId, law));
@@ -299,7 +302,8 @@ public class LaborMarketFormTests
         var human = r.Producers.Where(x => x.GoodId == Catalog.LaborId && x.RecipeName.Length == 0 && !x.Bankrupt).ToList();
         int lp = human[0].LaborPopIndex;
         double cap = human.Where(x => x.LaborPopIndex == lp).Sum(x => x.Capacity);
-        double size = r.Pops[lp].Size;
+        // (1766) c227mw 人の単位の床（㉜ の改め・旧の分子＝今の人数 Size）：分子は分母と同じ作り手の頭数の控え HeadsLastMonth の和
+        double size = human.Where(x => x.LaborPopIndex == lp).Sum(x => x.HeadsLastMonth);
         Assert.True(cap > 0 && size > 0);
         Assert.Equal(2.0 * size / cap, MinimumWageFloor.PerUnit(r, Catalog.LaborId, MinimumWageLaw.Living), 12);
         Assert.Equal(3.0 * size / cap, MinimumWageFloor.PerUnit(r, Catalog.LaborId, MinimumWageLaw.Sufficiency), 12);
@@ -662,9 +666,11 @@ public class LaborInstrumentTests
                 void Drop() { foreach (var r in list) { double f = FloorNow(r); if (f > 0) r.Markets[Catalog.LaborId].Price = f * 0.5; } }
                 var sizes = new Dictionary<Region, double>();
                 int LpOf(Region r) => r.Producers.First(x => x.GoodId == Catalog.LaborId && EconomyStep.IsHumanLaborSupply(x) && !x.Bankrupt).LaborPopIndex;
-                void Grow() { foreach (var r in list) r.Pops[LpOf(r)].Size *= 1.5; }
+                // (1766) c227mw 人の単位の床（㉜ の改め・旧の分子＝今の人数 Size）：床の分子は人力の作り手の頭数の控え HeadsLastMonth＝人数と一緒に掛ける
+                void ScaleHeads(Region r, double k) { int lp = LpOf(r); r.Pops[lp].Size *= k; foreach (var x in r.Producers) if (x.GoodId == Catalog.LaborId && EconomyStep.IsHumanLaborSupply(x) && !x.Bankrupt && x.LaborPopIndex == lp) x.HeadsLastMonth *= k; }
+                void Grow() { foreach (var r in list) ScaleHeads(r, 1.5); }
                 // 実際の世界では床は州の天井で削られる州が多い＝担い手の人数を 0.05 倍にして床を天井の十分下へ置く（場面 4 の床の上昇が天井に隠れない）。最後に戻す
-                foreach (var r in list) { sizes[r] = r.Pops[LpOf(r)].Size; r.Pops[LpOf(r)].Size *= 0.05; }
+                foreach (var r in list) { sizes[r] = r.Pops[LpOf(r)].Size; ScaleHeads(r, 0.05); }
                 Scene(2, true, Low, None, 0, 0, 0);          // 歩だけ（歩が値段を床まで引き上げて残す）
                 Scene(3, true, Low, Drop, 1, 0, 0);          // 歩の後に値段が落ちた
                 Scene(4, true, Low, Grow, 0, 1, 0);          // 歩の後に床が上がった

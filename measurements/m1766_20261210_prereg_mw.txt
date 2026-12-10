@@ -1,0 +1,171 @@
+== (1766) c227mw 事前登録（2026-12-10・前半の担当・実装の前・旗 1 の世界の出力は見ていない）
+線：挙動・00一覧〈2. 挙動〉の 2 の㊽（(1759) pw の腕の前の反証役 pv の中 2・反証役 v の中）。3 回の規則の 1 回目。
+種類：不具合の直し（pw の頭数の配りの母集合の閉じ）＝作者 11-30 の〈不具合の直しは機能の追加に数えない〉。
+木：枝 c227mw（9385ac42a から）・worktree D:/PoB_work/wt_c227mw・作業フォルダ D:/PoB_work/c227mw_work。
+書いたモデル：Claude Opus 5.5。
+
+== §0-1 形〈AI の推奨・確認待ち〉（指示の推奨の形から外れる所を先に書く）
+今の形（9385ac42a）：
+- 頭数の配り（EconomyStep.cs:871〜:883・旗 LaborRecipeHeadsShare 既定 1）は、労働力（LaborId）の全ての作り手（人力と畜力・水車・蒸気機関・電動）の
+  能力 Capacity と頭数の控え HeadsLastMonth に同じ因子 fraction＝1÷max(1, Σ) を掛ける（EconomyStep.cs:962〜:963・HeadsLastMonth＝Size×fraction）。
+- 床 MinimumWageFloor.PerUnit＝籠×Size÷(人力の Capacity の和)。分子の Size は配る前の人数・分母は配った後の能力＝Σ＞1 の州で床が Σ 倍。
+- AI の BindShare（ReadHomeLabor の Cap と BindShare の籠×Size÷Cap）も同じ食い違い。
+- 職の空き Territory.JobRoom＝人力の頭数×不足÷(人力の産出＋不足)。Σ＞1 では人力の産出が 1/Σ に縮み、職の空きが膨らむ。
+
+指示の推奨の形（床の分母に同じ POP の全ての労働力の作り手の Capacity を足し、分子は Size のまま）を採らない。理由（紙の算術と基線の計器）：
+- 〔追記 1 で改め〕門の開いた労働力の作り手は 1 つの POP に少なくとも 3 つ（人力・畜力・水車は門がいつも 1）・蒸気と電動が開くと 5 つ
+  （capHeadsOverHeads 5.0 は門の開閉に関係なく行の数を数えた値＝根拠の数にしない）。
+  ほとんどの州×月で Σ≦1（配りの因子 1）＝門の開いた作り手がそれぞれ人数の全てを能力に持つ。ここで能力を全て足すと、分母が人数を 3〜5 回数える
+  （頭数の二重計上・思想⑨）＝床が 1÷(1＋Σ_機械 k÷k_人力) に落ちる。採算の合わない（産出 0 の）蒸気や電動の行の能力でも床が下がる。
+- Σ＞1 の州でも、能力の和＝Size÷Σ×Σ_j k_j が〈全ての頭数が働いた時の量〉に等しいのは全ての作り手の採算の乗数×充足が 1 の時だけ。
+＝推奨の形は〈分子は人数・分母は能力の和〉の食い違いを別の形で残す。
+
+採る形（人の単位の床＝指示の〈代わりの形〉）：
+- 床の分子を、分母と同じ作り手の頭数の控えにそろえる：PerUnit＝籠×Σ HeadsLastMonth÷Σ Capacity（どちらも同じ集合＝今の人力の述語
+  IsHumanLaborSupply・同じ lp・倒産を除く）。HeadsLastMonth と Capacity はエンジンが同じ因子 fraction で同じ時に書く＝比は人力 1 人あたりの能力の逆数。
+  ＝頭数の配り（Σ）を動かしても床は変わらない（Σ が両方に同じ因子で入って消える）。旗 LaborRecipeHeadsShare 0 でも同じ式（fraction＝1＝分子は人数）。
+- 向きを名乗る：機械の単位の多い州で床は下がらない（床は人力の 1 人が籠を買える 1 単位の値段＝一番生産性の低い働き手で縛る）。
+  旧と比べると、Σ＞1 の州だけ床が 1÷Σ に下がる（膨らみの取り消し）。Σ≦1 の州では人数の時刻だけが違う（旧＝今の人数 Size・新＝能力を書いた月の経済の段の
+  人数）＝最低賃金の法のある国で小さく動く（バタフライで世界全体の軌道は変わる）。
+- AI の BindShare：ReadHomeLabor に頭数の控え Heads を足し、BindShare の床を籠×Heads÷Cap にする（床と同じ 1 本の LaborSupply を読む＝等価の原則）。重みは今の Cap のまま。
+- LaborSupply は 2 つの形：今の LaborSupply(region, good, out lp)（Display が読む・意味は今のまま人力の能力の和）と、頭数も返す形（同じ環）。
+  Display/ProductionTables.cs は 0 行のまま（PerUnit の値の意味だけが変わる）。
+- 職の空き JobRoom（Territory.cs:179〜:191）：旗 LaborRecipeHeadsShare 1 の時、頭数は POP ごとに 1 回だけ数え、産出はその POP の全ての労働力の作り手
+  （倒産を除く）で足す＝JobRoom＝Σ_POP Size×不足÷(Σ 産出＋不足)。旗 0 は今の式のまま（旧の規則では作り手ごとに人数の全てを取る＝足すと頭数を二重に数える）。
+  職の空きは〈不足の単位を人へ換える〉ので、その POP の人が作る全ての単位で割るのが分母と分子の一致（床と違い、ここは全ての作り手の平均の生産性で換える）。
+- 述語：EconomyStep に IsHeadsShareLabor(p)＝GoodId==LaborId かつ倒産でない、を 1 か所に置き、LaborHeadsShare の最初の条件（GoodId・Bankrupt）と JobRoom の旗 1 の道が読む
+  （式は変えない・論理和の項の順は副作用のない bool の比較だけ＝同じ結果）。
+- 新しい旗は足さない（推奨）。理由：床の新しい式は旗 LaborRecipeHeadsShare 0 でも成り立つ（fraction＝1）＝旧の道を残す意味が〈人数の時刻のずれ〉だけ・
+  Region から係数を読めない（MinimumWageFloor は Display からも係数なしで呼ばれる）＝旗を置くと Display と本体で床が食い違う。旧の道は突然変異 μ1b で固定。
+  よって前半の段 ⑤〈旗の既定を 1 にするコミット〉は無い（実装のコミットが既定の道を変える）。JobRoom の旧の道は旗 LaborRecipeHeadsShare 0 の分岐として残る（今の旗）。
+- 新しい状態は作らない（HeadsLastMonth は既にある欄・保存される欄かは問わない＝毎月 Run の①で書き直される）。
+- InstrumentsLw の fl の写し（labor_s の plainFloor0Over*Index・plainFloor1Over*Index＝籠×Size÷capP）はそろえない（0 行）。理由：
+  計器はエンジンの式から独立に書く決まり（教訓①）＝この列は〈旧の形の床〉を同じ盤面で数え続ける＝新しい床（enactedBindShare＝PerUnit を読む）と並べて旧と新を読める。
+  標準の読み手：scripts/instruments/c225pw/read_pw.py（enactedBindShare だけ）・scripts/instruments/c227mw/read_mw.py（同じ）。plainFloor*Index を読む台本は grep で 0 本（下の §0-4）。
+
+== §0-2 周辺の点検（読むだけ）
+- MarketFlow.cs:86〜:88 AbsFloor＝min(PerUnit, 天井)＝式は 0 行・値だけ変わる。
+- SelfPlay.cs:613〜:618 最低賃金の法の AI＝ReadHomeLabor と BindShare＝式は 0 行・床の分子が頭数へ。
+- Display/ProductionTables.cs:296〜:307 画面の上限と人力の産出＝LaborSupply（人力の能力）は意味が同じ・PerUnit の値が変わる（0 行）。V7（供給≦上限）は能力の和の側で変わらない。
+- 移民の受け入れ ReceiveRoom（Territory.cs:165〜:167）と CrossBorderRecvCap は JobRoom を読む＝式は 0 行。
+- 労働の財は役務（Tier Service）＝SleepState が 0（眠らない）・FactoryEquipment.Eligible でない＝HeadsLastMonth はいつも Size×fraction（倒産なら 0）。
+
+== §0-3 赤の候補（grep・フルスイートは後半の担当）
+置き換える旧の規則：(a) 床の分子＝今の人数 Size (b) JobRoom の産出＝人力だけ（旗 1）。
+- PriceOfBread.Tests.Ui/LaborMarketFormTests.cs:304〜:307（期待＝籠×size÷cap・size は今の人数）＝走らせた後に人数が動いていれば赤＝(a) の番人→期待の分子を頭数の控えへ（㉜の改め）。
+  :527〜:664 HumanCap（AbsFloor を世界から直に呼ぶ）＝同じ関数＝緑の予言。:256〜:271・:694〜:711＝集合は今のまま＝緑の予言。
+- PriceOfBread.Tests/MinimumWageAiFloorTests.cs:142〜:188（HandFloor・HandCap の手の床）＝手の床が Size を読むなら (a) の番人＝赤の候補→手の床を頭数へ。
+- PriceOfBread.Tests/ReceiveCapRoomTests.cs（JobBoard・JobBoard2＝人力の売り手だけの産出で期待を組む・:100〜:160）＝盤面に畜力や水車の産出があれば (b) の番人＝赤の候補
+  →期待の産出を同じ POP の全ての労働力の作り手へ。
+- LaborClosedTests.cs:30・PriceMonthStepTests.cs＝床の値を前提に置き直す・呼ぶ回数＝緑の予言。ConservationTests・Immigration*・HungerFlightTests・AiFirstWaveTests は世界の軌道＝緑の予言（変われば〈試験のバグ〉か調べる）。
+- 前提の Assert だけが赤で機構の主張が同じ式で通る型は Theory 化（★(826) ②）。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）＝後半のフルスイートで全て直すか止める。
+- (ii) 1 回目＝前の形は無い。
+- ㉘ ソースを走査する番人：工業化度・技術水準・条約港を読まない（Territory.cs の Industrialization の件数 1 は触れない＝RetiredNameRosterTests:85）・`new MoneyStock(` 0 件の追加・
+  route_anchors.tsv の Territory.cs の鍵（:74 MoveBetweenRegions）は触れない・DiscoveredFollowsOwnerTests の Territory.cs の型（Regions.Add・Adopt・.Discovered＝）は増やさない・
+  WriterRatchetTests の CostLedger の宣言の表＝新しい項なし（下の §0-5）。変わる件数の予言（㉑）＝0。
+- ㉜ 旗 1 の木で旧の規則を固定する番人の grep：上の 3 本（LaborMarketFormTests:304〜:307・MinimumWageAiFloorTests の手の床・ReceiveCapRoomTests の JobBoard*）。
+
+== §0-3' 式の端と単位（(iii)）
+- 床：Σ Capacity≦1e-9 なら 0（今の守り）。頭数は 0 以上（倒産は除く）＝分子 0 なら床 0。分母 0 で割らない。NaN は Capacity の 0 の守り（否定形）で 0 へ。
+  単位：籠（値段×1 人あたりの必要量）×人÷労働の単位＝労働の 1 単位の値段。Σ（配りの和）は分子と分母の同じ因子で消える。
+- JobRoom：不足≦0 なら 0（今のまま）・分母＝Σ 産出＋不足＞0・上限は頭数（POP ごとに 1 回）。単位：人×労働の単位÷労働の単位＝人（千人）。
+- 負：産出・能力・頭数は負にならない（エンジンが max で書く）。
+
+== §0-4 予言（同じ数え方の 2 本・記録だけ・採否の門にしない）
+紙の台本：python -I -X utf8 scripts/instruments/c227mw/read_mw.py <基線の生> [<腕の生>] [種の起点] [種の数]（合流は M と S11 にそのまま掛ける）。
+基線（D:/PoB_work/keep_1763/base_ins・種 1〜10・measurements/m1766_20261210_paper_mw.txt）：
+  floorFactor（人力に配られた頭数÷人数＝新÷旧の床の紙の倍率）1850 0.997・1880 0.990・1913 0.984／floorLowNY（0.99 未満の国×年）1501 件／種・最小 0.32
+  humanOutShare（人力の産出÷5 つの作り手）1850 0.963・1913 0.935／bindShare 1850 0.0097・1913 0.0191／unemp 0.067〜0.062／migK 1850 1314・1913 222。
+  usedOver（〔追記 1 で改め〕使う頭数÷人数が 1.01 を超えた国×年＝産出が能力×採算を超えた分・Σ＞1 の件数ではない）102.3 件／種・usedMax 1.18。
+a11（E:/PoB_work/keep_1763/a11・種 11〜20・measurements/m1766_20261210_paper_mw_a11.txt）：floorFactor 1913 0.985・floorLowNY 1478・usedOver 95.6・bindShare 1913 0.0202。
+＝〔追記 1 で改め〕この道（Σ＞1 で床が下がる盤面）が届く範囲は floorLowNY の国×年 1 種あたり約 1500 件（上界＝倒産で頭数 0 の行も含む）・floorFactorMin 0.32。
+予言（記録）：
+- bindShare（M 1913）は基線の 0.9〜1.0 倍（床が下がる州が少ない＝(1759) の 0.0206→0.0264 の一部が戻る向き）。床が効く州の数は減るか同じ。
+- 職の空き：humanOutShare 0.93〜0.96＝JobRoom は人力だけの分母から全ての作り手の分母へ移り、不足が小さい州で約 0.94〜0.97 倍＝migK は基線の 0.9〜1.0 倍。
+- 失業・名目 GDP は 0.95〜1.05 倍。NG・空洞化は基線と同じ程度（記録）。
+- 世界の数で採否の門を書かない（下の §0-6 の単体の試験だけが〈働いた〉の門）。
+中身が変わる表の列：labor_s の enactedBindShare・enactedNearFloorShare・enactedBelowFloorShare（PerUnit・AbsFloor を読む）・migcap_s（JobRoom を経た受け入れの上限）・migration_s。
+  plainFloor*Index は旧の形の写しのまま（変わらない）。標準の読み手：read_pw.py・read_mw.py（enactedBindShare）・migcap を読む台本（式は 0 行）。
+
+== §0-5 計算量
+新しい走査なし。LaborSupply は今と同じ環で頭数を 1 つ足すだけ。JobRoom の旗 1 の道は今と同じ州の作り手の 1 回の走査＋POP の数の印（stackalloc）。
+推定の秒は 0.0 秒の予言（.cost の項の件数は変わらない＝MinimumWageBasketScans は同じ環）。上限 248.5 秒・余り約 51.7 秒（M）。
+
+== §0-6 門（単体の機構の試験・新しい試験ファイル PriceOfBread.Tests/LaborCapacityAlignTests.cs・4 本）
+盤面：France の種 61〜64・1 か月走らせ全ての発見を開き、労働力 100・投入の財 1e-4 で 1 か月（全てのレシピの採算の乗数 1＝Σ＝門の開いた作り手の数 N≧3）。
+- T1（床）：旗 1。① エンジンが書いた頭数の控えの和＝人数（配りが働いた・対照 N≧3）② PerUnit＝籠×人数÷(人力の能力×N)（手の算術：人力の能力は 1/N に縮んでいる）
+   ③ 同じ盤面を旗 0 で回した PerUnit÷籠 と相対 1e-9 で一致（頭数の分けを動かしても床は変わらない）④ 別の POP の人力の行を足しても床は変わらない（lp の一致）
+   ⑤ 倒産した人力の行を足しても床は変わらない。旧の形（分子＝人数）では ② が N 倍で赤。
+- T2（職の空き）：旗 1・不足 5。JobRoom＝人数×5÷(同じ POP の全ての労働力の作り手の産出＋5)（産出はエンジンが書いた値を読む）・頭数は人数を超えない・
+   倒産にした畜力の行（産出は残したまま）は数えない。旧の形（人力の産出だけ）では赤（N≧3 で人力の産出は全体の一部）。
+- T3（旗 0）：旗 0 の盤面で JobRoom＝人数×5÷(人力の産出＋5)（今の式）と相対 1e-12・PerUnit＝籠×人数÷人力の能力（今の式）と相対 1e-12。
+- T4（AI）：旗 1 の盤面で ReadHomeLabor の Heads と Cap が LaborSupply と同じ・労働の値段を PerUnit の 1.01 倍に置くと BindShare＝1・1.2 倍に置くと 0
+   （旧の形の床は N 倍＝1.2 倍でも縛る＝赤）。
+- 旗 0（何もしない実装＝今の main）の盤面で門が落ちること（紙の台本）：今の main の PerUnit＝籠×人数÷(人力の能力)＝T1② の N 倍（N≧3）＝赤・
+  今の JobRoom＝人数×5÷(人力の産出＋5)＞T2 の期待＝赤・今の BindShare は 1.2 倍の値段でも縛る＝T4 赤。T3 は今の式＝緑（番人）。
+- 突然変異の表（㉚・名指しの --filter・使い捨ての木）：
+                                              T1  T2  T3  T4
+  μ1  JobRoom の旗 1 の産出を人力だけに戻す     緑  赤  緑  緑
+  μ1b 床の分子を今の人数 Size に戻す（旧の形）   赤  緑  緑  緑
+  μ2  JobRoom の頭数を作り手ごとに足す          緑  赤  緑  緑
+  μ3  LaborSupply の lp の一致を外す            赤  緑  緑  緑
+  μ4  LaborSupply で倒産した作り手も足す        赤  緑  緑  緑
+  μ5  BindShare の分子を今の人数に戻す           緑  緑  緑  赤
+  μ6  JobRoom の旗の分岐を外す（旗 0 も新の道）   緑  緑  赤  緑
+  出力：measurements/m1766_20261210_mut_mw.txt（突然変異ごとの trx の合否）。
+- 〈狙いどおり働いた〉の門＝T1〜T4（盤面は試験の中・旗 0 の今の実装で赤・突然変異で赤）。ヌル腕の幅との比べは記録だけ（作者 2026-11-16）。
+- (iv) 〔追記 1 で改め〕基線の生で狙いの量が届く上界：floorLowNY の国×年 1 種あたり約 1500 件（a11 は 1478）・floorFactorMin 0.32＝世界で床が下がる盤面の上界。門は単体の試験なので基線と N1 の組では赤緑が決まらない（世界の数を門にしない）。
+
+== 止める線（この回の形をそのまま写す）
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型＝系列の最初の行から 4 四半期以内はヌル腕の件数と並べる）・1e10 倍以上・
+空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で線を止めない）・
+推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。1 四半期 100 倍・空洞化 1/10 未満・史実の桁の外れは記録の先頭に書いて採る（上書き 1④）。
+NG と国力・史実度は記録。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・scripts/instruments/m808/gdp_zero10.py）は記録の段の先頭。
+計算量の割り当て：0.0 秒（上の §0-5）。
+
+== 合流の腕 Z に渡す宣言
+新しい旗が無い＝旗 0 の器のコミットは無い＝腕 Z は起こさない〈AI の推奨〉（既定の道で挙動が変わる線＝M と S11 で判定）。
+宣言を求められた時の字：--tests-delta 4（LaborCapacityAlignTests の 4 本・Category!=FullLength）・--added-tables なし・--grown-ok なし・--cost-allow なし。
+合流の読み手の末の行：python -I -X utf8 scripts/instruments/c227mw/read_mw.py <基線の生> <腕の生> [1|11] 10。
+
+== 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv・読むだけ）
+- MinimumWageFloor.cs：名簿の値なし。
+- Territory.cs：74 WagePremium（:125・:133）・121 CrimePushWeight・212 PushUnrestWeight（:137）・168 ImmigrationReceiveCapPerQuarter（:117・:173）＝どれも JobRoom（:179〜:191）の外。
+  触れない。理由〈1 線に根 1 つ・固定の倍率は ver2.0 の後（A058）〉。
+- EconomyStep.cs：述語を 1 か所に置くだけ（式は変えない）＝名簿の値に触れない。
+
+== 他の線との重なり（㉞）
+c227ks＝PriceOfBread.Tests/DiscoveryClockStockTests.cs・c227sm＝scripts/instruments/m167/an_steam.py・gate/an_gate.py・instr.py。
+この線＝MinimumWageFloor.cs・Territory.cs（JobRoom）・EconomyStep.cs（LaborHeadsShare の最初の条件と述語）・新しい試験 1 本・赤の候補の試験・scripts/instruments/c227mw/・measurements/m1766_*。重なりなし。
+
+== 追記 1（12-10・腕の前の反証役の点検を反映・フルスイートの前・世界の数は見ていない＝結果の後の変更ではない）
+- 中（届く範囲の数の読み違い）：usedOver は ppower_s の usedHeadsOverHeads が 1.01 を超えた国×年で、配りの和が 1 を超える件数ではない
+  （旗 1 では和が 1 を超える州の使う頭数はちょうど人数＝1.01 を超えない・産出が能力×採算を超えた分を数える）。§0-4 と (iv) の届く範囲を
+  floorLowNY（国×年 1 種あたり約 1500 件・上界＝倒産で頭数 0 の行も含む）と floorFactorMin 0.32 に改めた。台本 read_mw.py は注だけ直した（出力は同じ）。
+  州ごとの〈人力の頭数÷人数が 0.99 未満〉の件数は floorLowNY がそのまま数えている（humanCapHeads÷headsSum）＝足す項は無い。記録だけで門ではない。
+- 低（推奨の形をやめた根拠の数）：capHeadsOverHeads 5.0 は門の開閉に関係なく行の数を数えた値（1850 年でも 4.987）。§0-1 を
+  〈門の開いた作り手は少なくとも 3 つ（人力・畜力・水車）・蒸気と電動が開くと 5 つ〉に改めた。結論（推奨の形は頭数を 3〜5 回数える＝思想⑨）は同じ。
+- 低（AI の縛りの重み）：BindShare の重みは Cap（労働の単位の量）のまま残す。理由：縛りの広がりは〈床の近くの値段で売られる労働の単位の割合〉で、
+  値段は労働の 1 単位あたりなので、重みも同じ単位の量で数えるのが単位の対（床の分子を人の単位にしたのは床の値そのものの食い違いの直し）。
+  重みを頭数に替えるのは別の設計の問い＝1 線に根 1 つで、この線では変えない。T4 の突き合わせも Cap の重みのまま。
+- 低（古い注）：EconomyStep.cs の HeadsLastMonth の書き手の注に、読み手 MinimumWageFloor.LaborSupply（床と AI の縛りの床の分子）を足した（注だけ・式は 0 行）。
+- 門・突然変異の表・予言の数は変えない。
+
+== 追記 2（12-10・フルスイート 1 回目の赤の区分・試験だけの直しの前に書く）
+フルスイート 1 回目：木 ec5b9d1e1（SKIPINS=1・12:34〜12:54・同時に走っていた他の重い仕事 0）＝list-tests 3816（3812＋門 4）・和 3816 一致・赤 10・FullLength 6 緑・
+savetest OK（最大相対差 0）・leakhunt 保存則違反なし。trx：D:/PoB_work/c227mw_work/suite/trx・赤の文 D:/PoB_work/c227mw_work/suite/reds.txt。
+予言した赤（§0-3・㉜ の改め＝旧の規則の番人を新しい規則の試験へ書き換える）：
+- LaborMarketFormTests の床の 2 本（:257・:304）＝(a) 床の分子が今の人数 → 期待の分子を同じ人力の作り手の頭数の控え HeadsLastMonth の和へ。
+- ReceiveCapRoomTests の T3b・T5・T8・T9＝(b) 職の空きの産出が人力だけ → 盤面の置きと期待を、頭数は POP ごとに 1 回・産出は全ての労働力の作り手（倒産を除く）へ
+  （試験の側の数え LaborBoard・エンジンの述語を呼ばない）。対照の Assert〈人力でない労働力の作り手が 1 つ以上〉を足す（盤面が新しい規則の和を通る）。
+- 予言の外れ：MinimumWageAiFloorTests は緑（手の床の盤面が配りの因子 1 で人数＝頭数の控え）。
+予言の外の赤（区分と、旧の盤面に番人を固定する形に当たらない理由）：
+- LaborInstrumentTests.N2（LaborMarketFormTests.cs:674 の前提）＝(a) の番人の型（盤面が床を人数だけを掛けて動かす＝旧の規則の入力）→ ㉜ の改め：人数と一緒に同じ作り手の
+  頭数の控えを掛ける。前提の Assert の文は変えない。旧の規則に固定しない（新しい規則の床の分子を動かす）。
+- WriterRatchetTests の DeadProdBankrupt 435→361（-17.0%）＝★(749) 軌道の件数の写し（処理の形は同じ・書き手は足さない）。
+- NationalConsciousnessRemovedTests.T2 の徴兵の値 215.62112036181736→215.62112036181813＝★(764) 値の写し（仏 1 四半期の軌道）。
+- Dq1612FastPathTests の開戦の盤面＝㊴ 軌道に依る前提（〈仏×米の開戦と日の参戦が起きていない＝盤面が機構に届いていない〉）。種 1796→1798。
+  種 1790〜1815 を新しい木（ec5b9d1e1）と旧の木（9385ac42a）で回した表：新 F＝1790・1793・1796・1800・1802・1805・1811／旧 F＝1793・1794・1797・1802・1807・1808・1809。
+  1798 は両方で緑。規則の検査（交戦中の組へ宥和を押さない）と Assert の文は変えない＝旧の盤面に固定する形ではない。
+書き換えを外した形が新しいエンジンで赤になることは、このフルスイート 1 回目の赤そのもの（同じ試験の旧の形）で確かめた。
