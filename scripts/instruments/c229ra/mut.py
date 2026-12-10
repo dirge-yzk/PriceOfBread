@@ -5,7 +5,7 @@ W = root + '/PriceOfBread.SimCore/World.cs'
 I = root + '/PriceOfBread.SimCore/Instruments/InstrumentsWar.cs'
 M = {
  'm1': [(W, 'internal static bool IsRationGood(Good g) => g.Nutrition > 0 && !g.NonTradeable;', 'internal static bool IsRationGood(Good g) => g.Id == Catalog.CannedFoodId;')],
- 'm2': [(W, '=> Math.Pow(1.0 - g.WearRatePerMonth, months);', '=> 1.0;')],
+ 'm2': [(W, '=> DetMath.Pow(1.0 - g.WearRatePerMonth, months);', '=> 1.0;')],
  'm3': [(W, 'order.Add((Math.Max(Region.Markets[g.Id].Price, 1e-9) / per, g.Id, per))', 'order.Add((Math.Max(Region.Markets[g.Id].Price, 1e-9), g.Id, per))')],
  'm4': [(I, '{ var rr = gw.InvadeRations(t); if (!(rr.Holdable >= rr.Req)) return 11; }', 'if (gw.Region.Markets[Catalog.CannedFoodId].Stock < gw.InvadeRationReq(t)) return 11;')],
  'm5': [(W, 'internal static bool IsRationGood(Good g) => g.Nutrition > 0 && !g.NonTradeable;', 'internal static bool IsRationGood(Good g) => !g.NonTradeable;'),

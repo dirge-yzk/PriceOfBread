@@ -935,7 +935,7 @@ public static partial class Instruments
         {
             int id = RationIds[k]; var d = Catalog.Goods[id];
             double st = id < mk.Length ? mk[id].Stock : 0;
-            pre[4 + k] = st; pre[2] += st * d.Nutrition * Math.Pow(1.0 - d.WearRatePerMonth, months);
+            pre[4 + k] = st; pre[2] += st * d.Nutrition * DetMath.Pow(1.0 - d.WearRatePerMonth, months);
         }
         pre[3] = Catalog.CannedFoodId < mk.Length ? mk[Catalog.CannedFoodId].Stock : 0;
         RationPre.AddOrUpdate(dip, pre);
@@ -950,7 +950,7 @@ public static partial class Instruments
         {
             int id = RationIds[k]; var d = Catalog.Goods[id];
             buy[k] = Math.Max(0, pre[4 + k] - (id < mk.Length ? mk[id].Stock : 0));
-            delivered += buy[k] * d.Nutrition * Math.Pow(1.0 - d.WearRatePerMonth, pre[0]);
+            delivered += buy[k] * d.Nutrition * DetMath.Pow(1.0 - d.WearRatePerMonth, pre[0]);
         }
         var s = new System.Text.StringBuilder();
         s.Append('	').Append(F(pre[0])).Append('	').Append(F(pre[1])).Append('	').Append(F(pre[2])).Append('	').Append(F(pre[3])).Append('	').Append(F(delivered));

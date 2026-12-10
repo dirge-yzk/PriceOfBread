@@ -1758,7 +1758,7 @@ public sealed class World
     // (1772) c229ra 糧食の読み口（台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」）：CanInvade の門・Invade の買い・キニーネの量・計器の影の門が読む 1 本。
     //   糧食＝栄養を持ち取引できる財・持てる量＝Σ 首都の在庫×栄養×(1−劣化)^T・T＝遠征の月数（距離÷行軍の速さ＝物理の定数）。旧＝首都の缶詰の在庫だけ。
     internal static bool IsRationGood(Good g) => g.Nutrition > 0 && !g.NonTradeable;
-    internal static double RationSurvival(Good g, double months) => Math.Pow(1.0 - g.WearRatePerMonth, months);
+    internal static double RationSurvival(Good g, double months) => DetMath.Pow(1.0 - g.WearRatePerMonth, months);
     internal double InvadeMonths(Power t) => Diplomacy is { } d && SelfPower is { } sp && d.IsSeaCrossing(sp, t) ? NearestColonyKm(t) / Coef.InvadeSailKmPerMonth : NearestColonyKm(t, sea: false) / Coef.InvadeMarchKmPerMonth;
     internal double InvadeRationReq(Power t) => Coef.InvadeRationBase + Coef.InvadeRationPerMilitary * t.Military;
     internal (double Req, double Holdable, double Months) InvadeRations(Power t)
@@ -1838,10 +1838,10 @@ public sealed class World
                 if (InvSteamId < Region.Markets.Length) Colonial.BuyUpkeepGood(this, Region, InvSteamId, Region.Markets[InvSteamId].Stock * frac, TreasuryCat.WarCost);
             }
         }
-        var rations = InvadeRations(target);   // 遠征軍が携行糧食を食う（全侵略）＝(1772) 糧食の財を値段÷生き残りの安い順に買う
-        if (Instruments.On) Instruments.InvadeRationsBefore(Diplomacy!, this, rations.Months, rations.Req);
+        var rations = InvadeRations(target); bool ins = Instruments.On;   // 遠征軍が携行糧食を食う（全侵略）＝(1772) 糧食の財を値段÷生き残りの安い順に買う
+        if (ins) Instruments.InvadeRationsBefore(Diplomacy!, this, rations.Months, rations.Req);
         BuyRations(rations.Req, rations.Months);
-        if (Instruments.On) Instruments.InvadeRationsAfter(Diplomacy!, this);
+        if (ins) Instruments.InvadeRationsAfter(Diplomacy!, this);
         if (target.RequiresQuinine)   // 熱帯（マラリア）標的：防護に要るキニーネは「養う遠征軍と同規模」＝糧食の要る量を流用（曝露＝物理）。未防護の兵が既存の疫病致死率で死ぬ＝マラリア専用倍率を置かない
         {
             double need = rations.Req;
@@ -1859,7 +1859,7 @@ public sealed class World
         var targetPointsBefore = ProximityTargetPoints(target);
         bool submitted = Diplomacy!.Subjugate(SelfPower!, target, Coef);   // 屈服（属国化/併合）か拒否（開戦）か＝結果判定は1箇所
         var proximityAdded = AddProximityTension(target, targetPointsBefore);
-        if (Instruments.On) Instruments.Invaded(Diplomacy, Year, SelfPower!, target, submitted, proximityAdded.Total, proximityAdded.ToTarget);
+        if (ins) Instruments.Invaded(Diplomacy, Year, SelfPower!, target, submitted, proximityAdded.Total, proximityAdded.ToTarget);
         // AI は四半期末（境界相）にしか呼ばないので何も変わらない。〔履歴 World.cs#280〕
         Simulation.CreditMonth.Remove(this);
         return true;
