@@ -1,0 +1,2 @@
+基準（種 10/10）: r_ok 9493・r_will 1594763・r_mil 204678・r_ship 482479・r_sea 6466・r_canned 13・r_maxDep 69734・r_atWar 5609・r_ally 16392・r_weak 2494082・r_dependent 4779456
+腕（種 10/10）: r_ok 7314・r_will 1528652・r_mil 160032・r_ship 378706・r_sea 6216・r_canned 23・r_maxDep 56508・r_atWar 4626・r_ally 15483・r_weak 2340595・r_dependent 4459871
