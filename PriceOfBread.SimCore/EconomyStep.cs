@@ -2756,43 +2756,103 @@ public static class EconomyStep
     /// 2 番目より後の財は F2W＝q÷Rc（その財の残りの在庫で届く量だけを記す＝同じ飢えを次の財にもう一度記さない）。Rc＝0 なら 0。
     /// (1734) 旗 StapleTwoTierSpread＝1：全ての財を F2W＝q÷Rc にし、籠の全体で届かない残り U＝Rc−Σq を籠の財へ市場の必要の和の割合 F2Mn÷ΣF2Mn で足す（ΣF2W＝1・記した需要の和＝買えた量＋U）。
     /// Rc と F2Q_i は min(残りの必要 R_i, 2 回目の初めの残りの予算÷最初の財の買い値 bp0)（追記 2：買えない層の必要で縛られない層の配りを薄めない・予算 0 の段差なし＝StapleWant2 の afford と同じ形）。
-    /// (1769) c228fq (b′)：その配りの払う単価 p̃＝Σ 在庫へ詰めた量×買い値÷Rc（届かない残りの項を除く・追記 3）が bp0 を超え、残りの必要を p̃ で買えない POP がある州×月は、bp0 の代わりに不動点 p＝p̃(p) で縛る（StapleFill2 を二分で回す）。</summary>
+    /// (1769) c228fq の (b′)（上の端だけの不動点・二分）は (1780) c232fx で置き換えた：下の端も開いた両側の不動点 p＝C(Rc(p))÷Rc(p)（C＝在庫へ安い順に詰めた量×買い値の和・届かない残り U の項を除く）を区間ごとの厳密な解で求める。</summary>
     private static void StapleShare2(Region region, Coefficients coef, Scratch sc, double bp0, int n, long[]? costL)
     {
         bool spr = coef.StapleTwoTierSpread > 0;   // (1734)
-        double rc = StapleFill2(region, sc, bp0, n, spr, costL, out double c0);
-        if (!spr || !(rc > 0)) return;
-        // (1769) c228fq (b′)：縛る値を払う単価 p̃＝C÷Rc（C＝在庫へ安い順に詰めた量×買い値の和・届かない残り U の項を除く）にする（一部だけ縛られる層が F2W の割合で高い財も買う＝最も安い財の値で縛ると F2Q に届く前に予算が尽きて在庫が売れ残る）。
-        // bp0 で解いた配りの払う単価 p̃ が bp0 を超え、かつ残りの必要を p̃ で買えない POP があるときだけ、F2Q＝min(R, 予算÷p) と詰め C(p)・Rc(p) の不動点 p＝C(p)÷Rc(p) を解く
-        // （p×Rc(p)−C(p) は p に単調に増える〔Σmin(p×R, 予算) は増え・Rc は減り・C は Rc に減らない〕＝[bp0, 籠の最も高い買い値] の二分・終わりは上の端＝計画を必ず予算で買える）。
-        double hi = 0;
-        for (int j = 0; j < n; j++) { double bp = sc.F2Bp[sc.F2Order[j].Id]; if (bp > hi) hi = bp; }
-        double pb = c0 / rc;
-        if (!(pb > bp0)) return;
-        bool bind = false;
-        for (int i = 0; i < region.Pops.Count && !bind; i++) bind = sc.F2Q[i] > 0 && sc.F2R[i] * pb > region.Pops[i].RemainingBudget;
-        if (!bind) return;
-        double lo = bp0;
-        for (double mid = 0.5 * (lo + hi); mid > lo && mid < hi; mid = 0.5 * (lo + hi))
+        if (!spr) { StapleFill2(region, sc, bp0, n, spr, costL); return; }
+        // (1780) c232fx 縛る値 p は h(p)＝Σ_i min(p×R_i, B_i)−C(Rc(p)) の根（Rc(p)＝Σ_i min(R_i, B_i÷p)・B_i＝残りの予算・予算 0 の POP は入らない）。
+        // h は p に減らない（Σmin(pR, B) は増え・Rc は減り・C は Rc に減らない）・h(0+)＝−C(ΣR)≦0・h(籠の最も高い買い値)≧0＝根は [0, 籠の最も高い買い値] に 1 つ（下の端 bp0 で縛らない）。
+        // 切れ目は POP の t_i＝B_i÷R_i（p＞t_i で縛られる）と在庫の詰めの切れ目 X_k（Rc がそこを通る p）。区間の中は Rc＝A＋S÷p（A＝縛られない POP の R の和・S＝縛られる POP の B の和）・
+        // C＝c_k＋s_k(X−X_k)（s_k＝k 番目の財の買い値・届かない残りの区間は s＝0）＝p の 2 次式 A p²＋(S−c_k−s_k(A−X_k)) p−s_k S＝0（根の積≦0＝負でない根は 1 つ）。在庫 0（C＝0）は p＝0（極限＝F2Q＝R）で例外を置かない。
+        int np = region.Pops.Count, nb = 0;
+        double rTot = 0, tMin = double.PositiveInfinity, hi = 0;
+        for (int i = 0; i < np; i++)
         {
-            double rm = StapleFill2(region, sc, mid, n, spr, costL, out double cm);
-            if (cm <= mid * rm) hi = mid; else lo = mid;
+            double r = sc.F2R[i], b = region.Pops[i].RemainingBudget;
+            if (!(r > Eps * sc.F2M[i]) || !(b > 0)) continue;
+            rTot += r; nb++;
+            double t = b / r; if (t < tMin) tMin = t;
         }
-        StapleFill2(region, sc, hi, n, spr, costL, out _);
+        if (costL is not null) costL[CostLedger.StapleLedgerPops] += np;   // 計算量の台帳：POP の 1 周（切れ目）
+        double p = bp0, pl = bp0;   // pl＝根を挟む POP の区間の左の端（h＜0 の側）
+        if (rTot > 0)
+        {
+            Span<double> xk = stackalloc double[n + 1], ck = stackalloc double[n + 1], sk = stackalloc double[n + 1];   // 詰めの切れ目 X_k・そこまでの費用 c_k・傾き s_k（k＝n は届かない残り）
+            for (int j = 0; j < n; j++)
+            {
+                int id = sc.F2Order[j].Id;
+                double s = region.Markets[id].Stock, bpj = sc.F2Bp[id];
+                if (bpj > hi) hi = bpj;
+                sk[j] = bpj;
+                xk[j + 1] = xk[j] + (s > 0 ? s : 0);
+                ck[j + 1] = ck[j] + (s > 0 ? s : 0) * bpj;
+            }
+            sk[n] = 0;
+            int m = 0;
+            pl = 0;
+            double a = rTot, sb = 0, xl = rTot, xu = rTot, cAt = StapleCostAt(xk, ck, sk, n, rTot);
+            if (rTot * tMin - cAt < 0)   // 最も小さい t でまだ h＜0＝縛られる POP がある区間に根
+            {
+                Span<int> ix = nb <= 128 ? stackalloc int[nb] : new int[nb];
+                Span<double> tt = nb <= 128 ? stackalloc double[nb] : new double[nb], asuf = nb <= 128 ? stackalloc double[nb + 1] : new double[nb + 1];
+                int c = 0;
+                for (int i = 0; i < np; i++)
+                {
+                    double r = sc.F2R[i], b = region.Pops[i].RemainingBudget;
+                    if (!(r > Eps * sc.F2M[i]) || !(b > 0)) continue;
+                    double t = b / r; int k = c++;
+                    while (k > 0 && tt[k - 1] > t) { tt[k] = tt[k - 1]; ix[k] = ix[k - 1]; k--; }   // t の昇順・同じ t は POP の番号の順
+                    tt[k] = t; ix[k] = i;
+                }
+                asuf[nb] = 0;
+                for (int l = nb - 1; l >= 0; l--) asuf[l] = asuf[l + 1] + sc.F2R[ix[l]];   // 縛られない POP の R の和（後ろから足す＝全て縛られる区間で A＝0 ちょうど）
+                for (m = 0; m < nb; m++)
+                {
+                    double t = tt[m], x = asuf[m] + sb / t;
+                    if (asuf[m] * t + sb - StapleCostAt(xk, ck, sk, n, x) >= 0) break;   // 区間 m の右の端で h≧0
+                    sb += region.Pops[ix[m]].RemainingBudget;
+                }
+                a = asuf[m];
+                pl = m > 0 ? tt[m - 1] : 0;
+                xl = m > 0 ? a + sb / pl : a;
+                xu = m < nb ? a + sb / tt[m] : a;
+                if (costL is not null) costL[CostLedger.StapleLedgerPops] += nb;   // 計算量の台帳：切れ目の並べと区間の歩み
+            }
+            int kk = n;
+            while (kk > 0 && xk[kk] > xl) kk--;   // 区間の左の端の Rc を含む詰めの区間
+            for (; kk > 0; kk--)
+            {
+                if (xk[kk] <= xu) break;   // 詰めの区間 kk が区間の右の端の Rc を含む
+                double pk = sb / (xk[kk] - a);
+                if (a * pk + sb - ck[kk] >= 0) break;   // 詰めの切れ目 X_kk で h≧0
+            }
+            double qa = a, qb = sb - ck[kk] - sk[kk] * (a - xk[kk]), qc = sk[kk] * sb;   // qa p²＋qb p−qc＝0
+            if (sk[kk] == 0) p = qa > 0 ? Math.Max(pl, -qb / qa) : xk[kk] > 0 ? sb / xk[kk] : hi;   // 平らな区間（届かない残り・C＝c_k）は 1 次式 p＝(c_k−S)÷A（丸めで左の端より下に出たら左の端）・全て縛られる平らな区間は端 S÷X_k（hi は X_k＝0 の 0 割の守り）
+            else if (qa > 0) { double sq = Math.Sqrt(qb * qb + 4 * qa * qc); p = qb >= 0 ? (qb + sq > 0 ? 2 * qc / (qb + sq) : 0) : (sq - qb) / (2 * qa); }
+            else p = qb > 0 ? qc / qb : hi;
+        }
+        StapleFill2(region, sc, p, n, spr, costL);
     }
 
-    /// <summary>(1769) StapleShare2 の 1 回の配り：POP ごとの F2Q（縛る値 p）と和 Rc を出し、籠の財の残りの在庫へ安い順に詰めて F2W を書く（(1718)・(1734) の形のまま・p だけが引数）。返り値＝Rc。
-    /// cost＝詰めた量×買い値の和（届かない残り U の項を除く＝払う額）。</summary>
-    private static double StapleFill2(Region region, Scratch sc, double p, int n, bool spr, long[]? costL, out double cost)
+    /// <summary>(1780) 量 X を籠の在庫へ安い順に詰めた費用 C(X)＝c_k＋s_k(X−X_k)（X_k≦X の最も後ろの k）。</summary>
+    private static double StapleCostAt(ReadOnlySpan<double> xk, ReadOnlySpan<double> ck, ReadOnlySpan<double> sk, int n, double x)
     {
-        double rc = 0; cost = 0;
-        for (int i = 0; i < region.Pops.Count; i++) { double r = sc.F2R[i]; double q = !(r > Eps * sc.F2M[i]) ? 0 : !spr ? r : region.Pops[i].RemainingBudget > 0 && p > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / p) : 0; sc.F2Q[i] = q; rc += q; }
+        int k = n;
+        while (k > 0 && xk[k] > x) k--;
+        return ck[k] + sk[k] * (x - xk[k]);
+    }
+
+    /// <summary>(1769) StapleShare2 の 1 回の配り：POP ごとの F2Q（縛る値 p）と和 Rc を出し、籠の財の残りの在庫へ安い順に詰めて F2W を書く（(1718)・(1734) の形のまま・p だけが引数）。</summary>
+    private static void StapleFill2(Region region, Scratch sc, double p, int n, bool spr, long[]? costL)
+    {
+        double rc = 0;
+        for (int i = 0; i < region.Pops.Count; i++) { double r = sc.F2R[i]; double q = !(r > Eps * sc.F2M[i]) ? 0 : !spr ? r : region.Pops[i].RemainingBudget > 0 ? (p > 0 ? Math.Min(r, region.Pops[i].RemainingBudget / p) : r) : 0; sc.F2Q[i] = q; rc += q; }   // (1780) p＝0（在庫 0）は極限の R
         double rest = rc;
         for (int j = 0; j < n; j++)
         {
             double q = Math.Min(region.Markets[sc.F2Order[j].Id].Stock, rest);
             rest -= q;
-            cost += q * sc.F2Bp[sc.F2Order[j].Id];
             sc.F2W[j] = !(rc > 0) ? 0 : j == 0 && !spr ? 1 : q / rc;
         }
         if (spr && rc > 0 && rest > 0)   // (1734) 届かない残りを籠の財へ連続の重みで記す（最も安い 1 財へ全てを記さない）
@@ -2801,8 +2861,7 @@ public static class EconomyStep
             for (int j = 0; j < n; j++) mn += sc.F2Mn[sc.F2Order[j].Id];
             if (mn > 0) for (int j = 0; j < n; j++) sc.F2W[j] += rest * (sc.F2Mn[sc.F2Order[j].Id] / mn) / rc;
         }
-        if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の初めに POP の 1 周（(1769) 不動点の二分は 1 回ごとに 1 周）
-        return rc;
+        if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の初めに POP の 1 周（(1780) 縛る値を解いた後の 1 回）
     }
 
     /// <summary>(1714) 食の 2 段の段 1 の 2 回目の欲しい量：POP ごとに min(残り R, 残りの予算÷買い値)（R が市場の必要の丸めの許容 Eps×M 以下なら 0）を GoodDemand に置き、和を返す。
