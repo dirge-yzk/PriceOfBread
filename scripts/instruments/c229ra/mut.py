@@ -7,7 +7,7 @@ M = {
  'm1': [(W, 'internal static bool IsRationGood(Good g) => g.Nutrition > 0 && !g.NonTradeable;', 'internal static bool IsRationGood(Good g) => g.Id == Catalog.CannedFoodId;')],
  'm2': [(W, '=> Math.Pow(1.0 - g.WearRatePerMonth, months);', '=> 1.0;')],
  'm3': [(W, 'order.Add((Math.Max(Region.Markets[g.Id].Price, 1e-9) / per, g.Id, per))', 'order.Add((Math.Max(Region.Markets[g.Id].Price, 1e-9), g.Id, per))')],
- 'm4': [(I, '{ var rr = gw.InvadeRations(t); if (rr.Holdable < rr.Req) return 11; }', 'if (gw.Region.Markets[Catalog.CannedFoodId].Stock < gw.InvadeRationReq(t)) return 11;')],
+ 'm4': [(I, '{ var rr = gw.InvadeRations(t); if (!(rr.Holdable >= rr.Req)) return 11; }', 'if (gw.Region.Markets[Catalog.CannedFoodId].Stock < gw.InvadeRationReq(t)) return 11;')],
  'm5': [(W, 'internal static bool IsRationGood(Good g) => g.Nutrition > 0 && !g.NonTradeable;', 'internal static bool IsRationGood(Good g) => !g.NonTradeable;'),
         (W, 'hold += Region.Markets[g.Id].Stock * g.Nutrition * RationSurvival(g, months);', 'hold += Region.Markets[g.Id].Stock * RationSurvival(g, months);'),
         (W, 'double per = g.Nutrition * RationSurvival(g, months);', 'double per = RationSurvival(g, months);')],

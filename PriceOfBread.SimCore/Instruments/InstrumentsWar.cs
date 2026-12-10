@@ -251,7 +251,7 @@ public static partial class Instruments
             if (gw.InvShipStock() < gw.InvadeShipReq(t)) return 9;
             if (d.SeaControl(self, t) < c.InvadeSeaControlMin) return 10;
         }
-        { var rr = gw.InvadeRations(t); if (rr.Holdable < rr.Req) return 11; }   // (1772) c229ra 糧食の読み口（CanInvade と同じ 1 本）＝列の鍵 canned は読み手の台本のために残す（意味は糧食）
+        { var rr = gw.InvadeRations(t); if (!(rr.Holdable >= rr.Req)) return 11; }   // (1772) c229ra 糧食の読み口（CanInvade と同じ 1 本）＝列の鍵 canned は読み手の台本のために残す（意味は糧食）
         return 0;
     }
 

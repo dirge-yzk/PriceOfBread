@@ -1815,7 +1815,7 @@ public sealed class World
             if (InvShipStock() < InvadeShipReq(target)) { reason = "船が不足"; return false; }
             if (Diplomacy.SeaControl(SelfPower, target) < Coef.InvadeSeaControlMin) { reason = "制海権が不足"; return false; }
         }
-        { var rr = InvadeRations(target); if (rr.Holdable < rr.Req) { reason = "糧食が不足"; return false; } }   // (1772) 持てる糧食（劣化を遠征の月数で掛けた量）
+        { var rr = InvadeRations(target); if (!(rr.Holdable >= rr.Req)) { reason = "糧食が不足"; return false; } }   // (1772) 持てる糧食（劣化を遠征の月数で掛けた量）
         // 不足分はマラリア損耗（遠征軍が溶ける）として Invade で実コスト化（偽ブレーキを実コストへ）。〔履歴 World.cs#277〕
         return true;
     }
