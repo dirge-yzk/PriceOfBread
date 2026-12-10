@@ -60,7 +60,8 @@ public class DiscoveryNationHalfTests
         var sim = Shared.Value;
         var uk = Uk(sim);
         int compared = 0;
-        foreach (int n in new[] { 2, 10, 61 })
+        int[] nationCounts = { 2, 10, 61 };   // 国の数（財の番号ではない）
+        foreach (int n in nationCounts)
         {
             var t = TechAt(uk, n, n);
             for (int row = 0; row < t.Length; row++)
