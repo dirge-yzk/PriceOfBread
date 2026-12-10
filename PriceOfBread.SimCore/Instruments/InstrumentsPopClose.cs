@@ -93,7 +93,7 @@ public static partial class Instruments
     {
         double def = 1.0 - fill;
         if (!(def > 0) || !(size > 0)) return 0;
-        return size * (1.0 - Math.Exp(-ShadowFamineH1 * Math.Pow(def, ShadowFamineK))) * ShadowMonthsPerQuarter;
+        return size * (1.0 - DetMath.Exp(-ShadowFamineH1 * DetMath.Pow(def, ShadowFamineK))) * ShadowMonthsPerQuarter;
     }
 
     /// <summary>L の解：全ての州の開幕の影の基礎の死が人口×30‰ になる L（年率の係数）。</summary>
