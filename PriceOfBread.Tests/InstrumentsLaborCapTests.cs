@@ -133,7 +133,7 @@ public class InstrumentsLaborCapTests
     [Fact]
     public void T4_見出しの右端に新しい列がある()
     {
-        Assert.EndsWith("\tcapFillHumanSum\tuP50Head\tuP90Head", Instruments.PcostHeaderText);
+        Assert.Contains("\tcapFillHumanSum\tuP50Head\tuP90Head\t", Instruments.PcostHeaderText);   // (1786) 右端に 9 列が増えたので EndsWith から追従
         Assert.EndsWith("\tplainWorkerCapPerMonth\tplainDemandOverWorkerCap", Instruments.LwHeaderText);
         Assert.Contains("\tcapFillSum\t", Instruments.PcostHeaderText);
     }
