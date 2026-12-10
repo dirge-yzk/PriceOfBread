@@ -1,0 +1,26 @@
+m1786 事前登録 (1786) c234pc 恒等（計器）線  署名: Claude Sonnet 5.5  基準 cbaa2c1ae（m1784）  材料 D:/PoB_work/spare_1205/pricecost_1211/design.md §2 線 1
+[1] 恒等の線。計器だけ。エンジン・係数・旗・新しい状態は 0 行（置き場は計器の ConditionalWeakTable）。挙動のビットは変わらない（予言 0）。計算量は Instruments.On の時だけ＝.cost の件数 0。
+  足す列（pcost_s の右端・9 列・名と順）：capSeatSum・uSeatP50・uSeatP90・fillSideP50・valueAddedCostCapW・lnPriceCostGapP50・seatSum・seatNetYear・smoothedMarginP50
+  1 capSeatSum＝Σ Capacity（倒産を外し能力×充足が正の作り手＝既存の capFillSum と同じ母集合）。uSeatP50・uSeatP90＝州ごとの (需要＋輸出)÷Σ能力（席の側）の需要の重みの分位。fillSideP50＝州ごとの Σ能力×LastInputFill÷Σ能力（充足の側）の需要の重み中央。
+     州ごとに uP50 の元の u＝席の側÷充足の側（恒等・試験で確かめる）。充足の欄 LastInputFill は既存の u（capFillSum）と同じ欄を同じ呼びの時点で読む＝時点は一致（設計 §5 の反証への答え）。
+  2 valueAddedCostCapW＝能力×充足の重みの (自己費用＋労働の財の投入)÷重み＝(selfPartCapW＋laborPartCapW)。PcUnitCost の返り値 self・labor だけを使う。技師の分の出どころ＝労働の財 AdvLaborId（高度労働力・Catalog.cs:129・IsLaborGood :238）が labor に入る＝別の技師の項は無い。
+     物価水準（名簿 47）と CostPriceLevel（名簿 48）は自分で読まない（PcUnitCost の中の既存の読みだけ）。
+  3 lnPriceCostGapP50＝州ごとの ln(値÷費用)−ln(1＋SupplySlope×u) の需要の重み中央（費用 cr は既存の cost÷capFill・u は既存の PcU）。SupplySlope＝Coefficients.cs:16 の 0.5（係数名を読むだけ・式は写さず州ごとの値と費用から作る）。
+  4 seatSum＝非倒産の作り手の Scale の和（その年末）。seatNetYear＝前の年末の seatSum との差（正味＝配られた席から傷みを引いた物・初年は nan）。smoothedMarginP50＝非倒産で能力×充足が正の作り手の SmoothedMargin の能力の重み中央。
+     DistributeSlots（FactoryEquipment.cs）に鉤は足さない＝前の年末との差を計器が自分で数える。〈配られた席の和そのもの〉は鉤なしでは分けられない（傷みが混ざる）ため外し、正味と名乗る（申し送り）。
+     前の年末の値は毎年の受け口（PricecostTable の年末・PcYear の前）で更新する＝10 年おきの行でも直前の 1 年の差。
+[2] 消す物：無し。残す物：既存の全列と名（見出しの途中の生のタブも今のバイトのまま）。
+  読み手の grep：PcostHeaderText の読み手＝InstrumentsLaborCapTests.cs:136（見出しの末尾を EndsWith で写す＝右端の列が増えるので Contains へ書き換える・区分＝見出しの写しの追従・Assert の趣旨は同じ）・InstrumentsPricecostTests（Row が見出しの長さと行を突き合わせる＝自動で追従）・InstrumentHookClosureTests.cs:222（表名だけ）。scripts：c231dp/read_dp.py・c161pc0/mut.py は列名で読む。ident.cfg は pcost_s の宣言のみ。
+  POB_COEF・SaveGame の名前：新しい名前 0。名簿（抽象値の一掃）：新しい列は物価水準・CostPriceLevel を自分で読まない・名簿の値は消さない（値段と費用の挙動の線の持ち分）。
+  他の線との重なり：c234sb は EconomyStep.cs・InstrumentsF2.cs・Staple 系の試験。c234sk は InstrumentsCapvan.cs・FactoryEquipment.cs・World.cs・CapvanInstrumentTests.cs。本線は InstrumentsPricecost.cs・InstrumentsPricecostTests.cs・InstrumentsLaborCapTests.cs:136 の 1 行だけ＝重ならない。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs には触れない予定。
+[3] 足す試験（InstrumentsPricecostTests.cs・T23〜T27）と突然変異：
+  T23 席の側×充足の側＝uP50（同じ州で 席の側÷充足の側＝uP50・capSeatSum・fillSideP50 を手で作る）  μ1＝席の側の分子と分母の入れ替え→赤
+  T24 付加価値の費用＝自己費用＋労働（投入の原料は入らない・AdvLabor は入る）  μ2＝付加価値の和に原料の投入を入れる→赤
+  T25 lnPriceCostGapP50 の符号：値が費用×(1＋0.5u) より高い盤面で正・低い盤面で負（手で置いた数から ln を作る）  μ3＝1＋0.5u を 1＋u に→赤
+  T26 席の差の数え：2 年の盤面で Scale を増やすと seatNetYear＝差・初年は nan・smoothedMarginP50 は能力の重みの中央  μ4＝前の年の値を更新しない→赤
+  T27 見出しの右端 9 列の名と数・既存の列は変わらない・切れている時は受け口に入らない（PcEntries）  μ5＝列を左へ挿す→赤
+  ソースを走査する番人の点検（㉘）：new MoneyStock( の件数 62 のまま（本線 0 行）・工業化度の読み手の許可表・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は本線 0 行（計器の ConditionalWeakTable と取り出しは型の外の読みを増やさない：Scale・SmoothedMargin は double の欄）。書き換える件数の予言＝0（InstrumentsLaborCapTests.cs:136 の 1 行だけ試験を追従）。
+  試験の本数の予言：+5（3858→3863・他の線の増減は合流で足す）。
+  浮動小数の順序が変わる箇所：無し（既存の式に 0 行・足す列は新しい式だけ）。紙の台本の食い違い 0。
+[4] 合流の腕 Z への宣言（ident.sh の旗の字）：段 2（計器に触れる）・--grown-ok pcost_s・--added-cols pcost_s:capSeatSum,uSeatP50,uSeatP90,fillSideP50,valueAddedCostCapW,lnPriceCostGapP50,seatSum,seatNetYear,smoothedMarginP50（旗が合わなければ --grown-ok だけ）・--tests-delta 5。素の 5 種・計器つき 10 種が m1784 と名乗り行を除いて全行一致（pcost_s の右端の列の追加を除く）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（SKIPINS=1）。
