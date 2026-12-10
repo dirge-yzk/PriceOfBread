@@ -545,4 +545,80 @@ public class InstrumentsPricecostTests
         }
         finally { Instruments.PcReset(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
+    // ───────── (1786) c234pc pcost_s の右端 9 列（事前登録 measurements/m1786_20261211_prereg_pc.txt の T23〜T27） ─────────
+
+    private static Dictionary<string, string> FlourRow(Region r, World? w = null)
+        => Row(Instruments.PcostRows([w ?? Wd(new Coefficients(), r)], 1790), Instruments.PcostHeaderText, 0, Name(Catalog.FlourId));
+
+    [Fact]
+    public void T23_席の側を充足の側で割ると既存のuP50に戻る()
+    {
+        var r = Reg("a", Flour(10, 0.5, 1, 0.2));
+        r.Markets[Catalog.FlourId].LastDemand = 3.0; r.Markets[Catalog.FlourId].LastExport = 1.0;
+        var row = FlourRow(r);
+        Near(10.0, Num(row["capSeatSum"]), 1e-12, "capSeatSum");
+        Near(4.0 / 10.0, Num(row["uSeatP50"]), 1e-12, "uSeatP50");      // (3＋1)÷Σ能力 10
+        Near(4.0 / 10.0, Num(row["uSeatP90"]), 1e-12, "uSeatP90");
+        Near(0.5, Num(row["fillSideP50"]), 1e-12, "fillSideP50");       // 能力×充足 5÷能力 10
+        Near(0.8, Num(row["uP50"]), 1e-12, "uP50");                     // 4÷5
+        Near(Num(row["uP50"]), Num(row["uSeatP50"]) / Num(row["fillSideP50"]), 1e-12, "席の側÷充足の側＝uP50");
+    }
+
+    [Fact]
+    public void T24_付加価値の費用は自己と労働の財で原料は入らず高度労働は入る()
+    {
+        var p = Flour(10, 1.0, 5, 0.2);
+        p.Inputs = [new Input(Catalog.WheatId, 1.0), new Input(Catalog.CoalId, 0.1), new Input(Catalog.AdvLaborId, 0.3)];
+        var r = Reg("a", p);
+        r.Markets[Catalog.WheatId].Price = 2.0; r.Markets[Catalog.CoalId].Price = 3.0; r.Markets[Catalog.AdvLaborId].Price = 2.0;
+        r.Markets[Catalog.FlourId].LastDemand = 1.0;
+        var row = FlourRow(r);
+        Near(0.2 + 0.3 * 2.0, Num(row["valueAddedCostCapW"]), 1e-12, "付加価値の費用＝自己 0.2＋高度労働 0.6（原料 2.3 は入らない）");
+        Near(Num(row["selfPartCapW"]) + Num(row["laborPartCapW"]), Num(row["valueAddedCostCapW"]), 1e-12, "自己の分＋労働の分");
+    }
+
+    [Theory]
+    [InlineData(2.0, 1)]    // 値＝費用 2.5×2 は 費用×(1＋0.5×0.5)＝3.125 より上
+    [InlineData(1.0, -1)]   // 値＝費用 2.5 は下
+    [InlineData(1.25, 0)]   // 値＝費用×1.25 で差は 0
+    public void T25_値と費用の比と1プラス0点5uの差の符号(double mult, int sign)
+    {
+        var r = Reg("a", Flour(10, 1.0, 5, 0.2));
+        r.Markets[Catalog.WheatId].Price = 2.0; r.Markets[Catalog.CoalId].Price = 3.0;   // 費用＝0.2＋2.0＋0.3＝2.5
+        r.Markets[Catalog.FlourId].LastDemand = 5.0; r.Markets[Catalog.FlourId].Price = 2.5 * mult;   // u＝5÷10＝0.5
+        var row = FlourRow(r);
+        double gap = Num(row["lnPriceCostGapP50"]);
+        Near(Math.Log(mult) - Math.Log(1.0 + 0.5 * 0.5), gap, 1e-9, "差の中央（手で作った ln）");
+        if (sign == 0) Assert.True(Math.Abs(gap) < 1e-9); else Assert.Equal(sign, Math.Sign(gap));
+    }
+
+    [Fact]
+    public void T26_席の差は前の年末との差で初年は非数で平滑の利幅は能力の重みの中央()
+    {
+        var a = Flour(10, 1.0, 5, 0.2); a.Scale = 3.0; a.SmoothedMargin = 0.1;
+        var b = Flour(30, 1.0, 5, 0.2); b.Scale = 4.0; b.SmoothedMargin = 0.4;
+        var r = Reg("a", a, b); var w = Wd(new Coefficients(), r);
+        r.Markets[Catalog.FlourId].LastDemand = 1.0;
+        Instruments.PcSeatStep([w]);
+        var row0 = FlourRow(r, w);
+        Near(7.0, Num(row0["seatSum"]), 1e-12, "seatSum（初年）");
+        Assert.True(double.IsNaN(Num(row0["seatNetYear"])), "初年は前の年が無い");
+        Near(0.4, Num(row0["smoothedMarginP50"]), 1e-12, "能力 10 と 30 の重みの中央＝0.4");
+        a.Scale = 5.0; b.Scale = 3.5;
+        Instruments.PcSeatStep([w]);
+        var row1 = FlourRow(r, w);
+        Near(8.5, Num(row1["seatSum"]), 1e-12, "seatSum");
+        Near(1.5, Num(row1["seatNetYear"]), 1e-12, "前の年末 7 からの差 1.5");
+    }
+
+    [Fact]
+    public void T27_見出しの右端の9列は既存の列の後ろに並ぶ()
+    {
+        var h = Instruments.PcostHeaderText.Split('	');
+        string[] tail = ["capSeatSum", "uSeatP50", "uSeatP90", "fillSideP50", "valueAddedCostCapW", "lnPriceCostGapP50", "seatSum", "seatNetYear", "smoothedMarginP50"];
+        Assert.Equal(tail, h[^9..]);
+        Assert.Equal("uP90Head", h[^10]);
+        Assert.Equal(h.Length, h.Distinct().Count());
+        Assert.Equal("year", h[0]); Assert.Equal("uP50", h[19]);
+    }
 }

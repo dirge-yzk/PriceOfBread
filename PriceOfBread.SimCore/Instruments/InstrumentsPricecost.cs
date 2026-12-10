@@ -8,7 +8,7 @@ namespace PriceOfBread.SimCore;
 // 年の印は nationgood_s と同じ＝年末の四半期の計器の呼びの時点の World.Year（暦は StepQuarter の中で先に進むので、印 Y の行は Y−1 年の 12 か月の和と Y 年の頭の盤面）。
 public static partial class Instruments
 {
-    internal const string PcostHeaderText = "year\tnation\tgood\tregionsWithProducer\tregionsNoProducer\tregionsNoLanded\tdemandQty\texportQty\tcapFillSum\tunitCostCapW\tunitCostCapWGold\tselfPartCapW\tlaborPartCapW\tinputPartCapW\tpriceDemW\trefTimesPlDemW\tlnPriceOverCostP10\tlnPriceOverCostP50\tlnPriceOverCostP90\tuP50\tuP90\tstockOverTargetP50\trestStockOverTargetP50\tpivotShiftedDemW\tsrcProdQty\tsrcPriceProdWGold\tlandedRegionP50\tlnPriceOverLandedRegionP10\tlnPriceOverLandedRegionP90\tlandedNationReal\tbestDelP50\tlnPriceOverBestDelP10\tlnPriceOverBestDelP90\tbestDelRows\tbestDelNoneRows\tbestDelNarrowRows	capFillHumanSum	uP50Head	uP90Head";   // (1771) 右端の 3 列＝人力の作り手だけの能力×投入充足の和と、それで数えた uP50・uP90（労働力の行だけ・他の財は nan）。能力は全てのレシピの和（人力 1＋畜力＋水車＋蒸気）で同じ頭数を何度も数えるので、頭数 1 回の読みは人力の作り手だけ
+    internal const string PcostHeaderText = "year\tnation\tgood\tregionsWithProducer\tregionsNoProducer\tregionsNoLanded\tdemandQty\texportQty\tcapFillSum\tunitCostCapW\tunitCostCapWGold\tselfPartCapW\tlaborPartCapW\tinputPartCapW\tpriceDemW\trefTimesPlDemW\tlnPriceOverCostP10\tlnPriceOverCostP50\tlnPriceOverCostP90\tuP50\tuP90\tstockOverTargetP50\trestStockOverTargetP50\tpivotShiftedDemW\tsrcProdQty\tsrcPriceProdWGold\tlandedRegionP50\tlnPriceOverLandedRegionP10\tlnPriceOverLandedRegionP90\tlandedNationReal\tbestDelP50\tlnPriceOverBestDelP10\tlnPriceOverBestDelP90\tbestDelRows\tbestDelNoneRows\tbestDelNarrowRows	capFillHumanSum	uP50Head	uP90Head	capSeatSum	uSeatP50	uSeatP90	fillSideP50	valueAddedCostCapW	lnPriceCostGapP50	seatSum	seatNetYear	smoothedMarginP50";   // (1771) 右端の 3 列＝人力の作り手だけの能力×投入充足の和と、それで数えた uP50・uP90（労働力の行だけ・他の財は nan）。能力は全てのレシピの和（人力 1＋畜力＋水車＋蒸気）で同じ頭数を何度も数えるので、頭数 1 回の読みは人力の作り手だけ
     internal const string PstapleHeaderText = "year\tnation\tregion\tisPort\tpopK\tbreadPrice\tbreadStockOverTarget\tricePrice\triceStockOverTarget\tvegetablePrice\tvegetableStockOverTarget\tpotatoPrice\tpotatoStockOverTarget\tmaizePrice\tmaizeStockOverTarget\tc0CheapestPerBelly\tc0CheapestGood\tc0R\tc0BellyNeedSum\tc0MarketNeedM\tc1CheapestPerBelly\tc1CheapestGood\tc1R\tc1BellyNeedSum\tc1MarketNeedM\tc3CheapestPerBelly\tc3CheapestGood\tc3R\tc3BellyNeedSum\tc3MarketNeedM\twheatPrice\twheatUnitCost\tflourPrice\tflourUnitCost";
     internal const string PbandHeaderText = "year\tnation\tgood\tregionMonths\tbandHitMonths\tsignFlipMonths\tlnPriceOverRefPlP10\tlnPriceOverRefPlP50\tlnPriceOverRefPlP90\tshortageQtyYear\tdemandQtyYear";
     internal const string PclearHeaderText = "year\tnation\tgood\trows\tcapOutRows\tbudgetBoundRows\tshortageQtyInCapOutRows";
@@ -302,11 +302,12 @@ public static partial class Instruments
             int rn = w.Regions.Count;
             var capFill = new double[rn][]; var cost = new double[rn][]; var selfS = new double[rn][]; var labS = new double[rn][]; var inpS = new double[rn][];
             var kms = new double[rn][];
+            var capSeat = new double[rn][]; var marg = new List<(double, double)>[gc];   // (1786) 席の側の能力の和と、財ごとの（平滑の利幅・能力）
             var humCf = new double[rn];   // (1771) 労働力の行：人力の作り手だけの能力×投入充足
             for (int ri = 0; ri < rn; ri++)
             {
                 var r = w.Regions[ri];
-                capFill[ri] = new double[gc]; cost[ri] = new double[gc]; selfS[ri] = new double[gc]; labS[ri] = new double[gc]; inpS[ri] = new double[gc];
+                capSeat[ri] = new double[gc]; capFill[ri] = new double[gc]; cost[ri] = new double[gc]; selfS[ri] = new double[gc]; labS[ri] = new double[gc]; inpS[ri] = new double[gc];
                 foreach (var p in r.Producers)
                 {
                     int g = p.GoodId;
@@ -315,16 +316,20 @@ public static partial class Instruments
                     if (!(wt > 0)) continue;
                     double uc = PcUnitCost(p, r, w, c, out double sf, out double lb, out double ip);
                     if (g == Catalog.LaborId && EconomyStep.IsHumanLaborSupply(p)) humCf[ri] += wt;
+                    capSeat[ri][g] += p.Capacity; (marg[g] ??= []).Add((p.SmoothedMargin, p.Capacity));
                     capFill[ri][g] += wt; cost[ri][g] += wt * uc; selfS[ri][g] += wt * sf; labS[ri][g] += wt * lb; inpS[ri][g] += wt * ip;
                 }
             }
             PcClearAccs.TryGetValue(w, out var ca);
             var lnCost = new List<(double, double)>(); var us = new List<(double, double)>(); var sot = new List<(double, double)>(); var rest = new List<(double, double)>();
             var landed = new List<(double, double)>(); var lnLanded = new List<(double, double)>(); var usH = new List<(double, double)>();
+            var uSeat = new List<(double, double)>(); var fillSide = new List<(double, double)>(); var gap = new List<(double, double)>();   // (1786)
+            var seatNow = PcSeatSums(w); PcSeatAccs.TryGetValue(w, out var sa);
             for (int g = 0; g < gc; g++)
             {
                 int withP = 0, noP = 0, noLanded = 0;
-                double humSum = 0, dem = 0, exp = 0, cf = 0, cs = 0, ss = 0, ls = 0, isum = 0, pd = 0, rpd = 0, pivot = 0, pivotW = 0;
+                double seatCap = 0, humSum = 0, dem = 0, exp = 0, cf = 0, cs = 0, ss = 0, ls = 0, isum = 0, pd = 0, rpd = 0, pivot = 0, pivotW = 0;
+                uSeat.Clear(); fillSide.Clear(); gap.Clear();
                 lnCost.Clear(); us.Clear(); sot.Clear(); rest.Clear(); landed.Clear(); lnLanded.Clear(); usH.Clear();
                 bool anySrc = false; for (int i = 0; i < nn; i++) if (srcW[g][i] > 0) { anySrc = true; break; }
                 for (int ri = 0; ri < rn; ri++)
@@ -342,6 +347,9 @@ public static partial class Instruments
                         cf += cfr; cs += cost[ri][g]; ss += selfS[ri][g]; ls += labS[ri][g]; isum += inpS[ri][g];
                         if (m.Price > 0 && cr > 0) lnCost.Add((DetMath.Log(m.Price / cr), d));
                         double u = PcU(d, m.LastExport, cfr);
+                        double csr = capSeat[ri][g]; seatCap += csr;   // (1786) u＝席の側÷充足の側
+                        uSeat.Add(((d + m.LastExport) / csr, d)); fillSide.Add((cfr / csr, d));
+                        if (m.Price > 0 && cr > 0) gap.Add((DetMath.Log(m.Price / cr) - DetMath.Log(1 + c.SupplySlope * u), d));
                         us.Add((u, d)); rest.Add((PcRestF(u, c), d));
                         if (g == Catalog.LaborId && humCf[ri] > 0) { humSum += humCf[ri]; usH.Add((PcU(d, m.LastExport, humCf[ri]), d)); }
                         pivot += d * PcPivotShifted(cr, d, m.LastExport, m.SpoiledLastYear / 12.0, cfr, c); pivotW += d;
@@ -370,10 +378,34 @@ public static partial class Instruments
                     F(PcWQ(landed, 0.5)), F(PcWQ(lnLanded, 0.1)), F(PcWQ(lnLanded, 0.9)), F(landedNat[bi][g]),
                     F(PcQ(bd, 0.5)), F(PcQ(lbd, 0.1)), F(PcQ(lbd, 0.9)),
                     PcI(ca is not null ? ca.Q[g, PlBest] : 0), PcI(ca is not null ? ca.Q[g, PlNone] : 0), PcI(ca is not null ? ca.Q[g, PlNarrow] : 0),
-                    g == Catalog.LaborId ? F(humSum) : "nan", g == Catalog.LaborId ? F(PcWQ(usH, 0.5)) : "nan", g == Catalog.LaborId ? F(PcWQ(usH, 0.9)) : "nan"));
+                    g == Catalog.LaborId ? F(humSum) : "nan", g == Catalog.LaborId ? F(PcWQ(usH, 0.5)) : "nan", g == Catalog.LaborId ? F(PcWQ(usH, 0.9)) : "nan",
+                    F(seatCap), F(PcWQ(uSeat, 0.5)), F(PcWQ(uSeat, 0.9)), F(PcWQ(fillSide, 0.5)), F(cf > 0 ? (ss + ls) / cf : double.NaN), F(PcWQ(gap, 0.5)),
+                    F(seatNow[g]), F(sa is not null ? sa.Delta[g] : double.NaN), F(marg[g] is { } ml ? PcWQ(ml, 0.5) : double.NaN)));
             }
         }
         return rows;
+    }
+
+    /// <summary>(1786) 席の前の年末との差の置き場（国ごと）。Delta＝今の年末の Σ Scale−前の年末の（初年は非数）。計器の外には出ない。</summary>
+    sealed class PcSeatAcc { public double[] Prev = [], Delta = []; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, PcSeatAcc> PcSeatAccs = new();
+    /// <summary>(1786) 財ごとの、倒産でない作り手の Scale（席）の和。</summary>
+    internal static double[] PcSeatSums(World w)
+    {
+        int gc = Catalog.Goods.Length; var s = new double[gc];
+        foreach (var r in w.Regions) foreach (var p in r.Producers) if (!p.Bankrupt && (uint)p.GoodId < (uint)gc) s[p.GoodId] += p.Scale;
+        return s;
+    }
+    /// <summary>(1786) 年末の受け口（毎年・pcost_s を書く年の前）：席の和の前の年末との差を数える。配りの関数に鉤は足さない。</summary>
+    internal static void PcSeatStep(IReadOnlyList<World> worlds)
+    {
+        foreach (var w in worlds)
+        {
+            var a = PcSeatAccs.GetValue(w, _ => new PcSeatAcc());
+            var now = PcSeatSums(w);
+            if (a.Prev.Length != now.Length) { a.Prev = new double[now.Length]; System.Array.Fill(a.Prev, double.NaN); a.Delta = new double[now.Length]; System.Array.Fill(a.Delta, double.NaN); }
+            for (int g = 0; g < now.Length; g++) { a.Delta[g] = now[g] - a.Prev[g]; a.Prev[g] = now[g]; }
+        }
     }
 
     /// <summary>州の中の、財 g の単位費用（能力×投入充足の重み・倒産を外す・生産者が居なければ非数）。</summary>
@@ -591,6 +623,7 @@ public static partial class Instruments
         var sk = PrcSinks.GetValue(sim, _ => new PrcSink());
         if (sk.Power is null) { sk.Power = Open("ppower", seed); sk.Power.WriteLine(PpowerHeaderText); }
         foreach (var line in PpowerRows(worlds, year)) sk.Power.WriteLine(line);
+        PcSeatStep(worlds);   // (1786)
         if (PcYear(year))
         {
             if (sk.Cost is null) { sk.Cost = Open("pcost", seed); sk.Cost.WriteLine(PcostHeaderText); }
