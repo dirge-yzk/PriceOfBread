@@ -1,0 +1,32 @@
+(1788) 合流（波234）の予言（merge の前に書いた・書き手 Opus 5.5）
+入れる線（順）：c234pc（恒等・(1786)・頭 89d6348dc・事前登録 3a0068ca9・フルスイートの木 921be43c7）→ c234sk（恒等・(1787)・頭 cf67284b6・事前登録 c34ca4928・フルスイートの木 a4dcf2c32）→ c234sb（挙動・(1785)・頭 ac5da16e5・事前登録 b829650da・フルスイートの木 235b34291・試験だけの直し ac5da16e5）。
+
+合わせた木
+- merge は予言のコミットの上に origin/c234pc → origin/c234sk（木 A＝腕 Z の木）→ origin/c234sb（木 B＝⓪・M・S11 の木）。merge-tree で衝突 0（pc＋sk・＋sb）。
+- 消す名（★(773)）：sk が消す capvan_s の 6 列（sSum・sSqSum・sSmSum・sSmSqSum・sSwing・sSwingSm）と CvProd.SPrev は、pc と sb の枝では基点と同じ行（InstrumentsCapvan.cs・CapvanInstrumentTests.cs は両方の枝で触れていない）。scripts・measure.sh・docs の手順の読み手 0（ident.cfg と m1738/identz.sh の注に capvan の字があるだけ）。pc と sb は名を消さない。
+- App・Display・Runner・EventRecord.cs は 3 本とも 0 行。
+- ⓪ は回す（木 B の SimCore・Tests はどの線のフルスイートの木とも違う）。Category!=FullLength＋Tests.Ui の予言 3875 本（3858＋pc 7＋sk 6＋sb 4）・FullLength 6・赤 0・savetest と leakhunt は緑。
+  - sb が取り直した WriterRatchetTests の 2 行（:409・:544）は、pc と sk が計器だけ（Instruments.On の時だけ）なので木 B でも同じ値の見込み（赤 0）。
+
+腕 Z（木 A＝基点＋pc＋sk）
+- 段 2（pc・sk とも SimCore/Instruments/ に触れる・--stage2 で強いる）。
+- 宣言：--grown-ok pcost_s,capvan_s・--removed-cols capvan_s:sSum,capvan_s:sSqSum,capvan_s:sSmSum,capvan_s:sSmSqSum,capvan_s:sSwing,capvan_s:sSwingSm・--tests-delta 13（pc 7＋sk 6）・--saveleak --ng。
+  - 線の宣言の字との違い：pc の〈--added-cols〉と sk の〈--removed-cols／--added-cols〉は ident.sh に旗が無い（sk の反証役 v の中）。ident_check.py には (786) の --removed-cols（表:列・名で比べる）があり、足した列は --grown-ok で許す＝この 2 つで同じ中身を渡す。〈--rewritten-tables の検算の台本〉は要らない見込み。
+- 予言：〈判定: 恒等〉（測った種で一致）＝素の 5 種と計器つき 10 種の成績表は m1784 と全行バイト一致・.cost の件数の行と推定が一致・計器の表は既知の揺れ以外バイト一致＝pcost_s は右端に 9 列が増えるだけ、capvan_s は 6 列が消え右端に 8 列が増えるだけで残る 44 列は全行一致・注視の表はタグの行以外一致・テストの数 3871／6・NG 105 で新 0・外 0。
+- 一致しなければ M と S11 を捨て、計器の列を足した恒等の線を外した木で腕 Z と M を 1 回だけ起こし直す（段 ②）。
+
+成績表（M＝計器つき 10 種・S11＝種 11〜20・木 B）
+- sb は旗の無い挙動の線＝M・S11 は m1784 のどれともバイト一致しない（空の棚の財の記した需要が予算で縛られ、値の合図が動く）。
+- 素の 5 種は新しい基線の B5 のために木 B で回す（次の腕 Z が素の 5 種を比べるため）。
+
+止める線の段（採否はこの段と機構の試験だけ）
+- 破綻 0・非有限 0・保存則の違反 0・1e10 倍 0・発散 0 の見込み。
+- 推定の計算量：M 210〜223 秒・S11 209〜222 秒の見込み（sb の予言 0 秒＋軌道の揺れ ±6 秒・m1784 は M 216.2・S11 215.2）。上限 248.5 秒の内。
+- 空洞化 1/10 未満：0〜1 件の見込み。件ごとに、基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉、そうでなければ〈線が原因〉と振り分ける（種 1〜10 は D:/PoB_work/keep_1784/base_ins・種 11〜20 は E:/PoB_work/keep_1784/a11）。作者のセッションの段 ④（作者 2026-12-03「それでよい」）と sb の事前登録 §0-2（上書き 17 (e)・結果の前に書いた）により、どちらも記録の先頭に書いて採る。
+- 1 四半期に 100 倍：0〜1 件（建国の直後はヌル腕と並べる）・記録の先頭に書いて採る（上書き 1④）。
+- 機構の試験の赤：0（sb の G1〜G4・pc の T23〜T27・sk の Tsk1〜Tsk6 が ⓪ で緑）。
+
+記録の段（採否に使わない）
+- sb の狙いの観測量（read_sb.py の [J]）：ebBindN は M・S11 とも z0RegN 以上で 0 ではない〈推〉・z0EngOver1N＝0（空の棚の財だけの州×月でエンジンの記した金額が予算を超えない）。
+- 戦争の 4 つの数・NG・英の国債の不履行・名目 GDP 0 の続きは記録。戦争の行は雑音の内〈推〉（sb の WriterRatchet の覇権の判定の −37% は軌道の写し＝世界の戦争の数の予言には使わない）。
+- 成績表の行の違いがヌル腕の幅の内なら改善と書かない。
