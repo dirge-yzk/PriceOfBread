@@ -6,7 +6,7 @@ W = 'D:/PoB_work/c234sb_work'
 T = W + '/mut'
 ES = T + '/PriceOfBread.SimCore/EconomyStep.cs'
 FILTER = 'FullyQualifiedName~StapleBudgetBindTests|FullyQualifiedName~StapleTwoSidedTests|FullyQualifiedName~StapleSpreadTests|FullyQualifiedName~StapleTwoTierTests'
-AF = 'double afford = (p.RemainingBudget - u) / buyerPrice;'
+AF = 'double afford = (empty ? p.RemainingBudget - u : p.RemainingBudget) / buyerPrice;'
 M = [
  ('none', []),
  # μ1：旧の afford に戻す（積みを引かない）→ G1（G3 も）
@@ -15,6 +15,8 @@ M = [
  ('mu2', [('double u = j == 0 ? 0 : sc.F2U[i]', 'double u = sc.F2U[i]', 1)]),
  # μ3：引く金額を買い値でなく売り値（市場の値）で数える → G1
  ('mu3', [('sc.F2Wp[i] * rr) * bq;', 'sc.F2Wp[i] * rr) * region.Markets[sc.F2Order[j - 1].Id].Price;', 1)]),
+ # μ5：積みを在庫のある財にも効かせる（追記 1 の前の形）→ G4 (c)（StapleSpreadTests の B1・B5 も）
+ ('mu5', [('bool empty = stk && !(s2 > 0);', 'bool empty = stk;', 1)]),
  # μ4：積みを予算でなく記す量の側から引く（縛られない POP にも効く）→ G2
  ('mu4', [(AF, 'double afford = p.RemainingBudget / buyerPrice;', 1),
           ('w = afford > 0 ? Math.Min(stk ? Math.Min(sc.F2Q[i] * sc.F2W[j], r) : r, afford) : 0;', 'w = afford > 0 ? Math.Max(0, Math.Min(stk ? Math.Min(sc.F2Q[i] * sc.F2W[j], r) : r, afford) - u / buyerPrice) : 0;', 1)]),
