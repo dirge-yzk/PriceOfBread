@@ -8,7 +8,8 @@ import sys, os, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ZC = ["z0RegN", "z0PopN", "z0BudMoney", "z0OldMoney", "z0NewMoney", "z0EngMoney",
-      "z0OldOver1N", "z0NewOver1N", "z0EngOver1N", "z0OldOver2N", "z0EngOver2N", "z0OldMax", "z0EngMax"]
+      "z0OldOver1N", "z0NewOver1N", "z0EngOver1N", "z0OldOver2N", "z0EngOver2N", "z0OldMax", "z0EngMax",
+      "ebBindN", "ebBindMoney"]   # 追記 2：全ての月の空の棚の財で縛りが効いた POP×財の行の数と金額
 
 
 def table(raw, seed):
@@ -60,6 +61,7 @@ def part_j(base, arm, sb, n):
         print(f"    金額の和÷予算の和：旧の形 {r(d['z0OldMoney'])}・新の形 {r(d['z0NewMoney'])}・エンジン {r(d['z0EngMoney'])}")
         print(f"    1 を超える POP の行：旧 {d['z0OldOver1N']:.0f}・新 {d['z0NewOver1N']:.0f}・エンジン {d['z0EngOver1N']:.0f}／2 を超える：旧 {d['z0OldOver2N']:.0f}・エンジン {d['z0EngOver2N']:.0f}")
         print(f"    POP の比の最大：旧 {d['z0OldMax']:.4f}・エンジン {d['z0EngMax']:.4f}")
+        print(f"    空の棚の財で縛りが効いた POP×財の行（全ての月・追記 2）：{d['ebBindN']:.0f}・金額 {d['ebBindMoney']:.6g}")
 
 
 def main():
