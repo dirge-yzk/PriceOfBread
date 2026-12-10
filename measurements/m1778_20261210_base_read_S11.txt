@@ -20,9 +20,12 @@ capC	英	1913	5267
 capC	露	1790	2683
 capC	露	1850	2062
 capC	露	1913	2096
-gradeAuAg	W	1790	0.9947
-gradeAuAg	W	1850	0.6042
-gradeAuAg	W	1913	0.2337
+gradeAuAg	W	1790	nan
+gradeAuAg	W	1850	nan
+gradeAuAg	W	1913	nan
+gradeMint	W	1790	0.9947
+gradeMint	W	1850	0.6042
+gradeMint	W	1913	0.2337
 mintQty	W	1790	2.352e+04
 mintQty	W	1850	1.217e+05
 mintQty	W	1913	1.549e+04

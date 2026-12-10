@@ -104,9 +104,12 @@ gI	英	1913	0.3298
 gI	露	1790	1
 gI	露	1850	0.2282
 gI	露	1913	0.15
-gradeAuAg	W	1790	0.9956
-gradeAuAg	W	1850	0.5714
-gradeAuAg	W	1913	0.2209
+gradeAuAg	W	1790	0.996
+gradeAuAg	W	1850	0.5668
+gradeAuAg	W	1913	0.2206
+gradeMint	W	1790	0.9956
+gradeMint	W	1850	0.5714
+gradeMint	W	1913	0.2209
 mintQty	W	1790	2.044e+04
 mintQty	W	1850	1.04e+05
 mintQty	W	1913	1.092e+04

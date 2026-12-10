@@ -6,7 +6,9 @@
 #   capC＝石炭の能力×充足（pcost_s の capFillSum）・pC＝石炭の値÷参照（priceDemW÷refTimesPlDemW）
 #   wc＝賃金÷石炭（労働力と石炭の 値÷参照 の比・需要の重み＝この読みの chk.py の数え方）
 #   stL＝労働力の蒸気機関のレシピの産出（recipeout_s の outputSum）
-#   世界：金銀の産出 prodAu・prodAg（mintreg_s の年の平均の和）・金銀の品位（産出の重み）・qtyAu＋qtyAg
+#   世界：金銀の産出 prodAu・prodAg（mintreg_s の年の平均の和）・qtyAu＋qtyAg
+#   gradeAuAg＝世界の金・銀の品位（minecap_s の 金・銀 の行の gradeOutW を outputSum で重み・M だけ・S11 は minecap_s が無いので nan）（§11 で直した）
+#   gradeMint＝mintreg_s の grade の列の産出の重み（記録だけ：基線は州 1 本の品位・腕は金と銀の席の産出の重み＝同じ物ではない）
 import csv, os, sys, statistics as st
 args = sys.argv[1:]
 B = args[0]; A = args[1] if len(args) > 1 and not args[1].isdigit() else None
@@ -27,9 +29,14 @@ def one(D):
     res = {}
     def put(k, v): res.setdefault(k, []).append(v)
     for s in range(S0, S0 + NS):
-        acc = {}
+        acc = {}; gacc = {}
         for r in rows(D, 'minecap', s):
             y = int(r['year']); n = NAT.get(r['nation'])
+            if r['good'] in ('金', '銀') and y in YEARS:
+                w = f(r['outputSum'])
+                if w > 0:
+                    ga = gacc.setdefault(y, [0.0, 0.0]); ga[0] += w; ga[1] += w * f(r['gradeOutW'])
+                continue
             if y not in YEARS or not n or r['good'] not in ('石炭', '鉄鉱石'): continue
             w = f(r['outputSum'])
             if not (w > 0): continue
@@ -67,7 +74,9 @@ def one(D):
         for y, a in mt.items():
             nq = max(1, len(a['q']))
             put(('prodAu', 'W', y), a['au'] / nq); put(('prodAg', 'W', y), a['ag'] / nq)
-            put(('gradeAuAg', 'W', y), a['gw'] / a['w'] if a['w'] else float('nan')); put(('mintQty', 'W', y), a['mint'] / nq)
+            put(('gradeMint', 'W', y), a['gw'] / a['w'] if a['w'] else float('nan')); put(('mintQty', 'W', y), a['mint'] / nq)
+        for y in YEARS:
+            ga = gacc.get(y); put(('gradeAuAg', 'W', y), ga[1] / ga[0] if ga and ga[0] > 0 else float('nan'))
     return {k: st.median([x for x in v if x == x] or [float('nan')]) for k, v in res.items()}
 b = one(B); a = one(A) if A else None
 keys = sorted(set(b) | set(a or {}), key=lambda k: (k[0], k[1], k[2]))
