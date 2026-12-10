@@ -3,7 +3,8 @@
 # 使い方：python -I -X utf8 read_mw.py <基線の生> [<腕の生>] [種の起点=1] [種の数=10]（合流は M と S11 にそのまま掛ける・S11 は 種の起点=11）。
 # 足した項（計器 ppower_s・nation_s を読むだけ・エンジンの関数は呼ばない）：
 #   floorFactor＝Σ humanCapHeads÷Σ headsSum（年ごと）＝人力の生産者に配られた頭数の割合＝新しい床÷旧の床の紙の倍率（Σ＞1 の州だけ 1 より下）
-#   floorLowNY＝国×年で humanCapHeads÷headsSum が 0.99 未満の件数（全ての年・床が下がる盤面の数）・floorFactorMin＝その最小
+#   floorLowNY＝国×年で humanCapHeads÷headsSum が 0.99 未満の件数（全ての年・床が下がる盤面の数の上界＝倒産で頭数 0 の行も含む）・floorFactorMin＝その最小
+#   usedOver＝usedHeadsOverHeads が 1.01 を超えた国×年＝産出が能力×採算を超えた分（配りの和が 1 を超える件数ではない＝旗 1 ではその州の使う頭数はちょうど人数）
 #   humanOutShare＝Σ humanOutQty÷Σ 5 つのレシピの OutQty（年ごと）＝職の空きの産出の分母が人力だけ→全ての作り手に替わる時の倍率の目安
 #   unemp＝labor_s の plainUnemploymentShare の国の平均（列が無ければ nan）
 import csv, os, sys
