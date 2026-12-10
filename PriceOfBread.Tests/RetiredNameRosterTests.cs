@@ -47,6 +47,7 @@ public class RetiredNameRosterTests
         ("DeletedDk1719", new Regex(@"\bLandRejectKm\b", RegexOptions.Compiled), "2026-12-08", "(1719) c213dk 読み手 0 の定数 SeaGraph.LandRejectKm を消した。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedSe1750", new Regex(@"\b(SteamBoost|ElecBoost|ElecLaborSave|ElecPerOutput|EnergyPerOutput|GridBuildRate|GridReplaceRate|ElecInfraGridBoost|ElecFill|SteamFill|EffectiveQty|GridCapacity|LastElecWant|ElecNeed|SteamNeed|PcEffQty)\b", RegexOptions.Compiled), "2026-12-10", "(1750) c223se 蒸気と電化の能力の倍・電化の省人を消し動力の効きを労働力の並存レシピだけにした（作者 10-16・11-11・11-30・plan.md §3〈蒸気・電化の倍〉・名簿 6・137・138・139・231）。送電網は案 (α) で読み手ごと消した"),
         ("DeletedDy1756", new Regex(@"\b(SeedCompatRows|DifficultyOf|DiscoveryTechPerDecade|SyntheticDyeRow|Discovery\.Difficulty)\b", RegexOptions.Compiled), "2026-12-10", "(1756) c225dy 0 の 69・名簿 39 旗 0 の合成染料の互換解禁と、読み手の無い発見の難易度の値（台帳 A019・A024・使わなくなった値は消す）"),
+        ("RenamedRa1772", new Regex(@"(InvadeCannedBase|InvadeCannedPerMilitary|InvadeCannedReq|InvCannedStock|InvCannedId)", RegexOptions.Compiled), "2026-12-10", "(1772) c229ra 侵略の糧食の門を糧食の名へ改めた（値は同じ・糧食は栄養を持つ取引できる財を遠征の月数の劣化で数える World.InvadeRations）。台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」"),
         ("DeletedOv1745", new Regex(@"\b(OversightV2|OversightPress|OversightMerit|OversightBudget|OversightFactorScale|OversightPressCensored|OversightMeritExam|EffWageMax)\b", RegexOptions.Compiled), "2026-12-09", "(1745) c222ov 台帳 A019・A024・作者 12-09〈威信など過去に廃止した値がソースコードに残っていれば、全部消してください〉（読み手 0 になった監視の値と 3 因子・係数 3 本・素通しの賃金の天井の関数）"),
     ];
 

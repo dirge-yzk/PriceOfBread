@@ -919,6 +919,45 @@ public static partial class Instruments
     /// <summary>
     /// 読むだけ。〔履歴 Instruments.cs#173〕
     /// </summary>
+    // (1772) c229ra 遠征ごとの糧食（invade_s の右端の列）。計器が首都の市場を自分で読む＝糧食の財はカタログの定義（栄養>0・取引できる）から自分で選び、
+    //   買いの直前の在庫の写しと直後の在庫の差＝実際に動いた量。持てる量・旧の缶詰の在庫・届いた量も計器が数える（エンジンの読み口を呼ばない）。月数と要る量だけを受け取る。
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, List<string>> RationRows = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, double[]> RationPre = new();
+    static readonly int[] RationIds = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(Catalog.Goods, d => d.Nutrition > 0 && !d.NonTradeable), d => d.Id));
+    static string RationHeader() { var s = new System.Text.StringBuilder("	rationMonths	rationReq	rationHold	oldCannedStock	rationDelivered"); foreach (int id in RationIds) s.Append("	rationBuy_").Append(id.ToString(System.Globalization.CultureInfo.InvariantCulture)); return s.ToString(); }
+    static string RationBlank() => string.Concat(System.Linq.Enumerable.Repeat("	nan", 5 + RationIds.Length));
+    internal static void InvadeRationsBefore(Diplomacy dip, World w, double months, double req)
+    {
+        var mk = w.Region.Markets;
+        var pre = new double[4 + RationIds.Length];
+        pre[0] = months; pre[1] = req;
+        for (int k = 0; k < RationIds.Length; k++)
+        {
+            int id = RationIds[k]; var d = Catalog.Goods[id];
+            double st = id < mk.Length ? mk[id].Stock : 0;
+            pre[4 + k] = st; pre[2] += st * d.Nutrition * DetMath.Pow(1.0 - d.WearRatePerMonth, months);
+        }
+        pre[3] = Catalog.CannedFoodId < mk.Length ? mk[Catalog.CannedFoodId].Stock : 0;
+        RationPre.AddOrUpdate(dip, pre);
+    }
+    internal static void InvadeRationsAfter(Diplomacy dip, World w)
+    {
+        if (!RationPre.TryGetValue(dip, out var pre)) return;
+        var mk = w.Region.Markets;
+        var buy = new double[RationIds.Length];
+        double delivered = 0;
+        for (int k = 0; k < RationIds.Length; k++)
+        {
+            int id = RationIds[k]; var d = Catalog.Goods[id];
+            buy[k] = Math.Max(0, pre[4 + k] - (id < mk.Length ? mk[id].Stock : 0));
+            delivered += buy[k] * d.Nutrition * DetMath.Pow(1.0 - d.WearRatePerMonth, pre[0]);
+        }
+        var s = new System.Text.StringBuilder();
+        s.Append('	').Append(F(pre[0])).Append('	').Append(F(pre[1])).Append('	').Append(F(pre[2])).Append('	').Append(F(pre[3])).Append('	').Append(F(delivered));
+        foreach (double x in buy) s.Append('	').Append(F(x));
+        RationRows.GetValue(dip, _ => new List<string>()).Add(s.ToString());
+        RationPre.Remove(dip);
+    }
     internal static void Invaded(Diplomacy dip, int year, Power invader, Power target, bool submitted, double added, double addedToTarget)
         { Dips.GetValue(dip, _ => new DipState()).Invades.Add((year, NameOf(invader), NameOf(target), target.Nation is not null, submitted, added, addedToTarget)); WarNoteInvade(dip, invader, target, submitted); }
     /// <summary>月の戦死（<c>Diplomacy.WarCasualties</c>）：(年, 国)ごとの月数・兵士の月和・戦死の和（戦死は兵士の上限をかけた後の量）。</summary>
@@ -2081,10 +2120,14 @@ public static partial class Instruments
         }
         using (var iv = Open("invade", sk.Seed))
         {
-            iv.WriteLine("year	invader	target	targetIsNation	submitted	proximityAdded	addedToTarget	q");
+            iv.WriteLine("year	invader	target	targetIsNation	submitted	proximityAdded	addedToTarget	q" + RationHeader());
             int ii = 0;
+            RationRows.TryGetValue(dp, out var rrows);
             foreach (var (year, invader, target, targetIsNation, submitted, added, addedToTarget) in dip.Invades)
-                iv.WriteLine(string.Join('	', year.ToString(System.Globalization.CultureInfo.InvariantCulture), invader, target, targetIsNation ? "1" : "0", submitted ? "1" : "0", F(added), F(addedToTarget), WarInvadeQ(dp, ii++)));
+            {
+                string rcols = rrows is not null && ii < rrows.Count ? rrows[ii] : RationBlank();
+                iv.WriteLine(string.Join('	', year.ToString(System.Globalization.CultureInfo.InvariantCulture), invader, target, targetIsNation ? "1" : "0", submitted ? "1" : "0", F(added), F(addedToTarget), WarInvadeQ(dp, ii++)) + rcols);
+            }
         }
         using (var cs = Open("casualty", sk.Seed))
         {

@@ -16,8 +16,8 @@ public class NutritionTests
         Assert.Equal(1.0, Catalog.Goods[Catalog.PreservedMeatId].Nutrition);
         Assert.Equal(1.0, Catalog.Goods[Catalog.DriedFishId].Nutrition);
         Assert.Equal(1.0, Catalog.Goods[Catalog.BreadId].Nutrition);   // (1565) 主食 5 財は Nutrition 1.0（腹の口・×1.0 で恒等）
-        // 再配分率＝データ導出（0.22/1.10=0.2）
-        Assert.Equal(0.2, Catalog.AnimalNutritionNeedRatio, 2);
+        // 再配分率＝データ導出（(1772) c229ra 缶詰に栄養 1.0＝(0.12+0.10+0.10)/1.10=0.291・旧 0.22/1.10=0.2）
+        Assert.Equal(0.32 / 1.10, Catalog.AnimalNutritionNeedRatio, 2);
     }
 
     [Fact]
