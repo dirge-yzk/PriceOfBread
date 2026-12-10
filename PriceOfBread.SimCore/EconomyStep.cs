@@ -2828,7 +2828,8 @@ public static class EconomyStep
                 if (a * pk + sb - ck[kk] >= 0) break;   // 詰めの切れ目 X_kk で h≧0
             }
             double qa = a, qb = sb - ck[kk] - sk[kk] * (a - xk[kk]), qc = sk[kk] * sb;   // qa p²＋qb p−qc＝0
-            if (qa > 0) { double sq = Math.Sqrt(qb * qb + 4 * qa * qc); p = qb >= 0 ? (qb + sq > 0 ? 2 * qc / (qb + sq) : 0) : (sq - qb) / (2 * qa); }
+            if (sk[kk] == 0) p = qa > 0 ? Math.Max(pl, -qb / qa) : xk[kk] > 0 ? sb / xk[kk] : hi;   // 平らな区間（届かない残り・C＝c_k）は 1 次式 p＝(c_k−S)÷A（丸めで左の端より下に出たら左の端）・全て縛られる平らな区間は端 S÷X_k（hi は X_k＝0 の 0 割の守り）
+            else if (qa > 0) { double sq = Math.Sqrt(qb * qb + 4 * qa * qc); p = qb >= 0 ? (qb + sq > 0 ? 2 * qc / (qb + sq) : 0) : (sq - qb) / (2 * qa); }
             else p = qb > 0 ? qc / qb : hi;
         }
         StapleFill2(region, sc, p, n, spr, costL);
