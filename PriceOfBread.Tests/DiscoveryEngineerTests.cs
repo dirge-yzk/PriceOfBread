@@ -32,7 +32,7 @@ internal static class DiscoveryPremise
         => v is null ? new Discovery.WorldView(null, WorldAdvLabor: 0, KnowledgeMonths: 0) : v with { WorldAdvLabor = 0, KnowledgeMonths = 0 };
 
     /// <summary>その国のその行の自国の項 C を <paramref name="cTarget"/>∈(0,1) にする＝半分点を親の産業の技師 A から逆算して国の係数へ書く（A＝今の盤面の値・時計は開けて測る）。
-    /// 旧の Am（A の単位）と (1776) の h（世界の割合 s＝A÷Σa の単位・見え方に世界の和が無ければ s＝1）の両方を書く。A か世界の和が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
+    /// (1783) <paramref name="cTarget"/> が効くのは旧の道（Am＝A の単位の <see cref="Coefficients.DiscoveryOwnHalfPerMonth"/>）だけ。新の道（在庫の時計）の h は見え方の国の数から導く＝ここでは書かない（国の数の無い見え方では h＝0＝C＝1）。A か世界の和が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
     internal static bool OwnShare(World w, int row, double cTarget, Discovery.WorldView? v = null)
     {
         var a = Discovery.ParentEngineersByRow(w, OpenClock(v), w.Coef, out _, out _, out var aw, out _);
