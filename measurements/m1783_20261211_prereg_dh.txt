@@ -173,3 +173,4 @@ scripts/instruments/c233dh/read_dh.py <基線の生> <腕の生> <種の起点> 
 - 赤：GoodIdGuardTests.数値の財idは書かない＝この線の新しい試験 DiscoveryNationHalfTests.cs:63 の new[] { 2, 10, 61 }（国の数）を、走査の番人が財の番号の無名の配列と読んだ。
 - 区分：試験のバグ（新しい試験の書き方が走査の番人の規則に合っていない・README ★(743) の区分）。旧の盤面に番人を固定する形に当たらない理由：番人の規則と Assert は触らず、新しい試験の側を名前つきの配列 int[] nationCounts に書き直すだけ（値と順は同じ）。
 - 直しを外すと赤：フルスイートの木 ea28b5a7e がその突然変異にあたる（赤を見た）。SimCore は 0 行＝回し直しは赤だったクラス GoodIdGuardTests と直したクラス DiscoveryNationHalfTests だけ（㊴・㉜ の改め）。
+- 回し直し（木 11250e81e・04:34）：GoodIdGuardTests と DiscoveryNationHalfTests の 47 本＝合格 47・失敗 0。フルスイートの木 ea28b5a7e から SimCore の差分 0 行＝フルスイートの回し直しは要らない。緑の木は 11250e81e（フルスイート ea28b5a7e＋赤だったクラスの回し直し）。
