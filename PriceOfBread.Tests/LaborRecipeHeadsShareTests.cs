@@ -93,6 +93,18 @@ public class LaborRecipeHeadsShareTests
         Assert.True(same >= 20, $"対照：能力が正の労働力でない生産者が少ない {same}");
         Assert.True(sharedPop >= 1, "対照：労働力の担い手の POP を割り当てに持つ労働力でない生産者が無い");
         Assert.True(laborDiffer >= 2, $"対照：旗で頭数が変わる労働力の生産者が少ない {laborDiffer}");
+        // (1760) 0 の 71：控えの欄でなく実際の能力を読む＝労働力の作り手の Capacity の旗 1÷旗 0＝手の算術の配り 1÷max(1, 門の開いた同じ POP の作り手の数)（この盤面は乗数 1・充足 1）
+        int ratioNot1 = 0, laborSeen = 0;
+        for (int i = 0; i < p0.Count; i++)
+        {
+            if (p0[i].GoodId != Catalog.LaborId || !(p0[i].Capacity > 0) || !(p1[i].Capacity > 0)) continue;
+            int open = 0;
+            for (int j = 0; j < p1.Count; j++) if (p1[j].GoodId == Catalog.LaborId && p1[j].LaborPopIndex == p1[i].LaborPopIndex && p1[j].Capacity > 0) open++;
+            double expect = 1.0 / Math.Max(1, open), ratio = p1[i].Capacity / p0[i].Capacity;
+            Assert.True(Math.Abs(ratio - expect) <= 1e-9, $"[{p0[i].RecipeName}]：能力の比 {ratio}・手の算術 {expect}（{open} レシピ）");
+            laborSeen++; if (open >= 2) ratioNot1++;
+        }
+        Assert.True(laborSeen >= 3 && ratioNot1 >= 1, $"対照：能力を比べた労働力の作り手 {laborSeen}・比が 1 でない {ratioNot1}");
     }
 
     [Fact]
