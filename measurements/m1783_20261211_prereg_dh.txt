@@ -126,3 +126,24 @@ Discovery.cs:473 r.TotalIndustrialization（名簿 4）・Discovery.cs の Disco
 == 合流の読み手 ==
 scripts/instruments/c233dh/read_dh.py <基線の生> <腕の生> <種の起点> <種の数>（read_m1782.sh の末の c232fx/read_fx.py の行をこれに替える）。
 基線どうしで回した確かめ：D:/PoB_work/c233dh_work/read_dh_self.txt（[A] 基線＝腕・[C] 比べた 57,477・[D] (t−w)÷w の最大 5.9e-10）。
+
+== 追記 1（04:12・挙動のコミット 2409bf0af と門 6abe93e44 の後・腕の前・成績表は見ていない）==
+- 突然変異の表（使い捨ての木 D:/PoB_work/c233dh_work/mut〔6abe93e44・detached〕・名指しの --filter・出力 measurements/m1783_20261211_mut/〔μ ごとの trx と log・table.txt〕・台本 scripts/instruments/c233dh/mut_dh.sh・mut_dh.py・mut_table.py）：
+  μ	G1	G2	G3	G4	G4配線	T1	T2	T4	T5	予言の門
+  mu1	赤	緑	緑	赤	緑	緑	緑	緑	赤	G1（h 0.005＝何もしない実装と同じ＝旗 0 に当たる形で G1 が赤）
+  mu2	赤	緑	緑	赤	緑	緑	緑	緑	緑	G4
+  mu3	緑	赤	赤	赤	緑	緑	赤	緑	赤	G2
+  mu4	赤	緑	赤	赤	緑	赤	赤	緑	赤	T1
+  mu5	赤	緑	緑	赤	緑	赤	赤	緑	赤	G1
+  mu6	緑	緑	緑	緑	赤	赤	赤	緑	赤	G4 配線
+  全ての μ が予言の門で赤。G3＝DiscoveryWorldShareTests T3・T1/T2/T4＝同じファイルの (1776) の門・T5＝DiscoveryClockTests〈技術力は70かけるSかけるCで…〉。
+- 表の変え直し（腕の前・理由）：§門 の μ5〈国の数を渡さない（見え方の NationCount を常に null）→ G1・G4 赤〉は、G1・G4 が見え方を試験の中で置く（国の数を自分で渡す）ので配線の壊しを見ない。
+  μ5 を〈Discovery が見え方の国の数を読まない（h＝0）〉に、配線の壊しを μ6〈MultiNationSim が国の数を渡さない〉に分け、配線の試験〈多国の判定は全ての国へ国の数を渡す〉を G4 配線として足した。門の閾値と Assert の文は登録のまま。
+- 書き換えたテスト（㉜ の改め・区分＝旧の規則〔係数の h〕そのものを固定・前と後）：
+  DiscoveryWorldShareTests.cs:6（注の h の参照）・:141（var c を消した）・:143〜:146（OwnWorldShare(…, c) → OwnWorldShare(…, h)・h＝c.DiscoveryOwnHalfShare → 1.0/61）・:148〜:150（同じ・国の数が無い h＝0 で 1 を足した）・:153（同じ）。守っていた性質（d≦0 で 1・Σa 0 で 0・a 0 で 0・非有限を出さない・s＝h で半分）は残した。
+  DiscoveryClockTests.cs:214・:444（CHandWorld の h：w.Coef.DiscoveryOwnHalfShare → 1.0 / sim.Nations.Count）。70×S×C・a＝0 で 0・人口を読まないは残した。
+  DiscoveryEngineerTests.cs:27〜:28（FullOwn から DiscoveryOwnHalfShare の代入を消し注を足した）・:41（OwnShare の h の代入を注に替えた）。
+  RetiredNameRosterTests.cs:42（DiscoveryOwnHalfShare を足した）。
+- 絞った試験（線の確かめ・フルスイートではない）：Discovery の 7 クラス＋廃止の名簿の番人 78 本緑（挙動の木＋新しい試験）。DiscoveryScoreTests と DiscoveryTierTests（FullOwn・OwnShare の前提）は緑＝予言どおり。フルスイートは後半の担当が回す。
+- 腕 Z に渡す宣言（参考・線が 1 本なので腕 Z は起こさない）：--tests-delta 4（DiscoveryNationHalfTests の 4 本）。表・列・.cost の項の増減なし。
+- 見つけた持ち主の外の壊れ（触らない・報告へ）：RetiredNameRosterTests.cs の DeletedMg1781（:43）と RenamedRa1772（:53）の正規表現の \b が制御文字 0x08 で書かれている＝その名を見張っていない（直すと SimCore の該当は注の 2 行だけ＝緑の見込み）。この線の行（:42）も同じ道具の変換で 0x08 になったので 7ad5efa66 で直した。
