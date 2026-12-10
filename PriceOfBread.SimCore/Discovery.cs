@@ -120,8 +120,7 @@ public static class Discovery
         foreach (var w in worlds)
             foreach (var r in w.Regions)
             {
-                if (r.State != RegionState.Active) continue;
-                foreach (var p in r.Producers)
+                foreach (var p in r.Producers)   // 州の State は見ない（本番の州は常に稼働中・Score の自国の巡回と同じ）
                 {
                     n++;
                     if (p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length || !(Gate(r, p) > 0)) continue;
@@ -136,7 +135,7 @@ public static class Discovery
 
     /// <summary>(1762) 1 四半期に積む知識の在庫（月）＝世界の高度労働の使用÷全ての労働の使用×3 か月。どちらかが正でなければ 0。</summary>
     internal static double KnowledgeGainMonths(double worldAdv, double labor)
-        => labor > 0 && worldAdv > 0 ? worldAdv / labor * Calendar.MonthsPerQuarter : 0;
+        => labor > 0 && worldAdv > 0 ? Calendar.PerMonthToPerQuarter(worldAdv / labor) : 0;
 
     /// <summary>(1762) 旗 1 の時計の段：D＝在庫（月）÷(12×10×w_ref)＝十年の単位の知識・S＝(D÷d−1)÷幅＋0.5 を 0〜1 に。d≦0 の行は 1・在庫が正でなければ 0。</summary>
     internal static double ClockStageStock(int row, double knowMonths, Coefficients c)
@@ -145,7 +144,7 @@ public static class Discovery
         if (!(d > 0)) return 1.0;
         double wref = c.DiscoveryClockRefShare, width = c.DiscoveryClockRampWidth;
         if (!(knowMonths > 0) || !(wref > 0) || !(width > 0)) return 0.0;
-        double dk = knowMonths / (Calendar.MonthsPerYear * 10.0 * wref);
+        double dk = knowMonths / (Calendar.YearsToMonths(10.0) * wref);
         double s = (dk / d - 1.0) / width + 0.5;
         return PoliticalQuantities.Clamp01(s);
     }

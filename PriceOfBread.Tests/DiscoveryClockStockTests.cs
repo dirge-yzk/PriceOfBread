@@ -38,7 +38,6 @@ public class DiscoveryClockStockTests
         foreach (var n in sim.Nations)
             foreach (var r in n.World.Regions)
             {
-                if (r.State != RegionState.Active) continue;
                 foreach (var p in r.Producers)
                 {
                     if (!(p.Output > 0)) continue;
@@ -85,7 +84,7 @@ public class DiscoveryClockStockTests
         {
             var d = Catalog.Discoveries[row];
             if (Discovery.IsSpread(d.Field) || !(D(row) > 0)) continue;
-            if (!w.Regions.Where(rg => rg.State == RegionState.Active).SelectMany(rg => rg.Producers).Any(p => p.DiscoveryRow == row)) continue;
+            if (!w.Regions.SelectMany(rg => rg.Producers).Any(p => p.DiscoveryRow == row)) continue;
             yield return row;
         }
     }

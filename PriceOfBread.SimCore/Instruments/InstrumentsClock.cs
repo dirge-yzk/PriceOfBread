@@ -34,8 +34,7 @@ public static partial class Instruments
         for (int i = 0; i < nations.Count; i++)
             foreach (var r in nations[i].World.Regions)
             {
-                if (r.State != RegionState.Active) continue;
-                foreach (var p in r.Producers)
+                foreach (var p in r.Producers)   // 州の State は見ない（本番の州は常に稼働中）
                 {
                     if (!(p.Output > 0)) continue;
                     foreach (var inp in p.Inputs)
