@@ -2489,7 +2489,8 @@ public class InstrumentsTests
             try { RunMatch(Make(), 17, instr: true); }
             finally { Instruments.Configure(null, null); }
             var (eh, er) = Table(System.IO.Path.Combine(dir, "engineer_s1789.tsv"));
-            Assert.Equal(["needTerm", "replaced", "cost"], eh[^3..]);
+            Assert.Equal(["needTerm", "replaced", "cost"], eh[9..12]);   // (1776) 右端に 3 列（世界の和・自国の割合・自国の労働）を足した＝needTerm〜cost は 10〜12 列目のまま
+            Assert.Equal(["worldEngineerPerMonth", "worldShare", "ownLaborPerMonth"], eh[^3..]);
             Assert.All(er, r => Assert.Equal(eh.Length, r.Length));
             var (dh, dr) = Table(System.IO.Path.Combine(dir, "disc_s1789.tsv"));
             int eKind = Array.IndexOf(eh, "kind"), eQ = Array.IndexOf(eh, "quarter"), eNat = Array.IndexOf(eh, "nation"), eRow = Array.IndexOf(eh, "row"), eKnown = Array.IndexOf(eh, "knownFlag");

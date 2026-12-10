@@ -99,18 +99,20 @@ public class DiscoveryClockStockTests
         var uk = Nation(sim, "イギリス");
         var (wh, lh) = Hand(sim);
         Assert.True(wh > 0 && lh > wh, $"前提：盤面に高度労働と労働の使用がある（W {wh}・L {lh}）");
-        double w1 = Discovery.WorldAdvAndLabor(sim.Nations.Select(n => n.World), out _, out double l1);
+        var ew1 = new double[Catalog.Goods.Length];   // (1776) 自国の項は世界の割合＝世界の和も同じ盤面で数えて見え方に渡す
+        double w1 = Discovery.WorldAdvAndLabor(sim.Nations.Select(n => n.World), out _, out double l1, ew1);
         double g1 = Discovery.KnowledgeGainMonths(w1, l1);
         Assert.True(System.Math.Abs(g1 - 3.0 * wh / lh) <= 1e-9 * g1, $"積む在庫 {g1} ≠ 手計算の 3×W÷L {3.0 * wh / lh}");
         double k3 = 120.0 * c.DiscoveryClockRefShare * 3.0;   // 十年の単位で 3＝d≦2 の行は開き、d＝3 は傾斜の真ん中
-        var view = uk.LastDiscoveryView! with { KnowledgeMonths = k3, WorldAdvLabor = w1 };
+        var view = uk.LastDiscoveryView! with { KnowledgeMonths = k3, WorldAdvLabor = w1, EngWorld = ew1 };
         var t1 = Discovery.Evaluate(uk, view, uk.Coef, includeKnown: true);
         ScaleOutputs(sim, 3.0, advOnly: false);
-        double w2 = Discovery.WorldAdvAndLabor(sim.Nations.Select(n => n.World), out _, out double l2);
+        var ew2 = new double[Catalog.Goods.Length];
+        double w2 = Discovery.WorldAdvAndLabor(sim.Nations.Select(n => n.World), out _, out double l2, ew2);
         Assert.True(System.Math.Abs(w2 - 3.0 * w1) <= 1e-9 * w2, $"前提：産出を 3 倍したのに W が 3 倍でない（{w1}→{w2}）");
         double g2 = Discovery.KnowledgeGainMonths(w2, l2);
         Assert.True(System.Math.Abs(g2 - g1) <= 1e-12 * g1, $"産出を 3 倍すると積む在庫が変わった（{g1}→{g2}）");
-        var t2 = Discovery.Evaluate(uk, view with { WorldAdvLabor = w2 }, uk.Coef, includeKnown: true);
+        var t2 = Discovery.Evaluate(uk, view with { WorldAdvLabor = w2, EngWorld = ew2 }, uk.Coef, includeKnown: true);
         int compared = 0, moved = 0;
         foreach (int row in ClockRows(uk))
         {

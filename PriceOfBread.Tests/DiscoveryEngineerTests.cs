@@ -20,7 +20,7 @@ internal static class DiscoveryPremise
     internal static Discovery.WorldView OpenClock(Discovery.WorldView? v = null)
         => v is null ? new Discovery.WorldView(null, WorldAdvLabor: OpenClockW, KnowledgeMonths: OpenKnowledgeMonths) : v with { WorldAdvLabor = OpenClockW, KnowledgeMonths = OpenKnowledgeMonths };
 
-    /// <summary>自国の項 C＝A÷(A＋Am)（旧）・x÷(x＋Am′)（(1762) x＝A÷自国の全ての労働の使用）を 1 に近づける半分点（極小の正）＝親の産業に技師が居る国（A＞0）は C≈1・技師の居ない国（A＝0）は C＝0 のまま。</summary>
+    /// <summary>自国の項 C＝A÷(A＋Am)（旧）・s÷(s＋h)（(1776) s＝A÷世界の和）を 1 に近づける半分点（極小の正）＝親の産業に技師が居る国（A＞0）は C≈1・技師の居ない国（A＝0）は C＝0 のまま。</summary>
     internal const double FullOwnShareAm = 1e-9;
 
     /// <summary>(1762) 自国の項の半分点を旧と新の両方で極小にする（<see cref="FullOwnShareAm"/>）。</summary>
@@ -30,29 +30,14 @@ internal static class DiscoveryPremise
     internal static Discovery.WorldView ClosedClock(Discovery.WorldView? v = null)
         => v is null ? new Discovery.WorldView(null, WorldAdvLabor: 0, KnowledgeMonths: 0) : v with { WorldAdvLabor = 0, KnowledgeMonths = 0 };
 
-    /// <summary>(1762) 番人の側で数えた自国の全ての労働の使用＝門の開いた全ての生産者の 実産出×(平・農・高度の労働の投入量) の和（本体の LaborUse を呼ばない）。</summary>
-    internal static double HandLaborN(World w)
-    {
-        double t = 0;
-        foreach (var rg in w.Regions)
-            foreach (var p in rg.Producers)
-            {
-                if (p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length || !(Discovery.Gate(rg, p) > 0) || !(p.Output > 0)) continue;
-                foreach (var inp in p.Inputs)
-                    if ((inp.GoodId == Catalog.LaborId || inp.GoodId == Catalog.FarmLaborId || inp.GoodId == Catalog.AdvLaborId) && inp.QtyPerOutput > 0) t += p.Output * inp.QtyPerOutput;
-            }
-        return t;
-    }
-
     /// <summary>その国のその行の自国の項 C を <paramref name="cTarget"/>∈(0,1) にする＝半分点を親の産業の技師 A から逆算して国の係数へ書く（A＝今の盤面の値・時計は開けて測る）。
-    /// 旧の Am（A の単位）と (1762) の Am′（A÷自国の全ての労働の使用の単位）の両方を書く。A か労働の使用が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
+    /// 旧の Am（A の単位）と (1776) の h（世界の割合 s＝A÷Σa の単位・見え方に世界の和が無ければ s＝1）の両方を書く。A か世界の和が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
     internal static bool OwnShare(World w, int row, double cTarget, Discovery.WorldView? v = null)
     {
-        double a = Discovery.ParentEngineersByRow(w, OpenClock(v), w.Coef)[row];
-        double labN = HandLaborN(w);
-        if (!(a > 0) || !(labN > 0)) return false;
-        w.Coef.DiscoveryOwnHalfPerMonth = a * (1.0 - cTarget) / cTarget;
-        w.Coef.DiscoveryOwnHalfShare = a / labN * (1.0 - cTarget) / cTarget;
+        var a = Discovery.ParentEngineersByRow(w, OpenClock(v), w.Coef, out _, out _, out var aw, out _);
+        if (!(a[row] > 0) || !(aw[row] > 0)) return false;
+        w.Coef.DiscoveryOwnHalfPerMonth = a[row] * (1.0 - cTarget) / cTarget;
+        w.Coef.DiscoveryOwnHalfShare = a[row] / aw[row] * (1.0 - cTarget) / cTarget;
         return true;
     }
 }
