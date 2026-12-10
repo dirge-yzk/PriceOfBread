@@ -1,0 +1,11 @@
+# (1766) c227mw 突然変異の表（名指しの --filter FullyQualifiedName~LaborCapacityAlignTests・木 fa3144871・2026-12-10 12:27:12）
+base T1=緑 T2=緑 T3=緑 T4=緑
+mu1 T1=緑 T2=赤 T3=緑 T4=緑
+mu1b T1=赤 T2=緑 T3=緑 T4=赤
+mu2 T1=緑 T2=赤 T3=緑 T4=緑
+mu3 T1=赤 T2=緑 T3=緑 T4=緑
+mu4 T1=赤 T2=緑 T3=緑 T4=緑
+mu5 T1=緑 T2=緑 T3=緑 T4=赤
+mu6 T1=緑 T2=緑 T3=赤 T4=緑
+# 予言（事前登録 §0-6）との差：μ1b は T1 に加えて T4 も赤（予言は T4 緑）。T4 は PerUnit の床で値段を置き BindShare と突き合わせる＝床だけを旧へ戻すと両者が食い違う＝赤が増えた側の外れ（緑のまま残った突然変異は無い）。
+# 生：D:/PoB_work/c227mw_work/mut_<名>.trx・.test.log・.build.log（合流の判断まで残す）
