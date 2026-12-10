@@ -1,0 +1,14 @@
+# (1760) c226tg 事前登録（恒等・試験だけ）0 の 70 と 0 の 71。実装の前に単独でコミット。
+[1] 恒等の線。SimCore 0 行・App/Display/Runner/EventRecord 0 行。世界の数は変わらない。予言 0。
+[2] 消す物：なし。足す物と読み手の確かめ：
+  - PriceOfBread.Tests/DiscoveryCatalogDecadeTests.cs（新）。Catalog.Discoveries の全行で Decade%10==0 かつ Decade>=Catalog.DiscoveryBaseDecade。
+  - LaborRecipeHeadsShareTests.cs T3 に能力の比の Assert（既存の試験への追加・本数は変えない）。
+  - 読み手の grep（71954ab7a）：Discovery.cs:50・:93・:103 が (Decade-DiscoveryBaseDecade)/10 を読む。名簿の値・工業化度・技術水準・条約港の読み手は新しく作らない。POB_COEF・SaveGame の名前は増えない。
+  - 他の線との重なり：c226ck は DiscoveryClockTests・DiscoveryScoreTests ほかを持つ＝この線は触れない。T3 の盤面は ck の持ち物と重ならない。
+[3] 足す試験と突然変異
+  - 0 の 70：新ファイルの 1 本（--list-tests +1）。μ1＝Catalog の 1 行の Decade を 1855 にする → 赤。
+  - 0 の 71：T3 の旗 1÷旗 0 の Capacity（労働力の作り手・同じ盤面）＝手の算術の 1÷max(1, 門の開いた同じ POP の労働力の作り手の数)（T1 の盤面は乗数 1・充足 1）。比が 1 でない作り手の数 >=1 を対照に置く。控えの欄でなく Capacity を読む。
+    μ8＝EconomyStep.cs の能力の式（Size*fraction*Productivity…の行）だけ労働力の fraction を 1.0 に戻す（HeadsLastMonth の行は残す）→ 新しい Assert が赤・既存 T1〜T6 は緑のまま（同時に記録）。
+  - ソースを走査する番人（㉘）：触れない。書き換える件数の予言：0。浮動小数の順序が変わる箇所：なし（SimCore 0 行）。
+[4] 合流の腕 Z 宣言：--tests-delta +1。他は無し（素の 5 種・計器つき 10 種が m1759 と名乗り行を除いて全行一致）。SimCore の差 0 を git diff --stat で記録し、腕 Z は起こさない（AI の推奨）。
+[5] 合流の腕 Z が〈判定: 恒等〉または SimCore 差 0 なら採る。

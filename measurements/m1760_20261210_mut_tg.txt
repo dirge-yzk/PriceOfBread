@@ -1,0 +1,5 @@
+# (1760) c226tg 突然変異（使い捨ての木 D:/PoB_work/c226tg_work/mut・台本 scripts/instruments/c226tg/mut_tg.py・生のログ D:/PoB_work/c226tg_work/mut_mu1.log・mut_mu8.log）
+# 名指しの --filter＝LaborRecipeHeadsShareTests と DiscoveryCatalogDecadeTests（7 本）。変異なし＝合格 7。
+μ1	Catalog の 1 行（蒸気機関）の年代を 1855	赤 DiscoveryCatalogDecadeTests（失敗 1・合格 6）
+μ8	能力の式だけ労働力の fraction を 1.0（HeadsLastMonth の行は残す）	赤 T3 の能力の比の Assert のみ（失敗 1・合格 6＝T1・T2・T4・T5・T6 は緑のまま＝穴の記録どおり）
+# --list-tests：+1（0 の 70 の 1 本）・0 の 71 は既存 T3 への Assert の追加で本数同じ。
