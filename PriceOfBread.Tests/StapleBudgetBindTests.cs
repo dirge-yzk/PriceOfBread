@@ -152,7 +152,7 @@ public class StapleBudgetBindTests
     {
         var ends = new Board([1, 0, 2, 1.5], [0, 3, -1, 0.4], [0.5, 0.8, 1.2], [0, 0, 0], [0.3, 0.5, 0.7]);
         var (D0, _, _, _, _) = Round(ends, false);
-        for (int j = 0; j < 3; j++) foreach (int i in new[] { 0, 1, 2 }) Assert.True(D0[j][i] == 0, $"端 POP {i} 財 {j}：{D0[j][i]:R}");
+        for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) Assert.True(D0[j][i] == 0, $"端 POP {i} 財 {j}：{D0[j][i]:R}");
         int rows = 0, bind = 0;
         foreach (var z in ZeroBoards(100, 17851))
         {
