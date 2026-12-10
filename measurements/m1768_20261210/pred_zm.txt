@@ -1,0 +1,1 @@
+NGold 32 NGnew 32 Hdiff cells 0
