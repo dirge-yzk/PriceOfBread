@@ -79,3 +79,7 @@
 §0-7 合流の腕 Z に渡す宣言：なし（挙動の線・旗なし＝腕 Z の対象外・SimCore の旗 0 の器を足さない）。試験の数 +4（--tests-delta 4＝G1・G2・G3・G5）。計器の表・列の追加 0。
 §0-8 台本：scripts/instruments/c232fx/read_fx.py <基準の生> <腕の生> <種の起点> [種の数]（合流の読み手の末の行＝M は E:/PoB_work/keep_1779/base_ins と腕・種 1、S11 は D:/PoB_work/keep_1779/a11 と腕・種 11）。
   突然変異の台本 scripts/instruments/c232fx/mut_fx.py。
+
+追記 1（突然変異の結果・木 f31447db4・名指し 44 本＝StapleTwoSidedTests 4・StapleSpreadTests 12・StapleTwoTierTests 22・Dq1612FastPathTests 5・EconomyTests の備蓄 1・measurements/m1780_20261211/mut_results.txt）
+  none 赤 0／μ1 赤 3（G1・G2・G3）／μ2 赤 4（G1・G2・B1・B4）／μ3 赤 5（G1・G2・B1・B5・StapleTwoTierTests の T4b）／μ4 赤 5（G1・G2・B1・B5・T4b）。
+  §0-6 の予言（μ1→G1・G2／μ2→G2・G1／μ3→G2・G1／μ4→G1・G2）と一致（どれも予言の上に赤が足された側）。全ての突然変異が新しい門の少なくとも 2 本で赤。門・閾値・盤面は変えていない。
