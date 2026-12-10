@@ -1,0 +1,40 @@
+cs(1401,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\Instruments.cs(2263,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Politics.cs(636,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+  PriceOfBread.Tests -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T3_高度労働の比が高い盤面ほど早く開く [851 ms]
+  エラー メッセージ:
+   比の高い盤面 1 四半期が低い盤面 1 四半期より早くない
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T3_高度労働の比が高い盤面ほど早く開く() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 183
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [849 ms]
+  エラー メッセージ:
+   積む在庫 5550.016854578643 ≠ 手計算の 3×W÷L 0.0016216166969970978
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 105
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない [527 ms]
+  エラー メッセージ:
+   エンジンが 1 四半期に積んだ在庫 5550.016854578643 が手計算の速さ 0.0016216166969970978 の桁にない
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 162
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+結果ファイル: D:/PoB_work/wt_c226ck/measurements/m1762_20261210/mut\mu3.trx
+
+失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:04.11]     PriceOfBread.Tests.DiscoveryClockStockTests.T3_高度労働の比が高い盤面ほど早く開く [FAIL]
+[xUnit.net 00:00:04.96]     PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [FAIL]
+[xUnit.net 00:00:05.49]     PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない [FAIL]

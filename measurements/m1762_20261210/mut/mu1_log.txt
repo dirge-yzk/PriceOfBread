@@ -1,0 +1,31 @@
+Tests.cs(59,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [732 ms]
+  エラー メッセージ:
+   積む在庫 0.187331913277583 ≠ 手計算の 3×W÷L 0.0016216166969970978
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 105
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない [491 ms]
+  エラー メッセージ:
+   エンジンが 1 四半期に積んだ在庫 0.187331913277583 が手計算の速さ 0.0016216166969970978 の桁にない
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 162
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:/PoB_work/wt_c226ck/measurements/m1762_20261210/mut\mu1.trx
+
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:06.02]     PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [FAIL]
+[xUnit.net 00:00:06.50]     PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない [FAIL]

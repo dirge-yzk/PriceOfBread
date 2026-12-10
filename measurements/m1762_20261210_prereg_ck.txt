@@ -119,3 +119,13 @@ scripts/instruments/c226ck/read_ck.py <基線の生> <腕の生> <種の起点> 
 出力：measurements/m1762_20261210/paper_base.txt（D:/PoB_work/keep_1759/base_ins 1〜10・n1）・paper_a11.txt（E:/PoB_work/keep_1759/a11 11〜20）。
 合流は読み手の末で python -X utf8 -I "$S/c226ck/read_ck.py" "$BASE" "$INS" $SB 10 0.0215 > "$OUT/read_ck.txt" と呼ぶ。
 旗 0 で門が落ちる紙の確かめ：[P] の〈旧〉の行＝基線で d≧5 は 9999（開かない）＝〈d の順に開く〉は旧の時計で破れる。
+
+## 追記 1（突然変異の後・旗の既定を 1 にする前・結果の後の変更でなく記録）
+- 突然変異の実測（使い捨ての木 D:/PoB_work/c226ck_work/mut＝05afc2ef6・台本 scripts/instruments/c226ck/mut_ck.py・出力 measurements/m1762_20261210/mut/table.txt と mu*_log.txt）：
+  | μ1 | T1 赤 | T2 赤 | T3 緑 | T4 緑 |
+  | μ2 | T1 緑 | T2 赤 | T3 緑 | T4 緑 |
+  | μ3 | T1 赤 | T2 赤 | T3 赤 | T4 緑 |
+  | μ4 | T1 赤 | T2 赤 | T3 緑 | T4 赤 |
+  予言との違い：μ3 の T1 が赤（予言は緑）＝T1 は積む在庫を手計算の 3×W÷L と比べるので、比の向きを逆にすると T1 も落ちる。予言より赤が 1 つ多いだけ・緑になった門は無い。
+- 試験の数：新しい試験ファイルは 5 本（T1〜T4＋旗の既定の確かめ〔旗を 1 にするコミットで足す〕）＝合流の腕 Z の宣言を --tests-delta 5 に改める（腕 Z は旗 0 を POB_COEF で置いて回す・試験の本数は木の数）。
+  改めた宣言：--grown-ok clock --tests-delta 5
