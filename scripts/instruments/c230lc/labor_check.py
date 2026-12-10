@@ -41,7 +41,7 @@ def main():
     ci = [h.index(t) for t in TWO]
     qi, ni = h.index('quarter'), h.index('nation')
     mil = None
-    m = re.search(r'labor_s(\d+)\.tsv$', sys.argv[2].replace('\', '/'))
+    m = re.search(r'labor_s(\d+)\.tsv$', sys.argv[2].replace(chr(92), '/'))
     lp = os.path.join(os.path.dirname(sys.argv[2]), 'lwk_s%s.tsv' % m.group(1)) if m else None
     if lp and os.path.exists(lp):
         L = read(lp); lh = [x.decode('utf-8') for x in L[0]]
