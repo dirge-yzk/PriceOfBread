@@ -2042,10 +2042,11 @@ public static partial class Instruments
     /// <summary>
     /// kind＝E 解禁した行／T 全ての行の軌道（8四半期ごと・解禁済みの行も＝knownFlag 1）。〔履歴 Instruments.cs#439〕
     /// </summary>
-    internal static void EngineerRow(string kind, World w, int row, double a, double techTerm, bool known, double needTerm, (double Replaced, double Cost) ratio)
+    internal static void EngineerRow(string kind, World w, int row, double a, double techTerm, bool known, double needTerm, (double Replaced, double Cost) ratio, double aWorld, double labor)
         => S(w).EngRows.Add(string.Join('\t', kind, w.Year.ToString(System.Globalization.CultureInfo.InvariantCulture), NameOf(w), Catalog.Discoveries[row].Name,
             Catalog.Discoveries[row].Decade.ToString(System.Globalization.CultureInfo.InvariantCulture), F(a), F(techTerm), known ? "1" : "0",
-            F(needTerm), ratio is (0, 0) ? "nan" : F(ratio.Replaced), ratio is (0, 0) ? "nan" : F(ratio.Cost)));   // F〔履歴 Instruments.cs#440〕
+            F(needTerm), ratio is (0, 0) ? "nan" : F(ratio.Replaced), ratio is (0, 0) ? "nan" : F(ratio.Cost),
+            F(aWorld), aWorld > 0 && a >= 0 ? F(a / aWorld) : "nan", F(labor)));   // F〔履歴 Instruments.cs#440〕・(1776) 右端の 3 列＝世界の和 Σa・自国の割合 s＝a÷Σa・自国の全ての労働の使用（旧の x＝a÷L を同じ盤面で数え直す）
 
     /// <summary>
     /// census は T の行（8四半期ごと）と E の行（解禁した四半期）から A0 を決める（事前登録 [6]）。〔履歴 Instruments.cs#441〕
@@ -2057,7 +2058,7 @@ public static partial class Instruments
             var st = S(n.World);
             if (st.EngRows.Count == 0) continue;
             sk.Eng ??= Open("engineer", seed);
-            if (!sk.EngHeader) { sk.Eng.WriteLine("kind\tquarter\tyear\tnation\trow\tdecade\tengineerPerMonth\ttechTerm\tknownFlag\tneedTerm\treplaced\tcost"); sk.EngHeader = true; }
+            if (!sk.EngHeader) { sk.Eng.WriteLine("kind\tquarter\tyear\tnation\trow\tdecade\tengineerPerMonth\ttechTerm\tknownFlag\tneedTerm\treplaced\tcost\tworldEngineerPerMonth\tworldShare\townLaborPerMonth"); sk.EngHeader = true; }
             foreach (var row in st.EngRows)
             {
                 int tab = row.IndexOf('\t');

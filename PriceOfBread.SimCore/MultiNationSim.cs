@@ -500,11 +500,12 @@ public sealed class MultiNationSim
             bool clockOn = _coef.DiscoveryEngineerHalfPerMonth > 0 && _coef.DiscoveryClockWorldPerMonth > 0 && _coef.DiscoveryClockRampWidth > 0;
             bool stockOn = Discovery.StockClockOn(_coef);   // (1762) 旗 1＝知識の在庫の時計（同じ巡回で全ての労働の使用も数え、比を四半期の月数ぶん積む）
             double? know = null;
+            double[]? engWorld = stockOn ? new double[Catalog.Goods.Length] : null;   // (1776) 財ごとの技師の世界の和（同じ巡回で積む・発見の自国の項 s＝自国の a÷世界の和の分母）
             if (clockOn || stockOn || Instruments.On)
             {
                 long ct0 = Instruments.On ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                 long scanned; double lab = double.NaN;
-                worldAdv = stockOn ? Discovery.WorldAdvAndLabor(Nations.Select(s => s.World), out scanned, out lab) : Discovery.WorldAdvLabor(Nations.Select(s => s.World), out scanned);
+                worldAdv = stockOn ? Discovery.WorldAdvAndLabor(Nations.Select(s => s.World), out scanned, out lab, engWorld) : Discovery.WorldAdvLabor(Nations.Select(s => s.World), out scanned);
                 if (clockOn || stockOn) Cost[CostLedger.DiscoveryWorldScans] += scanned;   // 計算量の台帳（診断）：世界の合計の巡回で訪れた生産者
                 if (stockOn)
                 {
@@ -518,7 +519,7 @@ public sealed class MultiNationSim
                 }
             }
             double[] scoreNow = NationalScore.ShareScores(Nations.ConvertAll(s => s.World));
-            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow[i], know), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
+            ForEachDiscoveryStep(i => Discovery.Step(Nations[i].World, new Discovery.WorldView(contacts[i], null, market, worldAdv, scoreNow[i], know, engWorld), _coef));   // (1647) 国ごとに並列（印の付いた国は後に番号順）・scoreNow〔履歴 MultiNationSim.cs#58〕
             ShareWorldDiscovered();
         }
         foreach (var sim in Nations) { sim.World.DiscoveryImportQ = null; sim.World.DiscoveryLossQ = null; }   // DiscoveryImportQ〔履歴 MultiNationSim.cs#59〕

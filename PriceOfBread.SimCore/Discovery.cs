@@ -38,10 +38,15 @@ public static class Discovery
         => ParentEngineersByRow(w, view, c, out _, out _);
 
     internal static double[] ParentEngineersByRow(World w, WorldView? view, Coefficients c, out Terms[] terms, out (double Replaced, double Cost)[] ratio)
+        => ParentEngineersByRow(w, view, c, out terms, out ratio, out _, out _);
+
+    /// <summary>(1776) 親の産業の技師 a（国×行）と、同じ親の財の集合で数えた世界の和 <paramref name="aWorld"/>・自国の全ての労働の使用 <paramref name="labor"/>（計器の列）。</summary>
+    internal static double[] ParentEngineersByRow(World w, WorldView? view, Coefficients c, out Terms[] terms, out (double Replaced, double Cost)[] ratio, out double[] aWorld, out double labor)
     {
         var a = new double[Catalog.Discoveries.Length];
+        aWorld = new double[Catalog.Discoveries.Length];
         ratio = new (double Replaced, double Cost)[Catalog.Discoveries.Length];
-        terms = Score(w, view, c, includeKnown: true, null, ratio, a, out _, out _);
+        terms = Score(w, view, c, includeKnown: true, null, ratio, a, aWorld, out _, out _, out labor);
         return a;
     }
 
@@ -113,8 +118,9 @@ public static class Discovery
         return u;
     }
 
-    /// <summary>(1762) 世界の高度労働の使用 W（<see cref="WorldAdvLabor"/> と同じ足し順）と、同じ巡回で全ての労働の使用 <paramref name="labor"/>。</summary>
-    internal static double WorldAdvAndLabor(IEnumerable<World> worlds, out long visited, out double labor)
+    /// <summary>(1762) 世界の高度労働の使用 W（<see cref="WorldAdvLabor"/> と同じ足し順）と、同じ巡回で全ての労働の使用 <paramref name="labor"/>。
+    /// (1776) <paramref name="engWorld"/> が非 null なら、同じ巡回で財ごとの技師（<see cref="EngineerUse"/>）の世界の和を積む（Nations の順・州の順・作り手の順＝決定的・訪れる作り手は増やさない）。</summary>
+    internal static double WorldAdvAndLabor(IEnumerable<World> worlds, out long visited, out double labor, double[]? engWorld = null)
     {
         double total = 0, lab = 0; long n = 0;
         foreach (var w in worlds)
@@ -126,6 +132,7 @@ public static class Discovery
                     if (p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length || !(Gate(r, p) > 0)) continue;
                     lab += LaborUse(p);
                     double u = EngineerUse(p);
+                    if (engWorld is not null) engWorld[p.GoodId] += u;
                     if (u > 0) total += u;
                 }
             }
@@ -281,7 +288,7 @@ public static class Discovery
         }
     }
 
-    public sealed record WorldView(double[]? Contact, double[]? Loss = null, WorldMarket? Market = null, double? WorldAdvLabor = null, double? ScoreNow = null, double? KnowledgeMonths = null);
+    public sealed record WorldView(double[]? Contact, double[]? Loss = null, WorldMarket? Market = null, double? WorldAdvLabor = null, double? ScoreNow = null, double? KnowledgeMonths = null, double[]? EngWorld = null);
 
     public sealed class WorldMarket
     {
@@ -432,8 +439,13 @@ public static class Discovery
 
     private static Terms[] Score(World w, WorldView? view, Coefficients c, bool includeKnown, double[]? realPrice, (double Replaced, double Cost)[]? ratioOut,
                                  double[]? engineerOut, out PriceBook? bookOut, out double[]? demOut)
+        => Score(w, view, c, includeKnown, realPrice, ratioOut, engineerOut, null, out bookOut, out demOut, out _);
+
+    /// <summary>(1776) <paramref name="worldOut"/>＝行ごとの世界の和（自国と同じ親の財の集合・計器の列）・<paramref name="laborOut"/>＝自国の全ての労働の使用（計器の列・<paramref name="engineerOut"/> が非 null の時だけ数える）。</summary>
+    private static Terms[] Score(World w, WorldView? view, Coefficients c, bool includeKnown, double[]? realPrice, (double Replaced, double Cost)[]? ratioOut,
+                                 double[]? engineerOut, double[]? worldOut, out PriceBook? bookOut, out double[]? demOut, out double laborOut)
     {
-        bookOut = null; demOut = null;
+        bookOut = null; demOut = null; laborOut = double.NaN;
         double[]? contact = view?.Contact;
         double[]? loss = view?.Loss;
         var market = view?.Market;
@@ -450,6 +462,7 @@ public static class Discovery
         double labN = 0;
         double[]? eng = engOn || engineerOut is not null ? new double[ng] : null;
         if (engineerOut is not null) System.Array.Fill(engineerOut, double.NaN);
+        if (worldOut is not null) System.Array.Fill(worldOut, double.NaN);
         var recipes = new List<Producer>?[ng];
         int nAct = Aggregate(w, ng, prod, imp, dem, pxd);
         double maxInd = 0;
@@ -463,13 +476,15 @@ public static class Discovery
                 if (p.GoodId < 0 || p.GoodId >= ng || !(Gate(r, p) > 0)) continue;
                 canMake[p.GoodId] = true;
                 if (eng is not null) eng[p.GoodId] += EngineerUse(p);
-                if (stockOn) labN += LaborUse(p);   // (1762) 旧の eng と同じ巡回（州の State を見ない）＝自国の比 x＝a÷L_n の分子と分母は同じ巡回で数える
+                if (stockOn || engineerOut is not null) labN += LaborUse(p);   // (1762) 旧の eng と同じ巡回（州の State を見ない）＝自国の比 x＝a÷L_n の分子と分母は同じ巡回で数える
                 var lr = recipes[p.GoodId] ??= new List<Producer>(2);
                 bool seen = false; foreach (var q in lr) if (q.RecipeName == p.RecipeName) { seen = true; break; }
                 if (!seen) lr.Add(p);
             }
         }
+        if (engineerOut is not null) laborOut = labN;
         if (nAct == 0) return res;
+        double[]? engW = view?.EngWorld ?? eng;   // (1776) 世界の財ごとの技師の和（見え方に無い盤面＝国 1 つ・試験の見え方は自国を世界とみなす）
         double wClock = double.NaN;
         if (poolOn)
         {
@@ -552,6 +567,7 @@ public static class Discovery
             double push = wSum > 0 ? wDom / wSum : 1.0;
             double aRow = eng is not null ? ParentEngineers(row, rp!, eng) : double.NaN;
             if (engineerOut is not null && row < engineerOut.Length) engineerOut[row] = aRow;
+            if (worldOut is not null && row < worldOut.Length) worldOut[row] = engW is not null ? ParentEngineers(row, rp!, engW) : double.NaN;
             double tech = stockOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStageStock(row, kClock, c) * OwnCapacityShare(row, aRow, labN, c)
                         : poolOn && d.Decade > Catalog.DiscoveryBaseDecade ? TermMax * ClockStage(row, wClock, c) * OwnCapacity(row, aRow, c)
                                                                             : TermMax * (engOn ? EngineerFactor(row, aRow, c) : ratio) * push;
@@ -826,13 +842,14 @@ public static class Discovery
         bool insOn = Instruments.On;
         var ro = insOn ? new (double Replaced, double Cost)[Catalog.Discoveries.Length] : null;
         var eo = insOn ? new double[Catalog.Discoveries.Length] : null;
-        var terms = Score(w, view, c, includeKnown: false, null, ro, eo, out var book, out var dem);
+        var ew = insOn ? new double[Catalog.Discoveries.Length] : null;
+        var terms = Score(w, view, c, includeKnown: false, null, ro, eo, ew, out var book, out var dem, out double labIns);
         if (insOn) Instruments.IdnObserve(w, view, c, terms);
         if (eo is not null && Calendar.QuarterIndexOfTick(w.Tick) % 8 == 0)
         {
-            var all = ParentEngineersByRow(w, view, c, out var allTerms, out var allRatio);
+            var all = ParentEngineersByRow(w, view, c, out var allTerms, out var allRatio, out var allWorld, out double allLab);
             for (int row = 0; row < all.Length && row < known.Length; row++)
-                if (!double.IsNaN(all[row])) Instruments.EngineerRow("T", w, row, all[row], known[row] ? double.NaN : terms[row].Tech, known[row], allTerms[row].Need, allRatio[row]);
+                if (!double.IsNaN(all[row])) Instruments.EngineerRow("T", w, row, all[row], known[row] ? double.NaN : terms[row].Tech, known[row], allTerms[row].Need, allRatio[row], allWorld[row], allLab);
         }
         if (ro is not null)
         {
@@ -844,7 +861,7 @@ public static class Discovery
             if (known[row] || !(terms[row].Score >= GateScore)) continue;
             known[row] = true;
             if (ro is not null) Instruments.DiscoveryEvent(w, row, terms[row], ro[row]);
-            if (eo is not null && !double.IsNaN(eo[row])) Instruments.EngineerRow("E", w, row, eo[row], terms[row].Tech, false, terms[row].Need, ro![row]);
+            if (eo is not null && !double.IsNaN(eo[row])) Instruments.EngineerRow("E", w, row, eo[row], terms[row].Tech, false, terms[row].Need, ro![row], ew![row], labIns);
             if (eo is not null && !double.IsNaN(eo[row])) Instruments.ClockOpened(w, row, eo[row], view?.WorldAdvLabor ?? double.NaN);
             w.LogAdd(EventForm.Discovered, w.Year, [EventRef.ActorOf(w)], Catalog.Discoveries[row].Name);
         }
