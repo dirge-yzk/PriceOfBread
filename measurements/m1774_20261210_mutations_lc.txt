@@ -1,0 +1,6 @@
+m1774 突然変異の記録 (1774) c230lc 署名: Claude Sonnet 5.5（名指しの --filter InstrumentsLaborCapTests・使い捨てはせず同じ木で当てて戻した）
+μ1 plain と farm を取り違える → T5 赤（合格 6・失敗 1）
+μ2 割る需要を farm の需要にする → T5 赤（合格 6・失敗 1）
+μ3 (1−民兵) を外す → T6 と T5 赤（合格 5・失敗 2）
+μ4 LwFold の州の和を 1 州目だけにする → T5 赤（合格 6・失敗 1）
+旗の無い元の形は 7 本緑。台本 scripts/instruments/c230lc/mut を使わず D:/PoB_work/c230lc_work/mut.py（置き換えの 1 行）で当てた。
