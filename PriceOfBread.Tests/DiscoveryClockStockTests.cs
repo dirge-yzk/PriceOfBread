@@ -204,6 +204,14 @@ public class DiscoveryClockStockTests
         }
     }
 
+    /// <summary>旗の既定は 1（波226）。旧の道の係数は旗 0 のために残る。</summary>
+    [Fact]
+    public void 旗の既定は1()
+    {
+        Assert.Equal(1.0, new Coefficients().DiscoveryClockStock);
+        Assert.True(Discovery.StockClockOn(new Coefficients()), "既定の係数で在庫の時計が点かない");
+    }
+
     private static double Money(World w)
     {
         double m = w.Treasury.Value;
