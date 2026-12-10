@@ -24,20 +24,21 @@ internal static class DiscoveryPremise
     internal const double FullOwnShareAm = 1e-9;
 
     /// <summary>(1762) 自国の項の半分点を旧と新の両方で極小にする（<see cref="FullOwnShareAm"/>）。</summary>
-    internal static void FullOwn(Coefficients c) { c.DiscoveryOwnHalfPerMonth = FullOwnShareAm; c.DiscoveryOwnHalfShare = FullOwnShareAm; }
+    /// (1783) 新の道（在庫の時計）の半分点は見え方の国の数から導く（1÷国の数）＝係数で極小にできない。国の数を持たない見え方（試験の見え方）は h＝0＝C＝1（A＞0）。
+    internal static void FullOwn(Coefficients c) { c.DiscoveryOwnHalfPerMonth = FullOwnShareAm; }
 
     /// <summary>時計 S＝0（W＝0・在庫 0）の見え方＝技術力 0。</summary>
     internal static Discovery.WorldView ClosedClock(Discovery.WorldView? v = null)
         => v is null ? new Discovery.WorldView(null, WorldAdvLabor: 0, KnowledgeMonths: 0) : v with { WorldAdvLabor = 0, KnowledgeMonths = 0 };
 
     /// <summary>その国のその行の自国の項 C を <paramref name="cTarget"/>∈(0,1) にする＝半分点を親の産業の技師 A から逆算して国の係数へ書く（A＝今の盤面の値・時計は開けて測る）。
-    /// 旧の Am（A の単位）と (1776) の h（世界の割合 s＝A÷Σa の単位・見え方に世界の和が無ければ s＝1）の両方を書く。A か世界の和が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
+    /// (1783) <paramref name="cTarget"/> が効くのは旧の道（Am＝A の単位の <see cref="Coefficients.DiscoveryOwnHalfPerMonth"/>）だけ。新の道（在庫の時計）の h は見え方の国の数から導く＝ここでは書かない（国の数の無い見え方では h＝0＝C＝1）。A か世界の和が正でない国は作れない（false）。書くのは国の <see cref="World.Coef"/>（国ごとの別インスタンス）だけ。</summary>
     internal static bool OwnShare(World w, int row, double cTarget, Discovery.WorldView? v = null)
     {
         var a = Discovery.ParentEngineersByRow(w, OpenClock(v), w.Coef, out _, out _, out var aw, out _);
         if (!(a[row] > 0) || !(aw[row] > 0)) return false;
         w.Coef.DiscoveryOwnHalfPerMonth = a[row] * (1.0 - cTarget) / cTarget;
-        w.Coef.DiscoveryOwnHalfShare = a[row] / aw[row] * (1.0 - cTarget) / cTarget;
+        // (1783) 新の道の半分点は見え方の国の数（1÷国の数・国の数が無い見え方は 0＝C＝1）＝ここでは書けない。呼び手は技術の項を Evaluate から読み直す。
         return true;
     }
 }

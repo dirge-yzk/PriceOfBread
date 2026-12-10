@@ -1,0 +1,15 @@
+μ	G1	G2	G3	G4	G4配線	T1	T2	T4	T5	予言の門	判定
+mu1	赤	緑	緑	赤	緑	緑	緑	緑	赤	G1	予言どおり赤
+mu2	赤	緑	緑	赤	緑	緑	緑	緑	緑	G4	予言どおり赤
+mu3	緑	赤	赤	赤	緑	緑	赤	緑	赤	G2	予言どおり赤
+mu4	赤	緑	赤	赤	緑	赤	赤	緑	赤	T1	予言どおり赤
+mu5	赤	緑	緑	赤	緑	赤	赤	緑	赤	G1	予言どおり赤
+mu6	緑	緑	緑	緑	赤	赤	赤	緑	赤	G4配線	予言どおり赤
+
+# 生の要約（log から・trx と log は .gitignore の外へ出さない＝D:/PoB_work/wt_c233dh/measurements/m1783_20261211_mut/ に残す）
+# mu1: 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く [2 s] / 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分 [1 ms] / 失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [619 ms] / 失敗!   -失敗:     3、合格:     6、スキップ:     0、合計:     9、期間: 6 s - PriceOfBread.Tests.dll (net10.0) / mu1 rc=1
+# mu2: 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く [2 s] / 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分 [1 ms] / 失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 6 s - PriceOfBread.Tests.dll (net10.0) / mu2 rc=1
+# mu3: 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.自国の項の端は_世界の和0で0_年代1780の行で1_非有限を出さない [120 ms] / 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く [2 s] / 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.自国の項は規模で動かず_一国だけ増えるとその国が上がり他が下がる [< 1 ms] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.一国の親の産業を増やすとその国の項が上がり他の国の項が下がる [1 s] / 失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [835 ms] / 失敗!   -失敗:     5、合格:     4、スキップ:     0、合計:     9、期間: 6 s - PriceOfBread.Tests.dll (net10.0) / mu3 rc=1
+# mu4: 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く [2 s] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.自国の項の端は_世界の和0で0_年代1780の行で1_非有限を出さない [2 s] / 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分 [1 ms] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.一国の親の産業を増やすとその国の項が上がり他の国の項が下がる [1 s] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.親の産業を全ての国で一律に増やしても自国の項は変わらない [959 ms] / 失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [659 ms] / 失敗!   -失敗:     6、合格:     3、スキップ:     0、合計:     9、期間: 5 s - PriceOfBread.Tests.dll (net10.0) / mu4 rc=1
+# mu5: 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数が変わると半分点が変わり同じ割合の国の項が動く [2 s] / 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.国の数と同じ数の国が同じ技師を持つと自国の項は半分 [1 ms] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.一国の親の産業を増やすとその国の項が上がり他の国の項が下がる [1 s] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.親の産業を全ての国で一律に増やしても自国の項は変わらない [919 ms] / 失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [723 ms] / 失敗!   -失敗:     5、合格:     4、スキップ:     0、合計:     9、期間: 6 s - PriceOfBread.Tests.dll (net10.0) / mu5 rc=1
+# mu6: 失敗 PriceOfBread.Tests.DiscoveryNationHalfTests.多国の判定は全ての国へ国の数を渡す [3 ms] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.一国の親の産業を増やすとその国の項が上がり他の国の項が下がる [1 s] / 失敗 PriceOfBread.Tests.DiscoveryWorldShareTests.親の産業を全ての国で一律に増やしても自国の項は変わらない [860 ms] / 失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [671 ms] / 失敗!   -失敗:     4、合格:     5、スキップ:     0、合計:     9、期間: 5 s - PriceOfBread.Tests.dll (net10.0) / mu6 rc=1

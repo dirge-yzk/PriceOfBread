@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1776) 発見の自国の項＝s÷(s＋h)（s＝自国の親の産業の技師 a÷同じ親の財の集合で数えた世界の和・h＝<see cref="Coefficients.DiscoveryOwnHalfShare"/>）の機構の番人
+/// <summary>(1776) 発見の自国の項＝s÷(s＋h)（s＝自国の親の産業の技師 a÷同じ親の財の集合で数えた世界の和・h＝1÷その月の国の数〔(1783) 係数 DiscoveryOwnHalfShare 0.005 から置き換えた〕）の機構の番人
 /// （事前登録 measurements/m1776_20261210_prereg_ow.txt の門 T1〜T4・T5 は DiscoveryClockTests の〈技術力は70かけるSかけるCで…〉）。
 /// 盤面は試験の中で置く（多国の盤面を 1 四半期回し、時計は開けて S＝1）。期待は試験の側で生産者をたどって組む（本体の eng[] を使わない）。</summary>
 public class DiscoveryWorldShareTests
@@ -138,19 +138,19 @@ public class DiscoveryWorldShareTests
     [Fact]
     public void 自国の項の端は_世界の和0で0_年代1780の行で1_非有限を出さない()
     {
-        var c = new Coefficients();
         int gas = Row("ガス灯"), steam = Discovery.SteamRow;
         Assert.True(Catalog.Discoveries[steam].Decade <= Catalog.DiscoveryBaseDecade && Catalog.Discoveries[gas].Decade > Catalog.DiscoveryBaseDecade, "前提が崩れた（行の年代）");
-        Assert.Equal(1.0, Discovery.OwnWorldShare(steam, 0, 0, c));
-        Assert.Equal(0.0, Discovery.OwnWorldShare(gas, 5, 0, c));
-        Assert.Equal(0.0, Discovery.OwnWorldShare(gas, 0, 5, c));
-        double h = c.DiscoveryOwnHalfShare;
+        double h = 1.0 / 61;   // (1783) 半分点＝1÷国の数（開幕の 61 国）
+        Assert.Equal(1.0, Discovery.OwnWorldShare(steam, 0, 0, h));
+        Assert.Equal(0.0, Discovery.OwnWorldShare(gas, 5, 0, h));
+        Assert.Equal(0.0, Discovery.OwnWorldShare(gas, 0, 5, h));
         Assert.True(h > 0, "前提が崩れた（半分点が正でない）");
-        Assert.Equal(0.5 / (0.5 + h), Discovery.OwnWorldShare(gas, 5, 10, c), 15);   // s＝1/2
-        Assert.Equal(0.5, Discovery.OwnWorldShare(gas, h, 1.0, c), 15);               // s＝h で半分
+        Assert.Equal(0.5 / (0.5 + h), Discovery.OwnWorldShare(gas, 5, 10, h), 15);   // s＝1/2
+        Assert.Equal(0.5, Discovery.OwnWorldShare(gas, h, 1.0, h), 15);               // s＝h で半分
+        Assert.Equal(1.0, Discovery.OwnWorldShare(gas, 5, 10, 0.0));                  // (1783) 国の数が無い見え方（h＝0）は縛らない
         foreach (var (a, wa) in new[] { (double.NaN, 1.0), (1.0, double.NaN), (double.PositiveInfinity, 1.0), (1.0, double.PositiveInfinity), (double.PositiveInfinity, double.PositiveInfinity), (-1.0, 1.0), (1.0, -1.0) })
         {
-            double v = Discovery.OwnWorldShare(gas, a, wa, c);
+            double v = Discovery.OwnWorldShare(gas, a, wa, h);
             Assert.True(double.IsFinite(v) && v >= 0 && v <= 1, $"a={a}・Σa={wa} で {v}");
         }
         var sim = Board();

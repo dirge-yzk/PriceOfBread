@@ -211,7 +211,7 @@ public class DiscoveryClockTests
                 double a = HandA(w, ParentGoods(row, rp));   // 電動機の親は今の規則（行の財か置き換える先の財＋電力の投入・旗 DiscoveryClockMotorParent は c132kx で消した）
                 double sHand = SHandStock(c, k, dd);
                 double aw = SumOver(ew, ParentGoods(row, rp));
-                double cHand = CHandWorld(a, aw, w.Coef.DiscoveryOwnHalfShare);
+                double cHand = CHandWorld(a, aw, 1.0 / sim.Nations.Count);   // (1783) 半分点＝1÷国の数（試験の側で国を数える）
                 double want = Discovery.TermMax * sHand * cHand;
                 Assert.True(System.Math.Abs(terms[row].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{n.World.SelfPower?.BaseName} {d.Name}：技術力 {terms[row].Tech} ≠ 70×S×C＝{want}（A={a}・Σa={aw}・在庫={k}・S={sHand}）");
                 compared++; if (a <= 0) { Assert.Equal(0.0, terms[row].Tech); zeroed++; }
@@ -441,7 +441,7 @@ public class DiscoveryClockTests
                 var terms = Discovery.Evaluate(w, w.LastDiscoveryView! with { KnowledgeMonths = k, EngWorld = ew }, w.Coef, includeKnown: true);
                 double aSteam = HandA(w, ParentGoods(motor, rp, extraParent: Catalog.SteamEngineId)), aOld = HandA(w, ParentGoods(motor, rp));
                 double a = aOld;
-                double want = Discovery.TermMax * sHand * CHandWorld(a, SumOver(ew, ParentGoods(motor, rp)), w.Coef.DiscoveryOwnHalfShare);
+                double want = Discovery.TermMax * sHand * CHandWorld(a, SumOver(ew, ParentGoods(motor, rp)), 1.0 / sim.Nations.Count);   // (1783) 半分点＝1÷国の数
                 Assert.True(System.Math.Abs(terms[motor].Tech - want) <= 1e-9 * System.Math.Max(1.0, want), $"{n.World.SelfPower?.BaseName} 電動機（旗 {flag}）：技術力 {terms[motor].Tech} ≠ {want}（A蒸気={aSteam}・A旧={aOld}）");
                 compared++; if (want > 0) positive++;
                 if (aSteam != aOld) differ++;   // 蒸気機関の財を足すと A が変わる国（検査が空回りしていない印）
