@@ -2564,6 +2564,10 @@ public static class EconomyStep
     internal static bool IsHumanLaborSupply(Producer s)
         => (s.GoodId == Catalog.LaborId || s.GoodId == Catalog.FarmLaborId) && s.RecipeName.Length == 0 && s.Inputs.Count == 0;
 
+    /// <summary>(1766) c227mw 頭数の配り（LaborHeadsShare）が同じ POP の頭数を分ける作り手＝労働力（人力と畜力・水車・蒸気機関・電動）で倒産していない。
+    /// 読み手＝LaborHeadsShare と Territory.JobRoom（旗 LaborRecipeHeadsShare 1 の産出の母集合）。</summary>
+    internal static bool IsHeadsShareLabor(Producer p) => p.GoodId == Catalog.LaborId && !p.Bankrupt;
+
     /// <summary>メッツラー在庫循環の産出目標への乗数＝望ましい在庫との不足/過剰を自己有界な正規化ギャップで測り、不足で1より上・過剰で下。
     /// InventoryAdjustGain が0以下なら1（項が消える）。①供給の産出目標と生産の診断（ProductionDiag.ExplainUtilization）が同じ1本を読む。</summary>
     internal static double InventoryAdjust(Region region, int goodId, Coefficients coef)
@@ -2598,7 +2602,7 @@ public static class EconomyStep
         for (int j = 0; j < region.Producers.Count; j++)
         {
             var p = region.Producers[j];
-            if (p.GoodId != Catalog.LaborId || p.LaborPopIndex != lp || p.Bankrupt) continue;
+            if (!IsHeadsShareLabor(p) || p.LaborPopIndex != lp) continue;
             if (j < dormant.Length && dormant[j] == 1) continue;
             if (j < gateOf.Length && !(gateOf[j] > 0)) continue;
             double pf = ProfitFactor(p, price, MineralSelfCost(p, region, coef, world) + InputCostPerUnit(p, region, region, coef), coef);

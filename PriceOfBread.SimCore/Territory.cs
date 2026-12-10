@@ -175,13 +175,25 @@ public static class Territory
     }
 
     /// <summary>(1436) 職の空き（千人）＝一般の労働の市場の前の清算の足りない量（LastShortage・労働の単位）を頭数へ換えた物。
-    /// ＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数・(1443)）。</summary>
+    /// ＝人力の売り手の頭数×不足÷(人力の産出＋不足)（上限は頭数・(1443)）。(1766) 旗 LaborRecipeHeadsShare 1 では頭数は POP ごとに 1 回・産出は全ての労働力の作り手。</summary>
     internal static double JobRoom(Region r, Coefficients c)
     {
         if (Catalog.LaborId >= r.Markets.Length) return 0.0;
         double shortage = r.Markets[Catalog.LaborId].LastShortage;
         if (!(shortage > 0)) return 0.0;
         double heads = 0, output = 0;
+        if (c.LaborRecipeHeadsShare > 0)
+        {   // (1766) c227mw 頭数の配りの下：頭数は POP ごとに 1 回・産出はその POP の全ての労働力の作り手（人力と並存レシピ）＝不足の単位を同じ人が作る単位で人へ換える
+            int np = r.Pops.Count;
+            System.Span<bool> seen = np <= 256 ? stackalloc bool[np] : new bool[np];
+            foreach (var s in r.Producers)
+            {
+                if (!EconomyStep.IsHeadsShareLabor(s) || (uint)s.LaborPopIndex >= (uint)np) continue;
+                if (!seen[s.LaborPopIndex]) { seen[s.LaborPopIndex] = true; heads += r.Pops[s.LaborPopIndex].Size; }
+                output += s.Output;
+            }
+            return heads * shortage / (output + shortage);
+        }
         foreach (var s in r.Producers)
         {
             if (s.GoodId != Catalog.LaborId || s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count) continue;
