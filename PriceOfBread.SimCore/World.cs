@@ -1951,9 +1951,9 @@ public sealed class World
     /// BuiltScale（国家が建てた容量）÷ Scale（今月の操業規模）。</summary>
     public static double StateProfitShare(Producer p)
     {
-        double f = p.BuiltScale > 1e-9 ? Math.Min(1.0, p.BuiltScale / Math.Max(p.Scale, 1e-9)) : 0.0;
-        if (p.LandShares is { Length: 5 } ls) f += (1.0 - f) * ls[4];   // LandShareCrownSlot〔履歴 World.cs#284〕
-        return f;
+        // (1787) c234sk 席の台帳の読み口 FactoryEquipment.Holdings へ移した（式・足す順・王の枠の足し方は同じ・
+        // 国の取り分 StateShare がこの関数の値）。World.cs の行数は変えない（Transfer の呼んだ行を鍵にする計器の表の鍵を動かさない）。
+        return FactoryEquipment.Holdings(p).StateShare;
     }
 
     /// <summary>工場ごとの補助金 ON/OFF（互換の動詞＝AI用。満額1.0/0）。</summary>
