@@ -101,17 +101,30 @@ public class ReceiveCapRoomTests
         return (w, a, b, heads * shortage / (output + shortage));   // (1443) の換算（試験の側の式）
     }
 
+    /// <summary>(1766) c227mw 職の空きの新しい規則（㉜ の改め・旧＝人力の売り手だけの頭数と産出）：頭数は POP ごとに 1 回・産出は同じ州の全ての労働力の作り手（倒産を除く）。
+    /// setOutput を渡せば全ての労働力の作り手の産出をその値に置く。人力の売り手の数 N と人力でない作り手の数 NOther も返す（盤面が新しい規則を通る対照）。</summary>
+    private static (double Heads, double Output, int N, int NOther) LaborBoard(Region a, double? setOutput)
+    {
+        double heads = 0, output = 0; int n = 0, nOther = 0;
+        var seen = new HashSet<int>();
+        foreach (var s in a.Producers)
+        {
+            if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
+            if (setOutput is double o) s.Output = o;
+            if (seen.Add(s.LaborPopIndex)) heads += a.Pops[s.LaborPopIndex].Size;
+            output += s.Output;
+            if (s.Inputs.Count == 0 && s.RecipeName.Length == 0) n++; else nOther++;
+        }
+        return (heads, output, n, nOther);
+    }
+
     /// <summary>(1443) JobBoard の広げた形：人力の売り手 1 つあたりの産出 perOutput と行き先 A・B の人口 pop を置く。頭数と人力の産出の和を返す（期待の式は試験の側で組む）。</summary>
     private static (World W, Region A, Region B, double Heads, double Output) JobBoard2(double shortage, double perOutput, double pop)
     {
         var (w, _, a, b) = Board(pop, pop, -0.5, -0.5);
-        double heads = 0, output = 0; int n = 0;
-        foreach (var s in a.Producers)
-        {
-            if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.Inputs.Count != 0 || s.RecipeName.Length != 0 || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
-            s.Output = perOutput; heads += a.Pops[s.LaborPopIndex].Size; output += perOutput; n++;
-        }
+        var (heads, output, n, nOther) = LaborBoard(a, perOutput);
         Assert.True(n >= 1 && heads > 0, $"前提が崩れた：A に人力の労働の売り手が無い（{n}）");
+        Assert.True(nOther >= 1, $"対照が崩れた：A に人力でない労働力の作り手が無い（{nOther}）＝盤面が新しい規則の産出の和を通らない");
         Assert.True(Territory.LandFactor(a, Rural(a), w.Coef) < 1.0, "前提が崩れた：A の土地の項が 1");
         a.Markets[Catalog.LaborId].LastShortage = shortage;
         return (w, a, b, heads, output);
@@ -168,12 +181,7 @@ public class ReceiveCapRoomTests
     private static (MultiNationSim Sim, Region A, Region B, double JobA) CrossJobBoard()
     {
         var (sim, a, b) = CrossBoard(10.0, 10.0, jobOnlyA: true);
-        double heads = 0, output = 0; int n = 0;
-        foreach (var s in a.Producers)
-        {
-            if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.Inputs.Count != 0 || s.RecipeName.Length != 0 || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
-            heads += a.Pops[s.LaborPopIndex].Size; output += s.Output; n++;
-        }
+        var (heads, output, n, _) = LaborBoard(a, null);   // (1766) c227mw 新しい規則で数える
         Assert.True(n >= 1 && heads > 0, $"前提が崩れた：A に人力の労働の売り手が無い（{n}）");
         Assert.True(a.ArableLand < a.SumRuralPopulation(), "前提が崩れた：A に農村の空きがある");
         Assert.True(Territory.LandFactor(a, a.SumRuralPopulation(), sim.Coef) < 0.95, "前提が崩れた：A の土地の項が 1 に近い");
@@ -208,8 +216,7 @@ public class ReceiveCapRoomTests
             if (jobOnlyA && ReferenceEquals(r, A))
             {
                 r.ArableLand = Rural(r) * 0.5;
-                foreach (var s in r.Producers)
-                    if (s.GoodId == Catalog.LaborId && !s.Bankrupt && s.Inputs.Count == 0 && s.RecipeName.Length == 0 && s.LaborPopIndex >= 0 && s.LaborPopIndex < r.Pops.Count) s.Output = 1.0;
+                LaborBoard(r, 1.0);   // (1766) c227mw 全ての労働力の作り手の産出を 1 に置く（旧＝人力の売り手だけ）
                 r.Markets[Catalog.LaborId].LastShortage = 5.0;
             }
         }
@@ -261,12 +268,7 @@ public class ReceiveCapRoomTests
         var us = sim.Nations.First(n => n.World.SelfPower?.BaseName == "アメリカ").World;
         us.Coef.ImmigrationReceiveCapPerQuarter = sim.Coef.ImmigrationReceiveCapPerQuarter;
         us.Coef.MigrationDistanceScale = 0;
-        double heads = 0, output = 0; int n = 0;
-        foreach (var s in a.Producers)
-        {
-            if (s.GoodId != Catalog.LaborId || s.Bankrupt || s.Inputs.Count != 0 || s.RecipeName.Length != 0 || s.LaborPopIndex < 0 || s.LaborPopIndex >= a.Pops.Count) continue;
-            s.Output = 1.0; heads += a.Pops[s.LaborPopIndex].Size; output += 1.0; n++;
-        }
+        var (heads, output, n, _) = LaborBoard(a, 1.0);   // (1766) c227mw 新しい規則で置いて数える
         Assert.True(n >= 1 && heads > 0, $"前提が崩れた：A に人力の労働の売り手が無い（{n}）");
         a.Markets[Catalog.LaborId].LastShortage = 5.0;
         double job = heads * 5.0 / (output + 5.0);
