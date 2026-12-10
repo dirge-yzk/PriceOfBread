@@ -1,0 +1,3 @@
+mu2	double s = (dk / d - 1.0) / width + 0.5; → double s = (dk / 1.0 - 1.0) / width + 0.5;	T1:無	T2:無	T3:無	T4:無	rc=1	赤 2 本：DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く／DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0
+mu4	=> c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0 → => false && c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0	T1:無	T2:無	T3:無	T4:無	rc=1	赤 4 本：DiscoveryClockInstrumentTests.clock_sを出しても軌道は変わらず_Wの行は正で最大の国以上_Cの行は訪れた生産者を持つ／DiscoveryClockTests.世界の合計の巡回は旗が正のときだけ走り_台帳に数える／DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0／DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く
+mu5	double x = a / labN; → double x = a;	T1:無	T2:無	T3:無	T4:無	rc=1	赤 1 本：DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0

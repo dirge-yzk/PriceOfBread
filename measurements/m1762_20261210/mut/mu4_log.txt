@@ -1,0 +1,40 @@
+:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(188,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(204,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(234,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\Politics.cs(636,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\c226ck_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+  PriceOfBread.Tests -> D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c226ck_art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T4_2国で在庫と項が有限で_判定はお金と人口を動かさない [3 s]
+  エラー メッセージ:
+   在庫 0
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T4_2国で在庫と項が有限で_判定はお金と人口を動かさない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 193
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [786 ms]
+  エラー メッセージ:
+   技術の項が正の行が 1 つも無い＝時計が開いていない（実際に動いた量の確かめ）
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 123
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない [535 ms]
+  エラー メッセージ:
+   前提：d＝1 の開いた行 0・d≧3 の行 40
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない() in D:\PoB_work\c226ck_work\mut\PriceOfBread.Tests\DiscoveryClockStockTests.cs:line 161
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:/PoB_work/wt_c226ck/measurements/m1762_20261210/mut\mu4.trx
+
+失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:03.89]     PriceOfBread.Tests.DiscoveryClockStockTests.T4_2国で在庫と項が有限で_判定はお金と人口を動かさない [FAIL]
+[xUnit.net 00:00:05.45]     PriceOfBread.Tests.DiscoveryClockStockTests.T1_産出と労働をk倍しても在庫の速さと技術の項が変わらない [FAIL]
+[xUnit.net 00:00:05.98]     PriceOfBread.Tests.DiscoveryClockStockTests.T2_dの大きい行ほど後に開き_隣のdが同じ四半期に開かない [FAIL]

@@ -217,8 +217,8 @@ public class DiscoveryScoreTests
         int row = Row("窒素固定");   // ★(493) 合成ゴムは化学薬品でなく電力（開幕に技師が居ない）を材料にした＝親の産業の技師が居る別の工程の行（ハーバーボッシュ＝硫酸＋電力）で同じ性質を見る
         var contact = new double[Catalog.Discoveries.Length];
         contact[row] = 1e6;   // 接触は最大（伝わり→70）
-        var viewLow = new Discovery.WorldView(contact, WorldAdvLabor: 0);          // 時計 S＝0
-        var viewHigh = new Discovery.WorldView(contact, WorldAdvLabor: DiscoveryPremise.OpenClockW);   // 時計 S＝1
+        var viewLow = DiscoveryPremise.ClosedClock(new Discovery.WorldView(contact));          // 時計 S＝0（(1762) 旧の W と新の在庫の両方を 0）
+        var viewHigh = DiscoveryPremise.OpenClock(new Discovery.WorldView(contact));   // 時計 S＝1（(1762) 旧の W と新の在庫の両方を開く）
         int tried = 0, reached = 0;
         foreach (var n in sim.Nations)
         {
@@ -229,7 +229,7 @@ public class DiscoveryScoreTests
             Assert.True(only.Transmit > 69.9 && only.Tech == 0 && only.Need == 0, $"前提が崩れた（{only}）");
             Discovery.Step(w, viewLow, w.Coef);
             Assert.False(w.Discovered[row], $"{w.SelfPower?.Name}：伝わりだけで解禁した");
-            w.Coef.DiscoveryOwnHalfPerMonth = DiscoveryPremise.FullOwnShareAm;   // 自国の項 C≈1（既定の Am では開幕の技師が少なく C≈1e-4）
+            DiscoveryPremise.FullOwn(w.Coef);   // 自国の項 C≈1（既定の Am では開幕の技師が少なく C≈1e-4）
             var both = Discovery.Evaluate(w, viewHigh, w.Coef)[row];
             if (!(both.Score >= Discovery.GateScore)) continue;
             reached++;

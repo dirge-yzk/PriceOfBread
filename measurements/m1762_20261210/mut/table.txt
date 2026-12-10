@@ -1,0 +1,4 @@
+mu1	? worldAdv / labor * Calendar.MonthsPerQuarter : 0; → ? worldAdv / 7854.08 * Calendar.MonthsPerQuarter : 0;	T1:赤	T2:赤	T3:緑	T4:緑	rc=1
+mu2	double s = (dk / d - 1.0) / width + 0.5; → double s = (dk / 1.0 - 1.0) / width + 0.5;	T1:緑	T2:赤	T3:緑	T4:緑	rc=1
+mu3	? worldAdv / labor * Calendar.MonthsPerQuarter : 0; → ? labor / worldAdv * Calendar.MonthsPerQuarter : 0;	T1:赤	T2:赤	T3:赤	T4:緑	rc=1
+mu4	=> c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0 → => false && c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0	T1:赤	T2:赤	T3:緑	T4:赤	rc=1

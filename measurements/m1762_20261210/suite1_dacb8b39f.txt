@@ -1,0 +1,39 @@
+# (1426) split suite 木=/d/PoB_work/wt_c226ck HEAD=dacb8b39f 2026-12-10 09:54:53
+list-tests Tests(Category!=FullLength)=3550 分け: H1=38 H2=95 I1=351 I2=459 R=2607 分けの和=3550 Tests.Ui=261 和=3811 FullLength=7
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 316 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 19 s - PriceOfBread.Tests.dll (net10.0) 壁 264 秒
+Tests I1 rc=1 失敗!   -失敗:     1、合格:   350、スキップ:     0、合計:   351、期間: 5 m 15 s - PriceOfBread.Tests.dll (net10.0) 壁 320 秒
+Tests I2 rc=1 失敗!   -失敗:     6、合格:   453、スキップ:     0、合計:   459、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 331 秒
+Tests R rc=1 失敗!   -失敗:     5、合格:  2601、スキップ:     1、合計:  2607、期間: 12 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 776 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 776 秒
+  失敗 PriceOfBread.Tests.DiscoveryClockInstrumentTests.clock_sを出しても軌道は変わらず_Wの行は正で最大の国以上_Cの行は訪れた生産者を持つ [8 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 200) [< 1 ms]
+  失敗 PriceOfBread.Tests.ScalarDeletionTests.稼働中の州の判定_RegionStateを読む行は許可表の外に無い [219 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.W0がゼロなら世界の合計を読まず_415の式のまま [497 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.世界の合計の巡回は旗が正のときだけ走り_台帳に数える [< 1 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の雇用だけで動く [6 ms]
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [15 ms]
+  失敗 PriceOfBread.Tests.DiscoveryTierTests.前提がまだの行は判定せず前提が開いた次の判定で開く [9 s]
+  失敗 PriceOfBread.Tests.DiscoveryTierTests.判定をk回通すと段k以下の行だけが開き段を飛ばさない [4 s]
+  失敗 PriceOfBread.Tests.CalendarTests.量の換算は暦の関数を通す_裸の換算は宣言した数まで [333 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.製法の行の判定は一過性の値段の跳ねでは開かない [623 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.伝わりだけでは届かず技術力と揃えば届く [536 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   261、スキップ:     0、合計:   261、期間: 1 m 17 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=1 失敗!   -失敗:     1、合格:     6、スキップ:     0、合計:     7、期間: 8 m 16 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.InstrumentsTests.接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される [6 m 1 s]
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 236・その月の額の和 1.789E+04 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 351・合格 350・失敗 1・スキップ 0
+trx tests_I2.trx：合計 459・合格 453・失敗 6・スキップ 0
+trx tests_R.trx：合計 2607・合格 2601・失敗 5・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+和：合計 3811・合格 3797・失敗 12・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.CalendarTests.量の換算は暦の関数を通す_裸の換算は宣言した数まで;PriceOfBread.Tests.DiscoveryClockInstrumentTests.clock_sを出しても軌道は変わらず_Wの行は正で最大の国以上_Cの行は訪れた生産者を持つ;PriceOfBread.Tests.DiscoveryClockTests.W0がゼロなら世界の合計を読まず_415の式のまま;PriceOfBread.Tests.DiscoveryClockTests.世界の合計の巡回は旗が正のときだけ走り_台帳に数える;PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0;PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の雇用だけで動く;PriceOfBread.Tests.DiscoveryScoreTests.伝わりだけでは届かず技術力と揃えば届く;PriceOfBread.Tests.DiscoveryScoreTests.製法の行の判定は一過性の値段の跳ねでは開かない;PriceOfBread.Tests.DiscoveryTierTests.判定をk回通すと段k以下の行だけが開き段を飛ばさない;PriceOfBread.Tests.DiscoveryTierTests.前提がまだの行は判定せず前提が開いた次の判定で開く;PriceOfBread.Tests.ScalarDeletionTests.稼働中の州の判定_RegionStateを読む行は許可表の外に無い;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 200)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3811・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-10 10:22:04

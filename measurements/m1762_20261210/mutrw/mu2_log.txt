@@ -1,0 +1,31 @@
+ventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\TestplayTextTests.cs(59,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c226ck_art_mut2\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c226ck_art_mut2\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く [1 s]
+  エラー メッセージ:
+   転炉鋼：世界の在庫を 1.04 倍にしても技術力が増えない
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く() in D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\DiscoveryClockTests.cs:line 303
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [14 ms]
+  エラー メッセージ:
+   フランス 転炉鋼：技術力 11.41347950312971 ≠ 70×S×C＝7.337236823440545（A=5.063699701056149・L=29139.542592866987・在庫=18.317999999999998・S=0.6428571428571446）
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0() in D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\DiscoveryClockTests.cs:line 212
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:/PoB_work/c226ck_work/mutrw\mu2.trx
+
+失敗!   -失敗:     2、合格:    52、スキップ:     0、合計:    54、期間: 53 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:54.01]     PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く [FAIL]
+[xUnit.net 00:00:55.88]     PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [FAIL]

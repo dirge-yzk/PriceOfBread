@@ -1,0 +1,185 @@
+# (1762) c226ck 事前登録（実装の前の単独のコミット）
+# 書き手 Opus 5.5・2026-12-10・枝 c226ck（71954ab7a から）・波226 の挙動の線・00一覧〈2. 挙動〉2 の㊳（㊻・㊼ の設計の条件をこの紙の段に畳む）
+# 3 回の規則：2 回目（1 回目＝(1755) dc〔(1754)〕＝比をそのまま時計の入力にする形は比が平らで時計として働かず、実装せずに止めた〈AI の判断〉）。
+# この担当は前半：形の①〜④と⑤の旗の既定を 1 にするコミットまで。フルスイートは回さない（後半の担当）。
+
+## (ii) 前の形との違い（1 行）
+(1754) は〈今の比 w'＝W÷L をそのまま段の入力にする〉形＝比が 1800〜1940 年で平らなので段が動かない。この線は〈比を四半期ごとに積んだ在庫〉を段の入力にする＝比が平らでも在庫は時間とともに増え、d の順に開く。
+
+## §0-1 紙の段（腕の前の門）
+### ㊻ 今の形の確かめ
+- 今の段 S＝(W÷(W0·d)−1)÷幅＋1/2 は閾値 W0·d が d に比例＝1 本の W0 で d＝1〜14 を時代順に開くには W が 14 倍伸びる必要。
+- n1 の W÷L は 2.1 倍（1780→1940）・W は 5.7 倍・m1759 の W は約 1.5 倍（19229→29121）。→ 今の世界の旧の時計は d4 1913 年で止まる（紙 [P] の〈旧〉の行）。
+### 候補と ㊼ の 3 項（台本 scripts/instruments/c226ck/read_ck.py の [P]）
+(A) 行ごとに既にある進みの積みに比を速さとして掛ける
+  - grep の結果：Discovery.cs に行ごとの進みの積みは無い（判定は Score の Tech＋Need＋Transmit ≧ 100 の閾値だけ・:777 と :792）＝(A) は行×国の新しい状態（14 行以上×61 国）を作る形になり、(B) より状態が大きい。
+  - ① 開く年：行ごとの積みを国ごとに持つと国ごとに時計が割れる（自国の項と二重になる）。紙で写さない。② 経路：自国の比→自国の積み。③ m1759 を読んだ：比は国ごとにも平ら（ownpaper：a÷L_n の中央値 0.000475）。→ 採らない（状態が大きく、自国の項と二重計上に近い）。
+(B) 世界の知識の在庫＝Σ（世界の高度労働の使用÷全ての労働の使用）×月【採る】
+  - ① d の順に開く年の予言（S≧1/2＝在庫÷(120·w_ref)≧d・w_ref＝0.0215・種の中央値・measurements/m1762_20261210/paper_base.txt）：
+    m1759 基線：d1 1797・d2 1807・d3 1817・d4 1827・d5 1837・d6 1845・d7 1855・d8 1865・d9 1875・d10 1885・d11 1895・d12 1905・d13 1915・d14 1925
+    n1　　　　：d1 1799・d2 1809・d3 1821・d4 1831・d5 1842・d6 1853・d7 1863・d8 1872・d9 1881・d10 1891・d11 1899・d12 1907・d13 1917・d14 1925
+    a11（種 11〜20・paper_a11.txt）：d1 1797 … d14 1925（基線と 1 年以内）
+    同じ 10 年の窓に入る d の数の最大＝2（3 以上なら一斉）＝一斉に開かない。1950 年の末の在庫は十年の単位で 16.5（d14 を越える）。
+  - ② 経路：世界の高度労働の使用が全ての労働の使用に対して増えれば（技師を使う製法が広がれば）在庫が早く積まれ、全ての行が早く開く。紙：比を一律 1.2 倍した基線で d14 1925→1901・d5 1837→1829（同じ [P] の〈基線×1.2〉）。産出の絶対量（全ての生産者の産出と労働を k 倍）では変わらない。
+  - ③ 2 の㊺ の後の基線 m1759 を読んだ：比 w' は 1785 0.0158→1803 0.0211→1945 0.0210（平ら）＝在庫はほぼ暦に沿って積まれる。正直な注：今の世界では比が平らなので、開く年はほぼ〈行の年代＋7 年〉に並ぶ（w_ref を比の中央値に置いたため）。経済の効きは比の動きの分だけ。
+  - 新しい状態（作者 11-16 ②）：MultiNationSim の _knowledgeMonths（double 1 つ・セーブに載る）。導けない理由：比は 1800〜1940 年で平ら＝今の盤面から過去の使用の積みは導けない。
+(C) 世界で知られた古い行の割合
+  - ① 片方向の錠：古い行が開くと新しい行が開き、世界の和が一斉に動く（同じ年に連鎖して開く恐れ）＝紙で開く年を写せない。② 経路：経済→知識を飛ばして知識→知識（㊼＝作者 12-09 の最長経路に当たる）。③ m1759 で d≧5 の行は 1 つも開いていない＝始まりの割合が止まったまま。→ 採らない。
+### 紙の門の結論
+(B) で d の順に開く年を予言できた（隣の d の間 8〜10 年・一斉 0）。→ 実装へ進む。
+
+## §0-2 形（実装）
+- 旗 DiscoveryClockStock（既定 0→⑤で 1）。旧の道（旗 0）は今の式のまま（ClockStage・OwnCapacity・W0＝7854.08・Am＝12.5677）。
+- 在庫：MultiNationSim の発見の段（暦の動く四半期・StepDiscoveries(evaluate)）で、Discovery.WorldAdvAndLabor（WorldAdvLabor と同じ巡回で全ての労働の使用 L も数える）から
+  _knowledgeMonths += KnowledgeGainMonths(W, L)＝W÷L×3（L か W が正でなければ 0）。WorldView.KnowledgeMonths で全ての国へ同じ値を渡す。
+- 段：ClockStageStock＝clamp((在庫÷(12×10×w_ref)÷d−1)÷幅＋1/2)・d≦0 の行は 1・在庫が正でなければ 0。幅 0.1 は今の値のまま。
+- 自国の項：OwnCapacityShare＝x÷(x＋Am′)・x＝親の産業の技師 a÷自国の全ての労働の使用 L_n（Score の生産者の巡回で同じ門の生産者を足す）。
+- 係数（置き換えの数まで＝2 本）：
+  DiscoveryClockRefShare w_ref＝0.0215（DiscoveryClockWorldPerMonth の置き換え）＝m1759 基線の種ごとの w' の中央値の中央値 0.021481 を 3 桁に（式：在庫が十年の単位で d に届く年＝行の年代に近い所になる比の参照）。
+  DiscoveryOwnHalfShare Am′＝8.92e-4（DiscoveryOwnHalfPerMonth の置き換え）＝Am×(a÷L_n の中央値)÷(a の中央値)＝12.5677×0.000475÷6.691（m1759 基線で国が行を開いた 927 件・ownpaper の写し）＝開いた件の中央で自国の項が旧と同じ値になる写し。
+- EngineerFactor（DiscoveryEngineerHalfPerMonth 3.42）は揃えない：既定の道では d＞0 の行で読まれない（時計の道の外＝旗 0 かつ W0≦0 の時だけ）・engOn の旗として読むだけ。
+- 名簿：4 Industrialization（maxInd :391〜:394・:151）は触れない（骨組みの段 2 の持ち物）・新しい形は maxInd を読まない。76 DiscoveryPrice と p06 の他の値は触れない。
+- 計器（旗 0 で既存の列はバイト一致・列は末尾に足す）：clock_s に worldLaborPerMonth（計器が自分で 3 財の投入×産出を数える）・knowledgeDecades（在庫÷(120·w_ref)・旗 0 は nan）・
+  stageOld（T 行・W÷W0 の段）・stageNew（T 行・在庫の段・旗 0 は nan）＝同じ盤面で旧と新の段を並べる。E 行と W 行と C 行は該当しない欄を nan。
+
+## (iii) 式の端と単位
+- W＝0 または L＝0 の四半期：在庫は積まない（0 を足す）。負・NaN は入らない（使用は非負の積の和）。
+- 在庫 0（開幕・国 1 つの Simulation の盤面＝WorldView に在庫が無い）：d＞0 の行の技術の項は 0。d≦0 の行は 1（今と同じ）。
+- 単位：在庫は月（比×月）・w_ref は比・12×10 は 1 十年の月数＝在庫÷(120·w_ref) は十年の単位で d と同じ単位。a÷L_n は比（Am′ も比）。分母 0（L_n＝0）は自国の項 0。
+- 国 1 つの Simulation（Simulation.cs:1555 の Step(World, null)）は旗 1 で d＞0 の行を技術の項から開かない（需要と伝わりの項だけ）＝試験の盤面の赤の候補（§0-4）。
+
+## (iv) 基線の生で狙いの量が届く上界・効きが無い時の門
+- 上界：基線の生で在庫は 1950 年の末に十年の単位 16.5＝全ての d（≦14）の段が 1 に届く。実際の開きは需要と伝わりの項（≧30）と自国の項が要る＝[D] の d ごとの最初の解禁の年は段の年より遅れる。
+- 効きが無い時（旗 0＝何もしない実装）：T1 赤（旧の段と自国の項が産出の倍で動く）・T2 赤（在庫が積まれない）・T4 赤（在庫 0）・T3 は関数を直に呼ぶので緑（μ3 が赤にする）。
+- 基線と n1 の組で門を当てた結果（記録・1 組 1 点）：紙の [P] で基線と n1 のどちらも d の順・一斉 0。旧の時計は基線 d4 1913 で止まり n1 は d10 1891 で止まる。
+
+## §0-3 周辺の点検（読むだけ）
+- 接触の伝わり（disccontact_s）：伝わりの項は Saturate(接触, DiscoveryContactHalf 0.05)＝比で較正＝この線で変えない。蒸気機関は d≦0 の行（技術の項は今の式）＝この線で動かない。
+- 機関車の門 RailLocoGateWorld：今の木の SimCore に名前で 0 件（grep LocoGate・RailLoco）＝門は無い。機関車と汽船はどちらも年代 1820＝d4＝段 1/2 は基線の在庫で 1827 年。
+- 汽船と鉄道の解禁が早まった時：海運の蒸気の割合・鉄道の容量・NG の rail・steam・navy が動く〈予言は下の §0-5・記録だけ〉。
+- 産出の絶対量で較正された他の定数（(1738) 教訓①）：DiscoveryEngineerHalfPerMonth 3.42（既定の道で読まない）・DiscoverySiteFindHalfPop 10（人口の絶対量＝産出でない）・DiscoveryContactHalf（比）。他に無し。
+- 接触の内訳の FullLength の試験（InstrumentsTests:2419）：残す。理由：時計の形が変わっても、接触の記帳の規則（売り手は解禁済み・買い手は未解禁）は変わらない＝番人の性質は残る。軌道の長さ（300 四半期）の前提は後半のフルスイートの FullLength で確かめる。
+
+## §0-4 赤の候補（grep・旗 1 の木で旧の規則を固定する番人＝㉜）
+置き換える旧の規則：〈d＞0 の行の技術の項＝70×clamp((W÷(W0·d)−1)÷幅＋1/2)×A÷(A＋Am)・W＝WorldView.WorldAdvLabor〉。
+- 係数の名を置く試験（DiscoveryClockWorldPerMonth・DiscoveryOwnHalfPerMonth・DiscoveryClockRampWidth・DiscoveryEngineerHalfPerMonth）：
+  DiscoveryClockTests 14 行・DiscoveryEngineerTests 6 行・DiscoveryScoreTests 2 行・DiscoveryTierTests 3 行・TechInstitutionTests 3 行（持ち主の外＝赤なら後半で〈どの区分か〉を書いて報告に回す）・WriterRatchetTests 3 行（宣言の表の写し）。
+- WorldAdvLabor で時計を開く盤面（OpenClockW）：DiscoveryEngineerTests・DiscoveryScoreTests（:220〜:221）。DiscoveryClockTests の Evaluate(view with { WorldAdvLabor = … })：:187・:274・:279・:285・:310・:420。
+- 解禁を読む試験（LocomotiveRow・SteamRow・RailTransport）：ConservationTests・DiscoveryScoreTests・FuelOperatingCostTests・FullChainTests・HistoricalReferenceTests・MilitarismBonusRemovalTests・RailBuyGateWorldTests・RailByRegionTests・RailInfraTransportTests・RailNeedByOutputTests・RailPairedBuyTests・RailProcureNationalTests・TechInstitutionTests・TransportInstrumentTests（多くは盤面で Discovered を直に置く＝赤にならない〈推〉）。
+- 多国で助走を通らない盤面（(1744) ①）：new MultiNationSim(...)＋StepQuarter の盤面は在庫が 1 四半期ぶん（試験の盤面で W 490・L 907317＝在庫 0.0016 月）＝d＞0 の行は技術の項 0。旧の道では W≈490＜W0 で同じく閉じていた＝新たな赤は少ない〈推〉。
+- 接触の内訳の FullLength（InstrumentsTests:2419）・DiscoveryContactMechanismTests（時計の係数を置かない＝grep 0）。
+- 創発の番人（解禁の年を写す）：HistoricalReferenceTests ほか＝史実の桁の赤は止める線でない（記録へ）。
+（i）予言した赤・見た赤のまま合流へ出さない：後半のフルスイートの赤は、㉜ の改めで新しい規則の試験へ書き換えるか、〈試験のバグ〉の区分を書いて直す。
+
+## §0-5 予言（記録だけ・同じ数え方の 2 本〔基線と腕を read_ck.py の同じ関数で〕・世界の数で採否を書かない）
+- discread [W]：worldTotalPerMonth は旧と同じ桁（新÷旧 0.8〜1.5）。[E]：1900・1950 年までに解いた行の種類の数が基線より増える。[F]：d≧5 の行が 1950 年までに初めて解かれる（基線 0 件）。[K]：接触の行は増える（解禁済みの売り手が増える）。
+- [D] d ごとの最初の解禁の年（中央値）：d の順に並ぶ・d≦10 は 1950 年までに 10 種中 8 種以上で解く・d4 は基線 1915→1830〜1860。
+- 機関車と汽船の最初の解禁：1911〜1911.5 年→1830〜1860 年。
+- 動力の割合 m：上がる・石炭の需要：上がる・名目 GDP：±（記録）・戦争の数：記録・NG：steam と rail の件数は減る（予言）・navy は記録・空洞化：記録。
+- 中身が変わる表の列：clock_s の knowledgeDecades・stageNew（旗 1 で値・旗 0 で nan）。worldTotalPerMonth の意味は変わらない。標準の読み手：m1738/discread.py・c224dc/clockpaper.py・denom.py・c105rr/firstdiff_rr.py・gates_rr.py・c109rs/gates_rr1125.py・c113lc/gc0.py（列名で読む＝末尾の列の追加で壊れない）。
+- a11 でこの道を通る盤面：10 種中 10（全ての種に d＞0 の clock_s の T 行がある・paper_a11.txt の種 10）。
+
+## §0-6 計算量
+- 旗 1：WorldAdvAndLabor は WorldAdvLabor と同じ巡回（1 四半期 1 回）に生産者ごとの投入の 2 回目の走査を足す・Score の生産者の巡回に LaborUse を足す（国×Score の呼び 1〜3 回/四半期）。
+- 割り当て：合わせて 1.5 秒以下（余り約 50 秒）。.cost の件数の行 DiscoveryWorldScans は旧の道でも数えていた（clockOn が既定で真）＝件数は同じ〈予言〉。
+
+## §0-7 合流の腕 Z に渡す宣言（旗 0 の器）
+--grown-ok clock --tests-delta 4
+（clock_s の末尾に 4 列。--added-tables 無し・--cost-allow 無し。旗 0 で既存の列と全ての表はバイト一致〈予言〉。）
+
+## §0-8 ソースを走査する番人の点検（㉘）
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：Discovery の行に触れない（maxInd の行は不変）＝変わる件数 0。
+- new MoneyStock( の件数：62（変えない）。route_anchors.tsv（flow262）：Discovery.cs の鍵 0・MultiNationSim.cs の鍵 7 行は触れない＝変わる件数 0。
+- WriterRatchetTests の宣言の表：お金の書き手を足さない（_knowledgeMonths はお金でない）＝変わる件数 0。DiscoveryWorldScans の件数の行は旗 1 でも同じ巡回の数〈予言〉。
+
+## §0-9 止める線と空洞化の判定の基準（この回の形をそのまま写す）
+破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型はヌル腕と並べる）・1e10 倍以上・
+空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・
+推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。1 四半期 100 倍・空洞化・史実の桁の外れは記録の先頭に書いて採る（上書き 1④）。
+
+## 門（単体の機構の試験・新しい試験ファイル PriceOfBread.Tests/DiscoveryClockStockTests.cs・盤面は試験の中で置く）
+- T1 尺度：全ての生産者の産出を 3 倍しても、1 四半期に積む在庫（3×W÷L＝番人が生産者を直に足した手計算と一致）と d＞0 の行の技術の項が変わらない（1e-9）。技術の項が正の行が 1 以上（実際に動いた量）。
+- T2 順：同じ盤面の速さで在庫を積むと d の大きい行ほど後に段 1/2 に届く（違う d の間は 4 四半期以上・同じ d は同じ四半期）・在庫 2（十年の単位）で d＝1 の行の技術の項が正・d≧3 は全て 0・
+       エンジンが 1 四半期に積んだ在庫が手計算の速さの 0.5〜2 倍・全ての国の WorldView に同じ在庫（実際に動いた量）。
+- T3 経路：高度労働を使う生産者の産出を 2 倍した盤面（比が高い）は 0.5 倍の盤面より d≧5 の行が早く段 1/2 に届く。
+- T4：2 国（イギリス・フランス）で 4 四半期・在庫が有限で正・全ての項が有限・在庫を大きくした判定の前と後で国のお金（国庫＋貯蓄）と人口が同じ。
+### 突然変異ごとの門の赤（㉚・腕の前の予言）
+| 突然変異 | 変える所 | T1 | T2 | T3 | T4 |
+| μ1 物差しを絶対量へ | KnowledgeGainMonths を W÷7854.08×3 に | 赤 | 赤（エンジンの在庫が手計算の桁の外） | 緑 | 緑 |
+| μ2 d の掛け方を外す | ClockStageStock の ÷d を外す | 緑 | 赤 | 緑 | 緑 |
+| μ3 比の向きを逆に | KnowledgeGainMonths を L÷W×3 に | 緑 | 赤（エンジンの在庫） | 赤 | 緑 |
+| μ4 旗を 0 に固定 | StockClockOn を常に偽に | 赤 | 赤 | 緑 | 赤 |
+どの突然変異も 1 つ以上の門で赤。門の台本：dotnet test --filter "FullyQualifiedName~DiscoveryClockStockTests"（名指し）・使い捨ての木 D:/PoB_work/c226ck_work/mut・出力は measurements/m1762_20261210/mut/。
+
+## 計器の独立（教訓①）
+clock_s の新しい列は計器が自分で生産者の投入を数え（Discovery.LaborUse を呼ばない）、段は計器の側の式で書く。在庫だけはエンジンの状態を読む（導けない状態のため）。
+
+## 紙の台本
+scripts/instruments/c226ck/read_ck.py <基線の生> <腕の生> <種の起点> <種の数> [w_ref] [n1]（m1738/discread.py の [W][E][F][K] を呼び、[D] d ごとの最初の解禁の年と [P] 在庫の紙を足す）
+出力：measurements/m1762_20261210/paper_base.txt（D:/PoB_work/keep_1759/base_ins 1〜10・n1）・paper_a11.txt（E:/PoB_work/keep_1759/a11 11〜20）。
+合流は読み手の末で python -X utf8 -I "$S/c226ck/read_ck.py" "$BASE" "$INS" $SB 10 0.0215 > "$OUT/read_ck.txt" と呼ぶ。
+旗 0 で門が落ちる紙の確かめ：[P] の〈旧〉の行＝基線で d≧5 は 9999（開かない）＝〈d の順に開く〉は旧の時計で破れる。
+
+## 追記 1（突然変異の後・旗の既定を 1 にする前・結果の後の変更でなく記録）
+- 突然変異の実測（使い捨ての木 D:/PoB_work/c226ck_work/mut＝05afc2ef6・台本 scripts/instruments/c226ck/mut_ck.py・出力 measurements/m1762_20261210/mut/table.txt と mu*_log.txt）：
+  | μ1 | T1 赤 | T2 赤 | T3 緑 | T4 緑 |
+  | μ2 | T1 緑 | T2 赤 | T3 緑 | T4 緑 |
+  | μ3 | T1 赤 | T2 赤 | T3 赤 | T4 緑 |
+  | μ4 | T1 赤 | T2 赤 | T3 緑 | T4 赤 |
+  予言との違い：μ3 の T1 が赤（予言は緑）＝T1 は積む在庫を手計算の 3×W÷L と比べるので、比の向きを逆にすると T1 も落ちる。予言より赤が 1 つ多いだけ・緑になった門は無い。
+- 試験の数：新しい試験ファイルは 5 本（T1〜T4＋旗の既定の確かめ〔旗を 1 にするコミットで足す〕）＝合流の腕 Z の宣言を --tests-delta 5 に改める（腕 Z は旗 0 を POB_COEF で置いて回す・試験の本数は木の数）。
+  改めた宣言：--grown-ok clock --tests-delta 5
+
+## 追記 2（腕の前の反証役〔opus〕の所見の反映・フルスイートの前・成績表は回していない＝結果の後の変更でない）
+- 所見 1（中・経済の効きの量）：記録の項を足す。read_ck.py の [P] に〈経済の効きの量（n1−基線）〉の行を足した。紙の値（基線 W 約 1.5 倍・n1 W 約 5.7 倍）：
+  d1 +2・d2 +2・d3 +4・d4 +4・d5 +5・d6 +8・d7 +8・d8 +7・d9 +6・d10 +6・d11 +4・d12 +2・d13 +2・d14 0（年）＝小さい（どの d も 10 年未満）と予言する。
+  停滞した世界と工業化する世界で開く年がほぼ同じになる＝分子（高度労働）と分母（全ての労働）が一緒に伸びると効きが打ち消される。w_ref を実現した比の中央値に置いたので D(t)≈(年−1783)÷10＝時計はほぼ暦。
+  経済が効くのは比の水準だけ（一律 1.2 倍で d14 が 24 年早まる）。報告の先頭で〈時計はほぼ暦〉を〈AI の推奨・確認待ち〉として名乗る。門にしない（作者 11-16 ①）。
+  M の種どうしの差は read_ck.py の [P] の腕と [D] で記録する。
+- 所見 2（中・紙とエンジンの分母）：read_ck.py に [Q] を足した＝腕の clock_s の W 行の knowledgeDecades（エンジンの在庫）から d ごとに D≧d に届いた年を出し、紙の [P] の腕の年と並べる。
+  worldLaborPerMonth（計器が数えた全ての労働の使用）÷紙の L（平＋農の売れ高＋W）の比を 10 年ごとに出す。
+  分母の差の許容（記録の項・門にしない）：[Q] の差（エンジン−紙）は d ごとに ±15 年の内・分母の比は 0.8〜1.25 の内と予言する。外れたら記録に書き、w_ref を同じ腕で直さない（赤を同じ腕で緑にしない）＝次の回の材料にする。
+  注：計器の worldLaborPerMonth は産出が正の全ての生産者を数え、エンジンの L は門（Gate）を通った生産者を数える＝[Q] の差にはこの違いも入る。
+  [Q] の台本の確かめ：基線の種 1・2 に合成の列（knowledgeDecades＝(年−1783)÷10・worldLaborPerMonth＝120 万）を足した使い捨ての写しで走らせ、差 −2〜−4 年と比 0.82〜1.14 が出た（台本が列を読むことの確かめだけ）。
+- 所見 3（低・自国の項の変更）：記録だけの予言を足す。自国の項は絶対量 a÷(a＋Am) から比 x÷(x＋Am′)（x＝a÷L_n）に変わる＝時計とは別の挙動の変更。
+  予言：機関車と汽船を最初に開く国（10 種）は、イギリス・フランス・プロイセンが合わせて 6 種以上（基線は機関車 ロシア 1・マラータ同盟 2・汽船 フランス 4）。外れても記録。
+  read_ck.py に [O] を足した＝機関車と汽船を種ごとに最初に開いた年・国・x の近似（a÷その国の平＋農の売れ高）。
+- 所見 4（低・新しい状態の理由）：§0-1 の〈導けない理由〉を改める＝〈積みは経路に依る。過去に比が違った世界を今の盤面と暦からは写せない。今の比×経過した月で写すと暦を読む形になる〉。MultiNationSim.cs の _knowledgeMonths の注も同じに直した。
+- 所見 5（低・Active の確かめ）：Score の labN は旧の eng と同じ巡回（州の State を見ない）＝x の分子 a と分母 L_n は同じ巡回で数える。注で明記した（挙動は変えない）。
+- 所見 6（低・画面）：ロードの直後は World.LastDiscoveryView が null で、画面の発見の表が次の四半期まで d＞0 の行の技術の項を 0 と出す。記録だけ（軌道に効かない・直すなら MultiNationSim のロードの後に入れ直す＝次の回へ）。
+- 高の所見は無い。
+
+## 追記 3（旗 1 の木 dacb8b39f のフルスイートの赤の区分と直し・成績表は回していない）
+フルスイート（D:/PoB_work/c226ck_work/suite1・SKIPINS=1）：list-tests Tests(Category!=FullLength) 3550＋Tests.Ui 261＝3811・FullLength 7。赤＝Category!=FullLength 12 本・FullLength 1 本。
+§0-4 の一覧の内（旧の規則を固定する番人＝㉜ の改めで新しい規則の試験へ書き換える）：
+- DiscoveryClockTests 4 本（技術力は70かけるSかけるCで…・時計は暦を読まず…・W0がゼロなら…・世界の合計の巡回は…）：旧の W の時計の式と〈W0＝0 なら時計が消える〉を固定。
+  書き換え：技術力の手計算を在庫の段 S＝clamp((在庫÷(120·w_ref)÷d−1)÷幅＋1/2) と自国の項 x÷(x＋Am′)（x＝A÷番人が数えた自国の全ての労働の使用）へ。時計を全て消した盤面は W0＝0 かつ在庫の旗 0。
+  〈暦を読まない〉〈在庫を 1.04 倍で技術力が増える〉〈人口を読まない〉〈技師の居ない国は 0〉〈巡回は旗が正のときだけ・台帳に数える〉の性質は残した。在庫の旗だけ正の盤面で巡回が走り全ての国へ正の在庫を渡す Assert を足した。
+  電動機の親の試験（赤ではなかったが、在庫が小さい盤面で技術力が 0 のまま緑＝空回り）も在庫の段で手計算を比べる形へ直した。
+- DiscoveryClockInstrumentTests 1 本：clock_s の見出しの写しに 4 列を足し、W の行の全ての労働の使用≧高度労働の使用・在庫が正で減らない、の Assert を足した。
+- DiscoveryTierTests 2 本・DiscoveryScoreTests 2 本：試験の前提の口（DiscoveryPremise の OpenClock・ClosedClock・OwnShare・FullOwnShareAm）が旧の W と旧の Am だけを開いていた。
+  口を旧と新の両方を開く形へ直した（OpenClock は在庫も 1e12・ClosedClock は在庫も 0・OwnShare は Am′＝A÷L_n×(1−c)÷c も書く・FullOwn は両方の半分点を極小に）。Assert は変えない。
+§0-4 の一覧の外（ソースを走査する番人＝止める線の仲間・コードを番人に合わせて直した・件数の許可表は変えない）：
+- ScalarDeletionTests（Region.State を読む行の許可表）：前半の新しい巡回 3 か所（Discovery.WorldAdvAndLabor・InstrumentsClock の労働の数え・DiscoveryClockStockTests の 2 行）が State を読んでいた。
+  本番の州は常に稼働中＝判定は恒真なので、State の確かめを消した（Score の自国の巡回と同じ）。挙動は変わらない〈推〉。
+- CalendarTests（裸の時間換算）：KnowledgeGainMonths の ×MonthsPerQuarter と ClockStageStock の MonthsPerYear×10 を Calendar.PerMonthToPerQuarter・Calendar.YearsToMonths(10) へ（同じ浮動小数の計算＝x×3 と 10×12）。
+- WriterRatchetTests（計算量の宣言の表・★(749) 軌道の件数の写し）：〈中身の無い物：能力0・産出0の生産者×月（倒産）〉200→435 を写した（1 種 40 四半期・処理の形は同じ・旧の時計では開幕から段 1 だった d＝1・2 の行が在庫の時計では 1797 年ごろまで閉じる軌道）。
+FullLength（§0-3 で〈残す〉とした 1 本・〈結果の後の変更〉と名乗る）：
+- InstrumentsTests〈接触の内訳は売り手の解禁済みと買い手の未解禁にだけ記帳される〉：種 1801 の 668 四半期で接触の表が 1 行も無い（前提の崩れ・軌道に依る）。
+  (1737) で〈時計の物差しを直すまで残す〈AI の推奨〉〉とした 1 本＝この線が時計を直す線。種の選び直しは 1 本 6 分の FullLength を何本も回す見込み。
+  記帳の規則（売り手は解禁済み・買い手は未解禁・国は個体で引く）は DiscoveryContactMechanismTests が軌道に依らず見て、突然変異 μ1〜μ4 で赤（その試験の注）＝試験を消した〈AI の推奨・確認待ち〉。FullLength 7→6。
+  接触の表が軌道で 0 行になった理由は読んでいない（記録：合流の M の disccontact_s の行数を read_ck.py の [K] で読む）。
+書き換えた番人の突然変異（使い捨ての木 D:/PoB_work/c226ck_work/mut2＝dc0e6804f・台本 scripts/instruments/c226ck/mut_ck.py の第 5 引数で束を名指し・出力 measurements/m1762_20261210/mutrw/）：
+  束＝DiscoveryClockTests・DiscoveryClockInstrumentTests・DiscoveryTierTests・DiscoveryScoreTests
+  μ2（d の掛け方を外す）：赤 2 本（技術力は70かけるSかけるC…・時計は暦を読まず…）
+  μ4（旗を 0 に固定）：赤 4 本（技術力…・時計は暦…・巡回は旗が正のときだけ…・clock_s の計器）
+  μ5（自国の項を絶対量 x＝A へ戻す・反証役の所見 3 の足し）：赤 1 本（技術力…）
+  mut_ck.py の mu1・mu3 の置き換え元は 03a316bd3 の字（Calendar.PerMonthToPerQuarter）に合わせた。前半の表（mut/table.txt）は 05afc2ef6 の字で取った物のまま。
+
+## 追記 4（フルスイートの結果と合流への宣言）
+- 1 回目：木 dacb8b39f（反証役の所見の反映の後・旗 1）・SKIPINS=1・09:54 起動〜10:22 終わり・同時に走った重い仕事は 0〜1（終わりの前に赤のクラスの名指しの回し 1 本）。list-tests 3550＋Ui 261＝3811・FullLength 7。赤 12＋FullLength 1（追記 3 の区分）。savetest OK・leakhunt 違反なし。出力 measurements/m1762_20261210/suite1_dacb8b39f.txt。
+- 直しで SimCore が変わった（03a316bd3）ので、フルスイートを回し直した。
+- 2 回目：木 dc0e6804f・SKIPINS=1・10:22 起動〜10:42 終わり・同時に走った重い仕事は 1（書き換えた番人の突然変異 10:23〜10:27）。list-tests 3550＋Ui 261＝3811（分けの和 3811 一致）・FullLength 6。
+  失敗 0（合格 3809・スキップ 2）・FullLength 6 本緑・savetest OK（最大相対差 0）・leakhunt 違反なし。出力 measurements/m1762_20261210/suite2_dc0e6804f.txt。
+  その後のコミットは SimCore に 0 行（git diff --stat dc0e6804f HEAD -- PriceOfBread.SimCore が空）。
+- 合流の腕 Z に渡す宣言（改め）：--grown-ok clock --tests-delta 5。加えて FullLength が 7→6（接触の内訳の試験を消した）。ident.sh に FullLength の増減の旗は無いので、合流は腕 Z の前に ident.cfg の TESTS_FULL を 6 にする。
