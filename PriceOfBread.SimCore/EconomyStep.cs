@@ -2883,6 +2883,7 @@ public static class EconomyStep
             p.GoodDemand = w;
             sum += w;
         }
+        if (Instruments.On) Instruments.F2Want2(region, j, n, stk, sc.F2Q, sc.F2W, sc.F2R, sc.F2M, sc.F2Bp, sc.F2Order);   // (1785) 計器 f2_s の在庫 0 の州×月の記した金額（計器が自分で在庫を読み旧と新の形を数える）
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の財ごとに POP の 1 周
         return sum;
     }

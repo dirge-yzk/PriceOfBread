@@ -12,7 +12,8 @@ public static partial class Instruments
         + "\tunmetFoodQty\tunmetAboveMinQty\tregionMonthN\tcheapSwitchN\tabsDlnPxBreadRice\tabsDlnPxVegPotMaize"   // (1714) 追記 3：反証の中 1・中 2 の記録の列
         + "\tcMinOldSum\tcMinStockSum\tunmetAboveMinStockQty\trest2Good0Qty\trest2Good1Qty\trest2Good2Qty\trest2Good3Qty\trest2Good4Qty"   // (1718) c213fb：安い食の費用の旧（M×最安の値）と在庫で詰めた形の和・後者で予算≧の POP の不足・2 回目の初めの残りの在庫（締めの在庫＋2 回目に売れた量）
         + "\tcapDemGood0Qty\tcapDemGood1Qty\tcapDemGood2Qty\tcapDemGood3Qty\tcapDemGood4Qty\tregLeftUnmetN\tregLeftQty\tregUnmetQty"   // (1734) c218so：首都州の主食 5 財の LastDemand（四半期の最後の月の値＝tp20 F1 の〈需要〉の列）・同じ州×月に予算≧在庫で詰めた費用の POP の締めの後の不足と籠の主食の締めの在庫が両方正の州×月の数・その在庫の和・その不足の和
-        + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty";   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り
+        + "\tbpLeftBuyN\tbpLeftBuyUnmetQty\tbpLeftBuyLeftQty"   // (1769) c228fq (b′)：同じ州×月に、締めの後に残った籠の主食の在庫と、残りの予算でその最も値の安い在庫から不足を買い切れる POP の不足が両方正（売れ残りと買える不足の同居）の州×月の数・その不足・その売れ残り
+        + "\tz0RegN\tz0PopN\tz0BudMoney\tz0OldMoney\tz0NewMoney\tz0EngMoney\tz0OldOver1N\tz0NewOver1N\tz0EngOver1N\tz0OldOver2N\tz0EngOver2N\tz0OldMax\tz0EngMax";   // (1785) c234sb：在庫 0 の州×月（2 回目の籠の全ての財の在庫 0）の州×月の数・縛られうる POP の行の数・2 回目の初めの予算の和・記した需要の金額の和（計器が自分で数えた旧の形〔財ごとに同じ残りの予算で縛る〕・新の形〔前の財までに記した金額を引いた残りで縛る〕・エンジンが実際に記した値）・金額÷予算が 1 と 2 を超える行の数・比の最大
 
     static readonly int[] F2Staples = [Catalog.BreadId, Catalog.RiceId, Catalog.VegetableId, Catalog.PotatoId, Catalog.MaizeId];
 
@@ -25,6 +26,7 @@ public static partial class Instruments
         public readonly double[] CapDem = new double[F2Staples.Length];   // (1734)
         public double RegLeftUnmetN, RegLeftQty, RegUnmetQty;   // (1734)
         public double BpN, BpUnmet, BpLeft;   // (1769)
+        public double Z0RegN, Z0PopN, Z0Bud, Z0Old, Z0New, Z0Eng, Z0Old1, Z0New1, Z0Eng1, Z0Old2, Z0Eng2, Z0OldMax, Z0EngMax;   // (1785)
         public readonly double[] Dem1Good = new double[F2Staples.Length];   // (1734) 1 回目の中核の需要（エンジンの作業欄 F2CoreDem1 の写し・旗 0 は 0）＝表に書かない・試験が読む（2 回目の記帳の規則に依らない 1 回目の需要の口）
         public readonly System.Collections.Generic.List<bool> AboveMinStock = new();   // (1718)
         public Region? HeadRegion;
@@ -36,6 +38,9 @@ public static partial class Instruments
     sealed class F2Sink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, F2Acc> F2Accs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, F2Sink> F2Sinks = new();
+    /// <summary>(1785) 州ごとの 2 回目の作業欄（計器だけ・セーブに載らない）：F2Head で開き F2Tail で閉じる＝助走の月は開かない。POP ごとの 2 回目の初めの予算 Bo・新の形の積み UNew・旧と新の形とエンジンの記した金額の和。</summary>
+    sealed class F2Z { public bool Active, Zero; public F2Acc? Acc; public double[] Bo = [], UNew = [], SOld = [], SNew = [], SEng = []; }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, F2Z> F2Zs = new();
 
     /// <summary>試験用：貯めた値の写し（無ければ null）。</summary>
     internal static F2Acc? F2Of(World w) => F2Accs.TryGetValue(w, out var a) ? a : null;
@@ -67,6 +72,7 @@ public static partial class Instruments
         if (pv.Has) { a.RegionMonths += 1; if (cheap != pv.Cheapest) a.CheapSwitches += 1; }
         pv.Cheapest = cheap; pv.Has = true;
         a.HeadRegion = r; a.AboveMin.Clear(); a.AboveMinStock.Clear();
+        { var z = F2Zs.GetValue(r, _ => new F2Z()); z.Active = true; z.Acc = a; }   // (1785)
         double harvest = r.HarvestFactor * r.WeatherBandFactor;
         // (1718) c213fb：在庫で詰めた安い食の費用の単価（計器の式＝値は m.Price・在庫は Stock＋前の月の産出・籠は BaseNeed＞0 の主食・必要の和を値の安い順に詰めた費用÷詰めた量＝届かない分は届いた量の平均の値）。
         // 籠の財を先に 1 周で拾い（必要の量の和 baseSum）、POP は 1 周だけ回す（計器の計算量）。
@@ -148,6 +154,57 @@ public static partial class Instruments
             if (ub > 0) { a.BpN += 1; a.BpUnmet += ub; a.BpLeft += left; }
         }
         a.HeadRegion = null;
+        if (F2Zs.TryGetValue(r, out var zt)) zt.Active = false;   // (1785)
+    }
+
+    /// <summary>(1785) c234sb：2 回目の財ごと（StapleWant2 の POP の 1 周の後・Instruments.On の時だけ）。計器が自分で選ぶ＝2 回目の順の j 番目の財の市場の在庫（Stock）を読み、
+    /// 籠の全ての財の在庫が 0 の州×月だけを数える（払いが起きず予算が財をまたいで変わらない＝旧と新の形を同じ盤面で書ける）。配りの上限は 2 回目の作業欄（F2Q×F2W・残りの必要 R＝旗 Stock＝0 は R）から、
+    /// 縛りは計器の式で書く：旧の形 w＝min(上限, B÷買い値)・新の形 w＝min(上限, (B−前の財までに記した金額)÷買い値)（B≦0 か上限の外は 0）。エンジンの記した値は POP の GoodDemand を読む。
+    /// 最後の財で、2 回目の初めの予算 Bo＞0 かつ旧の形の金額＞0 の POP を 1 行に数える（エンジンの関数を呼ばない・力学の値を書かない）。</summary>
+    internal static void F2Want2(Region r, int j, int n, bool stk, double[] f2q, double[] f2w, double[] f2r, double[] f2m, double[] f2bp, Good[] order)
+    {
+        if (!Tg.F2 || !F2Zs.TryGetValue(r, out var z) || !z.Active || z.Acc is null) return;
+        int np = r.Pops.Count;
+        if (j == 0)
+        {
+            if (z.Bo.Length < np) { z.Bo = new double[np]; z.UNew = new double[np]; z.SOld = new double[np]; z.SNew = new double[np]; z.SEng = new double[np]; }
+            for (int i = 0; i < np; i++) { z.Bo[i] = r.Pops[i].RemainingBudget; z.UNew[i] = 0; z.SOld[i] = 0; z.SNew[i] = 0; z.SEng[i] = 0; }
+            z.Zero = true;
+        }
+        int id = order[j].Id;
+        if (!(r.Markets[id].Stock == 0)) z.Zero = false;
+        double bp = f2bp[id];
+        for (int i = 0; i < np; i++)
+        {
+            var p = r.Pops[i];
+            double rem = f2r[i], b = p.RemainingBudget;
+            if (rem > 1e-9 * f2m[i] && bp > 0)
+            {
+                double cap = stk ? System.Math.Min(f2q[i] * f2w[j], rem) : rem;
+                double ao = b / bp, an = (b - z.UNew[i]) / bp;
+                double wo = ao > 0 ? System.Math.Min(cap, ao) : 0, wn = an > 0 ? System.Math.Min(cap, an) : 0;
+                z.SOld[i] += wo * bp; z.SNew[i] += wn * bp; z.UNew[i] += wn * bp;   // 在庫 0＝払いなし＝記した金額の全てが払われない
+            }
+            z.SEng[i] += p.GoodDemand * bp;
+        }
+        if (j < n - 1 || !z.Zero) return;
+        var a = z.Acc; bool any = false;
+        for (int i = 0; i < np; i++)
+        {
+            double bo = z.Bo[i];
+            if (!(bo > 0) || !(z.SOld[i] > 0)) continue;
+            any = true;
+            double ro = z.SOld[i] / bo, rn = z.SNew[i] / bo, re = z.SEng[i] / bo;
+            a.Z0PopN += 1; a.Z0Bud += bo; a.Z0Old += z.SOld[i]; a.Z0New += z.SNew[i]; a.Z0Eng += z.SEng[i];
+            if (ro > 1 + 1e-9) a.Z0Old1 += 1;
+            if (rn > 1 + 1e-9) a.Z0New1 += 1;
+            if (re > 1 + 1e-9) a.Z0Eng1 += 1;
+            if (ro > 2) a.Z0Old2 += 1;
+            if (re > 2) a.Z0Eng2 += 1;
+            if (ro > a.Z0OldMax) a.Z0OldMax = ro;
+            if (re > a.Z0EngMax) a.Z0EngMax = re;
+        }
+        if (any) a.Z0RegN += 1;
     }
 
     static void F2Table(MultiNationSim sim, ulong seed, int q)
@@ -174,12 +231,14 @@ public static partial class Instruments
             for (int k = 0; k < a.CapDem.Length; k++) sb.Append('\t').Append(FR(a.CapDem[k]));   // (1734)
             sb.Append('\t').Append(FR(a.RegLeftUnmetN)).Append('\t').Append(FR(a.RegLeftQty)).Append('\t').Append(FR(a.RegUnmetQty));   // (1734)
             sb.Append('\t').Append(FR(a.BpN)).Append('\t').Append(FR(a.BpUnmet)).Append('\t').Append(FR(a.BpLeft));   // (1769)
+            foreach (var v in new[] { a.Z0RegN, a.Z0PopN, a.Z0Bud, a.Z0Old, a.Z0New, a.Z0Eng, a.Z0Old1, a.Z0New1, a.Z0Eng1, a.Z0Old2, a.Z0Eng2, a.Z0OldMax, a.Z0EngMax }) sb.Append('\t').Append(FR(v));   // (1785)
             sk.W.WriteLine(sb.ToString());
             a.AllPopK = a.MarketNeed = a.Lam0 = a.LamMid = a.Lam1 = a.BelowMin = a.PopBought = a.Got2 = 0; System.Array.Clear(a.Got2Good);
             a.Unmet = a.UnmetAboveMin = a.RegionMonths = a.CheapSwitches = a.DlnPref2 = a.DlnCheap3 = 0;
             a.CMinOld = a.CMinStock = a.UnmetAboveMinStock = 0; System.Array.Clear(a.Rest2Good);   // (1718)
             a.RegLeftUnmetN = a.RegLeftQty = a.RegUnmetQty = 0; System.Array.Clear(a.CapDem); System.Array.Clear(a.Dem1Good);   // (1734)
             a.BpN = a.BpUnmet = a.BpLeft = 0;   // (1769)
+            a.Z0RegN = a.Z0PopN = a.Z0Bud = a.Z0Old = a.Z0New = a.Z0Eng = a.Z0Old1 = a.Z0New1 = a.Z0Eng1 = a.Z0Old2 = a.Z0Eng2 = a.Z0OldMax = a.Z0EngMax = 0;   // (1785)
         }
     }
 
