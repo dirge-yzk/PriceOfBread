@@ -1,0 +1,9 @@
+成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 4 m 52 s - PriceOfBread.Tests.dll (net10.0)
+savetest:
+    sim.MultiNationSim.<Nations>k__BackingField[0].Simulation.<World>k__BackingField.World.<Diplomacy>k__BackingField.Diplomacy._embargo：順だけ（HashSet`1）
+    sim.MultiNationSim.<Nations>k__BackingField[0].Simulation.<World>k__BackingField.World.<Diplomacy>k__BackingField.Diplomacy._alliance：順だけ（HashSet`1）
+savetest OK：12四半期後も全62カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt:
+leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 139・その月の額の和 4788
+世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
