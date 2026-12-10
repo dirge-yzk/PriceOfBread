@@ -175,3 +175,11 @@ FullLength（§0-3 で〈残す〉とした 1 本・〈結果の後の変更〉�
   μ4（旗を 0 に固定）：赤 4 本（技術力…・時計は暦…・巡回は旗が正のときだけ…・clock_s の計器）
   μ5（自国の項を絶対量 x＝A へ戻す・反証役の所見 3 の足し）：赤 1 本（技術力…）
   mut_ck.py の mu1・mu3 の置き換え元は 03a316bd3 の字（Calendar.PerMonthToPerQuarter）に合わせた。前半の表（mut/table.txt）は 05afc2ef6 の字で取った物のまま。
+
+## 追記 4（フルスイートの結果と合流への宣言）
+- 1 回目：木 dacb8b39f（反証役の所見の反映の後・旗 1）・SKIPINS=1・09:54 起動〜10:22 終わり・同時に走った重い仕事は 0〜1（終わりの前に赤のクラスの名指しの回し 1 本）。list-tests 3550＋Ui 261＝3811・FullLength 7。赤 12＋FullLength 1（追記 3 の区分）。savetest OK・leakhunt 違反なし。出力 measurements/m1762_20261210/suite1_dacb8b39f.txt。
+- 直しで SimCore が変わった（03a316bd3）ので、フルスイートを回し直した。
+- 2 回目：木 dc0e6804f・SKIPINS=1・10:22 起動〜10:42 終わり・同時に走った重い仕事は 1（書き換えた番人の突然変異 10:23〜10:27）。list-tests 3550＋Ui 261＝3811（分けの和 3811 一致）・FullLength 6。
+  失敗 0（合格 3809・スキップ 2）・FullLength 6 本緑・savetest OK（最大相対差 0）・leakhunt 違反なし。出力 measurements/m1762_20261210/suite2_dc0e6804f.txt。
+  その後のコミットは SimCore に 0 行（git diff --stat dc0e6804f HEAD -- PriceOfBread.SimCore が空）。
+- 合流の腕 Z に渡す宣言（改め）：--grown-ok clock --tests-delta 5。加えて FullLength が 7→6（接触の内訳の試験を消した）。ident.sh に FullLength の増減の旗は無いので、合流は腕 Z の前に ident.cfg の TESTS_FULL を 6 にする。
