@@ -1,0 +1,5 @@
+mu1 T1_ 1 ['  失敗 PriceOfBread.Tests.InstrumentsLaborCapTests.T1_人力畜力水車の作り手を置くと新しい列は頭数1回の能力で割り既存のuP50は変わらない [157 ms]', '失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 171 ms - PriceOfBread.Tests.dll (net10.0)']
+mu2 T2_ 1 ['  失敗 PriceOfBread.Tests.InstrumentsLaborCapTests.T2_働き手の割合を半分にすると働き手の能力が半分になり初回の働き手には依らない [148 ms]', '失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 161 ms - PriceOfBread.Tests.dll (net10.0)']
+mu3 T2_ 1 ['  失敗 PriceOfBread.Tests.InstrumentsLaborCapTests.T2_働き手の割合を半分にすると働き手の能力が半分になり初回の働き手には依らない [146 ms]', '失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 159 ms - PriceOfBread.Tests.dll (net10.0)']
+mu4 T3_ 1 ['  失敗 PriceOfBread.Tests.InstrumentsLaborCapTests.T3_labor_sだけを選んだ走りでも控えが埋まる [178 ms]', '失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 193 ms - PriceOfBread.Tests.dll (net10.0)']
+mu5 T1b 1 ['  失敗 PriceOfBread.Tests.InstrumentsLaborCapTests.T1b_労働力でない財の行は新しい列が非数 [178 ms]', '失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 193 ms - PriceOfBread.Tests.dll (net10.0)']
