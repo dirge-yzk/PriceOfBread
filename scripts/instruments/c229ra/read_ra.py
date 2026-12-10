@@ -196,7 +196,7 @@ def arm(base, armd, start=1):
     for p in seeds(armd, 'warentry').values():
         for r in rows(p):
             a[0] += int(fnum(r['evals'])); a[1] += int(fnum(r['r_canned'])); a[2] += int(fnum(r['sh_calls'])); a[3] += int(fnum(r['sh_canned']))
-    print(f'\n門 11（糧食・列の鍵 canned のまま）：r_canned÷evals {a[1]}/{a[0]}={a[1]/max(1,a[0]):.4f}・sh_canned÷sh_calls {a[3]}/{a[2]}={a[3]/max(1,a[2]):.4f}')
+    print(f'\n門 11（糧食・列の鍵 canned のまま）：r_canned÷evals {a[1]}/{a[0]}={a[1]/max(1,a[0]):.4f}・影の評価で門 11 に落ちた数 sh_canned {a[3]}（sh_calls は基線でも 0 の列＝割合にしない）')
 
 
 if __name__ == '__main__':
