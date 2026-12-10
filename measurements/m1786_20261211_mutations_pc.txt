@@ -1,0 +1,8 @@
+m1786 突然変異（--filter FullyQualifiedName~InstrumentsPricecostTests・隔離ビルド・実装コミットの木に 1 本ずつ当てて戻した）  署名: Claude Sonnet 5.5
+基準：InstrumentsPricecostTests＋InstrumentsLaborCapTests 37 本全て緑（Pricecost 30 本）。
+μ1 席の側の分子と分母の入れ替え（uSeat＝能力÷(需要＋輸出)）→赤 1 本（T23）
+μ2 付加価値の和に投入（原料）を入れる→赤 1 本（T24）
+μ3 差の式の 1＋0.5u を 1＋u に→赤 3 本（T25 の 3 例）
+μ4 前の年末の席の和を更新しない→赤 1 本（T26）
+μ5 見出しの列を入れ替える→赤 2 本（T27 ほか）
+台本 D:/PoB_work/c234pc_work/mut.py（muts 表）。試験の本数：+7（T23・T24・T25×3・T26・T27＝事前登録の +5 は方法の数・理論の例を数えると +7）→合流の --tests-delta は 7。
