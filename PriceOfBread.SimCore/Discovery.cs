@@ -464,7 +464,7 @@ public static class Discovery
                 if (p.GoodId < 0 || p.GoodId >= ng || !(Gate(r, p) > 0)) continue;
                 canMake[p.GoodId] = true;
                 if (eng is not null) eng[p.GoodId] += EngineerUse(p);
-                if (stockOn) labN += LaborUse(p);
+                if (stockOn) labN += LaborUse(p);   // (1762) 旧の eng と同じ巡回（州の State を見ない）＝自国の比 x＝a÷L_n の分子と分母は同じ巡回で数える
                 var lr = recipes[p.GoodId] ??= new List<Producer>(2);
                 bool seen = false; foreach (var q in lr) if (q.RecipeName == p.RecipeName) { seen = true; break; }
                 if (!seen) lr.Add(p);

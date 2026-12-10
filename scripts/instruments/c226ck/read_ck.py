@@ -102,10 +102,12 @@ if WREF is None:
     print(f'\n[P] 紙（知識の在庫）：w_ref＝基線の種ごとの w\' の中央値の中央値＝{WREF:.6f}（引数で与えれば固定）')
 else:
     print(f'\n[P] 紙（知識の在庫）：w_ref＝{WREF:.6f}（引数）')
-paper(B, '基線', WREF)
-paper(A, '腕', WREF)
+YB = paper(B, '基線', WREF)
+YA = paper(A, '腕', WREF)
 if N1:
-    paper(N1, 'n1', WREF)
+    YN = paper(N1, 'n1', WREF)
+    # (1762) 反証役の所見 1：経済の効きの量＝伸びの違う 2 つの世界（基線と n1）で、在庫が d に届く年の差（記録だけ・小さいと予言）
+    print('  経済の効きの量（n1−基線・年）：' + ' '.join(f'd{d}:{YN[d] - YB[d]:+g}' for d in ds if YN[d] < 9999 and YB[d] < 9999))
 print('  経路の確かめ（紙）：w\' を一律に 1.2 倍した基線の d の年（早まれば経済→知識の向き）')
 _tr = traj
 def traj(root, s, _f=_tr):
@@ -113,3 +115,69 @@ def traj(root, s, _f=_tr):
     return None if t is None else [(y, w, r * 1.2) for y, w, r in t]
 paper(B, '基線×1.2', WREF)
 traj = _tr
+
+# (1762) 反証役の所見 2：エンジンの在庫（clock_s の W 行の knowledgeDecades）が d に届いた年を、紙の [P] の腕の年と並べる。
+#   分母の比べ：計器が数えた全ての労働の使用 worldLaborPerMonth と、紙の L（labor_s の平＋農の売れ高＋W）の比（10 年ごと・種の中央値）。記録だけ。
+def engine_hits(root, s):
+    c = rows(os.path.join(root, f'clock_s{s}.tsv'))
+    if c is None or not c or 'knowledgeDecades' not in c[0]: return None
+    hit = {}
+    for x in c:
+        if x['kind'] != 'W': continue
+        try: D = float(x['knowledgeDecades'])
+        except ValueError: continue
+        if D != D: continue
+        y = int(x['year'])
+        for d in ds:
+            if d not in hit and D >= d: hit[d] = y
+    return hit
+
+def paper_L(root, s):
+    c = rows(os.path.join(root, f'clock_s{s}.tsv')); lb = rows(os.path.join(root, f'labor_s{s}.tsv'))
+    if c is None or lb is None or not c or 'worldLaborPerMonth' not in c[0]: return None
+    W = {int(x['year']): float(x['worldTotalPerMonth']) for x in c if x['kind'] == 'W'}
+    E = {}
+    for x in c:
+        if x['kind'] != 'W': continue
+        try: E[int(x['year'])] = float(x['worldLaborPerMonth'])
+        except ValueError: pass
+    L = {}
+    for x in lb:
+        if int(x['quarter']) % 4 != 3: continue
+        y = int(x['year']); L[y] = L.get(y, 0) + float(x['plainSoldPerMonth']) + float(x['farmSoldPerMonth'])
+    return {y: E[y] / (L[y] + W[y]) for y in E if y in L and y in W and L[y] + W[y] > 0 and E[y] == E[y]}
+
+print('\n[Q] エンジンの在庫（clock_s の knowledgeDecades）が d に届いた年（種の中央値・届かない種は 9999）と紙の [P] の腕の年')
+eh = [h for h in (engine_hits(A, s) for s in seeds) if h is not None]
+if not eh:
+    print('  腕の生に knowledgeDecades の列が無い（旗 0 か旧の木）')
+else:
+    print('d\tエンジン\t紙\t差（エンジン−紙）\t種')
+    for d in ds:
+        v = med([h.get(d, 9999) for h in eh])
+        print(f'{d}\t{v:g}\t{YA[d]:g}\t{v - YA[d]:+g}\t{len(eh)}')
+    rl = [r for r in (paper_L(A, s) for s in seeds) if r]
+    print('  分母の比 worldLaborPerMonth÷紙の L（10 年ごと・種の中央値）：' + ' '.join(
+        f'{dec}:{med([v for r in rl for y, v in r.items() if dec <= y < dec + 10]):.3f}' for dec in range(1780, 1950, 10)
+        if any(dec <= y < dec + 10 for r in rl for y in r)))
+
+# (1762) 反証役の所見 3：機関車と汽船を最初に開いた国（clock_s の E 行・種ごと）と、その時の自国の比の近似 x≈a÷(平＋農の売れ高)（labor_s の同じ年の第 4 四半期）。記録だけ。
+def first_nation(root, s, rowname):
+    c = rows(os.path.join(root, f'clock_s{s}.tsv')); lb = rows(os.path.join(root, f'labor_s{s}.tsv'))
+    if c is None: return None
+    es = [x for x in c if x['kind'] == 'E' and x['row'] == rowname]
+    if not es: return None
+    x0 = min(es, key=lambda x: (int(x['year']), int(x['quarter'])))
+    y, n = int(x0['year']), x0['ownNation']
+    lab = 0.0
+    for r in lb or []:
+        if int(r['year']) == y and int(r['quarter']) % 4 == 3 and r['nation'] == n:
+            lab += float(r['plainSoldPerMonth']) + float(r['farmSoldPerMonth'])
+    a = float(x0['ownPerMonth']) if x0['ownPerMonth'] not in ('nan', '') else float('nan')
+    return y, n, (a / lab if lab > 0 else float('nan'))
+
+print('\n[O] 機関車と汽船を最初に開いた国（種ごと：年・国・x の近似）')
+for rowname in ('機関車', '汽船'):
+    for lab, root in (('旧', B), ('新', A)):
+        fs = [(s, first_nation(root, s, rowname)) for s in seeds]
+        print(f'  {rowname} {lab}: ' + ' '.join(f's{s}:{f[0]}/{f[1]}/{f[2]:.2e}' if f else f's{s}:-' for s, f in fs))

@@ -544,7 +544,7 @@ public sealed class MultiNationSim
     }
     private bool[]? _worldDiscovered;   // ⚠セーブに載る（全ての国の World と同じ配列＝参照は1つ）
     /// <summary>(1762) 世界の知識の在庫（月）＝世界の高度労働の使用÷全ての労働の使用を、暦の動く四半期ごとに 3 か月ぶん積んだ和（旗 DiscoveryClockStock 1 のときだけ積む）。
-    /// 新しい状態の理由：比は 1800〜1940 年で平ら＝今の盤面から過去の使用の積みは導けない。⚠セーブに載る。</summary>
+    /// 新しい状態の理由：積みは経路に依る＝過去に比が違った世界を今の盤面と暦からは写せない（今の比×経過した月で写すと暦を読む形になる）。⚠セーブに載る。</summary>
     private double _knowledgeMonths;
     internal double KnowledgeMonths => _knowledgeMonths;
 
