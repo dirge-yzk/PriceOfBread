@@ -1,0 +1,34 @@
+(1781) c232mg 恒等：鉱脈の品位の配列 Region.MineralGradeFactor を消し、品位は読む所で残り÷初めの量と膝・床から導く（0 の 77）
+事前登録（実装のコミットより前の最初のコミット）。基準 m1779（origin/main c03df78c1）。
+
+[1] 恒等の線・予言
+- 予言：成績表 3 枚（素 5 種・M・S11）が m1779 と名乗り行を除いて全行バイト一致。.cost の推定は一致（0 秒・読む所の掛け算が増えるだけ）。
+- 根拠：配列は StepMineralDeposits が産出のある月にだけ dep から導いて書いていた（書き手はそこ 1 か所）。dep も産出のある月にしか変わらない（Discovery.cs:959 は注のみ）＝読む時に同じ式で導けば同じ値。
+  式・比べ・NaN の倒し方・足す順は同じ字で Region.GradeOf へ移す（Clamp・Max の位置を変えない）。
+- 国ごとの係数：膝と床は World.Coef の値。json と国の上書きは 0 件（計画で grep）＝全国で同じ値。割譲で州の国が変わった月も、書く時と読む時の係数が同じ値なので結果は同じ。
+- 浮動小数の順序が変わる箇所：0（式を字ごと移すだけ）。紙の台本：旧と新の食い違い 0 件（T1 の格子 72 点で数える）。
+- 形：品位を読む所（EconomyStep の 2 行と計器の 6 か所）が引数に Coefficients を足す。セーブに載る欄が 1 本減る（MineralGradeFactor）。
+- 一点だけ旧と違い得る所：旧は産出のある月にだけ品位を書いた＝産出の無い月は前の月の値が残る。dep が産出の無い月に変わる道が無いので同じ値（上記）。試験（DepositYearsPerMineralTests の月ごとの比べ）で確かめる。
+
+[2] 消す物と残す物
+- 消す：Model.cs の MineralGradeFactor（欄・EnsureMineralDeposits の 3 本目・MineralGrade の配列読み）・Simulation.cs StepMineralDeposits の品位の 4 行と書き込み 1 行と未使用になる局所 c。
+- 足す：Region.GradeOf(dep, ini, c)（internal static）・MineralGrade(int good, Coefficients c)。
+- 読み手の grep（c03df78c1・MineralGrade の呼び）：SimCore：EconomyStep.cs:895・:2589。計器：InstrumentsBuyShadow:44・MineCap:28・Mintreg:141（2 回）・Pricecost:149（2 回）・Recipeout:60・Slotcmp:73（Slotcmp は引数 Coefficients を足す＝試験 InstrumentsSlotcmpTests:104 の呼びも 1 引数足す）。Runner・App・Display は 0 件。
+- MineralGradeFactor の名の grep：SimCore（Model.cs・Simulation.cs のみ）・Tests（EconomyTests:297・InstrumentsPricecostTests:104・DepositInitFromCapacityTests:46・DepositYearsPerMineralTests:30・DiscoveryScoreTests:924）・scripts（c161pc0/mut.py・c231dp/mut_dp.py・m1184/reads1184.py＝過去の線の台本で走らせない・書き換えない）・POB_COEF の名前：なし（係数ではない）・SaveGame：リフレクションで全欄＝欄が 1 本減るだけ（savetest はフルスイートの中で回る）。
+- 残す（触れない理由）：名簿の値は持つ範囲に 0 件。Model.cs:720 FoodFill（名簿 52）は食の大枠・Simulation.cs:2276 付近 OverworkHealthSlope（名簿 203）は隣の関数・EconomyStep.cs:2586 CostPriceLevel（名簿 48）は値段と費用の大枠。膝と床の形と値・MineralCostFollowsGrade・案 S・計器の表の列と中身は入れない。
+- 他の線（c232fx）との重なり：EconomyStep.cs は fx が StapleShare2・StapleFill2（:2753〜:2806）・mg が :895 と :2589 の 2 行＝行が重ならない（合流で解く）。他のファイルは重ならない。WriterRatchetTests・Coefficients.cs は触れない。
+
+[3] 足す試験と突然変異
+- T1（PriceOfBread.Tests/MineralGradeDerivedTests.cs）：初めの量 6 通り×frac 12 通りの格子で、旧の式（試験の中に字を写した）と Region.GradeOf がビット一致・膝の外の係数 3 通りでも一致・床と 1 と NaN の要点。
+- T2：DepositYearsPerMineralTests の月ごとの比べ（旧の式の OldDeposit の Grade と r.MineralGrade が全ての月で一致・既存）。盤面の品位の直置きは、残りと初めの量の置きへ書き換える（EconomyTests:297＝残り 0 で床・InstrumentsPricecostTests:104＝品位 0.8 を膝と床から逆に解いた frac）。
+- T3：配列の無い州・初めの量 0・別の鉱物の席は動かない。
+- 突然変異（名指しの --filter FullyQualifiedName~MineralGradeDerived・全て赤の予言）：μ1 膝の Clamp を外す（T1 の膝 0 の係数で赤）・μ2 NaN を床へ倒す（T1 の NaN 行で赤）・μ3 初めの量 ≤0 を frac 0 と読む（T1 と T3 で赤）。台本 scripts/instruments/c232mg/mut_mg.py・出力 measurements/m1781_20261211_mut_mg.txt。
+- ソースを走査する番人（㉘）：RetiredNameRosterTests に DeletedMg1781（MineralGradeFactor）を 1 行足す＝SimCore・Runner・App・Display での読み手は 0 件で緑の予言。route_anchors・WriterRatchetTests の宣言の表・工業化度の読み手の許可表・new MoneyStock( の件数は触れない（件数の予言は変化 0）。
+- 書き換える試験（★(743) の外の書き換えは無い・全て〈配列の直置き〉→〈残りと初めの量の置き〉と、引数の追加）：EconomyTests:297 と :332・:378、InstrumentsPricecostTests:104、DiscoveryScoreTests:924・DepositInitFromCapacityTests:46・:69・:96・DepositYearsPerMineralTests:30・:70・:71・:114・:184・:185（Assert の期待は同じ）、MineCapInstrumentTests:61、InstrumentsSlotcmpTests:104（引数 1 つ）。値の許容を変える所は 0（ビットで合わない時は報告の先頭に書く）。
+
+[4] 合流の腕 Z への宣言（ident.sh の旗の字のまま）
+- 段 1（素の 5 種の全行一致・計算量の件数・計器つき 10 種の小さい表）。宣言は無し（--grown-ok・--added-tables・--cost-allow なし）。--tests-delta：足した試験は T1・T3 の 2 本（MineralGradeDerivedTests）と名簿の 1 行（件数は theory 展開次第）＝合流が数える。
+- 計器は読み口の引数だけの変更で表の中身は変わらない＝段 1 で足りる（AI の推奨・段 2 にするかは合流が決める）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ、この変更を外して報告に回す。
+- 自前の ident・腕 B は回さない。フルスイートは最後の木で 1 回（SKIPINS=1）。savetest・leakhunt はフルスイートの中で回る。
