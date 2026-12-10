@@ -101,3 +101,21 @@ Discovery.cs の r.TotalIndustrialization（名簿 4）・w.DiscoveryPrice（名
 ow は腕 Z の木（ow の前）に入らない＝宣言なし。参考（計器のコミット単独の木なら）：--grown-ok engineer_s（右端に 3 列）・--tests-delta +4（新しい試験ファイルの T1〜T4）。
 == 計算量の割り当て ==
 推定 +0.00 秒（件数の行は不変）。上限 248.5 秒・余り M 34.9 秒。
+
+== 追記 1（20:23・旗 1 の挙動のコミット b2191338e の後・腕の前）==
+- 突然変異の表（使い捨ての木 D:/PoB_work/c230ow_work/mut・名指しの --filter・出力 measurements/m1776_20261210_mut/・台本 scripts/instruments/c230ow/mut_ow.sh・mut_ow.py・mut_table.py）：
+  μ	T1	T2	T3	T4	T5	予言の門
+  mu1	赤	赤	赤	緑	赤	T1（旗 0＝旧の a÷labN の形も同じ＝T1 で赤）
+  mu2	赤	赤	赤	緑	赤	T2
+  mu3	緑	赤	緑	緑	赤	T5
+  mu4	赤	赤	赤	緑	赤	T5
+  mu5	緑	緑	赤	緑	緑	T3
+  mu6	緑	緑	緑	赤	緑	T4（足した：世界の和を Nations の逆の順に積む＝T4 を落とす突然変異が表に無かったため腕の前に足した）
+  全ての μ が予言の門で赤。
+- 形の端の名乗り（§0-1 に書いた形のまま）：見え方に世界の和が無い盤面（国 1 つ・試験の見え方）は自国の財ごとの和を世界とみなす（Score の engW＝view.EngWorld ?? eng）。
+- 旧の規則の番人の書き換え（㉜ の改め・区分＝旧の規則そのものを固定）：
+  DiscoveryClockTests.cs:44 CHandStock(a, labN, am)→CHandWorld(a, Σa, h)・:197 前後と :436 前後の見え方に試験の側の世界の和（DiscoveryWorldShareTests.HandEngWorld）を渡す・Σa は同じ親の財の集合で足す。守っていた性質（70×S×C・A＝0 で 0・人口を読まない・d≦0 は別）は残した。
+  DiscoveryEngineerTests.cs:33〜:46 HandLaborN を消した（読み手 0）・OwnShare は h＝s×(1−c)÷c（s＝A÷Σa・Σa は ParentEngineersByRow の新しい出口）。
+  DiscoveryClockStockTests.cs:102〜:113（持ち主の外）T1 の見え方に同じ盤面の世界の和を渡す（全ての産出を 3 倍した後も見え方が古い世界の和を持って赤になった＝前提の見え方の取り違え・Assert の文と閾値は同じ）。
+  InstrumentsTests.cs:2492（持ち主の外）engineer_s の末尾 3 列の番人：needTerm〜cost を 10〜12 列目で見る＋右端の新しい 3 列の名を見る（表の列を足した番人）。
+- 絞った試験（線の確かめ・フルスイートではない）：Discovery の 6 クラス＋技師の表の番人 71 本緑（旗 1 の木 b2191338e 相当）。フルスイートは後半の担当が回す。
