@@ -182,3 +182,7 @@ T は係数 InvadeMarchKmPerMonth・InvadeSailKmPerMonth を試験の中で置�
 ・μ6 を足す：取引できない財の条件を外す → T4 の後半（取引できないパンで開く）で赤の予言。
 ・invade_s の列の数は 13 本（rationMonths・rationReq・rationHold・oldCannedStock・rationDelivered＋rationBuy_<id> 8 本）。計器の受け口は Instruments.cs の Invaded の直前に置いた（書き手の塊の外・同じファイルの侵略の受け口の隣）。
 ・World.cs の行は +31（糧食の塊より後の [CallerLineNumber] の Transfer の呼び出し 1 本の鍵の行の番号がずれる＝既知の揺れ）。
+
+■ 追記 2（腕の前）：計器の番人 T6 を足した（invade_s の右端の列＝実際に動いた量・届いた量・旧の缶詰の在庫・持てる量を手で数えて比べる）。
+  突然変異 μ7：計器の届いた量から劣化を外す → T6 赤の予言。試験の数の予言は 3822→3828（新しい試験 6 本・FullLength 6 のまま）。
+  InvadeRationTests は [Collection("Instruments")]（計器の静的な状態を使う T6 のため）。

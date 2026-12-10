@@ -9,6 +9,7 @@ namespace PriceOfBread.Tests;
 /// 期待は試験の側で手で書く：要る量 40（基礎 20＋標的の軍事力 1×20）・パンの劣化 0.25・缶詰の劣化 0.005（goods.json の値を literal で）。
 /// 遠征の月数 T は行軍の速さの係数を試験の中で置いて動かす（速さ 1 で読んだ月数＝距離 km・速さ＝距離÷T で T を置く）。
 /// </summary>
+[Collection("Instruments")]   // T6 が計器の静的な状態を使う
 public class InvadeRationTests
 {
     // 糧食の財（栄養 1.0・取引できる）＝手で書いた一覧（エンジンの判定から作らない）
@@ -156,5 +157,42 @@ public class InvadeRationTests
         }
         Assert.True(foodGoods >= 2, $"前提が崩れた：糧食を {foodGoods} 財しか買っていない");
         Assert.Equal(-paid, w.TreasuryLedger[(int)TreasuryCat.WarCost] - led0, 9);
+    }
+    /// <summary>T6（計器）：invade_s の右端の列が、首都の市場で実際に動いた量・劣化を掛けた届いた量・旧の缶詰の在庫・持てる量を書く（教訓 ①⑮）。期待は試験の側で手で数える。</summary>
+    [Fact]
+    public void T6_計器の列は実際に動いた量と届いた量と旧の規則の在庫を書く()
+    {
+        bool saved = Instruments.On;
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_ra_t6_" + System.Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(dir);
+        Instruments.Configure(dir, null);
+        const ulong seed = 1789UL;
+        double b0, b1, keep = BreadKeep * BreadKeep;
+        try
+        {
+            var (sim, w, target) = Board();
+            Instruments.Phase(sim, seed, "open");
+            var m = w.Region.Markets;
+            SetMonths(w, target, 2);
+            m[Catalog.BreadId].Stock = b0 = 500;
+            Assert.True(w.CanInvade(target, out string why), $"前提が崩れた：侵攻できない（{why}）");
+            Assert.True(w.Invade(target));
+            b1 = m[Catalog.BreadId].Stock;
+            Instruments.Close(sim);
+        }
+        finally { Instruments.On = saved; }
+        var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "invade_s1789.tsv"));
+        Assert.Equal(2, lines.Length);   // 遠征 1 件
+        var h = lines[0].Split('	'); var f = lines[1].Split('	');
+        Assert.Equal(h.Length, f.Length);
+        double D(string n) { int i = System.Array.IndexOf(h, n); Assert.True(i >= 0, n + " の列が無い"); return double.Parse(f[i], System.Globalization.CultureInfo.InvariantCulture); }
+        Assert.Equal(2.0, D("rationMonths"), 6);
+        Assert.Equal(Req, D("rationReq"), 6);
+        Assert.Equal(b0 * keep, D("rationHold"), 6);
+        Assert.Equal(0.0, D("oldCannedStock"));
+        Assert.Equal(b0 - b1, D("rationBuy_" + Catalog.BreadId), 6);
+        Assert.Equal(Req, D("rationDelivered"), 6);
+        Assert.Equal(0.0, D("rationBuy_" + Catalog.CannedFoodId));
+        System.IO.Directory.Delete(dir, true);
     }
 }
