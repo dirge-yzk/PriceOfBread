@@ -145,7 +145,8 @@ public class StapleBudgetBindTests
     }
 
     /// <summary>G4（門・端）：(a) 予算 0 と負の POP・R＝0 の POP は全ての財で 0。(b) 在庫のある月（籠の全ての財の在庫が記した需要の和以上＝配り率 1・買いで予算が減る）と (c) 空の棚の財と在庫のある財が混ざる月の在庫のある財は、
-    /// 財ごとの記した需要が旧の形 min(上限, 今の残りの予算÷買い値) にビットで等しい（盤面 100 ずつ・試験が払いを写して予算を減らす）。対照：(b) で今の予算が縛る行が 20 以上・(c) で前の空の棚の財で記した行が 50 以上。</summary>
+    /// 財ごとの記した需要が旧の形 min(上限, 今の残りの予算÷買い値) にビットで等しい（盤面 100 ずつ・試験が払いを写して予算を減らす）。対照：(b) で今の予算が縛る行が 20 以上・(c) で前の空の棚の財で記した行が 50 以上。
+    /// (d)（追記 2）：(c) の月の空の棚の財（j≧1）の記した需要が min(上限, (今の残りの予算−U)÷買い値) にビットで等しい（U は試験が書く積み）。対照：前の在庫のある財が一部だけ払われた行 50 以上・U が縛る行 20 以上。</summary>
     [Fact]
     public void G4_予算0とR0と在庫のある月は今の値のまま()
     {
@@ -170,11 +171,29 @@ public class StapleBudgetBindTests
         _out.WriteLine($"在庫のある月の行 {rows}・今の予算が縛る行 {bind}");
         Assert.True(rows >= 200 && bind >= 20, $"対照：行 {rows}・縛る行 {bind}");
         // (c) 空の棚と在庫のある財が混ざる月（偶数の番の財は在庫 0・奇数の番は必要の和の 3 割÷財の数）：在庫のある財の記した需要は、前の空の棚の財で記した金額があっても旧の形にビットで等しい（買いを塞がない）。
-        int mixed = 0, mixedAfter = 0;
+        int mixed = 0, mixedAfter = 0, dRows = 0, dPart = 0, dBind = 0;
         foreach (var z in ZeroBoards(100, 17852))
         {
             var bd = z with { S = z.Bp.Select((_, j) => j % 2 == 0 ? 0.0 : 0.3 * z.R.Sum() / z.Bp.Length).ToArray() };   // 在庫のある財も必要の和に届かない＝届かない残りが空の棚の財に記される
             var (D, Cap, Bn, Rn, _) = Round(bd, true);
+            // (d)（追記 2）：空の棚の財（偶数の番・j≧1）の記した需要は min(上限, (今の残りの予算−U)÷買い値)。U は試験が書く＝前の財までの (d−d×ρ)×買い値 の積み（ρ＝min(在庫, Σd)÷Σd・Σd≦1e-12 は 0）
+            var U = new double[D[0].Length];
+            for (int j = 1; j < bd.Bp.Length; j++)
+            {
+                double sd = 0; for (int i = 0; i < D[j - 1].Length; i++) sd += D[j - 1][i];
+                double rp = sd > 1e-12 ? Math.Min(bd.S[j - 1], sd) / sd : 0;
+                for (int i = 0; i < U.Length; i++) U[i] = U[i] + (D[j - 1][i] - D[j - 1][i] * rp) * bd.Bp[j - 1];
+                if (j % 2 != 0) continue;
+                for (int i = 0; i < bd.R.Length; i++)
+                {
+                    if (!(bd.R[i] > 0)) continue;
+                    bool ok = Rn[j][i] > 1e-9 * bd.R[i];
+                    double an = (Bn[j][i] - U[i]) / bd.Bp[j], ao = Bn[j][i] / bd.Bp[j];
+                    double exp = ok && an > 0 ? Math.Min(Cap[j][i], an) : 0, old = ok && ao > 0 ? Math.Min(Cap[j][i], ao) : 0;
+                    dRows++; if (rp > 0 && rp < 1 && D[j - 1][i] > 0) dPart++; if (exp < old) dBind++;
+                    Assert.True(D[j][i] == exp, $"混ざる月の空の棚 POP {i} 財 {j}：{D[j][i]:R}≠試験の式 {exp:R}（U {U[i]:R}）");
+                }
+            }
             for (int j = 1; j < bd.Bp.Length; j += 2)
                 for (int i = 0; i < bd.R.Length; i++)
                 {
@@ -187,6 +206,8 @@ public class StapleBudgetBindTests
         }
         _out.WriteLine($"混ざる月の在庫のある財の行 {mixed}・前の空の棚の財で記した行 {mixedAfter}");
         Assert.True(mixedAfter >= 50, $"対照：前の空の棚の財で記した行 {mixedAfter}");
+        _out.WriteLine($"(d) 空の棚の行 {dRows}・前の在庫のある財が一部だけ払われた行 {dPart}・U が縛る行 {dBind}");
+        Assert.True(dPart >= 50 && dBind >= 20, $"対照 (d)：一部だけ払われた行 {dPart}・U が縛る行 {dBind}");
     }
 
     /// <summary>G3（門・月の道）：StapleSpreadTests の 1 か月（EconomyStep.Run・主食の作り手を外す・在庫 5 財とも 0・全ての POP の 1 人あたりの貯蓄 0.05・借りなし・計器 on）。
@@ -213,6 +234,8 @@ public class StapleBudgetBindTests
         _out.WriteLine($"州×月 {z.Z0RegN}・POP の行 {z.Z0PopN}・予算の和 {z.Z0Bud:G6}・金額÷予算 旧 {z.Z0Old / z.Z0Bud:G6}・新 {z.Z0New / z.Z0Bud:G6}・エンジン {z.Z0Eng / z.Z0Bud:G6}・旧で 1 超 {z.Z0Old1}・エンジンで 1 超 {z.Z0Eng1}・比の最大 旧 {z.Z0OldMax:G6}・エンジン {z.Z0EngMax:G6}");
         Assert.True(z.Z0RegN == 1 && z.Z0PopN >= 3 && z.Z0Old1 >= 1, $"対照：州×月 {z.Z0RegN}・POP の行 {z.Z0PopN}・旧で 1 超 {z.Z0Old1}");
         Assert.True(z.Z0Eng1 == 0, $"エンジンの記した金額が予算を超える行 {z.Z0Eng1}（比の最大 {z.Z0EngMax:R}）");
+        _out.WriteLine($"空の棚で縛りが効いた行 {z.EbBindN}・金額 {z.EbBindMoney:G6}");
+        Assert.True(z.EbBindN >= 1 && z.EbBindMoney > 0, $"計器 ebBind（追記 2）：行 {z.EbBindN}・金額 {z.EbBindMoney:R}");
         Assert.True(Math.Abs(z.Z0Eng - z.Z0New) <= 1e-12 * z.Z0Bud, $"エンジンの和 {z.Z0Eng:R}≠計器の新の形の和 {z.Z0New:R}");
         for (int k = 0; k < 5; k++) Assert.True(a[k] == b2[k], $"財 {k}：1 度目 {a[k]:R}≠2 度目 {b2[k]:R}（前の月の積みの持ち越し）");
     }
