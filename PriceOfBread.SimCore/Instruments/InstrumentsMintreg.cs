@@ -133,9 +133,13 @@ public static partial class Instruments
                     ga is null ? 0 : r.Markets[ag].LastDemand, gu is null ? 0 : r.Markets[au].LastDemand,
                     wAg, wLp, wLp > 0 ? wAg / wLp : double.NaN })
                     sb.Append('\t').Append(FR(v));
+                // (1778) 鉱脈は鉱物ごと：grade＝金と銀の席の品位を今の産出（prodAu・prodAg）で重みづけた値（産出が無い行は nan）・depositFrac＝金と銀の席の Σ残り÷Σ初めの量
+                double wgAg = prodAg > 0 ? prodAg : 0, wgAu = prodAu > 0 ? prodAu : 0;
+                int kAg = Region.MineralSlot(ag), kAu = Region.MineralSlot(au);
+                double iniAuAg = r.MineralDepositInitial is { } mi ? mi[kAg] + mi[kAu] : 0;
                 sb.Append('\t').Append(I(nLp)).Append('\t').Append(empN > 0 ? FR(emp / empN) : "nan")
-                  .Append('\t').Append(FR(r.MineralGradeFactor))
-                  .Append('\t').Append(r.MineralDepositInitial > 1e-9 ? FR(r.MineralDeposit / r.MineralDepositInitial) : "nan");
+                  .Append('\t').Append(wgAg + wgAu > 0 ? FR((wgAg * r.MineralGrade(ag) + wgAu * r.MineralGrade(au)) / (wgAg + wgAu)) : "nan")
+                  .Append('\t').Append(iniAuAg > 1e-9 ? FR((r.MineralDeposit![kAg] + r.MineralDeposit[kAu]) / iniAuAg) : "nan");
                 sk.W.WriteLine(sb.ToString());
                 MintregAccs.AddOrUpdate(r, new MintregAcc());
             }

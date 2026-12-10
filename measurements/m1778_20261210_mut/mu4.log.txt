@@ -1,0 +1,17 @@
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\TestplayTextTests.cs(59,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する [1 s]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T6_石炭を掘っても金の品位の道は金だけの州と同じ [23 ms]
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.産出が目標に寄り切った月の捕捉でも初めの量は目標の年率に年数を掛けた量 [19 ms]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T1_初めの量は鉱物ごとに目標の年率にその財の年数を掛けた量 [18 ms]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T3_金だけの州の品位の道は旧の式と全ての月でビット一致 [15 ms]
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T2_品位が膝に届く月は財の年数に比例して延びる [15 ms]
+   Assert.Equal() Failure: Values differ
+失敗!   -失敗:     6、合格:     3、スキップ:     0、合計:     9、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

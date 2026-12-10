@@ -912,7 +912,7 @@ public class DiscoveryScoreTests
     }
 
     /// <summary>開いた鉱床の富鉱は開いた財の生産者だけ（検討 Q13 (c)・旧＝州の全ての鉱物の MineralDepletion）：同じ州の他の生産者の生産性は1ビットも変わらない・
-    /// 開いた生産者は ×GoldRushEndowment・操業規模≥1（開口＝即産）・州の鉱脈在庫は BonanzaDepositYears×初期在庫÷DepositYearsAtBirth だけ増える。
+    /// 開いた生産者は ×GoldRushEndowment・操業規模≥1（開口＝即産）・鉱脈の初めの量と残りは動かない（(1778) 鉱物ごと＝開いた後の最初の産出の月にその財の年数で捕らえる・旧の足しの係数は消した）。
     /// ⚠壊し方＝州の全ての鉱物に富鉱を掛ける → 他の生産者が変わる＝赤。</summary>
     [Fact]
     public void 開いた鉱床の富鉱は開いた財の生産者だけ()
@@ -920,7 +920,9 @@ public class DiscoveryScoreTests
         var sim = Board();
         var (w, r, p) = Site(sim, "ルイジアナの硫黄");
         var before = r.Producers.Select(q => q.Productivity).ToArray();
-        r.MineralDepositInitial = 1000; r.MineralDeposit = 400;
+        int k = Region.MineralSlot(p.GoodId);
+        r.MineralDepositInitial = null; r.MineralDeposit = null; r.MineralGradeFactor = null; r.EnsureMineralDeposits();
+        r.MineralDepositInitial![k] = 1000; r.MineralDeposit![k] = 400;
         var c = w.Coef;
         Discovery.OpenSite(w, r, p, c);
         Assert.True(p.SiteFound);
@@ -931,7 +933,8 @@ public class DiscoveryScoreTests
             else Assert.Equal(before[i], q.Productivity);
         }
         Assert.True(p.Scale >= 1.0);
-        Assert.Equal(400 + c.BonanzaDepositYears * 1000 / c.DepositYearsAtBirth, r.MineralDeposit, 9);
+        Assert.Equal(1000.0, r.MineralDepositInitial[k]);
+        Assert.Equal(400.0, r.MineralDeposit[k]);
     }
 
     // ===== ★世界のゲート（2026-10-01 (150)）＝工場の蒸気動力・近代港湾＝「蒸気機関」の行・鉄道輸送＝「機関車」の行・冷蔵＝「冷蔵」の行（旧＝技術水準の時計と工業化度の傾斜）の番人 =====

@@ -23,9 +23,9 @@ public static partial class Instruments
                 var x = RoRead(w, r, p);
                 double price = r.Markets[g].Price;
                 double margin = x.Mc > 1e-9 ? (price - x.Mc) / x.Mc : 0.0;
-                double dep = r.MineralDepositInitial > 0 ? r.MineralDeposit / r.MineralDepositInitial : double.NaN;
+                int mk = Region.MineralSlot(g); double dep = r.MineralDepositInitial is { } mi && mi[mk] > 0 ? r.MineralDeposit![mk] / mi[mk] : double.NaN;   // (1778) その鉱物の鉱脈
                 bool nat = r.NationalizedMask != 0 && Nationalization.SectorOf(g) == NationalizedSector.Mines && (r.NationalizedMask & (1 << (int)NationalizedSector.Mines)) != 0;
-                rows.Add(new McProd(g, x.Class, p.Output, p.BuiltScale, dep, r.MineralGradeFactor, 1.0 + margin, nat, price, x.Mc));
+                rows.Add(new McProd(g, x.Class, p.Output, p.BuiltScale, dep, r.MineralGrade(g), 1.0 + margin, nat, price, x.Mc));
             }
         }
         return rows;

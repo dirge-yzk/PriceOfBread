@@ -101,7 +101,7 @@ public class InstrumentsPricecostTests
         var p = new Producer { GoodId = Catalog.CoalId, IsRgo = true, BuysLabor = true, Capacity = 10, LastInputFill = 1, Output = 5, MarginalCost = 0.4,
             Inputs = [new Input(Catalog.LaborId, 0.5), new Input(Catalog.IronId, 0.1)] };
         Assert.True(Catalog.IsMineral(p.GoodId), "盤面の前提：鉱物の財");
-        var r = Reg("a", p); r.MineralGradeFactor = 0.8;
+        var r = Reg("a", p); r.EnsureMineralDeposits(); r.MineralGradeFactor![Region.MineralSlot(p.GoodId)] = 0.8;   // (1778) 鉱物ごとの鉱脈
         r.Markets[Catalog.LaborId].Price = 0.9; r.Markets[Catalog.IronId].Price = 2.5; r.Markets[Catalog.CoalId].Price = 3.0;
         var w = Wd(c, r); w.CostPriceLevel = 1.6;
         EconomyStep.SupplyTargetAt(p, r, c, w, false, 1.0, out _, out double mcEngine, out _);

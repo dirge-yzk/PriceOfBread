@@ -30,10 +30,8 @@ public sealed partial class Coefficients
     public Share CapitalControlOpenness = new(0.25);       // 規制下の資本開放度
     public double CapitalControlPrefScale = 1.0;       // 資本の反対の強さ＝対外保有(CapitalAbroad÷名目GDP)に掛ける倍率
     // ==== 銀本位と大デフレ（2026-08-13・docs/202608/20260812_銀本位と大デフレ.REVERTED_部分完了.md）====
-    public double DepositYearsAtBirth = 100.0;    // 初期鉱脈の大きさ＝捕捉の月の DesiredOutput（能力×採算）の年率で掘り続けて何年分か（(1530) 以前はその月の産出の年率・3倍掘れば33年で膝に届く）
     public Share DepositGradeKnee = new(0.5);         // 残量がこの割合を切ると品位が線形に低下し始める（浅い高品位層が尽きる点）
     public double DepositGradeFloor = 0.15;       // 掘り尽くしたあとの品位（深部の残滓＝ゼロにしない。閉山は採算側が決める）
-    public double BonanzaDepositYears = 60.0;     // 大鉱床の発見が州の鉱脈に足す量（初めの量の年率換算の年数＝初めの量×これ÷DepositYearsAtBirth・産地の発見 Discovery.OpenSite）
     public double RgoScaleSpeedFactor = 0.25;   // 鉱山・畑の規模調整速度の倍率（坑道・開墾＝年単位。時定数は均衡を動かさない＝掃討基準の免除カテゴリ）
     public RatePerMonth MintFloorBuyRatePerMonth = new(0.25);    // 床モードの月次購入率（在庫のこの割合まで/月）
     public RatePerMonth MintReserveSellRatePerMonth = new(0.08); // 法が本位金属を捨てたあと準備を市場へ売る月次率（独1873-79のターラー銀売却＝暴落を深めた投げ売り。売り切りに約1年）

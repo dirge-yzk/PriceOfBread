@@ -1,0 +1,11 @@
+applied mu3
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c231dp_mut\PriceOfBread.Tests\TestplayTextTests.cs(59,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c231dp_mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T4_大鉱床を開いても鉱脈は動かず開いた後の最初の産出の月にその財の年数で捕らえる [4 s]
+   Assert.Equal() Failure: Values differ
+失敗!   -失敗:     1、合格:     9、スキップ:     0、合計:    10、期間: 6 s - PriceOfBread.Tests.dll (net10.0)

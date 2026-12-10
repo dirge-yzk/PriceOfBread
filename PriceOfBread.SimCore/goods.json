@@ -12,7 +12,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 10000
   },
   {
     "id": 1,
@@ -27,7 +28,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 8000
   },
   {
     "id": 2,
@@ -42,7 +44,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 3,
@@ -57,7 +60,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 4,
@@ -72,7 +76,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 5,
@@ -87,7 +92,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 6,
@@ -102,7 +108,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 7,
@@ -117,7 +124,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 8,
@@ -132,7 +140,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 9,
@@ -147,7 +156,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 10,
@@ -162,7 +172,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 11,
@@ -177,7 +188,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 12,
@@ -192,7 +204,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 13,
@@ -207,7 +220,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 14,
@@ -222,7 +236,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 15,
@@ -237,7 +252,8 @@
     "grainChain": true,
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 16,
@@ -252,7 +268,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.2,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 17,
@@ -267,7 +284,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 18,
@@ -282,7 +300,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 19,
@@ -297,7 +316,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.15,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 20,
@@ -312,7 +332,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.2,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 21,
@@ -327,7 +348,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 22,
@@ -342,7 +364,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 23,
@@ -357,7 +380,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 24,
@@ -372,7 +396,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 25,
@@ -387,7 +412,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 26,
@@ -402,7 +428,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 27,
@@ -430,7 +457,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 28,
@@ -454,7 +482,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 29,
@@ -478,7 +507,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 30,
@@ -502,7 +532,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 31,
@@ -530,7 +561,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 32,
@@ -558,7 +590,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 33,
@@ -586,7 +619,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 34,
@@ -614,7 +648,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 35,
@@ -634,7 +669,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 36,
@@ -654,7 +690,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 37,
@@ -674,7 +711,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 38,
@@ -694,7 +732,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 39,
@@ -714,7 +753,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 40,
@@ -734,7 +774,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 41,
@@ -758,7 +799,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 42,
@@ -778,7 +820,8 @@
     "grainChain": true,
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 43,
@@ -798,7 +841,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.15,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 44,
@@ -818,7 +862,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 45,
@@ -842,7 +887,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 46,
@@ -866,7 +912,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 47,
@@ -890,7 +937,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 48,
@@ -910,7 +958,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 49,
@@ -934,7 +983,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 50,
@@ -962,7 +1012,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 51,
@@ -986,7 +1037,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 52,
@@ -1014,7 +1066,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 53,
@@ -1042,7 +1095,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 54,
@@ -1062,7 +1116,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.25,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 55,
@@ -1090,7 +1145,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 56,
@@ -1114,7 +1170,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 57,
@@ -1146,7 +1203,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 58,
@@ -1166,7 +1224,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 59,
@@ -1190,7 +1249,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 60,
@@ -1210,7 +1270,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 61,
@@ -1230,7 +1291,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 62,
@@ -1258,7 +1320,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 63,
@@ -1282,7 +1345,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 64,
@@ -1306,7 +1370,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 65,
@@ -1330,7 +1395,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 66,
@@ -1345,7 +1411,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 67,
@@ -1360,7 +1427,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 68,
@@ -1384,7 +1452,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 69,
@@ -1412,7 +1481,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 70,
@@ -1436,7 +1506,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 71,
@@ -1464,7 +1535,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 72,
@@ -1488,7 +1560,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 73,
@@ -1512,7 +1585,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 74,
@@ -1540,7 +1614,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 75,
@@ -1564,7 +1639,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 76,
@@ -1588,7 +1664,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 77,
@@ -1612,7 +1689,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 78,
@@ -1636,7 +1714,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 79,
@@ -1660,7 +1739,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 80,
@@ -1688,7 +1768,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 81,
@@ -1716,7 +1797,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 82,
@@ -1740,7 +1822,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 83,
@@ -1755,7 +1838,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 84,
@@ -1770,7 +1854,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 85,
@@ -1790,7 +1875,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 86,
@@ -1814,7 +1900,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 87,
@@ -1834,7 +1921,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 88,
@@ -1849,7 +1937,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 89,
@@ -1864,7 +1953,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 90,
@@ -1888,7 +1978,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 91,
@@ -1903,7 +1994,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 92,
@@ -1918,7 +2010,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 93,
@@ -1933,7 +2026,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 94,
@@ -1953,7 +2047,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 95,
@@ -1977,7 +2072,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 96,
@@ -2005,7 +2101,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 97,
@@ -2025,7 +2122,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 98,
@@ -2040,7 +2138,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.2,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 99,
@@ -2064,7 +2163,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 100,
@@ -2084,7 +2184,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 101,
@@ -2108,7 +2209,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 102,
@@ -2128,7 +2230,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 103,
@@ -2148,7 +2251,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 104,
@@ -2176,7 +2280,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 105,
@@ -2191,7 +2296,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.2,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 106,
@@ -2206,7 +2312,8 @@
     "grainChain": false,
     "nutrition": 1,
     "wearRatePerMonth": 0.06,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 107,
@@ -2221,7 +2328,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 108,
@@ -2236,7 +2344,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 109,
@@ -2251,7 +2360,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.02,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 110,
@@ -2266,7 +2376,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 100
   },
   {
     "id": 111,
@@ -2281,7 +2392,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 112,
@@ -2309,7 +2421,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 113,
@@ -2337,7 +2450,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 114,
@@ -2352,7 +2466,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 115,
@@ -2376,7 +2491,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 116,
@@ -2400,7 +2516,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 117,
@@ -2424,7 +2541,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.04,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 118,
@@ -2448,7 +2566,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 119,
@@ -2476,7 +2595,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 120,
@@ -2508,7 +2628,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 121,
@@ -2536,7 +2657,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 122,
@@ -2564,7 +2686,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 123,
@@ -2588,7 +2711,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 124,
@@ -2612,7 +2736,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 125,
@@ -2632,7 +2757,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 1,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 126,
@@ -2656,7 +2782,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.005,
-    "use": "Held"
+    "use": "Held",
+    "depositYears": 0
   },
   {
     "id": 127,
@@ -2671,7 +2798,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 128,
@@ -2691,7 +2819,8 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.03,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   },
   {
     "id": 129,
@@ -2715,6 +2844,7 @@
     "grainChain": false,
     "nutrition": -1,
     "wearRatePerMonth": 0.00168,
-    "use": "Consumed"
+    "use": "Consumed",
+    "depositYears": 0
   }
 ]

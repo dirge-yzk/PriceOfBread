@@ -1,0 +1,12 @@
+applied mu4
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.旗1の鉱脈の初めの量は寄せの途中でも目標の年率に年数を掛けた量で大鉱脈もそれに比例する [3 s]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T4_大鉱床を開いても鉱脈は動かず開いた後の最初の産出の月にその財の年数で捕らえる [3 s]
+  失敗 PriceOfBread.Tests.DepositInitFromCapacityTests.産出が目標に寄り切った月の捕捉でも初めの量は目標の年率に年数を掛けた量 [48 ms]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T6_石炭を掘っても金の品位の道は金だけの州と同じ [51 ms]
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T1_初めの量は鉱物ごとに目標の年率にその財の年数を掛けた量 [34 ms]
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T3_金だけの州の品位の道は旧の式と全ての月でビット一致 [63 ms]
+   Assert.Equal() Failure: Values differ
+  失敗 PriceOfBread.Tests.DepositYearsPerMineralTests.T2_品位が膝に届く月は財の年数に比例して延びる [29 ms]
+   Assert.Equal() Failure: Values differ
+失敗!   -失敗:     7、合格:     3、スキップ:     0、合計:    10、期間: 5 s - PriceOfBread.Tests.dll (net10.0)

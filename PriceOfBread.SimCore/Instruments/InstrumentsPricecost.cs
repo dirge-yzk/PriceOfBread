@@ -146,7 +146,7 @@ public static partial class Instruments
     internal static double PcUnitCost(Producer s, Region r, World? w, Coefficients c, out double self, out double labor, out double input)
     {
         self = s.MarginalCost * (w?.CostPriceLevel ?? 1.0);
-        if (c.MineralCostFollowsGrade > 0 && s.IsRgo && Catalog.IsMineral(s.GoodId) && r.MineralGradeFactor > 1e-9) self /= r.MineralGradeFactor;
+        if (c.MineralCostFollowsGrade > 0 && s.IsRgo && Catalog.IsMineral(s.GoodId) && r.MineralGrade(s.GoodId) > 1e-9) self /= r.MineralGrade(s.GoodId);
         labor = 0; input = 0;
         foreach (var inp in s.Inputs)
         {
