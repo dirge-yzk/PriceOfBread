@@ -405,5 +405,5 @@ wc	英	1913	0.5428
   - DiscoveryParallelTests.cs:59：並列と逐次の一致の和に、席の配列の全ての値を入れる（null の州は足さない）。
 - 持ち主の外に触れた行（§0 (b) のとおり）：Model.cs（Region の 3 つの欄と鉱物の席の表と読み口）・EconomyStep.cs:895・:2589・計器 6 本の読み口・
   Coefficients.p10_ai_silver_overrides.cs:35 の注（DepositYearsAtBirth の名が残るので直した）。
-- 見つけた物（直さない・申し送り）：RetiredNameRosterTests.cs の名簿 RenamedRa1772 の正規表現に、 の代わりに制御文字（0x08・後退）が 2 つ入っている＝その名簿の行は何にも当たらない（番人が空回り）。
+- 見つけた物（直さない・申し送り）：RetiredNameRosterTests.cs の名簿 RenamedRa1772 の正規表現に、\b の代わりに制御文字（0x08・後退）が 2 つ入っている＝その名簿の行は何にも当たらない（番人が空回り）。
 - 恒等の計器（同じ盤面で旧と新を両方数える）は足していない：この回は計器の列を足さない指示＝門は単体の機構の試験（T3・T6 が旧の式とのビット一致を見る）。
