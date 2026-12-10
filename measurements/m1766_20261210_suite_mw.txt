@@ -1,0 +1,46 @@
+# (1766) c227mw フルスイートの記録（後半の担当）
+## 1 回目：木 ec5b9d1e1（SimCore の最後の木・SKIPINS=1）
+# (1426) split suite 木=/d/PoB_work/wt_c227mw HEAD=ec5b9d1e1 2026-12-10 12:34:46
+list-tests Tests(Category!=FullLength)=3555 分け: H1=38 H2=95 I1=351 I2=459 R=2612 分けの和=3555 Tests.Ui=261 和=3816 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 280 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 3 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 242 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   351、スキップ:     0、合計:   351、期間: 4 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 292 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   458、スキップ:     0、合計:   459、期間: 5 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 305 秒
+Tests R rc=1 失敗!   -失敗:     6、合格:  2605、スキップ:     1、合計:  2612、期間: 12 m - PriceOfBread.Tests.dll (net10.0) 壁 725 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 725 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 435) [< 1 ms]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T9_同じ州で越境の1四半期の受け取りは国内の1か月の3倍 [2 s]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T8_職の空きだけの行き先でも越境の上限に土地の項を掛けない [1 s]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T5_人力の産出が0の近くでも職の空きは頭数を超えない [6 ms]
+  失敗 PriceOfBread.Tests.ReceiveCapRoomTests.T3b_職の空きだけの行き先は職の空きの上限に等しい [11 ms]
+  失敗 PriceOfBread.Tests.Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない [3 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [325 ms]
+Tests.Ui rc=1 失敗!   -失敗:     3、合格:   258、スキップ:     0、合計:   261、期間: 1 m 17 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.LaborMarketFormTests.籠の値は手で組んだ財と値段の和に一致し除かれる財は数えない_床は人数と能力から出る [618 ms]
+  失敗 PriceOfBread.Tests.LaborMarketFormTests.床は籠と担い手の人数と能力から出て_売れた量と参照価格を読まない [130 ms]
+  失敗 PriceOfBread.Tests.LaborInstrumentTests.N2の診断の列は最後の歩の直後の値段と床を残し_四半期末の床の下を原因に分ける [6 s]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 17 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 139・その月の額の和 4741 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 351・合格 351・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 458・失敗 1・スキップ 0
+trx tests_R.trx：合計 2612・合格 2605・失敗 6・スキップ 1
+trx ui.trx：合計 261・合格 258・失敗 3・スキップ 0
+和：合計 3816・合格 3804・失敗 10・スキップ 2
+重複（同じ名が 2 度以上）0
+--list-tests の数 3816・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-10 12:54:52
+## 赤だったクラスの回し直し：木 cab3101f6（試験だけの直し・git diff --stat ec5b9d1e1 cab3101f6 -- PriceOfBread.SimCore は 0 行）
+HEAD cab3101f6 12:59:04
+list1 78
+list2 19
+t1 rc=0 成功!   -失敗:     0、合格:    78、スキップ:     0、合計:    78、期間: 20 s - PriceOfBread.Tests.dll (net10.0)
+t2 rc=0 成功!   -失敗:     0、合格:    19、スキップ:     0、合計:    19、期間: 12 s - PriceOfBread.Tests.Ui.dll (net10.0)
+END 13:00:17
+## Dq1612 の種の表（新 ec5b9d1e1・旧 9385ac42a・P 緑 F 赤）
+sw_new 1790F 1791P 1792P 1793F 1794P 1795P 1796F 1797P 1798P 1799P 1800F 1801P 1802F 1803P 1804P 1805F 1806P 1807P 1808P 1809P 1810P 1811F 1812P 1813P 1814P 1815P
+sw_old 1790P 1791P 1792P 1793F 1794F 1795P 1796P 1797F 1798P 1799P 1800P 1801P 1802F 1803P 1804P 1805P 1806P 1807F 1808F 1809F 1810P 1811P 1812P 1813P 1814P 1815P
