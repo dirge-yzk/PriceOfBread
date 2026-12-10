@@ -71,8 +71,14 @@ public static partial class Instruments
         rec.WorkEng = workEngine; rec.InitEng = p.InitialWork; rec.Militia = p.MilitiaShare.Value; rec.Fresh = true;
     }
 
-    /// <summary>(1771) 働き手の能力＝人数×生産性×働き手の割合（hook B の控え WorkEng＝エンジンが使った働き手の割合を読む・式を写さない）。控えが無ければ非数。</summary>
-    internal static double LwkWorkerCap(Pop p, double productivity) => LwkRecs.TryGetValue(p, out var rec) && rec.HasInit ? p.Size * productivity * rec.WorkEng : double.NaN;
+    /// <summary>(1771)(1774) 働き手の能力＝人数×生産性×働き手の割合（hook B の控え WorkEng＝エンジンが使った働き手の割合を読む・式を写さない）に、民兵を引いた後の割合（控えの Militia が 0 より大きい時だけ max(0,1−民兵) を掛ける＝エンジン EconomyStep.cs の民兵を引く行と同じ形）。控えが無ければ非数。</summary>
+    internal static double LwkWorkerCap(Pop p, double productivity)
+    {
+        if (!(LwkRecs.TryGetValue(p, out var rec) && rec.HasInit)) return double.NaN;
+        double cap = p.Size * productivity * rec.WorkEng;
+        if (rec.Militia > 0) cap *= System.Math.Max(0.0, 1.0 - rec.Militia);
+        return cap;
+    }
 
     /// <summary>計器の子の重み（pop_s の影が読む）：この POP を労働の hook で見ていれば計器の w_子、見ていなければ ChildWorkFactor。</summary>
     internal static double LwkChildWeight(Pop p, Coefficients c) => LwkRecs.TryGetValue(p, out var rec) && rec.HasInit ? rec.WC : c.ChildWorkFactor;
