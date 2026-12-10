@@ -1,0 +1,6 @@
+(1761) c226ns 結果（Sonnet 5.5）
+keep_1759/base_ins で ng.sh を新しい台本で回した（出力 steam_new_1759.txt）。旧は measurements/m1759_20261210/readM/ng。
+蒸気の節：比べたセル 70（予言 70）・外した 0（予言 0）・NG 旧 40 → 新 31（予言 31）・記録 0。
+他の節（rail・gate・fin・hist171・hist・sold・wardead・mil180・trade・warlaw・lawmatch）：全行一致。navy は 1 行目の読み込み先の道だけ違う。
+自己点検 check_ns.py：a b c d 全て緑。突然変異 μ1〜μ3：全て赤（mut_ns.txt）。
+git diff --stat origin/main..頭 -- PriceOfBread.SimCore PriceOfBread.Tests PriceOfBread.App PriceOfBread.Display PriceOfBread.Runner：0 行＝試験の本数の差 0（--list-tests は回さない・Tests に 0 行）。

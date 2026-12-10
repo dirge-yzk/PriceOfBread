@@ -1,5 +1,11 @@
-"""(167) 工場の蒸気動力の割合（SteamFill・an_gate の断面・種の中央値）を史実比較の桁の線で読む（読むだけ）。
-史実＝工場（製造業）の動力のうち蒸気の割合【推・記憶の概数＝Kanefsky（英）・Atack（米）ほか】・床 0.05・比＝シミュ÷max(史実, 床)・両方が床の下は可。
+"""(167)(1761) 蒸気動力の割合（steamFillShare・an_gate の断面・種の中央値）を史実比較の桁の線で読む（読むだけ）。
+シミュの列の意味（(1750) c223se 以後）＝労働力の産出のうち蒸気機関のレシピの産出の割合（人の労働力も分母に入る）。
+史実の表 H＝工場（製造業）の動力のうち蒸気の割合【推・記憶の概数＝Kanefsky（英）・Atack（米）ほか】＝分母が違うので、同じ分母へ換算して比べる：
+  H' = H × m/(1+m)　m＝機械の動力を人の力に直した量÷人の労働力（断面の年ごとに 1 本の表・国別の倍率は置かない）
+  m【推・概数】英の工場の蒸気馬力 1850 年 約 50 万・1 馬力＝人 約 6 人分・非農業の人手 約 600 万 から 0.5 を 1853 の錨にして、
+  1793〜1913 を M の表のとおり置く（桁の線 10 倍でだけ使う・換算の不確かさは大きい）。
+床 0.05・比＝シミュ÷max(H', 床)・両方が床の下は可・10 倍以上か 0.1 倍以下で NG（下側も NG のまま＝記録へ下げない）。
+m の表に無い年の断面は〈可〉にせず、比べから外した数として別に数える。
 断面の年で10年の窓を代表させる（計器の出力が断面だけ）。python an_steam.py <an_gate の出力> [...]"""
 import sys, re
 YEARS = [1793, 1813, 1833, 1853, 1863, 1873, 1883, 1893, 1913, 1933, 1949]
@@ -16,8 +22,24 @@ H = {  # 断面の年の史実【推】
  'スペイン':   [0.00, 0.00, 0.01, 0.10, 0.30, 0.50, 0.60],
  'オスマン':   [0.00, 0.00, 0.00, 0.01, 0.05, 0.10, 0.20],
 }
+M = {1793: 0.03, 1813: 0.08, 1833: 0.2, 1853: 0.5, 1873: 1.0, 1893: 2.0, 1913: 3.0}   # 機械の動力÷人の労働力【推】
 FLOOR = 0.05
-for path in sys.argv[1:]:
+
+def convert(h, y):
+    """史実 H（工場の動力の蒸気の割合）→ 労働力の産出の分母の H'。m が無い年は None（比べから外す）。"""
+    m = M.get(y)
+    return None if m is None else h * m / (1 + m)
+
+def judge(s, h, floor=FLOOR):
+    """(シミュ s, 換算後の史実 h) → (タグ, 比)。タグ＝'可'・'NG'・'記録'・''。"""
+    if s < floor and h < floor: return '可', None
+    r = s / max(h, floor)
+    if r >= 10 or r <= 0.1: return 'NG', r
+    if r >= 3 or r <= 1/3: return '記録', r
+    return '', r
+
+if __name__ == '__main__':
+  for path in sys.argv[1:]:
     txt = open(path, encoding='utf-8').read()
     lab = txt.splitlines()[0]
     sec = txt.split('② 工場の蒸気動力の割合')[1].split('③')[0]
@@ -25,18 +47,20 @@ for path in sys.argv[1:]:
     for ln in sec.splitlines()[1:]:
         m = re.match(r'\s+(\S+): (.*)', ln)
         if m: sim[m.group(1)] = [float(x) for x in m.group(2).split()]
-    print(f'{lab}　工場の蒸気動力の割合（断面＝10年の窓の代表・種の中央）［史実【推】］比＝シミュ÷max(史実, 床 {FLOOR})')
-    ng = rec = 0; ngc = []
+    print(f'{lab}　蒸気動力の割合（労働力の産出のうち蒸気機関のレシピ・断面＝10年の窓の代表・種の中央）［史実の換算 H×m/(1+m)【推】］比＝シミュ÷max(換算の史実, 床 {FLOOR})')
+    ng = rec = cmp_ = out = 0; ngc = []
     for c, hist in H.items():
         if c not in sim: continue
         cells = []
-        for y, h in zip(USE, hist):
+        for y, h0 in zip(USE, hist):
             s = sim[c][YEARS.index(y)]
-            if s < FLOOR and h < FLOOR: cells.append(f'{y} {s:.2f}［{h:.2f}］可'); continue
-            r = s / max(h, FLOOR)
-            tag = 'NG' if (r >= 10 or r <= 0.1) else ('記録' if (r >= 3 or r <= 1/3) else '')
+            h = convert(h0, y)
+            if h is None: out += 1; cells.append(f'{y} {s:.2f}［外］'); continue
+            cmp_ += 1
+            tag, r = judge(s, h)
+            if tag == '可': cells.append(f'{y} {s:.2f}［{h:.2f}］可'); continue
             if tag == 'NG': ng += 1; ngc.append(f'{c} {y}')
             elif tag == '記録': rec += 1
             cells.append(f'{y} {s:.2f}［{h:.2f}］{r:.3g}{tag}')
         print(f'  {c}: ' + '・'.join(cells))
-    print(f'  NG のセル（10国×7断面）＝{ng}・記録 {rec}・NG＝{"・".join(ngc)}\n')
+    print(f'  NG のセル（10国×7断面）＝{ng}・記録 {rec}・比べたセル {cmp_}・比べから外した {out}・NG＝{"・".join(ngc)}\n')
