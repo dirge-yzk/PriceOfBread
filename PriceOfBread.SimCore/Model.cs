@@ -697,9 +697,31 @@ public sealed class Region
     public double TotalIndustrialization => Industrialization + OldVintageCapital;
     public double ProductiveIndustrialization => Industrialization + OldVintageCapital - StrandedVintage;
     public double HousingFill = 1.0;
-    public double ElecInfraFill;
-    public double ElecInfraBudget;
-    internal double Sanitation(Coefficients c) => PoliticalQuantities.Clamp01(InfraFill + c.SoapSanitationWeight * SoapFill + c.ElecInfraSanitationWeight * ElecInfraFill);
+    /// <summary>(1789) c235el 州の水力の素の量（メガワット・年の平均の流れの包蔵水力・places.json の hydro）。読み込みで決まり書き換えない（耕地 ArableLand と同じ地理の不変のデータ）。無い州は 0。</summary>
+    public double HydroPotential;
+    internal double Sanitation(Coefficients c) => PoliticalQuantities.Clamp01(InfraFill + c.SoapSanitationWeight * SoapFill);   // (1789) c235el 電化インフラの上乗せは財ごと消した（代わりの重みは置かない・台帳 A070）
+    /// <summary>(1789) c235el 席の機械 1 台＝千馬力＝0.75 MW（人の単位 1＝千人の席・k 10・人 1 人 0.1 馬力＝単位の換算）。</summary>
+    internal const double HydroMwPerSeat = 0.75;
+    /// <summary>(1789) c235el 機械の席 1 つの労働＝k×λ0（k 10・λ0＝<see cref="Simulation.SlotLaborPerHead"/>）＝水車の産出を席の単位へ直す。</summary>
+    internal const double HydroSeatLabor = 10.0 * Simulation.SlotLaborPerHead;
+    /// <summary>(1789) c235el 作り方〈電動〉の電力の投入（労働 1 あたり）＝水力発電の電力を、それで回る席の単位へ直す。</summary>
+    internal const double HydroElecPerLabor = 0.25;
+    internal static bool IsHydroRecipe(Producer p) => (p.GoodId == Catalog.LaborId && p.RecipeName == "水車") || (p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電");
+    /// <summary>(1789) c235el 水の効き η＝H÷(H＋E＋D_w)：H＝HydroPotential÷0.75（席の単位）・D_w＝水車の前の月の実際の産出÷(k×λ0)・E＝水力発電の前の月の実際の産出÷0.25÷(k×λ0)。
+    /// H＝0 で 0・H＞0 なら分母≧H＞0。上限の数を置かない（水を引く量が増えるほど 1 台あたりの水が減る＝削らずに H を超えない）。</summary>
+    internal double HydroEta()
+    {
+        double h = HydroPotential / HydroMwPerSeat;
+        if (!(h > 0)) return 0.0;
+        double dw = 0.0, e = 0.0;
+        foreach (var p in Producers)
+        {
+            if (p.GoodId == Catalog.LaborId && p.RecipeName == "水車") dw += p.Output;
+            else if (p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電") e += p.Output;
+        }
+        return HydroEtaOf(h, e / HydroElecPerLabor / HydroSeatLabor, dw / HydroSeatLabor);
+    }
+    internal static double HydroEtaOf(double h, double e, double dw) => h > 0 ? h / (h + e + dw) : 0.0;
     public double MilitaryAffordRaw = 1.0;
     public double SoldierPayBudget;
     public double CompulsoryEduFunding;

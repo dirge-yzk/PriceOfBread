@@ -869,6 +869,7 @@ public static class EconomyStep
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         bool headsOn = coef.LaborRecipeHeadsShare > 0; int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
+        double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
         for (int pi = 0; pi < np; pi++)
         {
             if (sleep[pi] == 1) { var sz = region.Producers[pi]; sz.T1OutPrev = 0; sz.T1Base = 0; sz.T1Mc = 0; continue; }   // continue〔履歴 EconomyStep.cs#116〕・(1159) 眠りの写しは 0
@@ -962,6 +963,7 @@ public static class EconomyStep
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
             s.HeadsLastMonth = region.Pops[lp].Size * fraction;   // ★(519→524) 能力の式の頭数（Size×fraction）の控え＝書くだけ（線 sm の欄と書き手だけを持ち込んだ・能力の式は触らない）。読み手は旗 UnionBargaining が正のときの UnionBargaining の前走査と上乗せ・(1766) MinimumWageFloor.LaborSupply（床と AI の縛りの床の分子）
             }
+            if (Region.IsHydroRecipe(s)) s.Capacity *= hydroEta;   // (1789) c235el 水車と水力発電は州の水力の素の量を分け合う（削らない・H＝0 の州は 0）
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
@@ -1259,7 +1261,7 @@ public static class EconomyStep
             // AdminDistanceMul〔履歴 EconomyStep.cs#179〕
             if (world is not null) adminMul = Fiscal.AdminDistanceMul(world, region);
             // **予算の制約（afford）は残す**＝それ自体が「価格相応」   （高くなれば同じ金で買える量は減る）。〔履歴 EconomyStep.cs#180〕
-            adminWant = StateProcureWant(adminNeed, region.Markets[Catalog.AdminId].Price, adminMul, region.AdminBudget, 1.0, out double est);
+            adminWant = StateProcureWant(adminNeed, region.Markets[Catalog.AdminId].Price, adminMul, region.AdminBudget, out double est);
             if (Instruments.On && world is not null) Instruments.AdminNeedPurchase(world, region, est);   // AdminNeedPurchase〔履歴 EconomyStep.cs#181〕
             militaryDemand[Catalog.AdminId] += adminWant;   // 国家需要として総需要に算入（軍需と同じ経路）
         }
@@ -1270,18 +1272,8 @@ public static class EconomyStep
         if (infraProc)
         {
             infraNeed = coef.InfraNeedPerUrban * urbanPop;
-            infraWant = StateProcureWant(infraNeed, region.Markets[Catalog.InfrastructureId].Price, 1.0, region.InfraBudget, 1.0, out _);   // infraWant〔履歴 EconomyStep.cs#182〕
+            infraWant = StateProcureWant(infraNeed, region.Markets[Catalog.InfrastructureId].Price, 1.0, region.InfraBudget, out _);   // infraWant〔履歴 EconomyStep.cs#182〕
             militaryDemand[Catalog.InfrastructureId] += infraWant;   // 国家需要（行政・軍需と同じ経路）
-        }
-
-        // 電化インフラ調達（上位インフラ・上下水道と同型）：国家が「電化インフラ」を行政費で買う。充足＝衛生追加＋送電容量↑。
-        double elecInfraNeed = 0, elecInfraWant = 0;
-        bool elecInfraProc = HasProducerOf(region, Catalog.ElecInfraId, ng);
-        if (elecInfraProc)
-        {
-            elecInfraNeed = coef.ElecInfraNeedPerUrban * urbanPop;
-            elecInfraWant = StateProcureWant(elecInfraNeed, region.Markets[Catalog.ElecInfraId].Price, 1.0, region.ElecInfraBudget, PriceAfford(Catalog.ElecInfraId), out _);
-            militaryDemand[Catalog.ElecInfraId] += elecInfraWant;
         }
 
         // 払えない月は単価が r で下がる＝充足↓＝弱兵。〔履歴 EconomyStep.cs#183〕
@@ -1449,7 +1441,7 @@ public static class EconomyStep
             // 満たせねば HealthFill↓→扶養力↓(死亡)＋不満。＝#4施設化で「衛生＝工業化proxy」を**実財(上下水道)の充足率**に置換（市場問題として emergent）。
             if (gi == Catalog.HealthcareId)
             {
-                // 衛生＝上下水道(InfraFill)＋石鹸消費(SoapFill)＋電化インフラ(ElecInfraFill)の上乗せ（公衆衛生＝清潔/電動上水。医療品ほどではない＝控えめ）。施設/石鹸の無い世界は従来どおり疫病なし
+                // 衛生＝上下水道(InfraFill)＋石鹸消費(SoapFill)（公衆衛生＝清潔。医療品ほどではない＝控えめ）。施設/石鹸の無い世界は従来どおり疫病なし
                 double sanitation = region.Sanitation(coef);
                 double diseasePressure = totalPop > Eps ? (urbanPop / totalPop) * (1.0 - sanitation) : 0;
                 effBaseNeed *= 1.0 + coef.HealthCrowdingBoost * diseasePressure;
@@ -2119,13 +2111,6 @@ public static class EconomyStep
             region.InfraFill = StateProcureFill(got, infraNeed, 1.0);
         }
 
-        // 電化インフラの決済（上下水道と同型）：充足率を保存（衛生＋送電容量の便益に使う）。施設の無い世界は ElecInfraFill=0＝便益なし。
-        if (elecInfraProc)
-        {
-            double got = SettleStateProcure(region, elecInfraWant, ration[Catalog.ElecInfraId], clearPrice[Catalog.ElecInfraId], 1.0, revenue, Catalog.ElecInfraId);
-            region.ElecInfraFill = StateProcureFill(got, elecInfraNeed, 0.0);
-        }
-
         // 兵士の給与の決済：名簿の全ての兵の月×請求の単価（SoldierPayBudget＝兵数×民間の賃金×r）＝兵士の所得（国庫→兵士で保存）。〔履歴 EconomyStep.cs#319〕
         if (mpProc)
         {
@@ -2451,12 +2436,12 @@ public static class EconomyStep
         return false;
     }
 
-    /// <summary>国家が買いたい量＝必要×払える割合（予算÷見積）×価格の門。見積＝必要×max(価格, Eps)×mul（<paramref name="est"/> に返す）。予算は据え置き＝買い控えた分の国庫は残る。</summary>
-    internal static double StateProcureWant(double need, double price, double mul, double budget, double gate, out double est)
+    /// <summary>国家が買いたい量＝必要×払える割合（予算÷見積）（(1789) c235el 価格の門は電化インフラだけが使っていた＝財ごと消した）。見積＝必要×max(価格, Eps)×mul（<paramref name="est"/> に返す）。予算は据え置き＝買い控えた分の国庫は残る。</summary>
+    internal static double StateProcureWant(double need, double price, double mul, double budget, out double est)
     {
         est = need * Math.Max(price, Eps) * mul;
         double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
-        return need * afford * gate;
+        return need * afford;
     }
 
     /// <summary>決済：買えた量＝買いたい量×配給率。支払い＝買えた量×清算価格×mul を財の売上と国庫の行政費の支出に積む。戻り値＝買えた量。</summary>

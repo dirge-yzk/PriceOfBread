@@ -33,7 +33,6 @@ public class FactoryCounterTests
         }, new NullAgent());
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;
         sim.World.Coef.InfraBudgetScale = 0;
-        sim.World.Coef.ElecInfraBudgetScale = 0;
         sim.Run(40);
         return sim;
     }

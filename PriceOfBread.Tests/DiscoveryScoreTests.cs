@@ -1467,7 +1467,7 @@ public class DiscoveryScoreTests
         // 使い道が行に縛られない財（機械＝蒸気機関の財の既定のレシピは発見の行を持たない）は足さない＝機械を運び手にする行（石炭火力・水力発電ほか）は旧の表のまま
         Assert.True(Catalog.DiscoveryRowOf(Catalog.SteamEngineId, "") < 0, "前提が崩れた（蒸気機関の財の既定のレシピが行に縛られている）");
         Assert.Contains(Catalog.Goods[Catalog.SteamEngineId].Inputs, i => i.GoodId == Catalog.MachineryId);
-        foreach (string nm in new[] { "石炭火力", "水力発電", "石油火力", "送電網", "蒸気タービン" }) Assert.Equal(old[Row(nm)], on[Row(nm)]);
+        foreach (string nm in new[] { "石炭火力", "水力発電", "石油火力", "蒸気タービン" }) Assert.Equal(old[Row(nm)], on[Row(nm)]);
         Assert.Equal(old[Row("転炉鋼")], on[Row("転炉鋼")]);   // 鋼（線路ほか行に縛られない使い道がある）
     }
 

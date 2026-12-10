@@ -6,7 +6,7 @@ namespace PriceOfBread.SimCore;
 
 public static class Places
 {
-    public sealed record Place(string Name, double Lat, double Lon, string Kind, string Terrain, double[]? Rule = null, string? Culture = null, string? Religion = null);
+    public sealed record Place(string Name, double Lat, double Lon, string Kind, string Terrain, double[]? Rule = null, string? Culture = null, string? Religion = null, double Hydro = 0);
 
     public const double MaxSpacingKm = 850.0;
 
@@ -24,7 +24,7 @@ public static class Places
                    ?? throw new InvalidOperationException("places.json の読込に失敗");
         var d = new Dictionary<string, Place>(rows.Length);
         foreach (var r in rows)
-            if (!d.TryAdd(r.Name, new Place(r.Name, r.Lat, r.Lon, r.Kind, r.Terrain, r.Rule, r.Culture, r.Religion)))
+            if (!d.TryAdd(r.Name, new Place(r.Name, r.Lat, r.Lon, r.Kind, r.Terrain, r.Rule, r.Culture, r.Religion, r.Hydro)))
                 throw new InvalidOperationException($"places.json の重複: {r.Name}");
         return d;
     }
@@ -39,6 +39,7 @@ public static class Places
         public double[]? Rule { get; set; }
         public string? Culture { get; set; }
         public string? Religion { get; set; }
+        public double Hydro { get; set; }   // (1789) c235el 州の水力の素の量（MW）。無い行は 0
     }
 
     public static Terrain TerrainOf(string name)
@@ -64,6 +65,10 @@ public static class Places
     /// <summary>(1278) 植民地の名の土地の宗教の札（places.json の religion）。無い名・空は null。</summary>
     public static string? ReligionOf(string name)
         => ByName.TryGetValue(name, out var p) && !string.IsNullOrEmpty(p.Religion) ? p.Religion : null;
+
+    /// <summary>(1789) c235el 州の水力の素の量（メガワット・places.json の hydro・有効数字 1 桁）。無い名・無い欄は 0（H＝0＝水車と水力発電の能力 0）。</summary>
+    public static double HydroOf(string name)
+        => ByName.TryGetValue(name, out var p) && p.Hydro > 0 ? p.Hydro : 0.0;
 
     public static (double Lat, double Lon) Coord(string name)
         => ByName.TryGetValue(name, out var p) ? (p.Lat, p.Lon) : (0, 0);

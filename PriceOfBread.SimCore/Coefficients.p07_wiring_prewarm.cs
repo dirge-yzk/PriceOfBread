@@ -47,9 +47,6 @@ public sealed partial class Coefficients
     public double SoapSanitationWeight = 0.3;     // 石鹸消費が衛生に与える上乗せ（衛生＝Clamp(InfraFill + これ×SoapFill, 0,1)）
     public double InfraNeedPerUrban = 0.04;       // 都市人口1あたりの上下水道の必要量（衛生インフラ）
     public double InfraBudgetScale = 0.15;        // 上下水道＝歳入シェア（行政費スライダー×これ×歳入×人口比）
-    public double ElecInfraNeedPerUrban = 0.03;   // 都市人口1あたりの電化インフラの必要量（上下水道より少なめ＝上位財）
-    public double ElecInfraBudgetScale = 0.15;    // 電化インフラ＝歳入シェア（上下水道より控えめ＝先進国の余力で電化）
-    public double ElecInfraSanitationWeight = 0.2; // 電化インフラ充足が衛生に与える上乗せ（電動ポンプ/上水処理＝上下水道に次ぐ）
     public double ChildLaborLiteracyPenalty = 0.6; // 児童労働を禁止すると識字成長 ×(1＋これ)（子供が工場でなく学校へ）＝出力と教育のトレードオフ
 
     // --- POP動詞 ---

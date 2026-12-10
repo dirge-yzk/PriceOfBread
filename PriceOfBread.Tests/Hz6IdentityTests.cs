@@ -31,14 +31,14 @@ public class Hz6IdentityTests
     }
 
     [Fact]
-    public void 衛生の読み口は上下水道と石鹸と電化の上乗せを0から1に収めた手書きの式と同じ()
+    public void 衛生の読み口は上下水道と石鹸を0から1に収めた手書きの式と同じ()   // (1789) c235el 電化インフラの上乗せは財ごと消した＝旧の規則の番人を新しい式へ書き換えた（0〜1 に収める性質は残す）
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent()).World;
         var c = w.Coef; var r = w.Region;
-        foreach (var (inf, soap, elec) in new[] { (1.0, 0.0, 0.0), (0.2, 0.5, 0.1), (0.9, 0.9, 0.9), (0.0, 0.0, 0.0), (0.4, 1.0, 1.0) })
+        foreach (var (inf, soap, other) in new[] { (1.0, 0.0, 0.0), (0.2, 0.5, 0.1), (0.9, 0.9, 0.9), (0.0, 0.0, 0.0), (0.4, 1.0, 1.0) })
         {
-            r.InfraFill = inf; r.SoapFill = soap; r.ElecInfraFill = elec;
-            double raw = inf + c.SoapSanitationWeight * soap + c.ElecInfraSanitationWeight * elec;
+            r.InfraFill = inf; r.SoapFill = soap; r.HousingFill = other;   // 他の州の欄は衛生に入らない
+            double raw = inf + c.SoapSanitationWeight * soap;
             double want = raw < 0 ? 0 : raw > 1 ? 1 : raw;
             Assert.Equal(want, r.Sanitation(c));
         }

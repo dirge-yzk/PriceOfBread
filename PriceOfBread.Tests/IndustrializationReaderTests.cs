@@ -51,7 +51,7 @@ public class IndustrializationReaderTests
     {
         var sim = Britain(); var w = sim.World; var c = w.Coef; var r = w.Region;
         r.Industrialization = ind; r.OldVintageCapital = 0; r.StrandedVintage = 0;
-        r.InfraFill = infraFill; r.SoapFill = 0; r.ElecInfraFill = 0;
+        r.InfraFill = infraFill; r.SoapFill = 0;
         var m = typeof(World).GetMethod("ApplyEpidemicDeaths", BindingFlags.NonPublic | BindingFlags.Instance)!;
         return (double)m.Invoke(w, [r, c, 1.0, 1.0])!;
     }

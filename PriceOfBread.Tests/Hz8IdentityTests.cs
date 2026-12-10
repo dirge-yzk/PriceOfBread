@@ -55,20 +55,14 @@ public class Hz8IdentityTests
                 double est = need * Math.Max(price, Eps) * mul;
                 double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
                 double want = need * afford;
-                double got = EconomyStep.StateProcureWant(need, price, mul, budget, 1.0, out double estOut);
+                double got = EconomyStep.StateProcureWant(need, price, mul, budget, out double estOut);
                 Assert.Equal(Bits(est), Bits(estOut));
                 Assert.Equal(Bits(want), Bits(got));
             }
             {   // 上下水道＝割増も価格の門も無い
                 double est = need * Math.Max(price, Eps);
                 double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
-                Assert.Equal(Bits(need * afford), Bits(EconomyStep.StateProcureWant(need, price, 1.0, budget, 1.0, out _)));
-            }
-            foreach (double gate in new[] { 0.25, 0.9, 1.0 })
-            {   // 電化インフラ＝価格の門だけ
-                double est = need * Math.Max(price, Eps);
-                double afford = est > Eps ? Math.Min(1.0, budget / est) : 0.0;
-                Assert.Equal(Bits(need * afford * gate), Bits(EconomyStep.StateProcureWant(need, price, 1.0, budget, gate, out _)));
+                Assert.Equal(Bits(need * afford), Bits(EconomyStep.StateProcureWant(need, price, 1.0, budget, out _)));
             }
         }
     }
@@ -84,7 +78,7 @@ public class Hz8IdentityTests
                 var rev = new double[3]; Array.Clear(r.StateSpent);
                 double got = EconomyStep.SettleStateProcure(r, want, ration, clear, mul, rev, 1);
                 double gotOld = want * ration;
-                double payOld = mul == 1.0 ? gotOld * clear : gotOld * clear * mul;   // 上下水道と電化インフラは割増を掛けない・行政は掛ける
+                double payOld = mul == 1.0 ? gotOld * clear : gotOld * clear * mul;   // 上下水道は割増を掛けない・行政は掛ける
                 Assert.Equal(Bits(gotOld), Bits(got));
                 Assert.Equal(Bits(0.0 + payOld), Bits(rev[1]));
                 Assert.Equal(Bits(0.0 + payOld), Bits(r.StateSpent[(int)TreasuryCat.Admin]));
@@ -94,13 +88,11 @@ public class Hz8IdentityTests
         {
             double admin = need > Eps ? PoliticalQuantities.Clamp01(got / need) : 0.0;   // 行政＝必要 0 は 0（fail-closed・(383)）
             double infra = need > Eps ? PoliticalQuantities.Clamp01(got / need) : 1.0;   // 上下水道＝必要 0 は 1.0（施設が在って必要が 0 なら疫病なし）
-            double elec = need > Eps ? PoliticalQuantities.Clamp01(got / need) : 0.0;    // 電化インフラ＝必要 0 は 0（便益なし）
             Assert.Equal(Bits(admin), Bits(EconomyStep.StateProcureFill(got, need, 0.0)));
             Assert.Equal(Bits(infra), Bits(EconomyStep.StateProcureFill(got, need, 1.0)));
-            Assert.Equal(Bits(elec), Bits(EconomyStep.StateProcureFill(got, need, 0.0)));
         }
         Assert.Equal(1.0, EconomyStep.StateProcureFill(5.0, 0.0, 1.0));   // 手の値：必要 0 の上下水道は満額
-        Assert.Equal(0.0, EconomyStep.StateProcureFill(5.0, 0.0, 0.0));   // 手の値：必要 0 の行政と電化インフラは 0
+        Assert.Equal(0.0, EconomyStep.StateProcureFill(5.0, 0.0, 0.0));   // 手の値：必要 0 の行政は 0
     }
 
     [Fact]
