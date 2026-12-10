@@ -1,0 +1,4 @@
+(1775) c230im 結果　できた
+- 足した試験：InvadeRationTests.cs T7（陸続き・仏→プロイセン）・T8（海越え・既存の Board）。既存の試験の書き換え 0。SimCore 0 行。--tests-delta +2（3833→3835）。
+- InvadeRationTests 8 本緑（基準の木）。
+- 突然変異（World.cs:1762 を一時に書き換え・戻した・コミットなし）：μ1（枝を入れ替え）→ T7・T8 赤／μ2（陸にも航行の速さ）→ T7 赤／μ3（海でも大圏）→ T8 赤。いずれも予言どおり。台本 scripts/instruments/c230im/mutate.py・生 m1775_20261210_mu*.txt。
