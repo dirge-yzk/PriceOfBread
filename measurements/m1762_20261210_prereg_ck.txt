@@ -169,3 +169,9 @@ FullLength（§0-3 で〈残す〉とした 1 本・〈結果の後の変更〉�
   (1737) で〈時計の物差しを直すまで残す〈AI の推奨〉〉とした 1 本＝この線が時計を直す線。種の選び直しは 1 本 6 分の FullLength を何本も回す見込み。
   記帳の規則（売り手は解禁済み・買い手は未解禁・国は個体で引く）は DiscoveryContactMechanismTests が軌道に依らず見て、突然変異 μ1〜μ4 で赤（その試験の注）＝試験を消した〈AI の推奨・確認待ち〉。FullLength 7→6。
   接触の表が軌道で 0 行になった理由は読んでいない（記録：合流の M の disccontact_s の行数を read_ck.py の [K] で読む）。
+書き換えた番人の突然変異（使い捨ての木 D:/PoB_work/c226ck_work/mut2＝dc0e6804f・台本 scripts/instruments/c226ck/mut_ck.py の第 5 引数で束を名指し・出力 measurements/m1762_20261210/mutrw/）：
+  束＝DiscoveryClockTests・DiscoveryClockInstrumentTests・DiscoveryTierTests・DiscoveryScoreTests
+  μ2（d の掛け方を外す）：赤 2 本（技術力は70かけるSかけるC…・時計は暦を読まず…）
+  μ4（旗を 0 に固定）：赤 4 本（技術力…・時計は暦…・巡回は旗が正のときだけ…・clock_s の計器）
+  μ5（自国の項を絶対量 x＝A へ戻す・反証役の所見 3 の足し）：赤 1 本（技術力…）
+  mut_ck.py の mu1・mu3 の置き換え元は 03a316bd3 の字（Calendar.PerMonthToPerQuarter）に合わせた。前半の表（mut/table.txt）は 05afc2ef6 の字で取った物のまま。

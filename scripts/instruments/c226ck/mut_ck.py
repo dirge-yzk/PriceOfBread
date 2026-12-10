@@ -5,11 +5,14 @@ TREE, ART, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
 F = 'PriceOfBread.SimCore/Discovery.cs'
 MUT = {
-    'mu1': ('? worldAdv / labor * Calendar.MonthsPerQuarter : 0;', '? worldAdv / 7854.08 * Calendar.MonthsPerQuarter : 0;'),
+    # (1762) 後半：03a316bd3 で KnowledgeGainMonths を Calendar.PerMonthToPerQuarter へ替えた＝mu1・mu3 の置き換え元をその字に合わせた（前半の表は 05afc2ef6 の字で取った）。
+    'mu1': ('? Calendar.PerMonthToPerQuarter(worldAdv / labor) : 0;', '? Calendar.PerMonthToPerQuarter(worldAdv / 7854.08) : 0;'),
     'mu2': ('double s = (dk / d - 1.0) / width + 0.5;', 'double s = (dk / 1.0 - 1.0) / width + 0.5;'),
-    'mu3': ('? worldAdv / labor * Calendar.MonthsPerQuarter : 0;', '? labor / worldAdv * Calendar.MonthsPerQuarter : 0;'),
+    'mu3': ('? Calendar.PerMonthToPerQuarter(worldAdv / labor) : 0;', '? Calendar.PerMonthToPerQuarter(labor / worldAdv) : 0;'),
     'mu4': ('=> c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0', '=> false && c.DiscoveryClockStock > 0 && c.DiscoveryEngineerHalfPerMonth > 0'),
+    'mu5': ('double x = a / labN;', 'double x = a;'),   # 自国の項を絶対量へ戻す（反証役の所見 3）
 }
+FILTER = sys.argv[5] if len(sys.argv) > 5 else 'FullyQualifiedName~DiscoveryClockStockTests'   # (1762) 後半：書き換えた試験の束を名指しする口
 names = list(MUT) if len(sys.argv) < 5 else sys.argv[4].split(',')
 p = os.path.join(TREE, F)
 orig = open(p, 'rb').read()
@@ -23,7 +26,7 @@ try:
         trx = os.path.join(OUT, f'{k}.trx')
         if os.path.exists(trx): os.remove(trx)
         r = subprocess.run(['dotnet', 'test', os.path.join(TREE, 'PriceOfBread.Tests', 'PriceOfBread.Tests.csproj'), '-c', 'Release', '--artifacts-path', ART,
-                            '--filter', 'FullyQualifiedName~DiscoveryClockStockTests', '--logger', f'trx;LogFileName={trx}', '-nologo'],
+                            '--filter', FILTER, '--logger', f'trx;LogFileName={trx}', '-nologo'],
                            capture_output=True, text=True, encoding='utf-8', errors='replace')
         open(os.path.join(OUT, f'{k}.log'), 'w', encoding='utf-8', newline='\n').write(r.stdout[-4000:] + r.stderr[-2000:])
         res = {}
@@ -32,7 +35,9 @@ try:
             for u in ET.parse(trx).getroot().iter('{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}UnitTestResult'):
                 nm = u.get('testName').split('.')[-1]
                 res[nm[:2]] = '赤' if u.get('outcome') != 'Passed' else '緑'
-        row = f"{k}\t{a} → {b}\t" + '\t'.join(f"{t}:{res.get(t, '無')}" for t in ('T1', 'T2', 'T3', 'T4')) + f"\trc={r.returncode}"
+                if u.get('outcome') != 'Passed': res.setdefault('赤の名', []).append(u.get('testName').split('PriceOfBread.Tests.')[-1])
+        reds = res.get('赤の名', [])
+        row = f"{k}\t{a} → {b}\t" + '\t'.join(f"{t}:{res.get(t, '無')}" for t in ('T1', 'T2', 'T3', 'T4')) + f"\trc={r.returncode}\t赤 {len(reds)} 本：" + '／'.join(reds)
         print(row, flush=True); lines.append(row)
 finally:
     open(p, 'wb').write(orig)

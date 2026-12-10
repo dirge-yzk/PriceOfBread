@@ -1,0 +1,49 @@
+ません。常に既定値 0 を使用します [D:\PoB_work\c226ck_work\mut2\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\c226ck_work\mut2\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c226ck_work\mut2\PriceOfBread.SimCore\Politics.cs(636,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\c226ck_work\mut2\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c226ck_art_mut2\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c226ck_art_mut2\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+  PriceOfBread.Tests -> D:\PoB_work\c226ck_art_mut2\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c226ck_art_mut2\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+  失敗 PriceOfBread.Tests.DiscoveryClockInstrumentTests.clock_sを出しても軌道は変わらず_Wの行は正で最大の国以上_Cの行は訪れた生産者を持つ [11 s]
+  エラー メッセージ:
+   知識の在庫が正でない
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockInstrumentTests.clock_sを出しても軌道は変わらず_Wの行は正で最大の国以上_Cの行は訪れた生産者を持つ() in D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\DiscoveryClockTests.cs:line 511
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く [854 ms]
+  エラー メッセージ:
+   転炉鋼：世界の在庫を 1.04 倍にしても技術力が増えない
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く() in D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\DiscoveryClockTests.cs:line 303
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.世界の合計の巡回は旗が正のときだけ走り_台帳に数える [405 ms]
+  エラー メッセージ:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockTests.世界の合計の巡回は旗が正のときだけ走り_台帳に数える() in D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\DiscoveryClockTests.cs:line 373
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [10 ms]
+  エラー メッセージ:
+   Assert.NotNull() Failure: Value of type 'Nullable<double>' does not have a value
+  スタック トレース:
+     at PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0() in D:\PoB_work\c226ck_work\mut2\PriceOfBread.Tests\DiscoveryClockTests.cs:line 188
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+結果ファイル: D:/PoB_work/c226ck_work/mutrw\mu4.trx
+
+失敗!   -失敗:     4、合格:    50、スキップ:     0、合計:    54、期間: 51 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:48.73]     PriceOfBread.Tests.DiscoveryClockInstrumentTests.clock_sを出しても軌道は変わらず_Wの行は正で最大の国以上_Cの行は訪れた生産者を持つ [FAIL]
+[xUnit.net 00:00:51.55]     PriceOfBread.Tests.DiscoveryClockTests.時計は暦を読まず_世界の知識の在庫だけで動く [FAIL]
+[xUnit.net 00:00:53.12]     PriceOfBread.Tests.DiscoveryClockTests.世界の合計の巡回は旗が正のときだけ走り_台帳に数える [FAIL]
+[xUnit.net 00:00:53.13]     PriceOfBread.Tests.DiscoveryClockTests.技術力は70かけるSかけるCで_人口を読まず_産業の無い国は0 [FAIL]
