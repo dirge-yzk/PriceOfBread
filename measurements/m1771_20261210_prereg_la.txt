@@ -1,0 +1,22 @@
+m1771 事前登録 (1771) c229la 恒等（計器）線 A  署名: Claude Sonnet 5.5  基準 0f91e0782（m1770）
+[1] 恒等の線。計器だけ・新しい状態も係数も旗も無し・エンジン（EconomyStep.cs・Model.cs）は 0 行。挙動のビットは変わらない・計算量は 0 秒（Instruments.On の時だけ積む）。
+  形（数え方は (i) を選ぶ）：pcost_s の労働力の行の右端に 3 列 capFillHumanSum・uP50Head・uP90Head（他の財の行は nan）。人力の作り手（IsHumanLaborSupply）だけの能力×投入充足を州ごとに数え、uP は既存と同じ PcU・PcWQ。
+    理由：(ii) 〈各レシピの能力を配りの後の頭数で割る〉は配りの式（EconomyStep の LaborHeadsShare）を写すことになり計器が独立でなくなる。(i) は labor_s の plainCap と同じ母集合で、人力 1 本が頭数 1 回を表す。
+  labor_s の右端に 2 列 plainWorkerCapPerMonth（Σ 人数×人力の作り手の生産性×働き手の割合・割合は hook B の控え WorkEng＝エンジンが使った work を読む・式を写さない）と plainDemandOverWorkerCap（控えのある州の需要÷それ）。
+  Tg：控えの門 Tg.LwkRec＝Lwk||Lw を足し hook A・B の門をそれに替える。表 lwk_s を書く門 Tg.Lwk は変えない（labor_s だけの走りで lwk_s が増えない）。
+  factory_s は 0 行（見出しも注も触らない）。既存の列の名と値は変えない。
+  予言（同じ数え方 2 本・世界の数は記録のため）：(a) 労働力の uP50Head が uP50 の 3.4〜5.4 倍（英は 5.4・他は 3.4 の側＝人力 1＋畜力 1.3＋水車 1.1＋蒸気 2.0）／(b) 1790 年の需要÷働き手の能力 英 約 1.05・仏 約 1.42・露 約 0.73。外れても採否に使わない（記録）。
+[2] 消す物：無し。残す物：InstrumentsPricecost.cs の既存の列・capQ（ppower_s・:459）・InstrumentsLw.cs の既存の列・InstrumentsLwk.cs の既存の列と lwk_s の書き手。
+  名簿（抽象値の一掃）：持つ 3 ファイルは名簿の場所の列に 0 件。計器が物価 PriceLevel（名簿 47）の写しを読む所（InstrumentsLw.cs の r.PriceLevel）は、値段と費用の大枠で消す・計器だけの線なので触れない。
+  読み手の grep：scripts の pcost_s・labor_s の読み手 49 本は列の名で読む（m484/cmpraw.py は labor の追加列を名で除外する表を持つ＝新しい 2 列は右端の追加列なので同じ型）。Runner・App・Display は 0 件。SaveGame は計器の欄に触れない（ConditionalWeakTable）。POB_COEF の名前は増えない。
+  他の線との重なり：c229ra は Instruments.cs の invade_s の塊・InstrumentsWar.cs・WriterRatchetTests.cs（写しだけ）。本線は Instruments.cs に 0 行・WriterRatchetTests.cs は呼び出し元の件数が変わる時だけ。重ならない。
+[3] 足す試験（PriceOfBread.Tests/InstrumentsLaborCapTests.cs・[Collection("Instruments")]）：
+  T1 同じ層に人力 10・畜力 13・水車 11 を置くと uP50Head＝需要÷10・既存 uP50＝需要÷34 のまま（μ1＝全レシピの和に戻す→赤）
+  T1b 労働力でない財の行は新しい列が nan（μ5＝全ての財に書く→赤）
+  T2 働き手の割合 0.40→0.20 で働き手の能力が半分・InitialWork を替えても変わらない（μ2＝割合でなく人数で数える→赤・μ3＝InitialWork を読む→赤）
+  T3 labor_s だけ選んだ走りで Tg.Lwk＝偽・Tg.LwkRec＝真・働き手の能力が 100×7×0.30（μ4＝控えの門を Lwk に戻す→赤）
+  T4 見出しの右端の列名。
+  ソースを走査する番人の点検（㉘）：new MoneyStock( の件数は変えない（本線は 0 行）・工業化度の読み手の許可表・route_anchors.tsv・WriterRatchetTests の宣言の表は本線の変更で動かない予言。件数の書き換え 0 件の予言。
+  突然変異は名指しの --filter で回し、--list-tests の差（+5 本）を記録する。浮動小数の順序が変わる箇所：無し（既存の式に 0 行・足すのは新しい列だけ）＝紙の台本の旧新の食い違い 0。
+[4] 合流の腕 Z への宣言：段 2（計器に触れる線）・--grown-ok pcost_s,labor_s（列を右端に足しただけ）・試験の本数 +5（3822→3827 の予言・他の線の増減は別）。素の 5 種・計器つき 10 種が m1770 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（SKIPINS=1）。
