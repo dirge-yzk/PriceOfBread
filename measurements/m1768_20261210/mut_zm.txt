@@ -1,0 +1,3 @@
+mu1 旧の式 rc=1 {'a': True, 'b': False, 'c': True}
+mu2 T を国ごとの H で割る rc=1 {'a': True, 'b': False, 'c': True}
+mu3 下側を記録へ rc=1 {'a': True, 'b': True, 'c': False}

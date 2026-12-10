@@ -1,7 +1,7 @@
 """(150) 世界のゲートの読み手（stock 表の年末の行）（(245) 旧の注入の行を標準の計器 SimCore/Instruments.cs の表へ畳んだ）。python an_gate.py <計器の出力ディレクトリ> [ラベル]
   ①蒸気動力の割合（労働力の産出のうち蒸気機関のレシピの産出の割合・人の労働力も分母）が 0.5 を越えた年（種の中央値・越えた種の数）＝旧の時計（tech の閾値）と発見の列は標準の計器へ畳まなかったので外した
-  ②蒸気動力の割合（steamFillShare・蒸気機関のレシピの産出÷労働力の産出の全体）が 0.5 を越えた年（種の中央値）
-  ③清・日本・ロシアほかの SteamFill の推移（10年ごと・種の中央値）
+  ②工場の蒸気動力の割合（SteamFill＝steamFillShare・蒸気機関のレシピの産出÷労働力の産出の全体）の断面の年ごとの推移（国ごと・種の中央値）＝an_steam.py が読む
+  ③技術水準の列は (613) で消した（an_steam.py が ② と ③ の間を読むので見出しだけ残す）
   ④鉄道の容量（10年ごと・種の中央値）"""
 import sys, os, statistics as st, collections
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
