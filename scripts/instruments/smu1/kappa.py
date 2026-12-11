@@ -36,7 +36,8 @@ for _ in range(24):
         for inp in g["inputs"]:
             if 0 <= inp["goodId"] < len(rp): c += inp["qtyPerOutput"] * rp[inp["goodId"]]
         rp[g["id"]] = c
-BUNDLE_REF = 2.3969 * rp[129] + 0.15 * rp[46]   # Coefficients.ConsBuilding×RefPrices[建造物]＋ConsMachine×RefPrices[機械]（BuildingGoodBundle＝1）
+GID = {g["name"]: g["id"] for g in goods}   # 財の名から番号を引く（番号が詰められても外れない）
+BUNDLE_REF = 2.3969 * rp[GID['建造物']] + 0.15 * rp[GID['機械']]   # Coefficients.ConsBuilding×RefPrices[建造物]＋ConsMachine×RefPrices[機械]（BuildingGoodBundle＝1）
 # 工場の財の参照価格のうち VA（自己費用＋労働＋技師）の割合（既定のレシピ）＝財ごとの散らばりの記録
 vashare = {g["name"]: (FACTORY_VA + 0.25 + ADV.get(g["id"], 0.02) * 0.8) / rp[g["id"]] for g in goods if g["tier"] != "Service" and g["inputs"]}
 
@@ -132,7 +133,7 @@ def read_open_all(arm, seeds):
     return out
 L = []
 L.append("# (701) smu1 κ の表（読むだけ・基線 m694 の生 D:/PoB_work/keep_694・書いたモデル Claude Opus 5.5・読み手 scripts/instruments/smu1/kappa.py）")
-L.append(f"# BundleRef（goods.json から再計算）＝{BUNDLE_REF:.4f}（Coefficients.cs 1204 の注の 3.7104 と照合）・RefPrices[建造物]＝{rp[129]:.4f}・RefPrices[機械]＝{rp[46]:.4f}")
+L.append(f"# BundleRef（goods.json から再計算）＝{BUNDLE_REF:.4f}（Coefficients.cs 1204 の注の 3.7104 と照合）・RefPrices[建造物]＝{rp[GID['建造物']]:.4f}・RefPrices[機械]＝{rp[GID['機械']]:.4f}")
 vs = sorted(vashare.values())
 L.append(f"# 工場の財の参照価格のうち付加価値（自己費用＋労働＋技師・既定のレシピ）の割合：財 {len(vs)} 個・最小 {vs[0]:.3f}・中央 {st.median(vs):.3f}・最大 {vs[-1]:.3f}")
 L.append("# 単位：頭数は Size（千人）。β＝1＝Size 1 単位（千人）に建屋の組 1 単位。κ は年。π は年あたり。値は種ごとの十年の平均の、種の中央値（括弧は種の最小..最大）。")

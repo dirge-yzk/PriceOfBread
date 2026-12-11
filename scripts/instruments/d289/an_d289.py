@@ -205,7 +205,7 @@ def invest_seed(sd, SP, NAT, FL, FI, nation, win):
     res[PUBL[0]] = st; res[PUBL[1]] = mn
     fs = [(q, r) for q, r in FI.get(nation, []) if a <= q <= b]
     res[PUBL[2]] = (-sum(r['ledgerFactoryBuildPerMonth'] for q, r in fs if r['ledgerFactoryBuildPerMonth'] == r['ledgerFactoryBuildPerMonth']) / len(fs) * 12) if fs else float('nan')
-    res[PUBL[4]] = (sum((r['claimInfraPerMonth'] + r['claimElecInfraPerMonth']) * (r['payRateShare'] if r['payRateShare'] == r['payRateShare'] else 1.0) for q, r in fs) / len(fs) * 12) if fs else float('nan')
+    res[PUBL[4]] = (sum((r['claimInfraPerMonth'] + r.get('claimElecInfraPerMonth', 0)) * (r['payRateShare'] if r['payRateShare'] == r['payRateShare'] else 1.0) for q, r in fs) / len(fs) * 12) if fs else float('nan')
     gv = 0.0
     for (q, c, k, route, side), x in fl_n.items():
         if a <= q <= b and k in ('give', 'giveIncome') and route.startswith('港の建設の工賃・国家ルート'):

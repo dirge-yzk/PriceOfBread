@@ -350,7 +350,7 @@ def t4b():
         ('利払い請求÷歳入の基数', lambda rs: sum(r['claimInterestPerMonth'] for r in rs) / rev(rs), 3),
         ('陸軍・海軍の請求÷歳入の基数', lambda rs: sum(r['claimArmyPerMonth'] + r['claimNavyPerMonth'] for r in rs) / rev(rs), 3),
         ('福祉・年金の請求÷歳入の基数', lambda rs: sum(r['claimWelfarePerMonth'] + r['claimPensionPerMonth'] for r in rs) / rev(rs), 3),
-        ('行政・インフラの請求÷歳入の基数', lambda rs: sum(r['claimAdminPerMonth'] + r['claimInfraPerMonth'] + r['claimElecInfraPerMonth'] for r in rs) / rev(rs), 3),
+        ('行政・インフラの請求÷歳入の基数', lambda rs: sum(r['claimAdminPerMonth'] + r['claimInfraPerMonth'] + r.get('claimElecInfraPerMonth', 0) for r in rs) / rev(rs), 3),
         ('国庫(月末)÷歳入の基数', lambda rs: sum(r['treasuryEndStock'] for r in rs) / rev(rs), 2),
         ('不履行の累計(窓の終わり)', lambda rs: rs[-1]['defaultCount'], 1),
         ('支払い停止の月の累計(窓の終わり)', lambda rs: rs[-1]['insolvencyMonths'], 1),

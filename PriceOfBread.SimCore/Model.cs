@@ -708,7 +708,7 @@ public sealed class Region
     internal const double HydroElecPerLabor = 0.25;
     internal static bool IsHydroRecipe(Producer p) => (p.GoodId == Catalog.LaborId && p.RecipeName == "水車") || (p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電");
     /// <summary>(1789) c235el 水の効き η＝H÷(H＋E＋D_w)：H＝HydroPotential÷0.75（席の単位）・D_w＝水車の前の月の実際の産出÷(k×λ0)・E＝水力発電の前の月の実際の産出÷0.25÷(k×λ0)。
-    /// H＝0 で 0・H＞0 なら分母≧H＞0。上限の数を置かない（水を引く量が増えるほど 1 台あたりの水が減る＝削らずに H を超えない）。</summary>
+    /// H＝0 で 0・H＞0 なら分母≧H＞0。上限の数を置かない＝水を引く量（E・D_w）が増えるほど η は飽和で下がり、1 台あたりの効きは H を超えない。</summary>
     internal double HydroEta()
     {
         double h = HydroPotential / HydroMwPerSeat;
