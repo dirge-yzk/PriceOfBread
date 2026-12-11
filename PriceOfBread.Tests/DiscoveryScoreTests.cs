@@ -58,7 +58,7 @@ public class DiscoveryScoreTests
         foreach (int g in gs)
         {
             if (AliveIn(w, g)) continue;
-            foreach (var rg in w.Regions) if (rg.State == RegionState.Active && rg.Markets[g].LastDemand > 0) rg.Markets[g].LastProduced = rg.Markets[g].LastDemand;
+            foreach (var rg in w.Regions) if (rg.Markets[g].LastDemand > 0) rg.Markets[g].LastProduced = rg.Markets[g].LastDemand;   // (1797) 州の稼働の判定は外した（本番の州は常に稼働中＝恒真・走査の番人 ScalarDeletionTests の許可表の内）
         }
         return gs.Length;
     }
