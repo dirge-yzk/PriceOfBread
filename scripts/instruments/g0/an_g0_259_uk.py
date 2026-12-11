@@ -36,7 +36,7 @@ def main():
         if not xs:
             continue
         sim = sum(num(r['claimAdminPerMonth']) for r in xs)
-        cat = sum(num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r['claimElecInfraPerMonth']) for r in xs)
+        cat = sum(num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r.get('claimElecInfraPerMonth', 0)) for r in xs)
         fis = sum(num(r['adminClaimFiscalPerMonth']) for r in xs)
         paid = sum(-num(r['ledgerAdminPerMonth']) for r in xs)
         print(f'\n## {a}-{b}（月 {len(xs)}）')
@@ -49,8 +49,8 @@ def main():
         hi = [r for r in xs if num(r['payRateShare']) >= 1]
         print(f'  r＜1 の月 {len(lo)}／{len(xs)}・行政の充足 r＜1 {dist([num(r["adminFillShare"]) for r in lo])}／r＝1 {dist([num(r["adminFillShare"]) for r in hi])}・r＜1 の月の r {dist([num(r["payRateShare"]) for r in lo])}')
         if lo:
-            ar = [-num(r['ledgerAdminPerMonth']) / (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r['claimElecInfraPerMonth'])) for r in lo if num(r['claimAdminPerMonth']) > 0]
-            ah = [-num(r['ledgerAdminPerMonth']) / (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r['claimElecInfraPerMonth'])) for r in hi if num(r['claimAdminPerMonth']) > 0]
+            ar = [-num(r['ledgerAdminPerMonth']) / (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r.get('claimElecInfraPerMonth', 0))) for r in lo if num(r['claimAdminPerMonth']) > 0]
+            ah = [-num(r['ledgerAdminPerMonth']) / (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r.get('claimElecInfraPerMonth', 0))) for r in hi if num(r['claimAdminPerMonth']) > 0]
             print(f'  実際/請求(行政＋上下水道＋電化)：r＜1 の月 {dist(ar)}／r＝1 の月 {dist(ah)}')
 
 
@@ -66,11 +66,11 @@ def false_shortage(D, nation):
         if not sf:
             print(f'  {a}-{b}：払えない月 0／{len(xs)}')
             continue
-        fixed = [r for r in sf if num(r['spareBeforeBorrowPerMonth']) + (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r['claimElecInfraPerMonth']) + num(r['ledgerAdminPerMonth'])) >= 0]
+        fixed = [r for r in sf if num(r['spareBeforeBorrowPerMonth']) + (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r.get('claimElecInfraPerMonth', 0)) + num(r['ledgerAdminPerMonth'])) >= 0]
         bor = sum(num(r['borrowedPerMonth']) for r in xs)
         borf = sum(num(r['borrowedPerMonth']) for r in fixed)
         lo = [r for r in xs if num(r['payRateShare']) < 1]
-        lof = [r for r in lo if num(r['spareBeforeBorrowPerMonth']) + (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r['claimElecInfraPerMonth']) + num(r['ledgerAdminPerMonth'])) >= 0]
+        lof = [r for r in lo if num(r['spareBeforeBorrowPerMonth']) + (num(r['claimAdminPerMonth']) + num(r['claimInfraPerMonth']) + num(r.get('claimElecInfraPerMonth', 0)) + num(r['ledgerAdminPerMonth'])) >= 0]
         print(f'  {a}-{b}：払えない月 {len(sf)}／{len(xs)}・うち行政系の請求を実際にすれば不足でない月 {len(fixed)}（{len(fixed) / len(sf) * 100:.1f}%）・借入の額 Σ{bor:.0f} のうち その月の借入 {borf:.0f}（{borf / bor * 100 if bor > 0 else float("nan"):.1f}%）・r＜1 の月 {len(lo)} のうち偽の不足 {len(lof)}')
 
 

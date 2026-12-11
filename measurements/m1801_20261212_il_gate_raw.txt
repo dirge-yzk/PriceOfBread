@@ -1,0 +1,13 @@
+赤 G1a 型の集合が前＝後（SimCore ∪ Display） 前 752 後 871 差 ['PriceOfBread.SimCore.Display.AgePyramid', 'PriceOfBread.SimCore.Display.BarCell', 'PriceOfBread.SimCore.Display.BarColumn`1', 'PriceOfBread.SimCore.Display.BudgetLine', 'PriceOfBread.SimCore.Display.BudgetResult', 'PriceOfBread.SimCore.Display.ClassLine', 'PriceOfBread.SimCore.Display.Col', 'PriceOfBread.SimCore.Display.Col+<>c__DisplayClass1_0`2']
+赤 G1b 型ごとの IL・署名・定数・属性の写しが一致 違う型 1 例 ['<PrivateImplementationDetails>']
+    --- 
+    +++ 
+    @@ -12,0 +13 @@
+    +  field Assembly, Static, InitOnly, HasFieldRVA 2853AAC590E8E6BF489127BE099FCA9EABC647A09AB711318F0892EF5D7B5593 : <PrivateImplementationDetails>+__StaticArrayInitTypeSize=12 data 2853AAC590E8E6BF
+緑 G1c 後の SimCore.dll に Display の型が 0 SimCore 側の Display 型 0・Display.dll 側 119
+赤 G2 Display の型の名の列が前後で同じ 前 0 後 119
+緑 G1d アセンブリの属性の差が足した InternalsVisibleTo だけ（SimCore.dll 単体） 足 0（0 が IVT）・消 0
+緑 G1e 埋め込みの資源が同じ（SimCore.dll 単体） 前 9 後 9
+緑 G1f SimCore.dll の合成の型の名簿が同じ 前 0 後 0
+# Display.dll の合成の型の名簿 []
+rc=1
