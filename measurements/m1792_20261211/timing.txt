@@ -1,0 +1,14 @@
+merge_start 2026-12-11 23:00:48
+treeA 529048dd6 treeB 402bbc9bf 2026-12-11 23:02:35
+suite0 start 2026-12-11 23:02:45 tree=402bbc9bf
+armz start 2026-12-11 23:02:46 tree=529048dd6
+suite0 green 2026-12-11 23:32:45 3889/0red
+full+saveleak start 2026-12-11 23:32:53
+S11 start 2026-12-11 23:32:54 D:
+armz end 23:46:27 判定: 恒等; full+saveleak ok 2026-12-11 23:46:37
+M start 2026-12-11 23:47:12 E:
+S11 end 23:49:55; P5 start 2026-12-11 23:50:07 D:
+readS11 start 2026-12-11 23:50:08
+P5 end 00:02:09
+M end 00:09:23; readM start 2026-12-12 00:09:28
+readM end 00:27:59
