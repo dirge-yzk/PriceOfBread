@@ -143,7 +143,7 @@ public class StockGapSqrtTests
     public void G5_役務の枝は在庫の差を読まない()
     {
         double[] stocks = { 0, D, 100 * D };
-        var svc = new double[3]; var goods = new double[3];
+        var svc = new double[3]; var gpx = new double[3];
         for (int i = 0; i < 3; i++)
         {
             var (s, gs) = Make(1, service: true); Set(s.World.Region, gs[0], D, D, stocks[i], 1.0);
@@ -151,11 +151,11 @@ public class StockGapSqrtTests
             svc[i] = s.World.Region.Markets[gs[0].Id].Price;
             var (t, gt) = Make(1); Set(t.World.Region, gt[0], D, D, stocks[i], 1.0);
             MarketFlow.StepDay(t.World.Region, t.World.Coef, 30);
-            goods[i] = t.World.Region.Markets[gt[0].Id].Price;
+            gpx[i] = t.World.Region.Markets[gt[0].Id].Price;
         }
         Assert.Equal(System.BitConverter.DoubleToInt64Bits(svc[0]), System.BitConverter.DoubleToInt64Bits(svc[1]));
         Assert.Equal(System.BitConverter.DoubleToInt64Bits(svc[0]), System.BitConverter.DoubleToInt64Bits(svc[2]));
-        Assert.True(goods[0] > goods[1] && goods[1] > goods[2], $"対照：役務でない財は在庫で値段が変わる（{goods[0]:R}・{goods[1]:R}・{goods[2]:R}）");
+        Assert.True(gpx[0] > gpx[1] && gpx[1] > gpx[2], $"対照：役務でない財は在庫で値段が変わる（{gpx[0]:R}・{gpx[1]:R}・{gpx[2]:R}）");
     }
 
     [Theory]
