@@ -8,3 +8,5 @@ P5 rc=0 end 07:10:35
 readS11 end 07:24:36; readM end 07:25:30
 keep mv 07:26
 keep_1792 deleted 07:35
+records commit 43d92b547 07:38
+scan 07:38-07:42:06 282 green (43d92b547)
