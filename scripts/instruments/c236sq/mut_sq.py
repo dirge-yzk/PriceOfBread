@@ -28,8 +28,11 @@ def sub(path, a, b):
         f.write(s.replace(ab, bb))
 
 
+ONLY = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None   # 4 番目：当てる鍵の名簿（mu5 など）
 rows = []
 for key, path, a, b, what in MUTS:
+    if ONLY and key not in ONLY:
+        continue
     sub(path, a, b)
     try:
         log = os.path.join(OUT, f"mut_{key}.txt")
@@ -42,8 +45,8 @@ for key, path, a, b, what in MUTS:
         reds = sorted({l.split("PriceOfBread.Tests.")[1].split(" ")[0] for l in text.splitlines() if l.strip().startswith("失敗 PriceOfBread.Tests.")})
         rows.append((key, what, "赤 " + str(len(reds)) + "：" + "・".join(reds) if reds else "緑（全て合格）"))
     finally:
-        sub(path, b, a)
-with open(os.path.join(OUT, "mut_table.txt"), "w", encoding="utf-8", newline="\n") as f:
+        subprocess.run(["git", "checkout", "--", path], cwd=TREE, check=True)   # 元へ戻す（逆の置き換えは字が重なると失敗する＝ mu4）
+with open(os.path.join(OUT, "mut_table.txt"), "a", encoding="utf-8", newline="\n") as f:
     f.write("突然変異\t中身\t結果（名指しの --filter：StockGapSqrtTests・InstrumentsPricecostTests.T05・PriceSupplyImportOnceImTests）\n")
     for r in rows:
         f.write("\t".join(r) + "\n")
