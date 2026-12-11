@@ -1,0 +1,10 @@
+merge_start 2026-12-12 01:55:04
+pred 601eab032 treeA bff6fcaf9 treeB fd74b6ecd 2026-12-12 01:56:55
+suite0 start 2026-12-12 01:57:00 tree=fd74b6ecd
+armz start 2026-12-12 01:57:00 tree=bff6fcaf9
+suite0 red fd74b6ecd 2026-12-12 02:29:32 sq held; suite0b start
+suite0b start 2026-12-12 02:29:35 tree=4bfd2717e
+deleted E:/PoB_work/keep_1788 2026-12-12 02:35:50
+armz records+keep_1796 committed 2026-12-12 02:36:06
+suite0b green 2026-12-12 02:44:43 3895/0red; full+saveleak start
+full+saveleak ok 2026-12-12 02:51:00; records start
