@@ -60,11 +60,11 @@ public class FallAnchorCommonerMeanTests
 
     private static void NoFall(Coefficients c)
     {
-        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.BankruptcyFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
     }
 
     [Fact]
-    public void T1_貴族が溜め込む州で資本家は破産の率に入らない()
+    public void T1_貴族が溜め込む州で資本家は全体の平均の線で転落しない()
     {
         double[] ratio = new double[2];
         for (int k = 0; k < 2; k++)
@@ -73,13 +73,13 @@ public class FallAnchorCommonerMeanTests
             var c = sim.World.Coef; var r = sim.World.Region;
             var cap = r.Pops[r.InvestorPopIndex];
             double f = c.FallAnchorReform, pc = cap.Savings.Value / cap.Size;
-            Assert.True(pc < c.InsolventThreshold * (1 - f) * AllMean(r), "前提：資本家が全体の平均の破産の線の下に居ない");
+            Assert.True(pc < 0.5 * c.UpperFallThreshold * (1 - f) * AllMean(r), "前提：資本家が全体の平均の転落の線の半分の下に居ない");   // (1800) 破産の線は消えた＝深さ 0.5 超の所へ
             Assert.True(pc > c.UpperFallThreshold * (1 - f) * OpenMean(r), "前提：資本家が平民の平均の転落の線の上に居ない");
             double size0 = cap.Size;
             Meritocracy.Step(sim.World, c);
             ratio[k] = r.Pops[r.InvestorPopIndex].Size / size0;
         }
-        Assert.True(ratio[1] <= 0.95, $"対照：旗 0 で資本家が破産の率に入らない（後÷前 {ratio[1]:F4}）＝盤面が旧の規則を起こしていない");
+        Assert.True(ratio[1] <= 1 - 0.5 * new Coefficients().UpperFallRatePerQuarter.Value, $"対照：旗 0 で資本家が転落しない（後÷前 {ratio[1]:F4}）＝盤面が旧の規則を起こしていない");   // (1800) 率×深さ（深さ 0.5 超）
         Assert.True(ratio[0] >= 0.99, $"旗 1 で資本家が転落した（後÷前 {ratio[0]:F4}）＝アンカーが平民の平均から出ていない");
     }
 
@@ -160,7 +160,6 @@ public class FallAnchorCommonerMeanTests
         double k = 1 - c.FallAnchorReform, pc = cap.Savings.Value / cap.Size, om = OpenMean(r), share = OpenShare(r);
         Assert.True(pc < 0.5 * c.UpperFallThreshold * k * om, "前提：資本家が平民の平均の転落の線の半分の下に居ない");
         Assert.True(pc > 1.2 * c.UpperFallThreshold * k * om * share, "前提：資本家が〈分母を全体の頭数にした線〉の上に居ない");
-        Assert.True(pc > c.InsolventThreshold * k * om, "前提：資本家が破産の線の下に居る（転落の率の型が変わる）");
         double rate = c.UpperFallRatePerQuarter.Value;
         Assert.True(rate > 0, "転落の率が 0");
         double size0 = cap.Size;

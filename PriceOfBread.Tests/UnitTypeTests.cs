@@ -236,7 +236,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CapitalRiseRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "UpperFallRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "MiddleFallRatePerQuarter", typeof(RatePerQuarter)),
-        (typeof(Coefficients), "BankruptcyFallRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyJoinRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "ArtisanDeclineRatePerQuarter", typeof(RatePerQuarter)),
@@ -620,7 +619,7 @@ public class UnitTypeTests
         (string Name, Type Type)[] fields =
         [
             ("CapitalRiseRatePerQuarter", typeof(RatePerQuarter)), ("UpperFallRatePerQuarter", typeof(RatePerQuarter)), ("MiddleFallRatePerQuarter", typeof(RatePerQuarter)),
-            ("BankruptcyFallRatePerQuarter", typeof(RatePerQuarter)), ("ClergyJoinRatePerQuarter", typeof(RatePerQuarter)), ("ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
+            ("ClergyJoinRatePerQuarter", typeof(RatePerQuarter)), ("ClergyExitRatePerQuarter", typeof(RatePerQuarter)),
             ("ArtisanDeclineRatePerQuarter", typeof(RatePerQuarter)), ("JobSearchRatePerQuarter", typeof(RatePerQuarter)), ("PettyEntryRatePerQuarter", typeof(RatePerQuarter)),
             ("PromotionSpeedPerQuarter", typeof(RatePerQuarter)), ("EmigrationMaxPerQuarter", typeof(RatePerQuarter)), ("ImmigrationReceiveCapPerQuarter", typeof(RatePerQuarter)),
             ("PopGrowthRatePerMonth", typeof(RatePerMonth)), ("CrudeBirthRatePerYear", typeof(RatePerYear)),

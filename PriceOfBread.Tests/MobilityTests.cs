@@ -255,7 +255,7 @@ public class MobilityTests
         w.WomenWageRetention = 0.0;
         // ①昇格だけを残して隔離（他の移動機構は率0）
         c.JobSearchRatePerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
-        c.MiddleFallRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.BankruptcyFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
+        c.MiddleFallRatePerQuarter = new RatePerQuarter(0); c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
         var worker = r.Pops[r.MeritFromIndex];
         var eng = r.Pops[r.MeritToIndex];
         Assert.True(r.TeacherPopIndex >= 0, "教師popが無い");

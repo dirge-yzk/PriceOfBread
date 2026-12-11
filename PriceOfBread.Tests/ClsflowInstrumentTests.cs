@@ -267,7 +267,7 @@ public class ClsflowInstrumentTests
         c.SoldierMigrationRatePerMonth = new RatePerMonth(0);
         c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
         c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0); c.CapitalRiseRatePerQuarter = new RatePerQuarter(0);
-        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.BankruptcyFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
+        c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
         keep(c, d);
         foreach (var r in w.Regions) foreach (var p in r.Pops) { p.UnemploymentEma = new Share(0); p.UnemploymentRate = new Share(unemployment); }
         return w;
