@@ -1,0 +1,15 @@
+m1794 事前登録（c236ps・(1794) 恒等：0 の 78）  実装の前に単独でコミット  署名 Sonnet 5.5
+
+[1] 恒等の線（計器だけ）。予言 0＝素の 5 種・計器つき 10 種のエンジンの出力は m1792 と名乗り行を除いて全行一致。計算量の .cost の件数は変わらない（Instruments.On の時だけ）。
+    変わる表は pcost_s だけ。変わる列：capSeatSum・uSeatP50・uSeatP90・fillSideP50（充足 0 の作り手を席の側へ入れるため。生の LastInputFill は表に無いので向きは〈推〉＝fillSideP50 が下がる・uSeat が下がる）。
+    右端に 2 列：zeroFillSeatStates（倒産でない作り手の能力 sum>0 かつ 能力×充足 sum＝0 の州の数）・zeroFillSeatDemandSum（その州の LastDemand の和）。他の列（seatSum・seatNetYear・smoothedMarginP50 ほか）は変わらない（marg は触らない）。
+[2] 消す物＝無し。変える物＝InstrumentsPricecost.cs PcostRows の capSeat の足しを wt>0 の門の前へ（倒産は先に飛ばす）・見出しの右端に 2 列。
+    読み手：pcost_s の見出しを名前で読む＝InstrumentsLaborCapTests.cs:24・:136（見出しの Contains）・InstrumentsPricecostTests.cs T27（右端 9 列＝11 に追従＝tests-delta で名乗る）・scripts c231dp/read_dp.py・m1788/identz.sh・ident.cfg（右端の列を位置で読む物は無い）。SaveGame・POB_COEF に名前は無い。
+    名簿：PriceLevel（名簿 47・:340 rpd）と CostPriceLevel（名簿 48・PcUnitCost）は値段と費用の線 4 の持ち分＝列の定義だけを直すこの線は触れない。
+    他の線との重なり：sq は InstrumentsPricecost.cs の PcRestF（:159〜:164）と T05 だけ・ps は PcostRows と見出しだけ＝行は重ならない。rx・zc はこのファイルに触れない。
+    浮動小数の順序が変わる箇所＝無し（capSeat の足す順は作り手の並びのまま・値が増える列は意図の変更で恒等の対象外＝計器の表のみ）。
+[3] 足す試験（新しいファイル InstrumentsPricecostZeroFillTests.cs・Z1〜Z5）：Z1 充足 0 の作り手が capSeatSum に入る・Z2 充足 0 だけの州が新しい列に数えられる・Z3 倒産は入らない・Z4 充足が正だけの州は前と同じ式・Z5 見出し。
+    突然変異（名指しの --filter・全て赤の予言）：MA wt>0 の門の後へ capSeat を戻す→Z1 赤・MB 倒産の飛ばしを外す→Z3 赤。計器が切れた時の件数の番人（既存の InstrumentsPricecostTests の年の ON/OFF と hook の番人）は緑のまま。
+    ソースを走査する番人：新しい MoneyStock・工業化度の読み・route_anchors の鍵は足さない（件数の変化 0 を予言）。T27 の書き換え＝区分 ①（見出しの追従・Assert の意味は変えない）。
+[4] 腕 Z の宣言（ident.sh の字のまま）：--rewritten-tables pcost_s  --grown-ok pcost_s  --tests-delta（試験 +5・3889→3894）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。自前の ident は回さない。フルスイートは最後の木で 1 回（SKIPINS=1）。
