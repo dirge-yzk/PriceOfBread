@@ -39,7 +39,7 @@ def rstar(qq):
 
 
 def read(d, s0, n):
-    out = {"seeds": 0, "gt50": 0, "gt10": 0, "pairs": 0, "tier": {}, "ukart": [], "heapSD": {g: [] for g in HEAP},
+    out = {"seeds": 0, "gt50": 0, "gt10": 0, "gt219": 0, "uN": 0, "uG1": 0, "pairs": 0, "tier": {}, "ukart": [], "heapSD": {g: [] for g in HEAP},
            "heapPD": {g: [] for g in HEAP}, "heapPR": {g: [] for g in HEAP}, "heapRstar": {g: [] for g in HEAP},
            "svcWater": [], "sot": [], "rest": [], "seatFill": [], "gapPos": 0, "gapNeg": 0, "gapN": 0,
            "band": 0, "flip": 0, "flipHeap": 0, "stShort": 0.0, "stDem": 0.0, "qlt1": 0, "qN": 0, "rstarAll": []}
@@ -63,6 +63,7 @@ def read(d, s0, n):
             out["pairs"] += 1
             out["gt50"] += sd > 50
             out["gt10"] += sd > 10
+            out["gt219"] += sd > R_NOREST   # (1793) 追記 3：止まる所の無い範囲 r＞(1＋0.48÷0.13)²
             out["tier"].setdefault(r["tier"], []).append(sd)
             if r["good"] in HEAP:
                 out["heapSD"][r["good"]].append(sd)
@@ -80,6 +81,9 @@ def read(d, s0, n):
                     continue
                 v = num(r["stockOverTargetP50"]); v is not None and out["sot"].append(v)
                 v = num(r["restStockOverTargetP50"]); v is not None and out["rest"].append(v)
+                v = num(r.get("uP50"))
+                if v is not None:
+                    out["uN"] += 1; out["uG1"] += v > U_G1   # (1793) 追記 3：PcRestF の g≧1 の行
                 a, b = num(r.get("uSeatP50")), num(r.get("fillSideP50"))
                 if a is not None and b is not None and b > 0:
                     out["seatFill"].append(a / b)
@@ -108,6 +112,10 @@ def read(d, s0, n):
     return out
 
 
+R_NOREST = (1 + 0.48 / 0.13) ** 2   # ≒21.9（PriceAdjustSpeed 0.13・FlowAdjustSpeed 0.48）
+U_G1 = 2 / (0.48 / 0.13 * 0.5 - 0.5)   # ≒1.486（SupplySlope 0.5 で g＝1）
+
+
 def med(xs):
     return st.median(xs) if xs else float("nan")
 
@@ -115,7 +123,8 @@ def med(xs):
 def show(tag, o):
     p = lambda *a: print(tag, *a, sep="\t")
     p("seeds", o["seeds"], "pairs(財×国・役務を除く・需要>0・最後の年)", o["pairs"])
-    p("在庫÷需要>50", o["gt50"], ">10", o["gt10"])
+    p("在庫÷需要>50", o["gt50"], ">10", o["gt10"], ">21.9（止まる所なし）", o["gt219"])
+    p("pcost uP50>1.486（g≧1・PcRestF が 0）", o["uG1"], "n", o["uN"])
     for t, xs in sorted(o["tier"].items()):
         p("層", t, "n", len(xs), "中央", f"{med(xs):.3g}", "90%点", f"{q(xs, 0.9):.3g}")
     p("英の火砲 在庫÷需要（種ごと）", " ".join(f"{x:.3g}" for x in o["ukart"]))
