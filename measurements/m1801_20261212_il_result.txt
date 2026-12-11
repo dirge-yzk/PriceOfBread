@@ -1,1 +1,3 @@
 SimCore.dll の IL の写し（IlDump）は基点 0361a796a と木 e3191c009 でバイト一致（before.txt と after_simcore_only.txt の cmp 0）。gate.txt の赤は Display を足す形の門の赤で、この線は Display に触れないので無関係。
+走査の番人の束（pob_filter scan）：木 e3191c009 で 282 本 合格・失敗 0。
+台本：py_compile 5 本 通る。kappa.py の BundleRef は 3.7104（Coefficients の注と一致・建造物は現在 id 104）。d289 の load_fiscal を base_ins 種 1 で読み、列が無い行は 0 で通る。
