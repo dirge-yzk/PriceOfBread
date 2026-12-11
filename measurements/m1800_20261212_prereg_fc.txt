@@ -114,3 +114,15 @@
   271 DefaultCooldownMonths・272 BondRateMaxPerYear ほか・273 BorrowFractionOfGdp（財政の大枠）＝どれも別の大枠で、この線の持ち物は p02 の :100〜:101 の 2 行だけ＝触れない。
 
 [11] 重なり（㉞）：c238cm の持ち物（Model.cs:711・Simulation.cs:1085 の注・scripts の 5 本）とファイルは重ならない。
+
+[12] 追記（腕の前・実装の後・12-12）：門の確かめの実測（台本 scripts/instruments/c238fc/mut_fc.sh・FallContinuousTests だけ・trx で判定）
+- 実装の木 06b2ccfdc（変異なし）：G1〜G6 全て緑。旧の木 0361a796a に FallContinuousTests.cs だけを置いた木：G1・G2・G3・G4・G6 赤・G5 緑（予言どおり）。
+  出力 measurements/m1800_20261212_fc/old_0361a796a/table.tsv。
+- 突然変異（使い捨ての木 06b2ccfdc・出力 measurements/m1800_20261212_fc/mut_06b2ccfdc/table.tsv）：
+  μ1 床 0.7 を戻す        → G2・G3 赤（予言どおり）
+  μ2 資本家の 0.15 の跳び → G1 赤（予言どおり）
+  μ3 職人の跳び           → G4 赤（予言どおり）
+  μ4 深さを pc÷線 に裏返す → G1・G2・G4 赤（予言は G2 だけ・G1 は緑の見込みだった＝G1・G4 の前提〈線の下の層が 0.5×率×深さ以上落ちる〉が深さ 0.126 で破れた。予言より厳しい側の外れ）
+  μ5 深さを 1 に固定       → G2・G3 赤（予言どおり）
+  全ての突然変異が少なくとも 1 つの門で赤。G5（保存）はどの突然変異でも緑＝守りの番人（狙いの門ではない）。
+- 試験の本数の確かめ：絞った回し（FallContinuousTests・FallAnchorCommonerMeanTests・UnitTypeTests・RetiredNameRosterTests・MobilityTests・ClearingFillInstrumentTests.T4b）56 本が緑（木 06b2ccfdc）。フルスイートは後半の担当。
