@@ -1,0 +1,46 @@
+(1790) c235k9 事前登録（恒等・計器だけ・実装の前に単独でコミット）  基準 58383177b（m1788）
+署名：Claude Sonnet 5.5
+作者の決まり：「全て推奨で」で推奨を採った（上書き 17 (c) ④）。
+
+[1] 恒等の線・予言 0
+- popclose_s の右端に 5 列を足すだけ。エンジンの値は書かない・乱数なし・Simulation.cs と Instruments.cs と Model.cs は 0 行。
+- 触れる物：PriceOfBread.SimCore/Instruments/InstrumentsPopClose.cs と新しい試験 1 ファイル（PopCloseShadowTests.cs）と PopCloseInstrumentTests の見出しの行（変更なしの見込み＝見出しの列数は PopCloseHeaderText から読む）。
+- 足す列（右端・この順）：shBaseDeathK・shFamineDeathK・shCouplesK・shBirthsK・shL（単位は千人。shL は年率の係数で全行同じ値）。
+- 影の定義（出どころ＝k92_1211 design §2-5・§3 線 1・line0 §4-3 §5-3）：
+  * 影の基礎の死 shBaseDeathK＝shL×Σ層(Σ年齢帯 重み×割合)×規模×3 か月／12（四半期の末の盤面）。重みは Pop.MortalityWeights（純関数・出生率は計器の定数 0.035＝形だけが要る）。
+  * 影の飢えの死 shFamineDeathK＝Σ層 規模×(1−exp(−h1×(1−層の充足)^k))×3 か月。h1=0.35／月・k=4.9（design §2-5）。門 0.8 は置かない。層の充足は Pop.FoodFill（Model.cs:151）だけ。World.cs:400 の平滑 FoodFill は読まない。
+  * 影の夫婦の鍵 shCouplesK＝2×min(16〜50 歳の女, 男)。兵士の層の男は除く。
+  * 影の出生 shBirthsK＝国の出生（計器の hook が積んだ州の births の国の和）を夫婦の鍵の比で州へ配った量。
+  * shL＝助走の直後の盤面（世界の全ての州）から計器が 1 度解く。開幕の影の基礎の死＝人口×30‰（＝線 4 の後の出生 35‰ − 年 5‰・line0 §5-3）。都市の影は書かない・衛生の列なし。
+- 定数 h1・k・30‰・35‰ は計器の中の定数。Coefficients に足さない（エンジンは読まない）。
+- 浮動小数の順序が変わる箇所：なし（エンジンの計算に手を入れない）。旧と新の食い違いの数を紙の台本で数えた結果＝0（既存の 26 列の書き出しの式は 1 文字も変えない・右端に足すだけ）。
+- 名簿の扱い：FoodFill の州と国の欄（名簿 52）は読まない。扶養力と出生の係数（名簿 186・187・221）は読まない・消さない（線 4 の持ち分）。
+
+[2] 消す物と残す物
+- 消す物：なし。残す物：全て（既存の 26 列・K・出生の係数）。
+- 読み手の grep（SimCore・Runner・App・Display・Tests・scripts・docs の手順）：popclose の列名（residualClosedK・killedOtherK）を読む物は InstrumentsPopClose.cs と PopCloseInstrumentTests.cs だけ（scripts・Runner・App・Display は 0）。PopCloseHeaderText の読み手は同ファイルと PopCloseInstrumentTests.cs:111（列数の一致）。
+- POB_COEF の名前・SaveGame の名前：足さない（0）。
+- 他の線との重なり：el は Instruments.cs と InstrumentsCapvan.cs・p3 は Meritocracy/ArmyShape/p07:104。InstrumentsPopClose.cs と新しい試験は k9 だけ＝重ならない（el の Instruments.cs の [CallerLineNumber] は k9 で触れない）。
+
+[3] 足す試験（PopCloseShadowTests.cs・盤面は試験の中で置く）と突然変異
+- S1 閉じた式：層の充足 0.65 で shFamineDeathK＝規模×(1−exp(−0.35×0.35^4.9)) を試験の中の電卓で書いた値に 1e-9 で一致・充足 1.0 で 0。
+- S2 夫婦の鍵：兵士の層に男を置いても shCouplesK が増えない（同じ盤面で兵士の男を除いた値に一致）。
+- S3 L の解き戻し：開幕の影の基礎の死の世界の和÷世界の人口＝30‰（相対 1e-9）。
+- S4 影の出生の配り：国の州の shBirthsK の和＝その国の出生の和（保存）。
+- S5 影を足しても既存の 26 列の値が変わらない（影の列を除いた行が、影の書き出しを呼ばない経路と同じ）— 既存の PopCloseInstrumentTests の T1〜T7 が緑のまま。
+- 突然変異（名指しの --filter・全て赤）：M1 指数 k を 4.9→4 に戻す→S1 赤。M2 兵の男を数える→S2 赤。M3 1−exp を線形（率そのまま）に→S1 赤。M4 L の解を 30‰→35‰ に→S3 赤。M5 出生の配りを均等割りに→S4 は和が合ってしまうので赤にならない＝S4 に〈夫婦の鍵が 2 倍の州は出生も 2 倍〉の行を足す（赤になる）。
+- ソースを走査する番人（㉘）：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は触れない＝書き換える件数の予言 0。InstrumentsPopClose.cs に工業化度・技術水準・条約港の字は書かない。
+- 計算量：Instruments.On の時だけ＝.cost の件数の増減 0（計器の切れた時の件数の番人は緑）。
+- 試験の数の差（--tests-delta）：+5〜+6 本（S1〜S5 と S1 の Theory の行）。見込み 3875→3880 前後。
+
+[4] 合流の腕 Z
+- 素の 5 種・計器つき 10 種が m1788 と名乗り行を除いて全行一致。計器の表の差は宣言だけ：--grown-ok popclose_s（ident.sh の旗の字のまま・popclose_s の右端に 5 列）。--added-tables・--cost-allow は無し。
+- 腕 Z を全部の表で回す（計器に触れるため段 2 の見込み）。
+
+[5] 採る条件
+- 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。自前の ident・フルスイートの全体は回さない（合流の腕 Z とフルスイート）。線ではビルドと新しい試験・PopClose 系の既存試験・突然変異だけ。
+
+[6] 記録の予言（M と S11 の 2 本・同じ数え方・採否に使わない）
+- P1 影の死（基礎＋飢え）の世界の和÷人口は、1783 年の 4 四半期で 30‰（出生 35‰ − 5‰）の ±30%（21〜39‰）に入る。
+- P2 影の飢えの死は、層の充足 0.8 未満が続く州へ集まる（影の飢えの死の上位 10% の州の割合が、充足 0.8 未満の四半期が半分以上の州に偏る）。
+- 読む場所：生の popclose_s を国×州で足す読み手（scripts/instruments/c235k9/read_k9.py）。pop_s の国の列は足さない（読み手が国で足す）。
