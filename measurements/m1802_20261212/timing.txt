@@ -2,3 +2,9 @@ merge_start 2026-12-12 06:13
 tree B 1ebc0b723 2026-12-12 06:15:57
 suite0 start 2026-12-12 06:16:00 tree=1ebc0b723
 suite0 green 2026-12-12 06:31:20 3912/0red; full+saveleak start; M start E:; S11 start D:
+S11 end 07:03:26 (229.1s); full+saveleak rc=0 end 2026-12-12 07:02:06; readS11 start 07:03
+M end 07:04:26; readM start, P5 start D: 07:04
+P5 rc=0 end 07:10:35
+readS11 end 07:24:36; readM end 07:25:30
+keep mv 07:26
+keep_1792 deleted 07:35
