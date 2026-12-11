@@ -51,6 +51,11 @@ public class RailBuyGateWorldTests
             m.Stock = 1e5; m.LastProduced = 1e4; m.LastImport = 0; m.LastDemand = 0; m.LastExport = 0;
             if (m.Price > 0.5) m.Price = 0.5;   // 在庫と流れの多い売り手の安い値段（仏の値段 2.3 前後より下）
         }
+        // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：助走なしの盤面の開幕の在庫の山は、在庫の差 1−√(在庫÷目標) の木では 1 四半期目に多くの財の値段を床の近くへ落とし、
+        // この清算で機関車が 1 つも越境しない（他の財の値段を参照に戻すと越境が 2.87 立つ・診断 D:/PoB_work/c236sq_work/diag の new8）。英仏の機関車以外の財の値段を参照の値段に置く（Assert と閾値は同じ）。
+        int reset = 0;
+        foreach (var w in new[] { uk, fr }) foreach (var r in w.Regions) for (int g = 0; g < r.Markets.Length; g++) if (g != c.LocoGoodId) { r.Markets[g].Price = Catalog.RefPrices[g]; reset++; }
+        Assert.True(reset >= 100, $"対照：値段を置いた市場 {reset}");
         sim.Market.DiscoveryGoodFlowQ = null; fr.DiscoveryImportQ = null; uk.DiscoveryImportQ = null;
         sim.Market.Step(sim.Nations, c, firstClearingOfQuarter: true);
         double flow = sim.Market.DiscoveryGoodFlowQ is { } gf ? gf[c.LocoGoodId] : 0.0;

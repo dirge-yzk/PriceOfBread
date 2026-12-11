@@ -31,6 +31,26 @@ public class DiscoveryTierTests
         return t;
     }
 
+    /// <summary>(1793) c236sq 盤面の前提（㊴・軌道に依る前提）：助走なしの盤面は world の開幕の在庫（州ごとに 180 前後の抽象の値）のまま 1 四半期目を回す。在庫の差 1−√(在庫÷目標) の木では
+    /// この山が 1 四半期目で値段を帯の床の近くへ落とし（清の銅＝参照の 1%・作り手が止まる）、盤面の前提が崩れる（ゲームは助走の 1 四半期目の後に開幕の解きで在庫を目標に置く）。
+    /// 試しの盤面で 1 四半期を回して需要を読み、同じ種の新しい盤面の在庫を開幕の解き（Simulation.SolveOpeningStockCredit）と同じ規則＝目標（TargetStockOf(需要)）に置く。戻り値＝置いた市場の数。</summary>
+    internal static int OpeningStockAtTarget(MultiNationSim probe, MultiNationSim sim)
+    {
+        int n = 0;
+        for (int i = 0; i < sim.Nations.Count; i++)
+        {
+            var wp = probe.Nations[i].World; var ws = sim.Nations[i].World;
+            for (int r = 0; r < ws.Regions.Count; r++)
+                for (int g = 0; g < ws.Regions[r].Markets.Length; g++)
+                {
+                    var ms = ws.Regions[r].Markets[g];
+                    double t = MarketFlow.TargetStockOf(ws.Coef, wp.Regions[r].Markets[g].LastDemand);
+                    ms.PrevStock += t - ms.Stock; ms.Stock = t; n++;
+                }
+        }
+        return n;
+    }
+
     private static MultiNationSim Board(ulong seed = 7, Coefficients? coef = null)
     {
         var sim = coef is null ? new MultiNationSim(WorldData.Nations(), seed, _ => new UtilityAgent())
@@ -98,7 +118,10 @@ public class DiscoveryTierTests
     [Fact]
     public void 判定をk回通すと段k以下の行だけが開き段を飛ばさない()
     {
-        var sim = Board();
+        var sim = new MultiNationSim(WorldData.Nations(), 7, _ => new UtilityAgent());   // (1793) c236sq 盤面の前提（㊴）：開幕の在庫を目標に置いてから 1 四半期（OpeningStockAtTarget）
+        int placed = OpeningStockAtTarget(Board(), sim);
+        Assert.True(placed >= 1000, $"対照：在庫を置いた市場 {placed}");
+        sim.StepQuarter();
         var w = Nation(sim, "清");
         for (int r = 0; r < w.Discovered.Length; r++) w.Discovered[r] = false;
         var contact = new double[Catalog.Discoveries.Length]; System.Array.Fill(contact, 1e6);

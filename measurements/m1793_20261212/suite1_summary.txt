@@ -1,0 +1,46 @@
+# (1426) split suite 木=/d/PoB_work/wt_c236sq HEAD=66f233282 2026-12-12 01:14:21
+list-tests Tests(Category!=FullLength)=3639 分け: H1=38 H2=95 I1=351 I2=459 R=2696 分けの和=3639 Tests.Ui=261 和=3900 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 327 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 21 s - PriceOfBread.Tests.dll (net10.0) 壁 264 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   351、スキップ:     0、合計:   351、期間: 5 m 4 s - PriceOfBread.Tests.dll (net10.0) 壁 308 秒
+Tests I2 rc=1 失敗!   -失敗:     8、合格:   451、スキップ:     0、合計:   459、期間: 5 m 31 s - PriceOfBread.Tests.dll (net10.0) 壁 334 秒
+Tests R rc=1 失敗!   -失敗:    11、合格:  2684、スキップ:     1、合計:  2696、期間: 13 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 787 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 787 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   261、スキップ:     0、合計:   261、期間: 1 m 30 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 10 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 83・その月の額の和 2.464E+04 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 351・合格 351・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 451・失敗 8・スキップ 0
+trx tests_R.trx：合計 2696・合格 2684・失敗 11・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+和：合計 3900・合格 3879・失敗 19・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.DiscoveryScoreTests.代替する物の値段は新しいレシピで作る費用と比べる_新製品だけ参照価格の比で単位を換える;PriceOfBread.Tests.DiscoveryScoreTests.国内の市場が生きている財は自国の平滑化した値段を読み世界の値段では動かない;PriceOfBread.Tests.DiscoveryScoreTests.市場の値段が無い財は着
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3900・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-12 01:37:09
+# 赤の名（1 回目）
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 22841532) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 37, declared: 46810) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 36, declared: 48275) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 237) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 2, declared: 3617) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 13859041) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 12952986) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2369570) [< 1 ms]
+  失敗 PriceOfBread.Tests.FiscalTests.対外借入の債権は貸し手が払った額で換算され翌四半期に数え直さない [450 ms]
+  失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T3_買い手が発見済みなら機関車を輸入しても接触は貯まらない [531 ms]
+  失敗 PriceOfBread.Tests.RailBuyGateWorldTests.T1_未発見の国は機関車を輸入して接触が立ち線路が敷かれる [318 ms]
+  失敗 PriceOfBread.Tests.DiscoveryTierTests.判定をk回通すと段k以下の行だけが開き段を飛ばさない [2 s]
+  失敗 PriceOfBread.Tests.FactoryTierTests.着工の門は建てる州の建材の価格を読む [77 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.市場の値段が無い財は着値か作る費用の安い方で読む_着値は運賃と関税を足す [2 s]
+  失敗 PriceOfBread.Tests.MobilityTests.教育市場は子供の就学需要で維持され教師が枯渇しない [4 s]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.代替する物の値段は新しいレシピで作る費用と比べる_新製品だけ参照価格の比で単位を換える [2 s]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [301 ms]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.数値の財idは書かない [25 s]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.国内の市場が生きている財は自国の平滑化した値段を読み世界の値段では動かない [1 s]

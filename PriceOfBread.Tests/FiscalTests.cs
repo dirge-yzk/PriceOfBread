@@ -1313,6 +1313,7 @@ public class FiscalTests
         double fd0 = bw.ForeignDebt.Value, prev0 = bw.PrevForeignDebt.Value, cl0 = lw.ForeignBondClaims.Value, gd0 = bw.GovDebt.Value;
         FiscalMonth(bw, Short);   // 払えない月＝借入の1本（Fiscal.Borrow）
         double f = bw.PendingForeignBorrow;
+        bw.Coef.BondRepayFracPerMonth = new RatePerMonth(0);   // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：在庫の差 1−√(在庫÷目標) の木では普が四半期の中で余りから国債の床の返済をし、対外債だけが返済の分（比例の取り分）減る＝〈英の債権の動き＝普の対外債の動き〉の前提が崩れる（対外債の動き 1.1318・借入 1.1346）。返済の床を止める＝ここで確かめるのは貸し手の換算
         bw.Coef.FiscalStressBufferMonths = 1e9;   // ★(616) 借りた額が国庫に入り、次の月に線を超えた分として返される（国庫の出口）のを止める＝ここで確かめるのは貸し手の換算で、出口ではない
         Assert.True(f > 0, $"前提が崩れた：普が外資で借りていない（国債 {gd0}→{bw.GovDebt}・利払い {bw.LastInterestPerMonth}・歳入 {bw.LastRevenuePerMonth}・冷却 {bw.BorrowCooldownMonths}）");
         Assert.Equal(prev0 + f, bw.PrevForeignDebt.Value, 6);   // 借入の月に繰上げ済みの印も上がる

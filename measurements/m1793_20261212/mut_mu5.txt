@@ -1,0 +1,8 @@
+# mu5：輸入を 2 度数える（T8 の取り直した定数の番人）
+# 置き換え PriceOfBread.SimCore/MarketFlow.cs：stockSide += m.LastExport; → stockSide += m.LastExport + m.LastImport;
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T12_再輸出の州は輸入も輸出も1度だけ [1 s]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T2_着いた輸入と同じ量の備蓄は同じ値 [2 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T8_着荷が月おきでも値の鋸歯は広がらない [2 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T5_再輸出の州は流れの側で負もNaNも出ない [1 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T1_輸入だけの州は配れる量で止まる [1 ms]
+失敗!   -失敗:     5、合格:    18、スキップ:     0、合計:    23、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

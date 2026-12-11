@@ -1,0 +1,6 @@
+(1797) c237sq 走査の番人の束（pob_filter scan）＋DiscoveryScoreTests を直した木で回した記録
+木 b90c18593・隔離ビルド D:/PoB_work/c237sq_art・起動 03:04:04・終わり 03:08:38・同時の重い仕事 1（突然変異 μ1・μ3・μ6・別の置き場 D:/PoB_work/c237sq_artmut）
+台本 D:/PoB_work/c237sq_work/scan.sh：F="$(pob_filter scan)|FullyQualifiedName~DiscoveryScoreTests"・--logger trx
+<Counters total="322" executed="322" passed="322" failed="0" error="0"
+ScalarDeletionTests.稼働中の州の判定_RegionStateを読む行は許可表の外に無い＝合格（DiscoveryScoreTests.cs の注を除いた RegionState の行 19＝予言どおり・許可 19）
+突然変異 μ1・μ3・μ6（使い捨ての木 D:/PoB_work/c237sq_work/wt_mut＝b90c18593・台本 scripts/instruments/c236sq/mut_sq.py）：μ1 赤 11・μ3 赤 2（T05・G6）・μ6 赤 1（G6）＝c236sq の表（measurements/m1793_20261212/mut_table.txt）と同じ＝ps の入った木でも PcRestF と T05 は同じ働き。
