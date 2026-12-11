@@ -5,3 +5,11 @@ suite0 green 2026-12-12 04:01:59 3906/0red; full+saveleak start; M start E:; S11
 S11 end 04:33:42; full+saveleak rc=0 end=2026-12-12 04:33:15
 M end 04:35:07; readS11 start 04:34; readM start, P5 start D: 04:35:12
 P5 rc=0 end=2026-12-12 04:40:43
+merge 03:45 (predict 9e5866f62, tb 75154d401, sq 36316e80b)
+suite0 03:47:08-04:01:48 14.7min
+M 04:02:00-04:35:07 33.1min (E:) / S11 04:02:00-04:33:42 31.7min (D:) / full+saveleak 04:02-04:33:15
+P5 04:35-04:40:43 5.7min
+readers S11 04:34-04:55:55 / M 04:35-04:57:02
+keep+keepsum+NG 04:58-05:04:22
+records 05:05-05:09 (f5c52773b, 62f0c1aa0)
+scan 05:08-05:11:41 282 green (62f0c1aa0)
