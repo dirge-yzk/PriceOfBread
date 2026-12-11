@@ -616,8 +616,8 @@ public class InstrumentsPricecostTests
     {
         var h = Instruments.PcostHeaderText.Split('	');
         string[] tail = ["capSeatSum", "uSeatP50", "uSeatP90", "fillSideP50", "valueAddedCostCapW", "lnPriceCostGapP50", "seatSum", "seatNetYear", "smoothedMarginP50"];
-        Assert.Equal(tail, h[^9..]);
-        Assert.Equal("uP90Head", h[^10]);
+        Assert.Equal(tail, h[^11..^2]);   // (1794) 右端に 2 列が増えたので末尾の 2 列を除いて追従
+        Assert.Equal("uP90Head", h[^12]);
         Assert.Equal(h.Length, h.Distinct().Count());
         Assert.Equal("year", h[0]); Assert.Equal("uP50", h[19]);
     }
