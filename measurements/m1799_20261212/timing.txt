@@ -2,3 +2,6 @@ merge_start 2026-12-12 03:44
 tree B 36316e80b (tb 75154d401) 2026-12-12 03:47:05
 suite0 start 2026-12-12 03:47:08 tree=36316e80b
 suite0 green 2026-12-12 04:01:59 3906/0red; full+saveleak start; M start E:; S11 start D:
+S11 end 04:33:42; full+saveleak rc=0 end=2026-12-12 04:33:15
+M end 04:35:07; readS11 start 04:34; readM start, P5 start D: 04:35:12
+P5 rc=0 end=2026-12-12 04:40:43
