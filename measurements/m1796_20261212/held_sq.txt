@@ -1,0 +1,7 @@
+(1796) 保留の線 c236sq (1793)（挙動・在庫の差を 1−√(在庫÷目標) へ）＝merge しない・枝は origin に残す
+- 枝の頭：107f85cca（origin/c236sq）。外した木で ⓪ を回し直す。
+- 当たった物：試験の赤（機構の試験＝ソースを走査する番人）。合わせた木 fd74b6ecd の ⓪（Category!=FullLength 3906 本）で 1 本が赤：
+  PriceOfBread.Tests.ScalarDeletionTests.稼働中の州の判定_RegionStateを読む行は許可表の外に無い
+  〈Region.State を読む行が許可表の外に戻っている：PriceOfBread.Tests/DiscoveryScoreTests.cs: 20 行（許可 19）〉
+- 持ち主：sq。試験だけの直しのコミット 234307fea（DiscoveryScoreTests の Revive に `rg.State == RegionState.Active` を足した）が入れた。線はフルスイートの後に赤だったクラス（296 本）だけを回し直し、この走査の番人を回していない＝線の木 107f85cca でも赤の見込み（ps・rx はこのファイルに触れていない）。
+- 合流は線の試験を直さない＝外した。解決の形〈AI の推奨〉：Revive の State の判定を外す（本番の州は常に稼働中＝判定は恒真）か、許可表に理由を 1 行足す。直したら走査の番人の束（pob_filter scan）と赤だったクラスを回し、次の合流に加える。

@@ -33,3 +33,8 @@
 
 [試験の本数]：ident.cfg の TESTS_NONFULL 3889→3906・FullLength 6 本のまま。
 [置き場]：⓪ と腕 Z は D:・S11 は E:（⓪ の緑の後）・M は D:（腕 Z の判定の後にその生を消してから）。新しい keep は base_ins＝D:/PoB_work/keep_1796・a11＝E:/PoB_work/keep_1796。
+
+[追記（結果の後・⓪ の赤を見た後）] 合わせた木 fd74b6ecd の ⓪ で sq の持ち物の走査の番人 1 本が赤（held_sq.txt）＝sq を外した。入れる線は ps・rx の 2 本・挙動の線は無い＝M と S11 は起こさない・基線の成績表は m1792 のまま。
+- ⓪ は外した木（木 A bff6fcaf9＋記録のコミット）で回し直す：Category!=FullLength 3895 本（3889＋ps 5＋rx 1）・赤 0・FullLength 6/6・savetest・leakhunt。
+- 腕 Z は木 A のまま（sq を入れる前の木＝外した木と SimCore・Tests が同じ）＝起こし直さない。予言は上の [腕 Z] のまま。
+- INSRAW：腕 Z は PRUNE=1（刈った表は基準の生と sha1 が一致）＝基準 E:/PoB_work/keep_1792/base_ins の写しに腕 Z の生（刈られずに残った表）を重ねて keep_1796/base_ins を作る（pcost_s の 2 列と 4 列を次の腕 Z が宣言しなくてよいように・(1744) の型）。

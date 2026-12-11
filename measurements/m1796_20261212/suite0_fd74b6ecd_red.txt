@@ -1,0 +1,27 @@
+# (1426) split suite 木=/d/PoB_work/wt_m1796 HEAD=fd74b6ecd 2026-12-12 01:57:00
+list-tests Tests(Category!=FullLength)=3645 分け: H1=38 H2=95 I1=351 I2=459 R=2702 分けの和=3645 Tests.Ui=261 和=3906 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 13 m 39 s - PriceOfBread.Tests.dll (net10.0) 壁 824 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 11 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 685 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   351、スキップ:     0、合計:   351、期間: 11 m 13 s - PriceOfBread.Tests.dll (net10.0) 壁 680 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   458、スキップ:     0、合計:   459、期間: 13 m 55 s - PriceOfBread.Tests.dll (net10.0) 壁 841 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2701、スキップ:     1、合計:  2702、期間: 28 m 15 s - PriceOfBread.Tests.dll (net10.0) 壁 1701 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 1701 秒
+  失敗 PriceOfBread.Tests.ScalarDeletionTests.稼働中の州の判定_RegionStateを読む行は許可表の外に無い [414 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   261、スキップ:     0、合計:   261、期間: 1 m 37 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 
+savetest: 
+leakhunt: 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 351・合格 351・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 458・失敗 1・スキップ 0
+trx tests_R.trx：合計 2702・合格 2701・失敗 0・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+和：合計 3906・合格 3903・失敗 1・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ScalarDeletionTests.稼働中の州の判定_RegionStateを読む行は許可表の外に無い
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3906・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-12 02:28:13
