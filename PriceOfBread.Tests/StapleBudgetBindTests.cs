@@ -60,7 +60,7 @@ public class StapleBudgetBindTests
             }
             SetF(sc, "F2R", fr); SetF(sc, "F2M", fm); SetF(sc, "F2Q", new double[np]); SetF(sc, "F2W", new double[Math.Max(n, 5)]);
             SetF(sc, "F2Bp", bp); SetF(sc, "F2Mn", mn); SetF(sc, "F2Order", order);
-            var D = new double[n][]; var Cap = new double[n][]; var Bn = new double[n][]; var Rn = new double[n][];
+            var D = new double[n][]; var Cap = new double[n][]; var Bn = new double[n][]; var Rn = new double[n][]; var sums = new double[n];
             for (int j = 0; j < n; j++)
             {
                 if (j > 0) { Cap[j] = new double[np]; var q = F<double[]>(sc, "F2Q"); var ww = F<double[]>(sc, "F2W"); for (int i = 0; i < np; i++) Cap[j][i] = Math.Min(q[i] * ww[j], fr[i]); }
@@ -68,6 +68,7 @@ public class StapleBudgetBindTests
                 double sum = (double)Want.Invoke(null, [r, w.Coef, sc, bd.Bp[j], j, n, null])!;
                 if (j == 0) { Cap[0] = new double[np]; var q = F<double[]>(sc, "F2Q"); var ww = F<double[]>(sc, "F2W"); for (int i = 0; i < np; i++) Cap[0][i] = Math.Min(q[i] * ww[0], fr[i]); }
                 D[j] = r.Pops.Select(p => p.GoodDemand).ToArray();
+                sums[j] = sum;
                 double rr = sum > 1e-12 ? Math.Min(bd.S[j], sum) / sum : 0;
                 for (int i = 0; i < np; i++)
                 {
@@ -75,6 +76,12 @@ public class StapleBudgetBindTests
                     fr[i] -= got;
                     if (buy) r.Pops[i].RemainingBudget -= got * bd.Bp[j];
                 }
+            }
+            // (1798) A1：返り値 sum（呼び手の popDemand＝配り率と LastDemand の出所）は POP の記した需要 D[j][i] を POP の順に足した値にビットで等しい（期待は試験が D から足す）
+            for (int j = 0; j < n; j++)
+            {
+                double e = 0; for (int i = 0; i < np; i++) e += D[j][i];
+                Assert.True(sums[j] == e, $"返り値 sum {sums[j]:R}≠POP の記した需要の和 {e:R}（財 {j}）");
             }
             return (D, Cap, Bn, Rn, r);
         }
@@ -210,6 +217,24 @@ public class StapleBudgetBindTests
         Assert.True(dPart >= 50 && dBind >= 20, $"対照 (d)：一部だけ払われた行 {dPart}・U が縛る行 {dBind}");
     }
 
+    /// <summary>(1798) A2：2 回目の LastDemand の増え分（LastDemand − 1 回目の中核の需要 F2CoreDem1＝主食の作り手を外した月は効率化の需要 0）の買い値付きの和 Σ_j 買い値_j×増え分_j が、
+    /// 計器 f2_s が POP の GoodDemand から自分で書いた記した金額の和 Σ_i SEng に等しい（相対 1e-12）。sum（popDemand）に GoodDemand と別の量が混ざると LastDemand だけが膨らんで赤。対照：縛りが効いた行と増え分が正。</summary>
+    void A2LastDemand(Region r)
+    {
+        var sc = typeof(EconomyStep).GetField("_scratch", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        var f2zs = typeof(Instruments).GetField("F2Zs", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
+        var args = new object?[] { r, null };
+        Assert.True((bool)f2zs.GetType().GetMethod("TryGetValue")!.Invoke(f2zs, args)!, "計器の州の作業欄が無い");
+        var seng = (double[])args[1]!.GetType().GetField("SEng")!.GetValue(args[1])!;
+        double fromPops = 0; for (int i = 0; i < r.Pops.Count; i++) fromPops += seng[i];
+        var bp = F<double[]>(sc, "F2Bp"); var dem1 = F<double[]>(sc, "F2CoreDem1"); var order = F<Good[]>(sc, "F2Order");
+        double fromLast = 0, incr = 0;
+        foreach (var g in order.Where(x => x is not null).DistinctBy(x => x.Id)) { double d2 = r.Markets[g.Id].LastDemand - dem1[g.Id]; incr += d2; fromLast += bp[g.Id] * d2; }
+        _out.WriteLine($"A2：LastDemand の増え分（買い値付き）{fromLast:R}・POP の記した金額の和 {fromPops:R}・増え分の量の和 {incr:R}");
+        Assert.True(incr > 0 && fromPops > 0, $"対照：増え分 {incr:R}・記した金額 {fromPops:R}");
+        Assert.True(Math.Abs(fromLast - fromPops) <= 1e-12 * fromPops, $"LastDemand の 2 回目の増え分の金額 {fromLast:R}≠POP の記した金額の和 {fromPops:R}");
+    }
+
     /// <summary>G3（門・月の道）：StapleSpreadTests の 1 か月（EconomyStep.Run・主食の作り手を外す・在庫 5 財とも 0・全ての POP の 1 人あたりの貯蓄 0.05・借りなし・計器 on）。
     /// 計器 f2_s の z0* で：在庫 0 の州×月が 1・縛られうる POP の行が 3 以上・旧の形で 1 を超える行が 1 以上（盤面が縛りに届く対照）・エンジンの記した金額が 1 を超える行 0・
     /// エンジンの記した金額の和が計器の新の形の和に等しい（相対 1e-12）。同じ盤面を、間に別の盤面（貯蓄 0.2）の月を挟んで 2 度回し（積みを持ち越す形は後の月ほど積みが大きい）、5 財の LastDemand がビットで等しい
@@ -222,13 +247,14 @@ public class StapleBudgetBindTests
         double[] px = [0.45, 0.5, 0.9, 1.0, 1.1];
         Action<Coefficients> noDebt = c => c.PopDebtDriven = 0;
         double[] zero = [0, 0, 0, 0, 0];
-        double[] Run(double b, out Instruments.F2Acc acc)
+        double[] Run(double b, out Instruments.F2Acc acc, bool a2 = false)
         {
             var (w, r) = ((World, Region))month.Invoke(null, [1.0, zero, b, noDebt, null, null, true, px, b, null, true])!;
             acc = Instruments.F2Of(w)!;
+            if (a2) A2LastDemand(r);
             return Staples.Select(g => r.Markets[g].LastDemand).ToArray();
         }
-        var a = Run(0.05, out var z);
+        var a = Run(0.05, out var z, true);
         Run(0.2, out _);
         var b2 = Run(0.05, out _);
         _out.WriteLine($"州×月 {z.Z0RegN}・POP の行 {z.Z0PopN}・予算の和 {z.Z0Bud:G6}・金額÷予算 旧 {z.Z0Old / z.Z0Bud:G6}・新 {z.Z0New / z.Z0Bud:G6}・エンジン {z.Z0Eng / z.Z0Bud:G6}・旧で 1 超 {z.Z0Old1}・エンジンで 1 超 {z.Z0Eng1}・比の最大 旧 {z.Z0OldMax:G6}・エンジン {z.Z0EngMax:G6}");

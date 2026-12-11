@@ -1,0 +1,27 @@
+(1798) c237tb 事前登録：食の 2 段の 2 回目の縛りの門が届かない道を Assert で閉じる（0 の 79）と DiscoveryScoreTests の注（⑦）
+枝 c237tb（origin/main a2f8d62d6 から）・worktree D:/PoB_work/wt_c237tb・作業フォルダ D:/PoB_work/c237tb_work。試験と注だけ（SimCore 0 行）。答え待ちではない＝作者「全て推奨で」で推奨を採った。この文は実装の前に単独でコミットする。
+
+[1] 恒等の線・予言 0
+  SimCore・App・Display・Runner は 0 行＝挙動と計算量は変わらない（.cost の件数 0・腕 Z は不要）。--tests-delta 0（[Fact] は足さない・Assert を足すだけ）。
+  浮動小数の順序が変わる箇所：なし（エンジンを触らない）。
+
+[2] 消す物と残す物
+  消す物：なし。名簿（抽象値の一掃）の値は無い＝持つファイルが試験だけで、名簿の値を読む・書く場所が無いため触れない。
+  変える物：PriceOfBread.Tests/StapleBudgetBindTests.cs の Round（:48 付近・返り値の sum を取って Σ_i D[j][i] とビットで比べる＝G1・G2・G4 が通る）と G3（:218 付近）。
+          PriceOfBread.Tests/DiscoveryScoreTests.cs :1289〜:1291 の注の数字（技術力 56）を出さない形へ（行数は変えない）。
+          scripts/instruments/c237tb/mut_tb.py（μ8 と μ1 の台本・c234sb/mut_sb.py の形）。
+  読み手の grep：StapleWant2 の呼び手は EconomyStep.cs:1547 の 1 箇所。StapleBudgetBindTests を名指す物は mut_sb.py だけ（SimCore・Runner・App・Display・POB_COEF・SaveGame に無い）。
+  他の線との重なり：c237sq は DiscoveryScoreTests.cs の Revive と呼ぶ 3 か所だけ（私は :1289〜:1291 の注だけ）＝行が重ならない。StapleBudgetBindTests.cs は sq の持ち物に無い。
+
+[3] 足す Assert と、それぞれを赤にする突然変異
+  A1（Round の中＝G1・G2・G4 に効く）：財ごとに StapleWant2 の返り値 sum が Σ_i D[j][i]（POP の順）にビットで等しい。
+  A2（G3）：LastDemand の 2 回目の増え分（5 財）の金額の重み付き和 Σ_j 買い値_j×(LastDemand_j − 1 回目の中核の需要_j) が、計器 f2_s の POP ごとの記した金額の和 Σ_i SEng（POP の GoodDemand から計器が自分で書く）に相対 1e-12 で等しい。
+       対照：縛られた POP の行（EbBindN）が 0 より大きい（同じ試験の中）・増え分が正。
+  μ8（EconomyStep.cs StapleWant2 の `sum += w;` を、空の棚の財で旧の形の w〔縛りなし min(r, 予算÷買い値)〕を足す形へ）：
+       A1 で G1・G2・G4 が赤（sum が GoodDemand の和とずれる）・A2 で G3 が赤（popDemand→LastDemand が膨らむ）。今の木（A1・A2 なし）では全ての門を通る〈推〉＝腕の前に確かめる。
+  既存の μ1（旧の afford に戻す）は G1 が赤のまま（名指しで 1 本回す）。
+  ソースを走査する番人の点検（㉘）：注と試験だけの変更で、走査の番人の束（pob_filter scan）を回す。書き換える件数の予言（㉑）：0 件（件数の番人に触れる行なし）。
+  ここは〈Assert の足し〉＝区分 ★(743) の書き換えではない（既存の Assert は変えない）。
+
+[4] 合流の腕 Z：回さない（SimCore 0 行・注はテストと試験の台本だけ）。宣言なし。--tests-delta 0。
+[5] 門：足した Assert が今の木で緑・μ8 で赤・μ1 の赤は変わらない。最後の木でフルスイート（SKIPINS=1）と走査の番人の束。
