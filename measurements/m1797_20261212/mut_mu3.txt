@@ -1,0 +1,7 @@
+# mu3：PcRestF を旧の (1−g)÷(1＋g) に戻す
+# 置き換え PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs：return h * h; → return (1 - g) / (1 + g) + 0 * h;
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G6_計器の止まる所の見込みはgが1以上で0(u: 3) [1 ms]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G6_計器の止まる所の見込みはgが1以上で0(u: 1.5) [< 1 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T05_在庫の見込みfはuから決まり輸出がuに入る(capacity: 10, expect: 0.68000000000000005) [12 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T05_在庫の見込みfはuから決まり輸出がuに入る(capacity: 2, expect: 0.070000000000000007) [< 1 ms]
+失敗!   -失敗:     4、合格:    21、スキップ:     0、合計:    25、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

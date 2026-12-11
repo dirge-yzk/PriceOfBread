@@ -1,0 +1,14 @@
+# mu1：gap を旧の形 (T−S)÷(T＋S) に戻す（旗 0 の代わり）
+# 置き換え PriceOfBread.SimCore/MarketFlow.cs：(m.TargetStock + System.Math.Sqrt(m.TargetStock * System.Math.Max(m.Stock, 0)) + Eps) → (m.TargetStock + m.Stock + Eps)
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T12_再輸出の州は輸入も輸出も1度だけ [1 s]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G2_在庫の山が大きいほど止まる値段が段階的に下がる [2 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T10_輸出の窓の州は輸出の前の備蓄で止まる [1 ms]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G3_能力が需要の2倍で費用の安い財の在庫の山が止まる [3 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T9_産出と備蓄は両方とも供給に入る [1 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T4_備蓄が需要を覆う州は産出が覆う州と同じ値 [5 ms]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G1_形は在庫0で1_目標で0_目標の近くの傾きは旧と同じ_下は飽和しない [6 ms]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G4_閉じた形と日ごとの輪が同じ差を読む [3 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T13_供給の上限は需要と輸出の和 [1 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T5_再輸出の州は流れの側で負もNaNも出ない [1 ms]
+  失敗 PriceOfBread.Tests.PriceSupplyImportOnceImTests.T1_輸入だけの州は配れる量で止まる [2 ms]
+失敗!   -失敗:    11、合格:    14、スキップ:     0、合計:    25、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
