@@ -1,0 +1,11 @@
+# (1426) split suite 木=/d/PoB_work/wt_c237tb HEAD=a719fa63c 2026-12-12 03:04:43
+list-tests Tests(Category!=FullLength)=3634 分け: H1=38 H2=95 I1=351 I2=459 R=2691 分けの和=3634 Tests.Ui=261 和=3895 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 3 m 17 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 55 s - PriceOfBread.Tests.dll (net10.0) 壁 299 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 5 s - PriceOfBread.Tests.dll (net10.0) 壁 249 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   351、スキップ:     0、合計:   351、期間: 4 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 301 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   459、スキップ:     0、合計:   459、期間: 5 m 7 s - PriceOfBread.Tests.dll (net10.0) 壁 311 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2690、スキップ:     1、合計:  2691、期間: 15 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 925 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 925 秒
