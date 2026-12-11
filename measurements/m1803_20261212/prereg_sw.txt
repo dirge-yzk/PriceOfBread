@@ -1,0 +1,96 @@
+(1803) c239sw 事前登録：席を減らす道を傷みと戦災だけにする（設計 skeleton_1209 丁の前半・ORDER 上書き 18 (b) ①）
+波239・枝 c239sw（d81eedefb から）・3 回の規則の 1 回目（origin に丁の枝は無く、実装ログにも前の試みは無い）・新しい旗なし。
+〈作者「全て推奨で」で推奨を採った〉。書いたモデル：Claude Opus 5.5。この文書は実装のコミットより前に単独でコミットする。
+
+== 0. 先頭：指示から外れる所（AI の推奨・確認待ち）
+1. 株式会社の必要性は〈州の工場の席の値打ちの最大〉でなく〈国の工場の席の値打ちの和÷国の年の所得の和〉にした。
+   - 州ごとの比の最大（席×P÷州の年の所得）を基線 keep_1802 の種 1〜3 で数えると、所得がごく小さい州で比が 1e5〜1e12 に跳び、ほぼ全ての国で必要性が飽和する（働きが無くなる）。
+   - 国の和の比は中央 0.51〜0.67・90 分位 1.1〜4.9（表 §3）。旧の maxInd（中央 0.12〜0.44・90 分位 0.24〜0.48）と同じ桁で、半分点 0.5 を共有したまま飽和しない。新しい係数は置かない。
+   - 比は年を追ってあまり伸びない（席は開幕に全ての工場へ置かれるため）。旧より早く高い（予言 E）。
+2. 戦災の器：大恐慌の塊の作法（BuiltScale を削り Dismantle で Scale から〈建てた席の減り〉だけ引く）は取らず、Scale と BuiltScale を同じ (1−wear) 倍にした。
+   - Dismantle は建てた席の減りしか Scale から引かないので、開幕の席（BuiltScale の外）が削れず、門 G3〈Scale も (1−wear) 倍〉にならない。同じ率なら BuiltScale≦Scale も保たれる。
+3. 持ち主の行の外に触れた所（同じファイルの自分の塊に付く行だけ）：Instruments.cs:257（枠の名の配列で添字 2 を欠番の "" にする）・Discovery.cs:219（SpreadNeed の引数の名）と :554（呼び出しの引数）と FasStrength の下の 1 関数 SeatValueShare。
+4. 試験の T1b（RailInfraTransportTests）と〈鉄道石炭ON_保守が石炭需要を立てる〉（FuelOperatingCostTests）は消した（旧の規則そのものを固定する番人＝㉜ の改め。新しい規則の番人は SeatWearOnlyTests.G1）。
+
+== 1. 形（実装の形と一致させる＝★(778)）
+① インフラ保守の払いを消す（EconomyStep.cs）：需要の塊（単価 maintCostPerUnit・予算 maintBudget・maintenance・railLoco・railCoalGate・cP）と決済の塊（PaidPerMonth・spend_s の枠）の全て。
+   - 鉄道の石炭の需要も一緒に消える（名乗る）。代わりの運転費は足さない。
+   - spend_s の枠 2〈インフラ保守〉は欠番にして列の形を保つ（(1750) の枠 3 が前例・0 の行は書かれないので表の行が消えるだけ）。
+② 大恐慌の廃棄の塊を消す（Simulation.cs）。GdpDrawdown は他の読み手（Ideology.cs:123・Politics.cs:500・SelfPlay.cs:447・:1017）のために残す。
+③ 戦災（Diplomacy.cs）：工場（!IsRgo）の Scale と BuiltScale を同じ (1−wear) 倍。工業化度は削らない。OldVintageCapital・港・鉄道・商船はそのまま。RGO は削らない（LastWarIntensity の産出の戦災があるので二重にしない）。
+④ 株式会社の必要性（Discovery.cs）：s＝Σ州 Σ工場（Eligible）Scale×P_州 ÷ (12×Σ州 Σ層 LastEarnedPerMonth)。P_州＝SlotBundleCount×BundleCost(州)×(1＋ConstructionLaborWageFrac)（capvan_s の席の値段と同じ式）。所得の和が 0 以下なら 0。半分点 DiscoveryNeedHalfInstitution 0.5 は特許と共有のまま。
+⑤ 係数 6 本を消す：InfraMaintRate（p04）・MaintAdvLaborRate・MaintLaborRate（p08）・RailCoalRate（p10）・DepressionScrapRate・DepressionScrapThreshold（p04）。
+⑥ 〔履歴〕の印は消した行から注 1 行へ集めて残す（(1750) c223se の形）：EconomyStep.cs#140・#158〜#161・#300・#301、Simulation.cs#252〜#254。Simulation.cs#251・Diplomacy.cs#242 の行は残っている。
+⑦ RetiredNameRosterTests に DeletedSw1803（6 名＋InfraMaintenance・railCoalGate・maintCostPerUnit・maintBudget）を足す。`\b` はバイトで確かめた（@"\b(InfraMaintRate|… が 1 件）。
+⑧ docs：機能の台帳 S06-19・S06-20・S24-H033・洗-S04-065 の文と錨、ゲーム概要と実装機能の〈投資予算に全費目〉〈鉄道の敷設と保守〉〈恐慌による損害〉〈戦場の資本破壊〉〈株式会社の必要性〉の文。
+
+== 2. 門（新しい PriceOfBread.Tests/SeatWearOnlyTests.cs・盤面は試験の中で置く・両側）
+G1 工業化度 0 と 5 の双子（仏・種 21・建設 0＝IndInvestmentSpeed 0・投資家の貯蓄 1e7・機関車の発見あり）で EconomyStep.Run：セメント・石炭・技師・労働の LastDemand と投資家の PaidPerMonth がビットで同じ（上下とも＝差 0）。調べた財 4 の件数の Assert。
+G2 仏（種 33）の双子の片方だけ GdpPeak＝10×GdpTrend（落ち込み≒0.9＞0.2）。1 四半期の後、全ての州の工業化度と工場の Scale・BuiltScale がビットで同じ。調べた工場 10 以上。
+G3 仏が劣勢（戦勝点 −0.5）の 1 戦線（WarThemeTests の OneFront と同じ作り・港を 1 州に 1000 置く）で Diplomacy.Step 1 回：wear を港の比 keep から読み、工場の Scale と BuiltScale が元×keep（相対 1e-9 の両側）、工業化度と RGO の Scale はビットで同じ。keep＜1 の前提・工場 10 以上・RGO 1 以上。
+G4 英（種 41）2 四半期の後：Need＝TermMax×s÷(s＋0.5)（s は試験の側で数え直す・9 桁）。工業化度を 10 倍＋1 にしても Need はビットで同じ。席を 2 倍にすると s が 2 倍・Need が式どおり・上がる。
+G5 仏（種 45）で落ち込み 0.9 を置いて 4 四半期：MoneyConservation.Check が毎四半期通る（保存）。
+旗が無い線なので〈旗 0 で赤〉は〈旧の規則を戻した突然変異で赤〉で示す（下の表）。
+
+== 3. 突然変異ごとにどの門で赤か（㉚・腕の前の予言・使い捨ての木で確かめて measurements/m1803_20261212/mut_<木>/ へ）
+| 突然変異 | 中身 | 赤の予言 | 緑の予言 |
+| μ1 | 保守の需要と決済を戻す（maintenance＝0.4×TotalIndustrialization のセメント＋要員＋石炭を予算の内で立てる） | G1 | G2 G3 G4 G5 |
+| μ2 | 大恐慌の廃棄を戻す（工業化度・旧世代・座礁・休止の席を ×(1−0.06×(落ち込み−0.2))） | G2 | G1 G3 G4 G5 |
+| μ3 | 戦災を工業化度へ戻す（Industrialization×(1−wear)・席は削らない） | G3 | G1 G2 G4 G5 |
+| μ4 | 席に率を掛けない（席の 2 行を消す・工業化度も削らない） | G3 | G1 G2 G4 G5 |
+| μ5 | 株式会社を州の工業化度の最大へ戻す | G4 | G1 G2 G3 G5 |
+G5 は保存の番人（μ1・μ2 とも保存は成り立つので緑の予言）＝働きの門ではない。
+
+== 4. 紙の台本（scripts/instruments/c239sw/paper_sw.py・生と種の起点を引数で受ける＝合流が M と S11 にそのまま掛ける）
+呼び方：python -I -X utf8 scripts/instruments/c239sw/paper_sw.py <生> 1 10 M ／ <生> 11 20 S11。払えない資本家は scripts/instruments/m1802/rec_fc.py <生> <起点> <終わり>。
+表の年の刻み：fslot_s・region_s・nation_s は四半期（絶対の番号 0〜667）・spend_s は 9 区間・nationgood_s は年・disc_s は事象の行。
+基線（keep_1802・今の盤面＝旧の規則で回った生＝〈旗 0〉に当たる）の中央値：
+  A 保守÷建設（資本家）      M 0.00163  S11 0.00160   → 腕の予言 0（枠 2 が書かれない）
+  B 鉄道の石炭÷石炭の需要（上界・金建ての桁）  M 1.04e-4  S11 9.75e-5  → 腕の予言 0
+  C 大恐慌の後 5 年の席の和の比（件数）  M 0.9269（90.5）  S11 0.9275（88）  → 腕の予言＝基線より上
+  D 戦争の州×四半期の次の四半期の席の比（件数）  M 中央 0.99751（10217）・戦争でない州 0.99891 ／ S11 0.99791（9850）・0.99873  → 腕の予言＝戦争の州の中央が基線より下（wear≦0.01×劣勢×接触／月）
+  E 株式会社の解禁（開幕の英を除く）最初の年・国の数  M 1801・44  S11 1801・43  → 腕の予言＝最初の年が同じか早く、国の数が同じか多い（新しい比は中央 0.5 前後で旧より高い）
+  F 世界の実質 GDP 1950÷1850  M 1.268  S11 1.350  → 腕の予言＝基線の 0.97〜1.03 倍（保守の払いは建設の 0.16%・設計の予言どおり ±1% の内）
+  払えない資本家（rec_fc の neg% の中央）  M 1.071  S11 0.803  → 腕の予言＝同じ桁
+旧の規則（基線）で A・B は 0 でない＝〈何もしない実装〉では A・B が 0 にならない（紙の確かめ）。D は戦災が席を削らない今でも戦争の州の中央 0.9975 で、新しい規則で下がることが狙いの観測量。
+世界の数（A〜F・rec_fc）は記録と予言で、採否の門にしない。結果を見た後に数え方を変えない。
+
+== 5. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+- 工業化度の読み手の許可表（RetiredNameRosterTests.Allowed・// より前のコードの行）：EconomyStep.cs 6→5・Simulation.cs 6→3・Diplomacy.cs 1→1（OldVintageCapital の行が残る）・Discovery.cs 1→0（行を消す）。数えた台本 scripts/instruments/c239sw/ind_lines.py。
+- 新しい名 DeletedSw1803 の行：SimCore・Runner・App・Display で 0。
+- `new MoneyStock(` の件数：EconomyStep.cs 0・Simulation.cs 31・Diplomacy.cs 2・Discovery.cs 0 で変わらない。
+- route_anchors.tsv（scripts/instruments/flow262）：自分の消す行の鍵は無い（Simulation.cs の行 11・63〜67 は別の行で触れない）。
+- WriterRatchetTests：PaidPerMonth の書き手が 1 減る（宣言 9 は〈以下〉の上限なので表は変えない）。他の宣言の行に触れない。
+- 〔履歴〕の印：§1 ⑥ のとおり消さずに注へ集める。
+- POB_COEF でこの 6 名を渡す台本：grep で 0（scripts・measure.sh・ident.cfg）。古い台本（ind4/step0.py・r1210・r1437）は文字列で名を書くだけで走らせない。
+
+== 6. 旧の規則を固定する試験（㉜・grep の結果）と書き換え（前→後）
+- FuelOperatingCostTests:22 Assert.Equal(0.22, c.RailCoalRate) → 注 1 行。
+- FuelOperatingCostTests 〈鉄道石炭ON_保守が石炭需要を立てる〉 → 消す（新しい番人 SeatWearOnlyTests.G1）。
+- RailInfraTransportTests：MaintRegions（InfraMaintRate 0 の対照）と T1a・T1c・T2 の〈保守が起きた州≧1〉の前提 → 消す。T1b〈保守 0 の盤面〉→ T1a と同じ盤面になったので消す。線路と機関車の需要が 0 の主張は残す。
+- FactoryEquipmentTests:269・:337・:381・:445 の DepressionScrapRate = 0 → 消す（止める物が無い・挙動は同じ）。
+- UnitTypeTests:277 の型の表の行と :711 の名の配列から DepressionScrapThreshold を外す（残る 2 名の往復はそのまま）。
+- DiscoveryScoreTests:1120 の株式会社の Need → 新しい式 s を試験の側で数え直す（9 桁・前提 s＞0）。
+- RetiredNameRosterTests の許可表 4 行（§5）と名 1 行。
+- TechInstitutionTests:161・:165（英が株式会社を持つ・日本の点数が門に届けば解禁）は旧の規則を固定していない（軌道の主張）＝触れない。赤なら後半で区分を名乗る。
+試験の本数の差（予言）：+5（SeatWearOnlyTests）−1（FuelOperatingCost）−1（RailInfra T1b）＝ +3（3912→3915）。FullLength は 6 のまま。
+
+== 7. 止める線（この回の止める線の形をそのまま写す）
+破綻・非有限・保存則・1e10 倍の発散・計算量の上限 248.5 秒・機構の試験の赤（走査の番人を含む）。
+1 四半期の 100 倍・史実の桁の外れ・線が原因の空洞化 1/10 未満は、記録の先頭に書いて採る（段 ④・A074 ⑪）。
+空洞化：an_h2.py -v4 の既定の例外（規則 A2）の外で 1/10 未満の州のうち、基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。線が原因と読めた件だけ段 ④ の記録の先頭に書いて採る。
+名目 GDP 0 が 4 四半期以上の国（gdp_zero10.py）は記録の段の先頭。
+設計の〈止める線〉にある世界の数（実質 GDP 0.97 倍・席 0 の本国格の州・戦後 10 年の席）は記録と予言にだけ使う。
+
+== 8. 計算量
+消す物：保守の単価と需要と決済（州×月に O(1)）・大恐慌の塊（州×月に工場の走査）。足す物：Discovery の評価ごとに州ごとの工場と層の走査 1 回ずつ（既にある走査と同じ桁）。
+予言：推定の計算量は 0 か負。上限 +3 秒（+1 秒を超えたら Discovery の和を既にある走査へ畳む手を名指す）。CostLedger の項は足さない。
+
+== 9. 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+旗の無い挙動の線＝旗 0 の恒等の腕は無い（判定は合流の M と S11）。表の差の宣言：--grown-ok なし・--added-tables なし（spend_s の枠 2 の行は消えるだけ）・--cost-allow なし・--tests-delta +3。
+
+== 10. 前半の決まりの項
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+(ii) 1 回目（前の形は無い）。
+(iii) 式の端と単位：SeatValueShare は所得の和≦0 で 0・席 0 で 0・負にならない（席と値段と所得は非負・所得の負の層があっても和が正なら有限）。wear∈[0, WarZoneCapitalDamage]＝(1−wear)∈(0.99,1]・席は負にならない。分母 0 は所得の和の 0 だけ。
+(iv) 基線の生で狙いの量が届く上界：A・B は基線の 0.0016・1e-4 から 0 へ全て届く。D は wear の上界 0.01／月×劣勢×接触＝四半期で最大約 3%。効きが無い時（旧の規則）でも門が赤になるかは §3 の表（単体の試験・〈基線と N1〉の組で門を当てる形は取らない＝門は世界の数でない）。
