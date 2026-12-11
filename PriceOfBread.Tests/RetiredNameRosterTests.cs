@@ -40,7 +40,7 @@ public class RetiredNameRosterTests
         ("DeletedFl1694", new Regex(@"\b(NextCapitalHomeFirst|NextCapitalCoreFirst|DiscoveryCarrierDownstream|ColonyLabelsFromData|MajorityLabelTierOrder)\b", RegexOptions.Compiled), "2026-12-07", "(1694) c205fl 期限を過ぎた旗 5 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedDp1778", new Regex(@"\b(DepositYearsAtBirth|BonanzaDepositYears)\b", RegexOptions.Compiled), "2026-12-10", "(1778) c231dp 鉱物の埋蔵の年数を財のデータ GoodDef.DepositYears へ・鉱物ごとの鉱脈では大鉱床の足しが当たらないので消した（上書き 16 の列 ③・作者「全て推奨で」で推奨を採った）"),
         ("DeletedDh1783", new Regex(@"\bDiscoveryOwnHalfShare\b", RegexOptions.Compiled), "2026-12-11", "(1783) c233dh 2 の 51・発見の自国の項の半分点の係数を消し、1÷その月の国の数（盤面）から導く（作者「全て推奨で」で推奨を採った）"),
-        ("DeletedMg1781", new Regex(@"MineralGradeFactor", RegexOptions.Compiled), "2026-12-11", "(1781) c232mg 0 の 77・鉱脈の品位の配列は残り÷初めの量と膝・床から導けるので消した（セーブに載る状態が 1 本減る・作者「全て推奨で」で推奨を採った）"),
+        ("DeletedMg1781", new Regex(@"\bMineralGradeFactor\b", RegexOptions.Compiled), "2026-12-11", "(1781) c232mg 0 の 77・鉱脈の品位の配列は残り÷初めの量と膝・床から導けるので消した（セーブに載る状態が 1 本減る・作者「全て推奨で」で推奨を採った）"),
         ("DeletedFk1699", new Regex(@"\b(CollapsePeaceOneShare|ImposeCrownFromLoser|SecessionTreasuryByMoney|CollapseReachPushShare)\b", RegexOptions.Compiled), "2026-12-08", "(1699) c206fk 期限を過ぎた旗 4 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedFm1702", new Regex(@"\b(SummonByInterestShare|RailByRegion|TreatyPortHomeOnly)\b", RegexOptions.Compiled), "2026-12-08", "(1702) c207fm 期限を過ぎた旗 3 本の焼き込み（旗 0 の道は生きた台本に無い・旗ごと消した）。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedTp1740", new Regex(@"\b(TreatyPortWinnerDistanceKm|TreatyPortLapseRatio|TreatyPortReparationMult|TreatyPortFadeSpeed|TreatyPortLapse|TreatyPortTariffScale|TreatyPortOpened|TreatyPortShare|CpTpMult|TpMultW|TreatyPortLike|TportTable)\b", RegexOptions.Compiled), "2026-12-09", "(1740) c220tp 条約港と不平等条約を州の外国の持分へ（距離の門・賠償の倍・風化の閾値と専用の速さ・年表の 2 つの型・計器 tport_s を消した）。作者 12-09「工業化度・技術水準・条約港は廃止済みです。改修の際に参照しないでください」・台帳 A005・B056"),
@@ -49,9 +49,9 @@ public class RetiredNameRosterTests
         ("DeletedAb1739", new Regex(@"\b(ReligiousUnity|CulturalGoodId)\b", RegexOptions.Compiled), "2026-12-09", "(1739) c220ab 台帳 A019・A024・B057（作者 12-09「威信など過去に廃止した値がソースコードに残っていれば、全部消してください」）＝宗教統一度と象徴的主食の欄（読み手 0・world.json の鍵 37 行も消した）"),
         ("DeletedDk1719", new Regex(@"\bLandRejectKm\b", RegexOptions.Compiled), "2026-12-08", "(1719) c213dk 読み手 0 の定数 SeaGraph.LandRejectKm を消した。台帳 A019・A024（使わなくなった値は消す）"),
         ("DeletedSe1750", new Regex(@"\b(SteamBoost|ElecBoost|ElecLaborSave|ElecPerOutput|EnergyPerOutput|GridBuildRate|GridReplaceRate|ElecInfraGridBoost|ElecFill|SteamFill|EffectiveQty|GridCapacity|LastElecWant|ElecNeed|SteamNeed|PcEffQty)\b", RegexOptions.Compiled), "2026-12-10", "(1750) c223se 蒸気と電化の能力の倍・電化の省人を消し動力の効きを労働力の並存レシピだけにした（作者 10-16・11-11・11-30・plan.md §3〈蒸気・電化の倍〉・名簿 6・137・138・139・231）。送電網は案 (α) で読み手ごと消した"),
-        ("DeletedEl1789", new Regex(@"(ElecInfraNeedPerUrban|ElecInfraBudgetScale|ElecInfraSanitationWeight|ElecInfraFill|ElecInfraBudget|ElecInfraId|GridId|claimElecInfraPerMonth|lockElec|CvLockElec)|送電網|電化インフラ|電灯網", RegexOptions.Compiled), "2026-12-10", "(1789) c235el 送電網と電化インフラを財ごと消した（衛生の上乗せ・国の調達の枠・都市の必要・作り方〈電灯網〉〈ガス灯〉・計器の列）。台帳 A070・作者 12-10 夕〈送電網と街灯は 2 段目と切り離して先に消してよい〉"),
+        ("DeletedEl1789", new Regex(@"\b(ElecInfraNeedPerUrban|ElecInfraBudgetScale|ElecInfraSanitationWeight|ElecInfraFill|ElecInfraBudget|ElecInfraId|GridId|claimElecInfraPerMonth|lockElec|CvLockElec)\b|送電網|電化インフラ|電灯網", RegexOptions.Compiled), "2026-12-10", "(1789) c235el 送電網と電化インフラを財ごと消した（衛生の上乗せ・国の調達の枠・都市の必要・作り方〈電灯網〉〈ガス灯〉・計器の列）。台帳 A070・作者 12-10 夕〈送電網と街灯は 2 段目と切り離して先に消してよい〉"),
         ("DeletedDy1756", new Regex(@"\b(SeedCompatRows|DifficultyOf|DiscoveryTechPerDecade|SyntheticDyeRow|Discovery\.Difficulty)\b", RegexOptions.Compiled), "2026-12-10", "(1756) c225dy 0 の 69・名簿 39 旗 0 の合成染料の互換解禁と、読み手の無い発見の難易度の値（台帳 A019・A024・使わなくなった値は消す）"),
-        ("RenamedRa1772", new Regex(@"(InvadeCannedBase|InvadeCannedPerMilitary|InvadeCannedReq|InvCannedStock|InvCannedId)", RegexOptions.Compiled), "2026-12-10", "(1772) c229ra 侵略の糧食の門を糧食の名へ改めた（値は同じ・糧食は栄養を持つ取引できる財を遠征の月数の劣化で数える World.InvadeRations）。台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」"),
+        ("RenamedRa1772", new Regex(@"\b(InvadeCannedBase|InvadeCannedPerMilitary|InvadeCannedReq|InvCannedStock|InvCannedId)\b", RegexOptions.Compiled), "2026-12-10", "(1772) c229ra 侵略の糧食の門を糧食の名へ改めた（値は同じ・糧食は栄養を持つ取引できる財を遠征の月数の劣化で数える World.InvadeRations）。台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」"),
         ("DeletedOv1745", new Regex(@"\b(OversightV2|OversightPress|OversightMerit|OversightBudget|OversightFactorScale|OversightPressCensored|OversightMeritExam|EffWageMax)\b", RegexOptions.Compiled), "2026-12-09", "(1745) c222ov 台帳 A019・A024・作者 12-09〈威信など過去に廃止した値がソースコードに残っていれば、全部消してください〉（読み手 0 になった監視の値と 3 因子・係数 3 本・素通しの賃金の天井の関数）"),
         ("DeletedFc1791", new Regex(@"\bFleetContactPerGdp\b", RegexOptions.Compiled), "2026-12-11", "(1791) c235p3 名簿 156・艦隊の注意の重みの旗（0＝越境の交易額の絶対額）を焼き込み、常に開放度（交易額÷自国の年の名目GDP）で読む。"),
     ];
@@ -234,5 +234,15 @@ public class RetiredNameRosterTests
         string json = File.ReadAllText(Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore", "world.json"));
         Assert.True(json.Length > 10000, "world.json を読めていない");
         Assert.DoesNotContain("culturalGoodId", json);
+    }
+
+    /// <summary>(1795) c236rx 名簿の正規表現に制御文字（0x00〜0x1F）が無い。`\b` を 0x08 と書き間違えると番人が何にも当たらなくなる（(1781)(1789)(1772) の 3 本が実際にそうだった）。</summary>
+    [Fact]
+    public void 名簿の正規表現に制御文字が無い()
+    {
+        Assert.True(Roster.Length > 30, "名簿を読めていない");
+        foreach (var r in Roster)
+            foreach (char c in r.Rx.ToString())
+                Assert.False(c < 0x20, r.Name + " の正規表現に制御文字 0x" + ((int)c).ToString("X2"));
     }
 }
