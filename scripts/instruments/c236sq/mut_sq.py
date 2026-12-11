@@ -48,4 +48,4 @@ with open(os.path.join(OUT, "mut_table.txt"), "w", encoding="utf-8", newline="\n
     for r in rows:
         f.write("\t".join(r) + "\n")
 with open(os.path.join(OUT, "mut.done"), "w") as f:
-    f.write("done\n")
+    f.write("rc=0 done\n")
