@@ -113,8 +113,8 @@ public class InstrumentsPricecostTests
     }
 
     [Theory]
-    [InlineData(10.0, 0.70)]   // u＝(1＋1)÷10＝0.2
-    [InlineData(2.0, 0.15)]    // u＝(1＋1)÷2＝1
+    [InlineData(10.0, 0.68)]   // u＝(1＋1)÷10＝0.2・(1793) g＝3.6923×0.1÷2.1＝0.17582→(1−g)²＝0.6793（旧 (1−g)÷(1＋g)＝0.70）
+    [InlineData(2.0, 0.07)]    // u＝(1＋1)÷2＝1・(1793) g＝3.6923×0.5÷2.5＝0.73846→(1−g)²＝0.0684（旧 0.15）
     public void T05_在庫の見込みfはuから決まり輸出がuに入る(double capacity, double expect)
     {
         var r = Reg("a", Flour(capacity, 1, 1, 0.2));

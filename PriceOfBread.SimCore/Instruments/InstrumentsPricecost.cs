@@ -156,11 +156,11 @@ public static partial class Instruments
         return self + labor + input;
     }
 
-    /// <summary>止まる所の 在庫÷目標 の見込み f(u)＝(1−g)÷(1＋g)・g＝(FlowAdjustSpeed÷PriceAdjustSpeed)×SupplySlope×u÷(2＋SupplySlope×u)。</summary>
+    /// <summary>止まる所の 在庫÷目標 の見込み f(u)＝(1−g)²（(1793) 在庫の差＝1−√(在庫÷目標) を g と置いて解いた形）・g＝(FlowAdjustSpeed÷PriceAdjustSpeed)×SupplySlope×u÷(2＋SupplySlope×u)。g＞1 は止まる所なし（在庫が 0 へ）。</summary>
     internal static double PcRestF(double u, Coefficients c)
     {
         double su = c.SupplySlope * u, g = c.FlowAdjustSpeed / c.PriceAdjustSpeed * su / (2 + su);
-        return (1 - g) / (1 + g);
+        return (1 - g) * (1 - g);
     }
 
     /// <summary>u＝(需要＋輸出)÷Σ能力×投入充足。</summary>
