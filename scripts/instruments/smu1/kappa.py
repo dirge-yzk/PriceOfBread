@@ -22,21 +22,24 @@ REF_LABOR, REF_ADV, REF_FARM = 0.5, 0.8, 0.5
 
 # --- 参照価格の再計算（Catalog.ComputeRefPrices の写し・BundleRef の 3.7104 を確かめる） ---
 goods = json.load(open(GOODS, encoding="utf-8-sig"))
-ADV = {78: 0.15}
-for i in (46, 47, 71, 76, 77, 79, 90, 95, 96, 112, 113, 115): ADV[i] = 0.10
-for i in (27, 28, 29, 30, 31, 32, 33, 128, 34): ADV[i] = 0.05
-def svc(i): return 0.5 if i in (84, 88, 92) else 0.8 if i == 91 else 0.6
+GID = {g["name"]: g["id"] for g in goods}   # 財の名から番号を引く（番号が詰められても外れない）
+def ids(*names): return tuple(GID[n] for n in names)
+# 技師の付加の係数＝財の名で引く（(1804) 以前は番号の直書き＝78・46・47・71・76・77・79・90・95・96・112・113・115／27〜34・128）。128 は財の範囲外（goods.json は id 0〜127）で名が無い＝外した（ADV の鍵に 128 を持つ財が無いので結果は同じ）。
+ADV = {GID["電力"]: 0.15}
+for i in ids("機械", "蒸気機関", "電化製品", "汽船", "軍艦", "機関車", "ソーダ灰", "機関銃", "装甲艦", "戦車", "弩級戦艦", "内燃機関"): ADV[i] = 0.10
+for i in ids("鉄", "鋼", "銅", "鉛", "セメント", "ガラス", "硫酸", "火薬"): ADV[i] = 0.05
+SVC_CHEAP, SVC_ADV = ids("労働力", "兵力", "農業労働力"), GID["高度労働力"]
+def svc(i): return 0.5 if i in SVC_CHEAP else 0.8 if i == SVC_ADV else 0.6
 rp = [0.0] * len(goods)
 for g in goods:
-    rp[g["id"]] = svc(g["id"]) if g["tier"] == "Service" else (0.34 + 0.4 * svc(92) if not g["inputs"] else FACTORY_VA)
+    rp[g["id"]] = svc(g["id"]) if g["tier"] == "Service" else (0.34 + 0.4 * svc(GID['農業労働力']) if not g["inputs"] else FACTORY_VA)
 for _ in range(24):
     for g in goods:
         if g["tier"] == "Service" or not g["inputs"]: continue
-        c = FACTORY_VA + LABOR_PER_OUTPUT * svc(84) + ADV.get(g["id"], 0.02) * svc(91)
+        c = FACTORY_VA + LABOR_PER_OUTPUT * svc(GID['労働力']) + ADV.get(g["id"], 0.02) * svc(GID['高度労働力'])
         for inp in g["inputs"]:
             if 0 <= inp["goodId"] < len(rp): c += inp["qtyPerOutput"] * rp[inp["goodId"]]
         rp[g["id"]] = c
-GID = {g["name"]: g["id"] for g in goods}   # 財の名から番号を引く（番号が詰められても外れない）
 BUNDLE_REF = 2.3969 * rp[GID['建造物']] + 0.15 * rp[GID['機械']]   # Coefficients.ConsBuilding×RefPrices[建造物]＋ConsMachine×RefPrices[機械]（BuildingGoodBundle＝1）
 # 工場の財の参照価格のうち VA（自己費用＋労働＋技師）の割合（既定のレシピ）＝財ごとの散らばりの記録
 vashare = {g["name"]: (FACTORY_VA + 0.25 + ADV.get(g["id"], 0.02) * 0.8) / rp[g["id"]] for g in goods if g["tier"] != "Service" and g["inputs"]}
