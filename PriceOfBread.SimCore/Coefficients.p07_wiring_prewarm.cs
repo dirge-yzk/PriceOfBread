@@ -34,7 +34,7 @@ public sealed partial class Coefficients
     public double WeaponStrengthArtillery = 4.0;   // 構築時（Simulation.AddAlternateRecipes）に一度だけ読む
     public double LandRoomFertilityCap = 0.6;      // 旧1e9＝実質無上限で、米は西部解錠後 landRoom≈3.7＝出生倍率4.7倍→年6.4%成長（史実3.09%・人類最大の観測値フッター派約4.0%）＝生物学的に不可能だった
     public double LandAnchorCapacityWeight = 1.0;   // capacityBaselineへ＋これ×max(0, Σ耕地/(1−都市化)−capacityBaseline)＝土地が養える人口を天井に（米25×の構造解・下方向なし・センチネル除外で較正厳密恒等）
-    public double SanitationCapacityWeight = 0.4; // 衛生の扶養力連結（近代公衆衛生→死亡率低下）：sanitation=上下水道(InfraFill)+石鹸(SoapFill)+電化(ElecInfraFill)の人口加重∈[0,1]
+    public double SanitationCapacityWeight = 0.4; // 衛生の扶養力連結（近代公衆衛生→死亡率低下）：sanitation=上下水道(InfraFill)+石鹸(SoapFill)の人口加重（(1789) で電化の項を消した）∈[0,1]
     public double FoodFillSmoothing = 0.2;        // FoodFill の移動平均速度（備蓄＝穀倉が月次の振れをならす。餓死は単月でなく数ヶ月の持続的欠乏で起きる＝時定数≒5ヶ月）
     public int MedicalGoodId = Catalog.MedicineId;                // 医薬品の good.Id（社会保障＝公共医療が消費する資材）
     public Share InsuranceCoverageMax = new(0.6);     // 健康保険(#3)：国家が医薬品の購入費をこの割合まで肩代わり（実効負担＝社会保障×充足×これ）
