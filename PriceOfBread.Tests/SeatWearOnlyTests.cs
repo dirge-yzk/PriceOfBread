@@ -1,4 +1,4 @@
-using PriceOfBread.SimCore;
+﻿using PriceOfBread.SimCore;
 using Xunit;
 
 namespace PriceOfBread.Tests;
