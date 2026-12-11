@@ -330,3 +330,16 @@ name	kind	nation	terrain	hydroMW	source
 バハマ諸島	colony	イギリス（植民地）	plain	100	地形の札
 パラワン	colony	スペイン（植民地）	forest	100	名指し
 チロエ	colony	スペイン（植民地）	forest	300	地形の札
+アシャンティ	target	（開幕は無主）	plain	300	名指し
+アルタ=カリフォルニア	target	（開幕は無主）	plain	5000	名指し
+コンゴ	target	（開幕は無主）	barren	3000	名指し
+コーカンド	target	（開幕は無主）	barren	1000	名指し
+サマルカンド	target	（開幕は無主）	barren	300	名指し
+ハーグ	target	（開幕は無主）	plain	3	名指し
+パナマ	target	（開幕は無主）	barren	500	名指し
+ボストン	target	（開幕は無主）	plain	500	名指し
+ボルネオ	target	（開幕は無主）	barren	2000	名指し
+マレー	target	（開幕は無主）	barren	1000	名指し
+ユトレヒト	target	（開幕は無主）	plain	3	名指し
+南アフリカ	target	（開幕は無主）	plain	300	名指し
+琉球	target	（開幕は無主）	plain	10	名指し

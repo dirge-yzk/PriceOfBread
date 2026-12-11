@@ -110,6 +110,58 @@ def payrate(raw, seeds):
     return {y: sum(v) / len(v) for y, v in acc.items() if v}
 
 
+def prov_eta(raw, seeds, hydro, years=(1850, 1913, 1930)):
+    """[H] 州の粒度の η（腕の前の反証役の中 2）：prodcap_s の水車と水力発電の output（その年の記録の四半期）と places の hydro。
+    返す物：{年: [(η, 種, 州, 国, H, D_w, E)]}（水車か水力発電の産出が正の州だけ）。表が無い種は数えない。"""
+    out = {y: [] for y in years}
+    ys = {str(y) for y in years}
+    for s in seeds:
+        p = os.path.join(raw, f"prodcap_s{s}.tsv")
+        if not os.path.exists(p):
+            continue
+        acc = {}
+        with open(p, "rb") as f:
+            head = f.readline().decode("utf-8").rstrip("\r\n").split("\t")
+            ix = {c: k for k, c in enumerate(head)}
+            iy, ir, inat, ig, irc, io = ix["year"], ix["region"], ix["ownerNation"], ix["good"], ix["recipe"], ix["output"]
+            for b in f:
+                if b"\xe6\xb0\xb4" not in b:   # 〈水〉の字が無い行は飛ばす（速さだけ）
+                    continue
+                c = b.decode("utf-8").rstrip("\r\n").split("\t")
+                if c[iy] not in ys:
+                    continue
+                k = None
+                if c[ig] == "労働力" and c[irc] == "水車":
+                    k = 0
+                elif c[ig] == "電力" and c[irc] == "水力発電":
+                    k = 1
+                if k is None:
+                    continue
+                a = acc.setdefault((int(c[iy]), c[ir]), [0.0, 0.0, c[inat]])
+                a[k] += fl(c[io])
+        for (y, r), (dw, e, nat) in acc.items():
+            if not (dw > 0 or e > 0):
+                continue
+            H = hydro.get(r, 0.0) / 0.75
+            Dw = dw / 70.0; E = e / 0.25 / 70.0
+            out[y].append((H / (H + E + Dw) if H > 0 else 0.0, s, r, nat, H, Dw, E))
+    return out
+
+
+def print_prov_eta(lab, pe, n):
+    for y, rows in pe.items():
+        if not rows:
+            print(f"  {lab} {y}: 行なし（prodcap_s が無いか、水車の産出が無い）")
+            continue
+        wsum = sum(r[5] for r in rows)
+        wmean = sum(r[0] * r[5] for r in rows) / wsum if wsum > 0 else float("nan")
+        nz = sum(1 for r in rows if r[4] <= 0)
+        lo9 = sum(1 for r in rows if r[0] < 0.9); lo7 = sum(1 for r in rows if r[0] < 0.7); lo5 = sum(1 for r in rows if r[0] < 0.5)
+        low = sorted(rows)[:5]
+        print(f"  {lab} {y}: 種×州 {len(rows)}（種 {n}）・H＝0 {nz}・η<0.9 {lo9}・η<0.7 {lo7}・η<0.5 {lo5}・水車の産出で重みを付けた η {wmean:.3f}")
+        print(f"    低い 5: " + "・".join(f"{r[2]}（{r[3]}・種 {r[1]}）η={r[0]:.2f} H={r[4]:.3g} D_w={r[5]:.3g} E={r[6]:.3g}" for r in low))
+
+
 def hydro_by_nation(places, world):
     pl = {p["name"]: p for p in json.load(open(places, encoding="utf-8-sig"))}
     w = json.load(open(world, encoding="utf-8-sig"))
@@ -181,6 +233,11 @@ def main():
             rows.sort()
             low = [r for r in rows if r[3] > 0][:5]
             print(f"  {y}: 水車のある国の η の低い 5 国: " + "・".join(f"{r[1]} η={r[0]:.3f}(H={r[2]:.3g} D_w={r[3]:.3g})" for r in low))
+        # [H] 州の粒度の η（追記 §11・腕の前の反証役の中 2）：基準は〈静かな η〉＝基準の産出に今の hydro を当てた値・腕は腕の産出で数えた実際の η
+        hyd = {p["name"]: float(p.get("hydro", 0.0)) for p in json.load(open(places, encoding="utf-8-sig"))}
+        print("[H] 州の粒度の η（prodcap_s・水車か水力発電の産出が正の州×種・H＝MW÷0.75・D_w＝水車÷70・E＝水力発電÷0.25÷70）")
+        for lab, raw in sides:
+            print_prov_eta(lab, prov_eta(raw, seeds, hyd), n)
 
 
 if __name__ == "__main__":
