@@ -1,0 +1,116 @@
+(1800) c238fc 事前登録：転落を連続にする（上書き 17 (b) の列 ④ の 1 本目・設計 D:/PoB_work/spare_1205/skeleton_1209/design_v3.md の乙）
+書いた担当：Claude Opus 5.5（前半の担当・波238・開始 12-12 05:13）。枝 c238fc（0361a796a から）・worktree D:/PoB_work/wt_c238fc・作業フォルダ D:/PoB_work/c238fc_work。
+
+[0] 頭
+- 種類：挙動。新しい旗は置かない（設計の旗 FallRateContinuous は置かない＝焼き込みの束は ver2.0 まで来ないので、旗を置くと旧の道が残る＝上書き 14 (e) の削除の形）。旧の形は突然変異で守る。
+- 3 回の規則の 1 回目（origin に c2xxfc は無い・実装ログに前の試みは無い）。(ii) 前の形との違い：1 回目なので無い。
+- 上書き 12 の〈入れない物：Meritocracy.cs の昇格と転落〉は、後に出た上書き 17 (b) ④ が先に効く（ここで名乗る）。
+- 答え待ちではない：作者「全て推奨で」で推奨を採った。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+- 前半の担当はフルスイートを回さない（後半の担当が腕の前の反証役の指摘を直した後に回す）。
+
+[1] 形（0361a796a の行）
+- 落ちる人数＝通常の率×深さ×人数。深さ＝Clamp01((線−1 人あたりの持ち金)÷線)。線は今の UpperFallThreshold 0.8／MiddleFallThreshold 0.4 ×FallAnchor のまま。
+- Meritocracy.cs
+  - 上流の塊 :210〜:213：FallRate(...) を外し、率は UpperFallRatePerQuarter（資本家も貴族も聖職者も同じ）。
+  - 職人の塊 :255：rate = pc < InsolventThreshold×anc6 ? 0.15 : 0.03 の行を消し、率は MiddleFallRatePerQuarter。
+  - FallRate（:465〜:466）を消す。
+  - FallDepth（:479〜:485）：床 (1−f)＋f×深さ を外し、深さそのものを返す。f＝FallAnchorReform≦0 で深さ 1 を返していた枝も外す
+    （f は物差しの混ぜ方の値で、深さの有無の旗ではない＝残すと f＝0 の時に線での跳びが残る。既定 f＝0.3 なので既定の道ではこの枝は通らない）。
+    呼び手の引数 c を外す（読む値が無くなる）。
+  - 中流（:218〜:230）・商人（:232〜:247）の塊は率と深さの式は同じで、床だけが消える。
+- Coefficients.p02_borrow_polity_epidemic.cs :100 InsolventThreshold・:101 BankruptcyFallRatePerQuarter を消す。
+- 休眠の借金の道（PopDebtDriven＝0 が既定＝debtRuined は常に偽）：旗を開けた時も深さ 1 のまま、率は通常の率（資本家 0.15→0.02）になる。休眠の道の設計は入れない物。
+- FallAnchor の混ぜ方・閾値 0.8／0.4・率 0.02／0.03 の値は変えない。昇格の倍率 8・聖職者の床 ClergyFloorShare（:204）は読むだけ。
+- (iii) 式の端と単位：深さは 0〜1 の無次元。線≦Eps（物差し 0）なら深さ 1（今の守りのまま＝持ち金が負の層だけが線の下に入る）。
+  持ち金が負なら (線−pc)÷線＞1 → 1 に収める。持ち金＝線で深さ 0・線の上は塊に入らない（呼び手の if）。人数 0 の層は呼び手が飛ばす。NaN の持ち金は比べが偽で入らない。分母 0 は無い（線≦Eps の枝）。
+
+[2] 計器（教訓 ①・⑯）
+- merch_s の 2 列 capInsolventOld・capInsolventNew（破産の線の下か）は意味を失う。同じ位置で次の 2 列へ替える（列の数と位置は同じ）：
+  - capFallStepK＝同じ盤面の資本家に旧の規則（深さの床 (1−f)＋f×深さ・持ち金が 0.1×物差し未満なら率 0.15）を当てた落ちる人数（千人）
+  - capFallContK＝同じ盤面に新の規則（0.02×深さ）を当てた落ちる人数（千人）
+  - 物差しは capAnchorNew（今の既定の平民の平均）。計器はエンジンの関数を呼ばない（州の POP だけを読む）。旧の 2 つの値（0.10・0.15）は計器の中の定数に写す（エンジンは読まない）。
+  - 読み手：scripts/instruments/c238fc/paper_fc.py（eStep・eCont）。旧の列の読み手 scripts/instruments/c198rm/paper_rm.py:14・:80・:81 は古い台本で走らせない（持ち物の外・直さない）。
+    scripts/instruments/r1189/mk_tsv_s12.py:83 は台帳の文字列の置き換えで、係数を読まない（直さない）。
+- 足した計器の列：0（2 列を置き換えた・merch_s の列の数は同じ）。
+
+[3] 門（単体の機構の試験・新しい PriceOfBread.Tests/FallContinuousTests.cs・盤面は試験の中で置く＝英国の種 41 を 8 四半期・落ちる層の所得 0＝物差し (1−f)×平民の平均・他の移動の率 0）
+  門    盤面（x＝持ち金÷物差し）                     判定（新の期待）                         旧の形（0361a796a）の値（手の計算）
+  G1    資本家 x＝0.101 と 0.099                     |下−上| ≦ 0.1×率（新は 5e-5・率 0.02）    上 0.02×0.962＝0.0192・下 0.15×0.963＝0.144 → 差 0.125＝赤
+  G2    資本家 x＝0.8×(1−1e-3)（線のすぐ下）         落ちる割合 ≦ 0.05×率（新は 2e-5）         0.02×0.7003＝0.014＝赤
+  G3    資本家 x＝0.4（線の半分）                    0.45×率 ≦ 割合 ≦ 0.55×率（新は 0.01）     0.02×0.85＝0.017＝赤
+  G4    職人 x＝0.101 と 0.099                       |下−上| ≦ 0.1×率（率 0.03・新は 1.5e-4）  上 0.03×0.924・下 0.15×0.926 → 差 0.111＝赤
+  G5    資本家 x＝0.24・職人 x＝0.12 で 1 回         世界の人数と持ち金の和が 1e-9 の内        保存は旧でも緑（守りの番人）
+  G6    資本家 x＝0.05 で計器の 1 行                 capFallContK＝0.02×深さ×人数・capFallStepK＝0.15×(0.7＋0.3×深さ)×人数（相対 1e-6）   旧の木には列が無い＝赤（コンパイル）
+- 両側：G2・G3 は上と下の両方を見る（G2 は 0 以上も）。
+- 突然変異ごとに赤になる門の表（㉚・予言）：
+  μ1 床 0.7 を戻す（FallDepth を (1−f)＋f×深さ）          → G2 赤・G3 赤（G1・G4 は緑：両側とも床が同じ）
+  μ2 資本家の 0.15 の跳びを戻す                           → G1 赤
+  μ3 職人の跳びを戻す                                     → G4 赤
+  μ4 深さを pc÷線 に裏返す                                → G2 赤（G3 は 0.5 で同じ＝緑・G1 は相対 2% の差で緑の見込み）
+  μ5 深さを 1 に固定                                      → G2 赤・G3 赤
+  旧の木（0361a796a に FallContinuousTests.cs の G1〜G5 だけを置いた木）→ G1・G2・G3・G4 赤
+- 突然変異の結果は measurements/m1800_20261212_fc/mut_<木のコミット>/ へ。
+
+[4] 予言（記録と予言・採否の門にしない＝作者 2026-11-16 ①・設計の〈止める線〉〈採る線〉は門に写さない）
+- 台本：python -I -X utf8 scripts/instruments/c238fc/paper_fc.py <生> <種の起点> <種の終わり> <名札>（合流は M＝1 10・S11＝11 20 をそのまま掛ける）。
+- 表の刻み：10 年の区間は 1790・1800…1940（1783〜89 は外す・(1799) ① の確かめ）＝17 区間（nDec＝17 を両方の基線で確かめた）。
+- 基線（keep_1799）の中央値（measurements/m1800_20261212_fc/paper_base_M.tsv・paper_base_S11.tsv）：
+             cliff_all cliff_up cliff_mid yr30 cap1880% art1880% nob1900K cle1900K mid1900K onset mStepK mContK
+    M       0.1213    0.2134   0.1071    967  11.31    0.0055   36110    2363     37100    0     326600 72850
+    S11     0.1219    0.2055   0.1068    998  11.36    0.0033   35810    2168     34860    0     322500 74830
+  - 崖の物差し（多い順の 4 四半期の割合・一様なら 0.10）は世界の和では既に 0.12（全体）・0.21（上流）。設計の〈基線の半分以下〉は世界の和では届かない（下限 0.10）＝上界を名乗る。
+  - mStep÷mCont（同じ盤面の旧÷新）＝基線の盤面で約 4.5 倍＝資本家の転落は新の規則で約 2 割に減る（静的な見積もり）。
+- 予言【推】（M と S11 を同じ数え方で）：
+  - cliff_up は下がる（0.21→0.10〜0.18）。cliff_all・cliff_mid はほぼ同じ（±0.02）。
+  - yr30（国×階級×年で 1 年に 3 割を超えて落ちる件数）は下がる。clsflow は国の粒なので〈本国格の州×年〉ではなく〈国×階級×年〉で数える（設計の物差しとの違いを名乗る）。
+  - cap1880 は上がる（破産の率の上の端が 0.15→0.02）。art1880 は上がるか同じ。
+  - nob1900・cle1900・mid1900 は 2 割の内（貴族・聖職者は床だけが消えて率は同じ）。
+  - onset（資本家が最大の半分を割る年）は基線でほぼ 0（割らない）＝同じか遅い。
+  - eStep÷eCont（腕の計器の旧÷新）は 2〜10 倍。
+- これらは記録で、採否は合流の M と S11（止める線）だけが裁く。結果を見た後で物差しを替えない。
+
+[5] 書き換える試験（㉜ の改め・旧の規則を固定する試験の grep〔InsolventThreshold・BankruptcyFallRatePerQuarter〕の全件）
+  1 ClsflowInstrumentTests.cs:270  消す係数を 0 に置く文を外す（他の率 0 はそのまま）
+  2 FiscalTests.cs:376             同上
+  3 MobilityTests.cs:258           同上
+  4 FallAnchorCommonerMeanTests.cs:63  同上（NoFall）
+  5 FallAnchorCommonerMeanTests.cs:67・:76・:82  T1：旧は〈旗 0 で資本家が破産の率 0.15 に入る（後÷前≦0.95）〉を対照にしていた。破産の率は消えた
+       → 前提を〈全体の平均の転落の線の半分の下〉へ、対照を〈後÷前≦1−0.5×UpperFallRate〉へ（深さ 0.5 超×率）。旗 1 の主張（≧0.99）は変えない。名を
+       T1_貴族が溜め込む州で資本家は破産の率に入らない → T1_貴族が溜め込む州で資本家は全体の平均の線で転落しない。
+  6 FallAnchorCommonerMeanTests.cs:163  T4 の前提〈破産の線の上に居る（率の型が変わる）〉を消す（率の型が 1 つになった＝前提が要らない）。主張（≧0.5×率）は変えない。
+  7 UnitTypeTests.cs:239          型の表から BankruptcyFallRatePerQuarter の行を消す
+  8 UnitTypeTests.cs:623          セーブの往復の欄の表から同じ名を消す（k の割り当ては 1 つずつ前へずれる・Assert は同じ k で読み戻す）。:647 の旧名の一覧は触れない。
+  9 RetiredNameRosterTests.cs     DeletedFc1800（\b(InsolventThreshold|BankruptcyFallRatePerQuarter)\b）を 1 行足す
+- merch_s の 2 列を名で読む試験は無い（grep：capInsolvent は SimCore の計器の 2 か所と c198rm の台本だけ）。ClearingFillInstrumentTests T4b は見出しを MerchHeaderText から取る＝列の名の置き換えで緑の見込み。
+- MobilityTests の〈転落物差し改革で…貴族は没落しない〉は OFF 側を FallAnchorReform＝0 に置く。旧は深さ 1（率 0.02 のまま）・新は深さ (0.8−0.5)÷0.8＝0.375 でも OFF 側は落ちる＝緑の見込み（見た赤なら区分で直す）。
+
+[6] 走査の番人の点検（㉘）と変わる件数（㉑）・旗 1 の木の grep（㉜）
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：Meritocracy.cs・InstrumentsMerch.cs は新しく読まない＝変化 0。
+- new MoneyStock( の件数：Meritocracy.cs 0・InstrumentsMerch.cs 0 → 0（変化 0）。
+- route_anchors.tsv の鍵の行：Meritocracy.cs の鍵は :72 の Move の Pop.Blend の 1 行（触れない）＝変化 0。
+- WriterRatchetTests の宣言の表：Meritocracy・InstrumentsMerch の行は無い＝変化 0（.cost の項も変わらない見込み）。
+- RetiredNameRosterTests：名簿の行 +1。SimCore・Runner・App・Display の 2 名の残りは 0 件（消した後の grep）。
+- DormantIdentityTests：Meritocracy の行は PromotionGateHigherEdu の注だけ＝変化 0。
+- POB_COEF で 2 名を渡す台本：scripts・measure.sh・batch.sh を grep して 0 件（r1189/mk_tsv_s12.py:83 は台帳の文字列）。
+- 試験の本数：+6（G1〜G6）＝3906→3912（FullLength 6 本は変わらない）。
+
+[7] 止める線（この回の形をそのまま写す）と空洞化の基準
+- 止める線：破綻・非有限・1e10 倍・保存則・savetest・計算量（上限 248.5 秒）・機構の試験の赤（走査の番人を含む）。
+- 空洞化 1/10 未満（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州が既にピークの 1/4 未満なら〈元からの弱さ〉）・1 四半期 100 倍・史実の桁の外れは、記録の先頭に書いて採る（段 ④・上書き 17 (e)）。
+- 名目 GDP 0 が 4 四半期以上続く国は記録の段の先頭。
+
+[8] 計算量：転落は四半期ごとの同じ回数の算術が減るだけ＝.cost の項は変わらない＝0 秒の予言。使う秒の上限 +3 秒（余り約 19.6 秒）。計器の 2 列は計器つきの腕だけ・州×四半期に定数回。
+
+[9] 合流の腕 Z への宣言：この線は挙動の線で腕 Z は掛からない（合流の順 cm → IL の比べ → fc）。宣言を出す時の字：--tests-delta +6（merch_s の列の名 capInsolventOld・capInsolventNew → capFallStepK・capFallContK の置き換え・列の数は同じ・.cost の項 変化なし）。
+
+[10] 名簿（持つファイルにある値）
+- Meritocracy.cs 206 PolityModernity：政治の作り直しの回＝触れない。
+- 108 ClergyFloorShare（:204 聖職者の床）：同じ輪の中だが別の根（床の値）。消す線は根 1 つ＝この線では触れない。
+- 36〈Meritocracy 旧の Move の枝〉：0361a796a の Move（:485〜:497）は 1 本の道で旧の枝が見当たらない＝消えている〈推〉。名簿の状態の更新は合流へ。
+- 194 MeritGroupWeight・197 MinorityPenaltyModernBlend・198 MinorityPromotionPenalty（p03・昇格の側）：戊の線か政治の回＝触れない。
+- Coefficients.p02 の名簿の行：6 Mechanization（値段と費用の大枠）・122 CrimeUrbanWeight（真の道の無い代用の束）・128 DefaultLegitimacyHit（出来事の一回の加算の束）・
+  134 DoctorHealthcareSubstitute・151 FertilityFloor・152 FertilityLitOnset・153 FertilityLitSlope（扶養力と出生の大枠）・233 StrikeProductionHit・234 SubsidyDependenceRatePerMonth（工場の能力の倍率の大枠）・
+  271 DefaultCooldownMonths・272 BondRateMaxPerYear ほか・273 BorrowFractionOfGdp（財政の大枠）＝どれも別の大枠で、この線の持ち物は p02 の :100〜:101 の 2 行だけ＝触れない。
+
+[11] 重なり（㉞）：c238cm の持ち物（Model.cs:711・Simulation.cs:1085 の注・scripts の 5 本）とファイルは重ならない。
