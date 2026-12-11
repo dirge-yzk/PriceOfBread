@@ -15,6 +15,7 @@ t = open(p, 'rb').read().decode('utf-8')
 assert t.count(a) == 1, ('旧の字の数', t.count(a))
 open(p, 'wb').write(t.replace(a, b).encode('utf-8'))
 EOF
+  [ $? = 0 ] || { echo -e "$name\tMUT_FAILED（旧の字が 1 回でない＝当たっていない）" >> "$OUT"; return; }   # 追記 §11：当たらない突然変異を緑と読まない
   if ! dotnet build PriceOfBread.Tests/PriceOfBread.Tests.csproj -c Release --artifacts-path "$ART" -v q -nologo > "$ART.build_$name.log" 2>&1; then
     echo -e "$name\tBUILD_FAILED" >> "$OUT"
   else
@@ -36,5 +37,5 @@ mut mu4 PriceOfBread.SimCore/Model.cs 'PoliticalQuantities.Clamp01(InfraFill + c
 # 追記 §11（腕の前の反証役の高と中 1）
 mut mu5 PriceOfBread.SimCore/EconomyStep.cs 'sum += Region.IsHydroRecipe(p) ? pf * p.LastInputFill * hydroEta : pf * p.LastInputFill;' 'sum += pf * p.LastInputFill;'
 mut mu6 PriceOfBread.SimCore/EconomyStep.cs '{ s.Capacity *= hydroEta; s.HeadsLastMonth *= hydroEta; }' '{ s.Capacity *= hydroEta; }'
-mut mu7 PriceOfBread.SimCore/places.json '"religion": "土着信仰", "hydro": 10},' '"religion": "土着信仰"},'
+mut mu7 PriceOfBread.SimCore/places.json '"name": "琉球", "lat": 26.2, "lon": 127.7, "kind": "target", "culture": "琉球", "religion": "土着信仰", "hydro": 10}' '"name": "琉球", "lat": 26.2, "lon": 127.7, "kind": "target", "culture": "琉球", "religion": "土着信仰"}'
 echo "END" >> "$OUT"
