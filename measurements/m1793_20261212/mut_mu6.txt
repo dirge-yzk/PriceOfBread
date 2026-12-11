@@ -1,0 +1,5 @@
+# mu6：PcRestF の max(0, 1−g) を外す（追記 3・G6 の番人）
+# 置き換え PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs：double h = System.Math.Max(0, 1 - g); → double h = 1 - g;
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G6_計器の止まる所の見込みはgが1以上で0(u: 3) [1 ms]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G6_計器の止まる所の見込みはgが1以上で0(u: 1.5) [2 ms]
+失敗!   -失敗:     2、合格:    23、スキップ:     0、合計:    25、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

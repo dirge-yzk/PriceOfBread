@@ -4,3 +4,6 @@ mu2	√ を外して線形 1−S÷T	赤 11：PriceSupplyImportOnceImTests.T10_�
 mu3	PcRestF を旧の (1−g)÷(1＋g) に戻す	赤 1：InstrumentsPricecostTests.T05_在庫の見込みfはuから決まり輸出がuに入る(capacity:
 mu4	√ の中の max(在庫,0) を外す	赤 1：StockGapSqrtTests.G1e_目標0や負の丸めの在庫でも値段は有限で正(demand:
 mu5	輸入を 2 度数える（T8 の取り直した定数の番人）	赤 5：PriceSupplyImportOnceImTests.T12_再輸出の州は輸入も輸出も1度だけ・PriceSupplyImportOnceImTests.T1_輸入だけの州は配れる量で止まる・PriceSupplyImportOnceImTests.T2_着いた輸入と同じ量の備蓄は同じ値・PriceSupplyImportOnceImTests.T5_再輸出の州は流れの側で負もNaNも出ない・PriceSupplyImportOnceImTests.T8_着荷が月おきでも値の鋸歯は広がらない
+# 追記 3 の後（木 66f233282・使い捨ての木 D:/PoB_work/c236sq_work/wt_mut）：mu3 の当て字を新しい PcRestF に合わせて回し直し・mu6 を足した（mu3 の出力は mut_mu3_r2.txt）
+mu3	PcRestF を旧の (1−g)÷(1＋g) に戻す	赤 2：InstrumentsPricecostTests.T05_在庫の見込みfはuから決まり輸出がuに入る(capacity:・StockGapSqrtTests.G6_計器の止まる所の見込みはgが1以上で0(u:
+mu6	PcRestF の max(0, 1−g) を外す（追記 3・G6 の番人）	赤 1：StockGapSqrtTests.G6_計器の止まる所の見込みはgが1以上で0(u:
