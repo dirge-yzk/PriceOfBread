@@ -479,7 +479,7 @@ public static class Discovery
             double seats = 0;
             foreach (var fp in r.Producers) if (FactoryEquipment.Eligible(fp)) seats += fp.Scale;
             if (seats > 0) seatValue += seats * seatBundles * EconomyStep.BundleCost(r, c);
-            foreach (var ep in r.Pops) earnedSum += ep.LastEarnedPerMonth.Value;
+            foreach (var ep in r.Pops) if (ep.LastEarnedPerMonth.Value > 0) earnedSum += ep.LastEarnedPerMonth.Value;   // 負の層は足さない（EconomyStep の州の所得と同じ作法）
             foreach (var p in r.Producers)
             {
                 int row = p.DiscoveryRow;

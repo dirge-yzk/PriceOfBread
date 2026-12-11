@@ -91,7 +91,7 @@ public class SeatWearOnlyTests
         return (sim, fr);
     }
 
-    /// <summary>G3：負けている戦争で接触のある国は、工場（RGO でない）の席と建てた席が同じ (1−wear) 倍になり、工業化度と RGO の席は変わらない。
+    /// <summary>G3：負けている戦争で接触のある国は、工場の席（労働を買う・RGO でない・役務でない）と建てた席が同じ (1−wear) 倍になり、工業化度・RGO の席・席でない作り手（役務と労働力）の Scale は変わらない。
     /// wear は同じ月に同じ率で削られる港の容量の比から読む（試験の側で係数から作らない）。旧の規則（μ3）では工業化度が (1−wear) 倍・席はそのまま＝赤。μ4（席に率を掛けない）も赤。</summary>
     [Fact]
     public void G3_戦災は工場の席を削り工業化度とRGOを削らない()
@@ -113,7 +113,7 @@ public class SeatWearOnlyTests
         Assert.True(pr >= 0, "前提が崩れた：港のある州が無い");
         double keep = fr.Regions[pr].PortCapacity / port0[pr];
         Assert.True(keep < 1.0 - 1e-9 && keep > 0, $"前提が崩れた：戦災が立っていない（港の比 {keep:R}）");
-        int fac = 0, rgo = 0;
+        int fac = 0, rgo = 0, other = 0;
         for (int i = 0; i < nr; i++)
         {
             var r = fr.Regions[i];
@@ -127,6 +127,13 @@ public class SeatWearOnlyTests
                     rgo++;
                     continue;
                 }
+                bool seat = p.BuysLabor && p.GoodId >= 0 && p.GoodId < Catalog.Goods.Length && Catalog.Goods[p.GoodId].Tier != GoodTier.Service;   // 工場の席（試験の側で書く）
+                if (!seat)
+                {
+                    Assert.True(BitConverter.DoubleToInt64Bits(p.Scale) == BitConverter.DoubleToInt64Bits(sc0[i][k]), $"{r.Name} の席でない作り手 {p.RecipeName} の Scale が戦災で動いた");
+                    if (sc0[i][k] > 1e-9) other++;
+                    continue;
+                }
                 if (sc0[i][k] > 1e-9)
                 {
                     Assert.Equal(sc0[i][k] * keep, p.Scale, sc0[i][k] * 1e-9);
@@ -135,7 +142,7 @@ public class SeatWearOnlyTests
                 if (bs0[i][k] > 1e-9) Assert.Equal(bs0[i][k] * keep, p.BuiltScale, bs0[i][k] * 1e-9);
             }
         }
-        Assert.True(fac >= 10 && rgo >= 1, $"前提が崩れた：調べた工場 {fac}・RGO {rgo}");
+        Assert.True(fac >= 10 && rgo >= 1 && other >= 1, $"前提が崩れた：調べた工場 {fac}・RGO {rgo}・席でない作り手 {other}");
     }
 
     /// <summary>G4：株式会社の必要性は国の工場の席の値打ち÷国の年の所得で動き、工業化度だけを変えても動かない。
@@ -157,7 +164,7 @@ public class SeatWearOnlyTests
                 foreach (var p in r.Producers)
                     if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
                 v += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
-                foreach (var p in r.Pops) e += p.LastEarnedPerMonth.Value;
+                foreach (var p in r.Pops) if (p.LastEarnedPerMonth.Value > 0) e += p.LastEarnedPerMonth.Value;
             }
             return v / (12.0 * e);
         }
