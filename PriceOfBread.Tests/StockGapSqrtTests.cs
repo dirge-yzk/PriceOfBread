@@ -157,4 +157,16 @@ public class StockGapSqrtTests
         Assert.Equal(System.BitConverter.DoubleToInt64Bits(svc[0]), System.BitConverter.DoubleToInt64Bits(svc[2]));
         Assert.True(goods[0] > goods[1] && goods[1] > goods[2], $"対照：役務でない財は在庫で値段が変わる（{goods[0]:R}・{goods[1]:R}・{goods[2]:R}）");
     }
+
+    [Theory]
+    [InlineData(3.0)]    // g＝3.6923×1.5÷3.5＝1.582＞1（max なしなら (1−g)²＝0.339 の偽の止まる所）
+    [InlineData(1.5)]    // g＝3.6923×0.75÷2.75＝1.007＞1
+    public void G6_計器の止まる所の見込みはgが1以上で0(double u)
+    {
+        var c = new Coefficients();
+        double su = c.SupplySlope * u, g = c.FlowAdjustSpeed / c.PriceAdjustSpeed * su / (2 + su);
+        Assert.True(g >= 1, $"対照：この u で g≧1（g＝{g:R}）");
+        Assert.Equal(0.0, Instruments.PcRestF(u, c));
+        Assert.True(Instruments.PcRestF(1.0, c) > 0.05, "対照：g＜1 の u＝1 は正");
+    }
 }

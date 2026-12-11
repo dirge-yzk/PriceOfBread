@@ -12,8 +12,9 @@ FILTER = ("FullyQualifiedName~StockGapSqrtTests|FullyQualifiedName~InstrumentsPr
 MUTS = [
     ("mu1", MF, NEW, "(m.TargetStock + m.Stock + Eps)", "gap を旧の形 (T−S)÷(T＋S) に戻す（旗 0 の代わり）"),
     ("mu2", MF, NEW, "(m.TargetStock + Eps)", "√ を外して線形 1−S÷T"),
-    ("mu3", PC, "return (1 - g) * (1 - g);", "return (1 - g) / (1 + g);", "PcRestF を旧の (1−g)÷(1＋g) に戻す"),
+    ("mu3", PC, "return h * h;", "return (1 - g) / (1 + g) + 0 * h;", "PcRestF を旧の (1−g)÷(1＋g) に戻す"),
     ("mu4", MF, "System.Math.Max(m.Stock, 0)", "m.Stock", "√ の中の max(在庫,0) を外す"),
+    ("mu6", PC, "double h = System.Math.Max(0, 1 - g);", "double h = 1 - g;", "PcRestF の max(0, 1−g) を外す（追記 3・G6 の番人）"),
     ("mu5", MF, "stockSide += m.LastExport;", "stockSide += m.LastExport + m.LastImport;", "輸入を 2 度数える（T8 の取り直した定数の番人）"),
 ]
 
