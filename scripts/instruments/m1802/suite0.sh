@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# (1802) ⓪（m1802/suite0.sh の写し・道だけ m1802 へ）。(1799) ⓪ 合わせた木（木 B）のフルスイート：先に Category!=FullLength（SKIPINS=1・SKIPFULL=1）・緑の後に FullLength と savetest・leakhunt（FULLPART=1）。
+#   bash scripts/instruments/tools/bg.sh D:/PoB_work/m1802_work/suite0.mark bash scripts/instruments/m1802/suite0.sh
+#   bash scripts/instruments/tools/bg.sh D:/PoB_work/m1802_work/suite0f.mark env FULLPART=1 bash scripts/instruments/m1802/suite0.sh
+cd D:/PoB_work/wt_m1802 || exit 2
+WK=D:/PoB_work/m1802_work/suite0
+if [ "${FULLPART:-0}" != 1 ]; then SKIPINS=1 SKIPFULL=1 bash scripts/instruments/suite/split_suite.sh $WK; exit $?; fi
+export TEMP=$WK/tmp TMP=$WK/tmp
+dotnet test PriceOfBread.Tests -c Release --artifacts-path $WK/art --no-build --filter "Category=FullLength" > $WK/t_full2.txt 2>&1; R3=$?
+rm -f $WK/savetest.txt $WK/leakhunt.txt
+POB_WORK=$WK SAVELEAK_SRC=D:/PoB_work/wt_m1802 bash scripts/instruments/saveleak.sh > /dev/null 2>&1
+bash scripts/instruments/suite/saveleak_ok.sh $WK/savetest.txt $WK/leakhunt.txt > $WK/saveleak_ok.txt; R4=$?
+echo "FullLength rc=$R3 $(grep -E '合計|成功|失敗' $WK/t_full2.txt | tail -2 | tr '\n' ' ') saveleak rc=$R4" > $WK/full_done.txt
+exit $((R3+R4))
