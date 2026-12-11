@@ -52,6 +52,7 @@ public class RetiredNameRosterTests
         ("DeletedDy1756", new Regex(@"\b(SeedCompatRows|DifficultyOf|DiscoveryTechPerDecade|SyntheticDyeRow|Discovery\.Difficulty)\b", RegexOptions.Compiled), "2026-12-10", "(1756) c225dy 0 の 69・名簿 39 旗 0 の合成染料の互換解禁と、読み手の無い発見の難易度の値（台帳 A019・A024・使わなくなった値は消す）"),
         ("RenamedRa1772", new Regex(@"(InvadeCannedBase|InvadeCannedPerMilitary|InvadeCannedReq|InvCannedStock|InvCannedId)", RegexOptions.Compiled), "2026-12-10", "(1772) c229ra 侵略の糧食の門を糧食の名へ改めた（値は同じ・糧食は栄養を持つ取引できる財を遠征の月数の劣化で数える World.InvadeRations）。台帳 A071・作者 12-10 夕「兵站に劣化率を適用し、缶詰がより適しているものになるべき」"),
         ("DeletedOv1745", new Regex(@"\b(OversightV2|OversightPress|OversightMerit|OversightBudget|OversightFactorScale|OversightPressCensored|OversightMeritExam|EffWageMax)\b", RegexOptions.Compiled), "2026-12-09", "(1745) c222ov 台帳 A019・A024・作者 12-09〈威信など過去に廃止した値がソースコードに残っていれば、全部消してください〉（読み手 0 になった監視の値と 3 因子・係数 3 本・素通しの賃金の天井の関数）"),
+        ("DeletedFc1791", new Regex(@"\bFleetContactPerGdp\b", RegexOptions.Compiled), "2026-12-11", "(1791) c235p3 名簿 156・艦隊の注意の重みの旗（0＝越境の交易額の絶対額）を焼き込み、常に開放度（交易額÷自国の年の名目GDP）で読む。"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

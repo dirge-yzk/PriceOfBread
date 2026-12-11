@@ -22,12 +22,9 @@ public static class ArmyShape
         {
             double x = ps[i].Nation!.TradeValueSmoothed;
             contact[i] = x > 0 ? x : 0;
-            if (c.FleetContactPerGdp == 1)
-            {
-                double gdpYear = Calendar.PerMonthToPerYear(ps[i].Nation!.NominalGdpPerMonth).Value;
-                contact[i] = gdpYear > 1e-9 ? contact[i] * c.ClearingsPerYear / gdpYear : 0;
-                if (!(contact[i] >= 0)) contact[i] = 0;
-            }
+            double gdpYear = Calendar.PerMonthToPerYear(ps[i].Nation!.NominalGdpPerMonth).Value;
+            contact[i] = gdpYear > 1e-9 ? contact[i] * c.ClearingsPerYear / gdpYear : 0;
+            if (!(contact[i] >= 0)) contact[i] = 0;
             contactSum += contact[i];
         }
         double contactMean = contactSum / n;

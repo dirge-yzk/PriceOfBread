@@ -101,7 +101,6 @@ public sealed partial class Coefficients
     public double AttentionHostilityFloor = 0.15;  // 平時（緊張0）でも残る敵意＝「無政府状態では武力は武力」
     public double AttentionTensionHalf = 40.0;     // 敵意が半分に達する緊張
     public double AllyAttentionDiscount = 0.7;     // 宗主と属国の間の敵意の割引（3割だけ向ける）＝作者裁定 2026-09-29 の5「属国は仮想敵国ほどではないが、脅威を与える」（ArmyShape.Hostility・脅威の緊張が同じ1本）
-    public int FleetContactPerGdp = 1;   // 開放度は規模に依らず〈海の交易にどれだけ依るか〉を読む（MultiNationSim の TradeGoldPull と同じ物差し）
     public double InternalGarrisonPerPop = 0.002;  // 不穏度1.0のとき国内秩序に要する兵÷人口
     public double NavalCrewPerGauge = 0.5;   // 同じ戦力ゲージあたりの乗員（海軍は資本集約・陸軍は労働集約）＝英の常備陸軍が人口比で小さいことの本質
     public int[] FleetGoodIds = [Catalog.WarshipId, Catalog.IroncladId, Catalog.DreadnoughtId];   // 軍艦・装甲艦・弩級戦艦（＝戦闘艦。汽船85/帆船84は輸送・補助なので艦隊に数えない）
