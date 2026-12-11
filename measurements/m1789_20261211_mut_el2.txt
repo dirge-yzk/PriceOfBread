@@ -1,0 +1,100 @@
+base	G1_	緑
+base	G2_	緑
+base	G3_	緑
+base	G3b_	緑
+base	G3c_	緑
+base	G3d_	緑
+base	G4_	緑
+base	G5_	緑
+base	G6_	緑
+base	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+base	成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu1	G1_	緑
+mu1	G2_	緑
+mu1	G3_	緑
+mu1	G3b_	赤
+mu1	G3c_	緑
+mu1	G3d_	赤
+mu1	G4_	緑
+mu1	G5_	緑
+mu1	G6_	緑
+mu1	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu1	失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu1b	G1_	緑
+mu1b	G2_	緑
+mu1b	G3_	赤
+mu1b	G3b_	緑
+mu1b	G3c_	緑
+mu1b	G3d_	緑
+mu1b	G4_	緑
+mu1b	G5_	緑
+mu1b	G6_	緑
+mu1b	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu1b	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu2	G1_	緑
+mu2	G2_	赤
+mu2	G3_	緑
+mu2	G3b_	緑
+mu2	G3c_	緑
+mu2	G3d_	緑
+mu2	G4_	緑
+mu2	G5_	緑
+mu2	G6_	緑
+mu2	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu2	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu3	G1_	赤
+mu3	G2_	緑
+mu3	G3_	緑
+mu3	G3b_	赤
+mu3	G3c_	赤
+mu3	G3d_	赤
+mu3	G4_	緑
+mu3	G5_	緑
+mu3	G6_	緑
+mu3	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu3	失敗!   -失敗:     4、合格:     5、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu4	G1_	緑
+mu4	G2_	緑
+mu4	G3_	緑
+mu4	G3b_	緑
+mu4	G3c_	緑
+mu4	G3d_	緑
+mu4	G4_	緑
+mu4	G5_	赤
+mu4	G6_	緑
+mu4	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu4	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+mu5	G1_	緑
+mu5	G2_	緑
+mu5	G3_	緑
+mu5	G3b_	緑
+mu5	G3c_	赤
+mu5	G3d_	赤
+mu5	G4_	緑
+mu5	G5_	緑
+mu5	G6_	緑
+mu5	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu5	失敗!   -失敗:     2、合格:     7、スキップ:     0、合計:     9、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu6	G1_	緑
+mu6	G2_	緑
+mu6	G3_	緑
+mu6	G3b_	緑
+mu6	G3c_	緑
+mu6	G3d_	赤
+mu6	G4_	緑
+mu6	G5_	緑
+mu6	G6_	緑
+mu6	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu6	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu7	G1_	緑
+mu7	G2_	緑
+mu7	G3_	緑
+mu7	G3b_	緑
+mu7	G3c_	緑
+mu7	G3d_	緑
+mu7	G4_	緑
+mu7	G5_	緑
+mu7	G6_	赤
+mu7	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu7	失敗!   -失敗:     1、合格:     8、スキップ:     0、合計:     9、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+END

@@ -19,6 +19,7 @@ public class LaborCapacityAlignTests
         var w = sim.World;
         for (int i = 0; i < w.Discovered.Length; i++) w.Discovered[i] = true;   // 蒸気機関・電動機を解禁
         w.CostPriceLevel = 1.0;
+        foreach (var rr in w.Regions) rr.HydroPotential = 1e300;   // (1789) 盤面の前提：水は余る＝η は浮動小数で丁度 1＝配りだけを見る（η の配りは ElecInfraRemovalHydroTests.G3c・G3d）
         w.Coef.LaborRecipeHeadsShare = flag;
         // 1 か月：労働力 100・投入の財 1e-4＝人力も並存レシピも採算の乗数 1（(1758) の T1 と同じ盤面）
         var r = w.Region;

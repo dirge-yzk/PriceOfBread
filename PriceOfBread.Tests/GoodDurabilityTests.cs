@@ -11,7 +11,7 @@ public class GoodDurabilityTests
     // ---- 旧 SpoilageOf（2026-10-15 の main 9baaf03 の switch をそのまま写した。変えない）----
     private static double OldSpoilageOf(int id) => id switch
     {
-        Catalog.LaborId or Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.MilitaryPowerId or Catalog.AdvLaborId or Catalog.FarmLaborId or Catalog.DomesticServiceId or Catalog.ElectricityId or Catalog.GridId or Catalog.HigherEducationId => 1.0,           // 役務（労働力・教育・医療・行政・兵力・高度/農業労働力・家事奉仕・高等教育136）＋電力(87)/送電網(99)＝NonTradeableの非貯蔵物理財。貯蔵不能で当期生産→当期消費（余剰は消える）。2026-07-19バグ監査：既定0.005で電力在庫が滞留し電化採算を歪めていたのを是正／136は94「教育」と同型のService財なのに欠落（監査2026-08-31）
+        Catalog.LaborId or Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.MilitaryPowerId or Catalog.AdvLaborId or Catalog.FarmLaborId or Catalog.DomesticServiceId or Catalog.ElectricityId or Catalog.HigherEducationId => 1.0,           // 役務（労働力・教育・医療・行政・兵力・高度/農業労働力・家事奉仕・高等教育136）＋電力(87)/送電網(99)＝NonTradeableの非貯蔵物理財。貯蔵不能で当期生産→当期消費（余剰は消える）。2026-07-19バグ監査：既定0.005で電力在庫が滞留し電化採算を歪めていたのを是正／136は94「教育」と同型のService財なのに欠落（監査2026-08-31）
         Catalog.BreadId => 0.25,                                                                 // パン（数日）
         Catalog.FruitId or Catalog.FishId or Catalog.VegetableId or Catalog.PotatoId => 0.20,                                             // 果実・漁獲・野菜・ジャガイモ（生鮮塊茎）
         Catalog.LivestockId or Catalog.MeatId => 0.15,                                                           // 畜産・肉
@@ -31,7 +31,7 @@ public class GoodDurabilityTests
     [Fact]
     public void 全ての財で表の損耗の率は旧のswitchの値とビットまで同じ()
     {
-        Assert.Equal(130, Catalog.Goods.Length);   // 財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物）
+        Assert.Equal(128, Catalog.Goods.Length);   // 財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
         var bad = new List<string>();
         for (int i = 0; i < Catalog.Goods.Length; i++)
         {
@@ -74,18 +74,17 @@ public class GoodDurabilityTests
         var unstorable = new HashSet<int>
         {
             Catalog.LaborId, Catalog.EducationId, Catalog.HealthcareId, Catalog.AdminId, Catalog.MilitaryPowerId, Catalog.AdvLaborId,
-            Catalog.FarmLaborId, Catalog.DomesticServiceId, Catalog.HigherEducationId, Catalog.ElectricityId, Catalog.GridId,
+            Catalog.FarmLaborId, Catalog.DomesticServiceId, Catalog.HigherEducationId, Catalog.ElectricityId,
         };
         for (int i = 0; i < Catalog.Goods.Length; i++)
         {
             var g = Catalog.Goods[i];
             if (unstorable.Contains(i)) Assert.True(Catalog.DurabilityOf(i) == 0.0, $"{i} {g.Name} は貯蔵できない財＝d は 0");
             else Assert.True(Catalog.DurabilityOf(i) > 0.0, $"{i} {g.Name} は在庫を持つ財＝d は 0 より大きい");
-            // 役務の階層の財は施設の2財（上下水道・電化インフラ＝耐久の資産・月 0.5% 損耗）を除いて全て貯蔵できない
-            if (g.Tier == GoodTier.Service && i != Catalog.InfrastructureId && i != Catalog.ElecInfraId) Assert.True(unstorable.Contains(i), $"{i} {g.Name}: 役務なのに d が 0 でない");
+            // 役務の階層の財は施設の財（上下水道＝耐久の資産・月 0.5% 損耗）を除いて全て貯蔵できない（(1789) c235el 電化インフラは財ごと消した）
+            if (g.Tier == GoodTier.Service && i != Catalog.InfrastructureId) Assert.True(unstorable.Contains(i), $"{i} {g.Name}: 役務なのに d が 0 でない");
         }
-        Assert.Equal(GoodTier.Service, Catalog.Goods[Catalog.InfrastructureId].Tier);   // 施設の2財は役務の階層だが d は 0 でない（旧の値のまま）
-        Assert.Equal(GoodTier.Service, Catalog.Goods[Catalog.ElecInfraId].Tier);
+        Assert.Equal(GoodTier.Service, Catalog.Goods[Catalog.InfrastructureId].Tier);   // 施設の財は役務の階層だが d は 0 でない（旧の値のまま）
     }
 
     [Fact]

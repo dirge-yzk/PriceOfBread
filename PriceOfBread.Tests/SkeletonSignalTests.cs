@@ -165,7 +165,7 @@ public class SkeletonSignalTests
         foreach (var gone in new[] { "sSum", "sSqSum", "sSmSum", "sSmSqSum", "sSwing", "sSwingSm" }) Assert.DoesNotContain(gone, names);
         string[] added = ["sigCellN", "sigSeats", "sigFillSeats", "sigProfit", "sigWant", "sigNet", "sigBelowN", "stateNewN"];
         Assert.Equal(added, names.Skip(names.Length - added.Length).ToArray());
-        Assert.Equal(52, names.Length);
+        Assert.Equal(51, names.Length);   // (1789) c235el 錠の財の列 lockElec を消した＝52→51（名の消えは CapvanInstrumentTests が見る）
         Assert.Equal(names.Length, names.Distinct().Count());
     }
 }

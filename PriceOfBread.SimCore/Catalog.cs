@@ -109,7 +109,7 @@ public static class Catalog
         new(SailingShipId, "帆船",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(LumberId,1.0), I(CanvasId,0.5)], WearRatePerMonth: 0.005),
         new(SteamshipId, "汽船",     GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteamEngineId,0.6), I(LumberId,0.6)], WearRatePerMonth: 0.005),
         new(WarshipId, "軍艦",     GoodTier.Producer,     0.0,  0.4, 1.2, [I(SailingShipId,1.0), I(ArtilleryId,0.5)], WearRatePerMonth: 0.005),
-        new(ElectricityId, "電力",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(MachineryId,0.149), I(CoalId,0.9)], NonTradeable: true, WearRatePerMonth: 1.0),
+        new(ElectricityId, "電力",     GoodTier.Producer,     0.0,  0.4, 1.4, [I(MachineryId,0.149), I(CoalId,0.42)], NonTradeable: true, WearRatePerMonth: 1.0),   // (1789) c235el 石炭 0.9→0.42（火力 3 本を同じ比 0.467 で縮めた・習熟のある世界の平均＝台帳 A072）
         new(LocomotiveId, "機関車",   GoodTier.Producer,     0.0,  0.4, 1.3, [I(SteamEngineId,0.6), I(SteelId,0.5)], WearRatePerMonth: 0.005),
         new(JewelryId, "宝飾",     GoodTier.Luxury,       0.09, 1.0, 1.4, [I(GoldOreId,0.3), I(SilverId,0.3), I(GlassId,0.3)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
         new(WatchId, "時計",     GoodTier.Luxury,       0.09, 1.0, 1.4, [I(GoldOreId,0.2), I(SilverId,0.2), I(MachineryId,0.290)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
@@ -124,7 +124,7 @@ public static class Catalog
 
         new(ChromeId, "クロム",   GoodTier.Intermediate, 0.0,  0.5, 2.4, [], WearRatePerMonth: 0.005, DepositYears: 100),
 
-        new(GridId, "送電網",   GoodTier.Producer,     0.0,  0.4, 1.6, [I(CopperId,0.6), I(MachineryId,0.299)], NonTradeable: true, WearRatePerMonth: 1.0),
+        new(SodaAshId, "ソーダ灰", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(TimberId,2.0)], WearRatePerMonth: 0.03),
 
         new(AdvLaborId, "高度労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
         new(FarmLaborId, "農業労働力", GoodTier.Service,   0.0,  0.5, 1.0, [],          NonTradeable: true, WearRatePerMonth: 1.0),
@@ -143,7 +143,7 @@ public static class Catalog
         new(InfrastructureId, "上下水道", GoodTier.Service,      0.0,  0.4, 2.5, [I(CementId,0.4), I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
         new(BookId, "書籍",     GoodTier.Daily,        0.02, 0.6, 2.6, [I(PaperId,0.5)], WearRatePerMonth: 0.005),
         new(GasId, "ガス",     GoodTier.Daily,        0.03, 0.6, 2.2, [I(CoalId,0.6)], WearRatePerMonth: 0.005),
-        new(ElecInfraId, "電化インフラ", GoodTier.Service,   0.0,  0.4, 1.6, [I(GridId,0.4), I(ApplianceId,0.3), I(SteelId,0.2)], NonTradeable: true, WearRatePerMonth: 0.005),
+        new(BuildingId, "建造物", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LumberId,1.0), I(LimestoneId,0.15)], NonTradeable: true, WearRatePerMonth: 0.00168),
 
         new(PotatoId, "ジャガイモ", GoodTier.Staple, 0.06, 0.4, 3.2, [], Nutrition: 1.0, WearRatePerMonth: 0.2),
         new(MaizeId, "トウモロコシ", GoodTier.Staple, 0.04, 0.4, 2.8, [], Nutrition: 1.0, WearRatePerMonth: 0.06),
@@ -168,8 +168,6 @@ public static class Catalog
         new(HigherEducationId, "高等教育", GoodTier.Service, 0.0, 0.8, 3.0, [I(BookId,0.4)], NonTradeable: true, WearRatePerMonth: 1.0),
         new(RefrigeratorId, "冷蔵庫",   GoodTier.Luxury, 0.06, 0.9, 1.3, [I(MachineryId,0.430), I(CoalId,0.6444)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
         new(CinchonaBarkId, "金鶏樹皮", GoodTier.Intermediate, 0.0,  0.6, 2.0, [], true, WearRatePerMonth: 0.03),
-        new(SodaAshId, "ソーダ灰", GoodTier.Intermediate, 0.0, 0.4, 1.8, [I(TimberId,2.0)], WearRatePerMonth: 0.03),
-        new(BuildingId, "建造物", GoodTier.Intermediate, 0.0, 0.4, 2.2, [I(LumberId,1.0), I(LimestoneId,0.15)], NonTradeable: true, WearRatePerMonth: 0.00168),
     ];
 
     public static readonly GoodDef[] Goods = LoadGoods();
@@ -227,12 +225,10 @@ public static class Catalog
     public const int InfrastructureId = 101;
     public const int BookId = 102;
     public const int GasId = 103;
-    public const int ElecInfraId = 104;
     public const int HousingId = 116;
     public const int NewspaperId = 123;
     public const int RadioId = 124;
     public const int MilitaryPowerId = 88;
-    public const int GridId = 90;
     public const int AdvLaborId = 91;
     public const int FarmLaborId = 92;
     public static bool IsLaborGood(int gid) => gid == LaborId || gid == AdvLaborId || gid == FarmLaborId;
@@ -347,8 +343,8 @@ public static class Catalog
     public const int AutomobileId = 121;
     public const int ChemicalWeaponId = 122;
     public const int RefrigeratorId = 126;
-    public const int SodaAshId = 128;
-    public const int BuildingId = 129;
+    public const int SodaAshId = 90;
+    public const int BuildingId = 104;
     public const int CinchonaBarkId = 127;
 
     public static double ServiceRefPrice(int id) => id switch
@@ -361,7 +357,7 @@ public static class Catalog
     public static double AdvLaborPerOutput(int id) => id switch
     {
         ElectricityId => 0.15,
-        MachineryId or SteamEngineId or ApplianceId or SteamshipId or WarshipId or LocomotiveId or GridId or MachineGunId or IroncladId or TankId or DreadnoughtId or CombustionEngineId => 0.10,
+        MachineryId or SteamEngineId or ApplianceId or SteamshipId or WarshipId or LocomotiveId or MachineGunId or IroncladId or TankId or DreadnoughtId or CombustionEngineId => 0.10,
         IronId or SteelId or CopperId or LeadId or CementId or GlassId or SulfuricAcidId or SodaAshId or GunpowderId => 0.05,
         _ => 0.02,
     };
@@ -401,7 +397,7 @@ public static class Catalog
         TankId => ("超重軍需", 200_000, 16),
         IroncladId => ("先端軍需", 240_000, 22),
         MachineGunId => ("高級軍需", 150_000, 12),
-        ElectricityId or ApplianceId or LocomotiveId or SteamshipId or WarshipId or GridId => ("先端", 180_000, 20),
+        ElectricityId or ApplianceId or LocomotiveId or SteamshipId or WarshipId => ("先端", 180_000, 20),
         MachineryId or SteamEngineId or RailId or CombustionEngineId => ("機械", 110_000, 12),
         ArtilleryId or RifleId or AmmunitionId or SailingShipId             => ("軍需", 90_000,  8),
         IronId or SteelId or CopperId or LeadId or CementId or GlassId or SulfuricAcidId or SodaAshId or GunpowderId => ("重工業", 70_000, 8),
@@ -451,7 +447,6 @@ public static class Catalog
         new("ダイナマイト", DynamiteId, "", DiscoveryField.Product, 1860, Replaces: GunpowderId),
         new("冷蔵", RefrigeratorId, "", DiscoveryField.Product, 1870, Replaces: PreservedMeatId),
         new("石炭火力", ElectricityId, "", DiscoveryField.Product, 1880, Replaces: GasId),
-        new("送電網", GridId, "", DiscoveryField.Product, 1880, Replaces: GasId),
         new("電化製品", ApplianceId, "", DiscoveryField.Product, 1880, Replaces: DomesticServiceId),
         new("自転車", BicycleId, "", DiscoveryField.Product, 1880, Replaces: HorseId, After: "加硫ゴム"),
         new("内燃機関", CombustionEngineId, "", DiscoveryField.Product, 1880, Replaces: SteamEngineId, After: "蒸気機関"),

@@ -52,7 +52,6 @@ public class FranceTests
         var sim = new Simulation(Fr(2025, 1.0, 1_000_000), new NullAgent());   // 国費で重工業を建てる絶対王政＝人頭税を最大に引き、国庫も軍資金級に厚く積む（重工業の建設費は素材＝高騰中の鋼/セメントに依存し、立ち上げ期は薄い国庫だと建設中に枯渇して停滞するため）
         sim.World.BaseCoercion = 80; sim.World.Policy.CoercionTarget = 80;   // 産業重視＝警察・軍需を抑え国庫を建設へ回す（治安維持力の人口比例維持費＋軍需 floor が建設を圧迫しないよう低く）
         sim.World.Coef.InfraBudgetScale = 0;   // 建設＋保存の機構を検証＝上下水道(#4)の素材競合（鋼/セメントを奪う）とは直交なので隔離
-        sim.World.Coef.ElecInfraBudgetScale = 0;   // 同上＝電化インフラ（送電網/電化製品/鋼を奪う）の素材競合も隔離
         double base0 = sim.World.BaseMoney.Value;
         sim.Run(40);                                   // 助走（経済が回り資本家に貯蓄が貯まる）
         // (1606) ㊴ 盤面の前提（軌道に依る）：旗 SlotWear 1 では開幕の建材の値段の跳ねの戻りが遅い＝州 0 の着工の採算が床の上に戻る時点まで進める（最大 20・旗 0 では 0 回）。保存と民営化の検査は同じ

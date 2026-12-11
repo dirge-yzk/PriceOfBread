@@ -42,14 +42,14 @@ public static partial class Instruments
     internal enum Item
     {
         Interest, Welfare, Pension, ColonialUpkeep, TributeOutQ, RecruitQ, TradePolicy, PortQ,
-        Army, Navy, Admin, Infra, ElecInfra, SoldierPay, HigherEdu,
+        Army, Navy, Admin, Infra, SoldierPay, HigherEdu,
         LastEducation, LastWelfare, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
     }
     static readonly string[] ItemNames =
     [
         "claimInterestPerMonth", "claimWelfarePerMonth", "claimPensionPerMonth", "claimColonialUpkeepPerMonth", "claimTributeOutAtQuarterEnd", "claimRecruitAtQuarterEnd",
         "claimTradePolicyPerMonth", "claimPortAtQuarterEnd",
-        "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimElecInfraPerMonth", "claimSoldierPayPerMonth", "claimHigherEduPerMonth",
+        "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimSoldierPayPerMonth", "claimHigherEduPerMonth",
         "claimLastMonthEducationPerMonth", "claimLastMonthWelfareSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
     ];
     const int NC = PopClass.Count;
@@ -320,7 +320,7 @@ public static partial class Instruments
         if (Live(w) is not { } st) return;
         var c = st.Claim;
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
-        c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget; c[(int)Item.ElecInfra] += r.ElecInfraBudget;
+        c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
         c[(int)Item.SoldierPay] += r.SoldierPayBudget; c[(int)Item.HigherEdu] += r.HigherEduFunding;
         c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
         c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
@@ -732,7 +732,7 @@ public static partial class Instruments
         st.AdmMonths++;
         var led = w.TreasuryLedger;
         st.AdmSimClaim += st.Claim[(int)Item.Admin];
-        st.AdmCatClaim += st.Claim[(int)Item.Admin] + st.Claim[(int)Item.Infra] + st.Claim[(int)Item.ElecInfra];
+        st.AdmCatClaim += st.Claim[(int)Item.Admin] + st.Claim[(int)Item.Infra];
         st.AdmFiscClaim += w.LastAdminClaimPerMonth.Value;
         st.AdmBase += w.LastRevenuePerMonth.Value;
         st.AdmSpendable += st.BudSpendable; st.AdmLastRev += st.BudLastRev;

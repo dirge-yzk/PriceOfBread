@@ -127,7 +127,6 @@ public class GoodIdGuardTests
             (Catalog.AdminId, "行政"),
             (Catalog.MilitaryPowerId, "兵力"),
             (Catalog.ChromeId, "クロム"),
-            (Catalog.GridId, "送電網"),
             (Catalog.AdvLaborId, "高度労働力"),
             (Catalog.FarmLaborId, "農業労働力"),
             (Catalog.RiceId, "米"),
@@ -141,7 +140,6 @@ public class GoodIdGuardTests
             (Catalog.InfrastructureId, "上下水道"),
             (Catalog.BookId, "書籍"),
             (Catalog.GasId, "ガス"),
-            (Catalog.ElecInfraId, "電化インフラ"),
             (Catalog.PotatoId, "ジャガイモ"),
             (Catalog.MaizeId, "トウモロコシ"),
             (Catalog.TinOreId, "錫鉱"),
@@ -165,8 +163,8 @@ public class GoodIdGuardTests
             (Catalog.HigherEducationId, "高等教育"),
             (Catalog.RefrigeratorId, "冷蔵庫"),
             (Catalog.CinchonaBarkId, "金鶏樹皮"),   // ★2026-09-30 (129)：戻した財は末尾（既存の番号は変えない）
-            (Catalog.SodaAshId, "ソーダ灰"),   // ★2026-10-23 (493)：旧 化学薬品 のアルカリの側＝末尾（128）
-            (Catalog.BuildingId, "建造物"),   // ★2026-10-25 (550) 線 fb：工場の建屋の財＝末尾（129）
+            (Catalog.SodaAshId, "ソーダ灰"),   // ★2026-10-23 (493)：旧 化学薬品 のアルカリの側＝末尾（128）→(1789) c235el 送電網の空いた 90 へ
+            (Catalog.BuildingId, "建造物"),   // ★2026-10-25 (550) 線 fb：工場の建屋の財＝末尾（129）→(1789) c235el 電化インフラの空いた 104 へ
         ];
         // 表の1行ずつ：定数の値の財の名前が、手で書いた名前と同じ（ずれたら、どの定数かを名指しする）
         var constName = ConstantsByValue();

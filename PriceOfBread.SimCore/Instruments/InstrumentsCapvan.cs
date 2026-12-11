@@ -3,7 +3,7 @@ namespace PriceOfBread.SimCore;
 // (1736) c219ci 計器 capvan_s：資本家が消える件の骨組みの設計が読む表。力学の値を 1 つも書かない・乱数を引かない・エンジンに欄を足さない（置き場は計器の ConditionalWeakTable）。
 // (a) 資本家の作り手の損を、他州と外国への売りの代金を載せる前と後で数える　(b) 資本家の払いのうち建設の材料と工賃
 // (c) 値段＜本当の限界費用（MineralSelfCost＋InputCostPerUnit）の作り手×月と、生の Producer.MarginalCost で比べた時の食い違い
-// (d) 上下水道・電化インフラ・ガスの錠の月（産出 0・DesiredOutput＞0）と、その内訳（持ち主の残りの予算≦0・投入の配り率 0 かつ州の在庫が正）。
+// (d) 上下水道・ガスの錠の月（産出 0・DesiredOutput＞0）と、その内訳（持ち主の残りの予算≦0・投入の配り率 0 かつ州の在庫が正）。
 // 月の読みは本体の月の頭（PreEconomy＝州の清算の前）に、前の月の終わりの欄を読む。計器が自分で市場と州を選ぶ（エンジンの局所変数は受け取らない）。
 public static partial class Instruments
 {
@@ -14,7 +14,7 @@ public static partial class Instruments
         "lossOldStateReg", "lossNewStateReg",
         "capCons", "capConsBuilt", "capPaidAll", "consMonths",
         "pmN", "belowTrueN", "belowTrueOut", "belowRawN", "mismatchN",
-        "lockN", "lockSewer", "lockElec", "lockGas", "lockBankruptN", "lockOwnerBudgetN", "lockInputBlockedN",
+        "lockN", "lockSewer", "lockGas", "lockBankruptN", "lockOwnerBudgetN", "lockInputBlockedN",
         // (1757) c225cv：損の分け（値段の差の項・売れ残りの項・残り）・儲けの信号の候補 s（平滑なし・あり）・ハードル h・月の振れ・門の時点の予算（右端に足した列）
         "lossGapOld", "lossUnsoldOld", "lossResidOld", "lossGapNew", "lossUnsoldNew", "lossResidNew",
         "sN", "sSeats", "sProfit", "sDen",
@@ -27,11 +27,11 @@ public static partial class Instruments
     const int CvMonths = 0, CvLossOldN = 1, CvLossNewN = 2, CvLossOld0 = 3, CvLossNew0 = 7, CvLossOldSt = 11, CvLossNewSt = 12,
               CvCons = 13, CvConsBuilt = 14, CvPaidAll = 15, CvConsMonths = 16,
               CvPm = 17, CvBelowTrue = 18, CvBelowTrueOut = 19, CvBelowRaw = 20, CvMismatch = 21,
-              CvLock = 22, CvLockSewer = 23, CvLockElec = 24, CvLockGas = 25, CvLockBankrupt = 26, CvLockBudget = 27, CvLockBlocked = 28,
-              CvGapOld = 29, CvUnsoldOld = 30, CvResidOld = 31, CvGapNew = 32, CvUnsoldNew = 33, CvResidNew = 34,
-              CvSN = 35, CvSSeats = 36, CvSProfit = 37, CvSDen = 38,
-              CvHSum = 39, CvSAboveH = 40, CvSSmAboveH = 41, CvSwingN = 42, CvLockBudgetGate = 43,
-              CvSigCellN = 44, CvSigSeats = 45, CvSigFill = 46, CvSigProfit = 47, CvSigWant = 48, CvSigNet = 49, CvSigBelowN = 50, CvStateNewN = 51;
+              CvLock = 22, CvLockSewer = 23, CvLockGas = 24, CvLockBankrupt = 25, CvLockBudget = 26, CvLockBlocked = 27,
+              CvGapOld = 28, CvUnsoldOld = 29, CvResidOld = 30, CvGapNew = 31, CvUnsoldNew = 32, CvResidNew = 33,
+              CvSN = 34, CvSSeats = 35, CvSProfit = 36, CvSDen = 37,
+              CvHSum = 38, CvSAboveH = 39, CvSSmAboveH = 40, CvSwingN = 41, CvLockBudgetGate = 42,
+              CvSigCellN = 43, CvSigSeats = 44, CvSigFill = 45, CvSigProfit = 46, CvSigWant = 47, CvSigNet = 48, CvSigBelowN = 49, CvStateNewN = 50;
     static int CvLen => CapvanColNames.Length;
 
     sealed class CvWorld { public double[][] Acc = [new double[CapvanColNames.Length], new double[CapvanColNames.Length]]; public FactoryEquipment.SignalAcc[] Cells = new FactoryEquipment.SignalAcc[Catalog.Goods.Length]; public readonly List<int> Touched = new(); }   // [0]＝本国格・[1]＝植民地格
@@ -46,7 +46,7 @@ public static partial class Instruments
     /// <summary>試験用：今の積み（0＝本国格・1＝植民地格）の写し。</summary>
     internal static double[] CapvanAcc(World w, int tier) => CvWorlds.TryGetValue(w, out var cv) ? (double[])cv.Acc[tier].Clone() : new double[CvLen];
 
-    static bool CvIsLockGood(int g) => g == Catalog.InfrastructureId || g == Catalog.ElecInfraId || g == Catalog.GasId;
+    static bool CvIsLockGood(int g) => g == Catalog.InfrastructureId || g == Catalog.GasId;   // (1789) c235el 電化インフラは財ごと消した（列 lockElec も消した）
 
     /// <summary>受け口（InternationalMarket.PaySales の生産者ごとの割りの中・Paysale の口の頭）：代金を載せた分の写し。</summary>
     internal static void CapvanAlloc(World w, Producer pr, double amt, double wages, double revBefore, double costBefore)
@@ -165,7 +165,7 @@ public static partial class Instruments
             {
                 if (p.Bankrupt) { a[CvLockBankrupt] += 1; continue; }
                 a[CvLock] += 1;
-                a[g == Catalog.InfrastructureId ? CvLockSewer : g == Catalog.ElecInfraId ? CvLockElec : CvLockGas] += 1;
+                a[g == Catalog.InfrastructureId ? CvLockSewer : CvLockGas] += 1;
                 if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count && r.Pops[p.OwnerPopIndex].RemainingBudget <= 0) a[CvLockBudget] += 1;
                 if ((uint)p.OwnerPopIndex < (uint)r.Pops.Count)
                 {   // (1757) 0 の 61：再点火の門の時点の持ち主の予算＝月の頭の貯蓄（EconomyStep.cs:762）・投資家の層は投資の枠を引いた後（:778）

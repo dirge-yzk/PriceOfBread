@@ -18,9 +18,9 @@ public class FullChainTests
     public void 全50財がロードされ放置で破綻せず基礎貨幣を保存する()
     {
         var sim = new Simulation(Full(1), new NullAgent());
-        Assert.Equal(122, sim.World.Regions[0].Goods.Count);   // ★2026-10-25 (550)：121→122＝建造物を足した（作り手は旗 0 で置かない＝下の生産者の数は動かない）   // ★2026-10-23 (493)：120→121＝ソーダ灰を足した（化学薬品を硫酸とソーダ灰に割った）   // ★2026-09-30 (129)：119→120＝金鶏樹皮を戻した（作者裁定 2026-09-30）   // ★2026-09-30 段1（財の削減）：130→119＝11財を畳んだ（金鶏樹皮・茶葉・コーヒー豆・コークス・パルプ・機械部品・工具・発電機・包帯・精密工作機械・戦闘機）   // ★2026-09-04：129→130＝冷蔵庫（作者提案の冷蔵＝消費財かつ生肉の遠距離輸送を開く財）     // ＋1934拡張E2/E3の6財（飛行機・戦闘機・自動車・化学兵器・新聞・ラジオ＝2026-07-19）。上下水道/電化インフラはService＝国家世界のみ
+        Assert.Equal(121, sim.World.Regions[0].Goods.Count);   // (1789) c235el 122→121＝送電網を消した（電化インフラは国家世界だけの役務＝小さい世界には元から無い）   // ★2026-10-25 (550)：121→122＝建造物を足した（作り手は旗 0 で置かない＝下の生産者の数は動かない）   // ★2026-10-23 (493)：120→121＝ソーダ灰を足した（化学薬品を硫酸とソーダ灰に割った）   // ★2026-09-30 (129)：119→120＝金鶏樹皮を戻した（作者裁定 2026-09-30）   // ★2026-09-30 段1（財の削減）：130→119＝11財を畳んだ（金鶏樹皮・茶葉・コーヒー豆・コークス・パルプ・機械部品・工具・発電機・包帯・精密工作機械・戦闘機）   // ★2026-09-04：129→130＝冷蔵庫（作者提案の冷蔵＝消費財かつ生肉の遠距離輸送を開く財）     // ＋1934拡張E2/E3の6財（飛行機・戦闘機・自動車・化学兵器・新聞・ラジオ＝2026-07-19）。上下水道/電化インフラはService＝国家世界のみ
         // ★2026-09-06：126→127＝E-13 再開で黄鉄鉱法（化学薬品の第2レシピ）を点火＝フルチェーンにも1件。代替レシピの注入は AddAlternateRecipes（構築経路）へ移した（同日）。
-        Assert.Equal(132 + 1 + 11 + (sim.World.Coef.BuildingGoodBundle > 0 ? 5 : 0), sim.World.Regions[0].Producers.Count);   // (1251) +11＝植民地財 11 品目（茶・コーヒー・香辛料・アヘン・生ゴム・パーム油・象牙・サトウキビ・カカオ・グアノ・金鶏樹皮）の生産者（単一国も多国と同じ道＝代金なしの補充の枝は消した）   // 132 本（既定の行・並存レシピ・家内工業の 8 本ほか）＋鋳鉄の機械 1 本（各州）＋建造物の作り手 5 本（旗 BuildingGoodBundle 既定 1＝木造〔既定〕＋煉瓦造・鋳鉄の骨組み・鋼の骨組み・鉄筋コンクリート造）。数の経緯（(169)(418)(493)(536)(555) ほか）は実装ログ。
+        Assert.Equal(131 + 1 + 11 + (sim.World.Coef.BuildingGoodBundle > 0 ? 5 : 0), sim.World.Regions[0].Producers.Count);   // (1789) c235el 132→131＝送電網の既定の作り手を消した（財ごと消した・台帳 A070）   // (1251) +11＝植民地財 11 品目（茶・コーヒー・香辛料・アヘン・生ゴム・パーム油・象牙・サトウキビ・カカオ・グアノ・金鶏樹皮）の生産者（単一国も多国と同じ道＝代金なしの補充の枝は消した）   // 132 本（既定の行・並存レシピ・家内工業の 8 本ほか）＋鋳鉄の機械 1 本（各州）＋建造物の作り手 5 本（旗 BuildingGoodBundle 既定 1＝木造〔既定〕＋煉瓦造・鋳鉄の骨組み・鋼の骨組み・鉄筋コンクリート造）。数の経緯（(169)(418)(493)(536)(555) ほか）は実装ログ。
         // (1251) 植民地財は品目ごとに生産者（投入は役務＝労働だけの一次産品）が 1 本ずつ＝旧の構築は 0 本で、在庫を代金なしに補充していた。
         int colonialGoods = 0;
         foreach (var g in sim.World.Regions[0].Goods)
@@ -124,7 +124,7 @@ public class FullChainTests
         }
         Assert.Equal("軍用機", Catalog.Goods[Catalog.MilitaryAircraftId].Name);
         // 残した財（作者裁定 2026-09-29「加工は畳まない」・Q4 蒸気機関・型の違う送電網ほか＝実装ログ (123)）
-        foreach (var n in new[] { "サトウキビ", "葉煙草", "生ゴム", "金鶏樹皮", "羊毛", "銅鉱", "鉛鉱", "小麦粉", "飼料", "送電網", "蒸気機関" })
+        foreach (var n in new[] { "サトウキビ", "葉煙草", "生ゴム", "金鶏樹皮", "羊毛", "銅鉱", "鉛鉱", "小麦粉", "飼料", "蒸気機関" })   // (1789) c235el 送電網は消した（台帳 A070・消えの番人は ElecInfraRemovalHydroTests の G1）
             Assert.Contains(Catalog.Goods, g => g.Name == n);
     }
 
@@ -156,10 +156,10 @@ public class FullChainTests
         (int Id, double Rp)[] pins =
         [
             (Catalog.IronId, 1.4700), (Catalog.SteelId, 2.1760), (Catalog.MachineryId, 4.3948), (Catalog.SteamEngineId, 3.7950),
-            (Catalog.PaperId, 1.2000), (Catalog.BreadId, 1.0040), (Catalog.PreservedMeatId, 0.9588), (Catalog.ApplianceId, 3.1444),   // パンと加工肉は (1569) S2a のデータの値（粉ひき・パン焼き・挽き 1.3＝紙の台本 c177s2/refprice_paper.py）・畳みのコスト中立は他の財で見る
-            (Catalog.ArtilleryId, 4.0965), (Catalog.ElectricityId, 1.5721), (Catalog.WatchId, 1.8176), (Catalog.GridId, 2.4499),
+            (Catalog.PaperId, 1.2000), (Catalog.BreadId, 1.0040), (Catalog.PreservedMeatId, 0.9588), (Catalog.ApplianceId, 3.0147),   // パンと加工肉は (1569) S2a のデータの値（粉ひき・パン焼き・挽き 1.3＝紙の台本 c177s2/refprice_paper.py）・畳みのコスト中立は他の財で見る
+            (Catalog.ArtilleryId, 4.0965), (Catalog.ElectricityId, 1.3116), (Catalog.WatchId, 1.8176),   // (1789) c235el 火力の燃料を 0.47 倍にした＝電力 1.5721→1.3116・電化製品 3.1444→3.0147・ラジオ 2.8504→2.7720
             (Catalog.MachineGunId, 4.3110), (Catalog.DreadnoughtId, 12.7277), (Catalog.CombustionEngineId, 5.0348), (Catalog.HorseId, 0.9100),
-            (Catalog.BicycleId, 2.6629), (Catalog.NewspaperId, 1.2055), (Catalog.RadioId, 2.8504), (Catalog.RefrigeratorId, 2.5627),
+            (Catalog.BicycleId, 2.6629), (Catalog.NewspaperId, 1.2055), (Catalog.RadioId, 2.7720), (Catalog.RefrigeratorId, 2.5627),
         ];
         foreach (var (id, rp) in pins)
             Assert.True(System.Math.Abs(Catalog.RefPrices[id] / rp - 1.0) <= 0.005, $"{Catalog.Goods[id].Name}：参照価格 {Catalog.RefPrices[id]:F4}（畳む前 {rp:F4}）＝コスト中立が崩れた");

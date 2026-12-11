@@ -1523,7 +1523,7 @@ public class FiscalTests
         double est = b.Coef.AdminNeedPerPop * ra.SumPopulation() * Math.Max(ra.Markets[Catalog.AdminId].Price, 1e-12);
         foreach (var (w, r, m) in new[] { (a, ra, 1.0), (b, rb, mul) })
         {
-            r.AdminBudget = 0.1 * est * m; r.InfraBudget = 0; r.ElecInfraBudget = 0;
+            r.AdminBudget = 0.1 * est * m; r.InfraBudget = 0;
             r.StateSpent[(int)TreasuryCat.Admin] = 0;
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         }

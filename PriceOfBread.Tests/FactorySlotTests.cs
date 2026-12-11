@@ -629,6 +629,7 @@ public class FactorySlotLinkTests
     private static (double[] others, double[] fac) Month(double slots, Action<Region, List<Producer>>? mod)
     {
         var sim = Make(slots); var w = sim.World; var r = Board(w);
+        SecondService(r);   // (1789) c235el 盤面：層を共有する役務の個体を 2 本にする（下の注）
         FactoryEquipment.PlaceSlots(r, w.Coef);
         var fac = r.Producers.Where(FactoryEquipment.Eligible).ToList();
         mod?.Invoke(r, fac);
@@ -636,6 +637,14 @@ public class FactorySlotLinkTests
         var others = r.Producers.Where(p => !FactoryEquipment.Eligible(p) && !Catalog.IsLaborGood(p.GoodId) && lps.Contains(p.LaborPopIndex)).ToList();
         EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
         return (others.Select(p => p.Capacity).ToArray(), fac.Select(p => p.Capacity).ToArray());
+    }
+
+    /// <summary>(1789) c235el：層を共有する役務の個体は〈水道局〉〈電灯網〉〈ガス灯〉の 3 本だったが、電化インフラを消して〈水道局〉1 本になった（台帳 A070）。
+    /// 前提〈他の生産者が 2 本以上〉を閾値を下げずに保つため、同じ州に〈水道局〉と同じ作り方の 2 本目を試験の中で置く（Simulation の構築と同じ初期化子の欄だけ・軌道に依らない盤面）。</summary>
+    private static void SecondService(Region r)
+    {
+        var src = r.Producers.Single(p => p.GoodId == Catalog.InfrastructureId && p.RecipeName == "水道局");
+        r.Producers.Add(new Producer { GoodId = src.GoodId, RecipeName = src.RecipeName, Productivity = src.Productivity, Output = src.Output, Scale = src.Scale, MarginalCost = src.MarginalCost, LaborPopIndex = src.LaborPopIndex, Inputs = src.Inputs });
     }
 
     [Fact]

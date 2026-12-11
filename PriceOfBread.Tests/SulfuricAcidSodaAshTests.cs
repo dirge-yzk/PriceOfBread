@@ -90,14 +90,14 @@ public class SulfuricAcidSodaAshTests
         ("防水布", 1.159400),
         ("医薬品", 1.068000),
         ("キニーネ", 0.944000),
-        ("電化製品", 3.144278),
+        ("電化製品", 3.0147),   // (1789) c235el 火力の燃料を 0.47 倍にした（電力が安くなる）＝旧 3.144278
         ("火砲", 4.096962),
         ("小銃", 1.977892),
         ("弾薬", 1.482930),
         ("帆船", 1.625000),
         ("汽船", 3.187371),
         ("軍艦", 4.063481),
-        ("電力", 1.570755),
+        ("電力", 1.3116),   // (1789) c235el 石炭 0.9→0.42＝旧 1.570755
         ("機関車", 3.755681),
         ("宝飾", 0.965600),
         ("時計", 1.816356),
@@ -109,7 +109,6 @@ public class SulfuricAcidSodaAshTests
         ("行政", 0.600000),
         ("兵力", 0.500000),
         ("クロム", 0.540000),
-        ("送電網", 2.451421),
         ("高度労働力", 0.800000),
         ("農業労働力", 0.500000),
         ("米", 0.780000),   // (1569) S2a のデータ（米の農の労働 0.88）
@@ -123,7 +122,6 @@ public class SulfuricAcidSodaAshTests
         ("上下水道", 0.600000),
         ("書籍", 0.926080),
         ("ガス", 0.650000),
-        ("電化インフラ", 0.600000),
         ("ジャガイモ", 0.540000),
         ("トウモロコシ", 0.540000),
         ("錫鉱", 0.540000),
@@ -141,9 +139,9 @@ public class SulfuricAcidSodaAshTests
         ("自転車", 2.664074),
         ("軍用機", 4.175515),
         ("自動車", 4.411274),
-        ("化学兵器", 1.130000),
+        ("化学兵器", 1.0776),   // (1789) c235el 電力が安くなった分＝旧 1.130000
         ("新聞", 1.204292),
-        ("ラジオ", 2.849745),
+        ("ラジオ", 2.7720),   // (1789) c235el 電力が安くなった分＝旧 2.849745
         ("高等教育", 0.600000),
         ("冷蔵庫", 2.563563),
         ("金鶏樹皮", 0.540000),
@@ -173,17 +171,18 @@ public class SulfuricAcidSodaAshTests
     [Fact]
     public void 費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格()
     {
-        Assert.Equal(128, OldRefPrices.Length);
+        Assert.Equal(126, OldRefPrices.Length);   // (1789) c235el 送電網と電化インフラの 2 行を消した（128→126）
         var bad = new List<string>();
         for (int i = 0; i < OldRefPrices.Length; i++)
         {
             var (name, old) = OldRefPrices[i];
-            Assert.Equal(name, NameOf(i));   // 番号と名前の対応（旧の番号を 1 つも動かさない）
-            double now = Catalog.RefPrices[i];
+            int id = Array.FindIndex(Catalog.Goods, g => g.Name == name);   // (1789) c235el 番号を詰めた（ソーダ灰 128→90・建造物 129→104）＝名で引く
+            Assert.True(id >= 0, $"{name} が財の表に無い");
+            double now = Catalog.RefPrices[id];
             if (Math.Abs(now - old) > 5e-4) bad.Add($"{i} {name}: 旧 {old:F4} 新 {now:F4}");
         }
         Assert.True(bad.Count == 0, "費用中立が崩れた参照価格：" + string.Join(" / ", bad));
-        Assert.Equal(128, Catalog.SodaAshId);
+        Assert.Equal(90, Catalog.SodaAshId);   // (1789) c235el 128→90
         Assert.Equal(1.43, Catalog.RefPrices[Catalog.SodaAshId], 3);   // 木 2.0 の草木灰（0.06＋0.25＋0.04＋2.0×0.54）
     }
 
@@ -252,8 +251,8 @@ public class SulfuricAcidSodaAshTests
     {
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "化学薬品");
         Assert.Equal("硫酸", NameOf(33));
-        Assert.Equal("ソーダ灰", NameOf(128));
-        Assert.Equal(130, Catalog.Goods.Length);   // ★(550) 129→130＝建造物を末尾に足した（線 fb）
+        Assert.Equal("ソーダ灰", NameOf(90));   // (1789) c235el 送電網を消して 128→90 へ詰めた
+        Assert.Equal(128, Catalog.Goods.Length);   // ★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
         // ソース全域に旧の定数の読み手が 0（この文字列はここで組み立てる＝自分に当たらない）
         string token = "Chemicals" + "Id";
         string root = GoodIdGuardTests.RepoRoot();
