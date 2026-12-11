@@ -1084,7 +1084,7 @@ public class DiscoveryScoreTests
         Assert.Equal(-1, Catalog.DiscoveryRowOf(Catalog.NoGood, ""));   // 財で探しても制度と思想の行は出てこない
     }
 
-    /// <summary>制度と思想の必要性は行ごとに読む量（設計 §1A-4・§1A-6）＝特許は中核エリート・株式会社は州の最大工業化度・社会主義と共産主義は工場労働者の人数×闘争度÷人口・
+    /// <summary>制度と思想の必要性は行ごとに読む量（設計 §1A-4・§1A-6）＝特許は中核エリート・株式会社は国の工場の席の値打ち÷国の年の所得（(1803) c239sw・旧＝州の最大工業化度）・社会主義と共産主義は工場労働者の人数×闘争度÷人口・
     /// 帝国主義は植民地の州に住む人の割合・ファシズムは危機（敗戦か恐慌×左派の脅威）×人々の闘争度。半分点は分野で1本。盤面の量をテストの側で数えて一致させる。
     /// ⚠壊し方＝特許を最大工業化度で読む・社会主義を全ての人の闘争度で読む・ファシズムの危機を外す → 赤。</summary>
     [Fact]
@@ -1094,11 +1094,21 @@ public class DiscoveryScoreTests
         var w = Nation(sim, "イギリス");
         w.Discovered[Discovery.SocialismRow] = true;   // ★(621) 共産主義 ← 社会主義の辺：前提が既知の国で見る
         var c = w.Coef;
-        double maxInd = 0, pop = 0, wm = 0, col = 0, mil = 0;
+        double pop = 0, wm = 0, col = 0, mil = 0;
+        // (1803) c239sw 株式会社の必要性＝Σ州（工場の席×席の値段 P）÷（Σ州の所得の月の和×12）。席＝労働を買う・RGO でない・役務でない作り手の Scale、P＝席 1 つの束の数×束の費用×(1＋工賃の率)。
+        double seatVal = 0, earnM = 0;
+        foreach (var r in w.Regions)
+        {
+            double seats = 0;
+            foreach (var p in r.Producers)
+                if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
+            seatVal += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+            foreach (var p in r.Pops) earnM += p.LastEarnedPerMonth.Value;
+        }
+        double seatShare = seatVal / (12.0 * earnM);
         foreach (var r in w.Regions)
         {
             if (r.State != RegionState.Active) continue;
-            if (r.TotalIndustrialization > maxInd) maxInd = r.TotalIndustrialization;
             foreach (var p in r.Pops)
             {
                 if (p.IsSoldier || !(p.Size > 0)) continue;
@@ -1111,13 +1121,13 @@ public class DiscoveryScoreTests
         w.DefeatShock = 1.0;
         foreach (var p in w.AllPops()) { System.Array.Clear(p.IdeologyShares); p.IdeologyShares[(int)Ideology.Socialism] = 1.0; }
         Assert.Equal(1.0, Ideologies.FascismCrisis(w), 12);
-        Assert.True(wm > 0 && col > 0 && maxInd > 0 && mil > wm, $"前提が崩れた（工場労働者の闘争 {wm}・植民地 {col}・工業化 {maxInd}）");
+        Assert.True(wm > 0 && col > 0 && seatShare > 0 && mil > wm, $"前提が崩れた（工場労働者の闘争 {wm}・植民地 {col}・席の値打ちの比 {seatShare}）");
         double hI = c.DiscoveryNeedHalfInstitution, hD = c.DiscoveryNeedHalfIdea;
         double N(double s, double h) => Discovery.TermMax * s / (s + h);
         w.ScoreStanding = 50;   // ★(640) ファシズムの強度＝危機×人々の闘争度×国力の落ち込み（既定で点火）＝(50−40)÷50＝0.2
         var t = Discovery.Evaluate(w, new Discovery.WorldView(null, ScoreNow: 40.0), c, includeKnown: true);
         Assert.Equal(N(w.EliteCore, hI), t[Discovery.PatentRow].Need, 9);
-        Assert.Equal(N(maxInd, hI), t[Discovery.JointStockRow].Need, 9);
+        Assert.Equal(N(seatShare, hI), t[Discovery.JointStockRow].Need, 9);
         Assert.Equal(N(wm / pop, hD), t[Discovery.SocialismRow].Need, 9);
         Assert.Equal(N(wm / pop, hD), t[Discovery.CommunismRow].Need, 9);
         Assert.Equal(N(col / pop, hD), t[Discovery.ImperialismRow].Need, 9);

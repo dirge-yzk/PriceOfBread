@@ -19,7 +19,7 @@ public class FuelOperatingCostTests
         //   汽船の割合（ShipSteamShare）は燃料の門の外で常に更新する形（2026-09-26）＝「割合0」の主張は外した（割合の正しさは下の番人）。
         var c = new Coefficients();
         Assert.Equal(0.0, c.NavalFuelPerGauge);
-        Assert.Equal(0.22, c.RailCoalRate);
+        // (1803) c239sw 鉄道の運行の石炭（RailCoalRate）はインフラ保守の払いと一緒に消した（代わりの運転費は足さない）。
         Assert.Equal(0.0016, c.ShipFuelRate);
         Assert.Equal(0.045, c.AirFuelRate);
         Assert.Equal(0.05, c.MotorFuelRate);
@@ -99,30 +99,7 @@ public class FuelOperatingCostTests
         Assert.Equal(450.0, p.NavalPower);   // 乗員が足りなければ動かない（乗員の充足が掛かる）
     }
 
-    [Fact]
-    public void 鉄道石炭ON_保守が石炭需要を立てる()
-    {
-        Simulation Grow(ulong seed) { var s = new Simulation(new Scenario { Seed = seed, Kind = ScenarioKind.France }, new NullAgent()); s.Run(8); return s; }
-        var off = Grow(21);
-        var on = Grow(21);   // 同一シード＝直接呼び出しの直前まで両世界はビット一致
-        foreach (var s in new[] { off, on })
-        {
-            var r = s.World.Region;
-            r.CapitalEnabled = true;
-            r.Industrialization = 5.0;                             // 保守対象のインフラ
-            r.Pops[r.InvestorPopIndex].SetSavings(10_000_000);       // 投資予算を潤沢に
-        }
-        foreach (var s in new[] { off, on }) s.World.Discovered[Discovery.LocomotiveRow] = true;   // ★(150)：運行石炭の門＝機関車の発見（旧＝蒸気の時計を負の onset で全開）
-        var coefOff = new Coefficients();
-        var coefOn = new Coefficients { RailCoalRate = 10.0 };
-
-        EconomyStep.Run(off.World.Region, coefOff, 1.0, off.World.Bank, off.World);
-        EconomyStep.Run(on.World.Region, coefOn, 1.0, on.World.Bank, on.World);
-
-        double dOff = off.World.Region.Markets[Catalog.CoalId].LastDemand;
-        double dOn = on.World.Region.Markets[Catalog.CoalId].LastDemand;
-        Assert.True(dOn > dOff + 1.0, $"運行石炭の需要が立っていない（ON {dOn:F2} vs OFF {dOff:F2}）");
-    }
+    // (1803) c239sw 旧の番人〈鉄道石炭ON_保守が石炭需要を立てる〉は保守の払いごと消した＝新しい規則（保守の払いが 0）の番人は SeatWearOnlyTests.G1。
 
     [Fact]
     public void 汽船燃料ON_商人が石炭を買い地域の金は保存される()

@@ -9,8 +9,6 @@ public sealed partial class Coefficients
 
     // --- 資本・建設（§2.4 拡張：地域集約の「工業化度」。投資＝機械・セメントを消費して積む）---
     public double IndDepreciation = 0.003;        // 工業資本の減価率
-    public double DepressionScrapRate = 0.06;       // 閾値超ドローダウン1あたりの月次・追加工業化減価（0で無効）
-    public Share DepressionScrapThreshold = new(0.20);  // これ未満のドローダウンでは資本廃棄なし（通常の景気循環では工場は壊さない・大恐慌のみ）
     public double LandedPowerCapitalization = 8000;   // 土地は政治力ではあるが流動的な購買力ではない
     public double PrivateAbsorptionBlend = 1.0;   // 0 超で民間の投資の伸びに技師と情報流通の吸収の因子を掛ける（TechEducation.AbsorptionOf）
     public double[] LiteracyOddsByClass = [0.85 / 0.15, 0.80 / 0.20, 0.08 / 0.92, 0.25 / 0.75, 0.60 / 0.40, 0.80 / 0.20, 0.85 / 0.15, 0.70 / 0.30, 0.45 / 0.55, 0.30 / 0.70];   // 階級ごとの識字のオッズ t/(1−t)（t＝0.85/0.80/0.08/0.25/0.60/0.80/0.85/0.70/0.45/0.30）
@@ -68,7 +66,6 @@ public sealed partial class Coefficients
     public double ConsBuilding = 2.3969;
     public int RailGoodId = Catalog.RailId;                   // 線路
     public int LocoGoodId = Catalog.LocomotiveId;                   // 機関車
-    public double InfraMaintRate = 0.4;   // 敷設済みインフラの保守需要＝工業化度×これ
 
     // --- 輸送・物流（§5.1拡張：港・鉄道・船。世界市場は港州のみ、内陸は鉄道で港経由。容量不足→購入量限界縮小→価格上昇）---
     public double TransportDecay = 0.02;            // 鉄道/船容量の月次減耗（維持に投資が要る＝持続需要）

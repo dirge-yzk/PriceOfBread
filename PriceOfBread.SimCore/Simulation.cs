@@ -1924,21 +1924,7 @@ public sealed class Simulation
                     foreach (var lpr in r.Producers)
                         if (lpr.IsRgo && lpr.GoodId == Catalog.LivestockId)
                             lpr.Scale = Math.Max(0, lpr.Scale * (1.0 - World.Coef.WarLivestockRequisition * Math.Min(1.0, r.LastWarIntensity)));
-                if (World.Coef.DepressionScrapRate > 0 && r.CapitalEnabled && !World.WarmupFrozen)
-                {
-                    double scrapKeep = 1.0 - World.Coef.DepressionScrapRate * Math.Max(0, World.GdpDrawdown.Value - World.Coef.DepressionScrapThreshold.Value);
-                    r.Industrialization *= scrapKeep;
-                    r.OldVintageCapital *= scrapKeep;   // StrandedVintageも比例縮小（座礁≤旧世代の不変条件を保つ・次月に再計算）〔履歴 Simulation.cs#252〕
-                    r.StrandedVintage *= scrapKeep;
-                    if (scrapKeep < 1)
-                        foreach (var fp in r.Producers)
-                            if (!fp.IsRgo && fp.BuiltScale > 1e-9 && fp.MothballFrac.Value > 1e-9)
-                            {
-                                double builtBefore = fp.BuiltScale;
-                                fp.BuiltScale *= scrapKeep * fp.MothballFrac.Value + (1.0 - fp.MothballFrac.Value);   // 休止率0＝不変〔履歴 Simulation.cs#253〕
-                                if (World.Coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(fp)) FactoryEquipment.Dismantle(fp, builtBefore);   // 休止率0＝不変〔履歴 Simulation.cs#254〕
-                            }
-                }
+                // (1803) c239sw 大恐慌の廃棄（国の GDP の落ち込みで工業化度・旧世代・座礁・休止の席を直に削る近道）を消した＝席が減るのは傷みと戦災だけ（設計 skeleton_1209 丁）。GdpDrawdown は他の読み手のために残す。〔履歴 Simulation.cs#252〕〔履歴 Simulation.cs#253〕〔履歴 Simulation.cs#254〕
                 // SettleStateSpent〔履歴 Simulation.cs#255〕
                 World.SettleStateSpent(r);   // SettleStateSpent〔履歴 Simulation.cs#256〕
                 // 注〔履歴 Simulation.cs#257〕
