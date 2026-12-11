@@ -79,6 +79,7 @@ public class FallContinuousTests
     {
         double d = DropShare(0, UpLine * (1 - 1e-3));
         Assert.True(d >= -1e-12, $"落ちる割合が負（{d:E3}）");
+        Assert.True(d > 0, $"前提：線のすぐ下に置いた資本家がエンジンの線の下に入っていない（{d:E3}）＝試験の物差しがエンジンより大きい");
         Assert.True(d <= 0.05 * UpRate, $"線のすぐ下で落ちる割合が 0 へ近づかない（{d:E4}・率 {UpRate}）＝深さの床か深さの裏返し");
     }
 

@@ -19,6 +19,9 @@
   mStep・mCont merch_s の資本家の行（州×四半期）で、同じ盤面に旧の規則（床 0.7・0.1×物差しの下で 0.15）と
               新の規則（0.02×深さ）を当てた落ちる人数の和（千人）。物差しは capAnchorNew（今の既定の平民の平均）。
               列 capFallStepK・capFallContK があれば（旗の木の計器）それも和を出す（eStep・eCont）。
+  deepK・negK  反証の中の指摘の記録（門にしない）：merch_s の資本家の行で、1 人あたりの持ち金が 0.1×物差しの下に居る
+              資本家の人数×四半期の和（千人×四半期）と、持ち金が 0 以下の同じ和。旧の破産の線の下に溜まる量で、
+              cap1880 の上がりが〈連続にした効き〉か〈払えない資本家の居残り〉かを分ける読み。
 """
 import csv, os, sys, statistics
 
@@ -85,7 +88,7 @@ def cliff(by_q, col):
 
 
 def merch(path):
-    s_step = s_cont = e_step = e_cont = 0.0
+    s_step = s_cont = e_step = e_cont = deep = neg = 0.0
     has_e = False
     with open(path, encoding='utf-8', newline='') as f:
         rd = csv.reader(f, delimiter='\t')
@@ -101,13 +104,17 @@ def merch(path):
                 e_step += vs if vs == vs else 0.0; e_cont += vc if vc == vc else 0.0
             if not (k > 0 and pc == pc and a == a):
                 continue
+            if pc < OLD_INS * a:
+                deep += k
+            if pc <= 0:
+                neg += k
             thr = UP_THR * a
             if not (pc < thr) or thr <= 0:
                 continue
             d = min(1.0, max(0.0, (thr - pc) / thr))
             s_step += (OLD_BK if pc < OLD_INS * a else UP_RATE) * ((1 - OLD_F) + OLD_F * d) * k
             s_cont += UP_RATE * d * k
-    return s_step, s_cont, (e_step if has_e else float('nan')), (e_cont if has_e else float('nan'))
+    return s_step, s_cont, (e_step if has_e else float('nan')), (e_cont if has_e else float('nan')), deep, neg
 
 
 def seed_row(d, s):
@@ -134,11 +141,11 @@ def seed_row(d, s):
             onset = y; break
         peak = max(peak, v)
     r['onset'] = onset
-    r['mStep'], r['mCont'], r['eStep'], r['eCont'] = merch(os.path.join(d, f'merch_s{s}.tsv'))
+    r['mStep'], r['mCont'], r['eStep'], r['eCont'], r['deepK'], r['negK'] = merch(os.path.join(d, f'merch_s{s}.tsv'))
     return r
 
 
-COLS = ['cliff_all', 'cliff_up', 'cliff_mid', 'nDec', 'yr30', 'cap1880', 'art1880', 'nob1900', 'cle1900', 'mid1900', 'onset', 'mStep', 'mCont', 'eStep', 'eCont']
+COLS = ['cliff_all', 'cliff_up', 'cliff_mid', 'nDec', 'yr30', 'cap1880', 'art1880', 'nob1900', 'cle1900', 'mid1900', 'onset', 'mStep', 'mCont', 'eStep', 'eCont', 'deepK', 'negK']
 
 
 def main():
