@@ -1,0 +1,1 @@
+SimCore.dll の IL の写し（IlDump）は基点 0361a796a と木 e3191c009 でバイト一致（before.txt と after_simcore_only.txt の cmp 0）。gate.txt の赤は Display を足す形の門の赤で、この線は Display に触れないので無関係。
