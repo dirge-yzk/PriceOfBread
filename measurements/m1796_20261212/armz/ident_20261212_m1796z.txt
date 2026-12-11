@@ -1,0 +1,40 @@
+=== 恒等の判定（測った種で一致） m1796z（2026-12-12 02:23:51）===
+測った木：D:/PoB_work/wt_m1796z（HEAD bff6fcaf9・未コミット 0 本）
+基準の設定：D:/PoB_work/wt_m1796z/scripts/instruments/ident/ident.cfg
+宣言：grown=['pcost_s'] known_extra=['pcost_s:capSeatSum', 'pcost_s:uSeatP50', 'pcost_s:uSeatP90', 'pcost_s:fillSideP50'] tests_delta=6
+腕 a：rc=0 end=2026-12-12 02:12:33
+腕 b：rc=0 end=2026-12-12 02:23:50
+腕 t：rc=0 end=2026-12-12 02:00:33
+腕 s：rc=0 end=2026-12-12 02:13:56
+判定の段：段 2（全表）
+測る木の SOURCE-HASH：174d7112c58fc4ae
+
+SOURCE-HASH（素の 5 種）SOURCE-HASH: 174d7112c58fc4ae
+[素の 5 種] b5_ia_5.txt 対 b5_20261211_m1792
+  ○ 全行バイト一致（177 行・名乗り行を除く）
+[素の 5 種の .cost] b5_ia_5.txt.cost 対 b5_20261211_m1792.cost
+  ○ 件数の行 46 本・推定 213.3 秒・種ごとの忠実度 5 行が一致
+SOURCE-HASH（計器つき 10 種）SOURCE-HASH: 174d7112c58fc4ae
+[計器つき 10 種] b10_ib_10.txt 対 b10_20261211_m1792_ins
+  ○ 全行バイト一致（177 行・名乗り行を除く）
+[計器つき 10 種の .cost] b10_ib_10.txt.cost 対 b10_20261211_m1792_ins.cost
+  ○ 件数の行 46 本・推定 214.1 秒・種ごとの忠実度 10 行が一致
+[計器の表] 腕 D:/PoB_work/ident_m1796z/out_ib_10/ins  対  基準 E:/PoB_work/keep_1792/base_ins
+  基準 1469 本・腕 1469 本・バイト一致 1439 本
+  列が増えた表（--grown-ok の宣言）10 本：pcost_s1.tsv+2列・pcost_s10.tsv+2列・pcost_s2.tsv+2列・pcost_s3.tsv+2列・pcost_s4.tsv+2列・pcost_s5.tsv+2列
+  既知の揺れの列だけが違う表 20 本：burscan_s:seconds×10・clock_s:worldTotalPerMonth@kind=C×10
+  ○ 計器の表は恒等（バイト一致 1439・既知の揺れ 20・宣言された増減 10）
+  内訳：共通の表 1469 本＝バイト一致 1439＋既知の揺れ 20＋列が増えた 10＋行が増えた 0＋列が消えた 0＋検算の台本で通った表 0＋宣言の無い違い 0＋その他 0（和 1469）・1 表は優先順〔宣言の無い違い→列が増えた→行が増えた→列が消えた→既知の揺れ→検算の台本〕の最初の区分にだけ数える
+[注視の表] mon_ib_10.txt 対 mon_20261211_m1792.txt（タグの行を除く）
+  ○ タグの行以外が一致（4489 行）
+[NG の集合] ng.sh（読み手の出力は D:/ の形で渡す）
+  ○ NG 120 件・新しい 0・外れた 0（基準 rd:D:/PoB_work/wt_m1796z/measurements/ng1792_20261211:m1792）
+[テストの数] --list-tests
+  ○ Category!=FullLength 3895（基準 3889+6 を宣言）・FullLength 6（基準 6）
+  ○ 分けた形：H1 38＋H2 95＋I1 351＋I2 459＋R 2691＝3634（Tests の Category!=FullLength 3634・重なり 0）
+[savetest と leakhunt]
+  ○ savetest OK
+  ○ leakhunt 完走・保存則違反なし・世界の台帳の説明できない増減 0
+
+試験の腕は件数だけ（--list-tests）＝赤の有無は見ていない・赤の有無は ㉘ とフルスイートで見る（(1206)）
+判定: 恒等

@@ -1,0 +1,3 @@
+種1 行113689 上がる{'capSeatSum': 7023} 下がる{'uSeatP50': 5023, 'uSeatP90': 5235, 'fillSideP50': 5133} zeroFillSeatStates>0 の行15161
+種5 行113819 上がる{'capSeatSum': 7086} 下がる{'uSeatP50': 4935, 'uSeatP90': 5153, 'fillSideP50': 5033} zeroFillSeatStates>0 の行16477
+種10 行113802 上がる{'capSeatSum': 6662} 下がる{'uSeatP50': 4544, 'uSeatP90': 4789, 'fillSideP50': 4633} zeroFillSeatStates>0 の行15976
