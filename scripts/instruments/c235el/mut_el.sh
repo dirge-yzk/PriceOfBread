@@ -19,7 +19,7 @@ EOF
     echo -e "$name\tBUILD_FAILED" >> "$OUT"
   else
     dotnet test PriceOfBread.Tests/PriceOfBread.Tests.csproj -c Release --artifacts-path "$ART" --no-build --filter "FullyQualifiedName~ElecInfraRemovalHydroTests" > "$ART.test_$name.log" 2>&1
-    for g in G1_ G2_ G3_ G3b_ G4_ G5_; do
+    for g in G1_ G2_ G3_ G3b_ G3c_ G3d_ G4_ G5_ G6_; do
       if grep -q "失敗 PriceOfBread.Tests.ElecInfraRemovalHydroTests.$g" "$ART.test_$name.log"; then r=赤; else r=緑; fi
       echo -e "$name\t$g\t$r" >> "$OUT"
     done
@@ -33,4 +33,8 @@ mut mu1b PriceOfBread.SimCore/Model.cs 'internal static double HydroEtaOf(double
 mut mu2 PriceOfBread.SimCore/Catalog.cs '        new("ガス灯", GasId, "", DiscoveryField.Product, 1810, Replaces: LampOilId),' ''
 mut mu3 PriceOfBread.SimCore/Catalog.cs 'public const int SodaAshId = 90;' 'public const int SodaAshId = 128;'
 mut mu4 PriceOfBread.SimCore/Model.cs 'PoliticalQuantities.Clamp01(InfraFill + c.SoapSanitationWeight * SoapFill);' 'PoliticalQuantities.Clamp01(InfraFill + c.SoapSanitationWeight * SoapFill + 0.2 * HousingFill);'
+# 追記 §11（腕の前の反証役の高と中 1）
+mut mu5 PriceOfBread.SimCore/EconomyStep.cs 'sum += Region.IsHydroRecipe(p) ? pf * p.LastInputFill * hydroEta : pf * p.LastInputFill;' 'sum += pf * p.LastInputFill;'
+mut mu6 PriceOfBread.SimCore/EconomyStep.cs '{ s.Capacity *= hydroEta; s.HeadsLastMonth *= hydroEta; }' '{ s.Capacity *= hydroEta; }'
+mut mu7 PriceOfBread.SimCore/places.json '"religion": "土着信仰", "hydro": 10},' '"religion": "土着信仰"},'
 echo "END" >> "$OUT"

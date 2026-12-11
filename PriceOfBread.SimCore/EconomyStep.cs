@@ -879,7 +879,7 @@ public static class EconomyStep
             // 高度労働力の生産者（と旗 LaborRecipeHeadsShare 0 の時の労働力の生産者）＝階級全体が算出（fraction=1）。工場の能力は従来通り需要シェアで按分し（規模調整）、
             // 実際の雇用（賃金支払い）は役務の購入＝投入充足が律速する。
             // (1758) c225pw 旗 LaborRecipeHeadsShare：労働力の生産者は同じ POP の頭数を 1÷max(1, Σ 採算の乗数×投入の充足) で分ける（値段・mc・眠り・倒産・門はこの環で書かない＝POP ごとに 1 回数えて写す）
-            if (headsOn && s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep); headsLp = lp; }
+            if (headsOn && s.GoodId == Catalog.LaborId && headsLp != lp) { headsShare = LaborHeadsShare(region, coef, world, lp, gateOf, sleep, hydroEta); headsLp = lp; }
             double fraction = Catalog.IsLaborGood(s.GoodId) ? (headsOn && s.GoodId == Catalog.LaborId ? headsShare : 1.0)
                 : laborTotalW[lp] > Eps
                     ? prodW[pi] / laborTotalW[lp]   // laborTotalW〔履歴 EconomyStep.cs#117〕
@@ -963,7 +963,7 @@ public static class EconomyStep
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
             s.HeadsLastMonth = region.Pops[lp].Size * fraction;   // ★(519→524) 能力の式の頭数（Size×fraction）の控え＝書くだけ（線 sm の欄と書き手だけを持ち込んだ・能力の式は触らない）。読み手は旗 UnionBargaining が正のときの UnionBargaining の前走査と上乗せ・(1766) MinimumWageFloor.LaborSupply（床と AI の縛りの床の分子）
             }
-            if (Region.IsHydroRecipe(s)) s.Capacity *= hydroEta;   // (1789) c235el 水車と水力発電は州の水力の素の量を分け合う（削らない・H＝0 の州は 0）
+            if (Region.IsHydroRecipe(s)) { s.Capacity *= hydroEta; s.HeadsLastMonth *= hydroEta; }   // (1789) c235el 水車と水力発電は州の水力の素の量を分け合う（削らない・H＝0 の州は 0）・頭数も η の分だけ取る（追記 §11）
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
@@ -1079,7 +1079,7 @@ public static class EconomyStep
                 investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;
                 investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;
             }
-            // (1750) c223se 投資家の送電網の敷設（送電容量の在庫と劣化）は消した＝工場の電化の判断が消え、容量の頭打ちを電動のレシピへ付け替えると汎用の投入の道に例外が要るため（案 (α)）。送電網の財は電化インフラの投入として残る。
+            // (1750) c223se 投資家の送電網の敷設（送電容量の在庫と劣化）は消した＝工場の電化の判断が消え、容量の頭打ちを電動のレシピへ付け替えると汎用の投入の道に例外が要るため（案 (α)）。(1789) c235el 送電網と電化インフラの財も消した。
         }
         else if (coef.MachineGoodId < ng && coef.CementGoodId < ng)
         {
@@ -2579,8 +2579,9 @@ public static class EconomyStep
     /// <summary>(1758) c225pw 担い手の POP <paramref name="lp"/> の労働力の生産者（人力と並存レシピの畜力・蒸気機関・電動・水車）の頭数の配り＝1÷max(1, Σ 採算の乗数×投入の充足)。
     /// 並存レシピの自己費用は播種で頭数あたりに直してある（Simulation.ApplyRecipeCostFollowsProductivity＝★(331)）ので、ここでは頭数の二重計上だけを閉じる。Σ は眠り（1）・倒産・発見の門 0 を除く労働力の生産者の
     /// ProfitFactor（値段と mc＝MineralSelfCost＋InputCostPerUnit の純関数）×前の月の投入の充足 LastInputFill（SupplyTargetAt の目標と同じ形＝投入が足りないレシピの分は頭数を取らない）の和。
-    /// 使う頭数＝Σ Size×これ×pf×fill ≦ Size（頭数は湧かない）・Σ＞1 なら＝Size（頭数は消えない）。Σ≦1 なら 1.0（旧のまま）。</summary>
-    internal static double LaborHeadsShare(Region region, Coefficients coef, World? world, int lp, double[] gateOf, byte[] dormant)
+    /// 使う頭数＝Σ Size×これ×pf×fill ≦ Size（頭数は湧かない）・Σ＞1 なら＝Size（頭数は消えない）。Σ≦1 なら 1.0（旧のまま）。
+    /// (1789) c235el 水車の項は州の水の効き <paramref name="hydroEta"/>（Region.HydroEta）を掛けて数える＝能力に η を掛けた分だけ頭数を取る（H＝0 の州の水車は頭数を取らない・使う頭数の和の不変は保つ）。</summary>
+    internal static double LaborHeadsShare(Region region, Coefficients coef, World? world, int lp, double[] gateOf, byte[] dormant, double hydroEta)
     {
         double sum = 0.0;
         double price = region.Markets[Catalog.LaborId].Price;
@@ -2591,7 +2592,7 @@ public static class EconomyStep
             if (j < dormant.Length && dormant[j] == 1) continue;
             if (j < gateOf.Length && !(gateOf[j] > 0)) continue;
             double pf = ProfitFactor(p, price, MineralSelfCost(p, region, coef, world) + InputCostPerUnit(p, region, region, coef), coef);
-            if (pf > 0) sum += pf * p.LastInputFill;   // 追記 2（腕の前の反証役の中 1）：投入の充足で数える
+            if (pf > 0) sum += Region.IsHydroRecipe(p) ? pf * p.LastInputFill * hydroEta : pf * p.LastInputFill;   // 追記 2（腕の前の反証役の中 1）：投入の充足で数える・(1789) 水車は η も
         }
         return sum > 1.0 ? 1.0 / sum : 1.0;
     }

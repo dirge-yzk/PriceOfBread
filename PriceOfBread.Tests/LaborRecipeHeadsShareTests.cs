@@ -17,6 +17,7 @@ public class LaborRecipeHeadsShareTests
         var w = sim.World;
         for (int i = 0; i < w.Discovered.Length; i++) w.Discovered[i] = true;   // 蒸気機関・電動機を解禁
         w.CostPriceLevel = 1.0;
+        foreach (var rr in w.Regions) rr.HydroPotential = 1e300;   // (1789) 盤面の前提：水は余る＝η は浮動小数で丁度 1（H＋E＋D_w＝H）＝配りだけを見る（η の配りは ElecInfraRemovalHydroTests.G3c・G3d）
         return sim;
     }
 

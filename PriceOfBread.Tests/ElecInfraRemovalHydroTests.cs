@@ -88,6 +88,79 @@ public class ElecInfraRemovalHydroTests
                     Assert.True(p.Capacity == 0.0, $"{r.Name} の〈{p.RecipeName}〉の能力 {p.Capacity}（H＝0 なのに正）");
     }
 
+    /// <summary>追記 §11（腕の前の反証役の中 1）：頭数の配りの和は水車の項に η を掛けて数える。η＝0 の配りは、水車を数えない配り（同じ州で水車を倒産にして η＝1 で数えた値）とビットで一致し、
+    /// 水車の採算と充足が正で和が 1 を超える州では η＝1 の配りより大きい（他の作り手が水車の分の頭数を取る）。対照＝そういう州を 1 つ以上見た。</summary>
+    [Fact]
+    public void G3c_頭数の配りは水車の項にηを掛けて数える()
+    {
+        var sim = new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent());
+        sim.StepQuarter();
+        var w = sim.World;
+        int strict = 0, seen = 0;
+        foreach (var r in w.Regions)
+        {
+            var gate = Enumerable.Repeat(1.0, r.Producers.Count).ToArray();
+            var dorm = new byte[r.Producers.Count];
+            foreach (var ww in r.Producers.Where(p => p.GoodId == Catalog.LaborId && p.RecipeName == "水車" && !p.Bankrupt).ToList())
+            {
+                int lp = ww.LaborPopIndex;
+                double s1 = EconomyStep.LaborHeadsShare(r, w.Coef, w, lp, gate, dorm, 1.0);
+                double s0 = EconomyStep.LaborHeadsShare(r, w.Coef, w, lp, gate, dorm, 0.0);
+                double sHalf = EconomyStep.LaborHeadsShare(r, w.Coef, w, lp, gate, dorm, 0.5);
+                ww.Bankrupt = true;
+                double sOut = EconomyStep.LaborHeadsShare(r, w.Coef, w, lp, gate, dorm, 1.0);
+                ww.Bankrupt = false;
+                seen++;
+                Assert.Equal(sOut, s0);
+                Assert.True(s0 >= sHalf && sHalf >= s1, $"{r.Name}：η を下げると配りが減った（{s0} {sHalf} {s1}）");
+                if (s0 > s1) strict++;
+            }
+        }
+        Assert.True(seen > 0, "対照：水車の作り手を見ていない");
+        Assert.True(strict > 0, $"対照：水車の項が和を動かす州が無い（見た {seen}）");
+    }
+
+    /// <summary>追記 §11（腕の前の反証役の中 1）：H＝0 の州の 1 か月（全ての労働力の作り手が採算の乗数 1・充足 1 の盤面＝LaborRecipeHeadsShareTests.T1 と同じ）で、
+    /// 水車は頭数も能力も 0、他の門の開いた作り手は人数を (N−1) で等分し、頭数の和は人数（湧かず消えない）。手の算術：η＝0（H＝0）。</summary>
+    [Fact]
+    public void G3d_Hが0の州で水車は頭数を取らず他の作り手が人数を分ける()
+    {
+        var sim = new Simulation(NationConfig.France().ToScenario(61UL), new NullAgent());
+        sim.Run(1);
+        var w = sim.World; var r = w.Region;
+        for (int i = 0; i < w.Discovered.Length; i++) w.Discovered[i] = true;
+        w.CostPriceLevel = 1.0;
+        w.Coef.LaborRecipeHeadsShare = 1.0;
+        r.HydroPotential = 0.0;
+        foreach (var p in r.Producers) if (p.GoodId == Catalog.LaborId) p.LastInputFill = 1.0;
+        foreach (var g in new[] { Catalog.CoalId, Catalog.ElectricityId, Catalog.SteamEngineId, Catalog.HorseId }) r.Markets[g].Price = 1e-4;
+        r.Markets[Catalog.LaborId].Price = 100.0;
+        EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
+        var water = r.Producers.First(p => p.GoodId == Catalog.LaborId && p.RecipeName == "水車");
+        int lp = water.LaborPopIndex;
+        var open = r.Producers.Where(p => p.GoodId == Catalog.LaborId && !p.Bankrupt && p.LaborPopIndex == lp && Discovery.Gate(r, p) > 0).ToList();
+        int n = open.Count;
+        double size = r.Pops[lp].Size;
+        Assert.True(n >= 3 && open.Contains(water), $"対照：門の開いた労働力の作り手 {n}・水車を含む {open.Contains(water)}");
+        Assert.Equal(0.0, water.HeadsLastMonth);
+        Assert.Equal(0.0, water.Capacity);
+        foreach (var p in open.Where(p => p != water))
+            Assert.True(Math.Abs(p.HeadsLastMonth - size / (n - 1)) <= 1e-9 * size, $"[{p.RecipeName}]：頭数 {p.HeadsLastMonth}・手の算術 {size / (n - 1)}（{n} 作り手）");
+        double sum = open.Sum(p => p.HeadsLastMonth);
+        Assert.True(Math.Abs(sum - size) <= 1e-9 * size, $"頭数の和 {sum}・人数 {size}");
+    }
+
+    /// <summary>追記 §11（腕の前の反証役の高）：州の名になりうる places の全ての行（state・colony・target＝植民地を取ると州になる）に hydro が正で置いてある。
+    /// 対照＝target の行を 13 以上見た（手で数えた行の数）。</summary>
+    [Fact]
+    public void G6_州になりうる全ての地名に水力の素の量がある()
+    {
+        var rows = Places.All.Where(p => p.Kind is "state" or "colony" or "target").ToList();
+        Assert.True(rows.Count(p => p.Kind == "target") >= 13, "対照：target の行が 13 未満");
+        Assert.True(rows.Count >= 344, $"対照：地名の行 {rows.Count}（344 未満）");
+        foreach (var p in rows) Assert.True(p.Hydro > 0, $"{p.Name}（{p.Kind}）の hydro が 0");
+    }
+
     [Fact]
     public void G4_火力3本の燃料は同じ比0_467で縮め順は変えない()
     {
