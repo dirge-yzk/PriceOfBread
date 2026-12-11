@@ -225,7 +225,7 @@ public class FuelOperatingCostTests
         }
         double bought = stock0 - stock1;
         Assert.True(bought > 0, "汽船を買っていない");
-        Assert.Equal(bought * coef.TransportCapPerUnit * coef.ShipTier2CapMult, w.ShipCapacity, 6);   // 汽船は1単位で容量×2.5÷era（購入前の容量は0）
+        Assert.Equal(bought * coef.TransportCapPerUnit * coef.ShipTier2CapMult, w.ShipCapacity, 5e-7);   // (1803) 6 桁の丸めの比べは丸めの境で赤になる（差 4e-9 で赤）＝同じ桁の許し幅 5e-7 で比べる。汽船は1単位で容量×2.5÷era（購入前の容量は0）
         Assert.Equal(1.0, w.ShipSteamShare.Value);
         Assert.Equal(money0, money1, 3);                                    // 買い手→生産者の持ち主＝州の中の移転（船も燃料も保存）
         Assert.True(buyers1 < buyers0 - 0.5 * bought * 1.0, "買い手が代金を払っていない（払い戻しに落ちている）");

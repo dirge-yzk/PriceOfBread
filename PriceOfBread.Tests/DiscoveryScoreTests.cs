@@ -1103,7 +1103,7 @@ public class DiscoveryScoreTests
             foreach (var p in r.Producers)
                 if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
             seatVal += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
-            foreach (var p in r.Pops) earnM += p.LastEarnedPerMonth.Value;
+            foreach (var p in r.Pops) if (p.LastEarnedPerMonth.Value > 0) earnM += p.LastEarnedPerMonth.Value;   // (1803) 負の層は足さない（エンジンの分母と同じ規則）
         }
         double seatShare = seatVal / (12.0 * earnM);
         foreach (var r in w.Regions)
