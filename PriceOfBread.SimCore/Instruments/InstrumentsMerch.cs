@@ -84,11 +84,14 @@ public static partial class Instruments
 
     /// <summary>(1662) c198rm：merch_s の末尾の 14 列（社会移動のアンカーの旧〔全 POP の平均〕と新〔閉じた上流＝貴族・聖職者を除く平均〕）。</summary>
     internal const string RmAnchorHeader = "\tclosedK\tclosedSavPerCap\topenK\topenAvgPerCap\tcapitalistK\tcapitalistSavPerCap\tcapAnchorOld\tcapAnchorNew"
-        + "\tcapBelowFallOld\tcapBelowFallNew\tcapInsolventOld\tcapInsolventNew\triseEligibleOld\triseEligibleNew";
+        + "\tcapBelowFallOld\tcapBelowFallNew\tcapFallStepK\tcapFallContK\triseEligibleOld\triseEligibleNew";
 
     /// <summary>
     /// (1662) c198rm：同じ盤面（社会移動の直前）で旧と新の物差しを両方数える（旗を読まない・Meritocracy の関数を呼ばない・読むのは州の POP だけ）。
     /// 新の平均は平民（!Closed）の人数が 0 なら全 POP の平均。アンカー＝FallAnchorReform ≦0 なら平均・＞0 なら (1−f)×平均＋f×その POP の年所得÷人数。
+    /// (1800) c238fc：capFallStepK・capFallContK＝同じ盤面の資本家に、旧の転落の規則（深さの床 (1−f)＋f×深さ・1 人あたりの持ち金が 0.1×物差し未満なら率 0.15）と
+    /// 新の規則（UpperFallRatePerQuarter×深さ）を当てた落ちる人数（千人・物差しは新〔平民の平均〕・線は UpperFallThreshold×物差し・借金の道は休眠なので数えない）。
+    /// 旧の 2 つの数は消した係数の値をここに写した（エンジンは読まない）。
     /// riseEligible＝昇格の候補の席（技師・教師・官僚・医者・研究者・商人・職人）のうち 貯蓄/人 ＞ CapitalRiseThreshold×アンカー の POP の数。
     /// </summary>
     internal static string RmAnchorTail(Region r, Coefficients c)
@@ -128,7 +131,26 @@ public static partial class Instruments
         string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return string.Join("\t", F(cK), F(cK > MerchEps ? cSav / cK : double.NaN), F(oK), F(oK > MerchEps ? oSav / oK : double.NaN), F(capK), F(capPc), F(aOld), F(aNew),
             B(hasCap && capPc < c.UpperFallThreshold * aOld), B(hasCap && capPc < c.UpperFallThreshold * aNew),
-            B(hasCap && capPc < c.InsolventThreshold * aOld), B(hasCap && capPc < c.InsolventThreshold * aNew), I(riseOld), I(riseNew));
+            F(FallStepK(hasCap, capK, capPc, aNew, f, c)), F(FallContK(hasCap, capK, capPc, aNew, c)), I(riseOld), I(riseNew));
+    }
+
+    private const double OldInsolventShare = 0.10, OldBankruptRatePerQuarter = 0.15;   // (1800) 消した旧の規則の値（計器の旧の側だけが読む）
+
+    private static double FallDepthOf(double pc, double line) => line > MerchEps ? System.Math.Clamp((line - pc) / line, 0.0, 1.0) : 1.0;
+
+    private static double FallStepK(bool hasCap, double capK, double capPc, double anchor, double f, Coefficients c)
+    {
+        double line = c.UpperFallThreshold * anchor;
+        if (!hasCap || !(capPc < line)) return 0;
+        double rate = capPc < OldInsolventShare * anchor ? OldBankruptRatePerQuarter : c.UpperFallRatePerQuarter.Value;
+        double depth = f <= 0 ? 1.0 : (1.0 - f) + f * FallDepthOf(capPc, line);
+        return rate * depth * capK;
+    }
+
+    private static double FallContK(bool hasCap, double capK, double capPc, double anchor, Coefficients c)
+    {
+        double line = c.UpperFallThreshold * anchor;
+        return hasCap && capPc < line ? c.UpperFallRatePerQuarter.Value * FallDepthOf(capPc, line) * capK : 0;
     }
 
     /// <summary>社会移動の区間の前（<see cref="Simulation"/>）：この国の全ての州の行を置く（直近の 1 四半期ぶんだけ・次の呼びで置き換える）。助走中は何もしない。</summary>
