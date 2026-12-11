@@ -49,6 +49,20 @@ public class DiscoveryScoreTests
         return d > 1e-9 && p + (im > 0 ? im : 0) > 1e-9;
     }
 
+    /// <summary>(1793) c236sq 盤面の前提（㊴・軌道に依る前提）：在庫の差 1−√(在庫÷目標) の木では、開幕の在庫の山で英の硫酸の作り手が 1 四半期目に産出 0（需要 31.5・産出 0・在庫 866）
+    /// ＝国内の市場が〈死んだ〉扱いになり、〈人絹の投入の市場が英で生きている〉という盤面の前提が崩れる（死んだ財は作る費用で読まれ、番人の手の費用と食い違う）。
+    /// 絹織物と人絹の代表の投入のうち、需要があり産出も輸入も無い財に、州ごとの産出を需要の量だけ置く（旧の木では産出があったので置く物は無い）。戻り値＝調べた財の数。</summary>
+    private static int Revive(World w, Producer rep)
+    {
+        var gs = new[] { Catalog.SilkClothId }.Concat(rep.Inputs.Select(i => i.GoodId)).Distinct().ToArray();
+        foreach (int g in gs)
+        {
+            if (AliveIn(w, g)) continue;
+            foreach (var rg in w.Regions) if (rg.State == RegionState.Active && rg.Markets[g].LastDemand > 0) rg.Markets[g].LastProduced = rg.Markets[g].LastDemand;
+        }
+        return gs.Length;
+    }
+
     /// <summary>行の代表の生産者（その国にある同じ財・同じレシピの最初の生産者）。</summary>
     private static Producer RepOf(World w, int row)
         => w.Regions.SelectMany(rg => rg.Producers).First(p => p.DiscoveryRow == row);
@@ -324,6 +338,7 @@ public class DiscoveryScoreTests
         // ①製法＝人絹（代替する物＝絹織物そのもの）
         int silk = Row("人絹"), gs = Catalog.SilkClothId;
         var repS = RepOf(w, silk);
+        Assert.True(Revive(w, repS) >= 2, "対照：調べた財の数");   // (1793) c236sq 盤面の前提（㊴）
         Assert.True(AliveIn(w, gs) && repS.Inputs.All(i => AliveIn(w, i.GoodId)), "前提が崩れた（英の絹織物か人絹の投入の市場）");
         double cS = CostByHand(w, repS, basePx);
         var px = (double[])basePx.Clone(); px[gs] = 2.0 * cS;
@@ -425,6 +440,7 @@ public class DiscoveryScoreTests
         var px = (double[])w.DiscoveryPrice!.Clone();
         for (int i = 0; i < ng; i++) if (!(px[i] >= 0)) px[i] = Catalog.RefPrices[i];
         var repS = RepOf(w, silk);
+        Assert.True(Revive(w, repS) >= 2, "対照：調べた財の数");   // (1793) c236sq 盤面の前提（㊴）
         double cS = CostByHand(w, repS, px);
         px[gs] = 4.0 * cS;   // 絹は十分に高い＝必要性が立つ
         // 製材のレシピ（英の州の門の開いた製材の生産者・名前ごと）の作る費用＝殺す前の投入の値段で
@@ -503,6 +519,7 @@ public class DiscoveryScoreTests
         for (int i = 0; i < ng; i++) if (!(px[i] >= 0)) px[i] = Catalog.RefPrices[i];
         px[ng] = 1.0;
         var repS = RepOf(w, silk);
+        Assert.True(Revive(w, repS) >= 2, "対照：調べた財の数");   // (1793) c236sq 盤面の前提（㊴）
         Assert.True(AliveIn(w, gs) && repS.Inputs.All(i => AliveIn(w, i.GoodId)), "前提が崩れた（英の絹織物か人絹の投入の市場）");
         double cS = CostByHand(w, repS, px);
         px[gs] = 2.0 * cS;

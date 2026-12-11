@@ -7,7 +7,7 @@ namespace PriceOfBread.Tests;
 /// 着荷は Stock と LastImport の両方に入る（BilateralMarket.cs の `m.Stock += qA; m.LastImport += qA;`）＝旗 0 の min の側〈産出＋輸入＋備蓄〉は輸入を 2 度数える。
 /// 旗 1＝max(産出＋輸入, min(産出＋備蓄, 需要))＝月末に配れる量（EconomyStep の available＝Stock＋produced）と同じ物。
 /// 盤面は試験の中で置く（英の 1 州・財は役務でない最初の財・他の財は死んだ財）。期待の値は値の式の止まる所を手で解いた式から作る（エンジンの関数を呼ばない）：
-/// 1 日の動き 0 ⇔ 速さ_在庫×gap＋速さ_流れ×flow＝0・flow＝(D x^-e − S x^e)÷(D x^-e ＋ S x^e) ⇒ x^(2e)＝(D÷S)×(1−f)÷(1＋f)・f＝−(速さ_在庫÷速さ_流れ)×gap。
+/// 1 日の動き 0 ⇔ 速さ_在庫×gap＋速さ_流れ×flow＝0・flow＝(D x^-e − S x^e)÷(D x^-e ＋ S x^e) ⇒ x^(2e)＝(D÷S)×(1−f)÷(1＋f)・f＝−(速さ_在庫÷速さ_流れ)×gap・gap＝(目標−S)÷(目標＋√(目標×S))（(1793) c236sq で 1−√(S÷目標) の形へ書き換えた）。
 /// 突然変異（measurements/m1479_*_mut）：μ1 今の式に戻す→T1・T2 赤／μ2 Max(P+I, Min(S, D))→T9 赤／μ3 flowIn から輸入を外す→T3 赤／μ4 Stock を外す→T4 赤／μ5 旗を読まない→T6 か T1 赤。</summary>
 public class PriceSupplyImportOnceImTests
 {
@@ -43,7 +43,7 @@ public class PriceSupplyImportOnceImTests
     {
         var c = new Coefficients();
         double target = c.TargetStockBuffer * b.D;   // 本番（MarketFlow.cs:67）と同じ式
-        double gap = (target - b.S) / (target + b.S);
+        double gap = (target - b.S) / (target + System.Math.Sqrt(target * b.S));   // (1793) c236sq 旧 (target − S)÷(target ＋ S)
         double f = -(c.PriceAdjustSpeed / c.FlowAdjustSpeed) * gap;
         double y = ((b.D + b.X) / sup) * (1 - f) / (1 + f);
         return System.Math.Pow(y, 1.0 / (2 * c.PriceElasticity));
@@ -79,7 +79,9 @@ public class PriceSupplyImportOnceImTests
     {
         double a1 = Run(B3, 3);
         Assert.True(a1 < 1.0, $"供給 140＞需要 100 で値が下がっていない（{a1:R}）");
-        Near(B3Flag0After3, a1, 1e-12, "流れの側（焼き込む前の旗 0 の木で取った数・B3 は旗で変わらない盤面）");
+        // (1793) c236sq 旧の在庫の差の式で取った定数（B3Flag0After3）を、同じ供給 140 を産出だけで置いた盤面とのビットの一致へ書き換えた（輸入を産出と同じ 1 度だけ数える性質は残る・在庫の差の形に依らない）
+        double a2 = Run(B3p, 3);
+        Assert.Equal(System.BitConverter.DoubleToInt64Bits(a2), System.BitConverter.DoubleToInt64Bits(a1));
     }
 
     [Fact]
@@ -92,7 +94,7 @@ public class PriceSupplyImportOnceImTests
         double d1 = Dev(sim, g);
         Assert.True(d1 < one, $"値＝参照で備蓄が目標を超える州の値が下がらない（{one:R}→{d1:R}）");
         var c = new Coefficients();
-        double gap = (100.0 - 300) / (100 + 300);
+        double gap = (100.0 - 300) / (100 + System.Math.Sqrt(100.0 * 300));   // (1793) c236sq 旧 (100 − 300)÷(100 ＋ 300)
         Near(1 + c.PriceAdjustSpeed * gap / 30 * c.PriceAmpCenter, d1, 1e-6, "1 日・flow＝0（gap の項だけ）");
     }
 
@@ -104,8 +106,8 @@ public class PriceSupplyImportOnceImTests
         Near(Rest(B5, 50), x1, 0.02, "供給 50（流れの側）の止まる所");
     }
 
-    // B3 の値（焼き込む前の旗 0 の木＝479b5c4ac の式で取った数・StepDay(30)×3）。B3 は X＝0・流れが需要を超える盤面＝旗で変わらない。同じ式を自分と比べないため手で書き込む。
-    private const double B3Flag0After3 = 0.9217948213816805;
+    // (1793) c236sq B3 と同じ供給（流れ 80＋60＝140）を産出だけで置いた盤面（在庫 60＝同じ gap）。旧の定数 B3Flag0After3（479b5c4ac の旧の在庫の差の式で取った数）は消した。
+    private static readonly Board B3p = new(P: 140, I: 0, S: 60, D: 100);
 
     /// <summary>着荷が月おき：偶数の月に輸入 60（備蓄にも入る）・奇数の月は 0。需要 80 のうち売れるのは min(備蓄, 需要)、残りは次の月へ。</summary>
     private static (double max, double min) Saw()
@@ -125,14 +127,14 @@ public class PriceSupplyImportOnceImTests
     }
 
     // (1695) c205tk 鋸歯の比（最大÷最小）。焼く前の木 ca7c85e96 で Saw(1) を 1 回回して取った定数（同じ木の Saw(0)＝輸入を 2 度数える式は 8.365686005971414）。事前登録 measurements/m1695_20261207_prereg_tk.txt。
-    private const double SawRatioOnce = 8.044108097858569;
+    private const double SawRatioOnce = 8.058774041115486;   // (1793) c236sq 在庫の差を 1−√(在庫÷目標) へ替えた木（aa4a03d10 の上）で Saw() を 1 回回して取り直した（旧 8.044108097858569＝旧の在庫の差の式の軌道の写し）。輸入を 2 度数える突然変異 μ5 で赤を確かめた（measurements/m1793_20261212/mut_mu5.txt）
 
     [Fact]
     public void T8_着荷が月おきでも値の鋸歯は広がらない()
     {
         var (h1, l1) = Saw();
         Assert.True(l1 > 0 && double.IsFinite(h1), "値が 0 か有限でない");
-        Assert.True(h1 / l1 <= SawRatioOnce * (1 + 1e-6), $"最大÷最小 {h1 / l1:R} が輸入を 1 度だけ数えた式の比 {SawRatioOnce:R} を超えた（輸入を 2 度数える式は 8.365686005971414）");
+        Assert.True(h1 / l1 <= SawRatioOnce * (1 + 1e-6), $"最大÷最小 {h1 / l1:R} が輸入を 1 度だけ数えた式の比 {SawRatioOnce:R} を超えた（旧の在庫の差の式の木では 1 度が 8.044108097858569・2 度が 8.365686005971414）");
     }
 
     [Fact]

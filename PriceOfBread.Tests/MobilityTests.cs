@@ -108,7 +108,15 @@ public class MobilityTests
         int warm = sim.World.Coef.StartWarmupQuarters; double fs = sim.World.Coef.FactorySlots;
         sim.World.Coef.FactorySlots = 0; sim.Run(warm); sim.World.Coef.FactorySlots = fs;
         Assert.True(warm > 0 && warm < 240 && !r.SlotsPlaced);
-        sim.Run(240 - warm);
+        // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：外生供給の紙と書籍は 1e6 を 1 度置くだけだと、在庫の差 1−√(在庫÷目標) の木では値段が床の近くへ下がり
+        // 消費が増えて 240 四半期の途中で尽きる（紙は 60 四半期・書籍は 225 四半期前後・診断 D:/PoB_work/c236sq_work/diag）＝外生供給の前提が崩れる。四半期ごとに 1e6 へ置き直す（Assert と閾値は同じ）。
+        int topUps = 0;
+        for (int q = warm; q < 240; q++)
+        {
+            r.Markets[Catalog.PaperId].Stock = 1e6; r.Markets[Catalog.Goods.First(g => g.Name == "書籍").Id].Stock = 1e6; topUps++;
+            sim.Run(1);
+        }
+        Assert.True(topUps == 240 - warm && topUps >= 200, $"対照：外生供給を置き直した四半期 {topUps}");
         double childShare = r.Pops[2].AgeShare(0, 15);   // 工場労働者の15歳未満の割合（粗出生で補充され続ける・年齢の層）
         Assert.True(childShare > 0.2, $"成熟社会で子供が払底した（子供比率 {childShare:P0}）＝粗出生の補充が機能していない");
         var edu = r.Markets[Catalog.EducationId];

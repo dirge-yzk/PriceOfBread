@@ -239,6 +239,11 @@ public class FactoryTierTests
         var w = sim.Nations[0].World; var c = w.Coef;
         var bn = EconomyStep.BundleOf(w.Regions[0], c);   // ★(555) 今の建設の束の財（既定は建造物＋機械）
         int[] mats = new[] { bn.G0, bn.G1, bn.G2, bn.G3 }.Distinct().ToArray();
+        // (1793) c236sq 盤面の前提（㊴・軌道に依る前提）：開幕の在庫の山（州ごとに 180 前後）は在庫の差 1−√(在庫÷目標) の木では 1 四半期で建材の値段を参照の 1 割前後へ下げる
+        // ＝10 倍にしても参照の近く＝〈建材が高すぎる〉の前提が崩れる。全ての州の建材の値段を参照の値段に置いてから組を探す（Assert と閾値は同じ）。
+        int placed = 0;
+        foreach (var rg in w.Regions) foreach (int id in mats) { rg.Markets[id].Price = Catalog.RefPrices[id]; placed++; }
+        Assert.True(placed >= w.Regions.Count && w.Regions.Count >= 2, $"対照：建材の値段を置いた州×財 {placed}");
         int k = -1, g = -1;
         for (int i = 1; i < w.Regions.Count && k < 0; i++)
             for (int gi = 0; gi < Catalog.Goods.Length; gi++)
