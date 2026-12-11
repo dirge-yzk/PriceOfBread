@@ -1,0 +1,14 @@
+(1801) c238cm 事前登録（直す前の単独コミット）
+[1] 恒等の線（注と台本だけ）。予言：本体の結果の変化 0・エンジンの IL は基点 0361a796a と同じ・行数不変（[CallerLineNumber] の鍵不変）。
+    浮動小数の順序が変わる箇所：無い（SimCore は注の 2 行だけ）。
+[2] 直す物
+  - PriceOfBread.SimCore/Model.cs:711-712 HydroEta の summary の注＝η＝H÷(H＋E＋D_w) の飽和で効きが下がる形へ（2 行のまま）
+  - PriceOfBread.SimCore/Simulation.cs:1085 の注＝水車は η の飽和で縛る形へ（1 行のまま・〔履歴 Simulation.cs#109〕の印は残す）
+  - 列 claimElecInfraPerMonth を直に引く台本（無い時 0）：flow262/an_flow262.py:353・d289/an_d289.py:138(列の名簿)・:208・g0/an_g0_259_uk.py:39,52,53,69,73・q286/an_q286.py:615(ラベル側は名の組なので読む側が無い列を許すか確かめる)
+  - smu1/kappa.py:39,135 の rp[129]（goods.json 現在 建造物＝104・129 は範囲外）と rp[46] を財の名から引く形へ
+  残す物：本体の式・水力の係数・名簿の値（注の 2 行だけなので触れない）・ADV の数字の財番号（範囲外・別件として報告）。
+  読み手の grep：git grep claimElecInfraPerMonth は scripts 以外で SimCore・Runner・App・Display・Tests に 0 件の見込み（直す前に確かめて結果を報告に書く）。
+  他の線との重なり：c238fc の持ち主（Meritocracy.cs 他）と重ならない。
+[3] 足す試験：0（注と台本のみ）。突然変異：なし。㉘ 走査の番人の束（pob_filter scan）を最後の木で回す。書き換える件数の予言：0。--tests-delta 0・.cost の件数 0。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1799 と名乗り行を除いて全行一致。ただし IL が同じなら腕 Z は回さない。宣言なし。
+[5] IL の比べが同じで台本が py_compile を通れば採る。ident・フルスイートは回さない。
