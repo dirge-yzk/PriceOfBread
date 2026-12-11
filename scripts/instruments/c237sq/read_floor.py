@@ -4,6 +4,8 @@
 # 呼び方：python -I -X utf8 scripts/instruments/c237sq/read_floor.py <生> <種の起点> <種の数> [<腕の生>]
 # 合流は M＝<腕の生> 1 10・S11＝<腕の生> 11 10 で、基線（keep_1796/base_ins・keep_1792/a11）と同じ数え方で 2 本を書く。
 # エンジンの関数を呼ばない（表を読むだけ）。
+# 注（追記 6・反証役の低 4）：比は国で足し合わせた Σ在庫÷Σ需要（gap は州ごとの値）・張り付くは帯に当たった月で数えた近似（床そのものに居ることではない）。
+# 追記 6（反証役の中）：最初の年と最後の年を並べる＝開幕の一度きりの崩れ（最初の年）と、止まる所の無い範囲が続く効き（最後の年）を分けて読む。
 import csv
 import os
 import sys
@@ -26,7 +28,7 @@ def num(s):
     return v if v == v and abs(v) != float("inf") else None
 
 
-def read(d, s0, n):
+def read(d, s0, n, pick=max):
     o = {"seeds": 0, "pairs": 0, "r219": 0, "stuck": 0, "anyHit": 0, "noBand": 0, "stuckAll": 0}
     for s in range(s0, s0 + n):
         ng = rows(os.path.join(d, f"nationgood_s{s}.tsv"))
@@ -34,7 +36,7 @@ def read(d, s0, n):
         if ng is None or pb is None:
             continue
         o["seeds"] += 1
-        last = max(int(r["year"]) for r in ng)
+        last = pick(int(r["year"]) for r in ng)
         band = {}
         for r in pb:
             if int(r["year"]) == last:
@@ -69,9 +71,10 @@ def show(tag, o):
 
 def main():
     d, s0, n = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    show("基線", read(d, s0, n))
-    if len(sys.argv) > 4:
-        show("腕", read(sys.argv[4], s0, n))
+    for yname, pick in (("最初の年", min), ("最後の年", max)):
+        show("基線\t" + yname, read(d, s0, n, pick))
+        if len(sys.argv) > 4:
+            show("腕\t" + yname, read(sys.argv[4], s0, n, pick))
 
 
 if __name__ == "__main__":
