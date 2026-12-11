@@ -1,0 +1,35 @@
+(1796) 合流（波236）の予言（merge の前・腕の前にコミット・書き手 Claude Opus 5.5）
+
+入れる線と順：恒等 c236ps (1794)〔頭 e4c1362e7〕→ 恒等 c236rx (1795)〔頭 8384291c4〕→ 腕 Z の木 A＝予言＋ps＋rx → 挙動 c236sq (1793)〔頭 107f85cca〕→ 木 B（⓪・M・S11）。
+線 c236zc（道具・0 の 81）は origin に枝が無い（git branch -r に無い・worktree も無い）＝入れない。0 の 81 は〈次の波〉へ残す。
+衝突の見込み：git merge-tree で 3 本の組は全て衝突なし（InstrumentsPricecost.cs は ps の PcostRows と見出し・sq の PcRestF、InstrumentsPricecostTests.cs は ps の T27〔:616〜:620〕・sq の T05〔:115〜:125〕で行が別）。
+消す名（★(773)）：sq が消す試験の定数 B3Flag0After3、rx が注から消す InvadeCannedBase・ElecInfraFill は、他の枝の足した行では注か名簿の正規表現の中だけ（コードの部分 0 件）。ps は名を消さない。
+段 ⑥：App・Display・Runner・EventRecord.cs は 3 本とも 0 行。
+
+[腕 Z]（木 A・段 2〔ps が計器の表 pcost_s に触れる〕・作業は D:〔E: の空き 約 60GB は段 2 の床 35GB＋約 33GB に届かない〕）
+- 宣言（ident_check.py の字）：--grown-ok pcost_s --known-extra pcost_s:capSeatSum,pcost_s:uSeatP50,pcost_s:uSeatP90,pcost_s:fillSideP50 --tests-delta 6 --saveleak --ng --stage2。
+  - 読み替え（結果の前に名乗る）：ps の事前登録 [4] の --rewritten-tables pcost_s は〈表@検算の台本〉の形でないと通らず、台本も無い（ps の反証役 v の中）。v の推奨どおり、変わる 4 列を --known-extra、右端の 2 列を --grown-ok にした。4 列以外の列が 1 つでも違えば不一致のまま。
+  - --tests-delta 6＝ps +5（InstrumentsPricecostZeroFillTests Z1〜Z5）＋rx +1（名簿の正規表現に制御文字が無い）。
+- 素の 5 種と計器つき 10 種の成績表は m1792 と全行バイト一致（名乗り行を除く）。.cost の件数の行と推定は一致（ps の計器は PcYear の時だけ・件数を数える口に触れない）。
+- 計器の表：pcost_s だけ右端に 2 列（zeroFillSeatStates・zeroFillSeatDemandSum）と 4 列の値の違い（fillSideP50 が下がる・uSeat が下がる向き〈推〉）。他の表は既知の揺れを除きバイト一致。rx は試験と注だけ（p04・p07 の行数は同じ＝[CallerLineNumber] の鍵は動かない）。
+- 不一致なら：段 ② のとおり M と S11 を捨て、恒等の線を外した木で腕 Z と M を 1 回だけ起こし直す。
+
+[⓪]（木 B・SKIPINS=1）：Category!=FullLength 3906 本（3889＋ps 5＋rx 1＋sq 11）＝Tests 3645＋Tests.Ui 261・赤 0・FullLength 6/6・savetest OK・leakhunt 違反なし。
+- sq は WriterRatchetTests の 8 行と徴兵の値（NationalConsciousnessRemovedTests:120）を自分の木で取り直した。ps と rx は軌道を変えないので、合わせた木でも同じ値の見込み。赤が出たら持ち主の線を外す（合流は線のコードと試験を直さない）。
+
+[M と S11]（木 B・挙動の線 sq だけが軌道を変える）
+止める線（採否）：破綻 0・非有限 0・1e10 倍 0・保存則（savetest・leakhunt）OK・推定の計算量 ≦248.5 秒・機構の試験の赤 0（sq の G1〜G6、ps の Z1〜Z5、rx の名簿の番人は ⓪ で見る）。
+記録の段（採否に使わない・作者のセッションの段 ④＝記録の先頭に書いて採る）：
+- 1 四半期 100 倍・史実の桁の外れ・名目 GDP 0 の続き（gdp_zero10.py）・政府の人口の 1/10 か 10 倍（㊳）。
+- 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：件ごとに基線の同じ種で同じ州が 1/4 未満だったかを表にする。〈線が原因〉の件も上書き 17 (e)・作者のセッションの段 ④ と sq の事前登録のとおり記録の先頭に書いて採る（結果の前にここに書いた）。
+- sq の予言（事前登録 P1〜P5 のまま・read_sq.py を M は E:/PoB_work/keep_1792/base_ins と種 1、S11 は D:/PoB_work/keep_1792/a11 と種 11 で掛ける）：〈在庫÷需要＞50〉が 7 割以上減る・英の火砲の中央 30 未満・火砲と小銃の値段÷参照が下がる・在庫÷目標の中央が下がる・役務は動かない。
+- 反証役の中を受けた予言（合流が結果の前に足した・記録だけ）：
+  - (v の中・v2 の中) 倒産：WriterRatchetTests の 40 四半期（ゲームと同じ助走を含む道）で〈中身の無い物（倒産）〉が 237→9250。M と S11 の .cost の同じ行（m1792 の M は 70,961／試合）は増える向き。最初の数年の倒産と着工は増える向き。空洞化と gdp_zero10.py の行を記録の先頭で先に読む。
+  - (v2 の中・v の低) 計算量：40 四半期の増え方を m1792 の M の .cost の単価に掛けた上の見積もりは 約 +20 秒（日次の写像 +5.1・着値の充填 +12.7・下界の売り手 +1.9）＝推定 約 234 秒（M 214.1 から）。sq の割り当て +3.0 秒は外れる見込み。248.5 秒の内の見込み。全長では開幕の崩れが薄まるので小さめ〈推〉。
+  - (v2 の低) 史実の桁の外れの予言：r＞21.9 の約 1000 件の財×国と火砲の値段が帯の床（参照の 1%）の側へ寄る。開幕の 1 四半期目に値段が参照の 1〜10% に落ちる財がある。記録の先頭に書き、止める線にしない。
+- 成績表：M・S11 とも m1792 と行が違う（挙動の線）。差がヌル腕の幅の内か外かは改善と書かない。
+- 表の形：pcost_s に 2 列（ps）。base_ins の表の本数は m1792 の 1469 本から出来事の出入りの分だけ動く。
+- 戦争の 4 つの数・NG・英の国債の不履行の種の数は記録（m1792 と並べる）。
+
+[試験の本数]：ident.cfg の TESTS_NONFULL 3889→3906・FullLength 6 本のまま。
+[置き場]：⓪ と腕 Z は D:・S11 は E:（⓪ の緑の後）・M は D:（腕 Z の判定の後にその生を消してから）。新しい keep は base_ins＝D:/PoB_work/keep_1796・a11＝E:/PoB_work/keep_1796。
