@@ -1,0 +1,5 @@
+# mu4：√ の中の max(在庫,0) を外す
+# 置き換え PriceOfBread.SimCore/MarketFlow.cs：System.Math.Max(m.Stock, 0) → m.Stock
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G1e_目標0や負の丸めの在庫でも値段は有限で正(demand: 100, produced: 100, stock: -9.9999999999999998E-13, days: 1) [2 ms]
+  失敗 PriceOfBread.Tests.StockGapSqrtTests.G1e_目標0や負の丸めの在庫でも値段は有限で正(demand: 100, produced: 100, stock: -9.9999999999999998E-13, days: 30) [< 1 ms]
+失敗!   -失敗:     2、合格:    21、スキップ:     0、合計:    23、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

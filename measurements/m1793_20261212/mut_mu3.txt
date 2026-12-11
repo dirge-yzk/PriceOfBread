@@ -1,0 +1,5 @@
+# mu3：PcRestF を旧の (1−g)÷(1＋g) に戻す
+# 置き換え PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs：return (1 - g) * (1 - g); → return (1 - g) / (1 + g);
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T05_在庫の見込みfはuから決まり輸出がuに入る(capacity: 10, expect: 0.68000000000000005) [12 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T05_在庫の見込みfはuから決まり輸出がuに入る(capacity: 2, expect: 0.070000000000000007) [< 1 ms]
+失敗!   -失敗:     2、合格:    21、スキップ:     0、合計:    23、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

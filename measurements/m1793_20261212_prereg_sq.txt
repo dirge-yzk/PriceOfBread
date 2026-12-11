@@ -105,3 +105,19 @@ G5 役務の枝：産出＝需要の役務の財で、在庫 0・T・100T の 3 
 == 13. 持ち主と重なり（㉞）==
 - c236sq の行：MarketFlow.cs:68 と注・InstrumentsPricecost.cs の PcRestF（:159〜:164）・InstrumentsPricecostTests.cs の T05（:115〜:125）・PriceSupplyImportOnceImTests.cs（:10・:46・:95・赤になる前提の旧の式）・新しい StockGapSqrtTests.cs・docs/機能の台帳.md:777・scripts/instruments/c236sq/・measurements/m1793_*。
 - ps は InstrumentsPricecost.cs の PcostRows（:292〜:389）と見出し :11＝PcRestF と行が重ならない。rx・zc はこの線のファイルに触れない。
+
+== 追記 1（実装の後・名指しの試験の赤を見た後に書いた＝結果の後の追記と名乗る・門の数は変えていない）==
+- 実装の木で名指しの --filter（StockGapSqrtTests・InstrumentsPricecostTests.T05・PriceSupplyImportOnceImTests）を回した 1 回目：23 本のうち 2 本が赤＝PriceSupplyImportOnceImTests の T3（旧の定数 B3Flag0After3＝0.9217948213816805・実際 0.9167573249356098）と T8（鋸歯の比の定数 SawRatioOnce＝8.044108097858569・実際 8.058774041115486）。G1〜G5 と T05 は緑。
+- 区分：どちらも旧の在庫の差の式の木で取った軌道の数を固定していた番人＝〈置き換える旧の規則を固定する試験〉（㉜ の改め）。8 の一覧から漏れていた（grep が式の字だけを探したため）。
+  T3：同じ供給 140 を産出だけで置いた盤面 B3p（P 140・I 0・S 60・D 100）とのビットの一致へ書き換えた（輸入を 1 度だけ数える性質は残る・在庫の差の形に依らない・元の μ3〈flowIn から輸入を外す〉では供給が 100 と 140 で分かれて赤）。旧の定数は消した。
+  T8：定数を新しい木で取り直した（軌道の写し・★(749) の型）。取り直しが同語反復にならないことを、輸入を 2 度数える突然変異 μ5（stockSide に LastImport を足す）で赤になることで確かめる。
+- 2 回目：23 本全て緑（木 7322121cf）。
+- 突然変異の表に μ5 を足した：| μ5 | 輸入を 2 度数える（stockSide += LastImport） | PriceSupplyImportOnceImTests の T8（取り直した定数）ほか |
+
+== 追記 2（突然変異の結果・使い捨ての木 D:/PoB_work/c236sq_work/wt_mut＝7322121cf の上・台本 scripts/instruments/c236sq/mut_sq.py・出力 measurements/m1793_20261212/mut_*.txt と mut_table.txt）==
+- μ1（旧の形＝旗 0 の代わり）：赤 11＝G1・G2・G3・G4（G4 は対照〈r＝16 で 1 割下がる〉が旧の形で届かない）＋PriceSupplyImportOnceImTests の T1・T4・T5・T9・T10・T12・T13（書き換えた Rest と T4 の gap を読む）。
+- μ2（線形 1−S÷T）：赤 11＝G1・G2・G3・G4＋同じ 7 本。
+- μ3（PcRestF を旧へ）：赤 1＝T05（Theory の 2 行）。
+- μ4（√ の中の max(在庫,0) を外す）：赤 1＝G1e（負の丸めの在庫の 2 行）。
+- μ5（輸入を 2 度数える）：赤 5＝T1・T2・T5・T8・T12（T8＝取り直した定数の番人が赤）。
+- 全ての突然変異で、事前登録の表の門が赤（見込みより赤の多い所は上のとおり）。緑のまま残った突然変異は無い。
