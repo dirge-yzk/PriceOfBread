@@ -1,0 +1,26 @@
+--list-tests の数 3943・欠け（list−和）0・一致
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 19 s - PriceOfBread.Tests.dll (net10.0)
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 35 s - PriceOfBread.Tests.dll (net10.0) 壁 279 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 3 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 234 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 4 m 27 s - PriceOfBread.Tests.dll (net10.0) 壁 271 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 4 m 47 s - PriceOfBread.Tests.dll (net10.0) 壁 291 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2748、スキップ:     1、合計:  2749、期間: 12 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 749 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 749 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   261、スキップ:     0、合計:   261、期間: 1 m 23 s - PriceOfBread.Tests.Ui.dll (net10.0)
+list-tests Tests(Category!=FullLength)=3682 分け: H1=38 H2=95 I1=350 I2=450 R=2749 分けの和=3682 Tests.Ui=261 和=3943 FullLength=6
+savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+savetest 保存の点 0日・印前（眠り 3450・失敗 22448・覚え 1831）
+savetest 保存の点 45日・印前（眠り 639・失敗 24536・覚え 1782）
+savetest 保存の点 75日・印前（眠り 3345・失敗 23410・覚え 1782）
+savetest 状態 0日の点 値の違い 0・順だけ 1・比べた対象 6284075（読込 754ms）
+savetest 状態 45日の点 値の違い 0・順だけ 1・比べた対象 6284075（読込 465ms）
+savetest 状態 75日の点 値の違い 0・順だけ 1・比べた対象 6284075（読込 590ms）
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2749・合格 2748・失敗 0・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+trx_sum rc=0
+和：合計 3943・合格 3941・失敗 0・スキップ 2
