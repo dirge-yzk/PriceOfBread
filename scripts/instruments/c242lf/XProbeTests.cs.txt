@@ -1,0 +1,17 @@
+using PriceOfBread.SimCore;
+using Xunit;
+namespace PriceOfBread.Tests;
+[Collection("Instruments")]
+public class XProbeTests
+{
+    [Fact]
+    public void Probe()
+    {
+        foreach (ulong seed in new ulong[] { 1783, 1785, 1790, 1801, 1812, 1820 })
+        {
+            var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス"), WorldData.ByName("プロイセン"), WorldData.ByName("ロシア")], seed: seed) { DiplomacyFrozen = true };
+            for (int q = 0; q < 6; q++) { if (q == 3) foreach (var n in sim.Nations) foreach (var r in n.World.Regions) foreach (var m in r.Markets) { m.LastDemand *= 30; m.TargetStock *= 30; } sim.StepQuarter(); }
+        }
+        System.IO.File.WriteAllText("D:/PoB_work/c242lf_work/xprobe.txt", $"clause={InternationalMarket.XClauseN} eq={InternationalMarket.XEq} win={InternationalMarket.XWin}");
+    }
+}
