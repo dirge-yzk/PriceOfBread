@@ -1,0 +1,89 @@
+(1823) c245tb 事前登録（挙動・3 回の規則の 1 回目・波245）
+枝 c245tb（bc9e18ad6 から）・worktree D:/PoB_work/wt_c245tb・作業フォルダ D:/PoB_work/c245tb_work
+出どころ：台帳 A076（作者 12-12「廃止でよい」）・ORDER 上書き 19 (a) ②・(b)・(c) ②・機能の台帳 S09-H024・S09-34・S09-35（11-12 の〈消す〉を実行する）。答え待ちではない。
+書いたモデル：Claude Opus 5.5
+
+== 1. 形（消すだけ・新しい係数・旗・状態なし） ==
+置き換える旧の規則：財ごとの売買方針〈高く買う〉（+1）と〈安く売る〉（-1）を SimCore が読む全ての道。
+- BilateralMarket.cs：buyDear（買い手の楔を TradeBiasStrength＝0.25 下げる・国内の売り手にも効く wedgeHome）・商人への払い paySub（国庫→払い手・TreasuryCat.Subsidy）と作業配列 PaySub・〈安く売る〉の枝（cheapOn・sellCheap・subPay・cheapG・cheapAfter と作業配列 CheapAfter・lbMulCheap・pw2/wS2 の差し引き・sellSubA・costA の別の式・subV・subSell・subPaid・fxIntended の別の式・subPay の国庫の払い）。
+  消した後：wedge＝duty・国内の売り手の楔＝0・下界の乗数＝baseMul＋min(duty, 0)。
+  min を 0 に畳まず Math.Min(duty, 0.0) で残す（duty＝max(0,関税)＋穀物法の係数×穀物法の段＝既定では 0 以上だが、POB_COEF で CornLawImportPenalty を負にすると負になれる＝全ての入力で今の bias 0 の道とビットで同じにするため）。
+  今の bias 0 の道とビットで同じ：duty−0.0＝duty（−0.0 も同じ）・min(duty,−0.0) と min(duty,0.0) は duty≧0 で ±0 の違いだけ＝1＋TransportMargin（≧1）に足すと同じビット・pw2 の −0.0→0.0 も 1＋pmar に足すので同じビット。
+- Simulation.cs：請求の見込みの〈高く買う〉の行と〈安く売る〉の行を消す。負の関税の輸出補助の行は残す。〔履歴 Simulation.cs#234〕の印は注の行として同じ所に残す。注の文を残る負の関税だけの形へ。
+- SelfPlay.cs：呼び出し TryTradeBias(w)・本体・定数 3 本（TradeBiasStressCeiling・TradeBiasShortageRatio・TradeBiasGlutRatio）を消す。FiscalStressOf は他の読み手 4 つ（SelfPlay.cs:409・:552・:1024・Simulation.cs:1468）があるので残す。
+- Coefficients.p03_debt_money.cs：TradeBiasStrength・TradeCheapSellSubsidy を消す。
+- World.cs：SetTradeBias の中の計器の数え（DiagSfBiasSwitchCum）と欄 DiagSfCheapSubsidyPaidCum・DiagSfBiasSwitchCum・DiagSfStressFoldCum を消す（〔履歴 World.cs#7〕〔履歴 World.cs#40〕の印は注の行で残す）。口 GoodTradeBias・TradeBiasOf・SetTradeBias は画面と Runner の口として残す（注：画面の口だけ残す・ui-rebuild の合流の後に作者のセッションが釦ごと消す）。保存の欄も残す。
+- 計器 sf_s（InstrumentsSf.cs）：売買方針の 8 列（cheapGoodCount・dearGoodCount・cheapExportValue・cheapProducedRefValue・cheapSubsidyPaidCum・biasSwitchCum・stressFoldCum・cheapWithNegTariffCount）を消す（SimCore の読み手を 0 にする指示のため。列の消しは表の中ほど＝sf_s の列の並びが変わる。今の合流の読み手 m1822/read_m1822.sh と S11 の名簿は sf_s の列を読まない〔grep で確かめた〕。古い台本 c116hd/hd.py・m1515/sfbias.py・r1196/s09_v.py は走らせない物＝触れない）。
+- InstrumentsTradeskip.cs：Scan の引数 sellCheap と :212 の差し引きを消す。
+- 計器 TbRow・T1Row の引数と A-1 の下界 a1LbMin の cheapG の項を消す（cheapG＝false の道と同じ式に畳む）。
+- scripts/instruments/flow262/route_anchors.tsv の 23 行（paySub の World.Transfer の鍵）を消す＝持ち主の外だが、鍵の行を消すと InstrumentsTests.経路名の鍵の行は移し方の呼び出しを指す が赤になる（周りのモジュールを新しい規則に合わせる・作者 11-19 の改め）。
+世界への効き（名乗る）：AI が在庫＜目標の半分の財に置いていた〈高く買う〉の楔（買い手の下界を 0.25 下げる・国内の売り手にも効く）と商人への払いが消える＝輸入と国内の買いが減る向き・請求の見込みが約 1% 減る向き・国庫の Subsidy の区分が減る向き。〈安く売る〉は旗 0 で今も効きが 0。
+(ii) 1 回目＝前の形との違いは無し。
+
+== 2. 式の端と単位 (iii) ==
+消すだけ＝新しい式なし。残る min(duty, 0.0)：duty＝0 で 0（±0）、duty＜0（係数を負にした時だけ）で duty。分母は exRate（清算の守りのまま）。0・負・分母 0 の新しい道は作らない。
+
+== 3. 門（単体の機構の試験・盤面を試験の中で置く・TradeBiasRemovedTests.cs） ==
+G1：2 国の盤面（SmallFixes471 の CheapBoard の型を移す・旗なし）。売り手の値段の比 m を 0.80〜1.40（0.04 刻み）で動かし、仏（買い手）に +1、英（売り手）に −1、両方に +1 を置いた時の清算が、0 の時とビットで同じ（越境の輸入量・各州の値段・両国の国庫・両国の POP の貯蓄の和・CumulativeFxResidual）。前提：どこかの m で輸入＞0（調べた m の数の下限 10）。保存：両国で基礎貨幣の差＝CumulativeTradeFlow の差（旧の番人の保存の性質を残す）。
+G2：3 国（仏・普・英）・NullAgent・計器つき・2 四半期。毎四半期の頭で全ての国の全ての財に +1（腕 B）か 0（腕 A）を置き、関税は仏 −0.1・他 0。fiscal_s の claimTradePolicyPerMonth が腕 A と腕 B で全行ビットで同じ・関税 0 の国の行は 0（前提：腕 B の世界で越境の輸入が正の国がある・仏の請求の行が正の月がある）。
+G3：3 国・UtilityAgent・助走の後 4 四半期（12 か月）回し、全ての国の全ての財で GoodTradeBias が 0（AI が置かない）。前提：国の数 3・財の数＞0。
+G4：リフレクションで Coefficients に TradeBiasStrength・TradeCheapSellSubsidy の欄が無く、UtilityAgent に TryTradeBias が無い。
+旗 0（何もしない実装＝今の木 bc9e18ad6 のまま）で門が落ちることの確かめ：新しい試験のファイルだけを今の木に置いて回す（実装の前のコミット）＝G1（+1 の行で楔と商人への払いが効く）・G2（請求に 0.25×輸入）・G3（AI が 45〜62 財に +1）・G4（名が在る）が全て赤の予言。結果は measurements/m1823_20261212/gates_before.txt。
+突然変異の表（㉚・使い捨ての木 D:/PoB_work/c245tb_work/mut・差分と結果は measurements/m1823_20261212/）：
+  μ1 bias＞0 なら楔を 0.25 下げる（買い手の wedge と国内の楔に −0.25）を戻す → G1 赤（予言）・G2 緑か赤（世界が変わる＝請求も変わりうる）・G3 緑・G4 緑
+  μ2 Simulation の請求の〈高く買う〉の行を戻す（係数は定数 0.25 で） → G2 赤（予言）・G1 緑・G3 緑・G4 緑
+  μ3 AI が在庫＜目標の半分の財に +1 を置く（TryTradeBias を最小の形で戻す） → G3 赤（予言）・G1 緑・G2 緑・G4 緑
+  どれか 1 つでも予言の門が緑なら、門を足す（突然変異で緑のままなら機構の試験を足して赤を確かめる）。
+
+== 4. 書き換える試験と足す試験（数を報告と合わせる） ==
+㉜ の grep（旧の規則を固定する試験の一覧）：
+- SmallFixes471Tests.cs：旗の Fact 1 本（:23〜:28）・〈安く売る〉の Fact 6 本（:134〜:250）と CheapBoard・Imported・Run・方針の切り替えの数えの Fact 1 本（:504〜:517）＝消す 8 本。CheapBoard の盤面は TradeBiasRemovedTests へ移す（旗の行を除く）。旧の番人の性質のうち保存（国ごとの基礎貨幣＝交易の流れ・換算の台帳）と財の保存は G1 に残す。
+- TradeT1Tests.cs M6（:182〜:192）：負の楔の行を作れるのは〈高く買う〉だけ＝duty＝max(0,関税)＋穀物法の係数×段は既定で 0 以上（grep：protect＝Math.Max(0, tar)・CornLawImportPenalty＝1.0・CornFactor≧0）＝消した後の世界に負の楔の道は無い＝消す 1 本（u′＝min(unitA, lp) の切りは楔が負でない世界では働かない＝M11 の突然変異は既定で等価になる・残りとして記す）。
+- DormantIdentityTests.cs：:170 の名の行を消す・:441 の注の文を直す。
+- RetiredNameRosterTests.cs：Roster に DeletedTb1823（TradeBiasStrength・TradeCheapSellSubsidy・TryTradeBias）を足す。口の 3 つの名は足さない。Allowed は足さない（SimCore・Runner・App・Display の読み手 0 の予言）。
+- InstrumentsTests.経路名の鍵：試験は触らず route_anchors.tsv の 23 行を消す。
+- GoodIdGuardTests.cs:342：口が残る＝触れない予言。
+足す：TradeBiasRemovedTests.cs に Fact 4 本（G1〜G4）。
+Category!=FullLength の数の増減の予言＝−9＋4＝−5（3942 → 3937）。FullLength 6 本は変わらない。
+
+== 5. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+- 工業化度・技術水準の読み手の許可表（RetiredNameRosterTests.Allowed）：触れない・件数の変化 0。新しい Roster の名の SimCore・Runner・App・Display の行は 0（grep：App と Runner は TradeBiasOf・SetTradeBias だけを読む）。
+- `new MoneyStock(` の件数：持つ行に無い＝変化 0。
+- route_anchors.tsv：鍵の行 1 本（BilateralMarket.cs の paySub の Transfer）を消す＝鍵の数 −1（試験の下限 60 は上回る）。新しいコードは鍵の行に書き足さない。
+- WriterRatchetTests の宣言の表：持つファイルの行は Simulation.cs の SetTreasuryRaw（触れない）と LandShares（触れない）だけ＝変化 0。World.Transfer の呼び出しは 2 本減る（上限の向き＝緑のまま）。
+- FlagLife（flag_life.tsv）：119 行 TradeCheapSellSubsidy を消す。
+
+== 6. 世界が変わると赤になる既知の型（予言・取り直したら報告の先頭で名乗る） ==
+NationalConsciousnessRemovedTests.cs の焼き付け・Dq1612FastPathTests の種・MeritRiseRatioTests・WriterRatchetTests の数。StartWarmupTests.cs は線 wm の持ち物＝触れない（赤なら記録し合流の ⓪ に任せる）。
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）＝後半の担当がフルスイートで見た赤は直すか、直せなければ止めて報告する。
+
+== 7. 狙いの量（観測できる量・記録・門にしない） ==
+紙の台本 scripts/instruments/c245tb/read_tb.py base=<基線の生> arm=<腕の生> sb=<1|11> bcost=<基線の .cost> acost=<腕の .cost>（合流が M と S11 にそのまま掛ける）。
+今の盤面で取った基線（基線どうしを並べた出力＝比は 1・measurements/m1823_20261212/paper_base_M.txt・paper_base_S11.txt）：
+                         M（種 1〜10・D:/PoB_work/keep_1822/base_ins）   S11（種 11〜20・E:/PoB_work/keep_1822/a11）
+  ① 越境の輸入の額（nation_s importsPerClearing の和）   4.46139e8                 4.69555e8
+  ② T1 の成約 u1Deals／dealsX（t1buy_s の和）           1.95956e9／1.42674e9      1.92312e9／1.41016e9
+  ③ .cost 着値の充填／下界の評価（1 試合の平均）        2.72721e8／4.47832e8      2.71756e8／4.49132e8
+  ④ 請求の TradePolicy の項（fiscal_s の和・負の関税の分を含む）  6.07564e7        5.94242e7
+     国庫の Subsidy の区分（treasledger_s の和・他の補助を含む・負の符号）  −1.76222e8   −1.83624e8
+  ⑤ sf_s の dearGoodCount／cheapGoodCount（国×四半期の平均・10 種の和）  557.2／104.4（＝1 種あたり約 55.7／10.4）  551.3／105.9
+S11 で読む表（measurements/m1740_20261209/s11_tables.txt を grep）：nation_s・t1buy_s・fiscal_s・treasledger_s・sf_s は全て在る。
+予言（向き・記録）：① 腕÷基 は 1 を下回る向き（〈高く買う〉の楔が輸入を引き込んでいた）・② 減る向き・③ 充填と下界の評価は減るか同じ（買い手の下界が上がり早く切れる）・④ 請求の TradePolicy の項は負の関税の分だけへ（基線の請求の 1 割強〜過半が消える見込み・TradePolicy が請求全体の約 1%）・国庫の Subsidy は絶対値で減る・⑤ 腕では sf_s の 2 列が無い（〈列なし〉と出る）＝AI が置かない。
+世界の数は〈外れたら採らない〉の門にしない。基線と N1 の組（iv）：5 つの量は全て記録（門の数をこれで決めない）・効きが無くても門（単体の試験）は旗 0 で赤（3 節の確かめ）。基線の生で狙いの量が届く上界＝④ の請求の項は負の関税の分まで下がるのが下限・⑤ は 0 が下限。
+
+== 8. 止める線と空洞化の基準（この回の形をそのまま写す・結果の前） ==
+止める線：破綻（クラッシュ・進行不能）・非有限（NaN）・保存則・発散（1e10 倍）・計算量の上限 248.5 秒・機構の試験の赤（ソースを走査する番人を含む）。
+1 四半期 100 倍・空洞化 1/10 未満・史実の桁の外れは、記録の先頭に書いて採る（段 ④）。空洞化は an_h2.py -v4・規則 A2 の例外（植民地格・緯度の絶対値 55 度以上・開幕の人口 20 千人未満）以外・主要国の州は例外にしない・その線が原因と読めた件だけ〈線が原因〉（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）。この回は〈線が原因〉の件も段 ④＝記録の先頭に書いて採る。
+戦争の数・NG・国力・史実度は記録。名目 GDP が 0 のまま 4 四半期以上続く国（人口 1 万以上・gdp_zero10.py）は記録の段の先頭。
+
+== 9. 計算量の割り当て ==
+.cost の項ごと：清算：着値の充填（23.15 秒）と下界の評価の件数が減る向き（買い手の下界が 0.25 上がる行が 45〜62 財×国で無くなる）＝−0〜−3 秒。TryTradeBias の走査（国×財×州・月）が消える＝−0〜−0.3 秒（.cost に項なし）。上限は +0.5 秒（使う量 0 以下の予言）。
+
+== 10. 合流の腕 Z に渡す宣言 ==
+この線は挙動の線＝腕 Z の判定には乗らない（合流の M と S11 が裁く）。M と S11 の読みで要る宣言（ident.sh の旗の字）：--tests-delta -5。sf_s は列の並びが変わる（--removed-tables・--grown-ok では言えない＝挙動の線なので Z に掛けない）。.cost の件数の行〈清算：着値の充填〉〈清算：着値の下界を評価した売り手〉は変わる（挙動）。
+
+== 11. 名簿 ==
+消す名 TradeBiasStrength・TradeCheapSellSubsidy は抽象値の一掃の名簿の外。持つファイルにある名簿の値（68 _importEma・5 SelfPlay.cs:1171・p03 の固定の倍率〔TariffFloor ほか・A058〕・76 DiscoveryPrice）は持つ行の外＝触れない（理由は報告に 1 行ずつ）。
+
+== 12. 入れない物 ==
+World の口と画面の釦と Runner の口の削除（ui-rebuild の合流の後）・補助金の払いの付け替え（A075 ②）・負の関税の輸出補助・海上保険と運河の通行料（A079）・兵の給与・StartWarmupTests.cs・App・Display・Runner・EventRecord.cs。
