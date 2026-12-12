@@ -1,0 +1,41 @@
+(1807) c240pf 事前登録（腕の前・実装の前に単独でコミット）  基準 origin/main 004f82057・波240・恒等（計器）
+材料：D:/PoB_work/spare_1205/floor_1212/read.md §4 線 A・§3（倒産の数え）・00一覧 次の波 ③（3 の 43）。作者「全て推奨で」で推奨を採った（AI の推奨）。
+
+[1] 恒等の線・予言 0
+- エンジンのビットは変わらない（計器の溜めは ConditionalWeakTable の中だけ・エンジンの式・係数・旗・状態に触れない）。
+- 腕 Z は段 1 で一致する。宣言は --grown-ok pband_s だけ（列が右端に増える）。--added-tables なし・--cost-allow なし。
+- pband_s の旧 11 列は全行バイト一致（行を書く条件も変えない）。
+- .cost は 0 秒（計器は .cost の台帳へ書かない・EconomyStep.cs と .cost の件数に触れない）。
+- 浮動小数の順序が変わる箇所：エンジン側は 0。計器の中の新しい足し算（需要の重みの和）は新しい列だけに効き、旧の列の足す順は変えない＝紙の台本で旧と新の食い違いの数 0（旧の列の式は 1 文字も書き換えない）。
+
+[2] 足す物・消す物・読み手
+- 足す列（pband_s の右端 7 列・この順）：pricedMonths・lnPriceOverRefPlP10Priced・lnPriceOverRefPlP50Priced・lnPriceOverRefPlP90Priced・lnPriceOverRefPlDemW・bankruptFrozenMonths・bankruptMovingMonths。
+- 値の作られた月の判定は MarketFlow.cs:64（`totalDemand < Eps && m.LastProduced < Eps` で continue）と同じ式・同じ Eps＝1e-9 の否定（需要か産出が 1e-9 以上）。計器は Market の LastDemand・LastProduced を読むだけ。
+- 読む値の月の向き（呼ぶ順の確かめ・コードを読んだ）：LastDemand と LastProduced は MonthSettle の中の EconomyStep.Run（Simulation.cs:1921・EconomyStep.cs:801・:1537・:1751）で書かれ、計器の PcMonth は同じ MonthSettle の終わり（Simulation.cs:1976 → Instruments.MonthClose → PcMonth）で呼ばれる。その月の日次の MarketFlow.StepDay（Simulation.cs:1408）が読んだのは前の月の MonthSettle が残した値＝PcMonth の呼びの時点の値は次の月の MarketFlow が読む値で、その月の MarketFlow が読んだ値ではない（1 か月先）。
+  → 計器は前の月の呼びで控えた LastDemand・LastProduced（計器の溜めの中の 2 欄）で判定する。助走の後の最初の呼びだけは控えが無いので今の値で判定する（名乗る・1 州×財あたり 1 か月）。
+- 需要の重み：判定に使った同じ需要（控えの値）。DemW＝Σ(ln×重み)÷Σ重み（値の作られた月だけ・重み和 0 なら nan）。
+- 倒産：同じ州×財×月に、Bankrupt の作り手の数を、その市場が〈値の凍った月〉か〈値の動く月〉かで分けて足す（.cost の 倒産 区分・EconomyStep.cs には触れない＝pa の持ち主）。財ごとに分かれる。
+- 触る物：PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs（PbandHeaderText・PcMonthAcc の欄・PcMonth の溜め・PbandRows）・PriceOfBread.Tests/InstrumentsPricecostTests.cs（足す試験）・scripts/instruments/c240pf/floor_priced.py（新しい読み手）・measurements/m1807_*。
+- 消す物：なし（旧の列は残す）。名簿の値：InstrumentsPricecost.cs に名簿（抽象値の一掃）の値は無い（grep で確かめる）。工業化度・技術水準・条約港は読まない。
+- 読み手の grep（004f82057）：pband_s／PbandHeaderText／PbandRows を読む物＝SimCore は Instruments.cs・InstrumentsPricecost.cs・InstrumentsTg.cs（束の名の宣言）・Runner 0・App 0・Display 0・Tests は InstrumentsPricecostTests.cs（見出しと表の形 T16）と InstrumentHookClosureTests.cs:222（束の名だけ・触れない）と DeletedAc1742Tests.cs（束の名の読みだけ）・scripts は c161pc0/mut.py・c163im/gate_im2.py・c178im/gate_im3.py・c236sq/read_sq.py・c237sq/read_floor.py・m1799/rec_split.py（どれも列を名前か先頭の列で読む＝右端に足しても壊れない）・POB_COEF 0・SaveGame 0（計器の欄はセーブに載らない）。
+- 他の線との重なり：cr は Meritocracy.cs・p02・InstrumentsMerch.cs・MeritRiseRatioTests ほか、pa は EconomyStep.cs:1021〜1024・p04:13・flag_life.tsv・RetiredNameRosterTests（UnequalTreatyRead の直後）。InstrumentsPricecost.cs と InstrumentsPricecostTests.cs は pf だけ＝重なり 0。
+
+[3] 足す試験（InstrumentsPricecostTests.cs・4 本）と突然変異
+- T1 需要も産出も 0 の州×財の月は pricedMonths に数えず、Priced の分位と DemW から外れる（同じ盤面の旧の regionMonths には数えられる）。
+- T2 需要が 1e-9 以上の月（産出 0）と、産出が 1e-9 以上の月（需要 0）は数える。1e-9 未満は数えない。控えの向き（1 か月先）：呼びの 1 回目は今の値・2 回目以降は前の呼びで置いた値で判定される（盤面の LastDemand を呼びごとに替えて確かめる）。
+- T3 倒産の作り手を置いた〈凍った州〉と〈動く州〉で、bankruptFrozenMonths と bankruptMovingMonths が分かれる（作り手 2 の州×1 か月＝2 など手で作った数）。Bankrupt でない作り手と別の財の倒産は数えない。
+- T4 旧の 11 列は、盤面から手で作った期待値（T08 と同じ盤面）と一致する＝新しい列が旧の列を動かさない。
+- 突然変異（使い捨ての木で確かめて measurements/m1807_*/mut_* に出力をコミット）：μ1 凍る判定を外す（常に値の作られた月と数える）→ T1・T2 が赤。μ2 倒産の 2 列を入れ替える → T3 が赤。μ3 控えを使わず今の値で判定 → T2 が赤。μ4 旧の列の式を 1 つ動かす（regionMonths の足しを 1 つ減らす）→ T4 が赤。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表に触れない（計器の欄・.cost の件数・Producer と Market の欄を足さない）＝書き換える件数の予言 0。ValueCountRatchetTests の "Instruments" の外への取り出しの数：計器の中で Market.LastDemand・LastProduced・Producer.Bankrupt を読む行は既存の読み方の同じ形（m.LastDemand・p.Bankrupt）＝件数 0 の変化を予言。違えば実測を書く。
+- 試験の数の差：Category!=FullLength が +4（3915 → 3919）。--tests-delta 4。
+
+[4] 合流の腕 Z（宣言は ident.sh の旗の字のまま）
+  --grown-ok pband_s  --tests-delta 4
+  素の 5 種・計器つき 10 種が m1805 と名乗り行を除いて全行一致（pband_s は右端 7 列を足すだけ・旧の列は一致）。合流が pa と同じ木で 1 回回す。線は ident・腕を回さない。
+- 読み手 scripts/instruments/c240pf/floor_priced.py：国×財で〈値の作られた州×月だけの P50 が ln 0.1 未満〉の件数を 1790・1850・1913・1950 の表で数え、倒産の凍った州と動く州の比も数える。合流の読み手（m1799/rec_split.py・read_floor.py）は変えない。
+
+[5] 予言（推の印・外れても採否に使わない＝記録）
+- 値の作られた州×月だけで数えた〈1/10 未満の国×財〉は 1950 年に旧の数え（read.md の m1802＝2,587 件）より大きく減り 216〜433 件の桁になる〈推〉。
+- 倒産の作り手×月の 8 割以上は凍った州の列に入る〈推〉。
+- 採る条件：合流の腕 Z が〈判定: 恒等〉・線の試験が緑（フルスイート SKIPINS=1・走査の番人の束）。結果を見た後に規則を変えない。波237 の採否は読み直さない。旧の列は残し、旧と新を並べるだけ。
+- 紙の台本（腕の前）：旗も係数も足さない計器の線なので、〈何もしない実装でも通る門〉は腕の門に置かず、働きは T1〜T4 と μ1〜μ4 で示す（旗 0 の相当物は無い＝計器の旧の列が不変であることを T4 で示す）。

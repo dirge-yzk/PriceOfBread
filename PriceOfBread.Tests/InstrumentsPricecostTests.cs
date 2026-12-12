@@ -621,4 +621,67 @@ public class InstrumentsPricecostTests
         Assert.Equal(h.Length, h.Distinct().Count());
         Assert.Equal("year", h[0]); Assert.Equal("uP50", h[19]);
     }
+
+    // (1807) c240pf：値の作られた州×月だけの 7 列（pricedMonths・Priced の分位・DemW・倒産の凍る月と動く月）。盤面は試験の中で置き、期待値は置いた数から手で作る。
+    private static double LnOf(Region r, int g, double price) => Math.Log(price / (Catalog.RefPrices[g] * r.PriceLevel));
+
+    [Fact]
+    public void T28_需要も産出も0の州の月は値の作られた月に数えず分位と重みの平均から外れる()
+    {
+        var r = Reg("a", Flour(10, 1.0, 5, 0.2)); var w = Wd(new Coefficients(), r); int g = Catalog.FlourId;
+        for (int k = 0; k < 3; k++) { r.Markets[g].Price = 1.0 + k; r.Markets[g].LastDemand = 0; r.Markets[g].LastProduced = 0; Instruments.PcMonth(w); }
+        var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(g));
+        Assert.Equal("3", row["regionMonths"]);   // 旧の月の数えには入る
+        Assert.Equal("0", row["pricedMonths"]);
+        foreach (var c in new[] { "lnPriceOverRefPlP10Priced", "lnPriceOverRefPlP50Priced", "lnPriceOverRefPlP90Priced", "lnPriceOverRefPlDemW" }) Assert.True(double.IsNaN(Num(row[c])), c + " は値の作られた月が 0 なら nan");
+        Assert.False(double.IsNaN(Num(row["lnPriceOverRefPlP50"])), "旧の列は凍った月の値も数える");
+    }
+
+    [Fact]
+    public void T29_需要か産出が1e9以上の月は数え判定は前の呼びの値で1e9未満は数えない()
+    {
+        var r = Reg("a", Flour(10, 1.0, 5, 0.2)); var w = Wd(new Coefficients(), r); int g = Catalog.WheatId; var m = r.Markets[g];
+        // 呼びごとに置く（価格・需要・産出）。判定は前の呼びの置いた値（最初の呼びだけ今の値）。
+        double[] pr = [1.0, 1.5, 2.0, 3.0, 4.0], d = [0, 5, 0, 1e-10, 0], q = [0, 0, 2e-9, 1e-10, 0];
+        for (int k = 0; k < 5; k++) { m.Price = pr[k]; m.LastDemand = d[k]; m.LastProduced = q[k]; Instruments.PcMonth(w); }
+        // 数える月＝k2（前の呼びの需要 5）と k3（前の呼びの産出 2e-9）。k0・k1・k4 は前の値が 0・0・(1e-10,1e-10)。
+        var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(g));
+        Assert.Equal("5", row["regionMonths"]); Assert.Equal("2", row["pricedMonths"]);
+        double l2 = LnOf(r, g, 2.0), l3 = LnOf(r, g, 3.0);
+        Near(l2, Num(row["lnPriceOverRefPlP10Priced"]), 1e-6, "P10"); Near(l3, Num(row["lnPriceOverRefPlP50Priced"]), 1e-6, "P50"); Near(l3, Num(row["lnPriceOverRefPlP90Priced"]), 1e-6, "P90");
+        Near(l2, Num(row["lnPriceOverRefPlDemW"]), 1e-6, "重みは k2 の 5 と k3 の 0＝k2 の ln");
+    }
+
+    [Fact]
+    public void T30_倒産の作り手は値の凍った州と動く州で2列に分かれる()
+    {
+        int g = Catalog.FlourId;
+        Producer Dead(int good) { var p = Flour(100, 1.0, 0, 9.0); p.GoodId = good; p.Bankrupt = true; return p; }
+        var rf = Reg("frozen", Dead(g), Dead(g), Flour(10, 1.0, 5, 0.2), Dead(Catalog.CoalId));
+        var rm = Reg("moving", Dead(g));
+        rf.Markets[g].LastDemand = 0; rf.Markets[g].LastProduced = 0;
+        rm.Markets[g].LastDemand = 3;
+        var w = Wd(new Coefficients(), rf, rm);
+        Instruments.PcMonth(w); Instruments.PcMonth(w);
+        var row = Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(g));
+        Assert.Equal("4", row["bankruptFrozenMonths"]);   // 凍った州の 2 つ×2 か月
+        Assert.Equal("2", row["bankruptMovingMonths"]);   // 動く州の 1 つ×2 か月
+        Assert.Equal("2", row["pricedMonths"]);   // 動く州の 2 か月だけ（凍った州は市場の需要・産出が 0＝作り手の Output は判定に入らない）
+    }
+
+    [Fact]
+    public void T31_旧の11列は新しい列を足しても盤面から手で作った値と同じ()
+    {
+        var c = new Coefficients(); var r = Reg("a", Flour(10, 1.0, 5, 0.2)); var w = Wd(c, r); int g = Catalog.FlourId;
+        double[] price = [1.0, 1.2, 1.1, 1.3], shortage = [0, 1, 2, 3];
+        for (int k = 0; k < 4; k++) { r.Markets[g].Price = price[k]; r.Markets[g].LastShortage = shortage[k]; r.Markets[g].LastDemand = 10; Instruments.PcMonth(w); }
+        var rows = Instruments.PbandRows([w], 1790);
+        var cols = rows.First(x => x.Split('\t')[2] == Name(g)).Split('\t');
+        Assert.Equal(18, cols.Length);
+        Assert.StartsWith("year\tnation\tgood\tregionMonths\tbandHitMonths\tsignFlipMonths\tlnPriceOverRefPlP10\tlnPriceOverRefPlP50\tlnPriceOverRefPlP90\tshortageQtyYear\tdemandQtyYear\tpricedMonths", Instruments.PbandHeaderText);
+        Assert.Equal("4", cols[3]); Assert.Equal("2", cols[5]);
+        Near(LnOf(r, g, 1.0), Num(cols[6]), 1e-6, "P10"); Near(LnOf(r, g, 1.2), Num(cols[7]), 1e-6, "P50"); Near(LnOf(r, g, 1.3), Num(cols[8]), 1e-6, "P90");
+        Near(6.0, Num(cols[9]), 1e-9, "shortageQtyYear"); Near(40.0, Num(cols[10]), 1e-9, "demandQtyYear");
+        Assert.Equal("4", cols[11]);   // 需要 10 の 4 か月はみな値の作られた月
+    }
 }
