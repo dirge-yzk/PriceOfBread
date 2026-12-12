@@ -20,7 +20,7 @@ EOF
     echo -e "$name\tBUILD_FAILED" >> "$OUT"
   else
     dotnet test PriceOfBread.Tests/PriceOfBread.Tests.csproj -c Release --artifacts-path "$ART" --no-build --filter "FullyQualifiedName~HydroMachineMidLifeTests|FullyQualifiedName~ElecInfraRemovalHydroTests" > "$ART.test_$name.log" 2>&1
-    for g in HydroMachineMidLifeTests.G1_ HydroMachineMidLifeTests.G2_ HydroMachineMidLifeTests.G3_ ElecInfraRemovalHydroTests.G3_ ElecInfraRemovalHydroTests.G3b_ ElecInfraRemovalHydroTests.G3c_ ElecInfraRemovalHydroTests.G3d_ ElecInfraRemovalHydroTests.G4_; do
+    for g in HydroMachineMidLifeTests.G1_ HydroMachineMidLifeTests.G2_ HydroMachineMidLifeTests.G3_ HydroMachineMidLifeTests.G4_ ElecInfraRemovalHydroTests.G3_ ElecInfraRemovalHydroTests.G3b_ ElecInfraRemovalHydroTests.G3c_ ElecInfraRemovalHydroTests.G3d_ ElecInfraRemovalHydroTests.G4_; do
       if grep -q "失敗 PriceOfBread.Tests.$g" "$ART.test_$name.log"; then r=赤; else r=緑; fi
       echo -e "$name\t$g\t$r" >> "$OUT"
     done
@@ -35,4 +35,6 @@ mut mu1 PriceOfBread.SimCore/Simulation.cs 'producers.Add(new Producer { GoodId 
 mut mu2 PriceOfBread.SimCore/Simulation.cs 'producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "水力発電", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.MachineryId, 0.302)' 'producers.Add(new Producer { GoodId = Catalog.ElectricityId, RecipeName = "水力発電", Productivity = 1.4 * FullChainProductivityScale, Output = 0.5, Scale = 0.05, MarginalCost = Catalog.FactoryVa, LaborPopIndex = 1, OwnerPopIndex = 2, RentShare = new Share(1.0), BuysLabor = true,
             Inputs = [new Input(Catalog.MachineryId, 0.647)'
-mut mu3 PriceOfBread.SimCore/EconomyStep.cs 'if (!FactoryEquipment.Eligible(s)) s.HeadsLastMonth *= hydroEta;' 's.HeadsLastMonth *= hydroEta;'
+mut mu3 PriceOfBread.SimCore/EconomyStep.cs 'if (!(coef.FactorySlots > 0 && coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(s))) s.HeadsLastMonth *= hydroEta;' 's.HeadsLastMonth *= hydroEta;'
+# (1829) 追記 §12：μ4＝条件を前の形（Eligible だけ）に戻す→G4 が赤
+mut mu4 PriceOfBread.SimCore/EconomyStep.cs 'if (!(coef.FactorySlots > 0 && coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(s))) s.HeadsLastMonth *= hydroEta;' 'if (!FactoryEquipment.Eligible(s)) s.HeadsLastMonth *= hydroEta;'
