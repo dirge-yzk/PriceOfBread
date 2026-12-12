@@ -6,7 +6,7 @@ TREE=$1; ART=$2; OUT=$3
 mkdir -p "$OUT"
 HERE=$(cd "$(dirname "$0")" && pwd)
 FILTER="FullyQualifiedName~MeritRiseRatioTests|FullyQualifiedName~FallAnchorCommonerMeanTests|FullyQualifiedName~MobilityTests.蓄財|FullyQualifiedName~ClsflowInstrumentTests.資本家への昇格|FullyQualifiedName~ClearingFillInstrumentTests.T4_"
-for m in m0 m1 m2 m3 m4; do
+for m in ${MUTS:-m0 m1 m2 m3 m4}; do   # MUTS＝回す変異の並び（(1806) 反証の反映で m5〜m7 を足した）
   git -C "$TREE" checkout -q -- PriceOfBread.SimCore/Meritocracy.cs
   if [ "$m" != m0 ]; then python -I -X utf8 "$HERE/mutants_cr.py" "$TREE" "$m" > "$OUT/$m.apply.txt" 2>&1 || { echo "$m apply-failed" >> "$OUT/summary.txt"; continue; }; fi
   dotnet build "$TREE/PriceOfBread.Tests" -c Release --artifacts-path "$ART" -v q -nologo > "$OUT/$m.build.txt" 2>&1 || { echo "$m build-failed" >> "$OUT/summary.txt"; continue; }

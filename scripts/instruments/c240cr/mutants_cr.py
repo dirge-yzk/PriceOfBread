@@ -23,6 +23,15 @@ MUT = {
     ],
     # μ4 x を掛けない
     "m4": [("return rate * size * share;", "return rate * size;", 1)],
+    # (1806) 腕の前の反証 所見 2・1 の反映で足した変異（木 cbf93db07 以降）
+    # μ5 専門職の輪（targets）だけ閾値 8 の if を戻す
+    "m5": [("Move(t, capitalist, " + CALL + ", c);",
+            "if (AssetPerCap(t) > 8.0 * FallAnchor(t, fallAvg, c)) Move(t, capitalist, riseRate * t.Size, c);", 1)],
+    # μ6 職人の道だけ席の値打ちを落とす
+    "m6": [("double riseFlow = " + CALL + ";",
+            "double riseFlow = RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, capitalist.Savings.Value + (pi == 1 ? 0.0 : seatWorth));", 1)],
+    # μ7 席の条件を Eligible に戻す（置きの前も取り分×P を数える）
+    "m7": [("!FactoryEquipment.SeatUnits(p, c, r.SlotsPlaced)", "!FactoryEquipment.Eligible(p)", 1)],
 }
 b = open(P, "rb").read()
 for old, new, n in MUT[mid]:
