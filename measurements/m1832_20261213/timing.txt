@@ -17,3 +17,6 @@ readM end 05:57:28
 keep mv 05:58:12
 keepsum done 06:00:11
 old keep delete start 06:02:45 D:/PoB_work/keep_1825 (floor D 42.4<68・E 66.2≥53 は消さない)
+scan start 06:04:32 head=c67ca839c
+scan green 06:07:25
+push c67ca839c 12-13 06:07
