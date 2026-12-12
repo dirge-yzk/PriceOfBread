@@ -1,0 +1,16 @@
+(1808) c240pa 事前登録（実装の前に単独でコミット）  木 004f82057
+[1] 恒等の線。予言＝本体の結果は変わらない（素の 5 種・計器つき 10 種が m1805 と名乗り行を除いて全行一致）。
+[2] 消す物と残す物
+  消す: Coefficients.p04_trade.cs:13 PrivateAbsorptionBlend（既定 1.0）／EconomyStep.cs:1023 の門 `coef.PrivateAbsorptionBlend > 0 &&`／flag_life.tsv:37 の行。
+  残す: privateAbsorb = 1.0 + (pabs - 1.0) の形（畳むとビットがずれる）・CapitalCreditFloor・TechEducation.AbsorptionOf（吸収の因子そのもの）・185 JointStockInvestBonus（値が 1 でなく挙動が変わる）。
+  読み手の grep（004f82057・docs/history と measurements の写しを除く）: SimCore は EconomyStep.cs:1023 の 1 か所と p04:13 の定義のみ。Tests 0・Runner 0・App 0・Display 0・scripts は flag_life.tsv のみ・POB_COEF でこの名を渡す台本 0・SaveGame の名前の表 0（係数は保存しない）。
+  p04 は 1 行減る。p04 の行番号を鍵に持つ口は無い（[CallerLineNumber] は p04 に無い・scripts の p04 参照は古い線の突然変異の台本で行番号を使わない）。
+  docs: 機能の台帳 S05-H002・ゲーム概要と実装機能 :994 の文と錨を取り直す。docs/history は触れない。
+  他の線との重なり: cr は RetiredNameRosterTests の DeletedSw1803 の直後・pa は UnequalTreatyRead（:47）の直後に 1 行（別の場所）。EconomyStep.cs と p04 は pa だけ。
+[3] 足す試験: RetiredNameRosterTests に DeletedPa（\bPrivateAbsorptionBlend\b）1 行。突然変異＝名を p04 に戻すと名簿の番人が赤。
+  ソースを走査する番人（㉘）: 名簿の番人の束が緑。書き換える件数の予言＝名簿の行 +1、他の件数の番人は 0 件の変更。
+  同じ盤面の旧と新の食い違い: 式は 1.0 + (pabs - 1.0) のまま・門は常に真（既定 1.0 > 0）＝浮動小数の順序の変わる箇所は 0。
+[4] 合流の腕 Z（段 1・1 回・pf と同じ木）宣言: --tests-delta 0（名簿の行は既存の試験の行を足すだけで本数は変わらない見込み）・.cost の件数 0。
+  係数の欄が 1 つ消えるため係数を書き出す表があれば宣言に書く（grep 0 件）。IL は参考。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+この線は恒等＝自前の ident は回さない。最後の木でフルスイート（SKIPINS=1）と pob_filter scan を緑で回す。

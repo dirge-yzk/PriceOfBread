@@ -34,7 +34,6 @@ ArrearsOnePredicate	0	器	-	-	-
 CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-
 ResourceEndowmentScale	1	重み	-	-	-
-PrivateAbsorptionBlend	1	旗	不明	不明	最初のコミット以前（git で辿れない）
 IndCapitalOutputYears	1	重み	-	-	-
 FoodIncludesAnimalProtein	0	重み	-	-	-
 FactoryBuildPriceGateScale	1	器	-	-	-
