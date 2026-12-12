@@ -84,7 +84,10 @@ public static partial class Instruments
 
     /// <summary>(1662) c198rm：merch_s の末尾の 14 列（社会移動のアンカーの旧〔全 POP の平均〕と新〔閉じた上流＝貴族・聖職者を除く平均〕）。</summary>
     internal const string RmAnchorHeader = "\tclosedK\tclosedSavPerCap\topenK\topenAvgPerCap\tcapitalistK\tcapitalistSavPerCap\tcapAnchorOld\tcapAnchorNew"
-        + "\tcapBelowFallOld\tcapBelowFallNew\tcapFallStepK\tcapFallContK\triseEligibleOld\triseEligibleNew";
+        + "\tcapBelowFallOld\tcapBelowFallNew\tcapFallStepK\tcapFallContK\triseOldRuleK\triseNewRuleK";
+
+    /// <summary>(1806) c240cr 旧の昇格の閾値の倍率（消した係数の値をここに写した・エンジンは読まない）。</summary>
+    private const double OldRiseMultiple = 8.0;
 
     /// <summary>
     /// (1662) c198rm：同じ盤面（社会移動の直前）で旧と新の物差しを両方数える（旗を読まない・Meritocracy の関数を呼ばない・読むのは州の POP だけ）。
@@ -92,7 +95,9 @@ public static partial class Instruments
     /// (1800) c238fc：capFallStepK・capFallContK＝同じ盤面の資本家に、旧の転落の規則（深さの床 (1−f)＋f×深さ・1 人あたりの持ち金が 0.1×物差し未満なら率 0.15）と
     /// 新の規則（UpperFallRatePerQuarter×深さ）を当てた落ちる人数（千人・物差しは新〔平民の平均〕・線は UpperFallThreshold×物差し・借金の道は休眠なので数えない）。
     /// 旧の 2 つの数は消した係数の値をここに写した（エンジンは読まない）。
-    /// riseEligible＝昇格の候補の席（技師・教師・官僚・医者・研究者・商人・職人）のうち 貯蓄/人 ＞ CapitalRiseThreshold×アンカー の POP の数。
+    /// (1806) c240cr：riseOldRuleK・riseNewRuleK＝昇格の候補の席（技師・教師・官僚・医者・研究者・商人・職人）に、同じ盤面で旧の規則（貯蓄/人 ＞ 8×アンカー〔新の平均〕なら
+    /// 率×人数）と新の規則（率×人数×a·N÷(W＋a·N)・a＝貯蓄/人・N＝資本家の人数＋その席の人数・W＝資本家の貯蓄＋資本家の民間の席×P）を当てた昇る人数の和（千人）。
+    /// 席は計器が自分で数える（席の道の作り手の条件を手で写す）。順の移りは数えない（全ての席を移す前の盤面で当てる）。
     /// </summary>
     internal static string RmAnchorTail(Region r, Coefficients c)
     {
@@ -113,9 +118,21 @@ public static partial class Instruments
         bool hasCap = cap is not null && capK > MerchEps;
         double capPc = hasCap ? cap!.Savings.Value / capK : double.NaN;
         double aOld = hasCap ? Anchor(avg, cap!) : double.NaN, aNew = hasCap ? Anchor(open, cap!) : double.NaN;
-        int riseOld = 0, riseNew = 0;
+        double riseOld = 0, riseNew = 0;
         if (cap is not null && avg > MerchEps)
         {
+            double capSeats = 0;
+            bool seatRoad = r.SlotsPlaced && c.FactorySlots > 0 && c.RecipeEquipment > 0;   // 置きの前の州の Scale は取り分＝席に数えない
+            if (seatRoad) foreach (var p in r.Producers)
+            {
+                if (p.OwnerPopIndex != r.InvestorPopIndex || !p.BuysLabor || p.IsRgo || p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length
+                    || Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;
+                double priv = p.Scale - System.Math.Min(p.BuiltScale, p.Scale);
+                if (priv > 0) capSeats += priv;
+            }
+            double capWorth = cap.Savings.Value
+                + (capSeats > 0 ? capSeats * (FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac)) * EconomyStep.BundleCost(r, c) : 0.0);
+            double rate = c.CapitalRiseRatePerQuarter.Value;
             System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
             foreach (int i in seats)
             {
@@ -123,15 +140,18 @@ public static partial class Instruments
                 var t = r.Pops[i];
                 if (!(t.Size > MerchEps)) continue;
                 double pc = t.Savings.Value / t.Size;
-                if (pc > c.CapitalRiseThreshold * Anchor(avg, t)) riseOld++;
-                if (pc > c.CapitalRiseThreshold * Anchor(open, t)) riseNew++;
+                if (pc > OldRiseMultiple * Anchor(open, t)) riseOld += rate * t.Size;
+                if (pc > 0)
+                {
+                    double aN = pc * (capK + t.Size);
+                    riseNew += rate * t.Size * (capWorth > 0 ? aN / (capWorth + aN) : 1.0);
+                }
             }
         }
         string B(bool v) => v ? "1" : "0";
-        string I(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return string.Join("\t", F(cK), F(cK > MerchEps ? cSav / cK : double.NaN), F(oK), F(oK > MerchEps ? oSav / oK : double.NaN), F(capK), F(capPc), F(aOld), F(aNew),
             B(hasCap && capPc < c.UpperFallThreshold * aOld), B(hasCap && capPc < c.UpperFallThreshold * aNew),
-            F(FallStepK(hasCap, capK, capPc, aNew, f, c)), F(FallContK(hasCap, capK, capPc, aNew, c)), I(riseOld), I(riseNew));
+            F(FallStepK(hasCap, capK, capPc, aNew, f, c)), F(FallContK(hasCap, capK, capPc, aNew, c)), F(riseOld), F(riseNew));
     }
 
     private const double OldInsolventShare = 0.10, OldBankruptRatePerQuarter = 0.15;   // (1800) 消した旧の規則の値（計器の旧の側だけが読む）

@@ -353,7 +353,7 @@ public class ClsflowInstrumentTests
     [Fact]
     public void 資本家への昇格の出どころの列は出し手の階級の減りと合う()
     {
-        var w = OneRouteBoard(0.0, (c, d) => { c.CapitalRiseRatePerQuarter = d.CapitalRiseRatePerQuarter; c.CapitalRiseThreshold = 0; });
+        var w = OneRouteBoard(0.0, (c, d) => { c.CapitalRiseRatePerQuarter = d.CapitalRiseRatePerQuarter; });   // (1806) c240cr 旧＝閾値 0 で持ち金が正の全ての席を昇らせた・新＝閾値が無く持ち金が正なら昇る（同じ母集合）
         int merchant = -1, artisan = -1;
         foreach (var r in w.Regions)
         {

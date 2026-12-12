@@ -33,12 +33,12 @@ public class MobilityTests
         double totalSav = 0, total = 0;
         foreach (var p in r.Pops) { totalSav += System.Math.Max(0, p.Savings.Value); total += p.Size; }
         double avgPerCap = totalSav / total;
-        // 好況で中層が資金を貯めた状態を再現：中層の1人あたり貯蓄を平均の20倍へ（閾値8倍 CapitalRiseThreshold を確実に超える）。
+        // 好況で中層が資金を貯めた状態を再現：中層の1人あたり貯蓄を平均の20倍へ（(1806) c240cr 昇格は持ち金の比で連続＝持ち金が正なら昇る・20 倍は比を大きくするだけ）。
         // 財源は最富裕の資本家から移す（pop間移転＝貨幣保存＝保存則を破らない）。
         double want = 20.0 * avgPerCap * mid.Size;
         double take = System.Math.Min(System.Math.Max(0, want - System.Math.Max(0, mid.Savings.Value)), System.Math.Max(0, cap.Savings.Value));
         cap.SetSavings(cap.Savings.Value - (take)); mid.SetSavings(mid.Savings.Value + (take));
-        Assert.True(mid.Savings.Value / mid.Size > sim.World.Coef.CapitalRiseThreshold * avgPerCap, "セットアップ不足：中層が昇格閾値に達していない");
+        Assert.True(mid.Savings.Value / mid.Size > 0 && take > 0, "セットアップ不足：中層の持ち金が正でない");   // (1806) c240cr 旧＝閾値 8×平均を超えたか（閾値は消した）
         // ★盤面の直し（2026-10-01 (143)）：旧＝資本家の規模が8回の後に増えたか（cap1 > cap0）で見た。だが財源を資本家から移すので資本家の1人あたりの資産が転落の線
         //   （上流の転落 UpperFallThreshold 0.8×平均）を割り、④の転落が同じ8回の中で起きる（1人あたり 4,217→417）＝昇格（③）と盤面が起こした転落の差を見ていた（(144) 反証の読み＝差の大半は昇格が運ぶ貯蓄で転落を避けた分）
         //   ＝(143) で最初の20四半期の軌道が少し動いた（資本家 459→475・1人あたり 4,386→4,217）だけで転落が1回から2回へ増えて赤になった。
@@ -48,8 +48,8 @@ public class MobilityTests
         var rc = ctl.World.Region;
         var midC = rc.Pops[rc.MeritToIndex]; var capC = rc.Pops[rc.InvestorPopIndex];
         capC.SetSavings(capC.Savings.Value - (take)); midC.SetSavings(midC.Savings.Value + (take));   // 同じ種・同じ20四半期＝同じ盤面へ同じ移転（盤面の書き込みは Board.SetSavings＝(139) の init・(144) 合流）
-        ctl.World.Coef.CapitalRiseThreshold = double.PositiveInfinity;   // ③（中流→資本家）を止める（閾値は rank1 の商人・職人→資本家と共有＝下で両方の腕の rank1 を止める）
-        foreach (var wd in new[] { sim.World, ctl.World }) foreach (int mi in new[] { wd.Region.MerchantPopIndex, wd.Region.ArtisanPopIndex }) if (mi >= 0) wd.Region.Pops[mi].SetSavings(0);   // ★c132kx：旗 MerchantArtisanCapitalRise（rank1 を止める）を焼いた＝商人・職人の蓄財を両方の腕で 0 にして rank1 の昇格の条件を満たさせない＝差が③だけになる
+        ctl.World.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // ③（中流→資本家）を止める（(1806) c240cr 閾値を消したので率 0 で止める・率は rank1 の商人・職人→資本家と共有＝下で両方の腕の rank1 を止める）
+        foreach (var wd in new[] { sim.World, ctl.World }) foreach (int mi in new[] { wd.Region.MerchantPopIndex, wd.Region.ArtisanPopIndex, wd.Region.TeacherPopIndex, wd.Region.BureaucratPopIndex, wd.Region.DoctorPopIndex, wd.Region.ResearcherPopIndex }) if (mi >= 0 && mi != wd.Region.MeritToIndex) wd.Region.Pops[mi].SetSavings(0);   // (1806) c240cr 持ち金が正なら他の専門職も昇る＝MeritTo 以外の専門職の蓄財も両方の腕で 0（腕の前の反証 所見 2）   // ★c132kx：旗 MerchantArtisanCapitalRise（rank1 を止める）を焼いた＝商人・職人の蓄財を両方の腕で 0 にして rank1 の昇格の条件を満たさせない＝差が③だけになる
         double cap0 = cap.Size;
         Assert.Equal(cap0, capC.Size);   // 前提：双子は同じ盤面（同じ種・同じ20四半期＝移転の前の資本家の規模が一致）
         for (int i = 0; i < 8; i++) { Meritocracy.Step(sim.World, sim.World.Coef); Meritocracy.Step(ctl.World, ctl.World.Coef); }   // 昇格機構のみを回す（人口動態を挟まない＝衛生等の人口ノイズと隔離）
@@ -76,7 +76,7 @@ public class MobilityTests
         }
         var (sim, take) = Build(); var (ctl, take2) = Build();
         Assert.True(take > 0 && take == take2, "セットアップ不足：商人へ移せていない");
-        ctl.World.Coef.CapitalRiseThreshold = double.PositiveInfinity;   // 昇格（専門職・商人・職人→資本家）を止める双子
+        ctl.World.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // 昇格（専門職・商人・職人→資本家）を止める双子（(1806) c240cr 閾値を消したので率 0）
         var r = sim.World.Region; var rc = ctl.World.Region;
         double cap0 = r.Pops[r.InvestorPopIndex].Size;
         for (int i = 0; i < 8; i++) { Meritocracy.Step(sim.World, sim.World.Coef); Meritocracy.Step(ctl.World, ctl.World.Coef); }

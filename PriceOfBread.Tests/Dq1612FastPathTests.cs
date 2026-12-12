@@ -90,7 +90,7 @@ public class Dq1612FastPathTests
     [Fact]
     public void 開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない()
     {
-        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: 1798);   // (1766) c227mw 種の選び直し 1796→1798（㊴ 軌道に依る前提＝仏×米の開戦と日の参戦の盤面が届かない・種 1790〜1815 を新旧の木で回し両方で緑の 1796 の次の種・事前登録 m1766 追記 2）。旧の注：(1750) c223se 種の選び直し 1792→1796（㊴ 軌道に依る前提＝蒸気と電化の倍を消した木では 1792〜1795 が開戦に届かない・事前登録 m1750 追記 4 (e)）。旧の注：(1734) c218so 種の選び直し（㊴ 軌道に依る前提＝1790 は旗 StapleTwoTierSpread 1 の木で開戦に届かない・1792 は旗 0 と 1 の両方で前提が立ち機構の Assert も緑＝事前登録 m1734 の追記 3・measurements/m1734_20261209/seedprobe_dq1612.txt）。旧の注：(1663) 種の選び直し（軌道に依る前提＝1789 は信用の倍率を消した木で前提が崩れる・1790 は新旧の両方の木で前提が立つ＝事前登録 m1663 の追記 3）
+        var sim = new MultiNationSim([NationConfig.France(), NationConfig.Britain(), NationConfig.Japan(), NationConfig.America()], seed: 1803);   // (1806) c240cr 種の選び直し 1798→1803（㊴ 軌道に依る前提＝昇格を持ち金の比で連続にした木では 1798 が仏×米の開戦に届かない・種 1790〜1815 を新旧の木〔cbf93db07 以降と 004f82057〕で回し両方で緑の 1798 の次の種・事前登録 m1806 [16]・measurements/m1806_20261212_seedprobe_dq1612.txt）。旧の注：(1766) c227mw 種の選び直し 1796→1798（㊴ 軌道に依る前提＝仏×米の開戦と日の参戦の盤面が届かない・種 1790〜1815 を新旧の木で回し両方で緑の 1796 の次の種・事前登録 m1766 追記 2）。旧の注：(1750) c223se 種の選び直し 1792→1796（㊴ 軌道に依る前提＝蒸気と電化の倍を消した木では 1792〜1795 が開戦に届かない・事前登録 m1750 追記 4 (e)）。旧の注：(1734) c218so 種の選び直し（㊴ 軌道に依る前提＝1790 は旗 StapleTwoTierSpread 1 の木で開戦に届かない・1792 は旗 0 と 1 の両方で前提が立ち機構の Assert も緑＝事前登録 m1734 の追記 3・measurements/m1734_20261209/seedprobe_dq1612.txt）。旧の注：(1663) 種の選び直し（軌道に依る前提＝1789 は信用の倍率を消した木で前提が崩れる・1790 は新旧の両方の木で前提が立つ＝事前登録 m1663 の追記 3）
         sim.Run(8);
         var d = sim.Diplomacy; var c = sim.Coef;
         var (fr, gb, jp, am) = (d.Powers[0], d.Powers[1], d.Powers[2], d.Powers[3]);

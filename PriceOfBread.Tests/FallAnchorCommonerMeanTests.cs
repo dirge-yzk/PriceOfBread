@@ -63,6 +63,18 @@ public class FallAnchorCommonerMeanTests
         c.UpperFallRatePerQuarter = new RatePerQuarter(0); c.MiddleFallRatePerQuarter = new RatePerQuarter(0);
     }
 
+    /// <summary>(1806) c240cr 昇格（資本家へ）の他の道を止める（商人の減り＝昇格だけにする）。</summary>
+    private static void OnlyRise(Coefficients c)
+    {
+        NoFall(c);
+        c.SoldierMigrationRatePerMonth = new RatePerMonth(0); c.JobSearchRatePerQuarter = new RatePerQuarter(0);
+        c.PromotionSpeedPerQuarter = new RatePerQuarter(0); c.PettyEntryRatePerQuarter = new RatePerQuarter(0); c.ArtisanDeclineRatePerQuarter = new RatePerQuarter(0);
+        c.ClergyJoinRatePerQuarter = new RatePerQuarter(0); c.ClergyExitRatePerQuarter = new RatePerQuarter(0);
+    }
+
+    /// <summary>(1806) c240cr 消した旧の昇格の閾値の倍率（盤面の前提の物差しにだけ使う）。</summary>
+    private const double OldRiseLine = 8.0;
+
     [Fact]
     public void T1_貴族が溜め込む州で資本家は全体の平均の線で転落しない()
     {
@@ -84,27 +96,27 @@ public class FallAnchorCommonerMeanTests
     }
 
     [Fact]
-    public void T2_貴族が溜め込む州で商人は平民の平均の8倍で資本家に上がる()
+    public void T2_貴族が溜め込む州で商人の昇格はアンカーの旗に依らない()   // (1806) c240cr 旧＝旗 1 だけ平民の平均の 8 倍の線で上がる・新＝昇格はアンカーを読まない（持ち金の比）
     {
         const double merchantPc = 300;
         double[] drop = new double[2];
         double rate = 0;
         for (int k = 0; k < 2; k++)
         {
-            var sim = Board(k == 0 ? 1 : 0, NoFall, merchantPc);
+            var sim = Board(k == 0 ? 1 : 0, OnlyRise, merchantPc);
             var c = sim.World.Coef; var r = sim.World.Region;
             var mt = r.Pops[r.MerchantPopIndex];
             double f = c.FallAnchorReform;
-            Assert.True(merchantPc > c.CapitalRiseThreshold * (1 - f) * OpenMean(r), "前提：商人が平民の平均の昇格の線に届かない");
-            Assert.True(merchantPc < c.CapitalRiseThreshold * (1 - f) * AllMean(r), "前提：商人が全体の平均の昇格の線に届いている");
+            Assert.True(merchantPc > OldRiseLine * (1 - f) * OpenMean(r), "前提：商人が平民の平均の旧の昇格の線に届かない");   // 盤面は旧の規則なら旗で分かれる所
+            Assert.True(merchantPc < OldRiseLine * (1 - f) * AllMean(r), "前提：商人が全体の平均の旧の昇格の線に届いている");
             rate = c.CapitalRiseRatePerQuarter.Value;
             double size0 = mt.Size;
             Meritocracy.Step(sim.World, c);
             drop[k] = (size0 - r.Pops[r.MerchantPopIndex].Size) / size0;
         }
         Assert.True(rate > 0, "昇格の率が 0");
-        Assert.True(drop[1] <= 0.1 * rate, $"対照：旗 0 で商人が資本家へ上がった（減り {drop[1]:E3}）＝盤面が旧の規則で閉じていない");
-        Assert.True(drop[0] >= 0.5 * rate, $"旗 1 で商人が資本家へ上がらない（減り {drop[0]:E3}・率 {rate}）＝昇格のアンカーが平民の平均から出ていない");
+        Assert.True(drop[0] > 0 && drop[0] <= rate * (1 + 1e-9), $"旗 1 で商人の減りが (0, 率] の外（減り {drop[0]:E3}・率 {rate}）");
+        Assert.True(System.Math.Abs(drop[0] - drop[1]) <= 1e-9 * drop[0], $"昇格がアンカーの旗で変わった（旗 1 {drop[0]:R}・旗 0 {drop[1]:R}）＝昇格が閾値かアンカーを読んでいる");
     }
 
     // (1662) 腕の前の反証役の中（片側の門）への答え：上の側から見る盤面。
@@ -137,7 +149,7 @@ public class FallAnchorCommonerMeanTests
         {
             double om = OpenMean(r);
             cap.SetSavings(BelowLine * c.UpperFallThreshold * k * om * cap.Size);
-            mt.SetSavings(BelowLine * c.CapitalRiseThreshold * k * om * mt.Size);
+            mt.SetSavings(BelowLine * OldRiseLine * k * om * mt.Size);
         }
         double omF = OpenMean(r), tot = open + ClosedToOpen * open;
         foreach (var p in r.Pops) if (p.Closed) p.SetSavings(HoardMultiple * omF * tot * (p.Size / (ClosedToOpen * open)));
@@ -169,20 +181,20 @@ public class FallAnchorCommonerMeanTests
     }
 
     [Fact]
-    public void T5_旗1で平民の平均から出した昇格の線の下の商人は上がらない()
+    public void T5_旗1で旧の昇格の線の下の商人も持ち金の比で上がる()   // (1806) c240cr 旧＝線の下の商人は上がらない・新＝閾値が無く持ち金が正なら率×比で上がる
     {
-        var sim = BoardBelowLine(NoFall);
+        var sim = BoardBelowLine(OnlyRise);
         var c = sim.World.Coef; var r = sim.World.Region;
         var mt = r.Pops[r.MerchantPopIndex];
         double k = 1 - c.FallAnchorReform, pc = mt.Savings.Value / mt.Size, om = OpenMean(r), share = OpenShare(r);
-        Assert.True(pc < 0.5 * c.CapitalRiseThreshold * k * om, "前提：商人が平民の平均の昇格の線の半分の下に居ない");
-        Assert.True(pc > 1.2 * c.CapitalRiseThreshold * k * om * share, "前提：商人が〈分母を全体の頭数にした線〉の上に居ない");
+        Assert.True(pc < 0.5 * OldRiseLine * k * om, "前提：商人が平民の平均の旧の昇格の線の半分の下に居ない");
+        Assert.True(pc > 1.2 * OldRiseLine * k * om * share, "前提：商人が〈分母を全体の頭数にした旧の線〉の上に居ない");
         double rate = c.CapitalRiseRatePerQuarter.Value;
         Assert.True(rate > 0, "昇格の率が 0");
         double size0 = mt.Size;
         Meritocracy.Step(sim.World, c);
         double drop = (size0 - r.Pops[r.MerchantPopIndex].Size) / size0;
-        Assert.True(drop <= 0.1 * rate, $"旗 1 で線の下の商人が資本家へ上がった（減り {drop:E3}・率 {rate}）＝アンカーが平民の平均より小さい（0 か分母の取り違え）");
+        Assert.True(drop > 0 && drop <= rate * (1 + 1e-9), $"旗 1 で旧の線の下の商人の減りが (0, 率] の外（減り {drop:E3}・率 {rate}）＝閾値が残っている");
     }
 
     [Fact]
