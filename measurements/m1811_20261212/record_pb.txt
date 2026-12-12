@@ -1,0 +1,12 @@
+(1811) c241pb 記録（恒等・計器）  枝 c241pb・基点 890dcce5f
+実装のコミット 3da328926（本体＋試験 4 本）・読み手 2f12ca35f。最後の木の sha は 2f12ca35f と同じ SimCore（git diff --stat 2f12ca35f -- PriceOfBread.SimCore が 0 行）。
+作ったフォルダ：D:/PoB_work/wt_c241pb・D:/PoB_work/c241pb_work・D:/PoB_work/c241pb_art。消した物なし（回の終わりに c241pb_art と c241pb_work の中の fk を消す）。
+足した列（pband_s の右端 2 列）：bankruptDeadFrozenMonths・bankruptDeadMovingMonths（見出し 18→20 列）。旧の 18 列の式は未変更。
+足した試験：InstrumentsPricecostTests.cs T32・T33・T34・T35（末尾）。直した試験：T31 の列数 18→20（★(743) の見出しの追従）。
+突然変異（mut_mu1〜mu4.txt）：μ1 能力 0 の条件を外す→T32・T34 赤／μ2 人数 0 の除外を外す→T33 赤／μ3 2 列を入れ替える→T32・T33・T34・T35 赤／μ4 旧の列へ足し込み→T34・T35 赤。元の木は全て緑（38 本）。
+フルスイート（SKIPINS=1・SKIPSCAN=0・split_suite 5 本同時・suite_pb.txt）：Category!=FullLength 3670＋Ui 261＝3931（基準 3927＋4）・失敗 0・スキップ 2（既存）・list−和 欠け 0・FullLength 6 本緑・savetest OK・leakhunt 完走・走査の番人の束 282 緑。
+テストの数の差：+4（--tests-delta 4・sp の分は合流が足す）。
+名簿 grep：抽象値の一掃_名簿.tsv に InstrumentsPricecost は 0 件。
+食い違いの名乗り：PcMonth は月末（Simulation.cs:1976）・.cost は EconomyStep の周の後（:1921）＝間の段で Capacity・Output・人数が動きうる。眠りの印は計器から読めない（.cost は除き、この列は含む）。件数の桁は M の生が無いので未測定（合流が bk_dead.py --cost で読む）。
+腕・ident は回していない（合流の腕 Z）。覗き 0 回・前面の待ち 11 回（waitmark）・hook に止められた回 1（事前登録の本文の字・Write で書き直した）。
+合流の宣言：--grown-ok pband_s  --tests-delta 4（＋sp の分）。
