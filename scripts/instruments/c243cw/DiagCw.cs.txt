@@ -1,0 +1,35 @@
+using System.Linq;
+using PriceOfBread.SimCore;
+using Xunit;
+using static PriceOfBread.Tests.StartWarmupShared;
+namespace PriceOfBread.Tests;
+public class DiagCw
+{
+    [Theory]
+    [InlineData(1789UL)]
+    [InlineData(1UL)]
+    [InlineData(7UL)]
+    public void Diag(ulong seed)
+    {
+        var c = new Coefficients();
+        var sim = Build(seed);
+        sim.StartWarmup(null, 20);
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"seed={seed} ");
+        foreach (int gid in (int[])[c.SteelGoodId, c.MachineGoodId, c.CementGoodId, c.LumberGoodId])
+        {
+            int alive = 0; var rs = new System.Collections.Generic.List<double>();
+            foreach (var n in sim.Nations)
+            {
+                var r = n.World.Region;
+                if (gid >= r.Markets.Length) continue;
+                double rp = 0; foreach (var g in r.Goods) if (g.Id == gid) { rp = g.RefPrice; break; }
+                if (rp > 1e-9) rs.Add(r.Markets[gid].Price / rp);
+                if (rp > 1e-9 && r.Markets[gid].Price / rp > 0.3) alive++;
+            }
+            rs.Sort();
+            sb.Append($"| {Catalog.Goods[gid].Name} alive={alive}/{sim.Nations.Count} q10={rs[rs.Count/10]:F3} q50={rs[rs.Count/2]:F3} q90={rs[rs.Count*9/10]:F3} ");
+        }
+        Assert.Fail("DIAG " + sb.ToString());
+    }
+}
