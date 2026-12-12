@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/BilateralMarket.cs b/PriceOfBread.SimCore/BilateralMarket.cs
+index 428b63281..d9f2a8ef2 100644
+--- a/PriceOfBread.SimCore/BilateralMarket.cs
++++ b/PriceOfBread.SimCore/BilateralMarket.cs
+@@ -1083,7 +1083,7 @@ public sealed partial class InternationalMarket
+                         costA = sA * (1 + dutyA + frA + portT + portS + premA) / exRate[ni];
+                         if (ts is not null) ts.Repick(m, tr[t].access, gd.RefPrice, tr[t].r.PriceLevel, exRate[ni], unitA, c.PriceElasticity);
+                         {   // (1144) A-1：u′＝min(unitA, lp)・Q＝min(P, P̂(u′))・需要の倍率 (rpT÷u′)^ε
+-                            double uP = Math.Min(unitA, lp);
++                            double uP = unitA;
+                             if (xPriceOn && uP > 1e-9)
+                             {
+                                 a1Root = DetMath.Pow(rpT / uP, c.PriceElasticity);
