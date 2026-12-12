@@ -1,0 +1,40 @@
+diff --git a/PriceOfBread.SimCore/BilateralMarket.cs b/PriceOfBread.SimCore/BilateralMarket.cs
+index 428b63281..59f538f42 100644
+--- a/PriceOfBread.SimCore/BilateralMarket.cs
++++ b/PriceOfBread.SimCore/BilateralMarket.cs
+@@ -869,7 +869,7 @@ public sealed partial class InternationalMarket
+                 double protect = Math.Max(0, tar[ni]);
+                 double cornPen = gd.Tier == GoodTier.Staple || gd.GrainChain ? corn[ni] * c.CornLawImportPenalty : 0;
+                 double duty = protect + cornPen;
+-                double wedge = duty;   // (1823) c245tb 売買方針〈高く買う〉の楔（−0.25）を消した（台帳 A076）＝越境の楔は関税と穀物法だけ・同じ国の売り手の楔は 0
++                double muB = nations[ni].World.TradeBiasOf(g) > 0 ? 0.25 : 0.0; double wedge = duty - muB;   // (1823) c245tb 売買方針〈高く買う〉の楔（−0.25）を消した（台帳 A076）＝越境の楔は関税と穀物法だけ・同じ国の売り手の楔は 0
+ 
+                 if (tbOn) { double tbBm = 1 + c.TransportMargin, tbLb = tbBm + Math.Min(wedge, 0.0); Instruments.TbRow(this, nations[ni].World, tr[t].r, g, m, c, lp, RefGold(gd, tr[t].r, exRate[ni]), headS < sellers.Count ? sellers[headS].Price : double.NaN, Math.Min(1.0, tbLb), exRate[ni]); }   // T0b：行の門の 6 区分（読むだけ）
+                 bool rowSkip; double a1Ph0 = double.NaN;
+@@ -905,7 +905,7 @@ public sealed partial class InternationalMarket
+                 double unmetQ = 0, skipQ = 0;   // skipQ＝この行で容量で飛ばした売り手へ足した量の和
+                 bool insOnC = Instruments.On, capSkipOn = !thin, capSkipIns = insOnC && !thin;   // 潜在量を書くのは四半期の最初の清算だけ（thin＝!firstClearingOfQuarter）
+                 double baseMul = 1 + c.TransportMargin;
+-                double lbMul = baseMul + Math.Min(wedge, 0.0);
++                double lbMul = baseMul + Math.Min(wedge, -muB);
+                 int candN = 0, resS = headS, resPrev = -1, pendN = 0;
+                 bool lazyOn = lbOn && !lbAuditOn && ts is null && !LazyFillOff;   // 下界が最良を超える売り手の充填を、選び直しで要るまで後回しにする
+                 int bestA = -1, bestPos = -1; double bestDelA = double.MaxValue, secondDelA = double.MaxValue, bestKmA = 0;
+@@ -943,7 +943,7 @@ public sealed partial class InternationalMarket
+                                 ref readonly var pse = ref sellSpan[ps];
+                                 int psn = pse.Node; double pselP = pse.Price;
+                                 int pNat = trL[psn].nation;
+-                                double pw2 = pNat == ni ? 0.0 : wedge;
++                                double pw2 = pNat == ni ? -muB : wedge;
+                                 nFill++;
+                                 int pix = rowBase + psn;
+                                 double pkm = kmTabL[pix];
+@@ -1005,7 +1005,7 @@ public sealed partial class InternationalMarket
+                             if (lbv >= lp) { if (MultiNationSim.TimeOn) CntCutLp++; break; }
+                             if (restrict && member[s2] != rowStamp) { if (MultiNationSim.TimeOn) CntScopeWalk++; prevS = s2; s2 = nextS![s2]; continue; }
+                             int sNat = trL[sn].nation;
+-                            double wS2 = sNat == ni ? 0.0 : wedge;
++                            double wS2 = sNat == ni ? -muB : wedge;
+                             if (selP * (baseMul + wS2) >= lp) { if (MultiNationSim.TimeOn) CntWedgeSkips++; prevS = s2; s2 = nextS![s2]; continue; }
+                             double lbAud = double.NaN;
+                             if (lbOn && selP >= 0)

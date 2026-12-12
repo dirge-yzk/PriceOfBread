@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/SelfPlay.cs b/PriceOfBread.SimCore/SelfPlay.cs
+index 5f1c550fa..cec989c67 100644
+--- a/PriceOfBread.SimCore/SelfPlay.cs
++++ b/PriceOfBread.SimCore/SelfPlay.cs
+@@ -649,6 +649,7 @@ public sealed class UtilityAgent : INationAgent
+             w.RequestCurrencyReform(w.ExchangeRate);
+         ReactProtectiveTariff(w);
+         SetNavalUpkeepShare(w);
++        for (int g = 0; g < Catalog.Goods.Length; g++) { double st = 0, tg = 0; foreach (var r in w.Regions) { if (g >= r.Markets.Length) continue; st += r.Markets[g].Stock; tg += r.Markets[g].TargetStock; } if (tg > 1e-9 && st / tg < 0.5) w.SetTradeBias(g, 1); }
+         TryBuildFacility(w);
+     }
+ 

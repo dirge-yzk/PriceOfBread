@@ -87,3 +87,7 @@ S11 で読む表（measurements/m1740_20261209/s11_tables.txt を grep）：nati
 
 == 12. 入れない物 ==
 World の口と画面の釦と Runner の口の削除（ui-rebuild の合流の後）・補助金の払いの付け替え（A075 ②）・負の関税の輸出補助・海上保険と運河の通行料（A079）・兵の給与・StartWarmupTests.cs・App・Display・Runner・EventRecord.cs。
+
+== 追記（腕の前・2026-12-12・実装の後に数え直した） ==
+4 節の試験の数を直す：SmallFixes471Tests の〈安く売る〉の Fact は 6 本でなく 7 本（:134・:141・:160・:167・:196・:220・:237）＝消すのは旗の 1 本＋安く売るの 7 本＋切り替えの数えの 1 本＝9 本。TradeT1 の M6 と合わせて消す 10 本・足す 4 本＝Category!=FullLength の増減は −6（3942 → 3936）。10 節の宣言は --tests-delta -6。理由：数え違い（git diff の [Fact] の行の数で確かめた）。門と形は変えない。
+持ち主の外で直したファイル（引数を外しただけ・Assert は変えない）：TradeInstrumentTests.cs（:212・:251）・TradeSkipC4Tests.cs（:117）・TradeSkipC4dTests.cs（:43・:89・:95）・TsregInstrumentTests.cs（:42・:44・:47・:69）の Scan の呼び出しから、消した引数 sellCheap に渡していた null を外した（10 か所・コンパイルのため）。
