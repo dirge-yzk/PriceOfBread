@@ -1,0 +1,13 @@
+plan_start 2026-12-12 07:50
+lines 07:50-08:56 (cn 07:56-08:25, sw 07:50-08:56)
+merge_start 2026-12-12 09:01
+predict f5744bfd2 and merge (tree B 8010640f1) 09:05
+suite0 start 09:06 tree=8010640f1 (E:)
+suite0 green 09:21:48 3915/0red (15.6 min); full+saveleak start; M start D: 09:22:01; S11 start E: 09:22:02
+S11 end 09:52:04 (30.0 min) rc=0; readS11 start 09:52
+full+saveleak rc=0 end 09:53:21 (FullLength 10m53s)
+M end 09:53:33 (31.5 min) rc=0; readM start, P5 start E: 09:54
+P5 rc=0 end 09:59:16
+readS11 end 10:12:56; readM end 10:13:21
+keep mv 10:14; keepsum ok 10:15; old keeps deleted 10:16 (D:/PoB_work/keep_1799, E:/PoB_work/keep_1799, D:/PoB_work/keep_1802)
+records 10:16-
