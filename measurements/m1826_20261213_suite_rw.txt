@@ -1,0 +1,58 @@
+# (1826) c246rw フルスイートの記録（後半の担当）
+## 1 回目：木 d4ff358f1（腕の前の反証役の直しの後）・SKIPINS=1 SKIPSCAN=0・起動 01:54:22・走査の束で STOP（WriterRatchetTests 5 行）
+# (1426) split suite 木=/d/PoB_work/wt_c246rw HEAD=d4ff358f1 2026-12-13 01:54:22
+list-tests Tests(Category!=FullLength)=3679 分け: H1=38 H2=95 I1=350 I2=450 R=2746 分けの和=3679 Tests.Ui=261 和=3940 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=1 失敗!   -失敗:     5、合格:   277、スキップ:     0、合計:   282、期間: 3 m 4 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 6, declared: 2294) [12 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 38, declared: 132475) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 32, declared: 5048092) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 1580140) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 31, declared: 5048092) [< 1 ms]
+STOP 走査の番人が赤
+## 2 回目：木 d47f9d999（宣言の表の取り直しの後）・起動 01:58:54・終わり 02:23:35・同時に走っていた重い仕事 1（線 wf のフルスイート）
+# (1426) split suite 木=/d/PoB_work/wt_c246rw HEAD=d47f9d999 2026-12-13 01:58:54
+list-tests Tests(Category!=FullLength)=3679 分け: H1=38 H2=95 I1=350 I2=450 R=2746 分けの和=3679 Tests.Ui=261 和=3940 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 3 m 2 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 49 s - PriceOfBread.Tests.dll (net10.0) 壁 292 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 2 s - PriceOfBread.Tests.dll (net10.0) 壁 246 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 4 m 41 s - PriceOfBread.Tests.dll (net10.0) 壁 285 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 5 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 305 秒
+Tests R rc=1 失敗!   -失敗:     2、合格:  2743、スキップ:     1、合計:  2746、期間: 12 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 767 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 767 秒
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [238 ms]
+  失敗 PriceOfBread.Tests.Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない [4 s]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   261、スキップ:     0、合計:   261、期間: 1 m 24 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 57 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 136・その月の額の和 2027 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2746・合格 2743・失敗 2・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+和：合計 3940・合格 3936・失敗 2・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3940・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-13 02:23:35
+## 赤だったクラスだけの回し直し：木 346fd0584 と同じ中身（SimCore の差分 d47f9d999..346fd0584 は 0 行）
+新の木 Dq1612FastPathTests＋NationalConsciousnessRemovedTests: 成功!   -失敗:     0、合格:     9、スキップ:     0、合計:     9、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+旧の木 cd685b2ad＋直した Dq1612FastPathTests: 成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+## Dq1612 の診断（同じ盤面・DiplomacyAI の後・使い捨ての探りの試験）
+旧の木 種 1800〜1805:
+DIAG frAm=True jpFr=True frMil=0.5908 amMil=0.06569 jpMil=0.001 gbMil=0.3 wars=2 0-3 civ=False;2-0 civ=False am(col=0 gdp=5994) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=True jpFr=True frMil=0.5964 amMil=0.06435 jpMil=0.001 gbMil=0.3 wars=2 0-3 civ=False;2-0 civ=False am(col=0 gdp=5930) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=True jpFr=True frMil=0.583 amMil=0.08976 jpMil=0.001 gbMil=0.3 wars=2 0-3 civ=False;2-0 civ=False am(col=0 gdp=5659) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=True jpFr=True frMil=0.5488 amMil=0.08012 jpMil=0.001 gbMil=0.3 wars=2 0-3 civ=False;2-0 civ=False am(col=0 gdp=6203) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=True jpFr=True frMil=0.5972 amMil=0.0687 jpMil=0.001 gbMil=0.3 wars=2 0-3 civ=False;2-0 civ=False am(col=0 gdp=5962) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=False jpFr=False frMil=0.6375 amMil=0.07914 jpMil=0.001 gbMil=0.3 wars=1 0-12 civ=False am(col=0 gdp=5878) p12(col=5 gdp=0 mil=0.5)
+新の木 種 1700〜1702（201 種が全て同じ赤）:
+DIAG frAm=False jpFr=False frMil=0.6755 amMil=0.08669 jpMil=0.001 gbMil=0.3 wars=1 0-12 civ=False am(col=0 gdp=6036) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=False jpFr=False frMil=0.7072 amMil=0.07603 jpMil=0.001 gbMil=0.3 wars=1 0-12 civ=False am(col=0 gdp=5468) p12(col=5 gdp=0 mil=0.5)
+DIAG frAm=False jpFr=False frMil=0.6947 amMil=0.07469 jpMil=0.001 gbMil=0.3 wars=1 0-12 civ=False am(col=0 gdp=5969) p12(col=5 gdp=0 mil=0.5)
