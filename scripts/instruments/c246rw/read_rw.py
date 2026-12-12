@@ -6,6 +6,12 @@
 #   ② soldiervac_s の recruitWageLaborPriceUnit÷recruitWageEarnedUnit の中央（国×四半期・両方＞0 の行だけ）＝同じ盤面の新÷旧。列が無ければ〈列なし〉。
 #   ③ 兵の給与の総額÷名目 GDP（1820・1870・1913）＝Σ国 Σその年の月 claimSoldierPayPerMonth ÷ Σ国（その年の四半期の nation_s nominalGdpPerYear の平均）。種ごとの値の中央。
 #   ④ conscripttgt_s の soldierK の和（その年の第 4 四半期・全ての国）と、軍事費の器に当たった国×四半期の数（econLimitK＜manLimitK・seatsK＞0）。
+#   ①′ 余り 1 の跳ねを〈同じか前の四半期に港の払いがあった国〉とそれ以外に分ける（port_s の capitalPaidMoneyAtQuarterEnd＋statePaidMoneyAtQuarterEnd＞0・
+#      月 m の四半期＝(m−1)÷3 の整数部・port_s の quarter は 0 始まりの通しの番号）。基準の率＝余り 1 の母数の月のうち払いのある国×月の割合。
+#      運河の払いは計器が無い（canal_s は開いた時だけ）＝見分けない。（(1826) 腕の前の反証役の中の指摘 1 で足した）
+#   ⑤ 史実の桁の線（止める線・(1826) 腕の前の反証役の中の指摘 2 で足した）：③ の兵の給与÷名目 GDP が錨 0.01 の 10 倍の幅 [0.001, 0.1] の外なら〈桁の線の外〉。
+#      錨〈推〉：19 世紀の列強の平時の軍事費は名目 GDP の約 2〜4%（Hobson 1993・Eloranta 2007 の値を記憶から〈推〉）、うち兵の給与と糧食は約半分＝約 1%。
+#   ②′ の売れ残りの割合は、農業労働力の自給の分（自作の労働）を含む＝失業の数（自給を引いた後）と同じ物差しではない。
 #   エンジンの関数を呼ばない・表を自分で読む。
 import csv, os, sys, statistics
 
@@ -46,7 +52,7 @@ def spikes(d, s):
             continue
         m = int(row[im]); minm = m if minm is None or m < minm else minm
         ser.setdefault(row[ina], {})[m] = (fl(row[ic]), int(row[iy]))
-    cnt = [0, 0, 0]; den = [0, 0, 0]
+    cnt = [0, 0, 0]; den = [0, 0, 0]; sp1 = []; den1 = []
     for nat, sr in ser.items():
         for m, (v, _) in sr.items():
             nb = [sr[k][0] for k in (m - 3, m - 2, m - 1, m + 1, m + 2, m + 3) if k in sr]
@@ -56,9 +62,35 @@ def spikes(d, s):
             if not (med > 0):
                 continue
             den[m % 3] += 1
+            if m % 3 == 1:
+                den1.append((nat, m))
             if v > 5 * med:
                 cnt[m % 3] += 1
-    return cnt, den, minm, ser
+                if m % 3 == 1:
+                    sp1.append((nat, m))
+    return cnt, den, minm, ser, sp1, den1
+
+
+def port_paid(d, s):
+    h, r = rows(d, 'port_s', s)
+    if h is None:
+        return None
+    iq, ina, ic, ist = h.index('quarter'), h.index('nation'), h.index('capitalPaidMoneyAtQuarterEnd'), h.index('statePaidMoneyAtQuarterEnd')
+    paid = set()
+    for row in r:
+        if len(row) < len(h):
+            continue
+        if fl(row[ic]) + fl(row[ist]) > 0:
+            paid.add((row[ina], int(row[iq])))
+    return paid
+
+
+def split_port(sp1, den1, paid):
+    def hit(nat, m):
+        q = (m - 1) // 3
+        return (nat, q) in paid or (nat, q - 1) in paid
+    a = sum(1 for n, m in sp1 if hit(n, m)); b = sum(1 for n, m in den1 if hit(n, m))
+    return a, len(sp1) - a, b, len(den1)
 
 
 def ratio_new_old(d, s):
@@ -129,14 +161,21 @@ def ctgt(d, s):
 
 
 def side(d, tag):
+    P = [0, 0, 0, 0]; pmiss = []
     C = [0, 0, 0]; D = [0, 0, 0]; mins = set(); rat = []; uns = []; pg = {y: [] for y in YEARS}; sk = {y: 0.0 for y in YEARS}; hit = 0; nq = 0; miss = []
     col = None
     for s in SEEDS:
         sp = spikes(d, s)
         if sp is None:
             miss.append(s); continue
-        c, dn, mn, ser = sp
+        c, dn, mn, ser, sp1, den1 = sp
         mins.add(mn)
+        pp = port_paid(d, s)
+        if pp is None:
+            pmiss.append(s)
+        else:
+            for k, x in enumerate(split_port(sp1, den1, pp)):
+                P[k] += x
         for k in range(3):
             C[k] += c[k]; D[k] += dn[k]
         rr = ratio_new_old(d, s)
@@ -159,6 +198,7 @@ def side(d, tag):
     print(f'[{tag}] {d}  種 {SEEDS.start}..{SEEDS.stop - 1}  欠け {miss}  monthIndex の最小 {sorted(mins)}')
     tot = sum(C)
     print(f'  ① 跳ね（＞前後 3 か月の中央×5）の件数 余り0={C[0]} 余り1={C[1]} 余り2={C[2]} 計={tot}  母数 {D}  余り1の割合={C[1] / tot if tot else 0:.3f}')
+    print(f'  ①′ 余り1の跳ね：港の払いのある国 {P[0]}・ない国 {P[1]}  基準の率（余り1の母数のうち払いのある国×月）{P[2]}/{P[3]}={P[2] / P[3] if P[3] else 0:.3f}  port_s の欠け {pmiss}')
     if col == '列なし':
         print('  ② 新÷旧（同じ盤面）: 列なし')
     elif rat:
@@ -169,7 +209,9 @@ def side(d, tag):
         print(f'  ②′ 人力の労働の売れ残りの割合（国×四半期 {len(uns)} 行）: 中央 {statistics.median(uns):.4g}  p90 {uns[9 * len(uns) // 10]:.4g}')
     for y in YEARS:
         v = pg[y]
-        print(f'  ③ {y} 兵の給与÷名目GDP 種の中央 {statistics.median(v) if v else float("nan"):.4g}  （種 {len(v)}）')
+        mv = statistics.median(v) if v else float("nan")
+        band = '桁の線の内' if 0.001 <= mv <= 0.1 else '桁の線の外'
+        print(f'  ③ {y} 兵の給与÷名目GDP 種の中央 {mv:.4g}  （種 {len(v)}）  ⑤ {band}（錨 0.01・[0.001, 0.1]）')
     print(f'  ④ 兵の数（千・第 4 四半期の国の和・種の和） ' + '  '.join(f'{y}={sk[y]:.0f}' for y in YEARS) + f'  器に当たった国×四半期 {hit}/{nq}')
     return C
 

@@ -73,7 +73,7 @@ public class SoldierVacancyFromZeroTests
         Assert.True(Math.Abs(x.PopDiff) <= 1e-9 * flow, "州の人口が保存されない");
     }
 
-    /// <summary>試験の手の和（(1826) c246rw 州の単価は RecruitWageLaborPriceTests.HandUnit＝人力の労働の売れた量×州の値段÷働き盛り・keep は頭数）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の今の所得÷Σ（兵の大きさ×州の母数の前の月の単価×SoldierPayMult）。単価は試験が州の POP を自分で回して組む。</summary>
+    /// <summary>試験の手の和（(1826) c246rw 州の単価は RecruitWageLaborPriceTests.HandUnit＝人力の労働の売れた量×州の値段÷働き盛り・keep は頭数）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の今の所得÷Σ（兵の大きさ×州の母数の単価×SoldierPayMult）。単価は試験が州の POP を自分で回して組む。</summary>
     static double HandRate(World w, Coefficients c, bool keep)
     {
         double num = 0, den = 0;
