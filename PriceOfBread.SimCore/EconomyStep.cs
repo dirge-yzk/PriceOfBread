@@ -1019,8 +1019,8 @@ public static class EconomyStep
             double jointStock = world is not null && world.JointStock ? coef.JointStockInvestBonus : 1.0;
             double desiredGrowth = coef.IndInvestmentSpeed * jointStock * Math.Max(0, netReturn);
             // 金と機械は輸入で手に入るが、据えて動かすには読める技師と自由な情報流通が要る（洋務運動＝輸入した最新機械が   動かなかった）。〔履歴 EconomyStep.cs#150〕
-            double privateAbsorb = 1.0;   // 計器（Instruments.ConsTerms）へ渡す吸収の因子＝本体が掛けた値そのもの（計器の中で計算し直さない・world=null か 0 なら 1.0＝掛けない）
-            if (coef.PrivateAbsorptionBlend > 0 && world is not null)
+            double privateAbsorb = 1.0;   // 計器（Instruments.ConsTerms）へ渡す吸収の因子＝本体が掛けた値そのもの（計器の中で計算し直さない・world=null なら 1.0＝掛けない）
+            if (world is not null)
             {
                 double pabs = coef.CapitalCreditFloor + (1.0 - coef.CapitalCreditFloor) * TechEducation.AbsorptionOf(world, coef);
                 privateAbsorb = 1.0 + (pabs - 1.0);
