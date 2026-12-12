@@ -32,12 +32,12 @@ EOF
 }
 D=PriceOfBread.SimCore/Diplomacy.cs
 mut base $D 'bool hasPrev = prevSum > 1e-9;' 'bool hasPrev = prevSum > 1e-9;'
-# μ0 旧の式に戻す（(a)(b) を両方外す＝前の値を読まない）→ G1・G2 が赤
+# μ0 旧の式に戻す（(b) を外す＝前の値を読まない）→ G1・G2 が赤
 mut mu0 $D 'bool hasPrev = prevSum > 1e-9;' 'bool hasPrev = false;'
-# μ1 凍った海盆も取扱高で置き直す（(b) を外す）→ G1 が赤
+# μ1 凍った海盆も取扱高で置き直す（(b) の配り直しを外す）→ G1・G2 が赤
 mut mu1 $D 'if (hold is null) return;' 'return;'
-# μ2 全て凍った時も置き直す（(a) を外す）→ G2 が赤
-mut mu2 $D 'if (hasPrev && portCount > 0 && frozenCount == portCount && !(tpSum > 1e-9)) return;' ';'
+# μ2（反証役の指摘で (a) を消した後の置き直し）(b) の保つ対象から、全ての港が凍り取扱高の和が 0 の国を外す → G2 が赤
+mut mu2 $D 'if (hasPrev && frozenCount > 0)' 'if (hasPrev && frozenCount > 0 && tpSum > 1e-9)'
 # μ3 前の値が無い時も保つ（零の確かめを外す）→ G2b が赤
 mut mu3 $D 'bool hasPrev = prevSum > 1e-9;' 'bool hasPrev = true;'
 echo -e "end\t$(date +%T)" >> "$OUT"

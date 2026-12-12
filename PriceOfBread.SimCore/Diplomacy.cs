@@ -27,7 +27,7 @@ public sealed class Power
         : Military * NavalShare.Value * NavySkillMul;                 // 経済を持たない抽象標的（と換算分母の無い小さな盤面）＝静的な海軍
     internal bool _fleetDriven;   // 艦の在庫から海軍力を立てるか（経済を持ち換算分母がある国＝Diplomacy が毎月立てる）
     internal bool _fleetSeeded;   // 開幕の播種を済ませたか（1度だけ・国別ビット恒等の保証）。〔履歴 Diplomacy.cs#8〕
-    public double[] BasinPresence = new double[Basins.Count];   // 空なら首都海盆1）〔履歴 Diplomacy.cs#9〕 (1833) 凍った港の四半期は前の値を持ち越す＝記憶の例外の名指し（SyncBasinPresence の (a)(b)）
+    public double[] BasinPresence = new double[Basins.Count];   // 空なら首都海盆1）〔履歴 Diplomacy.cs#9〕 (1833) 凍った港の四半期は前の値を持ち越す＝記憶の例外の名指し（SyncBasinPresence の (b)）
     // 抽象勢力は1.0のまま。〔履歴 Diplomacy.cs#10〕
     public double ArmySkillMul = 1.0, NavySkillMul = 1.0;   // Diplomacy の同期が毎期書く（Power は World を直接見ない設計に合わせる）
     public double LandPower => Military * (1 - NavalShare.Value) * ArmySkillMul;  // 陸軍力（戦線の押し合いの主力）
@@ -3140,31 +3140,31 @@ public sealed class Diplomacy
     /// 03手順6：海盆別プレゼンス重みの更新（月次）。〔履歴 Diplomacy.cs#350〕
     /// (1833) 守る海の振れ：凍った港の四半期で居場所を振らない。艦は何年も持つ在庫＝四半期の流れで居場所を 0 へ落とすのが誤り。
     /// 記憶の例外の名指し（設計思想⑩・作者 11-16 ②）：既にある配列 <see cref="Power.BasinPresence"/> に〈前の値を持ち越す〉役を足す（新しい欄・平滑の値は持たない・セーブに載る）。
-    ///  (a) 港が 1 つ以上あり、その全てが凍り、港の取扱高の和が 0 の国は、置き直しを丸ごと飛ばす（植民地の半分が全量になる切り替えを通さない）。
-    ///  (b) この国の港が全て凍った海盆は前の値を保ち、残りの海盆を〈1−保った分の和〉で今の割合（港の半分と植民地の半分）に配り直す。
+    ///  在庫 Region.PortCapacity からは導かない：居場所は取扱高（流れ）の割合で、港の容量（在庫）は取扱高の一部の項にすぎない＝凍った海盆だけ在庫で数えると流れと在庫を同じ割合に混ぜる。
+    ///  (b) この国の港が全て凍った海盆は前の値を保ち、残りの海盆を〈保たない海盆の前の値の和〉で今の割合（港の半分と植民地の半分）に配り直す（全ての港が凍った国も同じ道＝植民地の分は今の割合で更新）。
     ///  (c) 凍った港と凍らない港が混ざる海盆は今のまま（港ごとの前の値は新しい状態になるので取らない）。前の値が無い（零＝開幕の最初の置き直し）なら保たずに今の式で置く。
     /// 凍結は物理の 0／1（Climate.PortFrozen を清算が Region.LastPortFrozen へ写した物）で閾値ではない。目標や結果の形を置かない＝近道でない。
     /// </summary>
     internal static void SyncBasinPresence(Power p, World nw, Coefficients c)
     {
         var tp = new double[Basins.Count]; double tpSum = 0;
-        var portsIn = new int[Basins.Count]; var frozenIn = new int[Basins.Count]; int portCount = 0, frozenCount = 0;
+        var portsIn = new int[Basins.Count]; var frozenIn = new int[Basins.Count]; int frozenCount = 0;
         foreach (var r in nw.Regions)
             if (r.IsPort)
             {
                 int pb = (int)r.SeaBasin;
                 tp[pb] += r.LastPortThroughput; tpSum += r.LastPortThroughput;
-                portsIn[pb]++; portCount++;
+                portsIn[pb]++;
                 if (r.LastPortFrozen) { frozenIn[pb]++; frozenCount++; }
             }
         var w = p.BasinPresence;
         double prevSum = 0; for (int b = 0; b < Basins.Count; b++) prevSum += w[b];
         bool hasPrev = prevSum > 1e-9;
-        if (hasPrev && portCount > 0 && frozenCount == portCount && !(tpSum > 1e-9)) return;   // (a) 全ての港が凍った月＝前の値をそのまま持ち越す
-        bool[]? hold = null; double heldSum = 0;
+        bool[]? hold = null; double restPrev = 0;
         if (hasPrev && frozenCount > 0)
             for (int b = 0; b < Basins.Count; b++)
-                if (portsIn[b] > 0 && frozenIn[b] == portsIn[b]) { (hold ??= new bool[Basins.Count])[b] = true; heldSum += w[b]; }   // (b) 凍った港しか無い海盆
+                if (portsIn[b] > 0 && frozenIn[b] == portsIn[b]) (hold ??= new bool[Basins.Count])[b] = true;   // (b) 凍った港しか無い海盆
+        if (hold is not null) for (int b = 0; b < Basins.Count; b++) if (!hold[b]) restPrev += w[b];   // 保たない海盆の前の値の和（非負の項だけ＝負が出ない・和は前の和のまま）
         double[]? prev = hold is null ? null : (double[])w.Clone();
         var cv = new double[Basins.Count]; double cvSum = 0;
         foreach (var col in p.ColonyList)
@@ -3195,10 +3195,10 @@ public sealed class Diplomacy
             // 港ゼロ＝内陸国＝ゼロベクトルのまま（海の必要も海盆の重なりも立たない）
         }
         if (hold is null) return;
-        // (b) 保った海盆は前の値・残りは今の割合を〈1−保った分の和〉へ配り直す（残りの和が 0 なら今の値＝0 のまま）
+        // (b) 保った海盆は前の値・残りは今の割合を〈保たない海盆の前の値の和〉へ配り直す（今の残りの和が 0 なら今の値＝0 のまま）
         double rest = 0; for (int b = 0; b < Basins.Count; b++) if (!hold[b]) rest += w[b];
         for (int b = 0; b < Basins.Count; b++)
-            w[b] = hold[b] ? prev![b] : rest > 1e-9 ? (1.0 - heldSum) * w[b] / rest : w[b];
+            w[b] = hold[b] ? prev![b] : rest > 1e-9 ? restPrev * w[b] / rest : w[b];
     }
 
     /// <summary>

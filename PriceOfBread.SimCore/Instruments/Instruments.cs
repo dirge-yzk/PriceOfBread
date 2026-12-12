@@ -2502,11 +2502,12 @@ public static partial class Instruments
     }
 
     // ---- (1833) c248bs 守る海の振れ：nation_s の右端の 6 列（e_n の後ろ）。盤面（港の座標の凍結・取扱高・居場所の配列）から読み直す＝エンジンの関数を呼ばない・エンジンに欄を足さない ----
-    internal const string NationBsHeaderText = "presenceSyncSkippedFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";
+    internal const string NationBsHeaderText = "presenceAllPortsFrozenFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";
 
     /// <summary>計器の書く時点（四半期の歩の後）は暦が 1 つ進み、港の凍結の欄は 3 か月目の清算（次の四半期の凍結）を写している＝凍結は座標の物理（Climate.PortFrozen）を
     /// 終わった四半期（(w.Quarter+2)%4）に掛けて読み直す。旧の式（凍った港は取扱高 0・港と植民地の半分ずつ・和が 0 なら港の数で等分）を同じ盤面に掛けた値を並べる
-    /// （取扱高は 3 か月目を含む四半期の末の値＝エンジンの同期が読む 2 か月目までの値とは凍らない港の割合が少し違う・記録だけ）。</summary>
+    /// （取扱高は 3 か月目を含む四半期の末の値＝エンジンの同期が読む 2 か月目までの値とは凍らない港の割合が少し違う・記録だけ）。
+    /// presenceAllPortsFrozenFlag と basinHeldCount は座標の物理の凍結で数えた件数で、エンジンの分岐そのものではない（エンジンの凍結は つながった港だけ・前の値が零の開幕は保たない＝ずれ得る・記録の列）。</summary>
     static void NationBsCols(World w, List<string> cols)
     {
         int qoy = (w.Quarter + 2) % 4;
@@ -2523,10 +2524,10 @@ public static partial class Instruments
             if (fz) { frozen++; frozenIn[b]++; }
             else { tp[b] += r.LastPortThroughput; tpSum += r.LastPortThroughput; }
         }
-        bool skipped = ports > 0 && frozen == ports;
+        bool allFrozen = ports > 0 && frozen == ports;
         int held = 0;
-        if (!skipped && frozen > 0) for (int b = 0; b < Basins.Count; b++) if (portsIn[b] > 0 && frozenIn[b] == portsIn[b]) held++;
-        cols.Add(skipped ? "1" : "0");
+        if (frozen > 0) for (int b = 0; b < Basins.Count; b++) if (portsIn[b] > 0 && frozenIn[b] == portsIn[b]) held++;
+        cols.Add(allFrozen ? "1" : "0");
         cols.Add(held.ToString(System.Globalization.CultureInfo.InvariantCulture));
         cols.Add(ports > 0 && !(tpRaw > 1e-9) ? "1" : "0");
         if (w.SelfPower is not { } p) { cols.Add("nan"); cols.Add("nan"); cols.Add("nan"); return; }

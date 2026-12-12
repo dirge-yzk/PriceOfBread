@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>(1833) c248bs 守る海の振れ（台帳 A074 ⑩）：海盆の居場所 Power.BasinPresence が凍った港の四半期で振れないこと。
 /// 盤面は試験の中で置く（港の海盆・凍結・取扱高・植民地）。期待値は手で書いた割合から作る（エンジンの関数の出力を写さない）。
-/// G1 凍った港しか無い海盆は前の値を保ち、残りを〈1−保った分〉で今の割合へ配る／G2 港が全て凍った国は置き直しを飛ばす（開幕の零からは今の式）／G3 凍らない国は今の式とビットで同じ。</summary>
+/// G1 凍った港しか無い海盆は前の値を保ち、残りを〈保たない海盆の前の値の和〉で今の割合へ配る／G2 港が全て凍った国も同じ道（港の海盆は前の値・植民地の分は前の残りを今の割合で＝倍にならない）／G2b 開幕の零からは今の式／G3 凍らない国は今の式とビットで同じ。</summary>
 public class BasinPresenceFrozenHoldTests
 {
     static Region Port(Basin b, double throughput, bool frozen) => new() { IsPort = true, SeaBasin = b, LastPortThroughput = throughput, LastPortFrozen = frozen };
@@ -40,7 +40,7 @@ public class BasinPresenceFrozenHoldTests
         Diplomacy.SyncBasinPresence(p, w, c);
         var bp = p.BasinPresence;
         Assert.Equal(balticBefore, bp[(int)Basin.Baltic], 12);   // 前の値のまま（旧の式なら 0）
-        // 残り 1−0.15 を、今の割合（大西洋の港の半分 0.5・植民地の半分 0.5）で配る
+        // 保たない海盆の前の値の和（0.35＋0.5＝0.85）を、今の割合（大西洋の港の半分 0.5・植民地の半分 0.5）で配る
         Assert.Equal((1.0 - balticBefore) * 0.5, bp[(int)Basin.Atlantic], 12);
         Assert.Equal((1.0 - balticBefore) * 0.5, bp[ib], 12);
         double sum = 0; foreach (var v in bp) sum += v;
@@ -48,25 +48,31 @@ public class BasinPresenceFrozenHoldTests
     }
 
     [Fact]
-    public void G2_港が全て凍った国は置き直しを飛ばし植民地の半分が倍にならない()
+    public void G2_港が全て凍った国は港の海盆を保ち植民地の分は前の残りを今の割合で配る()
     {
         var a = Port(Basin.Baltic, 40, false);
         var b = Port(Basin.Baltic, 60, false);
         var (p, w) = Board(a, b);
         var c1 = ColonyAt(19.0, 72.8, 1.0); var c2 = ColonyAt(18.0, -77.0, 3.0);   // Value 1 と 2
         p.ColonyList.Add(c1); p.ColonyList.Add(c2);
+        int i1 = (int)SeaGraph.BasinAt(c1.Latitude, c1.Longitude), i2 = (int)SeaGraph.BasinAt(c2.Latitude, c2.Longitude);
+        Assert.NotEqual(i1, i2); Assert.NotEqual((int)Basin.Baltic, i1); Assert.NotEqual((int)Basin.Baltic, i2);   // 盤面の前提：植民地は別々の第 2・第 3 の海盆
         var c = new Coefficients();
 
         Diplomacy.SyncBasinPresence(p, w, c);
         Assert.Equal(0.5, p.BasinPresence[(int)Basin.Baltic], 12);   // 港の半分は全てバルト海
-        var snap = (double[])p.BasinPresence.Clone();
+        long balticBits = System.BitConverter.DoubleToInt64Bits(p.BasinPresence[(int)Basin.Baltic]);
 
         a.LastPortFrozen = b.LastPortFrozen = true; a.LastPortThroughput = b.LastPortThroughput = 0;
-        c2.Population = 9.0;   // 植民地の重みが冬の間に変わっても、凍った月は置き直さない
+        c2.Population = 9.0;   // 植民地の重みが冬の間に変わる：Value 1 と 5
         Diplomacy.SyncBasinPresence(p, w, c);
-        for (int i = 0; i < snap.Length; i++)
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(snap[i]), System.BitConverter.DoubleToInt64Bits(p.BasinPresence[i]));   // 前の月とビットで同じ
-        Assert.Equal(0.5, p.BasinPresence[(int)Basin.Baltic], 12);   // 旧の式なら港の半分が消えて植民地が全量（バルト海 0）
+        var bp = p.BasinPresence;
+        Assert.Equal(balticBits, System.BitConverter.DoubleToInt64Bits(bp[(int)Basin.Baltic]));   // 港の海盆は前の値とビットで同じ（旧の式なら 0）
+        // 植民地の分は前の残り 0.5 を、今の割合 1:5 で配る（旧の式なら植民地が全量 1/6 と 5/6＝倍）
+        Assert.Equal(0.5 * 1.0 / 6.0, bp[i1], 12);
+        Assert.Equal(0.5 * 5.0 / 6.0, bp[i2], 12);
+        double sum = 0; foreach (var v in bp) sum += v;
+        Assert.Equal(1.0, sum, 12);
     }
 
     [Fact]
