@@ -1,0 +1,13 @@
+(1806) c240cr 突然変異の表（木 6bc2ce31a・使い捨ての木 D:/PoB_work/c240cr_mut・成果物 D:/PoB_work/c240cr_mutart）
+台本：scripts/instruments/c240cr/mutants_cr.sh <木> <成果物> <出力>（変異は mutants_cr.py）。
+回したクラス（名指しの --filter）：MeritRiseRatioTests 6・FallAnchorCommonerMeanTests 5・MobilityTests.蓄財 2・ClsflowInstrumentTests.資本家への昇格 1・ClearingFillInstrumentTests.T4_ 3＝17 本。
+
+変異                              予言の赤（事前登録 [4]）           見た赤
+m0 元の形                         なし                               なし（17 本 緑）
+m1 閾値 8 の if を戻す（＝旗 0）  G1・G2・G3・T2・T5                 G1・G2・G3・T2・T5（予言どおり）
+m2 分母から昇る層の人数を外す     G1・G2・G3・式の端                 G1・G2・G3・式の端（予言どおり）
+m3 物差しを席 1 つの値段にする    G1・G2・G3・式の端                 G1・G2・G3（式の端は緑＝変異を呼び出しの側に当てたので純関数の試験は通る＝予言の外れ・門は赤）
+m4 x を掛けない                   G1・G3・式の端                     G1・G2・G3・式の端（G2 も赤＝予言より 1 本多い）
+
+全ての変異で門が少なくとも 3 本赤。〈何もしない実装〉（m1＝今の main の規則）で G1・G2・G3 が赤＝旗 0 で門が落ちる。
+生：各 m*.test.txt と m*.trx（このフォルダ）。

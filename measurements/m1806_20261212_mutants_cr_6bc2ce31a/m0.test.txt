@@ -1,0 +1,5 @@
+D:\PoB_work\c240cr_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+結果ファイル: D:\PoB_work\wt_c240cr\measurements\m1806_20261212_mutants_cr_6bc2ce31a\m0.trx
+
+成功!   -失敗:     0、合格:    17、スキップ:     0、合計:    17、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,34 @@
+D:\PoB_work\c240cr_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:03.78]     PriceOfBread.Tests.MeritRiseRatioTests.G2_資本家が0人の州でも有限で式どおり [FAIL]
+  失敗 PriceOfBread.Tests.MeritRiseRatioTests.G2_資本家が0人の州でも有限で式どおり [2 s]
+  エラー メッセージ:
+   資本家 0 人：減り 1.3230049216144266 ≠ 手の式 1.3087244335826274
+  スタック トレース:
+     at PriceOfBread.Tests.MeritRiseRatioTests.Near(Double exp, Double got, String what) in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 94
+   at PriceOfBread.Tests.MeritRiseRatioTests.G2_資本家が0人の州でも有限で式どおり() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 126
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:04.45]     PriceOfBread.Tests.MeritRiseRatioTests.G3_資本家の値打ちが半分なら昇る人数が増える [FAIL]
+  失敗 PriceOfBread.Tests.MeritRiseRatioTests.G3_資本家の値打ちが半分なら昇る人数が増える [219 ms]
+  エラー メッセージ:
+   元の W：減り 1.3230049216144266 ≠ 手の式 0.7987539441130969
+  スタック トレース:
+     at PriceOfBread.Tests.MeritRiseRatioTests.Near(Double exp, Double got, String what) in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 94
+   at PriceOfBread.Tests.MeritRiseRatioTests.G3_資本家の値打ちが半分なら昇る人数が増える() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 146
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:04.63]     PriceOfBread.Tests.MeritRiseRatioTests.G1_旧の線の上下で段差が無く持ち金が増えると昇る人数が増える [FAIL]
+  失敗 PriceOfBread.Tests.MeritRiseRatioTests.G1_旧の線の上下で段差が無く持ち金が増えると昇る人数が増える [177 ms]
+  エラー メッセージ:
+   倍率 0.98：減り 1.3229109643164918 ≠ 手の式 0.7911650490396496
+  スタック トレース:
+     at PriceOfBread.Tests.MeritRiseRatioTests.Near(Double exp, Double got, String what) in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 94
+   at PriceOfBread.Tests.MeritRiseRatioTests.G1_旧の線の上下で段差が無く持ち金が増えると昇る人数が増える() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 108
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:\PoB_work\wt_c240cr\measurements\m1806_20261212_mutants_cr_6bc2ce31a\m3.trx
+
+失敗!   -失敗:     3、合格:    14、スキップ:     0、合計:    17、期間: 5 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,51 @@
+D:\PoB_work\c240cr_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:04.49]     PriceOfBread.Tests.MeritRiseRatioTests.G2_資本家が0人の州でも有限で式どおり [FAIL]
+  失敗 PriceOfBread.Tests.MeritRiseRatioTests.G2_資本家が0人の州でも有限で式どおり [3 s]
+  エラー メッセージ:
+   資本家 0 人：減り 1.3402124865140763 ≠ 手の式 1.3220173540533673
+  スタック トレース:
+     at PriceOfBread.Tests.MeritRiseRatioTests.Near(Double exp, Double got, String what) in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 94
+   at PriceOfBread.Tests.MeritRiseRatioTests.G2_資本家が0人の州でも有限で式どおり() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 126
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:04.67]     PriceOfBread.Tests.FallAnchorCommonerMeanTests.T2_貴族が溜め込む州で商人の昇格はアンカーの旗に依らない [FAIL]
+[xUnit.net 00:00:05.47]     PriceOfBread.Tests.MeritRiseRatioTests.G3_資本家の値打ちが半分なら昇る人数が増える [FAIL]
+  失敗 PriceOfBread.Tests.FallAnchorCommonerMeanTests.T2_貴族が溜め込む州で商人の昇格はアンカーの旗に依らない [3 s]
+  エラー メッセージ:
+   昇格がアンカーの旗で変わった（旗 1 0.009999999999999983・旗 0 0）＝昇格が閾値かアンカーを読んでいる
+  スタック トレース:
+     at PriceOfBread.Tests.FallAnchorCommonerMeanTests.T2_貴族が溜め込む州で商人の昇格はアンカーの旗に依らない() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\FallAnchorCommonerMeanTests.cs:line 119
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.MeritRiseRatioTests.G3_資本家の値打ちが半分なら昇る人数が増える [304 ms]
+  エラー メッセージ:
+   元の W：減り 0 ≠ 手の式 0.8051032058457447
+  スタック トレース:
+     at PriceOfBread.Tests.MeritRiseRatioTests.Near(Double exp, Double got, String what) in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 94
+   at PriceOfBread.Tests.MeritRiseRatioTests.G3_資本家の値打ちが半分なら昇る人数が増える() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 146
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:05.69]     PriceOfBread.Tests.MeritRiseRatioTests.G1_旧の線の上下で段差が無く持ち金が増えると昇る人数が増える [FAIL]
+[xUnit.net 00:00:05.82]     PriceOfBread.Tests.FallAnchorCommonerMeanTests.T5_旗1で旧の昇格の線の下の商人も持ち金の比で上がる [FAIL]
+  失敗 PriceOfBread.Tests.MeritRiseRatioTests.G1_旧の線の上下で段差が無く持ち金が増えると昇る人数が増える [215 ms]
+  エラー メッセージ:
+   倍率 0.98：減り 0 ≠ 手の式 0.7974166872227928
+  スタック トレース:
+     at PriceOfBread.Tests.MeritRiseRatioTests.Near(Double exp, Double got, String what) in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 94
+   at PriceOfBread.Tests.MeritRiseRatioTests.G1_旧の線の上下で段差が無く持ち金が増えると昇る人数が増える() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\MeritRiseRatioTests.cs:line 108
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  失敗 PriceOfBread.Tests.FallAnchorCommonerMeanTests.T5_旗1で旧の昇格の線の下の商人も持ち金の比で上がる [254 ms]
+  エラー メッセージ:
+   旗 1 で旧の線の下の商人の減りが (0, 率] の外（減り 0.000E+000・率 0.01）＝閾値が残っている
+  スタック トレース:
+     at PriceOfBread.Tests.FallAnchorCommonerMeanTests.T5_旗1で旧の昇格の線の下の商人も持ち金の比で上がる() in D:\PoB_work\c240cr_mut\PriceOfBread.Tests\FallAnchorCommonerMeanTests.cs:line 197
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+結果ファイル: D:\PoB_work\wt_c240cr\measurements\m1806_20261212_mutants_cr_6bc2ce31a\m1.trx
+
+失敗!   -失敗:     5、合格:    12、スキップ:     0、合計:    17、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
