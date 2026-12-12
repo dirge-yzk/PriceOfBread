@@ -12,3 +12,5 @@ P5 end 22:42:00 rc=0 (6.3 min)
 readers end M 22:59:01・S11 rc=0 end=2026-12-12 22:58:53 (約 23 分)
 keep mv 23:0x・keepsum start 22:59:29
 E: 床のため E:/PoB_work/keep_1819（a11）を消した 23:04
+scan start 23:06:40 head=a100776c3
+push 6724f02b8 12-12 23:10
