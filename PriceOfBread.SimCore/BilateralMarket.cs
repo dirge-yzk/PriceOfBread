@@ -12,6 +12,7 @@ public sealed partial class InternationalMarket
     internal long[] Cost => _cost ??= new long[CostLedger.Count];
     internal long[]? CostOrNull => _cost;
     internal static bool DealConstAlwaysStale;
+    [System.ThreadStatic] internal static bool LazyFillOff;   // 試験用：着値の充填の後回しを切る（旧の形）
 
     internal static double InlandRailAfterDecay(double railToPort, double nearestPortKm)
         => railToPort / (1.0 + nearestPortKm / Diplomacy.DistanceNormKm);
@@ -230,9 +231,9 @@ public sealed partial class InternationalMarket
         public bool[] Oban = [], Oexban = [], NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [], CheapAfter = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
-        public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [];
+        public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [];
         public double[] SeaHalf = [], TerrCost = [], LandRatio = [], LandGraft = [], Budget = [], PayHouse = [], PortRecv = [], PayTariff = [], PaySub = [],
-            Rev = [], RevX = [], ExpReg = [], PotNew = [], CapLeft = [], LpOf = [], Left = [], CandD = [], CandK = [], CandF = [];
+            Rev = [], RevX = [], ExpReg = [], PotNew = [], CapLeft = [], LpOf = [], Left = [], CandD = [], CandK = [], CandF = [], PendLB = [];
         public List<Pop>?[] PayerOf = [], Underwriters = [];
         public List<Pop>?[] ShipOwners = [];
         public bool[] Bill = [];
@@ -693,6 +694,7 @@ public sealed partial class InternationalMarket
         double twoEps = 2.0 * c.PriceElasticity;
         int[] nextS = sc.NextS;
         int[] candS = sc.CandS; double[] candD = sc.CandD; double[] candK = sc.CandK; double[] candF = sc.CandF;
+        int[] pendS = sc.PendS; double[] pendLB = sc.PendLB;
         var payerOf = ClearScratch.FitZero(ref sc.PayerOf, tc);
         var budget = ClearScratch.FitZero(ref sc.Budget, tc);
         var bill = ClearScratch.FitZero(ref sc.Bill, tc);
@@ -920,7 +922,7 @@ public sealed partial class InternationalMarket
                 if (!(m.LastDemand > 0) && !(m.LastProduced + m.LastImport < 0)) { if (MultiNationSim.TimeOn) CntRowSkipDead++; if (ts is not null) ts.Outcome(Instruments.TsOutNoNeed); continue; }
                 if (!(budget[t] > 0)) { if (MultiNationSim.TimeOn) CntRowSkipBudget++; if (ts is not null) ts.Outcome(Instruments.TsOutBudget0); continue; }
                 if (thin && !(capLeft[t] / Math.Max(1e-9, Wg) > 1e-12)) { m.ClearFailLp = lp; continue; }
-                if (candS.Length < sellers.Count) { int cn0 = Math.Max(64, sellers.Count * 2); candS = sc.CandS = new int[cn0]; candD = sc.CandD = new double[cn0]; candK = sc.CandK = new double[cn0]; candF = sc.CandF = new double[cn0]; }
+                if (candS.Length < sellers.Count) { int cn0 = Math.Max(64, sellers.Count * 2); candS = sc.CandS = new int[cn0]; candD = sc.CandD = new double[cn0]; candK = sc.CandK = new double[cn0]; candF = sc.CandF = new double[cn0]; pendS = sc.PendS = new int[cn0]; pendLB = sc.PendLB = new double[cn0]; }
                 int rowBase = t * tc; bool hostileRow = natAnyHostile[ni];
                 double tMargin = c.TransportMargin, blockStaple = c.BlockadeStapleBias; bool stapleTier = gd.Tier == GoodTier.Staple;
                 double unmetQ = 0, skipQ = 0;   // skipQ＝この行で容量で飛ばした売り手へ足した量の和
@@ -928,7 +930,8 @@ public sealed partial class InternationalMarket
                 double baseMul = 1 + c.TransportMargin;
                 double lbMul = baseMul + Math.Min(wedge, wedgeHome);
                 double lbMulCheap = cheapG ? lbMul - c.TradeBiasStrength : lbMul;
-                int candN = 0, resS = headS, resPrev = -1;
+                int candN = 0, resS = headS, resPrev = -1, pendN = 0;
+                bool lazyOn = lbOn && !lbAuditOn && ts is null && !LazyFillOff;   // 下界が最良を超える売り手の充填を、選び直しで要るまで後回しにする
                 int bestA = -1, bestPos = -1; double bestDelA = double.MaxValue, secondDelA = double.MaxValue, bestKmA = 0;
                 bool keepBest = false;
                 bool dealConstStale = true;
@@ -955,6 +958,39 @@ public sealed partial class InternationalMarket
                         int s2 = resS, prevS = resPrev;
                         var sellSpan = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(sellers);
                         var trL = tr; var kmTabL = kmTab; var kmGenL = kmGen; int kmGL = kmG; var riskTabL = riskTab;
+                        if (pendN > 0)
+                        {   // 後回しの売り手：下界が（充填済みの）二番目より小さい物と、最良以下の物（同点の割り方が変わりうる）だけ充填する。残りは下界≦着値で、最良・二番目を変えない。
+                            int pw = 0;
+                            for (int pi = 0; pi < pendN; pi++)
+                            {
+                                int ps = pendS[pi]; double plb = pendLB[pi];
+                                if (!(plb < secondDelA || plb <= bestDelA)) { pendS[pw] = ps; pendLB[pw] = plb; pw++; continue; }
+                                ref readonly var pse = ref sellSpan[ps];
+                                int psn = pse.Node; double pselP = pse.Price;
+                                int pNat = trL[psn].nation;
+                                double pw2 = pNat == ni ? wedgeHome : wedge;
+                                if (cheapG && pNat != ni) pw2 -= sellCheap![pNat];
+                                nFill++;
+                                int pix = rowBase + psn;
+                                double pkm = kmTabL[pix];
+                                if (pkm >= 0) kmGenL[pix] = kmGL; else pkm = KmOf(psn, t);
+                                double prisk = 0;
+                                if (hostileRow) { double rc = riskTabL[pix]; prisk = rc >= 0 ? rc : PairRisk(psn, t); }
+                                double pbb = stapleTier ? blockStaple * prisk : 0.0;
+                                double pmar = tMargin * (1.0 + pkm / Diplomacy.DistanceNormKm)
+                                            + weightAdd * (pkm / Diplomacy.DistanceNormKm) + prisk;
+                                double pfac = 1 + pmar + pw2 + pbb;
+                                double pdel = pselP * pfac;
+                                if (pdel < double.MaxValue)
+                                {
+                                    candS[candN] = ps; candD![candN] = pdel; candK![candN] = pkm; candF![candN] = pfac;
+                                    if (pdel < bestDelA || (pdel == bestDelA && ps < bestA)) { secondDelA = bestDelA; bestDelA = pdel; bestA = ps; bestPos = candN; }
+                                    else if (pdel < secondDelA) secondDelA = pdel;
+                                    candN++;
+                                }
+                            }
+                            pendN = pw;
+                        }
                         var lbTabL = lbTab; int lbRow = t * nnLb;   // 下界の距離の表を行の頭で写す（表は清算の頭で 1 度だけ取り替わる＝ここでは同じ参照）・添字は LbKmOf と同じ t×国の数＋国
                         while (s2 < sellSpan.Length)
                         {
@@ -1011,6 +1047,17 @@ public sealed partial class InternationalMarket
                                 double facL = 1 + marL + wS2 + 0.0;
                                 if (lbAuditOn) lbAud = selP * facL;
                                 else if (LbSkip(selP * facL, lp)) { prevS = s2; s2 = nextS![s2]; continue; }
+                                else if (lazyOn)
+                                {
+                                    double lbF = selP * facL;
+                                    if (lbF > bestDelA && lbF >= secondDelA)
+                                    {   // 着値は下界以上＝最良も二番目も変えない。充填は選び直しで要る時まで後回し（距離の表の世代の印だけ今つける）。
+                                        int ixd = rowBase + sn;
+                                        if (kmTabL[ixd] >= 0) kmGenL[ixd] = kmGL; else KmOf(sn, t);
+                                        pendS[pendN] = s2; pendLB[pendN] = lbF; pendN++;
+                                        prevS = s2; s2 = nextS![s2]; continue;
+                                    }
+                                }
                             }
                             if (MultiNationSim.TimeOn) CntFills++;
                             nFill++;
@@ -1041,7 +1088,7 @@ public sealed partial class InternationalMarket
                     if (insOnC) Instruments.PcLanded(nations[ni].World, g, guard, scopeFell, bestA, bestDelA, lp, restrict, (bestA < 0 || !(lp > bestDelA)) && restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12);   // (1483) 最良の着値の記録（読むだけ）
                     if (bestA < 0 || !(lp > bestDelA))
                     {
-                        if (restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; resS = headS; resPrev = -1; if (MultiNationSim.TimeOn) CntScopeFallbacks++; continue; }
+                        if (restrict && capLeft[t] > 1e-12 && budget[t] > 1e-12) { restrict = false; scopeFell = true; candN = 0; pendN = 0; resS = headS; resPrev = -1; if (MultiNationSim.TimeOn) CntScopeFallbacks++; continue; }
                         tsWhy = dealtRow ? Instruments.TsExit.Dealt : yRemoved ? Instruments.TsExit.YZero : Instruments.TsExit.PriceHigh;
                         break;
                     }

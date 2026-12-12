@@ -1,0 +1,36 @@
+# (1812) c241sp 事前登録（恒等・速さ・0 の 83）＝実装の前に単独でコミット（書き手 Sonnet 5.5・12-12 14:20）。基点 890dcce5f。
+# 実装 1 つ目のコミットより前。結果は変えない＝合流の腕 Z が判定する（線は ident を回さない）。
+
+[0] 段 0（読み・捨てる木・コミットしない・済み）
+- 捨てる木に実装を置き、1 種（selfplay-batch 1・668 四半期）を旗 入り/切り で回した（D:/PoB_work/c241sp_work/s0_on.txt・s0_off.txt・.cost）。
+- 着値の充填 293,709,399（切り）→ 261,609,340（入り）＝ −32,100,059（−10.93%）・推定 24.94→22.21 秒＝約 −2.7 秒（1 割＝約 2.5 秒に届いた）。
+- 報告の本体（全行・名乗り行と〈前回の基線との比〉の行を除く）は入り/切りで同じ（diff の 23 行は〈前回の基線〉と〈前回比〉の行だけ）。
+- 届いたので実装へ進む。
+
+[1] 恒等の線・予言 0
+- 結果はビット単位で同じ（素の 5 種・計器つき 10 種の全行）。変わるのは .cost の〈清算：着値の充填〉の件数だけ（推定の秒は減る）。
+
+[2] 消す物と残す物（読み手の grep）
+- 消す物：無し。足す物：ClearScratch の PendS（int[]）・PendLB（double[]）／行の局所 pendN・lazyOn／試験用 [ThreadStatic] internal static bool LazyFillOff（LbOffForTest と同じ作法）。
+- grep（PendS・PendLB・LazyFillOff・pendN）：BilateralMarket.cs の外の一致は Instruments.cs の GfPendS（別の名・無関係）だけ。SaveGame・POB_COEF・scripts・measurements に読み手なし。新しい係数・状態・セーブの欄は作らない（ClearScratch は清算ごとの作業の配列＝セーブ外）。
+- 名簿（抽象値の一掃_名簿.tsv）を BilateralMarket.cs で照らす＝触れる行に名簿の名は無い（TradeBiasStrength は読むだけの既存の行で触らない・A076 は次の起動）。
+- 形：lbOn かつ LbAudit 無し かつ ts null かつ LazyFillOff 偽 の行で、下界 LB＝selP×facL が（充填済みの）最良を厳密に超え、かつ二番目以上の売り手は、充填を後回し（距離の表の世代の印 kmGen だけ今つける＝LandNow の読みを変えない）。
+  選び直しの時、後回しの売り手のうち LB＜二番目 または LB≦最良 の物だけ充填して、同点を含む全順序の割りで選び直す。下界は着値以下（LbSkip と同じ前提）＝残りは最良も二番目も変えない。
+  小数の式は充填と同じ式のコピー（順序を変えない）。走査の続き resS/resPrev と容量で飛ばす売り手の枝は変えない。行の頭で pendN=0・範囲の落ち（restrict→false）でも pendN=0。
+
+[3] 足す試験（PriceOfBread.Tests/ClearingLazyFillTests.cs・[Collection("Instruments")]・3 本＝--tests-delta 3）と突然変異（腕の前の紙の台本・実装後に使い捨ての木で赤を確かめて measurements/m1812_*_mut.txt に出力をコミット）
+- L1：需要を大きく上げて 1 行で最良が尽きて選び直す盤面（4 国・1783・数四半期）で、LazyFillOff 切り/入りの軌道の写し（Digest）がビットで同じ・入りの充填が切りより少ない（後回しが働いた対照）。
+- L2：全国の同じ財の売り手の値段を同じ値に揃えた盤面（下界と着値が並ぶ・同点の割り）で Digest が同じ。
+- L3：種 1783〜1787 × 毎州の値段を LCG で揺らした盤面で Digest が同じ（多数の盤面）。対照の件数の Assert（後回しの数＞0）。
+- μ1：後回しの条件 `lbF > bestDelA` を `>=` に → L2 または L3 で赤になること（等価なら理由を書く）。
+- μ2：選び直しで後回しの売り手を充填しない（resolve を消す）→ L1/L3 で赤。
+- μ3：二番目の条件 `lbF >= secondDelA` を外し LB 後回しのまま二番目へ入れない形（resolve の `plb < secondDelA` を外す）→ L1/L3 で赤。
+- 緑のままの突然変異があれば、同じ線で機構の試験を足して赤にする（足せなければ穴として報告）。
+- ソースを走査する番人（㉘）の点検：BilateralMarket.cs の走査の件数を数える番人の束は filters.sh の fixed28 で確かめる（予言＝書き換える件数 0）。
+
+[4] 宣言（合流が腕 Z にそのまま渡す）
+- `--cost-allow 清算：着値の充填 --tests-delta 3`（pb の宣言と合わせる。pb の `--grown-ok pband_s` と試験の数は合流が足す）。
+- 腕 Z：素の 5 種・計器つき 10 種が m1809 と名乗り行を除いて全行一致。
+
+[5] 採る条件：合流の腕 Z が〈判定: 恒等〉・フルスイート（SKIPINS=1）と走査の束が緑。
+[6] 壁時計：前後を交互 3 組で測る（実装後）。.cost の推定の減りは 1 種で約 2.7 秒（10 種の平均でも同程度の見込み）。
