@@ -1,0 +1,1 @@
+m3: PriceOfBread.SimCore/FactoryEquipment.cs を置き換えた

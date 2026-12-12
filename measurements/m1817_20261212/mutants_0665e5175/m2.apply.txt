@@ -1,0 +1,1 @@
+m2: PriceOfBread.SimCore/Meritocracy.cs を置き換えた
