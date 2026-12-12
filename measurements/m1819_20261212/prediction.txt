@@ -1,0 +1,36 @@
+# (1819) 合流（波243）の予言＝merge の前・腕の前にコミットする（書き手 Opus 5.5・12-12 17:52）。
+基点 2787901a3（基線 m1809・腕 Z の基準 m1813z・SOURCE-HASH 876eae8df85c76ca）。
+
+## 入れる順と木
+- lz（c243lz 5b73d8b02・恒等・BilateralMarket.cs だけ＝後回しの条件を `lbF >= secondDelA` の 1 つへ・読み手の無い数え 7 本を消す）＝木 A（腕 Z を回す木・worktree D:/PoB_work/wt_m1819A・detached）。
+- → cw（c243cw 32e79fcaf・旗の無い挙動の線＝席を置く前の州でも資本家の値打ちに席を数える・2 の 57）＝木 B（⓪・M・S11 を回す木）。
+- 消す名の grep（★(773)）：lz が消す CntGoods・CntBuyers・CntRollIters・CntScanSteps・CntSkips・CntFills・CntDeals は、origin/c243cw の SimCore・Tests・Runner・App・Display・scripts で基点と同じ 8 行（BilateralMarket.cs の宣言と増やす所だけ）＝新しい読み手 0。cw が消す名は無い（局所の値だけ）。
+- 衝突の見込み：持ち主のファイルが重ならない（lz は BilateralMarket.cs と measurements/m1818・cw は FactoryEquipment.cs・Meritocracy.cs・InstrumentsMerch.cs・試験 4 本・measurements/m1817・scripts/instruments/c243cw）＝衝突なし。
+
+## ⓪（木 B・SKIPINS=1・E:）
+- 線のフルスイートの木（lz 5b73d8b02・cw 1d8a0febd〔後の 32e79fcaf は試験だけ〕）と木 B は SimCore が違う（両方の変更を持つ）＝⓪ を回す（⑩ の省く条件に当たらない）。
+- 予言：Category!=FullLength 3938（基線 3934＋cw 4＋lz 0）＝--list-tests と一致・欠け 0・赤 0（スキップ 2 は前からの物）。FullLength 6/6。savetest OK・leakhunt 違反なし。
+
+## 腕 Z（木 A・恒等の lz だけ・cw を入れる前の木）
+- 段：stage.py が決める。lz は SimCore/Instruments/ に触れない＝段 1 の見込み（stage.py が上げたら従う）。
+- 渡す宣言：無し（lz の事前登録 [4]）。--tests-delta 0。
+- 予言：素の 5 種と計器つき 10 種の成績表・注視の表が m1813z と名乗り行を除いて全行一致。.cost の件数の行と推定（231.9 秒）が一致。試験の数 3934＋FullLength 6。判定: 恒等。
+- 既知の揺れ：BilateralMarket.cs の :8 から後の [CallerLineNumber] の鍵が 7 行ずれる。flow_s は呼んだ所の行を除いて比べる＝宣言は要らない（lz の反証役 v の低 2 の書き直し）。
+- 不一致が .cost の〈清算：着値の充填〉の行だけで、成績表と計器の表が一致した時：原因は同点（下界＝最良＝二番目）の扱いの差と名乗る（lz の反証役 v の低 1）。その時は lz の事前登録 [4] のとおり条件の簡素化だけを外す（数えの削除は残す）＝結果を見た後に宣言を足して通さない。
+- それ以外の不一致：指示の ② のとおり M・S11 を捨て、lz を外した木（cw だけ）で M を起こし直す（腕 Z は恒等の線が無くなるので回さない）。
+
+## M（計器つき 10 種・D:）と S11（種 11〜20・E:）（木 B・挙動）
+- 腕 Z（段 1・D:）と M（D:）と S11（E:）を ⓪ の緑の後に同時に起こす（段 1 の時に限り 3 本同時）。E: は床〈35GB＋S11 約 20GB〉に届かなかった（50GB）ので、先に E:/PoB_work/keep_1805（a11・約 20GB）を消した（消した後 69GB）。
+- 基準の生：M＝E:/PoB_work/keep_1813/base_ins（種 1〜10）・S11＝E:/PoB_work/keep_1809/a11（種 11〜20）。空洞化の〈元からの弱さ〉の基準も同じ 2 つ（指示の D:/PoB_work/keep_1802/a11 は既に無い＝m1809 の a11 で読む）。ヌル腕は E:/PoB_work/keep_1711/n1 と measurements/m1487_20261201/readN1。
+- 止める線（保留にする物）：クラッシュ・非有限・保存則・savetest・進行不能・発散 1e10 倍・推定の計算量＞248.5 秒・機構の試験の赤（走査の番人を含む）。
+- 記録の段（先頭に書いて採る＝段 ④・上書き 1④・17 (e)・18 (a) ⑪）：1 四半期 100 倍・空洞化 1/10 未満〈線が原因〉（an_h2.py -v4 の既定 -ex rule・基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・史実の桁（10 倍）の外れ・名目 GDP 0 の続き。
+- cw の予言（事前登録 §5 の写し・点の予言は門にしない）：開幕の資本家の層（paper_cr の warm_資本家K）は m1809 比 0.985〜1.000（点 0.991＝M 24,630・S11 24,628 千人）＝1.21 倍は戻らない。1800 年 0.98〜1.01・1850 年 0.98〜1.02・1900 年 0.98〜1.02（m1809 比）。払えない資本家 deep% 3.7〜4.2・neg% 0.3〜0.5。
+- 計算量：cw の .cost の項は 0・壁の時間 +0.3 秒まで〈推〉。軌道が変わる分で M の推定は m1809（234.4）の ±5 秒（229〜240 秒）の見込み。上限 248.5 秒の内。外れたら記録の先頭へ。
+- 素の 5 種：指示どおり回す（腕 Z の後・E:）。新しい基線の B5 になる。
+- 最終の採否は S11 で 1 回（同じ止める線）。
+- 狙いどおり働いたか：門は cw の単体の機構の試験 G1（置きの前後で W に段差なし）・G6（置く前の W に席が入り昇る人数が減る）＝⓪ で緑を読む。世界の層の比は記録。
+- 戦争の 4 つの数・英の国債の不履行・NG は記録。
+
+## 採ったら
+- 新しい基線 m1819：成績表 b10_20261212_m1819_ins（M）・b10s11_20261212_m1819_ins（S11）・b5_20261212_m1819（素）・注視の表 mon_20261212_m1819.txt・NG ng1819_20261212。
+- keep_1819：base_ins は D:/PoB_work/keep_1819/base_ins（M の生を mv）・a11 は E:/PoB_work/keep_1819/a11（S11 の生を mv）。ident.cfg の B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3938）・NG_BASE を書き換える。
