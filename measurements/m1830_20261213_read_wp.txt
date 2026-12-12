@@ -1,0 +1,14 @@
+m1830 wp 読みの記録（実装なし・bf38255da）
+測り方：使い捨ての数え（コミットしない・非原子の加算＝並列で数が 1% ほど欠ける）。selfplay-batch 1 - 0 1 100（100 四半期・1 種）。
+RecruitPool の呼び数 413,696（呼び手の内訳は別々に数えた値で合計 416,368）：
+  月の請求 Simulation.cs 州ごと  110,740
+  EstablishmentOf（州ごと）      184,940（Military.Step 月 1 回 + MultiNationSim 1 回 + Meritocracy.Step 四半期 1 回）
+  SoldierPayFull（州ごと）         83,695（EconomyStep.FleetTargetUnits → FleetAffordableCost が港の州ごと・月ごとに全州を走査）
+  Meritocracy.SeatPayRate（州ごと） 36,977
+  Meritocracy.EmptySeatIncome          16
+区間ごとの読み：
+ - Meritocracy.Step の中：EstablishmentOf と SeatPayRate は同じ状態（移動の前）＝bill を共有できる。しかし削れるのは全体の約 9%（36,977/413,696）＝素の +10 秒の約 0.9 秒で、2 秒以下の計算量の割り当て（門にしない）より小さい。EmptySeatIncome は 16 回で削る物が無い。
+ - SoldierPayFull（約 20%）：州ごとの Run が Output・LastSold・Price を書く最中に呼ばれる（EconomyStep.cs:966・:1749・MarketFlow.cs）＝州の間で値が動く。月の頭の写しを配ると値が変わる＝恒等でない。EconomyStep.cs は持ち物の外。
+ - 月の請求と Military.Step・MultiNationSim の EstablishmentOf は、月の中で別の時点（請求は前の月の値・Step は州の Run の後）＝同じ値でない。MultiNationSim.cs は持ち物の外。
+結論：恒等で削れる区間は Meritocracy.Step の約 9% だけで、壁時計では雑音の内。実装しない（3 回の規則の 1 回目に数える）。
+推奨：速さが要るなら挙動の線で〈RecruitPool の走査を作り手の側の印〔労働の作り手の一覧〕へ変える〉か、請求と艦の予算の単価の読む時点を月で 1 つに揃える（値が動く＝腕 M と S11）。
