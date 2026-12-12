@@ -101,7 +101,7 @@ public sealed partial class Coefficients
     public double DiscoveryClockRefShare = 0.0215;  // (1762) 旗 1 の時計の参照の比 w_ref（DiscoveryClockWorldPerMonth の置き換え）＝在庫を 12×10×これで割った値が十年の単位＝行の d と比べる。m1759 の基線の比の中央値から（事前登録 m1762）
     public double RecipeEquipment = 1;              // 0＝旧の規則（操業規模 Scale は利幅を目標にただで伸び縮みする）＝厳密恒等
     public double UrbanFlowReal = 0;        // 0＝今の式（シグモイドの目標の都市の割合＋名目の温度 MigrationTemperature・1 ビットも変わらない）
-    public double DiscoveryNeedHalfInstitution = 0.5; // 制度（特許・株式会社）の必要性の半分点＝強度（特許＝中核エリート・株式会社＝州の最大工業化度＝旧の閾値と同じ量）がこの値で35
+    public double DiscoveryNeedHalfInstitution = 0.5; // 制度（特許・株式会社）の必要性の半分点＝強度（特許＝中核エリート・株式会社＝国の工場の席の値打ち÷国の年の所得〔(1803)〕）がこの値で35
     public double DiscoveryNeedHalfIdea = 0.2;      // 思想（社会主義・共産主義・帝国主義・ファシズム）の必要性の半分点＝強度（工場労働者の人数×闘争度÷人口・植民地に住む人の割合・危機）がこの値で35
     public double DiffusionWeight = 1.0;   // メディア=NewsFill×識字+RadioFill（全て既存量＝「思想は商人と本と留学生を通じて広がった」＝貿易路がそのまま伝播路・原典§5-4）
     public double IsolationExportWeight = 1.0;   // 二乗＝新しい数を作らず高関税レジームだけを閉じる（0.25→×0.94・0.8→×0.36・1.0→×0＝真の鎖国）

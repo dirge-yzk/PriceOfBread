@@ -55,6 +55,7 @@ public class RetiredNameRosterTests
         ("DeletedOv1745", new Regex(@"\b(OversightV2|OversightPress|OversightMerit|OversightBudget|OversightFactorScale|OversightPressCensored|OversightMeritExam|EffWageMax)\b", RegexOptions.Compiled), "2026-12-09", "(1745) c222ov 台帳 A019・A024・作者 12-09〈威信など過去に廃止した値がソースコードに残っていれば、全部消してください〉（読み手 0 になった監視の値と 3 因子・係数 3 本・素通しの賃金の天井の関数）"),
         ("DeletedFc1791", new Regex(@"\bFleetContactPerGdp\b", RegexOptions.Compiled), "2026-12-11", "(1791) c235p3 名簿 156・艦隊の注意の重みの旗（0＝越境の交易額の絶対額）を焼き込み、常に開放度（交易額÷自国の年の名目GDP）で読む。"),
         ("DeletedFc1800", new Regex(@"\b(InsolventThreshold|BankruptcyFallRatePerQuarter)\b", RegexOptions.Compiled), "2026-12-12", "(1800) c238fc 転落の連続化（設計 skeleton_1209 乙・上書き 17 (b) ④）：破産の閾値 0.1 と破産の率 0.15 の跳びを消し、落ちる人数を通常の率×深さ×人数にした。"),
+        ("DeletedSw1803", new Regex(@"\b(InfraMaintRate|MaintAdvLaborRate|MaintLaborRate|RailCoalRate|DepressionScrapRate|DepressionScrapThreshold|InfraMaintenance|railCoalGate|maintCostPerUnit|maintBudget)\b", RegexOptions.Compiled), "2026-12-12", "(1803) c239sw 席を減らす道を傷みと戦災だけにした（設計 skeleton_1209 丁・上書き 18 (b) ①）：インフラ保守の払い（係数 4 本と計器の枠）と大恐慌の廃棄（係数 2 本）を消した。名簿 130・131・178"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。
@@ -76,8 +77,7 @@ public class RetiredNameRosterTests
         ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),
 
         ("Industrialization", "SimCore", "Diplomacy.cs", 1),
-        ("Industrialization", "SimCore", "Discovery.cs", 1),
-        ("Industrialization", "SimCore", "EconomyStep.cs", 6),
+        ("Industrialization", "SimCore", "EconomyStep.cs", 5),   // (1803) c239sw 保守の行を消した（6→5）
         ("Industrialization", "SimCore", "Instruments/Instruments.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsCapacity.cs", 1),
         ("Industrialization", "SimCore", "Instruments/InstrumentsFslot.cs", 1),   // (1586) 計器 fslot_s の列 industrialization（表 cons と同じ読み・計器の読みだけ）
@@ -88,7 +88,7 @@ public class RetiredNameRosterTests
         ("Industrialization", "SimCore", "NationBrief.cs", 1),
         ("Industrialization", "SimCore", "NationConfig.cs", 1),
         ("Industrialization", "SimCore", "SelfPlay.cs", 3),
-        ("Industrialization", "SimCore", "Simulation.cs", 6),
+        ("Industrialization", "SimCore", "Simulation.cs", 3),   // (1803) c239sw 大恐慌の廃棄の 3 行を消した（6→3）
         ("Industrialization", "SimCore", "Territory.cs", 1),
         ("Industrialization", "SimCore", "Validation.cs", 2),
         ("Industrialization", "SimCore", "World.cs", 3),

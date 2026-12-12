@@ -216,11 +216,11 @@ public static class Discovery
         return k >= 0 && k < nat.Length && nat[k] > 0 ? nat[k] : 0.0;
     }
 
-    private static double SpreadNeed(int row, World w, double maxInd, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
+    private static double SpreadNeed(int row, World w, double seatShare, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
     {
         double s;
         if (row == PatentRow) s = w.EliteCore;
-        else if (row == JointStockRow) s = maxInd;
+        else if (row == JointStockRow) s = seatShare;   // (1803) c239sw 国の工場の席の値打ち÷国の年の所得（旧＝州の工業化度の最大）
         else if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;
@@ -230,6 +230,9 @@ public static class Discovery
     }
 
     internal static double FasStrength(double crisis, double popMil, double decline) => crisis * popMil * decline;
+
+    /// <summary>(1803) c239sw 株式会社の必要性＝国の工場の席の値打ち÷国の年の所得（無次元・係数なし）。所得が 0 以下なら 0。</summary>
+    internal static double SeatValueShare(double seatValue, double earnedPerMonth) => earnedPerMonth > 0 ? seatValue / Calendar.PerMonthToPerYear(earnedPerMonth) : 0;
 
     internal static double ScoreDecline(double standing, double? now)
     {
@@ -469,10 +472,14 @@ public static class Discovery
         if (worldOut is not null) System.Array.Fill(worldOut, double.NaN);
         var recipes = new List<Producer>?[ng];
         int nAct = Aggregate(w, ng, prod, imp, dem, pxd);
-        double maxInd = 0;
+        double seatValue = 0, earnedSum = 0;   // (1803) c239sw 株式会社の必要性の材料：工場の席の値打ち（席×P）と所得の月の和（国の全ての州）
+        double seatBundles = FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac);   // 席 1 つの束の数×(1＋工賃の率)＝P÷束の費用
         foreach (var r in w.Regions)
         {
-            if (r.TotalIndustrialization > maxInd) maxInd = r.TotalIndustrialization;
+            double seats = 0;
+            foreach (var fp in r.Producers) if (FactoryEquipment.Eligible(fp)) seats += fp.Scale;
+            if (seats > 0) seatValue += seats * seatBundles * EconomyStep.BundleCost(r, c);
+            foreach (var ep in r.Pops) if (ep.LastEarnedPerMonth.Value > 0) earnedSum += ep.LastEarnedPerMonth.Value;   // 負の層は足さない（EconomyStep の州の所得と同じ作法）
             foreach (var p in r.Producers)
             {
                 int row = p.DiscoveryRow;
@@ -551,7 +558,7 @@ public static class Discovery
             }
             if (spread)
             {
-                double sNeed = SpreadNeed(row, w, maxInd, workerMil, colonialShare, popMil, ref crisis, decline, c);
+                double sNeed = SpreadNeed(row, w, SeatValueShare(seatValue, earnedSum), workerMil, colonialShare, popMil, ref crisis, decline, c);
                 double hNeed = NeedHalf(d.Field, c);
                 int slot = SpreadSlot(row);
                 double xr = reach is not null && slot >= 0 && slot < reach.Length ? reach[slot] : 0;

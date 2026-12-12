@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1442) 線 c155ri・(1447) 線 c156rb：線路と機関車の需要は Transport の敷きと TransportDecay の 1 本（EconomyStep は線路と機関車を建設にも保守にも立てない）の機構の番人。
-/// (1447) で旗 RailInfraViaTransport と旧の枝を消した＝旗 0 と 1 を比べる形をやめ、盤面と生きている係数（InfraMaintRate）の対照から期待を作る（事前登録 measurements/m1447_20261129_prereg_rb.txt [3]）。
+/// (1447) で旗 RailInfraViaTransport と旧の枝を消した＝旗 0 と 1 を比べる形をやめ、盤面から期待を作る（(1803) c239sw でインフラ保守の払いと係数を消した＝保守の対照は無い）（事前登録 measurements/m1447_20261129_prereg_rb.txt [3]）。
 /// 盤面は試験の中で置く（英の盤面 seed 41・本番の EconomyStep.Run と Transport.Step を通る）。
 /// 線路と機関車は家計の財でも生産の投入でもない＝EconomyStep の後の州の LastDemand はその月の EconomyStep の需要だけ。
 /// </summary>
@@ -45,48 +45,23 @@ public class RailInfraTransportTests
         return built;
     }
 
-    /// <summary>保守が起きた州の数：同じ盤面で InfraMaintRate 0 の対照よりセメントの需要が大きい州（保守はセメントを maintenance 単位で立てる）。<paramref name="w"/> は回した後の盤面。</summary>
-    static int MaintRegions(World w, bool locoKnown, System.Action<Coefficients>? set)
-    {
-        var ctl = Board(locoKnown, c => { set?.Invoke(c); c.InfraMaintRate = 0; });
-        RunAll(ctl);
-        int n = 0; int cem = w.Coef.CementGoodId;
-        for (int i = 0; i < w.Regions.Count; i++)
-        {
-            Assert.Equal(w.Regions[i].Name, ctl.Regions[i].Name);
-            if (w.Regions[i].Markets[cem].LastDemand > ctl.Regions[i].Markets[cem].LastDemand) n++;
-        }
-        return n;
-    }
-
     [Fact]
-    public void T1a_建設と保守のある盤面でEconomyStepは線路と機関車の需要を立てない()
+    public void T1a_建設のある盤面でEconomyStepは線路と機関車の需要を立てない()
     {
+        // (1803) c239sw インフラ保守の払いを消した＝旧の T1b〈保守 0 の盤面〉はこの盤面と同じになったので 1 本にした（保守の払いが 0 の番人は SeatWearOnlyTests.G1）。
         var w = Board(true);
         int built = RunAllCountBuilt(w);
         Assert.True(built >= 1, $"前提：建設が結実した州 {built}");
-        Assert.True(MaintRegions(w, true, null) >= 1, "前提：保守が起きた州が無い");
         AssertNoRailLocoDemand(w, "既定の盤面");
     }
 
     [Fact]
-    public void T1b_保守0の盤面で建設は線路と機関車の需要を立てない()
-    {
-        var w = Board(true, c => c.InfraMaintRate = 0);
-        int built = RunAllCountBuilt(w);
-        Assert.True(built >= 1, $"前提：建設が結実した州 {built}");
-        AssertNoRailLocoDemand(w, "InfraMaintRate 0");
-    }
-
-    [Fact]
-    public void T1c_建設0の盤面で保守は線路と機関車の需要を立てない()
+    public void T1c_建設0の盤面でEconomyStepは線路と機関車の需要を立てない()
     {
         System.Action<Coefficients> set = c => c.IndInvestmentSpeed = 0;
         var w = Board(true, set);
         int built = RunAllCountBuilt(w);
         Assert.True(built == 0, $"前提：IndInvestmentSpeed 0 で建設が結実した州 {built}");
-        int maint = MaintRegions(w, true, set);
-        Assert.True(maint >= 1, $"前提：保守が起きた州 {maint}");
         AssertNoRailLocoDemand(w, "IndInvestmentSpeed 0");
     }
 
@@ -97,8 +72,6 @@ public class RailInfraTransportTests
         var c = w.Coef;
         Assert.False(Discovery.RailTransport(w.Discovered), "前提：機関車が未発見");
         RunAll(w);
-        int maint = MaintRegions(w, false, null);
-        Assert.True(maint >= 1, $"前提：保守が起きた州 {maint}");
         AssertNoRailLocoDemand(w, "発見の前（EconomyStep の後）");
         double rail0 = 0, loco0 = 0, track0 = 0;
         foreach (var r in w.Regions) { rail0 += r.Markets[c.RailGoodId].Stock; loco0 += r.Markets[c.LocoGoodId].Stock; track0 += r.RailTrack; }

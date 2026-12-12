@@ -992,11 +992,10 @@ public static class EconomyStep
         // 地域の工業化投資：投資家（資本家）が貯蓄から「建設の束」を買い工業化度を積む（→生産性↑・都市化上限↑）
         double construction = 0;
         double privateIndPerConstruction = coef.IndPerConstruction;   // privateIndPerConstruction〔履歴 EconomyStep.cs#137〕
-        double maintenance = 0;
         ConsBundle bundle = ConsBundle.Steel(coef);   // 資本家の建設の頭（BundleOf）か下の工場建設の頭で決め、需要・決済・繰越が同じ組を読む〔履歴 EconomyStep.cs#138〕
         double factoryBuildUnits = 0;   // プレイヤーの工場建設（特定財）が今月消費する建設の束（材料・国庫負担。工賃はStepConstruction）
         double conLaborUnits = 0;        // 経5：資本家建設の工賃を労働力財として立てた需要量（工賃予算/労働価格・配給前）。〔履歴 EconomyStep.cs#139〕
-        double railCoalGate = 0;         // railCoalGate〔履歴 EconomyStep.cs#140〕
+        // (1803) c239sw 鉄道の石炭の門 railCoalGate は保守と一緒に消した。〔履歴 EconomyStep.cs#140〕
         double airFuelNeed = 0, airFuelWant = 0, motorFuelWant = 0;   // need=afford前の必要量（充足率の分母）・want=発注量（決済はこの量×ration＝militaryDemandの他の書き手と混ざらない）〔履歴 EconomyStep.cs#141〕
         // 経17：資本家建設束のうち先月から繰越した資材（律速で使い残した非律速成分）を今月適用した量（good.Id添字）。〔履歴 EconomyStep.cs#142〕
         double[]? conCarryApplied = null;
@@ -1006,7 +1005,6 @@ public static class EconomyStep
         {
             bundle = BundleOf(region, coef);
             double costPerUnit = bundle.Cost(region);   // 建設の資材の束の費用（K の1本）
-            double cP = Math.Max(region.Markets[coef.CementGoodId].Price, Eps);   // インフラ保守の単価（下の maintCostPerUnit）
             double buildCostPerUnit = costPerUnit;
             // 〔履歴 EconomyStep.cs#145〕
             double budget = coef.IndInvestmentFrac.Close(Math.Max(0, region.Pops[region.InvestorPopIndex].Savings.Value));   // (1408) 項 5：型のまま読む（旧 .Value*）
@@ -1050,35 +1048,7 @@ public static class EconomyStep
             }
             // 式・順序は抽出前と同一＝ CapitalEnabled=true の州ではビット恒等。〔履歴 EconomyStep.cs#157〕
             AccumulateFactoryBuild(region, coef, bundle, investDemand, ref factoryBuildUnits, world);
-            bool railLoco = coef.RailGoodId < ng && coef.LocoGoodId < ng;
-            // インフラ保守：敷設済みインフラは工業化水準に比例して毎期保守材を食う（成長が止まっても消費先が持続＝死蔵解消）。
-            // 建設で使った残りの投資予算で賄える分だけに制限＝投資家の資金繰りを超えない（貯蓄が負にならない）。
-            double maintCostPerUnit = cP;   // 線路と機関車の保守は Transport の敷きと TransportDecay の 1 本
-            // AdvLaborId〔履歴 EconomyStep.cs#158〕
-            if (Catalog.AdvLaborId < ng)
-                maintCostPerUnit += coef.MaintAdvLaborRate * Math.Max(region.Markets[Catalog.AdvLaborId].Price, Eps)
-                                   + coef.MaintLaborRate * Math.Max(region.Markets[Catalog.LaborId].Price, Eps);   // 運行要員の係数化
-            // 投資予算の律速にも同項＝上の運行要員費と同じ作法。〔履歴 EconomyStep.cs#159〕
-            if (coef.RailCoalRate > 0 && railLoco && Catalog.CoalId < ng)
-            {
-                railCoalGate = Discovery.RailTransport(region.Discovered) ? 1.0 : 0.0;   // 機関車の発見（2値）
-                maintCostPerUnit += coef.RailCoalRate * railCoalGate * Math.Max(region.Markets[Catalog.CoalId].Price, Eps);
-            }
-            double maintBudget = Math.Max(0, budget - construction * buildCostPerUnit);
-            maintenance = coef.InfraMaintRate * region.TotalIndustrialization;   // 保守は立っている資本の総量に比例（座礁設備も維持費を食う＝先行国の足枷。〔履歴 EconomyStep.cs#160〕
-            if (maintCostPerUnit > Eps) maintenance = Math.Min(maintenance, maintBudget / maintCostPerUnit);
-            investDemand[coef.CementGoodId] += maintenance;                          // 構造物（建屋・橋梁）の保守
-            if (railLoco)
-            {
-                if (railCoalGate > 0) investDemand[Catalog.CoalId] += maintenance * coef.RailCoalRate * railCoalGate;   // railCoalGate〔履歴 EconomyStep.cs#161〕
-            }
-            // 鉄道・船舶の運行要員：機関士・保線技師（高度労働力）＋火夫・荷役（労働力）。
-            // インフラが本格稼働するほど技師の需要が立ち、その価値が上がる（教育→技師の供給と噛み合う）。
-            if (Catalog.AdvLaborId < ng)
-            {
-                investDemand[Catalog.AdvLaborId] += maintenance * coef.MaintAdvLaborRate;
-                investDemand[Catalog.LaborId] += maintenance * coef.MaintLaborRate;
-            }
+            // (1803) c239sw インフラ保守の払い（工業化度に比例するセメント・技師・労働・鉄道の石炭の需要）を消した＝席の傷みと二重・何も直さない払い（設計 skeleton_1209 丁）。席の傷みの建て直しは建設が受け持つ。鉄道の石炭の需要も一緒に消え、代わりの運転費は足さない。〔履歴 EconomyStep.cs#158〕〔履歴 EconomyStep.cs#159〕〔履歴 EconomyStep.cs#160〕〔履歴 EconomyStep.cs#161〕
             // (1750) c223se 投資家の送電網の敷設（送電容量の在庫と劣化）は消した＝工場の電化の判断が消え、容量の頭打ちを電動のレシピへ付け替えると汎用の投入の道に例外が要るため（案 (α)）。(1789) c235el 送電網と電化インフラの財も消した。
         }
         else if (coef.MachineGoodId < ng && coef.CementGoodId < ng)
@@ -1930,30 +1900,7 @@ public static class EconomyStep
             revenue[lg] += lGot * clearPrice[lg];
         }
 
-        // インフラ保守の決済：投資家が保守材（セメント）＋運行要員（高度労働力・労働力）を買う
-        // （敷設後の維持費。建設の有無に関わらず＝定常でも消費先が持続）。
-        if (maintenance > 0)
-        {
-            double cemQ = maintenance * ration[coef.CementGoodId];
-            double cost = cemQ * clearPrice[coef.CementGoodId];
-            revenue[coef.CementGoodId] += cemQ * clearPrice[coef.CementGoodId];
-            if (Catalog.AdvLaborId < ng)
-            {
-                double advQ = maintenance * coef.MaintAdvLaborRate * ration[Catalog.AdvLaborId];
-                double labQ = maintenance * coef.MaintLaborRate    * ration[Catalog.LaborId];
-                cost += advQ * clearPrice[Catalog.AdvLaborId] + labQ * clearPrice[Catalog.LaborId];
-                revenue[Catalog.AdvLaborId] += advQ * clearPrice[Catalog.AdvLaborId];   // 機関士・保線技師（技師の収入）
-                revenue[Catalog.LaborId] += labQ * clearPrice[Catalog.LaborId];         // 火夫・荷役（労働者の収入）
-            }
-            if (railCoalGate > 0 && Catalog.CoalId < ng)
-            {
-                double coalQ = maintenance * coef.RailCoalRate * railCoalGate * ration[Catalog.CoalId];   // 投資家が支払い石炭生産者の売上へ（保存）。〔履歴 EconomyStep.cs#300〕
-                cost += coalQ * clearPrice[Catalog.CoalId];
-                revenue[Catalog.CoalId] += coalQ * clearPrice[Catalog.CoalId];
-            }
-            region.Pops[region.InvestorPopIndex].PaidPerMonth += new MoneyPerMonth(cost);
-            if (insSpend is not null) Instruments.AddSpend(insSpend, region.Pops[region.InvestorPopIndex].ClassId, Instruments.ExtraSlot(Instruments.SpendExtra.InfraMaintenance), cost, 0, cost);   // InvestorPopIndex〔履歴 EconomyStep.cs#301〕
-        }
+        // (1803) c239sw インフラ保守の決済（投資家がセメント・技師・労働・鉄道の石炭を買う払い）も消した。計器の支出の枠〈インフラ保守〉も消した（spend_s の添字 2 は欠番＝0 の行は書かないので表の形は変わらない）。〔履歴 EconomyStep.cs#300〕〔履歴 EconomyStep.cs#301〕
 
         // (1750) c223se 投資家の送電網の決済と送電容量の積み増し・劣化は消した（敷設の段と同じ理由）。計器の支出の枠〈送電網〉も消した（spend_s の添字 3 は欠番＝0 の行は書かないので表は変わらない）。InvestorPopIndex〔履歴 EconomyStep.cs#302〕
 
