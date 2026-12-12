@@ -1,0 +1,54 @@
+# (1829) c247hy 突然変異の表 v2（追記 §12・木 a0bb252ce・使い捨ての木 D:/PoB_work/c247hy_work/mut_a0bb252ce は回した後に消した）
+# 台本：bash scripts/instruments/c247hy/mut_hy.sh <木> D:/PoB_work/c247hy_work/mutart_a0bb252ce <表>（名指しの --filter＝HydroMachineMidLifeTests|ElecInfraRemovalHydroTests・13 本）
+# 予言（§12）：μ1→G1・G2 赤／μ2→G2 赤／μ3→G3 赤（G4 緑）／μ4→G4 赤（G3 緑）／突然変異なし→13 本緑
+# 赤の値：μ3 の G3 比 0.5000・μ4 の G4 比 28.6946（文の〈約 2〉より大きい＝四半期の中で割り当てが頭数を読み返して広がった〈推〉・門の 0.9〜1.1 の外で赤）
+base	HydroMachineMidLifeTests.G1_	緑
+base	HydroMachineMidLifeTests.G2_	緑
+base	HydroMachineMidLifeTests.G3_	緑
+base	HydroMachineMidLifeTests.G4_	緑
+base	ElecInfraRemovalHydroTests.G3_	緑
+base	ElecInfraRemovalHydroTests.G3b_	緑
+base	ElecInfraRemovalHydroTests.G3c_	緑
+base	ElecInfraRemovalHydroTests.G3d_	緑
+base	ElecInfraRemovalHydroTests.G4_	緑
+base	成功!   -失敗:     0、合格:    13、スキップ:     0、合計:    13、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+mu1	HydroMachineMidLifeTests.G1_	赤
+mu1	HydroMachineMidLifeTests.G2_	赤
+mu1	HydroMachineMidLifeTests.G3_	緑
+mu1	HydroMachineMidLifeTests.G4_	緑
+mu1	ElecInfraRemovalHydroTests.G3_	緑
+mu1	ElecInfraRemovalHydroTests.G3b_	緑
+mu1	ElecInfraRemovalHydroTests.G3c_	緑
+mu1	ElecInfraRemovalHydroTests.G3d_	緑
+mu1	ElecInfraRemovalHydroTests.G4_	緑
+mu1	失敗!   -失敗:     2、合格:    11、スキップ:     0、合計:    13、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2	HydroMachineMidLifeTests.G1_	緑
+mu2	HydroMachineMidLifeTests.G2_	赤
+mu2	HydroMachineMidLifeTests.G3_	緑
+mu2	HydroMachineMidLifeTests.G4_	緑
+mu2	ElecInfraRemovalHydroTests.G3_	緑
+mu2	ElecInfraRemovalHydroTests.G3b_	緑
+mu2	ElecInfraRemovalHydroTests.G3c_	緑
+mu2	ElecInfraRemovalHydroTests.G3d_	緑
+mu2	ElecInfraRemovalHydroTests.G4_	緑
+mu2	失敗!   -失敗:     1、合格:    12、スキップ:     0、合計:    13、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu3	HydroMachineMidLifeTests.G1_	緑
+mu3	HydroMachineMidLifeTests.G2_	緑
+mu3	HydroMachineMidLifeTests.G3_	赤
+mu3	HydroMachineMidLifeTests.G4_	緑
+mu3	ElecInfraRemovalHydroTests.G3_	緑
+mu3	ElecInfraRemovalHydroTests.G3b_	緑
+mu3	ElecInfraRemovalHydroTests.G3c_	緑
+mu3	ElecInfraRemovalHydroTests.G3d_	緑
+mu3	ElecInfraRemovalHydroTests.G4_	緑
+mu3	失敗!   -失敗:     1、合格:    12、スキップ:     0、合計:    13、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu4	HydroMachineMidLifeTests.G1_	緑
+mu4	HydroMachineMidLifeTests.G2_	緑
+mu4	HydroMachineMidLifeTests.G3_	緑
+mu4	HydroMachineMidLifeTests.G4_	赤
+mu4	ElecInfraRemovalHydroTests.G3_	緑
+mu4	ElecInfraRemovalHydroTests.G3b_	緑
+mu4	ElecInfraRemovalHydroTests.G3c_	緑
+mu4	ElecInfraRemovalHydroTests.G3d_	緑
+mu4	ElecInfraRemovalHydroTests.G4_	緑
+mu4	失敗!   -失敗:     1、合格:    12、スキップ:     0、合計:    13、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,42 @@
+(1829) c247hy 突然変異の表（木 dc8f7c5e9・台本 scripts/instruments/c247hy/mut_hy.sh・使い捨ての木 D:/PoB_work/c247hy_work/mut_dc8f7c5e9・試験のログ D:/PoB_work/c247hy_work/mutart_dc8f7c5e9.test_<名>.log）
+予言（事前登録 §4）：μ1→G1・G2 赤／μ2→G2 赤／μ3→G3 赤。結果は予言どおり。base（突然変異なし）は 12 本とも緑。
+base	HydroMachineMidLifeTests.G1_	緑
+base	HydroMachineMidLifeTests.G2_	緑
+base	HydroMachineMidLifeTests.G3_	緑
+base	ElecInfraRemovalHydroTests.G3_	緑
+base	ElecInfraRemovalHydroTests.G3b_	緑
+base	ElecInfraRemovalHydroTests.G3c_	緑
+base	ElecInfraRemovalHydroTests.G3d_	緑
+base	ElecInfraRemovalHydroTests.G4_	緑
+base	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+base	成功!   -失敗:     0、合格:    12、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu1	HydroMachineMidLifeTests.G1_	赤
+mu1	HydroMachineMidLifeTests.G2_	赤
+mu1	HydroMachineMidLifeTests.G3_	緑
+mu1	ElecInfraRemovalHydroTests.G3_	緑
+mu1	ElecInfraRemovalHydroTests.G3b_	緑
+mu1	ElecInfraRemovalHydroTests.G3c_	緑
+mu1	ElecInfraRemovalHydroTests.G3d_	緑
+mu1	ElecInfraRemovalHydroTests.G4_	緑
+mu1	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu1	失敗!   -失敗:     2、合格:    10、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu2	HydroMachineMidLifeTests.G1_	緑
+mu2	HydroMachineMidLifeTests.G2_	赤
+mu2	HydroMachineMidLifeTests.G3_	緑
+mu2	ElecInfraRemovalHydroTests.G3_	緑
+mu2	ElecInfraRemovalHydroTests.G3b_	緑
+mu2	ElecInfraRemovalHydroTests.G3c_	緑
+mu2	ElecInfraRemovalHydroTests.G3d_	緑
+mu2	ElecInfraRemovalHydroTests.G4_	緑
+mu2	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu2	失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+mu3	HydroMachineMidLifeTests.G1_	緑
+mu3	HydroMachineMidLifeTests.G2_	緑
+mu3	HydroMachineMidLifeTests.G3_	赤
+mu3	ElecInfraRemovalHydroTests.G3_	緑
+mu3	ElecInfraRemovalHydroTests.G3b_	緑
+mu3	ElecInfraRemovalHydroTests.G3c_	緑
+mu3	ElecInfraRemovalHydroTests.G3d_	緑
+mu3	ElecInfraRemovalHydroTests.G4_	緑
+mu3	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu3	失敗!   -失敗:     1、合格:    11、スキップ:     0、合計:    12、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
