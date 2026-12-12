@@ -16,7 +16,8 @@ public class InstrumentHookClosureTests
     private const int Quarters = 10;
 
     /// <summary>(1610) c185s2 ㊴ 種の選び直し：全表の走りと選んだ表の走り（Run）の盤面の種 1789→1791（表の名の印 s1789 はそのまま）。前提〈この 10 四半期で疫病が 1 度は当たり epi_s が出る〉は軌道に依る＝S2a のデータの木の種 1789 は当たらない・種 1791 は基線の木とデータの木の両方でクラスの全てが緑（measurements/m1610_20261204/seed_probe.txt）。</summary>
-    private const ulong RunSeed = 1791UL;
+    // (1820) c244sd ㊴ 種の選び直し 1791→1792：前提〈10 四半期で講和の値踏み（peaceva_s・PvStates）が 1 度は起きる〉は軌道に依る＝補助の依存の倍を消した木で種 1791 は起きない。種 1792 は旧 b59aa718e と新の両方でクラスの全てが緑（measurements/m1820_20261212/seed_probe.txt）。
+    private const ulong RunSeed = 1792UL;
 
     private static MultiNationSim Make(ulong seed = 1789UL)
     {
