@@ -1,0 +1,47 @@
+# (1833) c248bs 突然変異の 2 回目（反証役の指摘で (a) を消した後の木 320bc2222・台本 scripts/instruments/c248bs/mut_bs.sh・使い捨ての木 D:/PoB_work/c248bs_work/mut・置き場 mutart2）
+# 予言（事前登録の追記 8238e710e）：μ0 G1・G2 赤／μ1 G1・G2 赤／μ2 G2 赤（G1 緑）／μ3 G2b 赤／base 全て緑 → 全て一致
+tree	320bc2222
+base	G1_	緑
+base	G2_	緑
+base	G2b_	緑
+base	G3_	緑
+base	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+base	成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 571 ms - PriceOfBread.Tests.dll (net10.0)
+mu0	G1_	赤
+mu0	G2_	赤
+mu0	G2b_	緑
+mu0	G3_	緑
+mu0	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu0	失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 240 ms - PriceOfBread.Tests.dll (net10.0)
+mu1	G1_	赤
+mu1	G2_	赤
+mu1	G2b_	緑
+mu1	G3_	緑
+mu1	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu1	失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 229 ms - PriceOfBread.Tests.dll (net10.0)
+mu2	G1_	緑
+mu2	G2_	赤
+mu2	G2b_	緑
+mu2	G3_	緑
+mu2	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu2	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 222 ms - PriceOfBread.Tests.dll (net10.0)
+mu3	G1_	緑
+mu3	G2_	緑
+mu3	G2b_	赤
+mu3	G3_	緑
+mu3	合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+mu3	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 230 ms - PriceOfBread.Tests.dll (net10.0)
+end	06:37:55
+## 差分 mu0
+-        bool hasPrev = prevSum > 1e-9;
++        bool hasPrev = false;
+## 差分 mu1
+-        if (hold is null) return;
++        return;
+## 差分 mu2
+-        if (hasPrev && frozenCount > 0)
++        if (hasPrev && frozenCount > 0 && tpSum > 1e-9)
+## 差分 mu3
+-        bool hasPrev = prevSum > 1e-9;
++        bool hasPrev = true;
+## 読み手の旗 0 の確かめ（基線の生を M と基線の両方に掛けた＝何もしない実装）：read_bs.py --m keep_1832/base_ins --base keep_1832/base_ins --seeds 1-1 → P1・P2 は〈数えられない（新しい列が無い）〉・P3 は〈外れ〉（露 0.018→0.018・普 0.838→0.838）＝何もしない実装では予言が当たらない
