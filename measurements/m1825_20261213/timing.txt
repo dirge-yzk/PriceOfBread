@@ -16,3 +16,5 @@ readers end M 01:13:56・S11 01:12:52
 keep mv 01:14:41
 old keep delete start 01:18:51 D:/PoB_work/keep_1822 E:/PoB_work/keep_1822 (floor D 49.9<68 E 52.5<53)
 docs 01:20:38
+scan start 01:20:52 head=7bd8a1578
+scan green 01:23:42 282
