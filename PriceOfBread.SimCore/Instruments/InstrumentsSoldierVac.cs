@@ -11,14 +11,16 @@ public static partial class Instruments
     internal const string SoldierVacHeaderText = "year\tq\tnation\tlawCode\tatWarFlag\tregions\tzeroStart\tzeroVac\tzeroVacColonial\tzeroFilled"
         + "\tfillZeroK\tvacZeroK\toverfillZeroK\tfillPosK\toverfillPosK\teqN\teqSumLogLast\teqMaxAbsLogLast\teqSumLogNow\teqMaxAbsLogNow"
         + "\tseatPayRate\teqSumLogK\teqMaxAbsLogK"
-        + "\tdrawWarHomeK\tdrawWarColonialK\tdrawWarMilPopHome\tdrawWarMilPopColonial\tdrawPeaceHomeK\tdrawPeaceColonialK";
+        + "\tdrawWarHomeK\tdrawWarColonialK\tdrawWarMilPopHome\tdrawWarMilPopColonial\tdrawPeaceHomeK\tdrawPeaceColonialK"
+        + "\trecruitWageEarnedUnit\trecruitWageLaborPriceUnit\tlaborUnsoldShare";
 
     sealed class SoldierVacAcc
     {
         public int Regions, ZeroStart, ZeroVac, ZeroVacColonial, ZeroFilled, EqN;
         public double FillZero, VacZero, OverZero, FillPos, OverPos, EqSumLast, EqMaxLast, EqSumNow, EqMaxNow, K, EqSumK, EqMaxK;
         public double CurStart, CurVac; public bool CurOn;
-        public double DrawConsHome, DrawConsCol, DrawConsMilHome, DrawConsMilCol, DrawVolHome, DrawVolCol;   // (1206) 徴募の引き（Military.DrawFromPool）：強制（conscription 真）の量・足した闘争度×人口・強制でない量＝本国格／植民地格
+        public double DrawConsHome, DrawConsCol, DrawConsMilHome, DrawConsMilCol, DrawVolHome, DrawVolCol;
+        public double RwEarnUnit, RwLaborUnit, RwUnsold;   // (1826) c246rw 社会移動の頭の国の単価：旧の式（所得の欄）・新しい式（人力の労働の売れた量×州の値段）・人力の労働の売れ残りの割合   // (1206) 徴募の引き（Military.DrawFromPool）：強制（conscription 真）の量・足した闘争度×人口・強制でない量＝本国格／植民地格
     }
     sealed class SoldierVacSink { public System.IO.StreamWriter? W; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SoldierVacAcc> SoldierVacAccs = new();
@@ -35,6 +37,27 @@ public static partial class Instruments
             pa += keep ? p.Size : p.Size * p.AgeShare(16, 60);
         }
         return pa > 1e-9 ? pe / pa : 0;
+    }
+
+    /// <summary>(1826) c246rw 州の募集の 2 階級（兵でない A・B）を LaborPopIndex に持つ人力の労働の作り手（労働力か農業労働力・レシピ名が空・投入なし・倒産でない）の
+    /// 売れた量×州の値段の和（bill）・売れた量の和・産出の和。売れた量＝産出×州の市場の LastSold÷LastProduced（LastProduced が 0 なら 0）。計器が自分で組む（Military を呼ばない）。</summary>
+    static void SoldierVacLaborBill(Region r, Coefficients c, out double bill, out double sold, out double output)
+    {
+        bill = 0; sold = 0; output = 0;
+        foreach (var s in r.Producers)
+        {
+            if (s.GoodId != Catalog.LaborId && s.GoodId != Catalog.FarmLaborId) continue;
+            if (s.Bankrupt || s.RecipeName.Length != 0 || s.Inputs.Count != 0) continue;
+            if (s.LaborPopIndex < 0 || s.LaborPopIndex >= r.Pops.Count || s.GoodId >= r.Markets.Length) continue;
+            var lp = r.Pops[s.LaborPopIndex];
+            if (lp.IsSoldier || (lp.ClassId != c.SoldierRecruitClassA && lp.ClassId != c.SoldierRecruitClassB)) continue;
+            var m = r.Markets[s.GoodId];
+            double q = m.LastProduced > 1e-12 ? s.Output * (m.LastSold / m.LastProduced) : 0;
+            if (s.Output > 0) output += s.Output;
+            if (!(q > 0)) continue;
+            sold += q;
+            if (m.Price > 0) bill += q * m.Price;
+        }
     }
 
     /// <summary>社会移動の頭（州の移動の前）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth÷Σ（兵の大きさ×計器が組む単価×SoldierPayMult）を計器が自分で組む。</summary>
@@ -57,6 +80,21 @@ public static partial class Instruments
                 break;
             }
         a.K = den > 1e-9 ? num / den : 0;
+        double eSum = 0, bSum = 0, pSum = 0, sSum = 0, oSum = 0;   // (1826) c246rw 国の旧と新の単価（同じ分母）と売れ残りの割合
+        foreach (var r in w.Regions)
+        {
+            foreach (var p in r.Pops)
+            {
+                if (p.IsSoldier || (p.ClassId != w.Coef.SoldierRecruitClassA && p.ClassId != w.Coef.SoldierRecruitClassB)) continue;
+                eSum += System.Math.Max(0, p.EarnedPerMonth.Value);
+                pSum += keep ? p.Size : p.Size * p.AgeShare(16, 60);
+            }
+            SoldierVacLaborBill(r, w.Coef, out double bl, out double sq, out double oq);
+            bSum += bl; sSum += sq; oSum += oq;
+        }
+        a.RwEarnUnit = pSum > 1e-9 ? eSum / pSum : 0;
+        a.RwLaborUnit = pSum > 1e-9 ? bSum / pSum : 0;
+        a.RwUnsold = oSum > 1e-12 ? 1.0 - sSum / oSum : 0;
     }
 
     internal static void SoldierVacEnter(World w, Region r, Pop soldier, double vac0)
@@ -144,7 +182,7 @@ public static partial class Instruments
             foreach (double v in new[] { a.FillZero, a.VacZero, a.OverZero, a.FillPos, a.OverPos })
                 sb.Append('\t').Append(FR(v));
             sb.Append('\t').Append(I(a.EqN));
-            foreach (double v in new[] { a.EqSumLast, a.EqMaxLast, a.EqSumNow, a.EqMaxNow, a.K, a.EqSumK, a.EqMaxK, a.DrawConsHome, a.DrawConsCol, a.DrawConsMilHome, a.DrawConsMilCol, a.DrawVolHome, a.DrawVolCol })
+            foreach (double v in new[] { a.EqSumLast, a.EqMaxLast, a.EqSumNow, a.EqMaxNow, a.K, a.EqSumK, a.EqMaxK, a.DrawConsHome, a.DrawConsCol, a.DrawConsMilHome, a.DrawConsMilCol, a.DrawVolHome, a.DrawVolCol, a.RwEarnUnit, a.RwLaborUnit, a.RwUnsold })
                 sb.Append('\t').Append(FR(v));
             sk.W.WriteLine(sb.ToString());
             SoldierVacAccs.AddOrUpdate(w, new SoldierVacAcc());
