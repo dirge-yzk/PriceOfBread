@@ -122,7 +122,8 @@ public static partial class Instruments
         if (cap is not null && avg > MerchEps)
         {
             double capSeats = 0;
-            foreach (var p in r.Producers)
+            bool seatRoad = r.SlotsPlaced && c.FactorySlots > 0 && c.RecipeEquipment > 0;   // 置きの前の州の Scale は取り分＝席に数えない
+            if (seatRoad) foreach (var p in r.Producers)
             {
                 if (p.OwnerPopIndex != r.InvestorPopIndex || !p.BuysLabor || p.IsRgo || p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length
                     || Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;

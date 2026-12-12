@@ -41,10 +41,11 @@ public class MeritRiseRatioTests
         return (w, reg);
     }
 
-    /// <summary>資本家の民間の席（試験が自分で選ぶ：持ち主が資本家・労働を買う・RGO でない・役務でない）。</summary>
+    /// <summary>資本家の民間の席（試験が自分で選ぶ：席の置きが済んだ州だけ・持ち主が資本家・労働を買う・RGO でない・役務でない）。</summary>
     private static double HandSeats(Region r)
     {
         double s = 0;
+        if (!r.SlotsPlaced) return 0;   // 置きの前の Scale は席でなく取り分（腕の前の反証 所見 1）
         foreach (var p in r.Producers)
         {
             if (p.OwnerPopIndex != r.InvestorPopIndex || !p.BuysLabor || p.IsRgo || p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length || Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;
@@ -176,6 +177,53 @@ public class MeritRiseRatioTests
         Assert.True(d > 0, "対照：商人が昇っていない");
         Assert.True(Math.Abs(n1 - n0) <= 1e-9 * n0, $"人数の和が変わった（{n0:R}→{n1:R}）");
         Assert.True(Math.Abs(s1 - s0) <= 1e-9 * Math.Abs(s0), $"お金の和が変わった（{s0:R}→{s1:R}）");
+    }
+
+    /// <summary>G6：席の置きの前の州（SlotsPlaced＝false）は資本家の席を 0 と数える＝W は資本家の貯蓄だけ（取り分を席の値段で数えない）。
+    /// 対照：同じ盤面の置き済みの席の値打ちが正（＝条件を外すと期待値が変わる）。席の条件を外す突然変異で赤。</summary>
+    [Fact]
+    public void G6_席の置きの前の州は席を数えない()
+    {
+        var (w, r) = Board();
+        PlaceMerchant(w, r, 1.0);
+        Assert.True(r.SlotsPlaced && HandSeats(r) * SeatPrice(r, w.Coef) > 0, "前提：置き済みの州で資本家の席の値打ちが正");
+        r.SlotsPlaced = false;
+        var mt = r.Pops[r.MerchantPopIndex]; var cap = r.Pops[r.InvestorPopIndex];
+        double exp = Hand(w.Coef.CapitalRiseRatePerQuarter.Value, mt.Size, mt.Savings.Value / mt.Size, cap.Size, cap.Savings.Value);
+        var (d, e) = StepOnce(w, r);
+        Assert.Equal(exp, e, 12);   // 試験の手の席も置きの前は 0
+        Near(exp, d, "置きの前の州");
+    }
+
+    /// <summary>G7：専門職の輪（targets）と職人の道も、商人と同じ手の式で昇る（片方の所だけの取り違えを見る）。
+    /// 盤面＝商人の貯蓄を 0 にし、職人だけ・専門職 1 つだけに持ち金を置く。μ5（専門職の輪だけ閾値を戻す）・μ6（職人の道だけ席の値打ちを落とす）で赤。</summary>
+    [Fact]
+    public void G7_専門職と職人も同じ式で昇る()
+    {
+        int probes = 0;
+        for (int k = 0; k < 2; k++)
+        {
+            var (w, r) = Board();
+            r.Pops[r.MerchantPopIndex].SetSavings(0);
+            int idx = -1;
+            if (k == 0) idx = r.ArtisanPopIndex;
+            else
+                foreach (int i in new[] { r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MeritToIndex })
+                    if (i >= 0 && i != r.ArtisanPopIndex && r.Pops[i].Size > 1e-6) { idx = i; break; }
+            if (idx < 0 || r.Pops[idx].Size <= 1e-6) continue;
+            var t = r.Pops[idx]; var cap = r.Pops[r.InvestorPopIndex];
+            t.EarnedPerMonth = new MoneyPerMonth(0); t.LastEarnedPerMonth = new MoneyPerMonth(0);
+            t.SetSavings(OldLine * OpenMean(r) * t.Size);
+            var c = w.Coef;
+            double m0 = t.Size;
+            double exp = Hand(c.CapitalRiseRatePerQuarter.Value, m0, t.Savings.Value / m0, cap.Size, cap.Savings.Value + HandSeats(r) * SeatPrice(r, c));
+            Meritocracy.Step(w, c);
+            double d = m0 - r.Pops[idx].Size;
+            Assert.True(d > 0, $"{(k == 0 ? "職人" : "専門職")} が昇らない");
+            Near(exp, d, k == 0 ? "職人" : "専門職");
+            probes++;
+        }
+        Assert.Equal(2, probes);   // 対照：職人と専門職の両方を調べた
     }
 
     /// <summary>式の端（純関数）：W≦0 は率×人数・a が NaN か 0 以下は 0・a が巨大でも NaN にならない。</summary>

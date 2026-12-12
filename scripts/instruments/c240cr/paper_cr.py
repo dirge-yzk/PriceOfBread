@@ -58,6 +58,15 @@ def seed_stats(raw, s, predict):
         if not d["time"].startswith("q"):
             continue
         cls[(d["nation"], int(d["year"]), d["className"])] = (fl(d, "sizeK"), fl(d, "savingsStock"))
+    # (1806) 腕の前の反証 所見 1：助走（warm＝助走の後・open＝助走の前）の層の人数＝助走の中の昇格を見る（腕を渡せば arm/base）
+    ow = defaultdict(float)
+    for d in rows(f"{raw}/class_s{s}.tsv"):
+        if d["time"] in ("open", "warm") and d["className"] in ("資本家", "商人", "職人", "技師", "教師", "官僚", "医者"):
+            ow[(d["time"], d["className"])] += fl(d, "sizeK")
+    for cn in ("資本家", "商人", "職人", "技師", "教師", "官僚", "医者"):
+        o, w = ow.get(("open", cn), 0.0), ow.get(("warm", cn), 0.0)
+        out[f"warm_{cn}K"] = w
+        out[f"warmOverOpen_{cn}"] = w / o if o > 0 else float("nan")
     nat_year = defaultdict(lambda: [0.0, 0.0])
     for (n, y, c), (k, sv) in cls.items():
         a = nat_year[(n, y)]
