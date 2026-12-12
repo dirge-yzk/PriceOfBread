@@ -1,0 +1,11 @@
+suite0 start 11:57:42 tree=98aa076f5 (E:)
+suite0 green 12:15:45 3927/0red (18.0 min); full+saveleak start; armZ(D:) and S11(E:) start 12:16:06
+S11 end 12:55:51 rc=0; full+saveleak rc=0 end end=2026-12-12 12:53:49
+readS11 start 12:56:02
+armZ end 13:01:28 rc=0 判定: 恒等 (stage 2, start 12:16, 45.4 min); armZ raw deleted; M start D: 13:03:37
+P5 start E: 13:04:00
+P5 end 13:15:31 rc=0
+M end 13:25:59 (22.4 min) rc=0; readS11 end 13:27:37; readM start 13:27:51
+readM end 13:45:11; keep mv 13:45
+old keeps deleted 13:51 (D:/PoB_work/keep_1805 base_ins, E:/PoB_work/keep_1802 base_ins)
+records 13:45-; scan start 13:55:01
