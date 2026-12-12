@@ -67,4 +67,5 @@ python -X utf8 -I "$S/m1802/rec_fc.py" "$INS" $SB $SE arm > "$OUT/rec_fc.txt" 2>
 python -X utf8 -I "$S/m1799/rec_split.py" gdp base=$BASE arm=$INS > "$OUT/rec_gdp.txt" 2>&1; echo "rec_gdp rc=$?"
 python -X utf8 -I "$S/m1799/rec_split.py" pband base=$BASE arm=$INS > "$OUT/rec_pband.txt" 2>&1; echo "rec_pband rc=$?"
 python -X utf8 -I "$S/m1738/discread.py" "$BASE" "$INS" $SB 10 > "$OUT/discread.txt" 2>&1; echo "discread rc=$?"
+python -X utf8 -I "$S/m1825/rec_merch.py" base="$BASE" arm="$INS" sb=$SB > "$OUT/rec_merch.txt" 2>&1; echo "rec_merch rc=$?"
 echo READDONE
