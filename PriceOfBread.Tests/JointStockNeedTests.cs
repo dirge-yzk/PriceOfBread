@@ -53,7 +53,7 @@ public class JointStockNeedTests
 
     static double Ratio(World w, Coefficients c, bool honor = true) { var (W, S) = Parts(w, c, honor); return W / S; }
 
-    /// <summary>G1：開幕の型の盤面（英・2 四半期）で比は半分点 0.5 の下（飽和しない）・必要性は TermMax·s÷(s＋半分点)。旧の形（μ1）では英の席の値打ち÷年の所得が 0.5 の上＝赤。</summary>
+    /// <summary>G1：開幕の型の盤面（英・2 四半期）で比は半分点 0.5 の下（飽和しない）・必要性は TermMax·s÷(s＋半分点)。旧の形（μ1）で落ちるのは必要性＝N(s) の一致の Assert（試験の側の s は新しい式・エンジンは旧の式）。〈s＜0.5〉の Assert は盤面の性質の確かめで、機構の門は N(s) の一致（腕の前の反証 低 2）。</summary>
     [Fact]
     public void G1_開幕の盤面で比は半分点の下()
     {

@@ -484,7 +484,7 @@ public static class Discovery
                 double seats = 0;
                 foreach (var fp in r.Producers)
                 {
-                    if (fp.OwnerPopIndex != ci || !FactoryEquipment.SignalCounts(fp, c, r.SlotsPlaced)) continue;   // 席の道（置き済み・倒産でない・席が正）で資本家の持つ作り手だけ
+                    if (fp.OwnerPopIndex != ci || !FactoryEquipment.SignalCounts(fp, c, r.SlotsPlaced)) continue;   // 席の道（置き済み・倒産でない・席が正）で資本家の持つ作り手だけ（Meritocracy.CapitalistSeatWorth は資本家の資産として倒産の席も数える・ここは動いている事業の資本の大きさを読むので倒産を外す＝腕の前の反証 中 2）
                     double ps = FactoryEquipment.Holdings(fp).PrivateSeats;
                     if (ps > 0) seats += ps;
                 }

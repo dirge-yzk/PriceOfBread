@@ -47,7 +47,7 @@ def shares(d, s, gtier, newrec):
     return {k: new[k] / tot[k] for k in tot if tot[k] > 0}
 
 
-def firsts(d, s):
+def firsts(d, s, q0=False):
     p = os.path.join(d, f'disc_s{s}.tsv')
     if not os.path.exists(p):
         return None
@@ -55,7 +55,7 @@ def firsts(d, s):
     with open(p, encoding='utf-8', newline='') as f:
         rd = csv.reader(f, delimiter='\t'); h = next(rd); ix = {k: i for i, k in enumerate(h)}
         for r in rd:
-            if r[ix['kind']] == 'E' and r[ix['row']] == '株式会社' and r[ix['quarter']] != '0':
+            if r[ix['kind']] == 'E' and r[ix['row']] == '株式会社' and (r[ix['quarter']] != '0') != q0:
                 out.append((int(r[ix['year']]), float(r[ix['needTerm']])))
     return out
 
@@ -91,6 +91,17 @@ def main():
             if v is None:
                 continue
             allv += [x for _, x in v]; bb = bins(v); b = [i + j for i, j in zip(b, bb)]
+        # B2（(1810) 腕の前の反証 中 1）：全ての国の最初の年の needTerm を年代ごとに：n・35 以上（s≧0.5）・70 に張り付いた（≧69.99）。q0 は開幕の四半期の E 行（開幕から持つ国）。記録だけ（門にしない）。
+        for lab, q0 in (('first', False), ('q0', True)):
+            g = [[0, 0, 0] for _ in range(4)]
+            for s in range(sb, sb + n):
+                v = firsts(d, s, q0)
+                if v is None:
+                    continue
+                for y, x in v:
+                    k = 0 if y <= 1785 else 1 if y <= 1800 else 2 if y <= 1830 else 3
+                    g[k][0] += 1; g[k][1] += x >= 35; g[k][2] += x >= 69.99
+            print(f'B2\t{tag}\t{lab}\t' + '\t'.join(f'{nm} n={a} ge35={b_} pin70={c_}' for nm, (a, b_, c_) in zip(('<=1785', '1786-1800', '1801-1830', '>1830'), g)))
         print(f'B\t{tag}\t<=1785 {b[0]}\t1786-1800 {b[1]}\t1801-1830 {b[2]}\t>1830 {b[3]}\tN={len(allv)}\tneedMed={st.median(allv) if allv else float("nan"):.4g}')
 
 
