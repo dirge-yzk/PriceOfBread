@@ -1,0 +1,4 @@
+mu1
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T32_能力が正の倒産の作り手は新しい列に数えず旧の列には数える [9 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T34_凍った州と動く州で新しい2列が分かれる [< 1 ms]
+失敗!   -失敗:     2、合格:    36、スキップ:     0、合計:    38、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
