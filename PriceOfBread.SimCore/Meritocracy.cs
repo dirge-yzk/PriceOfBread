@@ -8,12 +8,13 @@ public static class Meritocracy
     {
         Span<int> targets = stackalloc int[5];
         bool fallReform = c.FallAnchorReform > 0; bool commonerMean = c.FallAnchorCommonerMean > 0;
-        double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan);
+        var poolMemo = new double[3 * w.Regions.Count]; var poolHave = new bool[w.Regions.Count];   // (1834) c248wp2 Step の頭の 2 か所（EstablishmentOf と SeatPayRate）が同じ状態で組む州の賃金の和を共有（頭で作り終わりで捨てる・移動の途中の EmptySeatIncome には使わない＝移動の後は POP が変わる）
+        double seatsNat = Military.EstablishmentOf(w, c, out double seatNatMan, null, out _, poolMemo, poolHave);
         bool atWar = w.AtWarNow;
         double dischargeQ = Calendar.OverSteps(c.SoldierMigrationRatePerMonth.Value, Calendar.MonthsPerQuarter);
         double volunteers = 0;
         bool ins = Instruments.On;
-        _seatWorld = w; _seatPayRate = SeatPayRate(w, c);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
+        _seatWorld = w; _seatPayRate = SeatPayRate(w, c, poolMemo, poolHave);   // 社会移動の頭の国の兵の受け取りの比（州の移動の前）
         if (ins) Instruments.SoldierVacBegin(w);
         if (ins) Instruments.ClsBegin(w);
         foreach (var r in w.Regions)
@@ -405,17 +406,19 @@ public static class Meritocracy
     /// <summary>国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の EarnedPerMonth ÷ Σ（兵の大きさ×州の単価×SoldierPayMult）。
     /// 兵の給与（Simulation.cs の SoldierPayBudget＝満額×充足＋幹部の給与・×payRate）を、大きさ 0 の席の読みと同じ単価で割った物＝分子と分母を同じ規則で。
     /// 大きさ＞0 の兵がいなければ 0（誰も受け取っていない）。</summary>
-    private static double SeatPayRate(World w, Coefficients c)
+    private static double SeatPayRate(World w, Coefficients c, double[]? poolMemo = null, bool[]? poolHave = null)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double num = 0, den = 0;
-        foreach (var r in w.Regions)
+        for (int ri = 0; ri < w.Regions.Count; ri++)
         {
+            var r = w.Regions[ri];
             if (r.SoldierPopIndex < 0 || r.SoldierPopIndex >= r.Pops.Count) continue;
             var s = r.Pops[r.SoldierPopIndex];
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            den += s.Size * Military.RecruitWage(r, c, keep: keep) * c.SoldierPayMult;
+            double wage = poolMemo is not null && poolHave is not null && poolHave[ri] ? Military.RecruitWageOf(poolMemo[3 * ri], poolMemo[3 * ri + 1], poolMemo[3 * ri + 2], keep) : Military.RecruitWage(r, c, keep: keep);
+            den += s.Size * wage * c.SoldierPayMult;
         }
         return den > 1e-9 ? num / den : 0;
     }

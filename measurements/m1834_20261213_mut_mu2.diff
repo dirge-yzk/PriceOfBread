@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Military.cs b/PriceOfBread.SimCore/Military.cs
+index 9770d3e3e..6d8734c9a 100644
+--- a/PriceOfBread.SimCore/Military.cs
++++ b/PriceOfBread.SimCore/Military.cs
+@@ -127,7 +127,7 @@ public static class Military
+     }
+ 
+     /// <summary>(1834) c248wp2 <see cref="RecruitWage"/> と同じ式を、組み済みの (bill, adults, heads) から（足す順・割る順は同じ）。</summary>
+-    internal static double RecruitWageOf(double bill, double adults, double heads, bool keep) => keep ? (heads > 1e-9 ? bill / heads : 0) : (adults > 1e-9 ? bill / adults : 0);
++    internal static double RecruitWageOf(double bill, double adults, double heads, bool keep) => !keep ? (heads > 1e-9 ? bill / heads : 0) : (adults > 1e-9 ? bill / adults : 0);
+ 
+     internal static double SoldierPayFull(World w, Coefficients c)
+     {
