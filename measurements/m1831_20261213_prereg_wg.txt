@@ -1,0 +1,20 @@
+m1831 事前登録 線 c247wg（恒等・試験だけ）仮番号 (1831)  木 bf38255da（c246wf の 2 回目）
+[1] 判定: 試験だけ（SimCore 0 行）。畳まない。予言＝成績表・計器の表・.cost は m1828 と同じ・腕 Z は要らない。名簿の値は持たない（SimCore に触れない）。
+[読み] c246wf の W1・W2 が変異を見分けなかった理由を式から読んだ（読みの記録＝試験の前に書く）。
+  Math.Min(wedge,0.0) は wedge<0 なら wedge そのもの＝M1（:908 の Min を外す）は負の楔の盤面では同じ値で、緑が当然。
+  Min が効くのは wedge>0（関税）の時＝同じ国の売り手の楔は 0（wS2）なので、下界の乗数 lbMul を baseMul で止めないと自国の売り手を飛ばす。
+  よって M1 は〈正の関税×自国の売り手が最安〉の盤面で赤にできる。負の楔の道は別の変異 M1b（Min(wedge,0.0) を 0.0 へ畳む）で守る。
+  :877 は外側が Math.Min(1.0, a1Lb)：TransportMargin≧0 では a1Lb≧1（正の楔）か外しても同じ（負の楔）＝M2 は等価変異（盤面を置いても同じ値）。
+[2] 消す物＝なし。残す物＝BilateralMarket.cs の :874・:877・:896・:908 と uP(:1086)。読み手は SimCore の BilateralMarket.cs のみ。
+    他の線との重なり: c247hy＝Simulation.cs・EconomyStep.cs・Model.cs、c247wp＝Military.cs・Meritocracy.cs・Simulation.cs。BilateralMarket.cs と重ならない。
+[3] 足す試験（予言 +3）PriceOfBread.Tests/ClearingWedgeNonNegativeTests.cs（盤面は ClearingScopeTests.Board の作り・期待は手で置く）
+    W1 正の関税の盤面: 仏の買い手・仏の売り手 D（価格 0.6）・英の売り手 F。関税 tar>0 を試験の中で数える（tar>0 の組の数>0）。
+       手の計算: D の下界 0.6×(1+TM)<lp（買える）かつ mutated 0.6×(1+TM+tar)≧lp（飛ばす）＝前提を Assert。期待＝成約の相手は D だけ（F の輸出 0・買い手の輸入>0）。
+    W2 負の楔の盤面: 英の買い手・英の売り手 U（価格 0.6）・仏の売り手 F（価格 0.8）・CornLawImportPenalty=-0.9・穀物法 Full。
+       手の計算: F の着値の下界 0.8×(1+TM-0.9)<U の着値 0.6×(1+TM)＝F が最良。mutated(0.0)の下界 0.8×(1+TM)≧U の着値。期待＝成約の相手は F。
+    W3 uP: W2 で F の価格＞lp（売り手の価格が買い手の値段を超える）の盤面で、買った量が min(unitA,lp) の式の手の値と一致するか。見分けなければ穴と書く（M3 の記録）。
+    突然変異（使い捨ての木・差分を measurements/ に置く）: M1 :908 の Min を外す→W1 赤／M1b :908 を baseMul+0.0 へ→W2 赤／M2 :877 を外す→等価（赤にならない・理由は上）／M3 uP を unitA へ→W3 赤か、緑なら〈どの時に lp が効くか〉を記録。
+    ㉘ 走査の番人: 書き換える件数 0（試験の新規追加のみ）。WriterRatchet の表: 触れない。
+[4] 腕 Z 不要（SimCore 0 行）。--tests-delta は +3 の予言（W3 が書けなければ +2）。
+[5] フルスイート（SKIPINS=1）を最後の木で。60 分（04:02〜05:02）で M1・M1b が赤にならなければ試験を入れず読みの記録だけを入れて報告する。
+    運賃上乗せ0 の盤面で下界 selP×facL が真の着値を超える件（罰則 -0.9 で 12,713 件）は読みの記録だけ（直すのは挙動の線）。
