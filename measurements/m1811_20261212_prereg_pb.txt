@@ -1,0 +1,36 @@
+(1811) c241pb 事前登録（腕の前・実装の前に単独でコミット）  基準 origin/main 890dcce5f・波241・恒等（計器）
+材料：00一覧 次の波 :995 の 3 行目 ②（0 の 82）・実装ログ (1809)（bankruptFrozenMonths・bankruptMovingMonths は Bankrupt の印の全部＝.cost の倒産より広い）。作者「全て推奨で」で推奨を採った（AI の推奨）。key は pb（z で始めない＝SimCore の計器に触れる恒等）。
+
+[1] 恒等の線・予言 0
+- エンジンのビットは変わらない（溜めは ConditionalWeakTable の中だけ・EconomyStep.cs・.cost の件数・係数・旗・状態に触れない）。
+- pband_s の旧 18 列は全行バイト一致（行を書く条件も変えない）。右端に 2 列が増えるだけ。
+- 新しい 2 列の和 <= (1807) の 2 列の和（新しい集団は Bankrupt の部分集合）〈確〉。
+- 新しい 2 列の和と .cost の倒産（DeadProdBankrupt）の件数との差は、眠りの印の分と、周の後〜PcMonth までの変化の分〈推〉。
+- .cost は 0 秒。浮動小数の順序が変わる箇所：0（整数の数えだけ・旧の列の式は 1 文字も書き換えない）＝紙の台本で旧と新の食い違いの数 0。
+
+[2] 足す物・消す物・読み手
+- 足す列（pband_s の右端 2 列・この順）：bankruptDeadFrozenMonths・bankruptDeadMovingMonths（見出し 20 列）。
+- 集団の条件（EconomyStep.cs:976〜:989 の deadB と同じ式を計器が自分で書く・エンジンの関数は呼ばない）：Bankrupt かつ Capacity==0.0 かつ Output==0.0 かつ ConstructionLeft<=0.0 かつ 〈LaborPopIndex が範囲内で Pops[idx].Size==0.0〉ではない。州×財×月で数え、その州×財の市場が値の凍った月（(1807) の priced の否定）か動く月かで分ける（(1807) と同じ判定）。
+- 呼ぶ順の確かめ（コードを読んだ）：PcMonth は Simulation.MonthSettle の終わり（Simulation.cs:1976 Instruments.MonthClose→Instruments.cs:1390）。.cost の deadB は EconomyStep.Run（Simulation.cs:1921）の周の後。間に輸送・植民地・財政・国営工場・犯罪・軍事・PopDecision・人口動態（Simulation.cs:1922〜:1975）が入る＝Capacity・Output・ConstructionLeft・Pops[].Size は同じ月でも .cost の見た値と違いうる。この食い違い（周の後〜月末の変化分）と眠りの印（EconomyStep の局所の配列＝計器から読めない。.cost は眠りの作り手を除き、この列は含む）を名乗る。件数の桁は M の生で測って記録に書く（予言は置かない）。
+- 同じ周で PcMonth の `new int[gc]` を PcMonthAcc の使い回しの配列へ替える（計器の中だけ・値は同じ）。
+- 触る物：PriceOfBread.SimCore/Instruments/InstrumentsPricecost.cs（PbandHeaderText・PcMonthAcc の欄・PcMonth・PbandRows の右端）・PriceOfBread.Tests/InstrumentsPricecostTests.cs（T31 の列数 18→20 と新しい試験）・scripts/instruments/c241pb/bk_dead.py（新しい読み手）・measurements/m1811_*。
+- 消す物：なし。名簿（抽象値の一掃_名簿.tsv）の InstrumentsPricecost の値：grep 0 件。工業化度・技術水準・条約港は読まない。
+- 読み手の grep（890dcce5f）：bankruptFrozenMonths／BkMoving を読む物＝InstrumentsPricecost.cs・InstrumentsPricecostTests.cs・scripts/instruments/c240pf/floor_priced.py（列名で引く＝列が増えても動く）。pband_s を読む合流の台本は列名で引く（右端に増えるだけ）。Runner 0・App 0・Display 0。
+- 他の線との重なり：js は Discovery.cs ほか・sp は BilateralMarket.cs ほか。InstrumentsPricecost.cs と InstrumentsPricecostTests.cs は pb だけ。WriterRatchetTests は触らない予定。
+
+[3] 足す試験（InstrumentsPricecostTests.cs・4 本）と突然変異
+- T32 能力が正の倒産の作り手は新しい列に数えず、旧の (1807) の列には数える。
+- T33 担い手の人口（Pops[LaborPopIndex].Size）が 0.0 の倒産の作り手は新しい列に数えない（人口 0 でない同じ盤面は数える）。産出が正・建設中の倒産の作り手も数えない。
+- T34 凍った州と動く州で新しい 2 列が分かれる（手で作った数）。
+- T35 旧の 18 列は新しい列があっても手で作った値と同じ（見出しの先頭 18 列・行の先頭 18 列）。
+- 突然変異（使い捨ての木で確かめ出力を measurements/m1811_*/mut_* に置く）：μ1 能力 0 の条件を外す→T32 が赤。μ2 人数 0 の除外を外す→T33 が赤。μ3 新しい 2 列を入れ替える→T34 が赤。T35 は旧の列の式を壊す μ4（旧の凍った側の足し込みを新しい列へ）で赤。
+- ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv・WriterRatchetTests の宣言の表に触れない（計器の欄だけ・.cost の件数・Producer と Market の欄を足さない）＝書き換え予言 0 件。
+- 試験の数の差：Category!=FullLength が +4。
+
+[4] 合流の腕 Z（宣言は ident.sh の旗の字のまま・sp と同じ木で 1 回・段 2）
+  --grown-ok pband_s  --tests-delta 4（sp の分と合わせる数は合流が書く）
+  素の 5 種・計器つき 10 種が m1809 と名乗り行を除いて全行一致（pband_s は右端 2 列を足すだけ）。線は ident・腕を回さない。
+
+[5] 予言（推・採否に使わない＝記録）
+- 1790・1850・1913・1950 年で新しい 2 列の和は (1807) の 2 列の和の 5 割以上〈推〉・凍った側の割合は (1807) の値と同じ向き〈推〉。
+- 採る条件：合流の腕 Z が〈判定: 恒等〉・線の試験が緑（フルスイート SKIPINS=1・走査の番人の束）。結果を見た後に規則を変えない。

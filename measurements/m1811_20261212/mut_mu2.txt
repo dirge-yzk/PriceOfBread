@@ -1,0 +1,3 @@
+mu2
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T33_担い手の人数0と産出正と建設中の倒産の作り手は新しい列に数えない [1 ms]
+失敗!   -失敗:     1、合格:    37、スキップ:     0、合計:    38、期間: 7 s - PriceOfBread.Tests.dll (net10.0)

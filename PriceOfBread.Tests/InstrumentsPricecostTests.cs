@@ -677,11 +677,72 @@ public class InstrumentsPricecostTests
         for (int k = 0; k < 4; k++) { r.Markets[g].Price = price[k]; r.Markets[g].LastShortage = shortage[k]; r.Markets[g].LastDemand = 10; Instruments.PcMonth(w); }
         var rows = Instruments.PbandRows([w], 1790);
         var cols = rows.First(x => x.Split('\t')[2] == Name(g)).Split('\t');
-        Assert.Equal(18, cols.Length);
+        Assert.Equal(20, cols.Length);   // (1811) 右端に 2 列
         Assert.StartsWith("year\tnation\tgood\tregionMonths\tbandHitMonths\tsignFlipMonths\tlnPriceOverRefPlP10\tlnPriceOverRefPlP50\tlnPriceOverRefPlP90\tshortageQtyYear\tdemandQtyYear\tpricedMonths", Instruments.PbandHeaderText);
         Assert.Equal("4", cols[3]); Assert.Equal("2", cols[5]);
         Near(LnOf(r, g, 1.0), Num(cols[6]), 1e-6, "P10"); Near(LnOf(r, g, 1.2), Num(cols[7]), 1e-6, "P50"); Near(LnOf(r, g, 1.3), Num(cols[8]), 1e-6, "P90");
         Near(6.0, Num(cols[9]), 1e-9, "shortageQtyYear"); Near(40.0, Num(cols[10]), 1e-9, "demandQtyYear");
         Assert.Equal("4", cols[11]);   // 需要 10 の 4 か月はみな値の作られた月
+    }
+
+    // (1811) c241pb：.cost の倒産と同じ集団（能力 0・産出 0・建設済み・担い手の人数≠0.0）の作り手×月を値の凍った月と動く月に分けた 2 列。盤面は試験の中で置き、期待値は置いた数から手で作る。
+    private static Producer DeadB(int good, double cap = 0.0, double output = 0.0, double left = 0.0, int popIdx = 0)
+    { var p = Flour(cap, 1.0, output, 0.2); p.GoodId = good; p.Bankrupt = true; p.ConstructionLeft = left; p.LaborPopIndex = popIdx; return p; }
+    private static Dictionary<string, string> DeadRow(World w, int g) => Row(Instruments.PbandRows([w], 1790), Instruments.PbandHeaderText, 0, Name(g));
+
+    [Fact]
+    public void T32_能力が正の倒産の作り手は新しい列に数えず旧の列には数える()
+    {
+        int g = Catalog.FlourId;
+        var r = Reg("a", DeadB(g), DeadB(g, cap: 5.0));   // 動く州（需要 3）に 2 つ
+        r.Markets[g].LastDemand = 3;
+        var w = Wd(new Coefficients(), r); Instruments.PcMonth(w);
+        var row = DeadRow(w, g);
+        Assert.Equal("2", row["bankruptMovingMonths"]); Assert.Equal("1", row["bankruptDeadMovingMonths"]);   // 能力 5 の方は新しい列に入らない
+        Assert.Equal("0", row["bankruptDeadFrozenMonths"]);
+    }
+
+    [Fact]
+    public void T33_担い手の人数0と産出正と建設中の倒産の作り手は新しい列に数えない()
+    {
+        int g = Catalog.FlourId;
+        var r = Reg("a", DeadB(g), DeadB(g, popIdx: 1), DeadB(g, output: 1.0), DeadB(g, left: 3.0), DeadB(g, popIdx: -1), DeadB(g, popIdx: 9));
+        r.Pops.Add(new Pop { Size = 0.0 });   // 添字 1 は人数 0.0
+        r.Markets[g].LastDemand = 3;
+        var w = Wd(new Coefficients(), r); Instruments.PcMonth(w);
+        var row = DeadRow(w, g);
+        Assert.Equal("6", row["bankruptMovingMonths"]);
+        Assert.Equal("3", row["bankruptDeadMovingMonths"]);   // 数えるのは 添字 0（人数 100）・範囲外の -1 と 9（.cost は範囲外なら人数 0 の除外に当たらない）
+        r.Pops[1].Size = 7.0; var w2 = Wd(new Coefficients(), r); Instruments.PcMonth(w2);
+        Assert.Equal("7", DeadRow(w2, g)["bankruptDeadMovingMonths"]);   // 溜めは州ごと＝前の月の 3 に、人数を 0 でなくした月の 4（添字 1 の作り手も数える）を足す
+    }
+
+    [Fact]
+    public void T34_凍った州と動く州で新しい2列が分かれる()
+    {
+        int g = Catalog.FlourId;
+        var rf = Reg("frozen", DeadB(g), DeadB(g), DeadB(g, cap: 2.0), DeadB(Catalog.CoalId));
+        var rm = Reg("moving", DeadB(g));
+        rf.Markets[g].LastDemand = 0; rf.Markets[g].LastProduced = 0; rm.Markets[g].LastDemand = 3;
+        var w = Wd(new Coefficients(), rf, rm);
+        Instruments.PcMonth(w); Instruments.PcMonth(w);
+        var row = DeadRow(w, g);
+        Assert.Equal("4", row["bankruptDeadFrozenMonths"]);   // 凍った州の 2 つ×2 か月（能力正と別の財は数えない）
+        Assert.Equal("2", row["bankruptDeadMovingMonths"]);   // 動く州の 1 つ×2 か月
+        Assert.Equal("6", row["bankruptFrozenMonths"]);       // (1807) の列は能力正も数える
+    }
+
+    [Fact]
+    public void T35_旧の18列は新しい2列があっても手で作った値と同じで見出しの先頭18列は変わらない()
+    {
+        int g = Catalog.FlourId;
+        var r = Reg("a", DeadB(g), Flour(10, 1.0, 5, 0.2)); var w = Wd(new Coefficients(), r);
+        double[] price = [1.0, 1.2, 1.1]; for (int k = 0; k < 3; k++) { r.Markets[g].Price = price[k]; r.Markets[g].LastDemand = 10; r.Markets[g].LastShortage = k; Instruments.PcMonth(w); }
+        var h = Instruments.PbandHeaderText.Split('\t');
+        Assert.Equal(20, h.Length); Assert.Equal("bankruptMovingMonths", h[17]); Assert.Equal("bankruptDeadFrozenMonths", h[18]); Assert.Equal("bankruptDeadMovingMonths", h[19]);
+        var cols = Instruments.PbandRows([w], 1790).First(x => x.Split('\t')[2] == Name(g)).Split('\t');
+        Assert.Equal("3", cols[3]); Assert.Equal("1", cols[5]); Assert.Equal("3", cols[11]);
+        Near(LnOf(r, g, 1.0), Num(cols[6]), 1e-6, "P10"); Near(LnOf(r, g, 1.2), Num(cols[8]), 1e-6, "P90"); Near(3.0, Num(cols[9]), 1e-9, "shortageQtyYear");
+        Assert.Equal("0", cols[16]); Assert.Equal("3", cols[17]); Assert.Equal("0", cols[18]); Assert.Equal("3", cols[19]);
     }
 }
