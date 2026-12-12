@@ -1,0 +1,28 @@
+# (1822) 合流（波244）の予言＝merge の前・腕の前にコミットする（書き手 Opus 5.5・12-12 21:30）。
+基点 b59aa718e（基線 m1819・SOURCE-HASH 2646690e0994c451）。
+
+## 入れる順と木
+- wc（c244wc 6dd82ed8a・恒等〔試験だけ〕・StartWarmupTests.cs〈助走は建材の需要を殺さない〉の門をセメントの値段の比の中央 >0.06 の 3 種へ）→ sd（c244sd 81d09456f・旗の無い挙動の線＝補助への依存の倍率と依存の記録と係数 2 本を消す・A075・名簿 57・234・235・3 回の規則の 1 回目）＝合わせた木（⓪・M・S11・素の 5 種を回す木）。
+- 消す名の grep（★(773)）：sd が消す SubsidyDependence・SubsidySoftBudgetDecay・SubsidyDependenceRatePerMonth は、origin/c244wc の SimCore・Tests・Tests.Ui・Runner・App・Display・scripts で基点と同じ 13 件＝新しい読み手 0。wc が消す名は無い。
+- 衝突の見込み：両線の差分のファイルは重ならない＝衝突なし。
+
+## 腕 Z
+- 起こさない（指示の ⑩：恒等の線 wc は SimCore に 0 行＝IL の比べで足りる）。merge の後に b59aa718e と wc の木の SimCore の差分 0 行を git diff で確かめて記録に書く。
+
+## ⓪（合わせた木・SKIPINS=1・E:）
+- 線のフルスイートの木（wc 89432923f・sd 085163d72〔後の 81d09456f は試験だけ〕）と合わせた木は Tests が違う（両方の試験の変更を持つ）＝⓪ を回す（⑩ の省く条件に当たらない）。
+- 予言：Category!=FullLength 3942（基線 3938＋sd 4＋wc 0）＝--list-tests と一致・欠け 0・赤 0（スキップ 2 は前からの物）。FullLength 6/6。savetest OK・leakhunt 違反なし。sd の G1〜G4・wc の門は緑。
+
+## M（計器つき 10 種・D:）と S11（種 11〜20・E:）（合わせた木・挙動）
+- ⓪ の Category!=FullLength の緑の後に、M（D:）・S11（E:）・FullLength と savetest と leakhunt（E:）を同時に起こす。素の 5 種は M と S11 の後（E:）。
+- 基準の生：M＝D:/PoB_work/keep_1819/base_ins（種 1〜10）・S11＝E:/PoB_work/keep_1819/a11（種 11〜20）。空洞化の〈元からの弱さ〉の基準も同じ 2 つ。ヌル腕は E:/PoB_work/keep_1711/n1 と measurements/m1487_20261201/readN1。
+- 止める線（保留にする物）：クラッシュ・非有限・保存則・savetest・進行不能・発散 1e10 倍・推定の計算量＞248.5 秒・機構の試験の赤（走査の番人を含む）。
+- 記録の段（先頭に書いて採る＝段 ④・上書き 17 (e)）：1 四半期 100 倍・空洞化 1/10 未満〈線が原因〉（an_h2.py -v4 の既定 -ex rule・基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）・史実の桁（10 倍）の外れ・名目 GDP 0 の続き・戦争の 4 つの数・NG・英の国債の不履行。
+- sd の予言（事前登録の写し・世界の数は記録だけ・門にしない）：補助の払いの絶対値 腕÷基線 1.00〜1.5・工場の産出の和 1.00〜1.03・StateFactory の純と crownProppedRgoMonths は向きを決めない（read_sd.py を M と S11 に掛ける）。
+- 計算量：sd の .cost の項は 0・壁の時間 0〜−0.1 秒・上限 +0.3 秒。軌道が変わる分で M の推定は m1819（231.8）の ±5 秒（227〜237 秒）の見込み。上限 248.5 秒の内。外れたら記録の先頭へ。
+- 狙いどおり働いたか：門は sd の単体の機構の試験 G1・G2（支えあり・なしで能力の倍が同じ）・G3（補助の払いが旧の式とビットで同じ）・G4（名が無い）＝⓪ で緑を読む。
+- 最終の採否は S11 で 1 回（同じ止める線）。
+
+## 採ったら
+- 新しい基線 m1822：成績表 b10_20261212_m1822_ins（M）・b10s11_20261212_m1822_ins（S11）・b5_20261212_m1822（素）・注視の表 mon_20261212_m1822.txt・NG ng1822_20261212。
+- keep_1822：base_ins は D:/PoB_work/keep_1822/base_ins（M の生を mv）・a11 は E:/PoB_work/keep_1822/a11（S11 の生を mv）。ident.cfg の B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・TESTS_NONFULL（3942）・NG_BASE を書き換える。
