@@ -1,0 +1,17 @@
+m1827 事前登録 線 c246wf（恒等・清算の負の楔の道）仮番号 (1827)  木 cd685b2ad
+[1] 判定: 試験だけ（SimCore 0 行）。畳まない。予言＝成績表・計器の表・.cost は m1825 と同じ・腕 Z は要らない。
+    理由: duty＝Max(0,tar)+corn×CornLawImportPenalty。corn∈{0,0.5,1}（InternationalMarket.CornFactor）・protect≧0 は式から言えるが、
+    CornLawImportPenalty（Coefficients.cs:90・既定 1.0）は POB_COEF や試験で書ける double で符号の検査が無い＝負（輸入補助）を入れると duty<0 になる。
+    よって 4 か所の Math.Min(wedge,0.0)（BilateralMarket.cs:874・877・896・908）は畳めない。清算の下界の門 lbOn（:842）も CornLawImportPenalty の符号を見ない＝負の楔の道は生きている。
+    uP＝Math.Min(unitA,lp)（:1079）：unitA＝max(min(lp,2 番手),売り手の価格)（:1067-1068）で、売り手の価格＞lp は楔が負（売り手の着値＜価格）の時に起こりうる＝畳めない。
+[2] 消す物＝なし。残す物＝上の 5 か所（読み手: SimCore の BilateralMarket.cs だけ。Instruments.TbRow/T1Row は引数で受けるだけ）。
+    CornLawImportPenalty の読み手: BilateralMarket.cs:870・ProductionDiag.cs:41（Display・Runner・App・scripts は 0）。名簿の値は持つ行に無い＝触れない。
+    他の線との重なり: c246rw は Military.cs・Meritocracy.cs ほか＝BilateralMarket.cs と重ならない。
+[3] 足す試験（+2）PriceOfBread.Tests/ClearingWedgeNonNegativeTests.cs
+    W1 負の CornLawImportPenalty（輸入補助）＋穀物法 全面で、清算の下界 delLB≦真の着値（LbAudit・監査件数＞2000・負の楔の行が現れる＝delLB の下界が baseMul より小さい行の件数＞0 は監査では見えないので T4 型で代える）
+    W2 同じ盤面で下界を使う道と使わない道（LbOffForTest）の軌道が 1 ビットも違わず、評価した件数＞100。
+    突然変異（使い捨ての木）: M1 :908 の Math.Min(wedge,0.0) を外す→W1 か W2 が赤。M2 :877 を外す→W2 が赤（行の門で飛ばす）。M3 :874・:896 は計器の引数だけ＝試験では見えない（既知の穴と名乗る）。
+    uP（:1079）の突然変異は直接見えない穴＝名乗る（TbU1 の式は TradeBilateralInstrumentTests:247 が手で固定）。
+    ㉘ 走査の番人: 書き換える件数 0（試験の新規追加のみ）。WriterRatchet の表: 触れない。
+[4] 腕 Z 不要（SimCore 0 行）。--tests-delta は +2。
+[5] フルスイート（SKIPINS=1）を最後の木で。
