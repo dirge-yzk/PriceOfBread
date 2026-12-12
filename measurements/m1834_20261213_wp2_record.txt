@@ -1,0 +1,6 @@
+(1834) c248wp2 記録（LF）
+最後の木 43f72f49e（コード commit は 2 つ目・試験の補強が 3 つ目）。フルスイート SKIPINS=1：Tests 3690（H1 38・H2 95・I1 350・I2 450・R 2757）緑・Tests.Ui 261 緑・FullLength 6 緑・savetest OK・leakhunt OK・list-tests 3951 と一致（m1832 の 3947 +4）。
+突然変異：μ1（FleetAffordableCost が渡された値を 0.5 倍）→ 初版の試験は緑のままだったので独立の期待値の行を足し、足した後は 2 本赤。μ2（RecruitWageOf の keep 入れ替え）→ 2 本赤。差分 m1834_20261213_mut_mu1.diff・mu2.diff。
+穴（名乗り）：Simulation が渡す値を regularFull にする変異と、Meritocracy の共有を移動の後にも使う変異は、単体の試験では見えない＝合流の腕 Z の仕事。
+前後比較（使い捨て）：base＝fa75610b0・new＝43f72f49e・selfplay-batch 3 - 0 1 100 を base→new→base→new。出力は「前回の基線」の行を除き全行一致（172 行）。壁時計（1 回目はビルド込み）76/59・（2 回目）54/53 秒＝100 四半期では差が出ない（艦の予算は後半の軌道の物）。減る秒の測りは合流の素の 5 種の木で。
+呼ばれる回数の数え：しなかった（残り）。
