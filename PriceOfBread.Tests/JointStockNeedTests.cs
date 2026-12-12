@@ -141,4 +141,34 @@ public class JointStockNeedTests
         Assert.Equal(N(sEx, c), Need(w, c), 9);
         Assert.NotEqual(N(sIn, c), Need(w, c), 9);
     }
+
+    /// <summary>G5（腕の前の追記・μ2 が G2 で緑だった分）：国営の持ち分（BuiltScale）と資本家でない持ち主の席は分子に入らない。
+    /// 開幕の英の盤面は資本家の持つ民間の席ばかり＝1 つの作り手の半分を国営の持ち分にし、別の 1 つの持ち主を資本家でない層へ替える＝試験の側の数え直しと一致し、
+    /// 持ち分と持ち主を問わない数とは違う。⚠壊し方＝民間の席の代わりに Scale を足す・持ち主の絞りを外す → 赤。</summary>
+    [Fact]
+    public void G5_国営の持ち分と資本家でない持ち主の席は分子に入らない()
+    {
+        var w = Britain(out var c);
+        Producer? halfState = null, otherOwner = null; int otherIdx = -1;
+        foreach (var r in w.Regions)
+        {
+            int ci = r.InvestorPopIndex;
+            if (ci < 0 || !r.SlotsPlaced) continue;
+            foreach (var p in r.Producers)
+            {
+                if (p.OwnerPopIndex != ci || !SeatPath(p, c) || p.Bankrupt || !(p.Scale > 0) || p.BuiltScale > 0) continue;
+                if (halfState is null) { halfState = p; continue; }
+                if (otherOwner is null) { otherOwner = p; otherIdx = ci == 0 ? 1 : 0; break; }
+            }
+            if (otherOwner is not null) break;
+        }
+        Assert.True(halfState is not null && otherOwner is not null, "前提が崩れた：資本家の持つ国営の持ち分の無い作り手が 2 つ無い");
+        double before = Ratio(w, c);
+        halfState!.BuiltScale = 0.5 * halfState.Scale;
+        otherOwner!.OwnerPopIndex = otherIdx;
+        double after = Ratio(w, c);
+        Assert.True(after < before, $"国営の持ち分と持ち主の替えで比が下がらない（{before}→{after}）");
+        Assert.Equal(N(after, c), Need(w, c), 9);
+        Assert.NotEqual(N(before, c), Need(w, c), 9);
+    }
 }
