@@ -5,7 +5,6 @@ namespace PriceOfBread.SimCore;
 public sealed partial class InternationalMarket
 {
     internal static long TimeListsTicks, TimeClearTicks;
-    internal static long CntGoods, CntBuyers, CntRollIters, CntScanSteps, CntSkips, CntFills, CntDeals;
     internal static long CntIdleSkips, CntScopeRows, CntScopeFallbacks, CntScopeWalk;
     internal static long CntRowSkipNeed, CntRowSkipRef, CntRowSkipDead, CntRowSkipBudget, CntCutLp, CntWedgeSkips;
     [System.NonSerialized] private long[]? _cost;
@@ -855,7 +854,7 @@ public sealed partial class InternationalMarket
             }
             if (buyers.Count == 0) continue;
             buyers.Sort((x, y) => x.Price != y.Price ? y.Price.CompareTo(x.Price) : nameRank[x.Node].CompareTo(nameRank[y.Node]));   // (1575) S07-053 同上
-            if (swSec is not null) { TimeListsTicks += swSec.ElapsedTicks; swSec.Restart(); CntGoods++; CntBuyers += buyers.Count; }
+            if (swSec is not null) { TimeListsTicks += swSec.ElapsedTicks; swSec.Restart(); }
             var costC = Cost; costC[CostLedger.ClearingRows] += buyers.Count;
             long nEvalLB = 0;
             bool lbAuditOn = LbAudit is not null;
@@ -943,7 +942,6 @@ public sealed partial class InternationalMarket
                 if (ts is not null) ts.Scan(tr, t, lp, left, capLeft, baseMul, wedge, duty, sellCheap, cornPen);
                 while (true)
                 {
-                    if (MultiNationSim.TimeOn) CntRollIters++;
                     if (++guard > RolloverGuardMax) { tsWhy = Instruments.TsExit.Guard; break; }
                     if (!keepBest)
                     {
@@ -996,7 +994,6 @@ public sealed partial class InternationalMarket
                         {
                             if (left[s2] <= 1e-12)
                             {
-                                if (MultiNationSim.TimeOn) CntSkips++;
                                 int nxS = nextS![s2];
                                 if (prevS < 0) headS = nxS; else nextS[prevS] = nxS;
                                 s2 = nxS; continue;
@@ -1005,7 +1002,6 @@ public sealed partial class InternationalMarket
                             int sn = sel.Node;
                             if (capLeft[sn] <= 1e-12)
                             {
-                                if (MultiNationSim.TimeOn) CntSkips++;
                                 if (capSkipOn || capSkipIns)
                                 {   // (1277) c131pf：容量が尽きて飛ばす売り手のうち値段の門（直後の priced＝売り手の値段×下界の乗数＜買い手の値段 lp）を通る物は、この行で通るはずだった量 qS を売り手の州の潜在量へ（買い手の側には足さない）。
                                     // qS＝min(残り, max(0, X_lp−unmetQ−skipQ))・X_lp＝買い手の X を買い手の自分の値段 lp で読んだ値（P̂ を引かない）。足した qS は skipQ に数え、次の売り手の側の未充足から引く（newUnmetS の行）。
@@ -1032,7 +1028,6 @@ public sealed partial class InternationalMarket
                             if (lbv >= bestDelA) break;
                             if (lbv >= lp) { if (MultiNationSim.TimeOn) CntCutLp++; break; }
                             if (restrict && member[s2] != rowStamp) { if (MultiNationSim.TimeOn) CntScopeWalk++; prevS = s2; s2 = nextS![s2]; continue; }
-                            if (MultiNationSim.TimeOn) CntScanSteps++;
                             int sNat = trL[sn].nation;
                             double wS2 = sNat == ni ? wedgeHome : wedge;
                             if (cheapG && sNat != ni) wS2 -= sellCheap![sNat];
@@ -1050,8 +1045,8 @@ public sealed partial class InternationalMarket
                                 else if (lazyOn)
                                 {
                                     double lbF = selP * facL;
-                                    if (lbF > bestDelA && lbF >= secondDelA)
-                                    {   // 着値は下界以上＝最良も二番目も変えない。充填は選び直しで要る時まで後回し（距離の表の世代の印だけ今つける）。
+                                    if (lbF >= secondDelA)
+                                    {   // 下界が二番目以上なら着値は下界以上＝最良も二番目も変えない（同点は走査の後ろ＝番号の大きい側が負ける）。充填は選び直しで要る時まで後回し（距離の表の世代の印だけ今つける）。
                                         int ixd = rowBase + sn;
                                         if (kmTabL[ixd] >= 0) kmGenL[ixd] = kmGL; else KmOf(sn, t);
                                         pendS[pendN] = s2; pendLB[pendN] = lbF; pendN++;
@@ -1059,7 +1054,6 @@ public sealed partial class InternationalMarket
                                     }
                                 }
                             }
-                            if (MultiNationSim.TimeOn) CntFills++;
                             nFill++;
                             int ix = rowBase + sn;
                             double km2 = kmTabL[ix];
@@ -1157,7 +1151,6 @@ public sealed partial class InternationalMarket
                         candN--; candS[bestPos] = candS[candN]; candD![bestPos] = candD[candN]; candK![bestPos] = candK[candN]; candF![bestPos] = candF[candN];
                         continue;
                     }
-                    if (MultiNationSim.TimeOn) CntDeals++;
                     dealtRow = true;
                     if (!thin && dealtN < scopeK)
                     {
