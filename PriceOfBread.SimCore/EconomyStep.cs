@@ -961,7 +961,7 @@ public static class EconomyStep
             s.Capacity = region.Pops[lp].Size * fraction * s.Productivity * boost * harvestMul * mineralMul;
             s.HeadsLastMonth = region.Pops[lp].Size * fraction;   // ★(519→524) 能力の式の頭数（Size×fraction）の控え＝書くだけ（線 sm の欄と書き手だけを持ち込んだ・能力の式は触らない）。読み手は旗 UnionBargaining が正のときの UnionBargaining の前走査と上乗せ・(1766) MinimumWageFloor.LaborSupply（床と AI の縛りの床の分子）
             }
-            if (Region.IsHydroRecipe(s)) { s.Capacity *= hydroEta; if (!FactoryEquipment.Eligible(s)) s.HeadsLastMonth *= hydroEta; }   // (1789) c235el 水車と水力発電は州の水力の素の量を分け合う（削らない・H＝0 の州は 0）・頭数も η の分だけ取る（追記 §11）。(1829) c247hy 席になる工場（水力発電）の頭数には掛けない＝席の置きは頭数から席を作るので、掛けると置いた席が η 倍に縮み能力に η が 2 度効く（置いた後の頭数は席×稼働）
+            if (Region.IsHydroRecipe(s)) { s.Capacity *= hydroEta; if (!(coef.FactorySlots > 0 && coef.RecipeEquipment > 0 && FactoryEquipment.Eligible(s))) s.HeadsLastMonth *= hydroEta; }   // (1789) c235el 水車と水力発電は州の水力の素の量を分け合う（削らない・H＝0 の州は 0）・頭数も η の分だけ取る（追記 §11）。(1829) c247hy 席の道がある世界（旗 FactorySlots と RecipeEquipment が正）の席になる工場（水力発電）の頭数には掛けない＝席の置きは頭数から席を作るので、掛けると置いた席が η 倍に縮み能力に η が 2 度効く（置いた後の頭数は席×稼働）・席の道の無い世界は頭数にも η（頭数÷能力をそろえる）
             double t1Prev = s.Output;
             s.Output = SupplyTargetAt(s, region, coef, world, baumol, gate, out double profitFactor, out double t1Mc, out double t1Base);   // ① 供給の目標と追従（掛ける順は旧のまま＝括り出し）
             mcOf[pi] = t1Mc; if (slotsOn && FactoryEquipment.Eligible(s)) s.HeadsLastMonth = FactoryEquipment.InjectedHeads(s);   // (1575) S08-047・(1602) ② 旗 1 の頭数＝注入された人数（席×稼働）
