@@ -98,3 +98,6 @@ World の口と画面の釦と Runner の口の削除（ui-rebuild の合流の�
 - 低 2（口の読み手が SimCore の別の所に戻っても赤にならない）：反映した。G4 に〈World.cs の外の SimCore の .cs に TradeBiasOf・GoodTradeBias・SetTradeBias の語が 0 件〉の走査を足した（走査した本数の下限 100 の Assert つき・同じ Fact の中＝試験の数は変わらない）。突然変異 μ4（EconomyStep.cs の末に注の行 `// mut: w.TradeBiasOf(g)` を足す）で G4 が赤（〈World.cs の外の SimCore に売買方針の口の読み手：EconomyStep.cs〉）・戻して緑（4 本とも）。記録は m1823_20261212/mutations.txt の μ4。
 - 低 3（InstrumentsCearn の Subsidy の分岐に書き手が無くなる）：反映しない。持ち主の外の計器で世界に効かない＝次の恒等の線へ申し送る。
 - 低 4（World の口の注が効きを書いたまま）：反映した。World.cs の 2 つの注（〔履歴 World.cs#6〕の行と SetTradeBias の summary）を、その行の中で〈画面と Runner の口だけ・SimCore は読まない〉へ直した（行の数は変わらない・印は動かさない）。Runner の動詞と画面の釦は A076 の順どおり ui-rebuild の合流の後。
+
+== 追記 3（フルスイートの走査の束の赤・2026-12-12 23:45・木 cd04b63fe） ==
+走査の束 282 本のうち 2 本が赤＝WriterRatchetTests の計算量の見た件数の表（★(749) 軌道の件数の写し・57 行の予言〈WriterRatchetTests の数〉の型）。請求の見た生産者（月）2241→2294（+2.4%・許し +2% の外）・外交の覇権の判定の国×国 2440812→1580140（−35.3%・10% を超えて下がった）。どちらも 1 種 40 四半期の実測をそのまま写した（処理の形は同じ・この項の書き手は足さない・機構の向きと大きさを主張しない番人）。試験だけの直し＝SimCore 0 行。走査の束が赤で止まり本体の分けた組は回っていないので、直した木でフルスイートを最初から回す。
