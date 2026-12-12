@@ -1,0 +1,10 @@
+(1823) c245tb 門 G1〜G4 を今の木（エンジンは bc9e18ad6 のまま＝何もしない実装）で回した結果＝全て赤の予言の確かめ。試験のファイルだけを置いた木。
+回し方: bash D:/PoB_work/c245tb_work/gates.sh <木> before（dotnet test --filter FullyQualifiedName~TradeBiasRemovedTests・隔離ビルド）
+Failed	G2_請求の売買方針の項は負の関税の分だけ_口にプラス1を置いても変わらない
+Failed	G3_AIは売買方針を置かない_12か月
+Failed	G1_口にプラス1やマイナス1を置いても清算は口0とビットで同じ
+Failed	G4_係数2本とAIの判断は無い
+  Assert.Equal() Failure: Values differ Expected: Tuple ("フランス", "3", "1.606581038") Actual:   Tuple ("フランス", "3", "4.586508607")
+  フランス：AI が 92 財に売買方針を置いた
+  m=0.80 仏 +1：観測 2 が口 0 の盤面と違う（0 ≠ 550）＝売買方針の口が清算に効いている
+  Assert.Null() Failure: Value is not null Expected: null Actual:   Double TradeBiasStrength

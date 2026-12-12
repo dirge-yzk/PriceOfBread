@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/Simulation.cs b/PriceOfBread.SimCore/Simulation.cs
+index 10c1a6f9c..cfb31105b 100644
+--- a/PriceOfBread.SimCore/Simulation.cs
++++ b/PriceOfBread.SimCore/Simulation.cs
+@@ -1821,6 +1821,7 @@ public sealed class Simulation
+         //   ★段3-1（A7）：清算は金建て＝自国通貨へ為替で換算して見込む（清算と同じ守り＝為替≦1e-9 は1）。
+         double erClaim = World.FxRate;
+         double tradeClaim = World.Tariff < 0 ? World.LastExportValue / erClaim * -World.Tariff : 0;
++        if (World.ImportsByGood is { } muImp) for (int g = 0; g < muImp.Length; g++) if (World.TradeBiasOf(g) > 0) tradeClaim += 0.25 * muImp[g] / erClaim;
+         // TradeCheapSellSubsidy〔履歴 Simulation.cs#234〕：(1823) A076 で消した
+         claims += tradeClaim / World.Coef.MonthsPerClearing;
+         if (Instruments.On) Instruments.Claim(World, Instruments.Item.TradePolicy, tradeClaim / World.Coef.MonthsPerClearing);

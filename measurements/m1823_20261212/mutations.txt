@@ -1,0 +1,17 @@
+(1823) c245tb 突然変異ごとの門の赤と緑（㉚）
+木：消したコミット 644bba9f0 から使い捨ての worktree D:/PoB_work/c245tb_work/mut1〜mut3（コミットしない・差分は mu1.diff〜mu3.diff）
+回し方：bash scripts/instruments/c245tb/gates.sh <木> <名>（dotnet test -c Release --filter FullyQualifiedName~TradeBiasRemovedTests・隔離ビルド・trx）
+                                   G1     G2     G3     G4    予言の門
+今のエンジン（bc9e18ad6＝何もしない実装）  赤     赤     赤     赤    全て赤（gates_before.txt）
+消した木（644bba9f0）                     緑     緑     緑     緑
+μ1 楔を戻す（bias＞0 で越境の楔と国内の楔を −0.25）  赤     赤     緑     緑    G1 赤（予言どおり・G2 は世界が変わり請求も変わる）
+μ2 請求の高く買うの行を戻す（0.25×輸入）     緑     赤     緑     緑    G2 赤（予言どおり）
+μ3 AI が在庫＜目標の半分の財に +1 を置く     緑     緑     赤     緑    G3 赤（予言どおり）
+赤の文：
+ 今：G1 m=0.80 仏 +1 で観測 2（仏の買い手の輸入）0 ≠ 550・G2 仏の月 3 の請求 1.606581038 ≠ 4.586508607・G3 仏 92 財・G4 TradeBiasStrength が在る
+ μ1：G1 m=0.80 仏 +1 で 0 ≠ 550・G2 仏の月 3 の請求 1.606581038 ≠ 1.305283557
+ μ2：G2 仏の月 3 の請求 1.606581038 ≠ 4.966164211
+ μ3：G3 仏 50 財
+
+μ4（反証役の低 2 を受けて足した走査・2026-12-12 23:40・木 3d15ca625＋World.cs の注と G4 の走査）：PriceOfBread.SimCore/EconomyStep.cs の末に `// mut: w.TradeBiasOf(g)` を 1 行足し、--no-build で G4 だけを回した。
+  G4 赤（rc=1・〈World.cs の外の SimCore に売買方針の口の読み手：EconomyStep.cs〉）。戻した後の G1〜G4 は 4 本とも緑。差分は 1 行の追記だけ（ソースを読む走査なのでビルドは要らない）。

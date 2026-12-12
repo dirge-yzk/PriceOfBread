@@ -179,18 +179,6 @@ public class TradeT1Tests
         Assert.True(t.Sum("retreatDeals") >= 100, "退き（Q＜P）の効いた成約が少ない " + t.Sum("retreatDeals"));
     }
 
-    /// <summary>M6＝売買方針〈高くても買う〉で楔が負の行（着値＜州の値段＜売り手の値段＝unitA＞lp）を作り、u′＝min(unitA, lp) をエンジンと計器が同じに読むこと（突然変異 M11〈u′ の代わりに unitA〉で照合が赤）。</summary>
-    [Fact]
-    public void M6_楔が負の行でもuPrimeは州の値段で切る()
-    {
-        var t = RunIns(12, sim => { sim.Coef.TradeBiasStrength = 0.5; foreach (var n in sim.Nations) { n.World.Coef.TradeBiasStrength = 0.5; for (int g = 0; g < Catalog.Goods.Length; g++) n.World.SetTradeBias(g, 1); } });
-        Assert.True(t.Sum("u1Deals") >= 10000, "成約が少ない " + t.Sum("u1Deals"));
-        Assert.True(t.Sum("selfN") >= 10000, "照合した件数が少ない " + t.Sum("selfN"));
-        Assert.Equal(0.0, t.Sum("selfDiff"));
-        Assert.Equal(0.0, t.Sum("u1Viol"));
-        Assert.Equal(0.0, t.Sum("gateMismatch"));
-    }
-
     /// <summary>(1159) M7＝t1buy_s の段 T1-0 の列（旗 1・12 四半期）：母集合の入れ子 popC≧popCUb≧popCPart0・popCUb≧popCDealX≧popCPart0DealX・popC≦oldSkip／
     /// 下界の番人 uBelowMin＝0（突然変異 M3〈計器の u_min を lp に〉で赤）／越境の退きの量が正（突然変異 M2〈Q＝P〉で赤）・許しなしの件数≧許しつきの件数。</summary>
     [Fact]

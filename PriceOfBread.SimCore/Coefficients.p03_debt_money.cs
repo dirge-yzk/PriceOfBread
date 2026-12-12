@@ -120,8 +120,6 @@ public sealed partial class Coefficients
     public RatePerQuarter CapitalFlightRatePerQuarter = new(0.15);          // 資本逃避：毎四半期 ForeignCapitalIn×これ×(1−信用) が本国送還（信用崩壊で急増）
     public double CapitalContagion = 0.6;            // 伝染：危機国の割合×これだけ世界の資本意欲が縮む（サドンストップ）
     public double CapitalCreditFloor = 0.5;          // 信用の床：収益率＝伸びしろ×(これ+(1−これ)×信用)
-    public double TradeBiasStrength = 0.25;   // 敷居を動かす幅（世界価格比）
-    public int TradeCheapSellSubsidy = 0;   // 売り手は満額を受け取り、差 s×積出し価格×r は売り手の国庫が出す（輸出奨励金・r＜1 の不足は売り手が食う）
     public double TariffFloor = -0.25;               // 関税の下限＝負の関税（ダンピング／輸出補助金）
     public double LandDiminishExponent = 0.7;       // landFactor=min(1,(耕地/農村人口)^これ)
 

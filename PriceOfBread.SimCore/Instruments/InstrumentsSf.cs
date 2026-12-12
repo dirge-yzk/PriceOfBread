@@ -4,9 +4,8 @@ namespace PriceOfBread.SimCore;
 public static partial class Instruments
 {
     internal const string SfHeaderText = "quarter\tyear\tnation\tpensionLevel\telder60K\tsoldierElder60K\tpensionToSoldiersCum\t"
-        + "cheapGoodCount\tdearGoodCount\tcheapExportValue\tcheapProducedRefValue\tcheapSubsidyPaidCum\t"
         + "voteWeightAll\tvoteWeightScoped\tvoteWeightUsed\tcolonialVoteWeight\tbudgetNegCumPopMonthK\tbudgetNegCumAmount\t"
-        + "voteWeightScopedColonialOnly\tcolonialSuffrageLaw\tmigrantNativeSuffrageLaw\tbiasSwitchCum\tstressFoldCum\tcheapWithNegTariffCount\t"
+        + "voteWeightScopedColonialOnly\tcolonialSuffrageLaw\tmigrantNativeSuffrageLaw\t"
         + "seatCons\tseatLib\tseatSoc\tgoverningParty";
 
     /// <summary>国の sf_s の行の値（列の順＝<see cref="SfHeaderText"/> の pensionLevel 以後）。番人（テスト）が世界から直に呼べるよう値の組で返す。</summary>
@@ -22,24 +21,10 @@ public static partial class Instruments
             all += v; scoped += v * InterestGroups.SuffrageInclusion(w, rg, p);
             if (rg.Tier == RegionTier.Colonial) { colonial += v; scopedCol += v * InterestGroups.SuffrageInclusion(w, rg, p); } else scopedCol += v;
         }
-        int ng = Catalog.Goods.Length;
-        double cheapN = 0, dearN = 0, cheapExp = 0, cheapProd = 0;
-        for (int g = 0; g < ng; g++)
-        {
-            int bias = w.TradeBiasOf(g);
-            if (bias > 0) dearN++;
-            else if (bias < 0)
-            {
-                cheapN++;
-                if (w.ExportsByGood is { } eg && g < eg.Length) cheapExp += eg[g];
-                double rp = g < Catalog.RefPrices.Length ? Catalog.RefPrices[g] : 0.0;
-                foreach (var r in w.Regions)
-                    if (g < r.Markets.Length) cheapProd += r.Markets[g].LastProduced * rp;
-            }
-        }
-        return [level, elder, soldierElder, w.DiagSfPensionToSoldiersCum, cheapN, dearN, cheapExp, cheapProd, w.DiagSfCheapSubsidyPaidCum,
+        // (1823) c245tb：売買方針の 8 列（cheapGoodCount・dearGoodCount・cheapExportValue・cheapProducedRefValue・cheapSubsidyPaidCum・biasSwitchCum・stressFoldCum・cheapWithNegTariffCount）を消した（台帳 A076）
+        return [level, elder, soldierElder, w.DiagSfPensionToSoldiersCum,
                 all, scoped, w.DiagSfVoteWeightUsed, colonial, w.DiagSfBudgetNegCumPopMonthK, w.DiagSfBudgetNegCumAmount,
-                scopedCol, (double)(int)w.ColonialSuffrage, (double)(int)w.MigrantNativeSuffrage, w.DiagSfBiasSwitchCum, w.DiagSfStressFoldCum, w.Tariff < 0 ? cheapN : 0.0,
+                scopedCol, (double)(int)w.ColonialSuffrage, (double)(int)w.MigrantNativeSuffrage,
                 w.PartySeats[0], w.PartySeats[1], w.PartySeats[2], (double)w.GoverningParty];
     }
 

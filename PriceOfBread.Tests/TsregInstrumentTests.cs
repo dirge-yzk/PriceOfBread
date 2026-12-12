@@ -39,12 +39,12 @@ public class TsregInstrumentTests
         var m = new Market { LastDemand = 3, LastImport = 1, LastShortage = 2 };
         double[] left = [5.0]; double[] capLeft = [0.0, 10.0, 10.0];
         // 内陸の行：買い手の容量 0 → xCap
-        a.Row(0, bread, inland, m); a.Scan(tr, 0, 100.0, left, capLeft, 1.0, 0.0, 0.0, null); a.Exit(Instruments.TsExit.CapMid);
+        a.Row(0, bread, inland, m); a.Scan(tr, 0, 100.0, left, capLeft, 1.0, 0.0, 0.0); a.Exit(Instruments.TsExit.CapMid);
         // 港の行：容量あり・売り手の値段が高く楔を通る（xPass）
-        a.Row(0, bread, port, m); a.Scan(tr, 1, 100.0, left, capLeft, 1.0, 0.0, 0.0, null); a.Exit(Instruments.TsExit.Dealt);
+        a.Row(0, bread, port, m); a.Scan(tr, 1, 100.0, left, capLeft, 1.0, 0.0, 0.0); a.Exit(Instruments.TsExit.Dealt);
         // 主食でない財の行は州の記録を作らない
         int other = Enumerable.Range(0, gc).First(g => !IsStaple(Catalog.Goods[g].Name));
-        a.Row(0, other, inland, m); a.Scan(tr, 0, 100.0, left, capLeft, 1.0, 0.0, 0.0, null); a.Exit(Instruments.TsExit.CapMid);
+        a.Row(0, other, inland, m); a.Scan(tr, 0, 100.0, left, capLeft, 1.0, 0.0, 0.0); a.Exit(Instruments.TsExit.CapMid);
         Assert.Equal(2, a.Regs.Count);
         var ri = a.Regs.Single(r => r.R == inland); var rp = a.Regs.Single(r => r.R == port);
         Assert.Equal(1, ri.C[(int)Instruments.RgCol.XCapBuyer]); Assert.Equal(0, ri.C[(int)Instruments.RgCol.XCapSeller]); Assert.Equal(0, ri.C[(int)Instruments.RgCol.XPass]); Assert.False(ri.Port);
@@ -66,7 +66,7 @@ public class TsregInstrumentTests
         var a = new Instruments.TsAcc { Nn = 2, Gc = gc, Names = ["甲", "乙"], NoSell = new int[gc] };
         a.C = new int[2 * gc * (int)Instruments.TsCol.Count];
         a.GoodBegin(1); a.AddSeller(2, 1.0);
-        a.Row(0, bread, buyer, m); a.Scan(tr, 0, 100.0, [5.0], capLeft, 1.0, 0.0, 0.0, null); a.Exit(Instruments.TsExit.CapMid);
+        a.Row(0, bread, buyer, m); a.Scan(tr, 0, 100.0, [5.0], capLeft, 1.0, 0.0, 0.0); a.Exit(Instruments.TsExit.CapMid);
         return a.Regs.Single();
     }
 

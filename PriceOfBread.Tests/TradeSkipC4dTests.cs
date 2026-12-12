@@ -40,7 +40,7 @@ public class TradeSkipC4dTests
     {
         var a = Acc();
         a.GoodBegin(0);   // Repick は売り手の表を読まない（Scan が売り手の表を引くので表は空）
-        a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0, null);
+        a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0);
         // r＝4（rpT＝4・unitA＝1）：xPrice＝10＋100·4−20−15＝375（(1577) 旗 TradeBuyFillsStockGap の焼き込みで TS−S の項が入った）・xNeed＝10＋100−20−15＝75・xNeedB＝10＋200−35＝175 → X 旧 75・B-b 175（access 1）
         a.Repick(Mk(10, 100, 20, 0, 15), 1.0, 2.0, 2.0, 1.0, 1.0, Eps);
         Assert.Equal(1, At(a, Instruments.TsCol.RpIter));
@@ -86,13 +86,13 @@ public class TradeSkipC4dTests
     {
         var a = Acc();
         a.GoodBegin(0);
-        a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0, null);
+        a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0);
         a.Iter(1, 2, 3, 4, 5); a.Iter(5, 1, 3, 4, 5); a.Iter(5, 4, 1, 4, 5); a.Iter(5, 4, 3, 1, 5); a.Iter(5, 4, 3, 2, 1); a.Iter(5, 4, 3, 2, 1); a.IterRemove();
         a.Exit(Instruments.TsExit.Guard);
         Assert.Equal(1, At(a, Instruments.TsCol.GdRows));
         Assert.Equal(1, At(a, Instruments.TsCol.GdX)); Assert.Equal(1, At(a, Instruments.TsCol.GdY)); Assert.Equal(1, At(a, Instruments.TsCol.GdLeft));
         Assert.Equal(1, At(a, Instruments.TsCol.GdBudget)); Assert.Equal(2, At(a, Instruments.TsCol.GdCap)); Assert.Equal(1, At(a, Instruments.TsCol.GdRemove));
-        a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0, null);
+        a.Row(0, 0); a.Scan(NoTr(), 0, 2.0, [], [1.0], 1.0, 0.0, 0.0);
         a.Iter(1, 2, 3, 4, 5); a.Exit(Instruments.TsExit.Dealt);   // 別の理由の行は足さない・前の行の内訳は持ち越さない
         Assert.Equal(1, At(a, Instruments.TsCol.GdRows)); Assert.Equal(1, At(a, Instruments.TsCol.GdX));
     }

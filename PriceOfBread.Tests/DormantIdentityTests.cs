@@ -167,7 +167,7 @@ public class DormantIdentityTests
         // ★LandTaxFixedBasis（(937) c82lt 土地税の算定の基準 A-2・定額の国の凍結した基数）は 2026-11-08 の (958) c85lt・(964) c86lt で 1 に**点火**（1 回目 (945) は採らず）＝この表から外した。(1526) で旗ごと焼き込み（RetiredFields・番人 LandTaxFixedBasisTests）。
         // ★CapSkipSellerPotential（(1277) c131pf 容量で飛ばした売り手の申し出を潜在量へ）は 2026-11-21 に 1 で**点火**（腕 B の前）＝この表から外した（旗 0 の経路の番人は CapSkipSellerPotentialTests の旗 0 の Assert）。
         // ★ReentryShortageSameMonth（(1378) c146bk 倒産した工場の再開の品薄を同じ月の LastShortage で読む）は 2026-11-26 に 1 で腕 B の木へ・(1386) で旗と旧の枝を焼き込んだ＝この表から外した（番人は BankruptReentryShortageTests）。
-        "TradeCheapSellSubsidy",        // ★(471) 〈安く売る〉の輸出奨励金（交-16・0＝旧＝清算は +1 しか読まない）。1 は −1 を +1 の鏡像として読む。腕 B で採否
+        // ★TradeCheapSellSubsidy（(471)〈安く売る〉の輸出奨励金）は (1823) c245tb（台帳 A076・作者 12-12「廃止でよい」）で売買方針の効きごと消した＝この表から外した（番人 TradeBiasRemovedTests・RetiredNameRosterTests）。
         // ★EmptyPopEstate（(848) c69eh 人の居ない POP の在庫の相続 R1）は 2026-11-05 に 1 で**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）。
         // ★OpeningColonyDominanceFull（(952) c84kp 開幕の一括昇格の植民地の支配度を 1.0 から）は 2026-11-08 に 1 で**点火**＝この表から外した（番人 OpeningColonyDominanceTests）。
         "LandTaxPhiMove",               // (990) c90px 土地税の基数の定額の度合い φ* を動かす器（0＝world.json のまま・番人 LandTaxPhiTests）。点火は A-2b-1d（答え待ち）
@@ -438,7 +438,7 @@ public class DormantIdentityTests
         "ExternalPressureGapScale",   // (824) c65id：外圧が満額になる技術格差（読み手は MultiNationSim の gap の 1 行だけだった＝TechSignalOff の焼き込みで読み手が無くなり、読み手のない係数の番人に従って削除）
         "UrbanCapOff", "BaseUrbanCap", "UrbanPerInd", "UrbanCapFollowSpeed", "UrbanIndSmoothed",   // 都市化の天井の旗と目盛り・Region の平滑化の状態（A3）
         // ★(551) 恒等の線 gc1（ゴミ変数の 1 回目）：本番の盤面で動かない locked 州の解錠の道（Territory.Step の §1）の係数 5 本と、既定 0 で差し戻し・棄却・採否未決だった休眠 5 本（作者 2026-10-25 の答え〈推奨で消す〉）。
-        // 期待値の出所は実装ログ (551) の削除の一覧を手で写した名簿。TradeCheapSellSubsidy は古い設計の一覧 H21（波27 貿易の線 R-a）の予定が生きているので残した。
+        // 期待値の出所は実装ログ (551) の削除の一覧を手で写した名簿。TradeCheapSellSubsidy は古い設計の一覧 H21（波27 貿易の線 R-a）の予定が生きているので残した（(1823) で消した）。
         "PeacetimeConscriptGrievance",   // (1199) c120nk：支配度doc §15 の平時の植民地徴募の遺恨（既定 0 の器・(1194) で 1.0 を採らず分岐ごと消した）
         "NationalConsciousnessCorruptionWeight",   // (798) c11dm：国民意識の蓄積の門の左の項（既定 0.2 で常に真・他の読み手なし〔Coefficients の注にあった World.civicCarriesEthnic は存在しない〕）。試験〈係数は全て本体のどこかで読まれる〉が門を消した後に赤で知らせた
         "UpkeepDistanceGeneral",   // (804) c12ds：既定 1.0 の距離の物差し（×1.0 の因子の除去・読み手は Fiscal.AdminDistanceMulOfKm・Fiscal の行政の距離の割増）

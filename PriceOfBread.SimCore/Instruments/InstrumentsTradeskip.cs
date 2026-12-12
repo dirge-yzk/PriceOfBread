@@ -189,7 +189,7 @@ public static partial class Instruments
         internal void Deal(bool cross) { if (cur < 0) return; if (cross) dealtCross = true; else dealtDom = true; }
 
         /// <summary>走査に入る直前（行の門を全て通った）：売り手の表の越境の売り手を最初に当たった門で数える。</summary>
-        internal void Scan(TrEntry[] tr, int t, double lp, double[] left, double[] capLeft, double baseMul, double wedge, double duty, double[]? sellCheap, double cornPen = 0.0)
+        internal void Scan(TrEntry[] tr, int t, double lp, double[] left, double[] capLeft, double baseMul, double wedge, double duty, double cornPen = 0.0)
         {
             if (cur < 0) return;
             scanned = true; Add(curBn, curG, TsCol.Scan);
@@ -209,7 +209,7 @@ public static partial class Instruments
                 if (left[i] <= 1e-12) { Add(curBn, curG, TsCol.XSold); R(RgCol.XSold); if (!nan) Add(curBn, curG, TsCol.GBin0 + b); continue; }
                 if (capLeft[sn] <= 1e-12 || capLeft[t] <= 1e-12) { Add(curBn, curG, TsCol.XCap); R(capLeft[sn] <= 1e-12 ? RgCol.XCapSeller : RgCol.XCapBuyer);   // 売り手の容量切れを先に判じる（両方切れなら売り手）＝2 列の和は旧の 1 列と同じ
                      if (!nan) Add(curBn, curG, TsCol.GBin0 + 10 + b); continue; }
-                double wS2 = wedge - (sellCheap is not null ? sellCheap[sNat] : 0.0);
+                double wS2 = wedge;
                 bool wedgeD = false;
                 if (selP * (baseMul + wS2) >= lp)
                 {

@@ -209,7 +209,7 @@ public class TradeInstrumentTests
             var a = new Instruments.TsAcc { Nn = 2, Gc = 1, C = new int[2 * 1 * (int)Instruments.TsCol.Count], NoSell = new int[1] };
             a.GoodBegin(prices.Length); for (int i = 0; i < prices.Length; i++) a.AddSeller(i + 1, prices[i]);
             left = Enumerable.Repeat(1.0, prices.Length).ToArray(); cap = Enumerable.Repeat(1.0, 5).ToArray();
-            a.Row(0, 0); a.Scan(tr, 0, 1.0, left, cap, baseMul, duty /* wedge＝duty−buyDear（buyDear＝0）*/, duty, null); a.End(0);
+            a.Row(0, 0); a.Scan(tr, 0, 1.0, left, cap, baseMul, duty /* wedge＝duty（(1823) 売買方針の楔を消した）*/, duty); a.End(0);
             return a;
         }
         int Get(Instruments.TsAcc a, Instruments.TsCol c) => a.At(0, 0, c);
@@ -248,7 +248,7 @@ public class TradeInstrumentTests
         var a = new Instruments.TsAcc { Nn = 2, Gc = 1, C = new int[2 * (int)Instruments.TsCol.Count], NoSell = new int[1], D = new double[6], TarEff = tarEff };
         a.GoodBegin(prices.Length); for (int i = 0; i < prices.Length; i++) a.AddSeller(i + 1, prices[i]);
         var left = Enumerable.Repeat(1.0, prices.Length).ToArray(); var cap = capLeft ?? Enumerable.Repeat(1.0, 5).ToArray();
-        a.Row(0, 0); a.Scan(tr, 0, lp, left, cap, baseMul, duty, duty, null, cornPen); a.End(0);
+        a.Row(0, 0); a.Scan(tr, 0, lp, left, cap, baseMul, duty, duty, cornPen); a.End(0);
         return a;
     }
     private static int Gt(Instruments.TsAcc a, Instruments.TsCol c) => a.At(0, 0, c);
