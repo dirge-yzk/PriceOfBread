@@ -1084,7 +1084,7 @@ public class DiscoveryScoreTests
         Assert.Equal(-1, Catalog.DiscoveryRowOf(Catalog.NoGood, ""));   // 財で探しても制度と思想の行は出てこない
     }
 
-    /// <summary>制度と思想の必要性は行ごとに読む量（設計 §1A-4・§1A-6）＝特許は中核エリート・株式会社は国の工場の席の値打ち÷国の年の所得（(1803) c239sw・旧＝州の最大工業化度）・社会主義と共産主義は工場労働者の人数×闘争度÷人口・
+    /// <summary>制度と思想の必要性は行ごとに読む量（設計 §1A-4・§1A-6）＝特許は中核エリート・株式会社は席 1 つの値段÷資本家の 1 人あたりの持ち金（(1814) c242js・旧＝国の工場の席の値打ち÷国の年の所得〔(1803)〕・その前＝州の最大工業化度）・社会主義と共産主義は工場労働者の人数×闘争度÷人口・
     /// 帝国主義は植民地の州に住む人の割合・ファシズムは危機（敗戦か恐慌×左派の脅威）×人々の闘争度。半分点は分野で1本。盤面の量をテストの側で数えて一致させる。
     /// ⚠壊し方＝特許を最大工業化度で読む・社会主義を全ての人の闘争度で読む・ファシズムの危機を外す → 赤。</summary>
     [Fact]
@@ -1095,17 +1095,21 @@ public class DiscoveryScoreTests
         w.Discovered[Discovery.SocialismRow] = true;   // ★(621) 共産主義 ← 社会主義の辺：前提が既知の国で見る
         var c = w.Coef;
         double pop = 0, wm = 0, col = 0, mil = 0;
-        // (1803) c239sw 株式会社の必要性＝Σ州（工場の席×席の値段 P）÷（Σ州の所得の月の和×12）。席＝労働を買う・RGO でない・役務でない作り手の Scale、P＝席 1 つの束の数×束の費用×(1＋工賃の率)。
-        double seatVal = 0, earnM = 0;
+        // (1814) c242js 株式会社の必要性＝席 1 つの値段 P÷資本家の 1 人あたりの持ち金。席＝労働を買う・RGO でない・役務でない作り手の Scale、
+        //   P＝席 1 つの束の数×(1＋工賃の率)×席で重みを付けた州の束の費用・持ち金＝資本家の層（InvestorPopIndex）の Savings の正の和÷人数の和（旧＝席の値打ち÷年の所得〔(1803)〕）。
+        double seatCost = 0, seatN = 0, capS = 0, capN = 0;
         foreach (var r in w.Regions)
         {
             double seats = 0;
             foreach (var p in r.Producers)
                 if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
-            seatVal += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
-            foreach (var p in r.Pops) if (p.LastEarnedPerMonth.Value > 0) earnM += p.LastEarnedPerMonth.Value;   // (1803) 負の層は足さない（エンジンの分母と同じ規則）
+            if (seats > 0) { seatCost += seats * EconomyStep.BundleCost(r, c); seatN += seats; }
+            if (r.InvestorPopIndex < 0) continue;
+            var cp = r.Pops[r.InvestorPopIndex];
+            if (cp.Size > 0) capN += cp.Size;
+            if (cp.Savings.Value > 0) capS += cp.Savings.Value;   // 負の持ち金は足さない（エンジンと同じ規則）
         }
-        double seatShare = seatVal / (12.0 * earnM);
+        double seatShare = FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac) * seatCost / seatN / (capS / capN);
         foreach (var r in w.Regions)
         {
             if (r.State != RegionState.Active) continue;

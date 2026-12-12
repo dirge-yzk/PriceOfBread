@@ -465,7 +465,7 @@ public static class Meritocracy
         => p.Savings.Value / Math.Max(Eps, p.Size);
 
     /// <summary>(1806) c240cr 戊（設計 skeleton_1209 design_v3 §1-2）：資本家の席の値打ち＝州の席の道の作り手（Eligible）のうち持ち主が資本家の層の
-    /// 民間の席（FactoryEquipment.Holdings の PrivateSeats）の和×席 1 つの値段 P（席を数えるのは席の道 SeatUnits＝席の置きの済んだ州だけ・置きの前の Scale は席でなく取り分なので 0＝腕の前の反証 所見 1）（＝席 1 つの束の数×(1＋工賃の率)×州の束の費用＝Discovery の席の値打ちと同じ形）。</summary>
+    /// 民間の席（FactoryEquipment.Holdings の PrivateSeats）の和×席 1 つの値段 P（席を数えるのは席の道 SeatUnits＝席の置きの済んだ州だけ・置きの前の Scale は席でなく取り分なので 0＝腕の前の反証 所見 1）（＝席 1 つの束の数×(1＋工賃の率)×州の束の費用＝Discovery.JointStockNeedRatio の席 1 つの値段 P と同じ掛け方。席の値打ちの和を数えるのはここだけ〔(1814) で Discovery は席の値打ちでなく席 1 つの値段を読む〕）。</summary>
     internal static double CapitalistSeatWorth(Region r, Coefficients c)
     {
         double seats = 0;

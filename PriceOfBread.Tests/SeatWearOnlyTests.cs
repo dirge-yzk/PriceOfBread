@@ -145,8 +145,8 @@ public class SeatWearOnlyTests
         Assert.True(fac >= 10 && rgo >= 1 && other >= 1, $"前提が崩れた：調べた工場 {fac}・RGO {rgo}・席でない作り手 {other}");
     }
 
-    /// <summary>G4：株式会社の必要性は国の工場の席の値打ち÷国の年の所得で動き、工業化度だけを変えても動かない。
-    /// 旧の規則（μ5）では州の工業化度の最大を読むので、工業化度を 10 倍にすると動く＝赤。席を 2 倍にすると比が 2 倍になる（値は試験の側で数え直す）。</summary>
+    /// <summary>G4：株式会社の必要性は席 1 つの値段÷資本家の 1 人あたりの持ち金で動き（(1814) c242js・旧＝席の値打ち÷年の所得〔(1803)〕）、工業化度だけを変えても動かない。
+    /// 旧の規則（μ5）では州の工業化度の最大を読むので、工業化度を 10 倍にすると動く＝赤。資本家の持ち金を半分にすると比が 2 倍になる（値は試験の側で数え直す）。</summary>
     [Fact]
     public void G4_株式会社の必要性は席の値打ちで動き工業化度では動かない()
     {
@@ -157,16 +157,19 @@ public class SeatWearOnlyTests
         double Need() => Discovery.Evaluate(w, null, c, includeKnown: true)[Discovery.JointStockRow].Need;
         double Share()
         {
-            double v = 0, e = 0;
+            double v = 0, n = 0, cs = 0, cn = 0;
             foreach (var r in w.Regions)
             {
                 double seats = 0;
                 foreach (var p in r.Producers)
                     if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
-                v += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
-                foreach (var p in r.Pops) if (p.LastEarnedPerMonth.Value > 0) e += p.LastEarnedPerMonth.Value;
+                if (seats > 0) { v += seats * EconomyStep.BundleCost(r, c); n += seats; }
+                if (r.InvestorPopIndex < 0) continue;
+                var cp = r.Pops[r.InvestorPopIndex];
+                if (cp.Size > 0) cn += cp.Size;
+                if (cp.Savings.Value > 0) cs += cp.Savings.Value;
             }
-            return v / (12.0 * e);
+            return FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac) * v / n / (cs / cn);
         }
         double h = c.DiscoveryNeedHalfInstitution;
         double N(double s) => Discovery.TermMax * s / (s + h);
@@ -176,15 +179,14 @@ public class SeatWearOnlyTests
         foreach (var r in w.Regions) { r.Industrialization *= 10.0; r.OldVintageCapital *= 10.0; r.Industrialization += 1.0; }
         double n1 = Need();
         Assert.True(BitConverter.DoubleToInt64Bits(n0) == BitConverter.DoubleToInt64Bits(n1), $"工業化度だけを変えて株式会社の必要性が動いた（{n0:R}→{n1:R}）");
-        int doubled = 0;
+        int halved = 0;
         foreach (var r in w.Regions)
-            foreach (var p in r.Producers)
-                if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service && p.Scale > 0) { p.Scale *= 2.0; doubled++; }
-        Assert.True(doubled >= 5, $"前提が崩れた：席のある工場 {doubled}");
+            if (r.InvestorPopIndex >= 0 && r.Pops[r.InvestorPopIndex].Savings.Value > 0) { var cp = r.Pops[r.InvestorPopIndex]; cp.SetSavings(cp.Savings.Value * 0.5); halved++; }
+        Assert.True(halved >= 3, $"前提が崩れた：持ち金のある資本家の層 {halved}");
         double s2 = Share(), n2 = Need();
         Assert.Equal(2.0 * s0, s2, 9);
         Assert.Equal(N(s2), n2, 9);
-        Assert.True(n2 > n0, $"席を 2 倍にして必要性が上がらない（{n0}→{n2}）");
+        Assert.True(n2 > n0, $"資本家の持ち金を半分にして必要性が上がらない（{n0}→{n2}）");
     }
 
     /// <summary>G5：保存則。落ち込みを閾値の上に置き、戦争の盤面でなく単独の国を 4 四半期回して、基礎貨幣の保存（MoneyConservation）が毎四半期成り立つ。</summary>
