@@ -1,0 +1,28 @@
+# (1809) 合流（波240）の予言＝merge の前・腕の前にコミットする（書き手 Opus 5.5・12-12 11:58）。
+基点 004f82057（基線 m1805・木 8010640f1・SOURCE-HASH f480aef615184d73）。
+
+## 入れる順と木
+- pf（c240pf 1f74de647・計器だけの恒等）→ pa（c240pa 3b80bd33b・門と係数を消す恒等）＝木 A（腕 Z を回す木）。
+- → cr（c240cr 85d40d0f0・旗の無い挙動の線＝昇格を持ち金の比で連続に・倍率 8 を消す）＝木 B（⓪・M・S11 を回す木）。
+- 記録の写し直し：cr の枝で 0 バイトだった measurements の 5 本（突然変異の table・summary、フルスイートの suite・止まった 1 回目・赤 2 クラスの回し直し）を、git の外の元（trx と D:/PoB_work/c240cr_suite*）から写し直して別のコミットにする（反証役 v・v2 の中）。apply・build・test の 11 本は元が無いので 0 バイトのまま残す（名乗る）。
+- 消す名の grep（★(773)）：CapitalRiseThreshold（cr）・PrivateAbsorptionBlend（pa）は、他の 2 本の枝の SimCore・Tests・Runner・App・Display・scripts で基点と同じ件数＝新しい読み手 0。merch_s の列 riseEligibleOld・riseEligibleNew の読み手は古い台本 c198rm/paper_rm.py だけ（走らせない）。
+- 衝突の見込み：RetiredNameRosterTests.cs（cr は DeletedSw1803 の直後・pa は UnequalTreatyRead の直後）と docs/ゲーム概要と実装機能.md（:994 と :2117）は別の場所＝衝突なし。
+
+## ⓪（木 B・SKIPINS=1・E:）
+- 線のフルスイートの木（pf b429a87d9・pa 3b80bd33b・cr 83292904b）と木 B は SimCore・Tests が違う＝⓪ を回す。
+- 予言：Category!=FullLength 3927（基線 3915＋pf 4＋cr 8）＝--list-tests と一致・赤 0。FullLength 6/6。savetest OK・leakhunt 違反なし。
+
+## 腕 Z（木 A・旗の無い恒等の 2 本だけ）
+- 段：stage.py が決める。pf が SimCore/Instruments/ に触れるので段 2（全表）になる見込み（指示文の〈段 1〉は stage.py が上げる＝手で下げる口は無い）。
+- 渡す宣言：--grown-ok pband_s --tests-delta 4（pf 4・pa 0）。--cost-allow・--added-tables・--saveleak は無し。
+- 予言：素の 5 種と計器つき 10 種の成績表・注視の表が m1805 と名乗り行を除いて全行一致。計器の表は pband_s の右端に 7 列が増えるだけ（旧の 11 列はバイト一致）。.cost の件数の行は一致。試験の数 3919＋FullLength 6。判定: 恒等。
+- 不一致なら：M・S11 を捨て、指示の ② のとおり。
+
+## M（計器つき 10 種）と S11（種 11〜20）（木 B・挙動）
+- 床の都合（D: 67.4GB・E: 68.7GB・腕 Z 段 2 の生 約 33GB）で、腕 Z（D:）と S11（E:）を同時→腕 Z の判定と刈り込みの後に M（D:）。
+- 止める線（保留にする物）：クラッシュ・非有限・保存則・発散 1e10 倍・機構の試験の赤（⓪）。計算量の推定 ＞248.5 秒。
+- 記録の先頭に書いて採る物（段 ④）：1 四半期 100 倍・空洞化 1/10 未満（件ごとに〈線が原因〉か〈元からの弱さ〉＝基線の同じ種で同じ州が底÷ピーク 1/4 未満なら元からの弱さ・基線の生は種 1〜10＝D:/PoB_work/keep_1805/base_ins・種 11〜20＝E:/PoB_work/keep_1805/a11）・名目 GDP 0 の続き・史実の桁の外れ。
+- 計算量の予言：M・S11 の推定は基線（227.2・229.7 秒）から ±5 秒の内（cr の席の走査 +0.5 秒まで・反証役 v2 の〈軌道の分は含まない〉＝増えうる）。5 秒を超えたら速くする手を名指す（上書き 18 (d)）。
+- 機構が狙いどおり働いたか（記録・門は線の単体の試験 G1〜G7＝⓪ で緑）：merch_s の riseNewRuleK が riseOldRuleK より大きい・clsflow_s の職人と中流から資本家への入りが基線より大きい（紙の予言：1783〜1800 年の職人の入り 基線 0.6 千人→桁で増える）。向きに出なくても採否には使わない（(1805) の教訓 ①）。
+- 記録に写す物（反証役の指示）：paper_cr.py の warm_<層>K の腕÷基線・1783 年第 1 四半期の riseOutK・職人の 1800 年と 1850 年の人数の比・教師・官僚・医者・技師の 1850 年と 1900 年の人数の比・(C＋M)÷C・DiploHegemonScans の +41% と戦争の 4 つの数・S11 の秒。pf の floor_priced.py（1790・1850・1913・1950 年・旧の数え 2,587 件→新の数え 216〜433 件の桁・倒産の凍った側の割合〈.cost の倒産より広い集団〉）。
+- 素の 5 種：回さない（M の .cost の推定が上の予言の内なら・⑩）。外れたら回す。
