@@ -97,7 +97,7 @@ public static partial class Instruments
     /// 旧の 2 つの数は消した係数の値をここに写した（エンジンは読まない）。
     /// (1806) c240cr：riseOldRuleK・riseNewRuleK＝昇格の候補の席（技師・教師・官僚・医者・研究者・商人・職人）に、同じ盤面で旧の規則（貯蓄/人 ＞ 8×アンカー〔新の平均〕なら
     /// 率×人数）と新の規則（率×人数×a·N÷(W＋a·N)・a＝貯蓄/人・N＝資本家の人数＋その席の人数・W＝資本家の貯蓄＋資本家の民間の席×P）を当てた昇る人数の和（千人）。
-    /// 席は計器が自分で数える（席の道の作り手の条件を手で写す）。順の移りは数えない（全ての席を移す前の盤面で当てる）。
+    /// 席の値打ちは (1817) c243cw からエンジンの Meritocracy.CapitalistSeatWorth を読む（定義を 1 つにする）。順の移りは数えない（全ての席を移す前の盤面で当てる）。
     /// </summary>
     internal static string RmAnchorTail(Region r, Coefficients c)
     {
@@ -121,17 +121,7 @@ public static partial class Instruments
         double riseOld = 0, riseNew = 0;
         if (cap is not null && avg > MerchEps)
         {
-            double capSeats = 0;
-            bool seatRoad = r.SlotsPlaced && c.FactorySlots > 0 && c.RecipeEquipment > 0;   // 置きの前の州の Scale は取り分＝席に数えない
-            if (seatRoad) foreach (var p in r.Producers)
-            {
-                if (p.OwnerPopIndex != r.InvestorPopIndex || !p.BuysLabor || p.IsRgo || p.GoodId < 0 || p.GoodId >= Catalog.Goods.Length
-                    || Catalog.Goods[p.GoodId].Tier == GoodTier.Service) continue;
-                double priv = p.Scale - System.Math.Min(p.BuiltScale, p.Scale);
-                if (priv > 0) capSeats += priv;
-            }
-            double capWorth = cap.Savings.Value
-                + (capSeats > 0 ? capSeats * (FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac)) * EconomyStep.BundleCost(r, c) : 0.0);
+            double capWorth = cap.Savings.Value + Meritocracy.CapitalistSeatWorth(r, c);   // (1817) c243cw 席の値打ちはエンジンと同じ読み口（置きの前の州も PlaceSlots の換算で席に直す）
             double rate = c.CapitalRiseRatePerQuarter.Value;
             System.Span<int> seats = stackalloc int[] { r.MeritToIndex, r.TeacherPopIndex, r.BureaucratPopIndex, r.DoctorPopIndex, r.ResearcherPopIndex, r.MerchantPopIndex, r.ArtisanPopIndex };
             foreach (int i in seats)
