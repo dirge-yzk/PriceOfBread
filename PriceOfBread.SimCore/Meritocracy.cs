@@ -465,14 +465,23 @@ public static class Meritocracy
         => p.Savings.Value / Math.Max(Eps, p.Size);
 
     /// <summary>(1806) c240cr 戊（設計 skeleton_1209 design_v3 §1-2）：資本家の席の値打ち＝州の席の道の作り手（Eligible）のうち持ち主が資本家の層の
-    /// 民間の席（FactoryEquipment.Holdings の PrivateSeats）の和×席 1 つの値段 P（席を数えるのは席の道 SeatUnits＝席の置きの済んだ州だけ・置きの前の Scale は席でなく取り分なので 0＝腕の前の反証 所見 1）（＝席 1 つの束の数×(1＋工賃の率)×州の束の費用＝Discovery の席の値打ちと同じ形）。</summary>
+    /// 民間の席（FactoryEquipment.Holdings の PrivateSeats）の和×席 1 つの値段 P（＝席 1 つの束の数×(1＋工賃の率)×州の束の費用＝Discovery の席の値打ちと同じ形）。
+    /// (1817) c243cw 置きの前の州の Scale は取り分＝PlaceSlots と同じ読み口（PlaceRate の州の換算 k・PlacedSeats の置いた時の席と国営の席）で席へ直して数える＝置きの直前と直後で値が同じ（段差なし）。
+    /// 頭数の立った工場が無い州（PlaceRate が偽＝置かれない）は席の部分 0。</summary>
     internal static double CapitalistSeatWorth(Region r, Coefficients c)
     {
         double seats = 0;
+        bool placed = r.SlotsPlaced;
+        double k = 0.0;
+        bool before = !placed && FactoryEquipment.PlaceRate(r, c, out k);
         foreach (var p in r.Producers)
         {
-            if (p.OwnerPopIndex != r.InvestorPopIndex || !FactoryEquipment.SeatUnits(p, c, r.SlotsPlaced)) continue;
-            double s = FactoryEquipment.Holdings(p).PrivateSeats;
+            if (p.OwnerPopIndex != r.InvestorPopIndex) continue;
+            double s;
+            if (FactoryEquipment.SeatUnits(p, c, placed)) s = FactoryEquipment.Holdings(p).PrivateSeats;
+            else if (before && FactoryEquipment.Eligible(p))
+                s = FactoryEquipment.PlacedSeats(r, p, k, out double ns, out double nb) ? ns - Math.Min(nb, ns) : FactoryEquipment.Holdings(p).PrivateSeats;
+            else continue;
             if (s > 0) seats += s;
         }
         return seats > 0 ? seats * (FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac)) * EconomyStep.BundleCost(r, c) : 0.0;

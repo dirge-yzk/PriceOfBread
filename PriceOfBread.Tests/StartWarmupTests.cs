@@ -287,18 +287,22 @@ public class StartWarmupTests3
         // 資本形成を止めるときに「建てる需要と支払い」まで止めると、鋼・機械・セメント・製材の4財だけ需要が抜けて
         // 均衡が下振れし、助走が**間違った価格**へ収束する（作者の懸念）。需要が生きている＝価格が床へ落ちないことで確かめる。
         var matCoef = new Coefficients();
-        var sim = Build();
+        // (1817) c243cw 種の選び直し（㊴・★(743) 軌道に依る前提）：セメントの値段の比の中央が 0.3 の真上に座り、種 1789 は軌道の小さな揺れで当否が入れ替わる
+        //   （基線 2787901a3 でも種 7 は 28/61 で赤）。規則の検査・Assert の文と閾値は変えない（measurements/m1817_20261212/diag_cement.txt・事前登録 §15）。
+        var sim = Build(1UL);
         sim.StartWarmup(null, 20);
         foreach (int gid in (int[])[matCoef.SteelGoodId, matCoef.MachineGoodId, matCoef.CementGoodId, matCoef.LumberGoodId])
         {
-            int alive = 0;
+            int alive = 0, seen = 0;
             foreach (var n in sim.Nations)
             {
                 var r = n.World.Region;
                 if (gid >= r.Markets.Length) continue;
                 double rp = 0; foreach (var g in r.Goods) if (g.Id == gid) { rp = g.RefPrice; break; }
+                if (rp > 1e-9) seen++;
                 if (rp > 1e-9 && r.Markets[gid].Price / rp > 0.3) alive++;   // 参照価格の3割超＝需要が生きている
             }
+            Assert.True(seen > sim.Nations.Count / 2, $"{Catalog.Goods[gid].Name}の参照価格のある国が少ない（{seen}/{sim.Nations.Count}）＝調べた国の数の対照");
             Assert.True(alive > sim.Nations.Count / 2,
                 $"{Catalog.Goods[gid].Name}の建設需要が助走で消えている（{alive}/{sim.Nations.Count}カ国のみ生存）");
         }

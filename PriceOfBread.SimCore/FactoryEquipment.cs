@@ -37,7 +37,24 @@ internal static class FactoryEquipment
     /// BuiltScale←置く前の国営の比×新しい Scale。国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す。頭数の立った工場が無い州は置かない（待つ）。</summary>
     internal static void PlaceSlots(Region r, Coefficients c)
     {
-        if (r.SlotsPlaced || !(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return;
+        if (r.SlotsPlaced || !PlaceRate(r, c, out double k)) return;
+        foreach (var s in r.Producers)
+        {
+            if (!Eligible(s) || !PlacedSeats(r, s, k, out double ns, out double nb)) continue;
+            int units0 = World.StateUnits(s, c, false);
+            s.Scale = ns;
+            s.BuiltScale = nb;
+            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す
+        }
+        r.SlotsPlaced = true;
+    }
+
+    /// <summary>(1817) c243cw 置きの読み口（純関数・状態を書かない）：州の換算 k＝頭数から置いた席の和÷その工場の取り分の和（取り分 1 あたりの席）。
+    /// 対象＝Eligible・倒産でない・頭数＞0・門が開いた工場。頭数の立った工場が無い州（席の和≦0）と旗 0 は偽＝置かない（待つ）。PlaceSlots と Meritocracy.CapitalistSeatWorth が読む。</summary>
+    internal static bool PlaceRate(Region r, Coefficients c, out double k)
+    {
+        k = 0.0;
+        if (!(c.FactorySlots > 0) || !(c.RecipeEquipment > 0)) return false;
         double sumSeat = 0, sumShare = 0;
         foreach (var s in r.Producers)
         {
@@ -46,20 +63,20 @@ internal static class FactoryEquipment
             if (!(ns >= 0)) continue;
             sumSeat += ns; sumShare += s.Scale;
         }
-        if (!(sumSeat > 0)) return;
-        double k = sumShare > 1e-12 ? sumSeat / sumShare : 0.0;   // 取り分 1 あたりの席（州の換算）
-        foreach (var s in r.Producers)
-        {
-            if (!Eligible(s)) continue;
-            double ns = s.Bankrupt || !(Discovery.Gate(r, s) > 0) ? 0.0 : s.HeadsLastMonth > 0 ? HeadSeats(s) : s.Scale * k;
-            if (!(ns >= 0)) continue;
-            int units0 = World.StateUnits(s, c, false);
-            double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
-            s.Scale = ns;
-            if (s.BuiltScale > 1e-9) s.BuiltScale = ratio * ns;
-            s.StateTarget = Math.Max(0, s.StateTarget - units0 + World.StateUnits(s, c, true));   // (1602) ① 国営の目標は〈目標−棟〉の差を保って席の棟へ置き直す
-        }
-        r.SlotsPlaced = true;
+        if (!(sumSeat > 0)) return false;
+        k = sumShare > 1e-12 ? sumSeat / sumShare : 0.0;
+        return true;
+    }
+
+    /// <summary>(1817) c243cw 置きの読み口（純関数）：Eligible な工場 1 つを置いた時の席 ns（倒産か門の閉じた工場は 0・頭数＞0 は HeadSeats・眠りは取り分×k）と
+    /// 国営の席 nb（置く前の国営の比×ns・国営の席の無い工場は今の BuiltScale のまま）。ns が NaN か負なら偽＝置きはこの工場に触れない。</summary>
+    internal static bool PlacedSeats(Region r, Producer s, double k, out double ns, out double nb)
+    {
+        ns = s.Bankrupt || !(Discovery.Gate(r, s) > 0) ? 0.0 : s.HeadsLastMonth > 0 ? HeadSeats(s) : s.Scale * k;
+        if (!(ns >= 0)) { nb = s.BuiltScale; return false; }
+        double ratio = s.BuiltScale > 1e-9 ? Math.Min(1.0, s.BuiltScale / Math.Max(s.Scale, 1e-9)) : 0.0;
+        nb = s.BuiltScale > 1e-9 ? ratio * ns : s.BuiltScale;
+        return true;
     }
 
     private static double HeadSeats(Producer s) => s.HeadsLastMonth * s.Productivity * RawLabor(s) / Simulation.SlotLaborPerHead;

@@ -179,20 +179,58 @@ public class MeritRiseRatioTests
         Assert.True(Math.Abs(s1 - s0) <= 1e-9 * Math.Abs(s0), $"お金の和が変わった（{s0:R}→{s1:R}）");
     }
 
-    /// <summary>G6：席の置きの前の州（SlotsPlaced＝false）は資本家の席を 0 と数える＝W は資本家の貯蓄だけ（取り分を席の値段で数えない）。
-    /// 対照：同じ盤面の置き済みの席の値打ちが正（＝条件を外すと期待値が変わる）。席の条件を外す突然変異で赤。</summary>
+    /// <summary>G6（(1817) c243cw で書き換え＝㉜ の改め・旧は〈置きの前の州は席を 0 と数える〉）：席の置きの前の州（SlotsPlaced＝false）は、
+    /// 資本家の取り分を置きと同じ換算（州の換算 k・頭数のある工場は頭数の席・倒産と門の閉じた工場は 0・国営の比を引く）で席へ直して W に数える。
+    /// 期待値の席は試験が手で数える（エンジンの読み口を呼ばない）。W＞貯蓄・昇る人数はその W の手の式どおり・W＝貯蓄だけの旧の規則より少ない。
+    /// 残した性質：手の式どおり（保存は G5）。μ1（置く前を 0）・μ2（k を掛けない）・μ4（国営の比を引かない）で赤。</summary>
     [Fact]
-    public void G6_席の置きの前の州は席を数えない()
+    public void G6_席の置きの前の州は置きと同じ換算で席を数え昇る人数が減る()
     {
         var (w, r) = Board();
         PlaceMerchant(w, r, 1.0);
         Assert.True(r.SlotsPlaced && HandSeats(r) * SeatPrice(r, w.Coef) > 0, "前提：置き済みの州で資本家の席の値打ちが正");
         r.SlotsPlaced = false;
         var mt = r.Pops[r.MerchantPopIndex]; var cap = r.Pops[r.InvestorPopIndex];
-        double exp = Hand(w.Coef.CapitalRiseRatePerQuarter.Value, mt.Size, mt.Savings.Value / mt.Size, cap.Size, cap.Savings.Value);
-        var (d, e) = StepOnce(w, r);
-        Assert.Equal(exp, e, 12);   // 試験の手の席も置きの前は 0
+        double pre = HandPreSeats(r) * SeatPrice(r, w.Coef);
+        Assert.True(pre > 0, $"前提：置く前の州の資本家の席の値打ちが正（{pre:R}）");
+        double rate = w.Coef.CapitalRiseRatePerQuarter.Value, m0 = mt.Size, a = mt.Savings.Value / mt.Size, capK = cap.Size, sav = cap.Savings.Value;
+        double exp = Hand(rate, m0, a, capK, sav + pre);
+        double oldRule = Hand(rate, m0, a, capK, sav);
+        Meritocracy.Step(w, w.Coef);
+        double d = m0 - r.Pops[r.MerchantPopIndex].Size;
         Near(exp, d, "置きの前の州");
+        Assert.True(d < oldRule, $"置く前の席を数えると昇る人数が減る：{d:R} ＜ 旧の規則 {oldRule:R}");
+    }
+
+    /// <summary>置く前の州の資本家の民間の席（試験の手：州の換算 k＝頭数のある工場の頭数の席の和÷その取り分の和・倒産と門の閉じた工場は 0・眠りは取り分×k・国営の比を引く）。</summary>
+    private static double HandPreSeats(Region r)
+    {
+        static bool Elig(Producer p) => p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && p.GoodId < Catalog.Goods.Length && Catalog.Goods[p.GoodId].Tier != GoodTier.Service;
+        static double Head(Producer p)
+        {
+            double l = double.NaN;
+            foreach (var inp in p.Inputs) if (inp.GoodId == Catalog.LaborId && inp.QtyPerOutput > 0) { l = inp.QtyPerOutput; break; }
+            if (double.IsNaN(l)) l = Catalog.LaborPerOutputOf(p.GoodId);
+            return p.HeadsLastMonth * p.Productivity * l / Simulation.SlotLaborPerHead;
+        }
+        double seat = 0, share = 0;
+        foreach (var p in r.Producers)
+        {
+            if (!Elig(p) || p.Bankrupt || !(p.HeadsLastMonth > 0) || !(Discovery.Gate(r, p) > 0)) continue;
+            double h = Head(p);
+            if (h >= 0) { seat += h; share += p.Scale; }
+        }
+        if (!(seat > 0)) return 0;
+        double k = share > 1e-12 ? seat / share : 0.0, s = 0;
+        foreach (var p in r.Producers)
+        {
+            if (p.OwnerPopIndex != r.InvestorPopIndex || !Elig(p)) continue;
+            double ns = p.Bankrupt || !(Discovery.Gate(r, p) > 0) ? 0.0 : p.HeadsLastMonth > 0 ? Head(p) : p.Scale * k;
+            double nb = p.BuiltScale > 1e-9 ? Math.Min(1.0, p.BuiltScale / Math.Max(p.Scale, 1e-9)) * ns : p.BuiltScale;
+            double priv = ns - Math.Min(nb, ns);
+            if (priv > 0) s += priv;
+        }
+        return s;
     }
 
     /// <summary>G7：専門職の輪（targets）と職人の道も、商人と同じ手の式で昇る（片方の所だけの取り違えを見る）。
