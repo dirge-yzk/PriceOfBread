@@ -168,13 +168,14 @@ public static class Meritocracy
             if (r.InvestorPopIndex >= 0 && avgPerCap > Eps)
             {
                 var capitalist = r.Pops[r.InvestorPopIndex];
+                double seatWorth = CapitalistSeatWorth(r, c);   // (1806) c240cr 州の席の走査は州ごとに 1 回
+                double riseRate = c.CapitalRiseRatePerQuarter.Value;
                 for (int i = 0; i < tn; i++)
                 {
                     var t = r.Pops[targets[i]];
                     if (t.Size <= Eps) continue;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtRiseMiddle);
-                    if (AssetPerCap(t) > c.CapitalRiseThreshold * FallAnchor(t, fallAvg, c))
-                        Move(t, capitalist, c.CapitalRiseRatePerQuarter.Value * t.Size, c);
+                    Move(t, capitalist, RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, capitalist.Savings.Value + seatWorth), c);
                 }
                 {
                     for (int pi = 0; pi < 2; pi++)
@@ -183,11 +184,12 @@ public static class Meritocracy
                         if (idx < 0) continue;
                         var t = r.Pops[idx];
                         if (t.Size <= Eps) continue;
-                        if (AssetPerCap(t) > c.CapitalRiseThreshold * FallAnchor(t, fallAvg, c))
+                        double riseFlow = RiseFlow(riseRate, t.Size, AssetPerCap(t), capitalist.Size, capitalist.Savings.Value + seatWorth);
+                        if (riseFlow > 0)
                         {
                             double szC0 = ins ? t.Size : 0;
                             if (ins) Instruments.ClsRoute(pi == 0 ? Instruments.ClsRtRiseMerchant : Instruments.ClsRtRiseArtisan);
-                            Move(t, capitalist, c.CapitalRiseRatePerQuarter.Value * t.Size, c);
+                            Move(t, capitalist, riseFlow, c);
                             if (ins && pi == 0) Instruments.MerchRoute(r, 2, szC0 - t.Size);
                         }
                     }
@@ -461,6 +463,30 @@ public static class Meritocracy
 
     private static double AssetPerCap(Pop p)
         => p.Savings.Value / Math.Max(Eps, p.Size);
+
+    /// <summary>(1806) c240cr 戊（設計 skeleton_1209 design_v3 §1-2）：資本家の席の値打ち＝州の席の道の作り手（Eligible）のうち持ち主が資本家の層の
+    /// 民間の席（FactoryEquipment.Holdings の PrivateSeats）の和×席 1 つの値段 P（＝席 1 つの束の数×(1＋工賃の率)×州の束の費用＝Discovery の席の値打ちと同じ形）。</summary>
+    internal static double CapitalistSeatWorth(Region r, Coefficients c)
+    {
+        double seats = 0;
+        foreach (var p in r.Producers)
+        {
+            if (p.OwnerPopIndex != r.InvestorPopIndex || !FactoryEquipment.Eligible(p)) continue;
+            double s = FactoryEquipment.Holdings(p).PrivateSeats;
+            if (s > 0) seats += s;
+        }
+        return seats > 0 ? seats * (FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac)) * EconomyStep.BundleCost(r, c) : 0.0;
+    }
+
+    /// <summary>(1806) c240cr 戊：昇る人数（四半期）＝率×人数×x÷(1＋x)・x＝昇る層の 1 人あたりの持ち金 a ÷〈資本家の値打ちの和 W ÷（資本家の人数＋昇る層の人数 N）〉。
+    /// x÷(1＋x) を a·N÷(W＋a·N) の形で書く（W が 0 に近くても無限÷無限を作らない）。a が 0 以下（NaN も）は昇らない＝0・W が 0 以下は x→∞ の極限の 1。</summary>
+    internal static double RiseFlow(double rate, double size, double assetPerCap, double capitalistSize, double capitalistWorth)
+    {
+        if (!(assetPerCap > 0) || !(size > 0)) return 0.0;
+        double an = assetPerCap * (capitalistSize + size);
+        double share = capitalistWorth > 0 ? an / (capitalistWorth + an) : 1.0;
+        return rate * size * share;
+    }
 
     private static double FallAnchor(Pop p, double avgAsset, Coefficients c)
     {

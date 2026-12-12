@@ -56,6 +56,7 @@ public class RetiredNameRosterTests
         ("DeletedFc1791", new Regex(@"\bFleetContactPerGdp\b", RegexOptions.Compiled), "2026-12-11", "(1791) c235p3 名簿 156・艦隊の注意の重みの旗（0＝越境の交易額の絶対額）を焼き込み、常に開放度（交易額÷自国の年の名目GDP）で読む。"),
         ("DeletedFc1800", new Regex(@"\b(InsolventThreshold|BankruptcyFallRatePerQuarter)\b", RegexOptions.Compiled), "2026-12-12", "(1800) c238fc 転落の連続化（設計 skeleton_1209 乙・上書き 17 (b) ④）：破産の閾値 0.1 と破産の率 0.15 の跳びを消し、落ちる人数を通常の率×深さ×人数にした。"),
         ("DeletedSw1803", new Regex(@"\b(InfraMaintRate|MaintAdvLaborRate|MaintLaborRate|RailCoalRate|DepressionScrapRate|DepressionScrapThreshold|InfraMaintenance|railCoalGate|maintCostPerUnit|maintBudget)\b", RegexOptions.Compiled), "2026-12-12", "(1803) c239sw 席を減らす道を傷みと戦災だけにした（設計 skeleton_1209 丁・上書き 18 (b) ①）：インフラ保守の払い（係数 4 本と計器の枠）と大恐慌の廃棄（係数 2 本）を消した。名簿 130・131・178"),
+        ("DeletedCr1806", new Regex(@"\bCapitalRiseThreshold\b", RegexOptions.Compiled), "2026-12-12", "(1806) c240cr 昇格を〈持ち金の比〉で連続にした（設計 skeleton_1209 戊・上書き 18 (b) ②）：昇格の閾値の倍率 8 を消し、昇る人数を率×人数×x÷(1＋x) にした。"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

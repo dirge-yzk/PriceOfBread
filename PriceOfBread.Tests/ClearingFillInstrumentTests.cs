@@ -139,6 +139,8 @@ public class ClearingFillInstrumentTests
                 "rise" => MerchBoard(sim, 1e6, 70, 400),    // 商人だけが桁違いに裕福＝資本家へ昇格
                 _ => MerchBoard(sim, 0, 70, 400),           // 商人の貯蓄 0＝資産の門が開き転落
             };
+            if (kind != "rise") w.Coef.CapitalRiseRatePerQuarter = new RatePerQuarter(0);   // (1806) c240cr 昇格は持ち金の比で連続（閾値を消した）＝入口と転落の盤面でも持ち金が正の商人が少し昇る。
+            // 入口と転落の盤面は昇格の率 0 で他の道から切り離す（旧＝閾値 8×錨の下なので昇らなかった）。昇格の道は rise の盤面が見る。
             var merchant = r.Pops[r.MerchantPopIndex];
             var (b0, _, _) = Instruments.MerchStepGet(r);
             double size0 = merchant.Size;
