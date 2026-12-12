@@ -94,6 +94,7 @@ public class SubsidyDependenceRemovedTests
         SameCapacity(ra, rb, "G2");
     }
 
+    // G3 は今の払いの形を固定する番人。台帳 A075 の決め②（払いを売上に足す形へ付け替える）の線では、旧の規則の番人として書き換える物（後戻りではない）。
     [Fact]
     public void G3_補助の払いは民間の赤字に補助の率を掛けた額のまま()
     {
