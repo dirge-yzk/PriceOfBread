@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/BilateralMarket.cs b/PriceOfBread.SimCore/BilateralMarket.cs
+index 428b63281..efcacd025 100644
+--- a/PriceOfBread.SimCore/BilateralMarket.cs
++++ b/PriceOfBread.SimCore/BilateralMarket.cs
+@@ -905,7 +905,7 @@ public sealed partial class InternationalMarket
+                 double unmetQ = 0, skipQ = 0;   // skipQ＝この行で容量で飛ばした売り手へ足した量の和
+                 bool insOnC = Instruments.On, capSkipOn = !thin, capSkipIns = insOnC && !thin;   // 潜在量を書くのは四半期の最初の清算だけ（thin＝!firstClearingOfQuarter）
+                 double baseMul = 1 + c.TransportMargin;
+-                double lbMul = baseMul + Math.Min(wedge, 0.0);
++                double lbMul = baseMul + wedge;
+                 int candN = 0, resS = headS, resPrev = -1, pendN = 0;
+                 bool lazyOn = lbOn && !lbAuditOn && ts is null && !LazyFillOff;   // 下界が最良を超える売り手の充填を、選び直しで要るまで後回しにする
+                 int bestA = -1, bestPos = -1; double bestDelA = double.MaxValue, secondDelA = double.MaxValue, bestKmA = 0;
