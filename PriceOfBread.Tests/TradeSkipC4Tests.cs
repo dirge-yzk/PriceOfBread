@@ -114,7 +114,7 @@ public class TradeSkipC4Tests
         for (int i = 0; i < 3; i++) tr[i] = (i == 0 ? 0 : 1, null!, 0, 0, 0, 1, 1, true, 0, 0, true);   // 買い手＝国 0・売り手の州 1・2＝国 1（越境）
         a.GoodBegin(2); a.AddSeller(1, 1.0); a.AddSeller(2, 1.0);
         a.Row(0, 0);
-        a.Scan(tr, 0, 2.0, [1.0, 1.0], [1.0, 1.0, 1.0], 1.0, 0.0, 0.0, null);   // 売り手の値段 1.0 ×（1＋0）＜ 2.0＝2 組とも楔を通る（xPass＝2）
+        a.Scan(tr, 0, 2.0, [1.0, 1.0], [1.0, 1.0, 1.0], 1.0, 0.0, 0.0);   // 売り手の値段 1.0 ×（1＋0）＜ 2.0＝2 組とも楔を通る（xPass＝2）
         Assert.Equal(2, a.At(0, 0, Instruments.TsCol.XPass));
         a.Exit(Instruments.TsExit.XNeedSmall);
         Assert.Equal(2, a.At(0, 0, Instruments.TsCol.XeXNeed));

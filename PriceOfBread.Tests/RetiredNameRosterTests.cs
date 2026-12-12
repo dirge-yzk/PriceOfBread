@@ -59,6 +59,7 @@ public class RetiredNameRosterTests
         ("DeletedSw1803", new Regex(@"\b(InfraMaintRate|MaintAdvLaborRate|MaintLaborRate|RailCoalRate|DepressionScrapRate|DepressionScrapThreshold|InfraMaintenance|railCoalGate|maintCostPerUnit|maintBudget)\b", RegexOptions.Compiled), "2026-12-12", "(1803) c239sw 席を減らす道を傷みと戦災だけにした（設計 skeleton_1209 丁・上書き 18 (b) ①）：インフラ保守の払い（係数 4 本と計器の枠）と大恐慌の廃棄（係数 2 本）を消した。名簿 130・131・178"),
         ("DeletedCr1806", new Regex(@"\bCapitalRiseThreshold\b", RegexOptions.Compiled), "2026-12-12", "(1806) c240cr 昇格を〈持ち金の比〉で連続にした（設計 skeleton_1209 戊・上書き 18 (b) ②）：昇格の閾値の倍率 8 を消し、昇る人数を率×人数×x÷(1＋x) にした。"),
         ("DeletedSd1820", new Regex(@"\b(SubsidyDependence|SubsidyDependenceRatePerMonth|SubsidySoftBudgetDecay)\b", RegexOptions.Compiled), "2026-12-12", "(1820) c244sd 台帳 A075（作者 12-12「投資と同じ形にしても、そこまで影響がないのであれば、そちらと合流させてもよい。」）・一掃の名簿 57・234・235：補助への依存の記録と、能力を最大 4 割下げる倍率と、係数 2 本を消した（補助の払いは変えない）。"),
+        ("DeletedTb1823", new Regex(@"\b(TradeBiasStrength|TradeCheapSellSubsidy|TryTradeBias)\b", RegexOptions.Compiled), "2026-12-12", "(1823) c245tb 台帳 A076（作者 12-12「廃止でよい」）：財ごとの売買方針〈高く買う〉〈安く売る〉の SimCore の効き（清算の楔・商人への払い・請求・〈安く売る〉の旗と枝・AI の判断）を消した。World の口 GoodTradeBias・TradeBiasOf・SetTradeBias は画面と Runner の口として残る（名簿に入れない）。"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

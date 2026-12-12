@@ -649,7 +649,6 @@ public sealed class UtilityAgent : INationAgent
             w.RequestCurrencyReform(w.ExchangeRate);
         ReactProtectiveTariff(w);
         SetNavalUpkeepShare(w);
-        TryTradeBias(w);
         TryBuildFacility(w);
     }
 
@@ -725,29 +724,6 @@ public sealed class UtilityAgent : INationAgent
         p.ArmyUpkeepTarget = total - p.NavyUpkeepTarget;
     }
 
-    private static void TryTradeBias(World w)
-    {
-        if (w.SelfPower is null) return;
-        if (w.Coef.TradeBiasStrength <= 0) return;
-        bool broke = FiscalStressOf(w) > TradeBiasStressCeiling;
-        for (int g = 0; g < Catalog.Goods.Length; g++)
-        {
-            if (broke) { if (w.TradeBiasOf(g) != 0) { w.SetTradeBias(g, 0); if (Instruments.On) w.DiagSfStressFoldCum++; } continue; }
-            double stock = 0, target = 0;
-            foreach (var r in w.Regions)
-            {
-                if (g >= r.Markets.Length) continue;
-                stock += r.Markets[g].Stock; target += r.Markets[g].TargetStock;
-            }
-            if (!(target > 1e-9)) { if (w.TradeBiasOf(g) != 0) w.SetTradeBias(g, 0); continue; }
-            double ratio = stock / target;
-            int want = ratio < TradeBiasShortageRatio ? 1 : ratio > TradeBiasGlutRatio ? -1 : 0;
-            if (want != w.TradeBiasOf(g)) w.SetTradeBias(g, want);
-        }
-    }
-    private const double TradeBiasStressCeiling = 0.4;
-    private const double TradeBiasShortageRatio = 0.5;
-    private const double TradeBiasGlutRatio = 2.0;
 
     public readonly record struct FacilityBuildValue(double Score, double Excess, bool WorldOpened, double ScoreBeforeFill = double.NaN);   // ScoreBeforeFill＝埋まりを掛ける前の点数（計器 aib_s の旧の選びの材料・値は読むだけ）
 

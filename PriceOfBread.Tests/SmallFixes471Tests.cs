@@ -7,7 +7,7 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(471) 小さな独立の直し 4 件の番人（旗 4 本・既定 0）。事前登録 measurements/sf471_20261020_prereg.txt [2][8]。
+/// <summary>(471) 小さな独立の直し 4 件の番人（旗 4 本・既定 0）。② 交-16〈安く売る〉の番人 8 本は (1823) c245tb（台帳 A076）で売買方針の効きごと消した＝口に置いても清算が変わらない番人は TradeBiasRemovedTests。事前登録 measurements/sf471_20261020_prereg.txt [2][8]。
 /// 期待値はコードの式を呼ばずに手の算術で作る（同語反復にしない）。突然変異は measurements/sf471_20261020/mutations.txt。</summary>
 [Collection("Instruments")]
 public class SmallFixes471Tests
@@ -18,13 +18,6 @@ public class SmallFixes471Tests
         Instruments.Configure(dir, "*");
         try { return f(); }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
-    }
-
-    [Fact]
-    public void 旗が残るのは_安く売る_だけで既定は0_旧の経路()
-    {
-        var c = new Coefficients();
-        Assert.Equal(0, c.TradeCheapSellSubsidy);   // ①③④ は焼き込み済み（旗を消した）。② は計算量で採らず枝に残す
     }
 
     // ================================================================ ① 人-14 兵士の年金 ================================================================
@@ -95,158 +88,6 @@ public class SmallFixes471Tests
         Assert.True(double.IsFinite(stock));
         // 国債・利払い・税もこの 1 回の Step に入るため保存の厳密な差分は別の番人（ConservationTests・leakhunt）が持つ。ここは年金の 1 行が NaN・負を作らないこと。
         Assert.True(b.W.LastPensionCostPerMonth.Value >= 0 && double.IsFinite(b.W.LastPensionCostPerMonth.Value));
-    }
-
-    // ================================================================ ② 交-16 安く売る ================================================================
-
-    /// <summary>英→仏の越境（売り手＝英の港 1 つ・買い手＝仏の州）。売り手の価格 m×wp・仏の買い手 wp。英の自国の買い手は価格を 0.2wp に下げて売買しない。</summary>
-    private static (MultiNationSim sim, int g, List<Region> frBuyers) CheapBoard(double m, int flag, int bias, Action<MultiNationSim>? tweak = null)
-    {
-        var (sim, g, sellers, buyers) = ClearingScopeTests.Board(1);
-        sim.Coef.TradeCheapSellSubsidy = flag;
-        foreach (var n in sim.Nations) n.World.Coef.TradeCheapSellSubsidy = flag;
-        double wp = sim.Market.Price[g];
-        var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
-        uk.Tariff = 0; fr.Tariff = 0;
-        var frBuyers = new List<Region>();
-        sellers[0].Markets[g].Price = m * wp;
-        foreach (var r in buyers)
-        {
-            bool isFr = fr.Regions.Contains(r);
-            r.Markets[g].Price = (isFr ? 1.0 : 0.2) * wp;
-            if (isFr) frBuyers.Add(r);
-        }
-        if (bias != 0) uk.SetTradeBias(g, bias);
-        tweak?.Invoke(sim);
-        ClearingScopeTests.SetCalendar(sim, 1800, 1);
-        return (sim, g, frBuyers);
-    }
-
-    private static double Imported(List<Region> frBuyers, int g) => frBuyers.Sum(r => r.Markets[g].LastImport);
-
-    private static double Run(double m, int flag, int bias)
-    {
-        var (sim, g, frBuyers) = CheapBoard(m, flag, bias);
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-        return Imported(frBuyers, g);
-    }
-
-    [Fact]
-    public void 旗0は_マイナス1を置いても何も変わらない_旧の効かない操作()
-    {
-        foreach (double m in new[] { 0.7, 0.95, 1.1 })
-            Assert.Equal(Run(m, 0, 0), Run(m, 0, -1));   // 旗 0 では売買の方針 −1 の有無で成約の量が 1 ビットも変わらない
-    }
-
-    [Fact]
-    public void 旗1は_マイナス1の財の越境の輸入が旗0で閉じていた価格の窓で立つ_買い手の敷居が売り手の奨励で下がる()
-    {
-        // 窓の探索：売り手の価格 m（買い手＝仏の価格 1.0wp）を動かし、旗 0＝輸入 0・旗 1＋方針 −1＝輸入 ＞ 0 となる m があること（輸送の係数に依らない書き方）。
-        var window = new List<double>();
-        double prev0 = double.NaN;
-        for (double m = 0.80; m <= 1.40001; m += 0.02)
-        {
-            double a = Run(m, 0, -1), c = Run(m, 1, -1);
-            Assert.True(c + 1e-12 >= a, $"m={m:F2}：旗 1 の輸入 {c} が旗 0 の {a} より減った（奨励が輸入を減らした）");
-            if (a <= 1e-9 && c > 1e-9) window.Add(m);
-            prev0 = a;
-        }
-        Assert.True(window.Count >= 1, "旗 0 で閉じ旗 1 で開く価格の窓が無い＝〈安く売る〉が越境の輸出を増やしていない（機構が働いていない）");
-        // 窓は連続した幅を持つ（奨励 s＝25% の分だけ敷居が動く）
-        Assert.True(window.Count >= 2, "窓が 1 点だけ（偶然の一致の疑い）");
-        _ = prev0;
-    }
-
-    [Fact]
-    public void 旗1でも_マイナス1を置いていなければ旗0と同じ()
-    {
-        foreach (double m in new[] { 0.7, 1.0, 1.2 })
-            Assert.Equal(Run(m, 0, 0), Run(m, 1, 0));
-    }
-
-    [Fact]
-    public void 奨励金は売り手の国庫が出す_払いは_率かけるrかけるFOBで_買い手の支払いは積出し価格の_1マイナスs()
-    {
-        // 窓の中の価格を探す
-        double mWin = double.NaN;
-        for (double m = 0.80; m <= 1.40001 && double.IsNaN(mWin); m += 0.02)
-            if (Run(m, 0, -1) <= 1e-9 && Run(m, 1, -1) > 1e-9) mWin = m;
-        Assert.False(double.IsNaN(mWin), "窓が無い（前の試験が赤のはず）");
-        WithIns<int>(() =>
-        {
-            var (sim, g, frBuyers) = CheapBoard(mWin, 1, -1, s => { s.Nations[0].World.FiscalFundingRatio = new Share(0.6); });
-            var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
-            double t0 = uk.Treasury.Value, tfUk0 = uk.CumulativeTradeFlow.Value, tfFr0 = fr.CumulativeTradeFlow.Value, bmUk0 = uk.BaseMoney.Value, bmFr0 = fr.BaseMoney.Value, fx0 = sim.Diplomacy.CumulativeFxResidual;
-            sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-            Assert.True(Imported(frBuyers, g) > 1e-9);
-            double fob = uk.ExportsByGood![g] / uk.FxRate;                   // 英の通貨での積出し価格の額（越境のみ）
-            double s = sim.Coef.TradeBiasStrength, r = 0.6;
-            double expected = s * r * fob;                                   // 売り手の国庫の払い
-            Assert.True(expected > 0);
-            Assert.Equal(expected, uk.DiagSfCheapSubsidyPaidCum, 6);
-            Assert.Equal(expected, t0 - uk.Treasury.Value, 6);               // 国庫の減りは奨励金だけ（関税 0・他の払いなし）
-            // 保存：国ごとの D が閉じ、金建てで世界が閉じ、名目の差は為替の換算の台帳
-            Assert.Equal((uk.BaseMoney.Value - bmUk0), (uk.CumulativeTradeFlow.Value - tfUk0), 6);
-            Assert.Equal((fr.BaseMoney.Value - bmFr0), (fr.CumulativeTradeFlow.Value - tfFr0), 6);
-            Assert.Equal(sim.Diplomacy.CumulativeFxResidual - fx0, (uk.BaseMoney.Value + fr.BaseMoney.Value) - (bmUk0 + bmFr0), 6);
-            return 0;
-        });
-    }
-
-    [Fact]
-    public void 為替が等しい世界では_奨励金の取引で清算所に残る額が0_買い手は奨励金の分を払わず売り手の国庫が出す()
-    {
-        // 両国の通貨が金と等しい（換算の差が 0）なら、清算所に入る額（買い手の支払い＋売り手の国庫の奨励金）と出る額（売り手の受取）は一致する＝世界の名目の基礎貨幣は動かない。
-        // 買い手が奨励金の分まで払ってしまう（二重に払う）と、清算所に差が残り換算の台帳 CumulativeFxResidual が動く（台帳は支払いの側から作るので、国ごとの保存だけでは見えない）。
-        double mWin = double.NaN;
-        for (double m = 0.80; m <= 1.40001 && double.IsNaN(mWin); m += 0.02)
-            if (Run(m, 0, -1) <= 1e-9 && Run(m, 1, -1) > 1e-9) mWin = m;
-        Assert.False(double.IsNaN(mWin));
-        var (sim, g, frBuyers) = CheapBoard(mWin, 1, -1, s =>
-        {
-            s.Nations[0].World.ExchangeRate = 1.0; s.Nations[1].World.ExchangeRate = 1.0;
-            s.Coef.PortFeeRate = 0; s.Coef.MarinePremiumRate = 0;
-        });
-        var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
-        double bm0 = (uk.BaseMoney + fr.BaseMoney).Value, fx0 = sim.Diplomacy.CumulativeFxResidual, t0 = uk.Treasury.Value;
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-        Assert.True(Imported(frBuyers, g) > 1e-9 && uk.DiagSfCheapSubsidyPaidCum >= 0);
-        Assert.True(t0 - uk.Treasury.Value > 1e-9, "売り手の国庫が減っていない（前提の破れ）");
-        double scale = Math.Max(1.0, uk.ExportsByGood![g]);
-        Assert.True(Math.Abs(sim.Diplomacy.CumulativeFxResidual - fx0) <= 1e-9 * scale, $"為替が等しいのに換算の台帳が動いた（{sim.Diplomacy.CumulativeFxResidual - fx0}）＝買い手と売り手と国庫の勘定が合っていない");
-        Assert.True(Math.Abs((uk.BaseMoney + fr.BaseMoney).Value - bm0) <= 1e-9 * scale, "為替が等しいのに世界の名目の基礎貨幣が動いた");
-    }
-
-    [Fact]
-    public void 為替が1でないときも奨励金の取引は国ごと_世界で保存する()
-    {
-        double mWin = double.NaN;
-        for (double m = 0.80; m <= 1.40001 && double.IsNaN(mWin); m += 0.02)
-            if (Run(m, 0, -1) <= 1e-9 && Run(m, 1, -1) > 1e-9) mWin = m;
-        Assert.False(double.IsNaN(mWin));
-        var (sim, g, frBuyers) = CheapBoard(mWin, 1, -1, s => { s.Nations[0].World.ExchangeRate = 0.5; s.Nations[1].World.ExchangeRate = 1.25; });
-        var uk = sim.Nations[0].World; var fr = sim.Nations[1].World;
-        double tfUk0 = uk.CumulativeTradeFlow.Value, tfFr0 = fr.CumulativeTradeFlow.Value, bmUk0 = uk.BaseMoney.Value, bmFr0 = fr.BaseMoney.Value, fx0 = sim.Diplomacy.CumulativeFxResidual;
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-        Assert.True(Imported(frBuyers, g) > 1e-9);
-        Assert.Equal(uk.BaseMoney.Value - bmUk0, uk.CumulativeTradeFlow.Value - tfUk0, 6);
-        Assert.Equal(fr.BaseMoney.Value - bmFr0, fr.CumulativeTradeFlow.Value - tfFr0, 6);
-        Assert.Equal(sim.Diplomacy.CumulativeFxResidual - fx0, (uk.BaseMoney.Value + fr.BaseMoney.Value) - (bmUk0 + bmFr0), 6);
-    }
-
-    [Fact]
-    public void 奨励金の取引は買い手が実際に払う額が積出し価格の_1マイナスs_財は保存する()
-    {
-        double mWin = double.NaN;
-        for (double m = 0.80; m <= 1.40001 && double.IsNaN(mWin); m += 0.02)
-            if (Run(m, 0, -1) <= 1e-9 && Run(m, 1, -1) > 1e-9) mWin = m;
-        Assert.False(double.IsNaN(mWin));
-        var (sim, g, frBuyers) = CheapBoard(mWin, 1, -1);
-        var sellerReg = sim.Nations[0].World.Regions.First(r => r.Markets[g].Stock > 1e5);
-        double s0 = sellerReg.Markets[g].Stock;
-        sim.Market.Step(sim.Nations, sim.Coef, firstClearingOfQuarter: true);
-        Assert.Equal(s0 - sellerReg.Markets[g].Stock, Imported(frBuyers, g), 6);   // 売り手が減った分だけ買い手が増える（無から湧かない）
-        Assert.Equal(sellerReg.Markets[g].LastExport, Imported(frBuyers, g), 6);
     }
 
     // ================================================================ ③ 政-30 植民地の議席 ================================================================
@@ -499,21 +340,6 @@ public class SmallFixes471Tests
         long dNeg = debtOf(-5e4), dZero = debtOf(0);
         Assert.True(dZero > 0, "前提が崩れた：貯蓄 0 の POP が借りない（与信の分岐に入っていない）");
         Assert.Equal(dZero, dNeg);
-    }
-
-    [Fact]
-    public void 方針の値が変わった回数は計器の欄に数える_同じ値を置き直しても増えない()
-    {
-        var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
-        sim.Run(2);
-        var w = sim.World;
-        WithIns<int>(() =>
-        {
-            double b = w.DiagSfBiasSwitchCum;
-            w.SetTradeBias(3, -1); w.SetTradeBias(3, -1); w.SetTradeBias(3, 0); w.SetTradeBias(3, 0);
-            Assert.Equal(2.0, w.DiagSfBiasSwitchCum - b);   // 0→−1・−1→0 の 2 回だけ
-            return 0;
-        });
     }
 
     [Fact]

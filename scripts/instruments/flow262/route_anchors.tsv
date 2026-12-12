@@ -20,7 +20,6 @@ BilateralMarket.cs	comm = World.Transfer((null, null), (wS, [merchComm], null), 
 BilateralMarket.cs	World.Transfer((null, null), (nations[i].World, shipOwners[i], null), amt, TreasuryCat.OtherIn, income: true);	船主の運賃(世界の外→船主)	
 BilateralMarket.cs	if (portRecv[t] > 0 && portOwner[t] is { } po) World.Transfer((null, null), (nations[tr[t].nation].World, [po], null), portRecv[t], TreasuryCat.OtherIn, income: true);	港の所有者の収入(世界の外→港主)	
 BilateralMarket.cs	if (premRecv[i] > 0 && underwriters[i] is { } uw) World.Transfer((null, null), (nations[i].World, uw, null), premRecv[i], TreasuryCat.OtherIn, income: true);	保険の引受人の保険料(世界の外→引受人)	
-BilateralMarket.cs	if (paySub[t] > 0 && payerOf[t] is { } ps) World.Transfer((w0, null), (w0, ps, null), paySub[t] * w0.FiscalFundingRatio.Value, TreasuryCat.Subsidy);	売買方針の補助(国庫→輸入者)	
 BilateralMarket.cs	if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);	関税と穀物法(輸入者→国庫)	
 BilateralMarket.cs	if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);	輸入代金と運賃(輸入者→清算所＝国境の外)	
 BilateralMarket.cs	w0.LastTariffRevenuePerClearing -= World.Transfer((w0, null), (w0, ms, mw), exportVal[i] / exRate[i] * Math.Abs(tar[i]) * w0.FiscalFundingRatio.Value, TreasuryCat.Tariff);	輸出補助(国庫→輸出者)	

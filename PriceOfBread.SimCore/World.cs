@@ -40,6 +40,7 @@ public sealed class World
     /// </summary>
     public bool AtWarNow => Diplomacy is { } d && SelfPower is { } sp && d.AtWarAny(sp);
     // +1＝高く買う（国庫が差額を上乗せして他国より優先して引き込む）／−1＝安く売る（買い手のつかない余剰を国庫負担で放流）／0＝なし。〔履歴 World.cs#6〕
+    // (1823) c245tb：SimCore は読まない（台帳 A076 で清算・請求・AI の効きを消した）。画面の口だけ残す・ui-rebuild の合流の後に作者のセッションが釦ごと消す（威信の削除 (1081) と同じ扱い）。
     public sbyte[] GoodTradeBias = [];
     public int TradeBiasOf(int goodId) => (uint)goodId < (uint)GoodTradeBias.Length ? GoodTradeBias[goodId] : 0;
     /// <summary>財ごとの売買方針を置く（プレイヤーのトグル・AIも同じ入口）。配列は初回に確保＝未使用の世界はメモリも挙動も不変。</summary>
@@ -47,7 +48,7 @@ public sealed class World
     {
         if ((uint)goodId >= (uint)Catalog.Goods.Length) return;
         if (GoodTradeBias.Length < Catalog.Goods.Length) Array.Resize(ref GoodTradeBias, Catalog.Goods.Length);
-        if (Instruments.On && GoodTradeBias[goodId] != (sbyte)Math.Clamp(bias, -1, 1)) DiagSfBiasSwitchCum++;   // DiagSfBiasSwitchCum〔履歴 World.cs#7〕
+        // DiagSfBiasSwitchCum〔履歴 World.cs#7〕：(1823) A076 で計器の数えごと消した
         GoodTradeBias[goodId] = (sbyte)Math.Clamp(bias, -1, 1);
     }
     // 満たすまで <see cref="StepFactoryTargets"/> が月に1棟ずつ、**最も効率の良い州**へ国営工場の意志（StateTarget）を置く。〔履歴 World.cs#8〕
@@ -165,9 +166,8 @@ public sealed class World
     /// </summary>
     [System.NonSerialized] internal Discovery.WorldView? LastDiscoveryView;
     // DiagSfBudgetNegCumAmount〔履歴 World.cs#39〕
-    [System.NonSerialized] internal double DiagSfPensionToSoldiersCum, DiagSfCheapSubsidyPaidCum, DiagSfVoteWeightUsed, DiagSfBudgetNegCumPopMonthK, DiagSfBudgetNegCumAmount;
-    // DiagSfStressFoldCum〔履歴 World.cs#40〕
-    [System.NonSerialized] internal double DiagSfBiasSwitchCum, DiagSfStressFoldCum;
+    [System.NonSerialized] internal double DiagSfPensionToSoldiersCum, DiagSfVoteWeightUsed, DiagSfBudgetNegCumPopMonthK, DiagSfBudgetNegCumAmount;
+    // DiagSfStressFoldCum〔履歴 World.cs#40〕：(1823) A076 で DiagSfBiasSwitchCum・DiagSfCheapSubsidyPaidCum とともに消した
     // DiagPay〔履歴 World.cs#41〕
     [System.NonSerialized] internal double[]? DiagPay;
     // TradeContactShare〔履歴 World.cs#42〕
