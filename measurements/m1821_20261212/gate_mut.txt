@@ -1,0 +1,41 @@
+  復元対象のプロジェクトを決定しています...
+  復元対象のすべてのプロジェクトは最新です。
+  PriceOfBread.SimCore -> D:\PoB_work\c244wc_work\art_mut\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c244wc_work\art_mut\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\ConservationTests.cs(268,48): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\ClearingScopeTests.cs(361,22): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\ClearingScopeTests.cs(366,25): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\ConservationTests.cs(969,113): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\ReformPathTests.cs(289,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\ReformPathTests.cs(425,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PopulationInstrumentTests.cs(254,79): warning CS0219: 変数 'vNeg' は割り当てられていますが、その値は使用されていません [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\StartWarmupTests.cs(173,16): warning CS8321: ローカル関数 'R' は宣言されていますが、一度も使用されていません [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\TestplayTextTests.cs(31,43): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\TestplayTextTests.cs(32,53): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\SubstInstrumentTests.cs(204,17): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\SubstInstrumentTests.cs(210,14): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(353,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(353,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(354,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(354,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\DependencyCycleTests.cs(74,23): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\TestplayTextTests.cs(59,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c244wc_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c244wc_work\art_mut\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:09.38]     PriceOfBread.Tests.StartWarmupTests3.助走は建材の需要を殺さない [FAIL]
+  失敗 PriceOfBread.Tests.StartWarmupTests3.助走は建材の需要を殺さない [8 s]
+  エラー メッセージ:
+   セメントの建設需要が助走で消えている（種 1・値段の比の中央 0.019／参照価格の 0.06 以下）
+  スタック トレース:
+     at PriceOfBread.Tests.StartWarmupTests3.助走は建材の需要を殺さない() in D:\PoB_work\c244wc_work\mut\PriceOfBread.Tests\StartWarmupTests.cs:line 310
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+失敗!   -失敗:     1、合格:     0、スキップ:     0、合計:     1、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
