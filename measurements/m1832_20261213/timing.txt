@@ -1,0 +1,19 @@
+start 12-13 03:54 (plan)
+merge start 04:51 (fetch)
+prediction 62e23fea2 04:53
+merge wg 8047dd684 wp 00b663e0a hy 390be2d90 04:53
+suite0 start 04:53:25 tree=390be2d90
+suite0 green 05:07:31 3947/0red tree=390be2d90 (mark end 05:07:23)
+M start 05:07:31
+S11 start 05:07:31
+full+saveleak start 05:07:31
+full+saveleak end 05:37:03 rc=0
+S11 end 05:37:06 rc=0; readS11 start 05:37:15
+P5 start 05:37:15 E:
+M end 05:37:17 rc=0; readM start 05:37:27
+P5 end 05:42:51
+readS11 end 05:56:42
+readM end 05:57:28
+keep mv 05:58:12
+keepsum done 06:00:11
+old keep delete start 06:02:45 D:/PoB_work/keep_1825 (floor D 42.4<68・E 66.2≥53 は消さない)

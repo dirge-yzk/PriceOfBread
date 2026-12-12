@@ -1,0 +1,6 @@
+# (1832) 合わせた木 390be2d90 の生と基線 m1828 の生の比べ（keepsum の sha256・表ごと）
+M（D:/PoB_work/m1832M_work/out_m1832M_10/ins 1470 本 対 D:/PoB_work/keep_1828/base_ins 1470 本）：違う表 50 本＝burscan_s 10（秒・既知の揺れ）・clock_s 10（既知の揺れ）・recipeout_s 10・s4cost_s 10・sellr_s 10。ほかの 1420 本はバイト一致。
+S11（E:/PoB_work/m1832S_work/out_m1832S_10_s11/ins 1063 本 対 E:/PoB_work/keep_1828/a11 1063 本）：違う表 30 本＝clock_s 10・recipeout_s 10・sellr_s 10。ほかの 1033 本はバイト一致。
+種 1 の違う列：recipeout_s＝unitCostOutW・unitCostIfAbundance・unitCostIfBprime（1,098 行・水力発電の行）・sellr_s＝rentR（5,731 行）と rentRMul（441 行）・s4cost_s＝inputFxCostSum と unitCostFxSumEngine（3 行・日本 2・ソコト 1）。どれも作り方の費用を読む計器の列。
+成績表：M・S11 とも名乗りの行を除き m1828 と 0 行の違い（177 行）。
+読み：hy は 1783〜1950 年の軌道を変えなかった（nation_s・region_s・disc_s・pband_s ほか全ての状態の表が一致）＝電力の行が 20 種とも開かないため。予言〈軌道は小さく変わる〉は外れ。
