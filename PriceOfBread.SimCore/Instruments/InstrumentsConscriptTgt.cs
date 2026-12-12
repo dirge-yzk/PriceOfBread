@@ -43,9 +43,10 @@ public static partial class Instruments
             foreach (var p in r.Pops)
             {
                 if (p.IsSoldier || !(p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB)) continue;
-                earn += System.Math.Max(0, p.LastEarnedPerMonth.Value);
                 size += keep ? p.Size : p.Size * p.AgeShare(16, 60);
             }
+            SoldierVacLaborBill(r, c, out double bill, out _, out _);   // (1826) c246rw 給与の項＝人力の労働の売れた量×州の値段（計器が自分で組む・InstrumentsSoldierVac.cs）
+            earn += bill;
         }
         double wage = size > 1e-9 ? earn / size : 0;
         double equip = 0;

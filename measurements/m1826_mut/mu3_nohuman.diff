@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Military.cs b/PriceOfBread.SimCore/Military.cs
+index 6471ce3ff..31371c0db 100644
+--- a/PriceOfBread.SimCore/Military.cs
++++ b/PriceOfBread.SimCore/Military.cs
+@@ -101,7 +101,7 @@ public static class Military
+         foreach (var s in r.Producers)
+         {
+             if (s.GoodId != Catalog.LaborId && s.GoodId != Catalog.FarmLaborId) continue;
+-            if (s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count || s.GoodId >= r.Markets.Length) continue;
++            if (s.Bankrupt || (uint)s.LaborPopIndex >= (uint)r.Pops.Count || s.GoodId >= r.Markets.Length) continue;
+             var lp = r.Pops[s.LaborPopIndex];
+             if (lp.IsSoldier || (lp.ClassId != c.SoldierRecruitClassA && lp.ClassId != c.SoldierRecruitClassB)) continue;
+             var m = r.Markets[s.GoodId];

@@ -61,9 +61,8 @@ public static class Military
             if (manByRegion is not null) manByRegion[ri] = m;
             if (!(m > 0)) continue;
             natManpower += m;
-            foreach (var p in r.Pops)
-                if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
-                { poolEarn += Math.Max(0, p.LastEarnedPerMonth.Value); poolSize += keep ? p.Size : WorkingAdults(p); }
+            RecruitPool(r, c, out double bill, out double adults, out double heads);   // (1826) c246rw 請求と同じ読み口（人力の労働の売れた量×州の値段）
+            poolEarn += bill; poolSize += keep ? heads : adults;
         }
         double manLimit = c.MaxSoldierFraction.Value * natManpower;
         double wage = poolSize > 1e-9 ? poolEarn / poolSize : 0;
@@ -89,13 +88,41 @@ public static class Military
 
     internal static double WorkingAdults(Pop p) => p.Size * p.AgeShare(16, 60);
 
-    internal static double RecruitWage(Region r, Coefficients c, bool last, bool keep = false)
+    /// <summary>(1826) c246rw 兵の給与の単価の読み口（1 つ）：州の募集の 2 階級（兵でない SoldierRecruitClassA・B）の
+    /// 人力の労働の賃金の和 <paramref name="bill"/>＝Σ（その POP を LaborPopIndex に持つ人力の労働の作り手〔労働力か農業労働力・<see cref="EconomyStep.IsHumanLaborSupply"/>・倒産でない〕の
+    /// 売れた量〔産出×州の市場の LastSold÷LastProduced〕×州のその財の値段）と、同じ POP の働き盛りの和・頭数の和。
+    /// 労働の量→値段→給与の順に読む＝所得の欄（港と運河の払い・地代・補助が混ざる）を読まない。LastProduced が 0 の市場の作り手は 0。</summary>
+    internal static void RecruitPool(Region r, Coefficients c, out double bill, out double adults, out double heads)
     {
-        double pe = 0, pa = 0;
+        bill = 0; adults = 0; heads = 0;
         foreach (var p in r.Pops)
             if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
-            { pe += Math.Max(0, (last ? p.LastEarnedPerMonth : p.EarnedPerMonth).Value); pa += keep ? p.Size : WorkingAdults(p); }
-        return pa > 1e-9 ? pe / pa : 0;
+            { adults += WorkingAdults(p); heads += p.Size; }
+        foreach (var s in r.Producers)
+        {
+            if (s.GoodId != Catalog.LaborId && s.GoodId != Catalog.FarmLaborId) continue;
+            if (s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count || s.GoodId >= r.Markets.Length) continue;
+            var lp = r.Pops[s.LaborPopIndex];
+            if (lp.IsSoldier || (lp.ClassId != c.SoldierRecruitClassA && lp.ClassId != c.SoldierRecruitClassB)) continue;
+            var m = r.Markets[s.GoodId];
+            double sold = m.LastProduced > 1e-12 ? s.Output * (m.LastSold / m.LastProduced) : 0;
+            if (sold > 0 && m.Price > 0) bill += sold * m.Price;   // 否定形でない比べ＝NaN は足さない側
+        }
+    }
+
+    /// <summary>(1826) c246rw 州の兵 1 人の月の給与の単価（<see cref="RecruitPool"/> の賃金の和÷働き盛り・keep なら頭数）。</summary>
+    internal static double RecruitWage(Region r, Coefficients c, bool keep = false)
+    {
+        RecruitWages(r, c, out double regular, out double kept);
+        return keep ? kept : regular;
+    }
+
+    /// <summary>(1826) c246rw 規定の給与（働き盛り 1 人あたり）と徴兵の手当（頭数あたり）を 1 回の走査で。</summary>
+    internal static void RecruitWages(Region r, Coefficients c, out double regular, out double keep)
+    {
+        RecruitPool(r, c, out double bill, out double adults, out double heads);
+        regular = adults > 1e-9 ? bill / adults : 0;
+        keep = heads > 1e-9 ? bill / heads : 0;
     }
 
     internal static double SoldierPayFull(World w, Coefficients c)
@@ -105,7 +132,7 @@ public static class Military
         foreach (var r in w.Regions)
         {
             if (r.SoldierPopIndex < 0) continue;
-            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, last: false, keep: keep) * c.SoldierPayMult;
+            pay += r.Pops[r.SoldierPopIndex].Size * RecruitWage(r, c, keep: keep) * c.SoldierPayMult;
         }
         return pay;
     }

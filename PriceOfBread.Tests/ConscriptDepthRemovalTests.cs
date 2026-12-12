@@ -53,9 +53,8 @@ public class ConscriptDepthRemovalTests
             double m = Military.RegionManpower(r, c);
             man[i] = m > 0 ? m : 0; nat += man[i];
             if (!(m > 0)) continue;
-            foreach (var p in r.Pops)
-                if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
-                { earn += System.Math.Max(0, p.LastEarnedPerMonth.Value); size += keep ? p.Size : p.Size * p.AgeShare(16, 60); }
+            earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
+            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults;
         }
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)

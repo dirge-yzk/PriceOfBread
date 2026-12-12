@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>
 /// (1166) 線 c115sv：兵 0 の崖＝大きさ 0 の兵士の POP を、空きがあれば社会移動の職の行き先にする（旗 SoldierVacancyFromZero は (1682) で焼いた）の機構の番人と、計器 soldiervac_s の自己検査。
 /// 事前登録 measurements/m1166_20261116_prereg_sv.txt の F0〜F5。盤面＝英仏の英（1 四半期の後）の首都。兵の POP を手で大きさ 0 に置き、
-/// 徴募の母数（SoldierRecruitClassA・B）の前の月の所得を〈働き盛り 1 人あたり 3.0〉に置く（期待の単価 3.0 は手で書いた数）。
+/// 徴募の母数（SoldierRecruitClassA・B）の単価（(1826) c246rw 人力の労働の売れた量×州の値段÷働き盛り）を首都の労働の値段を置き直して〈働き盛り 1 人あたり 3.0〉にする（期待の単価 3.0 は手で書いた数）。
 /// 送り手は農民（級 0・今の所得 0＝同じ級の職は所得＞0 なら候補）。他の級 0 の職の今の所得は 0（候補にならない）。
 /// </summary>
 [Collection("Instruments")]
@@ -25,7 +25,7 @@ public class SoldierVacancyFromZeroTests
 
     sealed record Board(World W, Region R, Coefficients C, Pop Soldier, Pop Farm, Pop? Other);
 
-    /// <summary>首都の盤面。兵は大きさ 0（zeroSoldier）か今の大きさ。母数の前の月の所得＝働き盛り×3.0・今の所得＝0。他の級 0 の POP の今の所得 0・失業 0。</summary>
+    /// <summary>首都の盤面。兵は大きさ 0（zeroSoldier）か今の大きさ。母数の単価＝働き盛り 1 人あたり 3.0（首都の労働の値段で置く）・今の所得＝0。他の級 0 の POP の今の所得 0・失業 0。</summary>
     static Board Make(MultiNationSim sim, bool zeroSoldier)
     {
         var w = sim.Nations[0].World; var r = w.Region; var c = w.Coef;
@@ -35,8 +35,6 @@ public class SoldierVacancyFromZeroTests
         {
             var p = r.Pops[i];
             if (p.IsSoldier) { s ??= p; continue; }
-            if (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB)
-                p.LastEarnedPerMonth = new MoneyPerMonth(Unit * p.Size * p.AgeShare(16, 60));
             if (Meritocracy.ClassOf(r, i) != 0 || p.Closed) continue;
             p.EarnedPerMonth = new MoneyPerMonth(0); p.UnemploymentRate = new Share(0);
             if (p.ClassId == c.SoldierRecruitClassA && p.Size > 1) farm ??= p;
@@ -45,6 +43,11 @@ public class SoldierVacancyFromZeroTests
         Assert.True(s is not null && farm is not null, "前提：首都に兵士と農民");
         s!.UnemploymentRate = new Share(0);
         if (zeroSoldier) { s.Size = 0; s.EarnedPerMonth = new MoneyPerMonth(0); }
+        // (1826) c246rw 母数の単価＝人力の労働の売れた量×州の値段÷働き盛り＝首都の労働力と農業労働力の値段を同じ比で置き直して〈働き盛り 1 人あたり 3.0〉にする
+        double bill = RecruitWageLaborPriceTests.HandBill(r, c), wa = RecruitWageLaborPriceTests.HandPool(r, c).Adults;
+        Assert.True(bill > 0 && wa > 0, $"前提：首都の母数の人力の労働の賃金 {bill:R}・働き盛り {wa:R}");
+        double f = Unit * wa / bill;
+        r.Markets[Catalog.LaborId].Price *= f; r.Markets[Catalog.FarmLaborId].Price *= f;
         return new Board(w, r, c, s, farm!, other);
     }
 
@@ -70,22 +73,17 @@ public class SoldierVacancyFromZeroTests
         Assert.True(Math.Abs(x.PopDiff) <= 1e-9 * flow, "州の人口が保存されない");
     }
 
-    /// <summary>試験の手の和：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の今の所得÷Σ（兵の大きさ×州の母数の前の月の単価×SoldierPayMult）。単価は試験が州の POP を自分で回して組む。</summary>
+    /// <summary>試験の手の和（(1826) c246rw 州の単価は RecruitWageLaborPriceTests.HandUnit＝人力の労働の売れた量×州の値段÷働き盛り・keep は頭数）：国の大きさ＞0 の兵が実際に受け取った比＝Σ兵の今の所得÷Σ（兵の大きさ×州の母数の単価×SoldierPayMult）。単価は試験が州の POP を自分で回して組む。</summary>
     static double HandRate(World w, Coefficients c, bool keep)
     {
         double num = 0, den = 0;
         foreach (var r in w.Regions)
         {
-            Pop? s = null; double pe = 0, pa = 0;
-            foreach (var p in r.Pops)
-            {
-                if (p.IsSoldier) { s ??= p; continue; }
-                if (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB)
-                { pe += Math.Max(0, p.LastEarnedPerMonth.Value); pa += keep ? p.Size : p.Size * p.AgeShare(16, 60); }
-            }
+            Pop? s = null;
+            foreach (var p in r.Pops) if (p.IsSoldier) { s ??= p; }
             if (s is null || !(s.Size > 1e-9)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            den += s.Size * (pa > 1e-9 ? pe / pa : 0) * c.SoldierPayMult;
+            den += s.Size * RecruitWageLaborPriceTests.HandUnit(r, c, keep) * c.SoldierPayMult;
         }
         return den > 1e-9 ? num / den : 0;
     }
@@ -101,10 +99,8 @@ public class SoldierVacancyFromZeroTests
         Assert.True(k > 0 && Math.Abs(k - 1) > 1e-3, $"前提：受け取りの比が 0 か 1（{k:R}）＝比を外す突然変異が見えない盤面");
         double got = (double)EmptySeatIncomeM.Invoke(null, [b.W, b.R, b.Soldier, b.Farm, b.C])!;
         Assert.Equal(Unit * b.C.SoldierPayMult * k * perHead, got, 12);
-        // 徴兵の国は頭数あたり（keep＝Simulation.cs:1754 と同じ）＝母数の前の月の所得の和÷頭数の和（試験の手の和）・比も頭数あたりの単価で割る
-        double pe = 0, pa = 0;
-        foreach (var p in b.R.Pops)
-            if (!p.IsSoldier && (p.ClassId == b.C.SoldierRecruitClassA || p.ClassId == b.C.SoldierRecruitClassB)) { pe += p.LastEarnedPerMonth.Value; pa += p.Size; }
+        // 徴兵の国は頭数あたり（keep＝Simulation.cs:1754 と同じ）＝母数の人力の労働の賃金の和÷頭数の和（試験の手の和）・比も頭数あたりの単価で割る
+        double pe = RecruitWageLaborPriceTests.HandBill(b.R, b.C), pa = RecruitWageLaborPriceTests.HandPool(b.R, b.C).Heads;   // (1826) c246rw 母数の人力の労働の賃金の和÷頭数の和
         b.W.ConscriptionLaw = ConscriptionLaw.Selective;
         double kK = HandRate(b.W, b.C, keep: true);
         double gotK = (double)EmptySeatIncomeM.Invoke(null, [b.W, b.R, b.Soldier, b.Farm, b.C])!;

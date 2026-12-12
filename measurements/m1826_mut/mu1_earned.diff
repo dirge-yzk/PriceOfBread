@@ -1,0 +1,17 @@
+diff --git a/PriceOfBread.SimCore/Military.cs b/PriceOfBread.SimCore/Military.cs
+index 6471ce3ff..d74755132 100644
+--- a/PriceOfBread.SimCore/Military.cs
++++ b/PriceOfBread.SimCore/Military.cs
+@@ -97,10 +97,10 @@ public static class Military
+         bill = 0; adults = 0; heads = 0;
+         foreach (var p in r.Pops)
+             if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
+-            { adults += WorkingAdults(p); heads += p.Size; }
++            { adults += WorkingAdults(p); heads += p.Size; bill += Math.Max(0, p.EarnedPerMonth.Value); }
+         foreach (var s in r.Producers)
+         {
+-            if (s.GoodId != Catalog.LaborId && s.GoodId != Catalog.FarmLaborId) continue;
++            if (s.GoodId >= 0) continue;
+             if (s.Bankrupt || !EconomyStep.IsHumanLaborSupply(s) || (uint)s.LaborPopIndex >= (uint)r.Pops.Count || s.GoodId >= r.Markets.Length) continue;
+             var lp = r.Pops[s.LaborPopIndex];
+             if (lp.IsSoldier || (lp.ClassId != c.SoldierRecruitClassA && lp.ClassId != c.SoldierRecruitClassB)) continue;

@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Military.cs b/PriceOfBread.SimCore/Military.cs
+index 6471ce3ff..996170126 100644
+--- a/PriceOfBread.SimCore/Military.cs
++++ b/PriceOfBread.SimCore/Military.cs
+@@ -106,7 +106,7 @@ public static class Military
+             if (lp.IsSoldier || (lp.ClassId != c.SoldierRecruitClassA && lp.ClassId != c.SoldierRecruitClassB)) continue;
+             var m = r.Markets[s.GoodId];
+             double sold = m.LastProduced > 1e-12 ? s.Output * (m.LastSold / m.LastProduced) : 0;
+-            if (sold > 0 && m.Price > 0) bill += sold * m.Price;   // 否定形でない比べ＝NaN は足さない側
++            if (sold > 0 && m.Price > 0) bill += sold;   // 否定形でない比べ＝NaN は足さない側
+         }
+     }
+ 
