@@ -1,0 +1,16 @@
+# 種 11..20・基線 E:/PoB_work/keep_1809/a11・腕 E:/PoB_work/m1819S_work/out_m1819S_10_s11/ins（種の中央）
+key	base	arm	arm/base
+open_資本家K	20183	20183	1
+pred_warm_資本家K	24628.3	23786.2	0.9658
+riseShrink_1783	0.951275	0.950072	0.9987
+unplacedRegionShare_1783	0.24513	0.246753	1.007
+unplacedRegionShare_1800	0.0548387	0.0610932	1.114
+unplacedRegionShare_1850	0.0224911	0.0473987	2.107
+unplacedRegionShare_1900	0.00753746	0.0178042	2.362
+unplacedScaleShare_1783	0.0126552	0.0128067	1.012
+unplacedScaleShare_1800	0.000682208	0.000600047	0.8796
+unplacedScaleShare_1850	7.2442e-05	9.27529e-05	1.28
+unplacedScaleShare_1900	1.12593e-06	1.45414e-06	1.292
+warmSeatOverSav_regionMedian	0.0723609	0.0737718	1.019
+warmSeatOverSav_sum	0.100303	0.101624	1.013
+warm_資本家K	24856.8	23973.2	0.9645

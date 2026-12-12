@@ -1,0 +1,16 @@
+plan start 16:43 (計画の担当) ・線 16:48〜17:44（lz 16:48〜17:17・cw 16:48〜17:44）
+merge start 17:46・E:/PoB_work/keep_1805 消去 17:46〜17:48:25・予言 cf の前に merge 17:49
+suite0 start 17:49:53 tree=703c95b83 (E:)
+suite0 green 18:10:13 3938/0red (20.3 min)
+armZ(D:・段 1) M(D:) S11(E:) full+saveleak(E:) start 18:10:32〜18:10:54（重い仕事 3 本の同時）
+armZ end 19:02:31 rc=0 判定: 恒等 (stage 1, 51.6 min)
+full+saveleak end 19:03:53 rc=0 (FullLength 6/6・18 分 27 秒)
+P5 start E: 19:05:02
+S11 end 19:06:15 rc=0 (55.7 min)
+readS11 start 19:06:28
+M end 19:08:00 rc=0 (57.5 min)
+readM start 19:08:11
+P5 end 19:11:32 rc=0 (6.5 min)
+readS11 end 19:29:42 (23.2 min)
+readM end 19:30:57 (22.8 min)
+keep の mv・keepsum・NG の基準・記録 19:31〜

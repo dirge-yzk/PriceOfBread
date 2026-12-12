@@ -1,4 +1,4 @@
-# (1819) 合流の読み手：m1809/read_m1809.sh の写し（既定の道を今の基線 m1809 へ直した＝K＝E:/PoB_work/keep_1711〔n1・動かさない〕・NGB＝ng1809_20261212:m1809・RM＝measurements/m1809_20261212・基準の生は種 1〜10＝E:/PoB_work/keep_1813/base_ins・種 11〜20＝E:/PoB_work/keep_1809/a11〔引数で渡す〕・末の c240pf/floor_priced.py を c243cw/paper_cw.py へ替えた・c240cr/paper_cr.py と rec_fc.py と rec_split.py と discread.py と戦争の数の行は残す）。
+# (1819) 合流の読み手：m1809/read_m1809.sh の写し（既定の道を今の基線 m1809 へ直した＝K＝E:/PoB_work/keep_1711〔n1・動かさない〕・NGB＝ng1809_20261212:m1809・RM＝measurements/m1809_20261212・基準の生は種 1〜10＝E:/PoB_work/keep_1813/base_ins・種 11〜20＝E:/PoB_work/keep_1809/a11〔引数で渡す〕・末に c243cw/paper_cw.py を足した〔(1819) は c240pf/floor_priced.py の行を外して回し、合流が後から別に回した＝3 の 43 を読む間は残す〕・c240cr/paper_cr.py と rec_fc.py と rec_split.py と discread.py と戦争の数の行は残す）。
 # (1809) 合流の読み手：m1805/read_m1805.sh の写し（既定の道を今の基線 m1805 へ直した＝K＝E:/PoB_work/keep_1711〔n1・動かさない〕・NGB＝ng1805_20261212:m1805・RM＝measurements/m1805_20261212・基準の生は種 1〜10＝D:/PoB_work/keep_1805/base_ins・種 11〜20＝E:/PoB_work/keep_1805/a11〔引数で渡す〕・末の paper_sw.py を c240cr/paper_cr.py と c240pf/floor_priced.py へ替えた・rec_fc.py と rec_split.py は残す）。
 # (1805) 合流の読み手：m1802/read_m1802.sh の写し（既定の道を今の基線 m1802 へ直した＝K＝E:/PoB_work/keep_1711〔n1・動かさない〕・NGB＝ng1802_20261212:m1802・RM＝measurements/m1802_20261212・基準の生は種 1〜10＝E:/PoB_work/keep_1802/base_ins・種 11〜20＝D:/PoB_work/keep_1802/a11・末の c238fc/paper_fc.py の行を c239sw/paper_sw.py の行へ替えた・m1802/rec_fc.py と m1799/rec_split.py と m1738/discread.py と戦争の数の行は残す）。
 # (1802) 合流の読み手：m1799/read_m1799.sh の写し（既定の道を今の基線 m1799 へ直した＝K＝E:/PoB_work/keep_1711〔n1・動かさない〕・NGB＝ng1799_20261212:m1799・RM＝measurements/m1799_20261212・基準の生は種 1〜10＝E:/PoB_work/keep_1799/base_ins・種 11〜20＝D:/PoB_work/keep_1799/a11・末の c236sq/read_sq.py と c237sq/read_floor.py の 2 行を c238fc/paper_fc.py と m1802/rec_fc.py の 2 行へ替えた・m1799/rec_split.py と m1738/discread.py は残す）。
@@ -60,6 +60,7 @@ python -X utf8 -I "$S/m1703/ally_runs.py" "$INS" $SB 10 > "$OUT/ally_runs.txt" 2
 if [ "$SB" = 1 ]; then python -X utf8 -I "$S/m1713/invreason.py" "$BASE" "$INS" $SB 10 > "$OUT/invreason.txt" 2>&1; echo "invreason rc=$?"; fi
 python -X utf8 -I "$S/c240cr/paper_cr.py" "$BASE" $SB 10 "$INS" > "$OUT/paper_cr.txt" 2>&1; echo "paper_cr rc=$?"
 python -X utf8 -I "$S/c243cw/paper_cw.py" "$BASE" $SB 10 "$INS" > "$OUT/paper_cw.txt" 2>&1; echo "paper_cw rc=$?"
+python -X utf8 -I "$S/c240pf/floor_priced.py" arm="$INS" base="$BASE" > "$OUT/floor_priced.txt" 2>&1; echo "floor_priced rc=$?"
 python -X utf8 -I "$S/m1802/rec_fc.py" "$INS" $SB $SE arm > "$OUT/rec_fc.txt" 2>&1; echo "rec_fc rc=$?"
 python -X utf8 -I "$S/m1799/rec_split.py" gdp base=$BASE arm=$INS > "$OUT/rec_gdp.txt" 2>&1; echo "rec_gdp rc=$?"
 python -X utf8 -I "$S/m1799/rec_split.py" pband base=$BASE arm=$INS > "$OUT/rec_pband.txt" 2>&1; echo "rec_pband rc=$?"
