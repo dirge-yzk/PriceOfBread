@@ -1,0 +1,110 @@
+(1820) c244sd 事前登録：補助への依存の倍率を消す（挙動・削除の線・旗なし＝上書き 14 (e)）
+波244・枝 c244sd（b59aa718e から）・worktree D:/PoB_work/wt_c244sd・作業フォルダ D:/PoB_work/c244sd_work・書いたモデル claude-opus-5-5
+3 回の規則：1 回目（同じ形の前の回は無い＝(ii) 前の形との違いは無し）。
+
+== 出発 ==
+- 台帳 A075（作者 12-12「投資と同じ形にしても、そこまで影響がないのであれば、そちらと合流させてもよい。」）の決め ③〈AI の推奨・確認待ち〉：
+  依存の記録 SubsidyDependence・能力を最大 4 割下げる倍率 SubsidySoftBudgetDecay・係数 SubsidyDependenceRatePerMonth を消す。
+- 一掃の名簿 57（SubsidyDependence）・234（SubsidyDependenceRatePerMonth）・235（SubsidySoftBudgetDecay）をこの線で消す。
+- 機能の台帳 S03-04・S05-H023・洗-S08-056。
+
+== 形（置き換える旧の規則） ==
+旧：補助か国営の赤字の肩代わりで支えられた月（付加価値＜0 かつ stateCover＞Eps か subRate＞Eps）に依存を +0.007、そうでない月に −0.007（0〜1 に削る）。
+    能力の倍 boost に 1−0.4×依存 を掛ける（係数が 0 なら掛けない）。目覚めた月は依存を 0 に戻す。
+新：上の 3 つ（積む行・掛ける行・目覚めの 0 戻し）と欄 Producer.SubsidyDependence・係数 2 本を消す。代わりの減衰・倍率・盤面から導く量は足さない。
+    名簿 57 の案〈今月の補助÷売上〉は能力へ掛けないので読み手が無い＝作らない。
+変えない物：補助の払い（StateSpent[Subsidy] += −privLoss×subRate・持ち主の rent）・国営の赤字の肩代わり（StateSpent[StateFactory]）・World.CanSubsidize・SelfPlay の補助の判断・AiDevelopmentalSubsidy。
+保存：SaveGame はリフレクション（FieldsOf）で欄を書く＝欄を消せば保存からも消える（明示の列挙は無い・旧版との互換は要らない）。
+世界への効き：補助か国営の赤字で支えられた作り手の能力が、最大 1/0.6 倍（約 1.67 倍）に戻る。国営の肩代わり（stateCover）も依存を積んでいた＝国営の工場と王の持ち分の RGO にも効く。
+確証：作者が台帳 A075 で〈消す〉の推奨を許した形＝バランスでは止めない（ただし A075 の決めは〈AI の推奨・確認待ち〉と書かれている）。
+
+== 触る行（b59aa718e） ==
+- PriceOfBread.SimCore/EconomyStep.cs :723（目覚めの枝の s.SubsidyDependence = 0 と注の句）・:947〜:949（注は〔履歴 EconomyStep.cs#130〕を残して文を直す・2 行を消す）・:2151〜:2153（注は〔履歴 EconomyStep.cs#335〕を残して文を直す・propped と積む行の 2 行を消す）。
+  行の数：:949 の後が −2、:2153 の後が −4（計 −4 行）＝この後の行で World.Transfer・Pop.Blend の [CallerLineNumber] を鍵にする計器の表の鍵が動く（揺れとして名乗る）。
+- PriceOfBread.SimCore/Model.cs :547（欄を消す・この後が −1 行）。
+- PriceOfBread.SimCore/Coefficients.p07_wiring_prewarm.cs :8・:9（:10 AiDevelopmentalSubsidy は触れない）。
+- 他の名簿の値（EconomyStep.cs と Model.cs の他の行）は、この線の持つ行の外なので触れない。
+
+== 式の端（iii） ==
+消すだけ＝新しい式は無い。旧の式の端：依存 0〜1・倍 0.6〜1・分母なし。新は倍 1 で常に有限（0・負・分母 0 の場合は生じない）。
+
+== 門（単体の機構の試験・盤面は試験の中で置く・新しい試験 PriceOfBread.Tests/SubsidyDependenceRemovedTests.cs） ==
+盤面：フランスの種を 1 か月回し、FactorySlots＝0・ScaleEconomyGain＝0（能力÷(頭数×生産性)＝能力の倍を読む）。州の最初の〈労働を買う民間の工場〉P を選び、
+      州の全ての工場の補助の率を 0 にした上で、P の財の値段を毎月 1e-6 に置いて赤字にし、EconomyStep.Run を 24 か月回す。
+      同じ種の 2 つの世界（支えあり A・支えなし B）で、P の月ごとの能力の倍を比べる。
+- G1（補助）：A は P の補助の率 1。全ての月で |倍A−倍B| ≤ 1e-12×max(1,|倍B|)（両側）。対照：比べた月 ≥ 20・A で赤字かつ補助を払った月 ≥ 12。
+- G2（国営の肩代わり）：A は P の BuiltScale を Scale（席の道なら）か ScaleMax・StateTarget＝StateUnits（国の取り分＞0）。G1 と同じ比べ。対照：赤字かつ国の取り分＞0 かつ StateSpent[StateFactory]＞0 の月 ≥ 12。
+- G3（払いは変わらない）：A（補助の率 1）の毎月の StateSpent[Subsidy] が、試験に写した旧の式 −(付加価値×(1−国の取り分))×(補助の率×払える率)（付加価値＝LastRevenue−LastCost・赤字の月は賃金 0）とビットで同じ。対照：払った月 ≥ 12。
+  持ち主の rent は読まない（州の盤面で持ち主の層の持ち金には他の流れが乗る＝rent の行は変えない・保存は既存の番人が見る）。
+- G4：リフレクションで Producer.SubsidyDependence・Coefficients.SubsidySoftBudgetDecay・Coefficients.SubsidyDependenceRatePerMonth が無い（名簿の番人と重なる）。
+- 対照の 12 か月：この盤面は州の経済だけを回すので投入の在庫が細り、旧の木の実測で 13 か月目まで赤字・14 か月目から産出 0（試験の作りの時に測った・門の閾値は腕の前に決めた）。
+旗 0（何もしない実装＝今の木 b59aa718e に試験だけを足した）の値：measurements/m1820_20261212/gate_flag0_b59aa718e.txt
+  G1 赤（月 2 の倍 支えあり 0.9972・支えなし 1）・G2 赤（月 2 0.9971999999999999 対 1）・G3 緑（払いは変えないことの番人＝旧でも緑が正しい）・G4 赤。
+旧の木で倍は月ごとに 0.0028 ずつ下がる（0.4×0.007）＝月 13 で 0.9664。
+
+== 突然変異（㉚・使い捨ての木で・名指しの --filter・結果のフォルダ名に木のコミット） ==
+| 突然変異 | G1 | G2 | G3 | G4 |
+| μ1 能力に 1−0.4×min(1, 支えられた月×0.007) を戻す（旧の倍率を局所の数えで再現） | 赤 | 赤 | 緑 | 緑 |
+| μ2 補助の率を 0.5 倍にする（subRate×0.5） | 緑 | 緑 | 赤 | 緑 |
+| μ3 国営の肩代わりの月だけ能力を 0.9 倍にする | 緑 | 赤 | 緑 | 緑 |
+出力は measurements/m1820_20261212/mut_<μ>_<木のコミット>.txt と measurements/m1820_20261212_mut_sd.txt（表）。
+
+== 紙の台本（記録だけ・門ではない・世界の数を〈外れたら採らない〉の門にしない） ==
+scripts/instruments/c244sd/read_sd.py <基線の生> <腕の生> <種の起点> <種の終点>
+  M  : python -I -X utf8 scripts/instruments/c244sd/read_sd.py D:/PoB_work/keep_1819/base_ins <M の生> 1 10
+  S11: python -I -X utf8 scripts/instruments/c244sd/read_sd.py E:/PoB_work/keep_1819/a11 <S11 の生> 11 20
+読む量（同じ数え方で M と S11）：
+  ① 支えられた作り手の数（年ごと）＝計器の列が無い＝未確認。部分の目安として landshare_s の crownProppedRgoMonths（王の持ち分の RGO が支えられた月）を記録。
+  ② 国庫の補助の払い＝treasledger_s の Subsidy。国営工場の肩代わり＝肩代わりだけの列は無い（未確認）・treasledger_s の StateFactory（損益の純）を記録。
+  ③ 国営工場の産出＝列が無い（未確認）。factory_s の outputRefValuePerMonth（全ての工場）を記録。
+S11 の表の有無：measurements/m1717_20261208/s11_tables.txt に treasledger_s・landshare_s・factory_s・fiscal_s がある（grep で確かめた）・E:/PoB_work/keep_1819/a11 で台本が完走した。
+今の盤面での出力（基線を腕にも渡した＝旗 0 の盤面の確かめ・全ての行が 1.000000）：
+  measurements/m1820_20261212/paper_base_M.txt・paper_base_S11.txt
+  基線の和（M 種 1〜10）：Subsidy −1.74792e+08・StateFactory +1.11377e+09・crownProppedRgoMonths 82318・工場の産出 6.15687e+09
+  基線の和（S11 種 11〜20）：Subsidy −1.71544e+08・StateFactory +1.08437e+09・crownProppedRgoMonths 70986・工場の産出 6.23548e+09
+予言（記録・M と S11 で同じ）：
+  ② 補助の払いの絶対値は増える向き（支えられた赤字の工場の能力が戻る＝赤字の量が増える）＝腕÷基線 1.00〜1.5。
+  ② StateFactory の純は向きを決めない（肩代わりの増えと国営の利潤の増えが両方ある）。
+  ① 目安の crownProppedRgoMonths は向きを決めない。③ 工場の産出の和は 1.00〜1.03（支えられた工場は全体の一部）。
+  どれも世界の数＝門にしない・外れても採否に使わない。
+(iv) 基線の生で狙いの量が届く上界：能力の倍の戻りは最大 1/0.6≈1.667（依存 1 の工場）。依存の分布は計器に無い（未確認）。
+     門は単体の試験なので〈基線と N1〉の組で当てる世界の門は無い（N1 の生 E:/PoB_work/keep_1711/n1 は別の基線 m1711＝並べない）。
+     効きが無いときに門が赤になるか：旗 0 の木で G1・G2・G4 が赤（上の記録）。
+
+== 止める線（合流の M と S11 が裁く・この回の形をそのまま写す） ==
+クラッシュ・非有限・保存則・savetest・進行不能・発散（1e10 倍）・推定の計算量 248.5 秒超・機構の試験の赤（ソースを走査する番人を含む）。
+空洞化（ピークの 1/10 未満・規則 A2・an_h2.py -v4・線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）と
+1 四半期 100 倍は、段 ④＝記録の先頭に書いて採る（この回の止める線の形）。名目 GDP 0 の続きも記録。NG・国力・史実度・戦争の数は記録。
+(i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+
+== 計算量 ==
+.cost の項は 0（CostLedger に触れない）。壁の時間は 0〜−0.1 秒（掛け算 1 つと積む行 1 つが減る）。上限は +0.3 秒（使う量の宣言）。
+
+== ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+- 工業化度の読み手の許可表（RetiredNameRosterTests.Allowed の Industrialization・EconomyStep.cs 5）：消す行に工業化度の名は無い＝変わらない。
+- `new MoneyStock(` の件数：EconomyStep.cs 0・Model.cs 3・Coefficients.p07 0＝消す行に無い＝変わらない。
+- scripts/instruments/flow262/route_anchors.tsv：EconomyStep.cs と Model.cs の鍵の行は 0＝変わらない。
+- WriterRatchetTests の宣言の表：EconomyStep.cs の行は .SettleMonth( 1 件＝変わらない。CostLedger の件数の表（:421 ほか）は世界が変わると数が変わりうる＝赤なら取り直して名乗る（下）。
+- 変わる件数の予言：RetiredNameRosterTests.Roster に 1 行（3 つの名・作者 12-12 A075・出どころ）＝Allowed は 0 行（SimCore・Runner・App・Display の読み手は消した後 0）。UnitTypeTests の表は 1 行減る。
+
+== 旧の規則を固定する試験（㉜ の grep：git grep SubsidyDependence|SubsidySoftBudgetDecay -- PriceOfBread.Tests） ==
+- PhantomProductionTests.cs:245（盤面で s.SubsidyDependence = 0.5 を置く）・:252（目覚めた月に依存が 0 へ戻る Assert）
+  ＝欄が無くなる＝その性質も無くなる。2 つを消す。目覚めの他の主張（労働の重み・採算の平滑・効率の率）は残す。
+- PowerByRecipeTests.cs:45（c.SubsidySoftBudgetDecay = 0）＝係数が無い＝その項は盤面に無い。置きを消す（T1 の Assert は変えない）。
+- UnitTypeTests.cs:136（SubsidyDependenceRatePerMonth が RatePerMonth の型）＝係数が無い＝行を消す（G4 が無いことを見る）。
+書き換える試験の数：確実 3 ファイル・4 か所（上）＋名簿の番人 1 行。
+
+== 世界が変わると赤になりうる既知の型（取り直したら報告の先頭で名乗る） ==
+- NationalConsciousnessRemovedTests.cs:120 の焼き付け（T2Sec・T2Soldiers・T2Rev）
+- Dq1612FastPathTests の種
+- MeritRiseRatioTests
+- WriterRatchetTests の数（CostLedger の件数の表）
+- StartWarmupTests.cs は線 wc の持ち物＝この線は触れない。赤なら記録し、合流の ⓪（wc の新しい門の木）に任せる。
+取り直しの上限：上の 4 型（★(764) の範囲・件数と値は取り直した木で読み直した値）。
+
+== 合流の腕 Z に渡す宣言 ==
+この線は旗の無い挙動の線（削除）＝旗 0 の器は無い＝腕 Z の恒等の対象ではない（M と S11 が裁く）。
+ident.sh の旗の字（この線の分）：--grown-ok なし・--added-tables なし・--cost-allow なし・--tests-delta +4（新しい試験 4 本）。
+
+== 持ち主のファイルの重なり（㉞） ==
+線 wc の持ち物は PriceOfBread.Tests/StartWarmupTests.cs（:284〜:309）だけ＝この線の持ち物と重ならない。
