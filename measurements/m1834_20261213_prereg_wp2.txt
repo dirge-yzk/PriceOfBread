@@ -1,0 +1,27 @@
+(1834) c248wp2 事前登録（恒等・速さ）・fa75610b0 から
+
+[1] 恒等の線。予言＝成績表・計器の表・.cost の件数は m1832 と全て同じ（腕 Z 段 1・宣言なし）。
+    足す順と式は変えない。浮動小数の順序が変わる箇所＝無し（payFull は請求のループの総和＝SoldierPayFull と同じ (size×単価)×mult の結合・州の順・同じ continue の条件。
+    SeatPayRate の共有は単価 bill/adults・bill/heads の割り算を RecruitWages と同じ式で行うだけ）。同じ盤面の旧と新の食い違い数＝試験で数える（0 でなければ外す）。
+
+[2] 紙 1（艦の予算）：Simulation.cs の請求のループの終わり〜NavalPortSplit の呼びの間は、局所変数 soldierPayFill・equipRoom の計算（局所のみ）だけ。
+    POP の Size・作り手の Output と Bankrupt・市場の LastSold／LastProduced／Price・ConscriptionLaw・SoldierPayMult は書き換わらない（RecruitPool の入力が同じ）。
+    NavalPortSplit→FleetOrder→FleetTargetUnits→FleetAffordableCost の引数 double? soldierPayFull（既定 null＝今の道）。Simulation だけが payFull を渡す。
+    EnvelopeOf は渡さない（式の複雑化を避ける）。他の呼び手（Diplomacy.cs:902・App の FleetAfford・試験）は null の道のまま。
+    紙 2（Meritocracy）：Step の頭の EstablishmentOf と SeatPayRate の間（:11〜:17）は何も書かない。EstablishmentOf が組んだ (bill, adults, heads) を呼び手の局所配列に渡し、
+    SeatPayRate が同じ州で使う（組んでいない州は今の RecruitWage）。移動の途中の EmptySeatIncome は使い回さない（POP が動く）。
+    新しい欄・キャッシュ・ThreadStatic・セーブの欄は足さない。.cost の行は足さない。計器のファイルは触らない。
+    読み手の grep：FleetOrder・FleetTargetUnits・FleetAffordableCost・NavalPortSplit は SimCore（Simulation・Diplomacy・EconomyStep）・App（GameViewModel.Politics）・Tests のみ・
+    署名は末尾の省ける引数だけ＝既存の呼びは全て有効。POB_COEF・SaveGame の名前に触れない。
+    EstablishmentOf の署名に末尾の省ける引数を 2 つ足す（呼び手 20 余りは全て有効）。
+    他の線との重なり：c248bs＝Diplomacy.cs・Instruments.cs の nation_s 右端列＝重ならない。c248wg2＝試験 1 本＝重ならない。
+
+[3] 足す試験＝SoldierPayPassThroughTests（4 本）：艦の予算の引数あり＝なしのビット一致（志願制・徴兵制）・州の賃金の和の共有の単価一致（同 2 盤面）。
+    突然変異（使い捨ての木・差分を measurements/ へ）：
+    μ1 FleetAffordableCost が渡された値を 0.5 倍で使う → 第 1 の試験が赤。μ1b 渡す値を regularFull にする（Simulation）→ 腕 Z（徴兵制の国）で見える・単体では見えない＝穴を名乗る。
+    μ2 RecruitWageOf の keep の分岐を入れ替える → 第 2 の試験が赤。μ2b 共有を移動の後にも使う（EmptySeatIncome）→ 単体では見えない（腕 Z）＝穴を名乗る。
+    走査の番人 ㉘：新しい `new MoneyStock(` 0・工業化度の読み 0・route_anchors の鍵の行に触れない・WriterRatchet の宣言の表は触れない（件数の変化 0 を予言）。
+    呼ばれる回数の数え：使い捨ての木で前と後の RecruitPool の呼び数を数え measurements/ に置く。予言＝請求の SoldierPayFull 相当の呼び（国×月）と SeatPayRate の 1 周の分だけ減る。
+
+[4] 腕 Z（合流）：素の 5 種・計器つき 10 種が m1832 と名乗り行を除いて全行一致。宣言＝--tests-delta 4（SoldierPayPassThroughTests）以外なし。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。壁時計の予言＝前後を交互に（同じ機械）・約 +10 秒のうち約 3 割〈推〉の減・増えない。
