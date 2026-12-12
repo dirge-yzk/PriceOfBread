@@ -1,0 +1,8 @@
+# (1809) 合流が写し直した：線 c240cr のこのファイルは枝で 0 バイトだった（反証役 v・v2 の中）。元＝worktree の gitignore された m0/m5/m6/m7.trx を合流の台本（Counters と Failed の名だけ）で読んだ。
+m0.trx total="19" executed="19" passed="19" failed="0" 
+m5.trx total="19" executed="19" passed="18" failed="1" 
+  Failed PriceOfBread.Tests.MeritRiseRatioTests.G7_専門職と職人も同じ式で昇る
+m6.trx total="19" executed="19" passed="18" failed="1" 
+  Failed PriceOfBread.Tests.MeritRiseRatioTests.G7_専門職と職人も同じ式で昇る
+m7.trx total="19" executed="19" passed="18" failed="1" 
+  Failed PriceOfBread.Tests.MeritRiseRatioTests.G6_席の置きの前の州は席を数えない

@@ -1,0 +1,2 @@
+# (1809) 合流が写し直した：元＝D:/PoB_work/c240cr_work/red2.trx（赤だった 2 クラスの回し直し）。
+red2.trx total="9" executed="9" passed="9" failed="0" 

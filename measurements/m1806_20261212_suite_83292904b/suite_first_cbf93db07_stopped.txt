@@ -1,0 +1,9 @@
+# (1426) split suite 木=/d/PoB_work/wt_c240cr HEAD=cbf93db07 2026-12-12 11:05:49
+list-tests Tests(Category!=FullLength)=3662 分け: H1=38 H2=95 I1=351 I2=459 R=2719 分けの和=3662 Tests.Ui=261 和=3923 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=1 失敗!   -失敗:     4、合格:   278、スキップ:     0、合計:   282、期間: 4 m 59 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 9, declared: 22548952) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 34, declared: 9490) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 1, declared: 18741815) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2245816) [< 1 ms]
+STOP 走査の番人が赤
