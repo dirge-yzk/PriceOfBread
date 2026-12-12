@@ -387,12 +387,13 @@ public static class Meritocracy
     }
 
     /// <summary>大きさ 0 の兵の席の所得（大きさ＞0 は <see cref="JobIncome"/>）。
-    /// 兵 1 人の月の給与＝州の徴募の母数の前の月の所得の単価（Simulation.MonthSettle の給与の請求と同じ入力＝四半期の最後の月の給与は、
-    /// その月の EconomyStep が所得を戻す前の値＝社会移動の時点の LastEarnedPerMonth）×SoldierPayMult×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
+    /// 兵 1 人の月の給与＝州の単価（<see cref="Military.RecruitWage"/>＝Simulation.MonthSettle の給与の請求と同じ関数・(1826) c246rw 人力の労働の売れた量×州の値段。
+    /// 社会移動の時点では四半期の最後の月の作り手と市場を読む＝その月の請求が読んだ前の月の値と 1 か月ずれる・比 SeatPayRate も同じ単価で割る＝国の中で同じ割合の動きは打ち消す）
+    /// ×SoldierPayMult×国の兵が実際に受け取る比（<see cref="SeatPayRate"/>）。
     /// 徴兵の国は頭数あたり（keep）。送り手の世帯の 1 人あたりへ直す規則は JobIncome の兵の席と同じ（×働き盛り÷頭数）。</summary>
     private static double EmptySeatIncome(World w, Region r, Pop t, Pop src, Coefficients c)
     {
-        double unit = Military.RecruitWage(r, c, last: true, keep: w.ConscriptionLaw >= ConscriptionLaw.Selective) * c.SoldierPayMult;
+        double unit = Military.RecruitWage(r, c, keep: w.ConscriptionLaw >= ConscriptionLaw.Selective) * c.SoldierPayMult;
         double perWorker = unit * (ReferenceEquals(_seatWorld, w) ? _seatPayRate : SeatPayRate(w, c));
         double perHead = src.Size > Eps ? Military.WorkingAdults(src) / src.Size : 0;
         return perWorker * perHead;
@@ -414,7 +415,7 @@ public static class Meritocracy
             var s = r.Pops[r.SoldierPopIndex];
             if (!s.IsSoldier || !(s.Size > Eps)) continue;
             num += Math.Max(0, s.EarnedPerMonth.Value);
-            den += s.Size * Military.RecruitWage(r, c, last: true, keep: keep) * c.SoldierPayMult;
+            den += s.Size * Military.RecruitWage(r, c, keep: keep) * c.SoldierPayMult;
         }
         return den > 1e-9 ? num / den : 0;
     }

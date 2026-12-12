@@ -1673,8 +1673,9 @@ public sealed class Simulation
             var r = World.Regions[ri];
             if (r.SoldierPopIndex < 0) continue;
             double size = r.Pops[r.SoldierPopIndex].Size;
-            soldierRegularPay[ri] = size * Military.RecruitWage(r, World.Coef, last: false) * World.Coef.SoldierPayMult;
-            soldierBasePay[ri] = keepPay ? size * Military.RecruitWage(r, World.Coef, last: false, keep: true) * World.Coef.SoldierPayMult : soldierRegularPay[ri];
+            Military.RecruitWages(r, World.Coef, out double regularUnit, out double keepUnit);   // (1826) c246rw 単価＝募集の 2 階級の人力の労働の売れた量×州の値段（前の月の作り手と市場）÷働き盛り（手当は頭数）
+            soldierRegularPay[ri] = size * regularUnit * World.Coef.SoldierPayMult;
+            soldierBasePay[ri] = keepPay ? size * keepUnit * World.Coef.SoldierPayMult : soldierRegularPay[ri];
             payFull += soldierBasePay[ri];
             regularFull += soldierRegularPay[ri];
         }

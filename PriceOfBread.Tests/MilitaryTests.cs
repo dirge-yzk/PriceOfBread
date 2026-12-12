@@ -369,7 +369,7 @@ public class MilitaryTests
                             a[0] += 0.25; a[1] += 0.25;   // 0〜9歳の男女
                             p.Ages = a; p.Size *= 2;
                         }
-            return (Military.RecruitWage(cap, c, last: true), Military.EstablishmentOf(w, c, out _));
+            return (Military.RecruitWage(cap, c), Military.EstablishmentOf(w, c, out _));
         }
         var a0 = Arm(false); var a1 = Arm(true);
         Assert.True(a0.wage > 0 && a0.sustain > 0, $"前提が崩れた：賃金 {a0.wage}・扶養限界 {a0.sustain}");
@@ -1896,17 +1896,18 @@ public class MilitaryTests
             c.MilitaryEnvelopeShare = new Share(1e9); c.MilitaryCadrePayRatio = cadre;
             c.MaxSoldierFraction = new Share(1e-12);   // 席をほぼ0＝徴兵で兵が増えない（減らす枝は Military に無い・Meritocracy は四半期＝この1か月に走らない）
             for (int d = 0; d < Calendar.DaysPerMonth - 1; d++) sim.StepDay();   // 月の決算（30日目の締め）の直前まで
+            sim.StepDayOpen(); sim.StepDayDaily();   // (1826) c246rw 30日目の日次（値段の歩）まで＝請求が読む作り手と市場（単価の入力は日次で動く・旧の所得の欄は月の中で動かなかった）
             double e = 0, k = 0, g = 0;
             bool conscript = law >= ConscriptionLaw.Selective;
             foreach (var r in w.Regions)
             {
                 if (r.SoldierPopIndex < 0) continue;
                 double n = r.Pops[r.SoldierPopIndex].Size;
-                double kw = Military.RecruitWage(r, c, last: false, keep: true), rw = Military.RecruitWage(r, c, last: false);   // 予算が読む値＝月の決算の前の Earned
+                double kw = Military.RecruitWage(r, c, keep: true), rw = Military.RecruitWage(r, c);   // 予算が読む値＝月の決算の前の作り手と市場（(1826) c246rw）
                 k += n * kw; g += n * rw;
                 e += n * ((conscript ? kw : rw) + cadre * rw) * c.SoldierPayMult;
             }
-            sim.StepDay();   // 30日目＝月の決算（予算が立つ）
+            sim.StepDayClose(); w.FlushLog();   // 30日目の締め＝月の決算（予算が立つ）
             return (w.LastSoldierPayPerMonth.Value, e, k, g, w.MilitaryTrainingFill);
         }
         var sel = Arm(ConscriptionLaw.Selective, 0.0);
@@ -1933,9 +1934,8 @@ public class MilitaryTests
         foreach (var r in w.Regions)
         {
             if (!(Military.RegionManpower(r, c) > 0)) continue;
-            foreach (var p in r.Pops)
-                if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
-                { earn += Math.Max(0, p.LastEarnedPerMonth.Value); heads += p.Size; wa += Military.WorkingAdults(p); }
+            earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
+            var (a, h) = RecruitWageLaborPriceTests.HandPool(r, c); heads += h; wa += a;
         }
         double env = Military.EnvelopeOf(w, c);
         w.ConscriptionLaw = ConscriptionLaw.Volunteer;
@@ -1970,7 +1970,7 @@ public class MilitaryTests
                         a[0] += 0.25; a[1] += 0.25;   // 0〜9歳の男女
                         p.Ages = a; p.Size *= 2;
                     }
-            return (Military.RecruitWage(cap, c, last: true, keep: true), Military.RecruitWage(cap, c, last: true));
+            return (Military.RecruitWage(cap, c, keep: true), Military.RecruitWage(cap, c));
         }
         var a0 = Arm(false); var a1 = Arm(true);
         Assert.True(a0.keep > 0 && a0.regular > 0, $"前提が崩れた：手当 {a0.keep}・規定の給与 {a0.regular}");

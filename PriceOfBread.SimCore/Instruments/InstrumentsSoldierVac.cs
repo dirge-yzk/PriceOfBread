@@ -26,16 +26,17 @@ public static partial class Instruments
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, SoldierVacAcc> SoldierVacAccs = new();
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, SoldierVacSink> SoldierVacSinks = new();
 
-    /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の所得の単価＝所得の和÷働き盛り（keep なら頭数）の和。計器が自分で組む。</summary>
-    static double SoldierVacUnit(Region r, Coefficients c, bool last, bool keep)
+    /// <summary>州の徴募の母数（兵でない SoldierRecruitClassA・B）の単価＝(1826) c246rw 人力の労働の売れた量×州の値段の和（<see cref="SoldierVacLaborBill"/>）÷働き盛り（keep なら頭数）の和。
+    /// 計器が自分で組む（Military.RecruitWage を呼ばない）。旧の所得の欄の前の月と今の月の 2 つの読みは 1 つになった（eqSumLogLast と eqSumLogNow は同じ単価で割る）。</summary>
+    static double SoldierVacUnit(Region r, Coefficients c, bool keep)
     {
-        double pe = 0, pa = 0;
+        double pa = 0;
         foreach (var p in r.Pops)
         {
             if (p.IsSoldier || (p.ClassId != c.SoldierRecruitClassA && p.ClassId != c.SoldierRecruitClassB)) continue;
-            pe += System.Math.Max(0, (last ? p.LastEarnedPerMonth : p.EarnedPerMonth).Value);
             pa += keep ? p.Size : p.Size * p.AgeShare(16, 60);
         }
+        SoldierVacLaborBill(r, c, out double pe, out _, out _);
         return pa > 1e-9 ? pe / pa : 0;
     }
 
@@ -75,7 +76,7 @@ public static partial class Instruments
                 if (p.Size > 1e-9)
                 {
                     num += System.Math.Max(0, p.EarnedPerMonth.Value);
-                    den += p.Size * SoldierVacUnit(r, w.Coef, true, keep) * w.Coef.SoldierPayMult;
+                    den += p.Size * SoldierVacUnit(r, w.Coef, keep) * w.Coef.SoldierPayMult;
                 }
                 break;
             }
@@ -114,10 +115,10 @@ public static partial class Instruments
         if (!(actual > 0)) return;
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
         double rate = System.Math.Max(0, 1.0 - soldier.UnemploymentRate.Value);
-        double fLast = SoldierVacUnit(r, w.Coef, true, keep) * w.Coef.SoldierPayMult * rate;
-        double fNow = SoldierVacUnit(r, w.Coef, false, keep) * w.Coef.SoldierPayMult * rate;
+        double fLast = SoldierVacUnit(r, w.Coef, keep) * w.Coef.SoldierPayMult * rate;
+        double fNow = fLast;   // (1826) c246rw 単価の読みは 1 つ
         if (!(fLast > 0) || !(fNow > 0)) return;
-        double fK = SoldierVacUnit(r, w.Coef, true, keep) * w.Coef.SoldierPayMult * a.K;
+        double fK = SoldierVacUnit(r, w.Coef, keep) * w.Coef.SoldierPayMult * a.K;
         if (fK > 0) { double lK = DetMath.Log(fK / actual); a.EqSumK += lK; if (System.Math.Abs(lK) > a.EqMaxK) a.EqMaxK = System.Math.Abs(lK); }
         double lL = DetMath.Log(fLast / actual), lN = DetMath.Log(fNow / actual);
         a.EqN++; a.EqSumLast += lL; a.EqSumNow += lN;

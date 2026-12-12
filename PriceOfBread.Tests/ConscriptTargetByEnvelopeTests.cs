@@ -33,7 +33,7 @@ public class ConscriptTargetByEnvelopeTests
         return s;
     }
 
-    /// <summary>試験が自分で組む 1 人の費用（徴募の母数の賃金の和÷大きさの和×SoldierPayMult＋装備の参照の値段×CostPriceLevel）。</summary>
+    /// <summary>試験が自分で組む 1 人の費用（徴募の母数の賃金の和〔(1826) c246rw 人力の労働の売れた量×州の値段〕÷大きさの和×SoldierPayMult＋装備の参照の値段×CostPriceLevel）。</summary>
     private static double PerSoldier(World w, Coefficients c)
     {
         bool keep = w.ConscriptionLaw >= ConscriptionLaw.Selective;
@@ -41,9 +41,8 @@ public class ConscriptTargetByEnvelopeTests
         foreach (var r in w.Regions)
         {
             if (!(Military.RegionManpower(r, c) > 0)) continue;
-            foreach (var p in r.Pops)
-                if (!p.IsSoldier && (p.ClassId == c.SoldierRecruitClassA || p.ClassId == c.SoldierRecruitClassB))
-                { earn += System.Math.Max(0, p.LastEarnedPerMonth.Value); size += keep ? p.Size : p.Size * p.AgeShare(16, 60); }
+            earn += RecruitWageLaborPriceTests.HandBill(r, c);   // (1826) c246rw 新しい規則の手の和（人力の労働の売れた量×州の値段）
+            var pool = RecruitWageLaborPriceTests.HandPool(r, c); size += keep ? pool.Heads : pool.Adults;
         }
         double equip = 0;
         for (int b = 0; b < c.MilitaryGoods.Length; b++)
