@@ -1,0 +1,46 @@
+(1833) c248bs 突然変異の結果（使い捨ての木 D:/PoB_work/c248bs_work/mut・木のコミット 35d114c36・台本 scripts/instruments/c248bs/mut_bs.sh・名指し --filter FullyQualifiedName~BasinPresenceFrozenHoldTests）
+予言（事前登録 55071b71a の表）と全て一致：μ0→G1・G2 赤／μ1→G1 赤／μ2→G2 赤／μ3→G2b 赤／base→全て緑。G3（凍らない国の今の道）はどの突然変異でも緑＝当てた突然変異は凍った道だけ（記録）。
+
+## 表
+tree	35d114c36
+base	G1_	緑
+base	G2_	緑
+base	G2b_	緑
+base	G3_	緑
+base	成功!   -失敗:     0、合格:     4、スキップ:     0、合計:     4、期間: 309 ms - PriceOfBread.Tests.dll (net10.0)
+mu0	G1_	赤
+mu0	G2_	赤
+mu0	G2b_	緑
+mu0	G3_	緑
+mu0	失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 248 ms - PriceOfBread.Tests.dll (net10.0)
+mu1	G1_	赤
+mu1	G2_	緑
+mu1	G2b_	緑
+mu1	G3_	緑
+mu1	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 281 ms - PriceOfBread.Tests.dll (net10.0)
+mu2	G1_	緑
+mu2	G2_	赤
+mu2	G2b_	緑
+mu2	G3_	緑
+mu2	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 295 ms - PriceOfBread.Tests.dll (net10.0)
+mu3	G1_	緑
+mu3	G2_	緑
+mu3	G2b_	赤
+mu3	G3_	緑
+mu3	失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 273 ms - PriceOfBread.Tests.dll (net10.0)
+end	06:28:19
+
+## 差分（突然変異ごと）
+### base
+### mu0
+-        bool hasPrev = prevSum > 1e-9;
++        bool hasPrev = false;
+### mu1
+-        if (hold is null) return;
++        return;
+### mu2
+-        if (hasPrev && portCount > 0 && frozenCount == portCount && !(tpSum > 1e-9)) return;   // (a) 全ての港が凍った月＝前の値をそのまま持ち越す
++        ;   // (a) 全ての港が凍った月＝前の値をそのまま持ち越す
+### mu3
+-        bool hasPrev = prevSum > 1e-9;
++        bool hasPrev = true;

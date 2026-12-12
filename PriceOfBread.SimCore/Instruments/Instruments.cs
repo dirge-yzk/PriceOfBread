@@ -2207,7 +2207,7 @@ public static partial class Instruments
         var ext329 = Extras329(w);   // ext329〔履歴 Instruments.cs#465〕
         foreach (var ex in ext329) cols.Add(ex.Value);
         cols.Add(w.SelfPower?.Name ?? "");   // (1206) displayName（Power.Name＝成立・付け替えの後の表示名）
-        NationRkCols(w, cols);   // (1235) 0a：末尾に外国の請求の 5 列
+        NationRkCols(w, cols); NationBsCols(w, cols);   // (1235) 0a：末尾に外国の請求の 5 列・(1833) その後ろに守る海の振れの 6 列
         sk.Nation ??= Open("nation", seed);
         if (!sk.NationHeader)
         {
@@ -2229,7 +2229,7 @@ public static partial class Instruments
                 + string.Join('\t', ext286.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext287.Select(e => e.Name)) + "\t"
                 + string.Join('\t', ext289.Select(e => e.Name)) + "\t"
-                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText);
+                + string.Join('\t', ext329.Select(e => e.Name)) + "\tdisplayName\t" + NationRkHeaderText + "\t" + NationBsHeaderText);
             sk.NationHeader = true;
         }
         sk.Nation.WriteLine(string.Join('\t', cols));
@@ -2499,5 +2499,55 @@ public static partial class Instruments
         sk.Stock ??= Open("stock", seed);
         if (!sk.StockHeader) { sk.Stock.WriteLine(string.Join('\t', cols.Select(c => c.Name))); sk.StockHeader = true; }
         sk.Stock.WriteLine(string.Join('\t', cols.Select(c => c.Value)));
+    }
+
+    // ---- (1833) c248bs 守る海の振れ：nation_s の右端の 6 列（e_n の後ろ）。盤面（港の座標の凍結・取扱高・居場所の配列）から読み直す＝エンジンの関数を呼ばない・エンジンに欄を足さない ----
+    internal const string NationBsHeaderText = "presenceAllPortsFrozenFlag\tbasinHeldCount\tportThroughputZeroFlag\tpresenceMaxBasin\tpresenceFreezeBasinShare\tpresenceOldRuleFreezeBasinShare";
+
+    /// <summary>計器の書く時点（四半期の歩の後）は暦が 1 つ進み、港の凍結の欄は 3 か月目の清算（次の四半期の凍結）を写している＝凍結は座標の物理（Climate.PortFrozen）を
+    /// 終わった四半期（(w.Quarter+2)%4）に掛けて読み直す。旧の式（凍った港は取扱高 0・港と植民地の半分ずつ・和が 0 なら港の数で等分）を同じ盤面に掛けた値を並べる
+    /// （取扱高は 3 か月目を含む四半期の末の値＝エンジンの同期が読む 2 か月目までの値とは凍らない港の割合が少し違う・記録だけ）。
+    /// presenceAllPortsFrozenFlag と basinHeldCount は座標の物理の凍結で数えた件数で、エンジンの分岐そのものではない（エンジンの凍結は つながった港だけ・前の値が零の開幕は保たない＝ずれ得る・記録の列）。</summary>
+    static void NationBsCols(World w, List<string> cols)
+    {
+        int qoy = (w.Quarter + 2) % 4;
+        var portsIn = new int[Basins.Count]; var frozenIn = new int[Basins.Count]; var freezeB = new bool[Basins.Count];
+        var tp = new double[Basins.Count]; double tpSum = 0, tpRaw = 0; int ports = 0, frozen = 0;
+        foreach (var r in w.Regions)
+        {
+            if (!r.IsPort) continue;
+            var cc = Climate.CityCoord(r.Name); int b = (int)r.SeaBasin;
+            bool hasXY = cc.Lat != 0 || cc.Lon != 0;
+            bool fz = hasXY && Climate.PortFrozen(cc.Lat, cc.Lon, qoy);
+            if (hasXY && Climate.WinterFrozenQuarters(cc.Lat, cc.Lon) > 0) freezeB[b] = true;
+            ports++; portsIn[b]++; tpRaw += r.LastPortThroughput;
+            if (fz) { frozen++; frozenIn[b]++; }
+            else { tp[b] += r.LastPortThroughput; tpSum += r.LastPortThroughput; }
+        }
+        bool allFrozen = ports > 0 && frozen == ports;
+        int held = 0;
+        if (frozen > 0) for (int b = 0; b < Basins.Count; b++) if (portsIn[b] > 0 && frozenIn[b] == portsIn[b]) held++;
+        cols.Add(allFrozen ? "1" : "0");
+        cols.Add(held.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        cols.Add(ports > 0 && !(tpRaw > 1e-9) ? "1" : "0");
+        if (w.SelfPower is not { } p) { cols.Add("nan"); cols.Add("nan"); cols.Add("nan"); return; }
+        double mx = 0, fs = 0;
+        for (int b = 0; b < Basins.Count; b++) { mx = Math.Max(mx, p.BasinPresence[b]); if (freezeB[b]) fs += p.BasinPresence[b]; }
+        // 旧の式（植民地の半分＝植民地の一覧の値と植民地格の州の単位）
+        var cv = new double[Basins.Count]; double cvSum = 0;
+        foreach (var col in p.ColonyList)
+        {
+            if (Math.Abs(col.Latitude) < 1e-9 && Math.Abs(col.Longitude) < 1e-9) continue;
+            double v = Math.Max(1, col.Value); cv[(int)SeaGraph.BasinAt(col.Latitude, col.Longitude)] += v; cvSum += v;
+        }
+        if (w.Diplomacy is { } d && d.ColonyUnitPop > 1e-9)
+            foreach (var r in w.Regions)
+                if (r.Tier == RegionTier.Colonial) { double u = 0.5 + r.SumPopulation() / d.ColonyUnitPop * 0.5; cv[(int)r.SeaBasin] += u; cvSum += u; }
+        double half = tpSum > 1e-9 && cvSum > 1e-9 ? 0.5 : 1.0, osum = 0, ofs = 0;
+        var o = new double[Basins.Count];
+        for (int b = 0; b < Basins.Count; b++) { o[b] = (tpSum > 1e-9 ? half * tp[b] / tpSum : 0) + (cvSum > 1e-9 ? half * cv[b] / cvSum : 0); osum += o[b]; }
+        if (osum <= 1e-9 && ports > 0) for (int b = 0; b < Basins.Count; b++) o[b] = portsIn[b] / (double)ports;
+        for (int b = 0; b < Basins.Count; b++) if (freezeB[b]) ofs += o[b];
+        cols.Add(F(mx)); cols.Add(F(fs)); cols.Add(F(ofs));
     }
 }
