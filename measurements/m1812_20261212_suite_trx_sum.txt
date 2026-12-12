@@ -1,0 +1,12 @@
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 351・合格 351・失敗 0・スキップ 0
+trx tests_I2.trx：合計 459・合格 459・失敗 0・スキップ 0
+trx tests_R.trx：合計 2726・合格 2725・失敗 0・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+和：合計 3930・合格 3928・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3930・欠け（list−和）0・一致
+trx_sum rc=0
