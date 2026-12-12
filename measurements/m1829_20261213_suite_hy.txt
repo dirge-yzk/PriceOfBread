@@ -1,0 +1,30 @@
+# (1829) c247hy フルスイート（SKIPINS=1・SKIPSCAN=0・木 a0bb252ce・起動 04:23:42 終わり 04:48:01・同時に走った重い仕事＝突然変異の台本 1 本〔04:25 に終わった〕）
+# suite.txt の sha256 先頭 f43a99523f2f5875・走査の束 t_scan.txt の sha256 先頭 900aae6c83ce971d・その後の SimCore の差分 0 行＝回し直しなし
+# (1426) split suite 木=/d/PoB_work/wt_c247hy HEAD=a0bb252ce 2026-12-13 04:23:42
+list-tests Tests(Category!=FullLength)=3683 分け: H1=38 H2=95 I1=350 I2=450 R=2750 分けの和=3683 Tests.Ui=261 和=3944 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 3 m 8 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 4 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 279 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 3 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 241 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 4 m 30 s - PriceOfBread.Tests.dll (net10.0) 壁 274 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 4 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 291 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2749、スキップ:     1、合計:  2750、期間: 11 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 712 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 712 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   261、スキップ:     0、合計:   261、期間: 1 m 21 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 4 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 136・その月の額の和 2027 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2750・合格 2749・失敗 0・スキップ 1
+trx ui.trx：合計 261・合格 261・失敗 0・スキップ 0
+和：合計 3944・合格 3942・失敗 0・スキップ 2
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun;PriceOfBread.Tests.TechInstitutionTests.公教育の自由国は世界の技術水準へ到達する
+--list-tests の数 3944・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-13 04:48:01
