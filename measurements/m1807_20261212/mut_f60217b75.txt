@@ -1,0 +1,16 @@
+木 f60217b75
+== mu1 凍る判定を外す
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T28_需要も産出も0の州の月は値の作られた月に数えず分位と重みの平均から外れる [5 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T29_需要か産出が1e9以上の月は数え判定は前の呼びの値で1e9未満は数えない [< 1 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T30_倒産の作り手は値の凍った州と動く州で2列に分かれる [< 1 ms]
+失敗!   -失敗:     3、合格:    31、スキップ:     0、合計:    34、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+== mu2 倒産の列を入れ替える
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T30_倒産の作り手は値の凍った州と動く州で2列に分かれる [2 ms]
+失敗!   -失敗:     1、合格:    33、スキップ:     0、合計:    34、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+== mu3 控えを使わず今の値で判定
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T29_需要か産出が1e9以上の月は数え判定は前の呼びの値で1e9未満は数えない [3 ms]
+失敗!   -失敗:     1、合格:    33、スキップ:     0、合計:    34、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
+== mu4 旧の列の足しを動かす
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T08_月の積みは値の変化の反転と品切れの和を数える [2 ms]
+  失敗 PriceOfBread.Tests.InstrumentsPricecostTests.T31_旧の11列は新しい列を足しても盤面から手で作った値と同じ [4 ms]
+失敗!   -失敗:     2、合格:    32、スキップ:     0、合計:    34、期間: 7 s - PriceOfBread.Tests.dll (net10.0)
