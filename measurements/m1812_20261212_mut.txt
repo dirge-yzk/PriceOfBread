@@ -1,0 +1,8 @@
+# (1812) c241sp 突然変異（使い捨ての木＝同じ木で一時書き換え・台本 mut.py・L1〜L3 の 3 本）
+# mu1=後回しの条件 > を >=／mu2=選び直しで後回しを充填しない／mu3=二番目の条件を外す(resolve)／mu4=resolve の LB≦最良 の項を外す／mu5=scan の二番目の条件を外す
+# mu1・mu4 は緑のまま＝等価：同点（最良＝二番目＝下界の 3 つが厳密に等しい）でしか効かず、同点で番号の小さい後回しの売り手が最良を取る盤面は自然の盤面に無い（穴として報告・試験では作れていない）
+mu1 | 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu2 | 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ [3 s] ; 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L2_売り手の値段を揃えた盤面で同点の割りが同じ [1 s] ; 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る [825 ms] ; 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+mu3 | 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ [3 s] ; 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L2_売り手の値段を揃えた盤面で同点の割りが同じ [1 s] ; 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る [993 ms] ; 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 5 s - PriceOfBread.Tests.dll (net10.0)
+mu4 | 成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 11 s - PriceOfBread.Tests.dll (net10.0)
+mu5 | 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L3_種と値段の揺らぎの多数の盤面で後回しの有無の軌道が同じ [6 s] ; 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L2_売り手の値段を揃えた盤面で同点の割りが同じ [1 s] ; 失敗 PriceOfBread.Tests.ClearingLazyFillTests.L1_需要を上げて最良が尽きる盤面で後回しの有無の軌道が同じで充填は減る [1 s] ; 失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 8 s - PriceOfBread.Tests.dll (net10.0)
