@@ -220,7 +220,7 @@ public static class Discovery
     {
         double s;
         if (row == PatentRow) s = w.EliteCore;
-        else if (row == JointStockRow) s = seatShare;   // (1803) c239sw 国の工場の席の値打ち÷国の年の所得（旧＝州の工業化度の最大）
+        else if (row == JointStockRow) s = seatShare;   // (1810) c241js 資本家の層が持つ席の値打ち÷資本家の層の持ち金（旧＝(1803) 国の工場の席の値打ち÷国の年の所得）
         else if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;
@@ -231,8 +231,10 @@ public static class Discovery
 
     internal static double FasStrength(double crisis, double popMil, double decline) => crisis * popMil * decline;
 
-    /// <summary>(1803) c239sw 株式会社の必要性＝国の工場の席の値打ち÷国の年の所得（無次元・係数なし）。所得が 0 以下なら 0。</summary>
-    internal static double SeatValueShare(double seatValue, double earnedPerMonth) => earnedPerMonth > 0 ? seatValue / Calendar.PerMonthToPerYear(earnedPerMonth) : 0;
+    /// <summary>(1810) c241js 株式会社の必要性＝資本家の層が持つ民間の席の値打ち÷資本家の層の持ち金（無次元・係数なし）。
+    /// 民間の投資の予算は資本家の層の持ち金から出る＝工場の資本が手元の持ち金に比べて大きいほど、他の層の貯えを集める仕組みが要る。
+    /// 席の値打ちが 0 以下なら 0（持ち金に依らない）。持ち金が 0（資本家が居ない・持ち金が 0 以下）で席が正なら +∞＝式の極限（Saturate が TermMax を返す）。</summary>
+    internal static double SeatValueShare(double capSeatWorth, double capSavings) => capSeatWorth > 0 ? capSeatWorth / capSavings : 0;
 
     internal static double ScoreDecline(double standing, double? now)
     {
@@ -472,14 +474,24 @@ public static class Discovery
         if (worldOut is not null) System.Array.Fill(worldOut, double.NaN);
         var recipes = new List<Producer>?[ng];
         int nAct = Aggregate(w, ng, prod, imp, dem, pxd);
-        double seatValue = 0, earnedSum = 0;   // (1803) c239sw 株式会社の必要性の材料：工場の席の値打ち（席×P）と所得の月の和（国の全ての州）
+        double capSeatWorth = 0, capSavings = 0;   // (1810) c241js 株式会社の必要性の材料：資本家の層が持つ民間の席の値打ち（席×P）と資本家の層の持ち金（国の全ての州）
         double seatBundles = FactoryEquipment.SlotBundleCount(c) * (1.0 + c.ConstructionLaborWageFrac);   // 席 1 つの束の数×(1＋工賃の率)＝P÷束の費用
         foreach (var r in w.Regions)
         {
-            double seats = 0;
-            foreach (var fp in r.Producers) if (FactoryEquipment.Eligible(fp)) seats += fp.Scale;
-            if (seats > 0) seatValue += seats * seatBundles * EconomyStep.BundleCost(r, c);
-            foreach (var ep in r.Pops) if (ep.LastEarnedPerMonth.Value > 0) earnedSum += ep.LastEarnedPerMonth.Value;   // 負の層は足さない（EconomyStep の州の所得と同じ作法）
+            int ci = r.InvestorPopIndex;
+            if (ci >= 0)
+            {
+                double seats = 0;
+                foreach (var fp in r.Producers)
+                {
+                    if (fp.OwnerPopIndex != ci || !FactoryEquipment.SignalCounts(fp, c, r.SlotsPlaced)) continue;   // 席の道（置き済み・倒産でない・席が正）で資本家の持つ作り手だけ
+                    double ps = FactoryEquipment.Holdings(fp).PrivateSeats;
+                    if (ps > 0) seats += ps;
+                }
+                if (seats > 0) capSeatWorth += seats * seatBundles * EconomyStep.BundleCost(r, c);
+                double sv = r.Pops[ci].Savings.Value;
+                if (sv > 0) capSavings += sv;   // 負の持ち金は足さない（NaN も足さない）
+            }
             foreach (var p in r.Producers)
             {
                 int row = p.DiscoveryRow;
@@ -558,7 +570,7 @@ public static class Discovery
             }
             if (spread)
             {
-                double sNeed = SpreadNeed(row, w, SeatValueShare(seatValue, earnedSum), workerMil, colonialShare, popMil, ref crisis, decline, c);
+                double sNeed = SpreadNeed(row, w, SeatValueShare(capSeatWorth, capSavings), workerMil, colonialShare, popMil, ref crisis, decline, c);
                 double hNeed = NeedHalf(d.Field, c);
                 int slot = SpreadSlot(row);
                 double xr = reach is not null && slot >= 0 && slot < reach.Length ? reach[slot] : 0;
@@ -712,7 +724,7 @@ public static class Discovery
         return new WorldMarket(ws, ss, xs, wts);
     }
 
-    private static double Saturate(double s, double half) => s > 0 && half > 0 ? TermMax * s / (s + half) : 0;
+    private static double Saturate(double s, double half) => s > 0 && half > 0 ? (double.IsPositiveInfinity(s) ? TermMax : TermMax * s / (s + half)) : 0;   // (1810) c241js s→+∞ の極限は TermMax（+∞÷+∞ の NaN を作らない）
 
     private static double ReplacedStrength(int row, Producer rep, PriceBook book, double[] dem, double railCost, out double v, out double cost)
     {

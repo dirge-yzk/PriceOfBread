@@ -145,8 +145,8 @@ public class SeatWearOnlyTests
         Assert.True(fac >= 10 && rgo >= 1 && other >= 1, $"前提が崩れた：調べた工場 {fac}・RGO {rgo}・席でない作り手 {other}");
     }
 
-    /// <summary>G4：株式会社の必要性は国の工場の席の値打ち÷国の年の所得で動き、工業化度だけを変えても動かない。
-    /// 旧の規則（μ5）では州の工業化度の最大を読むので、工業化度を 10 倍にすると動く＝赤。席を 2 倍にすると比が 2 倍になる（値は試験の側で数え直す）。</summary>
+    /// <summary>G4：株式会社の必要性は席の値打ちで動き（(1810) c241js から資本家の層が持つ民間の席の値打ち÷資本家の層の持ち金）、工業化度だけを変えても動かない。
+    /// 旧の規則（μ5）では州の工業化度の最大を読むので、工業化度を 10 倍にすると動く＝赤。資本家の持つ席を 2 倍にすると比が 2 倍になる（値は試験の側で数え直す）。</summary>
     [Fact]
     public void G4_株式会社の必要性は席の値打ちで動き工業化度では動かない()
     {
@@ -157,16 +157,19 @@ public class SeatWearOnlyTests
         double Need() => Discovery.Evaluate(w, null, c, includeKnown: true)[Discovery.JointStockRow].Need;
         double Share()
         {
-            double v = 0, e = 0;
+            double v = 0, e = 0;   // (1810) c241js v＝資本家の層が持つ民間の席の値打ち・e＝資本家の層の持ち金の正
             foreach (var r in w.Regions)
             {
+                int ci = r.InvestorPopIndex;
+                if (ci < 0) continue;
                 double seats = 0;
                 foreach (var p in r.Producers)
-                    if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service) seats += p.Scale;
-                v += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
-                foreach (var p in r.Pops) if (p.LastEarnedPerMonth.Value > 0) e += p.LastEarnedPerMonth.Value;
+                    if (r.SlotsPlaced && p.OwnerPopIndex == ci && !p.Bankrupt && p.Scale > 0 && p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service)
+                        seats += p.Scale - System.Math.Min(p.BuiltScale, p.Scale);
+                if (seats > 0) v += seats * FactoryEquipment.SlotBundleCount(c) * EconomyStep.BundleCost(r, c) * (1.0 + c.ConstructionLaborWageFrac);
+                if (r.Pops[ci].Savings.Value > 0) e += r.Pops[ci].Savings.Value;
             }
-            return v / (12.0 * e);
+            return v / e;
         }
         double h = c.DiscoveryNeedHalfInstitution;
         double N(double s) => Discovery.TermMax * s / (s + h);
@@ -179,7 +182,7 @@ public class SeatWearOnlyTests
         int doubled = 0;
         foreach (var r in w.Regions)
             foreach (var p in r.Producers)
-                if (p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service && p.Scale > 0) { p.Scale *= 2.0; doubled++; }
+                if (r.InvestorPopIndex >= 0 && p.OwnerPopIndex == r.InvestorPopIndex && p.BuysLabor && !p.IsRgo && p.GoodId >= 0 && Catalog.Goods[p.GoodId].Tier != GoodTier.Service && p.Scale > 0) { p.Scale *= 2.0; p.BuiltScale *= 2.0; doubled++; }   // (1810) 資本家の持つ作り手の民間の席をちょうど 2 倍
         Assert.True(doubled >= 5, $"前提が崩れた：席のある工場 {doubled}");
         double s2 = Share(), n2 = Need();
         Assert.Equal(2.0 * s0, s2, 9);
