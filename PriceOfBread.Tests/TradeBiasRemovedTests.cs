@@ -174,5 +174,19 @@ public class TradeBiasRemovedTests
         Assert.Null(typeof(Coefficients).GetProperty("TradeCheapSellSubsidy", all));
         Assert.Null(typeof(UtilityAgent).GetMethod("TryTradeBias", all));
         Assert.NotNull(typeof(World).GetMethod("SetTradeBias", all));   // 画面と Runner の口は残る
+        // 反証役の低 2：口の読み手が World.cs の外の SimCore に戻らない（ソースの走査）
+        string simCore = System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.SimCore");
+        var re = new System.Text.RegularExpressions.Regex(@"\b(TradeBiasOf|GoodTradeBias|SetTradeBias)\b");
+        int scanned = 0;
+        var hits = new System.Collections.Generic.List<string>();
+        foreach (var f in System.IO.Directory.EnumerateFiles(simCore, "*.cs", System.IO.SearchOption.AllDirectories))
+        {
+            if (f.Contains(System.IO.Path.DirectorySeparatorChar + "obj" + System.IO.Path.DirectorySeparatorChar) || f.Contains(System.IO.Path.DirectorySeparatorChar + "bin" + System.IO.Path.DirectorySeparatorChar)) continue;
+            scanned++;
+            if (System.IO.Path.GetFileName(f) == "World.cs") continue;
+            if (re.IsMatch(System.IO.File.ReadAllText(f))) hits.Add(System.IO.Path.GetFileName(f));
+        }
+        Assert.True(scanned > 100, $"走査した SimCore の .cs が {scanned} 本しかない");
+        Assert.True(hits.Count == 0, "World.cs の外の SimCore に売買方針の口の読み手：" + string.Join(",", hits));
     }
 }

@@ -91,3 +91,10 @@ World の口と画面の釦と Runner の口の削除（ui-rebuild の合流の�
 == 追記（腕の前・2026-12-12・実装の後に数え直した） ==
 4 節の試験の数を直す：SmallFixes471Tests の〈安く売る〉の Fact は 6 本でなく 7 本（:134・:141・:160・:167・:196・:220・:237）＝消すのは旗の 1 本＋安く売るの 7 本＋切り替えの数えの 1 本＝9 本。TradeT1 の M6 と合わせて消す 10 本・足す 4 本＝Category!=FullLength の増減は −6（3942 → 3936）。10 節の宣言は --tests-delta -6。理由：数え違い（git diff の [Fact] の行の数で確かめた）。門と形は変えない。
 持ち主の外で直したファイル（引数を外しただけ・Assert は変えない）：TradeInstrumentTests.cs（:212・:251）・TradeSkipC4Tests.cs（:117）・TradeSkipC4dTests.cs（:43・:89・:95）・TsregInstrumentTests.cs（:42・:44・:47・:69）の Scan の呼び出しから、消した引数 sellCheap に渡していた null を外した（10 か所・コンパイルのため）。
+
+== 追記 2（腕の前の反証役の点検を受けて・フルスイートの前・2026-12-12 23:40） ==
+反証役の点検は高 0・中 0・低 4。反映した物と、反映しない物の理由：
+- 低 1（Math.Min(wedge, 0.0) を残した負の楔の道を試す試験が無い・M6 を消した）：反映しない。既定の世界では duty≧0 で働かない道で、消すか残すかは次に清算の楔に触れる線が〈0 に畳む案〉と天秤にかける。M6 は書き直さない＝試験の数の予言 −6 は変えない。突然変異 M11 は既定で見分けられない＝残りとして報告の next に書く。
+- 低 2（口の読み手が SimCore の別の所に戻っても赤にならない）：反映した。G4 に〈World.cs の外の SimCore の .cs に TradeBiasOf・GoodTradeBias・SetTradeBias の語が 0 件〉の走査を足した（走査した本数の下限 100 の Assert つき・同じ Fact の中＝試験の数は変わらない）。突然変異 μ4（EconomyStep.cs の末に注の行 `// mut: w.TradeBiasOf(g)` を足す）で G4 が赤（〈World.cs の外の SimCore に売買方針の口の読み手：EconomyStep.cs〉）・戻して緑（4 本とも）。記録は m1823_20261212/mutations.txt の μ4。
+- 低 3（InstrumentsCearn の Subsidy の分岐に書き手が無くなる）：反映しない。持ち主の外の計器で世界に効かない＝次の恒等の線へ申し送る。
+- 低 4（World の口の注が効きを書いたまま）：反映した。World.cs の 2 つの注（〔履歴 World.cs#6〕の行と SetTradeBias の summary）を、その行の中で〈画面と Runner の口だけ・SimCore は読まない〉へ直した（行の数は変わらない・印は動かさない）。Runner の動詞と画面の釦は A076 の順どおり ui-rebuild の合流の後。
