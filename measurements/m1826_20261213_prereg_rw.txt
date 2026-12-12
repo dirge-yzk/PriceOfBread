@@ -1,0 +1,131 @@
+(1826) c246rw 事前登録：兵の給与の単価を、所得の欄（EarnedPerMonth）から〈募集の 2 階級の人力の労働の作り手の売れた量×州の労働の値段〉へ
+枝 c246rw（cd685b2ad から）・worktree D:/PoB_work/wt_c246rw・作業フォルダ D:/PoB_work/c246rw_work・書いたモデル Claude Opus 5.5
+出発：ORDER 上書き 19 (c) ③（17 (b) ⑤・18 (b) ③ のまま）・材料 D:/PoB_work/spare_1205/opening_1211/refute.md §2（:115〜:166）
+答え待ちではない〈AI の推奨・作者「全て推奨で」で推奨を採った〉。挙動の線・旗なし・新しい係数と状態なし・3 回の規則の 1 回目（題〈兵の給与の単価〉）。
+全ての国の給与の水準が動く線と名乗る。
+
+[1] 置き換える旧の規則
+- Military.RecruitWage(r, c, last, keep)＝州の募集の 2 階級（SoldierRecruitClassA＝1 農民・B＝2 都市労働者）の兵でない POP の
+  Σmax(0, EarnedPerMonth か LastEarnedPerMonth)÷Σ働き盛り（keep なら頭数）。
+- Military.EstablishmentOf の国の単価＝ΣLastEarnedPerMonth÷Σ大きさ（母数＞0 の州だけ）＝1 人の費用 perSoldier の給与の項。
+- 跳ねの根：港と運河の投資が InternationalMarket.PaySales で労働の売り手の層の所得へ移すだけで、労働の量を市場から取らない
+  （MultiNationSim の港・運河の払い・InternationalMarket.cs:68〜:89）。四半期の終わりの払いが次の月（monthIndex を 3 で割って 1 余る月・1 始まり）の請求の単価に乗る。
+  この根は段 2〈骨組み〉へ申し送るだけ。この線では直さない。
+
+[2] 新しい規則（形）
+- 1 つの関数 Military.RecruitPool(r, c, out bill, out adults, out heads)：
+  bill＝Σ（州の作り手 s のうち、GoodId が労働力か農業労働力・倒産でない・EconomyStep.IsHumanLaborSupply・LaborPopIndex が兵でない募集の 2 階級の POP）
+        s.Output×（その財の州の市場の LastSold÷LastProduced）×その財の州の市場の Price
+  adults＝Σ兵でない募集の 2 階級の POP の働き盛り・heads＝Σ同じ POP の頭数。
+- RecruitWage(r, c, keep)＝bill÷（keep なら heads・でなければ adults）。RecruitWages(r, c, out regular, out keep) で両方を 1 回の走査で返す（月の請求が使う）。
+- EstablishmentOf の国の単価＝Σ母数＞0 の州の bill÷Σ（keep なら heads・でなければ adults）＝同じ読み口へ揃えた（単価の関数を 1 つにする）。
+- 引数 last を消す。能力主義（Meritocracy.EmptySeatIncome・SeatPayRate）は同じ関数を社会移動の時点（四半期の終わり）に読む。
+- 新しい欄・係数・旗は足さない。SoldierPayMult（1.0）で水準を合わせない。
+- 中間を飛ばさない形：労働の量（作り手の売れた量）→値段（州の労働の値段）→給与の単価。所得の欄は他の流れ（港の払い・地代・補助）が混ざる口なので読まない。
+
+[3] 名乗り（決めた事と理由）
+- 売れた量を読む（産出 Output をそのまま読まない）：種 1 の基線の生（D:/PoB_work/keep_1825/base_ins/labor_s1.tsv）の plainUnemploymentShare
+  （労働力の POP の失業＝EconomyStep の売れ残りの率 1−LastSold÷LastProduced の重みつき）の中央 0.043〜0.051・p90 0.12〜0.20（1790・1820・1870・1913）。
+  売れ残りは 1 割を超える州が 1 割ある＝賃金は売れた分にしか払われない（EconomyStep の作り手の売上＝revenue×Output÷produced）ので、産出を読むと多く見る。
+  作り手ごとの売れた量の欄は無い（LastSold は州の市場の欄）→ 州の市場の売れた割合を作り手の産出に掛ける（EconomyStep の失業の書き手と同じ割り方）。
+  LastProduced が 0 の市場（州の付け替えの直後など）は 0（売れた量が読めない）。上と下で削らない（割合が 1 を超えても在庫の売れた分として数える）。
+- 倒産の作り手は入れない（MinimumWageFloor・Territory.JobRoom・InstrumentsLw と同じ絞り）。
+- 作り手の売上の欄 LastRevenue は読まない：PaySales が LastRevenue に足す（InternationalMarket.cs:79）＝跳ねがそのまま残る。
+- 時点：月の請求（Simulation.MonthSettle）は EconomyStep.Run の前＝作り手の産出と市場の値段は前の月の値（旧の EarnedPerMonth と同じ月）。
+  社会移動（Meritocracy.Step は QuarterEnd＝その四半期の最後の月の EconomyStep の後）では、3 か月目の値を読む＝3 か月目の請求が読んだ 2 か月目の値とは 1 か月ずれる。
+  旧は last: true でこのずれを LastEarnedPerMonth で合わせていたが、作り手と値段には前の月の写しが無い（新しい状態は作らない）。
+  SeatPayRate は分子（兵が実際に受け取った額）と分母（大きさ×今の単価）の比、EmptySeatIncome は〈今の単価×その比〉＝国の中で単価が同じ割合で動けば比で打ち消す。
+  ずれは記録して受け入れる（新しい状態を足さない）。引数 last は要らなくなったので消す。
+- 所得税・消費の予算など、EarnedPerMonth を読む他の読み手は跳ねたまま。記録して受け入れる（材料の反証）。
+- 旧の単価は農民の所得の全て（地代・補助・港の払いを含む）、新しい単価は労働の売上（地代の取り分を含む作り手の売上の割り当て）だけ＝水準が下がる側と読む〈推〉。
+
+[4] 予言（M＝種 1〜10・基線 D:/PoB_work/keep_1825/base_ins／S11＝種 11〜20・基線 E:/PoB_work/keep_1825/a11・同じ台本・記録だけ＝門にしない）
+台本 scripts/instruments/c246rw/read_rw.py base=<基線の生> arm=<腕の生> sb=<1 か 11>
+ ① fiscal_s claimSoldierPayPerMonth が前後 3 か月（前 3・後 3 の 6 つ・自分を除く）の中央の 5 倍を超える国×月の件数を monthIndex を 3 で割った余り別に。
+   monthIndex は 1 始まり（生の最初の行は 2・最後は 2004＝668×3）＝余り 1 は四半期の最初の月。
+   基線：M 余り 0/1/2＝0/197/0・S11＝0/222/0。予言：余り 1 の件数が基線の 1 割未満（M＜19.7・S11＜22.2）。
+ ② 普段の月の単価の新÷旧の中央（soldiervac_s の新しい列 recruitWageLaborPriceUnit÷recruitWageEarnedUnit・同じ盤面・国×四半期）。向きと大きさは記録だけ（予言：1 より下〈推〉）。
+ ③ 兵の給与の総額÷名目 GDP（1820・1870・1913・種の中央）：基線 M 0.003871・0.005385・0.004596／S11 0.003711・0.005397・0.00476。記録だけ。
+ ④ 兵の数（第 4 四半期の国の和・千・種の和）と軍事費の器に当たった国×四半期（econLimitK＜manLimitK）：
+   基線 M 1820=93472・1870=95559・1913=89903・器 3876/407533／S11 97500・104251・104841・器 2991/407796。記録だけ。
+ 世界の数を〈外れたら採らない〉の門にしない。
+
+[5] (iv) 効きが無くても予言が外れるか（基線と N1 の組・1 組・記録）
+ python -I -X utf8 read_rw.py base=D:/PoB_work/keep_1825/base_ins arm=E:/PoB_work/keep_1711/n1 sb=1
+ → 余り 1 の跳ね 腕÷基線＝42/197＝0.213（予言 0.1 未満に届かない）。基線と基線（S11 の a11 同士）は 1.000。
+ ＝効きの無い腕では予言①は外れる。全文は measurements/m1826_20261213_paper_rw.txt。
+ 狙いの量の上界：跳ねは四半期の最初の月にだけ立つ（基線の余り 0・2 は 0 件）＝新しい単価が所得の欄を読まなければ、残るのは労働の値段と売れた量の跳ねだけ〈推〉。
+
+[6] 門（単体の機構の試験・盤面を試験の中で置く・PriceOfBread.Tests/RecruitWageLaborPriceTests.cs・4 本）
+ 盤面：仏の双子（NationConfig.France().ToScenario(17)・1 か月）・首都。
+ G1 一度きりの移しは単価を動かさない：首都の労働力へ InternationalMarket.PaySales((null,null), 首都, LaborId, 額, w) で
+    額＝首都の募集の 2 階級の月の所得の和の 10 倍を払う。前提：募集の POP の EarnedPerMonth の和が 5 倍以上に増えた（旧の式なら単価が跳ねる＝下側）。
+    Assert：RecruitWage(首都) と keep の版が前と 1 ビットも違わない（両側＝等号）。
+ G2 値段が 2 倍なら単価が 2 倍：首都の労働力と農業労働力の市場の Price を 2 倍 → 単価の比が 2（相対 1e-12・両側）。前提：単価＞0。
+ G3 人力でない労働の作り手は数えない：首都に労働力の作り手（RecipeName が空でない・投入 1 つ・LaborPopIndex＝都市労働者）を足し産出を
+    首都の人力の労働の産出の和の 10 倍に置く → 単価が前と 1 ビットも違わない（両側＝等号）。前提：足した作り手の産出＞0。
+ G4 請求の単価と兵の実際の受け取りが同じ盤面で揃う：MilitaryTests:1887 の型（器を大きく・幹部 0・志願制・席をほぼ 0）で月の決算の直前まで進め、
+    州ごとの単価を試験が自分で組み（作り手の Output×LastSold÷LastProduced×Price の和÷働き盛り）、決算の後の兵の EarnedPerMonth÷大きさ を割る。
+    Assert：兵の居る全ての州で比が同じ（最大÷最小−1 ≤ 1e-9）かつ比＝SoldierPayMult×FiscalFundingRatio（相対 1e-9）。前提：兵の居る州が 2 つ以上。
+ 旗 0（何もしない実装＝旧の式）での落ち方（紙の読み）：G1 は旧の式が EarnedPerMonth を読むので赤・G2 は旧の式が値段を読まないので赤（比 1）・
+    G3 は旧の式なら緑（作り手を読まない）・G4 は旧の式の単価が試験の組む単価と違うので赤。＝G1・G2・G4 が旧の式で赤。
+
+[7] 突然変異（使い捨ての木・名指しの --filter "FullyQualifiedName~RecruitWageLaborPriceTests"・結果のフォルダ名に木のコミット・差分は measurements/m1826_mut/ へ）
+ 紙の予言（㉚）：
+   μ1 所得の欄を読む形に戻す（bill＝Σmax(0,EarnedPerMonth)）  → G1 赤・G2 赤・G3 緑・G4 赤
+   μ2 値段を読まず量だけ（×Price を外す）                       → G1 緑・G2 赤・G3 緑・G4 赤（州の値段が違えば）
+   μ3 IsHumanLaborSupply の絞りを外す                            → G1 緑・G2 緑〈推〉・G3 赤・G4 緑か赤
+   μ4 売れた割合を掛けない（産出をそのまま読む）                   → G1 緑・G2 緑・G3 緑・G4 赤（売れ残りのある州が有れば）
+ どの突然変異も G1〜G4 のどれかで赤になること。緑のままの突然変異があれば同じ線で機構の試験を足す。
+
+[8] 書き換える試験（旧の規則を固定する番人・grep：SoldierRecruitClass と RecruitWage と LastEarnedPerMonth の手の和）
+ 書き換え（新しい規則の式で手の和を組み直す・守っていた性質〔子供の数・頭数と働き盛り・請求＝単価×兵数・保存〕は残す）：
+   MilitaryTests.cs 兵の賃金は徴募の母数の働き盛り1人あたりで子供の数に依らない（:372 の呼び方だけ＝last を消す）
+   MilitaryTests.cs 徴兵制の兵卒の給与は…（:1904 の呼び方だけ）
+   MilitaryTests.cs 定員の経済の側は徴兵制で兵1人の手当の分だけ安い（:1952〜:1960 の手の和＝ΣLastEarned→新しい式）
+   MilitaryTests.cs 徴兵制の兵卒の手当は…（:1973 の呼び方だけ）
+   SoldierVacancyFromZeroTests.cs Make（母数の所得を置く代わりに首都の人力の労働の作り手と市場を置いて単価 3.0 を作る）・HandRate・F2 の keep の手の和
+   ConscriptDepthRemovalTests.cs:55〜:63 の手の和・ConscriptTargetByEnvelopeTests.cs:36〜:51 PerSoldier の手の和
+ 試験の手の和は RecruitWageLaborPriceTests の静的な手の関数（試験が自分で作り手と市場を回す・エンジンの関数を呼ばない）を読む。
+ 赤になりうる（世界が変わる型・取り直したら報告の先頭で名乗る）：NationalConsciousnessRemovedTests の焼き付け・Dq1612FastPathTests の種・
+   MeritRiseRatioTests・WriterRatchetTests の数・SerfGatePoolTests（母数の所得を 3.0 に置く盤面＝空きの席の所得が作り手から読まれる）。
+ 足す試験：4 本（G1〜G4）。書き換える試験：上の 7 か所（クラス 4 つ）。--tests-delta +4。
+
+[9] ソースを走査する番人の点検（㉘・cd685b2ad で grep）
+ - 工業化度の読み手の許可表：新しい読み手なし（IndustrializationLevel・TechLevel・TreatyPort を読まない）。
+ - new MoneyStock( の件数：足さない（0 件）。
+ - route_anchors.tsv：Military.cs と Meritocracy.cs の鍵の行は Pop.Blend の行だけ（:71・:72）＝触れない。
+ - WriterRatchetTests の宣言の表：SoldierVac・ConscriptTgt・Military・Meritocracy の行は無い。世界が変わって件数の番人が赤になれば ★(749) で取り直して名乗る。
+ - ㉜：旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep＝[8] の一覧（RecruitWage を名指す試験は MilitaryTests の 4 か所だけ）。
+
+[10] 計器の列（soldiervac_s の右端に 3 列・計器が自分で組む・エンジンの関数を呼ばない）
+ recruitWageEarnedUnit＝国のΣ募集の 2 階級の max(0, EarnedPerMonth)÷Σ（keep なら頭数・でなければ働き盛り）＝旧の式の単価（四半期の終わり＝社会移動の頭）
+ recruitWageLaborPriceUnit＝国のΣ（人力の労働の作り手の Output×売れた割合×Price）÷同じ分母＝新しい式の単価
+ laborUnsoldShare＝1−Σ（作り手の Output×売れた割合）÷Σ作り手の Output（同じ作り手）
+ 既存の列の単価の写し（SoldierVacUnit）と conscripttgt_s の perSoldier の給与の項は、挙動のコミットで新しい読み口に合わせる（計器が自分で組む）。
+
+[11] 止める線（この回の形をそのまま写す・結果を見る前）
+ 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1 四半期に 100 倍以上（建国の直後の型はヌル腕の件数と並べる）・1e10 倍以上・
+ 空洞化 1/10 未満の名簿の外（規則 A2・an_h2.py -v4・その線が原因と読めた件だけ＝基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉で止めない）・
+ 推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。1 四半期 100 倍と空洞化 1/10 未満は記録の先頭に書いて採る（段 ④）。
+ NG・国力・史実度は記録。
+
+[12] 計算量
+ 州ごとの単価が POP の走査に作り手の走査（労働の 2 財の絞りが先＝整数の比べ 1 回で大半を飛ばす）を足す形になる。
+ 呼ばれる所：月の請求（州ごと 1 回＝旧は徴兵制なら 2 回→ RecruitWages で 1 回）・SoldierPayFull（艦の予算・月に国 1 回）・Military.Step の EstablishmentOf（月）・
+ 社会移動（四半期）。.cost の生産者×月 約 9.0e7（m1825 M）＝国×月あたり約 4.5 万の作り手→月に約 3 回の走査で 1 試合 約 2.7e8 回の訪問×約 2〜4 ns＝約 0.5〜1.1 秒〈推〉。
+ 割り当て +1.0 秒。.cost の推定は件数×単価で、この走査の件数の行は無い（推定には世界の変化だけが出る＝実測の CPU 秒で読む）。
+ 超える見込みなら、月の決算で州ごとに 1 回だけ RecruitPool を組み、局所の配列で請求と艦の予算に配る手を名指す（セーブに載らない欄やキャッシュへ逃がさない）。
+
+[13] 合流の腕 Z に渡す宣言（挙動の線＝旗が無いので腕 Z の判定の対象ではない。計器のコミット単独〔挙動のコミットの前〕なら）
+ --grown-ok soldiervac_s --tests-delta 0（計器のコミットの時点）。挙動のコミットの後は --tests-delta +4。--added-tables・--cost-allow は無し。
+
+[14] (i)〈予言した赤・見た赤のまま合流へ出さない〉（c105mc・c117k1・c137k49・c134k49 の型）：フルスイートの赤は後半の担当が直してから合流へ出す。
+ (ii) 1 回目（前の形は無い）。
+ (iii) 式の端と単位：単価の単位は お金/月/人。分母（働き盛り・頭数）が 1e-9 以下なら 0（旧と同じ）。LastProduced が 1e-12 以下の市場の作り手は 0。
+   産出・値段が 0 以下か NaN なら足さない（sold＞0 と Price＞0 の否定形でない比べ＝NaN は足さない側）。負は出ない（Output≥0・LastSold≥0）。
+ (iv) [5] のとおり。
+ 入れない物：港と運河の投資の払いの形（段 2）・SoldierPayMult の削除・EarnedPerMonth を読む他の読み手・大衆の開幕の貯蓄・戦争と徴兵の深さ・App・Display・Runner・EventRecord.cs。
+ 名簿：持つファイルにある名簿の値 206 PolityModernity（Meritocracy.cs:532）は持つ行（:388〜:420）の外＝政治の作り直しの回に回す。SoldierPayMult は名簿の外（A058 で ver2.0 の後）。
+ 周辺の点検（読むだけ・申し送り）：兵の実際の受け取り（EconomyStep の SoldierPayBudget の決済＝請求×payRate）と請求の単価は同じ式（G4 で守る）。
+   戦時の徴募の目標の器 WarSeat は econLimit＝器÷perSoldier なので、単価が下がれば器の席が増える〈推〉（④ で記録）。
