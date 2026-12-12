@@ -1,0 +1,28 @@
+diff --git a/PriceOfBread.SimCore/BilateralMarket.cs b/PriceOfBread.SimCore/BilateralMarket.cs
+index 3f8ee1715..cf76d81e4 100644
+--- a/PriceOfBread.SimCore/BilateralMarket.cs
++++ b/PriceOfBread.SimCore/BilateralMarket.cs
+@@ -12,6 +12,7 @@ public sealed partial class InternationalMarket
+     internal long[] Cost => _cost ??= new long[CostLedger.Count];
+     internal long[]? CostOrNull => _cost;
+     internal static bool DealConstAlwaysStale;
++    internal static long XClauseN, XEq, XWin;
+     [System.ThreadStatic] internal static bool LazyFillOff;   // 試験用：着値の充填の後回しを切る（旧の形）
+ 
+     internal static double InlandRailAfterDecay(double railToPort, double nearestPortKm)
+@@ -965,6 +966,7 @@ public sealed partial class InternationalMarket
+                             {
+                                 int ps = pendS[pi]; double plb = pendLB[pi];
+                                 if (!(plb < secondDelA || plb <= bestDelA)) { pendS[pw] = ps; pendLB[pw] = plb; pw++; continue; }
++                                bool xClause = !(plb < secondDelA); if (xClause) XClauseN++;
+                                 ref readonly var pse = ref sellSpan[ps];
+                                 int psn = pse.Node; double pselP = pse.Price;
+                                 int pNat = trL[psn].nation;
+@@ -981,6 +983,7 @@ public sealed partial class InternationalMarket
+                                             + weightAdd * (pkm / Diplomacy.DistanceNormKm) + prisk;
+                                 double pfac = 1 + pmar + pw2 + pbb;
+                                 double pdel = pselP * pfac;
++                                if (xClause && pdel == bestDelA) { XEq++; if (ps < bestA) XWin++; }
+                                 if (pdel < double.MaxValue)
+                                 {
+                                     candS[candN] = ps; candD![candN] = pdel; candK![candN] = pkm; candF![candN] = pfac;
