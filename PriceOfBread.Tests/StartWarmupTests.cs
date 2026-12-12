@@ -284,27 +284,31 @@ public class StartWarmupTests3
     [Fact]
     public void 助走は建材の需要を殺さない()
     {
-        // 資本形成を止めるときに「建てる需要と支払い」まで止めると、鋼・機械・セメント・製材の4財だけ需要が抜けて
-        // 均衡が下振れし、助走が**間違った価格**へ収束する（作者の懸念）。需要が生きている＝価格が床へ落ちないことで確かめる。
+        // 資本形成を止めるときに「建てる需要と支払い」まで止めると、建材の値段が床へ落ち、助走が**間違った価格**へ収束する（作者の懸念）。
+        // 需要が生きている＝値段の比（市場の値段÷参照の値段）の中央が床の近くへ落ちないことで確かめる。
+        // (1821) c244wc 門の直し（事前登録 measurements/m1821_20261212/prereg_wc.txt §6・結果 result_wc.txt）：旧の門〈比が 0.3 超の国が半分超〉は
+        //   セメントの比の中央が 0.19〜0.34 で 0.3 をまたぎ、種や線で当否が入れ替わった。助走の間だけ建てる需要を止めた木では、セメントの比の中央は 0.018〜0.020（床）、
+        //   動く木では 0.19 以上（5 種）＝その間の 0.06 を門にする（両側とも約 3 倍の余白）。鋼・機械・製材は需要を止めると逆に値段が上がり（中央が増える）、
+        //   止めた木と動く木を分けられない＝門から外した（事前登録 §6 の選び方の規則どおり）。
         var matCoef = new Coefficients();
-        // (1817) c243cw 種の選び直し（㊴・★(743) 軌道に依る前提）：セメントの値段の比の中央が 0.3 の真上に座り、種 1789 は軌道の小さな揺れで当否が入れ替わる
-        //   （基線 2787901a3 でも種 7 は 28/61 で赤）。規則の検査・Assert の文と閾値は変えない（measurements/m1817_20261212/diag_cement.txt・事前登録 §15）。
-        var sim = Build(1UL);
-        sim.StartWarmup(null, 20);
-        foreach (int gid in (int[])[matCoef.SteelGoodId, matCoef.MachineGoodId, matCoef.CementGoodId, matCoef.LumberGoodId])
+        int gid = matCoef.CementGoodId;
+        foreach (ulong seed in (ulong[])[1UL, 7UL, 1789UL])
         {
-            int alive = 0, seen = 0;
+            var sim = Build(seed);
+            sim.StartWarmup(null, 20);
+            var ratios = new System.Collections.Generic.List<double>();
             foreach (var n in sim.Nations)
             {
                 var r = n.World.Region;
                 if (gid >= r.Markets.Length) continue;
                 double rp = 0; foreach (var g in r.Goods) if (g.Id == gid) { rp = g.RefPrice; break; }
-                if (rp > 1e-9) seen++;
-                if (rp > 1e-9 && r.Markets[gid].Price / rp > 0.3) alive++;   // 参照価格の3割超＝需要が生きている
+                if (rp > 1e-9) ratios.Add(r.Markets[gid].Price / rp);
             }
-            Assert.True(seen > sim.Nations.Count / 2, $"{Catalog.Goods[gid].Name}の参照価格のある国が少ない（{seen}/{sim.Nations.Count}）＝調べた国の数の対照");
-            Assert.True(alive > sim.Nations.Count / 2,
-                $"{Catalog.Goods[gid].Name}の建設需要が助走で消えている（{alive}/{sim.Nations.Count}カ国のみ生存）");
+            ratios.Sort();
+            Assert.True(ratios.Count > sim.Nations.Count / 2, $"{Catalog.Goods[gid].Name}の参照価格のある国が少ない（{ratios.Count}/{sim.Nations.Count}）＝調べた国の数の対照");
+            double median = ratios[ratios.Count / 2];
+            Assert.True(median > 0.06,
+                $"{Catalog.Goods[gid].Name}の建設需要が助走で消えている（種 {seed}・値段の比の中央 {median:F3}／参照価格の 0.06 以下）");
         }
     }
 

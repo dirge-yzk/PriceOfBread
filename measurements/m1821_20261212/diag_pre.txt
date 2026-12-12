@@ -1,0 +1,5 @@
+DIAG seed=3 warm_s=7.1 | 鋼 n=61 alive=44 low002=11 q10=0.008 q50=0.797 | 機械 n=61 alive=61 low002=0 q10=1.624 q50=1.957 | セメント n=61 alive=33 low002=7 q10=0.014 q50=0.310 | 製材 n=61 alive=61 low002=0 q10=1.373 q50=1.624 
+DIAG seed=7 warm_s=4.2 | 鋼 n=61 alive=48 low002=5 q10=0.154 q50=1.779 | 機械 n=61 alive=61 low002=0 q10=1.600 q50=1.904 | セメント n=61 alive=28 low002=8 q10=0.011 q50=0.287 | 製材 n=61 alive=61 low002=0 q10=1.371 q50=1.562 
+DIAG seed=1789 warm_s=3.9 | 鋼 n=61 alive=44 low002=5 q10=0.151 q50=1.090 | 機械 n=61 alive=61 low002=0 q10=1.584 q50=1.920 | セメント n=61 alive=34 low002=7 q10=0.014 q50=0.311 | 製材 n=61 alive=61 low002=0 q10=1.355 q50=1.596 
+DIAG seed=2 warm_s=3.9 | 鋼 n=61 alive=43 low002=9 q10=0.008 q50=0.797 | 機械 n=61 alive=61 low002=0 q10=1.643 q50=1.905 | セメント n=61 alive=33 low002=9 q10=0.007 q50=0.304 | 製材 n=61 alive=61 low002=0 q10=1.370 q50=1.597 
+DIAG seed=1 warm_s=4.3 | 鋼 n=61 alive=47 low002=9 q10=0.008 q50=0.929 | 機械 n=61 alive=61 low002=0 q10=1.591 q50=1.897 | セメント n=61 alive=34 low002=10 q10=0.007 q50=0.316 | 製材 n=61 alive=61 low002=0 q10=1.382 q50=1.588 
