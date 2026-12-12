@@ -1,0 +1,14 @@
+start 12-12 21:24
+merged 21:27
+suite0 start 21:28:16 tree=fcea03a24
+suite0 green 21:48:05 3942/0red (19.8 min) tree=fcea03a24
+M start 21:48:18
+S11 start 21:48:18
+full+saveleak start 21:48:19
+full+saveleak end 22:33:02 rc=0 (FullLength 6/6・19 分 30 秒)
+M end 22:35:40 rc=0 (47.4 min)・S11 end 22:33:52 rc=0 (45.6 min)・readers start 22:35:56
+P5 start 22:35:56 E:
+P5 end 22:42:00 rc=0 (6.3 min)
+readers end M 22:59:01・S11 rc=0 end=2026-12-12 22:58:53 (約 23 分)
+keep mv 23:0x・keepsum start 22:59:29
+E: 床のため E:/PoB_work/keep_1819（a11）を消した 23:04
