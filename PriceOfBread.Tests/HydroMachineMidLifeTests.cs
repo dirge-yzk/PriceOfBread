@@ -85,4 +85,36 @@ public class HydroMachineMidLifeTests
         double ratio = sHalf / sBig;
         Assert.True(ratio > 0.9 && ratio < 1.1, $"η≈0.5 の腕の席÷η≈1 の腕の席 {ratio:F4}（η が頭数にも入ると約 0.5）");
     }
+
+    /// <summary>G4（腕の前の反証役の低 ②）：席の道の無い世界（旗 FactorySlots 0）では水力発電の頭数にも η が入る＝頭数÷能力が η に依らない（MinimumWageFloor・UnionBargaining が読む比）。
+    /// 盤面は G3 と同じ州・行で、η≈1 と η≈0.5 の腕の〈頭数÷能力〉の比が 1 に近い（頭数から η を外すと約 2）。</summary>
+    [Fact]
+    public void G4_席の道の無い世界では水力発電の頭数にもηが入る()
+    {
+        static (double hPerCap, double eta) Run(bool half)
+        {
+            var sim = new Simulation(NationConfig.Britain().ToScenario(1), new NullAgent());
+            var w = sim.World;
+            w.Coef.FactorySlots = 0;
+            var r = w.Regions.First(x => x.Producers.Any(p => p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電" && !p.Bankrupt));
+            var hy = r.Producers.First(p => p.GoodId == Catalog.ElectricityId && p.RecipeName == "水力発電" && !p.Bankrupt);
+            var known = w.Discovered;
+            if (hy.DiscoveryRow >= 0) known[hy.DiscoveryRow] = true;
+            if (hy.OpenedByRow >= 0) known[hy.OpenedByRow] = true;
+            hy.Scale = 1.0; hy.Output = 35.0; hy.LaborWeight = 1.0;
+            r.Markets[Catalog.ElectricityId].Price = 100.0;
+            r.HydroPotential = 0.75;
+            double x = 1.0 / r.HydroEta() - 1.0;
+            r.HydroPotential = half ? 0.75 * x : 1e12;
+            double eta = r.HydroEta();
+            sim.StepQuarter();
+            Assert.True(hy.Capacity > 0 && hy.HeadsLastMonth > 0, $"前提が崩れた（能力 {hy.Capacity}・頭数 {hy.HeadsLastMonth}）");
+            return (hy.HeadsLastMonth / hy.Capacity, eta);
+        }
+        var (rBig, eBig) = Run(false);
+        var (rHalf, eHalf) = Run(true);
+        Assert.True(eBig > 0.999 && Math.Abs(eHalf - 0.5) < 1e-9, $"前提が崩れた（η {eBig} {eHalf}）");
+        double ratio = rHalf / rBig;
+        Assert.True(ratio > 0.9 && ratio < 1.1, $"η≈0.5 の腕の頭数÷能力 ÷ η≈1 の腕 {ratio:F4}（頭数から η を外すと約 2）");
+    }
 }
