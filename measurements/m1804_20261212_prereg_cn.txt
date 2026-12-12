@@ -1,0 +1,13 @@
+(1804) c239cn 事前登録（直す前の単独コミット）
+[1] 恒等の線（注と台本だけ）。予言：本体の結果の変化 0・エンジンの IL は基点 d81eedefb と同じ・行数不変（[CallerLineNumber] の鍵不変）。
+    浮動小数の順序が変わる箇所：無い（SimCore は注 2 行だけ・smu1/kappa.py は読むだけの台本）。
+[2] 直す物
+  - PriceOfBread.SimCore/Model.cs:710-711 HydroEta の summary の注＝η は前の月の産出（E・D_w）で数えるので、その月の合計の効きは H を超えうる・上限で削らない、の形へ（2 行のまま）
+  - scripts/instruments/smu1/kappa.py:25-28 の ADV と svc の財の番号＝goods.json の name から id を引く表（GID）経由へ。今の番号が指す名は d81eedefb の goods.json で引いて写す（78 電力・46 機械・47 蒸気機関・71 電化製品・76 汽船・77 軍艦・79 機関車・90 ソーダ灰・95 機関銃・96 装甲艦・112 戦車・113 弩級戦艦・115 内燃機関・27 鉄・28 鋼・29 銅・30 鉛・31 セメント・32 ガラス・33 硫酸・34 火薬・84 労働力・88 兵力・92 農業労働力・91 高度労働力）。128 は財の範囲外（goods.json は 128 件＝id 0〜127）で名が無い＝外して注に書く。
+  残す物：本体の式・水力の係数（2 の 54 の持ち主）・名簿の値（Model.cs の名簿の値には触れない＝注 2 行だけで値を足しも消しもしない）・他の注と台本・試験・App・Display・Runner・EventRecord.cs。
+  読み手の grep：kappa.py を読む物は docs と measurements の記録だけ（SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame に 0 件の見込み・直す前後に確かめて報告に書く）。HydroEta を読む Tests は ElecInfraRemovalHydroTests だけで HydroEtaOf の値を見る＝注は無関係。
+  他の線との重なり：c239sw の持ち主（EconomyStep.cs・Simulation.cs・Diplomacy.cs・Discovery.cs・Coefficients の 5 本・Instruments.cs 他）と重ならない（Model.cs は :710-711 の注だけ）。
+[3] 足す試験：0（注と台本のみ）。突然変異：なし。㉘ 走査の番人の束（pob_filter scan）を最後の木で回す。書き換える件数の予言：0。--tests-delta 0・.cost の件数 0。
+    128 の外し：ADV[128] は ADV.get(id) の鍵にならず、元の表でも goods の id に 128 が無いので結果は変わらない（kappa.py の出力は前後で同じ見込み）。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1802 と名乗り行を除いて全行一致。ただし IL が同じなら腕 Z は回さない（上書き 18 (f)）。宣言なし。
+[5] IL の比べが同じで台本が py_compile を通り、kappa.py の出力が前後で同じなら採る。ident・フルスイートは回さない。

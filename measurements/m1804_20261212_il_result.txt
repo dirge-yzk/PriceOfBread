@@ -1,0 +1,7 @@
+SimCore.dll の IL の写し（IlDump）は基点 d81eedefb と木 43ef06fc8 でバイト一致（before.txt と after_simcore_only.txt の cmp 0・19301578 バイト）。gate.txt の赤は Display を足す形の門の赤で、この線は Display に触れないので無関係（gate は measurements/m1804_20261212_il_gate.txt）。
+差の確かめ：git diff d81eedefb 43ef06fc8 -- PriceOfBread.SimCore は Model.cs 1 ファイル 1 行の差（/// の注の行だけ・行数不変）。注の行を除いた SimCore の差は 0 行。→ 合流の ⓪ と腕 Z を省く条件（上書き 18 (f)）。
+走査の番人の束（pob_filter scan）：木 43ef06fc8 で 282 本 合格・失敗 0。--tests-delta 0・.cost の件数 0。
+台本：kappa.py は py_compile を通る。直す前後で goods.json から再計算した参照価格 rp（128 件）・ADV（128 の鍵を除いて同じ・旧は 128 を持つが goods に 128 が無いので無影響）・BUNDLE_REF（3.7104）・vashare が完全に一致（keep_1802/base_ins は種の計器表だけで kappa.py の入力の形〔arm 別フォルダ〕と違うので、種の出力でなく計算の中間を比べた）。
+名簿：注と台本だけで値を足しも消しもしない・Model.cs の名簿の値には触れない。
+読み手：kappa.py を読む物は docs と measurements の記録だけ。HydroEta を読む試験は ElecInfraRemovalHydroTests（HydroEtaOf の値）で注に無関係。
+作ったフォルダ：D:/PoB_work/wt_c239cn・c239cn_work・c239cn_art。覗き 0・前面の待ち 3 回・hook に止められた回数 0。
