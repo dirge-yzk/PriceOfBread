@@ -62,6 +62,9 @@ public class SoldierPayPassThroughTests
         Assert.Equal(q0!.Length, q1!.Length);
         for (int k = 0; k < q0.Length; k++) Assert.Equal(Bits(q0[k]), Bits(q1[k]));
         Assert.Equal(Bits(EconomyStep.FleetAffordableCost(w, c)), Bits(EconomyStep.FleetAffordableCost(w, c, pay)));
+        double room = Military.EnvelopeOf(w, c) - pay, spoil = Catalog.WearRatePerMonthOf(c.WarshipGoodId);   // 独立の期待値（式の写し＝器−給与の残り×海の割合÷劣化）
+        Assert.True(room > 0 && spoil > 1e-12, "前提が崩れた：払える残りが無い");
+        Assert.Equal(Bits(room * w.NavalSpendShare.Value / spoil), Bits(EconomyStep.FleetAffordableCost(w, c, pay)));
         // 盤面が給与に感度を持つ（別の値を渡せば変わる＝渡した値が使われている）
         Assert.NotEqual(Bits(EconomyStep.FleetAffordableCost(w, c)), Bits(EconomyStep.FleetAffordableCost(w, c, pay * 0.5)));
         if (Bits(pay) != Bits(payOther)) Assert.NotEqual(Bits(n0), Bits(EconomyStepNeed(w, c, payOther)));

@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 289c439c2..1793b81a2 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -370,7 +370,7 @@ public static class EconomyStep
+     internal static double FleetAffordableCost(World world, Coefficients coef, double? soldierPayFull = null)
+     {
+         double spoil = Catalog.WearRatePerMonthOf(coef.WarshipGoodId);
+-        double room = Military.EnvelopeOf(world, coef) - (soldierPayFull ?? Military.SoldierPayFull(world, coef));   // (1834) c248wp2 引数＝月の請求が同じ式・同じ順で組んだ兵の給与の和（null＝ここで組む）
++        double room = Military.EnvelopeOf(world, coef) - (0.5 * (soldierPayFull ?? Military.SoldierPayFull(world, coef)));   // (1834) c248wp2 引数＝月の請求が同じ式・同じ順で組んだ兵の給与の和（null＝ここで組む）
+         return room > 0 && spoil > 1e-12 ? room * world.NavalSpendShare.Value / spoil : 0;   // 否定形＝NaN は払えない側（艦を目標に入れない）
+     }
+ 
