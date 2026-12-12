@@ -1,0 +1,10 @@
+(1835) c248wg2 事前登録（恒等・試験だけ・SimCore 0 行）
+[1] 恒等の線。予言 0（SimCore 0 行＝腕 Z は要らない）。試験の数は +1（3947 -> 3948）。
+[2] 消す物 0・残す物＝W1〜W3 は変えない。足す物＝ClearingWedgeNonNegativeTests.W4。読み手の grep は不要（名前を足すだけ・POB_COEF・SaveGame の名前は増えない）。
+    他の線との重なり＝c248bs（Diplomacy.cs・Instruments.cs・別の新試験）・c248wp2（Simulation・EconomyStep・Military・Meritocracy）と持ち主のファイルが重ならない。名簿の値は持たない（SimCore に触れない）。
+[3] W4：買い手は lp の需要が P で埋まる（P＝(needBase+needMut)/2）。負の楔 -0.9 の着値 selP×min(1,1+TM+wedge)＝0.8wp×0.28 は lp(0.7wp) より下。
+    基線＝uMin 低い→ub＞0→成約。突然変異 M4：BilateralMarket.cs の a1Lb の Math.Min(wedge, 0.0) を 0.0 へ畳む→uMin＝lp→ub≦0（P̂ も P）→行が飛ばされ W4 赤（成約 0）。
+    M4'：a1LbMin の Math.Min(1.0, …) を外す→結果を名乗る（負の楔では a1Lb<1 なので等価の見込み）。W1〜W3 は基線で緑。
+    走査の番人（㉘）：試験の追加だけ・件数の番人は書き換えない（予言 0 件）。時間の上限：事前登録から 60 分で M4 が赤にならなければ試験を入れず読みの記録だけ（畳む形＝CornLawImportPenalty に 0 以上の検査は挙動の線）。
+[4] 腕 Z 不要（SimCore 0 行）。宣言：--tests-delta +1。
+[5] フルスイート（SKIPINS=1）と走査の束を最後の木で緑で回す。
