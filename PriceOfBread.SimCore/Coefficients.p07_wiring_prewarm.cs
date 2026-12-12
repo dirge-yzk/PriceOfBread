@@ -5,8 +5,6 @@ namespace PriceOfBread.SimCore;
 public sealed partial class Coefficients
 {
     // ===== 補助・金本位・政体の押し付け・輸送・疫病・軍需・海軍・清算 =====
-    public double SubsidySoftBudgetDecay = 0.4;        // 2026-07-24点火試験（レバー1＝恒久依存で最大4割の非効率）
-    public RatePerMonth SubsidyDependenceRatePerMonth = new(0.007);       // 依存ストックの月次増分（+0.02/四半期相当）
     public double AiDevelopmentalSubsidy = 0.0;   // 債務の重さは利子の請求が大きくなることで国家の支払い率 r に出る＝補助は補助率×r の1本（EconomyStep の④）
     public Share BondRateRepresentationDiscount = new(0.1);   // 議会統制力の連続量へ改修して再点火（旧・政体ラベル二値0.2は2026-07-25差し戻し＝DebtGdp年換算フリップで再挑戦解禁の記録どおり）
     public double GoldRejoinCoverMargin = 1.3;      // 再加盟のカバー率の余裕（シュミットトリガー＝境界チャタリング防止）

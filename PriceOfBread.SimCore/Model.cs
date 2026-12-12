@@ -544,7 +544,6 @@ public sealed class Producer
     public double ConstructionPayPerDay;
     public Share SubsidyRate;
     public bool Subsidized => SubsidyRate.Value > 1e-9;
-    public double SubsidyDependence;
     public double LastRevenue, LastCost;
     public bool BuysLabor;
     public bool IsRgo;

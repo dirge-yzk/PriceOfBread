@@ -133,7 +133,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "OpulenceSpendRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRolloverFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "BondRepayFracPerMonth", typeof(RatePerMonth)),
-        (typeof(Coefficients), "SubsidyDependenceRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "SoldierMigrationRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "MintFloorBuyRatePerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "MintReserveSellRatePerMonth", typeof(RatePerMonth)),

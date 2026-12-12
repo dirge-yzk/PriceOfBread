@@ -219,7 +219,7 @@ public class PhantomProductionTests
     }
 
     /// <summary>★(186) 目覚めた月（発見の門が開いた最初の月＝操業規模0・産出0 のまま門が1）は、眠りの間に止めた平滑の量を極限へ追いつかせる
-    /// ＝労働の重み＝今の付加価値×売れる量（入力が一定の指数平滑が着く値）・採算の平滑＝今の採算・効率化材の率と補助の依存＝0（産出0 の月が続いた極限）。</summary>
+    /// ＝労働の重み＝今の付加価値×売れる量（入力が一定の指数平滑が着く値）・採算の平滑＝今の採算・効率化材の率＝0（産出0 の月が続いた極限・補助の依存は (1820) で消した）。</summary>
     [Fact]
     public void 目覚めた月は止めていた平滑の量を極限へ追いつかせる()
     {
@@ -242,14 +242,13 @@ public class PhantomProductionTests
                     double rent = m.Price - EconomyStep.InputCostPerUnit(s, region, region, c);
                     if (!(rent > 0)) rent = 0;
                     double expectLw = rent * (m.LastDemand > c.TargetStockFloor ? m.LastDemand : c.TargetStockFloor);
-                    s.LaborWeight = 1e6; s.SmoothedMargin = 1000; s.EffFill = 0.4; s.SubsidyDependence = 0.5;
+                    s.LaborWeight = 1e6; s.SmoothedMargin = 1000; s.EffFill = 0.4;   // (1820) c244sd 補助の依存の欄は消した（0 へ戻る主張も一緒に消した）
                     EconomyStep.Run(region, c, 1.0, w.Bank, w);
                     string who = $"{w.SelfPower?.Name}／{region.Name}／{Catalog.Goods[s.GoodId].Name}";
                     Assert.True(Math.Abs(s.LaborWeight - expectLw) <= 1e-9 * Math.Max(1.0, Math.Abs(expectLw)), $"{who}：労働の重み {s.LaborWeight}（極限 {expectLw}・指数平滑なら 8.5e5 付近）");
                     Assert.True(s.SmoothedMargin < 100, $"{who}：採算の平滑 {s.SmoothedMargin}（今の採算へ追いついていない・指数平滑なら 975 付近）");
                     double noCatch = 0.4 * (1 - c.FillInertia.Value);   // 追いつかせない旧の形の最小
                     Assert.True(s.EffFill < noCatch, $"{who}：率 効率 {s.EffFill}（0 へ戻っていない）");
-                    Assert.True(s.SubsidyDependence < 0.1, $"{who}：補助の依存 {s.SubsidyDependence}（0 へ戻っていない）");
                     woke++;
                 }
             }
