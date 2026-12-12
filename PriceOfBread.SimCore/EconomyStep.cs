@@ -332,7 +332,7 @@ public static class EconomyStep
     /// <summary>
     /// 経済を持たない・換算分母が無い・海の必要量が無い・組み合わせが空＝null。〔履歴 EconomyStep.cs#32〕
     /// </summary>
-    internal static double[]? FleetTargetUnits(Region region, Coefficients coef, World? world)
+    internal static double[]? FleetTargetUnits(Region region, Coefficients coef, World? world, double? soldierPayFull = null)
     {
         if (world?.SelfPower is not { } sp) return null;
         double denom = FleetGaugeDenominator(region, coef);
@@ -355,7 +355,7 @@ public static class EconomyStep
         // 海軍の予算＝軍事費の器（Military.EnvelopeOf）から兵の給与の請求を引いた残り×海の金の割合   （Simulation の equipRoom×seaShare の写し・必要額で切る前＝循環しない）。〔履歴 EconomyStep.cs#33〕
         double cost = 0;
         for (int k = 0; k < n; k++) cost += t[k] * (region.GoodOf(coef.FleetGoodIds[k])?.RefPrice ?? 0);
-        double afford = FleetAffordableCost(world, coef);
+        double afford = FleetAffordableCost(world, coef, soldierPayFull);
         if (cost > afford)
         {
             double scale = afford / cost;
@@ -367,10 +367,10 @@ public static class EconomyStep
     /// <summary>
     /// 0以下・NaN は払えない（0）。〔履歴 EconomyStep.cs#34〕
     /// </summary>
-    internal static double FleetAffordableCost(World world, Coefficients coef)
+    internal static double FleetAffordableCost(World world, Coefficients coef, double? soldierPayFull = null)
     {
         double spoil = Catalog.WearRatePerMonthOf(coef.WarshipGoodId);
-        double room = Military.EnvelopeOf(world, coef) - Military.SoldierPayFull(world, coef);
+        double room = Military.EnvelopeOf(world, coef) - (soldierPayFull ?? Military.SoldierPayFull(world, coef));   // (1834) c248wp2 引数＝月の請求が同じ式・同じ順で組んだ兵の給与の和（null＝ここで組む）
         return room > 0 && spoil > 1e-12 ? room * world.NavalSpendShare.Value / spoil : 0;   // 否定形＝NaN は払えない側（艦を目標に入れない）
     }
 
@@ -387,12 +387,12 @@ public static class EconomyStep
     /// <summary>
     /// 財ごと＝新しい段の艦を発見すればその艦の目標が立って建艦が始まる（古い段の艦が多くても＝段の効きが更新を呼ぶ・   古い段の艦は目標を超える分を買わず劣化で減る）。〔履歴 EconomyStep.cs#35〕
     /// </summary>
-    internal static double[]? FleetOrder(Region region, Coefficients coef, World? world, out double cost)
+    internal static double[]? FleetOrder(Region region, Coefficients coef, World? world, out double cost, double? soldierPayFull = null)
     {
         cost = 0;
         if (world is null) return null;
         if (!region.NationHasPort) return null;
-        if (FleetTargetUnits(region, coef, world) is not { } t) return null;
+        if (FleetTargetUnits(region, coef, world, soldierPayFull) is not { } t) return null;
         var have = FleetHeldUnits(world, coef);
         double[]? q = null;
         for (int k = 0; k < t.Length; k++)
@@ -427,13 +427,13 @@ public static class EconomyStep
     /// <summary>
     /// 戻り値＝国の発注（FleetOrder＝目標の艦隊−国の在庫・首都の州で引く＝旧と同じ式）。〔履歴 EconomyStep.cs#38〕
     /// </summary>
-    internal static double[]? NavalPortSplit(World world, Coefficients coef, double[] share, double[] budgetShare, out double needCost)
+    internal static double[]? NavalPortSplit(World world, Coefficients coef, double[] share, double[] budgetShare, out double needCost, double? soldierPayFull = null)
     {
         System.Array.Clear(share); System.Array.Clear(budgetShare);
         needCost = 0;
         int cap = world.Regions.FindIndex(r => r.Id == 0);
         if (cap < 0) return null;
-        if (FleetOrder(world.Regions[cap], coef, world, out double capCost) is not { } q) return null;
+        if (FleetOrder(world.Regions[cap], coef, world, out double capCost, soldierPayFull) is not { } q) return null;
         double tot = 0;
         foreach (var r in world.Regions) if (NavalHomePort(r)) tot += r.LastPortThroughput;
         if (!(tot > 1e-9)) { share[cap] = 1.0; budgetShare[cap] = 1.0; needCost = capCost; return q; }   // 否定形＝NaN も旧の経路（首都1本・首都の値段）

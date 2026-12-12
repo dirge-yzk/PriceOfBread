@@ -49,7 +49,7 @@ public static class Military
     public static double EstablishmentOf(World w, Coefficients c, out double natManpower) => EstablishmentOf(w, c, out natManpower, null, out _);
 
     /// <summary>(1575) S10-050 <paramref name="manByRegion"/>＝州ごとの兵役の母数（w.Regions の並び・ここで 1 回数えて書く・null＝書かない）。</summary>
-    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit)
+    internal static double EstablishmentOf(World w, Coefficients c, out double natManpower, double[]? manByRegion, out double econLimit, double[]? poolMemo = null, bool[]? poolHave = null)
     {
         natManpower = 0;
         double poolEarn = 0, poolSize = 0;
@@ -62,6 +62,7 @@ public static class Military
             if (!(m > 0)) continue;
             natManpower += m;
             RecruitPool(r, c, out double bill, out double adults, out double heads);   // (1826) c246rw 請求と同じ読み口（人力の労働の売れた量×州の値段）
+            if (poolMemo is not null && poolHave is not null) { poolMemo[3 * ri] = bill; poolMemo[3 * ri + 1] = adults; poolMemo[3 * ri + 2] = heads; poolHave[ri] = true; }   // (1834) c248wp2 Meritocracy.Step の頭で SeatPayRate と共有（呼び手の局所の配列）
             poolEarn += bill; poolSize += keep ? heads : adults;
         }
         double manLimit = c.MaxSoldierFraction.Value * natManpower;
@@ -124,6 +125,9 @@ public static class Military
         regular = adults > 1e-9 ? bill / adults : 0;
         keep = heads > 1e-9 ? bill / heads : 0;
     }
+
+    /// <summary>(1834) c248wp2 <see cref="RecruitWage"/> と同じ式を、組み済みの (bill, adults, heads) から（足す順・割る順は同じ）。</summary>
+    internal static double RecruitWageOf(double bill, double adults, double heads, bool keep) => keep ? (heads > 1e-9 ? bill / heads : 0) : (adults > 1e-9 ? bill / adults : 0);
 
     internal static double SoldierPayFull(World w, Coefficients c)
     {
