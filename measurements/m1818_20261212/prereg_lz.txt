@@ -1,0 +1,29 @@
+(1818) c243lz 事前登録（恒等・SimCore・腕 Z 段 1）  2787901a3 から
+
+[1] 恒等の線。予言：エンジンのビットは変わらない（素の 5 種・計器つき 10 種が m1809 と名乗り行を除いて全行一致）・.cost の件数も同じ
+    （Cnt* は .cost に乗らない。.cost の清算：着値の充填は CostLedger の nFill）・試験の数 ±0・計算量 0 秒（TimeOn の時だけ僅かに減る）。
+
+[2] 消す物と残す物
+  消す：BilateralMarket.cs の static long 7 本（:8 CntGoods, CntBuyers, CntRollIters, CntScanSteps, CntSkips, CntFills, CntDeals）と増やす所
+        :858（swSec の行・TimeListsTicks と Restart は残す）・:946・:999・:1008・:1035・:1062・:1160。
+  読み手の grep（SimCore・Runner・App・Display・Tests・scripts・measurements・xaml・json）：7 本とも BilateralMarket.cs の中だけ＝読み手 0。
+        docs/history は履歴の印で触れない。POB_COEF と SaveGame の名前：static 欄でセーブに載らず係数でもない。
+  残す：CntIdleSkips・CntScopeRows・CntScopeFallbacks・CntScopeWalk・CntCutLp（別の数え）。
+  条件の簡素化：後回しに入る条件 `lbF > bestDelA && lbF >= secondDelA` を `lbF >= secondDelA` の 1 つへ。注 1 行を直す。
+  選び直しの pending の条件 `plb < secondDelA || plb <= bestDelA` は変えない。
+  他の線との重なり：cw は Meritocracy.cs・FactoryEquipment.cs・InstrumentsMerch.cs。BilateralMarket.cs は触らない＝重ならない。
+
+[3] 等価の紙
+  最良の着値 bestDelA <= 二番目 secondDelA（最良と二番目の定義）。新旧が分かれるのは lbF <= bestDelA かつ lbF >= secondDelA の時だけ
+  ＝ lbF == bestDelA == secondDelA の同点だけ。
+  同点の時、売り手は番号の昇り順に走査され、今の最良（と二番目）の持ち主は既に走査された＝番号が小さい。
+  後から走査される s2 は番号が大きく、同点の割り方（sk < bestA）で勝てない。着値は下界以上なので、充填しても最良・二番目は動かない。
+  後回しにした s2 は選び直しの前に pending の充填（plb <= bestDelA）で、走査の前に充填される。そこでも同点は番号の小さい側が持つ＝最良・二番目は変わらない。
+  示せない場合：簡素化を外して数えの削除だけにする（名乗る）。
+  浮動小数の順序が変わる箇所：無い（比較の項を 1 つ消すだけ・演算は変えない）＝紙の台本の食い違い 0。
+  足す試験：無い（教訓 ①・L1〜L3 の ClearingLazyFillTests は変えない）。突然変異 μ1 は等価（c241sp/mut.py）。
+
+[4] 判定：合流の腕 Z（段 1・cw を入れる前の木）が〈判定: 恒等〉なら採る。宣言は無しの見込み。
+    ソースを走査する番人（㉘）：BilateralMarket.cs の行数が変わらない見込み（消す所は同じ行の中の式か単独の行）。
+    単独の行の削除（:946・:999・:1008・:1035・:1062・:1160）で行がずれる＝[CallerLineNumber] の鍵の揺れは腕 Z の既知の揺れとして名乗る。
+    WriterRatchetTests の宣言・route_anchors.tsv は点検後に結果を追記。
