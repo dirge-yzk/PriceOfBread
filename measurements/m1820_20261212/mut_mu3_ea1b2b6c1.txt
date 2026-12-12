@@ -1,0 +1,4 @@
+# mu3 木 ea1b2b6c1 に scripts/instruments/c244sd/mutate.py <木> mu3・dotnet test --filter FullyQualifiedName~SubsidyDependenceRemovedTests
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G2_国営の赤字の肩代わりで支えられた工場の能力は落ちない [189 ms]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+   G2：月 2 の能力の倍 支えあり 0.9・支えなし 1

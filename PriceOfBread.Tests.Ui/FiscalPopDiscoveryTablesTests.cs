@@ -77,12 +77,14 @@ public class FiscalPopDiscoveryTablesTests
     [Fact]
     public void 支出と収入の実績の差は国庫の増減と一致し_行にならない残りは_その他_に畳まれる()
     {
-        var (sim, w) = Board(6);
+        // (1820) c244sd ㊴ 盤面の取り直し：6→7 四半期。前提〈残りが実績の 5% 以内〉は軌道に依る（旧の木でも 4 四半期で 6.3%）。7 四半期は旧 0.82%・新 0.34%（measurements/m1820_20261212/seed_probe.txt）。
+        var (sim, w) = Board(7);
         var before = (double[])w.TreasuryLedger.Clone();
         double t0 = w.Treasury.Value;
         sim.StepQuarter();
         var diff = w.TreasuryLedger.Select((x, i) => (x - before[i]) / 3.0).ToArray();   // 四半期の差分の月平均（App の月の差分と同じ単位）
         var b = FiscalTables.Budget(w, new FiscalFlows(0, 0, 0, 0, diff));
+        Assert.True(diff.Count(x => x != 0) >= 3, $"対照：国庫の台帳の差分が 0 でない区分が 3 未満（{diff.Count(x => x != 0)}）＝畳みの道を通らない");   // (1820) ㊴ の対照
         double tDelta = (w.Treasury.Value - t0) / 3.0;
         Assert.True(Math.Abs(tDelta - b.BalanceActual) < 0.5, $"収支が国庫の増減と合わない: {tDelta} / {b.BalanceActual}");   // 入った額−払った額＝国庫の増減（ヘッダーの月の増減と同じ量）
         Assert.Equal(tDelta, FiscalTables.LedgerBalance(new FiscalFlows(0, 0, 0, 0, diff)), 4);

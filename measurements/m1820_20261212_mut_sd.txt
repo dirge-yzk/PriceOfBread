@@ -1,0 +1,11 @@
+(1820) c244sd 突然変異の表（㉚）・木 ea1b2b6c1（実装と docs の後）・使い捨ての木 D:/PoB_work/c244sd_work/mu1〜mu3（コミットしない）
+台本 scripts/instruments/c244sd/mutate.py <木> <μ>・試験 dotnet test PriceOfBread.Tests -c Release --filter "FullyQualifiedName~SubsidyDependenceRemovedTests"
+生の出力 measurements/m1820_20261212/mut_mu{1,2,3}_ea1b2b6c1.txt
+
+| 突然変異 | G1 | G2 | G3 | G4 | 予言と一致 |
+| 旗 0（今の木 b59aa718e に試験だけ） | 赤 | 赤 | 緑 | 赤 | 一致（G3 は払いを変えない番人＝旧でも緑） |
+| 実装の木 ea1b2b6c1 | 緑 | 緑 | 緑 | 緑 | — |
+| μ1 旧の倍率を局所の数えで戻す 1−0.4×min(1,支えられた月×0.007) | 赤 | 赤 | 緑 | 緑 | 一致 |
+| μ2 補助の率×0.5 | 緑 | 緑 | 赤 | 緑 | 一致 |
+| μ3 国営の肩代わりの次の月だけ能力×0.9 | 緑 | 赤 | 緑 | 緑 | 一致 |
+緑のままの突然変異は無い（どの突然変異も少なくとも 1 つの門で赤）。

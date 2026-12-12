@@ -1,0 +1,7 @@
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G1_補助で支えられた工場の能力は補助の無い同じ工場と同じ [2 s]
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G4_依存の記録と係数の名は無い [2 ms]
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G2_国営の赤字の肩代わりで支えられた工場の能力は落ちない [109 ms]
+失敗!   -失敗:     3、合格:     1、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+   G1：月 2 の能力の倍 支えあり 0.9972・支えなし 1
+   Assert.Null() Failure: Value is not null
+   G2：月 2 の能力の倍 支えあり 0.9971999999999999・支えなし 1

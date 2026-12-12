@@ -2461,7 +2461,10 @@ public class InstrumentsTests
             foreach (var r in rr)
             {
                 double pool = Col(rh, r, "theftPoolPerMonth"), rec = Col(rh, r, "theftRecipientsEarnedPerMonth"), earned = Col(rh, r, "earnedPerMonth");
-                Assert.True(pool >= 0 && earned >= 0, "負の量");
+                Assert.True(pool >= 0, "負の量");
+                // (1820) c244sd：州の POP の所得の和 earned も符号を縛らない（有限だけ）＝下の rec と同じ理由（持ち主の層は赤字の作り手の損を負う）。
+                //   補助と国営の肩代わりの依存の倍を消した木で、植民地の州（カナダ・四半期 5）の和が負になった（事前登録 m1820 追記 2）。
+                Assert.True(double.IsFinite(earned), $"州の所得が有限でない {earned}");
                 // (1714) c211f2：受け手の所得の和は符号を縛らない（有限だけ）。POP の所得は赤字の持ち主で負になりうる（EconomyStep.PayOwnerRent の〈赤字も〉・Crime.cs は Math.Max(0, 所得) で読む）＝
                 //   旗 StapleTwoTier＝1 で植民地の農民の家内工業が赤字になり、不満の POP（受け手）の所得の和が負になった（事前登録 m1714 の追記 3・★(1247) の改めの②）。
                 Assert.True(double.IsFinite(rec), $"受け手の所得が有限でない {rec}");

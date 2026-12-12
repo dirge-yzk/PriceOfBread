@@ -37,12 +37,12 @@ public class PowerByRecipeTests
     [Fact]
     public void T1_蒸気機関を発見した州の工場の能力の倍は石炭と電力の値段で変わらない()
     {
-        // 能力＝頭数×生産性×倍（席の道を閉じ・規模の経済と補助の依存の項を 0 にした盤面）＝試験が能力÷(頭数×生産性) で倍を読み、2 つの盤面で比べる。
+        // 能力＝頭数×生産性×倍（席の道を閉じ・規模の経済の項を 0 にした盤面・補助の依存の項は (1820) c244sd で消した）＝試験が能力÷(頭数×生産性) で倍を読み、2 つの盤面で比べる。
         // 旧の規則は前の月の蒸気率と電化率（石炭と電力の値段で決まる）で倍が 1＋0.3×率 に動いた＝3 か月で盤面の差が出る。
         double[] Boosts(double coal, double elec)
         {
             var sim = Board(50);
-            var c = sim.World.Coef; c.FactorySlots = 0; c.ScaleEconomyGain = 0; c.SubsidySoftBudgetDecay = 0;
+            var c = sim.World.Coef; c.FactorySlots = 0; c.ScaleEconomyGain = 0;
             Months(sim, 3, coal, elec);
             return sim.World.Region.Producers.Select(s => LaborFactory(s) ? s.Capacity / (s.HeadsLastMonth * s.Productivity) : double.NaN).ToArray();
         }

@@ -720,7 +720,7 @@ public static class EconomyStep
             sleep[pi] = z;
             if (z == 1) { s.LastRevenue = 0; s.LastCost = 0; s.HeadsLastMonth = 0; continue; }   // ★(519→524) 頭数の控えも 0（能力の式を通らない月）〔履歴 EconomyStep.cs#82〕
             nRun++;
-            if (z == 2) { s.EffFill = 0; s.SubsidyDependence = 0; }   // 目覚めた＝産出0 の月の平滑の極限（効率化材は買わない＝0・補助の依存は赤字でない月に減る＝0）
+            if (z == 2) { s.EffFill = 0; }   // 目覚めた＝産出0 の月の平滑の極限（効率化材は買わない＝0）
         }
         if (costL is not null) { costL[CostLedger.ProducerMonths] += nRun; costL[CostLedger.MonthlyPops] += region.Pops.Count; costL[CostLedger.AgeBandExtraPops] += (long)region.Pops.Count * (Pop.Layout.Bands - 8); }   // AgeBandExtraPops〔履歴 EconomyStep.cs#83〕
         var goodGate = scratch.GoodGate;
@@ -944,9 +944,7 @@ public static class EconomyStep
             // 土地作物RGO（採取/農業のうち鉱物・労働・役務を除く＝穀物/畜産/木/綿花等）に土地の収穫逓減を適用。鉱物は鉱床(mineralMul)が別に律速。
             bool landUsing = fieldLike && !Catalog.IsMineral(s.GoodId) && !isLabor && !baumol;
             if (landUsing) boost *= regionLandFactor;
-            // 恒久補助＝実質コスト逓増＝ 「時限補助→黒字化 or 払い下げ」だけが割に合う（明治の官営払い下げの創発）。〔履歴 EconomyStep.cs#130〕
-            if (coef.SubsidySoftBudgetDecay > 0)
-                boost *= 1.0 - coef.SubsidySoftBudgetDecay * s.SubsidyDependence;
+            // (1820) c244sd 補助への依存で能力を削る倍率は消した（台帳 A075・名簿 57・234・235）＝支えられた工場も能力は同じ。〔履歴 EconomyStep.cs#130〕
             // 0で不読＝旧恒等。〔履歴 EconomyStep.cs#131〕
             if (coef.CivilWarEconomyDisruption > 0 && region.CivilWarActive)
                 boost *= 1.0 - coef.CivilWarEconomyDisruption;
@@ -2148,9 +2146,7 @@ public static class EconomyStep
                 if (subEff > Eps) { region.StateSpent[(int)TreasuryCat.Subsidy] += -privLoss * subRate; rent = privLoss * (1.0 - subRate) + unpaidState; }   // 補助金：民間赤字の率×r ぶんを国庫が肩代わり（国庫→所有者で保存）
                 else rent = privLoss + unpaidState;
             }
-            // 読み手は供給①の SubsidySoftBudgetDecay（0.4 で live＝実効生産性を蝕む）。〔履歴 EconomyStep.cs#335〕
-            bool propped = valueAdded < 0 && (stateCover > Eps || subRate > Eps);
-            s.SubsidyDependence = PoliticalQuantities.Clamp01(s.SubsidyDependence + (propped ? coef.SubsidyDependenceRatePerMonth : -coef.SubsidyDependenceRatePerMonth).Value);
+            // (1820) c244sd 支えられた月に積む依存の記録は消した（台帳 A075）＝補助の払いと国営の肩代わりは上の行のまま。〔履歴 EconomyStep.cs#335〕
             if (insOn && s.IsRgo && world is not null) Instruments.LandshareRgo(world, region, s, rent, lsSf0);   // LandshareRgo〔履歴 EconomyStep.cs#336〕
             PayOwnerRent(world, region, s, rent, coef);   // PayOwnerRent〔履歴 EconomyStep.cs#337〕
             region.Pops[s.LaborPopIndex].EarnedPerMonth += new MoneyPerMonth(wages);

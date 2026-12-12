@@ -1,0 +1,4 @@
+# mu2 木 ea1b2b6c1 に scripts/instruments/c244sd/mutate.py <木> mu2・dotnet test --filter FullyQualifiedName~SubsidyDependenceRemovedTests
+  失敗 PriceOfBread.Tests.SubsidyDependenceRemovedTests.G3_補助の払いは民間の赤字に補助の率を掛けた額のまま [98 ms]
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+   Assert.Equal() Failure: Values differ

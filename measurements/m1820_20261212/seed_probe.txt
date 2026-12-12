@@ -1,0 +1,33 @@
+# (1820) c244sd 使い捨ての探し（コミットしない口で 1 回ビルドした木）。旧＝b59aa718e・新＝085163d72。
+## 財政の表の試験：盤面の四半期の数 Q ごとの〈その他に畳まれた残り÷実績の大きい側〉（門は 0.05 以下）
+fqold Q4 PROBE rest=31.42 big=500.99 ratio=0.0627
+fqold Q5 PROBE rest=8.30 big=1049.88 ratio=0.0079
+fqold Q6 PROBE rest=33.65 big=990.37 ratio=0.0340
+fqold Q7 PROBE rest=8.78 big=1076.54 ratio=0.0082
+fqold Q8 PROBE rest=5.83 big=601.45 ratio=0.0097
+fqold Q9 PROBE rest=6.65 big=562.22 ratio=0.0118
+fqold Q10 PROBE rest=15.94 big=981.32 ratio=0.0162
+fqnew Q4 PROBE rest=30.83 big=462.63 ratio=0.0666
+fqnew Q5 PROBE rest=2.11 big=515.76 ratio=0.0041
+fqnew Q6 PROBE rest=36.94 big=720.83 ratio=0.0512
+fqnew Q7 PROBE rest=3.58 big=1055.06 ratio=0.0034
+fqnew Q8 PROBE rest=12.14 big=593.76 ratio=0.0204
+fqnew Q9 PROBE rest=16.81 big=537.37 ratio=0.0313
+fqnew Q10 PROBE rest=36.02 big=844.17 ratio=0.0427
+## 旧の木の Q6 の内訳（新の木は追記 3 に）
+DIAG diff=[Tax=499.28,Tariff=467.62,Army=-51.57,Navy=-3.24,Admin=-55.54,Modernization=-8.12,OtherOut=-10.18] lines=[incomeTax=0.00,progressiveTax=0.00,pollTax=0.00,landTax=522.75,monopoly=0.00,tariff=467.62,debtBorrow=0.00,military=54.81,army=51.57,navy=3.24,admin=55.54,education=-0.00,welfare=-0.00,modernization=8.12,interest=-0.00,pension=-0.00,debtRepay=0.00,restOut=33.65]
+## 講和の値踏みのクラス（InstrumentHookClosureTests の全体）の種ごとの結果（旧＝b59aa718e・新＝085163d72）
+旧 HC 1791 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+旧 HC 1792 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+旧 HC 1793 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+旧 HC 1794 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+旧 HC 1795 rc=1 失敗!   -失敗:     1、合格:    93、スキップ:     1、合計:    95�   失敗 SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [1 s] 
+旧 HC 1796 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+旧 HC 1797 rc=1 失敗!   -失敗:     1、合格:    93、スキップ:     1、合計:    95�   失敗 SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [1 s] 
+新 HC 1791 rc=1 失敗!   -失敗:     2、合格:    92、スキップ:     1、合計:    95�   失敗 SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s") [2 s]   失敗 UnselectedTablesAccumulateNothing [2 s] 
+新 HC 1792 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+新 HC 1793 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+新 HC 1794 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+新 HC 1795 rc=1 失敗!   -失敗:     1、合格:    93、スキップ:     1、合計:    95�   失敗 SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [2 s] 
+新 HC 1796 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95� 
+新 HC 1797 rc=1 失敗!   -失敗:     3、合格:    91、スキップ:     1、合計:    95�   失敗 SelectedGroupIsByteIdenticalToFullRun(group: "PeaceVa", csv: "peaceva_s") [1 s]   失敗 SelectedGroupIsByteIdenticalToFullRun(group: "Epi", csv: "epi_s") [1 s]   失敗 UnselectedTablesAccumulateNothing [1 s] 
