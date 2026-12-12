@@ -288,8 +288,9 @@ public class StartWarmupTests3
         // 需要が生きている＝値段の比（市場の値段÷参照の値段）の中央が床の近くへ落ちないことで確かめる。
         // (1821) c244wc 門の直し（事前登録 measurements/m1821_20261212/prereg_wc.txt §6・結果 result_wc.txt）：旧の門〈比が 0.3 超の国が半分超〉は
         //   セメントの比の中央が 0.19〜0.34 で 0.3 をまたぎ、種や線で当否が入れ替わった。助走の間だけ建てる需要を止めた木では、セメントの比の中央は 0.018〜0.020（床）、
-        //   動く木では 0.19 以上（5 種）＝その間の 0.06 を門にする（両側とも約 3 倍の余白）。鋼・機械・製材は需要を止めると逆に値段が上がり（中央が増える）、
-        //   止めた木と動く木を分けられない＝門から外した（事前登録 §6 の選び方の規則どおり）。
+        //   動く木では 0.19 以上（5 種）＝その間の 0.06 を門にする（両側とも約 3 倍の余白）。鋼・機械・製材は需要を止めると逆に値段が上がる（中央が増える）。
+        // (1824) c245wm：その 3 財は上の側の門にする（事前登録 m1824_20261212_prereg_wm.txt）。T＝sqrt(基線の最大×止めた木の最小)：機械 5.2（基線 1.94・止めた木 13.9 以上）・製材 7.0（基線 1.60・止めた木 30.8 以上）。
+        //   鋼は基線の最大 1.14・止めた木の最小 2.81 で余白 1.6 倍（2 倍未満）＝外す。上がる訳は未確認（供給の側か在庫の側かは分けていない）。建てる需要の量は LastDemand が全用途の合計で分けて読めない。
         var matCoef = new Coefficients();
         int gid = matCoef.CementGoodId;
         foreach (ulong seed in (ulong[])[1UL, 7UL, 1789UL])
@@ -309,6 +310,22 @@ public class StartWarmupTests3
             double median = ratios[ratios.Count / 2];
             Assert.True(median > 0.06,
                 $"{Catalog.Goods[gid].Name}の建設需要が助走で消えている（種 {seed}・値段の比の中央 {median:F3}／参照価格の 0.06 以下）");
+            foreach (var (upGid, upT) in new (int, double)[] { (matCoef.MachineGoodId, 5.2), (matCoef.LumberGoodId, 7.0) })
+            {
+                var ups = new System.Collections.Generic.List<double>();
+                foreach (var n in sim.Nations)
+                {
+                    var r = n.World.Region;
+                    if (upGid >= r.Markets.Length) continue;
+                    double rp = 0; foreach (var g in r.Goods) if (g.Id == upGid) { rp = g.RefPrice; break; }
+                    if (rp > 1e-9) ups.Add(r.Markets[upGid].Price / rp);
+                }
+                ups.Sort();
+                Assert.True(ups.Count > sim.Nations.Count / 2, $"{Catalog.Goods[upGid].Name}の参照価格のある国が少ない（{ups.Count}/{sim.Nations.Count}）＝調べた国の数の対照");
+                double up = ups[ups.Count / 2];
+                Assert.True(up < upT,
+                    $"{Catalog.Goods[upGid].Name}の建設需要が助走で止まっている（種 {seed}・値段の比の中央 {up:F3}／上の線 {upT}）");
+            }
         }
     }
 
