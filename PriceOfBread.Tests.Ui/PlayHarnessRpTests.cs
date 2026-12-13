@@ -64,6 +64,20 @@ public class PlayHarnessRpTests
     }
 
     [Fact]
+    public void T2b_年代記の切り下げは台帳の差で立ち_記憶が薄れても小さな切り下げを落とさない()
+    {
+        Assert.True(PlayFacts.DevalueStep(1000.0, 1000.5));      // 小さな切り下げ（記憶の比べの +1 では落ちる大きさ）
+        Assert.True(PlayFacts.DevalueStep(0.0, 1234.0));
+        Assert.False(PlayFacts.DevalueStep(1000.0, 1000.0));     // 差 0＝その四半期は切り下げが無い
+        Assert.False(PlayFacts.DevalueStep(1000.0, 900.0));      // 台帳が減る（記録の取り直し）では立てない
+        // 配線：年代記（Program.cs）が記憶の差ではなく台帳の差の関数を読む
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
+        Assert.Contains("PlayFacts.DevalueStep(pDeval[i], devLed)", src);
+        Assert.Contains("TreasuryLedger[(int)TreasuryCat.Devalue]", src);
+        Assert.DoesNotContain("CumulativeDevaluation", src);
+    }
+
+    [Fact]
     public void T3_兌換に戻れない理由は記憶が線を超えているかで切り替わる()
     {
         var (sim, w) = Board(true);

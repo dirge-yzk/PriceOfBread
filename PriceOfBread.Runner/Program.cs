@@ -353,7 +353,7 @@ if (args.Length > 0 && args[0] == "chronicle")
     var depCount = new int[N]; var depMaxDepth = new double[N]; var polChanges = new int[N];
     int greatDepTotal = 0, depTotal = 0;
     var pFamine = new bool[N]; var pHeat = new bool[N]; var pAust = new bool[N];
-    var pDeval = m.Nations.Select(n => n.World.CumulativeDevaluation).ToArray();
+    var pDeval = m.Nations.Select(n => n.World.TreasuryLedger[(int)TreasuryCat.Devalue]).ToArray();   // 国庫の台帳の切り下げ（累積）＝前の四半期の値（記憶 CumulativeDevaluation は薄れて小さな切り下げを落とす）
     var lastDevalC = new int[N]; for (int i = 0; i < N; i++) lastDevalC[i] = -10;   // 通貨切り下げの間引き（スパイラルを年1回に）
     int prevLog = m.Diplomacy.Log.Count;
 
@@ -462,7 +462,8 @@ if (args.Length > 0 && args[0] == "chronicle")
             bool aust = w.AusterityIntensity > 0.01;
             if (aust && !pAust[i]) Ev(c, i, "財政", "緊縮財政に突入"); else if (!aust && pAust[i]) Ev(c, i, "財政", "緊縮財政を脱出");
             pAust[i] = aust;
-            if (w.CumulativeDevaluation > pDeval[i] + 1) { if (c - lastDevalC[i] >= 4) { Ev(c, i, "財政", "通貨切り下げ（債務不履行）"); lastDevalC[i] = c; } } pDeval[i] = w.CumulativeDevaluation;
+            double devLed = w.TreasuryLedger[(int)TreasuryCat.Devalue];
+            if (PlayFacts.DevalueStep(pDeval[i], devLed)) { if (c - lastDevalC[i] >= 4) { Ev(c, i, "財政", "通貨切り下げ（債務不履行）"); lastDevalC[i] = c; } } pDeval[i] = devLed;   // 間引き（4 四半期に 1 行）は表示の都合＝件数の判定ではない
         }
         if (c % 40 == 0) Snap(c);
     }
