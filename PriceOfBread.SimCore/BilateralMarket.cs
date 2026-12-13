@@ -36,7 +36,9 @@ public sealed partial class InternationalMarket
     private static double IsolationExportFactor(double tariff, Coefficients c)
         => System.Math.Max(0, 1.0 - c.IsolationExportWeight * System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
     private const int RolloverGuardMax = 400;
-    private const int IdleHashLegacySlot = 125;   // (1843) c250he 財 高等教育（旧 125）を消して後ろの財の番号を 1 つ詰めた＝順番の札の鍵だけ旧の番号（g+1）で引く
+    // (1845) c251ik 休眠の探しの順番の札の鍵＝名の FNV-1a 32（州の鍵と財の鍵が同じ式）。財の鍵は財の名から作る＝財の番号を詰めても各財の番の四半期は変わらない
+    internal static uint IdleNameKey(string name) { uint h = 2166136261u; foreach (char ch in name) h = (h ^ ch) * 16777619u; return h; }
+    internal static void FillIdleGoodKeys(Good?[] goodById, int gc, uint[] keys) { for (int g = 0; g < gc; g++) keys[g] = goodById[g] is { } gd ? IdleNameKey(gd.Name) : 0u; }
     public double[][]? PairFlowQ;
     public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額（読み手＝画面の地図の海路の線・ui-rebuild 3662222e9。(1652) で消したが画面の枝に読み手があったので戻した）
     public double[]? DiscoveryGoodFlowQ;
@@ -242,7 +244,7 @@ public sealed partial class InternationalMarket
         public double[] RailFrac = [], RailRecv = [], RailTgtN = [], RailEvenN = [], RailPotN = [];
         public Region[] DealtTmp = [];
         public int[] Member = [];
-        public uint[] IdleKey = [];
+        public uint[] IdleKey = [], IdleGoodKey = [];
         public List<Seller> Sellers = [];
         public List<(int Node, double Price)> Buyers = [];
 
@@ -750,17 +752,14 @@ public sealed partial class InternationalMarket
         var mktOf = ClearScratch.Fit(ref sc.MktOf, tc); var lpOf = ClearScratch.Fit(ref sc.LpOf, tc);
 
         int idleN = c.ClearingIdleSearchQuarters >= 2 && !nations[0].World.WarmupFrozen ? (int)Math.Min(c.ClearingIdleSearchQuarters, 1e6) : 0;
-        uint idleQ = 0; uint[] idleKey = sc.IdleKey;
+        uint idleQ = 0; uint[] idleKey = sc.IdleKey, idleGoodKey = sc.IdleGoodKey;
         if (idleN > 0)
         {
             idleQ = (uint)(nations[0].World.Year * Calendar.QuartersPerYear + nations[0].World.Quarter - 1);
             idleKey = ClearScratch.Fit(ref sc.IdleKey, tc);
-            for (int t0 = 0; t0 < tc; t0++)
-            {
-                uint hk = 2166136261u;
-                foreach (char ch in tr[t0].r.Name) hk = (hk ^ ch) * 16777619u;
-                idleKey[t0] = hk;
-            }
+            for (int t0 = 0; t0 < tc; t0++) idleKey[t0] = IdleNameKey(tr[t0].r.Name);
+            idleGoodKey = ClearScratch.Fit(ref sc.IdleGoodKey, gc);
+            FillIdleGoodKeys(goodById, gc, idleGoodKey);
         }
 
         var gOrder = new int[gc];
@@ -851,7 +850,7 @@ public sealed partial class InternationalMarket
                 double potW = 1.0;
                 if (idleN > 0 && !thin && !(m.PrevImport > 0) && (!(m.LastShortage > 0) || !stapleG))
                 {
-                    uint hh = idleKey[t] ^ ((uint)(g >= IdleHashLegacySlot ? g + 1 : g) * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;   // 順番の札の鍵は旧の番号（消した財 高等教育の分を数える・IdleHashLegacySlot）＝番号を詰めても各財の順番は変わらない
+                    uint hh = idleKey[t] ^ (idleGoodKey[g] * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;   // (1845) 順番の札の財の項は財の名の鍵（FillIdleGoodKeys）＝財の番号に依らない
                     bool inTurn = (hh + idleQ) % (uint)idleN == 0;
                     bool wakeThr = !(tr[t].r.LastTradeThrottle >= 1.0);
                     if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }
