@@ -1119,7 +1119,7 @@ public sealed class MultiNationSim
             foreach (var sim in Nations)
             {
                 var w = sim.World; year = w.Year;
-                if (!Megaprojects.RequirementMet(w, cp.Id)) continue;   // 近代土木の技術ゲート＝運河の時代を出す（スエズ1869/パナマ1914）。〔履歴 MultiNationSim.cs#121〕
+                if (!CanalGate.RequirementMet(w, cp.Id)) continue;   // 近代土木の技術ゲート＝運河の時代を出す（スエズ1869/パナマ1914）。〔履歴 MultiNationSim.cs#121〕
                 // CanalInvestReturns>0 のとき host（扼者）と交戦中の国は拠出停止（敵の運河には投資しない＝資本の論理）。既定0.5＝停止が効く。0で無条件拠出。
                 if (_coef.CanalInvestReturns.Value > 0 && cp.Owner is { Nation: not null } cpo && w.SelfPower is { } wsp && Diplomacy.IsAtWar(wsp, cpo)) continue;
                 // investors〔履歴 MultiNationSim.cs#122〕
