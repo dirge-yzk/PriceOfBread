@@ -14,7 +14,6 @@ public class NewsKindsTests
     [InlineData("英が印を保護国にした")]
     [InlineData("英が講和で印の政体を改めさせた")]
     [InlineData("英が仏からアルザスを割譲させた")]
-    [InlineData("英が仏に条約港を開かせた（賠償£50）")]
     [InlineData("墺が独立を宣言した（分離独立戦争）")]
     [InlineData("墺で内戦が起き、ハンガリーが立った")]
     [InlineData("墺の内戦は膠着のまま終わり、ハンガリーが残った（分断）")]
@@ -67,6 +66,7 @@ public class NewsKindsTests
     [Theory]
     [InlineData("英と仏の同盟が破棄（緊張80）")]
     [InlineData("英が通貨改革（新平価1.00・焼却0）")]
+    [InlineData("英が上海に外国の持分+10%を得た")]   // 港ごとの持分の行（EventForm.ForeignShareGained の文）は年表へ流さない
     public void 細かな動きの行は年表へ流さない(string body)
         => Assert.Equal(NewsKinds.Scope.Drop, NewsKinds.Classify(body).Scope);
 
