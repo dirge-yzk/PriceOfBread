@@ -1,0 +1,51 @@
+# (1844) 合流（波250）の予言（merge の前にコミットする・書き手 Opus 5.5・12-13 17:1x）
+基点 origin/main 7ac528a6d（基線 m1841・ident.cfg の基準 d4f160f29・試験 4022＋FullLength 6）。
+入れる線（順）：恒等 c250he（頭 e92190e4c・事前登録 24ca128be・フルスイートの木 565fb2e68・試験 −13）→ 挙動 c250rs（頭 8ce5cb85c・事前登録 ffb09fe98・フルスイートの木 5cc7b5550・旗なし・3 回の規則の 1 回目・試験 +4）。
+道具の線 c250zi：origin にも手元にも枝が無い（12-13 16:55 の fetch で確かめた）＝入れない。ident_check.py は直っていない＝腕 Z の cearn_s・cpop_s の経路の列は (1841) と同じ揺れを拾いうる（下の 1 の読み）。
+外す線：無しの見込み（he・rs とも反証役の〈高〉は 0）。
+消す名（★(773)）：he＝HigherEduFill・HigherEduFunding・HigherEduNeedPerEducated・ModernizationToHigherEdu・ScholarshipTopStage・ScholarshipCover・UniversityProductivity・HigherEducationId・claimHigherEduPerMonth・高等教育・AddServiceProducers の researcherIdx。rs の枝の足した行で grep＝0 件。rs は名を消さない。
+持ち主のファイルの重なり：EconomyStep.cs（rs の再点火の区間／he の高等教育の区間＝行が別）・docs/機能の台帳.md。git merge-tree origin/c250he origin/c250rs は衝突 0。
+焼き込み：無し。
+he の持ち主の外：BilateralMarket.cs の札の鍵の互換 IdleHashLegacySlot（880af263a）＝計画は〈軌道が動いたら外して報告〉だったが、線は互換で恒等を保った。合流は〈AI の推奨・確認待ち〉として採る（880af263a だけを落とす形は取らない＝恒等でなくなる）。腕 Z が恒等と読めなければ he を外す。
+
+== 1. 腕 Z ==
+起こす。木 A＝基点＋予言＋he（rs を入れる前）。段 2（he が計器の列 fiscal_s:claimHigherEduPerMonth を消す＝計器に触る線）。
+宣言（he の事前登録の最終の宣言を写し、2 点を結果の前に合流が直した）：
+ --removed-cols fiscal_s:claimHigherEduPerMonth
+ --rewritten-tables mongood_s@scripts/instruments/c250he/rows_minus_he.py,nationgood_s@scripts/instruments/c250he/rows_minus_he.py,tradeskip_s@scripts/instruments/c250he/rows_minus_he.py,osolve_s@scripts/instruments/c250he/osolve_he.py
+ --cost-allow 消費：,最低賃金の籠の走査,中身の無い物：州×財（直し 1：he の〈中身の無い物：〉は 8 行に当たる＝実測で変わった 1 行の名の頭へ狭めた・反証役 v の低）
+ --known-extra spend_s:slotId（直し 2：spend_s の slotId は Instruments.cs の ExtraSlot＝Catalog.Goods.Length＋番号＝財の数が 128→127 で 1 つ詰まる＝he の 1 種の確かめが〈既知の揺れ〉と書いた列・slotName は比べ続ける）
+ --tests-delta -13
+予言：道具の判定は〈不一致〉の見込み（理由は次の 3 つの型だけ）。
+ ① 成績表 2 枚：改行（CR）と、〈下流の無い財〉の行の 125:高等教育 の項（各種の実測が 1 減る・126・127 の番号が 1 詰まる）だけ。
+ ② cearn_s・cpop_s の経路の列の〈.cs:行〉（道具の写しが拾えない時）。
+ ③ 注視の表は高等教育を含む行が 0＝一致の見込み。違うなら鍵の数え（MONSUM の鍵・鍵の宇宙）の行だけ。
+読みの規則（結果の前に固定）：scripts/instruments/m1844/armz_norm.py（m1841 の写し＋成績表の he の写し＋cpop_s）で、成績表の違う行が 0・cearn_s と cpop_s の行番号を伏せた後の違う行が 0・注視の表の違う行が鍵の数えの行だけ・.cost の違いが宣言の例外だけ・計器の表の他の違いが道具の宣言か既知の揺れだけ、なら〈判定: 恒等（測った種で一致）〉と読む。他の違いが 1 つでもあれば恒等でない＝he を外し、基点＋rs の木で M と S11 を起こし直す（腕 Z は回さない＝恒等の線が残らない）。
+.cost の推定：素・計器つきとも基線（229.3・230.4 秒）から下がる（he の 1 種の実測 225.1 秒）〈推〉。
+
+== 2. ⓪（合わせた木 B＝基点＋予言＋he＋rs）==
+回す。理由：合わせた木の SimCore は、どの線のフルスイートの木（565fb2e68・5cc7b5550）とも違う。
+予言：Category!=FullLength 4013 本（4022−13＋4）＝--list-tests と一致・赤 0・スキップは前からの 1 本だけ・FullLength 6/6・savetest OK・leakhunt 違反なし。
+危うい所：WriterRatchetTests の he の DeadMarketMonth の宣言 1524325 は木 A の軌道の値＝rs は死んだ市場を生き返らせる道（反証役 v2 の低 3）＝木 B では件数が下がる向き〈推〉＝上限の宣言なので緑の見込み。赤なら持ち主を rs と読み、★(749) の取り直しは線へ戻す（合流は試験を直さない）。
+
+== 3. 成績表のバイト一致（M・S11 は木 B）==
+M・S11・素の 5 種は m1841 とバイト一致しない（rs は挙動の線）。recipeout_s は右端に 2 列（seatZeroOrder・seatFracN）。
+素の 5 種：回す（rs を採るなら次の腕 Z の B5 のため）。
+推定の計算量：M・S11・素とも、腕 Z の木 A の推定（計器つき 10 種）から ±3 秒〈推〉・上限 248.5 秒の内。rs の反証役 v2 の低 3（二国間の清算の死んだ行の復活）で上へ振れうる。
+
+== 4. 合わせた木で動く物（記録・門にしない・rs の事前登録の予言のまま）==
+- ① 1900 年の灯油の能力：石油ケロシンが基線（M 14.1・S11 6.0）の 2 倍以上・鯨油は桁が同じ〈推〉。
+- ② 原油の産出が基線（M 1.89・S11 0.72）の 2 倍以上〈推〉。
+- ③ 止まった工場の再開の発注の支出が 1〜50% 増える〈推〉（spend は請求の額＝予算で控えた額を含まない・反証役 v の低）。
+- ④ 新しい作り方の最初の着工は早まるか同じ年。⑤ 生ゴム・内燃機関・クロムなめしは動かない。
+- ①② が外れた時は、1900 年の石油ケロシンの seatFracN を作り手の数と比べる（rs の追記 2）＝分母は read_rs.py が出す値をそのまま使い、合流は手で選ばない（反証役 v・v2 の低）。出ていなければ〈分母は出ていない〉と書くだけ。
+- 差は he＋rs の木の物＝he が腕 Z で恒等なら rs の物と読める。
+
+== 5. 止める線と記録の段（結果の前に分けて書く）==
+止める線（保留にする＝作者 2026-12-03「それでよい」）：クラッシュ・非有限（NaN）・保存則（leakhunt）・発散（1e10 倍）・savetest・FullLength・計算量 ＞248.5 秒・機構の試験の赤（ソースを走査する番人を含む）・腕 Z が上の読みで恒等でない（he だけを外す）。
+記録の先頭に書いて採る（段 ④）：1 四半期 100 倍・空洞化 1/10 未満（件ごとに、基線の同じ種で同じ州がピークの 1/4 未満なら〈元からの弱さ〉＝種 1〜10 は D:/PoB_work/keep_1841/base_ins・種 11〜20 は E:/PoB_work/keep_1841/a11・〈線が原因〉も記録の先頭に書いて採る＝上書き 1）・名目 GDP 0 の続き。
+記録だけ：戦争の 4 つの数（A060）・NG・英の国債の不履行・国力・史実度・①〜⑤ の当たり外れ。
+最終の採否は S11 で 1 回（同じ止める線）。
+
+== 6. 重い仕事の順 ==
+⓪（E:）→ 腕 Z（段 2・D:）と S11（E:）を同時 → 腕 Z の判定の後にその生を消す → M（D:）と素の 5 種（E:）を同時（(1841) と同じ形）。FullLength・savetest・leakhunt は ⓪ の緑の後に S11 と並べる。
