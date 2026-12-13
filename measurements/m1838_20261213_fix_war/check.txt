@@ -1,0 +1,8 @@
+# (1838) c249hl 交戦の月の試験の直し（試験だけ・コミット c412fb135）の確かめ
+## 直しを外した形（突然変異＝フルスイート 1 回目の木 202183546・走査の束）
+  失敗 PriceOfBread.Tests.InstrumentsTests.史実比較の桁の入力の表が揃い交戦の月が戦争の表と合う [20 s]
+   イギリス は戦争の表に出るのに交戦の月が0（戦争の行：1808,0,イギリス,カザフ草原,3,1.200241996,99,mediation,-1,nan／頭書き：startYear,civilWarFlag,sideA,sideB,months,deadK,q,entryCode,verdictCode,rebelTreasuryEnd）
+## 直した新の木 c412fb135
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 24 s - PriceOfBread.Tests.dll (net10.0)
+## 直した試験を当てた旧の木 636dba379（旗 0 の相当）
+成功!   -失敗:     0、合格:     1、スキップ:     0、合計:     1、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
