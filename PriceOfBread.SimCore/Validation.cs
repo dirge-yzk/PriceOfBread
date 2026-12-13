@@ -70,7 +70,6 @@ public static class Metrics
         foreach (var g in Catalog.Goods)
         {
             if (g.IsColonial) continue;
-            if (g.Id == Catalog.MilitaryPowerId) continue;
             if (g.Id == Catalog.BuildingId && !(sim.Coef.BuildingGoodBundle > 0)) continue;
             if (g.Id < unavailable.Length && unavailable[g.Id]) continue;
             double maxD = 0;
@@ -154,7 +153,6 @@ public static class Validation
         if (!System.Enum.IsDefined(w.Guild) || !System.Enum.IsDefined(p.Guild)) return "同業組合法";
         if (!System.Enum.IsDefined(w.MinimumWage) || !System.Enum.IsDefined(p.MinimumWage)) return "最低賃金法";
         if (!System.Enum.IsDefined(w.Inheritance) || !System.Enum.IsDefined(p.Inheritance)) return "相続法";
-        if (!System.Enum.IsDefined(w.OpiumPossession) || !System.Enum.IsDefined(p.OpiumPossession)) return "阿片の保有法";
         if (!System.Enum.IsDefined(w.ColonialSuffrage) || !System.Enum.IsDefined(p.ColonialSuffrage)) return "植民地参政権";
         if (!System.Enum.IsDefined(w.MigrantNativeSuffrage) || !System.Enum.IsDefined(p.MigrantNativeSuffrage)) return "移民原住民参政権";
         return null;

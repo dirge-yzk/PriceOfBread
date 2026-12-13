@@ -54,10 +54,9 @@ public static partial class Instruments
         var p = r.Pops[lp];
         var rec = LwkRecs.GetOrCreateValue(p);
         int role = reg.Role[lp];
-        double h = Habit.LaborFactor(c, r);
         double old = c.OldLaborFactor;
-        double men = (p.AgeShare(15, 65, 0) + old * p.AgeShare(65, double.PositiveInfinity, 0)) * h;
-        double femBase = (p.AgeShare(15, 65, 1) * part + old * p.AgeShare(65, double.PositiveInfinity, 1) * part) * h;
+        double men = (p.AgeShare(15, 65, 0) + old * p.AgeShare(65, double.PositiveInfinity, 0));
+        double femBase = (p.AgeShare(15, 65, 1) * part + old * p.AgeShare(65, double.PositiveInfinity, 1) * part);
         double kids = p.AgeShare(10, 15), clr = p.ChildLaborRate.Value;
         double wf, wc;
         if ((role & 1) != 0) { wf = c.FemaleHandLaborWeight + (1.0 - c.FemaleHandLaborWeight) * reg.M; wc = c.ChildHandLaborWeight + (1.0 - c.ChildHandLaborWeight) * reg.M; }

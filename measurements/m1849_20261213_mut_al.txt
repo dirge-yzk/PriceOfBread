@@ -1,0 +1,86 @@
+(1849) c252al 突然変異の表（使い捨ての worktree D:/PoB_work/c252al_mut・木 a138693ad・台本 scripts/instruments/c252al/mut_al.sh・名指しの --filter FullyQualifiedName~BundleAlphaRemovalTests）
+予言（事前登録 §4）：mu1→G2 赤・mu2→G3 赤・mu3→G1 赤・他の門は緑。結果は予言どおり。
+
+applied mu1
+== mu1 rc=1
+失敗 G2_秩序が崩れ闘争度がある盤面でも犯罪の段の前後で全てのPOPの貯蓄が変わらず秩序と犯罪率は書かれる
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+applied mu2
+== mu2 rc=1
+失敗 G3_組合を認めた国で闘争度が高くても能力の倍は労働時間の項だけ
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+applied mu3
+== mu3 rc=1
+失敗 G1_阿片の需要は他の奢侈品と同じ所得の弾力の式を通り困窮の門が無い
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+
+== 赤の文 mu1
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 4652016104934211584
+== 差分 mu1
+diff --git a/PriceOfBread.SimCore/Crime.cs b/PriceOfBread.SimCore/Crime.cs
+index 3446076f4..29f34c503 100644
+--- a/PriceOfBread.SimCore/Crime.cs
++++ b/PriceOfBread.SimCore/Crime.cs
+@@ -25,6 +25,10 @@ public static class Crime
+             double crimeRate = c.CrimeBase * (1.0 - order) * PoliticalQuantities.Clamp01(c.CrimeMilitancyWeight * criminal / regionPop) * (1.0 + c.CrimeUrbanWeight * urbanShare);
+             r.CrimeRate = crimeRate;   // (1849) 窃盗の移し（被害→困窮した大衆）は消した（台帳 A079）＝犯罪率は治安の悪さの量として移民の押しと地図が読む
+             worstRate = Math.Max(worstRate, crimeRate);
++            if (crimeRate <= 1e-9 || criminal <= 1e-9) continue;
++            double pool = 0; var stolen = new List<double>(r.Pops.Count);
++            foreach (var p in r.Pops) { double steal = Math.Min(Math.Max(0, Calendar.OneMonthOf(p.LastEarnedPerMonth).Value) * crimeRate, Math.Max(0, p.Savings.Value)); stolen.Add(steal); pool += steal; }
++            if (pool > 1e-12) { var poor = new List<Pop>(); var need = new List<double>(); foreach (var p in r.Pops) { double wt = Politics.IsMassPop(p) ? p.Size * p.Militancy : 0; if (wt > 0) { poor.Add(p); need.Add(wt); } } World.Transfer((w, r.Pops), (w, poor, need), pool, fromWeights: stolen); }
+         }
+         w.CrimeRate = worstRate;
+     }
+
+== 赤の文 mu2
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 12 decimal places
+Expected: 0.93999999999999995 (rounded from 0.93999999999999995)
+== 差分 mu2
+diff --git a/PriceOfBread.SimCore/World.cs b/PriceOfBread.SimCore/World.cs
+index cda9195ec..4228c2246 100644
+--- a/PriceOfBread.SimCore/World.cs
++++ b/PriceOfBread.SimCore/World.cs
+@@ -1635,7 +1635,9 @@ public sealed class World
+                      * Math.Max(0.0, 1.0 - Coef.LaborFatiguePenalty * Math.Max(0.0, WorkHoursValue - WorkHours.Twelve.Hours()));   // Max〔履歴 World.cs#263〕
+         // 〔履歴 World.cs#264〕〔履歴 World.cs#265〕組合の乗数の器と罷業の減産は (1849) で消した（台帳 A079）。
+         // 時短は出力減 whOut・福祉/年金は現金給付（→消費→生活水準）としてのみ残る。〔履歴 World.cs#266〕
+-        return whOut;   // (1737) 旗 TechProductivityBracketOff と括弧を消した〔履歴 World.cs#267〕
++        double union = 1.0;
++        if (LaborUnion != LaborUnionLaw.Illegal) { double rmil = 0, rsz = 0; foreach (var mp in r.Pops) { rmil += mp.Size * mp.Militancy; rsz += mp.Size; } double avgMil = rsz > 1e-9 ? rmil / rsz : 0; union *= PoliticalQuantities.Clamp01(1.0 - Math.Max(0, avgMil - 0.5) * 0.25); }
++        return whOut * union;   // (1737) 旗 TechProductivityBracketOff と括弧を消した〔履歴 World.cs#267〕
+     }
+ 
+     // (1737) 逓減の定数 2 つ（膝 2.0・傾き 0.3）は括弧と一緒に消した。〔履歴 World.cs#268〕
+
+== 赤の文 mu3
+  エラー メッセージ:
+   補給が満ち足りた盤面で阿片の需要が 0（困窮の門が残っている）
+  スタック トレース:
+== 差分 mu3
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 747e56a45..5fb397b6a 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -1448,7 +1448,7 @@ public static class EconomyStep
+             if (!needless && !p2) consumedGoods++;
+             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple || foodNonStaple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // foodNonStaple〔履歴 EconomyStep.cs#212〕
+             int pIdx = -1;   // POP の添字（所得の因子と λ を引く）
+-            bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi]) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
++            bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi] && gi != Catalog.OpiumId) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
+             if (!needless && !p2)
+             foreach (var p in region.Pops)
+             {
+@@ -1458,7 +1458,8 @@ public static class EconomyStep
+                 if (housingGood && !p.IsUrban) p.GoodNeed = 0;   // housingGood〔履歴 EconomyStep.cs#215〕
+                 if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
+                 // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
+-                if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
++                if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;
++                if (gi == Catalog.OpiumId) p.GoodNeed = good.BaseNeed * PoliticalQuantities.Clamp01(2.0 * (1.0 - lastSupply[pIdx])) * p.Size;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
+                 // 経済の行動であって政治の量ではない＝食料の二重計上にならない（思想⑨）。〔履歴 EconomyStep.cs#218〕
+                 double marketNeed = staple ? p.GoodNeed * Math.Max(0.0, 1.0 - p.SubsistenceShare * fdSelf[gi]) : p.GoodNeed;   // 自給分は市場に出さない（農民）。〔履歴 EconomyStep.cs#219〕
+                 double demand = 0;

@@ -93,10 +93,9 @@ public class SbBargainTests
     }
 
     [Fact]
-    public void 組合の産出の乗数は無く罷業の乗数だけが残る()   // U6
+    public void 組合の産出の乗数も罷業の乗数も無い()   // U6（(1849) 罷業の乗数を消した＝台帳 A079）
     {
         var sim = Warm(); var w = sim.World; var r = w.Region;
-        w.Coef.StrikeProductionHit = 0;   // 罷業の乗数を切って組合の乗数だけを見る
         w.LaborUnion = LaborUnionLaw.Illegal;
         double ill = w.TechProductivity(r);
         w.LaborUnion = LaborUnionLaw.Tolerated;
@@ -104,11 +103,10 @@ public class SbBargainTests
         Assert.Equal(ill, tolOn, 12);                                           // 組合の産出の乗数は無い（(1664) で消した）
         w.LaborUnion = LaborUnionLaw.Controlled;
         Assert.Equal(ill, w.TechProductivity(r), 12);
-        // 罷業の乗数は残る（組合の産出の乗数を消しても消えない）
-        w.Coef.StrikeProductionHit = 0.5; w.Coef.StrikeMilitancyThreshold = 0.0;
+        // 罷業の乗数も無い（闘争度が高くても組合を認めた国の能力の倍は同じ）
         foreach (var p in r.Pops) p.Militancy = 0.8;
         w.LaborUnion = LaborUnionLaw.Tolerated;
-        Assert.True(w.TechProductivity(r) < ill - 1e-9, "罷業の乗数まで消えている");
+        Assert.Equal(ill, w.TechProductivity(r), 12);
     }
 
     [Fact]

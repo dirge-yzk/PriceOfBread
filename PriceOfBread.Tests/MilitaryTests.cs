@@ -323,24 +323,23 @@ public class MilitaryTests
     /// 盤面＝仏の双子（同じ種で2四半期）＝月の頭に兵力の市場の値だけを 1/100 と 100 倍にして1か月＝兵士の月の所得が1ビットも違わず、給与の予算（名簿の兵×請求の単価×r）を受け取る。
     /// ⚠突然変異「市場の値で払う（旧）」「配給率を掛ける」で赤。⚠「価格の門を掛ける」は走らせていない（給与は予算に固定＝門を掛けても緑・(144) 反証の指摘）。
     /// ⚠見るのは「予算以上を受け取る」だけ＝予算の出どころ（請求の単価＝<see cref="Military.RecruitWage"/>）は新2 が見る。
-    /// ★(145)：兵力の市場は削除した（下の「兵力の市場は無く…」）＝市場の値の拡縮は何も読まない＝この番人は市場を戻したときに給与がその値を読まないことの見張り。</summary>
+    /// ★(1850)：財 兵力そのものを消した（市場の値の拡縮の段は外した）＝給与は予算どおり所得へ届くことだけを見張る。</summary>
     [Fact]
     public void 兵の給与は請求どおりの賃金で払い兵力の市場の値で払わない()
     {
-        (double earned, double budget) Arm(double priceMul)
+        (double earned, double budget) Arm()
         {
             var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent());
             sim.Run(2);
-            foreach (var r in sim.World.Regions) if (r.SoldierPopIndex >= 0) r.Markets[Catalog.MilitaryPowerId].Price *= priceMul;
             for (int d = 0; d < 30; d++) sim.StepDay();
             double e = 0, b = 0;
             foreach (var r in sim.World.Regions) if (r.SoldierPopIndex >= 0) { e += r.Pops[r.SoldierPopIndex].EarnedPerMonth.Value; b += r.SoldierPayBudget; }
             return (e, b);
         }
-        var lo = Arm(0.01); var hi = Arm(100.0);
+        var lo = Arm();
+        Assert.True(lo.budget > 0, "前提が崩れた：兵士の給与の予算が 0");
         Assert.True(lo.earned > 0, "前提が崩れた：兵士が給与を受け取っていない");
-        Assert.Equal(lo.earned, hi.earned);
-        Assert.True(lo.earned >= lo.budget * (1 - 1e-9), $"兵の所得 {lo.earned} が給与の予算 {lo.budget} に届かない（市場の値か配給率で払っている）");
+        Assert.True(lo.earned >= lo.budget * (1 - 1e-9), $"兵の所得 {lo.earned} が給与の予算 {lo.budget} に届かない（配給率で払っている）");
     }
 
     /// <summary>★(140)（2026-09-30・分子と分母を同じ規則で）：兵の賃金（請求の単価と扶養限界の兵1人の費用）は徴募の母数（農民・都市労働者）の
@@ -528,24 +527,6 @@ public class MilitaryTests
         Assert.Equal(4.0, c.WarFeverSoldier * u, 9);
         Assert.Equal(250.0 * 0.18, c.SoldiersPerMilitary * c.MilitaryUpkeepScale, 9);   // 艦隊ゲージの分母の積は不変
         Assert.Equal(c.MaxSoldierFraction.Value * u, Military.PeaceCapShareOfPop(c), 15);    // 平時の上限の人口比
-    }
-
-    /// <summary>★(145)：兵力の市場（国家の需要・値・配給率・兵力の生産者）は無い＝兵士の給与は兵士POPの所得へ直接（(140) から市場の値と量の読み手が無かった）。
-    /// 盤面＝仏（1四半期＋30日）＝どの州の生産者の一覧にも兵力が無く、兵士の月の所得が給与の予算（名簿の兵×請求の単価×r）に届く。⚠突然変異「兵力の生産者を戻す」で赤。</summary>
-    [Fact]
-    public void 兵力の市場は無く兵士の給与は所得へ直接届く()
-    {
-        var sim = new Simulation(NationConfig.France().ToScenario(17), new NullAgent());
-        sim.Run(1);
-        for (int d = 0; d < 30; d++) sim.StepDay();
-        double e = 0, b = 0;
-        foreach (var r in sim.World.Regions)
-        {
-            foreach (var pr in r.Producers) Assert.NotEqual(Catalog.MilitaryPowerId, pr.GoodId);
-            if (r.SoldierPopIndex >= 0) { e += r.Pops[r.SoldierPopIndex].EarnedPerMonth.Value; b += r.SoldierPayBudget; }
-        }
-        Assert.True(b > 0, "前提が崩れた：兵士の給与の予算が0");
-        Assert.True(e >= b * (1 - 1e-9), $"兵士の所得 {e} が給与の予算 {b} に届かない");
     }
 
     // ===== (151) 陸と海の軍事費の分割・脅威の作り直し（作者裁定 2026-09-29「陸軍は安全保障ベース、海軍は別のベースで、軍事費を分割するようにしよう」・
@@ -910,7 +891,7 @@ public class MilitaryTests
         var dip = sim.Diplomacy; var c = sim.Coef;
         var fr = sim.Nations[0].World.SelfPower!; var es = sim.Nations[1].World.SelfPower!; var jp = sim.Nations[2].World.SelfPower!;
         c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0; c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-        c.LawTensionPerMonth = 0; c.OpiumBanTensionPerMonth = 0;
+        c.LawTensionPerMonth = 0;
         c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0; c.ActionTensionStep = 0; c.RouteDependenceTensionPerMonth = 0;
         Ally152(dip, fr, es);
         double fe0 = dip.Tension(fr, es), fj0 = dip.Tension(fr, jp), ej0 = dip.Tension(es, jp);
@@ -1033,7 +1014,7 @@ public class MilitaryTests
             var dip = sim.Diplomacy; var c = sim.Coef;
             var fr = sim.Nations[0].World.SelfPower!; var es = sim.Nations[1].World.SelfPower!;
             c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0; c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-            c.LawTensionPerMonth = 0; c.OpiumBanTensionPerMonth = 0;
+            c.LawTensionPerMonth = 0;
             c.TensionDecay = 0; c.ProtectorTensionPerMonth = 0; c.ActionTensionStep = 0; c.RouteDependenceTensionPerMonth = 0;
             if (mountain) foreach (var r in sim.Nations[0].World.Regions) r.Terrain = Terrain.Mountain;
             double t0 = dip.Tension(fr, es);

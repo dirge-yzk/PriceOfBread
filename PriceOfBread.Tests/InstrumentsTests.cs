@@ -92,58 +92,6 @@ public class InstrumentsTests
 
     private static string NewDir() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_instr_" + Guid.NewGuid().ToString("N"));
 
-    /// <summary>★(435) 窃盗の番人の鍵ごとの判定の入力：四半期 <paramref name="quarter"/> に州の持ち主が替わった州の旧い持ち主と新しい持ち主の国名（前の四半期に居なかった州の行の国＝生まれた国も含む）。
-    /// 州は名前で引く（州の名は世界で一意）。分離・建国・割譲・再併合のどれも〈州の持ち主の替わり〉として同じ規則で読む。</summary>
-    internal static HashSet<string> TouchedNations(string[] rh, List<string[]> rr, string quarter)
-    {
-        int iq = Array.IndexOf(rh, "quarter"), inat = Array.IndexOf(rh, "nation"), ireg = Array.IndexOf(rh, "region");
-        string prevQ = (int.Parse(quarter, System.Globalization.CultureInfo.InvariantCulture) - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var prev = new Dictionary<string, string>();
-        foreach (var r in rr) if (r[iq] == prevQ) prev.TryAdd(r[ireg], r[inat]);
-        var touched = new HashSet<string>();
-        foreach (var r in rr)
-            if (r[iq] == quarter && prev.TryGetValue(r[ireg], out var was) && was != r[inat]) { touched.Add(was); touched.Add(r[inat]); }
-        return touched;
-    }
-
-    /// <summary>★(435) 窃盗の番人の四半期の判定（純関数）：国×四半期の窃盗の額が州の行 <paramref name="pool"/> と貯蓄の書き手の台帳 <paramref name="ledger"/> で割れた鍵の国が全て
-    /// <paramref name="touched"/>（その四半期に州の持ち主が替わった州の旧い／新しい持ち主）に入っていて、その四半期の和が合うなら null、そうでなければ理由。
-    /// 割れた鍵が無ければ null。窃盗の額は州に積み（四半期末の持ち主の行へ）・台帳は盗んだ時点の持ち主へ記帳する＝州の持ち主が四半期の途中で替わると鍵が割れる、が割れてよい唯一の理由。</summary>
-    internal static string? TheftSplitVerdict(string quarter, IReadOnlyDictionary<(string, string), double> pool, IReadOnlyDictionary<(string, string), double> ledger, ISet<string> touched)
-    {
-        var keys = pool.Keys.Concat(ledger.Keys).Where(k => k.Item1 == quarter).Distinct().ToList();
-        double sumPool = 0, sumLed = 0; var mism = new List<(string, string)>();
-        foreach (var k in keys)
-        {
-            double p = pool.GetValueOrDefault(k), l = ledger.GetValueOrDefault(k);
-            sumPool += p; sumLed += l;
-            if (Math.Abs(p - l) > 1e-6 * Math.Max(1, Math.Abs(l))) mism.Add(k);
-        }
-        if (mism.Count == 0) return null;
-        var bad = mism.Where(k => !touched.Contains(k.Item2)).ToList();
-        if (bad.Count > 0) return $"州の持ち主が替わっていない国の窃盗の額が合わない {quarter}：{string.Join(",", bad.Select(k => $"{k.Item2}(州の行 {pool.GetValueOrDefault(k):F4}・台帳 {ledger.GetValueOrDefault(k):F4})"))}";
-        if (Math.Abs(sumPool - sumLed) > 1e-6 * Math.Max(1, Math.Abs(sumLed))) return $"その四半期の窃盗の額の和が合わない {quarter}：州の行 {sumPool:F4}・台帳 {sumLed:F4}";
-        return null;
-    }
-
-    [Fact]
-    public void 窃盗の番人の判定は割れた鍵の国が持ち主の替わった州に結びつくときだけ通す()
-    {
-        string q = "7";
-        (string, string) K(string n) => (q, n);
-        var touched = new HashSet<string> { "A", "B" };
-        // 割れなし
-        Assert.Null(TheftSplitVerdict(q, new Dictionary<(string, string), double> { [K("A")] = 5, [K("C")] = 3 }, new Dictionary<(string, string), double> { [K("A")] = 5, [K("C")] = 3 }, touched));
-        // 既にある 2 国の間の割譲・再併合の型（州の行ではAが多く台帳ではBが多い＝和は合う）＝通す
-        Assert.Null(TheftSplitVerdict(q, new Dictionary<(string, string), double> { [K("A")] = 8, [K("B")] = 2, [K("C")] = 3 }, new Dictionary<(string, string), double> { [K("A")] = 5, [K("B")] = 5, [K("C")] = 3 }, touched));
-        // 持ち主が替わっていない国の鍵が割れる＝取り違え（和が合っていても通さない）
-        Assert.NotNull(TheftSplitVerdict(q, new Dictionary<(string, string), double> { [K("A")] = 5, [K("C")] = 4 }, new Dictionary<(string, string), double> { [K("A")] = 5, [K("B")] = 1, [K("C")] = 3 }, touched));
-        // 触れた国の鍵だけが割れても和が合わない＝漏れ
-        Assert.NotNull(TheftSplitVerdict(q, new Dictionary<(string, string), double> { [K("A")] = 9, [K("C")] = 3 }, new Dictionary<(string, string), double> { [K("A")] = 5, [K("C")] = 3 }, touched));
-        // 別の四半期の行は読まない
-        Assert.Null(TheftSplitVerdict(q, new Dictionary<(string, string), double> { [K("A")] = 5, [("8", "C")] = 99 }, new Dictionary<(string, string), double> { [K("A")] = 5 }, touched));
-    }
-
     private static (string[] Header, List<string[]> Rows) Table(string path)
     {
         var lines = System.IO.File.ReadAllLines(path);
@@ -1392,7 +1340,7 @@ public class InstrumentsTests
     /// ★(274) 線G：幽霊戦線の計器の番人（前半＝手で組んだ盤面）。<c>Government.Step</c> の頭で数えた開いた戦線のそれぞれが、その四半期の施行で何になったかを、
     /// <b>規則から手で決めた期待</b>（計器の出力を写さない）と突き合わせる。政治の鍵（<c>PoliticalLockEnabled</c>）を切る＝純支持は常に 1.0 で門は無償で通る
     /// ＝結果は「前提の有無・不可逆・一歩で目標に届くか」だけで決まる：
-    /// ①開いた参政権（普通選挙）＋女性の権利なし＝前提で固定（6）②農奴解放を全面→なし＝不可逆で固定（5）③阿片の輸出法を禁止へ＝一歩で届く（7）
+    /// ①開いた参政権（普通選挙）＋女性の権利なし＝前提で固定（6）②農奴解放を全面→なし＝不可逆で固定（5）③軍需輸出の法を禁止へ＝一歩で届く（7）
     /// ④穀物法を なし→全面＝一歩（なし→限定）で止まる（3）⑤所得税を 0 → 最上段＝連続の軸が動いて届かない（3）⑥累進課税を最上段の直下（差 0.0261）→ 一歩で届く（7）。
     /// ⑦数えた戦線の数 N は政治予算の係数から逆算した N（独立の経路）と一致し、軸ごとの符号の和が N に閉じる。
     /// 突然変異＝<c>FrontCounted</c> を 1 か所外す／<c>GateResult</c> の 1 と 2 を入れ替える／<c>MoveResult</c> の 3 を 4 にする、で赤。
@@ -1409,7 +1357,7 @@ public class InstrumentsTests
             w.Coef.PoliticalBudgetGate = 0.5;
             w.Suffrage = Suffrage.AdultMale; w.WomenRights = WomenRightsLaw.None; w.Policy.Suffrage = Suffrage.Universal;
             w.SerfEmancipation = ReformLevel.Full; w.Policy.SerfEmancipation = ReformLevel.None;
-            w.OpiumExportBan = false; w.Policy.OpiumExportBan = true;
+            w.MilitaryExportBan = false; w.Policy.MilitaryExportBan = true;   // (1849) 阿片の輸出の法を消した＝同じ真偽の軸（軍需輸出）へ。軍需輸出の法も台帳 A079〈誰も動かさない法〉で確かめる側＝消す線はこの軸を替える
             w.CornLaws = ReformLevel.None; w.Policy.CornLaws = ReformLevel.Full;
             w.TaxRate = new Share(0); w.Policy.IncomeTaxTarget = 1.0;
             w.ProgressiveTax = Government.Q4(PolicyAxis.ProgressiveTax, 1.0) - 0.0261; w.Policy.ProgressiveTaxTarget = 1.0;   // 目標との差が戦線の閾値 0.026 の直上＝開いていて、一歩で閾値の内へ入る（届く）
@@ -1420,7 +1368,7 @@ public class InstrumentsTests
             int CodeOf(char kind, PolicyAxis a) { var f = fronts.Where(x => x.Kind == kind && x.Axis == a).ToList(); Assert.True(f.Count == 1, $"{kind}.{a} が開いた戦線に {f.Count} 本"); return f[0].Code; }
             Assert.Equal(6, CodeOf('L', PolicyAxis.Suffrage));
             Assert.Equal(5, CodeOf('L', PolicyAxis.SerfEmancipation));
-            Assert.Equal(7, CodeOf('L', PolicyAxis.OpiumExport));
+            Assert.Equal(7, CodeOf('L', PolicyAxis.MilitaryExport));
             Assert.Equal(3, CodeOf('L', PolicyAxis.CornLaws));
             Assert.Equal(3, CodeOf('R', PolicyAxis.IncomeTax));
             Assert.Equal(7, CodeOf('R', PolicyAxis.ProgressiveTax));
@@ -1545,7 +1493,6 @@ public class InstrumentsTests
                         var goal = scene == 'B' ? ReformLevel.Full : ReformLevel.Limited;
                         w.CornLaws = ReformLevel.None; p.CornLaws = goal;
                         w.SerfEmancipation = ReformLevel.None; p.SerfEmancipation = goal;
-                        w.OpiumPossession = ReformLevel.None; p.OpiumPossession = goal;
                         w.LandReform = ReformLevel.None; p.LandReform = goal;
                     }
                     else if (p.Suffrage == w.Suffrage && w.Suffrage < Suffrage.Universal)
@@ -2417,70 +2364,6 @@ public class InstrumentsTests
 
     // (1762) c226ck 接触の内訳の FullLength の試験（668 四半期の軌道に依る番人・(1737) で〈時計の物差しを直すまで残す〉とした 1 本）を消した。
     //   在庫の時計の木で種 1801 の 668 四半期に接触の表が 1 行も無い（前提の崩れ）。記帳の規則（売り手は解禁済み・買い手は未解禁・国は個体で引く）は DiscoveryContactMechanismTests が軌道に依らず見る（事前登録 m1762 追記 3）。
-
-    /// <summary>
-    /// ★(323) 州ごとの窃盗の列（<c>region_s</c> の <c>theftPoolPerMonth</c>・<c>theftRecipientsEarnedPerMonth</c>・<c>earnedPerMonth</c>）の番人。
-    /// 期待値は別の経路から作る：貯蓄の書き手の台帳 <c>flow_s</c>（POP の貯蓄の書き込みで数える＝<c>Crime.cs</c> の移し方の受け取り）の国×四半期の和 ＝ 州の行の窃盗の列の国×四半期の和。
-    /// 何もしない番人は必ず緑になる＝窃盗が実際に起きた（対照）ことを数える（秩序を崩して犯罪率を上げた盤面）。受け手の所得は窃盗のある行で正・窃盗の無い行は 0。
-    /// </summary>
-    [Fact]
-    public void 州ごとの窃盗の列は貯蓄の書き手の台帳の窃盗の受け取りと国ごとに合う()
-    {
-        string dir = NewDir();
-        try
-        {
-            Instruments.Configure(dir, "*");
-            try
-            {
-                var sim = Make();
-                foreach (var n in sim.Nations) n.World.Coef.CrimeOrderPerPop = 1e12;   // 秩序を崩す＝犯罪率が上限に近い（対照）
-                RunMatch(sim, 12, instr: true);
-            }
-            finally { Instruments.Configure(null, null); }
-
-            var (rh, rr) = Table(System.IO.Path.Combine(dir, "region_s1789.tsv"));
-            Assert.All(rr, r => Assert.Equal(rh.Length, r.Length));
-            int iq = Array.IndexOf(rh, "quarter"), inat = Array.IndexOf(rh, "nation");
-            var byNat = rr.GroupBy(r => (r[iq], r[inat])).ToDictionary(g => g.Key, g => g.Sum(r => Col(rh, r, "theftPoolPerMonth")));
-
-            var (fh, fr) = Table(System.IO.Path.Combine(dir, "flow_s1789.tsv"));
-            int fq = Array.IndexOf(fh, "quarter"), fn = Array.IndexOf(fh, "nation"), fk = Array.IndexOf(fh, "kind"), ff = Array.IndexOf(fh, "sourceFile");
-            var ledger = fr.Where(r => r[ff] == "Crime.cs" && (r[fk] == "give" || r[fk] == "giveIncome"))
-                           .GroupBy(r => (r[fq], r[fn])).ToDictionary(g => g.Key, g => g.Sum(r => Col(fh, r, "amountPerMonth")));
-
-            double total = 0; int checkedPairs = 0;
-            foreach (var kv in byNat)
-            {
-                double exp = ledger.GetValueOrDefault(kv.Key);
-                if (Math.Abs(kv.Value - exp) > 1e-6 * Math.Max(1, Math.Abs(exp)))
-                {
-                    // ★(435) 判定を鍵に結びつけた（旧は四半期ごと・生まれた国だけ許した＝(428) hy〔v〕低）。
-                    //   鍵が割れてよい唯一の理由：窃盗の額は州に積み〔Instruments.Theft・四半期末の持ち主の行へ〕、台帳は盗んだ時点の持ち主〔PopOwner〕へ記帳するので、
-                    //   州の持ち主が四半期の途中で替わる〔分離・建国・割譲・再併合〕と、旧い持ち主と新しい持ち主の鍵が割れる。国の個体の番号に替えても閉じない（個体が本当に別・帰属の時点の問題＝(427)）。
-                    //   よって〈割れた鍵の国は、その四半期に州の持ち主が替わった州の旧い／新しい持ち主〉＋〈その四半期の和は合う〉を見る。
-                    string? verdict = TheftSplitVerdict(kv.Key.Item1, byNat, ledger, TouchedNations(rh, rr, kv.Key.Item1));
-                    Assert.True(verdict is null, verdict);
-                }
-                total += kv.Value; if (exp > 0) checkedPairs++;
-            }
-            foreach (var key in ledger.Keys) Assert.True(byNat.ContainsKey(key), $"台帳に窃盗の受け取りがあるのに州の行が無い {key}");
-            Assert.True(total > 0 && checkedPairs > 0, $"窃盗が1件も写っていない（盤面が犯罪を起こせていないか、写しの漏れ・合計 {total}）");
-            foreach (var r in rr)
-            {
-                double pool = Col(rh, r, "theftPoolPerMonth"), rec = Col(rh, r, "theftRecipientsEarnedPerMonth"), earned = Col(rh, r, "earnedPerMonth");
-                Assert.True(pool >= 0, "負の量");
-                // (1820) c244sd：州の POP の所得の和 earned も符号を縛らない（有限だけ）＝下の rec と同じ理由（持ち主の層は赤字の作り手の損を負う）。
-                //   補助と国営の肩代わりの依存の倍を消した木で、植民地の州（カナダ・四半期 5）の和が負になった（事前登録 m1820 追記 2）。
-                Assert.True(double.IsFinite(earned), $"州の所得が有限でない {earned}");
-                // (1714) c211f2：受け手の所得の和は符号を縛らない（有限だけ）。POP の所得は赤字の持ち主で負になりうる（EconomyStep.PayOwnerRent の〈赤字も〉・Crime.cs は Math.Max(0, 所得) で読む）＝
-                //   旗 StapleTwoTier＝1 で植民地の農民の家内工業が赤字になり、不満の POP（受け手）の所得の和が負になった（事前登録 m1714 の追記 3・★(1247) の改めの②）。
-                Assert.True(double.IsFinite(rec), $"受け手の所得が有限でない {rec}");
-                if (pool == 0) Assert.Equal(0.0, rec);
-            }
-            Assert.Contains(rr, r => Col(rh, r, "theftPoolPerMonth") > 0 && Col(rh, r, "theftRecipientsEarnedPerMonth") > 0);   // 受け手の所得が写っている
-        }
-        finally { try { System.IO.Directory.Delete(dir, true); } catch { } }
-    }
 
     /// <summary>
     /// (450) 技師の表 <c>engineer_s</c> の末尾の 3 列（needTerm・replaced・cost）。T 行（8 四半期ごと・解禁済みの行も）と E 行（解禁した行）に必要性と、物を生む行の

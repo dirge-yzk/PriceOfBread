@@ -292,8 +292,6 @@ public static class Parliament
             case PolicyAxis.WartimeRationing: p.WartimeRationing = FlipTo(w.WartimeRationing); break;
             case PolicyAxis.MilitaryExport: p.MilitaryExportBan = FlipTo(w.MilitaryExportBan); break;
             case PolicyAxis.CivilianArms: if (w.Coef.RebelArmsMarketEnabled > 0) p.CivilianArmsBan = FlipTo(w.CivilianArmsBan); break;
-            case PolicyAxis.OpiumPossession: p.OpiumPossession = (ReformLevel)StepTo((int)w.OpiumPossession, 2); break;
-            case PolicyAxis.OpiumExport: p.OpiumExportBan = FlipTo(w.OpiumExportBan); break;
             case PolicyAxis.Nationalization:
                 if (!Government.GateInfo(w, a, inc, inc ? 1 : 0).Ok) break;
                 if (inc) { if (!p.NationalizeRailways) p.NationalizeRailways = true; else if (!p.NationalizeMines) p.NationalizeMines = true; else if (!p.NationalizeMilitary) p.NationalizeMilitary = true; else if (!p.NationalizeOil) p.NationalizeOil = true; else if (!p.NationalizeElectricity) p.NationalizeElectricity = true; else if (!p.NationalizeAll && Government.LawPrereq(w, PolicyAxis.NationalizationAll, 1, w.Coef).Ok) p.NationalizeAll = true; }

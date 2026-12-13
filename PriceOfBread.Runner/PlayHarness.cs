@@ -428,7 +428,7 @@ internal static class PlayHarness
         sb.AppendLine("---- 建設の束と主要財（首都州）----");
         var bun = EconomyStep.BundleOf(cap, coef);   // ★(568) 今の建設の資材の組（エンジンと同じ関数＝旗 BuildingGoodBundle が正なら建造物＋機械・0 なら旧の鋼の束）
         int[] watch = new[] { bun.G0, bun.G1 }.Concat(bun.Slots == 4 ? new[] { bun.G2, bun.G3 } : [])
-                      .Concat([Catalog.CoalId, coef.OpiumGoodId, Catalog.IronId, Catalog.WheatId, Catalog.TimberId]).ToArray();   // 鉄31・機械部品51・麦15・木11
+                      .Concat([Catalog.CoalId, Catalog.OpiumId, Catalog.IronId, Catalog.WheatId, Catalog.TimberId]).ToArray();   // 鉄31・機械部品51・麦15・木11
         sb.AppendLine("財         価格   参照  価格/参照  在庫    需要   生産   輸入");
         foreach (int gi in watch.Distinct())
         {

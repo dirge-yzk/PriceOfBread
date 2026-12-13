@@ -17,10 +17,10 @@ public class LaborWeightTests
 
     private static void Days(Simulation s, int n) { for (int d = 0; d < n; d++) s.StepDay(); }
 
-    // 試験が自分で書く紙の式（形 A・OldLaborFactor 0.75・ChildWorkFactor 0.5）。h＝Habit の係数（フランスは 1）。
-    private static double Paper(Pop p, double part, double wf, double wc, double h = 1.0)
-        => (p.AgeShare(15, 65, 0) + 0.75 * p.AgeShare(65, double.PositiveInfinity, 0)) * h
-           + (p.AgeShare(15, 65, 1) * part + 0.75 * p.AgeShare(65, double.PositiveInfinity, 1) * part) * wf * h
+    // 試験が自分で書く紙の式（形 A・OldLaborFactor 0.75・ChildWorkFactor 0.5）。(1849) 阿片の労働の削り h は消した（台帳 A079）。
+    private static double Paper(Pop p, double part, double wf, double wc)
+        => (p.AgeShare(15, 65, 0) + 0.75 * p.AgeShare(65, double.PositiveInfinity, 0))
+           + (p.AgeShare(15, 65, 1) * part + 0.75 * p.AgeShare(65, double.PositiveInfinity, 1) * part) * wf
            + p.AgeShare(10, 15) * wc * p.ChildLaborRate.Value;
 
     private static int PopOf(Region r, int good) { foreach (var s in r.Producers) if (s.GoodId == good) return s.LaborPopIndex; return -1; }
@@ -50,8 +50,6 @@ public class LaborWeightTests
         var r = sim.World.Regions[0]; var c = sim.World.Coef;
         var p = r.Pops[PopOf(r, Catalog.LaborId)];
         p.ChildLaborRate = new Share(0.8);
-        double h = Habit.LaborFactor(c, r);
-        Assert.Equal(1.0, h);   // フランスはアヘンの習慣が無い＝紙の式の h＝1
         foreach (var (m, wf, wc) in new[] { (0.0, 0.6, 0.35), (0.5, 0.8, 0.675), (1.0, 1.0, 1.0) })
         {
             double got = EconomyStep.WeightedWork(p, r, c, 0.4, m);

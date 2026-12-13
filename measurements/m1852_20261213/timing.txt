@@ -1,0 +1,22 @@
+plan_start 12-13 22:11 / merge_start 12-13 23:26
+prediction 3f0fa2efc 23:28 / merge A 785b8c24f B a6b545a02 23:29
+suite0 start 23:29:30 tree a6b545a02
+suite0 23:29〜23:45:04（約 15.5 分・4004 本・赤 0）
+armz start 23:45:19 tree 785b8c24f
+s11 start 23:45:20 tree a6b545a02 E:
+armz end rc=1 end=2026-12-14 00:13:52
+armz 23:45〜00:13:52（約 28.5 分・段 1・道具〈不一致〉→読みの規則で恒等）・生を消した 00:15
+m start 00:15:21 tree a6b545a02 D:
+s11 23:45:20〜00:18:31（33.2 分）・FullLength 6/6・saveleak rc=0（E: 23:45〜00:1x）
+readS11 start 00:18:44
+b5 start 00:18:45 E:
+b5 00:18〜00:32:02（約 13.5 分・M と読み手と同時）
+m 00:14〜00:39:39（約 25.5 分・推定は下）
+readM start 00:39:45
+readS11 00:18〜00:54:48
+keep a11 mv 00:55:03
+readM 00:39:4x〜01:02:30
+keep base_ins mv 01:04:33
+old keep D:/keep_1844・E:/keep_1841 deleted 01:08
+records 01:08〜01:11
+push 12-14 01:15（46238da14..a87f588db）

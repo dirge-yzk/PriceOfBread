@@ -30,11 +30,11 @@ public class HigherEduAbolishedTests
     {
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "高等教育");
         for (int i = 0; i < Catalog.Goods.Length; i++) Assert.Equal(i, Catalog.Goods[i].Id);
-        Assert.Equal(125, Catalog.RefrigeratorId);
+        Assert.Equal(124, Catalog.RefrigeratorId);
         Assert.Equal("冷蔵庫", Catalog.Goods[Catalog.RefrigeratorId].Name);
-        Assert.Equal(126, Catalog.CinchonaBarkId);
+        Assert.Equal(125, Catalog.CinchonaBarkId);
         Assert.Equal("金鶏樹皮", Catalog.Goods[Catalog.CinchonaBarkId].Name);
-        Assert.Equal(127, Catalog.Goods.Length);
+        Assert.Equal(126, Catalog.Goods.Length);
     }
 
     [Fact]

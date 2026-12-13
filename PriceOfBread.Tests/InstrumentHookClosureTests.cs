@@ -218,7 +218,6 @@ public class InstrumentHookClosureTests
         [InlineData("Subst", "subst_s")]
         [InlineData("U4", "consf_s")]
         [InlineData("War", "invade_s,warband_s,warentry_s,warpair_s,warpolity_s,wars_s")]   // (1268) 束
-        [InlineData("Habitlg", "habitlg_s")]   // (1268) 束
         [InlineData("Capskip", "capskip_s")]   // (1337) 束（(1329) c139sm で足した Tg.Capskip の群）
         [InlineData("Pc", "pband_s,pclear_s,pcost_s,ppower_s,pstaple_s")]   // (1483) 束（Tg.Pc の群＝月と清算の置き場を分け合う 5 表）
         [InlineData("Invfin", "invfin_s,invfinr_s")]   // (1478) 束（Tg.Invfin の群）
@@ -260,17 +259,14 @@ public class InstrumentHookClosureTests
     }
 
     // 閉じた file の累積の置き場（辞書・ConditionalWeakTable）。nation_s だけを選ぶ走りで空のまま、全表の走りでは溜まる。
-    private static readonly string[] ClosedAccs = ["SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "HabitlgAccs", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "HabitlgSinks", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
-
-    /// <summary>(1322) 四半期の末に表を書いて置き場を空にする物（全表の走りの末でも 0＝〈全表で溜まる〉の対照は取れない）。選ばない走りで溜まっていないことだけを見る。外すと入口の閉じ（HabitLgStep）を外したとき赤になる。</summary>
-    private static readonly string[] ClearedAtQuarterEnd = ["HabitlgAccs"];
+    private static readonly string[] ClosedAccs = ["SlotcmpAccs", "PcMonthAccs","PcClearAccs", "PrcSinks", "AibAccs", "LwSteps", "SbAccs", "NgAccs", "PxAccs", "PopCloseAccs", "SoldierVacAccs", "MintregAccs", "MintcapAccs", "SatNeedsAccs", "UnifStates", "RpStates", "SubstSinks", "DivhostAccs", "WarSts", "CpIterFlags", "CpStates", "NgEvs", "PxSinks", "CkSinks", "CkWorlds", "CrownPrevs", "CrownSinks", "CrownSrcs", "FdDiags", "InvfinNats", "InvfinRegs", "InvfinSinks", "PvMonths", "PvStates", "DiscStaleAccs"];   // (1322) 後ろの 5 つは (1268) で入口を閉じたのに置き場の名簿が無かった物（CpIter・CpMonth・HabitLgStep・NgRegionMoved・PxstepTable の閉じを外すと赤になる）。(1329) CpStates は CpMonth に加えて CpBefore・CmBefore の入口も閉じた（Cpmed・Dep・Impose・War の読み口は各自の Tg の門の内）＝擬似の欄 CpStates.Month をやめて本物の置き場で数える
 
     [Fact]
     public void UnselectedTablesAccumulateNothing()
     {
         var full = Full.Value;
         var sel = Run("nation_s");
-        var missing = ClosedAccs.Where(f => !ClearedAtQuarterEnd.Contains(f) && full.Fields.GetValueOrDefault(f) == 0).ToList();
+        var missing = ClosedAccs.Where(f => full.Fields.GetValueOrDefault(f) == 0).ToList();
         Assert.True(missing.Count == 0, "対照：全表の走りで溜まらない置き場がある " + string.Join(",", missing));
         var leaked = ClosedAccs.Where(f => sel.Fields.GetValueOrDefault(f) > 0).ToList();
         Assert.True(leaked.Count == 0, "選ばない表の積算が溜まっている（入口の閉じが効いていない）：" + string.Join(",", leaked));
@@ -291,7 +287,7 @@ public class InstrumentHookClosureTests
         try { System.IO.Directory.Delete(sel.Dir, true); } catch { }
     }
 
-    /// <summary>(1322) 入口を直に呼ぶ番人：HabitLgStep（habitlg_s）と NgRegionMoved（nationgood_s）は、走りでは置き場が四半期の末に空になる・州の移りが無い、のため件数では閉じの外れを拾えない
+    /// <summary>(1322) 入口を直に呼ぶ番人：NgRegionMoved（nationgood_s）は〔(1849) HabitLgStep（habitlg_s）は表ごと消した〕、走りでは置き場が四半期の末に空になる・州の移りが無い、のため件数では閉じの外れを拾えない
     /// （突然変異で外しても全表の走りの比べが緑だった）。表を選ばないで呼んだ州の鍵が置き場に残らないことを見る（対照：選ぶと鍵が入る）。</summary>
     [Fact]
     public void DirectEntriesLeaveNoKeyWhenTheirTableIsNotSelected()
@@ -308,13 +304,11 @@ public class InstrumentHookClosureTests
         try
         {
             Instruments.SelectTables("nation_s"); Instruments.Configure(dir, "*");
-            Instruments.HabitLgStep(r, w.Coef, 1.0); Instruments.NgRegionMoved(w, r);
-            Assert.False(Has("HabitlgAccs", r), "habitlg_s を選ばないのに HabitLgStep が置き場へ積んだ（入口の閉じが外れている）");
+            Instruments.NgRegionMoved(w, r);
             Assert.False(Has("NgEvs", w.Diplomacy!), "nationgood_s を選ばないのに NgRegionMoved が置き場へ積んだ（入口の閉じが外れている）");
             Instruments.Configure(null, null);
-            Instruments.SelectTables("habitlg_s,nationgood_s"); Instruments.Configure(dir, "*");
-            Instruments.HabitLgStep(r, w.Coef, 1.0); Instruments.NgRegionMoved(w, r);
-            Assert.True(Has("HabitlgAccs", r), "対照：habitlg_s を選ぶと HabitLgStep が積まない（試験の前提が崩れた）");
+            Instruments.SelectTables("nationgood_s"); Instruments.Configure(dir, "*");
+            Instruments.NgRegionMoved(w, r);
             Assert.True(Has("NgEvs", w.Diplomacy!), "対照：nationgood_s を選ぶと NgRegionMoved が積まない（試験の前提が崩れた）");
         }
         finally { Instruments.Configure(null, null); Instruments.SelectTables(null); try { System.IO.Directory.Delete(dir, true); } catch { } }

@@ -101,9 +101,8 @@ public sealed class World
     public bool Mobilized { get; set; }                                                              // 総動員（#106・プレイヤーの戦時レバー・UIが直接トグル）。〔履歴 World.cs#26〕
     public bool WartimeRationing { get; internal set; }                                              // 戦時配給法（現在値・1934拡張E6）。戦時のみ発火＝封鎖の飢餓厭戦を緩和。
     public bool MilitaryExportBan { get; internal set; }                                             // 禁止＝緊張の高い相手へ武器を売らない（相手は法が選ぶ）〔履歴 World.cs#27〕
+    // 〔履歴 World.cs#29〕阿片の保有と輸出の法 2 本は (1849) で消した（台帳 A079）。
     public bool CivilianArmsBan { get; internal set; }                                               // 禁止＝反乱勢力の武器購入が密輸（Contraband.LeakFraction(AdminFill)）に落ちる。〔履歴 World.cs#28〕
-    public ReformLevel OpiumPossession { get; internal set; } = ReformLevel.None;                    // None=許可／Limited=輸入禁止／Full=禁止（国内生産も違法）〔履歴 World.cs#29〕
-    public bool OpiumExportBan { get; internal set; }                                                // 阿片の輸出法（現在値・同）。禁止＝自国と植民地から阿片を売らない
     // 国有化法（現在値・1934拡張E6・5部門＋『全て』）。該当部門の生産者利潤が国庫へ（既存stateFrac経路）。
     public bool NationalizeRailways { get; internal set; }
     public bool NationalizeMines { get; internal set; }
@@ -1630,22 +1629,13 @@ public sealed class World
     /// </summary>
     internal double TechProductivity(Region r)
     {
-        // (1737) 技術水準の括弧を消した（台帳 A016・作者 2026-10-16 の二重計上の裁定）＝倍は労働時間と罷業だけ（0〜1）。
+        // (1737) 技術水準の括弧を消した（台帳 A016・作者 2026-10-16 の二重計上の裁定）・(1849) 罷業の乗数を消した（台帳 A079）＝倍は労働時間だけ（0〜1）。
         // 労働時間→工場出力（連続・倍率排除②）：労働供給は労働時間に比例しつつ疲労で逓減（h=14 は疲労の罰で 0.94・12 時間までは罰なし）。死亡率↓は人口動態で別途。
         double whOut = DetMath.Pow(WorkHoursValue / WorkHours.Unlimited.Hours(), Coef.LaborFatigueExp)
                      * Math.Max(0.0, 1.0 - Coef.LaborFatiguePenalty * Math.Max(0.0, WorkHoursValue - WorkHours.Twelve.Hours()));   // Max〔履歴 World.cs#263〕
-        // union〔履歴 World.cs#264〕
-        double union = 1.0;   // 組合の産出の乗数は消した（(1664)・交渉の取り分 UnionBargaining が代わりを務める）＝罷業の乗数だけが掛かる
-        // no-graduated-unrest-stages：本国の労働争議＝減産の土台。〔履歴 World.cs#265〕
-        if (Coef.StrikeProductionHit > 0 && LaborUnion != LaborUnionLaw.Illegal)
-        {
-            double rmil = 0, rsz = 0; foreach (var mp in r.Pops) { rmil += mp.Size * mp.Militancy; rsz += mp.Size; }
-            double avgMil = rsz > 1e-9 ? rmil / rsz : 0;
-            double strikeIntensity = Math.Max(0, avgMil - Coef.StrikeMilitancyThreshold);
-            union *= PoliticalQuantities.Clamp01(1.0 - strikeIntensity * Coef.StrikeProductionHit);
-        }
+        // 〔履歴 World.cs#264〕〔履歴 World.cs#265〕組合の乗数の器と罷業の減産は (1849) で消した（台帳 A079）。
         // 時短は出力減 whOut・福祉/年金は現金給付（→消費→生活水準）としてのみ残る。〔履歴 World.cs#266〕
-        return whOut * union;   // (1737) 旗 TechProductivityBracketOff と括弧を消した〔履歴 World.cs#267〕
+        return whOut;   // (1737) 旗 TechProductivityBracketOff と括弧を消した〔履歴 World.cs#267〕
     }
 
     // (1737) 逓減の定数 2 つ（膝 2.0・傾き 0.3）は括弧と一緒に消した。〔履歴 World.cs#268〕

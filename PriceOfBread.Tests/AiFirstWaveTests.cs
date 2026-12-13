@@ -397,7 +397,6 @@ public class AiFirstWaveTests
         var held = UnreachableSuffrageWorld(11).World;
         foreach (var x in new[] { folded, held })
         {   // 両側へ同じ既存戦線を2本置く＝N≤1 では (1/N)^0.5 が 1.0 で飽和し、逆算が「0本」と「1本」を区別できないため
-            x.Policy.OpiumExportBan = !x.OpiumExportBan;
             x.Policy.MilitaryExportBan = !x.MilitaryExportBan;
         }
         folded.Policy.Suffrage = folded.Suffrage;    // 旧＝畳んだ目標（戦線は閉じている）

@@ -1,7 +1,6 @@
 # file	anchor	name	note
 # anchor＝その行のコードの部分（// より前・前後の空白を除く）＝ファイルの中で1本だけ。行番号は route_names.py が読むときに今の木のソースから引く。
 # ★2026-10-17（開発の高速化）：鍵を行番号から〈呼び出しの行のコードの文字列〉へ移した＝行がずれても鍵は壊れない（旧＝合流のたびに鍵を取り直していた）。
-Crime.cs	World.Transfer((w, r.Pops), (w, poor, need), pool, fromWeights: stolen);	窃盗(全POPの被害＝min(前の月の所得×犯罪率, 貯蓄)→困窮した大衆)	★(331) (327) で基数が既定 1＝所得に比例（旧 0＝貯蓄×率＝在庫に比例）
 # ★(264) PaySales・Procure の呼び手（旧＝InternationalMarket.cs:124／125 に潰れていた）
 BilateralMarket.cs	PaySales((null, null), rS, g, rev[t] - comm, wS);	清算所の輸出代金(世界の外→生産者の持分・PaySales)	
 Colonial.cs	return InternationalMarket.Procure(w, r, goodId, want, null, cat);	国家の調達の代金(国庫→生産者の持分・BuyUpkeepGood→Procure)	

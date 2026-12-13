@@ -107,7 +107,6 @@ public class SulfuricAcidSodaAshTests
         ("教育", 0.600000),
         ("医療", 0.600000),
         ("行政", 0.600000),
-        ("兵力", 0.500000),
         ("クロム", 0.540000),
         ("高度労働力", 0.800000),
         ("農業労働力", 0.500000),
@@ -170,7 +169,7 @@ public class SulfuricAcidSodaAshTests
     [Fact]
     public void 費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格()
     {
-        Assert.Equal(125, OldRefPrices.Length);   // (1789) c235el 送電網と電化インフラの 2 行を消した（128→126）・(1843) c250he 高等教育の 1 行を消した（→125）
+        Assert.Equal(124, OldRefPrices.Length);   // (1789) c235el 送電網と電化インフラの 2 行を消した（128→126）・(1843) c250he 高等教育の 1 行を消した（→125）・(1850) c252mp 兵力の 1 行を消した（→124）
         var bad = new List<string>();
         for (int i = 0; i < OldRefPrices.Length; i++)
         {
@@ -181,7 +180,7 @@ public class SulfuricAcidSodaAshTests
             if (Math.Abs(now - old) > 5e-4) bad.Add($"{i} {name}: 旧 {old:F4} 新 {now:F4}");
         }
         Assert.True(bad.Count == 0, "費用中立が崩れた参照価格：" + string.Join(" / ", bad));
-        Assert.Equal(90, Catalog.SodaAshId);   // (1789) c235el 128→90
+        Assert.Equal(89, Catalog.SodaAshId);   // (1789) c235el 128→90・(1850) c252mp →89
         Assert.Equal(1.43, Catalog.RefPrices[Catalog.SodaAshId], 3);   // 木 2.0 の草木灰（0.06＋0.25＋0.04＋2.0×0.54）
     }
 
@@ -250,8 +249,8 @@ public class SulfuricAcidSodaAshTests
     {
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "化学薬品");
         Assert.Equal("硫酸", NameOf(33));
-        Assert.Equal("ソーダ灰", NameOf(90));   // (1789) c235el 送電網を消して 128→90 へ詰めた
-        Assert.Equal(127, Catalog.Goods.Length);   // (1843) c250he 高等教育を消して 127・★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
+        Assert.Equal("ソーダ灰", NameOf(89));   // (1789) c235el 送電網を消して 128→90 へ詰めた
+        Assert.Equal(126, Catalog.Goods.Length);   // (1850) c252mp 兵力を消して 126・(1843) c250he 高等教育を消して 127・★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
         // ソース全域に旧の定数の読み手が 0（この文字列はここで組み立てる＝自分に当たらない）
         string token = "Chemicals" + "Id";
         string root = GoodIdGuardTests.RepoRoot();

@@ -125,7 +125,6 @@ public class GoodIdGuardTests
             (Catalog.EducationId, "教育"),
             (Catalog.HealthcareId, "医療"),
             (Catalog.AdminId, "行政"),
-            (Catalog.MilitaryPowerId, "兵力"),
             (Catalog.ChromeId, "クロム"),
             (Catalog.AdvLaborId, "高度労働力"),
             (Catalog.FarmLaborId, "農業労働力"),

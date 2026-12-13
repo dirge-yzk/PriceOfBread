@@ -25,10 +25,6 @@ public sealed partial class Coefficients
 
     public double ColonyFuelOilEnergyRatio = 1.5;    // 原油のエネルギー密度＝同熱量の必要量が石炭の1/これ
     public double ColonyShipOccupyPerDist = 0.12;    // 植民地の質量1個数単位・距離1万kmあたり海運に課す混雑（ShipCapacity/(1+Σ)＝補給航路が交易船を占有・スケールフリー・2026-09-28 R2＝行の数でなく質量）
-    public int OpiumGoodId = Catalog.OpiumId;                     // アヘンの good.Id
-    public double OpiumAddictionGrowth = 0.1;        // 0=機構全体オフ（恒等）
-    public double OpiumAddictionCap = 0.2;           // 有限の正の値で使う（+∞ を置くと形 H の (1−在庫/d) が 1 になり、蓋のない線形の式とビットで一致する）
-    public double OpiumAddictionDecay = 0.02;        // 中毒度の自然減（成長>減衰なら発散）
 
     // === リアリティ監査 2026-07-02 Wave1（致命バグ・保存則・ガード）===
     public RatePerQuarter CapitalDomesticFlightRatePerQuarter = new(0.05);      // 不信1.0あたり四半期に逃げる投資家貯蓄の割合

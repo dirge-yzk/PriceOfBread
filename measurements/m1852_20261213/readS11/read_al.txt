@@ -1,0 +1,15 @@
+read_al arm=E:/PoB_work/m1852S_work/out_s11_10_s11/ins base=E:/PoB_work/keep_1848/a11 seeds=11..20
+nationgood	base	files=10 opiumRows=11047 producedQty=136275 demandQty=229020 qingImportQty=9767.41 ukExportQty=17979.6
+nationgood	arm	files=10 opiumRows=10984 producedQty=240187 demandQty=579996 qingImportQty=41364.1 ukExportQty=89649.2
+tensionwhy	base	files=10 rows=1199486 opiumPositiveRows=444
+tensionwhy	arm	files=10 rows=1214190 列なし(Opium)
+monlaw	base	files=10 rows=409764 possessionNonzero=245 exportNonzero=0
+monlaw	arm	files=10 rows=407704 列なし(OpiumPossession・OpiumExport)
+lawstep	base	files=10 rows=17996 opiumAxisRows=82
+lawstep	arm	files=10 rows=17531 opiumAxisRows=0
+dcont	base	files=10 rows=147534 strikeRows=45 strikeIntensitySum=20.7835
+dcont	arm	files=10 rows=147019 列なし(strikeRegions)
+region	base	files=10 rows=2158556 theftShareOfEarned=0.000185575 theftPositiveRowShare=0.780872
+region	arm	files=10 rows=2159176 列なし(theftPoolPerMonth)
+habitlg	base	files=10 rows=2138854
+habitlg	arm	表なし

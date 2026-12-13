@@ -340,7 +340,7 @@ public class PlayHarnessTests
         var rows = PlayHarness.LawStatusRows(w);
         var allFields = rows.SelectMany(r => r.Fields).ToList();
         var named = allFields.ToHashSet();
-        Assert.Equal(allFields.Count, named.Count);   // 欄の重複なし（阿片は 1 行が 2 欄を持つ）
+        Assert.Equal(allFields.Count, named.Count);   // 欄の重複なし
         // 法の欄＝NationPolicy の enum か bool の公開の欄。新しい法を足したらここ（PlayHarness.LawStatusRows）にも足す（足し忘れが赤になる）
         var lawFields = typeof(NationPolicy).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
             .Where(f => f.FieldType.IsEnum || f.FieldType == typeof(bool)).Select(f => f.Name).ToList();
@@ -365,9 +365,6 @@ public class PlayHarnessTests
         string before = union.StageName(union.Target(w));
         Assert.Equal($"労働組合: {before} → 容認", PlayHarness.ApplyKeyValue(w, "労働組合=容認"));
         Assert.Equal(LaborUnionLaw.Tolerated, w.Policy.LaborUnion);
-        Assert.StartsWith("阿片: ", PlayHarness.ApplyKeyValue(w, "阿片=全面禁止"));
-        Assert.Equal(ReformLevel.Full, w.Policy.OpiumPossession);
-        Assert.True(w.Policy.OpiumExportBan);   // 梯子の最上段は 2 欄を書く
         Assert.StartsWith("⚠段が読めない", PlayHarness.ApplyKeyValue(w, "労働組合=存在しない段"));
         Assert.Equal(LaborUnionLaw.Tolerated, w.Policy.LaborUnion);   // 読めない段は何も書かない
         // 今までの名前（NationPolicy の欄名と enum 名）

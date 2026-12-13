@@ -133,19 +133,9 @@ public class DisplayCatalogTests
     }
 
     [Fact]
-    public void 法の表_阿片の梯子は2欄を書き_社会保障の梯子は目標の3分割へ写す()
+    public void 法の表_社会保障の梯子は目標の3分割へ写す()   // (1849) 阿片の梯子は法ごと消した（台帳 A079）
     {
         var w = Board();
-        var opium = LawCatalog.ByField(nameof(NationPolicy.OpiumExportBan))!;
-        Assert.Same(opium, LawCatalog.ByField(nameof(NationPolicy.OpiumPossession)));
-        opium.SetTarget(w.Policy, 2);   // 輸出禁止の段
-        Assert.Equal(ReformLevel.Limited, w.Policy.OpiumPossession);
-        Assert.True(w.Policy.OpiumExportBan);
-        opium.SetTarget(w.Policy, 3);
-        Assert.Equal(ReformLevel.Full, w.Policy.OpiumPossession);
-        opium.SetTarget(w.Policy, 0);
-        Assert.Equal(ReformLevel.None, w.Policy.OpiumPossession);
-        Assert.False(w.Policy.OpiumExportBan);
         var ss = LawCatalog.ByField(nameof(NationPolicy.SocialSecurityLaw))!;
         ss.SetTarget(w.Policy, 3);
         Assert.Equal(1.0, w.Policy.SocialSecurityTarget, 9);

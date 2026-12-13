@@ -1,0 +1,46 @@
+# (1852) 合流（波252）の予言（merge の前にコミットする・書き手 Opus 5.5・12-13 23:3x）
+基点 origin/main 46238da14（基線 m1848・ident.cfg の基準 629ceafc9・試験 4019＋FullLength 6）。
+入れる線（順）：恒等 c252mp（頭 e6caca47a・事前登録 adfc671fc・フルスイートの木 48e22a3ac〔4020 本・赤 1＝PlaceAdditionTests→e6caca47a で試験だけ直した・その後 SimCore 0 行〕・試験 +1）→ 挙動 c252al（頭 90d3768f9・事前登録 e2c2c89df・追記 1〜3・フルスイートの木 fa96012e7〔4003 本・赤 1＝NationalConsciousnessRemovedTests→7798e22f8 で試験だけ直した・その後 SimCore 0 行〕・旗なし・3 回の規則の 1 回目・試験 −16）。
+外す線：恒等（道具）c252cr（頭 51f6a5a50）＝反証役 v の〈高〉が晴れていない：既存の道具の試験 scripts/instruments/c82it/cearn_known_test.py の e2〈写せない経路（宣言の列は同じ）〉が新しい ident_check.py で GATEFAIL（期待 False・実際 True）・旧の 46238da14 の ident_check.py では GATEOK。合流が 23:2x に両方を回して確かめた（D:/PoB_work/m1852_work/crchk）。㉜ の手順（置き換える旧の規則と番人の一覧）を踏まずに (934) の〈写せない経路は不一致〉を置き換えた＋〈中〉の伏せる範囲の広がり（_cearn_sameline の守りが cmp_ins の段で効かない）＝枝は origin に残し held_cr.txt に書く（保留）。腕 Z は直していない ident_check.py で回す。
+消す名（★(773)）：mp＝MilitaryPowerId（と財〈兵力〉）／al＝DeletedAl1849 の名簿の名（OpiumPossession・OpiumAddiction・HabitProfile・TensionReason.Opium・StrikeProductionHit・TheftPoolSum ほか 22）と Habit.。他の枝の足した行で grep＝0 件（al の足した行の〈兵力〉1 件は事前登録の重なりの説明の文だけ）。
+持ち主のファイルの重なり：mp と al で 3 ファイル（Validation.cs :73／:157・MilitaryTests.cs :334・:544／:913・:1036・RetiredNameRosterTests.cs 別の行）・docs/機能の台帳.md の錨。git merge-tree は 3 組とも衝突 0。al は財の番号を数字で書かない（Catalog.OpiumId〔83＜88〕を名で読む）。
+焼き込み：無し（al は係数を消すだけ＝名簿 82・232・233 の値と A079 の削除の線の扱い）。
+
+== 1. 腕 Z ==
+起こす。木 A＝基点＋予言＋mp（al を入れる前）。段は stage.py が決める＝段 2 の見込み（goods.json・world.json・計器の表の中身が動く）。
+宣言（mp の事前登録 [4] と追記 1 の最終のまま）：
+ --rewritten-tables mongood_s@scripts/instruments/c252mp/rows_minus_mp.py,nationgood_s@scripts/instruments/c252mp/rows_minus_mp.py,tradeskip_s@scripts/instruments/c252mp/rows_minus_mp.py,osolve_s@scripts/instruments/c252mp/osolve_mp.py,invade_s@scripts/instruments/c252mp/invade_mp.py
+ --known-extra spend_s:slotId
+ --cost-allow 消費：,価格：,最低賃金の籠の走査,中身の無い物：
+ --tests-delta 1
+予言：道具の判定は〈不一致〉の見込み。理由は次の型だけ：
+ ① 成績表（素の 5 種・計器つき 10 種）の改行（CR）と SOURCE-HASH の行と〈下流の無い財〉の行の 89 以上の番号の −1（armz_norm_mp.py が 0 を返す）。
+ ② 注視の表：MONSUM の鍵の宇宙が基準の mongood_s の兵力の鍵の数（mon_mp_keys.py＝84）だけ減る（他は一致）。
+ ③ cearn_s・cpop_s（・flow_s）の経路の列の〈.cs:行〉（道具の写しが拾えない時）。
+読みの規則（結果の前に固定）：違いが ①〜③ だけ（宣言の表は台本が rc=0・spend_s は slotId の列だけ）なら〈判定: 恒等（測った種で一致）〉と読む。spend_s の slotId の違いは腕 Z の後に台本で数え、全て「基準の値−1」か（89 以上の財の席と余りの席）を記録に書く（反証役 v の低・記録だけ）。.cost は推定の秒と件数の行が一致（--cost-allow の行を除く・CPU 秒・壁・負荷の行は揺れ）。他の違いが 1 つでもあれば恒等でない＝mp を外し、基点＋al の木で M と S11 を起こし直す（2 回目の腕 Z は起こさない）。政治の表で違えば StateMonopolyBreadth の割る数（反証役 v の中 2）を先に疑う。
+セーブの形は欄が変わらない（財の数だけ減る）＝savetest は ⓪ の中。
+
+== 2. ⓪（合わせた木 B＝基点＋予言＋mp＋al）==
+回す。理由：合わせた木の SimCore はどちらの線のフルスイートの木（48e22a3ac・fa96012e7）とも違う。
+予言：Category!=FullLength 4004 本（4019＋1−16）＝--list-tests と一致・赤 0・スキップは前からの 1 本だけ・FullLength 6/6・savetest OK・leakhunt 違反なし。
+危うい所〈推〉：al が軌道で取り直した WriterRatchetTests:409・:414・:544 と NationalConsciousnessRemovedTests:120 の値は al の木の軌道。mp は恒等の見込みなので木 B でも同じ〈推〉。赤なら持ち主を決めて外す（合流は試験を直さない）。
+
+== 3. 成績表のバイト一致（M・S11 は木 B）==
+M・S11 は m1848 とバイト一致しない（al は挙動の線＝阿片の需要・窃盗・罷業が消えて軌道が動く）。
+素の 5 種：回す（al を採るなら次の腕 Z の B5 のため）。
+推定の計算量：上限 248.5 秒の内〈推〉（al の見積もり 0 秒以下・ただし宣言の表で覇権の判定 +9.3%・建設 −25%・請求 −21.5%）。基線 M 231.9 秒から ±5 秒の外なら記録に書く（門にしない）。
+
+== 4. 合わせた木で動く物（記録・門にしない・al の事前登録の予言のまま）==
+- read_al.py：阿片の緊張の行・阿片の法の段の行と動き・罷業の州の行・窃盗÷所得・habitlg_s の行は M・S11 とも〈列なし〉〈表なし〉か 0。
+- 阿片の産出・需要・清の輸入・英の輸出は予言しない（〈推〉で需要は増える側）。困窮の需要も消した形は〈AI の推奨・確認待ち〉（al の追記 2 (c)）＝腕と基線の数を並べて記録の先頭に書く。
+- .cost の建設と請求の件数を基線と並べる（反証役 v の低 5）。
+- 機構の働きの門は al の単体の機構の試験 BundleAlphaRemovalTests G1〜G4（突然変異 μ1〜μ3 の表＝measurements/m1849_20261213_mut_al.txt）＝⓪ で緑を読む。
+
+== 5. 止める線と記録の段（結果の前に分けて書く）==
+止める線（保留にする＝作者 2026-12-03「それでよい」）：クラッシュ・非有限（NaN）・保存則（leakhunt）・発散（1e10 倍）・savetest・FullLength・計算量 ＞248.5 秒・機構の試験の赤（ソースを走査する番人を含む）・腕 Z が上の読みで恒等でない（mp だけを外す）。
+記録の先頭に書いて採る（段 ④・上書き 1・17 (e)）：1 四半期 100 倍・空洞化 1/10 未満（件ごとに、基線の同じ種で同じ州がピークの 1/4 未満なら〈元からの弱さ〉＝種 1〜10 は D:/PoB_work/keep_1848/base_ins・種 11〜20 は E:/PoB_work/keep_1848/a11〔計画の文の keep_1836/a11 は (1848) で消えた前の基線の道＝今の基線 m1848 の a11 を使う〕・〈線が原因〉も記録の先頭に書いて採る）・名目 GDP 0 の続き・史実の桁の外れ。
+記録だけ：戦争の 4 つの数（A060）・NG・英の国債の不履行・国力・史実度・4. の当たり外れ。
+最終の採否は S11 で 1 回（同じ止める線）。
+
+== 6. 重い仕事の順 ==
+⓪（E:）→ 腕 Z（段 2・D:）と S11（E:・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身〔m1740 の名簿から habitlg_s を除いた 107 本〕）を同時・FullLength と savetest・leakhunt（E:）も ⓪ の緑の後に並べる → S11 の後に素の 5 種（E:） → 腕 Z の判定の後にその生を消す → M（D:）（(1848) と同じ形）。

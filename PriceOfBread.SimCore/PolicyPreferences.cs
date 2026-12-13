@@ -17,8 +17,6 @@ public enum PolicyAxis
     NavyUpkeep,
     ChildLabor,
     MilitaryExport,
-    OpiumPossession,
-    OpiumExport,
     ImmigrationRestriction,
     MonetaryStandard,
     CapitalMobility,
@@ -284,11 +282,6 @@ public static class PolicyPreferences
                 return trad ? 0.5 : modern ? -0.5 : 0;
             case PolicyAxis.MilitaryExport:
                 return modern ? -w.Coef.MilitaryExportPrefScale * MilitaryOutputShare(w, e.NominalGdp) : 0;
-            case PolicyAxis.OpiumPossession:
-                return mass ? 1.0 + w.Coef.OpiumBanPrefScale * NationalOpiumAddiction(w)
-                     : modern ? -w.Coef.OpiumTradePrefScale * OpiumOutputShare(w, e.NominalGdp) : 0;
-            case PolicyAxis.OpiumExport:
-                return modern ? -w.Coef.OpiumTradePrefScale * OpiumOutputShare(w, e.NominalGdp) : 0;
             case PolicyAxis.ImmigrationRestriction:
                 if (w.TotalPopulation <= 1e-9) return 0;
                 double inflowRate = Math.Max(0, w.LastImmigration) / w.TotalPopulation;
@@ -388,31 +381,6 @@ public static class PolicyPreferences
         }
         return PoliticalQuantities.Clamp01(v / gdp);
     }
-
-    private static double OpiumOutputShare(World w, double gdp)
-    {
-        int g = w.Coef.OpiumGoodId;
-        if (gdp <= 1e-9 || g < 0) return 0;
-        double v = 0;
-        foreach (var r in w.Regions)
-        {
-            if (g >= r.Markets.Length) continue;
-            v += r.Markets[g].LastProduced * Catalog.RefPrices[g];
-        }
-        return PoliticalQuantities.Clamp01(v / gdp);
-    }
-
-    private static double NationalOpiumAddiction(World w)
-    {
-        double add = 0, size = 0;
-        foreach (var r in w.Regions)
-        {
-            double rp = r.SumPopulation();
-            add += r.OpiumAddiction * rp; size += rp;
-        }
-        return size > 1e-9 ? add / size : 0;
-    }
-
 
     internal static double ArmyStake(PolicyAxis a)
         => a is PolicyAxis.Coercion or PolicyAxis.ConscriptionLaw ? 1.0 : 0.0;

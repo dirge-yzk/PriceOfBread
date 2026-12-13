@@ -74,8 +74,6 @@ public static class Government
                 int after = StepLevel(before, t, w, PolicyAxis.CivilianArms);
                 w.CivilianArmsBan = after == 1;
             }),
-        new(PolicyAxis.OpiumPossession, w => (int)w.OpiumPossession, (w, v) => w.OpiumPossession = (ReformLevel)v, (w, p) => (int)p.OpiumPossession, 2, Stage: 2),
-        new(PolicyAxis.OpiumExport, w => w.OpiumExportBan ? 1 : 0, (w, v) => w.OpiumExportBan = v == 1, (w, p) => p.OpiumExportBan ? 1 : 0, 1),
         new(PolicyAxis.Nationalization, w => w.NationalizeRailways ? 1 : 0, (w, v) => w.NationalizeRailways = v == 1, (w, p) => p.NationalizeRailways ? 1 : 0, 1),
         new(PolicyAxis.Nationalization, w => w.NationalizeMines ? 1 : 0, (w, v) => w.NationalizeMines = v == 1, (w, p) => p.NationalizeMines ? 1 : 0, 1),
         new(PolicyAxis.Nationalization, w => w.NationalizeMilitary ? 1 : 0, (w, v) => w.NationalizeMilitary = v == 1, (w, p) => p.NationalizeMilitary ? 1 : 0, 1),
