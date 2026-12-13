@@ -4,7 +4,7 @@ using Xunit.Abstractions;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1838) c249hl 主食の好む食の割合 λ を月の流れの比で決める機構の試験 G1a・G1b・G1c・G2・G3。事前登録 measurements/m1838_20261213_prereg_hl.txt。
+/// <summary>(1838) c249hl 主食の好む食の割合 λ を月の流れの比で決める機構の試験 G1a・G1b・G1c・G1d・G2・G3。事前登録 measurements/m1838_20261213_prereg_hl.txt。
 /// λ の比べに使う予算＝min(b, 前の月の稼ぎ＋b×その POP の 1 か月の世代の入れ替わりの率)（b＝月の頭の蓄え）。借りの入口 F2Short は b のまま。
 /// 盤面は英国の開幕の首都の州（単一の州）に主食 5 財の値・十分な在庫・POP の蓄えと前の月の稼ぎを置いた 1 か月（EconomyStep.Run）。商人の取り分と専売を 0 にした＝買い値は m.Price。
 /// 期待はエンジンの関数を呼ばず、試験の側に書き下した手の算術（主食 5 財の必要量 0.55・0.20・0.25・0.06・0.04〔goods.json〕と試験が置いた値）。
@@ -30,7 +30,7 @@ public class StapleLambdaFlowTests
     }
 
     /// <summary>1 か月だけ回す。判定する POP に 1 人あたりの蓄え b と前の月の稼ぎ e を置く（他の POP は蓄え 1e12・稼ぎは盤面のまま）。</summary>
-    static Region Month(double bHead, double eHead, double[]? px = null, Action<Coefficients>? coef = null)
+    static Region Month(double bHead, double eHead, double[]? px = null, Action<Coefficients>? coef = null, Action<Region>? setup = null)
     {
         bool saved = Instruments.On;
         Instruments.On = false;
@@ -48,6 +48,7 @@ public class StapleLambdaFlowTests
                 if (Judged(r, i)) { p.SetSavings(bHead * p.Size); p.EarnedPerMonth = new MoneyPerMonth(eHead * p.Size); }
                 else p.SetSavings(1e12);
             }
+            setup?.Invoke(r);
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             return r;
         }
@@ -103,6 +104,32 @@ public class StapleLambdaFlowTests
         _out.WriteLine($"判定 {n}・λ {lam:G10}・パンの需要の差 {Bread(r5) - Bread(r0):G10}");
         Assert.True(n >= 3, $"判定した POP が少ない {n}");
         Rel(size * lam * 0.55, Bread(r5) - Bread(r0), 1e-9, "蓄え 1.0 の稼ぎ 0→5 のパンの需要の差");
+    }
+
+    /// <summary>(1838) 腕の前の反証役の指摘 1 で足した G1d：蓄えを均した項 b×r を縛る。判定する POP の年齢の分布を試験が置く
+    /// （男の 16〜21 歳の層＝11 層の添字 8 に 0.5・男の 21〜31 歳の層＝添字 10 に 0.5）＝r は手で書き下せる：
+    /// 1 か月に大人へ入る割合 e＝0.5÷（5 年×12 か月）・大人（21 歳以上）の割合 a＝0.5・r＝e÷(a＋e)＝1÷61。
+    /// 稼ぎ 0 で蓄え B＝61×0.8 と 61×1.2（1 人あたり）＝b×r が 0.8 と 1.2（C_min 0.55 と C_pref 1.589 の間）＝λ の差は 0.4÷(C_pref−C_min)。</summary>
+    [Fact]
+    public void G1d_稼ぎが0でも大きい蓄えは世代の入れ替わりの率で均した分だけ好む食に回る()
+    {
+        const double e = 0.5 / 60.0, a = 0.5, rr = e / (a + e);   // 手の算術（エンジンの GenerationalMix を呼ばない）
+        static void ages(Region r)
+        {
+            for (int i = 0; i < r.Pops.Count; i++)
+            {
+                if (!Judged(r, i)) continue;
+                var p = r.Pops[i];
+                Assert.True(p.Ages.Length == 22, $"年齢の配列が 11 層でない（{p.Ages.Length}）＝盤面の前提が崩れた");
+                var x = new double[22]; x[8] = 0.5; x[10] = 0.5; p.Ages = x;
+            }
+        }
+        var r1 = Month(0.8 / rr, 0, setup: ages); var r2 = Month(1.2 / rr, 0, setup: ages);
+        double size = JudgedSize(r1, out int n);
+        double expect = size * (1.2 - 0.8) * 0.55 / (CPref - CMin);
+        _out.WriteLine($"判定 {n}・r {rr:G10}・パンの需要 {Bread(r1):G10}→{Bread(r2):G10}・差 {Bread(r2) - Bread(r1):G10}・期待 {expect:G10}");
+        Assert.True(n >= 3, $"判定した POP が少ない {n}");
+        Rel(expect, Bread(r2) - Bread(r1), 1e-9, "稼ぎ 0 の蓄え 61×0.8→61×1.2 のパンの需要の差");
     }
 
     [Fact]
