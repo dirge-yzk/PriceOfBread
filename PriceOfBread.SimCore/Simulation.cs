@@ -1736,12 +1736,8 @@ public sealed class Simulation
                 r.StateMonopolyMargins = World.StateMonopolyMargins;       // StateMonopolyMargins〔履歴 Simulation.cs#215〕
                 // EconomyStep が monRent に乗算する。〔履歴 Simulation.cs#217〕
                 r.MonopolyRentFactor = monopolyRentFactorNat;
-                // 漏れ率は州の行政充足率が決める＝★清が禁止後に国産阿片を激増させた史実（1860年代に国産が輸入を上回る）が 「弱い行政 × 高い価格」から出る。〔履歴 Simulation.cs#218〕
-                r.ContrabandProductionFactor = World.Coef.OpiumAddictionGrowth > 0 && World.OpiumPossession == ReformLevel.Full
-                    ? Contraband.LeakFraction(r.AdminFill, World.Coef)
-                    : 1.0;
                 // EconomyStep が該当財の利潤を国庫へ移す。〔履歴 Simulation.cs#219〕
-                r.NationalizedMask = nationalizedMaskNat;
+                r.NationalizedMask = nationalizedMaskNat;   // 〔履歴 Simulation.cs#218〕阿片の闇栽培の因子は (1849) で消した（台帳 A079）
                 // 倍率排除④：女性参加・児童労働を連続状態（賃金保持・合法度）から複製。実効値は LaborSupply が家計困窮・就学を加味して創発。
                 r.WomenWageRetention = World.WomenWageRetention;          // 賃金保持（連続）。女性参加・女性識字の駆動
                 r.ChildLaborLegal = World.ChildLaborLegal;                // 児童労働の合法度（連続）。子供の労働/就学の時間配分を律する

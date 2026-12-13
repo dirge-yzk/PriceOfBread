@@ -191,7 +191,6 @@ public enum TensionReason
     Threat,             // 勢力の脅威
     Proximity,          // 勢力圏への接近
     Colonial,           // 植民地の競合
-    Opium,              // アヘン交易
     Provocation,        // 挑発
     Appeasement,        // 緊張の緩和
     ProvocationSpread,  // 近隣への挑発の波及
@@ -631,7 +630,6 @@ public sealed class Diplomacy
         TensionReason.Threat => "軍事的緊張",
         TensionReason.Proximity => "勢力圏への接近",
         TensionReason.Colonial => "経済摩擦",     // 植民地の競合＝市場と資源の奪い合い（束ね先）
-        TensionReason.Opium => "経済摩擦",        // アヘン交易の禁輸と密輸（束ね先）
         TensionReason.Provocation => "挑発により",
         TensionReason.Appeasement => "緊張の緩和",
         TensionReason.ProvocationSpread => "近隣への挑発の波及",
@@ -830,7 +828,6 @@ public sealed class Diplomacy
         ThreatTension(c);              // 経済/軍事大国であること自体が周囲の緊張を生む（覇権防止）
         RouteTension(c);               // RouteTension〔履歴 Diplomacy.cs#121〕
         IdeologyTension(c);            // 異なる政体は反目し同じ政体は親近する（イデオロギーのブロック化）
-        OpiumTension(c);               // P3：アヘン禁令国×輸出国の緊張（取締り・没収が敵意を積む＝林則徐→アヘン戦争）
         AffinityTensions(c);   // ★(spdip) 民族・法・保護の 3 本を 1 回の組の走査で（AffinityTensions の注）。民族/法の隔たり＝陣営化を強める（時代適合：民族≳法）。ProtectorTension＝P11同宗教保護
         StageTimer.Lap(ref lapD, StageTimer.DipTensions);
         StepDependency(c, month);   // 従属の整列(緊張抑制)・貢納(属国→宗主)・離反独立
@@ -1318,39 +1315,7 @@ public sealed class Diplomacy
         return target.ColonyList.Count > 0;
     }
 
-    // 清専用コードなし＝任意の輸入国×輸出国で発火。〔履歴 Diplomacy.cs#145〕
-    private void OpiumTension(Coefficients c)
-    {
-        if (c.OpiumAddictionGrowth <= 0 || c.OpiumBanTensionPerMonth <= 0) return;
-        var exporterOf = new Dictionary<Power, bool>(ReferenceEqualityComparer.Instance);   // (1589) S05-073 輸出国かの判定は b ごとに 1 回（読むだけの純関数）
-        foreach (var a in Powers)
-        {
-            if (a.Nation is not { } an || an.OpiumPossession == ReformLevel.None) continue;
-            foreach (var b in Powers)
-            {
-                if (b == a) continue;
-                if (b.Nation is { } bn && bn.OpiumExportBan) continue;   // 輸出を禁じた国とは揉めない（法が緊張の源を断つ）
-                if (!exporterOf.TryGetValue(b, out bool exporter))
-                {
-                    foreach (var col in b.ColonyList)
-                    {
-                        foreach (var g in col.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
-                        if (exporter) break;
-                    }
-                    // ColonyMass（本ファイル ColonyMass）と同じ両建て＝植民地格の州のResourcesも読む。〔履歴 Diplomacy.cs#146〕
-                    if (!exporter && b.Nation is { } bnw)
-                        foreach (var r in bnw.Regions)
-                        {
-                            if (r.Tier != RegionTier.Colonial) continue;
-                            foreach (var g in r.Resources) if (g == c.OpiumGoodId) { exporter = true; break; }
-                            if (exporter) break;
-                        }
-                    exporterOf[b] = exporter;
-                }
-                if (exporter && !AtWar(a, b) && !InDependency(a, b)) { AddTension(a, b, c.OpiumBanTensionPerMonth, TensionReason.Opium); }   // OpiumBanTensionPerMonth〔履歴 Diplomacy.cs#147〕
-            }
-        }
-    }
+    // 〔履歴 Diplomacy.cs#145〕〔履歴 Diplomacy.cs#146〕〔履歴 Diplomacy.cs#147〕阿片の禁令の緊張（OpiumTension）は (1849) で消した（台帳 A079）。
 
     /// <summary>
     /// TriggerWars の判定と、 プレイヤーの最後通牒の待ちの根拠が残っているかの判定が同じ 1 本を読む（純関数＝評価の順と短絡は旧のインラインと同じ）。〔履歴 Diplomacy.cs#149〕
@@ -1730,7 +1695,7 @@ public sealed class Diplomacy
                     {
                         double goal = 0;
                         if (_tensionWhy.TryGetValue(Key(p, q), out var why))
-                            foreach (var gr in (ReadOnlySpan<TensionReason>)[TensionReason.Initial, TensionReason.Revanchism, TensionReason.Secession, TensionReason.Colonial, TensionReason.Opium,
+                            foreach (var gr in (ReadOnlySpan<TensionReason>)[TensionReason.Initial, TensionReason.Revanchism, TensionReason.Secession, TensionReason.Colonial,
                                                                             TensionReason.Proximity, TensionReason.RouteDependence, TensionReason.Protector, TensionReason.Defection, TensionReason.WarResidue])
                                 if ((int)gr < why.Length) goal += why[(int)gr];
                         if (goal > c.RivalTensionThreshold

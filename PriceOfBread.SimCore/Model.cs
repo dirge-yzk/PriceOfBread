@@ -685,7 +685,6 @@ public sealed class Region
     public double SoapFill;
     public double InsuranceCoverage;
     public double MonopolyRentFactor = 1.0;
-    public double ContrabandProductionFactor = 1.0;
     public int NationalizedMask;
     public double SeizureChill;
     public double OldVintageCapital;
@@ -731,7 +730,6 @@ public sealed class Region
     public double ChildLaborLegal = 1.0;
     public int[] Resources = [];
     public string Culture = "", Religion = "";
-    public double OpiumAddiction;
     public double[]? ConstructionCarryover;
     public double SocialSecurity;
     public double HarvestFactor = 1.0;

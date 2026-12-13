@@ -239,8 +239,6 @@ public static class FactionSnapshot
         PolicyAxis.WartimeRationing => increase ? "戦時配給" : "配給の廃止",
         PolicyAxis.MilitaryExport => increase ? "軍需輸出の禁止" : "軍需輸出の解禁",
         PolicyAxis.CivilianArms => increase ? "民間の武器購入の禁止" : "民間の武器購入の許可",
-        PolicyAxis.OpiumPossession => increase ? "阿片の禁令" : "阿片の解禁",
-        PolicyAxis.OpiumExport => increase ? "阿片輸出の禁止" : "阿片輸出の解禁",
         PolicyAxis.NavyUpkeep => increase ? "海軍の増強" : "海軍の縮小",
         PolicyAxis.ImmigrationRestriction => increase ? "移民の制限" : "移民の受け入れ",
         PolicyAxis.SpecialistExitBan => increase ? "技術者の出国禁止" : "技術者の出国自由",

@@ -24,12 +24,11 @@ public sealed partial class InternationalMarket
     /// 目標−在庫＋需要×pow−domQ（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）。</summary>
     internal static double BuyPriceQty(Market m, double pow, double domQ) => m.TargetStock + m.LastDemand * pow - domQ - m.Stock;
 
-    /// <summary>(1392) 売り手の届き＝access×軍需の輸出の届き×孤立の輸出の因子×阿片の禁輸の漏れ（掛ける順はこのまま）。opiumBanned＝阿片の財で売り手の国が禁輸。</summary>
-    internal static double SellerReach(double access, double milAcc, double tariff, bool opiumBanned, double adminFill, Coefficients c)
+    /// <summary>(1392) 売り手の届き＝access×軍需の輸出の届き×孤立の輸出の因子（掛ける順はこのまま）。</summary>
+    internal static double SellerReach(double access, double milAcc, double tariff, Coefficients c)
     {
         double a = access * milAcc;
         if (c.IsolationExportWeight > 0) a *= IsolationExportFactor(tariff, c);
-        if (opiumBanned) a *= Contraband.LeakFraction(adminFill, c);
         return a;
     }
 
@@ -230,7 +229,7 @@ public sealed partial class InternationalMarket
         public List<(int user, int owner, Region r)> TransitUses = [];
         public Good?[] GoodById = [];
         public double[] ExRate = [], Tar = [], Corn = [], MilExportAcc = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [], PremRecv = [];
-        public bool[] Oban = [], Oexban = [], NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [];
+        public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
         public int[] SeaNodeOf = [], LandNode = [], NextS = [], CandS = [], PendS = [];
@@ -350,15 +349,13 @@ public sealed partial class InternationalMarket
         foreach (var g in nations[0].World.Region.Goods) goodById[g.Id] = g;
 
         var exRate = ClearScratch.Fit(ref sc.ExRate, nn); var tar = ClearScratch.Fit(ref sc.Tar, nn); var corn = ClearScratch.Fit(ref sc.Corn, nn);
-        var oban = ClearScratch.Fit(ref sc.Oban, nn); var oexban = ClearScratch.Fit(ref sc.Oexban, nn); var milExportAcc = ClearScratch.Fit(ref sc.MilExportAcc, nn);
+        var milExportAcc = ClearScratch.Fit(ref sc.MilExportAcc, nn);
         for (int i = 0; i < nn; i++)
         {
             var w0 = nations[i].World;
             exRate[i] = w0.FxRate;
             tar[i] = TariffRate(w0, c);
             corn[i] = CornFactor(w0.CornLaws);
-            oban[i] = c.OpiumAddictionGrowth > 0 && w0.OpiumPossession != ReformLevel.None;
-            oexban[i] = c.OpiumAddictionGrowth > 0 && w0.OpiumExportBan;
             milExportAcc[i] = w0.MilitaryExportAccess();
         }
 
@@ -808,7 +805,7 @@ public sealed partial class InternationalMarket
                 double lp = lpOf[t];
                 if (lp <= 1e-9 || m.Stock <= 1e-9) continue;
                 int ni = tr[t].nation;
-                double sellAcc = SellerReach(tr[t].access, milGood ? milExportAcc[ni] : 1.0, tar[ni], g == c.OpiumGoodId && oexban[ni], tr[t].r.AdminFill, c);   // (1392) 売り手の届き＝売り手の一覧と成約で 1 本
+                double sellAcc = SellerReach(tr[t].access, milGood ? milExportAcc[ni] : 1.0, tar[ni], c);   // (1392) 売り手の届き＝売り手の一覧と成約で 1 本
                 if (sellAcc <= 1e-12) continue;
                 double availS = m.Stock - m.TargetStock;
                 if (!(availS > 1e-12)) continue;
@@ -989,7 +986,6 @@ public sealed partial class InternationalMarket
                                         double xpS = BuyPriceQty(m, DetMath.Pow(ratioS, twoEps), m.LastProduced);
                                         double xnS = m.TargetStock + m.LastDemand * DetMath.Pow(ratioS, c.PriceElasticity) - m.LastProduced - m.Stock;
                                         double xS = tr[t].access * Math.Max(0, Math.Min(xpS, xnS));
-                                        if (g == c.OpiumGoodId && oban[ni]) xS *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
                                         double qS = Math.Min(left[s2], Math.Max(0, xS - unmetQ - skipQ));
                                         if (qS > 0) { addW = qS * Wg * potW; potNew[sn] += addW; skipQ += qS; }
                                     }
@@ -1071,7 +1067,7 @@ public sealed partial class InternationalMarket
                         rpT = RefGold(gd, tr[t].r, exRate[ni]);
                         xPriceOn = rpT > 1e-9 && unitA > 1e-9;
                         if (xPriceOn) powVal = DetMath.Pow(rpT / unitA, twoEps);
-                        sellAccB = SellerReach(tr[snA].access, milGood ? milExportAcc[siA] : 1.0, tar[siA], g == c.OpiumGoodId && oexban[siA], tr[snA].r.AdminFill, c);
+                        sellAccB = SellerReach(tr[snA].access, milGood ? milExportAcc[siA] : 1.0, tar[siA], c);
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
                         crossA = siA != ni;
@@ -1097,7 +1093,6 @@ public sealed partial class InternationalMarket
                     xPrice = xPriceOn ? BuyPriceQty(m, powVal, a1Q) : 0.0;
                     xNeed = m.TargetStock + m.LastDemand * a1Root - a1Q - m.Stock;
                     double X = tr[t].access * Math.Max(0, Math.Min(xPrice, xNeed));
-                    if (g == c.OpiumGoodId && oban[ni]) X *= Contraband.LeakFraction(tr[t].r.AdminFill, c);
                     double yPrice = rpS > 1e-9 ? (msA.LastProduced + msA.LastImport) * unitA / rpS - msA.LastDemand - msA.LastExport : 0.0;
                     double Y = sellAccB * Math.Max(0, Math.Min(yPrice, left[bestA]));
                     double pot = Math.Min(Math.Min(X, Y), left[bestA]);

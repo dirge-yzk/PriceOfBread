@@ -1209,7 +1209,7 @@ public static partial class Instruments
         double luxExp = 0;
         if (w.ExportsByGood is { } eg)
             for (int g = 0; g < eg.Length && g < Catalog.Goods.Length; g++)
-                if (Catalog.Goods[g].Tier == GoodTier.Luxury && !Habit.Of(w.Coef, g).Forms) luxExp += eg[g];
+                if (Catalog.Goods[g].Tier == GoodTier.Luxury) luxExp += eg[g];
         var st = S(w);
         return [("worldRealIncomePerCapitaPerMonth", F(w.WorldRealIncomePerCapitaPerMonth)), ("luxuryExportsPerClearing", F(luxExp)),
             ("luxuryRatioPopMonths", F(st.LuxPopMonths)), ("luxuryRatioNonPositivePopMonths", F(st.LuxNonPosPopMonths)), ("luxuryRatioInvalidPopMonths", F(st.LuxInvalidPopMonths)), ("luxuryRatioNonPositiveSizeSum", F(st.LuxNonPosSizeSum))];
@@ -1721,8 +1721,7 @@ public static partial class Instruments
             st.QGateObs = st.QGateClosed = st.QShortMonths = st.QRUnder1Months = 0; st.QInterest = st.QRevenue = st.QDirect = st.QIndirect = st.QShortfall = st.QBorrowed = 0;
             st.FacStarted = st.FacStartedClosed = st.FacDone = st.FacDoneClosed = st.FacDoneClosedAtStart = 0;
         }
-        RegionRows(sk, seed, q, sim);
-        HabitlgTable(sim, seed, q);     // HabitlgTable〔履歴 Instruments.cs#300〕
+        RegionRows(sk, seed, q, sim);   // 〔履歴 Instruments.cs#300〕〔履歴 InstrumentsHabitlg.cs#1〕〔履歴 InstrumentsHabitlg.cs#2〕表 habitlg_s（阿片の依存の在庫）は (1849) で消した（台帳 A079）
         DiscTable(sk, seed, q, sim);    // DiscTable〔履歴 Instruments.cs#303〕
         EngineerTable(sk, seed, q, sim);   // EngineerTable〔履歴 Instruments.cs#304〕
         ClockTable(sk, seed, sim);         // ClockTable〔履歴 Instruments.cs#305〕
@@ -1875,23 +1874,12 @@ public static partial class Instruments
     /// <summary>州ごとの四半期の人口の流れ（千人）。四半期の末に <c>region</c> と <c>migration</c> の行へ書いて0へ戻す。</summary>
     sealed class RegionFlow
     {
-        public double MigrationOutK, MigrationInK, CrossBorderOutK, CrossBorderInK;
-        public double TheftPoolSum, TheftRecipientsEarnedSum;   // TheftRecipientsEarnedSum〔履歴 Instruments.cs#415〕
+        public double MigrationOutK, MigrationInK, CrossBorderOutK, CrossBorderInK;   // 〔履歴 Instruments.cs#415〕〔履歴 Instruments.cs#417〕窃盗の列と積みは (1849) で消した（台帳 A079）
         public Dictionary<Region, double>? MigrationTo;   // 出る州→入る州ごとの量（四半期の合計・州の間の移民だけ）
         public Dictionary<Region, double>? CrossBorderTo; // CrossBorderTo〔履歴 Instruments.cs#416〕
     }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Region, RegionFlow> Flows = new();
     static RegionFlow FlowOf(Region r) => Flows.GetValue(r, _ => new RegionFlow());
-
-    /// <summary>
-    /// 州の中で閉じる移転（盗む側も受ける側も同じ州）なので、州ごとの行で〈窃盗の受け取り÷受け手の所得〉が読める（flow_s は国×階級で州を分けない）。〔履歴 Instruments.cs#417〕
-    /// </summary>
-    internal static void Theft(Region r, double pool, List<Pop> recipients)
-    {
-        var f = FlowOf(r); f.TheftPoolSum += pool;
-        double e = 0; foreach (var p in recipients) e += Calendar.OneMonthOf(p.LastEarnedPerMonth).Value;
-        f.TheftRecipientsEarnedSum += e;
-    }
 
     /// <summary>州の間の移民（<c>Territory.MoveRegion</c> の運搬の直後・読むだけ）。</summary>
     internal static void Migrated(Region src, Region dst, double sizeK)
@@ -1924,7 +1912,7 @@ public static partial class Instruments
         {
             sk.Region.WriteLine("quarter\tyear\tnationIndex\tnation\tregion\ttier\tactiveFlag\tpopulationK\truralPopulationK\topportunityIndex\tholdingFactor\twageFactor\tlandFactor\temploymentShare\tpushFactor\thousingFactor\twagePremium\tarableLand\t"
                 + "migrationOutKPerQuarter\tmigrationInKPerQuarter\tcrossBorderOutKPerQuarter\tcrossBorderInKPerQuarter\twarIntensity\tfoodFillShare\t"
-                + "theftPoolPerMonth\ttheftRecipientsEarnedPerMonth\tearnedPerMonth\t" + RegionProdHeaderText + "\t" + RegionExtraHeaderText);   // ttheftRecipientsEarnedPerMonth〔履歴 Instruments.cs#421〕
+                + "earnedPerMonth\t" + RegionProdHeaderText + "\t" + RegionExtraHeaderText);   // ttheftRecipientsEarnedPerMonth〔履歴 Instruments.cs#421〕
             sk.Migration.WriteLine("quarter\tfromRegion\ttoRegion\tmovedKPerQuarter\trouteKm");   // WriteLine〔履歴 Instruments.cs#422〕
             sk.RegionHeader = true;
         }
@@ -1958,7 +1946,7 @@ public static partial class Instruments
                 sk.Region.WriteLine(string.Join('\t', I(q), I(year), I(i), nation, r.Name, r.Tier.ToString(), "1", F(pop), F(rural),
                     F(Territory.Opportunity(r, c)), F(Territory.Holding(r, c)), F(wage), F(Territory.LandFactor(r, rural, c)), F(emp), F(push), F(hous), F(r.WagePremium), F(r.ArableLand),
                     F(f.MigrationOutK), F(f.MigrationInK), F(f.CrossBorderOutK), F(f.CrossBorderInK), F(r.LastWarIntensity), F(foodNeed > 0 ? foodMet / foodNeed : 1),
-                    F(Calendar.PerQuarterToPerMonth(f.TheftPoolSum)), F(Calendar.PerQuarterToPerMonth(f.TheftRecipientsEarnedSum)), F(earned)) + "\t" + string.Join('\t', RegionProdRow(r).Select(F)) + "\t" + extraRows[r]);   // F〔履歴 Instruments.cs#426〕
+                    F(earned)) + "\t" + string.Join('\t', RegionProdRow(r).Select(F)) + "\t" + extraRows[r]);   // F〔履歴 Instruments.cs#426〕
                 if (f.MigrationTo is { } to)
                 {
                     foreach (var kv in to) if (kv.Value > 0) sk.Migration.WriteLine(string.Join('\t', I(q), r.Name, kv.Key.Name, F(kv.Value), RouteText(r, kv.Key)));
@@ -1982,7 +1970,7 @@ public static partial class Instruments
                     }
                     xto.Clear();
                 }
-                f.MigrationOutK = f.MigrationInK = f.CrossBorderOutK = f.CrossBorderInK = 0;   f.TheftPoolSum = f.TheftRecipientsEarnedSum = 0;
+                f.MigrationOutK = f.MigrationInK = f.CrossBorderOutK = f.CrossBorderInK = 0;
             }
         }
     }

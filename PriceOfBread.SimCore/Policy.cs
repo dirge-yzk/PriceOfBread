@@ -115,8 +115,6 @@ public sealed class NationPolicy
     public double SocialSecurityTarget;
     public double EducationSpendingTarget;
     public double AdminSpendingTarget = 0.5;
-    public ReformLevel OpiumPossession = ReformLevel.None;
-    public bool OpiumExportBan;
     public double CoercionTarget;
     public double ArmyUpkeepTarget = 0.27;
     public double NavyUpkeepTarget = 0.03;
@@ -143,7 +141,7 @@ public sealed class NationPolicy
         ChildLaborAllowed = o.ChildLaborAllowed; WorkHours = o.WorkHours; WomenRights = o.WomenRights;
         IncomeTaxTarget = o.IncomeTaxTarget; PollTaxTarget = o.PollTaxTarget; LandTaxTarget = o.LandTaxTarget; ProgressiveTaxTarget = o.ProgressiveTaxTarget;
         SocialSecurityTarget = o.SocialSecurityTarget; EducationSpendingTarget = o.EducationSpendingTarget;
-        AdminSpendingTarget = o.AdminSpendingTarget; OpiumPossession = o.OpiumPossession; OpiumExportBan = o.OpiumExportBan; ImmigrationRestriction = o.ImmigrationRestriction; SpecialistExitLaw = o.SpecialistExitLaw; CoercionTarget = o.CoercionTarget; ArmyUpkeepTarget = o.ArmyUpkeepTarget; NavyUpkeepTarget = o.NavyUpkeepTarget;
+        AdminSpendingTarget = o.AdminSpendingTarget; ImmigrationRestriction = o.ImmigrationRestriction; SpecialistExitLaw = o.SpecialistExitLaw; CoercionTarget = o.CoercionTarget; ArmyUpkeepTarget = o.ArmyUpkeepTarget; NavyUpkeepTarget = o.NavyUpkeepTarget;
         ColonialSuffrage = o.ColonialSuffrage; MigrantNativeSuffrage = o.MigrantNativeSuffrage;
 
         TariffTarget = o.TariffTarget; InterestRateTarget = o.InterestRateTarget;

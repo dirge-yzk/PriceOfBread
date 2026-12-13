@@ -347,10 +347,6 @@
                         <!-- 「不足 —」「製品1あたり: …」「月ごとの消費: …」の3行は全廃（作者フィードバック2026-08-10 項目4）＝
                              どの材がどれだけ要り、いくら払い、どれだけ届いたかは、上の生産コスト欄が材ごとに1行で言っている。
                              貿易行（輸入依存度・独占上乗せ・首位輸出国・首位輸入国）も同日 項目2で全廃済み。 -->
-        <!-- アヘン中毒度：アヘンのノードを選んだ時だけ表示。★禁令のチェックボックスは廃止（禁制品doc C3/U4・2026-07-30）＝法2本は法律タブ -->
-                        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding ProdDetail.IsOpium}" Margin="0,4,0,0">
-                            <TextBlock Text="{Binding OpiumLine}" Foreground="{StaticResource InkMutedBrush}" FontSize="{StaticResource FontBody}" VerticalAlignment="Center"/>
-                        </StackPanel>
                         <!-- 用途：財の流れの形の「加工先」と同じ表（作者の指示 2026-12-09「供給の網側でも、用途は材の流れと同じ表示に」）。先頭は国民がそのまま買う分。行を押すとその財へ移る（国民の行は移らない）。 -->
                         <TextBlock Text="用途" Classes="section" Margin="0,8,0,0" IsVisible="{Binding ProdFlowHasUses}"/>
                         <ctl:TableView x:Name="UsesTable" Snapshot="{Binding ProdFlowUses}" FillWidth="True" IsVisible="{Binding ProdFlowHasUses}"/>

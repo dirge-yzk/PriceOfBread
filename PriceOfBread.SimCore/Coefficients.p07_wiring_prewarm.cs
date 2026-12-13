@@ -68,9 +68,6 @@ public sealed partial class Coefficients
     public double MilitaryExportAccessFloor = 0.1;            // 禁止しても残る輸出口（Diplomacy.TradeAccess と同じ床＝全遮断はしない＝密輸・第三国再輸出の抽象）
     // --- 密輸の一般機構（禁制品doc C2・2026-07-30）：障壁（禁令）× 取り締まる力（行政充足率）。価格差は呼び出し側の式に既にある（Contraband.cs 参照）---
     public Share SmugglingMax = new(0.5);                         // 行政が完全に無力(AdminFill=0)なとき禁令をすり抜ける割合
-    // --- 阿片の法（禁制品doc C3・2026-07-30）：旧 bool の行政禁令 OpiumBan を議会を通る法2本へ。賛否は保有から創発させる ---
-    public double OpiumBanPrefScale = 4.0;                    // 全国中毒度→大衆の禁令要求の上乗せ（中毒0.2で+0.8＝他軸と同水準の強い要求）
-    public double OpiumTradePrefScale = 10.0;                 // 阿片の生産額シェア→売る側の資本の反対強度（軍需輸出と同スケール）
     // --- プランテーション（プランテーションdoc D6・2026-07-30）：地代取り分を州別・財別へ ---
     public Share PlantationRentShare = new(0.6);                  // 賦存財のRGO（＝その州の輸出向け一次産品＝大農園/鉱山）の地代取り分の下限
     public int[] MilitaryTier3Goods = [Catalog.TankId, Catalog.DreadnoughtId];            // 戦車（陸tier3）・弩級戦艦（海tier3）

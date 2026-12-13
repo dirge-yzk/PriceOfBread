@@ -856,7 +856,6 @@ public partial class GameViewModel
             ExportShareLine = trade.ExportShare,
             TopProducerLine = trade.TopProducer,
             TopExporterLine = trade.TopExporter,
-            IsOpium = gi == _player.Coef.OpiumGoodId && _player.Coef.OpiumAddictionGrowth > 0,   // アヘン禁令を生産タブのアヘンノードに出す（2026-07-20ユーザー指示）
             Title = d.Name,
             Tier = TierLabel(gi),   // 見出しだけ素材の産地区分を出す（作者要望2026-09-07 (4)）
             LegalMonopoly = legalMonopoly,
@@ -1242,7 +1241,6 @@ public sealed partial class ProdDetail : ObservableObject
     // ★2026-09-20（M5）：専売のチェックボックスは**エンジンの真値1本**を読み書きする（UI側に鏡を持たない）。
     //   ⚠無引数コンストラクタ（設計時のみ）では null＝MonopolyOn は常に false・押しても何も起きない。
     private readonly World? _w;
-    public bool IsOpium { get; init; }   // この財がアヘン（かつ依存機構ON）＝詳細パネルにアヘン禁令チェックを出す
     [ObservableProperty, NotifyPropertyChangedFor(nameof(SurplusHead))] private string _title = "";
     /// <summary>州別の工場の「過不足」の見出し＝「＜選んだ財＞の過不足」（何の過不足か分かるように・作者の指示 2026-11-29）。</summary>
     public string SurplusHead => Title + "の過不足";

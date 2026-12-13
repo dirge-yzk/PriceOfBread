@@ -25,7 +25,6 @@ internal static class Tg
     internal static bool Armycmd = true;   // (1749) armycmd_s
     internal static bool Cwend = true;   // (1359)
     internal static bool Lawstep = true;   // (1372)
-    internal static bool Habitlg = true;
     internal static bool Idn = true;
     internal static bool Invfin = true;   // (1478) invfin_s・invfinr_s
     internal static bool LawGate = true;
@@ -90,7 +89,6 @@ internal static class Tg
         Armycmd = Instruments.Wants("armycmd_s");   // (1749)
         Cwend = Instruments.Wants("cwend_s");   // (1359)
         Lawstep = Instruments.Wants("lawstep_s");   // (1372)
-        Habitlg = Instruments.Wants("habitlg_s");
         Idn = Instruments.Wants("idn_s");
         Invfin = Instruments.Wants("invfin_s") || Instruments.Wants("invfinr_s");   // (1478)
         LawGate = Instruments.Wants("lawgate_s");

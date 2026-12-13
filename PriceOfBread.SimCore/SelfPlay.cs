@@ -261,8 +261,6 @@ public sealed class UtilityAgent : INationAgent
         GateLaw(ref shared, w, PolicyAxis.Nationalization, w.NationalizeOil ? 1 : 0, p.NationalizeOil ? 1 : 0, 1, v => p.NationalizeOil = v != 0);
         GateLaw(ref shared, w, PolicyAxis.Nationalization, w.NationalizeElectricity ? 1 : 0, p.NationalizeElectricity ? 1 : 0, 1, v => p.NationalizeElectricity = v != 0);
         GateLaw(ref shared, w, PolicyAxis.NationalizationAll, w.NationalizeAll ? 1 : 0, p.NationalizeAll ? 1 : 0, 1, v => p.NationalizeAll = v != 0);
-        GateLaw(ref shared, w, PolicyAxis.OpiumPossession, (int)w.OpiumPossession, (int)p.OpiumPossession, (int)ReformLevel.Full, v => p.OpiumPossession = (ReformLevel)v);
-        GateLaw(ref shared, w, PolicyAxis.OpiumExport, w.OpiumExportBan ? 1 : 0, p.OpiumExportBan ? 1 : 0, 1, v => p.OpiumExportBan = v != 0);
         GateLaw(ref shared, w, PolicyAxis.CapitalMobility, w.CapitalControlLaw ? 1 : 0, p.CapitalControlTarget ? 1 : 0, 1, v => p.CapitalControlTarget = v != 0);
         void GateTax(PolicyAxis a, double cur, double tgt, Action<double> set)
             => GateLaw(ref shared, w, a, Government.TaxStage(a, cur), Government.TaxStage(a, tgt), Government.TaxLawStages, v => set(Government.TaxValue(a, v)));
@@ -318,8 +316,6 @@ public sealed class UtilityAgent : INationAgent
     private const double EducationEaseFloor = 0.3;
     private const double EducationEaseSpan = 0.7;
     private const double FiscalTaxStressMult = 0.4;
-    private const double OpiumBanHysteresis = 0.3;
-    private const double OpiumFullBanRatio = 2.0;
     private const double FireSaleFiscalStress = 0.7;
     private const double MobilizeOutmatchRatio = 1.2;
     private const double MobilizeLosingScore = 0.5;
@@ -1042,30 +1038,6 @@ public sealed class UtilityAgent : INationAgent
             StepLawToward(w, PolicyAxis.SerfEmancipation, (int)p.SerfEmancipation, (int)p.SerfEmancipation + 1, 2, v => p.SerfEmancipation = (ReformLevel)v);
             if (room > EmancipationRentRoom || famine)
                 StepLawToward(w, PolicyAxis.LandReform, (int)p.LandReform, (int)p.LandReform + 1, 2, v => p.LandReform = (ReformLevel)v);
-        }
-
-        if (w.Coef.OpiumAddictionGrowth > 0)
-        {
-            double obAdd = 0, obSz = 0;
-            foreach (var r in w.Regions) { double rp = r.SumPopulation(); obAdd += r.OpiumAddiction * rp; obSz += rp; }
-            double obAvg = obSz > 1e-9 ? obAdd / obSz : 0;
-            double thr = w.Coef.OpiumBanThreshold;
-            p.OpiumPossession = obAvg > thr * OpiumFullBanRatio ? ReformLevel.Full
-                              : obAvg > thr ? ReformLevel.Limited
-                              : obAvg < thr * OpiumBanHysteresis ? ReformLevel.None
-                              : p.OpiumPossession;
-            {
-                double opiumPressure = 0;
-                if (w.Diplomacy is { } odip && w.SelfPower is { } oself)
-                    foreach (var other in odip.Powers)
-                    {
-                        if (ReferenceEquals(other, oself) || other.Nation is not { } ow2) continue;
-                        if (ow2.OpiumPossession == ReformLevel.None) continue;
-                        if (odip.Tension(oself, other) < w.Coef.OpiumExportPressureTension) continue;
-                        opiumPressure += other.TradeWeight;
-                    }
-                p.OpiumExportBan = opiumPressure > w.Coef.OpiumExportPressureThreshold;
-            }
         }
 
         if (w.SelfPower is { } spv && w.Diplomacy is { } dipv)

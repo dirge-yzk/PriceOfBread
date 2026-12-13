@@ -177,7 +177,7 @@ public static class EconomyStep
             double f = StapleHarvestFactor(region, id, regionLandFactor);
             self[id] = double.IsFinite(f) ? Math.Max(0.0, f) : 1.0;   // 追記 2：豊作も凶作も対称（自給の産出 sub＝必要量×自給率×収穫係数 と同じ向き）。非有限は 1（旧）へ倒れる
             subst[id] = CrossSubstitution(Math.Max(region.Markets[id].Price, Eps), g.RefPrice, stapleMeanRatio, coef.CrossElasticity);
-            double e = (g.BaseNeed + Habit.StockOf(region, Habit.Of(coef, id))) * demandGate[id];   // 消費の財のループの effBaseNeed と同じ式（ただし FoodIncludesAnimalProtein>0 なら消費側の主食だけ動物性の補正が掛かる・既定0で一致。医薬・住居の補正は無い）
+            double e = g.BaseNeed * demandGate[id];   // 消費の財のループの effBaseNeed と同じ式（ただし FoodIncludesAnimalProtein>0 なら消費側の主食だけ動物性の補正が掛かる・既定0で一致。医薬・住居の補正は無い）
             if (fdd is not null)
             {
                 eSum += e; hSum += e * f; hwSum += e * StapleHarvestFactor(region, id, 1.0);
@@ -740,7 +740,7 @@ public static class EconomyStep
         var inputCost = scratch.InputCost;         // 生産者ごとの投入支払い
 
         region.LastSubsistenceOutput = 0;   // 人2補完：自給産出の月次アキュムレータ（FoodMet/FoodNeedと同じ月次リセット）
-        // 読み手＝労働供給（LaborSupply）と阿片の困窮ゲート。〔履歴 EconomyStep.cs#86〕
+        // 読み手＝労働供給（LaborSupply）。〔履歴 EconomyStep.cs#86〕
         var lastSupply = scratch.LastSupply;
         for (int pi0 = 0; pi0 < region.Pops.Count; pi0++) lastSupply[pi0] = region.Pops[pi0].SupplyFill;
         // MultiNationSim.DistributeWorldRealIncome が世界の値（分母）を作る時点で読む欄と同じ値＝分子と分母が同じ月・同じ欄（下の退避が上書きした後の欄を読むと分子だけ 1 か月新しい）。〔履歴 EconomyStep.cs#87〕
@@ -907,8 +907,7 @@ public static class EconomyStep
                 if (gdw.Tier == GoodTier.Staple || s.GoodId == Catalog.LivestockId)
                     boost *= System.Math.Max(0.0, 1.0 - (s.GoodId == Catalog.LivestockId ? coef.WarLivestockOutputDamage : coef.WarFarmOutputDamage) * region.LastWarIntensity);
             }
-            // 残るのは闇栽培＝ Simulation が州の行政充足率から設定した ContrabandProductionFactor（禁止していない州は 1.0）。〔履歴 EconomyStep.cs#124〕
-            if (s.GoodId == coef.OpiumGoodId && region.ContrabandProductionFactor < 1.0) boost *= region.ContrabandProductionFactor;
+            // 〔履歴 EconomyStep.cs#124〕阿片の闇栽培の因子は (1849) で消した（台帳 A079）。
             // 労働財（労働力・農業/高度労働力）の供給＝働ける人口：成人（男性＋女性×参加率）＋児童労働（許可時・半人前）。
             // 各人口の初回の労働供給 InitialWork を基準に正規化＝各人口の出発点に対する相対変化。徴兵・戦死で男が減ると締まり（失われた世代）、
             // 女性財産権法で緩み（+2割）、**児童労働の禁止は実物の供給ショック**（−2割超）→賃金上昇＝成人労働者は禁止に賛成する政治。
@@ -924,7 +923,7 @@ public static class EconomyStep
                 {
                     adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part
                            + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part);
-                    adults *= Habit.LaborFactor(coef, region);   // LaborFactor〔履歴 EconomyStep.cs#127〕
+                    // 〔履歴 EconomyStep.cs#127〕阿片の労働の削り（LaborFactor）は (1849) で消した（台帳 A079）。
                 }
                 // 倍率排除④：女性参加・児童労働を時間配分から創発（家計困窮×賃金保持×就学）。較正harness（学校なし・retention=0）では旧式に恒等一致。
                 lpop.ChildLaborRate = new Share(LaborSupply.ChildLaborRate(lpop, region, coef, lastSupply[lp]));   // 子供の労働時間割合（識字側＝TechEducationも同式を参照）
@@ -1397,9 +1396,7 @@ public static class EconomyStep
             double usePrice = Math.Max(m.Price, Eps);
             bool staple = good.Tier == GoodTier.Staple;
             bool foodNonStaple = !f2 && !staple && coef.FoodIncludesAnimalProtein > 0 && good.Nutrition > 0;   // ★塊1段1b：動物性タンパクも食卓の交差弾力に参加（肉高騰→パン/芋へ流れる＝ギッフェンの創発）
-            // アヘンは中毒度を1人あたり必要量に上乗せ（供給→消費→中毒→需要 の正のフィードバック・実験）
-            var habit = Habit.Of(coef, gi);   // 習慣性の無い財は全て 0〔履歴 EconomyStep.cs#203〕
-            double effBaseNeed = good.BaseNeed + Habit.StockOf(region, habit);
+            double effBaseNeed = good.BaseNeed;   // 〔履歴 EconomyStep.cs#203〕〔履歴 EconomyStep.cs#234〕〔履歴 EconomyStep.cs#235〕阿片の依存の在庫と更新・困窮の門は (1849) で消した（台帳 A079）＝阿片は普通の奢侈品の式
             // 公共医療（社会保障）は医薬品の消費を増やす＝資材を消費（pop が予算内で買う＝保存則安全）。
             if (gi == coef.MedicalGoodId) effBaseNeed *= 1.0 + region.SocialSecurity * coef.MedicalWelfareBoost;
             // 過密/スラムの疫病：都市化が**衛生（上下水道の充足率）**を上回ると疫病圧が立ち、医療(医者の役務)の需要が跳ねる。
@@ -1424,10 +1421,9 @@ public static class EconomyStep
                 effBaseNeed = coef.HousingNeedPerUrban * housingGate;
             }
             double popDemand = 0;
-            // ⚠ p.GoodNeed・p.GoodDemand は財ごとの作業欄＝飛ばすと前の財の値が残る＝この財の後段で2つを読むループも一緒に飛ばす     （新聞は識字・教育は子供・阿片は困窮から必要を作る＝対象外。〔履歴 EconomyStep.cs#207〕
+            // ⚠ p.GoodNeed・p.GoodDemand は財ごとの作業欄＝飛ばすと前の財の値が残る＝この財の後段で2つを読むループも一緒に飛ばす     （新聞は識字・教育は子供から必要を作る＝対象外。〔履歴 EconomyStep.cs#207〕
             bool needless = effBaseNeed == 0.0
                 && gi != Catalog.EducationId && gi != Catalog.NewspaperId
-                && !habit.Active
                 && !(isService[gi] && good.BaseNeed > 0);
             // ★必要の無い財は楔・価格弾力の冪を求めない（計算量・恒等）：下で使うのは POP のループ（needless なら回さない）と後段の POP のループ（同）だけ＝needless の財では値が読まれない。
             double stateMonop = 0, distM = 0, monRent = 0, guildRent = 0, insure = 0, buyerPrice = 0, priceFactor = 0;
@@ -1451,8 +1447,8 @@ public static class EconomyStep
             }
             if (!needless && !p2) consumedGoods++;
             if (insEnt is not null && !needless && !p2) insEnt.GoodBegin(staple || foodNonStaple ? 0 : good.Tier == GoodTier.Daily ? 1 : good.Tier == GoodTier.Luxury ? 2 : 3);   // foodNonStaple〔履歴 EconomyStep.cs#212〕
-            int pIdx = -1;   // 阿片の困窮ゲートが前月の補給の充足（lastSupply）を引く添字
-            bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi] && !habit.Forms) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
+            int pIdx = -1;   // POP の添字（所得の因子と λ を引く）
+            bool incomeElasticGood = incomeFactorOfPop is not null && ((good.Tier == GoodTier.Luxury && !isService[gi]) || (gi == Catalog.DomesticServiceId && coef.DomesticServiceIncomeFactorExponent > 0));   // incomeElasticGood〔履歴 EconomyStep.cs#213〕
             if (!needless && !p2)
             foreach (var p in region.Pops)
             {
@@ -1464,8 +1460,6 @@ public static class EconomyStep
                 // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
                 if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
                 // 経済の行動であって政治の量ではない＝食料の二重計上にならない（思想⑨）。〔履歴 EconomyStep.cs#218〕
-                if (habit.Active)
-                    p.GoodNeed = (good.BaseNeed * PoliticalQuantities.Clamp01(habit.MiseryScale * (1.0 - lastSupply[pIdx])) + Habit.StockOf(region, habit)) * p.Size;
                 double marketNeed = staple ? p.GoodNeed * Math.Max(0.0, 1.0 - p.SubsistenceShare * fdSelf[gi]) : p.GoodNeed;   // 自給分は市場に出さない（農民）。〔履歴 EconomyStep.cs#219〕
                 double demand = 0;
                 if (marketNeed > 0)
@@ -1530,14 +1524,6 @@ public static class EconomyStep
             double sold = coreSold + effSold;
             m.LastDemand = p2 ? m.LastDemand + totalDemand : totalDemand;                          // 次期の労働配分の重み（効率化需要も含む＝価格上昇に反映）
             clearPrice[gi] = m.Price;
-
-            // アヘン中毒度の更新：1人あたり消費が中毒を育てる（成長>減衰で発散＝供給した分だけ需要が膨らむ・実験）
-            if (habit.Forms)
-            {
-                double perCapita = totalPop > Eps ? sold / totalPop : 0;
-                if (insOn && !world!.WarmupFrozen) Instruments.HabitLgStep(region, coef, perCapita);   // WarmupFrozen〔履歴 EconomyStep.cs#234〕
-                region.OpiumAddiction = Habit.NextStock(habit, region.OpiumAddiction, perCapita);   // d＝0.2 でも労働−最大20%・満足−最大10%〔履歴 EconomyStep.cs#235〕
-            }
 
             // popが1単位も欲しがらなかった月は配列ごと落とす（null）＝BaseNeed=0 の財（鉄鉱石・機械…）に配列を作らない。〔履歴 EconomyStep.cs#236〕
             double[]? popBought = null;
@@ -2555,7 +2541,6 @@ public static class EconomyStep
         double wC = coef.ChildHandLaborWeight + (1.0 - coef.ChildHandLaborWeight) * m;
         double adults = lpop.AgeShareSpan(AgeSpan.Work15To65, 0) + lpop.AgeShareSpan(AgeSpan.Work15To65, 1) * part * wF
                       + coef.OldLaborFactor * (lpop.AgeShareSpan(AgeSpan.Old65Up, 0) + lpop.AgeShareSpan(AgeSpan.Old65Up, 1) * part * wF);
-        adults *= Habit.LaborFactor(coef, region);
         return adults + lpop.AgeShareSpan(AgeSpan.Child10To15) * wC * lpop.ChildLaborRate.Value;
     }
 
@@ -2589,7 +2574,7 @@ public static class EconomyStep
         {
             if (g.Tier != GoodTier.Staple || g.Id >= ng) continue;
             int id = g.Id;
-            double e = (g.BaseNeed + Habit.StockOf(region, Habit.Of(coef, id))) * demandGate[id];   // 消費のループの effBaseNeed と同じ式（旗 1 は動物性の補正を掛けない）
+            double e = g.BaseNeed * demandGate[id];   // 消費のループの effBaseNeed と同じ式（旗 1 は動物性の補正を掛けない）
             if (e == 0.0) continue;   // 必要の無い主食は籠に入れない（消費のループも回さない）
             sc.F2E[id] = e;
             var (sm, dm, mr, gr, ins) = BuyerWedge(region, coef, id, isService[id], guildShare, guildDeg);

@@ -17,8 +17,6 @@ public sealed partial class Coefficients
     public double CrimeUrbanWeight = 0.6;        // B-4：都市化（過密スラム・匿名性・相対的剥奪）が犯罪を増幅＝犯罪率×(1+これ×都市人口比)
     // === テーマG（社会・不満・格差・犯罪）===
     public double CriminalClassEnabled = 0.0;   // 犯罪者 POP の器の主フラグ（0 で犯罪者 POP を並べない・>0 で州の Pops の末尾に規模 0 の犯罪者 POP を足す）
-    public double StrikeProductionHit = 0.25;     // 本国の労働争議減産（no-graduated-unrest-stages）：組合容認かつ高闘争地域でstrikeIntensity×これ だけ操業停止
-    public double StrikeMilitancyThreshold = 0.5; // ストライキ開始の地域平均闘争度の中間閾値（革命未満の争議段）
     // === テーマF（政治・近代化回路）===
     // --- 政府・政策（介入レバー。スライダーは利益集団の力で律速して漸進）---
     public double PolicyBaseSpeed = 0.12;        // スライダーが目標へ寄る基本速さ（四半期）
