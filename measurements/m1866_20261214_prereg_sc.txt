@@ -1,0 +1,11 @@
+(1866) c256sc 事前登録（恒等・道具・0 の 100）・実装の前に単独でコミット
+[1] 恒等の線・予言 0：SimCore・Runner・App・Display・Tests・ident/ は 0 行。触るのは scripts/instruments/c253cr/selftest_cr.py の S4 だけ（出力の名の変更が要れば mut_run.py）。注とコメントだけではなく道具の試験の追加。
+[2] 消す物：無し。残す物：ident_check.py の規則（route_masked_same・strict）・S1〜S9 の既存の札。名簿：selftest_cr.py・mut_run.py に名簿の値は無い。
+    他の線との重なり：c256si は Politics.cs と Tests・c256dq は Dq1612FastPathTests.cs だけ＝重ならない。
+[3] 足す試験：S4 に 1 件（cearn_s と cpop_s の両方で 2 本）。腕の欄 a を Baz.cs:5:give:P にする（基準の既定は Foo.cs:5）。Baz.cs は基準にも腕の木にもあり、腕の 5 行目は書き換えたコードの行＝写し先でない・行数の内・コードの行で (a)(b)(c) を満たす。期待は〈宣言の無い違い〉（ファイル名が Foo.cs から Baz.cs へ変わったため）。
+    selftest の本数は 37 → 39 の見込み。
+    突然変異ごとの予言：mu6（ファイル名も伏せる）は新しい 2 本が赤（ほか 37 本は緑のまま）。mu1・mu2・mu3・mu5・mu7・mu8・mu9・mu10 の赤の一覧は m1862 の記録と同じ（新しい 2 本は赤にならない＝ファイル名の違いは mu6 だけが包む。mu3 は名前も伏せる広げ方なので新しい 2 本も赤になり得る＝実測して書く）。mu4 は以前から出力が出ない（落ちる）まま。
+    ソースを走査する番人の点検（㉘）：SimCore 0 行・scripts の写しが走査の束に掛かるので束を回す。書き換える件数の予言＝0。
+[4] 合流の腕 Z：SimCore・Runner・App・Display・データが 0 行なら腕 Z を起こさない〈AI の推奨〉。ident/ は 0 行。宣言は無し。
+[5] 門：selftest_cr 全て緑（39 本）・mut_run で mu6 が赤・出力 measurements/m1866_20261214_mut_selftest_sc.txt。最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）と走査の束を緑で回し sha を書く。
+[追記] 作者「全て推奨で」で推奨を採った。
