@@ -402,6 +402,41 @@ def _mask_route(v):   # (1851) 〈ファイル名.cs:行〉の行番号だけを
     return _ROUTE_NUM_RE.sub(r'\1:#', v)
 
 
+def _cearn_arm_info(name):   # (1862) c255mk：腕の木のファイルの（行の字のリスト, 基準の行の写し先の集合）。読めない・写像が None（同じファイル）なら None（腕の行は伏せない）
+    c = CEARN
+    key = (name, 'arminfo')
+    if key in c['maps']:
+        return c['maps'][key]
+    info = None
+    m = _cearn_map(name)
+    path = _cearn_path(name)
+    if m and path:
+        if c['arm_commit']:
+            bb = _git_bytes(c['root'], ['show', f"{c['arm_commit']}:{path}"])
+        else:
+            fp = J(c['tree'], path)
+            bb = open(fp, 'rb').read() if os.path.exists(fp) else None
+        if bb is not None:
+            info = ([x.rstrip(b'\r').strip() for x in bb.split(b'\n')], set(m.values()))
+    c['maps'][key] = info
+    return info
+
+
+def _arm_maskable(v):   # (1862) c255mk：腕の経路の欄 v の行番号を伏せてよいか＝腕の木のその行が (a) どの基準の行の写し先でもない (b) ファイルの行数の内 (c) 空行・注だけの行でない。経路の形でない欄は伏せる数字が無い＝True
+    mo = _ROUTE_RE.match(v)
+    if not mo:
+        return True
+    info = _cearn_arm_info(mo.group(1))
+    if info is None:
+        return False
+    lines, image = info
+    ln = int(mo.group(2))
+    if ln in image or not 1 <= ln <= len(lines) - (1 if lines and lines[-1] == b'' else 0):
+        return False
+    t = lines[ln - 1]
+    return bool(t) and not t.startswith(b'//')
+
+
 def route_masked_same(pa, pb, route_cols):   # (1855) c253cr：pa＝基準・pb＝腕。基準の経路の欄のうち _cearn_remap が「?」を付ける欄（写像があるのに写せない行）だけ行番号を伏せて行の多重集合を比べる。
     # 写像が None（同じファイル）の欄・写せた欄は伏せず、写した値と腕の値がバイトで一致を要す。経路の外の列・見出しもバイトで一致。写像が使えない（基準か測る木が未設定）時は False。
     # (1527) の守り＝基準の写せない欄と同じ字の腕の欄がある時は、_cearn_sameline が認める欄だけ許す（伏せた腕の欄がその字なら False）。
@@ -447,7 +482,7 @@ def route_masked_same(pa, pb, route_cols):   # (1855) c253cr：pa＝基準・pb�
                 for pt in order:
                     q = list(r)
                     for i in pt:
-                        if q[i] in strict:
+                        if q[i] in strict or not _arm_maskable(q[i]):   # (1862) 腕の側は写し先でない・行数の内・コードの行だけ伏せる
                             break
                         q[i] = _mask_route(q[i])
                     else:

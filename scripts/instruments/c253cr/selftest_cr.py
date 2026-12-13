@@ -120,6 +120,13 @@ for t in ('cearn_s', 'cpop_s'):
     check(f'S8 {t} 同じ字の写せない欄（sameline 不可）は不一致', real(nf, out))
     nf, out = cmpm(dict(a='Baz.cs:5:take:P', b='Foo.cs:5:give:P'), dict(a='Baz.cs:5:take:P', b='Foo.cs:8:give:P'))
     check(f'S8b {t} 同じ字の写せない欄（sameline 可）は既知の揺れ', nf == 0 and any('既知の揺れ' in x for x in out))
+    # (1862) c255mk S9：腕の欄の行は、基準の行の写し先でなく・行数の内で・コードの行の時だけ伏せる（腕の Foo.cs＝頭に注 3 行・基準 1〜4 行は 1〜4・6〜12 行は 9〜15＝写し先でないのは 5〜8 行＝5〜7 は注・8 は書き換えたコード・全部で 15 行）
+    for lab, av, want in (('P1 写せた別の行（基準の 9 行の写し先）', 'Foo.cs:12:give:P', 'real'), ('P1b 写せた別の行（基準の 7 行の写し先）', 'Foo.cs:10:give:P', 'real'),
+                          ('P2 注の行（写し先でない 6 行）', 'Foo.cs:6:give:P', 'real'), ('P3 行数の外', 'Foo.cs:40:give:P', 'real'), ('P3b 0 行', 'Foo.cs:0:give:P', 'real'),
+                          ('P4 本当の写し先でない書き換えた行', 'Foo.cs:8:give:P', 'same')):
+        nf, out = cmpm({}, dict(ARM, a=av))
+        ok = real(nf, out) if want == 'real' else (nf == 0 and any('既知の揺れ' in x and t in x for x in out))
+        check(f'S9 {t} {lab}は' + ('不一致' if want == 'real' else '既知の揺れ'), ok)
 bad = [n for n, c in R if not c]
 print(f'試験 {len(R)} 本・赤 {len(bad)}（MUT={MUT or "なし"}）')
 sys.exit(1 if bad else 0)
