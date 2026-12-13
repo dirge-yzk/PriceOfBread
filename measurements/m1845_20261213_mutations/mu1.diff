@@ -1,0 +1,3 @@
+--- keys[g] = goodById[g] is { } gd ? IdleNameKey(gd.Name) : 0u;
++++ keys[g] = (uint)g;
+# 財の鍵を番号 g へ戻す

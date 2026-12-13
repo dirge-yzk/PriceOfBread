@@ -1,0 +1,13 @@
+goods=127 provinces=227 N=4
+shift1_samePhase[a]	0.2471	(7125/28829)
+shift1_samePhase[b]	0.2474	(7132/28829)
+shift1_samePhase[c]	1.0000	(28829/28829)
+samePhase[a~b]	0.9884
+samePhase[a~c]	0.2366
+samePhase[b~c]	0.2362
+turnShareByPhase[a]	0.2504	0.2551	0.2475	0.2471
+turnShareByPhase[b]	0.2505	0.2549	0.2476	0.2469
+turnShareByPhase[c]	0.2462	0.2507	0.2478	0.2553
+goodKeyCollisions	0
+goodKeyVsProvinceKeyOverlap	0
+provinceKeyCollisions	0

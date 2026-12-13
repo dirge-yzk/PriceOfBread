@@ -1,0 +1,2 @@
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3052696) [1 ms]
+失敗!   -失敗:     1、合格:    54、スキップ:     0、合計:    55、期間: 23 s - PriceOfBread.Tests.dll (net10.0)

@@ -1,0 +1,3 @@
+--- (idleGoodKey[g] * 0x9E3779B1u)
++++ ((uint)g * 0x9E3779B1u)
+# hh の行で配列を読まず番号 g を使う

@@ -1,0 +1,5 @@
+mutant	what	G1	G2	G3
+mu1	財の鍵を番号 g へ戻す	赤	緑	赤
+mu2	財の鍵を互換 g+1 へ戻す	赤	緑	赤
+mu3	hh の行で配列を読まず番号 g を使う	緑	緑	赤
+mu4	IdleNameKey の基を 0 に	緑	赤	緑

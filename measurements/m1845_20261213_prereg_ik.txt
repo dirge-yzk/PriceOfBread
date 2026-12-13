@@ -1,0 +1,123 @@
+(1845) c251ik 事前登録（腕の前・実装の前に単独でコミット）
+署名：Claude Opus 5.5
+枝：c251ik（origin/main e2508d143 から）・worktree D:/PoB_work/wt_c251ik・作業フォルダ D:/PoB_work/c251ik_work（使い捨ての木 D:/PoB_work/c251ik_work/probe・隔離ビルド D:/PoB_work/c251ik_work/probe_art）
+
+■ 何をするか（挙動の線・旗なし・新しい係数と状態なし・3 回の規則の 1 回目）
+- 休眠の探しの順番の札（PriceOfBread.SimCore/BilateralMarket.cs の hh の行・ClearingIdleSearchQuarters）の財の項を、財の番号 g（と (1843) の互換 IdleHashLegacySlot＝g≥125 なら g+1）から、財の名の FNV-1a（州の鍵と同じ式）へ置き換える。
+- 出発：00一覧〈次の波〉3 行目の 2 の 60・§0-2 ★(1844) の推奨（he の互換を消す）〈作者「全て推奨で」で推奨を採った〉。he の反証役 v の中 1（互換が残る）・中 2（診断の生を消した）を晴らす。
+- 置き換える旧の規則：〈札の鍵の財の項＝財の番号（互換つき）〉。旗を足さず置き換える（互換の削除＝旧の道の削除・上書き 14 (e)）。
+
+■ 形（紙で決めた・実装はこの形と一致させる＝⑪）
+1. 純関数 internal static uint IdleNameKey(string name)＝FNV-1a 32 ビット（基 2166136261・乗数 16777619・UTF-16 の符号単位ごと）。州の鍵の段（今の :758〜:763 の手書きのループ）もこの関数を呼ぶ形に寄せる（式は同じ＝州の鍵の値は変わらない）。
+2. 財ごとの鍵の配列：internal static void FillIdleGoodKeys(Good?[] goodById, int gc, uint[] keys)＝keys[g] = goodById[g] の名の IdleNameKey（財が無い番号は 0）。清算ごとに 1 回だけ（idleN>0 の段で）作業領域 ClearScratch.IdleGoodKey（[ThreadStatic] の作業物・セーブに載らない＝状態ではない）へ並べる。財の名は goodById（nations[0].World.Region.Goods＝Catalog の財）から読む。
+3. hh の行の財の項 (uint)(g >= IdleHashLegacySlot ? g + 1 : g) を idleGoodKey[g] に置き換える。掛ける 0x9E3779B1u と混ぜの 3 段・idleQ・idleN・州の鍵・inTurn・wakeThr・potW は変えない。
+4. 定数 IdleHashLegacySlot（:39）と注を消す＝消した財の番号 125 がエンジンのコードに残らない（作者 12-09 ④）。
+- 式の端（iii）：名が空の財＝鍵 2166136261（FNV の基）・goodById が null の番号＝0（その番号には市場の行が無い＝読まれない）。符号なし 32 ビットの掛け算の折り返しだけ＝負・分母 0 は無い。idleN≥2 のときだけ読む（idleN=0/1 は今と同じく読まない）。
+- 2 回目より後か（ii）：1 回目（前の形は無い）。
+
+■ 互換を外した時の軌道の差の測り直し（v の中 2 を晴らす・生は measurements/m1845_20261213_probe/ にコミット）
+- 台本：scripts/instruments/c251ik/probe_patch.py（使い捨ての木の BilateralMarket.cs に切り替え IkMode を足す）・scripts/instruments/c251ik/IkProbe.cs（試験の体の台本＝使い捨ての木の PriceOfBread.Tests へ写して名指しの --filter で回す・POB_TIME=1）。3 つの形を同じ木・同じ種で並べた：(a) 今の互換 (b) 番号 g（互換なし） (c) 財の名の鍵。
+- 3 国（英・普・仏・種 1789・助走なし・720 日）の日ごとの指紋（全ての市場と全 POP の double の欄の全て）：daily_first_diff.txt
+  a と b：最初にずれる日 150（市場が先・POP はその日まだ同じ）・720 日のうち 571 日がずれる（he の追記 2 の〈日 149〉と同じ所＝数え始めの 1 日の差）。
+  a と c：最初にずれる日 120・601/720 日。
+- 40 四半期の全国の道（WriterRatchetTests の Cost40 と同じ SelfPlayMatch.Run(1, 40, null, lean: true)）：cost40_{a_compat,b_index,c_name}.tsv
+  CntIdleSkips（休眠で飛ばした買い手行）：a 382,253・b 383,062・c 381,737（c/a 0.9987）。
+  清算：見た買い手行 4,915,064・4,904,592・4,912,908。飛ばし÷買い手行 a 7.78%・c 7.77%。
+  外交：覇権の判定の国×国：a 3,019,076・b 3,805,784（he の追記 2 の数と一致＝再現）・c 2,534,948（c/a −16.0%）。
+- 紙の台本 scripts/instruments/c251ik/paper_ik.py（エンジンを呼ばない・式を独立に書き直した・goods.json 127 財 × world.json 227 州 × N=4）：paper.txt
+  ①番号を 1 つずらした時に番の位相が同じ組の割合：a 0.2471・b 0.2474・c 1.0000（＝旗 0〔今の形 a〕で G1・G3 が落ちることの紙の確かめ）。
+  ②形どうしの位相の一致：a~b 0.9884（違うのは 2 財だけ）・a~c 0.2366（＝州×財の組の約 76% で番の四半期が替わる＝軌道が動く量の素）。
+  ③各位相の組の割合：c 0.2462/0.2507/0.2478/0.2553（a 0.2504/0.2551/0.2475/0.2471）＝飛ばしの割合は (N−1)/N のまま。
+  ④財の鍵の重なり 0・財の鍵と州の鍵の重なり 0・州の鍵の重なり 0。
+
+■ 予言（M と S11 で同じ数え方の 2 本・記録だけ＝採否の門にしない）
+- 読み手の台本：scripts/instruments/c251ik/read_ik.py <ラベル>=<生> …（最初のラベルが基準・〈新÷基準〉を同じ種で並べる）。表の有無を grep で確かめた：tradeskip_s は M（INSRAW）にあり S11（s11_tables.txt・a11）に無い＝idleShare は M だけ。nationgood_s・nation_s は両方にある（mongood_s も両方にあるが使わない）。
+  合流の呼び方：M＝python -I -X utf8 scripts/instruments/c251ik/read_ik.py base=D:/PoB_work/keep_1844/base_ins arm=<M の生>・S11＝… base=E:/PoB_work/keep_1844/a11 arm=<S11 の生>。
+- 今の盤面で取った値（read_base_n1.txt・read_a11.txt）：基線 M の idleShare（rowIdle÷rows）種の平均 0.4649（種の幅 0.437〜0.486）・越境の輸入量 1.124e6・最後の四半期の名目 GDP の和 3.458e7・人口 1.289e6 千人。a11：越境の輸入量 1.170e6・GDP 3.404e7・人口 1.285e6。n1（E:/PoB_work/keep_1711/n1・古い木 m1711 の物＝今の基線との比は幅ではない・記録だけ）：越境の輸入量の比 1.012・人口の比 1.011。
+- 予言〈推〉：idleShare は M で基線 ±0.03 の内（飛ばしの割合は (idleN−1)/idleN のまま＝紙の③と 40 四半期の CntIdleSkips c/a 0.9987）。軌道は順番の札の並べ替えの分だけ動く（40 四半期で日 120 からずれる）・成績表はヌル腕の幅の中〈推〉。.cost の推定の変化は 0 秒（配列は清算ごとに財の数 127×名の字数の FNV＝計算量の台帳の項は足さない）＋軌道の分（覇権の判定の 40 四半期 −16%＝全長でも同じ向きなら −0.2 秒ほど）。
+- 世界の数（成績表・NG・史実の桁）を採否の門にしない。空洞化〈線が原因〉・1 四半期 100 倍・名目 GDP 0 の続き・史実の桁の外れは記録の先頭（上書き 1）にして採る＝結果の前にここへ書く。
+
+■ 門（単体の機構の試験・新しい PriceOfBread.Tests/IdleKeyByNameTests.cs・3 本）
+- G1（番号に依らない）：Catalog の財から goodById を 2 つ作る（A＝今の番号・B＝番号を逆順に並べ替えた写し〔Good の写しの Id だけを替える〕）。FillIdleGoodKeys の出力で、同じ名の財の鍵が A と B で全て同じ（127 財の全て・対照：比べた財の数 ≥ 100）。両側：一致が全数＝通る・1 財でも違えば赤。
+- G2（式と重なり）：IdleNameKey が FNV-1a 32 の公開の値に一致（""→0x811C9DC5・"a"→0xE40C292C・"foobar"→0xBF9CF968＝期待は公開の試験の値で、エンジンの式から作らない）。今の Catalog の全ての財で鍵の重なり 0。
+- G3（清算の本物の段）：ClearingScopeTests.Board（英・仏・売り手 3 州・N=4）の上で、盤面 A＝財 g（名 X）を売り買いする・盤面 B＝別の財 h（同じ条件の財の最後の番号）に g と同じ売り買いを置き、g は〈売りも買いもしない〉へ戻し、nations[0].World.Region.Goods の g と h を名だけ入れ替えた写しにする（h の名＝X）。四半期 1〜4 の清算 1 回ずつで、成約した買い手の集合を A（財 g）と B（財 h＝名 X）で比べ、N=1 で両方とも成約する買い手 C の上で全ての四半期が一致。対照：|C| ≥ 8・成約が 2 つ以上の四半期に散る。
+- 旗 0（今の形 a）で落ちることの紙の確かめ：paper.txt ①（番号を 1 つずらして位相が同じ組は 24.7%＝G1 と G3 は赤）。
+- 突然変異の表（㉚・腕の前の予言・使い捨ての木で名指しの --filter で確かめ、差分と出力を measurements/m1845_20261213_mutations/ にコミット）：
+  μ1 FillIdleGoodKeys を番号 g へ戻す → G1 赤・G2 緑・G3 赤
+  μ2 FillIdleGoodKeys を互換 g≥125 なら g+1 へ戻す → G1 赤・G2 緑・G3 赤
+  μ3 hh の行で配列を読まず (uint)g を使う（配列を作る関数は正しいまま） → G1 緑・G2 緑・G3 赤
+  μ4 IdleNameKey の基を 0 にする → G1 緑・G2 赤・G3 緑
+- 機構のテストの赤は止める線。赤を出した腕の中で物差しを替えて緑にしない。予言した赤・見た赤のまま合流へ出さない（i）。
+
+■ 赤になりうる試験（㉜ の grep・旧の規則を固定する番人の一覧）
+- 旧の規則そのもの（財の番号の札）を固定する番人：grep（0x9E3779B1・IdleHashLegacySlot・IdleKey・2166136261 を PriceOfBread.Tests と scripts で）＝0 件（scripts/instruments/c201fc/mut_fc.py は potW の行の突然変異で札の鍵に触れない）。
+- 軌道の件数を写した番人（★(749)）：WriterRatchetTests の計算量の宣言の表（+2%／−10%）に使い捨ての木の c の実測を当てた（ratchet_pred.txt）＝赤 1 本の予言：DiploHegemonScans（:544）宣言 3,052,696 → 実測 2,534,948（−17.0%＝下がり過ぎ）。取り直す値の予言＝2,534,948（実装が使い捨ての木の形 c と同じビットなら一致）。他の 35 項は許しの内。
+- ClearingIdleSearchQuarters を読む試験（ClearingScopeTests・ClearingThrottleScanTests・ほか N=1/0 に置く試験）：①〈N 四半期にちょうど 1 回〉の性質は鍵の形に依らない＝緑の予言。〈番が 2 つ以上の四半期に散る〉は盤面の財の鍵で決まる確率の性質＝緑の予言（紙③の偏りの無さ）。
+- Dq1612FastPathTests ほか、既定（N=4）の世界を数か月以上回して前提を置く試験：軌道が日 120 からずれる＝前提の破れが出うる（どれかは予言できない）。出たら ㊴ の区分（軌道に依る前提）で名乗り、試験だけの別のコミットで直す（Assert の文と閾値は変えない）。
+- 書き換える試験の数（予言）：1 行（WriterRatchetTests.cs:544 の値）。足す試験：3 本（IdleKeyByNameTests の G1・G2・G3）。--list-tests の合計の予言 4013＋3＝4016（FullLength 6 は変わらない）。
+
+■ ソースを走査する番人の点検（㉘・予言 ㉑）
+- 工業化度の読み手の許可表：この線は工業化度・技術水準・条約港を読まない＝件数 0 の変化。
+- new MoneyStock( の件数：BilateralMarket.cs に 0 件・足さない＝変化 0。
+- route_anchors.tsv（scripts/instruments/flow262）：BilateralMarket.cs の鍵の行は PaySales・World.Transfer の 5 行＝この線は触れない（新しいコードを鍵の行に書き足さない）。
+- CalendarTests の BilateralMarket.cs の通し四半期の件数 1（idleQ の行）＝変えない。OnDoubleReadScanTests の StepBilateral#0＝12＝double の読みを足さない＝変化 0。InstrumentsTests:578 は PaySales の行を本文から探す＝行番号がずれても本文で探す＝変化 0。
+- WriterRatchetTests の宣言の表：上の DiploHegemonScans の 1 行だけ（★(749) 軌道の件数の写し）。
+- 計器の表の鍵（[CallerLineNumber]）：BilateralMarket.cs の行数が変わる＝cearn_s・cpop_s の経路の列の行番号が揺れる（既知の揺れ・挙動の線なので腕 Z には入らない）。
+
+■ 止める線（この回の形をそのまま写す）
+- 破綻（クラッシュ・非有限・保存則・savetest・進行不能）・発散（1e10 倍）・推定の計算量 ＞248.5 秒・機構のテストの赤（ソースを走査する番人を含む）。
+- 空洞化の判定：an_h2.py -v4（規則 A2＝植民地格・緯度 55 度以上・開幕の人口 20 千人未満の 7 州を除く・主要国の州は除かない）でピークの 1/10 未満。その線が原因と読めた件だけ数え、基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。この回は空洞化〈線が原因〉を門にしない（上書き 1・記録の先頭）。
+- 1 四半期 100 倍（建国の直後の型はヌル腕と並べる）・名目 GDP 0 の続き（gdp_zero10.py）・史実の桁の外れは記録の先頭。
+- 計算量の割り当て：0 秒（新しい処理は清算ごとの 127 財の FNV だけ）。M の余り 約 16.8 秒の内。
+
+■ 合流への宣言
+- この線は挙動の線＝合流の腕 Z（zi・rt・bx を合わせた木）には入らない＝ident.sh の宣言（--grown-ok・--added-tables・--cost-allow）は無し。M と S11 は ik を合わせた木で回す。--tests-delta +3（4013→4016）。
+- 読み手の台本 scripts/instruments/c251ik/read_ik.py を合流の read の末へ渡す（上の呼び方）。
+- この線の後、財〈兵力〉を消す線（上書き 20 (d) ④）は〈札の鍵が財の番号に依らない〉と名乗れる。財の番号から作る物の残り 3 つ（spend_s の slotId・成績表の〈下流の無い財〉の行・注視の表の鍵の宇宙）は、その線の事前登録へ申し送る（(1844) の教訓 ①）。
+
+■ 名簿と入れない物
+- BilateralMarket.cs の名簿の値には触れない：阿片の漏れ（:32・削除の束 α）と LastPairFlow（:41・(1837) の残り ⑥）は次の波の他の線の持ち物（挙動の席は 1 波 1 本で、この回はこの線が使う）。
+- 入れない：阿片の漏れの行・LastPairFlow・休眠の段の他の規則（thin・ClearFailLp・wakeThr）・財〈兵力〉・2 の 61・EventRecord.cs。
+
+■ 重なり（㉞）：持ち主は BilateralMarket.cs（:39・:750〜:765・hh の行・新しい純関数と配列）・PriceOfBread.Tests/IdleKeyByNameTests.cs（新）・WriterRatchetTests.cs:544 の 1 行・docs/機能の台帳.md の清算の休眠の行の錨・scripts/instruments/c251ik/・measurements/m1845_*。bx（World.cs・Politics.cs・Diplomacy.cs ほか）と rt（ReignitionSeatZeroTests.cs）と zi（ident_check.py）の持ち物と重ならない（WriterRatchetTests.cs は全ての線が自分の行だけ）。
+
+■ 基線の生で狙いの量が届く上界と、効きが無くても門が赤になるか（iv）
+- 狙いの量＝〈番号をずらしても番の位相が同じ組の割合〉：上界 1.0（名の鍵）・旗 0（今の形）で 0.247（紙①）・基線と N1 の組では測れない量（世界の数ではなく式の性質）＝門は単体の機構の試験だけ。効きが無い実装（μ1・μ2・μ3）は G1 か G3 で赤（突然変異の表）。
+
+■ 段0 の予言（この事前登録のコミットが腕の前）：M と S11 の止める線に当たらない〈推〉（札の並べ替えだけ＝お金と人の流れの式は変えない）。外れたら採らない。
+
+[追記 1・実装の後・腕の前（前半の終わり）]
+署名：Claude Opus 5.5
+- 実装のコミット：5332019f5（エンジン・BilateralMarket.cs の 10 行足し 11 行消し）・18b2d3c06（門 G1〜G3 の新しい試験）・d7883426d（WriterRatchetTests.cs:544 の取り直し）。形は事前登録の〈形〉1〜4 と同じ（FillIdleGoodKeys の財が無い番号＝0・作業の配列 ClearScratch.IdleGoodKey は [ThreadStatic] の作業物）。
+- 名指しの --filter の確かめ（木 18b2d3c06 の SimCore と同じ・WriterRatchet の取り直しの前）：IdleKeyByNameTests 3 本・ClearingScopeTests 全部 緑・WriterRatchetTests の計算量の表は DiploHegemonScans の 1 本だけ赤で実測 2534948＝予言の値と一致（使い捨ての木の形 c と 40 四半期で同じ軌道）。measurements/m1845_20261213_mutations/confirm_t1.txt。
+- 書き換えた試験：PriceOfBread.Tests/WriterRatchetTests.cs:544・★(749) 軌道の件数の写し・前 3052696 → 後 2534948（予言どおり 1 行）。足した試験 3 本（予言どおり）。
+- 突然変異（使い捨ての木 D:/PoB_work/c251ik_work/mut・台本 scripts/instruments/c251ik/mut_ik.py・出力 measurements/m1845_20261213_mutations/）＝予言の表と全て一致：
+  mu1 番号 g へ戻す → G1 赤・G2 緑・G3 赤
+  mu2 互換 g+1 へ戻す → G1 赤・G2 緑・G3 赤
+  mu3 hh の行で番号 g → G1 緑・G2 緑・G3 赤
+  mu4 FNV の基を 0 → G1 緑・G2 赤・G3 緑
+- docs/機能の台帳.md：清算の休眠の札の行は台帳に無い（grep で 0 件）＝錨の書き換えは無し。
+- フルスイートは前半では回さない（後半の担当が腕の前の反証役の指摘を直した後に回す・㉜）。
+
+[追記 2・後半の担当・腕の前の反証役の点検を受けて・フルスイートの前]
+署名：Claude Opus 5.5
+- 反証役の点検は高 0・中 0・低 1。形は変えない（エンジンの変更なし）。
+- 低 1 の反映（申し送りへ 1 行）：札の財の項は財の名（goods.json の name）の FNV-1a になった。財の番号を詰めても位相は変わらないが、財の名を変える変更（改名・財を畳む時の名の付け替え・財〈兵力〉を消す線で名を動かす場合）では、名を変えた財の札の位相が替わり軌道が動く＝恒等ではない。名を変える線は、このことを事前登録で名乗る。州の鍵は前から名で引いていたので新しい型ではない。
+- フルスイート：木 f099c7c4c の後のこの追記のコミット（SimCore は f099c7c4c と同じ）で、split_suite.sh（SKIPINS=1・SKIPSCAN=0＝走査の束を先に回す）を 1 回。予言の合計は Tests 4016（Category!=FullLength）と FullLength 6。赤になりうる物は前半の申し送りのとおり（軌道に依る前提の試験）。
+
+[追記 3・フルスイートの赤 1 本の直しの前（㊴）]
+署名：Claude Opus 5.5
+- フルスイート（木 f412e50bb・SimCore は f099c7c4c と同じ）の赤は 1 本だけ：Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない（:120 の Assert.Equal(0.0, TensionRampRemaining) で実測 25）。前半の申し送りで〈赤になりうる〉と予言した試験。ほかは緑（走査の束 280 緑・H1 38・H2 95・I1 350・I2 450・R 2748/2749・list-tests 和 4016＝予言どおり）。
+- 診断（使い捨ての試験で盤面を読んだ・コミットしない）：交戦中の組で 0 でないのは仏→日の +25 の 1 組だけ。+25 は挑発（RaiseTension・ActionTensionStep）で、宥和（負）ではない。輪の前には無く、仏の輪（pi=0・最初）の中で、仏が米へ侵略して開戦し日が参戦するより前に押された。機構の主張〈開戦の後の国の輪は交戦中の組へ宥和を押さない〉は破れていない。札の並べ替えで仏の日への緊張の軌道が変わり、開戦の前の挑発が盤面に入った＝軌道に依る前提。
+- 区分：★(743)/㊴ の〈軌道に依る前提〉（盤面が〈開戦の前に交戦の組へ挑発が積まれていない〉ことを黙って前提にしていた）。
+- 旧の盤面に番人を固定する形に当たらない理由：直しは種の選び直しだけで、旧の木（e2508d143）と新の木（この枝）の両方で緑の種を選ぶ＝前例（(1663)・(1734)・(1750)・(1766)・(1806) の同じ試験の種の選び直し）と同じ手順。規則の検査（Assert の文・閾値・対照の件数の下限 atWarPairs>=4・前提の Assert）は変えない。
+- 手順：種 1804〜1830 を、旧の木と新の木で同じ試験の本体を回して緑と赤を数え、1803 の次で両方で緑の最初の種へ替える。出力は measurements/m1845_20261213_seedprobe_dq1612.txt。直しを外す突然変異＝種を 1803 へ戻すと新の木で赤（このフルスイートの赤そのもの）。直しは試験だけの別のコミット・SimCore に触れない。直した後は赤だったクラス（Dq1612FastPathTests）だけを回し直す。
+
+[追記 4・後半の試験の結果]
+署名：Claude Opus 5.5
+- フルスイート（split_suite.sh・SKIPINS=1・SKIPSCAN=0）：木 f412e50bb（SimCore は f099c7c4c と同じ）・起動 19:23:35・終わり 19:58:06・同時に走った重い仕事は最大 2（後半に診断の試験のビルド）。出力の写しは measurements/m1845_20261213_suite.txt（生は D:/PoB_work/c251ik_work/suite・赤かどうかは trx で見た＝trx_sum）。
+  走査の束 280 緑・H1 38・H2 95（スキップ 1）・I1 350・I2 450・R 2748/2749・Tests.Ui 334・FullLength 6 緑・list-tests の和 4016＝分けの和と trx の和が一致（予言 4016 どおり）・savetest OK（最大相対差 0）・leakhunt 保存則違反なし。
+  赤は 1 本：Dq1612FastPathTests.開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない（追記 3 の診断と区分）。
+- 直し：3d06c9d5d（試験だけ・種 1803→1804）。種の走査 measurements/m1845_20261213_seedprobe_dq1612.txt＝旧の木 PASS 20/28・新の木 PASS 22/28・落ちた種はどれも :120 の +25（挑発）で前提の Assert ではない。直しを外す突然変異（種 1803）＝新の木で赤（フルスイートの赤そのもの）・旧の木で 1804 は緑。
+- 赤だったクラスの回し直し：Dq1612FastPathTests 5/5 緑（木 3d06c9d5d）。git diff --stat f412e50bb -- PriceOfBread.SimCore は 0 行＝フルスイートの回し直しは要らない（㉜ の改め）。
+- 書き換えたテストの合計：WriterRatchetTests.cs:544（★(749)・前半）と Dq1612FastPathTests.cs:93 の種（㊴・後半）の 2 行。足した試験 3 本（IdleKeyByNameTests）。
