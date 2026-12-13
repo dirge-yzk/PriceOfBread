@@ -1,0 +1,7 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 5d903b1a1..fac5b5ed2 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -1756 +1756 @@ public static class EconomyStep
+-                double tb = clearPrice[inp.GoodId] * Math.Max(0, coef.ReignitionDemandFrac.Value * reigBase - s.Output) * eq * trickleFill[pi] * ration[inp.GoodId];
++                double tb = clearPrice[inp.GoodId] * Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * eq * trickleFill[pi] * ration[inp.GoodId];

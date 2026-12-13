@@ -1,0 +1,3 @@
+  失敗 PriceOfBread.Tests.ReignitionSeatZeroTests.G1b_席0の注文は投入の財の市場の需要に入る [483 ms]
+  失敗 PriceOfBread.Tests.ReignitionSeatZeroTests.G1c_ただ1つの需要者の投入の財は注文で需要が立ちLastInputFillが0から正になる [510 ms]
+失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
