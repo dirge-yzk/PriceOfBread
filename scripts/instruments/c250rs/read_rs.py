@@ -42,6 +42,7 @@ def one(d, seed):
     first_out = {k: None for k in NEW_RECIPES}
     seat0_rows = 0
     sz_rows = 0; sz_sum = 0.0; has_sz = False
+    sf_all = 0; sf_kero = 0; has_sf = False   # 列 seatFracN（端数の席 0<Scale<1・門が開いた工場の数・1900 年）
     out1900 = {k: 0.0 for k in NEW_RECIPES}
     for x in rows(ro):
         y = int(x["year"]); g = x["good"]; rc = x["recipe"]
@@ -56,6 +57,11 @@ def one(d, seed):
             if sc > 0 and (first_sc[k] is None or y < first_sc[k]): first_sc[k] = y
             if o > 0 and (first_out[k] is None or y < first_out[k]): first_out[k] = y
         if y != YEAR: continue
+        if "seatFracN" in x:
+            has_sf = True
+            nf = int(fl(x["seatFracN"])) if fl(x["seatFracN"]) == fl(x["seatFracN"]) else 0
+            sf_all += nf
+            if g == "灯油" and rc == "石油ケロシン": sf_kero += nf
         if k in out1900: out1900[k] += o
         if g == "灯油" and rc in cap:
             cap[rc] += fl(x["capacitySum"]); out[rc] += o
@@ -69,6 +75,8 @@ def one(d, seed):
     r["F級で規模0の製法×国の行(1900)"] = seat0_rows
     if has_sz:
         r["席0の注文が正の製法×国×年の行"] = sz_rows; r["席0の注文の和(表の行)"] = sz_sum
+    if has_sf:
+        r["端数の席(0<Scale<1)で門が開いた工場の数(1900)"] = sf_all; r["そのうち石油ケロシン(1900)"] = sf_kero
     for k in NEW_RECIPES:
         r[f"最初に規模が正の年 {k[0]}|{k[1]}"] = first_sc[k] if first_sc[k] is not None else float("nan")
         r[f"最初に産出が正の年 {k[0]}|{k[1]}"] = first_out[k] if first_out[k] is not None else float("nan")

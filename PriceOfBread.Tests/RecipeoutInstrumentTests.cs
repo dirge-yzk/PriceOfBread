@@ -74,7 +74,7 @@ public class RecipeoutInstrumentTests
         }
         finally { restore(); }
     }
-    private const string RecipeoutHeaderExpected = "year\tnation\tgood\trecipe\tclass\tproducers\toutputSum\tcapacitySum\tscaleSum\tunitCostOutW\tselfCostOutW\tunitCostIfAbundance\tendowFromProductivity\tsiteFound	unitCostIfBprime\tseatZeroOrder";   // (1842) c250rs 列 seatZeroOrder を右端に足した（見出しの写しの取り直し）
+    private const string RecipeoutHeaderExpected = "year\tnation\tgood\trecipe\tclass\tproducers\toutputSum\tcapacitySum\tscaleSum\tunitCostOutW\tselfCostOutW\tunitCostIfAbundance\tendowFromProductivity\tsiteFound	unitCostIfBprime\tseatZeroOrder\tseatFracN";   // (1842) c250rs 列 seatZeroOrder と seatFracN を右端に足した（見出しの写しの取り直し）
 
     /// <summary>T2：州ごとに値段を変えた盤面で、計器の生産者ごとの mc・自己費用が ExplainCostByRecipe の同じレシピ（名前と投入の財の列）の Mc・OwnCost と合う。</summary>
     [Fact]
