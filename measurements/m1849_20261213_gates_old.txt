@@ -1,0 +1,21 @@
+(1849) c252al 門の旗 0 の確かめ：木 46238da14＋BundleAlphaRemovalTests.cs だけ（実装の前）・dotnet test --filter FullyQualifiedName~BundleAlphaRemovalTests・隔離ビルド D:/PoB_work/c252al_art
+  失敗 PriceOfBread.Tests.BundleAlphaRemovalTests.G1_阿片の需要は他の奢侈品と同じ所得の弾力の式を通り困窮の門が無い [1 s]
+  エラー メッセージ:
+   補給が満ち足りた盤面で阿片の需要が 0（困窮の門が残っている）
+     at PriceOfBread.Tests.BundleAlphaRemovalTests.G1_阿片の需要は他の奢侈品と同じ所得の弾力の式を通り困窮の門が無い() in D:\PoB_work\wt_c252al\PriceOfBread.Tests\BundleAlphaRemovalTests.cs:line 70
+  失敗 PriceOfBread.Tests.BundleAlphaRemovalTests.G2_秩序が崩れ闘争度がある盤面でも犯罪の段の前後で全てのPOPの貯蓄が変わらず秩序と犯罪率は書かれる [14 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 4652016104934211584
+Actual:   4651977819172828661
+  失敗 PriceOfBread.Tests.BundleAlphaRemovalTests.G3_組合を認めた国で闘争度が高くても能力の倍は労働時間の項だけ [2 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values are not within 12 decimal places
+Expected: 0.93999999999999995 (rounded from 0.93999999999999995)
+Actual:   0.84599999999999997 (rounded from 0.84599999999999997)
+  失敗 PriceOfBread.Tests.BundleAlphaRemovalTests.G4_消した名が世界と方針と法の軸と緊張の理由と係数と州に無い [6 ms]
+  エラー メッセージ:
+   Assert.DoesNotContain() Failure: Item found in set
+Set:   ["get_Cost", "get_CostOrNull", "get_Regions", "get_Region", "get_Coef", ···]
+Found: "OpiumPossession"
+失敗!   -失敗:     4、合格:     0、スキップ:     0、合計:     4、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
