@@ -1,0 +1,64 @@
+m1843 事前登録（線 he・(1843)・恒等：高等教育を財ごと消す・A081・上書き 20 (d) ③）
+署名：Claude Sonnet 5.5（実際に書いたモデル）  木：7ac528a6d  枝：c250he  作業フォルダ：D:/PoB_work/c250he_work・worktree D:/PoB_work/wt_c250he
+この紙は腕の前・実装の前の単独コミット。
+
+[1] 線の形
+- 恒等の線。予言 0（軌道は動かない）。判定は合流の腕 Z（測った種で一致）だけ。線は ident を回さない。
+- 〈作者「高等教育…」（台帳 A081）〉の消す物を、付け替えずに消す。近代化の予算の残り（ModernizationToRecruit の招聘）は残す。
+- 軌道が動くと分かったら、その項を外して報告に回す。
+
+[2] 消す物と残す物
+消す（名前・場所＝7ac528a6d の行）
+ a 財 高等教育（id 125）：Catalog.cs:168 の行と :222 HigherEducationId。goods.json 2 本（根 :2610・PriceOfBread.SimCore/goods.json :2735 ＝埋め込みはこちら）。
+ b 番号を前へ詰める：RefrigeratorId 126→125・CinchonaBarkId 127→126（順は保つ・末尾の財を空き番号へ移す形は使わない）。goods.json の id と、入力の goodId 127 の行（根 :1426・本体 :1496）も 126 へ。
+ c 大学の作り手：Simulation.cs:1105〜:1107（researcherIdx>=0 かつ ResearcherFrac>0 の時だけ足す Producer・Productivity=UniversityProductivity）。
+ d 係数 4 本：UniversityProductivity・HigherEduNeedPerEducated・ModernizationToHigherEdu・ScholarshipTopStage（Coefficients.cs:53〜:56）。
+ e 欄 2 本：Pop.HigherEduFill（Model.cs:115）・Region.HigherEduFunding（Model.cs:807）。
+ f 計算：EconomyStep.cs ScholarshipCover（:600〜:603）と BuyerWedge の insure の枝（:612）・:1430〜:1434 の必要量の例外・:1468 の必要量・:1555〜:1593 の役務の配りの高等教育の枝（insure の奨学〔subsidy〕を含む）・:1636〜:1663 の国の学費補助・:1882 の 0 戻し・:2594 の注。Simulation.cs:1835（請求の和の項）・:1915（払いの率）。World.cs:1593〜:1612（eduPart・HigherEduGap・配分）・:242 の注。
+ g 計器：Instruments.cs:45 Item.HigherEdu・:52 列 claimHigherEduPerMonth・:324 の加算。
+ h 注：Simulation.cs:757（研究者の注）・Coefficients.p04_trade.cs:95・Coefficients.p03_debt_money.cs:42 の〈高等教育〉の語（中身の名へ）。
+ i 試験：HigherEduEntryTests（全部）・ScholarshipTests（全部）・StateEduDemandTests の高等教育の 1 本・ServicePriorityOrderTests の高等教育の InlineData 1 つ・ModernizationAbolishedTests の高等教育の枝（招聘は残す）・FactoryCounterTests／FactoryTierTests／GoodDurabilityTests／GoodIdGuardTests の高等教育の項・DormantIdentityTests と FlagLifeTableTests の名簿の行 4 本・scripts/instruments/flags/flag_life.tsv の 3 行。
+ j 名の直し：Meritocracy.cs:53〜:56 ほかの引数 higherEdu（中身は近代エリートの EducationFill の人数の重みの平均＝HigherEduFill を読まない）を中身の名 eliteEducationFill へ。名だけ（式は同じ）。
+残す：研究者の層（Pop 13・ResearcherFrac・Meritocracy の ResearcherPopIndex の昇進の門）・教育の財・義務教育の法・近代化の予算の他の配分（RecruitBudget・招聘）・TreasuryCat.Modernization（他の読み手があるか grep して、無くなれば同じ線で消す）・scripts の過去の分析の台本（an_fsc_social.py など＝過去の生を読む物・触らない）。
+
+読み手の grep（7ac528a6d・SimCore／Runner／App／Display／Tests／Tests.Ui／scripts／measure.sh）
+- HigherEducationId：SimCore 11 行（Catalog 2・EconomyStep 9・Simulation 1）・Tests 9 ファイル・scripts 2 行（c167pt/mut.py＝過去の突然変異の台本）。Runner・App・Display・Tests.Ui は 0。
+- HigherEduFill：Model 1・EconomyStep 6・World 1・Tests 3 ファイル。HigherEduFunding：Model 1・EconomyStep 5・Simulation 2・World 2・Instruments 1・Tests 4 ファイル。Meritocracy の higherEdu は名だけ（HigherEduFill 不読）。
+- claimHigherEduPerMonth：Instruments.cs 1 行・scripts/instruments/fsc/an_fsc_social.py（過去の生を読む台本・触らない）。基準の生の列は fiscal_s にだけある。
+- RefrigeratorId：SimCore 6 行（Catalog・Discovery・Simulation）・Tests 4 ファイル・scripts/instruments/c14id/mut_run.py（過去の台本）。CinchonaBarkId：SimCore 8 行・Tests 4 ファイル。どれも定数の名で読む＝番号は定数が運ぶ。数字の 125〜127 を直に書いた行は SimCore に 0（grep 済み）。goods.json の goodId 127 は 1 行ずつ。
+- POB_COEF の名前：4 本の係数名を渡すと例外になる。scripts・measure.sh・batch.sh の台本に 4 本の名を渡す行は 0（grep 済み）。
+- SaveGame：全欄をリフレクションで触る＝欄が減るだけ（新しい型は無い）。savetest は合流の ⓪（フルスイートの中）。
+- 人数・番号を持つ配列：Catalog.Goods.Length は 128→127。読み手は 85 行（配列の長さ・添字の範囲・財ごとの作業欄）。割る数に使う行は 0（grep 済み）。
+
+[2] 他の線との重なり
+- rs（EconomyStep.cs :960〜:975・:1255〜:1320・:1780〜:1800・新しい読み口）と同じファイル。he の区間は :600〜:612・:1430〜:1434・:1468・:1555〜:1593・:1636〜:1663・:1882・:2594 で重ならない。行番号は rs の追加で動く＝合流で解く（同じ行は触らない）。
+- zi は scripts のみ。Catalog.cs・goods.json は he だけ（兵力は次の波）。Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は自分の行だけ。
+
+[紙 ①〜④]
+① 研究者の層：既定の ResearcherFrac は 0.0（Coefficients.cs:52・〈0=休眠〉）。Simulation.cs:752 の resFrac=0 → 研究者の Pop は作られず（ResearcherPopIndex=-1）、:1106 の条件が偽で大学の Producer は既定の世界に 1 本も無い。よって雇用・所得・失業・労働の重み・昇進の門（Meritocracy:44 は ResearcherPopIndex>=0 の時だけ）・発見の技師の数え・producerCount・FactoryCounter は消す前も後も同じ（作り手の行が元から 0 本）。ResearcherFrac>0 の世界は既定でなく、この線は研究者の層を消さない（入れない物）。
+② 財の数を読む所：財の行は 125 が消えるだけ。財ごとの和の項は、消す財の項が元から 0（必要量 0・作り手 0・在庫 0）で、順は変わらない（126→125・127→126 は添字の詰めで順を保つ）。浮動小数の順序が変わる箇所：なし（式は 1 本も書き換えない・足す・割る順を触らない）。同じ盤面で旧と新の比較の食い違いの数：0（式を書き換えないので紙の台本の対象行が無い）。
+   例外の読み：高等教育は needless でない財（EconomyStep.cs:1430〜:1434）＝毎月 POP の輪を 1 周回し、consumedGoods を 1 数える。ここは消すと件数が変わる（下の [4] の --cost-allow）。値は変わらない（必要量 0・需要 0・売れた量 0）。
+③ 作り手の添字：大学の Producer は既定で 0 本＝region.Producers の添字は動かない。SiteRow・AI の記憶・保存の鍵の添字も同じ。
+④ 財ごとの計器の表：生に 高等教育 の行が出る表は mongood_s・nationgood_s・tradeskip_s の 3 つ（基準 INSRAW で grep 済み）。他の財ごとの表は財の名で行を持つ＝行 125 が元から無い。番号 126→125 の詰めは名で出る表に出ない。fiscal_s の列 claimHigherEduPerMonth が消える。腕 Z の宣言は [4]。
+
+[3] 足す試験と突然変異・走査の番人の点検
+足す試験（PriceOfBread.Tests/HigherEduAbolishedTests.cs・名簿の番人 RetiredNameRosterTests に 1 行・GoodIdGuardTests の番号の行の取り直し）
+ T1 反射で Model（Pop・Region）・Coefficients に消した名の欄が無い（HigherEduFill・HigherEduFunding・UniversityProductivity・HigherEduNeedPerEducated・ModernizationToHigherEdu・ScholarshipTopStage）。突然変異：Model.cs に HigherEduFill の欄を戻す → T1 が赤。
+ T2 Catalog.Goods に 高等教育 が無く、番号が 0..n−1 で詰まり、Goods[g].Id==g。冷蔵庫＝125・金鶏樹皮＝126。突然変異：Catalog.cs の財の行を 1 本戻す（番号の穴）→ T2 と GoodIdGuardTests が赤。
+ T3 名簿（RetiredNameRosterTests）：消した名がソースに戻ると赤。突然変異：Coefficients.cs に UniversityProductivity を戻す → 赤（差分を measurements/m1844_* にコミット）。
+ T4 大学の Producer が 0 本・既定の世界で region.Producers に 高等教育 が無い（GoodId の名ではなく Catalog の名で調べる＝財が消えたので ResearcherFrac>0 の世界でも作り手が増えない事を確かめる）。突然変異：Simulation.cs に大学の足す行を戻す → 赤。
+ --tests-delta の予言：消す＝HigherEduEntryTests 2・ScholarshipTests 12・StateEduDemandTests 1・ServicePriorityOrderTests 1（Theory の 1 つ）＝16。足す＝4（T1〜T4）。差＝−12。ModernizationAbolishedTests の 1 本は招聘の枝だけ残して本数は同じ。実測と違えば、合流の前に追記のコミットで直す。
+ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表（RetiredNameRosterTests の 'Industrialization' の件数）は、触る行に〈Industrialization〉を含む行があるか grep し、減ったファイルがあれば表を取り直す（件数が予言と一致する時だけ・★(764)）。`new MoneyStock(` の件数：触らない（0 件の差）。route_anchors.tsv：鍵は行のコードの文字列＝触る行に鍵の行は 0（grep 済み）・WriterRatchetTests の宣言の表（Pop.Distribute・Pop.Take・.SettleMonth・.SetTreasuryRaw・LandShares）：触らない（件数の差 0）。数が合わなければ追記して直す。
+ フルスイートは SKIPINS=1・Tests.Ui を含む・split_suite.sh で回す（走査の束も中に入る）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+ --removed-cols fiscal_s:claimHigherEduPerMonth
+ --rewritten-tables mongood_s@scripts/instruments/c250he/rows_minus_he.py,nationgood_s@scripts/instruments/c250he/rows_minus_he.py,tradeskip_s@scripts/instruments/c250he/rows_minus_he.py
+   （台本＝基準の表から 高等教育 の行だけを除いた物が腕の表とバイトで同じ時だけ 0 を返す・基準の列だけから導く）
+ --cost-allow 消費：,価格：（予言：消費の輪の件数〔POP×財・飛ばした人口 0 の POP×財〕と価格の歩〔財×州×旬〕が高等教育 1 財ぶん減る。値は変わらない＝推定の秒は同じか下がる。これは計画の予言〈件数は m1841 と同じ〉の訂正＝高等教育は needless でない財で、必要量 0 でも毎月 POP の輪と価格の歩に数えられていたため）。実測の件数の行が他の見出しで違えば、その行を名指して追記する（広げる前に理由を 1 行）。
+ --tests-delta −12（[3] の予言）
+ --saveleak --ng --stage2 は ident.cfg の既定どおり。--grown-ok・--added-tables・--rows-grown-ok は無し。
+ 恒等は 素 5 種・計器つき 10 種が m1841 と名乗り行を除いて全行一致（計器の表の差は上の宣言だけ）。
+
+[5] 採る条件：合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告する。
+成績表・推定の秒・セーブ：成績表は m1841 と同じ・推定の秒は同じか下がる・セーブの形が変わる（欄が減る）。
