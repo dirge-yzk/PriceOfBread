@@ -1,0 +1,51 @@
+# (1838) c249hl フルスイートと回し直しの記録（SKIPINS=1・SKIPSCAN=0・split_suite.sh）
+## 1 回目（木 202183546）
+# (1426) split suite 木=/d/PoB_work/wt_c249hl HEAD=202183546 2026-12-13 12:21:39
+list-tests Tests(Category!=FullLength)=3701 分け: H1=38 H2=95 I1=350 I2=450 R=2768 分けの和=3701 Tests.Ui=332 和=4033 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=1 失敗!   -失敗:     3、合格:   279、スキップ:     0、合計:   282、期間: 4 m 15 s - PriceOfBread.Tests.dll (net10.0)
+STOP 走査の番人が赤
+## 2 回目（木 c412fb135）
+# (1426) split suite 木=/d/PoB_work/wt_c249hl HEAD=c412fb135 2026-12-13 12:33:07
+list-tests Tests(Category!=FullLength)=3701 分け: H1=38 H2=95 I1=350 I2=450 R=2768 分けの和=3701 Tests.Ui=332 和=4033 FullLength=6
+走査の束 list-tests=282（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   282、スキップ:     0、合計:   282、期間: 3 m 27 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 317 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 22 s - PriceOfBread.Tests.dll (net10.0) 壁 266 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 4 m 59 s - PriceOfBread.Tests.dll (net10.0) 壁 304 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 5 m 24 s - PriceOfBread.Tests.dll (net10.0) 壁 329 秒
+Tests R rc=1 失敗!   -失敗:    10、合格:  2757、スキップ:     1、合計:  2768、期間: 12 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 770 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 770 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   332、スキップ:     0、合計:   332、期間: 1 m 37 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 15 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 0・その月の額の和 0 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2768・合格 2757・失敗 10・スキップ 1
+trx ui.trx：合計 332・合格 332・失敗 0・スキップ 0
+和：合計 4033・合格 4021・失敗 10・スキップ 2
+重複（同じ名が 2 度以上）0
+--list-tests の数 4033・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-13 12:59:37
+赤の名（2 回目）:
+  失敗 PriceOfBread.Tests.RandomOnlyClimateEpidemicTests.T3_勢力の運動は乱数を引かず変異しない
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ
+  失敗 PriceOfBread.Tests.FamineTests.回B_c_物理の経路は慢性の不足にも効き続ける
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.U5_旗Stock_予算が縛らない飢饉の月の留めは届かなかった残りの必要に最後の財の買い値を掛けた額だけ
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T7_プレイヤーの仏とAIの日で同じ式_予算が間なら満たされ使い切る
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T14_旗Stock_籠の全体が届かない時_安い食の費用の単価は届いた量の平均の値_λは在庫の量の倍率で動かない
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T9_旗Stock_在庫で詰めた安い食の費用_最も安い財の在庫が必要の和の半分なら半分ずつの段の和
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T8_記録_最も安い財の在庫が2回目の不足の半分しか無い時の予算が安い食の費用以上のPOPの充足
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T11_旗Stock_最も安い財が足りない盤面で予算が在庫で詰めた安い食の費用ならFoodFillが旗0より上がる
+  失敗 PriceOfBread.Tests.StapleTwoTierTests.T13_旗Stock0_今のf2の形_安い食の費用はMかける最安の値_2回目は最も安い財に残りの必要を全て記す
+## 赤だったクラスの回し直し（新の木 1307eeccd・旧の木 636dba379 に直した試験を当てた物）
+失敗!   -失敗:     1、合格:    37、スキップ:     0、合計:    38、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:    34、スキップ:     0、合計:    34、期間: 4 s - PriceOfBread.Tests.dll (net10.0)
+## 飢饉の試験の 2 度目の直しの後（新の木 94b3f1693・旧の木）
+成功!   -失敗:     0、合格:     8、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+成功!   -失敗:     0、合格:     8、スキップ:     0、合計:     8、期間: 2 s - PriceOfBread.Tests.dll (net10.0)

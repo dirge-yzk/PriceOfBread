@@ -2597,7 +2597,7 @@ public static class EconomyStep
     /// <summary>(1714) 食の 2 段の段 1 の頭（旗 StapleTwoTier・主食の塊の前・月ごとに作業欄を書き直す＝セーブに載らない）。
     /// 籠＝必要が 0 でない主食（消費のループの needless の外と同じ式の必要）。POP ごとに市場の必要 M（消費のループの marketNeed の和）・
     /// 安い食の費用 C_min＝M×p_min（p_min＝籠の財のうち在庫＋産出が正の財の買い値の最小）・好む食（今の籠）の費用 C_pref＝Σ marketNeed×買い値・
-    /// 好む食に回す割合 λ＝(B−C_min)÷(C_pref−C_min) を 0〜1 に収めた値（予算の制約の角の解・M≦0・p_min が無い・C_pref≦C_min なら 1）・借りの不足 C_min−B を書く。
+    /// 好む食に回す割合 λ＝(B_λ−C_min)÷(C_pref−C_min) を 0〜1 に収めた値（予算の制約の角の解・M≦0・p_min が無い・C_pref≦C_min なら 1・(1838) B_λ＝月の流れ＝StapleLamBudget）・借りの不足 C_min−B（B のまま）を書く。
     /// (1718) 旗 StapleTwoTierStock＝1 は C_min＝M×（州の市場の必要の和を籠の在庫＋産出まで安い順に詰めた費用÷詰めた量＝StapleCheapFill）。
     /// 返り値＝2 回目に訪れる籠の財の数（F2Order に買い値の安い順・同じ値は Id 順）。stapleCount＝消費の並びの先頭の主食の数。</summary>
     private static int StapleTwoTierHead(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, bool[] isService, double[]? guildShare, double guildDeg,
@@ -2656,7 +2656,7 @@ public static class EconomyStep
             bool open = mNeed > 0 && pMin < double.PositiveInfinity;
             sc.F2R[i] = mNeed; sc.F2Raw[i] = 0;
             sc.F2Short[i] = open && cMin > b ? cMin - b : 0;
-            sc.F2Lam[i] = !open || !(cPref > cMin) ? 1.0 : Math.Clamp((b - cMin) / (cPref - cMin), 0.0, 1.0);
+            sc.F2Lam[i] = !open || !(cPref > cMin) ? 1.0 : Math.Clamp((StapleLamBudget(p, b) - cMin) / (cPref - cMin), 0.0, 1.0);   // (1838) c249hl λ の比べは月の流れ（StapleLamBudget＝min(b, 前の月の稼ぎ＋b×世代の入れ替わりの率)）・借りの入口 F2Short は上の行の b のまま
         }
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += (long)np;   // 計算量の台帳：頭の 1 段
         if (stk && costL is not null) costL[CostLedger.StapleLedgerPops] += (long)np;   // (1718) 計算量の台帳：λ の 2 周目
@@ -2825,5 +2825,17 @@ public static class EconomyStep
         if (Instruments.On) Instruments.F2Want2(region, j, n, stk, sc.F2Q, sc.F2W, sc.F2R, sc.F2M, sc.F2Bp, sc.F2Order);   // (1785) 計器 f2_s の在庫 0 の州×月の記した金額（計器が自分で在庫を読み旧と新の形を数える）
         if (costL is not null) costL[CostLedger.StapleLedgerPops] += region.Pops.Count;   // 計算量の台帳：2 回目の財ごとに POP の 1 周
         return sum;
+    }
+
+    /// <summary>(1838) c249hl 主食の好む食の割合 λ の比べに使う予算（お金÷月）＝min(b, 前の月の稼ぎ＋b×その POP の 1 か月の世代の入れ替わりの率)。
+    /// 1 か月の食費（フロー）を蓄えの全額（ストック）と比べない＝蓄えは世代の長さで均した 1 か月の量だけを数える（事前登録 measurements/m1838_20261213_prereg_hl.txt）。
+    /// min(b, …)＝手元の額を超えて計画しない（予算の恒等式＝今の b そのもの）。稼ぎが負・NaN は 0・流れが NaN か 0 以下なら 0（λ＝0 の側）。
+    /// 変えるのは好む食と安い食の割合の決め方だけ：借りの入口 F2Short・2 回目の縛り・消費の払いは b（RemainingBudget）のまま＝使える額は縛らない。</summary>
+    internal static double StapleLamBudget(Pop p, double b)
+    {
+        double earned = p.LastEarnedPerMonth.Value;
+        if (!(earned > 0)) earned = 0;
+        double flow = earned + b * p.GenerationalMix(0.0, 1.0, 1);   // GenerationalMix(0, 1, 1)＝入る大人÷(大人＋入る大人)＝1 か月の入れ替わりの率（年齢の分布が壊れた POP は 0）
+        return !(flow > 0) ? 0 : flow < b ? flow : b;
     }
 }

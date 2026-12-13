@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index b4065ec1a..5a824fcb5 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2656,7 +2656,7 @@ public static class EconomyStep
+             bool open = mNeed > 0 && pMin < double.PositiveInfinity;
+             sc.F2R[i] = mNeed; sc.F2Raw[i] = 0;
+             sc.F2Short[i] = open && cMin > b ? cMin - b : 0;
+-            sc.F2Lam[i] = !open || !(cPref > cMin) ? 1.0 : Math.Clamp((StapleLamBudget(p, b) - cMin) / (cPref - cMin), 0.0, 1.0);   // (1838) c249hl λ の比べは月の流れ（StapleLamBudget＝min(b, 前の月の稼ぎ＋b×世代の入れ替わりの率)）・借りの入口 F2Short は上の行の b のまま
++            sc.F2Lam[i] = !open || !(cPref > cMin) ? 1.0 : Math.Clamp((b - cMin) / (cPref - cMin), 0.0, 1.0);   // (1838) c249hl λ の比べは月の流れ（StapleLamBudget＝min(b, 前の月の稼ぎ＋b×世代の入れ替わりの率)）・借りの入口 F2Short は上の行の b のまま
+         }
+         if (costL is not null) costL[CostLedger.StapleLedgerPops] += (long)np;   // 計算量の台帳：頭の 1 段
+         if (stk && costL is not null) costL[CostLedger.StapleLedgerPops] += (long)np;   // (1718) 計算量の台帳：λ の 2 周目

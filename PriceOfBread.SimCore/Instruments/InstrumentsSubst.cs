@@ -19,7 +19,7 @@ public static partial class Instruments
         + "derivedD1PerMonth\tderivedD2PerMonth\tderivedD1OverNominal\tderivedD2OverNominal\tderivedD1OverEngine\tderivedD2OverEngine\t"
         + "pollClaimPerMonth\tincomeTaxUpperPerMonth\trentToOthersPerMonth\trentToFarmersPerMonth\t"
         + "stapleNeedWeightedPrice\tstapleNeedValuePerMonth\tmarketShareOfNeed\tobligationOverMarketNeed\t"
-        + SubstS2HeaderText + "\t" + SubstS3HeaderText;
+        + SubstS2HeaderText + "\t" + SubstS3HeaderText + "\t" + SubstHlHeaderText;
 
     sealed class SubstSink { public System.IO.StreamWriter? W; public bool Header; }
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MultiNationSim, SubstSink> SubstSinks = new();
@@ -103,6 +103,7 @@ public static partial class Instruments
                 };
                 SubstS2Columns(r, c, lp, cols);   // SubstS2Columns〔履歴 InstrumentsSubst.cs#6〕
                 SubstS3Columns(w, r, c, lp, cols);   // (1317) 段 3-0 の器＝s3 の列（読むだけ）
+                SubstHlColumns(r, lp, cols);   // (1838) c249hl λ の流れの列（右端・読むだけ）
                 sk.W.WriteLine(string.Join('\t', cols));
             }
         }
@@ -305,5 +306,53 @@ public static partial class Instruments
         cols.Add(F(row.Sraw)); cols.Add(F(row.Harvest)); cols.Add(F(row.Q)); cols.Add(F(row.D)); cols.Add(F(row.E)); cols.Add(F(row.EWheat)); cols.Add(F(row.ESoldShare));
         cols.Add(F(row.EValue)); cols.Add(F(row.Kappa)); cols.Add(F(row.KappaE));
         cols.Add(F(row.UnempNew)); cols.Add(F(row.EatPerCap)); cols.Add(F(landTax));
+    }
+
+    /// <summary>(1838) c249hl λ の流れの列（subst_s の右端）：層 2 つ（hlFarm＝農の労働の売り手の POP・hlAll＝州の全ての POP の人数の重み付きの平均）×3 列。
+    /// FlowOverStock＝b_λ÷b・LamOld＝旧の式の λ（b で）・LamNew＝新の式の λ（b_λ で）。b＝四半期末の蓄え（次の月の頭の b）・稼ぎ＝その月の EarnedPerMonth（次の月の頭で写る）。</summary>
+    internal const string SubstHlHeaderText = "hlFarmFlowOverStock\thlFarmLamOld\thlFarmLamNew\thlAllFlowOverStock\thlAllLamOld\thlAllLamNew";
+
+    /// <summary>1 POP の旧と新の λ と b_λ÷b（計器が盤面から書き下す・エンジンの StapleLamBudget・GenerationalMix を呼ばない）。
+    /// C_pref＝Σ主食 BaseNeed×人数×max(0,1−SubsistenceShare)×値・C_min＝その必要の量×在庫のある主食の最も安い値（習慣・買い手の楔・需要の門・在庫で詰める単価は読まない近似）。
+    /// r＝EnteringAdultsMonthly÷(AgeShare(大人)＋EnteringAdultsMonthly)。b≦0 は比が nan。</summary>
+    internal static (double Ratio, double LamOld, double LamNew) SubstHlPop(Region r, Pop p)
+    {
+        double need = 0, cPref = 0, pMin = double.PositiveInfinity; int ng = System.Math.Min(r.Markets.Length, Catalog.Goods.Length);
+        for (int g = 0; g < ng; g++)
+        {
+            var gd = Catalog.Goods[g];
+            if (gd.Tier != GoodTier.Staple) continue;
+            double q = gd.BaseNeed * p.Size * System.Math.Max(0.0, 1.0 - p.SubsistenceShare);
+            double px = r.Markets[g].Price;
+            need += q; cPref += q * px;
+            if (r.Markets[g].Stock > 0 && px < pMin) pMin = px;
+        }
+        double cMin = need * pMin, b = System.Math.Max(0.0, p.Savings.Value), e = System.Math.Max(0.0, p.EarnedPerMonth.Value);
+        double ein = p.EnteringAdultsMonthly(), ad = p.AgeShare(Pop.Layout.AdultAge, double.PositiveInfinity);
+        double rr = ad + ein > 0 ? ein / (ad + ein) : 0.0;
+        double flow = e + b * rr; if (!(flow > 0)) flow = 0; if (flow > b) flow = b;
+        bool open = need > 0 && pMin < double.PositiveInfinity && cPref > cMin;
+        double lo = open ? System.Math.Clamp((b - cMin) / (cPref - cMin), 0.0, 1.0) : 1.0;
+        double ln = open ? System.Math.Clamp((flow - cMin) / (cPref - cMin), 0.0, 1.0) : 1.0;
+        return (b > 0 ? flow / b : double.NaN, lo, ln);
+    }
+
+    static void SubstHlColumns(Region r, int lp, List<string> cols)
+    {
+        if (lp >= 0 && lp < r.Pops.Count && r.Pops[lp].Size > 0)
+        {
+            var (fr, fo, fn) = SubstHlPop(r, r.Pops[lp]);
+            cols.Add(F(fr)); cols.Add(F(fo)); cols.Add(F(fn));
+        }
+        else { cols.Add(F(double.NaN)); cols.Add(F(double.NaN)); cols.Add(F(double.NaN)); }
+        double s = 0, sr = 0, sRatio = 0, so = 0, sn = 0;
+        foreach (var p in r.Pops)
+        {
+            if (!(p.Size > 0)) continue;
+            var (ar, ao, an) = SubstHlPop(r, p);
+            s += p.Size; so += p.Size * ao; sn += p.Size * an;
+            if (!double.IsNaN(ar)) { sr += p.Size; sRatio += p.Size * ar; }
+        }
+        cols.Add(F(sr > 0 ? sRatio / sr : double.NaN)); cols.Add(F(s > 0 ? so / s : double.NaN)); cols.Add(F(s > 0 ? sn / s : double.NaN));
     }
 }
