@@ -1,0 +1,8 @@
+線 mp の参考の確かめ（採否の門ではない＝判定は合流の腕 Z）
+木 48e22a3ac（SimCore は最後の木まで同じ）・計器つき 1 種（種 1）・基準 D:/PoB_work/keep_1848/base_ins の種 1 の 147 表と比べた。139 表が全行一致・8 表が違う。
+mongood_s1 rows_minus_mp rc=0 宣言どおり：基準から 兵力 の行 65 本を除いた物が腕と全行バイト一致（8192 行）
+nationgood_s1 rows_minus_mp rc=0 宣言どおり：基準から 兵力 の行 1100 本を除いた物が腕と全行バイト一致（138602 行）
+tradeskip_s1 rows_minus_mp rc=0 宣言どおり：基準から 兵力 の行 1118 本を除いた物が腕と全行バイト一致（140888 行）
+osolve_s1 osolve_mp rc=0 宣言どおり：marketsCount と zeroTargetMarketsCount が各行で州の数だけ減り、他の列は全行一致（61 行）
+invade_s1 invade_mp rc=0 宣言どおり：見出しの rationBuy_ の財の番号が 89 以上は 1 減り、他は全行一致（139 行）
+spend_s1 は slotId の列だけ 15,235 行が違う・clock_s1 は worldTotalPerMonth の 83 行・burscan_s1 は秒（既知の揺れ）。

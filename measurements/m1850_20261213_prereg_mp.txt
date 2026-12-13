@@ -58,3 +58,11 @@ m1850 事前登録（線 mp・(1850)・恒等：財〈兵力〉を確かめて�
 
 [5] 採る条件：合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告する（互換の層は足さない）。
 成績表・推定の秒・セーブ：成績表は上の読みの規則だけ違う・推定の秒は同じか下がる（±0 の予言）・セーブの形は欄が変わらない（財の数だけ減る）。
+
+[追記 1・実装の後・腕の前（線の側の参考の確かめで見つけた物の名乗り＝結果の後の物差しの変更ではない・署名 Claude Sonnet 5.5）]
+- 見つけた物：invade_s の見出しの列の名に財の番号が入っている（rationBuy_<財の番号>＝米 93・野菜 98・ジャガイモ 105・トウモロコシ 106 の 4 列）。番号を詰めると見出しが rationBuy_92・97・104・105 に変わる（列の順と中身は同じ）。[2b] の財の番号から作る物の数え漏れ＝計器の列の名の鍵。読み手 scripts/instruments/c229ra/read_ra.py は列の名を財の名から作る（番号の直書きは 0）・InvadeRationTests は Catalog の const で引く（番号の直書きは 0）。→ 台本 scripts/instruments/c252mp/invade_mp.py（基準の見出しの rationBuy_ の 89 以上を 1 減らした物が腕の見出しと一致し、他の行はバイト一致）。宣言に --rewritten-tables invade_s@scripts/instruments/c252mp/invade_mp.py を足す。
+- 腕 Z の宣言（最終）：--rewritten-tables mongood_s@scripts/instruments/c252mp/rows_minus_mp.py,nationgood_s@scripts/instruments/c252mp/rows_minus_mp.py,tradeskip_s@scripts/instruments/c252mp/rows_minus_mp.py,osolve_s@scripts/instruments/c252mp/osolve_mp.py,invade_s@scripts/instruments/c252mp/invade_mp.py ／ --known-extra spend_s:slotId ／ --cost-allow 消費：,価格：,最低賃金の籠の走査,中身の無い物： ／ --tests-delta +1。
+- 追加で書き換えた試験の静的な写し（★(764)・番号の写しだけ）：PlaceAdditionTests.cs:95 の足した場所の賦存の財の番号 105→104（ジャガイモ）。GoodDurabilityTests.cs:34・ElecInfraRemovalHydroTests.cs（ソーダ灰 90→89・建造物 104→103 の 2 行と名）・SulfuricAcidSodaAshTests.cs（参照価格の表の行数 125→124・ソーダ灰 90→89・財の数 127→126）・HigherEduAbolishedTests.cs（冷蔵庫 125→124・金鶏樹皮 126→125・財の数 127→126）。機構の向き・大きさの Assert は書き換えない。
+- WriterRatchetTests の DeadMarketMonth の宣言は書き換えなかった（予言は〈数が動く時だけ〉）＝実測の R の束で緑（兵力の市場は中身の無い物の件数に数えられていなかった）。--cost-allow の 中身の無い物： は広めの宣言として残す（実測の件数の行が同じなら使わない）。
+- 試験の本数：フルスイートの list-tests 合計 4020（Category!=FullLength 3686＋Tests.Ui 334）＝基準 4019＋1 で予言の +1 と一致。
+- 線の側の参考の確かめ（採否の門ではない）：計器つき 1 種（種 1）を batch.sh で回し基準の INSRAW の種 1 の 147 表とバイト比べ＝139 表が全行一致・8 表が違う。違う 8 表の中身＝宣言する物（mongood_s・nationgood_s・tradeskip_s は rows_minus_mp が rc=0・osolve_s は osolve_mp が rc=0・invade_s は見出しだけ〔invade_mp が rc=0〕）・spend_s は slotId 列だけ 15,235 行・既知の揺れ（clock_s の worldTotalPerMonth 83 行・burscan_s の秒）。軌道は基準と同じ（財の番号以外の列の差は 0）。記録 measurements/m1850_20261213_mutations/one_seed_check.txt。
