@@ -341,10 +341,6 @@
                             </StackPanel>
                             <Button Classes="mini" Classes.active="{Binding ProdDetail.MonopolyOn}" ClickMode="Press"
                                     Content="専売" Command="{Binding ProdDetail.ToggleMonopolyCommand}"/>
-                            <Button Classes="mini" Classes.active="{Binding ProdDetail.BuyDearOn}" ClickMode="Press"
-                                    Content="高価でも輸入" Command="{Binding ProdDetail.ToggleBuyDearCommand}"/>
-                            <Button Classes="mini" Classes.active="{Binding ProdDetail.SellCheapOn}" ClickMode="Press"
-                                    Content="安価でも輸出" Command="{Binding ProdDetail.ToggleSellCheapCommand}"/>
                         </WrapPanel>
                         <!-- 設備の節（稼働率・従業員・技術による産出上限・産地）は全廃（作者フィードバック2026-08-10 項目5）＝州別の表と重複。
                              稼働率の内訳（採算／投入充足／在庫調整／慣性）は州別テーブルの「生産」列のツールチップへ移した。 -->

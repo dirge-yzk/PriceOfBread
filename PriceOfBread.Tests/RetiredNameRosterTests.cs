@@ -60,6 +60,7 @@ public class RetiredNameRosterTests
         ("DeletedCr1806", new Regex(@"\bCapitalRiseThreshold\b", RegexOptions.Compiled), "2026-12-12", "(1806) c240cr 昇格を〈持ち金の比〉で連続にした（設計 skeleton_1209 戊・上書き 18 (b) ②）：昇格の閾値の倍率 8 を消し、昇る人数を率×人数×x÷(1＋x) にした。"),
         ("DeletedSd1820", new Regex(@"\b(SubsidyDependence|SubsidyDependenceRatePerMonth|SubsidySoftBudgetDecay)\b", RegexOptions.Compiled), "2026-12-12", "(1820) c244sd 台帳 A075（作者 12-12「投資と同じ形にしても、そこまで影響がないのであれば、そちらと合流させてもよい。」）・一掃の名簿 57・234・235：補助への依存の記録と、能力を最大 4 割下げる倍率と、係数 2 本を消した（補助の払いは変えない）。"),
         ("DeletedTb1823", new Regex(@"\b(TradeBiasStrength|TradeCheapSellSubsidy|TryTradeBias)\b", RegexOptions.Compiled), "2026-12-12", "(1823) c245tb 台帳 A076（作者 12-12「廃止でよい」）：財ごとの売買方針〈高く買う〉〈安く売る〉の SimCore の効き（清算の楔・商人への払い・請求・〈安く売る〉の旗と枝・AI の判断）を消した。World の口 GoodTradeBias・TradeBiasOf・SetTradeBias は画面と Runner の口として残る（名簿に入れない）。"),
+        ("DeletedTb1839", new Regex(@"\b(GoodTradeBias|TradeBiasOf|SetTradeBias|BuyDearOn|SellCheapOn|ToggleBuyDear|ToggleSellCheap)\b", RegexOptions.Compiled), "2026-12-13", "(1839) c249tb2 台帳 A076（作者 12-12「廃止でよい」）：財ごとの売買方針の World の口・保存の欄・生産の画面の釦 2 つと命令・Runner の bias の動詞を消した（(1823) で SimCore の読み手は 0）"),
     ];
 
     /// <summary>名×プロジェクト（SimCore・Runner・App・Display）×ファイル（プロジェクトからの相対・Coefficients.* は 1 つの持ち主）→許可の行の数。

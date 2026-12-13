@@ -850,8 +850,7 @@ public partial class GameViewModel
         if (subOk) subTip = subPriv < 1.0 ? $"民営持分 {Fmt.Share(subPriv)}" : null;
 
         var trade = BuildTradeInfo(gi, unavail);
-        var detail = new ProdDetail(_player, gi, RefreshProduction, subsRate[gi], r => SetItemSubsidyRate(gi, r),
-                                    _player.TradeBiasOf(gi), b => _player.SetTradeBias(gi, b))
+        var detail = new ProdDetail(_player, gi, RefreshProduction, subsRate[gi], r => SetItemSubsidyRate(gi, r))
         {
             ProdShareLine = trade.ProdShare,
             ExportShareLine = trade.ExportShare,
@@ -1307,22 +1306,12 @@ public sealed partial class ProdDetail : ObservableObject
     //   押すたびに反転し、ONは Button.mini.active の濃い塗りで示す＝法律タブ・出来事の絞り込みと同じ操作感。
     [RelayCommand] private void ToggleSubsidy() => SubsidyOn = !SubsidyOn;
     [RelayCommand] private void ToggleMonopoly() => MonopolyOn = !MonopolyOn;
-    [RelayCommand] private void ToggleBuyDear() => BuyDearOn = !BuyDearOn;
-    [RelayCommand] private void ToggleSellCheap() => SellCheapOn = !SellCheapOn;
     partial void OnSubsidyRateChanged(double value) => OnPropertyChanged(nameof(SubsidyOn));
-    // ★財ごとの売買方針（2026-08-04・作者仕様(3)）。補助金/専売と同じトグル形式＝並べて置ける。
-    //   相反するので排他（高価でも輸入⇔安価でも輸出）＝一方をONにすると他方はOFF。
-    [ObservableProperty] private int _tradeBias;
-    public bool BuyDearOn { get => TradeBias > 0; set { TradeBias = value ? 1 : 0; _onSetBias?.Invoke(TradeBias); } }
-    public bool SellCheapOn { get => TradeBias < 0; set { TradeBias = value ? -1 : 0; _onSetBias?.Invoke(TradeBias); } }
-    partial void OnTradeBiasChanged(int value) { OnPropertyChanged(nameof(BuyDearOn)); OnPropertyChanged(nameof(SellCheapOn)); }
-    private readonly Action<int>? _onSetBias;
-
     private readonly Action? _onChanged;   // ★再描画の合図だけ（専売の真値はエンジンが持つ＝これが no-op でも物理は正しい）
     private readonly Action<double>? _onSetSubsidy;
     public ProdDetail() { }
-    public ProdDetail(World w, int goodId, Action onChanged, double subsidyRate, Action<double> onSetSubsidy, int tradeBias, Action<int> onSetBias)
-    { _w = w; GoodId = goodId; _onChanged = onChanged; _subsidyRate = subsidyRate; _onSetSubsidy = onSetSubsidy; _tradeBias = tradeBias; _onSetBias = onSetBias; }
+    public ProdDetail(World w, int goodId, Action onChanged, double subsidyRate, Action<double> onSetSubsidy)
+    { _w = w; GoodId = goodId; _onChanged = onChanged; _subsidyRate = subsidyRate; _onSetSubsidy = onSetSubsidy; }
     public void CopyFrom(ProdDetail s)
     {
         Title = s.Title; Tier = s.Tier;
@@ -1330,7 +1319,7 @@ public sealed partial class ProdDetail : ObservableObject
         LegalMonopoly = s.LegalMonopoly;
         ProdShareLine = s.ProdShareLine; ExportShareLine = s.ExportShareLine; TopProducerLine = s.TopProducerLine; TopExporterLine = s.TopExporterLine;
         PriceTotalText = s.PriceTotalText; PriceTotalTip = s.PriceTotalTip;   // 右段の合計（左段の合計はレシピごとの行＝CostRows の中）
-        SubsidyRate = s.SubsidyRate; TradeBias = s.TradeBias;
+        SubsidyRate = s.SubsidyRate;
         OnPropertyChanged(nameof(MonopolyOn));   // ★専売は鏡を持たない＝値は流さず「読み直せ」とだけ言う（譲歩・強制施行でエンジン側が動いた時も表示が追う）
         CanSubsidize = s.CanSubsidize; SubsidyTip = s.SubsidyTip;   // 国営100%で無効＋理由（作者裁定2026-08-10）
         // ★並べ替えない同期（2026-08-09・着工クリック不発の原因B）：州別行は生産量の降順だが、生産量は月次決算で入れ替わる。

@@ -555,7 +555,7 @@ internal static class PlayHarness
 
     /// <summary>プレイヤーの動作（World のメソッド＝UIのボタンと同じ口）。書式：
     /// !factory 州名 財名 ／ !sell 州名 財名 ／ !subsidy 州名 財名 率 ／
-    /// !state 州名 財名 段 ／ !monopoly 財名 入|切|on|off|1|0|true|false ／ !bias 財名 -1|0|1 ／
+    /// !state 州名 財名 段 ／ !monopoly 財名 入|切|on|off|1|0|true|false ／
     /// ★(405) 外交（UI の緊張・侵略・統一戦争・調停のボタンと同じ口）：!provoke 国名（緊張を上げる）／!ease 国名（緊張を下げる）／!invade 国名 [狙う植民地名] ／!unify 国名 ／!mediate 国名A 国名B</summary>
     internal static string RunVerb(World w, string line)
     {
@@ -648,14 +648,6 @@ internal static class PlayHarness
                     else return $"⚠専売の指定が読めない: {a[2]}（入|切|on|off|1|0|true|false）";
                     bool moved = w.SetStateMonopolyOn(gi, on);
                     return $"専売 {a[1]} = {(on ? "入" : "切")}{(moved ? "" : "（変化なし＝既にその状態）")}";   // ★(435) 旧の〈政治が通さない〉は誤り（専売に政治の門は無い＝2026-09-20）
-                }
-                case "bias":
-                {
-                    int gi = GoodOf(a[1]); if (gi < 0) return $"⚠財が無い: {a[1]}";
-                    if (!int.TryParse(a[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int b)) return $"⚠方針が読めない: {a[2]}（-1|0|1）";
-                    w.SetTradeBias(gi, b);
-                    int gotB = w.TradeBiasOf(gi);   // ★(435) 置いた値を読み戻す（-1〜1 に丸められる）
-                    return $"売買方針 {a[1]} = {gotB}{(gotB != b ? $"（要求 {b} は -1〜1 に丸めた）" : "")}";
                 }
                 // ---- ★(405) 外交の動詞（00-HARN）：UI のボタンと同じ口を叩く。invade・unify・mediate は本体の述語が返す理由をそのまま出す（第二の基準を作らない）。
                 //   provoke・ease の拒否の理由は本体の述語 Diplomacy.TensionActionRefusal（RaiseTension／EaseTension の門と同じ 1 本）が返す理由をそのまま出す（★(427) 旧は本体の条件の写しの文言＝(407) 反証役 bi〔v〕低#2）----
@@ -791,7 +783,6 @@ internal static class PlayHarness
         "subsidy" => new VerbSyntax(MinWords: 4, Usage: "`!subsidy 州名 財名 率(0〜1)`"),
         "state" => new VerbSyntax(MinWords: 4, Usage: "`!state 州名 財名 棟数`"),
         "monopoly" => new VerbSyntax(MinWords: 2, Usage: "`!monopoly 財名 入|切`"),
-        "bias" => new VerbSyntax(MinWords: 3, Usage: "`!bias 財名 -1|0|1`"),
         _ => null,
     };
 
@@ -825,7 +816,7 @@ internal static class PlayHarness
     internal static string PromptsLine(World w, Power sp)
     {
         var ps = PendingItems(w, sp);
-        return $"待っている問いかけ： {(ps.Count == 0 ? "なし" : string.Join(" ； ", ps.Select(p => p.Text)))}　使える動詞： !factory !sell !subsidy !state !monopoly !bias !target !provoke !ease !invade !unify !mediate !ultimatum !callarms !election !answer !crisis";
+        return $"待っている問いかけ： {(ps.Count == 0 ? "なし" : string.Join(" ； ", ps.Select(p => p.Text)))}　使える動詞： !factory !sell !subsidy !state !monopoly !target !provoke !ease !invade !unify !mediate !ultimatum !callarms !election !answer !crisis";
     }
 
     /// <summary>★(442) 進めてはいけない待ち（画面なら問いのポップアップが開いていて時間が止まっている物）。<see cref="PendingItems"/> のうち、
