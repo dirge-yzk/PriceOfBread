@@ -754,7 +754,7 @@ public sealed class Simulation
         var teacher    = MkPop(7, "教師", true, intel * 0.40 * keep, lit[6], 800, modern: true);   // 公教育・義務教育の教育を算出
         var bureaucrat = MkPop(8, "官僚", true, intel * 0.35 * keep, lit[6], 800, modern: true);   // 行政を算出
         var doctor     = MkPop(9, "医者", true, intel * 0.25 * keep, lit[6], 800, modern: true);   // 医療を算出（人口扶養力）
-        var researcher = MkPop(13, "研究者", true, intel * resFrac, lit[6], 800, modern: true);   // 大学の高等教育を算出（技師・上位POPの母体）
+        var researcher = MkPop(13, "研究者", true, intel * resFrac, lit[6], 800, modern: true);   // 技師・上位POPの母体
         var merchant   = MkPop(10, "商人", true, cfg.Merchant * share, lit[7], 1500, modern: true); // 流通マージン＋貿易の仲立ち。商船を買い海運を支える
         var artisan    = MkPop(11, "職人", true, cfg.Artisan * share, lit[8], 400);   // 手工業の自営（大衆ブロック＝ラッダイトの母体）
         // #12 家事使用人：富裕層(貴族＋資本家)の世帯規模に比例して雇われる（家事奉仕を算出）。女性がなりやすい（高FemaleShare＝紡績/家事奉公）。低識字・低富。
@@ -780,7 +780,7 @@ public sealed class Simulation
         var pops = new List<Pop> { nobility, peasant, worker, bourgeois, engineer, soldier, clergy, teacher, bureaucrat, doctor, merchant, artisan, servant };
         // 研究者POPは resFrac>0 の時だけ足す。〔履歴 Simulation.cs#73〕
         if (resFrac > 0) pops.Add(researcher);
-        int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 7, bureaucratIdx: 8, doctorIdx: 9, coef: coef, researcherIdx: resFrac > 0 ? 13 : -1, clergyIdx: 6);   // clergyIdx＝段1 器 EduProducersCoexist の教区学校の担い手（0 では読まれない）
+        int eduIdx = AddServiceProducers(producers, pops, workerIdx: 2, peasantIdx: 1, teacherIdx: 7, bureaucratIdx: 8, doctorIdx: 9, coef: coef, clergyIdx: 6);   // clergyIdx＝段1 器 EduProducersCoexist の教区学校の担い手（0 では読まれない）
         // #12 家事奉仕の生産者：家事使用人(index12)が算出し富裕層が雇う（兵力と同型＝pop自身が役務を売り収入を得る）。
         producers.Add(new Producer { GoodId = Catalog.DomesticServiceId, Productivity = 1.0, Output = servant.Size * 0.5, MarginalCost = 0.3, LaborPopIndex = 12, OwnerPopIndex = 12, RentShare = default });
         AddAdvancedProducers(producers, pops, engineerIdx: 4, workerIdx: 2, ownerIdx: 3, coef);   // 高度労働力（技師）＋石油火力
@@ -1071,7 +1071,7 @@ public sealed class Simulation
     /// <summary>
     /// 役務の生産者（労働力・教育・医療・行政）を追加し、教育の生産者の添字を返す。〔履歴 Simulation.cs#107〕
     /// </summary>
-    private static int AddServiceProducers(List<Producer> producers, List<Pop> pops, int workerIdx, int peasantIdx, int teacherIdx, int bureaucratIdx, int doctorIdx, Coefficients? coef = null, int researcherIdx = -1, int clergyIdx = -1)
+    private static int AddServiceProducers(List<Producer> producers, List<Pop> pops, int workerIdx, int peasantIdx, int teacherIdx, int bureaucratIdx, int doctorIdx, Coefficients? coef = null, int clergyIdx = -1)
     {
         // 労働力：工場労働者が算出。生産性は工場と同じスケール（×FullChainProductivityScale）＝労働供給が工場群の需要と釣り合う。
         producers.Add(new Producer { GoodId = Catalog.LaborId, Productivity = LaborProductivity * FullChainProductivityScale, Output = pops[workerIdx].Size * 0.3, MarginalCost = 0.35, LaborPopIndex = workerIdx, OwnerPopIndex = workerIdx, RentShare = default });
@@ -1102,9 +1102,7 @@ public sealed class Simulation
         producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = 4.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
         // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。初期は不足気味＝近世国家。
         producers.Add(new Producer { GoodId = Catalog.AdminId, Productivity = 3.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = bureaucratIdx, OwnerPopIndex = bureaucratIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.AdminId].Inputs] });
-        // 生産性は教育5.0/医療4.0/行政3.0 より低い＝**希少で高価**。〔履歴 Simulation.cs#111〕
-        if (researcherIdx >= 0 && coef is { ResearcherFrac.Value: > 0 })
-            producers.Add(new Producer { GoodId = Catalog.HigherEducationId, Productivity = coef.UniversityProductivity, Output = pops[researcherIdx].Size * 0.5, MarginalCost = 0.4, LaborPopIndex = researcherIdx, OwnerPopIndex = researcherIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HigherEducationId].Inputs] });
+        // 生産性は教育5.0/医療4.0/行政3.0＝希少で高価。〔履歴 Simulation.cs#111〕
         return eduIndex;
     }
 
@@ -1832,7 +1830,6 @@ public sealed class Simulation
             {
                 if (payQuarter) claims += World.PortStateRequest(r, portThr);
                 claims += r.MilitaryBudget + r.NavalBudget + r.AdminBudget + r.InfraBudget + r.SoldierPayBudget   // SoldierPayBudget〔履歴 Simulation.cs#235〕
-                        + r.HigherEduFunding
                         + regrow * (Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare])       // 先月の義務教育・健康保険
                                   + Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]) + Math.Max(0, r.StateSpent[(int)TreasuryCat.Subsidy]));   // 先月の工場の材料・民営の補助
                 if (Instruments.On) Instruments.ClaimRegion(World, r, regrow, payQuarter, portThr);
@@ -1912,7 +1909,6 @@ public sealed class Simulation
                 if (r.SoldierPopIndex >= 0 && r.SoldierPopIndex < r.Pops.Count && r.Pops[r.SoldierPopIndex].IsSoldier)
                     r.Pops[r.SoldierPopIndex].UnemploymentRate = new Share(1.0 - payRate * soldierPayFill);   // 未払い＝国家の支払い率×器の給与の充足の不足（幹部の給与は規定の給与の外＝数えない）
                 r.CompulsoryEduFunding *= payRate; r.InsuranceCoverage *= payRate;
-                r.HigherEduFunding *= payRate;
                 double techProd = World.TechProductivity(r);   // techProd〔履歴 Simulation.cs#249〕
                 RepayHouseholdDebt(r);   // ★出口：返済規律（消費の前・Savings 自体を削る。下の定義を見よ）
                 if (Instruments.On) Instruments.PreEconomy(World, r);   // Instruments〔履歴 Simulation.cs#250〕

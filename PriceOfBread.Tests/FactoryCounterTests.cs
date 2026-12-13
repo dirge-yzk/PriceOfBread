@@ -105,12 +105,12 @@ public class FactoryCounterTests
         Assert.Equal((c.State, c.Private), w.NationFactoryUnits(Steel));
     }
 
-    /// <summary>(1503) 役務（教育・医療・高等教育）は建てられない（BuildFactory・SetStateTarget が弾く）ので、全国の目標も置かない＝建たない目標で分母だけが増えない。</summary>
+    /// <summary>(1503) 役務（教育・医療）は建てられない（BuildFactory・SetStateTarget が弾く）ので、全国の目標も置かない＝建たない目標で分母だけが増えない。</summary>
     [Fact]
     public void 役務の財には全国工場目標が置かれない()
     {
         var w = Warm(3107).World;
-        int[] services = [Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId];
+        int[] services = [Catalog.EducationId, Catalog.HealthcareId];
         foreach (int gid in services)
         {
             int planned0 = w.FactoryCounter(gid).Planned;

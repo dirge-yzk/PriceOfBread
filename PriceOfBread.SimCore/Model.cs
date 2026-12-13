@@ -112,7 +112,6 @@ public sealed class Pop
     public double LastEducationFill = 1.0;
     public double LivingRef = -1.0;
     public double FoodRef = -1.0;
-    public double HigherEduFill;
 
     public double SchoolingConvStock = -1.0;
     public double HealthFill;
@@ -804,7 +803,6 @@ public sealed class Region
     public double[] StateSpent = new double[(int)TreasuryCat.Count];
     public double CumEducationCost;
     public double CumStateMonopolyRevenue;
-    public double HigherEduFunding;
     public List<Good> Goods = [];
     public List<Pop> Pops = [];
     public List<Producer> Producers = [];

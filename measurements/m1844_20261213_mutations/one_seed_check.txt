@@ -1,0 +1,21 @@
+線 he（(1843)）の参考の確かめ（採否の門ではない＝判定は合流の腕 Z）
+木：c250he の 565fb2e68（SimCore は 880af263a と同じ）・計器つき 1 種（種 1）を INS=1 bash scripts/instruments/batch.sh run で回し、基準 D:/PoB_work/keep_1841/base_ins の種 1 の 147 表とバイトで比べた（改行の CR は除く）。
+結果：136 表が全行一致・11 表が違う。違う 11 表の中身：
+ - 宣言した物：fiscal_s（列 claimHigherEduPerMonth が消えた）・mongood_s／nationgood_s／tradeskip_s（高等教育の行だけ消えた＝rows_minus_he.py が rc=0）
+ - 台本で確かめた物：osolve_s（marketsCount と zeroTargetMarketsCount が各行で州の数だけ減り他は全一致＝osolve_he.py が rc=0）
+ - 既知の揺れ（行番号・時計の鍵）：flow_s の sourceLine（84,516 行・BilateralMarket.cs ほかの行がずれた）・spend_s の slotId（1,742 行）・cearn_s と cpop_s の経路の列（outTop1Route ほか）・clock_s の C 行の worldTotalPerMonth（83 行・時計）・burscan_s の seconds（時間）
+ - 推定の計算量：1 種で 225.1 秒（上限 248.5）
+ - 硬性ゲートの赤（ハーネス不合格 1/1・要注意フラグ 2 件）：1 種の判定の形＝軌道は基準の種 1 と同じ（上の 136 表が全行一致）なので基準の種 1 も同じ赤
+--- cmp2.py の出力 ---
+tables base 147 same 136 diff 11 missing 0 extra []
+DIFF burscan_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF cearn_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF clock_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF cpop_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF fiscal_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF flow_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF mongood_s1.tsv rows_minus_he rc=0 宣言どおり：基準から 高等教育 の行 63 本を除いた物が腕と全行バイト一致（8003 行）
+DIFF nationgood_s1.tsv rows_minus_he rc=0 宣言どおり：基準から 高等教育 の行 1098 本を除いた物が腕と全行バイト一致（139448 行）
+DIFF osolve_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF spend_s1.tsv rows_minus_he rc=1 財の名の列が見出しに無い
+DIFF tradeskip_s1.tsv rows_minus_he rc=0 宣言どおり：基準から 高等教育 の行 1116 本を除いた物が腕と全行バイト一致（141752 行）

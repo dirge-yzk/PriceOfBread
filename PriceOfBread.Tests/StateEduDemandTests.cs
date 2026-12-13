@@ -137,29 +137,6 @@ public class StateEduDemandTests
     }
 
     [Fact]
-    public void 高等教育の補助も同じ型_供給が無い月は予算の天井ぶんだけ需要へ足す()
-    {
-        double Run(double higherFunding, out double price)
-        {
-            var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-            var w = sim.World; var r = w.Region;
-            w.Coef.HigherEduNeedPerEducated = 0.5;           // 高等教育の必要量を立てる（既定 0＝休眠）
-            r.HigherEduFunding = higherFunding;               // 補助の予算（月末に 0 へ戻る）。0 なら国庫のブロックごと飛ぶ
-            int h = Catalog.HigherEducationId;
-            price = r.Markets[h].Price;
-            foreach (var p in w.AllPops()) p.SetSavings(0.0);   // 予算 0 ＝民間の買いたい量 0 ＝未充足は必要量そのもの（予算が厚いと値段が参照より安い月は買いたい量が必要量を超えて未充足 0 になる）
-            EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
-            Assert.Equal(0.0, r.StateSpent[(int)TreasuryCat.Modernization]);   // 前提：大学が無く供給が 0 ＝国庫は買えない
-            return r.Markets[h].LastDemand;
-        }
-        double off = Run(0.0, out double price0);
-        double on = Run(1.0, out double price1);
-        Assert.Equal(price0, price1);
-        // 手の算術：買いたい分＝min(未充足, 予算÷値段)。未充足＝必要量（0.5×識字×人数）は十分大きいので予算の天井 1.0÷値段。
-        Assert.Equal(1.0 / price0, on - off, 9);
-    }
-
-    [Fact]
     public void 行政の充足は国庫の買いたい分を縮めない_充足が違っても同じビット()
     {
         // 係数 EduReachFromAdmin（到達 r＝1−係数×(1−AdminFill)）は c132kx で消した。今の形＝買いたい分＝未充足×財源率だけ（行政の脚は無い）。

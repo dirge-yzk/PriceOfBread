@@ -165,7 +165,6 @@ public static class Catalog
         new(ChemicalWeaponId, "化学兵器", GoodTier.Producer, 0.0, 0.4, 1.2, [I(SaltId,0.7), I(ElectricityId,0.2025), I(SaltpeterId,0.2)], WearRatePerMonth: 0.005),
         new(NewspaperId, "新聞",     GoodTier.Daily, 0.06, 0.6, 1.8, [I(PaperId,0.6), I(MachineryId,0.036)], WearRatePerMonth: 0.005),
         new(RadioId, "ラジオ",   GoodTier.Daily, 0.03, 0.6, 1.4, [I(ApplianceId,0.6), I(MachineryId,0.145)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
-        new(HigherEducationId, "高等教育", GoodTier.Service, 0.0, 0.8, 3.0, [I(BookId,0.4)], NonTradeable: true, WearRatePerMonth: 1.0),
         new(RefrigeratorId, "冷蔵庫",   GoodTier.Luxury, 0.06, 0.9, 1.3, [I(MachineryId,0.430), I(CoalId,0.6444)], WearRatePerMonth: 0.005, Use: GoodUse.Held),
         new(CinchonaBarkId, "金鶏樹皮", GoodTier.Intermediate, 0.0,  0.6, 2.0, [], true, WearRatePerMonth: 0.03),
     ];
@@ -219,7 +218,6 @@ public static class Catalog
 
     public const int LaborId = 84;
     public const int EducationId = 85;
-    public const int HigherEducationId = 125;
     public const int HealthcareId = 86;
     public const int AdminId = 87;
     public const int InfrastructureId = 101;
@@ -342,10 +340,10 @@ public static class Catalog
     public const int MilitaryAircraftId = 120;
     public const int AutomobileId = 121;
     public const int ChemicalWeaponId = 122;
-    public const int RefrigeratorId = 126;
+    public const int RefrigeratorId = 125;
     public const int SodaAshId = 90;
     public const int BuildingId = 104;
-    public const int CinchonaBarkId = 127;
+    public const int CinchonaBarkId = 126;
 
     public static double ServiceRefPrice(int id) => id switch
     {

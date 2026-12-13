@@ -597,19 +597,13 @@ public static class EconomyStep
     /// <summary>
     /// 買い手が払う価格の楔＝(1+stateMonop+distM+monRent+guildRent)×(1−insure) の5項。〔履歴 EconomyStep.cs#59〕
     /// </summary>
-    internal static double ScholarshipCover(Region region, Coefficients coef) =>
-        coef.ScholarshipTopStage > 0 && region.CompulsoryEduFunding > 0
-            && Government.TaxStage(PolicyAxis.EducationSpending, region.EducationSpending) >= Government.TaxLawStages
-            ? Math.Min(region.CompulsoryEduFunding, InsuranceCoverageCap) : 0;
-
     internal static (double stateMonop, double distM, double monRent, double guildRent, double insure) BuyerWedge(Region region, Coefficients coef, int gi, bool isService, double[]? guildShare, double guildDeg)
     {
         double stateMonop = region.StateMonopolyMargins is { } ctr && gi >= 0 && gi < ctr.Length && ctr[gi] > Eps
             ? ctr[gi] * (1.0 - coef.StateMonopolyLeakMax * (1.0 - region.AdminFill))   // StateMonopolyLeakMax〔履歴 EconomyStep.cs#60〕
             : 0;
         double distM = region.MerchantPopIndex >= 0 && !isService ? coef.MerchantMargin : 0;
-        double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap)
-                      : gi == Catalog.HigherEducationId ? ScholarshipCover(region, coef) : 0;   // ScholarshipCover〔履歴 EconomyStep.cs#61〕
+        double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap) : 0;
         // 塩の王室専売・茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
         double monRent = gi == Catalog.SaltId || gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
         double guildRent = guildShare is not null && gi >= 0 && gi < guildShare.Length ? coef.GuildRentPremium * guildDeg * guildShare[gi] : 0;
@@ -1427,11 +1421,11 @@ public static class EconomyStep
                 effBaseNeed = coef.HousingNeedPerUrban * housingGate;
             }
             double popDemand = 0;
-            // ⚠ p.GoodNeed・p.GoodDemand は財ごとの作業欄＝飛ばすと前の財の値が残る＝この財の後段で2つを読むループも一緒に飛ばす     （新聞は識字・教育と高等教育は子供と識字・阿片は困窮から必要を作る＝対象外。〔履歴 EconomyStep.cs#207〕
+            // ⚠ p.GoodNeed・p.GoodDemand は財ごとの作業欄＝飛ばすと前の財の値が残る＝この財の後段で2つを読むループも一緒に飛ばす     （新聞は識字・教育は子供・阿片は困窮から必要を作る＝対象外。〔履歴 EconomyStep.cs#207〕
             bool needless = effBaseNeed == 0.0
-                && gi != Catalog.EducationId && gi != Catalog.HigherEducationId && gi != Catalog.NewspaperId
+                && gi != Catalog.EducationId && gi != Catalog.NewspaperId
                 && !habit.Active
-                && !(isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId));
+                && !(isService[gi] && good.BaseNeed > 0);
             // ★必要の無い財は楔・価格弾力の冪を求めない（計算量・恒等）：下で使うのは POP のループ（needless なら回さない）と後段の POP のループ（同）だけ＝needless の財では値が読まれない。
             double stateMonop = 0, distM = 0, monRent = 0, guildRent = 0, insure = 0, buyerPrice = 0, priceFactor = 0;
             if (!needless)
@@ -1465,7 +1459,6 @@ public static class EconomyStep
                 if (housingGood && !p.IsUrban) p.GoodNeed = 0;   // housingGood〔履歴 EconomyStep.cs#215〕
                 if (gi == Catalog.EducationId) p.GoodNeed = coef.EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size;   // 少子化＝学校需要減）〔履歴 EconomyStep.cs#216〕
                 // 義務教育のような国庫の肩代わりは無い（自費のみ）。〔履歴 EconomyStep.cs#217〕
-                if (gi == Catalog.HigherEducationId) p.GoodNeed = coef.HigherEduNeedPerEducated * Math.Max(p.LastEducationFill, p.Literacy) * p.Literacy * p.Size;
                 if (gi == Catalog.NewspaperId) p.GoodNeed = effBaseNeed * p.Size * p.Literacy;   // 1934拡張E3：新聞は読める者だけの需要（識字比例＝旧・国民運動の識字重みの財化）
                 // 経済の行動であって政治の量ではない＝食料の二重計上にならない（思想⑨）。〔履歴 EconomyStep.cs#218〕
                 if (habit.Active)
@@ -1552,18 +1545,16 @@ public static class EconomyStep
                 else Array.Clear(popBought);
             }
             else m.PopBought = null;
-            // 高等教育も役務の優先配分へ通す（BaseNeed=0 なので条件に明示的に足す）。充足の比（Pop.NeedFill）には数えない。
-            if (isService[gi] && (good.BaseNeed > 0 || gi == Catalog.HigherEducationId) && !(gi == Catalog.DomesticServiceId))   // 家事奉仕は比例の配給（下の else）へ〔履歴 EconomyStep.cs#237〕
+            if (isService[gi] && good.BaseNeed > 0 && !(gi == Catalog.DomesticServiceId))   // 家事奉仕は比例の配給（下の else）へ〔履歴 EconomyStep.cs#237〕
             {
                 // === 役務（教育・医療）の優先配分 ===
-                // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く余剰が高等教育（専門職への転職資格）。
+                // 「教育は下層POPが優先的に買い、なお余った分を中流が買う」＝中流に届く。
                 // 比例配給ではなく階層順に在庫を埋める。役務は充足の比（Pop.NeedFill）に数えない＝生活水準の較正を変えず、
                 // 効果は Fill（識字の天井・人口扶養力・昇格ゲート）として別経路で効く。
                 foreach (var p in region.Pops)
                 {
                     if (gi == Catalog.EducationId) p.EducationFill = 0;
                     else if (gi == Catalog.HealthcareId) p.HealthFill = 0;
-                    else if (gi == Catalog.HigherEducationId) p.HigherEduFill = 0;
                 }
                 sold = 0;
                 double remaining = available;
@@ -1580,17 +1571,13 @@ public static class EconomyStep
                         double qty = p.GoodDemand * gr;
                         if (popBought is not null) popBought[p.ClassId] += qty;   // 純記帳（項目6）：役務も「自腹で買った分」だけ数える（義務教育の国庫肩代わりは下の別ブロック＝入れない）
                         double pay = qty * m.Price;
-                        // insure は高等教育の財でだけ正になりうる（医薬品は役務の優先配分を通らない）。〔履歴 EconomyStep.cs#239〕
-                        double subsidy = 0;
-                        if (insure > 0 && gi == Catalog.HigherEducationId) { subsidy = pay * insure; pay -= subsidy; region.StateSpent[(int)TreasuryCat.Education] += subsidy; region.CumEducationCost += subsidy; }   // 診断の累積（UI の教育費の行・計器 educationBuyPerMonth）にも国庫の負担分を載せる
                         p.PaidPerMonth += new MoneyPerMonth(pay);
-                        if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay + subsidy);   // Instruments〔履歴 EconomyStep.cs#241〕
+                        if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, pay);   // Instruments〔履歴 EconomyStep.cs#241〕
                         p.RemainingBudget -= pay;
-                        revenue[gi] += subsidy > 0 ? pay + subsidy : pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。奨学金の負担分も売上（買い手の自己負担＋国庫の負担）
+                        revenue[gi] += pay;               // 受講料/診療費 → 教師・聖職者・医者の売上（保存）。
                         double fill = p.GoodNeed > Eps ? Math.Min(1.0, qty / p.GoodNeed) : 1.0;
                         if (gi == Catalog.EducationId) p.EducationFill = fill;
                         else if (gi == Catalog.HealthcareId) p.HealthFill = fill;
-                        else if (gi == Catalog.HigherEducationId) p.HigherEduFill = fill;
                     }
                     remaining -= take;
                     sold += take;
@@ -1631,41 +1618,6 @@ public static class EconomyStep
                         m.LastDemand += take;             // 国家購入も需要として記録（次期の労働配分の重み）
                     }
                     if (want > boughtQty) m.LastDemand += want - boughtQty;   // 供給が足りる月は want == boughtQty で 0 を足さない）〔履歴 EconomyStep.cs#247〕
-                }
-                // ★段③：近代化投資の学費補助。〔履歴 EconomyStep.cs#249〕
-                if (gi == Catalog.HigherEducationId && region.HigherEduFunding > Eps && m.Price > Eps)   // HigherEducationId〔履歴 EconomyStep.cs#250〕
-                {
-                    double unmet = 0;
-                    if (remaining > 1e-12)
-                    {
-                        foreach (var p in region.Pops) if (p.GoodNeed > Eps) unmet += p.GoodNeed * Math.Max(0, 1.0 - p.HigherEduFill);
-                    }
-                    else
-                    {
-                        foreach (var p in region.Pops) if (p.GoodNeed > Eps) unmet += Math.Max(0, p.GoodNeed - p.GoodDemand);   // 供給が尽きた月：予算の足りなさ（民間の買いたい分は popDemand に載っている）
-                        if (costL is not null) costL[CostLedger.ConsumePopGoods] += region.Pops.Count;   // 計算量の台帳（診断）
-                    }
-                    double want = Math.Min(unmet, region.HigherEduFunding / m.Price);   // 国庫の買いたい分（予算の天井つき）
-                    double take = Math.Min(Math.Min(remaining, unmet), region.HigherEduFunding / m.Price);
-                    double boughtQty = 0;
-                    if (take > 1e-12)
-                    {
-                        boughtQty = take;
-                        double gr = take / unmet;
-                        foreach (var p in region.Pops)
-                        {
-                            if (p.GoodNeed <= Eps) continue;
-                            double qty = p.GoodNeed * Math.Max(0, 1.0 - p.HigherEduFill) * gr;
-                            if (qty <= 0) continue;
-                            double pay = qty * m.Price;
-                            revenue[gi] += pay;               // 学費 → 研究者（大学）の売上（保存）
-                            region.StateSpent[(int)TreasuryCat.Modernization] += pay;         // 国庫→大学（保存）
-                            p.HigherEduFill = Math.Min(1.0, p.HigherEduFill + qty / p.GoodNeed);
-                        }
-                        sold += take;
-                        m.LastDemand += take;
-                    }
-                    if (want > boughtQty) m.LastDemand += want - boughtQty;   // LastDemand〔履歴 EconomyStep.cs#251〕
                 }
                 ration[gi] = totalDemand > 1e-12 ? Math.Min(1.0, sold / totalDemand) : 0;
             }
@@ -1877,9 +1829,6 @@ public static class EconomyStep
                 }
             }
         }
-
-        // 予約のゼロ化は無条件。〔履歴 EconomyStep.cs#298〕
-        region.HigherEduFunding = 0;   // 同上（買えた分だけ StateSpent 済み＝残りは国庫に残る）
 
         // 着工中の工場へ建設の資材の束を流す。材料費は国庫。
         // 完成は労働力（StepConstruction の日次工賃で BuiltScale を積む）＝ここでは材料の消費と国庫支払いのみ（工業化度は積まない）。
@@ -2591,7 +2540,7 @@ public static class EconomyStep
     // (1750) c223se 投入の有効係数（電化の省人）は関数ごと消した＝呼び手は名前どおりの量 QtyPerOutput を読む。〔履歴 EconomyStep.cs#380〕
 
     /// <summary>役務（教育・医療）の購入優先順位：0=下層（農民・労働者）→ 1=中流（近代エリート）→ 2=上流・閉鎖階級・兵士。
-    /// 下層が基礎教育を先に買い、余剰が中流へ届く＝高等教育（専門職への転職資格）の表現。</summary>
+    /// 下層が基礎教育を先に買い、余剰が中流へ届く。</summary>
     internal static int ServiceRank(Pop p) => Politics.IsMassPop(p) ? 0 : p.IsModernElite ? 1 : 2;
 
     /// <summary>(1714) 食の 2 段の段 1 の頭（旗 StapleTwoTier・主食の塊の前・月ごとに作業欄を書き直す＝セーブに載らない）。

@@ -36,6 +36,7 @@ public sealed partial class InternationalMarket
     private static double IsolationExportFactor(double tariff, Coefficients c)
         => System.Math.Max(0, 1.0 - c.IsolationExportWeight * System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
     private const int RolloverGuardMax = 400;
+    private const int IdleHashLegacySlot = 125;   // (1843) c250he 財 高等教育（旧 125）を消して後ろの財の番号を 1 つ詰めた＝順番の札の鍵だけ旧の番号（g+1）で引く
     public double[][]? PairFlowQ;
     public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額（読み手＝画面の地図の海路の線・ui-rebuild 3662222e9。(1652) で消したが画面の枝に読み手があったので戻した）
     public double[]? DiscoveryGoodFlowQ;
@@ -850,7 +851,7 @@ public sealed partial class InternationalMarket
                 double potW = 1.0;
                 if (idleN > 0 && !thin && !(m.PrevImport > 0) && (!(m.LastShortage > 0) || !stapleG))
                 {
-                    uint hh = idleKey[t] ^ ((uint)g * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;
+                    uint hh = idleKey[t] ^ ((uint)(g >= IdleHashLegacySlot ? g + 1 : g) * 0x9E3779B1u); hh ^= hh >> 15; hh *= 0x2C1B3C6Du; hh ^= hh >> 12;   // 順番の札の鍵は旧の番号（消した財 高等教育の分を数える・IdleHashLegacySlot）＝番号を詰めても各財の順番は変わらない
                     bool inTurn = (hh + idleQ) % (uint)idleN == 0;
                     bool wakeThr = !(tr[t].r.LastTradeThrottle >= 1.0);
                     if (!inTurn && !wakeThr) { if (MultiNationSim.TimeOn) CntIdleSkips++; if (ts is not null) ts.Outcome(Instruments.TsOutIdle); m.ClearFailLp = lp; continue; }

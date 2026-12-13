@@ -52,8 +52,8 @@ public static class Meritocracy
             };
             double he = 0, hw = 0;
             foreach (var p in r.Pops) if (p.IsModernElite) { he += p.EducationFill * p.Size; hw += p.Size; }
-            double higherEdu = hw > Eps ? he / hw : 1.0;
-            double gateEduPro = ProGateEdu(c, higherEdu, from.EducationFill);
+            double eliteEducationFill = hw > Eps ? he / hw : 1.0;
+            double gateEduPro = ProGateEdu(c, eliteEducationFill, from.EducationFill);
 
             Pop? soldierPop = null;
             foreach (var p in r.Pops) if (p.IsSoldier) { soldierPop = p; break; }
@@ -65,7 +65,7 @@ public static class Meritocracy
                 {
                     double noSeat = 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtDischarge);
-                    RouteViaPool(r, w, m, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, higherEdu, c, ref noSeat, forced: true);
+                    RouteViaPool(r, w, m, avgPerCap, soldierPop, 0, dischargeQ * (soldierPop.Size - seatsR), secular, eliteEducationFill, c, ref noSeat, forced: true);
                 }
                 soldierVac = Math.Max(0, seatsR - soldierPop.Size);
             }
@@ -81,7 +81,7 @@ public static class Meritocracy
                 double attract = AttractRatio(t, fromIncome, c);
                 if (attract <= 1.0) continue;
                 double minorityF = MinorityFactor(w, c, m, from);
-                double gateEdu = targets[i] == r.BureaucratPopIndex ? higherEdu : gateEduPro;
+                double gateEdu = targets[i] == r.BureaucratPopIndex ? eliteEducationFill : gateEduPro;
                 double flow = c.PromotionSpeedPerQuarter.Value * m * from.Literacy * gateEdu * gate * from.Size * Math.Min(attract - 1.0, 1.0) * minorityF;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtPromo);   // (1496) clsflow_s
                 Move(from, t, Math.Min(flow, from.Size), c, selectLiteracy: true, genderAccess: GenderAccess(w, r, targets[i], c));
@@ -120,7 +120,7 @@ public static class Meritocracy
                     {
                         double f = Math.Min(c.ArtisanDeclineRatePerQuarter.Value * artisan.Size * Math.Min(attract - 1.0, 1.0), artisan.Size);
                         if (ins) Instruments.ClsRoute(Instruments.ClsRtArtisanDecline);   // (1496) clsflow_s
-                        RouteViaPool(r, w, m, avgPerCap, artisan, 1, f, secular, higherEdu, c, ref soldierVac, forced: true);
+                        RouteViaPool(r, w, m, avgPerCap, artisan, 1, f, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                     }
                 }
             }
@@ -136,7 +136,7 @@ public static class Meritocracy
                 double eff = c.JobSearchRatePerQuarter.Value;   // 職探しの率は識字に依らない
                 double poolFlow = eff * u * p.Size;
                 if (ins) Instruments.ClsRoute(Instruments.ClsRtJobSearch);
-                RouteViaPool(r, w, m, avgPerCap, p, cls, poolFlow, secular, higherEdu, c, ref soldierVac, forced: p.IsSoldier);
+                RouteViaPool(r, w, m, avgPerCap, p, cls, poolFlow, secular, eliteEducationFill, c, ref soldierVac, forced: p.IsSoldier);
             }
 
             if (w.EducationLaw == EducationLaw.Religious && r.ClergyPopIndex >= 0 && avgPerCap > Eps)
@@ -212,7 +212,7 @@ public static class Meritocracy
                     if (!debtRuined && pc >= c.UpperFallThreshold * anchor) continue;
                     double depth = FallDepth(pc, c.UpperFallThreshold * anchor, debtRuined);
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtUpperFall);
-                    RouteViaPool(r, w, m, avgPerCap, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, higherEdu, c, ref soldierVac, forced: true);
+                    RouteViaPool(r, w, m, avgPerCap, p, 2, c.UpperFallRatePerQuarter.Value * depth * p.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                 }
             }
 
@@ -227,7 +227,7 @@ public static class Meritocracy
                     {
                         double depth5 = FallDepth(pc5, thr5, false);
                         if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                        RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleFallRatePerQuarter.Value * depth5 * t.Size, secular, higherEdu, c, ref soldierVac, forced: true);
+                        RouteViaPool(r, w, m, avgPerCap, t, 1, c.MiddleFallRatePerQuarter.Value * depth5 * t.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                     }
                 }
 
@@ -242,7 +242,7 @@ public static class Meritocracy
                     double depthM = FallDepth(pcM, thrM, false);
                     double szF0 = ins ? mt.Size : 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                    RouteViaPool(r, w, m, avgPerCap, mt, 1, c.MiddleFallRatePerQuarter.Value * depthM * mt.Size, secular, higherEdu, c, ref soldierVac, forced: true);
+                    RouteViaPool(r, w, m, avgPerCap, mt, 1, c.MiddleFallRatePerQuarter.Value * depthM * mt.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                     if (ins) Instruments.MerchRoute(r, 3, szF0 - mt.Size);
                 }
             }
@@ -257,7 +257,7 @@ public static class Meritocracy
                     double depth6 = FallDepth(pc, c.MiddleFallThreshold * anc6, false);
                     double szA0 = ins ? artisan.Size : 0;
                     if (ins) Instruments.ClsRoute(Instruments.ClsRtMidFall);
-                    RouteViaPool(r, w, m, avgPerCap, artisan, 1, c.MiddleFallRatePerQuarter.Value * depth6 * artisan.Size, secular, higherEdu, c, ref soldierVac, forced: true);
+                    RouteViaPool(r, w, m, avgPerCap, artisan, 1, c.MiddleFallRatePerQuarter.Value * depth6 * artisan.Size, secular, eliteEducationFill, c, ref soldierVac, forced: true);
                     if (ins) Instruments.MerchRoute(r, 4, szA0 - artisan.Size);
                 }
             }
@@ -280,7 +280,7 @@ public static class Meritocracy
     }
 
     private static void RouteViaPool(Region r, World w, double m, double avgPerCap, Pop src, int srcClass, double flow,
-                                     double secular, double higherEdu, Coefficients c, ref double soldierVac, bool forced = false)
+                                     double secular, double eliteEducationFill, Coefficients c, ref double soldierVac, bool forced = false)
     {
         if (flow <= Eps || srcClass < 0 || src.Size <= Eps) return;
         if (c.SerfGateCoversPool > 0 && !src.IsUrban)
@@ -293,10 +293,10 @@ public static class Meritocracy
         double remaining = Math.Min(flow, src.Size);
         bool ins = Instruments.On;   // 段の札
         if (ins) Instruments.ClsStage(Instruments.ClsStFillSame);
-        remaining = FillJobs(r, w, m, avgPerCap, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, higherEdu, ref soldierVac, c);
+        remaining = FillJobs(r, w, m, avgPerCap, src, srcClass, remaining, srcInc * c.PromotionPremium, secular, eliteEducationFill, ref soldierVac, c);
         if (ins) Instruments.ClsStage(Instruments.ClsStFillLower);
         if (remaining > Eps && srcClass > 0)
-            remaining = FillJobs(r, w, m, avgPerCap, src, srcClass - 1, remaining, -1.0, secular, higherEdu, ref soldierVac, c);
+            remaining = FillJobs(r, w, m, avgPerCap, src, srcClass - 1, remaining, -1.0, secular, eliteEducationFill, ref soldierVac, c);
         if (forced && remaining > Eps)
             for (int cls = Math.Max(0, srcClass - 1); cls >= 0 && remaining > Eps; cls--)
             {
@@ -333,7 +333,7 @@ public static class Meritocracy
     }
 
     private static double FillJobs(Region r, World w, double m, double avgPerCap, Pop src, int jobClass, double amount, double minIncome,
-                                   double secular, double higherEdu, ref double soldierVac, Coefficients c)
+                                   double secular, double eliteEducationFill, ref double soldierVac, Coefficients c)
     {
         double temperature = c.JobPoolTemperature > Eps ? c.JobPoolTemperature : Eps;   // 否定形のガード（0・負・NaN は Eps へ）
         int n = r.Pops.Count;
@@ -366,7 +366,7 @@ public static class Meritocracy
             if (share[i] > 0)
             {
                 var t = r.Pops[i];
-                double gate = JobGate(r, w, m, avgPerCap, src, i, jobClass, secular, higherEdu, c);
+                double gate = JobGate(r, w, m, avgPerCap, src, i, jobClass, secular, eliteEducationFill, c);
                 double vacancy = Math.Max(0, 1.0 - t.UnemploymentRate.Value);
                 double f = amount * (share[i] / sumW) * gate * vacancy;
                 if (t.IsSoldier) f = Math.Min(f, soldierVac);
@@ -437,23 +437,23 @@ public static class Meritocracy
     }
 
     private static double JobGate(Region r, World w, double m, double avgPerCap, Pop src, int target, int jobClass,
-                                  double secular, double higherEdu, Coefficients c)
+                                  double secular, double eliteEducationFill, Coefficients c)
     {
         if (jobClass != 1) return 1.0;
         if (target == r.ArtisanPopIndex)
             return c.PettyEntryRatePerQuarter.Value > 0 && avgPerCap > Eps && src.Size > Eps && src.Savings.Value / src.Size < avgPerCap ? 0.0 : 1.0;
         double minorityF = MinorityFactor(w, c, m, src);
-        if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * higherEdu * minorityF);
-        double gateEdu = ProGateEdu(c, higherEdu, src.EducationFill);
+        if (target == r.BureaucratPopIndex) return PoliticalQuantities.Clamp01(src.Literacy * eliteEducationFill * minorityF);
+        double gateEdu = ProGateEdu(c, eliteEducationFill, src.EducationFill);
         return PoliticalQuantities.Clamp01(src.Literacy * gateEdu * secular * minorityF);
     }
 
     // (1578) c178dl S08-037：2 か所ずつ書いていた式を各 1 本へ（掛ける順・足す順は元の行のまま）
-    private static double ProGateEdu(Coefficients c, double higherEdu, double ownEducationFill)
+    private static double ProGateEdu(Coefficients c, double eliteEducationFill, double ownEducationFill)
     {
-        double gate = higherEdu;
+        double gate = eliteEducationFill;
         if (c.PromotionGateOwnSchooling > 0)
-            gate = Math.Max(higherEdu, c.PromotionGateOwnSchooling * ownEducationFill);
+            gate = Math.Max(eliteEducationFill, c.PromotionGateOwnSchooling * ownEducationFill);
         return gate;
     }
 

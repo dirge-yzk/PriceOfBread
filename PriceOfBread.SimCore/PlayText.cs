@@ -113,7 +113,7 @@ public static class PlayText
 
     public static string PriceLevelText(World w) => !w.MonetaryEnabled ? "—" : w.PriceLevel.ToString("P0");
     public static string ExchangeRateText(World w) => !w.MonetaryEnabled ? "—" : w.ExchangeRate.ToString("P0");
-    public static string EducationSpendingText(World w) => $"教育費（予算の割合） {w.Policy.EducationSpendingTarget:P0}　実効 {w.EducationSpending:P0}" + (w.Coef.ScholarshipTopStage > 0 ? $"　奨学金 {EconomyStep.ScholarshipCover(w.Region, w.Coef):P0}" : "");
+    public static string EducationSpendingText(World w) => $"教育費（予算の割合） {w.Policy.EducationSpendingTarget:P0}　実効 {w.EducationSpending:P0}";
 
     public static string CoverText(World w)
         => w.Bank is null ? "—" : $"{w.SpecieCoverRatio():P0}";

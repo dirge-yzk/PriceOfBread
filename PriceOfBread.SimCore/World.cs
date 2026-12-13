@@ -239,7 +239,7 @@ public sealed class World
     ///   （EconomyStep.cs の pop 消費ループ：<c>popBought[...] += qty</c> と <c>StateSpent[StateMonopoly] -= qty*price*stateMonop</c> が隣り合う）。
     ///   ⚠<see cref="Market.LastSold"/> を使ってはいけない＝工場投入・投資・軍需を含む合算で、それらは専売を1ポンドも払わない
     ///     ＝課税されない量を分母に入れることになる（この改修が潰している非対称そのもの）。梯子に入っているのに pop が一度も買わない
-    ///     7財（労働力・行政・兵力・高度労働力・農業労働力・上下水道・高等教育＝baseNeed=0 の役務・(1789) 電化インフラは財ごと消した）は自動的に重み0
+    ///     6財（労働力・行政・兵力・高度労働力・農業労働力・上下水道＝baseNeed=0 の役務・(1789) 電化インフラは財ごと消した）は自動的に重み0
     ///     ＝「押しても負担が増えない段」が政治的にも0になる。
     ///   ⚠参照価格建て（市場価格ではない）＝上乗せが価格を押し上げ→ベースが増え→広さが上がる自己参照を断つ
     ///     （MilitaryOutputShare など他の参照価格建ての集計と同じ作法）。
@@ -1035,7 +1035,7 @@ public sealed class World
     }
 
     // --- 植民地（§6.1 拡張：固有資源＋人口プール＋開発度）---
-    public double ModernizationFrac { get; set; }       // 近代化投資レバー（0..1・UI/AI 共通の動詞・既定0＝無効）。四半期予算は ModernizationBudget()（GDP比の凸コスト）、配分は ApplyModernizationInvestment（招聘/高等教育/建設）
+    public double ModernizationFrac { get; set; }       // 近代化投資レバー（0..1・UI/AI 共通の動詞・既定0＝無効）。四半期予算は ModernizationBudget()（GDP比の凸コスト）、配分は ApplyModernizationInvestment（招聘）
     public double ExpansionWill { get; internal set; }   // 膨張意欲（累積）：戦争熱が閾値超で四半期ごとに貯まり、小国侵略で消費（段C）。標的が大きいほど多く要る
 
     // --- 軍事（§6.1／§A-8 武力解錠・段4e）---
@@ -1586,30 +1586,9 @@ public sealed class World
         double budget = ModernizationBudget();
         // frac=1.0（＝convex が +∞）の国で NominalGdpPerMonth=0 だと   0×∞＝NaN が出て、配ると州の予約が恒久的に毒される。〔履歴 World.cs#254〕
         if (!(budget > 0)) return;
-        // 銅やセメントは国営工場の建設で賄えるため」）：予算を**人材**（招聘・学費の補助）へ割る。〔履歴 World.cs#255〕
+        // 銅やセメントは国営工場の建設で賄えるため」）：予算を**人材**（招聘）へ割る。〔履歴 World.cs#255〕
         double recPart = budget * PoliticalQuantities.Clamp01(Coef.ModernizationToRecruit.Value);
-        if (recPart > 0) { RecruitBudget += recPart; budget -= recPart; }
-        if (!(budget > 0)) return;
-        double eduPart = Coef.ScholarshipTopStage > 0 ? 0 : budget * PoliticalQuantities.Clamp01(Coef.ModernizationToHigherEdu);   // eduPart〔履歴 World.cs#256〕
-        if (eduPart > 0)
-        {
-            var weight = new double[Regions.Count];   // weight〔履歴 World.cs#257〕
-            double ew = 0;
-            for (int i = 0; i < weight.Length; i++) ew += weight[i] = HigherEduGap(Regions[i]);
-            if (ew > 1e-9)
-            {
-                for (int i = 0; i < weight.Length; i++) Regions[i].HigherEduFunding += eduPart * (weight[i] / ew);
-            }
-            // ⚠どこにも進学したい者が居なければ配らない（請求が立たない＝額は国庫に残る＝fail-open）
-        }
-
-        // ★段③：進学したいのに学費が届いていない量（＝EconomyStep の高等教育の需要式 × 未充足分）。
-        static double HigherEduGap(Region r)
-        {
-            double g = 0;
-            foreach (var p in r.Pops) g += p.Size * p.Literacy * p.LastEducationFill * System.Math.Max(0, 1.0 - p.HigherEduFill);
-            return g;
-        }
+        if (recPart > 0) RecruitBudget += recPart;
     }
 
     /// <summary>

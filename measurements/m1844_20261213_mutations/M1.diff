@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/Model.cs b/PriceOfBread.SimCore/Model.cs
+index 75e736bf7..165121386 100644
+--- a/PriceOfBread.SimCore/Model.cs
++++ b/PriceOfBread.SimCore/Model.cs
+@@ -110,6 +110,7 @@ public sealed class Pop
+     public Share MilitiaShare;
+     public double EducationFill = 1.0;
+     public double LastEducationFill = 1.0;
++    public double HigherEduFill;
+     public double LivingRef = -1.0;
+     public double FoodRef = -1.0;
+ 

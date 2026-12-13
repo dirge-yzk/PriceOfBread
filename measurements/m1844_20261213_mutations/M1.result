@@ -1,0 +1,3 @@
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1 s]
+  失敗 PriceOfBread.Tests.HigherEduAbolishedTests.T1_高等教育の欄と係数は型に無い [1 ms]
+失敗!   -失敗:     2、合格:    49、スキップ:     0、合計:    51、期間: 9 s - PriceOfBread.Tests.dll (net10.0)

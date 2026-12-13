@@ -160,7 +160,6 @@ public class GoodIdGuardTests
             (Catalog.ChemicalWeaponId, "化学兵器"),
             (Catalog.NewspaperId, "新聞"),
             (Catalog.RadioId, "ラジオ"),
-            (Catalog.HigherEducationId, "高等教育"),
             (Catalog.RefrigeratorId, "冷蔵庫"),
             (Catalog.CinchonaBarkId, "金鶏樹皮"),   // ★2026-09-30 (129)：戻した財は末尾（既存の番号は変えない）
             (Catalog.SodaAshId, "ソーダ灰"),   // ★2026-10-23 (493)：旧 化学薬品 のアルカリの側＝末尾（128）→(1789) c235el 送電網の空いた 90 へ
