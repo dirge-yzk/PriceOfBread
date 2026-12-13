@@ -607,7 +607,7 @@ internal static class PlayHarness
                     if (gi < 0) return $"⚠財が無い: {a[2]}";
                     var (ok, priv, why) = w.CanSubsidize(ri, gi);
                     if (!ok) return $"⚠補助金 {a[1]}/{a[2]} 不可：{(why.Length > 0 ? why : "産地なし")}";
-                    if (World.FindFactory(w.Regions[ri], gi) is not { } sp || !(sp.BuiltScale > 1e-9 || sp.StateTarget > 0 || sp.ConstructionLeft > 0 || w.PrivateUnitsOf(sp) > 0)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5
+                    if (World.FindFactory(w.Regions[ri], gi) is not { } sp || !(sp.BuiltScale > 1e-9 || sp.StateTarget > 0 || sp.ConstructionLeft > 0 || sp.Scale - sp.BuiltScale > 1e-9)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5／(1863) 民営の側は生の量（World.PrivateUnits の分子と同じ）＝四捨五入の棟で半棟未満の席を拒まない
                     if (!double.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double rate)) return $"⚠率が読めない: {a[3]}（0〜1）";
                     if (!double.IsFinite(rate)) return $"⚠率 {a[3]} は有限の数でない＝置かない（0〜1）";   // (1731) tp20 F9：NaN は SetSubsidyRate の丸めで黙って 0 % になる
                     w.SetSubsidyRate(ri, gi, rate);
