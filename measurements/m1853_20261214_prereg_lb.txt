@@ -155,3 +155,18 @@
    none＝G1〜G4 緑・μ1＝G2 だけ赤・μ2＝G3 だけ赤（動いた量の比 0.5）・μ3＝G4 だけ赤。予言の表と一致。
  - 絞った試験（前半の確かめ・フルスイートではない）：BundleBetaRemovalTests 4・TradeSkipC4*・InstrumentColumnTests.SellerReach・PrivilegeDisplayTests・LawGateFromBoardTests・RetiredNameRosterTests・InstrumentsTests.開いた戦線・AiFirstWaveTests・DormantIdentityTests・StapleSpreadTests・TradeClearingTests・Tests.Ui の PoliticsTablesTests と ProductionDiagTests＝全て緑。
  - 〔履歴〕の印：SimCore・Display・App の印の集合は前と後で同じ（消した行の印は注の行に残した）。
+
+■ 追記（腕の前の反証役の指摘の反映・後半の担当・フルスイートの前）
+ - 〔中 1〕:83 の〈G2〜G4 は旧の木では型が合わず通らない（赤）〉は事実と違う＝直す。BundleBetaRemovalTests の G2〜G4 は SellerReach を呼ばず、PriceParts も既存の名を読むだけ。
+   旧の木（b8b04886e）での落ち方：G1 は赤（名が在る）・G4 は赤（PriceParts.GuildRent が在る＝DoesNotContain が落ちる）・G2 と G3 は緑（旧の既定は軍需輸出の禁止が off・技術者の出国禁止が自由＝ban 0）。
+   G2 と G3 が消したことを見分ける根拠は突然変異 μ1（軍需の届きの掛け算を常に入れる）と μ2（技術者の流れに ×0.5 を常に入れる）だけ（表のとおり各々の門だけが赤）。
+   消す線では旧の木で禁止を入れる欄そのものが無くなるので、新しい木で〈旧の段を置いた盤面〉を作れない＝この形は構造上避けられない。試験は直さない。
+ - 〔中 2〕出どころを 2 つに分けて書き直す。
+   戦時配給と同業組合を消すのは作者の答え（台帳 A079〈戦時配給の法→消してよい〉〈同業組合は廃止〉・A033）。
+   軍需輸出の禁止と技術者の出国禁止を消すのは台帳 A079 の作者のセッションの決め〈AI の推奨・確認待ち〉（作者の答えは「残りはAIの判断込みで確かめ」）。:5 の〈A079（作者の答え）〉はこの意味に読み替える。
+   機能の台帳の消した法の 13 行（S19-18・S19-20・S19-29・S19-30・S25-33・S12-H005b・S13-50・S13-51・S09-H013・S24-H029・S04-36・S04-39・S09-19）の最後の欄の頭に、どちらの出どころかを書いた〈済み〉を置いた。
+ - 〔低 3〕UtilityAgent.DecideModernLaws の引数 Stance s は消した行だけが読んでいた＝引数ごと消した。呼び手 SelfPlay.cs の 1 か所・LawGateFromBoardTests の 1 か所・MilitaryTests のリフレクションの Invoke 3 か所（:1323・:1435・:1451）を直した。SimCore の差分＝挙動は変わらない。
+ - 〔低 4〕古い注を直した：BilateralMarket.cs の SellerReach の要約・MultiNationSim.cs の移民収支の注・p07 の軍需輸出の法の見出し（係数の無い見出しを消した）・App の価格の積み上げの注（8 行→7 行）・TradeSkipC4Tests の二重の注・an_mon.py の LIMITS2 ① の門つきの法の名。
+   an_mon.py の AXIS_JA の消した 4 軸の行と、〈36 行〉〈読めない 13 行〉の数は残した（mon の selftest と合成の入力 fixtures/make_fixtures.py が 36 行を前提にする＝(1852) の UNREAD_LAWS の直しと一緒に持ち主の線へ申し送る）。
+ - 〔低 5〕mon の selftest を直しの前と後に回した＝どちらも〈全て通る〉（D:/PoB_work/c253lb_work/mon_selftest_before.txt・_after.txt）。合成の入力は消した 4 軸の列を持ったまま＝古い番人が緑で残る（申し送り）。
+ - 高はなし＝〈採らない〉で終える理由は無い。
