@@ -1,0 +1,16 @@
+(1847) c251rt 事前登録（恒等・試験だけ・0 の 95）  開始 12-13 19:05  木 e2508d143
+[1] 恒等の線。SimCore・Runner・App・Display は 0 行。予言：挙動の差 0（git diff --stat で SimCore 0 行を合流が名乗る）。
+[2] 消す物＝無し。残す物＝全て。足す物＝試験 2 本だけ。浮動小数の順序が変わる箇所＝無し（SimCore を触らない）。
+    読み手の grep：ReignitionSeatZeroTests を読む物は Tests の同ファイルだけ（SimCore・Runner・App・Display・scripts・measurements の台本・POB_COEF・SaveGame に名前なし）。
+    他の線との重なり：持ち主のファイル PriceOfBread.Tests/ReignitionSeatZeroTests.cs は他の線（ik・bx・zi）の owns に無い＝重ならない。
+[3] 足す試験（ReignitionSeatZeroTests.cs）：
+    G1b 席 0 の注文は投入の財の市場の LastDemand に入る（新−前＝ReignitionDemandFrac×1 席の元の量×その投入の量×充足 1・相対 1e-9）。1 席の元の量は本物の口（SeatZeroOrderBase・ReignitionBase）・倍率は席 1 の対照の能力から取り、式を試験の中で組み直さない。
+    G1c ただ 1 つの需要者の盤面（前の規則の LastDemand 0・LastInputFill 0）で、新は需要が期待どおり立ち LastInputFill が正。盤面は候補を順に試して見つける（見つからなければ赤）。
+    突然変異（名指しの --filter ReignitionSeatZeroTests・差分を measurements/m1847_20261213/ に置く）：
+      μ6 EconomyStep.cs :1315 の ReignitionBase(...) を s.DesiredOutput へ戻す → G1b と G1c が赤の予言（G1 は払いを見るので緑のまま）。
+      μ7 EconomyStep.cs :1739 の請求の側の reigBase を DesiredOutput へ戻す → 請求が 0 になり G1（払いの増え）が赤の予言。新 Assert が赤でなければ理由を書く。
+    ソースを走査する番人（㉘）：SimCore に触れないので書き換える件数の予言＝0。workflow 点検の grep（工業化度の読み手・new MoneyStock( の件数・route_anchors・WriterRatchet の表）は SimCore 0 行のため変化なし。
+    --tests-delta：+2（4013 → 4015・FullLength 6 のまま）。
+[4] 合流の腕 Z の宣言：--tests-delta +2・他の宣言なし（SimCore 0 行・成績表の表の差なし）。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+    線の試験：ReignitionSeatZeroTests の --filter と ㉘ の走査の束だけ（試験 1 ファイルだけの線＝フルスイートは省く）。
