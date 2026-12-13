@@ -4,7 +4,7 @@ using Xunit;
 namespace PriceOfBread.Tests;
 
 /// <summary>
-/// 犯罪と抑止（治安）：秩序＝実効治安維持力の人口カバレッジ。秩序が崩れ・大衆が困窮すると窃盗（純移転）が湧く。
+/// 犯罪と抑止（治安）：秩序＝実効治安維持力の人口カバレッジ。秩序が崩れ・大衆が闘争的になると犯罪率が立つ（窃盗の移しは (1849) で消した・台帳 A079）。
 /// 治安維持力に革命鎮圧以外の日常の役割を与える＝警察を捨てた国家の平時コスト。
 /// </summary>
 public class CrimeTests
@@ -17,7 +17,7 @@ public class CrimeTests
         lawless.World.PoliticalLockEnabled = false;   // 治安維持力の放棄→犯罪の機構を検証＝政治ロック（軍/旧支配層が解体に反対）とは直交なので隔離
         lawless.World.Policy.CoercionTarget = 0;   // 警察を解体
         guarded.Run(200);
-        var ex = Record.Exception(() => lawless.Run(200));   // 窃盗＝純移転＝保存則（§11.6）が破れない
+        var ex = Record.Exception(() => lawless.Run(200));   // 無秩序の盤面でも保存則（§11.6）が破れない
         Assert.Null(ex);
         Assert.True(lawless.World.PublicOrder < guarded.World.PublicOrder,
             $"警察を解体しても秩序が落ちない（{guarded.World.PublicOrder:P0}→{lawless.World.PublicOrder:P0}）");

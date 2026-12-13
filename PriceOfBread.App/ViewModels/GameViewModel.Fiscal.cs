@@ -67,16 +67,6 @@ public partial class GameViewModel
         _ledgerPrev = (double[])now.Clone();
     }
 
-    // ★阿片の中毒度（主フラグ ON のゲームのみ）＝生産のページが出す。中毒は財の性質であって禁令の特例ではない（禁令は法の表の阿片）。
-    public bool OpiumVisible => _player.Coef.OpiumAddictionGrowth > 0;
-    [ObservableProperty] private string _opiumLine = "";
-    private double OpiumAvgAddiction()
-    {
-        double add = 0, sz = 0;
-        foreach (var r in _player.Regions) { double rp = r.SumPopulation(); add += r.OpiumAddiction * rp; sz += rp; }
-        return sz > 1e-9 ? add / sz : 0;
-    }
-
     [ObservableProperty] private string _unifLine = "";   // P4 統一の機運（ヘッダーの概況・空＝非表示）
 
     /// <summary>★総動員のスイッチ（戦争ページの総動員トグル）。総動員中は「復員」に変わる。</summary>
@@ -92,7 +82,6 @@ public partial class GameViewModel
     /// 見えている時だけ表を組む（見えていないページは更新を受けない）。</summary>
     private void UpdateForecast()
     {
-        if (OpiumVisible) OpiumLine = $"アヘン中毒度 {OpiumAvgAddiction():P1}";   // 中毒度は財の性質＝表示は残る（禁令は法の表へ移行・2026-07-30）
         SampleFiscalYear();   // 年に 1 回の採取は見えているかに依らない（線は見えた時に写す）
         if (!FiscalShown && !FinanceShown) return;
         var flows = new FiscalFlows(_eduMonthly, _stateMonopMonthly, _fInMonthly, _fOutMonthly, _ledgerDiff);

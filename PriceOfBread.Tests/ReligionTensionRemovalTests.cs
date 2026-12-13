@@ -26,7 +26,7 @@ public class ReligionTensionRemovalTests
     {
         c.ThreatTensionPerMonth = 0; c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0;
         c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
-        c.LawTensionPerMonth = 0; c.OpiumBanTensionPerMonth = 0; c.TensionDecay = 0;
+        c.LawTensionPerMonth = 0; c.TensionDecay = 0;
         if (!keepProtector) c.ProtectorTensionPerMonth = 0;
     }
 

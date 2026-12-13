@@ -5,7 +5,7 @@ public enum LawSlot { Law, Econ, Nationalization, Welfare, Estate, NoRow }   // 
 
 /// <summary>法 1 本の定義（画面の法の表と Runner の play の報告が同じ 1 本を読む＝設計 §6-2・§7-4）。
 /// 文字と読み口だけを持つ（盤面に書かない・状態を持たない）。書き込みは AI・議会と同じ <see cref="NationPolicy"/> の目標の欄だけを通る。
-/// <para><see cref="Key"/>＝報告の書き込みの口（decision.txt の <c>キー=値</c>）が受ける NationPolicy の欄名（主）。<see cref="Fields"/>＝この行が読み書きする欄の全て（阿片は 2 欄）。</para>
+/// <para><see cref="Key"/>＝報告の書き込みの口（decision.txt の <c>キー=値</c>）が受ける NationPolicy の欄名（主）。<see cref="Fields"/>＝この行が読み書きする欄の全て。</para>
 /// <para><see cref="Stages"/>＝段の押し釦の名前。段の番号は <see cref="LevelBase"/> から（軍事費のように最下段が 1 の法がある）。<see cref="Current"/>・<see cref="Target"/>＝施行中の段・置いた目標の段（<see cref="Stages"/> の添字でなくエンジン側の段番号）。</para>
 /// <para><see cref="Words"/>＝通知文に使う言い方（enum の序数で引く。null なら <see cref="Stages"/> と同じ）。<see cref="EnumType"/>＝その enum の型（通知文が型から言い方を引く）。</para></summary>
 public sealed record LawDef(
@@ -37,9 +37,6 @@ public static class LawCatalog
 
     private static int B(bool v) => v ? 1 : 0;
 
-    /// <summary>阿片の梯子の段（許可 → 輸入禁止 → 輸出禁止 → 全面禁止）。エンジンの状態は 2 欄＝保有（<see cref="ReformLevel"/>）と輸出（bool）のまま、梯子は規制が 1 段ずつ増える順。
-    /// 組み合わせが梯子に乗らない時は強い方へ丸める。</summary>
-    private static int OpiumStage(ReformLevel possession, bool exportBan) => possession == ReformLevel.Full ? 3 : exportBan ? 2 : possession != ReformLevel.None ? 1 : 0;
 
     /// <summary>表の全体（画面の並び）。</summary>
     public static IReadOnlyList<LawDef> All { get; } =
@@ -93,10 +90,6 @@ public static class LawCatalog
         // --- 国境管理 ---
         Ladder(nameof(NationPolicy.ImmigrationRestriction), "移民制限", "国境管理", PolicyAxis.ImmigrationRestriction, ["開放", "選別", "閉鎖"],
             w => (int)w.ImmigrationRestriction, w => (int)w.Policy.ImmigrationRestriction, (p, v) => p.ImmigrationRestriction = (ImmigrationLaw)v),
-        Ladder(nameof(NationPolicy.OpiumPossession), "阿片", "国境管理", PolicyAxis.OpiumPossession, ["許可", "輸入禁止", "輸出禁止", "全面禁止"],
-            w => OpiumStage(w.OpiumPossession, w.OpiumExportBan), w => OpiumStage(w.Policy.OpiumPossession, w.Policy.OpiumExportBan),
-            (p, v) => { p.OpiumPossession = v >= 3 ? ReformLevel.Full : v >= 1 ? ReformLevel.Limited : ReformLevel.None; p.OpiumExportBan = v >= 2; },
-            w => w.Coef.OpiumAddictionGrowth > 0, fields: [nameof(NationPolicy.OpiumPossession), nameof(NationPolicy.OpiumExportBan)]),
         // --- 群に載らない法 ---
         Ladder(nameof(NationPolicy.Guild), "同業組合", "", PolicyAxis.Guild, ["保護", "制限", "廃止"],
             w => (int)w.Guild, w => (int)w.Policy.Guild, (p, v) => p.Guild = (GuildLaw)v, w => w.Coef.GuildLawGate > 0),

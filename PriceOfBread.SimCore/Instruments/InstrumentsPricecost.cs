@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
 // (1483) c161pc0 値段と費用の手術の段 S0 の計器 5 表：pcost_s・pstaple_s・ppower_s・pband_s・pclear_s（事前登録 measurements/m1483_20261201_prereg_pc0.txt）。
 // 力学の値を 1 つも書かない・乱数を引かない・エンジンに欄も旗も係数も足さない（置き場は計器の ConditionalWeakTable）。
 // 単位費用・支点・州の着値・腹・働きの重みは計器が盤面から独りで作る（エンジンの式の関数を呼ばない）。借りるエンジンの値は、清算の最良の着値（受け口）・頭数の控え HeadsLastMonth・
-// PowerShare・今の国×財の着値（Discovery の InstantRealPrices→WorldPrices→Landed＝世界を書かない 3 本）と、盤面の読み口（Discovery.Gate・LaborSupply.FemaleParticipation・Habit.LaborFactor・Climate.CityCoord）。
+// PowerShare・今の国×財の着値（Discovery の InstantRealPrices→WorldPrices→Landed＝世界を書かない 3 本）と、盤面の読み口（Discovery.Gate・LaborSupply.FemaleParticipation・Climate.CityCoord）。
 // 年の印は nationgood_s と同じ＝年末の四半期の計器の呼びの時点の World.Year（暦は StepQuarter の中で先に進むので、印 Y の行は Y−1 年の 12 か月の和と Y 年の頭の盤面）。
 public static partial class Instruments
 {
@@ -225,7 +225,6 @@ public static partial class Instruments
         double wC = c.ChildHandLaborWeight + (1.0 - c.ChildHandLaborWeight) * m;
         double adults = p.AgeShareSpan(AgeSpan.Work15To65, 0) + p.AgeShareSpan(AgeSpan.Work15To65, 1) * part * wF
                       + c.OldLaborFactor * (p.AgeShareSpan(AgeSpan.Old65Up, 0) + p.AgeShareSpan(AgeSpan.Old65Up, 1) * part * wF);
-        adults *= Habit.LaborFactor(c, r);
         return adults + p.AgeShareSpan(AgeSpan.Child10To15) * wC * PcChildRate(p);
     }
 

@@ -66,7 +66,7 @@ public class SatisfactionAbolitionTests
         var (rLo, sLo) = RunCrime(lo); var (rHi, sHi) = RunCrime(hi);
         Assert.True(rLo.Count(x => x > 0) >= 3, $"前提：犯罪率の立つ州が少ない（{rLo.Count(x => x > 0)}）");
         Assert.Equal(rLo, rHi);   // 比だけが違う 2 盤面で率は全ビット同じ
-        Assert.Equal(sLo, sHi);   // 盗みの移しも同じ
+        Assert.Equal(sLo, sHi);   // 貯蓄はどちらも変わらない（盗みの移しは (1849) で消した＝移しの不在の番人は BundleAlphaRemovalTests の G2）
         // 規則の式（犯罪率＝基礎×(1−秩序)×Clamp01(重み×Σ規模×闘争度÷州の人口)×(1＋都市の重み×都市の割合)）
         var c = lo.Coef; int checkedRegions = 0;
         foreach (var r in lo.Regions)
@@ -80,12 +80,6 @@ public class SatisfactionAbolitionTests
         }
         Assert.True(checkedRegions >= 3);
         Assert.True(lo.AllPops().Any(p => !(p.IsCommoner && !p.IsModernElite) && p.Militancy > 0 && p.Size > 0), "前提：闘争度を持つ上層が盤面に無い");
-        // 上層は盗みを受け取らない（貯えが増えない）
-        var all0 = CrimeBoard(0.2, 0.3); var before = all0.AllPops().Select(p => p.Savings.Value).ToArray(); RunCrime(all0);
-        var pops0 = all0.AllPops().ToArray(); int upper = 0;
-        for (int k = 0; k < pops0.Length; k++)
-            if (!(pops0[k].IsCommoner && !pops0[k].IsModernElite)) { Assert.True(pops0[k].Savings.Value <= before[k], $"上層 {pops0[k].ClassName} が盗みを受け取った"); upper++; }
-        Assert.True(upper >= 3, $"前提：上層の POP が少ない（{upper}）");
         // 陽性の対照：闘争度を上げると率が上がる
         var (rMil, _) = RunCrime(CrimeBoard(0.2, 0.6));
         Assert.True(rMil.Sum() > rLo.Sum() * 1.2, $"闘争度で率が動かない（{rLo.Sum()} → {rMil.Sum()}）");
@@ -164,7 +158,7 @@ public class SatisfactionAbolitionTests
     }
 
     [Fact]
-    public void T4_2国で犯罪の移しはお金と人口を保存し非有限が出ない()
+    public void T4_2国で犯罪の段はお金と人口を保存し非有限が出ず移しは無い()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.Run(6);
@@ -190,6 +184,6 @@ public class SatisfactionAbolitionTests
             }
             Assert.True(double.IsFinite(w.CrimeRate) && double.IsFinite(Politics.AvgMassDiscontent(w)));
         }
-        Assert.True(moved > 0, "前提：盗みの移しが 1 件も無い");
+        Assert.Equal(0, moved);   // (1849) 盗みの移しは消した（台帳 A079）＝犯罪の段は貯蓄を動かさない
     }
 }

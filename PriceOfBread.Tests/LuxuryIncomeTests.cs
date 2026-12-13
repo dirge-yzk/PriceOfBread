@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 /// 世界の1人あたり実質所得＝<see cref="World.WorldRealIncomePerCapitaPerMonth"/>（MultiNationSim が毎月配る）・買い手の POP の r＝(前の月の確定した所得÷物価÷人数)÷世界の値。
 /// 期待値は手の算術（コードの式を呼ばない・同じ出所から作らない）。事前登録＝measurements/de_20261014_prereg.txt（取り込み元 measurements/s2_20261013_prereg.txt）。
 /// 突然変異（実装を一時的に壊して赤を確かめる・結果は実装ログ (329)）：①人口加重を単純平均に ②為替を掛ける（(299) の二重の割り算の形）③物価で割らない ④二重に割る
-/// ⑤国単位の r（全 POP が同じ r）に ⑥家事奉仕を対象から外す ⑦切り替えを無視して家事奉仕に常に掛ける ⑧アヘンを除く条件を外す ⑨否定形の守りを外す ⑩計器の奢侈品の輸出額にアヘンを含める
+/// ⑤国単位の r（全 POP が同じ r）に ⑥家事奉仕を対象から外す ⑦切り替えを無視して家事奉仕に常に掛ける ⑧（(1849) 阿片は普通の奢侈品＝除く条件は消した） ⑨否定形の守りを外す ⑩計器の奢侈品の輸出額にアヘンを含める
 /// ⑪分子を上書きの後の欄にする（分子と分母が別の月）。</summary>
 public class LuxuryIncomeTests
 {
@@ -95,7 +95,6 @@ public class LuxuryIncomeTests
             p.LastEarnedPerMonth = new MoneyPerMonth(rOf(p) * 10.0 * p.Size * 2.0);   // r＝(所得÷物価÷人数)÷Y ⇒ 所得＝r×Y×人数×物価（Y＝10・物価 2 の呼び出しで）
             if (bigCurrentEarned) p.EarnedPerMonth = new MoneyPerMonth(1e9 * p.Size);   // 今の月の Earned（Run の冒頭で LastEarned へ写されゼロ化される）＝分子に使えば結果が変わる
         }
-        w.Region.OpiumAddiction = 0.05;   // アヘンの必要量は中毒の在庫で立つ（所得で決まらない）＝需要が立った状態で〈掛けない〉ことを確かめる
         EconomyStep.Run(w.Region, w.Coef, 1.0, w.Bank, w);
         return (w.Region, w);
     }
@@ -105,7 +104,7 @@ public class LuxuryIncomeTests
     {
         var used = new HashSet<int>();
         foreach (var g in Catalog.Goods) foreach (var inp in g.Inputs) used.Add(inp.GoodId);
-        return region.Goods.Where(g => g.Tier == GoodTier.Luxury && g.Id != Catalog.OpiumId && g.Id != Catalog.NewspaperId && g.Id != Catalog.RadioId
+        return region.Goods.Where(g => g.Tier == GoodTier.Luxury && g.Id != Catalog.NewspaperId && g.Id != Catalog.RadioId
             && !used.Contains(g.Id) && region.Markets[g.Id].LastDemand > 0).Select(g => g.Id).ToArray();
     }
 
@@ -122,7 +121,7 @@ public class LuxuryIncomeTests
     }
 
     [Fact]
-    public void 奢侈品の欲しい量は買い手の階級ごとのr乗_国単位の一律の倍率ではない_日用品と主食とアヘンは変わらない()
+    public void 奢侈品の欲しい量は買い手の階級ごとのr乗_国単位の一律の倍率ではない_日用品と主食は変わらない_阿片も奢侈品()
     {
         var (a, _) = OneMonth(0.0, 0.0);   // 基線（ε＝0）
         var (b, _) = OneMonth(0.5, 0.0);   // ε＝0.5・貴族 r＝0.25（×0.5）・農民 r＝4（×2）・他 r＝1（×1）
@@ -134,17 +133,16 @@ public class LuxuryIncomeTests
         Assert.True(Math.Abs(expected - 1.0) > 0.01 && expected < 2.0 && expected > 0.5, $"前提が崩れた：期待倍率 {expected} が 1 に近い／一律の倍率（2 か 0.5）と区別できない");
         foreach (int gi in lux)
             Assert.Equal(expected * a.Markets[gi].LastDemand, b.Markets[gi].LastDemand, 9);   // 手の算術：Σ(人数×√r)÷Σ人数（予算は拘束しない）
-        // 奢侈品以外（主食・日用品・役務・アヘン）は1ビットも変わらない（家事奉仕は切り替え 0 なので役務も同じ）。
+        // 奢侈品以外（主食・日用品・役務）は1ビットも変わらない（家事奉仕は切り替え 0 なので役務も同じ）。(1849) 阿片は普通の奢侈品＝上の lux に入って倍率が掛かる。
         int unchanged = 0;
         foreach (var g in a.Goods)
         {
-            if (g.Tier == GoodTier.Luxury && g.Id != Catalog.OpiumId) continue;
+            if (g.Tier == GoodTier.Luxury) continue;
             Assert.Equal(a.Markets[g.Id].LastDemand, b.Markets[g.Id].LastDemand);
             if (g.Tier == GoodTier.Daily && a.Markets[g.Id].LastDemand > 0) unchanged++;
         }
         Assert.True(unchanged >= 3, $"前提が崩れた：需要の立つ日用品が {unchanged} 本（主張が空洞）");
-        Assert.True(a.Markets[Catalog.OpiumId].LastDemand > 0, "前提が崩れた：アヘンの需要が立っていない（主張が空洞）");
-        Assert.Equal(a.Markets[Catalog.OpiumId].LastDemand, b.Markets[Catalog.OpiumId].LastDemand);
+        Assert.Contains(Catalog.OpiumId, lux);   // (1849) 阿片も需要の立つ最終財の奢侈品＝同じ倍率が掛かった
     }
 
     [Fact]
@@ -206,19 +204,19 @@ public class LuxuryIncomeTests
     }
 
     [Fact]
-    public void 計器の奢侈品の輸出額はLuxury階層の和でアヘンと他の階層を含まない_手の算術()
+    public void 計器の奢侈品の輸出額はLuxury階層の和でアヘンを含み他の階層を含まない_手の算術()
     {
-        // 期待値は手で決める：Luxury 階層の（アヘンでない）財 2 つに 3 と 5・アヘンに 100・主食に 1000 を置く ⇒ 8。
+        // 期待値は手で決める：Luxury 階層の（アヘンでない）財 2 つに 3 と 5・アヘンに 100・主食に 1000 を置く ⇒ 108（(1849) 阿片は普通の奢侈品）。
         var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
-        var lux = Catalog.Goods.Where(g => g.Tier == GoodTier.Luxury && g.Id != w.Coef.OpiumGoodId).Select(g => g.Id).ToArray();
+        var lux = Catalog.Goods.Where(g => g.Tier == GoodTier.Luxury && g.Id != Catalog.OpiumId).Select(g => g.Id).ToArray();
         Assert.True(lux.Length >= 2, "前提が崩れた：アヘン以外の Luxury の財が 2 つ無い（主張が空洞）");
         int staple = Catalog.Goods.First(g => g.Tier == GoodTier.Staple).Id;
         var eg = new double[Catalog.Goods.Length];
-        eg[lux[0]] = 3; eg[lux[1]] = 5; eg[w.Coef.OpiumGoodId] = 100; eg[staple] = 1000;
+        eg[lux[0]] = 3; eg[lux[1]] = 5; eg[Catalog.OpiumId] = 100; eg[staple] = 1000;
         w.ExportsByGood = eg;
         var cols = Instruments.Extras329(w);
         Assert.Equal("luxuryExportsPerClearing", cols[1].Name);
-        Assert.Equal(8.0, double.Parse(cols[1].Value, System.Globalization.CultureInfo.InvariantCulture), 9);
+        Assert.Equal(108.0, double.Parse(cols[1].Value, System.Globalization.CultureInfo.InvariantCulture), 9);
         Assert.Equal("worldRealIncomePerCapitaPerMonth", cols[0].Name);
     }
 }

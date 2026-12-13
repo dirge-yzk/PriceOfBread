@@ -6,7 +6,7 @@ public static partial class Instruments
     internal const string DcontHeaderText = "quarter\tyear\tnation\tmassPopK\tsatMeanShare\tdiscontentMeanShare\tmilitancyMeanShare\tmilVoiceMeanShare\tmilWarMeanShare\tmilNationMeanShare\tmilFamineMeanShare\t"
         + "chronicShortageMeanShare\tlivingDropMeanIndex\thighSatHighMilShare\tpartNewK\tdGtMShare\tclusterCountNew\tclusterAvgMilNewIndex\t"
         + "factionsCount\tfactionsMaxCohesionIndex\tfactionRevoltsCum\t"
-        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	strikeRegions	strikeIntensitySum	crimeVesselOldK	crimeVesselNewK	crimeVesselAllK	regRec1	coopPublic";
+        + "partMilK\tclusterCountMil\tmilSumMilK\tmilSumNewK\tfacCohGateCount\tfacStrongCount\tstrengthRatioMaxIndex\tpartDenK	crimeVesselOldK	crimeVesselNewK	crimeVesselAllK	regRec1	coopPublic";
 
     /// <summary>事前登録 R5 のリテラル（満足度がこれ以上かつ闘争度がこれを超える POP を〈水準が高いのに闘争度が高い〉と数える）。</summary>
     internal const double DcontHighSat = 0.6, DcontHighMil = 0.5;
@@ -21,15 +21,8 @@ public static partial class Instruments
         var newCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         var milCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
         double crimeOld = 0, crimeNew = 0, crimeAll = 0;   // (1746) 犯罪の母体を旧（全ての POP の規模×闘争度×(1−充足の比)）・新（大衆の規模×闘争度）・前半の形（全ての POP の規模×闘争度）の 3 通りで同じ盤面に数える（計器が自分で足す）
-        int strikeRegions = 0; double strikeIntensitySum = 0;   // 追記3：World.TechProductivity の罷業の導出と同じ式（読むだけ・地域の人口加重の闘争度が門を超えた地域の数と超過分の和）
         foreach (var r in w.Regions)
         {
-            if (c.StrikeProductionHit > 0 && w.LaborUnion != LaborUnionLaw.Illegal)
-            {
-                double rmil = 0, rsz = 0; foreach (var mp in r.Pops) { rmil += mp.Size * mp.Militancy; rsz += mp.Size; }
-                double si = Math.Max(0, (rsz > 1e-9 ? rmil / rsz : 0.0) - c.StrikeMilitancyThreshold);
-                if (si > 0) { strikeRegions++; strikeIntensitySum += si; }
-            }
             foreach (var p in r.Pops)
             {
                 if (p.Size <= 1e-9) continue;
@@ -88,6 +81,6 @@ public static partial class Instruments
         sk.Dcont.WriteLine(string.Join('\t', I(q), I(w.Year), NameOf(w), F(mass), F(sat / m), F(dis / m), F(mil / m), F(mVoice / m), F(mWar / m), F(mNation / m), F(mFamine / m),
             F(chronic / m), F(drop / m), F(hiHi / m), F(partNew), F(partDen > 0 ? dGtM / partDen : double.NaN), I(nNew), F(avgNew),
             I(w.Factions.Count), F(fMaxCoh), I(w.FactionRevolts),
-            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), I(strikeRegions), F(strikeIntensitySum), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime)));   // (1746) 末尾 3 列＝前半の形の母体・議会制の系統の実績・協力度（状態を読むだけ）
+            F(partMil), I(nMil), F(msMil), F(msNew), I(fGate), I(fStrong), F(ratioMax), F(partDen), F(crimeOld), F(crimeNew), F(crimeAll), F(w.RegimeTrackRecord[1]), F(w.CoopPublicRegime)));   // (1746) 末尾 3 列＝前半の形の母体・議会制の系統の実績・協力度（状態を読むだけ）
     }
 }

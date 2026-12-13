@@ -720,8 +720,6 @@ public static class Politics
             PolicyAxis.WartimeRationing => Flip(w.WartimeRationing, v => { w.WartimeRationing = v; p.WartimeRationing = v; }),
             PolicyAxis.MilitaryExport => Flip(w.MilitaryExportBan, v => { w.MilitaryExportBan = v; p.MilitaryExportBan = v; }),
             PolicyAxis.CivilianArms => c.RebelArmsMarketEnabled > 0 ? Flip(w.CivilianArmsBan, v => { w.CivilianArmsBan = v; p.CivilianArmsBan = v; }) : 0,
-            PolicyAxis.OpiumPossession => StepEnumAxis((int)w.OpiumPossession, 2, v => { w.OpiumPossession = (ReformLevel)v; p.OpiumPossession = w.OpiumPossession; }),
-            PolicyAxis.OpiumExport => Flip(w.OpiumExportBan, v => { w.OpiumExportBan = v; p.OpiumExportBan = v; }),
             PolicyAxis.Nationalization => StepNationalization(w, p, inc),
             PolicyAxis.ImmigrationRestriction => StepEnumAxis((int)w.ImmigrationRestriction, 2, v => { w.ImmigrationRestriction = (ImmigrationLaw)v; p.ImmigrationRestriction = w.ImmigrationRestriction; }),
             PolicyAxis.SpecialistExitBan => StepEnumAxis((int)w.SpecialistExitLaw, 2, v => { w.SpecialistExitLaw = (SpecialistExitLaw)v; p.SpecialistExitLaw = w.SpecialistExitLaw; }),

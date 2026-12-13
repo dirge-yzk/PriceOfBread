@@ -1,0 +1,144 @@
+(1849) 線 c252al 事前登録（波252・挙動・削除の束 α・旗なし・3 回の規則の 1 回目・前半の担当＝Opus 5.5）
+枝 c252al（46238da14 から）・worktree D:/PoB_work/wt_c252al・作業フォルダ D:/PoB_work/c252al_work・隔離ビルド D:/PoB_work/c252al_art
+出発：台帳 A079（作者 2026-12-12 の答え〈阿片の専用の仕組み→消してよい／罷業による減産→消してよい／犯罪と窃盗→「それでよい」（盗みの流れは消し、治安の悪さが貯える気を下げる所は残す）〉）・上書き 20 (b) ③・(c) ②・00一覧〈次の波〉3 行目〈次の挙動は列 ② 削除の束 α〉。
+
+== 1. 形 ==
+消す（旗なし・旧の道ごと）：
+ (a) 阿片の専用の仕組み
+   - 依存の在庫：Habit.cs（ファイルごと・HabitProfile・LaborFactor）・Region.OpiumAddiction（Model.cs）・EconomyStep の依存の上乗せ（effBaseNeed と主食の籠の e の式の Habit.StockOf）・依存の更新・労働の削り（EconomyStep の 2 か所・計器 InstrumentsLwk・InstrumentsPricecost の写し）。
+   - 困窮の門：EconomyStep の `habit.Active` の GoodNeed の書き換え（OpiumMiseryScale）と、所得の弾力の道からの除外（`!habit.Forms`）・needless の `!habit.Active`。
+     ＝ minor.md 表 1 の〈財としての阿片と困窮の需要は残す〉とは違う形（困窮の需要も消す）。理由：A079 原文の〈普通の財として残す〉＝阿片だけの需要の式を残すと専用の仕組みが残る。阿片は BaseNeed 0.02・Luxury の普通の式（値段の弾力・所得の弾力）を通る。
+   - 闇栽培：Region.ContrabandProductionFactor（Model.cs）と Simulation の書き手・EconomyStep の産出の掛け算。
+   - 禁令の法 2 本：World.OpiumPossession・World.OpiumExportBan・NationPolicy の同名 2 欄・PolicyAxis.OpiumPossession・OpiumExport（Government・Parliament・Politics・PolicyPreferences〔NationalOpiumAddiction・OpiumOutputShare〕・Validation:157・FactionSnapshot・SelfPlay の門と AI の走査〔OpiumBanHysteresis・OpiumFullBanRatio〕）。
+   - 密輸の漏れ：BilateralMarket の oban・oexban と SellerReach の引数 opiumBanned（Contraband.LeakFraction は残す＝EconomyStep の民間の武器の法の読み手）。
+   - 緊張：TensionReason.Opium・Diplomacy.OpiumTension・理由の並び（:1733）と表示の束ね（:634）。
+   - 係数 14 本：p04 OpiumExportPressureTension・OpiumExportPressureThreshold／p07 OpiumBanPrefScale・OpiumTradePrefScale（:69〜:70 の密輸の一般は残す）／p08 OpiumGoodId・OpiumAddictionGrowth・OpiumAddictionCap・OpiumAddictionDecay／p09 OpiumMiseryScale・OpiumLaborPenalty・OpiumBanTensionPerMonth・OpiumBanThreshold。Coefficients.OpiumGoodId の読み手は Catalog.OpiumId へ（Runner PlayHarness.cs:431 を含む）。
+   - 計器：InstrumentsHabitlg.cs（表 habitlg_s）・Instruments.cs:1212 の奢侈品の輸出額の除外（阿片も奢侈品として数える）。
+   - 画面：App GameViewModel.Fiscal.cs の中毒度の行・GameViewModel.Production.cs の IsOpium・ProductionPage.axaml の阿片の行・Display LawCatalog.cs の阿片の梯子。
+ (b) 罷業による減産：World.TechProductivity の罷業の乗数の枝（戻り値は whOut だけ）・係数 p02 StrikeProductionHit・StrikeMilitancyThreshold・計器 InstrumentsDiscontent の罷業の列（dcont_s の strikeRegions・strikeIntensitySum）。UnionBargaining の Strike（交渉の脅し）は残す。
+ (c) 窃盗の流れ：Crime.Step の pool・stolen・World.Transfer・Instruments.Theft と計器の窃盗の列（region_s の theftPoolPerMonth・theftRecipientsEarnedPerMonth・RegionFlow の 2 欄）・route_anchors.tsv の Crime.cs の鍵の行（4 行目＝移し方が消えるので鍵も消す）。PublicOrder と Region.CrimeRate の式は残す（読み手 Politics.cs:898・PowerShares.cs:20・Territory.cs:137・App の地図）。
+残す：阿片という財（Catalog・goods.json）・団体交渉 UnionBargaining・Contraband.cs と民間の武器購入の法・PublicOrder と CrimeRate の式。
+〈治安の悪さが貯える気を下げる所〉：今のコードに無い（grep：CrimeRate・PublicOrder の読み手は Politics.cs:898・PowerShares.cs:20・Territory.cs:137 の移民の押しだけ・貯蓄の性向を読む所は 0）＝新しく作らない。
+新しい係数・状態・旗：なし。〔履歴〕の印：消すコードの行に付いた印はその行と一緒に消える（docs/history の節は消さない・動かさない）。
+TensionReason の列の番号：Opium より後ろの理由の int が 1 つずつ詰まる（配列は Enum.GetValues の数で作る＝内部は整合・tensionwhy_s の見出しは名で書く）。
+
+== 2. 名簿（抽象値の一掃_名簿.tsv） ==
+消す：82 OpiumAddiction・232 StrikeMilitancyThreshold・233 StrikeProductionHit。
+触れない（理由）：121 CrimePushWeight・122 CrimeUrbanWeight＝犯罪率は治安の悪さの量として移民の押しと地図が読み続ける＝固定の倍率の一掃（A058・ver2.0 の後）の線の物。14 Satisfaction の Crime.cs の残り＝(1747) の後の注だけなら注の扱い（この線は窃盗の行だけ）。21 WartimeRationing＝束 β の物。
+同じ係数の部品（p02・p04・p07・p08・p09）にある他の名簿の値は別の機構の物＝この線は阿片・罷業・窃盗の行だけ。
+
+== 3. 門（単体の機構の試験・PriceOfBread.Tests/BundleAlphaRemovalTests.cs・盤面は試験の中で置く・期待値は手の算術） ==
+G1 阿片の需要は他の奢侈品と同じ式：イギリス 41・貯蓄 1e12・ε 0 と 0.5。①補給が満ち足りた盤面（前の月の充足 1）で阿片の需要 > 0（困窮の門が無い）②ε 0.5 の需要＝手の期待倍率 Σ(人数×√r)÷Σ人数 × ε 0 の需要（9 桁・所得の弾力の道）③充足 0.5 でも需要は充足 1 と同じ（9 桁）。対照：材料にならない他の奢侈品 2 本以上が同じ倍率（9 桁）。
+G2 犯罪の段は貯蓄を動かさない：フランス 1789・CrimeOrderPerPop 1e12・闘争度 0.3〜0.5・所得 1000。Crime.Step の前後で全ての POP の貯蓄がビット一致。対照：PublicOrder < 1・CrimeRate > 0 の州 3 以上・国の CrimeRate > 0。
+G3 罷業の乗数は無い：イギリス 41・LaborFatigueExp 1・LaborFatiguePenalty 0.03・14 時間・州の全 POP の闘争度 0.9。組合の法 3 段（禁止・統制・容認）とも TechProductivity＝0.94（12 桁・手の算術）。対照：12 時間で 12÷14。
+G4 消した名が無い（反射）：World・NationPolicy・Coefficients・Region の欄と性質に消した 18 名が無い・PolicyAxis に OpiumPossession・OpiumExport が無い・TensionReason に Opium が無い・型 Habit・HabitProfile が無い。対照：PublicOrder・LaborUnion・CrimeBase・CrimeRate・PolicyAxis.LaborUnion・TensionReason.Colonial・型 Crime は見える。
+旗 0（何もしない実装）の盤面で落ちることの確かめ：今の木（46238da14＋この試験のファイルだけ）で 4 本とも赤（measurements/m1849_20261213_gates_old.txt）。
+  G1：〈補給が満ち足りた盤面で阿片の需要が 0〉で赤（対照の奢侈品は緑のまま通った）・G2：貯蓄のビットが違う・G3：0.846（＝0.94×(1−(0.9−0.5)×0.25)）・G4：OpiumPossession が見つかる。
+
+== 4. 突然変異（使い捨ての木・名指しの --filter BundleAlphaRemovalTests・差分と出力を measurements/ にコミット） ==
+ 予言の表（㉚）：
+   μ1 窃盗の移しを戻す（Crime.Step に pool・stolen・World.Transfer を戻す） → G2 赤・G1 G3 G4 緑
+   μ2 罷業の乗数を戻す（TechProductivity に union×Clamp01(1−(平均闘争度−0.5)×0.25) を戻す・係数は直書き） → G3 赤・G1 G2 G4 緑
+   μ3 困窮の門を戻す（阿片の GoodNeed を BaseNeed×Clamp01(2×(1−充足))×人数 へ・所得の弾力の除外も戻す） → G1 赤・G2 G3 G4 緑
+ 緑のままの突然変異が出たら、同じ線で機構の試験を足して赤を確かめる（★(790)）。
+
+== 5. 予言（M と S11・同じ数え方＝scripts/instruments/c252al/read_al.py <腕の生> <基線の生> <種の起点>・記録だけ・採否の門にしない） ==
+ 基線の生で数え直した値（keep_1848・minor.md の keep_1819 の数は写さない）：
+                         M（keep_1848/base_ins・種 1〜10）        S11（E:/PoB_work/keep_1848/a11・種 11〜20）
+  nationgood 阿片の行     10,979 行                                 11,047 行
+   産出の和               154,804                                   136,275
+   需要の和               239,175                                   229,020
+   清の輸入量の和         13,353.5                                  9,767.41
+   英の輸出量の和         23,169.3                                  17,979.6
+  tensionwhy Opium>0     111 行／1,181,697                         444 行／1,199,486
+  monlaw 保有の段≠0      266 行／407,329（輸出の段≠0 は 0）       245 行／409,764（輸出 0）
+  lawstep 阿片の軸        71 行／17,421                             82 行／17,996
+  dcont 罷業の州がある行  23 行／146,922（強さの和 6.01）           45 行／147,534（強さの和 20.78）
+  region 窃盗÷所得       0.018%（窃盗が正の行 76.1%）              0.0186%（78.1%）
+  habitlg_s               2,149,847 行                              2,138,854 行
+ 腕の予言：tensionwhy の Opium 列・monlaw の阿片 4 列・dcont の罷業 2 列・region の窃盗 2 列は〈列なし〉・lawstep の阿片の軸 0 行・habitlg_s は〈表なし〉（S11 の名簿 measurements/m1849_s11_tables.txt から除いた）。
+  阿片の産出と需要・清と英の阿片の貿易：向きは予言しない〈推〉（依存の在庫の上乗せが消える＝需要が減る側・困窮の門が消え所得の弾力に入る＝増える側が両方ある）。記録だけ。
+ 紙の台本の出力（基線×基線＝今の盤面）：D:/PoB_work/c252al_work/paper_M.txt・paper_S11.txt（この表の数はここから写した）。合流は read の末で M と S11 にそのまま掛ける：
+   python -I -X utf8 scripts/instruments/c252al/read_al.py <M の ins> D:/PoB_work/keep_1848/base_ins 1
+   python -I -X utf8 scripts/instruments/c252al/read_al.py <S11 の ins> E:/PoB_work/keep_1848/a11 11
+
+== 6. 止める線と採否（この回の形を結果の前に写す） ==
+ 止める線：破綻（クラッシュ・NaN・保存則・savetest・進行不能）・非有限・1e10 倍・計算量（推定 > 248.5 秒）・機構の試験の赤（ソースを走査する番人を含む）。
+ 空洞化：an_h2.py -v4・ピークの 1/10 未満・規則 A2 の例外以外・〈線が原因〉と読めた件だけ（基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉）。この回は空洞化〈線が原因〉と 1 四半期 100 倍（建国の直後の型はヌル腕の件数と並べる）は記録の先頭に書いて採る（上書き 1 ④・18 (a) ⑪）。
+ S11 の基線は E:/PoB_work/keep_1848/a11。世界の数（産出・貿易・緊張・法の段）は採否の門にしない。NG・国力・史実度・戦争の行は記録。名目 GDP 0 の続きは記録の先頭。
+ 採否は合流の M と S11 の止める線が裁く。機構が狙いどおり働いたか＝G1〜G4（単体）と、腕で〈列なし・表なし・阿片の軸 0 行〉が観測されること。
+
+== 7. 計算量の割り当て ==
+ .cost の見積もり：依存の更新（州×月）・AI の阿片の走査（国×月・外交の全国の走査）・Diplomacy.OpiumTension（国の組×州の資源の走査）・窃盗の移し（州×POP）が減る＝0 秒以下〈推〉。新しい計算は足さない。
+
+== 8. ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑） ==
+ - 工業化度・技術水準の読み手の許可表（RetiredNameRosterTests.Allowed）：消す行に Industrialization・TechLevel の名は無い＝許可の数は変わらない（予言 0 件）。
+ - `new MoneyStock(` の件数：SimCore で 62＝変わらない（予言 62）。
+ - route_anchors.tsv：Crime.cs の窃盗の鍵の行（4 行目）を消す（移し方の呼び出しと一緒）＝鍵の行は 1 行減る・他の鍵の行は触らない・新しい鍵は書き足さない。番人 InstrumentsTests（route_anchors の鍵が 1 本だけ見つかる）は緑のまま（予言）。
+ - WriterRatchetTests の宣言の表：消す行に宣言の名は無い（grep：Crime.cs は注 2 行だけ）。軌道の件数の表は世界が変わって赤になりうる＝★(749) の取り直しの区分（件数は予言できない＝後半のフルスイートで取り、verdict に前と後を列挙する）。
+ - RetiredNameRosterTests：名簿に 1 行足す（DeletedAl1849＝消した名の正規表現）・許可は足さない（SimCore・Runner・App・Display に残る行 0）。
+ - 名簿の表 s11_tables.txt：habitlg_s を除いた写し measurements/m1849_s11_tables.txt（107 本）。名の無い表を POB_INSTRUMENTS_TABLES に渡しても例外にならない（Instruments.Wants＝HashSet.Contains・検査なし）＝合流は写しを ARM_TABLES に渡す（渡さなくても例外にはならない）。
+
+== 9. 置き換える旧の規則と、それを固定する試験の一覧（㉜・grep の結果）と扱い ==
+ 消す（旧の規則そのものの番人）：HabitTests.cs（9 本・ファイルごと）・HabitLogisticTests.cs（4 本・ファイルごと）・CrimeBasisTests.cs（3 本・窃盗の被害の基数・ファイルごと）・InstrumentsTests〈州ごとの窃盗の列は貯蓄の書き手の台帳…〉（1 本）・InstrumentHookClosureTests の InlineData("Habitlg","habitlg_s")（1 件）。
+ 足す：BundleAlphaRemovalTests（4 本）。
+ 件数の予言：PriceOfBread.Tests の Category!=FullLength 4019 − 18 ＋ 4 ＝ 4005・FullLength 6 のまま。PriceOfBread.Tests.Ui は件数を変えない（書き換えだけ）。
+ 新しい規則へ書き換える（Assert は新しい式・旧の番人が守っていた性質で残る物は残す）：
+   LuxuryIncomeTests（OneMonth の OpiumAddiction の行・〈日用品と主食とアヘンは変わらない〉→阿片も奢侈品の倍率・計器の奢侈品の輸出額は阿片を含む）
+   SbBargainTests U6（罷業の乗数は残る→組合の乗数も罷業の乗数も無い）・TechBracketRemovalTests T3（罷業の半分→闘争度で能力が変わらない）
+   SatisfactionAbolitionTests〈盗みの移しが 1 件も無い〉の前提→移しは 0 件（犯罪の段は貯蓄を動かさない）
+   InstrumentHookClosureTests（HabitLgStep を直に呼ぶ番人と ClearedAtQuarterEnd の HabitlgAccs）・InstrumentsTablesSelectTests の Bypass の habitlg_s
+   DisplayCatalogTests:136〜:148（阿片の梯子の半分を消す・社会保障の梯子は残す）・PlayHarnessTests:369〜:370（梯子の最上段の 2 欄の Assert を他の欄へ）
+ 設定の行だけを消す（係数や欄が無くなる・主張は変えない）：AiFirstWaveTests:400・MilitaryTests:913・:1036（mp の持ち分 :334・:544 とは別の行）・ProtectorTests:49・ReligionTensionRemovalTests:29・RouteTensionTests:34・SocialThemeTests:22・ModernizeReturnAndScoreTests:26・TensionPoliticsTests:222（理由の並びから Opium）・LaborWeightTests:53（h＝1）・DormantIdentityTests（注と名の文字列だけ・RetiredFields の名は残す）。
+ 世界が変わって赤になった軌道の試験（WriterRatchetTests の宣言・Dq1612FastPathTests の種ほか）は後半のフルスイートで区分を名乗って取り直す。
+ 一覧に無い赤は〈試験のバグ〉か〈周りの壊れ〉かを調べて同じ線で直す。
+
+== 10. 合流の腕 Z に渡す宣言 ==
+ なし（旗なしの挙動の線＝腕 Z の木〔cr と mp〕に入らない）。
+ 表と列の変化（合流の読み手のために）：habitlg_s が消える・region_s から theftPoolPerMonth・theftRecipientsEarnedPerMonth・dcont_s から strikeRegions・strikeIntensitySum・monlaw_s から OpiumPossession・OpiumExport とその Target・tensionwhy_s から Opium・flow_s から Crime.cs の行が消える。lwk_s の労働の削り h は常に 1 だった項を消す（数は阿片の依存が正だった州で変わる）。
+
+== 11. 前半の担当の項 ==
+ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）＝後半のフルスイートで赤を直してから出す。
+ (ii) 1 回目（前の形なし）。
+ (iii) 式の端と単位：G1 の倍率は Σ人数が 0 なら NaN＝盤面の人数 > 0 を前提に置く。TechProductivity は whOut だけ＝WorkHoursValue が 12 以下で罰 0・分母 WorkHours.Unlimited.Hours() は定数 14（0 にならない）。Crime.Step は人口 0 で早く返る（変えない）。阿片の需要は BaseNeed 0.02×人数×値段の因子×所得の因子＝負にならない。
+ (iv) 基線の生で狙いの量が届く上界：消える量は基線の数そのもの（tensionwhy の阿片 111 行・罷業 23 行・窃盗÷所得 0.018%）＝腕は 0 か列なし。効きが無い実装（今の木）でも門は赤（3. の確かめ）。基線と N1 の組は回さない（read_al.py の数は記録だけ・門の数を決めない）。
+
+== 12. 持ち主のファイルの重なり（㉞） ==
+ mp：Catalog.cs（兵力の行）・goods.json・world.json・Validation.cs:73・GoodDurabilityTests・GoodIdGuardTests・MilitaryTests:334・:544＝この線は Catalog.cs と GoodIdGuardTests に触れない（Catalog.OpiumId を読むだけ）・Validation.cs は :157 だけ・MilitaryTests は :913・:1036 だけ。RetiredNameRosterTests・DormantIdentityTests・Coefficients.cs・Instruments.cs・docs/機能の台帳.md は自分の行だけ。
+ cr：ident_check.py と scripts/instruments/c252cr/＝重ならない。
+ owns の外に足す 1 行：scripts/instruments/flow262/route_anchors.tsv の Crime.cs の行（移し方と一緒に消す・他の線は触らない）。
+
+== 追記 1（実装の後・腕の前・前半の担当 Opus 5.5） ==
+ (a) 試験の件数の予言を直す：InstrumentsTests の〈窃盗の番人の判定は割れた鍵の国が…〉（1 本）も消した＝消した窃盗の列の番人だけが使う判定の口（TheftSplitVerdict・TouchedNations）の試験で、番人が消えて読み手 0。
+     PriceOfBread.Tests の Category!=FullLength＝4019 − 19 ＋ 4 ＝ 4004（予言）・FullLength 6 のまま・Tests.Ui は件数を変えない。
+ (b) 一覧に無かった書き換え（コンパイルで見つけた・旧の規則の番人ではなく消した名を使う設定の行）：
+     InstrumentColumnTests〈SellerReach_届きは三つの因子の積〉（阿片の漏れの因子と引数を消した・残る 3 因子の積の Assert は同じ式）。
+     InstrumentsTests〈開いた戦線の施行の結果…〉の阿片の輸出の軸→同じ真偽の軸の軍需輸出（期待の符号 7 は変えない＝後半のフルスイートで確かめる・赤なら区分を名乗って直す）・同じファイルの場面 B と C の阿片の保有の 1 行を消した（他の 3 法で同じ符号を起こす）。
+     InstrumentHookClosureTests の名簿から消えた置き場 HabitlgAccs・HabitlgSinks を外し、ClearedAtQuarterEnd（中身が HabitlgAccs だけ）を消した。PlayHarnessTests:343 の注。
+ (c) owns の外に触れた行：PriceOfBread.SimCore/Instruments/InstrumentsTg.cs の Habitlg の 2 行（表 habitlg_s の選びの旗）・scripts/instruments/flow262/route_anchors.tsv の Crime.cs の行（§8 で予告）・
+     PriceOfBread.Tests/InstrumentColumnTests.cs と上の InstrumentsTests の行。他の線（mp・cr）の持ち分とは重ならない。
+ (d) 〔履歴〕の印：消すコードに付いた 16 個の印（Diplomacy.cs#145〜#147・EconomyStep.cs#124・#127・#203・#234・#235・Instruments.cs#300・#415・#417・InstrumentsHabitlg.cs#1・#2・Simulation.cs#218・World.cs#29・#264・#265）は、
+     (1846) c251bx の前例の形でその場所の注に集めて残した（消えた印 0・docs/history は触らない）。
+ (e) 教訓 ①（同じ盤面で旧と新の規則を両方数える恒等の計器）は置かない：旗なしの削除の線で旧の規則の道がコードに残らない＝旧の量は基線の生（keep_1848）を read_al.py で数えて並べる（§5）。名乗る。
+ (f) 突然変異の結果：予言の表どおり（mu1→G2 赤・mu2→G3 赤・mu3→G1 赤・他は緑）＝measurements/m1849_20261213_mut_al.txt。
+ (g) 機能の台帳：錨の取り直しは scripts/instruments/c252al/reanchor_al.py（行のずれ 174 本・消した仕組みの行 15 本を消した印へ）。ledger_check の引けない錨 1582→1563・下側の門は通る。
+ (h) この追記は実装の後・腕の前に書いた（門・予言の数は変えていない・件数の予言だけ (a) で 1 本直した）。
+
+== 追記 2（腕の前の反証役の指摘の反映・フルスイートの前・後半の担当 Opus 5.5・12-13 22:50） ==
+ 反証役（opus・読むだけ）の指摘：高 0・中 3・低 2。全て結果（フルスイート・腕）を見る前に反映した。
+ (a) 中：scripts/instruments/flags/flag_life.tsv の OpiumLaborPenalty の行（消した係数）を消した。§8 の走査の番人の一覧に FlagLifeTableTests を足す（表の全ての行の名が Coefficients にあること）。区分：消した係数の名簿の行＝旧の規則の番人ではなく、同じ線で消すべき残り。
+ (b) 中：PriceOfBread.Tests/DiscontentReaderTests.cs の〈計器dcont_sの罷業の列は…〉1 本を消した（消した列 strikeRegions・strikeIntensitySum だけを見張る番人）。§9 の〈消す〉の一覧に足す。
+     件数の予言：Category!=FullLength＝4019 − 20 ＋ 4 ＝ 4003（追記 1 (a) の 4004 から 1 本減）・FullLength 6 のまま・Tests.Ui は件数を変えない。
+     §9 の grep を消した列と名（strike・theft・habitlg・Opium・罷業・窃盗・阿片）で Tests と Tests.Ui に引き直した：残りは注・団体交渉の罷業の力（残す物）・Catalog.OpiumId・番人の名簿だけ。
+ (c) 中：阿片の〈困窮の需要〉も消した形は、作者が 12-12 に通した推奨（洗い出し_1212 表 1 行目〈財としての阿片と困窮の需要は残す〉）と違う＝〈AI の推奨・確認待ち〉。形は変えない（一つの財だけの専用の式を残さない）。合流は報告の先頭と台帳 A079 にこの名乗りを書き、記録の欄で清と英の阿片の量（read_al.py の産出・需要・清の輸入・英の輸出）を腕と基線で並べる。
+ (d) 低：InstrumentsTests の開いた戦線は軍需輸出の軸のまま（他の真偽の法は、民間の武器購入が既定で閉じている〔RebelArmsMarketEnabled=0〕・国有化は軸 1 本に 6 法で別の形）。軍需輸出の法は台帳 A079〈誰も動かさない法〉で確かめる側＝消す線がこの軸を替える、と試験の注に書いた。〈次の波〉への申し送りにする。
+ (e) 低：SatisfactionAbolitionTests T2 の空の主張〈上層は盗みを受け取らない〉の塊を消し、:69 の注を〈貯蓄はどちらも変わらない〉に直した（Assert は残す＝G2 と重なるが害はない）。CrimeTests.cs の注 2 か所と Instruments.cs の region_s の見出しの注（ttheftRecipientsEarnedPerMonth）を直した（〔履歴 Instruments.cs#421〕の印は残す）。
+ (f) 門・予言の数・突然変異の表は変えていない。SimCore の変更は Instruments.cs の注 1 行だけ（挙動なし）。
+
+== 追記 3（フルスイートの後・試験だけの直しの前・後半の担当 Opus 5.5・12-13 23:21） ==
+ フルスイート（木 fa96012e7・SKIPINS=1・走査の束を先に）：合計 4003（--list-tests 4003 と一致）・合格 4001・赤 1・スキップ 1（EveryTableAloneIsByteIdenticalToFullRun＝既定のスキップ）。FullLength 6 緑・savetest 一致・leakhunt 保存則違反なし。
+ その前の回（木 21f20e4c0）は走査の束で計算量の宣言の表の軌道の 3 行が赤＝★(749)〈軌道の件数を写しただけの番人〉として取り直した（コミット fa96012e7）。
+ 赤 1：NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ（期待 212.01368848765938・実 212.0137054510824）。
+   区分：★(764)〈軌道の値の焼き直し〉＝1 つの盤面を走らせた後の兵の数を、前の木の値の写しで固定した番人。(1838) も同じ区分で取り直している。消した阿片の需要・罷業・窃盗が盤面の軌道を 1e−7 の桁で動かした。
+   旧の盤面に番人を固定する形に当たらない理由：守っている性質（国民意識の重み 0 の道と同じ形の式を通ること・前提〈兵の数 > 0〉・対照〈戦時の徴兵が立つ〉）は Assert のまま残し、期待の値だけを新しい木の値へ取り直す。閾値と Assert の文は変えない。SimCore は触れない。
+   回し直し：赤だったクラス NationalConsciousnessRemovedTests だけ。
