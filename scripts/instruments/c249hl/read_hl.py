@@ -56,11 +56,14 @@ def first_jump(ser, ix):
     return None
 
 
-def part1(d, sd, lab):
+def part1(d, sd, lab, q0_fix=None):
+    # q0_fix＝基線の q0（腕の側で跳びが無い時はそれに固定して読む＝事前登録 §4 の追記・腕の前の反証役の指摘 4）。返り値＝読んだ q0。
     ser, _ = region_series(d, sd, [SM])
-    if ser is None: print(f'  {lab} 種 {sd}：region が無い'); return
+    if ser is None: print(f'  {lab} 種 {sd}：region が無い'); return None
     ix = ser['_ix']; s = ser[SM]; q0 = first_jump(s, ix)
-    if q0 is None: print(f'  {lab} 種 {sd}：運びの能力の跳び（1000 以上・前の四半期 600 未満）が無い'); return
+    if q0 is None and q0_fix is not None and q0_fix in s:
+        q0 = q0_fix; print(f'  {lab} 種 {sd}：運びの能力の跳びが無い＝基線の q0={q0} に固定して読む')
+    if q0 is None: print(f'  {lab} 種 {sd}：運びの能力の跳び（1000 以上・前の四半期 600 未満）が無い'); return None
     pop = lambda q: fl(s[q][ix['populationK']]) if q in s else float('nan')
     mean = lambda col, a, b: statistics.fmean([fl(s[q][ix[col]]) for q in range(a, b + 1) if q in s] or [float('nan')])
     fam = 0.0
@@ -71,7 +74,7 @@ def part1(d, sd, lab):
     print(f'  {lab} 種 {sd}：q0={q0}（{s[q0][ix["year"]]}・{s[q0][ix["nation"]]}）人口 q0−1 {pop(q0-1):.4g}・q0+8 {pop(q0+8):.4g}・q0+40 {pop(q0+40):.4g}（÷q0−1＝{pop(q0+40)/pop(q0-1):.3f}）'
           f'・稼ぎ 月 q0+1〜+8 の平均 {mean("earnedPerMonth", q0+1, q0+8):.4g}・充足 q0+1〜+8 {mean("foodFillShare", q0+1, q0+8):.3f}・飢えの死 q0〜+40 {fam:.4g}')
     g = rows(os.path.join(d, f'cpop_s{sd}.tsv'))
-    if g is None: print(f'  {lab} 種 {sd}：cpop が無い（農民の蓄えの道は読めない）'); return
+    if g is None: print(f'  {lab} 種 {sd}：cpop が無い（農民の蓄えの道は読めない）'); return q0
     sav = {}
     for jx, r in g:
         if r[jx['region']] == SM and r[jx['className']] == '農民':
@@ -80,6 +83,7 @@ def part1(d, sd, lab):
     path = '・'.join(f'{q}:{sav[q][1]:.4g}' for q in sorted(sav))
     keep = sav[q0 + 1][1] / sav[q0][0] if q0 in sav and q0 + 1 in sav and sav[q0][0] > 0 else float('nan')
     print(f'    農民の蓄え（四半期末）{path}・q0 の初め {sav.get(q0, (float("nan"),))[0]:.4g}→q0+1 の末＝残る割合 {keep:.3f}')
+    return q0
 
 
 def part2(d, seeds, lab):
@@ -141,10 +145,11 @@ def main():
     ap.add_argument('--arm-m', required=True); ap.add_argument('--arm-s', required=True)
     ap.add_argument('--m-seeds', default='1-10'); ap.add_argument('--s-seeds', default='11-20')
     ap.add_argument('--sm-m', type=int, default=8); ap.add_argument('--sm-s', type=int, default=18)
-    o = ap.parse_args(); ms, ss = rng(o.m_seeds), rng(o.s_seeds)
+    o = ap.parse_args(); ms, ss = rng(o.m_seeds), rng(o.s_seeds); q0m = q0s = None
     for side, dm, ds in (('基線', o.base_m, o.base_s), ('腕', o.arm_m, o.arm_s)):
         print(f'== {side}（M {dm}・S11 {ds}）')
-        print('① セントマイケルの型 A'); part1(dm, o.sm_m, 'M'); part1(ds, o.sm_s, 'S11')
+        print('① セントマイケルの型 A'); qm = part1(dm, o.sm_m, 'M', q0m); qs = part1(ds, o.sm_s, 'S11', q0s)
+        if side == '基線': q0m, q0s = qm, qs
         print('② 植民地格の農民の蓄えの 8 割減（M だけ）'); part2(dm, ms, 'M')
         print('③ 4 州×20 種の底÷ピーク'); part3(dm, ds, ms, ss, '20 種')
         print('④ 主食の 1 回目と 2 回目'); part4(dm, ds, ms, ss, '20 種')
