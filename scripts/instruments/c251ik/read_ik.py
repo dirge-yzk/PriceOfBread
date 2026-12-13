@@ -7,6 +7,7 @@
 #   gdpLast    = nation_s の最後の四半期の nominalGdpPerYear の全国の和
 #   popLastK   = nation_s の最後の四半期の totalPopulationK の全国の和
 import sys, os, re, statistics
+sys.stdout.reconfigure(newline='\n')   # LF
 
 def cols(h): return {c: i for i, c in enumerate(h.rstrip('\r\n').split('\t'))}
 

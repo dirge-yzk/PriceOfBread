@@ -1,6 +1,7 @@
 # (1845) c251ik：WriterRatchetTests の計算量の宣言の表（+2%／−10%）に、使い捨ての木の 40 四半期の実測（IkProbe の cost40_*.tsv）を当てる紙の台本。
 # 呼び方：python -I -X utf8 scripts/instruments/c251ik/ratchet_pred.py <MultiNationSim.cs> <WriterRatchetTests.cs> <cost40_*.tsv>...
 import re, sys
+sys.stdout.reconfigure(newline='\n')   # LF
 ms = open(sys.argv[1], encoding='utf-8-sig').read()
 blk = ms[ms.index('public static class CostLedger'):]
 blk = blk[:blk.index('public static readonly string[] Names')]
