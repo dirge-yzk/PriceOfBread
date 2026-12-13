@@ -1,0 +1,3 @@
+a_compat vs b_index: first_diff_day=150 market=1 pop=0 diff_days=571/720
+a_compat vs c_name: first_diff_day=120 market=1 pop=0 diff_days=601/720
+b_index vs c_name: first_diff_day=120 diff_days=601/720
