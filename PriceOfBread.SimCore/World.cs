@@ -94,13 +94,12 @@ public sealed class World
     public SocialSecurityLaw SocialSecurityLaw { get; internal set; } = SocialSecurityLaw.PoorLaw;   // 社会保障法（現在値・1934拡張E5・4段。〔履歴 World.cs#21〕
     public StateReligionLaw StateReligion { get; internal set; } = StateReligionLaw.StateChurch;     // 国教法（現在値・1934拡張E6）。寛容ほど十分の一税↓＋宗教ドラグ↓。
     public AntitrustLaw Antitrust { get; internal set; } = AntitrustLaw.None;                         // 独占禁止法（現在値・1934拡張E6）。強いほど独占レント↓。
-    public GuildLaw Guild { get; internal set; } = GuildLaw.Full;                                   // 保護＝職人の参入制限レント＋工場への移動の遅れ〔履歴 World.cs#22〕
+    // 〔履歴 World.cs#22〕（(1853) 束 β で消した）
     public MinimumWageLaw MinimumWage { get; internal set; } = MinimumWageLaw.None;                   // None＝法なし。〔履歴 World.cs#23〕
     public InheritanceLaw Inheritance { get; internal set; } = InheritanceLaw.None;                   // None＝取らない。〔履歴 World.cs#24〕
     public double LastEstateDutyPerMonth { get; internal set; }   // LastEstateDutyPerMonth〔履歴 World.cs#25〕
     public bool Mobilized { get; set; }                                                              // 総動員（#106・プレイヤーの戦時レバー・UIが直接トグル）。〔履歴 World.cs#26〕
-    public bool WartimeRationing { get; internal set; }                                              // 戦時配給法（現在値・1934拡張E6）。戦時のみ発火＝封鎖の飢餓厭戦を緩和。
-    public bool MilitaryExportBan { get; internal set; }                                             // 禁止＝緊張の高い相手へ武器を売らない（相手は法が選ぶ）〔履歴 World.cs#27〕
+    // 〔履歴 World.cs#27〕（(1853) 束 β で消した）
     // 〔履歴 World.cs#29〕阿片の保有と輸出の法 2 本は (1849) で消した（台帳 A079）。
     public bool CivilianArmsBan { get; internal set; }                                               // 禁止＝反乱勢力の武器購入が密輸（Contraband.LeakFraction(AdminFill)）に落ちる。〔履歴 World.cs#28〕
     // 国有化法（現在値・1934拡張E6・5部門＋『全て』）。該当部門の生産者利潤が国庫へ（既存stateFrac経路）。
@@ -720,13 +719,7 @@ public sealed class World
     public MoneyStock Treasury { get; private set; }
     // RecruitBudget〔履歴 World.cs#135〕
     public double RecruitBudget;
-    // ⚠既定 Free＝禁止なし＝招聘を妨げない＝現行と厳密同義。〔履歴 World.cs#136〕
-    public SpecialistExitLaw SpecialistExitLaw { get; internal set; } = SpecialistExitLaw.Free;
-    /// <summary>★段⑤：禁止の強度（0..1）。招聘の流量に (1−これ) が掛かる。</summary>
-    public double SpecialistExitBan => (int)SpecialistExitLaw / 2.0;
-    /// <summary>★段⑤：今四半期に招聘で抜かれた専門職の人数（診断＋**法の選好の入力**）。
-    /// ⚠「抜かれていない国では法が争点にならない」を成立させるのはこの実測値である（移民制限法の LastImmigration と同型）。</summary>
-    public double LastSpecialistExit { get; internal set; }
+    // 〔履歴 World.cs#136〕（(1853) 束 β で消した）
     public double[] TreasuryLedger = new double[(int)TreasuryCat.Count];   // 区分ごとの累積（符号つき＝収入が正・支出が負）
 
     /// <summary>
@@ -1112,17 +1105,7 @@ public sealed class World
         return p is null ? 1.0 : Diplomacy.TradeAccess(p);
     }
 
-    /// <summary>
-    /// 「軍需輸出 禁止」の法を敷いている国は、**緊張が閾値以上の相手の交易比重**を失う＝相手を1カ国ずつ管理せずに済む （プレイヤーの手数は法1回・効果は相手別）。〔履歴 World.cs#204〕
-    /// </summary>
-    public double MilitaryExportAccess()
-    {
-        if (!MilitaryExportBan || Diplomacy is not { } dip) return 1.0;
-        var me = SelfPower ?? dip.Player;
-        if (me is null) return 1.0;
-        return dip.MilitaryExportAccess(me, Coef);
-    }
-
+    // 〔履歴 World.cs#204〕（(1853) 束 β で消した）
     /// <summary>
     /// GDP（産出×参照価格の総和）。〔履歴 World.cs#205〕
     /// </summary>

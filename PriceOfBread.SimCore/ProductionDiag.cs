@@ -10,11 +10,11 @@ public static class ProductionDiag
 
     public readonly record struct PriceParts(
         double RefPrice, double PriceLevel, double SupplyDemand, double MarketPrice,
-        double StateMonopoly, double DistributionMargin, double MonopolyRent, double GuildRent, double Insurance, double BuyerPrice,
+        double StateMonopoly, double DistributionMargin, double MonopolyRent, double Insurance, double BuyerPrice,
         double StockRatio, double TariffWedge, double CornLawWedge)
     {
         public double RebuiltMarketPrice => RefPrice * PriceLevel * SupplyDemand;
-        public double RebuiltBuyerPrice => MarketPrice * (1 + StateMonopoly + DistributionMargin + MonopolyRent + GuildRent) * (1 - Insurance);
+        public double RebuiltBuyerPrice => MarketPrice * (1 + StateMonopoly + DistributionMargin + MonopolyRent) * (1 - Insurance);
     }
 
     public static PriceParts ExplainPrice(World w, Region region, int goodId)
@@ -30,9 +30,8 @@ public static class ProductionDiag
         else { rp = price; pl = 1.0; }
         bool service = g?.Tier == GoodTier.Service;
 
-        double[]? guildShare = EconomyStep.GuildShares(region, coef, w, out double guildDeg);
-        var (stateMonop, distM, monRent, guildRent, insure) = EconomyStep.BuyerWedge(region, coef, goodId, service, guildShare, guildDeg);
-        double buyer = price * (1 + stateMonop + distM + monRent + guildRent) * (1 - insure);
+        var (stateMonop, distM, monRent, insure) = EconomyStep.BuyerWedge(region, coef, goodId, service);
+        double buyer = price * (1 + stateMonop + distM + monRent) * (1 - insure);
 
         var m = goodId >= 0 && goodId < region.Markets.Length ? region.Markets[goodId] : null;
         double stockRatio = m is not null && m.TargetStock > Eps ? m.Stock / m.TargetStock : double.NaN;
@@ -40,7 +39,7 @@ public static class ProductionDiag
         bool grain = g is not null && (g.Tier == GoodTier.Staple || g.GrainChain);
         double cornWedge = grain ? InternationalMarket.CornFactor(w.CornLaws) * coef.CornLawImportPenalty : 0.0;
 
-        return new PriceParts(rp, pl, sd, price, stateMonop, distM, monRent, guildRent, insure, buyer,
+        return new PriceParts(rp, pl, sd, price, stateMonop, distM, monRent, insure, buyer,
                               stockRatio, tariffWedge, cornWedge);
     }
 

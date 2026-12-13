@@ -7,10 +7,9 @@ public static class Privileges
     public const int VestedOffice = 2;
     public const int Seigneurial = 3;
     public const int Monopoly = 4;
-    public const int Guild = 5;
-    public const int Count = 6;
-    public static readonly string[] Names = ["十分の一税", "身分制免税", "既得の官職", "領主権", "特許会社", "同業組合"];
-    public static readonly int[] Beneficiary = [PopClass.Clergy, PopClass.Noble, PopClass.Bureaucrat, PopClass.Noble, PopClass.Capitalist, PopClass.Artisan];
+    public const int Count = 5;
+    public static readonly string[] Names = ["十分の一税", "身分制免税", "既得の官職", "領主権", "特許会社"];
+    public static readonly int[] Beneficiary = [PopClass.Clergy, PopClass.Noble, PopClass.Bureaucrat, PopClass.Noble, PopClass.Capitalist];
 
     public static double EstateDegree(World w) => EstateDegreeFor(w.Bureaucracy);
     public static double EstateDegreeFor(BureaucracyLaw b) => b switch { BureaucracyLaw.Spoils => 1.0, BureaucracyLaw.MeritExam => 0.5, _ => 0.0 };
@@ -18,7 +17,6 @@ public static class Privileges
     public static double SeigneurialDegree(World w) => LandReformDegreeFor(w.SerfEmancipation);
     public static double IntermediaryDegree(World w) => IntermediaryDegreeFor(w.Bureaucracy, w.LandReform);
     public static double IntermediaryDegreeFor(BureaucracyLaw b, ReformLevel lr) => System.Math.Max(EstateDegreeFor(b), LandReformDegreeFor(lr));
-    public static double GuildDegree(World w) => w.Guild switch { GuildLaw.Full => 1.0, GuildLaw.Limited => 0.5, _ => 0.0 };
 
     public static double TitheDegree(World w, Coefficients c) => TitheDegreeFor(w.StateReligion, c);
     public static double TitheDegreeFor(StateReligionLaw s, Coefficients c)
@@ -49,7 +47,6 @@ public static class Privileges
         VestedOffice => EstateDegree(w),
         Seigneurial => SeigneurialDegree(w),
         Monopoly => MonopolyDegree(w, c),
-        Guild => GuildDegree(w),
         _ => 0.0,
     };
 
@@ -60,7 +57,6 @@ public static class Privileges
         VestedOffice => true,
         Seigneurial => true,
         Monopoly => c.MonopolyRentPremium > 0,
-        Guild => c.GuildLawGate > 0 && c.GuildRentPremium > 0,
         _ => false,
     };
 

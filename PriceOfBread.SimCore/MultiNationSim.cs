@@ -1352,7 +1352,7 @@ public sealed class MultiNationSim
     // 「アメリカに流すのではなく、アメリカが豊かだから流入する」。〔履歴 MultiNationSim.cs#151〕
     internal void MigrateBetweenNations()   // internal＝番人テストが段を単離して1回だけ呼ぶため（StepAssimilation・MoveMigrants と同じ扱い）
     {
-        foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; w0.LastSpecialistExit = 0; }   // 診断（UI）：四半期の移民収支カウンタ（専門職の流出カウンタも同じ場所で0に＝無条件＝滞留しない）
+        foreach (var sim0 in Nations) { var w0 = sim0.World; w0.LastImmigration = 0; w0.LastEmigration = 0; }   // 診断（UI）：四半期の移民収支カウンタ（専門職の流出カウンタも同じ場所で0に＝無条件＝滞留しない）
         int n = Nations.Count;
         // 1. 行き先の州・機会・座標・受入国の重み・州の受入の上限・居る階級
         var dstA = new double[n];
@@ -1522,8 +1522,6 @@ public sealed class MultiNationSim
             {
                 if (sIdx == d) continue;
                 var src = Nations[sIdx].World;
-                double ban = PoliticalQuantities.Clamp01(src.SpecialistExitBan);
-                if (ban >= 1.0) continue;   // 完全な流出禁止法＝呼べない（自力で育てるしかない＝近代化の壁）
                 // 送出州＝専門職が最も多く居る州（★呼ぶ側は「居る所」から呼ぶ）
                 if (!srcKnown[sIdx])
                 {
@@ -1547,7 +1545,7 @@ public sealed class MultiNationSim
                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
                 double perHead = _coef.RecruitCostPerHead * premium;
                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
-                double heads = System.Math.Min(dst.RecruitBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value) * (1.0 - ban);
+                double heads = System.Math.Min(dst.RecruitBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
                 if (!(heads > 1e-9)) continue;
                 if (heads > bestHeads) { bestHeads = heads; bestS = sIdx; bestSrcR = srcR; bestCost = perHead; }
             }
@@ -1592,7 +1590,6 @@ public sealed class MultiNationSim
         double cost = System.Math.Min(perHead * moved, dst.RecruitBudget) * dst.FiscalFundingRatio.Value;   // cost〔履歴 MultiNationSim.cs#162〕
         dst.RecruitBudget -= World.Transfer((dst, null), (dst, arrived, arrivedFlow), cost, TreasuryCat.Modernization);
         src.LastEmigration += moved; dst.LastImmigration += moved;           // 診断（UI）
-        src.LastSpecialistExit += moved;                                     // 抜かれた側の実測＝流出禁止法の選好の入力（抜かれていない国では法が争点にならない）
         (_recruitLog ??= new()).Add((src, dst, moved));                      // ★段2A：発見の伝わりの技師の移動（同じ四半期末の発見の段が読んで空にする）
     }
 

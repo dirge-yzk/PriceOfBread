@@ -45,7 +45,7 @@ public class TradeSkipC4Tests
         try
         {
             var t = Read(dir, "tradeskip"); int w = t.H.Length;
-            string[] og = ["sogStockLeTarget", "sogSellAcc0", "sogMilitary", "sogOther"];
+            string[] og = ["sogStockLeTarget", "sogSellAcc0", "sogOther"];
             string[] xe = ["xpEndPriceHigh", "xpEndXPriceSmall", "xpEndXNeedSmall", "xpEndYZero", "xpEndBudget", "xpEndCapMid", "xpEndDealt", "xpEndGuard"];
             var ogTot = new double[og.Length]; var xeTot = new double[xe.Length]; int rows = 0;
             foreach (var r in t.R)
@@ -77,16 +77,16 @@ public class TradeSkipC4Tests
         var mk = new Market[6]; var lp = new double[6];
         for (int i = 0; i < 6; i++) { mk[i] = new Market { Stock = 10, TargetStock = i == 1 ? 10 : 2 }; lp[i] = 1.0; }
         a.GoodBegin(1); a.AddSeller(0, 1.0);
-        a.SellerSide(tr, 6, lp, mk, 0, true, [1.0, 0.0]);   // 軍需の財・国 1 の軍需の出し手係数は 0
+        a.SellerSide(tr, 6, lp, mk, 0);   // (1853) 軍需の門を消した＝州 3（国 1・在庫−目標 8）は〈その他〉へ   // 軍需の財・国 1 の軍需の出し手係数は 0
         int T(Instruments.TsCol c, int nat) => a.At(nat, 0, c);
         Assert.Equal(1, T(Instruments.TsCol.OgStock, 0));
         Assert.Equal(1, T(Instruments.TsCol.OgAcc0, 0));
-        Assert.Equal(1, T(Instruments.TsCol.OgMil, 1));
+        Assert.Equal(1, T(Instruments.TsCol.OgOther, 1));
         Assert.Equal(1, T(Instruments.TsCol.OgOther, 0));
         Assert.Equal(1, T(Instruments.TsCol.SUnlinked, 0));
         // 和＝生きた州（連結あり・値段と在庫あり）−載る州
         int live = T(Instruments.TsCol.SLive, 0) + T(Instruments.TsCol.SLive, 1), listed = T(Instruments.TsCol.SListed, 0);
-        int og = 0; foreach (int n in new[] { 0, 1 }) og += T(Instruments.TsCol.OgStock, n) + T(Instruments.TsCol.OgAcc0, n) + T(Instruments.TsCol.OgMil, n) + T(Instruments.TsCol.OgOther, n);
+        int og = 0; foreach (int n in new[] { 0, 1 }) og += T(Instruments.TsCol.OgStock, n) + T(Instruments.TsCol.OgAcc0, n) + T(Instruments.TsCol.OgOther, n);
         Assert.Equal(live - listed, og);
     }
 

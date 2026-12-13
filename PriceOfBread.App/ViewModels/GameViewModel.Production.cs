@@ -922,8 +922,8 @@ public partial class GameViewModel
     //   番人テスト（ProductionDiagTests）が「積み上げ＝実際の価格」を恒等式として固定している。
     //
     //   段1（市場価格＝首都価格）  基本価格 × 物価水準 × 需要と供給 ＝ 市場価格
-    //   段2（買い手価格）          市場価格 × (1＋専売＋流通コスト＋独占の影響＋同業組合) × (1−社会保障) ＝ 価格
-    //   ＝エンジンの語彙（DistributionMargin／MonopolyRent／GuildRent／Insurance）に対する画面の呼び名（作者指定2026-08-10）。
+    //   段2（買い手価格）          市場価格 × (1＋専売＋流通コスト＋独占の影響) × (1−社会保障) ＝ 価格
+    //   ＝エンジンの語彙（DistributionMargin／MonopolyRent／Insurance）に対する画面の呼び名（作者指定2026-08-10）。
     //
     // ⚠関税・穀物法・寡占・在庫は**行にしない**＝局所価格に乗る項ではなく「需要と供給」を動かす駆動値
     //   （関税は輸入の敷居＝InternationalMarket、寡占とSoftBandは価格という状態変数に積分済み）。
@@ -958,7 +958,6 @@ public partial class GameViewModel
         AddIfAny("専売", p.StateMonopoly);
         AddIfAny("流通コスト", p.DistributionMargin);
         AddIfAny("独占の影響", p.MonopolyRent);
-        AddIfAny("同業組合", p.GuildRent);   // 同業組合のレント（GuildRentPremium・EconomyStep.BuyerWedge の項＝無いと積み上げが買値と合わない・2026-09-11 M5）
         AddIfAny("社会保障", p.Insurance > 0 ? -p.Insurance : 0.0);   // 負のゼロ（-0.0）は「−0%」と出るので正のゼロへ寄せる
     }
 

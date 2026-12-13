@@ -34,8 +34,6 @@ public enum StateReligionLaw { StateChurch, InnerFreedom, ReligiousFreedom, Stat
 
 public enum AntitrustLaw { None, CartelBan, Trustbust }
 
-public enum GuildLaw { Full, Limited, None }
-
 public enum MinimumWageLaw { None, Subsistence, Living, Sufficiency }
 
 public enum InheritanceLaw { None, Low, Mid, High, All }
@@ -89,17 +87,13 @@ public sealed class NationPolicy
     public SecretBallotLaw SecretBallot = SecretBallotLaw.Open;
     public BureaucracyLaw Bureaucracy = BureaucracyLaw.MeritExam;
     public ImmigrationLaw ImmigrationRestriction = ImmigrationLaw.Open;
-    public SpecialistExitLaw SpecialistExitLaw = SpecialistExitLaw.Free;
     public ColonialSuffrageLaw ColonialSuffrage = ColonialSuffrageLaw.None;
     public MigrantNativeSuffrageLaw MigrantNativeSuffrage = MigrantNativeSuffrageLaw.None;
     public SocialSecurityLaw SocialSecurityLaw = SocialSecurityLaw.PoorLaw;
     public StateReligionLaw StateReligion = StateReligionLaw.StateChurch;
     public AntitrustLaw Antitrust = AntitrustLaw.None;
-    public GuildLaw Guild = GuildLaw.Full;
     public MinimumWageLaw MinimumWage = MinimumWageLaw.None;
     public InheritanceLaw Inheritance = InheritanceLaw.None;
-    public bool WartimeRationing = false;
-    public bool MilitaryExportBan = false;
     public bool CivilianArmsBan = false;
     public bool NationalizeRailways = false;
     public bool NationalizeMines = false;
@@ -141,13 +135,13 @@ public sealed class NationPolicy
         ChildLaborAllowed = o.ChildLaborAllowed; WorkHours = o.WorkHours; WomenRights = o.WomenRights;
         IncomeTaxTarget = o.IncomeTaxTarget; PollTaxTarget = o.PollTaxTarget; LandTaxTarget = o.LandTaxTarget; ProgressiveTaxTarget = o.ProgressiveTaxTarget;
         SocialSecurityTarget = o.SocialSecurityTarget; EducationSpendingTarget = o.EducationSpendingTarget;
-        AdminSpendingTarget = o.AdminSpendingTarget; ImmigrationRestriction = o.ImmigrationRestriction; SpecialistExitLaw = o.SpecialistExitLaw; CoercionTarget = o.CoercionTarget; ArmyUpkeepTarget = o.ArmyUpkeepTarget; NavyUpkeepTarget = o.NavyUpkeepTarget;
+        AdminSpendingTarget = o.AdminSpendingTarget; ImmigrationRestriction = o.ImmigrationRestriction; CoercionTarget = o.CoercionTarget; ArmyUpkeepTarget = o.ArmyUpkeepTarget; NavyUpkeepTarget = o.NavyUpkeepTarget;
         ColonialSuffrage = o.ColonialSuffrage; MigrantNativeSuffrage = o.MigrantNativeSuffrage;
 
         TariffTarget = o.TariffTarget; InterestRateTarget = o.InterestRateTarget;
         MonetaryTarget = o.MonetaryTarget; CapitalControlTarget = o.CapitalControlTarget;
         CornLaws = o.CornLaws; LandReform = o.LandReform; SerfEmancipation = o.SerfEmancipation;
-        ConscriptionLaw = o.ConscriptionLaw; SecretBallot = o.SecretBallot; Bureaucracy = o.Bureaucracy; SocialSecurityLaw = o.SocialSecurityLaw; StateReligion = o.StateReligion; Antitrust = o.Antitrust; Guild = o.Guild; MinimumWage = o.MinimumWage; Inheritance = o.Inheritance; WartimeRationing = o.WartimeRationing; MilitaryExportBan = o.MilitaryExportBan;
+        ConscriptionLaw = o.ConscriptionLaw; SecretBallot = o.SecretBallot; Bureaucracy = o.Bureaucracy; SocialSecurityLaw = o.SocialSecurityLaw; StateReligion = o.StateReligion; Antitrust = o.Antitrust; MinimumWage = o.MinimumWage; Inheritance = o.Inheritance;
         CivilianArmsBan = o.CivilianArmsBan;
         NationalizeRailways = o.NationalizeRailways; NationalizeMines = o.NationalizeMines; NationalizeMilitary = o.NationalizeMilitary;
         NationalizeOil = o.NationalizeOil; NationalizeElectricity = o.NationalizeElectricity; NationalizeAll = o.NationalizeAll;

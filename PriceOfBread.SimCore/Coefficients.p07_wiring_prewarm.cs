@@ -62,10 +62,6 @@ public sealed partial class Coefficients
     public double[] MilitaryQualityRates = [0.5, 0.1];       // 各上位軍需の消費比率（基本より少量＝高価な少数精鋭）
     public double MilitaryQualityBonus = 0.6;                // 上位軍需を満たした時の Power.Military 乗数の最大上乗せ（+60%）
     // --- 軍需輸出の法（禁制品doc C5・2026-07-30）：「許可／禁止」の1本の法＋緊張の閾値で、売らない相手を**法が選ぶ**（50カ国の手動管理を作らない）---
-    public int[] MilitaryExportGoods = [Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId];      // 輸出禁止の客体＝小銃・弾薬・火砲・軍艦
-    public double MilitaryExportTensionThreshold = 60.0;      // この緊張以上の相手へは軍需財を輸出しない（尺度0..200・ライバル40とポップアップ100の間）
-    public double MilitaryExportPrefScale = 10.0;             // 軍需財の生産額シェア→資本（近代エリート）の反対強度（シェア0.1で−1.0＝他軸と同水準）
-    public double MilitaryExportAccessFloor = 0.1;            // 禁止しても残る輸出口（Diplomacy.TradeAccess と同じ床＝全遮断はしない＝密輸・第三国再輸出の抽象）
     // --- 密輸の一般機構（禁制品doc C2・2026-07-30）：障壁（禁令）× 取り締まる力（行政充足率）。価格差は呼び出し側の式に既にある（Contraband.cs 参照）---
     public Share SmugglingMax = new(0.5);                         // 行政が完全に無力(AdminFill=0)なとき禁令をすり抜ける割合
     // --- プランテーション（プランテーションdoc D6・2026-07-30）：地代取り分を州別・財別へ ---

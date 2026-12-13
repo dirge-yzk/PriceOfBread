@@ -162,13 +162,13 @@ public class InstrumentColumnTests
         }
     }
     [Fact]
-    public void SellerReach_届きは三つの因子の積()   // (1849) 阿片の禁輸の漏れの因子を消した（台帳 A079）
+    public void SellerReach_届きは二つの因子の積()   // (1849) 阿片の禁輸の漏れの因子・(1853) 軍需輸出の禁止の因子を消した（台帳 A079）
     {
         var c = new Coefficients();
         Assert.True(c.IsolationExportWeight > 0, "前提：孤立の輸出の因子が有効");
-        double acc = 0.8, mil = 0.5, tar = 0.4;
+        double acc = 0.8, tar = 0.4;
         double iso = Math.Max(0, 1.0 - c.IsolationExportWeight * tar * tar);
-        Assert.Equal(acc * mil * iso, InternationalMarket.SellerReach(acc, mil, tar, c), 12);
+        Assert.Equal(acc * iso, InternationalMarket.SellerReach(acc, tar, c), 12);
         Assert.True(iso < 1.0, "前提：因子が 1 未満でないと外した変異を拾えない");
     }
 }

@@ -117,7 +117,7 @@ public class TransitTests
         foreach (var rgT in swiss.Regions) rgT.RailTrack = 1e6; swiss.ShipCapacity = 1e6;   // 内陸州は鉄道0だと世界市場に非接続＝テストでは容量を与える   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
         var goods = swiss.Region.Goods;
         var gd = goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
-                                  && Array.IndexOf(sim.Coef.MilitaryExportGoods, g.Id) < 0);
+                                  && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
         double wp = sim.Market.Price[gd.Id];
         var bm = bern.Markets[gd.Id]; bm.Price = 0.001 * wp; bm.Stock = 20000; bm.TargetStock = 10000;      // ベルン＝激安在庫＝輸出側
         var gm = genoaPort.Markets[gd.Id]; gm.Price = 10.0 * wp; gm.TargetStock = 10000;                     // ジェノヴァ＝高値＝輸入側（取引の相手）
@@ -162,7 +162,7 @@ public class TransitTests
         swiss.Tariff = 0; genoa.Tariff = 0; tuscany.Tariff = 0;   // 国庫の動き＝通行料だけにして「不発」を金でも確認
         // ★2026-09-26（棚卸し econ-15＝旧経路の削除）：S4 の水準式で交易を1本立てる（ベルン＝産出のある激安の売り手・ジェノヴァ＝需要のある高値の買い手）
         var gd = swiss.Region.Goods.First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
-                                               && Array.IndexOf(sim.Coef.MilitaryExportGoods, g.Id) < 0);
+                                               && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
         double wp = sim.Market.Price[gd.Id];
         var bm = bern.Markets[gd.Id]; bm.Price = 0.001 * wp; bm.Stock = 20000; bm.TargetStock = 10000; bm.LastProduced = 20000; bm.LastDemand = 0; bm.LastExport = 0;
         var gm = genoa.Regions[0].Markets[gd.Id]; gm.Price = 10.0 * wp; gm.TargetStock = 10000; gm.LastDemand = 20000; gm.LastProduced = 0; gm.LastImport = 0; gm.Stock = 0;

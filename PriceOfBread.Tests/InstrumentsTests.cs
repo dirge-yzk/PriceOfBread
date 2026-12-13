@@ -1357,7 +1357,7 @@ public class InstrumentsTests
             w.Coef.PoliticalBudgetGate = 0.5;
             w.Suffrage = Suffrage.AdultMale; w.WomenRights = WomenRightsLaw.None; w.Policy.Suffrage = Suffrage.Universal;
             w.SerfEmancipation = ReformLevel.Full; w.Policy.SerfEmancipation = ReformLevel.None;
-            w.MilitaryExportBan = false; w.Policy.MilitaryExportBan = true;   // (1849) 阿片の輸出の法を消した＝同じ真偽の軸（軍需輸出）へ。軍需輸出の法も台帳 A079〈誰も動かさない法〉で確かめる側＝消す線はこの軸を替える
+            w.CapitalControlLaw = false; w.Policy.CapitalControlTarget = true;   // (1853) 軍需輸出の法を消した＝同じ真偽・段なし・門なしの軸（資本移動）へ
             w.CornLaws = ReformLevel.None; w.Policy.CornLaws = ReformLevel.Full;
             w.TaxRate = new Share(0); w.Policy.IncomeTaxTarget = 1.0;
             w.ProgressiveTax = Government.Q4(PolicyAxis.ProgressiveTax, 1.0) - 0.0261; w.Policy.ProgressiveTaxTarget = 1.0;   // 目標との差が戦線の閾値 0.026 の直上＝開いていて、一歩で閾値の内へ入る（届く）
@@ -1368,7 +1368,7 @@ public class InstrumentsTests
             int CodeOf(char kind, PolicyAxis a) { var f = fronts.Where(x => x.Kind == kind && x.Axis == a).ToList(); Assert.True(f.Count == 1, $"{kind}.{a} が開いた戦線に {f.Count} 本"); return f[0].Code; }
             Assert.Equal(6, CodeOf('L', PolicyAxis.Suffrage));
             Assert.Equal(5, CodeOf('L', PolicyAxis.SerfEmancipation));
-            Assert.Equal(7, CodeOf('L', PolicyAxis.MilitaryExport));
+            Assert.Equal(7, CodeOf('L', PolicyAxis.CapitalMobility));
             Assert.Equal(3, CodeOf('L', PolicyAxis.CornLaws));
             Assert.Equal(3, CodeOf('R', PolicyAxis.IncomeTax));
             Assert.Equal(7, CodeOf('R', PolicyAxis.ProgressiveTax));

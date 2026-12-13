@@ -43,7 +43,7 @@ public class StapleTwoTierTests
         try
         {
             var w = new Simulation((nation ?? NationConfig.Britain()).ToScenario(41), agent ?? new NullAgent()).World;
-            w.Coef.StapleTwoTier = flag; w.Coef.MerchantMargin = 0; w.Coef.GuildRentPremium = 0;
+            w.Coef.StapleTwoTier = flag; w.Coef.MerchantMargin = 0;
             coef?.Invoke(w.Coef);
             var r = w.Region;
             r.ArableLand = 1e9; r.HarvestFactor = 1.0; r.WeatherBandFactor = 1.0; r.StateMonopolyMargins = null;

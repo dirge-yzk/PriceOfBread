@@ -21,7 +21,7 @@ public class PoliticsTablesTests
     public void 法の表の行は法の目録から並び_群は法の群と国有化だけ_鍵は重ならない()
     {
         var (sim, w) = Board();
-        w.Coef.GuildLawGate = 1;   // 休眠中の法（出す条件が偽）は行ごと出ない＝門を開けて「その他」の群を確かめる
+        w.Coef.RebelArmsMarketEnabled = 1;   // 休眠中の法（出す条件が偽）は行ごと出ない＝門を開けて「その他」の群を確かめる（(1853) 同業組合の法を消した＝民間の武器購入の法で開ける）
         var t = PoliticsTables.Laws.Read(sim, w);
         var visible = LawCatalog.In(LawSlot.Law).Where(d => d.IsVisible(w)).Concat(LawCatalog.In(LawSlot.Nationalization).Where(d => d.IsVisible(w))).Select(d => d.Key).ToArray();
         Assert.Equal(visible, t.Rows.Select(r => r.Key).ToArray());   // 目録の並びのまま

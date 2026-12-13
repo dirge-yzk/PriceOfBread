@@ -10,14 +10,14 @@ public static partial class Instruments
         + "ratioBin0\tratioBin1\tratioBin2\tratioBin3\tratioBin4\tratioBin5\tratioBin6\tratioBin7\tratioBin8\tratioBin9\t"
         + "sellerUnlinked\tsellerNoStock\tsellerOtherGate\tsellerListed\tgoodNoSellers\trowsLedger\t"
         + "dutyMean\tdutyTariffMean\tdutyCornMean\txWedgeAT\txWedgeAC\txWedgeAB\t" + TsGateHeader + "ratioNaN\ttarEff\ttariffNow\ttariffTarget\ttreatyScale\texRate"
-        + "\tsogStockLeTarget\tsogSellAcc0\tsogMilitary\tsogOther\txpEndPriceHigh\txpEndXPriceSmall\txpEndXNeedSmall\txpEndYZero\txpEndBudget\txpEndCapMid\txpEndDealt\txpEndGuard"
+        + "\tsogStockLeTarget\tsogSellAcc0\tsogOther\txpEndPriceHigh\txpEndXPriceSmall\txpEndXNeedSmall\txpEndYZero\txpEndBudget\txpEndCapMid\txpEndDealt\txpEndGuard"
         + "\tubRows\tubInf\trpIter\trpDiff\trpCtrl\trpCtrlDiff\tgdRows\tgdIterX\tgdIterY\tgdIterLeft\tgdIterBudget\tgdIterCap\tgdIterRemove\tubD\trpSumXOld\trpSumXBb";   // tgdIterBudget〔履歴 InstrumentsTradeskip.cs#2〕
     static string TsGateHeader => string.Concat(new[] { "xSoldBin", "xCapBin", "xWedgeBin", "xPassBin" }.Select(g => string.Concat(Enumerable.Range(0, 10).Select(k => g + k + "\t"))));
-    internal const int TsNewCols = 3 + 3 + 40 + 1 + 5 + 12 + 13 + 3;
+    internal const int TsNewCols = 3 + 3 + 40 + 1 + 5 + 11 + 13 + 3;   // (1853) 売り手の区分 4→3（軍需の区分を消した）
     const int DStride = TsAcc.DStride;   // DStride〔履歴 InstrumentsTradeskip.cs#3〕
 
     internal enum TsCol { Rows, Idle, NoNeed, Budget0, Scan, DealtCross, DealtDom, NoDeal, XPairs, XSold, XCap, XWedge, WA, WB, WC, WD, XPass, DomPairs,
-        Bin0, Bin1, Bin2, Bin3, Bin4, Bin5, Bin6, Bin7, Bin8, Bin9, SUnlinked, SNoStock, SLive, SListed, WAT, WAC, WAB, RNaN, GBin0, OgStock = GBin0 + 40, OgAcc0, OgMil, OgOther, XeHigh, XeXPrice, XeXNeed, XeY, XeBudget, XeCap, XeDeal, XeGuard,
+        Bin0, Bin1, Bin2, Bin3, Bin4, Bin5, Bin6, Bin7, Bin8, Bin9, SUnlinked, SNoStock, SLive, SListed, WAT, WAC, WAB, RNaN, GBin0, OgStock = GBin0 + 40, OgAcc0, OgOther, XeHigh, XeXPrice, XeXNeed, XeY, XeBudget, XeCap, XeDeal, XeGuard,
         UbRows, UbInf, RpIter, RpDiff, RpCtrl, RpCtrlDiff, GdRows, GdX, GdY, GdLeft, GdBudget, GdCap, GdRemove, Count }   // RpCtrlDiff〔履歴 InstrumentsTradeskip.cs#4〕
     internal enum RgCol { Rows, Idle, NoNeed, Budget0, XSold, XCapSeller, XCapBuyer, XWedge, XPass, ExHigh, ExXPrice, ExXNeed, ExY, ExBudget, ExCapMid, ExDealt, ExGuard, Count }
     internal enum TsExit { None = 0, PriceHigh, XPriceSmall, XNeedSmall, YZero, Budget, CapMid, Dealt, Guard }
@@ -72,7 +72,7 @@ public static partial class Instruments
         internal void NoSellers(int g) { CloseRow(); NoSell[g]++; }
 
         /// <summary>売り手側（その財に 1 回）：全ての州を連結の有無・在庫で数える（売り手の表は AddSeller で渡した物）。</summary>
-        internal void SellerSide(TrEntry[] tr, int tc, double[] lpOf, Market[] mktOf, int g, bool milGood, double[] milExportAcc)
+        internal void SellerSide(TrEntry[] tr, int tc, double[] lpOf, Market[] mktOf, int g)
         {
             if (listedMark.Length < tc) listedMark = new bool[Math.Max(64, tc * 2)]; else Array.Clear(listedMark, 0, tc);
             for (int i = 0; i < sN; i++) listedMark[sNode[i]] = true;
@@ -87,7 +87,6 @@ public static partial class Instruments
                     if (listedMark[s]) continue;
                     // 計器は鎖国とアヘンの係数を再導出しない（エンジンの関数を呼ばない）＝その 2 つで落ちた州は、在庫−目標≦1e-12 でもあれば OgStock、無ければ OgOther に数える（宣言した限界）。〔履歴 InstrumentsTradeskip.cs#9〕
                     if (tr[s].access <= 1e-12) Add(sn, g, TsCol.OgAcc0);
-                    else if (milGood && tr[s].access * milExportAcc[sn] <= 1e-12) Add(sn, g, TsCol.OgMil);
                     else if (!(mktOf[s].Stock - mktOf[s].TargetStock > 1e-12)) Add(sn, g, TsCol.OgStock);
                     else Add(sn, g, TsCol.OgOther);
                 }

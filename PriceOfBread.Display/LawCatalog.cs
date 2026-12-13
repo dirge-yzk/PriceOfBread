@@ -78,10 +78,6 @@ public static class LawCatalog
         // --- 国家と軍 ---
         Ladder(nameof(NationPolicy.ConscriptionLaw), "徴兵法", "国家と軍", PolicyAxis.ConscriptionLaw, ["志願兵", "選抜徴兵", "国民皆兵"],
             w => (int)w.ConscriptionLaw, w => (int)w.Policy.ConscriptionLaw, (p, v) => p.ConscriptionLaw = (ConscriptionLaw)v),
-        Ladder(nameof(NationPolicy.WartimeRationing), "戦時配給", "国家と軍", PolicyAxis.WartimeRationing, OnOff,
-            w => B(w.WartimeRationing), w => B(w.Policy.WartimeRationing), (p, v) => p.WartimeRationing = v == 1),
-        Ladder(nameof(NationPolicy.MilitaryExportBan), "軍需輸出", "国家と軍", PolicyAxis.MilitaryExport, ["許可", "禁止"],
-            w => B(w.MilitaryExportBan), w => B(w.Policy.MilitaryExportBan), (p, v) => p.MilitaryExportBan = v == 1),   // 禁止＝緊張の高い相手へは売らない（相手は法が選ぶ）
         // --- 統治機構 ---
         Ladder(nameof(NationPolicy.Bureaucracy), "官僚制度", "統治機構", PolicyAxis.Bureaucracy, ["猟官制", "資格任用", "専門官僚"],
             w => (int)w.Bureaucracy, w => (int)w.Policy.Bureaucracy, (p, v) => p.Bureaucracy = (BureaucracyLaw)v),
@@ -91,14 +87,10 @@ public static class LawCatalog
         Ladder(nameof(NationPolicy.ImmigrationRestriction), "移民制限", "国境管理", PolicyAxis.ImmigrationRestriction, ["開放", "選別", "閉鎖"],
             w => (int)w.ImmigrationRestriction, w => (int)w.Policy.ImmigrationRestriction, (p, v) => p.ImmigrationRestriction = (ImmigrationLaw)v),
         // --- 群に載らない法 ---
-        Ladder(nameof(NationPolicy.Guild), "同業組合", "", PolicyAxis.Guild, ["保護", "制限", "廃止"],
-            w => (int)w.Guild, w => (int)w.Policy.Guild, (p, v) => p.Guild = (GuildLaw)v, w => w.Coef.GuildLawGate > 0),
         Ladder(nameof(NationPolicy.Inheritance), "相続税", "", PolicyAxis.Inheritance, ["なし", "低率", "中率", "高率", "全額"],
             w => (int)w.Inheritance, w => (int)w.Policy.Inheritance, (p, v) => p.Inheritance = (InheritanceLaw)v, slot: LawSlot.Estate),   // 収支の収入の表に置く（作者指示 2026-11-23「相続→相続税・収入へ」）
         Ladder(nameof(NationPolicy.CivilianArmsBan), "民間の武器購入", "", PolicyAxis.CivilianArms, ["許可", "禁止"],
             w => B(w.CivilianArmsBan), w => B(w.Policy.CivilianArmsBan), (p, v) => p.CivilianArmsBan = v == 1, w => w.Coef.RebelArmsMarketEnabled > 0),   // 禁止しても漏れる＝反乱勢力の武器購入が有効な時だけ出す
-        Ladder(nameof(NationPolicy.SpecialistExitLaw), "技術者流出禁止", "", PolicyAxis.SpecialistExitBan, ["自由", "制限", "禁止"],
-            w => (int)w.SpecialistExitLaw, w => (int)w.Policy.SpecialistExitLaw, (p, v) => p.SpecialistExitLaw = (SpecialistExitLaw)v, slot: LawSlot.NoRow),   // 画面の行は無い（議会と AI だけが動かす）
         // --- 財政と貨幣の画面に置く法 ---
         Ladder(nameof(NationPolicy.MonetaryTarget), "通貨制度", "", PolicyAxis.MonetaryStandard, ["不換紙幣", "銀本位", "金本位"],
             w => (int)w.MonetaryLaw, w => Math.Clamp(w.Policy.MonetaryTarget, 0, 2), (p, v) => p.MonetaryTarget = v, slot: LawSlot.Econ),

@@ -12,19 +12,15 @@ public enum PolicyAxis
     Bureaucracy,
     StateReligion,
     Antitrust,
-    WartimeRationing,
     Nationalization,
     NavyUpkeep,
     ChildLabor,
-    MilitaryExport,
     ImmigrationRestriction,
     MonetaryStandard,
     CapitalMobility,
     NationalizationAll,
     ColonialSuffrage,
     MigrantNativeSuffrage,
-    SpecialistExitBan,
-    Guild,
     CivilianArms,
     MinimumWage,
     Inheritance,
@@ -270,38 +266,17 @@ public static class PolicyPreferences
                 return 1.0;
             case PolicyAxis.Antitrust:
                 return mass ? 1.0 : -1.0;
-            case PolicyAxis.Guild:
-                return w.Coef.GuildLawGate > 0 ? (trad ? 0.0 : 1.0) : 0.0;
             case PolicyAxis.CivilianArms:
                 return w.Coef.RebelArmsMarketEnabled > 0 ? (trad ? 1.0 : -1.0) : 0.0;
             case PolicyAxis.MinimumWage:
                 return mass ? 1.0 : modern ? -1.0 : -0.5;
             case PolicyAxis.Inheritance:
                 return (mass ? 1.0 : 0.0) - BurdenScale * InheritanceStepSize(w, back) * e.Wealth[b];
-            case PolicyAxis.WartimeRationing:
-                return trad ? 0.5 : modern ? -0.5 : 0;
-            case PolicyAxis.MilitaryExport:
-                return modern ? -w.Coef.MilitaryExportPrefScale * MilitaryOutputShare(w, e.NominalGdp) : 0;
             case PolicyAxis.ImmigrationRestriction:
                 if (w.TotalPopulation <= 1e-9) return 0;
                 double inflowRate = Math.Max(0, w.LastImmigration) / w.TotalPopulation;
                 double pressure = w.Coef.ImmigrationRestrictionPrefScale * inflowRate;
                 return mass ? pressure * (1.0 + AvgUnemployment(w)) : modern ? -pressure : 0;
-            case PolicyAxis.SpecialistExitBan:
-                if (w.TotalPopulation <= 1e-9 || !modern) return 0;
-                double exitRate = Math.Max(0, w.LastSpecialistExit) / w.TotalPopulation;
-                double banPressure = w.Coef.SpecialistExitBanPrefScale * exitRate;
-                if (!(banPressure > 0)) return 0;
-                double capW = 0, proW = 0;
-                foreach (var rr in w.Regions)
-                    foreach (var q in rr.Pops)
-                    {
-                        double wealth = Math.Max(0, q.Savings.Value);
-                        if (q.ClassId == PopClass.Capitalist) capW += wealth;
-                        else if (q.ClassId == PopClass.Engineer || q.ClassId == PopClass.Researcher) proW += wealth;
-                    }
-                double bloc = capW + proW;
-                return bloc > 1e-9 ? banPressure * (capW - proW) / bloc : 0;
             case PolicyAxis.MonetaryStandard:
                 var monLaw = back && w.MonetaryLaw > MonetaryStandardLaw.Fiat ? w.MonetaryLaw - 1 : w.MonetaryLaw;   // (1323)
                 double silverDrop = 0;
@@ -368,18 +343,6 @@ public static class PolicyPreferences
         double armyPr = ArmyStake(a) * sign;
         if (armyPr < 0) sum += ArmyPower(w) * -armyPr;
         return sum;
-    }
-
-    private static double MilitaryOutputShare(World w, double gdp)
-    {
-        if (gdp <= 1e-9) return 0;
-        double v = 0;
-        foreach (var r in w.Regions)
-        {
-            foreach (int g in w.Coef.MilitaryExportGoods)
-                if (g >= 0 && g < r.Markets.Length) v += r.Markets[g].LastProduced * Catalog.RefPrices[g];
-        }
-        return PoliticalQuantities.Clamp01(v / gdp);
     }
 
     internal static double ArmyStake(PolicyAxis a)

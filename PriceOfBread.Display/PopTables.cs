@@ -61,7 +61,6 @@ public static class PopTables
             Privileges.VestedOffice => "官僚制度",
             Privileges.Seigneurial => "農奴解放",
             Privileges.Monopoly => "独占禁止",
-            Privileges.Guild => "同業組合",
             _ => null,
         };
         if (title is null) return null;
@@ -82,7 +81,7 @@ public static class PopTables
         return s;
     }
 
-    /// <summary>その階級が持ちうる特権（保有の語の並びと、全ての特権の吹き出しの文）。機構が休眠の特権（同業組合＝GuildLawGate=0）は並べない。</summary>
+    /// <summary>その階級が持ちうる特権（保有の語の並びと、全ての特権の吹き出しの文）。機構が休眠の特権は並べない。</summary>
     private static (string Held, string? Tip) PrivilegeCells(World w, int classId)
     {
         var held = new List<string>(); var tips = new List<string>();

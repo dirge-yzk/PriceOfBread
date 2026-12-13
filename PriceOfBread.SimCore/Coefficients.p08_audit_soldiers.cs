@@ -69,7 +69,6 @@ public sealed partial class Coefficients
     public double UniversalConscriptionFactor = 2.5;   // (1676) SimCore の読み手 0（App の GameViewModel の旧の式の写しだけが読む）・App の 5-9 で消す。旧：国民皆兵の徴兵の倍率
     public double MonetaryPrefScale = 20.0;
     public double ImmigrationRestrictionPrefScale = 40.0;
-    public double SpecialistExitBanPrefScale = 0.0;   // 技術者流出禁止法の選好の物差し
     public Share ImmigrationSelectiveFrac = new(0.5);   // 選別：受入上限を半分に
     public Share ImmigrationClosedFrac = new(0.2);      // 閉鎖：受入上限を2割に（完全ゼロにしない＝密航・家族呼び寄せ・特例は史実にも残った）
     public double TradeWeightBase = 0.15;   // 外1：動的TradeWeightのベース（現行式の切片に対応。#17較正）

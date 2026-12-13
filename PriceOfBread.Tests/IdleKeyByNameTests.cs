@@ -56,7 +56,7 @@ public class IdleKeyByNameTests
     private static readonly MethodInfo Clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.NonPublic | BindingFlags.Instance)!;
 
     private static bool SameKind(Good x, Coefficients c) => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain
-        && Array.IndexOf(c.MilitaryExportGoods, x.Id) < 0;   // Board が選ぶ財と同じ条件
+        && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, x.Id) < 0;   // Board が選ぶ財と同じ条件
 
     /// <summary>盤面を作り、四半期 q の最初の清算を 1 回回して、名 X の財を成約した買い手の添字を返す。
     /// moved＝false：財 g（名 X）を売り買いする（Board のまま）。moved＝true：財 h に g と同じ売り買いを置き、g は売りも買いもしない形へ戻し、
