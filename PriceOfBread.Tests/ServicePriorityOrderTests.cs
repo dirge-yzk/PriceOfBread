@@ -4,8 +4,8 @@ using Xunit;
 
 namespace PriceOfBread.Tests;
 
-/// <summary>(1513) 線 c167pt：役務（教育・医療・高等教育）は階層の順（大衆 → 近代の上層 → その他）に在庫を埋め、家事奉仕だけは買いたい量に比例して配る。
-/// ServiceEconomyTests は教育だけを不等号で読む＝医療と高等教育の順・量・同じ盤面での家事奉仕の比例をここで固定する。
+/// <summary>(1513) 線 c167pt：役務（教育・医療）は階層の順（大衆 → 近代の上層 → その他）に在庫を埋め、家事奉仕だけは買いたい量に比例して配る。
+/// ServiceEconomyTests は教育だけを不等号で読む＝医療の順・量・同じ盤面での家事奉仕の比例をここで固定する。
 /// 盤面は試験の中で置く：財は試す役務の 1 つだけ・生産者なし（供給＝市場の在庫＝試験が直に決める）・POP は 3 階層を順位の逆の並びで置く。
 /// 期待値は手の算術（エンジンの関数を呼ばない）：値段 4・基準の値段 1・弾力 0.5 ＝ 値段の係数 (1/4)^0.5＝0.5。買いたい量 D＝必要 N×0.5（貯蓄は厚く予算は拘束しない）。
 /// 在庫 A＝D_下層＋D_中流÷2 を 1 回配る。優先配分なら Fill は 下層 0.5・中流 0.25・上流 0。比例なら 3 階層とも 買えた量÷D＝A÷(D の和)。
@@ -14,7 +14,6 @@ public class ServicePriorityOrderTests
 {
     private const double Price = 4.0, PriceFactor = 0.5;   // (基準の値段 1 ÷ 値段 4)^弾力 0.5
     private const double BaseNeed = 0.05;                  // 医療と家事奉仕の 1 人あたりの必要
-    private const double HigherNeed = 0.2;                 // 高等教育：試験が置く係数（既定は 0＝休眠）
     private const double EduPerChild = 0.3;                // 教育：試験が置く係数（学齢の子供 1 人あたり）
 
     private sealed record Board(Region Region, Market Market, Pop Mass, Pop Mid, Pop Top, double DMass, double DMid, double DTop, double Stock);
@@ -23,7 +22,6 @@ public class ServicePriorityOrderTests
     {
         "教育" => Catalog.EducationId,
         "医療" => Catalog.HealthcareId,
-        "高等教育" => Catalog.HigherEducationId,
         _ => Catalog.DomesticServiceId,
     };
 
@@ -31,7 +29,6 @@ public class ServicePriorityOrderTests
     private static double Need(string kind, Pop p) => kind switch
     {
         "教育" => EduPerChild * p.AgeShareSpan(AgeSpan.School5To15) * p.Size,   // 学齢の割合は POP の年齢の表（盤面の入力）
-        "高等教育" => HigherNeed * 1.0 * p.Literacy * p.Size,                  // max(前月の就学 1, 識字)＝1
         _ => BaseNeed * p.Size,
     };
 
@@ -41,7 +38,7 @@ public class ServicePriorityOrderTests
         int n = Catalog.Goods.Length;
         var markets = new Market[n];
         for (int i = 0; i < n; i++) markets[i] = new Market { Price = 1.0, Stock = 0, TargetStock = 1 };
-        var good = new Good { Id = gi, Name = kind, Tier = GoodTier.Service, BaseNeed = kind == "高等教育" ? 0.0 : BaseNeed, RefPrice = 1.0, Elasticity = 0.5, WearRatePerMonth = 0.0, NonTradeable = true };
+        var good = new Good { Id = gi, Name = kind, Tier = GoodTier.Service, BaseNeed = BaseNeed, RefPrice = 1.0, Elasticity = 0.5, WearRatePerMonth = 0.0, NonTradeable = true };
         // 並びは順位の逆（上流 → 中流 → 下層）＝リストの順に配る実装では通らない。
         var top  = new Pop { ClassId = 0, ClassName = "貴族", IsUrban = false, Size = 40, Closed = true, Literacy = 1.0 };
         var mid  = new Pop { ClassId = 4, ClassName = "技師", IsUrban = true, Size = 60, IsModernElite = true, Literacy = 0.8 };
@@ -52,16 +49,15 @@ public class ServicePriorityOrderTests
         double stock = dMass + dMid / 2.0;
         markets[gi].Price = Price;
         markets[gi].Stock = stock;
-        EconomyStep.Run(r, new Coefficients { HigherEduNeedPerEducated = HigherNeed, EduPerChild = EduPerChild });
+        EconomyStep.Run(r, new Coefficients { EduPerChild = EduPerChild });
         return new Board(r, markets[gi], mass, mid, top, dMass, dMid, dTop, stock);
     }
 
-    private static double Fill(string kind, Pop p) => kind switch { "教育" => p.EducationFill, "医療" => p.HealthFill, _ => p.HigherEduFill };
+    private static double Fill(string kind, Pop p) => kind switch { "教育" => p.EducationFill, "医療" => p.HealthFill, _ => throw new System.ArgumentException(kind) };
 
     [Theory]
     [InlineData("教育")]
     [InlineData("医療")]
-    [InlineData("高等教育")]
     public void 役務は下層から順に在庫を埋める_下層は全量_中流は半分_上流は0(string kind)
     {
         var b = Run(kind);

@@ -94,7 +94,7 @@ public class FactoryTierTests
         Assert.True(rA.StateSpent[(int)TreasuryCat.FactoryBuild] > rC.StateSpent[(int)TreasuryCat.FactoryBuild] + 1e-9, "材料費が国庫負担（StateSpent の工場建設の区分）になっていない");
     }
 
-    /// <summary>★役務（教育・医療・高等教育）は建てられない：国営の意志（SetStateTarget）・着工の可否（CanBuildFactory）・着工（BuildFactory）が Tier==Service を先に弾く。
+    /// <summary>★役務（教育・医療）は建てられない：国営の意志（SetStateTarget）・着工の可否（CanBuildFactory）・着工（BuildFactory）が Tier==Service を先に弾く。
     /// 役務の建設仕様の登録の枝は届かないので (1497) で外した＝この試験は値を固定しない。</summary>
     [Fact]
     public void 役務の財は国営の意志も着工も受けず建てられないままである()
@@ -102,7 +102,7 @@ public class FactoryTierTests
         // (1497) 役務の 3 つの FactorySpec の枝は届かないので外した＝値の固定をやめ、国営の意志の入口（SetStateTarget）も役務を弾くことを見る。
         var simT = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
         int held = 0;
-        foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId })
+        foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId })
         {
             var pT = World.FindFactory(simT.World.Regions[0], gid);
             if (pT is not null) { pT.StateTarget = 2; held++; }   // 手で置いた意志＝門が無ければ 1 か 0 に書き換わる
@@ -111,7 +111,7 @@ public class FactoryTierTests
         }
         Assert.True(held > 0, "前提：州 0 に役務の生産者が 1 つも無い＝意志が変わらない主張が空回りしている");
         var sim = new Simulation(NationConfig.Britain().ToScenario(23), new NullAgent());
-        foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId, Catalog.HigherEducationId })
+        foreach (int gid in new[] { Catalog.EducationId, Catalog.HealthcareId })
         {
             var (ok, reason) = sim.World.CanBuildFactory(0, gid);
             Assert.False(ok); Assert.Equal("役務は建てられない", reason);   // FactorySpec より前で弾かれる＝登録値は読まれない

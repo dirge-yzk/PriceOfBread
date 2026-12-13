@@ -274,10 +274,7 @@ public class DormantIdentityTests
         "ElectionBribePovertyWeight",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
         "FoodIncludesAnimalProtein",
-        "HigherEduNeedPerEducated",
         "InterestCapitalization", "LoanSpreadPerYear",
-        "ModernizationToHigherEdu",
-        "ScholarshipTopStage",        // ★(597) 奨学金の法の旗（教育費の軸の最上段だけ・既定 0・高等教育は既定で二重に休眠。(590) の ScholarshipLaw は削除）
         "NavalFuelPerGauge",
         "PolicyRateLoanWeight",
         "ReactionFromLoss",
