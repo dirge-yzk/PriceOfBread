@@ -15,6 +15,7 @@ for MU in ${MUS:-mu1 mu2 mu3 mu4 mu5 mu6 mu7}; do
   R="$O/mut_${MU}_$C.txt"
   dotnet test "$T/PriceOfBread.Tests" -c Release --artifacts-path "$A" --filter "FullyQualifiedName~StapleLambdaFlowTests" --logger "trx;LogFileName=mut_$MU.trx" --results-directory "$A/trx" > "$R" 2>&1
   python -I -X utf8 "$(dirname "$0")/trx_outcome.py" "$A/trx/mut_$MU.trx" >> "$R"
+  python -I -X utf8 -c "import sys;p=sys.argv[1];b=open(p,'rb').read();open(p,'wb').write(b.replace(b'\r\n',b'\n'))" "$R"   # measurements/ は LF
   row="$MU	$C"
   for G in G1a G1b G1c G1d G2 G3; do
     if grep -q "^OUTCOME Failed .*StapleLambdaFlowTests.${G}_" "$R"; then row="$row	赤";
