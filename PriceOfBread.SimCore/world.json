@@ -283,7 +283,7 @@
   {
    "name": "イギリス",
    "landOwnership": [0.745, 0.045, 0.175, 0.035],
-   "knownDiscoveries": ["蒸気機関", "特許"],
+   "knownDiscoveries": ["蒸気機関"],
    "rule": [0.9, 0.1, 0.0, 0.0],
    "nobility": 193,
    "peasant": 3210,
@@ -3841,7 +3841,6 @@
   },
   {
    "name": "ヴェネツィア",
-   "knownDiscoveries": ["特許"],
    "rule": [0.65, 0.32, 0.0, 0.03],
    "nobility": 133,
    "peasant": 1669,

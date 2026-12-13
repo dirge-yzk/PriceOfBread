@@ -2,8 +2,6 @@
 TargetStockBuffer	1	重み	-	-	-
 DesiredInventoryCover	1	重み	-	-	-
 TargetStockFloor	1	重み	-	-	-
-CatchupAbsorptionBlend	1	重み	-	-	-
-InnovationEliteSubstitute	1	重み	-	-	-
 HigherEduNeedPerEducated	0	重み	-	-	-
 ModernizationToHigherEdu	0	重み	-	-	-
 CornLawImportPenalty	1	重み	-	-	-

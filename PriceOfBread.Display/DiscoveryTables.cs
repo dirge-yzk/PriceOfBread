@@ -65,7 +65,7 @@ public static class DiscoveryTables
     public static Table<DiscoveryLine> Discoveries { get; } = new("discovery.rows", "技術", Page.Discovery, (_, w) => DiscoveryLines(w).Where(l => l.Group == Groups[2]).ToList(), l => l.Key, l => l.Name,
         DiscoveryColumns);
 
-    /// <summary>発見の表・政府と思想（2 段組みの右）。政府の行（特許・株式会社）は制度の施行か未施行を「状態」の列に持つ。</summary>
+    /// <summary>発見の表・政府と思想（2 段組みの右）。政府の行（株式会社）は制度の施行か未施行を「状態」の列に持つ。</summary>
     public static Table<DiscoveryLine> SocialDiscoveries { get; } = new("discovery.social", "政府と思想", Page.Discovery, (_, w) => DiscoveryLines(w).Where(l => l.Group != Groups[2]).ToList(), l => l.Key, l => l.Name,
         [Col.Text<DiscoveryLine>("name", "名前", l => l.State.Length > 0 ? $"{l.Name}　{l.State}" : l.Name), DiscoveryColumns[1]], l => l.Group);   // 制度の施行か未施行は名前の列の末尾へ
 

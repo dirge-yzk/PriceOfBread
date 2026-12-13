@@ -129,8 +129,6 @@ public sealed class World
     public double ChildLaborLegal { get; internal set; } = 1.0;   // 児童労働の合法度（0..1・連続・倍率排除④）。児童労働法（Policy.ChildLaborAllowed?1:0）へ毎月収束＝禁止は取締りで徐々に浸透。子供の労働/就学の時間配分を律する
     public double Freedom { get; internal set; }
     public double EducationSpending { get; internal set; }   // 教育費（0..1・現在値）。義務教育の財源率＝popが買えない教育を国庫が買う割合（それ以外の法では効果なし）
-    public double TechLevel { get; internal set; }
-    public double WorldTechLevel { get; internal set; } // 世界の技術先端（多国・§5.1）。後発はここへ収束（後発の優位）。単独＝0
     /// <summary>
     /// 州は同じ配列を参照する（Region.Discovered＝月次に写す）＝書き換えは要素だけ（配列を差し替えない）。〔履歴 World.cs#34〕
     /// </summary>
@@ -168,8 +166,7 @@ public sealed class World
     // 列強の地位は一夜で得るものでも   一度の敗戦で失うものでもない（オスマンは「瀕死の病人」と呼ばれながら地位に留まり、清の没落は一世紀かかった）。〔履歴 World.cs#45〕
     public double ScoreStanding { get; internal set; } = double.NaN;
 
-    // PatentLaw〔履歴 World.cs#46〕
-    public bool PatentLaw => Discovery.Known(Discovered, Discovery.PatentRow);          // 特許制度＝革新を加速（TechEducation.GrowTech）
+    // 〔履歴 World.cs#46〕
     public bool JointStock => Discovery.Known(Discovered, Discovery.JointStockRow);     // 株式会社＝工業化の投資を加速（EconomyStep が所有国の値を読む）
     public bool Railways => Discovery.RailTransport(Discovered);                        // 鉄道＝「機関車」の行（鉄道輸送と同じ行・軍の練度の組織が読む）
 
@@ -858,7 +855,7 @@ public sealed class World
     /// MultiNationSim が四半期同期で注入（銀の平価の器（(1168) で旗ごと焼き込んだ）と同じ量＝同じ走査の1本・表示用の統計〔Market.Price〕に乗せない）。〔履歴 World.cs#168〕
     /// </summary>
     public double SilverGoldRatio { get; internal set; } = 1.0;
-    // MultiNationSim が四半期同期で注入（WorldTechLevel/IndustrialFrontier/WorldSilverPrice と同型＝World は国際市場を直接見られない層の分離）。〔履歴 World.cs#169〕
+    // MultiNationSim が四半期同期で注入（IndustrialFrontier/WorldSilverPrice と同型＝World は国際市場を直接見られない層の分離）。〔履歴 World.cs#169〕
     public double[]? WorldGoodsPrices { get; internal set; }
     /// <summary>
     /// MultiNationSim が四半期同期で注入（WorldGoodsPrices と同型＝World は他国を直接見られない）。〔履歴 World.cs#170〕

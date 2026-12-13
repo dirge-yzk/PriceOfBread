@@ -57,6 +57,7 @@ public class RetiredNameRosterTests
         ("DeletedFc1791", new Regex(@"\bFleetContactPerGdp\b", RegexOptions.Compiled), "2026-12-11", "(1791) c235p3 名簿 156・艦隊の注意の重みの旗（0＝越境の交易額の絶対額）を焼き込み、常に開放度（交易額÷自国の年の名目GDP）で読む。"),
         ("DeletedFc1800", new Regex(@"\b(InsolventThreshold|BankruptcyFallRatePerQuarter)\b", RegexOptions.Compiled), "2026-12-12", "(1800) c238fc 転落の連続化（設計 skeleton_1209 乙・上書き 17 (b) ④）：破産の閾値 0.1 と破産の率 0.15 の跳びを消し、落ちる人数を通常の率×深さ×人数にした。"),
         ("DeletedSw1803", new Regex(@"\b(InfraMaintRate|MaintAdvLaborRate|MaintLaborRate|RailCoalRate|DepressionScrapRate|DepressionScrapThreshold|InfraMaintenance|railCoalGate|maintCostPerUnit|maintBudget)\b", RegexOptions.Compiled), "2026-12-12", "(1803) c239sw 席を減らす道を傷みと戦災だけにした（設計 skeleton_1209 丁・上書き 18 (b) ①）：インフラ保守の払い（係数 4 本と計器の枠）と大恐慌の廃棄（係数 2 本）を消した。名簿 130・131・178"),
+        ("DeletedPt1840", new Regex(@"\b(PatentLaw|PatentInnovationBonus|PatentRow|GrowTech|WarmupTech|StartWarmupTechIterations|FrontierCapable|AdoptionCeiling|FrontierCeiling|TechGrowthRate|EliteForCatchup|CatchupFraction|CatchupFractionAdvanced|CatchupAbsorptionBlend|AdoptionRate|AdoptionRateAdvanced|InnovationRate|InnovationScale|FrontierFreedomThreshold|InnovationEliteSubstitute|TransportRevolutionOnset|TransportRevolutionSpan|TechGate)\b", RegexOptions.Compiled), "2026-12-13", "(1840) c249pt 台帳 A078「廃止でよい。」・名簿 1〜3・87〜89・103〜105・140・141・159・181・205・237・技術水準の計算 GrowTech と助走と特許の行を消した（12-09 作者〈技術水準は廃止済み・参照しない〉）"),
         ("DeletedCr1806", new Regex(@"\bCapitalRiseThreshold\b", RegexOptions.Compiled), "2026-12-12", "(1806) c240cr 昇格を〈持ち金の比〉で連続にした（設計 skeleton_1209 戊・上書き 18 (b) ②）：昇格の閾値の倍率 8 を消し、昇る人数を率×人数×x÷(1＋x) にした。"),
         ("DeletedSd1820", new Regex(@"\b(SubsidyDependence|SubsidyDependenceRatePerMonth|SubsidySoftBudgetDecay)\b", RegexOptions.Compiled), "2026-12-12", "(1820) c244sd 台帳 A075（作者 12-12「投資と同じ形にしても、そこまで影響がないのであれば、そちらと合流させてもよい。」）・一掃の名簿 57・234・235：補助への依存の記録と、能力を最大 4 割下げる倍率と、係数 2 本を消した（補助の払いは変えない）。"),
         ("DeletedTb1823", new Regex(@"\b(TradeBiasStrength|TradeCheapSellSubsidy|TryTradeBias)\b", RegexOptions.Compiled), "2026-12-12", "(1823) c245tb 台帳 A076（作者 12-12「廃止でよい」）：財ごとの売買方針〈高く買う〉〈安く売る〉の SimCore の効き（清算の楔・商人への払い・請求・〈安く売る〉の旗と枝・AI の判断）を消した。World の口 GoodTradeBias・TradeBiasOf・SetTradeBias は画面と Runner の口として残る（名簿に入れない）。"),
@@ -67,19 +68,11 @@ public class RetiredNameRosterTests
     /// 残るのは段 5〜7 まで技術水準・工業化度を読む行と段 10〜12 まで残る投資の核・画面（App・Display）の読み手など。段で名を消した回に、その行を直す。</summary>
     internal static readonly (string Name, string Project, string File, int Lines)[] Allowed =
     [
-        ("TechLevel", "SimCore", "MultiNationSim.cs", 3),
-        ("TechLevel", "SimCore", "TechEducation.cs", 7),
-        ("TechLevel", "SimCore", "World.cs", 1),   // (1737) c219tl：2→1＝生産性の括弧の行を消した（欄の宣言が残る）
-        ("TechLevel", "App", "ViewModels/GameViewModel.Header.cs", 1),
 
-        ("WorldTechLevel", "SimCore", "MultiNationSim.cs", 2),
-        ("WorldTechLevel", "SimCore", "TechEducation.cs", 1),
         ("UnequalTreatyRead", "SimCore", "World.cs", 1),   // (1740) c220tp 欄の宣言（ab の持ち物のファイル＝触らない・5 の束で消す）
         ("UnequalTreatyRead", "SimCore", "Politics.cs", 1),   // (1740) c220tp 関数の宣言
         ("UnequalTreatyRead", "App", "ViewModels/GameViewModel.News.cs", 2),   // (1740) c220tp 失効の通知
 
-        ("WorldTechLevel", "SimCore", "World.cs", 1),
-        ("WorldTechLevel", "App", "ViewModels/GameViewModel.News.cs", 1),
 
         ("Industrialization", "SimCore", "Diplomacy.cs", 1),
         ("Industrialization", "SimCore", "EconomyStep.cs", 5),   // (1803) c239sw 保守の行を消した（6→5）

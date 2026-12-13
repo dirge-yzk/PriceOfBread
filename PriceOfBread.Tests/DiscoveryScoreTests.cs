@@ -167,7 +167,7 @@ public class DiscoveryScoreTests
         var uk = WorldData.Nations().First(n => n.Name == "イギリス");
         Assert.Contains("蒸気機関", uk.KnownDiscoveries);
         var sim = new MultiNationSim(WorldData.Nations(), 3, _ => new UtilityAgent());
-        int steam = Discovery.SteamRow, patent = Discovery.PatentRow;
+        int steam = Discovery.SteamRow;
         void Check(string when)
         {
             foreach (var n in sim.Nations)
@@ -180,7 +180,7 @@ public class DiscoveryScoreTests
             }
         }
         Check("構築の直後");
-        Assert.True(Nation(sim, "イギリス").Discovered[steam] && Nation(sim, "イギリス").Discovered[patent]);
+        Assert.True(Nation(sim, "イギリス").Discovered[steam]);
         Assert.False(Nation(sim, "フランス").Discovered[steam]);
         sim.StartWarmup();
         Check("助走の後");
@@ -975,7 +975,6 @@ public class DiscoveryScoreTests
         {
             var s = Grown(); var w = s.World; var r = w.Region;
             w.Discovered[Discovery.SteamRow] = known;
-            w.TechLevel = tech;
             var steam = r.Producers.First(p => p.GoodId == Catalog.LaborId && p.RecipeName == "蒸気機関");
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             return steam.Capacity;
@@ -993,7 +992,7 @@ public class DiscoveryScoreTests
         double Built(double tech, bool known)
         {
             var s = Grown(); var w = s.World; var c = w.Coef;
-            w.Discovered[Discovery.LocomotiveRow] = known; w.TechLevel = tech;
+            w.Discovered[Discovery.LocomotiveRow] = known;
             foreach (var r in w.Regions)
             {
                 if (r.State != RegionState.Active || r.InvestorPopIndex < 0) continue;
@@ -1021,7 +1020,7 @@ public class DiscoveryScoreTests
             sim.Diplomacy.Log.Enabled = false;
             sim.StepQuarter();
             var w = sim.Nations[0].World;
-            w.Discovered[Discovery.SteamRow] = known; w.TechLevel = tech;
+            w.Discovered[Discovery.SteamRow] = known;
             var port = w.Regions.Find(r => r.State == RegionState.Active && r.IsPort && r.InvestorPopIndex >= 0)!;
             foreach (var r in w.Regions) r.LastTradeThrottle = 1.0;
             port.LastTradeThrottle = 0; w.FiscalFundingRatio = new Share(1.0);
@@ -1066,7 +1065,7 @@ public class DiscoveryScoreTests
         var w = Nation(sim, "イギリス");
         w.Discovered[Discovery.SocialismRow] = true;   // ★(621) 共産主義 ← 社会主義の辺：前提が既知の国で見る
         foreach (var r in w.Regions) foreach (var pp in r.Pops) pp.Literacy = 1.0;   // ★(621) 技術の比は本国の識字÷0.5（満点にそろえる）
-        Assert.Equal(6, Discovery.SpreadRows.Length);
+        Assert.Equal(5, Discovery.SpreadRows.Length);   // (1840) 6→5＝特許の行を消した
         foreach (int row in Discovery.SpreadRows)
         {
             var d = Catalog.Discoveries[row];
@@ -1126,7 +1125,6 @@ public class DiscoveryScoreTests
         double N(double s, double h) => Discovery.TermMax * s / (s + h);
         w.ScoreStanding = 50;   // ★(640) ファシズムの強度＝危機×人々の闘争度×国力の落ち込み（既定で点火）＝(50−40)÷50＝0.2
         var t = Discovery.Evaluate(w, new Discovery.WorldView(null, ScoreNow: 40.0), c, includeKnown: true);
-        Assert.Equal(N(w.EliteCore, hI), t[Discovery.PatentRow].Need, 9);
         Assert.Equal(N(seatShare, hI), t[Discovery.JointStockRow].Need, 9);
         Assert.Equal(N(wm / pop, hD), t[Discovery.SocialismRow].Need, 9);
         Assert.Equal(N(wm / pop, hD), t[Discovery.CommunismRow].Need, 9);
@@ -1161,26 +1159,14 @@ public class DiscoveryScoreTests
     /// 効き＝特許は革新（GrowTech）を×PatentInnovationBonus・株式会社は工業化の投資（EconomyStep）を×JointStockInvestBonus＝双子の盤面で発見の有無だけを変える。
     /// ⚠壊し方＝特許を読まずに革新・株式会社を読まずに投資（所有国の値を読まない）→ 双子が同じ＝赤。</summary>
     [Fact]
-    public void 制度は発見の2値を読む_特許は革新を株式会社は投資を速める()
+    public void 制度は発見の2値を読む_株式会社は投資を速める()
     {
         var w0 = Grown().World;
         foreach (bool k in new[] { false, true })
         {
-            w0.Discovered[Discovery.PatentRow] = k; w0.Discovered[Discovery.JointStockRow] = !k; w0.Discovered[Discovery.LocomotiveRow] = k;
-            Assert.Equal(k, w0.PatentLaw); Assert.Equal(!k, w0.JointStock); Assert.Equal(k, w0.Railways);
+            w0.Discovered[Discovery.JointStockRow] = !k; w0.Discovered[Discovery.LocomotiveRow] = k;
+            Assert.Equal(!k, w0.JointStock); Assert.Equal(k, w0.Railways);
         }
-        double Tech(bool patent)
-        {
-            var w = Nation(Board(), "イギリス");
-            w.Freedom = 1.0; w.EducationLaw = EducationLaw.Public;   // 革新は自由＋公教育の国だけ（FrontierCapable）
-            w.Discovered[Discovery.PatentRow] = patent;
-            double t0 = w.TechLevel;
-            TechEducation.GrowTech(w, w.Coef);
-            return w.TechLevel - t0;
-        }
-        double tOff = Tech(false), tOn = Tech(true);
-        Assert.True(tOff > 0, "前提が崩れた（技術が伸びない）");
-        Assert.True(tOn > tOff * 1.0001, $"特許を見つけた国の技術の伸びが速くならない（{tOff}→{tOn}）");
         double Ind(bool js)
         {
             // (1602) 盤面の前提（㊴・助走なし）：ゲームは旧の割り当ての助走の終わりの頭数で席を置く＝Grown の 8 四半期を旧の割り当て（旗 0）で回し、試す 1 か月は旗 1（その月の頭で置く）

@@ -40,7 +40,6 @@ public class ModernizeReturnAndScoreTests
         // I=0：gross＝1.2÷1²＝1.2・hurdle＝0.7 → 1−0.7÷1.2
         Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);
         // (1737) ㉜ の書き換え：旧は techProd=2（techLev=1）で gross＝1.2×(1＋2.4)＝4.08 → 0.828…。梃子を消した後は技術水準 1.5 でも同じ 1−0.7÷1.2
-        w.TechLevel = 1.5;
         Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);
         // I=1.0：sat＝1.4・gross＝1.2÷1.96＝0.6122…＜0.7（ハードルを割る）→ 0
         r.Industrialization = 1.0;
@@ -64,28 +63,11 @@ public class ModernizeReturnAndScoreTests
         var w = Neutral(Four(), 0, 0.5);
         var r = w.Regions.First();
         // (1737) ㉜ の書き換え：旧は倍 1.5（techLev 0.5）で gross＝1.2÷sat²×(1＋2.4×0.5)。梃子を消した後は 1.2÷sat² だけ（技術水準を置いても同じ）
-        w.TechLevel = 1.5;
         var (sat, gross, hurdle) = EconomyStep.InvestmentReturn(r, w.Coef);
         Assert.Equal(1.2, sat, 12);                                         // 1＋0.5÷2.5
         Assert.Equal(1.2 / 1.44, gross, 12);                                // 1.2÷sat²
         Assert.Equal(0.7, hurdle, 12);
         Assert.Equal(1.0 - 0.7 / gross, EconomyStep.ReturnShare(r, w.Coef), 12);
-    }
-
-    [Fact]
-    public void 工場の生産性の乗数は技術水準に依らない()
-    {
-        var w = Neutral(Four(), 0, 0);
-        var r = w.Regions.First();
-        // (1737) ㉜ の書き換え：旧は 1＋min(T,2)＋max(0,T−2)×0.3（1・2.5・3・3.6）。括弧を消した後は疲労なし・組合なし・罷業なしで 1.0
-        w.TechLevel = 0.0; Assert.Equal(1.0, w.TechProductivity(r), 12);
-        w.TechLevel = 1.5; Assert.Equal(1.0, w.TechProductivity(r), 12);
-        w.TechLevel = 2.0; Assert.Equal(1.0, w.TechProductivity(r), 12);
-        w.TechLevel = 4.0; Assert.Equal(1.0, w.TechProductivity(r), 12);
-        // 労働組合の容認は工場の生産性の乗数に掛からない（(1664) で組合の産出の乗数を消した＝交渉の取り分が代わりを務める）。罷業の乗数は切って見る
-        w.Coef.StrikeProductionHit = 0;
-        w.TechLevel = 0.0; w.LaborUnion = LaborUnionLaw.Tolerated;
-        Assert.Equal(1.0, w.TechProductivity(r), 12);
     }
 
     // ================= M3 信号の国の値（按分の重みつき平均） =================
@@ -132,28 +114,6 @@ public class ModernizeReturnAndScoreTests
     }
 
     [Fact]
-    public void 信号は設備の収益だけで_世界前線に依らない()
-    {
-        // 信号は設備の収益だけ。前線の欄は消した（(1652)）＝信号は設備の収益だけで決まる（(591) で旧の包絡 max(2.5, α×前線) の腕を消した）。
-        var w1 = Neutral(Four(), 0, 0.5);
-        double a1 = UtilityAgent.AutoModernizationFrac(w1, 0);
-        Assert.True(a1 > 0, "前提が崩れた：I＝0.5・技術 0 で信号が立たない");
-        // I＝0.5・techProd＝1：sat＝1.2・gross＝1.2÷1.44＝0.8333…・信号＝1−0.7÷0.8333…＝0.16 → 率＝0.16×(1−0)×ModernizeInvestFrac
-        Assert.Equal(0.16 * 0.08, a1, 9);   // ModernizeInvestFrac＝0.08（近代化スタンスの率〔SelfPlay の定数〕）
-        // 集計の工業化度が高くても（旧の天井 2.5 を超えても）、設備の収益が立つなら止まらない。収益が立たない（I＝1.0 でハードルを割る）なら 0。
-        // (1737) ㉜ の書き換え：旧は技術水準 10（techProd 5.4）で収益を立てた。梃子を消した後はハードルを下げて立てる（sat＝2.2・gross＝1.2÷4.84＝0.2479…＞0.1）。
-        var w2 = Neutral(Four(), 0, 3.0);
-        w2.Coef.IndCapitalCost = 0.1;
-        Assert.True(UtilityAgent.AutoModernizationFrac(w2, 0) > 0, "工業化度 3.0 でもハードルを割らなければ設備の収益は立つ＝止まらない");
-        // 技術水準だけでは収益は立たない（梃子を消した＝新の規則）
-        var w2b = Neutral(Four(), 0, 3.0);
-        w2b.TechLevel = 10.0;
-        Assert.Equal(0.0, UtilityAgent.AutoModernizationFrac(w2b, 0));
-        var w3 = Neutral(Four(), 0, 1.0);
-        Assert.Equal(0.0, UtilityAgent.AutoModernizationFrac(w3, 0));
-    }
-
-    [Fact]
     public void AIの近代化投資と自動化は同じ信号を読む()
     {
         // Apply（AI）と AutoModernizationFrac（NullAgent の既定式）が同じ盤面で同じ率を置く（片方だけ換えると新しい非対称ができる）。
@@ -176,7 +136,6 @@ public class ModernizeReturnAndScoreTests
             var sim = Four();
             var w = Neutral(sim, 0, industrialization);
             w.Coef.IndCapitalCost = capitalCost;   // 0.1：sat＝2.2・gross＝1.2÷4.84＝0.2479…＞0.1
-            w.TechLevel = techLevel;
             w.SetTreasuryRaw(1e12);
             w.LastExportValue = 100; w.LastImportValue = 10;   // 輸出超過比 10＞1.3
             UtilityAgent.Apply(w, UtilityAgent.Stance.Industrialize);
@@ -191,12 +150,10 @@ public class ModernizeReturnAndScoreTests
     public void スタンスの工業化の余地は目盛り4_0かける信号である()
     {
         var w = Neutral(Four(), 0, 0);
-        w.WorldTechLevel = w.TechLevel;   // 技術の遅れ 0
         UtilityAgent.ChooseStance(w, out var bd);
         Assert.Equal(1.2 * 4.0 * 0.41666666666666663, bd.UInd, 9);    // 1.2×4.0×信号（5/12）＝2.0
         // 収益が立たない盤面（I＝1.0）では余地 0
         var w1 = Neutral(Four(), 0, 1.0);
-        w1.WorldTechLevel = w1.TechLevel;
         UtilityAgent.ChooseStance(w1, out var bd1);
         Assert.Equal(0.0, bd1.UInd, 9);
     }

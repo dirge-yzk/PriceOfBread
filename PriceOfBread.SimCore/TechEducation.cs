@@ -42,45 +42,6 @@ public static class TechEducation
         w.EliteCore = EmergentElite(w, coreOnly: true) ?? PoliticalQuantities.AvgLiteracy(w, coreOnly: true) * EliteMultiplier(w.EducationLaw);
     }
 
-    public static void GrowTech(World w, Coefficients c)
-    {
-        if (!(w.Elite > 0)) return;
-
-        double baseTarget = c.AdoptionCeiling * PoliticalQuantities.Clamp01(w.Elite / c.EliteForFullTech);
-        bool absorptive = FrontierCapable(w, c);
-        double catchFrac = absorptive ? c.CatchupFractionAdvanced.Value : c.CatchupFraction.Value;
-        double adoptRate = absorptive ? c.AdoptionRateAdvanced : c.AdoptionRate;
-        if (c.CatchupAbsorptionBlend > 0)
-        {
-            double absorption = AbsorptionOf(w, c);
-            double a = absorptive ? 1.0 + (absorption - 1.0) * c.CatchupAbsorptionBlend : 0.0;
-            catchFrac = c.CatchupFraction.Value + (c.CatchupFractionAdvanced.Value - c.CatchupFraction.Value) * a;
-            adoptRate = c.AdoptionRate + (c.AdoptionRateAdvanced - c.AdoptionRate) * a;
-        }
-        double adoptionCeil = Math.Max(c.AdoptionCeiling, w.WorldTechLevel * catchFrac);
-        double catchupTarget = baseTarget + Math.Max(0, adoptionCeil - c.AdoptionCeiling) * PoliticalQuantities.Clamp01(w.Elite / c.EliteForCatchup);
-        if (catchupTarget > baseTarget + 1e-9)
-        {
-            if (w.TechLevel < catchupTarget)
-                w.TechLevel = PoliticalQuantities.Toward(w.TechLevel, catchupTarget, adoptRate);
-        }
-        else if (w.TechLevel < baseTarget)
-        {
-            w.TechLevel += Math.Min(c.TechGrowthRate * w.Elite, baseTarget - w.TechLevel);
-        }
-
-        if (absorptive)
-        {
-            double press = PressFactor(w.Censorship);
-            double patentMul = w.PatentLaw ? c.PatentInnovationBonus : 1.0;
-            double innov = c.InnovationRate * w.Elite * press * patentMul
-                         / (1.0 + w.TechLevel / c.InnovationScale);
-            w.TechLevel += innov;
-        }
-
-        w.TechLevel = Math.Min(w.TechLevel, c.FrontierCeiling);
-    }
-
     private static double LiteracyRate(EducationLaw law) => law switch
     {
         EducationLaw.None => LiteracyRateNone,
@@ -119,10 +80,5 @@ public static class TechEducation
         EducationLaw.Compulsory => 1.2,
         _ => 0.0,
     };
-
-    private static bool FrontierCapable(World w, Coefficients c) =>
-        (w.Freedom >= c.FrontierFreedomThreshold
-         || (c.InnovationEliteSubstitute > 0 && w.Elite >= c.EliteForFullTech)) &&
-        w.EducationLaw is EducationLaw.Public or EducationLaw.Compulsory;
 
 }

@@ -62,7 +62,7 @@ public sealed class SeriesStore
 public static class SeriesKeys
 {
     public const string Industry = "nation.industry", Credit = "nation.credit", Finance = "nation.finance",
-        Population = "nation.population", Gdp = "nation.gdp", Production = "nation.production", Tech = "nation.tech",
+        Population = "nation.population", Gdp = "nation.gdp", Production = "nation.production",
         Literacy = "nation.literacy", Militancy = "nation.militancy",
         Food = "nation.food", Legitimacy = "nation.legitimacy",
         Treasury = "nation.treasury", Gini = "nation.gini", Discontent = "nation.discontent";

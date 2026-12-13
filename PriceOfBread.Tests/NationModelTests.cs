@@ -41,21 +41,6 @@ public class NationModelTests
         Assert.Equal(Polity.Absolutist, new Simulation(NationConfig.Ottoman().ToScenario(1), new NullAgent()).World.Polity);
     }
 
-    [Fact]
-    public void 教育で技術が分かれる_公教育は革新_宗教教育は停滞()   // プロイセン(公)≫ロシア(宗教＋農奴)
-    {
-        // 判定は**前改革期＝300四半期（1789〜1864）**で行う（監査2026-07-12 接2の有効化に伴う変更・ユーザー裁定「物理が正しくテストが間違い」）：
-        // 間接税（関税・専売）が予算基数に入ったことで、高関税の専制ロシアも1870年代以降に行政→経済→公教育採択の遅い近代化が走る＝アレクサンドル2世改革期の史実そのもの。
-        // 「教育の差が技術の差を生む」という設計の柱は、宗教教育のままの前改革期で検証する（400Qまで見ると露の遅い離陸が差を縮めるのは正しい挙動）。
-        // 第4段4-4（2026-07-27）：陸続き判定の是正（大陸一致）で普露が正しく陸接し、2カ国世界では勢力均衡が無く露の侵攻が普を潰す
-        //（普0.33 vs 露0.41＝教育でなく戦争の帰結を測ってしまう）。主題＝教育→技術の隔離のため外交凍結（ColonialPopTests と同作法）。
-        var sim = new MultiNationSim([NationConfig.Prussia(), NationConfig.Russia()], seed: 1789) { DiplomacyFrozen = true };
-        sim.Run(300);
-        double prussia = sim.Nations[0].World.TechLevel;
-        double russia = sim.Nations[1].World.TechLevel;
-        Assert.True(prussia > russia * 2, $"公教育のプロイセン({prussia:F2})が宗教教育のロシア({russia:F2})を大きく上回るはず（前改革期1789-1864）");
-    }
-
     /// <summary>★作者裁定 2026-09-27 E7：1783年の移民制限法は史実から置く（日本＝鎖国・朝鮮＝海禁で閉鎖／清＝選別／英＝開放）。
     /// 現在値と目標の両方＝目標だけ Open のままだと Government が翌四半期に開放へ引き戻す。</summary>
     [Fact]
