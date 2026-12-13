@@ -1912,7 +1912,7 @@ public static partial class Instruments
         {
             sk.Region.WriteLine("quarter\tyear\tnationIndex\tnation\tregion\ttier\tactiveFlag\tpopulationK\truralPopulationK\topportunityIndex\tholdingFactor\twageFactor\tlandFactor\temploymentShare\tpushFactor\thousingFactor\twagePremium\tarableLand\t"
                 + "migrationOutKPerQuarter\tmigrationInKPerQuarter\tcrossBorderOutKPerQuarter\tcrossBorderInKPerQuarter\twarIntensity\tfoodFillShare\t"
-                + "earnedPerMonth\t" + RegionProdHeaderText + "\t" + RegionExtraHeaderText);   // ttheftRecipientsEarnedPerMonth〔履歴 Instruments.cs#421〕
+                + "earnedPerMonth\t" + RegionProdHeaderText + "\t" + RegionExtraHeaderText);   // 窃盗の受け手の列は (1849) で消した〔履歴 Instruments.cs#421〕
             sk.Migration.WriteLine("quarter\tfromRegion\ttoRegion\tmovedKPerQuarter\trouteKm");   // WriteLine〔履歴 Instruments.cs#422〕
             sk.RegionHeader = true;
         }

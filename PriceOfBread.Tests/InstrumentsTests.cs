@@ -1340,7 +1340,7 @@ public class InstrumentsTests
     /// ★(274) 線G：幽霊戦線の計器の番人（前半＝手で組んだ盤面）。<c>Government.Step</c> の頭で数えた開いた戦線のそれぞれが、その四半期の施行で何になったかを、
     /// <b>規則から手で決めた期待</b>（計器の出力を写さない）と突き合わせる。政治の鍵（<c>PoliticalLockEnabled</c>）を切る＝純支持は常に 1.0 で門は無償で通る
     /// ＝結果は「前提の有無・不可逆・一歩で目標に届くか」だけで決まる：
-    /// ①開いた参政権（普通選挙）＋女性の権利なし＝前提で固定（6）②農奴解放を全面→なし＝不可逆で固定（5）③阿片の輸出法を禁止へ＝一歩で届く（7）
+    /// ①開いた参政権（普通選挙）＋女性の権利なし＝前提で固定（6）②農奴解放を全面→なし＝不可逆で固定（5）③軍需輸出の法を禁止へ＝一歩で届く（7）
     /// ④穀物法を なし→全面＝一歩（なし→限定）で止まる（3）⑤所得税を 0 → 最上段＝連続の軸が動いて届かない（3）⑥累進課税を最上段の直下（差 0.0261）→ 一歩で届く（7）。
     /// ⑦数えた戦線の数 N は政治予算の係数から逆算した N（独立の経路）と一致し、軸ごとの符号の和が N に閉じる。
     /// 突然変異＝<c>FrontCounted</c> を 1 か所外す／<c>GateResult</c> の 1 と 2 を入れ替える／<c>MoveResult</c> の 3 を 4 にする、で赤。
@@ -1357,7 +1357,7 @@ public class InstrumentsTests
             w.Coef.PoliticalBudgetGate = 0.5;
             w.Suffrage = Suffrage.AdultMale; w.WomenRights = WomenRightsLaw.None; w.Policy.Suffrage = Suffrage.Universal;
             w.SerfEmancipation = ReformLevel.Full; w.Policy.SerfEmancipation = ReformLevel.None;
-            w.MilitaryExportBan = false; w.Policy.MilitaryExportBan = true;   // (1849) 阿片の輸出の法を消した＝同じ真偽の軸（軍需輸出）へ
+            w.MilitaryExportBan = false; w.Policy.MilitaryExportBan = true;   // (1849) 阿片の輸出の法を消した＝同じ真偽の軸（軍需輸出）へ。軍需輸出の法も台帳 A079〈誰も動かさない法〉で確かめる側＝消す線はこの軸を替える
             w.CornLaws = ReformLevel.None; w.Policy.CornLaws = ReformLevel.Full;
             w.TaxRate = new Share(0); w.Policy.IncomeTaxTarget = 1.0;
             w.ProgressiveTax = Government.Q4(PolicyAxis.ProgressiveTax, 1.0) - 0.0261; w.Policy.ProgressiveTaxTarget = 1.0;   // 目標との差が戦線の閾値 0.026 の直上＝開いていて、一歩で閾値の内へ入る（届く）
