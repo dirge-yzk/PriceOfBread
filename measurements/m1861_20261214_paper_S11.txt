@@ -7,12 +7,17 @@ B_end_by_suffrage_n_col_mig	{0: (87, 0, 0), 1: (509, 0, 0), 2: (14, 0, 0)}
 J_b_col_lawstep	0
 J_b_mig_lawstep	0
 J_b_this_band	働かなかった（2 法とも 0）
+J_b_col_lawstep_ai	0
+J_b_mig_lawstep_ai	0
+J_col_lawstep_by_prev_mig	{}
 B_end_nations	610
 B_end_col_ne0	0
 B_end_mig_ne0	0
 B_share_census_plus	0.6878122233367095
 B_share_col_ne0	0.0
 B_share_mig_ne0	0.0
+K_secession_go_Colonial	31
+K_secession_go_home	0
 C_sec_Colonial_rows	394560
 C_sec_Colonial_mean_1minusIncl	0.6035430868159452
 C_sec_Colonial_mean_pressure	0.08759867660310261

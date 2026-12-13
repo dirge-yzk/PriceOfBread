@@ -84,6 +84,23 @@ def read(d, seeds):
     out['J_b_mig_lawstep'] = mig_steps
     out['J_b_this_band'] = ('働いた（植民地参政権の lawstep>0）' if col_steps > 0
                             else ('働かなかった（2 法とも 0）' if mig_steps == 0 else '働かなかった（植民地参政権が 0・移民だけ動いた）'))
+    # 追記（腕の前の反証役 2 の低と中・記録だけ・判定の行は変えない）：
+    #   J_b の書き手 1（AI）の件数と、植民地参政権の lawstep を〈その前の四半期に移民の法が ≥1 だったか〉で分けた件数（monlaw の前の四半期の値・無ければ同じ四半期）。
+    out['J_b_col_lawstep_ai'] = sum(v for k, v in ls_n.items() if k[0] == 'ColonialSuffrage' and k[2] == '1')
+    out['J_b_mig_lawstep_ai'] = sum(v for k, v in ls_n.items() if k[0] == 'MigrantNativeSuffrage' and k[2] == '1')
+    colx = defaultdict(int)
+    for s in seeds:
+        r = rows(os.path.join(d, f'lawstep_s{s}.tsv'))
+        if r is None:
+            continue
+        for x in r:
+            if x['axis'] != 'ColonialSuffrage':
+                continue
+            q = int(x['quarter'])
+            law = law_at.get((s, q - 1, x['nation'])) or law_at.get((s, q, x['nation']))
+            mg = 'migNA' if law is None else ('mig1' if law[1] >= 1 else 'mig0')
+            colx[('up' if fl(x['toStage']) > fl(x['fromStage']) else 'down', mg)] += 1
+    out['J_col_lawstep_by_prev_mig'] = dict(sorted(colx.items()))
     out['B_end_nations'] = end_n
     out['B_end_col_ne0'] = end_col
     out['B_end_mig_ne0'] = end_mig
@@ -94,6 +111,7 @@ def read(d, seeds):
     sec = {'Colonial': [0, 0.0, 0.0, 0.0], 'home': [0, 0.0, 0.0, 0.0]}  # 行・Σ(1−incl)・Σpressure・Σincl
     raised = [0, 0.0]; flat = [0, 0.0]   # 植民地格の州の行で、その四半期に 2 法のどちらかが ≥1 の国／どちらも 0 の国：行数・Σpressure
     thr = defaultdict(lambda: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])  # (s,q,n) -> [Σcol pop·mil·core, Σhome pop·mil·(1−core), totalPopK, Σcol pop, Σcol pop·core, Σhome pop·(1−core)]
+    secgo = {'Colonial': 0, 'home': 0}   # 追記：goFlag≠0 の行（分離が起きた州）。NG の判定の線（事前登録 段 11）が読む
     for s in seeds:
         r = rows(os.path.join(d, f'secession_s{s}.tsv'))
         if r is None:
@@ -102,6 +120,8 @@ def read(d, seeds):
             key = 'Colonial' if x['tier'] == 'Colonial' else 'home'
             sf, pr, inc = fl(x['suffrageFactorShare']), fl(x['pressureIndex']), fl(x['suffrageInclusionShare'])
             a = sec[key]; a[0] += 1; a[1] += sf; a[2] += pr; a[3] += inc
+            if fl(x['goFlag']) not in (0.0,) and fl(x['goFlag']) == fl(x['goFlag']):
+                secgo[key] += 1
             k = (s, int(x['quarter']), x['nation'])
             pop, mil, core = fl(x['popK']), fl(x['militancyMeanIndex']), fl(x['coreShareMeanShare'])
             t = thr[k]; t[2] = fl(x['totalPopK'])
@@ -113,6 +133,8 @@ def read(d, seeds):
                     tgt[0] += 1; tgt[1] += pr
             else:
                 t[1] += pop * mil * (1.0 - core); t[5] += pop * (1.0 - core)
+    out['K_secession_go_Colonial'] = secgo['Colonial']
+    out['K_secession_go_home'] = secgo['home']
     for key, a in sec.items():
         n = a[0] or 1
         out[f'C_sec_{key}_rows'] = a[0]
