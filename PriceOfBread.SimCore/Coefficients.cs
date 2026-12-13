@@ -50,10 +50,6 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double JointStockInvestBonus = 1.6;    // 株式会社：工業化投資 ×これ（中産の資本が株で工業へ＝資本調達の拡大の proxy）
     public double EquityHeatEuphoria = 0.05;      // 株式バブル（金融改革②）：与信過熱(FinancialHeat 0..1.5)×これ を投資ハードルから減じる＝過熱→株高→投資ブーム→Confidence崩壊で恐慌
     public Share ResearcherFrac = new(0.0);           // インテリのうち研究者になる割合（0=休眠＝厳密恒等）
-    public double UniversityProductivity = 2.0;   // 大学1単位の高等教育の産出（研究者1人あたり）
-    public double HigherEduNeedPerEducated = 0.0; // 高等教育の必要量＝これ×前月EducationFill×識字×人数（0=需要ゼロ＝厳密恒等）
-    public double ModernizationToHigherEdu = 0.0;   // 1=全額が人材（作者の意図する最終形）
-    public int ScholarshipTopStage = 0;   // 教育費の軸（EducationSpending・4 段）の最上段の国だけが、高等教育を買う POP の自己負担を国庫の負担分だけ下げる（買い手の値段の楔＝健康保険 #3 の insure と同型・社会保障法の最上段が年金であるのと同じ型）
     public Share ModernizationToRecruit = new(0.05);   // 近代化予算のうち招聘へ回す割合
     public double RecruitCostPerHead = 100.0;      // 技師1人を呼ぶ基礎費用
     public double RecruitPremiumScale = 0.5;       // 割増の物差し＝相手国の機会がこれだけ上回ると費用が2倍（お雇い外国人は大臣より高給）

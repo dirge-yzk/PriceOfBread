@@ -92,7 +92,7 @@ public sealed partial class Coefficients
     public double AntiHegemonJoinFactor = 0.6;    // 敵が覇権のとき同盟国の参戦閾値をこの倍率に下げる（皆で覇権に雪崩れ込む）
     public double HegemonContainmentTrade = 0.40; // 封じ込めで覇権国が失う交易アクセス＝これ×脅威超過（0で無効）
     public double HegemonContainmentMax = 0.55;   // その上限（交易アクセス floor 0.1 まで落とさず・最大でも交易の約半分まで）
-    public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(高等教育の充足, これ×本人の学校の充足)（0 で高等教育だけ）
+    public double PromotionGateOwnSchooling = 0.15;   // 昇進の門の教育＝max(近代エリートの就学の充足, これ×本人の学校の充足)（0 で近代エリートの就学だけ）
     public double ImmigrationAbsorbExponent = 2.0;   // 受け入れ能力＝(食の充足×住居の充足)^これ（0 以下で 1＝絞らない）
     public double ScarceMineralOnlySulfur = 1.0;   // 1で硫黄5のみを対象にする
     public double SulfurFromPyriteProductivity = 0.7;   // 硫黄法比の生産性（黄鉄鉱法は歩留まりが低い＝高コスト）
