@@ -1,0 +1,13 @@
+# (1867) c256dq 事前登録（恒等・試験だけ・0 の 96）
+[1] 恒等の線。SimCore・Runner・App・Display は 0 行（試験 1 ファイルと measurements と scripts/instruments/c256dq のみ）。予言：挙動への影響 0。腕 Z は起こさない〈AI の推奨〉。
+    名簿：試験のファイルに名簿の値は無い。
+[2] 書き換える Assert：PriceOfBread.Tests/Dq1612FastPathTests.cs :120（開戦した直後の国の輪は新しい交戦の組を見て宥和を押さない）の Assert.Equal(0.0, TensionRampRemaining(p,q)) を 1 本だけ。
+    形 (a)：交戦の組の残りが負でない（Diplomacy.cs:1884 EaseTension が積むのは負・:1874 RaiseTension が積むのは正）。推奨で (a) を選ぶ＝(b) の写しは不要（宥和が通るには rampEmpty が要る :1682/:1696 ため、挑発が先に積まれた組は元から宥和されない）。
+    種：1804 のまま。1803〜1830 の全てで緑なら固定でよい。種の注の長い履歴は 1 行の指し先へ畳む（〔履歴〕の印はこの注に無い）。
+    前提の Assert・対照の件数 atWarPairs>=4・機構の主張は弱めない。足す試験 0 本。
+    読み手：Dq1612FastPathTests.cs :91 の 1 試験だけ。同ファイルの他の試験は触らない。重なり：si（Politics.cs・SuffrageInclusionAlignTests）・sc（c253cr/selftest_cr.py）とファイルの重なり無し。
+[3] 予言：種 1803〜1830 の全てで緑（表は measurements/m1867_20261214_seedprobe_dq.txt）。
+    突然変異 1 本：Diplomacy.cs:1696 の !atWar.Contains(Key(p,q)) を外す（使い捨ての木）→ 直した Assert が赤（日の仏への宥和 -ActionTensionStep が積まれる）。差分と結果は measurements/ にコミット。
+    ソース走査の番人：試験だけの変更・件数の書き換え予言 0。
+[4] 腕 Z：起こさない（git diff --stat で SimCore・Runner・App・Display・データ 0 行）。
+[5] 〈判定: 恒等〉は測った種で一致の名乗りだが、SimCore 0 行なのでビット一致は自明。
