@@ -1,2 +1,8 @@
 plan_start 12-14 04:22 / lines 04:29〜05:21（gi 04:29〜05:02・rn 04:29〜05:13・su 04:29〜05:21）
 merge_start 12-14 05:27（fetch）
+suite0 start 05:29:21 tree 30d5e7ed1 E:
+armz start 05:29:21 tree 30d5e7ed1 D: stage2 PRUNE=0
+armz end 05:56:10 判定: 恒等（judge 05:53:50）
+keep base_ins mv 05:58:18
+old keep D:/PoB_work/keep_1852 deleted 06:02:44
+suite0 end 06:03:36
