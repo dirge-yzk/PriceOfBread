@@ -61,6 +61,7 @@ public class FamineTests
         var c = a.World.Coef;
         var poor = a.World.Regions[1];
         double poor0 = poor.SumPopulation();
+        int chronicNoDrop = 0;   // (1838) c249hl 対照：飢饉死の門の下で平常から落ちていない層×四半期（主張②を読んだ数）
         for (int q = 0; q < 12; q++)
         {
             a.Run(1); b.Run(1);
@@ -74,13 +75,18 @@ public class FamineTests
                 if (!(p.FoodNeed > 1e-9)) continue;
                 double fill = p.FoodMet / p.FoodNeed;
                 metSum += p.FoodMet; needSum += p.FoodNeed; judged++; if (fill < c.FamineDeathFillFloor) below++;
+                // (1838) c249hl ㊴ 同じ前提：λ を月の流れで決めると、1 四半期目に稼ぎの無い工場労働者が 2 回目へ回って充足 0.151→0.000 に落ちた（落ち込み＝駆動 1 は正しい）。
+                //   主張②〈慢性の低さ（平常から落ちていない低さ）は駆動にならない〉は、平常から落ちていない層で読む＝下の対照で、飢饉死の門の下で落ちていない層×四半期を数える。
+                if (!(fill >= p.FoodRef)) continue;
                 Assert.Equal(0.0, Politics.FamineDrive(p, c));   // 慢性の低さは政治の駆動にならない
+                if (fill < c.FamineDeathFillFloor) chronicNoDrop++;
             }
             Assert.True(judged >= 1 && metSum / needSum < c.FamineDeathFillFloor, $"前提：不足州が慢性的に食えていない（{q}四半期目 州の充足 {metSum / needSum:F3}・層 {judged}）");
             Assert.True(below >= 1, $"対照：{q}四半期目に飢饉死の門の下の層が無い");
             for (int i = 0; i < a.World.Regions.Count; i++)
                 Assert.Equal(a.World.Regions[i].SumPopulation(), b.World.Regions[i].SumPopulation());   // 平常を読む物理の経路は無い（厳密一致）
         }
+        Assert.True(chronicNoDrop >= 12, $"(1838) 対照：慢性の低さを読んだ層×四半期が {chronicNoDrop}（12 未満）");
         Assert.True(poor.SumPopulation() < poor0 * 0.8, $"慢性の不足で不足州が減らない（{poor0:F0}→{poor.SumPopulation():F0}）＝物理の経路が止まった");
     }
 
