@@ -1,0 +1,10 @@
+== M1_World_TechLevel_back:   エラー メッセージ:   エラー メッセージ:   エラー メッセージ: 
+  失敗 PriceOfBread.Tests.PatentTechCalcRemovedTests.Worldに技術水準と特許の欄が無い [116 ms]
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1
+  失敗 PriceOfBread.Tests.TechLevelRemovalTests.記録の型と州が技術水準を持たない [1 ms]
+== M2_Coef_PatentInnovationBonus_back:   エラー メッセージ:   エラー メッセージ: 失敗!   -失敗:     2、合格:    12、スキップ:     0、合計:    14、期間: 3 s - PriceOfBread.Tests.dll (net10.0) 
+  失敗 PriceOfBread.Tests.PatentTechCalcRemovedTests.係数に技術の段と特許の係数が無い [3 ms]
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [1
+== M3_Catalog_patent_row_back:   エラー メッセージ: 失敗!   -失敗:     1、合格:    13、スキップ:     0、合計:    14、期間: 2 s - PriceOfBread.Tests.dll (net10.0) 
+  失敗 PriceOfBread.Tests.PatentTechCalcRemovedTests.発見の表に特許の行が無く_開幕の既知の名は全�
+MUTDONE

@@ -60,3 +60,23 @@
   --cost-allow は不要（.cost の件数は同じ予言）。
 
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して作者のセッションへ報告する。
+
+[追記 1]（実装の後・腕 Z の前に書く＝結果の後の変更ではなく、事前登録 [3][4] の〈後で追記〉と書いた欄を埋める）
+  短いプローブ（使い捨て・1 種・計器つき・全 668 四半期）：出力 D:/PoB_work/c249pt_work/out_pr_1/ins（147 表）を keep_1836/base_ins の seed 1 と比べた。
+    バイト一致 140 表。違う 7 表の中身：
+      disc_s（58 行）＝基準にだけある行が 58 行・全て行の名が〈特許〉（特許の発見の記録）。腕に足された行は 0。他の行は全行一致（順序も同じ）。
+      flow_s・cearn_s・cpop_s・dep_s＝呼び出しの行番号の鍵だけ（Simulation.cs −1・MultiNationSim.cs −18 ほか＝削った行数）。数値の列は一致。ident_check.py の既知の揺れ（呼び出し位置・経路の行番号の写し）が見る物。
+      burscan_s の seconds・clock_s の壁時計の列＝ident.cfg の KNOWN にある時間の列。
+    推定の計算量（1 種）：232.9 秒（m1836 の M は 232.6・10 種と 1 種で母集団が違うので並べない＝合流の .cost で読む）。
+  腕 Z の宣言（確定）：
+    --rewritten-tables disc_s@scripts/instruments/c249pt/disc_minus_patent.py（台本は基準の表から〈特許〉の行だけを除いた物と腕の表がバイト一致なら 0＝probe で 0 を確かめた）
+    --tests-delta -11（消した試験 15 本〔DiscoveryEngineerTests 1・ModernizeReturnAndScoreTests 2・NationModelTests 1・PolityTests 1・Stage2Tests 3・TechBracketRemovalTests 2・TechInstitutionTests 3・TechLevelRemovalTests 2〕・足した 4 本〔PatentTechCalcRemovedTests〕＝フルスイートの --list-tests と突き合わせて確定・食い違えば下で書き直す）
+    --cost-allow は不要。
+  書き換えた試験の行（★(743)/㉜ の改め・旧の規則そのもの＝技術水準の成長と特許の速めを固定する番人は、機構ごと消えるので削除）：
+    削除＝Stage2Tests の 3 本（自由国は専制より技術が伸びる・同一シードの技術軌跡・Elite が無ければ伸びない）・TechInstitutionTests の 3 本（自由国の到達〔Skip 済み〕・宗教国の停滞・単独国の決定論）・
+    NationModelTests の教育で技術が分かれる・PolityTests の自由度の閾値・TechBracketRemovalTests の T1/T2（技術水準に依らない）・ModernizeReturnAndScoreTests の 2 本（設備の収益が技術水準に依らない）・
+    DiscoveryEngineerTests の技術水準を読まない・TechLevelRemovalTests の 2 本（近代化費用の遅れ・技術の遅れが姿勢に入らない）。
+    性質〈技術水準が結果を動かさない〉は、欄が消えたことを PatentTechCalcRemovedTests と TechLevelRemovalTests の型の検査（World の欄が無い）が守る＝黙って消していない。
+    編集＝TechLevel・WorldTechLevel を置くだけの行を消した（Assert の式は変えない）：DiscoveryClockTests・FuelOperatingCostTests・InstitutionAnchorTests・ModernizeReturnAndScoreTests・StartWarmupTests・TechBracketRemovalTests・DiscoveryScoreTests・Stage3Tests。
+    件数の番人：DiscoveryScoreTests の制度と思想の行の件数 6→5（特許を消した＝予言どおり）・UnitTypeTests の宣言の表から CatchupFraction ほか 2 行。
+  突然変異（measurements/m1840_20261213_mutation_pt.txt・.sh）：M1 World に TechLevel を戻す→赤 3 本・M2 PatentInnovationBonus を戻す→赤 2 本・M3 特許の行を戻す→赤 1 本。
