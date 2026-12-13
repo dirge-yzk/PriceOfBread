@@ -110,6 +110,25 @@ public class PlayHarnessRpTests
     }
 
     [Fact]
+    public void T4b_補助金の拒みは半棟に満たない国営の持分でも本体のCanSubsidizeと同じ答え()
+    {
+        var (_, w) = Board();
+        var (ri, gi, p) = NoFactorySite(w);
+        string rn = w.Regions[ri].Name, gn = Catalog.Goods[gi].Name;
+        p.BuiltScale = 1e-3;                                     // 半棟に満たない国営の持分（四捨五入の棟では 0）
+        Assert.Equal(0, w.StateUnitsOf(p)); Assert.Equal(0, w.PrivateUnitsOf(p));   // 前提＝整数の棟では工場が無く見える盤面
+        Assert.True(p.StateTarget == 0 && p.ConstructionLeft <= 0, "前提が崩れた");
+        Assert.True(w.CanSubsidize(ri, gi).Ok, "前提＝本体は可とする");
+        string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
+        Assert.StartsWith("補助金", r);                          // 本体と同じ答え（通る）
+        Assert.Equal(0.5, p.SubsidyRate.Value, 9);
+        p.BuiltScale = 0;
+        p.SubsidyRate = new Share(0);
+        Assert.StartsWith("⚠補助金", PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5"));   // 何も無い盤面は拒む（対照）
+        Assert.Equal(0.0, p.SubsidyRate.Value);
+    }
+
+    [Fact]
     public void T5_通貨制度の目標は段の外を拒む()
     {
         var (_, w) = Board();
