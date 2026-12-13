@@ -1,0 +1,41 @@
+(1854) 事前登録 c253lr（恒等・一掃の束 2 の残り (c)＝銀行の貸出の利払いの枝）  署名: Claude Sonnet 5.5
+基線 m1852（木 a6b545a02）・枝 c253lr は b8b04886e から。
+
+[1] 恒等の線・予言 0
+- 既定 0 の係数 2 本（LoanSpreadPerYear・PolicyRateLoanWeight）でしか通らない Credit.Step の利払いの枝（loanRate > 1e-12）と、それだけが読む名を消す。
+- 既定では loanRate = 0 + 0×InterestRate = 0（InterestRate は有限）＝枝に入らない＝軌道は変わらない。浮動小数の順序が変わる箇所は無い（式を移さず消すだけ）。
+- 予言：成績表（素 5 種・計器つき 10 種・S11）と .cost の件数は m1852 と同じ。推定の秒は ±0。軌道が動いたら恒等でない＝外す（結果の前に書く）。
+
+[2] 消す物と残す物
+消す（名前・場所）
+- World.LoanRatePerYear（World.cs:383・履歴の印の注は残す）
+- Coefficients.LoanSpreadPerYear（p03:70）・PolicyRateLoanWeight（p03:71）・InterestCapitalization（p04:149）
+- Credit.cs:52〜:89 の利払いの枝一式（Instruments.InvfinInterest の呼びを含む）
+- 計器 InstrumentsInvfin.cs：InvfinLoanRate・InvfinInterest・InvfinNat.IntPaid/IntCap・A(IntPaid)・A(IntCap)・A(InvfinLoanRate)。列 creditInterestPaidSincePrevCall・creditInterestCapitalizedSincePrevCall・loanRatePerYearAtCall（InvfinHeaderText・40 列→37 列）
+- PlayText.BankLine の貸出金利の部分・PlayHarness.cs:358 の貸出金利・Display/FiscalTables.cs の LoanRateVisible と loan の行
+- DormantIdentityTests の DormantZeroFields の 3 名・UnitTypeTests の型の表 3 行と往復の LoanSpreadPerYear 2 行・flag_life.tsv の PolicyRateLoanWeight と InterestCapitalization の行
+残す
+- World.InterestRate・Credit.cs の与信の段（:40〜:50 の目標と MoveLoans）・Bank.Loans・外債と国債と外資の利子（ForeignIntPaidThisQuarter ほか）。
+- 名簿の他の値（World.cs・p03・p04 の他の名）は別の機構の物＝触れない。
+
+読み手の grep（b8b04886e の木・SimCore・Runner・App・Display・Tests・scripts・measurements の台本）
+- SimCore：World.cs:383・Credit.cs:52/:72/:73・PlayText.cs:187〜:192・InstrumentsInvfin.cs・p03・p04（上の消す物で全部）。App 0 件・Runner は PlayHarness.cs:358 のみ・Display は FiscalTables.cs:256/:296 のみ。
+- Tests：InvfinInstrumentTests.cs:195/:196/:208〜:250（T4 の 2 行と T4b 全体）・MoneyThemeTests.cs:23〜:24/:38/:61〜:66・UnitTypeTests.cs:132/:206/:263/:443/:463・DormantIdentityTests.cs:275/:277・PlayTextTests.cs:160〜:167。
+- scripts：c160lw/mut.py（μ2 は InvfinInterest を指す。旧の線の使い捨て・枝ごと消えるので触れない）・flag_life.tsv:27/:113。measurements の読み手：列名 3 本を読む台本は 0 件（grep 済み）。POB_COEF の名前：スクリプトの設定に 0 件。SaveGame は名前と型の反射＝係数の欄が減るだけ。
+- 他の線との重なり：lb は World.cs の法の行（:97 ほか）と別の行・DormantIdentityTests・UnitTypeTests・RetiredNameRosterTests は自分の名の行だけ。PlayTextTests.cs は lb が触らない（lb の持ち物に無い）。
+
+[3] 足す試験と突然変異・走査の番人
+- 試験（InvfinInstrumentTests.cs）：InvfinHeaderText の列の数＝37 と、1 行の欄の数が一致する（既存の h.Length の Assert を 40→37 に取り直す＝件数は予言どおりのとき）。行の欄は A() の数と一致（同じテストの rows の列数で読む）。
+- 試験（新）：反射で World・Coefficients・Instruments の型に消した 5 名（LoanSpreadPerYear・PolicyRateLoanWeight・LoanRatePerYear・InvfinLoanRate・InterestCapitalization）の欄・口が無い（期待値は名簿の正規表現と別の出所＝文字列の配列を試験の中に直書き）。
+- 突然変異 M1：InvfinHeaderText に列 loanRatePerYearAtCall を戻す → 列の数の試験（Assert.Equal(37, h.Length)・ヘッダーと rows の長さ）が赤。差分を measurements/ にコミットする。
+- 名簿の番人：DeletedLr1854 を RetiredNameRosterTests に足す（束 2 の行の直後・名 5 本）。突然変異：World.cs に LoanSpreadPerYear の名を戻す → 名簿が赤。
+- 消す試験：T4b（InvfinInstrumentTests）と 民間貸出金利_有効化でも純移転で貨幣保存が保たれる（MoneyThemeTests）＝枝を通すためだけに係数を置く試験。消す数 2・--tests-delta -2（PlayTextTests の 1 本は貸出金利の文を外して名を替える＝数は変わらない。足す反射の試験 +1 は、合わせて --tests-delta -1 と予言する。実測と合わなければ報告で訂正を名乗る）。
+- 走査の番人（㉘）の点検：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は、このコードを触らない（枝の中の new MoneyStock( は無い・Instruments の型の外への取り出しの数 "5 か所" は InvfinLoanRate の消去で 5→4 になる可能性がある＝ValueCountRatchetTests の "Instruments" の数を grep で数え直し、変わるなら 1 つ減ると予言する）。書き換える件数の予言：ValueCountRatchetTests 1 行（−1）・DormantZeroFields 3 行・型の表 3 行。
+
+[4] 合流の腕 Z に渡す宣言（ident.sh の旗の字のまま）
+--removed-cols invfin_s:creditInterestPaidSincePrevCall,creditInterestCapitalizedSincePrevCall,loanRatePerYearAtCall --tests-delta -1
+- 素の 5 種・計器つき 10 種が m1852 と名乗り行を除いて全行一致。invfin_s の表は宣言した 3 列だけ消える＝段 2 の見込み。段 1 だった場合の読みの規則：宣言した列の外の差が 0 行なら恒等と読む（invfin_s の旗は --removed-cols の宣言どおり）。
+- .cost の件数と推定の秒は m1852 と同じ（±0）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。外れたら（軌道が動いたら）外して報告に回す。
+- 自前の ident・フルスイートの前の絞った試験は回さない。最後の木でフルスイート（SKIPINS=1）と走査の束を緑で回す。
