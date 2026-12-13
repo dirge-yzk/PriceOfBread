@@ -6,3 +6,4 @@ armz end 05:56:10 判定: 恒等（judge 05:53:50）
 keep base_ins mv 05:58:18
 old keep D:/PoB_work/keep_1852 deleted 06:02:44
 suite0 end 06:03:36
+records 06:06〜06:14
