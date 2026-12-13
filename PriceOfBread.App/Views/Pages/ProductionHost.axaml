@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceOfBread.App.ViewModels"
+             xmlns:pages="using:PriceOfBread.App.Views.Pages"
+             xmlns:ctl="using:PriceOfBread.App.Controls"
+             x:Class="PriceOfBread.App.Views.Pages.ProductionHost"
+             x:DataType="vm:GameViewModel">
+    <!-- Views/Pages/ProductionHost.axaml ＝ 生産のページの入れ物（作者の指示 2026-12-05「今の形は残し、新たな形を試したい」）。
+         上の行の押し釦で、盤の形（供給の網・ProductionPage）と財の流れの形（ProductionFlowPage）を切り替える。どちらも同じ選び（ProdSelectedKey）を読む。 -->
+    <!-- 上の行（作者の指示 2026-12-09「全体に対する工場の席と労働力は横並びにして、生産タブのヘッダー部に表示」）：形の押し釦｜自国の工場全体の定員の棒｜労働力の表。
+         どちらの形でも見える（盤の欄の「労働力」と、流れの形の左上の棒はここへ移した）。 -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,24,360,24,Auto" Margin="6,4,6,4">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top">
+                <Button Classes="mini" Classes.active="{Binding ProdBoardMode}" Content="供給の網" Command="{Binding ShowProdBoardCommand}"/>
+                <Button Classes="mini" Classes.active="{Binding ProdFlowMode}" Content="財の流れ" Command="{Binding ShowProdFlowCommand}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Top" IsVisible="{Binding ProdHasSeatsAll}">
+                <TextBlock Text="工場の定員" Classes="section" FontSize="{StaticResource FontSmall}"/>
+                <ctl:SeatBars Line="{Binding ProdSeatsAll}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="2" VerticalAlignment="Top">
+                <TextBlock Text="労働力" Classes="section" FontSize="{StaticResource FontSmall}"/>
+                <ctl:TableView Snapshot="{Binding ProdLaborTable}"/>
+            </StackPanel>
+        </Grid>
+        <pages:ProductionPage Grid.Row="1" IsVisible="{Binding ProdBoardMode}"/>
+        <pages:ProductionFlowPage Grid.Row="1" IsVisible="{Binding ProdFlowMode}"/>
+    </Grid>
+</UserControl>

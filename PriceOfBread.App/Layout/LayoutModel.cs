@@ -7,17 +7,17 @@ using PriceOfBread.SimCore.Display;
 
 namespace PriceOfBread.App.Layout;
 
-/// <summary>画面に出せるもの＝7 ページと地図と州の窓。宣言の順が <see cref="PageKeys"/> のページの順（地図・州は後ろ＝キーを持たない）。
-/// 地図と生産は背景・それ以外の 6 ページと州は浮かぶ窓（州＝地図で指している州の情報。釦もキーも持たず、最初から開いている）。</summary>
-public enum Slot { Production, Market, FiscalMoney, Population, PoliticsLaw, DiplomacyWar, Discovery, Map, Province }
+/// <summary>画面に出せるもの＝11 ページと地図と州の窓。宣言の順が <see cref="Page"/> の宣言の順（キーの割り当て・釦の並びは <see cref="PageKeys.HeaderOrder"/>）（地図・州は後ろ＝キーを持たない）。
+/// 地図と生産は背景・それ以外の 8 ページと州は浮かぶ窓（州＝地図で指している州の情報。釦もキーも持たず、最初から開いている）。</summary>
+public enum Slot { Production, Market, FiscalMoney, Population, PoliticsLaw, DiplomacyWar, Discovery, Trade, Finance, Rights, ProvinceList, Map, Province }
 
 /// <summary>画面に出せるものの名前とキー。キーは本体の <see cref="PageKeys"/> が持つ。ここは引くだけ。</summary>
 public static class SlotInfo
 {
     public static readonly IReadOnlyList<Slot> All = Enum.GetValues<Slot>();
 
-    /// <summary>ヘッダーの押し釦に並ぶもの（7 ページ。地図は釦を持たない）。</summary>
-    public static readonly IReadOnlyList<Slot> Pages = All.Where(s => s != Slot.Map && s != Slot.Province).ToArray();
+    /// <summary>ヘッダーの押し釦に並ぶもの（9 ページ。並びは本体の PageKeys.HeaderOrder。地図は釦を持たない）。</summary>
+    public static readonly IReadOnlyList<Slot> Pages = PageKeys.HeaderOrder.Select(p => (Slot)(int)p).ToArray();
 
     public static string Name(Slot s) => s == Slot.Map ? PageKeys.MapName : s == Slot.Province ? "州" : PageKeys.Name((Page)s);
     /// <summary>文字のキー。生産（Tab）と地図（キー無し）は '\0'。</summary>
@@ -45,6 +45,8 @@ public sealed class LayoutModel
     /// <summary>背景＝地図か生産（この 2 つだけ）。初めは地図。</summary>
     public Slot Background { get; private set; } = Slot.Map;
     public bool LeftOpen { get; private set; } = true;
+    /// <summary>年表の帯を出すか（作者指示 2026-11-23「年表は閉じるボタンを実装」）。閉じると盤の左下に開く釦だけが残る。</summary>
+    public bool ChronicleOpen { get; private set; } = true;
 
     private readonly List<Slot> _open = new();                       // 開いている窓。後ろほど前（重なりの順）
     private readonly Dictionary<Slot, WindowRect> _rects = new();    // 覚えている位置と大きさ（利用者が動かした物・開閉に依らず残る・保存する）
@@ -73,6 +75,7 @@ public sealed class LayoutModel
     {
         if (!IsWindow(slot))
         {
+            if (slot == Slot.Production) Close(Slot.Province);   // 生産を開いたら州の窓は閉じる（Tab・ヘッダーの釦・問題の飛び先のどれでもここを通る）
             if (slot == Background) return;
             Background = slot;
             Raise();
@@ -119,6 +122,13 @@ public sealed class LayoutModel
         Raise();
     }
 
+    public void SetChronicleOpen(bool open)
+    {
+        if (open == ChronicleOpen) return;
+        ChronicleOpen = open;
+        Raise();
+    }
+
     // ---- 窓の位置と大きさ ----
 
     /// <summary>覚えている位置と大きさ（無ければ null）。</summary>
@@ -127,6 +137,7 @@ public sealed class LayoutModel
     /// <summary>位置と大きさを覚える（ドラッグや大きさの変更が終わったとき）。非有限の値は捨てる・最小の大きさへ丸める。変わらなければ何もしない。</summary>
     public void SetRect(Slot slot, WindowRect rect)
     {
+        if (slot == Slot.Province) return;   // 州の窓は左上に固定（位置は覚えない・作者の指示 2026-11-23）
         if (!IsWindow(slot) || !(double.IsFinite(rect.X) && double.IsFinite(rect.Y) && double.IsFinite(rect.W) && double.IsFinite(rect.H))) return;
         rect = new WindowRect(rect.X, rect.Y, Math.Max(MinWindowWidth, rect.W), Math.Max(MinWindowHeight, rect.H));
         if (_rects.TryGetValue(slot, out var cur) && cur == rect) return;
@@ -141,15 +152,13 @@ public sealed class LayoutModel
     public void SetAuto(Slot slot, WindowRect rect) { if (IsWindow(slot)) _auto[slot] = rect; }
 
     /// <summary>州の窓の位置と大きさ（幅は固定・左上）。</summary>
-    public static WindowRect ProvinceRect(double hostW, double hostH) => Fit(new WindowRect(12, 12, 460, Math.Min(420, hostH - 24)), hostW, hostH);
+    /// <summary>州の窓と盤の端の隙間（px）。</summary>
+    public const double ProvinceGap = 16;
 
-    /// <summary>ページごとの窓の初めの幅＝中身の自然な幅（列の幅の合計と欄の余白）。市場・財政・POP の 3 枚が 1920 幅の盤（左の列を除く約 1660）に横に並ぶ幅。</summary>
-    public static double DefaultWidth(Slot slot) => slot switch
-    {
-        Slot.Market => 480,        // 1 列に積む（値段の表と輸出入の表が縦に並ぶ）
-        Slot.Population => 620,    // 階級の表の幅
-        _ => 540,
-    };
+    public static WindowRect ProvinceRect(double hostW, double hostH) => Fit(new WindowRect(ProvinceGap, ProvinceGap, 460, Math.Min(420, hostH - 2 * ProvinceGap)), hostW, hostH);
+
+    /// <summary>ページごとの窓の初めの幅＝中身の自然な幅（頁ごとの見積りは <see cref="PriceOfBread.App.Views.Pages.PageSizes"/> の 1 本）。盤に入る列の数の選びは窓の層が中身の高さを測って決める。</summary>
+    public static double DefaultWidth(Slot slot) => PriceOfBread.App.Views.Pages.PageSizes.DefaultWidth(slot);
 
     /// <summary>大きさ（<paramref name="w"/>×<paramref name="h"/>）の窓を、<paramref name="occupied"/> の窓と重ならない次の空き場所（左から右・上から下）へ置く。
     /// 空きが無ければ窓ごとに少しずつずらした重ね方（<paramref name="slot"/> の番号で決まる起点）。領域の中に収める。</summary>
@@ -194,7 +203,7 @@ public sealed class LayoutModel
     /// <summary>初めの配置へ戻す（撮影が毎回同じ所から始める）。</summary>
     public void Reset()
     {
-        Background = Slot.Map; LeftOpen = true;
+        Background = Slot.Map; LeftOpen = true; ChronicleOpen = true;
         _open.Clear(); _rects.Clear(); _auto.Clear();
         Raise();
     }
@@ -205,11 +214,12 @@ public sealed class LayoutModel
     {
         public int Version { get; set; }      // 形の版。旧の版の窓の大きさと位置は読み捨てる
         public bool LeftOpen { get; set; } = true;
+        public bool ChronicleOpen { get; set; } = true;
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public Dictionary<string, double[]>? Windows { get; set; }   // 窓の名前 → [X, Y, W, H]
     }
 
-    private const int FormatVersion = 2;   // 2＝窓の初めの大きさを小さくした版（旧の大きな窓の大きさを持ち越さない）
+    private const int FormatVersion = 5;   // 5＝窓の大きさを変えられない版（作者 2026-12-09・旧の版で変えた大きさを持ち越さない）・4＝窓そのものを流さない版（作者の指示 2026-11-29「メニューは必ずスクロールが出ないようにする」＝旧の版で覚えた小さな窓は中身を欄の中で流してしまう）・2＝窓の初めの大きさを小さくした版（旧の大きな窓の大きさを持ち越さない）・3＝初めの大きさで全部が見える版（作者指示 2026-11-23。左右に並べる頁を狭い旧の幅で開くと 1 列に落ちる＝収支が支出と収入を縦に積んでいた）
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, IncludeFields = false };
 
@@ -217,6 +227,7 @@ public sealed class LayoutModel
     {
         Version = FormatVersion,
         LeftOpen = LeftOpen,
+        ChronicleOpen = ChronicleOpen,
         Windows = _rects.Count == 0 ? null : _rects.OrderBy(kv => (int)kv.Key).ToDictionary(kv => kv.Key.ToString(), kv => new[] { kv.Value.X, kv.Value.Y, kv.Value.W, kv.Value.H }),
     }, JsonOptions);
 
@@ -231,10 +242,11 @@ public sealed class LayoutModel
             var d = JsonSerializer.Deserialize<Dto>(json, JsonOptions);
             if (d is null) return m;
             m.LeftOpen = d.LeftOpen;
+            m.ChronicleOpen = d.ChronicleOpen;
             if (d.Windows is not null && d.Version >= FormatVersion)
                 foreach (var (name, v) in d.Windows)
                 {
-                    if (!Enum.TryParse<Slot>(name, out var slot) || !Enum.IsDefined(slot) || !IsWindow(slot) || v is not { Length: 4 }) continue;   // 知らない窓・壊れた記録は捨てる
+                    if (!Enum.TryParse<Slot>(name, out var slot) || !Enum.IsDefined(slot) || !IsWindow(slot) || slot == Slot.Province || v is not { Length: 4 }) continue;   // 知らない窓・壊れた記録は捨てる
                     if (!v.All(double.IsFinite)) continue;
                     m._rects[slot] = new WindowRect(v[0], v[1], Math.Max(MinWindowWidth, v[2]), Math.Max(MinWindowHeight, v[3]));
                 }

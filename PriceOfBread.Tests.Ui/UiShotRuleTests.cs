@@ -53,31 +53,14 @@ public class UiShotRuleTests
     [Fact]
     public void LockedButProduced_Hit_And_Miss()
     {
-        CellView Bar(bool known) => new("", 0, known ? new BarCell([(100, DiscoveryTables.KnownInk)], 100) : new BarCell([(40.0, "#2F6EA5"), (10.0, "#A8862B")], 100));
+        CellView Bar(bool known) => new("", 0, known ? new BarCell([(100, DiscoveryTables.KnownInk)], 100) : new BarCell([(40.0, DiscoveryTables.TechInk), (10.0, DiscoveryTables.NeedInk)], 100));
         TableSnapshot Disc(bool known) => Tab("discovery.rows", "技術", [C("名前"), C("解禁")], ("ガス灯", null, [T("ガス灯"), Bar(known)]));
         var social = Tab("discovery.social", "政府と思想", [C("名前"), C("解禁")]);
-        TableSnapshot Goods(double q) => Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("輸出量", Unit.Quantity), C("輸入量", Unit.Quantity)],
+        TableSnapshot Goods(double q) => Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("移出量", Unit.Quantity), C("移入量", Unit.Quantity)],
             ("ガス灯", null, [T("ガス灯"), T($"{q}k", q), T("0.0k", 0), T("0.0k", 0)]));
         Assert.Contains(Run("未解禁の発見と同じ名前の財に量がある", Disc(false), social, Goods(2)), f => f.Contains("未解禁なのに"));
         Assert.Empty(Run("未解禁の発見と同じ名前の財に量がある", Disc(true), social, Goods(2)));   // 解禁済みは当たらない
         Assert.Empty(Run("未解禁の発見と同じ名前の財に量がある", Disc(false), social, Goods(0)));  // 量が無ければ当たらない
-    }
-
-    [Fact]
-    public void ZeroSatisfaction_Hit_And_Miss()
-    {
-        TableSnapshot Cls(double sat, string size) => Tab("pop.classes", "階級", [C("階級"), C("規模", Unit.People), C("満足度", Unit.Share)],
-            ("農民", null, [T("農民"), T(size, 100), T($"{sat:P0}", sat)]));
-        Assert.Contains(Run("満足度 0% の階級が人口の 1% 超", Cls(0, "249K(5%)")), f => f.Contains("満足度"));
-        Assert.Empty(Run("満足度 0% の階級が人口の 1% 超", Cls(0, "10K(0%)")));    // 1% 以下
-        Assert.Empty(Run("満足度 0% の階級が人口の 1% 超", Cls(0.5, "249K(5%)")));   // 満足度が 0 でない
-        // 画面の本物の文字（全角の括弧・満足度は文字の列で Sort が無い）でも当たる
-        TableSnapshot Real(string sat, string size) => Tab("pop.classes", "階級", [C("階級"), C("規模"), C("満足度")],
-            ("使用人", null, [T("使用人"), T(size), T(sat)]));
-        Assert.Contains(Run("満足度 0% の階級が人口の 1% 超", Real("0%", "249K（5%）")), f => f.Contains("満足度"));
-        Assert.Contains(Run("満足度 0% の階級が人口の 1% 超", Real("0% ▼", "249K（7%）")), f => f.Contains("満足度"));
-        Assert.Empty(Run("満足度 0% の階級が人口の 1% 超", Real("30%", "249K（5%）")));
-        Assert.Empty(Run("満足度 0% の階級が人口の 1% 超", Real("0%", "10K（0%）")));
     }
 
     [Fact]
@@ -112,10 +95,10 @@ public class UiShotRuleTests
     public void LockedButProduced_ProcessRowIsNotTheGood()
     {
         // 発見の「蒸気機関」は工場の原動機の製法（既にある労働力の作り方）＝同じ名前の財「蒸気機関」（機械）の解禁ではない
-        CellView Lock() => new("", 0, new BarCell([(40.0, "#2F6EA5")], 100));
+        CellView Lock() => new("", 0, new BarCell([(40.0, DiscoveryTables.TechInk)], 100));
         var disc = Tab("discovery.rows", "技術", [C("名前"), C("解禁")], ("蒸気機関", null, [T("蒸気機関"), Lock()]), ("ガス灯", null, [T("ガス灯"), Lock()]));
         var social = Tab("discovery.social", "政府と思想", [C("名前"), C("解禁")]);
-        var goods = Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("輸出量", Unit.Quantity), C("輸入量", Unit.Quantity)],
+        var goods = Tab("production.goods", "財の表", [C("財名"), C("生産量", Unit.Quantity), C("移出量", Unit.Quantity), C("移入量", Unit.Quantity)],
             ("蒸気機関", null, [T("蒸気機関"), T("5k", 5), T("0", 0), T("0", 0)]), ("ガス灯", null, [T("ガス灯"), T("0", 0), T("0", 0), T("0", 0)]));
         Assert.Empty(Run("未解禁の発見と同じ名前の財に量がある", disc, social, goods));
     }

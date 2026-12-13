@@ -15,7 +15,7 @@ namespace PriceOfBread.App.ViewModels;
 
 public partial class GameViewModel
 {
-    // 旧SatBars（満足度チャート）・旧Notifications（外交生ログ）＝XAML未バインドの死構築を削除（監査2026-07-12 死16。満足度はヘッダーの年次グラフ・外交はニュース配達が現役）
+    // 旧SatBars（満足度チャート）・旧Notifications（外交生ログ）＝XAML未バインドの死構築を削除（監査2026-07-12 死16。外交はニュース配達が現役）
     public ObservableCollection<AlertRow> Alerts { get; } = new();   // 出来事（表示中＝フィルタ適用後）
     // 出来事のフィルタ（2026-07-19・2026-10-23 に 3 つへ）：全国（すべて）・列強（列強が関わる出来事）・自国（自国が当事者）。全件は _allAlerts に保持し、表示は Alerts へ流す。
     private readonly List<AlertRow> _allAlerts = new();
@@ -33,6 +33,18 @@ public partial class GameViewModel
     private bool NewsPasses(bool mine, bool great) => NewsFilter switch { "mine" => mine, "great" => great, _ => true };
     /// <summary>列強が関わる出来事か。列強の判定は外交の既存の定義（<see cref="Diplomacy.IsGreatPower"/>＝国力の順位）をそのまま使う。
     /// 本文に名前が出る国（旧名も）に列強がいれば真・自国の出来事は自国が列強のときも真。</summary>
+    /// <summary>本文で最初に出る国の国旗（国名が出ない本文は null）。</summary>
+    private Avalonia.Media.IImage? FirstNationFlag(string body)
+    {
+        string? best = null; int at = int.MaxValue;
+        foreach (var p in _sim.Diplomacy.Powers)
+        {
+            int i = body.IndexOf(p.Name, StringComparison.Ordinal);
+            if (i >= 0 && i < at && MentionsName(body, p.Name)) { best = p.Name; at = i; }
+        }
+        return best is null ? null : PriceOfBread.App.Controls.FlagIcons.Of(best);
+    }
+
     private bool InvolvesGreatPower(string body, bool mine)
     {
         var dip = _sim.Diplomacy;
@@ -89,19 +101,18 @@ public partial class GameViewModel
 
     /// <summary>前の四半期から前提の門が閉から開になった法の段を、待ちの束へ積み・報せの欄に 1 行残す（観戦では束へ積まない＝窓を出さない）。
     /// 差分の規則（同じ段・初めて開いた段だけ）は <see cref="LawOpenings.Opened"/>。世界には書かない。</summary>
-    private void DetectLawOpenings(Action<string, string, IBrush> notice)
+    private void DetectLawOpenings(Action<Page?, string, IBrush> notice)
     {
         var now = LawOpenings.Snapshot(_player);
         var opened = LawOpenings.Opened(_lawGatePrev, now, _lawSeen);
         _lawGatePrev = now;
         if (opened.Count == 0) return;
-        notice("🗳", "新たに設定できる法：" + string.Join("・", opened.Select(d => d.Name)), NewsBlue);
+        notice(Page.PoliticsLaw, "新たに設定できる法：" + string.Join("・", opened.Select(d => d.Name)), NewsBlue);
         if (!Spectating) _lawOpenPending.AddRange(opened);
     }
 
     private void DetectEvents()
     {
-        SampleWorldPrices();   // 財パネルの世界価格スパークライン（40四半期・2026-07-24）：四半期ごとにサンプル
         var powers = _sim.Diplomacy.Powers;
         // 分離独立の建国（新国家の誕生・R8民族分離）：前四半期になかった実国のIdが現れたらワールドニュース。count変動に強いId基準（初回は積まず基準化のみ）。
         var curIds = new System.Collections.Generic.HashSet<long>();
@@ -110,7 +121,7 @@ public partial class GameViewModel
             foreach (var p in powers)
                 if (p.Nation is { } nw && !_prevPowerIds.Contains(p.Id))
                 {
-                    QueueNewsText("🏛", $"{p.Name}が独立して建国された", NewsGold, nw.Latitude, nw.Longitude, false); Annal("🏛", $"{p.Name}が独立して建国");
+                    QueueNewsText(Page.DiplomacyWar, $"{p.Name}が独立して建国された", NewsGold, nw.Latitude, nw.Longitude, false); Annal(Page.DiplomacyWar, $"{p.Name}が独立して建国");
                     // ★内戦の陣営選択（P8・2026-09-06）：自国を親とする内戦タグの戦争の相手＝自国から立った反乱国家。既にモーダルが開いていれば今回は出さない（排他連鎖）。
                     if (_player.SelfPower is { } meP && !AnyPopupOpen && !Spectating)   // 観戦では陣営を選ばない（選ぶ主体が居ない）
                         foreach (var w2 in _sim.Diplomacy.Wars)
@@ -159,15 +170,15 @@ public partial class GameViewModel
                     if (!_prevCivilWarKeys.Contains(k))
                     {
                         bool mineCw = cwp.Nation == _player;
-                        QueueNews("ev_civilwar", cwp.Name, cwp.Nation?.Latitude ?? 0, cwp.Nation?.Longitude ?? 0, mineCw);
-                        Annal("⚔", $"{cwp.Name}で内戦：{reb.Name}が地図の上に立った");
+                        CountNews("内戦の始まり", false);   // 年表へは流さない（外交ログの内戦の始まりと同じ出来事が 2 行になるため）＝年代記は残す
+                        Annal(Page.DiplomacyWar, $"{cwp.Name}で内戦が起き、{reb.Name}が立った");
                     }
                 }
             foreach (var k in _prevCivilWarKeys)
                 if (!curKeys.Contains(k))
                 {
                     string pname = powers.FirstOrDefault(p => p.Id == (int)(k >> 32))?.Name ?? "";
-                    Annal("🕊", pname.Length > 0 ? $"{pname}の内戦が決着した" : "内戦が決着した");   // 詳細（再併合/革命/分断）は外交ログが持つ＝二重に書かない
+                    Annal(Page.DiplomacyWar, pname.Length > 0 ? $"{pname}の内戦が決着した" : "内戦が決着した");   // 詳細（再併合/革命/分断）は外交ログが持つ＝二重に書かない
                 }
             _prevCivilWarKeys = curKeys;
         }
@@ -179,11 +190,11 @@ public partial class GameViewModel
             bool mine = w == _player;
             long id = powers[i].Id;
             if (_prevPolities.TryGetValue(id, out var prev) && w.Polity != prev)
-            { QueueNews("ev_revolution", powers[i].Name, w.Latitude, w.Longitude, mine, PolityRegimeJa(w.Polity)); Annal("🏛", $"{powers[i].Name}：{PolityRegimeJa(prev)} → {PolityRegimeJa(w.Polity)}"); }
+            { QueueNews("ev_revolution", powers[i].Name, w.Latitude, w.Longitude, mine, powers[i].Name, PolityRegimeJa(w.Polity)); Annal(Page.Rights, $"{powers[i].Name}：{PolityRegimeJa(prev)} → {PolityRegimeJa(w.Polity)}"); }
             // 恐怖政治（タスクB）：粛清累計が増えた＝急進革命で旧支配層が粛清・亡命した。Id基準で前回値と比較。
             double prevPurge = _prevTerror != null && _prevTerror.TryGetValue(id, out var pv) ? pv : w.TerrorPurgeCumulative;
             if (w.TerrorPurgeCumulative > prevPurge + 1e-6)
-                QueueNewsText("⚔", $"{powers[i].Name}で恐怖政治：旧支配層が粛清された（{Fmt.PopFmt(w.TerrorPurgeCumulative - prevPurge)}）", NewsRed, w.Latitude, w.Longitude, mine);
+                QueueNewsText(Page.Rights, $"{powers[i].Name}で恐怖政治：旧支配層が粛清された（{Fmt.PopFmt(w.TerrorPurgeCumulative - prevPurge)}）", NewsRed, w.Latitude, w.Longitude, mine);
             if (_prevTerror != null) _prevTerror[id] = w.TerrorPurgeCumulative;
             // 外国経済イベント（外国経済の可視化doc §3-2・2026-07-24）：恐慌入り/回復・金本位の離脱/復帰・デフォルト・大凶作を既存の距離遅延網へ。
             // 自国分は既存の自国エッジ（恐慌/金本位/デフォルト＝即時）が流すため他国のみ＝二重にしない。Id基準＝建国/消滅の国数変動に強い。
@@ -197,12 +208,12 @@ public partial class GameViewModel
                 {
                     // ★語と閾値の1対1（2026-08-23）：>0.25＝恐慌／それ以下＝景気後退＝自国側の通知（ev_depression/ev_recession）と同じ分け方
                     string word = SelfPlayMatch.DepressionWord(w.GdpPcDrawdown.Value);   // ★E2：以下この節は1人あたりで統一
-                    if (depN && !pe.Dep) { QueueNewsText("📉", $"{powers[i].Name}が{word}に入った（1人あたりの下落{Fmt.Share(w.GdpPcDrawdown.Value)}）", NewsRed, w.Latitude, w.Longitude, false); Annal("📉", $"{powers[i].Name}が{word}（下落{Fmt.Share(w.GdpPcDrawdown.Value)}）"); }
-                    else if (!depN && pe.Dep) QueueNewsText("📈", $"{powers[i].Name}の景気が回復した", NewsGreen, w.Latitude, w.Longitude, false);
-                    if (w.OnGoldStandard && !pe.Gold) QueueNewsText("🪙", $"{powers[i].Name}が金本位制に加入した", NewsGold, w.Latitude, w.Longitude, false);
-                    else if (!w.OnGoldStandard && pe.Gold) QueueNewsText("🪙", $"{powers[i].Name}が兌換を停止した", NewsGold, w.Latitude, w.Longitude, false);
-                    if (w.HadSovereignDefault && !pe.Def) { QueueNewsText("💥", $"{powers[i].Name}が債務不履行に陥った", NewsRed, w.Latitude, w.Longitude, false); Annal("💥", $"{powers[i].Name}が債務不履行"); }
-                    if (famN && !pe.Fam) QueueNewsText("🌾", $"{powers[i].Name}が大凶作（収穫{Fmt.Share(w.HarvestFactor)}）", NewsRed, w.Latitude, w.Longitude, false);
+                    if (depN && !pe.Dep) { CountNews("外国の恐慌", false); Annal(Page.Market, $"{powers[i].Name}が{word}（下落{Fmt.Share(w.GdpPcDrawdown.Value)}）"); }
+                    else if (!depN && pe.Dep) CountNews("外国の景気の回復", false);
+                    if (w.OnGoldStandard && !pe.Gold) CountNews("外国の金本位", false);
+                    else if (!w.OnGoldStandard && pe.Gold) CountNews("外国の金本位", false);
+                    if (w.HadSovereignDefault && !pe.Def) { CountNews("外国の債務不履行", false); Annal(Page.FiscalMoney, $"{powers[i].Name}が債務不履行"); }
+                    if (famN && !pe.Fam) CountNews("外国の大凶作", false);
                 }
                 _prevEconState[id] = (depN, w.OnGoldStandard, w.HadSovereignDefault, famN);
             }
@@ -213,54 +224,54 @@ public partial class GameViewModel
         string me = PlayerNationName;
         double dd = _player.GdpPcDrawdown.Value, heat = _player.FinancialHeat, harvest = _player.HarvestFactor;   // ★E2：1人あたりで統一（外国側・初期基準値と同じ物差し）
         bool depression = SelfPlayMatch.InDepression(_prevDepression, dd);   // ★ヒステリシス（2026-08-23）＝外国側と同じ2値
-        if (depression && !_prevDepression) { QueueNews(SelfPlayMatch.IsGreatDepression(dd) ? "ev_depression" : "ev_recession", me, 0, 0, true, dd); Annal("📉", $"{me}が{SelfPlayMatch.DepressionWord(dd)}（下落{Fmt.Share(dd)}）"); }   // ★年代記の語も通知の分岐と一致させる
+        if (depression && !_prevDepression) { CountNews("自国の恐慌", false); Annal(Page.Market, $"{me}が{SelfPlayMatch.DepressionWord(dd)}（下落{Fmt.Share(dd)}）"); }   // ★年代記の語も通知の分岐と一致させる
         bool famine = harvest < FamineHarvest;
-        if (famine && !_prevFamine) QueueNews("ev_famine", me, 0, 0, true, harvest);
+        if (famine && !_prevFamine) CountNews("自国の大凶作", false);
         bool heatHot = heat > FinancialHeatHot;
-        if (heatHot && !_prevHeatHot) QueueNews("ev_credit_heat", me, 0, 0, true, heat);
+        if (heatHot && !_prevHeatHot) CountNews("自国の信用の過熱", false);
         bool austerity = _player.AusterityIntensity > AusterityActive;
-        if (austerity && !_prevAusterity) QueueNews("ev_austerity", me, 0, 0, true);
-        else if (!austerity && _prevAusterity) QueueNews("ev_austerity_end", me, 0, 0, true);
-        if (_player.CumulativeDevaluation > _prevDeval + 1) QueueNews("ev_devaluation", me, 0, 0, true);
+        if (austerity && !_prevAusterity) CountNews("自国の緊縮", false);
+        else if (!austerity && _prevAusterity) CountNews("自国の緊縮", false);
+        if (_player.CumulativeDevaluation > _prevDeval + 1) CountNews("自国の切下げ", false);
 
         _prevDepression = depression; _prevFamine = famine; _prevHeatHot = heatHot;
         _prevAusterity = austerity; _prevDeval = _player.CumulativeDevaluation;
 
         // === 自国の制度・政治の転機（プレイ判断に効く通知・変化した瞬間だけ）===
-        void Notice(string icon, string text, IBrush b) => QueueNewsText(icon, text, b, 0, 0, true);
-        if (_player.Suffrage != _pfSuf) Notice("🗳", $"参政権が「{JaEnumConverter.Ja(_player.Suffrage)}」になった", NewsBlue);
-        if (_player.EducationLaw != _pfEdu) Notice("🗳", $"教育が「{JaEnumConverter.Ja(_player.EducationLaw)}」になった", NewsBlue);
-        if (_player.Censorship != _pfCen) Notice("🗳", $"報道が「{JaEnumConverter.Ja(_player.Censorship)}」になった", NewsBlue);
-        if (_player.LaborUnion != _pfUni) Notice("🗳", $"労働組合が「{JaEnumConverter.Ja(_player.LaborUnion)}」になった", NewsBlue);
+        void Notice(Page? page, string text, IBrush b) { CountNews("自国の転機", true); QueueNewsText(page, text, b, 0, 0, true); }
+        if (_player.Suffrage != _pfSuf) Notice(Page.PoliticsLaw, $"参政権が「{JaEnumConverter.Ja(_player.Suffrage)}」になった", NewsBlue);
+        if (_player.EducationLaw != _pfEdu) Notice(Page.PoliticsLaw, $"教育が「{JaEnumConverter.Ja(_player.EducationLaw)}」になった", NewsBlue);
+        if (_player.Censorship != _pfCen) Notice(Page.PoliticsLaw, $"報道が「{JaEnumConverter.Ja(_player.Censorship)}」になった", NewsBlue);
+        if (_player.LaborUnion != _pfUni) Notice(Page.PoliticsLaw, $"労働組合が「{JaEnumConverter.Ja(_player.LaborUnion)}」になった", NewsBlue);
         // 条約港の自然失効（案A・2026-08-16）：力の均衡が不平等条約を風化させた＝関税自主権の回復はプレイヤーに直接効く転機
-        if (_pfTreatyPortInForce && !_player.UnequalTreatyInForce) Notice("🕊", "条約港が失効し関税自主権を回復しつつある", NewsGreen);
-        if (_player.WorkHours != _pfWh) Notice("🗳", $"労働時間が「{JaEnumConverter.Ja(_player.WorkHours)}」になった", NewsBlue);
+        if (_pfTreatyPortInForce && !_player.UnequalTreatyInForce) Notice(Page.Trade, "条約港が失効し関税自主権を回復しつつある", NewsGreen);
+        if (_player.WorkHours != _pfWh) Notice(Page.PoliticsLaw, $"労働時間が「{JaEnumConverter.Ja(_player.WorkHours)}」になった", NewsBlue);
         bool childNow = _player.ChildLaborLegal >= 0.5;
-        if (childNow != _pfChild) Notice("🗳", childNow ? "児童労働が合法化された" : "児童労働が禁止された", NewsBlue);
-        if (_player.WomenRights != _pfWomenRights) Notice("🗳", $"女性の権利が「{JaEnumConverter.Ja(_player.WomenRights)}」になった", NewsBlue);   // ★統合法（2026-08-10）：段の変わり目を残す（教育権の段は旧UIに通知が無かった＝統合で自然に埋まる）
-        if (_player.CornLaws != _pfCorn) Notice("🗳", $"穀物法が「{JaEnumConverter.Ja(_player.CornLaws)}」になった", NewsBlue);
-        if (_player.LandReform != _pfLand) Notice("🗳", $"土地改革が「{JaEnumConverter.Ja(_player.LandReform)}」になった", NewsBlue);
-        if (_player.SerfEmancipation != _pfSerf) Notice("🗳", $"農奴解放が「{JaEnumConverter.Ja(_player.SerfEmancipation)}」になった", NewsBlue);
-        if (_player.Pension != _pfPen) Notice("🗳", $"年金が「{JaEnumConverter.Ja(_player.Pension)}」になった", NewsBlue);
-        if (_player.SocialSecurityLaw != _pfSS) Notice("🗳", $"社会保障が「{JaEnumConverter.Ja(_player.SocialSecurityLaw)}」になった", NewsBlue);   // 弧3-3（2026-07-24）：段階の変わり目をニュースに残す
+        if (childNow != _pfChild) Notice(Page.PoliticsLaw, childNow ? "児童労働が合法化された" : "児童労働が禁止された", NewsBlue);
+        if (_player.WomenRights != _pfWomenRights) Notice(Page.PoliticsLaw, $"女性の権利が「{JaEnumConverter.Ja(_player.WomenRights)}」になった", NewsBlue);   // ★統合法（2026-08-10）：段の変わり目を残す（教育権の段は旧UIに通知が無かった＝統合で自然に埋まる）
+        if (_player.CornLaws != _pfCorn) Notice(Page.PoliticsLaw, $"穀物法が「{JaEnumConverter.Ja(_player.CornLaws)}」になった", NewsBlue);
+        if (_player.LandReform != _pfLand) Notice(Page.PoliticsLaw, $"土地改革が「{JaEnumConverter.Ja(_player.LandReform)}」になった", NewsBlue);
+        if (_player.SerfEmancipation != _pfSerf) Notice(Page.PoliticsLaw, $"農奴解放が「{JaEnumConverter.Ja(_player.SerfEmancipation)}」になった", NewsBlue);
+        if (_player.Pension != _pfPen) Notice(Page.PoliticsLaw, $"年金が「{JaEnumConverter.Ja(_player.Pension)}」になった", NewsBlue);
+        if (_player.SocialSecurityLaw != _pfSS) Notice(Page.PoliticsLaw, $"社会保障が「{JaEnumConverter.Ja(_player.SocialSecurityLaw)}」になった", NewsBlue);   // 弧3-3（2026-07-24）：段階の変わり目をニュースに残す
         // 参政権の範囲2法（2026-08-16）：施行通知。点火2026-09-06
-        if (_player.ColonialSuffrage != _pfColSuf) Notice("🗳", $"植民地参政権が「{JaEnumConverter.Ja(_player.ColonialSuffrage)}」になった", NewsBlue);
-        if (_player.MigrantNativeSuffrage != _pfMigSuf) Notice("🗳", _player.MigrantNativeSuffrage == MigrantNativeSuffrageLaw.Granted ? "移民原住民参政権が施行された" : "移民原住民参政権が廃止された", NewsBlue);
-        if (_player.GoverningParty != _pfParty) Notice("🗳", $"選挙で{GoverningName()}が与党になった", NewsBlue);
-        if (_player.OnGoldStandard != _pfGold) Notice("🪙", _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
-        if (_player.HadSovereignDefault && !_pfDefault) { Notice("💥", "債務不履行（デフォルト）に陥った", NewsRed); Annal("💥", $"{me}が債務不履行"); }
-        if (_player.PatentLaw && !_pfPatent) Notice("⚙", "特許制度が施行された", NewsGreen);
-        if (_player.JointStock && !_pfJoint) Notice("⚙", "株式会社制度が施行された", NewsGreen);
+        if (_player.ColonialSuffrage != _pfColSuf) Notice(Page.PoliticsLaw, $"植民地参政権が「{JaEnumConverter.Ja(_player.ColonialSuffrage)}」になった", NewsBlue);
+        if (_player.MigrantNativeSuffrage != _pfMigSuf) Notice(Page.PoliticsLaw, _player.MigrantNativeSuffrage == MigrantNativeSuffrageLaw.Granted ? "移民原住民参政権が施行された" : "移民原住民参政権が廃止された", NewsBlue);
+        if (_player.GoverningParty != _pfParty) Notice(Page.Rights, $"選挙で{GoverningName()}が与党になった", NewsBlue);
+        if (_player.OnGoldStandard != _pfGold) Notice(Page.FiscalMoney, _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
+        if (_player.HadSovereignDefault && !_pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
+        if (_player.PatentLaw && !_pfPatent) Notice(Page.PoliticsLaw, "特許制度が施行された", NewsGreen);
+        if (_player.JointStock && !_pfJoint) Notice(Page.PoliticsLaw, "株式会社制度が施行された", NewsGreen);
         bool epiNow = _player.EpidemicActiveYears > 0;
-        if (epiNow != _pfEpidemic) Notice("🦠", epiNow ? "疫病が流行し始めた" : "疫病が終息した", epiNow ? NewsRed : NewsGreen);
+        if (epiNow != _pfEpidemic) CountNews("自国の疫病", false);
         // 接15（監査2026-07-11・2026-07-25）：治安崩壊のエッジ通知（従来は観測量が毎月更新されるのにプレイヤーに不可視だった）
         bool orderLow = _player.PublicOrder < 0.5;
         // ⚠★指標名は**UIと通知で完全に一致させる**（2026-08-02・作者指示「治安と秩序など」）。
         //   同じ量を2つの名前で呼ぶと、プレイヤーは別々の量だと思う。ヘッダーの指標名（治安）が正。
-        if (orderLow != _pfOrderLow) Notice("🚨", orderLow ? $"治安が崩れている（治安{Fmt.Share(_player.PublicOrder)}）" : "治安が回復した", orderLow ? NewsRed : NewsGreen);
+        if (orderLow != _pfOrderLow) CountNews("自国の治安", false);
         var rankNow = _sim.Diplomacy.RankOf(_sim.Diplomacy.Powers[_playerIndex]);
-        if (rankNow != _pfRank) Notice("⭐", $"国家ランクが{RankJa(rankNow)}になった", NewsGold);
-        DetectLawOpenings(Notice);   // 基準を取り直す前に差分を取る
+        if (rankNow != _pfRank) Notice(Page.DiplomacyWar, $"国家ランクが{RankJa(rankNow)}になった", NewsGold);
+        DetectLawOpenings((_, _, _) => CountNews("法の段の開放", false));   // 基準を取り直す前に差分を取る
         SnapshotTurningPoints();
         // 終局年代記（#129）：全国の開戦/終戦のエッジ（Id対キー＝国数変動に強い）。ニュース網とは独立の事実記録
         var warNow = new System.Collections.Generic.Dictionary<(long, long), string>();
@@ -268,13 +279,21 @@ public partial class GameViewModel
         {
             var k = war.A.Id < war.B.Id ? (war.A.Id, war.B.Id) : (war.B.Id, war.A.Id);
             warNow[k] = $"{war.A.Name}と{war.B.Name}";
-            if (_prevWars != null && !_prevWars.ContainsKey(k)) Annal("⚔", $"{warNow[k]}が開戦");
+            if (_prevWars != null && !_prevWars.ContainsKey(k)) Annal(Page.DiplomacyWar, $"{warNow[k]}が開戦");
         }
         if (_prevWars != null)
             foreach (var kv in _prevWars)
-                if (!warNow.ContainsKey(kv.Key)) Annal("🕊", $"{kv.Value}が講和");
+                if (!warNow.ContainsKey(kv.Key)) Annal(Page.DiplomacyWar, $"{kv.Value}が講和");
         _prevWars = warNow;
         DetectDiplomacyPopups();   // #106：緊張ポップアップ／開戦の最後通牒（四半期）
+    }
+
+    /// <summary>年表の種類ごとの件数（残した・消した）。撮影が 1800 年まで回した後の件数を読む。</summary>
+    internal readonly Dictionary<string, (int Kept, int Dropped)> NewsKindTally = new();
+    private void CountNews(string kind, bool kept)
+    {
+        NewsKindTally.TryGetValue(kind, out var t);
+        NewsKindTally[kind] = kept ? (t.Kept + 1, t.Dropped) : (t.Kept, t.Dropped + 1);
     }
 
     private string PlayerNationName => _player.SelfPower?.Name ?? _player.Region.Name;
@@ -288,14 +307,14 @@ public partial class GameViewModel
     private void QueueNews(string id, string nation, double srcLat, double srcLon, bool isPlayer, params object[] args)
     {
         var e = AlertCatalog.Make(id, args);
-        DispatchNews(e.Icon, $"{nation}で、{e.Text}", e.Color, srcLat, srcLon, isPlayer);
+        DispatchNews(e.Page, AlertCatalog.WholeSentence(id) ? e.Text : $"{nation}で、{e.Text}", e.Color, srcLat, srcLon, isPlayer);
     }
 
     // 任意文面の報せを距離ラグ付きで配達キューへ（外交ログ用。QueueNews と同じ伝播則＝電信普及で短縮・1870で実質0）。
-    private void QueueNewsText(string icon, string body, IBrush color, double srcLat, double srcLon, bool isPlayer)
-        => DispatchNews(icon, body, color, srcLat, srcLon, isPlayer);
+    private void QueueNewsText(Page? page, string body, IBrush color, double srcLat, double srcLon, bool isPlayer)
+        => DispatchNews(page, body, color, srcLat, srcLon, isPlayer);
 
-    private void DispatchNews(string icon, string body, IBrush color, double srcLat, double srcLon, bool isPlayer)
+    private void DispatchNews(Page? page, string body, IBrush color, double srcLat, double srcLon, bool isPlayer)
     {
         double delay = 0;
         if (!isPlayer)
@@ -311,8 +330,8 @@ public partial class GameViewModel
             double slowness = 1.0 - ramp;
             delay = km * NewsDelayPerKm * slowness;
         }
-        if (delay < 1) DeliverNews(icon, body, color, _simDays, isPlayer);                                   // ほぼ即時
-        else _pending.Add(new PendingNews(_simDays + delay, _simDays, icon, body, color, isPlayer));         // 距離分だけ遅れて到着
+        if (delay < 1) DeliverNews(page, body, color, _simDays, isPlayer);                                   // ほぼ即時
+        else _pending.Add(new PendingNews(_simDays + delay, _simDays, page, body, color, isPlayer));         // 距離分だけ遅れて到着
     }
 
     // 到着日を過ぎた報せを配達（毎tick・日次判定）。
@@ -331,13 +350,13 @@ public partial class GameViewModel
             }
         if (due is null) return;
         due.Reverse();   // 逆走査で新しい順に溜まっている＝古い順へ戻す（_pending は発生順＝EventDay の昇順で積まれる）
-        foreach (var n in due) DeliverNews(n.Icon, n.Body, n.Color, n.EventDay, n.Mine);
+        foreach (var n in due) DeliverNews(n.Page, n.Body, n.Color, n.EventDay, n.Mine);
     }
 
     // 配達：日付は「届いた日」。全件リストへ積み、フィルタ（世界⇄自国のみ）に合う分だけ表示へ。
-    private void DeliverNews(string icon, string body, IBrush color, double eventDay, bool mine = true)
+    private void DeliverNews(Page? page, string body, IBrush color, double eventDay, bool mine = true)
     {
-        var row = new AlertRow(icon, $"{EventDate()} {Fmt.Zen(body)}", color, mine, InvolvesGreatPower(body, mine));   // 経過の表記（nヶ月前）は付けない＝日付がある（B6）
+        var row = new AlertRow(page, $"{EventDate()} {Fmt.Zen(body)}", color, mine, InvolvesGreatPower(body, mine)) { Flag = FirstNationFlag(body) };   // 経過の表記（nヶ月前）は付けない＝日付がある（B6）
         _allAlerts.Insert(0, row);
         while (_allAlerts.Count > AlertsKept) _allAlerts.RemoveAt(_allAlerts.Count - 1);
         if (NewsPasses(mine, row.Great))

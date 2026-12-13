@@ -9,7 +9,7 @@ namespace PriceOfBread.App.Views.Pages;
 /// 地図の欄は 2026-11-11 作者指示で削除（地図は背景だけ）。行を押すと背景の地図がその国の中心へ動く。</summary>
 public partial class DiplomacyWarPage : UserControl
 {
-    /// <summary>欄・最小の行数・3 列のときの置き場（列ごとに上から下）。2 列・1 列は 3 列の並びを左から順に積む。
+    /// <summary>欄・最小の行数・2 列のときの置き場（列ごとに上から下）。1 列は 2 列の並びを左から順に積む。
     /// 高さが足りない時は全ての欄を同じ比で狭める。</summary>
     public static PageTable Table { get; } = new(
     [
@@ -21,10 +21,14 @@ public partial class DiplomacyWarPage : UserControl
         new SectionSpec("past", "終わった戦争", 3),
     ],
     [
-        ["war", "past"],
         ["nations"],
-        ["army", "faction", "mediation"],
-    ], ColumnWeights: [1, 1.4, 1]);   // 国の一覧は列が多い（順位・国名・関係・緊張・宣戦布告とその理由＝約 650）＝真ん中の列だけを広げ、理由の列が欄の外へ出ないようにする。列の数は幅で決まる（広い幅では 3 列のまま・2026-11-12 点検2回目 2-2）
+        ["war", "army", "faction"],
+        ["mediation", "past"],
+    ], ColumnMinWidth: 470, ColumnWeights: [1.22, 1, 1],
+    Columns2: [["nations"], ["war", "army", "faction", "mediation", "past"]]);
+    // 3 列（2026-11-29 作者「メニューは必ずスクロールが出ないようにする」）：右の 5 つの欄は 1 列に積むと盤の高さを超える＝2 列に分ける。
+    // 国の一覧は国の数だけ長い＝入らない分は欄の中で流れる（作者「非常に長いもの（外交リストなど）は仕方がない」）。2 列は今までどおり   // 左右 2 列（作者指示 2026-11-23）：左＝国の一覧・右＝戦争・軍事力の必要量・反乱勢力・他国の戦争・終わった戦争。最小の幅＝右の列の自然な幅（窓の初めの幅の見積り PageSizes と揃える）
+    // 国の一覧は列が多い（順位・国名・関係・緊張・宣戦布告とその理由＝約 650）＝左の列だけを広げ、理由の列が欄の外へ出ないようにする。列の数は幅で決まる（2026-11-12 点検2回目 2-2）
 
     public DiplomacyWarPage()
     {

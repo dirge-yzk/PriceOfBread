@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PriceOfBread.App.ViewModels"
+             xmlns:ctl="using:PriceOfBread.App.Controls"
+             x:Class="PriceOfBread.App.Views.Pages.ProductionFlowPage"
+             x:DataType="vm:GameViewModel">
+    <!-- Views/Pages/ProductionFlowPage.axaml ＝ 生産のページの「財の流れ」の形（作者の指示 2026-12-05・試作）。
+         左＝財の表（盤の形と同じ表・同じ選び）。右＝選んだ財の材料（上）・選んだ財の今（中）・加工先（下）＝詰まりを上下にたどる。
+         材料と加工先の行を押すと、その財へ移る（押し直しで外さない）。行は本体の目録（SimCore/Display/ProductionFlow）が作る。 -->
+    <Grid Margin="6" ColumnDefinitions="560,8,*">
+
+        <Grid Grid.Column="0">
+            <!-- 工場全体の定員の棒は、生産のページの上の行（ProductionHost）へ移した（作者の指示 2026-12-09） -->
+            <ctl:Section x:Name="GoodsSection" Key="flowgoods" Title="財の表" Scrolls="False" VerticalAlignment="Stretch">
+                <ctl:TableView x:Name="GoodsTable" Snapshot="{Binding ProdGoodTable}" SelectedKey="{Binding ProdSelectedKey}" InnerScroll="True" FillWidth="True"/>
+            </ctl:Section>
+        </Grid>
+
+        <!-- 右側は幅を絞る（盤いっぱいに広げると名前と数が離れて読めない・2026-12-05 撮影） -->
+        <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" MaxWidth="760" HorizontalAlignment="Left" IsVisible="{Binding ProdFlowHasGood}">
+
+            <ctl:Section Grid.Row="0" Key="flowmaterials" Title="材料" Scrolls="False" Margin="0,0,0,8" IsVisible="{Binding ProdFlowHasMaterials}">
+                <ctl:TableView x:Name="MaterialsTable" Snapshot="{Binding ProdFlowMaterials}" FillWidth="True"/>
+            </ctl:Section>
+
+            <ctl:Section Grid.Row="1" Key="flowgood" Title="選んだ財" Scrolls="False" Margin="0,0,0,8">
+                <StackPanel Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Image Source="{Binding ProdSelectedGood, Converter={x:Static ctl:GoodIconConverter.Instance}}" Width="32" Height="32" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ProdFlowTitle}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="2" Padding="5,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ProdFlowTier}" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                    <ctl:SeatBars Line="{Binding ProdSeats}"/>
+                    <Grid ColumnDefinitions="*,16,*">
+                        <StackPanel Grid.Column="0">
+                            <ctl:StatRow Label="生産量" Value="{Binding ProdFlowProd}"/>
+                            <ctl:StatRow Label="国内消費" Value="{Binding ProdFlowSold}"/>
+                            <ctl:StatRow Label="移出量" Value="{Binding ProdFlowExp}"/>
+                            <ctl:StatRow Label="移入量" Value="{Binding ProdFlowImp}"/>
+                            <ctl:StatRow Label="工場の数" Value="{Binding ProdFlowFactories}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <ctl:StatRow Label="稼働率" Value="{Binding ProdFlowUtil}"/>
+                            <ctl:StatRow Label="採算" Value="{Binding ProdFlowProfit}"/>
+                            <ctl:StatRow Label="投入充足" Value="{Binding ProdFlowInputFill}"/>
+                            <ctl:StatRow Label="素材の充足" Value="{Binding ProdFlowMaterialFill}"/>
+                            <ctl:StatRow Label="在庫調整" Value="{Binding ProdFlowInventory}"/>
+                            <ctl:StatRow Label="慣性による遅れ" Value="{Binding ProdFlowInertia}"/>
+                        </StackPanel>
+                    </Grid>
+                    <!-- 価格の推移（自国の首都の価格と世界価格・四半期に 1 点・同じ目盛り）。凡例が今の値を兼ねる -->
+                    <StackPanel Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Rectangle Width="12" Height="2" Fill="{StaticResource GrayBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="国内価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ProdFlowPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Rectangle Width="12" Height="2" Fill="{StaticResource BlueBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="世界価格" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource InkSoftBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ProdFlowWorldPriceNow}" FontSize="{StaticResource FontSmall}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <ctl:LineChart Height="64" IsVisible="{Binding ProdFlowHasPrice}" Values="{Binding ProdFlowPriceDomestic}" Stroke="{StaticResource GrayBrush}"
+                                       Values2="{Binding ProdFlowPriceWorld}" Stroke2="{StaticResource BlueBrush}" LabelFormat="{Binding PriceLabelFormat}"/>
+                    </StackPanel>
+                </StackPanel>
+            </ctl:Section>
+
+            <ctl:Section x:Name="UsesSection" Grid.Row="2" Key="flowuses" Title="加工先" Scrolls="False" IsVisible="{Binding ProdFlowHasUses}" VerticalAlignment="Stretch">
+                <ctl:TableView x:Name="UsesTable" Snapshot="{Binding ProdFlowUses}" InnerScroll="True" FillWidth="True"/>
+            </ctl:Section>
+        </Grid>
+    </Grid>
+</UserControl>

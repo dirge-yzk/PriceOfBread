@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using PriceOfBread.SimCore.Display;
 namespace PriceOfBread.App.ViewModels;
 
 public partial class GameViewModel
@@ -27,7 +28,7 @@ public partial class GameViewModel
         var war = FindWarByKey(key);
         if (war is null) return;
         var c = _player.Coef;
-        if (!_sim.Diplomacy.CanOfferPeace(me, war, c, out var reason)) { DeliverNews("⚖", $"調停できない：{Fmt.Zen(reason)}", NewsRed, _simDays); return; }
+        if (!_sim.Diplomacy.CanOfferPeace(me, war, c, out var reason)) { DeliverNews(Page.DiplomacyWar, $"調停できない：{Fmt.Zen(reason)}", NewsRed, _simDays); return; }
         double cost = _sim.Diplomacy.InterventionWillCost(me, war, c);
         ConfirmTitle = "調停の提案";
         ConfirmBody = $"{war.A.Name} と {war.B.Name}\n余剰戦力 {WillPct(cost)} を消費　現在 {WillPct(_player.ExpansionWill)}\n拒まれれば面子＝緊張";
@@ -38,7 +39,7 @@ public partial class GameViewModel
             var w2 = FindWarByKey(key);
             if (w2 is null) return;
             string? r = _sim.Diplomacy.PlayerOfferPeace(me, w2, _player.Coef);
-            DeliverNews("⚖", r is null ? $"{w2.A.Name}と{w2.B.Name}に調停を提案した" : $"調停できない：{r}", r is null ? NewsBlue : NewsRed, _simDays);
+            DeliverNews(Page.DiplomacyWar, r is null ? $"{w2.A.Name}と{w2.B.Name}に調停を提案した" : $"調停できない：{r}", r is null ? NewsBlue : NewsRed, _simDays);
         };
         ConfirmOpen = true;
     }

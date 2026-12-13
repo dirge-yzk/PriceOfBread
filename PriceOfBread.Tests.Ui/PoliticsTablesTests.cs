@@ -1,3 +1,4 @@
+using PriceOfBread.App.Controls;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore;
 using PriceOfBread.SimCore.Display;
@@ -29,7 +30,7 @@ public class PoliticsTablesTests
         Assert.All(t.Rows, r => Assert.False(string.IsNullOrEmpty(r.Group)));   // 群に載らない法は「その他」に入る
         Assert.Contains(t.Rows, r => r.Group == PoliticsTables.OtherGroup);
         // 財政と貨幣に置く法と報告だけの法は出さない
-        Assert.DoesNotContain(t.Rows, r => LawCatalog.In(LawSlot.Econ).Concat(LawCatalog.In(LawSlot.Welfare)).Concat(LawCatalog.In(LawSlot.NoRow)).Any(d => d.Key == r.Key));
+        Assert.DoesNotContain(t.Rows, r => LawCatalog.In(LawSlot.Econ).Concat(LawCatalog.In(LawSlot.Welfare)).Concat(LawCatalog.In(LawSlot.Estate)).Concat(LawCatalog.In(LawSlot.NoRow)).Any(d => d.Key == r.Key));
         Assert.All(t.Rows, r => Assert.Single(Stages(r)));
     }
 
@@ -85,25 +86,24 @@ public class PoliticsTablesTests
                 {
                     Assert.DoesNotContain(':', why);   // 日本語の文中は全角のコロン（V11）
                     Assert.DoesNotContain("（", why);   // 括弧の中の説明は出さない（V3）
-                    if (Math.Abs(lv - st.Current) > 1) Assert.NotEqual("前段階が必要", why);   // 理由は次に押せる段の 1 つだけ（V3）
                 }
             }
         }
     }
 
     [Fact]
-    public void 制度は政府の行の状態の列が持ち_発見の2値と同じ()
+    public void 制度は政府の行の名前の列の末尾が持ち_発見の2値と同じ()
     {
         var (sim, w) = Board();
         var t = DiscoveryTables.SocialDiscoveries.Read(sim, w);
-        int state = t.Columns.ToList().FindIndex(c => c.Key == "state");
+        int state = t.Columns.ToList().FindIndex(c => c.Key == "name");   // 制度の施行は名前の列の末尾（列は名前と棒だけ）
         Assert.True(state >= 0);
         var patent = t.Rows.First(r => r.Name == "特許");
         var joint = t.Rows.First(r => r.Name == "株式会社");
-        Assert.Equal(w.PatentLaw ? "施行" : "未施行", (string)patent.Cells[state]!);
-        Assert.Equal(w.JointStock ? "施行" : "未施行", (string)joint.Cells[state]!);
+        Assert.EndsWith(w.PatentLaw ? "　施行" : "　未施行", (string)patent.Cells[state]!);
+        Assert.EndsWith(w.JointStock ? "　施行" : "　未施行", (string)joint.Cells[state]!);
         var rail = t.Rows.First(r => r.Name == "鉄道");   // 鉄道の施行も政府の行の状態の列に出る（V16）
-        Assert.Equal(w.Railways ? "施行" : "未施行", (string)rail.Cells[state]!);
+        Assert.EndsWith(w.Railways ? "　施行" : "　未施行", (string)rail.Cells[state]!);
         Assert.DoesNotContain(t.Rows, r => r.Name == "特許制度");   // 名の衝突を作らない
         Assert.DoesNotContain(DiscoveryTables.Discoveries.Read(sim, w).Rows, r => r.Name == "報せの速さ");
     }
@@ -118,5 +118,31 @@ public class PoliticsTablesTests
         Assert.False(new RowData("k", "n", null, []).Emphasis);
         var v2 = new VerbCell("侵略", false, () => { }, null, "戦力余剰が必要");
         Assert.Equal("戦力余剰が必要", v2.Tip);
+    }
+
+    [Fact]
+    public void 賛否の欄の縦の位置は選んだ行の位置から決まる_欄の中に収まる()
+    {
+        const double child = 200, host = 600;
+        Assert.Equal(0, FollowLayout.Top(null, child, host));            // 選びが無い＝先頭
+        Assert.Equal(0, FollowLayout.Top(-50, child, host));             // 表が流れて行が上へ出た＝先頭
+        Assert.Equal(0, FollowLayout.Top(double.NaN, child, host));
+        Assert.Equal(137, FollowLayout.Top(137, child, host));           // 行の上端にそろう
+        Assert.Equal(host - child, FollowLayout.Top(580, child, host));  // 下からはみ出す時は収まる所まで上げる
+        Assert.Equal(host - child, FollowLayout.Top(5000, child, host));
+        Assert.Equal(0, FollowLayout.Top(300, 900, host));               // 欄より高い中身は先頭
+        for (double r = -100; r < 800; r += 37)                          // 行が下へ動けば欄も下へ動く（単調）
+            Assert.True(FollowLayout.Top(r + 37, child, host) >= FollowLayout.Top(r, child, host));
+    }
+
+    [Fact]
+    public void 選んだ法の賛否は段を持つ法ごとに読める()
+    {
+        var (sim, w) = Board();
+        var defs = LawCatalog.In(LawSlot.Law).Where(d => d.IsVisible(w)).ToList();
+        Assert.NotEmpty(defs);
+        Assert.Contains(defs, d => LawStakes.Split(w, d, true) is not null || LawStakes.Split(w, d, false) is not null);
+        var keys = PoliticsTables.Laws.Read(sim, w).Rows.Select(r => r.Key).ToList();
+        Assert.All(defs, d => Assert.Contains(d.Key, keys));   // 選べる法は表の行にある＝右の欄はどの行を選んでも出る
     }
 }

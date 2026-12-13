@@ -218,8 +218,20 @@ public partial class GameViewModel
         BuildMapLabels(labels);   // 海盆名＋海峡/運河マーカー（データのツールチップ付き）
         BuildPathGraphLayer();    // 03地理 手順1：陸グラフの辺（§6＝地理の型F検出器を兼ねる）
 
-        MapLabels = labels;   // 一括差し替え＝バインディング通知1回（要素単位の更新イベントを出さない）
-        RefreshPinnedHover();   // ★州パネルのピン＝作り直した要約へ差し替え（レビュー是正2026-09-07）
+        SyncMapLabels(labels);
+    }
+
+    /// <summary>地図の文字の入れ替え（2026-12-09 作者「FPSが低い」）：旧は毎回リストごと差し替え＝四半期とズームのたびに全部の文字の部品を作り直していた。
+    /// 同じ位置の項目へ値だけ流す（値が同じなら通知も飛ばない）。並びの順＝重なりの順は前と同じ。
+    /// 数の差が今の数の半分を超える時（ズームで州名が出る・消える境など）は、前と同じく丸ごと差し替え＝要素単位の追加の知らせを千発出さない。</summary>
+    private void SyncMapLabels(List<MapLabel> labels)
+    {
+        var cur = MapLabels;
+        if (System.Math.Abs(cur.Count - labels.Count) * 2 > cur.Count) { MapLabels = new ObservableCollection<MapLabel>(labels); return; }
+        int n = System.Math.Min(cur.Count, labels.Count);
+        for (int i = 0; i < n; i++) cur[i].CopyFrom(labels[i]);
+        for (int i = n; i < labels.Count; i++) cur.Add(labels[i]);
+        for (int i = cur.Count - 1; i >= labels.Count; i--) cur.RemoveAt(i);
     }
 
     // 海盆ラベルの位置（海上の代表点）。表示は英語・ツールチップに日本語名＋母港とする国の一覧。
@@ -273,12 +285,31 @@ public partial class GameViewModel
     // ★積算するので、要素数は**グラフの辺数が上限**（増えない）。そして大西洋→地中海の航路は全部
     //   ジブラルタルで重なるので、そこが**自然に太くなる**＝作為ではなく実データの重なりが海図の形を作る。
     // ★使われない辺は1本も描かれない＝誤りが残っていても実害の無い辺は目に入らない（探す価値が低いものを見せない）。
-    private const int RouteRefreshYears = 5;   // 交易の重みはゆっくり動く＝この年数ごとに積算し直す（毎四半期は重い）
     private Dictionary<(int A, int B), double>? _landUse;
     private Dictionary<(int A, int B), double>? _seaUse;
     private Dictionary<(string Port, int Node), double>? _stitchUse;   // 港→最寄り海ノードの接ぎ木（航路の出入口）
-    private int _routeUseYear = int.MinValue;
-    private int _routeRebuilds;   // 積算し直した回数。★最初の2回だけ1年周期（助走中は植民地の直送が未生成で線が全部足切りされ、5年周期だと開始から5年間ずっと植民地線が出ない）
+    // ★★2026-11-28（作者指示「州を接続している線を消し、州を選んだ時に貿易先との経路のみ表示」）：世界の経路網は描かない。
+    //   選んだ州（_routeRegion）の分だけを積む＝その州の陸脚（港まで）・陸の直行の相手・州の港から相手国の海への口までの海路。
+    //   ⚠海の相手は国×国の取引額（InternationalMarket.LastPairFlow・売り手×買い手・四半期の額）＝**州ごとの相手ではない**
+    //     （同じ国の州は海の相手が同じ・変わるのは出発の港と陸の脚だけ）。太さはその国との取引額（往復の和）。
+    //   足切りは従来と同じ FlowShown（貿易一覧の丸め）＝第二の閾値は作らない。選択なし＝線 0 本。
+    private Region? _routeRegion, _builtRouteRegion;
+    private int _routeQuarter = int.MinValue;
+
+    /// <summary>名前で州を探す（--uishot の経路の確かめ用）。</summary>
+    public Region? FindRegion(string name)
+    {
+        foreach (var nn in _sim.Nations) foreach (var r in nn.World.Regions) if (r.Name == name) return r;
+        return null;
+    }
+
+    /// <summary>経路を出す州（null＝出さない）。窓「州」が出している州（ホバー）に合わせて MapPane が呼ぶ。</summary>
+    public void SetRouteRegion(Region? r)
+    {
+        if (ReferenceEquals(r, _routeRegion)) return;
+        _routeRegion = r;
+        BuildPathGraphLayer();
+    }
 
     // ★★2026-08-16の足切り：**3種類の線（陸路・海路・接ぎ木）すべてに同一の規則**を掛ける。通路（琥珀）も例外にしない
     //   ——通路は別レイヤではなく _seaUse の部分集合（passages.json 由来かで色を変えているだけ）なので、
@@ -299,13 +330,36 @@ public partial class GameViewModel
     ///   （数値の 50 を書き写すと書式変更でずれる）。符号は問わない＝絶対値で判定（"-£0.0k" も 0 扱い）。</summary>
     private static bool FlowShown(double monthlyValue) => Fmt.Money(System.Math.Abs(monthlyValue)) != Fmt.Money(0);
 
-    /// <summary>実際に使われた経路を辿り、グラフの辺ごとに使用量を積む。ズームでは呼ばない（重いのはここだけ）。</summary>
-    private void BuildRouteUsage((bool Suez, bool Panama) chokes)
+    /// <summary>国が海へ出る口＝①自国の港州 ②無ければ借りている港（トランジット）③どちらも無ければ null（航路を持たない）。
+    /// ★端点は**その国が実際に海へ出る点**（作者指摘 2026-08-11「ベルンから海へつながっている」＝内陸国の首都から航路を生やさない）。</summary>
+    private static (string Name, double Lat, double Lon)? SeaGate(World w)
+    {
+        (string, double, double)? gate = null;
+        foreach (var rr in w.Regions)
+        {
+            if (rr.IsPort) { var pc0 = SimCore.Climate.CityCoord(rr.Name); if (pc0.Lat != 0 || pc0.Lon != 0) return (rr.Name, pc0.Lat, pc0.Lon); }
+            if (gate is null && rr.LastTransitPortName.Length > 0)
+            {
+                var pc1 = SimCore.Climate.CityCoord(rr.LastTransitPortName);
+                if (pc1.Lat != 0 || pc1.Lon != 0) gate = (rr.LastTransitPortName, pc1.Lat, pc1.Lon);
+            }
+        }
+        return gate;
+    }
+
+    private static bool NoCoord((double Lat, double Lon) c) => System.Math.Abs(c.Lat) < 1e-9 && System.Math.Abs(c.Lon) < 1e-9;
+
+    /// <summary>選んだ州の経路を辿り、グラフの辺ごとに取引額を積む（rg＝null なら空）。ズームでは呼ばない。</summary>
+    private void BuildRouteUsage((bool Suez, bool Panama) chokes, Region? rg)
     {
         var land = new Dictionary<(int, int), double>();
         var sea = new Dictionary<(int, int), double>();
         var stitch = new Dictionary<(string, int), double>();
-        _routeUseYear = _sim.Year;
+        _landUse = land; _seaUse = sea; _stitchUse = stitch;
+        if (rg is null) return;
+        int me = -1;
+        for (int i = 0; i < _sim.Nations.Count && me < 0; i++) if (_sim.Nations[i].World.Regions.Contains(rg)) me = i;
+        if (me < 0) return;
 
         var landIx = new Dictionary<string, int>(SimCore.PathGraph.Nodes.Length);
         for (int i = 0; i < SimCore.PathGraph.Nodes.Length; i++) landIx[SimCore.PathGraph.Nodes[i].Name] = i;
@@ -316,138 +370,45 @@ public partial class GameViewModel
             var key = a < b ? (a, b) : (b, a);
             d[key] = d.TryGetValue(key, out double v) ? v + w : w;
         }
-
-        // ── 陸：内陸州 → 最寄り港（穀物動線）。太さは州の数＝どれだけの後背地がその道を使うか
-        foreach (var sim in _sim.Nations)
-            foreach (var rr in sim.World.Regions)
-            {
-                if (rr.IsPort) continue;
-                // ★★2026-08-16：**その州が実際に何も動かしていないなら陸脚を描かない**（作者指示＝貿易一覧と同じ規則）。
-                // ⚠陸脚の流通量＝州の決済額 <c>Region.LastPortThroughput</c>（名前に反して内陸州にも立つ＝
-                //   その州が海路で取引した額＝港まで運んだ荷・陸路の直行は積まない〔2026-09-27 回4-1〕・四半期ごとに BilateralMarket が 0 から積み直す）。
-                //   月額へ直して貿易一覧と同じ丸め（£0.0k）で切る＝一覧に1行も出ない州の道は地図にも出さない。
-                if (!FlowShown(Calendar.PerQuarterToPerMonth(rr.LastPortThroughput))) continue;
-                // ★トランジット州の陸路も描く（作者指摘2026-08-11「内陸国が直接、海に接続している」）。
-                //   旧＝NearestPortName が空なら飛ばしていた＝**それはまさにトランジット利用州の条件**で、
-                //   借りた港までの陸脚が1本も描かれず、海の区間だけが残って「内陸から直接海へ」に見えていた。
-                //   エンジン側は正しく3脚を通っている（通行料も流れている）＝これは地図の取りこぼしだった。
-                string portName = rr.NearestPortName.Length > 0 ? rr.NearestPortName : rr.LastTransitPortName;
-                if (portName.Length == 0) continue;   // 借りる港も無い＝海に出る経路が無い（描く線も無い）
-                var cc = SimCore.Climate.CityCoord(rr.Name);
-                var pc = SimCore.Climate.CityCoord(portName);
-                if ((System.Math.Abs(cc.Lat) < 1e-9 && System.Math.Abs(cc.Lon) < 1e-9)
-                 || (System.Math.Abs(pc.Lat) < 1e-9 && System.Math.Abs(pc.Lon) < 1e-9)) continue;
-                var path = SimCore.PathGraph.RoutePath(cc.Lat, cc.Lon, pc.Lat, pc.Lon);
-                for (int k = 1; k < path.Count; k++)
-                    if (landIx.TryGetValue(path[k - 1], out int a) && landIx.TryGetValue(path[k], out int b)) Bump(land, a, b, 1.0);
-            }
-
-        // ── 陸直行：州↔州の陸路交易（LandRouteEnabled・2026-08-31＝作者報告「陸上交易の経路が非表示」の修正）。
-        //   エンジンの純記帳（Region.LastLandPartnerName/Flow＝viaLand<viaSea だった最大の相手）を PathGraph の実経路で描く。
-        //   足切りは陸脚・海路と同一規則（FlowShown＝貿易一覧と同じ丸め）。重複（両端が互いを指す）は Bump が同キーに畳む。
-        foreach (var sim in _sim.Nations)
-            foreach (var rr in sim.World.Regions)
-            {
-                if (rr.LastLandPartnerName.Length == 0) continue;
-                if (!FlowShown(Calendar.PerQuarterToPerMonth(rr.LastLandPartnerFlow))) continue;
-                var ccL = SimCore.Climate.CityCoord(rr.Name);
-                var pcL = SimCore.Climate.CityCoord(rr.LastLandPartnerName);
-                if ((System.Math.Abs(ccL.Lat) < 1e-9 && System.Math.Abs(ccL.Lon) < 1e-9)
-                 || (System.Math.Abs(pcL.Lat) < 1e-9 && System.Math.Abs(pcL.Lon) < 1e-9)) continue;
-                var pathL = SimCore.PathGraph.RoutePath(ccL.Lat, ccL.Lon, pcL.Lat, pcL.Lon);
-                for (int k = 1; k < pathL.Count; k++)
-                    if (landIx.TryGetValue(pathL[k - 1], out int a) && landIx.TryGetValue(pathL[k], out int b)) Bump(land, a, b, 1.0);
-            }
-
-        // ── 海：国どうしの交易（重力カーネル）。⚠自国だけでなく全対＝世界の航路網が出る
-        double half = _sim.TradeGravityHalfKm;
-        var act = new List<(double Lat, double Lon, double Tw, string Name)>();
-        var gateOf = new Dictionary<World, (string Name, double Lat, double Lon)>();   // 国→海へ出る口。★下の植民地ループも**同じ口**を使う（端点の規約を1本にする）
-        foreach (var sim in _sim.Nations)
+        void LandPath(string from, string to, double w)
         {
-            var w = sim.World;
-            // ★海の線の端点は**その国が実際に海へ出る点**にする（作者指摘2026-08-11「ベルンから海へつながっている」）。
-            //   旧＝首都の座標を無条件に端点にしていたので、内陸国（スイス＝ベルン）の首都から航路が生えていた。
-            //   正しい端点＝①自国の港州 ②無ければ借りている港（トランジット） ③どちらも無ければ**線を描かない**
-            //   （海に出る手段が無い国は航路を持たない＝エンジンでも交易が立たない）。
-            string gate = ""; double glat = 0, glon = 0;
-            foreach (var rr in w.Regions)
-            {
-                if (rr.IsPort) { var pc0 = SimCore.Climate.CityCoord(rr.Name); if (pc0.Lat != 0 || pc0.Lon != 0) { gate = rr.Name; glat = pc0.Lat; glon = pc0.Lon; break; } }
-                if (gate.Length == 0 && rr.LastTransitPortName.Length > 0)
-                {
-                    var pc1 = SimCore.Climate.CityCoord(rr.LastTransitPortName);
-                    if (pc1.Lat != 0 || pc1.Lon != 0) { gate = rr.LastTransitPortName; glat = pc1.Lat; glon = pc1.Lon; }
-                }
-            }
-            if (gate.Length == 0) continue;   // 海へ出る口が無い＝航路を描かない
-            gateOf[w] = (gate, glat, glon);
-            // ★★2026-08-16：**実際に決済された輸出入が無い国の交易線は描かない**（作者指示＝貿易一覧と同じ規則）。
-            // ⚠交易線の流通量＝国の輸出入額 <c>World.ExportsByGood/ImportsByGood</c>（**清算単位**の決済台帳＝
-            //   BilateralMarket が毎清算 Array.Clear する。四半期清算=3ヶ月分／月次清算=1ヶ月分）。月割は貿易タブと
-            //   同じ単位ヘルパー <c>Coef.MonthsPerClearing</c> を使う。州別・相手別の量は月初に消えるので、
-            //   清算を通して残るこの台帳が唯一の実測（州ホバーの輸出材が同じ台帳を読むのと同じ理由）。
-            // ⚠gateOf には残す＝**植民地線は別の流れ**（EconomyStep の植民地供給＝世界市場を通らない）で、
-            //   交易ゼロの国でも植民地からの直送はありうる。端点の規約だけを共有する。
-            double tradeQ = 0;
-            if (w.ExportsByGood is { } egT) foreach (double v in egT) tradeQ += v;
-            if (w.ImportsByGood is { } igT) foreach (double v in igT) tradeQ += v;
-            if (!FlowShown(tradeQ / w.Coef.MonthsPerClearing)) continue;   // 清算単位→月割（月次清算ONで1/3過小評価になり小規模交易国の線が消えるのを防ぐ・2026-08-23）
-            act.Add((glat, glon, w.SelfPower?.TradeWeight ?? 1.0, gate));
+            var c1 = SimCore.Climate.CityCoord(from); var c2 = SimCore.Climate.CityCoord(to);
+            if (NoCoord(c1) || NoCoord(c2)) return;
+            var path = SimCore.PathGraph.RoutePath(c1.Lat, c1.Lon, c2.Lat, c2.Lon);
+            for (int k = 1; k < path.Count; k++)
+                if (landIx.TryGetValue(path[k - 1], out int a) && landIx.TryGetValue(path[k], out int b)) Bump(land, a, b, w);
         }
-        for (int i = 0; i < act.Count; i++)
-            for (int j = i + 1; j < act.Count; j++)
-            {
-                double km = SimCore.SeaGraph.SeaDistanceKm(act[i].Lat, act[i].Lon, act[j].Lat, act[j].Lon, chokes.Suez, chokes.Panama);
-                if (!(km > 0)) continue;   // ⚠否定形＝NaN は描かない
-                double wij = act[i].Tw * act[j].Tw * half / (half + km);
-                if (!(wij > 1e-6)) continue;
-                var path = SimCore.SeaGraph.RoutePath(act[i].Lat, act[i].Lon, act[j].Lat, act[j].Lon, chokes.Suez, chokes.Panama);
-                for (int k = 1; k < path.Count; k++)
-                    if (seaIx.TryGetValue(path[k - 1], out int a) && seaIx.TryGetValue(path[k], out int b)) Bump(sea, a, b, wij);
-                // ★経路の**端点の接ぎ木**もここで記録する（2026-08-02・作者報告「マダガスカルに途切れた線がある」）。
-                // ⚠接ぎ木を港州だけに描いていたため、首都が内陸の国（マダガスカル＝アンタナナリヴは coastal=false）では
-                //   航路が沖の海ノードで終わり、そこから国へ繋がる線が出ずに**大洋の真ん中で途切れて見えた**。
-                //   経路が実際にその地点から出ている以上、港かどうかに関わらず描くのが正しい。
-                if (path.Count > 0)
-                {
-                    void Stitch(int idx, string nodeName)
-                    {
-                        if (!seaIx.TryGetValue(nodeName, out int sn)) return;
-                        var key = (act[idx].Name, sn);
-                        stitch[key] = stitch.TryGetValue(key, out double v) ? v + wij : wij;
-                    }
-                    Stitch(i, path[0]);
-                    Stitch(j, path[^1]);
-                }
-            }
 
-        // ── 植民地：宗主国⇄植民地の資源/補給線（2026-08-02）＝★(410) 物理削除。この節の足切り（植民地線の流通量＝Region.ColonialSupply〔首都州に毎月着く供給駆動の産出〕が貿易タブの一覧に出る財）は
-        //   ColonialSupply に書き手が無く常に null だった＝shownRes が空で国ごとに continue し、線も接ぎ木も 1 本も描かれなかった。ColonialSupply ごと消した。
-        //   植民地は州（RegionTier.Colonial）として w.Regions に入り、実交易は上の陸脚/海路ループが LastPortThroughput／ExportsByGood 経由で描く。
-        // ── 接ぎ木：港州がどこから海へ出るか。
-        // ⚠**航路が通っている海ノードに繋がる港だけ**を描く（2026-08-02・作者報告「描画に失敗している個所がある」
-        //   「スエズも未開通なのに直前まで線が来ている」）。港ごとに無条件で描いていたため、
-        //   ①チャールストンや大阪の線が**大洋の真ん中で途切れ**（その海ノードを通る航路が1本も無い）
-        //   ②未開通のスエズ湾へも線が届いていた（紅海側の港が接いでいるだけで、そこを通る交易は無い）。
-        //   使われた経路だけを描くという原則を、接ぎ木にも通す＝行き止まりの線が原理的に出なくなる。
-        var usedSeaNodes = new HashSet<int>();
-        foreach (var k in sea.Keys) { usedSeaNodes.Add(k.Item1); usedSeaNodes.Add(k.Item2); }
-        foreach (var sim in _sim.Nations)
-            foreach (var rr in sim.World.Regions)
+        // ── 陸脚：内陸州 → 港（自分の最寄りの港・無ければ借りている港）。州の決済額（LastPortThroughput＝海路で取引した額）が £0.0k なら描かない。
+        string portName = rg.IsPort ? rg.Name : rg.NearestPortName.Length > 0 ? rg.NearestPortName : rg.LastTransitPortName;
+        double portQ = Calendar.PerQuarterToPerMonth(rg.LastPortThroughput);
+        if (!rg.IsPort && portName.Length > 0 && FlowShown(portQ)) LandPath(rg.Name, portName, 1.0);
+        // ── 陸の直行：州↔州の陸路交易（エンジンの記帳＝陸の方が近かった最大の相手）
+        if (rg.LastLandPartnerName.Length > 0 && FlowShown(Calendar.PerQuarterToPerMonth(rg.LastLandPartnerFlow))) LandPath(rg.Name, rg.LastLandPartnerName, 1.0);
+
+        // ── 海：州の港 → 取引のある国の海への口（国×国の取引額・往復の和）
+        if (portName.Length == 0 || !FlowShown(portQ)) return;
+        var oc = SimCore.Climate.CityCoord(portName);
+        if (NoCoord(oc)) return;
+        var pf = _sim.Market.LastPairFlow;
+        int n = _sim.Nations.Count;
+        if (pf is null || pf.Length != n || me >= n) return;   // 分離・併合で国の数が変わった直後＝表と並びがずれる＝描かない
+        for (int b = 0; b < n; b++)
+        {
+            if (b == me || pf[me] is not { } row || row.Length != n || pf[b] is not { } col || col.Length != n) continue;
+            double q = row[b] + col[me];
+            if (!FlowShown(Calendar.PerQuarterToPerMonth(q))) continue;
+            if (SeaGate(_sim.Nations[b].World) is not { } g) continue;   // 相手に海への口が無い（陸だけの相手は陸の直行で出る）
+            var path = SimCore.SeaGraph.RoutePath(oc.Lat, oc.Lon, g.Lat, g.Lon, chokes.Suez, chokes.Panama);
+            for (int k = 1; k < path.Count; k++)
+                if (seaIx.TryGetValue(path[k - 1], out int a) && seaIx.TryGetValue(path[k], out int bb)) Bump(sea, a, bb, q);
+            if (path.Count > 0)
             {
-                if (!rr.IsPort) continue;
-                // ★★2026-08-16：**取扱高が £0.0k に丸まる港の接ぎ木は描かない**（作者指示＝貿易一覧と同じ規則）。
-                //   接ぎ木は「この港はここから海へ出る」を示す線＝出入りする荷が無ければ示すものが無い。
-                if (!FlowShown(Calendar.PerQuarterToPerMonth(rr.LastPortThroughput))) continue;
-                var pc = SimCore.Climate.CityCoord(rr.Name);
-                if (System.Math.Abs(pc.Lat) < 1e-9 && System.Math.Abs(pc.Lon) < 1e-9) continue;
-                int sn = SimCore.SeaGraph.NearestSeaNode(pc.Lat, pc.Lon);
-                if (!usedSeaNodes.Contains(sn)) continue;
-                var key = (rr.Name, sn);
-                stitch[key] = stitch.TryGetValue(key, out double v) ? v + 1.0 : 1.0;
+                // 端点の接ぎ木（港→最寄りの海の点）＝線が沖で途切れて見えない（2026-08-02 作者報告「マダガスカルに途切れた線」）
+                if (seaIx.TryGetValue(path[0], out int s0)) stitch[(portName, s0)] = stitch.GetValueOrDefault((portName, s0)) + q;
+                if (seaIx.TryGetValue(path[^1], out int s1)) stitch[(g.Name, s1)] = stitch.GetValueOrDefault((g.Name, s1)) + q;
             }
-        _landUse = land; _seaUse = sea; _stitchUse = stitch;
+        }
     }
 
     // passages.json 由来の海の辺（手置きの通路）＝琥珀で描く対象。⚠**辺の集合は静的**（プロセス中不変）なので1回だけ組む。
@@ -480,20 +441,18 @@ public partial class GameViewModel
         //   リストごと差し替えていた＝「カク付き」の正体。ズームが動いていなければ何もしない。
         // ⚠★ズームだけで判定してはいけない——運河（スエズ1869・パナマ1914）は開通すると線が増える。
         //   開通状態も鍵に含める（これを忘れると運河が永久に地図へ現れない＝自分で踏んだ罠・2026-08-02）。
-        // ★世界全体の航路網なので x=null（＝cp.IsOpen だけ・封鎖はどの国と誰の戦争かで変わる）を渡す。
+        // ★x=null（＝cp.IsOpen だけ・封鎖はどの国と誰の戦争かで変わる）を渡す（選んだ州の国が当事者でない航路も同じ規則）。
         //   自国（Me）基準にすると、自国が運河の持ち主と交戦中なだけで**他国どうしの航路まで**閉じて描かれていた。
         var chokes = (Suez: _sim.Diplomacy.ChokeOpenFor(SimCore.Diplomacy.SuezIdPublic, null),
                       Panama: _sim.Diplomacy.ChokeOpenFor(SimCore.Diplomacy.PanamaIdPublic, null));
-        // ⚠積算し直す年（RouteRefreshYears おき）にだけ線を組み直す。**_routeUseYear で早期returnを判定してはいけない**
-        //   ——積算を飛ばした年は _routeUseYear が古いままなので、毎四半期に線を組み直すことになる（カク付きの再発）。
-        // ★2026-08-16：助走（StartWarmupQuarters）中は外交・植民地が凍結され交易の流れが未生成＝線の月額が £0.0k で
-        //   全部足切りされる（★(410) 旧文の植民地線の供給 ColonialSupply は削除した）。RouteRefreshYears おきの再構築だと開始から5年間ずっと線が出ないので、
-        //   **助走明けの最初の年だけ1年で組み直す**（線が出てからは通常の周期へ戻る＝毎四半期の再構築にはならない）。
-        int refreshYears = _routeRebuilds < 2 ? 1 : RouteRefreshYears;
-        bool rebuildRoutes = chokes != _edgeChokes || _landUse is null || _sim.Year - _routeUseYear >= refreshYears;
+        // ⚠助走（StartWarmupQuarters）中は交易の流れが未生成＝取引額が £0.0k で全部足切りされる＝線は出ない。
+        // 2026-11-28：選んだ州の経路だけ＝州が変わった時・四半期が進んだ時（取引額が変わる）にも積み直す。州が消えたら（併合など）選択を外す。
+        if (_routeRegion is { } sel && !_sim.Nations.Any(nn => nn.World.Regions.Contains(sel))) _routeRegion = null;
+        int qkey = _sim.Year * 4 + (_sim.Nations.Count > 0 ? _sim.Nations[0].World.Quarter : 0);
+        bool rebuildRoutes = chokes != _edgeChokes || _landUse is null || !ReferenceEquals(_routeRegion, _builtRouteRegion) || (_routeRegion is not null && qkey != _routeQuarter);
         if (System.Math.Abs(_zd - _edgeZd) < 1e-9 && chokes == _edgeChokes && !rebuildRoutes) return;
         _edgeZd = _zd; _edgeChokes = chokes;
-        if (rebuildRoutes) { _routeRebuilds++; TimeIt("経路の積算(BuildRouteUsage)", () => BuildRouteUsage(chokes)); }
+        if (rebuildRoutes) { _builtRouteRegion = _routeRegion; _routeQuarter = qkey; TimeIt("経路の積算(BuildRouteUsage)", () => BuildRouteUsage(chokes, _routeRegion)); }
         var edges = new List<MapEdgeLine>(512);
         // 使用量→太さ：最大を1として平方根で圧縮する（重みは重力カーネルで裾が長く、線形だと1本だけ太く残りが消える）
         static double Scale(double w, double max, double base_) => base_ * (0.6 + 1.9 * System.Math.Sqrt(max > 1e-12 ? w / max : 0));
@@ -649,7 +608,7 @@ public partial class GameViewModel
         if (!_cpByHost.TryGetValue(hostName, out var list)) return;
         foreach (var cp in list)
         {
-            // 発見の門が閉じている運河は並べない（巨大建造物の一覧と同じ Megaprojects.RequirementMet・どの国の発見で読むかは扼者の国。扼者が居なければ自国）
+            // 発見の門が閉じている運河は並べない（Megaprojects.RequirementMet は運河の発見の門を引く 1 本・どの国の発見で読むかは扼者の国。扼者が居なければ自国）
             if (!cp.IsOpen && !Megaprojects.RequirementMet(cp.Owner?.Nation ?? _player, cp.Id)) continue;
             string kind = cp.IsCanal ? "運河" : "海峡";
             string state = cp.IsOpen ? "開通" : $"未開通（進捗 {(cp.BuildCost > 1e-9 ? cp.BuildProgress / cp.BuildCost : 0):P0}）";
@@ -670,6 +629,7 @@ public partial class GameViewModel
 
     private static readonly IBrush HoverText = UiRes.Brush("InkBrush", Brushes.Black);
     private static readonly IBrush HoverDim = UiRes.Brush("InkMutedBrush", Brushes.Gray);
+    private static readonly IBrush RuleLocalInk = UiRes.Brush("RuleLocalBrush", Brushes.Peru), RuleUngovernedInk = UiRes.Brush("RuleUngovernedBrush", Brushes.DimGray);
     private static readonly IBrush HoverHead = UiRes.Brush("GrayBrush", Brushes.Gray);
     private static readonly IBrush HoverWarn = new SolidColorBrush(Color.Parse("#A0432D"));  // 状態（過密・疫病・主食不足）
 
@@ -686,46 +646,76 @@ public partial class GameViewModel
         var rp = PriceOfBread.SimCore.Display.PopTables.RuleParts(rg);   // 4 区分の定義は表と同じ 1 本（国家・在地勢力・外国勢力・無統治）
         double dom = rp[0].Share, fLocal = rp[1].Share, fForeign = rp[2].Share, fUngov = rp[3].Share;
         double f1 = dom, f2 = f1 + fLocal, f3 = f2 + fForeign;
-        string rs = HalfPie.Slice(35, 35, 34, 0, f1), rl = HalfPie.Slice(35, 35, 34, f1, f2), rf = HalfPie.Slice(35, 35, 34, f2, f3), ru = HalfPie.Slice(35, 35, 34, f3, 1.0);
-        string who = "";   // 外国勢力の持ち主（2026-11-11 作者指示「どこの国か知りたい」）＝持分の大きい順
-        if (fForeign > 0.0005 && rg.ForeignRulers.Length > 0)
+        // 作者指示 2026-11-23：凡例は「国家」でなく持ち主の国の名。持ち主・外国勢力の各国・在地勢力・無統治を 1 本の一覧にして、半円の切れも同じ順（並びは下の sorted）。
+        //   色＝持ち主の国の色・外国は各国の色・在地勢力と無統治は表と同じ区分の色（色の統一 2026-12-06＝RuleLocalBrush・RuleUngovernedBrush。旧は黒と白）。一覧は常に 5 行＝窓の高さを変えない（0% の項は出さない・多いときは末尾を畳む）。
+        var ents = new List<(string Name, double Share, IBrush Brush, IBrush Edge, bool Foreign)>();
+        if (dom > 0) ents.Add((nation, dom, new SolidColorBrush(NationColorByName(ownerWorld.SelfPower?.Name ?? ownerWorld.Region.Name)), Brushes.Transparent, false));
+        if (fLocal > 0) ents.Add((PriceOfBread.SimCore.Display.PopTables.RuleLocalName, fLocal, RuleLocalInk, Brushes.Transparent, false));
+        if (fUngov > 0) ents.Add((PriceOfBread.SimCore.Display.PopTables.RuleUngovernedName, fUngov, RuleUngovernedInk, Brushes.Transparent, false));
         {
-            var parts = new List<(string Name, double Share)>();
-            for (int k = 0; k < rg.ForeignRulers.Length && k < rg.ForeignShares.Length; k++)
-                if (rg.ForeignShares[k] > 0.0005 && !string.IsNullOrEmpty(rg.ForeignRulers[k])) parts.Add((rg.ForeignRulers[k], rg.ForeignShares[k]));
-            parts.Sort((x, y) => y.Share.CompareTo(x.Share));
-            who = string.Join("・", parts.Take(4).Select(t => $"{t.Name} {Fmt.Share(t.Share)}"));
+            double tot = 0; int fn = System.Math.Min(rg.ForeignRulers.Length, rg.ForeignShares.Length);
+            for (int k = 0; k < fn; k++) if (rg.ForeignShares[k] > 0 && !string.IsNullOrEmpty(rg.ForeignRulers[k])) tot += rg.ForeignShares[k];
+            if (fForeign > 0 && tot > 0)
+                for (int k = 0; k < fn; k++)
+                    if (rg.ForeignShares[k] > 0 && !string.IsNullOrEmpty(rg.ForeignRulers[k]))
+                        ents.Add((rg.ForeignRulers[k], rg.ForeignShares[k] / tot * fForeign, new SolidColorBrush(NationColorByName(rg.ForeignRulers[k])), Brushes.Transparent, true));   // 外国勢力の分へ按分（地図の塗りと同じ）
+        }
+        // 作者指示 2026-11-28：半円と凡例は大きい順でなく、常に 国家→外国勢力→在地勢力→無統治 の順（外国勢力の中は割合の大きい順・同率は名前順＝決定論）。
+        static int Group(string name, bool foreign) => !foreign && name == PriceOfBread.SimCore.Display.PopTables.RuleLocalName ? 2
+                                                     : !foreign && name == PriceOfBread.SimCore.Display.PopTables.RuleUngovernedName ? 3 : foreign ? 1 : 0;
+        var sorted = ents.OrderBy(e => Group(e.Name, e.Foreign)).ThenByDescending(e => e.Share).ThenBy(e => e.Name, System.StringComparer.Ordinal).ToList();
+        var fSlices = new List<RuleSlice>();
+        var fRows = new List<RuleForeignRow>();
+        {
+            double at = 0;
+            foreach (var e in sorted)
+            {
+                fSlices.Add(new RuleSlice(HalfPie.Slice(35, 35, 34, at, at + e.Share), e.Brush));
+                at += e.Share;
+            }
+            const int LegendRows = 5;
+            for (int k = 0; k < LegendRows; k++)
+            {
+                if (sorted.Count <= LegendRows ? k < sorted.Count : k < LegendRows - 1)
+                    fRows.Add(new RuleForeignRow(sorted[k].Brush, sorted[k].Name, Fmt.Share(sorted[k].Share), sorted[k].Edge));
+                else if (k == LegendRows - 1 && sorted.Count > LegendRows)
+                {
+                    var rest = sorted.Skip(LegendRows - 1).ToList();
+                    string label = rest.All(t => t.Foreign) ? $"他 {rest.Count} か国" : $"他 {rest.Count} 件";
+                    fRows.Add(new RuleForeignRow(Brushes.Transparent, label, Fmt.Share(rest.Sum(t => t.Share)), Brushes.Transparent));
+                }
+                else fRows.Add(new RuleForeignRow(Brushes.Transparent, "　", "", Brushes.Transparent));
+            }
         }
         string rb = "", rbText = "";
         double ago = rg.RuleStateTenYearsAgo();
-        if (ago >= 0) { rb = HalfPie.Arc(35, 35, 32, ago); rbText = $"10年前の国家 {Fmt.Share(ago)}"; }
+        if (ago >= 0) { rb = HalfPie.Arc(35, 35, 32, ago); rbText = $"10年前の国家 {Fmt.Share(ago)}"; } else rbText = "　";   // 無いときも 1 行ぶん空ける＝下の行の位置を変えない
         var info = new MapHoverInfo
         {
             // ★2026-09-23（作者指摘「フィラデルフィア(アメリカ(シャムの属国))」＝括弧が二重）：州名と国名は**全角スペースで並べる**。
             //   nation は属国のとき既に「アメリカ(シャムの属国)」という括弧付きの名前（:124・作者指示2026-08-03）＝これを更に括弧で包まない。
             Title = $"{rg.Name}（{nation}）", HasRule = true,   // 常に表示＝係数のゲートで隠さない（2026-09-23 作者指示）
-            RuleState = rs, RuleLocal = rl, RuleForeign = rf, RuleUngoverned = ru, RuleBand = rb,
-            RuleStateText = $"{Fmt.Share(dom)}", RuleLocalText = $"{Fmt.Share(fLocal)}",
-            RuleForeignText = $"{Fmt.Share(fForeign)}", RuleForeignWho = who, RuleUngovernedText = $"{Fmt.Share(fUngov)}", RuleBandText = rbText,
+            ForeignSlices = fSlices, ForeignRows = fRows, RuleBand = rb,
+            RuleBandText = rbText,
         };
         double unemployed = 0;
         foreach (var p in rg.Pops) if (!p.IsSoldier) unemployed += p.Size * p.UnemploymentRate.Value;   // ★(161) 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない（エンジンの Territory.Opportunity と同じ規則）
         info.Lines.Add(new MapHoverLine { Text = $"人口：{Fmt.PopFmt(pop)}（失業者：{Fmt.PopFmt(unemployed)}）", Brush = HoverText });   // 内部単位=千人（監査2026-07-11 他10：「人」直付けで1000倍の過小表示だった）
-        // 開発度（2026-08-02・作者指摘「名前出てない州のプロヴィンスの開発度が見れない」）：ズームを引くと州名ラベル
-        // （＝括弧の開発度）が消える／重なり回避で小さい州のラベルは出ないため、ホバーでも同じ値を出す。
-        // ★定義も丸めもラベルと完全一致（TotalIndustrialization×70・指標名はUIと通知で完全一致の規約）。2026-08-31にラベルが小数1桁(F1)へ変わったのに合わせる。
-        info.Lines.Add(new MapHoverLine { Text = $"開発度：{rg.TotalIndustrialization * 70:F1}", Brush = HoverText });
-        if (!string.IsNullOrEmpty(rg.Culture) || !string.IsNullOrEmpty(rg.Religion))
-            info.Lines.Add(new MapHoverLine { Text = $"文化：{rg.Culture}　宗教：{rg.Religion}", Brush = HoverDim });
+        // 開発度の行は窓「州」に出さない（2026-12-05 作者指示・地図の州名ラベルの括弧には残る）
+        info.Lines.Add(new MapHoverLine { Text = $"地形：{PriceOfBread.SimCore.Display.TerrainNames.Of(rg.Terrain)}", Brush = HoverDim });   // 作者 2026-12-09「州の情報に地形情報を追加」
+        if (!string.IsNullOrEmpty(rg.Culture))
+            info.Lines.Add(new MapHoverLine { Text = $"文化：{rg.Culture}", Brush = HoverDim });
+        if (!string.IsNullOrEmpty(rg.Religion))
+            info.Lines.Add(new MapHoverLine { Label = "宗教：", Text = PriceOfBread.SimCore.Display.ReligionNames.Display(rg.Religion), Icon = ReligionIcons.Of(rg.Religion), Brush = HoverDim });   // 「宗教：（絵）名前」（2026-11-28 作者）
         // 状態：過密（収穫逓減）・疫病・主食不足（該当時のみ）
         if (rg.ArableLand < 1e8)
         {
             double rural = 0; foreach (var p in rg.Pops) if (!p.IsUrban) rural += p.Size;
             double landFac = Territory.LandFactor(rg, rural, ownerWorld.Coef);
-            if (landFac < FillWarnThreshold) info.Lines.Add(new MapHoverLine { Text = $"過密（土地 {Fmt.Share(landFac)}）", Brush = HoverWarn, Weight = FontWeight.Bold });
+            if (landFac < FillWarnThreshold) info.Problems.Add(new MapHoverLine { Text = $"過密（土地 {Fmt.Share(landFac)}）", Brush = HoverWarn, Weight = FontWeight.Bold });
         }
-        if (ownerWorld.EpidemicActiveYears > 0) info.Lines.Add(new MapHoverLine { Text = "疫病 流行中", Brush = HoverWarn, Weight = FontWeight.Bold });
-        if (rg.FoodFill < FillWarnThreshold) info.Lines.Add(new MapHoverLine { Text = $"主食不足 {Fmt.Share(1.0 - rg.FoodFill)}", Brush = HoverWarn, Weight = FontWeight.Bold });
+        if (ownerWorld.EpidemicActiveYears > 0) info.Problems.Add(new MapHoverLine { Text = "疫病 流行中", Brush = HoverWarn, Weight = FontWeight.Bold });
+        if (rg.FoodFill < FillWarnThreshold) info.Problems.Add(new MapHoverLine { Text = $"主食不足 {Fmt.Share(1.0 - rg.FoodFill)}", Brush = HoverWarn, Weight = FontWeight.Bold });
         // 治安（作者指示2026-08-15＝ヘッダーの国スカラーを廃し州ホバーへ）：州別の窃盗率 rg.CrimeRate（Crime.cs が
         // 移民pushに使う州別値）をエンジン定数だけで治安率へ正規化＝1−率/(CrimeBase×(1+CrimeUrbanWeight))。
         // 分母は「秩序0・全都市」の理論最悪率＝新しい魔法数を作らない。悪化した州のみ表示（窃盗n/月の表記は廃止）。
@@ -735,16 +725,23 @@ public partial class GameViewModel
             {
                 double security = System.Math.Clamp(1.0 - rg.CrimeRate / crimeCap, 0, 1);
                 if (security < FillWarnThreshold)
-                    info.Lines.Add(new MapHoverLine { Text = $"治安の悪化 {Fmt.Share(1.0 - security)}", Brush = HoverWarn, Weight = FontWeight.Bold });
+                    info.Problems.Add(new MapHoverLine { Text = $"治安の悪化 {Fmt.Share(1.0 - security)}", Brush = HoverWarn, Weight = FontWeight.Bold });
             }
         }
         if (rg.IsPort)
-            info.Lines.Add(new MapHoverLine { Text = $"港の拡張：{rg.PortCapacity:F0}　取引額：{Fmt.Money(Calendar.PerQuarterToPerMonth(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });   // 3桁区切りは全廃（作者裁定2026-08-10）。取扱高は四半期累計（BilateralMarket が第1清算のみリセット）＝月割して他タブの/月と物差しを揃える（2026-08-23）
+        {
+            info.Lines.Add(new MapHoverLine { Text = $"港の大きさ：{Fmt.Of(PriceOfBread.SimCore.Display.Unit.Count, rg.PortCapacity)}", Brush = HoverText });   // 港の大きさ（旧い窓の「港の拡張」＝州の表の「港」と同じ値）
+            info.Lines.Add(new MapHoverLine { Text = $"港の取引額：{Fmt.Money(Calendar.PerQuarterToPerMonth(rg.LastPortThroughput))}/月", Brush = HoverText, Weight = FontWeight.Bold });
+            if (rg.LastTradeThrottle < 1.0)   // 港の律速（積み出しが律速率に絞られている）のときだけ
+                info.Problems.Add(new MapHoverLine { Text = $"港の詰まり {Fmt.Share(1.0 - rg.LastTradeThrottle)}", Brush = HoverWarn, Weight = FontWeight.Bold });
+        }   // 3桁区切りは全廃（作者裁定2026-08-10）。取扱高は四半期累計（BilateralMarket が第1清算のみリセット）＝月割して他タブの/月と物差しを揃える（2026-08-23）
         AppendChokepoint(info, rg.Name);   // 海峡/運河のhost州はここに統合表示
         AppendWorldShare(info, rg, ownerWorld);
         return info;
     }
 
+    // ★2026-11-22：右の列は「主な移入品」＝州の単位（州の消費が州の生産を上回る財・足りない量の多い順・自給＝生産÷消費）。旧・所有国の輸入の世界シェアは州の物差しでなく、左と揃わなかった。
+    //   下の旧い説明のうち「輸出材」の段は現在の仕様ではない。
     // ── 州ホバーの「世界の中での位置」（作者フィードバック2026-08-10）─────────────────────────
     // 旧「生産物: 全品目を生産量の降順で列挙」は廃止。量の羅列は「この州は世界の中でどれだけ重いのか」に答えられず、
     // 品目が増えるほど読めなくなっていた。代わりに**世界シェアの高い上位3材**だけを、量とシェアの対で出す。
@@ -769,13 +766,10 @@ public partial class GameViewModel
     {
         var top3Prod = new List<(string Name, double Amt, double Share)>();
         var top3Imp = new List<(string Name, double Amt, double Share)>();
-        var wp = _sim.Market.Price;
-        var oimp = ownerWorld.ImportsByGood;
         var wprod = _worldProdByGood;
         int gn = System.Math.Min(rg.Markets.Length, Catalog.Goods.Length);
         double prodFloor = MarketPresenceShare * _worldProdValueTotal;   // 生産材の候補：財ごとの世界生産**額**の下限
         double madeFloor = MadeInWorldShare * _worldProdValueTotal;      // 世界のどこかで作られている最低線（輸出材の生産ゲート）
-        double impFloor = MadeInWorldShare * _worldImpTotal;             // 輸出材の候補：財ごとの世界輸出額の下限（無視できる取引だけを切る）
         for (int gi = 0; gi < Catalog.Goods.Length; gi++)
         {
             if (Catalog.Goods[gi].Tier == GoodTier.Service || Catalog.Goods[gi].NonTradeable) continue;   // 役務・非交易財は世界市場を持たない
@@ -788,15 +782,11 @@ public partial class GameViewModel
                 double share = amt / wprod![gi];
                 if (amt >= DisplayGrainQty && share >= ShareFloor) top3Prod.Add((Catalog.Goods[gi].Name, amt, share));
             }
-            if (existsInWorld && _worldImpByGood is { } wimp && gi < wimp.Length && wimp[gi] >= impFloor && wimp[gi] > 1e-9
-                && oimp is not null && gi < oimp.Length && oimp[gi] > 1e-9)
+            // 移入品＝この州の消費が生産を上回る財（州の記帳：LastDemand と LastProduced）。足りない量＝消費−生産・自給＝生産÷消費。新しい状態は作らない。
+            if (gi < gn)
             {
-                double p = gi < wp.Count ? System.Math.Max(wp[gi], 1e-9) : 1.0;
-                double share = oimp[gi] / wimp[gi];
-                double qty = oimp[gi] / p / ownerWorld.Coef.MonthsPerClearing;   // 清算単位→月割＝貿易タブの輸出一覧と同一の式（2026-08-23）
-                // 作者指摘2026-08-16「輸出0.0kなのに世界の83%」＝世界貿易が細い間は微小値どうしの比が高シェアを名乗る。
-                // 表示粒度未満（Qtyで0.0kに丸まる量）は世界シェアを語る資格がない＝量の下限で切る（分母側の相対floorでは細い世界を切れない）。
-                if (share >= ShareFloor && qty >= DisplayGrainQty) top3Imp.Add((Catalog.Goods[gi].Name, qty, share));
+                double dem = rg.Markets[gi].LastDemand, made = rg.Markets[gi].LastProduced, lack = dem - made;
+                if (dem > 1e-9 && lack >= DisplayGrainQty) top3Imp.Add((Catalog.Goods[gi].Name, lack, made / dem));
             }
         }
         // シェア降順→同率は量の多い順→名前順（同率が並ぶ序盤でも並びが揺れない＝決定論）
@@ -806,7 +796,7 @@ public partial class GameViewModel
             c = y.Amt.CompareTo(x.Amt); return c != 0 ? c : string.CompareOrdinal(x.Name, y.Name);
         }
         top3Prod.Sort(ByShare);
-        top3Imp.Sort(ByShare);
+        top3Imp.Sort((x, y) => { int c = y.Amt.CompareTo(x.Amt); return c != 0 ? c : string.CompareOrdinal(x.Name, y.Name); });   // 足りない量の多い順
         // 1%未満は小数1桁（P0だと全て「0%」に潰れて情報が消える）。1%以上は他のUIと同じ P0。
         // 表記＝「材名 量(世界n%)」（作者指摘2026-08-16「材名(量) 世界のn% は読みづらい」＝POPタブ規模の「量(比%)」と同じ読み順に統一）。
         // 該当なしは「なし」（旧「—」・無理に3つ出さない＝資格を満たした分だけ並ぶ）。
@@ -815,9 +805,19 @@ public partial class GameViewModel
         //   WrapPanel へ並べているのと同じ理由）。ここは XAML を持たない側なので、改行を材の切れ目に自分で入れる＝
         //   1材は最長でも「ジャガイモ 1234.5k(世界100%)」≈190px でパネルの内幅470px（GameView.axaml:304 Width=500・Padding14）に必ず収まり、
         //   折返しそのものが起きない。2行目以降は全角スペース1つ下げて頭の「生産材:」の続きだと分かる形にする。
+        // 常に 3 行（足りない行は全角スペース）＝該当が無くても欄の高さを変えない。該当なしは先頭に「なし」。
+        static string Pad3(IEnumerable<string> lines)
+        {
+            var l = lines.Take(3).ToList();
+            if (l.Count == 0) l.Add("なし");
+            while (l.Count < 3) l.Add("　");
+            return string.Join("\n", l);
+        }
         static string Top3(List<(string Name, double Amt, double Share)> src)
-            => src.Count == 0 ? "なし" : string.Join("\n", src.Take(3).Select(t => $"{t.Name} {Fmt.Qty(t.Amt)}（世界{(t.Share < 0.01 ? t.Share.ToString("P1") : Fmt.Share(t.Share))}）"));
-        info.ProducedGoods = Top3(top3Prod); info.ImportedGoods = Top3(top3Imp);   // 窓「州」で 生産材＝左・輸入材＝右（2026-11-11 作者指示）
+            => Pad3(src.Select(t => $"{t.Name} {Fmt.Qty(t.Amt)}（世界{(t.Share < 0.01 ? t.Share.ToString("P1") : Fmt.Share(t.Share))}）"));
+        static string TopIn(List<(string Name, double Amt, double Share)> src)
+            => Pad3(src.Select(t => $"{t.Name} {Fmt.Qty(t.Amt)}（自給 {Fmt.Share(t.Share)}）"));
+        info.ProducedGoods = Top3(top3Prod); info.ImportedGoods = TopIn(top3Imp);   // 窓「州」で 生産材＝左・輸入材＝右（2026-11-11 作者指示）
     }
 
     /// <summary>州ホバーの世界シェアの分母（財別の世界計）。エンジンの実式をそのまま合算する＝

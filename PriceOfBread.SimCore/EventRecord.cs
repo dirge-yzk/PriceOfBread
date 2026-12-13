@@ -1,7 +1,7 @@
 namespace PriceOfBread.SimCore;
 
 // (1635) A055：出来事の記録の型。文は下の 1 つの表（EventForms）の印つきの文から作り、国と州は参照〈役・種類・id〉の可変の並びで持つ。
-// 文の字は型を入れる前の $"…" と 1 字も変えない（試験 EventRecordTests が型ごとに今の文のリテラルと突き合わせる）。
+// 文の字は試験 EventRecordTests が型ごとに文のリテラルと突き合わせる。年表の文言は作者 2026-11-23「一度すべて推奨で修正してください」「同盟の締結・遷都・疫病は残しましょう」の直し（uifix3 の 009db71fc・76ff6e9b6 を表へ移した）。
 
 /// <summary>出来事の種類＝画面が分類の絵を選ぶ鍵（少ない固定の一覧・年表の行の絵と 1 対 1 でなくてよい）。</summary>
 public enum EventKind : byte { War, Peace, Alliance, Territory, Dependency, Independence, Unrest, Regime, Parliament, Finance, Economy, Discovery, Disaster, Other }
@@ -54,7 +54,9 @@ public sealed class EventRecord(EventForm form, EventKind kind, int year, EventR
 
     public static EventRecord Make(EventForm form, int year, EventRef[] refs, object?[] args)
     {
-        var spec = EventForms.Spec(form);
+        // 製法の名が財の名で始まる（キニーネの単離など）時は財の名を省く＝「キニーネのキニーネの単離」と 2 度出さない（テストプレイ T16）
+        var spec = form == EventForm.RecipeOvertook && args is [string good, string recipe, ..] && good.Length > 0 && recipe.StartsWith(good, StringComparison.Ordinal)
+            ? EventForms.RecipeOvertookSelfNamed : EventForms.Spec(form);
         var h = new System.Runtime.CompilerServices.DefaultInterpolatedStringHandler(spec.LiteralLength, spec.HoleCount);
         foreach (var s in spec.Segments)
         {
@@ -113,51 +115,51 @@ public static class EventForms
     [
         (EventForm.Plain, EventKind.Other, "{0}"),
         (EventForm.Renamed, EventKind.Regime, "{Year} {Actor}が{Target}の成立を宣言した"),
-        (EventForm.DependencyDefected, EventKind.Dependency, "{Year} {Actor}が{Target}への従属から離反（闘争度{0:F2}・軍{1:F1}＞抑え{2:F1}）"),
+        (EventForm.DependencyDefected, EventKind.Dependency, "{Year} {Actor}が{Target}への従属から離反した"),
         (EventForm.AllianceBroken, EventKind.Alliance, "{Year} {Actor}と{Target}の同盟が破棄（緊張{0:F0}）"),
-        (EventForm.Submitted, EventKind.Dependency, "{Year} {Actor}が{Target}に屈服（緊張緩和）"),
-        (EventForm.WarDeclared, EventKind.War, "{Year} {Actor}×{Target} 開戦（緊張{0:F0}）"),
-        (EventForm.SuzerainJoined, EventKind.War, "{Year} {Actor}が宗主として参戦→{Target}（{Third}を防衛）"),
-        (EventForm.SecessionWar, EventKind.Independence, "{Year} {Actor}が{Target}からの独立を宣言＝分離独立戦争"),
-        (EventForm.CivilWarBegan, EventKind.War, "{Year} {Target}で内戦＝{Actor}が地図の上に立った"),
+        (EventForm.Submitted, EventKind.Dependency, "{Year} {Actor}が{Target}に屈服した"),
+        (EventForm.WarDeclared, EventKind.War, "{Year} {Actor}と{Target}が開戦した"),
+        (EventForm.SuzerainJoined, EventKind.War, "{Year} {Actor}が{Third}を守るため、{Target}との戦争に加わった"),
+        (EventForm.SecessionWar, EventKind.Independence, "{Year} {Actor}が{Target}からの独立を宣言した（分離独立戦争）"),
+        (EventForm.CivilWarBegan, EventKind.War, "{Year} {Target}で内戦が起き、{Actor}が立った"),
         (EventForm.CallDeclinedHopeless, EventKind.Alliance, "{Year} {Actor}が{Target}の参戦要請を見送り（勝ち目がない）"),
         (EventForm.CallDeclinedCrisis, EventKind.Alliance, "{Year} {Actor}が{Target}の参戦要請を見送り（国難）"),
-        (EventForm.AllyJoined, EventKind.War, "{Year} {Actor}が同盟により参戦→{Target}"),
-        (EventForm.AllyJoinedChain, EventKind.War, "{Year} {Actor}が同盟により参戦→{Target}（連鎖{0}段目）"),
+        (EventForm.AllyJoined, EventKind.War, "{Year} {Actor}が同盟に従い、{Target}との戦争に加わった"),
+        (EventForm.AllyJoinedChain, EventKind.War, "{Year} {Actor}が同盟に従い、{Target}との戦争に加わった"),
         (EventForm.CallRefused, EventKind.Alliance, "{Year} {Actor}が{Target}の参戦要請を拒否（同盟の信義に傷）"),
-        (EventForm.UnificationWar, EventKind.War, "{Year} {Actor}が統一の機運={0}へ・必要州を求め{Target}に宣戦"),
-        (EventForm.AllianceFormed, EventKind.Alliance, "{Year} {Actor}と{Target}が防衛同盟を締結"),
-        (EventForm.InvadedAnnexed, EventKind.Territory, "{Year} {Actor}が{Target}を侵略（併合・植民地+{0}）"),
-        (EventForm.InvadedSubmitted, EventKind.Dependency, "{Year} {Actor}が{Target}に屈服し属国化（侵略）"),
+        (EventForm.UnificationWar, EventKind.War, "{Year} {Actor}が{0}への統一を掲げ、{Target}に宣戦した"),
+        (EventForm.AllianceFormed, EventKind.Alliance, "{Year} {Actor}と{Target}が防衛同盟を結んだ"),
+        (EventForm.InvadedAnnexed, EventKind.Territory, "{Year} {Actor}が{Target}を侵略し、{0}州を植民地にした"),
+        (EventForm.InvadedSubmitted, EventKind.Dependency, "{Year} {Actor}が{Target}に屈服し、属国になった"),
         (EventForm.InvasionResisted, EventKind.War, "{Year} {Actor}が{Target}の侵略に抗して開戦"),
         (EventForm.ColonyAbsorbed, EventKind.Territory, "{Year} {0}は{Actor}が既に州として保有＝住民は州へ"),
         (EventForm.Mediated, EventKind.Peace, "{Year} {Third}の調停で{Actor}と{Target}が矛を収めた"),
         (EventForm.MediationRefused, EventKind.War, "{Year} {Actor}が{Target}の調停を拒んだ"),
         (EventForm.Battle, EventKind.War, "{Year} {Actor}が{Target}に{0}で{1}（戦勝点+{2:0.000}）"),
         (EventForm.IndependenceMediated, EventKind.Independence, "{Year} {Actor}の独立が確定（列強の調停・{Target}からの分離）"),
-        (EventForm.CivilWarPartition, EventKind.Independence, "{Year} {Target}の内戦は膠着のまま終わった＝分断（{Actor}が存続）"),
-        (EventForm.WhitePeace, EventKind.Peace, "{Year} {Actor}×{Target} 白紙講和（戦勝点{0:+0.00;-0.00;0.00}）"),
+        (EventForm.CivilWarPartition, EventKind.Independence, "{Year} {Target}の内戦は膠着のまま終わり、{Actor}が残った（分断）"),
+        (EventForm.WhitePeace, EventKind.Peace, "{Year} {Actor}と{Target}が白紙で講和した"),
         (EventForm.IndependenceWon, EventKind.Independence, "{Year} {Actor}の独立が確定（{Target}が分離戦に敗北）"),
-        (EventForm.RevolutionWon, EventKind.Regime, "{Year} {Target}の内戦は{Actor}の勝利＝革命の成就（政体の交代・再統合）"),
-        (EventForm.CivilWarCrushed, EventKind.Peace, "{Year} {Target}が内戦を鎮定＝{Actor}を再併合"),
-        (EventForm.Victory, EventKind.Peace, "{Year} {Actor}が{Target}に勝利（戦勝点{0:0.00}）:賠償{1:F0}"),
-        (EventForm.VictoryColonies, EventKind.Peace, "{Year} {Actor}が{Target}に勝利（戦勝点{0:0.00}）:植民地+{2}[{3}]・賠償{1:F0}"),
+        (EventForm.RevolutionWon, EventKind.Regime, "{Year} {Target}の内戦は{Actor}の勝利に終わった（革命の成就・政体の交代）"),
+        (EventForm.CivilWarCrushed, EventKind.Peace, "{Year} {Target}が内戦を鎮め、{Actor}を再併合した"),
+        (EventForm.Victory, EventKind.Peace, "{Year} {Actor}が{Target}に勝利し、賠償{1:F0}を得た"),
+        (EventForm.VictoryColonies, EventKind.Peace, "{Year} {Actor}が{Target}に勝利し、植民地{2}州（{3}）と賠償{1:F0}を得た"),
         (EventForm.ForeignShareGained, EventKind.Territory, "{Year} {Actor}が{Place}に外国の持分+{0:P0}を得た"),
-        (EventForm.Vassalized, EventKind.Dependency, "{Year} {Actor}が{Target}を属国化（統治コスト高・戦勝点{0:0.00}）"),
-        (EventForm.Protectorate, EventKind.Dependency, "{Year} {Actor}が{Target}を従属化（単州の同族国=併合不能のため保護国・戦勝点{0:0.00}）"),
-        (EventForm.RegimeImposed, EventKind.Regime, "{Year} {Actor}が{Target}の政体を矯正（矯正講和・戦勝点{0:0.00}）"),
+        (EventForm.Vassalized, EventKind.Dependency, "{Year} {Actor}が{Target}を属国にした"),
+        (EventForm.Protectorate, EventKind.Dependency, "{Year} {Actor}が{Target}を保護国にした"),
+        (EventForm.RegimeImposed, EventKind.Regime, "{Year} {Actor}が講和で{Target}の政体を改めさせた"),
         (EventForm.SuzeraintyTaken, EventKind.Dependency, "{Year} {Actor}が{Target}から{Third}の宗主権を引き継ぐ（圧勝の講和）"),
-        (EventForm.RegionCeded, EventKind.Territory, "{Year} {Actor}が{Target}から{Place}を州移転（領土再編）"),
+        (EventForm.RegionCeded, EventKind.Territory, "{Year} {Actor}が{Target}から{Place}を割譲させた"),
         (EventForm.GovernmentFled, EventKind.War, "{Year} {Actor}の政府は{Place}へ移った（首都{Place2}は{Target}の手に）"),
         (EventForm.RumpReturned, EventKind.Territory, "{Year} {Actor}は立ち行かず{Target}へ平和的に復帰した"),
-        (EventForm.Reabsorbed, EventKind.Territory, "{Year} {Actor}は{Target}へ再併合された＝操作国は{Target}"),
-        (EventForm.ReabsorbedAfterWar, EventKind.Territory, "{Year} {Target}が{Actor}を再併合＝内戦の傷跡だけが残った{0}"),
-        (EventForm.ReunifiedUnderRegime, EventKind.Regime, "{Year} {Actor}が{Target}を制した＝{1}の下で再統一"),
-        (EventForm.ReunifiedByDemand, EventKind.Territory, "{Year} {Actor}の要求が通り{Target}へ再統一"),
+        (EventForm.Reabsorbed, EventKind.Territory, "{Year} {Actor}は{Target}へ再併合された（以後は{Target}として続ける）"),
+        (EventForm.ReabsorbedAfterWar, EventKind.Territory, "{Year} {Target}が{Actor}を再併合し、内戦の傷跡だけが残った{0}"),
+        (EventForm.ReunifiedUnderRegime, EventKind.Regime, "{Year} {Actor}が{Target}を制し、{1}の下で再統一した"),
+        (EventForm.ReunifiedByDemand, EventKind.Territory, "{Year} {Actor}の要求が通り、{Target}は再統一された"),
         (EventForm.CanalOpenedHeld, EventKind.Economy, "{Year} {0}が開通（{Actor}が扼す）"),
         (EventForm.CanalOpenedNeutral, EventKind.Economy, "{Year} {0}が開通（中立）"),
-        (EventForm.CapitalMoved, EventKind.Regime, "{Year} {Actor}が{Place}へ遷都"),
-        (EventForm.Epidemic, EventKind.Disaster, "{Year} {Place}で疫病が流行（死者{0:F0}・{Actor}）"),
+        (EventForm.CapitalMoved, EventKind.Regime, "{Year} {Actor}が{Place}へ都を移した"),
+        (EventForm.Epidemic, EventKind.Disaster, "{Year} {Actor}の{Place}で疫病が流行し、{0:F0}人が亡くなった"),
         (EventForm.Famine, EventKind.Disaster, "{Year} {Actor}が凶作に見舞われた（収穫{0:P0}）"),
         (EventForm.Discovered, EventKind.Discovery, "{Year} {Actor}が{0}を発見"),
         (EventForm.Bonanza, EventKind.Discovery, "{Year} {Place}で{0}の大鉱脈が見つかった（{Actor}）"),
@@ -170,15 +172,15 @@ public static class EventForms
         (EventForm.GoldSuspendedFiscal, EventKind.Finance, "{Year} {Actor}が兌換停止（金本位から強制離脱・財政不足）"),
         (EventForm.PrivilegeStripped, EventKind.Regime, "{Year} {0}の剥離＝受益層の怒り+{1:F2}"),
         (EventForm.FactionsMerged, EventKind.Unrest, "{Year} {0}が{1}に合流した"),
-        (EventForm.NoConfidence, EventKind.Parliament, "{Year} {Actor}で内閣不信任＝繰り上げ総選挙"),
+        (EventForm.NoConfidence, EventKind.Parliament, "{Year} {Actor}で内閣が不信任され、繰り上げ総選挙になった"),
         (EventForm.PartyFounded, EventKind.Parliament, "{Year} {Actor}で{0}が結党した"),
         (EventForm.ManifestoKept, EventKind.Parliament, "{Year} {Actor}の与党が公約を果たした（{0}）"),
         (EventForm.CrownAbolished, EventKind.Regime, "{Year} {Actor}の議会が王冠を廃した"),
         (EventForm.ShogunateToParliament, EventKind.Regime, "{Year} {Actor}の幕府が倒れ議会が開かれた"),
         (EventForm.ShogunateToDirectRule, EventKind.Regime, "{Year} {Actor}の幕府が倒れ親政に復した"),
         (EventForm.GovernanceChanged, EventKind.Regime, "{Year} {Actor}の統治が変わった（{0}）"),
-        (EventForm.CapitalRising, EventKind.Unrest, "{Year} {Actor}の首都{Place}で蜂起＝政府は首都を出て戦う（内戦）"),
-        (EventForm.FactionRose, EventKind.Unrest, "{Year} {Actor}で{0}が蜂起し{Place}に拠って立った（内戦）"),
+        (EventForm.CapitalRising, EventKind.Unrest, "{Year} {Actor}の首都{Place}で蜂起が起き、内戦になった"),
+        (EventForm.FactionRose, EventKind.Unrest, "{Year} {Actor}で{0}が蜂起し、{Place}に拠って内戦を始めた"),
         (EventForm.RevoltWon, EventKind.Regime, "{Year} {Actor}で{0}が蜂起し政府が屈した"),
         (EventForm.RevoltCrushed, EventKind.Unrest, "{Year} {Actor}で{0}の蜂起が鎮圧された"),
         (EventForm.DemandsRaised, EventKind.Unrest, "{Year} {Actor}で{0}が要求を掲げた（{1}）"),
@@ -195,6 +197,9 @@ public static class EventForms
     internal sealed record FormSpec(EventKind Kind, Seg[] Segments, int LiteralLength, int HoleCount);
 
     private static readonly FormSpec[] Specs = Build();
+
+    /// <summary>RecipeOvertook の、製法の名が財の名で始まる時の文（財の名 {0} を省く。印・参照・値は表の行と同じ）。</summary>
+    internal static readonly FormSpec RecipeOvertookSelfNamed = Parse(EventKind.Economy, "{Year} {Place}：{1}が{2}を上回った（旧設備の座礁）");
 
     internal static FormSpec Spec(EventForm form) => Specs[(int)form];
 

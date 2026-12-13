@@ -59,7 +59,11 @@ public partial class GameViewModel
 
     // === 選んだ法の欄（賛成と反対の層）。法の表の行を押して選ぶ。値は本体（SimCore/Display/LawStakes）の読み口だけ＝盤面は読むだけ。
     [ObservableProperty] private string? _lawSelectedKey;
-    [ObservableProperty] private TableSnapshot _stakeTable = TableSnapshot.Empty;
+    [ObservableProperty] private IReadOnlyList<StakeBlockVM> _stakeBlocks = [];
+    [ObservableProperty] private StakeBlockVM? _stakeNextBlock;   // 次の段への階級の賛否（右の欄の縦 1 列：次の段の半円→この組→前の段の半円→その組）
+    [ObservableProperty] private StakeBlockVM? _stakePrevBlock;
+    [ObservableProperty] private string _stakePrereqText = "";
+    [ObservableProperty] private bool _hasStakePrereq;
     [ObservableProperty] private string _stakeLawName = "";
     [ObservableProperty] private bool _hasStakeNext;
     [ObservableProperty] private bool _hasStakePrev;
@@ -69,7 +73,7 @@ public partial class GameViewModel
     [ObservableProperty] private string _stakePrevText = "";
     [ObservableProperty] private IReadOnlyList<HalfPieSlice> _stakeNextSlices = [];
     [ObservableProperty] private IReadOnlyList<HalfPieSlice> _stakePrevSlices = [];
-    private static readonly IBrush StakeForBrush = new SolidColorBrush(Color.Parse("#2E7D32")), StakeAgainstBrush = new SolidColorBrush(Color.Parse("#A0432D"));
+    private static readonly IBrush StakeForBrush = new SolidColorBrush(Color.Parse(BarInk.Good)), StakeAgainstBrush = new SolidColorBrush(Color.Parse(BarInk.Bad));   // 色の統一（作者 2026-12-06）：賛成＝良い（青）・反対＝悪い（赤）
 
     /// <summary>法の表の行を押した：その法を選ぶ（鍵は <see cref="LawDef.Key"/>）。世界には書かない。</summary>
     public void SelectLaw(string key)
@@ -79,19 +83,35 @@ public partial class GameViewModel
         RefreshStakes();
     }
 
-    /// <summary>選んだ法の欄を読み直す。選んだ法が無い（または見えなくなった）時は法の表の先頭の行＝欄を空にしない。</summary>
+    /// <summary>法の表の行を押した：選んでいない行なら開き、開いている行をもう一度押すと閉じる（作者の指示 2026-11-23）。</summary>
+    public void ToggleLaw(string key)
+    {
+        if (LawCatalog.ByField(key) is null) return;
+        if (LawSelectedKey == key) { LawSelectedKey = null; return; }
+        SelectLaw(key);
+    }
+
+    /// <summary>uishot（無人撮影）専用：次の段の前提法が満たされていない法を選ぶ（無ければ何もしない）。選んだ法の鍵を返す。</summary>
+    public string? SelectLawWithPrereqForShot()
+    {
+        var def = LawCatalog.In(LawSlot.Law).FirstOrDefault(d => d.IsVisible(_player) && StageGate.PrereqNote(_player, d) is not null);
+        if (def is null) return null;
+        SelectLaw(def.Key);
+        return def.Key;
+    }
+
+    /// <summary>選んだ法の中身（法の表の選んだ行の下）を読み直す。選んだ法が無い（または見えなくなった）時は閉じる。</summary>
     private void RefreshStakes()
     {
         var w = _player;
         var def = LawSelectedKey is { } k && LawCatalog.ByField(k) is { } d && d.Slot != LawSlot.NoRow && d.IsVisible(w) ? d : null;
-        if (def is null)
-        {
-            def = LawCatalog.In(LawSlot.Law).FirstOrDefault(x => x.IsVisible(w));
-            if (def is null) return;
-            LawSelectedKey = def.Key;
-        }
+        if (def is null) { if (LawSelectedKey is not null) LawSelectedKey = null; return; }   // 選んでいない・見えなくなった法＝閉じる（先頭の行を勝手に開かない）
         StakeLawName = def.Name;
-        StakeTable = TableSnapshot.From(PoliticsTables.Stakes(def).Read(_sim, w));
+        StakeNextBlock = LawStakes.Sides(w, def, true) is { } sn ? StakeBlockVM.From(sn, true) : null;
+        StakePrevBlock = LawStakes.Sides(w, def, false) is { } sp ? StakeBlockVM.From(sp, false) : null;
+        StakeBlocks = new[] { StakeNextBlock, StakePrevBlock }.OfType<StakeBlockVM>().ToList();
+        StakePrereqText = StageGate.PrereqNote(w, def) ?? "";
+        HasStakePrereq = StakePrereqText.Length > 0;
         var next = LawStakes.Split(w, def, true);
         var prev = LawStakes.Split(w, def, false);
         HasStakeNext = next is not null; HasStakePrev = prev is not null;

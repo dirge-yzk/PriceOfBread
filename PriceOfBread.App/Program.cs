@@ -34,6 +34,8 @@ sealed class Program
     public static string? UiShotDir;
     public static int UiShotNation = 2;   // 既定＝イギリス（world.json順：仏0・日1・英2・米3）
     public static int UiShotYear = 1793;  // 既定＝10年進めて市場・貿易が立った状態（複数の年を渡した時は最後の年）
+    /// <summary>撮影の窓を画面に出すか（既定は出さない＝画面の外に置き・手前に出さず・タスクバーにも出さない。写す処理は窓の視覚木を直接描くので見えている必要が無い・作者の指示 2026-11-22「UI を確認するたびにゲームを起動されると作業が中断する」）。</summary>
+    public static bool UiShotVisible;
     public static int[] UiShotYears = { 1793 };   // `--uishot <dir> <国> 1790,1800,1810`：各年に着いたら一時停止して全ページを <dir>/<年>/ に撮る。年が 1 つなら <dir> 直下（従来どおり）
     // ★観戦モード（`--autoplay`・単独でも `--uishot` と一緒でも）：選んだ国にも効用AIを差し、画面は通常と同じ。MainWindowViewModel.Spectate の初期値。
     public static bool Autoplay;
@@ -43,7 +45,7 @@ sealed class Program
     public static string? PerfOut;
     // ★地図スクロールの計測腕（2026-09-06・作者指示「マップスクロールがかなり重い」）：背景の焼き倍率・補間・四半期数を引数で切り替えて frame_ms を比べる。
     public static double LandSS = 5.0;             // --perf-ss N（既定5＝2026-08-31の設定）
-    public static string LandInterp = "HighQuality"; // --perf-interp HighQuality|MediumQuality|LowQuality
+    public static string LandInterp = "LowQuality";   // 2026-11-28：高品質→低（双線形）＝描画の半分以上を占めていた（MapPane の LOD の段を細かくして縮める比を 1.6 以下に） // --perf-interp HighQuality|MediumQuality|LowQuality
     public static int PerfQuarters = 40;           // --perf-quarters N（0＝四半期試験を飛ばしフレーム試験だけ）
     // ★陸マスクの焼き直し（2026-09-05・作者指摘「陸上取引が内海を無視」の調査で landmask.bin にスーダン〜ヒジャーズの穴を発見）：
     //   `--bakemask <出力bin>` で App と同じ SVG 描画器（transform・<g class> 対応）から 0.1° 格子の陸マスクを焼いて終了。SimCore/landmask.bin と同じ形式（収縮1格子・LSB先）。
@@ -93,6 +95,7 @@ sealed class Program
                     else BootLog.Write($"uishot: 年の引数が読めない「{args[i + 3]}」→既定の{UiShotYear}年");
                 }
             }
+            else if (args[i] == "--uishot-visible") UiShotVisible = true;
             else if (args[i] == "--autoplay") Autoplay = true;
             else if (args[i] == "--seed" && i + 1 < args.Length)
             {

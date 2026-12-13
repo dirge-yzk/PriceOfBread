@@ -6,8 +6,8 @@ public sealed class ProductionStats
 {
     public required double[] Prod { get; init; }       // 生産量（Market.LastProduced の全州和）
     public required double[] Sold { get; init; }       // 国内消費（Market.LastSold）
-    public required double[] Exp { get; init; }        // 輸出量
-    public required double[] Imp { get; init; }        // 輸入量
+    public required double[] Exp { get; init; }        // 移出量（州から運び出した量＝自国の他の州へ運んだ分も含む・外国への輸出だけの量は貿易の表）
+    public required double[] Imp { get; init; }        // 移入量（州へ運び込んだ量＝自国の他の州から運んだ分も含む）
     public required double[] Cap { get; init; }        // 能力の和（倒産していない生産者）
     public required double[] Outp { get; init; }       // 産出の和
     public required double[] InpFillW { get; init; }   // 産出で重みを付けた素材の配給率の和
@@ -132,19 +132,15 @@ public sealed class ProductionStats
     }
 }
 
-/// <summary>財の表の 1 行（盤の節点も同じ値から作る）。<paramref name="PriceGap"/>＝首都の値段（為替込み）÷世界価格 − 1（世界に無い財・世界価格が立たない財は NaN）。
-/// <paramref name="InpFill"/>＝原料の充足率（産出が無い月は測っていない＝NaN）。<paramref name="SurplusRate"/>＝(国内生産 − 国内消費) ÷ 国内生産（生産が実用ゼロは NaN）。</summary>
+/// <summary>財の表の 1 行（盤の節点も同じ値から作る）。<paramref name="InpFill"/>＝原料の充足率（産出が無い月は測っていない＝NaN）。<paramref name="SurplusRate"/>＝(国内生産 − 国内消費) ÷ 国内生産（生産が実用ゼロは NaN）。</summary>
 public sealed record GoodLine(int Good, string Name, bool IsFactory, bool None, bool Blocked, bool HasProducer, bool Inactive,
-                              double Prod, double Sold, double Exp, double Imp, double Util, double InpFill, double SurplusRate, double PriceGap,
-                              int State, int Private, int Pending, int Planned);
-
-/// <summary>設備の表の 1 行（財ごと）。<paramref name="Share"/>＝自国の設備の合計に占める割合／<paramref name="StateShare"/>＝その財の設備のうち国営の持分／<paramref name="IdleShare"/>＝休止中（倒産）の設備の割合。</summary>
-public sealed record EquipLine(int Good, string Name, double Share, double StateShare, double IdleShare, int Regions);
+                              double Prod, double Sold, double Exp, double Imp, double Util, double InpFill, double SurplusRate,
+                              int State, int Private, int Pending, int Planned, ProductionFlow.SeatLine Seats = default);
 
 /// <summary>労働の表の 1 行（労働の財ごと）。<paramref name="Floor"/>＝最低賃金法の床（法が無い・効かない財は NaN）／<paramref name="BoundShare"/>＝能力のうち値段が床の近く以下の割合（床が立たなければ NaN）。</summary>
 public sealed record LaborLine(int Good, string Name, double Wage, double Demand, double Supply, double Capacity, double Floor, double BoundShare);
 
-/// <summary>生産ページの表（財の表・設備の表・労働の表）。盤面を読むだけ（書かない・貯めない）。</summary>
+/// <summary>生産ページの表（財の表・労働の表）。盤面を読むだけ（書かない・貯めない）。</summary>
 public static class ProductionTables
 {
     /// <summary>財の層の名前（凡例と財の表の群の見出し・色の文法と同じ語）。素材は中間財（Intermediate）。</summary>
@@ -166,9 +162,8 @@ public static class ProductionTables
     public static IReadOnlyList<GoodLine> AllLines(MultiNationSim sim, World w, ProductionStats st, bool[] unavail)
     {
         var result = new List<GoodLine>();
+        var seatsBy = ProductionFlow.SeatsByGood(w);
         double q = st.QtyEps;
-        var capR = w.Region;
-        double exRate = w.ExchangeRate;   // 輸出入判定と同じ金建て換算＝世界価格と比べられる形に揃える
         foreach (var d in Catalog.Goods)
         {
             if (d.Tier == GoodTier.Service) continue;
@@ -180,12 +175,9 @@ public static class ProductionTables
             bool inactive = blocked || (none && !st.HasProducer[gi]);
             double util = st.Cap[gi] > q ? Math.Clamp(st.Outp[gi] / st.Cap[gi], 0, 1) : 0;
             double inpFill = st.Outp[gi] > q ? Math.Clamp(st.InpFillW[gi] / st.Outp[gi], 0, 1) : double.NaN;
-            double wpg = gi < sim.Market.Price.Count ? sim.Market.Price[gi] : 0;
-            double lpg = gi < capR.Markets.Length ? capR.Markets[gi].Price : 0;
-            bool hasPd = !unavail[gi] && wpg > 1e-6 && lpg > 1e-9;   // まだ存在しない財は世界価格との比を出さない
             result.Add(new GoodLine(gi, d.Name, isFactory, none, blocked, st.HasProducer[gi], inactive,
                 st.Prod[gi], st.Sold[gi], st.Exp[gi], st.Imp[gi], util, inpFill, SurplusRate(st.Prod[gi], st.Sold[gi], q),
-                hasPd ? lpg * exRate / wpg - 1.0 : double.NaN, stU, pvU, pendU, planU));
+                stU, pvU, pendU, planU, gi < seatsBy.Length ? seatsBy[gi] : default));
         }
         return result;
     }
@@ -217,64 +209,21 @@ public static class ProductionTables
 
     private static double NanIf(bool cond, double v) => cond ? double.NaN : v;
 
-    /// <summary>財の表（世界価格比・生産量・輸出量・輸入量・稼働率・材料供給・国営工場・民営工場）。</summary>
+    /// <summary>財の表（生産量・輸出量・輸入量・稼働率・材料供給・国営工場・民営工場）。</summary>
     public static Table<GoodLine> Goods { get; } = new("production.goods", "財の表", Page.Production,
         (sim, w) => ShownLines(AllLines(sim, w, ProductionStats.Collect(w), ProductionDiag.UnavailableGoods(sim, w.Coef))),
         l => l.Good.ToString(), l => l.Name,
     [
         Col.Text<GoodLine>("name", "財名", l => l.Name),
-        Col.Number<GoodLine>("gap", "世界価格比", Unit.Share, l => l.PriceGap + 1.0, ink: l => MarketTables.RatioInk(l.PriceGap)),   // 市場の財の値段の表と同じ名・書式・色
         Col.Number<GoodLine>("prod", "生産量", Unit.Quantity, l => l.Prod),
-        Col.Number<GoodLine>("exp", "輸出量", Unit.Quantity, l => l.Exp),
-        Col.Number<GoodLine>("imp", "輸入量", Unit.Quantity, l => l.Imp),
+        Col.Number<GoodLine>("exp", "移出量", Unit.Quantity, l => l.Exp),   // 貿易の表の「輸出量」（外国へ出した分だけ）とは別の量＝名を分ける（2026-12-05）
+        Col.Number<GoodLine>("imp", "移入量", Unit.Quantity, l => l.Imp),
         Col.Number<GoodLine>("util", "稼働率", Unit.Share, l => NanIf(l.None, l.Util)),
         Col.Number<GoodLine>("mat", "材料", Unit.Share, l => NanIf(!l.IsFactory, l.InpFill)),
         Col.Number<GoodLine>("state", "国営", Unit.Count, l => l.State),
         Col.Number<GoodLine>("private", "民営", Unit.Count, l => l.Private),
+        Col.Bar<GoodLine>("seats", "工場の定員", l => ProductionFlow.SeatBar(l.Seats)),   // 財ごとの工場の席の埋まり＝労働者・機械・空き（作者の指示 2026-12-09）。席の無い財は空の棒
     ], l => l.IsFactory ? "工場生産" : "採取");
-
-    // ================= 設備の表 =================
-
-    /// <summary>設備の行（旗 <see cref="Coefficients.RecipeEquipment"/> が正の世界だけ）。設備を持つ生産者＝<see cref="FactoryEquipment.Eligible"/>。設備の大きさ（<see cref="Producer.Scale"/>）は州の資本の中の取り分（相対）なので、
-    /// 絶対の量は出さず、自国の設備の合計に占める割合で出す。</summary>
-    public static IReadOnlyList<EquipLine> EquipLines(MultiNationSim sim, World w)
-    {
-        if (!(w.Coef.RecipeEquipment > 0)) return [];
-        int n = Catalog.Goods.Length;
-        var scale = new double[n]; var built = new double[n]; var idle = new double[n]; var regions = new int[n];
-        double total = 0;
-        foreach (var r in w.Regions)
-        {
-            var seen = new HashSet<int>();
-            foreach (var p in r.Producers)
-            {
-                if (!FactoryEquipment.Eligible(p) || !(p.Scale > 0)) continue;
-                int gi = p.GoodId;
-                scale[gi] += p.Scale; built[gi] += Math.Min(p.Scale, Math.Max(0, p.BuiltScale)); total += p.Scale;
-                if (p.Bankrupt) idle[gi] += p.Scale;
-                if (seen.Add(gi)) regions[gi]++;
-            }
-        }
-        var result = new List<EquipLine>();
-        if (!(total > 0)) return result;
-        foreach (var d in Catalog.Goods)
-        {
-            int gi = d.Id;
-            if (!(scale[gi] > 0)) continue;
-            result.Add(new EquipLine(gi, d.Name, scale[gi] / total, built[gi] / scale[gi], idle[gi] / scale[gi], regions[gi]));
-        }
-        return result.OrderByDescending(l => l.Share).ThenBy(l => l.Good).ToList();
-    }
-
-    /// <summary>設備の表（設備の割合・国営の持分・休止中の割合・州の数）。</summary>
-    public static Table<EquipLine> Equipment { get; } = new("production.equipment", "設備の表", Page.Production, EquipLines, l => l.Good.ToString(), l => l.Name,
-    [
-        Col.Text<EquipLine>("name", "財名", l => l.Name),
-        Col.Number<EquipLine>("share", "設備の割合", Unit.Share, l => l.Share),
-        Col.Number<EquipLine>("state", "国営の持分", Unit.Share, l => l.StateShare),
-        Col.Number<EquipLine>("idle", "休止中の割合", Unit.Share, l => l.IdleShare),
-        Col.Number<EquipLine>("regions", "州の数", Unit.Count, l => l.Regions),
-    ]);
 
     // ================= 労働の表 =================
 
@@ -310,19 +259,19 @@ public static class ProductionTables
             double wage = supply > 1e-9 ? priceW / supply : nr > 0 ? priceSimple / nr : double.NaN;
             double floor = floorOn && capForFloor > 1e-9 ? floorW / capForFloor : double.NaN;
             double boundShare = floorOn && capForFloor > 1e-9 && floorW > 0 ? bound / capForFloor : double.NaN;
-            result.Add(new LaborLine(id, Catalog.Goods[id].Name, wage, demand, id == Catalog.AdvLaborId ? supply : humanSupply, id == Catalog.AdvLaborId ? double.NaN : cap,   // 供給の上限は人力の生産者の能力の和（MinimumWageFloor.LaborSupply・同じ POP を共有するレシピを重ねない）＝高度労働力（技師）には人力の上限の概念が無い＝「—」（供給 965・上限 0 と読めた・V7）
+            result.Add(new LaborLine(id, LaborName(id), wage, demand, id == Catalog.AdvLaborId ? supply : humanSupply, id == Catalog.AdvLaborId ? double.NaN : cap,   // 供給の上限は人力の生産者の能力の和（MinimumWageFloor.LaborSupply・同じ POP を共有するレシピを重ねない）＝高度労働力（技師）には人力の上限の概念が無い＝「—」（供給 965・上限 0 と読めた・V7）
                  floor, boundShare));
         }
         return result;
     }
 
-    /// <summary>労働の表（賃金・需要・供給・供給の上限）。最低賃金の床と床の近くの割合は閾値なので列に出さない（原則 3・B13）。</summary>
+    /// <summary>労働の表での呼び名（財名は変えない・この表だけ・作者の指示 2026-11-29）。</summary>
+    private static string LaborName(int id) => id == Catalog.FarmLaborId ? "農家" : id == Catalog.AdvLaborId ? "高度人材" : "労働者";
+
+    /// <summary>労働の表（名前と需要−供給の 2 列だけ・作者の指示 2026-11-29）。最低賃金の床と床の近くの割合は閾値なので列に出さない（原則 3・B13）。</summary>
     public static Table<LaborLine> Labor { get; } = new("production.labor", "労働の表", Page.Production, LaborLines, l => l.Good.ToString(), l => l.Name,
     [
-        Col.Text<LaborLine>("name", "労働名", l => l.Name),
-        Col.Number<LaborLine>("wage", "賃金", Unit.PricePerUnit, l => l.Wage),
-        Col.Number<LaborLine>("demand", "需要", Unit.Quantity, l => l.Demand),
-        Col.Number<LaborLine>("supply", "供給", Unit.Quantity, l => l.Supply),
-        Col.Number<LaborLine>("capacity", "供給の上限", Unit.Quantity, l => l.Capacity),
+        Col.Text<LaborLine>("name", "名前", l => l.Name),
+        Col.Number<LaborLine>("gap", "需要−供給", Unit.Quantity, l => l.Demand - l.Supply),
     ]);
 }

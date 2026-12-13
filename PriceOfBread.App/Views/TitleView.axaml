@@ -34,7 +34,9 @@
         <TextBlock Text="{Binding VersionText}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                    Margin="0,0,16,10" FontSize="{StaticResource FontSmall}" Foreground="{StaticResource OnImageDimBrush}"/>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="24">
-            <TextBlock Text="Price of Bread" FontSize="74" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource OnImageBrush}"/>
+            <!-- 題字（2026-11-28・画像担当 Codex の依頼 03・2048×640 の透明の絵）。旧は太字の白い文字だった。 -->
+            <Image Source="avares://PriceOfBread.App/Assets/Title/title_logo.png" Width="760" Stretch="Uniform" HorizontalAlignment="Center"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
             <Button Classes="title" Content="始める" Command="{Binding StartCommand}" HorizontalAlignment="Center" Padding="48,12" FontSize="22" Margin="0,18,0,0"/>
             <Button Classes="title" Content="続きから" Command="{Binding ContinueGameCommand}" IsVisible="{Binding CanContinue}"
                     HorizontalAlignment="Center" Padding="48,10" FontSize="18"/>

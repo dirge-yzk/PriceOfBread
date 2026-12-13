@@ -249,24 +249,20 @@ public partial class GameViewModel
         double popTotal = 0, litSum = 0;
         foreach (var p in _player.AllPops()) { popTotal += p.Size; litSum += p.Size * p.Literacy; }
         _histPop.Add(popTotal);
-        _histGdp.Add(_player.GdpPerMonth.Value);
+        _histGdp.Add(_player.NominalGdpPerMonth.Value);   // 名目の 1 本（財政の行・国の一覧と同じ）
         _histProd.Add(TotalProductionValue());
         _histTech.Add(_player.TechLevel);
         _histLit.Add(popTotal > 1e-9 ? litSum / popTotal : 0);
-        _histSat.Add(NationalScore.MeanSatisfaction(_player));
         _histMil.Add(Politics.AvgMassMilitancy(_player));
         // ★2026-09-23（作者指示「識字率の右に満足度・不満度・闘争度」）：不満度＝エンジンの集計 Politics.AvgMassDiscontent
         //   （大衆POPの人口加重平均。闘争度 AvgMassMilitancy と**同じ母集団の述語**を共有＝UIに第二の式を置かない）。
-        //   ★2026-09-25：満足度も「大衆のみ」（NationalScore.MeanSatisfaction が Politics.IsMassPop を呼ぶ）へ揃えた＝3系列が同じ母集団。
-        //   ⚠_histSat はセーブされる系列＝それより前のセーブを読むと、その年までは全POPの定義の値が混ざる。
+        //   満足度の系列は画面から外した（台帳 B018・作者指摘 (6)(15)）。
         _histDis.Add(Politics.AvgMassDiscontent(_player));
         _histInd.Add(_player.MeanIndustrialization);
         _histCredit.Add(_player.CreditRating);
         _histFin.Add(NationalScore.Finance(_player));
         _histFood.Add(_player.FoodFill);
         _histLeg.Add(_player.Legitimacy);
-        // 国民意識の系列（SeriesKeys.Consciousness）は (1193) で書き手を消した（国民意識の削除）。
-        _histMandate.Add(_player.MandateSpent);   // 上限廃止（2026-07-26）＝生値を採取
         _histTreasury.Add(_player.Treasury.Value);
         // ジニ係数（全POPの1人あたり貯蓄から読むときに計算＝Politics.GiniIndex・2026-09-26 に World の欄を廃止）。
         //   0（貯蓄が全く無い開始直後の世界）を起点に残すと折れ線が毎回そこまで落ちる＝測れた年から始める（起点の年は系列長から逆算＝RangeText）。

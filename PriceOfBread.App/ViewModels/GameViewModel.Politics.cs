@@ -61,7 +61,7 @@ public partial class GameViewModel
     }
 
     // 議会の党の棒の色＝意味の色（保守・自由を見分ける）。様式の灰（InkBrush 系）に寄せない＝App.axaml の専用の資源から読む
-    private static readonly IBrush PartyConservative = UiRes.Brush("PartyConservativeBrush", Brushes.Black), PartyLiberal = UiRes.Brush("PartyLiberalBrush", Brushes.DimGray);
+    private static readonly IBrush PartyConservative = UiRes.Brush("PartyConservativeBrush", Brushes.Black), PartyLiberal = UiRes.Brush("PartyLiberalBrush", Brushes.DimGray), PartySocial = UiRes.Brush("PartySocialBrush", Brushes.IndianRed);   // 色の統一（2026-12-06）：自由＝経済右派の青・社会＝経済左派の赤
 
     private void BuildParliament()
     {
@@ -83,7 +83,7 @@ public partial class GameViewModel
                 SeatFrac = System.Math.Clamp(_player.PartySeats[i], 0, 1),
                 Votes = Fmt.Share(_player.VoteShares[i]),
                 IsGov = _player.GoverningParty == i,
-                Brush = i == 0 ? PartyConservative : i == 1 ? PartyLiberal : PPlus,
+                Brush = i == 0 ? PartyConservative : i == 1 ? PartyLiberal : PartySocial,
             });
         SeatRows = rows;
         // 支持基盤＝階級ごとの票の重みと族の割れ方（SimCore と同じ式）。上位8階級（票の多い順）。
@@ -139,13 +139,14 @@ public partial class GameViewModel
     public bool ArmyHoldsCommand { get; private set; }            // ★軍が指揮権を独占（統帥と予算が軍部へ）
     // ★半円グラフ（作者指示2026-09-07「円グラフより半円グラフの方が可視性が高い＝政治・支配度は半円で」・旧2026-08-22 円グラフ）：4枚の扇形の Path データ（SVG 記法→Conv.PathData）。
     // ★(501) 段3：扇形は Path 文字列でなく共通の半円（Controls/HalfPie）の割合と色の一覧で持つ。色は王権＝金・議会＝鋼青・軍部＝薄墨・革命勢力＝赤褐色（App.axaml の同名のトークンと同じ値）。
-    private static readonly IBrush SliceCrown = new SolidColorBrush(Color.Parse("#8A6A2A")), SliceParliament = new SolidColorBrush(Color.Parse("#3A5A8A")),
-                                   SliceArmy = new SolidColorBrush(Color.Parse("#7A6A55")), SliceRevolution = new SolidColorBrush(Color.Parse("#A0432D"));
+    private static readonly IBrush SliceCrown = new SolidColorBrush(Color.Parse(PriceOfBread.SimCore.Display.BarInk.Bad)), SliceParliament = new SolidColorBrush(Color.Parse("#3A5A8A")),
+                                   SliceArmy = new SolidColorBrush(Color.Parse("#7A6A55")), SliceRevolution = new SolidColorBrush(Color.Parse(PriceOfBread.SimCore.Display.BarInk.Disorder));   // 色の統一（2026-12-06）：王権＝集権の赤・議会＝民主の青・革命＝無秩序の黒系・軍部は区分の外
     public IReadOnlyList<HalfPieSlice> PowerSlices { get; private set; } = [];
 
     [ObservableProperty] private string _parliamentControlTip = "";   // 議会統制力の床（この線を越えるとラベルが立憲/共和へ動く）
     // ★政治資本の在庫（作者裁定N2・2026-09-21）：現在 a／最大 b。ホバーは b と実行度の材料のデータ行だけ（説明文なし）。
     [ObservableProperty] private string _politicalCapitalText = "";
+    public Avalonia.Media.IImage? PoliticalCapitalIcon => PriceOfBread.App.Controls.QuantityIcons.Of("政治資本");   // 法の窓の政治資本の行の絵（Assets/Quantity）
     [ObservableProperty] private string _politicalCapitalTip = "";
     // ★2026-08-24作者指示：正統性・予算権・統帥権を**小さな半円グラフ**で（大きな半円＝権力の取り分と同じ色の文法・同じ HalfSlice）。
     //   3つとも同じ (王権, 議会, 軍部) の3値＝軍が指揮権を独占している間は軍部100%の1色になる。値は半円の下の1行（吹き出しは廃止）。
@@ -208,7 +209,7 @@ public partial class GameViewModel
         //   ★2026-09-21 ㉖で旗を焼き込み＝行は常設（旧＝旗0では行ごと出さない可視条件）。
         {
             // ★(435) 文言と式は SimCore の 1 本（PlayText＝Runner の play の報告の〈政治資本〉と同じ。式の注と経緯もそちら）
-            PoliticalCapitalText = PlayText.PoliticalCapitalText(w);
+            PoliticalCapitalText = PlayText.PoliticalCapitalWithGainText(w);   // 法の表の上の 1 行（残り / 最大　＋回復/月・作者 2026-12-04）
             PoliticalCapitalTip = PlayText.PoliticalCapitalTip(w);
         }
 
@@ -341,8 +342,6 @@ public partial class GameViewModel
     // internal＝ヘッダーの「反体制派の戦力比」（GameViewModel.Header.cs）も同じ2色を読む＝同一の物差しは同一の配色。
     internal static readonly IBrush FactionStrengthCalm = UiRes.Brush("GrayBrush", Brushes.Gray);
     internal static readonly IBrush FactionStrengthDanger = new SolidColorBrush(Color.Parse("#A0432D"));
-    // 反乱勢力の末列の見出し＝その世界で実際に点火を決めている量の名前（段4の点火後は戦力比でなく2門の近接度）。3文字＝列幅48pxのまま。
-    public string FactionProximityHeader => _player.Coef.RevoltIgnitionIntensity > 0 ? "近接度" : "戦力比";
 
     // 国内勢力（F2・設計メモ2026-07-09 §3 Phase2）：運動に参加したpopを地域×階級×イデオロギー主軸で観察（読み取り専用・World非変更）。
     // ⚠参加の述語はエンジン側の1本（FactionSnapshot.ComputeClusters）＝既定（ParticipationDiscontent＝1・2026-10-19 (431)）は max(不満度, 闘争度) の**重み**＝規模は「参加した頭数」になる。
@@ -367,7 +366,7 @@ public partial class GameViewModel
             var demandsByBloc = new List<FactionSnapshot.Demand>?[PolicyPreferences.BlocCount];
             // 強さ比（UI修正R7・2026-08-16 診断「警告と点火の乖離」）：闘争度はどの点火不等式にも単独で現れない＝
             // 蜂起の真の近接度＝F3b点火不等式そのもの（Politics.CheckFactionRevolt）を行ごとに出す
-            // ＝旧は力の門（FactionStrength > 保持力+郷勇）、段4の点火後は連言2門（下の RevoltIgnitionIntensity 分岐）。
+            // ＝力の門（FactionStrength > 保持力+郷勇）。
             // いずれも純関数の再計算＝World非変更。分母ガードは PoliticalQuantities.ChallengeRatio と同じ Max(1,·)。
             double coerce = PoliticalQuantities.EffectiveCoerce(_player, _player.Coef);   // エンジンの判定と同一式（第5段5-1の一元化・ChallengeTipと同じ）
             foreach (var f in liveFactions.OrderByDescending(x => x.Size))
@@ -382,19 +381,6 @@ public partial class GameViewModel
                 double militia = Politics.LoyalistMilitia(_player, _player.Coef, f);   // internal（InternalsVisibleTo・読み取り専用）
                 double ratio = strength / Math.Max(1.0, coerce + militia);
                 string tip = $"勢力の強さ {strength:F1}\n治安維持力 {coerce:F1}\n義勇兵 {militia:F1}";
-                // ★段4＝点火の付け替え（F3b蜂起doc §3-5・2026-09-08）。点火が戦力比から連言2門へ移ったら**この列も移す**＝
-                //   さもないと赤い行から蜂起せず白い行から蜂起する（画面が嘘をつく）。近接度＝2門の**律速側**＝
-                //   min(意志÷門1, 絶望÷門2)＝100%超⇔両門を越える⇔エンジンの点火条件そのもの（100%の意味は旧列と同じ）。
-                //   戦力比は「勝てるか」＝決着の見込みとしてホバーに残る（LoyalistMilitia の読み手はここと Politics の決着）。
-                if (_player.Coef.RevoltIgnitionIntensity > 0)
-                {
-                    double intensity = strength / Math.Max(1e-9, f.Size);
-                    double despair = Politics.RegionRevoltHeat(f.Region, _player.Coef)
-                                   + _player.Coef.RevoltGrievanceWeight * Math.Min(1.0, _player.Coef.FactionRejectionMutation * f.Rejections);
-                    ratio = Math.Min(intensity / _player.Coef.RevoltIgnitionIntensity, despair / Math.Max(1e-9, _player.Coef.RegionalRevoltThreshold));
-                    tip = $"組織された意志 {intensity:F3}（点火 {_player.Coef.RevoltIgnitionIntensity:F3}）\n"
-                        + $"州の絶望 {despair:F3}（点火 {_player.Coef.RegionalRevoltThreshold:F3}）\n" + tip;
-                }
                 rows.Add(new FactionRow
                 {
                     Key = display,

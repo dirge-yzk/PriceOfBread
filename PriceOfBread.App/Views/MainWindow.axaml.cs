@@ -19,6 +19,7 @@ public partial class MainWindow : Window
         // UI自動撮影モード（#134・2026-07-25）：`--uishot <dir>` 起動でタイトル→自動開始→目標年まで進行→全タブを連番PNG保存→終了。
         // 開発ビルドの実地UI確認を無人化する恒久機能（外部の画面操作ツールに依存しない）。
         if (Program.UiShotDir is not null) Opened += (_, _) => RunUiShot(Program.UiShotDir);
+        if (Program.UiShotDir is not null && !Program.UiShotVisible) HideForShots();
         if (Program.PerfOut is not null) Opened += (_, _) => RunPerf(Program.PerfOut);
         if (Program.BakeMaskOut is not null) Opened += (_, _) => { try { MapPane.BakeLandmask(Program.BakeMaskOut, Program.BakeMaskForRoads); } catch (Exception ex) { BootLog.Write("bakemask 失敗: " + ex.Message); } Environment.Exit(0); };
     }
@@ -187,10 +188,26 @@ public partial class MainWindow : Window
         BootLog.Write($"uishot: 外側の流れ[{tag}] {(!outerFlowing ? "流れていない" : "流れている")}　窓{Bounds.Width:F0}×{winH:F0}・本体{gvH:F0}　{string.Join(" / ", parts)}");
     }
 
-    /// <summary>撮影の窓を 1920 幅へ（フルスクリーン→最大化の順に試す）。画面の状態で窓の状態が効かない回があったので、大きさを BootLog に残す。</summary>
+    /// <summary>撮影の窓を画面の外に 1920×1080 で置く（手前に出さない・タスクバーに出さない・枠なし＝中身が 1920×1080）。</summary>
+    private void HideForShots()
+    {
+        ShowActivated = false;
+        ShowInTaskbar = false;
+        WindowDecorations = Avalonia.Controls.WindowDecorations.None;
+        CanResize = false;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Width = 1920; Height = 1080;
+        Position = OffScreen;
+        Opened += (_, _) => Position = OffScreen;   // 開く時に画面の内へ戻されるので、開いた後にもう一度外へ
+    }
+
+    private static readonly PixelPoint OffScreen = new(-20000, -20000);
+
+    /// <summary>撮影の窓を 1920 幅へ（フルスクリーン→最大化の順に試す）。画面の状態で窓の状態が効かない回があったので、大きさを BootLog に残す。
+    /// 画面に出さない撮影（既定）は <see cref="HideForShots"/> で既に 1920 幅＝窓の状態は変えない（フルスクリーンにすると画面に出る）。</summary>
     private async Task EnsureBigWindow()
     {
-        for (int i = 0; i < 3 && Bounds.Width < 1800; i++)
+        for (int i = 0; i < 3 && Bounds.Width < 1800 && Program.UiShotVisible; i++)
         {
             WindowState = i == 1 ? WindowState.Maximized : WindowState.FullScreen;
             await Task.Delay(900);
@@ -347,7 +364,7 @@ public partial class MainWindow : Window
                 foreach (var (m, hv) in provHits)
                 {
                     if (m != mine || hv.Lines.Count == 0 || !seenHover.Add(hv.Title)) continue;
-                    BootLog.Write($"uishot: 州ホバー {hv.Title}\n  " + string.Join("\n  ", hv.Lines.Select(l => l.Text)));
+                    BootLog.Write($"uishot: 州ホバー {hv.Title}\n  " + string.Join("\n  ", hv.Lines.Select(l => l.Label + l.Text)));
                     if (seenHover.Count >= 12) break;
                 }
             if (!tableMode)   // 従来の撮影（年が 1 つ・通常）はここで撮る。観戦・多時点では世界が進むので時点の最後（PointEnd の後）で撮る
@@ -372,14 +389,14 @@ public partial class MainWindow : Window
                 await Task.Delay(700);
                 Capture(dir, "03e_地図_州名帯.png");
             }
-            // ★州パネル（2026-09-07 作者指示「政治・支配度は半円で」）：州をピン留めして撮る＝支配度の半円（(399) で区分は常に動く）とピンの表示の無人確認
+            // ★州パネル（2026-09-07 作者指示「政治・支配度は半円で」）：州の窓を出して撮る＝支配度の半円（(399) で区分は常に動く）
             //   ★F7：州○の廃止＝自国の首都の座標を塗り分けのセルで当てる（クリックと同じ MapHitAt）
             var pin = gvm.PlayerCapitalCanvas() is { } pc ? gvm.MapHitAt(pc.X, pc.Y) : default;
             if (pin.Region is not null && pin.Hover is not null)
             {
-                gvm.TogglePin(pin.Hover, pin.Region); gvm.Layout.Open(Slot.Province); await Task.Delay(500); Capture(dir, "03f_州パネル.png");   // 州の窓を開いて撮る（W20＝窓が写っていなかった）
+                gvm.MapHover = pin.Hover; gvm.Layout.Open(Slot.Province); await Task.Delay(500); Capture(dir, "03f_州パネル.png");   // 州の窓を開いて撮る（W20＝窓が写っていなかった）
                 gvm.Layout.Close(Slot.Province);
-                gvm.HoverPinned = false; gvm.MapHover = null; await Task.Delay(200);
+                gvm.MapHover = null; await Task.Delay(200);
             }
             // 全景（2026-09-02）＝州名が消えて**国名（英語）**が出る帯。政治の塗り分けの全体像もここで見る。
             if (this.GetVisualDescendants().OfType<MapPane>().FirstOrDefault() is { } gv)
@@ -387,6 +404,19 @@ public partial class MainWindow : Window
                 gv.ZoomToWorld();
                 await Task.Delay(700);
                 Capture(dir, "03d_地図_全景.png");
+                gv.BenchLayers("全景");
+                gv.SetZoomFactor(2.0); gvm.CenterOnLatLon(48.0, 10.0); await Task.Delay(500); gv.BenchLayers("欧州×2");
+                // 交易の経路（2026-11-28）：州を出していない時は線 0 本・港の州／内陸の州／借りた港の州／交易の無い州で本数を記録し、2 つを撮る
+                BootLog.Write($"uishot: 経路 州なし 線{gvm.MapEdges?.Count ?? -1}");
+                foreach (var nm in new[] { "ロンドン", "パリ", "ウィーン", "ベルン", "マドリード", "カイロ" })
+                {
+                    var rgx = gvm.FindRegion(nm);
+                    var sw2 = System.Diagnostics.Stopwatch.StartNew();
+                    gvm.SetRouteRegion(rgx);
+                    BootLog.Write($"uishot: 経路 {nm}（{(rgx is null ? "無し" : rgx.IsPort ? "港" : "内陸")}） 線{gvm.MapEdges?.Count ?? -1} {sw2.ElapsedMilliseconds}ms");
+                    if (nm is "ロンドン" or "ウィーン") { await Task.Delay(400); Capture(dir, $"03h_経路_{nm}.png"); }
+                }
+                gvm.SetRouteRegion(null);
                 // ★島の塗り（2026-10-23・作者指摘「四国やルソン島が塗りから漏れている」）：州の無い島へ海を渡る割当（MapFill の段2）を拡大して撮る。
                 gv.SetZoomFactor(6.0);
                 foreach (var (nm, la, lo) in new[] { ("日本", 35.0, 135.0), ("フィリピン", 11.5, 122.5), ("地中海", 38.5, 17.0), ("北欧", 57.0, 14.0), ("カリブ", 18.5, -72.0), ("東インド", -5.0, 120.0) })
@@ -394,6 +424,7 @@ public partial class MainWindow : Window
                     gvm.CenterOnLatLon(la, lo);
                     await Task.Delay(500);
                     Capture(dir, $"03g_島_{nm}.png");
+                    if (nm == "地中海") gv.BenchLayers("地中海×6");
                 }
                 gv.ZoomToWorld();
                 await Task.Delay(300);
@@ -491,8 +522,8 @@ public partial class MainWindow : Window
             Capture(dir, $"{k++:D2}_生産タブ_主食を選択.png");
             // ⚠ツールチップは別ウィンドウのポップアップ＝この RenderTargetBitmap には写らない（緊張モーダルと同じ）。
             //   「誰が買ったか」（階級別シェア）は**中身をログへ落として**無人で追う。
-            if (gvm.ProdDetail is { } pd && pd.Uses.Count > 0)
-                BootLog.Write($"uishot: 用途の先頭={pd.Uses[0].Name} {pd.Uses[0].Amount}/買い手=\n{pd.Uses[0].Tip}");
+            if (gvm.ProdFlowUses.Rows.Count > 0)
+                BootLog.Write($"uishot: 用途の先頭={string.Join(" ", gvm.ProdFlowUses.Rows[0].Cells.Select(c => c.Text))}");
             // 盤の右下（2026-08-10 項目1）＝国有化と巨大建造物は**キャンバスの中**に移した＝初期位置（左上）では写らず、
             // 右下まで送ると現れる。この2枚が「スクロールに追従しない」ことの無人での証拠になる。
             var ps = this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll");
@@ -503,7 +534,33 @@ public partial class MainWindow : Window
                 BootLog.Write($"uishot: 盤 {ps.Extent.Width}×{ps.Extent.Height} 視野 {ps.Viewport.Width}×{ps.Viewport.Height} 送り {ps.Offset}");
                 Capture(dir, $"{k++:D2}_生産タブ_盤の右下.png");
             }
-            // 生産ページと市場ページの撮影の段と検査（(501) 段3・Views/UiShotPageP1.cs）
+            // 財の流れの形（作者の指示 2026-12-05・試作）：材料と加工先の幅と高さを、材料の多い財・加工先の多い財・素材・国民が買う財・技術不足の財で踏む。
+            //   最後に盤の形へ戻し、盤の視野が戻ったか（隠れていた間の幅 0 を引きずらないか）をログへ。
+            gvm.ShowProdFlowCommand.Execute(null);
+            foreach (var (gname, tag) in new[] { ("鋼", "レシピが2本"), ("石炭", "加工先が多い"), ("麦", "素材"), ("パン", "国民が買う"), ("機関車", "技術不足") })
+            {
+                int gid = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == gname);
+                if (gid < 0) { BootLog.Write($"uishot: 財の流れ {gname} が目録に無い"); continue; }
+                gvm.SelectProdGoodIfNew(gid);
+                await Task.Delay(800);
+                BootLog.Write($"uishot: 財の流れ[{gname}] 選び={gvm.ProdSelectedGood} 材料{gvm.ProdFlowMaterials.Rows.Count}行 加工先{gvm.ProdFlowUses.Rows.Count}行");
+                Capture(dir, $"{k++:D2}_生産_財の流れ_{tag}.png");
+            }
+            // 流れの形のまま問題の一覧から財の表へ飛ぶ＝見えている方の表（左の財の表）に目印が着くか
+            {
+                int coal = Array.FindIndex(PriceOfBread.SimCore.Catalog.Goods, g => g.Name == "石炭");
+                gvm.OpenAndFocus(PriceOfBread.SimCore.Display.Page.Production, "production.goods", coal.ToString(), "");
+                await Task.Delay(900);
+                var shown = this.GetVisualDescendants().OfType<PriceOfBread.App.Controls.TableView>().Where(t => t.Snapshot?.Key == "production.goods").Select(t => $"{(t.IsEffectivelyVisible ? "見える" : "隠れた")}:{t.FocusedKey ?? "なし"}");
+                BootLog.Write($"uishot: 財の流れで飛んだ 石炭={coal} 選び={gvm.ProdSelectedGood} 表の目印 {string.Join(" ", shown)}");
+                Capture(dir, $"{k++:D2}_生産_財の流れ_問題から飛んだ.png");
+            }
+            gvm.ShowProdBoardCommand.Execute(null);
+            await Task.Delay(900);
+            if (this.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(v => v.Name == "ProdScroll") is { } ps2)
+                BootLog.Write($"uishot: 財の流れから盤へ戻した 視野 {ps2.Viewport.Width:F0}×{ps2.Viewport.Height:F0}");
+            Capture(dir, $"{k++:D2}_生産_盤へ戻した.png");
+            // 生産・財の価格・貿易ページの撮影の段と検査（(501) 段3・Views/UiShotPageP1.cs）
             try { await UiShotPageP1.Run(this, gvm, dir, n => Capture(dir, n), tag => LogOuterFlow(gameView, tag), () => k++); }
             catch (Exception ex) { BootLog.Write($"uishot: 生産と市場の段 失敗 {ex}"); }
             // 問題の一覧の撮影と、飛び先の確かめ（(501) 段4・段5・Views/MainWindow.UiShotFinal.cs）

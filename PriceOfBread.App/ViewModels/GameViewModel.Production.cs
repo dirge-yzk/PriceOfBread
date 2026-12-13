@@ -29,27 +29,17 @@ public partial class GameViewModel
     public ObservableCollection<ProdTierLine> ProdTierLines { get; } = new();
     private Dictionary<int, ProdNode>? _nodeByGood;   // 節点の器（財id→インスタンス）。非nullなら器は構築済み
     [ObservableProperty] private ProdDetail? _prodDetail;
-    /// <summary>生産ページの 3 つの表（財の表・設備の表・労働の表）。行と列は本体の目録（SimCore/Display/ProductionTables）が名乗り、共通の表（Controls/TableView）が描く。
+    /// <summary>生産ページの 2 つの表（財の表・労働の表。設備の表は作者の指示 2026-11-29 で廃止）。行と列は本体の目録（SimCore/Display/ProductionTables）が名乗り、共通の表（Controls/TableView）が描く。
     /// 値は盤の節点（財カード）と同じ 1 周（RefreshProduction）の集計から作る＝UI に第二の式を置かない。</summary>
     [ObservableProperty] private TableSnapshot _prodGoodTable = TableSnapshot.Empty;
-    [ObservableProperty] private TableSnapshot _prodEquipTable = TableSnapshot.Empty;
     [ObservableProperty] private TableSnapshot _prodLaborTable = TableSnapshot.Empty;
     /// <summary>財の表で選んでいる行の鍵（財の番号。選んでいなければ null）。</summary>
     public string? ProdSelectedKey => _prodSelGood >= 0 ? _prodSelGood.ToString() : null;
-    /// <summary>設備の欄を出すか（旗 <see cref="Coefficients.RecipeEquipment"/> が 0 の世界では欄ごと出さない）。</summary>
-    [ObservableProperty] private bool _prodEquipmentOn = true;
-    /// <summary>価格グラフ（対世界価格の比）の点列。★ProdDetail が null（財を未選択）でも**必ず非null**を返す＝
-    /// Polyline が null を受けて毎フレーム例外を投げる描画クラッシュを構造的に閉じる。</summary>
-    /// ★枠は常時表示（作者原則2026-08-10）＝標本が足りない開幕に枠ごと消えて下が跳ねない。点が0本なら何も描かれないだけ。
-    public global::Avalonia.Points ProdSparkPoints => ProdDetail?.WorldSparkPoints ?? new();
-    /// <summary>価格グラフの補助線（項目2・2026-08-10）＝枠に収まる段階とその逆数の水平線。中心線（比1.0）は常に y=32 なので XAML の1本。</summary>
-    public Geometry ProdSparkGrid => ProdDetail?.SparkGrid ?? SparkGridEmpty;
-    partial void OnProdDetailChanged(ProdDetail? value) { OnPropertyChanged(nameof(ProdSparkPoints)); OnPropertyChanged(nameof(ProdSparkGrid)); }
     [ObservableProperty] private double _prodCanvasW = 2200;
     [ObservableProperty] private double _prodCanvasH = 1200;
     private int _prodSelGood = -1;
 
-    private const double PNodeW = 204, PNodeH = 56, PMargin = 24;
+    private const double PNodeW = 228, PNodeH = 56, PMargin = 24;
     // ★縦並び（作者指示2026-08-15）：層＝行（上＝素材・下＝最深加工財の逆ピラミッド）。
     //   行内の横間隔は小さく（カードが並ぶ）・行間は大きく（辺のベジェの通り道）。
     private const double PRowGapX = 16;
@@ -98,27 +88,22 @@ public partial class GameViewModel
     /// 行内間隔 PRowGapX(16) の1.6倍強＝「詰まった並び」と「切れ目」が一目で違う。</summary>
     private const double PCatGap = 26;
     private const double MaterialFillThreshold = 0.95;   // 材料供給がこれ未満＝ボトルネック/産出律速の表示
-    // 価格グラフ（240×64のスパークライン）：中央線＝対世界価格の比1.0。上下それぞれ SparkHalfH に「枠」までを割り当てる。
-    private const double SparkMidY = 32.0, SparkHalfH = 30.0;
-    /// <summary>価格グラフの縦の段階集合（作者仕様2026-08-10 項目2）＝＋25%/＋50%/＋100%/＋200%/＋400%。
-    /// 比は0未満にならないので**対数**で置く＝×b と ×(1/b)（−20%/−33%/−50%/−67%/−80%）が中心線から等距離に来る。
-    /// 枠（縦の範囲）はこの集合の中から**データが収まる最小のもの**を選ぶ＝連続的に伸縮させない（目盛りが意味を持つ）。</summary>
-    private static readonly double[] SparkBrackets = [1.25, 1.5, 2.0, 3.0, 5.0];
-    private static readonly Geometry SparkGridEmpty = new StreamGeometry();   // 補助線の空実体（財を未選択でも Path.Data に非nullを渡す）
 
     // 節点色（tier別のアクセント＝縁と左帯・tier別の淡い地色＝最初から明るく判別できる）
-    private static readonly IBrush PAccStaple  = new SolidColorBrush(Color.Parse("#3E7A4E"));
+    private static readonly IBrush PAccStaple  = new SolidColorBrush(Color.Parse("#77802C"));   // 主食＝オリーブ（色の統一 2026-12-06：緑は完了の色）
     private static readonly IBrush PAccDaily   = new SolidColorBrush(Color.Parse("#B8860B"));
     private static readonly IBrush PAccLuxury  = new SolidColorBrush(Color.Parse("#8A4A8A"));
     private static readonly IBrush PAccInter   = new SolidColorBrush(Color.Parse("#7A5A2E"));
     private static readonly IBrush PAccProducer= new SolidColorBrush(Color.Parse("#1F5FA8"));
-    private static readonly IBrush PBgStaple   = new SolidColorBrush(Color.Parse("#E2EFE0"));
+    private static readonly IBrush PBgStaple   = new SolidColorBrush(Color.Parse("#EEF0DC"));
     private static readonly IBrush PBgDaily    = new SolidColorBrush(Color.Parse("#F3EBD2"));
     private static readonly IBrush PBgLuxury   = new SolidColorBrush(Color.Parse("#EFE1EF"));
     private static readonly IBrush PBgInter    = new SolidColorBrush(Color.Parse("#EDE4D2"));
     private static readonly IBrush PBgProducer = new SolidColorBrush(Color.Parse("#DEE9F6"));
     private static readonly IBrush PNodeBgSel  = UiRes.Brush("AccentSoftBrush", Brushes.Orange);
-    // 供給が十分な財の地色（作者要望2026-09-07 (2)）＝tier色より濃い緑。主食の淡緑 PBgStaple(#E2EFE0) と紛れない濃さにする。
+    private static readonly IBrush PNodeBgIn   = new SolidColorBrush(Color.Parse("#D6E3F3"));   // 選んだ財の材料（枠と辺の青 #1F5FA8 の淡色）
+    private static readonly IBrush PNodeBgOut  = new SolidColorBrush(Color.Parse("#F3DCD4"));   // 選んだ財の加工先（枠と辺の赤 #A0432D の淡色）
+    // 供給が十分な財の地色（作者要望2026-09-07 (2)）＝tier色より濃い緑。主食の淡いオリーブ PBgStaple(#EEF0DC) と紛れない濃さにする。
     private static readonly IBrush PBorderSel  = UiRes.Brush("AccentBrush", Brushes.Orange);
     private static readonly IBrush PBorderIn   = new SolidColorBrush(Color.Parse("#1F5FA8"));
     private static readonly IBrush PBorderOut  = new SolidColorBrush(Color.Parse("#A0432D"));
@@ -204,10 +189,6 @@ public partial class GameViewModel
         return "素材";
     }
 
-    /// <summary>用途の先頭行のラベル（作者フィードバック2026-08-10 項目6）＝popが**そのまま消費する分**のカテゴリ名。
-    /// 主食だけ「食料」と呼ぶ（用途としては「食べる」＝凡例の語 主食 は財の分類名で、用途の名前ではない）。</summary>
-    private static string UseTierName(GoodTier t) => t == GoodTier.Staple ? "食料" : TierName(t);
-
     /// <summary>★2026-08-02：UIスレッドを塞いでいる場所を**実行時に計測**する（作者報告「生産タブがフリーズし
     /// あらゆる操作を受け付けない」）。静的読解では特定できず（4レンズの監査で6件すべて反証）、crash.log にも例外が無いため、
     /// 「どこで何ミリ秒使ったか」を残すのが最短。⚠閾値超えのときだけ書く＝平常時はログを汚さない。</summary>
@@ -233,7 +214,7 @@ public partial class GameViewModel
         //   変わるのは節点の枠/地色/沈み具合・辺の強調・右パネルの中身だけ＝そこだけ塗り直す。
         //   旧は選択のたびに RefreshProduction 全体（実測145〜284ms）を回していた。
         if (_nodeByGood is null || _sProd is null) { TimeIt($"財の選択 gid={gid}", RefreshProduction); return; }
-        TimeIt($"財の選択 gid={gid}", () => { ApplyProdSelection(); RefreshProdDetail(); });
+        TimeIt($"財の選択 gid={gid}", () => { ApplyProdSelection(); RefreshProdDetail(); RefreshProdSeats(); RefreshProdFlow(); });
     }
 
     /// <summary>選択に依存する見た目だけを流す（節点＝地色・枠・沈み／辺＝色・太さ・不透明度・重なり）。
@@ -251,9 +232,10 @@ public partial class GameViewModel
             bool blocked = _sBlocked is { } bl && gi < bl.Length && bl[gi];
             bool inactive = _sInactive is { } ia && gi < ia.Length && ia[gi];
             bool isSel = gi == sel, isIn = selIn.Contains(gi), isOut = selOut.Contains(gi);
+            // 選んだ時に無関係の札を沈めるのはやめた（作者指示 2026-11-23「財選択時に、他の材が取り扱い不可なのか、単に薄くなってるのかが判断しづらい」）
+            // ＝薄い灰の札は「触れない材」（技術不足）だけ。関係は沈めでなく、材料＝青・加工先＝赤の地と枠で示す。
             double op = inactive ? 0.5 : 1.0;
-            if (sel >= 0 && !isSel && !isIn && !isOut) op = Math.Min(op, 0.6);   // 選択時のみ無関係を沈める（非選択の初期状態は全て明るい）
-            nd.Background = isSel ? PNodeBgSel : blocked ? PBgTechShort : TierBg(Catalog.Goods[gi].Tier);
+            nd.Background = isSel ? PNodeBgSel : isIn ? PNodeBgIn : isOut ? PNodeBgOut : blocked ? PBgTechShort : TierBg(Catalog.Goods[gi].Tier);
             nd.BorderBrush = isSel ? PBorderSel : isIn ? PBorderIn : isOut ? PBorderOut : blocked ? PAccTechShort : TierAccent(Catalog.Goods[gi].Tier);
             nd.BorderThickness = isSel ? 3.0 : (isIn || isOut) ? 2.4 : 1.5;
             nd.Opacity = op;
@@ -354,7 +336,7 @@ public partial class GameViewModel
         }
         // 分割数＝均等割りを保ったまま、全ての断片が幅予算 PRowBudgetW に収まる**最小値**（作者指示2026-08-15＝横スクロールなし）。
         // 枚数でなく**実幅**で判定する＝カテゴリ余白 PCatGap の入り方が断片ごとに違っても予算超過を漏らさない。
-        // 断片1枚（PNodeW=204）は常に予算内＝parts=row.Count で必ず fits＝ループは有限。
+        // 断片1枚（PNodeW=228）は常に予算内＝parts=row.Count で必ず fits＝ループは有限。
         // LayerEnd＝層（元のDAG深さ）の**最終行**＝tier区切り線を引く位置。同一層の分割行間には引かない（作者指示2026-08-15）。
         var screenRows = new List<(List<PNode> Nodes, bool LayerEnd)>();
         foreach (var row in layers)
@@ -426,7 +408,7 @@ public partial class GameViewModel
         foreach (var pn in lay.Values)
         {
             int gid = pn.Id;   // 器は静的（作り直さない）＝財idを閉じ込めても別の財を操作しない
-            var nd = new ProdNode(() => StepFactoryTargetAll(gid, +1), () => StepFactoryTargetAll(gid, -1))
+            var nd = new ProdNode(d => StepFactoryTargetAll(gid, d))
             { GoodId = pn.Id, W = PNodeW, H = PNodeH, Name = Catalog.Goods[pn.Id].Name };
             byGood[pn.Id] = nd;
             ProdNodes.Add(nd);
@@ -542,8 +524,9 @@ public partial class GameViewModel
         //     価格もシェアも実在する（数字を出す）。この unavail は**世界で誰も作れない**＝数字そのものが無い。
         var unavail = ProductionDiag.UnavailableGoods(_sim, _player.Coef);
         var all = ProductionTables.AllLines(_sim, _player, st, unavail);
+        _sAllLines = all;   // 流れの形（材料と加工先）が同じ 1 周から引く
 
-        // ノード（ボタン＝品名＋世界価格との差。縦線の中は合計の棟数と実質稼働数。地色は tier で最初から明るく、選択で連鎖を強調）
+        // ノード（ボタン＝品名＋世界価格との差。縦線の中は合計の棟数と稼働率。地色は tier で最初から明るく、選択で連鎖を強調）
         var blockedOf = new bool[n]; var inactiveOf = new bool[n];   // 選択だけの塗り直し（ApplyProdSelection）へ持ち越す集計の産物
         foreach (var ln in all)
         {
@@ -556,11 +539,9 @@ public partial class GameViewModel
             //   赤（starving）は立てない。
             double inpFill = ln.InpFill;
             double surplusRate = ln.SurplusRate;   // 過不足＝**生産に対する比**。NaN＝生産なし
-            // ★2026-11-04（作者）：カードは材名＋価格％だけを大きく出す（稼働率・生産・過不足は財の表にある）。工場の縦線は〈合計の棟数〉と〈実質稼働数＝棟数×稼働率〉の2行。
+            // ★2026-11-04（作者）：カードは材名＋価格％だけを大きく出す（稼働率・生産・過不足は財の表にある）。工場の縦線は〈合計の棟数〉と〈稼働率〉の2行。
             // 世界価格との比較（項目3）＝首都価格×為替／世界価格−1（本体の目録の PriceGap）。安い＝青・高い＝赤。
             // グラフ本体は四半期再構築なので、この％も四半期（右パネルの首都価格行は日次）。
-            bool hasPd = !double.IsNaN(ln.PriceGap);   // まだ存在しない財は世界価格との比を出さない（作者裁定2026-08-10）
-            double pdg = hasPd ? ln.PriceGap : 0;
             // 稼働率行の赤＝素材が買えず産出が絞られている工場（労働不足は含まない）。材名の赤（ボトルネック変色）は廃止（2026-08-16）
             bool starving = !none && isFactory && inpFill < MaterialFillThreshold;   // NaN（産出なし＝未測定）は false＝赤にしない
             var nd = _nodeByGood![gi];   // 器は据え置き＝値だけ流す（GoodId/X/Y/W/H/品名は静的）
@@ -569,13 +550,19 @@ public partial class GameViewModel
             bool noSource = none && !hasProducer[gi];
             nd.NameBrush = blocked || noSource ? PDimText : PNameText;
             // ★書式の第3節「0%」は必須（2026-09-23・.NET 10で実測）＝**この画面の率の書式は全部3節**
-            //   （nd.PriceDiff／ProdTableRow の Price・Surplus・MatCost／ProdDetail.PriceDiff／BuildPriceRows の Pct の6箇所）。
+            //   （ProdTableRow の Price・Surplus・MatCost／BuildPriceRows の Pct の4箇所）。
             //   2節の "+0%;-0%" は、0へ丸まる負数（−0.4%など）に対して負号を付けたうえで**第1節**を使う＝
             //   「-+0%」という符号が2つ並んだ文字列を出していた（-0.002 → "-+0%"／-0.2 → "-20%" と挙動が割れる）。
             //   第3節を足すと 0 も −0.0 も0へ丸まる負も「0%」＝符号の無い零になる（丸めて消えた符号を書かない）。
             //   ⚠色は割れていなかった（`!(x < 0)` は -0.002 を正しく赤に落とす）＝色の式は触らない。
-            nd.PriceDiff = hasPd ? Fmt.Share(pdg + 1.0) : "";   // 世界価格を 100% とした国内価格（市場の財の値段の表と同じ形・B14）
-            nd.PriceDiffBrush = pdg <= 0 ? PPriceBelow : PPriceAbove;
+            // 世界価格を 100% とした国内価格（財価格のページと同じ定義）。世界で誰も作れない財・価格が無い財は空。
+            {
+                double domP = _player.Region.Markets[gi].Price * _player.ExchangeRate, worldP = _sim.Market.Price[gi];
+                bool hasPd = worldP > 1e-6 && domP > 1e-9 && !(gi < unavail.Length && unavail[gi]);
+                double pdg = hasPd ? domP / worldP - 1.0 : 0;
+                nd.PriceDiff = hasPd ? Fmt.Share(pdg + 1.0) : "";
+                nd.PriceDiffBrush = hasPd ? InkBrushOf(MarketTables.RatioInk(pdg)) : PNameText;
+            }
             nd.Accent = blocked ? PAccTechShort : TierAccent(d.Tier);
             blockedOf[gi] = blocked; inactiveOf[gi] = inactive;   // 地色・枠・沈みは選択と併せて ApplyProdSelection が塗る（式は1箇所）
             // 縦線の中の工場カウンター（作者仕様2026-09-07 (1)）＝「今ある棟数 / 予定を含めた棟数」。
@@ -585,24 +572,22 @@ public partial class GameViewModel
             //   （作者指示2026-09-07「マイナスのボタンは最初から表示する」＝0の時も隠さない）。
             // ★2026-11-04（作者「国営と民営の数を分ける必要を感じない＝合計値」「実質稼働数（工場数×稼働率）で表示」「稼働率が低い場合は色（赤→黄→緑）」）：
             //   1行目＝国営＋民営の完成した合計棟数（まだ建っていない意志があれば「+差分」を足す＝▲を押した手応え）。
-            //   2行目＝実質稼働数＝合計棟数×稼働率（四捨五入）。色は稼働率で赤→黄→緑（<see cref="UtilColor"/>・棟が無い間は墨）。
+            //   2行目＝稼働率（「稼働45%」・棟が無い財は「稼働—」）。色は稼働率で赤→黄→緑（<see cref="UtilColor"/>・棟が無い間は墨）。
             //   内訳（国営・民営・建設予定・全国目標・稼働率）は縦線のツールチップ（FactoryTip）に残る。
             int totU = stU + pvU, wantU = planU - totU;
             double utilV = !(util > 0) ? 0 : util < 1 ? util : 1;   // NaN（産出なし＝未測定）は0・上限1（否定形で NaN を落とす）
             nd.TotalCount = wantU > 0 ? $"合計{totU}+{wantU}" : $"合計{totU}";
-            nd.RunningCount = $"稼働{Math.Round(totU * utilV):0}";
+            nd.RunningCount = RunningText(totU, utilV);
             nd.RunningBrush = totU > 0 ? UtilColor(utilV) : PDimText;
             nd.CanUpFactory = planU < _player.FactoryTargetMax;
             nd.CanDownFactory = planU > stU + pvU + pendU;
             nd.FactoryTip = $"国営 {stU}棟　民営 {pvU}棟　建設予定 {pendU}棟　全国目標 {planU}棟　稼働率 {Fmt.Share(utilV)}";
         }
         _sBlocked = blockedOf; _sInactive = inactiveOf;
-        // 財の表・設備の表・労働の表（本体の目録が行と列を名乗る）。財の表は盤の節点と同じ集計から（二度走査しない）。
+        // 財の表・労働の表（本体の目録が行と列を名乗る）。財の表は盤の節点と同じ集計から（二度走査しない）。
         var shown = ProductionTables.ShownLines(all);
         ProdGoodTable = TableSnapshot.From((ProductionTables.Goods with { Rows = (_, _) => shown }).Read(_sim, _player));
-        ProdEquipTable = TableSnapshot.From(ProductionTables.Equipment.Read(_sim, _player));
         ProdLaborTable = TableSnapshot.From(ProductionTables.Labor.Read(_sim, _player));
-        ProdEquipmentOn = _player.Coef.RecipeEquipment > 0;
         ApplyProdSelection();   // 選択に依存する見た目（節点の枠/地色/沈み・辺の強調）＝選択だけの塗り直しと同じ経路を通す
 
         // 統計配列を保持＝詳細パネル（価格は日次）だけを軽く再構築できるようにする（グラフ本体は四半期）
@@ -614,6 +599,8 @@ public partial class GameViewModel
         _sProdRgo = prodRgo; _sProdFac = prodFac;
         _sUnavail = unavail;
         ApplyProdDetail(BuildProdDetail(prod, sold, exp, imp, subsRate, prodRgo, prodFac));
+        RefreshProdSeats();
+        RefreshProdFlow();
     }
 
     // 保持した統計配列（RefreshProduction が更新）。日次の価格更新で詳細パネルだけ作り直すのに使う。
@@ -646,8 +633,6 @@ public partial class GameViewModel
         if (fresh is null) { ProdDetail = null; return; }
         if (ProdDetail is { } cur && cur.GoodId == fresh.GoodId) cur.CopyFrom(fresh);
         else ProdDetail = fresh;
-        OnPropertyChanged(nameof(ProdSparkPoints));   // CopyFrom 経路（同じ財の更新）は OnProdDetailChanged が走らない
-        OnPropertyChanged(nameof(ProdSparkGrid));
         OnPropertyChanged(nameof(ProdRegionHeadTip));   // 州別の見出しのホバー（工業化の州別上位8）＝get-only なので追従には通知が要る
     }
 
@@ -676,7 +661,6 @@ public partial class GameViewModel
         double world = gi < _sim.Market.Price.Count ? _sim.Market.Price[gi] : 0;
         double ex = _player.ExchangeRate;   // エンジンの輸出入判定は金建て（局所価格×為替）＝表示も揃える
         var cap0 = _player.Regions[0];
-        double local = gi < cap0.Markets.Length ? cap0.Markets[gi].Price : 0;
         // 稼働率とその内訳（作者フィードバック2026-08-10 項目5）：設備欄を全廃したので、この分解は
         // **州別テーブルの「生産」列のツールチップ**が受け持つ（全国値＝集計範囲は節点カードと同一）。
         string utilTip = BuildUtilTip(ProductionDiag.ExplainUtilization(_player, gi));
@@ -798,9 +782,7 @@ public partial class GameViewModel
             // ★行の命令は**州の実体**を捕まえる（2026-08-09）＝旧実装は生成時の添字 rIdx を閉じ込めていた。
             //   行は据え置き同期（CopyFrom）で使い回されるので、州の増減で添字がずれると**別の州を操作してしまう**。
             var rgRef = rg;
-            keyed.Add((m.LastProduced, new ProdRegionRow(
-                () => StepStateTargetAt(rgRef, gi, +1),
-                () => StepStateTargetAt(rgRef, gi, -1))
+            keyed.Add((m.LastProduced, new ProdRegionRow(d => StepStateTargetAt(rgRef, gi, d))
             {
                 Name = rg.Name,
                 // 接17（監査2026-07-11・2026-07-25実装）：新旧資本の内訳＝旧式資本を抱えた産業と新鋭産業の区別（売却・補助金判断の材料）。休眠（旧世代0）なら出さない
@@ -815,7 +797,7 @@ public partial class GameViewModel
                 CanDown = pr is not null && target > 0,
                 CounterNote = counterNote,
                 PrivFac = pr is null ? "—" : privUnits.ToString(),
-                StateFac = pr is null ? "—" : target == stateUnits ? stateUnits.ToString() : $"{stateUnits}→{target}",   // 民営と同じ棟数の形・目標が違う時だけ目標を添える（B15）
+                StateFac = pr is null ? "—" : $"{stateUnits}/{target}",   // 常に「現在/目標」＝幅が変わらない（作者の指示 2026-11-29・旧は目標が違う時だけ「n→m」で改行が入った）
                 // 従業員・失業者（項目6・2026-08-10）＝産地の無い州は「—」（0で埋めない＝行は残る＝レイアウトが上下しない）
                 Emp = pr is null ? "—" : Fmt.People(empR),
                 Prod = unavail ? "—" : Fmt.Qty(m.LastProduced),   // まだ存在しない財は量も出さない（作者裁定2026-08-10）
@@ -838,49 +820,6 @@ public partial class GameViewModel
         var parts = ProductionDiag.ExplainPrice(_player, cap0, gi);
         bool legalMonopoly = (gi == Catalog.SaltId || gi == Catalog.TeaId) && parts.MonopolyRent > 1e-9;
 
-        // 用途（使い道・2026-07-19）：この財を材料に使う財ごとの今月の実消費量（産出×投入係数・全国合算）。
-        // レシピ上の消費先は今月0でも一覧に出す（何に使えるかの地図）。行クリックでその財を選択。
-        var useAmt = new Dictionary<int, double>();
-        if (_pLayout.TryGetValue(gi, out var selNode))
-            foreach (var outId in selNode.Out) useAmt[outId] = 0;
-        foreach (var rg in _player.Regions)
-        {
-            foreach (var p in rg.Producers)
-            {
-                if (p.Bankrupt || p.GoodId == gi) continue;
-                foreach (var inp in p.Inputs)
-                    if (inp.GoodId == gi) useAmt[p.GoodId] = useAmt.GetValueOrDefault(p.GoodId) + p.Output * inp.QtyPerOutput;
-            }
-        }
-        // 役務の消費先（教育が紙を使う等）も一覧には出すが、グラフに無い＝クリック不可（レビュー2026-07-19：選択すると詳細消滅・全ノード減光の実バグ）
-        var uses = useAmt.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key)
-            .Select(kv => new ProdUseRow
-            {
-                GoodId = kv.Key,
-                Name = Catalog.Goods[kv.Key].Name,
-                Amount = $"{Fmt.Qty(kv.Value)}/月",   // 消費量＝数量（k統一・項目4）
-                Used = kv.Value > QtyEps,
-                CanSelect = _pLayout.ContainsKey(kv.Key),
-                SelectCmd = SelectUseGoodCommand,
-            })
-            .ToList();
-        // ★一覧の**先頭**＝popがそのまま消費する分（作者フィードバック2026-08-10 項目6）。
-        //   旧は下流の財（加工先）しか出ておらず、パンや茶のような「そのまま食べる/飲む」財は用途が空に見えた。
-        //   量の出所は <see cref="ProductionDiag.ExplainPopConsumption"/>＝EconomyStep が渡した瞬間に記帳した
-        //   Market.PopBought を足すだけ（UIで式を作らない）。
-        //   ⚠**階級ごとの好みは存在しない**＝1人あたりの必要量は全階級共通（違うのは予算だけ）。だから
-        //     「奢侈品（上流階級）」のような好みの表記は書かない＝書けるのは**実際に誰が買ったか**（ホバーの階級別シェア）だけ。
-        var popUse = ProductionDiag.ExplainPopConsumption(_player, gi);
-        if (d.BaseNeed > 0 || popUse.Recorded)   // BaseNeed>0＝popが買う財（財の静的属性＝月ごとに行が出入りしない）。Recorded＝係数で需要が立った財（住居）
-            uses.Insert(0, new ProdUseRow
-            {
-                GoodId = -1,
-                Name = UseTierName(d.Tier),   // 用途としての呼び名（主食＝食料）
-                Amount = $"{Fmt.Qty(popUse.Total)}/月",
-                Used = popUse.Total > QtyEps,
-                CanSelect = false,             // popは財ではない＝飛び先が無い
-                Tip = BuyerShareTip(popUse),
-            });
 
         // 「不足 —」の行は廃止（作者フィードバック2026-08-10 項目4）＝どの材が足りないかは
         // 生産コスト欄の各行の「供給:n%」（材別の配給率）が既に1行ずつ言っている＝集計した名前の羅列は重複。
@@ -911,7 +850,6 @@ public partial class GameViewModel
         if (subOk) subTip = subPriv < 1.0 ? $"民営持分 {Fmt.Share(subPriv)}" : null;
 
         var trade = BuildTradeInfo(gi, unavail);
-        var (sparkPts, sparkGrid, sparkTip) = unavail ? (new global::Avalonia.Points(), SparkGridEmpty, (string?)null) : BuildRatioSpark(gi);   // まだ存在しない財は価格グラフを描かない（枠は残る＝下が跳ねない）
         var detail = new ProdDetail(_player, gi, RefreshProduction, subsRate[gi], r => SetItemSubsidyRate(gi, r),
                                     _player.TradeBiasOf(gi), b => _player.SetTradeBias(gi, b))
         {
@@ -922,10 +860,6 @@ public partial class GameViewModel
             IsOpium = gi == _player.Coef.OpiumGoodId && _player.Coef.OpiumAddictionGrowth > 0,   // アヘン禁令を生産タブのアヘンノードに出す（2026-07-20ユーザー指示）
             Title = d.Name,
             Tier = TierLabel(gi),   // 見出しだけ素材の産地区分を出す（作者要望2026-09-07 (4)）
-            // 項目7（2026-08-10）：詳細パネルでも財名の横に世界価格との比を出す（カードと同じ様式＝安い青・高い赤）。
-            //   式はカード（RefreshProduction）と同一＝首都価格×為替／世界価格−1。
-            PriceDiff = !unavail && world > 1e-6 && local > 1e-9 ? Fmt.Share(local * ex / world) : "",   // 世界価格を 100% とした国内価格（B14）
-            PriceDiffBrush = world > 1e-6 && local > 1e-9 && local * ex / world - 1.0 > 0 ? PPriceAbove : PPriceBelow,
             LegalMonopoly = legalMonopoly,
             // 数値ブロック＝**2行**（作者指示2026-08-10 C）：
             //   1行目 RGO生産量　工場生産量　輸入量／2行目 国内消費　輸出量　廃棄率
@@ -935,17 +869,12 @@ public partial class GameViewModel
             // 廃棄率＝直近1年の廃棄量÷直近1年の生産量（生産0の月は「—」）。
             // ★まだ存在しない財は量も「—」（作者裁定2026-08-10）＝産出は0でも、開始在庫（Simulation の Stock=200）が
             //   交易で動くと輸出入だけ数字が立つ＝「誰も作っていない財の輸出」が見えてしまう。全部まとめて伏せる。
-            NatLine = unavail ? "採取生産量：—　工場生産量：—　輸入量：—"
-                              : $"採取生産量：{Fmt.Qty(prodRgo[gi])}　工場生産量：{Fmt.Qty(prodFac[gi])}　輸入量：{Fmt.Qty(imp[gi])}",
-            NatLine2 = unavail ? "国内消費：—　輸出量：—　廃棄率：—"
-                               : $"国内消費：{Fmt.Qty(sold[gi])}　輸出量：{Fmt.Qty(exp[gi])}　廃棄率：{(double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate))}",
-            WorldPriceLine = !unavail && world > 1e-6 ? $"世界価格 £{world:F2}" : "世界価格 —",   // 価格グラフの中央線が指す実数値
-            WorldSparkPoints = sparkPts,
-            SparkGrid = sparkGrid,
-            SparkScaleTip = sparkTip,
+            NatLine = unavail ? "採取生産量：—　工場生産量：—　移入量：—"
+                              : $"採取生産量：{Fmt.Qty(prodRgo[gi])}　工場生産量：{Fmt.Qty(prodFac[gi])}　移入量：{Fmt.Qty(imp[gi])}",
+            NatLine2 = unavail ? "国内消費：—　移出量：—　廃棄率：—"
+                               : $"国内消費：{Fmt.Qty(sold[gi])}　移出量：{Fmt.Qty(exp[gi])}　廃棄率：{(double.IsNaN(spoilRate) ? "—" : Fmt.Share(spoilRate))}",
             // 「製品1あたり: …」「月ごとの消費: …」の2行は廃止（作者フィードバック2026-08-10 項目4）＝
             // レシピの必要量は生産コスト欄の各行「材名(×数量)」が、今月の実消費は同じ行の金額が既に持っている。
-            HasUses = uses.Count > 0,
             CanSubsidize = subOk,
             SubsidyTip = subTip,
         };
@@ -960,48 +889,32 @@ public partial class GameViewModel
         // 左段＝生産にかかるコストの羅列（エンジンの限界費用 mc の内訳）。合計は mc と一致する（番人テスト）。
         BuildCostRows(ProductionDiag.ExplainCostByRecipe(_player, cap0, gi), detail);
         foreach (var r in rows) detail.Regions.Add(r);
-        foreach (var u in uses) detail.Uses.Add(u);
         return detail;
     }
 
-    /// <summary>用途行のクリック＝その財をグラフ上で選択（詳細パネルも切替）。</summary>
-    [RelayCommand] private void SelectUseGood(int gid) => SelectProdGood(gid);
-
-    // ===== 財パネル拡張（外国経済doc 3-1＋貿易特化レバー3・2026-07-24）＝世界シェア・首位生産国・世界価格スパークライン =====
-    // （輸入依存度・首位供給/需要国・独占上乗せは2026-08-10 項目2で全廃＝他の行と重複していた）
-    private List<double>[]? _wpHist;   // 対世界価格の比の直近40四半期（DetectEvents＝四半期ごとにサンプル。★開始前の助走4四半期もここに入る＝2026-08-10 項目1）
-    private int _wpVersion;            // 標本の版（四半期ごとに進む）。点列の記憶はこれで無効化する＝40本で満杯後は点数が変わらないので点数はキーにできない
-    private global::Avalonia.Points[]? _wpSpark;   // 財ごとのスパークラインの点列（版が同じなら使い回す）
-    private Geometry[]? _wpGrid;                   // 財ごとの補助線（枠が変わらない限り同じ実体＝再描画が起きない）
-    private string[]? _wpTip;                      // 財ごとの目盛りのツールチップ
-    private int[]? _wpSparkVer;
-
-    /// <summary>価格グラフの標本（作者仕様2026-08-10）。★世界価格の実数ではなく**首都価格÷世界価格**を積む
-    /// ＝グラフの中央線が世界価格（比＝1.0）になり、上下が「世界より高い／安い」を意味する。
-    /// 物差しは見出しの価格割合・節点カードの％と同一（局所価格×為替／世界価格）＝画面のどこでも同じ数を指す。
-    /// ★呼ばれるのは2箇所＝開始前の助走（<see cref="MultiNationSim.WarmupEconomy"/> の各四半期・4点）と本編の四半期（DetectEvents）。
-    /// どちらも刻みは四半期＝x軸は一様のまま（項目1・2026-08-10）。</summary>
-    private void SampleWorldPrices()
+    private static readonly Dictionary<string, IBrush> InkBrushMemo = new();
+    /// <summary>16 進の墨色（null＝既定の墨）→ブラシ。16 進ごとに 1 本を使い回す。</summary>
+    private static IBrush InkBrushOf(string? hex)
     {
-        _wpHist = SampleWorldPrices(_sim, _player, _wpHist);
-        _wpVersion++;
+        if (hex is null) return PNameText;
+        if (!InkBrushMemo.TryGetValue(hex, out var b)) InkBrushMemo[hex] = b = new SolidColorBrush(Color.Parse(hex));
+        return b;
     }
-    /// <summary>標本の本体（唯一定義）。開始前の助走（MainWindowViewModel＝GameViewModel がまだ無い）も同じ1本を呼ぶ＝式と40本上限が2つに割れない（2026-09-11 #19a）。
-    /// <paramref name="hist"/> が null なら作って返す。</summary>
-    internal static List<double>[] SampleWorldPrices(MultiNationSim sim, World player, List<double>[]? hist)
+
+    /// <summary>縦線の 2 段目＝稼働率（「稼働45%」）。棟が無い財は「稼働—」。</summary>
+    public static string RunningText(int totalBuildings, double util) => totalBuildings > 0 ? $"稼働{Fmt.Share(util)}" : "稼働—";
+
+    /// <summary>レシピ名＝材料の財名を「＋」でつないだもの（数は書かない・労働は除く・同じ財は 1 回）。材料が無ければ空。</summary>
+    public static string RecipeTitle(ProductionDiag.CostItem[] items)
     {
-        var wp = sim.Market.Price;
-        var cap = player.Region;
-        double ex = player.ExchangeRate;
-        hist ??= Enumerable.Range(0, wp.Count).Select(_ => new List<double>()).ToArray();
-        for (int g = 0; g < wp.Count && g < hist.Length; g++)
+        var names = new List<string>(items.Length);
+        foreach (var it in items)
         {
-            var h = hist[g];
-            double local = g < cap.Markets.Length ? cap.Markets[g].Price : 0;
-            h.Add(wp[g] > 1e-6 && local > 1e-9 ? local * ex / wp[g] : double.NaN);   // 値が無い四半期は非有限＝点ごと落ちる（線は途切れる）
-            if (h.Count > 40) h.RemoveAt(0);
+            if (it.IsLabor) continue;
+            string nm = Catalog.Goods[it.GoodId].Name;
+            if (!names.Contains(nm)) names.Add(nm);
         }
-        return hist;
+        return string.Join("＋", names);
     }
 
     // 価格の分解（#128・2026-07-25／★2026-08-10に「積み上げて最後に大きく合計」へ改装＝作者仕様 項目8）。
@@ -1065,7 +978,45 @@ public partial class GameViewModel
     /// ★行は常に出す＝人件費・管理・資本費は生産者が国内に居ない財では「—」（0で埋めない）。数量を持たないので左に名前・右に金額。</summary>
     private void BuildCostRows(ProductionDiag.CostParts[] recipes, ProdDetail detail)
     {
-        for (int ri = 0; ri < recipes.Length; ri++) BuildCostRowsOne(recipes[ri], ri, detail);
+        for (int ri = 0; ri < recipes.Length; ri++)
+            if (recipes.Length > 1) BuildCostRowGroup(recipes[ri], ri, detail);
+            else BuildCostRowsOne(recipes[ri], ri, detail);
+    }
+
+    /// <summary>レシピが複数ある財＝1 本を 3 行の塊にする（作者指示2026-11-23）。1 行目＝レシピ名（材料の財名を「＋」でつなぐ・太字）／
+    /// 2 行目＝実際のレシピ（鉄×2.2＋石炭×1.978）／3 行目＝生産コスト。材料ごとの内訳・人件費・管理費と資本費は塊のホバーへ（データだけ）。
+    /// 未解禁のレシピ（<see cref="ProductionDiag.CostParts.Open"/>＝エンジンの発見の門）は 3 行とも灰色。</summary>
+    private void BuildCostRowGroup(ProductionDiag.CostParts c, int recipeIndex, ProdDetail detail)
+    {
+        var expr = new System.Text.StringBuilder();
+        var tip = new System.Text.StringBuilder();
+        var lab = new System.Text.StringBuilder();
+        foreach (var it in c.Items)
+        {
+            string nm = Catalog.Goods[it.GoodId].Name;
+            if (it.IsLabor)
+            {
+                lab.Append(lab.Length > 0 ? "\n" : "").Append($"{nm} ×{it.Qty:0.###}　供給：{Fmt.Share(it.Fill)}　£{it.Amount:F2}");
+                continue;
+            }
+            expr.Append(expr.Length > 0 ? "＋" : "").Append($"{nm}×{it.Qty.ToString("0.###")}");
+            double rp = it.GoodId >= 0 && it.GoodId < Catalog.RefPrices.Length ? Catalog.RefPrices[it.GoodId] : 0;
+            bool hasRef = rp > 1e-9 && it.UnitPrice > 1e-9;
+            tip.Append(tip.Length > 0 ? "\n" : "").Append($"{nm}（×{it.Qty.ToString("0.###")}）　供給：{Fmt.Share(it.Fill)}　{(hasRef ? $"£{rp:F2}×{Fmt.Share(it.UnitPrice / rp)}" : "—")}　= £{it.Amount:F2}");
+        }
+        tip.Append(tip.Length > 0 ? "\n" : "").Append(lab.Length > 0 ? lab + "\n" : "")
+           .Append($"人件費　{(c.HasProducer ? $"£{c.LaborCost:F2}" : "—")}\n管理費と資本費　{(c.HasProducer ? $"£{c.OwnCost:F2}" : "—")}");
+        string title = RecipeTitle(c.Items);
+        if (title.Length == 0) title = c.Recipe;
+        detail.CostRows.Add(new ProdCostRow(recipeIndex + "|塊")
+        {
+            IsGroup = true,
+            Label = title,
+            Fill = expr.Length > 0 ? expr.ToString() : c.Recipe,
+            Amount = $"生産コスト £{c.Mc:F2}",
+            Tip = tip.ToString(),
+            FillBrush = c.Open ? PNameText : PDimText,
+        });
     }
 
     /// <summary>レシピ1本ぶんの材料行と、その末尾の合計行（作者要望2026-09-07 (3)）。
@@ -1182,88 +1133,6 @@ public partial class GameViewModel
                 worldExp > QtyEps && topExpV > QtyEps ? $"最大の輸出国 {topExp} {Fmt.Share(topExpV / worldExp)}" : "");
     }
 
-    /// <summary>世界価格スパークラインの点列（2026-08-02に文字列→Points へ変更）。
-    /// ★旧実装は "x,y x,y …" の**文字列**を Polyline.Points へバインドし、Avalonia の型変換に解析させていた。
-    ///   価格に非有限値が1つでも混じると "NaN,NaN" となり、変換が **null** を返す。Polyline は Points が null だと
-    ///   MeasureOverride の CreateDefiningGeometry で ArgumentNullException を投げ、**毎フレーム**レイアウト/描画が
-    ///   中断する＝「商品をクリックするとフリーズする」の正体（作者報告2026-08-02）。
-    ///   点列を自前で組めば解析が描画経路から消え、この種の失敗が構造的に起きなくなる。非有限値は点ごと落とす
-    ///   （否定形の判定＝NaN も弾く）。
-    /// ★2026-08-10：系列を**対世界価格の比**へ変更（作者仕様）。中央（y=32）が比1.0＝世界価格。
-    /// ★同日の項目2：縦を**対数**にした＝比は0未満にならないので、×b と ×(1/b) が中心線から等距離に来る唯一の整合的な置き方。
-    ///   y ＝ 32 − ln(比) ÷ ln(枠) × 30。枠は <see cref="SparkBrackets"/>（×1.25/1.5/2/3/5＝＋25/50/100/200/400%）の中から
-    ///   **窓の全点が収まる最小のもの**を選ぶ（連続的な伸縮をやめた＝旧 amp 方式では同じ縦位置が財ごと・月ごとに別の比を指していた）。
-    ///   補助線は枠に収まる段階とその逆数に引く（中心線は常に y=32＝XAML の1本）。データが最大枠（×5）を超える月は点が上下端へ張り付く。</summary>
-    private (global::Avalonia.Points Pts, Geometry Grid, string? Tip) BuildRatioSpark(int gi)
-    {
-        if (_wpHist is null || gi < 0 || gi >= _wpHist.Length) return (new(), SparkGridEmpty, null);   // 標本を1度も採っていない（ロード直後）＝ツールチップも出さない
-        // ★2026-08-10：詳細パネルは**日次**（速度3で毎秒約20回）に組み直されるが、世界価格の標本は四半期にしか動かない。
-        //   版が同じなら同じ実体を返す＝バインド先の Polyline / Path に同一参照が入り、再描画そのものが起きない。
-        _wpSpark ??= new global::Avalonia.Points[_wpHist.Length];
-        _wpGrid ??= new Geometry[_wpHist.Length];
-        _wpTip ??= new string[_wpHist.Length];
-        if (_wpSparkVer is null) { _wpSparkVer = new int[_wpHist.Length]; System.Array.Fill(_wpSparkVer, -1); }
-        if (_wpSparkVer[gi] == _wpVersion && _wpSpark[gi] is { } memo) return (memo, _wpGrid[gi] ?? SparkGridEmpty, _wpTip[gi]);
-        var h = _wpHist[gi];
-        // 枠＝|ln(比)| の最大が収まる最小の段階。有限な点が1つも無ければ最小枠（×1.25）。
-        double maxDev = 0, last = double.NaN;
-        double lo = double.PositiveInfinity, hi = double.NegativeInfinity;
-        foreach (double v in h) { if (!Finite(v)) continue; maxDev = Math.Max(maxDev, Math.Abs(Math.Log(v))); last = v; lo = Math.Min(lo, v); hi = Math.Max(hi, v); }
-        double frame = SparkBrackets[^1];
-        foreach (double b in SparkBrackets) if (maxDev <= Math.Log(b) + 1e-12) { frame = b; break; }
-        double lnFrame = Math.Log(frame);
-        var pts = new global::Avalonia.Points();
-        for (int i = 0; i < h.Count; i++)
-        {
-            if (!Finite(h[i])) continue;   // 非有限・非正は点ごと落とす（線は途切れる）
-            double x = 240.0 * i / Math.Max(1, h.Count - 1);
-            double y = Math.Clamp(SparkMidY - Math.Log(h[i]) / lnFrame * SparkHalfH, 2.0, 62.0);   // 上＝世界より高い
-            pts.Add(new global::Avalonia.Point(x, y));
-        }
-        // 補助線＝枠以下の各段階とその逆数。1px の線が2行に滲まないよう半ピクセルへ寄せ、上下は中心から同じ距離に置く。
-        var geo = new StreamGeometry();
-        using (var ctx = geo.Open())
-            foreach (double b in SparkBrackets)
-            {
-                if (b > frame + 1e-12) break;
-                double dy = Math.Round(Math.Log(b) / lnFrame * SparkHalfH) + 0.5;
-                Line(ctx, SparkMidY - dy); Line(ctx, SparkMidY + dy);
-            }
-        // 図の右に出す 3 行＝枠の外へ張り付いた点も実数で読める（S3・量の名は世界価格比・V8）
-        string tip = Finite(lo) && Finite(hi) ? $"世界価格比\n最小 {Fmt.Share(lo)}\n最大 {Fmt.Share(hi)}" : "";
-        _wpSpark[gi] = pts; _wpGrid[gi] = geo; _wpTip[gi] = tip; _wpSparkVer[gi] = _wpVersion;
-        return (pts, geo, tip);
-
-        static bool Finite(double v) => v > 1e-12 && v < double.MaxValue;   // 否定形でなく下限つきの肯定形＝NaN も0以下も同時に弾く（対数が定義される値だけ通す）
-        static void Line(StreamGeometryContext ctx, double y)
-        {
-            ctx.BeginFigure(new global::Avalonia.Point(0, y), false);
-            ctx.LineTo(new global::Avalonia.Point(240, y));
-            ctx.EndFigure(false);
-        }
-    }
-
-    /// <summary>誰がこの財を買ったか（作者フィードバック2026-08-10 項目6）＝用途の先頭行のツールチップ。
-    /// 階級名は<see cref="Pop.ClassName"/>（エンジンが持つ実名）をそのまま使う＝UI に階級の一覧を書き写さない。
-    /// ★これは**好みではなく結果**＝1人あたりの必要量は全階級共通で、違うのは買える予算だけ。
-    /// 量が0の月はツールチップを出さない（データが無いものに枠だけ作らない）。</summary>
-    private string? BuyerShareTip(ProductionDiag.PopUseParts u)
-    {
-        if (!(u.Total > QtyEps)) return null;   // 事実上0の消費に階級別シェアを作らない（幻の生産2026-08-10）
-        var classNames = new Dictionary<int, string>();
-        foreach (var rg in _player.Regions)
-        {
-            foreach (var p in rg.Pops)
-                if (p.ClassName.Length > 0 && !classNames.ContainsKey(p.ClassId)) classNames[p.ClassId] = p.ClassName;
-        }
-        var sb = new System.Text.StringBuilder();
-        foreach (var (ci, amt) in Enumerable.Range(0, u.ByClass.Length).Select(i => (i, u.ByClass[i]))
-                                            .Where(t => t.Item2 > 1e-9).OrderByDescending(t => t.Item2).ThenBy(t => t.i))
-            sb.Append(sb.Length > 0 ? "\n" : "")
-              .Append($"{(classNames.TryGetValue(ci, out var nm) ? nm : ci.ToString())} {Fmt.Share(amt / u.Total)}　{Fmt.Qty(amt)}");
-        return sb.Length > 0 ? sb.ToString() : null;
-    }
-
     /// <summary>州別の国営工場カウンターの増減（作者裁定2026-08-10）。州は**実体**で受け、押した瞬間に添字を引き直す
     /// ＝据え置き同期で使い回された行が別の州を操作するのを防ぐ。
     /// ★目標は必ず動く（意志は記録される）が、実現は既存のゲート（国庫の日次工賃・建材の採算・技術・買い手の資金と不満）が決める。
@@ -1286,7 +1155,10 @@ public partial class GameViewModel
     ///   ／国営の払い下げは州別カウンター）。</summary>
     private void StepFactoryTargetAll(int gid, int delta)
     {
-        _player.SetFactoryTarget(gid, _player.FactoryCounter(gid).Planned + delta);
+        var fc = _player.FactoryCounter(gid);
+        int target = fc.Planned + delta;
+        if (delta < 0) target = Math.Max(target, Math.Min(fc.Planned, fc.State + fc.Private + fc.Pending));   // 下げは予定のうち州へ配っていない分まで（▼の押せる範囲と同じ）
+        _player.SetFactoryTarget(gid, target);
         RefreshProduction();
     }
 
@@ -1311,24 +1183,27 @@ public sealed partial class ProdNode : ObservableObject
     public double H { get; init; }
     public string Name { get; init; } = "";
     [ObservableProperty] private IBrush? _nameBrush;        // 通常#2A2118／技術不足・産地なし＝灰(PDimText)
-    [ObservableProperty] private string _priceDiff = "";    // 品名の隣＝首都価格の世界価格比（＋12%／−8%）。安い＝青・高い＝赤（2026-08-09 項目3）
-    [ObservableProperty] private IBrush? _priceDiffBrush;
+    [ObservableProperty] private string _priceDiff = "";    // 品名の隣＝世界価格を 100% とした国内価格（空＝出さない）
+    [ObservableProperty] private IBrush? _priceDiffBrush;   // 色は MarketTables.RatioInk（財価格のページと同じ）
     [ObservableProperty] private IBrush? _accent;
     // 工場カウンター（作者要望2026-09-07 (1)）＝カテゴリを示す縦線を広げてその中に「今ある棟数/予定を含めた棟数」を出し、分母を▲/▼で動かす（2026-09-23）。
     // 民営＝完成した棟数の**1つ書き**（2026-09-23＝分子と分母が同じ値だった2つ書きをやめた）、
     // 国営＝完成/完成＋建設予定の2つ書き（World.FactoryCounter の1本）。満たすまでエンジンが最も効率の良い州へ国営工場を建てる。
     [ObservableProperty] private string _totalCount = "";     // 「合計12」「合計12+1」（国営＋民営の完成した棟数＋まだ建っていない意志）
-    [ObservableProperty] private string _runningCount = "";   // 「稼働9」＝実質稼働数（棟数×稼働率）
+    [ObservableProperty] private string _runningCount = "";   // 「稼働45%」＝稼働率（棟が無い財は「稼働—」）
     [ObservableProperty] private IBrush? _runningBrush;       // 稼働率で赤→黄→緑
     [ObservableProperty] private bool _canUpFactory;
     [ObservableProperty] private bool _canDownFactory;
     [ObservableProperty] private string? _factoryTip;   // 「国営 n棟　民営 n棟　目標 n棟」＝データのツールチップ
-    private readonly Action? _onUpFactory, _onDownFactory;
+    private readonly Action<int>? _onStepFactory;
     public ProdNode() { }
-    public ProdNode(Action onUp, Action onDown) { _onUpFactory = onUp; _onDownFactory = onDown; }
+    public ProdNode(Action<int> onStep) { _onStepFactory = onStep; }
     // ClickMode=Press と同じ理由でコマンドは軽い（押下で確定）。州別カウンター（ProdRegionRow）と同じ作法。
-    [RelayCommand] private void UpFactory() => _onUpFactory?.Invoke();
-    [RelayCommand] private void DownFactory() => _onDownFactory?.Invoke();
+    // ▲▼＝1 棟・二重の▲▼＝10 棟（作者指示 2026-11-23「生産タブの矢印が10単位でしか動かない」）
+    [RelayCommand] private void UpFactory() => _onStepFactory?.Invoke(+1);
+    [RelayCommand] private void DownFactory() => _onStepFactory?.Invoke(-1);
+    [RelayCommand] private void Up10Factory() => _onStepFactory?.Invoke(+10);
+    [RelayCommand] private void Down10Factory() => _onStepFactory?.Invoke(-10);
     [ObservableProperty] private IBrush? _background;
     [ObservableProperty] private IBrush? _borderBrush;
     [ObservableProperty] private double _borderThickness = 1.0;
@@ -1369,11 +1244,10 @@ public sealed partial class ProdDetail : ObservableObject
     //   ⚠無引数コンストラクタ（設計時のみ）では null＝MonopolyOn は常に false・押しても何も起きない。
     private readonly World? _w;
     public bool IsOpium { get; init; }   // この財がアヘン（かつ依存機構ON）＝詳細パネルにアヘン禁令チェックを出す
-    [ObservableProperty] private string _title = "";
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(SurplusHead))] private string _title = "";
+    /// <summary>州別の工場の「過不足」の見出し＝「＜選んだ財＞の過不足」（何の過不足か分かるように・作者の指示 2026-11-29）。</summary>
+    public string SurplusHead => Title + "の過不足";
     [ObservableProperty] private string _tier = "";
-    // 項目7（2026-08-10）：財名の横の世界価格比（カードと同じ様式＝安い青 #1F5FA8・高い赤 #B02418）。値が無い財は空文字
-    [ObservableProperty] private string _priceDiff = "";
-    [ObservableProperty] private IBrush? _priceDiffBrush;
     // 数値ブロック＝**2行**（作者指示2026-08-10）：
     //   1行目 RGO生産量　工場生産量　輸入量／2行目 国内消費　輸出量　廃棄率
     [ObservableProperty] private string _natLine = "";
@@ -1397,7 +1271,7 @@ public sealed partial class ProdDetail : ObservableObject
     // 生産コストの内訳（左段）＝限界費用 mc の内訳。★2026-09-07：レシピごとに分け、合計行（IsTotal）を各レシピの末尾に置いた
     // ＝合計は行の一部（旧 CostTotalText の器の外の1行は廃止＝レシピが2本以上のとき「どのレシピの合計か」が言えなかった）。
     public ObservableCollection<ProdCostRow> CostRows { get; } = new();
-    // 財パネル拡張（外国経済doc 3-1＋貿易特化レバー3・2026-07-24）：世界シェア・首位生産国＋世界価格40四半期スパークライン
+    // 財パネル拡張（外国経済doc 3-1＋貿易特化レバー3・2026-07-24）：世界シェア・首位生産国
     // （TradeLine＝輸入依存度・独占上乗せ・首位輸出国・首位輸入国 は2026-08-10 項目2で全廃＝他の行と重複していた）
     /// <summary>全角スペース区切りの1行を、折返し可能な断片へ割る（2026-08-02・作者指摘
     /// 「輸入ウェアなどの項目が文字数で折り返されることがある」）。日本語は語境界を持たないので
@@ -1409,21 +1283,8 @@ public sealed partial class ProdDetail : ObservableObject
     public string[] NatSegs2 => Segs(NatLine2);
     partial void OnNatLineChanged(string value) => OnPropertyChanged(nameof(NatSegs));
     partial void OnNatLine2Changed(string value) => OnPropertyChanged(nameof(NatSegs2));
-    // ★2026-08-02 描画クラッシュの修正：Avalonia の Polyline は Points が null だと CreateDefiningGeometry で
-    //   ArgumentNullException を投げ、**毎フレーム**その例外で描画パスが中断する（＝操作を受け付けない「フリーズ」に見える）。
-    //   ProdDetail 自体が null（財を未選択）だと `{Binding ProdDetail.WorldSparkPoints}` が null を返すため、
-    //   「見えないから安全」という前提が成り立たない。**空文字を作らない**＋XAML側で TargetNullValue を置く、の二重で塞ぐ。
-    // ★枠は**常に出す**（作者原則2026-08-10）＝標本が2点に満たない開幕だけ 68px の枠が消え、下の全てが跳ね上がっていた。
-    //   点が無い時は空の枠（Polyline が0点＝何も描かない・null ではないのでクラッシュしない）。
-    [ObservableProperty] private global::Avalonia.Points _worldSparkPoints = new();
-    // 価格グラフの目盛り（作者仕様2026-08-10 項目2）＝補助線の形と、枠/段階/直近/標本数のツールチップ（データのみ）。
-    // 中心線（比1.0）は常に y=32 なので XAML の1本（濃く太い）。補助線は淡い1px＝既存のグラフ作法に合わせる。
-    [ObservableProperty] private Geometry? _sparkGrid;
-    [ObservableProperty] private string? _sparkScaleTip;
     [ObservableProperty] private bool _legalMonopoly;   // 塩/茶の法的独占＝バッジ表示（独占機構が有効な時のみ）
     public ObservableCollection<ProdRegionRow> Regions { get; } = new();
-    public ObservableCollection<ProdUseRow> Uses { get; } = new();   // 用途（この財の消費先・2026-07-19）
-    [ObservableProperty] private bool _hasUses;
     [ObservableProperty] private double _subsidyRate;
     // ★国営100%の生産者は補助金の対象外（作者裁定2026-08-10）＝ボタンを無効化し、理由（World.CanSubsidize の文字列）を
     //   ツールチップで読ませる＝払い下げ（CanSellFactory）と同じ理由連鎖の作法。押せる時は効く持分（民営持分）をデータで出す。
@@ -1464,11 +1325,10 @@ public sealed partial class ProdDetail : ObservableObject
     { _w = w; GoodId = goodId; _onChanged = onChanged; _subsidyRate = subsidyRate; _onSetSubsidy = onSetSubsidy; _tradeBias = tradeBias; _onSetBias = onSetBias; }
     public void CopyFrom(ProdDetail s)
     {
-        Title = s.Title; Tier = s.Tier; PriceDiff = s.PriceDiff; PriceDiffBrush = s.PriceDiffBrush;
-        NatLine = s.NatLine; NatLine2 = s.NatLine2; WorldPriceLine = s.WorldPriceLine;
+        Title = s.Title; Tier = s.Tier;
+        NatLine = s.NatLine; NatLine2 = s.NatLine2;
         LegalMonopoly = s.LegalMonopoly;
         ProdShareLine = s.ProdShareLine; ExportShareLine = s.ExportShareLine; TopProducerLine = s.TopProducerLine; TopExporterLine = s.TopExporterLine;
-        WorldSparkPoints = s.WorldSparkPoints; SparkGrid = s.SparkGrid; SparkScaleTip = s.SparkScaleTip;   // 財パネル拡張（2026-07-24）＋目盛り（2026-08-10 項目2）
         PriceTotalText = s.PriceTotalText; PriceTotalTip = s.PriceTotalTip;   // 右段の合計（左段の合計はレシピごとの行＝CostRows の中）
         SubsidyRate = s.SubsidyRate; TradeBias = s.TradeBias;
         OnPropertyChanged(nameof(MonopolyOn));   // ★専売は鏡を持たない＝値は流さず「読み直せ」とだけ言う（譲歩・強制施行でエンジン側が動いた時も表示が追う）
@@ -1481,8 +1341,6 @@ public sealed partial class ProdDetail : ObservableObject
         GameViewModel.SyncRows(PriceStack, s.PriceStack, r => r.Label, (t, o) => t.CopyFrom(o), reorder: false);
         GameViewModel.SyncRows(CostRows, s.CostRows, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
         GameViewModel.SyncRows(Regions, s.Regions, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
-        GameViewModel.SyncRows(Uses, s.Uses, r => r.Name, (t, o) => t.CopyFrom(o), reorder: false);
-        HasUses = s.HasUses;
     }
 }
 
@@ -1510,6 +1368,9 @@ public sealed partial class ProdCostRow : ObservableObject
     /// <summary>そのレシピの合計行か（作者要望2026-09-07 (3)）＝左にレシピ式・右に「生産コスト £n」を右寄せで出す行。
     /// 材料行と器を分けない（同じ ItemsControl の中で並ぶ＝レシピが2本以上でも材料と合計の対応が崩れない）。</summary>
     public bool IsTotal { get; init; }
+    /// <summary>レシピが複数ある財の 1 本ぶんの塊（3 行＋ホバー）。Label＝レシピ名・Fill＝実際のレシピ・Amount＝生産コスト・FillBrush＝3 行の字色（未解禁は灰）。</summary>
+    public bool IsGroup { get; init; }
+    public bool IsLine => !IsTotal && !IsGroup;
     [ObservableProperty] private string _label = "";
     [ObservableProperty] private string _fill = "";
     [ObservableProperty] private IBrush? _fillBrush;
@@ -1535,7 +1396,9 @@ public sealed partial class ProdRegionRow : ObservableObject
     [ObservableProperty] private bool _hasCounter;       // 産地のある州だけ ＋/− を出す（★出す/出さないは州で決まり、月ごとに入れ替わらない＝行の高さは動かない）
     [ObservableProperty] private bool _canUp;
     [ObservableProperty] private bool _canDown;
-    [ObservableProperty] private string _counterNote = "";   // 目標と現在が食い違う月の「なぜ進まないか」（建材の採算／国庫不足／技術不足／赤字で買い手がつかない／資本家の資金不足／国有化法の対象／資本家が政府に不満・払い下げの理由）。行の下に常に見せる
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CounterNoteTip))] private string _counterNote = "";
+    /// <summary>状況の列のホバー（全文）。理由が無い行は null＝出さない。</summary>
+    public string? CounterNoteTip => string.IsNullOrEmpty(CounterNote) ? null : CounterNote;   // 目標と現在が食い違う月の「なぜ進まないか」（建材の採算／国庫不足／技術不足／赤字で買い手がつかない／資本家の資金不足／国有化法の対象／資本家が政府に不満・払い下げの理由）。行の右端の「状況」の列に 1 行で出す（作者の指示 2026-11-29・旧は行の下へ差し込んで下の行を押し下げた）
     [ObservableProperty] private string _privFac = "";   // 民営工場（棟数＝(Scale−BuiltScale)/FactoryBuildScale）
     // 国営工場＝「現在/目標」（棟数。現在＝World.StateUnits・目標＝Producer.StateTarget＝−/＋で動かす当の数）。産地の無い州は「—」
     [ObservableProperty] private string _stateFac = "";
@@ -1550,12 +1413,14 @@ public sealed partial class ProdRegionRow : ObservableObject
     // 安い（マイナス）＝青・高い（プラス）＝赤。素材投入を持たないRGOは「—」。
     [ObservableProperty] private string _matCost = "";
     [ObservableProperty] private IBrush? _matCostBrush;
-    private readonly Action? _onUp, _onDown;
+    private readonly Action<int>? _onStep;
     public ProdRegionRow() { }
-    public ProdRegionRow(Action onUp, Action onDown) { _onUp = onUp; _onDown = onDown; }
+    public ProdRegionRow(Action<int> onStep) { _onStep = onStep; }
     // ClickMode=Press と同じ理由でコマンドは軽い（押下で確定＝行が伸縮してもクリックが捨てられない）
-    [RelayCommand] private void Up() => _onUp?.Invoke();
-    [RelayCommand] private void Down() => _onDown?.Invoke();
+    [RelayCommand] private void Up() => _onStep?.Invoke(+1);
+    [RelayCommand] private void Down() => _onStep?.Invoke(-1);
+    [RelayCommand] private void Up10() => _onStep?.Invoke(+10);
+    [RelayCommand] private void Down10() => _onStep?.Invoke(-10);
     public void CopyFrom(ProdRegionRow s)
     {
         CapitalTip = s.CapitalTip;
@@ -1566,21 +1431,3 @@ public sealed partial class ProdRegionRow : ObservableObject
     }
 }
 
-// 用途（使い道）の1行：消費先の財と今月の実消費量。クリックでその財を選択（グラフ・詳細パネルが切替）。
-// 役務の消費先（教育・行政等）はグラフに無い＝CanSelect=false（クリック不可・レビュー2026-07-19）。
-public sealed partial class ProdUseRow : ObservableObject
-{
-    public int GoodId { get; init; }
-    public string Name { get; init; } = "";   // キー（財名＝一意。popの直接消費の行はカテゴリ名＝食料/日用品/奢侈品…）
-    [ObservableProperty] private string _amount = "";
-    // 誰が買ったか（項目6・2026-08-10）＝階級別シェアのツールチップ。下流の財の行は null（データが無い行に枠を作らない）。
-    // ⚠クリックできない行（popの直接消費）は Button が無効＝ツールチップを出せないので、XAML では**透明Borderで包む**（画面の作法）。
-    [ObservableProperty] private string? _tip;
-    // ★2026-08-02（作者指摘「用途の灰色が使っているのか使っていないのかよくわからない」）：
-    //   旧実装の灰色は IsEnabled=false（＝役務でグラフに無いからクリックできない）に対する Fluent の既定表示で、
-    //   使用/未使用とは無関係だった。灰色は直感どおり「今月の消費が無い」を意味させ、クリック可否は色で語らせない。
-    [ObservableProperty] private bool _used;
-    public bool CanSelect { get; init; } = true;
-    public IRelayCommand? SelectCmd { get; init; }
-    public void CopyFrom(ProdUseRow s) { Amount = s.Amount; Used = s.Used; Tip = s.Tip; }
-}

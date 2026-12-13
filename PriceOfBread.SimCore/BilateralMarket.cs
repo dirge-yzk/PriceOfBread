@@ -37,7 +37,7 @@ public sealed partial class InternationalMarket
         => System.Math.Max(0, 1.0 - c.IsolationExportWeight * System.Math.Max(0, tariff) * System.Math.Max(0, tariff));
     private const int RolloverGuardMax = 400;
     public double[][]? PairFlowQ;
-    // 〔(1652) LastPairFlow は読み手が無いので消した〕
+    public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額（読み手＝画面の地図の海路の線・ui-rebuild 3662222e9。(1652) で消したが画面の枝に読み手があったので戻した）
     public double[]? DiscoveryGoodFlowQ;
     [System.NonSerialized] private int[][]? _discCarriers, _discRowsByCarrier;
     internal int[][] DiscoveryCarriers(IReadOnlyList<Simulation> nations, Coefficients c)

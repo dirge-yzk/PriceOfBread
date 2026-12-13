@@ -42,8 +42,7 @@ public static class Fmt
         return s == Money(0) ? s + "/月" : (v < 0 ? DisplayFormat.Minus : "+") + s + "/月";
     }
 
-    public static string MoneyPerHead(double v)
-        => v >= 100 ? $"£{v:N0}" : v >= 10 ? $"£{v:F1}" : v >= 1 ? $"£{v:F2}" : v >= 0.1 ? $"£{v:F3}" : $"£{v:F4}";
+    public static string MoneyPerHead(double v) => DisplayFormat.MoneyPerHead(v);
 
     // 人数と量は DisplayFormat.Amount の 1 本（k・M・有効数字 3 桁・2026-11-12 A2）。旧の「〇K」（POP・2026-08-02）と「200は0.2k」（量・2026-08-10）はこの書式に置き換わった。
     // 人数の語（人）は DisplayFormat.PersonSuffix で切り替える。
@@ -93,6 +92,7 @@ public static class Fmt
         {
             case Unit.MoneyStock: return Money(ZeroAt(v, 0));
             case Unit.MoneyPerMonth: return Money(ZeroAt(v, 0)) + "/月";
+            case Unit.MoneyPerMonthSmall: return (v > 0 && v < 1 ? "£" + v.ToString(v < 0.01 ? "F3" : "F2", System.Globalization.CultureInfo.InvariantCulture) : Money(ZeroAt(v, 0))) + "/月";   // £1 未満の小さな額は小数で（£0 に丸めない）
             case Unit.MoneyPerYear: return Money(ZeroAt(v, 0)) + "/年";
             case Unit.Share: return DisplayFormat.Share(v);   // 1% 未満（丸めて 0%）の割合は小数 1 桁（A7）
             case Unit.RatePerYear: return Percent(v, 1) + "/年";
@@ -124,6 +124,7 @@ public static class Fmt
     private static readonly System.Text.RegularExpressions.Regex BattleLine = new(@"^(.+)が(.+)に(陸戦|海戦)で(圧勝|快勝|辛勝)（戦勝点\+([0-9.]+)）$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     private static readonly System.Text.RegularExpressions.Regex ScorePart = new(@"戦勝点([+\-]?)([0-9]+(?:\.[0-9]+)?)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
     private static readonly System.Text.RegularExpressions.Regex ReparationPart = new(@"賠償([0-9]+)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex EpidemicDeathPart = new(@"で疫病が流行し、([0-9]+)人が亡くなった", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>外交ログの新しい分（<paramref name="from"/> から）を年表の本文にする（B7）。先頭の年トークンを除く・同じ組（勝者と敗者）の戦闘の行は 1 行にまとめる
     /// （戦勝点は足し合わせ・度合いは最も強い物・陸戦と海戦が混ざれば「陸戦と海戦」）・戦勝点は符号つきの 3 桁（<see cref="DisplayFormat.Amount"/>）・賠償は金額の書式・括弧のあとのコロンは全角。</summary>
@@ -155,6 +156,7 @@ public static class Fmt
                 return "戦勝点" + sign + amount;
             });
             body = ReparationPart.Replace(body, rm => "賠償" + Money(double.Parse(rm.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)));
+            body = EpidemicDeathPart.Replace(body, em => "で疫病が流行し、" + DisplayFormat.Amount(double.Parse(em.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)) + "人が亡くなった");
             bodies.Add(body.Replace("）:", "）："));
         }
         foreach (var (key, i) in battleAt)

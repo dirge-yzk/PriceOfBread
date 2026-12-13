@@ -35,14 +35,21 @@ namespace PriceOfBread.App;
 /// ⚠表示のみ＝ここで作った物をエンジンは一切読まない（塗りは観測であって領有ではない）。</summary>
 public static class MapFill
 {
-    public readonly record struct Seed(double Lat, double Lon, Color Color, double Weight = 1.0);   // Weight＝支配度（0..1）。1−Weight のぶんだけ塗りの色を黒へ寄せる（支配の届かない州は暗い）
+    public readonly record struct Seed(double Lat, double Lon, Color Color, double Weight = 1.0, int Nation = -1, Color Edge = default);   // Color＝支配の持分で混ぜた色（無統治の分を除いて正規化・在地勢力の分は黒）／Weight＝1−無統治（0..1）。塗りの不透明度に掛ける＝無統治は透けて地図本来の色が見える／Nation・Edge＝国の番号と国の色（国の縁の帯・2026-11-28。Nation<0 は帯なし）
 
     public const double CellDeg = Landmask.Step;   // 0.1°（陸マスクと同じ）
     public const int Nx = 3600;                    // 表示は経度360°ぶん＝東西で巻く
     public static readonly int Ny = (int)Math.Round((MapData.LatTop - MapData.LatBottom) / CellDeg);
     private const double KmPerDeg = 111.32;        // 緯度1°の距離（子午線）
-    private const byte FillAlpha = 105;            // 背景の陸色が透けて見える濃さ
-    private const byte BorderAlpha = 200;          // 国境線の濃さ（B1'・2026-09-05）
+    /// <summary>塗りを海へにじませる格子の数（海の絵が上で切り落とす・2026-11-27）。</summary>
+    private const int SeaBleed = 3;
+    /// <summary>国の縁の帯の濃さ（縁の格子から内へ 1 格子ごと・国の色へ寄せる割合）。長さ＝帯の幅（格子＝約 0.56 地図の単位）。</summary>
+    private static readonly double[] BandStrength = [0.95, 0.85, 0.65, 0.4, 0.18];
+    /// <summary>国の縁の帯の不透明度。</summary>
+    private const int BandAlpha = 205;
+    /// <summary>帯の縁にしない穴の大きさの上限（格子）。一国だけに囲まれた、塗りの届かなかった陸の塊。</summary>
+    private const int HoleCells = 400;
+    private const byte FillAlpha = 150;           // 背景の陸色が透けて見える濃さ（2026-11-22 鮮やかに：105→150）
     /// <summary>段2の1回の渡海の上限（km・実際の水の上だけを数える）。
     /// ⚠渡海の長さは**合計の最短経路に沿って**測る（海峡の最も狭い所を選ぶとは限らない）＝実際の海峡の幅より長めに出る。
     /// 根拠＝1783年に同じ国の中で人が住んでいた島のうち、最も遠いものまで届く値（2026-10-23 に試作で上限100/150/200を比べた）。
@@ -66,6 +73,12 @@ public static class MapFill
     {
         if (mask.Length == Nx * Ny) _drawn = mask;
     }
+
+    /// <summary>格子の中心が絵の上で海・湖か（型紙が無い時は false）。境目の線を海岸まで伸ばすかの判定（Views/MapBorderLayer）。</summary>
+    public static bool IsDrawnSea(int cell) => _drawn is { } d && (uint)cell < (uint)d.Length && d[cell] == 0;
+
+    /// <summary>格子が陸マスク（海岸を 1 格子縮めた陸）の上か。国境の線を未領有の陸との間に引くかの判定（海岸の細い帯・入り江を国境にしない）。</summary>
+    public static bool IsMaskLand(int cell) { var l = Land(); return (uint)cell < (uint)l.Length && l[cell] != 0; }
 
     private static byte[] Land()
     {
@@ -332,29 +345,108 @@ public static class MapFill
             ownFinal[c] = own;
             var col = seeds[own].Color;
             int o = c * 4;
-            // 支配度＝色を黒へ寄せる（濃さは変えない＝背景の透け方は同じ・Weight=1 で従来と同じ値）
-            int a = FillAlpha, k = (int)(255 * seeds[own].Weight);
-            px[o] = (byte)(col.B * k / 255 * a / 255);       // プリマルチプライ済みBGRA
-            px[o + 1] = (byte)(col.G * k / 255 * a / 255);
-            px[o + 2] = (byte)(col.R * k / 255 * a / 255);
+            // 支配度＝不透明度に掛ける（無統治の分は透明＝下の地図の色）。色は持分で混ぜ済み（国家＝持ち主・外国勢力＝各国・在地勢力＝黒）。Weight=1 で従来の不透明度。
+            int a = (int)(FillAlpha * seeds[own].Weight);
+            px[o] = (byte)(col.B * a / 255);       // プリマルチプライ済みBGRA
+            px[o + 1] = (byte)(col.G * a / 255);
+            px[o + 2] = (byte)(col.R * a / 255);
             px[o + 3] = (byte)a;
         }
-        // 国境線＝東または南の隣が別の国（両方とも塗られている所だけ）。線の色＝自国色を暗く・不透明寄り（1格子＝約0.5画面px＝細線）。
-        for (int c = 0; c < n; c++)
+        // ★国の縁の帯（2026-11-28 作者「国境の内側が自国の色になるように」・古い地図の手彩色の縁取り）：
+        //   別の国・未領有・海と接する格子から内へ BandCells 格子を、支配度に関わらず国の色へ寄せる（縁ほど濃い）＝塗りが支配度で混ざっても国の形が読める。
+        //   海へのにじませより前に塗る＝にじませが帯の色を海の下へ写し、海の絵の滑らかな海岸線まで帯が届く。当たり（ownFinal）は変えない。
         {
-            short own = ownFinal[c];
-            if (own < 0) continue;
-            int iy = c / Nx, ix = c - iy * Nx;
-            int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1;
-            bool border = (ownFinal[e] >= 0 && ownFinal[e] != own) || (iy < Ny - 1 && ownFinal[c + Nx] >= 0 && ownFinal[c + Nx] != own);
-            if (!border) continue;
-            var col = seeds[own].Color;
-            int o = c * 4;
-            px[o] = (byte)(col.B * BorderAlpha * 45 / 100 / 255);   // 暗い自国色（プリマルチプライ）
-            px[o + 1] = (byte)(col.G * BorderAlpha * 45 / 100 / 255);
-            px[o + 2] = (byte)(col.R * BorderAlpha * 45 / 100 / 255);
-            px[o + 3] = BorderAlpha;
+            int NationOf(int c) { short o = ownFinal[c]; return o >= 0 && o < painted ? seeds[o].Nation : -1; }   // 無統治で透けている州も国の内（帯は支配度に依らない）
+            // 塗りの届かなかった小さな穴（州の塗りの上限で残った陸・一国だけに囲まれる）は縁にしない＝国の内側に帯の斑点を作らない
+            var hole = new bool[n];
+            {
+                var seen = new bool[n]; var comp = new List<int>(); var stack = new Stack<int>();
+                for (int c0 = 0; c0 < n; c0++)
+                {
+                    if (seen[c0] || ownFinal[c0] >= 0 || drawn is null || drawn[c0] == 0) continue;
+                    comp.Clear(); stack.Push(c0); seen[c0] = true;
+                    int only = -1; bool many = false;
+                    while (stack.Count > 0)
+                    {
+                        int c = stack.Pop(); comp.Add(c);
+                        int iy = c / Nx, ix = c - iy * Nx;
+                        int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1, w = ix == 0 ? c + (Nx - 1) : c - 1;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int c2 = k == 0 ? e : k == 1 ? w : k == 2 ? (iy > 0 ? c - Nx : -1) : (iy < Ny - 1 ? c + Nx : -1);
+                            if (c2 < 0) continue;
+                            if (ownFinal[c2] < 0 && drawn[c2] != 0) { if (!seen[c2]) { seen[c2] = true; stack.Push(c2); } continue; }
+                            int nn = ownFinal[c2] >= 0 && ownFinal[c2] < painted ? seeds[ownFinal[c2]].Nation : -2;   // −2＝海・湖
+                            if (nn == -2 && land[c2] != 0) continue;   // 湖は囲いの判定に数えない
+                            if (only == -1) only = nn; else if (only != nn) many = true;
+                        }
+                    }
+                    if (!many && only >= 0 && comp.Count <= HoleCells) foreach (int c in comp) hole[c] = true;
+                }
+            }
+            var band = new byte[n];
+            System.Array.Fill(band, byte.MaxValue);
+            var front = new List<int>(); var next = new List<int>();
+            for (int c = 0; c < n; c++)
+            {
+                int me = NationOf(c);
+                if (me < 0) continue;
+                int iy = c / Nx, ix = c - iy * Nx;
+                int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1, w = ix == 0 ? c + (Nx - 1) : c - 1;
+                bool Out(int c2) => NationOf(c2) != me && !hole[c2] && !(drawn is not null && drawn[c2] == 0 && land[c2] != 0);   // 湖（絵では水・陸マスクでは陸）は縁にしない＝内陸の湖のまわりに帯の輪を作らない
+                if (Out(e) || Out(w) || (iy > 0 && Out(c - Nx)) || (iy < Ny - 1 && Out(c + Nx)))
+                { band[c] = 0; front.Add(c); }
+            }
+            for (byte dd = 1; dd < BandStrength.Length && front.Count > 0; dd++)
+            {
+                next.Clear();
+                foreach (int c in front)
+                {
+                    int me = NationOf(c);
+                    int iy = c / Nx, ix = c - iy * Nx;
+                    int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1, w = ix == 0 ? c + (Nx - 1) : c - 1;
+                    void Grow(int c2) { if (band[c2] == byte.MaxValue && NationOf(c2) == me) { band[c2] = dd; next.Add(c2); } }
+                    Grow(e); Grow(w);
+                    if (iy > 0) Grow(c - Nx);
+                    if (iy < Ny - 1) Grow(c + Nx);
+                }
+                (front, next) = (next, front);
+            }
+            for (int c = 0; c < n; c++)
+            {
+                if (band[c] >= BandStrength.Length) continue;
+                var edge = seeds[ownFinal[c]].Edge;
+                double t = BandStrength[band[c]];
+                int o = c * 4;
+                px[o] = (byte)Math.Round(px[o] * (1 - t) + edge.B * BandAlpha / 255.0 * t);
+                px[o + 1] = (byte)Math.Round(px[o + 1] * (1 - t) + edge.G * BandAlpha / 255.0 * t);
+                px[o + 2] = (byte)Math.Round(px[o + 2] * (1 - t) + edge.R * BandAlpha / 255.0 * t);
+                px[o + 3] = (byte)Math.Round(px[o + 3] * (1 - t) + BandAlpha * t);
+            }
         }
+        // ★海へのにじませ（2026-11-27）：海の絵を塗りより上の層に置いた（MapPane の MapSea）＝塗りは海へはみ出してよく、海の絵の滑らかな海岸線が切り落とす。
+        //   格子の中心が海の格子（型紙の海）と陸マスクの外の縁へ、4 近傍の塗られた格子の色を写す（SeaBleed 回）＝海岸線の内側の陸の画素を残さず塗る。
+        //   当たり（ownFinal）と国境線は変えない。型紙が無い初回は何もしない。
+        if (drawn is not null)
+        {
+            var add = new List<(int C, int From)>();
+            for (int pass = 0; pass < SeaBleed; pass++)
+            {
+                add.Clear();
+                for (int c = 0; c < n; c++)
+                {
+                    if ((drawn[c] != 0 && land[c] != 0) || px[c * 4 + 3] != 0) continue;   // 海の格子と、絵では陸でも陸マスクの外の縁（海岸の細い帯）だけ。陸マスクの内の未領有の陸へは広げない
+                    int iy = c / Nx, ix = c - iy * Nx;
+                    int e = ix == Nx - 1 ? c - (Nx - 1) : c + 1, w = ix == 0 ? c + (Nx - 1) : c - 1;
+                    int from = px[e * 4 + 3] != 0 ? e : px[w * 4 + 3] != 0 ? w
+                             : iy > 0 && px[(c - Nx) * 4 + 3] != 0 ? c - Nx
+                             : iy < Ny - 1 && px[(c + Nx) * 4 + 3] != 0 ? c + Nx : -1;
+                    if (from >= 0) add.Add((c, from));
+                }
+                foreach (var (c, from) in add) Buffer.BlockCopy(px, from * 4, px, c * 4, 4);
+            }
+        }
+        // 国境線は塗りに焼かない（2026-11-27）：Views/MapBorderLayer が当たりの格子から滑らかな線を重ねる。
         // 当たりだけの種（未領有の標的）＝塗りと国境線を焼いた後に広げる＝絵は変わらない。どの国も届かない陸（背景の絵の上の陸）だけを当たりに足す。
         Spread(painted, seeds.Count);
         for (int c = 0; c < n; c++)

@@ -33,7 +33,19 @@ public class TestplayTextTests
         Assert.Contains("旧式を上回った", rec.Text);
     }
 
-    /// <summary>T2：符号つきの 2 桁の書式（白紙講和・政治の行・戦争の行の 3 か所が同じ書式）。丸めて 0 になる値に符号を付けない。</summary>
+    /// <summary>T16：製法の名が財の名で始まる時は財の名を省く（「キニーネのキニーネの単離」を出さない）。始まらない時は財の名を残す。</summary>
+    [Fact]
+    public void T16_製法の名が財の名で始まる時は財の名を2度出さない()
+    {
+        var self = EventRecord.Make(EventForm.RecipeOvertook, 1813, [], ["キニーネ", "キニーネの単離", "樹皮の粉末"]);
+        Assert.Equal("1813 ：キニーネの単離が樹皮の粉末を上回った（旧設備の座礁）", self.Text);
+        Assert.Equal(EventKind.Economy, self.Kind);
+        var other = EventRecord.Make(EventForm.RecipeOvertook, 1813, [], ["建造物", "鋳鉄の骨組み", "旧製法"]);
+        Assert.Equal("1813 ：建造物の鋳鉄の骨組みが旧製法を上回った（旧設備の座礁）", other.Text);
+    }
+
+    /// <summary>T2：符号つきの 2 桁の書式（政治の行・戦争の行が同じ書式）。丸めて 0 になる値に符号を付けない。
+    /// 白紙講和の文は画面の枝（ui-rebuild・2026-12-05 の言い換え）で戦勝点を出さなくなった＝文に「-+」が出ないことだけを見る。</summary>
     [Theory]
     [InlineData(-0.001, "0.00")]
     [InlineData(-0.0, "0.00")]
@@ -45,7 +57,6 @@ public class TestplayTextTests
     {
         var a = new Power { Id = 0, Name = "甲" }; var b = new Power { Id = 1, Name = "乙" };
         var rec = EventRecord.Make(EventForm.WhitePeace, 1800, [EventRef.Actor(a), EventRef.Target(b)], [v]);
-        Assert.EndsWith($"（戦勝点{expected}）", rec.Text);
         Assert.DoesNotContain("-+", rec.Text);
         Assert.Equal(expected, v.ToString("+0.00;-0.00;0.00"));
     }

@@ -1,7 +1,7 @@
 namespace PriceOfBread.SimCore.Display;
 
 /// <summary>法の置き場（画面のどの表に出すか）。<see cref="NoRow"/> は画面の行を持たない法（報告にだけ載る）。</summary>
-public enum LawSlot { Law, Econ, Nationalization, Welfare, NoRow }
+public enum LawSlot { Law, Econ, Nationalization, Welfare, Estate, NoRow }   // Estate＝相続税（収支の収入の表に置く・作者指示 2026-11-23）
 
 /// <summary>法 1 本の定義（画面の法の表と Runner の play の報告が同じ 1 本を読む＝設計 §6-2・§7-4）。
 /// 文字と読み口だけを持つ（盤面に書かない・状態を持たない）。書き込みは AI・議会と同じ <see cref="NationPolicy"/> の目標の欄だけを通る。
@@ -100,8 +100,8 @@ public static class LawCatalog
         // --- 群に載らない法 ---
         Ladder(nameof(NationPolicy.Guild), "同業組合", "", PolicyAxis.Guild, ["保護", "制限", "廃止"],
             w => (int)w.Guild, w => (int)w.Policy.Guild, (p, v) => p.Guild = (GuildLaw)v, w => w.Coef.GuildLawGate > 0),
-        Ladder(nameof(NationPolicy.Inheritance), "相続", "", PolicyAxis.Inheritance, ["なし", "低率", "中率", "高率", "全額"],
-            w => (int)w.Inheritance, w => (int)w.Policy.Inheritance, (p, v) => p.Inheritance = (InheritanceLaw)v),
+        Ladder(nameof(NationPolicy.Inheritance), "相続税", "", PolicyAxis.Inheritance, ["なし", "低率", "中率", "高率", "全額"],
+            w => (int)w.Inheritance, w => (int)w.Policy.Inheritance, (p, v) => p.Inheritance = (InheritanceLaw)v, slot: LawSlot.Estate),   // 収支の収入の表に置く（作者指示 2026-11-23「相続→相続税・収入へ」）
         Ladder(nameof(NationPolicy.CivilianArmsBan), "民間の武器購入", "", PolicyAxis.CivilianArms, ["許可", "禁止"],
             w => B(w.CivilianArmsBan), w => B(w.Policy.CivilianArmsBan), (p, v) => p.CivilianArmsBan = v == 1, w => w.Coef.RebelArmsMarketEnabled > 0),   // 禁止しても漏れる＝反乱勢力の武器購入が有効な時だけ出す
         Ladder(nameof(NationPolicy.SpecialistExitLaw), "技術者流出禁止", "", PolicyAxis.SpecialistExitBan, ["自由", "制限", "禁止"],

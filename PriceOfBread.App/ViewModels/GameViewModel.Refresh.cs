@@ -23,9 +23,10 @@ public partial class GameViewModel
     {
         UpdateDate();
         RefreshDaily();   // 国庫の1行は日次と同じ1本（2026-09-11 #19d）＝物価/為替/詳細パネルの価格も同時に最新化
-        TreasuryHover = StatG("", "国庫", _histTreasury, Fmt.Money);   // 国庫の年次推移（ヘッダー国庫のホバー）
+        TreasuryHover = StatG(TreasuryText, "国庫", _histTreasury, Fmt.Money, 260);   // 158→260＝「国庫：£X（価値 100%）+£Y/月」の分（2026-12-09）・字と絵を大きくした分   // 国庫の数字と年次推移の線（ヘッダー・押すと線が開く）。文字は日次が追従（RefreshDaily）
         // 技術水準の年次推移（_histTech）はセーブの系列として残す（財政と貨幣のページの技術水準の欄は 2026-11-11 作者指示で削除）。
         // ⚠ここで同じものを二度作らない（同じ量を2つの名前で呼ばない）。採取は SampleYearStats の _histTech.Add の1本だけ。
+        SamplePriceSeries();   // 財ごとの価格の推移（自国だけ・四半期に 1 点・2026-12-05）
         RefreshTrade();   // 貿易タブ（2026-07-24）：開いている時のみ集計（閉＝即return）
         // 金融（物価・為替・金利・損失の負債化・家計債務・兌換カバー率）は財政と貨幣のページの金融の表（本体の目録 FiscalTables.Finance）が読む＝ここでは作らない。
 
@@ -52,7 +53,7 @@ public partial class GameViewModel
         UnifLine = unifRule != null ? $"統一の機運　目標 {unifRule.NewName}" : "";   // 外交タブ上部の状態表示（機運なし＝非表示）
         if (Layout.IsShown(Slot.DiplomacyWar)) BuildNationTable(powers, scoreByPower, linesByPower, me, warEnemyIds, unifTargets);   // 国の一覧の表（外交と戦争のページが見えている間だけ）
         double willCap = _player.Coef.ExpansionWillCap;
-        ExpansionText = $"戦力余剰：{Fmt.Share(_player.ExpansionWill / willCap)}";   // ★2026-09-23作者指示「余剰戦力」→「戦力余剰」。好戦世論はホバー内訳の先頭へ統合（ヘッダーの類似数値の削減・2026-07-16）
+        ExpansionText = Fmt.Share(_player.ExpansionWill / willCap); ArmySkillText = Fmt.Share(_player.ArmySkill);   // ★2026-09-23作者指示「余剰戦力」→「戦力余剰」。好戦世論はホバー内訳の先頭へ統合（ヘッダーの類似数値の削減・2026-07-16）
         // ★政治資本（MandateSpent）のヘッダー表示は撤去（2026-08-15作者確認＝選挙梯子E5で廃止予定・表示部分を前倒し。内部は「紛争記憶」への改名待ち＝E5本体）
         OnPropertyChanged(nameof(ExpansionTip));   // 戦力余剰・好戦世論のホバー内訳を再計算
         // ★防衛同盟の枠数はヘッダーから撤去（2026-08-23作者指示）＝同盟の有無は外交タブの国カードのバッジ「同盟」で読む。
@@ -81,15 +82,18 @@ public partial class GameViewModel
         PlayerName = _player.SelfPower?.Name ?? _player.Region.Name;
         PlayerRankText = myRank == PowerRank.Great ? $"列強{myPos}位" : myRank == PowerRank.Secondary ? "準列強" : myRank == PowerRank.Middle ? "中堅" : "弱小";
         OnPropertyChanged(nameof(PlayerScoreTip));   // 国名ホバーのスコア4分解を再計算
-        // ★2026-11-03（作者）：ヘッダーを1段に＝国名(地位)・国庫(月の収支)・満足度・不満度・闘争度・正統性だけ。満足度〜正統性は深刻度の色。
+        // ★2026-11-03（作者）：ヘッダーを1段に＝国名(地位)・国庫(月の収支)・不満度・闘争度・正統性だけ。不満度〜正統性は深刻度の色。
         //   外した項目（GDP・GDP順位・人口・識字率・工業化・外資信用・行政力・国民意識・統一の機運・国債・戦力余剰）は再配置の待ち＝
         //   docs/202610/20261023/20261023_UIの作り直し_設計.md の「ヘッダーから外した項目（2026-11-03）」。系列（_hist*）の採取とセーブは据え置き。
-        //   色の帯：闘争度・不満度＝暴動の閾値 RiotMilitancyThreshold 0.5 で赤・その半分で琥珀／満足度＝逆向き（50% 未満で琥珀・25% 未満で赤）／
+        //   色の帯：闘争度・不満度＝暴動の閾値 RiotMilitancyThreshold 0.5 で赤・その半分で琥珀／
         //   正統性＝同盟が付く下限 AllyJoinLegitimacyMin 0.4 未満で赤・0.6 未満で琥珀。
-        double sat = NationalScore.MeanSatisfaction(_player), dis = Politics.AvgMassDiscontent(_player), mil = Politics.AvgMassMilitancy(_player);
+        double dis = Politics.AvgMassDiscontent(_player), mil = Politics.AvgMassMilitancy(_player);
+        SampleFiscalYear();   // 国債の年次の線は財政の頁が閉じていても要る（ヘッダーの国債の線）
+        double gdpNow = _player.NominalGdpPerMonth.Value;   // 名目の 1 本（財政の行・国の一覧と同じ）
         var stats = new List<HeaderStat>
         {
-            Sev(StatG($"満足度：{Fmt.Share(sat)}", "満足度", _histSat, v => Fmt.Share(v), 76), SeverityBrushes.LowIsBad(sat, 0.5, 0.25)),
+            StatG($"国債：{Fmt.Money(_player.GovDebt.Value)}", "国債", _series.Of(GovDebtSeries), Fmt.Money, 88),
+            StatG($"GDP：{Fmt.Money(gdpNow)}/月", "GDP", _histGdp, Fmt.Money, 104, $"GDP　世界{FiscalTables.GdpRank(_sim, _player)}位"),
             Sev(StatG($"不満度：{Fmt.Share(dis)}", "不満度", _histDis, v => Fmt.Share(v), 76), SeverityBrushes.HighIsBad(dis, 0.25, 0.5)),
             Sev(StatG($"闘争度：{Fmt.Share(mil)}", "闘争度", _histMil, v => Fmt.Share(v), 76), SeverityBrushes.HighIsBad(mil, 0.25, 0.5)),
             Sev(StatG($"正統性：{Fmt.Share(_player.Legitimacy)}", "正統性", _histLeg, v => v.ToString("F3"), 76), SeverityBrushes.LowIsBad(_player.Legitimacy, 0.6, 0.4)),
@@ -138,6 +142,7 @@ public partial class GameViewModel
             {
                 Key = enemy.Id.ToString(),
                 Enemy = tr.EnemyName,
+                EnemyFlag = PriceOfBread.App.Controls.FlagIcons.Of(enemy.Name),
                 Score = $"戦勝点 {Fmt.SignedPct(sc)}",   // ★2026-09-23：第3節（ゼロ節）を足す＝2節のままだと0へ丸まる負が `-+0%`（符号2つ）で出る（.NET 10 実測）
                 ScoreBrush = sc > 0.05 ? TermPlus : sc < -0.05 ? TermMinus : TermNeutral,
                 Info = $"{DateAt(tr.StartDay)} 開戦　{war.Months}か月経過",
@@ -223,13 +228,13 @@ public partial class GameViewModel
                 double sc = war.Score;
                 // 政体をめぐる内戦の政府側は戦争の間だけ頭書き＋国名（戦争タブの自国の戦争と同じ表＝SimCore の1か所）
                 string aName = PowerLabel.Of(war.A, _sim.Diplomacy.Wars), bName = PowerLabel.Of(war.B, _sim.Diplomacy.Wars);
-                string lead = System.Math.Abs(sc) < 0.05 ? "拮抗" : (sc > 0 ? $"{aName}が優勢 {Fmt.Share(sc)}" : $"{bName}が優勢 {Fmt.Share(-sc)}");
                 mrows.Add(new MediationRow
                 {
                     Key = $"{war.A.Id}|{war.B.Id}",
                     Title = $"{aName} ⚔ {bName}",
-                    Info = $"{war.Months}か月経過　{lead}" + (ok ? $"　戦力余剰 {WillPct(_sim.Diplomacy.InterventionWillCost(me, war, cM))}" : ""),   // 押せない理由は釦の右（Reason）へ（B48）   // ★2026-09-23：語を「戦力余剰」へ統一
-                    CanMediate = ok, Reason = Fmt.Zen(why),
+                    Info = $"{war.Months}か月経過" + (ok ? $"　戦力余剰 {WillPct(_sim.Diplomacy.InterventionWillCost(me, war, cM))}" : ""),   // 押せない理由は釦の右（Reason）へ（B48）   // ★2026-09-23：語を「戦力余剰」へ統一
+                    CanMediate = ok, Reason = why == "厭戦" ? $"自国の厭戦 {Fmt.Share(me.WarExhaustion)}" : Fmt.Zen(why),
+                    AttackerFrac = double.IsFinite(sc) ? System.Math.Clamp(0.5 + sc / 2.0, 0.0, 1.0) : 0.5,
                 });
             }
             SyncRows(MediationRows, mrows, r => r.Key, (t, s2) => t.CopyFrom(s2));
@@ -245,7 +250,10 @@ public partial class GameViewModel
         {
             string body = tidied;
             bool warLine = body.Contains("開戦") || body.Contains("宣戦");
-            string icon = warLine ? "⚔" : body.Contains("同盟") ? "🤝" : body.Contains("講和") ? "🕊" : body.Contains("侵略") || body.Contains("属国") ? "🏴" : body.Contains("成立を宣言") || body.Contains("から独立") ? "👑" : body.Contains("座礁") ? "🏭" : body.Contains("職人が没落") ? "🔨" : "🌐";   // 座礁/職人の没落（通知・2026-09-05）
+            var (newsKind, newsScope) = NewsKinds.Classify(body);   // 年表へ流す種類の表（NewsKinds）＝消す物は作らない（数だけ数える）
+            if (!NewsKinds.Passes(newsScope, body.Contains(Me.Name, StringComparison.Ordinal))) { CountNews(newsKind, false); continue; }
+            CountNews(newsKind, true);
+            Page page = body.Contains("座礁") ? Page.Production : body.Contains("職人が没落") ? Page.Population : Page.DiplomacyWar;   // 行の頭＝その報せを見るページのアイコン（外交の記録は外交と戦争・2026-11-23 作者）   // 座礁/職人の没落（通知・2026-09-05）
             // 発生地＝本文で最初に名前が出る国。**自国が当事者（本文に自国名）なら距離ラグなしで即時**＝宣戦布告される・属国化される等の重大事を見逃さない。
             bool mentionsMe = body.Contains(Me.Name, StringComparison.Ordinal);
             Power? src = null; int best = int.MaxValue;
@@ -263,7 +271,7 @@ public partial class GameViewModel
                 else if (src.ColonyList.Count > 0) { sLat = src.ColonyList[0].Latitude; sLon = src.ColonyList[0].Longitude; }
             }
             var lineBrush = warLine && mentionsMe ? NewsRed : NewsBlue;   // 自国が絡む開戦＝赤で強調
-            QueueNewsText(icon, body, lineBrush, sLat, sLon, isMine);   // 日付は配達時に付与（届いた日＋遅延か月）
+            QueueNewsText(page, body, lineBrush, sLat, sLon, isMine);   // 日付は配達時に付与（届いた日＋遅延か月）
         }
         _diploLogSeen = dlog.Count;
 
@@ -290,7 +298,8 @@ public partial class GameViewModel
 
         UpdateForecast();   // 予算予想（支出/収入・実効%・予想額）＝毎tickも更新されるがRefresh時にも即時反映
 
-        RefreshPopulation();   // 人口のページ（階級・州・宗教・文化・年齢の層・出生と死）。階級の集約と増減の矢印の差分は見えているかに依らず毎月採る（GameViewModel.Pop.cs）
+        RefreshPopulation();   // 人口のページ（階級・宗教・文化・年齢の層・出生と死）。階級の集約と増減の矢印の差分は見えているかに依らず毎月採る（GameViewModel.Pop.cs）
+        RefreshProvinceList();   // 州の一覧の窓（見えている時だけ）
         BuildParliament();    // 議会の実体（議席・得票・支持基盤・2026-08-04）
 
         // 利益団体（旧支配層/近代エリート/大衆の政治勢力＝富×参政権。POP由来＝政治の主役・革命の駆動）

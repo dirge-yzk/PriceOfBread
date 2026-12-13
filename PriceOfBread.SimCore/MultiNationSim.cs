@@ -935,7 +935,7 @@ public sealed class MultiNationSim
         //
         //
         //
-        if (!(worldFlow > 1e-9)) { Market.PairFlowQ = null; return; }   // 消費（テレメトリ退避＝次四半期は再確保）
+        if (!(worldFlow > 1e-9)) { Market.LastPairFlow = pf; Market.PairFlowQ = null; return; }   // 消費（テレメトリ退避＝次四半期は再確保）
         for (int b = 0; b < n; b++)
         {
             var wB = Nations[b].World;
@@ -950,7 +950,7 @@ public sealed class MultiNationSim
                     if (ra[k] > 0) rb[k] = System.Math.Min(1.0, rb[k] + link * ra[k]);
             }
         }
-        Market.PairFlowQ = null;   // 四半期消費（行列はテレメトリへスワップ退避＝pairprobeが読む・次四半期は再確保）
+        Market.LastPairFlow = pf; Market.PairFlowQ = null;   // 四半期消費（行列は LastPairFlow へ退避＝画面の地図の海路が読む・次四半期は再確保）
     }
 
     internal void ReabsorbNations()   // internal＝番人（FiscalTests の再併合の貸借）が四半期の他の流れを挟まずにこの1段だけを踏む

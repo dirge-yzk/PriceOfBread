@@ -3,6 +3,7 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.VisualTree;
 using PriceOfBread.App.Controls;
 using PriceOfBread.App.ViewModels;
 using PriceOfBread.SimCore.Display;
@@ -19,18 +20,16 @@ public partial class ProductionPage : UserControl
     private const double MainShare = 0.56, SideShare = 1 - MainShare;
 
     /// <summary>欄の宣言（鍵・名前・最小の行数・余りの高さの重み）と置き場（列ごとに上から下）。
-    /// 狭いとき＝1 つの PageGrid（全部を 1 列）／広いとき＝盤の列（供給の網）と他の欄の列（財の表・選んだ財｜州別の工場・労働・設備＝他の列が 700 以上なら 2 列）の 2 つの PageGrid。
+    /// 狭いとき＝1 つの PageGrid（全部を 1 列）／広いとき＝盤の列（供給の網）と他の欄の列（財の表・選んだ財｜州別の工場・労働＝他の列が 700 以上なら 2 列）の 2 つの PageGrid。
     /// 戻り値は [主の表] か [主の表, 側の表]。</summary>
-    public static PageTable[] BuildPlans(bool wide, bool equipment, bool full = false)
+    public static PageTable[] BuildPlans(bool wide, bool full = false)
     {
         var supply = new SectionSpec("supply", "供給の網", MinRows: 14, Weight: 3);
         var goods = new SectionSpec("goods", "財の表", MinRows: 8, Weight: 2);
         var detail = new SectionSpec("detail", "選んだ財", MinRows: 9, Weight: 2);
-        var regions = new SectionSpec("regions", "州別の工場", MinRows: 6);
-        var labor = new SectionSpec("labor", "労働", MinRows: 3);
-        var equip = new SectionSpec("equipment", "設備", MinRows: 5);
-        var lower = new System.Collections.Generic.List<SectionSpec> { regions, labor };
-        if (equipment) lower.Add(equip);
+        var regions = new SectionSpec("regions", "州別の工場", MinRows: 6, Weight: 6);   // 設備の欄の廃止で空いた高さを州別の工場が取る（作者の指示 2026-11-29）
+        // 工場全体の定員の棒と労働の表は、生産のページの上の行（ProductionHost）へ移した（作者の指示 2026-12-09）
+        var lower = new System.Collections.Generic.List<SectionSpec> { regions };
         if (!wide)
         {
             var all = new System.Collections.Generic.List<SectionSpec> { supply, goods, detail };
@@ -55,26 +54,39 @@ public partial class ProductionPage : UserControl
         ];
     }
 
+    private void OnStepArrowPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.KeyModifiers & KeyModifiers.Shift) == 0) return;
+        if ((e.Source as Avalonia.Visual)?.GetSelfAndVisualAncestors().OfType<Button>().FirstOrDefault() is { Tag: System.Windows.Input.ICommand ten, IsEnabled: true } b
+            && b.Classes.Contains("counter") && ten.CanExecute(null))
+        {
+            ten.Execute(null);
+            e.Handled = true;
+        }
+    }
+
     private GameViewModel? _vm;
-    private (bool Wide, bool Equipment, bool Full)? _applied;   // 今の並べ（広い・設備の欄を出すか・盤を主にした並べか）
+    private (bool Wide, bool Full)? _applied;   // 今の並べ（広い・盤を主にした並べか）
 
     /// <summary>盤を主にした並びのとき、右の列（財の表ほか）の固定の幅。旧の生産タブの右パネルは 530 だったが、左右の縁の釦・枠・欄の縁の分（約 60）が盤の視野を削るので、
     /// 盤の視野が旧と同じ約 1380（1 行 6 枚）になるようその分を引いた（530 のままでは視野 1306＝5 枚だった）。</summary>
-    public const double FullSideWidth = 500;   // 440 では財の表の右端の見出し（国営・民営）が切れた（V19）
+    public const double FullSideWidth = 560;   // 500→560＝州別の工場の「状況」の列と長い見出し（作者の指示 2026-11-29）。440 では財の表の右端の見出し（国営・民営）が切れた（V19）
 
     public ProductionPage()
     {
         InitializeComponent();
+        // ▲▼の釦：Shift を押しながらなら 10 単位の命令（釦の Tag）へ差し替える（押下を先に拾い、釦自身の 1 単位の命令は走らせない）
+        AddHandler(PointerPressedEvent, OnStepArrowPressed, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         // 表・盤・州別は欄の高さに合わせる＝見出しを止めて行だけを欄の中で流す
         SectionFit.Attach(SupplySection, BoardBody);
         SectionFit.Attach(GoodsSection, GoodsTable);
         SectionFit.Attach(RegionsSection, RegionsBody);
-        SectionFit.Attach(LaborSection, LaborTable);
-        SectionFit.Attach(EquipSection, EquipTable);
         // 州別の工場は自前の行の並び＝行の下端を欄へ教え、最後の行が半分で切れないようにする
         RegionsRows.RowControls = () => RegionsList.ItemsPanelRoot?.Children ?? (IEnumerable<Control>)System.Array.Empty<Control>();
         // 財の表の行を押す＝その財を選ぶ（盤の財を押したのと同じ動詞）
         GoodsTable.RowActivated += key => { if (_vm is not null && int.TryParse(key, out int gid)) _vm.SelectProdGood(gid); };
+        // 用途の表の行を押す＝その財へ移る（財の流れの形と同じ・国民がそのまま買う行は財ではない＝移らない）
+        UsesTable.RowActivated += key => { int gid = PriceOfBread.SimCore.Display.ProductionFlow.GoodOfKey(key); if (_vm is not null && gid >= 0) _vm.SelectProdGoodIfNew(gid); };
         // 盤は視野の幅に追従する（分割の枠の幅に合わせて並べ直す）
         ProdScroll.PropertyChanged += (_, e) => { if (e.Property == Visual.BoundsProperty) FeedViewport(); };
         PageRoot.PropertyChanged += (_, e) => { if (e.Property == Visual.BoundsProperty) ApplyLayout(); };
@@ -84,32 +96,23 @@ public partial class ProductionPage : UserControl
 
     private void AttachVm()
     {
-        if (_vm is not null) _vm.PropertyChanged -= OnVmChanged;
         _vm = DataContext as GameViewModel;
-        if (_vm is not null) _vm.PropertyChanged += OnVmChanged;
         ApplyLayout();
         FeedViewport();
-    }
-
-    private void OnVmChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(GameViewModel.ProdEquipmentOn)) ApplyLayout();
     }
 
     /// <summary>ページの幅から、1 列か 2 列か（盤の列＋他の欄の列）を決め、欄を動かして並べの表を付け直す。設備の欄は旗が 0 の世界では欄ごと出さない（並べの表からも外す）。</summary>
     private void ApplyLayout()
     {
         bool wide = PageRoot.Bounds.Width >= WideWidth;
-        bool equipment = _vm?.ProdEquipmentOn ?? true;
         bool full = wide;   // 生産は中央いっぱいに出る（2026-11-04 に分割を廃止）＝広ければ盤を主にした並べ
-        if (_applied == (wide, equipment, full)) return;   // 同じ形なら置き直さない（幅が少し動くたびに並べの表を付け直して測り直しを連鎖させない）
-        _applied = (wide, equipment, full);
-        var sideSections = new Control[] { GoodsSection, DetailSection, RegionsSection, LaborSection, EquipSection };
+        if (_applied == (wide, full)) return;   // 同じ形なら置き直さない（幅が少し動くたびに並べの表を付け直して測り直しを連鎖させない）
+        _applied = (wide, full);
+        var sideSections = new Control[] { GoodsSection, DetailSection, RegionsSection };
         var home = wide ? SideGrid : MainGrid;
         foreach (var s in sideSections)
             if (!ReferenceEquals(s.Parent, home)) { (s.Parent as Panel)?.Children.Remove(s); home.Children.Add(s); }
-        EquipSection.IsVisible = equipment;
-        var plans = BuildPlans(wide, equipment, full);
+        var plans = BuildPlans(wide, full);
         MainGrid.Table = plans[0];
         SideGrid.Table = wide ? plans[1] : null;
         SideGrid.IsVisible = wide;

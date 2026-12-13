@@ -7,7 +7,7 @@ public static class TableCatalog
     public static IReadOnlyList<ITable> All { get; } =
     [
         TradeTables.Imports, TradeTables.Exports, MarketTables.Prices,
-        ProductionTables.Goods, ProductionTables.Equipment, ProductionTables.Labor,
+        ProductionTables.Goods, ProductionTables.Labor,
         FiscalTables.Finance, FiscalTables.Debt,
         PopTables.ClassesPlain, PopTables.Regions, PopTables.Religion, PopTables.Culture,
         PoliticsTables.Laws,

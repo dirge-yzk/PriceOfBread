@@ -10,6 +10,8 @@ public enum Unit
     PricePerUnit,
     /// <summary>倍率（国内価格÷世界価格など。「×0.34」の形・小数 2 桁）。</summary>
     Multiple,
+    /// <summary>月の金額のうち £1 未満の小さな額も小数で読める物（貿易の財ごとの行。£0 に丸めない）。£1 以上は <see cref="MoneyPerMonth"/> と同じ。</summary>
+    MoneyPerMonthSmall,
 }
 
 /// <summary>段の押し釦 1 つの中身（法・税・支出の行の段。今の LawRowVM の段が持つ物をそのまま型にする）。<paramref name="Why"/>＝選べない段の押せない理由（短い語・閾値を出さない・選べる段は null。釦の下に出す）。</summary>
@@ -22,11 +24,18 @@ public sealed record StageCell(IReadOnlyList<string> Labels, int LevelBase, int 
 
 /// <summary>行の動詞 1 つの中身（侵略・統一戦争・調停・補助金・専売・建設）。押した時に呼ぶのは本体の口だけ。
 /// <paramref name="Tip"/>＝押せない理由（押し釦の右に出す。null か空なら出さない）。<paramref name="Fill"/>＝押し釦の地の色（「#RRGGBB」・統一戦争ができる宣戦布告など）。</summary>
-public sealed record VerbCell(string Name, bool Enabled, Action Invoke, string? ConfirmText = null, string? Tip = null, string? Fill = null);
+public sealed record VerbCell(string Name, bool Enabled, Action Invoke, string? ConfirmText = null, string? Tip = null, string? Fill = null, bool TipOnHover = false);   // TipOnHover＝押せない理由を右に書かず、指を乗せた時だけ出す（宣戦布告・作者の指示 2026-11-23）
 
 /// <summary>積み上げの棒 1 本の中身（<paramref name="Full"/> の入れ物に、項ごとに色を塗り分けた長さを積む。発見の技術力・必要性・伝わり＝100 で解禁）。
 /// <paramref name="Parts"/>＝（値・色「#RRGGBB」）。和が入れ物を超えた分は描かない。</summary>
 public sealed record BarCell(IReadOnlyList<(double Value, string Color)> Parts, double Full);
+
+/// <summary>棒の色の約束（作者の指示 2026-12-06）。棒・帯・半円の項の色はここから引く（手で色を書かない）。
+/// 完了＝緑・良い／民主的／工業化／経済右派的＝青・悪い／集権的／手工業／経済左派＝赤・非効率／無規制／無秩序＝黒系・空き＝灰。</summary>
+public static class BarInk
+{
+    public const string Done = "#2E7D32", Good = "#1F5FA8", Bad = "#A0432D", Disorder = "#3B3F4A", Empty = "#CFCDC9";
+}
 
 /// <summary>割合の内訳 1 つの中身（半円で描く。支配度の 4 区分・権力）。<paramref name="Palette"/>＝区分の色の組の名（null＝既定の色の並び・"rule"＝支配度の 4 区分の専用の色）。</summary>
 public sealed record ShareCell(IReadOnlyList<(string Name, double Share)> Parts, string? Palette = null);
@@ -62,8 +71,9 @@ public sealed record TextCell(string Text, string? Tip, string? Swatch = null, s
 
 /// <summary>行 1 本の実行時の値。<see cref="Cells"/> は列の並びのまま：数の列＝<see cref="NumberCell"/>・文字の列＝string・
 /// 段の列＝<see cref="StageCell"/>・動詞の列＝<see cref="VerbCell"/>・半円の列＝<see cref="ShareCell"/>。</summary>
-/// <summary><paramref name="Tip"/>＝行のホバーの文（null か空なら出さない）。<paramref name="Emphasis"/>＝自国の行など目立たせる行。<paramref name="GroupTip"/>＝群の見出しにカーソルを合わせた時の文（同じ群の行は同じ文）。</summary>
-public sealed record RowData(string Key, string Name, string? Group, IReadOnlyList<object?> Cells, string? Tip = null, bool Emphasis = false, string? GroupTip = null);
+/// <summary><paramref name="Tip"/>＝行のホバーの文（null か空なら出さない）。<paramref name="Emphasis"/>＝自国の行など目立たせる行。<paramref name="GroupTip"/>＝群の見出しにカーソルを合わせた時の文（同じ群の行は同じ文）。
+/// <paramref name="Total"/>＝合計の行（字を大きく太く・作者 2026-12-09「収支は支出・収入の欄の合計は大きく」）。</summary>
+public sealed record RowData(string Key, string Name, string? Group, IReadOnlyList<object?> Cells, string? Tip = null, bool Emphasis = false, string? GroupTip = null, bool Total = false);
 
 /// <summary>表を読んだ結果（共通の表・Runner の報告・画面と仕様を知らない AI のテストプレイが同じ物を読む）。</summary>
 /// <summary><paramref name="Page"/>＝この表が属するページ（ピン留めが元のページへ飛ぶ。表の持ち主が決まらない見本は null）。</summary>
@@ -83,7 +93,7 @@ public interface ITable
 /// <summary>表＝行の一覧と列。行の鍵は据え置き同期（SyncRows）と並べ替えとピン留めの鍵。</summary>
 public sealed record Table<TRow>(string Key, string Name, Page Page, Func<MultiNationSim, World, IReadOnlyList<TRow>> Rows,
                                  Func<TRow, string> RowKey, Func<TRow, string> RowName, IReadOnlyList<Column<TRow>> Columns,
-                                 Func<TRow, string>? Group = null, Func<TRow, string?>? GroupTip = null) : ITable
+                                 Func<TRow, string>? Group = null, Func<TRow, string?>? GroupTip = null, Func<TRow, bool>? Total = null) : ITable
 {
     private static ColumnKind KindOf(Column<TRow> c) => c switch
     {
@@ -117,7 +127,7 @@ public sealed record Table<TRow>(string Key, string Name, Page Page, Func<MultiN
                     BarColumn<TRow> b => b.Read(r),
                     _ => null,
                 };
-            list.Add(new RowData(RowKey(r), RowName(r), Group?.Invoke(r), cells, GroupTip: GroupTip?.Invoke(r)));
+            list.Add(new RowData(RowKey(r), RowName(r), Group?.Invoke(r), cells, GroupTip: GroupTip?.Invoke(r), Total: Total?.Invoke(r) ?? false));
         }
         return new TableData(Key, Name, ColumnInfos, list, Page);
     }

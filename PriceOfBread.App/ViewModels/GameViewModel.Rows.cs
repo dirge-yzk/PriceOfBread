@@ -18,13 +18,15 @@ public sealed partial class MediationRow : ObservableObject
     [ObservableProperty] private string _info = "";
     [ObservableProperty] private bool _canMediate;
     [ObservableProperty] private string _reason = "";
-    public void CopyFrom(MediationRow s) { Title = s.Title; Info = s.Info; CanMediate = s.CanMediate; Reason = s.Reason; }
+    [ObservableProperty] private double _attackerFrac = 0.5;   // 押し合いの帯の境目＝攻撃側の取り分（戦況 −1〜1 を 0〜1 へ）
+    public void CopyFrom(MediationRow s) { Title = s.Title; Info = s.Info; CanMediate = s.CanMediate; Reason = s.Reason; AttackerFrac = s.AttackerFrac; }
 }
 
 public sealed partial class WarRow : ObservableObject
 {
     public string Key { get; init; } = "";
     [ObservableProperty] private string _enemy = "";
+    [ObservableProperty] private Avalonia.Media.IImage? _enemyFlag;
     [ObservableProperty] private string _score = "";
     [ObservableProperty] private IBrush _scoreBrush = Brushes.Gray;
     [ObservableProperty] private string _info = "";
@@ -37,7 +39,7 @@ public sealed partial class WarRow : ObservableObject
     partial void OnTermsChanged(IReadOnlyList<StatTerm> value) => OnPropertyChanged(nameof(HasTerms));
     public void CopyFrom(WarRow s)
     {
-        Enemy = s.Enemy; Score = s.Score; ScoreBrush = s.ScoreBrush; Info = s.Info; Forces = s.Forces;
+        Enemy = s.Enemy; EnemyFlag = s.EnemyFlag; Score = s.Score; ScoreBrush = s.ScoreBrush; Info = s.Info; Forces = s.Forces;
         Losses = s.Losses; Cost = s.Cost; Exhaustion = s.Exhaustion; Terms = s.Terms;
     }
 }
@@ -122,8 +124,7 @@ public sealed partial class FactionRow : ObservableObject
     [ObservableProperty] private string _size = "";
     // 結束∈[0,1]（FactionState.Cohesion）＝運動体としての持続の証。闘争度は戦力比の因子そのものなので列にしない（2026-09-08）。
     [ObservableProperty] private string _cohesion = "";
-    // 蜂起への近接度＝エンジンの点火条件と同じ物差し・100%超＝蜂起圏（旧＝戦力比 FactionStrength÷(EffectiveCoerce+郷勇)／
-    // 段4の点火後＝連言2門の律速側 min(意志÷門1, 絶望÷門2)。見出しも切り替わる＝GameViewModel.FactionProximityHeader）。
+    // 蜂起への近接度＝戦力比 FactionStrength÷(EffectiveCoerce+郷勇)・100%超＝蜂起圏。
     // スナップショット行（永続FactionState無し＝強度が定義されない）は "—"＋ホバー無し（HasStrengthTip=false）。
     [ObservableProperty] private string _strength = "";
     [ObservableProperty] private string _strengthTip = "";      // 内訳ホバー（勢力の強さ／治安維持力／義勇兵＝ChallengeTipと同作法）
@@ -159,18 +160,23 @@ public sealed partial class ArmyNeedRow : ObservableObject
 // 出来事の1行：アイコン＋本文＋深刻度の色。Mine＝自国が当事者（年表の絞り「自国」の判定）・Great＝列強が関わる（絞り「列強」の判定）。
 public sealed class AlertRow
 {
-    public string Icon { get; }
+    /// <summary>行の頭のアイコン＝その報せを見るページのタブのアイコン（2026-11-23 作者「タブ用アイコンで十分」・絵文字をやめた）。ページの無い行は null。</summary>
+    public Avalonia.Media.IImage? Icon { get; }
+    /// <summary>その報せを見るページ（距離のラグで遅れて届く報せの写しに引き継ぐ）。</summary>
+    public PriceOfBread.SimCore.Display.Page? Page { get; }
     public string Text { get; }
     public IBrush Color { get; }
     public bool Mine { get; }
     public bool Great { get; }
-    public AlertRow(string icon, string text, string colorHex, bool mine = false, bool great = false)
+    /// <summary>本文の先頭に出る国の国旗（国が出ない行は null）。</summary>
+    public Avalonia.Media.IImage? Flag { get; init; }
+    public AlertRow(PriceOfBread.SimCore.Display.Page? page, string text, string colorHex, bool mine = false, bool great = false)
     {
         // alerts.csv の color 列が不正（綴り誤り・桁数不足・空）でも落ちない契約を守る＝TryParse で失敗時は中立グレーへ（Make の string.Format 保護と対称）。
-        Icon = icon; Text = text;
+        Page = page; Icon = Controls.TabIcons.Of(page); Text = text;
         Color = new SolidColorBrush(Avalonia.Media.Color.TryParse(colorHex, out var _col) ? _col : Avalonia.Media.Color.Parse("#808080")); Mine = mine; Great = great;
     }
-    public AlertRow(string icon, string text, IBrush color, bool mine = false, bool great = false) { Icon = icon; Text = text; Color = color; Mine = mine; Great = great; }
+    public AlertRow(PriceOfBread.SimCore.Display.Page? page, string text, IBrush color, bool mine = false, bool great = false) { Page = page; Icon = Controls.TabIcons.Of(page); Text = text; Color = color; Mine = mine; Great = great; }
 }
 
 // ヘッダー2行目の国家指標1項目。HasGraph の項目はホバーで年次推移の折れ線を出す（データのみ・説明文なし）。
@@ -191,6 +197,12 @@ public sealed partial class HeaderStat : ObservableObject
     /// （固定 Width は収まらない行を黙ってクリップする＝2026-09-23の罠8）。各項目の最長文字列と算術は Refresh 側に書いてある。
     /// 行オブジェクトは据え置き同期（SyncRows）で使い回すが、この値は Key ごとの定数なので init のままでよい。</summary>
     public double BoxWidth { get; init; }
+    /// <summary>名前の前の絵（Assets/Quantity・Key で引く）。無い名前は null。</summary>
+    public Avalonia.Media.IImage? Icon => PriceOfBread.App.Controls.QuantityIcons.Of(Key);
+    public bool HasIcon => Icon is not null;
+    /// <summary>箱の最小幅（絵を持つ項目は絵の幅と間の分だけ足す）。</summary>
+    public double MinBoxWidth => BoxWidth + (HasIcon ? IconSlot : 0);
+    public const double IconSlot = 34;   // 絵 30 px＋文字との間 4 px（2026-12-09 作者「全体的にアイコンの表示を文字に対して大きく」）
     [ObservableProperty] private global::Avalonia.Points _points = new();
     /// <summary>Polyline へ渡す点列（2026-08-02）。★null を絶対に返さない＝Points が null だと Avalonia が毎フレーム例外を投げる。</summary>
     public global::Avalonia.Points SafePoints => Points ?? new();
@@ -236,37 +248,40 @@ public sealed class EndingRow
 }
 
 // 終局年代記の1行（#129・2026-07-25）：そのプレイの政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国）。
-public sealed record AnnalRow(string Date, string Icon, string Text);
+public sealed record AnnalRow(string Date, PriceOfBread.SimCore.Display.Page? Page, string Text)
+{
+    public Avalonia.Media.IImage? Icon => Controls.TabIcons.Of(Page);
+}
 
 // 州○ホバーの詳細（地図左上パネルに表示）。行ごとに色/太さ＝生産量上位のハイライト等。
 public sealed class MapHoverLine
 {
+    /// <summary>行の頭の語（「宗教：」など）。あれば 語→絵→本文 の順に並べる（無ければ 絵→本文）。</summary>
+    public string Label { get; init; } = "";
+    public IImage? Icon { get; init; }
     public string Text { get; init; } = "";
     public IBrush Brush { get; init; } = Brushes.Black;
     public FontWeight Weight { get; init; } = FontWeight.Normal;
     public global::Avalonia.Media.TextWrapping Wrap { get; init; } = global::Avalonia.Media.TextWrapping.Wrap;   // 生産物ハイライト等は NoWrap（改行なし）
 }
+public sealed record RuleSlice(string Path, IBrush Brush);
+public sealed record RuleForeignRow(IBrush Brush, string Name, string Share, IBrush Edge);
+
 public sealed class MapHoverInfo
 {
     public string Title { get; init; } = "";
     /// <summary>題の名前の部分と括弧の部分（「ロンドン」と「（イギリス王国・…の属国）」）。窓の題は 2 つの塊として並べ、折り返すときは括弧の前で切る（語の途中で切らない）。</summary>
     public string TitleHead => Title.IndexOf('（') is > 0 and var i ? Title[..i] : Title;
     public string TitleNote => Title.IndexOf('（') is > 0 and var i ? Title[i..] : "";
-    public List<MapHoverLine> Lines { get; } = new();
+    public List<MapHoverLine> Lines { get; } = new();        // その他の情報（人口・文化・宗教・港・海峡など）
+    public List<MapHoverLine> Problems { get; } = new();     // 問題の行（過密・疫病・主食不足・治安の悪化・港の詰まり）。窓「州」の最後の群
     public string ProducedGoods { get; set; } = "";   // 生産材（世界シェア上位）。窓「州」の左
-    public string ImportedGoods { get; set; } = "";   // 輸入材（所有国の輸入額の世界シェア上位）。窓「州」の右
+    public string ImportedGoods { get; set; } = "";   // 移入品（州の消費が州の生産を上回る財・足りない量の順）。窓「州」の右
     // ★支配度 §7（州パネル・2026-09-07）：4区分の半円（SVG 記法→Conv.PathData）＋外周の帯（10年前の国家区分）＋凡例の値。HasRule=false＝描かない（区分が動かない世界）。
     public bool HasRule { get; init; }
-    public string RuleState { get; init; } = "";
-    public string RuleLocal { get; init; } = "";
-    public string RuleForeign { get; init; } = "";
-    public string RuleUngoverned { get; init; } = "";
+    public List<RuleSlice> ForeignSlices { get; init; } = new();   // 半円の切れ＝持ち主の国・外国の各国・在地勢力・無統治を割合の大きい順に
+    public List<RuleForeignRow> ForeignRows { get; init; } = new();   // 凡例＝半円と同じ順（常に同じ行数＝窓の高さを変えない）
     public string RuleBand { get; init; } = "";
-    public string RuleStateText { get; init; } = "";
-    public string RuleLocalText { get; init; } = "";
-    public string RuleForeignText { get; init; } = "";
-    public string RuleForeignWho { get; init; } = "";   // 外国勢力の持ち主（国名と持分）
-    public string RuleUngovernedText { get; init; } = "";
     public string RuleBandText { get; init; } = "";
 }
 
@@ -280,13 +295,19 @@ public sealed class MapEdgeLine
     public IBrush Brush { get; init; } = Brushes.Gray;
 }
 
-public sealed class MapLabel
+/// <summary>地図の文字 1 つ。値は通知つき＝四半期とズームの組み直しで、同じ位置の項目へ値だけ流す（文字の部品を作り直さない・2026-12-09 作者「FPSが低い」）。</summary>
+public sealed partial class MapLabel : ObservableObject
 {
-    public double X { get; init; }
-    public double Y { get; init; }
-    public string Text { get; init; } = "";
-    public double FontSize { get; init; } = 14;
-    public IBrush Brush { get; init; } = Brushes.Gray;
-    public string? Tooltip { get; init; }   // null＝ツールチップなし（州名ラベル等。空文字だと空の吹き出し＝残骸が出る）
-    public double LetterSpacing { get; init; }   // B3（2026-09-05）：国名を領土の広がりに沿わせる文字間隔（px・既定0）
+    [ObservableProperty] private double _x;
+    [ObservableProperty] private double _y;
+    [ObservableProperty] private string _text = "";
+    [ObservableProperty] private double _fontSize = 14;
+    [ObservableProperty] private IBrush _brush = Brushes.Gray;
+    [ObservableProperty] private string? _tooltip;   // null＝ツールチップなし（州名ラベル等。空文字だと空の吹き出し＝残骸が出る）
+    [ObservableProperty] private double _letterSpacing;   // B3（2026-09-05）：国名を領土の広がりに沿わせる文字間隔（px・既定0）
+
+    public void CopyFrom(MapLabel o)
+    {
+        X = o.X; Y = o.Y; Text = o.Text; FontSize = o.FontSize; Brush = o.Brush; Tooltip = o.Tooltip; LetterSpacing = o.LetterSpacing;
+    }
 }

@@ -15,7 +15,6 @@ namespace PriceOfBread.App.Controls;
 /// ・行は作り直さず、鍵で値だけ流す（SyncRows の規律＝毎月の更新でボタンとツールチップを壊さない）。
 /// ・見出しは止めて、中身だけを流す（<see cref="InnerScroll"/> が真のとき。ページの外側は縦に流れない／長い一覧は欄の中だけで流れる）。
 /// ・見出しを押すと並べ替え（同じ列をもう一度で降順）。群（<see cref="RowView.Group"/>）があれば群の見出しで区切る。
-/// ・<see cref="Filterable"/> が真なら絞り込みの文字の欄を出す。
 /// ・列の幅は単位から決めた最小幅（<c>MinWidth</c>）。固定の <c>Width</c> は値を黙って切るので使わない。見出しと行は列の大きさを共有する。
 /// ・Avalonia の描画の部品だけ。XAML を持たない＝結線は <see cref="SnapshotProperty"/> の 1 本（呼び手の XAML が x:DataType 付きで束縛する）。</summary>
 /// <summary>凡例の 1 項（色の丸と名）。</summary>
@@ -24,18 +23,19 @@ public readonly record struct LegendItem(string Name, IBrush Brush);
 public sealed class TableView : UserControl
 {
     public static readonly StyledProperty<TableSnapshot?> SnapshotProperty = AvaloniaProperty.Register<TableView, TableSnapshot?>(nameof(Snapshot));
-    public static readonly StyledProperty<bool> FilterableProperty = AvaloniaProperty.Register<TableView, bool>(nameof(Filterable));
     public static readonly StyledProperty<bool> InnerScrollProperty = AvaloniaProperty.Register<TableView, bool>(nameof(InnerScroll));
     public static readonly StyledProperty<string?> SelectedKeyProperty = AvaloniaProperty.Register<TableView, string?>(nameof(SelectedKey));
 
     public TableSnapshot? Snapshot { get => GetValue(SnapshotProperty); set => SetValue(SnapshotProperty, value); }
-    /// <summary>絞り込みの文字の欄を出すか。</summary>
-    public bool Filterable { get => GetValue(FilterableProperty); set => SetValue(FilterableProperty, value); }
     /// <summary>中身（行）だけを欄の中で流すか。偽なら行の数だけ高くなる（外側の流れに任せる）。</summary>
     public bool InnerScroll { get => GetValue(InnerScrollProperty); set => SetValue(InnerScrollProperty, value); }
 
     /// <summary>選んでいる行の鍵（行の背景で示す）。行を選ぶ表（生産ページの財の表）が使う。null なら選ばない。</summary>
     public string? SelectedKey { get => GetValue(SelectedKeyProperty); set => SetValue(SelectedKeyProperty, value); }
+
+    /// <summary>行 <paramref name="key"/> の上端の位置（<paramref name="relativeTo"/> の座標）。行が表に無い・まだ置かれていない時は null。流れた表でも今見えている位置を返す。</summary>
+    public double? RowTop(string key, Visual relativeTo)
+        => _rows.TryGetValue(key, out var rp) && rp.Root.IsAttachedToVisualTree() ? rp.Root.TranslatePoint(new Point(0, 0), relativeTo)?.Y : null;
 
     /// <summary>行の余白（押し釦の外）を押した。引数は行の鍵（国の一覧の行を押すと地図がその国へ動く、など）。</summary>
     public event Action<string>? RowActivated;
@@ -70,7 +70,7 @@ public sealed class TableView : UserControl
         return m is { } a ? (a.Gaps, a.Columns) : (0, 0);
     }
 
-    /// <summary>中身の高さの見積り（絞り込みの欄・見出し・行・群の見出し・横の流れの目盛りの分）。欄の高さを中身に合わせる上限に使う（A10）。
+    /// <summary>中身の高さの見積り（見出し・行・群の見出し・横の流れの目盛りの分）。欄の高さを中身に合わせる上限に使う（A10）。
     /// 押し釦の行は高いので行の高さを大きく見積もる＝足りなくて最後の行が半分に切れることのないよう、やや多めに取る。</summary>
     public double EstimatedHeight()
     {
@@ -81,8 +81,8 @@ public sealed class TableView : UserControl
         return ChromeHeight() + snap.Rows.Count * row + groups * 34;
     }
 
-    /// <summary>行の外の高さ（絞り込みの欄・見出し・横の流れの目盛り・余白）。</summary>
-    public double ChromeHeight() => (Filterable ? 28 : 0) + (_legendCount > 0 ? 20 : 0) + 24 + (ScrollX ? 14 : 0) + 6;
+    /// <summary>行の外の高さ（見出し・横の流れの目盛り・余白）。</summary>
+    public double ChromeHeight() => (_legendCount > 0 ? 20 : 0) + 24 + (ScrollX ? 14 : 0) + 6;
 
     /// <summary>表の行の数（撮影の検査用）。</summary>
     public int RowCount => _rows.Count;
@@ -128,7 +128,6 @@ public sealed class TableView : UserControl
 
     private readonly StackPanel _top = new() { Orientation = Orientation.Vertical };
     private readonly Grid _root = new() { RowDefinitions = new RowDefinitions("Auto,Auto,*") };
-    private readonly TextBox _filterBox = new() { Watermark = "絞り込み", MinHeight = 22, Margin = new Thickness(0, 0, 0, 2), IsVisible = false };
     private readonly Grid _header = new();
     private readonly StackPanel _body = new() { Spacing = 0 };
     private readonly RowSnapBorder _bodyHost = new() { ClipToBounds = true };   // 内側で流れる表の行が見出しに重ならない（流した行は見出しの下で切る）
@@ -137,14 +136,19 @@ public sealed class TableView : UserControl
     private string _columnSig = "";
     private int _sortColumn = -1;
     private bool _sortDescending;
-    private string _filter = "";
+    private (int Column, bool Descending)? _heldSort;   // 段組みの入れ物（FlowTable）が預かる並べ替え（段どうしで同じ並び）
+
+    /// <summary>見出しを押した時の受け口（段組みの入れ物が表全体を並べ替える）。null なら自分の中だけで並べ替える。</summary>
+    internal Action<int>? SortClicked;
+
+    /// <summary>段組みの入れ物が預かる並べ替え（見出しの印と段の中の並び）。次に中身が替わった時から効く。</summary>
+    internal void HoldSort(int column, bool descending) => _heldSort = column >= 0 ? (column, descending) : null;
     private TextBlock[] _headerCells = [];
     private ColumnKind[] _kinds = [];
 
     static TableView()
     {
         SnapshotProperty.Changed.AddClassHandler<TableView>((v, _) => v.Rebuild());
-        FilterableProperty.Changed.AddClassHandler<TableView>((v, _) => { v._filterBox.IsVisible = v.Filterable; v.Rebuild(); });
         InnerScrollProperty.Changed.AddClassHandler<TableView>((v, _) => v.AttachBody());
         SelectedKeyProperty.Changed.AddClassHandler<TableView>((v, _) => v.ApplySelection());
         ScrollXProperty.Changed.AddClassHandler<TableView>((v, _) => v.ApplyScrollX());
@@ -172,25 +176,28 @@ public sealed class TableView : UserControl
     public TableView()
     {
         Grid.SetIsSharedSizeScope(_root, true);   // 見出しと行が同じ列の大きさを共有する
-        _top.Children.Add(_legendPanel); _top.Children.Add(_filterBox);   // 行 0＝凡例と絞り込み（行の番号は変えない＝見出しは 1・行は 2）
+        _top.Children.Add(_legendPanel);   // 行 0＝凡例（行の番号は変えない＝見出しは 1・行は 2）
         _bodyHost.RowControls = () => _body.Children;
         Grid.SetRow(_top, 0); Grid.SetRow(_header, 1); Grid.SetRow(_bodyHost, 2);
         _root.Children.Add(_top); _root.Children.Add(_header); _root.Children.Add(_bodyHost);
-        _filterBox.TextChanged += (_, _) => { _filter = _filterBox.Text ?? ""; Rebuild(); };
         Content = _root;
         AttachBody();
         AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(ClearJump, Avalonia.Threading.DispatcherPriority.Loaded);   // 付いた直後も（流れの部品が前回の位置を持ち越すことがある）
         DetachedFromVisualTree += (_, _) => ClearJump();   // 画面へ付いた直後と外れたとき、行へ飛んだ状態（目印と流れの位置）を捨てる＝使い回すページを開き直したとき前回の飛び先が残らない
     }
 
+    /// <summary>飛んできた行の目印だけを消す（段に割った表で、別の段へ飛んだ時に前の段の目印を残さない）。</summary>
+    public void ClearFocusMark()
+    {
+        if (FocusedKey is null) return;
+        FocusedKey = null;
+        foreach (var kv in _rows) kv.Value.SetFocused(false);
+    }
+
     /// <summary>行へ飛んだ状態を捨てる：目印の背景を消し、行の流れを先頭へ戻す。</summary>
     private void ClearJump()
     {
-        if (FocusedKey is not null)
-        {
-            FocusedKey = null;
-            foreach (var kv in _rows) kv.Value.SetFocused(false);
-        }
+        ClearFocusMark();
         if (_bodyHost.Child is ScrollViewer sv && sv.Offset.Y != 0) sv.Offset = new Vector(sv.Offset.X, 0);
     }
 
@@ -254,10 +261,12 @@ public sealed class TableView : UserControl
             BuildHeader(snap);
             _rows.Clear(); _groups.Clear(); _body.Children.Clear();
         }
+        if (SortClicked is not null) (_sortColumn, _sortDescending) = _heldSort ?? (-1, false);
         var wanted = new List<Control>();
         var live = new HashSet<string>();
         string? lastGroup = null;
-        foreach (var row in snap.View(_filter, _sortColumn, _sortDescending))
+        var viewRows = snap.View(_sortColumn, _sortDescending).ToList();
+        foreach (var row in viewRows)
         {
             if (row.Group is { Length: > 0 } g && g != lastGroup)
             {
@@ -277,11 +286,17 @@ public sealed class TableView : UserControl
 
     /// <summary>伸びる列。段の列があれば段の列（段の幅まで・押し釦は幅が足りなければ折り返す）。無ければ取らない＝名前の列を引き伸ばさず、
     /// 数の列を名前の直後に寄せて、余りは行の右に空ける（<see cref="AddSpacer"/>・A8）。</summary>
-    private static int StarIndex(IReadOnlyList<ColumnSpec> cols)
+    private static int StarIndex(IReadOnlyList<ColumnSpec> cols, bool fill = false)
     {
         for (int i = 0; i < cols.Count; i++) if (cols[i].Kind == ColumnKind.Stage) return i;
+        if (fill)   // 欄の幅いっぱいに広げる表＝最初の文字の列（名前）が余りを受ける
+            for (int i = 0; i < cols.Count; i++) if (cols[i].Kind == ColumnKind.Text) return i;
         return -1;
     }
+
+    /// <summary>真なら、段の列の無い表でも最初の文字の列（名前）が余りの幅を受け、列が欄の幅いっぱいに広がる（右に空きを残さない）。</summary>
+    public static readonly StyledProperty<bool> FillWidthProperty = AvaloniaProperty.Register<TableView, bool>(nameof(FillWidth));
+    public bool FillWidth { get => GetValue(FillWidthProperty); set => SetValue(FillWidthProperty, value); }
 
     /// <summary>星の列が無い表は、最後に空の星の列を足して余りの幅を受ける（見出しと行で同じ）。</summary>
     private static void AddSpacer(ColumnDefinitions defs, int starAt)
@@ -316,7 +331,7 @@ public sealed class TableView : UserControl
 
     private static ColumnDefinition DefinitionOf(ColumnSpec c, int index, bool star)
     {
-        if (star) return new ColumnDefinition(1, GridUnitType.Star) { MinWidth = c.MinWidth, MaxWidth = StageMaxWidth };   // 段の列は段の幅まで（広い欄でも数の列を段の直後に寄せる・A8）
+        if (star) return new ColumnDefinition(1, GridUnitType.Star) { MinWidth = c.MinWidth, MaxWidth = c.Kind == ColumnKind.Stage ? StageMaxWidth : double.PositiveInfinity };   // 段の列は段の幅まで（広い欄でも数の列を段の直後に寄せる・A8）
         var d = new ColumnDefinition(GridLength.Auto) { MinWidth = c.MinWidth, SharedSizeGroup = "c" + index };
         if (!double.IsPositiveInfinity(c.MaxWidth)) d.MaxWidth = c.MaxWidth;
         return d;
@@ -327,7 +342,7 @@ public sealed class TableView : UserControl
         _header.Children.Clear(); _header.ColumnDefinitions.Clear();
         _headerCells = new TextBlock[snap.Columns.Count];
         _kinds = snap.Columns.Select(c => c.Kind).ToArray();
-        int starAt = StarIndex(snap.Columns);
+        int starAt = StarIndex(snap.Columns, FillWidth);
         for (int i = 0; i < snap.Columns.Count; i++)
         {
             var c = snap.Columns[i];
@@ -344,6 +359,7 @@ public sealed class TableView : UserControl
             tb.PointerPressed += (_, e) =>
             {
                 if (!e.GetCurrentPoint(tb).Properties.IsLeftButtonPressed) return;
+                if (SortClicked is { } held) { held(ci); return; }
                 if (_sortColumn == ci) _sortDescending = !_sortDescending; else { _sortColumn = ci; _sortDescending = c.Kind == ColumnKind.Number; }
                 Rebuild();
             };
@@ -406,7 +422,7 @@ public sealed class TableView : UserControl
             _sig = string.Join("|", cols.Select(c => c.Key + ":" + c.Kind));
             Root.Children.Clear(); Root.ColumnDefinitions.Clear();
             _cells = new Control?[cols.Count];
-            int starAt = StarIndex(cols);
+            int starAt = StarIndex(cols, _owner.FillWidth);
             for (int i = 0; i < cols.Count; i++) Root.ColumnDefinitions.Add(DefinitionOf(cols[i], i, i == starAt));
             AddSpacer(Root.ColumnDefinitions, starAt);
         }
@@ -427,8 +443,28 @@ public sealed class TableView : UserControl
                     Grid.SetColumn(_cells[i]!, i);
                     Root.Children.Add(_cells[i]!);
                 }
-                Fill(_cells[i]!, spec, cell, !string.IsNullOrEmpty(row.Tip), i);
+                Fill(_cells[i]!, spec, cell, !string.IsNullOrEmpty(row.Tip), i, _owner.Snapshot is { } sn ? RowIcon(sn.Key, spec.Key, i, row.Key) : null);
             }
+            // 合計の行は字を大きく太く（作者 2026-12-09「収支は支出・収入の欄の合計は大きく」）。行は使い回すので毎回どちらかへ戻す
+            double size = row.Total ? Small + 5 : Small;
+            var weight = row.Total ? FontWeight.Bold : FontWeight.Normal;
+            foreach (var c in _cells)
+                if (c is TextBlock tb && (tb.FontSize != size || tb.FontWeight != weight)) { tb.FontSize = size; tb.FontWeight = weight; }
+        }
+
+        /// <summary>名前の欄の左に置く絵＝財の表は財のアイコン・階級と法の賛否の表は階級の絵・国の一覧は国旗（高さは行に収め、幅は絵の縦横比に従う）。</summary>
+        private static IImage? RowIcon(string tableKey, string columnKey, int index, string rowKey)
+        {
+            tableKey = TableSnapshot.BaseKey(tableKey);   // 2 段組に割った表（".left"・".right"）も元の表の鍵で引く
+            if (GoodIcons.IsGoodTable(tableKey)) return index == 0 ? GoodIcons.OfKey(rowKey) : null;
+            if (columnKey != "name") return null;
+            return tableKey switch
+            {
+                "pop.classes" => ClassIcons.OfKey(rowKey),
+                "pop.religion" => ReligionIcons.Of(rowKey),
+                "diplomacy.nations" => FlagIcons.Of(rowKey),
+                _ => null,
+            };
         }
 
         private static Control Create(ColumnSpec spec, int index)
@@ -476,7 +512,9 @@ public sealed class TableView : UserControl
         /// <summary>文字のセルの中身と飾り（色の丸・バッジの背景・数の文字色）。飾りが無いセルは既定の見た目へ戻す（前の月に飾りがあった行も）。</summary>
         private static readonly FontFamily BulletFont = new("avares://PriceOfBread.App/Assets/Fonts#Noto Sans JP");
 
-        private static void ApplyText(TextBlock tb, ColumnSpec spec, CellView cell, int index)
+        private const double IconSize = 20;   // 14→20（2026-12-09 作者「全体的にアイコンの表示を文字に対して大きく」）
+
+        private static void ApplyText(TextBlock tb, ColumnSpec spec, CellView cell, int index, IImage? icon = null)
         {
             IBrush defaultInk = spec.Kind == ColumnKind.Number ? Brush("InkBrush", Brushes.Black)
                                                                 : index == 0 ? Brush("InkBrush", Brushes.Black) : Brush("InkMutedBrush", Brushes.Gray);
@@ -484,14 +522,16 @@ public sealed class TableView : UserControl
             tb.Foreground = badge is not null ? InkOf("#FFF6E8") ?? Brushes.White : InkOf(cell.Color) ?? defaultInk;
             tb.Background = badge ?? Brushes.Transparent;
             tb.Padding = badge is not null ? new Thickness(4, 0) : default;
-            if (InkOf(cell.Swatch) is { } dot)
+            var dot = InkOf(cell.Swatch);
+            if (dot is not null || icon is not null)
             {
-                string sig = cell.Swatch + "|" + cell.Text;
+                string sig = cell.Swatch + "|" + (icon is null ? "" : "i") + "|" + cell.Text;
                 if (!Equals(tb.Tag, sig))
                 {
                     tb.Text = null; tb.Inlines?.Clear();
                     tb.Inlines ??= new Avalonia.Controls.Documents.InlineCollection();
-                    tb.Inlines.Add(new Avalonia.Controls.Documents.Run("● ") { Foreground = dot, FontFamily = BulletFont, FontSize = tb.FontSize + 3 });   // 丸は日本語側の字体で描く（Times の「●」は点ほどに小さい・点検⑥）
+                    if (icon is not null) tb.Inlines.Add(new Avalonia.Controls.Documents.InlineUIContainer(new Image { Source = icon, Height = IconSize, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center }));   // 財のアイコンは名前の左・行の高さに収める
+                    if (dot is not null) tb.Inlines.Add(new Avalonia.Controls.Documents.Run("● ") { Foreground = dot, FontFamily = BulletFont, FontSize = tb.FontSize + 3 });   // 丸は日本語側の字体で描く（Times の「●」は点ほどに小さい・点検⑥）
                     tb.Inlines.Add(new Avalonia.Controls.Documents.Run(cell.Text));
                     tb.Tag = sig;
                 }
@@ -503,12 +543,12 @@ public sealed class TableView : UserControl
             }
         }
 
-        private static void Fill(Control control, ColumnSpec spec, CellView cell, bool rowHasTip, int index)
+        private static void Fill(Control control, ColumnSpec spec, CellView cell, bool rowHasTip, int index, IImage? icon = null)
         {
             switch (control)
             {
                 case TextBlock tb:
-                    ApplyText(tb, spec, cell, index);
+                    ApplyText(tb, spec, cell, index, icon);
                     break;
                 case StackBar bar:
                     bar.Cell = cell.Extra as BarCell;
@@ -535,10 +575,13 @@ public sealed class TableView : UserControl
                     btn.Tag = vb;   // 押した時に呼ぶのは最新の動詞
                     btn.Click -= OnVerbClick; btn.Click += OnVerbClick;
                     b.Background = Brushes.Transparent;
-                    // 押せない理由は動詞の下に常に見せる（ホバーは廃止・作者の指示 2026-11-11）。押せる動詞には出さない
+                    // 押せない理由は動詞の右に常に見せる（作者の指示 2026-11-11）。押せる動詞には出さない。TipOnHover の動詞（宣戦布告）だけ指を乗せた時に出す（作者の指示 2026-11-23）
                     var note = (TextBlock)sp.Children[1];
-                    note.Text = vb.Enabled || string.IsNullOrEmpty(vb.Tip) ? "" : vb.Tip;
+                    string reason = vb.Enabled || string.IsNullOrEmpty(vb.Tip) ? "" : vb.Tip;
+                    note.Text = vb.TipOnHover ? "" : reason;
                     note.IsVisible = note.Text.Length > 0;
+                    ToolTip.SetTip(btn, vb.TipOnHover && reason.Length > 0 ? reason : null);   // 押せない釦にも出す（ShowOnDisabled）
+                    ToolTip.SetShowOnDisabled(btn, vb.TipOnHover && reason.Length > 0);
                     break;
             }
         }
@@ -547,6 +590,12 @@ public sealed class TableView : UserControl
         {
             if (sender is Button { Tag: VerbCell vb } btn && vb.Enabled)
                 DispatchVerb(vb, (btn.FindAncestorOfType<TableView>()?.ConfirmVerb) ?? DefaultConfirm);
+        }
+
+        // 選べる段は目標を置く。選べない段は押せない（理由は指を乗せた時に出す・作者の指示 2026-11-23「ポップアップではなくホバーで」）。
+        private static void OnStageClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            if (sender is Button { Tag: (StageCell cell, int level) } && cell.CanSelect(level)) cell.Select(level);
         }
 
         private static void FillStages(BalancedWrapPanel wp, StageCell st)
@@ -558,31 +607,28 @@ public sealed class TableView : UserControl
                 for (int i = 0; i < st.Labels.Count; i++)
                 {
                     var btn = new Button { Classes = { "lawstage" } };
-                    btn.Click += (s, _) => { if (s is Button { Tag: (StageCell cell, int level) } && cell.CanSelect(level)) cell.Select(level); };
+                    btn.Click += OnStageClick;
                     wp.Children.Add(new Border { Background = Brushes.Transparent, Margin = new Thickness(0, 0, 3, 2), Child = btn });
                 }
                 var why = new TextBlock { FontSize = Small, TextWrapping = TextWrapping.NoWrap, IsVisible = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 2) };
                 why.Foreground = Application.Current is { } app && app.TryFindResource("InkMutedBrush", app.ActualThemeVariant, out var r) && r is IBrush mb ? mb : Brushes.Gray;
                 wp.Children.Add(why);
             }
-            string? up = null, down = null;   // 理由は 1 つだけ＝進める側（現在の段より上の最初の押せない段）を優先・無ければ下げる側（V3）
             for (int i = 0; i < st.Labels.Count; i++)
             {
                 int level = st.LevelBase + i;
                 var btn = (Button)((Border)wp.Children[i]).Child!;
                 btn.Content = st.Labels[i];
                 btn.Tag = (st, level);   // 最新の段の中身を持たせる
-                btn.IsEnabled = st.CanSelect(level);
-                if (!btn.IsEnabled && st.Why?.Invoke(level) is { Length: > 0 } why)
-                {
-                    if (level > st.Current) up ??= why; else down = why;
-                }
+                bool can = st.CanSelect(level);
+                string? why = can ? null : st.Why?.Invoke(level) is { Length: > 0 } w ? w : null;
+                btn.IsEnabled = can;   // 選べない段は押せない＝灰で出す
+                ToolTip.SetTip((Border)wp.Children[i], why);   // 理由は指を乗せた時だけ。押せない釦はヒントを出せないので外枠（透明の地＝指を受ける）に載せる（画面の作法）
+                btn.Classes.Set("blocked", !can);
                 btn.Classes.Set("current", st.Current == level);
                 btn.Classes.Set("target", st.Target == level && st.Target != st.Current);
             }
-            var whyText = (TextBlock)wp.Children[^1];
-            whyText.Text = up ?? down ?? "";
-            whyText.IsVisible = whyText.Text.Length > 0;
+            ((TextBlock)wp.Children[^1]).IsVisible = false;   // 理由の文字は表の行には出さない（指を乗せた時のヒントへ移した）
         }
     }
 }

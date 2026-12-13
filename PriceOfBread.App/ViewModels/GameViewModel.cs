@@ -48,7 +48,7 @@ public partial class GameViewModel : ViewModelBase
     // 終局年代記（#129・2026-07-25）：政変・戦争・恐慌・デフォルト・建国の事実記録（発生日・全国・遅延なし）。終局画面で年表表示
     private readonly System.Collections.Generic.List<AnnalRow> _annals = new();
     private System.Collections.Generic.Dictionary<(long, long), string>? _prevWars;   // 戦争の開戦/終戦エッジ（Id対→表示名）
-    private void Annal(string icon, string text) => _annals.Add(new AnnalRow(EventDate(), icon, text));
+    private void Annal(Page? page, string text) => _annals.Add(new AnnalRow(EventDate(), page, text));
     // 自国の転機通知の前回値（法律・税解禁・与党・金本位・ランク・疫病・制度・デフォルト）
     private IReadOnlyList<PriceOfBread.SimCore.Display.LawGateState> _lawGatePrev = [];   // 前の四半期の法の門の写し（新たに設定できる法の差分）
     private readonly System.Collections.Generic.HashSet<(string Key, int Level)> _lawSeen = new();   // そのゲームで一度でも開いた（法×段）＝画面の記憶・セーブには載せない
@@ -67,7 +67,7 @@ public partial class GameViewModel : ViewModelBase
     private static readonly IBrush SelfRowHighlight = UiRes.Brush("AccentFaintBrush", Brushes.Orange);   // 自国行のハイライト（終局ランキング）
     // 報せの伝播：遠い国の事件は距離分だけ遅れて届く（配達待ちキュー）。電信の普及（年代）でラグは縮み、1870年に実質リアルタイム。
     private readonly List<PendingNews> _pending = new();
-    private sealed record PendingNews(double DeliveryDay, double EventDay, string Icon, string Body, IBrush Color, bool Mine);   // 表示日付＝届いた日・遅延分は「（nヶ月前）」を付す
+    private sealed record PendingNews(double DeliveryDay, double EventDay, Page? Page, string Body, IBrush Color, bool Mine);   // 表示日付＝届いた日・遅延分は「（nヶ月前）」を付す
     private const double NewsDelayPerKm = 0.007;       // 1789年の伝播の遅さ＝1kmあたり日数（米≒5600km→約39日・東京≒9600km→約67日・パリ≒340km→約2日）
     // ★2026-09-03（AUD-05）：NewsRealtimeYear（暦年1870）は撤去＝報せの速さは前線技術のランプから導く（GameViewModel.News.cs）。
     // 経済イベント検出の閾値（基準化と検出で同値＝ズレると誤発火。UI通知のみ・エンジンとは独立）
@@ -97,7 +97,8 @@ public partial class GameViewModel : ViewModelBase
     [ObservableProperty] private string _playerRankText = "";
     /// <summary>ヘッダーの国名＝「フランス（列強7位）」（2026-11-03 作者）。</summary>
     public string PlayerTitle => PlayerRankText.Length > 0 ? $"{PlayerName}（{PlayerRankText}）" : PlayerName;
-    partial void OnPlayerNameChanged(string value) => OnPropertyChanged(nameof(PlayerTitle));
+    public Avalonia.Media.IImage? PlayerFlag => PriceOfBread.App.Controls.FlagIcons.Of(PlayerName);
+    partial void OnPlayerNameChanged(string value) { OnPropertyChanged(nameof(PlayerTitle)); OnPropertyChanged(nameof(PlayerFlag)); }
     partial void OnPlayerRankTextChanged(string value) => OnPropertyChanged(nameof(PlayerTitle));
     // 速度レベル（1〜3＝レート）と再生状態は分離：1/2/3は速度の選択（ハイライトのみ）・スペースで再生/停止。
     [ObservableProperty] private int _speed = 2;
@@ -106,19 +107,16 @@ public partial class GameViewModel : ViewModelBase
     public bool IsSpeed2 => Speed == 2;
     public bool IsSpeed3 => Speed == 3;
     public bool IsSpeed4 => Speed == 4;
-    // 速度の箱 [1][2][3]（作者の指示 2026-11-03）：速度 n なら 1〜n の箱を塗る。停止中は塗りを保ったまま灰色（Paused）。
-    public bool SpeedFill2 => Speed >= 2;
-    public bool SpeedFill3 => Speed >= 3;
     public bool Paused => !Playing;
     partial void OnSpeedChanged(int value) { if (value > 3) { Speed = 3; return; }   // ★最高速廃止＝旧状態(4)も3へ丸める
-        OnPropertyChanged(nameof(IsSpeed1)); OnPropertyChanged(nameof(IsSpeed2)); OnPropertyChanged(nameof(IsSpeed3)); OnPropertyChanged(nameof(IsSpeed4));
-        OnPropertyChanged(nameof(SpeedFill2)); OnPropertyChanged(nameof(SpeedFill3)); }
+        OnPropertyChanged(nameof(IsSpeed1)); OnPropertyChanged(nameof(IsSpeed2)); OnPropertyChanged(nameof(IsSpeed3)); OnPropertyChanged(nameof(IsSpeed4)); }
     partial void OnPlayingChanged(bool value) => OnPropertyChanged(nameof(Paused));
 
 
-    // 地図中心UI：ラベル層と線の層。**リストごと差し替え**（要素単位のCollectionChanged千発を出さない＝ズーム/四半期の再構築が軽い）。
+    // 地図中心UI：ラベル層と線の層。線は**リストごと差し替え**（要素単位のCollectionChanged千発を出さない＝ズーム/四半期の再構築が軽い）。
+    // 文字は同じ位置の項目へ値だけ流す（SyncMapLabels・2026-12-09）＝数が大きく変わる時だけ丸ごと差し替え。
     // ★F7（作者裁定 2026-09-28）：州○（ProvinceDots）と山脈・砂漠・峠の○（BarrierDots）は廃止＝州は塗り分けと地名で表す。
-    [ObservableProperty] private List<MapLabel> _mapLabels = new();
+    [ObservableProperty] private ObservableCollection<MapLabel> _mapLabels = new();
     [ObservableProperty] private List<MapEdgeLine> _mapEdges = new();   // 03地理 手順1（§6作者裁定）：陸グラフの辺＝陸路の骨格を地図に出す（データそのものの表示＝思想⑦に反しない）
     // 州ホバー＝地図左上の固定パネルに詳細（ツールチップより長いリストを出せる・上位品目のハイライト付き）。
     [ObservableProperty] private MapHoverInfo? _mapHover;
@@ -127,22 +125,6 @@ public partial class GameViewModel : ViewModelBase
     /// <summary>画面に出す国の名（国の一覧と同じ国号つきの名・<see cref="PowerLabel"/>）。欄ごとに同じ国が別の名で出ない（W10）。</summary>
     private string Lbl(Power p) => PowerLabel.Of(p, _sim.Diplomacy.Wars);
     partial void OnMapHoverChanged(MapHoverInfo? value) { if (value is not null) ShownHover = value; }
-    // ★州パネルのピン留め（支配度 §7「ホバーで要約・クリックでピン」・2026-09-07）：州の左クリックで左上パネルを固定。同じ州でもう一度＝解除。他の州＝持ち替え（当たりは塗り分けのセル＝MapHitAt）。
-    [ObservableProperty] private bool _hoverPinned;
-    private Region? _pinnedRegion;   // ピンの鍵＝州（MapHoverInfo は四半期ごとに作り直される＝実体で比べると「同じ州で解除」が壊れ、表示も固まる＝レビュー是正2026-09-07）
-    public void TogglePin(MapHoverInfo? hover, Region? region)
-    {
-        if (hover is null || region is null) return;
-        if (HoverPinned && ReferenceEquals(_pinnedRegion, region)) { HoverPinned = false; _pinnedRegion = null; return; }
-        MapHover = hover; _pinnedRegion = region; HoverPinned = true;
-    }
-    /// <summary>四半期の作り直しの後＝ピン留めの州の最新の要約へ差し替える（州が消えた＝分離/割譲ならピンを外す）。</summary>
-    private void RefreshPinnedHover()
-    {
-        if (!HoverPinned || _pinnedRegion is null) return;
-        if (_provHoverCache.TryGetValue(_pinnedRegion, out var fresh)) MapHover = fresh;
-        else { HoverPinned = false; _pinnedRegion = null; MapHover = null; }
-    }
     // 旧・国選択（SelectedNationName/Info/IsPlayer/DetailModalOpen）＝クリックモーダル廃止後の残骸を削除（監査2026-07-12 死35）
 
     // Escメニュー（設定=無効・タイトルに戻る）と終局（1949年12月のあと＝EndYear の1950年到達でランキング表示）
@@ -165,12 +147,9 @@ public partial class GameViewModel : ViewModelBase
     private List<double> _histProd => _series.Of(SeriesKeys.Production);
     private List<double> _histTech => _series.Of(SeriesKeys.Tech);
     private List<double> _histLit => _series.Of(SeriesKeys.Literacy);
-    private List<double> _histSat => _series.Of(SeriesKeys.Satisfaction);
     private List<double> _histMil => _series.Of(SeriesKeys.Militancy);
     private List<double> _histFood => _series.Of(SeriesKeys.Food);   // 主食充足の年次履歴（ヘッダーホバー）
     private List<double> _histLeg => _series.Of(SeriesKeys.Legitimacy);   // 正統性・国民意識の年次履歴（2026-07-15＝説明API/隠れドライバのヘッダーホバー）
-    private List<double> _histCons => _series.Of(SeriesKeys.Consciousness);
-    private List<double> _histMandate => _series.Of(SeriesKeys.Mandate);   // 政治資本（MandateSpent）の年次履歴（ヘッダーホバー・2026-07-16）
     private List<double> _histTreasury => _series.Of(SeriesKeys.Treasury);  // 国庫の年次履歴（ヘッダー国庫のホバーグラフ・2026-07-16）
     // ★2026-08-13（作者指摘「信用が非常に大切というのがUIからわからない」＋ヘッダー監査）：工業化・金融・対外信用の3系列（国力スコアの項）。
     private List<double> _histInd => _series.Of(SeriesKeys.Industry);
@@ -224,17 +203,13 @@ public partial class GameViewModel : ViewModelBase
     public bool Spectating => SimFactory.IsSpectating(_sim);
     private Region? _watchHome;   // 観戦中だけ四半期ごとに控える映す国の首都州（国が消えた後に、その州を受け取った国＝吸収した国を引く手掛かり）
 
-    public GameViewModel(MultiNationSim sim, int playerIndex, List<double>[]? warmupPrices, Action? onExit = null, Action? onLoad = null)
+    public GameViewModel(MultiNationSim sim, int playerIndex, Action? onExit = null, Action? onLoad = null)
     {
         _playerIndex = playerIndex;
         _onExit = onExit;
         _onLoad = onLoad;
         _sim = sim;
         _player = _sim.Nations[playerIndex].World;
-        // 助走中の価格標本を引き取る＝開幕の1四半期目から価格グラフに線が引ける（作者フィードバック2026-08-10 項目1）。
-        // 刻みは本編と同じ四半期＝x軸は一様。_wpVersion は標本数＝SampleWorldPrices が1標本ごとに進めるのと同じ数え方。
-        _wpHist = warmupPrices;
-        _wpVersion = warmupPrices is { Length: > 0 } ? warmupPrices[0].Count : 0;
         _lastSampledYear = _player.Year;
         SampleYearStats();   // 開始時点（1783）を年次グラフの起点に
         InitAfterSimReady();
@@ -305,12 +280,13 @@ public partial class GameViewModel : ViewModelBase
     [RelayCommand]
     private void SetSpeed(string s) { if (int.TryParse(s, out var v)) Speed = System.Math.Clamp(v, 1, 3); }   // ★2026-08-31：最高速(4=45日/秒)は廃止＝かくつくため（作者指示）
 
-    // 速度の箱を押す：いまの速度の箱＝再生/停止（停止/再開のボタンを外したので、マウスでの入り切りはここ）・別の箱＝速度を選ぶだけ（キーの 1〜3 と同じ）。
-    [RelayCommand]
-    private void ClickSpeed(string s)
+    /// <summary>速さの計器の扇を押した（2026-11-28）：0＝Stopp（止める）・1〜3＝その速さで進める（止まっていれば動かす）。
+    /// 旧の速度の箱（いまの速さの箱＝入り切り・別の箱＝選ぶだけ）は外した。キーの 1〜3 もここを通る（作者 2026-11-28：止まっている時に押せばその速さで動き出す・2026-12-06 F1〜F3 へ・2026-12-09 数字の 1〜3 へ戻した）。スペースは入り切り。</summary>
+    public void OrderSpeed(int order)
     {
-        if (!int.TryParse(s, out var v)) return;
-        if (v == Speed) TogglePause(); else SetSpeed(s);
+        if (order <= 0) { if (Playing) TogglePause(); return; }
+        Speed = System.Math.Clamp(order, 1, 3);
+        if (!Playing) TogglePause();
     }
 
     [RelayCommand]
@@ -440,7 +416,7 @@ public partial class GameViewModel : ViewModelBase
             // （借入はエンジンが自動で借りる＝Fiscal の1行・国家の支払い率 r＜1 の月・2026-09-28 作者裁定「借入は自動化・借金ボタンは不要」＝画面の自動起債の予約2行を削除）
             // 法律の自動決定（UtilityAgent.DecideLaws の四半期呼び出し）は廃止＝プレイヤーが政治タブで目標を置く（AIボタンで随時助言）。
             DetectEvents();
-            // _satHistory（四半期満足度＝旧SatBars用）は読者消滅につき削除（監査2026-07-12 死16/他20。年次の満足度グラフ_histSatが現役）
+            // _satHistory（四半期満足度＝旧SatBars用）は読者消滅につき削除（監査2026-07-12 死16/他20。満足度の系列は画面から外した＝台帳 B018）
             if (_player.Year > _lastSampledYear) { _lastSampledYear = _player.Year; SampleYearStats(); }   // 年次グラフの採点（年が変わった四半期に1回）
             if (!_endingShown && PlayText.IsEnded(Calendar.StartYear + (int)_simDays / Calendar.DaysPerYear)) ShowEnding();   // 終局：**表示暦**の1949年12月が終わったら（＝GameQuarters 経過）ランキング（以後は観戦続行可）。★2026-08-10に助走が暦を進めなくなり、エンジン暦＝表示暦で一致した（旧＝助走で+1年先行し、表示上の最終年が丸ごと失われていた＝監査2026-07-11 他9）
             { var swQ = System.Diagnostics.Stopwatch.StartNew(); Refresh(includeMap: true); PerfQuarterRefreshMs += swQ.Elapsed.TotalMilliseconds; }          // 四半期＝地図含む全再構築（政策・議会・所有権が変わる層）
@@ -472,7 +448,12 @@ public partial class GameViewModel : ViewModelBase
     // 日次の描写：価格層だけ（物価・国庫・生産タブの詳細パネルの価格）。重いグラフ本体・地図・国家・POPは触らない＝軽量。
     private void RefreshDaily()
     {
-        TreasuryText = $"国庫：{Fmt.Money(_player.Treasury.Value)}（{Fmt.SignedMoneyPerMonth(_monthDelta)}）";   // ★2026-11-03 作者「国庫:£n(+£n)」＝括弧の中は先月の収支
+        TreasuryText = $"国庫：{Fmt.Money(_player.Treasury.Value)}"
+            + (_player.MonetaryEnabled ? $"（価値 {PlayText.ExchangeRateText(_player)}）" : "　")
+            + Fmt.SignedMoneyPerMonth(_monthDelta);
+        TreasuryHover.Text = TreasuryText;   // ヘッダーの国庫の数字（日次）
+        // ★2026-12-09 作者「国庫:￡n(価値 n%) +￡n/月 の形がよい」＝括弧の中は自国の £ の金建ての値打ち（ExchangeRate・財政のページの「通貨価値」と同じ数。
+        //   2026-12-08「自国1￡が世界基準0.9￡なら90%」）・後ろは先月の収支（2026-11-03 の「国庫:£n(+£n)」の括弧から外へ出した）
         RefreshProdDetail();                        // 生産タブの詳細パネルの価格（選択財のみ・軽い）。グラフ本体は月次
     }
 

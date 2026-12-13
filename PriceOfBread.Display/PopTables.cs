@@ -2,11 +2,11 @@ namespace PriceOfBread.SimCore.Display;
 
 /// <summary>階級の表の 1 行（全国の同じ階級の POP を集約した物）。割合は 0〜1・人数は千人。吹き出しの文は本体の目録の側で組む（書式は <see cref="DisplayFormat"/>）。</summary>
 public sealed record ClassLine(int ClassId, string Name, int Layer, double Size, double Share, double Unemployed, double UnempRate,
-    double Satisfaction, double Militancy, double Literacy, double LeanNone, double LeanConservative, double LeanLiberal, double LeanSocialist,
-    string Tip, string? SatisfactionTip, string? MilitancyTip, string Privileges, string? PrivilegeTip, string? LayerTip, double Discontent = 0);
+    double Militancy, double Literacy, double LeanNone, double LeanConservative, double LeanLiberal, double LeanSocialist,
+    string Tip, string? MilitancyTip, string Privileges, string? PrivilegeTip, string? LayerTip, double Discontent = 0, string? DiscontentTip = null);
 
 /// <summary>州の表の 1 行。割合は 0〜1・人数は千人。<see cref="Rule"/>＝支配度の 4 区分（国家・在地・外国・無統治）。</summary>
-public sealed record RegionLine(string Name, double Population, double Unemployed, double FoodFill, double HousingFill, bool HousingShown, IReadOnlyList<(string Name, double Share)> Rule, bool IsPort, double PortCapacity);
+public sealed record RegionLine(string Name, double Population, double Unemployed, double FoodFill, double HousingFill, bool HousingShown, IReadOnlyList<(string Name, double Share)> Rule, bool IsPort, double PortCapacity, double RailTrack);
 
 /// <summary>文化・宗教の構成の 1 行（州のラベルを州人口で加重した合計）。</summary>
 public sealed record CompositionLine(string Name, double Population, double Share);
@@ -119,11 +119,11 @@ public static class PopTables
         double popTotal = 0;
         foreach (var rp in w.AllPops()) popTotal += rp.Size;
         bool parliamentActive = HasParliament(w);
-        var lit = PlayText.ClassLayerMeans(w, p => p.Literacy); var sat = PlayText.ClassLayerMeans(w, p => p.Satisfaction); var mil = PlayText.ClassLayerMeans(w, p => p.Militancy);
+        var lit = PlayText.ClassLayerMeans(w, p => p.Literacy); var mil = PlayText.ClassLayerMeans(w, p => p.Militancy);
         string? LayerTip(int layer)
         {
             string name = PlayText.ClassLayerNames[layer], s = "";
-            foreach (var (label, rows) in new (string Label, List<(string Layer, double Mean)> Rows)[] { ("識字率", lit), ("満足度", sat), ("闘争度", mil) })
+            foreach (var (label, rows) in new (string Label, List<(string Layer, double Mean)> Rows)[] { ("識字率", lit), ("闘争度", mil) })
                 foreach (var (ly, mean) in rows)
                     if (ly == name) s += (s.Length == 0 ? "" : "\n") + $"{label}　{DisplayFormat.Share(mean)}";
             return s.Length == 0 ? null : s;
@@ -131,39 +131,35 @@ public static class PopTables
 
         // 不満度（階級ごと）＝ヘッダーの不満度と同じ式（Politics.Discontent）を階級の POP の人口加重で平均する
         double[] disCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, w.Coef);
-        double[] disGap = w.Coef.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
         var lines = new List<ClassLine>();
         foreach (int cid in order)
         {
             var members = agg[cid];
             var first = members[0].P;
-            if (!(members.Sum(m => m.P.Size) > 1e-9)) continue;   // 人数 0 の階級は行にしない（満足度・不満度などが 0% に見える）
-            double size = 0, sav = 0, earned = 0, satW = 0, milW = 0, disW = 0, litW = 0, femW = 0, childW = 0, oldW = 0, unempW = 0;
+            if (!(members.Sum(m => m.P.Size) > 1e-9)) continue;   // 人数 0 の階級は行にしない（不満度などが 0% に見える）
+            double size = 0, sav = 0, earned = 0, milW = 0, disW = 0, litW = 0, femW = 0, childW = 0, oldW = 0, unempW = 0;
             double leanC = 0, leanL = 0, leanS = 0;
             double mVoice = 0, mWar = 0, mNation = 0, mFamine = 0;
+            double milTgtW = 0, livRefW = 0, livNowW = 0;   // 闘争度の向かう先・不満度の元（慣れた暮らしと今の暮らし）＝人口加重
             double debt = 0;
-            double fMet = 0, fNeed = 0, nMet = 0, nTot = 0;
             foreach (var (rg, p) in members)
             {
                 size += p.Size; sav += p.Savings.Value; earned += p.EarnedPerMonth.Value; debt += p.Debt.Value;
-                fMet += p.FoodMet; fNeed += p.FoodNeed; nMet += p.NeedMet; nTot += p.NeedTotal;
-                satW += p.Satisfaction * p.Size; milW += p.Militancy * p.Size;
-                disW += Politics.Discontent(w, w.Coef, p, disCoord, disGap.Length > 0 ? disGap[PolicyPreferences.BlocOf(p)] : 0) * p.Size; litW += p.Literacy * p.Size;
+                milW += p.Militancy * p.Size;
+                disW += Politics.Discontent(w, w.Coef, p, disCoord, 0) * p.Size; litW += p.Literacy * p.Size;
                 double a20 = p.AgeShare(20, double.PositiveInfinity);   // 女性比＝20歳以上のうちの女性・子供比＝15歳未満・老年比＝60歳以上
                 femW += (a20 > 1e-300 ? p.AgeShare(20, double.PositiveInfinity, 1) / a20 : 0) * p.Size; childW += p.AgeShare(0, 15) * p.Size; oldW += p.AgeShare(60, double.PositiveInfinity) * p.Size;
                 if (!p.IsSoldier) unempW += p.UnemploymentRate.Value * p.Size;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
                 mVoice += p.MilVoice * p.Size; mWar += p.MilWar * p.Size;
                 mNation += p.MilNation * p.Size; mFamine += p.MilFamine * p.Size;
+                milTgtW += PoliticalQuantities.Clamp01(p.MilVoice + p.MilNation + p.MilFamine) * p.Size;   // POP ごとの目標＝Politics.Step と同じ和と同じ切り詰め（平均してから切ると和が目標を超える）
+                livRefW += (p.LivingRef < 0 ? p.Satisfaction : p.LivingRef) * p.Size; livNowW += p.Satisfaction * p.Size;   // Politics.LivingWant の 2 項
                 var (headC, headL, headS) = IdeologyHeads(p);
                 leanC += headC; leanL += headL; leanS += headS;
             }
             double inv = size > 1e-9 ? 1.0 / size : 0;
-            double satAvg = satW * inv, milAvg = milW * inv, litAvg = litW * inv, fem = femW * inv, child = childW * inv, old = oldW * inv, unemp = unempW * inv;
+            double milAvg = milW * inv, litAvg = litW * inv, fem = femW * inv, child = childW * inv, old = oldW * inv, unemp = unempW * inv;
             double perCap = size > 1e-9 ? sav / size : 0;
-            // 満足度の吹き出し＝主食と主食以外の充足（満足度の台帳には食料が載っていない＝台帳そのものが「主食以外」）
-            double foodFill = fNeed > 1e-9 ? Math.Clamp(fMet / fNeed, 0, 1) : 1.0;
-            double othFill = nTot > 1e-9 ? Math.Clamp(nMet / nTot, 0, 1) : 1.0;
-            string satTip = $"主食の充足：{DisplayFormat.Share(foodFill)}\n主食以外の充足：{DisplayFormat.Share(othFill)}";
             string party = first.Closed ? "保守党" : first.IsModernElite ? "自由党" : "社会党";   // 支持政党＝利益ブロック
             string tip = first.ClassName
                        + $"\n所得：{DisplayFormat.Money(earned)}　貯蓄：£{perCap:F1}　借金：£{(size > 1e-9 ? debt / size : 0):F1}";
@@ -174,13 +170,13 @@ public static class PopTables
             }
             tip += $"\n女性：{DisplayFormat.Share(fem)}　子供：{DisplayFormat.Share(child)}　老年：{DisplayFormat.Share(old)}"
                  + $"\n失業率：{DisplayFormat.Share(unemp)}" + (parliamentActive ? $"　支持政党：{party}" : "");
-            // 闘争度の要因内訳（全国 size 加重の各寄与・多い順・0.5% 未満は省略）
+            // 闘争度の要因内訳（全国 size 加重の各寄与・多い順・0.5% 未満は省略）。頭の 1 行＝今の値と向かう先（2026-12-06 作者「向かう先がパーセントで見える」）
             var milb = new List<(string Label, double V)>
             {
                 (PlayText.MilitancyPartNames[0], mVoice * inv), (PlayText.MilitancyPartNames[1], mWar * inv),
                 (PlayText.MilitancyPartNames[2], mNation * inv), (PlayText.MilitancyPartNames[3], mFamine * inv),
             };
-            string? milTip = null;
+            string? milTip = $"闘争度 {DisplayFormat.Share(milAvg)}（向かう先 {DisplayFormat.Share(milTgtW * inv)}）";
             foreach (var (label, v) in milb.Where(x => x.V > 0.005).OrderByDescending(x => x.V))
             {
                 milTip = (milTip is null ? "" : milTip + "\n") + $"・{label}:+{DisplayFormat.Share(v)}";
@@ -189,7 +185,8 @@ public static class PopTables
             var (held, privTip) = PrivilegeCells(w, cid);
             int layer = PlayText.ClassLayerOf(first);
             lines.Add(new ClassLine(cid, first.ClassName, layer, size, popTotal > 1e-9 ? size / popTotal : 0, size * unemp, unemp,
-                satAvg, milAvg, litAvg, leanNone * inv, leanC * inv, leanL * inv, leanS * inv, tip, satTip, milTip, held, privTip, LayerTip(layer), disW * inv));
+                milAvg, litAvg, leanNone * inv, leanC * inv, leanL * inv, leanS * inv, tip, milTip, held, privTip, LayerTip(layer), disW * inv,
+                $"不満度 {DisplayFormat.Share(disW * inv)}\n慣れた暮らし {DisplayFormat.Share(livRefW * inv)}\n今の暮らし {DisplayFormat.Share(livNowW * inv)}"));   // 不満度＝慣れた暮らしから今の暮らしへの落ち（Politics.Discontent・2026-12-06 作者「不満度は以前出ていた」）
         }
         return lines.Select((l, i) => (l, i)).OrderBy(t => t.l.Layer).ThenBy(t => t.i).Select(t => t.l).ToList();   // 層ごとにまとめる（層の中は最初に現れた順）
     }
@@ -197,16 +194,15 @@ public static class PopTables
     /// <summary>階級の表の既定の形（増減の矢印を添えない）。目録の一覧と問題の一覧・ピン留めが読む。画面は <see cref="Classes"/> に矢印の関数を渡して使う（行の鍵と列は同じ）。</summary>
     public static Table<ClassLine> ClassesPlain { get; } = Classes();
 
-    /// <summary>階級の表（2026-11-11 作者指示）：規模（人数(構成比)）・失業者（人数(失業率)＋増減の矢印）・満足度・不満度・闘争度（増減の矢印）・識字率・特権。
-    /// 支持政党の列は政治の側にある＝ここには置かない。<paramref name="arrow"/>＝列の鍵（unemployed・satisfaction・discontent・militancy）ごとの増減の矢印（無ければ添えない）。</summary>
+    /// <summary>階級の表（2026-11-11 作者指示）：規模（人数(構成比)）・失業者（人数(失業率)＋増減の矢印）・不満度・闘争度（増減の矢印）・識字率・特権。
+    /// 支持政党の列は政治の側にある＝ここには置かない。<paramref name="arrow"/>＝列の鍵（unemployed・discontent・militancy）ごとの増減の矢印（無ければ添えない）。</summary>
     public static Table<ClassLine> Classes(Func<ClassLine, string, string>? arrow = null)
         => new("pop.classes", "階級", Page.Population, (_, w) => ClassLines(w), l => "class." + l.ClassId, l => l.Name,
         [
             Col.Text<ClassLine>("name", "階級", l => l.Name, l => l.Tip),
             Col.Text<ClassLine>("size", "規模", l => $"{DisplayFormat.PopK(l.Size)}（{DisplayFormat.Share(l.Share)}）"),
             Col.Text<ClassLine>("unemployed", "失業者", l => { string a = arrow?.Invoke(l, "unemployed") ?? ""; return l.UnempRate > 0.005 ? $"{DisplayFormat.PopK(l.Unemployed)}（{DisplayFormat.Share(l.UnempRate)}）{a}" : "—"; }),   // 丸めて 0% の階級は「—」。矢印の差分は表示の有無に依らず全階級で採る
-            Col.Text<ClassLine>("satisfaction", "満足度", l => $"{DisplayFormat.Share(l.Satisfaction)}{arrow?.Invoke(l, "satisfaction")}", l => l.SatisfactionTip),
-            Col.Text<ClassLine>("discontent", "不満度", l => $"{DisplayFormat.Share(l.Discontent)}{arrow?.Invoke(l, "discontent")}"),
+            Col.Text<ClassLine>("discontent", "不満度", l => $"{DisplayFormat.Share(l.Discontent)}{arrow?.Invoke(l, "discontent")}", l => l.DiscontentTip),
             Col.Text<ClassLine>("militancy", "闘争度", l => $"{DisplayFormat.Share(l.Militancy)}{arrow?.Invoke(l, "militancy")}", l => l.MilitancyTip),
             Col.Number<ClassLine>("literacy", "識字率", Unit.Share, l => l.Literacy),
             Col.Text<ClassLine>("privileges", "特権", l => l.Privileges, l => l.PrivilegeTip),
@@ -242,6 +238,17 @@ public static class PopTables
         return [(RuleStateName, dom), (RuleLocalName, loc), (RuleForeignName, foreign), (RuleUngovernedName, ungov)];
     }
 
+    /// <summary>州の主食の作柄＝州の収穫係数×緯度帯の天候（作物の病気は本体から消えた＝main (1413)）。</summary>
+    private static double CropFill(Region rg) => rg.HarvestFactor * rg.WeatherBandFactor;
+
+    /// <summary>国の作柄（豊凶×緯度帯の天候）。州ごとに持つ値ではなく国の値の写しなので、州の表の列にせず国の 1 行で出す＝人口で重みづけた州の平均。</summary>
+    public static double NationCropFill(World w)
+    {
+        double sum = 0, size = 0;
+        foreach (var rg in w.Regions) { double n = rg.SumPopulation(); sum += CropFill(rg) * n; size += n; }
+        return size > 1e-9 ? sum / size : 1.0;
+    }
+
     /// <summary>自国の稼働中の州（人口の降順）。</summary>
     public static IReadOnlyList<RegionLine> RegionLines(World w)
     {
@@ -250,21 +257,22 @@ public static class PopTables
         {
             double un = 0;
             foreach (var p in rg.Pops) if (!p.IsSoldier) un += p.Size * p.UnemploymentRate.Value;   // 兵士の〈失業〉＝給与の未払いの割合＝失業者に数えない
-            lines.Add(new RegionLine(rg.Name, rg.SumPopulation(), un, rg.FoodFill, rg.HousingFill, w.Coef.HousingNeedPerUrban > 0, RuleParts(rg), rg.IsPort, rg.PortCapacity));
+            lines.Add(new RegionLine(rg.Name, rg.SumPopulation(), un, rg.FoodFill, rg.HousingFill, w.Coef.HousingNeedPerUrban > 0, RuleParts(rg), rg.IsPort, rg.PortCapacity, rg.RailTrack));
         }
         return lines.Select((l, i) => (l, i)).OrderByDescending(t => t.l.Population).ThenBy(t => t.i).Select(t => t.l).ToList();
     }
 
     /// <summary>州の表（人口・失業者・主食と住居の充足・支配度の 4 区分・港の容量）。</summary>
-    public static Table<RegionLine> Regions { get; } = new("pop.regions", "州の表", Page.Population, (_, w) => RegionLines(w), l => l.Name, l => l.Name,
+    public static Table<RegionLine> Regions { get; } = new("pop.regions", "州の表", Page.ProvinceList, (_, w) => RegionLines(w), l => l.Name, l => l.Name,
     [
         Col.Text<RegionLine>("name", "州名", l => l.Name),
         Col.Number<RegionLine>("population", "人口", Unit.People, l => l.Population),
         Col.Number<RegionLine>("unemployed", "失業者", Unit.People, l => l.Unemployed),
-        Col.Number<RegionLine>("food", "主食の充足", Unit.Share, l => l.FoodFill),
-        Col.Number<RegionLine>("housing", "住居の充足", Unit.Share, l => l.HousingFill, hide: l => !l.HousingShown),
+        Col.Number<RegionLine>("food", "食料", Unit.Share, l => l.FoodFill),
+        Col.Number<RegionLine>("housing", "住宅", Unit.Share, l => l.HousingFill, hide: l => !l.HousingShown),
+        Col.Number<RegionLine>("port", "港湾", Unit.Count, l => l.PortCapacity, hide: l => !l.IsPort),
+        Col.Number<RegionLine>("rail", "路線", Unit.Count, l => l.RailTrack),
         Col.Share<RegionLine>("rule", "支配度", l => new ShareCell(l.Rule, RulePalette)),
-        Col.Number<RegionLine>("port", "港の拡張", Unit.Count, l => l.PortCapacity, hide: l => !l.IsPort),
     ]);
 
     // ===== 宗教と文化の構成 =====
@@ -290,7 +298,7 @@ public static class PopTables
     private static Table<CompositionLine> CompositionTable(string key, string name, bool religion)
         => new(key, name, Page.Population, (_, w) => Composition(w, religion), l => l.Name, l => l.Name,
         [
-            Col.Text<CompositionLine>("name", "名前", l => l.Name),
+            Col.Text<CompositionLine>("name", "名前", l => religion ? ReligionNames.Display(l.Name) : l.Name),
             Col.Number<CompositionLine>("population", "人口", Unit.People, l => l.Population),
             Col.Number<CompositionLine>("share", "割合", Unit.Share, l => l.Share),
         ]);
@@ -352,4 +360,34 @@ public static class PopTables
                 if (!p.IsSoldier && p.AgeShare(10, 15) > 1e-9) { sum += p.ChildLaborRate.Value * p.Size; size += p.Size; }
         return size > 1e-9 ? sum / size : null;
     }
+}
+
+/// <summary>宗教の表示名（作者指摘 2026-11-23「イスラムはイスラム（スンニ）とイスラム（シーア）表記に」）。
+/// シムの中の名（州の宗教・成立の条件・画像の名）はそのまま＝画面に出す時だけ読み替える。ザイド派もシーアの一派なので同じ形に揃える。</summary>
+public static class ReligionNames
+{
+    public static string Display(string? religion) => religion switch
+    {
+        null => "",
+        "イスラム" => "イスラム（スンニ）",
+        "シーア派" => "イスラム（シーア）",
+        "ザイド派" => "イスラム（ザイド）",
+        _ => religion,
+    };
+}
+
+/// <summary>州の地形の表示名（作者 2026-12-09「州の情報に地形情報を追加」）。大河・川は places.json の water_major・water_minor（水運が陸運より安い州）。</summary>
+public static class TerrainNames
+{
+    public static string Of(Terrain t) => t switch
+    {
+        Terrain.Plain => "平野",
+        Terrain.WaterMajor => "大河沿い",
+        Terrain.WaterMinor => "川沿い",
+        Terrain.Hill => "丘陵",
+        Terrain.Forest => "森林",
+        Terrain.Mountain => "山地",
+        Terrain.Barren => "荒れ地",
+        _ => "",
+    };
 }

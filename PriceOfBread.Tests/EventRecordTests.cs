@@ -51,61 +51,61 @@ public class EventRecordTests
                 var a = EventRef.Actor(A); var b = EventRef.Target(B); var t3 = EventRef.Third(T3);
                 string old = "旧名国", newName = "新名国";
                 C(EventForm.Renamed, [EventRef.Of(EventRole.Actor, A, old), EventRef.Of(EventRole.Target, A, newName)], [], $"{Y} {old}が{newName}の成立を宣言した");
-                C(EventForm.DependencyDefected, [a, b], [d2, d0, d1], $"{Y} {A.Name}が{B.Name}への従属から離反（闘争度{d2:F2}・軍{d0:F1}＞抑え{d1:F1}）");
+                C(EventForm.DependencyDefected, [a, b], [d2, d0, d1], $"{Y} {A.Name}が{B.Name}への従属から離反した");
                 C(EventForm.AllianceBroken, [a, b], [d0], $"{Y} {A.Name}と{B.Name}の同盟が破棄（緊張{d0:F0}）");
-                C(EventForm.Submitted, [a, b], [], $"{Y} {A.Name}が{B.Name}に屈服（緊張緩和）");
-                C(EventForm.WarDeclared, [a, b], [d0], $"{Y} {A.Name}×{B.Name} 開戦（緊張{d0:F0}）");
-                C(EventForm.SuzerainJoined, [a, b, t3], [], $"{Y} {A.Name}が宗主として参戦→{B.Name}（{T3.Name}を防衛）");
+                C(EventForm.Submitted, [a, b], [], $"{Y} {A.Name}が{B.Name}に屈服した");
+                C(EventForm.WarDeclared, [a, b], [d0], $"{Y} {A.Name}と{B.Name}が開戦した");
+                C(EventForm.SuzerainJoined, [a, b, t3], [], $"{Y} {A.Name}が{T3.Name}を守るため、{B.Name}との戦争に加わった");
                 foreach (bool secession in new[] { true, false })
-                    C(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, [a, b], [], secession ? $"{Y} {A.Name}が{B.Name}からの独立を宣言＝分離独立戦争" : $"{Y} {B.Name}で内戦＝{A.Name}が地図の上に立った");
+                    C(secession ? EventForm.SecessionWar : EventForm.CivilWarBegan, [a, b], [], secession ? $"{Y} {A.Name}が{B.Name}からの独立を宣言した（分離独立戦争）" : $"{Y} {B.Name}で内戦が起き、{A.Name}が立った");
                 foreach (bool hopeless in new[] { true, false })
                     C(hopeless ? EventForm.CallDeclinedHopeless : EventForm.CallDeclinedCrisis, [a, b], [], $"{Y} {A.Name}が{B.Name}の参戦要請を見送り（" + (hopeless ? "勝ち目がない" : "国難") + "）");
                 for (int depth = 0; depth <= 2; depth += 2)
-                    C(depth > 0 ? EventForm.AllyJoinedChain : EventForm.AllyJoined, [a, b], [depth + 1], $"{Y} {A.Name}が同盟により参戦→{B.Name}" + (depth > 0 ? $"（連鎖{depth + 1}段目）" : ""));
+                    C(depth > 0 ? EventForm.AllyJoinedChain : EventForm.AllyJoined, [a, b], [depth + 1], $"{Y} {A.Name}が同盟に従い、{B.Name}との戦争に加わった");
                 C(EventForm.CallRefused, [a, b], [], $"{Y} {A.Name}が{B.Name}の参戦要請を拒否（同盟の信義に傷）");
-                C(EventForm.UnificationWar, [a, b], [s2], $"{Y} {A.Name}が統一の機運={s2}へ・必要州を求め{B.Name}に宣戦");
-                C(EventForm.AllianceFormed, [a, b], [], $"{Y} {A.Name}と{B.Name}が防衛同盟を締結");
-                C(EventForm.InvadedAnnexed, [a, b], [n], $"{Y} {A.Name}が{B.Name}を侵略（併合・植民地+{n}）");
-                C(EventForm.InvadedSubmitted, [a, b], [], $"{Y} {A.Name}が{B.Name}に屈服し属国化（侵略）");
+                C(EventForm.UnificationWar, [a, b], [s2], $"{Y} {A.Name}が{s2}への統一を掲げ、{B.Name}に宣戦した");
+                C(EventForm.AllianceFormed, [a, b], [], $"{Y} {A.Name}と{B.Name}が防衛同盟を結んだ");
+                C(EventForm.InvadedAnnexed, [a, b], [n], $"{Y} {A.Name}が{B.Name}を侵略し、{n}州を植民地にした");
+                C(EventForm.InvadedSubmitted, [a, b], [], $"{Y} {A.Name}が{B.Name}に屈服し、属国になった");
                 C(EventForm.InvasionResisted, [a, b], [], $"{Y} {A.Name}が{B.Name}の侵略に抗して開戦");
                 C(EventForm.ColonyAbsorbed, [a], [s2], $"{Y} {s2}は{A.Name}が既に州として保有＝住民は州へ");
                 C(EventForm.Mediated, [a, b, t3], [], $"{Y} {T3.Name}の調停で{A.Name}と{B.Name}が矛を収めた");
                 C(EventForm.MediationRefused, [a, b], [], $"{Y} {A.Name}が{B.Name}の調停を拒んだ");
                 C(EventForm.Battle, [a, b], [s0, s1, Math.Abs(d1)], $"{Y} {A.Name}が{B.Name}に{s0}で{s1}（戦勝点+{Math.Abs(d1):0.000}）");
                 C(EventForm.IndependenceMediated, [a, b], [], $"{Y} {A.Name}の独立が確定（列強の調停・{B.Name}からの分離）");
-                C(EventForm.CivilWarPartition, [a, b], [], $"{Y} {B.Name}の内戦は膠着のまま終わった＝分断（{A.Name}が存続）");
+                C(EventForm.CivilWarPartition, [a, b], [], $"{Y} {B.Name}の内戦は膠着のまま終わり、{A.Name}が残った（分断）");
                 foreach (double s in new[] { d1, d2 })
-                    C(EventForm.WhitePeace, [a, b], [s], $"{Y} {A.Name}×{B.Name} 白紙講和（戦勝点{s:+0.00;-0.00;0.00}）");
+                    C(EventForm.WhitePeace, [a, b], [s], $"{Y} {A.Name}と{B.Name}が白紙で講和した");
                 C(EventForm.IndependenceWon, [a, b], [], $"{Y} {A.Name}の独立が確定（{B.Name}が分離戦に敗北）");
-                C(EventForm.RevolutionWon, [a, b], [], $"{Y} {B.Name}の内戦は{A.Name}の勝利＝革命の成就（政体の交代・再統合）");
-                C(EventForm.CivilWarCrushed, [a, b], [], $"{Y} {B.Name}が内戦を鎮定＝{A.Name}を再併合");
+                C(EventForm.RevolutionWon, [a, b], [], $"{Y} {B.Name}の内戦は{A.Name}の勝利に終わった（革命の成就・政体の交代）");
+                C(EventForm.CivilWarCrushed, [a, b], [], $"{Y} {B.Name}が内戦を鎮め、{A.Name}を再併合した");
                 foreach (var captNames in new[] { new List<string>(), new List<string> { "甲", "乙" } })
                 {
                     int captured = captNames.Count;
-                    C(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, [a, b], [d2, d0, captured, string.Join("/", captNames)],
-                        $"{Y} {A.Name}が{B.Name}に勝利（戦勝点{d2:0.00}）:{(captured > 0 ? $"植民地+{captured}[{string.Join("/", captNames)}]・" : "")}賠償{d0:F0}");
+                    C(captured > 0 ? EventForm.VictoryColonies : EventForm.Victory, [a, b], [d2, d0, captured, string.Join("・", captNames)],
+                        $"{Y} {A.Name}が{B.Name}に勝利し、{(captured > 0 ? $"植民地{captured}州（{string.Join("・", captNames)}）と" : "")}賠償{d0:F0}を得た");
                 }
                 C(EventForm.ForeignShareGained, [EventRef.Place(R), a], [d2], $"{Y} {A.Name}が{R.Name}に外国の持分+{d2:P0}を得た");   // (1740) 条約港の 2 つの型を 1 つへ
-                C(EventForm.Vassalized, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を属国化（統治コスト高・戦勝点{d2:0.00}）");
-                C(EventForm.Protectorate, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を従属化（単州の同族国=併合不能のため保護国・戦勝点{d2:0.00}）");
-                C(EventForm.RegimeImposed, [a, b], [d2], $"{Y} {A.Name}が{B.Name}の政体を矯正（矯正講和・戦勝点{d2:0.00}）");
+                C(EventForm.Vassalized, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を属国にした");
+                C(EventForm.Protectorate, [a, b], [d2], $"{Y} {A.Name}が{B.Name}を保護国にした");
+                C(EventForm.RegimeImposed, [a, b], [d2], $"{Y} {A.Name}が講和で{B.Name}の政体を改めさせた");
                 C(EventForm.SuzeraintyTaken, [a, b, t3], [], $"{Y} {A.Name}が{B.Name}から{T3.Name}の宗主権を引き継ぐ（圧勝の講和）");
                 string loserName = B.Name;
-                C(EventForm.RegionCeded, [a, EventRef.Of(EventRole.Target, B, loserName), EventRef.Place(R)], [], $"{Y} {A.Name}が{loserName}から{R.Name}を州移転（領土再編）");
+                C(EventForm.RegionCeded, [a, EventRef.Of(EventRole.Target, B, loserName), EventRef.Place(R)], [], $"{Y} {A.Name}が{loserName}から{R.Name}を割譲させた");
                 C(EventForm.GovernmentFled, [a, EventRef.Place(R), EventRef.Place2(R2), b], [], $"{Y} {A.Name}の政府は{R.Name}へ移った（首都{R2.Name}は{B.Name}の手に）");
                 C(EventForm.RumpReturned, [a, b], [], $"{Y} {A.Name}は立ち行かず{B.Name}へ平和的に復帰した");
-                C(EventForm.Reabsorbed, [a, b], [], $"{Y} {A.Name}は{B.Name}へ再併合された＝操作国は{B.Name}");
+                C(EventForm.Reabsorbed, [a, b], [], $"{Y} {A.Name}は{B.Name}へ再併合された（以後は{B.Name}として続ける）");
                 string regime = PlayText.PolityRegimeJa(Polity.ConstitutionalMonarchy);
                 foreach (string spentName in new[] { "", $"（{s2}の蜂起を鎮圧）" })
-                    C(EventForm.ReabsorbedAfterWar, [a, b], [spentName, regime], $"{Y} {B.Name}が{A.Name}を再併合＝内戦の傷跡だけが残った{spentName}");
-                C(EventForm.ReunifiedUnderRegime, [a, b], ["", regime], $"{Y} {A.Name}が{B.Name}を制した＝{regime}の下で再統一");
-                C(EventForm.ReunifiedByDemand, [a, b], ["", regime], $"{Y} {A.Name}の要求が通り{B.Name}へ再統一");
+                    C(EventForm.ReabsorbedAfterWar, [a, b], [spentName, regime], $"{Y} {B.Name}が{A.Name}を再併合し、内戦の傷跡だけが残った{spentName}");
+                C(EventForm.ReunifiedUnderRegime, [a, b], ["", regime], $"{Y} {A.Name}が{B.Name}を制し、{regime}の下で再統一した");
+                C(EventForm.ReunifiedByDemand, [a, b], ["", regime], $"{Y} {A.Name}の要求が通り、{B.Name}は再統一された");
                 foreach (var owner in new[] { A, Pn })
                     C(owner is not null ? EventForm.CanalOpenedHeld : EventForm.CanalOpenedNeutral, [EventRef.Actor(owner)], [s2], $"{Y} {s2}が開通（{(owner is { } o ? o.Name + "が扼す" : "中立")}）");
                 string capName = R.Name;
-                C(EventForm.CapitalMoved, [a, EventRef.Place(R)], [], $"{Y} {A.Name}が{capName}へ遷都");
+                C(EventForm.CapitalMoved, [a, EventRef.Place(R)], [], $"{Y} {A.Name}が{capName}へ都を移した");
                 foreach (var sp in new[] { A, Pn })
-                    C(EventForm.Epidemic, [EventRef.Place(R), EventRef.Actor(sp)], [d0], $"{Y} {R.Name}で疫病が流行（死者{d0:F0}・{sp?.Name}）");
+                    C(EventForm.Epidemic, [EventRef.Place(R), EventRef.Actor(sp)], [d0], $"{Y} {sp?.Name}の{R.Name}で疫病が流行し、{d0:F0}人が亡くなった");
                 C(EventForm.Famine, [a], [d2], $"{Y} {A.Name}が凶作に見舞われた（収穫{d2:P0}）");
                 foreach (var ww in new[] { w, wp })
                 {
@@ -125,15 +125,15 @@ public class EventRecordTests
                 C(EventForm.PrivilegeStripped, [EventRef.Scope(A)], [s0, d2], $"{Y} {s0}の剥離＝受益層の怒り+{d2:F2}");
                 C(EventForm.FactionsMerged, [EventRef.Scope(A)], [s0, s1], $"{Y} {s0}が{s1}に合流した");
                 foreach (var sp in new[] { A, Pn })
-                    C(EventForm.NoConfidence, [EventRef.Actor(sp)], [], $"{Y} {sp?.Name}で内閣不信任＝繰り上げ総選挙");
+                    C(EventForm.NoConfidence, [EventRef.Actor(sp)], [], $"{Y} {sp?.Name}で内閣が不信任され、繰り上げ総選挙になった");
                 C(EventForm.PartyFounded, [a], [s2], $"{Y} {A.Name}で{s2}が結党した");
                 C(EventForm.ManifestoKept, [a], [s2], $"{Y} {A.Name}の与党が公約を果たした（{s2}）");
                 C(EventForm.CrownAbolished, [a], [], $"{Y} {A.Name}の議会が王冠を廃した");
                 C(EventForm.ShogunateToParliament, [a], [], $"{Y} {A.Name}の幕府が倒れ議会が開かれた");
                 C(EventForm.ShogunateToDirectRule, [a], [], $"{Y} {A.Name}の幕府が倒れ親政に復した");
                 C(EventForm.GovernanceChanged, [a], [regime], $"{Y} {A.Name}の統治が変わった（{regime}）");
-                C(EventForm.CapitalRising, [a, EventRef.Place(R)], [], $"{Y} {A.Name}の首都{R.Name}で蜂起＝政府は首都を出て戦う（内戦）");
-                C(EventForm.FactionRose, [a, EventRef.Place(R)], [s2], $"{Y} {A.Name}で{s2}が蜂起し{R.Name}に拠って立った（内戦）");
+                C(EventForm.CapitalRising, [a, EventRef.Place(R)], [], $"{Y} {A.Name}の首都{R.Name}で蜂起が起き、内戦になった");
+                C(EventForm.FactionRose, [a, EventRef.Place(R)], [s2], $"{Y} {A.Name}で{s2}が蜂起し、{R.Name}に拠って内戦を始めた");
                 foreach (bool won in new[] { true, false })
                     C(won ? EventForm.RevoltWon : EventForm.RevoltCrushed, [a], [s2], won ? $"{Y} {A.Name}で{s2}が蜂起し政府が屈した" : $"{Y} {A.Name}で{s2}の蜂起が鎮圧された");
                 C(EventForm.DemandsRaised, [a], [s2, s0], $"{Y} {A.Name}で{s2}が要求を掲げた（{s0}）");
@@ -360,7 +360,7 @@ public class EventRecordTests
         Assert.Equal(an, RoleOf(r, EventRole.Actor).Name);
         Assert.Equal(bn, RoleOf(r, EventRole.Target).Name);
         Assert.Equal(2, r.Refs.Length);
-        Assert.Contains($"{an}×{bn} 開戦", r.Text);
+        Assert.Contains($"{an}と{bn}が開戦", r.Text);
         // 向きを逆にした宣戦（別の組）でも役は呼んだ向きのまま
         var c2 = d.Powers.Single(p => p.Id == 2);
         string cn = c2.Name;
@@ -369,7 +369,7 @@ public class EventRecordTests
         r = NewOne(d.Log, start, EventForm.WarDeclared);
         Assert.Equal(2, RoleOf(r, EventRole.Actor).Id);
         Assert.Equal(0, RoleOf(r, EventRole.Target).Id);
-        Assert.Contains($"{cn}×{an} 開戦", r.Text);
+        Assert.Contains($"{cn}と{an}が開戦", r.Text);
     }
 
     [Fact]
@@ -396,7 +396,7 @@ public class EventRecordTests
         r = NewOne(d.Log, start, EventForm.AllyJoined);
         Assert.Equal(3, RoleOf(r, EventRole.Actor).Id);
         Assert.Equal(5, RoleOf(r, EventRole.Target).Id);
-        Assert.StartsWith($"{r.Year} {player.Name}が同盟により参戦→{enemy.Name}", r.Text);
+        Assert.StartsWith($"{r.Year} {player.Name}が同盟に従い、{enemy.Name}との戦争に加わった", r.Text);
     }
 
     [Fact]

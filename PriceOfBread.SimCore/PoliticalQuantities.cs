@@ -108,6 +108,13 @@ public static class PoliticalQuantities
         return Pos(b);
     }
 
+    /// <summary>Quarterly political-capital refill (amount subtracted from MandateSpent) = max / quarters-to-full * execution rate. Single source for Politics.Step and the law screen's refill display.</summary>
+    public static double PoliticalCapitalRefill(World w, Coefficients c)
+    {
+        double refill = w.PoliticalCapitalMax / Math.Max(1e-9, c.MandateRefillQuarters) * PoliticalCapitalRate(w);
+        return !(refill > 0) ? 0 : refill;
+    }
+
     public static double PoliticalCapitalRate(World w)
     {
         double pe = PowerShares.ParliamentEffective(w);

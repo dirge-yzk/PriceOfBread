@@ -113,7 +113,7 @@ public partial class MainWindow
     private static UiShotDump.UiShotExtra CollectExtra(GameViewModel g)
     {
         var lay = g.Layout;
-        var header = new List<string> { $"国={g.PlayerTitle}", $"暦={g.DateText}", g.TreasuryText, g.DebtHeaderText, g.ExpansionText };
+        var header = new List<string> { $"国={g.PlayerTitle}", $"暦={g.DateText}", g.TreasuryText, $"戦力余剰：{g.ExpansionText}" };
         header.AddRange(g.HeaderStats.Select(h => h.Text));
         header.RemoveAll(string.IsNullOrWhiteSpace);
         var t = new List<TableSnapshot>();
@@ -127,10 +127,11 @@ public partial class MainWindow
         Show(Slot.Population);
         var age = g.AgePyramid;
         var ageRows = Enumerable.Range(0, age.Labels.Count).Select(i => (IReadOnlyList<string>)[age.Labels[i], Fmt.PopFmtK(age.Male[i]), Fmt.PopFmtK(age.Female[i])]).ToList();
+        if (g.CropLine.Length > 0) ageRows.Add([g.CropLine, "", ""]);
         if (g.ChildLaborLine.Length > 0) ageRows.Add([g.ChildLaborLine, "", ""]);
         t.Add(UiShotDump.TextTable("pop.age", "年齢の層", Page.Population, ["層", "男性", "女性"], ageRows));
-        t.Add(UiShotDump.TextTable("pop.births", "出生と死", Page.Population, ["線", "最新", "最小", "最大", "点の数"],
-            [LineRow("粗出生率", g.BirthRateValues, "P2"), LineRow("粗死亡率", g.DeathRateValues, "P2"), LineRow("合計出生率", g.FertilityValues, "F2")]));
+        t.Add(UiShotDump.TextTable("pop.births", "出生と死", Page.Population, ["項目", "最新"],
+            [["粗出生率", g.BirthRateText], ["粗死亡率", g.DeathRateText], ["合計出生率", g.FertilityText]]));
 
         Show(Slot.DiplomacyWar);
         g.RefreshDiplomacyPage();
@@ -147,21 +148,13 @@ public partial class MainWindow
         }
         t.Add(UiShotDump.TextTable("diplomacy.army", "軍事力の必要量", Page.DiplomacyWar, ["名前", "必要量", "実際", "充足率"],
             armyRows.Count == 0 ? [["軍備なし"]] : armyRows, armyRows.Count == 0 ? null : armyGroups));
-        t.Add(UiShotDump.TextTable("diplomacy.factions", "反乱勢力", Page.DiplomacyWar, ["名前", "反乱規模", "結束", g.FactionProximityHeader, "要求"],
+        t.Add(UiShotDump.TextTable("diplomacy.factions", "反乱勢力", Page.DiplomacyWar, ["名前", "反乱規模", "結束", "戦力比", "要求"],
             g.DomesticFactions.Count == 0 ? [["目立った反乱勢力なし"]] : g.DomesticFactions.Select(r => (IReadOnlyList<string>)[r.Name, r.Size, r.Cohesion, r.Strength, r.Demands]).ToList()));
         t.Add(UiShotDump.TextTable("diplomacy.mediation", "他国の戦争", Page.DiplomacyWar, ["戦争", "内容", "調停"],
             g.MediationRows.Count == 0 ? [["他国の戦争なし"]] : g.MediationRows.Select(r => (IReadOnlyList<string>)[r.Title, r.Info, r.CanMediate ? "提案できる" : "不可 " + r.Reason]).ToList()));
 
         Show(Slot.Discovery);   // 発見の表は目録が読む（Build が書く）。ここは見えた瞬間の更新を画面と同じに走らせるだけ
         return new UiShotDump.UiShotExtra(header, t);
-    }
-
-    /// <summary>線グラフの最新・最小・最大・点の数（有限の点だけ）。</summary>
-    private static IReadOnlyList<string> LineRow(string name, IReadOnlyList<double> v, string fmt)
-    {
-        var f = v.Where(double.IsFinite).ToList();
-        if (f.Count == 0) return [name, "—", "—", "—", "0"];
-        return [name, f[^1].ToString(fmt), f.Min().ToString(fmt), f.Max().ToString(fmt), f.Count.ToString()];
     }
 
     /// <summary>時点の終わり：この時点の判定（外側の流れ・表の左端・UI の例外・異常の行）を記録へ。</summary>

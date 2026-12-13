@@ -28,10 +28,20 @@ public sealed partial class ProblemRow : ObservableObject
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsItem))] private bool _isHeader;
     [ObservableProperty] private string _kind = "";
     [ObservableProperty] private string _target = "";
-    [ObservableProperty] private string _sizeText = "";
+    [ObservableProperty] private string _sizeText = "";   // 見出しの件数
+    [ObservableProperty] private string _absText = "";    // 実数の列
+    [ObservableProperty] private string _ratioText = "";  // 割合の列
     [ObservableProperty] private string _trend = "";
+    [ObservableProperty] private string _absHead = "", _ratioHead = "";   // 見出しの行の列の名（種類ごと・作者 2026-12-09「問題の一覧にもヘッダーを追加」）
     public bool IsItem => !IsHeader;
-    public void CopyFrom(ProblemRow s) { IsHeader = s.IsHeader; Kind = s.Kind; Target = s.Target; SizeText = s.SizeText; Trend = s.Trend; }
+    /// <summary>行の絵＝財の問題（不足・停止）は財のアイコン・階級の問題（失業・闘争）は階級の絵。他の種類は null。</summary>
+    public Avalonia.Media.IImage? Icon => !IsItem || Key.IndexOf('|') is not (var bar and > 0) ? null : Key[..bar] switch
+    {
+        "short" or "bankrupt" => PriceOfBread.App.Controls.GoodIcons.OfKey(Key[(bar + 1)..]),
+        "unemp" or "milit" => int.TryParse(Key[(bar + 1)..], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int cid) ? PriceOfBread.App.Controls.ClassIcons.Of(cid) : null,
+        _ => null,
+    };
+    public void CopyFrom(ProblemRow s) { IsHeader = s.IsHeader; Kind = s.Kind; Target = s.Target; SizeText = s.SizeText; AbsText = s.AbsText; RatioText = s.RatioText; Trend = s.Trend; AbsHead = s.AbsHead; RatioHead = s.RatioHead; }
 }
 
 /// <summary>飛び先の要求（ページを開いたあと、表の行・欄へ飛ぶ）。</summary>
@@ -77,15 +87,17 @@ public partial class GameViewModel
             var kind = group.Key;
             var list = group.ToList();
             bool open = _problemExpanded.Contains(kind) || list.Count <= ProblemTopN;
+            var (absHead, ratioHead) = ProblemScan.ColumnNames(kind);
             var h = new ProblemRow("h|" + kind, ActivateProblem)
             {
                 IsHeader = true, Kind = ProblemScan.KindName(kind),
                 SizeText = $"{list.Count}件",   // 件数だけ（旧「4/81」＝見せている数/全数は意味が読めない・2026-11-11 作者指摘）
+                AbsHead = absHead, RatioHead = ratioHead,
             };
             rows.Add(h);
             foreach (var p in open ? list : list.Take(ProblemTopN))
             {
-                rows.Add(new ProblemRow(p.Key, ActivateProblem) { Target = p.Target, SizeText = SizeTextOf(p), Trend = TrendOf(p) });
+                rows.Add(new ProblemRow(p.Key, ActivateProblem) { Target = p.Target, AbsText = AbsTextOf(p), RatioText = p.Ratio is double q ? Fmt.Of(Unit.Share, q) : "", Trend = TrendOf(p) });
                 _problemByRowKey[p.Key] = p;
             }
         }
@@ -93,13 +105,8 @@ public partial class GameViewModel
         OnPropertyChanged(nameof(HasProblems)); OnPropertyChanged(nameof(NoProblems));
     }
 
-    /// <summary>問題の大きさの文字。休止と倒産は棟数（「13棟」）・動かせる法は数が全行 1 で意味が無いので出さない。</summary>
-    private static string SizeTextOf(ProblemItem p) => p.Kind switch
-    {
-        ProblemKind.Bankruptcy => Fmt.Of(p.Unit, p.Size) + "棟",
-        ProblemKind.MovableLaw => "",
-        _ => Fmt.Of(p.Unit, p.Size),
-    };
+    /// <summary>実数の列の文字。休止と倒産は棟数（「13棟」）・値が無い種類は空欄。</summary>
+    private static string AbsTextOf(ProblemItem p) => p.Abs is not double a ? "" : p.Kind == ProblemKind.Bankruptcy ? Fmt.Of(p.AbsUnit, a) + "棟" : Fmt.Of(p.AbsUnit, a);
 
     /// <summary>前の四半期からの向き。基準に無い問題（新しく出た）は上向き・消えた問題は一覧に無いので出ない。</summary>
     private string TrendOf(ProblemItem p)

@@ -29,6 +29,7 @@ public partial class GameView : UserControl
     {
         InitializeComponent();
         Focusable = true;   // 地図が枠に無いとき、スペースなどのキーの受け皿
+        Telegraph.Ordered += order => (DataContext as ViewModels.GameViewModel)?.OrderSpeed(order);
         Loaded += OnViewLoaded;
         Unloaded += OnViewUnloaded;
     }
@@ -78,7 +79,7 @@ public partial class GameView : UserControl
             _keyTop = top;
             top.AddHandler(KeyDownEvent, OnGlobalKeyDown, RoutingStrategies.Tunnel);   // Tunnelのみ（Bubble併記は未処理キーでハンドラが2回走る二重登録だった）
             top.AddHandler(KeyUpEvent, OnGlobalKeyUp, RoutingStrategies.Tunnel);       // 離した側も横取り（理由は OnGlobalKeyUp のコメント＝KeyDown を握ってもスペースがボタンを押す）
-            if (top is Window win) win.WindowState = WindowState.FullScreen;   // ゲーム開始（地図を開いた時）＝フルスクリーン
+            if (top is Window win && (Program.UiShotDir is null || Program.UiShotVisible)) win.WindowState = WindowState.FullScreen;   // ゲーム開始（地図を開いた時）＝フルスクリーン
         }
         if (_vmHooked is null && DataContext is ViewModels.GameViewModel vm)
         {
@@ -112,23 +113,38 @@ public partial class GameView : UserControl
 
     private void FocusRow(Control page, ViewModels.FocusRequest r, int attempt)
     {
-        var tv = page.GetVisualDescendants().OfType<Controls.TableView>().FirstOrDefault(t => t.Snapshot?.Key == r.TableKey);
-        if (tv?.FocusRow(r.RowKey) == true) return;
+        // 見えている表だけ（生産は盤の形と財の流れの形が同じ財の表を持ち、片方は隠れている・2026-12-05）
+        // 段に割った表（FlowTable の "#番号"・発見の ".left"／".right"）は元の鍵で引き、その行を持つ段を探す（2026-12-09 作者「財の不足クリック時には、該当財をハイライト」
+        // ＝旧は鍵の完全一致で、段に割った価格の表（"market.prices#0"…）へは一度も着かなかった）
+        bool hit = false;
+        foreach (var tv in page.GetVisualDescendants().OfType<Controls.TableView>()
+                     .Where(t => t.Snapshot is { } s && Controls.TableSnapshot.BaseKey(s.Key) == r.TableKey && t.IsEffectivelyVisible))
+        {
+            if (!hit && tv.FocusRow(r.RowKey)) hit = true;
+            else tv.ClearFocusMark();   // 他の段に残った前回の目印を消す
+        }
+        if (hit) return;
         if (attempt < 4) Dispatcher.UIThread.Post(() => FocusRow(page, r, attempt + 1), DispatcherPriority.Background);
     }
 
     private void OnGlobalKeyDown(object? sender, KeyEventArgs e)
     {
         if (Program.UiShotDir is not null) return;   // 無人の撮影の間は本物のキーを受けない（撮影は VM の口を直接呼ぶ＝外から届いたキーで配置が動いて撮影がずれた回があった）
-        if (e.Source is ComboBox or TextBox) return;
+        if (e.Source is ComboBox) return;   // 文字の入力欄は無い（表の絞り込みは廃止＝ページを開いてもキーが欄に取られず、Q はそのまま窓を閉じる）
         if ((e.Source as Control)?.FindAncestorOfType<ComboBox>() is not null) return;   // ComboBox展開中は Source が ComboBoxItem 等になる＝祖先でもガード
         if (DataContext is not ViewModels.GameViewModel vm) return;
         // モーダル（確認/Escメニュー/#106外交・戦争・国内危機ポップアップ）表示中はタブ・速度・停止系ショートカットを無視（Esc/F5/F9/F11は従来どおり）
         bool modal = vm.AnyPopupOpen;   // ★2026-08-24：VM側の1本と同じ集合（旧＝ここに列挙していて**選挙モーダルが漏れ**、公示中にスペースで時間が動いた）
-        // ページのキー（PageKeys.Priority の QWERASDFZXCV＝空きのキーも含む）と Tab。モーダル中は何もしない
-        char? letter = e.Key >= Key.A && e.Key <= Key.Z && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0 ? (char)('A' + (e.Key - Key.A)) : null;
+        // ページのキー（PageKeys.Priority の QWERASDFZXCV）と Tab と速度（数字の 1〜3＝上の段とテンキーの両方・2026-12-09）。モーダル中は何もしない
+        bool plain = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) == 0;
+        char? letter = !plain ? null
+            : e.Key is >= Key.A and <= Key.Z ? (char)('A' + (e.Key - Key.A))
+            : e.Key is >= Key.D0 and <= Key.D9 ? (char)('0' + (e.Key - Key.D0))
+            : e.Key is >= Key.NumPad0 and <= Key.NumPad9 ? (char)('0' + (e.Key - Key.NumPad0))
+            : null;
         bool isPriorityKey = letter is { } lc && PageKeys.Priority.Contains(lc);
-        if (modal && (e.Key is Key.Space or Key.Tab or (>= Key.D1 and <= Key.D3) or (>= Key.NumPad1 and <= Key.NumPad3) || isPriorityKey)) return;
+        bool isSpeedKey = letter is >= '1' and <= '3';
+        if (modal && (e.Key is Key.Space or Key.Tab || isSpeedKey || isPriorityKey)) return;
         // 押しっぱなしのリピート（毎秒30回）を捨てる。Avalonia 12 の KeyEventArgs にリピートの印は無いので、握ったキーを1つ覚えて同じキーの再入を捨てる
         //（Windowsのリピートは最後に押した1キーだけ＝覚えるのは1つで足りる）。これが無いと切り替え系（スペース＝停止/再開・ページと地図のキー・F11・Esc）は
         // 離した時の状態が押した長さ任せになり、F5/F9 は押している間ずっと保存/読込が走る。
@@ -139,19 +155,14 @@ public partial class GameView : UserControl
             vm.TogglePauseCommand.Execute(null);
             // 押すたびフォーカスを地図へ集める。理由＝パネルやモーダルを閉じてフォーカス先の要素が木から消えると焦点が null のまま誰も戻さず、
             // 以後キーが届かない経路ができるから（これまでの MapHost.Focus() の呼び手は Loaded の1回と地図の押下だけだった）。
-            // ⚠ フォーカスを奪うので**文字入力欄があるとその入力が切れる**。上のガードで TextBox/ComboBox が Source のときは既に抜けている（現状 TextBox は0個）。
+            // ⚠ フォーカスを奪うので**文字入力欄があるとその入力が切れる**。上のガードで ComboBox が Source のときは既に抜けている（文字入力欄は0個）。
             // スライダーの矢印キー微調整も外れるため、フォーカスを戻すのは**スペースだけ**に限る（他のキーは握るだけ）。
             FocusSink();
             e.Handled = true;
         }
-        else if (e.Key is >= Key.D1 and <= Key.D3)
+        else if (isSpeedKey)
         {
-            vm.SetSpeedCommand.Execute(((int)e.Key - (int)Key.D0).ToString());
-            e.Handled = true;
-        }
-        else if (e.Key is >= Key.NumPad1 and <= Key.NumPad3)
-        {
-            vm.SetSpeedCommand.Execute(((int)e.Key - (int)Key.NumPad0).ToString());
+            vm.OrderSpeed(letter!.Value - '0');   // 2026-12-09 作者「速度は1-2-3ボタンに戻す」（12-06 の F1〜F3 から）。止まっている時もその速さで動き出す（計器の扇を押すのと同じ・2026-11-28）
             e.Handled = true;
         }
         // F11＝フルスクリーンの切替（開始時は全画面。ウィンドウへ戻す安全弁）
@@ -160,8 +171,8 @@ public partial class GameView : UserControl
             if (_keyTop is Window w) w.WindowState = w.WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
             e.Handled = true;
         }
-        // ページのキー（作者の指示 2026-10-23「QWERASDFZXCV の優先度で、順に埋める」・2026-11-04「生産は Tab・市場が Q・地図のキーは無い」・2026-11-11「窓の開閉」）：
-        // 割り当ては本体の PageKeys が持つ（Q 市場・清算・貿易・W 財政と貨幣・E 人口・R 政治と法・A 外交と戦争・S 発見・DFZXCV 空き）。
+        // ページのキー（作者の指示 2026-10-23「QWERASDFZXCV の優先度で、順に埋める」・2026-11-04「生産は Tab・財価格が Q・地図のキーは無い」・2026-11-11「窓の開閉」）：
+        // 割り当ては本体の PageKeys が持つ（2026-12-09：Q 価格・W 貿易・E 収支・R 金融・A POP・S 州の一覧・D 法律・F 政権・Z 外交・X 発見・空きは C・V）。
         // 浮かぶ窓の開閉の切り替え（開いていれば閉じ・閉じていれば開いて前へ）。空きのキーは何もしない。Tab（背景の生産と地図の切り替え）は上で処理する。
         else if (letter is { } ch && SlotInfo.OfKey(ch) is { } slot) { vm.OpenSlotCommand.Execute(slot); e.Handled = true; }
         else if (isPriorityKey) e.Handled = true;   // 空きのキー＝何も開かない（押下だけ握る）

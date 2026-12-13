@@ -15,13 +15,13 @@ public class DisplayCatalogTests
     [Fact]
     public void キーは生産がTab_残りのページが作者の優先度の列を前から順_地図にキーは無く_空きが残る()
     {
-        Assert.Equal("QWERASDFZXCV", PageKeys.Priority);
+        Assert.Equal("QWERASDFZXCV", PageKeys.Priority);   // 2026-12-09 作者：数字は速度へ戻し、W・A・S・D のカメラを廃止してページへ
         var pages = Enum.GetValues<Page>();
-        Assert.Equal(7, pages.Length);
+        Assert.Equal(11, pages.Length);   // 州の一覧を人口から分けた（2026-12-05 作者の指摘 15）
         Assert.Equal('\0', PageKeys.Key(Page.Production));
-        var lettered = pages.Where(p => p != Page.Production).ToArray();
-        Assert.Equal("QWERAS", new string(lettered.Select(PageKeys.Key).ToArray()));
-        Assert.Equal("DFZXCV", PageKeys.FreeKeys);
+        var lettered = PageKeys.HeaderOrder.Where(p => p != Page.Production).ToArray();   // 並びの順に前から
+        Assert.Equal("QWERASDFZX", new string(lettered.Select(PageKeys.Key).ToArray()));
+        Assert.Equal("CV", PageKeys.FreeKeys);   // 10 ページに 12 字＝C・V が空き
         // 重なりが無く、ページと空きで列が過不足なく埋まる
         string all = new string(lettered.Select(PageKeys.Key).ToArray()) + PageKeys.FreeKeys;
         Assert.Equal(PageKeys.Priority, all);
@@ -39,12 +39,24 @@ public class DisplayCatalogTests
             Assert.Equal(p, PageKeys.PageOfKey(PageKeys.Key(p)));
             Assert.Equal(p, PageKeys.PageOfKey(char.ToLowerInvariant(PageKeys.Key(p))));
         }
-        Assert.Null(PageKeys.PageOfKey('F'));   // 地図のキーは無い
+        Assert.Null(PageKeys.PageOfKey('1'));   // 数字は速度＝ページを引かない（2026-12-09）
+        Assert.Null(PageKeys.PageOfKey('C'));   // 空き
+        Assert.Equal(Page.Market, PageKeys.HeaderOrder[1]); Assert.Equal(Page.Discovery, PageKeys.HeaderOrder[^1]);
         Assert.Null(PageKeys.PageOfKey('\0'));
-        Assert.Null(PageKeys.PageOfKey('Z'));
+        Assert.Null(PageKeys.PageOfKey('V'));
         Assert.Equal("生産", PageKeys.Name(Page.Production));
         Assert.Equal("Tab：生産", PageKeys.ButtonText(Page.Production));
-        Assert.Equal("Q：市場と貿易", PageKeys.ButtonText(Page.Market));
+        Assert.Equal("Q：価格", PageKeys.ButtonText(Page.Market));
+        Assert.Equal("W：貿易", PageKeys.ButtonText(Page.Trade));
+        Assert.Equal("R：金融", PageKeys.ButtonText(Page.Finance));   // 並びの 5 番目（生産を除き 4 番目）＝優先度の列から R
+        // 押し釦の並び（1 か所）：貿易は財の価格のすぐ右・全てのページが 1 度ずつ
+        Assert.Equal(Page.Trade, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Market) + 1]);
+        Assert.Equal(Page.Finance, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.FiscalMoney) + 1]);   // 金融は財政と貨幣のすぐ右
+        Assert.Equal("F：政権", PageKeys.ButtonText(Page.Rights));   // 政治と法の次＝優先度の列から F
+        Assert.Equal("S：州の一覧", PageKeys.ButtonText(Page.ProvinceList));   // POP のすぐ右
+        Assert.Equal(Page.ProvinceList, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.Population) + 1]);
+        Assert.Equal(Page.Rights, PageKeys.HeaderOrder[PageKeys.HeaderOrder.ToList().IndexOf(Page.PoliticsLaw) + 1]);   // 政治と法のすぐ右
+        Assert.Equal(Enum.GetValues<Page>().OrderBy(p => p).ToList(), PageKeys.HeaderOrder.OrderBy(p => p).ToList());
         Assert.True(DisplayNames.IsValid(PageKeys.MapName));
     }
 
@@ -238,7 +250,7 @@ public class DisplayCatalogTests
     [Fact]
     public void 表の一覧_表の鍵は重ならず_列の鍵と名前は規則に合い_数の列は単位を持つ()
     {
-        Assert.Equal(16, TableCatalog.All.Count);   // 表を足したら一覧と番人の期待を同じ回で直す（統合：段3 の 3 枝の静的な表を全部載せて 15＋階級の既定の形で 16＋発見の政府と思想〔2026-11-11 2 段組み〕で 17・制度の表を政府の行の状態の列へ吸収して 16〔2026-11-12〕。行を呼ぶ側が渡す表〔支出・収入〕は載せない）
+        Assert.Equal(15, TableCatalog.All.Count);   // 設備の表を廃止して 15〔作者の指示 2026-11-29〕。表を足したら一覧と番人の期待を同じ回で直す（統合：段3 の 3 枝の静的な表を全部載せて 15＋階級の既定の形で 16＋発見の政府と思想〔2026-11-11 2 段組み〕で 17・制度の表を政府の行の状態の列へ吸収して 16〔2026-11-12〕。行を呼ぶ側が渡す表〔支出・収入〕は載せない）
         Assert.Equal(TableCatalog.All.Count, TableCatalog.All.Select(t => t.Key).Distinct().Count());
         foreach (var t in TableCatalog.All)
         {

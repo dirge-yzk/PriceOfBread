@@ -141,7 +141,7 @@ public partial class GameViewModel
                 detail += $"\n列強スコア：{score} " + string.Join(" ", linesByPower[pow.Id].Select(l => $"{l.Label}：{l.Points:F1}"));
                 if (unity.Length > 0) detail += "\n" + unity;
                 // 主流の文化/宗教（州ラベルの人口加重多数派）＝下の「民族の隔たり/宗教の隔たり」の素（#62）
-                if (pow.Culture.Length > 0 || pow.Religion.Length > 0) detail += $"\n文化：{pow.Culture}　宗教：{pow.Religion}";
+                if (pow.Culture.Length > 0 || pow.Religion.Length > 0) detail += $"\n文化：{pow.Culture}　宗教：{ReligionNames.Display(pow.Religion)}";
                 if (!isMe && me.Nation is not null)
                 {
                     // 緊張要因＝UIで再導出せず、エンジンの理由別台帳（TensionBreakdown）をそのまま出す（二重真理の解消）。
@@ -184,8 +184,8 @@ public partial class GameViewModel
             string powName = pow.Name;
             // 宣戦布告は 1 本（2026-11-11 作者指示）：統一戦争ができる相手は同じ押し釦の地の色を変え、押すと統一戦争の確かめの窓へ
             object? declare = showUnif && canUnif ? new VerbCell("宣戦布告", true, () => DiploUnifWarCommand.Execute(powName), null, null, UnificationFill)
-                            : showInvade ? new VerbCell("宣戦布告", canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason))
-                            : showUnif ? new VerbCell("宣戦布告", false, () => DiploUnifWarCommand.Execute(powName), null, ReasonTip(unifReason))
+                            : showInvade ? new VerbCell("宣戦布告", canInvade, () => DiploInvadeCommand.Execute(powName), null, ReasonTip(invReason), TipOnHover: true)
+                            : showUnif ? new VerbCell("宣戦布告", false, () => DiploUnifWarCommand.Execute(powName), null, ReasonTip(unifReason), TipOnHover: true)
                             : null;
             rows.Add(new RowData(pow.Name, name, rank,
                 [new NumberCell(oi + 1), new TextCell(name, null, Swatch: NationInk.PolityInk(derived)), new TextCell(badge, null, BadgeFill: badgeFill),
@@ -232,6 +232,7 @@ public partial class GameViewModel
     [ObservableProperty] private string _confirmBody = "";
     [ObservableProperty] private string _confirmAcceptLabel = "";
     [ObservableProperty] private bool _confirmCan;
+    [ObservableProperty] private string _armySkillText = "";
     [ObservableProperty] private string _expansionText = "";   // 遠征余力・主戦論（上部バーに常時表示）
     // ジニ係数のヘッダー枠（_giniHeaderText）は削除（2026-08-10）＝2026-08-02にヘッダー2行目（HeaderStats）へ移設して以来、
     // どこからもバインドされないまま毎 Refresh に空文字を書き込むだけの死コードだった。

@@ -9,9 +9,8 @@ public sealed record FiscalFlows(double EduMonthly, double StateMonopolyMonthly,
 
 /// <summary>予算の表の 1 行（支出か収入の 1 項）。<see cref="Forecast"/>＝予測（目標の段ベース）・<see cref="Actual"/>＝実効（今いま実際に流れている額）。
 /// <see cref="Stage"/>＝その項の段の押し釦（無ければ <see cref="StageCell.None"/>）。<see cref="Tip"/>＝項の名前にカーソルを合わせた時の文。
-/// <see cref="NoForecast"/>＝予測を出さない項（実績だけの項）。<see cref="NoAmounts"/>＝金額を出さない項。
-/// <see cref="Child"/>＝上の行の内訳（陸軍と海軍は軍事費の内訳＝合計には足さない）。</summary>
-public sealed record BudgetLine(string Key, string Name, double Forecast, double Actual, StageCell Stage, string? Tip, bool NoForecast = false, bool NoAmounts = false, bool Child = false);
+/// <see cref="NoForecast"/>＝予測を出さない項（実績だけの項）。<see cref="NoAmounts"/>＝金額を出さない項。</summary>
+public sealed record BudgetLine(string Key, string Name, double Forecast, double Actual, StageCell Stage, string? Tip, bool NoForecast = false, bool NoAmounts = false, bool Total = false);
 
 /// <summary>予算の予想（支出と収入の項・合計）。<see cref="FiscalTables.Budget"/> が盤面を読んで組む。</summary>
 public sealed record BudgetResult(IReadOnlyList<BudgetLine> Spend, IReadOnlyList<BudgetLine> Income,
@@ -99,12 +98,13 @@ public static class FiscalTables
         double ind = Calendar.PerQuarterToPerMonth(w.ModernizationBudget());
 
         // 実績＝国庫の台帳の月の差分（実際に払った額・入った額）。税の 4 行だけは種類ごとの実際の税収（台帳では税収の 1 区分）
+        // 相続税の実績は台帳の「その他の収入」の中にある＝台帳が立っている間はその月の差分を超えない（月のずれで負の行を作らない）
+        double aEstate = f.LedgerDiff.Any(x => x != 0) ? Math.Min(w.LastEstateDutyPerMonth, Math.Max(0, LedgerOf(f, TreasuryCat.OtherIn))) : w.LastEstateDutyPerMonth, estRateNow = Government.InheritanceRate(w.Inheritance), estRateTgt = Government.InheritanceRate(w.Policy.Inheritance);
         double aIncome = w.LastTaxIncomePerMonth.Value, aProg = w.LastTaxProgressivePerMonth.Value, aPoll = w.LastTaxPollPerMonth.Value, aLand = w.LastTaxLandPerMonth.Value;
         double Paid(TreasuryCat cat) => -LedgerOf(f, cat);   // 支出側の払った額（出る＝負なので反転）
         double In(TreasuryCat cat) => LedgerOf(f, cat);      // 収入側の入った額
 
         double pSoldier = w.LastSoldierPayPerMonth.Value;
-        double navShare = w.NavalSpendShare.Value;   // 陸海の配分はエンジン自身の 1 本（NavyUpkeep/(Army+Navy)）
         double colonialUp = (w.LastColonialUpkeepPerMonth * w.FiscalFundingRatio).Value;
         double tribOut = Calendar.PerQuarterToPerMonth(w.LastTributeOutPerQuarter * w.FiscalFundingRatio.Value);
         double tribIn = Calendar.PerQuarterToPerMonth(w.LastTributeInPerQuarter);
@@ -119,15 +119,13 @@ public static class FiscalTables
             + string.Concat(PlayText.ExplainTerms(w, "AdminEfficiency").Select(t => "\n" + PlayText.SignedLine(t.Delta, t.Reason, v => DisplayFormat.Share(v))));
         string Pair(double target, double eff) => $"目標 {DisplayFormat.Share(target)}　実効 {DisplayFormat.Share(eff)}";
 
-        BudgetLine Line(string key, string name, double fc, double ac, StageCell? st = null, string? tip = null, bool noFc = false, bool noAmounts = false, bool child = false)
-            => new(key, name, fc, ac, st ?? StageCell.None, tip, noFc, noAmounts, child);
+        BudgetLine Line(string key, string name, double fc, double ac, StageCell? st = null, string? tip = null, bool noFc = false, bool noAmounts = false)
+            => new(key, name, fc, ac, st ?? StageCell.None, tip, noFc, noAmounts);
 
         var spend = new List<BudgetLine>
         {
-            // 軍事費の段は合計だけに掛かる＝段と合計の額を 1 行に置く。陸海の 2 行は地理が決めた比で合計が割れた結果＝その内訳（合計には足さない）
+            // 軍事費の段は合計だけに掛かる＝段と合計の額を 1 行に置く（陸海の内訳の行は作者指示 2026-11-23 で消した）
             Line("military", "軍事費", mil + pSoldier, Paid(TreasuryCat.Army) + Paid(TreasuryCat.Navy), FiscalStageOf(w, nameof(NationPolicy.MilitarySpendingTarget))),
-            Line("army", "うち陸軍維持費", mil * (1 - navShare) + pSoldier, Paid(TreasuryCat.Army), tip: Pair(w.Policy.ArmyUpkeepTarget, w.ArmyUpkeep.Value), child: true),
-            Line("navy", "うち海軍維持費", mil * navShare, Paid(TreasuryCat.Navy), tip: Pair(w.Policy.NavyUpkeepTarget, w.NavyUpkeep.Value), child: true),
             Line("admin", "行政費", admin, Paid(TreasuryCat.Admin), Lever(w, "行政費", 0, 1, () => w.AdminSpending, () => w.Policy.AdminSpendingTarget, v => w.Policy.AdminSpendingTarget = v), adminTip),
             Line("education", "教育費", f.EduMonthly, Paid(TreasuryCat.Education), FiscalStageOf(w, nameof(NationPolicy.EducationSpendingTarget)), PlayText.EducationSpendingText(w)),
             Line("welfare", "社会保障", wel, Paid(TreasuryCat.Welfare), StageGate.Of(w, LawCatalog.In(LawSlot.Welfare).First()), Pair(w.Policy.SocialSecurityTarget, w.SocialSecurity)),
@@ -150,6 +148,9 @@ public static class FiscalTables
             Line("progressiveTax", "累進課税", gProg, aProg, FiscalStageOf(w, nameof(NationPolicy.ProgressiveTaxTarget)), Pair(w.Policy.ProgressiveTaxTarget, w.ProgressiveTax)),
             Line("pollTax", "人頭税", gPoll, aPoll, FiscalStageOf(w, nameof(NationPolicy.PollTaxTarget)), Pair(w.Policy.PollTaxTarget, w.PollTax)),
             Line("landTax", "土地税", gLand, aLand, FiscalStageOf(w, nameof(NationPolicy.LandTaxTarget)), Pair(w.Policy.LandTaxTarget, w.LandTax)),
+            // 相続税：実績＝エンジンが書く今月の相続の移転（台帳では「その他の収入」の区分＝下の台帳の行から同じ額を引く）。
+            //   予測＝実績×（目標の率÷今の率）。今の率が 0 の間は額の素（亡くなった人の貯蓄）を読む口が無い＝予測の列は空ける
+            Line("estateDuty", "相続税", estRateNow > 0 ? aEstate * estRateTgt / estRateNow : 0, aEstate, StageGate.Of(w, LawCatalog.In(LawSlot.Estate).First()), noFc: !(estRateNow > 0) && estRateTgt > 0),
             // 専売に率のレバーは無い（材を選ぶのみ＝生産ページの財ごと）。ここは対象の広さ・実効率・実績
             Line("monopoly", "専売", f.StateMonopolyMonthly, In(TreasuryCat.StateMonopoly), tip: $"負担 {DisplayFormat.Share(w.StateMonopolyBreadth)}　実効 {DisplayFormat.Share(w.StateMonopolyBreadth * c.StateMonopolyMargin)}"),
             Line("tariff", "関税", tariffGross, In(TreasuryCat.Tariff),
@@ -166,6 +167,7 @@ public static class FiscalTables
         {
             if (covered.Contains(item.Cat)) continue;
             double d = LedgerOf(f, item.Cat);
+            if (item.Cat == TreasuryCat.OtherIn && f.LedgerDiff.Any(x => x != 0)) d -= aEstate;   // 相続税は上の行が出す（同じ額を 2 度数えない・台帳がまだ立っていない間は引かない）
             if (!(Math.Abs(d) >= 50.0)) continue;   // 表示の解像度（£0.1k 刻み）で 0 になる額は行にしない（下の「その他」へ畳む）
             if (item.Cat == TreasuryCat.WarCost && d > 0) income.Add(Line("reparationsIn", "賠償の受け取り", 0, d, noFc: true));   // 賠償を受け取った月は戦費の区分が正＝収入の側の行にする（戦費の行は払った額だけ）
             else if (item.Side == FiscalSide.Outlay) spend.Add(Line("cat." + item.Cat, item.Name, 0, -d, noFc: true));
@@ -173,7 +175,7 @@ public static class FiscalTables
         }
 
         // 行にしなかった小さい区分と税の 4 行の食い違いは、台帳の収支との差として側ごとに「その他」へ畳む＝実績の合計の差が国庫の収支（台帳）と厳密に一致する（V1）
-        double ActSum(List<BudgetLine> ls) => ls.Where(l => !l.NoAmounts && !l.Child).Sum(l => l.Actual);
+        double ActSum(List<BudgetLine> ls) => ls.Where(l => !l.NoAmounts).Sum(l => l.Actual);
         double rest = LedgerBalance(f) - (ActSum(income) - ActSum(spend));
         //   同じ側に台帳の区分の「その他の収入／その他の支出」の行が既にあれば、その行が受ける（「その他の収入」と「その他」の 2 行が並ばない・2026-11-12）
         if (f.LedgerDiff.Any(x => x != 0) && rest >= 0.5) AddRest(income, "restIn", "cat.OtherIn", rest);
@@ -188,7 +190,7 @@ public static class FiscalTables
             Smooth(income, "tributeIn", "restIn", "cat.OtherIn", tribIn, In(TreasuryCat.TributeIn));
         }
 
-        double Fc(List<BudgetLine> ls) => ls.Where(l => !l.NoAmounts && !l.Child && !l.NoForecast).Sum(l => l.Forecast);
+        double Fc(List<BudgetLine> ls) => ls.Where(l => !l.NoAmounts && !l.NoForecast).Sum(l => l.Forecast);
         return new BudgetResult(spend, income, Fc(spend), ActSum(spend), Fc(income), ActSum(income));
     }
 
@@ -231,13 +233,17 @@ public static class FiscalTables
     /// <summary>収入の表の実績の列の名。</summary>
     public const string IncomeActualName = "入った額";
 
-    /// <summary>支出の表（予算の予想の支出の項）。</summary>
+    /// <summary>支出の表（予算の予想の支出の項）。一番下の行＝合計（作者指示 2026-11-23「収入と支出の合計は一番下の行に」）。</summary>
     public static Table<BudgetLine> Spend(BudgetResult r)
-        => new("fiscal.spend", "支出", Page.FiscalMoney, (_, _) => r.Spend, l => l.Key, l => l.Name, BudgetColumns(SpendActualName));
+        => new("fiscal.spend", "支出", Page.FiscalMoney, (_, _) => WithTotal(r.Spend, "spend.total", r.SpendForecast, r.SpendActual), l => l.Key, l => l.Name, BudgetColumns(SpendActualName), Total: l => l.Total);
 
-    /// <summary>収入の表（予算の予想の収入の項）。</summary>
+    /// <summary>収入の表（予算の予想の収入の項）。一番下の行＝合計。</summary>
     public static Table<BudgetLine> Income(BudgetResult r)
-        => new("fiscal.income", "収入", Page.FiscalMoney, (_, _) => r.Income, l => l.Key, l => l.Name, BudgetColumns(IncomeActualName));
+        => new("fiscal.income", "収入", Page.FiscalMoney, (_, _) => WithTotal(r.Income, "income.total", r.IncomeForecast, r.IncomeActual), l => l.Key, l => l.Name, BudgetColumns(IncomeActualName), Total: l => l.Total);
+
+    /// <summary>項の行の後に合計の行を足す（予測と実績の合計は予算の予想が数えた額そのもの＝行の足し直しはしない）。項が無ければ足さない。</summary>
+    private static IReadOnlyList<BudgetLine> WithTotal(IReadOnlyList<BudgetLine> side, string key, double forecast, double actual)
+        => side.Count == 0 ? side : [.. side, new BudgetLine(key, "合計", forecast, actual, StageCell.None, null, Total: true)];
 
     // ===== 国庫の台帳の合計 =====
 
@@ -265,12 +271,21 @@ public static class FiscalTables
             && w.FiscalFundingRatio >= c0.GoldStandardMinFunding;
     }
 
-    private static IReadOnlyList<FinanceLine> FinanceLines(World w)
+    /// <summary>名目 GDP の世界順位（国の一覧と同じ国の集合＝国力の並びに出る実国家で、自国より大きい国の数＋1）。ヘッダーの GDP の線の題が読む。</summary>
+    public static int GdpRank(MultiNationSim sim, World w)
+    {
+        var gdp = w.NominalGdpPerMonth;   // 名目の 1 本（型のまま比べる）（国の一覧の詳細・対年 GDP 比と同じ値）
+        int rank = 1;
+        foreach (var p in sim.Diplomacy.Powers) if (p.Nation is { } nw && nw != w && nw.NominalGdpPerMonth > gdp) rank++;
+        return rank;
+    }
+
+    private static IReadOnlyList<FinanceLine> FinanceLines(MultiNationSim sim, World w)
     {
         var rows = new List<FinanceLine>
         {
             new("price", "物価（開始時比）", PlayText.PriceLevelText(w), StageCell.None, null),
-            new("fx", "為替", PlayText.ExchangeRateText(w), StageCell.None, null),
+            new("fx", "通貨価値", PlayText.ExchangeRateText(w), StageCell.None, null),
         };
         if (w.ExportsByGood is not null && w.ImportsByGood is not null)   // 貿易収支＝市場の輸出と輸入の総額（市場の表の総額と同じ源・月割）の差。決済の前は出さない
         {
@@ -304,7 +319,7 @@ public static class FiscalTables
     }
 
     /// <summary>金融の表（物価・為替・金利・通貨制度・資本移動・通貨改革）。</summary>
-    public static Table<FinanceLine> Finance { get; } = new("fiscal.finance", "金融", Page.FiscalMoney, (_, w) => FinanceLines(w), l => l.Key, l => l.Name,
+    public static Table<FinanceLine> Finance { get; } = new("fiscal.finance", "金融", Page.Finance, FinanceLines, l => l.Key, l => l.Name,
     [
         Col.Text<FinanceLine>("name", "項目", l => l.Name, l => l.Tip),
         Col.Text<FinanceLine>("value", "現在", l => l.Value),
@@ -317,7 +332,6 @@ public static class FiscalTables
     {
         var rows = new List<DebtLine>();
         double gdpYear = w.NominalGdpPerMonth.Value > 1e-9 ? Math.Min(9.99, Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(w.NominalGdpPerMonth)).Value) : 0;
-        rows.Add(new("debt", "国債", "残高", DisplayFormat.Money(w.GovDebt.Value)));
         rows.Add(new("debtGdp", "国債", "対年GDP", $"{DisplayFormat.Share(gdpYear)}"));
         rows.Add(new("bondRate", "国債", "金利", $"{DisplayFormat.Share(w.GovBondRatePerYear)}"));
         rows.Add(new("bondPrice", "国債", "債券価格", $"{DisplayFormat.Share(w.BondPrice)}"));
@@ -325,6 +339,7 @@ public static class FiscalTables
         if (w.AusterityIntensity > 0) rows.Add(new("austerity", "国債", "債務緊縮の強度", $"{DisplayFormat.Share(w.AusterityIntensity)}"));
         if (w.CumulativeDevaluation > 1) rows.Add(new("devaluation", "国債", "切下げ累計", DisplayFormat.Money(w.CumulativeDevaluation)));
         if (w.FiscalFundingRatio.Value < 1) rows.Add(new("funding", "国債", "支払い率", $"{DisplayFormat.Share(w.FiscalFundingRatio)}"));
+        if (w.InsolvencyMonths > 0) rows.Add(new("arrears", "国債", "未払いの累計", $"月の請求の{w.InsolvencyMonths:F1}か月分"));
         rows.Add(new("credit", "外資信用", "総合の評点", $"{DisplayFormat.Share(w.CreditRating)}"));
         rows.Add(new("creditDebt", "外資信用", "国債残高の評点", $"{DisplayFormat.Share(w.CreditDebtTerm)}"));
         rows.Add(new("creditGold", "外資信用", "兌換の評点", $"{DisplayFormat.Share(w.CreditGoldTerm)}"));
@@ -337,7 +352,7 @@ public static class FiscalTables
     }
 
     /// <summary>国債と外資信用の表（群＝国債・外資信用）。外資の流れの月の標本は App が採る（<see cref="FiscalFlows"/>）。</summary>
-    public static Table<DebtLine> DebtOf(FiscalFlows f) => new("fiscal.debt", "国債と外資信用", Page.FiscalMoney, (_, w) => DebtLines(w, f), l => l.Key, l => l.Name,
+    public static Table<DebtLine> DebtOf(FiscalFlows f) => new("fiscal.debt", "国債と外資信用", Page.Finance, (_, w) => DebtLines(w, f), l => l.Key, l => l.Name,
     [
         Col.Text<DebtLine>("name", "項目", l => l.Name),
         Col.Text<DebtLine>("value", "現在", l => l.Value),
