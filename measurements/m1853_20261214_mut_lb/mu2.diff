@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/MultiNationSim.cs b/PriceOfBread.SimCore/MultiNationSim.cs
+index ca629115b..e9ac6c850 100644
+--- a/PriceOfBread.SimCore/MultiNationSim.cs
++++ b/PriceOfBread.SimCore/MultiNationSim.cs
+@@ -1545,7 +1545,7 @@ public sealed class MultiNationSim
+                 premium *= 1.0 + Geo.DistanceKm(src.Latitude, src.Longitude, dst.Latitude, dst.Longitude) / Diplomacy.DistanceNormKm;
+                 double perHead = _coef.RecruitCostPerHead * premium;
+                 if (!(perHead > 0) || !double.IsFinite(perHead)) continue;
+-                double heads = System.Math.Min(dst.RecruitBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value);
++                double heads = System.Math.Min(dst.RecruitBudget / perHead, pool * _coef.RecruitMaxFracOfSource.Value) * (1.0 - 0.5);
+                 if (!(heads > 1e-9)) continue;
+                 if (heads > bestHeads) { bestHeads = heads; bestS = sIdx; bestSrcR = srcR; bestCost = perHead; }
+             }

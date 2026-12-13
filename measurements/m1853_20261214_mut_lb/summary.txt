@@ -1,0 +1,16 @@
+none	G1	緑
+none	G2	緑
+none	G3	緑
+none	G4	緑
+mu1	G1	緑
+mu1	G2	赤
+mu1	G3	緑
+mu1	G4	緑
+mu2	G1	緑
+mu2	G2	緑
+mu2	G3	赤
+mu2	G4	緑
+mu3	G1	緑
+mu3	G2	緑
+mu3	G3	緑
+mu3	G4	赤

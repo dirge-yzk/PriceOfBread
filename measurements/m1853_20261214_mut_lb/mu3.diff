@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 6fae4b161..5fead811b 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -589,6 +589,7 @@ public static class EconomyStep
+         double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap) : 0;
+         // 塩の王室専売・茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
+         double monRent = gi == Catalog.SaltId || gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
++        if (region.ArtisanPopIndex >= 0 && gi >= 0) { double tot = 0, art = 0; foreach (var pr in region.Producers) { if (pr.GoodId != gi || !(pr.Output > 0)) continue; tot += pr.Output; if (pr.LaborPopIndex == region.ArtisanPopIndex && pr.OwnerPopIndex == region.ArtisanPopIndex) art += pr.Output; } if (tot > Eps) monRent += 0.15 * PoliticalQuantities.Clamp01(art / tot); }
+         return (stateMonop, distM, monRent, insure);
+     }
+ 

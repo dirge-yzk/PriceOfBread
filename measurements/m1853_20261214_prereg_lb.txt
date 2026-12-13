@@ -146,3 +146,12 @@
 ■ 割り当て
  前半（この担当）：①事前登録 ②実装（旗なし＝消すコミットと試験の書き換えのコミット）③門の試験 ④突然変異（使い捨ての木）→ push。
  後半：腕の前の反証役の指摘を直した後、フルスイート（SKIPINS=1・Tests.Ui を含む・trx で赤を見る・--list-tests と突き合わせ）と走査の番人の束。
+
+■ 追記（実装の後・腕の前・前半の担当）
+ - 事前登録の一覧に無かった書き換え 1 件：PriceOfBread.Tests/InstrumentColumnTests.cs の SellerReach_届きは三つの因子の積（:165〜:172）＝SellerReach の引数から軍需の因子が消えたので〈二つの因子の積〉（access×鎖国の因子）へ。Assert の形は同じ（期待は試験の側の式・12 桁）。区分：旧の規則（軍需の因子）を固定する番人の書き換え（㉜）。
+ - 計器の直し 1 件：InstrumentsTradeskip.cs の TsNewCols（ALL の行の幅）12→11（売り手の区分 4→3）。初めのビルドで TradeSkipC4Tests・TradeSkipC4dTests が〈列数が見出しと違う〉で赤＝計器の幅の写し漏れ（試験のバグではない）＝直して緑。
+ - InstrumentsTests の開いた戦線の試験：資本移動の軸の符号は規則どおり 7（到達・無償）で緑（読み直した値は予言のまま）。
+ - 突然変異の結果（使い捨ての木 D:/PoB_work/wt_c253lb_mut・台本 scripts/instruments/c253lb/run_mut.sh・出力 measurements/m1853_20261214_mut_lb/）：表のとおり
+   none＝G1〜G4 緑・μ1＝G2 だけ赤・μ2＝G3 だけ赤（動いた量の比 0.5）・μ3＝G4 だけ赤。予言の表と一致。
+ - 絞った試験（前半の確かめ・フルスイートではない）：BundleBetaRemovalTests 4・TradeSkipC4*・InstrumentColumnTests.SellerReach・PrivilegeDisplayTests・LawGateFromBoardTests・RetiredNameRosterTests・InstrumentsTests.開いた戦線・AiFirstWaveTests・DormantIdentityTests・StapleSpreadTests・TradeClearingTests・Tests.Ui の PoliticsTablesTests と ProductionDiagTests＝全て緑。
+ - 〔履歴〕の印：SimCore・Display・App の印の集合は前と後で同じ（消した行の印は注の行に残した）。
