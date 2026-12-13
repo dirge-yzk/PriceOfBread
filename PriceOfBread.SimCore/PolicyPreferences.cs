@@ -58,7 +58,8 @@ public static class PolicyPreferences
     }
 
     /// <summary>(1857) 参政権の範囲の法を段 from から 1 段上げた時の量。Threat＝SuffrageConcession×Σ Size×闘争度×Δ算入÷総人口、
-    /// Loss＝Σ Size×声×Δ算入÷今の算入された声の和（分母 0 なら 0）、Gain＝Σ Size×Δ算入÷総人口。上端の段では 3 つとも 0。</summary>
+    /// Loss＝Σ Size×(SeatVoice(上の段)−SeatVoice(下の段))÷Σ Size×SeatVoice(下の段)（(1861) 議席の声の 1 本の定義・分母 0 なら 0＝移民原住民参政権は議席の声を動かさないので 0）、
+    /// Gain＝Σ Size×Δ算入÷総人口。上端の段では 3 つとも 0。</summary>
     internal readonly record struct ScopeTerms(double Threat, double Loss, double Gain);
 
     internal sealed class ScopeCell
@@ -74,34 +75,38 @@ public static class PolicyPreferences
         internal static ScopeTerms[] Compute(World w)
         {
             var c = w.Coef; var s = w.Suffrage; var col = w.ColonialSuffrage; var mig = w.MigrantNativeSuffrage;
-            double popAll = 0, vCol0 = 0, vCol1 = 0, vCol2 = 0, vHome0 = 0, vHome1 = 0;
-            double[] mil = new double[3], voice = new double[3], pop = new double[3];
+            double popAll = 0;
+            double[] mil = new double[3], voice = new double[3], pop = new double[3], now = new double[3];
             foreach (var (r, p) in w.AllPopsWithRegion())
             {
                 double size = p.Size; popAll += size;
-                double sv = p.Closed || InterestGroups.SuffrageGate(s, p.IsModernElite, c) > 0 ? size * InterestGroups.FranchiseVoice(p, s, c) : 0.0;
+                // (1861) 声は議席の声の 1 本の定義（InterestGroups.SeatVoice）を段を渡して読むだけ＝声の式の写しを置かない。
+                // 各 1 段の下の段（植民地 なし／自国民＝移民は今の段・移民 なし＝植民地は今の段）と上の段の声の差を Σ Size で足す。
+                double fv = InterestGroups.FranchiseVoice(p, s, c);
+                double c0 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.None, mig);
+                double c1 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.OwnNationals, mig);
+                double c2 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.Full, mig);
+                double m0 = InterestGroups.SeatVoice(r, p, fv, col, MigrantNativeSuffrageLaw.None);
+                double m1 = InterestGroups.SeatVoice(r, p, fv, col, MigrantNativeSuffrageLaw.Granted);
+                now[0] += size * c0; now[1] += size * c1; now[2] += size * m0;
+                voice[0] += size * (c1 - c0); voice[1] += size * (c2 - c1); voice[2] += size * (m1 - m0);
                 int k0; double d0, d1 = 0;
                 if (r.Tier == RegionTier.Colonial)
                 {
                     double i0 = InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.None, mig);
                     double i1 = InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.OwnNationals, mig);
                     double i2 = InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.Full, mig);
-                    vCol0 += sv * i0; vCol1 += sv * i1; vCol2 += sv * i2;
                     k0 = 0; d0 = i1 - i0; d1 = i2 - i1;
                 }
                 else
                 {
                     double j0 = InterestGroups.SuffrageInclusion(r, p, col, MigrantNativeSuffrageLaw.None);
                     double j1 = InterestGroups.SuffrageInclusion(r, p, col, MigrantNativeSuffrageLaw.Granted);
-                    vHome0 += sv * j0; vHome1 += sv * j1;
                     k0 = 2; d0 = j1 - j0;
                 }
-                if (d0 > 0) { mil[k0] += size * p.Militancy * d0; voice[k0] += sv * d0; pop[k0] += size * d0; }
-                if (d1 > 0) { mil[1] += size * p.Militancy * d1; voice[1] += sv * d1; pop[1] += size * d1; }
+                if (d0 > 0) { mil[k0] += size * p.Militancy * d0; pop[k0] += size * d0; }
+                if (d1 > 0) { mil[1] += size * p.Militancy * d1; pop[1] += size * d1; }
             }
-            double vHomeNow = mig == MigrantNativeSuffrageLaw.Granted ? vHome1 : vHome0;
-            double vColNow = col == ColonialSuffrageLaw.Full ? vCol2 : col == ColonialSuffrageLaw.OwnNationals ? vCol1 : vCol0;
-            double[] now = [vCol0 + vHomeNow, vCol1 + vHomeNow, vHome0 + vColNow];
             var o = new ScopeTerms[3];
             for (int k = 0; k < 3; k++)
                 o[k] = new ScopeTerms(
