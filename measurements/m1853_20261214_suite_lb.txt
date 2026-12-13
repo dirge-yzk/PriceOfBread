@@ -1,0 +1,35 @@
+# (1853) c253lb フルスイートの記録（後半の担当）
+# 1 回目：木 76176cbd9・走査の束で赤 3（ScalarDeletionTests 1・WriterRatchetTests 2）で止まった（D:/PoB_work/c253lb_work/suite_try1）＝試験だけの直し ef14eed17
+# 2 回目：木 ef14eed17（下）・開始 01:58 終わり 02:21・同時の重い仕事は自分の 1 本（split_suite の 5 本の分け）
+# (1426) split suite 木=/d/PoB_work/wt_c253lb HEAD=ef14eed17 2026-12-14 01:58:28
+list-tests Tests(Category!=FullLength)=3672 分け: H1=36 H2=94 I1=345 I2=441 R=2756 分けの和=3672 Tests.Ui=333 和=4005 FullLength=6
+走査の束 list-tests=279（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   279、スキップ:     0、合計:   279、期間: 2 m 41 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 42 s - PriceOfBread.Tests.dll (net10.0) 壁 286 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 41 s - PriceOfBread.Tests.dll (net10.0) 壁 225 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 4 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 270 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 4 m 53 s - PriceOfBread.Tests.dll (net10.0) 壁 296 秒
+Tests R rc=1 失敗!   -失敗:     1、合格:  2755、スキップ:     0、合計:  2756、期間: 11 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 700 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 700 秒
+  失敗 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである [13 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   333、スキップ:     0、合計:   333、期間: 1 m 29 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 59 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 138・その月の額の和 3770 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 2756・合格 2755・失敗 1・スキップ 0
+trx ui.trx：合計 333・合格 333・失敗 0・スキップ 0
+和：合計 4005・合格 4003・失敗 1・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4005・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-14 02:21:40
+# 赤 1（FlagLifeTableTests）は表のデータだけを 6632276cf で直し、そのクラスだけを回し直した＝合格 4・失敗 0（D:/PoB_work/c253lb_work/rerun/flag.trx）
+# SimCore の差分（ef14eed17..6632276cf）：0 行＝フルスイートの回し直しは要らない
+# mon の selftest：直しの前と後とも〈全て通る〉
