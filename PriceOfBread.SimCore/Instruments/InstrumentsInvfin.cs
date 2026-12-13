@@ -7,7 +7,7 @@ namespace PriceOfBread.SimCore;
 // 呼びは全てエンジンの側の Instruments.On の if の中（この中では On を読まない＝外へ出した呼びは InvfinInstrumentTests が赤にする）。
 public static partial class Instruments
 {
-    internal const string InvfinHeaderText = "quarter\tcall\tyear\tnation\tfxRate\tcapSavPreStock\tothSavPreStock\tinvSavPosPreStock\tdistrust\tdomFlightWant\tcapDomFlightGotInCall\tothDomFlightGotInCall\tabroadDomFlightStockDelta\tcapFlightGotInCall\tothFlightGotInCall\tcapDivPaidInCall\tothDivPaidInCall\tcapInFlightInCall\tothInFlightInCall\tfciInFlightStockDelta\tcapBackInCall\tothBackInCall\tcapNewFlowNetInCall\tothNewFlowNetInCall\tfciNewFlowStockDelta\tabroadNewFlowStockDelta\tcapBondIntInCall\tothBondIntInCall\tcapSavEndStock\tothSavEndStock\tinvSavPosEndStock\tcreditLentSincePrevCall\tcreditRepaidSincePrevCall\tcreditInterestPaidSincePrevCall\tcreditInterestCapitalizedSincePrevCall\tloanRatePerYearAtCall\tcapBackstopSincePrevCall\tnonCapBackstopSincePrevCall\thomeCapSavMinAtBudget\thomeBudgetCallsSincePrevCall";
+    internal const string InvfinHeaderText = "quarter\tcall\tyear\tnation\tfxRate\tcapSavPreStock\tothSavPreStock\tinvSavPosPreStock\tdistrust\tdomFlightWant\tcapDomFlightGotInCall\tothDomFlightGotInCall\tabroadDomFlightStockDelta\tcapFlightGotInCall\tothFlightGotInCall\tcapDivPaidInCall\tothDivPaidInCall\tcapInFlightInCall\tothInFlightInCall\tfciInFlightStockDelta\tcapBackInCall\tothBackInCall\tcapNewFlowNetInCall\tothNewFlowNetInCall\tfciNewFlowStockDelta\tabroadNewFlowStockDelta\tcapBondIntInCall\tothBondIntInCall\tcapSavEndStock\tothSavEndStock\tinvSavPosEndStock\tcreditLentSincePrevCall\tcreditRepaidSincePrevCall\tcapBackstopSincePrevCall\tnonCapBackstopSincePrevCall\thomeCapSavMinAtBudget\thomeBudgetCallsSincePrevCall";
     internal const string InvfinrHeaderText = "quarter\tyear\tnation\tregion\tbudgetCalls\tcapSavNonPositiveCalls\tbudgetZeroCalls\tbudgetPreChillSum\tcapSavAtBudgetMin";
 
     /// <summary>1 回の CapitalMarket.Step の中の欄（国の番号で引く）。C＝資本家・O＝IsInvestor の他の階級・どちらも符号つきの貯蓄の和。</summary>
@@ -27,7 +27,7 @@ public static partial class Instruments
         }
     }
     /// <summary>国ごとの、前の呼びから今の呼びまでの積算（Credit・穴埋め・首都の州の予算）。</summary>
-    sealed class InvfinNat { public double Lent, Repaid, IntPaid, IntCap, BsCap, BsNon, HomeMin = double.PositiveInfinity, LoansPre = double.NaN; public int HomeCalls; }
+    sealed class InvfinNat { public double Lent, Repaid, BsCap, BsNon, HomeMin = double.PositiveInfinity, LoansPre = double.NaN; public int HomeCalls; }
     /// <summary>州ごとの、四半期の中の予算の呼びの積算。</summary>
     sealed class InvfinReg { public int Calls, NonPos, Zero; public double Sum, Min = double.PositiveInfinity; }
     sealed class InvfinSink { public System.IO.StreamWriter? W, WR; public bool Header, HeaderR; }
@@ -49,7 +49,6 @@ public static partial class Instruments
     static double InvfinFci(World w) => w.ForeignCapitalIn.Value;
     static double InvfinAbroad(World w) => w.CapitalAbroad.Value;
     static double InvfinLoans(World w) => w.Bank is { } b ? b.Loans.Value : 0;
-    static double InvfinLoanRate(World w) => w.LoanRatePerYear.Value;
 
     /// <summary>試験用：溜めた invfin_s の行（quarter の列を付ける前）。</summary>
     internal static string InvfinPeek() => _invfinBuf?.ToString() ?? "";
@@ -174,9 +173,9 @@ public static partial class Instruments
         A(st.InC[i]); A(st.InO[i]); A(st.FciIn[i]); A(st.BackC[i]); A(st.BackO[i]);
         A(st.NewC[i]); A(st.NewO[i]); A(st.FciNew[i]); A(st.AbroadNew[i]);
         A(endC - st.HC[i]); A(endO - st.HO[i]); A(endC); A(endO); A(endP);
-        A(a.Lent); A(a.Repaid); A(a.IntPaid); A(a.IntCap); A(InvfinLoanRate(w)); A(a.BsCap); A(a.BsNon);
+        A(a.Lent); A(a.Repaid); A(a.BsCap); A(a.BsNon);
         A(a.HomeCalls > 0 ? a.HomeMin : double.NaN); b.Append('\t').Append(InvfinI(a.HomeCalls)).Append('\n');
-        a.Lent = a.Repaid = a.IntPaid = a.IntCap = a.BsCap = a.BsNon = 0; a.HomeMin = double.PositiveInfinity; a.HomeCalls = 0;
+        a.Lent = a.Repaid = a.BsCap = a.BsNon = 0; a.HomeMin = double.PositiveInfinity; a.HomeCalls = 0;
     }
 
     /// <summary>Credit.Step の貸しの段の前（slot 0）と後（1）：与信残高の増えを貸し・減りを縮めに積む。助走の日は数えない。</summary>
@@ -190,16 +189,6 @@ public static partial class Instruments
         if (double.IsNaN(a.LoansPre)) return;
         double d = InvfinLoans(w) - a.LoansPre; a.LoansPre = double.NaN;
         if (d > 0) a.Lent += d; else if (d < 0) a.Repaid -= d;
-    }
-
-    /// <summary>Credit.Step の利息の段：エンジンの局所の払いと繰り入れを積む。</summary>
-    internal static void InvfinInterest(World w, double paid, double capitalized)
-    {
-        _invfinEntries++;
-        if (!InvfinWanted()) return;
-        if (w.WarmupFrozen) return;
-        var a = InvfinNats.GetValue(w, _ => new InvfinNat());
-        a.IntPaid += paid; a.IntCap += capitalized;
     }
 
     /// <summary>BackstopNegativeSavings の移しの前：負の貯蓄の大きさを資本家とそれ以外に積む。</summary>

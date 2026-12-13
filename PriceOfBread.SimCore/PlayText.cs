@@ -184,12 +184,11 @@ public static class PlayText
     public static string ModernizationText(double frac, double budget, double? spentQuarter, double spentTotal)
         => $"★近代化投資 {frac:P0}（枠 {budget:N0}・実際の支出 " + (spentQuarter is { } q ? $"{q:N0}（直近の四半期）・累計 {spentTotal:N0}）" : $"累計 {spentTotal:N0}）");
 
-    /// <summary>(1683) (d) 銀行と信用の 1 行。貸出金利は World.LoanRatePerYear＝スプレッド＋重み×政策金利（既定は両方 0＝0.0% は値どおり）。</summary>
+    /// <summary>(1683) (d) 銀行と信用の 1 行（貸しの残高と金融過熱度）。</summary>
     public static string BankLine(World w)
     {
-        var c = w.Coef;
         string loans = w.Bank is null ? "—" : $"{w.Bank.Loans.Value:N0}";
-        return $"銀行と信用： 貸しの残高 {loans}　貸出金利（実効） {w.LoanRatePerYear.Value:P1}＝スプレッド {c.LoanSpreadPerYear.Value:P1}＋政策金利の重み {c.PolicyRateLoanWeight:F2}×政策金利 {w.InterestRate:P0}　金融過熱度 {w.FinancialHeat:F2}";
+        return $"銀行と信用： 貸しの残高 {loans}　金融過熱度 {w.FinancialHeat:F2}";
     }
 
     /// <summary>(1683) (e) 交戦中の戦争 1 本の戦況の行（自国側の戦勝点・経過の月）。厭戦は廃止の名＝PlayHarness の報告の行が出す。</summary>
