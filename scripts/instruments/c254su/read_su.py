@@ -30,15 +30,10 @@ def read(d, seeds):
     nat_q = 0; cen_q = 0; col_q = 0; mig_q = 0
     end_col = 0; end_mig = 0; end_n = 0
     law_at = {}  # (seed, quarter, nation) -> (col, mig, suffrage)
+    # 追記（腕の前の反証役の中・低の指摘）：参政権の段（0 なし・1 制限選挙・2 男子普通選挙・3 普通選挙）ごとの内訳
+    stg_q = defaultdict(lambda: [0, 0, 0])   # 段 -> [国×四半期, 植民地≠0, 移民≠0]
+    end_stg = defaultdict(lambda: [0, 0, 0])
     for s in seeds:
-        r = rows(os.path.join(d, f'lawstep_s{s}.tsv'))
-        if r is None:
-            missing.append(f'lawstep_s{s}')
-        else:
-            for x in r:
-                if x['axis'] in AX:
-                    up = fl(x['toStage']) > fl(x['fromStage'])
-                    ls_n[(x['axis'], 'up' if up else 'down', x['writerCode'])] += 1
         r = rows(os.path.join(d, f'monlaw_s{s}.tsv'))
         if r is None:
             missing.append(f'monlaw_s{s}'); continue
@@ -48,13 +43,47 @@ def read(d, seeds):
             c, m, su = fl(x['ColonialSuffrage']), fl(x['MigrantNativeSuffrage']), fl(x['Suffrage'])
             law_at[(s, q, n)] = (c, m, su)
             nat_q += 1; cen_q += su >= 1; col_q += c != 0; mig_q += m != 0
+            g = stg_q[int(su) if su == su else -1]; g[0] += 1; g[1] += c != 0; g[2] += m != 0
             if n not in last or q >= last[n][0]:
-                last[n] = (q, c, m)
+                last[n] = (q, c, m, su)
         qmax = max(v[0] for v in last.values()) if last else -1
-        for n, (q, c, m) in last.items():
+        for n, (q, c, m, su) in last.items():
             if q == qmax:
                 end_n += 1; end_col += c != 0; end_mig += m != 0
+                g = end_stg[int(su) if su == su else -1]; g[0] += 1; g[1] += c != 0; g[2] += m != 0
+    ls_stage = defaultdict(int)
+    seq = defaultdict(list)   # (seed, nation, axis) -> [(quarter, +1|-1)]
+    for s in seeds:
+        r = rows(os.path.join(d, f'lawstep_s{s}.tsv'))
+        if r is None:
+            missing.append(f'lawstep_s{s}'); continue
+        for x in r:
+            if x['axis'] in AX:
+                up = fl(x['toStage']) > fl(x['fromStage'])
+                ls_n[(x['axis'], 'up' if up else 'down', x['writerCode'])] += 1
+                law = law_at.get((s, int(x['quarter']), x['nation']))
+                su = int(law[2]) if law is not None and law[2] == law[2] else -1
+                ls_stage[(x['axis'], 'up' if up else 'down', f'suffrage{su}')] += 1
+                seq[(s, x['nation'], x['axis'])].append((int(x['quarter']), 1 if up else -1))
     out['A_lawstep'] = dict(sorted(ls_n.items()))
+    out['A_lawstep_by_suffrage'] = dict(sorted(ls_stage.items()))
+    # 往復：国×種×軸ごとに向きが反転した回数と、上げも下げもあった国×種の数
+    rt = defaultdict(lambda: [0, 0, 0])   # 軸 -> [動いた国×種, 上げと下げの両方, 向きの反転の和]
+    for (s, n, ax), v in seq.items():
+        v.sort()
+        dirs = [d_ for _, d_ in v]
+        a = rt[ax]; a[0] += 1; a[1] += (1 in dirs and -1 in dirs)
+        a[2] += sum(1 for i in range(1, len(dirs)) if dirs[i] != dirs[i - 1])
+    out['A_roundtrip_nationseeds_moved_both_reversals'] = {ax: tuple(rt[ax]) for ax in AX}
+    out['B_by_suffrage_natq_col_mig'] = {k: tuple(v) for k, v in sorted(stg_q.items())}
+    out['B_end_by_suffrage_n_col_mig'] = {k: tuple(v) for k, v in sorted(end_stg.items())}
+    # 狙いの観測 (b)（事前登録 段 4 の追記）：植民地参政権の lawstep＞0 なら働いた。移民は記録。
+    col_steps = sum(v for k, v in ls_n.items() if k[0] == 'ColonialSuffrage')
+    mig_steps = sum(v for k, v in ls_n.items() if k[0] == 'MigrantNativeSuffrage')
+    out['J_b_col_lawstep'] = col_steps
+    out['J_b_mig_lawstep'] = mig_steps
+    out['J_b_this_band'] = ('働いた（植民地参政権の lawstep>0）' if col_steps > 0
+                            else ('働かなかった（2 法とも 0）' if mig_steps == 0 else '働かなかった（植民地参政権が 0・移民だけ動いた）'))
     out['B_end_nations'] = end_n
     out['B_end_col_ne0'] = end_col
     out['B_end_mig_ne0'] = end_mig
@@ -97,6 +126,7 @@ def read(d, seeds):
     # D・F：声の表
     dsum = [0, 0.0, 0.0, 0.0, 0.0]
     fcnt = defaultdict(int)
+    fstg = defaultdict(int)   # (参政権の段, 項) -> 件数（追記：F の段ごとの内訳）
     for s in seeds:
         r = rows(os.path.join(d, f'sf_s{s}.tsv'))
         if r is None:
@@ -112,6 +142,7 @@ def read(d, seeds):
             if t is None or not (t[2] > 0) or not (vs > 0):
                 continue
             fcnt['n'] += 1
+            sg = f'suffrage{int(law[2])}'
             # 植民地参政権 なし→自国民：加わる声＝植民地の声×植民地の中核度（人口の重み）・脅し＝Σ植民地 pop·mil·core÷総人口
             if law[0] == 0 and t[3] > 0:
                 fcnt['col_n'] += 1
@@ -119,18 +150,21 @@ def read(d, seeds):
                 thc = t[0] / t[2]
                 fcnt['col_thr_gt_loss'] += thc > lossc
                 fcnt['col_any_excl'] += t[4] > 0
+                fstg[(sg, 'col_n')] += 1; fstg[(sg, 'col_thr_gt_loss')] += thc > lossc
             if law[1] == 0:
                 fcnt['mig_n'] += 1
                 lossm = max(0.0, vsc - vs) / vs
                 thm = t[1] / t[2]
                 fcnt['mig_thr_gt_loss'] += thm > lossm
                 fcnt['mig_any_excl'] += t[1] > 0
+                fstg[(sg, 'mig_n')] += 1; fstg[(sg, 'mig_thr_gt_loss')] += thm > lossm
     out['D_sf_rows'] = dsum[0]
     out['D_sf_mean_colonialVoteWeight'] = dsum[1] / dsum[0] if dsum[0] else float('nan')
     out['D_sf_mean_scopedColOnly_over_all'] = dsum[2] / dsum[0] if dsum[0] else float('nan')
     out['D_sf_mean_scoped_over_all'] = dsum[3] / dsum[0] if dsum[0] else float('nan')
     for k in ('n', 'col_n', 'col_any_excl', 'col_thr_gt_loss', 'mig_n', 'mig_any_excl', 'mig_thr_gt_loss'):
         out[f'F_{k}'] = fcnt[k]
+    out['F_by_suffrage'] = dict(sorted(fstg.items()))
     out['missing'] = missing
     return out
 

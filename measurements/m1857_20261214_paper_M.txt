@@ -1,5 +1,12 @@
 # read_su.py base=D:/PoB_work/keep_1856/base_ins arm=- seeds=1..10
 A_lawstep	{}
+A_lawstep_by_suffrage	{}
+A_roundtrip_nationseeds_moved_both_reversals	{'ColonialSuffrage': (0, 0, 0), 'MigrantNativeSuffrage': (0, 0, 0)}
+B_by_suffrage_natq_col_mig	{0: (127992, 0, 0), 1: (256072, 0, 0), 2: (24236, 0, 0)}
+B_end_by_suffrage_n_col_mig	{0: (84, 0, 0), 1: (506, 0, 0), 2: (22, 0, 0)}
+J_b_col_lawstep	0
+J_b_mig_lawstep	0
+J_b_this_band	働かなかった（2 法とも 0）
 B_end_nations	612
 B_end_col_ne0	0
 B_end_mig_ne0	0
@@ -29,4 +36,5 @@ F_col_thr_gt_loss	7794
 F_mig_n	64569
 F_mig_any_excl	64532
 F_mig_thr_gt_loss	22
+F_by_suffrage	{('suffrage1', 'col_n'): 17884, ('suffrage1', 'col_thr_gt_loss'): 7794, ('suffrage1', 'mig_n'): 60410, ('suffrage1', 'mig_thr_gt_loss'): 22, ('suffrage2', 'col_n'): 1073, ('suffrage2', 'col_thr_gt_loss'): 0, ('suffrage2', 'mig_n'): 4159, ('suffrage2', 'mig_thr_gt_loss'): 0}
 missing	[]
