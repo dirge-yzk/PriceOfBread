@@ -123,3 +123,14 @@ G4 消した名が無い（反射）：World・NationPolicy・Coefficients・Reg
  (f) 突然変異の結果：予言の表どおり（mu1→G2 赤・mu2→G3 赤・mu3→G1 赤・他は緑）＝measurements/m1849_20261213_mut_al.txt。
  (g) 機能の台帳：錨の取り直しは scripts/instruments/c252al/reanchor_al.py（行のずれ 174 本・消した仕組みの行 15 本を消した印へ）。ledger_check の引けない錨 1582→1563・下側の門は通る。
  (h) この追記は実装の後・腕の前に書いた（門・予言の数は変えていない・件数の予言だけ (a) で 1 本直した）。
+
+== 追記 2（腕の前の反証役の指摘の反映・フルスイートの前・後半の担当 Opus 5.5・12-13 22:50） ==
+ 反証役（opus・読むだけ）の指摘：高 0・中 3・低 2。全て結果（フルスイート・腕）を見る前に反映した。
+ (a) 中：scripts/instruments/flags/flag_life.tsv の OpiumLaborPenalty の行（消した係数）を消した。§8 の走査の番人の一覧に FlagLifeTableTests を足す（表の全ての行の名が Coefficients にあること）。区分：消した係数の名簿の行＝旧の規則の番人ではなく、同じ線で消すべき残り。
+ (b) 中：PriceOfBread.Tests/DiscontentReaderTests.cs の〈計器dcont_sの罷業の列は…〉1 本を消した（消した列 strikeRegions・strikeIntensitySum だけを見張る番人）。§9 の〈消す〉の一覧に足す。
+     件数の予言：Category!=FullLength＝4019 − 20 ＋ 4 ＝ 4003（追記 1 (a) の 4004 から 1 本減）・FullLength 6 のまま・Tests.Ui は件数を変えない。
+     §9 の grep を消した列と名（strike・theft・habitlg・Opium・罷業・窃盗・阿片）で Tests と Tests.Ui に引き直した：残りは注・団体交渉の罷業の力（残す物）・Catalog.OpiumId・番人の名簿だけ。
+ (c) 中：阿片の〈困窮の需要〉も消した形は、作者が 12-12 に通した推奨（洗い出し_1212 表 1 行目〈財としての阿片と困窮の需要は残す〉）と違う＝〈AI の推奨・確認待ち〉。形は変えない（一つの財だけの専用の式を残さない）。合流は報告の先頭と台帳 A079 にこの名乗りを書き、記録の欄で清と英の阿片の量（read_al.py の産出・需要・清の輸入・英の輸出）を腕と基線で並べる。
+ (d) 低：InstrumentsTests の開いた戦線は軍需輸出の軸のまま（他の真偽の法は、民間の武器購入が既定で閉じている〔RebelArmsMarketEnabled=0〕・国有化は軸 1 本に 6 法で別の形）。軍需輸出の法は台帳 A079〈誰も動かさない法〉で確かめる側＝消す線がこの軸を替える、と試験の注に書いた。〈次の波〉への申し送りにする。
+ (e) 低：SatisfactionAbolitionTests T2 の空の主張〈上層は盗みを受け取らない〉の塊を消し、:69 の注を〈貯蓄はどちらも変わらない〉に直した（Assert は残す＝G2 と重なるが害はない）。CrimeTests.cs の注 2 か所と Instruments.cs の region_s の見出しの注（ttheftRecipientsEarnedPerMonth）を直した（〔履歴 Instruments.cs#421〕の印は残す）。
+ (f) 門・予言の数・突然変異の表は変えていない。SimCore の変更は Instruments.cs の注 1 行だけ（挙動なし）。
