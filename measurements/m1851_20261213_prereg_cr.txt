@@ -1,0 +1,26 @@
+(1851) 事前登録 c252cr 恒等（道具）：ident_check.py に〈改行だけの不一致〉の札と〈経路の行番号を伏せて比べる〉形を足す
+木 46238da14 から。署名 Sonnet 5.5。道具だけ（SimCore・Tests・App 0 行）。注とコメントだけの線ではないが SimCore 0 行。
+
+[1] 恒等の線・予言 0
+  - 判定の変わる所は 2 つだけ：(a) cmp_report、(b) cmp_ins の cearn_s・cpop_s の分岐。他の表・他の段の判定は旧のまま。
+  - 浮動小数の計算は 0 件（行の字と行数の比べだけ）。紙の台本での新旧の食い違いの数＝0 を期待（S1〜S4 と、基準の成績表の自己比べで確かめる）。
+
+[2] 変える物と重なり
+  - 変える：scripts/instruments/ident/ident_check.py の cmp_report（:96）・cmp_ins の cearn_s・cpop_s の分岐（:562〜:575）・新しい関数 route_masked_same。
+  - 新しい：scripts/instruments/c252cr/selftest_cr.py。
+  - 消す物：無し。読み手（cmp_report の呼び手）：ident_check.py :815・:821、scripts/instruments/c160sx/cmp_armb.py:11（名前は同じ・戻り値は変えない）。c143sp/identz_cmp.py は自前の同名関数＝別物。
+  - 他の線との重なり：al・mp は SimCore・Tests の持ち主で ident_check.py に触れない＝重ならない。
+
+[3] 足す試験（selftest_cr.py・盤面は台本の中で作る）と突然変異
+  S1 基準の成績表 measurements/b10_20261213_m1848_ins の写しを CRLF にした物と比べて〈改行だけ〉の札で ok・FAILS 増 0。
+  S2 同じ写しの 1 行の数字を変えた物で fail（CRLF のままでも本文の違いで fail）。
+  S3 経路の行番号だけが写せずにずれた cearn_s の 2 表（CEARN 未設定＝写せない）で known_hit〈既知の揺れ（行番号を伏せて一致）〉。cpop_s も 1 本。
+  S4 同じ経路で値の列（outTop1PerQuarter）が違う 2 表で〈宣言の無い違い〉（real）。経路のファイル名やの向きが違う表も real。
+  突然変異：μ1 cmp_report の \r 除きを外す→S1 赤。μ2 伏せる形で値の列も伏せる→S4 赤。μ3 行番号以外（ファイル名）も伏せる→S4 の別盤面が赤。差分を measurements/m1851_20261213_mut_*.diff に残す。
+  旗 0 に当たる形（何もしない実装＝伏せる関数が常に False）は S3 が赤になることを紙で確認済みとする（S3 は known を要求）。
+  本物の違いを通さないこと：行番号の数字だけを伏せ、他の列・経路のファイル名・向き・区分はバイトで一致を要す。行の多重集合の比べ＝同じ経路で値が違う行は集合が変わり不一致。
+  走査の番人（㉘）：SimCore・Tests 0 行＝件数の書き換え予言 0。工業化度の許可表・MoneyStock・route_anchors・WriterRatchetTests は触れない。
+  最後の木で既存の selftest（stage_selftest・selftest_savetest・c10tg/removed_cols_selftest_portch・c135ar/selftest_rewritten・c170zi/dry_gr）と selftest_cr を全て緑で回す（数と名を報告）。フルスイートは SimCore・Tests 0 行のため省く。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1848 と名乗り行を除いて全行一致（宣言は ident.sh の旗の字のまま・今までの宣言のまま）。判定行が〈判定: 恒等〉。腕の成績表が CRLF でも本文が同じなら〈改行だけ〉の札つきで ok。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。入れない物：宣言の形・stage.py・ident.sh・0 の 96・0 の 97。
