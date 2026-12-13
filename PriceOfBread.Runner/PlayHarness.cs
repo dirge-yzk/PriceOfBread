@@ -322,16 +322,16 @@ internal static class PlayHarness
         var byClass = new Dictionary<int, (double size, double lit, double sat, double mil, double sav)>();
         var classNames = new SortedDictionary<int, string>();   // ★(405) 階級の番号→名前の表（POP の ClassName の最初の非空）＝報告の階級を番号でなく名前で読める
         var milByClass = new Dictionary<int, double[]>();   // ★(410) 闘争度の目標の 4 本（Pop.MilVoice ほか・★(551) 生活の欄は削除）の人口加重和：階級ごと（画面の階級の表と同じ母集団＝階級の全 POP）
-        var milMass = new double[4]; double massSize = 0;   // ★(410) 同・大衆（ヘッダーの闘争度と同じ母集団＝Politics.IsMassPop）
+        var milMass = new double[3]; double massSize = 0;   // ★(410) 同・大衆（ヘッダーの闘争度と同じ母集団＝Politics.IsMassPop）
         foreach (var r in w.Regions)
         {
             foreach (var p in r.Pops)
             {
                 if (p.ClassName.Length > 0 && !classNames.ContainsKey(p.ClassId)) classNames[p.ClassId] = p.ClassName;
-                if (!milByClass.TryGetValue(p.ClassId, out var mc)) milByClass[p.ClassId] = mc = new double[4];
-                double[] mp = [p.MilVoice, p.MilWar, p.MilNation, p.MilFamine];
-                for (int k = 0; k < 4; k++) mc[k] += mp[k] * p.Size;
-                if (Politics.IsMassPop(p)) { for (int k = 0; k < 4; k++) milMass[k] += mp[k] * p.Size; massSize += p.Size; }
+                if (!milByClass.TryGetValue(p.ClassId, out var mc)) milByClass[p.ClassId] = mc = new double[3];
+                double[] mp = [p.MilVoice, p.MilNation, p.MilFamine];
+                for (int k = 0; k < mp.Length; k++) mc[k] += mp[k] * p.Size;
+                if (Politics.IsMassPop(p)) { for (int k = 0; k < mp.Length; k++) milMass[k] += mp[k] * p.Size; massSize += p.Size; }
                 pop += p.Size; if (p.IsUrban) urbanPop += p.Size;
                 lit += p.Literacy * p.Size; cons += p.Consciousness * p.Size;
                 savings += p.Savings.Value;
@@ -607,7 +607,7 @@ internal static class PlayHarness
                     if (gi < 0) return $"⚠財が無い: {a[2]}";
                     var (ok, priv, why) = w.CanSubsidize(ri, gi);
                     if (!ok) return $"⚠補助金 {a[1]}/{a[2]} 不可：{(why.Length > 0 ? why : "産地なし")}";
-                    if (!PlayFacts.HasFactory(w, w.Regions[ri], gi)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5
+                    if (World.FindFactory(w.Regions[ri], gi) is not { } sp || !(sp.BuiltScale > 1e-9 || sp.StateTarget > 0 || sp.ConstructionLeft > 0 || w.PrivateUnitsOf(sp) > 0)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5
                     if (!double.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double rate)) return $"⚠率が読めない: {a[3]}（0〜1）";
                     if (!double.IsFinite(rate)) return $"⚠率 {a[3]} は有限の数でない＝置かない（0〜1）";   // (1731) tp20 F9：NaN は SetSubsidyRate の丸めで黙って 0 % になる
                     w.SetSubsidyRate(ri, gi, rate);
@@ -940,7 +940,7 @@ internal static class PlayHarness
     private static string MilParts(double[] sum, double size)
     {
         double inv = size > 1e-9 ? 1.0 / size : 0;
-        var shown = Enumerable.Range(0, 4).Select(k => (Name: PlayText.MilitancyPartNames[k], V: sum[k] * inv)).Where(x => x.V > 0.005).OrderByDescending(x => x.V).ToList();
+        var shown = Enumerable.Range(0, PlayText.MilitancyPartNames.Length).Select(k => (Name: PlayText.MilitancyPartNames[k], V: sum[k] * inv)).Where(x => x.V > 0.005).OrderByDescending(x => x.V).ToList();
         return shown.Count == 0 ? "なし" : string.Join(" ", shown.Select(x => $"{x.Name} {x.V:F3}"));
     }
 

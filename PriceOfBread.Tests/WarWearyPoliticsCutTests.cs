@@ -27,21 +27,20 @@ public class WarWearyPoliticsCutTests
         return (sim, w);
     }
 
-    private static (double mil, double milWar) MilAfterStep(World w)
+    private static double MilAfterStep(World w)
     {
         Politics.Step(w, w.Coef);
-        double mil = 0, milWar = 0; int n = 0;
-        foreach (var p in w.AllPops()) { if (p.Size <= 1e-9) continue; mil += p.Militancy * p.Size; milWar += p.MilWar; n++; }
+        double mil = 0; int n = 0;
+        foreach (var p in w.AllPops()) { if (p.Size <= 1e-9) continue; mil += p.Militancy * p.Size; n++; }
         Assert.True(n > 20, $"POP が少ない {n}");
-        return (mil, milWar);
+        return mil;
     }
 
     [Fact]
     public void T1_旗1で闘争度の目標が厭戦に依らない()
     {
-        var (a, aw) = MilAfterStep(Board(0.0));
-        var (b, bw) = MilAfterStep(Board(0.8));
-        Assert.Equal(0.0, bw);
+        double a = MilAfterStep(Board(0.0));
+        double b = MilAfterStep(Board(0.8));
         Assert.Equal(a, b, 12);
     }
 
@@ -62,10 +61,10 @@ public class WarWearyPoliticsCutTests
         Assert.Equal(basis, Politics.CoercionNow(w8, w8.Coef), 12);
     }
 
-    /// <summary>(1377) c146wy T5：計器 scalars_s の dmWar と milWarMean の列が旗を通る（盤面は T1〜T4 と同じ・厭戦 0.8・交戦中）。
+    /// <summary>(1377) c146wy T5：計器 scalars_s の dmWar の列が旗を通る（(1859) milWarMean の列は消えた）（盤面は T1〜T4 と同じ・厭戦 0.8・交戦中）。
     /// 期待値は 0（天命の厭戦の項と闘争度の厭戦の項は消えた）。</summary>
     [Fact]
-    public void T5_計器のdmWarとmilWarMeanは0()
+    public void T5_計器のdmWarは0で_milWarMeanの列は無い()
     {
         const double exh = 0.8;
         string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_wy_" + System.Guid.NewGuid().ToString("N"));
@@ -80,14 +79,14 @@ public class WarWearyPoliticsCutTests
             var lines = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "scalars_s1791.tsv"));
             var h = lines[0].Split('	');
             int iN = System.Array.IndexOf(h, "nation"), iD = System.Array.IndexOf(h, "dmWar"), iM = System.Array.IndexOf(h, "milWarMean"), iA = System.Array.IndexOf(h, "atWar");
-            Assert.True(iN >= 0 && iD >= 0 && iM >= 0 && iA >= 0, "列が無い");
+            Assert.True(iN >= 0 && iD >= 0 && iA >= 0, "列が無い");
+            Assert.Equal(-1, iM);                                  // 消した列（書き手の無い欄の平均）は見出しに無い
             var rows = lines.Skip(1).Select(l => l.Split('	')).Where(r => r[iN] == Instruments.NameOf(w)).ToList();
             Assert.Single(rows);
             var r = rows[0];
             Assert.Equal("1", r[iA]);                          // 前提＝交戦中の行
             double dm = double.Parse(r[iD], System.Globalization.CultureInfo.InvariantCulture);
-            double mw = double.Parse(r[iM], System.Globalization.CultureInfo.InvariantCulture);
-            Assert.Equal(0.0, dm); Assert.Equal(0.0, mw);   // 厭戦 0.8 の交戦中でも 0（エンジンが書いた p.MilWar を計器が平均する経路）
+            Assert.Equal(0.0, dm);   // 厭戦 0.8 の交戦中でも 0
         }
         finally { Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }

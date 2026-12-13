@@ -1,0 +1,66 @@
+m1859 事前登録（波254・線 rn＝恒等・Runner と計器）  2026-12-14  基線 m1856（c9f044598・木 8d677f97a）  署名：Claude Sonnet 5.5
+種類：恒等（結果を変えない変更）。判定は合流の腕 Z だけ。線は ident・M・S11 を回さない。
+
+[1] 恒等の線・予言 0
+  項ごとに 1 コミット（0 の 59・0 の 60・0 の 63 ①）。SimCore の軌道は変わらない（読み手を消すだけ・書き手の無い欄を消すだけ）。
+  予言：成績表 3 枚（M・S11・素）と .cost の件数は m1856 と同じ・推定の秒は ±0。軌道が動いたら恒等でない＝その項を外して報告に回す（結果の前に書く）。
+  浮動小数の順序が変わる箇所：無し（InstrumentsScalars の `mil /= sz` は残し、`milWar /= sz` だけが消える・計器の積算の他の和の順は同じ）。紙の台本で旧と新を数える必要のある箇所は 0。
+  判定の名乗り：〈測った種で一致〉（証明と書かない）。
+
+[2] 消す物と残す物
+ (a) 0 の 59（Runner の補助金の拒み）
+   消す：PlayFacts.HasFactory（PriceOfBread.Runner/PlayFacts.cs:246）。読み手は PlayHarness.cs:610 の 1 か所だけ（grep：SimCore 0・App 0・Display 0・Tests 0・scripts 0）。
+   形：!subsidy の拒みは、本体 World.CanSubsidize が返す理由（産地なし・国営100%）に加え、〈工場が無い〉を Runner の文で本体と同じ生の量で判定する
+       （FindFactory が返した 1 本の BuiltScale>1e-9・StateTarget>0・ConstructionLeft>0・本体の民営の棟 PrivateUnitsOf>0 のどれも無い時）。
+       旧は国営の棟を StateUnitsOf（四捨五入の整数）で数えた＝半棟に満たない国営の持分（BuiltScale が小さい）を〈工場が無い〉と拒んだ＝本体 CanSubsidize（民営持分 > 0 なら可）と食い違った。新は生の量なので同じ答えになる。
+   World.CanSubsidize は変えない：App の GameViewModel.Production.cs:846 が読む＝〈工場が無い〉を足すと画面の品目ボタンの可否が変わる（結果が変わる呼び手がある）ので足さない（指示の恒等を保つ側）。
+   SetFactoryTarget の黙った無視（役務の財）は本体を変えない・Runner の文で名乗るのは既存の TargetFloorNote のまま。
+ (b) 0 の 60（年代記の切り下げ）
+   形：PriceOfBread.Runner/Program.cs の chronicle の動詞の切り下げの判定を、累積の記憶 CumulativeDevaluation の差（> +1・薄れると小さな切り下げを落とす）から
+       国庫の台帳 TreasuryLedger[Devalue] の 1 四半期の差が正、へ替える。判定は PlayFacts.DevalueStep(前, 後) の関数に出す（試験できる形）。
+   間引き lastDevalC（4 四半期に 1 行）：表示の間引きとして残す（スパイラルを年 1 回にする目的・Ev の行の数を抑える）。名乗る＝間引きは件数の判定ではなく表示の都合。
+   消す：Program.cs の pDeval 配列（CumulativeDevaluation の読み手）。World.CumulativeDevaluation の欄は消さない＝本体の読み手が残る（Fiscal.CurrencyMemoryBroken・PlayFacts.GoldReasonNote ほか）。
+   名簿 79 CumulativeDevaluation：年代記の読み手が 1 つ減る（Runner/Program.cs）。
+ (c) 0 の 63 ①（書き手の無い Pop.MilWar）
+   消す：Pop.MilWar（PriceOfBread.SimCore/Model.cs:127）・読み手 4 か所：Display/PopTables.cs:151（mWar）と :174 の内訳の 2 本目・Runner/PlayHarness.cs:332 の mp と配列の長さ（4→3）と MilParts・
+        計器 InstrumentsDiscontent.cs（milWarMeanShare の列・mWar の積算）・InstrumentsScalars.cs（milWarMean の列・milWar の積算）。
+   PlayText.MilitancyPartNames（SimCore/PlayText.cs:5）：4 名から 3 名（政治的疎外・民族的地位・飢餓）へ＝名簿外の持ち主の行へ 1 行触れる（配列の長さが配列の読み手 PopTables・PlayHarness と揃うため）。PlayTextTests:74-75 を 3 名に取り直す。
+   残す：dmWar の列（scalars_s・0 を書く列＝(1385) の前例のまま・今回は消さない）。WarExhaustion の欄と読み手。
+   計器の 2 列：消す（推）。腕 Z の宣言：--removed-cols dcont_s:milWarMeanShare,scalars_s:milWarMean（表:列を列ごと・ident_check.py:58 は ',' で割り、:655 で「表:列」の表の接頭辞でファイルを引く＝dcont_s*.tsv と scalars_s*.tsv に当たる）。
+   保存：SaveGame は反射で全欄を触る（名乗る）。新しい版の往復は savetest がフルスイートの中で回る。旧版の互換は要らない。
+   scripts の読み手（grep）：基準の台本 scripts/instruments/m1856/* は 2 列を読まない（0 件）。古い線の分析台本（dc/an1_dcont.py・r1094/freq.py・rd47/mil_terms.py・ps/an_ps1.py・c146wy/paper_wy.py・r1388/sec_read.py）は
+        当時の腕の出力を読む過去の物＝書き換えない（今の木の出力では列が無い）。
+   名簿：MilWar は名簿（抽象値の一掃）の外・10-16 の廃止の番人の名。消した名＝Pop.MilWar。RetiredNameRosterTests の許可の表（:113-:117）の MilWar の 5 行を消し、名の見張り（:21）は残す。
+ (d) 他の線との重なり（grep 済み）
+   su：PolicyPreferences.cs・SelfPlay.cs（GateAllLawTargets）・Politics.cs（読む口）・InterestGroups.cs・SuffrageScopePrefTests.cs。→ rn は Politics.cs に触れない＝重ならない。PlayText.cs は su の持ち主の外。
+   gi：App/Controls/GoodIcons.cs・Assets/Goods・GoodIconTests。→ 重ならない。
+   Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs：触れない。
+   World に触れない（CanSubsidize は変えない）→ mp の申し送り（StateMonopolyBreadth の予備の道）の追記は不要。
+
+[3] 足す試験と、それぞれを赤にする突然変異
+   T-a（PriceOfBread.Tests.Ui/PlayHarnessRpTests.cs T4 を取り直し＋T4b を足す）：半棟に満たない国営の持分（BuiltScale を小さく・StateUnitsOf==0）の盤面で !subsidy が本体 CanSubsidize と同じ答え（通る）／全く無い盤面は拒む。
+        突然変異 M4a'：拒みの条件を StateUnitsOf（四捨五入の棟）+ PrivateUnitsOf の旧の形へ戻す → T4b が赤。
+   T-b（PlayHarnessRpTests に PlayFacts.DevalueStep の試験＋年代記の関数の試験）：記憶 CumulativeDevaluation が 0 へ薄れても台帳の差が正なら立つ・差 0 や負なら立たない。
+        突然変異 M-b：判定を累積の記憶の比べ（> 前 + 1）へ戻す → T-b が赤。
+   T-c（PriceOfBread.Tests/ScalarDeletionTests.cs・RetiredNameRosterTests.cs・InstrumentsTests 近傍の新しい試験）：反射で Pop に MilWar の欄が無い／dcont_s と scalars_s の見出しの列数＝1 行の値の数／見出しに milWarMeanShare・milWarMean が無い。
+        突然変異 M-c：見出しに milWarMeanShare を戻す（値は足さない）→ 列数の試験が赤。
+   書き換える既存の試験（旧の欄を固定していた番人）：ScalarDeletionTests.cs:242-248（MilWarMax＝欄を読む→闘争度そのものの主張だけ・既に MilTotal の Assert がある＝それを残す・Assert は弱めない）・
+        WarWearyPoliticsCutTests.cs:30-36・:90 と T1 の bw（欄の読みを消し・T1 は mil の一致だけ・T5 は dmWar の列が 0 の主張だけ）・RevoltIgnitionTests.cs:125（noble.MilWar の項を式から消す・他の 2 項は残す）・
+        RetiredNameRosterTests.cs:113-117 の表の 5 行を消す（件数の番人＝★(764) の静的な件数・予言：MilWar の許可の表 5 行→0 行・:196-210 の Judge の自己試験は架空の名前 A.cs/B.cs＝触れない）・PlayTextTests.cs:74-75（4→3 名）。
+   ソースを走査する番人の点検（㉘）と書き換える件数の予言（㉑）：
+        RetiredNameRoster の許可の表：MilWar 5 行を 0 に（他の名の行は不変）。WriterRatchetTests の宣言の表・route_anchors.tsv の鍵の行・`new MoneyStock(` の件数（255・不変）・工業化度の読み手の許可表は不変（grep 済み＝触れない）。
+        走査に当たる所：新しいコードに「MilWar」の語を書かない（コメントにも）。
+
+[4] 腕 Z（合流がそのまま渡す）
+   --removed-cols dcont_s:milWarMeanShare,scalars_s:milWarMean
+   --tests-delta は合流が数える（足す試験 約 +5・消す試験 0・基準 4004）。--grown-ok・--added-tables・--cost-allow は無し。
+   計器の表は全部の表で回す（計器の本体に触れるため）。素の 5 種・計器つき 10 種が m1856 と名乗り行を除いて全行一致、列の差は上の 2 列の宣言だけ。
+   段は stage.py が選ぶ（列の宣言があるので段 2 の見込み）。段 1 なら、予言の読みの規則＝〈全行一致〉のみ・宣言の列以外の差は外す。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しない項はその項のコミットを外して報告に回す。
+   注：Runner の行（年代記・補助金の拒み・調べの文）は SimCore の軌道に載らない＝腕 Z の対象外（試験で守る）。
+
+[追記・結果の後・名乗る] フルスイートで 1 本赤：SecessionLaborLawInstrumentTests.法の列は世界の現在値に合い…（SecessionLaborLawInstrumentTests.cs:251・:252）が scalars_s の見出しの位置（Skip(21)・列数 21+4+2+2）を固定していた。
+  区分：★(764) の静的な件数・位置の番人（列を 1 本消せば必ず動く）。事前登録の [3] の予言（書き換える件数）に載せ忘れた＝予言の漏れ。
+  直し：Skip(21)→Skip(20)・21→20（Assert の主張＝法の 4 列の名前と順序・既存の列を動かさず末尾に足す形は同じ）。SimCore には触れない。直した後に当該クラスと InstrumentsTests を回して緑（43 本）。
+  フルスイート 4008 本（旧 4004＋新 4）・--list-tests と一致・savetest OK・leakhunt 完走・FullLength 6 緑。赤はこの 1 本だけ（直す前の木の sha 77a9432a1 の上で）。

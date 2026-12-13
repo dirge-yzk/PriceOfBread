@@ -121,8 +121,8 @@ public class RevoltIgnitionTests
         foreach (var p in w.AllPops()) { p.Militancy = 0; p.FoodRef = 0.9; p.FoodMet = 0.9 - small; }
         Politics.Step(w, c);
         Assert.Equal(0.0, noble.MilFamine);
-        // 闘争度の移動は**飢餓以外の3項だけ**（内訳の代入4本は target と同じ値・(551) で生活水準の項 MilLiving を削除）＝σ×(政治+厭戦+民族)。飢餓が1ビットでも入れば等式が破れる。
-        Assert.Equal(c.MilitancySpeed.Value * (noble.MilVoice + noble.MilWar + noble.MilNation), noble.Militancy, 9);
+        // 闘争度の移動は**飢餓以外の3項だけ**（内訳の代入 3 本は target と同じ値・(551) で生活水準の項 MilLiving を削除・厭戦の欄は書き手が無く消えた）＝σ×(政治+民族)。飢餓が1ビットでも入れば等式が破れる。
+        Assert.Equal(c.MilitancySpeed.Value * (noble.MilVoice + noble.MilNation), noble.Militancy, 9);
         foreach (var p in w.AllPops()) { p.Militancy = 0; p.FoodRef = 0.9; p.FoodMet = 0.9 - ramp; }
         Politics.Step(w, c);
         Assert.Equal(0.5, noble.MilFamine, 9);   // 斜路＝線形（クランプ前）＝門0.50に達する落ち込みで駆動ちょうど0.5

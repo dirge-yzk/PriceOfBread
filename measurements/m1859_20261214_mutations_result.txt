@@ -1,0 +1,10 @@
+[xUnit.net 00:00:21.44]     PriceOfBread.Tests.WarWearyPoliticsCutTests.T5_計器のdmWarは0で_milWarMeanの列は無い [FAIL]
+  失敗 PriceOfBread.Tests.WarWearyPoliticsCutTests.T5_計器のdmWarは0で_milWarMeanの列は無い [677 ms]
+[xUnit.net 00:00:22.62]     PriceOfBread.Tests.MilWarRemovalTests.計器の見出しの列の数と1行の値の数が一致し_消した2列は見出しに無い [FAIL]
+  失敗 PriceOfBread.Tests.MilWarRemovalTests.計器の見出しの列の数と1行の値の数が一致し_消した2列は見出しに無い [406 ms]
+失敗!   -失敗:     2、合格:   108、スキップ:     0、合計:   110、期間: 25 s - PriceOfBread.Tests.dll (net10.0)
+[xUnit.net 00:00:23.67]     PriceOfBread.Tests.PlayHarnessRpTests.T2b_年代記の切り下げは台帳の差で立ち_記憶が薄れても小さな切り下げを落とさない [FAIL]
+[xUnit.net 00:00:23.68]     PriceOfBread.Tests.PlayHarnessRpTests.T4b_補助金の拒みは半棟に満たない国営の持分でも本体のCanSubsidizeと同じ答え [FAIL]
+  失敗 PriceOfBread.Tests.PlayHarnessRpTests.T2b_年代記の切り下げは台帳の差で立ち_記憶が薄れても小さな切り下げを落とさない [2 ms]
+  失敗 PriceOfBread.Tests.PlayHarnessRpTests.T4b_補助金の拒みは半棟に満たない国営の持分でも本体のCanSubsidizeと同じ答え [8 ms]
+失敗!   -失敗:     2、合格:    75、スキップ:     0、合計:    77、期間: 31 s - PriceOfBread.Tests.Ui.dll (net10.0)

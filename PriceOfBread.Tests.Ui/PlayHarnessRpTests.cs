@@ -64,6 +64,20 @@ public class PlayHarnessRpTests
     }
 
     [Fact]
+    public void T2b_年代記の切り下げは台帳の差で立ち_記憶が薄れても小さな切り下げを落とさない()
+    {
+        Assert.True(PlayFacts.DevalueStep(1000.0, 1000.5));      // 小さな切り下げ（記憶の比べの +1 では落ちる大きさ）
+        Assert.True(PlayFacts.DevalueStep(0.0, 1234.0));
+        Assert.False(PlayFacts.DevalueStep(1000.0, 1000.0));     // 差 0＝その四半期は切り下げが無い
+        Assert.False(PlayFacts.DevalueStep(1000.0, 900.0));      // 台帳が減る（記録の取り直し）では立てない
+        // 配線：年代記（Program.cs）が記憶の差ではなく台帳の差の関数を読む
+        string src = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "PriceOfBread.Runner", "Program.cs"));
+        Assert.Contains("PlayFacts.DevalueStep(pDeval[i], devLed)", src);
+        Assert.Contains("TreasuryLedger[(int)TreasuryCat.Devalue]", src);
+        Assert.DoesNotContain("CumulativeDevaluation", src);
+    }
+
+    [Fact]
     public void T3_兌換に戻れない理由は記憶が線を超えているかで切り替わる()
     {
         var (sim, w) = Board(true);
@@ -107,6 +121,25 @@ public class PlayHarnessRpTests
         string ok = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
         Assert.StartsWith("補助金", ok);
         Assert.Equal(0.5, p.SubsidyRate.Value, 9);
+    }
+
+    [Fact]
+    public void T4b_補助金の拒みは半棟に満たない国営の持分でも本体のCanSubsidizeと同じ答え()
+    {
+        var (_, w) = Board();
+        var (ri, gi, p) = NoFactorySite(w);
+        string rn = w.Regions[ri].Name, gn = Catalog.Goods[gi].Name;
+        p.BuiltScale = 1e-3;                                     // 半棟に満たない国営の持分（四捨五入の棟では 0）
+        Assert.Equal(0, w.StateUnitsOf(p)); Assert.Equal(0, w.PrivateUnitsOf(p));   // 前提＝整数の棟では工場が無く見える盤面
+        Assert.True(p.StateTarget == 0 && p.ConstructionLeft <= 0, "前提が崩れた");
+        Assert.True(w.CanSubsidize(ri, gi).Ok, "前提＝本体は可とする");
+        string r = PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5");
+        Assert.StartsWith("補助金", r);                          // 本体と同じ答え（通る）
+        Assert.Equal(0.5, p.SubsidyRate.Value, 9);
+        p.BuiltScale = 0;
+        p.SubsidyRate = new Share(0);
+        Assert.StartsWith("⚠補助金", PlayHarness.RunVerb(w, $"!subsidy {rn} {gn} 0.5"));   // 何も無い盤面は拒む（対照）
+        Assert.Equal(0.0, p.SubsidyRate.Value);
     }
 
     [Fact]

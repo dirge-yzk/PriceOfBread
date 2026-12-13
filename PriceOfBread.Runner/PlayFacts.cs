@@ -242,9 +242,8 @@ internal static class PlayFacts
         return d > 0 ? $"通貨の切り下げ： 直近の四半期に国庫の不足を切り下げで埋めた {MoneyN0(d)}（収入の区分 Devalue・累計 {MoneyN0(w.TreasuryLedger[(int)TreasuryCat.Devalue])}）" : "";
     }
 
-    /// <summary>(1731) その州のその財に工場があるか＝補助金の掛かる先（FindFactory が引いた 1 本が投資済み：国営か民営の棟・国営の目標・建設中のどれか）。FindFactory は投資の無い生産者も返す。</summary>
-    internal static bool HasFactory(World w, Region r, int goodId)
-        => World.FindFactory(r, goodId) is { } p && (w.StateUnitsOf(p) + w.PrivateUnitsOf(p) > 0 || p.StateTarget > 0 || p.ConstructionLeft > 0);
+    /// <summary>(1859) 年代記の切り下げの行を立てるか：国庫の台帳の切り下げ（Devalue・累積）の 1 四半期の差が正。記憶の差では判定しない（記憶は薄れて小さな切り下げを落とす）。</summary>
+    internal static bool DevalueStep(double ledgerBefore, double ledgerAfter) => ledgerAfter - ledgerBefore > 0;
 
     /// <summary>(1731) !target の置いた後の分母が要求より大きい時の理由（本体 SetFactoryTarget は Planned を 目標と 建っている数＋建設予定 の大きい方で返す）。要求どおりなら空。</summary>
     internal static string TargetFloorNote(World w, int gi, int requested, (int State, int Private, int Pending, int Planned) after)

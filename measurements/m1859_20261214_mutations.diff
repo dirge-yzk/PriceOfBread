@@ -1,0 +1,39 @@
+diff --git a/PriceOfBread.Runner/PlayHarness.cs b/PriceOfBread.Runner/PlayHarness.cs
+index 80e7671bd..a1f045775 100644
+--- a/PriceOfBread.Runner/PlayHarness.cs
++++ b/PriceOfBread.Runner/PlayHarness.cs
+@@ -607,7 +607,7 @@ internal static class PlayHarness
+                     if (gi < 0) return $"⚠財が無い: {a[2]}";
+                     var (ok, priv, why) = w.CanSubsidize(ri, gi);
+                     if (!ok) return $"⚠補助金 {a[1]}/{a[2]} 不可：{(why.Length > 0 ? why : "産地なし")}";
+-                    if (World.FindFactory(w.Regions[ri], gi) is not { } sp || !(sp.BuiltScale > 1e-9 || sp.StateTarget > 0 || sp.ConstructionLeft > 0 || w.PrivateUnitsOf(sp) > 0)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5
++                    if (World.FindFactory(w.Regions[ri], gi) is not { } sp || !(w.StateUnitsOf(sp) > 0 || sp.StateTarget > 0 || sp.ConstructionLeft > 0 || w.PrivateUnitsOf(sp) > 0)) return $"⚠補助金 {a[1]}/{a[2]} 不可：工場が無い（国営・民営・建設予定のどれも無い＝補助金の掛かる先が無い）";   // (1731) tp20 F5
+                     if (!double.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double rate)) return $"⚠率が読めない: {a[3]}（0〜1）";
+                     if (!double.IsFinite(rate)) return $"⚠率 {a[3]} は有限の数でない＝置かない（0〜1）";   // (1731) tp20 F9：NaN は SetSubsidyRate の丸めで黙って 0 % になる
+                     w.SetSubsidyRate(ri, gi, rate);
+diff --git a/PriceOfBread.Runner/Program.cs b/PriceOfBread.Runner/Program.cs
+index 87ae21a98..baf75b588 100644
+--- a/PriceOfBread.Runner/Program.cs
++++ b/PriceOfBread.Runner/Program.cs
+@@ -463,7 +463,7 @@ if (args.Length > 0 && args[0] == "chronicle")
+             if (aust && !pAust[i]) Ev(c, i, "財政", "緊縮財政に突入"); else if (!aust && pAust[i]) Ev(c, i, "財政", "緊縮財政を脱出");
+             pAust[i] = aust;
+             double devLed = w.TreasuryLedger[(int)TreasuryCat.Devalue];
+-            if (PriceOfBread.Runner.PlayFacts.DevalueStep(pDeval[i], devLed)) { if (c - lastDevalC[i] >= 4) { Ev(c, i, "財政", "通貨切り下げ（債務不履行）"); lastDevalC[i] = c; } } pDeval[i] = devLed;   // 間引き（4 四半期に 1 行）は表示の都合＝件数の判定ではない
++            if (w.CumulativeDevaluation > pDeval[i] + 1) { if (c - lastDevalC[i] >= 4) { Ev(c, i, "財政", "通貨切り下げ（債務不履行）"); lastDevalC[i] = c; } } pDeval[i] = devLed;   // 間引き（4 四半期に 1 行）は表示の都合＝件数の判定ではない
+         }
+         if (c % 40 == 0) Snap(c);
+     }
+diff --git a/PriceOfBread.SimCore/Instruments/InstrumentsScalars.cs b/PriceOfBread.SimCore/Instruments/InstrumentsScalars.cs
+index f39347457..6ab095860 100644
+--- a/PriceOfBread.SimCore/Instruments/InstrumentsScalars.cs
++++ b/PriceOfBread.SimCore/Instruments/InstrumentsScalars.cs
+@@ -4,7 +4,7 @@ namespace PriceOfBread.SimCore;
+ public static partial class Instruments
+ {
+     internal const string ScalarsHeader = "quarter\tyear\tnation\tpopK\tatWar\tpolityCode\teducationLaw\tsuffrage\tcensorship\tbureaucracy\t"
+-        + "dynMandate\tlegitimacy\tdefeatShock\twarExhaustion\tmilitancyMean\tdmWar\t"
++        + "dynMandate\tlegitimacy\tdefeatShock\twarExhaustion\tmilWarMean\tmilitancyMean\tdmWar\t"
+         + "adminEfficiency\tcrown\tchildLaborLegal\tworkHoursValue\t"
+         + "socialSecurityLawCode\tantitrustLawCode\tprogressiveTaxShare\tnationalizedMaskCode\t"
+         + "tariffTargetIndex\ttradeToGdpRatio\t"

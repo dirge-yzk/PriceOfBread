@@ -2,7 +2,7 @@ namespace PriceOfBread.SimCore;
 
 public static class PlayText
 {
-    public static readonly string[] MilitancyPartNames = ["政治的疎外", "厭戦", "民族的地位", "飢餓"];
+    public static readonly string[] MilitancyPartNames = ["政治的疎外", "民族的地位", "飢餓"];
 
     public static string GateLine(bool ok, double cost, string reason)
         => ok ? $"制定:可能（政治資本消費:{cost * 100:F0}）"
