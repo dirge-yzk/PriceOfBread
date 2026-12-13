@@ -31,7 +31,6 @@ public static partial class Instruments
     internal static Facfloor2Row Facfloor2Count(World w)
     {
         var c = w.Coef;
-        var (coord, gap) = FactionSnapshot.MembershipContext(w);   // 不満度 D の文脈（組の回りと同じ値）
         var cells = new Dictionary<(int Region, int Bloc, int Ideo), Facfloor2Cell>();
         var regionPop = new Dictionary<int, double>();
         double popK = 0, part = 0, target = 0, minRegion = double.PositiveInfinity;
@@ -57,7 +56,7 @@ public static partial class Instruments
                 if (p.Size <= 1e-9) continue;
                 double n = p.Size;
                 popK += n;
-                double d = FactionSnapshot.DiscontentOf(w, p, coord, gap);
+                double d = FactionSnapshot.DiscontentOf(w, p);
                 double m = p.Militancy;
                 double eng = d;
                 double v = Math.Clamp(InterestGroups.FranchiseVoice(p, w.Suffrage, c), 0.0, 1.0);

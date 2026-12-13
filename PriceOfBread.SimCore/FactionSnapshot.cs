@@ -27,7 +27,6 @@ public static class FactionSnapshot
         var clusters = new Dictionary<(int Region, int Bloc, int Ideo), (Region Region, double Size, double MilSum, double Fight, double FightSq)>();
         var order = new List<(int Region, int Bloc, int Ideo)>();
         var regionPop = new Dictionary<int, double>();
-        var (coord, lawGap) = MembershipContext(w);
         int seen = 0;
         foreach (var r in w.Regions)
         {
@@ -37,7 +36,7 @@ public static class FactionSnapshot
                 rPop += p.Size;
                 if (p.Size <= 1e-9) continue;
                 seen++;
-                double part = Participation(w, p, coord, lawGap);
+                double part = Participation(w, p);
                 if (!(part > 0)) continue;
                 var (bloc, ideo) = BlocIdeo(p);
                 var key = (r.Id, bloc, ideo);
@@ -64,20 +63,12 @@ public static class FactionSnapshot
     internal static double Floor(double regionPop) => MinSizeFraction * regionPop;
 
 
-    internal static (double[] Coord, double[] LawGap) MembershipContext(World w)
-    {
-        var c = w.Coef;
-        double[] coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-        double[] lawGap = c.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
-        return (coord, lawGap);
-    }
+    internal static double DiscontentOf(World w, Pop p)
+        => Politics.Discontent(w, w.Coef, p);
 
-    internal static double DiscontentOf(World w, Pop p, double[] coord, double[] lawGap)
-        => Politics.Discontent(w, w.Coef, p, coord, lawGap.Length > 0 ? lawGap[PolicyPreferences.BlocOf(p)] : 0);
-
-    internal static double Participation(World w, Pop p, double[] coord, double[] lawGap)
+    internal static double Participation(World w, Pop p)
     {
-        return DiscontentOf(w, p, coord, lawGap);   // (1371)(1670) 参加は D だけ（闘争度を読まない）
+        return DiscontentOf(w, p);   // (1371)(1670) 参加は D だけ（闘争度を読まない）
     }
 
     internal static (int Bloc, int Ideo) BlocIdeo(Pop p)

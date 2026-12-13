@@ -16,8 +16,6 @@ public static partial class Instruments
         if (!Tg.Discontent) return;   // (1256) 書く表がどれも選ばれていなければ積算ごと飛ぶ
         if (!(picked || yearEnd) || !(w.TotalPopulation > 0)) return;
         var c = w.Coef;
-        double[] coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-        double[] gap = c.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
         double mass = 0, sat = 0, dis = 0, mil = 0, mVoice = 0, mWar = 0, mNation = 0, mFamine = 0, chronic = 0, drop = 0, hiHi = 0;
         double partNew = 0, partMil = 0, dGtM = 0, partDen = 0;
         var newCl = new Dictionary<(int, int, int), (double Size, double MilSum)>();
@@ -37,8 +35,7 @@ public static partial class Instruments
                 if (p.Size <= 1e-9) continue;
                 crimeOld += p.Size * p.Militancy * (1.0 - p.NeedFill); crimeAll += p.Size * p.Militancy;
                 if (p.IsCommoner && !p.IsModernElite) crimeNew += p.Size * p.Militancy;
-                double bgap = gap.Length > 0 ? gap[PolicyPreferences.BlocOf(p)] : 0;
-                double d = Politics.Discontent(w, c, p, coord, bgap);
+                double d = Politics.Discontent(w, c, p);
                 if (Politics.IsMassPop(p))
                 {
                     double s = p.Size;
