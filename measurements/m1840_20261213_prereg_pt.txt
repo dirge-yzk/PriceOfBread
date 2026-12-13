@@ -1,0 +1,62 @@
+(1840) c249pt 恒等：発見の行〈特許〉と技術水準 TechLevel の計算の残りを消す（A078 の恒等の側）  事前登録（実装の前に単独でコミット）
+署名：Claude Sonnet 5.5   枝 c249pt（636dba379 から）   2026-12-13
+
+[1] 恒等の線・予言 0
+  - 軌道は m1836 と同じ（素 5 種・計器つき 10 種）。成績表・.cost の件数・推定の秒も m1836 と同じ。
+  - 助走 WarmupTech が消える＝壁時計だけで減る〈推〉。.cost の件数には乗らない。
+  - 作者には〈結果は変わらない〉と伝えてある。軌道が動いたら恒等でない＝外して報告。
+
+[2] 消す物と残す物（636dba379 で grep した結果）
+  紙 ①：TechLevel／WorldTechLevel／PatentLaw を読むシミュの計算は GrowTech の 1 本だけ。
+    SimCore の読み手（計器 Instruments/ を除く・計器は 0 行）：
+      TechEducation.cs:60〜:81（GrowTech の中）／MultiNationSim.cs:390（分離の写し）・:596〜:597（WarmupTech）・:717〜:718（四半期の先端の同期）
+      World.cs:143〜:144（欄）・:183（PatentLaw）。Simulation.cs:1548 は呼びだけ。
+    TechLevel を書く所も GrowTech・:390・:597・:717 だけ。GrowTech は TechLevel 以外を書かない（Elite と EliteCore は :41〜:42 の別の所）。
+    GrowTech は乱数を引かず、.cost の台帳も足さない。
+  消す（SimCore）：
+    TechEducation.GrowTech・FrontierCapable／Simulation.cs:1548 の呼び／MultiNationSim.WarmupTech と呼び（:441）・:390 の TechLevel の写し・:716〜:718 の先端の同期
+    World.TechLevel・World.WorldTechLevel・World.PatentLaw
+    係数：AdoptionCeiling・FrontierCeiling・TechGrowthRate・EliteForCatchup・CatchupFraction・CatchupFractionAdvanced・CatchupAbsorptionBlend・
+          AdoptionRate・AdoptionRateAdvanced・InnovationRate・InnovationScale・FrontierFreedomThreshold・InnovationEliteSubstitute・PatentInnovationBonus（名簿 205）・StartWarmupTechIterations
+          ＋画面だけが読む TransportRevolutionOnset・TransportRevolutionSpan（News.cs の知らせの遅れの傾きが消えるため）
+    発見の行〈特許〉：Catalog.cs:461・Discovery.PatentRow・SpreadNeed の特許の行（:222）・world.json の knownDiscoveries の〈特許〉2 か所
+    Diplomacy.cs:177 TechGate の注（欄は別の物＝注だけ直す・読み手は grep で 0）
+  残す（理由）：
+    EliteForFullTech（AbsorptionOf と CapitalMarket が読む）・AbsorptionOf・PressFactor（AbsorptionOf が読む）
+    Elite・EliteCore の計算（EliteCore は株式会社などの別の読み手の確認が要る＝特許の必要性の読み手が消えても書く側は触らない）
+    株式会社の行・JointStockInvestBonus・制度の分野・DiscoveryNeedHalfInstitution（列 ⑥）。ScoreInertiaRate（別の物）。
+  App・Display：GameViewModel.Header.cs:254 技術の履歴の追加・GameViewModel.cs:148 _histTech と SeriesKeys.Tech の読み手・News.cs:94・:263 の施行の知らせと _pfPatent・
+    News.cs:325〜:331 の知らせの遅れの傾き（消すだけ・付け替えない＝遅れは 1 国の距離×NewsDelayPerKm の一定に戻る〈作者への申し送り〉）・
+    Refresh.cs:62〜:66 の技術の注・DiscoveryTables.cs の注・マニュアル.html の特許の文。Runner は 0 行（読み手を grep：0）。
+  読み手の grep の範囲：SimCore・Runner・App・Display・Tests・Tests.Ui・scripts・measurements の台本・POB_COEF（係数名）・SaveGame（リフレクションで全欄＝新しい型なし）。
+    scripts/instruments の古い台本（m168/inj_d165.py ほか c1xx の suite）は過去の腕の記録＝触らない。flag_life.tsv の 2 行は係数の名を持つ＝消す。
+  紙 ②：発見の行を全て回す和・数え：
+    Discovery.Score の行ごとの Terms（行ごとに独立・特許の行は spread の枝で res だけ書く・遅延で計算する crisis と spreadLit は純）／Step の known の更新（行ごと）／
+    CarriersByRow・RowsByCarrier（特許は財なし＝空）／MultiNationSim.StepDiscoveries の接触 ct[r]（行ごと）／UnionInto（要素ごと）／SpreadReach（欄ごとの独立）／
+    Improvement.ColumnCount（列の末尾の位置だけがずれる・特許の列は使われない）。
+    行の位置に依る物：Catalog の添字（特許は 化学兵器 と 株式会社 の間＝後ろの行は添字が 1 つ減る）＝行ごとに独立な計算なので値は変わらない。
+    乱数・ハッシュ・行の添字を鍵にする計算：grep で 0。DiscoveryBaseDecade は定数 1780（特許の行から導かない）。
+    値が変わる物：なし。変わるのは ①年表（Diplomacy.Log）の〈発見〉の行（特許の発見の記録）が減る＝Runner はこの語を数えない（開戦・講和だけ）、
+      ②Discovered・SpreadReach・DiscoveryImportQ の配列の長さ、③計器の行ごとの表の〈特許〉の行（下の紙 ③）。
+    よって〈行は残し、計算だけ消す〉へは縮めない。もし腕 Z が動いたら、その時にそこへ縮めるのではなく外して報告する。
+  重なり（他の線の持ち物）：tb2＝World.cs の 43〜53 行（私は 143〜144・182〜183＝重ならない）・RetiredNameRosterTests.cs（両方が足す＝合流が両方残す）・docs/機能の台帳.md（行が別）。
+    hl＝EconomyStep.cs だけ（重ならない）。Coefficients.cs・WriterRatchetTests.cs は自分の行だけ。
+
+[3] 足す試験と突然変異（作ってから番号を追記する）
+  T1 TechLevelRemovedTests（新しい名簿の番人）：World・Coefficients・TechEducation に消した名が無い（反射）＋ソースに GrowTech／WarmupTech を呼ぶ行が無い。
+      突然変異 M1：World に TechLevel の欄を戻す → 赤。M2：Coefficients に PatentInnovationBonus を戻す → 赤。
+  T2 発見の表に〈特許〉の行が無い・world.json の名が全て表にある（DiscoveryScoreTests の形）。突然変異 M3：Catalog に特許の行を戻す → 赤。
+  T3 RetiredNameRosterTests に消した名の行を足す（読み手の正規表現）。
+  書き換える試験（旧の規則そのものを固定する番人＝㉜ の改め）：TechLevelRemovalTests・TechBracketRemovalTests・ModernizeReturnAndScoreTests・DiscoveryEngineerTests・
+    DiscoveryClockTests・InstitutionAnchorTests・TechInstitutionTests・Stage2Tests・DiscoveryScoreTests・FuelOperatingCostTests・NationModelTests・StartWarmupTests・
+    PolityTests・Stage3Tests・UnitTypeTests・Tests.Ui の PoliticsTablesTests。TechLevel を〈置くだけ〉の行は消す（Assert の式は変えない）。
+    〈TechLevel が効かない〉ことを示していた番人は、欄が消えることで同じ性質が型で守られるので、名簿の番人へ移す。
+  ㉘ 走査の番人の点検：工業化度の読み手の許可表・`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表は、
+    ソースを消すだけの線なので件数が減る物だけ書き換える（件数と値は結果の後に追記）。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+  素の 5 種・計器つき 10 種が m1836 と名乗りの行を除いて全行一致。計器の表の差は〈特許〉の行を名に持つ行だけ。
+  --rewritten-tables <特許の行を持つ表の頭＝短いプローブで特定して追記> --tests-delta <結果の後に追記>
+  --cost-allow は不要（.cost の件数は同じ予言）。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければ外して作者のセッションへ報告する。
