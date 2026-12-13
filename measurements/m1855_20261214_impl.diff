@@ -1,0 +1,82 @@
+diff --git a/scripts/instruments/ident/ident_check.py b/scripts/instruments/ident/ident_check.py
+index ffe33de06..03b94c61f 100644
+--- a/scripts/instruments/ident/ident_check.py
++++ b/scripts/instruments/ident/ident_check.py
+@@ -402,8 +402,11 @@ def _mask_route(v):   # (1851) 〈ファイル名.cs:行〉の行番号だけを
+     return _ROUTE_NUM_RE.sub(r'\1:#', v)
+ 
+ 
+-def route_masked_same(pa, pb, route_cols):   # (1851) c252cr：経路の列の行番号を伏せた形で行の多重集合が同じか（経路の外の列は全てバイトで一致が要る・見出しも同じ）
+-    # (1841) の腕 Z の型（MultiNationSim.cs:1242→:1224）＝字が変わった行で _cearn_map が写せない時の最後の比べ。同じ経路で値の列が違えば多重集合が変わって不一致。
++def route_masked_same(pa, pb, route_cols):   # (1855) c253cr：pa＝基準・pb＝腕。基準の経路の欄のうち _cearn_remap が「?」を付ける欄（写像があるのに写せない行）だけ行番号を伏せて行の多重集合を比べる。
++    # 写像が None（同じファイル）の欄・写せた欄は伏せず、写した値と腕の値がバイトで一致を要す。経路の外の列・見出しもバイトで一致。写像が使えない（基準か測る木が未設定）時は False。
++    # (1527) の守り＝基準の写せない欄と同じ字の腕の欄がある時は、_cearn_sameline が認める欄だけ許す（伏せた腕の欄がその字なら False）。
++    if not CEARN['base'] or not CEARN['root'] or not (CEARN['tree'] or CEARN['arm_commit']):
++        return False
+     try:
+         with open(pa, encoding='utf-8', newline='') as fa, open(pb, encoding='utf-8', newline='') as fb:
+             ra, rb = csv.reader(fa, delimiter='\t'), csv.reader(fb, delimiter='\t')
+@@ -414,25 +417,48 @@ def route_masked_same(pa, pb, route_cols):   # (1851) c252cr：経路の列の
+             if not rc:
+                 return False
+             n = len(ha)
+-
+-            def dig(r):
+-                if len(r) != n:
+-                    return None
+-                for i in rc:
+-                    r[i] = _mask_route(r[i])
+-                return hashlib.blake2b('\t'.join(r).encode('utf-8'), digest_size=16).digest()
+-            ca = Counter()
++            masks = set()
++            strict = set()   # 写せず、同じ字の腕の欄を許さない基準の欄
++            cnt = Counter()
+             for r in ra:
+-                d = dig(r)
+-                if d is None:
++                if len(r) != n:
+                     return False
+-                ca[d] += 1
++                pm = []
++                for i in rc:
++                    v = r[i]
++                    m2 = _cearn_remap(v)
++                    if m2 == v + '?':
++                        pm.append(i)
++                        if not _cearn_sameline(v):
++                            strict.add(v)
++                        r[i] = _mask_route(v)
++                    else:
++                        r[i] = m2
++                pt = tuple(pm)
++                masks.add(pt)
++                cnt[(pt, hashlib.blake2b('\t'.join(r).encode('utf-8'), digest_size=16).digest())] += 1
++            if not any(masks):
++                return False   # 伏せる欄が 1 つも無い＝この比べの出番ではない
++            order = sorted(masks)
+             for r in rb:
+-                d = dig(r)
+-                if d is None or ca[d] <= 0:
++                if len(r) != n:
++                    return False
++                hit = False
++                for pt in order:
++                    q = list(r)
++                    for i in pt:
++                        if q[i] in strict:
++                            break
++                        q[i] = _mask_route(q[i])
++                    else:
++                        k = (pt, hashlib.blake2b('\t'.join(q).encode('utf-8'), digest_size=16).digest())
++                        if cnt[k] > 0:
++                            cnt[k] -= 1
++                            hit = True
++                            break
++                if not hit:
+                     return False
+-                ca[d] -= 1
+-            return not any(ca.values())
++            return not any(cnt.values())
+     except (OSError, UnicodeDecodeError, csv.Error):
+         return False
+ 

@@ -1,0 +1,24 @@
+(1855) 事前登録 c253cr 恒等（道具）：(1851) の保留（measurements/m1852_20261213/held_cr.txt）の解き直し。署名 Sonnet 5.5。道具だけ（SimCore・Tests・App 0 行）。木 b8b04886e を merge した c252cr（51f6a5a50）の上。
+(1851 の事前登録 m1851_20261213_prereg_cr.txt の [1]〜[5] は残る。この追記が違う所だけ書く)
+
+[1] 恒等の線・予言 0：判定の変わる所は cmp_report の改行の札（そのまま）と cmp_ins の cearn_s・cpop_s の route_masked_same だけ。浮動小数 0 件。
+
+[2] 置き換える旧の規則と、それを守る番人
+  置き換える物：(1851) の route_masked_same は〈経路の全ての欄の行番号を伏せる〉＝写像が None（同じファイル）の欄・写せた欄の違いも隠す。(1527) の _cearn_sameline の守りも cmp_ins の段で効かない。
+  新しい規則：伏せるのは基準の欄のうち _cearn_remap が「?」を付ける欄（写像があるのに写せない行）だけ。他の欄は写した値と腕の値がバイト一致を要す。写像が使えない（基準・測る木が未設定）時は伏せない。基準の写せない欄と同じ字の腕の欄は、_cearn_sameline が認める欄だけ許す。
+  守る番人（grep 済み）：c82it/cearn_known_test.py（e2 が新しい道具で GATEFAIL＝想定どおり＝旧の規則〈写せない経路は不一致〉そのものを固定していた→ ③ で新しい規則の試験へ書き換える・守っていた性質〈値の違いは不一致〉は e・e3 で残す）・c170zi/test_cearn_sameline.py・c170zi/mut_sameline.py・c170zi/dry_gr.py・c67id/cearn_rule_test.py・c67id/mut835_unit.py・c67id/suite835.sh（SimCore の試験の組＝この線は SimCore 0 行で対象外）。その他触る関数を呼ぶ物：ident/stage_selftest.py・ident/selftest_savetest.py・c10tg/removed_cols_selftest_portch.py・c135ar/selftest_rewritten.py。
+  旧の道具（origin/main b8b04886e）での既存の道具の試験の結果（D:/PoB_work/c253cr_work/old_tools.txt の写しを measurements/m1855_20261214_tools_old.txt に置く）：
+    c82it/cearn_known_test 10 通 GATEOK／c170zi/test_cearn_sameline 16 通 GATEOK／c67id/cearn_rule_test 11 通 GATEFAIL REAL_MISSING（実データの keep_826 が無い＝旧でも同じ・環境の欠け）／ident/stage_selftest・selftest_savetest・c10tg/removed_cols_selftest_portch・c135ar/selftest_rewritten は rc=0。
+  新しい道具での予言：c82it は e2 だけ書き換え後に GATEOK（書き換え前は e2 で GATEFAIL＝想定）・他は旧と同じ数と判定。c67id は REAL_MISSING のまま（同じ）。
+
+[3] 足す試験（scripts/instruments/c253cr/selftest_cr.py・盤面は台本の中で作る＝git の使い捨ての木で写像を実際に作る）と突然変異
+  S1〜S4 は c252cr の写し（S3 は git の木を足して〈写像があるのに写せない〉盤面にする）。S5 写像が None の欄（同じファイル）の経路が腕でずれた表は伏せない＝不一致。S6 写せた欄の腕の値が写した行と違う表は不一致。S7 写像が使えない状態では伏せない。S8 基準の写せない欄と同じ字の腕の欄（_cearn_sameline が認めない物）は不一致。
+  c82it の e2：新しい規則〈写せない経路でも、行番号を伏せた多重集合が同じなら既知の揺れ〉＝期待 True に書き換える。e3（新）：e2 と同じ盤面で値の列（宣言の外の other）が違う＝期待 False。e（宣言の列の値も違う）は False のまま。
+  突然変異：μ1 \r を除かない→S1 赤。μ2 値の列も伏せる→S4 赤。μ3 伏せる対象を全ての経路の欄へ広げる（写像 None・写せた欄も伏せる）→S5・S6 赤。μ4 写像が使えない時の守りを外す→S7 赤。μ5 sameline の守りを外す→S8 赤。差分と出力を measurements/m1855_20261214_mut_*.txt に残す。
+  旗 0 に当たる形（何もしない＝常に False）は S3 が赤（known を要求）。
+  走査の番人（㉘）：SimCore・Tests 0 行＝件数の書き換え予言 0。工業化度の許可表・MoneyStock・route_anchors・WriterRatchetTests は触れない（ident_check.py と scripts だけ）。
+
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1852 と名乗り行を除いて全行一致。宣言は今までのまま。判定行が〈判定: 恒等〉。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。入れない物：宣言の形・stage.py・ident.sh・0 の 96・0 の 97・SimCore・Tests・App。
+自分の検査：既存の道具の試験の全て（旧と新）と selftest_cr と ㉘ の束（SimCore 0 行なので回すのは名乗りだけ）。フルスイートは省く（SimCore・Tests 0 行）。
+他の線との重なり：lb・lr は SimCore・Tests・Display・App・Runner の持ち主で scripts/instruments/ident・c82it・c252cr・c253cr に触れない。重ならない。
