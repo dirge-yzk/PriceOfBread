@@ -259,6 +259,19 @@ public sealed class UtilityAgent : INationAgent
         GateLaw(ref shared, w, PolicyAxis.Nationalization, w.NationalizeElectricity ? 1 : 0, p.NationalizeElectricity ? 1 : 0, 1, v => p.NationalizeElectricity = v != 0);
         GateLaw(ref shared, w, PolicyAxis.NationalizationAll, w.NationalizeAll ? 1 : 0, p.NationalizeAll ? 1 : 0, 1, v => p.NationalizeAll = v != 0);
         GateLaw(ref shared, w, PolicyAxis.CapitalMobility, w.CapitalControlLaw ? 1 : 0, p.CapitalControlTarget ? 1 : 0, 1, v => p.CapitalControlTarget = v != 0);
+        // (1857) 参政権の範囲の 2 法：目標は好みの正味（プレイヤーが通る GateInfo と同じ NetSupport）で 1 段置き、門は GateLaw。
+        void ScopeLaw(PolicyAxis a, int cur, int want, int max, Action<int> set)
+        {
+            if (w.PoliticalLockEnabled)
+            {
+                var e = shared ??= PolicyPreferences.Build(w);
+                if (cur < max && PolicyPreferences.NetSupport(w, a, true, e) > 0) want = cur + 1;
+                else if (cur > 0 && PolicyPreferences.NetSupport(w, a, false, e) > 0) want = cur - 1;
+            }
+            GateLaw(ref shared, w, a, cur, want, max, set);
+        }
+        ScopeLaw(PolicyAxis.ColonialSuffrage, (int)w.ColonialSuffrage, (int)p.ColonialSuffrage, (int)ColonialSuffrageLaw.Full, v => p.ColonialSuffrage = (ColonialSuffrageLaw)v);
+        ScopeLaw(PolicyAxis.MigrantNativeSuffrage, (int)w.MigrantNativeSuffrage, (int)p.MigrantNativeSuffrage, (int)MigrantNativeSuffrageLaw.Granted, v => p.MigrantNativeSuffrage = (MigrantNativeSuffrageLaw)v);
         void GateTax(PolicyAxis a, double cur, double tgt, Action<double> set)
             => GateLaw(ref shared, w, a, Government.TaxStage(a, cur), Government.TaxStage(a, tgt), Government.TaxLawStages, v => set(Government.TaxValue(a, v)));
         GateTax(PolicyAxis.IncomeTax, w.TaxRate.Value, p.IncomeTaxTarget, v => p.IncomeTaxTarget = v);

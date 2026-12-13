@@ -1,0 +1,40 @@
+# read_su.py base=E:/PoB_work/keep_1856/a11 arm=- seeds=11..20
+A_lawstep	{}
+A_lawstep_by_suffrage	{}
+A_roundtrip_nationseeds_moved_both_reversals	{'ColonialSuffrage': (0, 0, 0), 'MigrantNativeSuffrage': (0, 0, 0)}
+B_by_suffrage_natq_col_mig	{0: (127298, 0, 0), 1: (258711, 0, 0), 2: (21752, 0, 0)}
+B_end_by_suffrage_n_col_mig	{0: (87, 0, 0), 1: (509, 0, 0), 2: (14, 0, 0)}
+J_b_col_lawstep	0
+J_b_mig_lawstep	0
+J_b_this_band	働かなかった（2 法とも 0）
+B_end_nations	610
+B_end_col_ne0	0
+B_end_mig_ne0	0
+B_share_census_plus	0.6878122233367095
+B_share_col_ne0	0.0
+B_share_mig_ne0	0.0
+C_sec_Colonial_rows	394560
+C_sec_Colonial_mean_1minusIncl	0.6035430868159452
+C_sec_Colonial_mean_pressure	0.08759867660310261
+C_sec_Colonial_mean_incl	0.3964569131840152
+C_sec_home_rows	754135
+C_sec_home_mean_1minusIncl	0.2511621989327753
+C_sec_home_mean_pressure	0.03798245791927848
+C_sec_home_mean_incl	0.7488378010672588
+E_colrows_raised	0
+E_colrows_raised_mean_pressure	nan
+E_colrows_flat	394560
+E_colrows_flat_mean_pressure	0.08759867660310261
+D_sf_rows	147030
+D_sf_mean_colonialVoteWeight	54.41041306845352
+D_sf_mean_scopedColOnly_over_all	0.9851060269768508
+D_sf_mean_scoped_over_all	0.8660920280141221
+F_n	66345
+F_col_n	19841
+F_col_any_excl	19841
+F_col_thr_gt_loss	7339
+F_mig_n	66345
+F_mig_any_excl	66126
+F_mig_thr_gt_loss	14
+F_by_suffrage	{('suffrage1', 'col_n'): 18307, ('suffrage1', 'col_thr_gt_loss'): 7339, ('suffrage1', 'mig_n'): 61955, ('suffrage1', 'mig_thr_gt_loss'): 14, ('suffrage2', 'col_n'): 1534, ('suffrage2', 'col_thr_gt_loss'): 0, ('suffrage2', 'mig_n'): 4390, ('suffrage2', 'mig_thr_gt_loss'): 0}
+missing	[]

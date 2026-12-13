@@ -1,0 +1,6 @@
+突然変異	G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆	G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術	G3_移民原住民参政権も本国格の非中核の州で同じ型	G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial:	G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial:	端_範囲に人がいなければ3陣営とも0_上端の段でも0
+mu1_colonial_goto_suffrage	red	red	green	green	red	red
+mu2_no_loss	green	red	red	green	green	red
+mu3_migrant_fixed	green	green	red	red	green	red
+mu4_no_ai_rows	green	green	green	red	red	green
+mu0_old_rules	red	red	red	red	red	red
