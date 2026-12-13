@@ -1,0 +1,37 @@
+# (1865) c256si フルスイートの記録（SKIPINS=1・SKIPSCAN=0・Tests.Ui と FullLength と savetest・leakhunt を含む）
+## 1 回目（木 12f666fa5・08:08 起動）＝走査の束で赤 1 件（WriterRatchetTests item 11）で止まった
+# (1426) split suite 木=/d/PoB_work/wt_c256si HEAD=12f666fa5 2026-12-14 08:08:36
+list-tests Tests(Category!=FullLength)=3677 分け: H1=36 H2=94 I1=345 I2=441 R=2761 分けの和=3677 Tests.Ui=338 和=4015 FullLength=6
+走査の束 list-tests=279（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=1 失敗!   -失敗:     1、合格:   278、スキップ:     0、合計:   279、期間: 3 m 53 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 3005628) [< 1 ms]
+STOP 走査の番人が赤
+## 2 回目（木 dd32effc6・08:14 起動・08:39 終わり）＝緑
+# (1426) split suite 木=/d/PoB_work/wt_c256si HEAD=dd32effc6 2026-12-14 08:14:19
+list-tests Tests(Category!=FullLength)=3677 分け: H1=36 H2=94 I1=345 I2=441 R=2761 分けの和=3677 Tests.Ui=338 和=4015 FullLength=6
+走査の束 list-tests=279（filters.sh の関数の束・(1469) より前の手書きの字は FullLength 1 本を余分に含んだ）
+㉘ 走査の番人＋T1・T2 rc=0 成功!   -失敗:     0、合格:   279、スキップ:     0、合計:   279、期間: 3 m 43 s - PriceOfBread.Tests.dll (net10.0)
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 42 s - PriceOfBread.Tests.dll (net10.0) 壁 286 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 54 s - PriceOfBread.Tests.dll (net10.0) 壁 237 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 4 m 33 s - PriceOfBread.Tests.dll (net10.0) 壁 277 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   441、スキップ:     0、合計:   441、期間: 4 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 301 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2761、スキップ:     0、合計:  2761、期間: 11 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 709 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 709 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   338、スキップ:     0、合計:   338、期間: 1 m 31 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 11 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全62カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 92・その月の額の和 1049 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 441・失敗 0・スキップ 0
+trx tests_R.trx：合計 2761・合格 2761・失敗 0・スキップ 0
+trx ui.trx：合計 338・合格 338・失敗 0・スキップ 0
+和：合計 4015・合格 4014・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4015・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-14 08:39:21
