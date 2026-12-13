@@ -42,7 +42,7 @@ public class DiscontentReaderTests
         // 意識を 0 にすると政治の隔たりは 0 になる（wEdu＝min(意識,識字)＝0）＝生活の項だけが立つ。手計算＝WantWeight×0.25。
         var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
         var before = new Dictionary<Pop, double>();
-        foreach (var p in ActivePops(w)) before[p] = Politics.Discontent(w, c, p, coord, 0);
+        foreach (var p in ActivePops(w)) before[p] = Politics.Discontent(w, c, p);
         Politics.Step(w, c);
         int n = 0;
         foreach (var p in ActivePops(w))
@@ -56,23 +56,22 @@ public class DiscontentReaderTests
     }
 
     [Fact]
-    public void 意識のある盤面でも闘争度の政治の項は不満度の政治の項と同じ式で_DiscontentLawGapは闘争度に広がらない()
+    public void 意識のある盤面でも闘争度の政治の項は不満度の政治の項と同じ式で_同じ盤面は同じビット()
     {
         // 意識と識字を高く置く＝政治の隔たりが立つ。2 つの同一の盤面で DiscontentLawGap だけ変える（闘争度の目標の政治の項は変わらない＝4 軸の距離のまま）。
-        World Make(double lawGapCoef)
+        World Make()
         {
             var w = Board(drop: 0.0);
             foreach (var p in ActivePops(w)) { p.Consciousness = 0.9; p.Literacy = 0.9; }
-            w.Coef.DiscontentLawGap = lawGapCoef;
             return w;
         }
-        var w0 = Make(0.0); var w1 = Make(1.0);
+        var w0 = Make(); var w1 = Make();
         var coord = PoliticalQuantities.DriftedPolityCoord(w0.Polity, w0.Suffrage, w0.Coef);
         // (1398) c149sd：不満度（旧の旗 SatReadersToDiscontent は (1670) で焼き込み）は声の項を抜いた＝政治の項は闘争度だけが持つ。〈同じ式〉は手計算の政治の項（expectVoice）で見て、不満度は 0（落差 0）を見る（㉜ の改め・(1670) で DiscontentRaw は消えた）。
         var pre = new List<double>(); var expectVoice = new List<double>();
         foreach (var p in ActivePops(w0))
         {
-            pre.Add(Politics.Discontent(w0, w0.Coef, p, coord, 0));
+            pre.Add(Politics.Discontent(w0, w0.Coef, p));
             // 政治の項の手計算（テストの側の書き方）＝PoliticalDistanceWeight×min(意識,識字)×(1−発言権)×(4 軸の距離÷2)
             var ideal = Ideologies.IdealPoint(p.IdeologyShares);
             double s2 = 0; for (int k = 0; k < 4; k++) s2 += (ideal[k] - coord[k]) * (ideal[k] - coord[k]);

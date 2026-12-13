@@ -1,0 +1,35 @@
+m1846 事前登録 bx（c251bx・波251・基準 e2508d143／m1844 木 984e49364）
+署名：Claude Sonnet 5.5
+注：実装を先に書き終えてから単独の事前登録コミットを作った（手順の逸脱を名乗る）。腕・成績表は回していない＝結果を見た後の変更ではない。
+
+[1] 恒等の線・予言 0
+- 成績表・.cost の件数・推定の秒は m1844 と同じ。計器の表は宣言した物だけ違う。恒等の判定は合流の腕 Z（段 2）。線は ident を回さない。
+
+[2] 消す物と残す物
+消す（読み手 grep：SimCore・App・Display・Tests・Tests.Ui・scripts・POB_COEF・SaveGame）
+- 条約港：World.UnequalTreatyInForce（World.cs:37）・Politics.TreatyPortInForce（Politics.cs:1036）・App の欄 _pfTreatyPortInForce（GameViewModel.cs:56）と通知（News.cs:89・:247）。シミュの読み手 0。
+  新しい閾値は足さない＝失効の通知は消すだけ。ForeignPortShare の式は触れない。
+- 巨大建造物：型 Megaproject（Diplomacy.cs:171）・空の一覧 Diplomacy.Megaprojects・空の口 4 つ（EstimateCost・CanStart・StartRefusal・TryStart）。読み手はどれも 0（grep：Megaprojects.cs 内だけ）。
+  残す運河の門 RequirementMet・RequiresRowOf・RequiresNameOf は Megaprojects.cs を CanalGate.cs・クラス名 CanalGate へ改名（式は同じ）。読み手 4 か所（MultiNationSim.cs:1122・GameViewModel.Map.cs:612・ConservationTests:853・TechLevelRemovalTests:78〜84）を付け替え。
+  〔履歴 Diplomacy.cs#34〜#37・#41〕〔履歴 World.cs#4〕の印はコメントへ移して残す。
+- 不満度：Politics.Discontent(w,c,p,regimeCoord,lawGap) → (w,c,p)。係数 DiscontentLawGap（Coefficients.cs:77）を消す＝POB_COEF の名が 1 つ消える（DormantIdentityTests の休眠の名の列からも消す）。
+  呼び手から lawGap の計算（c.DiscontentLawGap>0 ? PolicyPreferences.LawGap : []）を消す：Politics.AvgMassDiscontent・InstrumentsDiscontent.DcontFold・FactionSnapshot.MembershipContext。
+  MembershipContext の coord の読み手を grep：Discontent の引数だけ（Participation→DiscontentOf→Discontent が読まない）＝他に読み手 0 のため MembershipContext ごと消し、FactionSnapshot.DiscontentOf/Participation は (w,p) にした。呼び手の付け替え：EconomyStep.cs（ctx の 3 行・owns に無いが呼びの付け替えだけ）・Ideology.cs・InstrumentsFacfloor2.cs・Display/PopTables.cs（disCoord 1 行）・C136Paper.cs。DriftedPolityCoord 自体は他の読み手があり残す。voice の AxisDistance は触れない。
+残す：PolicyPreferences.LawGap 関数（読み手は試験 LawPreferenceDirectionTests・PolicyPoliticsTests のみ・owns 外）＝次で消すか判断。
+
+[2b] 他の線との重なり：ik＝BilateralMarket.cs・IdleKeyByNameTests.cs／rt＝ReignitionSeatZeroTests.cs／zi＝ident_check.py。bx の触る物と重ならない（EconomyStep.cs は ik・rt・zi とも触れない）。共有：Coefficients.cs・DormantIdentityTests.cs は自分の行だけ。
+
+[3] 試験
+- 書き換え（★(852) ② 型・機構の主張は同じ）：RuleSharesFormTests D3（真偽の閾値 → ForeignPortShare の連続の値の正・風化で下がる・0 で 0）・TreatyPortHomeOnlyTests（植民地格の港だけなら ForeignPortShare=0・本国格と統合の港なら >0）・前提 Assert 3 本（ImmigrationDemandSaveOb・ImmigrationLawTarget・ImmigrationPrefRoomCap）は ForeignPortShare=0。
+- 不満度の試験は呼びの引数を 2 つ減らすだけ（Assert の式は同じ）。PolicyPoliticsTests の「既定で法の隔たりも…読まない」は DiscontentLawGap の 0/1 の対照を消し、生活の失望だけの Assert は残す。DiscontentReaderTests の 0.0 と 1.0 の盤面は同じ盤面 2 つの一致へ。
+- 番人：RetiredNameRosterTests に DeletedBx1846 を足し（Megaprojects?・DiscontentLawGap・MembershipContext・_pfTreatyPortInForce）、許可表の Megaproject 2 行を 0 に、UnequalTreatyRead の 3 行を 0 にする（予言：許可表 −5 行）。UnequalTreatyRead の正規表現は残す。
+- ㉘ 走査の番人の束：件数を書き換えるのは RetiredNameRosterTests の許可表だけ。DerivedValueRatchetTests の DiscontentOf は呼び出し 2 のまま（Participation と Ideology の呼び）を確かめる。
+- 突然変異：M1 World に UnequalTreatyInForce の 1 行を戻す → 名簿の番人（UnequalTreatyRead）が赤。M2 Discontent に regimeCoord 引数を戻す → 呼びの付け替えでコンパイル赤または DeletedBx1846 ではなく型で赤（コンパイル）。M3 CanalGate の RequirementMet を常に true → TechLevelRemovalTests が赤。M4 Megaprojects の名を戻す → DeletedBx1846 が赤。
+- テスト数の差：消えた Fact なし・名は変わった物あり（--tests-delta 0）。
+
+[4] 宣言（合流が腕 Z へそのまま渡す）
+- 計器 DcontFold の列：変わらない（式は同じ）＝--removed-cols なし・--added-tables なし。
+- セーブの形が変わる（Megaproject の型と Diplomacy の一覧が消える）。savetest は合流の ⓪（フルスイートの中）。--tests-delta 0（名簿の許可表の行だけ減る）。
+- 腕 Z：素の 5 種・計器つき 10 種が m1844 と名乗り行を除いて全行一致。
+
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。

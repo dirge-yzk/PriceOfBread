@@ -28,13 +28,12 @@ static class C136P
             for (int q = 0; q < 20; q++)
             {
                 sim.Run(1);
-                var dc = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, w.Coef); var lg = w.Coef.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : new double[0];
                 double sat = 0, size = 0, sav = 0;
                 foreach (var p in w.AllPops())
                 {
                     if (p.Closed || p.IsSoldier) continue;
                     sat += p.Satisfaction * p.Size; size += p.Size;
-                    milC[p.ClassId] += p.Militancy * p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p, dc, lg) * p.Size; partC[p.ClassId] += FactionSnapshot.Participation(w, p, dc, lg) * p.Size; sizeC[p.ClassId] += p.Size;
+                    milC[p.ClassId] += p.Militancy * p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p) * p.Size; partC[p.ClassId] += FactionSnapshot.Participation(w, p) * p.Size; sizeC[p.ClassId] += p.Size;
                     if (Politics.IsMassPop(p)) sav += p.Savings.Value;
                 }
                 satAvg += sat / System.Math.Max(1e-9, size); savAvg += sav; paid += w.LastTaxPollPerMonth.Value;

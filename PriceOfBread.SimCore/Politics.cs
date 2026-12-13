@@ -84,9 +84,9 @@ public static class Politics
         return effVoice;
     }
 
-    internal static double Discontent(World w, Coefficients c, Pop p, double[] regimeCoord, double lawGap)
+    internal static double Discontent(World w, Coefficients c, Pop p)
     {
-        // (1371)(1670) 不満度 D＝Clamp01(WantWeight×Pos(R−s))・声の項を持たない（regimeCoord・lawGap は読まない＝Display の呼び手が同じ署名）
+        // (1371)(1670) 不満度 D＝Clamp01(WantWeight×Pos(R−s))・声の項を持たない（(1846) 読まない引数 2 つと法の隔たりの係数を消した）
         double want = LivingWant(p);
         return PoliticalQuantities.Clamp01(c.WantWeight * PoliticalQuantities.Pos(want));   // Pos＝!(x>0) ? 0 : x（NaN も 0）
     }
@@ -1032,16 +1032,6 @@ public static class Politics
         return den > 0 ? num / den : 0.0;
     }
 
-    // (1740) c220tp App の通知（GameViewModel.News）だけが World.UnequalTreatyInForce を通して読む。シミュは読まない（5 の束で消す）。
-    internal static bool TreatyPortInForce(World w, Coefficients c)
-    {
-        double line = 0.5 * c.ForeignRuleFromTreaty;
-        if (!(line > 0)) return false;
-        foreach (var r in w.Regions)
-            if (r.IsPort && r.Tier != RegionTier.Colonial && ForeignShareSum(r) >= line) return true;   // 植民地格の港では立たない
-        return false;
-    }
-
     internal static double RuleReach(Region r)
     {
         if (r.Rule.Length != 4) return 1.0;
@@ -1148,11 +1138,9 @@ public static class Politics
     public static double AvgMassDiscontent(World w)
     {
         var c = w.Coef;
-        double[] coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-        double[] gap = c.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];
         double dis = 0, size = 0;
         foreach (var p in w.AllPops())
-            if (IsMassPop(p)) { dis += Discontent(w, c, p, coord, gap.Length > 0 ? gap[PolicyPreferences.BlocOf(p)] : 0) * p.Size; size += p.Size; }
+            if (IsMassPop(p)) { dis += Discontent(w, c, p) * p.Size; size += p.Size; }
         return !(size > 1e-9) ? 0 : dis / size;
     }
 

@@ -48,7 +48,7 @@ public class DiscontentSplitTests
             foreach (var p in ActivePops(w))
             {
                 n++;
-                Assert.Equal(expect, Politics.Discontent(w, c, p, coord, 0), 12);
+                Assert.Equal(expect, Politics.Discontent(w, c, p), 12);
             }
             Assert.True(n > 50, $"比べた POP が少ない {n}");
         }
@@ -164,13 +164,12 @@ public class DiscontentSplitTests
             }
             var wX = Make();
             var wR = Make();
-            var (coord, gap) = FactionSnapshot.MembershipContext(wX);
             var px = wX.AllPops().ToList(); var pr = wR.AllPops().ToList();
             Assert.Equal(px.Count, pr.Count);
             int lawVoiced = 0, livingOnly = 0;
             for (int i = 0; i < px.Count; i++)
             {
-                double d = FactionSnapshot.DiscontentOf(wX, px[i], coord, gap);
+                double d = FactionSnapshot.DiscontentOf(wX, px[i]);
                 if (d > 0.4 + 1e-9) lawVoiced++;   // 生活の項 0.8×0.5＝0.4 を超える＝法の項が立っている
                 if (Math.Abs(d - 0.8 * 0.5) <= 1e-12) livingOnly++;
                 pr[i].Militancy = Math.Max(d, px[i].Militancy);

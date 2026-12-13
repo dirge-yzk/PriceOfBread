@@ -1163,17 +1163,15 @@ public static class EconomyStep
         List<(FactionState F, double Scale, double[] Rates, double[] Want, double[] Order, List<(Pop P, double Share)> Payers)>? rebelOrders = null;
         if (coef.RebelArmsMarketEnabled > 0 && world is not null && world.Factions.Count > 0 && AllPresent(coef.MilitaryGoods, ng))
         {
-            (double[] Coord, double[] LawGap)? ctx = null;   // 国の量＝この州に運動が1つでもあれば1回だけ取る
             foreach (var f in world.Factions)
             {
                 if (!ReferenceEquals(f.Region, region)) continue;
-                ctx ??= FactionSnapshot.MembershipContext(world);
                 double size = 0, funds = 0;
                 var payers = new List<(Pop P, double Share)>();
                 foreach (var p in region.Pops)
                 {
                     if (p.Size <= 1e-9) continue;
-                    double part = FactionSnapshot.Participation(world, p, ctx.Value.Coord, ctx.Value.LawGap);
+                    double part = FactionSnapshot.Participation(world, p);
                     if (!(part > 0)) continue;
                     var (bloc, ideo) = FactionSnapshot.BlocIdeo(p);
                     if (bloc != f.Bloc || ideo != f.Ideo) continue;

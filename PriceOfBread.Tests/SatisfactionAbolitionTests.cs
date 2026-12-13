@@ -37,11 +37,11 @@ public class SatisfactionAbolitionTests
         Assert.Equal(1.0, b.NeedFill);                 // 分母 0＝旧の書き手と同じく 1
         Assert.Equal(a.NeedFill, a.Satisfaction);      // 読み口は比そのもの
         Assert.Equal(0.15, Politics.LivingWant(a), 12);
-        Assert.Equal(0.8 * 0.15, Politics.Discontent(w, c, a, coord, 0), 12);
+        Assert.Equal(0.8 * 0.15, Politics.Discontent(w, c, a), 12);
         Assert.Equal(0.0, Politics.LivingWant(b));     // 参照点が未設定なら今の比＝失望 0
         a.NeedMet = 4.5;                               // 比が 1 を超える台帳でも s は 1 で切れる
         Assert.Equal(1.0, a.NeedFill);
-        Assert.Equal(0.0, Politics.Discontent(w, c, a, coord, 0));
+        Assert.Equal(0.0, Politics.Discontent(w, c, a));
     }
 
     private static World CrimeBoard(double fill, double milBase)
@@ -186,7 +186,7 @@ public class SatisfactionAbolitionTests
             foreach (var p in w.AllPops())
             {
                 Assert.True(double.IsFinite(p.NeedFill) && double.IsFinite(p.Savings.Value));
-                Assert.True(double.IsFinite(Politics.Discontent(w, w.Coef, p, coord, 0)));
+                Assert.True(double.IsFinite(Politics.Discontent(w, w.Coef, p)));
             }
             Assert.True(double.IsFinite(w.CrimeRate) && double.IsFinite(Politics.AvgMassDiscontent(w)));
         }

@@ -75,16 +75,33 @@ public class TechLevelRemovalTests
     public void 段1_requiresの表は手で作った対と一致する()
     {
         foreach (var (id, name) in new[] { ("suez", "汽船"), ("panama", "ダイナマイト") })
-            Assert.Equal(Catalog.DiscoveryRowNamed(name), Megaprojects.RequiresRowOf(id));
+            Assert.Equal(Catalog.DiscoveryRowNamed(name), CanalGate.RequiresRowOf(id));
         foreach (var none in new[] { "gibraltar", "bosporus", "malacca", "oresund", "hormuz", "bab_el_mandeb" })
-            Assert.Equal(-1, Megaprojects.RequiresRowOf(none));
-        Assert.Equal(-1, Megaprojects.RequiresRowOf("存在しない個体"));
+            Assert.Equal(-1, CanalGate.RequiresRowOf(none));
+        Assert.Equal(-1, CanalGate.RequiresRowOf("存在しない個体"));
         // 物理の根拠のある行だけ（制度と思想の行を requires に使わない）
         foreach (var c in WorldData.Setup().Chokepoints)
-            if (Megaprojects.RequiresRowOf(c.Id) is var r && r >= 0)
+            if (CanalGate.RequiresRowOf(c.Id) is var r && r >= 0)
                 Assert.True(Catalog.Discoveries[r].Field is DiscoveryField.Process or DiscoveryField.Product or DiscoveryField.Weapon, c.Id);
     }
 
+
+    /// <summary>(1846) 運河の門 CanalGate.RequirementMet：requires の無い運河は常に開き、requires の有る運河は発見の行が分かっている時だけ開く。
+    /// 突然変異＝RequirementMet を常に真／常に偽にする→赤（c251bx）。</summary>
+    [Fact]
+    public void 運河の門は発見の行が分かった時だけ開く()
+    {
+        var w = Britain().World;
+        int row = CanalGate.RequiresRowOf("suez");
+        Assert.True(row >= 0);
+        w.Discovered[row] = false;
+        Assert.False(CanalGate.RequirementMet(w, "suez"));
+        w.Discovered[row] = true;
+        Assert.True(CanalGate.RequirementMet(w, "suez"));
+        Assert.True(CanalGate.RequirementMet(w, "gibraltar"));   // requires なし＝常に開く
+        Assert.Equal("なし", CanalGate.RequiresNameOf("gibraltar"));
+        Assert.Equal(Catalog.Discoveries[row].Name, CanalGate.RequiresNameOf("suez"));
+    }
 
     // ---- 段2b 閾値の削除（旗 TechThresholdOff は (824) で焼き込み）-------------------------------------------------------------
     /// <summary>技術水準 0 でも Modernize の法の目標（義務教育・制限選挙・女性財産権・女性選挙権）が出る（技術の閾値で出し惜しまない）。

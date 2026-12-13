@@ -165,31 +165,6 @@ public sealed class Chokepoint
     public Dictionary<int, double> InvestorShares = new();   // 外7：運河建設への各Power(Id)の累計拠出額＝持分（通行料配当の按分基準）
 }
 
-/// <summary>
-/// 運河テンプレ（個体・完成判定・扼者解決）を借りつつ、 **カネでなく実物（資材＋労働）を市場から買う**点が運河と決定的に違う＝好況では民間から労働を奪い、不況では遊休を吸う。〔履歴 Diplomacy.cs#34〕
-/// </summary>
-public sealed class Megaproject
-{
-    public string Id = "";
-    public string Name = "";
-    public string Host = "";              // 建設地の州名（地理に固定・所有は政治で動く）
-    public double BuildUnits;             // 完成に要る建設の束（資材＋労働の物量。カネ建てにすると建設財デフレで単位が化ける）
-    public string EffectTarget = "";      // ArableLand / GridCapacity / Industrialization（いずれも実在する州の状態）
-    public string EffectMode = "";        // add=絶対量 / scale=完成時点の現在値に対する比率
-    public double EffectValue;
-    public double BuildProgress;          // 積んだ束
-    public bool IsComplete;
-    // 恐慌時の失業対策に開始するなどしたい」）： false の間は国庫を一切引かない＝「いつ始めるか」がプレイヤーとAIの選択になる。〔履歴 Diplomacy.cs#35〕
-    public bool Started;
-    // ★束の按分に使う＝EconomyStep が積む建設の束は **個体でなく州**（Region.MonumentBuiltUnits）に溜まるので、同じ州を共有する建造物が居ると誰の束か分からない。〔履歴 Diplomacy.cs#36〕
-    public double PendingClaim;
-    // 多者持分表（運河の InvestorShares）は使わない＝表示が「名前1つ・数字1つ」に収まり、 入札ギミックも要らない。〔履歴 Diplomacy.cs#37〕
-    public int ForeignPartnerId = -1;     // 外資パートナーの Power.Id（-1=自前）。**一度決めたら latch**＝毎期再選定すると貯蓄の揺らぎで受取国が点滅し軌道が発散する
-    public double ForeignShare;           // 持分（係数で固定・交渉しない）
-    public double ForeignPrincipal;       // 外資が実際に拠出した累計額＝完成後の恒久的な対外流出（利回り）の元本
-    public Power? Owner;                  // 現保有国（host から毎四半期解決＝征服で交代）
-}
-
 /// <summary>外交ログ（年表）。Enabled=false（バッチ自己対戦の lean モード）では Add が何もしない＝並列試合の割当/保持を削減。
 /// 開戦数の集計は Diplomacy.WarsStarted カウンタが担う（Validation はログを走査しない）。UI/単発 selfplay は既定 true＝従来どおり。行は型つきの記録（<see cref="EventRecord"/>・(1635)）で、this[i] はその文。</summary>
 public sealed partial class EventLog : IReadOnlyList<string>
@@ -260,7 +235,7 @@ public sealed class Diplomacy
 {
     public List<Power> Powers = [];
     public List<Chokepoint> Chokepoints = [];   // 海峡・運河（§B）
-    public List<Megaproject> Megaprojects = [];   // MegaprojectEnabled=0 では生成されず空＝厳密恒等〔履歴 Diplomacy.cs#41〕
+    // 〔履歴 Diplomacy.cs#34〕〔履歴 Diplomacy.cs#35〕〔履歴 Diplomacy.cs#36〕〔履歴 Diplomacy.cs#37〕〔履歴 Diplomacy.cs#41〕巨大建造物の型と空の一覧は (1846) で消した。
     /// <summary>
     /// 金建ての値打ちを各国の通貨へ換算すると、通貨の違う国どうしでは世界の名目の基礎貨幣が動く（為替 1 の国どうしでは0）。〔履歴 Diplomacy.cs#42〕
     /// </summary>

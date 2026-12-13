@@ -32,7 +32,7 @@ public class ImmigrationPrefRoomCapTests
             if (Catalog.LaborId < r.Markets.Length) r.Markets[Catalog.LaborId].LastShortage = 0;
         }
         w.LastImmigration = w.LastImmigrationDemand = w.TotalPopulation * inflowShare;   // 上限が満ちない盤面＝計画の流入と実際の流入は同じ（締める条件は計画の流入だけを読む＝T5）
-        Assert.False(w.UnequalTreatyInForce, "前提が崩れた：条約港");
+        Assert.Equal(0.0, Politics.ForeignPortShare(w));   // 前提が崩れた：港の外国の持分
         if (law != ImmigrationLaw.Closed)
             Assert.True(Government.GateInfo(w, PolicyAxis.ImmigrationRestriction, true, (int)law + 1).Ok, "前提が崩れた：締める1段が門で止まる");
         return w;

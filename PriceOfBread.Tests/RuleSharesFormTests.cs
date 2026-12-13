@@ -135,19 +135,21 @@ public class RuleSharesFormTests
     }
 
     [Fact]
-    public void D3_条約港が効いているかは付与の半分以上の持分で読む()
+    public void D3_港の外国の持分は植民地格を除く港の人口加重で読む()
     {
         var sim = Concert();
         var w = sim.Diplomacy.Powers.First(p => p.Nation is { } && p.Name.Contains("イギリス")).Nation!;
         var port = w.Regions.First(r => r.IsPort && r.Tier != RegionTier.Colonial);   // (1702) 植民地格の港は数えない
         Assert.Equal(0.5, w.Coef.ForeignRuleFromTreaty, 12);   // 前提（付与の大きさ）
-        Assert.False(w.UnequalTreatyInForce);                 // 持分なし
+        Assert.Equal(0.0, Politics.ForeignPortShare(w));                 // 持分なし
         Politics.AddForeignShare(port, "テスト国", 0.5);
-        Assert.True(w.UnequalTreatyInForce);                  // 0.5 ≥ 0.25
-        port.ForeignShares[0] = 0.2;
-        Assert.False(w.UnequalTreatyInForce);                 // 風化して付与の半分未満＝失効
+        double s1 = Politics.ForeignPortShare(w);
+        Assert.True(s1 > 0);                                              // 持分が立てば連続の値が正
         port.ForeignShares[0] = 0.25;
-        Assert.True(w.UnequalTreatyInForce);                  // ちょうど半分＝効いている
+        double s2 = Politics.ForeignPortShare(w);
+        Assert.True(s2 > 0 && s2 < s1);   // 風化すれば連続に下がる
+        port.ForeignShares[0] = 0;
+        Assert.Equal(0.0, Politics.ForeignPortShare(w));
     }
 
     [Fact]
