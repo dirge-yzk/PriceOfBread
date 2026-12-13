@@ -129,7 +129,6 @@ public class UnitTypeTests
         (typeof(World), "ExpectedInflationPerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondBaseRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRateMaxPerYear", typeof(RatePerYear)),
-        (typeof(Coefficients), "LoanSpreadPerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "OpulenceSpendRatePerYear", typeof(RatePerYear)),
         (typeof(Coefficients), "BondRolloverFracPerMonth", typeof(RatePerMonth)),
         (typeof(Coefficients), "BondRepayFracPerMonth", typeof(RatePerMonth)),
@@ -203,7 +202,6 @@ public class UnitTypeTests
         (typeof(Producer), "SubsidyRate", typeof(Share)),
         (typeof(Market), "LastRation", typeof(Share)),
         (typeof(World), "ShipSteamShare", typeof(Share)),
-        (typeof(World), "LoanRatePerYear", typeof(RatePerYear)),
         // ★(303) 割合の型の残り その2＝軍事費の家族（陸海の維持費・その和と海の比）・海軍シェア・失業率の移動平均・地代の上限。World の ShipSteamShareEma は容量加重の割合なので ShipSteamShare へ改名（上の行）
         (typeof(World), "ArmyUpkeep", typeof(Share)),
         (typeof(World), "NavyUpkeep", typeof(Share)),
@@ -249,7 +247,7 @@ public class UnitTypeTests
         (typeof(Coefficients), "ReligiousProfessionShare", typeof(Share)),
         (typeof(Coefficients), "ImmigrationSelectiveFrac", typeof(Share)),
         (typeof(Coefficients), "ImmigrationClosedFrac", typeof(Share)),
-        // ★(321) 割合の型の残り その6＝金融・財政の係数 19 本（RatePerQuarter 3・RatePerMonth 1・Share 15）。四半期末 1 回の国際金融（CapitalMarket.Step）の配当・逃避は RatePerQuarter、月 1 回の切り下げの上限は RatePerMonth、その他の割合は Share。移さなかった物の理由は実装ログ (321)。
+        // ★(321) 割合の型の残り その6＝金融・財政の係数 18 本（RatePerQuarter 3・RatePerMonth 1・Share 14）。四半期末 1 回の国際金融（CapitalMarket.Step）の配当・逃避は RatePerQuarter、月 1 回の切り下げの上限は RatePerMonth、その他の割合は Share。移さなかった物の理由は実装ログ (321)。
         (typeof(Coefficients), "CapitalDividendRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "CapitalFlightRatePerQuarter", typeof(RatePerQuarter)),
         (typeof(Coefficients), "CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)),
@@ -260,7 +258,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CurrencyHoldingRatio", typeof(Share)),
         (typeof(Coefficients), "PublicEduFundingShare", typeof(Share)),
         (typeof(Coefficients), "CurrencyReformBurnCap", typeof(Share)),
-        (typeof(Coefficients), "InterestCapitalization", typeof(Share)),
         (typeof(Coefficients), "BondAppetite", typeof(Share)),
         (typeof(Coefficients), "ForeignBondCapacity", typeof(Share)),
         (typeof(Coefficients), "CapitalExportFrac", typeof(Share)),
@@ -440,7 +437,7 @@ public class UnitTypeTests
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var w1 = sim1.Nations[0].World;
         w1.GovBondRatePerYear = new RatePerYear(0.0625); w1.GovAvgCouponPerYear = new RatePerYear(1.0 / 3.0); w1.ExpectedInflationPerYear = new RatePerYear(-0.0125);
-        w1.Coef.LoanSpreadPerYear = new RatePerYear(0.05); w1.Coef.BondRepayFracPerMonth = new RatePerMonth(0.0175);
+        w1.Coef.BondRepayFracPerMonth = new RatePerMonth(0.0175);
         w1.SetTreasuryRaw(1234.5678); w1.GovDebt = new MoneyStock(2.0 / 3.0);   // ★(250) 在庫のお金（国庫・国債の残高・貯蓄）
         w1.Regions[0].Pops[0].SetSavings(w1.Regions[0].Pops[0].Savings.Value * (1.0 / 3.0));   // 盤面の道具で貯蓄を割り切れない値にする（(375) 旧 RebaseSavingsTo は削除した）
         // ★(252) 在庫のお金の残り（対外債・保有・個人債務・銀行の与信）＝割り切れない値で往復を確かめる
@@ -460,7 +457,6 @@ public class UnitTypeTests
         Assert.Equal(w1.GovBondRatePerYear, w2.GovBondRatePerYear);
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.GovAvgCouponPerYear.Value), BitConverter.DoubleToInt64Bits(w2.GovAvgCouponPerYear.Value));
         Assert.Equal(w1.ExpectedInflationPerYear, w2.ExpectedInflationPerYear);
-        Assert.Equal(w1.Coef.LoanSpreadPerYear, w2.Coef.LoanSpreadPerYear);
         Assert.Equal(w1.Coef.BondRepayFracPerMonth, w2.Coef.BondRepayFracPerMonth);
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.Treasury.Value), BitConverter.DoubleToInt64Bits(w2.Treasury.Value));
         Assert.Equal(BitConverter.DoubleToInt64Bits(w1.GovDebt.Value), BitConverter.DoubleToInt64Bits(w2.GovDebt.Value));
@@ -646,12 +642,12 @@ public class UnitTypeTests
             Assert.Null(typeof(Coefficients).GetField(old));   // 改名前の欄が残っていない（POB_COEF の旧名は〈存在しない係数名〉で止まる）
     }
 
-    /// <summary>★(321) 割合の型の残り その6＝金融・財政の係数 19 本（RatePerQuarter 3・RatePerMonth 1・Share 15）が、セーブの往復と係数の名前引き（反射の橋）で欄ごとに別の値のままビットが残ること・欄の型が表のとおりであること・改名前の欄が残っていないこと。
+    /// <summary>★(321) 割合の型の残り その6＝金融・財政の係数 18 本（RatePerQuarter 3・RatePerMonth 1・Share 14）が、セーブの往復と係数の名前引き（反射の橋）で欄ごとに別の値のままビットが残ること・欄の型が表のとおりであること・改名前の欄が残っていないこと。
     /// 期待値は k から直に書く（セーブの出力・Coefficients の既定から作らない）。</summary>
     [Fact]
     public void セーブの往復と名前引きで金融財政の係数の欄が残る()
     {
-        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("DevaluationCapFracPerMonth", typeof(RatePerMonth)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("InterestCapitalization", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
+        (string Name, Type Type)[] fields = [("CapitalDividendRatePerQuarter", typeof(RatePerQuarter)), ("CapitalFlightRatePerQuarter", typeof(RatePerQuarter)), ("CapitalDomesticFlightRatePerQuarter", typeof(RatePerQuarter)), ("DevaluationCapFracPerMonth", typeof(RatePerMonth)), ("FiatIssueFrac", typeof(Share)), ("BondRateRepresentationDiscount", typeof(Share)), ("PreTightenHeatFrac", typeof(Share)), ("CurrencyHoldingRatio", typeof(Share)), ("PublicEduFundingShare", typeof(Share)), ("CurrencyReformBurnCap", typeof(Share)), ("BondAppetite", typeof(Share)), ("ForeignBondCapacity", typeof(Share)), ("CapitalExportFrac", typeof(Share)), ("InsuranceCoverageMax", typeof(Share))];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < fields.Length; k++)

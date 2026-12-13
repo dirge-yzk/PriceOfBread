@@ -49,38 +49,6 @@ public static class Credit
         MoveLoans(w, bank, adjSpd * (targetLoans - bank.Loans.Value), Pops);
 
         if (Instruments.On) Instruments.InvfinCredit(w, 1);
-        double loanRate = w.LoanRatePerYear.Value;
-        if (loanRate > 1e-12 && bank.Loans.Value > 1e-9)
-        {
-            double interestDue = Calendar.PerYearToPerDay(bank.Loans.Value * loanRate) * days;
-            double paid;
-            Pop? borrower = null;
-            if (home.InvestorPopIndex >= 0 && home.InvestorPopIndex < home.Pops.Count)
-            {
-                borrower = home.Pops[home.InvestorPopIndex];
-                double profitDaily = Calendar.PerMonthToPerDay(Math.Max(0, (borrower.EarnedPerMonth - borrower.PaidPerMonth).Value)) * days;
-                paid = Math.Min(interestDue, Math.Min(profitDaily, Math.Max(0, borrower.Savings.Value)));
-            }
-            else
-            {
-                var pops = Pops();
-                double tot = 0, profitTot = 0;
-                foreach (var p in pops) { tot += Math.Max(0, p.Savings.Value); profitTot += Math.Max(0, (p.EarnedPerMonth - p.PaidPerMonth).Value); }
-                paid = Math.Min(interestDue, Math.Min(Calendar.PerMonthToPerDay(profitTot) * days, tot));
-            }
-            double unpaidInterest = interestDue - paid;
-            double capitalized = c.InterestCapitalization.Value > 0 && unpaidInterest > 1e-12 ? c.InterestCapitalization.Value * unpaidInterest : 0;
-            if (Instruments.On) Instruments.InvfinInterest(w, paid, capitalized);
-            if (paid > 0 || capitalized > 0)
-            {
-                var pops = Pops();
-                var held = new List<double>(pops.Count); double heldSum = 0;
-                foreach (var p in pops) { double h = Math.Max(0, ReferenceEquals(p, borrower) ? p.Savings.Value - paid : p.Savings.Value); held.Add(h); heldSum += h; }
-                var weights = heldSum > 1e-9 ? held : null;
-                if (paid > 0) World.Transfer((w, borrower is not null ? [borrower] : pops), (w, pops, weights), paid);
-                if (capitalized > 0) World.Transfer((null, null), (w, pops, weights), capitalized, outside: World.Outside.Credit);
-            }
-        }
     }
 
     /// <summary>(1712) 準備＝基礎貨幣×(1−退蔵率)（退蔵率は信頼が下がると上がる）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningStockCredit）が同じこの 1 本を呼ぶ。</summary>

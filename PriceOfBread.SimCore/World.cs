@@ -377,10 +377,7 @@ public sealed class World
     public double TariffRetaliationBias { get; internal set; }   // 外交層(Diplomacy)が月次算出する関税目標への加算偏倚(±・報復=＋/相互低減=−)。Governmentが関税目標へ足す。既定0＝現行。多国かつTariffRetaliation>0でのみ非0
     public double AusterityIntensity { get; internal set; }   // 債務緊縮の強度（0..1・債務/GDP由来）。〔履歴 World.cs#77〕
     public double InterestRate { get; internal set; }    // 金利（0..1・現在値）。金融政策＝低いほど銀行が貸す（信用ブーム→投資加速・バブル）、高いほど引締（安定・成長鈍化）
-    /// <summary>
-    /// 実効の貸出金利（**年率**）。〔履歴 World.cs#78〕
-    /// </summary>
-    public RatePerYear LoanRatePerYear => new RatePerYear(Coef.LoanSpreadPerYear.Value + Coef.PolicyRateLoanWeight * InterestRate);
+    // 〔履歴 World.cs#78〕実効の貸出金利の算出は (1854) で利払いの枝ごと削除した。
 
     // --- 政治（§9-E／§A-11・段3）---
     public bool PoliticsEnabled { get; internal set; }

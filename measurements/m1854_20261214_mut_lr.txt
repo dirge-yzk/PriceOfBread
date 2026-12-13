@@ -1,0 +1,14 @@
+(1854) c253lr 突然変異（使い捨ての木・戻した）
+M1: InvfinHeaderText に列 loanRatePerYearAtCall を戻す -> InvfinInstrumentTests 8 本中 6 本が赤（列の数 37・行の欄の数・新しい反射の試験ほか）
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.T3T5_通しで2表が出て配当の払いはdivhostの行と同じ(hostRentFlag: 1) [2 s]
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.T3T5_通しで2表が出て配当の払いはdivhostの行と同じ(hostRentFlag: 0) [1 s]
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.T1_吸い口の列は試験が読んだ貯蓄の前後の差と閉じる(hostRentFlag: 1) [16 ms]
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.T1_吸い口の列は試験が読んだ貯蓄の前後の差と閉じる(hostRentFlag: 0) [11 ms]
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.T4_与信の貸しと縮めと穴埋めは試験が読んだ残高の差と置いた額のとおり [19 ms]
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.貸出の利払いの枝の名は型に無く計器のヘッダーの列も戻っていない [6 ms]
+失敗!   -失敗:     6、合格:     2、スキップ:     0、合計:     8、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+
+M2: World.cs に LoanSpreadPerYear の欄を戻す -> 名簿の番人と反射の試験が赤
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [807 ms]
+  失敗 PriceOfBread.Tests.InvfinInstrumentTests.貸出の利払いの枝の名は型に無く計器のヘッダーの列も戻っていない [1 ms]
+失敗!   -失敗:     2、合格:     4、スキップ:     0、合計:     6、期間: 863 ms - PriceOfBread.Tests.dll (net10.0)

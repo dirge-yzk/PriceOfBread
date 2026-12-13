@@ -39,8 +39,6 @@ Credit.cs	if (lent > 0) World.Transfer((null, null), (w, [inv], [1.0]), lent, ou
 Credit.cs	else if (lent < 0) World.Transfer((w, [inv]), (null, null, null), -lent, outside: World.Outside.Credit);	企業への与信・回収(投資家→銀行)	
 Credit.cs	if (lent > 0) World.Transfer((null, null), (w, pops, held), lent, outside: World.Outside.Credit);	企業への与信・貸し(銀行→預金者)	
 Credit.cs	else if (lent < 0) World.Transfer((w, pops), (null, null, null), -lent, outside: World.Outside.Credit);	企業への与信・回収(預金者→銀行)	
-Credit.cs	if (paid > 0) World.Transfer((w, borrower is not null ? [borrower] : pops), (w, pops, weights), paid);	借り手の利払い→預金者	
-Credit.cs	if (capitalized > 0) World.Transfer((null, null), (w, pops, weights), capitalized, outside: World.Outside.Credit);	銀行利潤の繰り入れ(新規与信→預金者)	
 Bank.cs	? World.Transfer((null, null), (w, [p], [1.0]), amount, outside: World.Outside.HouseholdCredit)	家計の与信・貸し(銀行→POP)	
 Bank.cs	: -World.Transfer((w, [p]), (null, null, null), -amount, outside: World.Outside.HouseholdCredit);	家計の与信・返済(POP→銀行)	
 Fiscal.cs	double moved = World.Transfer((w, [p]), (w, [lord], [1.0]), cut, income: true);	封建貢租(納税者→貴族)	

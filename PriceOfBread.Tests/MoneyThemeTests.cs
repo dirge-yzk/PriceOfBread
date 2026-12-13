@@ -20,8 +20,6 @@ public class MoneyThemeTests
         // 190.3 →（1/8）23.7 →（満額）5.6 の構造的崩壊（seed60/61でも4.6＝軌道ノイズでない）。1/16 は単体で緑だが同クラス同時実行で22.4＝赤。
         // 診断＝利息が**残高ストック**に課され支払いが**借り手の現金ストック**から取られる（与信を投資に回した借り手ではクランプが常時binding）。
         // 機構の作り直し（課税ベースを当期利潤へ／不足分を債務へ繰延）を経て #17 較正で点火する。B3（除数 /30→/360 の是正）は恒等なので既に入っている。
-        Assert.Equal(0.0, c.LoanSpreadPerYear.Value);
-        Assert.Equal(0.0, c.PolicyRateLoanWeight);
         Assert.Equal(0.5, c.LolrReserveBoost);      // リアリティ群採用2026-07-18＝最後の貸し手(バジョット)
         Assert.Equal(0.5, c.BondLossConfWeight);    // 第(iii)段有効化（国債暴落→銀行信頼＝ドゥームループ）
         Assert.Equal(0.25, c.GoldCoverMin.Value);         // 第(iv)段有効化2026-07-10（キュー1）：実測レンジ（健全帯中央0.52/p1 0.43・危機の谷≦0.21）→0.25＝下回り≈0.1%＝稀な兌換停止クライシス
@@ -35,7 +33,6 @@ public class MoneyThemeTests
     {
         var sim = new Simulation(NationConfig.France().ToScenario(13), new NullAgent());
         var c = sim.World.Coef;
-        c.LoanSpreadPerYear = new RatePerYear(0.05); c.PolicyRateLoanWeight = 0.1;   // 民間貸出金利CF（pop→pop）
         c.LolrReserveBoost = 0.5;                            // LOLR準備拡張
         c.BondLossConfWeight = 0.3;                          // 国債二次流通の評価損
         c.GoldCoverMin = new(0.5);                               // 兌換準備カバー率ゲート
@@ -55,15 +52,6 @@ public class MoneyThemeTests
         var ex = Record.Exception(() => sim.Run(240));
         Assert.Null(ex);   // 新発行ぶんをexpectedに算入できているか（破れれば MoneyConservation 例外）
         Assert.True(sim.World.CumulativeFiatIssued.Value > 0, "不換新規発行(CumulativeFiatIssued)が積まれていない＝シニョリッジ経路が発火していない");
-    }
-
-    [Fact]
-    public void 民間貸出金利_有効化でも純移転で貨幣保存が保たれる()
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(9), new NullAgent());
-        sim.World.Coef.LoanSpreadPerYear = new RatePerYear(0.08);   // 借り手→預金者の利息移転
-        var ex = Record.Exception(() => sim.Run(200));
-        Assert.Null(ex);   // 金利CFはpop→pop純移転＝BaseMoney不変（Invariants変更なしで保存）
     }
 
     /// <summary>★器 MintParitySells の ON/OFF 経路（2026-09-07）：密閉1国（国家世界のフランス1国・交易なし）を銀本位に置き、正の銀準備と平価の上の銀価格を与えて

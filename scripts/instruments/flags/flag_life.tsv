@@ -24,7 +24,6 @@ MilitaryCadrePayRatio	1	重み	-	-	-
 SerfGateCoversPool	0	器	-	-	-
 PolicyRateCapitalDraw	1	重み	-	-	-
 OverheatFragilityThreshold	1	重み	-	-	-
-PolicyRateLoanWeight	0	重み	-	-	-
 ArrearsOnePredicate	0	器	-	-	-
 CapitalDividendFromHostRent	0	器	-	-	-
 ResourceScarcityScale	1	重み	-	-	-
@@ -110,7 +109,6 @@ FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf
 ResearcherFrac	0	器	-	-	-
 CurrencyReformForgiveShare	1	重み	-	-	-
 AntiHegemonExtraAlliances	1	重み	-	-	-
-InterestCapitalization	0	器	-	-	-
 PrivilegeFromCrownShare	0	器	-	-	-
 SoldierRecruitClassA	1	重み	-	-	-
 NationalizationStateShare	1	重み	-	-	-

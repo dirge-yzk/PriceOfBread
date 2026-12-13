@@ -252,9 +252,7 @@ public static class FiscalTables
 
     // ===== 金融 =====
 
-    /// <summary>貸出金利を出すか＝年率換算の係数が 0 のあいだは常に 0.0%（エンジンに量が無い）＝行ごと隠す。</summary>
-    private static bool LoanRateVisible(World w) => w.Coef.LoanSpreadPerYear.Value > 0 || w.Coef.PolicyRateLoanWeight > 0;
-    /// <summary>家計債務を出すか＝個人債務の主フラグが 0 のあいだは残高が常に 0＝行ごと隠す。</summary>
+        /// <summary>家計債務を出すか＝個人債務の主フラグが 0 のあいだは残高が常に 0＝行ごと隠す。</summary>
     private static bool HouseholdLoanVisible(World w) => w.Bank is not null && w.Coef.PopDebtDriven > 0;
     /// <summary>兌換カバー率を出すか＝金本位に関わるとき（加入中・志向あり・兌換停止中）だけ意味を持つ。</summary>
     private static bool CoverVisible(World w) => w.MonetaryEnabled && (w.OnGoldStandard || w.Policy.MonetaryTarget >= 2 || w.GoldStandardSuspendedInCrisis);
@@ -293,7 +291,6 @@ public static class FiscalTables
             double bal = (ex - im) / w.Coef.MonthsPerClearing;
             rows.Add(new("tradeBalance", "貿易収支", $"{(bal >= 0 ? "＋" : "−")}{DisplayFormat.Money(Math.Abs(bal))}/月", StageCell.None, null));
         }
-        if (LoanRateVisible(w)) rows.Add(new("loan", "貸出金利", $"{w.LoanRatePerYear:P1}", StageCell.None, null));
         rows.Add(new("lossFinanced", "損失の負債化の累計", DisplayFormat.Money(w.LossFinanced), StageCell.None, null));
         if (HouseholdLoanVisible(w)) rows.Add(new("householdLoan", "家計債務", w.Bank is { } bank ? DisplayFormat.Money(bank.HouseholdLoans.Value) : "—", StageCell.None, null));
         if (CoverVisible(w))
