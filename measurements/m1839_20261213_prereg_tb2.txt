@@ -1,0 +1,20 @@
+m1839 事前登録 c249tb2（(1839) 恒等・財ごとの売買方針の残り＝台帳 A076・作者 12-12「廃止でよい」）
+[1] 恒等の線。予言 0＝SimCore の読み手は (1823) で 0。成績表・計器の表・.cost の件数は m1836 と同じ。
+[2] 消す物（636dba379 の grep）
+  World.cs:42-53 GoodTradeBias・TradeBiasOf・SetTradeBias（履歴 World.cs#6・#7 の印は 1 行の注へ残す）
+  SaveGame.cs:132・196・366 sbyte の枝（Tag.SByte）＝反射で書く欄に sbyte の欄が 0（AiRootSupply・InstrumentsPricecost は保存の外・enum は別の枝）
+  App GameViewModel.Production.cs:854（口の受け渡し）・1310-1311（釦の命令）・1313-1319（TradeBias・BuyDearOn・SellCheapOn・_onSetBias）・1325（コンストラクタの 2 引数）・1333（CopyFrom の TradeBias）
+  App ProductionPage.axaml:344-347 釦 2 つ・App マニュアル.html:285 のスイッチの数の文
+  Runner PlayHarness.cs:558（説明の文）・652-659（動詞）・794（書式の行）
+  試験 TradeBiasRemovedTests（口の盤面 G1・G2・G3 と口の Assert を消し G4 を口も無い形へ）・Tests.Ui PlayHarnessTests.cs:463（bias の行を消す）・:537（決定の記録の動詞を !monopoly へ）
+  docs 機能の台帳 S09-34・S09-35・S09-H024 の錨・ゲーム概要と実装機能.md:174-177
+  残す物：補助金の釦と動詞（A075）・専売・関税・清算・BilateralMarket.cs・SelfPlay.cs。名簿の値：持つ行に無い。
+  他の線との重なり：RetiredNameRosterTests.cs（pt も足す＝隣り合う行は合流が両方残す）・World.cs は pt が :143-183 で別の行・docs/機能の台帳.md は別の行。
+[3] 足す試験：TradeBiasRemovedTests を口の無い形へ（反射で World に 3 つの名が無い・ProdDetail に釦の命令と欄が無い・Runner の動詞の表に bias が無い・SimCore と App と Runner のソースに名が無い走査＝走査の件数の下限つき）。
+  RetiredNameRosterTests に DeletedTb1839 の行（GoodTradeBias・TradeBiasOf・SetTradeBias・BuyDearOn・SellCheapOn・ToggleBuyDear・ToggleSellCheap）。
+  突然変異：M1 World に SetTradeBias を戻す→反射の試験と名簿の番人が赤。M2 ProdDetail に BuyDearOn を戻す→名簿の番人が赤。差分は measurements/m1839_20261213/ へ。
+  消す試験：G1・G2・G3（口に値を置いても清算・請求・AI が変わらない盤面＝口が無いので成り立たない・性質は口が無いことの反射の試験に移る）。
+  ㉘ 点検：工業化度の読み手の許可表・MoneyStock の件数・route_anchors.tsv・WriterRatchetTests の表は触らない（名が無い）。名簿の走査の番人は DeletedTb1839 の行を足すだけ。
+  テストの増減：--tests-delta は −2（G1〜G3 の 3 本を消し、反射の試験 1 本と Runner の動詞の試験 1 本を足す。確定値は実測で報告）。
+[4] 合流の腕 Z：素の 5 種・計器つき 10 種が m1836 と名乗り行を除いて全行一致。宣言は --tests-delta のみ。セーブの形が変わる（欄が減る）ので savetest は合流の ⓪。
+[5] 腕 Z が判定: 恒等 なら採る。
