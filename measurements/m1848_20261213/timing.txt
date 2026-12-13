@@ -1,0 +1,16 @@
+plan_start 12-13 19:00 / merge_start 12-13 20:10
+suite0 start 20:12:21 tree 629ceafc9
+mut_m4 20:13〜20:15 M4f・M4c 赤
+suite0 20:12:21〜20:28:39（16.3 分・4019 本・赤 0）
+armz start 20:28:48 tree 4e44bf546
+s11 start 20:28:49 tree 629ceafc9 E:
+s11 20:28:49〜21:08:03（39.2 分・推定 230.7 秒）・full/saveleak 20:29〜21:0x rc=0
+b5 start 21:08:17
+readS11 start 21:08:17
+b5 21:08〜21:14:57 
+armz 20:28:4x〜21:16:34（約 47.8 分・段 2・道具〈不一致〉→読みの規則で恒等）
+m start 21:17:13
+m 21:17:14〜21:38:27（21.2 分・推定 231.9 秒）
+readM start 21:38:37
+readS11 21:08:30〜21:42:50（34.3 分）・keep a11 mv 21:43:09
+readM 21:38:4x〜21:58:43（約 20 分）・keep base_ins mv 21:58:55
