@@ -1,0 +1,18 @@
+# (1838) c249hl 突然変異の当て方（バイトで読み書き＝改行と BOM を保つ）。呼び方: python -I -X utf8 mut_apply.py <EconomyStep.cs> <mu1|mu2|mu3|mu4>
+import sys
+p, mu = sys.argv[1], sys.argv[2]
+b = open(p, 'rb').read()
+R = {
+    # μ1：λ の比べを b（蓄えの全額）に戻す＝今の式
+    'mu1': [(b'Math.Clamp((StapleLamBudget(p, b) - cMin) / (cPref - cMin), 0.0, 1.0);', b'Math.Clamp((b - cMin) / (cPref - cMin), 0.0, 1.0);')],
+    # μ2：借りの入口 F2Short も b_λ で計る
+    'mu2': [(b'sc.F2Short[i] = open && cMin > b ? cMin - b : 0;', b'sc.F2Short[i] = open && cMin > StapleLamBudget(p, b) ? cMin - StapleLamBudget(p, b) : 0;')],
+    # μ3：稼ぎの項を消す（b×r だけ）
+    'mu3': [(b'double flow = earned + b * p.GenerationalMix(0.0, 1.0, 1);', b'double flow = 0.0 * earned + b * p.GenerationalMix(0.0, 1.0, 1);')],
+    # μ4：min(b, …) を外す
+    'mu4': [(b'return !(flow > 0) ? 0 : flow < b ? flow : b;', b'return !(flow > 0) ? 0 : flow;')],
+}
+for a, c in R[mu]:
+    if b.count(a) != 1: sys.exit(f'{mu}: 当てる所が 1 か所でない {b.count(a)}')
+    b = b.replace(a, c)
+open(p, 'wb').write(b)
