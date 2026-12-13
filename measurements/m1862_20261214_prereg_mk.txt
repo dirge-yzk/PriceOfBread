@@ -1,0 +1,30 @@
+(1862) 事前登録 c255mk 恒等（道具）：0 の 98＝伏せる比べ route_masked_same の腕の側を絞る。署名 Sonnet 5.5。道具だけ（SimCore・Runner・Tests・App 0 行）。木 be6306364 の上。
+
+[1] 恒等の線・予言 0：判定の変わる所は cmp_ins の cearn_s・cpop_s の route_masked_same（腕の側の伏せる条件）だけ。浮動小数 0 件。
+  予言：(1856)(1860) の腕 Z の報告を新しい道具で読み直しても判定は変わらない（伏せる札 0 本＝route_masked_same の出番が無い）。
+  ident_check.py に名簿（抽象値の一掃）の値は無い。
+
+[2] 新しい規則と、消す物・残す物
+  今：腕の側は、同じ位置の欄を strict に無い限り何でも行番号を伏せる。腕の経路が基準の行の写し先・注の行・ファイルの外を指しても〈既知の揺れ〉で通る（反証役のスクラッチ P1〜P3）。
+  新：腕の欄を伏せてよいのは、腕の木のその行が次の 3 つを全て満たす時だけ。
+    (a) どの基準の行の写し先でもない（_cearn_map の写像の値の集合に無い）
+    (b) ファイルの行数の内（1 以上・腕のファイルの行数以下）
+    (c) 空行でも注だけの行でもない（行を strip して空でなく // で始まらない）＝名乗る：外す。経路は金を動かす呼びの行を指すので、注と空の行は指せない。
+    腕の欄が経路の形（ファイル名.cs:行）でなければ従来どおり（伏せる数字が無い）。写像が None（同じファイル）の欄は像が全行＝伏せない。腕の木の行を読めない時は伏せない（False 側）。
+  写像が使えない時に False を返す今の安全側は変えない。
+  strict（(1527)）：残す。理由＝strict は基準の写せない行と同じ字の腕の欄を、入口の呼びの種類（_cearn_sameline）で縛る。同じ番号の書き換えの行は新しい規則の (a)(b)(c) を満たす（書き換えた行は写し先でない）ので、制限だけでは包まれない＝種類の確かめは strict だけが持つ。消した突然変異（mu5）で S8 が赤のまま、を腕の前に紙で確かめ、実測を出力に残す。例外は 3 段のまま増やさない（新しい規則は 1 つの条件の追加で、例外ではない）。
+  消す物：なし。足す物：_cearn_arm_info（腕のファイルの行と写し先の集合・キャッシュ）と、route_masked_same の腕の側の 1 つの確かめ。
+  読み手の grep（route_masked_same の呼び）：ident_check.py:641・:653（cmp_ins の cearn_s・cpop_s）の 2 か所だけ。SimCore・Runner・App・Display・Tests・POB_COEF・SaveGame に無い。scripts の台本には selftest_cr.py・mut_run.py が呼ぶ。
+
+[3] 型の表（S9）と試験
+  P1 腕の経路が基準の別の行の写し先を指す（写せた別の行）→ 不一致
+  P2 腕の経路が注の行を指す → 不一致
+  P3 腕の経路が行数の外を指す → 不一致
+  P4 本当の写し先でない新しい（書き換えた）コードの行を指す → 既知の揺れ（今の S3 と同じ型）
+  既存の判定が変わる道具の試験（grep 済み）：c253cr/selftest_cr.py（25 本＝S3 の ARM は Foo.cs:8＝書き換えた行＝P4 型で通る予想・S8 の Baz.cs:5 も書き換えた行）・c82it/cearn_known_test.py・c170zi/test_cearn_sameline.py・c67id/cearn_rule_test.py・c70gt/test_ident_display853.py・c66cg/mut829.py・c68id/mut842.py。新しい規則の前（木 be6306364）の結果：selftest_cr 25 本緑・known GATEOK・sameline GATEOK・rule は GATEFAIL REAL_MISSING（実データの基準が無い＝元から赤）・disp は T9b 赤（元から赤）。新しい規則の後で同じ結果であること（元から赤の 2 本は同じ赤のまま）。
+  足す試験：selftest_cr.py に S9（P1〜P3 不一致・P4 既知の揺れ）を cearn_s と cpop_s の両方で。
+  突然変異（mut_run.py に足す・出力を measurements/ にコミット）：mu7 制限を外す（腕の側の確かめを True に）→ S9 が赤。mu8 (a) だけ外す・mu9 (b) だけ外す・mu10 (c) だけ外す → それぞれ P1・P3・P2 の行が赤。mu5（strict を外す）は新しい規則のもとでも S8 が赤＝包まれない（記録）。
+  ソースを走査する番人（㉘）：SimCore に触れない＝束は走らせない対象外。写した台本は走査の束に掛かるので最後の木でフルスイート（SKIPINS=1・Tests.Ui を含む）を回し sha を書く。MoneyStock の件数・route_anchors.tsv・WriterRatchetTests の表は触らない（0 件）。書き換える件数の予言＝0。
+
+[4] 合流の腕 Z（--grown-ok・--added-tables・--cost-allow・--tests-delta の宣言は無し）で素の 5 種・計器つき 10 種が m1856 と名乗り行を除いて全行一致。道具だけなので SimCore 0 行。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
