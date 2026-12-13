@@ -133,7 +133,6 @@ public class RetiredNameRosterTests
 
         ("Megaproject", "SimCore", "Diplomacy.cs", 2),
         ("Megaproject", "SimCore", "Megaprojects.cs", 4),
-        ("Megaproject", "Runner", "PlayHarness.cs", 1),
     ];
 
     /// <summary>厳しい側（増えても減っても赤）＝SimCore と Runner。緩い側（増えたら赤）＝App と Display。</summary>
