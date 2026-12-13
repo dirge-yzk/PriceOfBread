@@ -164,7 +164,7 @@ public class SatisfactionAbolitionTests
     }
 
     [Fact]
-    public void T4_2国で犯罪の移しはお金と人口を保存し非有限が出ない()
+    public void T4_2国で犯罪の段はお金と人口を保存し非有限が出ず移しは無い()
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789, coef: new Coefficients()) { DiplomacyFrozen = true };
         sim.Run(6);
@@ -190,6 +190,6 @@ public class SatisfactionAbolitionTests
             }
             Assert.True(double.IsFinite(w.CrimeRate) && double.IsFinite(Politics.AvgMassDiscontent(w)));
         }
-        Assert.True(moved > 0, "前提：盗みの移しが 1 件も無い");
+        Assert.Equal(0, moved);   // (1849) 盗みの移しは消した（台帳 A079）＝犯罪の段は貯蓄を動かさない
     }
 }

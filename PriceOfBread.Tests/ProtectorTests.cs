@@ -46,7 +46,7 @@ public class ProtectorTests(ITestOutputHelper output)
         c.ThreatTensionPerMonth = 0; c.IdeologyTensionPerMonth = 0; c.IdeologyAffinityRelief = 0;
         c.EthnicTensionPerMonth = 0; c.EthnicAffinityRelief = 0;
         c.LawTensionPerMonth = 0;
-        c.OpiumBanTensionPerMonth = 0; c.TensionDecay = 0;
+        c.TensionDecay = 0;
         c.ProtectorTensionPerMonth = 0.02;   // 休眠側の設計値で点火
         var a = sim.Nations[0].World.SelfPower!; var b = sim.Nations[1].World.SelfPower!; var g3 = sim.Nations[2].World.SelfPower!;
         double tAB0 = sim.Diplomacy.Tension(a, b), tAC0 = sim.Diplomacy.Tension(a, g3), tBC0 = sim.Diplomacy.Tension(b, g3);

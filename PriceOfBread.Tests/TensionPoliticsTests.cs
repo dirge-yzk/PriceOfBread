@@ -219,7 +219,7 @@ public class TensionPoliticsTests(ITestOutputHelper output)
         {
             double g = 0;
             foreach (var (r, v) in dip.TensionBreakdown(p, q))
-                if (r is TensionReason.Initial or TensionReason.Revanchism or TensionReason.Secession or TensionReason.Colonial or TensionReason.Opium
+                if (r is TensionReason.Initial or TensionReason.Revanchism or TensionReason.Secession or TensionReason.Colonial
                     or TensionReason.Proximity or TensionReason.RouteDependence or TensionReason.Protector or TensionReason.Defection or TensionReason.WarResidue) g += v;
             return g;
         }

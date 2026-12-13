@@ -23,7 +23,7 @@ public class ModernizeReturnAndScoreTests
         var c = w.Coef;
         c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7;
         c.CrowdingOutWeight = 1.0; c.EquityHeatEuphoria = 0.05;
-        c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0; c.StrikeProductionHit = 0;
+        c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0;
         w.LaborUnion = LaborUnionLaw.Illegal;
         foreach (var r in w.Regions) { r.Industrialization = industrialization; r.OldVintageCapital = 0; r.StrandedVintage = 0; r.CrowdingPremium = 0; r.FinancialHeat = 0; }
         return w;

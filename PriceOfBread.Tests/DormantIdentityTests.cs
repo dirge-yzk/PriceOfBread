@@ -62,8 +62,8 @@ public class DormantIdentityTests
         // ★CapitalClaimCancelFromLedger（(828) c66dw 消えた請求権の額を外資の負債の台帳の差で書く）は線の枝で 1 に**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は CapitalCouponWriteDownTests。
         "CapitalDividendFromHostRent",   // (801) c11fl 外資の利札を受け皿の投資家の工業レントの持ち分に結ぶ旗（0＝今の形・1 ビットも変わらない・番人 CapitalDividendHostRentTests）。点火時にこの表から外す
         // ★CapitalCouponUnpaidWriteDown（(815) c14fl 払えない利札で請求権を落とす）は 1 で**点火**（腕 B の木）＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は CapitalCouponWriteDownTests・FiscalTests。
-        // ★OpiumAddictionCapOff（(771) c6op アヘンの蓋の段1・既定 0）は (830) で旗ごと削除（RetiredFields）。d は常に OpiumAddictionCap。
-        // ★OpiumAddictionLogistic（(820) c65op 形 H）は線の枝で 1 に**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）＝番人は HabitLogisticTests・HabitTests。
+        // ★OpiumAddictionCapOff（(771) c6op アヘンの蓋の段1・既定 0）は (830) で旗ごと削除（RetiredFields）。(1849) 阿片の依存の仕組みごと消した（台帳 A079）。
+        // ★OpiumAddictionLogistic（(820) c65op 形 H）は線の枝で 1 に**点火**＝この表から外した。(1517) で旗ごと焼き込み（RetiredFields）。(1849) 依存の在庫ごと消した（番人 BundleAlphaRemovalTests の G4）。
         // ★PortSameLandmassFirst（(779) c8pd 港の形 (d)）は線の枝で 1 に**点火**＝この表から外した。(785) c9bk で旗ごと焼き込み（欄は削除）＝番人は PortByLandTests の形d_ 3 本。
         // ★CapitalHeadroomFromReturn（(605) 線 ind4 の旗）は (1581) c179hr で 1 に点火＝この表から外した。(1588) c180hb で旗ごと焼き込み（RetiredFields）＝番人は IndustrializationReaderTests の J6・CapitalHeadroomReturnTests。
         // ★TechMultipliersOff（(613) 線 tl 段3）は 2026-10-28 に 1 で**点火**＝この表から外した。TechGateByDiscovery・TechSignalOff・TechThresholdOff・EraOff（段1・2a・2b・4）も同日に 1 で点火。TechProductivityBracketOff（段5・腕 B5）は (1737) c219tl で括弧ごと消した
