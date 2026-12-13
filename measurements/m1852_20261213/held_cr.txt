@@ -1,0 +1,5 @@
+# (1852) 保留の線 c252cr（波252・道具の線・0 の 94）
+枝の頭：origin/c252cr 51f6a5a50（事前登録 980ab8dc2）＝origin に残す（merge しない）。
+当たった物：反証役 v の〈高〉（試験）＝既存の道具の試験 scripts/instruments/c82it/cearn_known_test.py の e2〈写せない経路（宣言の列は同じ）〉が新しい ident_check.py で GATEFAIL（期待 False・実際 True）・旧の 46238da14 では GATEOK（合流が 12-13 23:2x に D:/PoB_work/m1852_work/crchk で両方を回して確かめた）。㉜ の手順（置き換える旧の規則〈写せない経路は不一致〉と番人の一覧）が事前登録に無い。
+併せて〈中〉：伏せる比べが写像 None・写せた欄にも効き、(1527) の _cearn_sameline の守りが cmp_ins の段で効かない。〈低〉：多重集合の比べの理由・旗 0 相当の出力が measurements に無い。
+解く道：同じ枝で ① 事前登録の追記に旧の規則と番人の一覧（c82it e2・c170zi・c67id）② 伏せる対象を _cearn_remap が「?」を付ける欄だけへ絞る ③ e2 を新しい規則の試験へ書き換え・突然変異で赤 ④ cearn_s・cpop_s に触れる道具の試験を全部回し直す。
