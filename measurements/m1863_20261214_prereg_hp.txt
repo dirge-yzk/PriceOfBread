@@ -1,0 +1,16 @@
+(1863) c255hp 事前登録（実装の前・単独コミット）
+[1] 恒等の線。SimCore 0 行・Runner 1 行（PlayHarness.cs 補助金の !subsidy）・Tests.Ui 1 ファイル。予言 0＝成績表と .cost の件数は m1856 と同じ。軌道が動いたら恒等でない＝外す。
+    PlayHarness は selfplay-batch の道に無い（Program.cs:104 play-replay・:107 play の動詞だけ）。軌道は構造上動かない。
+[2] 消す物＝PlayHarness.cs:610 の w.PrivateUnitsOf(sp) > 0（四捨五入の棟）。
+    替える先＝sp.Scale - sp.BuiltScale > 1e-9（World.PrivateUnits の分子 Math.Max(0, Scale-BuiltScale) と同じ生の量）。
+    残す物＝sp.BuiltScale>1e-9 / StateTarget>0 / ConstructionLeft>0 の 3 項・World.CanSubsidize・SetFactoryTarget・App の釦・PlayFacts.cs:28（表示）・World.PrivateUnitsOf 本体。
+    読み手 grep：PrivateUnitsOf は SimCore(World.cs 2029/2030/2047・InstrumentsPaysale.cs:73)・Runner(PlayFacts.cs:28・PlayHarness.cs:610)・App(GameViewModel.Production.cs:773)・Display(ProblemScan.cs:148・ProductionTables.cs:197)・Tests.Ui(PlayHarnessRpTests.cs:100,133・ProblemScanTests.cs:105)。このうち触るのは PlayHarness.cs:610 と PlayHarnessRpTests.cs のみ。
+    POB_COEF・SaveGame・scripts・measurements の台本に PlayHarness:610 の名は無い。名簿の値は PlayHarness.cs に無い。
+    他の線との重なり：su は SimCore/PolicyPreferences 等・mk は scripts/instruments/ident と c253cr＝重ならない。
+[3] 試験。書き換え 2＝NoFactorySite（生の量 0 で盤面を選ぶ）・T4b の前提行（PrivateUnitsOf==0 の主張は残し、生の量が 0 の対照を足す）。足す 1＝T4c（民営の席が半棟未満＝Scale-BuiltScale が正で PrivateUnitsOf==0・国営の持分と目標と建設なし。!subsidy が通り CanSubsidize と同じ答え）。
+    突然変異 M1＝PlayHarness.cs:610 を PrivateUnitsOf>0 へ戻す→T4c 赤。M2＝生の量の項を消す→T4c 赤。差分と結果は measurements/m1863_20261214_mutations*。T4・T4b は緑のまま。
+    ソースを走査する番人（㉘）：PlayHarness.cs の文字列を走査する番人は無い見込み。㉘ の束は回さずフルスイートに任せる。書き換える件数の予言＝走査の件数 0 件。
+    工業化度の読み手・MoneyStock(・route_anchors・WriterRatchet の表：どれも触れない（0 件）。
+    浮動小数の順序が変わる箇所は無い（比べる式の置き換えのみ・判定の bool）。旧と新で食い違う盤面は半棟未満の民営の席だけ＝意図した直し（Runner だけ）。
+[4] 宣言なし（SimCore 0 行）。合流の腕 Z 段 1 で素 5 種・計器つき 10 種が m1856 と名乗り行を除き全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
