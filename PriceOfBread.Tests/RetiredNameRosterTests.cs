@@ -110,11 +110,6 @@ public class RetiredNameRosterTests
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Politics.cs", 1),
         ("WarExhaustion", "App", "ViewModels/GameViewModel.Refresh.cs", 2),   // uifix3：調停の理由「厭戦」に自国の値を添える（作者の指摘 20・2026-12）＝旗 WarExitFromCapacity 0 の間だけ読む
 
-        ("MilWar", "SimCore", "Instruments/InstrumentsDiscontent.cs", 1),
-        ("MilWar", "SimCore", "Instruments/InstrumentsScalars.cs", 1),
-        ("MilWar", "SimCore", "Model.cs", 1),
-        ("MilWar", "Runner", "PlayHarness.cs", 1),
-        ("MilWar", "Display", "PopTables.cs", 1),
 
         ("Satisfaction", "SimCore", "Model.cs", 1),
         ("Satisfaction", "SimCore", "SelfPlay.cs", 2),

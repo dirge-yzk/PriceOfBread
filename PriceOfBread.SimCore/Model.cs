@@ -124,7 +124,6 @@ public sealed class Pop
     public Share CoreEthnicShare = new Share(1.0);
 
     public double MilVoice;
-    public double MilWar;
     public double MilNation;
     public double MilFamine;
 
