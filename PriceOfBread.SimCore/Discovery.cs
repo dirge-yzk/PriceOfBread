@@ -189,7 +189,6 @@ public static class Discovery
     public static bool RailTransport(bool[]? known) => Known(known, LocomotiveRow);
     public static bool Refrigeration(bool[]? known) => Known(known, ReeferRow);
 
-    public static readonly int PatentRow = Catalog.DiscoveryRowNamed("特許");
     public static readonly int JointStockRow = Catalog.DiscoveryRowNamed("株式会社");
     public static readonly int SocialismRow = Catalog.DiscoveryRowNamed("社会主義");
     public static readonly int CommunismRow = Catalog.DiscoveryRowNamed("共産主義");
@@ -219,8 +218,7 @@ public static class Discovery
     private static double SpreadNeed(int row, World w, double seatShare, double workerMil, double colonialShare, double popMil, ref double crisis, double decline, Coefficients c)
     {
         double s;
-        if (row == PatentRow) s = w.EliteCore;
-        else if (row == JointStockRow) s = seatShare;   // (1803) c239sw 国の工場の席の値打ち÷国の年の所得（旧＝州の工業化度の最大）
+        if (row == JointStockRow) s = seatShare;   // (1803) c239sw 国の工場の席の値打ち÷国の年の所得（旧＝州の工業化度の最大）
         else if (row == SocialismRow) s = workerMil;
         else if (row == CommunismRow) s = workerMil;
         else if (row == ImperialismRow) s = colonialShare;

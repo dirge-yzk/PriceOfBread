@@ -458,7 +458,6 @@ public static class Catalog
         new("戦車", TankId, "", DiscoveryField.Weapon, 1910, WarDomain.Land, After: "内燃機関"),
         new("軍用機", MilitaryAircraftId, "", DiscoveryField.Weapon, 1910, WarDomain.Air, After: "内燃機関"),
         new("化学兵器", ChemicalWeaponId, "", DiscoveryField.Weapon, 1910, WarDomain.Land),
-        new("特許", NoGood, "", DiscoveryField.Institution, 1780),
         new("株式会社", NoGood, "", DiscoveryField.Institution, 1850),
         new("社会主義", NoGood, "", DiscoveryField.Idea, 1830),
         new("共産主義", NoGood, "", DiscoveryField.Idea, 1840, After: "社会主義"),
