@@ -51,34 +51,75 @@ p = put('short.txt', base.replace(b'\n', b'\r\n')[:-5])
 nf, out = run(lambda: ic.cmp_report('S2s', p, bp))
 check('S2s 切れた写しは fail', nf == 1)
 
-# S3・S4 計器の表
-HD = ['quarter', 'nation', 'outTop1Route', 'outTop1PerQuarter', 'inTop1Route', 'savings']
-def tab(rows): return ('\n'.join('\t'.join(r) for r in [HD] + rows) + '\n').encode('utf-8')
-A = [['0', 'X', 'MultiNationSim.cs:1242:give:settle', '10', 'Bank.cs:50:take:market', '5'],
-     ['1', 'Y', 'MultiNationSim.cs:1242:give:settle', '11', 'Bank.cs:50:take:market', '6'],
-     ['2', 'Z', 'Bank.cs:77:take:market', '12', '-', '7']]
-B = [r[:] for r in A]; B[0][2] = 'MultiNationSim.cs:1224:give:settle'; B[1][2] = 'MultiNationSim.cs:1224:give:settle'; B = [B[1], B[0], B[2]]  # 行の順も入れ替える（多重集合）
-Cval = [r[:] for r in B]; Cval[0][3] = '99'
-Cfile = [r[:] for r in B]; Cfile[0][2] = 'Other.cs:1224:give:settle'
-Cdir = [r[:] for r in B]; Cdir[0][2] = 'MultiNationSim.cs:1224:take:settle'
-Cfew = B[:2]
+# S3〜S8 計器の表（写像は使い捨ての git の木で実際に作る＝Foo.cs は 5 行目を書き換え頭に 3 行足した・Bar.cs は同じ・Baz.cs は 5 行目だけ書き換え）
+import subprocess, shutil, stat
+NLc = chr(10)
+G = os.path.join(D, 'g').replace(chr(92), '/')
+def gi(*a): subprocess.run(['git', '-C', G] + list(a), check=True, capture_output=True)
+def wr(p, text):
+    os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'wb').write(text.encode('utf-8'))
+os.makedirs(G); gi('init', '-q'); gi('config', 'user.email', 'x@x'); gi('config', 'user.name', 'x')
+bl = [f'// base {i}' for i in range(1, 13)]; bl[4] = 'double a = Move(x);'; bl[8] = 'double b = Take(y);'
+bz = list(bl); bz[4] = 'TakeGold(a); foo();'
+for fn, ln in (('Foo.cs', bl), ('Bar.cs', bl), ('Baz.cs', bz)):
+    wr(G + '/PriceOfBread.SimCore/' + fn, NLc.join(ln) + NLc)
+gi('add', '.'); gi('commit', '-q', '-m', 'base')
+BASE = subprocess.run(['git', '-C', G, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+TREE = os.path.join(D, 't').replace(chr(92), '/')
+fl = list(bl); fl[4] = 'double a2 = Other(x);'
+wr(TREE + '/PriceOfBread.SimCore/Foo.cs', NLc.join(['// h1', '// h2', '// h3'] + fl) + NLc)
+wr(TREE + '/PriceOfBread.SimCore/Bar.cs', NLc.join(bl) + NLc)
+zl = list(bz); zl[4] = 'TakeGold(a);'
+wr(TREE + '/PriceOfBread.SimCore/Baz.cs', NLc.join(zl) + NLc)
+HDc = ['quarter', 'nation', 'outTop1Route', 'inTop1Route', 'outTop1PerQuarter', 'other']
+def mk(t, a='Foo.cs:5:give:P', b='Foo.cs:9:take:P', c='Bar.cs:3:give:P', v='10'):   # a＝写せない欄・b＝写せる欄・c＝写像 None（同じファイル）の欄。cearn_s は 2 行・cpop_s は経路の列が 1 つなので 3 行
+    if t == 'cpop_s':
+        return [['0', 'X', a, 'z', v, '1.5'], ['1', 'Y', b, 'z', '11', '2.5'], ['2', 'Z', c, 'z', '12', '3.5']]
+    return [['0', 'X', a, b, v, '1.5'], ['1', 'Y', c, 'Bar.cs:4:take:P', '11', '2.5']]
+def tabc(hd, rows): return ('\n'.join('\t'.join(r) for r in [hd] + rows) + '\n').encode('utf-8')
 known = {}
-def cmp_tables(tname, new_rows, hd=None):
-    nd, bd = os.path.join(D, 'new_' + tname + str(id(new_rows))), os.path.join(D, 'base_' + tname + str(id(new_rows)))
+cnt = [0]
+def cmp_tables(tname, base_rows, new_rows, configured=True, hd=None):
+    cnt[0] += 1
+    nd, bd = os.path.join(D, f'n{cnt[0]}'), os.path.join(D, f'b{cnt[0]}')
     os.makedirs(nd); os.makedirs(bd)
-    open(os.path.join(bd, tname + '1.tsv'), 'wb').write(tab(A))
-    open(os.path.join(nd, tname + '1.tsv'), 'wb').write(tab(new_rows))
-    ic.CEARN.update({'base': None, 'root': None, 'tree': None, 'arm_commit': None, 'maps': {}})   # 写せない状態（写像は使えない）
+    h = hd or HDc
+    open(os.path.join(bd, tname + '1.tsv'), 'wb').write(tabc(h, base_rows))
+    open(os.path.join(nd, tname + '1.tsv'), 'wb').write(tabc(h, new_rows))
+    if configured:
+        ic.CEARN.update({'base': BASE, 'root': G, 'tree': TREE, 'arm_commit': None, 'maps': {}, 'paths': None})
+    else:
+        ic.CEARN.update({'base': None, 'root': G, 'tree': None, 'arm_commit': None, 'maps': {}, 'paths': None})   # 基準が無い＝写像が使えない
     ic.COLS_REMOVED.clear() if hasattr(ic, 'COLS_REMOVED') else None
     return run(lambda: ic.cmp_ins(nd, bd, known, [], [], []))
+def real(nf, out): return nf >= 1 and any('宣言の無い違い' in x for x in out)
+ARM = dict(a='Foo.cs:8:give:P', b='Foo.cs:12:take:P')   # 腕：Foo.cs は頭に 3 行・5 行目は書き換え＝基準の 5 は写せず 9→12
 for t in ('cearn_s', 'cpop_s'):
+    HDt = list(HDc)
     if t == 'cpop_s':
-        HD[:] = ['quarter', 'nation', 'outOtherTop1Route', 'outTop1PerQuarter', 'x', 'savings']
-    nf, out = cmp_tables(t, B)
-    check(f'S3 {t} 行番号だけの違いは既知の揺れ', nf == 0 and any('既知の揺れ' in x and t in x for x in out))
-    for nm, rows in (('値の列', Cval), ('ファイル名', Cfile), ('向き', Cdir), ('行の欠け', Cfew)):
-        nf, out = cmp_tables(t, rows)
-        check(f'S4 {t} {nm}の違いは宣言の無い違い', nf >= 1 and any('宣言の無い違い' in x for x in out))
+        HDt = ['quarter', 'nation', 'outOtherTop1Route', 'x', 'outTop1PerQuarter', 'other']
+    def cmpm(base_kw, arm_kw, **kw):
+        return cmp_tables(t, mk(t, **base_kw), mk(t, **arm_kw), hd=HDt, **kw)
+    nf, out = cmpm({}, ARM)
+    check(f'S3 {t} 写せない行は行番号を伏せて一致＝既知の揺れ', nf == 0 and any('既知の揺れ' in x and t in x for x in out))
+    nf, out = cmpm({}, dict(ARM, v='99'))
+    check(f'S4 {t} 値の列の違いは宣言の無い違い', real(nf, out))
+    nf, out = cmpm({}, dict(ARM, a='Other.cs:8:give:P'))
+    check(f'S4 {t} ファイル名の違いは宣言の無い違い', real(nf, out))
+    nf, out = cmpm({}, dict(ARM, a='Foo.cs:8:take:P'))
+    check(f'S4 {t} 向きの違いは宣言の無い違い', real(nf, out))
+    nf, out = cmp_tables(t, mk(t), mk(t, **ARM)[:1], hd=HDt)
+    check(f'S4 {t} 行の欠けは宣言の無い違い', real(nf, out))
+    nf, out = cmpm({}, dict(ARM, c='Bar.cs:6:give:P'))
+    check(f'S5 {t} 写像 None の欄（同じファイル）のずれは不一致', real(nf, out))
+    nf, out = cmpm({}, dict(ARM, b='Foo.cs:13:take:P'))
+    check(f'S6 {t} 写せた欄の値の違いは不一致', real(nf, out))
+    nf, out = cmpm({}, ARM, configured=False)
+    check(f'S7 {t} 写像が使えない時は伏せない', real(nf, out))
+    nf, out = cmpm(dict(a='Baz.cs:5:settle:P', b='Foo.cs:5:give:P'), dict(a='Baz.cs:5:settle:P', b='Foo.cs:8:give:P'))
+    check(f'S8 {t} 同じ字の写せない欄（sameline 不可）は不一致', real(nf, out))
+    nf, out = cmpm(dict(a='Baz.cs:5:take:P', b='Foo.cs:5:give:P'), dict(a='Baz.cs:5:take:P', b='Foo.cs:8:give:P'))
+    check(f'S8b {t} 同じ字の写せない欄（sameline 可）は既知の揺れ', nf == 0 and any('既知の揺れ' in x for x in out))
 bad = [n for n, c in R if not c]
 print(f'試験 {len(R)} 本・赤 {len(bad)}（MUT={MUT or "なし"}）')
 sys.exit(1 if bad else 0)
