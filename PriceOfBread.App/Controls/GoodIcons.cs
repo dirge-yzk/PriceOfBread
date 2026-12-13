@@ -6,6 +6,7 @@ using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using PriceOfBread.SimCore;
 
 namespace PriceOfBread.App.Controls;
 
@@ -70,13 +71,13 @@ public static class Pictures
     internal static string Of(string folder, string file) => Prefix + folder + "/" + file + ".png";
 }
 
-/// <summary>財のアイコン（Assets/Goods/＜財の Id＞.png）。画像が無い財は null（空）。
-/// パスは財の Id から実行時に組む（番号を数字で書かない＝財の削減で振り直されても名前の通りに引く）。</summary>
+/// <summary>財のアイコン（Assets/Goods/＜財の名＞.png）。画像が無い財は null（空）。
+/// 財の Id から目録の名を引いて実行時にパスを組む（番号をファイル名にしない＝財の削減で番号が振り直されても名前の通りに引く）。</summary>
 public static class GoodIcons
 {
-    public static string UriOf(int goodId) => Pictures.Of("Goods", goodId.ToString(CultureInfo.InvariantCulture));
+    public static string UriOf(int goodId) => Pictures.Of("Goods", Catalog.Goods[goodId].Name);
 
-    public static IImage? Of(int goodId) => goodId < 0 ? null : Pictures.Load(UriOf(goodId));
+    public static IImage? Of(int goodId) => goodId < 0 || goodId >= Catalog.Goods.Length ? null : Pictures.Load(UriOf(goodId));
 
     public static IImage? OfKey(string? rowKey) => int.TryParse(rowKey, NumberStyles.None, CultureInfo.InvariantCulture, out int id) ? Of(id) : null;
 

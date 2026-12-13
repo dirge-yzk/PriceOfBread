@@ -9,15 +9,48 @@ public class GoodIconTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
 
+    private static string GoodsDir(string root) => Path.Combine(root, "PriceOfBread.App", "Assets", "Goods");
+
     [Fact]
-    public void 目録の全ての財にアイコンの資源がある()
+    public void 目録の全ての財に名のアイコンの資源がある()
     {
         string root = Path.GetDirectoryName(Path.GetDirectoryName(Here()))!;
         Assert.Contains(@"Assets\**", File.ReadAllText(Path.Combine(root, "PriceOfBread.App", "PriceOfBread.App.csproj")));   // 資源として埋め込む宣言
         var missing = new List<string>();
         for (int g = 0; g < Catalog.Goods.Length; g++)
-            if (!File.Exists(Path.Combine(root, "PriceOfBread.App", "Assets", "Goods", GoodIcons.UriOf(g).Split('/')[^1]))) missing.Add(g + ":" + Catalog.Goods[g].Name);
+            if (!File.Exists(Path.Combine(GoodsDir(root), Uri.UnescapeDataString(GoodIcons.UriOf(g).Split('/')[^1])))) missing.Add(g + ":" + Catalog.Goods[g].Name);
         Assert.True(missing.Count == 0, "アイコンの無い財: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void アイコンのファイルの集合は財の名の集合と同じ()
+    {
+        string root = Path.GetDirectoryName(Path.GetDirectoryName(Here()))!;
+        var files = Directory.GetFiles(GoodsDir(root), "*.png").Select(f => Path.GetFileNameWithoutExtension(f)).Order(StringComparer.Ordinal).ToList();
+        var names = Catalog.Goods.Select(g => g.Name).Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(126, names.Count);   // 目録の財の数（goods.json）
+        Assert.Empty(files.Except(names));   // 今の財に無い絵
+        Assert.Empty(names.Except(files));   // 絵の無い財
+        Assert.Equal(names.Count, files.Count);
+    }
+
+    [Fact]
+    public void アイコンは財の番号でなく名の通りに引く()
+    {
+        string root = Path.GetDirectoryName(Path.GetDirectoryName(Here()))!;
+        // 期待値は goods.json を直に読んだ名から作る（Catalog から作らない）
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "PriceOfBread.SimCore", "goods.json")).TrimStart('\uFEFF'));
+        int n = 0;
+        foreach (var el in doc.RootElement.EnumerateArray())
+        {
+            int id = el.GetProperty("id").GetInt32();
+            string name = el.GetProperty("name").GetString()!;
+            Assert.EndsWith("/" + Uri.EscapeDataString(name) + ".png", GoodIcons.UriOf(id).Replace(name, Uri.EscapeDataString(name)));
+            Assert.Equal(name, Catalog.Goods[id].Name);
+            n++;
+        }
+        Assert.Equal(Catalog.Goods.Length, n);
+        Assert.DoesNotContain("/" + 5 + ".png", GoodIcons.UriOf(5));
     }
 
     [Fact]

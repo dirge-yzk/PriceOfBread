@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.App/Controls/GoodIcons.cs b/PriceOfBread.App/Controls/GoodIcons.cs
+index ec6d9ea2e..4c56c8598 100644
+--- a/PriceOfBread.App/Controls/GoodIcons.cs
++++ b/PriceOfBread.App/Controls/GoodIcons.cs
+@@ -75,7 +75,7 @@ public static class Pictures
+ /// 財の Id から目録の名を引いて実行時にパスを組む（番号をファイル名にしない＝財の削減で番号が振り直されても名前の通りに引く）。</summary>
+ public static class GoodIcons
+ {
+-    public static string UriOf(int goodId) => Pictures.Of("Goods", Catalog.Goods[goodId].Name);
++    public static string UriOf(int goodId) => Pictures.Of("Goods", goodId.ToString(CultureInfo.InvariantCulture));
+ 
+     public static IImage? Of(int goodId) => goodId < 0 || goodId >= Catalog.Goods.Length ? null : Pictures.Load(UriOf(goodId));
+ 
