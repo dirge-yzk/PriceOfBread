@@ -1,0 +1,2 @@
+plan_start 12-14 07:42 / lines 07:46〜08:40（sc 07:46〜08:16・dq 07:46〜08:21・si 07:46〜08:40）/ merge_start 12-14 08:43（fetch）
+prediction 08:47
