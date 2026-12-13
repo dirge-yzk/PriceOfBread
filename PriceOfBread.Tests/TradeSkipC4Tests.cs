@@ -77,7 +77,7 @@ public class TradeSkipC4Tests
         var mk = new Market[6]; var lp = new double[6];
         for (int i = 0; i < 6; i++) { mk[i] = new Market { Stock = 10, TargetStock = i == 1 ? 10 : 2 }; lp[i] = 1.0; }
         a.GoodBegin(1); a.AddSeller(0, 1.0);
-        a.SellerSide(tr, 6, lp, mk, 0);   // (1853) 軍需の門を消した＝州 3（国 1・在庫−目標 8）は〈その他〉へ   // 軍需の財・国 1 の軍需の出し手係数は 0
+        a.SellerSide(tr, 6, lp, mk, 0);   // (1853) 軍需の門を消した＝州 3（国 1・在庫−目標 8）は〈その他〉へ
         int T(Instruments.TsCol c, int nat) => a.At(nat, 0, c);
         Assert.Equal(1, T(Instruments.TsCol.OgStock, 0));
         Assert.Equal(1, T(Instruments.TsCol.OgAcc0, 0));

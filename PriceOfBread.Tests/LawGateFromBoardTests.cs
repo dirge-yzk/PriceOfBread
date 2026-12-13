@@ -117,7 +117,7 @@ public class LawGateFromBoardTests
             var w = Four().Nations[0].World;
             SetIndustrialization(w, ind); SetHomeUrban(w, urban);
             var p = new NationPolicy();
-            UtilityAgent.DecideModernLaws(w, p, UtilityAgent.Stance.Modernize);
+            UtilityAgent.DecideModernLaws(w, p);
             return p.Antitrust;
         }
         // 都市の割合を読む

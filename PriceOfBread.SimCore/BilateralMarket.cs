@@ -24,7 +24,7 @@ public sealed partial class InternationalMarket
     /// 目標−在庫＋需要×pow−domQ（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）。</summary>
     internal static double BuyPriceQty(Market m, double pow, double domQ) => m.TargetStock + m.LastDemand * pow - domQ - m.Stock;
 
-    /// <summary>(1392) 売り手の届き＝access×軍需の輸出の届き×孤立の輸出の因子（掛ける順はこのまま）。</summary>
+    /// <summary>(1392) 売り手の届き＝access×孤立の輸出の因子（掛ける順はこのまま・(1853) 軍需の輸出の届きを消した）。</summary>
     internal static double SellerReach(double access, double tariff, Coefficients c)
     {
         double a = access;

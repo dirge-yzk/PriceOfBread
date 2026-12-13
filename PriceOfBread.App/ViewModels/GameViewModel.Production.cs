@@ -1258,7 +1258,7 @@ public sealed partial class ProdDetail : ObservableObject
     [ObservableProperty] private string _exportShareLine = ""; // 輸出シェア（世界の輸出に占める自国の比）
     [ObservableProperty] private string _topProducerLine = ""; // 「〇〇が世界のn%を生産」＝世界最大の生産国
     [ObservableProperty] private string _topExporterLine = ""; // 「〇〇が世界のn%を輸出」＝世界最大の輸出国（ExportsByGood の首位）
-    // 価格の積み上げ（作者仕様2026-08-10 再構成）＝基本価格・物価水準・需要と供給・専売・流通コスト・独占の影響・同業組合・社会保障の8行。
+    // 価格の積み上げ（作者仕様2026-08-10 再構成）＝基本価格・物価水準・需要と供給・専売・流通コスト・独占の影響・社会保障の7行（(1853) 同業組合の行を消した）。
     // 合計＝「価格」（PriceTotalText＝買い手が実際に払う価格）。中間小計の市場価格は合計行のツールチップ。
     // ★行数は**固定**（値が0でも消えない）。器も据え置き＝「需要と供給」のツールチップがホバー中に消えない。
     public ObservableCollection<ProdPriceRow> PriceStack { get; } = new();

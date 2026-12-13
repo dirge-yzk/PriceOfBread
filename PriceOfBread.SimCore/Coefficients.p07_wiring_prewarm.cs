@@ -61,7 +61,6 @@ public sealed partial class Coefficients
     public int[] MilitaryQualityGoods = [Catalog.MachineGunId, Catalog.IroncladId];          // 機関銃・装甲艦
     public double[] MilitaryQualityRates = [0.5, 0.1];       // 各上位軍需の消費比率（基本より少量＝高価な少数精鋭）
     public double MilitaryQualityBonus = 0.6;                // 上位軍需を満たした時の Power.Military 乗数の最大上乗せ（+60%）
-    // --- 軍需輸出の法（禁制品doc C5・2026-07-30）：「許可／禁止」の1本の法＋緊張の閾値で、売らない相手を**法が選ぶ**（50カ国の手動管理を作らない）---
     // --- 密輸の一般機構（禁制品doc C2・2026-07-30）：障壁（禁令）× 取り締まる力（行政充足率）。価格差は呼び出し側の式に既にある（Contraband.cs 参照）---
     public Share SmugglingMax = new(0.5);                         // 行政が完全に無力(AdminFill=0)なとき禁令をすり抜ける割合
     // --- プランテーション（プランテーションdoc D6・2026-07-30）：地代取り分を州別・財別へ ---

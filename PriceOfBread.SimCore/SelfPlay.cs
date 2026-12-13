@@ -457,7 +457,7 @@ public sealed class UtilityAgent : INationAgent
     private static void RaiseWomenRights(NationPolicy p, WomenRightsLaw to)
     { if (to > p.WomenRights) p.WomenRights = to; }
 
-    internal static void DecideModernLaws(World w, NationPolicy p, Stance s)
+    internal static void DecideModernLaws(World w, NationPolicy p)
     {
         bool atWar = w.Diplomacy is { } dip && w.SelfPower is { } sp && dip.AtWarAny(sp);
         if (w.Coef.RebelArmsMarketEnabled > 0) p.CivilianArmsBan = w.Suffrage < Suffrage.AdultMale;
@@ -968,7 +968,7 @@ public sealed class UtilityAgent : INationAgent
             }
         }
 
-        DecideModernLaws(w, p, s);
+        DecideModernLaws(w, p);
 
         double drawdown = w.GdpDrawdown.Value;
         double heat = w.FinancialHeat;
