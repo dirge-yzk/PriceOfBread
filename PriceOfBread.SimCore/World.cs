@@ -31,10 +31,7 @@ public sealed class World
     public Coefficients Coef { get; }
 
     public long Tick { get; internal set; }
-    /// <summary>
-    /// 条約港は個数の機構でなく州の外国区分で表す。〔履歴 World.cs#4〕
-    /// </summary>
-    internal bool UnequalTreatyInForce => Politics.TreatyPortInForce(this, Coef);
+    // 〔履歴 World.cs#4〕条約港の真偽の欄は (1846) で消した＝州の外国区分の連続の値は Politics.ForeignPortShare が持つ。
     /// <summary>
     /// 多国以外は常に false＝較正中立。〔履歴 World.cs#5〕
     /// </summary>

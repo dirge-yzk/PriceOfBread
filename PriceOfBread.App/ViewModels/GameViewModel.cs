@@ -53,7 +53,7 @@ public partial class GameViewModel : ViewModelBase
     private IReadOnlyList<PriceOfBread.SimCore.Display.LawGateState> _lawGatePrev = [];   // 前の四半期の法の門の写し（新たに設定できる法の差分）
     private readonly System.Collections.Generic.HashSet<(string Key, int Level)> _lawSeen = new();   // そのゲームで一度でも開いた（法×段）＝画面の記憶・セーブには載せない
     private readonly System.Collections.Generic.List<LawDef> _lawOpenPending = new();
-    private Suffrage _pfSuf; private EducationLaw _pfEdu; private CensorshipLaw _pfCen; private LaborUnionLaw _pfUni; private WorkHours _pfWh; private bool _pfTreatyPortInForce;   // 条約港が効いているか（自然失効＝真から偽への通知用・案A 2026-08-16・(399) で港州の外国持分から読む）
+    private Suffrage _pfSuf; private EducationLaw _pfEdu; private CensorshipLaw _pfCen; private LaborUnionLaw _pfUni; private WorkHours _pfWh;
     private bool _pfChild; private WomenRightsLaw _pfWomenRights; private ReformLevel _pfCorn, _pfLand, _pfSerf, _pfPen;   // ★女性の権利（統合法・2026-08-10）＝旧・財産権/参政権の2boolを1段へ
     private SocialSecurityLaw _pfSS;   // 社会保障法の段（弧3-3・2026-07-24＝段の変わり目をニュースに残す）
     private ColonialSuffrageLaw _pfColSuf; private MigrantNativeSuffrageLaw _pfMigSuf;   // 参政権の範囲2法（2026-08-16）
