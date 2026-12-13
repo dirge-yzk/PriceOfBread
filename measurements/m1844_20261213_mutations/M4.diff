@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/Simulation.cs b/PriceOfBread.SimCore/Simulation.cs
+index 6b72e4014..6e7a2fb54 100644
+--- a/PriceOfBread.SimCore/Simulation.cs
++++ b/PriceOfBread.SimCore/Simulation.cs
+@@ -1100,6 +1100,7 @@ public sealed class Simulation
+         }
+         // 医療：医者が算出（医薬品を消費）。POPが買い、消費が人口扶養力に効く。供給は希少（1789＝富裕層しか医者にかかれない）。
+         producers.Add(new Producer { GoodId = Catalog.HealthcareId, Productivity = 4.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = doctorIdx, OwnerPopIndex = doctorIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.HealthcareId].Inputs] });
++        if (pops.Count > 13) producers.Add(new Producer { GoodId = Catalog.EducationId, Productivity = 1, Output = 1, MarginalCost = 0.4, LaborPopIndex = 13, OwnerPopIndex = 13, RentShare = default, Inputs = [] });
+         // 行政：官僚が算出（紙を消費＝文書行政）。国家が買う。初期は不足気味＝近世国家。
+         producers.Add(new Producer { GoodId = Catalog.AdminId, Productivity = 3.0, Output = 1, MarginalCost = 0.3, LaborPopIndex = bureaucratIdx, OwnerPopIndex = bureaucratIdx, RentShare = default, Inputs = [.. Catalog.Goods[Catalog.AdminId].Inputs] });
+         // 生産性は教育5.0/医療4.0/行政3.0＝希少で高価。〔履歴 Simulation.cs#111〕

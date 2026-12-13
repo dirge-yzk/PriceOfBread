@@ -62,3 +62,11 @@ m1843 事前登録（線 he・(1843)・恒等：高等教育を財ごと消す�
 
 [5] 採る条件：合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告する。
 成績表・推定の秒・セーブ：成績表は m1841 と同じ・推定の秒は同じか下がる・セーブの形が変わる（欄が減る）。
+
+[追記 1・実装の後・腕の前（結果を見る前の補正＝結果の後の変更ではない）]
+署名：Claude Sonnet 5.5
+- 名乗り：[2] の消す物に書き漏らした物が 2 つ。(i) PriceOfBread.SimCore/world.json の initialColonies の賦存の財の番号 127（金鶏樹皮）5 件を 126 へ（番号を 1 つ詰めたため・GoodIdGuardTests.世界データの財の番号は期待する名前の財を指す が赤で見つけた）。財の名では同じ 5 件を指す＝軌道は動かない。(ii) PriceOfBread.SimCore/PlayText.cs:116 の奨学金の表示（ScholarshipTopStage>0 の時だけ足す枝）＝既定 0 で空の文字列を足していただけ＝枝を消した（表示の文字列は旗 0 と同じ）。
+- 静的な件数の書き換え（★(764)・予言どおりの 1 件）：GoodDurabilityTests.cs:34 の財の数 128→127（財を 1 つ消した数）。他に Assert の式・閾値は書き換えない。
+- tests-delta の訂正：T3（名簿）と T4（大学の作り手）は、名簿は既存の RetiredNameRosterTests に 1 行足すだけ（試験の本数は増えない）・大学の作り手は T3 として 1 本に統合した。足す＝3（T1・T2・T3）。消す＝16（HigherEduEntryTests 2・ScholarshipTests 12・StateEduDemandTests 1・ServicePriorityOrderTests の Theory の 1 データ）。差＝−13（実測 --list-tests の合計 4009 ＝基準 4022−13）。宣言は --tests-delta -13。
+- 突然変異の記録：measurements/m1844_20261213_mutations/（M1 欄を戻す→T1・名簿 赤・M2b goods.json を戻す→T2 赤・M3 係数を戻す→T1・名簿 赤・M4 研究者を働き手に取る作り手を足す→T3 赤）。M2（Catalog.cs の財の行を戻す）は埋め込みの goods.json が優先で Catalog.cs の行は読まれない＝名簿と GoodIdGuardTests だけが赤（T2 は M2b で赤）。
+- 線の腕：腕 Z は合流が回す。線の側の参考の確かめとして、同じ木の計器つき 1 種（種 1）を batch.sh で 1 回回し、基準の INSRAW の種 1 と表ごとにバイトで比べた（採否の門ではない＝判定は合流の腕 Z）。結果は実装の報告に書く。
