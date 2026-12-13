@@ -1,0 +1,5 @@
+  失敗 PriceOfBread.Tests.MilitaryPowerAbolishedTests.T2_埋め込みの財のデータの番号と名が表と一致する [47 ms]
+  失敗 PriceOfBread.Tests.MilitaryPowerAbolishedTests.T1_財の表に兵力が無く番号が詰まっている [355 ms]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.財の定数はカタログの同じ名前の財を指す [14 ms]
+  失敗 PriceOfBread.Tests.GoodIdGuardTests.世界データの財の番号は期待する名前の財を指す [16 ms]
+失敗!   -失敗:     4、合格:    41、スキップ:     0、合計:    45、期間: 39 s - PriceOfBread.Tests.dll (net10.0)
