@@ -1,0 +1,48 @@
+# (1856) 合流（波253）の予言（merge の前にコミットする・書き手 Opus 5.5・12-14 02:3x）
+基点 origin/main b8b04886e（基線 m1852・ident.cfg の基準 a6b545a02・試験 4004＋FullLength 6）。
+入れる線（順＝cr → lr → lb）：
+ - 恒等（道具）c253cr（頭 7cd6c4747・事前登録 f0e873824・scripts だけ・SimCore・Tests・App・Display・Runner 0 行・既存の道具の試験を旧と新で回した＝measurements/m1855_20261214_tools_old.txt・tools_new.txt・試験の数 ±0）。反証役 v の〈中〉1 件（伏せる比べが腕の側の値を絞らない＝腕の経路が写せた行・注の行・ファイルの外を指しても〈既知の揺れ（行番号を伏せて一致）〉で通る）は高でない＝入れる・〈次の波〉へ番号つきで起票する。
+ - 恒等 c253lr（頭 e5eb51177・事前登録 aa39138fc の系・フルスイートの木 c21ce5efa〔4003 本・赤 1＝InstrumentsTests の route_anchors.tsv の鍵 2 行→e5eb51177 で表だけ直した・その後 SimCore 0 行〕・試験 −1）。
+ - 挙動 c253lb（頭 ab0f75370・事前登録 15efc8ea8・追記 1〜2・フルスイートの木 ef14eed17〔4005 本・赤 1＝FlagLifeTableTests→6632276cf で表だけ直した・その後 SimCore 0 行〕・旗なし・3 回の規則の 1 回目・試験 +1）。
+外す線：無し（反証役の〈高〉は 3 本とも 0）。
+消す名（★(773)）：lb の DeletedLb1853 の名（WartimeRationing・MilitaryExportBan・SpecialistExitBan*・GuildLaw*・GuildRent* ほか・計器の列 sogMilitary・guildGate・guildTargetNew）を lr・cr の足した行で grep＝0 件。lr の DeletedLr1854 の名（LoanRatePerYear・LoanSpreadPerYear・PolicyRateLoanWeight・InterestCapitalization・InvfinLoanRate・LoanRateVisible・計器の 3 列）を lb・cr の足した行で grep＝0 件。
+持ち主のファイルの重なり：lr と lb で 4 ファイル（World.cs・DormantIdentityTests.cs・RetiredNameRosterTests.cs・flag_life.tsv）＝別の行。cr は他の線と重なり 0。git merge-tree は 3 組とも衝突 0。
+焼き込み：無し（lr・lb は廃止した値と枝を消すだけ＝作者 12-09 の決まりの扱い）。
+
+== 1. 腕 Z ==
+起こす。木 A＝基点＋予言＋cr＋lr（lb を入れる前）。道具は木 A の物（cr の新しい ident_check.py）。
+段：2（stage.py の条件＝cr が scripts/instruments/ident/ に・lr が SimCore/Instruments と PriceOfBread.Display に触れる）。
+宣言（lr の事前登録 [4] のまま・cr は宣言なし）：
+ --removed-cols invfin_s:creditInterestPaidSincePrevCall,creditInterestCapitalizedSincePrevCall,loanRatePerYearAtCall
+ --tests-delta -1
+予言：素の 5 種・計器つき 10 種・注視の表が m1852 と名乗り行を除いて全行一致。.cost の推定の秒と件数の行が一致（CPU 秒・壁・負荷の行は揺れ）。テストの数 4003（4004−1）。
+道具の判定は〈恒等〉の見込み。〈不一致〉なら、理由が次の型だけかを読む：
+ ① 成績表（素の 5 種・計器つき 10 種）の改行（CR）と SOURCE-HASH の行だけの違い（cr の〈改行だけ〉の札）。
+ ② cearn_s・cpop_s・flow_s の経路の列の〈.cs:行〉（lr が Credit.cs の行を約 32 行ずらす＝MoveLoans の Transfer の鍵）。
+読みの規則（結果の前に固定）：違いが ①② だけなら〈判定: 恒等（測った種で一致）〉と読む。
+cr の反証役 v の〈中〉の守り：道具が〈既知の揺れ（行番号を伏せて一致）〉の札を出した表は、その表の腕の経路の行（伏せて比べた欄）が木 A の Credit.cs（または該当ファイル）の、基準の行を写した先でない行であることを台本で数えて記録に書く（数え：写した先の行を指した件・注の行・ファイルの外＝0 件なら恒等の読みのまま・1 件でもあれば〈不一致〉と読む）。
+他の違いが 1 つでもあれば恒等でない＝M と S11 を捨て、lr を外した木（基点＋予言＋cr＋lb）で腕 Z と M を 1 回だけ起こし直す（理由はこの合流で探さない）。
+
+== 2. ⓪（合わせた木 B＝基点＋予言＋cr＋lr＋lb）==
+回す。理由：合わせた木の SimCore は lr のフルスイートの木 c21ce5efa とも lb の ef14eed17 とも違う。
+予言：Category!=FullLength 4004 本（4004−1＋1）＝--list-tests と一致・赤 0・スキップは前からの 1 本だけ・FullLength 6/6・savetest OK・leakhunt 違反なし。
+危うい所〈推〉：lb が軌道で取り直した WriterRatchetTests:345・:544 は lb の木の軌道。lr は恒等の見込みなので木 B でも同じ〈推〉。lr と lb の両方が触る件数の番人（ValueCountRatchet・T6 の呼びの数・DormantZeroFields・flag_life）は別の行＝和で緑〈推〉。赤なら持ち主を決めて外す（合流は試験を直さない）。
+
+== 3. 成績表のバイト一致（M・S11 は木 B）==
+M・S11 は m1852 とバイト一致しない（lb は挙動の線＝法 4 本が消え、戦線の数と予算と軍需財の届きが動く）。
+素の 5 種：回さない（段の終わりでない・M の .cost の推定が予言の内なら＝作者 12-09「推奨でよい」）。
+推定の計算量：上限 248.5 秒の内〈推〉（lb の見積もり 0 秒以下・宣言の表で価格の日次の写像 +2.0%・覇権の判定 +8.5%〔約 +0.2 秒〈推〉〕）。基線 M 229.6 秒・S11 231.1 秒から ±5 秒の外なら素の 5 種を回す（門にしない）。
+
+== 4. 合わせた木で動く物（記録・門にしない・lb の事前登録の予言のまま）==
+- read_lb.py（M＝基線 D:/PoB_work/keep_1852/base_ins と腕・種の起点 1／S11＝E:/PoB_work/keep_1852/a11 と腕・種の起点 11）：消した 4 軸の lawstep の行＝0（基線 M 5508・S11 5634）・monai の 4 欄＝無い・戦線の和は下がる（直の抜け M 約 2.1%・S11 約 2.2%）・pushBudgetFactor の平均は上がる・軍需 4 財の越境の輸出量は上がる向き〈推〉（大きさは予言しない）・sogMilitary の列は無い（S11 は表なし）・戦争の行は記録。
+- 機構の働きの門は lb の単体の機構の試験 BundleBetaRemovalTests G1〜G4（突然変異 μ1→G2・μ2→G3・μ3→G4＝measurements/m1853_20261214_mut_lb/summary.txt）＝⓪ で緑を読む。
+- 英の国債の不履行の種の数：m1852 は M 0/10・S11 0/10＝並べる（記録）。
+
+== 5. 止める線と記録の段（結果の前に分けて書く）==
+止める線（保留にする＝作者 2026-12-03「それでよい」）：クラッシュ・非有限（NaN）・保存則（leakhunt）・発散（1e10 倍）・savetest・FullLength・計算量 ＞248.5 秒・機構の試験の赤（ソースを走査する番人を含む）・腕 Z が上の読みで恒等でない（lr を外す）。
+記録の先頭に書いて採る（段 ④・上書き 17 (e)）：1 四半期 100 倍・空洞化 1/10 未満（件ごとに、基線の同じ種で同じ州がピークの 1/4 未満なら〈元からの弱さ〉＝種 1〜10 は D:/PoB_work/keep_1852/base_ins・種 11〜20 は E:/PoB_work/keep_1852/a11〔計画の文の keep_1836/a11 は消えた前の基線の道＝今の基線 m1852 の a11 を使う〕・〈線が原因〉も記録の先頭に書いて採る）・名目 GDP 0 の続き・史実の桁の外れ。
+記録だけ：戦争の 4 つの数（A060）・NG・英の国債の不履行・国力・史実度・4. の当たり外れ。
+最終の採否は S11 で 1 回（同じ止める線）。
+
+== 6. 重い仕事の順 ==
+⓪（E:）→ 腕 Z（段 2・D:）と S11（E:・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身 107 本＝lb は表を消さない）を同時・FullLength と savetest・leakhunt（E:）も ⓪ の緑の後に並べる → 腕 Z の判定の後にその生を消す → M（D:）。素の 5 種は回さない（3. の条件に当たった時だけ）。
