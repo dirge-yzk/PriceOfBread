@@ -1,0 +1,13 @@
+start 12-13 06:08 (plan)
+merge start 07:10 (fetch)
+prediction 735debaa7 07:12
+merge wp2 1a2e49ff7 (tree A) bs 4d139e7ad scripts 2a881a2f1 07:12
+suite0 start 07:13:39 tree=2a881a2f1
+suite0 green 07:27:33 3955/0red
+armZ/M/S11/full start 07:27:45
+restart after reboot (07:38 boot) armZ/M/S11/full restart 08:56:49
+armZ 恒等（段1） end 09:37:52 / FullLength・saveleak end rc=0 end=2026-12-13 09:37:11 / P start 09:38
+M/S11 end 09:38〜09:39 readers start 09:40
+P end 09:44:07
+readers end 09:57
+records 09:57〜10:15 commit
