@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/Catalog.cs b/PriceOfBread.SimCore/Catalog.cs
+index a3b1e2d02..df3d59fb5 100644
+--- a/PriceOfBread.SimCore/Catalog.cs
++++ b/PriceOfBread.SimCore/Catalog.cs
+@@ -216,6 +216,7 @@ public static class Catalog
+     public static bool IsColonial(int id) => id is RawRubberId or PalmOilId or IvoryId or SugarCaneId or CocoaId or SpiceId or OpiumId or GuanoId or TeaId or CoffeeId or CinchonaBarkId;
+ 
+     public const int LaborId = 84;
++    public const int MilitaryPowerId = 88;
+     public const int EducationId = 85;
+     public const int HealthcareId = 86;
+     public const int AdminId = 87;

@@ -1,0 +1,549 @@
+diff --git a/PriceOfBread.SimCore/goods.json b/PriceOfBread.SimCore/goods.json
+index 217c61c25..599a86941 100644
+--- a/PriceOfBread.SimCore/goods.json
++++ b/PriceOfBread.SimCore/goods.json
+@@ -581,7 +581,7 @@
+         "qtyPerOutput": 0.2028
+       },
+       {
+-        "goodId": 89,
++        "goodId": 90,
+         "qtyPerOutput": 0.15
+       }
+     ],
+@@ -606,7 +606,7 @@
+         "qtyPerOutput": 0.8
+       },
+       {
+-        "goodId": 107,
++        "goodId": 108,
+         "qtyPerOutput": 0.1
+       },
+       {
+@@ -631,7 +631,7 @@
+     "productivity": 1.8,
+     "inputs": [
+       {
+-        "goodId": 107,
++        "goodId": 108,
+         "qtyPerOutput": 0.75
+       },
+       {
+@@ -1003,7 +1003,7 @@
+         "qtyPerOutput": 0.3
+       },
+       {
+-        "goodId": 108,
++        "goodId": 109,
+         "qtyPerOutput": 0.3
+       }
+     ],
+@@ -1057,7 +1057,7 @@
+         "qtyPerOutput": 0.3
+       },
+       {
+-        "goodId": 108,
++        "goodId": 109,
+         "qtyPerOutput": 0.2
+       }
+     ],
+@@ -1086,7 +1086,7 @@
+         "qtyPerOutput": 0.05
+       },
+       {
+-        "goodId": 89,
++        "goodId": 90,
+         "qtyPerOutput": 0.0406
+       }
+     ],
+@@ -1190,7 +1190,7 @@
+         "qtyPerOutput": 0.25
+       },
+       {
+-        "goodId": 106,
++        "goodId": 107,
+         "qtyPerOutput": 0.05
+       },
+       {
+@@ -1307,7 +1307,7 @@
+         "qtyPerOutput": 0.5
+       },
+       {
+-        "goodId": 108,
++        "goodId": 109,
+         "qtyPerOutput": 0.2
+       },
+       {
+@@ -1361,7 +1361,7 @@
+         "qtyPerOutput": 0.5
+       },
+       {
+-        "goodId": 89,
++        "goodId": 90,
+         "qtyPerOutput": 0.2434
+       }
+     ],
+@@ -1468,7 +1468,7 @@
+         "qtyPerOutput": 0.25
+       },
+       {
+-        "goodId": 89,
++        "goodId": 90,
+         "qtyPerOutput": 0.2028
+       },
+       {
+@@ -1493,7 +1493,7 @@
+     "productivity": 1.6,
+     "inputs": [
+       {
+-        "goodId": 125,
++        "goodId": 126,
+         "qtyPerOutput": 0.5
+       },
+       {
+@@ -1755,7 +1755,7 @@
+         "qtyPerOutput": 0.3
+       },
+       {
+-        "goodId": 109,
++        "goodId": 110,
+         "qtyPerOutput": 0.3
+       },
+       {
+@@ -1784,7 +1784,7 @@
+         "qtyPerOutput": 0.2
+       },
+       {
+-        "goodId": 109,
++        "goodId": 110,
+         "qtyPerOutput": 0.2
+       },
+       {
+@@ -1926,6 +1926,22 @@
+   },
+   {
+     "id": 88,
++    "name": "兵力",
++    "tier": "Service",
++    "baseNeed": 0,
++    "elasticity": 0.5,
++    "productivity": 1,
++    "inputs": [],
++    "isColonial": false,
++    "nonTradeable": true,
++    "grainChain": false,
++    "nutrition": -1,
++    "wearRatePerMonth": 1,
++    "use": "Consumed",
++    "depositYears": 0
++  },
++  {
++    "id": 89,
+     "name": "クロム",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -1941,7 +1957,7 @@
+     "depositYears": 100
+   },
+   {
+-    "id": 89,
++    "id": 90,
+     "name": "ソーダ灰",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -1962,7 +1978,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 90,
++    "id": 91,
+     "name": "高度労働力",
+     "tier": "Service",
+     "baseNeed": 0,
+@@ -1978,7 +1994,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 91,
++    "id": 92,
+     "name": "農業労働力",
+     "tier": "Service",
+     "baseNeed": 0,
+@@ -1994,7 +2010,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 92,
++    "id": 93,
+     "name": "米",
+     "tier": "Staple",
+     "baseNeed": 0.2,
+@@ -2010,7 +2026,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 93,
++    "id": 94,
+     "name": "蒸留酒",
+     "tier": "Daily",
+     "baseNeed": 0.05,
+@@ -2031,7 +2047,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 94,
++    "id": 95,
+     "name": "機関銃",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2056,7 +2072,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 95,
++    "id": 96,
+     "name": "装甲艦",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2085,7 +2101,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 96,
++    "id": 97,
+     "name": "チーズ",
+     "tier": "Daily",
+     "baseNeed": 0.06,
+@@ -2106,7 +2122,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 97,
++    "id": 98,
+     "name": "野菜",
+     "tier": "Staple",
+     "baseNeed": 0.25,
+@@ -2122,7 +2138,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 98,
++    "id": 99,
+     "name": "肥料",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2147,7 +2163,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 99,
++    "id": 100,
+     "name": "飼料",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2168,7 +2184,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 100,
++    "id": 101,
+     "name": "上下水道",
+     "tier": "Service",
+     "baseNeed": 0,
+@@ -2193,7 +2209,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 101,
++    "id": 102,
+     "name": "書籍",
+     "tier": "Daily",
+     "baseNeed": 0.02,
+@@ -2214,7 +2230,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 102,
++    "id": 103,
+     "name": "ガス",
+     "tier": "Daily",
+     "baseNeed": 0.03,
+@@ -2235,7 +2251,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 103,
++    "id": 104,
+     "name": "建造物",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2260,7 +2276,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 104,
++    "id": 105,
+     "name": "ジャガイモ",
+     "tier": "Staple",
+     "baseNeed": 0.06,
+@@ -2276,7 +2292,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 105,
++    "id": 106,
+     "name": "トウモロコシ",
+     "tier": "Staple",
+     "baseNeed": 0.04,
+@@ -2292,7 +2308,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 106,
++    "id": 107,
+     "name": "錫鉱",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2308,7 +2324,7 @@
+     "depositYears": 100
+   },
+   {
+-    "id": 107,
++    "id": 108,
+     "name": "硝石",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2324,7 +2340,7 @@
+     "depositYears": 100
+   },
+   {
+-    "id": 108,
++    "id": 109,
+     "name": "毛皮",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2340,7 +2356,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 109,
++    "id": 110,
+     "name": "銀",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2356,7 +2372,7 @@
+     "depositYears": 100
+   },
+   {
+-    "id": 110,
++    "id": 111,
+     "name": "グアノ",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2372,7 +2388,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 111,
++    "id": 112,
+     "name": "戦車",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2384,7 +2400,7 @@
+         "qtyPerOutput": 1
+       },
+       {
+-        "goodId": 114,
++        "goodId": 115,
+         "qtyPerOutput": 0.6
+       },
+       {
+@@ -2401,7 +2417,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 112,
++    "id": 113,
+     "name": "弩級戦艦",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2409,7 +2425,7 @@
+     "productivity": 1,
+     "inputs": [
+       {
+-        "goodId": 95,
++        "goodId": 96,
+         "qtyPerOutput": 1
+       },
+       {
+@@ -2430,7 +2446,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 113,
++    "id": 114,
+     "name": "家事奉仕",
+     "tier": "Service",
+     "baseNeed": 0.06,
+@@ -2446,7 +2462,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 114,
++    "id": 115,
+     "name": "内燃機関",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2471,7 +2487,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 115,
++    "id": 116,
+     "name": "住居",
+     "tier": "Daily",
+     "baseNeed": 0,
+@@ -2496,7 +2512,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 116,
++    "id": 117,
+     "name": "馬",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2508,7 +2524,7 @@
+         "qtyPerOutput": 0.6
+       },
+       {
+-        "goodId": 99,
++        "goodId": 100,
+         "qtyPerOutput": 0.4
+       }
+     ],
+@@ -2521,7 +2537,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 117,
++    "id": 118,
+     "name": "ダイナマイト",
+     "tier": "Intermediate",
+     "baseNeed": 0,
+@@ -2533,7 +2549,7 @@
+         "qtyPerOutput": 0.4
+       },
+       {
+-        "goodId": 107,
++        "goodId": 108,
+         "qtyPerOutput": 0.1
+       }
+     ],
+@@ -2546,7 +2562,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 118,
++    "id": 119,
+     "name": "自転車",
+     "tier": "Daily",
+     "baseNeed": 0.04,
+@@ -2575,7 +2591,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 119,
++    "id": 120,
+     "name": "軍用機",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2583,7 +2599,7 @@
+     "productivity": 1.16,
+     "inputs": [
+       {
+-        "goodId": 114,
++        "goodId": 115,
+         "qtyPerOutput": 0.567
+       },
+       {
+@@ -2595,7 +2611,7 @@
+         "qtyPerOutput": 0.189
+       },
+       {
+-        "goodId": 94,
++        "goodId": 95,
+         "qtyPerOutput": 0.123
+       }
+     ],
+@@ -2608,7 +2624,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 120,
++    "id": 121,
+     "name": "自動車",
+     "tier": "Luxury",
+     "baseNeed": 0.05,
+@@ -2616,7 +2632,7 @@
+     "productivity": 1.2,
+     "inputs": [
+       {
+-        "goodId": 114,
++        "goodId": 115,
+         "qtyPerOutput": 0.6
+       },
+       {
+@@ -2637,7 +2653,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 121,
++    "id": 122,
+     "name": "化学兵器",
+     "tier": "Producer",
+     "baseNeed": 0,
+@@ -2653,7 +2669,7 @@
+         "qtyPerOutput": 0.2025
+       },
+       {
+-        "goodId": 107,
++        "goodId": 108,
+         "qtyPerOutput": 0.2
+       }
+     ],
+@@ -2666,7 +2682,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 122,
++    "id": 123,
+     "name": "新聞",
+     "tier": "Daily",
+     "baseNeed": 0.06,
+@@ -2691,7 +2707,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 123,
++    "id": 124,
+     "name": "ラジオ",
+     "tier": "Daily",
+     "baseNeed": 0.03,
+@@ -2716,7 +2732,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 124,
++    "id": 125,
+     "name": "冷蔵庫",
+     "tier": "Luxury",
+     "baseNeed": 0.06,
+@@ -2741,7 +2757,7 @@
+     "depositYears": 0
+   },
+   {
+-    "id": 125,
++    "id": 126,
+     "name": "金鶏樹皮",
+     "tier": "Intermediate",
+     "baseNeed": 0,

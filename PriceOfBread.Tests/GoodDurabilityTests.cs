@@ -11,7 +11,7 @@ public class GoodDurabilityTests
     // ---- 旧 SpoilageOf（2026-10-15 の main 9baaf03 の switch をそのまま写した。変えない）----
     private static double OldSpoilageOf(int id) => id switch
     {
-        Catalog.LaborId or Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.MilitaryPowerId or Catalog.AdvLaborId or Catalog.FarmLaborId or Catalog.DomesticServiceId or Catalog.ElectricityId => 1.0,           // 役務（労働力・教育・医療・行政・兵力・高度/農業労働力・家事奉仕）＋電力(87)/送電網(99)＝NonTradeableの非貯蔵物理財。貯蔵不能で当期生産→当期消費（余剰は消える）。2026-07-19バグ監査：既定0.005で電力在庫が滞留し電化採算を歪めていたのを是正
+        Catalog.LaborId or Catalog.EducationId or Catalog.HealthcareId or Catalog.AdminId or Catalog.AdvLaborId or Catalog.FarmLaborId or Catalog.DomesticServiceId or Catalog.ElectricityId => 1.0,           // 役務（労働力・教育・医療・行政・高度/農業労働力・家事奉仕）＋電力(87)/送電網(99)＝NonTradeableの非貯蔵物理財。貯蔵不能で当期生産→当期消費（余剰は消える）。2026-07-19バグ監査：既定0.005で電力在庫が滞留し電化採算を歪めていたのを是正
         Catalog.BreadId => 0.25,                                                                 // パン（数日）
         Catalog.FruitId or Catalog.FishId or Catalog.VegetableId or Catalog.PotatoId => 0.20,                                             // 果実・漁獲・野菜・ジャガイモ（生鮮塊茎）
         Catalog.LivestockId or Catalog.MeatId => 0.15,                                                           // 畜産・肉
@@ -31,7 +31,7 @@ public class GoodDurabilityTests
     [Fact]
     public void 全ての財で表の損耗の率は旧のswitchの値とビットまで同じ()
     {
-        Assert.Equal(127, Catalog.Goods.Length);   // 財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
+        Assert.Equal(126, Catalog.Goods.Length);   // 財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
         var bad = new List<string>();
         for (int i = 0; i < Catalog.Goods.Length; i++)
         {
@@ -73,7 +73,7 @@ public class GoodDurabilityTests
         // 期待値は名前の集合（旧 switch の1行目の財＝役務＋電力・送電網）。表の側の書き方とは別の出所。
         var unstorable = new HashSet<int>
         {
-            Catalog.LaborId, Catalog.EducationId, Catalog.HealthcareId, Catalog.AdminId, Catalog.MilitaryPowerId, Catalog.AdvLaborId,
+            Catalog.LaborId, Catalog.EducationId, Catalog.HealthcareId, Catalog.AdminId, Catalog.AdvLaborId,
             Catalog.FarmLaborId, Catalog.DomesticServiceId, Catalog.ElectricityId,
         };
         for (int i = 0; i < Catalog.Goods.Length; i++)

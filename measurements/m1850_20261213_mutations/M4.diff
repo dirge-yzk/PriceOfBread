@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/Validation.cs b/PriceOfBread.SimCore/Validation.cs
+index 1b6c21dde..b17c0cd1d 100644
+--- a/PriceOfBread.SimCore/Validation.cs
++++ b/PriceOfBread.SimCore/Validation.cs
+@@ -65,7 +65,7 @@ public static class Metrics
+                 w.TotalPopulation, w.Treasury.Value, w.SelfPower?.Colonies ?? 0));
+         }
+         int deadEnd = 0;
+-        var deadEndNames = new List<string>();
++        var deadEndNames = new List<string>(); var mpName = "MilitaryPowerId"; _ = mpName;
+         var unavailable = ProductionDiag.UnavailableGoods(sim, sim.Coef);
+         foreach (var g in Catalog.Goods)
+         {
