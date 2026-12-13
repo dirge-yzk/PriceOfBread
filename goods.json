@@ -1423,7 +1423,7 @@
     "productivity": 1.6,
     "inputs": [
       {
-        "goodId": 127,
+        "goodId": 126,
         "qtyPerOutput": 0.5
       },
       {
@@ -2608,26 +2608,6 @@
   },
   {
     "id": 125,
-    "name": "高等教育",
-    "tier": "Service",
-    "baseNeed": 0,
-    "elasticity": 0.8,
-    "productivity": 3,
-    "inputs": [
-      {
-        "goodId": 102,
-        "qtyPerOutput": 0.4
-      }
-    ],
-    "isColonial": false,
-    "nonTradeable": true,
-    "grainChain": false,
-    "nutrition": -1,
-    "wearRatePerMonth": 1,
-    "use": "Consumed"
-  },
-  {
-    "id": 126,
     "name": "冷蔵庫",
     "tier": "Luxury",
     "baseNeed": 0.06,
@@ -2651,7 +2631,7 @@
     "use": "Held"
   },
   {
-    "id": 127,
+    "id": 126,
     "name": "金鶏樹皮",
     "tier": "Intermediate",
     "baseNeed": 0,
