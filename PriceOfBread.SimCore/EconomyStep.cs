@@ -2477,7 +2477,7 @@ public static class EconomyStep
     /// 否定形：倍率か採算が NaN・非正・無限なら 0（注文 0）。能力の環が 1 回だけ呼び、再点火の段と請求の段が同じ値を読む。</summary>
     internal static double SeatZeroOrderBase(Producer s, bool slotsOn, double gate, double boost, double profitFactor)
     {
-        if (SeatZeroOrderOffForTest || !slotsOn || !FactoryEquipment.Eligible(s) || s.Scale != 0 || !(gate > 0) || s.Bankrupt) return -1.0;
+        if (!slotsOn || s.Scale != 0 || !FactoryEquipment.Eligible(s) || !(gate > 0) || s.Bankrupt || SeatZeroOrderOffForTest) return -1.0;   // 安い判定を先に・試験の口は末尾（腕の前の反証役の低）
         double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost * profitFactor;
         return double.IsFinite(v) && v > 0 ? v : 0.0;
     }
