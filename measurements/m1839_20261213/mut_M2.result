@@ -1,0 +1,5 @@
+  失敗 PriceOfBread.Tests.TradeBiasRemovedTests.G2_SimCoreとAppとRunnerのソースに売買方針の名が無い [248 ms]
+  失敗 PriceOfBread.Tests.RetiredNameRosterTests.廃止した名を読む行の数は名簿の許可表のとおり [2 s]
+失敗!   -失敗:     2、合格:     5、スキップ:     0、合計:     7、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+  失敗 PriceOfBread.Tests.TradeBiasUiRemovedTests.G3_生産の詳細のVMに売買方針の釦の命令も欄も無い_補助金と専売は残る [1 ms]
+失敗!   -失敗:     1、合格:     1、スキップ:     0、合計:     2、期間: 1 s - PriceOfBread.Tests.Ui.dll (net10.0)
