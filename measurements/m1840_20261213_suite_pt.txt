@@ -1,0 +1,35 @@
+# (1426) split suite 木=/d/PoB_work/wt_c249pt HEAD=aa43d4437 2026-12-13 12:09:58
+list-tests Tests(Category!=FullLength)=3684 分け: H1=38 H2=95 I1=350 I2=450 R=2751 分けの和=3684 Tests.Ui=332 和=4016 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 47 s - PriceOfBread.Tests.dll (net10.0) 壁 351 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 51 s - PriceOfBread.Tests.dll (net10.0) 壁 295 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 5 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 341 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 5 m 57 s - PriceOfBread.Tests.dll (net10.0) 壁 362 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2751、スキップ:     0、合計:  2751、期間: 14 m 45 s - PriceOfBread.Tests.dll (net10.0) 壁 890 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 890 秒
+Tests.Ui rc=1 失敗!   -失敗:     1、合格:   331、スキップ:     0、合計:   332、期間: 1 m 42 s - PriceOfBread.Tests.Ui.dll (net10.0)
+  失敗 PriceOfBread.Tests.ControlsTests.系列の名前は全て違い_名前を挟んでも既存の系列はずれない [2 ms]
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 21 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 137・その月の額の和 4617 世界の台帳：説�
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2751・合格 2751・失敗 0・スキップ 0
+trx ui.trx：合計 332・合格 331・失敗 1・スキップ 0
+和：合計 4016・合格 4014・失敗 1・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.ControlsTests.系列の名前は全て違い_名前を挟んでも既存の系列はずれない
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4016・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-13 12:36:17
+
+--- Tests.Ui の赤 1 本（年次系列の件数 14→13）は SimCore 0 行の試験だけの直しで ControlsTests・PoliticsTablesTests を回し直して緑（19 本）
+--- savetest：
+savetest 状態 75日の点 値の違い 0・順だけ 1・比べた対象 5931072（読込 371ms）
+savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+--- leakhunt：
+leakhunt 完走（seed=1789・200四半期・保存則違反なし）
+世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0）
