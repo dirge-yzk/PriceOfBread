@@ -1,0 +1,3 @@
+--- keys[g] = goodById[g] is { } gd ? IdleNameKey(gd.Name) : 0u;
++++ keys[g] = (uint)(g >= 125 ? g + 1 : g);
+# 財の鍵を互換 g+1 へ戻す

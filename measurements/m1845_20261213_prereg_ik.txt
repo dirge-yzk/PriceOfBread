@@ -85,3 +85,16 @@
 - 狙いの量＝〈番号をずらしても番の位相が同じ組の割合〉：上界 1.0（名の鍵）・旗 0（今の形）で 0.247（紙①）・基線と N1 の組では測れない量（世界の数ではなく式の性質）＝門は単体の機構の試験だけ。効きが無い実装（μ1・μ2・μ3）は G1 か G3 で赤（突然変異の表）。
 
 ■ 段0 の予言（この事前登録のコミットが腕の前）：M と S11 の止める線に当たらない〈推〉（札の並べ替えだけ＝お金と人の流れの式は変えない）。外れたら採らない。
+
+[追記 1・実装の後・腕の前（前半の終わり）]
+署名：Claude Opus 5.5
+- 実装のコミット：5332019f5（エンジン・BilateralMarket.cs の 10 行足し 11 行消し）・18b2d3c06（門 G1〜G3 の新しい試験）・d7883426d（WriterRatchetTests.cs:544 の取り直し）。形は事前登録の〈形〉1〜4 と同じ（FillIdleGoodKeys の財が無い番号＝0・作業の配列 ClearScratch.IdleGoodKey は [ThreadStatic] の作業物）。
+- 名指しの --filter の確かめ（木 18b2d3c06 の SimCore と同じ・WriterRatchet の取り直しの前）：IdleKeyByNameTests 3 本・ClearingScopeTests 全部 緑・WriterRatchetTests の計算量の表は DiploHegemonScans の 1 本だけ赤で実測 2534948＝予言の値と一致（使い捨ての木の形 c と 40 四半期で同じ軌道）。measurements/m1845_20261213_mutations/confirm_t1.txt。
+- 書き換えた試験：PriceOfBread.Tests/WriterRatchetTests.cs:544・★(749) 軌道の件数の写し・前 3052696 → 後 2534948（予言どおり 1 行）。足した試験 3 本（予言どおり）。
+- 突然変異（使い捨ての木 D:/PoB_work/c251ik_work/mut・台本 scripts/instruments/c251ik/mut_ik.py・出力 measurements/m1845_20261213_mutations/）＝予言の表と全て一致：
+  mu1 番号 g へ戻す → G1 赤・G2 緑・G3 赤
+  mu2 互換 g+1 へ戻す → G1 赤・G2 緑・G3 赤
+  mu3 hh の行で番号 g → G1 緑・G2 緑・G3 赤
+  mu4 FNV の基を 0 → G1 緑・G2 赤・G3 緑
+- docs/機能の台帳.md：清算の休眠の札の行は台帳に無い（grep で 0 件）＝錨の書き換えは無し。
+- フルスイートは前半では回さない（後半の担当が腕の前の反証役の指摘を直した後に回す・㉜）。
