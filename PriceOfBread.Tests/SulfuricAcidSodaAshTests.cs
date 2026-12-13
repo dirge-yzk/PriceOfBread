@@ -142,7 +142,6 @@ public class SulfuricAcidSodaAshTests
         ("化学兵器", 1.0776),   // (1789) c235el 電力が安くなった分＝旧 1.130000
         ("新聞", 1.204292),
         ("ラジオ", 2.7720),   // (1789) c235el 電力が安くなった分＝旧 2.849745
-        ("高等教育", 0.600000),
         ("冷蔵庫", 2.563563),
         ("金鶏樹皮", 0.540000),
     ];
@@ -171,7 +170,7 @@ public class SulfuricAcidSodaAshTests
     [Fact]
     public void 費用中立_旧の財の参照価格は動かずソーダ灰は草木灰の価格()
     {
-        Assert.Equal(126, OldRefPrices.Length);   // (1789) c235el 送電網と電化インフラの 2 行を消した（128→126）
+        Assert.Equal(125, OldRefPrices.Length);   // (1789) c235el 送電網と電化インフラの 2 行を消した（128→126）・(1843) c250he 高等教育の 1 行を消した（→125）
         var bad = new List<string>();
         for (int i = 0; i < OldRefPrices.Length; i++)
         {
@@ -252,7 +251,7 @@ public class SulfuricAcidSodaAshTests
         Assert.DoesNotContain(Catalog.Goods, g => g.Name == "化学薬品");
         Assert.Equal("硫酸", NameOf(33));
         Assert.Equal("ソーダ灰", NameOf(90));   // (1789) c235el 送電網を消して 128→90 へ詰めた
-        Assert.Equal(128, Catalog.Goods.Length);   // ★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
+        Assert.Equal(127, Catalog.Goods.Length);   // (1843) c250he 高等教育を消して 127・★(550) 129→130＝建造物を末尾に足した（線 fb）・(1789) c235el 送電網と電化インフラを消して 128
         // ソース全域に旧の定数の読み手が 0（この文字列はここで組み立てる＝自分に当たらない）
         string token = "Chemicals" + "Id";
         string root = GoodIdGuardTests.RepoRoot();
