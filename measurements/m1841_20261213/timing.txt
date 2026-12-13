@@ -3,3 +3,11 @@ plan_start 12-13 11:35
 lines_start 12-13 11:35（tb2 11:42・pt 11:35・hl 11:42）
 lines_end 12-13 13:03（tb2 12:19・pt 12:37 頃・hl 13:03）
 merge_start 12-13 13:09（fetch）
+prediction_and_merge 13:10（予言 7d7a83540・merge tb2 990faf19a・pt 661ed760d・hl bf33f6014・台本 d4f160f29）
+suite0 13:12:25〜13:27:28（15.0 分・木 d4f160f29・E:）
+armz 13:27〜14:13:48（46.3 分・段 2・木 661ed760d・D:）
+s11 13:27:39〜14:03:29（35.8 分・E:）・FullLength と savetest・leakhunt 13:28〜14:05（E:）
+m 14:15:17〜14:39:31（24.2 分・D:）・b5 14:15:17〜14:27:25（12.1 分・E:）
+readers S11 14:05〜14:41（36.0 分）・M 14:41〜15:03:15（22.2 分）
+keepsum と NG の自己の比べ 15:03〜15:08
+records 15:08〜

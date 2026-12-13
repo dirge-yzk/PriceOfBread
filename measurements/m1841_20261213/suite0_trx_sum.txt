@@ -1,0 +1,22 @@
+# (1841) ⓪ 合わせた木 B d4f160f29（基点＋tb2＋pt＋hl＋合流の台本）・SKIPINS=1・E:/PoB_work/m1841s0_work/suite0・13:12:25〜13:27:28（15.0 分）
+list-tests Tests(Category!=FullLength)=3688 分け: H1=38 H2=95 I1=350 I2=450 R=2755 分けの和=3688 Tests.Ui=334 和=4022 FullLength=6
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 1 s - PriceOfBread.Tests.dll (net10.0) 壁 305 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 8 s - PriceOfBread.Tests.dll (net10.0) 壁 252 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 4 m 50 s - PriceOfBread.Tests.dll (net10.0) 壁 294 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 5 m 11 s - PriceOfBread.Tests.dll (net10.0) 壁 316 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2755、スキップ:     0、合計:  2755、期間: 12 m 29 s - PriceOfBread.Tests.dll (net10.0) 壁 754 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 754 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   334、スキップ:     0、合計:   334、期間: 1 m 35 s - PriceOfBread.Tests.Ui.dll (net10.0)
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2755・合格 2755・失敗 0・スキップ 0
+trx ui.trx：合計 334・合格 334・失敗 0・スキップ 0
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4022・欠け（list−和）0・一致
+trx_sum rc=0
+# FullLength・savetest・leakhunt（E:/PoB_work/m1841s0_work/suite0・13:28〜14:05・腕 Z と S11 と同時）
+FullLength rc=0 合計 1 個のテスト ファイルが指定されたパターンと一致しました。 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 11 m 20 s - PriceOfBread.Tests.dll (net10.0)  saveleak rc=0
+savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt 完走（seed=1789・200四半期・保存則違反なし）
