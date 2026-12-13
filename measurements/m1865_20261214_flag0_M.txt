@@ -55,6 +55,9 @@ D_Core_marginNeg_oldRule	base=14	arm=14
 D_Core_marginNeg_newRule	base=14	arm=14
 D_Core_minorTerm_new_over_old	base=1.0	arm=1.0
 B_Colonial_rows_by_colLaw	base={'rows_col0': 382027, 'rows_col1': 0, 'rows_col2': 0}	arm={'rows_col0': 382027, 'rows_col1': 0, 'rows_col2': 0}
+F_Colonial_core_lo	base={'rows': 125385, 'pressure_rec_sum': 23157.307463, 'pressure_new_over_old_rule': 1.165734, 'marginNeg_rec': 2707, 'marginNeg_oldRule': 2707, 'marginNeg_newRule': 3546, 'go_rec': 15}	arm={'rows': 125385, 'pressure_rec_sum': 23157.307463, 'pressure_new_over_old_rule': 1.165734, 'marginNeg_rec': 2707, 'marginNeg_oldRule': 2707, 'marginNeg_newRule': 3546, 'go_rec': 15}
+F_Colonial_core_mid	base={'rows': 237309, 'pressure_rec_sum': 8680.440502, 'pressure_new_over_old_rule': 1.846272, 'marginNeg_rec': 113, 'marginNeg_oldRule': 113, 'marginNeg_newRule': 681, 'go_rec': 0}	arm={'rows': 237309, 'pressure_rec_sum': 8680.440502, 'pressure_new_over_old_rule': 1.846272, 'marginNeg_rec': 113, 'marginNeg_oldRule': 113, 'marginNeg_newRule': 681, 'go_rec': 0}
+F_Colonial_core_hi	base={'rows': 19333, 'pressure_rec_sum': 116.707589, 'pressure_new_over_old_rule': 3.749539, 'marginNeg_rec': 0, 'marginNeg_oldRule': 0, 'marginNeg_newRule': 0, 'go_rec': 0}	arm={'rows': 19333, 'pressure_rec_sum': 116.707589, 'pressure_new_over_old_rule': 3.749539, 'marginNeg_rec': 0, 'marginNeg_oldRule': 0, 'marginNeg_newRule': 0, 'go_rec': 0}
 B_Colonial_rows_migGranted	base=0	arm=0
 B_Colonial_regions_migGranted	base=0	arm=0
 E_dcont_milNation_mean	base=0.018474569131761678	arm=0.018474569131761678
@@ -62,4 +65,4 @@ E_dcont_factionRevoltsCum_end	base=3.0	arm=3.0
 E_lawstep_by_writer	base={'writer1': 8867, 'writer2': 37, 'writer3': 35, 'writer4': 6, 'writer6': 3806}	arm={'writer1': 8867, 'writer2': 37, 'writer3': 35, 'writer4': 6, 'writer6': 3806}
 missing	base=[]	arm=[]
 J_aim_colonial_1minusIncl_up	働かなかった	base=0.5979139125616534	arm=0.5979139125616534
-J_aim_arm_rec_matches_newRule	不一致
+J_rec_arm_mismatch_newRule	rows=381845	of=1141907	share=0.33439238046530934

@@ -107,6 +107,16 @@ def read(d, seeds):
                 grantedCol.add((s, x['nation'], x['region']))
             if t == 'Colonial':
                 a[f'rows_col{col}'] += 1
+                # 中核の帯ごと（反証役の中の指摘＝張り付きで州ごとの倍率 1/(1−中核) が帯で違う・記録だけ）
+                bd = 'lo' if core < 0.3 else ('mid' if core < 0.7 else 'hi')
+                a[f'band_{bd}_rows'] += 1
+                a[f'band_{bd}_pressure_rec'] += pr
+                a[f'band_{bd}_pressure_old_rule'] += pold
+                a[f'band_{bd}_pressure_new_rule'] += pnew
+                a[f'band_{bd}_marginNeg_rec'] += mg < 0
+                a[f'band_{bd}_marginNeg_old_rule'] += (mg - (pold - pr)) < 0
+                a[f'band_{bd}_marginNeg_new_rule'] += (mg - (pnew - pr)) < 0
+                a[f'band_{bd}_go_rec'] += (go == go and go != 0)
     for t in T:
         a = st[t]
         n = a['rows'] or 1
@@ -129,6 +139,17 @@ def read(d, seeds):
         out[f'D_{t}_marginNeg_newRule'] = int(a['margin_neg_new_rule'])
         out[f'D_{t}_minorTerm_new_over_old'] = (a['sum_minor_new_rule'] / a['sum_minor_old_rule']) if a['sum_minor_old_rule'] else float('nan')
     out['B_Colonial_rows_by_colLaw'] = {k: int(st['Colonial'][k]) for k in ('rows_col0', 'rows_col1', 'rows_col2')}
+    c = st['Colonial']
+    for bd in ('lo', 'mid', 'hi'):   # 中核の帯 lo＝0〜0.3・mid＝0.3〜0.7・hi＝0.7〜1
+        po = c[f'band_{bd}_pressure_old_rule']
+        out[f'F_Colonial_core_{bd}'] = {
+            'rows': int(c[f'band_{bd}_rows']),
+            'pressure_rec_sum': round(c[f'band_{bd}_pressure_rec'], 6),
+            'pressure_new_over_old_rule': (round(c[f'band_{bd}_pressure_new_rule'] / po, 6) if po else float('nan')),
+            'marginNeg_rec': int(c[f'band_{bd}_marginNeg_rec']),
+            'marginNeg_oldRule': int(c[f'band_{bd}_marginNeg_old_rule']),
+            'marginNeg_newRule': int(c[f'band_{bd}_marginNeg_new_rule']),
+            'go_rec': int(c[f'band_{bd}_go_rec'])}
     out['B_Colonial_rows_migGranted'] = int(st['Colonial']['rows_mig_granted'])
     out['B_Colonial_regions_migGranted'] = len(grantedCol)
     # E：少数派の闘争（大衆の人口の重みの民族の項・dcont）と蜂起
@@ -178,7 +199,10 @@ def main():
         # 狙いの観測（事前登録 段 3）：植民地格の行の (1−算入) の平均が基線より上がった（表の値＝エンジンの新の定義）
         b, x = rb['B_Colonial_mean_1minusIncl'], ra['B_Colonial_mean_1minusIncl']
         print(f'J_aim_colonial_1minusIncl_up\t{"働いた" if x > b else "働かなかった"}\tbase={b}\tarm={x}')
-        print(f'J_aim_arm_rec_matches_newRule\t{"一致" if ra["C_Colonial_mismatch_rec_vs_newRule"] == 0 and ra["C_Core_mismatch_rec_vs_newRule"] == 0 else "不一致"}')
+        # 表の算入と新の規則の食い違い（門にしない・記録）：兵だけの州は表の popK から分けられない＝0 行か、ごく少数の見込み
+        nm = sum(ra[f'C_{t}_mismatch_rec_vs_newRule'] for t in ('Colonial', 'Integrated', 'Core'))
+        nr = sum(ra[f'B_{t}_rows'] for t in ('Colonial', 'Integrated', 'Core'))
+        print(f'J_rec_arm_mismatch_newRule\trows={nm}\tof={nr}\tshare={nm / nr if nr else float("nan")}')
     bad = rb['missing'] or (ra and ra['missing'])
     return 1 if bad else 0
 

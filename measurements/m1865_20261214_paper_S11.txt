@@ -55,6 +55,9 @@ D_Core_marginNeg_oldRule	52
 D_Core_marginNeg_newRule	52
 D_Core_minorTerm_new_over_old	1.0
 B_Colonial_rows_by_colLaw	{'rows_col0': 394560, 'rows_col1': 0, 'rows_col2': 0}
+F_Colonial_core_lo	{'rows': 130990, 'pressure_rec_sum': 25160.34436, 'pressure_new_over_old_rule': 1.170666, 'marginNeg_rec': 3398, 'marginNeg_oldRule': 3398, 'marginNeg_newRule': 4550, 'go_rec': 31}
+F_Colonial_core_mid	{'rows': 249477, 'pressure_rec_sum': 9317.54263, 'pressure_new_over_old_rule': 1.836115, 'marginNeg_rec': 116, 'marginNeg_oldRule': 116, 'marginNeg_newRule': 774, 'go_rec': 0}
+F_Colonial_core_hi	{'rows': 14093, 'pressure_rec_sum': 85.046851, 'pressure_new_over_old_rule': 3.624385, 'marginNeg_rec': 0, 'marginNeg_oldRule': 0, 'marginNeg_newRule': 0, 'go_rec': 0}
 B_Colonial_rows_migGranted	0
 B_Colonial_regions_migGranted	0
 E_dcont_milNation_mean	0.01840045641350513
