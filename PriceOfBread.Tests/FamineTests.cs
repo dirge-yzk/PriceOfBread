@@ -66,13 +66,18 @@ public class FamineTests
             a.Run(1); b.Run(1);
             // 平常の捕捉＝Politics.Step の初回と同じ作法（今の充足）。この盤面は政治なし＝力学は平常を書かないので、ここで置く。
             if (q == 0) foreach (var p in poor.Pops) if (p.FoodNeed > 1e-9) p.FoodRef = System.Math.Min(1.0, p.FoodMet / p.FoodNeed);
+            // (1838) c249hl ㊴ 軌道に依る前提：主食の好む食の割合 λ を月の流れで決めると、州の中の誰が先に食べるかが変わる（稼ぎの少ない層は 2 回目へ回る）＝
+            //   前提①は州の全体の充足（ΣFoodMet÷ΣFoodNeed）で読み、門の下に居る層が 1 つ以上あることを対照にする。②③④の主張と Assert は変えない。
+            double metSum = 0, needSum = 0; int below = 0, judged = 0;
             foreach (var p in poor.Pops)
             {
                 if (!(p.FoodNeed > 1e-9)) continue;
                 double fill = p.FoodMet / p.FoodNeed;
-                Assert.True(fill < c.FamineDeathFillFloor, $"前提：不足州が慢性的に食えていない（{q}四半期目 {p.ClassName} 充足 {fill:F3}）");
+                metSum += p.FoodMet; needSum += p.FoodNeed; judged++; if (fill < c.FamineDeathFillFloor) below++;
                 Assert.Equal(0.0, Politics.FamineDrive(p, c));   // 慢性の低さは政治の駆動にならない
             }
+            Assert.True(judged >= 1 && metSum / needSum < c.FamineDeathFillFloor, $"前提：不足州が慢性的に食えていない（{q}四半期目 州の充足 {metSum / needSum:F3}・層 {judged}）");
+            Assert.True(below >= 1, $"対照：{q}四半期目に飢饉死の門の下の層が無い");
             for (int i = 0; i < a.World.Regions.Count; i++)
                 Assert.Equal(a.World.Regions[i].SumPopulation(), b.World.Regions[i].SumPopulation());   // 平常を読む物理の経路は無い（厳密一致）
         }

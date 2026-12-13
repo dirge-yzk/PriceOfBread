@@ -72,6 +72,7 @@ public class RandomOnlyClimateEpidemicTests
             var sim = new Simulation(NationConfig.Britain().ToScenario(1789), new NullAgent());
             var w = sim.World;
             sim.Run(32);                       // 参加する POP が立つまで回す（(1602) 盤面の前提・㊴：旧の 20 は旗 0 の軌道で勢力が立つ長さ＝旗 1 の軌道では 28〜32 四半期で立つ〔種 1789〜1793 の読み〕）
+            for (int extra = 0; extra < 48 && w.Factions.Count == 0; extra++) sim.Run(1);   // (1838) c249hl ㊴ 軌道に依る前提：32 四半期で勢力が立たない軌道（λ を月の流れで決めた木）は立つまで 1 四半期ずつ回す（上限 48・a と b は同じ決定論の盤面＝同じ長さ）。主張（勢力の段は乱数を引かない）と Assert は変えない
             Factions.Step(w, w.Coef);
             foreach (var f in w.Factions) f.Cohesion = 1.0;
             w.DefeatShock = 1.0;

@@ -56,7 +56,9 @@ public class StapleTwoTierTests
             }
             board?.Invoke(r);
             var b = new double[r.Pops.Count];
-            for (int i = 0; i < r.Pops.Count; i++) { b[i] = Judged(r, i) ? budgetPerHead * r.Pops[i].Size : 1e12; r.Pops[i].SetSavings(b[i]); }
+            for (int i = 0; i < r.Pops.Count; i++) { b[i] = Judged(r, i) ? budgetPerHead * r.Pops[i].Size : 1e12; r.Pops[i].SetSavings(b[i]); r.Pops[i].EarnedPerMonth = new MoneyPerMonth(b[i]); }
+            // (1838) c249hl ㉜ の改め：λ は月の流れ B_λ＝min(B, 前の月の稼ぎ＋B×r)（EconomyStep.StapleLamBudget）で解く＝この盤面は前の月の稼ぎを B と同じに置く＝B_λ＝B。
+            //   下の試験の λ と予算の式（B で解く）は新の規則の式のまま成り立つ。稼ぎの行を外すと B_λ＜B で λ が下がり T2・T7・T9・T13・T14 ほかが赤（フルスイートの 2 回目で確かめた）。
             EconomyStep.Run(r, w.Coef, 1.0, w.Bank, w);
             return (w, r, b);
         }
