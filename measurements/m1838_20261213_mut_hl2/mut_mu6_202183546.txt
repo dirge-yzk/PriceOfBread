@@ -1,0 +1,39 @@
+  復元対象のプロジェクトを決定しています...
+  復元対象のすべてのプロジェクトは最新です。
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\BilateralMarket.cs(1043,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Instruments\Instruments.cs(2307,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\EconomyStep.cs(1361,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(189,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(205,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(235,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\Politics.cs(636,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\c249hl_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c249hl_work\mut_art\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c249hl_work\mut_art\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+  PriceOfBread.Tests -> D:\PoB_work\c249hl_work\mut_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c249hl_work\mut_art\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:03.19]     PriceOfBread.Tests.StapleLambdaFlowTests.G1d_稼ぎが0でも大きい蓄えは世代の入れ替わりの率で均した分だけ好む食に回る [FAIL]
+  失敗 PriceOfBread.Tests.StapleLambdaFlowTests.G1d_稼ぎが0でも大きい蓄えは世代の入れ替わりの率で均した分だけ好む食に回る [1 s]
+  エラー メッセージ:
+   稼ぎ 0 の蓄え 61×0.8→61×1.2 のパンの需要の差：期待 27.652012116589024／実際 0
+  スタック トレース:
+     at PriceOfBread.Tests.StapleLambdaFlowTests.Rel(Double expect, Double actual, Double tol, String what) in D:\PoB_work\c249hl_work\mut\PriceOfBread.Tests\StapleLambdaFlowTests.cs:line 74
+   at PriceOfBread.Tests.StapleLambdaFlowTests.G1d_稼ぎが0でも大きい蓄えは世代の入れ替わりの率で均した分だけ好む食に回る() in D:\PoB_work\c249hl_work\mut\PriceOfBread.Tests\StapleLambdaFlowTests.cs:line 132
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  標準出力メッセージ:
+ 判定 3・r 0.01639344262・パンの需要 0→0・差 0・期待 27.65201212
+
+
+結果ファイル: D:\PoB_work\c249hl_work\mut_art\trx\mut_mu6.trx
+
+失敗!   -失敗:     1、合格:     5、スキップ:     0、合計:     6、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+OUTCOME Passed PriceOfBread.Tests.StapleLambdaFlowTests.G1a_蓄えが大きく稼ぎが小さい時_λは稼ぎの差で動く_差は稼ぎの差かける必要割る費用の差
+OUTCOME Passed PriceOfBread.Tests.StapleLambdaFlowTests.G3_借りの入口は月の頭の蓄えで計る_安い食の費用との差だけ借りる
+OUTCOME Passed PriceOfBread.Tests.StapleLambdaFlowTests.G1c_流れが手元の蓄えを超える時_λは手元の蓄えで解く_予算の恒等式
+OUTCOME Passed PriceOfBread.Tests.StapleLambdaFlowTests.G1b_蓄えが好む食の費用を超えても稼ぎが0なら好む食を買わない_主食の払いは蓄えの全額に届かない
+OUTCOME Passed PriceOfBread.Tests.StapleLambdaFlowTests.G2_好む食が安い食より高くなければ_λは1のまま_稼ぎで動かない
+OUTCOME Failed PriceOfBread.Tests.StapleLambdaFlowTests.G1d_稼ぎが0でも大きい蓄えは世代の入れ替わりの率で均した分だけ好む食に回る

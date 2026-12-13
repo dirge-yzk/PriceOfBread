@@ -1,0 +1,12 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index b4065ec1a..4f2275b2e 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2836,6 +2836,6 @@ public static class EconomyStep
+         double earned = p.LastEarnedPerMonth.Value;
+         if (!(earned > 0)) earned = 0;
+         double flow = earned + b * p.GenerationalMix(0.0, 1.0, 1);   // GenerationalMix(0, 1, 1)＝入る大人÷(大人＋入る大人)＝1 か月の入れ替わりの率（年齢の分布が壊れた POP は 0）
+-        return !(flow > 0) ? 0 : flow < b ? flow : b;
++        return !(flow > 0) ? 0 : flow;
+     }
+ }
