@@ -3,7 +3,6 @@ TargetStockBuffer	1	重み	-	-	-
 DesiredInventoryCover	1	重み	-	-	-
 TargetStockFloor	1	重み	-	-	-
 CornLawImportPenalty	1	重み	-	-	-
-DiscontentLawGap	0	器	-	-	-
 SuffrageConcession	1	重み	-	-	-
 ReactionFromLoss	0	重み	-	-	-
 SecessionPressureScale	1	重み	-	-	-
