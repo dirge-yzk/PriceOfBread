@@ -1,0 +1,2 @@
+c82it/cearn_known_test の突然変異：規則を置き換える前の道具（origin/main b8b04886e の ident_check.py）で書き換え後の試験を回すと、e2 が期待 True・実際 False で赤（GATEFAIL e2）。新しい道具では e2・e3 とも通で GATEOK。
+(selftest_cr の突然変異 mu1〜mu6 は m1855_20261214_mut_selftest_cr.txt。mu4 は守りを外すと基準なしの git 呼びで例外＝rc 1 で赤)
