@@ -106,6 +106,8 @@ for t in ('cearn_s', 'cpop_s'):
     check(f'S4 {t} 値の列の違いは宣言の無い違い', real(nf, out))
     nf, out = cmpm({}, dict(ARM, a='Other.cs:8:give:P'))
     check(f'S4 {t} ファイル名の違いは宣言の無い違い', real(nf, out))
+    nf, out = cmpm({}, dict(ARM, a='Baz.cs:5:give:P'))   # (1866) c256sc：基準にも腕の木にもある別のファイル・写し先でない書き換えたコードの行＝ファイル名だけが違う（mu6 を赤にする）
+    check(f'S4 {t} 別のファイルの写し先でない行は宣言の無い違い', real(nf, out))
     nf, out = cmpm({}, dict(ARM, a='Foo.cs:8:take:P'))
     check(f'S4 {t} 向きの違いは宣言の無い違い', real(nf, out))
     nf, out = cmp_tables(t, mk(t), mk(t, **ARM)[:1], hd=HDt)
