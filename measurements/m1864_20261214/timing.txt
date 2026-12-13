@@ -1,0 +1,9 @@
+armz start 07:12:37 tree 0a20963f2 D: stage1
+plan_start 12-14 06:12 / lines 06:15〜07:03（mk 06:15〜06:54・hp 06:15〜06:52・su 06:15〜07:03）
+merge_start 12-14 07:11（fetch）・予言 e7aa6d80c 07:12・merge 07:12
+selftest_cr 07:13 37 本赤 0
+suite0 省いた（0a20963f2 の SimCore・Tests・Tests.Ui は 93d2a28c6 から 0 行）
+armz end 07:36:18 判定: 恒等（judge 07:31:44）段 2（ident_check.py に触れた＝stage.py）
+records 07:17〜
+scan start 07:37:20 head-tree working(docs only)
+scan end 07:40:29 299 本赤 0
