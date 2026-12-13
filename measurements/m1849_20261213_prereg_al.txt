@@ -134,3 +134,11 @@ G4 消した名が無い（反射）：World・NationPolicy・Coefficients・Reg
  (d) 低：InstrumentsTests の開いた戦線は軍需輸出の軸のまま（他の真偽の法は、民間の武器購入が既定で閉じている〔RebelArmsMarketEnabled=0〕・国有化は軸 1 本に 6 法で別の形）。軍需輸出の法は台帳 A079〈誰も動かさない法〉で確かめる側＝消す線がこの軸を替える、と試験の注に書いた。〈次の波〉への申し送りにする。
  (e) 低：SatisfactionAbolitionTests T2 の空の主張〈上層は盗みを受け取らない〉の塊を消し、:69 の注を〈貯蓄はどちらも変わらない〉に直した（Assert は残す＝G2 と重なるが害はない）。CrimeTests.cs の注 2 か所と Instruments.cs の region_s の見出しの注（ttheftRecipientsEarnedPerMonth）を直した（〔履歴 Instruments.cs#421〕の印は残す）。
  (f) 門・予言の数・突然変異の表は変えていない。SimCore の変更は Instruments.cs の注 1 行だけ（挙動なし）。
+
+== 追記 3（フルスイートの後・試験だけの直しの前・後半の担当 Opus 5.5・12-13 23:21） ==
+ フルスイート（木 fa96012e7・SKIPINS=1・走査の束を先に）：合計 4003（--list-tests 4003 と一致）・合格 4001・赤 1・スキップ 1（EveryTableAloneIsByteIdenticalToFullRun＝既定のスキップ）。FullLength 6 緑・savetest 一致・leakhunt 保存則違反なし。
+ その前の回（木 21f20e4c0）は走査の束で計算量の宣言の表の軌道の 3 行が赤＝★(749)〈軌道の件数を写しただけの番人〉として取り直した（コミット fa96012e7）。
+ 赤 1：NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ（期待 212.01368848765938・実 212.0137054510824）。
+   区分：★(764)〈軌道の値の焼き直し〉＝1 つの盤面を走らせた後の兵の数を、前の木の値の写しで固定した番人。(1838) も同じ区分で取り直している。消した阿片の需要・罷業・窃盗が盤面の軌道を 1e−7 の桁で動かした。
+   旧の盤面に番人を固定する形に当たらない理由：守っている性質（国民意識の重み 0 の道と同じ形の式を通ること・前提〈兵の数 > 0〉・対照〈戦時の徴兵が立つ〉）は Assert のまま残し、期待の値だけを新しい木の値へ取り直す。閾値と Assert の文は変えない。SimCore は触れない。
+   回し直し：赤だったクラス NationalConsciousnessRemovedTests だけ。
