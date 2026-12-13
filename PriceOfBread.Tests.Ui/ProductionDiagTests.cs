@@ -490,7 +490,7 @@ public class ProductionDiagTests4
         var mirror = sim.Nations[1].World;
         int mgi = FirstUntaxedLadderGood(mirror);
         Assert.True(mgi >= 0, "前提が崩れた：まだ専売にしていない梯子の財が無い");
-        var mirrorDetail = new ProdDetail(mirror, mgi, () => { }, 0, _ => { }, 0, _ => { });
+        var mirrorDetail = new ProdDetail(mirror, mgi, () => { }, 0, _ => { });
         Assert.False(mirrorDetail.MonopolyOn);
         Assert.True(mirror.SetStateMonopolyOn(mgi, true));   // UIを通さずエンジンの配列だけを動かす
         Assert.True(mirrorDetail.MonopolyOn, "エンジンが専売にしたのに表示が false＝UI側の鏡が復活している");
@@ -500,7 +500,7 @@ public class ProductionDiagTests4
         int gi = FirstUntaxedLadderGood(w);
         Assert.True(gi >= 0, "前提が崩れた：まだ専売にしていない梯子の財が無い");
         int notified = 0;
-        var d = new ProdDetail(w, gi, () => { }, 0, _ => { }, 0, _ => { });
+        var d = new ProdDetail(w, gi, () => { }, 0, _ => { });
         d.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ProdDetail.MonopolyOn)) notified++; };
         Assert.False(d.MonopolyOn);
         d.MonopolyOn = true;

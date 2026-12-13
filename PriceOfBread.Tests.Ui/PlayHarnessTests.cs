@@ -459,8 +459,6 @@ public class PlayHarnessTests
         PlayHarness.RunVerb(w, $"!monopoly {gn} 入");
         string mono = PlayHarness.RunVerb(w, $"!monopoly {gn} 入");
         Assert.Contains("変化なし＝既にその状態", mono); Assert.DoesNotContain("政治", mono);
-        // 売買方針は範囲外を丸めて読み戻す
-        Assert.Contains("要求 5 は -1〜1 に丸めた", PlayHarness.RunVerb(w, $"!bias {gn} 5"));
         // 補助金：率が読めない／足りない引数
         Assert.StartsWith("⚠書式", PlayHarness.RunVerb(w, $"!subsidy {rn}"));
         Assert.StartsWith("⚠書式", PlayHarness.RunVerb(w, "!state"));
@@ -534,7 +532,7 @@ public class PlayHarnessTests
         try
         {
             System.IO.Directory.CreateDirectory(dir);
-            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "decision.txt"), "!bias 麦 1\n", new System.Text.UTF8Encoding(false));
+            System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "decision.txt"), "!monopoly 麦 入\n", new System.Text.UTF8Encoding(false));
             var so = Console.Out; Console.SetOut(System.IO.TextWriter.Null);
             try { Assert.Equal(0, PlayHarness.Run(["play", dir, "日本", "1", "1789"])); }
             finally { Console.SetOut(so); }
@@ -1006,7 +1004,7 @@ public class PlayHarnessTests
         string card = System.IO.File.ReadAllText(System.IO.Path.Combine(GoodIdGuardTests.RepoRoot(), "scripts", "play", "操作カード.md"));
         string line = PlayHarness.PromptsLine(w, me);
         var verbs = line[(line.IndexOf("使える動詞：", StringComparison.Ordinal) + "使える動詞：".Length)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        Assert.True(verbs.Length >= 17);
+        Assert.True(verbs.Length >= 16);   // (1839) c249tb2 bias の動詞を消した（17→16）
         foreach (string v in verbs) Assert.True(card.Contains("`" + v + " ") || card.Contains("`" + v + "`"), $"操作カードに {v} の書き方が無い");
         foreach (var law in PriceOfBread.SimCore.Display.LawCatalog.All)
             Assert.True(law.Fields.Any(f => card.Contains("`" + f + "=")), $"操作カードに法 {law.Name}（{law.Key}）の書き方が無い");
