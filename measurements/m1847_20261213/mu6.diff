@@ -1,0 +1,7 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 5d903b1a1..0b12501b2 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -1315 +1315 @@ public static class EconomyStep
+-                inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * ReignitionBase(s, seatZero[pi]) - s.Output) * inp.QtyPerOutput * fill;
++                inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * inp.QtyPerOutput * fill;

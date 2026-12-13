@@ -18,7 +18,7 @@ public class ReignitionSeatZeroTests
 
     /// <summary>盤面：種 31 の仏を 1 か月。<paramref name="priceOverMc"/>＝止めた工場の財の値段÷その工場の単位費用（mc）。<paramref name="liftOtherSeatZero"/>＝州の他の席 0 の工場の席を 1e-3 へ上げる（G3）。
     /// <paramref name="zeroTarget"/>＝選んだ工場を席 0 にする（偽なら席は正のまま）。</summary>
-    private static (World w, Region r, Producer p) Board(double priceOverMc, bool liftOtherSeatZero, bool zeroTarget = true)
+    private static (World w, Region r, Producer p) Board(double priceOverMc, bool liftOtherSeatZero, bool zeroTarget = true, int skip = 0, bool scaleOne = false)
     {
         var sim = new Simulation(Fr(31), new NullAgent());
         sim.Run(1);
@@ -29,6 +29,14 @@ public class ReignitionSeatZeroTests
             var p = r.Producers.FirstOrDefault(q => FactoryEquipment.Eligible(q) && Discovery.Gate(r, q) > 0 && !q.Bankrupt && q.Scale > 0
                 && q.OwnerPopIndex >= 0 && q.OwnerPopIndex < r.Pops.Count && q.Inputs.Any(i => i.GoodId != Catalog.LaborId && i.QtyPerOutput > 0));
             if (p is null) continue;
+            if (skip > 0)
+            {   // skip 番目の候補（州ごとに 1 つ目の候補を数える・同じ種なら同じ工場）
+                var cand = r.Producers.Where(q => FactoryEquipment.Eligible(q) && Discovery.Gate(r, q) > 0 && !q.Bankrupt && q.Scale > 0
+                    && q.OwnerPopIndex >= 0 && q.OwnerPopIndex < r.Pops.Count && q.Inputs.Any(i => i.GoodId != Catalog.LaborId && i.QtyPerOutput > 0)).ToList();
+                if (skip >= cand.Count) { skip -= cand.Count; continue; }
+                p = cand[skip]; skip = 0;
+            }
+            if (scaleOne) { p.Scale = 1e-6; p.BuiltScale = 1e-6; p.Output = 0; p.DesiredOutput = 0; p.ConstructionLeft = 0; }
             if (zeroTarget) { p.Scale = 0; p.BuiltScale = 0; p.Output = 0; p.DesiredOutput = 0; p.ConstructionLeft = 0; }
             if (liftOtherSeatZero)
                 foreach (var q in r.Producers) if (!ReferenceEquals(q, p) && FactoryEquipment.Eligible(q) && q.Scale == 0) q.Scale = 1e-3;
@@ -142,5 +150,73 @@ public class ReignitionSeatZeroTests
         Step(wa, ra, oldRule: false);
         Step(wb, rb, oldRule: true);
         AssertBitEqual(Snap(ra), Snap(rb), "席が正");
+    }
+
+    /// <summary>(1847) c251rt 盤面 n 番の候補を前後の規則で 1 か月回し、止めた工場の投入の財ごとに <c>[財, 前の LastDemand, 新の LastDemand]</c>・前後の LastInputFill・1 席の元の量（本物の口）を返す。
+    /// 1 席の元の量の倍率は、同じ盤面で席を 1e-6 にした対照の能力（Capacity＝席×λ0÷l×倍率）から取る＝式を試験の中で組み直さない。</summary>
+    private static (double[][] dem, double fillOld, double fillNew, double baseSeat, Producer p, int[] goods) Probe(int n)
+    {
+        var (wa, ra, pa) = Board(100.0, false, true, n);
+        var (wb, rb, pb) = Board(100.0, false, true, n);
+        var (wc, rc, pc) = Board(100.0, false, false, n, scaleOne: true);
+        double l = FactoryEquipment.RawLabor(pc);
+        double gate = Discovery.Gate(ra, pa);
+        double mc = EconomyStep.MineralSelfCost(pa, ra, wa.Coef, wa) + EconomyStep.InputCostPerUnit(pa, ra, ra, wa.Coef);
+        double pf = EconomyStep.ProfitFactor(pa, ra.Markets[pa.GoodId].Price, mc, wa.Coef);
+        var goods = pa.Inputs.Where(i => i.QtyPerOutput > 0).Select(i => i.GoodId).Distinct().ToArray();
+        Step(wc, rc, oldRule: false);
+        double boost = pc.Capacity * l / Simulation.SlotLaborPerHead / (1e-6 * (1.0 - wc.Coef.IndDepreciation));   // 席 1e-6 の対照の能力から取る倍率（月の頭に席は傷み（WearSlots）で 1−IndDepreciation 倍になってから能力の行へ入る）
+        double bs = EconomyStep.ReignitionBase(pa, EconomyStep.SeatZeroOrderBase(pa, true, gate, boost, pf));   // 席 0 のまま（月の前）に本物の口で取る
+        Step(wa, ra, oldRule: false);
+        Step(wb, rb, oldRule: true);
+        var dem = goods.Select(g => new[] { g, rb.Markets[g].LastDemand, ra.Markets[g].LastDemand }).ToArray();
+        return (dem, pb.LastInputFill, pa.LastInputFill, bs, pa, goods);
+    }
+
+    /// <summary>G1b：席 0 の工場の注文は投入の財の市場の需要（LastDemand）に入る。投入の財ごとに 新−前 が ReignitionDemandFrac×1 席の元の量×その投入の量×充足 と相対 1e-9 で合う（期待値の元の量は本物の口 SeatZeroOrderBase・ReignitionBase）。
+    /// 持ち主の予算が厚い盤面＝充足 1。⚠μ6（需要の行の元を DesiredOutput へ戻す）で赤。</summary>
+    [Fact]
+    public void G1b_席0の注文は投入の財の市場の需要に入る()
+    {
+        var (dem, _, _, bs, p, goods) = Probe(0);
+        Assert.True(bs > 0, $"前提が崩れた：1 席の元の量が正でない（{bs}）");
+        var coef = new Coefficients();
+        int checkedN = 0;
+        foreach (var d in dem)
+        {
+            int g = (int)d[0];
+            double qty = p.Inputs.Where(i => i.GoodId == g).Sum(i => i.QtyPerOutput);
+            double exp = coef.ReignitionDemandFrac.Value * bs * qty;   // 充足 1
+            double got = d[2] - d[1];
+            Assert.True(Math.Abs(got - exp) <= 1e-9 * Math.Max(Math.Abs(exp), 1e-12), $"財 {g}：需要の新−前 {got} が期待 {exp} と合わない");
+            checkedN++;
+        }
+        Assert.True(checkedN >= 1, "前提が崩れた：調べた投入の財が無い");
+    }
+
+    /// <summary>G1c：止めた工場がある投入の財のただ 1 つの需要者の盤面（前の規則の LastDemand が 0・LastInputFill が 0）では、新しい規則の注文が需要を立てて配給が正になり LastInputFill が正になる。
+    /// 盤面は候補を順に試して見つける（前 0・新が正・その財の新の需要が期待どおり）。⚠μ6 で赤（見つからない）。</summary>
+    [Fact]
+    public void G1c_ただ1つの需要者の投入の財は注文で需要が立ちLastInputFillが0から正になる()
+    {
+        bool found = false; int tried = 0;
+        for (int n = 0; n < 40 && !found; n++)
+        {
+            (double[][] dem, double fo, double fn, double bs, Producer p, int[] goods) r;
+            try { r = Probe(n); } catch (Xunit.Sdk.XunitException) { break; }
+            tried++;
+            if (!(r.fo == 0.0 && r.fn > 0.0)) continue;
+            var sole = r.dem.Where(d => d[1] == 0.0).ToArray();   // 前の規則で需要が 0＝他に需要者がいない財
+            if (sole.Length == 0) continue;
+            var coef = new Coefficients();
+            foreach (var d in sole)
+            {
+                double qty = r.p.Inputs.Where(i => i.GoodId == (int)d[0]).Sum(i => i.QtyPerOutput);
+                double exp = coef.ReignitionDemandFrac.Value * r.bs * qty;
+                Assert.True(d[2] > 0 && Math.Abs(d[2] - exp) <= 1e-9 * exp, $"財 {(int)d[0]}：ただ 1 つの需要者の需要 {d[2]} が期待 {exp} と合わない");
+            }
+            found = true;
+        }
+        Assert.True(found, $"前提が崩れた：前 0・新が正の LastInputFill になるただ 1 つの需要者の盤面が見つからない（試した {tried}）");
     }
 }
