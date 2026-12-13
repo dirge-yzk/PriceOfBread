@@ -27,62 +27,6 @@ public class TechBracketRemovalTests
         foreach (var r in w.Regions) EconomyStep.Run(r, w.Coef, w.TechProductivity(r), w.Bank, w);
     }
 
-    // ---- T1 技術水準が違っても工場・農・鉱山の能力は同じ --------------------------------------------------------------
-    [Fact]
-    public void T1_技術水準が違っても工場と農と鉱山の能力は同じ()
-    {
-        var a = Britain(); a.Run(1);
-        var b = Britain(); b.Run(1);
-        var wa = a.World; var wb = b.World;
-        wa.TechLevel = 0.0; wb.TechLevel = 3.0;   // 旧の括弧なら 1 対 3.3
-        for (int i = 0; i < wa.Regions.Count; i++)
-            Assert.Equal(wa.TechProductivity(wa.Regions[i]), wb.TechProductivity(wb.Regions[i]));
-        RunAllRegions(wa); RunAllRegions(wb);
-        int rgo = 0, fac = 0, n = 0;
-        for (int i = 0; i < wa.Regions.Count; i++)
-        {
-            var pa = wa.Regions[i].Producers; var pb = wb.Regions[i].Producers;
-            Assert.Equal(pa.Count, pb.Count);
-            for (int k = 0; k < pa.Count; k++)
-            {
-                if (!Physical(pa[k])) continue;
-                Assert.Equal(pa[k].Capacity, pb[k].Capacity);   // ビットで同じ
-                n++;
-                if (pa[k].Capacity > 0) { if (pa[k].IsRgo) rgo++; else fac++; }
-            }
-        }
-        Assert.True(rgo >= 1 && fac >= 1 && n >= 10, $"対照の件数が足りない（RGO {rgo}・工場 {fac}・調べた作り手 {n}）");
-    }
-
-    // ---- T2 投資の収益と信号は技術水準に依らない -----------------------------------------------------------------------
-    [Fact]
-    public void T2_投資の収益と信号は技術水準に依らない()
-    {
-        var w = Britain().World;
-        var c = w.Coef;
-        c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7; c.CrowdingOutWeight = 1.0; c.EquityHeatEuphoria = 0.05;
-        foreach (var r in w.Regions) { r.Industrialization = 0; r.OldVintageCapital = 0; r.StrandedVintage = 0; r.CrowdingPremium = 0; r.FinancialHeat = 0; }
-        int eligible = w.Regions.Count(r => r.CapitalEnabled && r.InvestorPopIndex >= 0);
-        Assert.True(eligible >= 2, $"前提：適格の州が 2 つ要る（{eligible}）");
-        var sig = new List<double>();
-        foreach (double tl in new[] { 0.0, 1.5, 4.0 })
-        {
-            w.TechLevel = tl;
-            foreach (var r in w.Regions)
-            {
-                var (sat, gross, hurdle) = EconomyStep.InvestmentReturn(r, c);
-                Assert.Equal(1.0, sat, 12);
-                Assert.Equal(1.2, gross, 12);                                               // 1.2÷1²（梃子なし）
-                Assert.Equal(0.7, hurdle, 12);
-                Assert.Equal(0.41666666666666663, EconomyStep.ReturnShare(r, c), 12);      // 1−0.7÷1.2
-            }
-            sig.Add(w.ModernizeReturnShare());
-        }
-        Assert.Equal(sig[0], sig[1]);
-        Assert.Equal(sig[0], sig[2]);
-        Assert.Equal(0.41666666666666663, sig[0], 12);   // 同じ持ち分の重みつき平均
-    }
-
     // ---- T3 陽性の対照：労働時間と罷業は残る -------------------------------------------------------------------------
     [Fact]
     public void T3_労働時間と罷業は能力を下げる_陽性の対照()
@@ -91,7 +35,6 @@ public class TechBracketRemovalTests
         var c = w.Coef;
         c.LaborFatigueExp = 1.0; c.LaborFatiguePenalty = 0.03; c.StrikeProductionHit = 0;
         w.LaborUnion = LaborUnionLaw.Illegal;
-        w.TechLevel = 3.0;
         w.WorkHoursValue = 14.0; Assert.Equal(0.94, w.TechProductivity(r), 12);          // 1×(1−0.03×2)
         w.WorkHoursValue = 12.0; Assert.Equal(12.0 / 14.0, w.TechProductivity(r), 12);   // (12÷14)^1×1
         w.WorkHoursValue = 14.0;
@@ -134,7 +77,6 @@ public class TechBracketRemovalTests
         {
             var w = n.World; var c = w.Coef;
             c.IndProductivityGain = 1.2; c.IndProductivityScale = 2.5; c.IndCapitalCost = 0.7;
-            w.TechLevel = 1.5;
             int i = 0;
             foreach (var r in w.Regions) { r.Industrialization = 0.3 * (i++ % 4); r.OldVintageCapital = 0; r.StrandedVintage = 0; }
             var h = Instruments.HdroomCount(w, c);
@@ -153,7 +95,6 @@ public class TechBracketRemovalTests
         var sim = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], seed: 1789);
         sim.StartWarmup();
         var checks = sim.Nations.Select(n => (n.World, Money: new MoneyConservation(n.World), Pop: new PopulationConservation(n.World))).ToList();
-        sim.Nations[0].World.TechLevel = 3.0;
         var ex = Record.Exception(() => { sim.StepQuarter(); sim.StepQuarter(); });
         Assert.Null(ex);
         int nonFinite = 0, producers = 0;

@@ -51,13 +51,12 @@ public class InstitutionAnchorTests
         w.Discovered[Row("社会主義")] = true;   // 共産主義 ← 社会主義の辺：前提が既知の国で見る
         w.Coef.SpreadLiteracyFull = new Share(0.0);           // 0＝識字を読まない（比 1）
         SetLiteracy(w, 0.0, 0.0);
-        w.TechLevel = 0.0;                                     // 技術水準 0 でも比は 1（制度と思想の行は技術水準を読まない）
         foreach (int row in Discovery.SpreadRows)
             Assert.Equal(Discovery.TermMax, Discovery.Evaluate(w, null, w.Coef, includeKnown: true)[row].Tech, 12);   // 比 1＝満点
     }
 
     [Fact]
-    public void 係数が正なら技術の項は本国の識字に比例し基準以上は満点で特許は識字に依らない()
+    public void 係数が正なら技術の項は本国の識字に比例し基準以上は満点()
     {
         var sim = Board();
         var w = Nation(sim, "イギリス");
@@ -70,7 +69,6 @@ public class InstitutionAnchorTests
         var t = Discovery.Evaluate(w, null, w.Coef, includeKnown: true);
         foreach (string n in SpreadNamesWithD)
             Assert.Equal(Discovery.TermMax * 0.5, t[Row(n)].Tech, 9);   // 70×(0.25÷0.5)
-        Assert.Equal(Discovery.TermMax, t[Row("特許")].Tech, 12);   // d＝0 の行は識字に依らず満点
         SetLiteracy(w, 0.6, 0.0);
         t = Discovery.Evaluate(w, null, w.Coef, includeKnown: true);
         foreach (string n in SpreadNamesWithD) Assert.Equal(Discovery.TermMax, t[Row(n)].Tech, 12);   // 基準以上は満点（上へ突き抜けない）

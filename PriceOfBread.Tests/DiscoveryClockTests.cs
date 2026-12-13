@@ -227,16 +227,14 @@ public class DiscoveryClockTests
         var uk = Nation(sim, "イギリス");
         var ukView = uk.LastDiscoveryView! with { KnowledgeMonths = k };
         var before = Discovery.Evaluate(uk, ukView, uk.Coef, includeKnown: true);
-        double savedTech = uk.TechLevel;
         foreach (var rg in uk.Regions) foreach (var p in rg.Pops) p.Size *= 10;
-        uk.TechLevel = 5.0;
         try
         {
             var after = Discovery.Evaluate(uk, ukView, uk.Coef, includeKnown: true);
             for (int row = 0; row < before.Length; row++)
                 if (!Discovery.IsSpread(Catalog.Discoveries[row].Field)) Assert.Equal(before[row].Tech, after[row].Tech);
         }
-        finally { foreach (var rg in uk.Regions) foreach (var p in rg.Pops) p.Size /= 10; uk.TechLevel = savedTech; }
+        finally { foreach (var rg in uk.Regions) foreach (var p in rg.Pops) p.Size /= 10;  }
     }
 
     /// <summary>d≦0 の行（蒸気機関）は旗が正でも今の式のまま＝技術力 70×押し（押しが 1 未満なら 70 に届かない）。旗が 0 の盤面の同じ行と技術力が等しい（世界の合計も A も読まない）。

@@ -344,7 +344,6 @@ public class StartWarmupTests3
             Assert.Equal(a.Quarter, b.Quarter);
             Assert.Equal(a.Tick, b.Tick);
             Assert.Equal(a.TotalPopulation, b.TotalPopulation, 9);
-            Assert.Equal(a.TechLevel, b.TechLevel, 12);
             for (int g = 0; g < a.Region.Markets.Length; g++)
                 Assert.Equal(a.Region.Markets[g].Price, b.Region.Markets[g].Price, 12);
         }

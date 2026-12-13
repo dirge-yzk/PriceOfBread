@@ -12,23 +12,6 @@ public class Stage2Tests
         new() { Seed = s, Kind = ScenarioKind.AgrarianToUrban, EducationLaw = EducationLaw.Religious, Freedom = 0.2, EducationSpending = 1.0 };
 
     [Fact]
-    public void 自由で教育された社会は専制より世界の技術水準に届く()   // M3（革新≠採用）
-    {
-        var coef = new Coefficients();
-        var lib = new Simulation(Liberal(1), new NullAgent());
-        var ab = new Simulation(Absolutist(1), new NullAgent());
-        lib.Run(400);
-        ab.Run(400);
-
-        Assert.True(lib.World.TechLevel > ab.World.TechLevel * 2,
-            $"自由 {lib.World.TechLevel} が専制 {ab.World.TechLevel} を大きく超えない");
-        Assert.True(lib.World.TechLevel > coef.AdoptionCeiling,
-            $"自由が世界の技術水準（採用天井 {coef.AdoptionCeiling} 超）に届かない：{lib.World.TechLevel}");
-        Assert.True(ab.World.TechLevel <= coef.AdoptionCeiling + 1e-9,
-            $"専制が採用天井を超えた：{ab.World.TechLevel}");
-    }
-
-    [Fact]
     public void 公教育は識字を伸ばし学校なしは伸びない()
     {
         var pub = new Simulation(Liberal(1), new NullAgent());
@@ -80,18 +63,6 @@ public class Stage2Tests
     }
 
     [Fact]
-    public void 同一シードで技術軌跡は決定論的()
-    {
-        var a = new Simulation(Liberal(3), new NullAgent());
-        var b = new Simulation(Liberal(3), new NullAgent());
-        a.Run(200);
-        b.Run(200);
-
-        Assert.Equal(a.World.TechLevel, b.World.TechLevel);
-        Assert.Equal(a.World.UrbanShare, b.World.UrbanShare);
-    }
-
-    [Fact]
     public void 思想の解禁度は読み取り専用でシェアと整合する()   // 発見パネル（思想の解禁）が読む Ideologies.EraGates＝UpdateShares と同じ式
     {
         var sim = new Simulation(Liberal(3), new NullAgent());
@@ -114,16 +85,4 @@ public class Stage2Tests
     }
 
 
-    /// <summary>M1（2026-09-11）：GrowTech の入口ゲートは Elite（旧 TechPower＝Elite の写しを削除）。Elite=0/NaN で TechLevel は動かず、Elite>0 で動く。</summary>
-    [Fact]
-    public void 技術はEliteが無ければ伸びずEliteがあれば伸びる()
-    {
-        var sim = new Simulation(Liberal(1), new NullAgent());
-        var w = sim.World;
-        double t0 = w.TechLevel;
-        w.Elite = 0; TechEducation.GrowTech(w, w.Coef); Assert.Equal(t0, w.TechLevel);
-        w.Elite = double.NaN; TechEducation.GrowTech(w, w.Coef); Assert.Equal(t0, w.TechLevel);
-        w.Elite = 0.5; TechEducation.GrowTech(w, w.Coef);
-        Assert.True(w.TechLevel > t0, $"Elite>0 でも技術が動かない（{t0}→{w.TechLevel}）");
-    }
 }

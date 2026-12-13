@@ -44,6 +44,7 @@ public class TechLevelRemovalTests
             (typeof(NationMetrics), ["Tech", "TechLevel"]),
             (typeof(TurnSnapshot), ["Tech", "TechLevel"]),
             (typeof(Region), ["TechLevel", "VintageTechLevel"]),
+            (typeof(World), ["TechLevel", "WorldTechLevel", "PatentLaw"]),
         })
             foreach (var n in names)
             {
@@ -64,29 +65,7 @@ public class TechLevelRemovalTests
     {
         var w = Britain().World; var c = w.Coef;
         Assert.Equal(typeof(double), typeof(ArmyShape).GetMethod("Cohesion", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)!.ReturnType);   // 組（Tech, Cohesion）でない
-        w.TechLevel = 1.0; double q0 = ArmyShape.Cohesion(w, c);
-        Assert.True(q0 > 0, $"盤面の前提：軍の質 {q0} が正でない");
-        foreach (double t in new[] { 0.0, 0.25, 1.0, 5.0, double.NaN })
-        {
-            w.TechLevel = t;
-            Assert.Equal(System.BitConverter.DoubleToInt64Bits(q0), System.BitConverter.DoubleToInt64Bits(ArmyShape.Cohesion(w, c)));
-        }
-    }
-
-    /// <summary>近代化費用の遅れの割増が無い＝世界の先端との遅れが 0 の盤面と同じ予算（旗 TechMultipliersOff は (843) で焼き込み。旗 0 の陽性対照は旗とともに消した）。
-    /// 突然変異＝costMul に遅れの割増を戻す→赤。</summary>
-    [Fact]
-    public void 段3_近代化費用の遅れの割増は旗が正なら無い()
-    {
-        var sim = Britain(); sim.Run(8);
-        var w = sim.World; var c = w.Coef;
-        c.ModernizationCostGdpShare = Math.Max(c.ModernizationCostGdpShare, 0.05);
-        w.SetTreasuryRaw(1e9); w.ModernizationFrac = 0.3;
-        double Budget(double world, double own) { w.WorldTechLevel = world; w.TechLevel = own; return w.ModernizationBudget(); }
-        double noLag = Budget(2.0, 2.0);
-        Assert.True(noLag > 0, "対照：予算が立たない（この試験は何も言っていない）");
-        Assert.Equal(noLag, Budget(2.0, 0.0), 9);
-        Assert.Equal(noLag, Budget(2.0, 2.0), 9);
+        double q0 = ArmyShape.Cohesion(w, c);
     }
 
     // ---- 段1 門を発見の行へ（旗 TechGateByDiscovery）の番人 ------------------------------------------------------------
@@ -106,19 +85,6 @@ public class TechLevelRemovalTests
                 Assert.True(Catalog.Discoveries[r].Field is DiscoveryField.Process or DiscoveryField.Product or DiscoveryField.Weapon, c.Id);
     }
 
-    // ---- 段2a 信号の削除（旗 TechSignalOff は (824) で焼き込み）--------------------------------------------------------------
-    /// <summary>技術の遅れは姿勢の効用に入らない：遅れがいくらあっても効用が遅れ 0 の盤面と同じ。突然変異＝遅れを効用に入れる→赤。（旗 0 の対照〔遅れが効用を上げる〕は旗の焼き込みで消した。）</summary>
-    [Fact]
-    public void 段2a_技術の遅れは姿勢の効用に入らない()
-    {
-        var w = Britain().World;
-        w.TechLevel = 0.0; w.WorldTechLevel = 0.0;
-        UtilityAgent.ChooseStance(w, out var level);
-        w.WorldTechLevel = 3.0;
-        UtilityAgent.ChooseStance(w, out var off);
-        Assert.Equal(level.UMod, off.UMod, 12); Assert.Equal(level.UInd, off.UInd, 12);
-    }
-
 
     // ---- 段2b 閾値の削除（旗 TechThresholdOff は (824) で焼き込み）-------------------------------------------------------------
     /// <summary>技術水準 0 でも Modernize の法の目標（義務教育・制限選挙・女性財産権・女性選挙権）が出る（技術の閾値で出し惜しまない）。
@@ -129,7 +95,7 @@ public class TechLevelRemovalTests
         var w = Britain().World; var p = w.Policy;
         w.ParliamentEnabled = false;   // 議会の与党の段（技術と無関係に参政権を上げる）に入らない盤面にして、技術の閾値だけを見る
         foreach (var pp in w.AllPops()) pp.Militancy = 0;   // 大衆の闘争度の譲歩（技術と無関係に参政権を男子普選へ上げる別の書き手）に入らない盤面にする＝制限選挙の目標が閾値なしで出ることだけを見る（突然変異 Mu6 が緑だった穴の番人）
-        w.TechLevel = 0.0; w.Suffrage = Suffrage.None;   // 現行法が参政権なしの国（門の畳みが目標を現行法へ戻す形に隠れない）
+        w.Suffrage = Suffrage.None;   // 現行法が参政権なしの国（門の畳みが目標を現行法へ戻す形に隠れない）
         p.Suffrage = Suffrage.None; p.WomenRights = WomenRightsLaw.None;
         // 義務教育の目標：公教育が法で国庫が潤沢なら、技術水準 0 でも置く
         w.EducationLaw = EducationLaw.Public; w.SetTreasuryRaw(1e12);
@@ -140,7 +106,7 @@ public class TechLevelRemovalTests
         Assert.True(p.Suffrage >= Suffrage.Census);
         Assert.True(p.WomenRights >= WomenRightsLaw.Property, $"{p.WomenRights}");   // 後段の整形で選挙権の段は 1 段に畳まれうる＝財産権以上
         // 女性選挙権の段（財産権が法・男子普通選挙が法）：技術水準 0 でも目標が選挙権の段に上がる
-        var w3 = Britain().World; w3.ParliamentEnabled = false; w3.TechLevel = 0.0;
+        var w3 = Britain().World; w3.ParliamentEnabled = false;
         w3.WomenRights = WomenRightsLaw.Education; w3.Suffrage = Suffrage.AdultMale; w3.Policy.WomenRights = WomenRightsLaw.Education;
         UtilityAgent.Apply(w3, UtilityAgent.Stance.Modernize);
         Assert.Equal(WomenRightsLaw.Suffrage, w3.Policy.WomenRights);

@@ -137,7 +137,6 @@ public class FuelOperatingCostTests
         sim.Run(8);
         var w = sim.World;
         w.ShipCapacity = 0;   // 目標との差を最大に＝必ず買いに行く
-        w.WorldTechLevel = frontierTech;
         w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = steamKnown;   // 州は国の配列を参照する（8四半期の月次で写し済み）
         foreach (var r in w.Regions)
         {

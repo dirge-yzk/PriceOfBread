@@ -98,13 +98,11 @@ public class PoliticsTablesTests
         var t = DiscoveryTables.SocialDiscoveries.Read(sim, w);
         int state = t.Columns.ToList().FindIndex(c => c.Key == "name");   // 制度の施行は名前の列の末尾（列は名前と棒だけ）
         Assert.True(state >= 0);
-        var patent = t.Rows.First(r => r.Name == "特許");
         var joint = t.Rows.First(r => r.Name == "株式会社");
-        Assert.EndsWith(w.PatentLaw ? "　施行" : "　未施行", (string)patent.Cells[state]!);
         Assert.EndsWith(w.JointStock ? "　施行" : "　未施行", (string)joint.Cells[state]!);
         var rail = t.Rows.First(r => r.Name == "鉄道");   // 鉄道の施行も政府の行の状態の列に出る（V16）
         Assert.EndsWith(w.Railways ? "　施行" : "　未施行", (string)rail.Cells[state]!);
-        Assert.DoesNotContain(t.Rows, r => r.Name == "特許制度");   // 名の衝突を作らない
+        Assert.DoesNotContain(t.Rows, r => r.Name == "特許");   // (1840) 特許の行を消した
         Assert.DoesNotContain(DiscoveryTables.Discoveries.Read(sim, w).Rows, r => r.Name == "報せの速さ");
     }
 

@@ -279,8 +279,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "CanalInvestFrac", typeof(RatePerQuarter)),   // ★(344) 毎四半期
         (typeof(Coefficients), "PortInvestFrac", typeof(RatePerQuarter)),   // ★(344) 毎四半期
         (typeof(Coefficients), "PortStateFrac", typeof(Share)),
-        (typeof(Coefficients), "CatchupFraction", typeof(Share)),
-        (typeof(Coefficients), "CatchupFractionAdvanced", typeof(Share)),
         (typeof(Coefficients), "TransitTollShare", typeof(Share)),
         (typeof(Coefficients), "RevoltSuppressDeadFrac", typeof(Share)),
         (typeof(Coefficients), "RecruitMaxFracOfSource", typeof(RatePerQuarter)),   // ★(344) 1四半期に1国から抜ける上限
@@ -733,7 +731,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで投資と取り分と率の係数の欄が残る()
     {
-        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "CatchupFraction", "CatchupFractionAdvanced", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
+        string[] names = ["CanalInvestFrac", "PortInvestFrac", "PortStateFrac", "TransitTollShare", "RevoltSuppressDeadFrac", "RecruitMaxFracOfSource", "SerfCashShareFloor", "FertileShareFloor", "UnificationNatioShare", "PlantationRentShare"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

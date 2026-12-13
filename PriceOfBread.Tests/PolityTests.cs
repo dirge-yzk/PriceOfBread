@@ -40,20 +40,6 @@ public class PolityTests
     }
 
     [Fact]
-    public void 自由な政体だけが革新可能で権威主義は採用のみ()   // 倍率排除②：世界の技術水準は法律（参政権＋報道）から創発。代議制は報道を解放し革新・検閲する独裁は形式的参政権があっても停滞（閾値0.6）
-    {
-        double thr = new Coefficients().FrontierFreedomThreshold;
-        // 各政体の建国制度（含意参政権＋解放される報道）での探究の自由
-        double Freedom(Polity p) => Politics.FreedomFromLaws(Politics.PolitySuffrage(p), Politics.FoundingPress(p));
-        Assert.True(Freedom(Polity.ConstitutionalMonarchy) >= thr);   // 立憲＝制限選挙＋自由化報道→革新可能
-        Assert.True(Freedom(Polity.Republic) >= thr);                 // 共和＝普通選挙＋自由報道→革新可能
-        Assert.True(Freedom(Polity.Despotic) < thr);                  // 専制＝無参政権＋検閲→採用のみ
-        Assert.True(Freedom(Polity.BourgeoisDictatorship) < thr);     // ブルジョア独裁＝制限選挙でも検閲を保つ→先端で停滞（倍率排除②の核）
-        Assert.True(Freedom(Polity.ProletarianDictatorship) < thr);   // プロレタリア独裁＝普通選挙でも検閲を保つ→先端で停滞
-        Assert.True(Freedom(Polity.Absolutist) < thr);                // 絶対君主＝閉鎖
-    }
-
-    [Fact]
     public void 史実準拠の初期政体()   // 仏=絶対君主・日=幕府・英=立憲君主・米=共和
     {
         Assert.Equal(Polity.Absolutist, new Simulation(NationConfig.France().ToScenario(1), new NullAgent()).World.Polity);

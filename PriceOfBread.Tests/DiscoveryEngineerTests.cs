@@ -208,49 +208,6 @@ public class DiscoveryEngineerTests
         Assert.Equal(default(Discovery.Terms), Discovery.Evaluate(w, null, w.Coef)[row]);
     }
 
-    /// <summary>旗が正のとき、製法・新製品・新兵器の行と産地の技術力は技術水準を読まない（技術水準を 0 にしても 100 にしても同じ）。制度と思想の行も読まない（(824) c65id で今の既定の盤面へ移した：旗 TechThresholdOff が 1 で比は識字から作る）。
-    /// ⚠壊し方＝旗が正でも比 min(1, 技術水準÷難易度) を掛ける → 赤。</summary>
-    [Fact]
-    public void 旗が正なら製法と産地と制度と思想の行は技術水準を読まない()
-    {
-        var sim = BoardOn.Value;
-        var w = Nation(sim, "フランス");
-        double saved = w.TechLevel;
-        try
-        {
-            w.TechLevel = 0.0;
-            var t0 = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true);
-            w.TechLevel = 100.0;
-            var t1 = Discovery.Evaluate(w, w.LastDiscoveryView, w.Coef, includeKnown: true);
-            int nonSpread = 0;
-            for (int row = 0; row < t0.Length; row++)
-            {
-                if (Discovery.IsSpread(Catalog.Discoveries[row].Field)) continue;
-                Assert.Equal(t0[row].Tech, t1[row].Tech);
-                nonSpread++;
-            }
-            Assert.True(nonSpread > 30);
-            Assert.Equal(t0[Discovery.SocialismRow].Tech, t1[Discovery.SocialismRow].Tech);   // 制度と思想の行は技術水準で動かない（識字から作る比）
-        }
-        finally { w.TechLevel = saved; }
-        // 産地：まだ見つかっていない産地を持つ国で、技術水準を 0 にしても 100 にしても技術力は同じ（人の厚み N÷(N＋N0) だけ・0〜70）
-        World? sw = null; Region? sr = null; Producer? site = null;
-        foreach (var n in sim.Nations)
-            foreach (var rg in n.World.Regions.Where(r => r.State == RegionState.Active))
-                foreach (var p in rg.Producers)
-                    if (site is null && p.SiteRow >= 0 && !p.SiteFound) { sw = n.World; sr = rg; site = p; }
-        Assert.NotNull(site);
-        double savedS = sw!.TechLevel;
-        try
-        {
-            sw.TechLevel = 0.0; var s0 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
-            sw.TechLevel = 100.0; var s1 = Discovery.SiteTerms(sw, sr!, site!, sw.Coef);
-            Assert.Equal(s0.Tech, s1.Tech);
-            Assert.True(s1.Tech >= 0 && s1.Tech <= Discovery.TermMax);
-        }
-        finally { sw.TechLevel = savedS; }
-    }
-
     /// <summary>T6：合成染料の行（添字は既存の行の末尾）。全ての盤面（旗が正でも旗0でも）で開幕は未解禁＝見つかるまで作れない（門が0）。旧の旗0の開幕の互換解禁（SeedCompatRows）は 0 の 69 で消した。
     /// ⚠壊し方＝構築で合成染料の行を解禁済みにする → 赤。</summary>
     [Fact]
