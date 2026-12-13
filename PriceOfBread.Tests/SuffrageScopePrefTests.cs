@@ -103,21 +103,78 @@ public class SuffrageScopePrefTests
             Assert.True(pref > prev + 1e-6, $"x={x}：移民の好み {pref} が前の {prev} より増えない");
             prev = pref;
         }
-        // (b) 損：非中核の州を 1・2・3 州と増やすと trad の好みが下がる（手の算術：加わる＝Σ非中核 Size×0.5・今の声＝Σ中核 Size＋Σ非中核 Size×0.5）
+        // (b) (1861) 損は 0：議席の声（SeatVoice）は本国格の州で算入を掛けない＝移民原住民参政権を上げても声は薄まらない。
+        // 非中核の州を 1・2・3 州と増やしても、闘争度 0 では trad と modern の好みは 0 のまま。大衆の好みは加わる人の割合（手の算術：Σ Size×(1−中核度)÷Σ Size）。
+        // （1 回目の (b)〈非中核を増やすと trad が下がる・手の算術 −加わる÷今の声〉は、エンジンに無い損を固定していた＝事前登録 m1861 で書き換えを名乗った）
         var w2 = Board(Suffrage.Universal);
         var others = Others(w2);
-        double prev2 = double.PositiveInfinity;
         for (int k = 1; k <= 3; k++)
         {
             foreach (var p in others[k - 1].Pops) p.CoreEthnicShare = new Share(0.5);
-            double pref = PrefOf(w2, PolicyAxis.MigrantNativeSuffrage, 0);
-            double added = 0, now = 0;
-            foreach (var r in w2.Regions) foreach (var p in r.Pops) { double c = p.CoreEthnicShare.Value; now += p.Size * c; added += p.Size * (1 - c); }
-            Assert.True(added > 0);
-            Assert.True(Math.Abs(pref - (-added / now)) < 1e-9, $"k={k}：移民の好み {pref}・手の算術 {-added / now}");
-            Assert.True(pref < prev2 - 1e-6, $"k={k}：移民の好み {pref} が前の {prev2} より下がらない");
-            prev2 = pref;
+            double added = 0, all = 0;
+            foreach (var r in w2.Regions) foreach (var p in r.Pops) { added += p.Size * (1 - p.CoreEthnicShare.Value); all += p.Size; }
+            Assert.True(added > 0, "前提：加わる人がいる");
+            Assert.Equal(0.0, PrefOf(w2, PolicyAxis.MigrantNativeSuffrage, 0));
+            Assert.Equal(0.0, PrefOf(w2, PolicyAxis.MigrantNativeSuffrage, 1));
+            double mass = PrefOf(w2, PolicyAxis.MigrantNativeSuffrage, 2);
+            Assert.True(Math.Abs(mass - added / all) < 1e-9, $"k={k}：大衆の好み {mass}・手の算術 {added / all}");
         }
+    }
+
+    /// <summary>(1861) 国の議席の声の和 Σ Size×SeatVoice を、法の段を国に置いて公開の口で数える（ScopeCell を通さない）。</summary>
+    private static double Voters(World w, ColonialSuffrageLaw col, MigrantNativeSuffrageLaw mig)
+    {
+        var (c0, m0) = (w.ColonialSuffrage, w.MigrantNativeSuffrage);
+        w.ColonialSuffrage = col; w.MigrantNativeSuffrage = mig;
+        double v = 0;
+        foreach (var (r, p) in w.AllPopsWithRegion()) v += p.Size * InterestGroups.SeatVoice(w, r, p, w.Suffrage);
+        w.ColonialSuffrage = c0; w.MigrantNativeSuffrage = m0;
+        return v;
+    }
+
+    [Fact]
+    public void G5_声が薄まる損はエンジンの議席の声の差を今の声で割った値_移民は0()
+    {
+        // 制限選挙（声は年齢と性の重み・近代エリートの門で 1 でない）。植民地格の州 1 つと本国格の非中核の州 1 つ。
+        var w = Board(Suffrage.Census);
+        var others = Others(w);
+        others[0].Tier = RegionTier.Colonial;
+        foreach (var p in others[0].Pops) p.CoreEthnicShare = new Share(0.6);
+        foreach (var p in others[1].Pops) p.CoreEthnicShare = new Share(0.4);
+        var t = PolicyPreferences.ScopeCell.Compute(w);
+        var mig = w.MigrantNativeSuffrage; var col = w.ColonialSuffrage;
+        double n0 = Voters(w, ColonialSuffrageLaw.None, mig), n1 = Voters(w, ColonialSuffrageLaw.OwnNationals, mig), n2 = Voters(w, ColonialSuffrageLaw.Full, mig);
+        double h0 = Voters(w, col, MigrantNativeSuffrageLaw.None), h1 = Voters(w, col, MigrantNativeSuffrageLaw.Granted);
+        Assert.True(n0 > 0 && n1 > n0 && n2 > n1, $"前提：植民地の 2 段で声が増える（{n0}・{n1}・{n2}）");
+        Assert.True(Math.Abs(t[0].Loss - (n1 - n0) / n0) < 1e-12, $"なし→自国民：{t[0].Loss}・{(n1 - n0) / n0}");
+        Assert.True(Math.Abs(t[1].Loss - (n2 - n1) / n1) < 1e-12, $"自国民→全面：{t[1].Loss}・{(n2 - n1) / n1}");
+        Assert.Equal(h0, h1);   // 移民原住民参政権は議席の声を動かさない
+        Assert.Equal(0.0, t[2].Loss);
+        Assert.True(t[2].Gain > 0, "前提：移民の 1 段で加わる人がいる（算入は動く）");
+    }
+
+    [Fact]
+    public void G6_今の議席の声は段を渡す口に国の今の段を渡した値とビットで一致()
+    {
+        var w = Board(Suffrage.Census);
+        var others = Others(w);
+        others[0].Tier = RegionTier.Colonial;
+        foreach (var p in others[0].Pops) p.CoreEthnicShare = new Share(0.6);
+        foreach (var p in others[1].Pops) p.CoreEthnicShare = new Share(0.4);
+        int seen = 0, colSeen = 0;
+        foreach (var col in new[] { ColonialSuffrageLaw.None, ColonialSuffrageLaw.OwnNationals, ColonialSuffrageLaw.Full })
+            foreach (var mig in new[] { MigrantNativeSuffrageLaw.None, MigrantNativeSuffrageLaw.Granted })
+            {
+                w.ColonialSuffrage = col; w.MigrantNativeSuffrage = mig;
+                foreach (var (r, p) in w.AllPopsWithRegion())
+                {
+                    double a = InterestGroups.SeatVoice(w, r, p, w.Suffrage);
+                    double b = InterestGroups.SeatVoice(r, p, InterestGroups.FranchiseVoice(p, w.Suffrage, w.Coef), col, mig);
+                    Assert.Equal(BitConverter.DoubleToInt64Bits(a), BitConverter.DoubleToInt64Bits(b));
+                    seen++; if (r.Tier == RegionTier.Colonial && a > 0) colSeen++;
+                }
+            }
+        Assert.True(seen > 100 && colSeen > 0, $"対照：比べた POP {seen}・声のある植民地の POP {colSeen}");
     }
 
     /// <summary>制限選挙（大衆は声なし）。範囲の州の大衆は中核＝1 段で算入・エリートは非中核＝算入されない（加わる声 0）にして闘争度を高く＝正味が正。
@@ -125,6 +182,9 @@ public class SuffrageScopePrefTests
     private static World AiBoard(bool colonial, bool positive)
     {
         var w = Board(Suffrage.Census);
+        // (1861) 移民原住民参政権の損は 0（議席の声を動かさない）で、trad と modern は脅し（≥0）・大衆は加わる人の割合（≥0）＝負の盤面は無い。
+        // 負の盤面を〈1 段で加わる人がいない（全員が中核）＝正味 0〉に書き換えた（事前登録 m1861 で名乗った）。
+        if (!colonial && !positive) return w;
         var region = Others(w)[0];
         if (colonial) region.Tier = RegionTier.Colonial;
         foreach (var p in region.Pops)
