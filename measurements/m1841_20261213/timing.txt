@@ -1,0 +1,5 @@
+# (1841) 合流（波249）の段ごとの時刻（書き手 Opus 5.5）
+plan_start 12-13 11:35
+lines_start 12-13 11:35（tb2 11:42・pt 11:35・hl 11:42）
+lines_end 12-13 13:03（tb2 12:19・pt 12:37 頃・hl 13:03）
+merge_start 12-13 13:09（fetch）
