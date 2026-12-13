@@ -122,11 +122,11 @@ public class ScalarDeletionTests
     public void 恒等の削除_2026_10_27_B6の残り_lawgateの旧の4列は復活しない()
     {
         var head = Instruments.LawGateHeaderText.Split('	');
-        foreach (var col in new[] { "flagLevel", "goldWishOld", "antiTargetOld", "guildTargetOld" })
+        foreach (var col in new[] { "flagLevel", "goldWishOld", "antiTargetOld", "guildTargetOld", "guildTargetNew", "guildGate" })
             Assert.DoesNotContain(col, head);                                                                                  // lawgate_s の旧の列
-        foreach (var col in new[] { "goldWishNew", "antiTargetNew", "guildTargetNew", "meanIndustrialization", "literacyHome", "urbanHome" })
+        foreach (var col in new[] { "goldWishNew", "antiTargetNew", "meanIndustrialization", "literacyHome", "urbanHome" })
             Assert.Contains(col, head);                                                                                        // 残す列
-        Assert.Equal(14, head.Length);
+        Assert.Equal(12, head.Length);   // (1853) c253lb 同業組合の法ごと guildTargetNew・guildGate の 2 列を消した＝14→12（★(764) 静的な件数・事前登録 m1853 :21 の列の消し）
     }
 
     [Fact]
