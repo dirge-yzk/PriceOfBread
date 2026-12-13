@@ -1,0 +1,28 @@
+# (1848) ⓪ 合わせた木 629ceafc9（SKIPINS=1）
+# (1426) split suite 木=/d/PoB_work/wt_m1848 HEAD=629ceafc9 2026-12-13 20:12:21
+list-tests Tests(Category!=FullLength)=3685 分け: H1=38 H2=95 I1=350 I2=450 R=2752 分けの和=3685 Tests.Ui=334 和=4019 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    38、スキップ:     0、合計:    38、期間: 5 m 34 s - PriceOfBread.Tests.dll (net10.0) 壁 338 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    94、スキップ:     1、合計:    95、期間: 4 m 43 s - PriceOfBread.Tests.dll (net10.0) 壁 287 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   350、スキップ:     0、合計:   350、期間: 5 m 20 s - PriceOfBread.Tests.dll (net10.0) 壁 324 秒
+Tests I2 rc=0 成功!   -失敗:     0、合格:   450、スキップ:     0、合計:   450、期間: 5 m 48 s - PriceOfBread.Tests.dll (net10.0) 壁 352 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2752、スキップ:     0、合計:  2752、期間: 13 m 29 s - PriceOfBread.Tests.dll (net10.0) 壁 814 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 814 秒
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   334、スキップ:     0、合計:   334、期間: 1 m 39 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 
+savetest: 
+leakhunt: 
+trx tests_H1.trx：合計 38・合格 38・失敗 0・スキップ 0
+trx tests_H2.trx：合計 95・合格 94・失敗 0・スキップ 1
+trx tests_I1.trx：合計 350・合格 350・失敗 0・スキップ 0
+trx tests_I2.trx：合計 450・合格 450・失敗 0・スキップ 0
+trx tests_R.trx：合計 2752・合格 2752・失敗 0・スキップ 0
+trx ui.trx：合計 334・合格 334・失敗 0・スキップ 0
+和：合計 4019・合格 4018・失敗 0・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 なし
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4019・欠け（list−和）0・一致
+trx_sum rc=0
+SUITEDONE 2026-12-13 20:28:39
+FullLength（木 629ceafc9）6/6 緑（14 分 20 秒）・savetest OK（61 カ国・最大相対差 0）・leakhunt 保存則違反なし（seed 1789・200 四半期）・saveleak rc=0（E:/PoB_work/m1848s0_work/suite0 20:29〜21:07）

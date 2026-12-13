@@ -1,0 +1,9 @@
+== M0 元のまま
+成功!   -失敗:     0、合格:     5、スキップ:     0、合計:     5、期間: 3 s - PriceOfBread.Tests.dll (net10.0)
+== M4f  1 file changed, 1 insertion(+)
+   DeletedBx1846|SimCore|CanalGate.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 2 s - PriceOfBread.Tests.dll (net10.0)
+== M4c  1 file changed, 1 insertion(+)
+   DeletedBx1846|SimCore|Coefficients.cs: 1 行（許可 0）＝増えた。廃止した名を読まず盤面の量を読むこと
+失敗!   -失敗:     1、合格:     4、スキップ:     0、合計:     5、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+done
