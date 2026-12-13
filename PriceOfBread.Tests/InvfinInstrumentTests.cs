@@ -192,8 +192,6 @@ public class InvfinInstrumentTests
             Near(lent, row["creditLentSincePrevCall"], lent, "creditLentSincePrevCall");
             Near(repaid, row["creditRepaidSincePrevCall"], repaid, "creditRepaidSincePrevCall");
             Assert.Equal(77.25, row["capBackstopSincePrevCall"]); Assert.Equal(123.5, row["nonCapBackstopSincePrevCall"]);
-            Assert.Equal(br.LoanRatePerYear.Value, row["loanRatePerYearAtCall"]);
-            Assert.Equal(0.0, row["creditInterestPaidSincePrevCall"]);   // 既定の貸出の率は 0＝利息の段に入らない
             // 次の呼びでは積算が戻っている
             Instruments.InvfinReset();
             CapitalMarket.Step(sim.Nations, coef);
@@ -203,51 +201,19 @@ public class InvfinInstrumentTests
         finally { Instruments.InvfinReset(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
     }
 
-    /// <summary>(1478) c160lw T4′：利息の列を生かす盤面。既定の貸出の率は 0 で利息の段に入らない（T4 の利息の列は 0 のまま）＝盤面で貸出のスプレッドを正に置く。
-    /// 期待値は盤面に置いた数（借り手の月の儲け）と、試験が Credit.Step の前後で自分で読んだ貯蓄と与信残高の差から作る（計器の関数を呼ばない）。
-    /// 借り手の儲けを利息の請求より小さく置く＝払いは儲けの 1 日分で決まる。突然変異 μ2（Credit.cs の InvfinInterest の呼びに払い 0 を渡す）で赤。</summary>
+    /// <summary>(1854) c253lr：銀行の貸出の利払いの枝と、それだけが読む名を消した。World・Coefficients・Instruments の型に、消した名の欄・口が戻っていない（名は試験の中に直書き＝名簿の正規表現と別の出所）。</summary>
     [Fact]
-    public void T4b_貸出の率が正なら利息の払いは盤面に置いた儲けの1日分で貯蓄の和の増えは与信の増えと閉じる()
+    public void 貸出の利払いの枝の名は型に無く計器のヘッダーの列も戻っていない()
     {
-        const double Spread = 0.06, ProfitPerMonth = 0.3;
-        var coef = new Coefficients();
-        var (sim, all) = Board(coef);
-        var br = all[0]; var bank = br.Bank!;
-        br.Coef.LoanSpreadPerYear = new RatePerYear(Spread);   // 係数は国ごとの写し（World.Coef）＝英の写しに置く
-        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "pob_invfin_" + Guid.NewGuid().ToString("N"));
-        Instruments.Configure(dir, "*"); Instruments.InvfinReset();
-        try
-        {
-            Assert.False(br.WarmupFrozen);
-            Assert.True(br.LoanRatePerYear.Value >= Spread, $"前提が崩れた：盤面の貸出の率が正でない（{br.LoanRatePerYear.Value}）");
-            Assert.Equal(0.0, br.Coef.InterestCapitalization.Value);   // 繰り入れは既定で 0＝この盤面では払いだけ
-            var inv = br.Region.Pops[br.Region.InvestorPopIndex];
-            inv.LastEarnedPerMonth = new MoneyPerMonth(1e4);              // 返せる額の上限を正にする（T4 と同じ）
-            inv.EarnedPerMonth = new MoneyPerMonth(ProfitPerMonth); inv.PaidPerMonth = default;   // 借り手の儲け＝払いの上限
-            bank.Loans = default;
-            double SumAll() { double s = 0; foreach (var r in br.Regions) foreach (var p in r.Pops) s += p.Savings.Value; return s; }
-            double SumOthers() { double s = 0; foreach (var r in br.Regions) foreach (var p in r.Pops) if (!ReferenceEquals(p, inv)) s += p.Savings.Value; return s; }
-            double all0 = SumAll(), oth0 = SumOthers();
-            Credit.Step(br, br.Coef);
-            double loans1 = bank.Loans.Value, dAll = SumAll() - all0, dOth = SumOthers() - oth0;
-            double expectPaid = Calendar.PerMonthToPerDay(ProfitPerMonth);   // 儲けの 1 日分（days＝1）
-            Assert.True(loans1 > 0, "前提が崩れた：残高 0 から貸しが立たない");
-            Assert.True(Calendar.PerYearToPerDay(loans1 * br.LoanRatePerYear.Value) > 2 * expectPaid, $"前提が崩れた：利息の請求が儲けの 1 日分に届かない（残高 {loans1:R}）＝払いが儲けで決まる盤面でない");
-            Assert.True(inv.Savings.Value > 2 * expectPaid, "前提が崩れた：借り手の貯蓄が払いに足りない");
-            // 利息は国内の移し：借り手の他の POP の貯蓄は利息の受けだけで増える（貸しは借り手だけに入る）
-            Assert.True(dOth > 0 && dOth <= expectPaid * (1 + 1e-9), $"借り手の他の POP の貯蓄の増え {dOth:R} が (0, 払い {expectPaid:R}] の外＝利息が移っていない");
-            CapitalMarket.Step(sim.Nations, br.Coef);
-            var row = PeekRow(Names[0]);
-            Assert.True(row["creditInterestPaidSincePrevCall"] > 0, "creditInterestPaidSincePrevCall が 0＝率が正の盤面でも利息の列が死んでいる");
-            Near(expectPaid, row["creditInterestPaidSincePrevCall"], expectPaid, "creditInterestPaidSincePrevCall");
-            Assert.Equal(0.0, row["creditInterestCapitalizedSincePrevCall"]);
-            Assert.Equal(br.LoanRatePerYear.Value, row["loanRatePerYearAtCall"]);
-            // 保存の式：全ての POP の貯蓄の和の増え＝貸し−縮め＋繰り入れ＝与信残高の増え（払いは国内の移しで和を動かさない）
-            double net = row["creditLentSincePrevCall"] - row["creditRepaidSincePrevCall"] + row["creditInterestCapitalizedSincePrevCall"];
-            Near(dAll, net, loans1, "貯蓄の和の増えと 貸し−縮め＋繰り入れ");
-            Near(loans1, net, loans1, "与信残高の増えと 貸し−縮め＋繰り入れ");
-        }
-        finally { Instruments.InvfinReset(); Instruments.Configure(null, null); try { System.IO.Directory.Delete(dir, true); } catch { } }
+        string[] gone = ["LoanSpreadPerYear", "PolicyRateLoanWeight", "LoanRatePerYear", "InvfinLoanRate", "InterestCapitalization", "InvfinInterest"];
+        var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static;
+        foreach (var t in new[] { typeof(World), typeof(Coefficients), typeof(Instruments) })
+            foreach (var n in gone)
+                Assert.True(t.GetMember(n, flags).Length == 0, $"{t.Name}.{n} が戻っている");
+        string[] cols = ["creditInterestPaidSincePrevCall", "creditInterestCapitalizedSincePrevCall", "loanRatePerYearAtCall"];
+        var hs = Instruments.InvfinHeaderText.Split('\t');
+        foreach (var c in cols) Assert.DoesNotContain(c, hs);
+        Assert.Equal(37, hs.Length);
     }
 
     private static (string[] Header, List<string[]> Rows) Table(string path)
@@ -280,7 +246,8 @@ public class InvfinInstrumentTests
 
             var (h, rows) = Table(System.IO.Path.Combine(dir, "invfin_s1789.tsv"));
             Assert.Equal(Instruments.InvfinHeaderText, string.Join('\t', h));
-            Assert.Equal(40, h.Length);
+            Assert.Equal(37, h.Length);
+            Assert.All(rows, r => Assert.Equal(h.Length, r.Length));   // 行を書く A() の欄の数＝ヘッダーの列の数
             Assert.Equal(3 * Quarters, rows.Count);   // 3 国×四半期に 1 回の呼び
             int C(string n) { int i = Array.IndexOf(h, n); Assert.True(i >= 0, "列が無い " + n); return i; }
             // T3：配当の払い（資本家＋他）＝divhost_s の paidIndex（同じ quarter・call・nation）
@@ -337,6 +304,6 @@ public class InvfinInstrumentTests
                 int guard = line.IndexOf("if (Instruments.On", StringComparison.Ordinal);
                 Assert.True(guard >= 0 && guard < at, $"{f}：Instruments.On の if の外の呼び：{line.Trim()}");
             }
-        Assert.Equal(14, calls);   // CapitalMarket 9・Credit 3・EconomyStep 1・Simulation 1
+        Assert.Equal(13, calls);   // CapitalMarket 9・Credit 2・EconomyStep 1・Simulation 1
     }
 }

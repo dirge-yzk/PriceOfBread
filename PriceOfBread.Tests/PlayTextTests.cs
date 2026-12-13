@@ -157,12 +157,11 @@ public class PlayTextTests
     }
 
     [Fact]
-    public void 銀行の行は貸出金利が既定で0_0パーセント_スプレッドと重みを併記する()
+    public void 銀行の行は貸しの残高と金融過熱度を出す()
     {
         var w = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent()).World;
         var line = PlayText.BankLine(w);
         Assert.StartsWith("銀行と信用： 貸しの残高 ", line);
-        Assert.Contains("貸出金利（実効） " + (0.0).ToString("P1") + "＝スプレッド", line);   // 既定の係数は両方 0＝値どおり
         Assert.Contains("金融過熱度 ", line);
     }
 

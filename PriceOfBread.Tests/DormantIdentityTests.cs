@@ -272,9 +272,7 @@ public class DormantIdentityTests
         "ElectionBribePovertyWeight",
         // FertileAbsoluteBlend は 2026-10-25 (551) に係数ごと削除（RetiredFields）。FamineAbsoluteThreshold は 2026-09-30 (131) に局地飢饉の死と一緒に係数ごと削除
         "FoodIncludesAnimalProtein",
-        "InterestCapitalization", "LoanSpreadPerYear",
         "NavalFuelPerGauge",
-        "PolicyRateLoanWeight",
         "ReactionFromLoss",
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
