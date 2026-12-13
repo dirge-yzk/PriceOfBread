@@ -987,8 +987,8 @@ public static class Politics
 
     internal static double RegionRevoltHeat(Region r, Coefficients c) => AvgRegionMilitancy(r);
 
-    internal static double RegionAvgSuffrageInclusion(World w, Region r)
-        => w.MigrantNativeSuffrage == MigrantNativeSuffrageLaw.Granted ? 1.0 : AvgRegionCoreShare(r);
+    internal static double RegionAvgSuffrageInclusion(World w, Region r)   // (1865) 州の兵でない POP の人口で重みを付けた算入の平均＝定義は InterestGroups.SuffrageInclusion の 1 本（植民地格は植民地参政権を読む）
+    { double inc = 0, size = 0; foreach (var p in r.Pops) if (!p.IsSoldier) { inc += InterestGroups.SuffrageInclusion(w, r, p) * p.Size; size += p.Size; } return size > 1e-9 ? inc / size : 1.0; }
 
     internal static double RegionReach(World w, Coefficients c, Region r)
     {
