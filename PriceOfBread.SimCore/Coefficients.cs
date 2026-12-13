@@ -43,24 +43,10 @@ public sealed partial class Coefficients   // 全体のチューニング係数�
     public double MigrationTemperature = 0.15; // softmax 温度（低温＝ほぼ最善へ）
 
     // --- 技術・教育（§2.8／§9-H・段2）---
-    public double AdoptionCeiling = 0.5;          // 暗黙の世界水準＝孤立国でも基礎技術はここまで採用できる（単一国の採用上限）
-    public double FrontierCeiling = 6.0;          // 技術の安全上限（革新は逓減するので実際は届かない＝張り付き防止）
     public double EliteForFullTech = 0.5;         // 基礎採用/革新に要るエリート水準（厳しい＝乏しい社会は失敗型）
-    public double TechGrowthRate = 0.015;         // 基礎採用（暗黙の世界水準まで）の線形速さ＝単一国の挙動を温存
-    public double EliteForCatchup = 0.25;         // 世界の技術水準からの後追いに要るエリート（緩い＝コピーは発明より易しい＝後発のブースト）
-    public Share CatchupFraction = new(0.5);          // 後追い採用で届く先端比率＝永遠の二番手（先端に並ぶには自前の革新＝自由＋公教育が要る）
-    public Share CatchupFractionAdvanced = new(0.97); // 近代化(FrontierCapable)後発国が後追いで届く先端比率（≒並んでから自前革新で追い越す）
     public double ScoreInertiaRate = 0.02;   // 序列に使う国力を在庫化する1四半期あたりの追従率
-    public double CatchupAbsorptionBlend = 1.0;   // 二値ゲートは全球収束の主因（後追い0.13/四半期は前線前進≈0.006の約20倍＝資格国は必ず前線に張り付く）
-    public double AdoptionRateAdvanced = 0.13;    // 近代化後発国の後追い速さ（基礎 AdoptionRate 0.06 より速い＝制度が整えば急速に追いつく）
-    public double AdoptionRate = 0.06;            // 世界の技術水準後追いの速さ（ギャップ比例＝遅れているほど速い＝後発のブースト）
-    public double InnovationRate = 0.012;         // 革新の速さ（自由＋公教育が世界の技術水準を押し上げる）
-    public double InnovationScale = 3.0;          // 革新の逓減スケール（技術がこれを超えると伸びにくい＝先端の張り付き防止）
-    public double FrontierFreedomThreshold = 0.6; // 世界の技術水準解禁（革新）の自由度閾値
-    public double InnovationEliteSubstitute = 1.0; // 0=自由必須・>0で検閲下でも技術力の高い国（ドイツ帝国/明治日本）が革新可＝史実の「権威主義的近代化」
 
     // --- 制度（発見の表の制度の行の2値＝2026-10-01 (152)・設計 §1A-6）---
-    public double PatentInnovationBonus = 1.5;    // 特許制度：技術成長 ×これ（革新を加速）
     public double JointStockInvestBonus = 1.6;    // 株式会社：工業化投資 ×これ（中産の資本が株で工業へ＝資本調達の拡大の proxy）
     public double EquityHeatEuphoria = 0.05;      // 株式バブル（金融改革②）：与信過熱(FinancialHeat 0..1.5)×これ を投資ハードルから減じる＝過熱→株高→投資ブーム→Confidence崩壊で恐慌
     public Share ResearcherFrac = new(0.0);           // インテリのうち研究者になる割合（0=休眠＝厳密恒等）

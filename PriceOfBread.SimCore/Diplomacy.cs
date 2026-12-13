@@ -174,7 +174,6 @@ public sealed class Megaproject
     public string Name = "";
     public string Host = "";              // 建設地の州名（地理に固定・所有は政治で動く）
     public double BuildUnits;             // 完成に要る建設の束（資材＋労働の物量。カネ建てにすると建設財デフレで単位が化ける）
-    public double TechGate;               // 着工に要る技術水準（内生 TechLevel）
     public string EffectTarget = "";      // ArableLand / GridCapacity / Industrialization（いずれも実在する州の状態）
     public string EffectMode = "";        // add=絶対量 / scale=完成時点の現在値に対する比率
     public double EffectValue;

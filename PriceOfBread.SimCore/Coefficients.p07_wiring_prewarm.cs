@@ -108,7 +108,6 @@ public sealed partial class Coefficients
 
     // === 開始前の助走（作者裁定2026-08-10「助走をプレイヤーの世界と自己対戦バッチで統一し、延長する」）===
     public int StartWarmupQuarters = 20;        // 助走の長さ（四半期）
-    public int StartWarmupTechIterations = 8;  // 技術の助走の反復回数（旧 GameViewModel のハードコード8）
 
     public double OpeningTransportAtWarmupEnd = 1;   // (1725) c215te 旗：1＝(OpeningTransportSolved 1 の時) 開幕の海運の容量を助走の最初の四半期の後でなく助走の最後の四半期の後に不動点へ置き、投資家の居る州の選ばれた船の財の市場の在庫をその容量の保ちの買い（月の歩と同じ純関数）で置く（Simulation.SolveOpeningTransport）。0＝(1716) の時点のまま
     public double OpeningTransportSolved = 1;   // (1716) c212ts 旗：1＝開幕の海運の容量 ShipCapacity を、助走の最初の四半期の後に今の買いの規則の不動点（Transport.ShipFixedPoint＝r×目標÷(1−(1−r)(1−d))）に置く（Simulation.SolveOpeningStockCredit の中）。0＝置かない（0 から助走で育つ）
