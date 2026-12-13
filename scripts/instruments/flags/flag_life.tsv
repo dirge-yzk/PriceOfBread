@@ -2,8 +2,6 @@
 TargetStockBuffer	1	重み	-	-	-
 DesiredInventoryCover	1	重み	-	-	-
 TargetStockFloor	1	重み	-	-	-
-HigherEduNeedPerEducated	0	重み	-	-	-
-ModernizationToHigherEdu	0	重み	-	-	-
 CornLawImportPenalty	1	重み	-	-	-
 DiscontentLawGap	0	器	-	-	-
 SuffrageConcession	1	重み	-	-	-
@@ -112,7 +110,6 @@ MintReserveTargetWeight	1	重み	-	-	-
 NavalFuelPerGauge	0	重み	-	-	-
 FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf
 ResearcherFrac	0	器	-	-	-
-ScholarshipTopStage	0	器	-	-	-
 CurrencyReformForgiveShare	1	重み	-	-	-
 AntiHegemonExtraAlliances	1	重み	-	-	-
 InterestCapitalization	0	器	-	-	-

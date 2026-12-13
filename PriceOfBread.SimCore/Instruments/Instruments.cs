@@ -42,14 +42,14 @@ public static partial class Instruments
     internal enum Item
     {
         Interest, Welfare, Pension, ColonialUpkeep, TributeOutQ, RecruitQ, TradePolicy, PortQ,
-        Army, Navy, Admin, Infra, SoldierPay, HigherEdu,
+        Army, Navy, Admin, Infra, SoldierPay,
         LastEducation, LastWelfare, LastFactoryBuild, LastSubsidy, StateConstruction, StateLoss, Count,
     }
     static readonly string[] ItemNames =
     [
         "claimInterestPerMonth", "claimWelfarePerMonth", "claimPensionPerMonth", "claimColonialUpkeepPerMonth", "claimTributeOutAtQuarterEnd", "claimRecruitAtQuarterEnd",
         "claimTradePolicyPerMonth", "claimPortAtQuarterEnd",
-        "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimSoldierPayPerMonth", "claimHigherEduPerMonth",
+        "claimArmyPerMonth", "claimNavyPerMonth", "claimAdminPerMonth", "claimInfraPerMonth", "claimSoldierPayPerMonth",
         "claimLastMonthEducationPerMonth", "claimLastMonthWelfareSubsidyPerMonth", "claimLastMonthFactoryBuildPerMonth", "claimLastMonthSubsidyPerMonth", "claimStateConstructionPerMonth", "claimStateLossPerMonth",
     ];
     const int NC = PopClass.Count;
@@ -321,7 +321,7 @@ public static partial class Instruments
         var c = st.Claim;
         if (payQuarter) c[(int)Item.PortQ] += w.PortStateRequest(r, portThr);
         c[(int)Item.Army] += r.MilitaryBudget; c[(int)Item.Navy] += r.NavalBudget; c[(int)Item.Admin] += r.AdminBudget; c[(int)Item.Infra] += r.InfraBudget;
-        c[(int)Item.SoldierPay] += r.SoldierPayBudget; c[(int)Item.HigherEdu] += r.HigherEduFunding;
+        c[(int)Item.SoldierPay] += r.SoldierPayBudget;
         c[(int)Item.LastEducation] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Education]);
         c[(int)Item.LastWelfare] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.Welfare]);
         c[(int)Item.LastFactoryBuild] += regrow * Math.Max(0, r.StateSpent[(int)TreasuryCat.FactoryBuild]);
