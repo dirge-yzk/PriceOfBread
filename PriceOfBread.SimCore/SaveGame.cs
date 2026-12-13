@@ -130,7 +130,7 @@ public static class SaveGame
     {
         Null = 0, Ref = 1, Obj = 2, Struct = 3, Arr = 4, ListT = 5, DictT = 6, SetT = 7,
         Bool = 10, Int32 = 11, Int64 = 12, UInt64 = 13, Double = 14, Str = 15, Enum = 16,
-        Byte = 17, Single = 18, Int16 = 19, UInt32 = 20, Char = 21, SByte = 22,
+        Byte = 17, Single = 18, Int16 = 19, UInt32 = 20, Char = 21,
         Unit = 23,
     }
 
@@ -193,7 +193,6 @@ public static class SaveGame
                 case short sh: bw.Write((byte)Tag.Int16); bw.Write(sh); return;
                 case uint ui: bw.Write((byte)Tag.UInt32); bw.Write(ui); return;
                 case char c: bw.Write((byte)Tag.Char); bw.Write(c); return;
-                case sbyte sb: bw.Write((byte)Tag.SByte); bw.Write(sb); return;
             }
             var t = v.GetType();
             if (t.IsEnum)
@@ -363,7 +362,6 @@ public static class SaveGame
                 case Tag.Int16: return br.ReadInt16();
                 case Tag.UInt32: return br.ReadUInt32();
                 case Tag.Char: return br.ReadChar();
-                case Tag.SByte: return br.ReadSByte();
                 case Tag.Unit: { var ut = ReadTypeRef(); return Activator.CreateInstance(ut, br.ReadDouble())!; }
                 case Tag.Ref: return _objects[br.ReadInt32()];
                 case Tag.Enum:
