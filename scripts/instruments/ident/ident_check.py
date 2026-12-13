@@ -104,6 +104,11 @@ def cmp_report(title, new, base):
     if not diff and len(a) == len(b):
         ok(f'全行バイト一致（{len(a)} 行・名乗り行を除く）')
         return
+    # (1851) c252cr：違いが各行の末の \r だけ（改行の種類）なら別の札で ok。本文が 1 行でも違えば今までどおり fail
+    if len(a) == len(b) and all(x.rstrip(b'\r') == y.rstrip(b'\r') for _, x, y in diff):
+        ca, cb = sum(x.endswith(b'\r') for x in a), sum(y.endswith(b'\r') for y in b)
+        ok(f'改行だけの不一致（違う行 {len(diff)}・CR は腕 {ca} 個・基準 {cb} 個・本文は全行一致・{len(a)} 行・名乗り行を除く）')
+        return
     fail(f'{title}：行数 {len(a)} 対 {len(b)}・違う行 {len(diff)}')
     for i, x, y in diff[:6]:
         say(f'      {i + 1}: 新 {x.decode("utf-8", "replace")[:140]}\n         基 {y.decode("utf-8", "replace")[:140]}')
@@ -390,6 +395,48 @@ def _cearn_sameline(s):   # (1527) c170zi：同じ字の経路 s が指す基準
     return ok
 
 
+_ROUTE_NUM_RE = re.compile(r'^([A-Za-z0-9_]+\.cs):\d+')
+
+
+def _mask_route(v):   # (1851) 〈ファイル名.cs:行〉の行番号だけを伏せる（向き・区分・他の字はそのまま）
+    return _ROUTE_NUM_RE.sub(r'\1:#', v)
+
+
+def route_masked_same(pa, pb, route_cols):   # (1851) c252cr：経路の列の行番号を伏せた形で行の多重集合が同じか（経路の外の列は全てバイトで一致が要る・見出しも同じ）
+    # (1841) の腕 Z の型（MultiNationSim.cs:1242→:1224）＝字が変わった行で _cearn_map が写せない時の最後の比べ。同じ経路で値の列が違えば多重集合が変わって不一致。
+    try:
+        with open(pa, encoding='utf-8', newline='') as fa, open(pb, encoding='utf-8', newline='') as fb:
+            ra, rb = csv.reader(fa, delimiter='\t'), csv.reader(fb, delimiter='\t')
+            ha, hb = next(ra, None), next(rb, None)
+            if not ha or ha != hb:
+                return False
+            rc = [i for i, c in enumerate(ha) if c in route_cols]
+            if not rc:
+                return False
+            n = len(ha)
+
+            def dig(r):
+                if len(r) != n:
+                    return None
+                for i in rc:
+                    r[i] = _mask_route(r[i])
+                return hashlib.blake2b('\t'.join(r).encode('utf-8'), digest_size=16).digest()
+            ca = Counter()
+            for r in ra:
+                d = dig(r)
+                if d is None:
+                    return False
+                ca[d] += 1
+            for r in rb:
+                d = dig(r)
+                if d is None or ca[d] <= 0:
+                    return False
+                ca[d] -= 1
+            return not any(ca.values())
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return False
+
+
 def cearn_same_but_location(pa, pb, allow_grown=False, route_cols=CEARN_ROUTE_COLS):   # 経路の列の〈:行〉を写せば全行が一致するか（経路の外の列はバイトで一致が要る）。(一致か, 写して一致した欄の数, 腕で末尾に増えた列)
     # (852) allow_grown＝--grown-ok に cearn_s がある＝腕の見出しが基準の見出しを頭に含み末尾に列が増えた形も、基準の列（頭の n 列）を同じ規則で比べる（増えた列は比べない＝宣言の増減に数える）。
     #   列の追加と金を動かすファイルの行の移動が同じ木に入ると、旧の形は見出しの不一致で写像を走らせず〈宣言の無い違い〉にしていた（(848) c69eh §9 の道具の限界）。
@@ -565,6 +612,8 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
                 known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄）' + _decl(known, 'cearn_s') + _actual()])); continue
             if okc and ext:   # (852) 基準の列は経路を写して一致・末尾に増えた列は --grown-ok の宣言（宣言の増減と既知の揺れの両方に名乗る）
                 grown_hit.append((f, ext)); known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄・列が増えた表）' + _decl(known, 'cearn_s') + _actual()])); continue
+            if route_masked_same(J(base, f), J(new, f), CEARN_ROUTE_COLS):   # (1851) 写せない行は行番号を伏せて比べる
+                known_hit.append((f, ['既知の揺れ（行番号を伏せて一致）' + _decl(known, 'cearn_s')])); continue
         if t == 'cpop_s':   # (963) cpop_s も経路の行番号の移動を写す（宣言の列は known['cpop_s']・cearn_s の宣言とは別）
             CEARN['known'] = known.get('cpop_s', {})
             try:
@@ -575,6 +624,8 @@ def cmp_ins(new, base, known, removed, added, grown, rows_grown=(), removed_cols
                 known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄）' + _decl(known, 'cpop_s') + _actual()])); continue
             if okc and ext:
                 grown_hit.append((f, ext)); known_hit.append((f, [f'経路の行番号だけ（写して一致 {nmv} 欄・列が増えた表）' + _decl(known, 'cpop_s') + _actual()])); continue
+            if route_masked_same(J(base, f), J(new, f), CPOP_ROUTE_COLS):   # (1851)
+                known_hit.append((f, ['既知の揺れ（行番号を伏せて一致）' + _decl(known, 'cpop_s')])); continue
         rcs = [x.split(':', 1)[1] for x in removed_cols if ':' in x and f.startswith(x.split(':', 1)[0])]
         kn, d, extra = cols_diff(J(base, f), J(new, f), known.get(t, {}), rows_grown=pref(f, rows_grown), removed_cols=rcs)
         if J(base, f) in COLS_REMOVED and not d and not extra and not kn and not (pref(f, rows_grown) and ROWS_ADDED.get(J(base, f), 0) > 0):
