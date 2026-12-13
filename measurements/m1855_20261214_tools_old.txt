@@ -1,0 +1,8 @@
+OLD
+c82it/cearn_known_test	rc=0	通10・赤0	GATEOK
+c170zi/test_cearn_sameline	rc=0	通16・赤0	GATEOK
+c67id/cearn_rule_test	rc=1	通11・赤0	GATEFAIL REAL_MISSING
+ident/stage_selftest	rc=0	通0・赤0	MU5 SMALL から nation_s を落とす：赤を確認（2 件）
+ident/selftest_savetest	rc=0	通0・赤0	自己試験 OK
+c10tg/removed_cols_selftest_portch	rc=0	通0・赤0	OK 列順の変更=不一致
+c135ar/selftest_rewritten	rc=0	通0・赤0	自己試験：全て期待どおり（組 1・2a・2b・2c・3・4a・4b・5）
