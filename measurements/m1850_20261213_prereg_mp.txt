@@ -1,0 +1,60 @@
+m1850 事前登録（線 mp・(1850)・恒等：財〈兵力〉を確かめてから消す・A081・上書き 20 (d) ④）
+署名：Claude Sonnet 5.5（実際に書いたモデル）  木：46238da14  枝：c252mp  作業フォルダ：D:/PoB_work/c252mp_work・worktree D:/PoB_work/wt_c252mp
+この紙は腕の前・実装の前の単独コミット。
+
+[1] 線の形
+- 恒等の線。予言 0（軌道は動かない）。判定は合流の腕 Z（測った種で一致）だけ。線は ident を回さない。
+- 財 88 兵力を消し、89〜126 を 1 つ詰める（相対の順は保つ・末尾の財を空き番号へ移す形は使わない）。互換の層は足さない。
+- 軌道が動くと分かったら、その項を外して報告に回す（上書き 20 (d) ②③）。
+
+[2] 確かめ（読むだけ・46238da14）と消す物・残す物
+確かめ（兵力の財は市場の器でない）
+- 読み書きの道の grep（SimCore・Runner・App・Display・Tests.Ui・Tests・scripts・measure.sh・POB_COEF・SaveGame）：MilitaryPowerId は SimCore に 3 行だけ＝Catalog.cs:123（財の行）・:229（const 88）・:350（ServiceRefPrice の or）・Validation.cs:73（飛ばす枝）。Markets[88]・需要・値段・作り手・保存に読み手は SimCore に 0。Runner・App・Display・Tests.Ui は 0。
+- Tests：GoodDurabilityTests.cs:14・:76・GoodIdGuardTests.cs:128・MilitaryTests.cs:334（市場の値を 1/100 と 100 倍）・:544（作り手が兵力を作らない）。文字列の "兵力" は goods.json 2 本・Catalog.cs・GoodIdGuardTests・SulfuricAcidSodaAshTests.cs:110（旧の参照価格の表の 1 行）・scripts の過去の台本 2 本（r1093/q1scan.py・smu1/kappa.py＝過去の生を読む台本・触らない）。
+- 兵の給与は市場を通らない：MilitaryTests:334 の注〈(145) 兵力の市場は削除した〉のとおり、給与は Pop.EarnedPerMonth へ直に届く。兵力 88 を入力に持つ製法は 0（goods.json の goodId 88 は 0 件）・どの財の inputs にも無い＝参照価格の再帰の外。器として使う読み手は無い（外す物は無い）。
+- 古い注入の台本 scripts/instruments/army/inj_fc3.py・mil2/inj_mil4.py は歴史の台本＝触れない（名乗る）。
+- 名簿 D:/PoB_work/ledger/抽象値の一掃_名簿.tsv に兵力の行は無い（grep 済み）。Catalog.cs の他の名簿の値には触れない（財の番号の詰めだけ）。
+消す
+ a 財 兵力（id 88）：Catalog.cs:123 の行・:229 MilitaryPowerId・:350 の or の 1 項。goods.json 2 本（根 :1840・PriceOfBread.SimCore/goods.json :1928＝埋め込みはこちら）。
+ b 番号を前へ詰める（89→88 … 126→125）：Catalog.cs の const（ChromeId 89・SodaAshId 90・AdvLaborId 91・FarmLaborId 92・RiceId 93・SpiritsId 94・MachineGunId 95・IroncladId 96・CheeseId 97・VegetableId 98・FertilizerId 99・FodderId 100・InfrastructureId 101・BookId 102・GasId 103・BuildingId 104・PotatoId 105・MaizeId 106・TinOreId 107・SaltpeterId 108・FurId 109・SilverId 110・GuanoId 111・TankId 112・DreadnoughtId 113・DomesticServiceId 114・CombustionEngineId 115・HousingId 116・HorseId 117・DynamiteId 118・BicycleId 119・MilitaryAircraftId 120・AutomobileId 121・ChemicalWeaponId 122・NewspaperId 123・RadioId 124・RefrigeratorId 125・CinchonaBarkId 126）。goods.json の id と inputs の goodId（165 本のうち 89 以上の物）。world.json の resources の 89 以上の数（州 57・植民地 22・抽象の標的の植民地 1＝世界データの財の番号の配列だけ。popK などの数字は触らない）。
+ c 計器・読み手：番号を直に書いた行は SimCore に 0（grep 済み＝数字の 89〜127 を財の意味で書いた行は Catalog の const だけ）。
+ d Validation.cs:73（兵力を飛ばす枝・1 行）。
+ e 試験：MilitaryTests.cs:544 の 1 本を消す。:334 は〈給与が予算どおり〉の主張だけを残す形へ（市場の値の拡縮の段と Arm の引数を外す・Assert の式 lo.earned>0 と earned>=budget*(1-1e-9) は残す）。GoodDurabilityTests:14・:76 の兵力の項。GoodIdGuardTests:128 の対。SulfuricAcidSodaAshTests.cs:110 の旧の参照価格の表の行。
+残す：研究者でなく兵士の層（Pop の SoldierPopIndex・SoldierPayBudget・Military.RecruitWage・EarnedPerMonth への直の給与）・兵器の財（小銃・弾薬ほか＝ver2.0 の後の整理）・ダイナマイトとクロム（束 γ）・Instruments の式・EventRecord.cs。
+
+[2b] 財の番号から作る物を全て先に数える（(1844) の教訓 ①）
+ (a) spend_s の slotId（Instruments.cs の ExtraSlot＝Catalog.Goods.Length＋番号）：財の数が 127→126、財 89 以上の slotId は 1 減る。→ --known-extra spend_s:slotId。（INSRAW の spend_s の slotId は財の番号か ExtraSlot の数字だけの列＝他に数字の財の列を持つ表は 0〔基準 s1 の全表で good・slot・input の名を持つ列のうち値が全部整数の列を走査＝spend_s の slotId のほかは件数の列だけ〕。）
+ (b) 成績表の〈下流の無い財〉の行：番号付きの名（107:錫鉱・115:内燃機関・96:装甲艦・113:弩級戦艦・78:電力・45:ゴム ほか）の 89 以上の番号が 1 減る（107→106・115→114・96→95・113→112）。件数と実測の数は同じ（兵力 88 は基準の行に出ない＝grep 済み）。台本 scripts/instruments/c252mp/armz_norm_mp.py＝基準の行の 89 以上の番号を 1 減らして比べる（改行は別に扱う）。
+ (c) 注視の表の鍵の宇宙：MONSUM の鍵の数え（an_mon.py の鍵＝国の名・同じ名に uid が 2 つ以上なら 名@uid）が、基準の mongood_s の兵力の鍵の数だけ減る。数え台本 scripts/instruments/c252mp/mon_mp_keys.py（基準の生だけから導く）。基準の鍵の宇宙 10668（第 2 段）・1389（第 1 段）→ 兵力 1 財ぶんの鍵だけ減る。
+ (d) 財の名を行の鍵に持つ計器の表：兵力の行があるのは mongood_s（goodName）・nationgood_s（good）・tradeskip_s（good）の 3 表だけ（基準の s1 で mongood 65・nationgood 1100・tradeskip 1118 行・10 種そろって 3 表だけ）。他の表の鍵は財の名でも兵力の行は 0。osolve_s の marketsCount・zeroTargetMarketsCount は各行で州の数だけ減る。台本 scripts/instruments/c252mp/rows_minus_mp.py（兵力の行だけを除いた基準が腕とバイト一致）・osolve_mp.py（(1843) の写し）。→ --rewritten-tables mongood_s・nationgood_s・tradeskip_s@rows_minus_mp.py,osolve_s@osolve_mp.py
+ (e) 休眠の探しの札の鍵は財の名（(1848) ik）＝番号を詰めても動かない。影響なし（名乗る）。
+ (f) その他の番号の使い方：財の番号を鍵に混ぜる hash（0x9E3779B1 など）は BilateralMarket の札だけで、ik で名に替わった。DeterministicRng・StateDigest は財の番号を混ぜない（grep 済み）。Catalog.Goods.Length は 127→126（読み手 約 85 行は配列の長さ・添字の範囲・財ごとの作業欄＝割る数に使う行は 0）。
+ 浮動小数の順序が変わる箇所：無い（財の相対の順は保つ・足す順は同じ）。ただし 兵力の市場の項が合計に 0 以外で入る所があれば合計の bit が動く＝腕 Z の判定に任せる（紙の台本では数えられない・1 種の参考の確かめを実装の後に回す）。
+
+[2c] 他の線との重なり
+- al（挙動）：Validation.cs の別の行（:157）・RetiredNameRosterTests.cs・Coefficients.cs・Instruments.cs・DormantIdentityTests.cs・WriterRatchetTests.cs は全ての線が自分の行だけを触る。mp が触るのは Validation.cs:73・RetiredNameRosterTests に 1 行・WriterRatchetTests の DeadMarketMonth 1 行（数が動く時だけ・★(749)）。Catalog.cs・goods.json・world.json は mp だけ（al は阿片 OpiumId の行は消すが財 OpiumId は残す＝Catalog.cs の財の行には触れない前提・al が Catalog.cs の行に触れるなら合流で解く）。
+- cr（道具）：scripts/instruments/ident/ident_check.py と scripts/instruments/c252cr だけ＝重ならない。
+
+[3] 足す試験と突然変異
+足す（PriceOfBread.Tests/MilitaryPowerAbolishedTests.cs・名簿に 1 行）
+ T1 反射で Catalog に MilitaryPowerId が無い。Catalog.Goods.Length==126・Goods[g].Id==g（0..125）・名 兵力 の財が無い・ChromeId==88・CinchonaBarkId==125。突然変異 M1：Catalog.cs に MilitaryPowerId の const を戻す → T1 と名簿が赤。
+ T2 goods.json（埋め込み）を直に読み、id が 0..125 で詰まり名と番号の対が Catalog.Goods と一致・world.json の resources が全て 0..125 の範囲・どの財の inputs の goodId も 0..125。突然変異 M2：goods.json に兵力の行（id 88）を戻す → T2 と GoodIdGuardTests が赤。M3：world.json の resources の 1 つを旧の番号（126）へ戻す → T2 と GoodIdGuardTests（世界データの財の番号）が赤。
+ 名簿：RetiredNameRosterTests に MilitaryPowerId の行を足す。突然変異 M4：Validation.cs に MilitaryPowerId の語を戻す → 名簿が赤。
+ MilitaryTests:334（書き直し）：兵の所得が給与の予算に届く（市場の値を使わない道）。突然変異 M5：EconomyStep の兵の給与を所得でなく別の欄へ足す形は〈SimCore に触れない線〉の外のため取らない＝代わりに、既存の 兵力の市場は無く…（:544 を消した後は :334 だけが給与の予算を守る）。:334 が〈earned>=budget〉で働く事は、:334 を元の形のままでも緑だった事と同じ主張＝新しい赤は作らない（名乗る）。
+ --tests-delta の予言：消す＝MilitaryTests:544 の 1 本。足す＝T1・T2 の 2 本（名簿は既存の本に 1 行・:334 は本数が同じ）。差＝+1。実測と違えば、合流の前に追記のコミットで直す。
+静的な件数・値の書き換え（★(764)）：GoodDurabilityTests.cs:34 の財の数 127→126・ElecInfraRemovalHydroTests.cs:18・19 の 127→126・HigherEduAbolishedTests.cs の冷蔵庫・金鶏樹皮の番号の Assert（125/126→124/125）と財の数 127→126・WriterRatchetTests.cs の DeadMarketMonth の宣言（兵力 1 財ぶん減る＝実測で取り直す・件数だけを写した番人）。SulfuricAcidSodaAshTests.cs:110 の旧の参照価格の表から兵力の行を除く。実測で他に出た財の数・番号の写しがあれば追記して名乗る。機構の向き・大きさの Assert は書き換えない。
+
+ソースを走査する番人の点検（㉘）：工業化度の読み手の許可表（RetiredNameRosterTests の 'Industrialization'）は触る行に〈Industrialization〉を含むか grep し、あれば表を取り直す（件数が予言と一致する時だけ）。`new MoneyStock(` の件数・route_anchors.tsv の鍵の行・WriterRatchetTests の宣言の表の他の行：触らない（差 0）。
+フルスイートは SKIPINS=1・Tests.Ui を含む・split_suite.sh で回す。
+
+[4] 合流の腕 Z の宣言（ident.sh の旗の字のまま）
+ --rewritten-tables mongood_s@scripts/instruments/c252mp/rows_minus_mp.py,nationgood_s@scripts/instruments/c252mp/rows_minus_mp.py,tradeskip_s@scripts/instruments/c252mp/rows_minus_mp.py,osolve_s@scripts/instruments/c252mp/osolve_mp.py
+ --known-extra spend_s:slotId
+ --cost-allow 消費：,価格：,最低賃金の籠の走査,中身の無い物：（予言：件数の行は〈中身の無い物：州×財〉が 1 財ぶん減る。(1843) の高等教育では 消費：・最低賃金の籠の走査・中身の無い物： が減り 価格： は不変だった。兵力は NonTradeable の役務なので 価格： が減るかは実測で決まる＝実測の行が他の見出しならその行を名指して追記する）
+ --tests-delta +1（[3] の予言）
+ --removed-cols・--added-tables・--grown-ok・--rows-grown-ok は無し。--saveleak --ng --stage2 は ident.cfg の既定どおり。
+ 読みの規則（結果の前に書く）：成績表 2 枚と素は、改行（CR）と〈下流の無い財〉の行の 89 以上の番号の −1 だけなら恒等と読む（armz_norm_mp.py）。注視の表は MONSUM の鍵の宇宙の差が兵力の鍵の数（mon_mp_keys.py）と同じなら恒等と読む。cearn_s・cpop_s の経路の行番号は既知の揺れ。
+ 恒等は 素 5 種・計器つき 10 種が m1848 と名乗り行を除いて全行一致（計器の表の差は上の宣言だけ）。
+
+[5] 採る条件：合流の腕 Z が〈判定: 恒等〉なら採る。一致しなければこの線を外して報告する（互換の層は足さない）。
+成績表・推定の秒・セーブ：成績表は上の読みの規則だけ違う・推定の秒は同じか下がる（±0 の予言）・セーブの形は欄が変わらない（財の数だけ減る）。
