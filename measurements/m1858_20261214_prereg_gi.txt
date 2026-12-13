@@ -1,0 +1,35 @@
+m1858 事前登録 gi（波254・仮番号 (1858)・恒等・App だけ・基線 m1856 c9f044598）
+署名: Claude Sonnet 5.5
+
+[1] 恒等の線・予言 0
+  SimCore・Runner・Display・Tests（SimCore の試験）は 0 行。変わるのは App の GoodIcons.cs（UriOf）・Assets/Goods のファイル名・Tests.Ui/GoodIconTests.cs だけ。
+  計算に触れない＝腕 Z の対象外。合流は SimCore と Runner の git diff が 0 行であることを記録に書く。
+  浮動小数の順序が変わる箇所：0。名簿（抽象値の一掃）の値：App の 2 ファイル（GoodIcons.cs・GoodIconTests.cs）に名簿の値は無い。
+
+[2] 消す物・残す物・読み手
+  直す：GoodIcons.UriOf(int) は Assets/Goods/<財の Id>.png を組む（注は〈名前の通り〉と書くが番号で引く＝食い違い）。
+    → Catalog.Goods[id].Name から Assets/Goods/<財の名>.png を組む。Of・OfKey（行の鍵は財の Id）・GoodIconConverter は形を変えない。
+  付け替え：Assets/Goods/0〜129.png（130 枚）を git mv で <財の名>.png へ。表は scripts/instruments/c254gi/map_icons.py が作り
+    measurements/m1858_20261214_gi_map.tsv に出す（各ファイルを最後に触れたコミット＝2901a3d2f・1085bfe02〔21 生ゴム・111 グアノ〕・14295ab3e〔128 ソーダ灰〕の
+    SimCore/goods.json の名で元の番号→名を決め、移した後の blob の hash の一致を列に書く）。
+  消す絵 4 枚（今の財に無い）：88 兵力・90 送電網・104 電化インフラ・125 高等教育（2901a3d2f の番号）。
+  予言：今の財 126 は全て絵を持つ（絵の無い財 0）・名の重複 0・ファイル名に使えない字 0・今の番号と絵の番号がずれる財 38。
+  読み手の grep（c9f044598）：App/Controls/TableView.cs:459（OfKey）・App/ViewModels/GameViewModel.Problems.cs:40（OfKey）・
+    App/Views/Pages/ProductionFlowPage.axaml:29・ProductionPage.axaml:163,:194（GoodIconConverter）・Tests.Ui/GoodIconTests.cs:19,:41,:42。
+    SimCore・Runner・Display・scripts・measurements の台本・POB_COEF・SaveGame に Assets/Goods を引く物は 0（grep の結果）。
+    計器の列見出し（invade_s の rationBuy_<番号>）は財の番号で絵とは無関係＝入れない。
+  他の線との重なり：su は SimCore/PolicyPreferences ほか・rn は Runner/計器ほか＝App・Assets は 0 行で重ならない。
+  申し送り：財の番号を詰める線は、数えにアイコンのファイル名を入れる必要が無くなる（名で引くため・(1844) の教訓 ①）。
+
+[3] 足す試験（PriceOfBread.Tests.Ui/GoodIconTests.cs）と突然変異
+  T1 全ての財に <名>.png がある（今の試験を名へ）。
+  T2 Assets/Goods のファイルの集合＝財の名の集合（余分な絵 0・不足 0）。
+  T3 UriOf(id) が Catalog.Goods[id].Name を引く（名の通りであることを、goods.json を自前で読んだ名とも突き合わせる＝期待値を Catalog から作らない）。
+  突然変異（差分は measurements/ にコミット）：
+    μ1 UriOf を番号へ戻す → T1 と T3 が赤。
+    μ2 消した絵を 1 枚戻す（例 兵力.png）→ T2 が赤。
+  ソースを走査する番人（㉘）：試験の書き換え 1 ファイル（GoodIconTests）・ソース走査の件数の番人に触れない＝件数の予言 0。
+  ㉘ の点検（grep）：工業化度の読み手の許可表・MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の宣言＝いずれも App の 2 ファイルと無関係＝触れない。
+
+[4] 腕 Z の宣言：なし（SimCore 0 行・計器の表に触れない）。合流は SimCore・Runner の diff 0 行を確かめて採る。
+[5] 判定：合流で SimCore・Runner の diff が 0 行・最後の木のフルスイート（SKIPINS=1・Tests.Ui を含む）緑なら採る。
