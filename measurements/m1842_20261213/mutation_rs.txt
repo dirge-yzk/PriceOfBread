@@ -1,0 +1,13 @@
+(1842) c250rs 突然変異の結果（㉚・使い捨ての木 D:/PoB_work/c250rs_work/mut＝7ecf474dc の detached・隔離ビルド D:/PoB_work/c250rs_mutart）
+呼び方：bash scripts/instruments/c250rs/mut_rs.sh <使い捨ての木> <出力> <ビルドの置き場>（当て方は mut_apply.py・試験ごとの結果は trx_outcome.py）
+回した試験：--filter "FullyQualifiedName~ReignitionSeatZeroTests"（4 本）。差分と試験の出力は mut/ の下。
+変異なしの木（7ecf474dc 以前の f238a3bca＋試験）：4 本とも緑（D:/PoB_work/c250rs_work/t2.log・関係クラス 170 本で失敗 0）。
+
+mu	G1	G2盤面	G2式	G3	予言（事前登録）
+mu1 席 0 の枝を外す（前の規則）	赤	緑	赤	緑	一致
+mu2 門の条件を外す	緑	緑	赤	緑	一致
+mu3 席 0 の条件を外す	緑	赤	緑	赤	G2盤面の赤は予言に無かった（席が正の工場にも 1 席の注文が立ち、採算 0 の盤面でも他の工場の注文が変わる）＝赤が 1 つ多いだけ
+mu4 採算を掛けない	緑	赤	赤	緑	一致
+mu5 非有限の否定形を外す	緑	緑	赤	緑	一致
+
+どの突然変異も少なくとも 1 本の門で赤。〈効きの無い実装〉＝mu1（前の規則と同じ）で G1 が赤。

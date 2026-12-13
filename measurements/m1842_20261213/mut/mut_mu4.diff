@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 74ca4d616..cb479fc9f 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2478,7 +2478,7 @@ public static class EconomyStep
+     internal static double SeatZeroOrderBase(Producer s, bool slotsOn, double gate, double boost, double profitFactor)
+     {
+         if (SeatZeroOrderOffForTest || !slotsOn || !FactoryEquipment.Eligible(s) || s.Scale != 0 || !(gate > 0) || s.Bankrupt) return -1.0;
+-        double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost * profitFactor;
++        double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost;
+         return double.IsFinite(v) && v > 0 ? v : 0.0;
+     }
+ 
