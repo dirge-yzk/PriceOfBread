@@ -107,3 +107,19 @@ G4 消した名が無い（反射）：World・NationPolicy・Coefficients・Reg
  mp：Catalog.cs（兵力の行）・goods.json・world.json・Validation.cs:73・GoodDurabilityTests・GoodIdGuardTests・MilitaryTests:334・:544＝この線は Catalog.cs と GoodIdGuardTests に触れない（Catalog.OpiumId を読むだけ）・Validation.cs は :157 だけ・MilitaryTests は :913・:1036 だけ。RetiredNameRosterTests・DormantIdentityTests・Coefficients.cs・Instruments.cs・docs/機能の台帳.md は自分の行だけ。
  cr：ident_check.py と scripts/instruments/c252cr/＝重ならない。
  owns の外に足す 1 行：scripts/instruments/flow262/route_anchors.tsv の Crime.cs の行（移し方と一緒に消す・他の線は触らない）。
+
+== 追記 1（実装の後・腕の前・前半の担当 Opus 5.5） ==
+ (a) 試験の件数の予言を直す：InstrumentsTests の〈窃盗の番人の判定は割れた鍵の国が…〉（1 本）も消した＝消した窃盗の列の番人だけが使う判定の口（TheftSplitVerdict・TouchedNations）の試験で、番人が消えて読み手 0。
+     PriceOfBread.Tests の Category!=FullLength＝4019 − 19 ＋ 4 ＝ 4004（予言）・FullLength 6 のまま・Tests.Ui は件数を変えない。
+ (b) 一覧に無かった書き換え（コンパイルで見つけた・旧の規則の番人ではなく消した名を使う設定の行）：
+     InstrumentColumnTests〈SellerReach_届きは三つの因子の積〉（阿片の漏れの因子と引数を消した・残る 3 因子の積の Assert は同じ式）。
+     InstrumentsTests〈開いた戦線の施行の結果…〉の阿片の輸出の軸→同じ真偽の軸の軍需輸出（期待の符号 7 は変えない＝後半のフルスイートで確かめる・赤なら区分を名乗って直す）・同じファイルの場面 B と C の阿片の保有の 1 行を消した（他の 3 法で同じ符号を起こす）。
+     InstrumentHookClosureTests の名簿から消えた置き場 HabitlgAccs・HabitlgSinks を外し、ClearedAtQuarterEnd（中身が HabitlgAccs だけ）を消した。PlayHarnessTests:343 の注。
+ (c) owns の外に触れた行：PriceOfBread.SimCore/Instruments/InstrumentsTg.cs の Habitlg の 2 行（表 habitlg_s の選びの旗）・scripts/instruments/flow262/route_anchors.tsv の Crime.cs の行（§8 で予告）・
+     PriceOfBread.Tests/InstrumentColumnTests.cs と上の InstrumentsTests の行。他の線（mp・cr）の持ち分とは重ならない。
+ (d) 〔履歴〕の印：消すコードに付いた 16 個の印（Diplomacy.cs#145〜#147・EconomyStep.cs#124・#127・#203・#234・#235・Instruments.cs#300・#415・#417・InstrumentsHabitlg.cs#1・#2・Simulation.cs#218・World.cs#29・#264・#265）は、
+     (1846) c251bx の前例の形でその場所の注に集めて残した（消えた印 0・docs/history は触らない）。
+ (e) 教訓 ①（同じ盤面で旧と新の規則を両方数える恒等の計器）は置かない：旗なしの削除の線で旧の規則の道がコードに残らない＝旧の量は基線の生（keep_1848）を read_al.py で数えて並べる（§5）。名乗る。
+ (f) 突然変異の結果：予言の表どおり（mu1→G2 赤・mu2→G3 赤・mu3→G1 赤・他は緑）＝measurements/m1849_20261213_mut_al.txt。
+ (g) 機能の台帳：錨の取り直しは scripts/instruments/c252al/reanchor_al.py（行のずれ 174 本・消した仕組みの行 15 本を消した印へ）。ledger_check の引けない錨 1582→1563・下側の門は通る。
+ (h) この追記は実装の後・腕の前に書いた（門・予言の数は変えていない・件数の予言だけ (a) で 1 本直した）。
