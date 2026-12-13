@@ -25,6 +25,7 @@ public static class EconomyStep
         public int[] ProducerCount = [];
         public double[] InputCost = [], ProdW = [], EffNeed = [];
         public double[] McOf = [];   // (1575) S08-047 ①供給で求めた mc（生産者ごと・Run の頭で NaN に戻す＝①を通らなかった生産者は④で求め直す）
+        public double[] SeatZero = [];   // (1842) c250rs 席 0 の再開の注文の元（1 席の能力×採算・生産者ごと・①の前に −1 へ戻す＝−1 は今の DesiredOutput を読む・月をまたいで持たない）
         public double[] TrickleFill = [];   // TrickleFill〔履歴 EconomyStep.cs#2〕
         public int[] EffChosen = [];
         public double[] GateOf = [];   // 生産者ごとの発見の門（Run の頭で全要素を書き、その Run の中だけで読む＝月をまたいで持たない・発見の段の後に古い値を残さない）
@@ -229,6 +230,7 @@ public static class EconomyStep
             s.InputCost = new double[np]; s.ProdW = new double[np];
             s.EffNeed = new double[np]; s.EffChosen = new int[np]; s.TrickleFill = new double[np];
             s.McOf = new double[np];   // (1575) S08-047
+            s.SeatZero = new double[np];   // (1842) c250rs ①の前に −1 で全要素を書く＝消さない
             s.Sleep = new byte[np];   // Run の頭で全要素を書く＝消さない
             s.GateOf = new double[np];   // 同上（Run の頭で全要素を書く）
         }
@@ -867,6 +869,7 @@ public static class EconomyStep
 
         // === ① 供給：能力＝労働（工業化度で生産性が上がる）。供給曲線。投入充足で律速（§9-A 注2）===
         var mcOf = scratch.McOf; System.Array.Fill(mcOf, double.NaN, 0, np);   // (1575) S08-047 ①の mc を④で使い回す（①を通らない生産者は NaN のまま）
+        var seatZero = scratch.SeatZero; System.Array.Fill(seatZero, -1.0, 0, np);   // (1842) c250rs ①を通らない生産者（眠り・倒産）は −1＝今の DesiredOutput を読む
         // (1144→1159) A-1 の写しを書く（読み手は清算と計器だけ）＝この環は全ての生産者の写しを書くか 0 へ戻す（清算は並べた生産者だけ 0 へ戻す）
         bool headsOn = coef.LaborRecipeHeadsShare > 0; int headsLp = -1; double headsShare = 1.0;   // (1758) c225pw 頭数の配りの POP ごとの写し（州の中だけ）
         double hydroEta = region.HydroEta();   // (1789) c235el 水の効き η＝H÷(H＋E＋D_w)（前の月の実際の産出で・州ごとに 1 回・下の水車と水力発電の能力に掛ける）
@@ -968,6 +971,7 @@ public static class EconomyStep
             if (insOn) Instruments.Slotcmp(world!, region, s, boost, profitFactor, sleep, eqOn, slotsOn);   // (1607) slotcmp_s（読むだけ）
             s.T1OutPrev = t1Prev; s.T1Base = t1Base; s.T1Mc = t1Mc;   // (1144) T1 A-1 の写し（流れの値・読み手は清算と計器だけ）
             s.DesiredOutput = s.Capacity * profitFactor;                  // 採算が合えば作りたい量（再点火トリクル用＝充足前）
+            seatZero[pi] = SeatZeroOrderBase(s, slotsOn, gate, Region.IsHydroRecipe(s) ? boost * hydroEta : boost, profitFactor);   // (1842) c250rs 席 0 の再開の注文の元（席 0 でなければ −1・DesiredOutput は変えない・水の効きは能力の行と同じく掛ける）
             produced[s.GoodId] += s.Output;
         }
         if (costL is not null)   // 熱いループの中で台帳に足さず局所の和を周の後に足す〔履歴 EconomyStep.cs#136〕
@@ -1261,13 +1265,14 @@ public static class EconomyStep
             // ★(spi) 休んだ生産者（この月の産出0・作りたい量0＝採算の率0）は下の段が 0 を足すか 0 を書くだけ＝飛ばす（恒等）：
             //   投入の需要 Output×eq＝0・再点火 max(0, 割合×作りたい量−産出)×eq＝0（trickleFill は 0 のまま）・
             //   効率化材の量 Output×…＝0（effChosen は −1 のまま＝読み手は effNeed＞0 のときだけ選んだ財を読む）。財の生産者の数（上）は数える。
-            if (s.Output == 0 && s.DesiredOutput == 0) continue;
+            double reigBase = ReignitionBase(s, seatZero[pi]);   // (1842) c250rs 再点火の注文の元（席 0 の工場は 1 席の能力×採算・他は DesiredOutput）
+            if (s.Output == 0 && reigBase == 0) continue;
             foreach (var inp in s.Inputs)
             {
                 double eq = inp.QtyPerOutput;   // (1750) c223se 電化の省人（EffectiveQty）は消した＝名前どおりの量
                 // 経1：Output ベースの投入は通常の需要＝配給され、消費され、支払われる。〔履歴 EconomyStep.cs#186〕
                 inputNeed[inp.GoodId] += s.Output * eq;
-                double trickle = Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * eq;   // 供給ベースを超える再点火分＝止まった工場の再開発注
+                double trickle = Math.Max(0, coef.ReignitionDemandFrac.Value * reigBase - s.Output) * eq;   // 供給ベースを超える再点火分＝止まった工場の再開発注
                 trickleFill[pi] += trickle * region.Markets[inp.GoodId].Price;   // 発注額（下で持ち主の予算を通してから需要へ入れる＝A3）
                 // 新＝**止まった工場の持ち主が払い、売った側がその金を受け取る**。〔履歴 EconomyStep.cs#187〕
             }
@@ -1313,7 +1318,7 @@ public static class EconomyStep
             trickleFill[pi] = fill;   // 以後は生産者ごとの充足率（決済が同じ量を再現して請求する）
             if (!(fill > 0)) continue;
             foreach (var inp in s.Inputs)
-                inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * inp.QtyPerOutput * fill;
+                inputTrickle[inp.GoodId] += Math.Max(0, coef.ReignitionDemandFrac.Value * ReignitionBase(s, seatZero[pi]) - s.Output) * inp.QtyPerOutput * fill;
         }
 
         // 2 か所で止める：①月初（ここ・家計の与信の分岐の前＝負の穴を借りて埋めて買う形を避ける）②買う場所（下の `affordable`＝②の塵は月初の床では届かない）。〔履歴 EconomyStep.cs#192〕
@@ -1779,7 +1784,8 @@ public static class EconomyStep
         {
             if (sleep[pi] == 1) continue;   // continue〔履歴 EconomyStep.cs#279〕
             var s = region.Producers[pi];
-            if (s.Output == 0 && s.DesiredOutput == 0)
+            double reigBase = ReignitionBase(s, seatZero[pi]);   // (1842) c250rs 上の投入の段と同じ読み口（この 2 つの段の間に seatZero と DesiredOutput は書かれない）
+            if (s.Output == 0 && reigBase == 0)
             {   // ★(spi) 休んだ生産者（上の投入の段で飛ばした個体と同じ条件＝この 2 つの段の間に産出と作りたい量は書かれない）＝代金は全て 0（量が 0）・
                 //   効率化材の量も 0＝下の充足の平滑は目標 0 へ同じ式で寄せる（状態はこれと投入費だけ・(1750) c223se 電化率と蒸気率は欄ごと消した）。
                 s.EffFill = PoliticalQuantities.Toward(s.EffFill, 0, coef.FillInertia);
@@ -1795,7 +1801,7 @@ public static class EconomyStep
                 ic += pay;
                 revenue[inp.GoodId] += pay;
                 // 売った側の売上へそのまま入れる（請求と受け取りが同じ額＝厳密保存）。〔履歴 EconomyStep.cs#281〕
-                double tb = clearPrice[inp.GoodId] * Math.Max(0, coef.ReignitionDemandFrac.Value * s.DesiredOutput - s.Output) * eq * trickleFill[pi] * ration[inp.GoodId];
+                double tb = clearPrice[inp.GoodId] * Math.Max(0, coef.ReignitionDemandFrac.Value * reigBase - s.Output) * eq * trickleFill[pi] * ration[inp.GoodId];
                 trickleBill += tb;
                 revenue[inp.GoodId] += tb;
             }
@@ -2461,6 +2467,24 @@ public static class EconomyStep
         }
         return output;
     }
+
+    /// <summary>(1842) c250rs 試験だけが立てる口：真の間は <see cref="SeatZeroOrderBase"/> が −1 を返す＝席 0 の再開の注文を出さない前の規則（同じ盤面で前と後を比べる単体の試験の対照）。
+    /// 係数でも状態でもない（スレッドごと・セーブに載らない・シミュの中で書く所は無い）。</summary>
+    [System.ThreadStatic] internal static bool SeatZeroOrderOffForTest;
+
+    /// <summary>(1842) c250rs 席 0 の再開の注文の元（月の作業の値・純関数）。席の道がある州（<paramref name="slotsOn"/>）の席になる工場（<see cref="FactoryEquipment.Eligible"/>）で、
+    /// 席が 0（Scale＝0）・発見の門が開き・倒産でない物は〈1 席の能力（λ0÷素の l×その月の倍率）×採算〉。それ以外は −1（＝<see cref="ReignitionBase"/> が今の DesiredOutput を読む）。
+    /// 否定形：倍率か採算が NaN・非正・無限なら 0（注文 0）。能力の環が 1 回だけ呼び、再点火の段と請求の段が同じ値を読む。</summary>
+    internal static double SeatZeroOrderBase(Producer s, bool slotsOn, double gate, double boost, double profitFactor)
+    {
+        if (SeatZeroOrderOffForTest || !slotsOn || !FactoryEquipment.Eligible(s) || s.Scale != 0 || !(gate > 0) || s.Bankrupt) return -1.0;
+        double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost * profitFactor;
+        return double.IsFinite(v) && v > 0 ? v : 0.0;
+    }
+
+    /// <summary>(1842) c250rs 再点火の注文の元の量の読み口（1 本）：<paramref name="seatZero"/>（<see cref="SeatZeroOrderBase"/> の値）が 0 以上ならそれ、−1 なら DesiredOutput（前と同じ値）。
+    /// 読み手＝投入の段の休みの判定・再点火の発注・持ち主の予算を通した後の需要・決済の請求の 4 か所。</summary>
+    internal static double ReignitionBase(Producer s, double seatZero) => seatZero >= 0 ? seatZero : s.DesiredOutput;
 
     /// <summary>
     /// 投入1単位あたりの費用（限界費用の投入分）。〔履歴 EconomyStep.cs#374〕
