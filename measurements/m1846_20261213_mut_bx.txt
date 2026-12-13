@@ -1,0 +1,6 @@
+m1846 c251bx 突然変異の結果（署名：Claude Sonnet 5.5・台本 scripts/instruments/c251bx/mut_bx.sh と同 mut2.sh）
+M1 World に UnequalTreatyInForce の 1 行を戻す → RetiredNameRosterTests 赤（失敗 1・合格 4）
+M3 CanalGate.RequirementMet を常に真 → 新しい試験 運河の門は発見の行が分かった時だけ開く が赤（旧の TechLevelRemovalTests だけでは緑のまま＝穴だったので試験を足した）
+M3b RequirementMet を requires なしも閉じる形へ → 同じ試験が赤
+M4 CanalGate に型でない名 Megaprojects の欄を足す → RetiredNameRosterTests 赤（注の中の名は番人が除くので緑＝注での変異は無効）
+元の木：同じ試験は緑

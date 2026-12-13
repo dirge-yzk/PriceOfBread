@@ -79,7 +79,7 @@ public class ImmigrationDemandSaveObTests
         foreach (var s in (MultiNationSim[])[sim, back, zeroed])
         {
             var w = s.Nations[0].World;
-            Assert.False(w.UnequalTreatyInForce, "前提が崩れた：条約港");
+            Assert.Equal(0.0, Politics.ForeignPortShare(w));   // 前提が崩れた：港の外国の持分
             Assert.Equal(ImmigrationLaw.Open, w.Policy.ImmigrationRestriction);
             Assert.True(Government.GateInfo(w, PolicyAxis.ImmigrationRestriction, true, (int)ImmigrationLaw.Selective).Ok, "前提が崩れた：締める 1 段が門で止まる");
             new UtilityAgent().DecideQuarter(w);

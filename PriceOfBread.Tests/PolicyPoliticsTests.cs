@@ -85,15 +85,15 @@ public class PolicyPoliticsTests
     {
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
-        double before = Politics.Discontent(w, c, p, coord, 0);
+        double before = Politics.Discontent(w, c, p);
         double refBefore = p.LivingRef;
 
         p.SetFill(p.NeedFill - 0.2);                                        // 盤面を悪くする
-        double worse = Politics.Discontent(w, c, p, coord, 0);
+        double worse = Politics.Discontent(w, c, p);
         Assert.True(worse > before, $"生活水準が落ちたのに不満度が増えない（{before} → {worse}）");
 
         p.SetFill(p.NeedFill + 0.2);                                        // 盤面を元に戻す
-        Assert.Equal(before, Politics.Discontent(w, c, p, coord, 0));  // ★厳密一致＝記憶が無い
+        Assert.Equal(before, Politics.Discontent(w, c, p));  // ★厳密一致＝記憶が無い
         Assert.Equal(refBefore, p.LivingRef);                          // ★純関数＝盤面を1つも書かない（参照点の初期化はループ側の仕事）
     }
 
@@ -105,29 +105,23 @@ public class PolicyPoliticsTests
 
         p.SetFill(0.95); p.LivingRef = 0.5;                      // 生活水準が参照点を上回る＝失望が負（体制への支持）
         Assert.True(Politics.LivingWant(p) < 0, "前提が崩れた：失望が負になっていない（LivingRefWeight を確認）");
-        Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));     // 下側＝0（負のまま下流のガードへ流さない）
+        Assert.Equal(0.0, Politics.Discontent(w, c, p));     // 下側＝0（負のまま下流のガードへ流さない）
 
         p.SetFill(0.0); p.LivingRef = 1.0; c.WantWeight = 2.0;   // 失望が満額で重みが1超＝素の和は1を超える
         Assert.True(c.WantWeight * Politics.LivingWant(p) > 1.0, "前提が崩れた：素の和が1を超えていない");
-        Assert.Equal(1.0, Politics.Discontent(w, c, p, coord, 0));     // 上側＝1
+        Assert.Equal(1.0, Politics.Discontent(w, c, p));     // 上側＝1
     }
 
     [Fact]
-    public void 不満度は既定で法の隔たりも物差しの切替も読まない_旧の経路の切替は対照()   // 段1-3＝モードフラグ1本（DiscontentLawGap 既定0）。(1398) c149sd 点火で既定の不満度は D＝Clamp01(W×Pos(R−s))＝声の項（法の隔たり）を読まない＝旧の番人を新しい規則へ書き換えた（㉜ の改め）
+    public void 不満度は生活の失望だけを読み法の隔たりも政体座標も読まない()   // 段1-3＝モードフラグ1本（DiscontentLawGap 既定0）。(1398) c149sd 点火で既定の不満度は D＝Clamp01(W×Pos(R−s))＝声の項（法の隔たり）を読まない＝旧の番人を新しい規則へ書き換えた（㉜ の改め）
     {
         var (sim, p, coord) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
-        Assert.Equal(0.0, new Coefficients().DiscontentLawGap);
         double living = System.Math.Clamp(c.WantWeight * Politics.LivingWant(p), 0, 1);
         Assert.Equal(0.8 * 0.1, living, 12);                           // 手計算：0.8×失望 0.1
 
-        // 既定＝物差しの切替（DiscontentLawGap）が 0 でも 1 でも、法の隔たりの引数が 0 でも 1 でも、生活の失望だけ
-        foreach (double lg in new[] { 0.0, 1.0 })
-        {
-            c.DiscontentLawGap = lg;
-            Assert.Equal(living, Politics.Discontent(w, c, p, coord, 0.0));
-            Assert.Equal(living, Politics.Discontent(w, c, p, coord, 1.0));
-        }
+        // 生活の失望だけ（(1846) 法の隔たりの引数と係数 DiscontentLawGap を消した）
+        Assert.Equal(living, Politics.Discontent(w, c, p));
     }
 
     [Fact]
@@ -138,11 +132,11 @@ public class PolicyPoliticsTests
         // ⚠政体は座標も動かすので、**同じ距離を渡して**発言権の実在だけを変える
         w.Polity = Polity.Republic; w.SecretBallot = SecretBallotLaw.Secret;
         // (1670) DiscontentRaw は消えた＝声の項の序列は、声の項が掛ける (1−発言権) の発言権 EffectiveVoice の序列で見る（隔たり 1.0×意識の項は盤面で固定）
-        double secret = Politics.EffectiveVoice(w, c, p), dSecret = Politics.Discontent(w, c, p, coord, 0);
+        double secret = Politics.EffectiveVoice(w, c, p), dSecret = Politics.Discontent(w, c, p);
         w.SecretBallot = SecretBallotLaw.Open;
-        double open = Politics.EffectiveVoice(w, c, p), dOpen = Politics.Discontent(w, c, p, coord, 0);
+        double open = Politics.EffectiveVoice(w, c, p), dOpen = Politics.Discontent(w, c, p);
         w.Polity = Polity.Absolutist;                                  // 非議会政体＝票はあるが選挙が実在しない
-        double paper = Politics.EffectiveVoice(w, c, p), dPaper = Politics.Discontent(w, c, p, coord, 0);
+        double paper = Politics.EffectiveVoice(w, c, p), dPaper = Politics.Discontent(w, c, p);
 
         Assert.True(secret > 0, $"秘密投票の発言権が 0＝序列の比べが空振り（{secret}）");
         Assert.True(open < secret, $"公開投票が秘密投票より宥まっている（公開の発言権 {open} ≧ 秘密 {secret}）");
@@ -299,7 +293,7 @@ public class PolicyPoliticsTests
         // 腕1＝生活が落ちた（失望0.4→不満度 0.8×0.4=0.32）が闘争度は低い（0.20）＝**不満度が参加を決める**
         var (w1, pop1) = 参加の盤面(militancy: 0.20, drop: 0.4);
         var p1 = w1.Regions[0].Pops[0];
-        double d1 = Politics.Discontent(w1, w1.Coef, p1, PoliticalQuantities.DriftedPolityCoord(w1.Polity, w1.Suffrage, w1.Coef), 0);
+        double d1 = Politics.Discontent(w1, w1.Coef, p1);
         Assert.Equal(0.8 * 0.4, d1, 12);                               // 手計算
         Assert.Equal(d1 * pop1, 参加の総和(w1).Size, 6);
 
@@ -1266,9 +1260,8 @@ public class PolicyPoliticsTests
             for (int q = 0; q < 20; q++)
             {
                 sim.Run(1);
-                var dCoord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, w.Coef); var dLawGap = w.Coef.DiscontentLawGap > 0 ? PolicyPreferences.LawGap(w) : [];   // ★(1310) 不満度は FactionSnapshot.DiscontentOf の入口（座標と法の隔たり）で取る
                 double sat = 0, mil = 0, size = 0, sav = 0;
-                foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p, dCoord, dLawGap) * p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
+                foreach (var p in w.AllPops()) { if (p.Closed || p.IsSoldier) continue; sat += p.Satisfaction * p.Size; mil += p.Militancy * p.Size; size += p.Size; milC[p.ClassId] += p.Militancy * p.Size; sizeC[p.ClassId] += p.Size; discC[p.ClassId] += FactionSnapshot.DiscontentOf(w, p) * p.Size; if (Politics.IsMassPop(p)) sav += p.Savings.Value; }
                 satAvg += sat / System.Math.Max(1e-9, size); milAvg += mil / System.Math.Max(1e-9, size); paidAvg += w.LastTaxPollPerMonth.Value; savAvg += sav; k++;
             }
             return (w.PollTax, satAvg / k, milAvg / k, paidAvg / k, savAvg / k, milC, sizeC, discC);

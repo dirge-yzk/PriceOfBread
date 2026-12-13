@@ -147,8 +147,6 @@ public class DormantIdentityTests
         "PopDebtDriven",                // POP個人債務の主フラグ（0＝誰も読み書きしない厳密恒等）
         // ★（(1694) c205fl で DiscoveryCarrierDownstream は旗ごと焼いて消えた）DiscoveryPriceInitFromCost・DiscoveryCarrierDownstream（流れG）・DomesticServiceProductivity（既定 0.30）は 2026-10-17 (388) で**点火**＝この表から外した。
         // ★SilverParityFromRatio（世界銀価格を同一市場内の 銀/金鉱 比から作る・E→平均→E の自己参照を断つ）は 2026-11-02 (775) に 1 で**点火**（腕 B）＝この表から外した。(1168) で旗ごと焼き込んだ（RetiredFields）。
-        "DiscontentLawGap",             // ★二量分離 段1（2026-09-09）＝不満度（導出量）の「法の隔たり」の物差しを PolicyPreferences.LawGap へ（0＝旧＝4軸座標の距離）。
-                                        //   ⚠段1は Politics.Discontent の**読み手がゼロ**なので、この係数はどちらの値でも世界を動かさない（点火は段2＝読み手を付けるとき）
         // ★NonElectiveSeatsEmpty（(1099) c105gp 非選挙の政体で議席を空にする）は 2026-11-13 に 1 で**点火**＝この表から外した。旗 0 の経路の番人は NonElectiveSeatsTests（旗を明示）。
         // ★ParliamentSeatsWithoutGap（(1118) c108ps 開院の条件を思想の有無へ）は 2026-11-14 に 1 で**点火**＝この表から外した。旗 0 の経路の番人は ParliamentSeatsWithoutGapTests・NonElectiveSeatsTests（旗を明示）。
         // ★B-03（WarFeverUsesBudgetShare）は 2026-09-03 に 1.0 で**点火**＝この表から外した。

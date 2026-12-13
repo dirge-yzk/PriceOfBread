@@ -24,7 +24,7 @@ public class ImmigrationLawTargetTests
             r.FoodFill = 1.0; r.HousingFill = 1.0;
             if (Catalog.LaborId < r.Markets.Length) r.Markets[Catalog.LaborId].LastShortage = 0;
         }
-        Assert.False(w.UnequalTreatyInForce, "前提が崩れた：条約港");
+        Assert.Equal(0.0, Politics.ForeignPortShare(w));   // 前提が崩れた：港の外国の持分
         SetLaw(w, law);
         return w;
     }

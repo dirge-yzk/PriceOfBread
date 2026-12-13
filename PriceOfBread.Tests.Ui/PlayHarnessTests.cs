@@ -519,7 +519,7 @@ public class PlayHarnessTests
             p.LivingRef = 0.7; p.NeedTotal = 1.0; p.NeedMet = 0.4 - 0.001 * (n % 7);                               // 生活の失望が 0 でない盤面（開幕は参照点＝今で 0＝0＝0 の空振りになる）
             p.Consciousness = 0.2 + 0.05 * (n % 9); p.Literacy = 0.15 + 0.04 * (n % 11);   // 意識と識字を散らす（法の項が立つ盤面でも不満度は読まない）
             double wantLiving = c.WantWeight * Politics.LivingWant(p);
-            double d = Politics.Discontent(w, c, p, regime, 0);
+            double d = Politics.Discontent(w, c, p);
             Assert.Equal(!(wantLiving > 0) ? 0 : wantLiving > 1 ? 1 : wantLiving, d);
         }
         Assert.True(n > 50, "前提が崩れた：POP が少ない");

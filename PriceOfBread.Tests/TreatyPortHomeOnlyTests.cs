@@ -18,29 +18,28 @@ public class TreatyPortHomeOnlyTests
     }
 
     [Fact]
-    public void 植民地格の港だけの持分では条約港が立たず関税も目減りしない()
+    public void 植民地格の港だけの持分では港の持分が立たず関税も目減りしない()
     {
         var w = Britain();
         var col = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
         Politics.AddForeignShare(col, "テスト国", 0.5);
-        Assert.False(w.UnequalTreatyInForce);
         Assert.Equal(0.0, Politics.ForeignPortShare(w), 15);
         Assert.Equal(1.0, InternationalMarket.ForeignPortTariffScale(w), 15);
     }
 
     [Fact]
-    public void 本国格と統合の港の持分なら条約港が立つ()
+    public void 本国格と統合の港の持分なら港の持分が立つ()
     {
         var w = Britain();
         var core = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Core && r.SumPopulation() > 0);
         Politics.AddForeignShare(core, "テスト国", 0.5);
-        Assert.True(w.UnequalTreatyInForce);
+        Assert.True(Politics.ForeignPortShare(w) > 0);
         core.ForeignShares[0] = 0;
-        Assert.False(w.UnequalTreatyInForce);
+        Assert.Equal(0.0, Politics.ForeignPortShare(w));
         var integ = w.Regions.First(r => r.IsPort && r.Tier == RegionTier.Colonial && r.SumPopulation() > 0);
         integ.Tier = RegionTier.Integrated;   // 合成の盤面：開幕に Integrated の港が無くても規則を確かめる
         Politics.AddForeignShare(integ, "テスト国", 0.5);
-        Assert.True(w.UnequalTreatyInForce);
+        Assert.True(Politics.ForeignPortShare(w) > 0);
     }
 
     [Fact]

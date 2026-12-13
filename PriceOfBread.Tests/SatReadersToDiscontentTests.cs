@@ -32,7 +32,7 @@ public class SatReadersToDiscontentTests
         var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
         var pops = Active(w);
         Assert.True(pops.Count > 50);
-        foreach (var p in pops) Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));
+        foreach (var p in pops) Assert.Equal(0.0, Politics.Discontent(w, c, p));
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class SatReadersToDiscontentTests
         Assert.Equal(pa.Count, pb.Count);
         for (int i = 0; i < pa.Count; i++)
         {
-            double a = FactionSnapshot.Participation(wa, pa[i], coord, []), b = FactionSnapshot.Participation(wb, pb[i], coord, []);
+            double a = FactionSnapshot.Participation(wa, pa[i]), b = FactionSnapshot.Participation(wb, pb[i]);
             Assert.Equal(a, b, 12);
             Assert.Equal(0.8 * 0.1, a, 12);   // D＝0.8×落差 0.1（手計算）＝闘争度 0.9 より小さい盤面
         }
@@ -70,10 +70,10 @@ public class SatReadersToDiscontentTests
         {
             var w = Board(g, 0.0); var c = w.Coef;
             var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
-            foreach (var p in Active(w)) Assert.Equal(0.8 * g, Politics.Discontent(w, c, p, coord, 0), 12);
+            foreach (var p in Active(w)) Assert.Equal(0.8 * g, Politics.Discontent(w, c, p), 12);
         }
         var wn = Board(-0.2, 0.0);   // R＜s（成長期）＝Pos で 0
-        foreach (var p in Active(wn)) Assert.Equal(0.0, Politics.Discontent(wn, wn.Coef, p, PoliticalQuantities.DriftedPolityCoord(wn.Polity, wn.Suffrage, wn.Coef), 0));
+        foreach (var p in Active(wn)) Assert.Equal(0.0, Politics.Discontent(wn, wn.Coef, p));
     }
 
     // ── (1385) c147wb 2 つ目の半分の器：AI の不穏と信任が大衆の層の不満度の平均 D̄ を読む（旗 1）。期待値は試験の中のリテラル（D＝0.8×(R−s)・D̄＝その平均） ──
@@ -126,7 +126,7 @@ public class SatReadersToDiscontentTests
             var coord = PoliticalQuantities.DriftedPolityCoord(w.Polity, w.Suffrage, c);
             var pops = Active(w);
             Assert.True(pops.Count > 50, $"前提：POP が少ない {pops.Count}");
-            foreach (var p in pops) Assert.Equal(0.0, Politics.Discontent(w, c, p, coord, 0));
+            foreach (var p in pops) Assert.Equal(0.0, Politics.Discontent(w, c, p));
             Assert.Equal(0.0, Politics.AvgMassDiscontent(w));
             Assert.Equal(0.0, UtilityAgent.UnrestOf(w));
             Assert.Equal(0.3, NationalScore.MeanSatisfaction(w), 9);   // 前提：満足度は低い（旧の式 0.62−満足度 なら不穏は 0.32 になる盤面）
