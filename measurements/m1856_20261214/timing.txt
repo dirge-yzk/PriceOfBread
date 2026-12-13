@@ -1,0 +1,26 @@
+plan_start 12-14 01:16 / lines 01:21〜02:22 / merge_start 12-14 02:26（fetch）
+merge_start 12-14 02:27
+prediction b2860ec3b 02:29
+merge A cf1bd1b80 B 8d677f97a 02:29
+suite0 start 02:29:41 tree 8d677f97a
+suite0 end 02:43:34 4004 green
+full start 02:43:52
+armz start 02:43:52 tree cf1bd1b80
+s11 start 02:43:52 tree 8d677f97a E:
+full+saveleak end 03:13:59 FullLength 6/6 savetest OK leakhunt ok
+s11 end 03:14:45 est 232.0
+readS11 start 03:15:48
+armz check1 03:23:42 不一致（invfin_s 10 本 HEADER＝宣言の字の形）・recheck start 03:24:08
+armz recheck end 03:30:27 判定: 恒等
+armz raw deleted 03:30:49
+m start 03:30:52 tree 8d677f97a D:
+b5 start 03:31:07 tree 8d677f97a E:（次の腕 Z の B5 のため）
+b5 end end=2026-12-14 03:40:12
+readS11 end 03:45:19
+keep a11 mv 03:45:43
+m end 03:51:19
+readM start 03:51:27
+readM end 04:09:24
+keep base_ins mv 04:09:31
+old keep D:/PoB_work/keep_1848・E:/PoB_work/keep_1844 deleted 04:12:20
+records 04:12〜 04:14
