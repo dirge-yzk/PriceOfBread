@@ -218,10 +218,12 @@ public class SubstInstrumentTests
     public void s3の見出しは13本で末尾に並ぶ()
     {
         var h = Instruments.SubstHeaderText.Split('\t');
+        int hl = Instruments.SubstHlHeaderText.Split('\t').Length;   // (1838) c249hl：s3 の後ろ（右端）に λ の流れの列を足した＝s3 の位置は末尾から hl の列の数だけ前
+        Assert.Equal(6, hl);
         Assert.Equal(13, S3Names.Length);
-        Assert.Equal(S3Names, h.Skip(h.Length - 13).ToArray());
+        Assert.Equal(S3Names, h.Skip(h.Length - hl - 13).Take(13).ToArray());
         Assert.Equal(h.Length, h.Distinct().Count());
-        Assert.Equal("s2NewOverOld", h[h.Length - 14]);   // 既存の列の並びは変えない（s3 は s2 の後ろ）
+        Assert.Equal("s2NewOverOld", h[h.Length - hl - 14]);   // 既存の列の並びは変えない（s3 は s2 の後ろ）
     }
 
     [Fact]
