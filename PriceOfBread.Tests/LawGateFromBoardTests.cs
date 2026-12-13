@@ -95,21 +95,16 @@ public class LawGateFromBoardTests
     }
 
     [Fact]
-    public void 反トラストと同業組合の新しい目標は下げる向きに書かない()
+    public void 反トラストの新しい目標は下げる向きに書かない()
     {
         // 帯（1/3〜1/2）：現行の法がすでに談合禁止以上なら書かない（独占の解体を談合禁止へ引き下げる目標を立てない）。1/2 超は常に上の段。
         var w = Four().Nations[0].World;
-        w.Coef.GuildLawGate = 1;
         SetHomeUrban(w, 0.42);
         w.Antitrust = AntitrustLaw.None;      Assert.Equal(AntitrustLaw.CartelBan, UtilityAgent.AntitrustTargetFromBoard(w));
         w.Antitrust = AntitrustLaw.CartelBan; Assert.Null(UtilityAgent.AntitrustTargetFromBoard(w));
         w.Antitrust = AntitrustLaw.Trustbust; Assert.Null(UtilityAgent.AntitrustTargetFromBoard(w));   // 引き下げの CartelBan を書かない
-        w.Guild = GuildLaw.Full;    Assert.Equal(GuildLaw.Limited, UtilityAgent.GuildTargetFromBoard(w));
-        w.Guild = GuildLaw.Limited; Assert.Null(UtilityAgent.GuildTargetFromBoard(w));
-        w.Guild = GuildLaw.None;    Assert.Null(UtilityAgent.GuildTargetFromBoard(w));                  // 廃止済みの保護を戻す Limited を書かない
         SetHomeUrban(w, 0.7);
         w.Antitrust = AntitrustLaw.CartelBan; Assert.Equal(AntitrustLaw.Trustbust, UtilityAgent.AntitrustTargetFromBoard(w));   // 1/2 超は上の段へ
-        w.Guild = GuildLaw.Limited;           Assert.Equal(GuildLaw.None, UtilityAgent.GuildTargetFromBoard(w));
         SetHomeUrban(w, 0.2);
         w.Antitrust = AntitrustLaw.Trustbust; Assert.Null(UtilityAgent.AntitrustTargetFromBoard(w));   // 1/3 を割っても書かない（現行を保つ）
     }
@@ -122,7 +117,7 @@ public class LawGateFromBoardTests
             var w = Four().Nations[0].World;
             SetIndustrialization(w, ind); SetHomeUrban(w, urban);
             var p = new NationPolicy();
-            UtilityAgent.DecideModernLaws(w, p, UtilityAgent.Stance.Modernize);
+            UtilityAgent.DecideModernLaws(w, p);
             return p.Antitrust;
         }
         // 都市の割合を読む
@@ -145,28 +140,6 @@ public class LawGateFromBoardTests
         Assert.Equal(1.0, UtilityAgent.HomeUrbanShare(w));
     }
 
-    // ================= L3 同業組合の門 =================
-
-    [Fact]
-    public void 同業組合の願いはゲート正のときだけ_線は反トラストと同じ()
-    {
-        GuildLaw Target(double gate, double ind, double urban)
-        {
-            var w = Four().Nations[0].World;
-            w.Coef.GuildLawGate = gate;
-            SetIndustrialization(w, ind); SetHomeUrban(w, urban);
-            var p = new NationPolicy { Guild = GuildLaw.Full };
-            UtilityAgent.DecideModernLaws(w, p, UtilityAgent.Stance.Modernize);
-            return p.Guild;
-        }
-        Assert.Equal(GuildLaw.Full, Target(0, 0.0, 0.7));     // ゲート 0＝書かない
-        Assert.Equal(GuildLaw.Full, Target(1, 0.0, 0.2));     // 都市 0.2＜1/3＝書かない
-        Assert.Equal(GuildLaw.Limited, Target(1, 0.0, 0.42)); // 1/3〜1/2＝制限
-        Assert.Equal(GuildLaw.None, Target(1, 0.0, 0.7));     // 1/2 超＝廃止
-        Assert.Equal(GuildLaw.Full, Target(1, 0.6, 0.0));     // 工業化度は読まない（旧の式なら 0.6＝制限）
-        Assert.Equal(GuildLaw.Full, Target(1, 0.8, 0.0));     // 同（旧の式なら 0.8＝廃止）
-    }
-
     // ================= 対称 =================
 
     [Fact]
@@ -175,7 +148,7 @@ public class LawGateFromBoardTests
         var sim = Four();
         var w = sim.Nations[0].World;
         SetLiteracy(w, 0.5); SetHomeUrban(w, 0.42); SetIndustrialization(w, 0.1);
-        bool g0 = UtilityAgent.GoldWishFromBoard(w); var a0 = UtilityAgent.AntitrustTargetFromBoard(w); var h0 = UtilityAgent.GuildTargetFromBoard(w);
+        bool g0 = UtilityAgent.GoldWishFromBoard(w); var a0 = UtilityAgent.AntitrustTargetFromBoard(w);
         // 他国の世界も同じ式（国別の特例なし）：同じ盤面の値を日本に置いても同じ答え
         var j = sim.Nations[1].World;
         SetLiteracy(j, 0.5); SetHomeUrban(j, 0.42);

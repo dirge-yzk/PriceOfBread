@@ -21,7 +21,7 @@ public class TradeClearingTests
         sim.Coef.ClearingIdleSearchQuarters = 1;   // ★(403) 清算の機構の試験は全ての行が探す世界で見る（既定の 4 だと取引も不足も無い行は最初の清算で番の四半期だけ探す＝ClearingScopeTests が見る）
         var gd = sim.Nations[0].World.Region.Goods
             .First(g => !g.IsColonial && !g.NonTradeable && g.Tier != GoodTier.Staple && !g.GrainChain
-                        && Array.IndexOf(sim.Coef.MilitaryExportGoods, g.Id) < 0);
+                        && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, g.Id) < 0);
         double wp = sim.Market.Price[gd.Id];
         var all = new List<Region>();
         foreach (var n in sim.Nations)

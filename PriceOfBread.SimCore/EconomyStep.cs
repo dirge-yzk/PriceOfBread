@@ -569,26 +569,7 @@ public static class EconomyStep
 
     // 〔履歴 EconomyStep.cs#55〕
 
-    /// <summary>
-    /// 〔履歴 EconomyStep.cs#56〕
-    /// </summary>
-    internal static double[]? GuildShares(Region region, Coefficients coef, World? world, out double guildDeg)
-    {
-        guildDeg = 0;
-        if (!(coef.GuildLawGate > 0 && coef.GuildRentPremium > 0 && region.ArtisanPopIndex >= 0 && world is not null && (guildDeg = Privileges.GuildDegree(world)) > 0)) return null;
-        int ngoods = region.Goods.Count;
-        var tot = new double[ngoods]; var art = new double[ngoods];
-        foreach (var pr in region.Producers)
-        {
-            if (pr.GoodId < 0 || pr.GoodId >= ngoods || !(pr.Output > 0)) continue;
-            tot[pr.GoodId] += pr.Output;
-            if (pr.LaborPopIndex == region.ArtisanPopIndex && pr.OwnerPopIndex == region.ArtisanPopIndex) art[pr.GoodId] += pr.Output;
-        }
-        var share = new double[ngoods];
-        for (int g = 0; g < ngoods; g++) share[g] = tot[g] > Eps ? PoliticalQuantities.Clamp01(art[g] / tot[g]) : 0;
-        return share;
-    }
-
+    // 〔履歴 EconomyStep.cs#56〕同業組合の取り分（職人の自営レシピの財の割合）は (1853) で消した（台帳 A033・A079）。
     /// <summary>
     /// 独占レント（塩(6)の王室の gabelle・茶(74)の東インド会社）の上乗せ率＝premium×独禁法係数（MonopolyRentFactor）。〔履歴 EconomyStep.cs#57〕
     /// </summary>
@@ -597,9 +578,9 @@ public static class EconomyStep
          : premium * r.MonopolyRentFactor;   // MonopolyRentFactor〔履歴 EconomyStep.cs#58〕
 
     /// <summary>
-    /// 買い手が払う価格の楔＝(1+stateMonop+distM+monRent+guildRent)×(1−insure) の5項。〔履歴 EconomyStep.cs#59〕
+    /// 買い手が払う価格の楔＝(1+stateMonop+distM+monRent)×(1−insure) の4項（同業組合の項は (1853) で消した）。〔履歴 EconomyStep.cs#59〕
     /// </summary>
-    internal static (double stateMonop, double distM, double monRent, double guildRent, double insure) BuyerWedge(Region region, Coefficients coef, int gi, bool isService, double[]? guildShare, double guildDeg)
+    internal static (double stateMonop, double distM, double monRent, double insure) BuyerWedge(Region region, Coefficients coef, int gi, bool isService)
     {
         double stateMonop = region.StateMonopolyMargins is { } ctr && gi >= 0 && gi < ctr.Length && ctr[gi] > Eps
             ? ctr[gi] * (1.0 - coef.StateMonopolyLeakMax * (1.0 - region.AdminFill))   // StateMonopolyLeakMax〔履歴 EconomyStep.cs#60〕
@@ -608,8 +589,7 @@ public static class EconomyStep
         double insure = gi == coef.MedicalGoodId ? Math.Clamp(region.InsuranceCoverage, 0, InsuranceCoverageCap) : 0;
         // 塩の王室専売・茶の東インド会社独占＝買い手価格に上乗せ（専売の上乗せと同型）。上乗せ率は独禁法の段（AntitrustLaw の CartelBan・Trustbust が MonopolyRentFactor を下げる）で変わる。徴収は決済（qty確定時）で保有popへ。
         double monRent = gi == Catalog.SaltId || gi == Catalog.TeaId ? MonopolyDegree(region, coef, coef.MonopolyRentPremium) : 0;
-        double guildRent = guildShare is not null && gi >= 0 && gi < guildShare.Length ? coef.GuildRentPremium * guildDeg * guildShare[gi] : 0;
-        return (stateMonop, distM, monRent, guildRent, insure);
+        return (stateMonop, distM, monRent, insure);
     }
 
     /// <summary>
@@ -1374,14 +1354,13 @@ public static class EconomyStep
         // ★純記帳の準備だけ＝ここでは何も決めない（力学の読み手はゼロ）。〔履歴 EconomyStep.cs#198〕
         int popClassLen = 0;
         foreach (var p in region.Pops) if (p.ClassId >= popClassLen) popClassLen = p.ClassId + 1;
-        // 唯一定義＝GuildShares（ProductionDiag も同じものを呼ぶ）〔履歴 EconomyStep.cs#199〕
-        double[]? guildShare = GuildShares(region, coef, world, out double guildDeg);
+        // 〔履歴 EconomyStep.cs#199〕同業組合の取り分は (1853) で消した。
         // 主食の台帳（前計算 1 段＋決済後の締め 1 段）は常に走る（旧の旗 2 本は焼き込み済み・c201fc）。〔履歴 EconomyStep.cs#200〕
         Instruments.FdDiag? fdd = Instruments.On ? Instruments.FdBegin(region) : null;   // fdd〔履歴 EconomyStep.cs#201〕
         double[] fdSelf = [], fdOvf = [], fdDfc = []; bool f2 = coef.StapleTwoTier > 0; int f2S = 0, f2N = 0; bool f2Stk = coef.StapleTwoTierStock > 0;   // (1714) f2＝食の 2 段の段 1・f2S＝主食の数（並びの先頭）・f2N＝2 回目に訪れる籠の財の数・(1723) f2Stk＝旗 StapleTwoTierStock（2 回目の最後の財の留め）
         {
             StapleFoodPrepare(region, coef, scratch, demandGate, stapleMeanRatio, regionLandFactor, ng, fdd);
-            fdSelf = scratch.StapleSelf; fdOvf = scratch.FoodOvf; fdDfc = scratch.FoodDfc; if (f2) f2N = StapleTwoTierHead(region, coef, scratch, demandGate, produced, isService, guildShare, guildDeg, fdSelf, consumeOrder, ngoods, ng, costL, out f2S); if (insOn) Instruments.F2Head(world!, region);   // (1714) 頭で λ・M・借りの不足・2 回目の順（計器 f2_s は旗によらず自分の式で λ を数える）
+            fdSelf = scratch.StapleSelf; fdOvf = scratch.FoodOvf; fdDfc = scratch.FoodDfc; if (f2) f2N = StapleTwoTierHead(region, coef, scratch, demandGate, produced, isService, fdSelf, consumeOrder, ngoods, ng, costL, out f2S); if (insOn) Instruments.F2Head(world!, region);   // (1714) 頭で λ・M・借りの不足・2 回目の順（計器 f2_s は旗によらず自分の式で λ を数える）
             if (costL is not null) costL[CostLedger.StapleLedgerPops] += (long)region.Pops.Count;   // 計算量の台帳：前計算 1 段＋決済後の締め 1 段
         }
         // 飛ばす側でも GoodNeed・GoodDemand には +0 を書く（財ごとの作業欄＝飛ばすと前の財の値が残る）。〔履歴 EconomyStep.cs#202〕
@@ -1426,12 +1405,12 @@ public static class EconomyStep
                 && gi != Catalog.EducationId && gi != Catalog.NewspaperId
                 && !(isService[gi] && good.BaseNeed > 0);
             // ★必要の無い財は楔・価格弾力の冪を求めない（計算量・恒等）：下で使うのは POP のループ（needless なら回さない）と後段の POP のループ（同）だけ＝needless の財では値が読まれない。
-            double stateMonop = 0, distM = 0, monRent = 0, guildRent = 0, insure = 0, buyerPrice = 0, priceFactor = 0;
+            double stateMonop = 0, distM = 0, monRent = 0, insure = 0, buyerPrice = 0, priceFactor = 0;
             if (!needless)
             {
                 // BuyerWedge〔履歴 EconomyStep.cs#208〕
-                (stateMonop, distM, monRent, guildRent, insure) = BuyerWedge(region, coef, gi, isService[gi], guildShare, guildDeg);
-                buyerPrice = usePrice * (1 + stateMonop + distM + monRent + guildRent) * (1 - insure);
+                (stateMonop, distM, monRent, insure) = BuyerWedge(region, coef, gi, isService[gi]);
+                buyerPrice = usePrice * (1 + stateMonop + distM + monRent) * (1 - insure);
                 // 自己価格弾力（基準からの乖離→需要）と交差弾力（主食内の相対価格による再配分）を**指数空間で一度に合成し単一クランプ**する（audit #8）。〔履歴 EconomyStep.cs#209〕
                 double elasMax = good.Tier switch { GoodTier.Daily => coef.DemandElasticityMaxDaily, GoodTier.Luxury => coef.DemandElasticityMaxLuxury, _ => coef.PriceFactorMax };
                 // 買えるかは予算制約が決める＝買えなければ FoodMet<FoodNeed で飢える。〔履歴 EconomyStep.cs#210〕
@@ -1629,7 +1608,7 @@ public static class EconomyStep
                     // 経13：補助のベースを基礎価格(m.Price)から税・流通込み総額へ揃える（buyerPrice の (1-insure) と整合）。〔履歴 EconomyStep.cs#259〕
                     double insureBase = m.Price * (1.0 + (stateMonop + distM));
                     double subsidy = qty * insureBase * insure;   // 健康保険(#3)：医薬品の購入費の insure 割合を国家が肩代わり（insure>0 は医薬品のみ）
-                    double pay = qty * m.Price * (1 + stateMonop + distM + monRent + guildRent) - subsidy;  // 専売＋流通マージン＋独占レント＋同業組合の上乗せ込み − 国家負担分＝popの実支払い
+                    double pay = qty * m.Price * (1 + stateMonop + distM + monRent) - subsidy;  // 専売＋流通マージン＋独占レント込み − 国家負担分＝popの実支払い
                     p.PaidPerMonth += new MoneyPerMonth(pay);
                     if (insSpend is not null) Instruments.AddSpend(insSpend, p.ClassId, gi, pay, qty, qty * m.Price, qty * m.Price * (stateMonop + (monRent > 0 && !(gi == Catalog.TeaId && region.InvestorPopIndex >= 0 && region.InvestorPopIndex < region.Pops.Count) ? monRent : 0)));   // InvestorPopIndex〔履歴 EconomyStep.cs#260〕
                     if (insEnt is not null && !p2) insEnt.Pay(insI, ration[gi], buyerPrice);   // buyerPrice〔履歴 EconomyStep.cs#261〕
@@ -1638,19 +1617,13 @@ public static class EconomyStep
                     if (foodTier && (!f2 || !staple || (p2 && coi == f2S + f2N - 1)))   // (1714) 旗 1 の主食は 2 回目の最後の財でだけ（届かない分は次の財へ持ち越す）・(1723) 旗 Stock＝1 も最後の財で 1 度だけ
                     {
                         double unfilled = f2Stk && p2 ? scratch.F2R[fdI] - qty : p.GoodDemand - qty;   // (1723) 旗 Stock＝1 は POP の届かなかった残りの必要（F2R はこの財の届いた量を :1807 で引く前）＝籠 2 財以上でも残りを最後の財（籠の最も高い財）の買い値で留める（旗 0 の (1714) と同じ式）
-                        if (unfilled > 0) { double hold = unfilled * m.Price * (1 + stateMonop + distM + monRent + guildRent) - unfilled * insureBase * insure; if (f2Stk && p2 && hold > p.RemainingBudget) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0; p.RemainingBudget -= hold; }   // (1723) 留めは残りの予算で買える分まで（予算の縛り＝StapleWant2 の afford と同じ形）
+                        if (unfilled > 0) { double hold = unfilled * m.Price * (1 + stateMonop + distM + monRent) - unfilled * insureBase * insure; if (f2Stk && p2 && hold > p.RemainingBudget) hold = p.RemainingBudget > 0 ? p.RemainingBudget : 0; p.RemainingBudget -= hold; }   // (1723) 留めは残りの予算で買える分まで（予算の縛り＝StapleWant2 の afford と同じ形）
                     }
                     revenue[gi] += qty * m.Price;             // 消費者の支払い（税・マージン抜き）を売上へ（実支払いベース＝保存の要）
                     region.StateSpent[(int)TreasuryCat.Welfare] += subsidy;             // 国家の医療費負担（国庫→生産者＝保存。pop が払わない分を国庫が補填）
                     region.StateSpent[(int)TreasuryCat.StateMonopoly] -= qty * m.Price * stateMonop;   // 専売は国庫へ（StateSpentの負値＝国庫収入。Treasury-=StateSpent で精算＝保存）
                     region.CumStateMonopolyRevenue += qty * m.Price * stateMonop;   // 診断：専売益の累積（UI予算表示）
                     if (distM > 0) region.Pops[region.MerchantPopIndex].EarnedPerMonth += new MoneyPerMonth(qty * m.Price * distM);   // 流通マージン＝商人の収入（消費者→商人で保存）
-                    if (guildRent > 0)   // ★特権 段4：同業組合の上乗せ＝職人へ（消費者→職人で保存）。台帳＝取り分（PrivilegeLedgerEnabled>0）
-                    {
-                        double guildPay = qty * m.Price * guildRent;
-                        region.Pops[region.ArtisanPopIndex].EarnedPerMonth += new MoneyPerMonth(guildPay);
-                        if (coef.PrivilegeLedgerEnabled > 0) Privileges.Record(world!, Privileges.Guild, guildPay);
-                    }
                     if (monRent > 0)   // タスクC：独占レント＝茶(74)は資本家(東インド会社)へ・塩(6)は国庫(王室のgabelle)へ（消費者→保有者で保存）
                     {
                         double monPay = qty * m.Price * monRent;
@@ -2556,7 +2529,7 @@ public static class EconomyStep
     /// 好む食に回す割合 λ＝(B_λ−C_min)÷(C_pref−C_min) を 0〜1 に収めた値（予算の制約の角の解・M≦0・p_min が無い・C_pref≦C_min なら 1・(1838) B_λ＝月の流れ＝StapleLamBudget）・借りの不足 C_min−B（B のまま）を書く。
     /// (1718) 旗 StapleTwoTierStock＝1 は C_min＝M×（州の市場の必要の和を籠の在庫＋産出まで安い順に詰めた費用÷詰めた量＝StapleCheapFill）。
     /// 返り値＝2 回目に訪れる籠の財の数（F2Order に買い値の安い順・同じ値は Id 順）。stapleCount＝消費の並びの先頭の主食の数。</summary>
-    private static int StapleTwoTierHead(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, bool[] isService, double[]? guildShare, double guildDeg,
+    private static int StapleTwoTierHead(Region region, Coefficients coef, Scratch sc, double[] demandGate, double[] produced, bool[] isService,
         double[] fdSelf, Good[] consumeOrder, int ngoods, int ng, long[]? costL, out int stapleCount)
     {
         int np = region.Pops.Count;
@@ -2577,8 +2550,8 @@ public static class EconomyStep
             double e = g.BaseNeed * demandGate[id];   // 消費のループの effBaseNeed と同じ式（旗 1 は動物性の補正を掛けない）
             if (e == 0.0) continue;   // 必要の無い主食は籠に入れない（消費のループも回さない）
             sc.F2E[id] = e;
-            var (sm, dm, mr, gr, ins) = BuyerWedge(region, coef, id, isService[id], guildShare, guildDeg);
-            double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr + gr) * (1 - ins);   // 消費のループの buyerPrice と同じ式
+            var (sm, dm, mr, ins) = BuyerWedge(region, coef, id, isService[id]);
+            double bp = Math.Max(region.Markets[id].Price, Eps) * (1 + sm + dm + mr) * (1 - ins);   // 消費のループの buyerPrice と同じ式
             sc.F2Bp[id] = bp;
             if (region.Markets[id].Stock + produced[id] > 0 && bp < pMin) pMin = bp;
             int k = n++;

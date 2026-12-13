@@ -1320,7 +1320,7 @@ public class MilitaryTests
         ConscriptionLaw Decide(World x, ConscriptionLaw from, double total, double army)
         {
             x.SecurityThreat = total; x.SecurityThreatArmy = army; x.Policy.ConscriptionLaw = from;
-            decide.Invoke(null, [x, x.Policy, UtilityAgent.Stance.Industrialize]);
+            decide.Invoke(null, [x, x.Policy]);
             return x.Policy.ConscriptionLaw;
         }
         Assert.False(w.AtWarNow, "前提が崩れた：仏が交戦中");
@@ -1432,7 +1432,7 @@ public class MilitaryTests
         {
             x.ConscriptionLaw = cur; x.Policy.ConscriptionLaw = from;
             x.SecurityThreatOwnMass = own; x.SecurityThreatArmy = own * share / (1 - share);
-            decide.Invoke(null, [x, x.Policy, UtilityAgent.Stance.Industrialize]);
+            decide.Invoke(null, [x, x.Policy]);
             return x.Policy.ConscriptionLaw;
         }
         w.SerfEmancipation = ReformLevel.Full;   // 皆兵の門を開く（上げの上限＝皆兵）
@@ -1448,7 +1448,7 @@ public class MilitaryTests
         Assert.Equal(V, Decide(w, S, S, 0.0));    // 陸軍の不安0（分母は正＝定まっている）＝志願を目標
         Assert.Equal(S, Decide(w, S, S, 0.0, own: 0));   // 分母0（定まらない＝単一国）＝現状維持（0 を「不安なし」と読まない）
         w.SecurityThreatOwnMass = 100; w.SecurityThreatArmy = double.NaN; w.ConscriptionLaw = U; w.Policy.ConscriptionLaw = U;
-        decide.Invoke(null, [w, w.Policy, UtilityAgent.Stance.Industrialize]);
+        decide.Invoke(null, [w, w.Policy]);
         Assert.Equal(U, w.Policy.ConscriptionLaw);   // NaN＝現状維持
         // (c) 交戦中は下げない・戦争が終わった最初の四半期は動かさない
         var sim = Frozen152("フランス", "スペイン");

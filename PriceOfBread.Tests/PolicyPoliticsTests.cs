@@ -505,12 +505,12 @@ public class PolicyPoliticsTests
         Assert.Equal(std, w.StateMonopolyMargins[gi]);
         // 実効＝標準率×(1−漏れの最大×(1−AdminFill))＝EconomyStep.BuyerWedge の唯一定義（min(商品率, 天井) は消えた・漏れは 2026-09-30 (127) に係数へ）
         var r = w.Region;
-        double stateMonop = EconomyStep.BuyerWedge(r, w.Coef, gi, isService: false, guildShare: null, guildDeg: 0).stateMonop;
+        double stateMonop = EconomyStep.BuyerWedge(r, w.Coef, gi, isService: false).stateMonop;
         Assert.Equal(std * (1.0 - w.Coef.StateMonopolyLeakMax * (1.0 - r.AdminFill)), stateMonop, 12);
         // 外すと厳密に0（2値＝率の中間という状態を作れない）
         Assert.True(w.SetStateMonopolyOn(gi, false), "材を外せない");
         Assert.Equal(0.0, w.StateMonopolyMargins[gi]);
-        Assert.Equal(0.0, EconomyStep.BuyerWedge(r, w.Coef, gi, isService: false, guildShare: null, guildDeg: 0).stateMonop);
+        Assert.Equal(0.0, EconomyStep.BuyerWedge(r, w.Coef, gi, isService: false).stateMonop);
     }
 
     // ★★主張の書き直し（2026-09-20 作者裁定R2「これは政治問題ではなく生産マネジメントの範囲」）。

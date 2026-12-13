@@ -64,7 +64,7 @@ public class ClearingFillInstrumentTests
         {
             double frac = 0.20 + 0.025 * i;
             var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
-            var gd = sim.Nations[0].World.Region.Goods.First(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Array.IndexOf(sim.Coef.MilitaryExportGoods, x.Id) < 0);
+            var gd = sim.Nations[0].World.Region.Goods.First(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, x.Id) < 0);
             int g = gd.Id; double wp = sim.Market.Price[g];
             var all = new List<Region>();
             sim.Coef.ClearingIdleSearchQuarters = 1; sim.Coef.ClearingPartnerScope = 1;

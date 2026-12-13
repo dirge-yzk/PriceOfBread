@@ -409,37 +409,6 @@ public class ProductionDiagTests4
         Assert.True(later > 0, "同じ州に同じ財の個体が2つ以上ある州が無い＝先頭の規約を試していない");
     }
 
-    /// <summary>M5（2026-09-11）ON経路：同業組合法を点火した英8Qで、職人の自営レシピの財に GuildRent が立ち（積み上げ表が pop の実支払いと合う）、
-    /// 買い手価格の恒等式が同業組合項込みで閉じ、5項はエンジンの唯一定義（EconomyStep.GuildShares／BuyerWedge）と厳密一致する。
-    /// 旧＝診断が5項を書き写して同業組合項を欠いていた（自己整合の番人は赤にならない時限バグ）。</summary>
-    [Fact]
-    public void 価格の分解は同業組合の上乗せをエンジンと同じ1本から拾う()
-    {
-        var sim = new Simulation(NationConfig.Britain().ToScenario(41), new NullAgent());
-        var w = sim.World;
-        w.Coef.GuildLawGate = 1; w.Coef.GuildRentPremium = 0.15;
-        sim.Run(8);
-        Assert.Equal(GuildLaw.Full, w.Guild);
-        int withGuild = 0, checkedGoods = 0;
-        foreach (var r in w.Regions)
-        {
-            double[]? share = EconomyStep.GuildShares(r, w.Coef, w, out double deg);
-            Assert.NotNull(share); Assert.True(deg > 0);
-            for (int gi = 0; gi < Catalog.Goods.Length && gi < r.Markets.Length; gi++)
-            {
-                var p = ProductionDiag.ExplainPrice(w, r, gi);
-                checkedGoods++;
-                double btol = 1e-9 * System.Math.Max(1.0, System.Math.Abs(p.BuyerPrice));
-                Assert.True(System.Math.Abs(p.RebuiltBuyerPrice - p.BuyerPrice) <= btol,
-                    $"{r.Name}／{Catalog.Goods[gi].Name}：買い手の積み上げ {p.RebuiltBuyerPrice} ≠ 買い手価格 {p.BuyerPrice}");
-                Assert.Equal(gi < share!.Length ? w.Coef.GuildRentPremium * deg * share[gi] : 0.0, p.GuildRent);   // 唯一定義＝厳密一致
-                if (p.GuildRent > Eps) withGuild++;
-            }
-        }
-        Assert.True(checkedGoods > 100, $"検査した財が少なすぎる（{checkedGoods}）");
-        Assert.True(withGuild > 0, "職人の自営レシピの財に同業組合の上乗せが1つも立たない＝配線漏れ");
-    }
-
     /// <summary>M6（2026-09-11）：独占レントの度合の唯一定義＝EconomyStep.MonopolyDegree（物理側）。塩の独占レント＝Premium×度合（★(605) 工業化度の項は削除＝度合は独禁法の係数だけで決まる）、
     /// Privileges の表示は Active 州の最大。</summary>
     [Fact]

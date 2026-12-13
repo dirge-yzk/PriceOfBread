@@ -103,9 +103,7 @@ public class DormantIdentityTests
         "PrivilegeLedgerEnabled",       // 特権の台帳（段1・観測のみ）＝0で1命令も走らない
         "PrivilegeStripMilitancy",      // 特権システム 段3＝剥離の怒り（PrivilegeLedgerEnabled>0 が前提）＝0で加算なし
         "PrivilegeMonopolyInLedger",    // 特権システム 段5前半＝特許会社の取り分を台帳へ（記帳のみ）
-        "GuildLawGate",                 // 特権システム 段4＝同業組合法の主ゲート（法が動かない）
         // ★LaborFloorOffGate・LaborBandFloorOffGate・MinimumWageLawGate（(469) 労働の下限の撤去と最低賃金法）は 2026-10-20 (475) の合流で 2・1・1 へ**点火**＝この表から外した。LaborBandFloorOffGate は (1175) で旗ごと焼いた（RetiredFields）。
-        "GuildRentPremium",             // 特権システム 段4＝職人の上乗せ（0＝なし）
         "MintParitySells",             // ★器（2026-09-07）＝床の standing offer を両側に（平価の上で準備を平価売り＝平価買いの逆操作）＝0で従来（片側）
         // ★NationalismFromDispersion・UnificationWarWeary（(1249) c127nr）は 2026-11-20 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は NationalismUnificationTests が旗を明示して持つ）
         // ★UnificationSkipFormed（(1258) c128uf）は 2026-11-20 に 1 で**点火**＝この表から外した（旗 0 の経路の番人は UnificationSkipFormedTests が旗を明示して持つ）
@@ -276,7 +274,7 @@ public class DormantIdentityTests
         "ReactionFromLoss",
         "ResearcherFrac",
         // SeaEscortPerTradeValue は 2026-10-01 (151) に係数ごと削除（通商保護は割合の形）＝外した・SilverStandardIndThreshold は 2026-10-04 (210) に係数ごと削除＝外した
-        "SoeSaleMilitancyCeil", "SpecialistExitBanPrefScale",
+        "SoeSaleMilitancyCeil",
     ];
 
     /// <summary>★休眠の棚卸し（2026-10-11 (253)・measurements/dormant_20261011.tsv の行き先「消す」）で削除した係数の名簿＝**再び入れたら赤**。

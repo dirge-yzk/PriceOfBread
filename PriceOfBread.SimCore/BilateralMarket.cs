@@ -24,10 +24,10 @@ public sealed partial class InternationalMarket
     /// 目標−在庫＋需要×pow−domQ（在庫はこの清算で着いた量を含む＝輸入を 2 度引かない・(1577) 旗 TradeBuyFillsStockGap は焼き込んだ）。</summary>
     internal static double BuyPriceQty(Market m, double pow, double domQ) => m.TargetStock + m.LastDemand * pow - domQ - m.Stock;
 
-    /// <summary>(1392) 売り手の届き＝access×軍需の輸出の届き×孤立の輸出の因子（掛ける順はこのまま）。</summary>
-    internal static double SellerReach(double access, double milAcc, double tariff, Coefficients c)
+    /// <summary>(1392) 売り手の届き＝access×孤立の輸出の因子（掛ける順はこのまま・(1853) 軍需の輸出の届きを消した）。</summary>
+    internal static double SellerReach(double access, double tariff, Coefficients c)
     {
-        double a = access * milAcc;
+        double a = access;
         if (c.IsolationExportWeight > 0) a *= IsolationExportFactor(tariff, c);
         return a;
     }
@@ -228,7 +228,7 @@ public sealed partial class InternationalMarket
         public Dictionary<string, int> TransitPortOwner = new();
         public List<(int user, int owner, Region r)> TransitUses = [];
         public Good?[] GoodById = [];
-        public double[] ExRate = [], Tar = [], Corn = [], MilExportAcc = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [], PremRecv = [];
+        public double[] ExRate = [], Tar = [], Corn = [], ShipShare = [], ImportVal = [], ExportVal = [], PartnerStd = [], PartnerBal = [], PartnerTot = [], PremRecv = [];
         public bool[] NatAnyHostile = [], SuezOkN = [], PanOkN = [], Ok = [];
         public double[][] NatHostility = [], ImpTop = [], ExpTop = [], ExpByGood = [], ImpByGood = [];
         public TrEntry[] Tr = new TrEntry[512];
@@ -349,14 +349,12 @@ public sealed partial class InternationalMarket
         foreach (var g in nations[0].World.Region.Goods) goodById[g.Id] = g;
 
         var exRate = ClearScratch.Fit(ref sc.ExRate, nn); var tar = ClearScratch.Fit(ref sc.Tar, nn); var corn = ClearScratch.Fit(ref sc.Corn, nn);
-        var milExportAcc = ClearScratch.Fit(ref sc.MilExportAcc, nn);
         for (int i = 0; i < nn; i++)
         {
             var w0 = nations[i].World;
             exRate[i] = w0.FxRate;
             tar[i] = TariffRate(w0, c);
             corn[i] = CornFactor(w0.CornLaws);
-            milExportAcc[i] = w0.MilitaryExportAccess();
         }
 
         var dip = nations[0].World.Diplomacy;
@@ -795,7 +793,6 @@ public sealed partial class InternationalMarket
 
             double weightAdd = WeightMarginAdd(g);
             double Wg = Catalog.TransportWeight(g);
-            bool milGood = Array.IndexOf(c.MilitaryExportGoods, g) >= 0;
 
             sellers.Clear();
             for (int t = 0; t < tc; t++)
@@ -805,7 +802,7 @@ public sealed partial class InternationalMarket
                 double lp = lpOf[t];
                 if (lp <= 1e-9 || m.Stock <= 1e-9) continue;
                 int ni = tr[t].nation;
-                double sellAcc = SellerReach(tr[t].access, milGood ? milExportAcc[ni] : 1.0, tar[ni], c);   // (1392) 売り手の届き＝売り手の一覧と成約で 1 本
+                double sellAcc = SellerReach(tr[t].access, tar[ni], c);   // (1392) 売り手の届き＝売り手の一覧と成約で 1 本
                 if (sellAcc <= 1e-12) continue;
                 double availS = m.Stock - m.TargetStock;
                 if (!(availS > 1e-12)) continue;
@@ -813,7 +810,7 @@ public sealed partial class InternationalMarket
             }
             if (sellers.Count == 0) { ts?.NoSellers(g); continue; }
             sellers.Sort((a, b) => a.Price != b.Price ? a.Price.CompareTo(b.Price) : nameRank[a.Node].CompareTo(nameRank[b.Node]));   // (1575) S07-053 同値は州の名の文字の順位で比べる（名の比べと同じ符号＝順は旧のまま）
-            if (ts is not null) { ts.GoodBegin(sellers.Count); for (int s0 = 0; s0 < sellers.Count; s0++) ts.AddSeller(sellers[s0].Node, sellers[s0].Price); ts.SellerSide(tr, tc, lpOf, mktOf, g, milGood, milExportAcc); }
+            if (ts is not null) { ts.GoodBegin(sellers.Count); for (int s0 = 0; s0 < sellers.Count; s0++) ts.AddSeller(sellers[s0].Node, sellers[s0].Price); ts.SellerSide(tr, tc, lpOf, mktOf, g); }
 
             var left = ClearScratch.Fit(ref sc.Left, sellers.Count);
             for (int s = 0; s < sellers.Count; s++) left[s] = sellers[s].Stock;
@@ -1067,7 +1064,7 @@ public sealed partial class InternationalMarket
                         rpT = RefGold(gd, tr[t].r, exRate[ni]);
                         xPriceOn = rpT > 1e-9 && unitA > 1e-9;
                         if (xPriceOn) powVal = DetMath.Pow(rpT / unitA, twoEps);
-                        sellAccB = SellerReach(tr[snA].access, milGood ? milExportAcc[siA] : 1.0, tar[siA], c);
+                        sellAccB = SellerReach(tr[snA].access, tar[siA], c);
                         rpS = RefGold(gd, tr[snA].r, exRate[siA]);
                         frA = freightRate > 1e-12 ? freightRate * bestKmA / Diplomacy.DistanceNormKm : 0.0;
                         crossA = siA != ni;

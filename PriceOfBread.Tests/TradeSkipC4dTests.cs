@@ -73,11 +73,10 @@ public class TradeSkipC4dTests
         var mk = new Market[3]; var lp = new double[3];
         for (int i = 0; i < 3; i++) { mk[i] = new Market { Stock = 10, TargetStock = i == 0 ? 2 : 10 }; lp[i] = 1.0; }
         a.GoodBegin(1); a.AddSeller(0, 1.0);
-        a.SellerSide(tr, 3, lp, mk, 0, true, [1.0, 0.0]);
+        a.SellerSide(tr, 3, lp, mk, 0);   // (1853) 軍需の門を消した＝州 2（国 1・在庫≦目標）は在庫の区分へ
         Assert.Equal(1, a.At(0, 0, Instruments.TsCol.OgAcc0));
         Assert.Equal(0, a.At(0, 0, Instruments.TsCol.OgStock));
-        Assert.Equal(1, a.At(1, 0, Instruments.TsCol.OgMil));
-        Assert.Equal(0, a.At(1, 0, Instruments.TsCol.OgStock));
+                Assert.Equal(1, a.At(1, 0, Instruments.TsCol.OgStock));
     }
 
     /// <summary>ガード終わりの行の反復の内訳：縛った項の分類（最小の項・同値は左）と、ガードで終わった行だけが gd 列へ足される（他の理由の行は足さない）。</summary>

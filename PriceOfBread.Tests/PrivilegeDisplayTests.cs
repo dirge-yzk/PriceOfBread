@@ -6,7 +6,7 @@ namespace PriceOfBread.Tests;
 /// <summary>特権の表示（作者指示2026-09-07(7)(8)＝POPタブの各行の下に1行）が読む観測量の機構テスト。
 /// (a) 税の本体（TaxAssessment／Fiscal.Step の十分の一税の率）から残高関数へ畳んだ重複が**ビット同一**であること＝較正帯が動かない証拠。
 /// (b) 受益クラスの判定＝身分制免税だけは閉鎖階級すべて（貴族と聖職者）。
-/// (c) 休眠ゲートで1銭も動かない特権（同業組合＝GuildLawGate=0）は「在る」と名乗らない。
+/// (c) 休眠ゲートで1銭も動かない特権は「在る」と名乗らない（同業組合は (1853) で消した）。
 /// (d) 初期状態が国家の初期法に一致する（新しい状態を作っていない証拠）。</summary>
 public class PrivilegeDisplayTests
 {
@@ -89,12 +89,9 @@ public class PrivilegeDisplayTests
     public void 休眠ゲートの特権は表に出さない()
     {
         var c = new Coefficients();
-        Assert.False(Privileges.Enabled(c, Privileges.Guild));        // GuildLawGate=0／GuildRentPremium=0＝1銭も動かない
         Assert.True(Privileges.Enabled(c, Privileges.Tithe));
         Assert.True(Privileges.Enabled(c, Privileges.TaxExemption));
         Assert.True(Privileges.Enabled(c, Privileges.Monopoly));
-        c.GuildLawGate = 1.0; c.GuildRentPremium = 0.1;
-        Assert.True(Privileges.Enabled(c, Privileges.Guild));         // 点火すれば出る（表示は法の現物に従う）
     }
 
     [Fact]

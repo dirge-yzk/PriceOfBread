@@ -1,0 +1,4 @@
+  失敗 PriceOfBread.Tests.BundleBetaRemovalTests.G4_職人の自営レシピの財の買い値に同業組合の項が無い [177 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 2 s - PriceOfBread.Tests.dll (net10.0)

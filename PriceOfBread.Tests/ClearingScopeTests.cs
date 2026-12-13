@@ -28,7 +28,7 @@ public class ClearingScopeTests
         coef?.Invoke(sim.Coef);
         var gd = sim.Nations[0].World.Region.Goods
             .First(x => !x.IsColonial && !x.NonTradeable && (staple ? (x.Tier == GoodTier.Staple || x.GrainChain) : (x.Tier != GoodTier.Staple && !x.GrainChain))
-                        && Array.IndexOf(sim.Coef.MilitaryExportGoods, x.Id) < 0);
+                        && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, x.Id) < 0);
         double wp = sim.Market.Price[gd.Id];
         var all = new List<Region>();
         foreach (var n in sim.Nations)
@@ -420,7 +420,7 @@ public class ClearingScopePriceTests
     {
         var sim = new MultiNationSim([WorldData.ByName("イギリス"), WorldData.ByName("フランス")], seed: 1789) { DiplomacyFrozen = true };
         sim.Coef.ClearingPartnerScope = Math.Max(K, 1); sim.Coef.ClearingIdleSearchQuarters = 1;
-        var gd = sim.Nations[0].World.Region.Goods.First(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Array.IndexOf(sim.Coef.MilitaryExportGoods, x.Id) < 0);
+        var gd = sim.Nations[0].World.Region.Goods.First(x => !x.IsColonial && !x.NonTradeable && x.Tier != GoodTier.Staple && !x.GrainChain && Array.IndexOf(new[] { Catalog.RifleId, Catalog.AmmunitionId, Catalog.ArtilleryId, Catalog.WarshipId }, x.Id) < 0);
         int g = gd.Id; double wp = sim.Market.Price[g];
         var all = new List<Region>();
         foreach (var n in sim.Nations) { n.World.Tariff = 0; foreach (var rgT in n.World.Regions) rgT.RailTrack = 1e9; n.World.ShipCapacity = 1e9; foreach (var r in n.World.Regions) { r.LastTradePotential = 0; all.Add(r); } }   // ★(407) 潜在量 0＝州の取り分を均等へ倒す

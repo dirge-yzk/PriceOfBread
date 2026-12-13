@@ -922,8 +922,8 @@ public partial class GameViewModel
     //   番人テスト（ProductionDiagTests）が「積み上げ＝実際の価格」を恒等式として固定している。
     //
     //   段1（市場価格＝首都価格）  基本価格 × 物価水準 × 需要と供給 ＝ 市場価格
-    //   段2（買い手価格）          市場価格 × (1＋専売＋流通コスト＋独占の影響＋同業組合) × (1−社会保障) ＝ 価格
-    //   ＝エンジンの語彙（DistributionMargin／MonopolyRent／GuildRent／Insurance）に対する画面の呼び名（作者指定2026-08-10）。
+    //   段2（買い手価格）          市場価格 × (1＋専売＋流通コスト＋独占の影響) × (1−社会保障) ＝ 価格
+    //   ＝エンジンの語彙（DistributionMargin／MonopolyRent／Insurance）に対する画面の呼び名（作者指定2026-08-10）。
     //
     // ⚠関税・穀物法・寡占・在庫は**行にしない**＝局所価格に乗る項ではなく「需要と供給」を動かす駆動値
     //   （関税は輸入の敷居＝InternationalMarket、寡占とSoftBandは価格という状態変数に積分済み）。
@@ -958,7 +958,6 @@ public partial class GameViewModel
         AddIfAny("専売", p.StateMonopoly);
         AddIfAny("流通コスト", p.DistributionMargin);
         AddIfAny("独占の影響", p.MonopolyRent);
-        AddIfAny("同業組合", p.GuildRent);   // 同業組合のレント（GuildRentPremium・EconomyStep.BuyerWedge の項＝無いと積み上げが買値と合わない・2026-09-11 M5）
         AddIfAny("社会保障", p.Insurance > 0 ? -p.Insurance : 0.0);   // 負のゼロ（-0.0）は「−0%」と出るので正のゼロへ寄せる
     }
 
@@ -1259,7 +1258,7 @@ public sealed partial class ProdDetail : ObservableObject
     [ObservableProperty] private string _exportShareLine = ""; // 輸出シェア（世界の輸出に占める自国の比）
     [ObservableProperty] private string _topProducerLine = ""; // 「〇〇が世界のn%を生産」＝世界最大の生産国
     [ObservableProperty] private string _topExporterLine = ""; // 「〇〇が世界のn%を輸出」＝世界最大の輸出国（ExportsByGood の首位）
-    // 価格の積み上げ（作者仕様2026-08-10 再構成）＝基本価格・物価水準・需要と供給・専売・流通コスト・独占の影響・同業組合・社会保障の8行。
+    // 価格の積み上げ（作者仕様2026-08-10 再構成）＝基本価格・物価水準・需要と供給・専売・流通コスト・独占の影響・社会保障の7行（(1853) 同業組合の行を消した）。
     // 合計＝「価格」（PriceTotalText＝買い手が実際に払う価格）。中間小計の市場価格は合計行のツールチップ。
     // ★行数は**固定**（値が0でも消えない）。器も据え置き＝「需要と供給」のツールチップがホバー中に消えない。
     public ObservableCollection<ProdPriceRow> PriceStack { get; } = new();

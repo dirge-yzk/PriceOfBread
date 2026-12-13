@@ -680,17 +680,7 @@ public sealed class Diplomacy
         return PoliticalQuantities.ClampOr(1.0 - lost, 0.1, 1.0, 0.1);   // NaN は最も狭いアクセス（床）へ
     }
 
-    /// <summary>
-    /// 「軍需輸出 禁止」の国は緊張が閾値以上の相手の交易比重を失う。〔履歴 Diplomacy.cs#94〕
-    /// </summary>
-    public double MilitaryExportAccess(Power fr, Coefficients c)
-    {
-        double lost = 0;
-        foreach (var p in Powers)
-            if (p != fr && p.Nation is not null && Tension(fr, p) >= c.MilitaryExportTensionThreshold) lost += p.TradeWeight;
-        return PoliticalQuantities.ClampOr(1.0 - lost, c.MilitaryExportAccessFloor, 1.0, c.MilitaryExportAccessFloor);   // NaN は床へ
-    }
-
+    // 〔履歴 Diplomacy.cs#94〕（(1853) 束 β で消した）
     // 覇権が縮めば封じ込めも緩む自己抑制的レバー＝暴走しない。〔履歴 Diplomacy.cs#95〕
     private void ApplyHegemonContainment(Coefficients c)
     {

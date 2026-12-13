@@ -46,8 +46,6 @@ public enum Ideology
 
 public enum RegionState { Active, Locked }
 
-public enum SpecialistExitLaw { Free, Restricted, Banned }
-
 public enum TreasuryCat
 {
     Tax, Tariff, StateMonopoly, Borrow, Devalue, StateFactory, TributeIn, OtherIn,

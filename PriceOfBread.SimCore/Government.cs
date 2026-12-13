@@ -56,17 +56,13 @@ public static class Government
         new(PolicyAxis.SecretBallot, w => (int)w.SecretBallot, (w, v) => w.SecretBallot = (SecretBallotLaw)v, (w, p) => (int)p.SecretBallot, 1),
         new(PolicyAxis.Bureaucracy, w => (int)w.Bureaucracy, (w, v) => w.Bureaucracy = (BureaucracyLaw)v, (w, p) => (int)p.Bureaucracy, 2, Stage: 2),
         new(PolicyAxis.ImmigrationRestriction, w => (int)w.ImmigrationRestriction, (w, v) => w.ImmigrationRestriction = (ImmigrationLaw)v, (w, p) => (int)p.ImmigrationRestriction, 2, Stage: 2),
-        new(PolicyAxis.SpecialistExitBan, w => (int)w.SpecialistExitLaw, (w, v) => w.SpecialistExitLaw = (SpecialistExitLaw)v, (w, p) => (int)p.SpecialistExitLaw, 2, Stage: 2),
         new(PolicyAxis.StateReligion, w => (int)w.StateReligion, (w, v) => w.StateReligion = (StateReligionLaw)v, (w, p) => (int)p.StateReligion, 2, Stage: 2,
             Enact: (w, p, t) => w.StateReligion = w.Polity == Polity.ProletarianDictatorship
                 ? StateReligionLaw.StateAtheism
                 : (StateReligionLaw)StepLevel((int)w.StateReligion, t, w, PolicyAxis.StateReligion),
             FrontOpen: w => w.Polity != Polity.ProletarianDictatorship),
         new(PolicyAxis.Antitrust, w => (int)w.Antitrust, (w, v) => w.Antitrust = (AntitrustLaw)v, (w, p) => (int)p.Antitrust, 2, Stage: 2),
-        new(PolicyAxis.Guild, w => (int)w.Guild, (w, v) => w.Guild = (GuildLaw)v, (w, p) => (int)p.Guild, 2, Stage: 2, Open: w => w.Coef.GuildLawGate > 0),
         new(PolicyAxis.MinimumWage, w => (int)w.MinimumWage, (w, v) => w.MinimumWage = (MinimumWageLaw)v, (w, p) => (int)p.MinimumWage, 3, Stage: 2),
-        new(PolicyAxis.WartimeRationing, w => w.WartimeRationing ? 1 : 0, (w, v) => w.WartimeRationing = v == 1, (w, p) => p.WartimeRationing ? 1 : 0, 1),
-        new(PolicyAxis.MilitaryExport, w => w.MilitaryExportBan ? 1 : 0, (w, v) => w.MilitaryExportBan = v == 1, (w, p) => p.MilitaryExportBan ? 1 : 0, 1),
         new(PolicyAxis.CivilianArms, w => w.CivilianArmsBan ? 1 : 0, (w, v) => w.CivilianArmsBan = v == 1, (w, p) => p.CivilianArmsBan ? 1 : 0, 1, Open: w => w.Coef.RebelArmsMarketEnabled > 0,
             Enact: (w, p, t) =>
             {

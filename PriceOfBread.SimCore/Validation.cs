@@ -147,10 +147,8 @@ public static class Validation
         if (!System.Enum.IsDefined(w.SecretBallot) || !System.Enum.IsDefined(p.SecretBallot)) return "秘密投票法";
         if (!System.Enum.IsDefined(w.Bureaucracy) || !System.Enum.IsDefined(p.Bureaucracy)) return "官僚制度";
         if (!System.Enum.IsDefined(w.ImmigrationRestriction) || !System.Enum.IsDefined(p.ImmigrationRestriction)) return "移民制限法";
-        if (!System.Enum.IsDefined(w.SpecialistExitLaw) || !System.Enum.IsDefined(p.SpecialistExitLaw)) return "技術者流出禁止法";
         if (!System.Enum.IsDefined(w.StateReligion) || !System.Enum.IsDefined(p.StateReligion)) return "国教法";
         if (!System.Enum.IsDefined(w.Antitrust) || !System.Enum.IsDefined(p.Antitrust)) return "独占禁止法";
-        if (!System.Enum.IsDefined(w.Guild) || !System.Enum.IsDefined(p.Guild)) return "同業組合法";
         if (!System.Enum.IsDefined(w.MinimumWage) || !System.Enum.IsDefined(p.MinimumWage)) return "最低賃金法";
         if (!System.Enum.IsDefined(w.Inheritance) || !System.Enum.IsDefined(p.Inheritance)) return "相続法";
         if (!System.Enum.IsDefined(w.ColonialSuffrage) || !System.Enum.IsDefined(p.ColonialSuffrage)) return "植民地参政権";

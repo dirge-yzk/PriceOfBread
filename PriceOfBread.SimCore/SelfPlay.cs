@@ -249,11 +249,8 @@ public sealed class UtilityAgent : INationAgent
         GateLaw(ref shared, w, PolicyAxis.SecretBallot, (int)w.SecretBallot, (int)p.SecretBallot, (int)SecretBallotLaw.Secret, v => p.SecretBallot = (SecretBallotLaw)v);
         GateLaw(ref shared, w, PolicyAxis.Bureaucracy, (int)w.Bureaucracy, (int)p.Bureaucracy, (int)BureaucracyLaw.Professional, v => p.Bureaucracy = (BureaucracyLaw)v);
         GateLaw(ref shared, w, PolicyAxis.Antitrust, (int)w.Antitrust, (int)p.Antitrust, (int)AntitrustLaw.Trustbust, v => p.Antitrust = (AntitrustLaw)v);
-        if (w.Coef.GuildLawGate > 0) GateLaw(ref shared, w, PolicyAxis.Guild, (int)w.Guild, (int)p.Guild, (int)GuildLaw.None, v => p.Guild = (GuildLaw)v);
         GateLaw(ref shared, w, PolicyAxis.Inheritance, (int)w.Inheritance, (int)p.Inheritance, (int)InheritanceLaw.All, v => p.Inheritance = (InheritanceLaw)v);
         GateLaw(ref shared, w, PolicyAxis.MinimumWage, (int)w.MinimumWage, (int)p.MinimumWage, (int)MinimumWageLaw.Sufficiency, v => p.MinimumWage = (MinimumWageLaw)v);
-        GateLaw(ref shared, w, PolicyAxis.WartimeRationing, w.WartimeRationing ? 1 : 0, p.WartimeRationing ? 1 : 0, 1, v => p.WartimeRationing = v != 0);
-        GateLaw(ref shared, w, PolicyAxis.MilitaryExport, w.MilitaryExportBan ? 1 : 0, p.MilitaryExportBan ? 1 : 0, 1, v => p.MilitaryExportBan = v != 0);
         if (w.Coef.RebelArmsMarketEnabled > 0) GateLaw(ref shared, w, PolicyAxis.CivilianArms, w.CivilianArmsBan ? 1 : 0, p.CivilianArmsBan ? 1 : 0, 1, v => p.CivilianArmsBan = v != 0);
         GateLaw(ref shared, w, PolicyAxis.Nationalization, w.NationalizeRailways ? 1 : 0, p.NationalizeRailways ? 1 : 0, 1, v => p.NationalizeRailways = v != 0);
         GateLaw(ref shared, w, PolicyAxis.Nationalization, w.NationalizeMines ? 1 : 0, p.NationalizeMines ? 1 : 0, 1, v => p.NationalizeMines = v != 0);
@@ -460,11 +457,9 @@ public sealed class UtilityAgent : INationAgent
     private static void RaiseWomenRights(NationPolicy p, WomenRightsLaw to)
     { if (to > p.WomenRights) p.WomenRights = to; }
 
-    internal static void DecideModernLaws(World w, NationPolicy p, Stance s)
+    internal static void DecideModernLaws(World w, NationPolicy p)
     {
         bool atWar = w.Diplomacy is { } dip && w.SelfPower is { } sp && dip.AtWarAny(sp);
-        p.WartimeRationing = atWar;
-        p.MilitaryExportBan = atWar || s == Stance.Militarize;
         if (w.Coef.RebelArmsMarketEnabled > 0) p.CivilianArmsBan = w.Suffrage < Suffrage.AdultMale;
         var csTop = w.ConscriptionLaw == ConscriptionLaw.Universal || Government.UniversalConscriptionOpen(w) ? ConscriptionLaw.Universal : ConscriptionLaw.Selective;
         double armyShare = ArmyShareOrNaN(w);
@@ -475,8 +470,6 @@ public sealed class UtilityAgent : INationAgent
         if (w.Suffrage >= Suffrage.AdultMale) p.SecretBallot = SecretBallotLaw.Secret;
         if (AntitrustTargetFromBoard(w) is { } antiTarget)
             p.Antitrust = antiTarget;
-        if (GuildTargetFromBoard(w) is { } guildTarget)
-            p.Guild = guildTarget;
         {
             var mwChosen = MinimumWageTargetFromFloor(w);
             if (mwChosen is { } mwTarget)
@@ -591,15 +584,6 @@ public sealed class UtilityAgent : INationAgent
         double u = HomeUrbanShare(w);
         if (u > TrustbustUrbanLine) return AntitrustLaw.Trustbust;
         if (u > AntitrustUrbanLine) return w.Antitrust >= AntitrustLaw.CartelBan ? null : AntitrustLaw.CartelBan;
-        return null;
-    }
-
-    internal static GuildLaw? GuildTargetFromBoard(World w)
-    {
-        if (!(w.Coef.GuildLawGate > 0)) return null;
-        double u = HomeUrbanShare(w);
-        if (u > TrustbustUrbanLine) return GuildLaw.None;
-        if (u > AntitrustUrbanLine) return w.Guild >= GuildLaw.Limited ? null : GuildLaw.Limited;
         return null;
     }
 
@@ -984,7 +968,7 @@ public sealed class UtilityAgent : INationAgent
             }
         }
 
-        DecideModernLaws(w, p, s);
+        DecideModernLaws(w, p);
 
         double drawdown = w.GdpDrawdown.Value;
         double heat = w.FinancialHeat;

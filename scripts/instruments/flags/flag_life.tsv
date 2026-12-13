@@ -70,7 +70,6 @@ FaminePushMaxFracBoost	1	重み	-	-	-
 SoldierPayMult	1	重み	-	-	-
 HoardPanicWeight	1	重み	-	-	-
 LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-SpecialistExitBanPrefScale	0	重み	-	-	-
 ConscriptionExhaustionWeight	1	重み	-	-	-
 ConscriptionEnemyRatioWeight	1	重み	-	-	-
 SecessionHoldCoercion	1	旗	不明	不明	最初のコミット以前（git で辿れない）
@@ -97,8 +96,6 @@ PrivilegeLedgerEnabled	0	器	-	-	-
 PrivilegeStripMilitancy	0	器	-	-	-
 PrivilegeMonopolyInLedger	0	器	-	-	-
 EmptyPopDebtFirst	0	器	-	-	-
-GuildLawGate	0	器	-	-	-
-GuildRentPremium	0	器	-	-	-
 CapitalControlPrefScale	1	重み	-	-	-
 SilverParityDemandWeighted	0	器	-	-	-
 MintParitySells	0	器	-	-	-

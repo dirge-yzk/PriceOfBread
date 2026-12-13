@@ -1,0 +1,185 @@
+(1853) c253lb 事前登録（実装の前に単独でコミット）— 挙動：削除の束 β＝法 4 本を消す
+====================================================================================
+書いた担当：Claude Opus 5.5（前半＝形の①〜④と既定を入れるコミットまで・フルスイートは後半）
+木：c253lb（b8b04886e から）・worktree D:/PoB_work/wt_c253lb・作業 D:/PoB_work/c253lb_work
+出どころ：上書き 20 (b) ③・(c) ③・台帳 A033（戦時配給を法ごと消す）・A079（作者の答え）・00一覧〈次の波〉3 行目（束 β が最初）
+3 回の規則：1 回目（前の形は無い＝(ii) 前の形との違いは〈なし〉）。旗なし（消すだけ）。新しい係数と状態なし。
+
+■ 形（消す物）
+ 法 4 本＝戦時配給（WartimeRationing）・軍需輸出の禁止（MilitaryExport／MilitaryExportBan）・同業組合（Guild／GuildLaw）・技術者の出国禁止（SpecialistExitBan／SpecialistExitLaw）
+ - enum PolicyAxis の 4 値・NationPolicy の 4 欄（写しの行も）・World の 4 欄＋SpecialistExitBan（強度）＋LastSpecialistExit（読み手は好みの式だけ）
+ - Government.LevelLaws の 4 行・Parliament の 4 case・Politics の 4 行・SelfPlay の GateLaw 3 行と DecideModernLaws の 3 行と GuildTargetFromBoard
+ - 好みの式の 4 case と MilitaryOutputShare（読み手が軍需輸出の case だけ）・FactionSnapshot の名前の文 4 行・Validation の 2 行
+ - 型 enum SpecialistExitLaw（Model.cs）・enum GuildLaw（Policy.cs）
+ - 効き：World.MilitaryExportAccess・Diplomacy.MilitaryExportAccess・清算の milExportAcc（SellerReach の引数 milAcc ごと＝軍需財も非軍需財も access×(鎖国の因子) の同じ式）・清算の瓶 ClearScratch.MilExportAcc
+         MultiNationSim の招聘の ban（継続の if と ×(1−ban)）と LastSpecialistExit の書き手 2 行（技術者の流れそのものは残す）
+         EconomyStep の GuildShares・BuyerWedge の guildRent の項（5 項→4 項）・買いの支払いの guildRent の項・職人への上乗せの払い（Privileges.Record の Guild）
+         ProductionDiag.PriceParts.GuildRent・App の積み上げの〈同業組合〉の行
+ - 係数：MilitaryExportGoods・MilitaryExportTensionThreshold・MilitaryExportPrefScale・MilitaryExportAccessFloor（p07）・SpecialistExitBanPrefScale（p08）・GuildLawGate・GuildRentPremium（p10）
+ - 特権の const Guild（=5・最後の番号）を消し Count を 6→5＝他の番号は動かない（詰めない）。World の特権の配列 4 本の長さが 5（保存は反射で配列ごと＝互換は要らない）
+ - 画面：Display/LawCatalog の 4 行・PopTables の〈同業組合〉の行（:64）・App GameViewModel.Production の〈同業組合〉の積み上げ（:926 の注・:961）
+ - 計器：tradeskip_s の列 sogMilitary（TsCol.OgMil・SellerSide の引数 milGood/milExportAcc）を消す・lawgate_s の列 guildTargetNew・guildGate を消す
+         monlaw_s の列（WartimeRationing・MilitaryExport・SpecialistExitBan・Guild とその …Target・lawGateOpen:Guild）は LevelLaws から作る＝自動で消える
+         monai_s の行（欄 WartimeRationing・MilitaryExportBan・SpecialistExitLaw・Guild）は NationPolicy の反射＝自動で消える
+         lawstep_s の鍵（axis の名）＝消した 4 軸の行が出なくなるだけ・nation_s の openFrontStates の L.<4 軸> が出なくなる
+         scripts/instruments/mon/an_mon.py の UNREAD_LAWS から 4 名を消す（名簿の数を LevelLaws に合わせる・阿片 2 名の古い残りは (1852) の物＝触れず申し送り）
+ - 入れない物：民間の武器購入の法・参政権の 2 法・束 γ・国有化・World.cs:383 と Credit.cs（lr）・ident の道具（cr）・EventRecord.cs
+
+■ enum を詰める影響（予言）
+ - PolicyAxis の int が 4 値ぶん詰まる（WartimeRationing 22・MilitaryExport 26・SpecialistExitBan 33・Guild 34 が抜ける）。int を保存する欄は World.PendingRevoltDemand（軸+1）だけ＝同じ版の往復だけ要る（旧版の互換は要らない）。
+ - lawstep_s・monlaw_s・monai_s は軸の名で書く（int ではない）＝残る軸の鍵は変わらない。消える行と列だけ。
+ - 政治の予算の戦線の数 N（Government.CountOpenFronts）：消える 2 軸（戦時配給・軍需輸出）の戦線が数えから抜ける＝N は減り (1/N)^0.5 の予算は増える。同業組合（門 0）と技術者の出国禁止（好み 0＝誰も動かさない）は基線で戦線 0。
+ - FactionSnapshot.Axes＝GetValues の並び＝消した 4 値が抜けるだけ（残りの順は同じ）。AI の走査の順も同じ（GateLaw の 3 行が抜けるだけ）。
+
+■ 紙の台本（基線の生で数え直した・keep_1819 の minor.md の数は写さない）
+ 台本：scripts/instruments/c253lb/read_lb.py <基線の生> <腕の生> <種の起点> [10]（合流は M＝base_ins と腕の ins の 1・S11＝a11 と腕の ins の 11 で掛ける）
+ 基線の数（同じ台本で基線×基線＝arm/base は 1・記録）：
+                                   M（keep_1852/base_ins 種1〜10）  S11（E:keep_1852/a11 種11〜20）
+  lawstep_s 行 全体                 17454                          17531
+   うち 戦時配給                     2954                           3078
+   うち 軍需輸出                     2554                           2556
+   うち 技術者の出国禁止              0                              0
+   うち 同業組合                     0                              0
+   残る軸                           11946                          11897
+  monai_s changedQuarters 戦時配給   6824                           7327
+   軍需輸出の禁止                     3185                           3189
+   技術者の出国禁止                   0                              0
+   同業組合                         0                              0
+  nation_s openFrontsCount の和     2,475,890                      2,491,980
+   L.戦時配給                        42241                          45339
+   L.軍需輸出                         9435                           9579
+   L.技術者の出国禁止／L.同業組合     0／0                           0／0
+   pushBudgetFactor の平均           0.4354                         0.4324
+  nationgood_s 軍需 4 財 crossExportQty  54417.9                    52229.0
+   非軍需財 crossExportQty           1.18038e7                      1.15362e7
+  tradeskip_s sogMilitary           0                              （S11 に表なし＝m1849_s11_tables.txt に tradeskip_s 無し）
+  wars_s 行（記録だけ）               3767                           4039
+ 技術者の移った量：書く表が無い（_recruitLog は計器へ出ない）。代わりに monai の SpecialistExitLaw の changedQuarters＝全種 0
+  ＝基線の全期間で ban＝0＝×(1−0)＝×1.0（ビットで同じ）・ban≥1 の continue も踏まない＝技術者の流れの式は基線と同じ形（世界が他の理由で動いた分だけ変わる）。
+
+ 予言（腕の側・同じ台本・点の予言は門にしない＝記録）：
+  - lawstep の消した 4 軸の行＝0（M・S11 とも）。monai の 4 欄の行＝無い（台本は 0 と出す）。nation_s の L.<4 軸>＝0。
+  - 戦線の和は下がる（直の抜けは M 約 51.7 千＝約 2.1%・S11 約 54.9 千＝約 2.2%）・pushBudgetFactor の平均は上がる（N の減り）。残る軸の lawstep は予算が増えて同じか増える向き〈推〉。
+  - 軍需 4 財の越境の輸出量は上がる向き〈推〉（基線では AI が戦時と軍拡で禁止＝monai 3185 回の切り替え・禁止中は緊張 60 以上の相手の比重ぶん届きが削られていた）。大きさは予言しない。
+  - sogMilitary の列は無くなる（M の基線は全行 0＝床 0.1 で届き 0 にはならなかった）。
+  - 戦争の行は記録だけ。
+  ＝表は消えない（列と行が消えるだけ）＝S11 の表の写し measurements/m1853_s11_tables.txt は置かない（m1849_s11_tables.txt のまま）。
+
+■ 式の端と単位（iii）
+ - SellerReach(access, tariff, c)＝access×(IsolationExportWeight>0 なら max(0, 1−w×tariff²))。旧の milAcc は非軍需財で 1.0＝×1.0 を外すのはビットで同じ。軍需財は旧で [0.1,1]（NaN は床）＝新は 1.0。分母なし。
+ - 招聘の heads＝min(予算/1人あたり, 人の溜め×上限の率)。旧の ×(1−ban) は ban∈{0,0.5,1}・基線は常に 0。分母 perHead は >0 を if で確かめ済み（変えない）。
+ - 買い手の楔＝(1＋専売＋流通＋独占レント)×(1−保険)。旧の guildRent は門 0 で常に 0＝+0.0 を外すのはビットで同じ（−0 の和は起きない＝各項は ≥0 か 0）。
+ - 特権の配列：k=5 は門 0 で取り分 0・活性 false・剥離の項は踏まない＝k の回しは独立（和を取らない）＝k=5 を抜いても他の k は同じ。
+
+■ 門（単体の機構の試験・PriceOfBread.Tests/BundleBetaRemovalTests.cs・盤面は試験の中で置く）
+ G1：反射で PolicyAxis・NationPolicy・World・Coefficients・Diplomacy・UtilityAgent・EconomyStep・Privileges に消した名（WartimeRationing・MilitaryExport・MilitaryExportBan・SpecialistExitBan・SpecialistExitLaw・LastSpecialistExit・Guild（PolicyAxis・NationPolicy・World・Privileges）・MilitaryExportAccess・MilitaryExportGoods・MilitaryExportTensionThreshold・MilitaryExportPrefScale・MilitaryExportAccessFloor・SpecialistExitBanPrefScale・GuildLawGate・GuildRentPremium・GuildShares・GuildTargetFromBoard）が無い。型 GuildLaw・SpecialistExitLaw が SimCore に無い。
+     対照：残すと決めた CivilianArms・CivilianArmsBan・RebelArmsMarketEnabled が在る（名を探す口が働く）。
+ G2：2 国の港の盤面（ジェノヴァ・トスカーナ・外交は凍結）で小銃（軍需財）と非軍需財を同じ売り手と買い手に置き、本物の清算の口（InternationalMarket.Step）を 1 回。
+     盤面 A は緊張 0・盤面 B は売り手の国と相手の緊張 80（閾値 60 の上）・相手の交易の比重 0.9。小銃の売り手の輸出量が A と B でビットで同じ・非軍需財も A と B で同じ。対照：小銃の輸出量 > 0。
+ G3：6 国を 1 四半期温めた盤面（RecruitVacancyTests と同じ置き方）で、ロシアの 1 州に空席・予算 1e9 を置き、非公開の招聘の口を 1 回。
+     着いた技師と研究者の和の増え＝試験が自分で数えた max_{送り国}(専門職の最も多い州の人数)×RecruitMaxFracOfSource（予算は縛らない盤面）に相対 1e-9 で一致。対照：増え > 0。
+ G4：英の盤面で職人の自営レシピの財を 1 つ選び、ProductionDiag の価格の分解で 買い値＝市場の値段×(1＋国家独占＋流通＋独占レント)×(1−保険) を厳密に、PriceParts に同業組合の欄が無い（反射）。
+     対照：調べた財の数 ≥1。
+ 旗 0（何もしない実装＝旧の木）での落ち方：G1 は旧の木で名が在る＝赤。G2〜G4 は新しい口（SellerReach の 3 引数・PriceParts の 4 項）に対して書く＝旧の木では型が合わず通らない（赤）。
+  旧の働きを戻した時の赤は下の突然変異で 1 本ずつ確かめる。
+ μ（使い捨ての木・名指しの --filter・差分と出力を measurements/m1853_20261214_mut_lb/ へ）
+  ｜突然変異                                                  ｜G1｜G2｜G3｜G4｜
+  ｜μ1 清算の軍需財に 1−Σ(緊張≥60 の相手の比重)（床 0.1）を掛け戻す ｜緑｜赤｜緑｜緑｜
+  ｜μ2 招聘の heads に ×(1−0.5)（旧の〈制限〉の段）を掛け戻す        ｜緑｜緑｜赤｜緑｜
+  ｜μ3 買い手の楔に guildRent＝0.15（職人の自営レシピの財）を戻す     ｜緑｜緑｜緑｜赤｜
+  （μ1 の床は旧の Diplomacy.MilitaryExportAccess と同じ式・緊張は旧の Diplomacy.Tension を読む＝旧の禁止の国の働きそのもの）
+
+■ 止める線（この回の形をそのまま写す・結果を見る前）
+ 破綻（クラッシュ・NaN・保存則・savetest・進行不能）・1e10 倍・計算量 ＞248.5 秒・機構の試験の赤（持ち主の線を外す）。
+ 空洞化 1/10 未満（規則 A2・an_h2.py -v4・線が原因と読めた件だけ＝基線の同じ種で同じ州が既にピークの 1/4 未満なら〈元からの弱さ〉）と 1 四半期 100 倍は、記録の先頭に書いて採る（この回の合図どおり）。
+ 史実の桁・NG・戦争の行は記録。世界の数（上の紙の数）を採否の門にしない。
+ (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）。
+ (iv) 基線の生で狙いの量の上界：消す軸の lawstep は基線 5508（M）・5634（S11）→ 0 が下界かつ上界。効きが無くても門が赤になるか＝門は単体の試験だけ（世界の数は門にしない）＝〈基線と N1〉で門を当てる形ではない（記録 1 点：N1 の生 E:/PoB_work/keep_1711/n1 種1〜10 を同じ台本で＝lawstep 戦時配給 5297・軍需輸出 7912・戦線 L.戦時配給 87948・L.軍需輸出 29616・軍需 4 財の越境の輸出 68089.1＝古い世界でも 0 でない＝消せば腕で 0 になる量の対照）。
+ G2 の清算の口は sim.Market.Step(sim.Nations, sim.Coef)（TradeClearingTests と同じ口）。
+
+■ 計算量
+ AI と議会の走査の軸が 4 本減る・清算の軍需財の 1 回の配列の読みと掛け算が減る・好みの式 4 case が減る＝推定 0 秒以下〈推〉（使う量 0 秒・余り約 17.4 秒は減らさない）。
+
+■ ソースを走査する番人の点検（㉘）と変わる件数の予言（㉑）
+ - 工業化度の読み手の許可表（IndustrializationReaderTests）：SelfPlay.GuildTargetFromBoard は都市の割合を読む（工業化度ではない）・InstrumentsLawGate の meanIndustrialization の列は残す＝許可表の件数は変わらない〈予言 0〉。
+ - new MoneyStock( の件数：SimCore 62・この線は触れない〈予言 0〉。
+ - route_anchors.tsv（scripts/instruments/flow262）：鍵は行の文字＝消す同業組合の払いは EarnedPerMonth への加算で鍵の行に無い・招聘の支度金の行（MultiNationSim）は残す〈予言 0〉。
+ - WriterRatchetTests の宣言の表：lawgate・tradeskip・lawstep・monlaw の書き手の名は表に無い（grep 0）〈予言 0〉。
+ - RetiredNameRosterTests：名 DeletedLb1853 を 1 行足す（コメントを除いた SimCore・Runner・App・Display の行が 0＝許可表に足さない）。
+ - DormantIdentityTests：休眠の器の名簿から GuildLawGate・GuildRentPremium（:106・:108）と SpecialistExitBanPrefScale（:281）の 3 名を消す（名ごと消した＝休眠の器でなくなった）。:337 の GuildMobilityDrag の注は残す。
+ - 名簿の番人（名簿 TSV を読む試験）があれば合流が行を〈消した波〉で閉じる（線は TSV に書かない＝読むだけ）。
+
+■ 旧の規則を固定する試験の一覧（㉜・grep の結果）と扱い
+ 消す（ファイルごと／メソッドごと・数を報告で合わせる）：
+  - GuildLawTests.cs（ファイルごと・[Fact] 1 本）
+  - LawGateFromBoardTests：反トラストと同業組合の新しい目標は下げる向きに書かない（:98）の同業組合の行だけ消して反トラストの行は残す（書き換え）・同業組合の願いはゲート正のときだけ_線は反トラストと同じ（:151・メソッドごと消す 1 本）
+  - Tests.Ui ProductionDiagTests：価格の分解は同業組合の上乗せをエンジンと同じ1本から拾う（:416・メソッドごと消す 1 本）＝G4 が新しい 4 項の形の機構の試験
+ 書き換える（Assert の文と閾値は変えず軸と名だけ）：
+  - PrivilegeDisplayTests：休眠ゲートの特権は表に出さない（:92・:96〜:97 の同業組合の 3 行を消す・Tithe・TaxExemption・Monopoly の行は残す）
+  - InstrumentsTests:1360・:1371（al の申し送り）：開いた戦線の試験の軸を軍需輸出から資本移動（CapitalMobility＝同じ真偽・段なし・門なしの軸）へ。期待の符号 7 は替えた軸で読み直す（規則：段 1 の真偽の法で 1 歩で目標に届けば〈到達・無償〉＝7 の見込み・違えば規則から読み直した値を verdict に書く）
+  - AiFirstWaveTests:400：戦線を 1 本置く軸を軍需輸出から資本移動へ（同じ真偽の軸）
+  - TradeSkipC4Tests（:48 の列の名簿から sogMilitary・:80〜:84 の紙の値の軍需の州と OgMil の行・:89 の和）・TradeSkipC4dTests:79（OgMil の行）
+  - Tests.Ui PoliticsTablesTests:24（GuildLawGate＝1 で〈その他〉の群を確かめる行）＝休眠の法が無くなる＝門の開いた法（最低賃金・相続）で同じ群を確かめる形へ（線が読んで名乗る）
+  - 係数 GuildRentPremium＝0 を置く行（StapleLambdaFlowTests:40・:170・StapleSpreadTests:33・StapleTwoTierTests:46）＝既定 0 を 0 に置く行＝名ごと消す（値は同じ）
+  - 軍需財を避けて財を選ぶ行（BillBlockedColumnsTests:27・CearnTradeColumnsTests:222・ClearingFillInstrumentTests:67・ClearingScopeTests:31・:423・IdleKeyByNameTests:59・TakeDustFloorTests:88・TradeClearingTests:24・TransitTests:120・:165）
+    ＝係数 MilitaryExportGoods を消す＝同じ 4 財（Catalog.RifleId・AmmunitionId・ArtilleryId・WarshipId）を試験の側の列で避ける（選ばれる財は同じ）
+ 回す軸の数だけ変わる試験（Enum.GetValues<PolicyAxis>）：ElectionAiTests:254・PolicyPoliticsTests:1849・SmallFixes471Tests:198・TestplayReportTests:62・Runner PlayHarness.cs:409
+  ＝数の Assert は無い（探すだけ）＝書き換えない〈予言〉。LaborMarketFormTests は木に無い（指示の写しの名が古い）。
+ 世界が変わって赤になった軌道の試験は、区分（★(749)・★(764)）を名乗って取り直す（後半のフルスイートで）。
+
+■ 旗 1 の木でフルスイートの番人が旧の規則を固定していないかの grep（㉜）
+ 上の一覧が grep の全て（SimCore・Display・App・Runner・Tests・Tests.Ui を 4 法の名・係数の名・GuildRent・OgMil・MilitaryExportGoods で引いた 209 行のうち試験の行）。
+
+■ 合流の腕 Z に渡す宣言
+ なし（lb は挙動の線＝腕 Z は cr と lr の木で回る・lb は腕 Z の木に入らない）。合流の M と S11 の計器の表で消える列：tradeskip_s の sogMilitary・lawgate_s の guildTargetNew と guildGate・monlaw_s の 4 軸と …Target と lawGateOpen:Guild（記録）。
+
+■ 名簿（D:/PoB_work/ledger/抽象値の一掃_名簿.tsv・読むだけ）
+ 消す：21 WartimeRationing・195 MilitaryExportAccessFloor・196 MilitaryExportTensionThreshold。
+ 触れない：118〜120（p08 の動員の深さ）は 5-9 の画面の写しの束の物。p07・p08・p10 の他の名簿の値は別の機構の物（この線は法 4 本の行だけ）。
+
+■ 持ち主の重なり（㉞）
+ lr（World.cs:383・Credit.cs・p03・p04:149・InstrumentsInvfin・FiscalTables・PlayHarness の貸出金利の行・DormantIdentityTests:275・:277）・cr（ident の道具）と重ならない。
+ World.cs はこの線が :97・:102〜:103・:724〜:729・:1118〜:1123 だけ。DormantIdentityTests はこの線が :106・:108・:281 だけ。RetiredNameRosterTests は自分の名の 1 行だけ。
+ 指示に無いが触る行（名乗る）：BilateralMarket.cs:28〜:33（SellerReach の引数）・:231（瓶の欄 MilExportAcc）・:798（milGood）・:816（計器への引数）・Instruments/InstrumentsTradeskip.cs:20（TsCol.OgMil）・Policy.cs の写しの行・scripts/instruments/mon/an_mon.py の UNREAD_LAWS 1 行・
+   上の〈書き換える〉試験の行・PolicyPreferences.cs の MilitaryOutputShare（:373〜:383）。
+
+■ 割り当て
+ 前半（この担当）：①事前登録 ②実装（旗なし＝消すコミットと試験の書き換えのコミット）③門の試験 ④突然変異（使い捨ての木）→ push。
+ 後半：腕の前の反証役の指摘を直した後、フルスイート（SKIPINS=1・Tests.Ui を含む・trx で赤を見る・--list-tests と突き合わせ）と走査の番人の束。
+
+■ 追記（実装の後・腕の前・前半の担当）
+ - 事前登録の一覧に無かった書き換え 1 件：PriceOfBread.Tests/InstrumentColumnTests.cs の SellerReach_届きは三つの因子の積（:165〜:172）＝SellerReach の引数から軍需の因子が消えたので〈二つの因子の積〉（access×鎖国の因子）へ。Assert の形は同じ（期待は試験の側の式・12 桁）。区分：旧の規則（軍需の因子）を固定する番人の書き換え（㉜）。
+ - 計器の直し 1 件：InstrumentsTradeskip.cs の TsNewCols（ALL の行の幅）12→11（売り手の区分 4→3）。初めのビルドで TradeSkipC4Tests・TradeSkipC4dTests が〈列数が見出しと違う〉で赤＝計器の幅の写し漏れ（試験のバグではない）＝直して緑。
+ - InstrumentsTests の開いた戦線の試験：資本移動の軸の符号は規則どおり 7（到達・無償）で緑（読み直した値は予言のまま）。
+ - 突然変異の結果（使い捨ての木 D:/PoB_work/wt_c253lb_mut・台本 scripts/instruments/c253lb/run_mut.sh・出力 measurements/m1853_20261214_mut_lb/）：表のとおり
+   none＝G1〜G4 緑・μ1＝G2 だけ赤・μ2＝G3 だけ赤（動いた量の比 0.5）・μ3＝G4 だけ赤。予言の表と一致。
+ - 絞った試験（前半の確かめ・フルスイートではない）：BundleBetaRemovalTests 4・TradeSkipC4*・InstrumentColumnTests.SellerReach・PrivilegeDisplayTests・LawGateFromBoardTests・RetiredNameRosterTests・InstrumentsTests.開いた戦線・AiFirstWaveTests・DormantIdentityTests・StapleSpreadTests・TradeClearingTests・Tests.Ui の PoliticsTablesTests と ProductionDiagTests＝全て緑。
+ - 〔履歴〕の印：SimCore・Display・App の印の集合は前と後で同じ（消した行の印は注の行に残した）。
+
+■ 追記（腕の前の反証役の指摘の反映・後半の担当・フルスイートの前）
+ - 〔中 1〕:83 の〈G2〜G4 は旧の木では型が合わず通らない（赤）〉は事実と違う＝直す。BundleBetaRemovalTests の G2〜G4 は SellerReach を呼ばず、PriceParts も既存の名を読むだけ。
+   旧の木（b8b04886e）での落ち方：G1 は赤（名が在る）・G4 は赤（PriceParts.GuildRent が在る＝DoesNotContain が落ちる）・G2 と G3 は緑（旧の既定は軍需輸出の禁止が off・技術者の出国禁止が自由＝ban 0）。
+   G2 と G3 が消したことを見分ける根拠は突然変異 μ1（軍需の届きの掛け算を常に入れる）と μ2（技術者の流れに ×0.5 を常に入れる）だけ（表のとおり各々の門だけが赤）。
+   消す線では旧の木で禁止を入れる欄そのものが無くなるので、新しい木で〈旧の段を置いた盤面〉を作れない＝この形は構造上避けられない。試験は直さない。
+ - 〔中 2〕出どころを 2 つに分けて書き直す。
+   戦時配給と同業組合を消すのは作者の答え（台帳 A079〈戦時配給の法→消してよい〉〈同業組合は廃止〉・A033）。
+   軍需輸出の禁止と技術者の出国禁止を消すのは台帳 A079 の作者のセッションの決め〈AI の推奨・確認待ち〉（作者の答えは「残りはAIの判断込みで確かめ」）。:5 の〈A079（作者の答え）〉はこの意味に読み替える。
+   機能の台帳の消した法の 13 行（S19-18・S19-20・S19-29・S19-30・S25-33・S12-H005b・S13-50・S13-51・S09-H013・S24-H029・S04-36・S04-39・S09-19）の最後の欄の頭に、どちらの出どころかを書いた〈済み〉を置いた。
+ - 〔低 3〕UtilityAgent.DecideModernLaws の引数 Stance s は消した行だけが読んでいた＝引数ごと消した。呼び手 SelfPlay.cs の 1 か所・LawGateFromBoardTests の 1 か所・MilitaryTests のリフレクションの Invoke 3 か所（:1323・:1435・:1451）を直した。SimCore の差分＝挙動は変わらない。
+ - 〔低 4〕古い注を直した：BilateralMarket.cs の SellerReach の要約・MultiNationSim.cs の移民収支の注・p07 の軍需輸出の法の見出し（係数の無い見出しを消した）・App の価格の積み上げの注（8 行→7 行）・TradeSkipC4Tests の二重の注・an_mon.py の LIMITS2 ① の門つきの法の名。
+   an_mon.py の AXIS_JA の消した 4 軸の行と、〈36 行〉〈読めない 13 行〉の数は残した（mon の selftest と合成の入力 fixtures/make_fixtures.py が 36 行を前提にする＝(1852) の UNREAD_LAWS の直しと一緒に持ち主の線へ申し送る）。
+ - 〔低 5〕mon の selftest を直しの前と後に回した＝どちらも〈全て通る〉（D:/PoB_work/c253lb_work/mon_selftest_before.txt・_after.txt）。合成の入力は消した 4 軸の列を持ったまま＝古い番人が緑で残る（申し送り）。
+ - 高はなし＝〈採らない〉で終える理由は無い。
+
+■ 追記 2（フルスイートの走査の束の赤 3 件・後半の担当・試験だけの直し・SimCore 0 行）
+ - 走査の束（木 76176cbd9）が赤 3 件で止まった（D:/PoB_work/c253lb_work/suite/t_scan.txt）。どれも区分の名乗れる取り直し＝機構の向き・大きさ・判定の Assert は変えない。
+ - ScalarDeletionTests.恒等の削除_2026_10_27_B6の残り_lawgateの旧の4列は復活しない：lawgate_s の見出しの列の数 14→12（★(764) 静的な件数・:21 で消すと書いた guildTargetNew・guildGate の 2 列＝予言どおりの差）。2 列は〈復活しない〉側の名簿へ移した。
+ - WriterRatchetTests（★(749) 軌道の件数を写しただけの番人・処理の形は同じ）：
+   価格：日次の写像の回 19202182→19587826（+2.0%・許し +2% をわずかに超えた）。
+   外交：覇権の判定の国×国 2770288→3005628（+8.5%）。
+   :107 の〈宣言の表の書き換え 0〉の予言は外れた＝軌道が動いて 2 行が許しを超えた（書き手の名の行ではない）。結果の後に見つけた取り直しと名乗る。計算量の判定は合流の M の .cost が裁く。
+
+■ 追記 3（フルスイートの赤 1 件・後半の担当・表のデータだけの直し・SimCore 0 行）
+ - フルスイート（木 ef14eed17・4005 本＝--list-tests と一致）で赤 1：FlagLifeTableTests.表の全ての行の名はCoefficientsにあり既定が表と同じである。
+   旗の寿命の表 scripts/instruments/flags/flag_life.tsv に消した係数の行 3 本（SpecialistExitBanPrefScale・GuildLawGate・GuildRentPremium）が残っていた＝事前登録の消す係数 7 本の読み手の数えから漏れた。
+   区分：消した名の表の行を外す（試験の文〈消した・改名したなら表の行も外す〉のとおり）。Assert の文と閾値は変えない。直した後は赤だったクラスだけを回し直す（㉜ の改め）。
