@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.SimCore/EconomyStep.cs b/PriceOfBread.SimCore/EconomyStep.cs
+index 74ca4d616..388bfe1a4 100644
+--- a/PriceOfBread.SimCore/EconomyStep.cs
++++ b/PriceOfBread.SimCore/EconomyStep.cs
+@@ -2479,7 +2479,7 @@ public static class EconomyStep
+     {
+         if (SeatZeroOrderOffForTest || !slotsOn || !FactoryEquipment.Eligible(s) || s.Scale != 0 || !(gate > 0) || s.Bankrupt) return -1.0;
+         double v = Simulation.SlotLaborPerHead / FactoryEquipment.RawLabor(s) * boost * profitFactor;
+-        return double.IsFinite(v) && v > 0 ? v : 0.0;
++        return v;
+     }
+ 
+     /// <summary>(1842) c250rs 再点火の注文の元の量の読み口（1 本）：<paramref name="seatZero"/>（<see cref="SeatZeroOrderBase"/> の値）が 0 以上ならそれ、−1 なら DesiredOutput（前と同じ値）。

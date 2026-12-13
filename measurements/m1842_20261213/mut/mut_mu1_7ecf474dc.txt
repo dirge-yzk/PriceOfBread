@@ -1,0 +1,69 @@
+  復元対象のプロジェクトを決定しています...
+  D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj を復元しました (92 ミリ秒)。
+  D:\PoB_work\c250rs_work\mut\PriceOfBread.Display\PriceOfBread.Display.csproj を復元しました (92 ミリ秒)。
+  D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj を復元しました (281 ミリ秒)。
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\BilateralMarket.cs(1043,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\EconomyStep.cs(1366,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\EconomyStep.cs(2481,9): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\Instruments.cs(2307,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(189,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(205,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(235,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Politics.cs(636,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c250rs_mutart\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c250rs_mutart\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ClearingScopeTests.cs(361,22): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ClearingScopeTests.cs(366,25): warning SYSLIB0050: 'FieldInfo.IsNotSerialized' は旧形式です ('Formatter-based serialization is obsolete and should not be used.') (https://aka.ms/dotnet-warnings/SYSLIB0050) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ConservationTests.cs(268,48): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ConservationTests.cs(969,113): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ReformPathTests.cs(289,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ReformPathTests.cs(425,147): warning CS8625: null リテラルを null 非許容参照型に変換できません。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PopulationInstrumentTests.cs(254,79): warning CS0219: 変数 'vNeg' は割り当てられていますが、その値は使用されていません [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\StartWarmupTests.cs(173,16): warning CS8321: ローカル関数 'R' は宣言されていますが、一度も使用されていません [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(350,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(350,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(351,30): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\UnitTypeTests.cs(351,45): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\SubstInstrumentTests.cs(204,17): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\SubstInstrumentTests.cs(210,14): warning CS0162: 到達できないコードが検出されました [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\TestplayTextTests.cs(31,43): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\TestplayTextTests.cs(32,53): warning CS8600: Null リテラルまたは Null の可能性がある値を Null 非許容型に変換しています。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\DependencyCycleTests.cs(74,23): warning xUnit1031: Test methods should not use blocking task operations, as they can cause deadlocks. Use an async test method and await instead. (https://xunit.net/xunit.analyzers/rules/xUnit1031) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\EventRecordTests.cs(288,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\EventRecordTests.cs(300,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\EventRecordTests.cs(304,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\EventRecordTests.cs(331,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(23,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Empty instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\Sq1594FastPathTests.cs(27,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\TestplayTextTests.cs(70,9): warning xUnit2013: Do not use Assert.Equal() to check for collection size. Use Assert.Single instead. (https://xunit.net/xunit.analyzers/rules/xUnit2013) [D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\PriceOfBread.Tests.csproj]
+  PriceOfBread.Tests -> D:\PoB_work\c250rs_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c250rs_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:02.20]     PriceOfBread.Tests.ReignitionSeatZeroTests.G1_席0で門が開き採算が正の工場は投入の注文を出し持ち主の払いは売り手の売上 [FAIL]
+[xUnit.net 00:00:02.21]     PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0 [FAIL]
+  失敗 PriceOfBread.Tests.ReignitionSeatZeroTests.G1_席0で門が開き採算が正の工場は投入の注文を出し持ち主の払いは売り手の売上 [12 ms]
+  エラー メッセージ:
+   席 0 の工場の持ち主の払いが増えない（新 4146.771754764642・前 4146.771754764642）＝注文が出ていない
+  スタック トレース:
+     at PriceOfBread.Tests.ReignitionSeatZeroTests.G1_席0で門が開き採算が正の工場は投入の注文を出し持ち主の払いは売り手の売上() in D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ReignitionSeatZeroTests.cs:line 82
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  失敗 PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0 [6 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   -1
+  スタック トレース:
+     at PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0() in D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ReignitionSeatZeroTests.cs:line 120
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+結果ファイル: D:\PoB_work\c250rs_mutart\trx\mut_mu1.trx
+
+失敗!   -失敗:     2、合格:     2、スキップ:     0、合計:     4、期間: 733 ms - PriceOfBread.Tests.dll (net10.0)
+OUTCOME Failed PriceOfBread.Tests.ReignitionSeatZeroTests.G1_席0で門が開き採算が正の工場は投入の注文を出し持ち主の払いは売り手の売上
+OUTCOME Failed PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0
+OUTCOME Passed PriceOfBread.Tests.ReignitionSeatZeroTests.G2_採算が0なら注文は0で前の規則とビットで同じ
+OUTCOME Passed PriceOfBread.Tests.ReignitionSeatZeroTests.G3_席が正の工場の注文は前の規則とビットで同じ

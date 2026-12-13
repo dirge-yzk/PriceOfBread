@@ -1,0 +1,34 @@
+  復元対象のプロジェクトを決定しています...
+  復元対象のすべてのプロジェクトは最新です。
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PopDecision.cs(38,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\BilateralMarket.cs(1043,68): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\EconomyStep.cs(1366,29): warning CS8602: null 参照の可能性があるものの逆参照です。 [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\Instruments.cs(2307,16): warning CS8321: ローカル関数 'I' は宣言されていますが、一度も使用されていません [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(189,41): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(205,21): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsSubst.cs(235,15): warning CS1718: 同じ変数と比較されました。他の変数と比較しますか? [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsCenter.cs(9,167): warning CS0649: フィールド 'Instruments.CenterSink.PHeader' は割り当てられません。常に既定値 false を使用します [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Instruments\InstrumentsLandsale.cs(83,156): warning CS0649: フィールド 'Instruments.LdAcc.MExport' は割り当てられません。常に既定値 0 を使用します [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\Politics.cs(636,34): warning CA2014: スタック オーバーフローの可能性があります。stackalloc をループの外に移動してください。 (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2014) [D:\PoB_work\c250rs_work\mut\PriceOfBread.SimCore\PriceOfBread.SimCore.csproj]
+  PriceOfBread.SimCore -> D:\PoB_work\c250rs_mutart\bin\PriceOfBread.SimCore\release\PriceOfBread.SimCore.dll
+  PriceOfBread.Display -> D:\PoB_work\c250rs_mutart\bin\PriceOfBread.Display\release\PriceOfBread.Display.dll
+  PriceOfBread.Tests -> D:\PoB_work\c250rs_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll
+D:\PoB_work\c250rs_mutart\bin\PriceOfBread.Tests\release\PriceOfBread.Tests.dll (.NETCoreApp,Version=v10.0) のテスト実行
+合計 1 個のテスト ファイルが指定されたパターンと一致しました。
+[xUnit.net 00:00:01.58]     PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0 [FAIL]
+  失敗 PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0 [7 ms]
+  エラー メッセージ:
+   Assert.Equal() Failure: Values differ
+Expected: -1
+Actual:   14
+  スタック トレース:
+     at PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0() in D:\PoB_work\c250rs_work\mut\PriceOfBread.Tests\ReignitionSeatZeroTests.cs:line 113
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+結果ファイル: D:\PoB_work\c250rs_mutart\trx\mut_mu2.trx
+
+失敗!   -失敗:     1、合格:     3、スキップ:     0、合計:     4、期間: 634 ms - PriceOfBread.Tests.dll (net10.0)
+OUTCOME Passed PriceOfBread.Tests.ReignitionSeatZeroTests.G1_席0で門が開き採算が正の工場は投入の注文を出し持ち主の払いは売り手の売上
+OUTCOME Failed PriceOfBread.Tests.ReignitionSeatZeroTests.G2_門が閉じた工場と倒産と席の道の無い州は前の規則の値を読む_非有限は0
+OUTCOME Passed PriceOfBread.Tests.ReignitionSeatZeroTests.G3_席が正の工場の注文は前の規則とビットで同じ
+OUTCOME Passed PriceOfBread.Tests.ReignitionSeatZeroTests.G2_採算が0なら注文は0で前の規則とビットで同じ
