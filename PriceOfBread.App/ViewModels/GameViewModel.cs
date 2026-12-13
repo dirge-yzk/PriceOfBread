@@ -58,7 +58,7 @@ public partial class GameViewModel : ViewModelBase
     private SocialSecurityLaw _pfSS;   // 社会保障法の段（弧3-3・2026-07-24＝段の変わり目をニュースに残す）
     private ColonialSuffrageLaw _pfColSuf; private MigrantNativeSuffrageLaw _pfMigSuf;   // 参政権の範囲2法（2026-08-16）
     private bool _pfOrderLow;          // 治安崩壊の前回値（接15・2026-07-25＝秩序<50%のエッジ通知）
-    private bool _pfGold, _pfDefault, _pfPatent, _pfJoint, _pfEpidemic;
+    private bool _pfGold, _pfDefault, _pfJoint, _pfEpidemic;
     private int _pfParty; private PowerRank _pfRank;
     private static readonly IBrush NewsBlue = new SolidColorBrush(Color.Parse("#4A6A8C"));
     private static readonly IBrush NewsGold = new SolidColorBrush(Color.Parse("#8A6A20"));
@@ -145,7 +145,6 @@ public partial class GameViewModel : ViewModelBase
     private List<double> _histPop => _series.Of(SeriesKeys.Population);
     private List<double> _histGdp => _series.Of(SeriesKeys.Gdp);
     private List<double> _histProd => _series.Of(SeriesKeys.Production);
-    private List<double> _histTech => _series.Of(SeriesKeys.Tech);
     private List<double> _histLit => _series.Of(SeriesKeys.Literacy);
     private List<double> _histMil => _series.Of(SeriesKeys.Militancy);
     private List<double> _histFood => _series.Of(SeriesKeys.Food);   // 主食充足の年次履歴（ヘッダーホバー）

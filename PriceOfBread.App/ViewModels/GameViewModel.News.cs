@@ -91,7 +91,7 @@ public partial class GameViewModel
         _pfCorn = _player.CornLaws; _pfLand = _player.LandReform; _pfSerf = _player.SerfEmancipation; _pfPen = _player.Pension; _pfSS = _player.SocialSecurityLaw;
         _pfColSuf = _player.ColonialSuffrage; _pfMigSuf = _player.MigrantNativeSuffrage;   // 参政権の範囲2法（2026-08-16）
         _pfGold = _player.OnGoldStandard;
-        _pfDefault = _player.HadSovereignDefault; _pfPatent = _player.PatentLaw; _pfJoint = _player.JointStock; _pfEpidemic = _player.EpidemicActiveYears > 0;
+        _pfDefault = _player.HadSovereignDefault; _pfJoint = _player.JointStock; _pfEpidemic = _player.EpidemicActiveYears > 0;
         _pfOrderLow = _player.PublicOrder < 0.5;   // 治安崩壊のエッジ（接15）
         _pfParty = _player.GoverningParty; _pfRank = _sim.Diplomacy.RankOf(_sim.Diplomacy.Powers[_playerIndex]);
         // 新たに設定できる法の基準（開始・ロードの時点で開いている段は「既に見た」へ入れる＝直後に誤発火しない）
@@ -260,7 +260,6 @@ public partial class GameViewModel
         if (_player.GoverningParty != _pfParty) Notice(Page.Rights, $"選挙で{GoverningName()}が与党になった", NewsBlue);
         if (_player.OnGoldStandard != _pfGold) Notice(Page.FiscalMoney, _player.OnGoldStandard ? "金本位制に加入した" : "兌換を停止し、金本位制から離脱した", NewsGold);
         if (_player.HadSovereignDefault && !_pfDefault) { CountNews("自国の債務不履行", false); Annal(Page.FiscalMoney, $"{me}が債務不履行"); }
-        if (_player.PatentLaw && !_pfPatent) Notice(Page.PoliticsLaw, "特許制度が施行された", NewsGreen);
         if (_player.JointStock && !_pfJoint) Notice(Page.PoliticsLaw, "株式会社制度が施行された", NewsGreen);
         bool epiNow = _player.EpidemicActiveYears > 0;
         if (epiNow != _pfEpidemic) CountNews("自国の疫病", false);
@@ -320,15 +319,7 @@ public partial class GameViewModel
         if (!isPlayer)
         {
             double km = Geo.DistanceKm(_player.Latitude, _player.Longitude, srcLat, srcLon);
-            // ★2026-09-03（キューAUD-05・監査「暦年・台本」）：**暦年で書かない**（規律①）。
-            //   報せの速さは電信・鉄道・汽船＝前線技術のランプそのものなので、距離定数の時代関数と**同じ物差し**を読む。
-            //   ⚠新しい技術の量も新しい定数も作らない（EraFactor の内部ランプ＝TransportRevolutionOnset/Span を1回だけ再現）。
-            //   1783（技術が閾値未満）=1.0 → 前線技術が育ち切ると 0＝旧「1783→1870で線形に0」と同じ形で、暦でなく世界の技術が動かす。
-            var coef = _player.Coef;
-            double ramp = System.Math.Clamp((_player.WorldTechLevel - coef.TransportRevolutionOnset) / System.Math.Max(1e-9, coef.TransportRevolutionSpan), 0, 1);
-            if (!(ramp >= 0 && ramp <= 1)) ramp = 0;   // 否定形＝NaNは「技術以前」へ倒す
-            double slowness = 1.0 - ramp;
-            delay = km * NewsDelayPerKm * slowness;
+            delay = km * NewsDelayPerKm;   // (1840) 世界の技術の傾きを消した＝報せの遅れは距離だけ（付け替えない）
         }
         if (delay < 1) DeliverNews(page, body, color, _simDays, isPlayer);                                   // ほぼ即時
         else _pending.Add(new PendingNews(_simDays + delay, _simDays, page, body, color, isPlayer));         // 距離分だけ遅れて到着

@@ -251,7 +251,6 @@ public partial class GameViewModel
         _histPop.Add(popTotal);
         _histGdp.Add(_player.NominalGdpPerMonth.Value);   // 名目の 1 本（財政の行・国の一覧と同じ）
         _histProd.Add(TotalProductionValue());
-        _histTech.Add(_player.TechLevel);
         _histLit.Add(popTotal > 1e-9 ? litSum / popTotal : 0);
         _histMil.Add(Politics.AvgMassMilitancy(_player));
         // ★2026-09-23（作者指示「識字率の右に満足度・不満度・闘争度」）：不満度＝エンジンの集計 Politics.AvgMassDiscontent
