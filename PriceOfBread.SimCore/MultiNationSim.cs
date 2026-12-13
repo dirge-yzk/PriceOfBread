@@ -387,7 +387,7 @@ public sealed class MultiNationSim
         // --- 3) Scenario に載らない現在値の継承（技術・法・行政の到達＝独立は文明を巻き戻さない。正統性は既定＝新政権の蜜月）---
         var nw = sim.World;
         // ここに +S+T を足すと二重計上でプローブが即例外（検証済み）。〔履歴 MultiNationSim.cs#41〕
-        nw.TechLevel = pw.TechLevel; nw.Elite = pw.Elite;
+        nw.Elite = pw.Elite;
         // ★発見は親から（段2A・独立は文明を巻き戻さない＝技術水準と同じ）。移った州は新しい国の配列を読む（月次の写しを待たない）。
         System.Array.Copy(pw.Discovered, nw.Discovered, System.Math.Min(pw.Discovered.Length, nw.Discovered.Length));
         nw.WorldDiscovered = pw.WorldDiscovered;   // 世界の解禁の和は全ての国で同じ配列
@@ -438,7 +438,6 @@ public sealed class MultiNationSim
         if (quarters <= 0) return;   // 助走なし＝構築直後の盤面そのままで開始（厳密恒等の底）
         // 助走のある通常の開始だけが取り直す。〔履歴 MultiNationSim.cs#49〕
         WarmupEconomy(quarters, onQuarter);
-        WarmupTech(_coef.StartWarmupTechIterations);
         // ここでは世界の解禁の和（需要の門）を配るだけ。〔履歴 MultiNationSim.cs#50〕
         ShareWorldDiscovered();
         Diplomacy.OpenGame(_coef);
@@ -584,20 +583,6 @@ public sealed class MultiNationSim
         }
     }
 
-    /// <summary>
-    /// GrowTech は StepQuarter と同一の後追い/革新/フロンティア追随機構 （＝較正済みの技術ダイナミクスそのもの）を回すだけで、係数の外科補正は一切足さない＝差は制度から創発する。〔履歴 MultiNationSim.cs#66〕
-    /// </summary>
-    public void WarmupTech(int iterations)
-    {
-        for (int it = 0; it < iterations; it++)
-        {
-            foreach (var n in Nations) TechEducation.GrowTech(n.World, n.World.Coef);
-            double frontier = 0;
-            foreach (var n in Nations) frontier = Math.Max(frontier, n.World.TechLevel);
-            foreach (var n in Nations) n.World.WorldTechLevel = frontier;   // StepDay と同一：後追いが立ち上がる先端を毎反復同期
-        }
-    }
-
     /// <summary>全国の保存則の基準線を現在値で取り直す（開始盤面で統治状態＝国庫・与信を初期へ戻した直後に呼ぶ）。</summary>
     public void RebaselineInvariants() { foreach (var n in Nations) n.RebaselineInvariants(); }
 
@@ -713,9 +698,6 @@ public sealed class MultiNationSim
             CapitalMarket.Step(Nations, _coef); ProbeDiff("国際金融");   // 国際金融（第3b段）：民間外資が高収益国へ流れ工業化を支え、配当を送り、危機で逃避・伝染
             if (!DiplomacyFrozen) StepEpidemicTransmission();          // 疫病の国家間伝播（年次）：感染国から近接＋交易接触で未感染国へ飛び火（コレラの世界的流行）
             StepWeatherBands();                                         // 緯度帯天候（年次）：同じ気候帯の国を一緒に豊凶させる（欧州一帯の干ばつ/冷夏）。自然現象＝外交凍結中も走る
-            double frontier = 0;                                       // 世界の技術水準＝各国の最高水準（後発の優位・§5.1）
-            foreach (var n in Nations) frontier = Math.Max(frontier, n.World.TechLevel);
-            foreach (var n in Nations) n.World.WorldTechLevel = frontier;
             // (1743) 外圧を毎四半期 0 にする輪（港の有無の走査を含む）は欄ごと消した（作者 12-09）。〔履歴 MultiNationSim.cs#85〕
             //
             //
