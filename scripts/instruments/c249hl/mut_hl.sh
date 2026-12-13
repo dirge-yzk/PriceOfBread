@@ -7,8 +7,8 @@ T="${1:?木}"; O="${2:?出力}"; A="${3:?ビルドの置き場}"
 mkdir -p "$O"
 F=PriceOfBread.SimCore/EconomyStep.cs
 C=$(git -C "$T" rev-parse --short=9 HEAD)
-printf 'mu\tcommit\tG1a\tG1b\tG1c\tG2\tG3\n' > "$O/table.tsv"
-for MU in mu1 mu2 mu3 mu4; do
+[ -f "$O/table.tsv" ] || printf 'mu\tcommit\tG1a\tG1b\tG1c\tG2\tG3\n' > "$O/table.tsv"   # MUS で一部だけ回す時は表に足す
+for MU in ${MUS:-mu1 mu2 mu3 mu4 mu5}; do
   git -C "$T" checkout -q -- "$F"
   python -I -X utf8 "$(dirname "$0")/mut_apply.py" "$T/$F" "$MU" || { echo "適用に失敗 $MU"; exit 2; }
   git -C "$T" diff -- "$F" > "$O/mut_$MU.diff"

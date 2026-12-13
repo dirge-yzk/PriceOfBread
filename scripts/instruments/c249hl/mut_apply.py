@@ -11,6 +11,8 @@ R = {
     'mu3': [(b'double flow = earned + b * p.GenerationalMix(0.0, 1.0, 1);', b'double flow = 0.0 * earned + b * p.GenerationalMix(0.0, 1.0, 1);')],
     # μ4：min(b, …) を外す
     'mu4': [(b'return !(flow > 0) ? 0 : flow < b ? flow : b;', b'return !(flow > 0) ? 0 : flow;')],
+    # μ5：好む食が安い食より高くない時の λ＝1 の枝を外す（G2 の枝）
+    'mu5': [(b'sc.F2Lam[i] = !open || !(cPref > cMin) ? 1.0 : Math.Clamp((StapleLamBudget', b'sc.F2Lam[i] = !open ? 1.0 : Math.Clamp((StapleLamBudget')],
 }
 for a, c in R[mu]:
     if b.count(a) != 1: sys.exit(f'{mu}: 当てる所が 1 か所でない {b.count(a)}')
