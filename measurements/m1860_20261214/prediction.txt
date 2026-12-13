@@ -1,0 +1,30 @@
+(1860) 合流（波254）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-14 05:30
+
+1. 入れる線と外す線
+- 入れる：c254gi（恒等・App と Tests.Ui だけ・頭 fc14695e7）→ c254rn（恒等・Runner と計器と Pop.MilWar・頭 f7571d377）の順に merge する。git merge-tree で gi と rn の衝突は 0。
+- 外す（保留）：c254su（挙動・頭 91c57f0fb）。理由は反証役 v の〈高〉が晴れていないこと。中身は機構の欠陥に当たる（作者 12-05「その分け方でよい」の分け方）。
+  - 好みの〈声が薄まる損〉を、エンジンの声（InterestGroups.SeatVoice＝植民地格の州だけ算入を掛ける・議会の票と有権者が読む）と別の定義で組み直している（PolicyPreferences.cs の ScopeCell が本国格の州でも SuffrageInclusion を掛ける・origin/c254su の PolicyPreferences.cs:86〜104 と InterestGroups.cs:97〜100 を読んで確かめた）。
+  - そのため移民原住民参政権の損は、エンジンでは起きない薄まり（本国格の州の票にこの法は効かない）。植民地参政権の損の分母も本当の票より小さい。好みの決め手の項が盤面の量でない＝機構が狙いどおりに働く形ではない。
+  - 合流はエンジンの .cs を直さない。直す形は反証役 v の (a)（損の声を SeatVoice と同じ 1 本の定義から取る）＝次の波の挙動の席の先頭〈推〉。3 回の規則の数え：門か止める線で外れたのではなく、腕の前の反証役の高で外した＝1 回目として数えない〈推〉。
+  - 保留の記録は measurements/m1860_20261214/held_su.txt。
+
+2. 腕と段（ORDER 上書き 13＝⑩ が先に効く）
+- 挙動の線が無い＝基線は m1856 のまま。M・S11・素の 5 種は回さない。読み手も回さない（M の読み手の重い台本を S11 と別の背で起こす縮めは、この回は M が無いので使わない）。
+- ⓪：合わせた木（予言＋gi＋rn）の SimCore・Tests・Tests.Ui は、線がフルスイートを回した木（gi 506357619・rn 77a9432a1）のどちらとも 0 行ではない（gi の GoodIconTests と rn の試験の取り直し）＝⓪ を回す。挙動の線が無いので腕 Z と同時に起こす（⓪ は E:）。
+- 腕 Z：合わせた木（⓪ と同じ木）・段 2（rn が計器の 2 列を消す＝--stage2）・PRUNE=0（生を新しい base_ins にするため刈らない・D:）。
+  - 宣言：--removed-cols dcont_s:milWarMeanShare,scalars_s:milWarMean（表:列を列ごと）・--tests-delta 6（gi +2・rn +4）。--grown-ok・--added-tables・--cost-allow・--saveleak は無し。
+
+3. 予言（止める段）
+- 腕 Z：素の 5 種と計器つき 10 種の成績表が m1856（b5_20261214_m1856・b10_20261214_m1856_ins）とバイト一致（改行の形を除く）。計器の全表は全行一致。ただし dcont_s と scalars_s は宣言の 1 列ずつが無く、残りの列は一致。.cost の件数と推定の秒は m1856 と同じ（±0）。試験の数 4010（4004＋6）・FullLength 6。〈判定: 恒等〉。
+- ⓪：Category!=FullLength 4010 本（--list-tests と一致・欠け 0）・赤 0（スキップ 1 は前からの InstrumentHookClosureTests）・FullLength 6/6・savetest OK・leakhunt 違反なし。
+- 腕 Z が不一致なら：gi は SimCore・Runner・Tests が 0 行＝原因は rn しか無い。rn を外して保留にし（held_rn.txt）、gi だけの木で ⓪ を回し直す（腕 Z は gi だけなら対象外＝起こさない）。どの項が原因かはこの合流で探さない。
+- ⓪ が赤なら：持ち主の線を決めて外し、外した木で ⓪ を回し直す。
+
+4. 記録の段（止める線ではない）
+- 挙動の線が無いので、空洞化・1 四半期 100 倍・戦争の行・NG・英の不履行は m1856 のまま（新しく数えない）。
+
+5. 判定の後
+- ident.cfg：TESTS_NONFULL 4004→4010。INSRAW を腕 Z の生（合わせた木・計器の 2 列が無い）を写した D:/PoB_work/keep_1860/base_ins へ移す（消した 2 列の宣言を次の腕 Z で要らなくするため）。BASE_COMMIT と STAGE_BASE は合わせた木のコミットへ。B5・B10INS・MON・NG_BASE は m1856 のまま（軌道は同じ）。
+- a11 は E:/PoB_work/keep_1856/a11 のまま（S11 の読み手は消した 2 列を読まない＝rn の報告）。
+- D: の空きが次の合流の床（68GB）に届かなければ、keep_1860 の keepsum の後に古い D:/PoB_work/keep_1852 を消す（段 ②）。
