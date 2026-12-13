@@ -11,3 +11,4 @@ M/S11 end 09:38〜09:39 readers start 09:40
 P end 09:44:07
 readers end 09:57
 records 09:57〜10:15 commit
+scan 282 green 10:06 / cleanup・old keep delete 10:03
