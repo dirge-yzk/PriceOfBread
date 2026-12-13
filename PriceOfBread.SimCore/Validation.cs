@@ -70,7 +70,6 @@ public static class Metrics
         foreach (var g in Catalog.Goods)
         {
             if (g.IsColonial) continue;
-            if (g.Id == Catalog.MilitaryPowerId) continue;
             if (g.Id == Catalog.BuildingId && !(sim.Coef.BuildingGoodBundle > 0)) continue;
             if (g.Id < unavailable.Length && unavailable[g.Id]) continue;
             double maxD = 0;
