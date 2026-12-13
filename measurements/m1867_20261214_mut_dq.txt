@@ -1,0 +1,6 @@
+--- a/PriceOfBread.SimCore/Diplomacy.cs
++++ b/PriceOfBread.SimCore/Diplomacy.cs
+-                    else if (hopeless && t > c.FriendlyTensionMax && !atWar.Contains(Key(p, q)) && rampEmpty) EaseTension(p, q, c);
++                    else if (hopeless && t > c.FriendlyTensionMax && rampEmpty) EaseTension(p, q, c);
+# 突然変異（使い捨ての木・差分は上・コミットしない）：Diplomacy.cs 宥和の門から交戦中の除外を外す
+# 結果：DQSEED=1804 で新しい Assert が赤＝交戦中の組へ宥和（負の積み）を押した：2->0 残り -25（旧の木に戻すと緑）
