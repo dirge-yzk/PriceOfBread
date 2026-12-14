@@ -57,7 +57,7 @@ public static class PolicyPreferences
         internal ScopeTerms Scope(World w, PolicyAxis a, int from) => ScopeCell.Pick(_scope is { } s ? s.Get(w) : ScopeCell.Compute(w), a, from);
     }
 
-    /// <summary>(1857) 参政権の範囲の法を段 from から 1 段上げた時の量。(1869) Threat＝SuffrageConcession×Σ州 州の大衆の闘争度×Δ州の算入×州の兵でない人口÷総人口、
+    /// <summary>(1857) 参政権の範囲の法を段 from から 1 段上げた時の量。(1869) Threat＝SuffrageConcession×Σ州 州の大衆の少数派の闘争の駆動の平均（(1877) Politics.MinorityMilitancyDrive）×Δ州の算入×州の兵でない人口÷総人口、
     /// Loss＝Σ Size×(SeatVoice(上の段)−SeatVoice(下の段))÷Σ Size×SeatVoice(下の段)（(1861) 議席の声の 1 本の定義・分母 0 なら 0＝移民原住民参政権は議席の声を動かさないので 0）、
     /// Gain＝Σ州 Δ州の算入×州の兵でない人口÷総人口（Δ州の算入＝Politics.RegionAvgSuffrageInclusion に段を渡した差）。上端の段では 3 つとも 0。</summary>
     internal readonly record struct ScopeTerms(double Threat, double Loss, double Gain);
@@ -81,22 +81,25 @@ public static class PolicyPreferences
             {
                 // (1869) 脅しと得の Δ算入は、効く側（分離の圧・少数派の闘争）が読む州の算入の平均の口（Politics.RegionAvgSuffrageInclusion）に段を渡した差×州の兵でない人口。
                 // 効く側と同じなのは州ごとの Δ算入の定義だけ。州を集める重み（州の兵でない人口に比例）は線が選んだ物で、分離の圧の群衆の項・関税の項とは違う。
-                // 闘争度の重みは分離の圧が読む州の大衆の人口加重の闘争度（Politics.AvgRegionMilitancy）。植民地格の州は植民地参政権の 2 段・本国格の州は移民原住民参政権の 1 段だけが動く。
-                // 移民原住民参政権の脅しは本国格の分離の圧の道を数える（基線では本国格の分離の出来事 0）。移民の法が実際に効く少数派の闘争の道（Politics の inclusionLeft）は脅しに入れていない。
-                double regMil = Politics.AvgRegionMilitancy(r);
+                // (1877) 闘争度の重みは、その 1 段が取り除く少数派の闘争の目標＝闘争度の目標の少数派の項が読む口（Politics.MinorityMilitancyDrive・inclusionLeft を掛ける前）を、
+                // 州の大衆の人口（RegionMilitancy と同じ重み）で平均した値。今ある闘争度は読まない（法が上がると少数派の項が消えて闘争度が下がり、脅しが下がって下げに傾く輪を断つ）。
+                // 飢えや体制への不満の分（闘争度の声と飢えの項）は脅しに数えない。植民地格の州は植民地参政権の 2 段・本国格の州は移民原住民参政権の 1 段だけが動く。
+                double dm = 0, dsz = 0;
+                foreach (var p in r.Pops) if (p.IsCommoner) { dm += Politics.MinorityMilitancyDrive(w, c, p) * p.Size; dsz += p.Size; }
+                double regDrive = dsz > 1e-9 ? dm / dsz : 0;
                 if (r.Tier == RegionTier.Colonial)
                 {
                     var (a0, sz) = Politics.RegionAvgSuffrageInclusion(r, ColonialSuffrageLaw.None, mig);
                     double a1 = Politics.RegionAvgSuffrageInclusion(r, ColonialSuffrageLaw.OwnNationals, mig).Avg;
                     double a2 = Politics.RegionAvgSuffrageInclusion(r, ColonialSuffrageLaw.Full, mig).Avg;
                     double d0 = (a1 - a0) * sz, d1 = (a2 - a1) * sz;
-                    mil[0] += regMil * d0; pop[0] += d0; mil[1] += regMil * d1; pop[1] += d1;
+                    mil[0] += regDrive * d0; pop[0] += d0; mil[1] += regDrive * d1; pop[1] += d1;
                 }
                 else
                 {
                     var (b0, sz) = Politics.RegionAvgSuffrageInclusion(r, col, MigrantNativeSuffrageLaw.None);
                     double d0 = (Politics.RegionAvgSuffrageInclusion(r, col, MigrantNativeSuffrageLaw.Granted).Avg - b0) * sz;
-                    mil[2] += regMil * d0; pop[2] += d0;
+                    mil[2] += regDrive * d0; pop[2] += d0;
                 }
                 foreach (var p in r.Pops)
                 {
