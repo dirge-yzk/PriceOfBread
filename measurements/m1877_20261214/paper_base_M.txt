@@ -7,5 +7,8 @@ base	colonial_militancy_mean_popweighted	0.196607
 base	migrant_native_steps	572
 base	other_Censorship_reversals	407	of_steps	1576	reversals_1q	110
 base	other_LaborUnion_reversals	234	of_steps	405	reversals_1q	83
+base	H_col_held_own_or_full_nation_quarters	2497	of_sampled	15030
+base	high_col_mil_nation_quarters_up_within_4q	121	of	1698
+base	A_next_any_1q_per_down	0.734
 base	col_reversal_near_suffrage_polity_core_4q	122/3040	0.040	base_rate_nation_quarters	2907/63353	0.046
-GATE_A	FAIL	arm 1065	base 1065	line arm*2<base (next_any_1q)
+GATE_A	FAIL	arm 1065	base 1065	line arm*2<base (next_any_1q)	held arm 2497	base 2497	line arm*2>=base	A ng	H ok
