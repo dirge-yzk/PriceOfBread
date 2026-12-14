@@ -44,3 +44,10 @@
 [4] 合流の腕 Z 宣言（ident.sh の旗の字のまま）：--stage2 --tests-delta <実績> --cost-allow 0（ほか既定）。
     素の 5 種・計器つき 10 種が m1888 と名乗り行を除いて全行一致（計器の表の差は既知の揺れの 5 表だけ・宣言は --grown-ok ではなく揺れの表名で書く）。
 [5] 合流の腕 Z が〈判定: 恒等〉なら採る。
+
+[追記 2026-12-15 実装の途中・結果を見る前の件数の予言の確定（㉑）]
+ - FactionMergeOnceTests.T7（結束を書く所の件数の番人）：Factions.cs 4→3（small.Cohesion = 0 を消す＝Absorb の旧の道）。期待を Factions.cs:3 Politics.cs:1 へ書き換える（件数の番人・★(764) の範囲）。
+ - FlagLifeTableTests：flag_life.tsv の 10 行減。RetiredNameRosterTests：DeletedBb1903 の 1 行を足す。
+ - 試験の本数：Theory の旗 0 の InlineData を外した 6 本・削除した旗 0 の番人 4 本（RuleOrderP1Tests.P1_0・RuleSharesFormTests.D2 の 2 本・SecessionCoreShareTests.T1）・足した 1 本（投射）＝差 -9（Fact 化で 1 本 1 件へ・実績は報告）。
+ - 旗 0 の側の主張の行き先：RuleSharesFormTests D2 の旗 0 の 2 本は同じ主張の旗 1 版が RuleOrderP1Tests の P1_6・P1_7 に既にある（削除）。CrimeTests の双子は単体へ（穴は mut_bb に書く）。
+ - 突然変異：measurements/m1903_20261215_mut_bb.txt（9 本中 8 本が赤・1 本の穴〔投射〕は機構の試験を足して赤）。
