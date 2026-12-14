@@ -1,0 +1,3 @@
+M1 早い return を gate<0.5 にする（0.3 の声の近代エリートが 0 に落ちる）
+結果：FranchiseVoiceGateTests.T1 が赤（Assert.Equal Values differ）・元に戻して緑。
+差分は m1875_20261214_mut_M1_diff.txt（旧の行は未コミットの本体の行との差）。

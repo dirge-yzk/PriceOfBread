@@ -78,6 +78,7 @@ public static class InterestGroups
     public static double FranchiseVoice(Pop p, Suffrage s, Coefficients c)
     {
         double gate = p.Closed ? 1.0 : SuffrageGate(s, p.IsModernElite, c);
+        if (gate == 0.0) return gate;   // 門 0 なら gate×fem は gate と同じビット（fem は 0 以上の有限）＝年齢の走査を飛ばす
         // 21 歳以上の全体と女の和を 1 回の走査で取る（Pop.AgeShareOf の 2 回の走査と同じ層の順・同じ式＝同じビット）。
         double a21 = 0, f21 = 0;
         if (s < Suffrage.Universal)
