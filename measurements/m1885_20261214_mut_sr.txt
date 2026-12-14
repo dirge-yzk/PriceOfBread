@@ -1,0 +1,14 @@
+# (1885) c261sr 突然変異の結果（使い捨ての木 D:/PoB_work/c261sr_work/mut＝8e7ac7e87 の detached・台本 scripts/instruments/c261sr/mut_sr.py・--filter FullyQualifiedName~ShipReplaceTests・trx は D:/PoB_work/c261sr_work/mut_trx）
+# 変異の差分（バイトの置き換え・1 か所ずつ）：
+#  mu1 Transport.cs ShipWantPerRegion：(sunk + (target - capBefore) * r) / unit → (target - ShipAfterDecay(capBefore, c)) * r / unit（旧の式）
+#  mu2 同：sunk → 2.0 * sunk
+#  mu3 Transport.cs ShipFixedPoint：投資家ありの戻りを r×T÷(1−(1−r)(1−d))（旧の式）
+#  mu4 Simulation.cs SolveOpeningTransport：保ちの買い ShipWantPerRegion(...) → ShipWantPerRegion(...) * r（不動点 T での旧の買い r×d×T の値）
+# 事前登録の紙の表（m1885_20261214_prereg_sr.txt）と全ての枡が一致。
+突然変異	A	B	C1	C2	D	ビルド
+M0_無変異	緑	緑	緑	緑	緑	成功
+mu1_埋めの項を外す（旧の式へ）	赤	赤	赤	緑	赤	成功
+mu2_埋めの項を2倍	赤	赤	赤	緑	赤	成功
+mu3_ShipFixedPointだけ旧の式	緑	赤	緑	緑	赤	成功
+mu4_開幕の保ちの買いだけ旧の式の値	緑	緑	緑	緑	赤	成功
+差分（全て戻した後）：
