@@ -1,0 +1,58 @@
+== M1 脅威の項を外す（if (ratio > 0 && ...) の掛け算を消す）
++    /// <summary>(1886) c261ot trnation_s の右端 2 列：oldRuleShipTargetIndex（年の終わりの州の値から計器が自分で組
++    /// 脅威の項は自国の量が 1e-9 より大きく比が正で有限の時だけ・混雑の項は州がある時だけ〔旧の�
++    /// 16.6 と 1.0 は (1881) で消した係数の値・計器だけの写し（エンジンの関数は呼ばない）。国が見つ�
++    internal static string OldRuleShipTargetCols(World? w)
++    {
++        if (w is null) return "nan\tnan";
++        const double OldThreatK = 16.6, OldCongK = 1.0;   // (1881) で消した係数の値・計器だけの写し
++        double old = w.TotalPopulation * w.Coef.TransportTargetPerPop;
++        if (w.SecurityThreatOwnMass > 1e-9)
++        {
++            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
++            if (ratio > 0 && double.IsFinite(ratio)) _ = ratio;
++        }
++        double congSum = 0; int congN = 0;
++        foreach (var r in w.Regions) { congSum += 1.0 - r.LastTradeThrottle; congN++; }
++        if (congN > 0) old *= 1.0 + OldCongK * (congSum / congN);
++        return F(old) + "\t" + F(old > 0 ? ShipInsTarget(w) / old : double.NaN);
++    }
+-        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanS
++        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanS
++        + "\toldRuleShipTargetIndex\ttargetNewOverOldShare";   // (1886) c261ot 旧の規則の商船の目標と、今の目標÷それ
+-                ShipNatCols(w), TargetNatCols(w)));
++                ShipNatCols(w), TargetNatCols(w), OldRuleShipTargetCols(w)));
+  失敗 PriceOfBread.Tests.TrNatOldTargetTests.B_混雑の平均は1から律速を引いた向き [946 ms]
+  失敗 PriceOfBread.Tests.TrNatOldTargetTests.C_新と旧の比と守り [3 ms]
+  失敗 PriceOfBread.Tests.TrNatOldTargetTests.A_旧の目標が手で組んだ旧の式と一致し脅威で変わる [2 ms]
+失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 977 ms - PriceOfBread.Tests.dll (net10.0)
+== M2 混雑の平均を (1−律速) でなく律速にする
++    /// <summary>(1886) c261ot trnation_s の右端 2 列：oldRuleShipTargetIndex（年の終わりの州の値から計器が自分で組
++    /// 脅威の項は自国の量が 1e-9 より大きく比が正で有限の時だけ・混雑の項は州がある時だけ〔旧の�
++    /// 16.6 と 1.0 は (1881) で消した係数の値・計器だけの写し（エンジンの関数は呼ばない）。国が見つ�
++    internal static string OldRuleShipTargetCols(World? w)
++    {
++        if (w is null) return "nan\tnan";
++        const double OldThreatK = 16.6, OldCongK = 1.0;   // (1881) で消した係数の値・計器だけの写し
++        double old = w.TotalPopulation * w.Coef.TransportTargetPerPop;
++        if (w.SecurityThreatOwnMass > 1e-9)
++        {
++            double ratio = w.SecurityThreat / w.SecurityThreatOwnMass;
++            if (ratio > 0 && double.IsFinite(ratio)) old *= 1.0 + OldThreatK * ratio;
++        }
++        double congSum = 0; int congN = 0;
++        foreach (var r in w.Regions) { congSum += r.LastTradeThrottle; congN++; }
++        if (congN > 0) old *= 1.0 + OldCongK * (congSum / congN);
++        return F(old) + "\t" + F(old > 0 ? ShipInsTarget(w) / old : double.NaN);
++    }
+-        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanS
++        + "\tinlandPotentialShare\ttargetMonthMinMaxShare\tthrottleMeanShare\tportGateOpenCount\tthrottleInlandMeanShare\tthrottlePortMeanS
++        + "\toldRuleShipTargetIndex\ttargetNewOverOldShare";   // (1886) c261ot 旧の規則の商船の目標と、今の目標÷それ
+-                ShipNatCols(w), TargetNatCols(w)));
++                ShipNatCols(w), TargetNatCols(w), OldRuleShipTargetCols(w)));
+  失敗 PriceOfBread.Tests.TrNatOldTargetTests.B_混雑の平均は1から律速を引いた向き [1 s]
+  失敗 PriceOfBread.Tests.TrNatOldTargetTests.C_新と旧の比と守り [3 ms]
+  失敗 PriceOfBread.Tests.TrNatOldTargetTests.A_旧の目標が手で組んだ旧の式と一致し脅威で変わる [2 ms]
+失敗!   -失敗:     3、合格:     0、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== 戻した後の木で緑
+成功!   -失敗:     0、合格:     3、スキップ:     0、合計:     3、期間: 963 ms - PriceOfBread.Tests.dll (net10.0)
