@@ -1,0 +1,36 @@
+(1872) 合流（波257）の予言（腕の前・merge の前にコミットする）
+書き手 Opus 5.5・12-14 11:12
+
+1. 入れる線と外す線
+- 入れる（この順に merge）：c257lp（恒等・頭 ddd56033e）→ c257wg4（恒等・試験だけ・頭 198d4ef3d）→ c257su（挙動・旗なし・頭 8b5594048＝lp と wg4 を既に含む）。
+  - git merge-tree で su（lp・wg4 を含む）と基点の衝突は 0。3 本とも名前を消さない（★(773)：消えた行は SuffrageInclusion(w,r,p)・SeatVoice・RegionAvgSuffrageInclusion(w,r)・Profile の構築子の書き換えで、同じ名の口は残る。Profile の構築子は su の枝だけが読む）。
+- 外す線：無しの予言（3 本とも反証役の〈高〉0）。
+  - lp の v の中（BilateralMarket.cs:42 の注〈Market は SaveGame の対象外〉は事実と違う＝自動プロパティの裏の欄ごとセーブに載る）：注だけ・軌道と腕 Z に効かない。合流はエンジンの .cs を直さない（注も）＝〈次の波〉に番号つきの行で起票する。
+  - su の v2 の中（課税の同意 Fiscal.TaxScan・AssessPop が算入を読む道を好みが数えていない）：設計の問題＝〈次の波〉に番号つきの行で起票する。採否の門（止める線・機構の試験・NG の線）には当たらない。
+  - 低は記録だけ。
+- 名乗り：su の枝の merge のコミット b9aefe3e2（origin/c255su を合わせた）の本文に Co-Authored-By の行が無い（線の物・push 済み・直さない）。
+
+2. 腕と段
+- ⓪ は回す：合わせた木の SimCore・Tests・Tests.Ui は su のフルスイートの木 bf4c7e24a から WriterRatchetTests.cs:544 の 1 行が違う（su が赤の 1 本を取り直した）＝省く条件に当たらない。⓪ は合わせた木（予言＋lp＋wg4＋su）で先に回し（E:・SKIPINS=1・Tests.Ui を含む）、赤 0 の後に腕 Z・M・S11 を起こす。予言：赤 0・Category!=FullLength＋Tests.Ui＝4030（4015＋lp 3＋wg4 1＋su 11）・FullLength 6・savetest OK・leakhunt 違反なし。
+- 腕 Z：木＝予言＋lp＋wg4（su の前）・段 1 の予言（stage.py・STAGE_BASE 358db50d9・SimCore と試験だけの差）・D:。宣言＝--tests-delta 4（lp 3＋wg4 1）。--grown-ok・--added-tables・--removed-*・--cost-allow・--saveleak は無し（lp・wg4 の事前登録にも無い）。
+- M（計器つき 10 種・D:）と S11（種 11〜20・E:・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身＝基線の a11 と同じ名簿）を腕 Z と同時に起こす（段 1 の時だけ 3 本）。木＝合わせた木（su を含む）。
+- 読み手：scripts/instruments/m1872/read_m1872.sh（read_m1868.sh の写し・NGB ng1868_20261214:m1868・RM measurements/m1868_20261214・末の c256si/read_si.py を c257su/read_su.py〔"$BASE" "$INS" $SB 10〕へ）。基準の生：種 1〜10＝D:/PoB_work/keep_1868/base_ins・種 11〜20＝E:/PoB_work/keep_1868/a11・n1＝E:/PoB_work/keep_1711/n1。
+- 素の 5 種（E:）は読み手と並べて回す（この回の縮める所〈AI の推奨〉）＝軌道が変わる＝次の腕 Z の B5 のため。
+
+3. 予言（止める段）
+- 腕 Z：〈判定: 恒等〉＝素の 5 種と計器つき 10 種の成績表が m1868（b5_20261214_m1868・b10_20261214_m1868_ins）と一致（名乗り行と改行の形を除く）・段 1 の計器の表（SMALL）が INSRAW D:/PoB_work/keep_1868/base_ins と一致（既知の揺れを除く）・.cost の件数と推定が一致・試験 4019（4015＋4）・FullLength 6。
+  - lp の LastPairFlow はシミュの道で読まれない（読み手は画面の地図だけ）＝軌道は動かない。不一致なら lp を外して保留（held_lp.txt）にし、wg4 だけの木で 1 回だけ回し直す（M と S11 は捨てて lp を外した木で起こし直す）。
+- M・S11（合わせた木）：破綻 0/10・非有限 0・1e10 倍 0・保存則と savetest は ⓪ で緑・推定の計算量 M ≦234.3・S11 ≦236.3 秒（su の段 10＝線の項 0.5 秒以下＋軌道の揺れ 約 +2 秒）・上限 248.5 秒の内・機構の試験の赤 0（⓪）。
+- 〈狙いどおり働いたか〉（su の段 6）：(a) G1〜G9 が ⓪ で緑。(b) 植民地参政権の lawstep（read_su.py の J_b_col_lawstep）が M と S11 の両方で 0 より大きい。外れたら〈働かなかった〉＝採らない。
+- NG の線（su の段 5・段 14＝結果の前に固定）：(N1')(N2') が M と S11 の両方でそろえば NG・(N3)(N4) が M と S11 の両方でそろえば NG（read_su.py の NG_arm・NGmig_arm の行）。予言：どちらも発火しない。読む時は v の低 2 の値（届く分だけを 0 にした盤面 M 22・S11 28）を添える。
+
+4. 記録の段（止める線ではない＝作者 12-03「それでよい」・上書き 17 (e)・結果の前に写す）
+- 空洞化 1/10 未満（an_h2.py -v4・既定 -ex rule）：件ごとに、基線の同じ種で同じ州が既にピークの 1/4 未満なら〈元からの弱さ〉、そうでなければ〈線が原因〉。基線の生は種 1〜10＝D:/PoB_work/keep_1868/base_ins・種 11〜20＝E:/PoB_work/keep_1868/a11（起動の文の keep_1856/a11 は前の基線の道＝今の基線 m1868 の a11 を読む）。〈線が原因〉も記録の先頭に書いて採る。
+- 1 四半期 100 倍：名目 GDP の 100 倍と政府の人口の 1/10・10 倍を、基線とヌル腕（E:/PoB_work/keep_1711/n1・measurements/m1487_20261201/readN1）を同じ台本で並べる。建国の直後の型（系列の最初の行から 4 四半期以内）は名乗る。記録の先頭に書いて採る。
+- 名目 GDP 0 の続き・英の国債の不履行の種の数（m1868 は M 0/10・S11 0/10）・戦争の行（m1868：M 3,773・S11 4,214・A060＝記録だけ）・NG（ng1868 を基準）・2 法の段ごとの国×四半期・移民の法≥1 の国（史実の目安 8・18〈AI の置いた目安〉）・植民地格の分離の出来事（帯 2.5〜250／種）。
+- 予言（向き・門にしない）：移民原住民参政権はほぼ全ての制限選挙以上の国で上がる（国×種 M 200〜351・S11 200〜363）・植民地参政権は M 1〜97・S11 1〜102 の国×種で上がる・成績表の行は軌道が変わって多くの行が違う。
+
+5. 判定の後
+- 採れば新しい基線 m1872：成績表 b10_20261214_m1872_ins・b10s11_20261214_m1872_ins・b5_20261214_m1872・mon_20261214_m1872.txt・NG ng1872_20261214・INSRAW D:/PoB_work/keep_1872/base_ins・a11 E:/PoB_work/keep_1872/a11・ident.cfg の B5・B10INS・MON・INSRAW・BASE_COMMIT・STAGE_BASE・NG_BASE・TESTS_NONFULL（4030）。
+- 古い keep：新しい keep の keepsum の後、D: が床 68GB に届かなければ D:/PoB_work/keep_1860（古い・32GB）を、E: が床 53GB に届かなければ E:/PoB_work/keep_1852（古い・20GB）を消す（段 ②）。keep_1868・keep_1711・keep_1550_rej は消さない。今の空き D: 76.2GB・E: 62.4GB。
+- 採らない時：生は keep_1872_rej/ へ・枝 c257su を保留（held_su.txt）・基線は m1868 のまま（腕 Z が一致なら lp・wg4 は入れる）。
