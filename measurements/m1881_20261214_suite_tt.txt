@@ -1,0 +1,44 @@
+# (1881) c260tt 後半のフルスイート（scripts/instruments/suite/split_suite.sh・SKIPINS=1・Tests.Ui を含む）。木 df020d43f（c260tt 0826418a6 の後の後半の挙動 f2c8943b9＋origin/c260lu 284285fdb＋origin/c260ph 1f12c85b9 を merge）。
+# 起動 20:48:43・終わり 21:10:17。同時に走っていた重い仕事：突然変異の台本 mut_tt2.sh（使い捨ての木で 9 回のビルドと試験・20:49〜21:00 頃）1 本。
+# 赤 14 本は試験だけの直し（事前登録 §15・コミット 691024ca0）の後、赤だったクラスだけ回し直して緑：成功!   -失敗:     0、合格:   221、スキップ:     1、合計:   222、期間: 2 m 51 s - PriceOfBread.Tests.dll (net10.0)（木 691024ca0 と同じ中身・SimCore は df020d43f から 0 行）。
+# (1426) split suite 木=/d/PoB_work/wt_c260tt HEAD=df020d43f 2026-12-14 20:48:43
+list-tests Tests(Category!=FullLength)=3702 分け: H1=36 H2=94 I1=345 I2=435 R=2792 分けの和=3702 Tests.Ui=343 和=4045 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 5 m 12 s - PriceOfBread.Tests.dll (net10.0) 壁 315 秒
+Tests H2 rc=1 失敗!   -失敗:     1、合格:    92、スキップ:     1、合計:    94、期間: 4 m 14 s - PriceOfBread.Tests.dll (net10.0) 壁 258 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 4 m 58 s - PriceOfBread.Tests.dll (net10.0) 壁 302 秒
+Tests I2 rc=1 失敗!   -失敗:     4、合格:   431、スキップ:     0、合計:   435、期間: 5 m 26 s - PriceOfBread.Tests.dll (net10.0) 壁 329 秒
+Tests R rc=1 失敗!   -失敗:     9、合格:  2783、スキップ:     0、合計:  2792、期間: 11 m 52 s - PriceOfBread.Tests.dll (net10.0) 壁 716 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 716 秒
+  失敗 PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes [3 s]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2535195) [1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 33, declared: 133108) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 45, declared: 109922) [< 1 ms]
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 28528447) [< 1 ms]
+  失敗 PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ [398 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.汽船の割合は減耗と購入をどう重ねても容量の在庫の割合と一致する [53 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.生産者のいない在庫を買うと在庫の持ち主の商人へ払う [84 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船が未発見の州では在庫があっても汽船の需要が立たない [14 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船の供給が無い州では汽船の需要が立たない [100 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.船の選択_積んだ容量は単位の容量どおりで代金は生産者の持ち主へ保存される [15 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 10, steamPrice: 1, sailWins: False) [131 ms]
+  失敗 PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 1, steamPrice: 100, sailWins: True) [21 ms]
+  失敗 PriceOfBread.Tests.DiscoveryScoreTests.世界のゲート_鉄道の容量は機関車の発見が開き技術水準では開かない [179 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   343、スキップ:     0、合計:   343、期間: 1 m 25 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 3 m 8 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 92・その月の額の和 2875 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 92・失敗 1・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 435・合格 431・失敗 4・スキップ 0
+trx tests_R.trx：合計 2792・合格 2783・失敗 9・スキップ 0
+trx ui.trx：合計 343・合格 343・失敗 0・スキップ 0
+和：合計 4045・合格 4030・失敗 14・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.DiscoveryScoreTests.世界のゲート_鉄道の容量は機関車の発見が開き技術水準では開かない;PriceOfBread.Tests.FuelOperatingCostTests.汽船の割合は減耗と購入をどう重ねても容量の在庫の割合と一致する;PriceOfBread.Tests.FuelOperatingCostTests.生産者のいない在庫を買うと在庫の持ち主の商人へ払う;PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 1, steamPrice: 100, sailWins: True);PriceOfBread.Tests.FuelOperatingCostTests.船の選択_容量あたりの総費用が安い方にだけ需要が立つ(sailPrice: 10, steamPrice: 1, sailWins: False);PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船が未発見の州では在庫があっても汽船の需要が立たない;PriceOfBread.Tests.FuelOperatingCostTests.船の選択_汽船の供給が無い州では汽船の需要が立たない;PriceOfBread.Tests.FuelOperatingCostTests.船の選択_積んだ容量は単位の容量どおりで代金は生産者の持ち主へ保存される;PriceOfBread.Tests.InstrumentHookClosureTests.OpenStoresAreExactlyTheNamedOnes;PriceOfBread.Tests.NationalConsciousnessRemovedTests.T2_戦時の徴兵は旧の重み0の値と同じ;PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 2535195);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 29, declared: 28528447);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 33, declared: 133108);PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 45, declared: 109922)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4045・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-14 21:10:17
+# 走査の番人の束（pob_filter fixed28・木 691024ca0 の中身・隔離ビルド D:/PoB_work/c260tt_art）：合格 162・失敗 0・スキップ 0。
