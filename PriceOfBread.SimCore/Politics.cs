@@ -811,8 +811,7 @@ public static class Politics
         double cultDist = ((r.Culture.Length > 0 && cap.Culture.Length > 0 && r.Culture != cap.Culture) ? 0.5 : 0)
                         + ((r.Religion.Length > 0 && cap.Religion.Length > 0 && r.Religion != cap.Religion) ? 0.5 : 0);
         double core = AvgRegionCoreShare(r);
-        if (c.CultureDistanceFromEthnic > 0)
-            cultDist = PoliticalQuantities.Toward(cultDist, 1.0 - core, c.CultureDistanceFromEthnic);
+        cultDist = PoliticalQuantities.Toward(cultDist, 1.0 - core, 1.0);
         double mil = AvgRegionMilitancy(r);
         double tariffTerm = Math.Abs(stance - tariffInterest) * mil * c.SecessionPressureScale * (1 + c.CultureSecessionWeight * cultDist);
         double pressure = tariffTerm, ethnic = 0;

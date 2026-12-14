@@ -81,7 +81,6 @@ public sealed partial class Coefficients
     public double LegitimacyRegenRate = 0.1;    // 政1：正統性ストックの四半期再生率
     public double ReformFromAboveLegitThreshold = 0.4;   // 政2：上からの改革が発火する正統性の上限（Legitimacy<これ＝侵食が進行中の体制のみ自己改革）
     public double SecessionCultureAdditive = 3.0;
-    public double CultureDistanceFromEthnic = 1.0;   // 0で厳密恒等
     public double WallLinkKm = 700.0;          // 壁の線分にする点の間隔の上限（データの最大間隔＝ヒマラヤ694・サハラ697 を含む）
 
     // (1408) 項 3（B13）：旧 DominanceSpeed の 3 通りの意味を名と型で分けた（3 本とも 0.025・値は旧と同じ）。
