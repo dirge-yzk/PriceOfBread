@@ -1,0 +1,19 @@
+(1883) c260ph 事前登録（実装の前に単独コミット）
+[1] 恒等の線・予言 0
+- 触る物：PriceOfBread.Runner/PlayHarness.cs（MilitarySpendingTarget の分岐・軍事費の行・政治の表の loop の 3 か所）と Tests.Ui/PlayHarnessTp23Tests.cs（新）。SimCore 0 行・App・Display 0 行。
+- selfplay-batch の道は PlayHarness を通らない（git grep PlayHarness：Runner の play の口 Program.cs・試験・PlayText の注のみ）＝軌道は変わらない。成績表の名乗り行（SOURCE-HASH）は Runner のソースが変わるので変わる見込み。他の全行は m1880 と一致の予言。
+- 浮動小数の順序が変わる箇所：なし（報告の文だけ）。
+[2] 消す物と残す物
+- 消す物：1e-9 の continue（PlayHarness.cs:412）。旗・係数・名簿の値なし。名簿（抽象値の一掃）の値に触れない（play の口の報告の文だけ）。
+- 残す物：行の順・他の表・Government の公開口（LevelLaws・MilitaryTotalTarget・NextStage は既に internal で Runner に見える）。新しい計算を SimCore に足さない。
+- (3) の段の値は Government.MilitaryTotalTarget(w, w.Policy)（既にある internal の口）で読める＝(3) は入れる。
+- 読み手：政治の表の文字列を読む既存の試験は PlayHarnessTp1674Tests.T13（内訳の関数だけ）・TestplayTextTests.T2（書式の件数 1 本＝本変更で増減しない）。軍事費の行の文頭を読む PlayHarnessTests.cs:796（Contains 文頭・文頭は変えない）。measurements の kit_smoke は過去の写しで台本は読まない。
+- 他の線との重なり：tt は SimCore/Transport 等・lu は docs 台帳＝Runner と重ならない。
+[3] 足す試験（Tests.Ui/PlayHarnessTp23Tests.cs・3 本）と突然変異
+- T1 追い風 0 の法の行が報告に出る（盤面：試験の中で、追い風 0 の軸を PolicyPreferences.NetSupport で探して確かめ、その軸の名が行に出て〈追い風 0〉を含む）。突然変異 M1：1e-9 の continue を戻す → T1 赤。
+- T2 MilitarySpendingTarget=NaN・Infinity・-Infinity が〈有限の数でない＝置かない〉を返し目標が変わらない。突然変異 M2：有限の確かめを外す → T2 赤。
+- T3 軍事費の行に段に丸まる注が出る（目標 0.1 を置くと 25% の段、期待は 手計算 1/4）。突然変異 M3：注を外す → T3 赤。
+- ソースを走査する番人（㉘）：書き換える件数の予言 0 件（既存の試験の書き換えなし・番人の件数も不変）。--tests-delta：+3（Tests.Ui）。
+[4] 合流の腕 Z 宣言：SimCore の IL（行番号の属性を外したもの）が基準と同じなら腕 Z を回さない〈AI の推奨〉。回すなら素 5 種・計器つき 10 種が m1880 と名乗り行を除いて全行一致・宣言は --tests-delta 3 だけ。
+[5] 〈判定: 恒等〉（測った種で一致）なら採る。線は ident・フルスイート全体を回さない。Runner のソースが変わるので Tests.Ui を含む試験を回す。
+[追記・結果の前の訂正] T2 は Theory 3 件（NaN・Infinity・-Infinity）＝足す試験は 5 件・--tests-delta 5（旧記述の +3 は本数。基準 4033 → 4038 と一致）。

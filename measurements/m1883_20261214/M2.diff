@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.Runner/PlayHarness.cs b/PriceOfBread.Runner/PlayHarness.cs
+index b347a91a3..8157b2602 100644
+--- a/PriceOfBread.Runner/PlayHarness.cs
++++ b/PriceOfBread.Runner/PlayHarness.cs
+@@ -249,7 +249,7 @@ internal static class PlayHarness
+             if (key == "MilitarySpendingTarget")
+             {
+                 double oldTotal = world.Policy.MilitarySpendingTarget, askedTotal = double.Parse(val, CultureInfo.InvariantCulture);
+-                if (!double.IsFinite(askedTotal)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";   // (1883) N4：NaN が黙って 0 を置いた（他のキーと同じ文で断る）
++                if (false) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";   // (1883) N4：NaN が黙って 0 を置いた（他のキーと同じ文で断る）
+                 world.Policy.MilitarySpendingTarget = askedTotal;
+                 double gotTotal = world.Policy.MilitarySpendingTarget;
+                 return $"{key}: {oldTotal} → {gotTotal}{(Math.Abs(gotTotal - askedTotal) > 1e-9 ? $"（要求 {val} は 0〜1 に丸めた）" : "")}　（軍事費の合計・陸海の比は次の四半期の頭に AI と同じ関数が置き直す）";

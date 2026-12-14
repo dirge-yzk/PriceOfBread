@@ -249,6 +249,7 @@ internal static class PlayHarness
             if (key == "MilitarySpendingTarget")
             {
                 double oldTotal = world.Policy.MilitarySpendingTarget, askedTotal = double.Parse(val, CultureInfo.InvariantCulture);
+                if (!double.IsFinite(askedTotal)) return $"⚠{key}={val} は有限の数でない＝置かない（0〜1）";   // (1883) N4：NaN が黙って 0 を置いた（他のキーと同じ文で断る）
                 world.Policy.MilitarySpendingTarget = askedTotal;
                 double gotTotal = world.Policy.MilitarySpendingTarget;
                 return $"{key}: {oldTotal} → {gotTotal}{(Math.Abs(gotTotal - askedTotal) > 1e-9 ? $"（要求 {val} は 0〜1 に丸めた）" : "")}　（軍事費の合計・陸海の比は次の四半期の頭に AI と同じ関数が置き直す）";
@@ -381,7 +382,7 @@ internal static class PlayHarness
         sb.AppendLine(PlayFacts.WarSeatNote(w));   // (1674) T19
         sb.AppendLine(PlayFacts.ConstructionNote(w));   // (1705) tp14-2
         // ★(450) §2-21：画面が操作させるのは軍事費の**合計**の 1 本（段ボタン＝MilitarySpendingTarget 0.25／0.5／0.75／1）だけ。陸海の比は毎四半期 AI と同じ関数が決める（作者 2026-09-23）＝置いても次の四半期に書き換わる。
-        sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
+        sb.AppendLine($"軍事費（合計＝操作できる唯一の 1 本 MilitarySpendingTarget）： 目標 {w.Policy.MilitarySpendingTarget:P0}　実効 {w.MilitarySpending.Value:P0}（目標は 25% 刻みの段に丸まる＝置いた目標 {w.Policy.MilitarySpendingTarget:P0} は {Government.MilitaryTotalTarget(w, w.Policy):P0} の段・平時は 25% より下へ置けない・100% は総動員の戦時だけ）　うち陸 {w.ArmyUpkeep:P0}・海 {w.NavyUpkeep:P0}（陸海の比は毎四半期 AI と同じ関数が決める＝置けない）　植民地維持 {w.LastColonialUpkeepPerMonth:N0}");
         {   // ★(435) 置いた目標（現在値は上の行・税率が目標に追従しない件は現在と目標を並べて読む）
             var pt = w.Policy;
             sb.AppendLine($"目標（置いた値）： 所得税 {pt.IncomeTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.IncomeTax, pt.IncomeTaxTarget)}　人頭税 {pt.PollTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.PollTax, pt.PollTaxTarget)}　土地税 {pt.LandTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.LandTax, pt.LandTaxTarget)}　累進 {pt.ProgressiveTaxTarget:P0}{PlayText.TaxStageNote(PolicyAxis.ProgressiveTax, pt.ProgressiveTaxTarget)}　関税 {pt.TariffTarget:P0}{PlayText.TariffNote(w)}　教育費 {pt.EducationSpendingTarget:P0}　行政費 {pt.AdminSpendingTarget:P0}　社会保障 {pt.SocialSecurityTarget:P0}　軍事費（合計） {pt.MilitarySpendingTarget:P0}　近代化投資 {w.ModernizationFrac:P0}");
@@ -409,7 +410,12 @@ internal static class PlayHarness
         foreach (PolicyAxis ax in Enum.GetValues<PolicyAxis>())
         {
             double up = PolicyPreferences.NetSupport(w, ax, true);
-            if (Math.Abs(up) < 1e-9) continue;
+            if (Math.Abs(up) < 1e-9)   // (1883) N3：追い風 0 の軸も行を出す（押せない理由が見えない形だった）＝現在の段と門の文だけ（新しい計算なし）
+            {
+                var lv = Government.LevelLaws.FirstOrDefault(l => l.Axis == ax);
+                sb.AppendLine($"  {ax,-18} 強化 追い風 0　{(lv is null ? "" : $"［現在の段 {lv.Get(w)}／{lv.Top}］")}　次の一歩 {GateText(w, ax)}　弱める {PlayFacts.GateTextDown(w, ax)}");
+                continue;
+            }
             sb.AppendLine($"  {ax,-18} 強化 {PlayFacts.Fixed3(up),7}　［{PlayFacts.BreakdownText(PolicyPreferences.SupportBreakdown(w, ax, true))}］　次の一歩 {GateText(w, ax)}　弱める {PlayFacts.GateTextDown(w, ax)}");   // ★(410) 次の一歩の門＝法律タブのホバーと同じ文言（PlayText）
         }
 
