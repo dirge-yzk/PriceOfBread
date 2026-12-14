@@ -1,0 +1,4 @@
+74c74
+< | S16-04 |国。読み手は 11 本（Politics.cs:234・:663・:889・Simulation.cs:1685・:2102・Parliament.cs:38・Military.cs:2
+---
+> | S16-04 |国。読み手は 11 本（Politics.cs:234・:663・:889・Simulation.cs:1685・:2102・Parliament.cs:38・Military.cs:2
