@@ -5,7 +5,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1889) 線 c262eb：平時の禁輸の出口（台帳 A088）の機構の番人。事前登録 measurements/m1889_20261215_prereg_eb.txt の門 A〜E。
-/// 挑発で立った禁輸は、交戦でなく・両向きのならしが空で・緊張が FriendlyTensionMax 未満へ冷めた組で、外交の月の段（DriftTension の末）で外れる。
+/// 挑発で立った禁輸は、交戦でなく・両向きの挑発の正のならしが流れ切り・緊張が FriendlyTensionMax 未満へ冷めた組で、外交の月の段（DriftTension の末）で外れる（緩和の負のならしは止めない）。
 /// 盤面は試験の中で置く（3 国 西・英・普・種 1789・1 四半期回した後）。月は Diplomacy.Step(c, month: 61)＝四半期の AI が走らない月。
 /// 期待は手で置いた緊張（5・60・0）と線の既定（20）からの向きだけ＝エンジンの式を写さない。
 /// </summary>
@@ -83,6 +83,21 @@ public class EmbargoExitTests
         Assert.Equal(0.0, dip.TensionRampRemaining(fr, br));
         Assert.True(dip.Tension(fr, br) >= sim.Coef.FriendlyTensionMax, $"前提：緊張 {dip.Tension(fr, br)} が線の下");
         Assert.True(dip.HasEmbargo(fr, br), "線以上の緊張の組で禁輸が外れた");
+    }
+
+    [Fact]
+    public void C3_緩和の負のならしが流れる間も冷めた組は外れる()
+    {
+        var (sim, dip, fr, br) = Provoked();
+        FlushRamp(sim);
+        Assert.True(dip.EaseTension(fr, br, sim.Coef), "前提：西が英へ緩和できない");
+        SetTension(dip, fr, br, 5);
+        Month(sim);
+        Assert.True(dip.TensionRampRemaining(fr, br) < 0, $"前提：緩和のならしが 1 か月で流れ切った（{dip.TensionRampRemaining(fr, br)}）");
+        Assert.False(dip.TensionRampRemaining(br, fr) > 0, "前提：逆向きに挑発のならしがある");
+        Assert.True(dip.Tension(fr, br) < sim.Coef.FriendlyTensionMax, $"前提：月の後の緊張 {dip.Tension(fr, br)} が線以上");
+        Assert.False(dip.IsAtWar(fr, br), "前提：月の中で開戦した");
+        Assert.False(dip.HasEmbargo(fr, br), "緩和を押したら禁輸が長く残った（負のならしで外れが止まる）");
     }
 
     [Fact]
