@@ -136,7 +136,7 @@ public class FactionMergeOnceTests
     {
         foreach (var kind in new[] { "対照", "思想", "組", "距離" })
         {
-            var w = Board(null);
+            var w = Board();
             var (a, b, km) = Pair(w);
             if (kind == "距離") w.Coef.FactionMergeRangeKm = 0.5 * km;
             var big = new FactionState { Region = a, Bloc = 2, Ideo = Lib, Size = 1000, FightHeads = 1000, AvgMilitancy = 0.5, Cohesion = 0.6 };
