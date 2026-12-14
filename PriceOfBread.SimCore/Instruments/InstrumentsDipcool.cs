@@ -12,7 +12,8 @@ public static partial class Instruments
         + "maxAbsDiffNewGrudge\tmaxAbsDiffNewHigh\tmaxAbsDiffOldHigh\tmaxAbsDiffFrozen\tmaxAbsDiffLow\t"
         + "sumObsCoolGrudge\tsumOldCoolGrudge\tsumNewCoolGrudge\tsumObsCoolFresh\tsumOldCoolFresh\tsumNewCoolFresh\tsumObsCoolFrozen\tsumFrozenRuleCool"
         + "\tmedRefuseSides\tmedAllyOld\tmedNoAlly\tmedAllyFirst"   // (1708) c209ma 調停の拒否の 4 列（MedRefuseTally）
-        + "\tembPeacePairs\tembExitRows\tembReleasedRows\tembReleasedAgeMonthsSum\tembPeaceAgeMedMonths";   // (1889) c262eb 平時の禁輸の 5 列（DipcoolEmbargoBefore／After）
+        + "\tembPeacePairs\tembExitRows\tembReleasedRows\tembReleasedAgeMonthsSum\tembPeaceAgeMedMonths"   // (1889) c262eb 平時の禁輸の 5 列（DipcoolEmbargoBefore／After）
+        + "\tembExitRowsOld\tembReraiseRows\tembReraiseGapMonthsSum\tembAltRampRows\tembAltRampAgeSum";   // (1893) c263eb 旧の線の資格・往復・ならしだけの形の候補の 5 列
 
     /// <summary>旧の規則の率（p06 の DefeatShockTensionRelief の旧の既定・月×衝撃）。係数が 0 の木でも旧の規則を同じ盤面で数えるため、計器が自分で持つ。</summary>
     internal const double DipcoolOldRelief = 2.0;
@@ -33,9 +34,11 @@ public static partial class Instruments
         public double ObsG, OldG, NewG, ObsF, OldF, NewF, ObsFrozen, RuleFrozen;
         public int MedRef, MedAllyOld, MedNoAlly, MedAllyFirst;   // (1708) c209ma
         public int EmbPeace, EmbExit, EmbReleased; public double EmbAge, EmbPeaceAgeMed;   // (1889) c262eb
+        public int EmbExitOld, EmbReraise, EmbAltRamp; public double EmbReraiseGap, EmbAltRampAge;   // (1893) c263eb
     }
     sealed class DipcoolSink { public DipcoolAcc Acc = new(); public System.IO.StreamWriter? W; public readonly HashSet<(War, Power, Power)> MedSeen = new();
-        public int EmbClock; public readonly Dictionary<long, int> EmbStart = new(); }   // (1889) c262eb 計器の月の数と、平時の禁輸の組を最初に見た月（計器だけ・世界に書かない・セーブに載らない）   // MedSeen：(1708) c209ma 同盟中の拒否の初回の組（計器だけ・Contains だけ）
+        public int EmbClock; public readonly Dictionary<long, int> EmbStart = new();
+        public readonly Dictionary<long, int> EmbRelAt = new(); public readonly HashSet<long> EmbAltSeen = new(); }   // (1893) c263eb この出口で外れた月（往復）と、ならしだけの形の資格に入った続き（計器だけ・世界に書かない・セーブに載らない）   // (1889) c262eb 計器の月の数と、平時の禁輸の組を最初に見た月（計器だけ・世界に書かない・セーブに載らない）   // MedSeen：(1708) c209ma 同盟中の拒否の初回の組（計器だけ・Contains だけ）
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Diplomacy, DipcoolSink> DipcoolSinks = new();
 
     /// <summary>枝の番号：0＝低い帯・1＝凍結（従属）・2＝ハイエナ・3＝遺恨（遺恨＞0）・4＝平時（遺恨 0）。</summary>
@@ -126,7 +129,8 @@ public static partial class Instruments
             F(a.MaxNewGrudge), F(a.MaxNewHigh), F(a.MaxOldHigh), F(a.MaxFrozen), F(a.MaxLow),
             F(a.ObsG), F(a.OldG), F(a.NewG), F(a.ObsF), F(a.OldF), F(a.NewF), F(a.ObsFrozen), F(a.RuleFrozen),
             I(a.MedRef), I(a.MedAllyOld), I(a.MedNoAlly), I(a.MedAllyFirst),
-            I(a.EmbPeace), I(a.EmbExit), I(a.EmbReleased), F(a.EmbAge), F(a.EmbPeaceAgeMed)));
+            I(a.EmbPeace), I(a.EmbExit), I(a.EmbReleased), F(a.EmbAge), F(a.EmbPeaceAgeMed),
+            I(a.EmbExitOld), I(a.EmbReraise), F(a.EmbReraiseGap), I(a.EmbAltRamp), F(a.EmbAltRampAge)));
     }
 
     /// <summary>(1708) c209ma 調停を拒んだ側ごとの数（Diplomacy.ExecuteMediation の拒否の枝・宣戦の門の直前に呼ぶ）。旧と新の規則を同じ盤面で数える：
@@ -146,7 +150,7 @@ public static partial class Instruments
     internal sealed class DipcoolEmbPre { public readonly List<long> PeaceKeys = new(); public readonly HashSet<long> ExitKeys = new(); }
 
     /// <summary>(1889) c262eb 平時の禁輸の出口の恒等の計器（DriftTension の末・外す段の直前）。交戦は計器が戦争の一覧を自分で走って読み（AtWar・WarKeySet を呼ばない）、
-    /// 外れの資格〈交戦でない・緊張＜FriendlyTensionMax・両向きの TensionRampRemaining が正でない（挑発のならしが流れ切った・緩和の負のならしは止めない）〉を自分で組む。旧の規則（外さない）の木でも同じ盤面で数える。乱数を引かない・世界を書かない。</summary>
+    /// 外れの資格〈交戦でない・緊張＜RivalTensionThreshold（(1893) で友好の線から移した・旧の線 FriendlyTensionMax の資格は embExitRowsOld に同じ盤面で数える）・両向きの TensionRampRemaining が正でない（挑発のならしが流れ切った・緩和の負のならしは止めない）〉を自分で組む。旧の規則（外さない）の木でも同じ盤面で数える。乱数を引かない・世界を書かない。</summary>
     internal static DipcoolEmbPre? DipcoolEmbargoBefore(Diplomacy d, Coefficients c, Dictionary<long, double> tension, HashSet<long> embargo)
     {
         if (!Tg.Dipcool) return null;
@@ -159,15 +163,18 @@ public static partial class Instruments
         var pre = new DipcoolEmbPre();
         foreach (long k in embargo)
         {
-            if (war.Contains(k)) continue;
+            if (war.Contains(k)) { sk.EmbRelAt.Remove(k); continue; }   // (1893) 交戦の禁輸に入った組は往復に数えない
             pre.PeaceKeys.Add(k);
-            sk.EmbStart.TryAdd(k, sk.EmbClock);
+            if (sk.EmbStart.TryAdd(k, sk.EmbClock) && sk.EmbRelAt.Remove(k, out int r0)) { a.EmbReraise++; a.EmbReraiseGap += sk.EmbClock - r0; }   // (1893) 往復：この出口で外れた組に再び平時の禁輸が立った
             Power? pa = byId.GetValueOrDefault((int)(k >> 32)), pb = byId.GetValueOrDefault((int)(uint)k);
             bool rampUp = pa is not null && pb is not null && (d.TensionRampRemaining(pa, pb) > 0 || d.TensionRampRemaining(pb, pa) > 0);
-            if (tension.GetValueOrDefault(k) < c.FriendlyTensionMax && !rampUp) pre.ExitKeys.Add(k);
+            double tk = tension.GetValueOrDefault(k);
+            if (tk < c.RivalTensionThreshold && !rampUp) pre.ExitKeys.Add(k);   // (1893) 新の線＝ライバルの線
+            if (tk < c.FriendlyTensionMax && !rampUp) a.EmbExitOld++;          // (1893) 同じ盤面の旧の線＝友好の線（(1889) の形）
+            if (!rampUp && sk.EmbAltSeen.Add(k)) { a.EmbAltRamp++; a.EmbAltRampAge += sk.EmbClock - sk.EmbStart[k]; }   // (1893) 形の候補〈ならしだけ・線なし〉の資格に、この続きで初めて入った
         }
         var peace = new HashSet<long>(pre.PeaceKeys);
-        foreach (long k in new List<long>(sk.EmbStart.Keys)) if (!peace.Contains(k)) sk.EmbStart.Remove(k);   // 交戦に入った組・他の口で外れた組は最初から数え直す
+        foreach (long k in new List<long>(sk.EmbStart.Keys)) if (!peace.Contains(k)) { sk.EmbStart.Remove(k); sk.EmbAltSeen.Remove(k); }   // 交戦に入った組・他の口で外れた組は最初から数え直す
         a.EmbPeace = pre.PeaceKeys.Count; a.EmbExit += pre.ExitKeys.Count;
         // 外す段の前に平時の禁輸として残る組の長さ（月）の中央＝外れずに残る錠の長さの記録（四半期の最後の月の値）
         var ages = new List<int>(pre.PeaceKeys.Count);
@@ -186,6 +193,7 @@ public static partial class Instruments
             if (embargo.Contains(k)) continue;
             a.EmbReleased++;
             if (sk.EmbStart.Remove(k, out int s0)) a.EmbAge += sk.EmbClock - s0;
+            sk.EmbAltSeen.Remove(k); sk.EmbRelAt[k] = sk.EmbClock;   // (1893) 往復の見張り：この出口で外れた月
         }
     }
 
