@@ -1,0 +1,38 @@
+# mu5_home_inclusion_copy rc=1
+diff --git a/PriceOfBread.SimCore/PolicyPreferences.cs b/PriceOfBread.SimCore/PolicyPreferences.cs
+index abab0136a..25df1f6df 100644
+--- a/PriceOfBread.SimCore/PolicyPreferences.cs
++++ b/PriceOfBread.SimCore/PolicyPreferences.cs
+@@ -102,11 +102,11 @@ public static class PolicyPreferences
+                     // (1861) 声は議席の声の 1 本の定義（InterestGroups.SeatVoice）を段を渡して読むだけ＝声の式の写しを置かない。
+                     // 各 1 段の下の段（植民地 なし／自国民＝移民は今の段・移民 なし＝植民地は今の段）と上の段の声の差を Σ Size で足す。
+                     double fv = InterestGroups.FranchiseVoice(p, s, c);
+-                    double c0 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.None, mig);
+-                    double c1 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.OwnNationals, mig);
+-                    double c2 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.Full, mig);
+-                    double m0 = InterestGroups.SeatVoice(r, p, fv, col, MigrantNativeSuffrageLaw.None);
+-                    double m1 = InterestGroups.SeatVoice(r, p, fv, col, MigrantNativeSuffrageLaw.Granted);
++                    double c0 = fv * InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.None, mig);
++                    double c1 = fv * InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.OwnNationals, mig);
++                    double c2 = fv * InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.Full, mig);
++                    double m0 = fv * InterestGroups.SuffrageInclusion(r, p, col, MigrantNativeSuffrageLaw.None);
++                    double m1 = fv * InterestGroups.SuffrageInclusion(r, p, col, MigrantNativeSuffrageLaw.Granted);
+                     now[0] += size * c0; now[1] += size * c1; now[2] += size * m0;
+                     voice[0] += size * (c1 - c0); voice[1] += size * (c2 - c1); voice[2] += size * (m1 - m0);
+                 }
+
+## 試験ごと
+PriceOfBread.Tests.SuffrageScopePrefTests.G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆の平均は一定	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G3_移民原住民参政権も本国格の非中核の州で同じ型	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: False)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: True)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G5_声が薄まる損はエンジンの議席の声の差を今の声で割った値_移民は0	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G6_今の議席の声は段を渡す口に国の今の段を渡した値とビットで一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G7_脅しと得は州の算入の平均の段の差から試験の中で組んだ値と一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G8_植民地参政権を1段上げると脅しが見込む算入の増えと分離の圧の下がりが一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G9_今の段の口は旧の州の算入の平均とビットで一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.端_範囲に人がいなければ3陣営とも0_上端の段でも0	green
+## 末
+テストの合計数: 11
+合計時間: 5.5147 秒

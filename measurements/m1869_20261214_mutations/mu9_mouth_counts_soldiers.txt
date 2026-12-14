@@ -1,0 +1,30 @@
+# mu9_mouth_counts_soldiers rc=1
+diff --git a/PriceOfBread.SimCore/Politics.cs b/PriceOfBread.SimCore/Politics.cs
+index d006d887f..da648c7bc 100644
+--- a/PriceOfBread.SimCore/Politics.cs
++++ b/PriceOfBread.SimCore/Politics.cs
+@@ -993,7 +993,7 @@ public static class Politics
+     /// <summary>(1869) 段を渡す口：2 法の段を渡して、州の算入の平均（Avg）と平均を取った兵でない POP の人口（Size）を返す。上の口は国の今の段で呼ぶ（足す順は同じ）。
+     /// 2 法の好み（PolicyPreferences.ScopeCell）は、この口の段の差×Size で脅しと得を数える＝分離の圧と少数派の闘争が読む量と同じ定義。</summary>
+     internal static (double Avg, double Size) RegionAvgSuffrageInclusion(Region r, ColonialSuffrageLaw colonial, MigrantNativeSuffrageLaw migrant)
+-    { double inc = 0, size = 0; foreach (var p in r.Pops) if (!p.IsSoldier) { inc += InterestGroups.SuffrageInclusion(r, p, colonial, migrant) * p.Size; size += p.Size; } return (size > 1e-9 ? inc / size : 1.0, size); }
++    { double inc = 0, size = 0; foreach (var p in r.Pops) if (true) { inc += InterestGroups.SuffrageInclusion(r, p, colonial, migrant) * p.Size; size += p.Size; } return (size > 1e-9 ? inc / size : 1.0, size); }
+ 
+     internal static double RegionReach(World w, Coefficients c, Region r)
+     {
+
+## 試験ごと
+PriceOfBread.Tests.SuffrageScopePrefTests.G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆の平均は一定	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G3_移民原住民参政権も本国格の非中核の州で同じ型	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: False)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: True)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G5_声が薄まる損はエンジンの議席の声の差を今の声で割った値_移民は0	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G6_今の議席の声は段を渡す口に国の今の段を渡した値とビットで一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G7_脅しと得は州の算入の平均の段の差から試験の中で組んだ値と一致	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G8_植民地参政権を1段上げると脅しが見込む算入の増えと分離の圧の下がりが一致	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G9_今の段の口は旧の州の算入の平均とビットで一致	red
+PriceOfBread.Tests.SuffrageScopePrefTests.端_範囲に人がいなければ3陣営とも0_上端の段でも0	green
+## 末
+テストの合計数: 11
+合計時間: 5.2940 秒
