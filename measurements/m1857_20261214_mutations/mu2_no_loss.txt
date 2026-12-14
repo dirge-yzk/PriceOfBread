@@ -1,0 +1,25 @@
+# mu2_no_loss rc=1
+diff --git a/PriceOfBread.SimCore/PolicyPreferences.cs b/PriceOfBread.SimCore/PolicyPreferences.cs
+index 0d4e12d6b..ef78b7a0b 100644
+--- a/PriceOfBread.SimCore/PolicyPreferences.cs
++++ b/PriceOfBread.SimCore/PolicyPreferences.cs
+@@ -364,7 +364,7 @@ public static class PolicyPreferences
+                 // (1857) 除かれた人の闘争の圧−声が薄まる損（本国の参政権の trad −1＋threat の型・−1 を盤面の損へ）。大衆は加わる人の割合。
+                 int scopeCur = a == PolicyAxis.ColonialSuffrage ? (int)w.ColonialSuffrage : (int)w.MigrantNativeSuffrage;
+                 var t = e.Scope(w, a, back && scopeCur > 0 ? scopeCur - 1 : scopeCur);   // (1323) 後退は 1 段下の段から読む
+-                return mass ? t.Gain : -t.Loss + t.Threat;
++                return mass ? t.Gain : t.Threat;
+             }
+             case PolicyAxis.Suffrage:
+                 double threat = e.MassMilitancy(w) * w.Coef.SuffrageConcession;
+
+## 試験ごと
+PriceOfBread.Tests.SuffrageScopePrefTests.G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆の平均は一定	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G3_移民原住民参政権も本国格の非中核の州で同じ型	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: False)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: True)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.端_範囲に人がいなければ3陣営とも0_上端の段でも0	red
+## 末
+テストの合計数: 6
+合計時間: 8.0679 秒

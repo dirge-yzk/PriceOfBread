@@ -1,0 +1,43 @@
+# mu0_old_rules rc=1
+diff --git a/PriceOfBread.SimCore/PolicyPreferences.cs b/PriceOfBread.SimCore/PolicyPreferences.cs
+index 6261de8fa..af76cd0fa 100644
+--- a/PriceOfBread.SimCore/PolicyPreferences.cs
++++ b/PriceOfBread.SimCore/PolicyPreferences.cs
+@@ -364,7 +364,9 @@ public static class PolicyPreferences
+             case PolicyAxis.NationalizationAll:
+                 return modern ? -NationalizationCapitalOpposition : mass ? 1.0 : 0;
+             case PolicyAxis.ColonialSuffrage:
++                goto case PolicyAxis.Suffrage;
+             case PolicyAxis.MigrantNativeSuffrage:
++                return trad ? -1.0 : modern ? 1.0 : 0;
+             {
+                 // (1857) 除かれた人の闘争の圧−声が薄まる損（本国の参政権の trad −1＋threat の型・−1 を盤面の損へ）。大衆は加わる人の割合。
+                 int scopeCur = a == PolicyAxis.ColonialSuffrage ? (int)w.ColonialSuffrage : (int)w.MigrantNativeSuffrage;
+diff --git a/PriceOfBread.SimCore/SelfPlay.cs b/PriceOfBread.SimCore/SelfPlay.cs
+index 5461a3ef2..62f10e2e4 100644
+--- a/PriceOfBread.SimCore/SelfPlay.cs
++++ b/PriceOfBread.SimCore/SelfPlay.cs
+@@ -270,8 +270,8 @@ public sealed class UtilityAgent : INationAgent
+             }
+             GateLaw(ref shared, w, a, cur, want, max, set);
+         }
+-        ScopeLaw(PolicyAxis.ColonialSuffrage, (int)w.ColonialSuffrage, (int)p.ColonialSuffrage, (int)ColonialSuffrageLaw.Full, v => p.ColonialSuffrage = (ColonialSuffrageLaw)v);
+-        ScopeLaw(PolicyAxis.MigrantNativeSuffrage, (int)w.MigrantNativeSuffrage, (int)p.MigrantNativeSuffrage, (int)MigrantNativeSuffrageLaw.Granted, v => p.MigrantNativeSuffrage = (MigrantNativeSuffrageLaw)v);
++        if (false) ScopeLaw(PolicyAxis.ColonialSuffrage, (int)w.ColonialSuffrage, (int)p.ColonialSuffrage, (int)ColonialSuffrageLaw.Full, v => p.ColonialSuffrage = (ColonialSuffrageLaw)v);
++        if (false) ScopeLaw(PolicyAxis.MigrantNativeSuffrage, (int)w.MigrantNativeSuffrage, (int)p.MigrantNativeSuffrage, (int)MigrantNativeSuffrageLaw.Granted, v => p.MigrantNativeSuffrage = (MigrantNativeSuffrageLaw)v);
+         void GateTax(PolicyAxis a, double cur, double tgt, Action<double> set)
+             => GateLaw(ref shared, w, a, Government.TaxStage(a, cur), Government.TaxStage(a, tgt), Government.TaxLawStages, v => set(Government.TaxValue(a, v)));
+         GateTax(PolicyAxis.IncomeTax, w.TaxRate.Value, p.IncomeTaxTarget, v => p.IncomeTaxTarget = v);
+
+## 試験ごと
+PriceOfBread.Tests.SuffrageScopePrefTests.G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆の平均は一定	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G3_移民原住民参政権も本国格の非中核の州で同じ型	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: False)	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: True)	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G5_声が薄まる損はエンジンの議席の声の差を今の声で割った値_移民は0	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G6_今の議席の声は段を渡す口に国の今の段を渡した値とビットで一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.端_範囲に人がいなければ3陣営とも0_上端の段でも0	red
+## 末
+テストの合計数: 8
+合計時間: 6.2395 秒

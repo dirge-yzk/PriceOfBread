@@ -50,9 +50,71 @@ public static class PolicyPreferences
         public readonly double ClergyToIncome0;
         public readonly double CutRhoToIncome0;
         private readonly MilCell? _mil;   // (1604) S04-048 大衆の闘争度の平均＝Profile の寿命の中で最初に読まれた時に 1 回だけ求める作業の値（セーブに載せない・Build ごとに作り直す）
-        public Profile(double[] pw, double[] we, double[] re, double[] inc, double[] po, double[] old, double sr, double nominalGdp, double lordRentToIncome, double[] landBase, double clergyToIncome0 = 0.0, double cutRhoToIncome0 = 0.0, MilCell? mil = null)
-        { Power = pw; Wealth = we; Rent = re; Income = inc; Poll = po; Old = old; StateRevenue = sr; NominalGdp = nominalGdp; LordRentToIncome = lordRentToIncome; LandBase = landBase; ClergyToIncome0 = clergyToIncome0; CutRhoToIncome0 = cutRhoToIncome0; _mil = mil; }
+        public Profile(double[] pw, double[] we, double[] re, double[] inc, double[] po, double[] old, double sr, double nominalGdp, double lordRentToIncome, double[] landBase, double clergyToIncome0 = 0.0, double cutRhoToIncome0 = 0.0, MilCell? mil = null, ScopeCell? scope = null)
+        { Power = pw; Wealth = we; Rent = re; Income = inc; Poll = po; Old = old; StateRevenue = sr; NominalGdp = nominalGdp; LordRentToIncome = lordRentToIncome; LandBase = landBase; ClergyToIncome0 = clergyToIncome0; CutRhoToIncome0 = cutRhoToIncome0; _mil = mil; _scope = scope; }
         public double MassMilitancy(World w) => _mil is { } m ? m.Get(w) : Politics.AvgMassMilitancy(w);
+        private readonly ScopeCell? _scope;   // (1857) 参政権の範囲の 2 法の 3 つの 1 段の量＝Profile の寿命の中で最初に読まれた時に 1 回だけ全 POP を走査する作業の値（セーブに載せない）
+        internal ScopeTerms Scope(World w, PolicyAxis a, int from) => ScopeCell.Pick(_scope is { } s ? s.Get(w) : ScopeCell.Compute(w), a, from);
+    }
+
+    /// <summary>(1857) 参政権の範囲の法を段 from から 1 段上げた時の量。Threat＝SuffrageConcession×Σ Size×闘争度×Δ算入÷総人口、
+    /// Loss＝Σ Size×(SeatVoice(上の段)−SeatVoice(下の段))÷Σ Size×SeatVoice(下の段)（(1861) 議席の声の 1 本の定義・分母 0 なら 0＝移民原住民参政権は議席の声を動かさないので 0）、
+    /// Gain＝Σ Size×Δ算入÷総人口。上端の段では 3 つとも 0。</summary>
+    internal readonly record struct ScopeTerms(double Threat, double Loss, double Gain);
+
+    internal sealed class ScopeCell
+    {
+        private ScopeTerms[]? _v;
+        internal ScopeTerms[] Get(World w) => _v ??= Compute(w);
+
+        /// <summary>添字 0＝植民地参政権 なし→自国民・1＝自国民→全面・2＝移民原住民参政権 なし→あり。</summary>
+        internal static ScopeTerms Pick(ScopeTerms[] v, PolicyAxis a, int from)
+            => a == PolicyAxis.ColonialSuffrage ? (from <= 0 ? v[0] : from == 1 ? v[1] : default)
+             : from <= 0 ? v[2] : default;
+
+        internal static ScopeTerms[] Compute(World w)
+        {
+            var c = w.Coef; var s = w.Suffrage; var col = w.ColonialSuffrage; var mig = w.MigrantNativeSuffrage;
+            double popAll = 0;
+            double[] mil = new double[3], voice = new double[3], pop = new double[3], now = new double[3];
+            foreach (var (r, p) in w.AllPopsWithRegion())
+            {
+                double size = p.Size; popAll += size;
+                // (1861) 声は議席の声の 1 本の定義（InterestGroups.SeatVoice）を段を渡して読むだけ＝声の式の写しを置かない。
+                // 各 1 段の下の段（植民地 なし／自国民＝移民は今の段・移民 なし＝植民地は今の段）と上の段の声の差を Σ Size で足す。
+                double fv = InterestGroups.FranchiseVoice(p, s, c);
+                double c0 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.None, mig);
+                double c1 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.OwnNationals, mig);
+                double c2 = InterestGroups.SeatVoice(r, p, fv, ColonialSuffrageLaw.Full, mig);
+                double m0 = InterestGroups.SeatVoice(r, p, fv, col, MigrantNativeSuffrageLaw.None);
+                double m1 = InterestGroups.SeatVoice(r, p, fv, col, MigrantNativeSuffrageLaw.Granted);
+                now[0] += size * c0; now[1] += size * c1; now[2] += size * m0;
+                voice[0] += size * (c1 - c0); voice[1] += size * (c2 - c1); voice[2] += size * (m1 - m0);
+                int k0; double d0, d1 = 0;
+                if (r.Tier == RegionTier.Colonial)
+                {
+                    double i0 = InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.None, mig);
+                    double i1 = InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.OwnNationals, mig);
+                    double i2 = InterestGroups.SuffrageInclusion(r, p, ColonialSuffrageLaw.Full, mig);
+                    k0 = 0; d0 = i1 - i0; d1 = i2 - i1;
+                }
+                else
+                {
+                    double j0 = InterestGroups.SuffrageInclusion(r, p, col, MigrantNativeSuffrageLaw.None);
+                    double j1 = InterestGroups.SuffrageInclusion(r, p, col, MigrantNativeSuffrageLaw.Granted);
+                    k0 = 2; d0 = j1 - j0;
+                }
+                if (d0 > 0) { mil[k0] += size * p.Militancy * d0; pop[k0] += size * d0; }
+                if (d1 > 0) { mil[1] += size * p.Militancy * d1; pop[1] += size * d1; }
+            }
+            var o = new ScopeTerms[3];
+            for (int k = 0; k < 3; k++)
+                o[k] = new ScopeTerms(
+                    popAll > 0 ? c.SuffrageConcession * mil[k] / popAll : 0.0,
+                    now[k] > 0 ? voice[k] / now[k] : 0.0,
+                    popAll > 0 ? pop[k] / popAll : 0.0);
+            return o;
+        }
     }
 
     internal sealed class MilCell
@@ -91,7 +153,7 @@ public static class PolicyPreferences
         double stress = w.FiscalEnabled
             ? PoliticalQuantities.Clamp01((1.0 - w.FiscalFundingRatio.Value) + (ngdp > 1e-9 ? System.Math.Min(1.0, Calendar.ToGdpYear(w.GovDebt, Calendar.PerMonthToPerYear(new MoneyPerMonth(ngdp))).Value) : 0))
             : 0;
-        return new Profile(power, wealth, rent, income, poll, old, 0.5 + stress, ngdp, lordRentToIncome, landBase, clergyToIncome0, cutRhoToIncome0, new MilCell());
+        return new Profile(power, wealth, rent, income, poll, old, 0.5 + stress, ngdp, lordRentToIncome, landBase, clergyToIncome0, cutRhoToIncome0, new MilCell(), new ScopeCell());
     }
 
     internal static double IntermediaryKeepShare(World w)
@@ -302,12 +364,16 @@ public static class PolicyPreferences
             case PolicyAxis.NationalizationAll:
                 return modern ? -NationalizationCapitalOpposition : mass ? 1.0 : 0;
             case PolicyAxis.ColonialSuffrage:
-                goto case PolicyAxis.Suffrage;
             case PolicyAxis.MigrantNativeSuffrage:
-                return trad ? -1.0 : modern ? 1.0 : 0;
+            {
+                // (1857) 除かれた人の闘争の圧−声が薄まる損（本国の参政権の trad −1＋threat の型・−1 を盤面の損へ）。大衆は加わる人の割合。
+                int scopeCur = a == PolicyAxis.ColonialSuffrage ? (int)w.ColonialSuffrage : (int)w.MigrantNativeSuffrage;
+                var t = e.Scope(w, a, back && scopeCur > 0 ? scopeCur - 1 : scopeCur);   // (1323) 後退は 1 段下の段から読む
+                return mass ? t.Gain : -t.Loss + t.Threat;
+            }
             case PolicyAxis.Suffrage:
                 double threat = e.MassMilitancy(w) * w.Coef.SuffrageConcession;
-                var suf = back && a == PolicyAxis.Suffrage && w.Suffrage > Suffrage.None ? w.Suffrage - 1 : w.Suffrage;   // (1323) ColonialSuffrage は自分の段を読まない
+                var suf = back && w.Suffrage > Suffrage.None ? w.Suffrage - 1 : w.Suffrage;   // (1323)
                 return trad ? -1.0 + threat
                      : modern ? (suf < Suffrage.Census ? 1.0 : -1.0 + threat)
                      : 1.0;
