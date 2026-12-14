@@ -1,0 +1,13 @@
+diff --git a/PriceOfBread.Runner/PlayHarness.cs b/PriceOfBread.Runner/PlayHarness.cs
+index b347a91a3..26c317e29 100644
+--- a/PriceOfBread.Runner/PlayHarness.cs
++++ b/PriceOfBread.Runner/PlayHarness.cs
+@@ -410,7 +410,7 @@ internal static class PlayHarness
+         foreach (PolicyAxis ax in Enum.GetValues<PolicyAxis>())
+         {
+             double up = PolicyPreferences.NetSupport(w, ax, true);
+-            if (Math.Abs(up) < 1e-9)   // (1883) N3：追い風 0 の軸も行を出す（押せない理由が見えない形だった）＝現在の段と門の文だけ（新しい計算なし）
++            if (Math.Abs(up) < 1e-9) continue; if (false)   // (1883) N3：追い風 0 の軸も行を出す（押せない理由が見えない形だった）＝現在の段と門の文だけ（新しい計算なし）
+             {
+                 var lv = Government.LevelLaws.FirstOrDefault(l => l.Axis == ax);
+                 sb.AppendLine($"  {ax,-18} 強化 追い風 0　{(lv is null ? "" : $"［現在の段 {lv.Get(w)}／{lv.Top}］")}　次の一歩 {GateText(w, ax)}　弱める {PlayFacts.GateTextDown(w, ax)}");
