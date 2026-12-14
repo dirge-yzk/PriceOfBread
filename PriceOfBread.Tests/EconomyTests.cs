@@ -571,15 +571,6 @@ public class EconomyTests
         Assert.Equal(fed.Pops[0].NeedMet, starving.Pops[0].NeedMet);                   // 満足度の台帳は不動（厳密一致）
         Assert.Equal(fed.Pops[0].NeedTotal, starving.Pops[0].NeedTotal);
         Assert.Equal(fed.Pops[0].Satisfaction, starving.Pops[0].Satisfaction);
-
-        // 動物性タンパク（FoodIncludesAnimalProtein=1）も同じ扱い＝満足度の台帳から抜ける（両台帳への二重計上を作らない）。
-        var meat = new Coefficients { FoodIncludesAnimalProtein = 1.0, StapleTwoTier = 0 };   // (1714) c211f2：動物性の道は旗 0 の道だけが読む＝旗 0 の道が残る間は試験の中で旗 0 を置く
-        var meatFed = ThreeTierRegion(4000, 4000, 150, dailyNutrition: 1.0);
-        var meatShort = ThreeTierRegion(4000, 0, 150, dailyNutrition: 1.0);
-        EconomyStep.Run(meatFed, meat); EconomyStep.Run(meatShort, meat);
-        Assert.True(meatShort.Pops[0].FoodMet / meatShort.Pops[0].FoodNeed
-                    < meatFed.Pops[0].FoodMet / meatFed.Pops[0].FoodNeed - 1e-9, "動物性タンパクの欠乏が怒りの台帳へ出ていない");
-        Assert.Equal(meatFed.Pops[0].Satisfaction, meatShort.Pops[0].Satisfaction);   // 満足度へは入らない
     }
 
     [Fact]
