@@ -1,0 +1,12 @@
+plan_start 13:01 merge_start 14:18
+prediction 338976128 14:20:21（予言の文の〈14:30〉は書き誤り） / merge 14:20 T1(腕Z)=ec685d1a7 T2=c5bd62148
+suite0 start 14:20:37 E: tree c5bd62148
+suite0 end 14:41:24（20.8 分・4038＋FullLength 6・赤 0・savetest OK・leakhunt 違反なし）/ armz・m・s11 start 14:41:44 armz tree ec685d1a7 D: / m tree c5bd62148 D: / s11 tree c5bd62148 E:
+armz end 15:16:53 判定: 恒等（段 1・judge 15:16:28）・生を消した
+m end 15:21:58 est 229.4 / s11 end 15:20:58 est 228.0 / readM・readS11・b5 start 15:22:17 (b5 E: tree c5bd62148)
+b5 end 15:27:36
+readers end 15:49:02（M 15:48:57）
+keep mv 15:50:01
+keepsum+ng 15:56:06
+old keep delete start 16:00:34（D: 46GB＜床 68・E: 41GB＜床 53）
+old keep delete end 16:01:38
