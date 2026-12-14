@@ -34,7 +34,7 @@ public class FranchiseVoiceGateTests
         foreach (Suffrage s in Enum.GetValues<Suffrage>())
         foreach (bool elite in new[] { false, true })
         foreach (bool closed in new[] { false, true })
-        foreach (int shape in new[] { 0, 1, 2 })
+        for (int shape = 0; shape < 3; shape++)
         {
             var p = new Pop { IsModernElite = elite, Closed = closed };
             if (shape == 1) for (int i = 1; i < p.Ages.Length; i += 2) p.Ages[i] = 0.0;       // 女がいない
