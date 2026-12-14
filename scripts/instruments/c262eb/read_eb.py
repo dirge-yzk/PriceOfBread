@@ -63,16 +63,17 @@ def war_q(d, s):
     return w
 
 
-def paper(d, s):
+def paper(d, s, thr=None):
     """【推】挑発の禁輸の組を tensionwhy の Provocation の増えで立て、交戦で外し（終戦の解除）、
     交戦でなく緊張が FRIENDLY 未満の四半期で外す（ならしの条件は表に無い＝外れの上界・長さの下界）。"""
+    thr = FRIENDLY if thr is None else thr
     war = war_q(d, s)
     by = defaultdict(list); yq = {}
     for r in rows(d, 'tensionwhy', s):
         q = int(r['q']); y = int(r['year']); yq[y] = max(yq.get(y, -1), q)
         by[pk(r['nationA'], r['nationB'])].append((q, fl(r['tension']) or 0.0, fl(r['Provocation']) or 0.0))
     snap = {y: 0 for y in YEARS}; snap_exit = {y: 0 for y in YEARS}
-    durs = []; censored = 0; starts = 0; warcut = 0
+    durs = []; censored = 0; starts = 0; warcut = 0; cens_len = []
     snapq = {yq[y]: y for y in YEARS if y in yq}
     for k, xs in by.items():
         xs.sort(); on = False; q0 = 0; prev = 0.0
@@ -81,11 +82,11 @@ def paper(d, s):
             if pv > prev + 1e-9 and not atwar and not on: on = True; q0 = q; starts += 1
             prev = pv
             if on and atwar: on = False; warcut += 1; continue
-            if on and t < FRIENDLY: durs.append(3 * (q - q0)); on = False; continue
+            if on and t < thr: durs.append(3 * (q - q0)); on = False; continue
             if on and q in snapq:
                 snap[snapq[q]] += 1
-        if on: censored += 1
-    return snap, durs, censored, starts, warcut
+        if on: censored += 1; cens_len.append(3 * (xs[-1][0] - q0))
+    return snap, durs, censored, starts, warcut, cens_len
 
 
 def trade(d, s):
@@ -112,7 +113,7 @@ def trade(d, s):
 def dipcool(d, s):
     """腕の dipcool_s の禁輸の 4 列（無ければ None）：年末の四半期の平時の組・外れの資格の延べ・外れた延べ・外れた組の長さの和（月）。"""
     if not has(d, 'dipcool', s): return None
-    out = {'snap': {}, 'exit': 0, 'rel': 0, 'age': 0.0, 'q': 0}
+    out = {'snap': {}, 'exit': 0, 'rel': 0, 'age': 0.0, 'q': 0, 'endN': None, 'endMed': None}
     yq = {}; rs = list(rows(d, 'dipcool', s))
     if not rs or 'embPeacePairs' not in rs[0]: return None
     for r in rs: yq[int(r['year'])] = max(yq.get(int(r['year']), -1), int(r['quarter']))
@@ -120,6 +121,7 @@ def dipcool(d, s):
         y = int(r['year']); q = int(r['quarter']); out['q'] += 1
         out['exit'] += int(r['embExitRows']); out['rel'] += int(r['embReleasedRows']); out['age'] += fl(r['embReleasedAgeMonthsSum']) or 0.0
         if y in YEARS and q == yq[y]: out['snap'][y] = int(r['embPeacePairs'])
+    out['endN'] = int(rs[-1]['embPeacePairs']); out['endMed'] = fl(rs[-1].get('embPeaceAgeMedMonths'))
     return out
 
 
@@ -130,7 +132,9 @@ def report(name, d):
           + ''.join(f' {y} {g(mean([P[s][0][y] for s in SEEDS]))}' for y in YEARS))
     durs = [x for s in SEEDS for x in P[s][1]]
     print(f'[2]【推】外れるまでの月数（ならしの条件は表に無い＝長さの下界）：件数 {len(durs)}・中央 {g(med(durs))}・平均 {g(mean(durs))}'
-          f'・外れずに末まで残る組 {sum(P[s][2] for s in SEEDS)}・立った延べ {sum(P[s][3] for s in SEEDS)}・交戦で切れた延べ {sum(P[s][4] for s in SEEDS)}')
+          f'・外れずに末まで残る組 {sum(P[s][2] for s in SEEDS)}（その長さの中央 {g(med([x for s in SEEDS for x in P[s][5]]))}）・立った延べ {sum(P[s][3] for s in SEEDS)}・交戦で切れた延べ {sum(P[s][4] for s in SEEDS)}')
+    P40 = {s: paper(d, s, 40.0) for s in SEEDS}; d40 = [x for s in SEEDS for x in P40[s][1]]
+    print(f'[2b]【推】記録：外す線を RivalTensionThreshold 40 にした形の紙（比べるだけ）：件数 {len(d40)}・中央 {g(med(d40))}・平均 {g(mean(d40))}・末まで残る組 {sum(P40[s][2] for s in SEEDS)}')
     T = {s: trade(d, s) for s in SEEDS}
     print('[3] 大国 6 の交易÷GDP（越境の成約の額÷名目 GDP・国×種の中央）：', end='')
     for y in YEARS:
@@ -150,10 +154,11 @@ def report(name, d):
         return
     print('[7] 計器：平時の禁輸の組の年末の数（種の平均）：' + ''.join(f' {y} {g(mean([Dc[s]["snap"].get(y) for s in SEEDS]))}' for y in YEARS))
     ex = sum(Dc[s]['exit'] for s in SEEDS); rel = sum(Dc[s]['rel'] for s in SEEDS); age = sum(Dc[s]['age'] for s in SEEDS)
-    print(f'[8] 計器：外れの資格の延べ（計器が自分で組む規則）{ex}・エンジンが外した延べ {rel}・一致 {"はい" if ex == rel else "いいえ"}（旧の木は外した延べ 0）')
+    print(f'[8] 記録（門にしない・一致は試験 E が門）：計器の外れの資格の延べ（計器が自分で組む規則）{ex}・エンジンが外した延べ {rel}・一致 {"はい" if ex == rel else "いいえ"}（旧の木は外した延べ 0）')
     m9 = age / rel if rel else None
     v9 = 'なし（外れが 0）' if m9 is None else ('内' if LO9 <= m9 <= HI9 else '外')
     print(f'[9] 史実の桁の線（門）：外れた平時の禁輸の長さの平均 {g(m9)} か月（線 {LO9:g}〜{HI9:g}・平時の通商の断絶 5 件の中央 約 {HIST_MONTHS:g} か月）→ 線の{v9}')
+    print(f'[10] 記録：末の四半期に外れずに残る平時の禁輸の組 {sum(Dc[s]["endN"] for s in SEEDS)}（種の和）・その長さの中央（種ごとの中央の中央）{g(med([Dc[s]["endMed"] for s in SEEDS if Dc[s]["endN"]]))} か月')
 
 
 report('基線', BASE)
