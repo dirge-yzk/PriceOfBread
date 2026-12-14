@@ -15,6 +15,7 @@ namespace PriceOfBread.Tests;
 public class FlagLifeTableTests
 {
     private static readonly string[] Kinds = ["旗", "重み", "器", "診断"];
+    private static readonly string[] Handlings = ["", "消す", "点ける", "焼く", "残す"];   // 〈扱い〉の列の語（空は未決）
 
     private static List<string[]> Rows()
     {
@@ -54,7 +55,7 @@ public class FlagLifeTableTests
         Assert.True(rows.Count >= 100, $"表の行が少なすぎる（{rows.Count}）＝読み損ねの疑い");
         foreach (var r in rows)
         {
-            Assert.Equal(6, r.Length);
+            Assert.Equal(9, r.Length);   // 名・既定・種類・点けた波・焼く期限・出どころ＋扱い・効き・注（作者 12-14・台帳 A086）
             var f = typeof(Coefficients).GetField(r[0]);
             Assert.True(f is not null && InPopulation(f), $"表の「{r[0]}」が Coefficients の public の double・int・bool・Share に無い（消した・改名したなら表の行も外す）");
             double v = ValueOf(f!, c);
@@ -93,6 +94,7 @@ public class FlagLifeTableTests
         foreach (var r in rows)
         {
             Assert.Contains(r[2], Kinds);
+            Assert.True(Handlings.Contains(r[6]), $"「{r[0]}」の扱い「{r[6]}」が 空・消す・点ける・焼く・残す のどれでもない");
             Assert.Contains(r[1], new[] { "0", "1" });
             if (r[2] == "旗")
             {

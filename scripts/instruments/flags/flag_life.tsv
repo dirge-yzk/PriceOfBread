@@ -1,134 +1,134 @@
-名	既定	種類	点けた波	焼く期限	出どころ
-TargetStockBuffer	1	重み	-	-	-
-DesiredInventoryCover	1	重み	-	-	-
-TargetStockFloor	1	重み	-	-	-
-CornLawImportPenalty	1	重み	-	-	-
-SuffrageConcession	1	重み	-	-	-
-ReactionFromLoss	0	重み	-	-	-
-SecessionPressureScale	1	重み	-	-	-
-CultureSecessionWeight	1	重み	-	-	-
-DesperationChallengeWeight	1	重み	-	-	-
-DesperationConsciousnessGate	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-DefaultArrearsMonths	1	重み	-	-	-
-CrimeMilitancyWeight	1	重み	-	-	-
-CriminalClassEnabled	0	器	-	-	-
-EduProducersCoexist	0	器	-	-	-
-FertilityBase	1	重み	-	-	-
-ReservationWageRisePerDay	1	重み	-	-	-
-LandTaxPhiMove	0	器	-	-	-
-PopDebtDriven	0	器	-	-	-
-DebtRepayFrac	0	重み	-	-	-
-DebtRuinRatio	0	重み	-	-	-
-HouseholdCreditMonths	0	重み	-	-	-
-MilitaryCadrePayRatio	1	重み	-	-	-
-SerfGateCoversPool	0	器	-	-	-
-PolicyRateCapitalDraw	1	重み	-	-	-
-OverheatFragilityThreshold	1	重み	-	-	-
-ArrearsOnePredicate	0	器	-	-	-
-CapitalDividendFromHostRent	0	器	-	-	-
-ResourceScarcityScale	1	重み	-	-	-
-ResourceEndowmentScale	1	重み	-	-	-
-IndCapitalOutputYears	1	重み	-	-	-
-FoodIncludesAnimalProtein	0	重み	-	-	-
-FactoryBuildPriceGateScale	1	器	-	-	-
-ConsSteel	1	重み	-	-	-
-BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-RailLayTerrain	1	器	-	-	-
-ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-SilverRushEnabled	0	器	-	-	-
-MineralCostFollowsGrade	0	器	-	-	-
-EndowmentCostFollowsAbundance	0	器	-	-	-
-EndowmentCostFollowsScarcity	0	器	-	-	-
-ArmsWarWearScale	1	重み	-	-	-
-WarExitFromCapacity	0	器	-	-	-
-NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)
-PortCapToThroughput	1	重み	-	-	-
-ForcedPeaceBlankOverCollapse	0	器	-	-	-
-ColonyCaptureDistanceWeight	1	重み	-	-	-
-ColonizeWillSuperiorityDiscount	1	重み	-	-	-
-ColonizeValueGdpPer100k	1	重み	-	-	-
-CessionSeaCrossingWeight	1	重み	-	-	-
-CessionUnified	0	器	-	-	-
-CedeRuleToLocal	1	旗	79	81	8c56f3c81 (915)
-BattleLogEnabled	1	診断	-	-	-
-StanceRevoltCoercion	1	重み	-	-	-
-DefeatNationalism	1	重み	-	-	-
-ElectionBribePovertyWeight	0	重み	-	-	-
-InterventionMotiveRatio	1	重み	-	-	-
-FoodAnchorNetImport	1	重み	-	-	-
-RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）
-UrbanFlowReal	0	器	-	-	-
-DiffusionWeight	1	重み	-	-	-
-IsolationExportWeight	1	重み	-	-	-
-RentProtectionWeightCoef	1	重み	-	-	-
-AssimilationRevival	0	器	-	-	-
-AiDevelopmentalSubsidy	0	重み	-	-	-
-TransportCongestionWeight	1	重み	-	-	-
-LandAnchorCapacityWeight	1	重み	-	-	-
-DistanceWarDecay	1	重み	-	-	-
-FaminePushMaxFracBoost	1	重み	-	-	-
-SoldierPayMult	1	重み	-	-	-
-HoardPanicWeight	1	重み	-	-	-
-LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-ConscriptionExhaustionWeight	1	重み	-	-	-
-ConscriptionEnemyRatioWeight	1	重み	-	-	-
-SecessionHoldCoercion	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-CultureDistanceFromEthnic	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-SecessionHoldSharedArmy	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-SecessionHoldProjection	1	旗	不明	不明	最初のコミット以前（git で辿れない）
-RuleOrderByRegion	1	旗	72	74	384c3246b (871)
-OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)
-CompostLivestockInput	1	重み	-	-	-
-ModernizationCostGdpShare	1	重み	-	-	-
-FoodOutputAnchorProduction	1	重み	-	-	-
-CoopPolicyGapWeight	1	重み	-	-	-
-CoopConflictMemoryWeight	1	重み	-	-	-
-RebelArmsMarketEnabled	0	器	-	-	-
-RevoltIgnitionIntensity	0	器	-	-	-
-RevoltGrievanceWeight	0	器	-	-	-
-RevoltVoiceFloor	0	器	-	-	-
-UnificationV1Only	1	器	-	-	-
-DynMandateFoodWeight	1	重み	-	-	-
-SeizureResistanceWeight	1	重み	-	-	-
-SeizureInvestmentChill	1	重み	-	-	-
-SoeSaleMilitancyCeil	0	重み	-	-	-
-PrivilegeLedgerEnabled	0	器	-	-	-
-PrivilegeStripMilitancy	0	器	-	-	-
-PrivilegeMonopolyInLedger	0	器	-	-	-
-EmptyPopDebtFirst	0	器	-	-	-
-CapitalControlPrefScale	1	重み	-	-	-
-SilverParityDemandWeighted	0	器	-	-	-
-MintParitySells	0	器	-	-	-
-MintBuysAtCapital	0	器	-	-	-
-MintReserveTargetWeight	1	重み	-	-	-
-NavalFuelPerGauge	0	重み	-	-	-
-FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf
-ResearcherFrac	0	器	-	-	-
-CurrencyReformForgiveShare	1	重み	-	-	-
-AntiHegemonExtraAlliances	1	重み	-	-	-
-PrivilegeFromCrownShare	0	器	-	-	-
-SoldierRecruitClassA	1	重み	-	-	-
-NationalizationStateShare	1	重み	-	-	-
-FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs
-SlotWear	1	旗	184	186	(1606) c184sb
-BuildSeesVacancy	1	旗	186	188	(1614) c186vb
-FallAnchorCommonerMean	1	旗	198	200	(1662) c198rm
-CollapseEndsWar	1	旗	199	201	(1667) c199ce
-UnificationWarOutlook	1	旗	202	204	(1681) c202uw
-CollapseLoserFullWeary	1	旗	203	205	(1685) c203cl
-ReturnedDominanceFull	1	旗	204	206	(1689) c204sl
-UnificationPeaceAnnex	1	旗	205	207	(1693) c205ud
-WarGateSkipsThreat	1	旗	206	208	(1697) c206gt
-InvadeSparesAlly	1	旗	207	209	(1701) c207ca
-FactionMergeOnce	1	旗	208	210	(1704) c208mr
-MediationSparesAlly	1	旗	209	211	(1708) c209ma
-OpeningStockCreditSolved	1	旗	210	212	(1712) c210os
-StapleTwoTier	1	旗	211	213	(1714) c211f2
-OpeningTransportSolved	1	旗	212	214	(1716) c212ts
-OpeningTransportAtWarmupEnd	1	旗	215	217	(1725) c215te
-StapleTwoTierStock	1	旗	213	215	(1718) c213fb
-StapleTwoTierSpread	1	旗	218	220	(1734) c218so
-FactionMergeAbsorb	1	旗	216	218	(1727) c216mg
-CurrencyMemoryFades	1	旗	217	219	(1729) c217dv
-LaborRecipeHeadsShare	1	旗	225	227	(1758) c225pw
-DiscoveryClockStock	1	旗	226	228	(1762) c226ck
+名	既定	種類	点けた波	焼く期限	出どころ	扱い	効き	注
+TargetStockBuffer	1	重み	-	-	-			
+DesiredInventoryCover	1	重み	-	-	-			
+TargetStockFloor	1	重み	-	-	-			
+CornLawImportPenalty	1	重み	-	-	-			
+SuffrageConcession	1	重み	-	-	-			
+ReactionFromLoss	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+SecessionPressureScale	1	重み	-	-	-			
+CultureSecessionWeight	1	重み	-	-	-			
+DesperationChallengeWeight	1	重み	-	-	-			
+DesperationConsciousnessGate	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：Coefficients.cs:121 ／ Politics.cs:300・InstrumentsCenter.cs:82・InstrumentsCoup.cs:32 ／ 0（掛け算の 1.0 を外すだけ） ／ 無し ／ 不明 ／ 不明 ／ 期限不明
+DefaultArrearsMonths	1	重み	-	-	-			
+CrimeMilitancyWeight	1	重み	-	-	-			
+CriminalClassEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p02:19 ／ Simulation.cs:2548・:2552・Instruments.cs:1477・:1478 ／ 犯罪者の層を並べる ／／ 3-1. 器（本文で名指し）
+EduProducersCoexist	0	器	-	-	-			12-11 棚卸し 3-1. 器：p02:29 ／ EconomyStep.cs:887・Simulation.cs:783・:1089・:1768 ／ 公立学校と私塾を並置する ／／ 3-1. 器（本文で名指し）
+FertilityBase	1	重み	-	-	-			
+ReservationWageRisePerDay	1	重み	-	-	-			
+LandTaxPhiMove	0	器	-	-	-			12-11 棚卸し 3-1. 器：p02:91 ／ EconomyStep.cs:648・Government.cs:151・World.cs:376 ／ 土地税の基準を動かす ／／ 3-1. 器（本文で名指し）
+PopDebtDriven	0	器	-	-	-			12-11 棚卸し 3-1. 器：p03（行は未確認） ／ EconomyStep.cs:1532・Meritocracy.cs:217・Simulation.cs:2424・:2452・FiscalTables.cs:252 ／ 家計の借金で動く〈推測〉 ／／ 3-1. 器（本文で名指し）
+DebtRepayFrac	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+DebtRuinRatio	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+HouseholdCreditMonths	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+MilitaryCadrePayRatio	1	重み	-	-	-			
+SerfGateCoversPool	0	器	-	-	-			12-11 棚卸し 3-1. 器：p03:46 ／ Meritocracy.cs:308 ／ 職探しの農奴が都市へ入れる ／／ 3-1. 器（本文で名指し）
+PolicyRateCapitalDraw	1	重み	-	-	-			
+OverheatFragilityThreshold	1	重み	-	-	-			
+ArrearsOnePredicate	0	器	-	-	-			12-11 棚卸し 3-1. 器：p03:98 ／ Fiscal.cs:194・:196・:286・InstrumentsArrears.cs:4 ／ 本位の停止の門を不履行と同じ述語に ／／ 3-1. 器（本文で名指し）
+CapitalDividendFromHostRent	0	器	-	-	-			12-11 棚卸し 3-1. 器：p03:119 ／ CapitalMarket.cs:117 ／ 外資の配当を受入国の地代から〈推測〉 ／／ 3-1. 器（本文で名指し）
+ResourceScarcityScale	1	重み	-	-	-			
+ResourceEndowmentScale	1	重み	-	-	-			
+IndCapitalOutputYears	1	重み	-	-	-			
+FoodIncludesAnimalProtein	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+FactoryBuildPriceGateScale	1	器	-	-	-			12-11 棚卸し 3-2. 器：p04:45 ／ **本体の読み手 0**（試験 FactoryTierTests:167・:203 と DormantIdentityTests:212 だけ） ／ 工事の価格の門の混ぜ（1＝旧）。推奨〈消す〉（読み手が無い＝もう器でない）
+ConsSteel	1	重み	-	-	-			
+BuildingGoodBundle	1	旗	32	34	3d9fbd812 (555) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）			12-11 棚卸し 束 A 工場の器と建設の資材：p04:67 ／ EconomyStep.cs:2427・:2491・Simulation.cs:391・:465・:867・:978・Validation.cs:74 ／ 5〜7（Simulation.cs:391・:465・:867・Validation.cs:74 の `continue`・:2427 の return）。鋼の組 ConsBundle.Steel は〈建造物の市場が無い世界〉で残る（EconomyStep.cs:2423 の注） ／ BuildingGoodBundleTests:68・:78・:145・:292・:334（0）・GoodDurabilityTests:168・:170（両方） ／ 34 ／ (555) 線 fb2（波32 以前） ／ 建物の財の束：未着手の設計の束と組
+RailLayTerrain	1	器	-	-	-			12-11 棚卸し 3-2. 器：p04:78 ／ Transport.cs:166・InstrumentsTransport.cs:488 ／ 線路を敷く量に地形を掛ける（1＝掛ける）。推奨〈1 で焼いて消す〉（束 D の Transport.cs と同じファイル＝束 D に足せる）
+ScarceMineralOnlySulfur	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 D 鉱物と陸路：p04:101 ／ Catalog.cs:199〜:202 ／ 3（値 2・3・4 の段と 0 の IsScarceMineral）。**0/1 でなく段の値**＝1 で `id == SulfurId` に固める ／ ResourceRowsTests:126（段を回す） ／ 不明 ／ 不明 ／ 期限不明
+SilverRushEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:103 ／ Simulation.cs:684・InstrumentsRecipeout.cs:19 ／ 銀の行を表に置く ／／ 3-1. 器（本文で名指し）
+MineralCostFollowsGrade	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:104 ／ EconomyStep.cs:2588・計器 3 ／ 鉱脈の品位で費用を割る ／／ 3-1. 器（本文で名指し）
+EndowmentCostFollowsAbundance	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:105 ／ Simulation.cs:672・計器 2 ／ 賦存の多い州の費用を下げる
+EndowmentCostFollowsScarcity	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:106 ／ Simulation.cs:672 ／ 非産地の費用を上げる
+ArmsWarWearScale	1	重み	-	-	-			
+WarExitFromCapacity	0	器	-	-	-			12-11 棚卸し 3-1. 器：p04:126 ／ Diplomacy.cs 9 か所・Formations.cs:395・:404・MultiNationSim ほか ／ 戦争の出口を厭戦でなく体制の持ちこたえで ／／ 3-1. 器（本文で名指し）
+NoContactCollapseBlank	1	旗	153	155	e4a14ad9e (1429)			12-11 棚卸し 束 C 戦争と講和の門：p04:128 ／ Diplomacy.cs:2432 ／ 0 ／ NoContactWarExitTests:20・CollapseEndsWarTests:116（両方） ／ 155 ／ (1429)（波153） ／ ce の焼き込みと組（上書き 13）
+PortCapToThroughput	1	重み	-	-	-			
+ForcedPeaceBlankOverCollapse	0	器	-	-	-			12-11 棚卸し 3-1. 器：p05:20 ／ Diplomacy.cs:2335・InstrumentsWexit.cs:59 ／ 強制の講和を白紙に〈推測〉 ／／ 3-1. 器（本文で名指し）
+ColonyCaptureDistanceWeight	1	重み	-	-	-			
+ColonizeWillSuperiorityDiscount	1	重み	-	-	-			
+ColonizeValueGdpPer100k	1	重み	-	-	-			
+CessionSeaCrossingWeight	1	重み	-	-	-			
+CessionUnified	0	器	-	-	-			12-11 棚卸し 3-1. 器：p05:33 ／ Diplomacy.cs:2635・:2690・InstrumentsCess.cs:118 ／ 割譲の 4 経路を 1 本に ／／ 3-1. 器（本文で名指し）
+CedeRuleToLocal	1	旗	79	81	8c56f3c81 (915)			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p05:36 ／ Territory.cs:318 ／ 0 ／ CedeRuleInstrumentTests:17（0）・CedeRuleToLocalTests:19・:109（両方） ／ 81 ／ (902) c77ce 器・(915) で 1（波79） ／ 支配の力と割譲の束（上書き 13）
+BattleLogEnabled	1	診断	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
+StanceRevoltCoercion	1	重み	-	-	-			
+DefeatNationalism	1	重み	-	-	-			
+ElectionBribePovertyWeight	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+InterventionMotiveRatio	1	重み	-	-	-			
+FoodAnchorNetImport	1	重み	-	-	-			
+RecipeEquipment	1	旗	32	34	cd7e195f9 (495) ＝波32 は上限（(569) より前は合流の行の形が違う＝実際はもっと前）			12-11 棚卸し 束 A 工場の器と建設の資材：p06:103 ／ FactoryEquipment.cs:8・:14・:40・:86・Simulation.cs:1946・World.cs:1543・InstrumentsFslot.cs:63・InstrumentsSinkgood.cs:26・ProductionTables.cs:242（Display）・GameViewModel.Production.cs:605（App） ／ 2〜4（ProductionTables.cs:242 の `return []`・FactoryEquipment.cs:40）。助走の凍結（`!warmFrozen`）の間の道は残る ／ ProductionMarketTablesTests:82（0）・FactoryEquipmentTests:22（両方） ／ 34 ／ (495) 点火 2026-10-23（波32 以前） ／ App・Display が読む（App・Display に触れない線だった）
+UrbanFlowReal	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06:104 ／ PopDecision.cs:55・:79・InstrumentsUrx.cs:97・:99 ／ 都市への流れを実質の値で ／／ 3-1. 器（本文で名指し）
+DiffusionWeight	1	重み	-	-	-			
+IsolationExportWeight	1	重み	-	-	-			
+RentProtectionWeightCoef	1	重み	-	-	-			
+AssimilationRevival	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06:116 ／ MultiNationSim.cs:1355・:1356 ／ 識字の高い少数派の同化が戻る ／／ 3-1. 器（本文で名指し）
+AiDevelopmentalSubsidy	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+TransportCongestionWeight	1	重み	-	-	-			
+LandAnchorCapacityWeight	1	重み	-	-	-			
+DistanceWarDecay	1	重み	-	-	-			
+FaminePushMaxFracBoost	1	重み	-	-	-			
+SoldierPayMult	1	重み	-	-	-			
+HoardPanicWeight	1	重み	-	-	-			
+LandRouteEnabled	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 D 鉱物と陸路：p08:57 ／ BilateralMarket.cs:433・:466・:533・:540・:598・:655・Transport.cs:287（関数の中 BilateralMarket.cs:90・:110） ／ 6〜8（早い return 3・キャッシュの鍵の欄 :205・:533・:540） ／ TransitTests:91・:112（0） ／ 不明 ／ 不明（2026-08-31 の陸路の表示の直し） ／ 期限不明
+ConscriptionExhaustionWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
+ConscriptionEnemyRatioWeight	1	重み	-	-	-			12-11 棚卸し 3-4. その他（本文で名指し）
+SecessionHoldCoercion	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:93 ／ Politics.cs:847・InstrumentsSecession.cs:47 ／ 0（同上） ／ 無し ／ 不明 ／ 不明 ／ 期限不明
+CultureDistanceFromEthnic	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:95 ／ Politics.cs:819・:820 ／ 0 ／ CaInstruments1206Tests:157・:204（0）・SecessionCoreShareTests:19（両方） ／ 不明 ／ 不明 ／ 期限不明
+SecessionHoldSharedArmy	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:96 ／ Politics.cs:880・:887 ／ 0 ／ 無し ／ 不明 ／ 不明 ／ 期限不明
+SecessionHoldProjection	1	旗	不明	不明	最初のコミット以前（git で辿れない）			12-11 棚卸し 束 B 政治と社会：p08:97 ／ Politics.cs:858・:867・:934 ／ 約 5（:858 の else 4 行・:934 の偽の側） ／ 無し ／ 不明 ／ 不明 ／ 期限不明
+RuleOrderByRegion	1	旗	72	74	384c3246b (871)			12-11 棚卸し 束 B 政治と社会：p08:103 ／ Politics.cs:899（:901・:913 の byRegion） ／ 0〜1（:912 付近の `orderR = order` を置き換えるだけ） ／ DominanceSpeedSplitTests:53・RuleSharesFormTests:81・:109（0）・CrimeTests:37・RuleOrderP1Tests:18・:172（両方） ／ 74 ／ (850) c69po 器・(871) で 1（波72） ／ 支配の力と割譲の束（上書き 13）
+OpeningColonyDominanceFull	1	旗	84	86	70caed7c6 (952)			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:105 ／ MultiNationSim.cs:149 ／ 0 ／ OpeningColonyDominanceTests:14（両方） ／ 86 ／ (952) c84kp（波84） ／ 支配の力と割譲の束（上書き 13）
+CompostLivestockInput	1	重み	-	-	-			
+ModernizationCostGdpShare	1	重み	-	-	-			
+FoodOutputAnchorProduction	1	重み	-	-	-			
+CoopPolicyGapWeight	1	重み	-	-	-			
+CoopConflictMemoryWeight	1	重み	-	-	-			
+RebelArmsMarketEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:36 ／ EconomyStep.cs:1196・Politics.cs:599・:722・Government.cs:70・Parliament.cs:294・PolicyPreferences.cs:278・SelfPlay.cs:257・:472・World.cs:646・LawCatalog.cs:106 ／ 反乱の側が国軍と同じ市場で武器を買う ／／ 3-1. 器（本文で名指し）
+RevoltIgnitionIntensity	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:38 ／ Politics.cs:477・:485・:492・GameViewModel.Politics.cs 5 か所 ／ 蜂起の強度 ／／ 3-1. 器（本文で名指し）
+RevoltGrievanceWeight	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:39 ／ Politics.cs:484・GameViewModel.Politics.cs:393 ／ 蜂起の門の怨嗟の重み ／／ 3-1. 器（本文で名指し）
+RevoltVoiceFloor	0	器	-	-	-			12-11 棚卸し 3-1. 器：p09:40 ／ Politics.cs:596 ／ 蜂起の強度の発言権の床（床の形＝決まり〈下限で削らない〉に当たる） ／／ 3-1. 器（本文で名指し）
+UnificationV1Only	1	器	-	-	-			12-11 棚卸し 3-2. 器：p09:56 ／ Formations.cs:343 ／ 統一の名指し 3 件だけ（1＝旧）。名指しの表は〈台本の出来事を置かない〉に当たる＝推奨は〈0 にして名指しの表ごと消す〉（挙動が変わる＝恒等の束でなく挙動の線）
+DynMandateFoodWeight	1	重み	-	-	-			
+SeizureResistanceWeight	1	重み	-	-	-			
+SeizureInvestmentChill	1	重み	-	-	-			
+SoeSaleMilitancyCeil	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+PrivilegeLedgerEnabled	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:13 ／ EconomyStep.cs:663・:1747・:1751・:1760・Fiscal.cs:44・:63・:76・:77 ／ 特権の記帳 ／／ 3-1. 器（本文で名指し）
+PrivilegeStripMilitancy	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:14 ／ Privileges.cs:89・:91 ／ 特権を剥がすと闘争度が上がる ／／ 3-1. 器（本文で名指し）
+PrivilegeMonopolyInLedger	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:15 ／ EconomyStep.cs:1759・:1760 ／ 独占を記帳する ／／ 3-1. 器（本文で名指し）
+EmptyPopDebtFirst	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:18 ／ EmptyPopEstate.cs:17 ／ 空の層の遺産を借金から先に ／／ 3-1. 器（本文で名指し）
+CapitalControlPrefScale	1	重み	-	-	-			
+SilverParityDemandWeighted	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:41 ／ MultiNationSim.cs:736 ／ 銀の平価を需要で重みづけ ／／ 3-1. 器（本文で名指し）
+MintParitySells	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:42 ／ Simulation.cs:2338・計器 2 ／ 造幣が平価で売る ／／ 3-1. 器（本文で名指し）
+MintBuysAtCapital	0	器	-	-	-			12-11 棚卸し 3-1. 器：p10:43 ／ Simulation.cs:2343・InstrumentsMintcap.cs:4 ／ 造幣の買いを首都の州だけに ／／ 3-1. 器（本文で名指し）
+MintReserveTargetWeight	1	重み	-	-	-			
+NavalFuelPerGauge	0	重み	-	-	-			12-11 棚卸し 3-3. 重み（本文で名指し）
+FactoryBankruptcyEnabled	1	旗	不明	不明	(1561) c175zf			12-11 棚卸し 束 A 工場の器と建設の資材：Coefficients.cs:35（bool） ／ EconomyStep.cs:2273 ／ 0 ／ FlagLifeTableTests:78（型の見本） ／ 不明 ／ 不明（(1561) c175zf で表に載せた） ／ 期限不明
+ResearcherFrac	0	器	-	-	-			12-11 棚卸し 3-1. 器：Coefficients.cs（行は未確認） ／ Simulation.cs:752・:1105 ／ 知識層のうち研究者の割合 ／／ 3-1. 器（本文で名指し）
+CurrencyReformForgiveShare	1	重み	-	-	-			
+AntiHegemonExtraAlliances	1	重み	-	-	-			
+PrivilegeFromCrownShare	0	器	-	-	-			12-11 棚卸し 3-1. 器：p06（行は未確認） ／ Fiscal.cs:458・Privileges.cs:30・:31・PopTables.cs:57・InstrumentsLandsale.cs:114 ／ 王が強いほど貴族の免税が通る ／／ 3-1. 器（本文で名指し）
+SoldierRecruitClassA	1	重み	-	-	-			
+NationalizationStateShare	1	重み	-	-	-			
+FactorySlots	1	旗	183	185	(1587) c180fv・(1602) c183fs			12-11 棚卸し 束 A 工場の器と建設の資材：p04:21 ／ EconomyStep.cs:708・:709 の slotsOn・FactoryEquipment.cs:14・:40・:86・MultiNationSim.cs:578・InstrumentsFslot.cs:63 ／ 旗の読み 5 か所。旧の配り（EconomyStep.cs:1902 の FactoryEquipment.Distribute）は、席を置けない州（PlaceSlots の注 FactoryEquipment.cs:37〈頭数の立った工場が無い州は置かない〉）で生きる＝消せない〈注による・線が確かめる〉 ／ DiscontentSplitTests:22・DiscoveryScoreTests:1158・FiscalTests:154・FsxTests:97・GenderTests:34・MobilityTests:109・NutritionTests:33・PowerByRecipeTests:45・RepayFloorOnlyTests:22・LaborRecipeHeadsShareTests:81（以上 0）・FactorySlotTests:20・:457・InstrumentsSlotcmpTests:23（両方） ／ 185 ／ (1587) c180fv 器・(1602) c183fs で 1（波183） ／ 工場の器の束（旗 0 の道の扱いが未決）
+SlotWear	1	旗	184	186	(1606) c184sb			12-11 棚卸し 束 A 工場の器と建設の資材：p04:23 ／ EconomyStep.cs:837・FactoryEquipment.cs:79・SelfPlay.cs:812・World.cs:2074 ／ 3〜8（FactoryEquipment.cs:79 の偽の側・SelfPlay.cs:829 の `!perGood`・World.cs:2074 の `!(SlotWear>0) ／ `） ／ FactorySlotTests:176（0）・StatePendingBuildTests:26・StateSeatGapTests:15（両方） ／ 186 ／ (1606) c184sb（波184） ／ 同上
+BuildSeesVacancy	1	旗	186	188	(1614) c186vb			12-11 棚卸し 束 A 工場の器と建設の資材：p04:24 ／ FactoryEquipment.cs:130（呼び手 EconomyStep.cs:1029・FactoryEquipment.cs:94・SelfPlay.cs:780・:833） ／ 0（関数が SlotsActive と AND＝置く前の州の道は残る） ／ BuildSeesVacancyTests:80・:139・:145・BuildFillOutsideTests:153（0）・BuildFillOutsideTests:56・InstrumentsViTests:59・:120（両方） ／ 188 ／ (1614) c186vb（波186） ／ 同上
+FallAnchorCommonerMean	1	旗	198	200	(1662) c198rm			12-11 棚卸し 束 B 政治と社会：p02:102 ／ Meritocracy.cs:10・:26・:30 ／ 0（:30 の偽の側は `openPop ≤ Eps` の時に生きる） ／ FallAnchorCommonerMeanTests:20（両方） ／ 200 ／ (1662) c198rm（波198） ／ 上書き 13 の持ち物
+CollapseEndsWar	1	旗	199	201	(1667) c199ce			12-11 棚卸し 束 C 戦争と講和の門：p04:129 ／ Diplomacy.cs:2434 ／ 0（OR の 1 項） ／ CollapseEndsWarTests:21・CollapseReachTests:56・:93・:110・NoContactWarExitTests:57・:89（両方） ／ 201 ／ (1667) c199ce（波199） ／ 上書き 13
+UnificationWarOutlook	1	旗	202	204	(1681) c202uw			12-11 棚卸し 束 C 戦争と講和の門：p04:125 ／ Formations.cs:407・:410 ／ 0。:407 は `旗 > 0 ／ ins && Instruments.WantsUnifWar`＝焼くと計器の側の条件が要らなくなる ／ UnificationPeaceAnnexTests:90（0）・UnificationWarOutlookTests:22・:26・:159（両方） ／ 204 ／ (1681) c202uw（波202） ／ 上書き 13
+CollapseLoserFullWeary	1	旗	203	205	(1685) c203cl			12-11 棚卸し 束 C 戦争と講和の門：p04:130 ／ Diplomacy.cs:2337・:2437 ／ 0 ／ CollapseLoserFullWearyTests:22（両方） ／ 205 ／ (1685) c203cl（波203） ／ 上書き 13
+ReturnedDominanceFull	1	旗	204	206	(1689) c204sl			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p08:106 ／ MultiNationSim.cs:1006 ／ 0 ／ ReturnedDominanceFullTests:16（両方） ／ 206 ／ (1689) c204sl（波204） ／ 植民地の輪（入れない物）
+UnificationPeaceAnnex	1	旗	205	207	(1693) c205ud			12-11 棚卸し 束 C 戦争と講和の門：p05:63 ／ Diplomacy.cs:2778・:2910 ／ 0（:2778 の本体は割譲できない時に生きる） ／ UnificationPeaceAnnexTests:24・:25（両方） ／ 207 ／ (1693) c205ud（波205） ／ 効きの読みの後（入れない物）
+WarGateSkipsThreat	1	旗	206	208	(1697) c206gt			12-11 棚卸し 束 C 戦争と講和の門：p04:157 ／ Diplomacy.cs:1387 ／ 0 ／ WarGateSkipsThreatTests:17・:18（両方） ／ 208 ／ (1697) c206gt（波206） ／ 3 回の規則の途中
+InvadeSparesAlly	1	旗	207	209	(1701) c207ca			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p05:64 ／ World.cs:1806・InstrumentsWar.cs:245 ／ 0 ／ InvadeSparesAllyTests:19・:20（両方） ／ 209 ／ (1701) c207ca（波207） ／ 3 回の規則の途中
+FactionMergeOnce	1	旗	208	210	(1704) c208mr			12-11 棚卸し 束 B 政治と社会：p10:116 ／ Factions.cs:30 ／ **既定で両方の道が死んでいる**：:30 は `FactionMergeOnce > 0 && !absorb` で、absorb（FactionMergeAbsorb）が既定 1 ／ FactionMergeAbsorbTests:282（0）・FactionMergeOnceTests:24（両方） ／ 210 ／ (1704) c208mr（波208） ／ 期限前（期限 210）
+MediationSparesAlly	1	旗	209	211	(1708) c209ma			12-11 棚卸し 束 C 戦争と講和の門：p05:65 ／ Diplomacy.cs:2129 ／ 0 ／ MediationSparesAllyTests:22・:23（両方） ／ 211 ／ (1708) c209ma（波209） ／ ―（当時は無い）
+OpeningStockCreditSolved	1	旗	210	212	(1712) c210os			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p07:64 ／ Simulation.cs:540・:553・:2609・InstrumentsOsolve.cs:125 ／ 2〜3（:540 の OR・:553 の偽の側） ／ OpeningSolveTests:19・:198（両方） ／ 212 ／ (1712) c210os（波210） ／ ―（当時は無い）
+StapleTwoTier	1	旗	211	213	(1714) c211f2			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p04:35 ／ EconomyStep.cs:1425（f2 は :1428・:1442・:1458・:1487・:1493・:1517・:1535・:1737・:1782・:1799・:1801・:1814） ／ 30〜50（交差弾力の塊 :1487〜・動物性の食の行 :1442・:1458・`!f2` の偽の側・関数 StapleLedgerCarry EconomyStep.cs:157） ／ EconomyTests:576・FoodLedgerTests:26・NutritionTests:34（0）・StapleTwoTierTests:46・:224（両方） ／ 213 ／ (1714) c211f2（波211） ／ ―（当時は無い） ／／ 3-3. 重み（本文で名指し）
+OpeningTransportSolved	1	旗	212	214	(1716) c212ts			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p07:120 ／ Simulation.cs:2625・:2639・InstrumentsOsolve.cs:129・:161 ／ 1（:2625＝旧の時点で解く行） ／ OpeningTransportTests:19・:228（両方）・:388（0） ／ 214 ／ (1716) c212ts（波212） ／ ―（当時は無い）
+OpeningTransportAtWarmupEnd	1	旗	215	217	(1725) c215te			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p07:119 ／ Simulation.cs:2625・:2639・InstrumentsOsolve.cs:161 ／ 同上（2 本は一緒に焼く） ／ OpeningTransportTests:228（両方） ／ 217 ／ (1725) c215te（波215） ／ ―（当時は無い）
+StapleTwoTierStock	1	旗	213	215	(1718) c213fb			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p04:36 ／ EconomyStep.cs:1425・:2703・:2812（:1739・:1740・:2721・:2726・:2813・:2822） ／ 5〜10（`!stk` の偽の側） ／ StapleTwoTierTests:320・:363（両方） ／ 215 ／ (1718) c213fb（波213） ／ ―（当時は無い）
+StapleTwoTierSpread	1	旗	218	220	(1734) c218so			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p04:37 ／ EconomyStep.cs:2704・:2762（:2764・:2789・:2796・:2798） ／ 3〜6 ／ StapleSpreadTests:32（両方） ／ 220 ／ (1734) c218so（波218） ／ ―（当時は無い）
+FactionMergeAbsorb	1	旗	216	218	(1727) c216mg			12-11 棚卸し 束 B 政治と社会：p10:117 ／ Factions.cs:29（:30・:47・:83 の absorb） ／ 5〜15（:30 の spentAtHead の道・:83 の `else small.Cohesion = 0`・:47 の外の道）。FactionMergeOnce と一緒に焼く ／ FactionMergeAbsorbTests:22・FactionMergeOnceTests:24（0） ／ 218 ／ (1727) c216mg（波216） ／ ―
+CurrencyMemoryFades	1	旗	217	219	(1729) c217dv			12-11 棚卸し 束 B 政治と社会：p03:106 ／ Politics.cs:118・:119 ／ 0 ／ CurrencyMemoryFadeTests:37・:45・:123・:237（両方） ／ 219 ／ (1729) c217dv（波217） ／ ―
+LaborRecipeHeadsShare	1	旗	225	227	(1758) c225pw			12-11 棚卸し 束 E 食の 2 段・労働力の頭数・開幕の解き：p10:17 ／ EconomyStep.cs:871（:881・:882）・Territory.cs:185 ／ 8〜10（Territory.cs:185 の if の後に落ちる旧の foreach と return・EconomyStep.cs:882 の偽の側） ／ LaborRecipeHeadsShareTests:80（0）・LaborCapacityAlignTests:22（両方） ／ 227 ／ (1758) c225pw（波225） ／ ―（当時は無い）
+DiscoveryClockStock	1	旗	226	228	(1762) c226ck			12-11 棚卸し 束 F 支配度・侵略・発見の時計：p06:100 ／ Discovery.cs:108（:463 の stockOn）・MultiNationSim.cs:501〜:510 ／ 10〜20〈推測〉（Discovery.cs:491 の poolOn の道・MultiNationSim.cs:508 の偽の側 WorldAdvLabor） ／ DiscoveryClockStockTests:15・:16・DiscoveryClockTests:22・:23（両方） ／ 228 ／ (1762) c226ck（波226） ／ ―（当時は無い）

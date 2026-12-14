@@ -9,6 +9,7 @@
 #   --append を付けると表の末尾へ書く（バイトで書く＝CR と BOM を保つ）。反射で読む FlagLifeTableTests が正＝食い違えばそちら。
 #   種類の規則（点けた向きで決める）：既定 0＝器／既定 1 の bool＝旗／既定 1 のそれ以外＝重み／上書きは --as 名=種類。
 #   旗の点けた波・期限は不明（履歴を掘らない）。
+#   表は 9 列（名・既定・種類・点けた波・焼く期限・出どころ＋扱い・効き・注）。足す行は後ろの 3 列を空で書く（扱いの語は 空・消す・点ける・焼く・残す）。
 import argparse, os, re, sys, glob
 
 DECL = re.compile(r'^\s*public\s+(double|int|bool|Share)\s+(\w+)\s*=\s*(.*?)\s*;')
@@ -44,9 +45,9 @@ def missing(a):
             continue
         k = over.get(n) or ('器' if v == '0' else ('旗' if t == 'bool' else '重み'))
         if k == '旗':
-            rows.append('\t'.join([n, v, k, '不明', '不明', '(1561) c175zf']))
+            rows.append('\t'.join([n, v, k, '不明', '不明', '(1561) c175zf', '', '', '']))
         else:
-            rows.append('\t'.join([n, v, k, '-', '-', '-']))
+            rows.append('\t'.join([n, v, k, '-', '-', '-', '', '', '']))
     sys.stdout.reconfigure(encoding='utf-8')
     for r in rows:
         sys.stdout.write(r + '\n')
