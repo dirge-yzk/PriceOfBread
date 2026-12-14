@@ -1,0 +1,114 @@
+(1881) c260tt 事前登録：商船と鉄道の目標を州の取引の潜在量の和から出す（挙動の線・前半）
+枝 c260tt（cf4d72267 から）・worktree D:/PoB_work/wt_c260tt・作業フォルダ D:/PoB_work/c260tt_work
+出どころ：上書き 22 (c) ④・台帳 A074 ⑦（作者 12-11「推奨で」で推奨を採った）・設計 D:/PoB_work/spare_1205/opening_1211/refute.md §3（:170〜250〈直せば通る〉形）
+3 回の規則：題〈運びの目標〉の 1 回目〈AI の推奨〉。設計の〈開幕の海運の続きと数えると 3 回目〉の数え方は取らない（目標の式を替える線は初めて＝前の 2 回は開幕の解きの置き場の線）。
+(ii) 前の形との違い：1 回目なので無し。
+
+== 1 形 ==
+- 置き換える旧の規則：Transport.Target＝人口×TransportTargetPerPop×(1＋ThreatRailTargetWeight 16.6×SecurityThreat÷SecurityThreatOwnMass)×(1＋TransportCongestionWeight 1.0×州の (1−LastTradeThrottle) の平均)。
+- 新：Transport.Target＝Σ州 max(0, LastTradePotential)×(1＋w.ColonialShipBurden)。和は Transport.ShareBasis と同じ州の順・同じ max(0,·)。
+  - 名は Target のまま（12-09 ②：既にある名の付け替えは ver2.0 の後）。
+  - 旗は足さない（12-14 の決まり：新しい道を既定で効かせ、旧の道と係数を同じ線で消す）。
+  - 消す係数 2 本：ThreatRailTargetWeight（p08_audit_soldiers.cs:12・名簿 239）・TransportCongestionWeight（p07_wiring_prewarm.cs:18・名簿 243）。RetiredNameRosterTests に 1 行足す。
+  - 残す：TransportTargetPerPop（名簿 244）＝鉄道の前の陸の容量 PreRailCapacity（BilateralMarket.cs:388・:392）の役だけに残る（目標からは外れる）。
+  - 触れない：PortCongestionTarget（名簿 208）＝港の拡張の門（MultiNationSim.cs:1155）は持ち主の外・閾値 0.9 は別の題。SecurityThreat の計算と SelfPlay.cs:374・381 の読み手（欄は残る）。
+  - 新しい状態 0・新しい係数 0。潜在量は前の清算の値（LastTradePotential は清算が書く・Step と清算の頭の railTgtN は前の清算を読む＝閉路なし）。
+- 読み手（cf4d72267 で grep）：Transport.Step の船と線路の買い（Transport.cs:10）・ShipFixedPoint（:124・開幕の解き Simulation.cs:2618）・清算の線路の need railTgtN（BilateralMarket.cs:387）・計器 InstrumentsPortch.cs:47。
+- 計器の写し（計器は自分で式を書く＝エンジンの関数を呼ばない・波63 の教訓 ①を優先し、計画の〈Transport.Target の 1 本を呼ぶ形へ寄せる〉からは外れる＝報告の先頭に名乗る）：
+  - InstrumentsOsolve.cs OsShipPred・InstrumentsTransport.cs RailInsTarget を新しい式（計器が自分で州を回して足す）へ。RailInsTarget の threat の引数は消す。
+  - trnation_s の列 railTargetNoThreatIndex を消す（脅威の項が無くなり railTargetIndex と同じ値になる＝使わない値は消す）＝表の宣言 trnation_s:railTargetNoThreatIndex を消した列として名乗る。
+  - trnation_s の右端に 4 列（Instruments.On の時だけ・エンジンの値を書かない）：
+    - inlandPotentialShare：年の終わりの港でない州の潜在量÷全ての州の潜在量（計画の名 landPotentialShare から改名＝潜在量を陸と海に分けて数える口は清算〔BilateralMarket.cs・持ち主の外〕にしか無い。港でない州の分を陸の道の代わりの物差しとし、名を中身に合わせた）。
+    - targetMonthMinMaxShare：年の中の月の頭（Transport.Step の RailMonthBegin）の計器の目標の最小÷最大（計画の名 targetQuarterMinMaxShare から改名＝月で取る方が細かい・四半期の最小÷最大以下）。
+    - throttleMeanShare：年の終わりの州の LastTradeThrottle の平均。
+    - portGateOpenCount：年の終わりに港の州で LastTradeThrottle＜PortCongestionTarget の州の数（技術の門と投資家は見ない）。
+
+== 2 最初の段の読み（新しい腕なし・keep_1880 の種 1） ==
+- 陸の道の運賃の取り分（trnation_s freightPaidLandPart÷freightPaid・世界の和）：1800 0.425・1850 0.445・1880 0.512・1913 0.491（S11 の種 11：0.411・0.455・0.464・0.484）。
+- 判定：ほぼ半分。1880 年の M 種 1 だけ過半。〈陸が過半〉とは名乗らない。形は変えない。題〈線路の目標の基を陸の道の潜在量に分ける〉を起票する（報告の next）。
+
+== 3 予言（記録・門にしない・M と S11 の同じ数え方の 2 本・台本 scripts/instruments/c260tt/read_tt.py） ==
+紙の台本の全出力：measurements/m1881_20261214_paper_tt_M.txt・m1881_20261214_paper_tt_S11.txt
+推し方：Σpot＝港の州の tradePotentialWeight÷regionShareEnd（取り分の最大の港・年の終わりの四半期）。船の負担 b＝ShipCapacity÷((transportCapEnd−portCapacityEnd)÷share)−1【推】。新の目標の推し＝Σpot×(1+b)。容量は不動点（0.898×目標）に付くので、海運の容量の新÷旧≒新の目標÷旧の目標。
+(a) 1784 年の海運の容量の新÷旧（M／S11）【推】：普 0.064／0.072・米 0.047／0.045・露 0.030／0.029・英 2.7／2.9（b≒16.8＝植民地の船の負担が大きい）・清 0.58／0.55・日 0.43／0.48。
+    設計 §3-3 の予言〈英で約 1/10〉と食い違う＝設計は b を入れていない。ここでは b 込みの値を予言とする。
+(b) 脅威の倍（railTargetIndex÷railTargetNoThreatIndex・61 国×種の中央）：基線 1784 47.0／47.2・1850 53.6／54.0・1900 72.3／77.0・1913 81.9／84.3。腕では列ごと消える（1 と同じ）。
+(c) 港の律速率の中央：基線は 1784・1850・1900 とも 1.0（0.9 未満の割合 0.36・0.11・0.14／0.36・0.09・0.13）。腕：中央は 1.0 から 0.9〜1.0 の間へ下がる・0.9 未満の割合は 1784 年で下がり、1850 年より後は上がる【推・向き】。
+(d) 港の拡張の門が開いた港×四半期（種の平均）：基線 1784 63.5／64.2・1850 12.5／17.6・1900 19.5／25.4・1913 24.8／32.2。腕：開幕は減り、交易の伸びる年（1850 年より後）は増える【推・向き】。
+(e) 鉄道の総延長（世界の和・種の平均）1850 1.84e6／1.81e6・1913 2.19e6／2.21e6。腕：下がる向き（脅威の倍 47〜82 が抜ける）。
+(f) 英÷露の海運の容量：基線 1850 1.15／1.07・1875 1.22／0.99・1900 1.33／1.24。腕：上がる（英は b と交易で大きく、露は脅威の倍が抜ける）。
+(g) 交易の開放度の中央（国の越境の成約の額÷名目 GDP）：M 1820 0.029・1850 0.040・1900 0.039（S11 は trroute_s を書かない表の束＝数えない）。腕：大きく失わない【推・向き】。
+(h) 兵の給与の跳ね（seatPayRate の四半期の 2 倍以上・半分以下）：基線 13,110／13,212。腕：記録だけ（港の払いの変化で動く・向きの予言なし）。
+(i) バルト海の国の目標の年の中の最小÷最大：基線の推し（潜在量の和の四半期）露 0.62／0.63・普 0.52／0.51・瑞と丁は冬に港の取り分が 0 の四半期があり推せない（=冬の潜在量がほぼ 0 の見込み【推】）。腕の列 targetMonthMinMaxShare で読む。買いは目標が上の時だけ・減耗は月 2% なので容量は夏の高い月に付く【推】。
+- 開幕の解きは〈助走の終わりの潜在量〉で解かれる＝バルト海の国は冬の潜在量で解かれる見込み【推】＝段 6 の題として記録の先頭に書く（この線では直さない）。
+- 失う物：脅威→鉄道と船の目標の近道。軍拡の効きは〈軍需→州の需要→潜在量→目標〉の長い道で残る（refute §3-2）。
+
+== 4 史実の桁の線（10 倍） ==
+- 英の商船の船腹の 1850 年÷1800 年（史実 Mitchell, British Historical Statistics, Transport 表：登録トン数 1800 約 1.86 百万トン→1850 約 3.57 百万トン＝約 1.9 倍）。腕の英の shipCapacityEnd の 1850÷1800 が 0.19〜19 倍の外なら〈史実の桁の外れ〉＝記録の先頭に書いて採る。
+
+== 5 止める線（結果の前に写す） ==
+- 保留にするのは：クラッシュ・非有限・保存則・savetest・進行不能・1e10 倍・機構の試験の赤・推定の計算量＞248.5 秒。
+- 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：〈線が原因〉と読めた件は記録の先頭に書いて採る（この回の決まり）。基線の同じ種で同じ州がすでにピークの 1/4 未満なら〈元からの弱さ〉。
+- 1 四半期 100 倍（建国の直後の型は系列の最初の 4 四半期をヌル腕の件数と並べる）：記録の先頭に書いて採る。
+- 史実の桁の外れ：記録の先頭に書いて採る。
+- (i) 予言した赤・見た赤のまま合流へ出さない（c105mc・c117k1・c137k49・c134k49 の型）＝線のフルスイートの赤は後半で直してから出す。
+- 採否は合流の M と S11 の止める線と単体の門が裁く。
+
+== 6 式の端と単位 (iii) ==
+- 単位：潜在量は清算の重さ（Wg×量）・海運の容量と同じ単位（律速率＝容量÷潜在量・BilateralMarket.cs:1186）＝係数なしで目標に置ける。
+- 潜在量 0（開幕の最初の月・清算の前・全ての港が凍り陸の取引も無い国）：目標 0＝船と線路を買わない・減耗だけ。不動点も 0。NaN は出ない。
+- 潜在量が負：max(0,·) で 0。b＝0（植民地なし）なら Σpot。b は Colonial.cs が ≧0 で書く。
+- 分母 0 は無い（割り算が無い）。非有限の潜在量は清算が書かない（min の和）＝ガードを足さない。
+- 線路の買い（rail: true）と船の買い（rail: false）は同じ目標を読む（今と同じ）。
+
+== 7 門（単体の機構の試験・PriceOfBread.Tests/TransportTargetTests.cs・盤面を試験の中で置く） ==
+盤面：仏の 1 国の世界を作り、全ての州の LastTradePotential と LastTradeThrottle と SecurityThreat・SecurityThreatOwnMass・ColonialShipBurden を試験が置く。期待値は試験が州を回して自分で足す（Transport の関数を写さない）。
+- A 脅威：SecurityThreat を 0 と大きい値（自分の分母の 3 倍）で Target がビットで同じ。前提：試験の中で組んだ旧の式（人口×係数の値 0.08 を試験が書く×(1＋16.6×比)）なら違う、を Assert。
+- B 潜在量：全ての州の潜在量を 2 倍で Target が 2 倍（相対 1e-12）。b＝0 と b＝1.5 で Target(b)＝Target(0)×2.5。期待値＝試験が足した Σmax(0,pot)×(1+b)。負の潜在量の州は 0 で数える（1 州を負に置く）。
+- C 陸の容量：PreRailCapacity（清算の陸の容量の基）が潜在量・脅威・律速率を替えても人口×TransportTargetPerPop のまま。
+- D 混雑：全ての州の LastTradeThrottle を 1 と 0 にしても Target がビットで同じ。
+- E 不動点：ShipFixedPoint＝r×(試験が足した目標)÷(1−(1−r)(1−d))（投資家の居る州のある盤面）。
+- 旗 0 の盤面（＝旧の規則）で落ちること（紙）：A は旧で赤（脅威の倍が掛かる）・B は旧で赤（潜在量で動かない）・D は旧で赤（混雑の項）・E は旧で赤（目標が違う）・C は旧でも緑（守る性質の番人＝狙いの門ではない）。
+- 突然変異の表（㉚・使い捨ての木で --filter "FullyQualifiedName~TransportTargetTests"・差分と結果を measurements/m1881_20261214_mut_tt.txt へ）：
+  | 突然変異 | A | B | C | D | E |
+  | M1 脅威の掛け算を戻す | 赤 | 緑 | 緑 | 緑 | 赤（盤面の脅威＞0） |
+  | M2 混雑の項を戻す | 緑 | 緑 | 緑 | 赤 | 赤（盤面の律速＜1） |
+  | M3 人口×係数の目標に戻す | 緑 | 赤 | 緑 | 緑 | 赤 |
+  | M4 (1+b) を落とす | 緑 | 赤 | 緑 | 緑 | 赤（b＞0 の盤面） |
+  | M5 max(0,·) を落とす | 緑 | 赤 | 緑 | 緑 | 赤 |
+  E は盤面の置き方に依る（脅威・律速・b を E の盤面にも置く）。
+
+== 8 書き換える既存の試験（grep・cf4d72267） ==
+旧の規則（人口×係数×脅威×混雑）を写す・前提にする物：
+- OpeningTransportTests.cs:27〜40 TargetOf（式の写し）＝新しい式の写し（試験が州を回して足す）へ。係数 2 本の名が消える。
+- RailByRegionTests.cs:23 coef.ThreatRailTargetWeight=0; coef.TransportCongestionWeight=0（盤面で目標＝人口×係数にしていた）＝係数が消える＝盤面に潜在量を置き、目標の期待値を新しい式で取る。同じファイルの :127 付近の目標の期待値も同じ。
+- 〈目標＞0〉の前提 7 か所：RailBuyGateWorldTests.cs:44・:116・RailInfraTransportTests.cs:101・RailPairedBuyTests.cs:61・RailProcureNationalTests.cs:102・（:127・:154・:180 は目標を引数に渡す）＝盤面の潜在量が 0 なら前提が偽になる＝盤面に潜在量を置く（区分：盤面の前提・Assert の文は変えない）。
+- 計器の列の形の番人 2 か所：InstrumentColumnTests.cs:156・TransportInstrumentTests.cs:534（trnation の末尾 7 列）＝末尾に 4 列を足した形へ（区分：計器の列を足した写し）。
+- scripts/instruments/flags/flag_life.tsv:65 TransportCongestionWeight の行を外す（FlagLifeTableTests が〈表の名が Coefficients に無い〉で赤になるため・持ち主の外の 1 行＝名乗る）。
+- 足す試験：TransportTargetTests の 5 本（A〜E）。数の増減 +5（他の書き換えは数を変えない）。
+- WriterRatchetTests・計算量の宣言の表：後半で取り直す（州の周回 1 本が別の 1 本に替わるだけ＝件数の行は変わらない予言）。
+- RetiredNameRosterTests：行を 1 本足す（ThreatRailTargetWeight・TransportCongestionWeight）。
+
+== 9 ソースを走査する番人の点検（㉘・㉑・㉜） ==
+- 工業化度の読み手の許可表（IndustrializationReaderTests）：Transport の行なし＝変わらない。
+- new MoneyStock( の件数（SimCore）：62＝変わらない予言。
+- route_anchors.tsv（flow262）の Transport.cs の鍵の行 6 本：鍵のコード行に触れない＝変わらない。
+- WriterRatchetTests の宣言の表：Transport.cs と計器のファイルの行なし（:374 の注は PreRailCapacity）＝変わらない予言。
+- 名簿の番人（RetiredNameRosterTests）：消した 2 本の名が *.cs に 0 件になる（試験の盤面と注も直す）。
+- ㉜ 旧の規則を固定する番人：§8 の一覧が全て（係数 2 本の名と Transport.Target の読み手を全域で grep した）。
+
+== 10 計算量 ==
+- 目標の和は州の周回 1 本（ShareBasis と同じ形）が人口の積と混雑の周回 1 本に替わる＝推定の差 ほぼ 0 秒。軌道が動いた時の全体の揺れ（±2 秒前後）は別に記録。使う量の宣言：0.0 秒（余り M 21.0 秒・S11 20.3 秒の中）。
+- 計器の足し：RailMonthBegin で国ごとに月 1 回の州の周回（Instruments.On の時だけ）。
+
+== 11 合流の腕 Z に渡す宣言 ==
+- この線は挙動を変える＝腕 Z の恒等の対象外（合流の M と S11 が判定）。表の宣言（M・S11 の読み手向け）：trnation_s の列 railTargetNoThreatIndex を消し、末尾に inlandPotentialShare・targetMonthMinMaxShare・throttleMeanShare・portGateOpenCount の 4 列（ident.sh の旗の字で書くなら --grown-ok trnation_s は使えない＝中の列を 1 本消す）。--tests-delta +5。--cost-allow なし（予言）。
+
+== 12 (iv) 狙いの量の上界と、効きが無くても門が赤になるか ==
+- 狙いの量は〈目標が脅威と律速率に依らず潜在量×(1+b) に比例する〉＝単体の門 A・B・D が直接見る。効きが無い実装（旧のまま）は A・B・D で赤（§7）。
+- 基線の生での上界：脅威の倍が抜ける量＝47〜82 倍（中央）・英は b で 2.7 倍に上がる。基線と N1 の組の比べはしない（門は単体の試験だけ）。
+
+== 13 他の線との重なり（㉞） ==
+- c260lu：docs/機能の台帳.md（13 列目・錨）＝この線は lu の後で錨だけ（S08-H034 の行・後半）。scripts/instruments/r900/ledger_check.py には触れない。
+- c260ph：PriceOfBread.Runner/PlayHarness.cs・Tests.Ui＝重ならない。
+- 共有：RetiredNameRosterTests.cs（行を足すだけ）・WriterRatchetTests.cs（後半で自分の行だけ）。
