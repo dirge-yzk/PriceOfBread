@@ -1238,7 +1238,7 @@ public sealed class Diplomacy
             // 貿易整列：陣営内は禁輸しない＝宗主市場への特恵アクセス（保存安全）。
             _embargo.Remove(Key(s, d));
 
-            // 貢納（属国→宗主・四半期）。運河通行料と同じ両建てで保存。
+            // 貢納（属国→宗主・四半期）。通過港の通行料と同じ両建てで保存（運河の通行料は (1873) で消した）。
             if (month % Calendar.MonthsPerQuarter == 0)
             {
                 double tributeClaim = c.VassalTributeMonthGdpPerQuarter * Math.Max(0, d.GdpPerMonth.Value);

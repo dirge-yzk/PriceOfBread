@@ -434,7 +434,7 @@ public static class Catalog
         new("汽船", SteamshipId, "", DiscoveryField.Product, 1820, Replaces: SailingShipId),
         new("機関車", LocomotiveId, "", DiscoveryField.Product, 1820, Replaces: LandFreight),
         new("加硫ゴム", RubberId, "", DiscoveryField.Product, 1830, Replaces: LeatherId),
-        new("ダイナマイト", GunpowderId, "ダイナマイト", DiscoveryField.Process, 1860),   // (1873) c258dg 財ダイナマイトを火薬の製法へ畳んだ＝製品の発見→火薬の製法の発見（行の名と位置は同じ＝パナマ運河の requires が指す）
+        new("ダイナマイト", GunpowderId, "ダイナマイト", DiscoveryField.Process, 1860),   // (1873) c258dg 財ダイナマイトを火薬の製法へ畳んだ＝製品の発見→火薬の製法の発見（行の名は同じ＝パナマ運河の requires は名で引く・前のクロムなめしの行を消したので位置は 1 つ詰まる）
         new("冷蔵", RefrigeratorId, "", DiscoveryField.Product, 1870, Replaces: PreservedMeatId),
         new("石炭火力", ElectricityId, "", DiscoveryField.Product, 1880, Replaces: GasId),
         new("電化製品", ApplianceId, "", DiscoveryField.Product, 1880, Replaces: DomesticServiceId),

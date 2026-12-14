@@ -21,7 +21,7 @@ BilateralMarket.cs	if (portRecv[t] > 0 && portOwner[t] is { } po) World.Transfer
 BilateralMarket.cs	if (payTariff[t] > 0 && payerOf[t] is { } pt) w0.LastTariffRevenuePerClearing += World.Transfer((w0, pt), (w0, null, null), payTariff[t], TreasuryCat.Tariff);	関税と穀物法(輸入者→国庫)	
 BilateralMarket.cs	if (payHouse[t] > 0 && payerOf[t] is { } pp) World.Transfer((w0, pp), (null, null, null), payHouse[t]);	輸入代金と運賃(輸入者→清算所＝国境の外)	
 BilateralMarket.cs	w0.LastTariffRevenuePerClearing -= World.Transfer((w0, null), (w0, ms, mw), exportVal[i] / exRate[i] * Math.Abs(tar[i]) * w0.FiscalFundingRatio.Value, TreasuryCat.Tariff);	輸出補助(国庫→輸出者)	
-BilateralMarket.cs	World.Transfer((nations[k.U].World, null), (nations[k.O].World, null, null), toll, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);	運河の通行料(国庫→国庫)	
+BilateralMarket.cs	World.Transfer((nations[k.U].World, null), (nations[k.O].World, null, null), toll, TreasuryCat.OtherOut, toCat: TreasuryCat.OtherIn);	通過港の通行料(国庫→国庫・海峡と運河の扼者)
 # ★(271) TakeGold(:306)／GiveGold(:312〜) も呼び手の位置を Transfer へ渡す＝旧の3行(306・317・318)は4つの機構が潰れていた。呼び手ごとに名前を付けた（位置は (271) の木）
 CapitalMarket.cs	double got = TakeGold(w[i], want);	国内資本の逃避(投資家→国境の外・不信の国だけ)	
 CapitalMarket.cs	GiveGold(w[h], k);	国内資本の逃避の受け皿(国境の外→受け皿国の投資家)	
