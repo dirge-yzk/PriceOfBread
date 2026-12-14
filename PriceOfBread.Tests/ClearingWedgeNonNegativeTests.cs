@@ -94,4 +94,42 @@ public class ClearingWedgeNonNegativeTests
         double acc = w.ExternalTradeAccess();
         Assert.True(Math.Abs(acc * xNeedLp - got) < Math.Abs(acc * xNeedUnit - got), $"買った量が lp の需要に近くない lp={acc * xNeedLp} unitA={acc * xNeedUnit} got={got}");
     }
+    [Fact]
+    public void W4_負の楔で門を通り成約しない行はClearFailLpの印を残し二回目の清算でも成約しない()
+    {
+        // 先頭の売り手 Own 0.5wp・外国 F 0.9wp・買い手 lp 0.8wp・楔 −0.9。買い手の生産 P は、畳んだ形（楔を 0 へ）の上界 TS＋D×(rpT÷uMin)^ε−P が 0 以下になる大きさ。
+        // 基線の下界は bm−0.9 で uMin が小さく門を通り、成約の単価 lp では需要が P で埋まるので成約せず :1177 で ClearFailLp＝lp の印が付く。畳んだ形（M4）は門で飛ばし印が付かない。
+        var b = Make(true, buyerNation: 0, ownF: 0.5, forF: 0.9, buyF: 0.8, c => c.CornLawImportPenalty = -0.9);
+        var w = b.Sim.Nations[0].World; w.CornLaws = ReformLevel.Full;
+        var m = b.Buyer.Markets[b.G]; double lp = m.Price; double eps = b.Sim.Coef.PriceElasticity;
+        double tar = Math.Max(0, InternationalMarket.TariffRate(w, b.Sim.Coef));
+        double wedge = tar + InternationalMarket.CornFactor(ReformLevel.Full) * b.Sim.Coef.CornLawImportPenalty;
+        double bm = 1 + b.Sim.Coef.TransportMargin;
+        double rpT = w.Region.GoodOf(b.G)!.RefPrice * b.Buyer.PriceLevel;
+        Assert.True(wedge < 0, $"負の楔が現れていない（前提の破れ）{wedge}");
+        Assert.True(0.9 * b.Wp * (bm + wedge) < lp, "外国の売り手の着値が lp 未満でない（前提の破れ）");
+        double uMut = Math.Min(lp, 0.5 * b.Wp * Math.Min(1.0, bm));
+        double uBase = Math.Min(lp, 0.5 * b.Wp * Math.Min(1.0, bm + wedge));
+        double needMut = m.TargetStock + m.LastDemand * Math.Pow(rpT / uMut, eps);
+        double needBase = m.TargetStock + m.LastDemand * Math.Pow(rpT / uBase, eps);
+        double needLp = m.TargetStock + m.LastDemand * Math.Pow(rpT / lp, eps);
+        Assert.True(needBase > needMut && needMut >= needLp, "畳んだ形の上界が基線の上界より小さくない（前提の破れ）");
+        var prods = b.Buyer.Producers.Where(pr => pr.GoodId == b.G).ToList();
+        Assert.NotEmpty(prods);
+        foreach (var pr in b.Buyer.Producers) pr.Output = 0;
+        foreach (var pr in prods) pr.Output = needMut * 1.01 / prods.Count;   // 供給の見込み（写しの無い生産者は今の産出のまま）の和＝P
+        m.LastProduced = needMut * 1.01;   // 畳んだ形の上界は 0 以下・成約の単価（lp 以下）の需要も P 以下
+        Assert.True(m.LastProduced >= needMut && m.LastProduced < needBase, $"P が上界の差の間にない（前提の破れ）mut={needMut} base={needBase} lp={needLp} P={m.LastProduced}");
+        Assert.Equal(0.0, m.ClearFailLp);
+        Clear(b);
+        Assert.True(m.LastImport == 0.0, $"imp={m.LastImport} mut={needMut} base={needBase} lp={needLp} P={m.LastProduced} own={b.Own.Markets[b.G].LastExport} for={b.Foreign.Markets[b.G].LastExport}");
+        Assert.Equal(0.0, b.Foreign.Markets[b.G].LastExport);
+        Assert.Equal(0.0, b.Own.Markets[b.G].LastExport);
+        Assert.Equal(lp, m.ClearFailLp);
+        m.LastShortage = 1;
+        b.Sim.Market.Step(b.Sim.Nations, b.Sim.Coef, firstClearingOfQuarter: false);
+        Assert.Equal(0.0, m.LastImport);
+        Assert.Equal(0.0, b.Own.Markets[b.G].LastExport);
+        Assert.Equal(0.0, b.Foreign.Markets[b.G].LastExport);
+    }
 }
