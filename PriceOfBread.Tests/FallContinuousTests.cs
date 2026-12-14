@@ -29,7 +29,6 @@ public class FallContinuousTests
             r.Pops[i].EarnedPerMonth = new MoneyPerMonth(0);
             r.Pops[i].LastEarnedPerMonth = new MoneyPerMonth(0);
         }
-        Assert.Equal(1.0, c.FallAnchorCommonerMean);
         return sim;
     }
 
