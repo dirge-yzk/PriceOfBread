@@ -274,7 +274,11 @@ public class EmbargoExitTests
         Assert.Equal(1.0, Col("embReleasedRows"));
         Assert.Equal(0.0, Col("embExitRowsOld"));
         Assert.Equal(1.0, Col("embReraiseRows"));
-        Assert.True(Col("embReraiseGapMonthsSum") >= 1, $"往復の間の月数 {Col("embReraiseGapMonthsSum")}");
-        Assert.True(Col("embAltRampRows") >= 1, $"ならしだけの形の資格の件数 {Col("embAltRampRows")}");
+        // (1893) 腕の前の反証役の低：長さの和を盤面の月の数から等号で確かめる（エンジンと計器の式を写さない）。
+        // 盤面の月：① 最初に見た月・② ならしだけの形の資格に入った月・③ 外れた月・④ 再び立った月（1 か月ずつ進めた）。
+        const int seenMonth = 1, altMonth = 2, releasedMonth = 3, reraisedMonth = 4;
+        Assert.Equal(reraisedMonth - releasedMonth, Col("embReraiseGapMonthsSum"));
+        Assert.Equal(1.0, Col("embAltRampRows"));
+        Assert.Equal(altMonth - seenMonth, Col("embAltRampAgeSum"));
     }
 }
