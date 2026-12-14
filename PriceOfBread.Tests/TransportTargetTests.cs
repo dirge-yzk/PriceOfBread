@@ -98,8 +98,7 @@ public class TransportTargetTests
         var w = Board(); var c = w.Coef;
         bool inv = false; foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { inv = true; break; }
         Assert.True(inv, "前提：投資家の居る州");
-        double rr = c.TransportBuildRate, d = c.TransportDecay;
-        double want = rr * Expect(w) / (1.0 - (1.0 - rr) * (1.0 - d));
+        double want = Expect(w);   // (1885) c261sr 不動点＝目標（船の買いが沈んだ分を埋めて目標との差を r で縮める）
         double got = Transport.ShipFixedPoint(w, c);
         Assert.True(System.Math.Abs(got - want) <= 1e-12 * want, $"不動点 {got}・試験の式 {want}");
     }

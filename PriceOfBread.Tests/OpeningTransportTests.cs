@@ -8,7 +8,7 @@ namespace PriceOfBread.Tests;
 
 /// <summary>
 /// (1716) c212ts 開幕の海運の容量を、助走の最初の四半期の後に今の買いの規則の不動点の式で解く（旗 OpeningTransportSolved）の機構の試験。事前登録 measurements/m1716_20261208_prereg_ts.txt。
-/// 期待値は試験が自分の式で書く（目標＝(1881) c260tt 州の潜在量の和×(1＋植民地の船の負担)・旧＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・不動点＝r×目標÷(1−(1−r)(1−d))）＝Transport の関数から作らない。
+/// 期待値は試験が自分の式で書く（目標＝(1881) c260tt 州の潜在量の和×(1＋植民地の船の負担)・旧＝人口×係数×(1＋脅威の重み×脅威比)×(1＋混雑の重み×州の (1−律速) の平均)・不動点＝(1885) c261sr 目標〔船の買いが沈んだ分を埋めて目標との差を r で縮める〕）＝Transport の関数から作らない。
 /// 盤面は試験の中で置く（全ての国の世界・助走 1 四半期・2 国・1 国）。旗は試験の中で国ごとに置く（国の係数は ToScenario が国ごとに作る）。
 /// </summary>
 public class OpeningTransportTests
@@ -32,13 +32,11 @@ public class OpeningTransportTests
         return t * (1.0 + w.ColonialShipBurden);
     }
 
-    /// <summary>試験が自分で書く不動点：減耗 (1−d) の後に〈目標−容量〉×r を買い切る規則で容量が動かない値。買い手（投資家の居る州）が無ければ 0。</summary>
+    /// <summary>試験が自分で書く不動点：(1885) c261sr 減耗 (1−d) で沈んだ分を埋め〈目標−月の初めの容量〉×r を買い切る規則で容量が動かない値＝目標。買い手（投資家の居る州）が無ければ 0。</summary>
     internal static double FixedOf(World w)
     {
-        var c = w.Coef;
         if (!w.Regions.Any(r => r.InvestorPopIndex >= 0)) return 0.0;
-        double r0 = c.TransportBuildRate, d = c.TransportDecay;
-        return r0 * TargetOf(w) / (1.0 - (1.0 - r0) * (1.0 - d));
+        return TargetOf(w);
     }
 
     /// <summary>買い切れる盤面：全ての州で帆船の在庫 1e6（値段は正）・汽船は在庫も産出も 0（帆船だけを選ぶ）・商人と投資家の貯蓄 1e9。目標を決める量（人口・脅威・律速）は触らない。</summary>
@@ -226,13 +224,14 @@ public class OpeningTransportTests
     private static readonly Lazy<MultiNationSim> TeOn = new(() => WarmTe(1));
     private static readonly Lazy<MultiNationSim> TeOff = new(() => WarmTe(0));
 
-    /// <summary>試験が自分で書く保ちの買い（州ごと・帆船の数／月）：減耗 (1−d) の後の不動点から目標へ詰める〈差×r〉を 1 単位の容量と投資家の居る州の数で割る。</summary>
+    /// <summary>試験が自分で書く保ちの買い（州ごと・帆船の数／月）：(1885) c261sr 不動点で沈む分〈不動点−(1−d)×不動点〉と目標へ詰める〈(目標−不動点)×r〉の和を 1 単位の容量と投資家の居る州の数で割る。</summary>
     internal static double KeepWantOf(World w)
     {
         var c = w.Coef;
         int inv = w.Regions.Count(r => r.InvestorPopIndex >= 0);
         if (inv == 0) return 0.0;
-        return (TargetOf(w) - (1.0 - c.TransportDecay) * FixedOf(w)) * c.TransportBuildRate / c.TransportCapPerUnit / inv;
+        double fp = FixedOf(w);
+        return (fp - (1.0 - c.TransportDecay) * fp + (TargetOf(w) - fp) * c.TransportBuildRate) / c.TransportCapPerUnit / inv;
     }
 
     private static double SailStockInv(World w) => w.Regions.Where(r => r.InvestorPopIndex >= 0).Sum(r => r.Markets[Catalog.SailingShipId].Stock);

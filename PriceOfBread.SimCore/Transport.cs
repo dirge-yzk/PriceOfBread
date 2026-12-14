@@ -6,12 +6,13 @@ public static class Transport
     {
         var rm = Instruments.On ? Instruments.RailMonthBegin(w, c) : null;
         foreach (var r in w.Regions) r.RailTrack = System.Math.Max(0, r.RailTrack * (1 - c.TransportDecay));
+        double shipPreDecay = w.ShipCapacity;   // (1885) c261sr 船の買いは月の初めの容量から沈んだ分を埋める＝減耗の前の容量を船の枝へ渡す
         w.ShipCapacity = ShipAfterDecay(w.ShipCapacity, c);   // (1725) 減耗の後の容量＝開幕の解きと同じ純関数
         double target = Target(w, c);
         double railGate = RailBuyGate(w) ? 1.0 : 0.0;   // (1457) 未発見の国も世界のどこかが作れれば輸入で買う（作るのは自国の発見の門）
         BuyToward(w, c, [c.RailGoodId, c.LocoGoodId], RailTarget(w) * railGate, rail: true, rm);   // (1881) 鉄道は (1＋船の負担) を掛けない目標（負担は清算の海運だけを割る）
         double shipBefore = w.ShipCapacity;
-        var (shipAdd, steamAdd) = BuyToward(w, c, c.ShipGoodIds, target, rail: false);
+        var (shipAdd, steamAdd) = BuyToward(w, c, c.ShipGoodIds, target, rail: false, shipPreDecay: shipPreDecay);
         if (shipAdd > 0)
         {
             double s = (w.ShipSteamShare.Value * shipBefore + steamAdd) / w.ShipCapacity;
@@ -107,31 +108,33 @@ public static class Transport
     }
 
     /// <summary>(1716) c212ts 海運の容量の不動点（純関数・状態を書かない）＝月の歩（Step）の規則で容量が変わらない値。開幕の解き（旗 OpeningTransportAtWarmupEnd 1＝Simulation.SolveOpeningTransport・0＝Simulation.SolveOpeningStockCredit）が読む。
-    /// Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈目標−cap'〉×建てる速さ（買い切れる時）→ cap'＋r×(T−cap')。これが cap に等しい値＝r×T÷(1−(1−r)(1−d))（r 0.15・d 0.02 で 0.898×T）。
-    /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝r を 0 とした同じ式＝0。分母 0（r＝d＝0）は全ての値が不動点＝今の値を返す。</summary>
+    /// (1885) c261sr Step の順＝減耗 cap'＝(1−d)×cap → 船の買い〈沈んだ分 cap−cap'＋建てる速さ r×(T−cap)〉（ShipWantPerRegion・買い切れる時）→ cap＋r×(T−cap)。これが cap に等しい値＝目標 T（r と d の値に依らない）。
+    /// 投資家の居る州が無い国は Step が船を買わない（BuyToward の regCount 0）＝減耗だけ＝0。r＝0（投資家あり）か d＝0（投資家なし）は全ての値が不動点＝今の値を返す。</summary>
     internal static double ShipFixedPoint(World w, Coefficients c)
     {
-        double rate = 0.0;
-        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { rate = c.TransportBuildRate; break; }
-        double den = 1.0 - (1.0 - rate) * (1.0 - c.TransportDecay);
-        return den > 0 ? rate * Target(w, c) / den : w.ShipCapacity;
+        bool inv = false;
+        foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) { inv = true; break; }
+        if (inv) return c.TransportBuildRate > 0 ? Target(w, c) : w.ShipCapacity;
+        return c.TransportDecay > 0 ? 0.0 : w.ShipCapacity;
     }
 
     /// <summary>(1725) c215te 減耗の後の海運の容量（純関数）。月の歩（Step）と開幕の解き（Simulation.SolveOpeningTransport）が同じこの 1 本を読む。</summary>
     internal static double ShipAfterDecay(double cap, Coefficients c) => System.Math.Max(0, cap * (1 - c.TransportDecay));
 
-    /// <summary>(1725) c215te 船の買いの州ごとの量（1 単位の数・純関数）＝(目標−容量)×建てる速さ÷1 単位の容量÷投資家の居る州の数。差が 1e-9 以下か投資家の居る州が無ければ 0。
-    /// 月の歩（BuyToward）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
-    internal static double ShipWantPerRegion(World w, Coefficients c, double target, double cap)
+    /// <summary>(1725) c215te 船の買いの州ごとの量（1 単位の数・純関数）。(1885) c261sr ＝〈この月に沈んだ分（減耗の前の容量 capBefore−減耗の後の容量）＋(目標−capBefore)×建てる速さ〉÷1 単位の容量÷投資家の居る州の数。
+    /// 買い切れる時の月の後の容量＝capBefore＋r×(目標−capBefore)＝不動点が目標ちょうど（旧〈(目標−減耗の後の容量)×r〉は 0.898×目標に止まった）。容量が目標の r÷(r−d) 倍以上なら 0（船を売らない）。
+    /// 1 単位の数が 1e-9 以下か投資家の居る州が無ければ 0。月の歩（BuyToward）と開幕の解き（解いた容量の保ちの買い）が同じこの 1 本を読む。</summary>
+    internal static double ShipWantPerRegion(World w, Coefficients c, double target, double capBefore)
     {
-        double gapUnits = (target - cap) * c.TransportBuildRate / c.TransportCapPerUnit;
+        double sunk = capBefore - ShipAfterDecay(capBefore, c);
+        double gapUnits = (sunk + (target - capBefore) * c.TransportBuildRate) / c.TransportCapPerUnit;
         if (gapUnits <= 1e-9) return 0;
         int regCount = 0;
         foreach (var r in w.Regions) if (r.InvestorPopIndex >= 0) regCount++;
         return regCount == 0 ? 0 : gapUnits / regCount;
     }
 
-    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, Instruments.RailMonth? rm = null)
+    private static (double Total, double Steam) BuyToward(World w, Coefficients c, int[] goods, double target, bool rail, Instruments.RailMonth? rm = null, double shipPreDecay = 0)
     {
         double addTotal = 0, addSteam = 0;
         bool byReg = rail;   // 線路は州ごと（Region.RailTrack）・船だけが国の容量
@@ -144,7 +147,7 @@ public static class Transport
         }
         else
         {
-            perGood = ShipWantPerRegion(w, c, target, w.ShipCapacity);   // (1725) 開幕の解き（保ちの買い）と同じ純関数
+            perGood = ShipWantPerRegion(w, c, target, shipPreDecay);   // (1725) 開幕の解き（保ちの買い）と同じ純関数・(1885) 減耗の前の容量を渡す（中で減耗の後を同じ ShipAfterDecay で導く）
             if (!(perGood > 0) && !double.IsNaN(perGood)) return (0, 0);   // (1725) 0 を返すのは旧の 2 つの return（差 1e-9 以下・投資家の居る州 0）だけ＝NaN は旧と同じく先へ通す（毒を隠さない）
         }
         foreach (var r in w.Regions)
