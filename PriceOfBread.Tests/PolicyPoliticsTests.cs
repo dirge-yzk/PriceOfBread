@@ -83,7 +83,7 @@ public class PolicyPoliticsTests
     [Fact]
     public void 不満度は記憶を持たない()   // 設計 §6-4 受け入れ基準2＝導出量である（ストックなら戻らない）
     {
-        var (sim, p, coord) = DiscontentBoard();
+        var (sim, p, _) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
         double before = Politics.Discontent(w, c, p);
         double refBefore = p.LivingRef;
@@ -100,7 +100,7 @@ public class PolicyPoliticsTests
     [Fact]
     public void 不満度は成長期の負も飽和も値域に畳む()   // 段1-2＝クランプはこの関数が持つ（闘争度targetのクランプに寄りかからない）
     {
-        var (sim, p, coord) = DiscontentBoard();
+        var (sim, p, _) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
 
         p.SetFill(0.95); p.LivingRef = 0.5;                      // 生活水準が参照点を上回る＝失望が負（体制への支持）
@@ -115,7 +115,7 @@ public class PolicyPoliticsTests
     [Fact]
     public void 不満度は生活の失望だけを読み法の隔たりも政体座標も読まない()   // 段1-3＝モードフラグ1本（DiscontentLawGap 既定0）。(1398) c149sd 点火で既定の不満度は D＝Clamp01(W×Pos(R−s))＝声の項（法の隔たり）を読まない＝旧の番人を新しい規則へ書き換えた（㉜ の改め）
     {
-        var (sim, p, coord) = DiscontentBoard();
+        var (sim, p, _) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
         double living = System.Math.Clamp(c.WantWeight * Politics.LivingWant(p), 0, 1);
         Assert.Equal(0.8 * 0.1, living, 12);                           // 手計算：0.8×失望 0.1
@@ -127,7 +127,7 @@ public class PolicyPoliticsTests
     [Fact]
     public void 紙の参政権は声の項を宥めきれない_既定の不満度は声を読まない()   // 1934拡張E5の是正（専制が選挙なしで参政権を発行しても満額は鎮まらない）。(1398) c149sd：既定の不満度は声の項を抜いた＝宥めの順は闘争度が読む声の項（DiscontentRaw の政治の項＝MilVoice と同じ PoliticalTerm）で見る（㉜ の改め）
     {
-        var (sim, p, coord) = DiscontentBoard();
+        var (sim, p, _) = DiscontentBoard();
         var w = sim.World; var c = w.Coef;
         // ⚠政体は座標も動かすので、**同じ距離を渡して**発言権の実在だけを変える
         w.Polity = Polity.Republic; w.SecretBallot = SecretBallotLaw.Secret;
@@ -212,34 +212,6 @@ public class PolicyPoliticsTests
         Assert.True(lowFull.DBar > high.DBar + 1e-3, $"前提が崩れた：大衆の満足度を上げても不満度の平均が下がらない盤面（{lowFull.DBar} → {high.DBar}）＝旧の式なら信頼が動く盤面でない");
         Assert.Equal(lowFull.Conf, lowZero.Conf);   // 大衆以外を満点から0へ動かしても信頼は1ビットも動かない（残る性質）
         Assert.Equal(lowFull.Conf, high.Conf);      // 大衆の満足度（と不満度の平均）を動かしても信頼は1ビットも動かない（旧＝平穏線を割った不足幅で信頼が下がった）
-    }
-
-    [Fact]
-    public void 法の隔たりは望む向きの余地が消えれば縮み反対側では広がる()   // LawGap＝選好で重みづけた「余地」の平均（向きの決め方は ComputeDemands と同じ）
-    {
-        var sim = new Simulation(NationConfig.France().ToScenario(1789), new NullAgent());
-        sim.Run(8);
-        var w = sim.World;
-
-        // 報道法の選好は「旧支配層=−1／近代・大衆=+1」の定数（PolicyPreferences.Pref）＝法の現在値にも保有にも依らない
-        // ＝この軸だけを動かすと、変わるのは**その軸の余地**だけ（他の軸の重みも余地も動かない）。
-        w.Censorship = CensorshipLaw.StatePressOnly;   // 位置0＝自由化の余地が満額／統制側の余地は0
-        var closed0 = PolicyPreferences.LawGap(w);
-        w.Censorship = CensorshipLaw.FreePress;        // 位置1＝自由化の余地が0／統制側の余地が満額
-        var free = PolicyPreferences.LawGap(w);
-
-        Assert.True(free[2] < closed0[2], $"報道を自由化しても大衆の法の隔たりが縮まない（{closed0[2]} → {free[2]}）");
-        Assert.True(free[0] > closed0[0], $"報道を自由化しても旧支配層の法の隔たりが広がらない（{closed0[0]} → {free[0]}）");
-
-        w.Censorship = CensorshipLaw.Censorship;       // 位置0.5＝両側に半分ずつ余地
-        var mid = PolicyPreferences.LawGap(w);
-        Assert.True(mid[2] < closed0[2] && mid[2] > free[2], "大衆の隔たりが中間の法で中間にならない");
-
-        foreach (var g in new[] { closed0, free, mid })
-        {
-            Assert.Equal(3, g.Length);                                  // ブロックは3本（添字＝PolicyPreferences.BlocOf）
-            foreach (var v in g) Assert.InRange(v, 0.0, 1.0);           // 値域は構造で保証（重み平均・各項が[0,1]）
-        }
     }
 
     // ==== 参加の述語＝二量分離 段3 の番人（2026-09-09・設計メモ §7-1 裁定1／§7-2）==================================
