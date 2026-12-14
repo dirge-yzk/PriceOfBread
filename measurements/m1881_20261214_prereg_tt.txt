@@ -153,3 +153,15 @@
 - 腕 Z の宣言の改め：対象外のまま。trnation_s は列 railTargetNoThreatIndex を消し、末尾に 6 列（inlandPotentialShare・targetMonthMinMaxShare・throttleMeanShare・portGateOpenCount・throttleInlandMeanShare・throttlePortMeanShare）。--tests-delta ＋7。--cost-allow なし。
 - 追記（後半・フルスイートの結果の前）：突然変異 M7（清算の need に船の目標）は門 A〜G のどれでも緑だった＝門 H を足した（単独の仏・2 四半期回した後・船の容量 1e18・州の線路＝鉄道の目標×1e-3・負担 0 と 15 で清算 1 回の後の州の潜在量・律速率・全ての市場の輸入がビットで同じ）。M7 は H で赤。
   足す試験は 8 本（A〜H）＝--tests-delta ＋8（§14 の ＋7 を改める）。突然変異の表：measurements/m1881_20261214_mut_tt2.txt（M1〜M7 はどれも 1 本以上で赤・M0 は 8 本とも緑）。
+
+== 15 追記（後半・フルスイートの赤を見た後・試験だけの直し＝結果の後の変更と名乗る） ==
+フルスイート（木 df020d43f＝c260lu と c260ph を merge した木・SKIPINS=1・Tests.Ui を含む）で赤 14 本（Tests 14・Tests.Ui 0）。SimCore は触らず、試験だけを次のとおり直す（Assert の文と閾値は変えない）。
+- 区分〈盤面の前提・旧の規則（人口×係数の目標は清算が無くても正）を前提にした盤面〉（㉜ の改め・事前登録 §14 と同じ型）：単独の Simulation は清算を回さない＝潜在量が 0 のまま＝目標 0。均等の潜在量（人口×TransportTargetPerPop÷州の数）を置く。
+  FuelOperatingCostTests の ShipWorld（6 本）と鉄道の買いの盤面（生産者のいない在庫を買う・1 本）・DiscoveryScoreTests の 世界のゲート_鉄道の容量（1 本）。
+  旧の盤面に番人を固定する形に当たらない理由：Assert（船の選択・汽船の割合・代金の行き先・鉄道の門）は目標の式を読まず〈目標＞容量で買いに行く〉ことだけを前提にする＝新しい規則でもこの前提を置けば同じ性質を見る。
+- 区分〈計器の置き場の名簿〉：InstrumentHookClosureTests の OpenStores に TgtMonth を足す（前半が足した置き場・RailAccs と同じ月の輸送の段の頭で溜まる＝閉じない理由は RailAccs と同じ）。
+- 区分〈軌道の件数・値を写しただけの番人〉（★(749)・★(764)・機構の向きと大きさを主張しない）：
+  WriterRatchetTests の計算量の宣言の表 4 行（外交の覇権の判定の国×国 2,535,195→3,695,601〔+45.8%〕・中身の無い生産者×月 133,108→145,264〔+9.1%〕・清算の着値の下界 28,528,447→24,146,120〔−15.4%〕・輸送の買いの巡回 109,922→91,790〔−16.5%〕）。
+  NationalConsciousnessRemovedTests の T2SoldiersExpected 212.01816380115508→212.02582194659934。
+  予言していない値の取り直し＝結果の後の取り直しと名乗る。覇権の判定の +45.8% は計算量の件数の増え＝合流の .cost で読む（この線の宣言は 0.0 秒のまま・外れたら記録の先頭）。
+- 直した後は赤だったクラスだけを回し直す（SimCore は 0 行）。
