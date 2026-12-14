@@ -1,0 +1,12 @@
+種 11: 表なし
+種 12: 表なし
+種 13: 表なし
+種 14: 表なし
+種 15: 表なし
+種 16: 表なし
+種 17: 表なし
+種 18: 表なし
+種 19: 表なし
+種 20: 表なし
+種 0・warentry_s の行 0・allyOldOk＞0 の行 0・r_ally＞0 の行 0
+和：r_ally 0・allyOldOk 0・allyInvades 0・allySubmits 0

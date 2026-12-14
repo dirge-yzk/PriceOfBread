@@ -1,0 +1,92 @@
+# c257su/read_su.py base=D:/PoB_work/keep_1868/base_ins arm=D:/PoB_work/m1872M_work/out_m_10/ins seeds=1..10
+A_lawstep	base={}	arm={('ColonialSuffrage', 'down', '1'): 2104, ('ColonialSuffrage', 'up', '1'): 2186, ('MigrantNativeSuffrage', 'up', '1'): 585}
+A_lawstep_by_suffrage	base={}	arm={('ColonialSuffrage', 'down', 'suffrage0'): 20, ('ColonialSuffrage', 'down', 'suffrage1'): 2084, ('ColonialSuffrage', 'up', 'suffrage0'): 7, ('ColonialSuffrage', 'up', 'suffrage1'): 2177, ('ColonialSuffrage', 'up', 'suffrage2'): 2, ('MigrantNativeSuffrage', 'up', 'suffrage1'): 515, ('MigrantNativeSuffrage', 'up', 'suffrage2'): 70}
+A_roundtrip_nationseeds_moved_both_reversals	base={'ColonialSuffrage': (0, 0, 0), 'MigrantNativeSuffrage': (0, 0, 0)}	arm={'ColonialSuffrage': (103, 85, 3546), 'MigrantNativeSuffrage': (585, 0, 0)}
+B_by_suffrage_natq_col_mig	base={0: (131561, 0, 0), 1: (250483, 0, 0), 2: (26363, 0, 0)}	arm={0: (130120, 2523, 10878), 1: (255723, 26830, 255180), 2: (21715, 22, 21613)}
+B_end_by_suffrage_n_col_mig	base={0: (87, 0, 0), 1: (503, 0, 0), 2: (21, 0, 0)}	arm={0: (85, 3, 33), 1: (512, 38, 512), 2: (12, 0, 12)}
+J_b_col_lawstep	base=0	arm=4290
+J_b_mig_lawstep	base=0	arm=585
+J_b_this_band	base=働かなかった（2 法とも 0）	arm=働いた（植民地参政権の lawstep>0）
+J_b_col_lawstep_ai	base=0	arm=4290
+J_b_mig_lawstep_ai	base=0	arm=585
+J_col_lawstep_by_prev_mig	base={}	arm={('down', 'mig1'): 2104, ('up', 'mig0'): 68, ('up', 'mig1'): 2118}
+B_end_nations	base=611	arm=609
+B_end_col_ne0	base=0	arm=41
+B_end_mig_ne0	base=0	arm=557
+B_share_census_plus	base=0.6778679111768408	arm=0.680732558310719
+B_share_col_ne0	base=0.0	arm=0.07207563095314042
+B_share_mig_ne0	base=0.0	arm=0.7058406410866674
+K_secession_go_Colonial	base=28	arm=12
+K_secession_go_home	base=0	arm=0
+C_sec_Colonial_rows	base=401261	arm=378600
+C_sec_Colonial_mean_1minusIncl	base=1.0	arm=0.8136798123316548
+C_sec_Colonial_mean_pressure	base=0.13292593515515494	arm=0.10261082672168766
+C_sec_Colonial_mean_incl	base=0.0	arm=0.18632018766834124
+C_sec_home_rows	base=767045	arm=751103
+C_sec_home_mean_1minusIncl	base=0.2513861216044203	arm=0.11002224394401237
+C_sec_home_mean_pressure	base=0.0388416786801223	arm=0.020143084358652488
+C_sec_home_mean_incl	base=0.7486138783956358	arm=0.8899777560559876
+E_colrows_raised	base=0	arm=274569
+E_colrows_raised_mean_pressure	base=nan	arm=0.07497324946561879
+E_colrows_flat	base=401261	arm=104031
+E_colrows_flat_mean_pressure	base=0.13292593515515494	arm=0.17555467951194195
+D_sf_rows	base=147195	arm=146983
+D_sf_mean_colonialVoteWeight	base=54.99373359763974	arm=55.27413706665518
+D_sf_mean_scopedColOnly_over_all	base=0.9846995783601539	arm=0.9865131241154914
+D_sf_mean_scoped_over_all	base=0.866946954451194	arm=0.9535301678999853
+F_n	base=62865	arm=67563
+F_col_n	base=18535	arm=11350
+F_col_any_excl	base=18535	arm=11350
+F_col_thr_gt_loss	base=7136	arm=814
+F_mig_n	base=62865	arm=137
+F_mig_any_excl	base=62566	arm=123
+F_mig_thr_gt_loss	base=4	arm=0
+F_by_suffrage	base={('suffrage1', 'col_n'): 17210, ('suffrage1', 'col_thr_gt_loss'): 7136, ('suffrage1', 'col_thr_gt_loss2'): 8103, ('suffrage1', 'mig_n'): 58106, ('suffrage1', 'mig_noncore_n'): 57833, ('suffrage1', 'mig_thr_gt_loss'): 4, ('suffrage2', 'col_n'): 1325, ('suffrage2', 'col_thr_gt_loss'): 0, ('suffrage2', 'col_thr_gt_loss2'): 0, ('suffrage2', 'mig_n'): 4759, ('suffrage2', 'mig_noncore_n'): 4733, ('suffrage2', 'mig_thr_gt_loss'): 0}	arm={('suffrage1', 'col_n'): 9984, ('suffrage1', 'col_thr_gt_loss'): 814, ('suffrage1', 'col_thr_gt_loss2'): 816, ('suffrage1', 'mig_n'): 124, ('suffrage1', 'mig_noncore_n'): 123, ('suffrage1', 'mig_thr_gt_loss'): 0, ('suffrage2', 'col_n'): 1366, ('suffrage2', 'col_thr_gt_loss'): 0, ('suffrage2', 'col_thr_gt_loss2'): 0, ('suffrage2', 'mig_n'): 13, ('suffrage2', 'mig_thr_gt_loss'): 0}
+F2_col_thr_gt_loss2	base=8103	arm=816
+F2_mig_noncore_n	base=62566	arm=123
+F2_mig_thr_pos	base=62566	arm=123
+F2_col_nationseeds_censusplus_with_colony	base=97	arm=81
+F2_mig_nationseeds_censusplus_with_home_noncore	base=351	arm=123
+F2_mig_first_quarter_median	base=139	arm=137
+G1_other_lawstep_total	base=12726	arm=12355
+G1_other_lawstep_by_writer_dir	base={('1', 'down'): 3538, ('1', 'up'): 5550, ('2', 'down'): 61, ('3', 'up'): 29, ('4', 'down'): 2, ('4', 'up'): 4, ('6', 'down'): 1314, ('6', 'up'): 2228}	arm={('1', 'down'): 3512, ('1', 'up'): 5240, ('2', 'down'): 38, ('3', 'up'): 37, ('6', 'down'): 1284, ('6', 'up'): 2244}
+G2_monlaw_other_steps	base={'down': 4847, 'up': 6671}	arm={'down': 4764, 'up': 6382}
+G3_modern_top3_yearpairs_changed_swappedaxes	base=(14940, 1945, 2043)	arm=(14940, 1855, 1905)
+G4_crisis_revolt	base={'dcont_factionRevoltsCum_end': 2.0, 'lawstep_writer2': 61, 'lawstep_writer3': 29}	arm={'dcont_factionRevoltsCum_end': 0.0, 'lawstep_writer2': 38, 'lawstep_writer3': 37}
+missing	base=[]	arm=[]
+S_stage_col0_mig0_natq	base=408407	arm=119872
+V2_1850_mig_ge1_nations_per_seed	base=0.0	arm=48.0
+V2_1850_mig_ratio_to_guide8	base=0.0	arm=6.0
+V2_1850_col_ge1_nations_per_seed	base=0.0	arm=4.7
+V2_1850_census_plus_nations_per_seed	base=47.5	arm=46.6
+V2_1900_mig_ge1_nations_per_seed	base=0.0	arm=54.6
+V2_1900_mig_ratio_to_guide18	base=0.0	arm=3.033
+V2_1900_col_ge1_nations_per_seed	base=0.0	arm=5.9
+V2_1900_census_plus_nations_per_seed	base=52.1	arm=52.1
+V2_1850_mig_ge1_share_of_censusplus_home_noncore	base=0.0	arm=0.997
+V2_1850_censusplus_home_noncore_nations_per_seed	base=29.3	arm=30.2
+V2_1900_mig_ge1_share_of_censusplus_home_noncore	base=0.0	arm=1.0
+V2_1900_censusplus_home_noncore_nations_per_seed	base=31.0	arm=32.6
+V_census_home_mean_1minusIncl	base=0.2677996001960265	arm=0.000874566696338531
+V_census_excl_weight_colonial_share	base=0.613487183211483	arm=0.9964479129400872
+R_reach_natq	base=18536	arm=19473
+R_reach_colrows	base=249726	arm=265072
+R_reach_mean_1minusIncl	base=1.0	arm=0.7450711694918574
+R_reach_secession_go	base=6	arm=1
+R_all_colrows	base=401261	arm=378600
+R_all_secession_go	base=28	arm=12
+R_all_secession_go_per_seed	base=2.8	arm=1.2
+R_all_secession_go_in_band	base=True	arm=False
+V_census_noncore_mil_home	base=0.15538944424386356	arm=0.07294837920876145
+V_census_noncore_mil_Colonial	base=0.2219632431823855	arm=0.19653442166546678
+V_census_milNation_mean	base=0.050910706917345144	arm=0.026716316528799782
+W_war_rows	base=3773	arm=3832
+missing_extra	base=[]	arm=[]
+NG_worst_case	N1=True	N2=True	fires=True	(届く母集合の植民地の行を全て全面にした紙の盤面)
+NG_noop(base_as_arm)	N1=False	N2=False	fires=False	(何もしない実装＝基線を腕に)
+NG_half	N1=False	N2=False	fires=False	(中ぐらいの盤面＝届く国の半分を全面・分離 6->3)
+NGmig_worst	N3=True	N4=True	fires=True	(本国格の 1−算入 0.2678->0.0000・milNation 0.0509->0.0312・危機と蜂起 90->0)
+NGmig_half	N3=False	N4=False	fires=False	(本国格の 1−算入 0.2678->0.1339・milNation 0.0509->0.0255・危機と蜂起 90->44)
+NGmig_noop(base_as_arm)	N3=False	N4=False	fires=False	(本国格の 1−算入 0.2678->0.2678・milNation 0.0509->0.0509・危機と蜂起 90->90)
+NG_arm	N1=False	N2=True	fires=False
+NGmig_arm	N3=True	N4=False	fires=False
