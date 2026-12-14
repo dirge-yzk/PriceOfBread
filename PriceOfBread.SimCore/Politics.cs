@@ -120,8 +120,8 @@ public static class Politics
     {
         if (!w.PoliticsEnabled) return;
 
-        bool memFades = c.CurrencyMemoryFades > 0 && w.CumulativeDevaluation > 0; double keep = w.LostRegionsCumulative > 1e-9 || memFades ? 1.0 - w.ReplacementRate(Calendar.MonthsPerQuarter) : 1.0;   // (1729) c217dv：率は 1 回だけ導く（2 行のまま＝行数を保つ）
-        if (w.LostRegionsCumulative > 1e-9) w.LostRegionsCumulative *= keep; if (memFades) w.CumulativeDevaluation *= keep;   // 旗 CurrencyMemoryFades：切り下げの記憶も失地の記憶と同じ率で薄れる（QuarterEnd は MonthSettle の後＝その四半期の切り下げは足した後に薄れる）
+        bool memFades = w.CumulativeDevaluation > 0; double keep = w.LostRegionsCumulative > 1e-9 || memFades ? 1.0 - w.ReplacementRate(Calendar.MonthsPerQuarter) : 1.0;   // (1729) c217dv：率は 1 回だけ導く（2 行のまま＝行数を保つ）
+        if (w.LostRegionsCumulative > 1e-9) w.LostRegionsCumulative *= keep; if (memFades) w.CumulativeDevaluation *= keep;   // 切り下げの記憶も失地の記憶と同じ率で薄れる（QuarterEnd は MonthSettle の後＝その四半期の切り下げは足した後に薄れる）
 
         if (w.PendingRevoltDemand != 0)
         {
@@ -302,7 +302,7 @@ public static class Politics
             radical += p.Size * p.Consciousness * p.Militancy;
             if (unionMob > 0 && IsMassPop(p))
                 reformist += p.Size * p.Consciousness * unionMob;
-            double whoActs = 1.0 - c.DesperationConsciousnessGate * p.Consciousness;
+            double whoActs = 1.0 - p.Consciousness;
             radical += p.Size * Math.Max(0, p.Militancy - c.RiotMilitancyThreshold) * c.DesperationChallengeWeight * whoActs;
             conscSum += p.Consciousness * p.Size;
             sizeSum += p.Size;
@@ -811,8 +811,7 @@ public static class Politics
         double cultDist = ((r.Culture.Length > 0 && cap.Culture.Length > 0 && r.Culture != cap.Culture) ? 0.5 : 0)
                         + ((r.Religion.Length > 0 && cap.Religion.Length > 0 && r.Religion != cap.Religion) ? 0.5 : 0);
         double core = AvgRegionCoreShare(r);
-        if (c.CultureDistanceFromEthnic > 0)
-            cultDist = PoliticalQuantities.Toward(cultDist, 1.0 - core, c.CultureDistanceFromEthnic);
+        cultDist = PoliticalQuantities.Toward(cultDist, 1.0 - core, 1.0);
         double mil = AvgRegionMilitancy(r);
         double tariffTerm = Math.Abs(stance - tariffInterest) * mil * c.SecessionPressureScale * (1 + c.CultureSecessionWeight * cultDist);
         double pressure = tariffTerm, ethnic = 0;
@@ -839,9 +838,9 @@ public static class Politics
         if (w.Regions.Count < 2) return;
         double stance = w.Tariff * 2 - 1;
         double hold = w.Legitimacy / (1 + w.TotalPopulation * c.SecessionHoldPerPop);
-        hold += c.SecessionHoldCoercion * c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
+        hold += c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
         var cap = w.Regions[0];
-        Region? worst = null; double worstPressure = 0;
+        Region? worst = null;
         double worstMargin = double.NegativeInfinity, worstEffHold = hold;
         int restive = 0;
         var margins = new List<(Region R, double Hold, double Pressure)>();
@@ -850,7 +849,6 @@ public static class Politics
             if (r.Id == 0) continue;
             r.TariffInterest = RegionTariffInterest(r);
             double pressure = SecessionPressure(w, c, r, cap, stance, r.TariffInterest);   // (1214) 圧の式は関数へ（計器 rulepower_s も同じ関数を読む）
-            if (c.SecessionHoldProjection > 0)
             {
                 double proj = 1.0;
                 var rc = Places.Coord(r.Name);
@@ -859,27 +857,21 @@ public static class Politics
                     double km = Geo.DistanceKm(w.Latitude, w.Longitude, rc.Lat, rc.Lon);
                     if (km > 0 && double.IsFinite(km)) proj = 1.0 / Fiscal.AdminDistanceMulOfKm(km, c.DistanceWarDecay);
                 }
-                double eff = hold * (1.0 + c.SecessionHoldProjection * (proj - 1.0));
+                double eff = hold * (1.0 + (proj - 1.0));
                 double margin = pressure - eff;
-                if (worst is null || margin > worstMargin) { worstMargin = margin; worstPressure = pressure; worstEffHold = eff; worst = r; }
+                if (worst is null || margin > worstMargin) { worstMargin = margin; worstEffHold = eff; worst = r; }
                 margins.Add((r, eff, pressure));
-            }
-            else
-            {
-                if (pressure > worstPressure) { worstPressure = pressure; worst = r; }
-                margins.Add((r, hold, pressure));
             }
             if (pressure > c.SecessionThreshold) restive++;
         }
         double sharedDivDom = 1.0;
-        if (c.SecessionHoldSharedArmy > 0)
         {
             int civilFronts = 0;
             if (w.Diplomacy is { } dipCw && w.SelfPower is { } spCw)
                 foreach (var war in dipCw.Wars) if (war.CivilWarParent == spCw) civilFronts++;
             if (civilFronts == 0 && w.RevoltingFaction is { } rfCw && w.Regions.Contains(rfCw.Region)) civilFronts = 1;
             restive += civilFronts;
-            sharedDivDom = 1.0 + c.SecessionHoldSharedArmy * System.Math.Max(0, restive - 1);
+            sharedDivDom = 1.0 + System.Math.Max(0, restive - 1);
             hold /= sharedDivDom; worstEffHold /= sharedDivDom;
         }
         foreach (var (r2, h2, p2) in margins)
@@ -890,10 +882,7 @@ public static class Politics
         }
         if (Instruments.On) Instruments.SecObserve(w, c, coerce, stance, hold, sharedDivDom, restive, margins);
         {
-            double order = PoliticalQuantities.Clamp01(w.PublicOrder);
-            bool byRegion = c.RuleOrderByRegion > 0;
-            double rawOrder = 0, mbar = 0;
-            if (byRegion)
+            double rawOrder, mbar;
             {
                 rawOrder = PoliticalQuantities.EffectiveCoerce(w, c) / Math.Max(1e-9, w.TotalPopulation * c.CrimeOrderPerPop);
                 double milSum = 0, sizeSum = 0;
@@ -904,8 +893,7 @@ public static class Politics
             foreach (var r4 in w.Regions)
             {
                 if (r4.Rule.Length != 4) continue;
-                double orderR = order;
-                if (byRegion)
+                double orderR;
                 {
                     double mr = AvgRegionMilitancy(r4);
                     orderR = !(mr > 0) ? 1.0 : PoliticalQuantities.Clamp01(rawOrder * mbar / mr);
@@ -926,7 +914,7 @@ public static class Politics
                 }
             }
         }
-        w.SecessionHold = c.SecessionHoldProjection > 0 ? worstEffHold : hold;
+        w.SecessionHold = worstEffHold;
         if (w.StepsDiplomacy || w.SelfPower is null) return;
         List<Region>? go = null;
         foreach (var (r3, _, _) in margins) if (!(r3.Dominance > 0)) (go ??= []).Add(r3);

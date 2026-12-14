@@ -80,17 +80,12 @@ public sealed partial class Coefficients
     // === リアリティ監査 2026-07-02 Wave4（政治・制度・外交の機構）===
     public double LegitimacyRegenRate = 0.1;    // 政1：正統性ストックの四半期再生率
     public double ReformFromAboveLegitThreshold = 0.4;   // 政2：上からの改革が発火する正統性の上限（Legitimacy<これ＝侵食が進行中の体制のみ自己改革）
-    public double SecessionHoldCoercion = 1.0;   // 政5（分離の中央保持力判定がデッドコード）：>0でholdに軍・警察(Coercion)由来の飽和項を加え第2条件を活性化（大軍の帝国ほど分離を抑える）
     public double SecessionCultureAdditive = 3.0;
-    public double CultureDistanceFromEthnic = 1.0;   // 0で厳密恒等
-    public double SecessionHoldSharedArmy = 1.0;   // 0で分母1＝厳密恒等
-    public double SecessionHoldProjection = 1.0;   // 0で厳密恒等
     public double WallLinkKm = 700.0;          // 壁の線分にする点の間隔の上限（データの最大間隔＝ヒマラヤ694・サハラ697 を含む）
 
     // (1408) 項 3（B13）：旧 DominanceSpeed の 3 通りの意味を名と型で分けた（3 本とも 0.025・値は旧と同じ）。
     public FractionPerQuarter DominanceIntegralSpeed = FractionPerQuarter.FromQuarter(0.025);   // 四半期あたりの積分速度＝(hold−pressure)≈−1 が10年続くと 1→0（分離判定と同じ四半期刻み・Politics の州の支配の積分）
     public FractionPerQuarter RuleRelaxSpeed = FractionPerQuarter.FromQuarter(0.025);           // 4 区分の支配（Rule）が目標へ寄る四半期あたりの割合
-    public double RuleOrderByRegion = 1.0;           // c69po 州ごとの治安 P1-1 の旗
     public double DominanceMatureYears = 30.0;       // 初期値＝保有年数÷これ（世代長＝同化の物差し）
     public double OpeningColonyDominanceFull = 1.0;  // 接収（Diplomacy.AcquireColony）は常に 0
     public double ReturnedDominanceFull = 1.0;   // (1689) c204sl 旗：1＝内戦の鎮定（親の勝ち・平和的な復帰でない）で返った州の支配度を 1.0 に置く（独立の確定と同じ・MultiNationSim.DissolveNation）・0＝旧（分離の時の値を持ち越す）

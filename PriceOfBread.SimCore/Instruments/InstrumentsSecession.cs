@@ -44,7 +44,7 @@ public static partial class Instruments
         var rows = new List<string>(margins.Count);
         var cap = w.Regions[0];
         double holdBase = w.Legitimacy / (1 + w.TotalPopulation * c.SecessionHoldPerPop)
-                        + c.SecessionHoldCoercion * c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
+                        + c.SecessionThreshold * (coerce / (coerce + c.PoliticalReferencePop));
         double holdBaseObserved = hold * sharedDiv;
         string head = string.Join('\t', F(w.Legitimacy), F(w.TotalPopulation), F(coerce), F(holdBase), F(Rel(holdBase, holdBaseObserved)), F(stance), F(sharedDiv),
             restive.ToString(System.Globalization.CultureInfo.InvariantCulture));
