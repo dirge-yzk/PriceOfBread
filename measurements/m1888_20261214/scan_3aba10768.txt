@@ -1,0 +1,1 @@
+scan（pob_filter scan）頭 3aba10768：合格 279・失敗 0（12-15 01:25）。⓪ を回した木と読む sr のフルスイートの木 5d4bd0f04 から頭まで SimCore・Tests・Tests.Ui は 0 行＝後のフルスイートは回さない。
