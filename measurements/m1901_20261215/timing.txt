@@ -1,0 +1,8 @@
+plan_start 12-15 05:58
+lines 約 06:00〜06:58（cx 〜06:32・sl 約 06:30・bw 〜06:58）
+merge_start 07:00（fetch）
+prereg de9b9f35a・merge cx 1230df45b・sl 182acfa64 07:01
+suite0（木 182acfa64）07:02:28〜07:36:51（34.4 分）
+armz（D:・段 2・PRUNE=0）07:02〜07:26:50（24.8 分）
+keepsum 07:33〜07:34:34
+records 07:37〜
