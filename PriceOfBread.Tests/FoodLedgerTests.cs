@@ -111,9 +111,12 @@ public class FoodLedgerTests
     [Fact]
     public void 不変条件_充足は台帳の前以上で必要量を超えない()
     {
-        // 不足の盤面（パンの在庫が少ない・米が無い）＋農民＋凶作。台帳が足す量は盤面によって 0 になりうる（ua の後）ので Carry>0 は要求しない。
-        double[] stock = [5, 0, 1e9, 1e9, 1e9];
-        var (_, b) = Month(c => { }, Ratio, stock, harvest: 0.8, ins: true);
+        // 台帳が実際に足す盤面：パンと米が 100 倍で在庫わずか・野菜とジャガイモとトウモロコシが 0.01 倍で在庫十分＋農民＋凶作。
+        //   過分（安い財を買い過ぎ）と不足（高い財が買えない）が同じ POP に立つ＝台帳が足す。Ratio の盤面や米の在庫 0 の盤面は ua の後は足す量が 0 で、突然変異（台帳の符号・過分の取り方）が通ってしまう（c263fi の探索）。
+        //   台帳が足す量は盤面によって 0 になりうる（ua の後）ので Carry>0 は要求しない。
+        double[] ratio = [100, 100, 0.01, 0.01, 0.01];
+        double[] stock = [1, 1, 1e9, 1e9, 1e9];
+        var (_, b) = Month(c => { }, ratio, stock, harvest: 0.8, ins: true);
         var d = Instruments.FdDiagOf(b);
         Assert.NotNull(d);
         int checkedPops = 0;

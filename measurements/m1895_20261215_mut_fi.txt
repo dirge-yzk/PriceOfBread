@@ -1,0 +1,12 @@
+M0 無変異：FoodLedgerTests 全 7 本緑（成功! 失敗 0・合格 7）
+(先に Ratio/Stock 盤面と米在庫 0 の盤面で M1・M2 を試したが ua の後は Carry=0 で緑のまま通った＝盤面を台帳が足す盤面へ替えた)
+M1 StapleLedgerCarry: (ovf < dfc ? ovf : dfc) -> ovf
+[xUnit.net 00:00:05.63]     PriceOfBread.Tests.FoodLedgerTests.不変条件_充足は台帳の前以上で必要量を超えない [FAIL]
+  失敗 PriceOfBread.Tests.FoodLedgerTests.不変条件_充足は台帳の前以上で必要量を超えない [3 s]
+   貴族 充足が必要量を超えた 31.816256340658242/29.883347999999998
+     at PriceOfBread.Tests.FoodLedgerTests.不変条件_充足は台帳の前以上で必要量を超えない() in D:\PoB_work\wt_c263fi\PriceOfBread.Tests\FoodLedgerTests.cs:line 126
+M2 if (carry > 0) p.FoodMet += carry -> -= carry
+[xUnit.net 00:00:04.13]     PriceOfBread.Tests.FoodLedgerTests.不変条件_充足は台帳の前以上で必要量を超えない [FAIL]
+  失敗 PriceOfBread.Tests.FoodLedgerTests.不変条件_充足は台帳の前以上で必要量を超えない [2 s]
+   台帳の後の充足が台帳の前を下回った 2857.277199671475 < 3540.0597138357384
+     at PriceOfBread.Tests.FoodLedgerTests.不変条件_充足は台帳の前以上で必要量を超えない() in D:\PoB_work\wt_c263fi\PriceOfBread.Tests\FoodLedgerTests.cs:line 132
