@@ -136,6 +136,7 @@ public class FuelOperatingCostTests
         var sim = new Simulation(new Scenario { Seed = seed, Kind = ScenarioKind.France, Coef = coef }, new NullAgent());
         sim.Run(8);
         var w = sim.World;
+        foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
         w.ShipCapacity = 0;   // 目標との差を最大に＝必ず買いに行く
         w.Discovered[Catalog.DiscoveryRowOf(Catalog.SteamshipId, "")] = steamKnown;   // 州は国の配列を参照する（8四半期の月次で写し済み）
         foreach (var r in w.Regions)
@@ -385,6 +386,7 @@ public class FuelOperatingCostTests
         var sim = new Simulation(new Scenario { Seed = 61, Kind = ScenarioKind.France, Coef = coef }, new NullAgent());
         sim.Run(8);
         var w = sim.World;
+        foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
         w.Discovered[Discovery.LocomotiveRow] = true; foreach (var rgT in w.Regions) rgT.RailTrack = 0; w.ShipCapacity = 1e18; w.ShipSteamShare = new Share(0);   // 鉄道は解禁（★(150)＝機関車の発見・旧＝技術水準10）・船は買わない・燃料も買わない   // (1097) 鉄道は州の線路＝準備に州の線路の行を足した（旗 RailByRegion は (1702) で焼き込み済み・国の線路の容量は州の線路の和＝欄への代入は無い）
         var regs = new List<Region>();
         foreach (var r in w.Regions)

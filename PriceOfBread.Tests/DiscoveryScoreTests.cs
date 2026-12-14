@@ -992,6 +992,7 @@ public class DiscoveryScoreTests
         double Built(double tech, bool known)
         {
             var s = Grown(); var w = s.World; var c = w.Coef;
+            foreach (var r in w.Regions) r.LastTradePotential = w.Coef.TransportTargetPerPop * w.TotalPopulation / System.Math.Max(1, w.Regions.Count);   // (1881) c260tt 盤面の前提：目標は州の潜在量の和＝単独の Simulation は清算を回さず潜在量が 0＝RailInfraTransportTests と同じ均等の潜在量を置く
             w.Discovered[Discovery.LocomotiveRow] = known;
             foreach (var r in w.Regions)
             {
