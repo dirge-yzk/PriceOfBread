@@ -1,0 +1,35 @@
+(1869) c257su フルスイート（SKIPINS=1・Tests.Ui を含む・trx で数えた）と走査の束の記録
+フルスイート：木 bf4c7e24a（su 6f2b1f0ab＋lp b808f31ba＋wg4 198d4ef3d）・起動 10:39:00・終わり 10:59:48・同時に走っていた自分の重い仕事 1（走査の束の回し直し）
+# (1426) split suite 木=/d/PoB_work/wt_c257su HEAD=bf4c7e24a 2026-12-14 10:39:00
+list-tests Tests(Category!=FullLength)=3692 分け: H1=36 H2=94 I1=345 I2=441 R=2776 分けの和=3692 Tests.Ui=338 和=4030 FullLength=6
+㊴ 計器の束 rc=0 
+Tests H1 rc=0 成功!   -失敗:     0、合格:    36、スキップ:     0、合計:    36、期間: 4 m 55 s - PriceOfBread.Tests.dll (net10.0) 壁 299 秒
+Tests H2 rc=0 成功!   -失敗:     0、合格:    93、スキップ:     1、合計:    94、期間: 3 m 47 s - PriceOfBread.Tests.dll (net10.0) 壁 232 秒
+Tests I1 rc=0 成功!   -失敗:     0、合格:   345、スキップ:     0、合計:   345、期間: 4 m 36 s - PriceOfBread.Tests.dll (net10.0) 壁 280 秒
+Tests I2 rc=1 失敗!   -失敗:     1、合格:   440、スキップ:     0、合計:   441、期間: 5 m 3 s - PriceOfBread.Tests.dll (net10.0) 壁 308 秒
+Tests R rc=0 成功!   -失敗:     0、合格:  2776、スキップ:     0、合計:  2776、期間: 12 m 7 s - PriceOfBread.Tests.dll (net10.0) 壁 732 秒
+Tests(分けた H1 H2 I1 I2 R) 壁 732 秒
+  失敗 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 1943236) [2 ms]
+Tests.Ui rc=0 成功!   -失敗:     0、合格:   338、スキップ:     0、合計:   338、期間: 1 m 28 s - PriceOfBread.Tests.Ui.dll (net10.0)
+FullLength rc=0 成功!   -失敗:     0、合格:     6、スキップ:     0、合計:     6、期間: 2 m 55 s - PriceOfBread.Tests.dll (net10.0)
+savetest: savetest OK：12四半期後も全61カ国が継続系列と一致（最大相対差 0.0E+000）
+leakhunt: leakhunt 完走（seed=1789・200四半期・保存則違反なし） 相続の移転（★(655)）：国×四半期の最後の月に移転が正だった件数 137・その月の額の和 3575 世界の台帳：説明できない増減＝人口 0四半期（累計 +0.0）・基礎貨幣 0四半期（累計 +0.0） 
+trx tests_H1.trx：合計 36・合格 36・失敗 0・スキップ 0
+trx tests_H2.trx：合計 94・合格 93・失敗 0・スキップ 1
+trx tests_I1.trx：合計 345・合格 345・失敗 0・スキップ 0
+trx tests_I2.trx：合計 441・合格 440・失敗 1・スキップ 0
+trx tests_R.trx：合計 2776・合格 2776・失敗 0・スキップ 0
+trx ui.trx：合計 338・合格 338・失敗 0・スキップ 0
+和：合計 4030・合格 4028・失敗 1・スキップ 1
+重複（同じ名が 2 度以上）0
+赤の名 PriceOfBread.Tests.WriterRatchetTests.計算量の見た件数は宣言した表を超えない(item: 11, declared: 1943236)
+スキップの名 PriceOfBread.Tests.InstrumentHookClosureTests.EveryTableAloneIsByteIdenticalToFullRun
+--list-tests の数 4030・欠け（list−和）0・一致
+trx_sum rc=3
+SUITEDONE 2026-12-14 10:59:48
+
+走査の束（1 回目・木 bf4c7e24a・SKIPSCAN=0）：合計 279・赤 1（上と同じ WriterRatchet の item 11）＝フルスイートの本体は回らずに止まった（D:/PoB_work/c257su_work/suite）
+赤の帰属：su だけの木 6f2b1f0ab の WriterRatchetTests でも同じ 3227520＝この線の軌道（事前登録 段 15）
+直し：42ed69edc（試験だけ・★(749)・SimCore 0 行）
+走査の束（回し直し・木 42ed69edc）：成功!   -失敗:     0、合格:   279、スキップ:     0、合計:   279�（WriterRatchetTests を含む＝赤だったクラスの回し直し）
+その後の SimCore の差分：bf4c7e24a..頭 0 行（lp ddd56033e の merge は measurements だけ）＝フルスイートの回し直しなし（⑤′）
