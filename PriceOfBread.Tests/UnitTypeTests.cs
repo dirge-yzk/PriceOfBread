@@ -301,7 +301,6 @@ public class UnitTypeTests
         (typeof(Coefficients), "SmugglingMax", typeof(Share)),
         (typeof(Coefficients), "WartimeUpkeepFloor", typeof(Share)),
         (typeof(Coefficients), "FactionMergeCohesionGain", typeof(Share)),
-        (typeof(Coefficients), "CanalInvestReturns", typeof(Share)),
         (typeof(Coefficients), "ModernizationToRecruit", typeof(Share)),
         (typeof(Coefficients), "MerchantTradeMargin", typeof(Share)),
         // (1363) 期間あたりの割合（累乗で換算）の型：宣言した周期のまま読む速さ・減衰・平滑の係数。流れの率（RatePer*）は割り算で換算する別の型。
@@ -753,7 +752,7 @@ public class UnitTypeTests
     [Fact]
     public void セーブの往復と名前引きで閾値と取り分と床の係数の欄が残る()
     {
-        string[] names = ["ReignitionDemandFrac", "IndInvestmentFrac", "FactoryMaterialFrac", "ResearcherFrac", "NationalizationStateShare", "PartyDominanceThreshold", "LandReformRentCap", "SerfEmancipationRentCap", "FactoryMothballCap", "DepositGradeKnee", "ManifestoFulfillMove", "FascismCrisisLeftRef", "EpidemicSeverity", "SmugglingMax", "WartimeUpkeepFloor", "FactionMergeCohesionGain", "CanalInvestReturns", "ModernizationToRecruit", "MerchantTradeMargin"];
+        string[] names = ["ReignitionDemandFrac", "IndInvestmentFrac", "FactoryMaterialFrac", "ResearcherFrac", "NationalizationStateShare", "PartyDominanceThreshold", "LandReformRentCap", "SerfEmancipationRentCap", "FactoryMothballCap", "DepositGradeKnee", "ManifestoFulfillMove", "FascismCrisisLeftRef", "EpidemicSeverity", "SmugglingMax", "WartimeUpkeepFloor", "FactionMergeCohesionGain", "ModernizationToRecruit", "MerchantTradeMargin"];
         var sim1 = new MultiNationSim([NationConfig.Britain(), NationConfig.France()], 1789, _ => new NullAgent());
         var c1 = sim1.Nations[0].World.Coef;
         for (int k = 0; k < names.Length; k++)

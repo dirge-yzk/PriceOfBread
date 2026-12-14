@@ -31,7 +31,7 @@ public class GoodDurabilityTests
     [Fact]
     public void 全ての財で表の損耗の率は旧のswitchの値とビットまで同じ()
     {
-        Assert.Equal(126, Catalog.Goods.Length);   // 財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
+        Assert.Equal(124, Catalog.Goods.Length);   // (1873) c258dg クロムとダイナマイトを消して 124・財を足したらこの数と期待値の写しを見直す（★(550) 129→130＝建造物・(1789) c235el 送電網と電化インフラを消して 128）
         var bad = new List<string>();
         for (int i = 0; i < Catalog.Goods.Length; i++)
         {

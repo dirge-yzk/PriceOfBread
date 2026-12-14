@@ -125,7 +125,6 @@ public class GoodIdGuardTests
             (Catalog.EducationId, "教育"),
             (Catalog.HealthcareId, "医療"),
             (Catalog.AdminId, "行政"),
-            (Catalog.ChromeId, "クロム"),
             (Catalog.AdvLaborId, "高度労働力"),
             (Catalog.FarmLaborId, "農業労働力"),
             (Catalog.RiceId, "米"),
@@ -152,7 +151,6 @@ public class GoodIdGuardTests
             (Catalog.CombustionEngineId, "内燃機関"),
             (Catalog.HousingId, "住居"),
             (Catalog.HorseId, "馬"),
-            (Catalog.DynamiteId, "ダイナマイト"),
             (Catalog.BicycleId, "自転車"),
             (Catalog.MilitaryAircraftId, "軍用機"),
             (Catalog.AutomobileId, "自動車"),
@@ -594,7 +592,6 @@ public class GoodIdGuardTests
     [
         ("アヘン", 4),
         ("カカオ", 4),
-        ("クロム", 3),
         ("グアノ", 1),
         ("コーヒー", 10),
         ("サトウキビ", 20),

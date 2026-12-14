@@ -1349,26 +1349,6 @@ public class FiscalTests
         Assert.Equal(t0 + 1000, fr.Treasury.Value, 6);
     }
 
-    /// <summary>★運河の配当は出資した国の**投資家**へ（C9・段3-3）：使用国の国庫から持分（金建て）の比で、出資国の投資家へ直接・国境をまたげば為替で換算。
-    /// 出資国の国庫は動かない（旧＝拠出国の国庫へ）。⚠突然変異「配当を出資国の国庫へ」で赤。</summary>
-    [Fact]
-    public void 運河の配当は出資した国の投資家へ届き国庫へは入らない()
-    {
-        var sim = FrozenWorld("イギリス", "フランス", "プロイセン");
-        var uk = sim.Nations[0].World; var fr = sim.Nations[1].World; var pr = sim.Nations[2].World;
-        uk.ExchangeRate = 1.0; fr.ExchangeRate = 0.5; pr.ExchangeRate = 0.8;
-        var cp = new Chokepoint { Id = "番人の運河", Name = "番人の運河", IsCanal = true, IsOpen = true };
-        cp.InvestorShares[uk.SelfPower!.Id] = 3; cp.InvestorShares[pr.SelfPower!.Id] = 1;   // 金建ての持分 3:1
-        double tU = uk.Treasury.Value, tF = fr.Treasury.Value, tP = pr.Treasury.Value;
-        double iU = CapitalMarket.InvestorSavings(uk), iP = CapitalMarket.InvestorSavings(pr), oU = NonInvestorSavings(uk), oP = NonInvestorSavings(pr);
-        Assert.Equal(800, sim.DistributeCanalDividend(cp, 800, fr), 6);   // 使用国＝仏（仏の通貨で 800）
-        Assert.Equal(tF - 800, fr.Treasury.Value, 6);
-        Assert.Equal(tU, uk.Treasury.Value); Assert.Equal(tP, pr.Treasury.Value);   // 出資国の国庫は動かない
-        Assert.Equal(iU + 600 * 0.5 / 1.0, CapitalMarket.InvestorSavings(uk), 6);   // 3/4×800（仏の通貨）＝金 300＝英の通貨 300
-        Assert.Equal(iP + 200 * 0.5 / 0.8, CapitalMarket.InvestorSavings(pr), 6);   // 1/4×800＝金 100＝普の通貨 125
-        Assert.Equal(oU, NonInvestorSavings(uk), 6); Assert.Equal(oP, NonInvestorSavings(pr), 6);
-    }
-
     /// <summary>★国家間の移転の未払いは対外債（作者裁定 Q6・B5・段3-3）：貢納と賠償の払えない分（1−r）は払い手の国債（対外）になり、受け手の国の対外債権になる
     /// （為替で換算）。国内の保有の台帳は割れない（国内元本は動かない）。払った分は移し方の1本（為替で換算）。
     /// ⚠突然変異「未払いを記録しない」（貢納・賠償それぞれ）で赤。</summary>
