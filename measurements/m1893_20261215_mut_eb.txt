@@ -33,3 +33,14 @@ M8 rc=1 G 合計:    12
 ---- M8 の差分
 -            if (tk < c.FriendlyTensionMax && !rampUp) a.EmbExitOld++;          // (1893) 同じ盤面の旧の線＝友好の線（(1889) の形）
 +            if (tk < c.RivalTensionThreshold && !rampUp) a.EmbExitOld++;          // (1893) 同じ盤面の旧の線＝友好の線（(1889) の形）
+
+==== 追記（後半・腕の前の反証役の低を受けて・木 b1702437a の使い捨ての写し）====
+M9 rc=1 G 合計:    12
+M10 rc=1 G 合計:    12
+予言（事前登録 §16）：M9・M10 とも G だけ赤＝一致。
+---- M9 の差分
+-            if (sk.EmbStart.TryAdd(k, sk.EmbClock) && sk.EmbRelAt.Remove(k, out int r0)) { a.EmbReraise++; a.EmbReraiseGap += sk.EmbClock - r0; }   // (1893) 往復：この出口で外れた組に再び平時の禁輸が立った
++            if (sk.EmbStart.TryAdd(k, sk.EmbClock) && sk.EmbRelAt.Remove(k, out int r0)) { a.EmbReraise++; a.EmbReraiseGap += sk.EmbClock - r0 + 1; }   // (1893) 往復：この出口で外れた組に再び平時の禁輸が立った
+---- M10 の差分
+-            if (!rampUp && sk.EmbAltSeen.Add(k)) { a.EmbAltRamp++; a.EmbAltRampAge += sk.EmbClock - sk.EmbStart[k]; }   // (1893) 形の候補〈ならしだけ・線なし〉の資格に、この続きで初めて入った
++            if (!rampUp && sk.EmbAltSeen.Add(k)) { a.EmbAltRamp++; a.EmbAltRampAge += 0; }   // (1893) 形の候補〈ならしだけ・線なし〉の資格に、この続きで初めて入った

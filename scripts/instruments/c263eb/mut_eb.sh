@@ -4,7 +4,7 @@
 T="${1:?木}"; O="${2:?出力}"; S="$(cd "$(dirname "$0")" && pwd)"
 F1=PriceOfBread.SimCore/Diplomacy.cs; F2=PriceOfBread.SimCore/Instruments/InstrumentsDipcool.cs
 mkdir -p "$O"
-for m in ${MUTS:-M1 M2 M3 M4 M6 M7 M8}; do
+for m in ${MUTS:-M1 M2 M3 M4 M6 M7 M8 M9 M10}; do
   git -C "$T" checkout -q -- "$F1" "$F2"
   python -I -X utf8 "$S/mut_eb.py" "$T" $m > "$O/$m.log" 2>&1 || { echo "$m 当てられない" >> "$O/sum.txt"; continue; }
   git -C "$T" diff -- "$F1" "$F2" > "$O/$m.diff"
