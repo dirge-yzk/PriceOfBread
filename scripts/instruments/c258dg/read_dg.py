@@ -10,6 +10,8 @@
 #   6 鉱山の増強材の買い（ppower の iron・gunpowder・dynamite の BoostEstQty）
 #   7 戦争の行（wars_s の行の数・記録だけ）
 #   8 保険料の受け取り（flow_s の BilateralMarket.cs:<prem-line> giveIncome の amountPerMonth×3 の年の和）
+#   9 火薬・硝石・弾薬の需要の量（nationgood demandQty の全国の和）と値（priceMeanGold の需要の量で重みを付けた国の平均）
+#     ＝6 の増強材は計器の見込み（解禁と採算の門を通さない）なので、鉱山の火薬の実際の需要と値の経路はこの行で読む（事前登録の追記 [11]）。
 # エンジンの関数は呼ばない（生の表だけを読む）。
 import sys, os, csv
 from collections import defaultdict
@@ -54,7 +56,8 @@ def read(d, pl):
         return None
     R = {'imp': defaultdict(float), 'impv': defaultdict(float),'sea': defaultdict(float), 'oin': defaultdict(float), 'oout': defaultdict(float),
          'canal': [], 'prod': defaultdict(float), 'rec': defaultdict(float), 'boost': defaultdict(float),
-         'wars': 0, 'prem': defaultdict(float), 'miss': [], 'notab': set()}
+         'wars': 0, 'prem': defaultdict(float), 'miss': [], 'notab': set(),
+         'dq': defaultdict(float), 'pw': defaultdict(float)}
     for s in seeds:
         ng = rows(d, 'nationgood', s)
         if ng is None:
@@ -66,6 +69,10 @@ def read(d, pl):
             g = r[ix['good']]
             if g in ('革', '火薬', 'ダイナマイト', 'クロム'):
                 R['prod'][(g, y)] += fnum(r[ix['producedQty']])
+            if g in ('火薬', '硝石', '弾薬'):
+                dq = fnum(r[ix['demandQty']])
+                R['dq'][(g, y)] += dq
+                R['pw'][(g, y)] += dq * fnum(r[ix['priceMeanGold']])
         tr = rows(d, 'trroute', s)
         if tr is None:
             R['notab'].add('trroute_s')
@@ -147,6 +154,13 @@ def show(tag, R):
             print(f'  4/5 製法の割合 {g} {y}  {parts}')
     for c in ('iron', 'gunpowder', 'dynamite'):
         line(f'6 増強材の買い {c}', {y: v for (cc, y), v in R['boost'].items() if cc == c})
+    for g in ('火薬', '硝石', '弾薬'):
+        line(f'9 需要の量 {g}', {y: v for (gg, y), v in R['dq'].items() if gg == g})
+        cells = []
+        for y in YEARS:
+            q = R['dq'].get((g, y), 0.0)
+            cells.append(f'{y}:{(R["pw"].get((g, y), 0.0) / q if q > 0 else float("nan")):.4g}')
+        print(f'  9 値（需要の重み・金） {g}  ' + '  '.join(cells))
     print(f'  7 戦争の行 {R["wars"]}（種あたり {R["wars"] / max(n, 1):.1f}）')
     if R['prem']:
         line('8 保険料の受け取り（年）', R['prem'])
