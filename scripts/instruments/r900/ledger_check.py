@@ -128,17 +128,27 @@ low += g7 + g8 + g9
 # 未判定・無しの働く行は、G10_CARRY に名指した持ち越しだけ（次の波で手で読む＝新しい行は入れない）。
 G10_INSTR_OK = {'S26-35', 'S27-P05'}
 G10_CARRY = set(['S15-17', 'S15-22', 'S12-H016a', 'S27-H006', 'S27-H021', 'S22-H005', 'S24-H020', 'S07-P01'])
-g10 = []; carry_seen = []
+# (1887) c261lc：使う側 世界（先を追っていない）＝読み手は世界のコードで見つかったが先の追いが 4 段で切れた行。働く系に許す（件数は下で印字する）。
+g10 = []; carry_seen = []; cut_seen = []
 for r in rows:
     j = r['judge']
     if not (j.startswith('働く') or j.startswith('一部だけ働く')): continue
     use = r.get('use') or ''
     area = use.split('：')[0] if use else ''
+    if area == '世界（先を追っていない）': cut_seen.append(r['id']); continue
     if area in ('世界', '画面', '世界（操作）'): continue
     if area == '計器（測る道具）' and (r['sys'] == 'S29' or r['id'] in G10_INSTR_OK): continue
     if r['id'] in G10_CARRY: carry_seen.append(r['id']); continue
     g10.append(f'門10: {r["id"]} は判定〈{j[:12]}〉なのに使う側が〈{area or "空"}〉')
 print(f'門10: 働く系で使う側が世界・画面・世界（操作）以外の持ち越し {len(carry_seen)} 行（G10_CARRY の名指し）')
+print(f'門10: 働く系で使う側が〈世界（先を追っていない）〉（許す・手で読み直していない） {len(cut_seen)} 行')
+# (1887) c261lc：13 列目を、検査の木で流し直した classify の区分と突き合わせる（［手で］の印が無い行の食い違いで落とす）
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'c261lc'))
+import crosscheck
+_cf, _ci = crosscheck.check(repo, commit, md)
+for x in _ci: print(x)
+g10 += _cf
 low += g10
 G['門10'] = not g10
 G['門7'] = not g7; G['門8'] = not g8; G['門9'] = not g9
