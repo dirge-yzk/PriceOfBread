@@ -1,0 +1,38 @@
+(1884) 合流（波260）の予言（M と S11 を起こす前にコミットする）
+書いた時刻：12-14 21:40 頃。合わせた木 369697597（merge の順 lu → ph → tt）。基線 m1880（軌道の木 be0a436f7）。
+
+[1] 入れる線
+- c260lu (1882) 恒等：docs/機能の台帳.md の 13 列目と台本だけ。SimCore・Runner・App・Display・Tests は 0 行。
+- c260ph (1883) 恒等：PriceOfBread.Runner/PlayHarness.cs（play と play-replay だけが呼ぶ）と Tests.Ui の新しい試験。SimCore 0 行。
+- c260tt (1881) 挙動：商船と鉄道の目標を州の取引の潜在量の和へ（船だけ ×(1＋植民地の船の負担)）・脅威と混雑の係数を消す。旗なし。
+
+[2] 腕 Z は起こさない〈AI の推奨〉
+- git diff --stat cf4d72267 3cf354d54 -- PriceOfBread.SimCore PriceOfBread.App PriceOfBread.Display ＝ 0 行（lu と ph を合わせた木）。
+  SimCore の源が同じなので IL も同じ（行番号の属性を外すまでもなく同じ源）。selfplay-batch は PlayHarness を通らない（Program.cs:104・:107 は play と play-replay だけ）。
+- 予言：lu と ph だけの木の成績表は m1880 と SOURCE-HASH の行の他は全行バイト一致（測らない＝記録の予言だけ）。
+
+[3] ⓪ 合わせた木のフルスイートは回す
+- 省く条件に当たらない：git diff --stat df020d43f（tt の線のフルスイートの木）369697597 -- SimCore Tests Tests.Ui ＝ 6 files・+37/−7（tt の試験だけの直しと門 H）。
+- SKIPINS=1・Tests.Ui を含む・D:/PoB_work/m1884_work/suite0。予言：緑（4045 本・--list-tests と一致）。
+
+[4] M（種 1〜10・計器つき）と S11（種 11〜20・ARM_TABLES＝measurements/m1849_s11_tables.txt の中身）を同時に、木 369697597 で
+- 成績表はどの行も m1880 とバイト一致しない（軌道が変わる）。一致を予言する成績表は無い。
+- 動く物（c260tt の事前登録 measurements/m1881_20261214_prereg_tt.txt の予言のとおり・どれも記録）：
+  海運の容量の水準（英は増え、普・米・露は大きく減る）・港でない州の律速率は 0.898 付近へ下がる・港の拡張の門の数は増える・鉄道の総延長は世界の和で下がる向き・覇権の判定の件数は増える（WriterRatchet で +45.8%）。
+- 読み手：scripts/instruments/m1884/read_m1884.sh（m1880 の写し・末に c260tt/read_tt.py）と m1884/xborder0.py。
+
+[5] 止める線の段（当たれば tt を保留）
+- クラッシュ・非有限・保存則（leakhunt）・savetest・進行不能・1e10 倍・機構の試験の赤（⓪ の赤）・推定の計算量 ＞248.5 秒（M の .cost）。
+- 反証役 v の高〈人工の盤面で仏の清算が成約しない〉の世界での読み（結果の前に固定）：
+  xborder0.py（越境の運賃の支払い＝freightPaid − freightPaidDomestic が 0 の国×年）で、M か S11 の HALF_SEEDS_NEW_RUNS3 が 1 以上
+  （基線の同じ種には無い〈3 年以上続く 0〉が、半分以上の種で同じ国に出る）なら、〈潜在量 0 が抜けない錠＝機構の欠陥〉と読んで tt を保留にする。
+  0 なら高は〈盤面の性質〉と読む。合流の読み：Chain の盤面は機関車の他の財の値段を参照の値に置き直す（RailBuyGateWorldTests.cs:58）＝取引は機関車だけ＝仏の機関車の需要は仏の鉄道の目標から出る＝1 四半期目の後は潜在量 0＝目標 0＝需要 0＝成約 0。
+  同じ線の単独の仏の盤面（probe2）は q1 で 14 州中 10 州、q2 で 14 州が正の潜在量へ戻る（0 は抜ける）。
+
+[6] 記録の段（先頭に書いて採る・作者 12-03「それでよい」の段 ④）
+- 空洞化 1/10 未満（an_h2.py -v4・規則 A2）：件ごとに基線の同じ種で同じ州がピークの 1/4 未満だったかを表にする
+  （種 1〜10＝D:/PoB_work/keep_1880/base_ins・種 11〜20＝E:/PoB_work/keep_1880/a11）。〈線が原因〉の件も記録の先頭に書いて採る（段 ④）。
+- 1 四半期 100 倍（ヌル腕 E:/PoB_work/keep_1711/n1 と同じ台本で並べる）・史実の桁の外れ（read_tt.py [12]）・名目 GDP 0 の続き・戦争の 4 つの数・英の国債の不履行の種の数・NG。
+- 反証役 v2 の中〈普の線路が約 1/10・清÷普が約 37〉は read_tt.py の出力と trnation_s で記録に並べる（門にしない）。
+
+[7] 採ったら：新しい基線 m1884・keep_1884（base_ins は D:、a11 は E:）・ident.cfg を書き換え・NG の新しい基準 ng1884。
