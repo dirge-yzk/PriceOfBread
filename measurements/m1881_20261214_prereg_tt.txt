@@ -112,3 +112,42 @@
 - c260lu：docs/機能の台帳.md（13 列目・錨）＝この線は lu の後で錨だけ（S08-H034 の行・後半）。scripts/instruments/r900/ledger_check.py には触れない。
 - c260ph：PriceOfBread.Runner/PlayHarness.cs・Tests.Ui＝重ならない。
 - 共有：RetiredNameRosterTests.cs（行を足すだけ）・WriterRatchetTests.cs（後半で自分の行だけ）。
+
+== 14 追記（後半・腕の前・結果の前）：腕の前の反証役の指摘への答え ==
+- 高〈律速率が 0.898 に張り付く〉：(ii) を採る＝形は変えない。予言を直す（(c)・(g) を次で置き換える・結果の前の変更）。
+  (c') 船の買い（(目標−減耗の後の容量)×0.15）は減耗を埋めない＝海運の容量は目標の r÷(1−(1−r)(1−d))＝0.898 倍で止まる。清算の州の海運は (ShipCapacity÷(1＋b))×潜在量の取り分＝定常で 0.898×潜在量。
+       港の容量の無い港と陸の州の律速率は、経済と関係なく 0.898 以下に構造で貼り付く【推】。港の律速率の中央は 0.9 前後へ下がる・0.9 未満の割合は全ての年で上がる向き（旧の (c) の〈1784 年で下がる〉は取り消す）。
+       港の拡張の門（PortCongestionTarget 0.9・持ち主の外）は 0.898 と 0.9 の差 0.002 で開く＝容量の無い港は門が開いたままになる見込み【推】＝portGateOpenCount と (d) の数は基線より増える向き（旧の (d) の〈開幕は減る〉は取り消す）。
+  (g') 交易の開放度：容量が潜在量の約 0.9 倍で止まる＝越境の成約は約 1 割減る向き【推】（旧の〈大きく失わない〉を改める）。
+  - 分けて読む列を足した：trnation_s の末尾に throttleInlandMeanShare（港でない州の LastTradeThrottle の平均）・throttlePortMeanShare（港の州の平均）。予言：腕の throttleInlandMeanShare の中央は 0.85〜0.90（1784・1850・1900）【推】。
+  - (i) 船の買いに減耗の埋めを足す形（鉄道の wantCap と同じ形・不動点＝目標）は持ち主の外（ShipWantPerRegion・ShipFixedPoint・開幕の解き）＝別の線へ起票する（報告の next）。
+- 中〈鉄道の目標に (1＋b) が掛かる〉：採った（形を変えた・腕の前）。
+  - Transport.RailTarget(w)＝州の潜在量の和（正の物）を足した。月の歩の線路の買い（Transport.Step）と清算の φ の need（BilateralMarket.cs:387 railTgtN）がこれを読む。船（Transport.Target）だけが ×(1＋b)。
+  - 持ち主の外の BilateralMarket.cs を 1 行触る（railTgtN の右辺だけ）。InstrumentsPortch の目標の写しも RailTarget へ。
+  - 計器：RailInsTarget は (1＋b) を掛けない（railTargetIndex・railFillShare・trrail の needEnd・RailMonth の目標）。ShipInsTarget を足した（shipFillShare・targetMonthMinMaxShare が読む）。どちらも計器が自分で州を回して足す。
+  - 予言：英の鉄道の need が約 17.8 倍になる件は出ない。(e) 鉄道の総延長は下がる向きのまま（b のある国では旧の前半の形よりさらに下がる）。
+  - 門を 2 本足す（TransportTargetTests）：F〈RailTarget は負担 0 と 15 でビットで同じ・正の潜在量の和〉・G〈Transport.Step の線路の買いは負担 0 と 15 でビットで同じ〉。足す試験の数は 5→7（tests-delta ＋7）。
+  - 突然変異を 2 本足す：M6 Step の線路の買いに Target を戻す（G で赤の予言）・M7 railTgtN に Target を戻す（どの門で赤かは測って表に書く・緑なら同じ線で門を足す）。M1〜M5 は Target＝RailTarget×(1＋b) の形で壊し直して回し直す。
+- 中〈史実の桁の線が自明に通る〉：read_tt.py に [12] を足した。
+  - 英の海運の容量 1850÷1800（線 0.19〜19）は残す（自明に近いと名乗る）。
+  - 単位の要らない線を 2 本足す。値は確かめていない【推】。
+    - 英の世界の海運の取り分（61 国の shipCapacityEnd の和に対して）：史実 1850・1900 とも約 0.3〜0.45（英の登録トン数÷世界の商船のトン数・Mitchell と Lloyd's の表からの推し）→ 10 倍の線 0.035〜1。
+    - 米の世界の線路の取り分 1913（trrail_s の railTrackEnd）：史実 約 0.37（約 41 万 km÷約 110 万 km・推し）→ 10 倍の線 0.037〜1。
+  - 基線の値（紙の台本・M／S11）：英 1850÷1800 1.29／1.33・英の取り分 1850 0.049／0.049・1900 0.047／0.046・米の線路の取り分 1913 0.0092／0.0091。
+    基線で既に米の線路の取り分は線の外（0.0092＜0.037）＝腕の外れは〈基線から〉と並べて記録する。英の取り分は線の中（0.049≧0.035）。腕の予言：英の取り分は上がる（b≒16.8 で船の目標が大きい）【推】。
+  - どれも記録。外れたら記録の先頭に書いて採る（§5 のまま）。
+- 低〈運賃の受け手の予言がない〉：read_tt.py に [13] を足した。freightReceived÷freightPaid の基線（M／S11）：英 1850 0.038／0.035・1900 0.033／0.038・普 1850 0.43／0.41・1900 0.61／0.46・露 1850 0.39／0.40・1900 0.45／0.41。
+  腕の予言：海運の取り分が自分の潜在量×(1＋b) に比例する＝英は上がる向き・普と露は下がる向き【推】。門にしない。
+- 低〈挙動のコミットの番号〉：突然変異の表と前半の申し送りの 92f71bada は、origin/c260tt の上では 0826418a6（同じ木・同じ親 9fa4ff532 の打ち直し）。突然変異は後半の木で回し直す（下）。
+- 新しく分かった事（後半の試験で）：潜在量は〈四半期の最初の清算〉だけが書く＝最初の四半期の後は全ての州で 0（使い捨ての試験で仏 1 国 0/14 州・61 国の助走 1 四半期で 61 国とも 0・2 四半期目から正 49/61・3 四半期目 59/61）。
+  本番の助走は 20 四半期（StartWarmupQuarters）＝開幕の解きの時は正の見込み。潜在量が 0 のままの国は開幕の海運の容量が 0 に解ける【推・数は記録】。
+- 書き換えた既存の試験（後半・㉜ と ㊴・Assert の文と閾値は変えない）：
+  - 区分〈盤面の前提・旧の規則（人口×係数の目標は最初の四半期でも正）を前提にした盤面〉：最初の四半期の後の潜在量が 0 の盤面に、RailInfraTransportTests（前半）と同じ均等の潜在量（人口×TransportTargetPerPop÷州の数）を置く。
+    RailBuyGateWorldTests の T2 の盤面・RailProcureNationalTests の Board・RailPairedBuyTests の Board・TransportTargetTests の G。
+  - 同じ区分：RailBuyGateWorldTests の Chain（英仏）は、潜在量を置く形では仏の清算が全く成約しなかった（機関車の需要 6.6〜329・船 271〜1e18 のどれでも・旧の式を仮に戻すと成約する・原因は読み切れていない＝使い捨ての試験 D:/PoB_work/c260tt_work/probe*.txt）。
+    置く形をやめ、四半期を 1 つ足して回した盤面（潜在量は清算が書いた本物）で読む＝3 本とも緑。人工の盤面（最初の四半期の後・値段を参照へ戻す）の性質で、本番（助走 20 四半期）では潜在量は正【推】。合流の M と S11 で交易が消える国が出ないかを記録の先頭で読む。
+  - 同じ区分：OpeningTransportTests の Warm の助走を 1→3 四半期（解く時の潜在量を正にする・本番は 20）。
+  - 区分〈桁落ち〉：RailByRegionTests の LayBoard の潜在量を k→1e4×k（取り分の比は同じ・目標の和 1 桁では在庫 1e6 の減りの桁落ちが 1e-9 の許しを超えた＝G2）。
+  - 鉄道の目標の写しを RailTarget へ：RailByRegionTests:127（(1＋b) を外す）・RailProcureNationalTests の 3 か所・RailBuyGateWorldTests の 2 か所・RailInfraTransportTests:103・RailPairedBuyTests:61（前提の Assert の呼びだけ）。
+  - 列の写し：InstrumentColumnTests:156・TransportInstrumentTests:534（末尾 11→13 列）。
+- 腕 Z の宣言の改め：対象外のまま。trnation_s は列 railTargetNoThreatIndex を消し、末尾に 6 列（inlandPotentialShare・targetMonthMinMaxShare・throttleMeanShare・portGateOpenCount・throttleInlandMeanShare・throttlePortMeanShare）。--tests-delta ＋7。--cost-allow なし。
