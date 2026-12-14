@@ -3272,6 +3272,20 @@ public sealed class Diplomacy
             }
         }
         var embPre = dcPre is not null ? Instruments.DipcoolEmbargoBefore(this, c, _tension, _embargo) : null;   // (1889) c262eb 計器 dipcool_s の禁輸の 4 列（読むだけ）
+        // (1889) c262eb 平時の禁輸の出口（台帳 A088）：挑発で立った禁輸を、交戦でなく・両向きのならしが空で・緊張が友好の線 FriendlyTensionMax 未満へ冷めた組で外す。
+        // 既にある緊張・ならし・戦争の一覧だけを読む（新しい状態・係数・期限なし）・AI とプレイヤーで同じ。外す順は鍵の昇順の写し（HashSet の順に依らない）。
+        if (_embargo.Count > 0)
+        {
+            var warKeys = WarKeySet();
+            var emb = new List<long>(_embargo); emb.Sort();
+            foreach (long k in emb)
+            {
+                if (warKeys.Contains(k) || !(_tension.GetValueOrDefault(k) < c.FriendlyTensionMax)) continue;
+                long lo = (long)(uint)k, hi = k >> 32;
+                if (_tensionRamp.ContainsKey(k) || _tensionRamp.ContainsKey((lo << 32) | (uint)hi)) continue;   // 両向きのならし（Key の並び＝小 Id→大 Id の向きと、その逆）
+                _embargo.Remove(k);
+            }
+        }
         if (embPre is not null) Instruments.DipcoolEmbargoAfter(this, _embargo, embPre);
 
         // 外11：緊張キーの2国が「開戦経路を永久に塞がれている」か＝従属関係（TriggerWars の恒久ガード）。
