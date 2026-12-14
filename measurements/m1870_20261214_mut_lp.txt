@@ -1,0 +1,9 @@
+== M1: Market.LastPairFlow = Squeeze(Market.LastPairFlow, ri); -> Market.LastPairFlow = Market.LastPairFlow;
+  失敗 PriceOfBread.Tests.LastPairFlowTests.真ん中の国が消えると前の表も詰まり残る組の値は元の組と一致する [489 ms]
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== M2: if (pf is null) { Market.LastPairFlow = null; return; } -> if (pf is null) return;
+  失敗 PriceOfBread.Tests.LastPairFlowTests.取引の無い四半期は前の表を残さない [16 ms]
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)
+== M3: if (!(c.DiffusionWeight > 0)) { Market.LastPairFlow = null; return; } -> if (!(c.DiffusionWeight > 0)) return;
+  失敗 PriceOfBread.Tests.LastPairFlowTests.伝播の重みが0の四半期も前の表を残さない [1 s]
+失敗!   -失敗:     1、合格:     2、スキップ:     0、合計:     3、期間: 1 s - PriceOfBread.Tests.dll (net10.0)

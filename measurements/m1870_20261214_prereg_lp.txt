@@ -1,0 +1,23 @@
+(1870) c257lp 事前登録（実装の前・単独コミット）  基線 e2da7ad99 / m1868
+[1] 恒等の線。軌道を変えない（予言 0）。腕 Z 段 1。新しい表なし。
+    LastPairFlow は画面の地図の海路だけが読む（App GameViewModel.Map.cs:393）。SimCore・Runner・Display の読み手は 0（grep 済み）。
+    浮動小数の順序が変わる箇所：なし（詰め直しは PairFlowQ と同じ式を関数 1 本に共通化するだけ）。紙の台本で旧と新の食い違い 0。
+[2] 変える物
+    (a) MultiNationSim.cs 国が消える時（:1039〜1041）：PairFlowQ と LastPairFlow を同じ詰め方の局所関数 Squeeze で詰める。行数は同じ（注の行を関数の宣言に使う）。
+    (b) StepDiffusion の 2 つの早い return（DiffusionWeight≦0・PairFlowQ が null）で LastPairFlow を null にする（前の表を残さない）。行数は同じ（同じ行の中）。
+    (c) BilateralMarket.cs:42 の注：状態変数の例外（読み手は地図の海路だけ・シミュは読まない・セーブに載らない＝Market は SaveGame の対象外）。行数は同じ。
+    残す物：PairFlowQ の積み方（BilateralMarket.cs:74〜79）・発見の伝播の式・App の地図（長さの守りで足りる＝App 0 行）。
+    読み手の grep：SimCore=StepDiffusion と BilateralMarket のみ・App=Map.cs:393 のみ・Tests=DissolveNationTests と TerritoryTests は PairFlowQ だけ・scripts と台本=無し・POB_COEF の名前=無し・SaveGame=無し。
+    他の線との重なり：su は MultiNationSim.cs・BilateralMarket.cs を持たない。wg4 は試験 1 本だけ。重なり 0。
+    名簿：MultiNationSim.cs の名簿 266 DefaultTradeWeightBase（固定の倍率＝A058 で ver2.0 の後）と名簿 1 TechLevel の注の残りは、この線の範囲外＝触れない。BilateralMarket.cs に名簿の値は無い。
+[3] 足す試験（PriceOfBread.Tests/LastPairFlowTests.cs・3 本）
+    T1a 取引の無い四半期（PairFlowQ が null）の StepDiffusion の後 LastPairFlow が前の表のままでない（null）。
+    T1b DiffusionWeight=0 の StepDiffusion の後も同じ。
+    T2  3 国で PairFlowQ と LastPairFlow に各要素が別の値の表を置き、真ん中の国を消すと、残る組の値が元の組と一致し両方の長さが n-1。
+    突然変異（使い捨ての木・名指しの --filter・差分と結果を measurements/ にコミット）
+    M1 LastPairFlow の詰め直しを外す → T2 赤  M2 PairFlowQ が null の時の LastPairFlow の消去を外す → T1a 赤  M3 DiffusionWeight≦0 の時の消去を外す → T1b 赤
+    既存の DissolveNationTests・TerritoryTests の Assert は書き換えない（0 件）。ソースを走査する番人の書き換え件数の予言：0。
+    ㉘ の点検：new MoneyStock( の件数・route_anchors.tsv・WriterRatchetTests の宣言は触れない（変化 0）。
+[4] ident 宣言：--tests-delta +3（テストの数 4015→4018）。--grown-ok・--added-tables・--cost-allow は無し。計器の表に触らない。
+    合流の腕 Z（段 1）で素の 5 種・計器つき 10 種が m1868 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る（測った種で一致）。

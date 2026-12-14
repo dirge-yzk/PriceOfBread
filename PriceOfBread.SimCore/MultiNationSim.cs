@@ -875,9 +875,9 @@ public sealed class MultiNationSim
     private void StepDiffusion()
     {
         var c = _coef;
-        if (!(c.DiffusionWeight > 0)) return;
+        if (!(c.DiffusionWeight > 0)) { Market.LastPairFlow = null; return; }
         var pf = Market.PairFlowQ;
-        if (pf is null) return;
+        if (pf is null) { Market.LastPairFlow = null; return; }   // 取引の無い四半期は前の表を残さない
         int n = System.Math.Min(Nations.Count, pf.Length);
         var media = new double[n];
         for (int i2 = 0; i2 < n; i2++)
@@ -1036,9 +1036,9 @@ public sealed class MultiNationSim
         Diplomacy.RemovePower(rebelP, _coef);   // 反乱国が巻き込まれていた第三国との戦争も EndWar を通して終わる＝終戦の記録が残る
         CostLedger.AddInto(_costDeparted ??= new long[CostLedger.Count], Nations[ri].World.CostOrNull);   // 計算量の台帳：消える国の件数を受け皿へ（診断・軌道に触れない）
         Nations.RemoveAt(ri);
-        // PairFlowQ〔履歴 MultiNationSim.cs#117〕
-        if (Market.PairFlowQ is { } pfq && ri < pfq.Length)
-            Market.PairFlowQ = pfq.Where((_, a) => a != ri).Select(row => row.Where((_, b) => b != ri).ToArray()).ToArray();
+        static double[][]? Squeeze(double[][]? m, int k) => m is { } q && k < q.Length ? q.Where((_, a) => a != k).Select(row => row.Where((_, b) => b != k).ToArray()).ToArray() : m;   // PairFlowQ・LastPairFlow を同じ詰め方で〔履歴 MultiNationSim.cs#117〕
+        Market.PairFlowQ = Squeeze(Market.PairFlowQ, ri);
+        Market.LastPairFlow = Squeeze(Market.LastPairFlow, ri);
         if (!annex) Diplomacy.Log.Add(!rebelWon   // (1693) 統一の講和の併合は講和の時に RegionCeded を書いた
             ? EventForm.ReabsorbedAfterWar
             : rebelPolity != polityBefore

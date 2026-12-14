@@ -39,7 +39,7 @@ public sealed partial class InternationalMarket
     internal static uint IdleNameKey(string name) { uint h = 2166136261u; foreach (char ch in name) h = (h ^ ch) * 16777619u; return h; }
     internal static void FillIdleGoodKeys(Good?[] goodById, int gc, uint[] keys) { for (int g = 0; g < gc; g++) keys[g] = goodById[g] is { } gd ? IdleNameKey(gd.Name) : 0u; }
     public double[][]? PairFlowQ;
-    public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額（読み手＝画面の地図の海路の線・ui-rebuild 3662222e9。(1652) で消したが画面の枝に読み手があったので戻した）
+    public double[][]? LastPairFlow;   // 前の四半期の国×国の取引額＝状態変数の例外（読み手は画面の地図の海路だけ・シミュは読まない・Market は SaveGame の対象外＝セーブに載らない。国が消える時は詰め直し・取引の無い四半期は null）
     public double[]? DiscoveryGoodFlowQ;
     [System.NonSerialized] private int[][]? _discCarriers, _discRowsByCarrier;
     internal int[][] DiscoveryCarriers(IReadOnlyList<Simulation> nations, Coefficients c)
