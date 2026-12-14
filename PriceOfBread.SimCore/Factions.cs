@@ -9,7 +9,6 @@ public sealed class FactionState
     public double AvgMilitancy;
     public double FightHeads;   // 戦う頭数 Σ_{p∈組} N_p M_p（π を掛けない・Factions.Step が書く・旗 FactionStrengthByMilitancy 1 の強さが読む）
     public double Cohesion;
-    public double Rejections;
     public double EquipFill = 1.0;
     public Dictionary<int, double>? ArmsStock;
     public int[]? CrisisDemands;
@@ -79,7 +78,6 @@ public static class Factions
                     if (!InMergeRange(a.Region, b.Region, c)) continue;
                     var big = a.Size >= b.Size ? a : b; var small = big == a ? b : a;
                     big.Cohesion = PoliticalQuantities.Clamp01(big.Cohesion + c.FactionMergeCohesionGain.Value * small.Cohesion);
-                    big.Rejections = System.Math.Max(big.Rejections, small.Rejections);
                     if (absorb) w.Factions.Remove(small); else small.Cohesion = 0;   // (1727) 旗 1：吸われた側は外す（塊は次から HasMovementInRange で主の一部）
                     merged.Add(big); merged.Add(small);
                     if (spentAtHead is null || !spentAtHead.Contains(small)) w.LogAdd(EventForm.FactionsMerged, w.Year, [EventRef.Scope(w.SelfPower)], DisplayName(small), DisplayName(big));   // (1704) c208mr 吸われ続けている側（控えにある）は書かない＝関係が新しくできた四半期だけ 1 行

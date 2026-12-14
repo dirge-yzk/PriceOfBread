@@ -485,8 +485,7 @@ public static class Politics
                 continue;
             }
             double intensity = strength / Math.Max(1e-9, f.Size);
-            double despair = RegionRevoltHeat(f.Region, c)
-                           + c.RevoltGrievanceWeight * Math.Min(1.0, c.FactionRejectionMutation * f.Rejections);
+            double despair = RegionRevoltHeat(f.Region, c);
             if (!(intensity > c.RevoltIgnitionIntensity)) continue;
             if (!(despair > c.RegionalRevoltThreshold)) continue;
             if (despair > bestDespair || (despair == bestDespair && strength > bestStrength)) { bestDespair = despair; bestStrength = strength; best = f; }
@@ -512,7 +511,6 @@ public static class Politics
     private static void TriggerFactionRevolt(World w, Coefficients c, FactionState best, double coerce)
     {
         w.FactionRevolts++;
-        best.Rejections += 1;
         Polity target = NearestPolity(best.Ideo);
         if (RaiseRevolt(w, best.Region, target))
         {
@@ -549,14 +547,12 @@ public static class Politics
         int moved = CrisisDemandsMoved(w, best);
         if (moved == 1)
         {
-            best.Rejections = 0;
             RecordCrisisDemands(w, best);
             w.LogAdd(EventForm.DemandsLegislated, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
             return;
         }
         if (moved == 2)
         {
-            best.Rejections += 1;
             RecordCrisisDemands(w, best);
             w.LogAdd(EventForm.ConcededOtherAxis, w.Year, [EventRef.Actor(w.SelfPower)], Factions.DisplayName(best));
             return;
