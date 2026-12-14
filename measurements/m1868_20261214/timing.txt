@@ -9,3 +9,4 @@ readS11 end 09:40:11 / b5 start 09:40:18 tree 358db50d9 E:
 readM end 09:40:27 / keep mv 09:40:59
 keepsum done 09:45 / old keep D:/PoB_work/keep_1856 deleted 09:45:51（D: 44GB＜床 68GB）
 b5 end end=2026-12-14 09:45:45
+selftest_cr 08:47 39 本赤 0 / newbase end 09:48:16 / records 09:50〜
