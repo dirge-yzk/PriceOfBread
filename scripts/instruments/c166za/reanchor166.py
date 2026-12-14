@@ -22,7 +22,7 @@ rows = []   # (行の番号, cells)
 for n, l in enumerate(text.split('\n')):
     if re.match(r'^\| S\d\d-', l):
         cells = l.split('|')
-        if len(cells) in (13, 14): rows.append((n, cells))
+        if len(cells) in (13, 14, 15): rows.append((n, cells))
 
 # 木ごとの〈ファイルの名→(パス, blob)〉。要るファイルの名だけ持つ。
 need = set()
