@@ -1,0 +1,15 @@
+(1875) c258fv 事前登録（恒等・高速化・SimCore は InterestGroups.FranchiseVoice の 1 か所）
+[1] 恒等の線。軌道を変えない。予言 0（新しい表なし・.cost の件数は変わらない）。腕 Z 段 1。
+ 形：gate を取った直後に `if (gate == 0.0) return gate;` を置き、21 歳以上の年齢の走査を飛ばす。
+ 同じビットの理由：旧は gate*fem。fem は 0 以上の有限か 0.5（a21 が NaN なら 0.5）。gate が +0.0 なら 0*fem=+0.0、-0.0 なら -0.0（fem が 0 でも符号は保たれる）。gate をそのまま返せば符号まで同じ。
+ fem が NaN になる盤面：f21 が NaN で a21 が有限の時だけ（年齢の値が NaN）＝今の木で年齢を NaN にする書き手を grep しても保存則と NaN のガードで止まる前提。その盤面は破綻扱いで恒等の対象外と名乗る。
+ 行の数：走査の前に 1 行足す（InterestGroups.cs の以降の行が 1 ずれる）。計器の [CallerLineNumber] の鍵は InterestGroups.cs を呼び手にしていない＝ずれは腕 Z の計器の表に出ない予言。
+[2] 消す物：なし。残す物：SuffrageGate・SeatVoice・SuffrageInclusion の式・呼び手（約 15 か所）。
+ 読み手の grep：SimCore・Runner・App・Display の呼び手は変更なし。名簿の値は InterestGroups.cs に無い。POB_COEF の名前・SaveGame の名前は増減なし。
+ 他の線との重なり：dg（BilateralMarket・MultiNationSim・Diplomacy・Catalog・Simulation・goods.json ほか）・pc（Politics.cs の 252〜253 行・PoliticalQuantities.cs）と持ち物は重ならない。
+[3] 足す試験：FranchiseVoiceGateTests.cs に T1 の 1 本。Suffrage 4 段 × 近代エリートか否か × Closed か否か × 年齢の分布 2 通りの組で、新の値が旧の式（試験の中で組んだ走査つき）とビットで一致する。gate=0 の組が 1 件以上あることを Assert（前提）。
+ 突然変異 M1：早い return を gate<0.5 にする → T1 が赤（ModernEliteSubCensusVoice=0.3 の組で旧と食い違う）。差分と結果を measurements/ にコミット。
+ ソースを走査する番人：書き換える件数 0（工業化度の読み手・MoneyStock の件数・route_anchors・WriterRatchet の表は変更なし）。
+ 速度の予言：gate=0 の時は走査 1 回分（層の数×数回の演算）が消える。壁時計は 1 種の短い走りの前後交互で記録だけ（門にしない）。
+[4] 合流の腕 Z：--tests-delta 1。素の 5 種・計器つき 10 種は m1872 と名乗り行を除いて全行一致。
+[5] 合流の腕 Z が〈判定: 恒等〉なら採る。
