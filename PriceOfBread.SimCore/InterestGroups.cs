@@ -49,18 +49,21 @@ public static class InterestGroups
         return (totalWealth, totalPop);
     }
 
-    public static double SuffrageInclusion(World w, Region r, Pop p)
+    public static double SuffrageInclusion(World w, Region r, Pop p) => SuffrageInclusion(r, p, w.ColonialSuffrage, w.MigrantNativeSuffrage);
+
+    /// <summary>(1857) 法の段を渡して読む口（2 法の好みが 1 段先の算入を読む）。式は上の口と同じ 1 本。</summary>
+    internal static double SuffrageInclusion(Region r, Pop p, ColonialSuffrageLaw colonial, MigrantNativeSuffrageLaw migrant)
     {
         double core = p.CoreEthnicShare.Value;
         if (!(core >= 0 && core <= 1)) core = 1.0;
         if (r.Tier == RegionTier.Colonial)
-            return w.ColonialSuffrage switch
+            return colonial switch
             {
                 ColonialSuffrageLaw.Full => 1.0,
                 ColonialSuffrageLaw.OwnNationals => core,
                 _ => 0.0,
             };
-        return w.MigrantNativeSuffrage == MigrantNativeSuffrageLaw.Granted ? 1.0 : core;
+        return migrant == MigrantNativeSuffrageLaw.Granted ? 1.0 : core;
     }
 
     private static double PoliticalWeight(Pop p, Suffrage s, double closedMul, Coefficients c)
@@ -92,8 +95,10 @@ public static class InterestGroups
     }
 
     public static double SeatVoice(World w, Region r, Pop p, Suffrage s)
-    {
-        double v = FranchiseVoice(p, s, w.Coef);
-        return r.Tier == RegionTier.Colonial ? v * SuffrageInclusion(w, r, p) : v;
-    }
+        => SeatVoice(r, p, FranchiseVoice(p, s, w.Coef), w.ColonialSuffrage, w.MigrantNativeSuffrage);
+
+    /// <summary>(1861) 議席の声の 1 本の定義：選挙権の声 v（FranchiseVoice）に、植民地格の州だけ 2 法の段の算入を掛ける。
+    /// 上の口は国の今の段で呼ぶ。2 法の好み（PolicyPreferences.ScopeCell）は段を渡してこの口だけで声を数える。</summary>
+    internal static double SeatVoice(Region r, Pop p, double v, ColonialSuffrageLaw colonial, MigrantNativeSuffrageLaw migrant)
+        => r.Tier == RegionTier.Colonial ? v * SuffrageInclusion(r, p, colonial, migrant) : v;
 }

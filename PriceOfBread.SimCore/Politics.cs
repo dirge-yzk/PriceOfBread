@@ -988,7 +988,12 @@ public static class Politics
     internal static double RegionRevoltHeat(Region r, Coefficients c) => AvgRegionMilitancy(r);
 
     internal static double RegionAvgSuffrageInclusion(World w, Region r)   // (1865) 州の兵でない POP の人口で重みを付けた算入の平均＝定義は InterestGroups.SuffrageInclusion の 1 本（植民地格は植民地参政権を読む）
-    { double inc = 0, size = 0; foreach (var p in r.Pops) if (!p.IsSoldier) { inc += InterestGroups.SuffrageInclusion(w, r, p) * p.Size; size += p.Size; } return size > 1e-9 ? inc / size : 1.0; }
+        => RegionAvgSuffrageInclusion(r, w.ColonialSuffrage, w.MigrantNativeSuffrage).Avg;
+
+    /// <summary>(1869) 段を渡す口：2 法の段を渡して、州の算入の平均（Avg）と平均を取った兵でない POP の人口（Size）を返す。上の口は国の今の段で呼ぶ（足す順は同じ）。
+    /// 2 法の好み（PolicyPreferences.ScopeCell）は、この口の段の差×Size で脅しと得を数える＝分離の圧と少数派の闘争が読む量と同じ定義。</summary>
+    internal static (double Avg, double Size) RegionAvgSuffrageInclusion(Region r, ColonialSuffrageLaw colonial, MigrantNativeSuffrageLaw migrant)
+    { double inc = 0, size = 0; foreach (var p in r.Pops) if (!p.IsSoldier) { inc += InterestGroups.SuffrageInclusion(r, p, colonial, migrant) * p.Size; size += p.Size; } return (size > 1e-9 ? inc / size : 1.0, size); }
 
     internal static double RegionReach(World w, Coefficients c, Region r)
     {

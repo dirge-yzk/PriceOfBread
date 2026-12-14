@@ -1,0 +1,30 @@
+# mu6_seatvoice_not_delegating rc=1
+diff --git a/PriceOfBread.SimCore/InterestGroups.cs b/PriceOfBread.SimCore/InterestGroups.cs
+index 605f12776..c17427094 100644
+--- a/PriceOfBread.SimCore/InterestGroups.cs
++++ b/PriceOfBread.SimCore/InterestGroups.cs
+@@ -95,7 +95,7 @@ public static class InterestGroups
+     }
+ 
+     public static double SeatVoice(World w, Region r, Pop p, Suffrage s)
+-        => SeatVoice(r, p, FranchiseVoice(p, s, w.Coef), w.ColonialSuffrage, w.MigrantNativeSuffrage);
++        => SeatVoice(r, p, FranchiseVoice(p, s, w.Coef), ColonialSuffrageLaw.Full, w.MigrantNativeSuffrage);
+ 
+     /// <summary>(1861) 議席の声の 1 本の定義：選挙権の声 v（FranchiseVoice）に、植民地格の州だけ 2 法の段の算入を掛ける。
+     /// 上の口は国の今の段で呼ぶ。2 法の好み（PolicyPreferences.ScopeCell）は段を渡してこの口だけで声を数える。</summary>
+
+## 試験ごと
+PriceOfBread.Tests.SuffrageScopePrefTests.G1_植民地の除かれた人の闘争度を上げると植民地参政権を上げる好みが増える_大衆の平均は一定	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G2_除かれた人口を増やすと植民地参政権のtradの好みが下がる_手の算術	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G3_移民原住民参政権も本国格の非中核の州で同じ型	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: False)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G4_AIは好みの正味が正なら目標を1段上げ_負なら上げない(colonial: True)	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G5_声が薄まる損はエンジンの議席の声の差を今の声で割った値_移民は0	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G6_今の議席の声は段を渡す口に国の今の段を渡した値とビットで一致	red
+PriceOfBread.Tests.SuffrageScopePrefTests.G7_脅しと得は州の算入の平均の段の差から試験の中で組んだ値と一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G8_植民地参政権を1段上げると脅しが見込む算入の増えと分離の圧の下がりが一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.G9_今の段の口は旧の州の算入の平均とビットで一致	green
+PriceOfBread.Tests.SuffrageScopePrefTests.端_範囲に人がいなければ3陣営とも0_上端の段でも0	green
+## 末
+テストの合計数: 11
+合計時間: 5.0251 秒

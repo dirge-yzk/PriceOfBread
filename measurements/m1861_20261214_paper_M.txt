@@ -1,0 +1,56 @@
+# read_su.py base=D:/PoB_work/keep_1856/base_ins arm=- seeds=1..10
+A_lawstep	{}
+A_lawstep_by_suffrage	{}
+A_roundtrip_nationseeds_moved_both_reversals	{'ColonialSuffrage': (0, 0, 0), 'MigrantNativeSuffrage': (0, 0, 0)}
+B_by_suffrage_natq_col_mig	{0: (127992, 0, 0), 1: (256072, 0, 0), 2: (24236, 0, 0)}
+B_end_by_suffrage_n_col_mig	{0: (84, 0, 0), 1: (506, 0, 0), 2: (22, 0, 0)}
+J_b_col_lawstep	0
+J_b_mig_lawstep	0
+J_b_this_band	働かなかった（2 法とも 0）
+J_b_col_lawstep_ai	0
+J_b_mig_lawstep_ai	0
+J_col_lawstep_by_prev_mig	{}
+B_end_nations	612
+B_end_col_ne0	0
+B_end_mig_ne0	0
+B_share_census_plus	0.6865246142542248
+B_share_col_ne0	0.0
+B_share_mig_ne0	0.0
+K_secession_go_Colonial	15
+K_secession_go_home	0
+C_sec_Colonial_rows	382027
+C_sec_Colonial_mean_1minusIncl	0.5979139125616534
+C_sec_Colonial_mean_pressure	0.08364449516369078
+C_sec_Colonial_mean_incl	0.4020860874383322
+C_sec_home_rows	759880
+C_sec_home_mean_1minusIncl	0.2513245066276871
+C_sec_home_mean_pressure	0.037825118817176526
+C_sec_home_mean_incl	0.748675493372363
+E_colrows_raised	0
+E_colrows_raised_mean_pressure	nan
+E_colrows_flat	382027
+E_colrows_flat_mean_pressure	0.08364449516369078
+D_sf_rows	147170
+D_sf_mean_colonialVoteWeight	56.25714065026091
+D_sf_mean_scopedColOnly_over_all	0.9848836281139365
+D_sf_mean_scoped_over_all	0.8668912840260145
+F_n	64569
+F_col_n	18957
+F_col_any_excl	18957
+F_col_thr_gt_loss	7794
+F_mig_n	64569
+F_mig_any_excl	64532
+F_mig_thr_gt_loss	22
+F_by_suffrage	{('suffrage1', 'col_n'): 17884, ('suffrage1', 'col_thr_gt_loss'): 7794, ('suffrage1', 'col_thr_gt_loss2'): 8661, ('suffrage1', 'mig_n'): 60410, ('suffrage1', 'mig_noncore_n'): 60389, ('suffrage1', 'mig_thr_gt_loss'): 22, ('suffrage2', 'col_n'): 1073, ('suffrage2', 'col_thr_gt_loss'): 0, ('suffrage2', 'col_thr_gt_loss2'): 0, ('suffrage2', 'mig_n'): 4159, ('suffrage2', 'mig_noncore_n'): 4143, ('suffrage2', 'mig_thr_gt_loss'): 0}
+F2_col_thr_gt_loss2	8661
+F2_mig_noncore_n	64532
+F2_mig_thr_pos	64532
+F2_col_nationseeds_censusplus_with_colony	104
+F2_mig_nationseeds_censusplus_with_home_noncore	358
+F2_mig_first_quarter_median	127
+G1_other_lawstep_total	12751
+G1_other_lawstep_by_writer_dir	{('1', 'down'): 3553, ('1', 'up'): 5314, ('2', 'down'): 37, ('3', 'up'): 35, ('4', 'down'): 2, ('4', 'up'): 4, ('6', 'down'): 1437, ('6', 'up'): 2369}
+G2_monlaw_other_steps	{'down': 4959, 'up': 6588}
+G3_modern_top3_yearpairs_changed_swappedaxes	(14940, 2113, 2230)
+G4_crisis_revolt	{'dcont_factionRevoltsCum_end': 3.0, 'lawstep_writer2': 37, 'lawstep_writer3': 35}
+missing	[]
