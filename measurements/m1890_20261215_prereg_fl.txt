@@ -1,0 +1,46 @@
+(1890) c262fl 恒等：浮いた値の束 1（段 1）事前登録  2026-12-15  547811e75 から  署名 Claude Sonnet 5.5
+根拠：台帳 A085（消す線は効き 1% 未満・消す前に史実で不要か効きが悪いかを確かめる）・A088 ④・上書き 22 (d) ②。作者 12-14 の決まり（旧の道は同じ線で消す）。
+
+[1] 恒等の線・予言 0
+ - 消す物はどれも〈書くだけ〉か〈係数 0 を掛ける項〉＝軌道は動かない予言。
+ - 浮動小数の順序が変わる箇所：Politics.cs:488-489 の despair = heat + 0.0*min(1,0.5*R) → heat。
+   heat が -0.0 の時だけ +0.0 になる（-0.0 + 0.0 = +0.0）が、次の比較は despair > 閾値（閾値は正）で符号なしの 0 は同じ結果。
+   despair は bestDespair との比と代入にも使われる＝-0.0 と +0.0 は == で等しい。紙の台本：旧と新の食い違い 0（-0.0 でも比較結果が同じ）。外さない。
+ - 判定は合流の腕 Z（段 1）だけ。線は ident・腕 B を回さない。
+
+[2] 消す物と残す物
+ 消す（読み手の grep＝SimCore・Runner・App・Display・Tests・scripts・measurements の台本・POB_COEF の名前・SaveGame はリフレクション）
+  a. World.EliteCore  World.cs:160（宣言）・TechEducation.cs:42（書くだけ）。読み手 0（App・Display・Runner 0 行）。
+     EmergentElite(w, coreOnly) の coreOnly は :42 だけが true＝引数ごと消す（既定 false の呼びだけ残る）。AvgLiteracy の coreOnly は他に読み手あり＝残す。
+     史実の確かめ：本国だけのエリートは制度の閾値用に作ったが閾値の側が読み手を失った（特許の行の必要性＝(1840) で特許ごと廃止）。読む所が無い＝不要。
+  b. RevoltGrievanceWeight（p09:39・既定 0）・FactionRejectionMutation（p10:20・既定 0.5・読み手は上の項だけ）・Faction.Rejections（Factions.cs:12・書くだけ）
+     読み手：Politics.cs:489 の項 1 本。書く所：Politics.cs:515・:552・:559・Factions.cs:82（合併の max）。
+     史実の確かめ：拒まれた要求の積み重ねが蜂起の不満になるのは史実で意味があるが、それは今の要求の経路（法の経路・不満度・闘争度）が持つ。
+     回数の札を足し込む形は〈新しい状態を作らない〉に反し、係数 0 で一度も効いていない。効きが悪いだけでなく根の側（不満度）が代わりを持つ＝消す。
+  c. 試験の書き換え：DormantIdentityTests.cs:133（RevoltGrievanceWeight の行）1 行を消す。RevoltIgnitionTests.cs:482〜495（怨嗟の項を見る試験 1 本）を、項の無い形（門 2 の強度と州の熱だけ）へ書き直すか消す。
+     Rejections を使う試験行（RevoltIgnitionTests.cs:255・289・424・1230・1256・1280・1347・1575〜1594・SaveRoundTripTests.cs:284・RandomOnlyClimateEpidemicTests.cs:84 の表の 1 項目）から Rejections だけを外す。
+     scripts/instruments/flags/flag_life.tsv:86 の行を消す。FlagLifeTableTests は表と係数の対応を見る＝RevoltGrievanceWeight の行を同時に消す。
+ 残す
+  d. EduProducersCoexist（p02:27・既定 0・EconomyStep.cs:875・Simulation.cs:1090・:1757・ServiceEconomyTests.cs:228〜・DormantIdentityTests.cs:141）
+     史実の確かめ：教会の学校と公立学校の並置は 19 世紀の欧州で広く史実（英の国教会系の学校と公立学校・仏の私立カトリック校）。史実で大きいのに今は効いていない物＝
+     消さず、根を直す側（教育の三層化）の候補として報告する。作者 2026-09-11 採用の器でもある。迷う物は残す側。
+  e. 発言権の床 RevoltVoiceFloor（Politics.cs:598 付近・既定 0）：任意の項目。同じ形だが史実で大きい（旧支配層と普選後の大衆の発言の差）＝残す。
+  f. 入れない物：AssimilationRevival・ResearcherFrac・NavalFuelPerGauge・民兵と反乱勢力の武器購入・物価水準の床 0.4・CrossElasticity ほか。
+ 他の線との重なり：eb は Diplomacy.cs・InstrumentsDipcool.cs・EmbargoExitTests.cs。fl は World.cs・TechEducation.cs・Politics.cs・Factions.cs・p09・p10・試験。ファイルの重なり 0。
+ docs/機能の台帳.md の錨（S16-23・S16-24・S16-30・S11-H010b の行・128 行目の表）は lq の後に合流が直す（この線は触れない）。
+
+[3] 足す試験と突然変異
+ - 足す試験：RetiredNameRosterTests の名簿へ 1 行 DeletedFl1890 = \b(EliteCore|RevoltGrievanceWeight|FactionRejectionMutation)\b|\.Rejections\b（名の境は 0x08 にしない）。
+   突然変異 M1：EliteCore を World.cs に戻す → RetiredNameRosterTests（名簿の許可表）が赤。M2：FactionRejectionMutation を p10 に戻す → 同じ試験が赤。
+   差分と結果を measurements/m1890_20261215_mut_fl.txt にコミット。
+ - ソースを走査する番人（㉘）：名簿の許可表は SimCore・Runner の名を数える＝新しい名は許可 0 件（名簿の行を足すだけ・許可表に行は足さない）。
+   WriterRatchetTests・InstrumentsDipcool・Instruments/ に消す名の出現 0（grep 済み）・route_anchors の鍵の行は触れない・new MoneyStock( の件数は変えない・工業化度の読み手は足さない。
+   書き換える件数の予言：名簿の行 +1・DormantIdentityTests -1 行・flag_life.tsv -1 行・RevoltIgnitionTests 1 本の書き直し（本数は -0〜-1）・試験の本数の差 --tests-delta は -1 以下（怨嗟の試験を消した時）。
+ - 機構の試験：消す線なので新しい機構の試験は無い（旗 0 で赤を見る対象が無い）。
+
+[4] 合流の腕 Z への宣言（ident.sh の字のまま）
+ 素の 5 種・計器つき 10 種が m1888 と名乗り行を除いて全行一致。--grown-ok なし・--added-tables なし・--cost-allow なし（.cost の件数は同じ）。
+ --tests-delta は実装後の実測で書く（予言：怨嗟の試験を消すなら -1）。計器の表と列の増減 0（消す名は計器に出ない）。
+ 行のずれによる [CallerLineNumber] の鍵の揺れは腕 Z の既知の揺れ。TechEducation・Politics・Factions の行が動くだけ。
+
+[5] 合流の腕 Z が〈判定: 恒等（測った種で一致）〉なら採る。一致しなければ消した変更を外して報告に回す。
